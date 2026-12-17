@@ -1,0 +1,250 @@
+package com.goodbrainrot.app.ui
+
+import android.graphics.Bitmap
+import android.graphics.Paint
+import android.graphics.RadialGradient
+import android.graphics.Shader
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.BlendMode
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.FilterQuality
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.rotate
+import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.IntSize
+import kotlin.math.PI
+import kotlin.math.atan2
+import kotlin.math.cos
+import kotlin.math.hypot
+import kotlin.math.sin
+import kotlin.random.Random
+
+/**
+ * Effets lumineux de Crimson Sky : boulettes ennemies et explosions.
+ *
+ * Tout est « cuit » une seule fois dans de petites images (dégradés radiaux), puis dessiné
+ * par simples copies d'image — en mélange ADDITIF pour tout ce qui émet de la lumière. Aucun
+ * dégradé n'est recalculé pendant le jeu : des centaines de boulettes restent fluides.
+ */
+internal object ShmupFx {
+    private const val ORB = 96          // côté des images de boulette
+    private const val ORB_BODY = 34f    // rayon du corps dans l'image
+    private const val ORB_EDGE = 38f    // rayon du liseré sombre
+    private const val FX = 128          // côté des images d'explosion
+
+    private val orbs = HashMap<Int, ImageBitmap>()
+    private val glows = HashMap<Int, ImageBitmap>()
+
+    private fun argb(c: Color, alpha: Int = 255): Int = (c.toArgb() and 0x00FFFFFF) or (alpha shl 24)
+    private fun light(c: Color, f: Float) = lerp(c, Color.White, f)
+    private fun dark(c: Color, f: Float) = lerp(c, Color.Black, f)
+
+    private fun radial(side: Int, radius: Float, colors: IntArray, stops: FloatArray): ImageBitmap {
+        val bmp = Bitmap.createBitmap(side, side, Bitmap.Config.ARGB_8888)
+        val c = side / 2f
+        val paint = Paint(Paint.ANTI_ALIAS_FLAG)
+        paint.shader = RadialGradient(c, c, radius, colors, stops, Shader.TileMode.CLAMP)
+        android.graphics.Canvas(bmp).drawCircle(c, c, radius, paint)
+        return bmp.asImageBitmap()
+    }
+
+    /** Corps d'une boulette : cœur blanc, couronne saturée, bord plus dense, fin liseré sombre. */
+    private fun orb(color: Color): ImageBitmap = orbs.getOrPut(color.toArgb()) {
+        val bmp = Bitmap.createBitmap(ORB, ORB, Bitmap.Config.ARGB_8888)
+        val cv = android.graphics.Canvas(bmp)
+        val c = ORB / 2f
+        val paint = Paint(Paint.ANTI_ALIAS_FLAG)
+        // liseré sombre : la boulette reste lisible sur un décor clair
+        paint.color = argb(dark(color, 0.78f), 235)
+        cv.drawCircle(c, c, ORB_EDGE, paint)
+        paint.shader = RadialGradient(
+            c, c, ORB_BODY,
+            intArrayOf(argb(Color.White), argb(Color.White), argb(light(color, 0.62f)), argb(color), argb(dark(color, 0.30f))),
+            floatArrayOf(0f, 0.36f, 0.54f, 0.80f, 1f), Shader.TileMode.CLAMP
+        )
+        cv.drawCircle(c, c, ORB_BODY, paint)
+        paint.shader = null
+        // filet clair juste à l'intérieur du bord : donne le relief d'une perle de verre
+        paint.style = Paint.Style.STROKE
+        paint.strokeWidth = 2.2f
+        paint.color = argb(light(color, 0.45f), 150)
+        cv.drawCircle(c, c, ORB_BODY - 2.6f, paint)
+        bmp.asImageBitmap()
+    }
+
+    /** Halo de la boulette (dessiné en additif sous le corps). */
+    private fun glow(color: Color): ImageBitmap = glows.getOrPut(color.toArgb()) {
+        radial(
+            ORB, ORB / 2f,
+            intArrayOf(argb(light(color, 0.25f), 215), argb(color, 120), argb(color, 38), argb(color, 0)),
+            floatArrayOf(0f, 0.42f, 0.72f, 1f)
+        )
+    }
+
+    // Corps de la flamme, en mélange NORMAL : il garde ses orangés même sur un décor clair
+    // (en additif, tout virait au blanc-jaune sur l'herbe).
+    private val fire: ImageBitmap by lazy {
+        radial(
+            FX, FX / 2f,
+            intArrayOf(0xFFFFE890.toInt(), 0xFFFFB42E.toInt(), 0xE6FF6A18.toInt(), 0x9CC8280C.toInt(), 0x326A1208, 0x006A1208),
+            floatArrayOf(0f, 0.16f, 0.42f, 0.68f, 0.88f, 1f)
+        )
+    }
+    // Cœur incandescent, en additif, petit : c'est lui qui « éclaire »
+    private val core: ImageBitmap by lazy {
+        radial(FX, FX / 2f, intArrayOf(0xC8FFFFFF.toInt(), 0x46FFE08A, 0x00FFE08A), floatArrayOf(0f, 0.40f, 1f))
+    }
+    private val smoke: ImageBitmap by lazy {
+        radial(FX, FX / 2f, intArrayOf(0x96302428.toInt(), 0x5A302428, 0x1E302428, 0x00302428), floatArrayOf(0f, 0.40f, 0.74f, 1f))
+    }
+    private val flash: ImageBitmap by lazy {
+        radial(FX, FX / 2f, intArrayOf(0xF0FFFFFF.toInt(), 0x78FFF4D0, 0x00FFF0C0), floatArrayOf(0f, 0.35f, 1f))
+    }
+    private val ring: ImageBitmap by lazy {
+        radial(
+            FX, FX / 2f,
+            intArrayOf(0x00FFD27A, 0x00FFD27A, 0x46FFD27A, 0xD2FFFFFF.toInt(), 0x32FFB060, 0x00FFB060),
+            floatArrayOf(0f, 0.78f, 0.88f, 0.92f, 0.96f, 1f)
+        )
+    }
+
+    private fun DrawScope.stamp(img: ImageBitmap, x: Float, y: Float, halfW: Float, halfH: Float, alpha: Float, additive: Boolean) {
+        if (alpha <= 0.004f || halfW < 0.5f || halfH < 0.5f) return
+        drawImage(
+            image = img,
+            srcOffset = IntOffset.Zero, srcSize = IntSize(img.width, img.height),
+            dstOffset = IntOffset((x - halfW).toInt(), (y - halfH).toInt()),
+            dstSize = IntSize((halfW * 2f).toInt().coerceAtLeast(1), (halfH * 2f).toInt().coerceAtLeast(1)),
+            alpha = alpha.coerceIn(0f, 1f),
+            blendMode = if (additive) BlendMode.Plus else BlendMode.SrcOver,
+            filterQuality = FilterQuality.Low
+        )
+    }
+
+    /**
+     * Boulette ennemie de rayon de collision [r] : halo qui respire + perle au cœur blanc. Une boulette
+     * rapide s'étire dans le sens de sa course ([vx], [vy] en px/s, [screenH] = hauteur de l'écran).
+     */
+    /** Tir du joueur : la même perle, plus sobre (petit halo fixe, jamais étirée). */
+    fun DrawScope.drawOrbShot(x: Float, y: Float, r: Float, color: Color) {
+        stamp(glow(color), x, y, r * 2.1f, r * 2.1f, 0.7f, additive = true)
+        val half = r * 1.18f * (ORB / 2f) / ORB_EDGE
+        stamp(orb(color), x, y, half, half, 1f, additive = false)
+    }
+
+    fun DrawScope.drawOrbBullet(x: Float, y: Float, r: Float, color: Color, vx: Float, vy: Float, t: Float, screenH: Float) {
+        val pulse = 1f + 0.08f * sin(t * 9f + x * 0.013f + y * 0.017f)
+        val halo = r * 2.7f * pulse
+        stamp(glow(color), x, y, halo, halo, 0.9f, additive = true)
+        val half = r * 1.22f * (ORB / 2f) / ORB_EDGE
+        val speed = hypot(vx, vy) / screenH.coerceAtLeast(1f)             // en écrans par seconde
+        val stretch = 1f + ((speed - 0.30f) / 0.35f).coerceIn(0f, 1f) * 0.85f
+        if (stretch > 1.04f) {
+            rotate(degrees = atan2(vy, vx) * 180f / PI.toFloat() + 90f, pivot = Offset(x, y)) {
+                stamp(orb(color), x, y, half / (0.55f + 0.45f * stretch), half * stretch, 1f, additive = false)
+            }
+        } else {
+            stamp(orb(color), x, y, half, half, 1f, additive = false)
+        }
+    }
+
+    /**
+     * Explosion en couches : éclair blanc, bouffées de feu qui gonflent puis virent à la fumée, onde de
+     * choc, étincelles en traits. [size] = rayon de base. [delay] retarde le départ (explosions en chaîne).
+     */
+    class Boom(
+        val x: Float, val y: Float, val size: Float, val dur: Float, delay: Float = 0f,
+        puffs: Int = 7, sparks: Int = 9,
+        heart: Float = 1f,     // taille de la bouffée centrale (plus petite sur les très grosses explosions,
+        spread: Float = 0.5f   // dont les bouffées s'étalent davantage : un nuage de feu, pas un disque)
+    ) {
+        var age = -delay
+        val pAng = FloatArray(puffs) { Random.nextFloat() * 6.2832f }
+        val pDist = FloatArray(puffs) { if (it == 0) 0f else 0.18f + Random.nextFloat() * spread }
+        val pDelay = FloatArray(puffs) { if (it == 0) 0f else Random.nextFloat() * 0.28f }
+        val pScale = FloatArray(puffs) { if (it == 0) heart else 0.45f + Random.nextFloat() * 0.45f * heart }
+        val sAng = FloatArray(sparks) { Random.nextFloat() * 6.2832f }
+        val sLen = FloatArray(sparks) { 0.6f + Random.nextFloat() * 0.8f }
+    }
+
+    fun DrawScope.drawBoom(b: Boom) {
+        if (b.age < 0f) return
+        val p = (b.age / b.dur).coerceIn(0f, 1f)
+        val n = b.pAng.size
+        // 1) fumée (dessous, mélange normal)
+        for (i in 0 until n) {
+            val q = ((p - b.pDelay[i]) / (1f - b.pDelay[i])).coerceIn(0f, 1f)
+            if (q <= 0.22f) continue
+            val e = 1f - (1f - q) * (1f - q) * (1f - q)
+            val d = b.pDist[i] * b.size * e
+            val rad = b.size * b.pScale[i] * (0.34f + 0.80f * e) * 1.18f
+            stamp(smoke, b.x + cos(b.pAng[i]) * d, b.y + sin(b.pAng[i]) * d - b.size * 0.22f * q, rad, rad,
+                sin(PI.toFloat() * q) * 0.62f, additive = false)
+        }
+        // 2) flammes : chaque bouffée gonfle vite puis s'éteint ; un petit cœur additif l'illumine
+        for (i in 0 until n) {
+            val q = ((p - b.pDelay[i]) / (1f - b.pDelay[i])).coerceIn(0f, 1f)
+            if (q <= 0f || q >= 1f) continue
+            val e = 1f - (1f - q) * (1f - q) * (1f - q)
+            val d = b.pDist[i] * b.size * e
+            val rad = b.size * b.pScale[i] * (0.34f + 0.80f * e)
+            val px = b.x + cos(b.pAng[i]) * d
+            val py = b.y + sin(b.pAng[i]) * d
+            stamp(fire, px, py, rad, rad, (1f - q) * (0.45f + 0.55f * (1f - q)), additive = false)
+            stamp(core, px, py, rad * 0.45f, rad * 0.45f, (1f - q) * (1f - q) * 0.75f, additive = true)
+        }
+        // 3) éclair initial, bref et contenu
+        if (p < 0.16f) {
+            val k = p / 0.16f
+            val rad = b.size * (0.55f + 0.85f * k)
+            stamp(flash, b.x, b.y, rad, rad, (1f - k) * 0.85f, additive = true)
+        }
+        // 4) onde de choc
+        val e = 1f - (1f - p) * (1f - p)
+        val rr = b.size * (0.45f + 1.85f * e)
+        stamp(ring, b.x, b.y, rr, rr, (1f - p) * (1f - p) * 0.8f, additive = true)
+        // 5) étincelles : traits brillants qui fusent et raccourcissent
+        val sa = (1f - p) * (1f - p)
+        if (sa > 0.02f) {
+            val col = lerp(Color.White, Color(0xFFFF9A3D), p.coerceIn(0f, 1f)).copy(alpha = sa)
+            val w = (b.size * 0.04f).coerceIn(1.5f, 5.5f)
+            for (j in b.sAng.indices) {
+                val head = b.size * (0.35f + 2.0f * e) * b.sLen[j]
+                val tail = (head - b.size * 0.55f * (1f - p)).coerceAtLeast(0f)
+                val cx = cos(b.sAng[j]); val sy = sin(b.sAng[j])
+                drawLine(col, Offset(b.x + cx * tail, b.y + sy * tail), Offset(b.x + cx * head, b.y + sy * head),
+                    strokeWidth = w, cap = StrokeCap.Round, blendMode = BlendMode.Plus)
+            }
+        }
+    }
+
+    /** Anneau d'onde de choc coloré, lumineux (trait vif + lueur large), sans disque plein. */
+    fun DrawScope.drawShockRing(x: Float, y: Float, radius: Float, width: Float, color: Color, alpha: Float) {
+        if (alpha <= 0.01f) return
+        val c = Offset(x, y)
+        drawCircle(color.copy(alpha = alpha * 0.28f), radius, c, style = Stroke(width * 3.2f), blendMode = BlendMode.Plus)
+        drawCircle(lerp(color, Color.White, 0.45f).copy(alpha = alpha * 0.9f), radius, c, style = Stroke(width), blendMode = BlendMode.Plus)
+    }
+
+    /** Braise : point lumineux à halo pour les couleurs vives, simple éclat mat pour les débris sombres. */
+    fun DrawScope.drawEmber(x: Float, y: Float, size: Float, color: Color, life: Float, u: Float) {
+        val c = Offset(x, y)
+        val bright = color.red * 0.3f + color.green * 0.59f + color.blue * 0.11f
+        when {
+            bright <= 0.32f || color.alpha <= 0.6f -> drawCircle(color.copy(alpha = color.alpha * life), size * 0.6f, c)
+            // grosse particule de feu : une flamme en mélange normal (des dizaines superposées en additif
+            // blanchissaient tout l'écran pendant la chute d'un boss)
+            size > u * 1.8f -> stamp(fire, x, y, size * 0.8f, size * 0.8f, life * 0.8f, additive = false)
+            else -> {
+                drawCircle(color.copy(alpha = life * 0.22f), size * 1.3f, c, blendMode = BlendMode.Plus)
+                drawCircle(lerp(color, Color.White, 0.35f).copy(alpha = life), size * 0.5f, c)
+            }
+        }
+    }
+}
