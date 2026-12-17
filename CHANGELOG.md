@@ -1,5 +1,9 @@
 # Nouveautés — GoodBrainRot
 
+## 4.15 — 2026-12-17
+- **Vroum — la jauge de boost est dans le bouton BOOST.** Ses 4 niveaux se remplissent et s'allument un par un autour du bouton, chacun avec sa couleur ; la barre qui était au-dessus des boutons disparaît (en solo comme à 2 joueurs).
+- **Vroum — boost plein, saut prêt.** Un éclat et un rebond signalent que le boost est plein. Le bouton SAUT se grise pendant le saut, se recharge, puis s'illumine quand il est de nouveau prêt.
+- **Vroum — nouvelle cérémonie du podium** en fin de course : marches or, argent et bronze qui sortent du sol, projecteurs, bolides qui atterrissent sur leur marche, confettis et vainqueur qui saute de joie. Les étoiles de fin de course sont dessinées en or.
 ## 4.14 — 2026-12-17
 - **Les bulles — jeu redessiné en 3D temps réel.** De vraies bulles de savon irisées, qui reflètent et déforment le décor, tremblotent et se bousculent quand une voisine éclate.
 - **Les bulles — un monde animé par niveau** : lagon ensoleillé, coucher de soleil, nuit d'aurores boréales. Le choix du niveau se fait sur trois cartes vivantes qui montrent chaque décor et le record du niveau.
