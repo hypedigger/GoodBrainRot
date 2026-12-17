@@ -1,5 +1,10 @@
 # Nouveautés — GoodBrainRot
 
+## 4.21 — 2026-12-17
+- **Jardinier Zen, Rush — le jardin est entièrement redessiné.** Haie en relief qui frémit au vent, ciel, arbres dans la brume, plate-bande de fleurs et bordure de pierres, en portrait comme en paysage.
+- **Rush — des pousses lisibles.** Elles jaillissent de la haie avec leurs feuilles, jaunissent puis rougissent et s'entourent d'ondes rouges quand elles deviennent trop longues ; les couper fait voler les feuilles et envoie les points vers le score. Les nids d'abeilles sont des ruches bien reconnaissables.
+- **Rush — le jardinier est un vrai personnage.** Il salue, coupe avec toi, danse pendant les séries, saute de joie quand le multiplicateur monte, panique quand une pousse va t'échapper, boude quand tu en rates une, se protège des abeilles et fait la fête à la fin.
+- **Rush — nouvel affichage** : chrono, score et série dessinés, sans emoji. Les règles de score et les records ne changent pas.
 ## 4.20 — 2026-12-17
 - **Vroum — le public de l'arrivée prend vie.** Au bord de la piste, les spectateurs sautent et agitent les bras chacun à leur rythme. Dans les tribunes, les animaux se lèvent un par un, brandissent des fanions, et la ferveur monte à l'approche de la ligne ; quand tu la franchis, tout le public bondit, les tribunes font la ola et lancent des confettis.
 ## 4.19 — 2026-12-17
