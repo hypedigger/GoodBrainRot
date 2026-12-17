@@ -550,14 +550,13 @@ fun VroumScreen(onBack: () -> Unit) {
                     BoostOverlay(g, tick)
                     VroumHud(g, tick, fx)
                     LaneHints(Modifier.align(Alignment.BottomCenter))
-                    // BOOST (à tenir) à gauche, SAUT à droite ; la jauge de boost juste au-dessus
+                    // BOOST (une tape = un niveau) à gauche, SAUT à droite ; la jauge à 4 niveaux fait le tour du bouton BOOST
                     // (en paysage : dans le coin bas-droit, pour ne pas cacher le bolide au centre)
-                    Column(Modifier.align(if (g.wide) Alignment.BottomEnd else Alignment.BottomCenter).padding(bottom = 20.dp, end = if (g.wide) 100.dp else 0.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                        BoostBar(g, tick, Modifier.padding(bottom = 10.dp))
-                        Row(horizontalArrangement = Arrangement.spacedBy(26.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.align(if (g.wide) Alignment.BottomEnd else Alignment.BottomCenter).padding(bottom = 18.dp, end = if (g.wide) 100.dp else 0.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                        Row(horizontalArrangement = Arrangement.spacedBy(22.dp), verticalAlignment = Alignment.CenterVertically) {
                             BoostButton(g, tick) { g.tapBoost() }
                             Box(contentAlignment = Alignment.Center) {
-                                JumpButton(cooldown = (g.jumpCd / g.JUMP_CD).coerceIn(0f, 1f), frame = tick) { glView.queueEvent { g.jump() } }
+                                JumpButton(cooldown = (g.jumpCd / g.JUMP_CD).coerceIn(0f, 1f), frame = tick, airborne = g.jumping && !g.canTrick) { glView.queueEvent { g.jump() } }
                                 // en l'air sur un ressort : l'anneau doré dit « retape pour faire une figure »
                                 if (g.canTrick) Canvas(Modifier.size(104.dp)) { drawCircle(V_GOLD, size.minDimension / 2f * (0.88f + 0.1f * sin(g.elapsed * 22f)), style = androidx.compose.ui.graphics.drawscope.Stroke(5.dp.toPx())) }
                             }
@@ -643,44 +642,63 @@ private fun PillButton(label: String, colors: List<Color>, enabled: Boolean = tr
 }
 
 /** Bouton SAUT moderne : disque dégradé bleu, flèche blanche arrondie, ombre, rebond à l'appui.
- *  [cooldown] 1 → 0 : bouton gris désactivé avec un arc qui se recharge. */
+ *  En l'air ([airborne]) puis pendant la recharge ([cooldown] 1 → 0) il est gris, avec un arc qui se remplit ;
+ *  à l'instant où le saut est de nouveau prêt : éclat, rebond du bouton, la flèche bondit. */
 @Composable
-private fun JumpButton(modifier: Modifier = Modifier, cooldown: Float = 0f, frame: Int = 0, onJump: () -> Unit) {
+private fun JumpButton(modifier: Modifier = Modifier, cooldown: Float = 0f, frame: Int = 0, airborne: Boolean = false, onJump: () -> Unit) {
     @Suppress("UNUSED_EXPRESSION") frame
     val press = remember { Animatable(1f) }
     val scope = rememberCoroutineScope()
     val bob = rememberInfiniteTransition(label = "jumpBob").animateFloat(
         initialValue = 0f, targetValue = 1f, animationSpec = infiniteRepeatable(tween(650, easing = FastOutSlowInEasing), RepeatMode.Reverse), label = "bob"
     ).value
-    val ready = cooldown <= 0f
-    Box(
-        modifier = modifier
-            .size(92.dp)
-            .scale(press.value)
-            .shadow(if (ready) 14.dp else 4.dp, CircleShape, clip = false)
-            .clip(CircleShape)
-            .background(if (ready) Brush.verticalGradient(listOf(Color(0xFF6ED3FF), V_BLUE)) else Brush.verticalGradient(listOf(Color(0xAA8A93A8), Color(0xAA5C6478))))
-            .border(4.dp, Color.White.copy(alpha = if (ready) 0.9f else 0.5f), CircleShape)
-            .pointerInput(ready) {
-                detectTapGestures(onPress = {
-                    if (ready) { onJump(); scope.launch { press.snapTo(0.84f); press.animateTo(1f, spring(dampingRatio = 0.35f, stiffness = 520f)) } }
-                    tryAwaitRelease()
-                })
-            },
-        contentAlignment = Alignment.Center
-    ) {
-        Canvas(Modifier.fillMaxSize()) {
-            val w = size.width; val h = size.height
-            val oy = if (ready) -bob * h * 0.05f else 0f
-            val col = if (ready) Color.White else Color.White.copy(alpha = 0.55f)
-            val p = Path()
-            p.moveTo(w * 0.5f, h * 0.24f + oy); p.lineTo(w * 0.24f, h * 0.52f + oy); p.moveTo(w * 0.5f, h * 0.24f + oy); p.lineTo(w * 0.76f, h * 0.52f + oy)
-            p.moveTo(w * 0.5f, h * 0.26f + oy); p.lineTo(w * 0.5f, h * 0.72f + oy)
-            drawPath(p, col, style = Stroke(width = w * 0.11f, cap = StrokeCap.Round, join = StrokeJoin.Round))
-            drawRoundRect(col.copy(alpha = 0.55f), Offset(w * 0.32f, h * 0.80f), Size(w * 0.36f * (1f - 0.25f * bob), h * 0.05f), CornerRadius(w, w))
-            // recharge : arc qui se remplit dans le sens horaire
-            if (!ready) drawArc(Color.White, -90f, 360f * (1f - cooldown), false, Offset(w * 0.06f, h * 0.06f), Size(w * 0.88f, h * 0.88f), style = Stroke(width = w * 0.06f, cap = StrokeCap.Round))
+    val ready = cooldown <= 0f && !airborne
+    // instant (horloge murale) où le saut est redevenu disponible
+    val clock = remember { HudClock() }
+    val mem = remember { floatArrayOf(1f, -9f) }                       // [prêt à l'image précédente, instant du retour]
+    val now = clock.now
+    if (ready && mem[0] == 0f) mem[1] = now
+    mem[0] = if (ready) 1f else 0f
+    val burst = (now - mem[1]) / 0.5f                                  // 0..1 pendant l'éclat « prêt ! »
+    Box(modifier.size(92.dp).scale(press.value * readyPunch(burst, 0.20f)), contentAlignment = Alignment.Center) {
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .shadow(if (ready) 14.dp else 4.dp, CircleShape, clip = false)
+                .clip(CircleShape)
+                .background(if (ready) Brush.verticalGradient(listOf(Color(0xFF6ED3FF), V_BLUE)) else Brush.verticalGradient(listOf(Color(0xAA8A93A8), Color(0xAA5C6478))))
+                .border(4.dp, Color.White.copy(alpha = if (ready) 0.9f else 0.5f), CircleShape)
+                .pointerInput(Unit) {
+                    // (le jeu décide : saut, figure en l'air sur un ressort, ou rien pendant la recharge)
+                    detectTapGestures(onPress = {
+                        onJump(); scope.launch { press.snapTo(0.84f); press.animateTo(1f, spring(dampingRatio = 0.35f, stiffness = 520f)) }
+                        tryAwaitRelease()
+                    })
+                },
+            contentAlignment = Alignment.Center
+        ) {
+            Canvas(Modifier.fillMaxSize()) {
+                val w = size.width; val h = size.height
+                // la flèche flotte quand le saut est prêt, et bondit à l'instant où il le redevient
+                val hop = if (burst in 0f..1f) sin(burst * 3.1416f) * (1f - burst) * h * 0.20f else 0f
+                val oy = if (ready) -bob * h * 0.05f - hop else 0f
+                val col = if (ready) Color.White else Color.White.copy(alpha = 0.55f)
+                val p = Path()
+                p.moveTo(w * 0.5f, h * 0.24f + oy); p.lineTo(w * 0.24f, h * 0.52f + oy); p.moveTo(w * 0.5f, h * 0.24f + oy); p.lineTo(w * 0.76f, h * 0.52f + oy)
+                p.moveTo(w * 0.5f, h * 0.26f + oy); p.lineTo(w * 0.5f, h * 0.72f + oy)
+                drawPath(p, col, style = Stroke(width = w * 0.11f, cap = StrokeCap.Round, join = StrokeJoin.Round))
+                drawRoundRect(col.copy(alpha = 0.55f), Offset(w * 0.32f, h * 0.80f), Size(w * 0.36f * (1f - 0.25f * bob), h * 0.05f), CornerRadius(w, w))
+                // recharge : arc qui se remplit dans le sens horaire (vide tant qu'on est en l'air)
+                if (!ready) {
+                    drawArc(Color.White.copy(alpha = 0.22f), -90f, 360f, false, Offset(w * 0.06f, h * 0.06f), Size(w * 0.88f, h * 0.88f), style = Stroke(width = w * 0.06f))
+                    if (!airborne) drawArc(Color.White, -90f, 360f * (1f - cooldown), false, Offset(w * 0.06f, h * 0.06f), Size(w * 0.88f, h * 0.88f), style = Stroke(width = w * 0.06f, cap = StrokeCap.Round))
+                }
+                // éclair blanc sur le disque à l'instant où il se rallume
+                if (burst in 0f..0.5f) drawCircle(Color.White.copy(alpha = 0.55f * (1f - burst * 2f)), w / 2f)
+            }
         }
+        // l'éclat déborde du bouton : il est dessiné hors du disque rogné
+        Canvas(Modifier.fillMaxSize()) { drawReadyBurst(burst, center, size.width / 2f, Color(0xFF8FE3FF), reach = 0.55f, rays = 10) }
     }
 }
 
@@ -771,19 +789,27 @@ private fun ResultScreen(spr: VSprites, cleared: Boolean, score: Int, dist: Int,
     val shownScore = (score * (t / 1.4f).coerceIn(0f, 1f)).toInt()
     val confetti = remember { List(70) { i -> floatArrayOf(Random.nextFloat(), -Random.nextFloat() * 1.2f, 0.25f + Random.nextFloat() * 0.35f, Random.nextFloat() * 6.28f, i % 5f) } }
     val cols = listOf(V_PINK, V_CYAN, V_GOLD, V_GREEN, V_ORANGE)
+    // course à positions : la cérémonie du podium occupe le cœur de l'écran (tout ce qui l'entoure se resserre)
+    val podium = place > 0 && results.size >= 3
     Box(Modifier.fillMaxSize()) {
         Illustration(if (cleared) (bg ?: spr.village) else spr.empty)
         Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color(0x66000000), Color(0x22000000), Color(0xAA1A1440)))))
+        // podium : la salle s'assombrit autour de la scène, pour que les projecteurs et l'or ressortent
+        if (podium) Canvas(Modifier.fillMaxSize()) {
+            drawRect(Brush.radialGradient(0f to Color(0x4D0E0A24), 0.45f to Color(0x990E0A24), 1f to Color(0xE60E0A24), center = Offset(size.width / 2f, size.height * 0.42f), radius = size.height * 0.62f))
+        }
         if (cleared || stars > 0) Canvas(Modifier.fillMaxSize()) {
             for (c in confetti) {
                 val y = ((c[1] + t * c[2]) % 1.3f) * size.height
                 val x = (c[0] + 0.03f * sin(t * 2f + c[3])) * size.width
                 val col = cols[c[4].toInt()]
-                rotate(t * 200f + c[3] * 57f, Offset(x, y)) { drawRoundRect(col, topLeft = Offset(x - 9f, y - 5f), size = Size(18f, 10f), cornerRadius = CornerRadius(3f, 3f)) }
+                val hgt = 10f * (0.25f + 0.75f * abs(cos(t * 4f + c[3] * 3f)))      // le papier tourne sur lui-même en tombant
+                rotate(t * 200f + c[3] * 57f, Offset(x, y)) { drawRoundRect(col, topLeft = Offset(x - 9f, y - hgt / 2f), size = Size(18f, hgt), cornerRadius = CornerRadius(3f, 3f)) }
             }
         }
-        Column(Modifier.fillMaxSize().padding(horizontal = 28.dp, vertical = 24.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-            Spacer(Modifier.weight(0.5f))
+        Column(Modifier.fillMaxSize().padding(horizontal = if (podium) 14.dp else 28.dp, vertical = if (podium) 12.dp else 24.dp), horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.Center) {
+            if (!podium) Spacer(Modifier.weight(0.5f))
             // Course à positions : la PLACE en très gros (or, argent, bronze) ; sinon le titre habituel
             if (timeText != null) {
                 // contre-la-montre : le TEMPS en très gros, à la couleur de la médaille
@@ -793,7 +819,7 @@ private fun ResultScreen(spr: VSprites, cleared: Boolean, score: Int, dist: Int,
                 val (num, suf) = vroumOrdinal(place, vroumLang())
                 val pop = 1f + 0.6f * (1f - (t / 0.3f).coerceIn(0f, 1f))
                 val sh = androidx.compose.ui.graphics.Shadow(Color(0xAA000000), Offset(0f, 5f), 12f)
-                Row(Modifier.scale(pop), verticalAlignment = Alignment.Bottom) {
+                Row(Modifier.padding(top = if (podium) 6.dp else 0.dp).scale(pop), verticalAlignment = Alignment.Bottom) {
                     Text(num, color = placeColor(place), fontWeight = FontWeight.Black, fontStyle = FontStyle.Italic, fontSize = 68.sp, lineHeight = 72.sp, style = androidx.compose.ui.text.TextStyle(fontFamily = VROUM_FONT, shadow = sh))
                     Text(suf, color = placeColor(place), fontWeight = FontWeight.Black, fontStyle = FontStyle.Italic, fontSize = 30.sp, modifier = Modifier.padding(bottom = 14.dp), style = androidx.compose.ui.text.TextStyle(fontFamily = VROUM_FONT, shadow = sh))
                 }
@@ -802,7 +828,8 @@ private fun ResultScreen(spr: VSprites, cleared: Boolean, score: Int, dist: Int,
                 color = Color.White, fontWeight = FontWeight.ExtraBold, fontSize = 26.sp, textAlign = TextAlign.Center, lineHeight = 30.sp,
                 style = androidx.compose.ui.text.TextStyle(fontFamily = VROUM_FONT, shadow = androidx.compose.ui.graphics.Shadow(Color(0x66000000), Offset(0f, 4f), 10f)),
                 modifier = Modifier.fillMaxWidth(0.9f))
-            Spacer(Modifier.height(10.dp))
+            if (podium) ResultStars(stars, t, Modifier.fillMaxWidth().height(46.dp))
+            else { Spacer(Modifier.height(10.dp))
             Row(verticalAlignment = Alignment.CenterVertically) {
                 for (i in 0 until 3) {
                     val on = i < stars && t > 0.4f + i * 0.35f
@@ -810,13 +837,14 @@ private fun ResultScreen(spr: VSprites, cleared: Boolean, score: Int, dist: Int,
                     Text("★", color = if (on) V_GOLD else Color.White.copy(alpha = 0.28f), fontSize = (if (i == 1) 54 else 42).sp, modifier = Modifier.scale(pop).padding(horizontal = 4.dp),
                         style = androidx.compose.ui.text.TextStyle(fontFamily = VROUM_FONT, shadow = androidx.compose.ui.graphics.Shadow(Color(0x55000000), Offset(0f, 3f), 6f)))
                 }
-            }
+            } }
             // championnat : rappel de la coupe et du numéro de la course
             if (cupLine != null) Box(Modifier.padding(top = 6.dp).clip(RoundedCornerShape(14.dp)).background(Color(0xAA000000)).padding(horizontal = 14.dp, vertical = 4.dp)) {
                 FitText(cupLine, 15f, color = V_GOLD, weight = FontWeight.Black, italic = true)
             }
-            if (place > 0 && results.size >= 3) {
-                Podium(spr, results, t, Modifier.padding(top = 6.dp, bottom = 10.dp).fillMaxWidth(0.84f))
+            if (podium) {
+                // (la scène prend toute la hauteur qui reste, sans dépasser sa taille de confort)
+                Podium(spr, results, t, Modifier.weight(1f, fill = false).padding(top = 4.dp, bottom = 6.dp).fillMaxWidth().height(236.dp))
             } else if (cleared && frontImg != null) {
                 // PHOTO FINISH : un polaroïd qui claque à l'écran, le bolide vu de face sous le damier d'arrivée
                 val pop = 1f + 0.4f * (1f - (t / 0.30f).coerceIn(0f, 1f))
@@ -842,10 +870,10 @@ private fun ResultScreen(spr: VSprites, cleared: Boolean, score: Int, dist: Int,
                 val bob = abs(sin(t * 4f)) * 8f
                 Image(painter = BitmapPainter(it), contentDescription = null, modifier = Modifier.size(104.dp).padding(top = bob.dp), contentScale = ContentScale.Fit)
             }
-            Spacer(Modifier.height(6.dp))
+            if (!podium) Spacer(Modifier.height(6.dp))
             // carte de score « verre » : une seule colonne, tout centré, largeur fixe
             if (place > 0 && standings == null) Box(Modifier.padding(bottom = 8.dp).clip(RoundedCornerShape(18.dp)).background(Color(0xAA120C2E)).padding(horizontal = 16.dp, vertical = 8.dp)) { MissionList(themeIdx, fresh = fresh, t = t) }
-            if (standings != null) StandingsCard(spr, standings, t, Modifier.padding(bottom = 10.dp).fillMaxWidth(0.9f))
+            if (standings != null) StandingsCard(spr, standings, t, Modifier.padding(bottom = 10.dp).fillMaxWidth(if (podium) 0.94f else 0.9f))
             else Box(Modifier.fillMaxWidth(0.82f).shadow(12.dp, RoundedCornerShape(28.dp), clip = false).clip(RoundedCornerShape(28.dp))
                 .background(Brush.verticalGradient(listOf(Color(0xF7FFFFFF), Color(0xE6F4F1FF)))).padding(horizontal = 22.dp, vertical = if (place > 0) 8.dp else 16.dp)) {
                 Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
@@ -859,12 +887,12 @@ private fun ResultScreen(spr: VSprites, cleared: Boolean, score: Int, dist: Int,
                     }
                 }
             }
-            Spacer(Modifier.weight(1f))
+            if (podium) Spacer(Modifier.height(if (standings != null) 2.dp else 8.dp)) else Spacer(Modifier.weight(1f))
             // actions : un bouton principal plein, deux boutons « verre » de même taille dessous (texte sur une ligne)
             if (nextLabel != null) {
                 // championnat : un seul bouton, on enchaîne (course suivante, puis bilan de la coupe)
                 Box(Modifier.fillMaxWidth(0.82f)) { PillButton(nextLabel, listOf(V_PINK, V_ORANGE), wide = true, trail = VIc.RIGHT, onClick = onReplay) }
-                Spacer(Modifier.height(if (standings != null) 12.dp else 58.dp))
+                Spacer(Modifier.height(if (podium) 6.dp else if (standings != null) 12.dp else 58.dp))
             } else {
             Box(Modifier.fillMaxWidth(0.82f)) { PillButton(stringResource(R.string.replay), listOf(V_GREEN, V_TEAL), wide = true, icon = VIc.REPLAY, onClick = onReplay) }
             Spacer(Modifier.height(10.dp))
@@ -1043,12 +1071,11 @@ private fun DuelHalf(player: Int, g: VroumGame, v: VroumGlView, tick: Int, spr: 
             // ralenti : deux bandes de cinéma glissent en haut et en bas
             if (g.slowT > 0f) { val bh = size.height * 0.055f * (g.slowT / 0.12f).coerceIn(0f, 1f); drawRect(Color.Black, size = Size(size.width, bh)); drawRect(Color.Black, Offset(0f, size.height - bh), Size(size.width, bh)) }
         }
-        // commandes : BOOST (une tape = un segment) et SAUT, la jauge au-dessus ; objet à gauche, takedowns à droite
+        // commandes : BOOST (une tape = un niveau, la jauge fait le tour du bouton) et SAUT ; objet à gauche, takedowns à droite
         Column(Modifier.align(Alignment.BottomCenter).padding(bottom = 8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-            BoostBar(g, tick, Modifier.scale(0.78f))
             Row(horizontalArrangement = Arrangement.spacedBy(14.dp), verticalAlignment = Alignment.CenterVertically) {
                 BoostButton(g, tick, Modifier.scale(0.82f)) { g.tapBoost() }
-                JumpButton(modifier = Modifier.scale(0.9f), cooldown = (g.jumpCd / g.JUMP_CD).coerceIn(0f, 1f), frame = tick) { v.queueEvent { g.jump() } }
+                JumpButton(modifier = Modifier.scale(0.9f), cooldown = (g.jumpCd / g.JUMP_CD).coerceIn(0f, 1f), frame = tick, airborne = g.jumping && !g.canTrick) { v.queueEvent { g.jump() } }
             }
         }
         ItemSlot(g, spr.items, tick, Modifier.align(Alignment.CenterStart).padding(start = 8.dp).scale(0.8f))
