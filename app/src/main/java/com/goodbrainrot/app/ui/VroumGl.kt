@@ -52,6 +52,12 @@ internal class VroumRenderer(private val ctx: Context, private val game: VroumGa
     private var checker: Tex? = null       // damier 16 × 3 (bandeau de l'arche, bande sur la route)
     private var checkerPole: Tex? = null   // damier 2 × 13 (piliers de l'arche)
     private val tex = HashMap<String, Tex>()
+    // public animé (voir VroumCrowd) : sprites des spectateurs, tribune vide et atlas de ses spectateurs détachés
+    private val crowd = VroumCrowd(this, game)
+    private val cheerTex = arrayOfNulls<Tex>(CHEER_KEYS.size)
+    private var standEmpty: Tex? = null
+    private var standTex: Tex? = null
+    private var crowdTex: Tex? = null
     private val proj = FloatArray(16); private val view = FloatArray(16); private val mvp = FloatArray(16); private val ident = FloatArray(16)
     private var aspectRatio = 1f
     private var lastNs = 0L
@@ -60,6 +66,9 @@ internal class VroumRenderer(private val ctx: Context, private val game: VroumGa
     private val MAX_VERTS = 20000
     private val fb: FloatBuffer = ByteBuffer.allocateDirect(MAX_VERTS * 9 * 4).order(ByteOrder.nativeOrder()).asFloatBuffer()
     private var nVerts = 0
+    // les sommets s'accumulent dans un tableau, recopié d'un bloc dans le tampon au moment du tracé (bien plus rapide
+    // que neuf put() par sommet : le public des tribunes en ajoute des milliers)
+    private val va = FloatArray(MAX_VERTS * 9)
     private var fovExtra = 0f
 
     override fun onSurfaceCreated(gl: GL10?, config: EGLConfig?) {
@@ -85,10 +94,15 @@ internal class VroumRenderer(private val ctx: Context, private val game: VroumGa
         names.add("vv_itembox"); names.add("vv_jg_boulder"); names.add("vr_rock")
         for (p in PASSENGER_KEYS) names.add("vv_$p")
         for (c in CHEER_KEYS) names.add("vv_$c")
-        names.add("vv_fin_stand"); names.add("vv_fin_tyres")
+        names.add("vv_fin_stand"); names.add("vv_fin_tyres"); names.add("vv_fin_stand_empty"); names.add("vv_fin_crowd")
         game.setDef?.let { if (it.tex.isNotEmpty()) names.add(it.tex) }
         for (n in listOf("vv_fuel", "vv_star", "vv_turbo", "vv_puddle", "vv_flag", "vv_cannon", "vv_superboost", "vv_hole", "vv_log")) names.add(n)
         for (n in names.distinct()) loadTexture(n)?.let { tex[n] = it }
+        for (i in CHEER_KEYS.indices) cheerTex[i] = tex["vv_" + CHEER_KEYS[i]]
+        // le public des tribunes ne s'anime que si la tribune vide ET l'atlas sont là (sinon : la tribune peinte, figée)
+        crowdTex = tex["vv_fin_crowd"]; standEmpty = if (crowdTex != null) tex["vv_fin_stand_empty"] else null
+        if (standEmpty == null) crowdTex = null
+        standTex = tex["vv_fin_stand"]
         // peinture du garage : le bolide du joueur a sa propre texture, teinte tournée
         if (game.paintHue != 0f) { val k = VEHICLES[game.vehicle].key
             loadTexture("vr_$k", game.paintHue)?.let { tex["me"] = it }; loadTexture("vr_${k}_cannon", game.paintHue)?.let { tex["me_cannon"] = it } }
@@ -332,7 +346,9 @@ internal class VroumRenderer(private val ctx: Context, private val game: VroumGa
                        // « rig » : morceau du sprite (fractions 0..1, x gauche→droite, y bas→haut), cisaillements horizontaux
                        // des bords haut/bas et décalages verticaux des bords gauche/droit — permet jambes, ailes, suspension
                        val fx0: Float = 0f, val fx1: Float = 1f, val fy0: Float = 0f, val fy1: Float = 1f,
-                       val shTop: Float = 0f, val shBot: Float = 0f, val dyL: Float = 0f, val dyR: Float = 0f)
+                       val shTop: Float = 0f, val shBot: Float = 0f, val dyL: Float = 0f, val dyR: Float = 0f,
+                       // public animé : spectateur du bord de route [cheer], ou tribune ([crowd] 1 = bord de piste, 2 = fond) et sa graine
+                       val cheer: VDecor? = null, val crowd: Int = 0, val seed: Float = 0f)
     private val bills = ArrayList<Bill>(400)
 
     private fun drawSprites() {
@@ -340,17 +356,24 @@ internal class VroumRenderer(private val ctx: Context, private val game: VroumGa
         val g = game
         val s = g.dist
         fun ground(z: Float) = g.groundY(s + z)
+        crowd.frame()
+        val standAnim = standEmpty
         for (d in g.decor) {
             if (d.z < 1f || d.z > VroumGame.Z_FAR + 20f) continue
             val far = ((VroumGame.Z_FAR + 20f - d.z) / 60f).coerceIn(0f, 1f)
             val x = g.xCenter(d.z) + d.lateral
             when {
-                d.special == 1 -> { val t = tex["vv_fin_stand"]; if (t != null) bills.add(Bill(d.z, x, ground(d.z), 11f, t, far, 1f, 1f, 1f, flip = d.lateral > 0f)) }
+                d.special == 1 -> {
+                    // de loin, la tribune peinte d'origine ; de près, la tribune vide + son public détaché (même image au repos)
+                    val anim = standAnim != null && d.z < VroumCrowd.LOD_FAR
+                    val t = if (anim) standAnim else standTex
+                    if (t != null) bills.add(Bill(d.z, x, ground(d.z), 11f, t, far, 1f, 1f, 1f, flip = d.lateral > 0f, crowd = if (anim) 1 else 0, seed = d.seed)) }
                 d.flag -> { val t = tex["vv_flag"]; bills.add(Bill(d.z, x, ground(d.z), 2.4f, t, 1f, 1f, if (t == null) 0.8f else 1f, if (t == null) 0.2f else 1f)) }
                 d.cheer >= 0 -> {
-                    val bounce = if (d.arms > 0f) abs(sin(d.arms * 14f)) * 0.5f else 0f
-                    val t = tex["vv_" + CHEER_KEYS[d.cheer]]
-                    bills.add(Bill(d.z, x, ground(d.z) + bounce, if (d.arms > 0f) 2.0f else 1.7f, t, 1f, if (t == null) 0.85f else 1f, if (t == null) 0.7f else 1f, if (t == null) 0.5f else 1f))
+                    // spectateur : sa pose (saut, bras, balancement) est calculée au moment du tracé, voir VroumCrowd
+                    val t = cheerTex[d.cheer]
+                    if (t != null) bills.add(Bill(d.z, x, ground(d.z), 1.7f, t, 1f, 1f, 1f, 1f, cheer = d))
+                    else bills.add(Bill(d.z, x, ground(d.z) + (if (d.arms > 0f) abs(sin(d.arms * 14f)) * 0.5f else 0f), if (d.arms > 0f) 2.0f else 1.7f, null, 1f, 0.85f, 0.7f, 0.5f))
                 }
                 else -> { val dk = g.theme.decor[d.kind % g.theme.decor.size]; val t = tex["vr_" + dk.first]
                     // nuit : le décor non lumineux est assombri (les lampes, enseignes et lanternes restent vives)
@@ -383,8 +406,9 @@ internal class VroumRenderer(private val ctx: Context, private val game: VroumGa
             val wz = fz + VroumGame.END_WALL
             if (wz > 1.5f && wz < VroumGame.Z_FAR + 20f) {
                 val xw = g.xCenter(wz); val gw = ground(wz)
-                val st = tex["vv_fin_stand"]; val ty = tex["vv_fin_tyres"]
-                if (st != null) for (i in -1..1) bills.add(Bill(wz + 0.6f, xw + i * 10.4f, gw + 0.5f, 11f, st, 1f, 1f, 1f, 1f))
+                val st = standTex; val ty = tex["vv_fin_tyres"]
+                val anim = standAnim != null && wz + 0.6f < VroumCrowd.LOD_FAR
+                if (st != null) for (i in -1..1) bills.add(Bill(wz + 0.6f, xw + i * 10.4f, gw + 0.5f, 11f, if (anim) standAnim else st, 1f, 1f, 1f, 1f, crowd = if (anim) 2 else 0, seed = 0.37f + 0.21f * i))
                 if (ty != null) for (i in -1..1) bills.add(Bill(wz - 1.2f, xw + i * 7.4f, gw, 7.6f, ty, 1f, 1f, 1f, 1f))
                 else for (i in -6..6) bills.add(Bill(wz - 1.2f, xw + i * 1.6f, gw, 1.6f, null, 1f, if (i % 2 == 0) 0.92f else 1f, if (i % 2 == 0) 0.2f else 1f, if (i % 2 == 0) 0.2f else 1f, squash = 0.7f))
                 // au-dessus des tribunes : une guirlande de fanions (PAS de damier ici : le seul damier, c'est la ligne)
@@ -724,13 +748,28 @@ internal class VroumRenderer(private val ctx: Context, private val game: VroumGa
             else bills.add(Bill(p.z, p.x, p.y, p.size, disc, a, p.r, p.g, p.b))
         }
         bills.sortByDescending { it.z }
-        var cur: Int = -1
+        // ombres des spectateurs du bord de route : à plat sur le sol, sous tout le reste
+        val shadowTex = disc
         begin()
+        if (shadowTex != null) {
+            for (i in 0 until g.decor.size) { val d = g.decor[i]
+                if (d.cheer >= 0 && d.z > 1f && d.z < 170f && cheerTex[d.cheer] != null) crowd.shadow(d, g.xCenter(d.z) + d.lateral, ground(d.z), d.z) }
+            flush(shadowTex.id); begin()
+        }
+        var cur: Int = -1
+        val crowdAtlas = crowdTex
         for (b in bills) {
-            val tid = b.tex?.id ?: white
+            val t = b.tex
+            val tid = t?.id ?: white
             if (tid != cur) { if (nVerts > 0) flush(cur); begin(); cur = tid }
-            billboard(b)
-            if (nVerts > MAX_VERTS - 12) { flush(cur); begin() }
+            if (b.cheer != null && t != null) crowd.spectator(b.cheer, b.x, b.y, b.z, t.uMax, t.vMax, t.aspect) else billboard(b)
+            if (b.crowd != 0 && crowdAtlas != null) {
+                // tribune : son public détaché saute par-dessus la tribune vide qu'on vient de tracer
+                flush(cur); begin()
+                crowd.stand(b.crowd, b.seed, b.x, b.y, b.z, b.w, b.alpha, b.flip, g.xCenter(b.z))
+                flush(crowdAtlas.id); begin(); cur = -1
+            }
+            if (nVerts > MAX_VERTS - 64) { flush(cur); begin() }
         }
         if (nVerts > 0) flush(cur)
     }
@@ -796,10 +835,11 @@ internal class VroumRenderer(private val ctx: Context, private val game: VroumGa
     }
 
     // ------------------------------------------------------------ buffer
-    private fun begin() { fb.clear(); nVerts = 0 }
+    private fun begin() { nVerts = 0 }
     private fun vert(x: Float, y: Float, z: Float, u: Float, v: Float, r: Float, g: Float, b: Float, a: Float) {
         if (nVerts >= MAX_VERTS) return
-        fb.put(x).put(y).put(z).put(u).put(v).put(r).put(g).put(b).put(a); nVerts++
+        val a9 = va; val i = nVerts * 9
+        a9[i] = x; a9[i + 1] = y; a9[i + 2] = z; a9[i + 3] = u; a9[i + 4] = v; a9[i + 5] = r; a9[i + 6] = g; a9[i + 7] = b; a9[i + 8] = a; nVerts++
     }
     private fun vertNdc(x: Float, y: Float, r: Float, g: Float, b: Float) = vert(x, y, 0f, 0f, 0f, r, g, b, 1f)
     private fun quadNdc(x0: Float, x1: Float, y0: Float, y1: Float, r0: Float, g0: Float, b0: Float, r1: Float, g1: Float, b1: Float) {
@@ -810,10 +850,22 @@ internal class VroumRenderer(private val ctx: Context, private val game: VroumGa
         vert(x0, y0, z0, 0f, 0f, r, g, b, 1f); vert(x1, y1, z1, 0f, 0f, r, g, b, 1f); vert(x2, y2, z2, 0f, 0f, r, g, b, 1f)
         vert(x0, y0, z0, 0f, 0f, r, g, b, 1f); vert(x2, y2, z2, 0f, 0f, r, g, b, 1f); vert(x3, y3, z3, 0f, 0f, r, g, b, 1f)
     }
+    /** Quadrilatère libre dans le plan [z] (coins bas-gauche, bas-droit, haut-droit, haut-gauche), teinte pré-multipliée par le shader. */
+    internal fun quad(z: Float, x0: Float, y0: Float, x1: Float, y1: Float, x2: Float, y2: Float, x3: Float, y3: Float,
+                      u0: Float, vBot: Float, u1: Float, vTop: Float, r: Float, g: Float, b: Float, a: Float) {
+        vert(x0, y0, z, u0, vBot, r, g, b, a); vert(x1, y1, z, u1, vBot, r, g, b, a); vert(x2, y2, z, u1, vTop, r, g, b, a)
+        vert(x0, y0, z, u0, vBot, r, g, b, a); vert(x2, y2, z, u1, vTop, r, g, b, a); vert(x3, y3, z, u0, vTop, r, g, b, a)
+    }
+    /** Décalque à plat sur le sol (texture entière). */
+    internal fun quadFlat(x0: Float, x1: Float, y: Float, z0: Float, z1: Float, r: Float, g: Float, b: Float, a: Float) {
+        vert(x0, y, z0, 0f, 1f, r, g, b, a); vert(x1, y, z0, 1f, 1f, r, g, b, a); vert(x1, y, z1, 1f, 0f, r, g, b, a)
+        vert(x0, y, z0, 0f, 1f, r, g, b, a); vert(x1, y, z1, 1f, 0f, r, g, b, a); vert(x0, y, z1, 0f, 0f, r, g, b, a)
+    }
     private fun flush(texId: Int) {
         if (nVerts == 0) return
         GLES20.glBindTexture(GLES20.GL_TEXTURE_2D, texId)
         val stride = 9 * 4
+        fb.clear(); fb.put(va, 0, nVerts * 9)
         fb.position(0); GLES20.glVertexAttribPointer(aPos, 3, GLES20.GL_FLOAT, false, stride, fb)
         fb.position(3); GLES20.glVertexAttribPointer(aUV, 2, GLES20.GL_FLOAT, false, stride, fb)
         fb.position(5); GLES20.glVertexAttribPointer(aCol, 4, GLES20.GL_FLOAT, false, stride, fb)
