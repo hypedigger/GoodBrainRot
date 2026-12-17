@@ -31,6 +31,13 @@ internal class Bubble {
     var wob = 0f; var age = 0f
     var kx = 0f; var ky = 0f; var kvx = 0f; var kvy = 0f   // petit décalage élastique quand une voisine éclate
     var blur = 0f; var alpha = 1f; var fade = 1f
+    // grosse bulle : touchers déjà encaissés, écrasement élastique (ressort) et éclair du film à chaque toucher
+    var hits = 0
+    var sq = 0f; var sqv = 0f
+    var glint = 0f
+
+    /** Rayon affiché : la grosse bulle rapetisse un peu à chaque toucher et se déforme comme de la gelée. */
+    fun drawR(): Float = r * (1f - 0.07f * hits) * (1f + 0.24f * sq)
 
     companion object { const val KIND_GAME = 0; const val KIND_FAR = 1; const val KIND_SHOW = 2 }
 }
@@ -58,6 +65,10 @@ internal class BubblesWorld(val dp: Float) {
         const val K_GLOW = 0f; const val K_DROP = 1f; const val K_RING = 2f; const val K_STAR = 3f
 
         const val HIT_MISS = 0; const val HIT_NORMAL = 1; const val HIT_GIANT = 2
+        /** Toucher encaissé par une grosse bulle qui n'éclate pas encore. */
+        const val HIT_GIANT_TAP = 3
+        /** Touchers nécessaires pour faire éclater une grosse bulle. */
+        const val GIANT_HITS = 5
         private const val GIANT_CHANCE = 0.14f
     }
 
@@ -105,6 +116,9 @@ internal class BubblesWorld(val dp: Float) {
     var ambG = 1f; private set
     var ambB = 1f; private set
     private var ambScene = -1
+
+    /** Touchers encaissés par la dernière grosse bulle touchée (1 à GIANT_HITS - 1), pour le son. */
+    var lastHits = 0; private set
 
     private var celebrateLeft = 0
     private var celebrateT = 0f
@@ -190,8 +204,9 @@ internal class BubblesWorld(val dp: Float) {
             if (!b.active || b.r <= 0f || b.delayMs > 0f) continue
             val dx = tx - b.x; val dy = ty - b.y
             val d = sqrt(dx * dx + dy * dy)
-            if (d <= b.r * 1.15f + 8f * dp) {
-                val nd = d / b.r
+            val br = b.drawR()
+            if (d <= br * 1.15f + 8f * dp) {
+                val nd = d / br
                 if (nd < bestD) { bestD = nd; best = b }
             }
         }
@@ -202,6 +217,11 @@ internal class BubblesWorld(val dp: Float) {
             return HIT_MISS
         }
         val giant = b.giant
+        if (giant && b.hits < GIANT_HITS - 1) {
+            hitGiant(b, tx, ty)
+            lastHits = b.hits
+            return HIT_GIANT_TAP
+        }
         burst(b, tx, ty, light = false)
         spawnGame(b)   // la bulle suivante repart aussitôt du bas, comme avant
         return if (giant) HIT_GIANT else HIT_NORMAL
@@ -249,6 +269,11 @@ internal class BubblesWorld(val dp: Float) {
             b.kvy += (-70f * b.ky - 9f * b.kvy) * dt
             b.kx += b.kvx * dt; b.ky += b.kvy * dt
             b.wob += (0f - b.wob) * min(1f, dt * 2.6f)
+            if (b.giant) {
+                b.sqv += (-260f * b.sq - 9f * b.sqv) * dt
+                b.sq = (b.sq + b.sqv * dt).coerceIn(-1f, 1f)
+                b.glint = max(0f, b.glint - dt * 3.4f)
+            }
             val travel = h + b.r * 4f
             val sway = sin(b.age * b.swayFreq + b.swayPhase) * b.swayAmp
             b.x = (b.baseX + sway).coerceIn(min(b.r, w * 0.5f), max(w - b.r, w * 0.5f)) + b.kx
@@ -309,7 +334,53 @@ internal class BubblesWorld(val dp: Float) {
         b.wob = 0.035f
         b.kx = 0f; b.ky = 0f; b.kvx = 0f; b.kvy = 0f
         b.blur = 0f; b.alpha = 1f; b.fade = 1f
+        b.hits = 0; b.sq = 0f; b.sqv = 0f; b.glint = 0f
         b.x = b.baseX; b.y = h + b.r
+    }
+
+    /**
+     * Toucher sur une grosse bulle qui tient encore : elle s'écrase sous le doigt puis rebondit comme de la
+     * gelée, recule un peu, rapetisse d'un cran, son film s'illumine, et une petite gerbe de gouttes part
+     * du point touché. Plus elle a encaissé de touchers, plus la réaction est vive.
+     */
+    private fun hitGiant(b: Bubble, tx: Float, ty: Float) {
+        b.hits++
+        val k = b.hits / (GIANT_HITS - 1f)
+        b.sqv -= 7.5f + 3f * k
+        b.wob = min(0.13f, b.wob + 0.06f + 0.03f * k)
+        b.glint = 1f
+        val r = b.drawR()
+        var dx = b.x - tx; var dy = b.y - ty
+        val dl = sqrt(dx * dx + dy * dy)
+        if (dl > 1f) { dx /= dl; dy /= dl } else { dx = 0f; dy = -1f }
+        b.kvx += dx * 210f * dp; b.kvy += dy * 210f * dp
+        // onde qui part du doigt + éclat bref
+        emit(K_RING, tx, ty, 0f, 0f, r * 0.18f, 0.32f, 1f, 1f, 1f, 0.55f, 0f, 0f, r * 1.25f, 0.07f)
+        emit(K_GLOW, tx, ty, 0f, 0f, r * 0.45f, 0.14f, 1f, 0.95f, 0.85f, 0.30f, 0f, 0f, r * 0.5f, 0f)
+        // gouttelettes arc-en-ciel, projetées vers le doigt (le film « crache » un peu)
+        val n = 7 + b.hits * 2
+        for (j in 0 until n) {
+            val a = (j + rnd.nextFloat() * 0.7f) / n * 6.2832f
+            val ox = cos(a); val oy = sin(a)
+            var vx = ox - dx * 0.9f; var vy = oy - dy * 0.9f
+            val vl = max(0.2f, sqrt(vx * vx + vy * vy)); vx /= vl; vy /= vl
+            val sp = r * (0.9f + 1.3f * rnd.nextFloat())
+            hsv(j.toFloat() / n + b.hue, 0.5f, 1f)
+            emit(K_DROP, tx + ox * r * 0.10f, ty + oy * r * 0.10f, vx * sp, vy * sp - 40f * dp,
+                (1.5f + 1.6f * rnd.nextFloat()) * dp, 0.32f + 0.22f * rnd.nextFloat(), hr, hg, hb, 0.9f, 620f * dp, 2.6f, 0f, 0f)
+        }
+        // les voisines sentent le choc, en plus doux qu'un éclatement
+        val reach = r * 2.2f
+        for (i in 0 until MAX_BUBBLES) {
+            val o = bubbles[i]
+            if (o === b || !o.active || o.kind == Bubble.KIND_FAR || o.r <= 0f) continue
+            val ex = o.x - b.x; val ey = o.y - b.y
+            val d = sqrt(ex * ex + ey * ey)
+            if (d > reach + o.r || d < 1f) continue
+            val s = 1f - d / (reach + o.r)
+            o.wob = min(0.11f, o.wob + 0.04f * s)
+            o.kvx += ex / d * s * 120f * dp; o.kvy += ey / d * s * 120f * dp
+        }
     }
 
     private fun spawnFar(b: Bubble, scatter: Boolean) {
@@ -347,7 +418,7 @@ internal class BubblesWorld(val dp: Float) {
     // ------------------------------------------------------------------ éclatement
 
     private fun burst(b: Bubble, tx: Float, ty: Float, light: Boolean) {
-        val cx = b.x; val cy = b.y; val r = b.r
+        val cx = b.x; val cy = b.y; val r = b.drawR()
         // 1) le film qui se déchire à partir du doigt
         for (i in 0 until MAX_POPS) {
             val p = pops[i]
