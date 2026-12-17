@@ -21,12 +21,12 @@
 - **Voix** : synthèse vocale Android (moteur TTS de l'appareil).
 - **Emojis** : police emoji système Android (fallback des images d'animaux).
 
-## Contenu « Reconnais » (animaux ~200, dinosaures, véhicules)
-- **Noms multilingues** (FR/EN/IT/ES/RU) : libellés **Wikidata** (CC0).
+## Contenu « Reconnais » (animaux ~230, dinosaures, véhicules)
+- **Noms multilingues** (FR/EN/IT/ES/RU) : libellés **Wikidata** (CC0), relus et corrigés à la main
+  (`scripts/curate_animals.py`, `scripts/curate_vehicles_dinos.py`).
 - **Images** : photo principale de l'article **Wikipédia** correspondant
   (fichiers Wikimedia Commons, licences libres). Récupérées par
-  `scripts/fetch_content.ps1`. Quelques libellés Wikidata sont des noms
-  scientifiques (ex. « Bos taurus ») — à nettoyer au besoin.
+  `scripts/fetch_content.ps1`.
 - **Silhouettes de dinosaures** : vector drawables originaux créés pour ce projet
   (repli hors-ligne quand la photo n'est pas téléchargée).
 - **Samples MPC** : kit de batterie Sonic Pi (CC0), via `scripts/fetch_samples.ps1`.

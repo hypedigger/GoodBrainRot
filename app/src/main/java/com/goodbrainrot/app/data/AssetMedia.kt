@@ -79,9 +79,20 @@ object AnimalSoundPlayer {
     private var current: MediaPlayer? = null
     private var stopJob: Job? = null
 
-    /** [speakIfMissing] = false dans le quiz des sons : dire le nom donnerait la réponse. */
-    fun play(context: Context, animal: Animal, sayNameAfter: Boolean, speakIfMissing: Boolean = true) {
+    /**
+     * [speakIfMissing] = false dans le quiz des sons : dire le nom donnerait la réponse.
+     * [onDone] est appelé quand le cri est terminé (pas s'il est interrompu par un autre) ;
+     * le nom, s'il est demandé, n'est prononcé qu'à ce moment-là.
+     */
+    fun play(
+        context: Context,
+        animal: Animal,
+        sayNameAfter: Boolean,
+        speakIfMissing: Boolean = true,
+        onDone: (() -> Unit)? = null
+    ) {
         stop()
+        Tts.stop() // le nom de l'animal précédent ne doit pas parler par-dessus ce cri
         val name = context.getString(animal.nameRes)
         for (ext in SOUND_EXTENSIONS) {
             try {
@@ -89,26 +100,28 @@ object AnimalSoundPlayer {
                 val mp = MediaPlayer()
                 mp.setDataSource(afd.fileDescriptor, afd.startOffset, afd.length)
                 afd.close()
-                mp.setOnCompletionListener {
-                    stop()
-                    if (sayNameAfter) Tts.speak(name)
+                val finish = { say: Boolean ->
+                    if (current === mp) {
+                        stop()
+                        if (say) Tts.speak(name)
+                        onDone?.invoke()
+                    }
                 }
-                mp.setOnErrorListener { _, _, _ -> stop(); if (speakIfMissing) Tts.speak(name); true }
+                mp.setOnCompletionListener { finish(sayNameAfter) }
+                mp.setOnErrorListener { _, _, _ -> finish(speakIfMissing); true }
                 mp.prepare()
                 mp.start()
                 current = mp
                 stopJob = scope.launch {
                     delay(MAX_DURATION_MS)
-                    if (current === mp) {
-                        stop()
-                        if (sayNameAfter) Tts.speak(name)
-                    }
+                    finish(sayNameAfter)
                 }
                 return
             } catch (_: Exception) {
             }
         }
         if (speakIfMissing) Tts.speak(name)
+        onDone?.invoke()
     }
 
     fun stop() {

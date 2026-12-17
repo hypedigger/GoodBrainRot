@@ -11,13 +11,12 @@ Attribution resolved from the current article lead images on 2026-10-07. If an a
 was replaced on Wikipedia after the asset was downloaded, the credited file may differ from
 the bundled one; such cases, when detected, are listed under "Unresolved".
 
-## Animals (238 images)
+## Animals (229 images)
 
 | Local file | Source | Author | License |
 |---|---|---|---|
 | `aardvark.jpg` | [File:Orycteropus afer 175359469.jpg](https://commons.wikimedia.org/wiki/File:Orycteropus_afer_175359469.jpg) | Kelly Abram | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0) |
 | `albatross.jpg` | [File:Short tailed Albatross1.jpg](https://commons.wikimedia.org/wiki/File:Short_tailed_Albatross1.jpg) | Jlfutari at English Wikipedia | [CC BY 2.5](https://creativecommons.org/licenses/by/2.5) |
-| `alligator.png` | [File:Chinese+american alligators.png](https://commons.wikimedia.org/wiki/File:Chinese%2Bamerican_alligators.png) | C. J. Cornish et al | Public domain |
 | `alpaca.jpg` | [File:Alpaca in Higashiyama Zoo - 1.jpg](https://commons.wikimedia.org/wiki/File:Alpaca_in_Higashiyama_Zoo_-_1.jpg) | KKPCW | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
 | `anaconda.jpg` | [File:Eunectes murinus2.jpg](https://commons.wikimedia.org/wiki/File:Eunectes_murinus2.jpg) | LA Dawson | [CC BY-SA 2.5](https://creativecommons.org/licenses/by-sa/2.5) |
 | `ant.jpg` | [File:Red Ant - March 2025.jpg](https://commons.wikimedia.org/wiki/File:Red_Ant_-_March_2025.jpg) | Samantha Henneke from Seagrove, North Carolina, USA | [CC BY 2.0](https://creativecommons.org/licenses/by/2.0) |
@@ -39,7 +38,6 @@ the bundled one; such cases, when detected, are listed under "Unresolved".
 | `boa_genus.jpg` | [File:Boa constrictor (2).jpg](https://commons.wikimedia.org/wiki/File:Boa_constrictor_(2).jpg) | Tod Baker from Tianjin, China | [CC BY-SA 2.0](https://creativecommons.org/licenses/by-sa/2.0) |
 | `boar.jpg` | [File:Wildschwein, Nähe Pulverstampftor (cropped).jpg](https://commons.wikimedia.org/wiki/File:Wildschwein,_N%C3%A4he_Pulverstampftor_(cropped).jpg) | Valentin Panzirsch | [CC BY-SA 3.0 at](https://creativecommons.org/licenses/by-sa/3.0/at/deed.en) |
 | `bobcat.jpg` | [File:Bobcat at Columbus Zoo Boo.jpg](https://commons.wikimedia.org/wiki/File:Bobcat_at_Columbus_Zoo_Boo.jpg) | Becker1999 (Paul and Cathy) | [CC BY 2.0](https://creativecommons.org/licenses/by/2.0) |
-| `brown_bear.jpg` | [File:2010-kodiak-bear-1.jpg](https://commons.wikimedia.org/wiki/File:2010-kodiak-bear-1.jpg) | Yathin S Krishnappa | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0) |
 | `buffalo.jpg` | [File:African buffalo (Syncerus caffer caffer) male with cattle egret.jpg](https://commons.wikimedia.org/wiki/File:African_buffalo_(Syncerus_caffer_caffer)_male_with_cattle_egret.jpg) | Charles J. Sharp | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
 | `bullfrog.jpg` | [File:North-American-bullfrog1.jpg](https://commons.wikimedia.org/wiki/File:North-American-bullfrog1.jpg) | Carl D. Howe | [CC BY-SA 2.5](https://creativecommons.org/licenses/by-sa/2.5) |
 | `bushbaby.jpg` | [File:Brown Greater Galago.jpg](https://commons.wikimedia.org/wiki/File:Brown_Greater_Galago.jpg) | Jacobmacmillan | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
@@ -47,19 +45,15 @@ the bundled one; such cases, when detected, are listed under "Unresolved".
 | `camel.jpg` | [File:07. Camel Profile, near Silverton, NSW, 07.07.2007.jpg](https://commons.wikimedia.org/wiki/File:07._Camel_Profile,_near_Silverton,_NSW,_07.07.2007.jpg) | Jjron | [CC BY-SA 3.0](http://creativecommons.org/licenses/by-sa/3.0/) |
 | `capybara.jpg` | [File:Capybaracropped.jpg](https://commons.wikimedia.org/wiki/File:Capybaracropped.jpg) | Giles Laurent | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
 | `caracal.jpg` | [File:Caracal on the road, early morning in Kgalagadi (36173878220) (cropped).jpg](https://commons.wikimedia.org/wiki/File:Caracal_on_the_road,_early_morning_in_Kgalagadi_(36173878220)_(cropped).jpg) | Derek Keats | [CC BY 2.0](https://creativecommons.org/licenses/by/2.0) |
-| `cardinal_bird.jpg` | [File:Cardinalis sinuatus.jpg](https://commons.wikimedia.org/wiki/File:Cardinalis_sinuatus.jpg) | www.naturespicsonline.com | Copyrighted free use |
-| `caribou.jpg` | [File:Reinbukken på frisk grønt beite. - panoramio.jpg](https://commons.wikimedia.org/wiki/File:Reinbukken_p%C3%A5_frisk_gr%C3%B8nt_beite._-_panoramio.jpg) | Are G Nilsen | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0) |
 | `carp.jpg` | [File:Unsere Süßwasserfische (Tafel 33) (6102602781).jpg](https://commons.wikimedia.org/wiki/File:Unsere_S%C3%BC%C3%9Fwasserfische_(Tafel_33)_(6102602781).jpg) | Walter, Emil | Public domain |
 | `cassowary.jpg` | [File:Cassowary Diversity.jpg](https://commons.wikimedia.org/wiki/File:Cassowary_Diversity.jpg) | PaleoNeolitic (montage creator) BS Thurner Hof Kora27 Martin Sordilla | [CC BY 2.0](https://creativecommons.org/licenses/by/2.0) |
 | `cat.jpg` | [File:Siam lilacpoint.jpg](https://commons.wikimedia.org/wiki/File:Siam_lilacpoint.jpg) | Karin Langner-Bahmann , upload von Martin Bahmann | [CC BY-SA 3.0](http://creativecommons.org/licenses/by-sa/3.0/) |
 | `caterpillar.jpg` | [File:Chenille de Grand porte queue (macaon).jpg](https://commons.wikimedia.org/wiki/File:Chenille_de_Grand_porte_queue_(macaon).jpg) | Didier Descouens | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
 | `catfish.png` | [File:Siluriformes.png](https://commons.wikimedia.org/wiki/File:Siluriformes.png) | authors of the images used: HalbsHännile Thomsonmg2000 Guillermo Enrique Terán, Juliano Ferrer, Mauricio Benitez, Felipe Alonso, Gastón Aguilera, J... | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
-| `cattle.jpg` | [File:Cow (Fleckvieh breed) Oeschinensee Slaunger 2009-07-07.jpg](https://commons.wikimedia.org/wiki/File:Cow_(Fleckvieh_breed)_Oeschinensee_Slaunger_2009-07-07.jpg) | Kim Hansen | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0) |
 | `centipede.png` | [File:Chilopoda collage.png](https://commons.wikimedia.org/wiki/File:Chilopoda_collage.png) | Thomas Brown AfroBrazilian Warut Siriwut, Gregory D. Edgecombe, Chirasak Sutcharit, Piyoros Tongkerd, Somsak Panha Katja Schulz | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
 | `chameleon.jpg` | [File:Panther Chameleon 738367 (cropped).jpg](https://commons.wikimedia.org/wiki/File:Panther_Chameleon_738367_(cropped).jpg) | Rod Waddington | [CC BY-SA 2.0](https://creativecommons.org/licenses/by-sa/2.0) |
 | `chamois.jpg` | [File:064 Wild Chamois Parc régional Chasseral Photo by Giles Laurent.jpg](https://commons.wikimedia.org/wiki/File:064_Wild_Chamois_Parc_r%C3%A9gional_Chasseral_Photo_by_Giles_Laurent.jpg) | Giles Laurent | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
 | `cheetah.jpg` | [File:Male cheetah facing left in South Africa.jpg](https://commons.wikimedia.org/wiki/File:Male_cheetah_facing_left_in_South_Africa.jpg) | AfricanConservation | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
-| `chicken.jpg` | [File:Male and female chicken sitting together.jpg](https://commons.wikimedia.org/wiki/File:Male_and_female_chicken_sitting_together.jpg) | Andrei Niemimäki from Turku, Finland | [CC BY-SA 2.0](https://creativecommons.org/licenses/by-sa/2.0) |
 | `chimpanzee.jpg` | [File:015 Chimpanzee at Kibale forest National Park Photo by Giles Laurent.jpg](https://commons.wikimedia.org/wiki/File:015_Chimpanzee_at_Kibale_forest_National_Park_Photo_by_Giles_Laurent.jpg) | Giles Laurent | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
 | `chinchilla.jpg` | [File:Chinchilla lanigera (Wroclaw zoo)-2.JPG](https://commons.wikimedia.org/wiki/File:Chinchilla_lanigera_(Wroclaw_zoo)-2.JPG) | Guérin Nicolas ( messages ) | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0) |
 | `chipmunk.jpg` | [File:Chipmunk with stuffed cheeks in Prospect Park (05980).jpg](https://commons.wikimedia.org/wiki/File:Chipmunk_with_stuffed_cheeks_in_Prospect_Park_(05980).jpg) | Rhododendrites | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
@@ -115,7 +109,7 @@ the bundled one; such cases, when detected, are listed under "Unresolved".
 | `hare.jpg` | [File:Scrub Hare (Lepus saxatilis) close-up (30544290256) (2).jpg](https://commons.wikimedia.org/wiki/File:Scrub_Hare_(Lepus_saxatilis)_close-up_(30544290256)_(2).jpg) | Bernard DUPONT from FRANCE | [CC BY-SA 2.0](https://creativecommons.org/licenses/by-sa/2.0) |
 | `hawk.jpg` | [File:Northern Goshawk ad M2.jpg](https://commons.wikimedia.org/wiki/File:Northern_Goshawk_ad_M2.jpg) | Norbert Kenntner, Berlin | [CC BY-SA 3.0](http://creativecommons.org/licenses/by-sa/3.0/) |
 | `hedgehog.jpg` | [File:Igel.JPG](https://commons.wikimedia.org/wiki/File:Igel.JPG) | Gibe | [CC BY-SA 3.0](http://creativecommons.org/licenses/by-sa/3.0/) |
-| `hen.jpg` | [File:Male and female chicken sitting together.jpg](https://commons.wikimedia.org/wiki/File:Male_and_female_chicken_sitting_together.jpg) | Andrei Niemimäki from Turku, Finland | [CC BY-SA 2.0](https://creativecommons.org/licenses/by-sa/2.0) |
+| `hen.jpg` | [File:Male and female chicken sitting together.jpg](https://commons.wikimedia.org/wiki/File:Male_and_female_chicken_sitting_together.jpg) (cropped) | Andrei Niemimäki from Turku, Finland | [CC BY-SA 2.0](https://creativecommons.org/licenses/by-sa/2.0) |
 | `heron.jpg` | [File:Ardeidae-01.jpg](https://commons.wikimedia.org/wiki/File:Ardeidae-01.jpg) | MathKnight | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
 | `hippopotamus.jpg` | [File:Portrait Hippopotamus in the water.jpg](https://commons.wikimedia.org/wiki/File:Portrait_Hippopotamus_in_the_water.jpg) | Muhammad Mahdi Karim | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
 | `hornet.jpg` | [File:Hornet.jpg](https://commons.wikimedia.org/wiki/File:Hornet.jpg) | Mehdi Taba | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
@@ -150,7 +144,6 @@ the bundled one; such cases, when detected, are listed under "Unresolved".
 | `meerkat.jpg` | [File:Meerkat (Suricata suricatta) Tswalu.jpg](https://commons.wikimedia.org/wiki/File:Meerkat_(Suricata_suricatta)_Tswalu.jpg) | Charles J. Sharp | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
 | `mole_animal.jpg` | [File:Kret mole.jpg](https://commons.wikimedia.org/wiki/File:Kret_mole.jpg) | Stanislaw Szydlo | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0) |
 | `mongoose.png` | [File:Mongoose collection.png](https://commons.wikimedia.org/wiki/File:Mongoose_collection.png) | edit: Alborzagros | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
-| `monitor_lizard.png` | [File:Worldwidevaranus.PNG](https://commons.wikimedia.org/wiki/File:Worldwidevaranus.PNG) | user:Martin-rnr | [CC0](http://creativecommons.org/publicdomain/zero/1.0/deed.en) |
 | `monkey.jpg` | [File:Ubud Monkey Family.jpg](https://commons.wikimedia.org/wiki/File:Ubud_Monkey_Family.jpg) | Deerpeter | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
 | `moose.jpg` | [File:Alaska moose.jpg](https://commons.wikimedia.org/wiki/File:Alaska_moose.jpg) | Paxson Woelber | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
 | `mosquito.jpg` | [File:Aedes aegypti.jpg](https://commons.wikimedia.org/wiki/File:Aedes_aegypti.jpg) | Muhammad Mahdi Karim | [GFDL 1.2](http://www.gnu.org/licenses/old-licenses/fdl-1.2.html) |
@@ -194,7 +187,7 @@ the bundled one; such cases, when detected, are listed under "Unresolved".
 | `reindeer.jpg` | [File:Reinbukken på frisk grønt beite. - panoramio.jpg](https://commons.wikimedia.org/wiki/File:Reinbukken_p%C3%A5_frisk_gr%C3%B8nt_beite._-_panoramio.jpg) | Are G Nilsen | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0) |
 | `rhinoceros.png` | [File:081 White rhinoceros (male) in the Kalahari Desert of Namibia Photo by Giles Laurent.jpg](https://commons.wikimedia.org/wiki/File:081_White_rhinoceros_(male)_in_the_Kalahari_Desert_of_Namibia_Photo_by_Giles_Laurent.jpg) | Giles Laurent | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
 | `robin.jpg` | [File:Erithacus rubecula with cocked head.jpg](https://commons.wikimedia.org/wiki/File:Erithacus_rubecula_with_cocked_head.jpg) | Francis C. Franklin | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0) |
-| `rooster.jpg` | [File:Male and female chicken sitting together.jpg](https://commons.wikimedia.org/wiki/File:Male_and_female_chicken_sitting_together.jpg) | Andrei Niemimäki from Turku, Finland | [CC BY-SA 2.0](https://creativecommons.org/licenses/by-sa/2.0) |
+| `rooster.jpg` | [File:Male and female chicken sitting together.jpg](https://commons.wikimedia.org/wiki/File:Male_and_female_chicken_sitting_together.jpg) (cropped) | Andrei Niemimäki from Turku, Finland | [CC BY-SA 2.0](https://creativecommons.org/licenses/by-sa/2.0) |
 | `salamander.jpg` | [File:SpottedSalamander.jpg](https://commons.wikimedia.org/wiki/File:SpottedSalamander.jpg) | Camazine at English Wikipedia ) (Scott Camazine web.mac.com/camazine) | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0) |
 | `salmon.jpg` | [File:Salmo salar.jpg](https://commons.wikimedia.org/wiki/File:Salmo_salar.jpg) | Knepp, Timothy | Public domain |
 | `scorpion.jpg` | [File:Scorpion Photograph By Shantanu Kuveskar.jpg](https://commons.wikimedia.org/wiki/File:Scorpion_Photograph_By_Shantanu_Kuveskar.jpg) | Shantanu Kuveskar | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
@@ -202,7 +195,6 @@ the bundled one; such cases, when detected, are listed under "Unresolved".
 | `seagull.jpg` | [File:Herring Gull (Larus argentatus), Brighton, England.JPG](https://commons.wikimedia.org/wiki/File:Herring_Gull_(Larus_argentatus),_Brighton,_England.JPG) | Beata May | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0) |
 | `seahorse.jpg` | [File:Hippocampus hippocampus (on Ascophyllum nodosum).jpg](https://commons.wikimedia.org/wiki/File:Hippocampus_hippocampus_(on_Ascophyllum_nodosum).jpg) | Hans Hillewaert | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
 | `seal.jpg` | [File:Pinnipeds vertical version montage.jpg](https://commons.wikimedia.org/wiki/File:Pinnipeds_vertical_version_montage.jpg) | From a variety of images credited above. | [CC0](http://creativecommons.org/publicdomain/zero/1.0/deed.en) |
-| `seal_animal.jpg` | [File:Pinnipeds vertical version montage.jpg](https://commons.wikimedia.org/wiki/File:Pinnipeds_vertical_version_montage.jpg) | From a variety of images credited above. | [CC0](http://creativecommons.org/publicdomain/zero/1.0/deed.en) |
 | `serval.png` | [File:Servalcropped.png](https://commons.wikimedia.org/wiki/File:Servalcropped.png) | Diego Delso | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
 | `shark.jpg` | [File:Corl0207 (28225976491).jpg](https://commons.wikimedia.org/wiki/File:Corl0207_(28225976491).jpg) | NOAA Photo Library | [CC BY 2.0](https://creativecommons.org/licenses/by/2.0) |
 | `sheep.jpg` | [File:Flock of sheep.jpg](https://commons.wikimedia.org/wiki/File:Flock_of_sheep.jpg) | Keith Weller | Public domain |
@@ -245,7 +237,6 @@ the bundled one; such cases, when detected, are listed under "Unresolved".
 | `wasp.jpg` | [File:Vespula germanica Richard Bartz.jpg](https://commons.wikimedia.org/wiki/File:Vespula_germanica_Richard_Bartz.jpg) | Richard Bartz , Munich aka Makro Freak | [CC BY-SA 2.5](https://creativecommons.org/licenses/by-sa/2.5) |
 | `weasel.jpg` | [File:Mustela nivalis -British Wildlife Centre-4.jpg](https://commons.wikimedia.org/wiki/File:Mustela_nivalis_-British_Wildlife_Centre-4.jpg) | Keven Law | [CC BY-SA 2.0](https://creativecommons.org/licenses/by-sa/2.0) |
 | `whale.jpg` | [File:Southern right whale.jpg](https://commons.wikimedia.org/wiki/File:Southern_right_whale.jpg) | Michaël CATANZARITI | [CC BY-SA 3.0](http://creativecommons.org/licenses/by-sa/3.0/) |
-| `wild_boar.jpg` | [File:Wildschwein, Nähe Pulverstampftor (cropped).jpg](https://commons.wikimedia.org/wiki/File:Wildschwein,_N%C3%A4he_Pulverstampftor_(cropped).jpg) | Valentin Panzirsch | [CC BY-SA 3.0 at](https://creativecommons.org/licenses/by-sa/3.0/at/deed.en) |
 | `wildebeest.jpg` | [File:Blue Wildebeest, Ngorongoro.jpg](https://commons.wikimedia.org/wiki/File:Blue_Wildebeest,_Ngorongoro.jpg) | Muhammad Mahdi Karim | [GFDL 1.2](http://www.gnu.org/licenses/old-licenses/fdl-1.2.html) |
 | `wolf.jpg` | [File:Eurasian wolf 2.jpg](https://commons.wikimedia.org/wiki/File:Eurasian_wolf_2.jpg) | User:Mas3cf | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
 | `wombat.jpg` | [File:Vombatus ursinus -Maria Island National Park.jpg](https://commons.wikimedia.org/wiki/File:Vombatus_ursinus_-Maria_Island_National_Park.jpg) | JJ Harrison | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0) |
@@ -300,13 +291,12 @@ Modern life restorations (paleoart), white margins trimmed.
 | `train.jpg` | [File:Поезд на фоне горы Шатрище. Воронежская область.jpg](https://commons.wikimedia.org/wiki/File:%D0%9F%D0%BE%D0%B5%D0%B7%D0%B4_%D0%BD%D0%B0_%D1%84%D0%BE%D0%BD%D0%B5_%D0%B3%D0%BE%D1%80%D1%8B_%D0%A8%D0%B0%D1%82%D1%80%D0%B8%D1%89%D0%B5._%D0%92%D0%BE%D1%80%D0%BE%D0%BD%D0%B5%D0%B6%D1%81%D0%BA%D0%B0%D1%8F_%D0%BE%D0%B1%D0%BB%D0%B0%D1%81%D1%82%D1%8C.jpg) | Алексей Задонский | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
 | `truck.jpg` | [File:2001 Ford F-250 Super Duty XL regular cab flatbed, front left, 05-17-2025.jpg](https://commons.wikimedia.org/wiki/File:2001_Ford_F-250_Super_Duty_XL_regular_cab_flatbed,_front_left,_05-17-2025.jpg) | MercurySable99 | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
 
-## Baby animals (5 images)
+## Baby animals (4 images)
 
 | Local file | Source | Author | License |
 |---|---|---|---|
 | `cat.jpg` | [File:Juvenile Ragdoll.jpg](https://commons.wikimedia.org/wiki/File:Juvenile_Ragdoll.jpg) | Leijurv | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
 | `dog.jpg` | [File:Golde33443.jpg](https://commons.wikimedia.org/wiki/File:Golde33443.jpg) | Golden Trvs Gol twister | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0) |
-| `duck.jpg` | [File:Bucephala-albeola-010.jpg](https://commons.wikimedia.org/wiki/File:Bucephala-albeola-010.jpg) | Mdf | [CC BY-SA 3.0](http://creativecommons.org/licenses/by-sa/3.0/) |
 | `frog.jpg` | [File:RanaTemporariaLarva2.jpg](https://commons.wikimedia.org/wiki/File:RanaTemporariaLarva2.jpg) | Viridiflavus | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0) |
 | `horse.jpg` | [File:Standingarabianfoalone.jpg](https://commons.wikimedia.org/wiki/File:Standingarabianfoalone.jpg) | Ealdgyth | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0) |
 

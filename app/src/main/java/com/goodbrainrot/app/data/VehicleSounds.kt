@@ -17,6 +17,7 @@ import kotlinx.coroutines.launch
  */
 object VehicleSounds {
     private const val MAX_MS = 6000L
+    private const val SYNTH_MS = 2100L
     private val exts = listOf("ogg", "mp3", "wav", "m4a")
     private val scope = CoroutineScope(Dispatchers.Main + SupervisorJob())
     private var current: MediaPlayer? = null
@@ -32,27 +33,49 @@ object VehicleSounds {
     fun play(context: Context, key: String, onMissing: () -> Unit) = play(context, key, MAX_MS, onMissing)
 
     /** Variante avec durée max (klaxons courts du jeu de voiture). */
-    fun play(context: Context, key: String, maxMs: Long, onMissing: () -> Unit) {
+    fun play(context: Context, key: String, maxMs: Long, onMissing: () -> Unit) =
+        start(context, key, maxMs, onMissing, null)
+
+    /**
+     * Comme [play], et [onDone] est appelé quand le son est réellement terminé (fin du fichier,
+     * ou durée estimée du son synthétisé de repli). Il n'est PAS appelé si un autre son l'interrompt.
+     */
+    fun playThen(context: Context, key: String, onMissing: () -> Unit, onDone: () -> Unit) =
+        start(context, key, MAX_MS, onMissing, onDone)
+
+    private fun start(context: Context, key: String, maxMs: Long, onMissing: () -> Unit, onDone: (() -> Unit)?) {
         stop()
         val files = variants(context, key)
-        if (files.isEmpty()) { onMissing(); return }
+        if (files.isEmpty()) { synthFallback(onMissing, onDone); return }
         val file = files.random()
         try {
             val afd = context.assets.openFd("vehicle_sounds/$key/$file")
             val mp = MediaPlayer()
             mp.setDataSource(afd.fileDescriptor, afd.startOffset, afd.length)
             afd.close()
-            mp.setOnCompletionListener { stop() }
-            mp.setOnErrorListener { _, _, _ -> stop(); true }
+            val finish = { if (current === mp) { stop(); onDone?.invoke() } }
+            mp.setOnCompletionListener { finish() }
+            mp.setOnErrorListener { _, _, _ -> finish(); true }
             mp.prepare()
             mp.start()
             current = mp
             stopJob = scope.launch {
                 delay(maxMs)
-                if (current === mp) stop()
+                finish()
             }
         } catch (_: Exception) {
-            onMissing()
+            synthFallback(onMissing, onDone)
+        }
+    }
+
+    /** Son synthétisé : sa fin n'est pas observable, on attend la plus longue des séquences (~2,1 s). */
+    private fun synthFallback(onMissing: () -> Unit, onDone: (() -> Unit)?) {
+        onMissing()
+        if (onDone != null) {
+            stopJob = scope.launch {
+                delay(SYNTH_MS)
+                onDone()
+            }
         }
     }
 
