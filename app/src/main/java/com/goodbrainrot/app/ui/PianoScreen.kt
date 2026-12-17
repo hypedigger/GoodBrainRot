@@ -31,6 +31,7 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.input.pointer.PointerId
 import androidx.compose.ui.input.pointer.pointerInput
@@ -275,7 +276,7 @@ fun PianoOptionsPanel(
 // Clavier arc-en-ciel
 // ---------------------------------------------------------------------------------------------
 
-/** Touche « bonbon » : dégradé, reflet, tranche plus sombre qui s'écrase sous le doigt, voile clair à la frappe. */
+/** Touche « bonbon » : dégradé, reflet, tranche plus sombre qui s'écrase sous le doigt, éclat blanc à la frappe. */
 @Composable
 private fun RainbowKey(color: Color, pressed: Boolean, modifier: Modifier = Modifier) {
     val depth by animateFloatAsState(
@@ -284,11 +285,11 @@ private fun RainbowKey(color: Color, pressed: Boolean, modifier: Modifier = Modi
         label = "keyDepth"
     )
     val flash = remember { Animatable(0f) }
-    // L'effet redémarre quand le doigt se lève : le fondu doit alors CONTINUER jusqu'à zéro
-    // (s'il s'arrêtait là, le voile restait figé sur chaque touche jouée).
+    // L'effet redémarre quand le doigt se lève : l'éclat doit alors CONTINUER jusqu'à zéro
+    // (s'il s'arrêtait là, l'anneau et le voile restaient figés sur chaque touche jouée).
     LaunchedEffect(pressed) {
         if (pressed) flash.snapTo(1f)
-        flash.animateTo(0f, tween(320))
+        flash.animateTo(0f, tween((420 * flash.value).toInt().coerceAtLeast(1)))
     }
     Canvas(modifier = modifier) {
         val lip = min(7.dp.toPx(), size.height * 0.12f)            // épaisseur de la tranche
@@ -318,9 +319,18 @@ private fun RainbowKey(color: Color, pressed: Boolean, modifier: Modifier = Modi
             size = Size(size.width - inset * 2f, shineH),
             cornerRadius = CornerRadius(radius * 0.55f, radius * 0.55f)
         )
-        // frappe : un voile clair qui s'efface (aucun dessin sur la touche)
+        // éclat de la frappe : voile blanc + anneau qui s'élargit, puis tout s'efface (rien ne reste sur la touche)
         val f = flash.value
-        if (f > 0.01f) drawRoundRect(Color.White.copy(alpha = 0.38f * f), Offset(0f, sink), body, corner)
+        if (f > 0.01f) {
+            drawRoundRect(Color.White.copy(alpha = 0.42f * f), Offset(0f, sink), body, corner)
+            val c = Offset(size.width / 2f, sink + body.height / 2f)
+            drawCircle(
+                color = Color.White.copy(alpha = 0.85f * f),
+                radius = min(size.width, body.height) * (0.16f + 0.34f * (1f - f)),
+                center = c,
+                style = Stroke(width = 3.dp.toPx() * (0.4f + f))
+            )
+        }
     }
 }
 

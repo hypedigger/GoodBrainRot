@@ -90,6 +90,9 @@ fun XylophoneScreen(onBack: () -> Unit) {
     val frequencies = remember { SoundEngine.whiteKeyFrequencies(15).drop(7) } // Do5→Do6
     val count = frequencies.size
     val pressed = remember { mutableStateOf(emptySet<Int>()) }
+    // frappes du xylophone coloré : un compteur par lame (relance l'éclat) et l'endroit touché (0..1 le long de la lame)
+    val strikeTicks = remember { androidx.compose.runtime.mutableStateListOf<Int>().apply { repeat(count) { add(0) } } }
+    val strikeAt = remember { FloatArray(count) { 0.5f } }
     val real by Settings.xylophoneReal
 
     // Les échantillons sont chargés AVANT d'autoriser le jeu : sinon les premières lames sortaient
@@ -148,6 +151,9 @@ fun XylophoneScreen(onBack: () -> Unit) {
                                     if (before != b) {
                                         pointerToBar[change.id] = b
                                         strike(frequencies[b])
+                                        val barW = size.width * barWidth(b)
+                                        strikeAt[b] = ((change.position.x - (size.width - barW) / 2f) / barW).coerceIn(0f, 1f)
+                                        strikeTicks[b] = strikeTicks[b] + 1
                                         // vibration à la frappe seulement, pas à chaque lame d'un glissando
                                         if (before == null) Haptics.tap(context)
                                     }
@@ -195,10 +201,9 @@ fun XylophoneScreen(onBack: () -> Unit) {
                     if (real) {
                         WoodBar(index = index, pressed = isOn, modifier = barModifier)
                     } else {
-                        Box(
-                            modifier = barModifier
-                                .clip(RoundedCornerShape(16.dp))
-                                .background(PastelRainbow[index % PastelRainbow.size])
+                        ToyBar(
+                            color = PastelRainbow[index % PastelRainbow.size],
+                            strikeTick = strikeTicks[index], strikeAt = strikeAt[index], modifier = barModifier
                         )
                     }
                 }
@@ -209,6 +214,34 @@ fun XylophoneScreen(onBack: () -> Unit) {
                     CircularProgressIndicator()
                 }
             }
+        }
+    }
+}
+
+/**
+ * Lame du xylophone coloré. À chaque frappe : un voile blanc et une onde qui part de l'endroit touché et
+ * court le long de la lame, puis tout s'efface. L'éclat est lancé par la frappe (pas par l'appui) : il
+ * va toujours jusqu'au bout, que le doigt reste posé ou non.
+ */
+@Composable
+private fun ToyBar(color: Color, strikeTick: Int, strikeAt: Float, modifier: Modifier = Modifier) {
+    val flash = remember { androidx.compose.animation.core.Animatable(0f) }
+    LaunchedEffect(strikeTick) {
+        if (strikeTick > 0) {
+            flash.snapTo(1f)
+            flash.animateTo(0f, androidx.compose.animation.core.tween(520, easing = androidx.compose.animation.core.LinearOutSlowInEasing))
+        }
+    }
+    Canvas(modifier = modifier.clip(RoundedCornerShape(16.dp)).background(color)) {
+        val f = flash.value
+        if (f > 0.01f) {
+            val p = 1f - f
+            drawRect(Color.White.copy(alpha = 0.40f * f))
+            val c = Offset(size.width * strikeAt, size.height / 2f)
+            // l'anneau dépasse vite la hauteur de la lame : on en voit deux arcs qui filent vers les bouts
+            val r = size.height * (0.30f + 3.2f * p)
+            drawCircle(Color.White.copy(alpha = 0.85f * f), r, c, style = Stroke(width = 3.dp.toPx() * (0.5f + f)))
+            drawCircle(Color.White.copy(alpha = 0.40f * f), r * 0.62f, c, style = Stroke(width = 2.dp.toPx()))
         }
     }
 }
