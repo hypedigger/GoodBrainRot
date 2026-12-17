@@ -133,7 +133,11 @@ internal class VText(var x: Float, var y: Float, var z: Float, @Volatile var tex
     var gain = 0                // > 0 : compteur de points (les gains rapprochés s'y additionnent)
     var style = 0               // 1 = message d'IMPACT (takedown, strike, revanche) : plus gros, éclat derrière
 }
-internal class VDecor(var z: Float, var lateral: Float, val kind: Int, val cheer: Int = -1, val flag: Boolean = false, val special: Int = 0 /* 1 = tribune de l'arrivée */) { var arms = 0f }
+internal class VDecor(var z: Float, var lateral: Float, val kind: Int, val cheer: Int = -1, val flag: Boolean = false, val special: Int = 0 /* 1 = tribune de l'arrivée */) {
+    var arms = 0f                       // > 0 : le spectateur acclame (secondes restantes)
+    var hype = 0f                       // 0..1 : la même chose, lissée (il s'échauffe et se calme sans à-coup)
+    val seed = Random.nextFloat()       // tempérament du spectateur / de la tribune : phase, cadence, amplitude (rendu seulement)
+}
 
 /**
  * Réglages par difficulté. [floor]/[ceil] : vitesse plancher / plafond (m/s) ; [ceilGrow] : gain de plafond en Arcade ;
@@ -886,6 +890,7 @@ internal class VroumGame(val endless: Boolean, val vehicle: Int, val diff: Int, 
         while (dit.hasNext()) {
             val d = dit.next(); d.z -= dz
             if (d.arms > 0f) d.arms -= dt
+            if (d.cheer >= 0) d.hype += ((if (d.arms > 0f) 1f else 0f) - d.hype) * min(1f, dt * 4.5f)
             // aire d'arrivée : le décor ordinaire passe DERRIÈRE les tribunes (pas de grange devant l'arche ou le public)
             if (finishDecor && d.kind >= 0 && d.cheer < 0 && !d.flag && d.z > finishZ - 114f && d.z < finishZ + END_WALL + 8f) {
                 val m = decorMin(d.kind, decorHalf) + 13f
