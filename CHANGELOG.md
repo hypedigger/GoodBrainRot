@@ -1,5 +1,8 @@
 # Nouveautés — GoodBrainRot
 
+## 4.16 — 2026-12-17
+- **Piano coloré — plus d'anneaux qui restent sur les touches.** L'éclat de frappe restait figé (anneau blanc et touche délavée) dès qu'on levait le doigt. L'anneau est supprimé ; il reste un simple voile clair qui s'efface toujours.
+- **Quiz en photos — fini les bandes de couleur.** Une photo proche du carré remplit toute la case ; une photo très large ou très haute est montrée entière, ses bords fondus dans un fond flou tiré de la photo elle-même. Les dinosaures restent toujours entiers.
 ## 4.15 — 2026-12-17
 - **Vroum — la jauge de boost est dans le bouton BOOST.** Ses 4 niveaux se remplissent et s'allument un par un autour du bouton, chacun avec sa couleur ; la barre qui était au-dessus des boutons disparaît (en solo comme à 2 joueurs).
 - **Vroum — boost plein, saut prêt.** Un éclat et un rebond signalent que le boost est plein. Le bouton SAUT se grise pendant le saut, se recharge, puis s'illumine quand il est de nouveau prêt.

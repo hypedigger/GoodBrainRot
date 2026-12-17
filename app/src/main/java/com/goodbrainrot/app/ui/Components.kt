@@ -1,5 +1,6 @@
 package com.goodbrainrot.app.ui
 
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -15,8 +16,24 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.graphics.BlendMode
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Paint
+import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
+import androidx.compose.ui.graphics.FilterQuality
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asAndroidBitmap
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.graphics.drawscope.clipRect
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.IntSize
+import kotlin.math.roundToInt
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -73,12 +90,7 @@ fun AnimalVisual(animal: Animal, modifier: Modifier = Modifier, emojiSize: Int =
     val bitmap = remember(animal.key, usePhotos) { if (usePhotos) loadAnimalImage(context, animal.key) else null }
     val iconId = remember(animal.key) { contentIconRes(context, animal.key) }
     when {
-        bitmap != null -> Image(
-            bitmap = bitmap,
-            contentDescription = stringResource(animal.nameRes),
-            modifier = modifier,
-            contentScale = remember(bitmap, photoScale) { safeScale(photoScale, bitmap) }
-        )
+        bitmap != null -> FramedPhoto(bitmap, stringResource(animal.nameRes), modifier, photoScale)
         iconId != 0 -> Image(
             painter = painterResource(iconId),
             contentDescription = stringResource(animal.nameRes),
@@ -105,15 +117,8 @@ fun ContentVisual(item: ContentItem, modifier: Modifier = Modifier, emojiSize: I
     val drawableId = remember(item.key) { item.drawableRes(context) }
     val iconId = remember(item.key) { contentIconRes(context, item.key) }
     when {
-        bitmap != null -> Image(
-            bitmap = bitmap,
-            contentDescription = item.displayName(context),
-            modifier = modifier,
-            // dinosaures : des illustrations cadrées au plus juste (cou, queue) → toujours entières
-            contentScale = remember(bitmap, photoScale) {
-                if (item.folder == "dinos") ContentScale.Fit else safeScale(photoScale, bitmap)
-            }
-        )
+        // dinosaures : des illustrations cadrées au plus juste (cou, queue) → toujours entières
+        bitmap != null -> FramedPhoto(bitmap, item.displayName(context), modifier, photoScale, whole = item.folder == "dinos")
         drawableId != 0 -> Image(
             painter = painterResource(drawableId),
             contentDescription = item.displayName(context),
@@ -168,18 +173,109 @@ fun Stepper(label: String, value: Int, range: IntRange, step: Int = 1, onChange:
     }
 }
 
+/** Au-delà de ce rapport largeur/hauteur, remplir la case couperait trop du sujet : la photo est montrée entière. */
+private const val MAX_CROP = 1.55f
+
+private class PhotoFrame(val cutout: Boolean, val soft: ImageBitmap?)
+
+/** Version minuscule de la photo : étirée sur toute la case, elle donne un fond flou aux mêmes couleurs. */
+private fun photoFrame(bitmap: ImageBitmap): PhotoFrame {
+    if (hasWhiteCorners(bitmap)) return PhotoFrame(true, null)
+    val soft = try {
+        val src = bitmap.asAndroidBitmap()
+        val k = 20f / maxOf(src.width, src.height)
+        val mid = android.graphics.Bitmap.createScaledBitmap(src, (src.width * k * 4).toInt().coerceAtLeast(4), (src.height * k * 4).toInt().coerceAtLeast(4), true)
+        android.graphics.Bitmap.createScaledBitmap(mid, (src.width * k).toInt().coerceAtLeast(2), (src.height * k).toInt().coerceAtLeast(2), true).asImageBitmap()
+    } catch (_: Exception) {
+        null
+    }
+    return PhotoFrame(false, soft)
+}
+
 /**
- * Recadrage seulement pour les photos presque carrées : une image large serait coupée. Un sujet
- * détouré sur fond blanc touche souvent le bord de l'image → il est toujours montré en entier
- * (sur une case blanche, les marges ne se voient pas).
+ * Photo dans une case. Avec [wanted] = Crop (les cases des quiz), la case est toujours entièrement remplie,
+ * sans bande de couleur :
+ *  - photo proche du carré → elle remplit la case (léger recadrage) ;
+ *  - photo très large ou très haute, ou [whole] → montrée entière sur un fond flou tiré de la photo elle-même ;
+ *  - sujet détouré sur fond blanc → montré entier sur une case blanche (il touche souvent le bord de l'image).
  */
-private fun safeScale(wanted: ContentScale, bitmap: ImageBitmap): ContentScale {
-    val w = bitmap.width
-    val h = bitmap.height
-    if (wanted != ContentScale.Crop || w < 8 || h < 8) return wanted
-    val r = w.toFloat() / h
-    if (r !in 0.72f..1.4f) return ContentScale.Fit
-    return if (hasWhiteCorners(bitmap)) ContentScale.Fit else ContentScale.Crop
+@Composable
+private fun FramedPhoto(bitmap: ImageBitmap, description: String, modifier: Modifier, wanted: ContentScale, whole: Boolean = false) {
+    if (wanted != ContentScale.Crop || bitmap.width < 8 || bitmap.height < 8) {
+        Image(bitmap = bitmap, contentDescription = description, modifier = modifier, contentScale = wanted)
+        return
+    }
+    val frame = remember(bitmap) { photoFrame(bitmap) }
+    Canvas(modifier = modifier.semantics { contentDescription = description; role = Role.Image }) {
+        val iw = bitmap.width.toFloat()
+        val ih = bitmap.height.toFloat()
+        val fit = minOf(size.width / iw, size.height / ih)
+        val fill = maxOf(size.width / iw, size.height / ih)
+        val fills = !whole && !frame.cutout && fill / fit <= MAX_CROP
+        // photo entière : un léger zoom réduit les marges (sauf [whole] et sujets détourés, jamais rognés)
+        val s = if (fills) fill else if (whole || frame.cutout) fit else fit * 1.16f
+        val dw = iw * s
+        val dh = ih * s
+        val left = (size.width - dw) / 2f
+        // une photo en hauteur recadrée garde plutôt son haut : la tête de l'animal
+        val top = (size.height - dh) * (if (fills) 0.325f else 0.5f)
+        val soft = frame.soft
+        clipRect {
+            if (!fills) {
+                if (soft == null) {
+                    drawRect(Color.White)
+                } else {
+                    // fond : la photo en tout petit, agrandie au-delà de la case → un flou aux mêmes couleurs
+                    val bs = maxOf(size.width / soft.width, size.height / soft.height) * 1.25f
+                    val bw = soft.width * bs
+                    val bh = soft.height * bs
+                    drawImage(
+                        image = soft,
+                        dstOffset = IntOffset(((size.width - bw) / 2f).toInt(), ((size.height - bh) / 2f).toInt()),
+                        dstSize = IntSize(bw.toInt(), bh.toInt()),
+                        filterQuality = FilterQuality.High
+                    )
+                    drawRect(Color(0xFF1A1426), alpha = 0.10f)
+                }
+            }
+            drawIntoCanvas { canvas ->
+                val feather = !fills && soft != null
+                if (feather) canvas.saveLayer(Rect(0f, 0f, size.width, size.height), Paint())
+                drawImage(
+                    image = bitmap,
+                    dstOffset = IntOffset(left.roundToInt(), top.roundToInt()),
+                    dstSize = IntSize(dw.roundToInt(), dh.roundToInt()),
+                    filterQuality = FilterQuality.Medium
+                )
+                if (feather) {
+                    // les bords de la photo se fondent dans le flou : pas de bande ni de couture visibles
+                    val clear = Color.Transparent
+                    val solid = Color.Black
+                    if (dw < size.width - 1f) {
+                        val f = dw * 0.16f
+                        drawRect(
+                            Brush.horizontalGradient(
+                                0f to clear, (left / size.width) to clear, ((left + f) / size.width) to solid,
+                                ((left + dw - f) / size.width) to solid, ((left + dw) / size.width) to clear, 1f to clear
+                            ),
+                            blendMode = BlendMode.DstIn
+                        )
+                    }
+                    if (dh < size.height - 1f) {
+                        val f = dh * 0.16f
+                        drawRect(
+                            Brush.verticalGradient(
+                                0f to clear, (top / size.height) to clear, ((top + f) / size.height) to solid,
+                                ((top + dh - f) / size.height) to solid, ((top + dh) / size.height) to clear, 1f to clear
+                            ),
+                            blendMode = BlendMode.DstIn
+                        )
+                    }
+                    canvas.restore()
+                }
+            }
+        }
+    }
 }
 
 private fun hasWhiteCorners(bitmap: ImageBitmap): Boolean = try {
