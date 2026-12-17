@@ -84,6 +84,34 @@ object Stats {
 
     // ---- Temps ----
 
+    /** Début (horloge monotone, ms) de la tranche de session d'écran pas encore comptée ; 0 = app en arrière-plan. */
+    private var sessionStartMs = 0L
+
+    /** L'app revient au premier plan : démarre le chronomètre de la session d'écran. */
+    fun startSession() {
+        sessionStartMs = android.os.SystemClock.elapsedRealtime()
+    }
+
+    /**
+     * Verse dans le total du jour le temps écoulé depuis le dernier relevé, sans arrêter la session :
+     * l'espace parents affiche ainsi la session EN COURS, et un changement de profil n'attribue pas
+     * le temps déjà joué au profil suivant.
+     */
+    fun flushSession() {
+        val start = sessionStartMs
+        if (start <= 0L) return
+        val seconds = (android.os.SystemClock.elapsedRealtime() - start) / 1000
+        if (seconds <= 0L) return
+        sessionStartMs = start + seconds * 1000 // le reliquat de millisecondes reste à compter
+        addTime(seconds)
+    }
+
+    /** L'app passe en arrière-plan : verse le temps restant et arrête le chronomètre. */
+    fun endSession() {
+        flushSession()
+        sessionStartMs = 0L
+    }
+
     fun addTime(seconds: Long) {
         if (seconds <= 0) return
         ensureLoaded()

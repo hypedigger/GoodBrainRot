@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="parent_gate_hint_parents">Maintiens le bouton 3 secondes pour ouvrir l\'espace Parents</string>
+    <string name="baby_mode_pin_failed">Écran non épinglé : mode bébé désactivé.</string>
+
+    <string name="profile_default_baby">Bébé</string>
+    <string name="profile_default_child">Enfant</string>
+    <string name="profile_delete_title">Supprimer %1$s ?</string>
+    <string name="profile_delete_text">Toute la progression de ce profil sera effacée. Cette action est irréversible.</string>
+    <string name="profile_delete_yes">Supprimer</string>
+    <string name="profile_delete_cd">Supprimer le profil %1$s</string>
+    <string name="profile_locked_baby_mode">Désactive le mode bébé pour ajouter ou supprimer un profil.</string>
+    <string name="shell_cancel">Annuler</string>
+
+    <string name="parents_today_value">Aujourd\'hui : %1$s</string>
+    <string name="parents_total_value">Total : %1$s</string>
+    <string name="parents_duration_min">%1$d min</string>
+    <string name="parents_duration_h_min">%1$dh%2$02d</string>
+    <string name="parents_chart_minutes">Minutes par jour, 7 derniers jours</string>
+    <string name="parents_mastered_count">Items maîtrisés : %1$d</string>
+    <string name="parents_reset_title">Réinitialiser le suivi ?</string>
+    <string name="parents_reset_text">Le temps d\'écran et la progression de %1$s seront effacés. Cette action est irréversible.</string>
+    <string name="parents_reset_yes">Réinitialiser</string>
+    <string name="scores_reset_text">Tous les records de tous les jeux seront effacés. Cette action est irréversible.</string>
+</resources>

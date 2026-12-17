@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Quiz « Compte » : une consigne entière par sujet (pluriel, genre et cas justes dans chaque langue) -->
+    <string name="count_how_many_chicks">Quanti pulcini?</string>
+    <string name="count_the_chicks">Conta i pulcini</string>
+    <string name="count_how_many_rabbits">Quanti conigli?</string>
+    <string name="count_the_rabbits">Conta i conigli</string>
+    <string name="count_how_many_cats">Quanti gatti?</string>
+    <string name="count_the_cats">Conta i gatti</string>
+    <string name="count_how_many_dogs">Quanti cani?</string>
+    <string name="count_the_dogs">Conta i cani</string>
+    <string name="count_how_many_dolphins">Quanti delfini?</string>
+    <string name="count_the_dolphins">Conta i delfini</string>
+    <string name="count_how_many_cars">Quante macchine?</string>
+    <string name="count_the_cars">Conta le macchine</string>
+    <string name="count_how_many_buses">Quanti autobus?</string>
+    <string name="count_the_buses">Conta gli autobus</string>
+    <string name="count_how_many_rockets">Quanti razzi?</string>
+    <string name="count_the_rockets">Conta i razzi</string>
+    <string name="count_how_many_stars">Quante stelle?</string>
+    <string name="count_the_stars">Conta le stelle</string>
+    <string name="count_how_many_apples">Quante mele?</string>
+    <string name="count_the_apples">Conta le mele</string>
+    <string name="replay_sound">Riascolta</string>
+</resources>

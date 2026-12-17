@@ -1,6 +1,10 @@
 package com.goodbrainrot.app
 
 import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
+import android.os.SystemClock
+import android.widget.Toast
 import androidx.activity.compose.setContent
 import androidx.appcompat.app.AppCompatActivity
 import androidx.compose.foundation.background
@@ -18,9 +22,35 @@ import com.goodbrainrot.app.data.Stats
 import com.goodbrainrot.app.ui.AppNavHost
 import com.goodbrainrot.app.ui.theme.GoodBrainRotTheme
 
+/** Période de vérification de l'épinglage d'écran quand l'app est au premier plan. */
+private const val PIN_WATCH_MS = 1000L
+/**
+ * Délai laissé au parent pour accepter la confirmation système d'épinglage. Cette confirmation ne prend
+ * pas le focus de la fenêtre sur tous les Android (vérifié sur émulateur) : on ne peut donc pas savoir
+ * qu'elle est encore affichée, et un délai court coupait le baby mode sous les yeux du parent.
+ */
+private const val PIN_GRACE_MS = 20_000L
+/** Fenêtre pendant laquelle un épinglage arrivé après coup rétablit le baby mode. */
+private const val PIN_LATE_MS = 60_000L
+
 class MainActivity : AppCompatActivity() {
 
-    private var resumeTs = 0L
+    // ---- Baby mode : l'état affiché suit l'épinglage RÉEL (ActivityManager.lockTaskModeState) ----
+    /** Épinglage constaté depuis la dernière demande : s'il disparaît ensuite, c'est une sortie par le geste système. */
+    private var pinSeen = false
+    /** Heure (elapsedRealtime) de la demande d'épinglage en attente de confirmation ; 0 = aucune. */
+    private var pinRequestedAt = 0L
+    /** Heure du dernier retour du focus sur la fenêtre (la demande système d'épinglage le prend). */
+    private var focusGainedAt = 0L
+    /** Baby mode coupé faute d'épinglage : si l'épinglage arrive quand même juste après, on le rétablit. */
+    private var pinGivenUpAt = 0L
+    private val pinHandler = Handler(Looper.getMainLooper())
+    private val pinWatch = object : Runnable {
+        override fun run() {
+            syncBabyModeWithPin()
+            pinHandler.postDelayed(this, PIN_WATCH_MS)
+        }
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -53,24 +83,103 @@ class MainActivity : AppCompatActivity() {
 
     override fun onResume() {
         super.onResume()
-        resumeTs = System.currentTimeMillis()
-        applyBabyMode(Settings.babyMode.value)
+        Stats.startSession()
+        val baby = Settings.babyMode.value
+        when {
+            // Épinglage quitté par le geste système pendant que l'app était en arrière-plan.
+            baby && pinSeen && !isScreenPinned() -> turnOffBabyMode(notify = false)
+            // Baby mode voulu mais écran pas (encore) épinglé : on (re)demande l'épinglage, puis on vérifie.
+            baby && !isScreenPinned() -> requestPin()
+            else -> applyBabyMode(baby)
+        }
+        pinHandler.removeCallbacks(pinWatch)
+        pinHandler.postDelayed(pinWatch, PIN_WATCH_MS)
     }
 
     override fun onPause() {
         super.onPause()
+        pinHandler.removeCallbacks(pinWatch)
         // Coupe TOUT l'audio quand l'app passe en arrière-plan (musique + sons).
         com.goodbrainrot.app.audio.GameMusic.pause()
         com.goodbrainrot.app.audio.SoundEngine.stopAll()
-        if (resumeTs > 0) {
-            Stats.addTime((System.currentTimeMillis() - resumeTs) / 1000)
-            resumeTs = 0
-        }
+        Stats.endSession()
     }
 
     override fun onWindowFocusChanged(hasFocus: Boolean) {
         super.onWindowFocusChanged(hasFocus)
-        if (hasFocus) applyImmersive(forceImmersive || Settings.babyMode.value)
+        if (hasFocus) {
+            focusGainedAt = SystemClock.elapsedRealtime()
+            applyImmersive(forceImmersive || Settings.babyMode.value)
+        }
+    }
+
+    /** Interrupteur baby mode de l'accueil : mémorise le choix et lance (ou arrête) l'épinglage d'écran. */
+    fun setBabyModeFromUi(enabled: Boolean) {
+        Settings.setBabyMode(enabled)
+        pinGivenUpAt = 0L
+        if (enabled) {
+            requestPin()
+        } else {
+            pinSeen = false
+            pinRequestedAt = 0L
+            applyBabyMode(false)
+        }
+    }
+
+    /** Demande l'épinglage ; le système affiche sa confirmation, le résultat est constaté par [syncBabyModeWithPin]. */
+    private fun requestPin() {
+        pinSeen = isScreenPinned()
+        pinRequestedAt = SystemClock.elapsedRealtime()
+        applyBabyMode(true)
+    }
+
+    /** Coupe le baby mode parce que l'écran n'est pas épinglé ; [notify] = prévenir le parent (épinglage jamais démarré). */
+    private fun turnOffBabyMode(notify: Boolean) {
+        pinSeen = false
+        pinRequestedAt = 0L
+        pinGivenUpAt = if (notify) SystemClock.elapsedRealtime() else 0L
+        Settings.setBabyMode(false)
+        applyImmersive(forceImmersive)
+        if (notify) Toast.makeText(this, R.string.baby_mode_pin_failed, Toast.LENGTH_LONG).show()
+    }
+
+    /**
+     * Aligne le baby mode affiché sur l'état réel de l'épinglage (appelé chaque seconde au premier plan) :
+     *  - épinglé : rien à faire ;
+     *  - épinglage constaté puis disparu : sortie par le geste système, le baby mode se coupe ;
+     *  - demande restée sans effet (refusée, ou épinglage indisponible) : le baby mode se coupe et le parent est prévenu.
+     */
+    private fun syncBabyModeWithPin() {
+        val now = SystemClock.elapsedRealtime()
+        if (!Settings.babyMode.value) {
+            // Confirmation système acceptée juste après qu'on a renoncé : l'écran EST épinglé, le baby mode revient.
+            if (pinGivenUpAt > 0L) {
+                if (now - pinGivenUpAt > PIN_LATE_MS) {
+                    pinGivenUpAt = 0L
+                } else if (isScreenPinned()) {
+                    pinGivenUpAt = 0L
+                    pinSeen = true
+                    Settings.setBabyMode(true)
+                    applyImmersive(true)
+                }
+            }
+            return
+        }
+        if (isScreenPinned()) {
+            pinSeen = true
+            pinRequestedAt = 0L
+            return
+        }
+        if (pinSeen) {
+            turnOffBabyMode(notify = false)
+            return
+        }
+        // Baby mode activé sans demande suivie ici : le délai de grâce part de maintenant.
+        if (pinRequestedAt == 0L) pinRequestedAt = now
+        // Tant que la confirmation système est à l'écran, la fenêtre n'a pas le focus : on attend la réponse.
+        if (hasWindowFocus() && now - maxOf(pinRequestedAt, focusGainedAt) > PIN_GRACE_MS) {
+            turnOffBabyMode(notify = true)
+        }
     }
 
     override fun onDestroy() {

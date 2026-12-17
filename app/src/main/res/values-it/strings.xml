@@ -110,7 +110,7 @@
     <string name="options">Opzioni</string>
     <string name="tab_general">Generale</string>
     <string name="language_label">Lingua</string>
-    <string name="baby_mode_label">Baby mode</string>
+    <string name="baby_mode_label">Modalità bebè</string>
     <string name="baby_mode_desc">Blocca l\'app a schermo intero (blocco schermo). Per uscire dall\'app: scorri dal basso verso l\'alto e tieni premuto. Per aprire le Opzioni dalla schermata iniziale: tieni premuto il pulsante per 3 secondi.</string>
     <string name="parent_gate_hint">Tieni premuto il pulsante per 3 secondi per aprire le Opzioni</string>
     <string name="profile_who_plays">Chi gioca?</string>
@@ -118,7 +118,7 @@
     <string name="profile_name_hint">Nome</string>
     <string name="profile_level_short">Liv.</string>
     <string name="profile_delete_confirm">Eliminare?</string>
-    <string name="baby_mode_off_hint">Tieni premuto l\'interruttore per 3 secondi per disattivare la baby mode</string>
+    <string name="baby_mode_off_hint">Tieni premuto l\'interruttore per 3 secondi per disattivare la modalità bebè</string>
     <string name="piano_portrait">Modalità verticale</string>
     <string name="piano_landscape">Modalità orizzontale</string>
     <string name="piano_rows_label">Numero di righe</string>
@@ -154,7 +154,7 @@
     <string name="quiz_count_question">Quanti sono?</string>
     <string name="quiz_count_named">Quanti %1$s?</string>
     <string name="find_mama">Trova la mamma!</string>
-    <string name="find_mama_named">La mamma del %1$s</string>
+    <string name="find_mama_named">Un %1$s cerca la mamma</string>
     <string name="count_q1">Quanti %1$s?</string>
     <string name="count_q2">Conta i %1$s</string>
     <string name="count_q3">Quanti %1$s vedi?</string>

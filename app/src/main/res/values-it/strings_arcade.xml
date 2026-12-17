@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="arcade_lv_baby">Bebè</string>
+    <string name="arcade_lv_baby_sub">Gioco libero</string>
+    <string name="arcade_lv_child">Giocatore</string>
+    <string name="arcade_lv_child_sub">Modalità normale</string>
+    <string name="arcade_lv_expert">Esperto</string>
+    <string name="arcade_lv_expert_sub">Modalità difficile</string>
+
+    <string name="draw_clear_confirm">Cancellare tutto?</string>
+</resources>

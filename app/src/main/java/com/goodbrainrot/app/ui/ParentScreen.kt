@@ -16,9 +16,12 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -30,9 +33,14 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.nativeCanvas
+import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.goodbrainrot.app.R
@@ -57,22 +65,25 @@ private val PARENT_CATS = listOf(
     ParentCat(R.string.activity_guess_dino, "dinos", Routes.QUIZ_IMG_DINO) {
         ContentRepository.guessPool(it, listOf(ContentCategory.DINO)).size
     },
+    // Totaux = taille réelle des séries du quiz (buildPool de QuizScreen) : chiffres 0..9, 8 couleurs,
+    // toutes les formes de ShapeKind, « Compte » de 1 à 10.
     ParentCat(R.string.activity_guess_number, "number", Routes.QUIZ_NUMBER) { 10 },
     ParentCat(R.string.activity_guess_letter, "letter", Routes.QUIZ_LETTER) {
         Alphabets.forLanguage(Tts.currentLocale().language).size
     },
     ParentCat(R.string.activity_color, "color", Routes.QUIZ_COLOR) { 8 },
-    ParentCat(R.string.activity_shape, "shape", Routes.QUIZ_SHAPE) { 6 },
-    ParentCat(R.string.activity_count, "count", Routes.QUIZ_COUNT) { 6 },
+    ParentCat(R.string.activity_shape, "shape", Routes.QUIZ_SHAPE) { ShapeKind.values().size },
+    ParentCat(R.string.activity_count, "count", Routes.QUIZ_COUNT) { 10 },
     ParentCat(R.string.activity_flags, "flag", Routes.QUIZ_FLAG) { loadFlagPool(it).size },
     ParentCat(R.string.activity_jobs, "job", Routes.QUIZ_JOB) { JOBS.size },
     ParentCat(R.string.activity_instruments, "instrument", Routes.QUIZ_INSTRUMENT) { EAR_INSTRUMENTS.size }
 )
 
-private fun fmtDuration(seconds: Long): String {
-    val m = seconds / 60
+private fun fmtDuration(context: android.content.Context, seconds: Long): String {
+    val m = (seconds / 60).toInt()
     val h = m / 60
-    return if (h > 0) "${h}h${"%02d".format(m % 60)}" else "$m min"
+    return if (h > 0) context.getString(R.string.parents_duration_h_min, h, m % 60)
+    else context.getString(R.string.parents_duration_min, m)
 }
 
 /** Résumé d'apprentissage d'une catégorie, pour la synthèse forts / à retravailler. */
@@ -99,6 +110,10 @@ fun ParentScreen(onBack: () -> Unit, onOpenActivity: (String) -> Unit) {
     val context = LocalContext.current
     val v = Stats.version.intValue
     @Suppress("UNUSED_EXPRESSION") v
+
+    // Le temps d'écran n'est écrit qu'à la mise en arrière-plan : on verse ici la session EN COURS
+    // pour qu'elle compte dans les chiffres affichés (Stats.version change, l'écran se recompose).
+    LaunchedEffect(Unit) { Stats.flushSession() }
 
     val last7 = remember(v) { Stats.timeLastDays(7) }
     val total = remember(v) { Stats.totalTimeSeconds() }
@@ -150,9 +165,12 @@ fun ParentScreen(onBack: () -> Unit, onOpenActivity: (String) -> Unit) {
                 verticalAlignment = Alignment.CenterVertically,
                 modifier = Modifier.fillMaxWidth().padding(bottom = 14.dp)
             ) {
-                Text(child.avatar, fontSize = 36.sp)
+                AvatarIcon(child.avatar, size = 44.dp)
                 Column(modifier = Modifier.padding(start = 10.dp)) {
-                    Text(child.name, fontSize = 20.sp, fontWeight = FontWeight.ExtraBold, color = InkColor)
+                    Text(
+                        child.name, fontSize = 20.sp, fontWeight = FontWeight.ExtraBold, color = InkColor,
+                        maxLines = 1, overflow = TextOverflow.Ellipsis
+                    )
                     Text(
                         text = stringResource(R.string.profile_level_short) + " " + Profiles.level(child.xp) +
                             "   ·   " + Profiles.xpInLevel(child.xp) + " / " + Profiles.xpPerLevel() + " XP",
@@ -165,10 +183,15 @@ fun ParentScreen(onBack: () -> Unit, onOpenActivity: (String) -> Unit) {
 
             Text(stringResource(R.string.parents_screen_time), fontSize = 18.sp, fontWeight = FontWeight.Bold)
             Text(
-                text = stringResource(R.string.parents_today) + " : " + fmtDuration(todaySec) +
-                    "   ·   " + stringResource(R.string.parents_total) + " : " + fmtDuration(total),
+                text = stringResource(R.string.parents_today_value, fmtDuration(context, todaySec)) +
+                    "   ·   " + stringResource(R.string.parents_total_value, fmtDuration(context, total)),
                 fontSize = 15.sp,
-                modifier = Modifier.padding(top = 4.dp, bottom = 8.dp)
+                modifier = Modifier.padding(top = 4.dp, bottom = 4.dp)
+            )
+            // légende de l'histogramme : unité (minutes) et période
+            Text(
+                text = stringResource(R.string.parents_chart_minutes),
+                fontSize = 12.sp, color = InkColor
             )
             WeekBars(last7)
 
@@ -180,7 +203,7 @@ fun ParentScreen(onBack: () -> Unit, onOpenActivity: (String) -> Unit) {
             val learnedNow = progress14.lastOrNull()?.second ?: 0
             Text(stringResource(R.string.parents_progress_curve), fontSize = 18.sp, fontWeight = FontWeight.Bold)
             Text(
-                text = stringResource(R.string.parents_mastered_total) + " : " + learnedNow,
+                text = stringResource(R.string.parents_mastered_count, learnedNow),
                 fontSize = 15.sp, modifier = Modifier.padding(top = 4.dp, bottom = 8.dp)
             )
             ProgressCurve(progress14.map { it.second })
@@ -191,12 +214,14 @@ fun ParentScreen(onBack: () -> Unit, onOpenActivity: (String) -> Unit) {
 
             // ---- Détail par catégorie + synthèse forts / à retravailler ----
             val summaries = PARENT_CATS.mapIndexed { i, cat ->
+                val learned = Stats.learnedCount(cat.key)
                 CatSummary(
                     labelRes = cat.labelRes,
                     colorIndex = i,
                     route = cat.route,
-                    learned = Stats.learnedCount(cat.key),
-                    total = remember(cat.key) { cat.total(context) },
+                    learned = learned,
+                    // jamais « 9 / 6 » : d'anciens items appris peuvent ne plus être dans la série actuelle
+                    total = remember(cat.key) { cat.total(context) }.coerceAtLeast(learned),
                     correct = Stats.correctCount(cat.key),
                     wrong = Stats.wrongCount(cat.key)
                 )
@@ -260,11 +285,28 @@ fun ParentScreen(onBack: () -> Unit, onOpenActivity: (String) -> Unit) {
             ) { Text("🏆 " + stringResource(R.string.trophies_title) + "  ▶", fontWeight = FontWeight.Bold, fontSize = 14.sp, color = InkColor) }
 
             Spacer(modifier = Modifier.height(20.dp))
+            // Remise à zéro : irréversible, donc jamais sur un simple tap.
+            var confirmReset by remember { mutableStateOf(false) }
+            if (confirmReset) {
+                AlertDialog(
+                    onDismissRequest = { confirmReset = false },
+                    title = { Text(stringResource(R.string.parents_reset_title)) },
+                    text = { Text(stringResource(R.string.parents_reset_text, child.name)) },
+                    confirmButton = {
+                        TextButton(onClick = { confirmReset = false; Stats.resetAll() }) {
+                            Text(stringResource(R.string.parents_reset_yes), color = Color(0xFFB23A4A), fontWeight = FontWeight.Bold)
+                        }
+                    },
+                    dismissButton = {
+                        TextButton(onClick = { confirmReset = false }) { Text(stringResource(R.string.shell_cancel)) }
+                    }
+                )
+            }
             Box(
                 modifier = Modifier
                     .clip(RoundedCornerShape(16.dp))
                     .background(Color(0xFFE89AA0))
-                    .clickable { Stats.resetAll() }
+                    .clickable { confirmReset = true }
                     .padding(horizontal = 24.dp, vertical = 12.dp)
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
@@ -385,26 +427,58 @@ private fun SynthesisBlock(iconRes: Int, titleRes: Int, items: List<CatSummary>,
     }
 }
 
-/** Histogramme du temps des 7 derniers jours. */
+/**
+ * Histogramme du temps des 7 derniers jours : minutes au-dessus de chaque barre,
+ * jour de la semaine (abrégé, dans la langue de l'app) sous l'axe.
+ */
 @Composable
 private fun WeekBars(days: List<Pair<String, Long>>) {
     val maxSec = (days.maxOfOrNull { it.second } ?: 0L).coerceAtLeast(1L)
     val barColor = Color(0xFFB3D9FF)
     val axis = Color(0xFFBFAFD0)
+    val locale = LocalConfiguration.current.locales[0]
+    val dayLabels = remember(days, locale) {
+        days.map { (date, _) ->
+            try {
+                java.time.LocalDate.parse(date).dayOfWeek
+                    .getDisplayName(java.time.format.TextStyle.SHORT, locale)
+            } catch (_: Exception) {
+                ""
+            }
+        }
+    }
+    val labelPx = with(LocalDensity.current) { 11.sp.toPx() }
+    val labelPaint = remember(labelPx) {
+        android.graphics.Paint().apply {
+            isAntiAlias = true
+            textAlign = android.graphics.Paint.Align.CENTER
+            textSize = labelPx
+            color = InkColor.toArgb()
+        }
+    }
     Canvas(
         modifier = Modifier
             .fillMaxWidth()
-            .height(120.dp)
+            .height(140.dp)
             .padding(top = 8.dp)
     ) {
         val n = days.size
+        if (n == 0) return@Canvas
         val gap = size.width * 0.03f
         val bw = (size.width - gap * (n + 1)) / n
-        val baseY = size.height - 18f
+        val baseY = size.height - labelPx * 1.7f   // place pour les jours sous l'axe
+        val topPad = labelPx * 1.5f                 // place pour la valeur au-dessus de la plus haute barre
+        val canvas = drawContext.canvas.nativeCanvas
         days.forEachIndexed { i, (_, sec) ->
-            val h = (sec.toFloat() / maxSec) * (baseY - 6f)
+            val h = (sec.toFloat() / maxSec) * (baseY - topPad)
             val x = gap + i * (bw + gap)
+            val cx = x + bw / 2f
             drawRect(color = barColor, topLeft = Offset(x, baseY - h), size = Size(bw, h))
+            if (sec > 0L) {
+                val minutes = sec / 60
+                canvas.drawText(if (minutes > 0L) minutes.toString() else "<1", cx, baseY - h - labelPx * 0.4f, labelPaint)
+            }
+            canvas.drawText(dayLabels.getOrElse(i) { "" }, cx, baseY + labelPx * 1.3f, labelPaint)
         }
         drawRect(axis, Offset(0f, baseY), Size(size.width, 2f))
     }

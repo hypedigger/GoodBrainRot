@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Coquille de l'app : accueil, profils, espace parents (chaînes ajoutées lors des corrections de bugs). -->
+    <string name="parent_gate_hint_parents">Hold the button for 3 seconds to open the Parents area</string>
+    <string name="baby_mode_pin_failed">Screen not pinned: baby mode is off.</string>
+
+    <string name="profile_default_baby">Baby</string>
+    <string name="profile_default_child">Child</string>
+    <string name="profile_delete_title">Delete %1$s?</string>
+    <string name="profile_delete_text">All progress of this profile will be erased. This cannot be undone.</string>
+    <string name="profile_delete_yes">Delete</string>
+    <string name="profile_delete_cd">Delete the profile %1$s</string>
+    <string name="profile_locked_baby_mode">Turn off baby mode to add or delete a profile.</string>
+    <string name="shell_cancel">Cancel</string>
+
+    <string name="parents_today_value">Today: %1$s</string>
+    <string name="parents_total_value">Total: %1$s</string>
+    <string name="parents_duration_min">%1$d min</string>
+    <string name="parents_duration_h_min">%1$dh%2$02d</string>
+    <string name="parents_chart_minutes">Minutes per day, last 7 days</string>
+    <string name="parents_mastered_count">Mastered items: %1$d</string>
+    <string name="parents_reset_title">Reset tracking?</string>
+    <string name="parents_reset_text">The screen time and learning progress of %1$s will be erased. This cannot be undone.</string>
+    <string name="parents_reset_yes">Reset</string>
+    <string name="scores_reset_text">All records of every game will be erased. This cannot be undone.</string>
+</resources>

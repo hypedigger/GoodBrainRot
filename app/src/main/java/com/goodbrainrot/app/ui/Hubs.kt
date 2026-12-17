@@ -2,6 +2,7 @@ package com.goodbrainrot.app.ui
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.aspectRatio
@@ -21,6 +22,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.goodbrainrot.app.R
@@ -103,25 +106,117 @@ fun HubScreen(hubRoute: String, onOpenActivity: (String) -> Unit, onBack: () -> 
                 modifier = Modifier.padding(start = 8.dp)
             )
         }
-        LazyVerticalGrid(
-            columns = GridCells.Adaptive(minSize = 150.dp),
+        // Toutes les tuiles tiennent dans la hauteur disponible (plus de tuiles coupées en bas),
+        // et la grille est centrée verticalement quand le hub en a peu.
+        MenuGrid(
+            entries = children,
             modifier = Modifier.fillMaxSize().padding(top = 12.dp),
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp)
-        ) {
-            itemsIndexed(children) { index, entry ->
-                MenuCard(entry, PastelRainbow[index % PastelRainbow.size]) { onOpenActivity(entry.route) }
+            onOpen = onOpenActivity
+        )
+    }
+}
+
+/** Largeur mini d'une tuile dans la disposition normale, écart entre tuiles, rapport largeur / hauteur. */
+private val MENU_TILE_MIN = 150.dp
+private val MENU_TILE_GAP = 12.dp
+private const val MENU_TILE_ASPECT = 1.05f
+/** En dessous de cette largeur, une tuile est illisible : on préfère revenir à une grille défilante. */
+private val MENU_TILE_FLOOR = 72.dp
+
+/**
+ * Grille de tuiles qui TIENT dans l'espace disponible, sans défilement. Quand tout rentre, la disposition
+ * est celle de toujours (autant de colonnes de 150 dp mini que la largeur en accepte) ; sinon les tuiles
+ * rétrécissent, sur le nombre de colonnes qui leur laisse la plus grande taille, pour rester toutes visibles.
+ * [centerVertically] : centre la grille dans la hauteur (hubs) au lieu de la coller en haut (accueil).
+ */
+@Composable
+fun MenuGrid(
+    entries: List<MenuEntry>,
+    modifier: Modifier = Modifier,
+    centerVertically: Boolean = true,
+    onOpen: (String) -> Unit
+) {
+    BoxWithConstraints(
+        modifier = modifier,
+        contentAlignment = if (centerVertically) Alignment.Center else Alignment.TopCenter
+    ) {
+        val n = entries.size
+        val gap = MENU_TILE_GAP
+        val availW = maxWidth
+        val availH = maxHeight
+        // Disposition normale : colonnes adaptatives, tuiles sur toute la largeur.
+        val baseCols = ((availW + gap) / (MENU_TILE_MIN + gap)).toInt().coerceAtLeast(1)
+        val baseW = (availW - gap * (baseCols - 1)) / baseCols
+        // Plus grande largeur de tuile possible avec c colonnes (jamais plus que la taille normale).
+        fun fittingWidth(c: Int): Dp {
+            val rows = (n + c - 1) / c
+            val byWidth = (availW - gap * (c - 1)) / c
+            val byHeight = (availH - gap * (rows - 1)) / rows * MENU_TILE_ASPECT
+            return minOf(byWidth, byHeight, baseW)
+        }
+        var cols = baseCols.coerceAtMost(n.coerceAtLeast(1))
+        var tileW = baseW
+        if (n > 0 && fittingWidth(cols) < baseW) {
+            // Ça ne rentre pas en hauteur : on garde le nombre de colonnes qui donne les plus grandes tuiles.
+            var bestW = fittingWidth(cols)
+            for (c in 1..n) {
+                val w = fittingWidth(c)
+                if (w > bestW + 0.5.dp) { bestW = w; cols = c }
+            }
+            tileW = bestW
+        }
+
+        if (n == 0) {
+            // hub vide : rien à afficher
+        } else if (tileW < MENU_TILE_FLOOR) {
+            // Espace vraiment trop petit (fenêtre scindée…) : grille défilante plutôt que des tuiles illisibles.
+            LazyVerticalGrid(
+                columns = GridCells.Adaptive(minSize = MENU_TILE_MIN),
+                modifier = Modifier.fillMaxSize(),
+                horizontalArrangement = Arrangement.spacedBy(gap),
+                verticalArrangement = Arrangement.spacedBy(gap)
+            ) {
+                itemsIndexed(entries) { index, entry ->
+                    MenuCard(entry, PastelRainbow[index % PastelRainbow.size]) { onOpen(entry.route) }
+                }
+            }
+        } else {
+            val tileH = tileW / MENU_TILE_ASPECT
+            // Contenu (icône + libellé) à l'échelle de la tuile quand elle est plus petite que la normale.
+            val scale = (tileH / (MENU_TILE_MIN / MENU_TILE_ASPECT)).coerceIn(0.5f, 1f)
+            Column(verticalArrangement = Arrangement.spacedBy(gap)) {
+                entries.chunked(cols).forEachIndexed { rowIndex, rowEntries ->
+                    Row(horizontalArrangement = Arrangement.spacedBy(gap)) {
+                        rowEntries.forEachIndexed { colIndex, entry ->
+                            val index = rowIndex * cols + colIndex
+                            MenuCard(
+                                entry = entry,
+                                color = PastelRainbow[index % PastelRainbow.size],
+                                modifier = Modifier.size(tileW, tileH),
+                                iconSize = 84.dp * scale,
+                                labelSize = (17f * scale).coerceAtLeast(11f).sp
+                            ) { onOpen(entry.route) }
+                        }
+                    }
+                }
             }
         }
     }
 }
 
-/** Carte d'activité/hub réutilisable. */
+/** Carte d'activité/hub réutilisable. [iconSize] / [labelSize] : réduits par [MenuGrid] sur les petites tuiles. */
 @Composable
-fun MenuCard(entry: MenuEntry, color: androidx.compose.ui.graphics.Color, onClick: () -> Unit) {
+fun MenuCard(
+    entry: MenuEntry,
+    color: androidx.compose.ui.graphics.Color,
+    modifier: Modifier = Modifier.aspectRatio(MENU_TILE_ASPECT),
+    iconSize: Dp = 84.dp,
+    labelSize: TextUnit = 17.sp,
+    onClick: () -> Unit
+) {
     Card(
         onClick = onClick,
-        modifier = Modifier.aspectRatio(1.05f),
+        modifier = modifier,
         colors = CardDefaults.cardColors(containerColor = color)
     ) {
         Column(
@@ -134,14 +229,16 @@ fun MenuCard(entry: MenuEntry, color: androidx.compose.ui.graphics.Color, onClic
                 androidx.compose.foundation.Image(
                     painter = androidx.compose.ui.res.painterResource(entry.iconRes),
                     contentDescription = null,
-                    modifier = Modifier.size(84.dp)
+                    modifier = Modifier.size(iconSize)
                 )
             } else {
                 Text(text = entry.emoji, fontSize = if (entry.emoji.length > 3) 34.sp else 52.sp)
             }
             Text(
                 text = stringResource(entry.labelRes),
-                fontSize = 17.sp,
+                fontSize = labelSize,
+                // petite tuile : interligne resserré, sinon deux lignes de libellé débordent de la carte
+                lineHeight = if (labelSize < 17.sp) labelSize * 1.3f else TextUnit.Unspecified,
                 fontWeight = FontWeight.Bold,
                 color = InkColor,
                 textAlign = TextAlign.Center,

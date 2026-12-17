@@ -22,6 +22,8 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.goodbrainrot.app.ui.theme.InkColor
@@ -64,19 +66,24 @@ fun BackButton(onBack: () -> Unit, modifier: Modifier = Modifier) {
     val scope = rememberCoroutineScope()
     val scale = remember { Animatable(1f) }
     val shape = androidx.compose.foundation.shape.RoundedCornerShape(14.dp)
+    val backLabel = androidx.compose.ui.res.stringResource(com.goodbrainrot.app.R.string.back)
     Box(
         modifier = modifier
+            // Zone tactile = la pastille ET sa marge (60 dp) : la pastille seule (40 dp) est sous les
+            // 48 dp recommandés. L'aspect ne change pas (pas de halo), seul le toucher est plus tolérant.
+            .clickableNoRipple {
+                onBack() // navigation immédiate
+                scope.launch { scale.snapTo(0.86f); scale.animateTo(1f) }
+            }
+            // Nom lu par les lecteurs d'écran (le chevron est dessiné, sans texte).
+            .semantics { contentDescription = backLabel }
             .padding(10.dp)
             .size(40.dp)
             .scale(scale.value)
             .shadow(6.dp, shape, clip = false, ambientColor = Color(0x33000000), spotColor = Color(0x44000000))
             .clip(shape)
             .background(Brush.verticalGradient(listOf(Color(0xB8FFFFFF), Color(0x8CFFFFFF))))
-            .border(1.dp, Color(0xCCFFFFFF), shape)
-            .clickableNoRipple {
-                onBack() // navigation immédiate
-                scope.launch { scale.snapTo(0.86f); scale.animateTo(1f) }
-            },
+            .border(1.dp, Color(0xCCFFFFFF), shape),
         contentAlignment = Alignment.Center
     ) {
         androidx.compose.foundation.Canvas(modifier = Modifier.size(18.dp)) {

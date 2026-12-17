@@ -8,15 +8,19 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Card
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -28,10 +32,12 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import com.goodbrainrot.app.R
+import com.goodbrainrot.app.Settings
 import com.goodbrainrot.app.data.Profiles
 import com.goodbrainrot.app.ui.theme.InkColor
 
@@ -52,7 +58,10 @@ fun ProfileBar(onClick: () -> Unit, modifier: Modifier = Modifier) {
     ) {
         AvatarIcon(p.avatar, size = 34.dp)
         Column(modifier = Modifier.padding(start = 10.dp).weight(1f)) {
-            Text(p.name, fontWeight = FontWeight.Bold, color = InkColor, fontSize = 15.sp)
+            Text(
+                p.name, fontWeight = FontWeight.Bold, color = InkColor, fontSize = 15.sp,
+                maxLines = 1, overflow = TextOverflow.Ellipsis
+            )
             Text(stringResource(R.string.profile_level_short) + " $lvl", color = InkColor, fontSize = 12.sp)
             LinearProgressIndicator(
                 progress = { frac.coerceIn(0f, 1f) },
@@ -65,18 +74,25 @@ fun ProfileBar(onClick: () -> Unit, modifier: Modifier = Modifier) {
     }
 }
 
-/** Dialog « Qui joue ? » : sélection d'un profil + création. */
+/**
+ * Dialog « Qui joue ? » : sélection d'un profil + création.
+ * La suppression passe par une confirmation explicite qui nomme le profil ; en baby mode (c'est
+ * l'enfant qui a l'écran) on peut seulement choisir un profil : ni suppression, ni création.
+ */
 @Composable
 fun ProfileDialog(onDismiss: () -> Unit) {
     val v by Profiles.version
     val children = remember(v) { Profiles.list.toList() }
+    val babyMode by Settings.babyMode
     var newName by remember { mutableStateOf("") }
     var newAvatar by remember { mutableStateOf(Profiles.AVATARS.first()) }
+    // id du profil dont la suppression attend une confirmation ("" = aucune)
     var pendingDelete by remember { mutableStateOf("") }
 
     Dialog(onDismissRequest = onDismiss) {
         Card(modifier = Modifier.fillMaxWidth()) {
-            Column(modifier = Modifier.padding(20.dp)) {
+            // défilement : avec beaucoup de profils (ou le clavier ouvert) la carte dépasse l'écran
+            Column(modifier = Modifier.verticalScroll(rememberScrollState()).padding(20.dp)) {
                 Text(
                     stringResource(R.string.profile_who_plays),
                     fontSize = 20.sp, fontWeight = FontWeight.Bold, color = InkColor
@@ -84,73 +100,41 @@ fun ProfileDialog(onDismiss: () -> Unit) {
                 Box(modifier = Modifier.size(12.dp))
                 children.forEach { child ->
                     val sel = child.id == Profiles.currentId.value
-                    val confirming = child.id == pendingDelete
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
                             .clip(RoundedCornerShape(14.dp))
-                            .background(
-                                when {
-                                    confirming -> Color(0xFFE89AA0).copy(alpha = 0.3f)
-                                    sel -> Color(0xFFE8A0C0).copy(alpha = 0.3f)
-                                    else -> Color.Transparent
-                                }
-                            )
-                            .clickable(enabled = !confirming) { Profiles.select(child.id); onDismiss() }
-                            .padding(10.dp),
+                            .background(if (sel) Color(0xFFE8A0C0).copy(alpha = 0.3f) else Color.Transparent)
+                            .clickable { Profiles.select(child.id); onDismiss() }
+                            // marges réduites à droite/haut/bas : la corbeille y loge sa zone tactile de 48 dp
+                            // sans changer la hauteur de la ligne ni la position de l'icône
+                            .padding(start = 10.dp, top = 3.dp, bottom = 3.dp, end = if (babyMode) 10.dp else 3.dp)
+                            .heightIn(min = 48.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         AvatarIcon(child.avatar, size = 34.dp)
                         Text(
                             child.name, fontSize = 17.sp, fontWeight = FontWeight.Bold, color = InkColor,
+                            maxLines = 1, overflow = TextOverflow.Ellipsis,
                             modifier = Modifier.padding(start = 10.dp).weight(1f)
                         )
-                        if (confirming) {
-                            Text(
-                                stringResource(R.string.profile_delete_confirm),
-                                fontSize = 14.sp, color = Color(0xFFB23A4A), fontWeight = FontWeight.Bold
-                            )
+                        Text(
+                            stringResource(R.string.profile_level_short) + " " + Profiles.level(child.xp),
+                            fontSize = 13.sp, color = InkColor, maxLines = 1,
+                            modifier = Modifier.padding(start = 6.dp)
+                        )
+                        if (!babyMode) {
                             Box(
                                 modifier = Modifier
-                                    .padding(start = 6.dp)
+                                    .padding(start = 1.dp)
+                                    .size(48.dp)
                                     .clip(CircleShape)
-                                    .clickable { Profiles.delete(child.id); pendingDelete = "" }
-                                    .padding(6.dp)
-                            ) {
-                                androidx.compose.foundation.Image(
-                                    painter = androidx.compose.ui.res.painterResource(R.drawable.ic_check),
-                                    contentDescription = null,
-                                    modifier = Modifier.size(24.dp)
-                                )
-                            }
-                            Box(
-                                modifier = Modifier
-                                    .padding(start = 2.dp)
-                                    .clip(CircleShape)
-                                    .clickable { pendingDelete = "" }
-                                    .padding(6.dp)
-                            ) {
-                                androidx.compose.foundation.Image(
-                                    painter = androidx.compose.ui.res.painterResource(R.drawable.ic_cross),
-                                    contentDescription = null,
-                                    modifier = Modifier.size(22.dp)
-                                )
-                            }
-                        } else {
-                            Text(
-                                stringResource(R.string.profile_level_short) + " " + Profiles.level(child.xp),
-                                fontSize = 13.sp, color = InkColor
-                            )
-                            Box(
-                                modifier = Modifier
-                                    .padding(start = 8.dp)
-                                    .clip(CircleShape)
-                                    .clickable { pendingDelete = child.id }
-                                    .padding(6.dp)
+                                    .clickable { pendingDelete = child.id },
+                                contentAlignment = Alignment.Center
                             ) {
                                 androidx.compose.foundation.Image(
                                     painter = androidx.compose.ui.res.painterResource(R.drawable.ic_trash),
-                                    contentDescription = null,
+                                    contentDescription = stringResource(R.string.profile_delete_cd, child.name),
                                     modifier = Modifier.size(22.dp)
                                 )
                             }
@@ -158,53 +142,84 @@ fun ProfileDialog(onDismiss: () -> Unit) {
                     }
                 }
 
-                Box(modifier = Modifier.size(16.dp))
-                Text(stringResource(R.string.profile_add), fontWeight = FontWeight.Bold, color = InkColor)
-                OutlinedTextField(
-                    value = newName,
-                    onValueChange = { newName = it },
-                    singleLine = true,
-                    label = { Text(stringResource(R.string.profile_name_hint)) },
-                    modifier = Modifier.fillMaxWidth().padding(top = 6.dp)
-                )
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .horizontalScroll(rememberScrollState())
-                        .padding(vertical = 8.dp),
-                    horizontalArrangement = Arrangement.spacedBy(6.dp)
-                ) {
-                    Profiles.AVATARS.forEach { a ->
-                        val sel = a == newAvatar
-                        Box(
-                            modifier = Modifier
-                                .size(44.dp)
-                                .clip(CircleShape)
-                                .background(if (sel) Color(0xFFE8A0C0) else Color(0x22000000))
-                                .clickable { newAvatar = a },
-                            contentAlignment = Alignment.Center
-                        ) { AvatarIcon(a, size = 32.dp) }
-                    }
-                }
-                Box(
-                    modifier = Modifier
-                        .clip(RoundedCornerShape(16.dp))
-                        .background(Color(0xFF9BD3A0))
-                        .clickable {
-                            if (newName.isNotBlank()) { Profiles.add(newName.trim(), newAvatar); onDismiss() }
+                if (babyMode) {
+                    Text(
+                        stringResource(R.string.profile_locked_baby_mode),
+                        fontSize = 13.sp, color = InkColor.copy(alpha = 0.7f),
+                        modifier = Modifier.padding(top = 12.dp)
+                    )
+                } else {
+                    Box(modifier = Modifier.size(16.dp))
+                    Text(stringResource(R.string.profile_add), fontWeight = FontWeight.Bold, color = InkColor)
+                    OutlinedTextField(
+                        value = newName,
+                        // prénom borné : un nom très long casse la barre de profil et la liste
+                        onValueChange = { newName = it.take(Profiles.MAX_NAME_LENGTH) },
+                        singleLine = true,
+                        label = { Text(stringResource(R.string.profile_name_hint)) },
+                        modifier = Modifier.fillMaxWidth().padding(top = 6.dp)
+                    )
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .horizontalScroll(rememberScrollState())
+                            .padding(vertical = 8.dp),
+                        horizontalArrangement = Arrangement.spacedBy(6.dp)
+                    ) {
+                        Profiles.AVATARS.forEach { a ->
+                            val sel = a == newAvatar
+                            Box(
+                                modifier = Modifier
+                                    .size(44.dp)
+                                    .clip(CircleShape)
+                                    .background(if (sel) Color(0xFFE8A0C0) else Color(0x22000000))
+                                    .clickable { newAvatar = a },
+                                contentAlignment = Alignment.Center
+                            ) { AvatarIcon(a, size = 32.dp) }
                         }
-                        .padding(horizontal = 24.dp, vertical = 12.dp)
-                ) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        androidx.compose.foundation.Image(
-                            painter = androidx.compose.ui.res.painterResource(R.drawable.ic_plus),
-                            contentDescription = null,
-                            modifier = Modifier.padding(end = 6.dp).size(20.dp)
-                        )
-                        Text(stringResource(R.string.profile_add), color = Color.White, fontWeight = FontWeight.Bold)
+                    }
+                    Box(
+                        modifier = Modifier
+                            .clip(RoundedCornerShape(16.dp))
+                            .background(Color(0xFF9BD3A0))
+                            .clickable {
+                                // relu au moment du tap : pas de création si le baby mode vient d'être activé
+                                if (newName.isNotBlank() && !Settings.babyMode.value) {
+                                    Profiles.add(newName.trim(), newAvatar); onDismiss()
+                                }
+                            }
+                            .padding(horizontal = 24.dp, vertical = 12.dp)
+                    ) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            androidx.compose.foundation.Image(
+                                painter = androidx.compose.ui.res.painterResource(R.drawable.ic_plus),
+                                contentDescription = null,
+                                modifier = Modifier.padding(end = 6.dp).size(20.dp)
+                            )
+                            Text(stringResource(R.string.profile_add), color = Color.White, fontWeight = FontWeight.Bold)
+                        }
                     }
                 }
             }
         }
+    }
+
+    // Confirmation explicite, qui nomme le profil : la suppression efface aussi toute sa progression.
+    val toDelete = children.firstOrNull { it.id == pendingDelete }
+    if (toDelete != null && !babyMode) {
+        AlertDialog(
+            onDismissRequest = { pendingDelete = "" },
+            title = { Text(stringResource(R.string.profile_delete_title, toDelete.name)) },
+            text = { Text(stringResource(R.string.profile_delete_text)) },
+            confirmButton = {
+                TextButton(onClick = {
+                    pendingDelete = ""
+                    if (!Settings.babyMode.value) Profiles.delete(toDelete.id)
+                }) { Text(stringResource(R.string.profile_delete_yes), color = Color(0xFFB23A4A), fontWeight = FontWeight.Bold) }
+            },
+            dismissButton = {
+                TextButton(onClick = { pendingDelete = "" }) { Text(stringResource(R.string.shell_cancel)) }
+            }
+        )
     }
 }

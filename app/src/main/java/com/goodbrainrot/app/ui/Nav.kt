@@ -1,12 +1,18 @@
 package com.goodbrainrot.app.ui
 
+import android.os.SystemClock
+import androidx.activity.compose.BackHandler
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
+import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import com.goodbrainrot.app.QuizType
+import com.goodbrainrot.app.Settings
 
 object Routes {
     const val SPLASH = "splash"
@@ -73,31 +79,57 @@ object OptionsTab {
     const val ARCADE = "arcade"
 }
 
+/** Délai mini entre deux navigations déclenchées par des taps (anti double-tap). */
+private const val NAV_DEBOUNCE_MS = 400L
+
 @Composable
 fun AppNavHost() {
     val navController = rememberNavController()
-    val openActivity: (String) -> Unit = { route -> navController.navigate(route) }
-    val back: () -> Unit = { navController.popBackStack() }
+    // Anti double-tap : deux taps rapprochés (ou deux doigts posés ensemble) n'empilent pas deux écrans,
+    // et un double tap sur la flèche retour ne dépile pas deux écrans d'un coup.
+    val lastNavAt = remember { longArrayOf(0L) }
+    fun navAllowed(): Boolean {
+        val now = SystemClock.uptimeMillis()
+        if (now - lastNavAt[0] < NAV_DEBOUNCE_MS) return false
+        lastNavAt[0] = now
+        return true
+    }
+    val openActivity: (String) -> Unit = { route ->
+        if (navAllowed()) navController.navigate(route) { launchSingleTop = true }
+    }
+    val back: () -> Unit = {
+        // Jamais de dépilement de l'écran racine (il laisserait un écran vide).
+        if (navController.previousBackStackEntry != null && navAllowed()) navController.popBackStack()
+    }
+
+    // Baby mode : sur l'écran racine, le Retour système ne doit pas faire quitter l'app
+    // (l'épinglage d'écran peut ne pas être actif). Ailleurs, le NavHost revient à l'écran précédent.
+    val babyMode by Settings.babyMode
+    val currentEntry by navController.currentBackStackEntryAsState()
+    BackHandler(enabled = babyMode && currentEntry != null && navController.previousBackStackEntry == null) { }
 
     NavHost(navController = navController, startDestination = Routes.SPLASH) {
         composable(Routes.SPLASH) {
             SplashScreen(onDone = {
                 navController.navigate(Routes.WARNING) {
                     popUpTo(Routes.SPLASH) { inclusive = true }
+                    launchSingleTop = true
                 }
             })
         }
         composable(Routes.WARNING) {
             WarningScreen(onContinue = {
+                // launchSingleTop : un double tap sur le bouton n'empile pas deux fois l'accueil
                 navController.navigate(Routes.HOME) {
                     popUpTo(Routes.WARNING) { inclusive = true }
+                    launchSingleTop = true
                 }
             })
         }
         composable(Routes.HOME) {
             HomeScreen(
                 onOpenActivity = openActivity,
-                onOpenOptions = { navController.navigate(Routes.options()) }
+                onOpenOptions = { openActivity(Routes.options()) }
             )
         }
 
@@ -111,7 +143,7 @@ fun AppNavHost() {
 
         // Musique
         composable(Routes.PIANO) {
-            PianoScreen(onBack = back, onOpenOptions = { navController.navigate(Routes.options(OptionsTab.PIANO)) })
+            PianoScreen(onBack = back, onOpenOptions = { openActivity(Routes.options(OptionsTab.PIANO)) })
         }
         composable(Routes.XYLOPHONE) { XylophoneScreen(onBack = back) }
         composable(Routes.GUITAR) { GuitarScreen(onBack = back) }

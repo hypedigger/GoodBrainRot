@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Crimson Sky (shmup) : textes des menus, options, HUD et écrans de fin. -->
+
+    <!-- Menu / modes -->
+    <string name="shmup_menu_tagline">5 LIVELLI + 1 SEGRETO</string>
+    <string name="shmup_mode_easy">FACILE</string>
+    <string name="shmup_mode_easy_sub">vite infinite</string>
+    <string name="shmup_mode_normal">NORMALE</string>
+    <string name="shmup_mode_normal_sub">il vero gioco</string>
+    <string name="shmup_mode_hard">DIFFICILE</string>
+    <string name="shmup_mode_hard_sub">danmaku intenso</string>
+    <string name="shmup_mode_score_sub">2 minuti a tempo</string>
+    <string name="shmup_mode_rush_sub">i 6 boss di fila</string>
+    <string name="shmup_options">OPZIONI</string>
+
+    <!-- Choix du vaisseau -->
+    <string name="shmup_choose_ship">SCEGLI LA TUA NAVE</string>
+    <string name="shmup_level_short">LIV.</string>
+    <string name="shmup_demo">DEMO</string>
+    <string name="shmup_select">SELEZIONA</string>
+    <string name="shmup_ship_hint">Tocca una nave per vedere la sua arma</string>
+    <string name="shmup_ship_bee">APE</string>
+    <string name="shmup_ship_vulcan_sub">equilibrato · tiro dritto</string>
+    <string name="shmup_ship_spread_sub">ampio · copre tutto</string>
+    <string name="shmup_ship_laser_sub">concentrato · perforante</string>
+    <string name="shmup_ship_bee_sub">dardi guidati · perforanti</string>
+    <string name="shmup_ship_brainrot_sub">guidato · tiro debole</string>
+
+    <!-- Titre / intro / fin -->
+    <string name="shmup_tap_to_start">TOCCA PER INIZIARE</string>
+    <string name="shmup_tap_to_continue">TOCCA PER CONTINUARE</string>
+    <string name="shmup_a_game_by">un gioco</string>
+    <string name="shmup_no_damage_so_far">NESSUN DANNO... FINORA</string>
+
+    <!-- Game over -->
+    <string name="shmup_credit">CREDITI</string>
+    <string name="shmup_continue">CONTINUA</string>
+    <string name="shmup_give_up">ABBANDONA</string>
+    <string name="shmup_no_credit">CREDITI FINITI</string>
+    <string name="shmup_finish">FINE</string>
+
+    <!-- Options -->
+    <string name="shmup_opt_music">MUSICA</string>
+    <string name="shmup_opt_game">GIOCO</string>
+    <string name="shmup_opt_shots">SPARI</string>
+    <string name="shmup_opt_explosions">ESPLOSIONI</string>
+    <string name="shmup_opt_pickups">OGGETTI</string>
+    <string name="shmup_opt_bg">LUMINOSITÀ SFONDO</string>
+    <string name="shmup_opt_midboss">TAGLIA MID-BOSS</string>
+    <string name="shmup_opt_lives">VITE INIZIALI</string>
+    <string name="shmup_opt_treasure">VALORE DEI TESORI</string>
+    <string name="shmup_opt_powerup">FREQUENZA POWER-UP</string>
+    <string name="shmup_opt_coins">FREQUENZA MONETE</string>
+    <string name="shmup_opt_vuln">NEMICO VULNERABILE AL</string>
+    <string name="shmup_close">CHIUDI</string>
+
+    <!-- Récap de stage -->
+    <string name="shmup_tr_silver">ARGENTO</string>
+    <string name="shmup_tr_gold">ORO</string>
+    <string name="shmup_tr_ruby">RUBINO</string>
+    <string name="shmup_tr_sapphire">ZAFFIRO</string>
+    <string name="shmup_tr_ingot">LINGOTTO</string>
+    <string name="shmup_tr_diamond">DIAMANTE</string>
+    <string name="shmup_treasures">TESORI</string>
+    <string name="shmup_time">TEMPO</string>
+    <string name="shmup_no_damage">NESSUN DANNO</string>
+
+    <!-- Tableau des scores -->
+    <string name="shmup_your_score">IL TUO SCORE</string>
+    <string name="shmup_replay">RIGIOCA</string>
+    <string name="shmup_menu">MENU</string>
+
+    <!-- Écran de fin -->
+    <string name="shmup_congrats">COMPLIMENTI</string>
+    <string name="shmup_all_cleared">TUTTI I LIVELLI COMPLETATI</string>
+    <string name="shmup_true_end_sub">HAI SCONFITTO IL VERO BOSS FINALE</string>
+    <string name="shmup_thanks">Grazie per aver giocato a Crimson Sky!</string>
+</resources>

@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="parent_gate_hint_parents">Удерживайте кнопку 3 секунды, чтобы открыть раздел «Родители»</string>
+    <string name="baby_mode_pin_failed">Экран не закреплён: режим малыша выключен.</string>
+
+    <string name="profile_default_baby">Малыш</string>
+    <string name="profile_default_child">Ребёнок</string>
+    <string name="profile_delete_title">Удалить профиль «%1$s»?</string>
+    <string name="profile_delete_text">Весь прогресс этого профиля будет удалён. Это действие нельзя отменить.</string>
+    <string name="profile_delete_yes">Удалить</string>
+    <string name="profile_delete_cd">Удалить профиль «%1$s»</string>
+    <string name="profile_locked_baby_mode">Выключите режим малыша, чтобы добавить или удалить профиль.</string>
+    <string name="shell_cancel">Отмена</string>
+
+    <string name="parents_today_value">Сегодня: %1$s</string>
+    <string name="parents_total_value">Всего: %1$s</string>
+    <string name="parents_duration_min">%1$d мин</string>
+    <string name="parents_duration_h_min">%1$d ч %2$02d мин</string>
+    <string name="parents_chart_minutes">Минуты в день, последние 7 дней</string>
+    <string name="parents_mastered_count">Освоено элементов: %1$d</string>
+    <string name="parents_reset_title">Сбросить статистику?</string>
+    <string name="parents_reset_text">Экранное время и прогресс профиля «%1$s» будут удалены. Это действие нельзя отменить.</string>
+    <string name="parents_reset_yes">Сбросить</string>
+    <string name="scores_reset_text">Все рекорды во всех играх будут удалены. Это действие нельзя отменить.</string>
+</resources>

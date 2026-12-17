@@ -20,9 +20,12 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
@@ -104,6 +107,17 @@ val PastelPalette = ArcadePalette(
 enum class ArcadePhase { LEVEL_SELECT, PLAYING, NAME_ENTRY, GAME_OVER }
 enum class ArcadeLevel { BABY, CHILD, EXPERT }
 
+/** Durée par défaut d'une partie (valeur d'usine des Options) : son classement est le classement « officiel ». */
+const val ARCADE_DEFAULT_DURATION = 30
+
+/**
+ * Clé du tableau des scores d'un jeu à niveaux : une par niveau ET par durée, pour ne pas mélanger des parties
+ * qui ne se comparent pas. Niveau enfant + durée par défaut = clé historique du jeu (records existants conservés).
+ */
+fun arcadeScoreKey(gameKey: String, level: ArcadeLevel, durationSec: Int): String =
+    gameKey + (if (level == ArcadeLevel.EXPERT) "_expert" else "") +
+        (if (durationSec != ARCADE_DEFAULT_DURATION) "_${durationSec}s" else "")
+
 /** État d'une partie arcade (timer, score, record, niveau). */
 @Stable
 class ArcadeController(
@@ -120,8 +134,13 @@ class ArcadeController(
     var flashing by mutableStateOf(false)
     var startToken by mutableIntStateOf(0)
     var banishToken by mutableIntStateOf(0)
+    var paused by mutableStateOf(false)       // app en arrière-plan : chrono et objets figés
 
-    var bestAtStart = HighScores.best(gameKey)
+    /** Tableau des scores de la partie en cours (par niveau et par durée pour les jeux à niveaux). */
+    val scoreKey: String
+        get() = if (withLevels) arcadeScoreKey(gameKey, level, durationSec) else gameKey
+
+    var bestAtStart = HighScores.best(scoreKey)
     var beatRecordPlayed = false
     var alertPlayed = false
     var isNewTopScore = false
@@ -132,8 +151,8 @@ class ArcadeController(
         get() = (1f - timeLeftMs / (durationSec * 1000f)).coerceIn(0f, 1f)
 
     fun speedFactor(): Float {
-        if (!speedRamp) return 1f
-        val f = elapsedFraction
+        // sans accélération (bulles) : vitesse constante pendant la partie, mais le niveau compte quand même
+        val f = if (speedRamp) elapsedFraction else 0f
         return when (level) {
             ArcadeLevel.BABY -> 0.8f                 // un peu plus lent
             ArcadeLevel.CHILD -> 1f + f * 1.0f
@@ -149,7 +168,7 @@ class ArcadeController(
         beatRecordPlayed = false
         alertPlayed = false
         isNewTopScore = false
-        bestAtStart = HighScores.best(gameKey)
+        bestAtStart = HighScores.best(scoreKey)
         startToken++
         phase = ArcadePhase.PLAYING
     }
@@ -170,7 +189,7 @@ class ArcadeController(
 
     fun finish() {
         // plus de saisie de nom : le score est enregistré avec la date du jour, direct à l'écran de fin
-        if (scored) isNewTopScore = HighScores.record(gameKey, score)
+        if (scored) isNewTopScore = HighScores.record(scoreKey, score)
         phase = ArcadePhase.GAME_OVER
     }
 }
@@ -185,9 +204,22 @@ fun rememberArcadeController(
     ArcadeController(gameKey, durationSec, withLevels, speedRamp)
 }
 
-/** Boucle de temps : décompte, alerte + clignotement à 5 s, fin à 0. */
+/** Boucle de temps : décompte, alerte + clignotement à 5 s, fin à 0. En pause quand l'app est en arrière-plan. */
 @Composable
 fun ArcadeTimer(controller: ArcadeController) {
+    // pause du jeu (chrono + objets) quand l'app passe en arrière-plan, reprise propre au retour
+    val lifecycleOwner = androidx.compose.ui.platform.LocalLifecycleOwner.current
+    DisposableEffect(lifecycleOwner, controller) {
+        val obs = androidx.lifecycle.LifecycleEventObserver { _, e ->
+            when (e) {
+                androidx.lifecycle.Lifecycle.Event.ON_PAUSE -> { controller.paused = true }
+                androidx.lifecycle.Lifecycle.Event.ON_RESUME -> { controller.paused = false }
+                else -> {}
+            }
+        }
+        lifecycleOwner.lifecycle.addObserver(obs)
+        onDispose { lifecycleOwner.lifecycle.removeObserver(obs); controller.paused = false }
+    }
     LaunchedEffect(controller.startToken, controller.phase) {
         if (controller.phase != ArcadePhase.PLAYING) return@LaunchedEffect
         // Mode bébé (non scoré) : jeu libre, aucun chrono.
@@ -195,10 +227,14 @@ fun ArcadeTimer(controller: ArcadeController) {
             controller.timeLeftMs = controller.durationSec * 1000L
             return@LaunchedEffect
         }
-        val total = controller.durationSec * 1000L
-        val startedAt = System.currentTimeMillis()
+        var left = controller.durationSec * 1000L
+        var last = android.os.SystemClock.elapsedRealtime()
         while (true) {
-            val left = (total - (System.currentTimeMillis() - startedAt)).coerceAtLeast(0)
+            // temps de JEU : dt borné, et rien ne s'écoule en pause (un passage en arrière-plan ne mange plus la partie)
+            val now = android.os.SystemClock.elapsedRealtime()
+            val dt = (now - last).coerceIn(0L, 250L)
+            last = now
+            if (!controller.paused) left = (left - dt).coerceAtLeast(0L)
             controller.timeLeftMs = left
             if (left in 1..5000) {
                 if (!controller.alertPlayed) {
@@ -285,7 +321,8 @@ fun LevelSelect(controller: ArcadeController, palette: ArcadePalette, onBack: ()
 private fun ZenLevelSelect(controller: ArcadeController, palette: ArcadePalette, onBack: () -> Unit) {
     Box(modifier = Modifier.fillMaxSize().background(palette.background)) {
         Column(
-            modifier = Modifier.fillMaxSize().padding(24.dp),
+            // défilement : en paysage (ou très petit écran) les 3 boutons ne tiennent pas en hauteur
+            modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(24.dp),
             verticalArrangement = Arrangement.Center,
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
@@ -339,10 +376,12 @@ private fun RetroLevelSelect(controller: ArcadeController, palette: ArcadePalett
         )
 
         Column(
-            modifier = Modifier.fillMaxSize().padding(24.dp),
+            // défilement : en paysage (ou très petit écran) les 3 boutons ne tiennent pas en hauteur
+            modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(24.dp),
             verticalArrangement = Arrangement.Center,
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
+            // (titre de la « borne » : nom propre du pastiche, non traduit)
             Text(
                 text = "★ STAR RAIN ★",
                 color = NeonYellow, fontFamily = FontFamily.Monospace,
@@ -350,33 +389,40 @@ private fun RetroLevelSelect(controller: ArcadeController, palette: ArcadePalett
                 textAlign = TextAlign.Center,
                 modifier = Modifier.alpha(0.6f + 0.4f * blink)
             )
+            // consigne et niveaux : textes traduits (la police Monospace système couvre le cyrillique)
             Text(
-                text = "INSERT COIN",
+                text = stringResource(R.string.choose_level).uppercase(),
                 color = NeonCyan.copy(alpha = blink), fontFamily = FontFamily.Monospace,
-                fontWeight = FontWeight.Bold, fontSize = 14.sp,
+                fontWeight = FontWeight.Bold, fontSize = 14.sp, textAlign = TextAlign.Center,
                 modifier = Modifier.padding(top = 4.dp, bottom = 28.dp)
             )
 
             RetroLevelButton(
-                label = "[ 1UP ] BABY",
-                sublabel = "FREE PLAY",
+                label = "[ 1UP ] " + stringResource(R.string.arcade_lv_baby).uppercase(),
+                sublabel = stringResource(R.string.arcade_lv_baby_sub).uppercase(),
                 color = NeonGreen
             ) { controller.startGame(ArcadeLevel.BABY) }
 
             RetroLevelButton(
-                label = "[ 2UP ] PLAYER",
-                sublabel = "NORMAL MODE",
+                label = "[ 2UP ] " + stringResource(R.string.arcade_lv_child).uppercase(),
+                sublabel = stringResource(R.string.arcade_lv_child_sub).uppercase(),
                 color = NeonCyan
             ) { controller.startGame(ArcadeLevel.CHILD) }
 
             RetroLevelButton(
-                label = "[ 3UP ] EXPERT",
-                sublabel = "HARD CORE",
+                label = "[ 3UP ] " + stringResource(R.string.arcade_lv_expert).uppercase(),
+                sublabel = stringResource(R.string.arcade_lv_expert_sub).uppercase(),
                 color = NeonPink
             ) { controller.startGame(ArcadeLevel.EXPERT) }
 
+            // meilleur score de la borne, tous niveaux scorés confondus (à la durée de partie réglée)
+            @Suppress("UNUSED_EXPRESSION") HighScores.version.value
+            val hiScore = maxOf(
+                HighScores.best(arcadeScoreKey(controller.gameKey, ArcadeLevel.CHILD, controller.durationSec)),
+                HighScores.best(arcadeScoreKey(controller.gameKey, ArcadeLevel.EXPERT, controller.durationSec))
+            )
             Text(
-                text = "HI-SCORE  ${"%04d".format(HighScores.best(controller.gameKey))}",
+                text = "HI-SCORE  ${"%04d".format(hiScore)}",
                 color = NeonYellow, fontFamily = FontFamily.Monospace,
                 fontSize = 13.sp, modifier = Modifier.padding(top = 24.dp)
             )
@@ -399,11 +445,11 @@ private fun RetroLevelButton(label: String, sublabel: String, color: Color, onCl
         Column {
             Text(
                 text = label, color = color, fontFamily = FontFamily.Monospace,
-                fontWeight = FontWeight.ExtraBold, fontSize = 18.sp
+                fontWeight = FontWeight.ExtraBold, fontSize = 18.sp, maxLines = 1
             )
             Text(
                 text = sublabel, color = color.copy(alpha = 0.6f),
-                fontFamily = FontFamily.Monospace, fontSize = 12.sp
+                fontFamily = FontFamily.Monospace, fontSize = 12.sp, maxLines = 1
             )
         }
     }
@@ -418,7 +464,7 @@ private fun LevelButton(label: String, color: Color, font: FontFamily, onClick: 
             .clip(RoundedCornerShape(18.dp))
             .background(color.copy(alpha = 0.30f))
             .clickableNoRipple(onClick)
-            .padding(vertical = 18.dp),
+            .padding(vertical = 18.dp, horizontal = 14.dp),   // marge : un libellé sur plusieurs lignes ne touche plus les bords arrondis
         contentAlignment = Alignment.Center
     ) {
         Text(
@@ -475,7 +521,7 @@ fun NameEntryOverlay(controller: ArcadeController, palette: ArcadePalette, onDon
                     .background(palette.buttonColors[0])
                     .border(2.dp, Color.White.copy(alpha = 0.85f), RoundedCornerShape(16.dp))
                     .clickableNoRipple {
-                        HighScores.add(controller.gameKey, String(letters.value), controller.score)
+                        HighScores.add(controller.scoreKey, String(letters.value), controller.score)
                         controller.phase = ArcadePhase.GAME_OVER
                         onDone()
                     }
@@ -511,8 +557,9 @@ fun GameOverOverlay(
     onBack: () -> Unit
 ) {
     @Suppress("UNUSED_EXPRESSION") HighScores.version.value
-    val scores = remember(HighScores.version.value, controller.gameKey) {
-        HighScores.top(controller.gameKey)
+    // tableau du niveau (et de la durée) qui vient d'être joué
+    val scores = remember(HighScores.version.value, controller.scoreKey) {
+        HighScores.top(controller.scoreKey)
     }
     val titlePulse = remember { Animatable(0.8f) }
     LaunchedEffect(Unit) {
@@ -531,7 +578,9 @@ fun GameOverOverlay(
         contentAlignment = Alignment.TopCenter
     ) {
         Column(
-            modifier = Modifier.fillMaxSize().padding(top = 60.dp, start = 24.dp, end = 24.dp),
+            // défilement : en paysage la carte des scores + les boutons dépassent la hauteur de l'écran
+            modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState())
+                .padding(top = 60.dp, start = 24.dp, end = 24.dp, bottom = 24.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             Text(
@@ -569,27 +618,29 @@ fun GameOverOverlay(
                     }
                 }
             }
-            Box(modifier = Modifier.size(28.dp))
-            Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-                ArcadeTextButton(stringResource(R.string.replay), palette.buttonColors[0], palette.font, onReplay)
-                ArcadeTextButton(stringResource(R.string.back), palette.buttonColors[1], palette.font, onBack)
-            }
+            Box(modifier = Modifier.size(24.dp))
+            // gros bouton Rejouer pleine largeur, puis le bouton secondaire sur une ligne (ne déborde plus en russe / espagnol)
+            ArcadeTextButton(stringResource(R.string.replay), palette.buttonColors[0], palette.font, onReplay,
+                modifier = Modifier.fillMaxWidth(0.86f))
+            Box(modifier = Modifier.size(12.dp))
+            ArcadeTextButton(stringResource(R.string.back), palette.buttonColors[1], palette.font, onBack)
         }
         ConfettiBurst(trigger = burst, modifier = Modifier.align(Alignment.Center))
     }
 }
 
 @Composable
-private fun ArcadeTextButton(label: String, color: Color, font: FontFamily, onClick: () -> Unit) {
+private fun ArcadeTextButton(label: String, color: Color, font: FontFamily, onClick: () -> Unit, modifier: Modifier = Modifier) {
     // Bouton plein couleur vive + texte foncé : lisible sur n'importe quel fond.
     Box(
-        modifier = Modifier
+        modifier = modifier
             .clip(RoundedCornerShape(14.dp))
             .background(color)
             .border(2.dp, Color.White.copy(alpha = 0.85f), RoundedCornerShape(14.dp))
             .clickableNoRipple(onClick)
-            .padding(horizontal = 26.dp, vertical = 14.dp)
+            .padding(horizontal = 26.dp, vertical = 14.dp),
+        contentAlignment = Alignment.Center
     ) {
-        Text(label, color = Color(0xFF14121F), fontFamily = font, fontWeight = FontWeight.ExtraBold, fontSize = 18.sp)
+        Text(label, color = Color(0xFF14121F), fontFamily = font, fontWeight = FontWeight.ExtraBold, fontSize = 18.sp, maxLines = 1)
     }
 }

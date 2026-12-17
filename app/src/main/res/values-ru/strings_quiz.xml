@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Quiz « Compte » : une consigne entière par sujet (pluriel, genre et cas justes dans chaque langue) -->
+    <string name="count_how_many_chicks">Сколько цыплят?</string>
+    <string name="count_the_chicks">Посчитай цыплят</string>
+    <string name="count_how_many_rabbits">Сколько кроликов?</string>
+    <string name="count_the_rabbits">Посчитай кроликов</string>
+    <string name="count_how_many_cats">Сколько кошек?</string>
+    <string name="count_the_cats">Посчитай кошек</string>
+    <string name="count_how_many_dogs">Сколько собак?</string>
+    <string name="count_the_dogs">Посчитай собак</string>
+    <string name="count_how_many_dolphins">Сколько дельфинов?</string>
+    <string name="count_the_dolphins">Посчитай дельфинов</string>
+    <string name="count_how_many_cars">Сколько машин?</string>
+    <string name="count_the_cars">Посчитай машины</string>
+    <string name="count_how_many_buses">Сколько автобусов?</string>
+    <string name="count_the_buses">Посчитай автобусы</string>
+    <string name="count_how_many_rockets">Сколько ракет?</string>
+    <string name="count_the_rockets">Посчитай ракеты</string>
+    <string name="count_how_many_stars">Сколько звёзд?</string>
+    <string name="count_the_stars">Посчитай звёзды</string>
+    <string name="count_how_many_apples">Сколько яблок?</string>
+    <string name="count_the_apples">Посчитай яблоки</string>
+    <string name="replay_sound">Послушать ещё раз</string>
+</resources>

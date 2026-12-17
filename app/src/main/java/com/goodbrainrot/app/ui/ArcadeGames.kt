@@ -22,10 +22,13 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
@@ -35,6 +38,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.material3.Text
@@ -43,6 +48,7 @@ import com.goodbrainrot.app.Settings
 import com.goodbrainrot.app.audio.SoundEngine
 import com.goodbrainrot.app.data.HighScores
 import kotlin.math.cos
+import kotlin.math.roundToInt
 import kotlin.math.sin
 import kotlin.random.Random
 
@@ -77,6 +83,7 @@ fun BubblesScreen(onBack: () -> Unit) {
         speedRamp = false
     )
     var unicornBurst by remember { mutableIntStateOf(0) }
+    var unicornOrigin by remember { mutableStateOf(Offset.Zero) }   // centre (px) de la bulle licorne éclatée
 
     // Fond animé zen : gradient qui pulse doucement selon le niveau
     val infiniteTransition = rememberInfiniteTransition(label = "bubbleBg")
@@ -109,12 +116,13 @@ fun BubblesScreen(onBack: () -> Unit) {
             movesUp = true,
             concurrent = 7,
             giantChance = 0.14f,
-            onPop = { isGiant ->
+            onPop = { isGiant, center ->
                 Haptics.tap(context)
                 controller.pops++
                 if (isGiant) {
                     SoundEngine.playMagic()
                     controller.addPoints(5)
+                    unicornOrigin = center
                     unicornBurst++
                 } else {
                     SoundEngine.playBubblePop()
@@ -149,9 +157,8 @@ fun BubblesScreen(onBack: () -> Unit) {
             }
         }
 
-        Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-            UnicornBurst(trigger = unicornBurst)
-        }
+        // la gerbe part de la bulle éclatée (et non plus du centre de l'écran)
+        UnicornBurst(trigger = unicornBurst, origin = unicornOrigin)
     }
 }
 
@@ -176,22 +183,38 @@ fun StarsScreen(onBack: () -> Unit) {
     // Super étoile : 1 ou 2 apparitions par partie, dans des slots aléatoires
     var superStarSlot by remember { mutableStateOf(-1) }
     var superBurstTrigger by remember { mutableIntStateOf(0) }
+    var superBurstOrigin by remember { mutableStateOf(Offset.Zero) }   // centre (px) de la super étoile touchée
 
     LaunchedEffect(controller.startToken) {
+        superStarSlot = -1   // (une super étoile de la partie précédente ne doit pas déborder sur la suivante)
         if (controller.phase != ArcadePhase.PLAYING) return@LaunchedEffect
         val totalMs = controller.durationSec * 1000L
         val count = if (Random.nextBoolean()) 1 else 2
+        // instants d'apparition ABSOLUS depuis le début de la partie (entre 20 % et 80 % de la durée)
         val times = (1..count)
             .map { Random.nextLong(totalMs / 5, totalMs * 4 / 5) }
             .sorted()
-        for (t in times) {
-            kotlinx.coroutines.delay(t)
-            if (controller.phase == ArcadePhase.PLAYING) {
+        // On compte le temps de JEU écoulé (dt borné, rien en pause) au lieu d'enchaîner des delay() :
+        // les délais se cumulaient (2e étoile à t1 + 9 s + t2, donc souvent après la fin de la partie).
+        var playedMs = 0L
+        var hideAt = 0L
+        var next = 0
+        var last = android.os.SystemClock.elapsedRealtime()
+        while (controller.phase == ArcadePhase.PLAYING) {
+            kotlinx.coroutines.delay(50)
+            val now = android.os.SystemClock.elapsedRealtime()
+            val dt = (now - last).coerceIn(0L, 250L)
+            last = now
+            if (controller.paused) continue
+            playedMs += dt
+            if (superStarSlot >= 0 && playedMs >= hideAt) superStarSlot = -1   // disponible 9 secondes
+            if (next < times.size && playedMs >= times[next] && superStarSlot < 0) {
                 superStarSlot = Random.nextInt(0, 6)
-                kotlinx.coroutines.delay(9000) // disponible 9 secondes
-                if (superStarSlot >= 0) superStarSlot = -1
+                hideAt = playedMs + 9000L
+                next++
             }
         }
+        superStarSlot = -1
     }
 
     ArcadeShell(controller = controller, palette = NeonPalette, onBack = onBack) {
@@ -202,17 +225,18 @@ fun StarsScreen(onBack: () -> Unit) {
             giantChance = 0f,
             superSlot = superStarSlot,
             sizeMul = if (starRes.isNotEmpty()) 1.9f else 1f,   // étoiles IA ~2x plus grandes
-            onPop = {
+            onPop = { _, _ ->
                 Haptics.tap(context)
                 SoundEngine.playChime()
                 controller.pops++
                 controller.addPoints(1)
             },
-            onSuperPop = {
+            onSuperPop = { center ->
                 Haptics.success(context)
                 SoundEngine.playSuperStar()
                 controller.banishAll(18)
                 superStarSlot = -1
+                superBurstOrigin = center
                 superBurstTrigger++
             }
         ) { slot, variant, _, _ ->
@@ -244,8 +268,8 @@ fun StarsScreen(onBack: () -> Unit) {
             }
         }
 
-        // Feu d'artifice quand on tape la super étoile
-        FireworksBurst(trigger = superBurstTrigger)
+        // Feu d'artifice quand on tape la super étoile (il part de l'étoile, pas du centre de l'écran)
+        FireworksBurst(trigger = superBurstTrigger, origin = superBurstOrigin)
     }
 }
 
@@ -287,7 +311,7 @@ private fun SuperStarView() {
 
 /** Vrai feu d'artifice dessiné (sans emoji) quand la super étoile est touchée. */
 @Composable
-fun FireworksBurst(trigger: Int, modifier: Modifier = Modifier) {
+fun FireworksBurst(trigger: Int, modifier: Modifier = Modifier, origin: Offset? = null) {
     if (trigger == 0) return
     data class P(val angle: Float, val speed: Float, val color: Color, val radius: Float)
     val colors = listOf(NeonYellow, NeonPink, NeonCyan, NeonGreen, Color.White, Color(0xFFFFA64A))
@@ -309,8 +333,9 @@ fun FireworksBurst(trigger: Int, modifier: Modifier = Modifier) {
     if (progress.value < 1f) {
         Canvas(modifier = modifier.fillMaxSize()) {
             val t = progress.value
-            val cx = size.width / 2f
-            val cy = size.height / 2f
+            // point de départ : l'objet touché ([origin], px) ; à défaut le centre
+            val cx = origin?.x ?: (size.width / 2f)
+            val cy = origin?.y ?: (size.height / 2f)
             val reach = size.minDimension * 0.62f
             parts.forEach { p ->
                 val r = p.speed * t * reach
@@ -370,8 +395,9 @@ private fun ArcadePlayfield(
     giantChance: Float,
     superSlot: Int = -1,
     sizeMul: Float = 1f,
-    onPop: (isGiant: Boolean) -> Unit,
-    onSuperPop: (() -> Unit)? = null,
+    // [center] : centre de l'objet touché, en px dans le repère du terrain (départ des gerbes de particules)
+    onPop: (isGiant: Boolean, center: Offset) -> Unit,
+    onSuperPop: ((center: Offset) -> Unit)? = null,
     itemContent: @Composable (slot: Int, variant: Int, sizePx: Int, isGiant: Boolean) -> Unit
 ) {
     BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
@@ -400,8 +426,8 @@ private fun ArcadeSlot(
     giantChance: Float,
     isSuper: Boolean,
     sizeMul: Float = 1f,
-    onPop: (isGiant: Boolean) -> Unit,
-    onSuperPop: (() -> Unit)?,
+    onPop: (isGiant: Boolean, center: Offset) -> Unit,
+    onSuperPop: ((center: Offset) -> Unit)?,
     itemContent: @Composable (slot: Int, variant: Int, sizePx: Int, isGiant: Boolean) -> Unit
 ) {
     var token by remember { mutableIntStateOf(0) }
@@ -409,7 +435,7 @@ private fun ArcadeSlot(
     var sizeDp by remember { mutableIntStateOf(80) }
     var variant by remember { mutableIntStateOf(0) }
     var giant by remember { mutableStateOf(false) }
-    val progress = remember { Animatable(0f) }
+    var progress by remember { mutableFloatStateOf(0f) }
 
     LaunchedEffect(token, controller.startToken, controller.phase) {
         if (controller.phase != ArcadePhase.PLAYING) return@LaunchedEffect
@@ -420,15 +446,25 @@ private fun ArcadeSlot(
         variant = Random.nextInt(0, 100)
         val base = Random.nextInt(4200, 7800)
         val dur = (base / controller.speedFactor()).toInt().coerceAtLeast(700)
-        progress.snapTo(0f)
-        progress.animateTo(1f, tween(dur, easing = LinearEasing))
+        progress = 0f
+        // Avance image par image (et non un tween) : dt borné, et rien ne bouge quand le jeu est en pause
+        // (app en arrière-plan) — au retour, les objets reprennent là où ils étaient.
+        var last = withFrameNanos { it }
+        while (progress < 1f) {
+            val now = withFrameNanos { it }
+            val dtMs = ((now - last) / 1_000_000f).coerceIn(0f, 50f)
+            last = now
+            if (!controller.paused) progress = (progress + dtMs / dur).coerceAtMost(1f)
+        }
         token++
     }
 
-    // Si banishToken change, forcer la réinitialisation du slot
+    // Si banishToken change (super étoile touchée), forcer la réinitialisation du slot.
+    // (comparé à sa valeur à la création : un bannissement d'une partie précédente ne compte pas)
+    val banishAtStart = remember { controller.banishToken }
     LaunchedEffect(controller.banishToken) {
-        if (controller.banishToken > 0 && controller.phase == ArcadePhase.PLAYING) {
-            progress.snapTo(1f)
+        if (controller.banishToken != banishAtStart && controller.phase == ArcadePhase.PLAYING) {
+            progress = 1f
             token++
         }
     }
@@ -439,16 +475,22 @@ private fun ArcadeSlot(
     val effectiveSizeDp = if (isSuper) 150 else sizeDp
 
     val travel = fieldH + effectiveSizeDp.dp * 2
-    val y = if (movesUp) fieldH - travel * progress.value
-    else -effectiveSizeDp.dp + travel * progress.value
+    val x = (fieldW - effectiveSizeDp.dp) * xFraction
+    val y = if (movesUp) fieldH - travel * progress
+    else -effectiveSizeDp.dp + travel * progress
+    // centre courant de l'objet (px) : lu au moment du toucher pour faire partir les particules du bon endroit
+    val density = LocalDensity.current
+    val popCenter by rememberUpdatedState(
+        with(density) { Offset((x + effectiveSizeDp.dp / 2).toPx(), (y + effectiveSizeDp.dp / 2).toPx()) }
+    )
 
     Box(
         modifier = Modifier
-            .offset(x = (fieldW - effectiveSizeDp.dp) * xFraction, y = y)
+            .offset(x = x, y = y)
             .size(effectiveSizeDp.dp)
             .pointerInput(token, isSuper) {
                 detectTapGestures(onPress = {
-                    if (isSuper) onSuperPop?.invoke() else onPop(giant)
+                    if (isSuper) onSuperPop?.invoke(popCenter) else onPop(giant, popCenter)
                     token++
                 })
             }
@@ -459,7 +501,7 @@ private fun ArcadeSlot(
 
 /** Petite explosion d'arc-en-ciel et de licornes pour les grosses bulles. */
 @Composable
-fun UnicornBurst(trigger: Int, modifier: Modifier = Modifier) {
+fun UnicornBurst(trigger: Int, modifier: Modifier = Modifier, origin: Offset? = null) {
     if (trigger == 0) return
     data class P(val emoji: String, val vx: Float, val vy: Float, val size: Int)
     val parts = remember(trigger) {
@@ -479,11 +521,15 @@ fun UnicornBurst(trigger: Int, modifier: Modifier = Modifier) {
         progress.animateTo(1f, tween(1300, easing = LinearEasing))
     }
     if (progress.value < 1f) {
-        Box(modifier = modifier) {
+        // [origin] (px) : la gerbe part de la bulle éclatée ; sinon, de l'endroit où le parent place ce composable
+        val base = if (origin != null) modifier.offset { IntOffset(origin.x.roundToInt(), origin.y.roundToInt()) } else modifier
+        Box(modifier = base) {
             parts.forEach { p ->
                 val t = progress.value
-                val x = p.vx * t * 360
-                val y = p.vy * t * 360 + 300 * t * t
+                // (avec une origine : on recentre l'emoji sur le point de départ au lieu de l'y accrocher par son coin)
+                val shift = if (origin != null) -p.size * 0.6f else 0f
+                val x = p.vx * t * 360 + shift
+                val y = p.vy * t * 360 + 300 * t * t + shift
                 Text(p.emoji, fontSize = p.size.sp,
                     modifier = Modifier.offset(x.dp, y.dp).alpha(1f - t * t))
             }

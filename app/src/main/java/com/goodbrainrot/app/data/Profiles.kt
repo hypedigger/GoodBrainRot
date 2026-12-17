@@ -5,6 +5,7 @@ import android.content.Context
 import android.database.sqlite.SQLiteDatabase
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
+import com.goodbrainrot.app.R
 import org.json.JSONArray
 import java.util.UUID
 
@@ -33,14 +34,28 @@ object Profiles {
 
     val AVATARS = listOf("🐣", "🦊", "🐱", "🐯", "🐰", "🐻", "🦁", "🐸", "🐵", "🐧", "🦄", "🐨")
 
+    /** Longueur maximale d'un prénom : au-delà, la barre de profil et la liste débordent. */
+    const val MAX_NAME_LENGTH = 16
+
+    // Noms par défaut, lus dans les ressources (langue de l'app) à chaque init().
+    private var defaultBabyName = "Baby"
+    private var defaultChildName = "Child"
+
+    /** Prénom nettoyé : sans espaces autour, borné à [MAX_NAME_LENGTH], jamais vide. */
+    private fun cleanName(name: String): String =
+        name.trim().take(MAX_NAME_LENGTH).trim().ifBlank { defaultChildName }
+
     fun init(context: Context) {
+        // Relu à chaque création de l'activité (elle est recréée au changement de langue).
+        defaultBabyName = context.getString(R.string.profile_default_baby)
+        defaultChildName = context.getString(R.string.profile_default_child)
         if (::db.isInitialized) return
         db = Db.get(context)
         migrateFromPrefsIfNeeded(context)
         load()
         if (list.isEmpty()) {
             // Profil par défaut au premier lancement
-            add(name = "Bébé", avatar = "🐣", ageMonths = 0)
+            add(name = defaultBabyName, avatar = "🐣", ageMonths = 0)
         }
     }
 
@@ -55,36 +70,42 @@ object Profiles {
         val sp = context.applicationContext
             .getSharedPreferences("goodbrainrot_profiles", Context.MODE_PRIVATE)
         val raw = sp.getString("profiles", "") ?: ""
-        if (raw.isNotBlank()) {
-            try {
-                val arr = JSONArray(raw)
-                d.beginTransaction()
-                try {
-                    for (i in 0 until arr.length()) {
-                        val o = arr.getJSONObject(i)
-                        d.insertWithOnConflict(
-                            Db.TABLE_PROFILES, null,
-                            ContentValues().apply {
-                                put("id", o.getString("id"))
-                                put("name", o.optString("name", "Enfant"))
-                                put("avatar", o.optString("avatar", "🐣"))
-                                put("age_months", o.optInt("age", 0))
-                                put("xp", o.optInt("xp", 0))
-                                put("sort", i)
-                            },
-                            SQLiteDatabase.CONFLICT_REPLACE
-                        )
-                    }
-                    val current = sp.getString("current", "") ?: ""
-                    putMeta(d, "current", current)
-                    d.setTransactionSuccessful()
-                } finally {
-                    d.endTransaction()
-                }
-            } catch (_: Exception) {
-            }
+        if (raw.isBlank()) {
+            // Rien à migrer (nouvelle installation).
+            putMeta(d, "profiles_migrated", "1")
+            return
         }
-        putMeta(d, "profiles_migrated", "1")
+        try {
+            val arr = JSONArray(raw)
+            d.beginTransaction()
+            try {
+                for (i in 0 until arr.length()) {
+                    val o = arr.getJSONObject(i)
+                    d.insertWithOnConflict(
+                        Db.TABLE_PROFILES, null,
+                        ContentValues().apply {
+                            put("id", o.getString("id"))
+                            put("name", o.optString("name", defaultChildName))
+                            put("avatar", o.optString("avatar", "🐣"))
+                            put("age_months", o.optInt("age", 0))
+                            put("xp", o.optInt("xp", 0))
+                            put("sort", i)
+                        },
+                        SQLiteDatabase.CONFLICT_REPLACE
+                    )
+                }
+                val current = sp.getString("current", "") ?: ""
+                putMeta(d, "current", current)
+                // Marquée « faite » dans la MÊME transaction que les données : si quoi que ce soit
+                // échoue, rien n'est écrit et la migration sera retentée au prochain lancement.
+                putMeta(d, "profiles_migrated", "1")
+                d.setTransactionSuccessful()
+            } finally {
+                d.endTransaction()
+            }
+        } catch (_: Exception) {
+            // Échec : la migration n'est PAS marquée comme faite (nouvel essai au prochain lancement).
+        }
     }
 
     private fun load() {
@@ -140,10 +161,11 @@ object Profiles {
 
     fun current(): ChildProfile =
         list.firstOrNull { it.id == currentId.value } ?: list.firstOrNull()
-        ?: ChildProfile("default", "Enfant", "🐣", 0, 0)
+        ?: ChildProfile("default", defaultChildName, "🐣", 0, 0)
 
     fun add(name: String, avatar: String, ageMonths: Int = 0) {
-        val p = ChildProfile(UUID.randomUUID().toString(), name.ifBlank { "Enfant" }, avatar, ageMonths, 0)
+        Stats.flushSession() // le temps déjà joué reste au profil précédent
+        val p = ChildProfile(UUID.randomUUID().toString(), cleanName(name), avatar, ageMonths, 0)
         list.add(p)
         currentId.value = p.id
         save()
@@ -151,6 +173,7 @@ object Profiles {
 
     fun select(id: String) {
         if (list.any { it.id == id }) {
+            if (id != currentId.value) Stats.flushSession() // le temps déjà joué reste au profil précédent
             currentId.value = id
             save()
         }
@@ -159,15 +182,16 @@ object Profiles {
     fun update(id: String, name: String, avatar: String, ageMonths: Int) {
         val idx = list.indexOfFirst { it.id == id }
         if (idx >= 0) {
-            list[idx] = list[idx].copy(name = name.ifBlank { "Enfant" }, avatar = avatar, ageMonths = ageMonths)
+            list[idx] = list[idx].copy(name = cleanName(name), avatar = avatar, ageMonths = ageMonths)
             save()
         }
     }
 
     fun delete(id: String) {
+        Stats.flushSession() // avant tout changement de profil courant
         list.removeAll { it.id == id }
         Stats.deleteProfileData(id)
-        if (list.isEmpty()) add("Bébé", "🐣", 0)
+        if (list.isEmpty()) add(defaultBabyName, "🐣", 0)
         if (list.none { it.id == currentId.value }) currentId.value = list.first().id
         save()
     }

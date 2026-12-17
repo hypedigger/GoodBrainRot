@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Quiz « Compte » : une consigne entière par sujet (pluriel, genre et cas justes dans chaque langue) -->
+    <string name="count_how_many_chicks">¿Cuántos pollitos?</string>
+    <string name="count_the_chicks">Cuenta los pollitos</string>
+    <string name="count_how_many_rabbits">¿Cuántos conejos?</string>
+    <string name="count_the_rabbits">Cuenta los conejos</string>
+    <string name="count_how_many_cats">¿Cuántos gatos?</string>
+    <string name="count_the_cats">Cuenta los gatos</string>
+    <string name="count_how_many_dogs">¿Cuántos perros?</string>
+    <string name="count_the_dogs">Cuenta los perros</string>
+    <string name="count_how_many_dolphins">¿Cuántos delfines?</string>
+    <string name="count_the_dolphins">Cuenta los delfines</string>
+    <string name="count_how_many_cars">¿Cuántos coches?</string>
+    <string name="count_the_cars">Cuenta los coches</string>
+    <string name="count_how_many_buses">¿Cuántos autobuses?</string>
+    <string name="count_the_buses">Cuenta los autobuses</string>
+    <string name="count_how_many_rockets">¿Cuántos cohetes?</string>
+    <string name="count_the_rockets">Cuenta los cohetes</string>
+    <string name="count_how_many_stars">¿Cuántas estrellas?</string>
+    <string name="count_the_stars">Cuenta las estrellas</string>
+    <string name="count_how_many_apples">¿Cuántas manzanas?</string>
+    <string name="count_the_apples">Cuenta las manzanas</string>
+    <string name="replay_sound">Escuchar otra vez</string>
+</resources>
