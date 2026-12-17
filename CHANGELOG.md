@@ -1,5 +1,11 @@
 # Nouveautés — GoodBrainRot
 
+## 4.17 — 2026-12-17
+- **Quiz des métiers — toutes les images redessinées.** Les 52 métiers partagent maintenant le même style, avec uniquement des personnages humains (plus de peintre à tête d'oignon, de détective renne ni de vétérinaire à oreilles de chien). Le mineur tient une vraie pioche et a le visage noirci par le charbon ; la maîtresse et le pêcheur sont dans le même trait que les autres.
+- **Quiz — nouveau son de bonne réponse.** Un petit carillon de célesta à quatre notes, avec de la réverbération, remplace l'ancien bip.
+- **Pluie d'étoiles — étoiles proprement détourées.** Plus de liseré rose ni d'ombre rose sous les étoiles : les 19 étoiles ont été nettoyées et leur contour lissé.
+- **Pluie d'étoiles — nouveau décor.** Une nuit dessinée au crayon gras et au pastel (lune, nuages, collines), en haute définition, en portrait comme en paysage ; elle se devine aussi derrière le choix du niveau.
+- **Les bulles — bouton retour.** Il prend le style du jeu (pastille de verre ronde, comme le chrono et le score) et ramène au choix des bulles au lieu de la liste des jeux. À l'écran de fin, « Rejouer » relance le même niveau.
 ## 4.16 — 2026-12-17
 - **Piano coloré — plus d'anneaux qui restent sur les touches.** L'éclat de frappe restait figé (anneau blanc et touche délavée) dès qu'on levait le doigt. L'anneau est supprimé ; il reste un simple voile clair qui s'efface toujours.
 - **Quiz en photos — fini les bandes de couleur.** Une photo proche du carré remplit toute la case ; une photo très large ou très haute est montrée entière, ses bords fondus dans un fond flou tiré de la photo elle-même. Les dinosaures restent toujours entiers.

@@ -252,6 +252,7 @@ private fun ArcadeShell(
     playfield: @Composable () -> Unit
 ) {
     Box(modifier = Modifier.fillMaxSize().background(palette.background)) {
+        StarsBackdrop()
         when (controller.phase) {
             ArcadePhase.LEVEL_SELECT -> LevelSelect(controller, palette, onBack)
             ArcadePhase.PLAYING -> {
@@ -274,6 +275,24 @@ private fun ArcadeShell(
                 onBack = onBack
             )
         }
+    }
+}
+
+/**
+ * Décor de la pluie d'étoiles : une nuit dessinée au crayon gras et au pastel (lune, nuages, collines).
+ * Une image par orientation, cadrée plutôt vers le haut : la lune et les collines restent visibles.
+ */
+@Composable
+private fun StarsBackdrop() {
+    androidx.compose.foundation.layout.BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
+        val res = if (maxWidth > maxHeight) com.goodbrainrot.app.R.drawable.stars_bg_l else com.goodbrainrot.app.R.drawable.stars_bg_p
+        androidx.compose.foundation.Image(
+            painter = androidx.compose.ui.res.painterResource(res),
+            contentDescription = null,
+            contentScale = androidx.compose.ui.layout.ContentScale.Crop,
+            alignment = androidx.compose.ui.BiasAlignment(0f, -0.6f),
+            modifier = Modifier.fillMaxSize()
+        )
     }
 }
 

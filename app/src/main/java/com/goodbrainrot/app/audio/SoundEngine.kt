@@ -401,14 +401,74 @@ object SoundEngine {
         playXylo(notes.random(), 900, 0.8f)
     }
 
-    /** Petit arpège montant Do-Mi-Sol-Do : son de victoire. */
-    fun playVictory() {
-        scope.launch {
-            for (freq in listOf(523.25, 659.25, 783.99, 1046.50)) {
-                playTone(freq, 350, 0.9f)
-                delay(110)
+    /** Bonne réponse : arpège de célesta do-mi-sol-do, rendu d'un seul tenant avec sa réverbération. */
+    fun playVictory() = playCached("success", SUCCESS_MS, 0.9f) { synthSuccess() }
+
+    private const val SUCCESS_MS = 1600
+
+    /**
+     * Carillon de réussite. Quatre notes de célesta (deux voix à peine désaccordées, partiels qui
+     * s'éteignent d'autant plus vite qu'ils sont aigus), une nappe do-sol très douce qui donne du corps
+     * sur un haut-parleur de téléphone, puis une réverbération de Schroeder (4 peignes, 2 passe-tout).
+     */
+    private fun synthSuccess(): ShortArray {
+        val total = SAMPLE_RATE * SUCCESS_MS / 1000
+        val dry = DoubleArray(total)
+        // fréquence, départ (s), décroissance (s), niveau
+        val notes = arrayOf(
+            doubleArrayOf(1046.50, 0.000, 0.26, 0.80), doubleArrayOf(1318.51, 0.075, 0.28, 0.85),
+            doubleArrayOf(1567.98, 0.150, 0.30, 0.90), doubleArrayOf(2093.00, 0.235, 0.50, 1.00)
+        )
+        for (note in notes) {
+            val start = (note[1] * SAMPLE_RATE).toInt()
+            val tau = note[2]
+            for (i in start until total) {
+                val t = (i - start).toDouble() / SAMPLE_RATE
+                var s = 0.0
+                for (det in doubleArrayOf(-0.0017, 0.0017)) {
+                    val w = 2 * PI * note[0] * (1 + det) * t
+                    s += sin(w) * exp(-t / tau) +
+                        0.32 * sin(2 * w) * exp(-t / (tau * 0.55)) +
+                        0.10 * sin(3 * w) * exp(-t / (tau * 0.35)) +
+                        0.07 * sin(4.2 * w) * exp(-t / (tau * 0.12))
+                }
+                val attack = 0.5 - 0.5 * cos(PI * min(1.0, t / 0.002))
+                dry[i] += s * attack * note[3] / 2
             }
         }
+        for (i in 0 until total) {
+            val t = i.toDouble() / SAMPLE_RATE
+            dry[i] += (sin(2 * PI * 523.25 * t) + 0.6 * sin(2 * PI * 783.99 * t)) * min(1.0, t / 0.12) * exp(-t / 0.45) * 0.16
+        }
+        var wet = DoubleArray(total)
+        val combs = arrayOf(doubleArrayOf(0.0297, 0.74), doubleArrayOf(0.0371, 0.72), doubleArrayOf(0.0411, 0.70), doubleArrayOf(0.0437, 0.68))
+        val comb = DoubleArray(total)
+        for (c in combs) {
+            val k = (c[0] * SAMPLE_RATE).toInt()
+            for (i in 0 until total) {
+                comb[i] = dry[i] + if (i >= k) c[1] * comb[i - k] else 0.0
+                wet[i] += comb[i] / combs.size
+            }
+        }
+        for (d in doubleArrayOf(0.005, 0.0017)) {
+            val k = (d * SAMPLE_RATE).toInt()
+            val y = DoubleArray(total)
+            for (i in 0 until total) {
+                y[i] = -0.7 * wet[i] + (if (i >= k) wet[i - k] + 0.7 * y[i - k] else 0.0)
+            }
+            wet = y
+        }
+        val fade = (0.12 * SAMPLE_RATE).toInt()
+        var peak = 1e-9
+        for (i in 0 until total) {
+            var s = dry[i] + 0.22 * wet[i]
+            val left = total - 1 - i
+            if (left < fade) s *= 0.5 - 0.5 * cos(PI * left / fade)
+            dry[i] = s
+            if (abs(s) > peak) peak = abs(s)
+        }
+        val gain = 0.72 / peak
+        return ShortArray(total) { (dry[it] * gain * Short.MAX_VALUE).toInt().coerceIn(-32767, 32767).toShort() }
     }
 
     /** Fanfare plus longue pour l'écran de notation de fin de série. */

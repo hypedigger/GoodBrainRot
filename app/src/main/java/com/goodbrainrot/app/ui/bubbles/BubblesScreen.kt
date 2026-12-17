@@ -66,7 +66,11 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
 import com.goodbrainrot.app.Haptics
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.role
 import com.goodbrainrot.app.R
+import kotlinx.coroutines.launch
 import com.goodbrainrot.app.Settings
 import com.goodbrainrot.app.audio.SoundEngine
 import com.goodbrainrot.app.data.HighScores
@@ -74,7 +78,6 @@ import com.goodbrainrot.app.ui.ArcadeController
 import com.goodbrainrot.app.ui.ArcadeLevel
 import com.goodbrainrot.app.ui.ArcadePhase
 import com.goodbrainrot.app.ui.ArcadeTimer
-import com.goodbrainrot.app.ui.BackButton
 import com.goodbrainrot.app.ui.arcadeScoreKey
 import com.goodbrainrot.app.ui.clickableNoRipple
 import com.goodbrainrot.app.ui.rememberArcadeController
@@ -149,6 +152,13 @@ fun BubblesGame(onBack: () -> Unit) {
         }
     }
 
+    // retour pendant ou après une partie : on revient au choix des bulles (pas à la liste des jeux)
+    val toLevels = {
+        controller.phase = ArcadePhase.LEVEL_SELECT
+        synchronized(world) { world.toMenu() }
+    }
+    androidx.activity.compose.BackHandler(enabled = controller.phase != ArcadePhase.LEVEL_SELECT) { toLevels() }
+
     Box(modifier = Modifier.fillMaxSize().background(Color(0xFF0E2A55)).onGloballyPositioned { rootCoords = it }) {
         AndroidView(factory = { glView.also { it.onResume() } }, modifier = Modifier.fillMaxSize())
         if (glFailed) FallbackLayer(world)
@@ -193,16 +203,18 @@ fun BubblesGame(onBack: () -> Unit) {
                 })
                 ArcadeTimer(controller)
                 BubblesHud(controller)
-                BackButton(onBack = onBack, modifier = Modifier.align(Alignment.TopStart))
+                BubbleBackButton(onBack = toLevels, modifier = Modifier.align(Alignment.TopStart))
             }
             ArcadePhase.NAME_ENTRY -> {}
             ArcadePhase.GAME_OVER -> BubblesGameOver(
                 controller = controller,
+                // Rejouer relance le même niveau ; Retour ramène au choix des bulles
                 onReplay = {
-                    controller.phase = ArcadePhase.LEVEL_SELECT
-                    synchronized(world) { world.toMenu() }
+                    val lvl = controller.level
+                    controller.startGame(lvl)
+                    synchronized(world) { world.startGame(lvl.ordinal, controller.speedFactor()) }
                 },
-                onBack = onBack
+                onBack = toLevels
             )
         }
     }
@@ -253,7 +265,43 @@ private fun BubblesLevelSelect(
                 }
             }
         }
-        BackButton(onBack = onBack)
+        BubbleBackButton(onBack = onBack, top = 9.dp)
+    }
+}
+
+/**
+ * Bouton retour du jeu des bulles : une pastille ronde du même verre sombre que le chrono et le score,
+ * avec un reflet de bulle et un chevron blanc. Zone tactile plus large que la pastille.
+ */
+@Composable
+private fun BubbleBackButton(onBack: () -> Unit, modifier: Modifier = Modifier, top: androidx.compose.ui.unit.Dp = 12.dp) {
+    val label = stringResource(R.string.back)
+    val press = remember { Animatable(1f) }
+    val scope = androidx.compose.runtime.rememberCoroutineScope()
+    Box(
+        modifier = modifier
+            .clickableNoRipple {
+                scope.launch { press.snapTo(0.82f); press.animateTo(1f, spring(dampingRatio = Spring.DampingRatioMediumBouncy)) }
+                onBack()
+            }
+            .semantics { contentDescription = label; role = androidx.compose.ui.semantics.Role.Button }
+            .padding(start = 10.dp, top = top, end = 8.dp, bottom = 10.dp)
+            .size(42.dp)
+            .graphicsLayer { scaleX = press.value; scaleY = press.value }
+            .glass(androidx.compose.foundation.shape.CircleShape),
+        contentAlignment = Alignment.Center
+    ) {
+        Canvas(modifier = Modifier.fillMaxSize()) {
+            val r = size.minDimension / 2f
+            // reflet en haut à gauche, comme sur une bulle
+            drawArc(Color.White.copy(alpha = 0.50f), 198f, 62f, false, Offset(r * 0.24f, r * 0.24f), Size(r * 1.52f, r * 1.52f),
+                style = Stroke(r * 0.10f, cap = StrokeCap.Round))
+            val chevron = androidx.compose.ui.graphics.Path().apply {
+                moveTo(r * 1.16f, r * 0.58f); lineTo(r * 0.78f, r); lineTo(r * 1.16f, r * 1.42f)
+            }
+            drawPath(chevron, Color(0x55061230), style = Stroke(r * 0.30f, cap = StrokeCap.Round, join = androidx.compose.ui.graphics.StrokeJoin.Round))
+            drawPath(chevron, Color.White, style = Stroke(r * 0.19f, cap = StrokeCap.Round, join = androidx.compose.ui.graphics.StrokeJoin.Round))
+        }
     }
 }
 
@@ -474,7 +522,7 @@ private fun BubblesGameOver(controller: ArcadeController, onReplay: () -> Unit, 
                     fontSize = 16.sp, maxLines = 1)
             }
         }
-        BackButton(onBack = onBack, modifier = Modifier.align(Alignment.TopStart))
+        BubbleBackButton(onBack = onBack, modifier = Modifier.align(Alignment.TopStart))
     }
 }
 
