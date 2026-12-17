@@ -471,14 +471,191 @@ object SoundEngine {
         return ShortArray(total) { (dry[it] * gain * Short.MAX_VALUE).toInt().coerceIn(-32767, 32767).toShort() }
     }
 
-    /** Fanfare plus longue pour l'écran de notation de fin de série. */
-    fun playFanfare() {
-        scope.launch {
-            for ((freq, ms) in listOf(523.25 to 160, 523.25 to 160, 587.33 to 160, 659.25 to 320,
-                                      659.25 to 160, 587.33 to 160, 659.25 to 160, 783.99 to 480)) {
-                playTone(freq, ms + 200, 0.9f)
-                delay(ms.toLong())
+    // ------------------------------------------------------------------
+    // Jingles « orchestre » : cuivres, glockenspiel, cymbale, réverbération — rendus d'un seul tenant
+    // ------------------------------------------------------------------
+
+    /**
+     * Note de cuivre : deux voix à peine désaccordées, harmoniques en 1/n filtrées par un passe-bas qui
+     * s'ouvre avec l'attaque (le son « éclate » puis s'arrondit), vibrato qui n'arrive qu'après un quart de
+     * seconde. [hold] = durée tenue avant le relâchement.
+     */
+    private fun addBrass(buf: DoubleArray, freq: Double, start: Double, hold: Double, level: Double, release: Double = 0.14) {
+        val first = (start * SAMPLE_RATE).toInt()
+        val last = min(buf.size, ((start + hold + release * 6) * SAMPLE_RATE).toInt())
+        val partials = min(12, (9000.0 / freq).toInt()).coerceAtLeast(1)
+        val phase = doubleArrayOf(0.0, 0.0)
+        val detune = doubleArrayOf(1 - 0.0028, 1 + 0.0028)
+        for (i in first until last) {
+            val t = (i - first).toDouble() / SAMPLE_RATE
+            val attack = 0.5 - 0.5 * cos(PI * min(1.0, t / 0.028))
+            val env = attack * exp(-t / 3.0) * (if (t > hold) exp(-(t - hold) / release) else 1.0)
+            val cutoff = 700.0 + 5200.0 * env * (0.45 + 0.55 * exp(-t / 0.35))
+            val vibrato = 1 + 0.0045 * sin(2 * PI * 5.6 * t) * ((t - 0.25) / 0.3).coerceIn(0.0, 1.0)
+            var s = 0.0
+            for (v in 0..1) {
+                phase[v] += 2 * PI * freq * detune[v] * vibrato / SAMPLE_RATE
+                for (n in 1..partials) {
+                    val ratio = n * freq / cutoff
+                    s += sin(n * phase[v]) / (n * (1 + ratio * ratio))
+                }
             }
+            buf[i] += s * env * level * 0.5
+        }
+    }
+
+    /** Note de glockenspiel : fondamentale pure + partiels inharmoniques très brefs (le « ting » du métal). */
+    private fun addGlock(buf: DoubleArray, freq: Double, start: Double, level: Double, tau: Double = 0.45) {
+        val first = (start * SAMPLE_RATE).toInt()
+        val last = min(buf.size, ((start + tau * 6) * SAMPLE_RATE).toInt())
+        for (i in first until last) {
+            val t = (i - first).toDouble() / SAMPLE_RATE
+            val w = 2 * PI * freq * t
+            val attack = 0.5 - 0.5 * cos(PI * min(1.0, t / 0.0015))
+            buf[i] += attack * level * (
+                sin(w) * exp(-t / tau) +
+                    0.38 * sin(2.76 * w) * exp(-t / (tau * 0.30)) +
+                    0.16 * sin(5.40 * w) * exp(-t / (tau * 0.12))
+                )
+        }
+    }
+
+    /** Souffle de cymbale : bruit blanc débarrassé de ses graves, qui s'éteint en [tau] secondes. */
+    private fun addShimmer(buf: DoubleArray, start: Double, tau: Double, level: Double, seed: Int) {
+        val rnd = Random(seed)
+        val first = (start * SAMPLE_RATE).toInt()
+        val last = min(buf.size, ((start + tau * 6) * SAMPLE_RATE).toInt())
+        var prev = 0.0
+        var smooth = 0.0
+        for (i in first until last) {
+            val t = (i - first).toDouble() / SAMPLE_RATE
+            val white = rnd.nextDouble() * 2 - 1
+            val high = white - prev            // passe-haut : ne garde que le brillant
+            prev = white
+            smooth += 0.55 * (high - smooth)   // adoucit l'extrême aigu, agressif sur un petit haut-parleur
+            buf[i] += smooth * min(1.0, t / 0.012) * exp(-t / tau) * level
+        }
+    }
+
+    /** Réverbération de Schroeder (4 peignes, 2 passe-tout), fondu de fin, puis mise à niveau. */
+    private fun reverbMaster(dry: DoubleArray, wetMix: Double, level: Double = 0.78): ShortArray {
+        val total = dry.size
+        var wet = DoubleArray(total)
+        val combs = arrayOf(doubleArrayOf(0.0297, 0.80), doubleArrayOf(0.0371, 0.78), doubleArrayOf(0.0411, 0.76), doubleArrayOf(0.0437, 0.74))
+        val comb = DoubleArray(total)
+        for (c in combs) {
+            val k = (c[0] * SAMPLE_RATE).toInt()
+            for (i in 0 until total) {
+                comb[i] = dry[i] + if (i >= k) c[1] * comb[i - k] else 0.0
+                wet[i] += comb[i] / combs.size
+            }
+        }
+        for (d in doubleArrayOf(0.005, 0.0017)) {
+            val k = (d * SAMPLE_RATE).toInt()
+            val y = DoubleArray(total)
+            for (i in 0 until total) {
+                y[i] = -0.7 * wet[i] + (if (i >= k) wet[i - k] + 0.7 * y[i - k] else 0.0)
+            }
+            wet = y
+        }
+        val fade = (0.15 * SAMPLE_RATE).toInt()
+        var peak = 1e-9
+        for (i in 0 until total) {
+            var s = dry[i] + wetMix * wet[i]
+            // saturation douce : les crêtes de l'accord s'arrondissent au lieu d'écrêter
+            s = s / (1 + 0.35 * abs(s))
+            val left = total - 1 - i
+            if (left < fade) s *= 0.5 - 0.5 * cos(PI * left / fade)
+            dry[i] = s
+            if (abs(s) > peak) peak = abs(s)
+        }
+        val gain = level / peak
+        return ShortArray(total) { (dry[it] * gain * Short.MAX_VALUE).toInt().coerceIn(-32767, 32767).toShort() }
+    }
+
+    private const val LEVEL_UP_MS = 2300
+    private const val FANFARE_MS = 2900
+
+    /**
+     * Montée de niveau : trois notes de cuivres qui grimpent (sol-do-mi) vers un grand accord de do majeur
+     * tenu, coiffé d'une cascade de glockenspiel et d'un souffle de cymbale, sur une basse qui donne du poids.
+     */
+    private fun synthLevelUp(): ShortArray {
+        val dry = DoubleArray(SAMPLE_RATE * LEVEL_UP_MS / 1000)
+        // levée
+        addBrass(dry, 392.00, 0.00, 0.085, 0.55, release = 0.05)
+        addBrass(dry, 523.25, 0.11, 0.085, 0.60, release = 0.05)
+        addBrass(dry, 659.25, 0.22, 0.085, 0.66, release = 0.05)
+        // accord tenu
+        val hit = 0.34
+        addBrass(dry, 261.63, hit, 0.95, 0.42, release = 0.20)
+        addBrass(dry, 523.25, hit, 0.95, 0.50, release = 0.20)
+        addBrass(dry, 659.25, hit, 0.95, 0.46, release = 0.20)
+        addBrass(dry, 783.99, hit, 0.95, 0.50, release = 0.20)
+        addBrass(dry, 1046.50, hit, 0.95, 0.42, release = 0.20)
+        // basse ronde
+        val first = (hit * SAMPLE_RATE).toInt()
+        for (i in first until dry.size) {
+            val t = (i - first).toDouble() / SAMPLE_RATE
+            dry[i] += (sin(2 * PI * 130.81 * t) + 0.5 * sin(2 * PI * 261.63 * t)) * min(1.0, t / 0.01) * exp(-t / 0.55) * 0.30
+        }
+        // cascade de glockenspiel + cymbale
+        val run = doubleArrayOf(1046.50, 1318.51, 1567.98, 2093.00, 2637.02, 3135.96)
+        for ((k, f) in run.withIndex()) addGlock(dry, f, hit + 0.02 + k * 0.058, 0.20 + 0.03 * k, tau = 0.40 + 0.06 * k)
+        addShimmer(dry, hit, 0.42, 0.20, seed = 71)
+        return reverbMaster(dry, wetMix = 0.30)
+    }
+
+    /**
+     * Fanfare de fin de série : la même mélodie qu'avant (do do ré mi, mi ré mi sol), jouée par les cuivres
+     * doublés au glockenspiel, avec un accord final tenu et sa cymbale.
+     */
+    private fun synthFanfare(): ShortArray {
+        val dry = DoubleArray(SAMPLE_RATE * FANFARE_MS / 1000)
+        val melody = arrayOf(
+            523.25 to 160, 523.25 to 160, 587.33 to 160, 659.25 to 320,
+            659.25 to 160, 587.33 to 160, 659.25 to 160, 783.99 to 480
+        )
+        var at = 0.0
+        for ((index, note) in melody.withIndex()) {
+            val (freq, ms) = note
+            val lastNote = index == melody.lastIndex
+            val hold = if (lastNote) 0.85 else ms / 1000.0 * 0.78
+            addBrass(dry, freq, at, hold, 0.62, release = if (lastNote) 0.22 else 0.06)
+            addGlock(dry, freq * 2, at, 0.16, tau = if (lastNote) 0.6 else 0.25)
+            if (lastNote) {
+                // accord final sous la dernière note
+                addBrass(dry, 261.63, at, hold, 0.40, release = 0.22)
+                addBrass(dry, 392.00, at, hold, 0.40, release = 0.22)
+                addBrass(dry, 523.25, at, hold, 0.44, release = 0.22)
+                addBrass(dry, 659.25, at, hold, 0.40, release = 0.22)
+                addShimmer(dry, at, 0.45, 0.20, seed = 73)
+                val first = (at * SAMPLE_RATE).toInt()
+                for (i in first until dry.size) {
+                    val t = (i - first).toDouble() / SAMPLE_RATE
+                    dry[i] += (sin(2 * PI * 130.81 * t) + 0.5 * sin(2 * PI * 261.63 * t)) * min(1.0, t / 0.01) * exp(-t / 0.6) * 0.30
+                }
+                for ((k, f) in doubleArrayOf(1567.98, 2093.00, 2637.02, 3135.96).withIndex()) {
+                    addGlock(dry, f, at + 0.03 + k * 0.06, 0.20, tau = 0.5)
+                }
+            }
+            at += ms / 1000.0
+        }
+        return reverbMaster(dry, wetMix = 0.28)
+    }
+
+    /** Montée de niveau. */
+    fun playLevelUp() = playCached("levelup", LEVEL_UP_MS, 0.95f) { synthLevelUp() }
+
+    /** Fanfare plus longue pour l'écran de notation de fin de série. */
+    fun playFanfare() = playCached("fanfare", FANFARE_MS, 0.95f) { synthFanfare() }
+
+    /** Prépare en tâche de fond les jingles du quiz : le premier joué part alors sans retard. */
+    fun warmJingles() {
+        scope.launch {
+            cached("success") { synthSuccess() }
+            cached("levelup") { synthLevelUp() }
+            cached("fanfare") { synthFanfare() }
         }
     }
 

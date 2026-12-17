@@ -1,5 +1,11 @@
 # Nouveautés — GoodBrainRot
 
+## 4.22 — 2026-12-17
+- **Quiz des formes — formes redessinées.** Finis les aplats : chaque forme est un petit objet en relief (tranche, dégradé, reflet, ombre au sol), aux couleurs franches et aux angles adoucis. Au toucher, la forme s'enfonce, rebondit comme de la gelée, un reflet la traverse et des étincelles s'en échappent.
+- **Tous les quiz — nouvelle fête de bonne réponse.** La case gagnante bondit dans un cadre doré avec une pastille « coché » qui se trace, les autres cases s'effacent, des confettis de papier jaillissent et retombent en tournant, et trois étoiles dorées filent vers le score, qui monte à leur arrivée. Les cases s'enfoncent légèrement sous le doigt (plus de voile gris).
+- **Nouveau son de montée de niveau** : cuivres qui grimpent vers un grand accord, cascade de glockenspiel et cymbale, au lieu des notes de piano égrenées. La fanfare de fin de série garde sa mélodie, rejouée par les mêmes cuivres.
+- **Piano arc-en-ciel** : l'anneau blanc qui s'élargit à la frappe est de retour, et il s'efface toujours (il ne reste plus figé sur la touche).
+- **Xylophone coloré** : chaque lame s'éclaire à la frappe, avec une onde qui part de l'endroit touché.
 ## 4.21 — 2026-12-17
 - **Jardinier Zen, Rush — le jardin est entièrement redessiné.** Haie en relief qui frémit au vent, ciel, arbres dans la brume, plate-bande de fleurs et bordure de pierres, en portrait comme en paysage.
 - **Rush — des pousses lisibles.** Elles jaillissent de la haie avec leurs feuilles, jaunissent puis rougissent et s'entourent d'ondes rouges quand elles deviennent trop longues ; les couper fait voler les feuilles et envoie les points vers le score. Les nids d'abeilles sont des ruches bien reconnaissables.
