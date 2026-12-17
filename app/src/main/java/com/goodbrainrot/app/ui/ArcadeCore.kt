@@ -1,5 +1,10 @@
 package com.goodbrainrot.app.ui
 
+import kotlinx.coroutines.launch
+import androidx.compose.ui.draw.scale
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.InfiniteRepeatableSpec
 import androidx.compose.animation.core.LinearEasing
@@ -308,9 +313,9 @@ fun FlashOverlay(controller: ArcadeController, palette: ArcadePalette) {
 // ---------------------------------------------------------------------------
 
 @Composable
-fun LevelSelect(controller: ArcadeController, palette: ArcadePalette, onBack: () -> Unit) {
+fun LevelSelect(controller: ArcadeController, palette: ArcadePalette, onBack: () -> Unit, onDuration: ((Int) -> Unit)? = null) {
     if (palette.retroStyle) {
-        RetroLevelSelect(controller, palette, onBack)
+        RetroLevelSelect(controller, palette, onBack, onDuration)
     } else {
         ZenLevelSelect(controller, palette, onBack)
     }
@@ -348,7 +353,7 @@ private fun ZenLevelSelect(controller: ArcadeController, palette: ArcadePalette,
 
 /** Sélection de niveau rétro style cave game 90s (étoiles). */
 @Composable
-private fun RetroLevelSelect(controller: ArcadeController, palette: ArcadePalette, onBack: () -> Unit) {
+private fun RetroLevelSelect(controller: ArcadeController, palette: ArcadePalette, onBack: () -> Unit, onDuration: ((Int) -> Unit)? = null) {
     val infiniteTransition = rememberInfiniteTransition(label = "retro")
     val blink by infiniteTransition.animateFloat(
         initialValue = 1f, targetValue = 0f,
@@ -416,6 +421,9 @@ private fun RetroLevelSelect(controller: ArcadeController, palette: ArcadePalett
                 color = NeonPink
             ) { controller.startGame(ArcadeLevel.EXPERT) }
 
+            // durée de la partie : se règle ici (plus dans les options de l'appli)
+            if (onDuration != null) RetroDurationStepper(controller.durationSec, onDuration)
+
             // meilleur score de la borne, tous niveaux scorés confondus (à la durée de partie réglée)
             @Suppress("UNUSED_EXPRESSION") HighScores.version.value
             val hiScore = maxOf(
@@ -431,6 +439,75 @@ private fun RetroLevelSelect(controller: ArcadeController, palette: ArcadePalett
         BackButton(onBack = onBack)
     }
 }
+
+/** Durée de la partie façon borne : [ − ]  horloge 0:30  [ + ], par pas de 10 s (10 s à 3 min). */
+@Composable
+private fun RetroDurationStepper(seconds: Int, onChange: (Int) -> Unit) {
+    val label = stringResource(R.string.game_duration_label)
+    Row(modifier = Modifier.padding(top = 14.dp), verticalAlignment = Alignment.CenterVertically) {
+        RetroStepButton(plus = false, enabled = seconds > ARCADE_DURATION_MIN, description = "$label −") {
+            onChange((seconds - ARCADE_DURATION_STEP).coerceAtLeast(ARCADE_DURATION_MIN))
+        }
+        Row(
+            modifier = Modifier.width(150.dp), horizontalArrangement = Arrangement.Center,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            androidx.compose.foundation.Canvas(modifier = Modifier.size(20.dp)) {
+                val r = size.minDimension / 2f
+                val c = androidx.compose.ui.geometry.Offset(r, r)
+                val sw = r * 0.20f
+                drawCircle(NeonYellow, r - sw / 2f, c, style = androidx.compose.ui.graphics.drawscope.Stroke(sw))
+                drawLine(NeonYellow, c, androidx.compose.ui.geometry.Offset(r, r * 0.42f), sw, androidx.compose.ui.graphics.StrokeCap.Round)
+                drawLine(NeonYellow, c, androidx.compose.ui.geometry.Offset(r * 1.40f, r * 1.22f), sw, androidx.compose.ui.graphics.StrokeCap.Round)
+            }
+            Text(
+                text = "%d:%02d".format(seconds / 60, seconds % 60),
+                color = NeonYellow, fontFamily = FontFamily.Monospace, fontWeight = FontWeight.ExtraBold,
+                fontSize = 24.sp, maxLines = 1, modifier = Modifier.padding(start = 10.dp)
+            )
+        }
+        RetroStepButton(plus = true, enabled = seconds < ARCADE_DURATION_MAX, description = "$label +") {
+            onChange((seconds + ARCADE_DURATION_STEP).coerceAtMost(ARCADE_DURATION_MAX))
+        }
+    }
+}
+
+@Composable
+private fun RetroStepButton(plus: Boolean, enabled: Boolean, description: String, onClick: () -> Unit) {
+    val press = remember { androidx.compose.animation.core.Animatable(1f) }
+    val scope = androidx.compose.runtime.rememberCoroutineScope()
+    Box(
+        modifier = Modifier
+            .size(52.dp)
+            .buttonSemantics(description)
+            .alpha(if (enabled) 1f else 0.28f)
+            .scale(press.value)
+            .border(2.dp, NeonCyan, RoundedCornerShape(4.dp))
+            .background(NeonCyan.copy(alpha = 0.10f))
+            .clickableNoRipple {
+                if (enabled) {
+                    scope.launch { press.snapTo(0.86f); press.animateTo(1f) }
+                    onClick()
+                }
+            },
+        contentAlignment = Alignment.Center
+    ) {
+        androidx.compose.foundation.Canvas(modifier = Modifier.size(22.dp)) {
+            val w = size.width; val sw = w * 0.20f
+            drawLine(NeonCyan, androidx.compose.ui.geometry.Offset(w * 0.08f, w / 2f), androidx.compose.ui.geometry.Offset(w * 0.92f, w / 2f), sw)
+            if (plus) drawLine(NeonCyan, androidx.compose.ui.geometry.Offset(w / 2f, w * 0.08f), androidx.compose.ui.geometry.Offset(w / 2f, w * 0.92f), sw)
+        }
+    }
+}
+
+/** Nom lu par les lecteurs d'écran pour un bouton dessiné. */
+private fun Modifier.buttonSemantics(description: String): Modifier =
+    this.then(Modifier.semantics { contentDescription = description; role = androidx.compose.ui.semantics.Role.Button })
+
+/** Durée des parties d'arcade réglable au choix du niveau : de 10 s à 3 min, par pas de 10 s. */
+const val ARCADE_DURATION_MIN = 10
+const val ARCADE_DURATION_MAX = 180
+const val ARCADE_DURATION_STEP = 10
 
 @Composable
 private fun RetroLevelButton(label: String, sublabel: String, color: Color, onClick: () -> Unit) {
