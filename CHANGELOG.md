@@ -1,5 +1,7 @@
 # Nouveautés — GoodBrainRot
 
+## 4.20 — 2026-12-17
+- **Vroum — le public de l'arrivée prend vie.** Au bord de la piste, les spectateurs sautent et agitent les bras chacun à leur rythme. Dans les tribunes, les animaux se lèvent un par un, brandissent des fanions, et la ferveur monte à l'approche de la ligne ; quand tu la franchis, tout le public bondit, les tribunes font la ola et lancent des confettis.
 ## 4.19 — 2026-12-17
 - **Vroum — choix du bolide allégé.** Les deux rangées de couleurs ne sont plus affichées en permanence : un seul bouton montre la couleur portée et, bille par bille, combien de couleurs sont débloquées (par exemple 2/7). Un tap ouvre un volet avec toutes les peintures et les flammes de boost — celles à débloquer portent un cadenas et leur prix — et le bolide se repeint en direct.
 - **Vroum — garage en paysage** : le bouton SUIVANT est de nouveau toujours visible.
