@@ -1,3 +1,5 @@
+@file:OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
+
 package com.goodbrainrot.app.ui
 
 import androidx.compose.animation.core.Animatable
@@ -9,6 +11,7 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -48,6 +51,9 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.layout.boundsInRoot
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.zIndex
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -229,7 +235,7 @@ private fun buildPool(context: android.content.Context, type: QuizType): List<Qu
         }
         QuizType.SHAPE -> QUIZ_SHAPE_ITEMS.mapIndexed { index, (kind, nameRes) ->
             QuizItem("sh_$kind", context.getString(nameRes),
-                QuizDisplay.ShapeIcon(kind, DeepRainbow[index % DeepRainbow.size]))
+                QuizDisplay.ShapeIcon(kind, ShapeCandy[index % ShapeCandy.size]))
         }
         QuizType.IMG_ANIMAL, QuizType.IMG_VEHICLE, QuizType.IMG_DINO, QuizType.IMG_MIXED -> {
             val categories = when (type) {
@@ -348,7 +354,7 @@ private fun buildRound(
         QuizType.SHAPE -> {
             val target = pickTarget()
             // Couleurs retirées au hasard à chaque question : une forme ne se reconnaît plus à « sa » couleur.
-            val palette = DeepRainbow.shuffled()
+            val palette = ShapeCandy.shuffled()
             val choices = (pickOthers(target) + target).shuffled().mapIndexed { index, choice ->
                 val display = choice.display
                 if (display is QuizDisplay.ShapeIcon) choice.copy(display = display.copy(color = palette[index % palette.size]))
@@ -448,9 +454,27 @@ fun QuizScreen(type: QuizType, onBack: () -> Unit) {
     }
     val hiddenIds = remember(roundId) { mutableStateListOf<String>() }
     var solved by remember(roundId) { mutableStateOf(false) }
+    // bonne réponse : où se trouvent la case gagnante et le score (pixels, racine de la fenêtre)
+    var targetRect by remember { mutableStateOf(androidx.compose.ui.geometry.Rect.Zero) }
+    var scoreAt by remember { mutableStateOf(Offset.Zero) }
+    // le score affiché monte quand les étoiles de la bonne réponse arrivent dessus, puis rebondit
+    var shownScore by remember { mutableIntStateOf(score) }
+    val scoreBump = remember { Animatable(1f) }
+    LaunchedEffect(score) {
+        if (score > shownScore) {
+            delay(1000)
+            shownScore = score
+            scoreBump.snapTo(1.32f)
+            scoreBump.animateTo(1f, spring(dampingRatio = 0.35f, stiffness = 420f))
+        } else {
+            shownScore = score
+            scoreBump.snapTo(1f)
+        }
+    }
 
     DisposableEffect(Unit) {
         if (type == QuizType.INSTRUMENT) EarInstrumentPlayer.preload(context)
+        SoundEngine.warmJingles()
         // en quittant : plus aucun son ni consigne parlée du quiz
         onDispose { AnimalSoundPlayer.stop(); EarInstrumentPlayer.stop(); Tts.stop() }
     }
@@ -493,13 +517,22 @@ fun QuizScreen(type: QuizType, onBack: () -> Unit) {
                     }
                 }
                 Text(
-                    text = "⭐ $score    $questionNumber/$totalQuestions",
+                    text = "⭐ $shownScore    $questionNumber/$totalQuestions",
                     fontSize = 18.sp,
                     fontWeight = FontWeight.Bold,
                     color = InkColor,
                     maxLines = 1,
                     softWrap = false,
-                    modifier = Modifier.padding(start = 8.dp, end = 12.dp)
+                    modifier = Modifier
+                        .padding(start = 8.dp, end = 12.dp)
+                        .onGloballyPositioned {
+                            val b = it.boundsInRoot()
+                            scoreAt = Offset(b.left + b.height * 0.55f, b.center.y)   // sur l'étoile du score
+                        }
+                        .graphicsLayer {
+                            scaleX = scoreBump.value; scaleY = scoreBump.value
+                            transformOrigin = androidx.compose.ui.graphics.TransformOrigin(0.15f, 0.5f)
+                        }
                 )
             }
 
@@ -533,8 +566,20 @@ fun QuizScreen(type: QuizType, onBack: () -> Unit) {
                 val tileH = tileW / tileAspect
                 Column(verticalArrangement = Arrangement.spacedBy(gap), horizontalAlignment = Alignment.CenterHorizontally) {
                     round.choices.chunked(cols).forEach { rowItems ->
-                        Row(horizontalArrangement = Arrangement.spacedBy(gap)) {
-                            rowItems.forEach { item -> androidx.compose.runtime.key(item.id) { Box(Modifier.size(tileW, tileH)) {
+                        Row(
+                            horizontalArrangement = Arrangement.spacedBy(gap),
+                            // la case gagnante grossit : sa rangée passe devant les autres
+                            modifier = Modifier.zIndex(if (solved && rowItems.any { it.id == round.target.id }) 1f else 0f)
+                        ) {
+                            rowItems.forEach { item -> androidx.compose.runtime.key(item.id) { Box(
+                                Modifier
+                                    .size(tileW, tileH)
+                                    .zIndex(if (solved && item.id == round.target.id) 1f else 0f)
+                                    .then(
+                                        if (item.id == round.target.id) Modifier.onGloballyPositioned { targetRect = it.boundsInRoot() }
+                                        else Modifier
+                                    )
+                            ) {
                     val isTarget = item.id == round.target.id
                     val hidden = item.id in hiddenIds
                     val tileColor = when (type) {
@@ -542,17 +587,24 @@ fun QuizScreen(type: QuizType, onBack: () -> Unit) {
                         QuizType.SHAPE, QuizType.FLAG, QuizType.JOB, QuizType.IMG_DINO -> Color.White
                         else -> PastelRainbow[round.choices.indexOf(item) % PastelRainbow.size]
                     }
+                    // bonne réponse : la case gagnante bondit, les autres s'effacent à moitié et reculent
+                    val interaction = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }
+                    val pressed by interaction.collectIsPressedAsState()
                     val scale by animateFloatAsState(
-                        targetValue = if (solved && isTarget) 1.12f else 1f, label = "winScale"
+                        targetValue = when { solved -> if (isTarget) 1.10f else 0.95f; pressed -> 0.95f; else -> 1f },
+                        animationSpec = if (solved && isTarget) spring(dampingRatio = 0.36f, stiffness = 380f) else spring(),
+                        label = "winScale"
                     )
                     val itemAlpha by animateFloatAsState(
-                        targetValue = if (hidden) 0f else 1f, label = "hideAlpha"
+                        targetValue = when { hidden -> 0f; solved && !isTarget -> 0.38f; else -> 1f }, label = "hideAlpha"
                     )
+                    var poke by remember { mutableIntStateOf(0) }
                     // Rotation « flip » déclenchée au clic (surtout pour les lettres)
                     val spin = remember(item.id, roundId) { Animatable(0f) }
 
                     fun onChoice() {
                         if (solved || hidden || sessionDone) return
+                        poke++
                         if (type == QuizType.LETTER) {
                             scope.launch { spin.snapTo(0f); spin.animateTo(360f, tween(450)) }
                         }
@@ -612,12 +664,18 @@ fun QuizScreen(type: QuizType, onBack: () -> Unit) {
                             }
                             .alpha(itemAlpha)
                     ) {
+                        // pas de voile gris au toucher (il ternissait la case gagnante pendant la fête) :
+                        // la case s'enfonce légèrement sous le doigt à la place
+                        androidx.compose.runtime.CompositionLocalProvider(
+                            androidx.compose.material3.LocalRippleConfiguration provides null
+                        ) {
                         Card(
                             onClick = { onChoice() },
                             modifier = Modifier.fillMaxSize(),
                             shape = RoundedCornerShape(20.dp),
                             elevation = CardDefaults.cardElevation(defaultElevation = 6.dp),
-                            colors = CardDefaults.cardColors(containerColor = tileColor)
+                            colors = CardDefaults.cardColors(containerColor = tileColor),
+                            interactionSource = interaction
                         ) {
                             Box(
                                 modifier = Modifier
@@ -629,10 +687,12 @@ fun QuizScreen(type: QuizType, onBack: () -> Unit) {
                                     ),
                                 contentAlignment = Alignment.Center
                             ) {
-                                QuizTileContent(type, item.display, tileColor)
-                                if (solved && isTarget) Text(text = "🎉", fontSize = 44.sp)
+                                QuizTileContent(type, item.display, tileColor, pressed = pressed, poke = poke)
                             }
                         }
+                        }
+                        // cadre doré + pastille « coché », par-dessus la case
+                        if (solved && isTarget) WinFrame(Modifier.fillMaxSize())
                     }
                             } } }
                         }
@@ -643,7 +703,7 @@ fun QuizScreen(type: QuizType, onBack: () -> Unit) {
             QuizBottomBar(type, round, onSpeak = { speakTarget(context, type, round) })
         }
 
-        ConfettiBurst(trigger = confettiTrigger, modifier = Modifier.align(Alignment.Center))
+        CorrectCelebration(trigger = confettiTrigger, tile = targetRect, scoreAt = scoreAt, modifier = Modifier.fillMaxSize())
 
         if (levelUpTo > 0) {
             LevelUpOverlay(level = levelUpTo, onDone = { levelUpTo = 0 })
@@ -672,7 +732,7 @@ private fun LevelUpOverlay(level: Int, onDone: () -> Unit) {
     val scale = remember { Animatable(0f) }
     val alpha = remember { Animatable(1f) }
     LaunchedEffect(level) {
-        SoundEngine.playFanfare()
+        SoundEngine.playLevelUp()
         scale.animateTo(1f, spring(dampingRatio = Spring.DampingRatioMediumBouncy, stiffness = Spring.StiffnessLow))
         delay(1400)
         alpha.animateTo(0f, tween(350))
@@ -859,7 +919,7 @@ private fun ShrinkText(
 // ---------------------------------------------------------------------------
 
 @Composable
-private fun QuizTileContent(type: QuizType, display: QuizDisplay, tileColor: Color) {
+private fun QuizTileContent(type: QuizType, display: QuizDisplay, tileColor: Color, pressed: Boolean = false, poke: Int = 0) {
     when (display) {
         is QuizDisplay.AnimalImage -> AnimalVisual(
             animal = display.animal, modifier = Modifier.fillMaxSize(), emojiSize = 64,
@@ -893,9 +953,9 @@ private fun QuizTileContent(type: QuizType, display: QuizDisplay, tileColor: Col
                     )
             )
         }
-        is QuizDisplay.ShapeIcon -> ShapeView(
+        is QuizDisplay.ShapeIcon -> ShapeToy(
             kind = display.kind, color = display.color,
-            backgroundColor = Color.White, modifier = Modifier.fillMaxSize(0.7f)
+            pressed = pressed, poke = poke, modifier = Modifier.fillMaxSize(0.74f)
         )
         is QuizDisplay.Content -> ContentVisual(
             item = display.item, modifier = Modifier.fillMaxSize(), emojiSize = 64,
