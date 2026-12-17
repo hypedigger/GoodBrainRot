@@ -1,5 +1,6 @@
 package com.goodbrainrot.app.ui
 
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -204,63 +205,11 @@ private fun GeneralTab() {
 
 @Composable
 private fun PianoTab() {
-    // Son synthétisé vs échantillons réalistes (vaut pour piano/guitare/xylophone)
-    val realistic by Settings.realisticInstruments
-    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
-        Switch(checked = realistic, onCheckedChange = { Settings.setRealisticInstruments(it) })
-        Text(
-            text = stringResource(R.string.sound_realistic),
-            fontSize = 18.sp,
-            modifier = Modifier.padding(start = 12.dp)
-        )
-    }
-    Text(
-        text = stringResource(R.string.sound_realistic_hint),
-        fontSize = 13.sp,
-        modifier = Modifier.padding(start = 4.dp, bottom = 8.dp)
-    )
-    HorizontalDivider()
-    Spacer(modifier = Modifier.height(8.dp))
-
-    Text(
-        text = "📱 " + stringResource(R.string.piano_portrait),
-        fontSize = 18.sp,
-        fontWeight = FontWeight.Bold
-    )
-    Stepper(
-        label = stringResource(R.string.piano_rows_label),
-        value = Settings.pianoRowsPortrait.intValue,
-        range = 1..5,
-        onChange = { Settings.setPianoRowsPortrait(it) }
-    )
-    Stepper(
-        label = stringResource(R.string.piano_keys_per_row_label),
-        value = Settings.pianoKeysPerRowPortrait.intValue,
-        range = 3..10,
-        onChange = { Settings.setPianoKeysPerRowPortrait(it) }
-    )
-
-    Spacer(modifier = Modifier.height(16.dp))
-    HorizontalDivider()
-    Spacer(modifier = Modifier.height(16.dp))
-
-    Text(
-        text = "📲 " + stringResource(R.string.piano_landscape),
-        fontSize = 18.sp,
-        fontWeight = FontWeight.Bold
-    )
-    Stepper(
-        label = stringResource(R.string.piano_rows_label),
-        value = Settings.pianoRowsLandscape.intValue,
-        range = 1..3,
-        onChange = { Settings.setPianoRowsLandscape(it) }
-    )
-    Stepper(
-        label = stringResource(R.string.piano_keys_per_row_label),
-        value = Settings.pianoKeysPerRowLandscape.intValue,
-        range = 5..15,
-        onChange = { Settings.setPianoKeysPerRowLandscape(it) }
-    )
+    // Les mêmes panneaux que sur l'écran du piano (roue dentée) : clavier, taille téléphone debout, son…
+    PianoOptionsPanel(landscape = false, modifier = Modifier.fillMaxWidth())
+    Spacer(modifier = Modifier.height(14.dp))
+    // … puis la taille du clavier quand le téléphone est couché
+    PianoOptionsPanel(landscape = true, modifier = Modifier.fillMaxWidth(), sizeOnly = true)
 
     Spacer(modifier = Modifier.height(16.dp))
     HorizontalDivider()
@@ -392,15 +341,29 @@ private fun ArcadeTab() {
     HorizontalDivider()
     Spacer(modifier = Modifier.height(16.dp))
 
-    val v = HighScores.version.value // recomposition après reset
+    @Suppress("UNUSED_VARIABLE") val v = HighScores.version.value // recomposition après reset
+    // Effacer tous les records demande une confirmation : un tap de travers ne doit rien détruire
+    var confirmReset by remember { mutableStateOf(false) }
+    if (confirmReset) {
+        androidx.compose.material3.AlertDialog(
+            onDismissRequest = { confirmReset = false },
+            title = { Text(stringResource(R.string.reset_scores)) },
+            text = { Text(stringResource(R.string.scores_reset_text)) },
+            confirmButton = {
+                androidx.compose.material3.TextButton(onClick = { HighScores.resetAll(); confirmReset = false }) {
+                    Text(stringResource(R.string.parents_reset_yes), color = Color(0xFFD04A5A), fontWeight = FontWeight.Bold)
+                }
+            },
+            dismissButton = {
+                androidx.compose.material3.TextButton(onClick = { confirmReset = false }) { Text(stringResource(R.string.shell_cancel)) }
+            }
+        )
+    }
     Box(
         modifier = Modifier
             .clip(RoundedCornerShape(16.dp))
             .background(Color(0xFFE89AA0))
-            .clickableNoRipple {
-                @Suppress("UNUSED_EXPRESSION") v
-                HighScores.resetAll()
-            }
+            .clickableNoRipple { confirmReset = true }
             .padding(horizontal = 24.dp, vertical = 14.dp)
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
