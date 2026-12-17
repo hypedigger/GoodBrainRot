@@ -19,31 +19,28 @@ import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
 import kotlin.math.PI
+import kotlin.math.abs
 import kotlin.math.atan2
 import kotlin.math.cos
 import kotlin.math.hypot
+import kotlin.math.pow
+import kotlin.math.roundToInt
 import kotlin.math.sin
 import kotlin.random.Random
 
 /**
- * Effets lumineux de Crimson Sky : boulettes ennemies et explosions.
+ * Effets de Crimson Sky : boulettes (pixel art) et explosions (dégradés lumineux).
  *
- * Tout est « cuit » une seule fois dans de petites images (dégradés radiaux), puis dessiné
- * par simples copies d'image — en mélange ADDITIF pour tout ce qui émet de la lumière. Aucun
- * dégradé n'est recalculé pendant le jeu : des centaines de boulettes restent fluides.
+ * Tout est « cuit » une seule fois dans de petites images, puis dessiné par simples copies
+ * d'image. Rien n'est recalculé pendant le jeu : des centaines de boulettes restent fluides.
  */
 internal object ShmupFx {
-    private const val ORB = 96          // côté des images de boulette
-    private const val ORB_BODY = 34f    // rayon du corps dans l'image
-    private const val ORB_EDGE = 38f    // rayon du liseré sombre
     private const val FX = 128          // côté des images d'explosion
+    private const val PX = 24           // côté d'un sprite de boulette, en « gros pixels »
+    private const val PX_OUT = 10.6f    // rayon du contour dans le sprite
 
-    private val orbs = HashMap<Int, ImageBitmap>()
-    private val glows = HashMap<Int, ImageBitmap>()
-
-    private fun argb(c: Color, alpha: Int = 255): Int = (c.toArgb() and 0x00FFFFFF) or (alpha shl 24)
-    private fun light(c: Color, f: Float) = lerp(c, Color.White, f)
-    private fun dark(c: Color, f: Float) = lerp(c, Color.Black, f)
+    /** Sprites de boulettes déjà dessinés, par (couleur, forme, image d'animation). */
+    private val pixelSprites = android.util.LongSparseArray<ImageBitmap>()
 
     private fun radial(side: Int, radius: Float, colors: IntArray, stops: FloatArray): ImageBitmap {
         val bmp = Bitmap.createBitmap(side, side, Bitmap.Config.ARGB_8888)
@@ -54,38 +51,92 @@ internal object ShmupFx {
         return bmp.asImageBitmap()
     }
 
-    /** Corps d'une boulette : cœur blanc, couronne saturée, bord plus dense, fin liseré sombre. */
-    private fun orb(color: Color): ImageBitmap = orbs.getOrPut(color.toArgb()) {
-        val bmp = Bitmap.createBitmap(ORB, ORB, Bitmap.Config.ARGB_8888)
-        val cv = android.graphics.Canvas(bmp)
-        val c = ORB / 2f
-        val paint = Paint(Paint.ANTI_ALIAS_FLAG)
-        // liseré sombre : la boulette reste lisible sur un décor clair
-        paint.color = argb(dark(color, 0.78f), 235)
-        cv.drawCircle(c, c, ORB_EDGE, paint)
-        paint.shader = RadialGradient(
-            c, c, ORB_BODY,
-            intArrayOf(argb(Color.White), argb(Color.White), argb(light(color, 0.62f)), argb(color), argb(dark(color, 0.30f))),
-            floatArrayOf(0f, 0.36f, 0.54f, 0.80f, 1f), Shader.TileMode.CLAMP
-        )
-        cv.drawCircle(c, c, ORB_BODY, paint)
-        paint.shader = null
-        // filet clair juste à l'intérieur du bord : donne le relief d'une perle de verre
-        paint.style = Paint.Style.STROKE
-        paint.strokeWidth = 2.2f
-        paint.color = argb(light(color, 0.45f), 150)
-        cv.drawCircle(c, c, ORB_BODY - 2.6f, paint)
-        bmp.asImageBitmap()
+    private fun mix(a: Int, b: Int, t: Float): Int {
+        val r = ((a shr 16 and 255) + ((b shr 16 and 255) - (a shr 16 and 255)) * t).toInt()
+        val g = ((a shr 8 and 255) + ((b shr 8 and 255) - (a shr 8 and 255)) * t).toInt()
+        val bl = ((a and 255) + ((b and 255) - (a and 255)) * t).toInt()
+        return (0xFF shl 24) or (r shl 16) or (g shl 8) or bl
     }
 
-    /** Halo de la boulette (dessiné en additif sous le corps). */
-    private fun glow(color: Color): ImageBitmap = glows.getOrPut(color.toArgb()) {
-        radial(
-            ORB, ORB / 2f,
-            intArrayOf(argb(light(color, 0.25f), 215), argb(color, 120), argb(color, 38), argb(color, 0)),
-            floatArrayOf(0f, 0.42f, 0.72f, 1f)
+    /**
+     * Boulette en PIXEL ART, dessinée point par point sur une grille de [PX]×[PX] sans aucun lissage :
+     * contour presque noir, anneau sombre, corps saturé, couronne claire, cœur blanc. Cinq teintes par
+     * couleur, comme une palette de borne d'arcade. [shape] = 0 : orbe (avec un halo tramé d'un pixel) ;
+     * 1..16 : aiguille en amande pointant dans l'une des 16 directions. [frame] 0/1 : le cœur palpite.
+     */
+    private fun pixelSprite(color: Color, shape: Int, frame: Int): ImageBitmap {
+        val rgb = color.toArgb() and 0x00FFFFFF
+        val key = (rgb.toLong() shl 8) or (shape.toLong() shl 1) or frame.toLong()
+        pixelSprites.get(key)?.let { return it }
+        val ink = 0xFF0A0618.toInt()
+        val base = rgb or (0xFF shl 24)
+        val cOut = mix(base, ink, 0.78f)
+        val cDark = mix(base, ink, 0.38f)
+        val cLite = mix(base, 0xFFFFFFFF.toInt(), 0.55f)
+        val cCore = 0xFFFFFFFF.toInt()
+        val px = IntArray(PX * PX)
+        val c = (PX - 1) / 2f
+        if (shape == 0) {
+            val core = if (frame == 0) 4.3f else 5.3f
+            val lite = if (frame == 0) 6.3f else 6.9f
+            for (y in 0 until PX) for (x in 0 until PX) {
+                val d = hypot(x - c, y - c)
+                px[y * PX + x] = when {
+                    d <= core -> cCore
+                    d <= lite -> cLite
+                    d <= 8.4f -> base
+                    d <= 9.5f -> cDark
+                    d <= PX_OUT -> cOut
+                    d <= 11.7f && (x + y + frame) % 2 == 0 -> rgb or (110 shl 24)   // halo tramé
+                    else -> 0
+                }
+            }
+        } else {
+            val ang = (shape - 1) * (PI.toFloat() / 8f)
+            val ca = cos(ang)
+            val sa = sin(ang)
+            val len = 10.6f
+            val wid = 5.2f
+            for (y in 0 until PX) for (x in 0 until PX) {
+                val dx = x - c
+                val dy = y - c
+                val u = dx * ca + dy * sa        // le long de la course
+                val v = -dx * sa + dy * ca
+                px[y * PX + x] = when {
+                    almond(u, v, len - 5.6f, wid - 3.6f + frame * 0.5f, 1.2f) -> cCore
+                    almond(u, v, len - 3.6f, wid - 2.5f, 0.8f) -> cLite
+                    almond(u, v, len - 2.0f, wid - 1.3f, 0.3f) -> base
+                    almond(u, v, len - 1.0f, wid - 0.4f, 0f) -> cDark
+                    almond(u, v, len, wid + 0.7f, 0f) -> cOut
+                    else -> 0
+                }
+            }
+        }
+        val img = Bitmap.createBitmap(px, PX, PX, Bitmap.Config.ARGB_8888).asImageBitmap()
+        pixelSprites.put(key, img)
+        return img
+    }
+
+    /** Amande de demi-longueur [l] et demi-largeur [w], décalée de [shift] vers l'avant. */
+    private fun almond(u: Float, v: Float, l: Float, w: Float, shift: Float): Boolean {
+        val t = (u - shift) / l
+        if (t <= -1f || t >= 1f) return false
+        return abs(v) <= w * (1f - t * t).pow(0.75f)
+    }
+
+    /** Copie le sprite en gros pixels nets : chaque point du sprite fait [cell] pixels d'écran, un nombre entier. */
+    private fun DrawScope.drawPixelSprite(img: ImageBitmap, x: Float, y: Float, cell: Int) {
+        val side = PX * cell
+        drawImage(
+            image = img,
+            srcOffset = IntOffset.Zero, srcSize = IntSize(PX, PX),
+            dstOffset = IntOffset((x - side / 2f).roundToInt(), (y - side / 2f).roundToInt()),
+            dstSize = IntSize(side, side),
+            filterQuality = FilterQuality.None
         )
     }
+
+    private fun cellFor(r: Float): Int = (r * 1.22f / PX_OUT).roundToInt().coerceAtLeast(2)
 
     // Corps de la flamme, en mélange NORMAL : il garde ses orangés même sur un décor clair
     // (en additif, tout virait au blanc-jaune sur l'herbe).
@@ -127,31 +178,24 @@ internal object ShmupFx {
         )
     }
 
-    /**
-     * Boulette ennemie de rayon de collision [r] : halo qui respire + perle au cœur blanc. Une boulette
-     * rapide s'étire dans le sens de sa course ([vx], [vy] en px/s, [screenH] = hauteur de l'écran).
-     */
-    /** Tir du joueur : la même perle, plus sobre (petit halo fixe, jamais étirée). */
-    fun DrawScope.drawOrbShot(x: Float, y: Float, r: Float, color: Color) {
-        stamp(glow(color), x, y, r * 2.1f, r * 2.1f, 0.7f, additive = true)
-        val half = r * 1.18f * (ORB / 2f) / ORB_EDGE
-        stamp(orb(color), x, y, half, half, 1f, additive = false)
+    /** Tir du joueur : petite orbe en pixel art. */
+    fun DrawScope.drawOrbShot(x: Float, y: Float, r: Float, color: Color, t: Float) {
+        drawPixelSprite(pixelSprite(color, 0, (t * 14f).toInt() and 1), x, y, cellFor(r))
     }
 
+    /**
+     * Boulette ennemie de rayon de collision [r], en pixel art : orbe dont le cœur palpite ; une boulette
+     * rapide devient une aiguille pointée dans le sens de sa course ([vx], [vy] en px/s, [screenH] =
+     * hauteur de l'écran).
+     */
     fun DrawScope.drawOrbBullet(x: Float, y: Float, r: Float, color: Color, vx: Float, vy: Float, t: Float, screenH: Float) {
-        val pulse = 1f + 0.08f * sin(t * 9f + x * 0.013f + y * 0.017f)
-        val halo = r * 2.7f * pulse
-        stamp(glow(color), x, y, halo, halo, 0.9f, additive = true)
-        val half = r * 1.22f * (ORB / 2f) / ORB_EDGE
+        val frame = (t * 14f).toInt() and 1
         val speed = hypot(vx, vy) / screenH.coerceAtLeast(1f)             // en écrans par seconde
-        val stretch = 1f + ((speed - 0.30f) / 0.35f).coerceIn(0f, 1f) * 0.85f
-        if (stretch > 1.04f) {
-            rotate(degrees = atan2(vy, vx) * 180f / PI.toFloat() + 90f, pivot = Offset(x, y)) {
-                stamp(orb(color), x, y, half / (0.55f + 0.45f * stretch), half * stretch, 1f, additive = false)
-            }
-        } else {
-            stamp(orb(color), x, y, half, half, 1f, additive = false)
+        val shape = if (speed <= 0.30f) 0 else {
+            val step = (atan2(vy, vx) / (PI.toFloat() / 8f)).roundToInt()
+            1 + ((step % 16) + 16) % 16
         }
+        drawPixelSprite(pixelSprite(color, shape, frame), x, y, cellFor(if (shape == 0) r else r * 1.25f))
     }
 
     /**
@@ -240,7 +284,8 @@ internal object ShmupFx {
             bright <= 0.32f || color.alpha <= 0.6f -> drawCircle(color.copy(alpha = color.alpha * life), size * 0.6f, c)
             // grosse particule de feu : une flamme en mélange normal (des dizaines superposées en additif
             // blanchissaient tout l'écran pendant la chute d'un boss)
-            size > u * 1.8f -> stamp(fire, x, y, size * 0.8f, size * 0.8f, life * 0.8f, additive = false)
+            // (taille bornée : certaines gerbes annoncent des particules de la moitié de l'écran)
+            size > u * 1.8f -> (size.coerceAtMost(u * 7f) * 0.8f).let { stamp(fire, x, y, it, it, life * 0.8f, additive = false) }
             else -> {
                 drawCircle(color.copy(alpha = life * 0.22f), size * 1.3f, c, blendMode = BlendMode.Plus)
                 drawCircle(lerp(color, Color.White, 0.35f).copy(alpha = life), size * 0.5f, c)

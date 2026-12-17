@@ -1,5 +1,11 @@
 # Nouveautés — GoodBrainRot
 
+## 4.18 — 2026-12-17
+- **Crimson Sky — boulettes en vrai pixel art.** Les tirs ennemis et ceux du vaisseau sont des sprites en pixels nets, comme dans les jeux de tir d'arcade : orbes à cœur blanc et couronne tramée, aiguilles effilées orientées dans le sens du tir, contour sombre et cœur qui pulse. Fini le rendu lisse.
+- **Crimson Sky — les décors défilent sans fin.** Le fond ne s'arrête plus au bout de quelques secondes : les six décors ont été raccordés (leur haut prolonge leur bas) et défilent en continu pendant tout le niveau.
+- **Crimson Sky — nouvelle annonce des boss.** Un bandeau sombre barre l'écran entre deux rubans de chantier qui défilent, avec WARNING (mini-boss) ou DANGER (boss) entre deux triangles d'alerte ; il s'ouvre d'un coup et clignote, et les bords de l'écran rougissent pour un boss.
+- **Crimson Sky — la barre de vie des boss encaisse les coups.** Elle blanchit, enfle et tremble quand le boss est touché, et la vie qu'il vient de perdre reste claire un instant avant de fondre.
+- Crimson Sky — correction : une gerbe de feu pouvait recouvrir tout l'écran d'un disque orange au changement de phase d'un boss.
 ## 4.17 — 2026-12-17
 - **Quiz des métiers — toutes les images redessinées.** Les 52 métiers partagent maintenant le même style, avec uniquement des personnages humains (plus de peintre à tête d'oignon, de détective renne ni de vétérinaire à oreilles de chien). Le mineur tient une vraie pioche et a le visage noirci par le charbon ; la maîtresse et le pêcheur sont dans le même trait que les autres.
 - **Quiz — nouveau son de bonne réponse.** Un petit carillon de célesta à quatre notes, avec de la réverbération, remplace l'ancien bip.
