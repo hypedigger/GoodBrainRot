@@ -362,7 +362,8 @@ private fun RetroLevelSelect(controller: ArcadeController, palette: ArcadePalett
     )
 
     Box(
-        modifier = Modifier.fillMaxSize().background(Color(0xFF000000))
+        // voile sombre : le décor du jeu se devine derrière le menu
+        modifier = Modifier.fillMaxSize().background(Color(0xC707081F))
     ) {
         // Scanlines effect
         Box(
