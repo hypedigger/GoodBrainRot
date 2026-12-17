@@ -1,5 +1,9 @@
 # Nouveautés — GoodBrainRot
 
+## 4.19 — 2026-12-17
+- **Vroum — choix du bolide allégé.** Les deux rangées de couleurs ne sont plus affichées en permanence : un seul bouton montre la couleur portée et, bille par bille, combien de couleurs sont débloquées (par exemple 2/7). Un tap ouvre un volet avec toutes les peintures et les flammes de boost — celles à débloquer portent un cadenas et leur prix — et le bolide se repeint en direct.
+- **Vroum — garage en paysage** : le bouton SUIVANT est de nouveau toujours visible.
+- **Les bulles et Pluie d'étoiles — la durée de la partie se règle dans le jeu**, sur l'écran de choix du niveau (de 10 s à 3 min). Le réglage disparaît des options de l'application.
 ## 4.18 — 2026-12-17
 - **Crimson Sky — boulettes en vrai pixel art.** Les tirs ennemis et ceux du vaisseau sont des sprites en pixels nets, comme dans les jeux de tir d'arcade : orbes à cœur blanc et couronne tramée, aiguilles effilées orientées dans le sens du tir, contour sombre et cœur qui pulse. Fini le rendu lisse.
 - **Crimson Sky — les décors défilent sans fin.** Le fond ne s'arrête plus au bout de quelques secondes : les six décors ont été raccordés (leur haut prolonge leur bas) et défilent en continu pendant tout le niveau.
