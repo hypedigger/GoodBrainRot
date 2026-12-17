@@ -33,134 +33,26 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.material3.Text
 import com.goodbrainrot.app.Haptics
 import com.goodbrainrot.app.Settings
 import com.goodbrainrot.app.audio.SoundEngine
 import com.goodbrainrot.app.data.HighScores
 import kotlin.math.cos
-import kotlin.math.roundToInt
 import kotlin.math.sin
 import kotlin.random.Random
 
-private val BubblePastels = listOf(
-    Color(0xFFFFB3BA), Color(0xFFFFD8B1), Color(0xFFBAFFC9),
-    Color(0xFFB3D9FF), Color(0xFFD7BAFF), Color(0xFFFFBAE1)
-)
-private val RainbowRing = Brush.sweepGradient(
-    listOf(
-        Color(0xFFFF8A8A), Color(0xFFFFD27F), Color(0xFFFFF59E), Color(0xFFA8F0A8),
-        Color(0xFF9AD7FF), Color(0xFFC9A8FF), Color(0xFFFF8A8A)
-    )
-)
-
-// Couleurs de fond zen par niveau de difficulté (3 stops chacun)
-private val BabyBgColors = Triple(Color(0xFFCDF4CD), Color(0xFFE8F9E8), Color(0xFFD4F3EA))
-private val ChildBgColors = Triple(Color(0xFFCDE4F4), Color(0xFFEAF4FD), Color(0xFFD4E8FF))
-private val ExpertBgColors = Triple(Color(0xFFF4CDCD), Color(0xFFFDF4EA), Color(0xFFF4D4F0))
-
 /**
- * Éclate les bulles — version pastel zen : fond animé selon le niveau,
- * son d'éclatement doux, sélecteur de niveau, timer/score/records,
- * et grosses bulles « licorne » qui éclatent en arc-en-ciel.
+ * Éclate les bulles — rendu OpenGL (bulles de savon irisées, décors animés par niveau) : voir `ui/bubbles/`.
+ * Les règles (niveaux, chrono, score, records) passent toujours par [ArcadeController].
  */
 @Composable
-fun BubblesScreen(onBack: () -> Unit) {
-    val context = LocalContext.current
-    val controller = rememberArcadeController(
-        gameKey = HighScores.Games.BUBBLES,
-        durationSec = Settings.bubblesDuration.intValue,
-        withLevels = true,
-        speedRamp = false
-    )
-    var unicornBurst by remember { mutableIntStateOf(0) }
-    var unicornOrigin by remember { mutableStateOf(Offset.Zero) }   // centre (px) de la bulle licorne éclatée
-
-    // Fond animé zen : gradient qui pulse doucement selon le niveau
-    val infiniteTransition = rememberInfiniteTransition(label = "bubbleBg")
-    val phase by infiniteTransition.animateFloat(
-        initialValue = 0f, targetValue = 1f,
-        animationSpec = InfiniteRepeatableSpec(tween(5500, easing = LinearEasing), RepeatMode.Reverse),
-        label = "bgPhase"
-    )
-    val (c1, c2, c3) = when (controller.level) {
-        ArcadeLevel.BABY -> BabyBgColors
-        ArcadeLevel.CHILD -> ChildBgColors
-        ArcadeLevel.EXPERT -> ExpertBgColors
-    }
-    val animatedBg = Brush.verticalGradient(
-        listOf(
-            lerp(c1, c2, phase),
-            lerp(c2, c3, phase * 0.65f + 0.18f),
-            lerp(c3, c1, phase)
-        )
-    )
-
-    ArcadeShell(
-        controller = controller,
-        palette = PastelPalette,
-        onBack = onBack,
-        backgroundBrush = animatedBg
-    ) {
-        ArcadePlayfield(
-            controller = controller,
-            movesUp = true,
-            concurrent = 7,
-            giantChance = 0.14f,
-            onPop = { isGiant, center ->
-                Haptics.tap(context)
-                controller.pops++
-                if (isGiant) {
-                    SoundEngine.playMagic()
-                    controller.addPoints(5)
-                    unicornOrigin = center
-                    unicornBurst++
-                } else {
-                    SoundEngine.playBubblePop()
-                    controller.addPoints(1)
-                }
-            }
-        ) { _, variant, _, isGiant ->
-            if (isGiant) {
-                Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                    Box(
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .clip(CircleShape)
-                            .background(RainbowRing, alpha = 0.55f)
-                            .border(4.dp, Color.White.copy(alpha = 0.9f), CircleShape)
-                    )
-                    Text("🦄", fontSize = 40.sp)
-                }
-            } else {
-                val c = BubblePastels[variant % BubblePastels.size]
-                Box(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .clip(CircleShape)
-                        .background(
-                            Brush.radialGradient(
-                                listOf(Color.White.copy(alpha = 0.6f), c.copy(alpha = 0.45f), c.copy(alpha = 0.2f))
-                            )
-                        )
-                        .border(3.dp, Color.White.copy(alpha = 0.85f), CircleShape)
-                )
-            }
-        }
-
-        // la gerbe part de la bulle éclatée (et non plus du centre de l'écran)
-        UnicornBurst(trigger = unicornBurst, origin = unicornOrigin)
-    }
-}
+fun BubblesScreen(onBack: () -> Unit) = com.goodbrainrot.app.ui.bubbles.BubblesGame(onBack)
 
 /** Pluie d'étoiles — version néon arcade : chute accélérée, niveaux, records, super étoile. */
 @Composable
@@ -357,11 +249,9 @@ private fun ArcadeShell(
     controller: ArcadeController,
     palette: ArcadePalette,
     onBack: () -> Unit,
-    backgroundBrush: Brush? = null,
     playfield: @Composable () -> Unit
 ) {
-    val bg = backgroundBrush ?: palette.background
-    Box(modifier = Modifier.fillMaxSize().background(bg)) {
+    Box(modifier = Modifier.fillMaxSize().background(palette.background)) {
         when (controller.phase) {
             ArcadePhase.LEVEL_SELECT -> LevelSelect(controller, palette, onBack)
             ArcadePhase.PLAYING -> {
@@ -496,43 +386,5 @@ private fun ArcadeSlot(
             }
     ) {
         itemContent(slot, variant, effectiveSizeDp, giant)
-    }
-}
-
-/** Petite explosion d'arc-en-ciel et de licornes pour les grosses bulles. */
-@Composable
-fun UnicornBurst(trigger: Int, modifier: Modifier = Modifier, origin: Offset? = null) {
-    if (trigger == 0) return
-    data class P(val emoji: String, val vx: Float, val vy: Float, val size: Int)
-    val parts = remember(trigger) {
-        List(14) {
-            val a = Random.nextDouble(0.0, 2 * Math.PI)
-            val sp = Random.nextDouble(0.6, 1.1)
-            P(
-                listOf("🦄", "🌈", "✨", "💖", "⭐").random(),
-                (cos(a) * sp).toFloat(), (sin(a) * sp - 0.5).toFloat(),
-                Random.nextInt(26, 46)
-            )
-        }
-    }
-    val progress = remember(trigger) { Animatable(0f) }
-    LaunchedEffect(trigger) {
-        progress.snapTo(0f)
-        progress.animateTo(1f, tween(1300, easing = LinearEasing))
-    }
-    if (progress.value < 1f) {
-        // [origin] (px) : la gerbe part de la bulle éclatée ; sinon, de l'endroit où le parent place ce composable
-        val base = if (origin != null) modifier.offset { IntOffset(origin.x.roundToInt(), origin.y.roundToInt()) } else modifier
-        Box(modifier = base) {
-            parts.forEach { p ->
-                val t = progress.value
-                // (avec une origine : on recentre l'emoji sur le point de départ au lieu de l'y accrocher par son coin)
-                val shift = if (origin != null) -p.size * 0.6f else 0f
-                val x = p.vx * t * 360 + shift
-                val y = p.vy * t * 360 + 300 * t * t + shift
-                Text(p.emoji, fontSize = p.size.sp,
-                    modifier = Modifier.offset(x.dp, y.dp).alpha(1f - t * t))
-            }
-        }
     }
 }
