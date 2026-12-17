@@ -6,6 +6,7 @@ import android.graphics.RadialGradient
 import android.graphics.Shader
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.BlendMode
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.FilterQuality
 import androidx.compose.ui.graphics.ImageBitmap
@@ -290,6 +291,92 @@ internal object ShmupFx {
                 drawCircle(color.copy(alpha = life * 0.22f), size * 1.3f, c, blendMode = BlendMode.Plus)
                 drawCircle(lerp(color, Color.White, 0.35f).copy(alpha = life), size * 0.5f, c)
             }
+        }
+    }
+
+    // ------------------------------------------------------------------------------------------------
+    // Ambiance des écrans de fin. Tout est une fonction PÉRIODIQUE du temps [t] (en secondes) : rien ne
+    // s'accumule, rien ne reste figé, et l'effet reprend exactement là où il en était après une pause.
+    // ------------------------------------------------------------------------------------------------
+
+    private fun frac(x: Float): Float = x - kotlin.math.floor(x)
+
+    /** Nombre pseudo-aléatoire stable dans [0, 1[ pour une graine donnée. */
+    private fun hash(seed: Float): Float = frac(sin(seed * 12.9898f) * 43758.547f)
+
+    /**
+     * Foyer d'incendie posé sur une illustration : la lueur du feu palpite, la fumée monte vers la gauche en
+     * gonflant puis se dissipe, quelques braises s'envolent. ([fx], [fy]) = le foyer à l'écran, [u] = unité
+     * (1/100 de la largeur de l'image affichée).
+     */
+    fun DrawScope.drawWreckFire(t: Float, fx: Float, fy: Float, u: Float) {
+        // fumée (dessous, mélange normal)
+        for (i in 0 until 6) {
+            val q = frac(t / 5.4f + i / 6f)
+            val e = 1f - (1f - q) * (1f - q)
+            val x = fx - u * (3f + 24f * e) + sin(i * 2.4f + t * 0.7f) * u * 1.6f
+            val y = fy - u * (4f + 30f * e)
+            val rad = u * (4.5f + 12f * e)
+            stamp(smoke, x, y, rad, rad, sin(PI.toFloat() * q) * 0.50f, additive = false)
+        }
+        // lueur du feu : deux fréquences mêlées, pour un vacillement sans régularité visible
+        val pulse = 0.62f + 0.22f * sin(t * 9.1f) + 0.16f * sin(t * 14.7f + 1.3f)
+        stamp(core, fx, fy, u * (10f + 3f * pulse), u * (10f + 3f * pulse), 0.50f * pulse, additive = true)
+        stamp(fire, fx + u * 0.4f * sin(t * 6.3f), fy - u * 1.2f, u * (3.4f + 1.2f * pulse), u * (4.8f + 2.2f * pulse),
+            0.42f + 0.30f * pulse, additive = false)
+        // braises : elles montent en zigzaguant et s'éteignent
+        for (i in 0 until 9) {
+            val a = hash(i * 1.37f + 2f)
+            val b = hash(i * 3.11f + 7f)
+            val q = frac(t / (2.4f + 1.8f * a) + b)
+            val x = fx + u * (b - 0.5f) * 5f - u * (16f * q + 2.2f * sin(q * 7f + i))
+            val y = fy - u * (4f + 30f * q)
+            val life = (1f - q) * (q * 9f).coerceAtMost(1f)
+            val c = Offset(x, y)
+            val halo = u * 1.7f
+            drawCircle(Brush.radialGradient(listOf(Color(0xFFFF8A2E).copy(alpha = life * 0.60f), Color.Transparent), c, halo),
+                halo, c, blendMode = BlendMode.Plus)
+            drawCircle(Color(0xFFFFE9B0).copy(alpha = life), u * (0.24f + 0.14f * a), c)
+        }
+    }
+
+    /** Pluie fine, légèrement en biais, sur tout l'écran : chaque trait retombe sans fin, à sa propre vitesse. */
+    fun DrawScope.drawRain(t: Float, alpha: Float) {
+        if (alpha <= 0.01f) return
+        val w = size.width
+        val h = size.height
+        val stroke = 1.1f * density
+        for (i in 0 until 44) {
+            val a = hash(i * 1.71f + 1f)
+            val b = hash(i * 4.07f + 5f)
+            val turn = t * (0.80f + 0.65f * a) + b * 9f       // nombre de traversées de l'écran
+            val q = frac(turn)
+            val len = h * (0.030f + 0.045f * b)
+            val y = -len + q * (h + len)
+            // chaque traversée retombe à un autre endroit
+            val x = hash(i * 7.3f + kotlin.math.floor(turn) * 3.9f) * w * 1.15f - 0.10f * y
+            drawLine(
+                Color(0xFFD6E4FF).copy(alpha = alpha * (0.08f + 0.16f * b)),
+                Offset(x, y), Offset(x - len * 0.10f, y + len), strokeWidth = stroke, cap = StrokeCap.Round
+            )
+        }
+    }
+
+    /** Poussières en suspension dans la lumière : points pâles qui montent lentement et s'effacent. */
+    fun DrawScope.drawMotes(t: Float, color: Color) {
+        val w = size.width
+        val h = size.height
+        for (i in 0 until 16) {
+            val a = hash(i * 1.37f + 3f)
+            val b = hash(i * 2.91f + 4f)
+            val c = hash(i * 5.13f + 9f)
+            val q = frac(t / (9f + 8f * b) + a)
+            val p = Offset(w * (c + 0.03f * sin(t * 0.5f + i)), h * (1.04f - 1.08f * q))
+            val r = (1.0f + 1.8f * b) * density
+            val life = sin(PI.toFloat() * q) * (0.20f + 0.30f * a)
+            // (dégradé jusqu'à la transparence : un point de lumière flou, sans bord)
+            drawCircle(Brush.radialGradient(listOf(color.copy(alpha = life), Color.Transparent), p, r * 2.6f), r * 2.6f, p,
+                blendMode = BlendMode.Plus)
         }
     }
 }
