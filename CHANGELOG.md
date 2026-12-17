@@ -1,5 +1,10 @@
 # Nouveautés — GoodBrainRot
 
+## 4.14 — 2026-12-17
+- **Les bulles — jeu redessiné en 3D temps réel.** De vraies bulles de savon irisées, qui reflètent et déforment le décor, tremblotent et se bousculent quand une voisine éclate.
+- **Les bulles — un monde animé par niveau** : lagon ensoleillé, coucher de soleil, nuit d'aurores boréales. Le choix du niveau se fait sur trois cartes vivantes qui montrent chaque décor et le record du niveau.
+- **Les bulles — éclatement soigné** : le film se déchire sous le doigt, gouttelettes, onde. Les grosses bulles (5 points) portent une étoile dorée et éclatent en pluie d'étoiles arc-en-ciel ; elles remplacent la bulle à licorne.
+- **Les bulles — nouvel affichage** du chrono et du score, nouvel écran de fin. Les règles ne changent pas (mêmes niveaux, mêmes points, mêmes durées).
 ## 4.13 — 2026-12-17
 - **Crimson Sky — boulettes ennemies refaites.** Fini les billes en pixels : chaque boulette est une perle lumineuse (cœur blanc, couronne à la couleur de l'attaque, fin liseré sombre) entourée d'un halo qui respire ; les tirs rapides s'étirent dans le sens de leur course. Les tirs du vaisseau ont le même rendu, plus sobre.
 - **Crimson Sky — explosions refaites.** Une explosion est maintenant faite de couches : éclair bref, bouffées de feu qui gonflent puis virent à la fumée, onde de choc lumineuse, étincelles qui fusent. Les boss se disloquent en explosions en chaîne au lieu d'un disque de couleur.
