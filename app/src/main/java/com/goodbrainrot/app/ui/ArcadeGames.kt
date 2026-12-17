@@ -34,6 +34,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
@@ -65,6 +66,17 @@ fun StarsScreen(onBack: () -> Unit) {
             if (id != 0) id else null
         }
     }
+    // numéro N de chaque image cs_star_N (pour savoir à quelle famille appartient l'étoile touchée)
+    val starNums = remember { (1..40).filter { context.resources.getIdentifier("cs_star_$it", "drawable", context.packageName) != 0 } }
+    // images (256 px) pour le « fantôme » qui gonfle au toucher
+    val starBitmaps = remember {
+        starRes.map { id ->
+            runCatching {
+                android.graphics.BitmapFactory.decodeResource(context.resources, id)?.asImageBitmap()
+            }.getOrNull()
+        }
+    }
+    val starPops = remember { StarPopState() }
     val controller = rememberArcadeController(
         gameKey = HighScores.Games.STARS,
         durationSec = Settings.starsDuration.intValue,
@@ -117,7 +129,15 @@ fun StarsScreen(onBack: () -> Unit) {
             giantChance = 0f,
             superSlot = superStarSlot,
             sizeMul = if (starRes.isNotEmpty()) 1.9f else 1f,   // étoiles IA ~2x plus grandes
-            onPop = { _, _ ->
+            onPop = { _, center, slot, variant, sizePx ->
+                if (starRes.isNotEmpty()) {
+                    val k = (variant * 3 + slot) % starRes.size
+                    // même cadrage que l'image affichée dans le slot
+                    val frac = 0.82f + ((variant * 7 + slot * 2) % 4) * 0.045f
+                    starPops.add(center, sizePx * frac, StarKind.of(starNums.getOrElse(k) { 4 }), starBitmaps.getOrNull(k))
+                } else {
+                    starPops.add(center, sizePx, StarKind.YELLOW, null)
+                }
                 Haptics.tap(context)
                 SoundEngine.playChime()
                 controller.pops++
@@ -160,6 +180,8 @@ fun StarsScreen(onBack: () -> Unit) {
             }
         }
 
+        // éclatement propre à chaque famille d'étoile, à l'endroit touché
+        StarPopLayer(starPops)
         // Feu d'artifice quand on tape la super étoile (il part de l'étoile, pas du centre de l'écran)
         FireworksBurst(trigger = superBurstTrigger, origin = superBurstOrigin)
     }
@@ -305,8 +327,9 @@ private fun ArcadePlayfield(
     giantChance: Float,
     superSlot: Int = -1,
     sizeMul: Float = 1f,
-    // [center] : centre de l'objet touché, en px dans le repère du terrain (départ des gerbes de particules)
-    onPop: (isGiant: Boolean, center: Offset) -> Unit,
+    // [center] : centre de l'objet touché, en px dans le repère du terrain (départ des gerbes de particules) ;
+    // [slot]/[variant] identifient l'objet affiché, [sizePx] sa taille
+    onPop: (isGiant: Boolean, center: Offset, slot: Int, variant: Int, sizePx: Float) -> Unit,
     onSuperPop: ((center: Offset) -> Unit)? = null,
     itemContent: @Composable (slot: Int, variant: Int, sizePx: Int, isGiant: Boolean) -> Unit
 ) {
@@ -336,7 +359,7 @@ private fun ArcadeSlot(
     giantChance: Float,
     isSuper: Boolean,
     sizeMul: Float = 1f,
-    onPop: (isGiant: Boolean, center: Offset) -> Unit,
+    onPop: (isGiant: Boolean, center: Offset, slot: Int, variant: Int, sizePx: Float) -> Unit,
     onSuperPop: ((center: Offset) -> Unit)?,
     itemContent: @Composable (slot: Int, variant: Int, sizePx: Int, isGiant: Boolean) -> Unit
 ) {
@@ -400,7 +423,8 @@ private fun ArcadeSlot(
             .size(effectiveSizeDp.dp)
             .pointerInput(token, isSuper) {
                 detectTapGestures(onPress = {
-                    if (isSuper) onSuperPop?.invoke(popCenter) else onPop(giant, popCenter)
+                    if (isSuper) onSuperPop?.invoke(popCenter)
+                    else onPop(giant, popCenter, slot, variant, effectiveSizeDp.dp.toPx())
                     token++
                 })
             }
