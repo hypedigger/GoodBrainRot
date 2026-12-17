@@ -164,6 +164,14 @@ internal class GardenRenderer(private val ctx: Context) : GLSurfaceView.Renderer
     private var uMVP = 0; private var uModel = 0; private var uColor = 0; private var uTex = 0; private var uLight = 0
     private var uFog = 0; private var uFogColor = 0; private var uEye = 0; private var uAmbient = 0; private var uUvScale = 0; private var uUvOff = 0
     private var white = 0
+    // second programme (haie du Rush) : occlusion par sommet, lumière enveloppante, rafales de vent
+    private var folProgram = 0
+    private var fMVP = 0; private var fModel = 0; private var fColor = 0; private var fTex = 0; private var fLight = 0
+    private var fFog = 0; private var fFogColor = 0; private var fEye = 0; private var fUvScale = 0; private var fTime = 0
+    /** Direction de la lumière normalisée (calculée une fois par image : pas d'allocation dans [draw]). */
+    private var lnx = 0f; private var lny = 1f; private var lnz = 0f
+    /** Incrémenté à chaque (re)création de la surface GL : les textures procédurales d'une scène sont à refaire. */
+    var surfaceGen = 0; private set
     private val tex = HashMap<String, Int>()
     private val proj = FloatArray(16); private val view = FloatArray(16); private val vp = FloatArray(16)
     private val mvp = FloatArray(16); private val model = FloatArray(16); private val tmpM = FloatArray(16); private val invVp = FloatArray(16)
@@ -205,6 +213,15 @@ internal class GardenRenderer(private val ctx: Context) : GLSurfaceView.Renderer
         // bitmaps Android = pré-multipliés -> blending (1, 1-a) ; sinon franges grises sur les cartes (nuages…)
         GLES20.glEnable(GLES20.GL_BLEND); GLES20.glBlendFunc(GLES20.GL_ONE, GLES20.GL_ONE_MINUS_SRC_ALPHA)
         GLES20.glDisable(GLES20.GL_CULL_FACE)   // plans/cartes vus des deux côtés ; le z-buffer suffit
+        folProgram = buildFoliageProgram()
+        if (folProgram != 0) {
+            fMVP = GLES20.glGetUniformLocation(folProgram, "uMVP"); fModel = GLES20.glGetUniformLocation(folProgram, "uModel")
+            fColor = GLES20.glGetUniformLocation(folProgram, "uColor"); fTex = GLES20.glGetUniformLocation(folProgram, "uTex")
+            fLight = GLES20.glGetUniformLocation(folProgram, "uLight"); fFog = GLES20.glGetUniformLocation(folProgram, "uFog")
+            fFogColor = GLES20.glGetUniformLocation(folProgram, "uFogColor"); fEye = GLES20.glGetUniformLocation(folProgram, "uEye")
+            fUvScale = GLES20.glGetUniformLocation(folProgram, "uUvScale"); fTime = GLES20.glGetUniformLocation(folProgram, "uTime")
+        }
+        surfaceGen++
         lastNs = 0L; ready = true
     }
     private fun loc(n: String) = GLES20.glGetUniformLocation(program, n)
@@ -223,8 +240,9 @@ internal class GardenRenderer(private val ctx: Context) : GLSurfaceView.Renderer
         GLES20.glUseProgram(program)
         GLES20.glEnableVertexAttribArray(aPos); GLES20.glEnableVertexAttribArray(aNrm); GLES20.glEnableVertexAttribArray(aUV)
         GLES20.glActiveTexture(GLES20.GL_TEXTURE0); GLES20.glUniform1i(uTex, 0)
-        val l = Vec3(lightDir[0], lightDir[1], lightDir[2]).norm()
-        GLES20.glUniform3f(uLight, l.x, l.y, l.z)
+        val ll = sqrt(lightDir[0] * lightDir[0] + lightDir[1] * lightDir[1] + lightDir[2] * lightDir[2]).coerceAtLeast(1e-6f)
+        lnx = lightDir[0] / ll; lny = lightDir[1] / ll; lnz = lightDir[2] / ll
+        GLES20.glUniform3f(uLight, lnx, lny, lnz)
         GLES20.glUniform3f(uFogColor, fogColor[0], fogColor[1], fogColor[2])
         GLES20.glUniform2f(uFog, fogStart, fogEnd)
         GLES20.glUniform1f(uAmbient, 0.42f)
@@ -274,7 +292,90 @@ internal class GardenRenderer(private val ctx: Context) : GLSurfaceView.Renderer
         GLES20.glBindTexture(GLES20.GL_TEXTURE_2D, if (texName == null) white else texId(texName))
         mesh.bind(aPos, aNrm, aUV)
         GLES20.glDrawArrays(GLES20.GL_TRIANGLES, 0, mesh.count)
-        if (unlit) { GLES20.glUniform1f(uAmbient, 0.42f); val l = Vec3(lightDir[0], lightDir[1], lightDir[2]).norm(); GLES20.glUniform3f(uLight, l.x, l.y, l.z) }
+        if (unlit) { GLES20.glUniform1f(uAmbient, 0.42f); GLES20.glUniform3f(uLight, lnx, lny, lnz) }
+    }
+
+    /** Vrai si le programme « feuillage » est disponible (sinon la scène retombe sur [draw]). */
+    val hasFoliage: Boolean get() = folProgram != 0
+
+    /**
+     * Dessine un maillage de feuillage OPAQUE avec le programme dédié : la longueur de la normale du sommet
+     * porte l'occlusion (creux sombres), la lumière est enveloppante (ombre froide, soleil chaud) et une
+     * rafale de vent fait onduler la luminosité. [time] en secondes.
+     */
+    fun drawFoliage(mesh: GlMesh, texName: String, r: Float, g: Float, b: Float, uvScale: Float, time: Float) {
+        if (folProgram == 0) { draw(mesh, texName, r, g, b, uvScale = uvScale); return }
+        GLES20.glUseProgram(folProgram)
+        Matrix.multiplyMM(mvp, 0, vp, 0, model, 0)
+        GLES20.glUniformMatrix4fv(fMVP, 1, false, mvp, 0)
+        GLES20.glUniformMatrix4fv(fModel, 1, false, model, 0)
+        GLES20.glUniform4f(fColor, r, g, b, 1f)
+        GLES20.glUniform1i(fTex, 0)
+        GLES20.glUniform3f(fLight, lnx, lny, lnz)
+        GLES20.glUniform2f(fFog, fogStart, fogEnd)
+        GLES20.glUniform3f(fFogColor, fogColor[0], fogColor[1], fogColor[2])
+        GLES20.glUniform3f(fEye, eye.x, eye.y, eye.z)
+        GLES20.glUniform2f(fUvScale, uvScale, uvScale)
+        GLES20.glUniform1f(fTime, time)
+        GLES20.glBindTexture(GLES20.GL_TEXTURE_2D, texId(texName))
+        mesh.bind(aPos, aNrm, aUV)
+        GLES20.glDrawArrays(GLES20.GL_TRIANGLES, 0, mesh.count)
+        GLES20.glUseProgram(program)
+    }
+
+    /** Enregistre (ou remplace) une texture dessinée à la volée. Le bitmap est recyclé. À appeler sur le thread GL. */
+    fun putTexture(name: String, bmp: Bitmap, repeat: Boolean = false) {
+        tex[name]?.let { old -> GLES20.glDeleteTextures(1, intArrayOf(old), 0) }
+        val ids = IntArray(1); GLES20.glGenTextures(1, ids, 0)
+        GLES20.glBindTexture(GLES20.GL_TEXTURE_2D, ids[0])
+        GLUtils.texImage2D(GLES20.GL_TEXTURE_2D, 0, bmp, 0)
+        GLES20.glGenerateMipmap(GLES20.GL_TEXTURE_2D)
+        GLES20.glTexParameteri(GLES20.GL_TEXTURE_2D, GLES20.GL_TEXTURE_MIN_FILTER, GLES20.GL_LINEAR_MIPMAP_LINEAR)
+        GLES20.glTexParameteri(GLES20.GL_TEXTURE_2D, GLES20.GL_TEXTURE_MAG_FILTER, GLES20.GL_LINEAR)
+        val wrap = if (repeat) GLES20.GL_REPEAT else GLES20.GL_CLAMP_TO_EDGE
+        GLES20.glTexParameteri(GLES20.GL_TEXTURE_2D, GLES20.GL_TEXTURE_WRAP_S, wrap)
+        GLES20.glTexParameteri(GLES20.GL_TEXTURE_2D, GLES20.GL_TEXTURE_WRAP_T, wrap)
+        bmp.recycle()
+        tex[name] = ids[0]
+    }
+
+    // ---- variantes SANS allocation (flottants seuls) pour les scènes qui dessinent beaucoup d'objets par image
+    /** Carte face caméra posée en (x, y, z) : largeur [w], hauteur [h] depuis son pied, penchée de [roll] degrés. */
+    fun billboardF(x: Float, y: Float, z: Float, w: Float, h: Float, roll: Float = 0f) {
+        identity(); translate(x, y, z)
+        val yaw = Math.toDegrees(kotlin.math.atan2((eye.x - x).toDouble(), (eye.z - z).toDouble())).toFloat()
+        rotate(yaw, 0f, 1f, 0f)
+        if (roll != 0f) rotate(roll, 0f, 0f, 1f)
+        scale(w, h, 1f)
+    }
+    /** Cylindre de (ax, ay, az) vers (bx, by, bz), rayon [radius] à la base (le maillage décide du sommet). */
+    fun segmentF(ax: Float, ay: Float, az: Float, bx: Float, by: Float, bz: Float, radius: Float) {
+        val dx = bx - ax; val dy = by - ay; val dz = bz - az
+        val len = sqrt(dx * dx + dy * dy + dz * dz)
+        identity(); translate(ax, ay, az)
+        if (len > 1e-6f) {
+            val nx = dx / len; val ny = dy / len; val nz = dz / len
+            val axLen = sqrt(nz * nz + nx * nx)
+            if (axLen > 1e-5f) rotate(Math.toDegrees(kotlin.math.acos(ny.coerceIn(-1f, 1f)).toDouble()).toFloat(), nz / axLen, 0f, -nx / axLen)
+            else if (ny < 0f) rotate(180f, 1f, 0f, 0f)
+        }
+        scale(radius, len, radius)
+    }
+    /** Écran -> direction monde normalisée depuis l'œil, écrite dans [out] (3 flottants), sans Vec3. */
+    fun unprojectF(sx: Float, sy: Float, out: FloatArray) {
+        t4[0] = sx / viewW * 2f - 1f; t4[1] = 1f - sy / viewH * 2f; t4[2] = 1f; t4[3] = 1f
+        Matrix.multiplyMV(r4, 0, invVp, 0, t4, 0)
+        val dx = r4[0] / r4[3] - eye.x; val dy = r4[1] / r4[3] - eye.y; val dz = r4[2] / r4[3] - eye.z
+        val l = sqrt(dx * dx + dy * dy + dz * dz).coerceAtLeast(1e-6f)
+        out[0] = dx / l; out[1] = dy / l; out[2] = dz / l
+    }
+    /** Monde -> écran (pixels), sans Vec3. */
+    fun projectF(x: Float, y: Float, z: Float, out: FloatArray): Boolean {
+        t4[0] = x; t4[1] = y; t4[2] = z; t4[3] = 1f
+        Matrix.multiplyMV(r4, 0, vp, 0, t4, 0)
+        if (r4[3] <= 1e-4f) return false
+        out[0] = (r4[0] / r4[3] * 0.5f + 0.5f) * viewW; out[1] = (0.5f - r4[1] / r4[3] * 0.5f) * viewH
+        return true
     }
     fun identity() = Matrix.setIdentityM(model, 0)
     fun translate(x: Float, y: Float, z: Float) = Matrix.translateM(model, 0, x, y, z)
@@ -353,13 +454,56 @@ internal class GardenRenderer(private val ctx: Context) : GLSurfaceView.Renderer
         """.trimIndent()
         val v = compile(GLES20.GL_VERTEX_SHADER, vs); val f = compile(GLES20.GL_FRAGMENT_SHADER, fs)
         if (v == 0 || f == 0) return 0
-        val p = GLES20.glCreateProgram(); GLES20.glAttachShader(p, v); GLES20.glAttachShader(p, f); GLES20.glLinkProgram(p)
+        return link(v, f)
+    }
+    /** Lie un programme ; les attributs sont aux MÊMES emplacements (0, 1, 2) dans tous les programmes du moteur. */
+    private fun link(v: Int, f: Int): Int {
+        val p = GLES20.glCreateProgram(); GLES20.glAttachShader(p, v); GLES20.glAttachShader(p, f)
+        GLES20.glBindAttribLocation(p, 0, "aPos"); GLES20.glBindAttribLocation(p, 1, "aNrm"); GLES20.glBindAttribLocation(p, 2, "aUV")
+        GLES20.glLinkProgram(p)
         val ok = IntArray(1); GLES20.glGetProgramiv(p, GLES20.GL_LINK_STATUS, ok, 0)
         if (ok[0] == 0) {
             android.util.Log.e("GardenGl", "program link failed: " + GLES20.glGetProgramInfoLog(p))
             GLES20.glDeleteProgram(p); return 0
         }
         return p
+    }
+    /** Programme « feuillage » (haie du Rush). Renvoie 0 s'il ne compile pas : la scène utilise alors le programme de base. */
+    private fun buildFoliageProgram(): Int {
+        val vs = """
+            uniform mat4 uMVP; uniform mat4 uModel; uniform vec2 uUvScale;
+            attribute vec3 aPos; attribute vec3 aNrm; attribute vec2 aUV;
+            varying vec3 vNrm; varying vec2 vUV; varying vec3 vWp; varying float vAo;
+            void main() {
+                gl_Position = uMVP * vec4(aPos, 1.0);
+                vWp = (uModel * vec4(aPos, 1.0)).xyz;
+                vAo = length(aNrm);
+                vNrm = normalize(mat3(uModel) * aNrm);
+                vUV = aUV * uUvScale;
+            }
+        """.trimIndent()
+        val fs = """
+            precision mediump float;
+            uniform sampler2D uTex; uniform vec4 uColor; uniform vec3 uLight; uniform vec2 uFog; uniform vec3 uFogColor; uniform vec3 uEye; uniform float uTime;
+            varying vec3 vNrm; varying vec2 vUV; varying vec3 vWp; varying float vAo;
+            void main() {
+                vec3 t = texture2D(uTex, vUV).rgb;
+                vec3 n = normalize(vNrm);
+                float w = clamp(dot(n, uLight) * 0.62 + 0.38, 0.0, 1.0);
+                vec3 c = t * uColor.rgb * mix(vec3(0.24, 0.40, 0.40), vec3(1.22, 1.18, 0.74), w * w);
+                float ao = mix(0.42, 1.0, clamp(vAo, 0.0, 1.0));
+                float low = mix(0.50, 1.0, smoothstep(0.0, 1.4, vWp.y));
+                float gust = sin(vWp.x * 0.9 + vWp.y * 0.6 - uTime * 1.4) * sin(vWp.x * 0.37 - uTime * 0.6);
+                c *= ao * low * (1.0 + 0.08 * gust);
+                c += vec3(0.34, 0.36, 0.10) * pow(max(n.y, 0.0), 3.0) * vAo * t.g;
+                float dist = length(vWp - uEye);
+                float f = clamp((dist - uFog.x) / (uFog.y - uFog.x), 0.0, 1.0);
+                gl_FragColor = vec4(mix(c, uFogColor, f), 1.0);
+            }
+        """.trimIndent()
+        val v = compile(GLES20.GL_VERTEX_SHADER, vs); val f = compile(GLES20.GL_FRAGMENT_SHADER, fs)
+        if (v == 0 || f == 0) return 0
+        return link(v, f)
     }
     /** Compile un shader ; renvoie 0 (et journalise l'erreur du pilote) en cas d'échec. */
     private fun compile(type: Int, src: String): Int {
