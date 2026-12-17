@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Réglages du piano et des instruments affichés sur l'écran (roue dentée) -->
+    <string name="piano_opt_title">Réglages du piano</string>
+    <string name="piano_opt_keyboard">Clavier</string>
+    <string name="piano_opt_rainbow">Arc-en-ciel</string>
+    <string name="piano_opt_classic">Classique</string>
+    <string name="piano_opt_size_portrait">Taille du clavier · téléphone debout</string>
+    <string name="piano_opt_size_landscape">Taille du clavier · téléphone couché</string>
+    <string name="piano_opt_rows">Rangées</string>
+    <string name="piano_opt_keys">Touches par rangée</string>
+    <string name="inst_opt_sound">Son</string>
+    <string name="inst_opt_sound_real">Vrai instrument</string>
+    <string name="inst_opt_sound_toy">Jouet</string>
+    <string name="inst_opt_settings">Réglages</string>
+</resources>

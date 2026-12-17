@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Réglages du piano et des instruments affichés sur l'écran (roue dentée) -->
+    <string name="piano_opt_title">Настройки пианино</string>
+    <string name="piano_opt_keyboard">Клавиатура</string>
+    <string name="piano_opt_rainbow">Радуга</string>
+    <string name="piano_opt_classic">Классика</string>
+    <string name="piano_opt_size_portrait">Размер · телефон вертикально</string>
+    <string name="piano_opt_size_landscape">Размер · телефон горизонтально</string>
+    <string name="piano_opt_rows">Ряды</string>
+    <string name="piano_opt_keys">Клавиш в ряду</string>
+    <string name="inst_opt_sound">Звук</string>
+    <string name="inst_opt_sound_real">Настоящий</string>
+    <string name="inst_opt_sound_toy">Игрушка</string>
+    <string name="inst_opt_settings">Настройки</string>
+</resources>

@@ -5,6 +5,7 @@ import android.media.AudioFormat
 import android.media.AudioTrack
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -13,6 +14,7 @@ import kotlin.math.PI
 import kotlin.math.exp
 import kotlin.math.min
 import kotlin.math.pow
+import kotlin.math.roundToInt
 import kotlin.math.sin
 import kotlin.random.Random
 
@@ -140,17 +142,30 @@ object SoundEngine {
         return data
     }
 
-    private val activeTracks = java.util.Collections.synchronizedSet(HashSet<AudioTrack>())
+    /** Plafond de voix synthétisées simultanées : au-delà, la plus ancienne est coupée. */
+    private const val MAX_SYNTH_VOICES = 24
 
-    /** Coupe tous les sons synthétisés en cours (app en arrière-plan). */
+    // Pistes en cours, de la plus ancienne à la plus récente (ordre d'insertion), avec la
+    // coroutine qui les porte : l'annuler libère la piste tout de suite. Accès sous verrou.
+    private val activeTracks = LinkedHashMap<AudioTrack, Job?>()
+
+    // Incrémenté à chaque stopAll : les sons différés (écho, strum) lancés avant ne partent plus.
+    @Volatile private var stopGeneration = 0
+
+    /**
+     * Coupe TOUS les sons en cours : synthèse, SFX et échantillons d'instruments / de kits
+     * (sortie d'un écran d'instrument, app en arrière-plan).
+     */
     fun stopAll() {
+        stopGeneration++
         synchronized(activeTracks) {
-            for (t in activeTracks.toList()) {
+            for (t in activeTracks.keys.toList()) {
                 try { t.pause() } catch (_: Exception) {}
                 try { t.flush() } catch (_: Exception) {}
             }
         }
         try { Sfx.stopAll() } catch (_: Exception) {}
+        try { SamplePool.stopAll() } catch (_: Exception) {}
     }
 
     /** Coupe tous les SFX synthétisés (ex. démo d'attract-mode derrière le tableau des scores). */
@@ -182,14 +197,25 @@ object SoundEngine {
             } catch (e: Exception) {
                 return@launch
             }
-            activeTracks.add(track)
+            val self = coroutineContext[Job]
+            synchronized(activeTracks) {
+                // plafond de voix : la plus ancienne est libérée (taper très vite n'épuise plus
+                // les pistes audio et ne sature plus le mixeur)
+                while (activeTracks.size >= MAX_SYNTH_VOICES) {
+                    val oldest = activeTracks.keys.first()
+                    val oldestJob = activeTracks.remove(oldest)
+                    try { oldest.pause() } catch (_: Exception) {}
+                    oldestJob?.cancel()   // → son bloc finally relâche la piste
+                }
+                activeTracks[track] = self
+            }
             try {
                 track.write(pcm, 0, pcm.size)
                 track.setVolume(volume)
                 track.play()
                 delay(durationMs.toLong() + 100)
             } finally {
-                activeTracks.remove(track)
+                synchronized(activeTracks) { activeTracks.remove(track) }
                 try { track.release() } catch (_: Exception) {}
             }
         }
@@ -198,18 +224,27 @@ object SoundEngine {
     private fun cached(key: String, builder: () -> ShortArray): ShortArray =
         pcmCache.getOrPut(key, builder)
 
+    /**
+     * Comme [play] avec un son mis en cache, mais la première synthèse (jusqu'à ~20 ms pour
+     * une note de piano) se fait hors du thread appelant : plus d'à-coup de l'écran.
+     */
+    private fun playCached(key: String, durationMs: Int, volume: Float, builder: () -> ShortArray) {
+        if (muted || appPaused) return
+        val ready = pcmCache[key]
+        if (ready != null) play(ready, durationMs, volume)
+        else scope.launch { play(cached(key, builder), durationMs, volume) }
+    }
+
     // ------------------------------------------------------------------
     // API publique
     // ------------------------------------------------------------------
 
     fun playTone(freq: Double, durationMs: Int = 700, volume: Float = 1f) {
-        val pcm = cached("p:$freq:$durationMs") { synthPiano(freq, durationMs) }
-        play(pcm, durationMs, volume)
+        playCached("p:$freq:$durationMs", durationMs, volume) { synthPiano(freq, durationMs) }
     }
 
     fun playXylo(freq: Double, durationMs: Int = 600, volume: Float = 1f) {
-        val pcm = cached("x:$freq:$durationMs") { synthXylo(freq, durationMs) }
-        play(pcm, durationMs, volume)
+        playCached("x:$freq:$durationMs", durationMs, volume) { synthXylo(freq, durationMs) }
     }
 
     fun playBuzzer(freqHz: Double, durationMs: Int, vibHz: Double, harsh: Double, volume: Float) {
@@ -728,23 +763,37 @@ object SoundEngine {
      */
     private fun synthGuitar(freq: Double, durationMs: Int, timbre: GuitarTimbre): ShortArray {
         val n = SAMPLE_RATE * durationMs / 1000
-        val p = (SAMPLE_RATE / freq).toInt().coerceAtLeast(2)
+        // La boucle ci-dessous sonne à SAMPLE_RATE / (p - 0,5) avec p ENTIER (le filtre moyenneur
+        // retire un demi-échantillon à la période). Avec p = partie entière, la note était trop
+        // haute : +17 cents au Mi4, +40 cents vers 1500 Hz, plus d'un demi-ton tout en haut du
+        // manche. On prend p au plus près, puis on relit la sortie au pas « ratio » (≈ 1) pour
+        // tomber pile sur [freq].
+        val p = (SAMPLE_RATE / freq + 0.5).roundToInt().coerceAtLeast(2)
+        val ratio = freq * (p - 0.5) / SAMPLE_RATE
+        val rawLen = (n * ratio).toInt() + 2
+        val raw = DoubleArray(rawLen)
         val buf = DoubleArray(p) { Random.nextDouble(-1.0, 1.0) }
-        val out = ShortArray(n)
         var idx = 0
         repeat(timbre.brightenPasses) {
             for (k in 0 until p) buf[k] = (buf[k] + buf[(k + 1) % p]) * 0.5
         }
         val dist = timbre.distortion
         val norm = if (dist > 1.0) kotlin.math.tanh(dist) else 1.0
-        for (i in 0 until n) {
+        for (i in 0 until rawLen) {
             val cur = buf[idx]
             var s = cur
             if (dist > 1.0) s = kotlin.math.tanh(s * dist) / norm
-            out[i] = (s * 0.5 * Short.MAX_VALUE).toInt().coerceIn(-32767, 32767).toShort()
+            raw[i] = s
             val nextIdx = (idx + 1) % p
             buf[idx] = (cur + buf[nextIdx]) * 0.5 * timbre.damping
             idx = nextIdx
+        }
+        val out = ShortArray(n)
+        for (i in 0 until n) {
+            val pos = i * ratio
+            val i0 = pos.toInt()
+            val s = raw[i0] + (raw[i0 + 1] - raw[i0]) * (pos - i0)   // interpolation linéaire
+            out[i] = (s * 0.5 * Short.MAX_VALUE).toInt().coerceIn(-32767, 32767).toShort()
         }
         return out
     }
@@ -755,22 +804,32 @@ object SoundEngine {
         durationMs: Int = 1300,
         volume: Float = 1f
     ) {
+        if (muted || appPaused) return
         val key = "g:$freq:$durationMs:${timbre.id}"
-        val pcm = cached(key) { synthGuitar(freq, durationMs, timbre) }
-        play(pcm, durationMs, volume)
-        if (timbre.echo) {
-            scope.launch {
-                delay(190); play(pcm, durationMs, volume * 0.5f)
-                delay(190); play(pcm, durationMs, volume * 0.28f)
+        val ready = pcmCache[key]
+        if (ready != null && !timbre.echo) {
+            play(ready, durationMs, volume)
+            return
+        }
+        val gen = stopGeneration
+        scope.launch {
+            // première synthèse de la note hors du thread appelant, puis écho éventuel
+            val pcm = ready ?: cached(key) { synthGuitar(freq, durationMs, timbre) }
+            play(pcm, durationMs, volume)
+            if (timbre.echo) {
+                delay(190); if (gen == stopGeneration) play(pcm, durationMs, volume * 0.5f)
+                delay(190); if (gen == stopGeneration) play(pcm, durationMs, volume * 0.28f)
             }
         }
     }
 
     /** Strum de guitare : joue les fréquences en séquence rapide (grave→aigu ou inverse). */
     fun playStrum(freqs: List<Double>, timbre: GuitarTimbre, goingDown: Boolean = true) {
+        val gen = stopGeneration
         scope.launch {
             val ordered = if (goingDown) freqs else freqs.reversed()
             for (freq in ordered) {
+                if (gen != stopGeneration) break
                 playGuitar(freq, timbre, 1200)
                 delay(28)
             }

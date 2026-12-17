@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Réglages du piano et des instruments affichés sur l'écran (roue dentée) -->
+    <string name="piano_opt_title">Impostazioni del piano</string>
+    <string name="piano_opt_keyboard">Tastiera</string>
+    <string name="piano_opt_rainbow">Arcobaleno</string>
+    <string name="piano_opt_classic">Classica</string>
+    <string name="piano_opt_size_portrait">Dimensioni · telefono in verticale</string>
+    <string name="piano_opt_size_landscape">Dimensioni · telefono in orizzontale</string>
+    <string name="piano_opt_rows">File</string>
+    <string name="piano_opt_keys">Tasti per fila</string>
+    <string name="inst_opt_sound">Suono</string>
+    <string name="inst_opt_sound_real">Strumento vero</string>
+    <string name="inst_opt_sound_toy">Giocattolo</string>
+    <string name="inst_opt_settings">Impostazioni</string>
+</resources>

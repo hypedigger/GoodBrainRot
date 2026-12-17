@@ -26,6 +26,8 @@ object Settings {
     val useContentPhotos = mutableStateOf(true)
     // Sons d'instruments : true = échantillons réalistes (si présents), false = synthèse
     val realisticInstruments = mutableStateOf(true)
+    // Piano : clavier classique (touches blanches et noires) plutôt qu'arc-en-ciel — mémorisé
+    val pianoClassic = mutableStateOf(false)
 
     // Volumes du shmup Crimson Sky (0..1) : musique / tirs / explosions / objets ramassés
     val musicVolume = mutableFloatStateOf(0.85f)
@@ -109,6 +111,7 @@ object Settings {
         sayAnimalName.value = sp.getBoolean("say_animal_name", true)
         useContentPhotos.value = sp.getBoolean("use_content_photos", true)
         realisticInstruments.value = sp.getBoolean("realistic_instruments", true)
+        pianoClassic.value = sp.getBoolean("piano_classic", false)
         musicVolume.floatValue = sp.getFloat("vol_music", 0.85f)
         shotVolume.floatValue = sp.getFloat("vol_shot", 0.85f)
         explosionVolume.floatValue = sp.getFloat("vol_explosion", 0.85f)
@@ -219,6 +222,11 @@ object Settings {
     }
     fun setEnemyEntryVuln(v: Float) {
         enemyEntryVuln.floatValue = v; sp.edit().putFloat("enemy_entry_vuln", v).apply()
+    }
+
+    fun setPianoClassic(value: Boolean) {
+        pianoClassic.value = value
+        sp.edit().putBoolean("piano_classic", value).apply()
     }
 
     fun setPianoRowsPortrait(value: Int) {

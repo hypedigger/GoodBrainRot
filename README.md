@@ -8,8 +8,8 @@ Instruments, picture quizzes, mini-games and drawing, wrapped in a colorful hub 
 
 ## Activities
 
-- 🎵 **Music** — piano, xylophone, guitar, and two MPC-style pads (hip-hop / electro, Sonic Pi CC0 drum kits), all playable by tiny fingers.
-- 🖼️ **Recognize** — guess the animal (~200 of them), vehicle or dinosaur from a photo, plus 24 hand-drawn flags and 18 jobs; names in FR/EN/IT/ES/RU from Wikidata, photos from Wikipedia/Commons (fully credited in [`CREDITS-ASSETS.md`](CREDITS-ASSETS.md)).
+- 🎵 **Music** — piano (candy-coloured or classic keyboard, rows and keys adjustable), xylophone, guitar, and two MPC-style pads (hip-hop / electro, Sonic Pi CC0 drum kits), all playable by tiny fingers; outside baby mode a gear on each instrument opens its settings right on the screen.
+- 🖼️ **Recognize** — guess the animal (~230 of them), vehicle or dinosaur from a photo, plus 24 hand-drawn flags and 18 jobs; names in FR/EN/IT/ES/RU checked by hand and ordered from the most familiar to the most exotic, photos from Wikipedia/Commons (fully credited in [`CREDITS-ASSETS.md`](CREDITS-ASSETS.md)).
 - 🔤 **Guess** — letters, numbers, colors, shapes, counting.
 - 👂 **Listen** — animal cries, vehicle sounds and "which instrument is playing?" quizzes; every quiz has a spaced-repetition review mode.
 - 🎮 **Games** — bubble popping, star rain, a cute shmup (squadron waves, bosses that cycle through several bullet patterns, score attack and boss rush), a 3D arcade racer (8-car races with live positions, time trial with bronze/silver/gold medals, mirror and turbo variants, cup boss duel, risk-or-calm forks, podium and championship points over five 4-race cups, slipstream, coin wallet with unlockable rides, paints and boost trails, driver ranks, three missions per circuit, cup-end surprise chest and a 71-sticker album, 20 circuits each with its own twist and its own mid-race set piece (giant T-Rex, leaping whale, UFO, lava rain…), a real finish line with crowd and grandstands, tap-to-burn boost gauge, rocket start, themed spring pads with mid-air spins, per-ride stats, slow-motion on big hits, takedowns and revenge on rival racers, bounce chains on traffic, item boxes with bombs/laser/flamethrower/magnet/shield, hand-designed road patterns, ghost racer, 2-player split screen), a zen gardener — plus a trophy wall gathering stars and dated records.
@@ -30,12 +30,14 @@ gradlew.bat assembleDebug
 Content is **data-driven**: `app/src/main/assets/content/*.json` + images per category.
 Optional content scripts (PowerShell):
 
-- `scripts/fetch_content.ps1` — refresh Wikidata names and Wikipedia images (`-Rank` orders animals by popularity).
+- `scripts/fetch_content.ps1` — fetch Wikidata names and Wikipedia images for new entries.
+- `scripts/curate_animals.py`, `scripts/curate_vehicles_dinos.py` — the hand-checked names and display order (run after a fetch; they overwrite Wikidata labels).
+- `scripts/normalize_sounds.py` — bring every animal and vehicle sound to the same loudness, with clean fades (needs ffmpeg, path given in the `FFMPEG` environment variable).
 - `scripts/fetch_samples.ps1` — download the CC0 MPC drum samples.
 - `tools/content-admin/serve.ps1` — local web admin to spot missing images/translations.
 - `scripts/smoke_test.ps1` — installs the debug APK on an emulator/device, opens every hub and every activity, and fails if anything crashed.
 
-A few animal-cry sounds of the author's personal build are not redistributable and are therefore **not** in this repository — the app falls back to text-to-speech; see [`CREDITS.md`](CREDITS.md).
+A few animal-cry sounds of the author's personal build are not redistributable and are therefore **not** in this repository — those animals are simply left out of the sound board and the sound quiz; see [`CREDITS.md`](CREDITS.md).
 
 ## Licenses & credits
 

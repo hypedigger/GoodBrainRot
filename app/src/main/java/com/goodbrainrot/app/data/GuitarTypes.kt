@@ -42,7 +42,8 @@ object GuitarTypes {
         GuitarType("metal", R.string.guitar_metal, "🔥", GuitarTimbre.METAL, 35, GTR, "electric", 0xFF2A1518),
         GuitarType("psyche", R.string.guitar_psyche, "🌈", GuitarTimbre.PSYCHE, 40, GTR, "electric", 0xFF5A2B5A),
         GuitarType("ukulele", R.string.guitar_ukulele, "🌺", GuitarTimbre.UKULELE, 60, listOf(4, 3, 5), "nylon", 0xFF9A7B4A),
-        GuitarType("bass", R.string.guitar_bass, "🎻", GuitarTimbre.BASS, 28, listOf(5, 5, 5), "bass", 0xFF1E2A2A)
+        // basse = guitare basse : même pictogramme que la guitare (le violon était faux)
+        GuitarType("bass", R.string.guitar_bass, "🎸", GuitarTimbre.BASS, 28, listOf(5, 5, 5), "bass", 0xFF1E2A2A)
     )
 
     fun byIndex(i: Int): GuitarType = ALL[i.coerceIn(0, ALL.size - 1)]

@@ -1,5 +1,6 @@
 package com.goodbrainrot.app.ui
 
+import com.goodbrainrot.app.R
 import android.content.Context
 import android.hardware.Sensor
 import android.hardware.SensorEvent
@@ -9,21 +10,24 @@ import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutLinearInEasing
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
@@ -33,10 +37,12 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.PointerId
@@ -46,13 +52,18 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Text
 import com.goodbrainrot.app.Haptics
 import com.goodbrainrot.app.Settings
 import com.goodbrainrot.app.audio.Instruments
 import com.goodbrainrot.app.audio.SoundEngine
 import com.goodbrainrot.app.data.GuitarTypes
-import kotlin.math.abs
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.cancelChildren
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import kotlin.math.pow
 import kotlin.math.sqrt
 
@@ -75,20 +86,41 @@ fun GuitarScreen(onBack: () -> Unit) {
     val openFreqs = remember(type.id, strings) { type.stringFrequencies(strings) }
     val pressed = remember { mutableStateOf(emptySet<Int>()) }
     val realistic by Settings.realisticInstruments
+    val scope = rememberCoroutineScope()
 
     val sampleSet = remember(type.sampleSet) { Instruments.guitarSet(type.sampleSet) }
-    LaunchedEffect(type.sampleSet) { sampleSet.preload(context) }
+    // Les échantillons sont chargés AVANT d'autoriser le jeu : sinon les premières notes sortaient
+    // en synthèse, puis le timbre changeait d'un coup une fois le décodage terminé.
+    val samplesReady = remember(type.sampleSet) { mutableStateOf(sampleSet.isReady) }
+    LaunchedEffect(type.sampleSet) {
+        withContext(Dispatchers.IO) { sampleSet.preload(context) }
+        var waited = 0
+        while (!sampleSet.isReady && waited < 4000) {   // borné : au pire on joue quand même
+            delay(40)
+            waited += 40
+        }
+        samplesReady.value = true
+    }
+    val loading = realistic && !samplesReady.value
+
+    // Notes coupées en quittant l'écran ou l'app (les échantillons durent jusqu'à 18 s).
+    StopInstrumentSoundsOnLeave { scope.coroutineContext.cancelChildren() }
 
     fun freqAt(fretRow: Int, stringCol: Int): Double =
         openFreqs[stringCol] * 2.0.pow(fretRow / 12.0)
 
     fun pluck(freq: Double) {
-        if (!(realistic && sampleSet.play(freq))) SoundEngine.playGuitar(freq, type.timbre)
-    }
-
-    fun strum(fretRow: Int, goingDown: Boolean) {
-        val freqs = (0 until strings).map { col -> freqAt(fretRow, col) }
-        SoundEngine.playStrum(freqs, type.timbre, goingDown)
+        if (realistic && sampleSet.play(freq)) {
+            // l'écho du style psyché s'applique aussi aux échantillons (comme en synthèse)
+            if (type.timbre.echo) {
+                scope.launch {
+                    delay(190); sampleSet.play(freq, 0.5f)
+                    delay(190); sampleSet.play(freq, 0.28f)
+                }
+            }
+        } else {
+            SoundEngine.playGuitar(freq, type.timbre)
+        }
     }
 
     val neck = Color(type.neckColor)
@@ -127,111 +159,170 @@ fun GuitarScreen(onBack: () -> Unit) {
         }
     }
 
-    Column(modifier = Modifier.fillMaxSize().background(Color(0xFF1A140F))) {
-        Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            BackButton(onBack = onBack)
-            Row(
-                modifier = Modifier
-                    .weight(1f)
-                    .horizontalScroll(rememberScrollState())
-                    .padding(end = 8.dp),
-                horizontalArrangement = Arrangement.spacedBy(6.dp)
-            ) {
-                GuitarTypes.ALL.forEachIndexed { i, gt ->
-                    val sel = i == typeIndex
-                    Box(
-                        modifier = Modifier
-                            .clip(RoundedCornerShape(16.dp))
-                            .background(if (sel) Color(0xFFE8A0C0) else Color(0x33FFFFFF))
-                            .clickableNoRipple { Settings.setGuitarTypeIndex(i) }
-                            .padding(horizontal = 12.dp, vertical = 8.dp)
+    val babyMode by Settings.babyMode
+    var showOptions by remember { mutableStateOf(false) }
+
+    Box(modifier = Modifier.fillMaxSize()) {
+        Column(modifier = Modifier.fillMaxSize().background(Color(0xFF1A140F))) {
+            Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                BackButton(onBack = { SoundEngine.stopAll(); onBack() })
+                // Rangée de styles défilante : pastilles de 48 dp de haut (cible tactile), libellés
+                // jamais tronqués, et un fondu sur les bords pour montrer qu'il y a une suite.
+                // le style choisi doit être visible en arrivant (ex. Basse, tout au bout de la rangée)
+                val chips = rememberLazyListState(
+                    initialFirstVisibleItemIndex = typeIndex.coerceIn(0, GuitarTypes.ALL.size - 1)
+                )
+                Box(modifier = Modifier.weight(1f)) {
+                    LazyRow(
+                        state = chips,
+                        modifier = Modifier.fillMaxWidth(),
+                        contentPadding = PaddingValues(end = 8.dp),
+                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                        verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Text(
-                            text = gt.emoji + " " + stringResource(gt.labelRes),
-                            color = if (sel) Color.White else Color(0xFFF0E6DA),
-                            fontWeight = if (sel) FontWeight.Bold else FontWeight.Normal,
-                            fontSize = 14.sp
+                        itemsIndexed(GuitarTypes.ALL) { i, gt ->
+                            val sel = i == typeIndex
+                            Box(
+                                modifier = Modifier
+                                    .heightIn(min = 48.dp)
+                                    .clip(RoundedCornerShape(16.dp))
+                                    .background(if (sel) Color(0xFFE8A0C0) else Color(0x33FFFFFF))
+                                    .clickableNoRipple { Settings.setGuitarTypeIndex(i) }
+                                    .padding(horizontal = 14.dp),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Text(
+                                    text = gt.emoji + " " + stringResource(gt.labelRes),
+                                    color = if (sel) Color.White else Color(0xFFF0E6DA),
+                                    fontWeight = if (sel) FontWeight.Bold else FontWeight.Normal,
+                                    fontSize = 15.sp,
+                                    maxLines = 1,
+                                    softWrap = false
+                                )
+                            }
+                        }
+                    }
+                    if (chips.canScrollBackward) {
+                        Box(
+                            modifier = Modifier
+                                .align(Alignment.CenterStart)
+                                .width(24.dp)
+                                .height(48.dp)
+                                .background(Brush.horizontalGradient(listOf(Color(0xFF1A140F), Color(0x001A140F))))
                         )
+                    }
+                    if (chips.canScrollForward) {
+                        Box(
+                            modifier = Modifier
+                                .align(Alignment.CenterEnd)
+                                .width(24.dp)
+                                .height(48.dp)
+                                .background(Brush.horizontalGradient(listOf(Color(0x001A140F), Color(0xFF1A140F))))
+                        )
+                    }
+                }
+                if (!babyMode) {
+                    GlassIconButton(R.drawable.ic_gear, stringResource(R.string.inst_opt_settings)) { showOptions = !showOptions }
+                }
+            }
+
+            // Manche : largeur limitée et centrée pour ressembler à un vrai manche
+            Box(
+                modifier = Modifier.fillMaxSize().padding(8.dp),
+                contentAlignment = Alignment.Center
+            ) {
+                Box(
+                    modifier = Modifier
+                        .fillMaxHeight()
+                        .fillMaxWidth(0.72f)
+                        .clip(RoundedCornerShape(14.dp))
+                        .background(neck)
+                        .pointerInput(strings, frets, type.id) {
+                            val pointerToCell = HashMap<PointerId, Int>()
+                            fun cellAt(x: Float, y: Float): Pair<Int, Int> {
+                                val col = (x / size.width * strings).toInt().coerceIn(0, strings - 1)
+                                val row = (y / size.height * frets).toInt().coerceIn(0, frets - 1)
+                                return row to col
+                            }
+                            awaitPointerEventScope {
+                                while (true) {
+                                    val event = awaitPointerEvent()
+                                    // échantillons pas encore prêts : on attend (voir samplesReady)
+                                    if (realistic && !samplesReady.value) continue
+                                    for (change in event.changes) {
+                                        if (change.pressed) {
+                                            val (row, col) = cellAt(change.position.x, change.position.y)
+                                            val id = row * strings + col
+                                            val prev = pointerToCell[change.id]
+                                            if (prev != id) {
+                                                pointerToCell[change.id] = id
+                                                // Strum = le doigt balaie les cordes (elles sont verticales, donc
+                                                // geste horizontal) : chaque corde traversée sonne, y compris celles
+                                                // sautées entre deux événements d'un geste rapide, avec le même son
+                                                // que les notes simples. (Avant : un glissement vertical rapide, le
+                                                // long d'UNE corde, lançait à chaque image un accord synthétique.)
+                                                val prevCol = if (prev != null) prev % strings else col
+                                                val step = if (col >= prevCol) 1 else -1
+                                                var c = if (prevCol != col) prevCol + step else col
+                                                while (true) {
+                                                    pluck(freqAt(row, c))
+                                                    if (c == col) break
+                                                    c += step
+                                                }
+                                                Haptics.tap(context)
+                                            }
+                                        } else {
+                                            pointerToCell.remove(change.id)
+                                        }
+                                    }
+                                    pressed.value = pointerToCell.values.toSet()
+                                }
+                            }
+                        }
+                ) {
+                    if (smashing) {
+                        NeckShards(neck = neck, token = smashToken)
+                    } else {
+                        Column(modifier = Modifier.fillMaxSize()) {
+                            for (fretRow in 0 until frets) {
+                                Row(
+                                    modifier = Modifier.fillMaxWidth().weight(1f)
+                                ) {
+                                    for (stringCol in 0 until strings) {
+                                        val id = fretRow * strings + stringCol
+                                        val on = id in pressed.value
+                                        FretCell(
+                                            stringCol = stringCol,
+                                            strings = strings,
+                                            on = on,
+                                            showMarker = stringCol == strings / 2 &&
+                                                (fretRow in FRET_MARKERS || fretRow == DOUBLE_MARKER),
+                                            nutRow = fretRow == 0,
+                                            modifier = Modifier.weight(1f).fillMaxHeight()
+                                        )
+                                    }
+                                }
+                            }
+                        }
+                    }
+                    if (loading) {
+                        // court état de chargement des échantillons : manche assombri et inactif
+                        Box(
+                            modifier = Modifier.fillMaxSize().background(Color(0x99000000)),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            CircularProgressIndicator(color = Color(0xFFF0E6DA))
+                        }
                     }
                 }
             }
         }
-
-        // Manche : largeur limitée et centrée pour ressembler à un vrai manche
-        Box(
-            modifier = Modifier.fillMaxSize().padding(8.dp),
-            contentAlignment = Alignment.Center
-        ) {
-            Box(
-                modifier = Modifier
-                    .fillMaxHeight()
-                    .fillMaxWidth(0.72f)
-                    .clip(RoundedCornerShape(14.dp))
-                    .background(neck)
-                    .pointerInput(strings, frets, type.id) {
-                        val pointerToCell = HashMap<PointerId, Int>()
-                        val pointerPrevY = HashMap<PointerId, Float>()
-                        val strumThresholdPx = 52f
-                        fun cellAt(x: Float, y: Float): Pair<Int, Int> {
-                            val col = (x / size.width * strings).toInt().coerceIn(0, strings - 1)
-                            val row = (y / size.height * frets).toInt().coerceIn(0, frets - 1)
-                            return row to col
-                        }
-                        awaitPointerEventScope {
-                            while (true) {
-                                val event = awaitPointerEvent()
-                                for (change in event.changes) {
-                                    if (change.pressed) {
-                                        val (row, col) = cellAt(change.position.x, change.position.y)
-                                        val id = row * strings + col
-                                        val prevY = pointerPrevY[change.id]
-                                        val dy = if (prevY != null) change.position.y - prevY else 0f
-                                        pointerPrevY[change.id] = change.position.y
-                                        if (prevY != null && abs(dy) > strumThresholdPx) {
-                                            // Strum : glissement vertical rapide → arpège
-                                            strum(row, dy > 0)
-                                            Haptics.tap(context)
-                                            pointerToCell[change.id] = id
-                                        } else if (pointerToCell[change.id] != id) {
-                                            pointerToCell[change.id] = id
-                                            pluck(freqAt(row, col))
-                                            Haptics.tap(context)
-                                        }
-                                    } else {
-                                        pointerToCell.remove(change.id)
-                                        pointerPrevY.remove(change.id)
-                                    }
-                                }
-                                pressed.value = pointerToCell.values.toSet()
-                            }
-                        }
-                    }
-            ) {
-                if (smashing) {
-                    NeckShards(neck = neck, token = smashToken)
-                } else {
-                    Column(modifier = Modifier.fillMaxSize()) {
-                        for (fretRow in 0 until frets) {
-                            Row(
-                                modifier = Modifier.fillMaxWidth().weight(1f)
-                            ) {
-                                for (stringCol in 0 until strings) {
-                                    val id = fretRow * strings + stringCol
-                                    val on = id in pressed.value
-                                    FretCell(
-                                        stringCol = stringCol,
-                                        strings = strings,
-                                        on = on,
-                                        showMarker = stringCol == strings / 2 &&
-                                            (fretRow in FRET_MARKERS || fretRow == DOUBLE_MARKER),
-                                        nutRow = fretRow == 0,
-                                        modifier = Modifier.weight(1f).fillMaxHeight()
-                                    )
-                                }
-                            }
-                        }
-                    }
-                }
+        // réglages sur l'écran (hors mode bébé) : cordes, frettes, son réel ou jouet
+        InstrumentOptionsOverlay(visible = showOptions && !babyMode, onDismiss = { showOptions = false }) { m ->
+            OptPanel(modifier = m, title = stringResource(R.string.activity_guitar), onClose = { showOptions = false }) {
+                OptCounter(stringResource(R.string.guitar_strings_label), strings, 4..6) { Settings.setGuitarStrings(it) }
+                OptCounter(stringResource(R.string.guitar_frets_label), frets, 6..20) { Settings.setGuitarFrets(it) }
+                OptSoundChoice()
             }
         }
     }

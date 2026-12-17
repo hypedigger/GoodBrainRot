@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Réglages du piano et des instruments affichés sur l'écran (roue dentée) -->
+    <string name="piano_opt_title">Ajustes del piano</string>
+    <string name="piano_opt_keyboard">Teclado</string>
+    <string name="piano_opt_rainbow">Arcoíris</string>
+    <string name="piano_opt_classic">Clásico</string>
+    <string name="piano_opt_size_portrait">Tamaño · móvil en vertical</string>
+    <string name="piano_opt_size_landscape">Tamaño · móvil en horizontal</string>
+    <string name="piano_opt_rows">Filas</string>
+    <string name="piano_opt_keys">Teclas por fila</string>
+    <string name="inst_opt_sound">Sonido</string>
+    <string name="inst_opt_sound_real">Instrumento real</string>
+    <string name="inst_opt_sound_toy">Juguete</string>
+    <string name="inst_opt_settings">Ajustes</string>
+</resources>
