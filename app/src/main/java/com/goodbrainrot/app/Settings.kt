@@ -17,15 +17,58 @@ object Settings {
     private var initialized = false
 
     val babyMode = mutableStateOf(false)
-    val pianoRowsPortrait = mutableIntStateOf(2)
-    val pianoKeysPerRowPortrait = mutableIntStateOf(8)
-    val pianoRowsLandscape = mutableIntStateOf(1)
-    val pianoKeysPerRowLandscape = mutableIntStateOf(15)
+
+    /**
+     * Réglages propres à UN clavier du piano (arc-en-ciel ou classique) : chacun garde sa taille
+     * et son propre son, et les retrouve quand on revient dessus.
+     */
+    class PianoKeyboard internal constructor(private val key: String, private val realByDefault: Boolean) {
+        val rowsPortrait = mutableIntStateOf(2)
+        val keysPortrait = mutableIntStateOf(8)
+        val rowsLandscape = mutableIntStateOf(1)
+        val keysLandscape = mutableIntStateOf(15)
+        /** true = vrai piano enregistré, false = piano jouet synthétisé. */
+        val realSound = mutableStateOf(realByDefault)
+
+        fun rows(landscape: Boolean) = if (landscape) rowsLandscape else rowsPortrait
+        fun keys(landscape: Boolean) = if (landscape) keysLandscape else keysPortrait
+
+        internal fun load() {
+            // première ouverture après la mise à jour : chaque clavier part de l'ancienne taille commune
+            rowsPortrait.intValue = sp.getInt("${key}_rows_portrait", sp.getInt("piano_rows_portrait", 2))
+            keysPortrait.intValue = sp.getInt("${key}_keys_portrait", sp.getInt("piano_keys_portrait", 8))
+            rowsLandscape.intValue = sp.getInt("${key}_rows_landscape", sp.getInt("piano_rows_landscape", 1))
+            keysLandscape.intValue = sp.getInt("${key}_keys_landscape", sp.getInt("piano_keys_landscape", 15))
+            realSound.value = sp.getBoolean("${key}_real_sound", realByDefault)
+        }
+
+        fun setRows(landscape: Boolean, value: Int) {
+            rows(landscape).intValue = value
+            sp.edit().putInt("${key}_rows_" + (if (landscape) "landscape" else "portrait"), value).apply()
+        }
+
+        fun setKeys(landscape: Boolean, value: Int) {
+            keys(landscape).intValue = value
+            sp.edit().putInt("${key}_keys_" + (if (landscape) "landscape" else "portrait"), value).apply()
+        }
+
+        fun setRealSound(value: Boolean) {
+            realSound.value = value
+            sp.edit().putBoolean("${key}_real_sound", value).apply()
+        }
+    }
+
+    // Clavier arc-en-ciel : piano jouet par défaut ; clavier classique : vrai piano par défaut
+    val pianoRainbowKeyboard = PianoKeyboard("piano_rainbow", realByDefault = false)
+    val pianoClassicKeyboard = PianoKeyboard("piano_classic_kb", realByDefault = true)
+    fun pianoKeyboard(classic: Boolean): PianoKeyboard = if (classic) pianoClassicKeyboard else pianoRainbowKeyboard
     val sayAnimalName = mutableStateOf(true)
     // Affichage des animaux/contenus : true = photo, false = emoji/dessin
     val useContentPhotos = mutableStateOf(true)
-    // Sons d'instruments : true = échantillons réalistes (si présents), false = synthèse
+    // Son de la guitare : true = échantillons réalistes (si présents), false = synthèse
     val realisticInstruments = mutableStateOf(true)
+    // Xylophone : true = lames en bois et son enregistré, false = lames colorées et son jouet — mémorisé
+    val xylophoneReal = mutableStateOf(true)
     // Piano : clavier classique (touches blanches et noires) plutôt qu'arc-en-ciel — mémorisé
     val pianoClassic = mutableStateOf(false)
 
@@ -104,13 +147,12 @@ object Settings {
         initialized = true
         sp = context.applicationContext.getSharedPreferences("goodbrainrot", Context.MODE_PRIVATE)
         babyMode.value = sp.getBoolean("baby_mode", false)
-        pianoRowsPortrait.intValue = sp.getInt("piano_rows_portrait", 2)
-        pianoKeysPerRowPortrait.intValue = sp.getInt("piano_keys_portrait", 8)
-        pianoRowsLandscape.intValue = sp.getInt("piano_rows_landscape", 1)
-        pianoKeysPerRowLandscape.intValue = sp.getInt("piano_keys_landscape", 15)
+        pianoRainbowKeyboard.load()
+        pianoClassicKeyboard.load()
         sayAnimalName.value = sp.getBoolean("say_animal_name", true)
         useContentPhotos.value = sp.getBoolean("use_content_photos", true)
         realisticInstruments.value = sp.getBoolean("realistic_instruments", true)
+        xylophoneReal.value = sp.getBoolean("xylophone_real", realisticInstruments.value)
         pianoClassic.value = sp.getBoolean("piano_classic", false)
         musicVolume.floatValue = sp.getFloat("vol_music", 0.85f)
         shotVolume.floatValue = sp.getFloat("vol_shot", 0.85f)
@@ -229,24 +271,9 @@ object Settings {
         sp.edit().putBoolean("piano_classic", value).apply()
     }
 
-    fun setPianoRowsPortrait(value: Int) {
-        pianoRowsPortrait.intValue = value
-        sp.edit().putInt("piano_rows_portrait", value).apply()
-    }
-
-    fun setPianoKeysPerRowPortrait(value: Int) {
-        pianoKeysPerRowPortrait.intValue = value
-        sp.edit().putInt("piano_keys_portrait", value).apply()
-    }
-
-    fun setPianoRowsLandscape(value: Int) {
-        pianoRowsLandscape.intValue = value
-        sp.edit().putInt("piano_rows_landscape", value).apply()
-    }
-
-    fun setPianoKeysPerRowLandscape(value: Int) {
-        pianoKeysPerRowLandscape.intValue = value
-        sp.edit().putInt("piano_keys_landscape", value).apply()
+    fun setXylophoneReal(value: Boolean) {
+        xylophoneReal.value = value
+        sp.edit().putBoolean("xylophone_real", value).apply()
     }
 
     fun setSayAnimalName(value: Boolean) {

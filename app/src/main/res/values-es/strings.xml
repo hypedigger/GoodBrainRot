@@ -127,7 +127,6 @@
     <string name="quiz_auto_difficulty_label">Dificultad automática (según el nivel)</string>
     <string name="level_up_label">¡Nivel %1$d!</string>
     <string name="tab_quiz">Quiz</string>
-    <string name="tab_instruments">Instrumentos</string>
     <string name="tab_parents">Padres</string>
     <string name="display_photo">Animales: fotos</string>
     <string name="display_emoji">Animales: emoji/iconos</string>
@@ -186,7 +185,6 @@
     <string name="baby_sheep">cordero</string>
     <string name="baby_duck">patito</string>
     <string name="baby_frog">renacuajo</string>
-    <string name="animal_sounds_say_name_label">Decir también el nombre del animal</string>
     <string name="back">Atrás</string>
 
     <string name="color_red">Rojo</string>

@@ -54,8 +54,6 @@ private data class TabSpec(val key: String, val labelRes: Int)
 
 private val TABS = listOf(
     TabSpec(OptionsTab.GENERAL, R.string.tab_general),
-    TabSpec(OptionsTab.PIANO, R.string.tab_instruments),
-    TabSpec(OptionsTab.SOUNDS, R.string.activity_animal_sounds),
     TabSpec(OptionsTab.QUIZ, R.string.tab_quiz),
     TabSpec(OptionsTab.ARCADE, R.string.tab_arcade)
 )
@@ -107,8 +105,6 @@ fun OptionsScreen(initialTab: String, onBack: () -> Unit) {
         ) {
             when (TABS[selectedTab].key) {
                 OptionsTab.GENERAL -> GeneralTab()
-                OptionsTab.PIANO -> PianoTab()
-                OptionsTab.SOUNDS -> SoundsTab()
                 OptionsTab.QUIZ -> QuizTab()
                 OptionsTab.ARCADE -> ArcadeTab()
             }
@@ -201,52 +197,6 @@ private fun GeneralTab() {
         modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp),
         textAlign = androidx.compose.ui.text.style.TextAlign.Center
     )
-}
-
-@Composable
-private fun PianoTab() {
-    // Les mêmes panneaux que sur l'écran du piano (roue dentée) : clavier, taille téléphone debout, son…
-    PianoOptionsPanel(landscape = false, modifier = Modifier.fillMaxWidth())
-    Spacer(modifier = Modifier.height(14.dp))
-    // … puis la taille du clavier quand le téléphone est couché
-    PianoOptionsPanel(landscape = true, modifier = Modifier.fillMaxWidth(), sizeOnly = true)
-
-    Spacer(modifier = Modifier.height(16.dp))
-    HorizontalDivider()
-    Spacer(modifier = Modifier.height(16.dp))
-
-    IconHeader(R.drawable.ic_guitar, stringResource(R.string.activity_guitar))
-    Stepper(
-        label = stringResource(R.string.guitar_strings_label),
-        value = Settings.guitarStrings.intValue,
-        range = 4..6,
-        onChange = { Settings.setGuitarStrings(it) }
-    )
-    Stepper(
-        label = stringResource(R.string.guitar_frets_label),
-        value = Settings.guitarFrets.intValue,
-        range = 6..20,
-        onChange = { Settings.setGuitarFrets(it) }
-    )
-}
-
-@Composable
-private fun SoundsTab() {
-    val sayName by Settings.sayAnimalName
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
-        modifier = Modifier.fillMaxWidth()
-    ) {
-        Switch(
-            checked = sayName,
-            onCheckedChange = { Settings.setSayAnimalName(it) }
-        )
-        Text(
-            text = stringResource(R.string.animal_sounds_say_name_label),
-            fontSize = 18.sp,
-            modifier = Modifier.padding(start = 12.dp)
-        )
-    }
 }
 
 /** Réglages communs à tous les quiz : affichage, choix, longueur de série, points. */

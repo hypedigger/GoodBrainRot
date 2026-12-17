@@ -127,7 +127,6 @@
     <string name="quiz_auto_difficulty_label">Автосложность (по уровню)</string>
     <string name="level_up_label">Уровень %1$d!</string>
     <string name="tab_quiz">Квиз</string>
-    <string name="tab_instruments">Инструменты</string>
     <string name="tab_parents">Родители</string>
     <string name="display_photo">Животные: фото</string>
     <string name="display_emoji">Животные: эмодзи/иконки</string>
@@ -186,7 +185,6 @@
     <string name="baby_sheep">ягнёнок</string>
     <string name="baby_duck">утёнок</string>
     <string name="baby_frog">головастик</string>
-    <string name="animal_sounds_say_name_label">Также произносить название животного</string>
     <string name="back">Назад</string>
 
     <string name="color_red">Красный</string>

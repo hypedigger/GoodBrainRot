@@ -19,7 +19,6 @@
     <string name="shmup_level_short">LIV.</string>
     <string name="shmup_demo">DEMO</string>
     <string name="shmup_select">SELEZIONA</string>
-    <string name="shmup_ship_hint">Tocca una nave per vedere la sua arma</string>
     <string name="shmup_ship_bee">APE</string>
     <string name="shmup_ship_vulcan_sub">equilibrato · tiro dritto</string>
     <string name="shmup_ship_spread_sub">ampio · copre tutto</string>

@@ -322,7 +322,7 @@ fun GuitarScreen(onBack: () -> Unit) {
             OptPanel(modifier = m, title = stringResource(R.string.activity_guitar), onClose = { showOptions = false }) {
                 OptCounter(stringResource(R.string.guitar_strings_label), strings, 4..6) { Settings.setGuitarStrings(it) }
                 OptCounter(stringResource(R.string.guitar_frets_label), frets, 6..20) { Settings.setGuitarFrets(it) }
-                OptSoundChoice()
+                OptSoundChoice(real = realistic) { Settings.setRealisticInstruments(it) }
             }
         }
     }

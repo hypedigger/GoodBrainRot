@@ -12,6 +12,7 @@ import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -54,6 +55,8 @@ fun AnimalSoundsScreen(onBack: () -> Unit) {
     Column(modifier = Modifier.fillMaxSize()) {
         Box(modifier = Modifier.fillMaxWidth()) {
             BackButton(onBack = onBack)
+            // dire ou non le nom après le son : réglable ici, sans passer par les options
+            SayNameToggle(Modifier.align(Alignment.CenterEnd))
         }
         SoundGrid(count = tiles.size, aspect = 0.95f) { index, tileModifier ->
             val animal = Animals.byKey(tiles[index]) ?: return@SoundGrid

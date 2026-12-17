@@ -45,6 +45,8 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.FilterQuality
@@ -5097,7 +5099,8 @@ private fun GameOverOverlay(credits: Int, onContinue: () -> Unit, onQuit: () -> 
 @Composable
 private fun ShipSelect(startLevel: Int, onLevel: (Int) -> Unit, sprites: ShSprites, logo: ImageBitmap?,
                        onPick: (ShShip) -> Unit, onBack: () -> Unit, showLevels: Boolean = true) {
-    var selected by remember { mutableStateOf<ShShip?>(null) }
+    // le premier vaisseau est choisi d'emblée : sa démo est visible dès l'arrivée sur l'écran
+    var selected by remember { mutableStateOf(ShShip.values().first()) }
     Box(modifier = Modifier.fillMaxSize().background(Color(0xFF07060F))) {
         MenuBackdrop()
         Column(
@@ -5152,28 +5155,33 @@ private fun ShipSelect(startLevel: Int, onLevel: (Int) -> Unit, sprites: ShSprit
                 ShipButton(sh, selected == sh) { SoundEngine.playUi(); selected = sh }
             }
             val s = selected
-            if (s != null) {
-                Spacer(Modifier.height(10.dp))
-                // Vraie démo du jeu avec le vaisseau choisi (vrais projectiles), remplit le bas de l'écran
-                Box(
-                    modifier = Modifier.weight(1f).fillMaxWidth()
-                        .clip(RoundedCornerShape(10.dp))
-                        .border(2.dp, s.accent.copy(alpha = 0.6f), RoundedCornerShape(10.dp))
-                ) {
-                    AttractDemo(sprites, logo, forcedShip = s, forcedLevel = 1, initPower = 3,
-                        muteAudio = true, shipYFrac = 0.66f)
-                    Text(stringResource(R.string.shmup_demo), color = s.accent, fontFamily = PixelHud, fontSize = 12.sp,
-                        modifier = Modifier.align(Alignment.TopStart).padding(8.dp))
-                }
-                Spacer(Modifier.height(12.dp))
-                ModeSmallButton(stringResource(R.string.shmup_select) + "  ▶", s.accent) { onPick(s) }
-                Spacer(Modifier.height(16.dp))
-            } else {
-                Spacer(Modifier.weight(1f))
-                Text(stringResource(R.string.shmup_ship_hint), color = Color(0x99FFFFFF),
-                    fontFamily = PixelHud, fontSize = 13.sp, textAlign = TextAlign.Center)
-                Spacer(Modifier.weight(1f))
+            Spacer(Modifier.height(10.dp))
+            // Vraie démo du jeu avec le vaisseau choisi (vrais projectiles), remplit le bas de l'écran.
+            // Au changement de vaisseau : le cadre passe à sa couleur et un éclair balaie la fenêtre.
+            val frame by androidx.compose.animation.animateColorAsState(
+                s.accent, androidx.compose.animation.core.tween(260), label = "demoFrame")
+            val flash = remember { androidx.compose.animation.core.Animatable(0f) }
+            LaunchedEffect(s) {
+                flash.snapTo(1f)
+                flash.animateTo(0f, androidx.compose.animation.core.tween(480))
             }
+            Box(
+                modifier = Modifier.weight(1f).fillMaxWidth()
+                    .clip(RoundedCornerShape(10.dp))
+                    .border(2.5.dp, frame, RoundedCornerShape(10.dp))
+            ) {
+                AttractDemo(sprites, logo, forcedShip = s, forcedLevel = 1, initPower = 3,
+                    muteAudio = true, shipYFrac = 0.66f)
+                Text(stringResource(R.string.shmup_demo) + " · " + stringResource(s.labelRes), color = s.accent,
+                    fontFamily = PixelHud, fontSize = 12.sp,
+                    modifier = Modifier.align(Alignment.TopStart).padding(8.dp))
+                if (flash.value > 0.01f) Box(
+                    Modifier.fillMaxSize().background(lerp(s.accent, Color.White, 0.35f).copy(alpha = 0.60f * flash.value))
+                )
+            }
+            Spacer(Modifier.height(12.dp))
+            ModeSmallButton(stringResource(R.string.shmup_select) + "  ▶", s.accent) { onPick(s) }
+            Spacer(Modifier.height(16.dp))
         }
         ShBackButton(onBack = onBack)
     }
@@ -5322,15 +5330,38 @@ private fun ShipTile(ship: ShShip, selected: Boolean, onClick: () -> Unit) {
     }
 }
 
-/** Option de vaisseau (liste verticale) : icône + nom + description, version COMPACTE (sans scroll). */
+/**
+ * Option de vaisseau (liste verticale) : icône + nom + description, version COMPACTE (sans scroll).
+ * Le vaisseau choisi se détache nettement : cadre épais et clair, fond lumineux, pastille cochée ;
+ * les autres sont en retrait. Le passage de l'un à l'autre est animé (rebond + fondu).
+ */
 @Composable
 private fun ShipButton(ship: ShShip, selected: Boolean, onClick: () -> Unit) {
+    val sel by animateFloatAsState(if (selected) 1f else 0f, androidx.compose.animation.core.tween(240), label = "shipSel")
+    val pop = remember { androidx.compose.animation.core.Animatable(1f) }
+    LaunchedEffect(selected) {
+        if (selected) {
+            pop.snapTo(0.93f)
+            pop.animateTo(1f, androidx.compose.animation.core.spring(dampingRatio = 0.42f, stiffness = 520f))
+        }
+    }
+    val shape = RoundedCornerShape(8.dp)
     Row(
         modifier = Modifier
             .padding(vertical = 4.dp)
             .fillMaxWidth()
-            .border(if (selected) 3.dp else 2.dp, ship.accent, RoundedCornerShape(8.dp))
-            .background(ship.accent.copy(alpha = if (selected) 0.24f else 0.10f))
+            .graphicsLayer {
+                val k = pop.value * (0.965f + 0.035f * sel)
+                scaleX = k; scaleY = k
+                alpha = 0.58f + 0.42f * sel
+            }
+            .clip(shape)
+            .background(
+                Brush.horizontalGradient(
+                    listOf(ship.accent.copy(alpha = 0.08f + 0.36f * sel), ship.accent.copy(alpha = 0.08f + 0.10f * sel))
+                )
+            )
+            .border((1.5f + 1.7f * sel).dp, lerp(ship.accent.copy(alpha = 0.55f), lerp(ship.accent, Color.White, 0.45f), sel), shape)
             .clickableNoRipple(onClick)
             .padding(vertical = 8.dp, horizontal = 14.dp),
         verticalAlignment = Alignment.CenterVertically
@@ -5355,11 +5386,24 @@ private fun ShipButton(ship: ShShip, selected: Boolean, onClick: () -> Unit) {
                 }
             }
         }
-        Column(modifier = Modifier.padding(start = 14.dp)) {
+        Column(modifier = Modifier.weight(1f).padding(start = 14.dp, end = 8.dp)) {
             Text(stringResource(ship.labelRes), color = ship.accent, fontFamily = PixelHud,
                 fontWeight = FontWeight.ExtraBold, fontSize = 20.sp, maxLines = 1)
             Text(stringResource(ship.subRes), color = ship.accent.copy(alpha = 0.72f), fontFamily = PixelHud,
                 fontSize = 11.sp, maxLines = 1)
+        }
+        // pastille de sélection : anneau vide, ou disque plein avec une coche pour le vaisseau choisi
+        Canvas(modifier = Modifier.size(26.dp)) {
+            val r = size.minDimension / 2f
+            drawCircle(ship.accent.copy(alpha = 0.55f), r - 1.5.dp.toPx(), style = Stroke(width = 2.dp.toPx()))
+            if (sel > 0.01f) {
+                drawCircle(lerp(ship.accent, Color.White, 0.25f), r * sel)
+                val w = 3.dp.toPx()
+                val ink = Color(0xFF07060F).copy(alpha = sel)
+                val a = Offset(r * 0.52f, r * 1.02f); val m = Offset(r * 0.88f, r * 1.36f); val e = Offset(r * 1.50f, r * 0.66f)
+                drawLine(ink, a, m, w, StrokeCap.Round)
+                drawLine(ink, m, e, w, StrokeCap.Round)
+            }
         }
     }
 }

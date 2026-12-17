@@ -22,4 +22,6 @@
     <string name="parents_reset_text">Se borrarán el tiempo de pantalla y el progreso de %1$s. Esta acción no se puede deshacer.</string>
     <string name="parents_reset_yes">Restablecer</string>
     <string name="scores_reset_text">Se borrarán todos los récords de todos los juegos. Esta acción no se puede deshacer.</string>
+    <!-- Imagiers sonores : interrupteur « dire le nom après le son » -->
+    <string name="listen_say_name">Decir el nombre</string>
 </resources>

@@ -10,6 +10,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -38,6 +39,8 @@ fun VehiclesScreen(onBack: () -> Unit) {
     Column(modifier = Modifier.fillMaxSize()) {
         Box(modifier = Modifier.fillMaxWidth()) {
             BackButton(onBack = onBack)
+            // dire ou non le nom après le son : réglable ici, sans passer par les options
+            SayNameToggle(Modifier.align(Alignment.CenterEnd))
         }
         SoundGrid(count = Vehicles.ALL.size, aspect = 1.3f) { index, tileModifier ->
             val vehicle = Vehicles.ALL[index]

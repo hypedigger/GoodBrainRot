@@ -22,4 +22,6 @@
     <string name="parents_reset_text">Il tempo davanti allo schermo e i progressi di %1$s verranno cancellati. L\'operazione è irreversibile.</string>
     <string name="parents_reset_yes">Azzera</string>
     <string name="scores_reset_text">Tutti i record di tutti i giochi verranno cancellati. L\'azione è irreversibile.</string>
+    <!-- Imagiers sonores : interrupteur « dire le nom après le son » -->
+    <string name="listen_say_name">Dire il nome</string>
 </resources>

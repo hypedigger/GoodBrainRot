@@ -23,4 +23,6 @@
     <string name="parents_reset_text">The screen time and learning progress of %1$s will be erased. This cannot be undone.</string>
     <string name="parents_reset_yes">Reset</string>
     <string name="scores_reset_text">All records of every game will be erased. This cannot be undone.</string>
+    <!-- Imagiers sonores : interrupteur « dire le nom après le son » -->
+    <string name="listen_say_name">Say the name</string>
 </resources>

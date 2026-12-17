@@ -22,4 +22,6 @@
     <string name="parents_reset_text">Le temps d\'écran et la progression de %1$s seront effacés. Cette action est irréversible.</string>
     <string name="parents_reset_yes">Réinitialiser</string>
     <string name="scores_reset_text">Tous les records de tous les jeux seront effacés. Cette action est irréversible.</string>
+    <!-- Imagiers sonores : interrupteur « dire le nom après le son » -->
+    <string name="listen_say_name">Dire le nom</string>
 </resources>
