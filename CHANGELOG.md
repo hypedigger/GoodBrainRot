@@ -1,5 +1,8 @@
 # Nouveautés — GoodBrainRot
 
+## 4.23 — 2026-12-18
+- **Les bulles — grosses bulles à 5 touchers.** Les grosses bulles à étoile demandent maintenant 5 touchers pour éclater (elles rapportent toujours 5 points). Chaque toucher se voit et s'entend : la bulle s'écrase et rebondit comme de la gelée, rapetisse d'un cran, son film s'illumine, elle recule sous le doigt, des gouttelettes jaillissent, et un « bloup » monte d'un ton à chaque fois.
+- **Pluie d'étoiles — chaque étoile éclate à sa façon.** Au toucher, l'étoile gonfle et s'efface dans un éclat, puis selon sa famille : cœurs pour les roses, éclaboussure d'eau pour la bleue, gouttes de gelée pour les vertes, rayons de soleil pour les jaunes, tourbillon d'étoiles pour les violettes, confettis pour les pêche, éclats de cristal pour les pierres précieuses.
 ## 4.22 — 2026-12-17
 - **Quiz des formes — formes redessinées.** Finis les aplats : chaque forme est un petit objet en relief (tranche, dégradé, reflet, ombre au sol), aux couleurs franches et aux angles adoucis. Au toucher, la forme s'enfonce, rebondit comme de la gelée, un reflet la traverse et des étincelles s'en échappent.
 - **Tous les quiz — nouvelle fête de bonne réponse.** La case gagnante bondit dans un cadre doré avec une pastille « coché » qui se trace, les autres cases s'effacent, des confettis de papier jaillissent et retombent en tournant, et trois étoiles dorées filent vers le score, qui monte à leur arrivée. Les cases s'enfoncent légèrement sous le doigt (plus de voile gris).
