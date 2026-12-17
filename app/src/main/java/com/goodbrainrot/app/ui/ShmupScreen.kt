@@ -5,6 +5,7 @@ import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.drawscope.clipRect
+import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -25,6 +26,8 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -41,6 +44,7 @@ import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
@@ -83,6 +87,9 @@ import com.goodbrainrot.app.audio.Sfx
 import com.goodbrainrot.app.findActivity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.onClick
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontWeight
@@ -2315,6 +2322,7 @@ fun ShmupScreen(onBack: () -> Unit) {
     var carryPerfect by remember { mutableStateOf(true) }
     var trueEnd by remember { mutableStateOf(false) } // vrai si le boss final caché a été battu
     var credits by remember { mutableIntStateOf(3) }   // crédits d'arcade (continues restants)
+    var newBest by remember { mutableStateOf(false) }  // le score qui vient d'être enregistré est-il le nouveau record du tableau ?
     var startLevel by remember { mutableIntStateOf(1) } // niveau de départ choisi (gain de temps)
     var scoreTimeLeft by remember { mutableFloatStateOf(SCORE_ATTACK_S) }   // chrono du mode SCORE ATTACK
     // la clé de tableau des scores dépend du mode (le score attack a le sien)
@@ -2335,7 +2343,7 @@ fun ShmupScreen(onBack: () -> Unit) {
         carryPerfect = if (keepLevel) false else true
         // Le HUD et le chrono repartent tout de suite avec le run : sinon l'ancien score restait affichable/enregistrable,
         // et un 2e SCORE ATTACK pouvait se terminer à la première frame (chrono resté à 0 jusqu'au réveil du directeur).
-        hudScore = 0; hudCoins = 0; bossFrac = -1f; hudBossWarn = false
+        hudScore = 0; hudCoins = 0; bossFrac = -1f; hudBossWarn = false; newBest = false
         scoreTimeLeft = SCORE_ATTACK_S
         runToken++; phase = ShPhase.INTRO
     }
@@ -2525,7 +2533,7 @@ fun ShmupScreen(onBack: () -> Unit) {
                             GameMusic.stop(); SoundEngine.playVictory()
                             // score RÉEL du jeu, figé ici : c'est le même nombre qui est enregistré puis affiché
                             hudScore = game.score; hudCoins = game.coinCount
-                            HighScores.record(scoreKey, hudScore)
+                            newBest = HighScores.record(scoreKey, hudScore)
                             phase = ShPhase.SCORES
                         }
                     }
@@ -2826,7 +2834,7 @@ fun ShmupScreen(onBack: () -> Unit) {
                 // bonus de vitesse : 50 points par seconde gagnée sous les 10 minutes, puis tableau des scores
                 rushBonus = ((600f - rushTime).coerceAtLeast(0f) * 50f).toInt()
                 hudScore = game.score + rushBonus
-                HighScores.record(scoreKey, hudScore)
+                newBest = HighScores.record(scoreKey, hudScore)
                 phase = ShPhase.SCORES
                 return@LaunchedEffect
             }
@@ -2992,7 +3000,7 @@ fun ShmupScreen(onBack: () -> Unit) {
                         // (garde : un double appui n'enregistre pas le score deux fois)
                         if (phase == ShPhase.CONGRATS) {
                             outroLogo = false
-                            if (mode.scored) HighScores.record(scoreKey, hudScore)   // enregistré avec la date, sans saisie de nom
+                            newBest = mode.scored && HighScores.record(scoreKey, hudScore)   // enregistré avec la date, sans saisie de nom
                             phase = ShPhase.SCORES
                         }
                     })
@@ -3011,14 +3019,14 @@ fun ShmupScreen(onBack: () -> Unit) {
                 onContinue = { if (phase == ShPhase.GAME_OVER) continueRun() },
                 onQuit = {
                     if (phase == ShPhase.GAME_OVER) {
-                        if (mode.scored) HighScores.record(scoreKey, hudScore)
+                        newBest = mode.scored && HighScores.record(scoreKey, hudScore)
                         phase = ShPhase.SCORES
                     }
                 }
             )
             ShPhase.NAME_ENTRY -> { phase = ShPhase.SCORES }   // (plus de saisie de nom)
             ShPhase.SCORES -> ScoreBoard(
-                score = hudScore, scored = mode.scored, sprites = sprites, logo = logo, gameKey = scoreKey,
+                score = hudScore, scored = mode.scored, newBest = newBest, gameKey = scoreKey,
                 subtitle = if (mode == ShMode.BOSSRUSH && rushBonus >= 0) "BOSS RUSH  %d:%02d  BONUS +%d".format(rushTime.toInt() / 60, rushTime.toInt() % 60, rushBonus)
                            else when (mode) {   // chaque tableau annonce sa difficulté / son mode
                                ShMode.BOSSRUSH -> "BOSS RUSH"; ShMode.SCORE -> "SCORE ATTACK"
@@ -5106,42 +5114,577 @@ private fun MenuBackdrop() {
         Brush.verticalGradient(listOf(Color(0xB007060F), Color(0x7007060F), Color(0xC907060F)))))
 }
 
-/** Écran GAME OVER illustré (épave sous la pluie). */
+// ---------------------------------------------------------------------------
+// Écrans de fin (GAME OVER, HI-SCORES) : pièces communes
+// ---------------------------------------------------------------------------
+
+/**
+ * Taille de texte donnée en dp. Ces deux écrans sont composés au dp près : le réglage « taille de police »
+ * du téléphone ne doit ni couper un mot ni désaligner les colonnes.
+ */
+@Composable
+private fun dpText(dp: Float): androidx.compose.ui.unit.TextUnit =
+    with(androidx.compose.ui.platform.LocalDensity.current) { dp.dp.toSp() }
+
+/** Horloge des effets, en secondes. Elle n'est lue qu'en phase de dessin : aucune recomposition par image. */
+@Composable
+private fun rememberFxClock(): androidx.compose.runtime.FloatState {
+    val t = remember { mutableFloatStateOf(0f) }
+    LaunchedEffect(Unit) {
+        var last = 0L
+        while (true) {
+            val now = withFrameNanos { it }
+            if (last != 0L && !shmupAppPaused) t.floatValue += ((now - last) / 1_000_000_000f).coerceIn(0f, 0.05f)
+            last = now
+        }
+    }
+    return t
+}
+
+/** Entrée en scène : passe de 0 à 1 après [delayMs] (en dépassant un peu si [bounce]), puis y reste. */
+@Composable
+private fun rememberEntrance(delayMs: Int, durMs: Int = 380, bounce: Boolean = false): androidx.compose.runtime.State<Float> {
+    val a = remember { androidx.compose.animation.core.Animatable(0f) }
+    LaunchedEffect(Unit) {
+        kotlinx.coroutines.delay(delayMs.toLong())
+        if (bounce) a.animateTo(1f, androidx.compose.animation.core.spring(dampingRatio = 0.52f, stiffness = 420f))
+        else a.animateTo(1f, androidx.compose.animation.core.tween(durMs, easing = androidx.compose.animation.core.FastOutSlowInEasing))
+    }
+    return a.asState()
+}
+
+/** L'élément monte à sa place en apparaissant, au fil de son entrée [p] (0 → 1). */
+private fun Modifier.riseIn(p: () -> Float, from: androidx.compose.ui.unit.Dp = 28.dp): Modifier = graphicsLayer {
+    val v = p()
+    alpha = v.coerceIn(0f, 1f)
+    translationY = (1f - v) * from.toPx()
+}
+
+/** Placement d'une illustration plein écran : coin haut-gauche et taille affichée, en pixels. */
+private class ArtFrame(val left: Float, val top: Float, val w: Float, val h: Float) {
+    fun x(fx: Float) = left + fx * w
+    fun y(fy: Float) = top + fy * h
+}
+
+/**
+ * Dessine [art] en couvrant tout l'écran, grossie de [zoom] (≥ 1), et amène le point ([focusX], [focusY])
+ * de l'image au point ([atX], [atY]) de l'écran (en fractions) : on choisit ce que le texte laisse voir.
+ * [gapBottom] = part de la hauteur qu'on accepte de laisser sans image en bas (sous un dégradé opaque).
+ */
+private fun DrawScope.drawArtCover(
+    art: ImageBitmap, zoom: Float, focusX: Float, focusY: Float, atX: Float, atY: Float,
+    gapBottom: Float = 0f, driftX: Float = 0f
+): ArtFrame {
+    val s = max(size.width / art.width, size.height / art.height) * zoom
+    val iw = art.width * s
+    val ih = art.height * s
+    val left = (atX * size.width - focusX * iw + driftX).coerceIn(size.width - iw, 0f)
+    val top = (atY * size.height - focusY * ih).coerceIn(size.height * (1f - gapBottom) - ih, 0f)
+    translate(left, top) {
+        scale(s, s, pivot = Offset.Zero) {
+            drawImage(art, IntOffset.Zero, IntSize(art.width, art.height), IntOffset.Zero, IntSize(art.width, art.height),
+                filterQuality = FilterQuality.Medium)
+        }
+    }
+    return ArtFrame(left, top, iw, ih)
+}
+
+/**
+ * Titre qui s'écrase à l'écran : il arrive de devant ([slam] 0 → 1), frappe ([impact] saute à 1 puis
+ * retombe à 0 : éclair blanc, trait de lumière), puis sa lueur respire sans fin.
+ */
+@Composable
+private fun ImpactTitle(
+    text: String, width: androidx.compose.ui.unit.Dp, maxSize: Float,
+    slam: () -> Float, impact: () -> Float, clock: androidx.compose.runtime.FloatState,
+    top: Color, bottom: Color, glow: Color, glowGain: Float = 1f
+) {
+    // la taille s'ajuste à la largeur disponible : jamais de lettre coupée
+    val fs = min(maxSize, (width.value - 12f) / (text.length * 0.74f))
+    Box(
+        contentAlignment = Alignment.Center,
+        modifier = Modifier.width(width).height((fs * 1.72f).dp).drawBehind {
+            val on = slam().coerceIn(0f, 1f)
+            if (on <= 0.01f) return@drawBehind
+            val k = impact()
+            val t = clock.floatValue
+            val c = Offset(size.width / 2f, size.height * 0.50f)
+            // lueur : un ovale doux derrière les lettres
+            val r = size.width * 0.60f
+            scale(1f, size.height * 0.95f / r, pivot = c) {
+                drawCircle(Brush.radialGradient(
+                    listOf(glow.copy(alpha = on * glowGain * (0.30f + 0.07f * sin(t * 2.1f) + 0.40f * k)), Color.Transparent), c, r), r, c)
+            }
+            // onde de choc : un trait de lumière file de part et d'autre du titre
+            if (k > 0.01f) {
+                val half = size.width * (0.18f + 0.80f * (1f - k))
+                val th = 3.dp.toPx()
+                drawRect(
+                    Brush.horizontalGradient(listOf(Color.Transparent, Color.White.copy(alpha = k), Color.Transparent), c.x - half, c.x + half),
+                    Offset(c.x - half, c.y - th / 2f), Size(half * 2f, th))
+            }
+            // filet sous le titre : il s'ouvre depuis le centre à l'impact, et reste
+            val open = on * (1f - k)
+            val y = size.height * 0.955f
+            val half = size.width * 0.40f * open
+            if (half > 1f) {
+                drawRect(
+                    Brush.horizontalGradient(listOf(Color.Transparent, bottom.copy(alpha = 0.95f), Color.Transparent), c.x - half, c.x + half),
+                    Offset(c.x - half, y - 1.dp.toPx()), Size(half * 2f, 2.dp.toPx()))
+                val d = 4.5f.dp.toPx() * open
+                val gem = Path().apply { moveTo(c.x - d, y); lineTo(c.x, y - d); lineTo(c.x + d, y); lineTo(c.x, y + d); close() }
+                drawPath(gem, HUD_INK, style = Stroke(3.dp.toPx(), join = androidx.compose.ui.graphics.StrokeJoin.Round))
+                drawPath(gem, lerp(bottom, Color.White, 0.55f))
+            }
+        }
+    ) {
+        Box(modifier = Modifier.graphicsLayer {
+            val on = slam()
+            val s = 3.4f - 2.4f * on + 0.06f * impact()
+            scaleX = s; scaleY = s
+            alpha = (on * 2.5f).coerceIn(0f, 1f)
+        }) {
+            HudText(text, dpText(fs), top, bottom, spacing = dpText(2f))
+            // éclair : à l'impact, le titre est blanc
+            Box(modifier = Modifier.graphicsLayer { val k = impact(); alpha = k * k }) {
+                HudText(text, dpText(fs), Color.White, Color.White, spacing = dpText(2f))
+            }
+        }
+    }
+}
+
+/** Petit libellé centré entre deux filets qui s'estompent vers l'extérieur. */
+@Composable
+private fun RuledLabel(text: String, color: Color, sizeDp: Float = 13f) {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        for (side in 0..1) {
+            if (side == 1) {
+                androidx.compose.foundation.text.BasicText(
+                    text = text, maxLines = 1, softWrap = false,
+                    modifier = Modifier.padding(horizontal = 10.dp),
+                    style = androidx.compose.ui.text.TextStyle(
+                        color = color, fontFamily = PixelHud, fontSize = dpText(sizeDp), letterSpacing = dpText(3f),
+                        shadow = androidx.compose.ui.graphics.Shadow(Color(0xE6000000), Offset(0f, 2f), 5f)
+                    )
+                )
+            }
+            Canvas(modifier = Modifier.size(width = 34.dp, height = 8.dp)) {
+                val y = size.height / 2f
+                val inner = if (side == 0) size.width else 0f       // bout tourné vers le libellé
+                val outer = size.width - inner
+                drawLine(Brush.horizontalGradient(listOf(color.copy(alpha = 0.85f), Color.Transparent), inner, outer),
+                    Offset(inner, y), Offset(outer, y), strokeWidth = 1.5f.dp.toPx(), cap = StrokeCap.Round)
+                drawCircle(color, 2.dp.toPx(), Offset(if (side == 0) inner - 2.dp.toPx() else inner + 2.dp.toPx(), y))
+            }
+        }
+    }
+}
+
+/** Étoile à cinq branches centrée en [c], de rayon [r]. */
+private fun starPath(c: Offset, r: Float, inner: Float = 0.42f): Path = Path().apply {
+    for (k in 0 until 10) {
+        val a = -PI.toFloat() / 2f + k * PI.toFloat() / 5f
+        val rr = if (k % 2 == 0) r else r * inner
+        val x = c.x + cos(a) * rr
+        val y = c.y + sin(a) * rr
+        if (k == 0) moveTo(x, y) else lineTo(x, y)
+    }
+    close()
+}
+
+/**
+ * Jeton de crédit d'arcade : pièce dorée frappée d'une étoile, ou logement vide si le crédit est dépensé.
+ * [hot] = le jeton que « Continuer » va dépenser : il bat, se retourne une fois par cycle et rayonne.
+ */
+private fun DrawScope.drawCreditToken(c: Offset, r: Float, filled: Boolean, hot: Boolean, t: Float) {
+    if (r <= 0.5f) return
+    if (!filled) {
+        // logement vide : un creux sombre, cerclé d'un bord qui accroche la lumière par le bas
+        drawCircle(HUD_INK.copy(alpha = 0.78f), r * 0.92f, c)
+        drawCircle(Brush.verticalGradient(listOf(Color(0x10FFFFFF), Color(0x5CFFFFFF)), c.y - r, c.y + r),
+            r * 0.84f, c, style = Stroke(r * 0.10f))
+        drawCircle(Color(0x24FFFFFF), r * 0.52f, c, style = Stroke(r * 0.05f))
+        return
+    }
+    var flip = 1f
+    var beat = 1f
+    if (hot) {
+        val q = (t / 2.4f) % 1f
+        if (q < 0.22f) flip = abs(cos(q / 0.22f * PI.toFloat()))
+        beat = 1f + 0.08f * max(0f, sin(t * 5.2f))
+        // rayonnement, puis une onde qui s'élargit en s'effaçant
+        val halo = r * 2.1f
+        drawCircle(Brush.radialGradient(listOf(Color(0xFFFFC233).copy(alpha = 0.50f + 0.14f * sin(t * 5.2f)), Color.Transparent), c, halo), halo, c)
+        val ping = (t / 1.3f) % 1f
+        drawCircle(Color(0xFFFFF3A0).copy(alpha = (1f - ping) * 0.60f), r * (1.05f + 0.80f * ping), c, style = Stroke(r * 0.07f))
+    }
+    val rr = r * beat
+    // tranche du jeton, visible quand il se retourne
+    val edge = rr * 0.16f * (1f - flip)
+    if (edge > 0.5f) {
+        scale(max(0.12f, flip), 1f, pivot = c) {
+            drawCircle(HUD_INK, rr, Offset(c.x + edge / max(0.12f, flip), c.y))
+            drawCircle(Color(0xFFB06A08), rr * 0.86f, Offset(c.x + edge / max(0.12f, flip), c.y))
+        }
+    }
+    scale(max(0.12f, flip), 1f, pivot = c) {
+        drawCircle(HUD_INK, rr, c)
+        drawCircle(Brush.verticalGradient(listOf(Color(0xFFFFF8C8), Color(0xFFFFD43A), Color(0xFFE0870E)), c.y - rr, c.y + rr), rr * 0.86f, c)
+        drawCircle(Color(0xFFB06A08), rr * 0.63f, c, style = Stroke(rr * 0.085f))
+        val star = starPath(c, rr * 0.42f)
+        drawPath(star, Color(0xFFB06A08), style = Stroke(rr * 0.13f, join = androidx.compose.ui.graphics.StrokeJoin.Round))
+        drawPath(star, Color(0xFFFFF7CC))
+        drawArc(Color.White.copy(alpha = 0.80f), 198f, 58f, false, Offset(c.x - rr * 0.74f, c.y - rr * 0.74f),
+            Size(rr * 1.48f, rr * 1.48f), style = Stroke(rr * 0.085f, cap = StrokeCap.Round))
+    }
+}
+
+/**
+ * Crédits restants, montrés comme des jetons : pleins pour ceux qui restent, logements vides pour ceux déjà
+ * dépensés. Ils arrivent l'un après l'autre ([appear] 0 → 1).
+ */
+@Composable
+private fun CreditTokens(credits: Int, clock: androidx.compose.runtime.FloatState, appear: () -> Float) {
+    val total = max(3, credits)
+    Column(
+        horizontalAlignment = Alignment.CenterHorizontally,
+        modifier = Modifier.graphicsLayer { alpha = (appear() * 1.6f).coerceIn(0f, 1f) }
+    ) {
+        if (credits > 0) RuledLabel(stringResource(R.string.shmup_credit), Color(0xFFFFF3A0))
+        else RuledLabel(stringResource(R.string.shmup_no_credit), Color(0xFFFFA3B2))
+        Canvas(modifier = Modifier.padding(top = 6.dp).size(width = (total * 54).dp, height = 50.dp)) {
+            val t = clock.floatValue
+            val p = appear()
+            for (i in 0 until total) {
+                // chaque jeton « saute » à sa place, avec un petit dépassement
+                val q = (p * 1.7f - i * 0.35f).coerceIn(0f, 1f) - 1f
+                val pop = 1f + 2.70f * q * q * q + 1.70f * q * q
+                drawCreditToken(Offset(size.width * (i + 0.5f) / total, size.height / 2f), size.height * 0.40f * pop,
+                    filled = i < credits, hot = i == credits - 1, t = t)
+            }
+        }
+    }
+}
+
+private enum class ArcIcon { NONE, NEXT, REPLAY, MENU }
+
+/** Icône dessinée d'un bouton : doubles chevrons (qui avancent), flèche circulaire, ou trois barres. */
+private fun DrawScope.drawArcIcon(icon: ArcIcon, color: Color, t: Float) {
+    val w = size.width
+    val h = size.height
+    when (icon) {
+        ArcIcon.NEXT -> {
+            val nudge = w * 0.06f * sin(t * 5.2f)
+            for (k in 0..1) {
+                val x = k * w * 0.42f + nudge
+                val p = Path().apply {
+                    moveTo(x, h * 0.14f); lineTo(x + w * 0.24f, h * 0.14f); lineTo(x + w * 0.56f, h * 0.50f)
+                    lineTo(x + w * 0.24f, h * 0.86f); lineTo(x, h * 0.86f); lineTo(x + w * 0.32f, h * 0.50f); close()
+                }
+                drawPath(p, color.copy(alpha = color.alpha * (if (k == 0) 0.50f else 1f)))
+            }
+        }
+        ArcIcon.REPLAY -> {
+            val r = w * 0.33f
+            val end = 232f                               // l'arc part d'en haut à droite et s'arrête en haut à gauche
+            drawArc(color, -48f, end + 48f - 14f, false, Offset(center.x - r, center.y - r), Size(r * 2f, r * 2f),
+                style = Stroke(w * 0.15f, cap = StrokeCap.Round))
+            val a = end * PI.toFloat() / 180f
+            val px = center.x + cos(a) * r
+            val py = center.y + sin(a) * r
+            val tx = -sin(a); val ty = cos(a)            // sens de rotation (horaire)
+            val head = Path().apply {
+                moveTo(px + tx * w * 0.30f, py + ty * w * 0.30f)
+                lineTo(px + cos(a) * w * 0.24f - tx * w * 0.06f, py + sin(a) * w * 0.24f - ty * w * 0.06f)
+                lineTo(px - cos(a) * w * 0.24f - tx * w * 0.06f, py - sin(a) * w * 0.24f - ty * w * 0.06f)
+                close()
+            }
+            drawPath(head, color)
+        }
+        ArcIcon.MENU -> {
+            for (k in 0..2) {
+                val y = h * (0.24f + 0.26f * k)
+                drawLine(color, Offset(w * 0.12f, y), Offset(w * 0.88f, y), strokeWidth = h * 0.13f, cap = StrokeCap.Round)
+            }
+        }
+        ArcIcon.NONE -> {}
+    }
+}
+
+/**
+ * Plaque d'un bouton de fin : parallélogramme incliné comme les crans du HUD, posé sur un socle (la tranche
+ * de la plaque). [press] 0 → 1 : la plaque s'enfonce dans son socle et s'assombrit.
+ */
+private fun DrawScope.drawArcadePlate(primary: Boolean, depth: Float, press: Float, t: Float) {
+    val w = size.width
+    val fh = size.height - depth
+    val skew = fh * 0.24f
+    val inset = 2.dp.toPx()
+    fun plate(dy: Float) = Path().apply {
+        moveTo(skew + inset, dy + inset); lineTo(w - inset, dy + inset)
+        lineTo(w - skew - inset, dy + fh - inset); lineTo(inset, dy + fh - inset); close()
+    }
+    val down = depth * 0.8f * press
+    val face = plate(down)
+    val base = plate(depth)
+    val round = androidx.compose.ui.graphics.StrokeJoin.Round
+    val top = down + inset
+    val bot = down + fh - inset
+    if (primary) {
+        // la plaque rayonne : halo doré qui respire, et se tasse quand on appuie
+        val g = (0.78f + 0.22f * sin(t * 3.1f)) * (1f - 0.55f * press)
+        val c = Offset(w / 2f, down + fh / 2f)
+        val r = w * 0.60f
+        scale(1f, fh * 1.25f / r, pivot = c) {
+            drawCircle(Brush.radialGradient(listOf(Color(0xFFFFB52E).copy(alpha = 0.46f * g), Color.Transparent), c, r), r, c)
+        }
+    }
+    // contour sombre commun à la plaque et à son socle
+    val out = (if (primary) 3.5f else 2.5f).dp.toPx()
+    drawPath(base, HUD_INK, style = Stroke(out * 2f, join = round))
+    drawPath(base, HUD_INK)
+    drawPath(face, HUD_INK, style = Stroke(out * 2f, join = round))
+    // socle
+    val side = if (primary) Brush.verticalGradient(listOf(Color(0xFFC06A0A), Color(0xFF6E3503)), depth, depth + fh)
+               else Brush.verticalGradient(listOf(Color(0xFF2A1630), Color(0xFF0D0714)), depth, depth + fh)
+    drawPath(base, side)
+    drawPath(base, side, style = Stroke(1.5f.dp.toPx(), join = round))
+    // face
+    val faceBrush = if (primary) Brush.verticalGradient(0f to Color(0xFFFFFAD2), 0.40f to Color(0xFFFFDD48), 1f to Color(0xFFFF9A1A), startY = top, endY = bot)
+                    else Brush.verticalGradient(listOf(Color(0xF5452648), Color(0xF51C0E26)), top, bot)
+    drawPath(face, faceBrush)
+    drawPath(face, faceBrush, style = Stroke(2.dp.toPx(), join = round))
+    clipPath(face) {
+        if (primary) {
+            // reflet du haut
+            drawRect(Brush.verticalGradient(listOf(Color.White.copy(alpha = 0.42f), Color.White.copy(alpha = 0.02f)), top, top + fh * 0.48f),
+                Offset(0f, top), Size(w, fh * 0.48f))
+            // un éclat balaie la plaque, une fois par cycle
+            val q = (t / 2.6f) % 1f
+            if (q < 0.30f) {
+                val k = q / 0.30f
+                val x = -w * 0.25f + k * w * 1.45f
+                val bw = w * 0.12f
+                val lean = skew * 1.7f
+                val band = Path().apply { moveTo(x + lean, top); lineTo(x + lean + bw, top); lineTo(x + bw, bot); lineTo(x, bot); close() }
+                drawPath(band, Color.White.copy(alpha = 0.55f * sin(k * PI.toFloat())))
+            }
+        }
+        // liseré intérieur : vif en haut, il s'éteint vers le bas
+        val rim = if (primary) Color.White else Color(0xFFFF9DB4)
+        drawPath(face, Brush.verticalGradient(
+            listOf(rim.copy(alpha = if (primary) 0.92f else 0.85f), rim.copy(alpha = if (primary) 0.08f else 0.28f)), top, bot),
+            style = Stroke(3.dp.toPx()))
+        // enfoncée, la plaque s'assombrit dans sa propre teinte (un voile noir la ternirait en olive)
+        if (press > 0.01f) drawRect((if (primary) Color(0xFF8A3A00) else Color.Black).copy(alpha = 0.26f * press))
+    }
+}
+
+/**
+ * Bouton des écrans de fin. [primary] : grande plaque dorée qui rayonne, balayée par un éclat, pour l'action
+ * attendue ; sinon petite plaque sombre à liseré, discrète. Sous le doigt la plaque s'enfonce, puis remonte.
+ * Le libellé rétrécit s'il le faut pour tenir dans la largeur donnée.
+ */
+@Composable
+private fun ArcadeButton(
+    label: String, primary: Boolean, icon: ArcIcon, clock: androidx.compose.runtime.FloatState,
+    modifier: Modifier = Modifier, enabled: () -> Boolean = { true }, onClick: () -> Unit
+) {
+    var pressed by remember { mutableStateOf(false) }
+    val press = animateFloatAsState(
+        if (pressed) 1f else 0f, androidx.compose.animation.core.tween(if (pressed) 50 else 220), label = "press")
+    val click = androidx.compose.runtime.rememberUpdatedState(onClick)
+    val ok = androidx.compose.runtime.rememberUpdatedState(enabled)
+    val faceH = if (primary) 58f else 42f
+    val depth = if (primary) 7f else 4f
+    val base = if (primary) 23f else 15f
+    val iconDp = if (icon == ArcIcon.NONE) 0f else if (primary) 22f else 14f
+    val gap = if (icon == ArcIcon.NONE) 0f else if (primary) 11f else 8f
+    val padH = if (primary) 22f else 16f
+    androidx.compose.foundation.layout.BoxWithConstraints(
+        modifier = modifier
+            .height((faceH + depth).dp)
+            .semantics(mergeDescendants = true) {
+                role = androidx.compose.ui.semantics.Role.Button
+                this.onClick(action = { if (ok.value()) { click.value(); true } else false })
+            }
+            .pointerInput(Unit) {
+                detectTapGestures(
+                    onPress = { if (ok.value()) { pressed = true; tryAwaitRelease(); pressed = false } },
+                    onTap = { if (ok.value()) { SoundEngine.playUi(); click.value() } }
+                )
+            }
+            .graphicsLayer { val s = 1f - 0.035f * press.value; scaleX = s; scaleY = s }
+            .drawBehind { drawArcadePlate(primary, depth.dp.toPx(), press.value, clock.floatValue) },
+        contentAlignment = Alignment.TopCenter
+    ) {
+        val room = if (constraints.hasBoundedWidth) maxWidth.value - padH * 2f - iconDp - gap else Float.MAX_VALUE
+        val fs = min(base, room / (label.length * 0.74f)).coerceAtLeast(11f)
+        val ink = if (primary) HUD_INK else Color(0xFFFFE6EC)
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            modifier = Modifier.height(faceH.dp).padding(horizontal = padH.dp)
+                .graphicsLayer { translationY = depth.dp.toPx() * 0.8f * press.value }
+        ) {
+            androidx.compose.foundation.text.BasicText(
+                text = label, maxLines = 1, softWrap = false,
+                style = androidx.compose.ui.text.TextStyle(
+                    color = ink, fontFamily = if (primary) Arcade else PixelHud, fontSize = dpText(fs),
+                    letterSpacing = dpText(if (primary) 1.2f else 1.6f),
+                    // texte « frappé » dans la plaque dorée ; simple ombre portée sur la plaque sombre
+                    shadow = if (primary) androidx.compose.ui.graphics.Shadow(Color(0x8CFFFFFF), Offset(0f, 2.5f), 0.5f)
+                             else androidx.compose.ui.graphics.Shadow(Color(0xCC000000), Offset(0f, 2f), 3f)
+                )
+            )
+            if (icon != ArcIcon.NONE) {
+                Canvas(modifier = Modifier.padding(start = gap.dp).size(iconDp.dp)) { drawArcIcon(icon, ink, clock.floatValue) }
+            }
+        }
+    }
+}
+
+/** Décor du GAME OVER : l'épave en feu sous la pluie, cadrée pour rester visible, et les dégradés de lisibilité. */
+private fun DrawScope.drawWreckScene(art: ImageBitmap, blurred: ImageBitmap, wide: Boolean, settle: Float, t: Float) {
+    val w = size.width
+    val h = size.height
+    // l'image arrive grossie et se pose ; ensuite elle respire à peine et dérive de quelques pixels
+    val zoom = 1.05f + 0.12f * (1f - settle) + 0.012f * sin(t * 0.31f)
+    val drift = sin(t * 0.23f) * w * 0.004f
+    // portrait : l'avion entre le titre (haut) et les boutons (bas).
+    // paysage : l'illustration (verticale) recouvrant l'écran ne montrerait qu'un gros plan flou de la dérive ;
+    // on pose donc l'avion entier, net, à gauche du texte, sur un fond fait de la même image floutée.
+    val f = if (wide) {
+        drawArtCover(blurred, 1.1f, 0.40f, 0.55f, 0.30f, 0.50f)
+        drawRect(HUD_INK.copy(alpha = 0.50f))
+        val s = h / (art.height * 0.66f) * (zoom / 1.05f)
+        val iw = art.width * s
+        val ih = art.height * s
+        val left = w * 0.29f - iw * 0.5f + drift
+        val top = (h * 0.5f - 0.645f * ih).coerceIn(h - ih, 0f)
+        // bords gauche et droit fondus dans le fond (calque masqué par un dégradé)
+        drawContext.canvas.saveLayer(androidx.compose.ui.geometry.Rect(left, 0f, left + iw, h), androidx.compose.ui.graphics.Paint())
+        translate(left, top) {
+            scale(s, s, pivot = Offset.Zero) {
+                drawImage(art, IntOffset.Zero, IntSize(art.width, art.height), IntOffset.Zero, IntSize(art.width, art.height),
+                    filterQuality = FilterQuality.Medium)
+            }
+        }
+        drawRect(Brush.horizontalGradient(
+            0f to Color.Transparent, 0.20f to Color.Black, 0.80f to Color.Black, 1f to Color.Transparent,
+            startX = left, endX = left + iw), Offset(left, 0f), Size(iw, h), blendMode = BlendMode.DstIn)
+        drawContext.canvas.restore()
+        ArtFrame(left, top, iw, ih)
+    } else drawArtCover(art, zoom, 0.50f, 0.55f, 0.50f, 0.47f, gapBottom = 0.07f, driftX = drift)
+    val u = f.w / 100f
+    with(ShmupFx) {
+        // les deux foyers de l'illustration (queue et fuselage)
+        drawWreckFire(t, f.x(0.494f), f.y(0.468f), u)
+        drawWreckFire(t + 1.9f, f.x(0.408f), f.y(0.396f), u * 0.78f)
+        drawRain(t, 1f)
+    }
+    if (wide) {
+        drawRect(Brush.horizontalGradient(
+            0f to Color.Transparent, 0.45f to HUD_INK.copy(alpha = 0.62f), 1f to HUD_INK.copy(alpha = 0.86f),
+            startX = w * 0.44f, endX = w * 0.80f), Offset(w * 0.44f, 0f), Size(w * 0.56f, h))
+    } else {
+        drawRect(Brush.verticalGradient(
+            0f to HUD_INK.copy(alpha = 0.92f), 0.52f to HUD_INK.copy(alpha = 0.50f), 1f to Color.Transparent,
+            startY = 0f, endY = h * 0.30f), Offset.Zero, Size(w, h * 0.30f))
+        drawRect(Brush.verticalGradient(
+            0f to Color.Transparent, 0.36f to HUD_INK.copy(alpha = 0.55f), 0.70f to HUD_INK.copy(alpha = 0.92f), 1f to HUD_INK,
+            startY = h * 0.58f, endY = h), Offset(0f, h * 0.58f), Size(w, h * 0.42f))
+    }
+    // coins assombris : le regard reste sur l'avion
+    drawRect(Brush.radialGradient(0.55f to Color.Transparent, 1f to Color(0x73000000), center = center, radius = hypot(w, h) / 2f))
+    // révélation : un éclat chaud qui retombe (on sort de l'explosion du vaisseau)
+    val k = 1f - settle
+    if (k > 0.004f) drawRect(Color(0xFFFFD9B0).copy(alpha = (0.80f * k * k).coerceIn(0f, 1f)))
+}
+
+/**
+ * Écran GAME OVER : l'illustration de l'épave occupe tout l'écran et reste vivante (feu, fumée, braises,
+ * pluie). Le titre s'écrase en haut, les crédits et les deux boutons se rangent en bas — à droite en paysage.
+ */
 @Composable
 private fun GameOverOverlay(credits: Int, onContinue: () -> Unit, onQuit: () -> Unit) {
-    Box(modifier = Modifier.fillMaxSize()) {
-        Image(
-            painter = painterResource(R.drawable.cs_gameover),
-            contentDescription = null,
-            contentScale = ContentScale.Crop,
-            modifier = Modifier.fillMaxSize()
-        )
-        Box(modifier = Modifier.fillMaxSize().background(Color(0x99000000)))
-        Column(
-            modifier = Modifier.fillMaxSize().padding(28.dp),
-            verticalArrangement = Arrangement.Center,
-            horizontalAlignment = Alignment.CenterHorizontally
-        ) {
-            ChromeText("GAME OVER",
-                listOf(Color(0xFFFFC9C9), Color(0xFFFF5A5A), CRIM, Color(0xFF4A0308)),
-                26.sp, 2.sp)
-            Spacer(Modifier.height(28.dp))
-            // crédits (façon borne d'arcade)
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(stringResource(R.string.shmup_credit) + " ", color = Color.White, fontFamily = PixelHud,
-                    fontWeight = FontWeight.Bold, fontSize = 18.sp)
-                Text("$credits", color = if (credits > 0) GOLD else Color(0xFFFF5A5A),
-                    fontFamily = PixelHud, fontWeight = FontWeight.Black, fontSize = 22.sp)
-            }
-            Spacer(Modifier.height(22.dp))
+    val art = ImageBitmap.imageResource(R.drawable.cs_gameover)
+    // version floutée (fond du paysage) : réduite par paliers jusqu'à quelques pixels, puis étirée au dessin
+    val blurred = remember(art) {
+        var b = art.asAndroidBitmap()
+        for (k in 0 until 3) b = android.graphics.Bitmap.createScaledBitmap(b, max(1, b.width / 4), max(1, b.height / 4), true)
+        b.asImageBitmap()
+    }
+    val clock = rememberFxClock()
+    val scene = rememberEntrance(0, 900)
+    val slam = remember { androidx.compose.animation.core.Animatable(0f) }      // titre : 0 = devant l'écran, 1 = posé
+    val impact = remember { androidx.compose.animation.core.Animatable(0f) }    // 1 à l'impact, puis retombe à 0
+    LaunchedEffect(Unit) {
+        kotlinx.coroutines.delay(320)
+        slam.animateTo(1f, androidx.compose.animation.core.tween(210, easing = androidx.compose.animation.core.FastOutLinearInEasing))
+        Haptics.heavy()
+        impact.snapTo(1f)
+        impact.animateTo(0f, androidx.compose.animation.core.tween(720, easing = androidx.compose.animation.core.LinearOutSlowInEasing))
+    }
+    val creditsIn = rememberEntrance(820, 520)
+    val mainIn = rememberEntrance(1000, bounce = true)
+    val subIn = rememberEntrance(1160)
+    androidx.compose.foundation.layout.BoxWithConstraints(
+        // (le fond capte les touchers : rien ne traverse vers le jeu resté dessous)
+        modifier = Modifier.fillMaxSize().background(HUD_INK).clickableNoRipple { }
+    ) {
+        val wide = maxWidth > maxHeight
+        val screenH = maxHeight
+        val shake = with(androidx.compose.ui.platform.LocalDensity.current) { 5.dp.toPx() }
+        Canvas(modifier = Modifier.fillMaxSize().graphicsLayer {
+            // tremblement à l'impact du titre : il s'amortit jusqu'à zéro (léger grossissement : aucun bord découvert)
+            val k = impact.value
+            translationX = sin(k * 43f) * k * shake
+            translationY = sin(k * 31f + 1f) * k * shake * 0.7f
+            scaleX = 1.035f; scaleY = 1.035f
+        }) {
+            drawWreckScene(art, blurred, wide, scene.value, clock.floatValue)
+        }
+        val colW = if (wide) 300.dp else (maxWidth - 40.dp).coerceAtMost(420.dp)
+        val title: @Composable () -> Unit = {
+            ImpactTitle("GAME OVER", colW, if (wide) 42f else 48f, { slam.value }, { impact.value }, clock,
+                top = Color(0xFFFFC9B8), bottom = Color(0xFFE2102E), glow = CRIM)
+        }
+        val actions: @Composable () -> Unit = {
+            CreditTokens(credits, clock) { creditsIn.value }
+            Spacer(Modifier.height(if (wide) 12.dp else 18.dp))
             if (credits > 0) {
-                ModeSmallButton(stringResource(R.string.shmup_continue) + "  ▶", GREEN, onContinue)
+                ArcadeButton(stringResource(R.string.shmup_continue), primary = true, icon = ArcIcon.NEXT, clock = clock,
+                    modifier = Modifier.width(colW.coerceAtMost(330.dp)).riseIn({ mainIn.value }),
+                    enabled = { mainIn.value > 0.6f }, onClick = onContinue)
                 Spacer(Modifier.height(10.dp))
-                ModeSmallButton(stringResource(R.string.shmup_give_up), PINK, onQuit)
+                ArcadeButton(stringResource(R.string.shmup_give_up), primary = false, icon = ArcIcon.NONE, clock = clock,
+                    modifier = Modifier.widthIn(min = 176.dp, max = colW).riseIn({ subIn.value }),
+                    enabled = { subIn.value > 0.6f }, onClick = onQuit)
             } else {
-                Text(stringResource(R.string.shmup_no_credit), color = Color(0xFFFF7A7A), fontFamily = PixelHud,
-                    fontSize = 14.sp, modifier = Modifier.padding(bottom = 14.dp))
-                ModeSmallButton(stringResource(R.string.shmup_finish), CYAN, onQuit)
+                ArcadeButton(stringResource(R.string.shmup_finish), primary = true, icon = ArcIcon.NEXT, clock = clock,
+                    modifier = Modifier.width(colW.coerceAtMost(330.dp)).riseIn({ mainIn.value }),
+                    enabled = { mainIn.value > 0.6f }, onClick = onQuit)
+            }
+        }
+        val safe = Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing)
+        if (wide) {
+            Row(modifier = safe.padding(end = 30.dp), horizontalArrangement = Arrangement.End) {
+                Column(
+                    modifier = Modifier.width(colW).fillMaxHeight(),
+                    verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally
+                ) {
+                    title()
+                    Spacer(Modifier.height(10.dp))
+                    actions()
+                }
+            }
+        } else {
+            Column(modifier = safe.padding(horizontal = 20.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                Spacer(Modifier.height(screenH * 0.055f))
+                title()
+                Spacer(Modifier.weight(1f))
+                actions()
+                Spacer(Modifier.height(26.dp))
             }
         }
     }
@@ -5844,34 +6387,341 @@ private fun NameEntry(score: Int, onDone: (String) -> Unit) {
     }
 }
 
+/** Décor du tableau des scores : le hangar, nettement voilé pour que seule la lecture compte, et sa poussière. */
+private fun DrawScope.drawHangarScene(art: ImageBitmap, t: Float) {
+    val f = drawArtCover(art, 1.05f + 0.012f * sin(t * 0.27f), 0.5f, 0.5f, 0.5f, 0.5f)
+    drawRect(Brush.verticalGradient(listOf(HUD_INK.copy(alpha = 0.90f), HUD_INK.copy(alpha = 0.78f), HUD_INK.copy(alpha = 0.93f))))
+    // le projecteur rouge du hangar palpite doucement derrière le voile
+    val c = Offset(f.x(0.5f), f.y(0.30f))
+    val r = f.w * 0.62f
+    drawCircle(Brush.radialGradient(listOf(CRIM.copy(alpha = 0.20f + 0.06f * sin(t * 1.3f)), Color.Transparent), c, r), r, c,
+        blendMode = BlendMode.Plus)
+    with(ShmupFx) { drawMotes(t, Color(0xFFFFC9B0)) }
+    drawRect(Brush.radialGradient(0.55f to Color.Transparent, 1f to Color(0x80000000), center = center,
+        radius = hypot(size.width, size.height) / 2f))
+}
+
+/** Étiquette discrète (mode de jeu), dans le style de l'étiquette de niveau du HUD. */
 @Composable
-private fun ScoreBoard(score: Int, scored: Boolean, sprites: ShSprites, logo: ImageBitmap?,
+private fun ModeChip(text: String) {
+    Box(
+        modifier = Modifier
+            .clip(RoundedCornerShape(6.dp))
+            .background(Color(0xB3090613))
+            .border(1.dp, CYAN.copy(alpha = 0.55f), RoundedCornerShape(6.dp))
+            .padding(horizontal = 9.dp, vertical = 3.dp)
+    ) {
+        androidx.compose.foundation.text.BasicText(
+            text = text, maxLines = 1, softWrap = false,
+            style = androidx.compose.ui.text.TextStyle(color = CYAN, fontFamily = PixelHud, fontSize = dpText(11f), letterSpacing = dpText(1.4f))
+        )
+    }
+}
+
+/** Score en chiffres de largeur fixe (colonnes alignées d'une ligne à l'autre), zéros de tête estompés. */
+@Composable
+private fun ScoreDigits(value: Int, sizeDp: Float, top: Color, bottom: Color, big: Boolean = false) {
+    val text = value.coerceAtLeast(0).toString().padStart(7, '0')
+    val lead = text.indexOfFirst { it != '0' }.let { if (it < 0) text.length - 1 else it }
+    Row {
+        text.forEachIndexed { i, ch ->
+            Box(modifier = Modifier.width((sizeDp * 0.66f).dp), contentAlignment = Alignment.Center) {
+                val a = if (i < lead) 0.32f else 1f
+                if (big) BigDigit(ch.toString(), sizeDp, if (i < lead) Color(0xFF5C5076) else top, if (i < lead) Color(0xFF342A49) else bottom)
+                else androidx.compose.foundation.text.BasicText(
+                    text = ch.toString(), maxLines = 1, softWrap = false,
+                    style = androidx.compose.ui.text.TextStyle(
+                        brush = Brush.verticalGradient(listOf(top, bottom)), alpha = a, fontFamily = Arcade, fontSize = dpText(sizeDp),
+                        shadow = androidx.compose.ui.graphics.Shadow(Color(0xCC000000), Offset(0f, 2f), 3f)
+                    )
+                )
+            }
+        }
+    }
+}
+
+/** Grand chiffre du score vedette : contour sombre net, relief porté vers le bas, face en dégradé. */
+@Composable
+private fun BigDigit(ch: String, sizeDp: Float, top: Color, bottom: Color) {
+    val outline = with(androidx.compose.ui.platform.LocalDensity.current) { (sizeDp * 0.15f).dp.toPx() }
+    val stroke = androidx.compose.ui.text.TextStyle(
+        color = HUD_INK, fontFamily = Arcade, fontSize = dpText(sizeDp),
+        drawStyle = Stroke(width = outline, join = androidx.compose.ui.graphics.StrokeJoin.Round)
+    )
+    Box {
+        androidx.compose.foundation.text.BasicText(ch, maxLines = 1, softWrap = false, style = stroke,
+            modifier = Modifier.offset(y = (sizeDp * 0.07f).dp))
+        androidx.compose.foundation.text.BasicText(ch, maxLines = 1, softWrap = false, style = stroke)
+        androidx.compose.foundation.text.BasicText(ch, maxLines = 1, softWrap = false,
+            style = androidx.compose.ui.text.TextStyle(
+                brush = Brush.verticalGradient(listOf(top, bottom)), fontFamily = Arcade, fontSize = dpText(sizeDp)))
+    }
+}
+
+/** Panneau du tableau : deux pans coupés soulignés de cramoisi, fond sombre, liseré clair. */
+private fun DrawScope.drawScorePanel() {
+    val w = size.width
+    val h = size.height
+    val c = 16.dp.toPx()
+    val p = Path().apply { moveTo(c, 0f); lineTo(w, 0f); lineTo(w, h - c); lineTo(w - c, h); lineTo(0f, h); lineTo(0f, c); close() }
+    drawPath(p, Brush.verticalGradient(listOf(Color(0xEB1C0F2A), Color(0xF20A0614))))
+    drawPath(p, Brush.verticalGradient(listOf(Color(0x70FFFFFF), Color(0x1FFFFFFF))), style = Stroke(1.5f.dp.toPx()))
+    drawLine(CRIM, Offset(0f, c), Offset(c, 0f), strokeWidth = 3.dp.toPx(), cap = StrokeCap.Round)
+    drawLine(CRIM, Offset(w - c, h), Offset(w, h - c), strokeWidth = 3.dp.toPx(), cap = StrokeCap.Round)
+}
+
+/**
+ * Une ligne du tableau : rang (médaille inclinée pour le podium), date, score. [entry] nul = rang encore
+ * libre, dessiné en pointillés. [mine] = la partie qui vient de finir : bande cyan qui respire et repère.
+ */
+@Composable
+private fun ScoreRow(
+    rank: Int, entry: com.goodbrainrot.app.data.ScoreEntry?, mine: Boolean, rowH: Float,
+    clock: androidx.compose.runtime.FloatState, modifier: Modifier
+) {
+    val fs = (rowH * 0.54f).coerceIn(12.5f, 20f)
+    val podium = entry != null && rank <= 3
+    Row(
+        modifier = modifier.fillMaxWidth().height(rowH.dp).drawBehind {
+            val w = size.width
+            val h = size.height
+            if (mine) {
+                val t = clock.floatValue
+                val glow = 0.80f + 0.20f * sin(t * 3.4f)
+                val sk = h * 0.24f
+                val m = 1.5f.dp.toPx()
+                val band = Path().apply { moveTo(sk, m); lineTo(w, m); lineTo(w - sk, h - m); lineTo(0f, h - m); close() }
+                drawPath(band, Brush.horizontalGradient(listOf(CYAN.copy(alpha = 0.36f * glow), CYAN.copy(alpha = 0.10f * glow))))
+                drawPath(band, CYAN.copy(alpha = 0.90f * glow), style = Stroke(1.5f.dp.toPx(), join = androidx.compose.ui.graphics.StrokeJoin.Round))
+                // repère : une pointe qui désigne la ligne, depuis la marge du panneau
+                val a = 5.dp.toPx()
+                val x = -4.dp.toPx() + 1.5f.dp.toPx() * sin(t * 5.2f)
+                val tip = Path().apply { moveTo(x - a, h / 2f - a); lineTo(x, h / 2f); lineTo(x - a, h / 2f + a); close() }
+                drawPath(tip, CYAN_HOT)
+            } else {
+                drawRect(Color(0x12FFFFFF), Offset(h * 0.3f, h - 1f), Size(w - h * 0.6f, 1f))
+            }
+        }.padding(horizontal = 8.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Box(
+            modifier = Modifier.width((fs * 2.1f).dp).height((fs * 1.36f).dp).drawBehind {
+                if (!podium) return@drawBehind
+                val sk = size.height * 0.26f
+                val medal = Path().apply { moveTo(sk, 0f); lineTo(size.width, 0f); lineTo(size.width - sk, size.height); lineTo(0f, size.height); close() }
+                val metal = when (rank) {
+                    1 -> listOf(Color(0xFFFFF6B0), Color(0xFFFFC21A))
+                    2 -> listOf(Color(0xFFF6F8FF), Color(0xFF98A3BA))
+                    else -> listOf(Color(0xFFFFD2A6), Color(0xFFBA6A2C))
+                }
+                drawPath(medal, HUD_INK, style = Stroke(3.dp.toPx(), join = androidx.compose.ui.graphics.StrokeJoin.Round))
+                drawPath(medal, Brush.verticalGradient(metal))
+                clipPath(medal) { drawRect(Color.White.copy(alpha = 0.35f), Offset.Zero, Size(size.width, size.height * 0.38f)) }
+            },
+            contentAlignment = Alignment.Center
+        ) {
+            androidx.compose.foundation.text.BasicText(
+                text = "$rank", maxLines = 1, softWrap = false,
+                style = androidx.compose.ui.text.TextStyle(
+                    color = when { podium -> HUD_INK; entry != null -> Color(0xA6FFFFFF); else -> Color(0x47FFFFFF) },
+                    fontFamily = Arcade, fontSize = dpText(fs * 0.86f)
+                )
+            )
+        }
+        Spacer(Modifier.width(12.dp))
+        if (entry != null) {
+            androidx.compose.foundation.text.BasicText(
+                text = entry.name, maxLines = 1, softWrap = false, modifier = Modifier.weight(1f),
+                style = androidx.compose.ui.text.TextStyle(
+                    color = if (mine) Color.White else Color(0xFFCDBFDB), fontFamily = PixelHud,
+                    fontSize = dpText(fs * 0.78f), letterSpacing = dpText(0.8f),
+                    shadow = androidx.compose.ui.graphics.Shadow(Color(0xCC000000), Offset(0f, 2f), 3f)
+                )
+            )
+            if (rank == 1) ScoreDigits(entry.score, fs, Color(0xFFFFF6B0), Color(0xFFFFC21A))
+            else ScoreDigits(entry.score, fs, Color.White, Color(0xFFB9ECFF))
+        } else {
+            // rang libre : la date et le score sont des pointillés
+            Canvas(modifier = Modifier.weight(1f).height(rowH.dp)) {
+                val y = size.height / 2f
+                val seg = fs.dp.toPx() * 0.42f
+                for (k in 0..2) drawLine(Color(0x33FFFFFF), Offset(k * seg * 1.7f, y), Offset(k * seg * 1.7f + seg, y),
+                    strokeWidth = 2.dp.toPx(), cap = StrokeCap.Round)
+            }
+            Canvas(modifier = Modifier.width((fs * 0.66f * 7f).dp).height(rowH.dp)) {
+                val y = size.height / 2f
+                val cell = size.width / 7f
+                for (k in 0 until 7) drawCircle(Color(0x38FFFFFF), 1.8f.dp.toPx(), Offset(cell * (k + 0.5f), y))
+            }
+        }
+    }
+}
+
+/**
+ * Tableau des dix meilleurs scores, en colonnes. Les lignes arrivent l'une après l'autre ([appear] 0 → 1).
+ * Si la hauteur manque, le tableau montre moins de rangs — et garde toujours la ligne du joueur.
+ */
+@Composable
+private fun ScoreTable(
+    scores: List<com.goodbrainrot.app.data.ScoreEntry>, mine: Int, clock: androidx.compose.runtime.FloatState,
+    appear: () -> Float, modifier: Modifier
+) {
+    androidx.compose.foundation.layout.BoxWithConstraints(modifier = modifier, contentAlignment = Alignment.Center) {
+        val padV = 10f
+        val room = maxHeight.value - padV * 2f
+        val n = (room / 24f).toInt().coerceIn(3, 10)
+        val rowH = (room / n).coerceIn(20f, 40f)
+        val slide = with(androidx.compose.ui.platform.LocalDensity.current) { 46.dp.toPx() }
+        Column(
+            modifier = Modifier.fillMaxWidth()
+                // le panneau se déplie depuis le haut au début de l'entrée, puis les lignes s'y rangent
+                .graphicsLayer {
+                    val p = (appear() * 3.2f).coerceIn(0f, 1f)
+                    val e = 1f - (1f - p) * (1f - p) * (1f - p)
+                    alpha = e
+                    scaleY = 0.90f + 0.10f * e
+                    transformOrigin = androidx.compose.ui.graphics.TransformOrigin(0.5f, 0f)
+                }
+                .drawBehind { drawScorePanel() }.padding(vertical = padV.dp, horizontal = 12.dp)
+        ) {
+            for (slot in 0 until n) {
+                val i = if (slot == n - 1 && mine >= n) mine else slot
+                ScoreRow(
+                    rank = i + 1, entry = scores.getOrNull(i), mine = i == mine, rowH = rowH, clock = clock,
+                    modifier = Modifier.graphicsLayer {
+                        val p = (appear() * (1f + n * 0.09f) - slot * 0.09f).coerceIn(0f, 1f)
+                        val e = 1f - (1f - p) * (1f - p)
+                        alpha = e
+                        translationX = (1f - e) * slide
+                    }
+                )
+            }
+        }
+    }
+}
+
+/**
+ * Tableau des scores de fin de partie : le score du joueur en vedette (il se compte, puis « claque »), la
+ * mention du nouveau record le cas échéant, le mode en étiquette, les dix meilleurs en colonnes avec la
+ * ligne du joueur surlignée, et les deux boutons. En paysage : en-tête et boutons à gauche, tableau à droite.
+ */
+@Composable
+private fun ScoreBoard(score: Int, scored: Boolean, newBest: Boolean,
                        gameKey: String = SHMUP_KEY, subtitle: String? = null, onReplay: () -> Unit, onBack: () -> Unit) {
     @Suppress("UNUSED_EXPRESSION") HighScores.version.value
     val scores = remember(HighScores.version.value, gameKey) { HighScores.top(gameKey) }
-    Box(modifier = Modifier.fillMaxSize().background(Color(0xFF07060F)), contentAlignment = Alignment.TopCenter) {
-        // Démo « attract mode » qui se joue toute seule en fond, puis voile sombre pour la lisibilité.
-        AttractDemo(sprites, logo)
-        Box(modifier = Modifier.fillMaxSize().background(Color(0xC807060F)))
-        Column(
-            modifier = Modifier.fillMaxSize().padding(top = 54.dp, start = 24.dp, end = 24.dp),
-            horizontalAlignment = Alignment.CenterHorizontally
-        ) {
-            Text("HI-SCORES", color = CRIM, fontFamily = PixelHud,
-                fontWeight = FontWeight.ExtraBold, fontSize = 30.sp)
-            if (subtitle != null) Text(subtitle, color = GOLD, fontFamily = PixelHud, fontSize = 16.sp, modifier = Modifier.padding(top = 6.dp))
-            if (scored) {
-                Text("${stringResource(R.string.shmup_your_score)}  ${"%07d".format(score)}", color = CYAN,
-                    fontFamily = PixelHud, fontSize = 16.sp, modifier = Modifier.padding(vertical = 10.dp))
+    // la ligne du joueur : le score de cette partie, enregistré à la date du jour
+    val mine = remember(scores, score, scored) {
+        if (scored && score > 0) HighScores.today().let { d -> scores.indexOfFirst { it.score == score && it.name == d } } else -1
+    }
+    val art = ImageBitmap.imageResource(R.drawable.cs_menu)
+    val clock = rememberFxClock()
+    val slam = remember { androidx.compose.animation.core.Animatable(0f) }
+    val impact = remember { androidx.compose.animation.core.Animatable(0f) }
+    LaunchedEffect(Unit) {
+        kotlinx.coroutines.delay(120)
+        slam.animateTo(1f, androidx.compose.animation.core.tween(200, easing = androidx.compose.animation.core.FastOutLinearInEasing))
+        impact.snapTo(1f)
+        impact.animateTo(0f, androidx.compose.animation.core.tween(600, easing = androidx.compose.animation.core.LinearOutSlowInEasing))
+    }
+    val heroIn = rememberEntrance(330)
+    val tableIn = rememberEntrance(520, 900)
+    val buttonsIn = rememberEntrance(900, bounce = true)
+    // comptage du score, puis le chiffre « claque » ; la mention du record n'arrive qu'ensuite
+    val count = remember { androidx.compose.animation.core.Animatable(0f) }
+    val pop = remember { androidx.compose.animation.core.Animatable(0f) }
+    val champion = remember { androidx.compose.animation.core.Animatable(0f) }
+    LaunchedEffect(score, scored) {
+        if (!scored) return@LaunchedEffect
+        kotlinx.coroutines.delay(520)
+        if (score > 0) {
+            val ticks = launch { while (true) { SoundEngine.playTick(); kotlinx.coroutines.delay(85) } }
+            count.animateTo(score.toFloat(), androidx.compose.animation.core.tween(1100, easing = androidx.compose.animation.core.FastOutSlowInEasing))
+            ticks.cancel()
+        }
+        pop.snapTo(1f)
+        launch { pop.animateTo(0f, androidx.compose.animation.core.tween(450)) }
+        if (newBest) champion.animateTo(1f, androidx.compose.animation.core.spring(dampingRatio = 0.48f, stiffness = 520f))
+    }
+    androidx.compose.foundation.layout.BoxWithConstraints(
+        modifier = Modifier.fillMaxSize().background(HUD_INK).clickableNoRipple { }
+    ) {
+        val wide = maxWidth > maxHeight
+        val screenW = maxWidth
+        Canvas(modifier = Modifier.fillMaxSize()) { drawHangarScene(art, clock.floatValue) }
+        val header: @Composable (androidx.compose.ui.unit.Dp) -> Unit = { width ->
+            ImpactTitle("HI-SCORES", width, if (wide) 36f else 44f, { slam.value }, { impact.value }, clock,
+                top = Color.White, bottom = Color(0xFFFFC21A), glow = Color(0xFFFF7A1E), glowGain = 0.6f)
+            Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.riseIn({ heroIn.value }, from = 16.dp)) {
+                if (subtitle != null) {
+                    Spacer(Modifier.height(if (wide) 6.dp else 10.dp))
+                    ModeChip(subtitle)
+                }
+                if (scored) {
+                    Spacer(Modifier.height(if (wide) 10.dp else 16.dp))
+                    RuledLabel(stringResource(R.string.shmup_your_score), Color(0xFFB9ECFF), 12f)
+                    val heroSize = min(if (wide) 42f else 50f, (width.value - 16f) / (7f * 0.66f))
+                    Box(modifier = Modifier.graphicsLayer { val s = 1f + 0.12f * pop.value; scaleX = s; scaleY = s }) {
+                        // (le dernier chiffre affiché est exactement le score, jamais un arrondi du comptage)
+                        ScoreDigits(if (count.value >= score) score else count.value.toInt(), heroSize, Color.White, Color(0xFF8FE3FF), big = true)
+                    }
+                    if (newBest) {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            modifier = Modifier.graphicsLayer {
+                                val c = champion.value
+                                alpha = c.coerceIn(0f, 1f); scaleX = 0.5f + 0.5f * c; scaleY = 0.5f + 0.5f * c
+                            }
+                        ) {
+                            for (side in 0..1) {
+                                if (side == 1) HudText(stringResource(R.string.champion), dpText(if (wide) 17f else 20f),
+                                    Color(0xFFFFF7B0), Color(0xFFFFB02E), modifier = Modifier.padding(horizontal = 9.dp))
+                                Canvas(modifier = Modifier.size(if (wide) 15.dp else 18.dp)) {
+                                    // les deux étoiles scintillent en alternance
+                                    val k = 0.86f + 0.14f * sin(clock.floatValue * 4.2f + side * PI.toFloat())
+                                    val star = starPath(center, size.minDimension / 2f * k)
+                                    drawPath(star, HUD_INK, style = Stroke(size.minDimension * 0.16f, join = androidx.compose.ui.graphics.StrokeJoin.Round))
+                                    drawPath(star, Brush.verticalGradient(listOf(Color(0xFFFFF7B0), Color(0xFFFFB02E))))
+                                }
+                            }
+                        }
+                    }
+                }
             }
-            scores.forEachIndexed { i, e ->
-                Text("%2d  %-8s  %07d".format(i + 1, e.name, e.score),
-                    color = if (i == 0) GOLD else Color.White, fontFamily = PixelHud,
-                    fontWeight = if (i == 0) FontWeight.Bold else FontWeight.Normal, fontSize = 18.sp)
+        }
+        val buttons: @Composable () -> Unit = {
+            Row(
+                modifier = Modifier.fillMaxWidth().riseIn({ buttonsIn.value }),
+                horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically
+            ) {
+                ArcadeButton(stringResource(R.string.shmup_menu), primary = false, icon = ArcIcon.MENU, clock = clock,
+                    modifier = Modifier.weight(0.7f), enabled = { buttonsIn.value > 0.6f }, onClick = onBack)
+                ArcadeButton(stringResource(R.string.shmup_replay), primary = true, icon = ArcIcon.REPLAY, clock = clock,
+                    modifier = Modifier.weight(1.45f), enabled = { buttonsIn.value > 0.6f }, onClick = onReplay)
             }
-            Row(modifier = Modifier.padding(top = 28.dp), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-                ModeSmallButton(stringResource(R.string.shmup_replay), GREEN, onReplay)
-                ModeSmallButton(stringResource(R.string.shmup_menu), CYAN, onBack)
+        }
+        val safe = Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing)
+        if (wide) {
+            Row(modifier = safe.padding(horizontal = 26.dp, vertical = 14.dp)) {
+                val colW = ((screenW - 52.dp - 22.dp) * 0.47f).coerceAtMost(400.dp)
+                Column(modifier = Modifier.width(colW).fillMaxHeight(), horizontalAlignment = Alignment.CenterHorizontally) {
+                    header(colW)
+                    Spacer(Modifier.weight(1f))
+                    buttons()
+                }
+                Spacer(Modifier.width(22.dp))
+                ScoreTable(scores, mine, clock, { tableIn.value }, Modifier.weight(1f).fillMaxHeight())
+            }
+        } else {
+            val colW = (maxWidth - 32.dp).coerceAtMost(440.dp)
+            Column(modifier = safe.padding(vertical = 18.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                Column(modifier = Modifier.width(colW).fillMaxHeight(), horizontalAlignment = Alignment.CenterHorizontally) {
+                    header(colW)
+                    Spacer(Modifier.height(14.dp))
+                    ScoreTable(scores, mine, clock, { tableIn.value }, Modifier.weight(1f).fillMaxWidth())
+                    Spacer(Modifier.height(16.dp))
+                    buttons()
+                }
             }
         }
     }
