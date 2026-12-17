@@ -1,6 +1,7 @@
 package com.goodbrainrot.app.ui
 
 import androidx.compose.animation.Crossfade
+import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateDpAsState
@@ -68,6 +69,8 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.painter.BitmapPainter
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontStyle
@@ -178,6 +181,16 @@ private fun ArrowButton(left: Boolean, enabled: Boolean, modifier: Modifier = Mo
     }
 }
 
+/** Contenu centré qui RÉTRÉCIT d'un bloc, au lieu d'être coupé, quand il est plus haut que la place disponible. */
+@Composable
+private fun ShrinkToFit(modifier: Modifier = Modifier, content: @Composable () -> Unit) {
+    Layout(content, modifier) { measurables, c ->
+        val p = measurables.first().measure(c.copy(minWidth = 0, minHeight = 0, maxHeight = Constraints.Infinity))
+        val k = if (p.height > c.maxHeight) c.maxHeight.toFloat() / p.height else 1f
+        layout(c.maxWidth, c.maxHeight) { p.placeWithLayer((c.maxWidth - p.width) / 2, (c.maxHeight - p.height) / 2) { scaleX = k; scaleY = k } }
+    }
+}
+
 private fun PagerState.offsetOf(page: Int): Float = abs((currentPage - page) + currentPageOffsetFraction)
 
 // ---------------------------------------------------------------------------
@@ -196,6 +209,8 @@ internal fun GarageScreen(spr: VSprites, vehicle: Int, colors: List<Color>, onBa
     val owned by Settings.vroumOwned; val look by Settings.vroumLook; val coins by Settings.vroumCoins
     val curOwned = vroumOwnsVehicle(cur, owned); val curPrice = VROUM_VEHICLE_PRICE[VEHICLES[cur].key] ?: 0
     val bob = rememberInfiniteTransition(label = "bob").animateFloat(0f, 6.2832f, infiniteRepeatable(tween(2600, easing = LinearEasing)), label = "b").value
+    // volet des couleurs (peintures + traînées) : fermé par défaut, ouvert par le bouton de la fiche
+    var paletteOpen by remember { mutableStateOf(false) }
 
     // le bolide en grand sur son podium (carrousel) + flèches
     val hero: @Composable (Modifier) -> Unit = { m ->
@@ -207,18 +222,37 @@ internal fun GarageScreen(spr: VSprites, vehicle: Int, colors: List<Color>, onBa
                     contentAlignment = Alignment.Center) {
                     // carré le plus grand qui tient : limité par la largeur en portrait, par la hauteur en paysage
                     val side = if (maxWidth < maxHeight) maxWidth else maxHeight
+                    val mine = vroumOwnsVehicle(page, owned)
+                    // changement de peinture : la teinte GLISSE jusqu'à la nouvelle couleur, le bolide rebondit et une onde part de lui
+                    val paint = vroumPaintOf(page, look)
+                    val hue = remember { Animatable(paint.hue) }
+                    val pop = remember { Animatable(0f) }
+                    LaunchedEffect(paint.key) {
+                        if (hue.targetValue != paint.hue) {
+                            launch { pop.snapTo(1f); pop.animateTo(0f, tween(560)) }
+                            val turn = ((paint.hue - hue.value) % 360f + 540f) % 360f - 180f          // par le plus court chemin
+                            hue.animateTo(hue.value + turn, tween(420)); hue.snapTo(paint.hue)
+                        }
+                    }
+                    val splash = paintColor(spr.paintBase[page], paint)
                     // podium : disque lumineux à la couleur du bolide + ombre au sol
                     Canvas(Modifier.size(side).scale(1f - 0.25f * off).alpha(1f - 0.6f * off)) {
+                        val k = pop.value
+                        if (k > 0.01f) {
+                            // l'onde reste DANS le carré du podium : en paysage il touche le bas de l'écran, rien ne doit en déborder
+                            val o = Offset(size.width / 2f, size.height * 0.47f)
+                            drawCircle(Brush.radialGradient(listOf(splash.copy(alpha = 0.6f * k), Color.Transparent), center = o, radius = size.width * 0.46f), size.width * 0.46f, o)
+                            drawCircle(splash.copy(alpha = 0.85f * k), size.width * (0.26f + 0.18f * (1f - k)), o, style = Stroke(size.width * 0.04f * k + 1f))
+                        }
                         val c = Offset(size.width / 2f, size.height * 0.80f)
                         drawOval(Brush.radialGradient(listOf(colors[page].copy(alpha = 0.55f), Color.Transparent), center = c, radius = size.width * 0.52f),
                             topLeft = Offset(c.x - size.width * 0.52f, c.y - size.width * 0.13f), size = Size(size.width * 1.04f, size.width * 0.26f))
                         drawOval(Color.White.copy(alpha = 0.16f), topLeft = Offset(c.x - size.width * 0.40f, c.y - size.width * 0.075f), size = Size(size.width * 0.80f, size.width * 0.15f))
                         drawOval(Color.Black.copy(alpha = 0.35f), topLeft = Offset(c.x - size.width * 0.26f, c.y - size.width * 0.035f), size = Size(size.width * 0.52f, size.width * 0.07f))
                     }
-                    val mine = vroumOwnsVehicle(page, owned)
                     if (img != null) Image(BitmapPainter(img), null, contentScale = ContentScale.Fit,
-                        colorFilter = if (mine) paintFilter(vroumPaintOf(page, look)) else androidx.compose.ui.graphics.ColorFilter.tint(Color(0xE6140F2B), androidx.compose.ui.graphics.BlendMode.SrcAtop),
-                        modifier = Modifier.size(side * 0.86f).scale(1f - 0.32f * off).alpha(1f - 0.55f * off)
+                        colorFilter = if (mine) hueFilter(hue.value) else androidx.compose.ui.graphics.ColorFilter.tint(Color(0xE6140F2B), androidx.compose.ui.graphics.BlendMode.SrcAtop),
+                        modifier = Modifier.size(side * 0.86f).scale((1f - 0.32f * off) * (1f + 0.07f * sin(pop.value * 3.1416f))).alpha(1f - 0.55f * off)
                             .offset(y = if (page == cur) (sin(bob) * 5f - 8f).dp else (-8).dp))
                     // bolide pas encore acheté : silhouette + cadenas
                     if (!mine) VIcon(VIc.LOCK, side * 0.2f, modifier = Modifier.alpha(1f - 0.7f * off))
@@ -228,14 +262,14 @@ internal fun GarageScreen(spr: VSprites, vehicle: Int, colors: List<Color>, onBa
             ArrowButton(false, cur < VEHICLES.size - 1, Modifier.align(Alignment.CenterEnd).padding(end = 10.dp)) { scope.launch { pager.animateScrollToPage(cur + 1) } }
         }
     }
-    // nom du bolide, en grand, souligné à sa couleur
-    val name: @Composable () -> Unit = {
+    // fiche du bolide : son nom en grand, souligné à sa couleur, ses stats ([compact] = paysage, où la hauteur est comptée)
+    val name: @Composable (Boolean) -> Unit = { compact ->
         Column(Modifier.fillMaxWidth().padding(horizontal = 20.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-            FitText(stringResource(VEHICLES[cur].nameRes).uppercase(), 32f, weight = FontWeight.Black, italic = true, spacing = 1f, shadow = TITLE_SHADOW)
+            FitText(stringResource(VEHICLES[cur].nameRes).uppercase(), if (compact) 27f else 32f, weight = FontWeight.Black, italic = true, spacing = 1f, shadow = TITLE_SHADOW)
             Box(Modifier.padding(top = 4.dp).size(width = 86.dp, height = 6.dp).clip(CircleShape).background(Brush.horizontalGradient(listOf(colors[cur], V_GOLD))))
-            StatBars(VEHICLES[cur], Modifier.padding(top = 7.dp))
-            // à moi : peintures et traînées de boost ; sinon son prix
-            if (curOwned) GarageLook(cur, spr.paintBase[cur], onBought = { SoundEngine.playVroumUi() }, onRefused = { SoundEngine.playVvTick(0.5f) }, modifier = Modifier.padding(top = 8.dp))
+            StatBars(VEHICLES[cur], Modifier.padding(top = if (compact) 6.dp else 7.dp))
+            // à moi : le bouton des couleurs (couleur portée + compteur de couleurs débloquées) ; sinon son prix
+            if (curOwned) PaintButton(cur, spr.paintBase[cur], Modifier.padding(top = if (compact) 8.dp else 11.dp, bottom = 2.dp)) { SoundEngine.playVroumUi(); paletteOpen = true }
             else CoinChip(curPrice, Modifier.padding(top = 10.dp, bottom = 6.dp))
         }
     }
@@ -268,22 +302,32 @@ internal fun GarageScreen(spr: VSprites, vehicle: Int, colors: List<Color>, onBa
     Box(Modifier.fillMaxSize()) {
         MenuBackdrop(spr.title, colors[cur])
         BoxWithConstraints(Modifier.fillMaxSize()) {
-            if (maxWidth > maxHeight) Column(Modifier.fillMaxSize()) {
-                // paysage : le bolide à gauche, le reste à droite
-                MenuHeader(title ?: stringResource(R.string.vroum_choose), 2, onBack) { CoinChip(coins) }
-                Row(Modifier.fillMaxSize()) {
-                    hero(Modifier.weight(1.1f).fillMaxHeight())
-                    Column(Modifier.weight(1f).fillMaxHeight().padding(end = 8.dp), verticalArrangement = Arrangement.Center) {
-                        name(); thumbs()
-                        action(Modifier.fillMaxWidth().padding(start = 22.dp, end = 22.dp, top = 12.dp, bottom = 10.dp))
+            if (maxWidth > maxHeight) Row(Modifier.fillMaxSize()) {
+                // paysage : le titre et le bolide à gauche ; à droite, sur TOUTE la hauteur, le porte-monnaie, la fiche et le
+                // bouton d'action. Un téléphone couché n'a que ~280 dp de haut : le bouton d'action garde toujours sa place,
+                // la fiche rétrécit d'un bloc plutôt que d'être coupée, et la bande de vignettes n'apparaît que s'il reste
+                // de la place (tablette) — les flèches et le glissé changent déjà de bolide.
+                Column(Modifier.weight(1.1f).fillMaxHeight()) {
+                    MenuHeader(title ?: stringResource(R.string.vroum_choose), 2, onBack)
+                    hero(Modifier.fillMaxWidth().weight(1f))
+                }
+                BoxWithConstraints(Modifier.weight(1f).fillMaxHeight().padding(end = 8.dp)) {
+                    val roomy = maxHeight >= 372.dp
+                    Column(Modifier.fillMaxSize()) {
+                        CoinChip(coins, Modifier.align(Alignment.End).padding(top = 16.dp, end = 8.dp))
+                        ShrinkToFit(Modifier.fillMaxWidth().weight(1f)) { Column { name(!roomy); if (roomy) thumbs() } }
+                        action(Modifier.fillMaxWidth().padding(start = 22.dp, end = 22.dp, top = 6.dp, bottom = 8.dp))
                     }
                 }
             } else Column(Modifier.fillMaxSize()) {
                 MenuHeader(title ?: stringResource(R.string.vroum_choose), 2, onBack) { CoinChip(coins) }
                 hero(Modifier.fillMaxWidth().weight(1f))
-                name(); thumbs()
+                name(false); thumbs()
                 action(Modifier.fillMaxWidth().padding(start = 22.dp, end = 22.dp, top = 12.dp, bottom = 18.dp))
             }
+            // le volet des couleurs passe devant tout le reste (le bolide reste visible : au-dessus en portrait, à gauche en paysage)
+            PaintSheet(paletteOpen && curOwned, cur, spr.paintBase[cur], landscape = maxWidth > maxHeight,
+                onPicked = { SoundEngine.playVroumUi() }, onRefused = { SoundEngine.playVvTick(0.5f) }, onClose = { paletteOpen = false })
         }
     }
 }
