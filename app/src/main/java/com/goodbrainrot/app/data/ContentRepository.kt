@@ -6,8 +6,9 @@ import org.json.JSONArray
 
 /**
  * Un élément de contenu visuel (animal, véhicule, dinosaure) pour les quiz image.
- * Le nom vient soit de [names] (multilingue, ajouté par le script Wikidata),
+ * Le nom vient soit de [names] (5 langues, vérifié à la main dans le JSON),
  * soit de [nameKey] (ressource string, pour le contenu de base).
+ * [rank] : ordre établi à la main, du plus familier (1) au plus exotique.
  * Le visuel : image d'asset (folder/key.*) > drawable vectoriel > emoji > nom.
  */
 data class ContentItem(
@@ -101,8 +102,8 @@ object ContentRepository {
 
     /**
      * Pool devinable trié du plus **classique** au plus **exotique**.
-     * Priorité : rank du JSON (pages vues Wikipédia) ; à défaut, ordre curé des
-     * animaux très connus ; sinon alphabétique.
+     * Priorité : rank du JSON (ordre fait à la main, du plus familier au plus
+     * exotique) ; à défaut, ordre curé des animaux très connus ; sinon alphabétique.
      */
     fun rankedGuessPool(context: Context, categories: List<ContentCategory>): List<ContentItem> =
         guessPool(context, categories).sortedWith(

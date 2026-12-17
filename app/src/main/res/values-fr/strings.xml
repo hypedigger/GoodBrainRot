@@ -110,7 +110,7 @@
     <string name="options">Options</string>
     <string name="tab_general">Général</string>
     <string name="language_label">Langue</string>
-    <string name="baby_mode_label">Baby mode</string>
+    <string name="baby_mode_label">Mode bébé</string>
     <string name="baby_mode_desc">Verrouille l\'application en plein écran (épinglage d\'écran). Pour quitter l\'application : balayer du bas vers le haut et maintenir. Pour ouvrir les Options depuis l\'accueil : maintenir le bouton appuyé 3 secondes.</string>
     <string name="parent_gate_hint">Maintiens le bouton 3 secondes pour ouvrir les Options</string>
     <string name="profile_who_plays">Qui joue ?</string>
@@ -118,7 +118,7 @@
     <string name="profile_name_hint">Prénom</string>
     <string name="profile_level_short">Niv.</string>
     <string name="profile_delete_confirm">Supprimer ?</string>
-    <string name="baby_mode_off_hint">Maintiens l\'interrupteur 3 secondes pour désactiver le baby mode</string>
+    <string name="baby_mode_off_hint">Maintiens l\'interrupteur 3 secondes pour désactiver le mode bébé</string>
     <string name="piano_portrait">Mode portrait</string>
     <string name="piano_landscape">Mode paysage</string>
     <string name="piano_rows_label">Nombre de lignes</string>
@@ -139,7 +139,7 @@
     <string name="parents_learned">%1$d appris</string>
     <string name="parents_reset">Réinitialiser le suivi</string>
     <string name="parents_title">Parents</string>
-    <string name="parents_tap_hint">Touche une ligne pour ouvrir l\'activité.</string>
+    <string name="parents_tap_hint">Touchez une ligne pour ouvrir l\'activité.</string>
     <string name="parents_progress_curve">Progression d\'apprentissage</string>
     <string name="parents_mastered_total">Items maîtrisés</string>
     <string name="parents_synthesis">Synthèse</string>
@@ -154,7 +154,7 @@
     <string name="quiz_count_question">Combien ?</string>
     <string name="quiz_count_named">Combien de %1$s ?</string>
     <string name="find_mama">Trouve la maman !</string>
-    <string name="find_mama_named">La maman du %1$s</string>
+    <string name="find_mama_named">Un %1$s cherche sa maman</string>
     <string name="count_q1">Combien de %1$s ?</string>
     <string name="count_q2">Compte les %1$s</string>
     <string name="count_q3">Tu vois combien de %1$s ?</string>

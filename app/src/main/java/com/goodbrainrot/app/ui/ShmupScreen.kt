@@ -29,6 +29,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
@@ -78,6 +79,7 @@ import com.goodbrainrot.app.applyImmersive
 import com.goodbrainrot.app.audio.Sfx
 import com.goodbrainrot.app.findActivity
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontWeight
@@ -108,6 +110,32 @@ import kotlin.random.Random
 // ===========================================================================
 
 private const val SHMUP_KEY = "shmup"
+// Tableau des scores propre au mode DIFFICILE (la clé « shmup » reste celle du mode NORMAL : les scores existants restent lisibles).
+private const val SHMUP_HARD_KEY = "shmup_hard"
+
+// App en arrière-plan (ON_PAUSE) : simulation, directeur et minuteries du jeu sont gelés jusqu'au retour (voir ShmupScreen).
+@Volatile private var shmupAppPaused = false
+
+/** Attente du jeu, GELÉE tant que l'app est en arrière-plan : le temps passé hors de l'app ne compte pas. */
+private suspend fun shDelay(ms: Long) {
+    var left = ms
+    while (left > 0L) {
+        // par tranches de 100 ms au plus ; on retranche le temps RÉELLEMENT écoulé (pas de dérive sur les longues
+        // attentes), et une tranche entamée pendant la pause ne compte pas
+        val t0 = android.os.SystemClock.uptimeMillis()
+        kotlinx.coroutines.delay(if (left < 100L) left else 100L)
+        if (!shmupAppPaused) left -= (android.os.SystemClock.uptimeMillis() - t0).coerceAtLeast(1L)
+    }
+    while (shmupAppPaused) kotlinx.coroutines.delay(100L)
+}
+
+// Garde-fous : nombre maximal d'effets vivants (au-delà, les plus anciens disparaissent d'abord).
+private const val MAX_PARTICLES = 1500
+private const val MAX_SPARKS = 300
+private const val MAX_BLASTS = 200
+private const val MAX_TEXTS = 160
+// Cadence de référence (60 images/s) des effets autrefois appliqués « une fois par frame ».
+private const val FRAME_TICK = 1f / 60f
 
 // Polices pixel-art (arcade 90s) : Press Start 2P pour les titres/alertes (chunky),
 // Silkscreen pour les compteurs/score (fin et net).
@@ -138,9 +166,10 @@ private enum class ShPhase { CINEMA, MODE, SHIP, INTRO, PLAYING, LEVEL_CLEAR, BO
 private const val LAST_LEVEL = 5   // niveaux visibles ; le 6 est caché (run sans dégât)
 private enum class ShMode(val label: String, val lives: Int, val bulletSpeed: Float,
                           val fireRate: Float, val hpMul: Float, val scored: Boolean) {
-    EASY("FACILE", 99, 0.30f, 0.55f, 0.8f, false),
+    // (label = identifiant interne, jamais affiché : les libellés visibles viennent de strings_shmup.xml)
+    EASY("EASY", 99, 0.30f, 0.55f, 0.8f, false),
     NORMAL("NORMAL", 3, 0.44f, 1.0f, 1.0f, true),
-    HARD("DIFFICILE", 3, 0.60f, 1.55f, 1.4f, true),
+    HARD("HARD", 3, 0.60f, 1.55f, 1.4f, true),
     SCORE("SCORE ATTACK", 3, 0.44f, 1.0f, 1.0f, true),  // 2 minutes chrono, vagues continues, pas de boss de fin
     BOSSRUSH("BOSS RUSH", 3, 0.44f, 1.0f, 1.0f, true)   // les 6 boss d'affilée, chrono total
 }
@@ -148,12 +177,13 @@ private const val RUSH_BOSSES = 6
 private const val SCORE_ATTACK_S = 120f
 
 /** Les archétypes de vaisseau. BRAINROT = le logo de l'app (tir guidé mais faible). */
-private enum class ShShip(val label: String, val sub: String, val accent: Color) {
-    VULCAN("VULCAN", "équilibré · tir droit", CRIM),
-    SPREAD("SPREAD", "large · couvre tout", GREEN),
-    LASER("LASER", "concentré · perforant", CYAN),
-    BEE("ABEILLE", "dards guidés · perçants", GOLD),
-    BRAINROT("BRAINROT", "guidé · tir faible", Color(0xFFF4AFC9))
+private enum class ShShip(val labelRes: Int, val subRes: Int, val accent: Color) {
+    // nom + description : ressources (strings_shmup.xml), traduites dans les 5 langues
+    VULCAN(R.string.shmup_ship_vulcan, R.string.shmup_ship_vulcan_sub, CRIM),
+    SPREAD(R.string.shmup_ship_spread, R.string.shmup_ship_spread_sub, GREEN),
+    LASER(R.string.shmup_ship_laser, R.string.shmup_ship_laser_sub, CYAN),
+    BEE(R.string.shmup_ship_bee, R.string.shmup_ship_bee_sub, GOLD),
+    BRAINROT(R.string.shmup_ship_brainrot, R.string.shmup_ship_brainrot_sub, Color(0xFFF4AFC9))
 }
 
 private enum class Kind { DRONE, INTERCEPTOR, MINIBOSS, BOSS }
@@ -167,6 +197,9 @@ private class Bullet(var x: Float, var y: Float, var vx: Float, var vy: Float,
                      val homing: Boolean = false, val pierce: Boolean = false, val dart: Boolean = false,
                      val fang: Boolean = false,    // fang = projectile en "dent de serpent" (boss 2)
                      val vortex: Boolean = false)  // vortex = projectile "trou noir/tourbillon" (gros, lent)
+{
+    var pierceCd = 0f   // tir perçant : délai avant de pouvoir refrapper (dégâts cadencés, pas « par frame »)
+}
 
 private class Enemy(
     var x: Float, var y: Float, var hp: Int, val maxHp: Int,
@@ -404,6 +437,8 @@ private class ShmupGame(
     val trail = ArrayDeque<Offset>()      // historique de position du vaisseau (pour les ailiers)
     val optionPos = ArrayList<Offset>()   // positions actuelles des vaisseaux-options
     var optFireCd = 0f
+    private var trailAcc = 0f             // temps écoulé depuis le dernier point de traînée (échantillonnée à 60 Hz)
+    private var exhaustAcc = 0.5f         // cumul des particules de traînée à émettre (arrivée / envol du vaisseau)
     var missileCd = 0f
     var miniEscortCd = 3f   // renforts périodiques pendant un mini-boss
     var miniBossInLevel = 0 // n-ième mini-boss de CE niveau (variante dérivée du niveau)
@@ -518,7 +553,7 @@ private class ShmupGame(
             if (e != null) {
                 deadBossVy += h * 0.14f * dt
                 e.y += deadBossVy * dt
-                e.x += sin(e.t * 2.5f) * u * 0.6f
+                e.x += sin(e.t * 2.5f) * u * 0.6f * (dt * 60f)   // par seconde (identique à 60 Hz), plus « par frame »
                 e.t += dt
                 deadBossFireCd -= dt
                 if (deadBossFireCd <= 0f) {
@@ -535,12 +570,17 @@ private class ShmupGame(
         // aspiration des items pendant la mort du boss (game.update ne tourne pas hors PLAYING)
         if (sweepItems) { updateCoins(dt); updatePowerups(dt) }
 
+        // traînée du vaisseau (arrivée / envol) : 120 particules par seconde (= 2 par frame à 60 Hz), quel que soit
+        // le taux de rafraîchissement
+        var nExhaust = 0
+        if (shipEntering || shipExiting) { exhaustAcc += dt * 120f; nExhaust = exhaustAcc.toInt(); exhaustAcc -= nExhaust }
+
         // arrivée du vaisseau (début de niveau) : remonte vite depuis le bas jusqu'à sa position.
         if (shipEntering) {
             warp = max(warp, 3.5f)
             val target = h * 0.82f
             py -= h * 1.5f * dt
-            repeat(2) {
+            repeat(nExhaust) {
                 particles.add(Particle(px + (Random.nextFloat() - 0.5f) * u * 4f, py + u * 6f,
                     (Random.nextFloat() - 0.5f) * u * 5f, h * 0.35f, 0.4f, 0.4f,
                     if (Random.nextFloat() < 0.5f) CYAN else Color.White, u * 1.5f))
@@ -557,7 +597,7 @@ private class ShmupGame(
             for (i in optionPos.indices) {
                 optionPos[i] = Offset(px, optionPos[i].y - h * 2.6f * dt * (0.92f - i * 0.08f))
             }
-            repeat(2) {
+            repeat(nExhaust) {
                 particles.add(Particle(px + (Random.nextFloat() - 0.5f) * u * 4f, py + u * 6f,
                     (Random.nextFloat() - 0.5f) * u * 5f, h * 0.35f, 0.45f, 0.45f,
                     if (Random.nextFloat() < 0.5f) CYAN else Color.White, u * 1.5f))
@@ -566,14 +606,22 @@ private class ShmupGame(
     }
 
     private fun updateParticles(dt: Float) {
-        val it = particles.iterator()
-        while (it.hasNext()) {
-            val p = it.next()
+        // Amortissement exprimé PAR SECONDE (= 0,96 par frame à 60 Hz) : même rendu à 90/120 Hz.
+        val damp = kotlin.math.exp(-2.4493f * dt)
+        // Plafond de particules (les plus anciennes sautent d'abord) + parcours par indice avec compactage sur place :
+        // ni itérateur ni décalage de liste à chaque particule morte (longs combats de boss, bombe sur un gros essaim).
+        val n = particles.size
+        var keep = 0
+        for (i in max(0, n - MAX_PARTICLES) until n) {
+            val p = particles[i]
             p.x += p.vx * dt; p.y += p.vy * dt
-            p.vx *= 0.96f; p.vy = p.vy * 0.96f + 30f * dt
+            p.vx *= damp; p.vy = p.vy * damp + 30f * dt
             p.life -= dt
-            if (p.life <= 0f) it.remove()
+            if (p.life > 0f) { particles[keep] = p; keep++ }
         }
+        if (keep < n) particles.subList(keep, n).clear()
+        if (sparks.size > MAX_SPARKS) sparks.subList(0, sparks.size - MAX_SPARKS).clear()
+        if (blasts.size > MAX_BLASTS) blasts.subList(0, blasts.size - MAX_BLASTS).clear()
         val si = sparks.iterator()
         while (si.hasNext()) { val s = si.next(); s.life -= dt; if (s.life <= 0f) si.remove() }
         val bi = blasts.iterator()
@@ -583,6 +631,7 @@ private class ShmupGame(
     }
 
     private fun updateTexts(dt: Float) {
+        if (texts.size > MAX_TEXTS) texts.subList(0, texts.size - MAX_TEXTS).clear()
         val it = texts.iterator()
         while (it.hasNext()) {
             val t = it.next()
@@ -638,14 +687,25 @@ private class ShmupGame(
     /** Missile téléguidé (power 4+) et vaisseaux-options qui suivent le vaisseau (power 5/6). */
     private fun updateEscort(dt: Float) {
         // Vaisseaux-options (power 5 = 1, power 6 = 2) : ils SUIVENT le vaisseau (traînée) et TIRENT.
-        trail.addFirst(Offset(px, py))
-        while (trail.size > 90) trail.removeLast()
+        // La traînée est échantillonnée à 60 points/s (et non un point par frame : à 120 Hz les ailiers suivaient deux
+        // fois plus près). À 60 Hz : un point par frame, exactement comme avant ; au-delà, on interpole entre deux points.
+        trailAcc += dt
+        if (trailAcc >= FRAME_TICK - 0.003f) {
+            trail.addFirst(Offset(px, py))
+            while (trail.size > 90) trail.removeLast()
+            trailAcc -= FRAME_TICK
+            if (trailAcc < 0.003f) trailAcc = 0f else if (trailAcc > FRAME_TICK) trailAcc = FRAME_TICK
+        }
+        val trailF = (trailAcc / FRAME_TICK).coerceIn(0f, 1f)
         val nOpt = when { power >= 6 -> 2; power >= 5 -> 1; else -> 0 }
         while (optionPos.size < nOpt) optionPos.add(Offset(px, py))
         while (optionPos.size > nOpt) optionPos.removeAt(optionPos.size - 1)
         for (i in optionPos.indices) {
             val idx = (18 * (i + 1)).coerceAtMost(trail.size - 1)
-            if (idx >= 0) optionPos[i] = trail[idx]
+            if (idx >= 0) {
+                val a = trail[idx]; val b = trail[(idx - 1).coerceAtLeast(0)]
+                optionPos[i] = if (trailF <= 0f) a else Offset(a.x + (b.x - a.x) * trailF, a.y + (b.y - a.y) * trailF)
+            }
         }
         if (nOpt > 0) {
             optFireCd -= dt
@@ -990,7 +1050,10 @@ private class ShmupGame(
         }
     }
 
+    private val enemySnap = ArrayList<Enemy>()   // copie de travail des ennemis (évite une allocation par balle et par frame)
+
     private fun updatePlayerBullets(dt: Float) {
+        enemySnap.clear(); enemySnap.addAll(enemies)
         val it = bullets.iterator()
         while (it.hasNext()) {
             val b = it.next()
@@ -1012,10 +1075,18 @@ private class ShmupGame(
             }
             b.x += b.vx * dt; b.y += b.vy * dt
             if (b.y < -u * 4f || b.y > h + u * 4f || b.x < -u * 4f || b.x > w + u * 4f) { it.remove(); continue }
+            // Tir PERÇANT : il reste plusieurs frames dans sa cible et frappait à CHAQUE frame -> dégâts doublés à
+            // 120 Hz. Il frappe désormais au plus 60 fois par seconde (à 60 Hz : une fois par frame, comme avant).
+            if (b.pierce) {
+                b.pierceCd -= dt
+                if (b.pierceCd > 0.004f) continue              // entre deux coups : il traverse sans refrapper
+                b.pierceCd = max(0f, b.pierceCd + FRAME_TICK)
+            }
             var hit = false
             // copie : damageEnemy -> killEnemy peut retirer un ennemi (dards perçants qui
             // continuent d'itérer sinon -> ConcurrentModificationException / crash abeille).
-            for (e in enemies.toList()) {
+            // (UNE copie par appel, réutilisée pour toutes les balles : les morts sont ignorés via hp <= 0)
+            for (e in enemySnap) {
                 if (e.hp <= 0) continue
                 when (e.kind) {
                     Kind.DRONE, Kind.INTERCEPTOR -> {
@@ -1139,7 +1210,12 @@ private class ShmupGame(
         if (e.squad != 0) squadKill(e)
         if (e.kind == Kind.BOSS) { boss = null; bossDeathPos = Offset(e.x, e.y); deadBoss = e }
         // Mort d'un mini-boss : on aspire toutes les PIÈCES (pas les power-ups), façon bombe.
-        if (e.kind == Kind.MINIBOSS) magnetCoins()
+        if (e.kind == Kind.MINIBOSS) {
+            magnetCoins()
+            // La référence « boss » ne doit pas survivre au mini-boss (sinon : HUD décalé comme s'il restait une barre
+            // de vie, caméra biaisée vers un mort jusqu'à la fin du stage). En paire, elle passe au survivant.
+            if (boss === e) boss = enemies.lastOrNull { it.kind == Kind.MINIBOSS && it.hp > 0 }
+        }
     }
 
     /** Aspire toutes les pièces vers le vaisseau (les power-ups NON). */
@@ -2222,7 +2298,9 @@ fun ShmupScreen(onBack: () -> Unit) {
     var startLevel by remember { mutableIntStateOf(1) } // niveau de départ choisi (gain de temps)
     var scoreTimeLeft by remember { mutableFloatStateOf(SCORE_ATTACK_S) }   // chrono du mode SCORE ATTACK
     // la clé de tableau des scores dépend du mode (le score attack a le sien)
-    val scoreKey = when (mode) { ShMode.SCORE -> HighScores.Games.SHMUP_TIMED; ShMode.BOSSRUSH -> HighScores.Games.SHMUP_BOSSRUSH; else -> SHMUP_KEY }
+    // (NORMAL et DIFFICILE ont chacun leur tableau : ce ne sont pas les mêmes difficultés)
+    val scoreKey = when (mode) { ShMode.SCORE -> HighScores.Games.SHMUP_TIMED; ShMode.BOSSRUSH -> HighScores.Games.SHMUP_BOSSRUSH
+                                 ShMode.HARD -> SHMUP_HARD_KEY; else -> SHMUP_KEY }
     // BOSS RUSH : chrono total (temps de jeu effectif, continues compris) et bonus de vitesse final
     var rushTime by remember { mutableFloatStateOf(0f) }
     var rushBonus by remember { mutableIntStateOf(-1) }
@@ -2235,10 +2313,15 @@ fun ShmupScreen(onBack: () -> Unit) {
         carryPower = if (mode == ShMode.BOSSRUSH) 6 else 1; carryBombs = 3
         carryScore = 0; carryCoins = 0            // le score repart TOUJOURS de zéro
         carryPerfect = if (keepLevel) false else true
+        // Le HUD et le chrono repartent tout de suite avec le run : sinon l'ancien score restait affichable/enregistrable,
+        // et un 2e SCORE ATTACK pouvait se terminer à la première frame (chrono resté à 0 jusqu'au réveil du directeur).
+        hudScore = 0; hudCoins = 0; bossFrac = -1f; hudBossWarn = false
+        scoreTimeLeft = SCORE_ATTACK_S
         runToken++; phase = ShPhase.INTRO
     }
     // Nouvelle partie (depuis le menu) : recharge les 3 crédits, repart au niveau 1.
-    fun startRun() { credits = 3; rushTime = 0f; rushBonus = -1; resetRunState() }
+    // (pendingMega remis à zéro : le super power-up d'un continue non consommé ne doit pas fuiter dans le run suivant)
+    fun startRun() { credits = 3; rushTime = 0f; rushBonus = -1; pendingMega = false; resetRunState() }
     // Continuer après une mort : consomme un crédit, REPREND au niveau où on était.
     fun continueRun() { if (credits > 0) { credits--; pendingMega = true; resetRunState(keepLevel = true) } }
 
@@ -2271,30 +2354,39 @@ fun ShmupScreen(onBack: () -> Unit) {
         ImageBitmap.imageResource(R.drawable.cs_bg5),
         ImageBitmap.imageResource(R.drawable.cs_bg6)
     )
+    // Les recherches de ressources PAR NOM (getIdentifier, lentes) sont faites UNE fois et mémorisées : elles étaient
+    // refaites à chaque recomposition (57 recherches par frame).
     // Projectiles ennemis IA (cs_proj_1..24) : chargés dynamiquement.
-    val projIds = (1..24).mapNotNull { i ->
-        val id = ctx.resources.getIdentifier("cs_proj_$i", "drawable", ctx.packageName)
-        if (id != 0) id else null
+    val projIds = remember {
+        (1..24).mapNotNull { i ->
+            val id = ctx.resources.getIdentifier("cs_proj_$i", "drawable", ctx.packageName)
+            if (id != 0) id else null
+        }
     }
-    val projSpritesList = projIds.map { ImageBitmap.imageResource(it) }
+    val projSpritesRaw = projIds.map { ImageBitmap.imageResource(it) }
+    // même instance de liste tant que les sprites ne changent pas (projIndexFor recalcule ses couleurs moyennes
+    // dès que la liste change d'identité)
+    val projSpritesList = remember(projSpritesRaw) { projSpritesRaw }
     // Explosions IA (cs_expl_1..12) + police pieces (cs_pf_0..10) : chargees dynamiquement.
-    val explList = (1..12).mapNotNull { i ->
-        val id = ctx.resources.getIdentifier("cs_expl_$i", "drawable", ctx.packageName)
-        if (id != 0) id else null
-    }.map { ImageBitmap.imageResource(it) }
-    val coinFontList = (0..10).mapNotNull { i ->
-        val id = ctx.resources.getIdentifier("cs_pf_$i", "drawable", ctx.packageName)
-        if (id != 0) id else null
-    }.map { ImageBitmap.imageResource(it) }
-    // Vague C : variantes de phase des boss (boss_s{n}_p2 / _p3), nullables si pas générées.
-    val bossP2List = (1..5).map { i ->
-        val id = ctx.resources.getIdentifier("boss_s${i}_p2", "drawable", ctx.packageName)
-        if (id != 0) ImageBitmap.imageResource(id) else null
+    val explIds = remember {
+        (1..12).mapNotNull { i ->
+            val id = ctx.resources.getIdentifier("cs_expl_$i", "drawable", ctx.packageName)
+            if (id != 0) id else null
+        }
     }
-    val bossP3List = (1..5).map { i ->
-        val id = ctx.resources.getIdentifier("boss_s${i}_p3", "drawable", ctx.packageName)
-        if (id != 0) ImageBitmap.imageResource(id) else null
+    val explList = explIds.map { ImageBitmap.imageResource(it) }
+    val coinFontIds = remember {
+        (0..10).mapNotNull { i ->
+            val id = ctx.resources.getIdentifier("cs_pf_$i", "drawable", ctx.packageName)
+            if (id != 0) id else null
+        }
     }
+    val coinFontList = coinFontIds.map { ImageBitmap.imageResource(it) }
+    // Vague C : variantes de phase des boss (boss_s{n}_p2 / _p3), nullables si pas générées (identifiant 0).
+    val bossP2Ids = remember { (1..5).map { i -> ctx.resources.getIdentifier("boss_s${i}_p2", "drawable", ctx.packageName) } }
+    val bossP3Ids = remember { (1..5).map { i -> ctx.resources.getIdentifier("boss_s${i}_p3", "drawable", ctx.packageName) } }
+    val bossP2List = bossP2Ids.map { id -> if (id != 0) ImageBitmap.imageResource(id) else null }
+    val bossP3List = bossP3Ids.map { id -> if (id != 0) ImageBitmap.imageResource(id) else null }
     val sprites = ShSprites(
         ImageBitmap.imageResource(R.drawable.ship_red),
         ImageBitmap.imageResource(R.drawable.ship_green),
@@ -2364,17 +2456,22 @@ fun ShmupScreen(onBack: () -> Unit) {
 
     DisposableEffect(Unit) { onDispose { GameMusic.stop() } }
 
-    // Pause de la musique quand l'app passe en arrière-plan (le rendu se fige déjà tout seul).
+    // PAUSE quand l'app passe en arrière-plan (ON_PAUSE précède toujours ON_STOP) : musique et SFX coupés, et le JEU
+    // est gelé — boucle de simulation (voir plus bas) + directeur et minuteries (shDelay). Avant, le directeur
+    // continuait d'empiler les vagues hors de l'app et on pouvait y mourir sans rien voir.
     DisposableEffect(Unit) {
         val owner = ctx.findActivity() as? androidx.lifecycle.LifecycleOwner
+        shmupAppPaused = false
         val obs = androidx.lifecycle.LifecycleEventObserver { _, e ->
             when (e) {
                 androidx.lifecycle.Lifecycle.Event.ON_PAUSE -> {
-                    SoundEngine.appPaused = true      // coupe les SFX (le directeur tourne encore)
+                    shmupAppPaused = true             // gèle la simulation et le directeur
+                    SoundEngine.appPaused = true      // coupe les SFX
                     SoundEngine.stopAll()
                     GameMusic.pause()
                 }
                 androidx.lifecycle.Lifecycle.Event.ON_RESUME -> {
+                    shmupAppPaused = false
                     SoundEngine.appPaused = false
                     GameMusic.resume()
                 }
@@ -2382,7 +2479,7 @@ fun ShmupScreen(onBack: () -> Unit) {
             }
         }
         owner?.lifecycle?.addObserver(obs)
-        onDispose { SoundEngine.appPaused = false; owner?.lifecycle?.removeObserver(obs) }
+        onDispose { shmupAppPaused = false; SoundEngine.appPaused = false; owner?.lifecycle?.removeObserver(obs) }
     }
 
     // Plein écran immersif pendant Crimson Sky : les barres système sont masquées,
@@ -2403,33 +2500,41 @@ fun ShmupScreen(onBack: () -> Unit) {
         var last = 0L
         while (true) {
             val now = withFrameNanos { it }
+            // App en arrière-plan : rien ne bouge ; au retour, la 1re frame repart d'un dt nul (pas de saut de temps).
+            if (shmupAppPaused) { last = 0L; continue }
             if (last != 0L) {
                 val dt = ((now - last) / 1_000_000_000f).coerceIn(0f, 0.05f)
                 game.updateAmbient(dt)
                 if (phase == ShPhase.PLAYING) {
                     // SCORE ATTACK : chrono ; à 0 la partie s'arrête proprement sur le tableau des scores
+                    var timeUp = false
                     if (mode == ShMode.SCORE) {
                         scoreTimeLeft -= dt
                         if (scoreTimeLeft <= 0f) {
                             scoreTimeLeft = 0f
+                            timeUp = true
                             GameMusic.stop(); SoundEngine.playVictory()
+                            // score RÉEL du jeu, figé ici : c'est le même nombre qui est enregistré puis affiché
+                            hudScore = game.score; hudCoins = game.coinCount
                             HighScores.record(scoreKey, hudScore)
                             phase = ShPhase.SCORES
                         }
                     }
-                    if (mode == ShMode.BOSSRUSH) rushTime += dt
-                    // hit-stop : micro-gel du jeu à l'impact (le rendu continue)
-                    if (game.hitStop > 0f) game.hitStop = max(0f, game.hitStop - dt)
-                    else game.update(dt)
-                    hudScore = game.score; hudLives = game.lives; hudMult = game.mult
-                    hudPower = game.power; hudBombs = game.bombs; hudCoins = game.coinCount
-                    hudBossWarn = game.bossWarn > 0f
-                    hudBossWarnBoss = game.bossWarnBoss
-                    bossFrac = game.boss?.let { it.hp.toFloat() / it.maxHp } ?: -1f
-                    if (game.gameOver) {
-                        GameMusic.stop()
-                        game.explodePlayer()          // le vaisseau explose d'abord
-                        phase = ShPhase.DEATH
+                    if (!timeUp) {
+                        if (mode == ShMode.BOSSRUSH) rushTime += dt
+                        // hit-stop : micro-gel du jeu à l'impact (le rendu continue)
+                        if (game.hitStop > 0f) game.hitStop = max(0f, game.hitStop - dt)
+                        else game.update(dt)
+                        hudScore = game.score; hudLives = game.lives; hudMult = game.mult
+                        hudPower = game.power; hudBombs = game.bombs; hudCoins = game.coinCount
+                        hudBossWarn = game.bossWarn > 0f
+                        hudBossWarnBoss = game.bossWarnBoss
+                        bossFrac = game.boss?.let { it.hp.toFloat() / it.maxHp } ?: -1f
+                        if (game.gameOver) {
+                            GameMusic.stop()
+                            game.explodePlayer()          // le vaisseau explose d'abord
+                            phase = ShPhase.DEATH
+                        }
                     }
                 }
                 frameTick++
@@ -2442,11 +2547,11 @@ fun ShmupScreen(onBack: () -> Unit) {
     LaunchedEffect(game, runToken) {
         if (game == null) return@LaunchedEffect
         val lvl = game.level
-        while (phase != ShPhase.PLAYING) kotlinx.coroutines.delay(60)
+        while (phase != ShPhase.PLAYING) shDelay(60)
         // ---- SCORE ATTACK : 2 minutes de vagues continues (mini-boss à mi-course), pas de boss de fin
         if (mode == ShMode.SCORE) {
             scoreTimeLeft = SCORE_ATTACK_S
-            kotlinx.coroutines.delay(600)
+            shDelay(600)
             game.dropPowerUp(); game.dropPowerUp()
             var loop = 0
             while (phase == ShPhase.PLAYING && !game.gameOver) {
@@ -2465,42 +2570,42 @@ fun ShmupScreen(onBack: () -> Unit) {
                 }
                 if (loop % 3 == 1) game.dropPowerUp()
                 if (loop == 6) { GameMusic.playBoss(ctx); game.spawnMiniBoss()
-                    while (game.miniBossAlive() && !game.gameOver && phase == ShPhase.PLAYING) kotlinx.coroutines.delay(80)
+                    while (game.miniBossAlive() && !game.gameOver && phase == ShPhase.PLAYING) shDelay(80)
                     if (phase == ShPhase.PLAYING) GameMusic.playStage(ctx, lvl) }
                 var acc = 0f
-                kotlinx.coroutines.delay(900)
+                shDelay(900)
                 while (acc < 9000f && !game.gameOver && phase == ShPhase.PLAYING) {
                     if (game.gruntCount() <= 4 && game.flyingCount() == 0) break
-                    kotlinx.coroutines.delay(90); acc += 90f
+                    shDelay(90); acc += 90f
                 }
-                kotlinx.coroutines.delay(500)
+                shDelay(500)
                 loop++
             }
             return@LaunchedEffect
         }
         // Après un continue : super power-up (met au niveau MAX) juste après l'entrée.
-        if (pendingMega) { pendingMega = false; kotlinx.coroutines.delay(500); game.dropMegaPowerUp() }
+        if (pendingMega) { pendingMega = false; shDelay(500); game.dropMegaPowerUp() }
         suspend fun wait(s: Float) {
             val end = s * 1000; var acc = 0f
-            while (acc < end) { if (game.gameOver) return; kotlinx.coroutines.delay(50); acc += 50 }
+            while (acc < end) { if (game.gameOver) return; shDelay(50); acc += 50 }
         }
-        suspend fun untilBossDead() { while (game.bossAlive() && !game.gameOver) kotlinx.coroutines.delay(80) }
+        suspend fun untilBossDead() { while (game.bossAlive() && !game.gameOver) shDelay(80) }
         // Attend que l'essaim soit presque nettoyé (ou expiration).
         suspend fun waitCleared(maxS: Float) {
             var acc = 0f
             while (acc < maxS * 1000 && !game.gameOver) {
                 if (game.gruntCount() <= 4) break
-                kotlinx.coroutines.delay(90); acc += 90
+                shDelay(90); acc += 90
             }
         }
         // Escadrons : on attend qu'ils aient fini leur vol (détruits ou repartis) ; formation : qu'il n'en reste presque plus.
         suspend fun waitSquads(maxS: Float) {
-            var acc = 0f; kotlinx.coroutines.delay(900)
-            while (acc < maxS * 1000 && !game.gameOver) { if (game.flyingCount() == 0 && acc >= 2400f) break; kotlinx.coroutines.delay(90); acc += 90 }
+            var acc = 0f; shDelay(900)
+            while (acc < maxS * 1000 && !game.gameOver) { if (game.flyingCount() == 0 && acc >= 2400f) break; shDelay(90); acc += 90 }
         }
         suspend fun waitFormation(maxS: Float) {
-            var acc = 0f; kotlinx.coroutines.delay(1500)
-            while (acc < maxS * 1000 && !game.gameOver) { if (game.formationCount() <= 1) break; kotlinx.coroutines.delay(90); acc += 90 }
+            var acc = 0f; shDelay(1500)
+            while (acc < maxS * 1000 && !game.gameOver) { if (game.formationCount() <= 1) break; shDelay(90); acc += 90 }
         }
         // Gros essaim : déferle, on le laisse se faire pulvériser, puis une pause (plus d'air).
         suspend fun waveSwarm(kind: Kind, count: Int, maxWait: Float): Boolean {
@@ -2556,7 +2661,7 @@ fun ShmupScreen(onBack: () -> Unit) {
             repeat(pairRushes) {
                 GameMusic.playBoss(ctx)
                 game.spawnMiniBossPair()
-                while (game.miniBossAlive() && !game.gameOver) kotlinx.coroutines.delay(80)
+                while (game.miniBossAlive() && !game.gameOver) shDelay(80)
                 if (game.gameOver) return@LaunchedEffect
                 GameMusic.playStage(ctx, lvl); wait(1.0f)
             }
@@ -2667,13 +2772,13 @@ fun ShmupScreen(onBack: () -> Unit) {
         val bursts = if (isFinal) 16 else 11
         repeat(bursts) { i ->
             if (i % 2 == 0) SoundEngine.playExplosion(true)
-            kotlinx.coroutines.delay(190)
+            shDelay(190)
         }
         game.endBossFall()               // explosion finale géante
         SoundEngine.playExplosion(true)
-        kotlinx.coroutines.delay(820)
+        shDelay(820)
         // attend que les pièces aspirées soient toutes ramassées avant l'envol
-        run { var w = 0f; while (game.coins.isNotEmpty() && w < 2.0f) { kotlinx.coroutines.delay(60); w += 0.06f } }
+        run { var w = 0f; while (game.coins.isNotEmpty() && w < 2.0f) { shDelay(60); w += 0.06f } }
 
         if (!isFinal) {
             carryLives = game.lives; carryPower = game.power; carryBombs = game.bombs
@@ -2687,10 +2792,10 @@ fun ShmupScreen(onBack: () -> Unit) {
             SoundEngine.playVictory()
             SoundEngine.playWhoosh()
             if (clearPerfect) {
-                repeat(3) { Haptics.heavy(); kotlinx.coroutines.delay(150) }  // 2-3 vibrations pour PERFECT
-                kotlinx.coroutines.delay(1250)
+                repeat(3) { Haptics.heavy(); shDelay(150) }  // 2-3 vibrations pour PERFECT
+                shDelay(1250)
             } else {
-                kotlinx.coroutines.delay(1700)  // le temps que le vaisseau sorte de l'écran
+                shDelay(1700)  // le temps que le vaisseau sorte de l'écran
             }
             clearBanner = false
             // Boss Rush : pas de récap entre deux boss, on enchaîne directement sur le suivant
@@ -2706,7 +2811,7 @@ fun ShmupScreen(onBack: () -> Unit) {
             phase = ShPhase.SHIP_EXIT
             game.beginShipExit()
             SoundEngine.playWhoosh()
-            kotlinx.coroutines.delay(1500)
+            shDelay(1500)
             SoundEngine.playFanfare()
             if (mode == ShMode.BOSSRUSH) {
                 // bonus de vitesse : 50 points par seconde gagnée sous les 10 minutes, puis tableau des scores
@@ -2717,6 +2822,9 @@ fun ShmupScreen(onBack: () -> Unit) {
                 return@LaunchedEffect
             }
             carryScore = game.score      // score final pour le tableau
+            // score RÉEL de fin de run (le miroir du HUD s'arrêtait à la mort du boss : les trésors aspirés ensuite
+            // manquaient) ; le bonus « aucun dégât » du dernier stage s'y ajoute à la sortie du récap.
+            hudScore = game.score; hudCoins = game.coinCount
             // Récap de tout ce qui a été récupéré, PUIS l'écran de remerciements.
             finalToCongrats = true
             phase = ShPhase.STAGE_RESULT
@@ -2737,13 +2845,13 @@ fun ShmupScreen(onBack: () -> Unit) {
         if (phase == ShPhase.INTRO && game != null) {
             game.warp = 4.5f
             GameMusic.playStage(ctx, game.level)
-            kotlinx.coroutines.delay(if (game.level == 1 || game.level == 6) 2700L else 1700L)
+            shDelay(if (game.level == 1 || game.level == 6) 2700L else 1700L)
             game.beginShipEnter()          // le vaisseau arrive vite depuis le bas
             phase = ShPhase.PLAYING
         }
         if (phase == ShPhase.DEATH) {
             // laisse l'explosion du vaisseau se jouer, puis l'écran GAME OVER illustré
-            kotlinx.coroutines.delay(1500)
+            shDelay(1500)
             phase = ShPhase.GAME_OVER
         }
     }
@@ -2769,7 +2877,8 @@ fun ShmupScreen(onBack: () -> Unit) {
     ) {
         // --- Rendu du jeu ---
         if (game != null) {
-            val tick = frameTick // déclenche le redraw
+            // (le compteur de frames est lu DANS le bloc de dessin, plus dans la composition : chaque frame ne
+            //  redessine que le Canvas au lieu de recomposer tout l'écran)
             val tapTimes = remember { ArrayList<Long>() }
             Canvas(
                 modifier = Modifier
@@ -2802,7 +2911,7 @@ fun ShmupScreen(onBack: () -> Unit) {
                         })
                     }
             ) {
-                @Suppress("UNUSED_EXPRESSION") tick
+                @Suppress("UNUSED_EXPRESSION") frameTick   // lecture d'état en phase de DESSIN : déclenche le redraw
                 drawGame(game, phase, logo, sprites)
             }
         }
@@ -2842,14 +2951,22 @@ fun ShmupScreen(onBack: () -> Unit) {
                     score = g.score,
                     scored = mode.scored,
                     onContinue = {
-                        SoundEngine.playUi()
-                        if (finalToCongrats) {
-                            // fin du jeu : après le récap, on passe aux remerciements
-                            finalToCongrats = false
-                            phase = ShPhase.CONGRATS
-                        } else {
-                            if (g.stageHitless && mode.scored) carryScore += 5000
-                            level = pendingLevel; runToken++; phase = ShPhase.INTRO
+                        // (garde : un double appui dans la même frame ne doit ni doubler le bonus ni sauter un niveau)
+                        if (phase == ShPhase.STAGE_RESULT) {
+                            SoundEngine.playUi()
+                            // bonus « aucun dégât » : exactement celui que le récap vient d'afficher
+                            val bonus = if (g.stageHitless && mode.scored) 5000 else 0
+                            if (finalToCongrats) {
+                                // fin du jeu : après le récap, on passe aux remerciements. Le score final = score réel
+                                // + bonus du dernier stage (il était affiché ici mais jamais ajouté au score enregistré).
+                                finalToCongrats = false
+                                hudScore = g.score + bonus
+                                phase = ShPhase.CONGRATS
+                            } else {
+                                // le stage suivant repart du score réel de celui-ci (trésors de fin compris) + bonus
+                                carryScore = g.score + bonus; carryCoins = g.coinCount
+                                level = pendingLevel; runToken++; phase = ShPhase.INTRO
+                            }
                         }
                     }
                 )
@@ -2863,9 +2980,12 @@ fun ShmupScreen(onBack: () -> Unit) {
                 if (outroLogo) {
                     // Étape 2 : logo « un jeu GoodBrainRot » plein écran ; un clic -> high-scores.
                     OutroLogoScreen(onDone = {
-                        outroLogo = false
-                        if (mode.scored) HighScores.record(scoreKey, hudScore)   // enregistré avec la date, sans saisie de nom
-                        phase = ShPhase.SCORES
+                        // (garde : un double appui n'enregistre pas le score deux fois)
+                        if (phase == ShPhase.CONGRATS) {
+                            outroLogo = false
+                            if (mode.scored) HighScores.record(scoreKey, hudScore)   // enregistré avec la date, sans saisie de nom
+                            phase = ShPhase.SCORES
+                        }
                     })
                 } else {
                     // Étape 1 : image de fin + remerciements ; un clic (CONTINUER) -> logo.
@@ -2878,31 +2998,39 @@ fun ShmupScreen(onBack: () -> Unit) {
             ShPhase.DEATH -> {}   // le vaisseau explose à l'écran (rendu dans le Canvas)
             ShPhase.GAME_OVER -> GameOverOverlay(
                 credits = credits,
-                onContinue = { continueRun() },
+                // (gardes : un double appui ne consomme pas deux crédits et n'enregistre pas le score deux fois)
+                onContinue = { if (phase == ShPhase.GAME_OVER) continueRun() },
                 onQuit = {
-                    if (mode.scored) HighScores.record(scoreKey, hudScore)
-                    phase = ShPhase.SCORES
+                    if (phase == ShPhase.GAME_OVER) {
+                        if (mode.scored) HighScores.record(scoreKey, hudScore)
+                        phase = ShPhase.SCORES
+                    }
                 }
             )
             ShPhase.NAME_ENTRY -> { phase = ShPhase.SCORES }   // (plus de saisie de nom)
             ShPhase.SCORES -> ScoreBoard(
                 score = hudScore, scored = mode.scored, sprites = sprites, logo = logo, gameKey = scoreKey,
                 subtitle = if (mode == ShMode.BOSSRUSH && rushBonus >= 0) "BOSS RUSH  %d:%02d  BONUS +%d".format(rushTime.toInt() / 60, rushTime.toInt() % 60, rushBonus)
-                           else if (mode == ShMode.BOSSRUSH) "BOSS RUSH" else null,
+                           else when (mode) {   // chaque tableau annonce sa difficulté / son mode
+                               ShMode.BOSSRUSH -> "BOSS RUSH"; ShMode.SCORE -> "SCORE ATTACK"
+                               ShMode.HARD -> stringResource(R.string.shmup_mode_hard)
+                               else -> stringResource(R.string.shmup_mode_normal)   // (FACILE, non classé, montre le tableau NORMAL)
+                           },
                 onReplay = { phase = ShPhase.SHIP },   // rejouer = re-choisir son vaisseau
                 onBack = onBack
             )
             ShPhase.PLAYING -> {
                 // chrono du SCORE ATTACK, en haut au centre
                 if (mode == ShMode.SCORE) {
-                    val s = scoreTimeLeft.toInt().coerceAtLeast(0)
+                    // (état dérivé : l'écran n'est recomposé qu'à chaque seconde, pas à chaque frame)
+                    val s by remember { derivedStateOf { scoreTimeLeft.toInt().coerceAtLeast(0) } }
                     Text("⏱ %d:%02d".format(s / 60, s % 60), color = if (s <= 10) CRIM else GOLD, fontFamily = PixelHud,
                         fontWeight = FontWeight.ExtraBold, fontSize = 20.sp,
                         modifier = Modifier.align(Alignment.TopCenter).padding(top = 44.dp))
                 }
                 // Boss Rush : numéro du boss + chrono total, en bas au centre (le haut est pris par la barre de vie du boss)
                 if (mode == ShMode.BOSSRUSH) {
-                    val s = rushTime.toInt()
+                    val s by remember { derivedStateOf { rushTime.toInt() } }
                     Text("BOSS ${level.coerceAtMost(RUSH_BOSSES)}/$RUSH_BOSSES  %d:%02d".format(s / 60, s % 60), color = GOLD, fontFamily = PixelHud,
                         fontWeight = FontWeight.ExtraBold, fontSize = 18.sp,
                         modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = 34.dp))
@@ -2929,67 +3057,67 @@ private fun OptionsOverlay(onClose: () -> Unit) {
                 .verticalScroll(rememberScrollState()),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            Text("OPTIONS", color = CYAN, fontFamily = Arcade, fontSize = 22.sp,
+            Text(stringResource(R.string.shmup_options), color = CYAN, fontFamily = Arcade, fontSize = 22.sp,
                 modifier = Modifier.padding(top = 20.dp, bottom = 14.dp))
-            // Onglets : MUSIC (volumes) / GAME (gameplay) — libellés en anglais.
+            // Onglets : MUSIQUE (volumes) / JEU (gameplay) — libellés traduits (strings_shmup.xml).
             var tab by remember { mutableStateOf(0) }
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center) {
-                OptTab("MUSIC", tab == 0) { tab = 0 }
+                OptTab(stringResource(R.string.shmup_opt_music), tab == 0) { tab = 0 }
                 Spacer(Modifier.width(10.dp))
-                OptTab("GAME", tab == 1) { tab = 1 }
+                OptTab(stringResource(R.string.shmup_opt_game), tab == 1) { tab = 1 }
             }
             Spacer(Modifier.height(14.dp))
             if (tab == 0) {
-                VolumeSlider("MUSIC", com.goodbrainrot.app.Settings.musicVolume.floatValue, GOLD) {
+                VolumeSlider(stringResource(R.string.shmup_opt_music), com.goodbrainrot.app.Settings.musicVolume.floatValue, GOLD) {
                     com.goodbrainrot.app.Settings.setMusicVolume(it)
                 }
-                VolumeSlider("SHOTS", com.goodbrainrot.app.Settings.shotVolume.floatValue, CYAN) {
+                VolumeSlider(stringResource(R.string.shmup_opt_shots), com.goodbrainrot.app.Settings.shotVolume.floatValue, CYAN) {
                     com.goodbrainrot.app.Settings.setShotVolume(it)
                 }
-                VolumeSlider("EXPLOSIONS", com.goodbrainrot.app.Settings.explosionVolume.floatValue, CRIM) {
+                VolumeSlider(stringResource(R.string.shmup_opt_explosions), com.goodbrainrot.app.Settings.explosionVolume.floatValue, CRIM) {
                     com.goodbrainrot.app.Settings.setExplosionVolume(it)
                 }
-                VolumeSlider("PICKUPS", com.goodbrainrot.app.Settings.pickupVolume.floatValue, GREEN) {
+                VolumeSlider(stringResource(R.string.shmup_opt_pickups), com.goodbrainrot.app.Settings.pickupVolume.floatValue, GREEN) {
                     com.goodbrainrot.app.Settings.setPickupVolume(it)
                 }
             } else {
-                VolumeSlider("DECOR BRIGHTNESS", com.goodbrainrot.app.Settings.bgIntensity.floatValue, Color(0xFFB98CFF)) {
+                VolumeSlider(stringResource(R.string.shmup_opt_bg), com.goodbrainrot.app.Settings.bgIntensity.floatValue, Color(0xFFB98CFF)) {
                     com.goodbrainrot.app.Settings.setBgIntensity(it)
                 }
                 // Mid-boss size : 100% .. 1000%
                 val mbs = com.goodbrainrot.app.Settings.midBossScale.floatValue
-                TuneSlider("MID-BOSS SIZE", "${(mbs * 100).toInt()}%", mbs, 1f..10f, 0, ORANGE) {
+                TuneSlider(stringResource(R.string.shmup_opt_midboss), "${(mbs * 100).toInt()}%", mbs, 1f..10f, 0, ORANGE) {
                     com.goodbrainrot.app.Settings.setMidBossScale(it)
                 }
                 // Starting lives (scored mode) : 1 .. 9
                 val lv = com.goodbrainrot.app.Settings.shmupLives.intValue
-                TuneSlider("STARTING LIVES", "$lv", lv.toFloat(), 1f..9f, 8, CRIM) {
+                TuneSlider(stringResource(R.string.shmup_opt_lives), "$lv", lv.toFloat(), 1f..9f, 8, CRIM) {
                     com.goodbrainrot.app.Settings.setShmupLives(it.roundToInt().coerceIn(1, 9))
                 }
                 // Treasure value : ×0.25 .. ×5
                 val tm = com.goodbrainrot.app.Settings.shmupTreasureMult.floatValue
-                TuneSlider("TREASURE VALUE", "x${"%.2f".format(tm)}", tm, 0.25f..5f, 0, GOLD) {
+                TuneSlider(stringResource(R.string.shmup_opt_treasure), "x${"%.2f".format(tm)}", tm, 0.25f..5f, 0, GOLD) {
                     com.goodbrainrot.app.Settings.setShmupTreasureMult((it * 20f).roundToInt() / 20f)
                 }
                 // Power-up rate : ×0.25 .. ×3
                 val pf = com.goodbrainrot.app.Settings.shmupPowerupFreq.floatValue
-                TuneSlider("POWER-UP RATE", "x${"%.2f".format(pf)}", pf, 0.25f..3f, 0, CYAN) {
+                TuneSlider(stringResource(R.string.shmup_opt_powerup), "x${"%.2f".format(pf)}", pf, 0.25f..3f, 0, CYAN) {
                     com.goodbrainrot.app.Settings.setShmupPowerupFreq((it * 20f).roundToInt() / 20f)
                 }
                 // Coin drop rate : 0 .. 1000% (au-dela de 100%, plusieurs pieces par destructible)
                 val cd = com.goodbrainrot.app.Settings.shmupCoinDrop.floatValue
-                TuneSlider("COIN DROP RATE", "${(cd * 100).roundToInt()}%", cd, 0f..10f, 0, GREEN) {
+                TuneSlider(stringResource(R.string.shmup_opt_coins), "${(cd * 100).roundToInt()}%", cd, 0f..10f, 0, GREEN) {
                     com.goodbrainrot.app.Settings.setShmupCoinDrop(it)
                 }
                 // Enemy vulnerable once this fraction of its sprite is on-screen (entry)
                 val ev = com.goodbrainrot.app.Settings.enemyEntryVuln.floatValue
-                TuneSlider("ENEMY VULNERABLE AT", "${(ev * 100).roundToInt()}%", ev, 0f..1f, 0, ORANGE) {
+                TuneSlider(stringResource(R.string.shmup_opt_vuln), "${(ev * 100).roundToInt()}%", ev, 0f..1f, 0, ORANGE) {
                     com.goodbrainrot.app.Settings.setEnemyEntryVuln(it)
                 }
             }
 
             Spacer(Modifier.height(18.dp))
-            ModeSmallButton("CLOSE", PINK, onClose)
+            ModeSmallButton(stringResource(R.string.shmup_close), PINK, onClose)
         }
     }
 }
@@ -3435,14 +3563,19 @@ private fun shipSprite(ship: ShShip): Sprite = when (ship) {
     ShShip.BRAINROT -> SPR_SHIP
 }
 
+// Pinceau des textes flottants : créé une fois (il était réalloué à chaque frame).
+private val shmupTextPaint by lazy {
+    android.graphics.Paint().apply {
+        isAntiAlias = false                   // pixel net (pas d'anticrénelage)
+        textAlign = android.graphics.Paint.Align.CENTER
+    }
+}
+
 private fun DrawScope.drawIntoCanvas2(g: ShmupGame) {
     if (g.texts.isEmpty()) return
     drawIntoCanvas { c ->
-        val paint = android.graphics.Paint().apply {
-            isAntiAlias = false                       // pixel net (pas d'anticrénelage)
-            textAlign = android.graphics.Paint.Align.CENTER
-            typeface = shmupPixelTypeface             // fonte pixel-art (Silkscreen)
-        }
+        val paint = shmupTextPaint
+        paint.typeface = shmupPixelTypeface           // fonte pixel-art (Silkscreen)
         for (t in g.texts) {
             if (t.powerup || t.coin) continue          // rendus via sprite/glyphes (voir drawGame)
             val a = (t.life / 0.9f).coerceIn(0f, 1f)
@@ -4665,9 +4798,12 @@ private fun ShmupHud(score: Int, lives: Int, mult: Int, power: Int, bombs: Int, 
                 if (mode.scored) {
                     Text("${mult}X", color = if (mult >= 4) GOLD else PINK, fontFamily = Arcade, fontSize = 22.sp)
                 }
+                // Un cœur par vie, jusqu'à 9 (réglage « vies de départ » : 1 à 9 ; l'affichage plafonnait à 5).
+                // Au-delà de 5, cœurs un peu plus petits pour tenir sur une ligne à 360 dp.
                 Text(
-                    text = if (mode.scored) "♥".repeat(lives.coerceIn(0, 5)) else "∞",
-                    color = CRIM, fontSize = 18.sp, modifier = Modifier.padding(top = 4.dp)
+                    text = if (mode.scored) "♥".repeat(lives.coerceIn(0, 9)) else "∞",
+                    color = CRIM, fontSize = if (mode.scored && lives > 5) 14.sp else 18.sp, maxLines = 1,
+                    modifier = Modifier.padding(top = 4.dp)
                 )
                 // Barre de POWER segmentée (8 crans) — plus propre que « PWR IIII »
                 Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 4.dp)) {
@@ -4778,13 +4914,13 @@ private fun CinematicIntro(onDone: () -> Unit) {
     // avancement automatique + impact sonore au titre
     LaunchedEffect(step) {
         when (step) {
-            0 -> { kotlinx.coroutines.delay(2100); step = 1 }
-            1 -> { kotlinx.coroutines.delay(2400); step = 2 }
+            0 -> { shDelay(2100); step = 1 }
+            1 -> { shDelay(2400); step = 2 }
             2 -> {
                 Sfx.play("explosion_big", 1f, 0.85f)
                 Haptics.heavy()
                 flash = 1f
-                while (flash > 0f) { kotlinx.coroutines.delay(16); flash -= 0.06f }
+                while (flash > 0f) { shDelay(16); flash -= 0.06f }
             }
         }
     }
@@ -4842,7 +4978,7 @@ private fun CinematicIntro(onDone: () -> Unit) {
                     contentDescription = null,
                     modifier = Modifier.fillMaxWidth(0.55f).clip(RoundedCornerShape(24.dp))
                 )
-                Text("un jeu", color = Color(0xFF9E8FB0), fontFamily = PixelHud,
+                Text(stringResource(R.string.shmup_a_game_by), color = Color(0xFF9E8FB0), fontFamily = PixelHud,
                     fontSize = 15.sp, modifier = Modifier.padding(top = 20.dp))
                 Text("GOODBRAINROT", color = Color(0xFFF4AFC9), fontFamily = PixelHud,
                     fontWeight = FontWeight.ExtraBold, fontSize = 24.sp, letterSpacing = 3.sp)
@@ -4870,7 +5006,7 @@ private fun CinematicIntro(onDone: () -> Unit) {
                 // Numéro de version en gris, discret, sous le titre
                 Text("v${com.goodbrainrot.app.BuildConfig.VERSION_NAME}", color = Color(0xFF8A8494),
                     fontFamily = PixelHud, fontSize = 11.sp, modifier = Modifier.padding(top = 10.dp))
-                Text("TOUCHE POUR COMMENCER", color = CYAN.copy(alpha = blink),
+                Text(stringResource(R.string.shmup_tap_to_start), color = CYAN.copy(alpha = blink),
                     fontFamily = PixelHud, fontSize = 18.sp, modifier = Modifier.padding(top = 30.dp))
             }
         }
@@ -4939,20 +5075,20 @@ private fun GameOverOverlay(credits: Int, onContinue: () -> Unit, onQuit: () -> 
             Spacer(Modifier.height(28.dp))
             // crédits (façon borne d'arcade)
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text("CRÉDIT ", color = Color.White, fontFamily = PixelHud,
+                Text(stringResource(R.string.shmup_credit) + " ", color = Color.White, fontFamily = PixelHud,
                     fontWeight = FontWeight.Bold, fontSize = 18.sp)
                 Text("$credits", color = if (credits > 0) GOLD else Color(0xFFFF5A5A),
                     fontFamily = PixelHud, fontWeight = FontWeight.Black, fontSize = 22.sp)
             }
             Spacer(Modifier.height(22.dp))
             if (credits > 0) {
-                ModeSmallButton("CONTINUER  ▶", GREEN, onContinue)
+                ModeSmallButton(stringResource(R.string.shmup_continue) + "  ▶", GREEN, onContinue)
                 Spacer(Modifier.height(10.dp))
-                ModeSmallButton("ABANDONNER", PINK, onQuit)
+                ModeSmallButton(stringResource(R.string.shmup_give_up), PINK, onQuit)
             } else {
-                Text("PLUS DE CRÉDIT", color = Color(0xFFFF7A7A), fontFamily = PixelHud,
+                Text(stringResource(R.string.shmup_no_credit), color = Color(0xFFFF7A7A), fontFamily = PixelHud,
                     fontSize = 14.sp, modifier = Modifier.padding(bottom = 14.dp))
-                ModeSmallButton("TERMINER", CYAN, onQuit)
+                ModeSmallButton(stringResource(R.string.shmup_finish), CYAN, onQuit)
             }
         }
     }
@@ -4971,7 +5107,7 @@ private fun ShipSelect(startLevel: Int, onLevel: (Int) -> Unit, sprites: ShSprit
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             Spacer(Modifier.height(30.dp))
-            Text("CHOISIS TON VAISSEAU", color = CRIM, fontFamily = PixelHud,
+            Text(stringResource(R.string.shmup_choose_ship), color = CRIM, fontFamily = PixelHud,
                 fontWeight = FontWeight.ExtraBold, fontSize = 20.sp, textAlign = TextAlign.Center,
                 modifier = Modifier.padding(bottom = 8.dp))
             // Sélecteur de niveau de départ (compact, une seule rangée) — inutile en Boss Rush
@@ -4980,7 +5116,7 @@ private fun ShipSelect(startLevel: Int, onLevel: (Int) -> Unit, sprites: ShSprit
                 verticalAlignment = Alignment.CenterVertically,
                 modifier = Modifier.padding(bottom = 10.dp)
             ) {
-                Text("NIV.", color = CYAN, fontFamily = PixelHud, fontSize = 12.sp,
+                Text(stringResource(R.string.shmup_level_short), color = CYAN, fontFamily = PixelHud, fontSize = 12.sp,
                     modifier = Modifier.padding(end = 2.dp))
                 for (lv in 1..LAST_LEVEL) {
                     val on = lv == startLevel
@@ -5026,15 +5162,15 @@ private fun ShipSelect(startLevel: Int, onLevel: (Int) -> Unit, sprites: ShSprit
                 ) {
                     AttractDemo(sprites, logo, forcedShip = s, forcedLevel = 1, initPower = 3,
                         muteAudio = true, shipYFrac = 0.66f)
-                    Text("DÉMO", color = s.accent, fontFamily = PixelHud, fontSize = 12.sp,
+                    Text(stringResource(R.string.shmup_demo), color = s.accent, fontFamily = PixelHud, fontSize = 12.sp,
                         modifier = Modifier.align(Alignment.TopStart).padding(8.dp))
                 }
                 Spacer(Modifier.height(12.dp))
-                ModeSmallButton("SÉLECTIONNER  ▶", s.accent) { onPick(s) }
+                ModeSmallButton(stringResource(R.string.shmup_select) + "  ▶", s.accent) { onPick(s) }
                 Spacer(Modifier.height(16.dp))
             } else {
                 Spacer(Modifier.weight(1f))
-                Text("Touche un vaisseau pour voir son arme", color = Color(0x99FFFFFF),
+                Text(stringResource(R.string.shmup_ship_hint), color = Color(0x99FFFFFF),
                     fontFamily = PixelHud, fontSize = 13.sp, textAlign = TextAlign.Center)
                 Spacer(Modifier.weight(1f))
             }
@@ -5082,7 +5218,7 @@ private fun ShipDeployPreview(ship: ShShip) {
         }
         Text("PWR " + "I".repeat(power), color = ship.accent, fontFamily = PixelHud, fontSize = 15.sp,
             modifier = Modifier.align(Alignment.TopStart).padding(10.dp))
-        Text(ship.sub, color = Color(0xCCFFFFFF), fontFamily = PixelHud, fontSize = 13.sp,
+        Text(stringResource(ship.subRes), color = Color(0xCCFFFFFF), fontFamily = PixelHud, fontSize = 13.sp,
             modifier = Modifier.align(Alignment.TopEnd).padding(10.dp))
     }
 }
@@ -5180,7 +5316,7 @@ private fun ShipTile(ship: ShShip, selected: Boolean, onClick: () -> Unit) {
                 }
             }
         }
-        Text(ship.label, color = ship.accent, fontFamily = PixelHud, fontWeight = FontWeight.ExtraBold,
+        Text(stringResource(ship.labelRes), color = ship.accent, fontFamily = PixelHud, fontWeight = FontWeight.ExtraBold,
             fontSize = 11.sp, maxLines = 1, textAlign = TextAlign.Center,
             modifier = Modifier.padding(top = 4.dp))
     }
@@ -5220,9 +5356,9 @@ private fun ShipButton(ship: ShShip, selected: Boolean, onClick: () -> Unit) {
             }
         }
         Column(modifier = Modifier.padding(start = 14.dp)) {
-            Text(ship.label, color = ship.accent, fontFamily = PixelHud,
+            Text(stringResource(ship.labelRes), color = ship.accent, fontFamily = PixelHud,
                 fontWeight = FontWeight.ExtraBold, fontSize = 20.sp, maxLines = 1)
-            Text(ship.sub, color = ship.accent.copy(alpha = 0.72f), fontFamily = PixelHud,
+            Text(stringResource(ship.subRes), color = ship.accent.copy(alpha = 0.72f), fontFamily = PixelHud,
                 fontSize = 11.sp, maxLines = 1)
         }
     }
@@ -5240,17 +5376,17 @@ private fun ModeSelect(onPick: (ShMode) -> Unit, onBack: () -> Unit, onOptions: 
             ChromeText("CRIMSON SKY",
                 listOf(Color(0xFFFFE9B0), Color(0xFFFF5A7A), CRIM, Color(0xFF64040F)),
                 22.sp, 1.sp)
-            Text("5 NIVEAUX + 1 SECRET", color = CYAN, fontFamily = PixelHud, fontSize = 16.sp,
+            Text(stringResource(R.string.shmup_menu_tagline), color = CYAN, fontFamily = PixelHud, fontSize = 16.sp,
                 modifier = Modifier.padding(top = 12.dp, bottom = 30.dp))
-            ModeButton("FACILE", "vies infinies", GREEN) { onPick(ShMode.EASY) }
-            ModeButton("NORMAL", "le vrai jeu", CYAN) { onPick(ShMode.NORMAL) }
-            ModeButton("DIFFICILE", "danmaku intense", PINK) { onPick(ShMode.HARD) }
-            ModeButton("SCORE ATTACK", "2 minutes chrono", GOLD) { onPick(ShMode.SCORE) }
-            ModeButton("BOSS RUSH", "les 6 boss d'affilée", CRIM) { onPick(ShMode.BOSSRUSH) }
+            ModeButton(stringResource(R.string.shmup_mode_easy), stringResource(R.string.shmup_mode_easy_sub), GREEN) { onPick(ShMode.EASY) }
+            ModeButton(stringResource(R.string.shmup_mode_normal), stringResource(R.string.shmup_mode_normal_sub), CYAN) { onPick(ShMode.NORMAL) }
+            ModeButton(stringResource(R.string.shmup_mode_hard), stringResource(R.string.shmup_mode_hard_sub), PINK) { onPick(ShMode.HARD) }
+            ModeButton("SCORE ATTACK", stringResource(R.string.shmup_mode_score_sub), GOLD) { onPick(ShMode.SCORE) }
+            ModeButton("BOSS RUSH", stringResource(R.string.shmup_mode_rush_sub), CRIM) { onPick(ShMode.BOSSRUSH) }
             Text("HI-SCORE  ${"%07d".format(HighScores.best(SHMUP_KEY))}",
                 color = GOLD, fontFamily = PixelHud, fontSize = 16.sp,
                 modifier = Modifier.padding(top = 22.dp, bottom = 14.dp))
-            ModeSmallButton("OPTIONS", CYAN, onOptions)
+            ModeSmallButton(stringResource(R.string.shmup_options), CYAN, onOptions)
         }
         ShBackButton(onBack = onBack)
     }
@@ -5304,8 +5440,9 @@ private fun IntroOverlay(level: Int) {
                 else listOf(Color(0xFFFFE9B0), Color(0xFFFF5A7A), CRIM, Color(0xFF64040F)),
                 if (hidden) 15.sp else 22.sp, 1.sp)
             if (hidden) {
-                Text("NO DAMAGE... SO FAR", color = CYAN, fontFamily = PixelHud,
-                    fontSize = 18.sp, modifier = Modifier.padding(top = 20.dp),
+                Text(stringResource(R.string.shmup_no_damage_so_far), color = CYAN, fontFamily = PixelHud,
+                    fontSize = 18.sp, textAlign = TextAlign.Center,
+                    modifier = Modifier.padding(top = 20.dp, start = 16.dp, end = 16.dp),
                     style = androidx.compose.ui.text.TextStyle(
                         shadow = androidx.compose.ui.graphics.Shadow(Color.Black, blurRadius = 10f)))
             } else {
@@ -5363,7 +5500,8 @@ private fun StageResult(
     level: Int, coinsByValue: Map<Int, Int>, timeSec: Float, hitless: Boolean,
     score: Int, scored: Boolean, onContinue: () -> Unit
 ) {
-    val order = listOf(1 to "ARGENT", 5 to "OR", 10 to "RUBIS", 20 to "SAPHIR", 50 to "LINGOT", 100 to "DIAMANT")
+    val order = listOf(1 to stringResource(R.string.shmup_tr_silver), 5 to stringResource(R.string.shmup_tr_gold), 10 to stringResource(R.string.shmup_tr_ruby),
+        20 to stringResource(R.string.shmup_tr_sapphire), 50 to stringResource(R.string.shmup_tr_ingot), 100 to stringResource(R.string.shmup_tr_diamond))
     val mm = (timeSec / 60f).toInt(); val ss = (timeSec % 60f).toInt()
     val bonus = if (hitless && scored) 5000 else 0
     val rows = order.mapNotNull { (v, name) -> val c = coinsByValue[v] ?: 0; if (c > 0) Triple(v, name, c) else null }
@@ -5380,11 +5518,11 @@ private fun StageResult(
                 if (skip) break@loop
                 shown[i] = target * s / steps
                 SoundEngine.playTick()          // un « tic » à chaque incrément du compteur
-                kotlinx.coroutines.delay(60)
+                shDelay(60)
             }
             shown[i] = target
             SoundEngine.playCoin(coinTier(rows[i].first))
-            kotlinx.coroutines.delay(200)
+            shDelay(200)
         }
         for (i in rows.indices) shown[i] = rows[i].third   // tout révélé
         showExtra = true
@@ -5439,7 +5577,7 @@ private fun StageResult(
             }
             Spacer(Modifier.height(10.dp))
             Row(modifier = Modifier.width(300.dp), horizontalArrangement = Arrangement.SpaceBetween) {
-                Text("TRÉSORS", color = GOLD, fontFamily = PixelHud, fontSize = 16.sp)
+                Text(stringResource(R.string.shmup_treasures), color = GOLD, fontFamily = PixelHud, fontSize = 16.sp)
                 Text("$$totalShown", color = GOLD, fontFamily = PixelHud, fontSize = 16.sp)
             }
             // Section « extra » TOUJOURS présente (place réservée) mais invisible tant que le compteur
@@ -5449,7 +5587,7 @@ private fun StageResult(
                 modifier = Modifier.graphicsLayer { alpha = if (showExtra) 1f else 0f }
             ) {
                 Row(modifier = Modifier.width(300.dp), horizontalArrangement = Arrangement.SpaceBetween) {
-                    Text("TEMPS", color = CYAN, fontFamily = PixelHud, fontSize = 16.sp)
+                    Text(stringResource(R.string.shmup_time), color = CYAN, fontFamily = PixelHud, fontSize = 16.sp)
                     Text("%d:%02d".format(mm, ss), color = CYAN, fontFamily = PixelHud, fontSize = 16.sp)
                 }
                 if (bonus > 0) {
@@ -5457,7 +5595,7 @@ private fun StageResult(
                         modifier = Modifier.width(300.dp).padding(top = 6.dp),
                         horizontalArrangement = Arrangement.SpaceBetween
                     ) {
-                        Text("AUCUN DÉGÂT", color = GOLD, fontFamily = PixelHud, fontSize = 16.sp)
+                        Text(stringResource(R.string.shmup_no_damage), color = GOLD, fontFamily = PixelHud, fontSize = 16.sp)
                         Text("+$bonus", color = GOLD, fontFamily = PixelHud, fontSize = 16.sp)
                     }
                 }
@@ -5467,7 +5605,7 @@ private fun StageResult(
                         fontFamily = PixelHud, fontSize = 20.sp)
                 }
                 Spacer(Modifier.height(24.dp))
-                Text("TAPOTER POUR CONTINUER", color = Color(0xAAFFFFFF), fontFamily = PixelHud, fontSize = 13.sp)
+                Text(stringResource(R.string.shmup_tap_to_continue), color = Color(0xAAFFFFFF), fontFamily = PixelHud, fontSize = 13.sp)
             }
         }
     }
@@ -5561,7 +5699,7 @@ private fun ScoreBoard(score: Int, scored: Boolean, sprites: ShSprites, logo: Im
                 fontWeight = FontWeight.ExtraBold, fontSize = 30.sp)
             if (subtitle != null) Text(subtitle, color = GOLD, fontFamily = PixelHud, fontSize = 16.sp, modifier = Modifier.padding(top = 6.dp))
             if (scored) {
-                Text("VOTRE SCORE  ${"%07d".format(score)}", color = CYAN,
+                Text("${stringResource(R.string.shmup_your_score)}  ${"%07d".format(score)}", color = CYAN,
                     fontFamily = PixelHud, fontSize = 16.sp, modifier = Modifier.padding(vertical = 10.dp))
             }
             scores.forEachIndexed { i, e ->
@@ -5570,8 +5708,8 @@ private fun ScoreBoard(score: Int, scored: Boolean, sprites: ShSprites, logo: Im
                     fontWeight = if (i == 0) FontWeight.Bold else FontWeight.Normal, fontSize = 18.sp)
             }
             Row(modifier = Modifier.padding(top = 28.dp), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-                ModeSmallButton("REJOUER", GREEN, onReplay)
-                ModeSmallButton("MENU", CYAN, onBack)
+                ModeSmallButton(stringResource(R.string.shmup_replay), GREEN, onReplay)
+                ModeSmallButton(stringResource(R.string.shmup_menu), CYAN, onBack)
             }
         }
     }
@@ -5603,6 +5741,7 @@ private fun AttractDemo(sprites: ShSprites, logo: ImageBitmap?,
         var last = 0L; var t = 0f; var waveCd = 0.4f; var powCd = 5f
         while (true) {
             val now = withFrameNanos { it }
+            if (shmupAppPaused) { last = 0L; continue }   // app en arrière-plan : la démo se fige aussi
             if (last != 0L) {
                 val dt = ((now - last) / 1_000_000_000f).coerceIn(0f, 0.05f)
                 t += dt
@@ -5693,11 +5832,11 @@ private fun OutroLogoScreen(onDone: () -> Unit) {
                 contentDescription = null,
                 modifier = Modifier.fillMaxWidth(0.5f).clip(RoundedCornerShape(24.dp))
             )
-            Text("un jeu", color = Color(0xFF9E8FB0), fontFamily = PixelHud, fontSize = 15.sp,
+            Text(stringResource(R.string.shmup_a_game_by), color = Color(0xFF9E8FB0), fontFamily = PixelHud, fontSize = 15.sp,
                 modifier = Modifier.padding(top = 18.dp))
             Text("GOODBRAINROT", color = Color(0xFFF4AFC9), fontFamily = PixelHud,
                 fontWeight = FontWeight.ExtraBold, fontSize = 24.sp, letterSpacing = 3.sp)
-            Text("TOUCHE POUR CONTINUER", color = CYAN.copy(alpha = blink), fontFamily = PixelHud,
+            Text(stringResource(R.string.shmup_tap_to_continue), color = CYAN.copy(alpha = blink), fontFamily = PixelHud,
                 fontSize = 14.sp, modifier = Modifier.padding(top = 44.dp))
         }
     }
@@ -5728,9 +5867,9 @@ private fun CongratsOverlay(score: Int, scored: Boolean, ship: ShShip, logo: Ima
                 .padding(vertical = 28.dp, horizontal = 24.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            Text(if (trueEnd) "✦ TRUE END ✦" else "★ FÉLICITATIONS ★", color = GOLD, fontFamily = PixelHud,
+            Text(if (trueEnd) "✦ TRUE END ✦" else "★ ${stringResource(R.string.shmup_congrats)} ★", color = GOLD, fontFamily = PixelHud,
                 fontWeight = FontWeight.ExtraBold, fontSize = if (trueEnd) 32.sp else 30.sp, textAlign = TextAlign.Center)
-            Text(if (trueEnd) "TU AS VAINCU LE VRAI BOSS FINAL" else "TOUS LES NIVEAUX TERMINÉS",
+            Text(if (trueEnd) stringResource(R.string.shmup_true_end_sub) else stringResource(R.string.shmup_all_cleared),
                 color = CYAN, fontFamily = PixelHud,
                 fontSize = 14.sp, textAlign = TextAlign.Center, modifier = Modifier.padding(top = 6.dp, bottom = 18.dp))
 
@@ -5765,12 +5904,12 @@ private fun CongratsOverlay(score: Int, scored: Boolean, ship: ShShip, logo: Ima
                 Text("SCORE  ${"%07d".format(score)}", color = Color.White, fontFamily = PixelHud,
                     fontWeight = FontWeight.Bold, fontSize = 20.sp, modifier = Modifier.padding(top = 18.dp))
             }
-            Text("Merci d'avoir joué à Crimson Sky !", color = Color(0xFFB8A8D0),
+            Text(stringResource(R.string.shmup_thanks), color = Color(0xFFB8A8D0),
                 fontFamily = PixelHud, fontSize = 12.sp, textAlign = TextAlign.Center,
                 modifier = Modifier.padding(top = 6.dp))
 
             Box(modifier = Modifier.padding(top = 22.dp)) {
-                ModeSmallButton("CONTINUER", GREEN, onContinue)
+                ModeSmallButton(stringResource(R.string.shmup_continue), GREEN, onContinue)
             }
         }
     }

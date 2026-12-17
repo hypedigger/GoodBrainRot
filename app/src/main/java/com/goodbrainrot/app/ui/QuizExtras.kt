@@ -89,10 +89,21 @@ internal val EAR_INSTRUMENTS = listOf(
     EarInstrument("drums", R.string.inst_drums, R.drawable.ic_drum),
 )
 
-/** Joue une petite phrase musicale caractéristique de chaque instrument. */
+/**
+ * Joue une petite phrase musicale caractéristique de chaque instrument.
+ *
+ * Les échantillons sont chargés en arrière-plan par SoundPool : tant qu'ils ne sont pas prêts, jouer une note
+ * renvoie false et rien ne sort. On ATTEND donc que la première note sorte vraiment avant de lancer la phrase
+ * (sinon la première question du quiz était muette ou tronquée), et si une note suivante a manqué,
+ * la phrase est rejouée en entier.
+ */
 internal object EarInstrumentPlayer {
     private val handler = Handler(Looper.getMainLooper())
     private fun midiFreq(m: Int) = 440.0 * Math.pow(2.0, (m - 69) / 12.0)
+
+    private const val RETRY_MS = 120L      // attente entre deux essais tant que les échantillons chargent
+    private const val MAX_WAITS = 50       // ~6 s au plus, puis on renonce (échantillons absents)
+    private const val MAX_REPLAYS = 2      // phrase rejouée au plus 2 fois si une note a manqué
 
     fun preload(ctx: Context) {
         Instruments.piano.preload(ctx); Instruments.xylophone.preload(ctx); Instruments.guitarSet("acoustic").preload(ctx)
@@ -103,19 +114,38 @@ internal object EarInstrumentPlayer {
 
     fun play(ctx: Context, key: String) {
         stop(); preload(ctx)
-        when (key) {
-            "piano" -> melody(listOf(60, 64, 67, 72), 330L) { Instruments.piano.play(midiFreq(it)) }
-            "xylophone" -> melody(listOf(72, 76, 79, 84), 280L) { Instruments.xylophone.play(midiFreq(it)) }
-            "guitar" -> melody(listOf(52, 56, 59, 64), 300L) { Instruments.guitarSet("acoustic").play(midiFreq(it)) }
-            "drums" -> {
-                val beat = listOf("kick", "hat", "snare", "hat", "kick", "kick", "snare", "crash")
-                beat.forEachIndexed { i, n -> handler.postDelayed({ SampleEngine.play("kits/hiphop", n) }, i * 230L) }
-            }
-        }
+        val notes = phrase(key)
+        if (notes.isNotEmpty()) attempt(notes, waits = 0, replays = 0)
     }
 
-    private fun melody(notes: List<Int>, stepMs: Long, play: (Int) -> Unit) {
-        notes.forEachIndexed { i, n -> handler.postDelayed({ play(n) }, i * stepMs) }
+    /** La phrase d'un instrument : (instant en ms, note à jouer → vrai si elle est vraiment sortie). */
+    private fun phrase(key: String): List<Pair<Long, () -> Boolean>> = when (key) {
+        "piano" -> melody(listOf(60, 64, 67, 72), 330L) { Instruments.piano.play(midiFreq(it)) }
+        "xylophone" -> melody(listOf(72, 76, 79, 84), 280L) { Instruments.xylophone.play(midiFreq(it)) }
+        "guitar" -> melody(listOf(52, 56, 59, 64), 300L) { Instruments.guitarSet("acoustic").play(midiFreq(it)) }
+        "drums" -> listOf("kick", "hat", "snare", "hat", "kick", "kick", "snare", "crash")
+            .mapIndexed { i, n -> (i * 230L) to { SampleEngine.play("kits/hiphop", n) } }
+        else -> emptyList()
+    }
+
+    private fun melody(notes: List<Int>, stepMs: Long, play: (Int) -> Boolean): List<Pair<Long, () -> Boolean>> =
+        notes.mapIndexed { i, n -> (i * stepMs) to { play(n) } }
+
+    private fun attempt(notes: List<Pair<Long, () -> Boolean>>, waits: Int, replays: Int) {
+        // La première note sert de test : rien n'est sorti → les échantillons chargent encore, on réessaie.
+        val firstNote = notes[0].second
+        if (!firstNote()) {
+            if (waits < MAX_WAITS) handler.postDelayed({ attempt(notes, waits + 1, replays) }, RETRY_MS)
+            return
+        }
+        var missed = false
+        for (i in 1 until notes.size) {
+            val (atMs, note) = notes[i]
+            handler.postDelayed({ if (!note()) missed = true }, atMs)
+        }
+        if (replays < MAX_REPLAYS) {
+            handler.postDelayed({ if (missed) attempt(notes, 0, replays + 1) }, notes.last().first + 700L)
+        }
     }
 }
 

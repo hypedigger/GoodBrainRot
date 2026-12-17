@@ -23,7 +23,15 @@ function TapText([string]$txt) {
     A shell input tap $cx $cy | Out-Null; Start-Sleep -Milliseconds 2500; return $true
 }
 function Back { A shell input keyevent KEYCODE_BACK | Out-Null; Start-Sleep -Milliseconds 1500 }
-$screenH = [int]([regex]::Match((A shell wm size), '(\d+)x(\d+)').Groups[2].Value)
+# taille d'écran effective : la dernière ligne de « wm size » (« Override size » s'il y en a une)
+$sz = [regex]::Matches(((A shell wm size) -join " "), '(\d+)x(\d+)'); $sz = $sz[$sz.Count - 1]
+$screenW = [int]$sz.Groups[1].Value; $screenH = [int]$sz.Groups[2].Value
+# défilement vertical au milieu de l'écran, loin de la barre de gestes (un glissé parti du bas ferme l'appli)
+$sx = [int]($screenW / 2); $syLow = [int]($screenH * 0.78); $syHigh = [int]($screenH * 0.36)
+function ScrollDown { A shell input swipe $sx $syLow $sx $syHigh 300 | Out-Null; Start-Sleep 1 }
+function ScrollUp { A shell input swipe $sx $syHigh $sx $syLow 300 | Out-Null; Start-Sleep 1 }
+# l'interrupteur « mode bébé » ne doit jamais être touché par le test (il épingle l'appli)
+$babyRx = '^(Mode bébé|Baby mode|Modalità bebè|Modo bebé|Режим малыша)$'
 # libellés des tuiles : textes dont le centre est dans la bande verticale [minF, maxF] de l'écran
 # (exclut l'en-tête, le sélecteur de profil et l'interrupteur « mode bébé » qui épinglerait l'appli)
 function Labels([double]$minF, [double]$maxF) {
@@ -53,18 +61,18 @@ if (-not $atHome) { Write-Host "FAIL : accueil jamais atteint"; exit 3 }
 
 $visited = 0; $fails = @()
 # hubs = tuiles de l'accueil ; on ouvre chaque hub puis chaque activité qu'il contient (aller-retour)
-$hubs = Labels 0.22 0.85 | Where-Object { $_ -notmatch "^v\d" }
+$hubs = Labels 0.22 0.85 | Where-Object { $_ -notmatch "^v\d" -and $_ -notmatch $babyRx -and $_ -notmatch '\d+$' }   # « Niv. 1 » = barre de profil
 Write-Host "Hubs : $($hubs -join ', ')"
 foreach ($hub in $hubs) {
     if (-not (TapText $hub)) { continue }
-    A shell input swipe 672 2300 672 1000 300 | Out-Null; Start-Sleep 1
+    ScrollDown
     $acts = @(Labels 0.13 0.98)
-    A shell input swipe 672 1000 672 2300 300 | Out-Null; Start-Sleep 1
+    ScrollUp
     $acts = @($acts + (Labels 0.13 0.98)) | Select-Object -Unique
     Write-Host "  $hub : $($acts -join ', ')"
     foreach ($act in $acts) {
         if (-not (TapText $act)) {
-            A shell input swipe 672 2300 672 1000 300 | Out-Null; Start-Sleep 1
+            ScrollDown
             if (-not (TapText $act)) { continue }
         }
         $visited++
@@ -73,7 +81,7 @@ foreach ($hub in $hubs) {
         if ($crash) { $fails += "$hub > $act"; A logcat -c; A shell am start -n "$pkg/.MainActivity" | Out-Null; Start-Sleep 8 }
         # retour au hub (certains jeux ont plusieurs écrans : on insiste jusqu'à revoir le titre du hub)
         for ($k = 0; $k -lt 4; $k++) { Back; if ((UiText) -match ('text="' + [regex]::Escape($hub) + '"')) { break } }
-        A shell input swipe 672 1000 672 2300 300 | Out-Null; Start-Sleep 1
+        ScrollUp
     }
     Back
 }

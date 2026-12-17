@@ -85,12 +85,13 @@ fun TrophiesScreen(onBack: () -> Unit) {
                     Row(horizontalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.padding(top = 4.dp)) {
                         for ((mode, label) in listOf("c" to R.string.vroum_race, "a" to R.string.vroum_endless)) {
                             Column {
-                                Text(stringResource(label), color = InkColor.copy(alpha = 0.6f), fontSize = 11.sp, fontWeight = FontWeight.Bold, maxLines = 1)
+                                // (tailles relevées : 10-11 sp étaient illisibles ; 2 colonnes de ~70 dp tiennent largement à 360 dp)
+                                Text(stringResource(label), color = InkColor.copy(alpha = 0.7f), fontSize = 13.sp, fontWeight = FontWeight.Bold, maxLines = 1)
                                 for (d in 0..2) {
                                     val s = stars["${t.key}_$mode$d"] ?: 0
                                     Row(verticalAlignment = Alignment.CenterVertically) {
-                                        Text(DIFF_GLYPHS[d], fontSize = 10.sp)
-                                        for (k in 0 until 3) Text("★", color = if (k < s) T_GOLD else InkColor.copy(alpha = 0.18f), fontSize = 14.sp)
+                                        Text(DIFF_GLYPHS[d], fontSize = 13.sp)
+                                        for (k in 0 until 3) Text("★", color = if (k < s) T_GOLD else InkColor.copy(alpha = 0.18f), fontSize = 16.sp)
                                     }
                                 }
                             }
@@ -109,8 +110,8 @@ fun TrophiesScreen(onBack: () -> Unit) {
                 val p = prec[i] ?: 0
                 Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.width(44.dp)) {
                     Text(g, fontSize = 24.sp)
-                    Text(if (p > 0) "$p%" else "—", color = if (p >= 95) T_GOLD else InkColor.copy(alpha = if (p > 0) 0.85f else 0.35f), fontWeight = FontWeight.ExtraBold, fontSize = 13.sp, maxLines = 1)
-                    Text(when { p >= 95 -> "🥇"; p >= 80 -> "🥈"; p > 0 -> "🥉"; else -> " " }, fontSize = 14.sp)
+                    Text(if (p > 0) "$p%" else "—", color = if (p >= 95) T_GOLD else InkColor.copy(alpha = if (p > 0) 0.85f else 0.35f), fontWeight = FontWeight.ExtraBold, fontSize = 14.sp, maxLines = 1, softWrap = false)
+                    Text(when { p >= 95 -> "🥇"; p >= 80 -> "🥈"; p > 0 -> "🥉"; else -> " " }, fontSize = 16.sp)
                 }
             }
         }
@@ -124,17 +125,23 @@ internal fun GameRecords(compact: Boolean = false) {
     @Suppress("UNUSED_EXPRESSION") HighScores.version.value
     Column {
         val vroum = stringResource(R.string.activity_vroum); val garden = stringResource(R.string.activity_garden); val sky = stringResource(R.string.activity_shmup)
+        val bubbles = stringResource(R.string.activity_bubbles); val starRain = stringResource(R.string.activity_stars)
+        val expert = stringResource(R.string.arcade_lv_expert)
         val records = listOf(
             Triple(HighScores.Games.SHMUP, sky, R.drawable.ic_shmup),
-            Triple(HighScores.Games.SHMUP_TIMED, "$sky · Score Attack", R.drawable.ic_shmup),
-            Triple(HighScores.Games.SHMUP_BOSSRUSH, "$sky · Boss Rush", R.drawable.ic_shmup),
+            Triple(HighScores.Games.SHMUP_HARD, sky + " · " + stringResource(R.string.shmup_mode_hard).lowercase().replaceFirstChar { it.uppercase() }, R.drawable.ic_shmup),
+            Triple(HighScores.Games.SHMUP_TIMED, sky + " · " + stringResource(R.string.trophies_mode_score_attack), R.drawable.ic_shmup),
+            Triple(HighScores.Games.SHMUP_BOSSRUSH, sky + " · " + stringResource(R.string.trophies_mode_boss_rush), R.drawable.ic_shmup),
             Triple(HighScores.Games.VROUM, vroum + " · " + stringResource(R.string.vroum_race), R.drawable.ic_vroum),
             Triple(HighScores.Games.VROUM_ENDLESS, vroum + " · " + stringResource(R.string.vroum_endless), R.drawable.ic_vroum),
             Triple(HighScores.Games.GARDEN_ZEN, garden + " · " + stringResource(R.string.gz_mode_zen), R.drawable.ic_garden),
             Triple(HighScores.Games.GARDEN_RUSH, garden + " · " + stringResource(R.string.gz_mode_rush), R.drawable.ic_garden),
             Triple(HighScores.Games.GARDEN_SLICE, garden + " · " + stringResource(R.string.gz_mode_slice), R.drawable.ic_garden),
-            Triple(HighScores.Games.BUBBLES, stringResource(R.string.activity_bubbles), R.drawable.ic_bubbles),
-            Triple(HighScores.Games.STARS, stringResource(R.string.activity_stars), R.drawable.ic_star),
+            // bulles / étoiles : un tableau par niveau (clé historique = niveau enfant, durée par défaut)
+            Triple(HighScores.Games.BUBBLES, bubbles, R.drawable.ic_bubbles),
+            Triple(arcadeScoreKey(HighScores.Games.BUBBLES, ArcadeLevel.EXPERT, ARCADE_DEFAULT_DURATION), "$bubbles · $expert", R.drawable.ic_bubbles),
+            Triple(HighScores.Games.STARS, starRain, R.drawable.ic_star),
+            Triple(arcadeScoreKey(HighScores.Games.STARS, ArcadeLevel.EXPERT, ARCADE_DEFAULT_DURATION), "$starRain · $expert", R.drawable.ic_star),
         ).mapNotNull { (key, name, icon) -> HighScores.top(key).firstOrNull()?.takeIf { it.score > 0 }?.let { Triple(name, icon, it) } }
         if (records.isEmpty()) Text(stringResource(R.string.trophies_none), color = InkColor.copy(alpha = 0.7f), fontSize = 15.sp, modifier = Modifier.padding(8.dp))
         for ((name, icon, best) in records) {
@@ -143,7 +150,7 @@ internal fun GameRecords(compact: Boolean = false) {
                 Image(painterResource(icon), contentDescription = null, modifier = Modifier.size(if (compact) 26.dp else 36.dp))
                 Column(Modifier.weight(1f).padding(start = 10.dp)) {
                     Text(name, color = InkColor, fontWeight = FontWeight.Bold, fontSize = if (compact) 13.sp else 15.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                    Text("🥇 " + best.name, color = InkColor.copy(alpha = 0.6f), fontSize = 12.sp, maxLines = 1)
+                    Text("🥇 " + best.name, color = InkColor.copy(alpha = 0.7f), fontSize = if (compact) 12.sp else 14.sp, maxLines = 1)
                 }
                 Text("${best.score}", color = T_GOLD, fontWeight = FontWeight.ExtraBold, fontSize = if (compact) 16.sp else 20.sp)
             }

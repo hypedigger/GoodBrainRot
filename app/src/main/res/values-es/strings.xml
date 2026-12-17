@@ -110,7 +110,7 @@
     <string name="options">Opciones</string>
     <string name="tab_general">General</string>
     <string name="language_label">Idioma</string>
-    <string name="baby_mode_label">Baby mode</string>
+    <string name="baby_mode_label">Modo bebé</string>
     <string name="baby_mode_desc">Bloquea la aplicación en pantalla completa (fijación de pantalla). Para salir de la aplicación: desliza desde abajo hacia arriba y mantén. Para abrir las Opciones desde la pantalla de inicio: mantén pulsado el botón durante 3 segundos.</string>
     <string name="parent_gate_hint">Mantén pulsado el botón 3 segundos para abrir las Opciones</string>
     <string name="profile_who_plays">¿Quién juega?</string>
@@ -118,7 +118,7 @@
     <string name="profile_name_hint">Nombre</string>
     <string name="profile_level_short">Niv.</string>
     <string name="profile_delete_confirm">¿Eliminar?</string>
-    <string name="baby_mode_off_hint">Mantén pulsado el interruptor 3 segundos para desactivar el baby mode</string>
+    <string name="baby_mode_off_hint">Mantén pulsado el interruptor 3 segundos para desactivar el modo bebé</string>
     <string name="piano_portrait">Modo vertical</string>
     <string name="piano_landscape">Modo horizontal</string>
     <string name="piano_rows_label">Número de filas</string>
@@ -145,7 +145,7 @@
     <string name="parents_synthesis">Resumen</string>
     <string name="parents_strengths">Puntos fuertes</string>
     <string name="parents_to_work">Para reforzar</string>
-    <string name="parents_no_data">Aún no hay suficientes datos — ¡seguid jugando!</string>
+    <string name="parents_no_data">Aún no hay suficientes datos — ¡sigue jugando!</string>
     <string name="sound_realistic">Sonidos de instrumentos realistas</string>
     <string name="sound_realistic_hint">Usa muestras grabadas si están disponibles, si no el sonido sintetizado.</string>
     <string name="quiz_questions_label">Preguntas por serie</string>

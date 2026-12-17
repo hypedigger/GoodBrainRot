@@ -4,17 +4,14 @@ import android.widget.Toast
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.gestures.detectTapGestures
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.lazy.grid.GridCells
-import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
-import androidx.compose.foundation.lazy.grid.itemsIndexed
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -38,6 +35,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.goodbrainrot.app.MainActivity
 import com.goodbrainrot.app.R
 import com.goodbrainrot.app.Settings
 import com.goodbrainrot.app.applyBabyMode
@@ -45,7 +43,6 @@ import com.goodbrainrot.app.audio.SoundEngine
 import com.goodbrainrot.app.findActivity
 import com.goodbrainrot.app.ui.theme.CreepsterFamily
 import com.goodbrainrot.app.ui.theme.DeepRainbow
-import com.goodbrainrot.app.ui.theme.PastelRainbow
 import kotlinx.coroutines.TimeoutCancellationException
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withTimeout
@@ -86,7 +83,7 @@ fun HomeScreen(onOpenActivity: (String) -> Unit, onOpenOptions: () -> Unit) {
             ) {
                 Image(
                     painter = painterResource(R.drawable.ic_gear),
-                    contentDescription = null,
+                    contentDescription = stringResource(R.string.options),
                     modifier = Modifier.size(34.dp)
                 )
             }
@@ -95,7 +92,7 @@ fun HomeScreen(onOpenActivity: (String) -> Unit, onOpenOptions: () -> Unit) {
             // Espace parents (partie à part) : icône à droite du titre
             HoldGate(
                 requireHold = babyMode,
-                hint = stringResource(R.string.parent_gate_hint),
+                hint = stringResource(R.string.parent_gate_hint_parents),
                 onActivate = { onOpenActivity(Routes.PARENTS) },
                 modifier = Modifier
                     .align(Alignment.CenterEnd)
@@ -103,7 +100,7 @@ fun HomeScreen(onOpenActivity: (String) -> Unit, onOpenOptions: () -> Unit) {
             ) {
                 Image(
                     painter = painterResource(R.drawable.ic_chart),
-                    contentDescription = null,
+                    contentDescription = stringResource(R.string.parents_title),
                     modifier = Modifier.size(34.dp)
                 )
             }
@@ -116,31 +113,36 @@ fun HomeScreen(onOpenActivity: (String) -> Unit, onOpenOptions: () -> Unit) {
                 .padding(bottom = 10.dp)
         )
 
-        LazyVerticalGrid(
-            columns = GridCells.Adaptive(minSize = 150.dp),
+        // Les six tuiles tiennent toujours au-dessus de la barre du bas : elles rétrécissent
+        // au lieu de défiler quand la hauteur manque (petit écran, grande police, paysage).
+        MenuGrid(
+            entries = TOP_HUBS,
             modifier = Modifier
                 .fillMaxWidth()
                 .weight(1f),
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp)
-        ) {
-            itemsIndexed(TOP_HUBS) { index, entry ->
-                MenuCard(entry, PastelRainbow[index % PastelRainbow.size]) { onOpenActivity(entry.route) }
-            }
-        }
+            centerVertically = false,
+            onOpen = onOpenActivity
+        )
 
-        // Interrupteur baby mode (tap pour activer, appui long 3 s pour désactiver)
+        // Interrupteur baby mode (tap pour activer, appui long 3 s pour désactiver).
+        // Zone tactile de 48 dp de haut (l'interrupteur seul n'en fait que 32).
         HoldGate(
             requireHold = babyMode,
             hint = stringResource(R.string.baby_mode_off_hint),
             onActivate = {
                 val newValue = !Settings.babyMode.value
-                Settings.setBabyMode(newValue)
-                activity?.applyBabyMode(newValue)
+                val main = activity as? MainActivity
+                if (main != null) {
+                    // l'activité suit l'épinglage réel et prévient si la demande n'aboutit pas
+                    main.setBabyModeFromUi(newValue)
+                } else {
+                    Settings.setBabyMode(newValue)
+                    activity?.applyBabyMode(newValue)
+                }
             },
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(top = 12.dp)
+                .heightIn(min = 48.dp)
         ) {
             val zombie by ZombieState.active
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -166,9 +168,7 @@ fun HomeScreen(onOpenActivity: (String) -> Unit, onOpenOptions: () -> Unit) {
             text = "v${com.goodbrainrot.app.BuildConfig.VERSION_NAME}",
             fontSize = 12.sp,
             color = Color(0xFF9A9A9A),
-            modifier = Modifier
-                .align(Alignment.CenterHorizontally)
-                .padding(top = 6.dp)
+            modifier = Modifier.align(Alignment.CenterHorizontally)
         )
     }
 }

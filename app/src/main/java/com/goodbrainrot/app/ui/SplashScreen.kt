@@ -43,6 +43,7 @@ import com.goodbrainrot.app.audio.SoundEngine
 import com.goodbrainrot.app.ui.theme.DeepRainbow
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import java.util.concurrent.atomic.AtomicBoolean
 import kotlin.math.PI
 import kotlin.math.sin
 
@@ -56,6 +57,9 @@ fun SplashScreen(onDone: () -> Unit) {
     val title = "GoodBrainRot"
     val scale = remember { Animatable(0.25f) }
     val titleProgress = remember { Animatable(0f) }
+    // onDone ne part qu'UNE fois : à la fin de l'animation, ou dès qu'on touche l'écran pour la passer.
+    val finished = remember { AtomicBoolean(false) }
+    val finish = { if (finished.compareAndSet(false, true)) onDone() }
 
     LaunchedEffect(Unit) {
         SoundEngine.playMagic()
@@ -64,7 +68,7 @@ fun SplashScreen(onDone: () -> Unit) {
         }
         titleProgress.animateTo(1f, tween(900, delayMillis = 380, easing = FastOutSlowInEasing))
         delay(1050)
-        onDone()
+        finish()
     }
 
     val infinite = rememberInfiniteTransition(label = "splash")
@@ -86,7 +90,9 @@ fun SplashScreen(onDone: () -> Unit) {
             .fillMaxSize()
             .background(
                 Brush.verticalGradient(listOf(Color(0xFFFFF6FC), Color(0xFFEFF4FF), Color(0xFFF6EEFF)))
-            ),
+            )
+            // un tap n'importe où passe l'animation d'ouverture
+            .clickableNoRipple { finish() },
         contentAlignment = Alignment.Center
     ) {
         // Étincelles scintillantes réparties autour du centre

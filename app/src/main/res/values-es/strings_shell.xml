@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="parent_gate_hint_parents">Mantén pulsado el botón 3 segundos para abrir el área de Padres</string>
+    <string name="baby_mode_pin_failed">Pantalla no fijada: modo bebé desactivado.</string>
+
+    <string name="profile_default_baby">Bebé</string>
+    <string name="profile_default_child">Niño</string>
+    <string name="profile_delete_title">¿Eliminar a %1$s?</string>
+    <string name="profile_delete_text">Se borrará todo el progreso de este perfil. Esta acción no se puede deshacer.</string>
+    <string name="profile_delete_yes">Eliminar</string>
+    <string name="profile_delete_cd">Eliminar el perfil %1$s</string>
+    <string name="profile_locked_baby_mode">Desactiva el modo bebé para añadir o eliminar un perfil.</string>
+    <string name="shell_cancel">Cancelar</string>
+
+    <string name="parents_today_value">Hoy: %1$s</string>
+    <string name="parents_total_value">Total: %1$s</string>
+    <string name="parents_duration_min">%1$d min</string>
+    <string name="parents_duration_h_min">%1$dh%2$02d</string>
+    <string name="parents_chart_minutes">Minutos al día, últimos 7 días</string>
+    <string name="parents_mastered_count">Elementos dominados: %1$d</string>
+    <string name="parents_reset_title">¿Restablecer el seguimiento?</string>
+    <string name="parents_reset_text">Se borrarán el tiempo de pantalla y el progreso de %1$s. Esta acción no se puede deshacer.</string>
+    <string name="parents_reset_yes">Restablecer</string>
+    <string name="scores_reset_text">Se borrarán todos los récords de todos los juegos. Esta acción no se puede deshacer.</string>
+</resources>

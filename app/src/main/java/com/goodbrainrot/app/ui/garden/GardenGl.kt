@@ -143,6 +143,9 @@ internal class GardenGlView(ctx: Context, val renderer: GardenRenderer) : GLSurf
     init {
         setEGLContextClientVersion(2)
         setEGLConfigChooser(8, 8, 8, 8, 16, 0)
+        // garde le contexte GL (donc la trentaine de textures déjà chargées) quand l'app passe en arrière-plan :
+        // au retour, rien à recharger. Si l'appareil ne peut pas le garder, onSurfaceCreated recharge tout comme avant.
+        setPreserveEGLContextOnPause(true)
         setRenderer(renderer)
         renderMode = RENDERMODE_CONTINUOUSLY
     }
@@ -175,9 +178,13 @@ internal class GardenRenderer(private val ctx: Context) : GLSurfaceView.Renderer
     lateinit var ground: GlMesh; lateinit var wall: GlMesh
     private val meshes = ArrayList<GlMesh>()
     var ready = false
+    /** Shader non compilé / non lié : rien n'est dessiné (l'écran de jeu le détecte et revient au menu). */
+    @Volatile var failed = false
 
     override fun onSurfaceCreated(gl: GL10?, config: EGLConfig?) {
         program = buildProgram()
+        failed = program == 0
+        if (failed) { ready = false; return }
         aPos = GLES20.glGetAttribLocation(program, "aPos"); aNrm = GLES20.glGetAttribLocation(program, "aNrm"); aUV = GLES20.glGetAttribLocation(program, "aUV")
         uMVP = loc("uMVP"); uModel = loc("uModel"); uColor = loc("uColor"); uTex = loc("uTex"); uLight = loc("uLight")
         uFog = loc("uFog"); uFogColor = loc("uFogColor"); uEye = loc("uEye"); uAmbient = loc("uAmbient"); uUvScale = loc("uUvScale"); uUvOff = loc("uUvOff")
@@ -212,6 +219,7 @@ internal class GardenRenderer(private val ctx: Context) : GLSurfaceView.Renderer
         lastNs = now
         GLES20.glClearColor(clearColor[0], clearColor[1], clearColor[2], 1f)
         GLES20.glClear(GLES20.GL_COLOR_BUFFER_BIT or GLES20.GL_DEPTH_BUFFER_BIT)
+        if (failed) return   // pas de programme valide : on n'affiche que le fond, plutôt que n'importe quoi
         GLES20.glUseProgram(program)
         GLES20.glEnableVertexAttribArray(aPos); GLES20.glEnableVertexAttribArray(aNrm); GLES20.glEnableVertexAttribArray(aUV)
         GLES20.glActiveTexture(GLES20.GL_TEXTURE0); GLES20.glUniform1i(uTex, 0)
@@ -344,10 +352,25 @@ internal class GardenRenderer(private val ctx: Context) : GLSurfaceView.Renderer
             }
         """.trimIndent()
         val v = compile(GLES20.GL_VERTEX_SHADER, vs); val f = compile(GLES20.GL_FRAGMENT_SHADER, fs)
+        if (v == 0 || f == 0) return 0
         val p = GLES20.glCreateProgram(); GLES20.glAttachShader(p, v); GLES20.glAttachShader(p, f); GLES20.glLinkProgram(p)
+        val ok = IntArray(1); GLES20.glGetProgramiv(p, GLES20.GL_LINK_STATUS, ok, 0)
+        if (ok[0] == 0) {
+            android.util.Log.e("GardenGl", "program link failed: " + GLES20.glGetProgramInfoLog(p))
+            GLES20.glDeleteProgram(p); return 0
+        }
         return p
     }
-    private fun compile(type: Int, src: String): Int { val s = GLES20.glCreateShader(type); GLES20.glShaderSource(s, src); GLES20.glCompileShader(s); return s }
+    /** Compile un shader ; renvoie 0 (et journalise l'erreur du pilote) en cas d'échec. */
+    private fun compile(type: Int, src: String): Int {
+        val s = GLES20.glCreateShader(type); GLES20.glShaderSource(s, src); GLES20.glCompileShader(s)
+        val ok = IntArray(1); GLES20.glGetShaderiv(s, GLES20.GL_COMPILE_STATUS, ok, 0)
+        if (ok[0] == 0) {
+            android.util.Log.e("GardenGl", "shader compile failed: " + GLES20.glGetShaderInfoLog(s))
+            GLES20.glDeleteShader(s); return 0
+        }
+        return s
+    }
     private fun makeWhite(): Int {
         val ids = IntArray(1); GLES20.glGenTextures(1, ids, 0)
         GLES20.glBindTexture(GLES20.GL_TEXTURE_2D, ids[0])

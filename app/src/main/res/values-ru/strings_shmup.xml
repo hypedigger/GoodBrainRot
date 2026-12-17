@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Crimson Sky : la police pixel du jeu (Silkscreen) n'a aucun glyphe cyrillique : -->
+    <!-- on garde volontairement les termes d'arcade en caractères latins pour le russe. -->
+
+    <!-- Menu / modes -->
+    <string name="shmup_menu_tagline">5 STAGES + 1 SECRET</string>
+    <string name="shmup_mode_easy">EASY</string>
+    <string name="shmup_mode_easy_sub">infinite lives</string>
+    <string name="shmup_mode_normal">NORMAL</string>
+    <string name="shmup_mode_normal_sub">the real game</string>
+    <string name="shmup_mode_hard">HARD</string>
+    <string name="shmup_mode_hard_sub">intense danmaku</string>
+    <string name="shmup_mode_score_sub">2 minutes on the clock</string>
+    <string name="shmup_mode_rush_sub">all 6 bosses in a row</string>
+    <string name="shmup_options">OPTIONS</string>
+
+    <!-- Choix du vaisseau -->
+    <string name="shmup_choose_ship">CHOOSE YOUR SHIP</string>
+    <string name="shmup_level_short">LV.</string>
+    <string name="shmup_demo">DEMO</string>
+    <string name="shmup_select">SELECT</string>
+    <string name="shmup_ship_hint">Tap a ship to see its weapon</string>
+    <string name="shmup_ship_bee">BEE</string>
+    <string name="shmup_ship_vulcan_sub">balanced · straight shot</string>
+    <string name="shmup_ship_spread_sub">wide · covers everything</string>
+    <string name="shmup_ship_laser_sub">focused · piercing</string>
+    <string name="shmup_ship_bee_sub">homing darts · piercing</string>
+    <string name="shmup_ship_brainrot_sub">homing · weak shot</string>
+
+    <!-- Titre / intro / fin -->
+    <string name="shmup_tap_to_start">TAP TO START</string>
+    <string name="shmup_tap_to_continue">TAP TO CONTINUE</string>
+    <string name="shmup_a_game_by">a game by</string>
+    <string name="shmup_no_damage_so_far">NO DAMAGE... SO FAR</string>
+
+    <!-- Game over -->
+    <string name="shmup_credit">CREDIT</string>
+    <string name="shmup_continue">CONTINUE</string>
+    <string name="shmup_give_up">GIVE UP</string>
+    <string name="shmup_no_credit">NO CREDIT LEFT</string>
+    <string name="shmup_finish">FINISH</string>
+
+    <!-- Options -->
+    <string name="shmup_opt_music">MUSIC</string>
+    <string name="shmup_opt_game">GAME</string>
+    <string name="shmup_opt_shots">SHOTS</string>
+    <string name="shmup_opt_explosions">EXPLOSIONS</string>
+    <string name="shmup_opt_pickups">PICKUPS</string>
+    <string name="shmup_opt_bg">DECOR BRIGHTNESS</string>
+    <string name="shmup_opt_midboss">MID-BOSS SIZE</string>
+    <string name="shmup_opt_lives">STARTING LIVES</string>
+    <string name="shmup_opt_treasure">TREASURE VALUE</string>
+    <string name="shmup_opt_powerup">POWER-UP RATE</string>
+    <string name="shmup_opt_coins">COIN DROP RATE</string>
+    <string name="shmup_opt_vuln">ENEMY VULNERABLE AT</string>
+    <string name="shmup_close">CLOSE</string>
+
+    <!-- Récap de stage -->
+    <string name="shmup_tr_silver">SILVER</string>
+    <string name="shmup_tr_gold">GOLD</string>
+    <string name="shmup_tr_ruby">RUBY</string>
+    <string name="shmup_tr_sapphire">SAPPHIRE</string>
+    <string name="shmup_tr_ingot">INGOT</string>
+    <string name="shmup_tr_diamond">DIAMOND</string>
+    <string name="shmup_treasures">TREASURE</string>
+    <string name="shmup_time">TIME</string>
+    <string name="shmup_no_damage">NO DAMAGE</string>
+
+    <!-- Tableau des scores -->
+    <string name="shmup_your_score">YOUR SCORE</string>
+    <string name="shmup_replay">PLAY AGAIN</string>
+    <string name="shmup_menu">MENU</string>
+
+    <!-- Écran de fin -->
+    <string name="shmup_congrats">VICTORY</string>
+    <string name="shmup_all_cleared">ALL STAGES CLEARED</string>
+    <string name="shmup_true_end_sub">YOU BEAT THE TRUE LAST BOSS</string>
+    <string name="shmup_thanks">Thanks for playing Crimson Sky!</string>
+</resources>

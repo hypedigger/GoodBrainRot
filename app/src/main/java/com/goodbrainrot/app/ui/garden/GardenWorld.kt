@@ -93,7 +93,12 @@ internal class GardenGame(val mode: GMode, val tool: GTool, val seedDay: Int, va
     // topiaire
     var totalOutside = 0; var cutOutside = 0; var cutInside = 0
     private var wasted = 0          // gestes de coupe qui n'ont rien touché (plante en cours)
-    val precision: Int get() = if (totalOutside == 0) 100 else ((cutOutside * 100f / totalOutside) - cutInside * 5f - wasted * 4f).toInt().coerceIn(0, 100)
+    /** Pousses mortes à couper pour finir la plante : 90 % suffisent (on ne fait pas chercher la dernière brindille cachée). */
+    private val needOutside: Int get() = (totalOutside * 0.9f).toInt().coerceAtLeast(1)
+    // Précision = part du travail DEMANDÉ accomplie (100 % quand la plante est finie), moins les coups dans le vide.
+    // (avant : mesurée sur TOUTES les pousses alors que la plante se termine à 90 % -> plafonnée vers 88-93 % :
+    //  « Parfait ! » et la médaille d'or (95 %) étaient inatteignables)
+    val precision: Int get() = if (totalOutside == 0) 100 else ((cutOutside * 100f / needOutside).coerceAtMost(100f) - cutInside * 5f - wasted * 4f).toInt().coerceIn(0, 100)
     private var precSum = 0; private var precN = 0
     /** (forme, précision) de chaque plante finie pendant la partie — pour le mur des trophées. */
     val plantPrecisions = ArrayList<Pair<Int, Int>>()
@@ -348,8 +353,8 @@ internal class GardenGame(val mode: GMode, val tool: GTool, val seedDay: Int, va
                         buildBush(Random(seedDay * 31 + 7 + bushesDone * 101)); bushScale = 0.05f; bloom = false
                         ev("newbush")
                     }
-                } else if (totalOutside > 0 && cutOutside >= (totalOutside * 0.9f).toInt()) {   // 90 % du mort suffit : on enchaîne
-                    // précision de CETTE plante (pousses oubliées et coups dans le vide la font baisser)
+                } else if (totalOutside > 0 && cutOutside >= needOutside) {   // 90 % du mort suffit : on enchaîne
+                    // précision de CETTE plante (seuls les coups dans le vide la font baisser)
                     val prec = precision
                     precSum += prec; precN++; plantPrecisions.add(shapeKind to prec)
                     val bonus = 100 + (timeLeft * 1.5f).toInt() + (prec - 80).coerceAtLeast(0) * 5
@@ -434,9 +439,13 @@ internal class GardenGame(val mode: GMode, val tool: GTool, val seedDay: Int, va
             trail.add(pt)
             if (trail.size < 2) continue
             val p0 = trail[trail.size - 2]; val p1 = trail[trail.size - 1]
-            strokeLen += sqrt((p1[0] - p0[0]) * (p1[0] - p0[0]) + (p1[1] - p0[1]) * (p1[1] - p0[1]))
+            val segLen = sqrt((p1[0] - p0[0]) * (p1[0] - p0[0]) + (p1[1] - p0[1]) * (p1[1] - p0[1]))
+            strokeLen += segLen
             val band = tool.band * r.viewW
-            val h = cutWith(p0[0], p0[1], p1[0], p1[1], band, r)
+            // usure d'une branche trop épaisse : proportionnelle à la DISTANCE parcourue par le doigt (référence : 3 % de la
+            // largeur d'écran, un geste normal à 60 Hz), et non au nombre d'évènements tactiles — qui dépend de l'appareil
+            val chew = (segLen / (r.viewW * 0.03f)).coerceIn(0f, 3f)
+            val h = cutWith(p0[0], p0[1], p1[0], p1[1], band, chew, r)
             hits += h; strokeHits += h
             if (trail.size > 24) trail.removeAt(0)
         }
@@ -456,7 +465,7 @@ internal class GardenGame(val mode: GMode, val tool: GTool, val seedDay: Int, va
         else -> label("mega", "MÉGA COMBO") + " x$n"
     }
 
-    private fun cutWith(x0: Float, y0: Float, x1: Float, y1: Float, band: Float, r: GardenRenderer): Int {
+    private fun cutWith(x0: Float, y0: Float, x1: Float, y1: Float, band: Float, chew: Float, r: GardenRenderer): Int {
         var n = 0
         val camZ0 = 0f
         val snapshot = ArrayList(branches)
@@ -482,7 +491,7 @@ internal class GardenGame(val mode: GMode, val tool: GTool, val seedDay: Int, va
             }
             if (tool.power >= b.r || tool.electric && tool.power * 1.6f >= b.r) { cutBranch(b, t.coerceIn(0.1f, 0.9f)); n++ }
             else {
-                b.hp -= (tool.power / b.r) * 0.55f
+                b.hp -= (tool.power / b.r) * 0.55f * chew
                 ev("chew")
                 if (b.hp <= 0f) { cutBranch(b, t.coerceIn(0.1f, 0.9f)); n++ }
             }
@@ -511,7 +520,13 @@ internal class GardenGame(val mode: GMode, val tool: GTool, val seedDay: Int, va
                 fireNuke(x0, y0, x1, y1)
             }
         } else if (tool.id == 15 && n > 0 && nukeCd <= 0f) {
-            if (mode == GMode.RUSH) for (b in ArrayList(branches)) if (b.alive && !b.structural && !b.nest && b.grow >= 0.2f) { cutBranch(b, 0.5f); n++ }
+            if (mode == GMode.RUSH) {
+                for (b in ArrayList(branches)) if (b.alive && !b.structural && !b.nest && b.grow >= 0.2f) { cutBranch(b, 0.5f); n++ }
+            } else if (mode == GMode.ZEN) {
+                // Topiaire : comme dans les autres modes, le laser coupe TOUT ce qui reste (avant : il s'affichait sans rien couper).
+                // (silencieux : un seul son, celui du laser, au lieu d'une trentaine de « snip » d'un coup)
+                for (b in ArrayList(branches)) if (b.alive && !b.structural) { cutBranch(b, 0.5f, silent = true); n++ }
+            }
             fireNuke(x0, y0, x1, y1)
         }
         if (tool.id == 5 && n > 0 && !strokeTchak) {
@@ -588,7 +603,7 @@ internal class GardenGame(val mode: GMode, val tool: GTool, val seedDay: Int, va
         return Vec3(p.x * c + p.z * s, p.y, -p.x * s + p.z * c)
     }
 
-    private fun cutBranch(b: Branch, t: Float) {
+    private fun cutBranch(b: Branch, t: Float, silent: Boolean = false) {
         val cut = b.a.lerp(b.b, t)
         val wCut = worldOf(cut); val wB = worldOf(b.b)
         lastCutW = wCut
@@ -608,7 +623,7 @@ internal class GardenGame(val mode: GMode, val tool: GTool, val seedDay: Int, va
                 fun account(x: Branch) { if (x.counted) return; x.counted = true
                     if (x.outside) { cutOutside++; goodN++ } else { cutInside++; badN++ }; for (c in x.children) account(c) }
                 account(b)
-                if (badN == 0) { combo++; comboTimer = 3f; val pts = 10 * goodN * mult; score += pts; texts.add(GText(wCut.copy(), "+$pts", 0.9f, 0.6f, 1f, 0.6f)); ev("cut") }
+                if (badN == 0) { combo++; comboTimer = 3f; val pts = 10 * goodN * mult; score += pts; texts.add(GText(wCut.copy(), "+$pts", 0.9f, 0.6f, 1f, 0.6f)); if (!silent) ev("cut") }
                 else { score = max(0, score - 15 * badN); combo = 0; texts.add(GText(wCut.copy(), "-${15 * badN}", 0.9f, 1f, 0.45f, 0.45f)); ev("oops") }
             }
             GMode.RUSH -> {

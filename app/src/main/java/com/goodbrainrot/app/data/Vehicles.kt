@@ -120,9 +120,32 @@ object Vehicles {
 
 /**
  * Paires maman/bébé du jeu « Maman et bébé ». Les clés référencent le pool
- * d'animaux ; la photo du bébé est cherchée dans assets/babies/<key>.*,
- * sinon fallback : petit emoji + biberon.
+ * d'animaux ; la photo du bébé est cherchée dans assets/babies/<key>.*.
+ * Le jeu ne pose que les paires dont la photo du bébé existe vraiment ([playable]) :
+ * sans elle, c'est la photo de la maman qui s'affichait en guise de « bébé ».
  */
 object MamaPairs {
     val KEYS = listOf("cat", "dog", "hen", "cow", "horse", "sheep", "duck", "frog")
+
+    /** En dessous de ce nombre de paires avec photo, on garde toutes les paires (repli : maman + biberon). */
+    private const val MIN_PLAYABLE = 3
+    private val IMAGE_EXTENSIONS = setOf("webp", "jpg", "jpeg", "png")
+    private var playableCache: List<String>? = null
+
+    /** Paires jouables, calculées une fois d'après le contenu réel de assets/babies/ ; jamais vide. */
+    fun playable(context: android.content.Context): List<String> {
+        playableCache?.let { return it }
+        val withPhoto: Set<String> = try {
+            (context.assets.list("babies") ?: emptyArray())
+                .filter { it.substringAfterLast('.', "").lowercase() in IMAGE_EXTENSIONS }
+                .map { it.substringBeforeLast('.').substringBefore("__") }   // variantes <key>__2.jpg
+                .toSet()
+        } catch (_: Exception) {
+            emptySet()
+        }
+        val keys = KEYS.filter { it in withPhoto }
+        val result = if (keys.size >= MIN_PLAYABLE) keys else KEYS
+        playableCache = result
+        return result
+    }
 }

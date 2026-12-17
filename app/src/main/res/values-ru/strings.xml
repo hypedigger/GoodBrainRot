@@ -110,7 +110,7 @@
     <string name="options">Настройки</string>
     <string name="tab_general">Общие</string>
     <string name="language_label">Язык</string>
-    <string name="baby_mode_label">Baby mode</string>
+    <string name="baby_mode_label">Режим малыша</string>
     <string name="baby_mode_desc">Блокирует приложение в полноэкранном режиме (закрепление экрана). Чтобы выйти из приложения: проведите снизу вверх и удерживайте. Чтобы открыть Настройки с главного экрана: удерживайте кнопку 3 секунды.</string>
     <string name="parent_gate_hint">Удерживайте кнопку 3 секунды, чтобы открыть Настройки</string>
     <string name="profile_who_plays">Кто играет?</string>
@@ -118,7 +118,7 @@
     <string name="profile_name_hint">Имя</string>
     <string name="profile_level_short">Ур.</string>
     <string name="profile_delete_confirm">Удалить?</string>
-    <string name="baby_mode_off_hint">Удерживайте переключатель 3 секунды, чтобы выключить baby mode</string>
+    <string name="baby_mode_off_hint">Удерживайте переключатель 3 секунды, чтобы выключить режим малыша</string>
     <string name="piano_portrait">Вертикальный режим</string>
     <string name="piano_landscape">Горизонтальный режим</string>
     <string name="piano_rows_label">Количество рядов</string>

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="arcade_lv_baby">Малыш</string>
+    <string name="arcade_lv_baby_sub">Свободная игра</string>
+    <string name="arcade_lv_child">Игрок</string>
+    <string name="arcade_lv_child_sub">Обычный режим</string>
+    <string name="arcade_lv_expert">Эксперт</string>
+    <string name="arcade_lv_expert_sub">Сложный режим</string>
+
+    <string name="draw_clear_confirm">Стереть всё?</string>
+</resources>

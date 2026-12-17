@@ -128,16 +128,10 @@ private data class Round(
     val target: QuizItem,
     val choices: List<QuizItem>,
     val promptCount: Int = 0,
-    val promptEmoji: String = "",
-    val promptSubjectNameRes: Int = 0,
-    val promptPhraseRes: Int = 0,
+    val promptIconRes: Int = 0,     // « Compte » : icône IA répétée
+    val promptPhraseRes: Int = 0,   // « Compte » : consigne complète, déjà accordée au sujet
     val promptBabyKey: String? = null,
     val promptBabyNameRes: Int = 0
-)
-
-/** Tournures variées pour « Compte » (synonymes de « combien de … »). */
-private val COUNT_PHRASES = listOf(
-    R.string.count_q1, R.string.count_q2, R.string.count_q3, R.string.count_q4
 )
 
 private val QUIZ_COLOR_ITEMS = listOf(
@@ -163,23 +157,40 @@ private val QUIZ_SHAPE_ITEMS = listOf(
     ShapeKind.OVAL to R.string.shape_oval
 )
 
-/** Sujets « comptables » (animaux + véhicules) avec emoji + nom. */
-private val COUNT_SUBJECTS: List<Pair<String, Int>> = listOf(
-    "🐤" to R.string.animal_hen, "🐰" to R.string.animal_rabbit,
-    "🐱" to R.string.animal_cat, "🐶" to R.string.animal_dog,
-    "🐟" to R.string.animal_dolphin, "🚗" to R.string.vehicle_car,
-    "🚌" to R.string.vehicle_bus, "🚀" to R.string.vehicle_rocket,
-    "⭐" to R.string.shape_star, "🍎" to R.string.color_red
+/**
+ * Sujets « comptables » : l'icône IA répétée + ses consignes. Chaque consigne est une phrase ENTIÈRE par sujet
+ * (« Combien de pommes ? », « Compte les étoiles ») : pluriel, genre, élision et cas (russe) sont ainsi justes
+ * dans les 5 langues, ce qu'un gabarit « Combien de %s ? » + nom au singulier ne permettait pas
+ * (« Combien de Rouge ? » pour des pommes, « Poule » pour le poussin…).
+ */
+private data class CountSubject(val iconRes: Int, val phrases: List<Int>)
+
+private val COUNT_SUBJECTS = listOf(
+    CountSubject(R.drawable.ic_chick, listOf(R.string.count_how_many_chicks, R.string.count_the_chicks)),
+    CountSubject(R.drawable.ic_rabbit, listOf(R.string.count_how_many_rabbits, R.string.count_the_rabbits)),
+    CountSubject(R.drawable.ic_cat, listOf(R.string.count_how_many_cats, R.string.count_the_cats)),
+    CountSubject(R.drawable.ic_dog, listOf(R.string.count_how_many_dogs, R.string.count_the_dogs)),
+    CountSubject(R.drawable.ic_dolphin, listOf(R.string.count_how_many_dolphins, R.string.count_the_dolphins)),
+    CountSubject(R.drawable.ic_car, listOf(R.string.count_how_many_cars, R.string.count_the_cars)),
+    CountSubject(R.drawable.ic_bus, listOf(R.string.count_how_many_buses, R.string.count_the_buses)),
+    CountSubject(R.drawable.ic_rocket, listOf(R.string.count_how_many_rockets, R.string.count_the_rockets)),
+    CountSubject(R.drawable.ic_star, listOf(R.string.count_how_many_stars, R.string.count_the_stars)),
+    CountSubject(R.drawable.ic_apple, listOf(R.string.count_how_many_apples, R.string.count_the_apples))
 )
 
-/** Icône IA de chaque sujet de comptage (remplace l'emoji répété). */
-private val COUNT_ICONS: Map<String, Int> = mapOf(
-    "🐤" to R.drawable.ic_chick, "🐰" to R.drawable.ic_rabbit,
-    "🐱" to R.drawable.ic_cat, "🐶" to R.drawable.ic_dog,
-    "🐟" to R.drawable.ic_dolphin, "🚗" to R.drawable.ic_car,
-    "🚌" to R.drawable.ic_bus, "🚀" to R.drawable.ic_rocket,
-    "⭐" to R.drawable.ic_star, "🍎" to R.drawable.ic_apple
+/**
+ * Drapeaux qu'un enfant ne peut pas distinguer (mêmes bandes : seules la nuance, les proportions ou une minuscule
+ * étoile changent) : jamais deux drapeaux d'un même groupe dans la même question.
+ */
+private val FLAG_LOOKALIKES = listOf(
+    setOf("fl_id", "fl_mc"),   // Indonésie / Monaco
+    setOf("fl_ro", "fl_td"),   // Roumanie / Tchad
+    setOf("fl_nl", "fl_lu"),   // Pays-Bas / Luxembourg
+    setOf("fl_jo", "fl_ps")    // Jordanie / Palestine
 )
+
+private fun flagLookalikes(id: String): Set<String> =
+    FLAG_LOOKALIKES.filter { id in it }.flatten().toSet() - id
 
 /** Petits des paires maman/bébé : key d'animal -> nom localisé du bébé. */
 private val BABY_NAME_RES: Map<String, Int> = mapOf(
@@ -268,14 +279,19 @@ private fun buildRound(
     choiceCount: Int,
     usedIds: Set<String>,
     catKey: String,
-    focus: Set<String> = emptySet()   // mode révision : cibles prises parmi ces items
+    focus: Set<String> = emptySet(),   // mode révision : cibles prises parmi ces items
+    mamaKeys: List<String> = emptyList(),   // « Maman et bébé » : paires dont la photo du bébé existe
+    previousId: String? = null   // cible de la question précédente : jamais deux fois de suite
 ): Round {
     // Cible jamais répétée dans la série, pondérée par la répétition espacée
     // (boîtes de Leitner) : un item mal maîtrisé (boîte basse) a beaucoup plus
     // de chances de ressortir qu'un item déjà acquis (boîte haute).
+    // Le pool n'est jamais vide ici (QuizScreen quitte avant quand le contenu manque).
     fun pickTarget(): QuizItem {
         val base = if (focus.isEmpty()) pool else pool.filter { it.id in focus }.ifEmpty { pool }
-        val candidates = base.filter { it.id !in usedIds }.ifEmpty { base }
+        val candidates = base.filter { it.id !in usedIds }
+            .ifEmpty { base.filter { it.id != previousId } }   // petit pool épuisé : au moins pas la même qu'à l'instant
+            .ifEmpty { base }
         val weights = candidates.map { (Stats.MAX_BOX + 1 - Stats.box(catKey, it.id)).coerceAtLeast(1) }
         val total = weights.sum()
         var r = (0 until total).random()
@@ -286,39 +302,72 @@ private fun buildRound(
         return candidates.last()
     }
 
+    // Autres propositions, tirées au hasard ; drapeaux : jamais deux sosies dans la même question.
+    fun pickOthers(target: QuizItem): List<QuizItem> {
+        val shuffled = pool.filter { it.id != target.id }.shuffled()
+        val count = (choiceCount - 1).coerceAtLeast(0)
+        if (type != QuizType.FLAG) return shuffled.take(count)
+        val banned = flagLookalikes(target.id).toMutableSet()
+        val picked = ArrayList<QuizItem>()
+        for (candidate in shuffled) {
+            if (picked.size >= count) break
+            if (candidate.id in banned) continue
+            picked.add(candidate)
+            banned.addAll(flagLookalikes(candidate.id))
+        }
+        return picked
+    }
+
     return when (type) {
         QuizType.COUNT -> {
             val target = pickTarget()
-            val others = (pool - target).shuffled().take(choiceCount - 1)
             val subject = COUNT_SUBJECTS.random()
             Round(
                 target = target,
-                choices = (others + target).shuffled(),
-                promptCount = target.spoken.toInt(),
-                promptEmoji = subject.first,
-                promptSubjectNameRes = subject.second,
-                promptPhraseRes = COUNT_PHRASES.random()
+                choices = (pickOthers(target) + target).shuffled(),
+                promptCount = target.spoken.toIntOrNull() ?: 1,
+                promptIconRes = subject.iconRes,
+                promptPhraseRes = subject.phrases.random()
             )
         }
         QuizType.MAMA -> {
-            val keys = MamaPairs.KEYS.filter { it !in usedIds }.ifEmpty { MamaPairs.KEYS }
-            val targetKey = keys.random()
-            val target = pool.first { it.id == targetKey }
-            val others = (pool - target).shuffled().take(choiceCount - 1)
+            // Seulement les mamans réellement présentes dans le pool ; à défaut, une cible quelconque.
+            val playable = mamaKeys.filter { key -> pool.any { it.id == key } }
+            val fresh = playable.filter { it !in usedIds }
+                .ifEmpty { playable.filter { it != previousId } }
+                .ifEmpty { playable }
+            val targetKey = fresh.randomOrNull()
+            val target = pool.firstOrNull { it.id == targetKey } ?: pickTarget()
             Round(
                 target = target,
-                choices = (others + target).shuffled(),
-                promptBabyKey = targetKey,
-                promptBabyNameRes = BABY_NAME_RES[targetKey] ?: 0
+                choices = (pickOthers(target) + target).shuffled(),
+                promptBabyKey = target.id,
+                promptBabyNameRes = BABY_NAME_RES[target.id] ?: 0
             )
+        }
+        QuizType.SHAPE -> {
+            val target = pickTarget()
+            // Couleurs retirées au hasard à chaque question : une forme ne se reconnaît plus à « sa » couleur.
+            val palette = DeepRainbow.shuffled()
+            val choices = (pickOthers(target) + target).shuffled().mapIndexed { index, choice ->
+                val display = choice.display
+                if (display is QuizDisplay.ShapeIcon) choice.copy(display = display.copy(color = palette[index % palette.size]))
+                else choice
+            }
+            Round(target = target, choices = choices)
         }
         else -> {
             val target = pickTarget()
-            val others = (pool - target).shuffled().take(choiceCount - 1)
-            Round(target = target, choices = (others + target).shuffled())
+            Round(target = target, choices = (pickOthers(target) + target).shuffled())
         }
     }
 }
+
+/** Consigne « Maman et bébé » : phrase avec le nom du petit, ou consigne générique s'il n'en a pas. */
+private fun mamaPrompt(context: android.content.Context, round: Round): String =
+    if (round.promptBabyNameRes != 0)
+        context.getString(R.string.find_mama_named, context.getString(round.promptBabyNameRes))
+    else context.getString(R.string.find_mama)
 
 private fun speakTarget(context: android.content.Context, type: QuizType, round: Round) {
     when (type) {
@@ -328,12 +377,9 @@ private fun speakTarget(context: android.content.Context, type: QuizType, round:
         // instrument à l'oreille : on joue une petite phrase, sans dire le nom (c'est la réponse)
         QuizType.INSTRUMENT -> EarInstrumentPlayer.play(context, round.target.id.removePrefix("in_"))
         QuizType.COUNT -> {
-            val phrase = if (round.promptPhraseRes != 0) round.promptPhraseRes else R.string.count_q1
-            Tts.speak(context.getString(phrase, context.getString(round.promptSubjectNameRes)))
+            if (round.promptPhraseRes != 0) Tts.speak(context.getString(round.promptPhraseRes))
         }
-        QuizType.MAMA -> Tts.speak(
-            context.getString(R.string.find_mama_named, context.getString(round.promptBabyNameRes))
-        )
+        QuizType.MAMA -> Tts.speak(mamaPrompt(context, round))
         else -> Tts.speak(round.target.spoken)
     }
 }
@@ -344,17 +390,25 @@ private fun speakTarget(context: android.content.Context, type: QuizType, round:
 
 /**
  * Moteur de quiz générique. Une série dure N questions (configurable) avec un
- * score : +X par bonne réponse, −Y par mauvaise. À la fin : notation animée
- * D / C / B / A / AA (bronze) / AAA (argent) / S (or), puis nouvelle série.
+ * score : +X par bonne réponse, −Y par mauvaise. À la fin : 1 à 3 étoiles, le score
+ * et un bouton Rejouer pour lancer une nouvelle série.
  */
 @Composable
 fun QuizScreen(type: QuizType, onBack: () -> Unit) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val pool = remember(type) { buildPool(context, type) }
+    // Pas assez de contenu pour poser une question (assets absents…) : on ressort proprement
+    // au lieu de planter sur un pool vide.
+    if (pool.size < 2) {
+        LaunchedEffect(Unit) { onBack() }
+        return
+    }
     // Nombre de propositions : palier Facile / Moyen / Difficile, choisi dans les options
-    // ou (mode auto) déduit du niveau global de l'enfant.
-    val choiceCount = choicesFor(type, currentQuizTier()).coerceIn(2, pool.size)
+    // ou (mode auto) déduit du niveau global de l'enfant ; jamais plus que le pool.
+    val choiceCount = choicesFor(type, currentQuizTier()).coerceAtMost(pool.size).coerceAtLeast(2)
+    // « Maman et bébé » : uniquement les paires dont la photo du bébé est embarquée
+    val mamaKeys = remember(type) { if (type == QuizType.MAMA) MamaPairs.playable(context) else emptyList() }
     val totalQuestions = Settings.quizQuestions.intValue
     val pointsCorrect = Settings.quizPointsCorrect.intValue
     val pointsWrong = Settings.quizPointsWrong.intValue
@@ -383,7 +437,12 @@ fun QuizScreen(type: QuizType, onBack: () -> Unit) {
             val n = (base + 2 * Stats.learnedCount(catKey)).coerceIn(choiceCount, pool.size)
             pool.take(n)
         } else pool
-        val r = buildRound(type, effectivePool, choiceCount, usedTargets.toSet(), catKey, if (review) reviewIds else emptySet())
+        val r = buildRound(
+            type, effectivePool, choiceCount, usedTargets.toSet(), catKey,
+            focus = if (review) reviewIds else emptySet(),
+            mamaKeys = mamaKeys,
+            previousId = usedTargets.lastOrNull()
+        )
         usedTargets.add(r.target.id)
         r
     }
@@ -392,7 +451,8 @@ fun QuizScreen(type: QuizType, onBack: () -> Unit) {
 
     DisposableEffect(Unit) {
         if (type == QuizType.INSTRUMENT) EarInstrumentPlayer.preload(context)
-        onDispose { AnimalSoundPlayer.stop(); EarInstrumentPlayer.stop() }
+        // en quittant : plus aucun son ni consigne parlée du quiz
+        onDispose { AnimalSoundPlayer.stop(); EarInstrumentPlayer.stop(); Tts.stop() }
     }
 
     LaunchedEffect(roundId, sessionDone) {
@@ -415,8 +475,11 @@ fun QuizScreen(type: QuizType, onBack: () -> Unit) {
                 BackButton(onBack = onBack)
                 // bouton Révision : visible dès qu'il y a au moins 2 items fragiles à retravailler
                 if ((reviewIds.size >= 2 || review) && type != QuizType.MAMA) {
+                    // weight(fill = false) : le bouton prend la place restante entre retour et score, et son
+                    // texte rétrécit au besoin (360 dp, langues longues) au lieu de repousser ou couper le score
                     Box(
-                        Modifier.clip(RoundedCornerShape(16.dp))
+                        Modifier.weight(1f, fill = false)
+                            .clip(RoundedCornerShape(16.dp))
                             .background(if (review) Color(0xFFFFC93D) else Color(0x22000000))
                             .clickable {
                                 review = !review
@@ -425,8 +488,8 @@ fun QuizScreen(type: QuizType, onBack: () -> Unit) {
                             }
                             .padding(horizontal = 12.dp, vertical = 6.dp)
                     ) {
-                        Text("🔁 " + stringResource(R.string.quiz_review) + if (review) "" else " (${reviewIds.size})",
-                            fontSize = 14.sp, fontWeight = FontWeight.Bold, color = InkColor, maxLines = 1)
+                        ShrinkText("🔁 " + stringResource(R.string.quiz_review) + if (review) "" else " (${reviewIds.size})",
+                            maxSp = 14f, weight = FontWeight.Bold)
                     }
                 }
                 Text(
@@ -434,7 +497,9 @@ fun QuizScreen(type: QuizType, onBack: () -> Unit) {
                     fontSize = 18.sp,
                     fontWeight = FontWeight.Bold,
                     color = InkColor,
-                    modifier = Modifier.padding(end = 12.dp)
+                    maxLines = 1,
+                    softWrap = false,
+                    modifier = Modifier.padding(start = 8.dp, end = 12.dp)
                 )
             }
 
@@ -495,19 +560,28 @@ fun QuizScreen(type: QuizType, onBack: () -> Unit) {
                             AnimalSoundPlayer.play(context, item.animal, sayNameAfter = false)
                         }
                         if (isTarget) {
+                            // Réussite seulement « du premier coup » : les mauvaises cases disparaissant, taper au
+                            // hasard finit toujours sur la bonne. Trouvée après une erreur, la question reste un
+                            // échec (enregistré à la première erreur) : ni maîtrise, ni XP ; l'enfant continue normalement.
+                            val firstTry = hiddenIds.isEmpty()
                             solved = true
                             score += pointsCorrect
-                            Stats.recordAnswer(catKey, round.target.id, true)
-                            val profiles = com.goodbrainrot.app.data.Profiles
-                            val levelBefore = profiles.level(profiles.current().xp)
-                            profiles.addXp(pointsCorrect)
-                            val levelAfter = profiles.level(profiles.current().xp)
-                            if (levelAfter > levelBefore) levelUpTo = levelAfter
+                            if (firstTry) {
+                                Stats.recordAnswer(catKey, round.target.id, true)
+                                val profiles = com.goodbrainrot.app.data.Profiles
+                                val levelBefore = profiles.level(profiles.current().xp)
+                                profiles.addXp(pointsCorrect)
+                                val levelAfter = profiles.level(profiles.current().xp)
+                                if (levelAfter > levelBefore) levelUpTo = levelAfter
+                            }
                             confettiTrigger++
                             Haptics.success(context)
                             SoundEngine.playVictory()
+                            val token = sessionToken
                             scope.launch {
                                 delay(1600)
+                                // série relancée entre-temps (bouton Révision) : ne pas avancer la nouvelle série
+                                if (token != sessionToken) return@launch
                                 if (questionNumber >= totalQuestions) {
                                     sessionDone = true
                                     SoundEngine.playFanfare()
@@ -517,7 +591,8 @@ fun QuizScreen(type: QuizType, onBack: () -> Unit) {
                             }
                         } else {
                             score = max(0, score - pointsWrong)
-                            Stats.recordAnswer(catKey, round.target.id, false)
+                            // un seul échec enregistré par question, à la première erreur
+                            if (hiddenIds.isEmpty()) Stats.recordAnswer(catKey, round.target.id, false)
                             SoundEngine.playError()
                             hiddenIds.add(item.id)
                             scope.launch {
@@ -575,13 +650,14 @@ fun QuizScreen(type: QuizType, onBack: () -> Unit) {
         }
 
         if (sessionDone) {
-            GradeOverlay(
+            SessionEndOverlay(
                 score = score,
                 maxScore = totalQuestions * pointsCorrect,
                 onRestart = {
                     score = 0; questionNumber = 1; sessionDone = false
                     sessionToken++; roundId++
-                }
+                },
+                onBack = onBack
             )
         }
     }
@@ -637,7 +713,7 @@ private fun QuizPrompt(type: QuizType, round: Round, modifier: Modifier = Modifi
     val context = LocalContext.current
     when (type) {
         QuizType.COUNT -> Box(modifier = modifier.height(96.dp), contentAlignment = Alignment.Center) {
-            val iconRes = COUNT_ICONS[round.promptEmoji] ?: 0
+            val iconRes = round.promptIconRes
             if (iconRes != 0) {
                 // Rangées d'icônes IA (max 5 par ligne)
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
@@ -653,11 +729,6 @@ private fun QuizPrompt(type: QuizType, round: Round, modifier: Modifier = Modifi
                         }
                     }
                 }
-            } else {
-                Text(
-                    text = (1..round.promptCount).joinToString(" ") { round.promptEmoji },
-                    fontSize = 44.sp
-                )
             }
         }
         QuizType.MAMA -> Box(modifier = modifier.height(110.dp), contentAlignment = Alignment.Center) {
@@ -692,8 +763,21 @@ private fun QuizPrompt(type: QuizType, round: Round, modifier: Modifier = Modifi
 
 @Composable
 private fun QuizBottomBar(type: QuizType, round: Round, onSpeak: () -> Unit) {
-    when (type) {
-        QuizType.SOUND, QuizType.INSTRUMENT -> {
+    val context = LocalContext.current
+    // Lettres / chiffres / compte : la consigne n'existe qu'à l'oral. Même bouton « réécouter » que les quiz
+    // sonores ; et sans voix disponible (Tts.canSpeak faux) la consigne s'affiche en toutes lettres,
+    // sinon le quiz serait injouable.
+    val spokenOnly = type == QuizType.LETTER || type == QuizType.NUMBER || type == QuizType.COUNT
+    if (type == QuizType.SOUND || type == QuizType.INSTRUMENT || (spokenOnly && Tts.canSpeak.value)) {
+        ReplaySoundButton(onSpeak)
+    } else {
+        val label: String? = when (type) {
+            QuizType.SOUND, QuizType.INSTRUMENT -> null
+            QuizType.COUNT -> if (round.promptPhraseRes != 0) context.getString(round.promptPhraseRes) else null
+            QuizType.MAMA -> mamaPrompt(context, round)
+            else -> round.target.spoken   // nom à trouver (ou lettre / chiffre quand la voix manque)
+        }
+        if (label != null) {
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -701,35 +785,73 @@ private fun QuizBottomBar(type: QuizType, round: Round, onSpeak: () -> Unit) {
                     .clickable { onSpeak() },
                 contentAlignment = Alignment.Center
             ) {
-                Text(text = "🔊", fontSize = 52.sp)
-            }
-        }
-        else -> {
-            val label: String? = when (type) {
-                QuizType.ANIMAL, QuizType.COLOR, QuizType.SHAPE, QuizType.FLAG, QuizType.JOB,
-                QuizType.IMG_ANIMAL, QuizType.IMG_VEHICLE, QuizType.IMG_DINO, QuizType.IMG_MIXED ->
-                    round.target.spoken
-                QuizType.MAMA -> stringResource(R.string.find_mama_named, stringResource(round.promptBabyNameRes))
-                else -> null
-            }
-            if (label != null) {
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(12.dp)
-                        .clickable { onSpeak() },
-                    contentAlignment = Alignment.Center
-                ) {
-                    Text(
-                        text = label,
-                        fontSize = 30.sp,
-                        fontWeight = FontWeight.ExtraBold,
-                        color = InkColor
-                    )
-                }
+                // une seule ligne qui rétrécit : les noms longs (pays…) ne débordent plus et ne sont jamais coupés
+                ShrinkText(text = label, maxSp = 30f)
             }
         }
     }
+}
+
+/** Bouton « réécouter la consigne » (haut-parleur), commun à tous les quiz dont la consigne est sonore. */
+@Composable
+private fun ReplaySoundButton(onSpeak: () -> Unit) {
+    val label = stringResource(R.string.replay_sound)
+    Box(modifier = Modifier.fillMaxWidth().padding(10.dp), contentAlignment = Alignment.Center) {
+        // gros bouton rond dessiné (pas d'émoji : son rendu change d'un téléphone à l'autre)
+        Canvas(
+            modifier = Modifier
+                .size(76.dp)
+                .clip(androidx.compose.foundation.shape.CircleShape)
+                .background(Color(0xFF7FB8F0))
+                .clickable(onClickLabel = label) { onSpeak() }
+        ) {
+            val w = size.width
+            val body = Path().apply {
+                moveTo(w * 0.24f, w * 0.42f); lineTo(w * 0.36f, w * 0.42f); lineTo(w * 0.52f, w * 0.28f)
+                lineTo(w * 0.52f, w * 0.72f); lineTo(w * 0.36f, w * 0.58f); lineTo(w * 0.24f, w * 0.58f); close()
+            }
+            drawPath(body, Color.White)
+            val stroke = androidx.compose.ui.graphics.drawscope.Stroke(width = w * 0.055f, cap = androidx.compose.ui.graphics.StrokeCap.Round)
+            for ((i, r) in listOf(0.13f, 0.23f).withIndex()) {
+                drawArc(
+                    color = Color.White.copy(alpha = if (i == 0) 1f else 0.85f),
+                    startAngle = -42f, sweepAngle = 84f, useCenter = false,
+                    topLeft = Offset(w * (0.52f - r), w * (0.5f - r)),
+                    size = androidx.compose.ui.geometry.Size(w * r * 2f, w * r * 2f),
+                    style = stroke
+                )
+            }
+        }
+    }
+}
+
+/**
+ * Texte sur UNE ligne, jamais coupé : la taille part de [maxSp] et rétrécit tant que le texte déborde de la
+ * largeur disponible (« Saint-Vincent-et-les-Grenadines », « Объединённые Арабские Эмираты »…).
+ */
+@Composable
+private fun ShrinkText(
+    text: String,
+    maxSp: Float,
+    modifier: Modifier = Modifier,
+    minSp: Float = 11f,
+    weight: FontWeight = FontWeight.ExtraBold
+) {
+    var fontSp by remember(text, maxSp) { mutableStateOf(maxSp) }
+    var fits by remember(text, maxSp) { mutableStateOf(false) }
+    Text(
+        text = text,
+        fontSize = fontSp.sp,
+        fontWeight = weight,
+        color = InkColor,
+        maxLines = 1,
+        softWrap = false,
+        // invisible le temps de trouver la bonne taille (une ou deux passes de mise en page)
+        modifier = modifier.alpha(if (fits) 1f else 0f),
+        onTextLayout = { layout ->
+            if (layout.hasVisualOverflow && fontSp > minSp) fontSp = (fontSp * 0.93f).coerceAtLeast(minSp) else fits = true
+        }
+    )
 }
 
 // ---------------------------------------------------------------------------
@@ -743,10 +865,17 @@ private fun QuizTileContent(type: QuizType, display: QuizDisplay, tileColor: Col
             animal = display.animal, modifier = Modifier.fillMaxSize(), emojiSize = 64,
             photoScale = androidx.compose.ui.layout.ContentScale.Crop
         )
-        is QuizDisplay.BigText -> Text(
-            text = display.text, fontSize = 72.sp,
-            fontWeight = FontWeight.ExtraBold, color = display.color
-        )
+        is QuizDisplay.BigText -> androidx.compose.foundation.layout.BoxWithConstraints(
+            modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center
+        ) {
+            // Taille tirée de la case, 72 sp au plus : la taille fixe débordait des petites cases
+            // (8 propositions, alphabet russe sans image de lettre).
+            val fitted = with(androidx.compose.ui.platform.LocalDensity.current) { (minOf(maxWidth, maxHeight) * 0.6f).toSp() }
+            Text(
+                text = display.text, fontSize = if (fitted.value < 72f) fitted else 72.sp,
+                fontWeight = FontWeight.ExtraBold, color = display.color, maxLines = 1
+            )
+        }
         is QuizDisplay.IconImage -> androidx.compose.foundation.Image(
             painter = androidx.compose.ui.res.painterResource(display.res),
             contentDescription = null,
@@ -939,24 +1068,23 @@ fun ConfettiBurst(trigger: Int, modifier: Modifier = Modifier) {
     }
 }
 
-private data class Grade(val label: String, val color: Color)
-
-private fun gradeFor(score: Int, maxScore: Int): Grade {
+/** Étoiles de fin de série (1 à 3) selon la part du score maximal obtenue : langage universel, rien à traduire. */
+private fun starsFor(score: Int, maxScore: Int): Int {
     val ratio = if (maxScore <= 0) 0f else score.toFloat() / maxScore
     return when {
-        ratio >= 0.999f -> Grade("S", Color(0xFFFFD700))
-        ratio >= 0.90f -> Grade("AAA", Color(0xFFB8C4CC))
-        ratio >= 0.80f -> Grade("AA", Color(0xFFCD7F32))
-        ratio >= 0.70f -> Grade("A", Color(0xFF4CAF50))
-        ratio >= 0.55f -> Grade("B", Color(0xFF2196F3))
-        ratio >= 0.40f -> Grade("C", Color(0xFFFF9800))
-        else -> Grade("D", Color(0xFF9E9E9E))
+        ratio >= 0.90f -> 3
+        ratio >= 0.60f -> 2
+        else -> 1
     }
 }
 
+/**
+ * Fin de série : étoiles dessinées, carte du score, gros bouton Rejouer pleine largeur.
+ * Le voile absorbe les touchers (on ne relance QUE par le bouton) et le bouton retour reste accessible.
+ */
 @Composable
-private fun GradeOverlay(score: Int, maxScore: Int, onRestart: () -> Unit) {
-    val grade = remember(score, maxScore) { gradeFor(score, maxScore) }
+private fun SessionEndOverlay(score: Int, maxScore: Int, onRestart: () -> Unit, onBack: () -> Unit) {
+    val stars = remember(score, maxScore) { starsFor(score, maxScore) }
     val scale = remember { Animatable(0f) }
     var burst by remember { mutableIntStateOf(0) }
     LaunchedEffect(Unit) {
@@ -967,25 +1095,70 @@ private fun GradeOverlay(score: Int, maxScore: Int, onRestart: () -> Unit) {
         modifier = Modifier
             .fillMaxSize()
             .background(Color(0x99000000))
-            .clickable { onRestart() },
+            .clickableNoRipple { },
         contentAlignment = Alignment.Center
     ) {
-        Column(horizontalAlignment = Alignment.CenterHorizontally) {
-            Text(
-                text = grade.label, fontSize = 130.sp, fontWeight = FontWeight.ExtraBold,
-                color = grade.color,
+        Column(
+            horizontalAlignment = Alignment.CenterHorizontally,
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 24.dp)
+        ) {
+            // étoiles : même tracé vectoriel que la forme « étoile » du quiz, celle du milieu un peu plus grande
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                verticalAlignment = Alignment.Bottom,
                 modifier = Modifier.graphicsLayer {
                     scaleX = scale.value; scaleY = scale.value
                     rotationZ = (1f - scale.value) * -20f
                 }
-            )
-            Text(
-                text = "⭐ $score / $maxScore", fontSize = 28.sp,
-                fontWeight = FontWeight.Bold, color = Color.White,
-                modifier = Modifier.padding(top = 8.dp)
-            )
-            Text(text = "👆", fontSize = 36.sp, modifier = Modifier.padding(top = 24.dp))
+            ) {
+                for (k in 0 until 3) {
+                    ShapeView(
+                        kind = ShapeKind.STAR,
+                        color = if (k < stars) Color(0xFFFFC93D) else Color(0x59FFFFFF),
+                        backgroundColor = Color.Transparent,
+                        modifier = Modifier.size(if (k == 1) 104.dp else 84.dp)
+                    )
+                }
+            }
+            // carte du score
+            Column(
+                horizontalAlignment = Alignment.CenterHorizontally,
+                modifier = Modifier
+                    .padding(top = 16.dp)
+                    .clip(RoundedCornerShape(24.dp))
+                    .background(Color.White)
+                    .padding(horizontal = 36.dp, vertical = 12.dp)
+            ) {
+                Text(
+                    text = stringResource(R.string.score_label), fontSize = 16.sp,
+                    fontWeight = FontWeight.Bold, color = InkColor.copy(alpha = 0.7f), maxLines = 1
+                )
+                Text(
+                    text = "$score / $maxScore", fontSize = 34.sp,
+                    fontWeight = FontWeight.ExtraBold, color = InkColor, maxLines = 1
+                )
+            }
+            // gros bouton Rejouer, pleine largeur
+            Box(
+                modifier = Modifier
+                    .padding(top = 24.dp)
+                    .fillMaxWidth()
+                    .height(64.dp)
+                    .clip(RoundedCornerShape(32.dp))
+                    .background(Color(0xFF43A047))
+                    .clickable { onRestart() },
+                contentAlignment = Alignment.Center
+            ) {
+                Text(
+                    text = stringResource(R.string.replay), fontSize = 26.sp,
+                    fontWeight = FontWeight.ExtraBold, color = Color.White, maxLines = 1
+                )
+            }
         }
         ConfettiBurst(trigger = burst, modifier = Modifier.align(Alignment.Center))
+        // même place que le bouton retour de l'écran, qui se trouve sous le voile
+        BackButton(onBack = onBack, modifier = Modifier.align(Alignment.TopStart).padding(start = 4.dp))
     }
 }
