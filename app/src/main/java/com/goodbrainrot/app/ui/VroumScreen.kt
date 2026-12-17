@@ -1019,69 +1019,93 @@ private fun DuelScreen(themeIdx: Int, vehicle: Int, vehicle2: Int, spr: VSprites
             Box(Modifier.width(3.dp).fillMaxHeight().background(Color.White.copy(alpha = 0.6f)))
             Box(Modifier.weight(1f).fillMaxHeight()) { DuelHalf(2, g2, v2, tick, spr) }
         } else Column(Modifier.fillMaxSize()) {
-            Box(Modifier.weight(1f).fillMaxWidth()) { DuelHalf(2, g2, v2, tick, spr) }
+            // portrait = téléphone posé à plat entre deux joueurs face à face : la moitié du HAUT est tournée de 180°
+            Box(Modifier.weight(1f).fillMaxWidth()) { DuelHalf(2, g2, v2, tick, spr, flipped = true) }
             Box(Modifier.fillMaxWidth().height(3.dp).background(Color.White.copy(alpha = 0.6f)))
             Box(Modifier.weight(1f).fillMaxWidth()) { DuelHalf(1, g1, v1, tick, spr) }
         }
-        BackButton(onBack = onBack, modifier = Modifier.align(Alignment.TopStart))
-        if (winner != 0) Box(Modifier.fillMaxSize().background(Color(0xB3000000)), contentAlignment = Alignment.Center) {
-            Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                VIcon(VIc.TROPHY, 76.dp)
-                Text(stringResource(R.string.vroum_duel_wins, winner), color = V_GOLD, fontWeight = FontWeight.ExtraBold, fontSize = 28.sp, textAlign = TextAlign.Center,
-                    style = androidx.compose.ui.text.TextStyle(fontFamily = VROUM_FONT, shadow = androidx.compose.ui.graphics.Shadow(Color(0xAA000000), Offset(0f, 2f), 8f)))
-                Spacer(Modifier.height(18.dp))
-                Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    GlassButton(stringResource(R.string.replay), icon = VIc.REPLAY) { SoundEngine.playVroumUi(); winner = 0; runToken++ }
-                    GlassButton(stringResource(R.string.vroum_route), icon = VIc.MAP) { SoundEngine.playVroumUi(); onBack() }
-                }
+        // bouton retour unique : coin haut-gauche en paysage ; en portrait, au bord gauche de la ligne de partage,
+        // à égale distance des deux joueurs (et loin des mains de chacun)
+        BackButton(onBack = onBack, modifier = Modifier.align(if (landscape) Alignment.TopStart else Alignment.CenterStart))
+        if (winner != 0) {
+            val onReplay: () -> Unit = { SoundEngine.playVroumUi(); winner = 0; runToken++ }
+            val onRoute: () -> Unit = { SoundEngine.playVroumUi(); onBack() }
+            if (landscape) Box(Modifier.fillMaxSize().background(Color(0xB3000000)), contentAlignment = Alignment.Center) {
+                DuelWinPanel(winner, onReplay, onRoute)
+            } else Column(Modifier.fillMaxSize().background(Color(0xB3000000))) {
+                // résultat en double, chaque joueur le lit à l'endroit de son côté
+                Box(Modifier.weight(1f).fillMaxWidth().graphicsLayer { rotationZ = 180f }, contentAlignment = Alignment.Center) { DuelWinPanel(winner, onReplay, onRoute) }
+                Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) { DuelWinPanel(winner, onReplay, onRoute) }
             }
         }
     }
 }
 
-/** Une moitié d'écran du duel : vue GL, contrôles tactiles, bandeau de progression et décompte. */
+/** Résultat du duel : trophée, vainqueur, Rejouer / Route. */
 @Composable
-private fun DuelHalf(player: Int, g: VroumGame, v: VroumGlView, tick: Int, spr: VSprites) {
+private fun DuelWinPanel(winner: Int, onReplay: () -> Unit, onRoute: () -> Unit) {
+    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+        VIcon(VIc.TROPHY, 76.dp)
+        Text(stringResource(R.string.vroum_duel_wins, winner), color = V_GOLD, fontWeight = FontWeight.ExtraBold, fontSize = 28.sp, textAlign = TextAlign.Center,
+            style = androidx.compose.ui.text.TextStyle(fontFamily = VROUM_FONT, shadow = androidx.compose.ui.graphics.Shadow(Color(0xAA000000), Offset(0f, 2f), 8f)))
+        Spacer(Modifier.height(18.dp))
+        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            GlassButton(stringResource(R.string.replay), icon = VIc.REPLAY, onClick = onReplay)
+            GlassButton(stringResource(R.string.vroum_route), icon = VIc.MAP, onClick = onRoute)
+        }
+    }
+}
+
+/**
+ * Une moitié d'écran du duel : vue GL, contrôles tactiles, bandeau de progression et décompte.
+ * [flipped] (duel en portrait, joueur du haut) : tout tourne de 180° — la 3D par la projection, le reste par un
+ * calque Compose, qui convertit aussi les touchers dans le repère du joueur (sa gauche reste sa gauche).
+ */
+@Composable
+private fun DuelHalf(player: Int, g: VroumGame, v: VroumGlView, tick: Int, spr: VSprites, flipped: Boolean = false) {
     @Suppress("UNUSED_EXPRESSION") tick
     val col = if (player == 1) V_CYAN else V_PINK
     val ctx = LocalContext.current
     val fx = remember(g) { VroumFx(ctx) }
     Box(Modifier.fillMaxSize()) {
-        AndroidView(factory = { v.also { it.onResume() } }, modifier = Modifier.fillMaxSize())
-        Box(Modifier.fillMaxSize().pointerInput(g) {
-            detectTapGestures(onTap = { pos -> if (pos.x < size.width / 2f) v.queueEvent { g.moveLane(-1) } else v.queueEvent { g.moveLane(1) } })
-        })
-        // bandeau joueur + progression vers l'arrivée
-        Row(Modifier.align(Alignment.TopCenter).fillMaxWidth().padding(top = 8.dp, start = 62.dp, end = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-            Box(Modifier.clip(RoundedCornerShape(12.dp)).background(col).padding(horizontal = 10.dp, vertical = 3.dp)) {
-                Text(stringResource(R.string.vroum_player_n, player), color = Color.White, fontWeight = FontWeight.ExtraBold, fontSize = 13.sp, maxLines = 1)
+        // (une SurfaceView ne suit pas les calques Compose : sa rotation passe par le rendu GL)
+        AndroidView(factory = { v.also { it.onResume() } }, modifier = Modifier.fillMaxSize(), update = { it.renderer.flip = flipped })
+        Box(Modifier.fillMaxSize().graphicsLayer { rotationZ = if (flipped) 180f else 0f }) {
+            Box(Modifier.fillMaxSize().pointerInput(g) {
+                detectTapGestures(onTap = { pos -> if (pos.x < size.width / 2f) v.queueEvent { g.moveLane(-1) } else v.queueEvent { g.moveLane(1) } })
+            })
+            // bandeau joueur + progression vers l'arrivée (retourné, le bouton retour, posé sur la ligne de partage, est à sa droite)
+            Row(Modifier.align(Alignment.TopCenter).fillMaxWidth().padding(top = 8.dp, start = if (flipped) 12.dp else 62.dp, end = if (flipped) 62.dp else 12.dp), verticalAlignment = Alignment.CenterVertically) {
+                Box(Modifier.clip(RoundedCornerShape(12.dp)).background(col).padding(horizontal = 10.dp, vertical = 3.dp)) {
+                    Text(stringResource(R.string.vroum_player_n, player), color = Color.White, fontWeight = FontWeight.ExtraBold, fontSize = 13.sp, maxLines = 1)
+                }
+                Spacer(Modifier.width(8.dp))
+                Box(Modifier.weight(1f).height(10.dp)) {
+                    Box(Modifier.fillMaxSize().clip(RoundedCornerShape(5.dp)).background(Color(0x66000000)))
+                    Box(Modifier.fillMaxWidth((g.dist / VroumGame.LEVEL_LEN).coerceIn(0.02f, 1f)).fillMaxHeight().clip(RoundedCornerShape(5.dp)).background(col))
+                }
+                VIcon(VIc.FLAG, 15.dp, modifier = Modifier.padding(start = 4.dp))
             }
-            Spacer(Modifier.width(8.dp))
-            Box(Modifier.weight(1f).height(10.dp)) {
-                Box(Modifier.fillMaxSize().clip(RoundedCornerShape(5.dp)).background(Color(0x66000000)))
-                Box(Modifier.fillMaxWidth((g.dist / VroumGame.LEVEL_LEN).coerceIn(0.02f, 1f)).fillMaxHeight().clip(RoundedCornerShape(5.dp)).background(col))
+            // mêmes messages « arcade » qu'en solo (takedowns, rebonds…) et éclair de la bombe
+            Canvas(Modifier.fillMaxSize()) {
+                @Suppress("UNUSED_EXPRESSION") tick
+                fx.draw(this, g, null)
+                if (g.flash > 0f) drawRect(Color.White.copy(alpha = (g.flash * 0.85f).coerceIn(0f, 1f)), size = size)
+                // ralenti : deux bandes de cinéma glissent en haut et en bas
+                if (g.slowT > 0f) { val bh = size.height * 0.055f * (g.slowT / 0.12f).coerceIn(0f, 1f); drawRect(Color.Black, size = Size(size.width, bh)); drawRect(Color.Black, Offset(0f, size.height - bh), Size(size.width, bh)) }
             }
-            VIcon(VIc.FLAG, 15.dp, modifier = Modifier.padding(start = 4.dp))
-        }
-        // mêmes messages « arcade » qu'en solo (takedowns, rebonds…) et éclair de la bombe
-        Canvas(Modifier.fillMaxSize()) {
-            @Suppress("UNUSED_EXPRESSION") tick
-            fx.draw(this, g, null)
-            if (g.flash > 0f) drawRect(Color.White.copy(alpha = (g.flash * 0.85f).coerceIn(0f, 1f)), size = size)
-            // ralenti : deux bandes de cinéma glissent en haut et en bas
-            if (g.slowT > 0f) { val bh = size.height * 0.055f * (g.slowT / 0.12f).coerceIn(0f, 1f); drawRect(Color.Black, size = Size(size.width, bh)); drawRect(Color.Black, Offset(0f, size.height - bh), Size(size.width, bh)) }
-        }
-        // commandes : BOOST (une tape = un niveau, la jauge fait le tour du bouton) et SAUT ; objet à gauche, takedowns à droite
-        Column(Modifier.align(Alignment.BottomCenter).padding(bottom = 8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-            Row(horizontalArrangement = Arrangement.spacedBy(14.dp), verticalAlignment = Alignment.CenterVertically) {
-                BoostButton(g, tick, Modifier.scale(0.82f)) { g.tapBoost() }
-                JumpButton(modifier = Modifier.scale(0.9f), cooldown = (g.jumpCd / g.JUMP_CD).coerceIn(0f, 1f), frame = tick, airborne = g.jumping && !g.canTrick) { v.queueEvent { g.jump() } }
+            // commandes : BOOST (une tape = un niveau, la jauge fait le tour du bouton) et SAUT ; objet à gauche, takedowns à droite
+            Column(Modifier.align(Alignment.BottomCenter).padding(bottom = 8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                Row(horizontalArrangement = Arrangement.spacedBy(14.dp), verticalAlignment = Alignment.CenterVertically) {
+                    BoostButton(g, tick, Modifier.scale(0.82f)) { g.tapBoost() }
+                    JumpButton(modifier = Modifier.scale(0.9f), cooldown = (g.jumpCd / g.JUMP_CD).coerceIn(0f, 1f), frame = tick, airborne = g.jumping && !g.canTrick) { v.queueEvent { g.jump() } }
+                }
             }
+            ItemSlot(g, spr.items, tick, Modifier.align(Alignment.CenterStart).padding(start = 8.dp).scale(0.8f))
+            TakedownChip(g, tick, Modifier.align(Alignment.CenterEnd).padding(end = 8.dp))
+            if (g.introT > 0f) Text("${kotlin.math.ceil(g.introT.toDouble()).toInt().coerceIn(1, 3)}", color = Color.White, fontWeight = FontWeight.ExtraBold, fontSize = 60.sp,
+                modifier = Modifier.align(Alignment.Center), style = androidx.compose.ui.text.TextStyle(fontFamily = VROUM_FONT, shadow = androidx.compose.ui.graphics.Shadow(Color(0xAA000000), Offset(0f, 3f), 8f)))
         }
-        ItemSlot(g, spr.items, tick, Modifier.align(Alignment.CenterStart).padding(start = 8.dp).scale(0.8f))
-        TakedownChip(g, tick, Modifier.align(Alignment.CenterEnd).padding(end = 8.dp))
-        if (g.introT > 0f) Text("${kotlin.math.ceil(g.introT.toDouble()).toInt().coerceIn(1, 3)}", color = Color.White, fontWeight = FontWeight.ExtraBold, fontSize = 60.sp,
-            modifier = Modifier.align(Alignment.Center), style = androidx.compose.ui.text.TextStyle(fontFamily = VROUM_FONT, shadow = androidx.compose.ui.graphics.Shadow(Color(0xAA000000), Offset(0f, 3f), 8f)))
     }
 }
 

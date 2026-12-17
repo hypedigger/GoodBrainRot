@@ -59,6 +59,12 @@ internal class VroumRenderer(private val ctx: Context, private val game: VroumGa
     private var standTex: Tex? = null
     private var crowdTex: Tex? = null
     private val proj = FloatArray(16); private val view = FloatArray(16); private val mvp = FloatArray(16); private val ident = FloatArray(16)
+    // Duel face à face (portrait) : la vue du joueur du HAUT est tournée de 180° (x -> -x, y -> -y en clip).
+    // Rotation et non miroir : l'ordre des faces est conservé. Seules les matrices ENVOYÉES au GPU tournent ;
+    // [mvp] reste droit pour projectTexts (le calque Compose de cette moitié tourne de son côté).
+    @Volatile var flip = false
+    private val rot180 = FloatArray(16).also { Matrix.setIdentityM(it, 0); it[0] = -1f; it[5] = -1f }
+    private val mvpGpu = FloatArray(16)
     private var aspectRatio = 1f
     private var lastNs = 0L
     private var viewW = 1; private var viewH = 1
@@ -173,15 +179,17 @@ internal class VroumRenderer(private val ctx: Context, private val game: VroumGa
         Matrix.multiplyMM(mvp, 0, proj, 0, view, 0)
         GLES20.glUniform3f(uEye, camX, camY, camZ)
 
+        val flipNow = flip
         GLES20.glDisable(GLES20.GL_DEPTH_TEST)
-        GLES20.glUniformMatrix4fv(uMVP, 1, false, ident, 0)
+        GLES20.glUniformMatrix4fv(uMVP, 1, false, if (flipNow) rot180 else ident, 0)
         GLES20.glUniform1f(uFog, 0f)
         drawSky()
 
         GLES20.glEnable(GLES20.GL_DEPTH_TEST)
         GLES20.glDepthFunc(GLES20.GL_LEQUAL)
         GLES20.glDepthMask(true)
-        GLES20.glUniformMatrix4fv(uMVP, 1, false, mvp, 0)
+        if (flipNow) Matrix.multiplyMM(mvpGpu, 0, rot180, 0, mvp, 0)
+        GLES20.glUniformMatrix4fv(uMVP, 1, false, if (flipNow) mvpGpu else mvp, 0)
         GLES20.glUniform1f(uFog, 1f)
         drawTerrain(s)
 
