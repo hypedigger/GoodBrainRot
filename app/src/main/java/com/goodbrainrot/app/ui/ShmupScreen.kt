@@ -309,10 +309,6 @@ private class HitSpark(var x: Float, var y: Float, var life: Float = 0.14f)
 private class Blast(var x: Float, var y: Float, val maxR: Float, val color: Color,
                     val dur: Float, var age: Float = 0f, val thick: Float = 1f)
 
-/** Explosion en SPRITE IA (grandit un peu + s'estompe). img = sprite tiré au sort. */
-private class SpriteBurst(var x: Float, var y: Float, val size: Float, val img: ImageBitmap,
-                          val dur: Float, var age: Float = 0f)
-
 private class FloatText(var x: Float, var y: Float, val text: String, var life: Float, val color: Color,
                         val powerup: Boolean = false,  // powerup = affiché via le sprite « POWER UP »
                         val coin: Boolean = false)     // coin = montant $ affiché via la police IA (glyphes)
@@ -375,10 +371,8 @@ private class ShmupGame(
     initScore: Int = 0, initCoins: Int = 0, initPerfect: Boolean = true,
     val midBossSprites: List<ImageBitmap> = emptyList(),  // sprites IA de mid-boss pour ce stage
     val enemySprites: List<ImageBitmap> = emptyList(),    // sprites IA d'ennemis (piétaille) pour ce stage
-    val cannonSprites: List<ImageBitmap> = emptyList(),   // sprites IA de destructibles (canons fixes)
-    val explosionSprites: List<ImageBitmap> = emptyList() // sprites IA d'explosions (petites -> grosses)
+    val cannonSprites: List<ImageBitmap> = emptyList()    // sprites IA de destructibles (canons fixes)
 ) {
-    val spriteBursts = ArrayList<SpriteBurst>()           // (ancien rendu : explosions en sprite)
     val booms = ArrayList<ShmupFx.Boom>()                 // explosions en couches (éclair, feu, fumée, onde, étincelles)
     /** Nombre de sprites de mid-boss disponibles pour ce stage. */
     fun midBossSpriteCount(): Int = midBossSprites.size
@@ -636,8 +630,6 @@ private class ShmupGame(
         while (si.hasNext()) { val s = si.next(); s.life -= dt; if (s.life <= 0f) si.remove() }
         val bi = blasts.iterator()
         while (bi.hasNext()) { val b = bi.next(); b.age += dt; if (b.age >= b.dur) bi.remove() }
-        val sbi = spriteBursts.iterator()
-        while (sbi.hasNext()) { val b = sbi.next(); b.age += dt; if (b.age >= b.dur) sbi.remove() }
         if (booms.size > MAX_BOOMS) booms.subList(0, booms.size - MAX_BOOMS).clear()
         val bmi = booms.iterator()
         while (bmi.hasNext()) { val b = bmi.next(); b.age += dt; if (b.age >= b.dur) bmi.remove() }
@@ -2385,17 +2377,8 @@ fun ShmupScreen(onBack: () -> Unit) {
         }
     }
     val projSpritesRaw = projIds.map { ImageBitmap.imageResource(it) }
-    // même instance de liste tant que les sprites ne changent pas (projIndexFor recalcule ses couleurs moyennes
-    // dès que la liste change d'identité)
     val projSpritesList = remember(projSpritesRaw) { projSpritesRaw }
-    // Explosions IA (cs_expl_1..12) + police pieces (cs_pf_0..10) : chargees dynamiquement.
-    val explIds = remember {
-        (1..12).mapNotNull { i ->
-            val id = ctx.resources.getIdentifier("cs_expl_$i", "drawable", ctx.packageName)
-            if (id != 0) id else null
-        }
-    }
-    val explList = explIds.map { ImageBitmap.imageResource(it) }
+    // Police des pièces (cs_pf_0..10) : chargée dynamiquement.
     val coinFontIds = remember {
         (0..10).mapNotNull { i ->
             val id = ctx.resources.getIdentifier("cs_pf_$i", "drawable", ctx.packageName)
@@ -2439,7 +2422,6 @@ fun ShmupScreen(onBack: () -> Unit) {
         putext = ImageBitmap.imageResource(R.drawable.cs_putext),
         fang = ImageBitmap.imageResource(R.drawable.cs_fang),
         itemMega = ImageBitmap.imageResource(R.drawable.cs_mpu),
-        explosions = explList,
         coinFont = coinFontList,
         projSprites = projSpritesList,
         bossP2 = bossP2List,
@@ -2470,8 +2452,7 @@ fun ShmupScreen(onBack: () -> Unit) {
             viewW = canvasSize.width.toFloat(),
             level = level, initLives = carryLives, initPower = carryPower, initBombs = carryBombs,
             initScore = carryScore, initCoins = carryCoins, initPerfect = carryPerfect,
-            midBossSprites = midBossSprites, enemySprites = enemySprites, cannonSprites = cannonSprites,
-            explosionSprites = explList
+            midBossSprites = midBossSprites, enemySprites = enemySprites, cannonSprites = cannonSprites
         )
     }
 
@@ -3473,20 +3454,6 @@ private fun DrawScope.drawGame(g: ShmupGame, phase: ShPhase, logo: ImageBitmap?,
         }
         // explosions en couches : éclair, boules de feu, fumée, onde de choc, étincelles
         with(ShmupFx) { for (b in g.booms) drawBoom(b) }
-        // (ancien rendu) explosions en SPRITE IA (grandissent un peu + s'estompent)
-        for (b in g.spriteBursts) {
-            val p = (b.age / b.dur).coerceIn(0f, 1f)
-            val sz = b.size * (0.7f + 0.5f * p)          // grandit legerement
-            val a = (1f - p * p)                          // s'estompe
-            val img = b.img
-            val dh = sz * img.height / img.width
-            drawImage(
-                image = img, srcOffset = IntOffset.Zero, srcSize = IntSize(img.width, img.height),
-                dstOffset = IntOffset((b.x - sz / 2f).toInt(), (b.y - dh / 2f).toInt()),
-                dstSize = IntSize(sz.toInt(), dh.toInt()),
-                alpha = a.coerceIn(0f, 1f), filterQuality = FilterQuality.None
-            )
-        }
     }
 
     // textes flottants (score, combos) et effets liés au vaisseau : coordonnées MONDE
@@ -4240,7 +4207,6 @@ private class ShSprites(
     // Power-up MAX (full power) : sprite IA valide.
     val itemMega: ImageBitmap? = null,
     // Explosions IA (petites -> grosses) : tirees au sort a chaque explosion.
-    val explosions: List<ImageBitmap> = emptyList(),
     // Police des montants de pieces : glyphes 0..9 puis $ (indices 0..10).
     val coinFont: List<ImageBitmap> = emptyList(),
     // Projectiles ennemis (sprites IA) : assignés aléatoirement aux ennemis pour la variété
@@ -4265,58 +4231,9 @@ private fun playerImg(s: ShSprites, ship: ShShip): ImageBitmap = when (ship) {
     else -> s.blue
 }
 
+private const val PROJ_SKULL = 18   // cs_proj_19 = crâne rouge (anneau de rage)
+
 /** Dessine un sprite PNG (pixel net) centré, avec rotation 180° optionnelle et teinte. */
-// --- Choix du sprite de balle par couleur --------------------------------------------------------------
-// Couleur moyenne de chaque sprite (pixels opaques non sombres, ramenée à pleine intensité), calculée une fois ;
-// puis petit cache couleur → indice (tableaux parallèles : aucune allocation pendant le dessin).
-private var projAvgFor: List<ImageBitmap>? = null
-private var projAvg = IntArray(0)
-private val projKeys = IntArray(48); private val projVals = IntArray(48); private var projN = 0
-private const val PROJ_SKULL = 18   // cs_proj_19 = crâne rouge (anneau de rage), cs_proj_20 = crâne bleu : hors tirage
-
-private fun projIndexFor(ps: List<ImageBitmap>, color: Color): Int {
-    if (projAvgFor !== ps) {
-        projAvgFor = ps; projN = 0
-        projAvg = IntArray(ps.size) { i ->
-            val bmp = ps[i].asAndroidBitmap()
-            var r = 0L; var g = 0L; var b = 0L; var n = 0L
-            val step = maxOf(1, bmp.width / 24)
-            var y = 0
-            while (y < bmp.height) { var x = 0
-                while (x < bmp.width) {
-                    val p = bmp.getPixel(x, y)
-                    val pr = (p shr 16) and 255; val pg = (p shr 8) and 255; val pb = p and 255
-                    if ((p ushr 24) > 128 && maxOf(pr, pg, pb) > 90) { r += pr; g += pg; b += pb; n++ }
-                    x += step }
-                y += step }
-            if (n == 0L) 0 else {
-                val m = maxOf(r, g, b).coerceAtLeast(1L)
-                (((r * 255 / m).toInt()) shl 16) or (((g * 255 / m).toInt()) shl 8) or ((b * 255 / m).toInt())
-            }
-        }
-    }
-    val key = color.toArgb()
-    for (i in 0 until projN) if (projKeys[i] == key) return projVals[i]
-    var best = 0
-    if (key == PHASE_RED.toArgb() && ps.size > PROJ_SKULL) best = PROJ_SKULL
-    else {
-        val cr0 = (key shr 16) and 255; val cg0 = (key shr 8) and 255; val cb0 = key and 255
-        val m = maxOf(cr0, cg0, cb0).coerceAtLeast(1)
-        val cr = cr0 * 255 / m; val cg = cg0 * 255 / m; val cb = cb0 * 255 / m
-        var bd = Long.MAX_VALUE
-        for (i in ps.indices) {
-            // (hors tirage : les deux crânes, et les deux billes cyan clair — trop proches des tirs du joueur)
-            if (i == PROJ_SKULL || i == PROJ_SKULL + 1 || i == 0 || i == 6) continue
-            val a = projAvg[i]
-            val dr = ((a shr 16) and 255) - cr; val dg = ((a shr 8) and 255) - cg; val db = (a and 255) - cb
-            val d = (dr * dr + dg * dg + db * db).toLong()
-            if (d < bd) { bd = d; best = i }
-        }
-    }
-    if (projN < projKeys.size) { projKeys[projN] = key; projVals[projN] = best; projN++ }
-    return best
-}
-
 private fun DrawScope.drawSpriteImg(img: ImageBitmap, cx: Float, cy: Float, dst: Float,
                                     rot180: Boolean, tint: Color?, flash: Boolean) {
     val half = dst / 2f
@@ -4335,48 +4252,6 @@ private fun DrawScope.drawSpriteImg(img: ImageBitmap, cx: Float, cy: Float, dst:
         )
     }
     if (rot180) rotate(180f, pivot = Offset(cx, cy)) { body() } else body()
-}
-
-/** Balle « perle » nette : contour sombre + corps saturé + reflet blanc (signature CAVE). */
-private fun DrawScope.drawBead(x: Float, y: Float, r: Float, color: Color) {
-    drawCircle(color.darken(0.55f), radius = r * 1.15f, center = Offset(x, y))
-    drawCircle(color, radius = r, center = Offset(x, y))
-    drawCircle(Color.White, radius = r * 0.42f, center = Offset(x - r * 0.28f, y - r * 0.28f))
-}
-
-/**
- * Boule ennemie en PIXEL ART : orbe construite sur une grille de cellules carrées
- * (pas d'anticrénelage), bord assombri + reflet blanc en haut-gauche. Look CAVE/16-bit.
- */
-private fun DrawScope.drawPixelBead(x: Float, y: Float, r: Float, color: Color) {
-    // Orbe pixel-art DÉTAILLÉE : grille 11×11 (rayon 5), dégradé sphérique + reflet spéculaire +
-    // liseré lumineux (rim light) en bas-droite, pour un rendu net mais riche (façon CAVE).
-    val n = 5
-    val cell = (r / n * 1.28f).coerceAtLeast(1.2f)
-    val dark = color.darken(0.55f)
-    val edgeCol = color.darken(0.28f)
-    val rim = color.lighten(0.5f)
-    val hi = Color.White
-    val edge2 = (n + 0.4f) * (n + 0.4f)
-    for (gy in -n..n) for (gx in -n..n) {
-        val d2 = (gx * gx + gy * gy).toFloat()
-        if (d2 > edge2) continue
-        val d = kotlin.math.sqrt(d2)
-        // vecteur "lumière" en haut-gauche : plus on s'en approche, plus c'est clair
-        val lit = (-(gx + gy)).toFloat()
-        val col = when {
-            gx <= -1 && gy <= -2 && d2 <= 5f -> hi                     // point spéculaire net
-            d >= n - 0.2f -> edgeCol                                   // contour
-            gx >= 1 && gy >= 1 && d >= n - 1.4f -> rim                 // rim light bas-droite
-            lit >= 3.5f -> color.lighten(0.34f)
-            lit >= 1.5f -> color.lighten(0.16f)
-            lit <= -3.5f -> dark
-            lit <= -1.5f -> color.darken(0.22f)
-            else -> color
-        }
-        drawRect(col, topLeft = Offset(x + gx * cell - cell / 2f, y + gy * cell - cell / 2f),
-            size = Size(cell + 0.55f, cell + 0.55f))
-    }
 }
 
 /** Projectile « trou noir / tourbillon » : spirale d'accrétion qui tourne (rappelle l'ancien item). */
