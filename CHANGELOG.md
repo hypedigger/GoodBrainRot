@@ -1,5 +1,8 @@
 # Nouveautés — GoodBrainRot
 
+## 4.24 — 2026-12-18
+- **Vroum, 2 joueurs face à face.** En portrait, la moitié du haut est retournée : on pose le téléphone à plat entre les deux joueurs, chacun lit sa moitié à l'endroit et la commande dans son sens (sa gauche reste sa gauche). Le bouton retour se place sur la ligne de partage, et le résultat de fin s'affiche pour chacun des deux joueurs. En paysage, rien ne change.
+
 ## 4.23 — 2026-12-18
 - **Les bulles — grosses bulles à 5 touchers.** Les grosses bulles à étoile demandent maintenant 5 touchers pour éclater (elles rapportent toujours 5 points). Chaque toucher se voit et s'entend : la bulle s'écrase et rebondit comme de la gelée, rapetisse d'un cran, son film s'illumine, elle recule sous le doigt, des gouttelettes jaillissent, et un « bloup » monte d'un ton à chaque fois.
 - **Pluie d'étoiles — chaque étoile éclate à sa façon.** Au toucher, l'étoile gonfle et s'efface dans un éclat, puis selon sa famille : cœurs pour les roses, éclaboussure d'eau pour la bleue, gouttes de gelée pour les vertes, rayons de soleil pour les jaunes, tourbillon d'étoiles pour les violettes, confettis pour les pêche, éclats de cristal pour les pierres précieuses.
