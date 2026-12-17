@@ -109,7 +109,7 @@ fun StarsScreen(onBack: () -> Unit) {
         superStarSlot = -1
     }
 
-    ArcadeShell(controller = controller, palette = NeonPalette, onBack = onBack) {
+    ArcadeShell(controller = controller, palette = NeonPalette, onBack = onBack, onDuration = { Settings.setStarsDuration(it) }) {
         ArcadePlayfield(
             controller = controller,
             movesUp = false,
@@ -249,12 +249,13 @@ private fun ArcadeShell(
     controller: ArcadeController,
     palette: ArcadePalette,
     onBack: () -> Unit,
+    onDuration: ((Int) -> Unit)? = null,
     playfield: @Composable () -> Unit
 ) {
     Box(modifier = Modifier.fillMaxSize().background(palette.background)) {
         StarsBackdrop()
         when (controller.phase) {
-            ArcadePhase.LEVEL_SELECT -> LevelSelect(controller, palette, onBack)
+            ArcadePhase.LEVEL_SELECT -> LevelSelect(controller, palette, onBack, onDuration)
             ArcadePhase.PLAYING -> {
                 playfield()
                 ArcadeTimer(controller)

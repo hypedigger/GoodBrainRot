@@ -262,35 +262,9 @@ private fun QuizTab() {
     )
 }
 
-/** Réglages des jeux d'arcade : durée des parties + remise à zéro des scores. */
+/** Jeux d'arcade : remise à zéro des scores (la durée des parties se règle dans chaque jeu, au choix du niveau). */
 @Composable
 private fun ArcadeTab() {
-    IconHeader(R.drawable.ic_bubbles, stringResource(R.string.activity_bubbles))
-    Stepper(
-        label = stringResource(R.string.game_duration_label),
-        value = Settings.bubblesDuration.intValue,
-        range = 10..180,
-        step = 10,
-        onChange = { Settings.setBubblesDuration(it) }
-    )
-
-    Spacer(modifier = Modifier.height(16.dp))
-    HorizontalDivider()
-    Spacer(modifier = Modifier.height(16.dp))
-
-    IconHeader(R.drawable.ic_star, stringResource(R.string.activity_stars))
-    Stepper(
-        label = stringResource(R.string.game_duration_label),
-        value = Settings.starsDuration.intValue,
-        range = 10..180,
-        step = 10,
-        onChange = { Settings.setStarsDuration(it) }
-    )
-
-    Spacer(modifier = Modifier.height(24.dp))
-    HorizontalDivider()
-    Spacer(modifier = Modifier.height(16.dp))
-
     @Suppress("UNUSED_VARIABLE") val v = HighScores.version.value // recomposition après reset
     // Effacer tous les records demande une confirmation : un tap de travers ne doit rien détruire
     var confirmReset by remember { mutableStateOf(false) }

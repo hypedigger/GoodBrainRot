@@ -264,8 +264,63 @@ private fun BubblesLevelSelect(
                     for (i in 0 until 3) LevelCard(i, labels[i], bests[i], glFailed, Modifier.weight(1f).fillMaxWidth(), onCard) { onPick(levels[i]) }
                 }
             }
+            // durée de la partie : se règle ici (plus dans les options de l'appli)
+            BubbleDurationStepper(controller.durationSec, Modifier.padding(top = 12.dp)) { Settings.setBubblesDuration(it) }
         }
         BubbleBackButton(onBack = onBack, top = 9.dp)
+    }
+}
+
+/** Durée de la partie : pastille de verre [ − ]  chrono 0:30  [ + ], par pas de 10 s (10 s à 3 min). */
+@Composable
+private fun BubbleDurationStepper(seconds: Int, modifier: Modifier = Modifier, onChange: (Int) -> Unit) {
+    val label = stringResource(R.string.game_duration_label)
+    val minS = com.goodbrainrot.app.ui.ARCADE_DURATION_MIN
+    val maxS = com.goodbrainrot.app.ui.ARCADE_DURATION_MAX
+    val step = com.goodbrainrot.app.ui.ARCADE_DURATION_STEP
+    Row(
+        modifier = modifier.glass(RoundedCornerShape(28.dp)).padding(5.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        BubbleStepButton(plus = false, enabled = seconds > minS, description = "$label −") { onChange((seconds - step).coerceAtLeast(minS)) }
+        Row(
+            modifier = Modifier.width(124.dp), horizontalArrangement = Arrangement.Center,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            TimerRing(0.75f, Color.White, Modifier.size(20.dp))
+            Text("%d:%02d".format(seconds / 60, seconds % 60), color = Color.White, fontFamily = BubbleFont,
+                fontWeight = FontWeight.Black, fontSize = 22.sp, maxLines = 1, style = TextStyle(shadow = SoftShadow),
+                modifier = Modifier.padding(start = 8.dp))
+        }
+        BubbleStepButton(plus = true, enabled = seconds < maxS, description = "$label +") { onChange((seconds + step).coerceAtMost(maxS)) }
+    }
+}
+
+@Composable
+private fun BubbleStepButton(plus: Boolean, enabled: Boolean, description: String, onClick: () -> Unit) {
+    val press = remember { Animatable(1f) }
+    val scope = androidx.compose.runtime.rememberCoroutineScope()
+    Box(
+        modifier = Modifier
+            .size(44.dp)
+            .semantics { contentDescription = description; role = androidx.compose.ui.semantics.Role.Button }
+            .graphicsLayer { scaleX = press.value; scaleY = press.value; alpha = if (enabled) 1f else 0.30f }
+            .clip(androidx.compose.foundation.shape.CircleShape)
+            .background(Color(0x38FFFFFF))
+            .border(1.dp, Color(0x73FFFFFF), androidx.compose.foundation.shape.CircleShape)
+            .clickableNoRipple {
+                if (enabled) {
+                    scope.launch { press.snapTo(0.82f); press.animateTo(1f, spring(dampingRatio = Spring.DampingRatioMediumBouncy)) }
+                    onClick()
+                }
+            },
+        contentAlignment = Alignment.Center
+    ) {
+        Canvas(modifier = Modifier.size(18.dp)) {
+            val w = size.width; val sw = w * 0.20f
+            drawLine(Color.White, Offset(w * 0.08f, w / 2f), Offset(w * 0.92f, w / 2f), sw, StrokeCap.Round)
+            if (plus) drawLine(Color.White, Offset(w / 2f, w * 0.08f), Offset(w / 2f, w * 0.92f), sw, StrokeCap.Round)
+        }
     }
 }
 
