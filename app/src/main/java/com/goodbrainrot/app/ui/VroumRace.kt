@@ -1,10 +1,8 @@
 package com.goodbrainrot.app.ui
 
-import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -24,7 +22,6 @@ import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.graphicsLayer
@@ -40,11 +37,10 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.goodbrainrot.app.R
-import kotlin.math.abs
-import kotlin.math.sin
 
 // ---------------------------------------------------------------------------------------------------------------------
-// Course à POSITIONS : pastille de place en course, podium d'arrivée, tableau de classement (course et championnat).
+// Course à POSITIONS : pastille de place en course, tableau de classement (course et championnat). Le podium d'arrivée
+// est dans VroumPodium.kt.
 // ---------------------------------------------------------------------------------------------------------------------
 
 /** « 1er », « 2nd », « 3º »… : (nombre, suffixe) dans la langue de l'appli. */
@@ -99,42 +95,6 @@ internal fun PlaceBadge(g: VroumGame, frame: Int, modifier: Modifier = Modifier)
         Text(num, color = base, fontWeight = FontWeight.Black, fontStyle = FontStyle.Italic, fontSize = 34.sp, lineHeight = 40.sp, maxLines = 1, style = TextStyle(fontFamily = VROUM_FONT, shadow = sh))
         Text(suf, color = base, fontWeight = FontWeight.Black, fontStyle = FontStyle.Italic, fontSize = 17.sp, maxLines = 1, modifier = Modifier.padding(bottom = 7.dp), style = TextStyle(fontFamily = VROUM_FONT, shadow = sh))
         Text("  / ${g.fieldSize}", color = Color.White.copy(alpha = 0.75f), fontWeight = FontWeight.ExtraBold, fontSize = 15.sp, maxLines = 1, modifier = Modifier.padding(bottom = 8.dp), style = TextStyle(fontFamily = VROUM_FONT))
-    }
-}
-
-/**
- * PODIUM : les trois premiers montent sur leurs marches l'un après l'autre (3e, 2e, puis le vainqueur qui saute de joie).
- * Le bolide du joueur porte une flèche dorée. [t] = secondes depuis l'ouverture de l'écran.
- */
-@Composable
-internal fun Podium(spr: VSprites, results: List<VResult>, t: Float, modifier: Modifier = Modifier) {
-    val slots = listOf(Triple(1, 0.66f, 0.75f), Triple(0, 1f, 1.2f), Triple(2, 0.44f, 0.3f))      // (rang, hauteur de marche, instant d'apparition)
-    val steps = listOf(listOf(Color(0xFFFFE27A), Color(0xFFE8A200)), listOf(Color(0xFFF2F5FA), Color(0xFF9AA6B8)), listOf(Color(0xFFFFB98A), Color(0xFFC0652B)))
-    Row(modifier, horizontalArrangement = Arrangement.spacedBy(5.dp), verticalAlignment = Alignment.Bottom) {
-        for ((idx, h, at) in slots) {
-            val r = results.getOrNull(idx)
-            val k = ((t - at) / 0.3f).coerceIn(0f, 1f)
-            val joy = if (k >= 1f) abs(sin((t - at) * (if (idx == 0) 5.2f else 3f))) * (if (idx == 0) 12f else 4f) else 0f
-            Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
-                if (r != null) {
-                    Box(Modifier.graphicsLayer { alpha = k; translationY = (-(1f - k) * 46f - joy) * density; val s = 0.7f + 0.3f * k; scaleX = s; scaleY = s }, contentAlignment = Alignment.TopCenter) {
-                        val img = spr.fronts.getOrNull(r.veh) ?: spr.vehicles.getOrNull(r.veh)
-                        img?.let { Image(BitmapPainter(it), null, Modifier.padding(top = if (r.me) 12.dp else 0.dp).size(if (idx == 0) 84.dp else 68.dp), contentScale = ContentScale.Fit,
-                            colorFilter = if (r.me) paintFilter(vroumPaintOf(r.veh, com.goodbrainrot.app.Settings.vroumLook.value)) else null) }
-                        // flèche dorée au-dessus du joueur
-                        if (r.me) Canvas(Modifier.size(22.dp, 16.dp)) {
-                            val p = Path().apply { moveTo(0f, 0f); lineTo(size.width, 0f); lineTo(size.width / 2f, size.height); close() }
-                            drawPath(p, Color(0x99000000)); drawPath(Path().apply { moveTo(3f, 2f); lineTo(size.width - 3f, 2f); lineTo(size.width / 2f, size.height - 4f); close() }, V_GOLD)
-                        }
-                    }
-                }
-                Box(Modifier.fillMaxWidth().height((62f * h).dp).shadow(6.dp, RoundedCornerShape(topStart = 12.dp, topEnd = 12.dp), clip = false)
-                    .clip(RoundedCornerShape(topStart = 12.dp, topEnd = 12.dp)).background(Brush.verticalGradient(steps[idx])), contentAlignment = Alignment.Center) {
-                    Text("${idx + 1}", color = Color.White, fontWeight = FontWeight.Black, fontStyle = FontStyle.Italic, fontSize = (if (idx == 0) 34 else 26).sp,
-                        style = TextStyle(fontFamily = VROUM_FONT, shadow = Shadow(Color(0x77000000), Offset(0f, 3f), 5f)))
-                }
-            }
-        }
     }
 }
 
