@@ -4,6 +4,7 @@ import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -221,6 +222,8 @@ private class Enemy(
     var pattern = 0
     var patCd = 1.2f
     var hitFlash = 0f
+    var barHit = 0f         // 1 à chaque coup reçu, retombe vite : la barre de vie blanchit et tremble
+    var barLag = 1f         // part de vie « fantôme » : le morceau perdu reste clair un instant avant de fondre
     var entering = true
     var vulnerable = false  // VERROU : passe à true une fois assez visible, ne revient JAMAIS en arrière
     var trueLast = false   // true = boss final caché
@@ -1147,6 +1150,7 @@ private class ShmupGame(
     private fun damageEnemy(e: Enemy, dmg: Int, hx: Float = e.x, hy: Float = e.y) {
         e.hp -= dmg
         e.hitFlash = 0.07f
+        e.barHit = min(1f, e.barHit + 0.5f)     // un tir isolé fait frémir la barre, une rafale la blanchit franchement
         // joli impact : éclat-étoile blanc au point de contact + gerbe d'étincelles
         // dorées/blanches courtes qui repartent vers le bas (rebond de la balle)
         sparks.add(HitSpark(hx, hy))
@@ -1241,6 +1245,9 @@ private class ShmupGame(
             if (!enemies.contains(e)) continue
             e.t += dt
             if (e.hitFlash > 0f) e.hitFlash = max(0f, e.hitFlash - dt)
+            if (e.barHit > 0f) e.barHit = max(0f, e.barHit - dt * 5f)
+            val hpFrac = (e.hp.toFloat() / e.maxHp).coerceIn(0f, 1f)
+            e.barLag = if (e.barLag > hpFrac) max(hpFrac, e.barLag - dt * 0.30f) else hpFrac
             // VERROU d'invincibilite d'entree : une fois assez visible, l'ennemi reste vulnerable
             // meme s'il repart vers un bord.
             // (un escadron sur trajectoire n'est vulnérable qu'après avoir parcouru un bout de sa courbe : on le voit arriver)
@@ -3197,17 +3204,21 @@ private fun DrawScope.drawGame(g: ShmupGame, phase: ShPhase, logo: ImageBitmap?,
         val ih = iw * bgImg.height / bgImg.width
         val maxCam = (g.w - g.viewW).coerceAtLeast(1f)
         val x0 = -(iw - w) * (g.camX / maxCam).coerceIn(0f, 1f)
-        // Le niveau COMMENCE en BAS de l'image (bas de l'image collé au bas de l'écran), puis on
-        // remonte la carte. UNE seule image (pas de tuile, pas de miroir), pan clampé : aucune couture.
-        val maxPan = (ih - h).coerceAtLeast(0f)
-        val pan = (g.bgScroll * 0.05f * h).coerceIn(0f, maxPan)
-        val y0 = pan - (ih - h)      // pan=0 -> bas de l'image en bas de l'écran ; pan=max -> haut en haut
-        drawImage(
-            image = bgImg,
-            srcOffset = IntOffset.Zero, srcSize = IntSize(bgImg.width, bgImg.height),
-            dstOffset = IntOffset(x0.toInt(), y0.toInt()), dstSize = IntSize(iw.toInt(), ih.toInt()),
-            alpha = bgA, filterQuality = FilterQuality.None
-        )
+        // Le niveau COMMENCE en BAS de l'image (bas de l'image collé au bas de l'écran), puis la carte
+        // défile sans fin : l'image se raccorde à elle-même (son haut prolonge son bas), on la répète donc
+        // vers le haut. Hauteur arrondie une fois pour toutes : aucune ligne vide entre deux copies.
+        val tileH = ih.roundToInt().coerceAtLeast(1)
+        val pan = (g.bgScroll * 0.05f * h) % tileH
+        var y = (h - tileH + pan).roundToInt()      // pan=0 -> bas de l'image en bas de l'écran
+        while (y > -tileH) {
+            drawImage(
+                image = bgImg,
+                srcOffset = IntOffset.Zero, srcSize = IntSize(bgImg.width, bgImg.height),
+                dstOffset = IntOffset(x0.toInt(), y), dstSize = IntSize(iw.toInt(), tileH),
+                alpha = bgA, filterQuality = FilterQuality.None
+            )
+            y -= tileH
+        }
         // voile sombre par-dessus pour garder les balles/ennemis lisibles (diminue si décor lumineux)
         drawRect(Color(0xFF070610).copy(alpha = veilA), size = size)
     }
@@ -3369,7 +3380,7 @@ private fun DrawScope.drawGame(g: ShmupGame, phase: ShPhase, logo: ImageBitmap?,
                     drawRect(Color.White, topLeft = Offset(b.x - b.r * 0.25f, b.y - b.r * 3f), size = Size(b.r * 0.5f, b.r * 4f))
                 }
             } else {
-                with(ShmupFx) { drawOrbShot(b.x, b.y, b.r * 0.85f, b.color) }
+                with(ShmupFx) { drawOrbShot(b.x, b.y, b.r * 0.85f, b.color, g.stageElapsed) }
             }
         }
 
@@ -4489,29 +4500,44 @@ private fun DrawScope.drawLaserBeam(g: ShmupGame) {
 
 private fun DrawScope.drawBossBar(e: Enemy, u: Float) {
     val frac = (e.hp.toFloat() / e.maxHp).coerceIn(0f, 1f)
-    // à droite du bouton retour (elle passait dessous), fine et arrondie
+    val hit = e.barHit.coerceIn(0f, 1f)
+    // à droite du bouton retour (elle passait dessous), fine et arrondie ; elle enfle un peu à chaque coup
     val left = 64.dp.toPx()
     val barW = size.width - left - 14.dp.toPx()
-    val barH = 11.dp.toPx()
-    val top = 19.dp.toPx()
+    val barH = 11.dp.toPx() * (1f + 0.22f * hit)
+    val top = 19.dp.toPx() - (barH - 11.dp.toPx()) / 2f
     val r = CornerRadius(barH / 2f, barH / 2f)
     val pad = 2.5.dp.toPx()
-    drawRoundRect(Color(0xE60A0612), Offset(left - pad, top - pad), Size(barW + pad * 2, barH + pad * 2), CornerRadius(barH / 2f + pad, barH / 2f + pad))
-    drawRoundRect(Color(0xFF3A1020), Offset(left, top), Size(barW, barH), r)
-    val c = if (frac > 0.5f) CRIM else if (frac > 0.25f) ORANGE else GOLD
-    if (frac > 0.01f) {
-        val fw = (barW * frac).coerceAtLeast(barH)
-        drawRoundRect(
-            Brush.verticalGradient(listOf(lerp(c, Color.White, 0.55f), c, lerp(c, Color.Black, 0.35f)), startY = top, endY = top + barH),
-            Offset(left, top), Size(fw, barH), r
-        )
-        drawRoundRect(Color.White.copy(alpha = 0.35f), Offset(left + barH * 0.4f, top + barH * 0.16f), Size((fw - barH * 0.8f).coerceAtLeast(0f), barH * 0.20f), r)
+    val frame = CornerRadius(barH / 2f + pad, barH / 2f + pad)
+    // secousse : forte au moment du coup, amortie en un cinquième de seconde
+    translate(sin(e.t * 95f) * hit * 3.4.dp.toPx(), cos(e.t * 71f) * hit * 2.2.dp.toPx()) {
+        drawRoundRect(Color(0xE60A0612), Offset(left - pad, top - pad), Size(barW + pad * 2, barH + pad * 2), frame)
+        drawRoundRect(Color(0xFF3A1020), Offset(left, top), Size(barW, barH), r)
+        // vie « fantôme » : ce que le boss vient de perdre reste clair un instant, puis fond
+        if (e.barLag > frac + 0.002f) {
+            drawRoundRect(Color(0xFFFFF4D0), Offset(left, top), Size((barW * e.barLag).coerceAtLeast(barH), barH), r)
+        }
+        val base = if (frac > 0.5f) CRIM else if (frac > 0.25f) ORANGE else GOLD
+        val c = lerp(base, Color.White, hit * 0.85f)       // la barre blanchit sous les coups
+        if (frac > 0.01f) {
+            val fw = (barW * frac).coerceAtLeast(barH)
+            drawRoundRect(
+                Brush.verticalGradient(listOf(lerp(c, Color.White, 0.55f), c, lerp(c, Color.Black, 0.35f * (1f - hit))), startY = top, endY = top + barH),
+                Offset(left, top), Size(fw, barH), r
+            )
+            drawRoundRect(Color.White.copy(alpha = 0.35f), Offset(left + barH * 0.4f, top + barH * 0.16f), Size((fw - barH * 0.8f).coerceAtLeast(0f), barH * 0.20f), r)
+        }
+        // repères de phase (50 % et 25 %)
+        for (k in 1..2) {
+            drawRect(Color(0xCC0A0612), Offset(left + barW * k * 0.25f - 1.dp.toPx(), top), Size(2.dp.toPx(), barH))
+        }
+        drawRoundRect(Color.White.copy(alpha = 0.55f + 0.45f * hit), Offset(left - pad, top - pad), Size(barW + pad * 2, barH + pad * 2), frame,
+            style = Stroke(width = (1f + 1.2f * hit).dp.toPx()))
+        if (hit > 0.02f) {
+            drawRoundRect(Color.White.copy(alpha = 0.35f * hit), Offset(left - pad * 2.2f, top - pad * 2.2f), Size(barW + pad * 4.4f, barH + pad * 4.4f),
+                CornerRadius(barH / 2f + pad * 2.2f, barH / 2f + pad * 2.2f), style = Stroke(width = 2.5.dp.toPx()), blendMode = BlendMode.Plus)
+        }
     }
-    // repères de phase (50 % et 25 %)
-    for (k in listOf(0.25f, 0.5f)) {
-        drawRect(Color(0xCC0A0612), Offset(left + barW * k - 1.dp.toPx(), top), Size(2.dp.toPx(), barH))
-    }
-    drawRoundRect(Color.White.copy(alpha = 0.55f), Offset(left - pad, top - pad), Size(barW + pad * 2, barH + pad * 2), CornerRadius(barH / 2f + pad, barH / 2f + pad), style = Stroke(width = 1.dp.toPx()))
 }
 
 // ---------------------------------------------------------------------------
@@ -5525,26 +5551,92 @@ private fun IntroOverlay(level: Int) {
     }
 }
 
-/** Bannière clignotante « WARNING » à l'arrivée d'un boss. */
+/**
+ * Annonce d'un boss : un bandeau sombre barre l'écran, bordé de deux rubans de chantier qui défilent en
+ * sens opposés, avec le mot (WARNING pour un mini-boss, DANGER pour un boss) entre deux triangles
+ * d'alerte. Il s'ouvre d'un coup, clignote, et un vrai boss fait rougir les bords de l'écran.
+ */
 @Composable
 private fun BossWarningBanner(isBoss: Boolean) {
-    // Juste le pixel-art (DANGER vrai boss / WARNING mini-boss) qui clignote — sans cadre rouge.
     val inf = androidx.compose.animation.core.rememberInfiniteTransition(label = "warn")
     val blink by inf.animateFloat(
-        0.35f, 1f,
+        0f, 1f,
         androidx.compose.animation.core.InfiniteRepeatableSpec(
-            androidx.compose.animation.core.tween(300, easing = androidx.compose.animation.core.LinearEasing),
+            androidx.compose.animation.core.tween(260, easing = androidx.compose.animation.core.LinearEasing),
             androidx.compose.animation.core.RepeatMode.Reverse
         ), label = "b"
     )
+    val slide by inf.animateFloat(
+        0f, 1f,
+        androidx.compose.animation.core.InfiniteRepeatableSpec(
+            androidx.compose.animation.core.tween(520, easing = androidx.compose.animation.core.LinearEasing)
+        ), label = "s"
+    )
+    val open = remember { androidx.compose.animation.core.Animatable(0f) }
+    LaunchedEffect(Unit) { open.animateTo(1f, androidx.compose.animation.core.spring(dampingRatio = 0.55f, stiffness = 700f)) }
+    val main = if (isBoss) Color(0xFFFF2E4A) else Color(0xFFFFC61A)
     Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-        Image(
-            painter = painterResource(if (isBoss) R.drawable.cs_danger else R.drawable.cs_warning),
-            contentDescription = null,
-            contentScale = ContentScale.FillWidth,
-            modifier = Modifier.fillMaxWidth()
-                .graphicsLayer { alpha = 0.5f + 0.5f * blink }
-        )
+        if (isBoss) {
+            Canvas(modifier = Modifier.fillMaxSize()) {
+                drawRect(Brush.radialGradient(
+                    0.55f to Color.Transparent, 1f to main.copy(alpha = 0.20f + 0.22f * blink),
+                    center = center, radius = size.maxDimension * 0.62f))
+            }
+        }
+        Box(
+            modifier = Modifier.fillMaxWidth().height(124.dp).graphicsLayer { scaleY = open.value.coerceAtLeast(0f); alpha = open.value.coerceIn(0f, 1f) },
+            contentAlignment = Alignment.Center
+        ) {
+            Canvas(modifier = Modifier.matchParentSize()) {
+                val tape = 17.dp.toPx()
+                drawRect(Color(0xEB0A0612))
+                // lueur de la couleur d'alerte au centre du bandeau
+                drawRect(Brush.verticalGradient(listOf(Color.Transparent, main.copy(alpha = 0.16f + 0.14f * blink), Color.Transparent)))
+                // deux rubans de chantier : hachures obliques qui défilent, en sens opposés
+                val period = tape * 1.7f
+                for (band in 0..1) {
+                    val y = if (band == 0) 0f else size.height - tape
+                    val shift = (if (band == 0) slide else 1f - slide) * period
+                    clipRect(0f, y, size.width, y + tape) {
+                        drawRect(main, Offset(0f, y), Size(size.width, tape))
+                        var x = -period * 2f + shift
+                        while (x < size.width + period) {
+                            val path = Path().apply {
+                                moveTo(x, y + tape); lineTo(x + tape * 0.85f, y)
+                                lineTo(x + tape * 0.85f + period * 0.5f, y); lineTo(x + period * 0.5f, y + tape); close()
+                            }
+                            drawPath(path, HUD_INK)
+                            x += period
+                        }
+                        drawRect(Color.White.copy(alpha = 0.22f), Offset(0f, y), Size(size.width, tape * 0.22f))
+                    }
+                }
+                drawRect(Color.White.copy(alpha = 0.75f), Offset(0f, tape), Size(size.width, 1.5.dp.toPx()))
+                drawRect(Color.White.copy(alpha = 0.75f), Offset(0f, size.height - tape - 1.5.dp.toPx()), Size(size.width, 1.5.dp.toPx()))
+            }
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                AlertTriangle(main, Modifier.size(34.dp))
+                HudText(
+                    if (isBoss) "DANGER" else "WARNING", 40.sp, Color.White, main,
+                    modifier = Modifier.padding(horizontal = 12.dp), spacing = 4.sp, alpha = 0.60f + 0.40f * blink
+                )
+                AlertTriangle(main, Modifier.size(34.dp))
+            }
+        }
+    }
+}
+
+/** Triangle d'alerte dessiné (point d'exclamation compris). */
+@Composable
+private fun AlertTriangle(color: Color, modifier: Modifier = Modifier) {
+    Canvas(modifier = modifier) {
+        val w = size.width; val h = size.height
+        val tri = Path().apply { moveTo(w * 0.5f, h * 0.08f); lineTo(w * 0.96f, h * 0.90f); lineTo(w * 0.04f, h * 0.90f); close() }
+        drawPath(tri, HUD_INK, style = Stroke(width = w * 0.22f, join = androidx.compose.ui.graphics.StrokeJoin.Round))
+        drawPath(tri, color, style = Stroke(width = w * 0.10f, join = androidx.compose.ui.graphics.StrokeJoin.Round))
+        drawPath(tri, color)
+        drawRoundRect(HUD_INK, Offset(w * 0.445f, h * 0.36f), Size(w * 0.11f, h * 0.28f), CornerRadius(w * 0.05f, w * 0.05f))
+        drawCircle(HUD_INK, w * 0.065f, Offset(w * 0.5f, h * 0.76f))
     }
 }
 
