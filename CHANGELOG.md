@@ -1,5 +1,13 @@
 # Nouveautés — GoodBrainRot
 
+## 4.12 — 2026-12-17
+- **Piano — un vrai piano jouet.** Le son « Jouet » est refait : des lames de métal qui tintent, sans le petit claquement qu'on entendait à chaque touche, et audible aussi dans le bas du clavier (le jouet commence une octave plus haut et ses notes graves portent sur un haut-parleur de téléphone). Glisser le doigt d'une touche à l'autre ne fait plus vibrer le téléphone à chaque note.
+- **Piano — chaque clavier garde ses réglages.** Le clavier arc-en-ciel et le clavier classique ont chacun leurs rangées, leurs touches et leur son, retrouvés à chaque bascule. Par défaut : piano jouet sur l'arc-en-ciel, vrai piano sur le classique.
+- **Xylophone — deux xylophones.** Un bouton en haut de l'écran passe du xylophone jouet (lames de couleur, son synthétisé) au vrai xylophone (lames en bois sur leur cadre, son enregistré) ; le choix est mémorisé.
+- **Écoute — « Dire le nom » sur l'écran.** Les imagiers des animaux et des véhicules ont un interrupteur en haut à droite pour dire ou non le nom une fois le son terminé (caché en mode bébé).
+- **Options allégées.** Les onglets Instruments et Bruits d'animaux disparaissent des Options : ces réglages se font maintenant directement sur l'écran de chaque activité.
+- **Dinosaures.** Les illustrations ne sont plus rognées dans les cases des quiz (le cou du brachiosaure, la queue du diplodocus) : chaque dinosaure est montré en entier.
+- **Crimson Sky — choix du vaisseau.** Le premier vaisseau est choisi d'emblée, avec sa démo. Le vaisseau choisi se détache nettement (cadre clair, fond lumineux, pastille cochée), les autres sont en retrait ; changer de vaisseau fait rebondir la tuile et balaie la fenêtre de démo d'un éclair à sa couleur.
 ## 4.11 — 2026-12-17
 Version de corrections : aucun nouveau jeu, mais tout ce qui était faux, muet, coupé ou approximatif a été repris.
 - **Bruits d'animaux — plus jamais de tuile muette.** L'imagier ne propose que les animaux qui ont un vrai enregistrement. Tous les cris (et les sons de véhicules) sont au même volume, sans coupe nette à la fin. Une tuile garde son animal tant qu'on la rejoue et n'en change que quand on passe à une autre ; le nom n'est dit qu'une fois le cri terminé. Les photos remplissent les tuiles et aucun nom n'est tronqué.

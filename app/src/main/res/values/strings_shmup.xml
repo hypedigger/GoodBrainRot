@@ -24,7 +24,6 @@
     <string name="shmup_level_short">LV.</string>
     <string name="shmup_demo">DEMO</string>
     <string name="shmup_select">SELECT</string>
-    <string name="shmup_ship_hint">Tap a ship to see its weapon</string>
     <string name="shmup_ship_bee">BEE</string>
     <string name="shmup_ship_vulcan_sub">balanced · straight shot</string>
     <string name="shmup_ship_spread_sub">wide · covers everything</string>

@@ -44,6 +44,8 @@ import com.goodbrainrot.app.R
 import com.goodbrainrot.app.Settings
 import com.goodbrainrot.app.audio.Instruments
 import com.goodbrainrot.app.audio.SoundEngine
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import kotlin.math.min
 import kotlin.math.pow
 
@@ -56,8 +58,16 @@ private fun blackAfter(w: Int): Boolean = w >= 0 && (w % 7).let { it == 0 || it 
 private fun whiteMidi(start: Int, w: Int): Int = start + (w / 7) * 12 + WHITE_OFFSETS[w % 7]
 private fun midiToFreq(midi: Int) = 440.0 * 2.0.pow((midi - 69) / 12.0)
 
-/** Premier do du clavier : on descend d'une octave à mesure qu'il y a plus de touches, sans jamais dépasser do7. */
-private fun pianoStartMidi(whiteKeys: Int): Int = when {
+/**
+ * Premier do du clavier : on descend d'une octave à mesure qu'il y a plus de touches, sans jamais
+ * dépasser do7 (vrai piano) ou do8 ([toy]). Le piano jouet commence une octave plus haut : un jouet
+ * n'a pas de grave, et ces notes-là sortent mal d'un haut-parleur de téléphone.
+ */
+private fun pianoStartMidi(whiteKeys: Int, toy: Boolean): Int = if (toy) when {
+    whiteKeys <= 29 -> 60 // do4
+    whiteKeys <= 36 -> 48 // do3
+    else -> 36            // do2
+} else when {
     whiteKeys <= 15 -> 60 // do4
     whiteKeys <= 29 -> 48 // do3
     whiteKeys <= 36 -> 36 // do2
@@ -92,36 +102,44 @@ internal fun pianoKeyRange(landscape: Boolean, rows: Int): IntRange {
 }
 
 /**
- * Piano en deux claviers, tous deux sur le nombre de rangées et de touches choisi dans les réglages :
- * - Arc-en-ciel : touches bonbon, une couleur par note, multi-touch et glissando ;
- * - Classique : de vraies touches blanches et noires, une rangée de clavier par ligne, du grave à l'aigu.
+ * Piano en deux claviers, chacun avec SES réglages (rangées, touches, son) retrouvés à chaque bascule :
+ * - Arc-en-ciel : touches bonbon, une couleur par note, multi-touch et glissando — piano jouet par défaut ;
+ * - Classique : de vraies touches blanches et noires, une rangée de clavier par ligne — vrai piano par défaut.
  * Hors mode bébé, la roue dentée ouvre les réglages SUR l'écran (clavier, rangées, touches, son).
  */
 @Composable
-fun PianoScreen(onBack: () -> Unit, @Suppress("UNUSED_PARAMETER") onOpenOptions: () -> Unit = {}) {
+fun PianoScreen(onBack: () -> Unit) {
     val babyMode by Settings.babyMode
     val context = LocalContext.current
     val isLandscape = LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE
 
-    val keysPerRow = (if (isLandscape) Settings.pianoKeysPerRowLandscape else Settings.pianoKeysPerRowPortrait)
-        .intValue.coerceIn(pianoKeyRange(isLandscape, 1))
-    val rows = (if (isLandscape) Settings.pianoRowsLandscape else Settings.pianoRowsPortrait)
-        .intValue.coerceIn(pianoRowRange(isLandscape, keysPerRow))
-    val total = rows * keysPerRow
-    val startMidi = pianoStartMidi(total)
     val classicMode by Settings.pianoClassic
+    val keyboard = Settings.pianoKeyboard(classicMode)
+    val keysPerRow = keyboard.keys(isLandscape).intValue.coerceIn(pianoKeyRange(isLandscape, 1))
+    val rows = keyboard.rows(isLandscape).intValue.coerceIn(pianoRowRange(isLandscape, keysPerRow))
+    val total = rows * keysPerRow
+    val toy = !keyboard.realSound.value
+    val startMidi = pianoStartMidi(total, toy)
 
-    LaunchedEffect(Unit) { Instruments.piano.preload(context) }
+    LaunchedEffect(Unit) { withContext(Dispatchers.IO) { Instruments.piano.preload(context) } }
+    // piano jouet : les notes du clavier affiché sont synthétisées d'avance → aucune latence au premier appui
+    LaunchedEffect(toy, startMidi, total) {
+        if (toy) withContext(Dispatchers.Default) {
+            SoundEngine.prepareToyPiano((startMidi..whiteMidi(startMidi, total - 1)).map { midiToFreq(it) })
+        }
+    }
     // les notes longues sont coupées en quittant l'écran ou l'appli
     StopInstrumentSoundsOnLeave()
 
     var showOptions by remember { mutableStateOf(false) }
     var pressed by remember { mutableStateOf(emptySet<Int>()) } // notes MIDI enfoncées
 
-    fun strike(midi: Int) {
+    // [slide] : note déclenchée en glissant le doigt d'une touche à l'autre → pas de vibration
+    // (le moteur du téléphone qui claque à chaque touche s'entendait par-dessus le glissando)
+    fun strike(midi: Int, slide: Boolean) {
         val freq = midiToFreq(midi)
-        if (!(Settings.realisticInstruments.value && Instruments.piano.play(freq))) SoundEngine.playTone(freq)
-        Haptics.tap(context)
+        if (toy || !Instruments.piano.play(freq)) SoundEngine.playToyPiano(freq)
+        if (!slide) Haptics.tap(context)
     }
 
     Box(Modifier.fillMaxSize()) {
@@ -150,7 +168,7 @@ fun PianoScreen(onBack: () -> Unit, @Suppress("UNUSED_PARAMETER") onOpenOptions:
             val keyboardModifier = Modifier
                 .fillMaxSize()
                 .padding(start = 8.dp, end = 8.dp, bottom = 8.dp)
-                .pointerInput(rows, keysPerRow, startMidi, classicMode) {
+                .pointerInput(rows, keysPerRow, startMidi, classicMode, toy) {
                     fun midiAt(x: Float, y: Float): Int {
                         val rowH = size.height.toFloat() / rows
                         val r = (y / rowH).toInt().coerceIn(0, rows - 1)
@@ -170,9 +188,10 @@ fun PianoScreen(onBack: () -> Unit, @Suppress("UNUSED_PARAMETER") onOpenOptions:
                             for (change in event.changes) {
                                 if (change.pressed) {
                                     val midi = midiAt(change.position.x, change.position.y)
-                                    if (pointerToMidi[change.id] != midi) {
+                                    val before = pointerToMidi[change.id]
+                                    if (before != midi) {
                                         pointerToMidi[change.id] = midi
-                                        strike(midi)
+                                        strike(midi, slide = before != null)
                                     }
                                 } else {
                                     pointerToMidi.remove(change.id)
@@ -222,41 +241,34 @@ fun PianoScreen(onBack: () -> Unit, @Suppress("UNUSED_PARAMETER") onOpenOptions:
 }
 
 /**
- * Réglages du piano : choix du clavier, deux compteurs (rangées, touches par rangée — pour l'orientation
- * [landscape]), choix du son. [sizeOnly] ne garde que les compteurs (second bloc de l'onglet des options).
+ * Réglages du piano : choix du clavier puis, pour le clavier choisi, deux compteurs (rangées, touches par
+ * rangée — pour l'orientation [landscape]) et le son.
  */
 @Composable
 fun PianoOptionsPanel(
     landscape: Boolean,
     modifier: Modifier = Modifier,
-    sizeOnly: Boolean = false,
     onClose: (() -> Unit)? = null
 ) {
     val classic by Settings.pianoClassic
-    val rowsState = if (landscape) Settings.pianoRowsLandscape else Settings.pianoRowsPortrait
-    val keysState = if (landscape) Settings.pianoKeysPerRowLandscape else Settings.pianoKeysPerRowPortrait
-    val keys = keysState.intValue.coerceIn(pianoKeyRange(landscape, 1))
-    val rows = rowsState.intValue.coerceIn(pianoRowRange(landscape, keys))
+    // tout ce qui suit le choix du clavier règle CE clavier-là, et lui seul
+    val keyboard = Settings.pianoKeyboard(classic)
+    val keys = keyboard.keys(landscape).intValue.coerceIn(pianoKeyRange(landscape, 1))
+    val rows = keyboard.rows(landscape).intValue.coerceIn(pianoRowRange(landscape, keys))
     OptPanel(
         modifier = modifier,
-        title = if (sizeOnly) null else stringResource(R.string.piano_opt_title),
+        title = stringResource(R.string.piano_opt_title),
         onClose = onClose
     ) {
-        if (!sizeOnly) {
-            OptLabel(stringResource(R.string.piano_opt_keyboard))
-            Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
-                OptTile(stringResource(R.string.piano_opt_rainbow), R.drawable.ic_rainbow, !classic, Modifier.weight(1f)) { Settings.setPianoClassic(false) }
-                OptTile(stringResource(R.string.piano_opt_classic), R.drawable.ic_piano, classic, Modifier.weight(1f)) { Settings.setPianoClassic(true) }
-            }
+        OptLabel(stringResource(R.string.piano_opt_keyboard))
+        Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
+            OptTile(stringResource(R.string.piano_opt_rainbow), R.drawable.ic_rainbow, !classic, Modifier.weight(1f)) { Settings.setPianoClassic(false) }
+            OptTile(stringResource(R.string.piano_opt_classic), R.drawable.ic_piano, classic, Modifier.weight(1f)) { Settings.setPianoClassic(true) }
         }
         OptLabel(stringResource(if (landscape) R.string.piano_opt_size_landscape else R.string.piano_opt_size_portrait))
-        OptCounter(stringResource(R.string.piano_opt_rows), rows, pianoRowRange(landscape, keys)) {
-            if (landscape) Settings.setPianoRowsLandscape(it) else Settings.setPianoRowsPortrait(it)
-        }
-        OptCounter(stringResource(R.string.piano_opt_keys), keys, pianoKeyRange(landscape, rows)) {
-            if (landscape) Settings.setPianoKeysPerRowLandscape(it) else Settings.setPianoKeysPerRowPortrait(it)
-        }
-        if (!sizeOnly) OptSoundChoice()
+        OptCounter(stringResource(R.string.piano_opt_rows), rows, pianoRowRange(landscape, keys)) { keyboard.setRows(landscape, it) }
+        OptCounter(stringResource(R.string.piano_opt_keys), keys, pianoKeyRange(landscape, rows)) { keyboard.setKeys(landscape, it) }
+        OptSoundChoice(real = keyboard.realSound.value) { keyboard.setRealSound(it) }
     }
 }
 

@@ -73,8 +73,6 @@ object Routes {
 
 object OptionsTab {
     const val GENERAL = "general"
-    const val PIANO = "piano"
-    const val SOUNDS = "sounds"
     const val QUIZ = "quiz"
     const val ARCADE = "arcade"
 }
@@ -143,7 +141,7 @@ fun AppNavHost() {
 
         // Musique
         composable(Routes.PIANO) {
-            PianoScreen(onBack = back, onOpenOptions = { openActivity(Routes.options(OptionsTab.PIANO)) })
+            PianoScreen(onBack = back)
         }
         composable(Routes.XYLOPHONE) { XylophoneScreen(onBack = back) }
         composable(Routes.GUITAR) { GuitarScreen(onBack = back) }

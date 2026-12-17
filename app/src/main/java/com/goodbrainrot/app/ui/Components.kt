@@ -15,6 +15,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -75,7 +77,7 @@ fun AnimalVisual(animal: Animal, modifier: Modifier = Modifier, emojiSize: Int =
             bitmap = bitmap,
             contentDescription = stringResource(animal.nameRes),
             modifier = modifier,
-            contentScale = safeScale(photoScale, bitmap.width, bitmap.height)
+            contentScale = remember(bitmap, photoScale) { safeScale(photoScale, bitmap) }
         )
         iconId != 0 -> Image(
             painter = painterResource(iconId),
@@ -107,7 +109,10 @@ fun ContentVisual(item: ContentItem, modifier: Modifier = Modifier, emojiSize: I
             bitmap = bitmap,
             contentDescription = item.displayName(context),
             modifier = modifier,
-            contentScale = safeScale(photoScale, bitmap.width, bitmap.height)
+            // dinosaures : des illustrations cadrées au plus juste (cou, queue) → toujours entières
+            contentScale = remember(bitmap, photoScale) {
+                if (item.folder == "dinos") ContentScale.Fit else safeScale(photoScale, bitmap)
+            }
         )
         drawableId != 0 -> Image(
             painter = painterResource(drawableId),
@@ -163,9 +168,28 @@ fun Stepper(label: String, value: Int, range: IntRange, step: Int = 1, onChange:
     }
 }
 
-/** Recadrage seulement pour les images presque carrées : une image large (dinosaure de profil) serait coupée. */
-private fun safeScale(wanted: ContentScale, w: Int, h: Int): ContentScale {
-    if (wanted != ContentScale.Crop || h <= 0) return wanted
+/**
+ * Recadrage seulement pour les photos presque carrées : une image large serait coupée. Un sujet
+ * détouré sur fond blanc touche souvent le bord de l'image → il est toujours montré en entier
+ * (sur une case blanche, les marges ne se voient pas).
+ */
+private fun safeScale(wanted: ContentScale, bitmap: ImageBitmap): ContentScale {
+    val w = bitmap.width
+    val h = bitmap.height
+    if (wanted != ContentScale.Crop || w < 8 || h < 8) return wanted
     val r = w.toFloat() / h
-    return if (r in 0.72f..1.4f) ContentScale.Crop else ContentScale.Fit
+    if (r !in 0.72f..1.4f) return ContentScale.Fit
+    return if (hasWhiteCorners(bitmap)) ContentScale.Fit else ContentScale.Crop
+}
+
+private fun hasWhiteCorners(bitmap: ImageBitmap): Boolean = try {
+    val bmp = bitmap.asAndroidBitmap()
+    val w = bmp.width
+    val h = bmp.height
+    listOf(2 to 2, w - 3 to 2, 2 to h - 3, w - 3 to h - 3).all { (x, y) ->
+        val c = bmp.getPixel(x, y)
+        android.graphics.Color.red(c) > 235 && android.graphics.Color.green(c) > 235 && android.graphics.Color.blue(c) > 235
+    }
+} catch (_: Exception) {
+    false
 }

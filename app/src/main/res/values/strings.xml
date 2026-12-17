@@ -129,7 +129,6 @@
     <string name="quiz_auto_difficulty_label">Auto difficulty (follows level)</string>
     <string name="level_up_label">Level %1$d!</string>
     <string name="tab_quiz">Quiz</string>
-    <string name="tab_instruments">Instruments</string>
     <string name="tab_parents">Parents</string>
     <string name="display_photo">Animals: photos</string>
     <string name="display_emoji">Animals: emoji/icons</string>
@@ -188,7 +187,6 @@
     <string name="baby_sheep">lamb</string>
     <string name="baby_duck">duckling</string>
     <string name="baby_frog">tadpole</string>
-    <string name="animal_sounds_say_name_label">Also say the animal name</string>
     <string name="back">Back</string>
 
     <string name="color_red">Red</string>

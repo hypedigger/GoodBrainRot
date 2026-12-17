@@ -11,7 +11,10 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import java.util.concurrent.ConcurrentHashMap
 import kotlin.math.PI
+import kotlin.math.abs
+import kotlin.math.cos
 import kotlin.math.exp
+import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.pow
 import kotlin.math.roundToInt
@@ -83,6 +86,60 @@ object SoundEngine {
             data[i] = (s * Short.MAX_VALUE).toInt().coerceIn(-32767, 32767).toShort()
         }
         return data
+    }
+
+    /**
+     * Piano jouet (lames de métal frappées, petite caisse) : harmoniques qui s'éteignent vite,
+     * un bref « plink » métallique à l'attaque, AUCUN bruit de marteau. La caisse ([toyBody])
+     * laisse peu passer le grave : dans le bas du clavier ce sont les harmoniques qui portent
+     * la note, elle reste donc audible sur le petit haut-parleur d'un téléphone.
+     */
+    private val toyAmp = doubleArrayOf(1.0, 0.42, 0.20, 0.11, 0.07, 0.045, 0.03, 0.02)
+    private val toyTau = doubleArrayOf(1.0, 0.62, 0.45, 0.34, 0.27, 0.22, 0.18, 0.15)
+
+    private fun toyBody(f: Double): Double = when {
+        f < 700.0 -> max(0.05, (f / 700.0).pow(1.6))
+        f > 2500.0 -> (2500.0 / f).pow(1.2)
+        else -> 1.0
+    }
+
+    private fun synthToyPiano(freq: Double, durationMs: Int): ShortArray {
+        val n = SAMPLE_RATE * durationMs / 1000
+        val buf = DoubleArray(n)
+        fun partial(f: Double, amp: Double, tau: Double) {
+            if (f > 14000.0 || amp <= 0.0) return
+            val step = 2 * PI * f / SAMPLE_RATE
+            val k = exp(-1.0 / (tau * SAMPLE_RATE))
+            var env = amp
+            for (i in 0 until n) {
+                buf[i] += env * sin(step * i)
+                env *= k
+            }
+        }
+        // les notes graves résonnent plus longtemps que les aiguës
+        val tau = (0.55 * (261.63 / freq).pow(0.35)).coerceIn(0.16, 0.85)
+        for (h in toyAmp.indices) {
+            val f = freq * (h + 1) * (1.0 + 0.0004 * (h + 1) * (h + 1))
+            partial(f, toyAmp[h] * toyBody(f), tau * toyTau[h])
+        }
+        // le « plink » de la lame : un partiel inharmonique très bref
+        val tine = freq * 6.27
+        if (tine < 12000.0) partial(tine, 0.16 * toyBody(tine), 0.045)
+
+        var peak = 1e-9
+        val attack = SAMPLE_RATE * 0.004
+        val release = SAMPLE_RATE * 0.04
+        for (i in 0 until n) {
+            // montée et extinction en cosinus : ni clic au début, ni coupure sèche à la fin
+            val a = 0.5 - 0.5 * cos(PI * min(1.0, i / attack))
+            val r = 0.5 - 0.5 * cos(PI * min(1.0, (n - 1 - i) / release))
+            buf[i] *= a * r
+            peak = max(peak, abs(buf[i]))
+        }
+        // volume : même crête partout, un peu plus pour le grave, aigus retenus (l'oreille y est plus sensible)
+        var gain = (0.5 + 0.12 * ((523.25 - freq) / 261.62).coerceIn(0.0, 1.0)) / peak
+        if (freq > 880.0) gain *= (880.0 / freq).pow(0.45)
+        return ShortArray(n) { (buf[it] * gain * Short.MAX_VALUE).toInt().coerceIn(-32767, 32767).toShort() }
     }
 
     /** Timbre « xylophone » : brillant, métallique, décroissance rapide. */
@@ -242,6 +299,18 @@ object SoundEngine {
     fun playTone(freq: Double, durationMs: Int = 700, volume: Float = 1f) {
         playCached("p:$freq:$durationMs", durationMs, volume) { synthPiano(freq, durationMs) }
     }
+
+    /** Note de piano jouet (voir [synthToyPiano]). */
+    fun playToyPiano(freq: Double, volume: Float = 1f) {
+        playCached("toy:$freq", TOY_MS, volume) { synthToyPiano(freq, TOY_MS) }
+    }
+
+    /** Prépare d'avance les notes du piano jouet (à appeler hors du thread principal). */
+    fun prepareToyPiano(freqs: List<Double>) {
+        for (f in freqs) cached("toy:$f") { synthToyPiano(f, TOY_MS) }
+    }
+
+    private const val TOY_MS = 1000
 
     fun playXylo(freq: Double, durationMs: Int = 600, volume: Float = 1f) {
         playCached("x:$freq:$durationMs", durationMs, volume) { synthXylo(freq, durationMs) }

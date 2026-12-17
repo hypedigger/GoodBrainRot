@@ -22,4 +22,6 @@
     <string name="parents_reset_text">Экранное время и прогресс профиля «%1$s» будут удалены. Это действие нельзя отменить.</string>
     <string name="parents_reset_yes">Сбросить</string>
     <string name="scores_reset_text">Все рекорды во всех играх будут удалены. Это действие нельзя отменить.</string>
+    <!-- Imagiers sonores : interrupteur « dire le nom après le son » -->
+    <string name="listen_say_name">Называть</string>
 </resources>

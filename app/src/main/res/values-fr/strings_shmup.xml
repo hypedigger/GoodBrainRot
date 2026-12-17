@@ -19,7 +19,6 @@
     <string name="shmup_level_short">NIV.</string>
     <string name="shmup_demo">DÉMO</string>
     <string name="shmup_select">SÉLECTIONNER</string>
-    <string name="shmup_ship_hint">Touche un vaisseau pour voir son arme</string>
     <string name="shmup_ship_bee">ABEILLE</string>
     <string name="shmup_ship_vulcan_sub">équilibré · tir droit</string>
     <string name="shmup_ship_spread_sub">large · couvre tout</string>

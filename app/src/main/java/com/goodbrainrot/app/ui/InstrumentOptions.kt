@@ -47,7 +47,7 @@ import com.goodbrainrot.app.ui.theme.InkColor
 /*
  * Réglages d'instrument affichés SUR l'écran de l'instrument (roue dentée, hors mode bébé) :
  * de gros boutons pensés pour le pouce, et l'effet se voit tout de suite derrière le panneau.
- * Les mêmes panneaux sont repris dans l'onglet Instruments des options.
+ * Ces réglages n'existent QUE là : ils ne sont plus dans les options générales.
  */
 
 private val OptAccent = Color(0xFFE2659A)
@@ -56,6 +56,14 @@ private val OptIdle = Color(0xFFF1ECF7)
 /** Bouton d'en-tête « verre » (même pastille que le bouton retour) portant une icône. */
 @Composable
 internal fun GlassIconButton(iconRes: Int, description: String, modifier: Modifier = Modifier, onClick: () -> Unit) {
+    GlassButton(modifier, onClick) {
+        Image(painter = painterResource(iconRes), contentDescription = description, modifier = Modifier.size(25.dp))
+    }
+}
+
+/** La même pastille « verre », pour une icône dessinée ([content]) plutôt qu'une image. */
+@Composable
+internal fun GlassButton(modifier: Modifier = Modifier, onClick: () -> Unit, content: @Composable () -> Unit) {
     val shape = RoundedCornerShape(14.dp)
     Box(
         modifier = modifier
@@ -67,9 +75,7 @@ internal fun GlassIconButton(iconRes: Int, description: String, modifier: Modifi
             .border(1.dp, Color(0xCCFFFFFF), shape)
             .clickableNoRipple(onClick),
         contentAlignment = Alignment.Center
-    ) {
-        Image(painter = painterResource(iconRes), contentDescription = description, modifier = Modifier.size(25.dp))
-    }
+    ) { content() }
 }
 
 /**
@@ -217,13 +223,12 @@ private fun OptRound(plus: Boolean, enabled: Boolean, onClick: () -> Unit) {
     }
 }
 
-/** Choix du son commun aux instruments : enregistrements réels ou son « jouet » synthétisé. */
+/** Choix du son d'un instrument : enregistrements réels ([real]) ou son « jouet » synthétisé. */
 @Composable
-internal fun OptSoundChoice() {
-    val realistic by Settings.realisticInstruments
+internal fun OptSoundChoice(real: Boolean, onChange: (Boolean) -> Unit) {
     OptLabel(stringResource(R.string.inst_opt_sound))
     Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
-        OptTile(stringResource(R.string.inst_opt_sound_real), 0, realistic, Modifier.weight(1f)) { Settings.setRealisticInstruments(true) }
-        OptTile(stringResource(R.string.inst_opt_sound_toy), 0, !realistic, Modifier.weight(1f)) { Settings.setRealisticInstruments(false) }
+        OptTile(stringResource(R.string.inst_opt_sound_real), 0, real, Modifier.weight(1f)) { onChange(true) }
+        OptTile(stringResource(R.string.inst_opt_sound_toy), 0, !real, Modifier.weight(1f)) { onChange(false) }
     }
 }

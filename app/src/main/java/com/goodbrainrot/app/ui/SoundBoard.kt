@@ -2,6 +2,7 @@ package com.goodbrainrot.app.ui
 
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -14,6 +15,9 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -27,7 +31,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.TextStyle
@@ -36,6 +46,7 @@ import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.goodbrainrot.app.R
 import com.goodbrainrot.app.Settings
 import com.goodbrainrot.app.data.loadContentImage
 import com.goodbrainrot.app.ui.theme.InkColor
@@ -47,6 +58,41 @@ import kotlin.math.ln
  * l'écran sans défilement, des tuiles où la photo occupe toute la place et un nom
  * qui rétrécit au lieu d'être tronqué.
  */
+
+/**
+ * Interrupteur d'en-tête des imagiers sonores : dire ou non le nom une fois le son terminé.
+ * Même pastille « verre » que le bouton retour ; caché en mode bébé (comme les autres réglages).
+ */
+@Composable
+internal fun SayNameToggle(modifier: Modifier = Modifier) {
+    if (Settings.babyMode.value) return
+    val on by Settings.sayAnimalName
+    val shape = RoundedCornerShape(14.dp)
+    val thumb by animateFloatAsState(targetValue = if (on) 1f else 0f, animationSpec = spring(stiffness = 700f), label = "sayName")
+    Row(
+        modifier = modifier
+            .padding(horizontal = 10.dp, vertical = 10.dp)
+            .height(40.dp)
+            .shadow(6.dp, shape, clip = false, ambientColor = Color(0x33000000), spotColor = Color(0x44000000))
+            .clip(shape)
+            .background(Brush.verticalGradient(listOf(Color(0xB8FFFFFF), Color(0x8CFFFFFF))))
+            .border(1.dp, Color(0xCCFFFFFF), shape)
+            .toggleable(value = on, role = Role.Switch, onValueChange = { Settings.setSayAnimalName(it) })
+            .padding(start = 12.dp, end = 10.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Text(
+            text = stringResource(R.string.listen_say_name), color = InkColor,
+            fontWeight = FontWeight.Bold, fontSize = 15.sp, maxLines = 1
+        )
+        Spacer(Modifier.width(9.dp))
+        Canvas(Modifier.size(width = 36.dp, height = 21.dp)) {
+            val r = size.height / 2f
+            drawRoundRect(lerp(Color(0xFFCFC7DA), Color(0xFFE2659A), thumb), cornerRadius = CornerRadius(r, r))
+            drawCircle(Color.White, r * 0.78f, Offset(r + (size.width - 2 * r) * thumb, r))
+        }
+    }
+}
 
 /** Texte sur une seule ligne qui rétrécit jusqu'à tenir en largeur (jamais de « … »). */
 @Composable
