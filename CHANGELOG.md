@@ -1,5 +1,9 @@
 # Nouveautés — GoodBrainRot
 
+## 4.25 — 2026-12-18
+- **Crimson Sky — nouvel écran GAME OVER.** L'avion en feu sous la pluie reste visible et animé (flammes, fumée, braises). Le titre s'écrase avec un éclair, les crédits sont des jetons dorés (les jetons dépensés laissent un logement vide), « Continuer » est une grande plaque dorée et « Abandonner » une petite plaque discrète. Sans crédit : « Plus de crédit » et un seul bouton « Terminer ». En paysage, l'avion est à gauche et le texte à droite.
+- **Crimson Sky — nouveau tableau des HI-SCORES.** Ton score défile en gros chiffres, « CHAMPION ! » s'affiche en cas de record, et un vrai classement des 10 meilleurs (médailles pour le podium, date, score) met ta ligne en avant. « Rejouer » est le bouton principal, « Menu » le secondaire.
+
 ## 4.24 — 2026-12-18
 - **Vroum, 2 joueurs face à face.** En portrait, la moitié du haut est retournée : on pose le téléphone à plat entre les deux joueurs, chacun lit sa moitié à l'endroit et la commande dans son sens (sa gauche reste sa gauche). Le bouton retour se place sur la ligne de partage, et le résultat de fin s'affiche pour chacun des deux joueurs. En paysage, rien ne change.
 
