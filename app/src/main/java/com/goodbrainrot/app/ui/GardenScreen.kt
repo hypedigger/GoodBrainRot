@@ -154,6 +154,7 @@ fun GardenScreen(onBack: () -> Unit) {
     LaunchedEffect(game) {
         val g = game ?: return@LaunchedEffect
         var motor = 0
+        var rewarded = false
         try {
             while (true) {
                 withFrameNanos { }
@@ -187,7 +188,8 @@ fun GardenScreen(onBack: () -> Unit) {
                     }
                 }
                 tick++
-                if (g.over && phase == GPhase.PLAY) {
+                if (g.over && phase == GPhase.PLAY && !rewarded) {
+                    rewarded = true
                     // récompenses : pièces = score/10, bonus x2 sur la première partie du jour, streak
                     val day = today()
                     var coins = g.score / 10
@@ -202,9 +204,10 @@ fun GardenScreen(onBack: () -> Unit) {
                     Settings.setGardenCoins(Settings.gardenCoins.intValue + coins)
                     for ((shape, prec) in g.plantPrecisions) Settings.setGardenPrecision(shape, prec)
                     controller.score = g.score; controller.finish()
-                    phase = GPhase.RESULT
-                    break
                 }
+                // Rush : le jardinier fête la fin devant la haie pendant deux secondes avant l'écran de score
+                // (le score et les pièces sont déjà enregistrés : quitter pendant la fête ne fait rien perdre)
+                if (rewarded && phase == GPhase.PLAY && (g.mode != GMode.RUSH || g.overT >= 2.1f)) { phase = GPhase.RESULT; break }
                 if (phase != GPhase.PLAY) break
             }
         } finally { Sfx.stopStream(motor) }
@@ -221,7 +224,9 @@ fun GardenScreen(onBack: () -> Unit) {
                     AndroidView(factory = { glView.also { it.onResume() } }, modifier = Modifier.fillMaxSize())
                     SwipeLayer(g, glView, tick)
                     FloatingTexts(g, tick)
-                    GardenHud(g, tool, tick)
+                    // le Rush a son interface à lui : jardinier animé + HUD dessiné (GardenRushUi.kt)
+                    if (g.mode == GMode.RUSH) RushOverlay(g) { m -> Sfx.play("gz_coin", 0.65f, (0.9f + m * 0.07f).coerceAtMost(1.5f)) }
+                    else GardenHud(g, tool, tick)
                 }
                 BackButton(onBack = { phase = GPhase.MENU }, modifier = Modifier.align(Alignment.TopStart))
             }
@@ -230,11 +235,18 @@ fun GardenScreen(onBack: () -> Unit) {
                 run {
                     Column(Modifier.fillMaxSize().padding(24.dp).verticalScroll(rememberScrollState()), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
                         val g = game
-                        Text(stringResource(if (game?.mode == GMode.SLICE && game.lives <= 0 && !game.easy) R.string.gz_no_lives else R.string.gz_time_up), color = Color.White, fontWeight = FontWeight.ExtraBold, fontSize = 30.sp)
-                        if (g?.mode == GMode.ZEN) Text(stringResource(R.string.gz_bushes) + " ${g.bushesDone}  ·  " + stringResource(R.string.gz_precision) + " ${g.avgPrecision} %", color = G_LEAF, fontWeight = FontWeight.Bold, fontSize = 18.sp, modifier = Modifier.padding(top = 8.dp))
-                        Text("${controller.score}", color = G_GOLD, fontWeight = FontWeight.ExtraBold, fontSize = 48.sp)
-                        Text(stringResource(R.string.gz_earned, earned), color = Color.White, fontWeight = FontWeight.Bold, fontSize = 22.sp)
-                        if (dailyBonus) Text(stringResource(R.string.gz_daily_bonus), color = G_GOLD, fontWeight = FontWeight.Bold, fontSize = 16.sp)
+                        val summary: @Composable () -> Unit = {
+                            Text(stringResource(if (game?.mode == GMode.SLICE && game.lives <= 0 && !game.easy) R.string.gz_no_lives else R.string.gz_time_up), color = Color.White, fontWeight = FontWeight.ExtraBold, fontSize = 30.sp, lineHeight = 34.sp, textAlign = TextAlign.Center)
+                            if (g?.mode == GMode.ZEN) Text(stringResource(R.string.gz_bushes) + " ${g.bushesDone}  ·  " + stringResource(R.string.gz_precision) + " ${g.avgPrecision} %", color = G_LEAF, fontWeight = FontWeight.Bold, fontSize = 18.sp, modifier = Modifier.padding(top = 8.dp))
+                            Text("${controller.score}", color = G_GOLD, fontWeight = FontWeight.ExtraBold, fontSize = 48.sp)
+                            Text(stringResource(R.string.gz_earned, earned), color = Color.White, fontWeight = FontWeight.Bold, fontSize = 22.sp)
+                            if (dailyBonus) Text(stringResource(R.string.gz_daily_bonus), color = G_GOLD, fontWeight = FontWeight.Bold, fontSize = 16.sp)
+                        }
+                        // Rush : le jardinier fête le score à côté du résultat (à côté et non au-dessus : le bouton Rejouer reste à l'écran)
+                        if (g?.mode == GMode.RUSH) Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center) {
+                            RushResultGardener(happy = controller.score > 0, modifier = Modifier.size(112.dp, 136.dp))
+                            Column(Modifier.padding(start = 6.dp).weight(1f, fill = false), horizontalAlignment = Alignment.CenterHorizontally) { summary() }
+                        } else summary()
                         Spacer(Modifier.height(12.dp))
                         ShopOffer(onWorkshop = { phase = GPhase.WORKSHOP })
                         Spacer(Modifier.height(12.dp))

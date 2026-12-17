@@ -56,6 +56,11 @@ internal class Branch(val a: Vec3, var b: Vec3, val r: Float, val leafKind: Int,
     var big = false          // Rush : grosse pousse, deux coups
     var strokeHit = -1       // dernier geste qui l'a touchée (un coup par geste)
     var counted = false      // Topiaire : déjà comptée comme coupée (une brindille coupée puis sa pousse mère)
+    // Rush (affichage seul) : phase aléatoire, instant de sortie (ressort), dernier coup reçu (secousse), sens de la courbure
+    var seed = 0f
+    var spawnT = 0f
+    var hitT = -10f
+    var bendSign = 1f
 }
 /** Touffe de feuillage du corps d'une plante taillée (Topiaire). */
 internal class Tuft(val pos: Vec3, val kind: Int, val size: Float, val flower: Boolean, val shade: Float)
@@ -126,6 +131,15 @@ internal class GardenGame(val mode: GMode, val tool: GTool, val seedDay: Int, va
     var camZ = 0f; var speed = 5.5f
     var misses = 0
     var walkT = 0f
+    /** Décor, pousses et effets du Rush (null dans les autres modes). */
+    val rush: RushScene? = if (mode == GMode.RUSH) RushScene(this) else null
+    /** Rush -> interface : [type, x écran, y écran, valeur] (voir RushScene.UI_*). */
+    val rushUi = ConcurrentLinkedQueue<FloatArray>()
+    /** Rush : urgence de la pousse la plus en retard (0..1) et sa position à l'écran — le jardinier la regarde et panique. */
+    @Volatile var rushDanger = 0f
+    @Volatile var rushDangerSx = 0f; @Volatile var rushDangerSy = 0f
+    /** Rush : secondes écoulées depuis la fin de la partie (le décor continue de vivre pendant la célébration). */
+    @Volatile var overT = 0f
     // tranche
     val flying = ArrayList<Flying>()
     private var launchCd = 1.2f
@@ -269,21 +283,42 @@ internal class GardenGame(val mode: GMode, val tool: GTool, val seedDay: Int, va
     private var rushSpawnCd = 0.6f
     var lastCutT = -10f
     private fun spawnRushShoot() {
-        val x = -1.3f + Random.nextFloat() * 2.6f
-        val y = 0.8f + Random.nextFloat() * 3.0f
-        if (branches.any { !it.structural && abs(it.a.x - x) < 0.6f && abs(it.a.y - y) < 0.6f }) return
-        val dir = Vec3((Random.nextFloat() - 0.5f) * 1.3f, 0.2f + Random.nextFloat() * 0.6f, 1f).norm()
-        val len = 0.9f + Random.nextFloat() * 0.5f
+        val sc = rush ?: return
+        // la zone où ça pousse suit le cadrage (portrait : colonne centrale ; paysage : toute la largeur, hors coin du jardinier)
+        val x = sc.spawnX0 + Random.nextFloat() * (sc.spawnX1 - sc.spawnX0)
+        val y = sc.spawnY0 + Random.nextFloat() * (sc.spawnY1 - sc.spawnY0)
+        // la pousse grimpe le long de la haie en s'en écartant (avant : droit vers la caméra, on ne voyait qu'une touffe) :
+        // sa LONGUEUR se lit à l'écran. Près des bords elle revient vers le centre, tout en haut elle part de côté.
+        val nx = ((x - sc.spawnX0) / (sc.spawnX1 - sc.spawnX0)) * 2f - 1f
+        val ny = (y - sc.spawnY0) / (sc.spawnY1 - sc.spawnY0)
+        var dx = (Random.nextFloat() - 0.5f) * 1.1f - nx * 0.35f
+        val dy = 0.95f - 0.8f * ny * ny + (Random.nextFloat() - 0.4f) * 0.25f
+        if (ny > 0.6f && abs(dx) < 0.55f) dx = (if (dx - nx * 0.2f >= 0f) 1f else -1f) * (0.55f + Random.nextFloat() * 0.35f)
+        val dir = Vec3(dx, dy, 0.5f).norm()
+        val len0 = 0.9f + Random.nextFloat() * 0.5f
         val nest = Random.nextFloat() < 0.12f
         val gold = !nest && elapsed > 6f && Random.nextFloat() < 0.09f
         val big = !nest && !gold && elapsed > 10f && Random.nextFloat() < 0.15f
+        val len = if (big) len0 * 1.15f else len0
+        val tx = x + dir.x * len; val ty = y + dir.y * len
+        // pas deux pousses emmêlées : ni les pieds, ni les pointes
+        for (o in branches) {
+            if (o.structural || !o.alive) continue
+            val ot = o.tip ?: continue
+            if (abs(o.a.x - x) < 0.62f && abs(o.a.y - y) < 0.62f) return
+            if (abs(ot.x - tx) < 0.5f && abs(ot.y - ty) < 0.5f) return
+            if (abs(ot.x - x) < 0.42f && abs(ot.y - y) < 0.42f) return
+            if (abs(o.a.x - tx) < 0.42f && abs(o.a.y - ty) < 0.42f) return
+        }
         val s = Branch(Vec3(x, y, 0.04f), Vec3(x, y, 0.06f), if (big) 0.11f else 0.05f + Random.nextFloat() * 0.025f, Random.nextInt(2), null)
-        s.tip = s.a + dir * (if (big) len * 1.15f else len)
+        s.tip = s.a + dir * len
         s.nest = nest; s.gold = gold; s.big = big
         if (big) s.hp = 2f
         s.flower = !s.nest && !s.gold && Random.nextFloat() < 0.25f
         s.leafSize = when { s.nest -> 0.6f; big -> 0.85f; else -> 0.55f }
+        s.seed = Random.nextFloat(); s.spawnT = elapsed; s.bendSign = if (dir.x >= 0f) 1f else -1f
         branches.add(s)
+        sc.onSpawn(s)
     }
 
     private fun launchFlying() {
@@ -302,7 +337,14 @@ internal class GardenGame(val mode: GMode, val tool: GTool, val seedDay: Int, va
 
     // --------------------------------------------------------------- mise à jour
     fun update(dt0: Float, r: GardenRenderer) {
-        if (over) return
+        if (over) {
+            // Rush : la partie est finie mais les feuilles finissent de tomber et les souches de rentrer (le jardinier fête ça)
+            val sc = rush
+            if (sc != null) { overT += dt0; if (shake > 0f) shake = max(0f, shake - dt0 * 40f)
+                for (i in 0 until branches.size) { val b = branches[i]; if (!b.alive) b.full += dt0 }
+                sc.update(dt0, r) }
+            return
+        }
         if (timeScale < 1f) timeScale = min(1f, timeScale + dt0 * 1.6f)
         val dt = dt0 * timeScale
         elapsed += dt0
@@ -366,26 +408,33 @@ internal class GardenGame(val mode: GMode, val tool: GTool, val seedDay: Int, va
                 }
             }
             GMode.RUSH -> {
+                val sc = rush
                 speed = min(2.3f, 1f + elapsed * 0.0072f)           // facteur de rythme x1 → x2.3 en 3 min
                 rushSpawnCd -= dt
-                val alive = branches.count { it.alive && !it.structural }
+                var alive = 0
+                for (i in 0 until branches.size) { val b = branches[i]; if (b.alive && !b.structural) alive++ }
                 if (rushSpawnCd <= 0f && alive < 7) { rushSpawnCd = 1.05f / speed; spawnRushShoot() }
-                val it = branches.iterator()
-                while (it.hasNext()) {
-                    val b = it.next()
-                    if (b.structural) continue
-                    if (!b.alive) { b.full += dt; if (b.full > 0.5f) it.remove(); continue }   // souche coupée : disparaît vite
-                    val tip = b.tip ?: continue
+                var i = 0
+                while (i < branches.size) {
+                    val b = branches[i]
+                    if (b.structural) { i++; continue }
+                    if (!b.alive) { b.full += dt; if (b.full > 0.5f) branches.removeAt(i) else i++; continue }   // souche coupée : disparaît vite
+                    val tip = b.tip
+                    if (tip == null) { i++; continue }
                     // pousse dorée : jaillit deux fois plus vite et ne reste que 0,8 s ; grosse pousse : un peu plus de temps (2 coups)
-                    if (b.grow < 1f) { b.grow = min(1f, b.grow + dt * speed / (if (b.gold) 1.1f else 2.4f)); b.b = b.a.lerp(tip, b.grow) }
-                    else {
+                    if (b.grow < 1f) {
+                        b.grow = min(1f, b.grow + dt * speed / (if (b.gold) 1.1f else 2.4f))
+                        b.b.x = b.a.x + (tip.x - b.a.x) * b.grow; b.b.y = b.a.y + (tip.y - b.a.y) * b.grow; b.b.z = b.a.z + (tip.z - b.a.z) * b.grow
+                    } else {
                         b.full += dt
-                        if (b.full > (when { b.gold -> 0.8f; b.big -> 1.6f; else -> 1.0f })) {   // trop tard : la pousse se rétracte, c'est un raté (sauf nid / dorée)
-                            if (!b.nest && !b.gold) { misses++; combo = 0; flash = 0.45f; ev("miss"); texts.add(GText(tip.copy(), label("missed", "Raté !"), 0.9f, 1f, 0.5f, 0.45f)) }
-                            it.remove()
+                        if (b.full > (when { b.gold -> 0.8f; b.big -> 1.6f; else -> 1.0f })) {   // trop tard : la pousse fane, c'est un raté (sauf nid / dorée)
+                            if (!b.nest && !b.gold) { misses++; combo = 0; ev("miss"); sc?.onMiss(b) } else sc?.onExpire(b)
+                            branches.removeAt(i); continue
                         }
                     }
+                    i++
                 }
+                sc?.update(dt, r)
             }
             GMode.SLICE -> {
                 launchCd -= dt
@@ -421,7 +470,15 @@ internal class GardenGame(val mode: GMode, val tool: GTool, val seedDay: Int, va
         while (tit.hasNext()) { val t = tit.next(); t.life -= dt0; t.pos.y += 0.6f * dt0; if (t.life <= 0f) tit.remove() }
         textSnap = if (texts.isEmpty()) emptyList() else ArrayList(texts)
         processSwipe(r)
-        if (timeLeft <= 0f) { timeLeft = 0f; over = true; ev("timeup") }
+        if (timeLeft <= 0f) {
+            timeLeft = 0f; over = true; ev("timeup")
+            val sc = rush
+            if (sc != null) {
+                // fin du Rush : tout ce qui dépasse encore rentre dans la haie, pluie de feuilles
+                for (i in 0 until branches.size) { val b = branches[i]; if (b.alive && !b.structural) { b.alive = false; b.full = 0f } }
+                rushDanger = 0f; sc.onTimeUp()
+            }
+        }
     }
 
     // --------------------------------------------------------------- découpe
@@ -476,7 +533,8 @@ internal class GardenGame(val mode: GMode, val tool: GTool, val seedDay: Int, va
             val aw = worldOf(b.a); val bw = worldOf(b.b)
             if (!r.project(aw, pa) || !r.project(bw, pb)) continue
             // Rush : la pousse pointe vers la caméra (segment court à l'écran) -> zone de coupe élargie autour de la touffe
-            val extra = if (mode == GMode.RUSH) r.viewW * 0.08f else b.r * 400f / max(1f, aw.z - camZ0 + 1f)
+            // (petit côté de l'écran : en paysage, 8 % de la LARGEUR couvrait presque un mètre de haie)
+            val extra = if (mode == GMode.RUSH) min(r.viewW, r.viewH) * 0.08f else b.r * 400f / max(1f, aw.z - camZ0 + 1f)
             val t = segSegParam(x0, y0, x1, y1, pa[0], pa[1], pb[0], pb[1], band + extra)
             if (t < 0f) continue
             // grosse pousse (Rush) : il faut DEUX gestes distincts, sauf avec un outil ultime
@@ -484,8 +542,11 @@ internal class GardenGame(val mode: GMode, val tool: GTool, val seedDay: Int, va
                 if (b.strokeHit == strokeId) continue
                 b.strokeHit = strokeId; b.hp -= 1f
                 if (b.hp > 0f) {
-                    ev("chew"); shake = max(shake, 3f); burstChips(bw, 6)
-                    texts.add(GText(bw.copy(), label("again", "Encore !"), 0.7f, 1f, 0.9f, 0.5f)); continue
+                    ev("chew"); shake = max(shake, 3f)
+                    val sc = rush
+                    if (sc != null) sc.onChew(b)
+                    else { burstChips(bw, 6); texts.add(GText(bw.copy(), label("again", "Encore !"), 0.7f, 1f, 0.9f, 0.5f)) }
+                    continue
                 }
                 cutBranch(b, t.coerceIn(0.1f, 0.9f)); n++; continue
             }
@@ -603,7 +664,26 @@ internal class GardenGame(val mode: GMode, val tool: GTool, val seedDay: Int, va
         return Vec3(p.x * c + p.z * s, p.y, -p.x * s + p.z * c)
     }
 
+    /** Rush : mêmes points qu'avant, mais les effets (morceau qui tombe, feuilles, éclat) sont ceux de [RushScene]. */
+    private fun cutRushShoot(b: Branch, t: Float, sc: RushScene) {
+        lastCutW = b.a.lerp(b.b, t)
+        shake = max(shake, if (b.big) 7f else 4f)
+        lastCutT = elapsed
+        var pts = 0; var quick = false
+        if (b.nest) { score = max(0, score - 25); combo = 0; ev("nest"); pts = -25 }
+        else if (b.gold) { pts = 50 * mult; score += pts; ev("gold") }
+        else {
+            quick = b.grow < 0.7f
+            pts = ((if (b.big) 30 else if (b.flower) 25 else 15) + (if (quick) 10 else 0)) * mult; score += pts
+            ev("cut")
+        }
+        sc.onCut(b, t, pts, quick)
+        b.b = lastCutW!!.copy(); b.alive = false; b.full = 0f
+    }
+
     private fun cutBranch(b: Branch, t: Float, silent: Boolean = false) {
+        val scR = rush
+        if (scR != null) { cutRushShoot(b, t, scR); return }
         val cut = b.a.lerp(b.b, t)
         val wCut = worldOf(cut); val wB = worldOf(b.b)
         lastCutW = wCut
@@ -670,6 +750,12 @@ internal class GardenGame(val mode: GMode, val tool: GTool, val seedDay: Int, va
     // --------------------------------------------------------------- rendu (thread GL)
     private val proj2 = FloatArray(2)
     fun render(r: GardenRenderer) {
+        val scR = rush
+        if (scR != null) {   // le Rush a son propre décor (RushScene)
+            scR.render(r)
+            for (i in 0 until texts.size) { val t = texts[i]; if (r.project(t.pos, proj2)) { t.sx = proj2[0]; t.sy = proj2[1] } }
+            return
+        }
         when (mode) {
             GMode.ZEN -> { r.eye = Vec3(0f, 2.7f, 10.5f); r.target = Vec3(0f, 1.75f, 0f); r.fov = 46f; r.fogStart = 30f; r.fogEnd = 120f }
             GMode.RUSH -> { r.eye = Vec3(0f, 2.35f, 6.4f); r.target = Vec3(0f, 2.3f, 0f); r.fov = 58f; r.fogStart = 30f; r.fogEnd = 120f }
