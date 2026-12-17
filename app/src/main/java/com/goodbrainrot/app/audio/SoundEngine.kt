@@ -341,6 +341,30 @@ object SoundEngine {
      * Pop de bulle agréable (« bloup » d'eau) : la hauteur monte vite puis
      * s'éteint en cloche douce. Hauteur aléatoire → varié et plaisant à répéter.
      */
+    /**
+     * Toucher sur une grosse bulle qui tient encore : « bloup » élastique et rond, un cran plus aigu à
+     * chaque toucher ([step] = 1 à 4), pour qu'on entende la bulle se tendre avant d'éclater.
+     */
+    fun playBubbleHit(step: Int) {
+        val durMs = 170
+        val n = SAMPLE_RATE * durMs / 1000
+        val base = 240.0 * Math.pow(1.122, (step - 1).coerceIn(0, 6).toDouble())   // un ton de plus à chaque cran
+        val data = ShortArray(n)
+        var phase = 0.0
+        for (i in 0 until n) {
+            val t = i.toDouble() / SAMPLE_RATE
+            val prog = i.toDouble() / n
+            // la note plonge un peu puis remonte : effet de membrane qui s'enfonce et rebondit
+            val f = base * (1.0 - 0.18 * sin(PI * min(1.0, prog * 1.6)) + 0.55 * prog * prog)
+            phase += 2 * PI * f / SAMPLE_RATE
+            var s = sin(phase) + 0.30 * sin(phase * 2) * exp(-t / 0.03) + 0.10 * sin(phase * 3) * exp(-t / 0.015)
+            val attack = min(1.0, t / 0.004)
+            s *= attack * exp(-t / 0.075)
+            data[i] = (s * 0.55 * Short.MAX_VALUE).toInt().coerceIn(-32767, 32767).toShort()
+        }
+        play(data, durMs, 0.7f)
+    }
+
     fun playBubblePop() {
         val durMs = 130
         val n = SAMPLE_RATE * durMs / 1000

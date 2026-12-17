@@ -426,6 +426,14 @@ void main() {
     col += vec3(spec);
     alpha += spec * 0.9;
 
+    // grosse bulle touchée : le film s'illumine un instant (vTap.w = éclair, 1 → 0)
+    float gl = vTap.w;
+    if (gl > 0.0) {
+        float ringG = smoothstep(0.45, 0.97, d);
+        col += (vec3(1.0, 0.97, 0.90) * 0.38 + irid * 0.50) * gl * (0.40 + 0.60 * ringG);
+        alpha += gl * (0.16 + 0.30 * ringG);
+    }
+
     // grosse bulle : couronne arc-en-ciel et étoile dorée qui flotte à l'intérieur
     if (vFx.w > 0.5) {
         vec3 rb = 0.5 + 0.5 * cos(6.2832 * (ang / 6.2832 + uTimeF * 0.07 + vec3(0.0, 0.33, 0.67)));

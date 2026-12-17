@@ -185,6 +185,10 @@ fun BubblesGame(onBack: () -> Unit) {
                             Haptics.tap(context); controller.pops++
                             SoundEngine.playMagic(); controller.addPoints(5)
                         }
+                        BubblesWorld.HIT_GIANT_TAP -> {
+                            Haptics.tap(context)
+                            SoundEngine.playBubbleHit(synchronized(world) { world.lastHits })
+                        }
                         BubblesWorld.HIT_NORMAL -> {
                             Haptics.tap(context); controller.pops++
                             SoundEngine.playBubblePop(); controller.addPoints(1)

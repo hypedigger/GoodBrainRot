@@ -331,8 +331,8 @@ internal class BubblesRenderer(private val world: BubblesWorld) : GLSurfaceView.
                 if (b.y < -b.r * 1.3f || b.y > viewH + b.r * 1.3f) continue
                 val a = b.alpha * b.fade
                 if (a <= 0.003f) continue
-                putBubble(n++, b.x, b.y, b.r, b.seed, b.hue, a, 0.013f + b.wob, b.blur, -1f, if (b.giant) 1f else 0f,
-                    0f, 0f, (b.x + b.y * 1.7f) * shiftK)
+                putBubble(n++, b.x, b.y, b.drawR(), b.seed, b.hue, a, 0.013f + b.wob, b.blur, -1f, if (b.giant) 1f else 0f,
+                    0f, 0f, (b.x + b.y * 1.7f) * shiftK, b.glint)
             }
         }
         for (i in 0 until BubblesWorld.MAX_POPS) {
@@ -345,7 +345,7 @@ internal class BubblesRenderer(private val world: BubblesWorld) : GLSurfaceView.
     }
 
     private fun putBubble(q: Int, x: Float, y: Float, r: Float, seed: Float, hue: Float, alpha: Float, wob: Float, blur: Float,
-                          pop: Float, giant: Float, tapX: Float, tapY: Float, shift: Float) {
+                          pop: Float, giant: Float, tapX: Float, tapY: Float, shift: Float, glint: Float = 0f) {
         var o = q * 4 * B_STRIDE
         for (c in 0 until 4) {
             val cx = if (c and 1 == 0) -EXT else EXT
@@ -353,7 +353,7 @@ internal class BubblesRenderer(private val world: BubblesWorld) : GLSurfaceView.
             bubArr[o] = x; bubArr[o + 1] = y; bubArr[o + 2] = cx; bubArr[o + 3] = cy
             bubArr[o + 4] = r; bubArr[o + 5] = seed; bubArr[o + 6] = hue; bubArr[o + 7] = alpha
             bubArr[o + 8] = wob; bubArr[o + 9] = blur; bubArr[o + 10] = pop; bubArr[o + 11] = giant
-            bubArr[o + 12] = tapX; bubArr[o + 13] = tapY; bubArr[o + 14] = shift; bubArr[o + 15] = 0f
+            bubArr[o + 12] = tapX; bubArr[o + 13] = tapY; bubArr[o + 14] = shift; bubArr[o + 15] = glint
             o += B_STRIDE
         }
     }
