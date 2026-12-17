@@ -135,15 +135,21 @@ private suspend fun shDelay(ms: Long) {
 private const val MAX_PARTICLES = 1500
 private const val MAX_SPARKS = 300
 private const val MAX_BLASTS = 200
+private const val MAX_BOOMS = 48
 private const val MAX_TEXTS = 160
 // Cadence de référence (60 images/s) des effets autrefois appliqués « une fois par frame ».
 private const val FRAME_TICK = 1f / 60f
 
-// Polices pixel-art (arcade 90s) : Press Start 2P pour les titres/alertes (chunky),
-// Silkscreen pour les compteurs/score (fin et net).
-private val Arcade = FontFamily(Font(R.font.pressstart2p))
-private val PixelHud = FontFamily(Font(R.font.silkscreen))
-// Typeface pixel pour le Canvas natif (textes flottants « +10$ ») — assigné une fois au lancement.
+// Typographie du jeu : Rubik (déjà la police de l'appli, lisible dans les 5 langues, cyrillique compris).
+// Arcade = Black Italic pour les chiffres et les titres (élan « arcade moderne ») ;
+// PixelHud = Bold pour les libellés, et Black Italic dès qu'un texte demande du gras.
+private val Arcade = FontFamily(Font(R.font.rubik_black_italic))
+private val PixelHud = FontFamily(
+    Font(R.font.rubik_bold, FontWeight.Normal),
+    Font(R.font.rubik_black_italic, FontWeight.Bold),
+    Font(R.font.rubik_black_italic, FontWeight.ExtraBold)
+)
+// Typeface pour le Canvas natif (textes flottants « +100 ») — assigné une fois au lancement.
 private var shmupPixelTypeface: android.graphics.Typeface? = null
 
 private val CRIM = Color(0xFFE53A5A)
@@ -372,7 +378,8 @@ private class ShmupGame(
     val cannonSprites: List<ImageBitmap> = emptyList(),   // sprites IA de destructibles (canons fixes)
     val explosionSprites: List<ImageBitmap> = emptyList() // sprites IA d'explosions (petites -> grosses)
 ) {
-    val spriteBursts = ArrayList<SpriteBurst>()           // explosions en sprite en cours
+    val spriteBursts = ArrayList<SpriteBurst>()           // (ancien rendu : explosions en sprite)
+    val booms = ArrayList<ShmupFx.Boom>()                 // explosions en couches (éclair, feu, fumée, onde, étincelles)
     /** Nombre de sprites de mid-boss disponibles pour ce stage. */
     fun midBossSpriteCount(): Int = midBossSprites.size
 
@@ -560,10 +567,11 @@ private class ShmupGame(
                 deadBossFireCd -= dt
                 if (deadBossFireCd <= 0f) {
                     deadBossFireCd = 0.06f + Random.nextFloat() * 0.05f
-                    spawnFireball(
-                        e.x + (Random.nextFloat() - 0.5f) * u * 24f,
-                        e.y + (Random.nextFloat() - 0.5f) * u * 20f, 12, u * 1.1f
-                    )
+                    // la carcasse se disloque : petites explosions en chaîne + quelques braises
+                    val fx = e.x + (Random.nextFloat() - 0.5f) * u * 24f
+                    val fy = e.y + (Random.nextFloat() - 0.5f) * u * 20f
+                    booms.add(ShmupFx.Boom(fx, fy, u * (3.5f + Random.nextFloat() * 3.5f), 0.5f, puffs = 5, sparks = 5))
+                    spawnFireball(fx, fy, 4, u * 0.5f)
                     shake = max(shake, 18f)
                 }
             }
@@ -630,6 +638,9 @@ private class ShmupGame(
         while (bi.hasNext()) { val b = bi.next(); b.age += dt; if (b.age >= b.dur) bi.remove() }
         val sbi = spriteBursts.iterator()
         while (sbi.hasNext()) { val b = sbi.next(); b.age += dt; if (b.age >= b.dur) sbi.remove() }
+        if (booms.size > MAX_BOOMS) booms.subList(0, booms.size - MAX_BOOMS).clear()
+        val bmi = booms.iterator()
+        while (bmi.hasNext()) { val b = bmi.next(); b.age += dt; if (b.age >= b.dur) bmi.remove() }
     }
 
     private fun updateTexts(dt: Float) {
@@ -1157,10 +1168,10 @@ private class ShmupGame(
         if (e.hp <= 0) killEnemy(e)
     }
 
-    /** Explosion en SPRITE IA (taille selon l'ennemi), tiree au sort. Fallback: rien (procedural gere ailleurs). */
+    /** Explosion en couches (voir [ShmupFx.Boom]) ; [size] = diamètre visé, comme l'ancien sprite. */
     private fun spawnBurst(x: Float, y: Float, size: Float) {
-        if (explosionSprites.isEmpty()) return
-        spriteBursts.add(SpriteBurst(x, y, size, explosionSprites.random(), 0.42f))
+        val big = size > u * 14f
+        booms.add(ShmupFx.Boom(x, y, size * 0.40f, if (big) 0.85f else 0.55f, puffs = if (big) 10 else 6, sparks = if (big) 14 else 8))
     }
 
     private fun killEnemy(e: Enemy) {
@@ -1781,6 +1792,14 @@ private class ShmupGame(
      */
     fun bigExplosion(x: Float, y: Float, scale: Float) {
         val base = u * 3.5f * scale
+        // boule de feu principale, puis explosions secondaires en chaîne tout autour
+        booms.add(ShmupFx.Boom(x, y, base * 2.2f, 1.05f, puffs = 16, sparks = 18, heart = 0.6f, spread = 0.85f))
+        repeat((5 * scale).toInt()) { k ->
+            val a = Random.nextFloat() * 2f * PI.toFloat()
+            val d = base * (0.8f + Random.nextFloat() * 1.9f)
+            booms.add(ShmupFx.Boom(x + cos(a) * d, y + sin(a) * d, base * (0.7f + Random.nextFloat() * 0.8f),
+                0.6f, delay = 0.08f + k * 0.09f, puffs = 6, sparks = 6))
+        }
         // flash + anneaux de choc (blanc rapide, puis orange plus large)
         blasts.add(Blast(x, y, base * 3.6f, Color.White, 0.32f, thick = 0.9f))
         blasts.add(Blast(x, y, base * 5.4f, Color(0xFFFF8A3D), 0.55f, thick = 1.5f))
@@ -2330,7 +2349,7 @@ fun ShmupScreen(onBack: () -> Unit) {
     // Logo de l'app rendu en bitmap (pour le vaisseau BRAINROT dans le Canvas)
     val ctx = LocalContext.current
     if (shmupPixelTypeface == null) {
-        shmupPixelTypeface = try { androidx.core.content.res.ResourcesCompat.getFont(ctx, R.font.silkscreen) } catch (_: Exception) { null }
+        shmupPixelTypeface = try { androidx.core.content.res.ResourcesCompat.getFont(ctx, R.font.rubik_black_italic) } catch (_: Exception) { null }
     }
     val logo = remember {
         try {
@@ -3034,8 +3053,10 @@ fun ShmupScreen(onBack: () -> Unit) {
                 if (mode == ShMode.BOSSRUSH) {
                     val s by remember { derivedStateOf { rushTime.toInt() } }
                     Text("BOSS ${level.coerceAtMost(RUSH_BOSSES)}/$RUSH_BOSSES  %d:%02d".format(s / 60, s % 60), color = GOLD, fontFamily = PixelHud,
-                        fontWeight = FontWeight.ExtraBold, fontSize = 18.sp,
-                        modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = 34.dp))
+                        fontWeight = FontWeight.ExtraBold, fontSize = 17.sp, maxLines = 1,
+                        style = androidx.compose.ui.text.TextStyle(shadow = androidx.compose.ui.graphics.Shadow(Color(0xE6000000), Offset(0f, 3f), 6f)),
+                        // (à droite : les cases de bombes occupent le bas à gauche)
+                        modifier = Modifier.align(Alignment.BottomEnd).padding(end = 14.dp, bottom = 28.dp))
                 }
                 // Retour EN JEU : revient au menu du shmup (choix du mode), ne quitte pas le jeu.
                 ShBackButton(onBack = { GameMusic.stop(); runToken++; phase = ShPhase.MODE })
@@ -3059,7 +3080,7 @@ private fun OptionsOverlay(onClose: () -> Unit) {
                 .verticalScroll(rememberScrollState()),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            Text(stringResource(R.string.shmup_options), color = CYAN, fontFamily = Arcade, fontSize = 22.sp,
+            Text(stringResource(R.string.shmup_options), color = CYAN, fontFamily = Arcade, fontSize = 30.sp,
                 modifier = Modifier.padding(top = 20.dp, bottom = 14.dp))
             // Onglets : MUSIQUE (volumes) / JEU (gameplay) — libellés traduits (strings_shmup.xml).
             var tab by remember { mutableStateOf(0) }
@@ -3135,7 +3156,7 @@ private fun OptTab(label: String, on: Boolean, onClick: () -> Unit) {
             .clickableNoRipple { SoundEngine.playUi(); onClick() }
             .padding(horizontal = 20.dp, vertical = 8.dp)
     ) {
-        Text(label, color = if (on) CYAN else Color(0xCCFFFFFF), fontFamily = Arcade, fontSize = 14.sp)
+        Text(label, color = if (on) CYAN else Color(0xCCFFFFFF), fontFamily = Arcade, fontSize = 18.sp)
     }
 }
 
@@ -3260,16 +3281,16 @@ private fun DrawScope.drawGame(g: ShmupGame, phase: ShPhase, logo: ImageBitmap?,
                     }
                 }
                 b.fang -> drawFang(b.x, b.y, b.r, b.color, atan2(b.vy, b.vx))
-                ps.isNotEmpty() -> {
-                    // Sprite le plus proche de la COULEUR de l'attaque : on lit le motif d'un coup d'œil (vert = venin,
-                    // bleu/blanc = glace, orange = lave…). Bille de diamètre 1,9 r : assez grosse pour être vue de loin.
-                    val idx = projIndexFor(ps, b.color)
+                // signature du boss enragé : les crânes rouges gardent leur sprite
+                b.color == PHASE_RED && ps.size > PROJ_SKULL -> {
                     val ang = atan2(b.vy, b.vx) * 180f / PI.toFloat() + 90f
                     rotate(ang, pivot = Offset(b.x, b.y)) {
-                        drawSpriteImg(ps[idx], b.x, b.y, b.r * 1.9f, rot180 = false, tint = null, flash = false)
+                        drawSpriteImg(ps[PROJ_SKULL], b.x, b.y, b.r * 1.9f, rot180 = false, tint = null, flash = false)
                     }
                 }
-                else -> drawPixelBead(b.x, b.y, b.r * 0.9f, b.color)
+                // boulette lumineuse à la COULEUR de l'attaque (vert = venin, bleu = glace, orange = lave…) :
+                // halo additif + perle au cœur blanc, étirée dans le sens de la course quand elle est rapide
+                else -> with(ShmupFx) { drawOrbBullet(b.x, b.y, b.r, b.color, b.vx, b.vy, g.stageElapsed, h) }
             }
         }
 
@@ -3352,7 +3373,7 @@ private fun DrawScope.drawGame(g: ShmupGame, phase: ShPhase, logo: ImageBitmap?,
                     }
                 }
                 b.fang -> drawFang(b.x, b.y, b.r, b.color, atan2(b.vy, b.vx))
-                else -> drawPixelBead(b.x, b.y, b.r * 0.9f, b.color)
+                else -> with(ShmupFx) { drawOrbBullet(b.x, b.y, b.r, b.color, b.vx, b.vy, g.stageElapsed, h) }
             }
         }
 
@@ -3367,7 +3388,7 @@ private fun DrawScope.drawGame(g: ShmupGame, phase: ShPhase, logo: ImageBitmap?,
                     drawRect(Color.White, topLeft = Offset(b.x - b.r * 0.25f, b.y - b.r * 3f), size = Size(b.r * 0.5f, b.r * 4f))
                 }
             } else {
-                drawBead(b.x, b.y, b.r * 0.85f, b.color)
+                with(ShmupFx) { drawOrbShot(b.x, b.y, b.r * 0.85f, b.color) }
             }
         }
 
@@ -3427,11 +3448,9 @@ private fun DrawScope.drawGame(g: ShmupGame, phase: ShPhase, logo: ImageBitmap?,
             }
         }
 
-        // particules : pixels nets (braises)
-        for (p in g.particles) {
-            val a = (p.life / p.maxLife).coerceIn(0f, 1f)
-            drawRect(p.color.copy(alpha = a),
-                topLeft = Offset(p.x - p.size / 2, p.y - p.size / 2), size = Size(p.size, p.size))
+        // particules : braises lumineuses (halo additif), débris sombres mats
+        with(ShmupFx) {
+            for (p in g.particles) drawEmber(p.x, p.y, p.size, p.color, (p.life / p.maxLife).coerceIn(0f, 1f), g.u)
         }
 
         // éclats d'impact : étoile blanche à 4 branches qui rétrécit vite
@@ -3448,14 +3467,13 @@ private fun DrawScope.drawGame(g: ShmupGame, phase: ShPhase, logo: ImageBitmap?,
             val p = (b.age / b.dur).coerceIn(0f, 1f)
             val r = b.maxR * (1f - (1f - p) * (1f - p))   // ease-out
             val a = (1f - p)
-            drawCircle(b.color.copy(alpha = a * 0.8f), radius = r,
-                center = Offset(b.x, b.y),
-                style = androidx.compose.ui.graphics.drawscope.Stroke(width = g.u * (1.4f + 2.6f * b.thick) * (1f - p * 0.6f)))
-            if (b.color == Color.White) {   // flash blanc plein au tout début
-                drawCircle(Color.White.copy(alpha = a * a * 0.5f), radius = r * 0.7f, center = Offset(b.x, b.y))
+            with(ShmupFx) {
+                drawShockRing(b.x, b.y, r, g.u * (0.5f + 0.9f * b.thick) * (1f - p * 0.6f), b.color, a * a)
             }
         }
-        // explosions en SPRITE IA (grandissent un peu + s'estompent)
+        // explosions en couches : éclair, boules de feu, fumée, onde de choc, étincelles
+        with(ShmupFx) { for (b in g.booms) drawBoom(b) }
+        // (ancien rendu) explosions en SPRITE IA (grandissent un peu + s'estompent)
         for (b in g.spriteBursts) {
             val p = (b.age / b.dur).coerceIn(0f, 1f)
             val sz = b.size * (0.7f + 0.5f * p)          // grandit legerement
@@ -3568,7 +3586,8 @@ private fun shipSprite(ship: ShShip): Sprite = when (ship) {
 // Pinceau des textes flottants : créé une fois (il était réalloué à chaque frame).
 private val shmupTextPaint by lazy {
     android.graphics.Paint().apply {
-        isAntiAlias = false                   // pixel net (pas d'anticrénelage)
+        isAntiAlias = true
+        strokeJoin = android.graphics.Paint.Join.ROUND
         textAlign = android.graphics.Paint.Align.CENTER
     }
 }
@@ -3577,16 +3596,26 @@ private fun DrawScope.drawIntoCanvas2(g: ShmupGame) {
     if (g.texts.isEmpty()) return
     drawIntoCanvas { c ->
         val paint = shmupTextPaint
-        paint.typeface = shmupPixelTypeface           // fonte pixel-art (Silkscreen)
+        paint.typeface = shmupPixelTypeface
         for (t in g.texts) {
             if (t.powerup || t.coin) continue          // rendus via sprite/glyphes (voir drawGame)
             val a = (t.life / 0.9f).coerceIn(0f, 1f)
-            paint.textSize = g.u * 4.6f
+            paint.textSize = g.u * 4.4f
+            // jamais coupé par le bord de l'écran (« SQUAD BONUS +1 » près d'un bord)
+            val half = paint.measureText(t.text) / 2f + g.u
+            val tx = if (half * 2f >= size.width) g.camX + size.width / 2f
+                     else t.x.coerceIn(g.camX + half, g.camX + size.width - half)
+            // contour sombre puis remplissage : le texte reste lisible sur tous les décors
+            paint.style = android.graphics.Paint.Style.STROKE
+            paint.strokeWidth = g.u * 0.95f
+            paint.color = android.graphics.Color.argb((a * 215).toInt(), 10, 6, 18)
+            c.nativeCanvas.drawText(t.text, tx, t.y, paint)
+            paint.style = android.graphics.Paint.Style.FILL
             paint.color = android.graphics.Color.argb(
                 (a * 255).toInt(),
                 (t.color.red * 255).toInt(), (t.color.green * 255).toInt(), (t.color.blue * 255).toInt()
             )
-            c.nativeCanvas.drawText(t.text, t.x, t.y, paint)
+            c.nativeCanvas.drawText(t.text, tx, t.y, paint)
         }
     }
 }
@@ -4585,13 +4614,29 @@ private fun DrawScope.drawLaserBeam(g: ShmupGame) {
 
 private fun DrawScope.drawBossBar(e: Enemy, u: Float) {
     val frac = (e.hp.toFloat() / e.maxHp).coerceIn(0f, 1f)
-    val barW = size.width * 0.86f
-    val left = (size.width - barW) / 2f
-    val top = u * 4f
-    drawRect(Color(0xCC120512), topLeft = Offset(left - 4, top - 4), size = Size(barW + 8, u * 2.6f + 8))
-    drawRect(Color(0xFF40121F), topLeft = Offset(left, top), size = Size(barW, u * 2.6f))
+    // à droite du bouton retour (elle passait dessous), fine et arrondie
+    val left = 64.dp.toPx()
+    val barW = size.width - left - 14.dp.toPx()
+    val barH = 11.dp.toPx()
+    val top = 19.dp.toPx()
+    val r = CornerRadius(barH / 2f, barH / 2f)
+    val pad = 2.5.dp.toPx()
+    drawRoundRect(Color(0xE60A0612), Offset(left - pad, top - pad), Size(barW + pad * 2, barH + pad * 2), CornerRadius(barH / 2f + pad, barH / 2f + pad))
+    drawRoundRect(Color(0xFF3A1020), Offset(left, top), Size(barW, barH), r)
     val c = if (frac > 0.5f) CRIM else if (frac > 0.25f) ORANGE else GOLD
-    drawRect(c, topLeft = Offset(left, top), size = Size(barW * frac, u * 2.6f))
+    if (frac > 0.01f) {
+        val fw = (barW * frac).coerceAtLeast(barH)
+        drawRoundRect(
+            Brush.verticalGradient(listOf(lerp(c, Color.White, 0.55f), c, lerp(c, Color.Black, 0.35f)), startY = top, endY = top + barH),
+            Offset(left, top), Size(fw, barH), r
+        )
+        drawRoundRect(Color.White.copy(alpha = 0.35f), Offset(left + barH * 0.4f, top + barH * 0.16f), Size((fw - barH * 0.8f).coerceAtLeast(0f), barH * 0.20f), r)
+    }
+    // repères de phase (50 % et 25 %)
+    for (k in listOf(0.25f, 0.5f)) {
+        drawRect(Color(0xCC0A0612), Offset(left + barW * k - 1.dp.toPx(), top), Size(2.dp.toPx(), barH))
+    }
+    drawRoundRect(Color.White.copy(alpha = 0.55f), Offset(left - pad, top - pad), Size(barW + pad * 2, barH + pad * 2), CornerRadius(barH / 2f + pad, barH / 2f + pad), style = Stroke(width = 1.dp.toPx()))
 }
 
 // ---------------------------------------------------------------------------
@@ -4784,46 +4829,151 @@ private fun levelTheme(level: Int): LevelTheme = LEVEL_THEMES[(level - 1).coerce
 // HUD & overlays (Compose)
 // ---------------------------------------------------------------------------
 
+private val HUD_INK = Color(0xFF0A0612)
+
+/**
+ * Texte du HUD : dégradé vertical, contour sombre arrondi et ombre portée — lisible sur tous les décors.
+ * (BasicText : le Text Material imposerait sa couleur par-dessus le dégradé.)
+ */
+@Composable
+private fun HudText(
+    text: String, size: androidx.compose.ui.unit.TextUnit, top: Color, bottom: Color,
+    modifier: Modifier = Modifier, family: FontFamily = Arcade,
+    spacing: androidx.compose.ui.unit.TextUnit = 0.sp, alpha: Float = 1f
+) {
+    val outline = with(androidx.compose.ui.platform.LocalDensity.current) { (size.value * 0.17f).dp.toPx() }
+    Box(modifier) {
+        androidx.compose.foundation.text.BasicText(
+            text = text, maxLines = 1, softWrap = false,
+            style = androidx.compose.ui.text.TextStyle(
+                color = HUD_INK.copy(alpha = 0.92f * alpha), fontFamily = family, fontSize = size, letterSpacing = spacing,
+                drawStyle = Stroke(width = outline, join = androidx.compose.ui.graphics.StrokeJoin.Round)
+            )
+        )
+        androidx.compose.foundation.text.BasicText(
+            text = text, maxLines = 1, softWrap = false,
+            style = androidx.compose.ui.text.TextStyle(
+                brush = Brush.verticalGradient(listOf(top, bottom)), alpha = alpha,
+                fontFamily = family, fontSize = size, letterSpacing = spacing,
+                shadow = androidx.compose.ui.graphics.Shadow(Color(0x99000000), Offset(0f, outline * 0.9f), outline)
+            )
+        )
+    }
+}
+
+/** Nombre à chiffres de largeur fixe (le score ne tremble pas quand il défile) ; zéros de tête estompés. */
+@Composable
+private fun HudNumber(value: Int, digits: Int, size: androidx.compose.ui.unit.TextUnit, top: Color, bottom: Color) {
+    val text = value.coerceAtLeast(0).toString().padStart(digits, '0')
+    val lead = text.indexOfFirst { it != '0' }.let { if (it < 0) text.length - 1 else it }
+    Row {
+        text.forEachIndexed { i, ch ->
+            Box(modifier = Modifier.width((size.value * 0.66f).dp), contentAlignment = Alignment.Center) {
+                HudText(ch.toString(), size, top, bottom, alpha = if (i < lead) 0.38f else 1f)
+            }
+        }
+    }
+}
+
 @Composable
 private fun ShmupHud(score: Int, lives: Int, mult: Int, power: Int, bombs: Int, coins: Int, level: Int, mode: ShMode, bossFrac: Float) {
-    Column(modifier = Modifier.fillMaxWidth().padding(top = if (bossFrac >= 0f) 34.dp else 8.dp, start = 14.dp, end = 14.dp)) {
-        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-            Column {
-                Text(if (level >= 6) "STAGE *" else "STAGE $level/$LAST_LEVEL",
-                    color = CYAN, fontFamily = Arcade, fontSize = 9.sp)
-                Text("%07d".format(score), color = Color.White, fontFamily = Arcade, fontSize = 20.sp,
-                    modifier = Modifier.padding(top = 3.dp))
-                Text("$ $coins", color = GOLD, fontFamily = Arcade, fontSize = 12.sp,
-                    modifier = Modifier.padding(top = 3.dp))
-            }
-            Column(horizontalAlignment = Alignment.End) {
-                if (mode.scored) {
-                    Text("${mult}X", color = if (mult >= 4) GOLD else PINK, fontFamily = Arcade, fontSize = 22.sp)
-                }
-                // Un cœur par vie, jusqu'à 9 (réglage « vies de départ » : 1 à 9 ; l'affichage plafonnait à 5).
-                // Au-delà de 5, cœurs un peu plus petits pour tenir sur une ligne à 360 dp.
-                Text(
-                    text = if (mode.scored) "♥".repeat(lives.coerceIn(0, 9)) else "∞",
-                    color = CRIM, fontSize = if (mode.scored && lives > 5) 14.sp else 18.sp, maxLines = 1,
-                    modifier = Modifier.padding(top = 4.dp)
+    val boss = bossFrac >= 0f
+    // Hors boss, le bloc de gauche se range à droite du bouton retour ; face au boss, la barre de vie
+    // occupe la première ligne et tout le HUD descend dessous.
+    Row(
+        modifier = Modifier.fillMaxWidth().padding(top = if (boss) 54.dp else 9.dp, start = if (boss) 14.dp else 62.dp, end = 12.dp),
+        horizontalArrangement = Arrangement.SpaceBetween
+    ) {
+        Column {
+            // étiquette de niveau
+            Box(
+                modifier = Modifier
+                    .clip(RoundedCornerShape(6.dp))
+                    .background(Color(0x99090613))
+                    .border(1.dp, CYAN.copy(alpha = 0.55f), RoundedCornerShape(6.dp))
+                    .padding(horizontal = 7.dp, vertical = 2.dp)
+            ) {
+                androidx.compose.foundation.text.BasicText(
+                    text = if (level >= 6) "STAGE ★" else "STAGE $level/$LAST_LEVEL",
+                    style = androidx.compose.ui.text.TextStyle(color = CYAN, fontFamily = PixelHud, fontSize = 11.sp, letterSpacing = 1.4.sp)
                 )
-                // Barre de POWER segmentée (8 crans) — plus propre que « PWR IIII »
-                Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 4.dp)) {
-                    Text("PWR", color = GREEN, fontFamily = Arcade, fontSize = 8.sp)
-                    Canvas(modifier = Modifier.padding(start = 5.dp).size(width = 74.dp, height = 9.dp)) {
-                        val seg = 8; val gap = size.width * 0.035f
-                        val sw = (size.width - gap * (seg - 1)) / seg
-                        for (i in 0 until seg) {
-                            val on = i < power.coerceIn(0, 8)
-                            drawRect(if (on) GREEN else Color(0x33FFFFFF),
-                                topLeft = Offset(i * (sw + gap), 0f), size = Size(sw, size.height))
-                            if (on) drawRect(Color.White.copy(alpha = 0.5f),
-                                topLeft = Offset(i * (sw + gap), 0f), size = Size(sw, size.height * 0.3f))
+            }
+            Box(modifier = Modifier.padding(top = 1.dp)) {
+                HudNumber(score, 7, 27.sp, Color.White, Color(0xFFB9ECFF))
+            }
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                // pièce dessinée (pas de glyphe « $ »)
+                Canvas(modifier = Modifier.size(15.dp)) {
+                    val r = size.minDimension / 2f
+                    drawCircle(HUD_INK, r)
+                    drawCircle(Brush.verticalGradient(listOf(Color(0xFFFFF3A0), GOLD, Color(0xFFC98A12))), r * 0.84f)
+                    drawCircle(Color(0xFFB07A10), r * 0.50f, style = Stroke(width = r * 0.14f))
+                    drawCircle(Color.White.copy(alpha = 0.75f), r * 0.16f, center = Offset(center.x - r * 0.34f, center.y - r * 0.36f))
+                }
+                HudText("$coins", 16.sp, Color(0xFFFFF3A0), GOLD, modifier = Modifier.padding(start = 5.dp))
+            }
+        }
+        Column(horizontalAlignment = Alignment.End) {
+            if (mode.scored) {
+                val hot = mult >= 4
+                HudText("×$mult", 28.sp, if (hot) Color(0xFFFFF7B0) else Color(0xFFFFD0E4), if (hot) Color(0xFFFFB02E) else PINK)
+            }
+            // Un cœur dessiné par vie, jusqu'à 9 ; au-delà de 5 ils rétrécissent pour tenir sur une ligne à 360 dp.
+            Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 2.dp)) {
+                val n = if (mode.scored) lives.coerceIn(0, 9) else 1
+                val hs = if (n > 5) 14.dp else 19.dp
+                repeat(n) { HudHeart(Modifier.padding(start = 2.dp).size(hs)) }
+                if (!mode.scored) HudText("∞", 20.sp, Color.White, Color(0xFFFFC2CE), modifier = Modifier.padding(start = 4.dp))
+            }
+            // Barre de POWER : 8 crans inclinés, dorés quand elle est pleine
+            Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 5.dp)) {
+                val full = power >= 8
+                androidx.compose.foundation.text.BasicText(
+                    text = if (full) "MAX" else "POWER",
+                    style = androidx.compose.ui.text.TextStyle(
+                        color = if (full) GOLD else GREEN, fontFamily = PixelHud, fontSize = 10.sp, letterSpacing = 1.2.sp,
+                        shadow = androidx.compose.ui.graphics.Shadow(Color(0xCC000000), Offset(0f, 2f), 3f)
+                    )
+                )
+                Canvas(modifier = Modifier.padding(start = 6.dp).size(width = 86.dp, height = 11.dp)) {
+                    val seg = 8
+                    val skew = size.height * 0.55f
+                    val gap = size.width * 0.03f
+                    val sw = (size.width - skew - gap * (seg - 1)) / seg
+                    for (i in 0 until seg) {
+                        val x0 = i * (sw + gap)
+                        val path = Path().apply {
+                            moveTo(x0 + skew, 0f); lineTo(x0 + skew + sw, 0f)
+                            lineTo(x0 + sw, size.height); lineTo(x0, size.height); close()
                         }
+                        if (i < power.coerceIn(0, seg)) {
+                            val c = if (full) GOLD else GREEN
+                            drawPath(path, Brush.verticalGradient(listOf(lerp(c, Color.White, 0.55f), c, lerp(c, Color.Black, 0.30f))))
+                        } else {
+                            drawPath(path, Color(0x66090613))
+                        }
+                        drawPath(path, if (i < power) HUD_INK.copy(alpha = 0.85f) else Color(0x55FFFFFF), style = Stroke(width = 1.dp.toPx()))
                     }
                 }
             }
         }
+    }
+}
+
+/** Cœur de vie dessiné : dégradé cramoisi, contour sombre, reflet. */
+@Composable
+private fun HudHeart(modifier: Modifier = Modifier) {
+    Canvas(modifier = modifier) {
+        val w = size.width; val h = size.height
+        val path = Path().apply {
+            moveTo(w * 0.5f, h * 0.94f)
+            cubicTo(w * -0.12f, h * 0.52f, w * 0.10f, h * -0.02f, w * 0.5f, h * 0.28f)
+            cubicTo(w * 0.90f, h * -0.02f, w * 1.12f, h * 0.52f, w * 0.5f, h * 0.94f)
+            close()
+        }
+        drawPath(path, HUD_INK, style = Stroke(width = w * 0.20f, join = androidx.compose.ui.graphics.StrokeJoin.Round))
+        drawPath(path, Brush.verticalGradient(listOf(Color(0xFFFF8FA3), CRIM, CRIM_DARK)))
+        drawCircle(Color.White.copy(alpha = 0.70f), w * 0.09f, center = Offset(w * 0.30f, h * 0.30f))
     }
 }
 
@@ -5032,11 +5182,11 @@ private fun ChromeText(text: String, grad: List<Color>, fs: androidx.compose.ui.
             val d = k.toFloat()
             val shade = 0.28f + (depth - k) * 0.045f   // les couches proches un peu plus claires
             Text(text, color = Color(0f, 0f, 0f, 1f).copy(red = 0.16f * shade, green = 0.02f * shade, blue = 0.06f * shade),
-                fontFamily = Arcade, fontSize = fs, letterSpacing = ls, maxLines = 1, softWrap = false,
+                fontFamily = Arcade, fontSize = fs * 1.5f, letterSpacing = ls, maxLines = 1, softWrap = false,
                 modifier = Modifier.offset(x = (d * 0.7f).dp, y = (d * 1.0f).dp))
         }
         // face métallique en dégradé
-        Text(text, fontFamily = Arcade, fontSize = fs, letterSpacing = ls, maxLines = 1, softWrap = false,
+        Text(text, fontFamily = Arcade, fontSize = fs * 1.5f, letterSpacing = ls, maxLines = 1, softWrap = false,
             style = androidx.compose.ui.text.TextStyle(
                 brush = Brush.verticalGradient(grad)))
     }
@@ -5111,8 +5261,9 @@ private fun ShipSelect(startLevel: Int, onLevel: (Int) -> Unit, sprites: ShSprit
         ) {
             Spacer(Modifier.height(30.dp))
             Text(stringResource(R.string.shmup_choose_ship), color = CRIM, fontFamily = PixelHud,
-                fontWeight = FontWeight.ExtraBold, fontSize = 20.sp, textAlign = TextAlign.Center,
-                modifier = Modifier.padding(bottom = 8.dp))
+                fontWeight = FontWeight.ExtraBold, fontSize = 20.sp, textAlign = TextAlign.Center, maxLines = 1,
+                // (décalé : le bouton retour occupe le coin gauche)
+                modifier = Modifier.padding(start = 40.dp, bottom = 8.dp))
             // Sélecteur de niveau de départ (compact, une seule rangée) — inutile en Boss Rush
             if (showLevels) Row(
                 horizontalArrangement = Arrangement.spacedBy(6.dp),
@@ -5600,7 +5751,7 @@ private fun StageResult(
                 .border(3.dp, GOLD.copy(alpha = 0.65f), RoundedCornerShape(22.dp))
                 .padding(horizontal = 22.dp, vertical = 24.dp)
         ) {
-            Text("STAGE $level", color = CYAN, fontFamily = Arcade, fontSize = 17.sp,
+            Text("STAGE $level", color = CYAN, fontFamily = Arcade, fontSize = 24.sp,
                 modifier = Modifier.padding(bottom = 4.dp))
             ChromeText("CLEAR", listOf(Color.White, Color(0xFFFFE08A), GOLD, Color(0xFF8A5400)), 34.sp, 4.sp)
             Spacer(Modifier.height(18.dp))

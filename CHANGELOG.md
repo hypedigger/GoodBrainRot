@@ -1,5 +1,9 @@
 # Nouveautés — GoodBrainRot
 
+## 4.13 — 2026-12-17
+- **Crimson Sky — boulettes ennemies refaites.** Fini les billes en pixels : chaque boulette est une perle lumineuse (cœur blanc, couronne à la couleur de l'attaque, fin liseré sombre) entourée d'un halo qui respire ; les tirs rapides s'étirent dans le sens de leur course. Les tirs du vaisseau ont le même rendu, plus sobre.
+- **Crimson Sky — explosions refaites.** Une explosion est maintenant faite de couches : éclair bref, bouffées de feu qui gonflent puis virent à la fumée, onde de choc lumineuse, étincelles qui fusent. Les boss se disloquent en explosions en chaîne au lieu d'un disque de couleur.
+- **Crimson Sky — textes et HUD.** La police pixel laisse place à une typographie grasse italique, nette dans les 5 langues. Le score a des chiffres à largeur fixe avec contour et dégradé, les vies sont de vrais cœurs dessinés, la jauge de puissance a huit crans inclinés (dorés au maximum), les pièces ont leur icône. La barre de vie du boss, arrondie, ne passe plus sous le bouton retour ; les textes flottants ne sortent plus de l'écran.
 ## 4.12 — 2026-12-17
 - **Piano — un vrai piano jouet.** Le son « Jouet » est refait : des lames de métal qui tintent, sans le petit claquement qu'on entendait à chaque touche, et audible aussi dans le bas du clavier (le jouet commence une octave plus haut et ses notes graves portent sur un haut-parleur de téléphone). Glisser le doigt d'une touche à l'autre ne fait plus vibrer le téléphone à chaque note.
 - **Piano — chaque clavier garde ses réglages.** Le clavier arc-en-ciel et le clavier classique ont chacun leurs rangées, leurs touches et leur son, retrouvés à chaque bascule. Par défaut : piano jouet sur l'arc-en-ciel, vrai piano sur le classique.
