@@ -1,5 +1,10 @@
 # Nouveautés — GoodBrainRot
 
+## 4.27 — 2026-12-18
+- **Pads Hip-Hop et Électro : on peut glisser le doigt.** Comme au piano, glisser d'un pad à l'autre les joue tour à tour, à plusieurs doigts. Le pad sous le doigt reste allumé tant qu'on appuie.
+- **Quiz des formes : même style que les lettres et les chiffres.** Les formes sont de gros autocollants brillants au remplissage irisé, avec un contour violet et un liseré blanc, posés sur des cases pastel. Toutes ont le même remplissage : on les reconnaît à leur forme. Au toucher, elles rebondissent, un reflet les traverse et des étincelles s'en échappent.
+- **Quiz des couleurs : présentation refaite.** Chaque couleur est une tache de peinture brillante, au même style autocollant, sur une case teintée de sa couleur, avec le même effet au toucher.
+
 ## 4.26 — 2026-12-18
 - **Jardinier Zen — « Tranche ! » entièrement refait en vraie 3D.** Fruits (pomme, orange, citron, poire, pastèque, fraise), bambous, bûches, branches, ruches et abeilles sont modélisés en 3D et se coupent là où passe ton doigt : les deux moitiés se séparent en montrant l'intérieur (chair, pépins, cernes du bois, alvéoles) et peuvent être recoupées.
 - Nouveau jardin zen au coucher du soleil : érable, ginkgos, bambouseraie, bassin, lanterne, rochers moussus, brume dorée et feuilles qui volent.

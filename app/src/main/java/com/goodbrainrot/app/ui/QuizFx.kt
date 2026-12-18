@@ -95,7 +95,7 @@ private fun shapePath(kind: ShapeKind, c: Offset, w: Float): Path = when (kind) 
         if (k % 2 == 0) w * 0.055f else w * 0.03f
     }
     ShapeKind.HEART -> {
-        val s = w * 0.82f
+        val s = w * 0.98f
         Path().apply {
             moveTo(c.x, c.y + s * 0.38f)
             cubicTo(c.x - s * 0.62f, c.y - s * 0.06f, c.x - s * 0.32f, c.y - s * 0.53f, c.x, c.y - s * 0.16f)
@@ -130,18 +130,104 @@ private fun DrawScope.drawSparkle(center: Offset, r: Float, color: Color) {
     drawPath(p, color)
 }
 
+/** Remplissage irisé des autocollants (mêmes pastels que les lettres et chiffres : rose, jaune, menthe, ciel, lilas). */
+private val StickerIris = listOf(
+    Color(0xFFFF9DBD), Color(0xFFFFE17E), Color(0xFFA2EDBE), Color(0xFF8ECDFF), Color(0xFFBB9EFF)
+)
+/** Contour des autocollants : le violet nuit des lettres et chiffres. */
+private val StickerInk = Color(0xFF3A1D5C)
+
+/** Tache de peinture : un rond aux bords doucement ondulés et deux gouttelettes (quiz des couleurs). */
+private fun blobPath(c: Offset, w: Float, seed: Int): Path {
+    val rnd = Random(seed)
+    val ph = rnd.nextFloat() * 6.283f
+    val lobes = 6 + seed % 2
+    val r0 = w * 0.33f
+    val main = Path()
+    val n = 72
+    for (k in 0..n) {
+        val a = k * 2f * PI.toFloat() / n
+        val r = r0 * (1f + 0.075f * sin(lobes * a + ph) + 0.03f * sin(3f * a + ph * 1.7f))
+        val x = c.x + r * cos(a); val y = c.y + r * sin(a)
+        if (k == 0) main.moveTo(x, y) else main.lineTo(x, y)
+    }
+    main.close()
+    // deux gouttelettes détachées, du côté opposé l'une de l'autre
+    val a1 = ph + 0.6f; val a2 = ph + 3.6f
+    main.addOval(Rect(Offset(c.x + w * 0.43f * cos(a1), c.y + w * 0.43f * sin(a1)), w * 0.055f))
+    main.addOval(Rect(Offset(c.x + w * 0.44f * cos(a2), c.y + w * 0.44f * sin(a2)), w * 0.035f))
+    return main
+}
+
 /**
- * Forme du quiz en relief : tranche plus sombre, face en dégradé, reflet et liseré de lumière, ombre au sol.
- * Sous le doigt ([pressed]) la face s'enfonce dans sa tranche ; à chaque toucher ([poke] augmente) la forme
- * rebondit comme de la gelée, un reflet la traverse et quelques étincelles s'en échappent. Tout part de la
- * frappe et va jusqu'au bout : rien ne reste affiché une fois le doigt levé.
+ * Autocollant « gonflé », dans le style des lettres et chiffres du quiz : liseré blanc, contour violet nuit,
+ * remplissage en dégradé, volume (bords plus sombres, centre clair), reflets brillants sur le haut.
+ */
+private fun DrawScope.drawSticker(path: Path, fill: Brush, w: Float, glint: Float) {
+    val b = path.getBounds()
+    // ombre très douce sous l'autocollant
+    translate(0f, w * 0.018f) {
+        drawPath(path, Color(0x163A1D5C), style = Stroke(width = w * 0.15f, join = StrokeJoin.Round))
+    }
+    // liseré blanc (l'autocollant découpé)
+    drawPath(path, Color.White, style = Stroke(width = w * 0.13f, join = StrokeJoin.Round))
+    drawPath(path, fill)
+    clipPath(path) {
+        // volume : bas-droite plus sombre, haut-gauche brillant, centre clair
+        val d = w * 0.045f
+        val shifted = Path().apply { addPath(path, Offset(-d * 0.8f, -d)) }
+        drawPath(Path.combine(PathOperation.Difference, path, shifted), Color(0x2E3A1D5C))
+        drawCircle(
+            Brush.radialGradient(
+                listOf(Color.White.copy(alpha = 0.38f), Color.Transparent),
+                center = Offset(b.center.x - b.width * 0.06f, b.center.y - b.height * 0.10f),
+                radius = maxOf(b.width, b.height) * 0.45f
+            ),
+            radius = maxOf(b.width, b.height) * 0.45f,
+            center = Offset(b.center.x - b.width * 0.06f, b.center.y - b.height * 0.10f)
+        )
+        val inner = Path().apply { addPath(path, Offset(d * 0.55f, d * 0.75f)) }
+        drawPath(Path.combine(PathOperation.Difference, path, inner), Color.White.copy(alpha = 0.62f))
+        // petit reflet ovale, en haut à gauche
+        val hx = b.left + b.width * 0.30f; val hy = b.top + b.height * 0.24f
+        rotate(-35f, pivot = Offset(hx, hy)) {
+            drawOval(Color.White.copy(alpha = 0.85f), topLeft = Offset(hx - w * 0.055f, hy - w * 0.022f), size = Size(w * 0.11f, w * 0.044f))
+        }
+        drawCircle(Color.White.copy(alpha = 0.85f), radius = w * 0.016f, center = Offset(hx + w * 0.085f, hy - w * 0.035f))
+        // toucher : une bande de lumière traverse l'autocollant
+        if (glint < 1f) {
+            val bw = b.width * 0.30f
+            val x = b.left - bw * 1.6f + (b.width + bw * 3.2f) * glint
+            rotate(18f, pivot = Offset(x, b.center.y)) {
+                drawRect(
+                    Brush.horizontalGradient(
+                        listOf(Color.Transparent, Color.White.copy(alpha = 0.75f * (1f - glint * glint)), Color.Transparent),
+                        startX = x - bw / 2f, endX = x + bw / 2f
+                    ),
+                    topLeft = Offset(x - bw / 2f, b.top - b.height),
+                    size = Size(bw, b.height * 3f)
+                )
+            }
+        }
+    }
+    // contour violet nuit
+    drawPath(path, StickerInk, style = Stroke(width = w * 0.034f, join = StrokeJoin.Round))
+}
+
+/**
+ * Autocollant animé du quiz : s'enfonce sous le doigt ([pressed]) ; à chaque toucher ([poke] augmente)
+ * il rebondit comme de la gelée, un reflet le traverse et quelques étincelles s'en échappent.
+ * Tout part de la frappe et va jusqu'au bout : rien ne reste affiché une fois le doigt levé.
  */
 @Composable
-fun ShapeToy(kind: ShapeKind, color: Color, pressed: Boolean, poke: Int, modifier: Modifier = Modifier) {
+private fun StickerToy(
+    pressed: Boolean, poke: Int, sparkleSeed: Int, sparkleColor: Color, modifier: Modifier,
+    build: (c: Offset, w: Float) -> Pair<Path, Brush>
+) {
     val sink by animateFloatAsState(
         targetValue = if (pressed) 1f else 0f,
         animationSpec = spring(dampingRatio = 0.45f, stiffness = 700f),
-        label = "shapeSink"
+        label = "stickerSink"
     )
     val wobble = remember { Animatable(0f) }
     val fx = remember { Animatable(1f) }   // 0 → 1 : reflet qui traverse + étincelles ; 1 = au repos
@@ -155,107 +241,50 @@ fun ShapeToy(kind: ShapeKind, color: Color, pressed: Boolean, poke: Int, modifie
     Canvas(modifier = modifier) {
         val w = size.minDimension
         val c = center
-        val depth = w * 0.075f
-        val path = shapePath(kind, Offset(c.x, c.y - depth * 0.5f), w)
+        val (path, fill) = build(c, w)
         val b = path.getBounds()
         val wob = wobble.value
-        val push = depth * 0.72f * sink.coerceIn(0f, 1.2f)
-        val ground = b.bottom + depth
-
-        // ombre au sol
-        val shR = b.width * 0.46f
-        val shC = Offset(c.x, ground + w * 0.012f)
-        scale(1f + 0.06f * wob, 0.20f, pivot = shC) {
-            drawCircle(
-                Brush.radialGradient(listOf(Color.Black.copy(alpha = 0.24f), Color.Transparent), center = shC, radius = shR),
-                radius = shR, center = shC
-            )
+        val k = 1f - 0.07f * sink.coerceIn(0f, 1.2f)
+        scale(k * (1f + 0.09f * wob), k * (1f - 0.10f * wob), pivot = Offset(c.x, b.bottom)) {
+            drawSticker(path, fill, w, fx.value)
         }
-
-        scale(1f + 0.09f * wob, 1f - 0.11f * wob, pivot = Offset(c.x, ground)) {
-            // tranche : le contour empilé de la face jusqu'au sol
-            val side = Brush.verticalGradient(
-                listOf(lerp(color, Color.Black, 0.26f), lerp(color, Color.Black, 0.44f)),
-                startY = b.top, endY = ground
-            )
-            var dy = depth
-            while (dy > push) {
-                translate(0f, dy) { drawPath(path, side) }
-                dy -= 1f
-            }
-            // face
-            translate(0f, push) {
-                drawPath(
-                    path,
-                    Brush.verticalGradient(
-                        listOf(lerp(color, Color.White, 0.36f), color, lerp(color, Color.Black, 0.10f)),
-                        startY = b.top, endY = b.bottom
-                    )
-                )
-                clipPath(path) {
-                    // reflet : une grande tache claire sur le haut de la face
-                    val glowC = Offset(b.left + b.width * 0.30f, b.top + b.height * 0.12f)
-                    val glowR = maxOf(b.width, b.height) * 0.80f
-                    drawCircle(
-                        Brush.radialGradient(
-                            listOf(Color.White.copy(alpha = 0.42f), Color.White.copy(alpha = 0.10f), Color.Transparent),
-                            center = glowC, radius = glowR
-                        ),
-                        radius = glowR, center = glowC
-                    )
-                    // biseau : lumière sur l'arête du haut, ombre sur celle du bas
-                    val bevel = Stroke(width = w * 0.03f)
-                    drawPath(
-                        path,
-                        Brush.verticalGradient(
-                            listOf(Color.White.copy(alpha = 0.50f), Color.Transparent),
-                            startY = b.top, endY = b.top + b.height * 0.40f
-                        ),
-                        style = bevel
-                    )
-                    drawPath(
-                        path,
-                        Brush.verticalGradient(
-                            listOf(Color.Transparent, Color.Black.copy(alpha = 0.18f)),
-                            startY = b.top + b.height * 0.5f, endY = b.bottom
-                        ),
-                        style = bevel
-                    )
-                    // toucher : une bande de lumière traverse la face
-                    val f = fx.value
-                    if (f < 1f) {
-                        val bw = b.width * 0.30f
-                        val x = b.left - bw * 1.6f + (b.width + bw * 3.2f) * f
-                        rotate(18f, pivot = Offset(x, b.center.y)) {
-                            drawRect(
-                                Brush.horizontalGradient(
-                                    listOf(Color.Transparent, Color.White.copy(alpha = 0.70f * (1f - f * f)), Color.Transparent),
-                                    startX = x - bw / 2f, endX = x + bw / 2f
-                                ),
-                                topLeft = Offset(x - bw / 2f, b.top - b.height),
-                                size = Size(bw, b.height * 3f)
-                            )
-                        }
-                    }
-                }
-            }
-        }
-
-        // toucher : étincelles qui s'échappent de la forme
+        // toucher : étincelles qui s'échappent
         val f = fx.value
         if (f < 1f) {
-            val rnd = Random(poke * 7919 + kind.ordinal)
-            val light = lerp(color, Color.White, 0.30f)
+            val rnd = Random(poke * 7919 + sparkleSeed)
             repeat(7) { i ->
                 val a = (i / 7f + rnd.nextFloat() * 0.09f) * 2f * PI.toFloat()
-                val d = w * (0.34f + (0.20f + 0.10f * rnd.nextFloat()) * f)
+                val d = w * (0.38f + (0.18f + 0.10f * rnd.nextFloat()) * f)
                 val r = w * (0.045f + 0.035f * rnd.nextFloat()) * (1f - f) * (0.6f + 0.4f * sin(f * 9f + i))
                 drawSparkle(
-                    Offset(c.x + d * cos(a), c.y - depth * 0.5f + d * sin(a)), abs(r),
-                    (if (i % 3 == 0) Color(0xFFFFC93D) else light).copy(alpha = (1f - f).coerceIn(0f, 1f))
+                    Offset(c.x + d * cos(a), c.y + d * sin(a)), abs(r),
+                    (if (i % 3 == 0) Color(0xFFFFC93D) else sparkleColor).copy(alpha = (1f - f).coerceIn(0f, 1f))
                 )
             }
         }
+    }
+}
+
+/** Forme du quiz : autocollant irisé (toutes les formes ont le même remplissage : on les reconnaît à leur forme). */
+@Composable
+fun ShapeToy(kind: ShapeKind, color: Color, pressed: Boolean, poke: Int, modifier: Modifier = Modifier) {
+    StickerToy(pressed, poke, kind.ordinal, Color.White, modifier) { c, w ->
+        val path = shapePath(kind, c, w * 0.93f)
+        val b = path.getBounds()
+        path to Brush.linearGradient(StickerIris, start = Offset(b.right, b.top), end = Offset(b.left, b.bottom))
+    }
+}
+
+/** Couleur du quiz : tache de peinture brillante de cette couleur, en autocollant. */
+@Composable
+fun ColorBlobToy(color: Color, seed: Int, pressed: Boolean, poke: Int, modifier: Modifier = Modifier) {
+    StickerToy(pressed, poke, seed, lerp(color, Color.White, 0.45f), modifier) { c, w ->
+        val path = blobPath(c, w * 0.92f, seed)
+        val b = path.getBounds()
+        path to Brush.verticalGradient(
+            listOf(lerp(color, Color.White, 0.30f), color, lerp(color, Color.Black, 0.10f)),
+            startY = b.top, endY = b.bottom
+        )
     }
 }
 

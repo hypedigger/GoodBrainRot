@@ -48,6 +48,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.graphicsLayer
@@ -583,8 +584,9 @@ fun QuizScreen(type: QuizType, onBack: () -> Unit) {
                     val isTarget = item.id == round.target.id
                     val hidden = item.id in hiddenIds
                     val tileColor = when (type) {
-                        QuizType.COLOR -> (item.display as QuizDisplay.ColorTile).color
-                        QuizType.SHAPE, QuizType.FLAG, QuizType.JOB, QuizType.IMG_DINO -> Color.White
+                        // couleurs : case teintée de la couleur, la tache de peinture en couleur franche par-dessus
+                        QuizType.COLOR -> lerp((item.display as QuizDisplay.ColorTile).color, Color.White, 0.74f)
+                        QuizType.FLAG, QuizType.JOB, QuizType.IMG_DINO -> Color.White
                         else -> PastelRainbow[round.choices.indexOf(item) % PastelRainbow.size]
                     }
                     // bonne réponse : la case gagnante bondit, les autres s'effacent à moitié et reculent
@@ -679,15 +681,10 @@ fun QuizScreen(type: QuizType, onBack: () -> Unit) {
                         ) {
                             Box(
                                 modifier = Modifier
-                                    .fillMaxSize()
-                                    .then(
-                                        if (type == QuizType.SHAPE)
-                                            Modifier.border(2.dp, PastelRainbow[round.choices.indexOf(item) % PastelRainbow.size], RoundedCornerShape(20.dp))
-                                        else Modifier
-                                    ),
+                                    .fillMaxSize(),
                                 contentAlignment = Alignment.Center
                             ) {
-                                QuizTileContent(type, item.display, tileColor, pressed = pressed, poke = poke)
+                                QuizTileContent(type, item.display, tileColor, pressed = pressed, poke = poke, seed = item.id.hashCode() and 0xFFFF)
                             }
                         }
                         }
@@ -919,7 +916,7 @@ private fun ShrinkText(
 // ---------------------------------------------------------------------------
 
 @Composable
-private fun QuizTileContent(type: QuizType, display: QuizDisplay, tileColor: Color, pressed: Boolean = false, poke: Int = 0) {
+private fun QuizTileContent(type: QuizType, display: QuizDisplay, tileColor: Color, pressed: Boolean = false, poke: Int = 0, seed: Int = 0) {
     when (display) {
         is QuizDisplay.AnimalImage -> AnimalVisual(
             animal = display.animal, modifier = Modifier.fillMaxSize(), emojiSize = 64,
@@ -941,21 +938,13 @@ private fun QuizTileContent(type: QuizType, display: QuizDisplay, tileColor: Col
             contentDescription = null,
             modifier = Modifier.fillMaxSize(0.82f)
         )
-        is QuizDisplay.ColorTile -> {
-            // La case EST la couleur : juste un petit reflet pour le relief
-            Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .background(
-                        androidx.compose.ui.graphics.Brush.verticalGradient(
-                            listOf(Color.White.copy(alpha = 0.25f), Color.Transparent)
-                        )
-                    )
-            )
-        }
+        is QuizDisplay.ColorTile -> ColorBlobToy(
+            color = display.color, seed = seed,
+            pressed = pressed, poke = poke, modifier = Modifier.fillMaxSize(0.80f)
+        )
         is QuizDisplay.ShapeIcon -> ShapeToy(
             kind = display.kind, color = display.color,
-            pressed = pressed, poke = poke, modifier = Modifier.fillMaxSize(0.74f)
+            pressed = pressed, poke = poke, modifier = Modifier.fillMaxSize(0.76f)
         )
         is QuizDisplay.Content -> ContentVisual(
             item = display.item, modifier = Modifier.fillMaxSize(), emojiSize = 64,
