@@ -370,6 +370,11 @@ internal class VroumGame(val endless: Boolean, val vehicle: Int, val diff: Int, 
     val JUMP_CD = 0.5f
     var jumpCd = 0f
     var stompChain = 0              // rebonds enchaînés sans toucher la route
+    // COMBO DE SAUTS : un saut qui passe au-dessus de quelque chose (ou écrase quelque chose) recharge le saut
+    // dès l'atterrissage ; enchaîner ces sauts fait monter le combo (SAUTÉ ×2, ×3…). Un saut « dans le vide » le remet à zéro.
+    var hopChain = 0; var bestHop = 0
+    private var hopScored = false   // ce saut a déjà franchi quelque chose
+    private var hopWindow = 0f      // après un atterrissage réussi : temps pour ressauter sans perdre le combo
     var bestStomp = 0
     var landedT = 0f                // écrasement à l'atterrissage (s restantes)
     var blastT = 0f                 // onde de choc d'atterrissage (s restantes)
@@ -599,7 +604,7 @@ internal class VroumGame(val endless: Boolean, val vehicle: Int, val diff: Int, 
             return
         }
         if (jumpCd > 0f) return
-        jumpT = 0f; JUMP_DUR = baseJump; jumpH = 2.3f; trickDone = false; rampJump = false; ev("jump")
+        jumpT = 0f; JUMP_DUR = baseJump; jumpH = 2.3f; trickDone = false; rampJump = false; hopWindow = 0f; ev("jump")
     }
     fun horn() { if (hornCd <= 0f) { hornCd = 1.2f; ev("horn") } }
 
@@ -607,7 +612,17 @@ internal class VroumGame(val endless: Boolean, val vehicle: Int, val diff: Int, 
     /** Accident : on garde [keep] de l'élan et la vitesse retombe d'un coup (c'est ÇA la punition, visible et ressentie). */
     private fun loseFlow(keep: Float) { flow *= keep; spd *= 0.5f + 0.5f * keep }
     private fun chain(n: Int = 1) { combo += n; comboTimer = COMBO_T; if (combo > bestCombo) bestCombo = combo }
-    private fun breakChain() { combo = if (diff == 0) combo / 2 else 0; comboTimer = if (combo > 0) COMBO_T else 0f }
+    private fun breakChain() { combo = if (diff == 0) combo / 2 else 0; comboTimer = if (combo > 0) COMBO_T else 0f; hopChain = 0 }
+    /** Passé au-dessus d'un obstacle, d'une voiture ou d'une bombe pendant un saut : points et combo de sauts. */
+    private fun jumpedOver(x: Float, z: Float) {
+        val first = !hopScored
+        hopScored = true
+        val n = hopChain + 1          // rang de ce saut dans la série
+        chain(); gainFlow(0.05f); gainBoost(0.15f)
+        addScore(20 * n, x, z, V_CYAN)
+        if (first) texts.add(VText(x, 3.2f, z, if (n > 1) "$jumpedLabel ×$n" else jumpedLabel, if (n > 1) 1.15f else 1.0f, V_CYAN, big = true))
+        ev("trick")
+    }
     private fun gainBoost(v: Float) { val was = boost; boost = min(boostSeg.toFloat(), boost + v); if (was < boostSeg && boost >= boostSeg) ev("boostFull") }
 
     fun update(dtRaw: Float) {
@@ -713,6 +728,7 @@ internal class VroumGame(val endless: Boolean, val vehicle: Int, val diff: Int, 
             if (jumping && jumpT >= JUMP_DUR) { jumpT = -1f; land() }
         }
         if (jumpCd > 0f) jumpCd -= dt
+        if (hopWindow > 0f && !jumping) { hopWindow -= dt; if (hopWindow <= 0f) hopChain = 0 }
         if (turboT > 0f) turboT -= dt
         if (superT > 0f) { superT -= dt; if (superT <= 0f) { superT = 0f; ev("boostEnd") } }
         if (shieldT > 0f) shieldT -= dt
@@ -985,7 +1001,12 @@ internal class VroumGame(val endless: Boolean, val vehicle: Int, val diff: Int, 
                 val gapZ = e.z - PLAYER_Z; val closing = sp - e.mps
                 val dangerous = e.oncoming || e.boulder || (e.heavy && !powered)
                 if (dangerous && gapZ > 2f && closing > 1f && giant == 0 && !jumping && invuln <= 0f && e.lane in cover && (gapZ - 2f) / closing < tune.nearT) e.threat = true
-                if (gapZ < -1.6f) { e.passed = true; if (e.threat && racing && !jumping) nearMiss(e) }
+                if (gapZ < -1.6f) {
+                    e.passed = true
+                    if (e.threat && racing && !jumping) nearMiss(e)
+                    // voiture survolée pendant un saut (sans l'écraser) : ça compte dans le combo de sauts
+                    else if (jumping && racing && e.lane in cover && !e.hit) jumpedOver(laneX(e.lane), e.z)
+                }
             }
         }
     }
@@ -1109,6 +1130,7 @@ internal class VroumGame(val endless: Boolean, val vehicle: Int, val diff: Int, 
                 burst(laneX(b.lane.coerceIn(0, lanes - 1)), b.z, def.r, def.g, def.b, 16); shake = max(shake, 8f); ev("bombHit")
                 val onMe = b.lane in coveredLanes() && abs(b.z - PLAYER_Z) < 3.2f
                 if (onMe && !jumping && invuln <= 0f && giant == 0 && superT <= 0f) crash(VEnemy(b.lane, b.z, 0, 0f).also { it.boulder = true })
+                else if (onMe && jumping && racing) jumpedOver(laneX(b.lane.coerceIn(0, lanes - 1)), b.z)   // sautée par-dessus
                 else if (!onMe && abs(b.z - PLAYER_Z) < 6f && abs(b.lane - lane) == 1 && racing) { chain(); gainBoost(0.12f); addScore(30, laneX(b.lane.coerceIn(0, lanes - 1)), b.z, V_PINK) }   // esquivé de près
             } else if (b.z < 0.5f) bit.remove()
         }
@@ -1242,6 +1264,7 @@ internal class VroumGame(val endless: Boolean, val vehicle: Int, val diff: Int, 
         }
         if (!found) return
         stompChain++; if (stompChain > bestStomp) bestStomp = stompChain
+        hopScored = true   // écrasé : le saut compte dans le combo de sauts
         // REBOND : il vise la prochaine voiture de la file (durée calée pour retomber dessus), sinon simple petit bond
         var next = 999f
         val spNow = mps
@@ -1260,6 +1283,10 @@ internal class VroumGame(val endless: Boolean, val vehicle: Int, val diff: Int, 
     private fun land() {
         landedT = 0.25f; shake = max(shake, 8f); invuln = max(invuln, 0.35f)
         jumpCd = if (rampJump) 0.2f else JUMP_CD
+        // saut qui a franchi ou écrasé quelque chose : le saut est rechargé tout de suite et le combo de sauts monte
+        if (hopScored) { jumpCd = 0f; hopChain++; if (hopChain > bestHop) bestHop = hopChain; hopWindow = 1.5f }
+        else hopChain = 0
+        hopScored = false
         val pound = stompChain >= 3
         stompChain = 0
         var any = false
@@ -1561,7 +1588,7 @@ internal class VroumGame(val endless: Boolean, val vehicle: Int, val diff: Int, 
             // tremplin : grand saut gratuit (plus long), sans pause derrière
             VItem.RAMP -> if (!jumping) { jumpT = 0f; JUMP_DUR = longJump * 1.05f; jumpH = 3.5f; trickDone = false; rampJump = true; flipDone = false; gainBoost(0.15f); ev("ramp") }
             VItem.HOLE, VItem.LOG -> {
-                if (airborne || jumping) { chain(); gainFlow(0.05f); gainBoost(0.15f); addScore(20, x, z, V_CYAN); texts.add(VText(x, 3.2f, z, jumpedLabel, 1.0f, V_CYAN, big = true)); ev("trick") }
+                if (airborne || jumping) jumpedOver(x, z)
                 else if (giant > 0 || superT > 0f) { burst(x, z, 0.6f, 0.4f, 0.25f, 12); ev("crush") }
                 else if (invuln <= 0f) {
                     if (shieldT > 0f) { popShield(); return }

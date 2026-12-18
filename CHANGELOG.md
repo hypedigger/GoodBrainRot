@@ -1,5 +1,8 @@
 # Nouveautés — GoodBrainRot
 
+## 4.28 — 2026-12-18
+- **Vroum — combos de sauts.** Un saut qui passe au-dessus de quelque chose (trou, bûche, voiture, bombe) ou qui écrase quelque chose recharge le saut dès l'atterrissage : on peut ressauter aussitôt. Enchaîner ces sauts fait monter un combo (« Sauté ! ×2 », « ×3 »…) qui rapporte de plus en plus de points. Un saut dans le vide, un accident ou plus d'1,5 s sans ressauter après l'atterrissage remet le combo à zéro.
+
 ## 4.27 — 2026-12-18
 - **Pads Hip-Hop et Électro : on peut glisser le doigt.** Comme au piano, glisser d'un pad à l'autre les joue tour à tour, à plusieurs doigts. Le pad sous le doigt reste allumé tant qu'on appuie.
 - **Quiz des formes : même style que les lettres et les chiffres.** Les formes sont de gros autocollants brillants au remplissage irisé, avec un contour violet et un liseré blanc, posés sur des cases pastel. Toutes ont le même remplissage : on les reconnaît à leur forme. Au toucher, elles rebondissent, un reflet les traverse et des étincelles s'en échappent.
