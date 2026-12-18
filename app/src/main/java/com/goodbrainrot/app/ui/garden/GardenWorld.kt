@@ -646,6 +646,7 @@ internal class GardenGame(val mode: GMode, val tool: GTool, val seedDay: Int, va
             val tp = topiary
             if (sl != null) sl.onTchak(c.x, c.y, c.z, r)   // « TCHAK ! » dessiné par l'interface de la Tranche
             else if (tp != null) tp.onTchak(c)
+            else if (rush != null) rush.onTchak(c)
             else texts.add(GText(c.copy(), "TCHAK !", 0.9f, 1f, 0.8f, 0.35f, big = true))
             ev("tchak")
         }
@@ -657,7 +658,9 @@ internal class GardenGame(val mode: GMode, val tool: GTool, val seedDay: Int, va
         laserX0 = first?.get(0) ?: x0; laserY0 = first?.get(1) ?: y0; laserX1 = x1; laserY1 = y1
         laser = 1f; nukeCd = if (mode == GMode.ZEN) 2.5f else 3.5f; shake = max(shake, 18f)
         val tp = topiary
+        val rs = rush
         if (tp != null) tp.onNuke()
+        else if (rs != null) rs.onNuke()
         else if (mode != GMode.SLICE) texts.add(GText(Vec3(0f, 3.4f, 0f), label("nuke", "NUCLÉAIRE !"), 1.1f, 0.5f, 1f, 0.4f, big = true))
         ev("nuke")
     }
@@ -838,183 +841,6 @@ internal class GardenGame(val mode: GMode, val tool: GTool, val seedDay: Int, va
         val sl = slice
         if (sl != null) { sl.render(r); return }   // la Tranche a son propre jardin 3D (SliceScene)
         val tp = topiary
-        if (tp != null) { tp.render(r); return }   // la Topiaire aussi (TopiaryScene)
-        when (mode) {
-            GMode.ZEN -> { r.eye = Vec3(0f, 2.7f, 10.5f); r.target = Vec3(0f, 1.75f, 0f); r.fov = 46f; r.fogStart = 30f; r.fogEnd = 120f }
-            GMode.RUSH -> { r.eye = Vec3(0f, 2.35f, 6.4f); r.target = Vec3(0f, 2.3f, 0f); r.fov = 58f; r.fogStart = 30f; r.fogEnd = 120f }
-            // zone de jeu PLEIN ÉCRAN : caméra plus haute, champ plus large, les branches montent jusqu'en haut
-            GMode.SLICE -> { r.eye = Vec3(0f, 3.6f, 8.5f); r.target = Vec3(0f, 3.1f, 0f); r.fov = 62f; r.fogStart = 40f; r.fogEnd = 140f }
-        }
-        r.fogColor[0] = 0.86f; r.fogColor[1] = 0.80f; r.fogColor[2] = 0.88f   // même teinte que le ciel : pas de bande blanche à l'horizon
-        val sh = shake * 0.004f
-        if (sh > 0f) { r.eye.x += (Random.nextFloat() - 0.5f) * sh; r.eye.y += (Random.nextFloat() - 0.5f) * sh }
-        r.setCamera()
-        r.drawSky()
-        drawSunAndClouds(r)
-        // sol
-        r.identity(); r.translate(0f, if (mode == GMode.RUSH) 0f else -0.02f, if (mode == GMode.RUSH) camZ else 0f); r.scale(160f, 1f, 160f)
-        r.draw(r.ground, "gz_grass", 1f, 1f, 1f, uvScale = 1f)
-        when (mode) {
-            GMode.ZEN -> {
-                r.identity(); r.scale(1.1f, 0.35f, 1.1f); r.draw(r.cyl, "gz_soil", 0.8f, 0.75f, 0.7f)
-                // --- jardin autour : allée de terre circulaire, barrière blanche basse en arc au fond,
-                //     massifs, cabane, brouette, banc, souche, pots, arbres variés à plusieurs distances ---
-                r.identity(); r.translate(0f, -0.03f, 0f); r.scale(3.4f, 0.035f, 3.4f); r.draw(r.cyl, "gz_soil", 0.95f, 0.9f, 0.85f)
-                fun ring(a: Float, d: Float, y: Float = 0f) = Vec3(sin(Math.toRadians(a.toDouble())).toFloat() * d, y, cos(Math.toRadians(a.toDouble())).toFloat() * d)
-                for (i in -3..3) card(r, ring(180f + i * 13f, 11.5f), "gz_fence", 2.6f, 1.05f)
-                for (i in -3..3 step 2) card(r, ring(180f + i * 13f + 6f, 10.6f), "gz_flowerbed", 2.2f, 0.85f)
-                card(r, ring(150f, 14f), "gz_shed", 4.2f, 4.2f)
-                card(r, ring(215f, 12.5f), "gz_bench", 2.2f, 1.2f)
-                card(r, ring(120f, 9f), "gz_wheelbarrow", 1.8f, 1.2f)
-                card(r, ring(245f, 8.5f), "gz_stump", 1.2f, 0.8f)
-                card(r, ring(95f, 6.5f), "gz_pot", 0.8f, 0.9f); card(r, ring(265f, 6.2f), "gz_watering", 0.8f, 0.7f); card(r, ring(60f, 7f), "gz_pot", 0.7f, 0.8f)
-                for (i in 0 until 9) { val a = i * 40f + 15f; val d = 16f + (i % 3) * 3f
-                    val big = i % 3 != 1
-                    card(r, ring(a, d), if (big) "gz_tree_a" else "gz_tree_b", if (big) 7f else 4f, if (big) 7f else 9f) }
-                for (i in 0 until 5) card(r, ring(i * 72f + 40f, 24f), "gz_tree_a", 9f, 9f)
-                // la plante : corps de feuillage dense (déjà en forme) + pousses mortes qui dépassent
-                drawBranches(r)
-                val sc = bushScale
-                for (t in tufts) {
-                    val p = worldOf(t.pos) * sc; val sz = t.size * sc
-                    r.modelBillboard(p - Vec3(0f, sz * 0.5f, 0f), sz, sz)
-                    if (t.flower) r.draw(r.card, "gz_flower${t.kind + 1}", 1f, 1f, 1f) else r.draw(r.card, "gz_leaf${t.kind + 1}", t.shade, t.shade, t.shade)
-                }
-                // arrosoir au-dessus de la plante entre deux tailles ; il s'incline quand on maintient le doigt
-                if (waterPhase >= 0f && r.hasTex("gz_watering")) {
-                    val pour = holding || fingerDown
-                    r.identity(); r.translate(1.45f, 3.05f + (if (pour) 0f else sin(elapsed * 4f) * 0.08f), 0.7f)
-                    r.rotate(if (pour) 38f else 8f, 0f, 0f, 1f); r.scale(1.15f, 1.0f, 1f); r.translate(0f, -0.5f, 0f)
-                    r.draw(r.card, "gz_watering", 1f, 1f, 1f, fog = false)
-                }
-                // papillons et oiseau
-                r.depthMask(false)
-                for (c in critters) {
-                    if (c.bird) { r.modelBillboard(c.pos, 0.9f, 0.6f); r.rotate(sin(c.t * 9f) * 15f, 0f, 0f, 1f); r.draw(r.card, "gz_bird", 1f, 1f, 1f, fog = false) }
-                    else { r.modelBillboard(c.pos, 0.28f, 0.28f); r.rotate(sin(c.t * 14f) * 35f, 0f, 1f, 0f); r.draw(r.card, "gz_butterfly", 1f, 1f, 1f) }
-                }
-                r.depthMask(true)
-            }
-            GMode.RUSH -> {
-                // grande haie FACE à la caméra (les pousses en jaillissent), arbres derrière, allée de terre devant
-                // (uvScale < 1 : grandes feuilles de buis lisibles ; à petite échelle la texture ressemblait à une pelouse)
-                r.identity(); r.translate(0f, 0f, 0f); r.scale(4.2f, 4.9f, 1f); r.draw(r.wall, "gz_hedge", 0.9f, 0.95f, 0.85f, uvScale = 0.45f)
-                r.identity(); r.translate(0f, 4.9f, -0.5f); r.rotate(-90f, 1f, 0f, 0f); r.scale(4.2f, 1f, 1f); r.draw(r.wall, "gz_hedge", 0.75f, 0.85f, 0.7f, uvScale = 0.45f)
-                r.identity(); r.translate(0f, 0.01f, 3f); r.scale(6f, 1f, 6f); r.draw(r.ground, "gz_soil", 1f, 1f, 1f, uvScale = 0.3f)
-                card(r, Vec3(-3.2f, 0f, -2.5f), "gz_tree_a", 6f, 6f); card(r, Vec3(3.4f, 0f, -3f), "gz_tree_b", 3.6f, 7.5f)
-                card(r, Vec3(-2.6f, 0f, 0.6f), "gz_flowerbed", 1.8f, 0.8f); card(r, Vec3(2.7f, 0f, 0.6f), "gz_pot", 0.7f, 0.8f)
-                drawBranches(r)
-                // le jardinier, petit, en bas à gauche, de dos face à la haie ; il donne un coup de cisaille à chaque coupe
-                val frame = if (elapsed - lastCutT < 0.22f) "gz_gardener_b" else "gz_gardener_a"
-                r.depthMask(false)
-                r.identity(); r.translate(0.95f, 0.02f, 1.6f); r.rotate(-90f, 1f, 0f, 0f); r.scale(0.55f, 0.24f, 1f); r.translate(0f, -0.5f, 0f)
-                r.draw(r.card, "gz_disc", 0f, 0f, 0f, a = 0.4f)
-                r.depthMask(true)
-                card(r, Vec3(0.95f, 0f, 1.6f), frame, 0.46f, 0.8f)
-            }
-            GMode.SLICE -> {}   // dessinée par SliceScene
-        }
-        for (d in debris) {
-            val dir = Vec3(d.dirX, d.dirY, d.dirZ).norm()
-            val half = dir * (d.len / 2f)
-            r.identity(); r.translate(d.pos.x, d.pos.y, d.pos.z); r.rotate(d.spin * 57f, 1f, 0f, 0.3f); r.translate(-d.pos.x, -d.pos.y, -d.pos.z)
-            val m = FloatArray(16); r.getModel(m)
-            r.modelSegment(d.pos - half, d.pos + half, d.r)
-            val seg = FloatArray(16); r.getModel(seg)
-            val out = FloatArray(16); android.opengl.Matrix.multiplyMM(out, 0, m, 0, seg, 0); r.setModel(out)
-            r.draw(r.cyl, "gz_bark", 1f, 1f, 1f, a = (d.life / 0.6f).coerceIn(0f, 1f))
-            if (d.leafKind >= 0) { r.modelBillboard(d.pos + half - Vec3(0f, 0.35f, 0f), 0.7f, 0.7f); r.draw(r.card, "gz_leaf${d.leafKind + 1}", 1f, 1f, 1f, a = (d.life / 0.6f).coerceIn(0f, 1f)) }
-        }
-        r.depthMask(false)
-        for (l in leaves) {
-            if (l.cr >= 0f) { r.modelBillboard(l.pos, l.size, l.size); r.draw(r.card, "gz_disc", l.cr, l.cg, l.cb, a = (l.life / 0.4f).coerceIn(0f, 1f), unlit = true); continue }
-            if (l.chip) { r.modelBillboard(l.pos, l.size, l.size); r.rotate(l.life * 400f, 0f, 0f, 1f); r.draw(r.box, "gz_bark", 1f, 0.9f, 0.7f, a = (l.life / 0.4f).coerceIn(0f, 1f)) }
-            else { r.modelBillboard(l.pos, l.size, l.size); r.rotate(l.life * 200f, 0f, 0f, 1f); r.draw(r.card, "gz_leaf${(l.kind % 2) + 1}", 1f, 1f, 1f, a = (l.life / 0.8f).coerceIn(0f, 1f)) }
-        }
-        for (b in bees) { val bs = if (mode == GMode.RUSH) 0.32f else 0.6f; r.modelBillboard(b.pos, bs, bs); r.draw(r.card, "gz_bee", 1f, 1f, 1f) }
-        r.depthMask(true)
-        drawToolCursor(r)
-        // projection des textes flottants
-        for (t in texts) { if (r.project(t.pos, proj2)) { t.sx = proj2[0]; t.sy = proj2[1] } }
-    }
-
-    private fun card(r: GardenRenderer, p: Vec3, tex: String, w: Float, h: Float) {
-        if (!r.hasTex(tex)) return
-        r.modelBillboard(p, w, h); r.draw(r.card, tex, 1f, 1f, 1f)
-    }
-
-    private fun drawSunAndClouds(r: GardenRenderer) {
-        r.depthMask(false)
-        val e = r.eye
-        // soleil doux + nuages qui dérivent lentement, loin devant la caméra
-        val fwd = (r.target - e).norm()
-        val side = Vec3(fwd.z, 0f, -fwd.x)
-        val sunP = e + fwd * 200f + side * 55f + Vec3(0f, 62f, 0f)
-        // (la carte part de son pied : on abaisse la position de la moitié de la hauteur, pas de translate après scale)
-        r.modelBillboard(sunP - Vec3(0f, 19f, 0f), 38f, 38f); r.draw(r.card, "gz_disc", 1f, 0.97f, 0.78f, a = 0.95f, fog = false, unlit = true)
-        r.modelBillboard(sunP - Vec3(0f, 30f, 0f), 60f, 60f); r.draw(r.card, "gz_disc", 1f, 0.95f, 0.75f, a = 0.14f, fog = false, unlit = true)
-        for (i in 0 until 7) {
-            val drift = (elapsed * 0.7f + i * 41f) % 240f - 120f
-            val h = 20f + (i % 2) * 6f
-            val p = e + fwd * (170f + (i % 2) * 25f) + side * drift + Vec3(0f, 40f + (i % 3) * 14f - h / 2f, 0f)
-            r.modelBillboard(p, 44f + (i % 3) * 14f, h); r.draw(r.card, "gz_cloud", 1f, 1f, 1f, a = 0.9f, fog = false, unlit = true)
-        }
-        r.depthMask(true)
-    }
-
-    private fun drawBranches(r: GardenRenderer) {
-        val sc = if (mode == GMode.ZEN) bushScale else 1f
-        for (b in branches) {
-            if (!b.alive && b.parent == null) continue
-            if (mode == GMode.RUSH && (b.b - b.a).len() < 0.02f) continue
-            val a = worldOf(b.a) * sc; val bb = worldOf(b.b) * sc
-            r.modelSegment(a, bb, b.r * sc)
-            val dead = mode == GMode.ZEN && b.outside && b.alive
-            if (b.gold && b.alive) r.draw(r.cyl, "gz_bark", 1.5f, 1.2f, 0.35f)
-            else if (dead) r.draw(r.cyl, "gz_bark", 0.85f, 0.72f, 0.6f)
-            else r.draw(r.cyl, "gz_bark", if (b.alive) 1f else 0.9f, if (b.alive) 1f else 0.8f, if (b.alive) 1f else 0.7f)
-            if (!b.alive) { r.modelBillboard(bb - Vec3(0f, b.r * 1.1f, 0f), b.r * 2.2f, b.r * 2.2f); r.draw(r.card, "gz_rings", 1f, 1f, 1f); continue }
-            if (b.leafKind >= 0 || b.flower || b.nest) {
-                val tex = when { b.nest -> "gz_nest"; b.gold -> "gz_flower2"; b.flower -> "gz_flower${(b.leafKind % 2) + 1}"; else -> "gz_leaf${(b.leafKind % 2) + 1}" }
-                val sz = (if (b.nest) 0.7f else b.leafSize) * sc
-                if (b.gold) {
-                    // pousse dorée : halo qui pulse derrière la touffe
-                    r.depthMask(false)
-                    r.modelBillboard(bb - Vec3(0f, sz * 0.95f, 0f), sz * 1.9f, sz * 1.9f); r.draw(r.card, "gz_disc", 1f, 0.85f, 0.3f, a = 0.45f + 0.25f * sin(elapsed * 9f), unlit = true)
-                    r.depthMask(true)
-                }
-                r.modelBillboard(bb - Vec3(0f, sz * 0.45f, 0f), sz, sz)
-                // topiaire : les branches mortes ont un feuillage ORANGE/brun bien distinct du vert
-                if (mode == GMode.ZEN && b.outside) r.draw(r.card, tex, 1.45f, 0.62f, 0.12f)
-                else if (b.gold) r.draw(r.card, tex, 1.35f, 1.15f, 0.45f)
-                else r.draw(r.card, tex, 1f, 1f, 1f)
-            }
-        }
-    }
-
-    /** L'outil suit le doigt (projeté à ~3 m devant la caméra). */
-    private fun drawToolCursor(r: GardenRenderer) {
-        if (fingerX < 0f) return
-        val dir = r.unproject(fingerX, fingerY)
-        val p = r.eye + dir * 3.2f
-        val t = tool
-        val s = 0.18f + t.tier * 0.05f
-        val open = if (fingerDown) 0.15f else 0.55f
-        r.depthMask(false)
-        if (!t.electric) {
-            for (side in listOf(-1f, 1f)) {
-                r.identity(); r.translate(p.x, p.y, p.z); r.rotate(side * open * 40f, 0f, 0f, 1f); r.translate(0f, s * 1.2f, 0f); r.scale(s * 0.22f, s * 2.4f, s * 0.08f)
-                r.draw(r.box, "gz_metal", 0.95f, 0.95f, 1f, fog = false)
-                r.identity(); r.translate(p.x, p.y, p.z); r.rotate(side * open * 40f, 0f, 0f, 1f); r.translate(0f, -s * 0.9f, 0f); r.scale(s * 0.4f, s * 1.6f, s * 0.3f)
-                r.draw(r.box, null, t.r, t.g, t.b, fog = false)
-            }
-        } else {
-            val vib = if (fingerDown) sin(elapsed * 90f) * 0.03f else 0f
-            r.identity(); r.translate(p.x, p.y - s * 0.6f, p.z); r.scale(s * 1.2f, s * 1.0f, s * 0.8f); r.draw(r.box, null, t.r, t.g, t.b, fog = false)
-            r.identity(); r.translate(p.x + vib, p.y + s * 1.0f, p.z); r.scale(s * 0.35f, s * 2.6f, s * 0.12f); r.draw(r.box, "gz_metal", 0.9f, 0.9f, 0.95f, fog = false)
-            if (t.tier >= 3) { r.identity(); r.translate(p.x, p.y + s * 1.0f, p.z); r.scale(s * 1.6f, s * 3.2f, s * 1.6f)
-                r.draw(r.sph, null, if (t.tier == 5) 0.4f else 0.5f, 1f, if (t.tier == 5) 0.3f else 1f, a = if (fingerDown) 0.35f else 0.15f, fog = false, unlit = true) }
-        }
-        r.depthMask(true)
+        topiary?.render(r)   // la Topiaire aussi (TopiaryScene)
     }
 }
