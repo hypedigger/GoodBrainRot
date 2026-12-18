@@ -89,6 +89,11 @@ internal class GText(val pos: Vec3, val text: String, var life: Float, val r: Fl
 /** [easy] (Tranche) : tout se coupe et rapporte, même les abeilles et les nids ; sinon mode classique : 3 vies, une abeille = une vie. */
 internal class GardenGame(val mode: GMode, val tool: GTool, val seedDay: Int, val labels: Map<String, String> = emptyMap(), val easy: Boolean = false) {
     var lives = 3
+    /** Scène 3D d'un mode refait sur le modèle de la Tranche (Topiaire, Rush) ; elle s'inscrit ici dans son init.
+     *  (déclaré AVANT les scènes : un initialiseur placé après les écraserait) */
+    var stage: ZenScene? = null
+    /** Vrai quand la scène dessine elle-même la traînée de lame (l'interface Compose ne la dessine alors pas). */
+    val glTrail: Boolean get() = mode == GMode.SLICE || stage != null
     val DURATION = if (mode == GMode.RUSH) 180f else 60f   // Topiaire et Tranche : 1 minute (au-delà on s'ennuie)
     var timeLeft = DURATION
     var elapsed = 0f
@@ -359,6 +364,8 @@ internal class GardenGame(val mode: GMode, val tool: GTool, val seedDay: Int, va
         // Tranche : le temps ne court qu'une fois le jardin 3D prêt (maillages et textures calculés en arrière-plan)
         val sl = slice
         if (sl != null && !sl.ready) return
+        val stg = stage
+        if (stg != null && !stg.ready) return
         if (over) {
             // Rush : la partie est finie mais les feuilles finissent de tomber et les souches de rentrer (le jardinier fête ça)
             val sc = rush
@@ -516,6 +523,7 @@ internal class GardenGame(val mode: GMode, val tool: GTool, val seedDay: Int, va
         while (true) {
             val pt = swipe.poll() ?: break
             slice?.trailPoint(pt[0], pt[1], pt[2] >= 0.5f)
+            stage?.trailPoint(pt[0], pt[1], pt[2] >= 0.5f)
             if (pt[2] < 0.5f) {
                 // fin d'un geste : en Topiaire, un vrai coup de cisaille dans le vide fait baisser la précision
                 if (mode == GMode.ZEN && strokeHits == 0 && strokeLen > r.viewW * 0.12f && waterPhase < 0f && nextBushT < 0f && bushScale >= 1f) wasted++

@@ -220,7 +220,7 @@ internal class SliceAssets {
     }
 
     /** Fleur (repère : face vers +y) : cinq pétales creusés, roses au cœur et blancs au bord, étamines dorées. */
-    private fun flower(b: MB, rad: Float, variant: Int) {
+    internal fun flower(b: MB, rad: Float, variant: Int) {
         val inner = if (variant % 2 == 0) floatArrayOf(1.0f, 0.55f, 0.70f) else floatArrayOf(1.0f, 0.70f, 0.80f)
         for (pI in 0 until 5) {
             b.push(); b.rotate(pI * 72f, 0f, 1f, 0f)
@@ -627,7 +627,7 @@ internal class SliceAssets {
     }
 
     /** Cartes de feuillage posées sur une boule (la normale de la boule éclaire la carte : volume, pas une carte plate). */
-    private fun foliageCards(cb: MB, cx: Float, cy: Float, cz: Float, rx: Float, ry: Float, rz: Float, n: Int, s0: Float, s1: Float, seed: Int,
+    internal fun foliageCards(cb: MB, cx: Float, cy: Float, cz: Float, rx: Float, ry: Float, rz: Float, n: Int, s0: Float, s1: Float, seed: Int,
                              tint: FloatArray, jitter: Float, flatBottom: Float = -0.3f) {
         val rnd = Random(seed)
         for (k in 0 until n) {
@@ -656,7 +656,7 @@ internal class SliceAssets {
     }
 
     /** Érable japonais : tronc tortueux, charpentières, couronne étagée en coussins rouges / orangés. */
-    private fun maple(wb: MB, bb: MB, cb: MB, x: Float, z: Float, sc: Float, dark: FloatArray, bright: FloatArray, seed: Int) {
+    internal fun maple(wb: MB, bb: MB, cb: MB, x: Float, z: Float, sc: Float, dark: FloatArray, bright: FloatArray, seed: Int) {
         val rnd = Random(seed)
         val bark = { t: Float -> wb.col(0.40f - 0.06f * t, 0.30f - 0.05f * t, 0.24f - 0.04f * t, 0.8f + 0.2f * t) }
         val tx = x + 0.35f * sc; val ty = 2.6f * sc; val tz = z + 0.1f
@@ -679,7 +679,7 @@ internal class SliceAssets {
     }
 
     /** Ginkgo doré : couronne conique, au fond, au centre (le point lumineux du décor). */
-    private fun ginkgo(wb: MB, bb: MB, cb: MB, x: Float, z: Float) {
+    internal fun ginkgo(wb: MB, bb: MB, cb: MB, x: Float, z: Float) {
         val rnd = Random(77)
         wb.tube(x, -0.2f, z, x + 0.2f, 9.5f, z, 0.5f, 0.16f, 8, rows = 5, color = { t -> wb.col(0.36f, 0.30f, 0.26f, 0.8f + 0.2f * t) })
         for (k in 0 until 16) {
@@ -695,7 +695,7 @@ internal class SliceAssets {
     }
 
     /** Pin taillé en nuages (niwaki) : tronc sinueux, plateaux d'aiguilles aplatis. */
-    private fun pine(wb: MB, bb: MB, nb: MB, x: Float, z: Float) {
+    internal fun pine(wb: MB, bb: MB, nb: MB, x: Float, z: Float) {
         val rnd = Random(91)
         val bark = { t: Float -> wb.col(0.34f, 0.26f, 0.22f, 0.8f + 0.2f * t) }
         wb.tube(x, -0.2f, z, x + 1.2f, 3.2f, z + 0.3f, 0.36f, 0.22f, 8, rows = 6, bendX = -1.2f, color = bark)
@@ -712,7 +712,7 @@ internal class SliceAssets {
     }
 
     /** Lanterne de pierre (tōrō) : socle, fût, plateau, foyer éclairé de l'intérieur, toit relevé, joyau. */
-    private fun lantern(b: MB, x: Float, z: Float) {
+    internal fun lantern(b: MB, x: Float, z: Float) {
         b.push(); b.translate(x, 0f, z); b.rotate(18f, 0f, 1f, 0f)
         val st = { k: Float -> b.col(0.74f * k, 0.72f * k, 0.68f * k, 1f) }
         st(0.9f); b.lathe(floatArrayOf(0f, 0f, 0.22f, 0.26f, 0.26f), floatArrayOf(0f, 0.52f, 0.50f, 0.44f, 0f), 6)

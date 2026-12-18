@@ -502,7 +502,7 @@ private fun SwipeLayer(g: GardenGame, glView: GardenGlView, tick: Int) {
         @Suppress("UNUSED_EXPRESSION") tick; @Suppress("UNUSED_EXPRESSION") ver
         Canvas(Modifier.fillMaxSize()) {
             // (la Tranche dessine sa lame et son voile rouge dans la scène 3D / son interface)
-            val slice = g.mode == GMode.SLICE
+            val slice = g.glTrail
             if (pts.size >= 2 && !slice) {
                 val p = Path(); p.moveTo(pts[0].x, pts[0].y); for (i in 1 until pts.size) p.lineTo(pts[i].x, pts[i].y)
                 drawPath(p, if (g.tool.id == 15) Color(0xFF7CFF6B).copy(alpha = 0.22f) else Color.White.copy(alpha = 0.35f), style = Stroke(width = size.width * g.tool.band * 2f, cap = StrokeCap.Round, join = StrokeJoin.Round))
