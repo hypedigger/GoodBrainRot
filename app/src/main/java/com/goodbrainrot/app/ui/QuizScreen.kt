@@ -3,6 +3,7 @@
 package com.goodbrainrot.app.ui
 
 import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
@@ -539,7 +540,7 @@ fun QuizScreen(type: QuizType, onBack: () -> Unit) {
 
             if (review) Text(stringResource(R.string.quiz_review_hint), fontSize = 13.sp, color = InkColor.copy(alpha = 0.7f),
                 modifier = Modifier.align(Alignment.CenterHorizontally).padding(bottom = 4.dp))
-            QuizPrompt(type, round, modifier = Modifier.fillMaxWidth())
+            QuizPrompt(type, round, solved, modifier = Modifier.fillMaxWidth())
 
             // Grille qui TIENT dans l'écran, centrée : on choisit le nombre de colonnes qui donne
             // les plus grandes cases possible pour le nombre de propositions (jamais de défilement).
@@ -766,21 +767,48 @@ private fun LevelUpOverlay(level: Int, onDone: () -> Unit) {
 // ---------------------------------------------------------------------------
 
 @Composable
-private fun QuizPrompt(type: QuizType, round: Round, modifier: Modifier = Modifier) {
+private fun QuizPrompt(type: QuizType, round: Round, solved: Boolean, modifier: Modifier = Modifier) {
     val context = LocalContext.current
     when (type) {
         QuizType.COUNT -> Box(modifier = modifier.height(96.dp), contentAlignment = Alignment.Center) {
             val iconRes = round.promptIconRes
             if (iconRes != 0) {
                 // Rangées d'icônes IA (max 5 par ligne)
+                // Bonne réponse : les icônes sautent une à une, comme si on les comptait du doigt,
+                // puis toutes ensemble pour fêter ça.
+                val n = round.promptCount
+                val hop = remember(round) { List(n) { Animatable(0f) } }
+                LaunchedEffect(round, solved) {
+                    if (!solved) return@LaunchedEffect
+                    val stepMs = (900L / n.coerceAtLeast(1)).coerceAtMost(140L)
+                    for (i in 0 until n) {
+                        launch {
+                            delay(stepMs * i)
+                            hop[i].snapTo(0f)
+                            hop[i].animateTo(1f, tween(170, easing = FastOutSlowInEasing))
+                            hop[i].animateTo(0f, spring(dampingRatio = 0.35f, stiffness = 420f))
+                        }
+                    }
+                    delay(stepMs * n + 260)
+                    for (i in 0 until n) launch {
+                        hop[i].animateTo(0.55f, tween(120))
+                        hop[i].animateTo(0f, spring(dampingRatio = 0.3f, stiffness = 380f))
+                    }
+                }
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                    (1..round.promptCount).chunked(5).forEach { chunk ->
+                    (0 until n).chunked(5).forEach { chunk ->
                         Row {
-                            chunk.forEach { _ ->
+                            chunk.forEach { i ->
                                 androidx.compose.foundation.Image(
                                     painter = androidx.compose.ui.res.painterResource(iconRes),
                                     contentDescription = null,
-                                    modifier = Modifier.padding(2.dp).size(40.dp)
+                                    modifier = Modifier.padding(2.dp).size(40.dp).graphicsLayer {
+                                        val h = hop[i].value
+                                        translationY = -16.dp.toPx() * h
+                                        val sc = 1f + 0.28f * h
+                                        scaleX = sc; scaleY = sc
+                                        rotationZ = (if (i % 2 == 0) 10f else -10f) * h
+                                    }
                                 )
                             }
                         }
