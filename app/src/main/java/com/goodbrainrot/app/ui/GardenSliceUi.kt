@@ -265,7 +265,12 @@ internal fun SliceOverlay(g: GardenGame) {
 
             drawIntoCanvas { c ->
                 val nc = c.nativeCanvas
-                // ---- points posés à l'endroit de la coupe : ils jaillissent, montent et s'effacent
+                // ---- points posés à l'endroit de la coupe : ils jaillissent, montent et s'effacent.
+                // Zone occupée par les bandeaux (combo à 30 %, nucléaire à 20 %) : les points qui y
+                // tomberaient passent juste en dessous, pour ne jamais être recouverts.
+                val bandOn = ui.bAge >= 0f || ui.nAge >= 0f
+                val bandTop = (if (ui.nAge >= 0f) h * 0.20f - 52f * dp else h * 0.30f - 50f * dp)
+                val bandBot = if (ui.bAge >= 0f) h * 0.30f + 30f * dp else h * 0.20f + 26f * dp
                 for (i in 0 until ui.wN) {
                     val age = ui.wAge[i]
                     if (age < 0f) continue
@@ -274,7 +279,8 @@ internal fun SliceOverlay(g: GardenGame) {
                     ui.fill.textSize = ts
                     val half = ui.fill.measureText(label) / 2f + 8f * dp
                     val x = if (half * 2f < w) ui.wX[i].coerceIn(half, w - half) else w / 2f
-                    val y = (ui.wY[i] - 30f * dp - age * 52f * dp).coerceIn(104f * dp, h - 90f * dp)
+                    var y = (ui.wY[i] - 30f * dp - age * 52f * dp).coerceIn(104f * dp, h - 90f * dp)
+                    if (bandOn && y > bandTop && y < bandBot + ts) y = bandBot + ts
                     val pop = slElastic(age / 0.26f)
                     val a = ((1.0f - age) / 0.25f).coerceIn(0f, 1f)
                     nc.save(); nc.translate(x, y); nc.scale(pop, pop); nc.rotate(ui.wTilt[i] * 0.5f - 3f)
