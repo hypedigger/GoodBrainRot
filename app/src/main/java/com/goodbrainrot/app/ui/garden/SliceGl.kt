@@ -210,7 +210,8 @@ vec3 fogMix(vec3 c, vec3 wp) {
     float f = 1.0 - exp(-max(dist - uFogK.y, 0.0) * uFogK.x);
     float s = max(dot(d / max(dist, 0.001), uSunDir), 0.0);
     s = s * s; s = s * s;
-    return mix(c, mix(uHaze, uHazeSun, s), clamp(f, 0.0, 1.0));
+    // (plafonnée : les montagnes du fond gardent une silhouette dans la brume)
+    return mix(c, mix(uHaze, uHazeSun, s), clamp(f, 0.0, 0.9));
 }
 vec3 light(vec3 base, vec3 n, vec3 wp, float ao, vec4 mat, float transl) {
     vec3 v = normalize(uEye - wp);
@@ -407,9 +408,10 @@ void main() {
         mat = vec4(60.0, 0.24, 0.55, 0.3); sss = 0.40;
     } else if (uKind < 7.5) {
         // fraise : bord rouge, cœur pâle, nervures blanches qui rayonnent
-        col = mix(vec3(1.0, 0.86, 0.84), vec3(0.90, 0.10, 0.13), smoothstep(0.25, 0.85, rd));
+        col = mix(vec3(0.97, 0.66, 0.64), vec3(0.88, 0.10, 0.14), smoothstep(0.2, 0.8, rd));
+        col = mix(vec3(1.0, 0.86, 0.82), col, smoothstep(0.05, 0.22, rd));
         float st = sin(ang * 16.0 + n2(vec2(ang * 3.0, rd * 5.0)) * 3.0);
-        col = mix(col, vec3(1.0, 0.82, 0.82), smoothstep(0.85, 1.0, st) * smoothstep(0.25, 0.5, rd) * (1.0 - smoothstep(0.7, 0.85, rd)) * 0.7);
+        col = mix(col, vec3(1.0, 0.78, 0.76), smoothstep(0.85, 1.0, st) * smoothstep(0.25, 0.5, rd) * (1.0 - smoothstep(0.7, 0.85, rd)) * 0.6);
         col *= 0.9 + 0.12 * n2(vQ * 60.0);
         col = mix(col, vec3(0.80, 0.05, 0.08), smoothstep(0.93, 0.96, rd));
         mat = vec4(60.0, 0.24, 0.55, 0.3); sss = 0.45;

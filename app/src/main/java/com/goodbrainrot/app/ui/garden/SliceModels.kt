@@ -600,7 +600,7 @@ internal class SliceAssets {
                 val h = groundH(x, z); val s = 2.2f + rnd.nextFloat() * 2.8f
                 val tone = 0.75f + rnd.nextFloat() * 0.3f
                 val autumn = rnd.nextFloat() < 0.35f
-                b.blob(x, h + s * 0.9f, z, s, s * (1.1f + rnd.nextFloat() * 0.6f), s, 1000 + q, 0.2f, 5, 8) { _, ny, _, _ ->
+                b.blob(x, h + s * 0.9f, z, s, s * (1.1f + rnd.nextFloat() * 0.6f), s, 1000 + q, 0.16f, 8, 12) { _, ny, _, _ ->
                     if (autumn) b.col(0.62f * tone, 0.30f * tone, 0.12f * tone, 0.6f + 0.4f * sstep(-0.5f, 0.6f, ny))
                     else b.col(0.20f * tone, 0.32f * tone, 0.18f * tone, 0.6f + 0.4f * sstep(-0.5f, 0.6f, ny)) }
             }
@@ -635,12 +635,15 @@ internal class SliceAssets {
             do { dx = rnd.nextFloat() * 2f - 1f; dy = rnd.nextFloat() * 2f - 1f; dz = rnd.nextFloat() * 2f - 1f } while (dx * dx + dy * dy + dz * dz > 1f || dx * dx + dy * dy + dz * dz < 0.05f)
             val l = sqrt(dx * dx + dy * dy + dz * dz); dx /= l; dy /= l; dz /= l
             if (dy < flatBottom) dy = flatBottom + (dy - flatBottom) * 0.2f
-            val d = 0.92f + rnd.nextFloat() * 0.16f
+            val d = 0.96f + rnd.nextFloat() * 0.24f
             val px = cx + dx * rx * d; val py = cy + dy * ry * d; val pz = cz + dz * rz * d
-            // carte tangente à la boule, tournée au hasard
-            var tx = -dz; var ty = 0f; var tz = dx
+            // carte presque tangente à la boule mais tournée vers la caméra (au bord de la silhouette, une carte
+            // tangente serait vue par la tranche : ainsi le contour de la couronne est fait de feuilles)
+            var fx = dx; var fy = dy + 0.2f; var fz = dz + 0.9f
+            val fl = sqrt(fx * fx + fy * fy + fz * fz); fx /= fl; fy /= fl; fz /= fl
+            var tx = -fz; var ty = 0f; var tz = fx
             var tl = sqrt(tx * tx + tz * tz); if (tl < 1e-3f) { tx = 1f; tz = 0f; tl = 1f }; tx /= tl; tz /= tl
-            val ux = dy * tz - dz * ty; val uy = dz * tx - dx * tz; val uz = dx * ty - dy * tx
+            val ux = fy * tz - fz * ty; val uy = fz * tx - fx * tz; val uz = fx * ty - fy * tx
             val a = rnd.nextFloat() * TAU; val ca = cos(a); val sa = sin(a)
             val ax = tx * ca + ux * sa; val ay = ty * ca + uy * sa; val azz = tz * ca + uz * sa
             val bx = -tx * sa + ux * ca; val by = -ty * sa + uy * ca; val bz = -tz * sa + uz * ca
@@ -667,11 +670,11 @@ internal class SliceAssets {
             if (k < 7) wb.tube(tx, ty, tz, bx * 0.8f + tx * 0.2f, by - 0.4f * sc, bz * 0.8f + tz * 0.2f, 0.13f * sc, 0.05f * sc, 6, rows = 4, bendX = 0f, bendZ = 0f, color = bark)
             val rx = (1.3f + rnd.nextFloat() * 0.8f) * sc; val ry = (0.75f + rnd.nextFloat() * 0.4f) * sc; val rz = (1.1f + rnd.nextFloat() * 0.6f) * sc
             val hk = ((by - crownY) / (2.2f * sc) + 0.5f).coerceIn(0f, 1f)
-            bb.blob(bx, by, bz, rx, ry, rz, seed * 50 + k, 0.22f, 7, 11) { _, ny, _, n ->
+            bb.blob(bx, by, bz, rx * 0.86f, ry * 0.86f, rz * 0.86f, seed * 50 + k, 0.22f, 7, 11) { _, ny, _, n ->
                 val t = (0.5f + 0.5f * ny) * 0.6f + hk * 0.4f
                 bb.col(mixf(dark[0], bright[0], t) * (0.85f + 0.3f * n), mixf(dark[1], bright[1], t) * (0.85f + 0.3f * n), mixf(dark[2], bright[2], t), 0.45f + 0.55f * sstep(-0.7f, 0.6f, ny)) }
             val tint = floatArrayOf(mixf(dark[0], bright[0], 0.6f + hk * 0.3f) * 1.1f, mixf(dark[1], bright[1], 0.6f + hk * 0.3f) * 1.1f, mixf(dark[2], bright[2], 0.6f) * 1.1f)
-            foliageCards(cb, bx, by, bz, rx, ry, rz, 26, 0.45f * sc, 0.75f * sc, seed * 70 + k, tint, 0.2f)
+            foliageCards(cb, bx, by, bz, rx, ry, rz, 34, 0.5f * sc, 0.85f * sc, seed * 70 + k, tint, 0.2f)
         }
     }
 
@@ -685,7 +688,7 @@ internal class SliceAssets {
             val a = rnd.nextFloat() * TAU
             val bx = x + cos(a) * spread * 0.55f; val bz = z + sin(a) * spread * 0.45f
             val r = (1.8f + rnd.nextFloat() * 0.8f) * (1f - t * 0.5f)
-            bb.blob(bx, y, bz, r, r * 0.7f, r * 0.85f, 1100 + k, 0.22f, 7, 10) { _, ny, _, n ->
+            bb.blob(bx, y, bz, r * 0.86f, r * 0.6f, r * 0.73f, 1100 + k, 0.22f, 7, 10) { _, ny, _, n ->
                 bb.col(0.95f * (0.8f + 0.3f * n), 0.62f + 0.18f * ny, 0.12f, 0.45f + 0.55f * sstep(-0.7f, 0.6f, ny)) }
             foliageCards(cb, bx, y, bz, r, r * 0.7f, r * 0.85f, 22, 0.55f, 0.85f, 1200 + k, floatArrayOf(1.12f, 0.86f, 0.22f), 0.15f)
         }

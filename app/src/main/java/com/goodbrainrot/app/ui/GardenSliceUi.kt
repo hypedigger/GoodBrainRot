@@ -88,6 +88,8 @@ private class SlUi(typeface: Typeface) {
     val wText = arrayOfNulls<String>(wN); val wTilt = FloatArray(wN)
     // bandeau central (combo, nucléaire)
     var bAge = -1f; var bText = ""; var bCol = 0; var bSize = 40f
+    // bandeau du laser nucléaire (à part : le combo qu'il déclenche aussitôt ne doit pas l'effacer)
+    var nAge = -1f
     // cœurs (Classique) : l'éclat du cœur perdu
     var shownLives = 3; var breakT = -1f; var breakIdx = 0
     var shown = 0f; var lastScore = 0; var shownInt = 0; var scoreText = "0"
@@ -175,8 +177,12 @@ internal fun SliceOverlay(g: GardenGame) {
                         ui.comboPop.v += 8f
                     }
                     SliceScene.UI_TCHAK -> if (ok) ui.word("TCHAK !", x, y, 0xFFFFB347.toInt(), 34f * dp)
-                    SliceScene.UI_NUKE -> ui.banner(sNuke, 0xFF9CFF6B.toInt(), 44f * dp)
-                    SliceScene.UI_END -> { ui.endT = 0f; ui.endNoLives = v == 1 }
+                    SliceScene.UI_NUKE -> ui.nAge = 0f
+                    SliceScene.UI_END -> {
+                        // le bandeau de fin prend toute la place : combo, laser et points en cours s'effacent
+                        ui.endT = 0f; ui.endNoLives = v == 1; ui.bAge = -1f; ui.nAge = -1f
+                        for (i in 0 until ui.wN) if (ui.wAge[i] >= 0f) ui.wAge[i] = max(ui.wAge[i], 0.75f)
+                    }
                 }
             }
             val m = g.mult
@@ -187,6 +193,7 @@ internal fun SliceOverlay(g: GardenGame) {
             // voile de chargement : le temps que le jardin 3D soit calculé (~1-2 s), puis il s'efface
             if (g.slice?.ready == true) ui.veil = max(0f, ui.veil - dt / 0.45f)
             if (ui.bAge >= 0f) { ui.bAge += dt; if (ui.bAge > 1.5f) ui.bAge = -1f }
+            if (ui.nAge >= 0f) { ui.nAge += dt; if (ui.nAge > 1.6f) ui.nAge = -1f }
             for (i in 0 until ui.wN) if (ui.wAge[i] >= 0f) { ui.wAge[i] += dt; if (ui.wAge[i] > 1.0f) ui.wAge[i] = -1f }
             for (i in 0 until ui.cN) {
                 if (ui.cT[i] <= -1f) continue
@@ -290,6 +297,19 @@ internal fun SliceOverlay(g: GardenGame) {
                     drawBigText(ui, nc, ui.bText, ts, ui.bCol, a)
                     nc.restore()
                 }
+                // ---- « NUCLÉAIRE ! » au-dessus du bandeau de combo
+                if (ui.nAge >= 0f) {
+                    val age = ui.nAge
+                    var ts = 46f * dp
+                    ui.fill.textSize = ts
+                    val tw = ui.fill.measureText(sNuke)
+                    if (tw > w - 36f * dp) ts *= (w - 36f * dp) / tw
+                    val pop = slElastic(age / 0.35f)
+                    val a = ((1.6f - age) / 0.3f).coerceIn(0f, 1f)
+                    nc.save(); nc.translate(w / 2f + sin(age * 60f) * 4f * dp * (1f - min(1f, age * 2f)), h * 0.20f); nc.scale(pop, pop); nc.rotate(3f)
+                    drawBigText(ui, nc, sNuke, ts, 0xFF9CFF6B.toInt(), a)
+                    nc.restore()
+                }
                 // ---- titre d'ouverture « Tranche ! »
                 val el = g.elapsed
                 if (!g.over && el < 1.7f && (g.slice?.ready == true)) {
@@ -362,7 +382,7 @@ private fun DrawScope.slHeart(ui: SlUi, cx: Float, cy: Float, s: Float, fillC: C
     }
     if (half >= 0) {
         if (half > 0) { ui.pth.moveTo(cx, cy - 0.5f * s); ui.pth.lineTo(cx + 0.12f * s, cy - 0.1f * s); ui.pth.lineTo(cx - 0.1f * s, cy + 0.25f * s); ui.pth.lineTo(cx + 0.05f * s, cy + 0.6f * s); ui.pth.lineTo(cx, cy + 0.95f * s) }
-        else ui.pth.moveTo(cx, cy - 0.5f * s)
+        // (cœur entier : on poursuit le même contour, sans fêlure au milieu)
         ui.pth.cubicTo(cx + 0.2f * s, cy - 1.05f * s, cx + 0.95f * s, cy - 0.95f * s, cx + 1.0f * s, cy - 0.35f * s)
         ui.pth.cubicTo(cx + 1.05f * s, cy + 0.1f * s, cx + 0.55f * s, cy + 0.5f * s, cx, cy + 0.95f * s)
         ui.pth.close()
