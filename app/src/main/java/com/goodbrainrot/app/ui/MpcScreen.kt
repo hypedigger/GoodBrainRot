@@ -14,6 +14,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
@@ -22,6 +23,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.scale
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.changedToDown
@@ -129,12 +131,61 @@ fun MpcScreen(kit: String, onBack: () -> Unit) {
                 )
             }
         }
-        // Grille de pads (5 rangées de 4) qui remplit la hauteur restante
+        // Un pad sous chaque doigt : nombre de doigts posés sur chaque pad (allume le pad)
+        val held = remember(kit) { mutableStateListOf<Int>().apply { repeat(pads.size) { add(0) } } }
+        val hit: (Int) -> Unit = { idx ->
+            if (kitReady.value) {
+                Haptics.tap(context)
+                // premier fichier du kit disponible, sinon synthèse : jamais de pad muet
+                if (pads[idx].files.none { SampleEngine.play(folder, it) }) SoundEngine.playDrum(pads[idx].kind)
+            }
+        }
+        val currentHit by rememberUpdatedState(hit)
+        val rows = pads.size / 4
+        // Grille de pads (5 rangées de 4) qui remplit la hauteur restante.
+        // Les doigts sont suivis sur toute la grille, comme au piano : poser un doigt joue le pad,
+        // glisser sur un autre pad le joue à son tour ; plusieurs doigts à la fois.
         Column(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(8.dp)
-                .graphicsLayer { alpha = if (loading) 0.4f else 1f },
+                .graphicsLayer { alpha = if (loading) 0.4f else 1f }
+                .pointerInput(kit) {
+                    val gap = 8.dp.toPx()
+                    fun padAt(p: Offset): Int {
+                        val cw = (size.width - gap * 3) / 4f
+                        val ch = (size.height - gap * (rows - 1)) / rows
+                        if (p.x < 0f || p.y < 0f || p.x >= size.width || p.y >= size.height) return -1
+                        val col = (p.x / (cw + gap)).toInt().coerceIn(0, 3)
+                        val row = (p.y / (ch + gap)).toInt().coerceIn(0, rows - 1)
+                        // dans l'espace entre deux pads : on reste sur le pad courant (pas de son)
+                        if (p.x - col * (cw + gap) > cw || p.y - row * (ch + gap) > ch) return -2
+                        return row * 4 + col
+                    }
+                    val onPad = HashMap<Long, Int>()
+                    awaitPointerEventScope {
+                        while (true) {
+                            val event = awaitPointerEvent()
+                            for (change in event.changes) {
+                                val id = change.id.value
+                                val before = onPad[id] ?: -1
+                                if (!change.pressed) {
+                                    if (before >= 0) held[before] = (held[before] - 1).coerceAtLeast(0)
+                                    onPad.remove(id)
+                                    continue
+                                }
+                                val at = padAt(change.position)
+                                if (at == -2) continue                    // dans un interstice
+                                if (change.changedToDown() || at != before) {
+                                    if (before >= 0) held[before] = (held[before] - 1).coerceAtLeast(0)
+                                    if (at >= 0) { held[at] = held[at] + 1; currentHit(at) }
+                                    onPad[id] = at
+                                }
+                                change.consume()
+                            }
+                        }
+                    }
+                },
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             for (rowStart in 0 until pads.size step 4) {
@@ -148,16 +199,9 @@ fun MpcScreen(kit: String, onBack: () -> Unit) {
                         PadButton(
                             pad = pad,
                             color = padColorFor(idx),
+                            pressed = held[idx] > 0,
                             modifier = Modifier.weight(1f).fillMaxHeight()
-                        ) {
-                            if (kitReady.value) {
-                                Haptics.tap(context)
-                                // premier fichier du kit disponible, sinon synthèse : jamais de pad muet
-                                if (pad.files.none { SampleEngine.play(folder, it) }) {
-                                    SoundEngine.playDrum(pad.kind)
-                                }
-                            }
-                        }
+                        )
                     }
                 }
             }
@@ -172,27 +216,12 @@ private fun padColorFor(index: Int): Color {
 }
 
 @Composable
-private fun PadButton(pad: Pad, color: Color, modifier: Modifier = Modifier, onHit: () -> Unit) {
-    var pressed by remember { mutableStateOf(false) }
-    val currentOnHit by rememberUpdatedState(onHit)
+private fun PadButton(pad: Pad, color: Color, pressed: Boolean, modifier: Modifier = Modifier) {
     Box(
         modifier = modifier
             .scale(if (pressed) 0.92f else 1f)
             .clip(RoundedCornerShape(16.dp))
-            .background(color.copy(alpha = if (pressed) 1f else 0.85f))
-            .pointerInput(Unit) {
-                // Chaque doigt qui se pose déclenche le pad, même si un autre y est déjà posé
-                // (detectTapGestures ignorait le 2e doigt : les roulements à deux doigts sautaient).
-                awaitPointerEventScope {
-                    while (true) {
-                        val event = awaitPointerEvent()
-                        for (change in event.changes) {
-                            if (change.changedToDown()) currentOnHit()
-                        }
-                        pressed = event.changes.any { it.pressed }
-                    }
-                }
-            },
+            .background(color.copy(alpha = if (pressed) 1f else 0.85f)),
         contentAlignment = Alignment.Center
     ) {
         // Icône IA du sample (ic_pad_<sample>) ; fallback emoji si absente.
