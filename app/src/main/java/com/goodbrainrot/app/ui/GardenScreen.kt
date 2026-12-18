@@ -207,7 +207,8 @@ fun GardenScreen(onBack: () -> Unit) {
                 }
                 // Rush : le jardinier fête la fin devant la haie pendant deux secondes avant l'écran de score
                 // (le score et les pièces sont déjà enregistrés : quitter pendant la fête ne fait rien perdre)
-                if (rewarded && phase == GPhase.PLAY && (g.mode != GMode.RUSH || g.overT >= 2.1f)) { phase = GPhase.RESULT; break }
+                // Tranche : le bandeau de fin et le jardin au ralenti restent ~2 s à l'écran
+                if (rewarded && phase == GPhase.PLAY && (g.mode == GMode.ZEN || g.overT >= (if (g.mode == GMode.RUSH) 2.1f else 2.4f))) { phase = GPhase.RESULT; break }
                 if (phase != GPhase.PLAY) break
             }
         } finally { Sfx.stopStream(motor) }
@@ -223,10 +224,12 @@ fun GardenScreen(onBack: () -> Unit) {
                 if (g != null && glView != null) {
                     AndroidView(factory = { glView.also { it.onResume() } }, modifier = Modifier.fillMaxSize())
                     SwipeLayer(g, glView, tick)
-                    FloatingTexts(g, tick)
-                    // le Rush a son interface à lui : jardinier animé + HUD dessiné (GardenRushUi.kt)
-                    if (g.mode == GMode.RUSH) RushOverlay(g) { m -> Sfx.play("gz_coin", 0.65f, (0.9f + m * 0.07f).coerceAtMost(1.5f)) }
-                    else GardenHud(g, tool, tick)
+                    // le Rush et la Tranche ont leur interface à eux : HUD dessiné (GardenRushUi.kt, GardenSliceUi.kt)
+                    when (g.mode) {
+                        GMode.RUSH -> { FloatingTexts(g, tick); RushOverlay(g) { m -> Sfx.play("gz_coin", 0.65f, (0.9f + m * 0.07f).coerceAtMost(1.5f)) } }
+                        GMode.SLICE -> SliceOverlay(g)
+                        else -> { FloatingTexts(g, tick); GardenHud(g, tool, tick) }
+                    }
                 }
                 BackButton(onBack = { phase = GPhase.MENU }, modifier = Modifier.align(Alignment.TopStart))
             }
@@ -498,12 +501,14 @@ private fun SwipeLayer(g: GardenGame, glView: GardenGlView, tick: Int) {
     }) {
         @Suppress("UNUSED_EXPRESSION") tick; @Suppress("UNUSED_EXPRESSION") ver
         Canvas(Modifier.fillMaxSize()) {
-            if (pts.size >= 2) {
+            // (la Tranche dessine sa lame et son voile rouge dans la scène 3D / son interface)
+            val slice = g.mode == GMode.SLICE
+            if (pts.size >= 2 && !slice) {
                 val p = Path(); p.moveTo(pts[0].x, pts[0].y); for (i in 1 until pts.size) p.lineTo(pts[i].x, pts[i].y)
                 drawPath(p, if (g.tool.id == 15) Color(0xFF7CFF6B).copy(alpha = 0.22f) else Color.White.copy(alpha = 0.35f), style = Stroke(width = size.width * g.tool.band * 2f, cap = StrokeCap.Round, join = StrokeJoin.Round))
                 drawPath(p, if (g.tool.electric && g.tool.tier == 5) Color(0xFF7CFF6B) else Color.White, style = Stroke(width = 6f, cap = StrokeCap.Round, join = StrokeJoin.Round))
             }
-            if (g.flash > 0f) drawRect(Color(0xFFFF6B6B).copy(alpha = g.flash * 0.35f))
+            if (g.flash > 0f && !slice) drawRect(Color(0xFFFF6B6B).copy(alpha = g.flash * 0.35f))
             // laser de la tronçonneuse nucléaire : voile vert + faisceau prolongé d'un bord à l'autre de l'écran
             val la = g.laser
             if (la > 0f) {
