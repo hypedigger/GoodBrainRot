@@ -1,6 +1,18 @@
 package com.goodbrainrot.app.ui
 
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
@@ -179,87 +191,100 @@ internal fun SoundGrid(
     }
 }
 
-/** Tuile d'imagier : visuel en grand, nom dessous ; elle gonfle et s'entoure de blanc pendant que son son joue. */
+/** Repli d'une tuile sans photo : un emoji centré. */
 @Composable
-internal fun SoundTile(
-    name: String,
-    color: Color,
-    playing: Boolean,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier,
-    visual: @Composable (Modifier) -> Unit
-) {
-    val scale by animateFloatAsState(
-        targetValue = if (playing) 1.05f else 1f,
-        animationSpec = spring(dampingRatio = 0.45f, stiffness = 500f),
-        label = "soundTile"
-    )
-    val shape = RoundedCornerShape(18.dp)
-    Column(
-        modifier = modifier
-            .scale(scale)
-            .shadow(if (playing) 8.dp else 2.dp, shape)
-            .clip(shape)
-            .background(color)
-            .border(3.dp, if (playing) Color.White else Color.Transparent, shape)
-            .clickable(onClick = onClick)
-            .padding(6.dp),
-        horizontalAlignment = Alignment.CenterHorizontally
-    ) {
-        visual(
-            Modifier
-                .weight(1f)
-                .fillMaxWidth()
-                .clip(RoundedCornerShape(13.dp))
-        )
-        ShrinkText(
-            text = name, maxSp = 15f,
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(top = 3.dp)
-        )
+internal fun TileEmoji(emoji: String, modifier: Modifier = Modifier, sizeSp: Int = 46) {
+    Box(modifier = modifier, contentAlignment = Alignment.Center) {
+        Text(text = emoji, fontSize = sizeSp.sp)
     }
 }
 
 /**
- * Photo d'asset ([folder]/[key].*) qui remplit la tuile. Elle est recadrée tant qu'on en perd
- * moins de la moitié (une photo en hauteur garde plutôt son haut : la tête de l'animal) ;
- * au-delà (fusée, coq tout en hauteur) elle est affichée entière.
- * Sans photo (ou photos désactivées dans les options) : [fallback].
+ * Carte des imagiers sonores (animaux, véhicules), au style des quiz « Devine l'animal » : la photo remplit toute la carte (coins arrondis,
+ * ombre portée), le nom est posé en bas sur un dégradé sombre. Pendant le son, la carte gonfle,
+ * s'entoure d'un liseré lumineux et des ondes sonores partent du coin.
  */
 @Composable
-internal fun TilePhoto(
+internal fun SoundPhotoCard(
     folder: String,
     key: String,
-    description: String,
+    name: String,
+    color: Color,
+    playing: Boolean,
+    onClick: () -> Unit,
     modifier: Modifier = Modifier,
     fallback: @Composable (Modifier) -> Unit
 ) {
     val context = LocalContext.current
     val usePhotos = Settings.useContentPhotos.value
     val bitmap = remember(folder, key, usePhotos) { if (usePhotos) loadContentImage(context, folder, key) else null }
-    if (bitmap == null) {
-        fallback(modifier)
-        return
-    }
-    BoxWithConstraints(modifier = modifier, contentAlignment = Alignment.Center) {
-        val box = if (maxHeight > 0.dp) maxWidth / maxHeight else 1f
-        val img = if (bitmap.height > 0) bitmap.width.toFloat() / bitmap.height else 1f
-        val lost = if (img > box) 1f - box / img else 1f - img / box
-        Image(
-            bitmap = bitmap,
-            contentDescription = description,
-            modifier = Modifier.fillMaxSize(),
-            contentScale = if (lost <= 0.48f) ContentScale.Crop else ContentScale.Fit,
-            alignment = if (img < box) BiasAlignment(0f, -0.35f) else Alignment.Center
-        )
-    }
-}
-
-/** Repli d'une tuile sans photo : un emoji centré. */
-@Composable
-internal fun TileEmoji(emoji: String, modifier: Modifier = Modifier, sizeSp: Int = 46) {
-    Box(modifier = modifier, contentAlignment = Alignment.Center) {
-        Text(text = emoji, fontSize = sizeSp.sp)
+    val interaction = remember { MutableInteractionSource() }
+    val pressed by interaction.collectIsPressedAsState()
+    val scale by animateFloatAsState(
+        targetValue = when { pressed -> 0.95f; playing -> 1.04f; else -> 1f },
+        animationSpec = spring(dampingRatio = 0.45f, stiffness = 520f), label = "soundCard"
+    )
+    val glow by animateFloatAsState(if (playing) 1f else 0f, tween(220), label = "soundGlow")
+    val waves = rememberInfiniteTransition(label = "waves")
+    val wave by waves.animateFloat(0f, 1f, infiniteRepeatable(tween(900, easing = LinearEasing)), label = "wave")
+    val shape = RoundedCornerShape(20.dp)
+    Box(
+        modifier = modifier
+            .graphicsLayer { scaleX = scale; scaleY = scale }
+            .shadow(6.dp + 6.dp * glow, shape, clip = false)
+            .clip(shape)
+            .background(lerp(color, Color.White, 0.35f))
+            .clickable(interactionSource = interaction, indication = null, onClick = onClick)
+    ) {
+        if (bitmap != null) {
+            FramedPhoto(bitmap, name, Modifier.fillMaxSize(), ContentScale.Crop)
+        } else {
+            fallback(Modifier.fillMaxSize().padding(bottom = 26.dp, top = 6.dp))
+        }
+        // nom en bas, blanc sur un dégradé sombre : lisible sur toutes les photos
+        Box(
+            modifier = Modifier
+                .align(Alignment.BottomCenter)
+                .fillMaxWidth()
+                .background(Brush.verticalGradient(listOf(Color.Transparent, Color(0x993A1D5C), Color(0xCC2A1440))))
+                .padding(start = 6.dp, end = 6.dp, top = 16.dp, bottom = 6.dp)
+        ) {
+            ShrinkText(
+                text = name, maxSp = 16f, color = Color.White, weight = FontWeight.ExtraBold,
+                modifier = Modifier.fillMaxWidth()
+            )
+        }
+        // pendant le son : liseré lumineux + ondes sonores dans le coin haut-droit
+        if (glow > 0.01f) {
+            Canvas(Modifier.matchParentSize()) {
+                val sw = 4.dp.toPx()
+                drawRoundRect(
+                    Color.White.copy(alpha = glow), topLeft = Offset(sw / 2, sw / 2),
+                    size = Size(size.width - sw, size.height - sw),
+                    cornerRadius = CornerRadius(20.dp.toPx() - sw / 2), style = Stroke(sw)
+                )
+                // pastille haut-parleur dont les ondes s'allument l'une après l'autre
+                val u = 1.dp.toPx()
+                val c = Offset(size.width - 22f * u, 22f * u)
+                drawCircle(Color(0xCC2A1440).copy(alpha = 0.8f * glow), 16f * u, c)
+                val w = Color.White.copy(alpha = glow)
+                val sx = c.x - 3f * u
+                drawRect(w, topLeft = Offset(sx - 6f * u, c.y - 3.5f * u), size = Size(4f * u, 7f * u))
+                drawPath(Path().apply {
+                    moveTo(sx - 2.5f * u, c.y - 3.5f * u); lineTo(sx + 3f * u, c.y - 8f * u)
+                    lineTo(sx + 3f * u, c.y + 8f * u); lineTo(sx - 2.5f * u, c.y + 3.5f * u); close()
+                }, w)
+                for (k in 0..1) {
+                    val r = (5f + 5f * k) * u
+                    val on = ((wave * 2f - k).let { if (it < 0f) it + 2f else it } % 2f).let { 1f - (it / 2f) }
+                    drawArc(
+                        Color.White.copy(alpha = glow * (0.35f + 0.65f * on)),
+                        startAngle = -50f, sweepAngle = 100f, useCenter = false,
+                        topLeft = Offset(sx + 3f * u - r, c.y - r), size = Size(r * 2, r * 2),
+                        style = Stroke(2.2f * u, cap = StrokeCap.Round)
+                    )
+                }
+            }
+        }
     }
 }

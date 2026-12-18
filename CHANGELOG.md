@@ -1,5 +1,9 @@
 # Nouveautés — GoodBrainRot
 
+## 4.30 — 2026-12-18
+- **Les véhicules : même style que les bruits d'animaux.** Photo sur toute la carte, nom en blanc en bas sur un dégradé, et pendant le son : carte qui gonfle, liseré blanc et petit haut-parleur animé.
+- **Le quiz « Instruments » passe dans « Reconnais »**, juste après « Quel cri ? ». « Écoute » ne garde que les imagiers où l'on touche une photo pour entendre son bruit (animaux, véhicules).
+
 ## 4.29 — 2026-12-18
 - **Pads Hip-Hop et Électro : nouveau look de boîte à rythmes.** Pads sombres rétroéclairés, avec un liseré de couleur néon et un reflet. À la frappe, le pad s'illumine entièrement de sa couleur, s'écrase puis rebondit, et son icône sautille. Une onde de choc et des étincelles sortent du pad, et un halo coloré déborde entre les pads. La grosse caisse et la 808 envoient en plus une onde de basse à travers la grille. Quand on glisse le doigt, une traînée lumineuse le suit.
 - **Compte ! : les images comptées s'animent à la bonne réponse.** Elles sautent une à une, comme si on les comptait du doigt, puis toutes ensemble.
