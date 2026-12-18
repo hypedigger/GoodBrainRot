@@ -494,11 +494,13 @@ internal class GardenerAnim {
 }
 
 // ===========================================================================
-// État de l'interface du Rush : jardinier, comètes de points, mots qui surgissent, compteur qui roule.
+// État de l'interface du Rush : comètes de points, mots qui surgissent, compteur qui roule
+// (le jardinier vit maintenant dans la scène 3D : RushScene / RushGardener).
 // ===========================================================================
 private class RushUi(typeface: Typeface) {
-    val gardener = GardenerAnim()
     val frame = mutableIntStateOf(0)
+    /** Voile de chargement : 1 tant que le jardin 3D se calcule, puis il s'efface. */
+    var veil = 1f; var veilBrush: Brush? = null; var veilH = 0f
     // comètes : chaque coupe envoie ses points vers la carte de score
     val cN = 28
     val cT = FloatArray(cN) { -1f }; val cDur = FloatArray(cN); val cx0 = FloatArray(cN); val cy0 = FloatArray(cN); val cx1 = FloatArray(cN); val cy1 = FloatArray(cN)
@@ -518,13 +520,14 @@ private class RushUi(typeface: Typeface) {
     val stroke = Paint(Paint.ANTI_ALIAS_FLAG).apply { this.typeface = typeface; textAlign = Paint.Align.CENTER; style = Paint.Style.STROKE; strokeJoin = Paint.Join.ROUND; color = 0xFF2B2440.toInt() }
     val pth = Path()
     // géométrie relevée au dessin (taille de l'écran) et relue par la boucle d'animation
-    var gx = 0f; var headY = 0f; var unit = 1f; var scoreCx = 0f; var scoreCy = 0f
+    var unit = 1f; var scoreCx = 0f; var scoreCy = 0f
     private var strokeDp = 0f
-    var edgeS = Stroke(width = 1f); var glowS = Stroke(width = 1f); var chevS = Stroke(width = 1f)
+    var edgeS = Stroke(width = 1f); var glowS = Stroke(width = 1f); var chevS = Stroke(width = 1f); var spinS = Stroke(width = 1f)
     /** Traits du HUD à la bonne épaisseur pour la densité de l'écran (créés une fois). */
     fun strokes(dp: Float) {
         if (strokeDp == dp) return
         strokeDp = dp; edgeS = Stroke(width = 1.2f * dp); glowS = Stroke(width = 3f * dp); chevS = Stroke(width = 2.4f * dp, cap = StrokeCap.Round, join = StrokeJoin.Round)
+        spinS = Stroke(width = 4.5f * dp, cap = StrokeCap.Round)
     }
 
     fun word(type: Int, x: Float, y: Float) {
@@ -556,12 +559,12 @@ private class RushUi(typeface: Typeface) {
 
 private fun elasticOut(t: Float): Float = if (t <= 0f) 0f else if (t >= 1f) 1f else 1f - exp(-6f * t) * cos(t * 11f)
 
-/** Couche du Rush posée sur la vue 3D : jardinier, HUD, effets d'interface. Ne capte aucun toucher. */
+/** Couche du Rush posée sur la vue 3D : HUD, effets d'interface, voile de chargement. Ne capte aucun toucher. */
 @Composable
 internal fun RushOverlay(g: GardenGame, onMultUp: (Int) -> Unit) {
     val ctx = LocalContext.current
     val ui = remember(g) { RushUi(ResourcesCompat.getFont(ctx, R.font.rubik_black) ?: Typeface.DEFAULT_BOLD) }
-    val words = arrayOf("", stringResource(R.string.gz_fast), stringResource(R.string.gz_gold), "-25", stringResource(R.string.gz_missed), stringResource(R.string.gz_again), stringResource(R.string.gz_time_up))
+    val words = arrayOf("", stringResource(R.string.gz_fast), stringResource(R.string.gz_gold), "-25", stringResource(R.string.gz_missed), stringResource(R.string.gz_again), stringResource(R.string.gz_time_up), "TCHAK !", stringResource(R.string.gz_nuke))
     LaunchedEffect(ui) {
         var last = 0L
         while (true) withFrameNanos { now ->
@@ -573,24 +576,28 @@ internal fun RushOverlay(g: GardenGame, onMultUp: (Int) -> Unit) {
                 val type = e[0]; val x = e[1]; val y = e[2]; val pts = e[3].toInt()
                 when (type) {
                     RushScene.UI_CUT, RushScene.UI_FAST, RushScene.UI_GOLD -> {
-                        ui.gardener.snip(x, y)
                         if (x >= 0f) ui.comets(x, y, pts, type == RushScene.UI_GOLD)
                         if (type == RushScene.UI_FAST) ui.word(1, x, y)
-                        if (type == RushScene.UI_GOLD) { ui.word(2, x, y); ui.gardener.joy() }
+                        if (type == RushScene.UI_GOLD) ui.word(2, x, y)
                     }
-                    RushScene.UI_NEST -> { ui.gardener.ouch(); ui.word(3, x, y); ui.hurt.v += 9f }
-                    RushScene.UI_MISS -> { ui.gardener.sad(); ui.word(4, x, y) }
-                    RushScene.UI_AGAIN -> { ui.gardener.snip(x, y); ui.word(5, x, y) }
-                    RushScene.UI_END -> { ui.endT = 0f; ui.gardener.finish(g.score > 0) }
+                    RushScene.UI_NEST -> { ui.word(3, x, y); ui.hurt.v += 9f }
+                    RushScene.UI_MISS -> ui.word(4, x, y)
+                    RushScene.UI_AGAIN -> ui.word(5, x, y)
+                    RushScene.UI_TCHAK -> ui.word(7, x, y)
+                    RushScene.UI_NUKE -> ui.word(8, x, y)
+                    // fin : les mots encore affichés s'effacent pour laisser le bandeau seul
+                    RushScene.UI_END -> { ui.endT = 0f; for (i in 0 until ui.wN) if (ui.wAge[i] >= 0f) ui.wAge[i] = max(ui.wAge[i], 0.92f) }
                 }
             }
             val m = g.mult
             if (m != ui.lastMult) {
-                if (m > ui.lastMult) { ui.gardener.joy(); ui.comboPop.v += 7f; ui.multUp = true } else ui.comboPop.v -= 4f
+                if (m > ui.lastMult) { ui.comboPop.v += 7f; ui.multUp = true } else ui.comboPop.v -= 4f
                 ui.lastMult = m; ui.multText = "x$m"
             }
             if (ui.multUp) { ui.multUp = false; onMultUp(m) }
             if (ui.endT >= 0f) ui.endT += dt
+            // voile de chargement : le temps que le jardin 3D soit calculé (~1-2 s), puis il s'efface
+            if (g.rush?.ready == true) ui.veil = max(0f, ui.veil - dt / 0.45f)
             for (i in 0 until ui.wN) if (ui.wAge[i] >= 0f) { ui.wAge[i] += dt; if (ui.wAge[i] > 1.15f) ui.wAge[i] = -1f }
             // comètes
             for (i in 0 until ui.cN) {
@@ -610,7 +617,6 @@ internal fun RushOverlay(g: GardenGame, onMultUp: (Int) -> Unit) {
             val secs = g.timeLeft.toInt().coerceAtLeast(0)
             if (secs != ui.lastSecs) { ui.lastSecs = secs; ui.timeText = "%d:%02d".format(secs / 60, secs % 60) }
             ui.scoreBump.step(dt); ui.comboPop.step(dt); ui.hurt.step(dt)
-            ui.gardener.step(dt, g.rushDanger, g.rushDangerSx, g.rushDangerSy, g.fingerDown, g.fingerX, g.fingerY, m, ui.gx, ui.headY, ui.unit)
             ui.frame.intValue++
         }
     }
@@ -619,12 +625,23 @@ internal fun RushOverlay(g: GardenGame, onMultUp: (Int) -> Unit) {
             @Suppress("UNUSED_VARIABLE") val f = ui.frame.intValue      // lu ici : seul le dessin est refait à chaque image
             val w = size.width; val h = size.height
             val dp = density
-            // ---- taille et place du jardinier (coin bas-gauche)
+            // (unité des effets d'interface : écart entre deux mots, détour des comètes)
             val s = if (w < h) min(0.262f * h, 0.50f * w) else min(0.50f * h, 0.26f * w)
-            val gx = 0.37f * s + 6f * dp; val gy = h - 13f * dp
             val scoreCx = w - 70f * dp; val scoreCy = 31f * dp
-            ui.gx = gx; ui.headY = gy - ui.gardener.headHeight * s; ui.unit = s; ui.scoreCx = scoreCx; ui.scoreCy = scoreCy
+            ui.unit = s; ui.scoreCx = scoreCx; ui.scoreCy = scoreCy
             ui.strokes(dp)
+
+            // ---- voile de chargement : ciel d'été, haie et pelouse, petit anneau qui tourne
+            if (ui.veil > 0f) {
+                if (ui.veilBrush == null || ui.veilH != h) {
+                    ui.veilBrush = Brush.verticalGradient(0f to Color(0xFF4F8FE0), 0.13f to Color(0xFFBFE0F6), 0.135f to Color(0xFF4E9A3E), 0.76f to Color(0xFF2F7A34),
+                        0.765f to Color(0xFF8A6A4A), 0.80f to Color(0xFF7FB64A), 1f to Color(0xFF5E9A3A))
+                    ui.veilH = h
+                }
+                drawRect(ui.veilBrush!!, alpha = ui.veil)
+                val a0 = (System.nanoTime() % 1_500_000_000L) / 1_500_000_000f * 360f
+                drawArc(Color.White, a0, 250f, false, Offset(w / 2f - 22f * dp, h * 0.45f - 22f * dp), Size(44f * dp, 44f * dp), alpha = ui.veil * 0.9f, style = ui.spinS)
+            }
 
             // ---- voile rouge sur les bords après une erreur
             val fl = g.rush?.flash ?: 0f
@@ -636,7 +653,6 @@ internal fun RushOverlay(g: GardenGame, onMultUp: (Int) -> Unit) {
                 drawRect(ui.vignette!!, alpha = (fl * 0.6f).coerceIn(0f, 1f))
             }
 
-            ui.gardener.draw(this, gx, gy, s)
             drawRushHud(ui, g, w, h, dp, scoreCx, scoreCy)
 
             // ---- comètes vers le score
@@ -663,7 +679,7 @@ internal fun RushOverlay(g: GardenGame, onMultUp: (Int) -> Unit) {
                     if (age < 0f) continue
                     val type = ui.wType[i]
                     val label = words[type]
-                    var ts = (if (type == 2) 30f else 25f) * dp
+                    var ts = (when (type) { 2 -> 30f; 7 -> 36f; 8 -> 44f; else -> 25f }) * dp
                     ui.fill.textSize = ts
                     val tw = ui.fill.measureText(label)
                     if (tw > w - 24f * dp) { ts *= (w - 24f * dp) / tw; ui.fill.textSize = ts }
@@ -672,7 +688,7 @@ internal fun RushOverlay(g: GardenGame, onMultUp: (Int) -> Unit) {
                     val y = (ui.wY[i] - 34f * dp - age * 46f * dp).coerceIn(70f * dp, h - 20f * dp)
                     val pop = elasticOut(age / 0.28f)
                     val a = ((1.15f - age) / 0.25f).coerceIn(0f, 1f)
-                    val color = when (type) { 1 -> 0xFFB8F04A.toInt(); 2 -> 0xFFFFD23F.toInt(); 3, 4 -> 0xFFFF6B5E.toInt(); else -> 0xFFFFFFFF.toInt() }
+                    val color = when (type) { 1 -> 0xFFB8F04A.toInt(); 2 -> 0xFFFFD23F.toInt(); 3, 4 -> 0xFFFF6B5E.toInt(); 7 -> 0xFFFFB347.toInt(); 8 -> 0xFF9CFF6B.toInt(); else -> 0xFFFFFFFF.toInt() }
                     nc.save(); nc.translate(x, y); nc.scale(pop, pop); nc.rotate(if (type == 4 || type == 3) -5f else -3f + sin(age * 9f) * 2f)
                     ui.stroke.textSize = ts; ui.stroke.strokeWidth = ts * 0.24f; ui.stroke.alpha = (a * 255).toInt()
                     ui.fill.color = color; ui.fill.alpha = (a * 255).toInt()

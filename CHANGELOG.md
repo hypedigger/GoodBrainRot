@@ -1,5 +1,11 @@
 # Nouveautés — GoodBrainRot
 
+## 4.32 — 2026-12-18
+- **Jardinier Zen — le Rush refait en vraie 3D, au niveau de la Tranche.** La haie est un vrai mur de feuillage en relief, éclairé par un soleil d'été, avec un massif de fleurs, une bordure de galets et une pelouse. Les pousses sont de vraies branches feuillues qui sortent de la haie : normales, fleuries, dorées, grosses (elles se fendent au premier coup) et nids d'abeilles tressés. Les morceaux coupés tombent, les pousses ratées brunissent et rentrent dans la haie.
+- **Rush — un jardinier en 3D.** Le petit jardinier au chapeau de paille est maintenant un vrai personnage en volume, animé : il salue, donne un coup de cisaille, saute de joie, boude quand une pousse est ratée, se protège des abeilles et fête la fin de partie. Les règles, les points et les durées ne changent pas.
+- **Rush — outils ultimes.** « TCHAK ! » (hache du titan) et « NUCLÉAIRE ! » (tronçonneuse) s'affichent maintenant dans le même gros lettrage que le reste du jeu, avec un éclair. Le mot « Rapide ! » ne reste plus derrière « Temps écoulé ! ».
+- **Jardinier Zen — démarrage plus léger.** Les trois modes ont désormais leur jardin en 3D : les anciennes images de décor ne sont plus chargées au lancement d'une partie, et le jardin de la Topiaire est gardé en mémoire (« Rejouer » repart tout de suite).
+
 ## 4.31 — 2026-12-18
 - **Jardinier Zen — la Topiaire refaite en vraie 3D, au niveau de la Tranche.** La plante est maintenant un vrai volume couvert de petites feuilles, posé dans un pot émaillé sur un socle de pierre qui tourne, au milieu d'un jardin zen de printemps : gravier ratissé, mur blanc à tuiles, lanterne, cerisiers en fleurs et pétales dans le vent. Les sept formes (cube, cône, lapin, étoile, cœur, canard, boule) se reconnaissent d'un coup d'œil.
 - **Topiaire — les pousses mortes sont de vraies branches.** Tige sèche et feuilles orange bien distinctes du feuillage vert : on voit tout de suite quoi couper. La partie coupée tombe en tournant, rebondit sur le socle et le moignon rentre dans le feuillage. Un vrai arrosoir vient arroser la plante finie, et les fleurs changent de couleur d'une plante à l'autre.

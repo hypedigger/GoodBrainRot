@@ -60,6 +60,8 @@ internal class TopiaryScene(g: GardenGame) : ZenScene(g, "TopiaryScene") {
         /** Rochers du gravier (x, z, rayon) : le râteau dessine des cercles autour, comme autour du socle. */
         private val ROCKS = floatArrayOf(-3.5f, -8.7f, 0.80f, 6.6f, -7.2f, 1.15f, -10.2f, -9.6f, 0.9f, 12.2f, -3.4f, 0.8f)
         private const val PALETTES = 6
+        private val KEEP_LOCK = Any()
+        private var kept = java.lang.ref.SoftReference<Kept>(null)
     }
 
     override val light = ZLight(
@@ -111,7 +113,28 @@ internal class TopiaryScene(g: GardenGame) : ZenScene(g, "TopiaryScene") {
     private fun argb(r: Float, gg: Float, b: Float): Int =
         (255 shl 24) or ((r.coerceIn(0f, 1f) * 255f + 0.5f).toInt() shl 16) or ((gg.coerceIn(0f, 1f) * 255f + 0.5f).toInt() shl 8) or (b.coerceIn(0f, 1f) * 255f + 0.5f).toInt()
 
+    /** Jardin construit, gardé d'une partie à l'autre (référence souple, comme le jardin de la Tranche) : « Rejouer » ne reconstruit rien. */
+    private class Kept(val solid: Array<SMesh?>, val leafCards: Array<SMesh?>, val surf: Array<FloatArray?>, val twig: Array<SMesh?>, val flowerM: Array<SMesh?>,
+                       val meshes: Array<SMesh>, val tDry: STex, val tSky: STex)
+
     override fun buildAssets() {
+        synchronized(KEEP_LOCK) {
+            val k = kept.get()
+            if (k != null) {
+                k.solid.copyInto(solid); k.leafCards.copyInto(leafCards); k.surf.copyInto(surf); k.twig.copyInto(twig); k.flowerM.copyInto(flowerM)
+                val m = k.meshes
+                mPlinth = m[0]; mPot = m[1]; mCan = m[2]; mTerrain = m[3]; mGravel = m[4]; mStone = m[5]; mWall = m[6]; mRoof = m[7]
+                mWood = m[8]; mBlobs = m[9]; mCards = m[10]; mNeedles = m[11]; mGrass = m[12]; mFar = m[13]
+                tDry = k.tDry; tSkyT = k.tSky
+                return
+            }
+            buildAll()
+            kept = java.lang.ref.SoftReference(Kept(solid.copyOf(), leafCards.copyOf(), surf.copyOf(), twig.copyOf(), flowerM.copyOf(),
+                arrayOf(mPlinth, mPot, mCan, mTerrain, mGravel, mStone, mWall, mRoof, mWood, mBlobs, mCards, mNeedles, mGrass, mFar), tDry, tSkyT))
+        }
+    }
+
+    private fun buildAll() {
         val b = MB()
         tSkyT = ZenTex.sky(-32f, 34f, horizon = floatArrayOf(0.90f, 0.94f, 0.97f), band = floatArrayOf(0.60f, 0.80f, 0.97f), zenith = floatArrayOf(0.22f, 0.49f, 0.88f),
             halo = floatArrayOf(1f, 0.95f, 0.80f), haloK = 0.30f, cloudLit = floatArrayOf(1f, 1f, 0.98f), cloudShade = floatArrayOf(0.74f, 0.80f, 0.91f), cover = 0.42f, seed = 407)
