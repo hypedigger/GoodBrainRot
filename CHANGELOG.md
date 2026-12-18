@@ -1,5 +1,10 @@
 # Nouveautés — GoodBrainRot
 
+## 4.31 — 2026-12-18
+- **Jardinier Zen — la Topiaire refaite en vraie 3D, au niveau de la Tranche.** La plante est maintenant un vrai volume couvert de petites feuilles, posé dans un pot émaillé sur un socle de pierre qui tourne, au milieu d'un jardin zen de printemps : gravier ratissé, mur blanc à tuiles, lanterne, cerisiers en fleurs et pétales dans le vent. Les sept formes (cube, cône, lapin, étoile, cœur, canard, boule) se reconnaissent d'un coup d'œil.
+- **Topiaire — les pousses mortes sont de vraies branches.** Tige sèche et feuilles orange bien distinctes du feuillage vert : on voit tout de suite quoi couper. La partie coupée tombe en tournant, rebondit sur le socle et le moignon rentre dans le feuillage. Un vrai arrosoir vient arroser la plante finie, et les fleurs changent de couleur d'une plante à l'autre.
+- **Topiaire — nouvel affichage, de la même famille que la Tranche.** Chrono à cadran, score qui avale les points, compteur de pousses restantes et de plantes finies, série à feuilles, bandeaux « 100 %  Parfait ! » et « Tout fleuri ! », jauge d'arrosage, et un « Temps écoulé ! » avant l'écran de fin. Les règles, les points et les durées ne changent pas.
+
 ## 4.30 — 2026-12-18
 - **Les véhicules : même style que les bruits d'animaux.** Photo sur toute la carte, nom en blanc en bas sur un dégradé, et pendant le son : carte qui gonfle, liseré blanc et petit haut-parleur animé.
 - **Le quiz « Instruments » passe dans « Reconnais »**, juste après « Quel cri ? ». « Écoute » ne garde que les imagiers où l'on touche une photo pour entendre son bruit (animaux, véhicules).

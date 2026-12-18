@@ -208,7 +208,7 @@ fun GardenScreen(onBack: () -> Unit) {
                 // Rush : le jardinier fête la fin devant la haie pendant deux secondes avant l'écran de score
                 // (le score et les pièces sont déjà enregistrés : quitter pendant la fête ne fait rien perdre)
                 // Tranche : le bandeau de fin et le jardin au ralenti restent ~2 s à l'écran
-                if (rewarded && phase == GPhase.PLAY && (g.mode == GMode.ZEN || g.overT >= (if (g.mode == GMode.RUSH) 2.1f else 2.4f))) { phase = GPhase.RESULT; break }
+                if (rewarded && phase == GPhase.PLAY && g.overT >= (when (g.mode) { GMode.RUSH -> 2.1f; GMode.ZEN -> 2.2f; else -> 2.4f })) { phase = GPhase.RESULT; break }
                 if (phase != GPhase.PLAY) break
             }
         } finally { Sfx.stopStream(motor) }
@@ -228,7 +228,7 @@ fun GardenScreen(onBack: () -> Unit) {
                     when (g.mode) {
                         GMode.RUSH -> { FloatingTexts(g, tick); RushOverlay(g) { m -> Sfx.play("gz_coin", 0.65f, (0.9f + m * 0.07f).coerceAtMost(1.5f)) } }
                         GMode.SLICE -> SliceOverlay(g)
-                        else -> { FloatingTexts(g, tick); GardenHud(g, tool, tick) }
+                        else -> TopiaryOverlay(g)
                     }
                 }
                 BackButton(onBack = { phase = GPhase.MENU }, modifier = Modifier.align(Alignment.TopStart))

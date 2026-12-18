@@ -274,7 +274,7 @@ void main() {
 #endif
     vec3 n = normalize(vN);
     float dk = 1.0;
-    if (!gl_FrontFacing) { n = -n; dk = uBack; }
+    if (!gl_FrontFacing) { if (uBack >= 0.0) n = -n; dk = abs(uBack); }
     vec3 c = light(base, n, vWp, vCol.a, uMat, uTransl) * dk + base * uEmis;
     c = fogMix(tone(c), vWp);
     gl_FragColor = vec4(c * uTint.a, uTint.a);

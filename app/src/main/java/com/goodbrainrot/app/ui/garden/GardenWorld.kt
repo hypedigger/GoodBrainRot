@@ -63,7 +63,7 @@ internal class Branch(val a: Vec3, var b: Vec3, val r: Float, val leafKind: Int,
     var bendSign = 1f
 }
 /** Touffe de feuillage du corps d'une plante taillée (Topiaire). */
-internal class Tuft(val pos: Vec3, val kind: Int, val size: Float, val flower: Boolean, val shade: Float)
+internal class Tuft(val pos: Vec3, val kind: Int, val size: Float, val flower: Boolean, val shade: Float, val nrm: Vec3 = Vec3(0f, 1f, 0f))
 internal class Debris(var pos: Vec3, var vel: Vec3, val len: Float, val r: Float, val leafKind: Int, var dirX: Float, var dirY: Float, var dirZ: Float) {
     var life = 2.6f; var spin = 0f; var spinV = (Random.nextFloat() - 0.5f) * 8f
 }
@@ -134,6 +134,8 @@ internal class GardenGame(val mode: GMode, val tool: GTool, val seedDay: Int, va
     var shapeKind = seedDay % 7
     var bushesDone = 0
     private var nextBushT = -1f
+    /** Topiaire : la plante finie s'en va (la suivante arrive dans un instant). */
+    val zenLeaving: Boolean get() = nextBushT >= 0f
     var bushScale = 0f            // pop-in du nouveau buisson
     // rush
     var camZ = 0f; var speed = 5.5f
@@ -148,6 +150,11 @@ internal class GardenGame(val mode: GMode, val tool: GTool, val seedDay: Int, va
     @Volatile var rushDangerSx = 0f; @Volatile var rushDangerSy = 0f
     /** Rush : secondes écoulées depuis la fin de la partie (le décor continue de vivre pendant la célébration). */
     @Volatile var overT = 0f
+    // topiaire
+    /** Topiaire -> interface : [type, x écran, y écran, valeur, extra] (voir TopiaryScene.UI_*). */
+    val zenUi = ConcurrentLinkedQueue<FloatArray>()
+    /** Plante en volume, jardin de printemps, coupes et effets de la Topiaire (null dans les autres modes). */
+    val topiary: TopiaryScene? = if (mode == GMode.ZEN) TopiaryScene(this) else null
     // tranche
     /** Tranche -> interface : [type, x écran, y écran, valeur, extra] (voir SliceScene.UI_*). */
     val sliceUi = ConcurrentLinkedQueue<FloatArray>()
@@ -191,58 +198,60 @@ internal class GardenGame(val mode: GMode, val tool: GTool, val seedDay: Int, va
     // Une VRAIE plante taillée : un corps dense de feuillage qui a déjà la forme (boule, cube, cône,
     // statue de lapin) et, qui dépassent nettement de la surface, des POUSSES fines et mortes (orange)
     // à couper. Le corps n'est pas coupable : ce qui se coupe, c'est ce qui dépasse.
-    private class Prim(val kind: Int, val c: Vec3, val r: Float, val c2: Vec3 = c, val hx: Float = 0f, val hy: Float = 0f, val hz: Float = 0f, val r0: Float = 0f, val y1: Float = 0f)
-    private fun prims(kind: Int): List<Prim> = when (kind) {
-        0 -> listOf(Prim(0, Vec3(0f, 1.95f, 0f), 1.15f))                                         // boule
-        1 -> listOf(Prim(1, Vec3(0f, 1.8f, 0f), 0f, hx = 1.0f, hy = 1.0f, hz = 1.0f))               // cube
-        2 -> listOf(Prim(2, Vec3(0f, 0.7f, 0f), 0f, r0 = 1.3f, y1 = 3.5f))                          // cône
-        3 -> listOf(Prim(0, Vec3(0f, 1.35f, 0f), 0.95f), Prim(0, Vec3(0f, 2.5f, 0.15f), 0.58f),  // lapin : corps, tête
-                    Prim(3, Vec3(-0.27f, 2.95f, 0.1f), 0.17f, c2 = Vec3(-0.38f, 3.75f, 0.05f)), Prim(3, Vec3(0.27f, 2.95f, 0.1f), 0.17f, c2 = Vec3(0.38f, 3.75f, 0.05f)),  // oreilles
-                    Prim(0, Vec3(0f, 1.5f, -0.9f), 0.27f))                                     // queue
-        4 -> {  // étoile à 5 branches (dans le plan vertical : elle tourne avec la plante)
-            val c = Vec3(0f, 2.25f, 0f)
-            listOf(Prim(0, c, 0.55f)) + (0 until 5).map { i ->
-                val a = Math.toRadians(90.0 + i * 72.0)
-                Prim(3, c, 0.34f, c2 = Vec3(cos(a).toFloat() * 1.2f, 2.25f + sin(a).toFloat() * 1.2f, 0f))
-            }
-        }
-        5 -> listOf(Prim(0, Vec3(-0.44f, 2.8f, 0f), 0.6f), Prim(0, Vec3(0.44f, 2.8f, 0f), 0.6f),   // cœur : 2 lobes
-                    Prim(3, Vec3(-0.4f, 2.7f, 0f), 0.45f, c2 = Vec3(0f, 1.5f, 0f)), Prim(3, Vec3(0.4f, 2.7f, 0f), 0.45f, c2 = Vec3(0f, 1.5f, 0f)))  // pointe
-        else -> listOf(Prim(0, Vec3(0f, 1.5f, 0f), 0.8f), Prim(0, Vec3(0f, 2.55f, 0.4f), 0.48f),   // canard : corps, tête
-                       Prim(3, Vec3(0f, 2.5f, 0.75f), 0.16f, c2 = Vec3(0f, 2.4f, 1.2f)),           // bec
-                       Prim(3, Vec3(0f, 1.75f, -0.7f), 0.26f, c2 = Vec3(0f, 2.15f, -1.1f)))        // queue relevée
-    }
-    private fun trunkTop(kind: Int) = when (kind) { 0 -> 0.9f; 1 -> 0.85f; 2 -> 0.75f; 3 -> 0.5f; 4 -> 1.6f; 5 -> 1.4f; else -> 0.7f }
-    private fun insidePrim(p: Prim, q: Vec3): Boolean = when (p.kind) {
-        0 -> (q - p.c).len() < p.r
-        1 -> abs(q.x - p.c.x) < p.hx && abs(q.y - p.c.y) < p.hy && abs(q.z - p.c.z) < p.hz
-        2 -> { val k = ((p.y1 - q.y) / (p.y1 - p.c.y)).coerceIn(0f, 1f); q.y in p.c.y..p.y1 && sqrt(q.x * q.x + q.z * q.z) < p.r0 * k }
-        else -> { val ab = p.c2 - p.c; val t = (((q - p.c).x * ab.x + (q - p.c).y * ab.y + (q - p.c).z * ab.z) / (ab.len() * ab.len())).coerceIn(0f, 1f); (q - (p.c + ab * t)).len() < p.r }
-    }
-    /** Point sur la surface d'une primitive + normale sortante. */
-    private fun surface(p: Prim, rnd: Random): Pair<Vec3, Vec3> {
-        fun rdir(): Vec3 { while (true) { val v = Vec3(rnd.nextFloat() * 2 - 1, rnd.nextFloat() * 2 - 1, rnd.nextFloat() * 2 - 1); val l = v.len(); if (l in 0.15f..1f) return v * (1f / l) } }
-        return when (p.kind) {
-            0 -> { val d = rdir(); Pair(p.c + d * p.r, d) }
-            1 -> {
-                val f = rnd.nextInt(5)   // pas la face du dessous
-                val u = rnd.nextFloat() * 2 - 1; val v = rnd.nextFloat() * 2 - 1
-                when (f) {
-                    0 -> Pair(Vec3(p.c.x + p.hx, p.c.y + v * p.hy, p.c.z + u * p.hz), Vec3(1f, 0f, 0f))
-                    1 -> Pair(Vec3(p.c.x - p.hx, p.c.y + v * p.hy, p.c.z + u * p.hz), Vec3(-1f, 0f, 0f))
-                    2 -> Pair(Vec3(p.c.x + u * p.hx, p.c.y + v * p.hy, p.c.z + p.hz), Vec3(0f, 0f, 1f))
-                    3 -> Pair(Vec3(p.c.x + u * p.hx, p.c.y + v * p.hy, p.c.z - p.hz), Vec3(0f, 0f, -1f))
-                    else -> Pair(Vec3(p.c.x + u * p.hx, p.c.y + p.hy, p.c.z + v * p.hz), Vec3(0f, 1f, 0f))
+    internal class Prim(val kind: Int, val c: Vec3, val r: Float, val c2: Vec3 = c, val hx: Float = 0f, val hy: Float = 0f, val hz: Float = 0f, val r0: Float = 0f, val y1: Float = 0f)
+    companion object {
+        fun prims(kind: Int): List<Prim> = when (kind) {
+            0 -> listOf(Prim(0, Vec3(0f, 1.95f, 0f), 1.15f))                                         // boule
+            1 -> listOf(Prim(1, Vec3(0f, 1.8f, 0f), 0f, hx = 1.0f, hy = 1.0f, hz = 1.0f))               // cube
+            2 -> listOf(Prim(2, Vec3(0f, 0.7f, 0f), 0f, r0 = 1.3f, y1 = 3.5f))                          // cône
+            3 -> listOf(Prim(0, Vec3(0f, 1.35f, 0f), 0.95f), Prim(0, Vec3(0f, 2.5f, 0.15f), 0.58f),  // lapin : corps, tête
+                        Prim(3, Vec3(-0.27f, 2.95f, 0.1f), 0.17f, c2 = Vec3(-0.38f, 3.75f, 0.05f)), Prim(3, Vec3(0.27f, 2.95f, 0.1f), 0.17f, c2 = Vec3(0.38f, 3.75f, 0.05f)),  // oreilles
+                        Prim(0, Vec3(0f, 1.5f, -0.9f), 0.27f))                                     // queue
+            4 -> {  // étoile à 5 branches (dans le plan vertical : elle tourne avec la plante)
+                val c = Vec3(0f, 2.25f, 0f)
+                listOf(Prim(0, c, 0.55f)) + (0 until 5).map { i ->
+                    val a = Math.toRadians(90.0 + i * 72.0)
+                    Prim(3, c, 0.34f, c2 = Vec3(cos(a).toFloat() * 1.2f, 2.25f + sin(a).toFloat() * 1.2f, 0f))
                 }
             }
-            2 -> { val t = 1f - sqrt(rnd.nextFloat()); val a = rnd.nextFloat() * 6.2832f; val h = p.y1 - p.c.y
-                   val rr = p.r0 * (1f - t); Pair(Vec3(cos(a) * rr, p.c.y + t * h, sin(a) * rr), Vec3(cos(a) * h, p.r0, sin(a) * h).norm()) }
-            else -> { val ab = p.c2 - p.c; val t = rnd.nextFloat(); val axis = ab.norm()
-                      val ref = if (abs(axis.y) < 0.9f) Vec3(0f, 1f, 0f) else Vec3(1f, 0f, 0f)
-                      val u = Vec3(axis.y * ref.z - axis.z * ref.y, axis.z * ref.x - axis.x * ref.z, axis.x * ref.y - axis.y * ref.x).norm()
-                      val v = Vec3(axis.y * u.z - axis.z * u.y, axis.z * u.x - axis.x * u.z, axis.x * u.y - axis.y * u.x)
-                      val a = rnd.nextFloat() * 6.2832f; val n = (u * cos(a) + v * sin(a)).norm()
-                      Pair(p.c + ab * t + n * p.r, n) }
+            5 -> listOf(Prim(0, Vec3(-0.44f, 2.8f, 0f), 0.6f), Prim(0, Vec3(0.44f, 2.8f, 0f), 0.6f),   // cœur : 2 lobes
+                        Prim(3, Vec3(-0.4f, 2.7f, 0f), 0.45f, c2 = Vec3(0f, 1.5f, 0f)), Prim(3, Vec3(0.4f, 2.7f, 0f), 0.45f, c2 = Vec3(0f, 1.5f, 0f)))  // pointe
+            else -> listOf(Prim(0, Vec3(0f, 1.5f, 0f), 0.8f), Prim(0, Vec3(0f, 2.55f, 0.4f), 0.48f),   // canard : corps, tête
+                           Prim(3, Vec3(0f, 2.5f, 0.75f), 0.16f, c2 = Vec3(0f, 2.4f, 1.2f)),           // bec
+                           Prim(3, Vec3(0f, 1.75f, -0.7f), 0.26f, c2 = Vec3(0f, 2.15f, -1.1f)))        // queue relevée
+        }
+        fun trunkTop(kind: Int) = when (kind) { 0 -> 0.9f; 1 -> 0.85f; 2 -> 0.75f; 3 -> 0.5f; 4 -> 1.6f; 5 -> 1.4f; else -> 0.7f }
+        fun insidePrim(p: Prim, q: Vec3): Boolean = when (p.kind) {
+            0 -> (q - p.c).len() < p.r
+            1 -> abs(q.x - p.c.x) < p.hx && abs(q.y - p.c.y) < p.hy && abs(q.z - p.c.z) < p.hz
+            2 -> { val k = ((p.y1 - q.y) / (p.y1 - p.c.y)).coerceIn(0f, 1f); q.y in p.c.y..p.y1 && sqrt(q.x * q.x + q.z * q.z) < p.r0 * k }
+            else -> { val ab = p.c2 - p.c; val t = (((q - p.c).x * ab.x + (q - p.c).y * ab.y + (q - p.c).z * ab.z) / (ab.len() * ab.len())).coerceIn(0f, 1f); (q - (p.c + ab * t)).len() < p.r }
+        }
+        /** Point sur la surface d'une primitive + normale sortante. */
+        fun surface(p: Prim, rnd: Random): Pair<Vec3, Vec3> {
+            fun rdir(): Vec3 { while (true) { val v = Vec3(rnd.nextFloat() * 2 - 1, rnd.nextFloat() * 2 - 1, rnd.nextFloat() * 2 - 1); val l = v.len(); if (l in 0.15f..1f) return v * (1f / l) } }
+            return when (p.kind) {
+                0 -> { val d = rdir(); Pair(p.c + d * p.r, d) }
+                1 -> {
+                    val f = rnd.nextInt(5)   // pas la face du dessous
+                    val u = rnd.nextFloat() * 2 - 1; val v = rnd.nextFloat() * 2 - 1
+                    when (f) {
+                        0 -> Pair(Vec3(p.c.x + p.hx, p.c.y + v * p.hy, p.c.z + u * p.hz), Vec3(1f, 0f, 0f))
+                        1 -> Pair(Vec3(p.c.x - p.hx, p.c.y + v * p.hy, p.c.z + u * p.hz), Vec3(-1f, 0f, 0f))
+                        2 -> Pair(Vec3(p.c.x + u * p.hx, p.c.y + v * p.hy, p.c.z + p.hz), Vec3(0f, 0f, 1f))
+                        3 -> Pair(Vec3(p.c.x + u * p.hx, p.c.y + v * p.hy, p.c.z - p.hz), Vec3(0f, 0f, -1f))
+                        else -> Pair(Vec3(p.c.x + u * p.hx, p.c.y + p.hy, p.c.z + v * p.hz), Vec3(0f, 1f, 0f))
+                    }
+                }
+                2 -> { val t = 1f - sqrt(rnd.nextFloat()); val a = rnd.nextFloat() * 6.2832f; val h = p.y1 - p.c.y
+                       val rr = p.r0 * (1f - t); Pair(Vec3(cos(a) * rr, p.c.y + t * h, sin(a) * rr), Vec3(cos(a) * h, p.r0, sin(a) * h).norm()) }
+                else -> { val ab = p.c2 - p.c; val t = rnd.nextFloat(); val axis = ab.norm()
+                          val ref = if (abs(axis.y) < 0.9f) Vec3(0f, 1f, 0f) else Vec3(1f, 0f, 0f)
+                          val u = Vec3(axis.y * ref.z - axis.z * ref.y, axis.z * ref.x - axis.x * ref.z, axis.x * ref.y - axis.y * ref.x).norm()
+                          val v = Vec3(axis.y * u.z - axis.z * u.y, axis.z * u.x - axis.x * u.z, axis.x * u.y - axis.y * u.x)
+                          val a = rnd.nextFloat() * 6.2832f; val n = (u * cos(a) + v * sin(a)).norm()
+                          Pair(p.c + ab * t + n * p.r, n) }
+            }
         }
     }
     private fun buildBush(rnd: Random) {
@@ -256,13 +265,13 @@ internal class GardenGame(val mode: GMode, val tool: GTool, val seedDay: Int, va
         var made = 0; var guard = 0
         while (made < nT && guard++ < nT * 6) {
             val p = ps[rnd.nextInt(ps.size)]
-            val (q, _) = surface(p, rnd)
+            val (q, tn) = surface(p, rnd)
             if (ps.any { it !== p && insidePrim(it, q) }) continue
             if (q.y < 0.35f) continue
             // fleurs : jamais sur les statues (lapin, canard) ; le cœur en a PLUS (roses)
             // après un arrosage réussi, la plante sort TOUTE FLEURIE (même les statues ont quelques fleurs)
             val flowerP = if (bloom) (when (shapeKind) { 3, 6 -> 0.12f; else -> 0.40f }) else when (shapeKind) { 3, 6 -> 0f; 5 -> 0.22f; else -> 0.09f }
-            tufts.add(Tuft(q, rnd.nextInt(2), 0.30f + rnd.nextFloat() * 0.14f, flower = rnd.nextFloat() < flowerP, shade = 0.86f + rnd.nextFloat() * 0.2f))
+            tufts.add(Tuft(q, rnd.nextInt(2), 0.30f + rnd.nextFloat() * 0.14f, flower = rnd.nextFloat() < flowerP, shade = 0.86f + rnd.nextFloat() * 0.2f, nrm = tn))
             made++
         }
         // pousses mortes qui DÉPASSENT : fines, 45-85 cm, orientées vers l'extérieur
@@ -277,16 +286,17 @@ internal class GardenGame(val mode: GMode, val tool: GTool, val seedDay: Int, va
             val len = 0.5f + rnd.nextFloat() * 0.45f
             val a = q - n * 0.12f
             val s = Branch(a, a + dir * len, 0.016f + rnd.nextFloat() * 0.012f, rnd.nextInt(2), null)   // fines (3 à 5 cm)
-            s.outside = true; s.leafSize = 0.20f + rnd.nextFloat() * 0.08f
+            s.outside = true; s.leafSize = 0.20f + rnd.nextFloat() * 0.08f; s.seed = rnd.nextFloat()
             branches.add(s); totalOutside++
             if (rnd.nextFloat() < 0.45f) {   // brindille secondaire
                 val at = s.a.lerp(s.b, 0.55f + rnd.nextFloat() * 0.25f)
                 val d2 = (dir + Vec3((rnd.nextFloat() - 0.5f) * 1.2f, 0.3f, (rnd.nextFloat() - 0.5f) * 1.2f)).norm()
                 val c = Branch(at, at + d2 * (0.22f + rnd.nextFloat() * 0.15f), s.r * 0.7f, rnd.nextInt(2), s)
-                c.outside = true; c.leafSize = 0.17f; s.children.add(c); branches.add(c); totalOutside++
+                c.outside = true; c.leafSize = 0.17f; c.seed = rnd.nextFloat(); s.children.add(c); branches.add(c); totalOutside++
             }
             made++
         }
+        topiary?.onNewPlant()
     }
     val outsideLeft: Int get() = totalOutside - cutOutside
 
@@ -367,6 +377,9 @@ internal class GardenGame(val mode: GMode, val tool: GTool, val seedDay: Int, va
         val stg = stage
         if (stg != null && !stg.ready) return
         if (over) {
+            // Topiaire : le jardin continue de vivre pendant le bandeau de fin
+            val tpo = topiary
+            if (tpo != null) { overT += dt0; if (shake > 0f) shake = max(0f, shake - dt0 * 40f); if (laser > 0f) laser = max(0f, laser - dt0 * 1.8f); swipe.clear(); tpo.update(dt0 * 0.6f, dt0) }
             // Rush : la partie est finie mais les feuilles finissent de tomber et les souches de rentrer (le jardinier fête ça)
             val sc = rush
             if (sc != null) { overT += dt0; if (shake > 0f) shake = max(0f, shake - dt0 * 40f)
@@ -403,23 +416,13 @@ internal class GardenGame(val mode: GMode, val tool: GTool, val seedDay: Int, va
                     if (c.bird) { c.pos.x += dt * c.speed; c.pos.y = c.baseY + sin(c.t * 2f) * 0.8f; if (c.pos.x > 32f) { c.pos.x = -32f; c.pos.z = -14f - Random.nextFloat() * 12f } }
                     else { c.pos.x = cos(c.t) * c.radius; c.pos.z = sin(c.t) * c.radius; c.pos.y = c.baseY + sin(c.t * 5f) * 0.25f + cos(c.t * 3.3f) * 0.15f }
                 }
-                fallLeafCd -= dt
-                if (fallLeafCd <= 0f && leaves.size < 60) {
-                    fallLeafCd = 0.9f + Random.nextFloat() * 1.4f
-                    val a = Random.nextFloat() * 6.28f; val d = 8f + Random.nextFloat() * 8f
-                    leaves.add(LeafBurst(Vec3(cos(a) * d, 5f + Random.nextFloat() * 3f, sin(a) * d), Vec3((Random.nextFloat() - 0.5f) * 0.8f, 0.6f, (Random.nextFloat() - 0.5f) * 0.8f), Random.nextInt(2), 6f, 0.28f))
-                }
                 if (waterPhase >= 0f) {
                     // ARROSOIR entre deux plantes : maintenir le doigt ~2 s -> la prochaine plante sort toute fleurie (+100)
                     if (holding || fingerDown) {
                         waterT += dt
-                        if (leaves.size < 110) repeat(2) {
-                            leaves.add(LeafBurst(Vec3(0.95f + Random.nextFloat() * 0.25f, 3.35f, 0.7f), Vec3(-1.3f + (Random.nextFloat() - 0.5f) * 0.7f, -0.4f, (Random.nextFloat() - 0.5f) * 0.4f),
-                                0, 0.9f, 0.08f + Random.nextFloat() * 0.04f, chip = true, cr = 0.45f, cg = 0.75f, cb = 1f))
-                        }
                         if (waterT >= WATER_NEED) {
                             score += 100; bloom = true; waterPhase = -1f; nextBushT = 0.5f
-                            texts.add(GText(Vec3(0f, 3.3f, 0f), label("bloom", "Tout fleuri !") + "  +100", 1.6f, 0.55f, 0.85f, 1f, big = true)); ev("watered")
+                            topiary?.onBloom(); ev("watered")
                         }
                     } else {
                         waterPhase -= dt
@@ -439,11 +442,10 @@ internal class GardenGame(val mode: GMode, val tool: GTool, val seedDay: Int, va
                     precSum += prec; precN++; plantPrecisions.add(shapeKind to prec)
                     val bonus = 100 + (timeLeft * 1.5f).toInt() + (prec - 80).coerceAtLeast(0) * 5
                     score += bonus
-                    val word = when { prec >= 95 -> label("bushdone", "Parfait !"); prec >= 80 -> label("great", "Très bien !"); else -> label("good", "Bien !") }
-                    texts.add(GText(Vec3(0f, 3.7f, 0f), "$prec %  $word", 1.9f, 1f, 0.85f, 0.3f, big = true))
-                    texts.add(GText(Vec3(0f, 3.15f, 0f), "+$bonus", 1.7f, 1f, 0.95f, 0.5f))
+                    topiary?.onDone(prec, bonus)
                     ev("done"); waterPhase = 3.5f; waterT = 0f
                 }
+                topiary?.update(dt, dt0)
             }
             GMode.RUSH -> {
                 val sc = rush
@@ -507,6 +509,7 @@ internal class GardenGame(val mode: GMode, val tool: GTool, val seedDay: Int, va
         if (timeLeft <= 0f && !over) {
             timeLeft = 0f; over = true; ev("timeup")
             sl?.onEnd(false, r)
+            topiary?.onEnd()
             val sc = rush
             if (sc != null) {
                 // fin du Rush : tout ce qui dépasse encore rentre dans la haie, pluie de feuilles
@@ -640,7 +643,9 @@ internal class GardenGame(val mode: GMode, val tool: GTool, val seedDay: Int, va
             strokeTchak = true; shake = 26f
             val c = lastCutW ?: Vec3(0f, 2.5f, 0f)
             val sl = slice
+            val tp = topiary
             if (sl != null) sl.onTchak(c.x, c.y, c.z, r)   // « TCHAK ! » dessiné par l'interface de la Tranche
+            else if (tp != null) tp.onTchak(c)
             else texts.add(GText(c.copy(), "TCHAK !", 0.9f, 1f, 0.8f, 0.35f, big = true))
             ev("tchak")
         }
@@ -651,7 +656,9 @@ internal class GardenGame(val mode: GMode, val tool: GTool, val seedDay: Int, va
         val first = trail.firstOrNull()
         laserX0 = first?.get(0) ?: x0; laserY0 = first?.get(1) ?: y0; laserX1 = x1; laserY1 = y1
         laser = 1f; nukeCd = if (mode == GMode.ZEN) 2.5f else 3.5f; shake = max(shake, 18f)
-        if (mode != GMode.SLICE) texts.add(GText(Vec3(0f, 3.4f, 0f), label("nuke", "NUCLÉAIRE !"), 1.1f, 0.5f, 1f, 0.4f, big = true))
+        val tp = topiary
+        if (tp != null) tp.onNuke()
+        else if (mode != GMode.SLICE) texts.add(GText(Vec3(0f, 3.4f, 0f), label("nuke", "NUCLÉAIRE !"), 1.1f, 0.5f, 1f, 0.4f, big = true))
         ev("nuke")
     }
 
@@ -733,9 +740,29 @@ internal class GardenGame(val mode: GMode, val tool: GTool, val seedDay: Int, va
         b.b = lastCutW!!.copy(); b.alive = false; b.full = 0f
     }
 
+    /** Topiaire : mêmes règles qu'avant ; le morceau qui tombe, les feuilles et les points sont ceux de [TopiaryScene]. */
+    private fun cutTopiaryShoot(b: Branch, t: Float, silent: Boolean, tp: TopiaryScene) {
+        val cut = b.a.lerp(b.b, t)
+        val wCut = worldOf(cut)
+        lastCutW = wCut
+        tp.onCut(b, cut)
+        b.b = cut; b.alive = false
+        fun detach(c: Branch) { if (!c.alive) return; c.alive = false; tp.onDetach(c); for (cc in c.children) detach(cc) }
+        for (c in b.children) detach(c)
+        shake = max(shake, 4f)
+        var goodN = 0; var badN = 0
+        fun account(x: Branch) { if (x.counted) return; x.counted = true
+            if (x.outside) { cutOutside++; goodN++ } else { cutInside++; badN++ }; for (c in x.children) account(c) }
+        account(b)
+        if (badN == 0) { combo++; comboTimer = 3f; val pts = 10 * goodN * mult; score += pts; tp.onPoints(wCut, pts, mult); if (!silent) ev("cut") }
+        else { score = max(0, score - 15 * badN); combo = 0; tp.onPenalty(wCut, 15 * badN); ev("oops") }
+    }
+
     private fun cutBranch(b: Branch, t: Float, silent: Boolean = false) {
         val scR = rush
         if (scR != null) { cutRushShoot(b, t, scR); return }
+        val tp = topiary
+        if (tp != null) { cutTopiaryShoot(b, t, silent, tp); return }
         val cut = b.a.lerp(b.b, t)
         val wCut = worldOf(cut); val wB = worldOf(b.b)
         lastCutW = wCut
@@ -810,6 +837,8 @@ internal class GardenGame(val mode: GMode, val tool: GTool, val seedDay: Int, va
         }
         val sl = slice
         if (sl != null) { sl.render(r); return }   // la Tranche a son propre jardin 3D (SliceScene)
+        val tp = topiary
+        if (tp != null) { tp.render(r); return }   // la Topiaire aussi (TopiaryScene)
         when (mode) {
             GMode.ZEN -> { r.eye = Vec3(0f, 2.7f, 10.5f); r.target = Vec3(0f, 1.75f, 0f); r.fov = 46f; r.fogStart = 30f; r.fogEnd = 120f }
             GMode.RUSH -> { r.eye = Vec3(0f, 2.35f, 6.4f); r.target = Vec3(0f, 2.3f, 0f); r.fov = 58f; r.fogStart = 30f; r.fogEnd = 120f }
