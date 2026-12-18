@@ -1,17 +1,12 @@
 package com.goodbrainrot.app.ui
 
 import android.content.res.Configuration
-import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.spring
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -31,9 +26,7 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.DrawScope
-import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.lerp
-import androidx.compose.ui.input.pointer.PointerId
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
@@ -86,11 +79,14 @@ private val NOTE_COLORS = listOf(
 )
 
 /** Teinte de la touche blanche n° [w] : la couleur vive de sa note, qui s'éclaircit d'octave en octave vers l'aigu. */
-private fun rainbowColor(w: Int, totalWhites: Int): Color {
+internal fun rainbowColor(w: Int, totalWhites: Int): Color {
     val octaves = (totalWhites + 6) / 7
     val step = if (octaves > 1) min(0.22f, 0.5f / (octaves - 1)) else 0f
     return lerp(NOTE_COLORS[w % 7], Color.White, (w / 7) * step)
 }
+
+/** Couleur vive de la note de la touche n° [w], sans l'éclaircissement d'octave. */
+internal fun rainbowNoteColor(w: Int): Color = NOTE_COLORS[w % 7]
 
 /** Bornes des réglages : au plus [MAX_WHITE_KEYS] touches blanches au total. */
 internal fun pianoRowRange(landscape: Boolean, keysPerRow: Int): IntRange =
@@ -132,7 +128,10 @@ fun PianoScreen(onBack: () -> Unit) {
     StopInstrumentSoundsOnLeave()
 
     var showOptions by remember { mutableStateOf(false) }
-    var pressed by remember { mutableStateOf(emptySet<Int>()) } // notes MIDI enfoncées
+    var pressed by remember { mutableStateOf(emptySet<Int>()) } // notes MIDI enfoncées (clavier classique)
+    // clavier arc-en-ciel : l'état des touches est écrit directement par le toucher, sans recomposition
+    val rainbowFx = remember { RainbowKeysFx() }
+    rainbowFx.resize(total)
 
     // [slide] : note déclenchée en glissant le doigt d'une touche à l'autre → pas de vibration
     // (le moteur du téléphone qui claque à chaque touche s'entendait par-dessus le glissando)
@@ -164,7 +163,8 @@ fun PianoScreen(onBack: () -> Unit) {
                 }
             }
 
-            // Un seul gestionnaire tactile pour tout le clavier : plusieurs doigts, et glisser d'une touche à l'autre
+            // Un seul gestionnaire tactile pour tout le clavier : plusieurs doigts, et glisser d'une touche à l'autre.
+            // Les doigts sont suivis dans des tableaux : rien n'est alloué pendant qu'on joue (glissando fluide).
             val keyboardModifier = Modifier
                 .fillMaxSize()
                 .padding(start = 8.dp, end = 8.dp, bottom = 8.dp)
@@ -173,7 +173,7 @@ fun PianoScreen(onBack: () -> Unit) {
                         val rowH = size.height.toFloat() / rows
                         val r = (y / rowH).toInt().coerceIn(0, rows - 1)
                         val wkw = size.width.toFloat() / keysPerRow
-                        if (classicMode && y - r * rowH < rowH * BLACK_HEIGHT) {
+                        if (y - r * rowH < rowH * BLACK_HEIGHT) {
                             for (b in blackKeys(r, rows, keysPerRow, wkw, startMidi)) {
                                 if (x >= b.left && x <= b.right) return b.midi
                             }
@@ -181,56 +181,74 @@ fun PianoScreen(onBack: () -> Unit) {
                         val j = (x / wkw).toInt().coerceIn(0, keysPerRow - 1)
                         return whiteMidi(startMidi, r * keysPerRow + j)
                     }
-                    val pointerToMidi = HashMap<PointerId, Int>()
+                    val layout = RainbowLayout()
+                    val ids = LongArray(RAINBOW_MAX_FINGERS)
+                    val notes = IntArray(RAINBOW_MAX_FINGERS) // note MIDI (classique) ou n° de touche (arc-en-ciel)
+                    var fingers = 0
+                    rainbowFx.releaseAll()
+                    pressed = emptySet()
                     awaitPointerEventScope {
                         while (true) {
-                            val event = awaitPointerEvent()
-                            for (change in event.changes) {
+                            val changes = awaitPointerEvent().changes
+                            if (!classicMode) layout.set(size.width.toFloat(), size.height.toFloat(), keysPerRow, rows, density)
+                            var changed = false
+                            for (c in changes.indices) {
+                                val change = changes[c]
+                                val id = change.id.value
+                                var slot = -1
+                                for (k in 0 until fingers) if (ids[k] == id) { slot = k; break }
                                 if (change.pressed) {
-                                    val midi = midiAt(change.position.x, change.position.y)
-                                    val before = pointerToMidi[change.id]
-                                    if (before != midi) {
-                                        pointerToMidi[change.id] = midi
-                                        strike(midi, slide = before != null)
+                                    val x = change.position.x
+                                    val y = change.position.y
+                                    val note = if (classicMode) midiAt(x, y) else layout.keyAt(x, y)
+                                    if (slot >= 0 && notes[slot] == note) {
+                                        if (!classicMode) rainbowFx.move(note, x, y)
+                                        continue
                                     }
-                                } else {
-                                    pointerToMidi.remove(change.id)
+                                    val slide = slot >= 0
+                                    if (!slide) {
+                                        if (fingers >= RAINBOW_MAX_FINGERS) continue
+                                        slot = fingers++
+                                        ids[slot] = id
+                                    }
+                                    // le son d'abord : rien ne passe entre le toucher et la note
+                                    strike(if (classicMode) note else whiteMidi(startMidi, note), slide)
+                                    if (!classicMode) {
+                                        if (slide) rainbowFx.up(notes[slot])
+                                        rainbowFx.down(note, x, y, slide)
+                                    }
+                                    notes[slot] = note
+                                    changed = true
+                                } else if (slot >= 0) {
+                                    if (!classicMode) rainbowFx.up(notes[slot])
+                                    fingers--
+                                    ids[slot] = ids[fingers]
+                                    notes[slot] = notes[fingers]
+                                    changed = true
                                 }
                             }
-                            pressed = pointerToMidi.values.toSet()
+                            if (classicMode && changed) {
+                                val set = HashSet<Int>(fingers * 2)
+                                for (k in 0 until fingers) set.add(notes[k])
+                                pressed = set
+                            }
                         }
                     }
                 }
 
-            Column(modifier = keyboardModifier, verticalArrangement = Arrangement.spacedBy(if (classicMode) 8.dp else 6.dp)) {
-                repeat(rows) { r ->
-                    if (classicMode) {
+            if (classicMode) {
+                Column(modifier = keyboardModifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    repeat(rows) { r ->
                         ClassicRow(
                             row = r, rows = rows, whites = keysPerRow, startMidi = startMidi, pressedMidis = pressed,
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .weight(1f)
                         )
-                    } else {
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .weight(1f),
-                            horizontalArrangement = Arrangement.spacedBy(5.dp)
-                        ) {
-                            repeat(keysPerRow) { col ->
-                                val w = r * keysPerRow + col
-                                RainbowKey(
-                                    color = rainbowColor(w, total),
-                                    pressed = whiteMidi(startMidi, w) in pressed,
-                                    modifier = Modifier
-                                        .weight(1f)
-                                        .fillMaxHeight()
-                                )
-                            }
-                        }
                     }
                 }
+            } else {
+                RainbowKeyboard(fx = rainbowFx, rows = rows, cols = keysPerRow, modifier = keyboardModifier)
             }
         }
 
@@ -269,68 +287,6 @@ fun PianoOptionsPanel(
         OptCounter(stringResource(R.string.piano_opt_rows), rows, pianoRowRange(landscape, keys)) { keyboard.setRows(landscape, it) }
         OptCounter(stringResource(R.string.piano_opt_keys), keys, pianoKeyRange(landscape, rows)) { keyboard.setKeys(landscape, it) }
         OptSoundChoice(real = keyboard.realSound.value) { keyboard.setRealSound(it) }
-    }
-}
-
-// ---------------------------------------------------------------------------------------------
-// Clavier arc-en-ciel
-// ---------------------------------------------------------------------------------------------
-
-/** Touche « bonbon » : dégradé, reflet, tranche plus sombre qui s'écrase sous le doigt, éclat blanc à la frappe. */
-@Composable
-private fun RainbowKey(color: Color, pressed: Boolean, modifier: Modifier = Modifier) {
-    val depth by animateFloatAsState(
-        targetValue = if (pressed) 1f else 0f,
-        animationSpec = spring(dampingRatio = 0.5f, stiffness = 900f),
-        label = "keyDepth"
-    )
-    val flash = remember { Animatable(0f) }
-    // L'effet redémarre quand le doigt se lève : l'éclat doit alors CONTINUER jusqu'à zéro
-    // (s'il s'arrêtait là, l'anneau et le voile restaient figés sur chaque touche jouée).
-    LaunchedEffect(pressed) {
-        if (pressed) flash.snapTo(1f)
-        flash.animateTo(0f, tween((420 * flash.value).toInt().coerceAtLeast(1)))
-    }
-    Canvas(modifier = modifier) {
-        val lip = min(7.dp.toPx(), size.height * 0.12f)            // épaisseur de la tranche
-        val radius = min(min(size.width, size.height) * 0.26f, 20.dp.toPx())
-        val corner = CornerRadius(radius, radius)
-        val sink = lip * 0.8f * depth.coerceIn(0f, 1.2f)            // la touche descend vers sa tranche
-        val body = Size(size.width, size.height - lip)
-        // tranche (reste en place)
-        drawRoundRect(lerp(color, Color.Black, 0.30f), Offset(0f, lip), body, corner)
-        // dessus
-        drawRoundRect(
-            brush = Brush.verticalGradient(
-                0f to lerp(color, Color.White, 0.20f), 0.22f to color, 0.8f to color, 1f to lerp(color, Color.Black, 0.10f),
-                startY = sink, endY = sink + body.height
-            ),
-            topLeft = Offset(0f, sink), size = body, cornerRadius = corner
-        )
-        // reflet « bonbon » : une pastille claire en haut de la touche
-        val inset = size.width * 0.16f
-        val shineH = min(body.height * 0.20f, size.width * 0.9f)
-        drawRoundRect(
-            brush = Brush.verticalGradient(
-                listOf(Color.White.copy(alpha = 0.62f), Color.White.copy(alpha = 0.10f)),
-                startY = sink + inset * 0.7f, endY = sink + inset * 0.7f + shineH
-            ),
-            topLeft = Offset(inset, sink + inset * 0.7f),
-            size = Size(size.width - inset * 2f, shineH),
-            cornerRadius = CornerRadius(radius * 0.55f, radius * 0.55f)
-        )
-        // éclat de la frappe : voile blanc + anneau qui s'élargit, puis tout s'efface (rien ne reste sur la touche)
-        val f = flash.value
-        if (f > 0.01f) {
-            drawRoundRect(Color.White.copy(alpha = 0.42f * f), Offset(0f, sink), body, corner)
-            val c = Offset(size.width / 2f, sink + body.height / 2f)
-            drawCircle(
-                color = Color.White.copy(alpha = 0.85f * f),
-                radius = min(size.width, body.height) * (0.16f + 0.34f * (1f - f)),
-                center = c,
-                style = Stroke(width = 3.dp.toPx() * (0.4f + f))
-            )
-        }
     }
 }
 

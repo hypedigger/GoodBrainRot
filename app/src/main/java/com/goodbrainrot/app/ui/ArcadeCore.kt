@@ -47,6 +47,8 @@ import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -139,6 +141,8 @@ class ArcadeController(
     var flashing by mutableStateOf(false)
     var startToken by mutableIntStateOf(0)
     var banishToken by mutableIntStateOf(0)
+    /** Centre du score à l'écran (px, repère de la fenêtre) : cible des effets qui « volent » vers lui. */
+    var scoreAnchor by mutableStateOf(androidx.compose.ui.geometry.Offset.Unspecified)
     var paused by mutableStateOf(false)       // app en arrière-plan : chrono et objets figés
 
     /** Tableau des scores de la partie en cours (par niveau et par durée pour les jeux à niveaux). */
@@ -282,7 +286,10 @@ fun ArcadeHud(controller: ArcadeController, palette: ArcadePalette, modifier: Mo
                 Text("${controller.pops}", fontFamily = palette.font, fontWeight = FontWeight.ExtraBold, fontSize = 20.sp, color = Color.White, modifier = Modifier.padding(start = 6.dp))
             }
             GlassChip {
-                Column(horizontalAlignment = Alignment.End) {
+                Column(
+                    horizontalAlignment = Alignment.End,
+                    modifier = Modifier.onGloballyPositioned { controller.scoreAnchor = it.positionInRoot() + androidx.compose.ui.geometry.Offset(it.size.width / 2f, it.size.height / 2f) }
+                ) {
                     Text("${controller.score}", fontFamily = palette.font, fontWeight = FontWeight.ExtraBold, fontSize = 24.sp, color = palette.score, lineHeight = 26.sp)
                     Text(stringResource(R.string.score_label), fontSize = 10.sp, color = Color.White.copy(alpha = 0.75f), lineHeight = 11.sp)
                 }
