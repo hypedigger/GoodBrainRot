@@ -109,6 +109,10 @@ private class GArt(private val ctx: android.content.Context) {
 private fun today(): String = SimpleDateFormat("yyyy-MM-dd", Locale.US).format(Date())
 private fun dayNumber(): Int = (System.currentTimeMillis() / 86_400_000L).toInt()
 
+/** Taille (dp) du jardinier sur l'écran de fin du Rush. */
+private const val RUSH_PORTRAIT_W = 124f
+private const val RUSH_PORTRAIT_H = 150f
+
 @Composable
 fun GardenScreen(onBack: () -> Unit) {
     val ctx = LocalContext.current
@@ -130,7 +134,14 @@ fun GardenScreen(onBack: () -> Unit) {
         "bloom" to stringResource(R.string.gz_bloom), "nuke" to stringResource(R.string.gz_nuke), "gold" to stringResource(R.string.gz_gold),
         "again" to stringResource(R.string.gz_again))
     var sliceEasy by remember { mutableStateOf(true) }
-    val game = remember(runToken) { if (phase == GPhase.PLAY) GardenGame(mode, tool, dayNumber(), labels, easy = mode == GMode.SLICE && sliceEasy) else null }
+    val density = LocalDensity.current.density
+    val game = remember(runToken) {
+        if (phase == GPhase.PLAY) GardenGame(mode, tool, dayNumber(), labels, easy = mode == GMode.SLICE && sliceEasy).also { g ->
+            // Rush : taille (pixels) du jardinier que l'écran de fin affichera (la scène 3D le prépare à la fin de la partie)
+            val k = minOf(density, 400f / RUSH_PORTRAIT_W)
+            g.portraitW = (RUSH_PORTRAIT_W * k).toInt(); g.portraitH = (RUSH_PORTRAIT_H * k).toInt()
+        } else null
+    }
     val renderer = remember(game) { game?.let { g -> GardenRenderer(ctx).also { r -> r.onFrame = { rr, dt -> g.update(dt, rr); g.render(rr) } } } }
     val glView = remember(renderer) { renderer?.let { GardenGlView(ctx, it) } }
 
@@ -235,31 +246,53 @@ fun GardenScreen(onBack: () -> Unit) {
             }
             GPhase.RESULT -> {
                 Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color(0xFF2E5A3A), Color(0xFF1B3A26)))))
-                run {
-                    Column(Modifier.fillMaxSize().padding(24.dp).verticalScroll(rememberScrollState()), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
-                        val g = game
-                        val summary: @Composable () -> Unit = {
-                            Text(stringResource(if (game?.mode == GMode.SLICE && game.lives <= 0 && !game.easy) R.string.gz_no_lives else R.string.gz_time_up), color = Color.White, fontWeight = FontWeight.ExtraBold, fontSize = 30.sp, lineHeight = 34.sp, textAlign = TextAlign.Center)
-                            if (g?.mode == GMode.ZEN) Text(stringResource(R.string.gz_bushes) + " ${g.bushesDone}  ·  " + stringResource(R.string.gz_precision) + " ${g.avgPrecision} %", color = G_LEAF, fontWeight = FontWeight.Bold, fontSize = 18.sp, modifier = Modifier.padding(top = 8.dp))
-                            Text("${controller.score}", color = G_GOLD, fontWeight = FontWeight.ExtraBold, fontSize = 48.sp)
-                            Text(stringResource(R.string.gz_earned, earned), color = Color.White, fontWeight = FontWeight.Bold, fontSize = 22.sp)
-                            if (dailyBonus) Text(stringResource(R.string.gz_daily_bonus), color = G_GOLD, fontWeight = FontWeight.Bold, fontSize = 16.sp)
-                        }
-                        // Rush : le jardinier fête le score à côté du résultat (à côté et non au-dessus : le bouton Rejouer reste à l'écran)
+                BoxWithConstraints(Modifier.fillMaxSize()) {
+                    val g = game
+                    // paysage sur téléphone : trois colonnes côte à côte, tout tient sans défiler (empilé, « Acheter » sortait de l'écran)
+                    val wide = maxWidth > maxHeight && maxHeight < 500.dp
+                    val summary: @Composable () -> Unit = {
+                        Text(stringResource(if (game?.mode == GMode.SLICE && game.lives <= 0 && !game.easy) R.string.gz_no_lives else R.string.gz_time_up), color = Color.White, fontWeight = FontWeight.ExtraBold, fontSize = 30.sp, lineHeight = 34.sp, textAlign = TextAlign.Center)
+                        if (g?.mode == GMode.ZEN) Text(stringResource(R.string.gz_bushes) + " ${g.bushesDone}  ·  " + stringResource(R.string.gz_precision) + " ${g.avgPrecision} %", color = G_LEAF, fontWeight = FontWeight.Bold, fontSize = 18.sp, textAlign = TextAlign.Center, modifier = Modifier.padding(top = 8.dp))
+                        Text("${controller.score}", color = G_GOLD, fontWeight = FontWeight.ExtraBold, fontSize = 48.sp)
+                        Text(stringResource(R.string.gz_earned, earned), color = Color.White, fontWeight = FontWeight.Bold, fontSize = 22.sp, textAlign = TextAlign.Center)
+                        if (dailyBonus) Text(stringResource(R.string.gz_daily_bonus), color = G_GOLD, fontWeight = FontWeight.Bold, fontSize = 16.sp, textAlign = TextAlign.Center)
+                    }
+                    // Rush : le jardinier du jeu (le même personnage 3D) fête le score à côté du résultat
+                    // (à côté et non au-dessus : le bouton Rejouer reste à l'écran)
+                    val header: @Composable () -> Unit = {
                         if (g?.mode == GMode.RUSH) Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center) {
-                            RushResultGardener(happy = controller.score > 0, modifier = Modifier.size(112.dp, 136.dp))
+                            RushResultGardener(g, modifier = Modifier.size(RUSH_PORTRAIT_W.dp, RUSH_PORTRAIT_H.dp))
                             Column(Modifier.padding(start = 6.dp).weight(1f, fill = false), horizontalAlignment = Alignment.CenterHorizontally) { summary() }
                         } else summary()
-                        Spacer(Modifier.height(12.dp))
-                        ShopOffer(onWorkshop = { phase = GPhase.WORKSHOP })
-                        Spacer(Modifier.height(12.dp))
+                    }
+                    val scores: @Composable () -> Unit = {
                         Text(stringResource(R.string.high_scores), color = Color.White.copy(alpha = 0.8f), fontSize = 14.sp)
                         HighScores.top(gameKey).take(5).forEachIndexed { i, e -> Text("${i + 1}.  ${e.name}  ${e.score}", color = Color.White, fontSize = 15.sp) }
-                        Spacer(Modifier.height(20.dp))
-                        // gros bouton Rejouer pleine largeur, puis Retour en dessous (côte à côte, ils débordaient en russe / espagnol à 360 dp)
+                    }
+                    // gros bouton Rejouer pleine largeur, puis Retour en dessous (côte à côte, ils débordaient en russe / espagnol à 360 dp)
+                    val buttons: @Composable () -> Unit = {
                         GButton(stringResource(R.string.replay), listOf(G_GREEN, Color(0xFF2E8B57)), modifier = Modifier.fillMaxWidth()) { phase = GPhase.PLAY; runToken++ }
                         Spacer(Modifier.height(10.dp))
                         GButton(stringResource(R.string.back), listOf(Color(0xFF7FA8C9), Color(0xFF4F7BA3))) { phase = GPhase.MENU }
+                    }
+                    if (wide) Row(Modifier.fillMaxSize().padding(horizontal = 24.dp, vertical = 10.dp), horizontalArrangement = Arrangement.spacedBy(18.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Column(Modifier.weight(1.1f).fillMaxHeight().verticalScroll(rememberScrollState()), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) { header() }
+                        Column(Modifier.weight(1f).fillMaxHeight().verticalScroll(rememberScrollState()), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
+                            ShopOffer(onWorkshop = { phase = GPhase.WORKSHOP })
+                        }
+                        Column(Modifier.weight(0.9f).fillMaxHeight().verticalScroll(rememberScrollState()), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
+                            scores()
+                            Spacer(Modifier.height(14.dp))
+                            buttons()
+                        }
+                    } else Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 24.dp, vertical = 16.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
+                        header()
+                        Spacer(Modifier.height(12.dp))
+                        ShopOffer(onWorkshop = { phase = GPhase.WORKSHOP })
+                        Spacer(Modifier.height(12.dp))
+                        scores()
+                        Spacer(Modifier.height(16.dp))
+                        buttons()
                     }
                 }
             }

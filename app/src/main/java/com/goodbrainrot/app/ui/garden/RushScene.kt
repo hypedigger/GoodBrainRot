@@ -27,6 +27,15 @@ import kotlin.random.Random
 // Tout tourne sur le thread GL, SANS allocation par image.
 // ===========================================================================
 
+/**
+ * Le jardinier de l'écran de fin : une courte boucle d'images tirées de la scène 3D (même personnage, même lumière),
+ * sur fond transparent. [lift] = hauteur du saut à chaque image (l'ombre rétrécit), [footX]/[footY] = position des
+ * pieds dans l'image (0..1), [shadowW] = largeur de l'ombre (part de la largeur), [blend] = fondu entre deux images
+ * (boucle lente).
+ */
+internal class RushPortrait(val frames: Array<android.graphics.Bitmap>, val fps: Float, val lift: FloatArray,
+                            val footX: Float, val footY: Float, val shadowW: Float, val blend: Boolean)
+
 internal class RushScene(g: GardenGame) : ZenScene(g, "RushScene") {
     companion object {
         private const val MAXPC = 16          // morceaux coupés qui tombent
@@ -288,6 +297,144 @@ internal class RushScene(g: GardenGame) : ZenScene(g, "RushScene") {
                 3.2f + rnd() * 1.6f, 0.10f + rnd() * 0.05f, 0.11f, 0.42f * k, 0.72f * k, 0.22f * k, 1f, 2.0f, 1.4f, ZenFx.F_FLUTTER or ZenFx.F_GROUND)
         }
         gardener.finish(g.score > 0)
+        startPortrait(g.score > 0)
+    }
+
+    // ---------------------------------------------------------------- portrait animé pour l'écran de fin
+    // À la fin de la partie, le jardinier est rendu à part (même maillage, même lumière), image par image, sur fond
+    // transparent et à double taille ; un fil d'arrière-plan réduit chaque image de moitié (contours lissés). L'écran
+    // de score rejoue cette boucle à côté du résultat : c'est le même personnage que dans le jeu.
+    private var capGd: RushGardener? = null
+    private var capN = 0; private var capSub = 1; private var capI = 0; private var capW = 0; private var capH = 0
+    private var capFbo = 0; private var capTex = 0; private var capDepth = 0; private var capGen = -1
+    private var capFrames = arrayOfNulls<android.graphics.Bitmap>(0); private var capLift = FloatArray(0)
+    private var capFootX = 0.5f; private var capFootY = 0.95f; private var capShadowW = 0.4f
+    private var capFps = 30f; private var capBlend = false
+    private val capPool = java.util.concurrent.ArrayBlockingQueue<java.nio.ByteBuffer>(3)
+    private val capLeft = java.util.concurrent.atomic.AtomicInteger(0)
+    private var capExec: java.util.concurrent.ThreadPoolExecutor? = null
+    private var capIn = ByteArray(0); private var capOut = ByteArray(0)     // (fil d'arrière-plan uniquement)
+
+    /** Un pas (1/60 s) du jardinier du portrait : personne ne joue, il regarde vers l'écran. */
+    private fun capStep(gd: RushGardener) = gd.step(1f / 60f, 0f, 0f, 0f, true, 0.10f, -0.05f, 1, 0f, 0f, 1f)
+
+    private fun startPortrait(happy: Boolean) {
+        val w = g.portraitW; val h = g.portraitH
+        if (w < 16 || h < 16 || capGd != null || g.rushPortrait != null) return
+        try {
+            val gd = RushGardener()
+            // boucle exacte : un saut de fête = 40 pas ; une respiration de bouderie = 145 pas
+            gd.loopSteps = if (happy) 40 else 145
+            gd.finish(happy)
+            for (i in 0 until 360) capStep(gd)                              // (les ressorts ont pris leur régime)
+            capN = if (happy) 20 else 29; capSub = if (happy) 2 else 5; capFps = if (happy) 30f else 12f; capBlend = !happy
+            capW = w; capH = h; capI = 0; capGen = -1
+            capFrames = arrayOfNulls(capN); capLift = FloatArray(capN); capLeft.set(capN)
+            capPool.clear()
+            for (i in 0 until 3) capPool.add(java.nio.ByteBuffer.allocateDirect(w * 2 * h * 2 * 4).order(java.nio.ByteOrder.nativeOrder()))
+            capExec = java.util.concurrent.ThreadPoolExecutor(1, 1, 2L, java.util.concurrent.TimeUnit.SECONDS, java.util.concurrent.LinkedBlockingQueue()) { r ->
+                Thread(r, "RushPortrait").apply { isDaemon = true }
+            }.also { it.allowCoreThreadTimeOut(true) }
+            capGd = gd
+        } catch (t: Throwable) { android.util.Log.w("RushScene", "portrait skipped", t); capGd = null }
+    }
+
+    /** Rend une ou deux images du portrait dans sa cible hors écran (appelé au début de l'image, avant la caméra du jeu). */
+    private fun capturePortrait(r: GardenRenderer, u: ZLit) {
+        val gd = capGd ?: return
+        val w2 = capW * 2; val h2 = capH * 2
+        val ids = IntArray(1)
+        if (capGen != gen) {
+            // première image (ou contexte GL recréé : l'ancienne cible n'existe plus)
+            capGen = gen
+            GLES20.glGenTextures(1, ids, 0); capTex = ids[0]
+            GLES20.glBindTexture(GLES20.GL_TEXTURE_2D, capTex)
+            GLES20.glTexImage2D(GLES20.GL_TEXTURE_2D, 0, GLES20.GL_RGBA, w2, h2, 0, GLES20.GL_RGBA, GLES20.GL_UNSIGNED_BYTE, null)
+            GLES20.glTexParameteri(GLES20.GL_TEXTURE_2D, GLES20.GL_TEXTURE_MIN_FILTER, GLES20.GL_NEAREST); GLES20.glTexParameteri(GLES20.GL_TEXTURE_2D, GLES20.GL_TEXTURE_MAG_FILTER, GLES20.GL_NEAREST)
+            GLES20.glTexParameteri(GLES20.GL_TEXTURE_2D, GLES20.GL_TEXTURE_WRAP_S, GLES20.GL_CLAMP_TO_EDGE); GLES20.glTexParameteri(GLES20.GL_TEXTURE_2D, GLES20.GL_TEXTURE_WRAP_T, GLES20.GL_CLAMP_TO_EDGE)
+            GLES20.glGenRenderbuffers(1, ids, 0); capDepth = ids[0]
+            GLES20.glBindRenderbuffer(GLES20.GL_RENDERBUFFER, capDepth)
+            GLES20.glRenderbufferStorage(GLES20.GL_RENDERBUFFER, GLES20.GL_DEPTH_COMPONENT16, w2, h2)
+            GLES20.glGenFramebuffers(1, ids, 0); capFbo = ids[0]
+            GLES20.glBindFramebuffer(GLES20.GL_FRAMEBUFFER, capFbo)
+            GLES20.glFramebufferTexture2D(GLES20.GL_FRAMEBUFFER, GLES20.GL_COLOR_ATTACHMENT0, GLES20.GL_TEXTURE_2D, capTex, 0)
+            GLES20.glFramebufferRenderbuffer(GLES20.GL_FRAMEBUFFER, GLES20.GL_DEPTH_ATTACHMENT, GLES20.GL_RENDERBUFFER, capDepth)
+            if (GLES20.glCheckFramebufferStatus(GLES20.GL_FRAMEBUFFER) != GLES20.GL_FRAMEBUFFER_COMPLETE) {
+                android.util.Log.w("RushScene", "portrait target refused")
+                GLES20.glBindFramebuffer(GLES20.GL_FRAMEBUFFER, 0); capGd = null; return
+            }
+        }
+        GLES20.glBindFramebuffer(GLES20.GL_FRAMEBUFFER, capFbo)
+        GLES20.glViewport(0, 0, w2, h2)
+        val vw = viewW; val vh = viewH
+        viewW = w2.toFloat(); viewH = h2.toFloat()
+        // même angle que dans le jeu (un peu de côté, un peu au-dessus), cadré sur le personnage, saut et bras levés compris
+        // (la bouderie, sans saut ni bras levés, est cadrée plus serré)
+        val az = 0.21f; val el = 0.31f; val dist = 6f
+        val cy = (if (capBlend) 0.53f else 0.655f) * GH
+        camera(r, gdX + dist * sin(az) * cos(el), cy + dist * sin(el), GZ + dist * cos(az) * cos(el), gdX, cy, GZ, if (capBlend) 13.6f else 16.6f)
+        val fw = vp[3] * gdX + vp[11] * GZ + vp[15]
+        if (fw > 1e-4f) {
+            capFootX = ((vp[0] * gdX + vp[8] * GZ + vp[12]) / fw + 1f) / 2f
+            capFootY = (1f - (vp[1] * gdX + vp[9] * GZ + vp[13]) / fw) / 2f
+            capShadowW = abs((vp[0] * (gdX + 0.44f * GH) + vp[8] * GZ + vp[12]) / fw - (vp[0] * gdX + vp[8] * GZ + vp[12]) / fw) / 2f
+        }
+        var shots = 0
+        while (capI < capN && shots < 2) {
+            val buf = capPool.poll() ?: break
+            for (k in 0 until capSub) capStep(gd)
+            GLES20.glClearColor(0f, 0f, 0f, 0f)
+            GLES20.glClear(GLES20.GL_COLOR_BUFFER_BIT or GLES20.GL_DEPTH_BUFFER_BIT)
+            useLit(u)
+            drawGardener(u, gd)
+            buf.clear()
+            GLES20.glReadPixels(0, 0, w2, h2, GLES20.GL_RGBA, GLES20.GL_UNSIGNED_BYTE, buf)
+            val idx = capI++
+            capLift[idx] = gd.jumpY
+            shrinkPortrait(buf, idx)
+            shots++
+        }
+        viewW = vw; viewH = vh
+        GLES20.glBindFramebuffer(GLES20.GL_FRAMEBUFFER, 0)
+        GLES20.glViewport(0, 0, r.viewW, r.viewH)
+        if (capI >= capN) {
+            ids[0] = capFbo; GLES20.glDeleteFramebuffers(1, ids, 0)
+            ids[0] = capDepth; GLES20.glDeleteRenderbuffers(1, ids, 0)
+            ids[0] = capTex; GLES20.glDeleteTextures(1, ids, 0)
+            capGd = null
+        }
+    }
+
+    /** Fil d'arrière-plan : moyenne 2 × 2 (contours lissés, couleurs déjà pré-multipliées), image remise à l'endroit. */
+    private fun shrinkPortrait(buf: java.nio.ByteBuffer, idx: Int) {
+        val w = capW; val h = capH; val n = capN; val frames = capFrames
+        val exec = capExec ?: return
+        exec.execute {
+            try {
+                val w2 = w * 2
+                if (capIn.size != w2 * h * 2 * 4) { capIn = ByteArray(w2 * h * 2 * 4); capOut = ByteArray(w * h * 4) }
+                val src = capIn; val out = capOut
+                buf.position(0); buf.get(src)
+                var o = 0
+                for (y in 0 until h) {
+                    val r0 = (h * 2 - 1 - y * 2) * w2 * 4; val r1 = r0 - w2 * 4      // (l'image GL commence par le bas)
+                    for (x in 0 until w) {
+                        val a = r0 + x * 8; val b = r1 + x * 8
+                        for (c in 0..3) {
+                            out[o++] = (((src[a + c].toInt() and 255) + (src[a + 4 + c].toInt() and 255) + (src[b + c].toInt() and 255) + (src[b + 4 + c].toInt() and 255) + 2) shr 2).toByte()
+                        }
+                    }
+                }
+                val bmp = android.graphics.Bitmap.createBitmap(w, h, android.graphics.Bitmap.Config.ARGB_8888)
+                bmp.copyPixelsFromBuffer(java.nio.ByteBuffer.wrap(out))
+                frames[idx] = bmp
+            } catch (t: Throwable) { android.util.Log.w("RushScene", "portrait frame lost", t) }
+            finally { capPool.offer(buf) }
+            if (capLeft.decrementAndGet() == 0) {
+                val all = frames.filterNotNull()
+                if (all.size == n) g.rushPortrait = RushPortrait(all.toTypedArray(), capFps, capLift, capFootX, capFootY, capShadowW, capBlend)
+            }
+        }
     }
 
     private fun spawnBee(x: Float, y: Float, z: Float) {
@@ -633,6 +780,7 @@ internal class RushScene(g: GardenGame) : ZenScene(g, "RushScene") {
         if (!begin(r)) return
         val L = litU ?: return; val C = cutU ?: return
         layout(viewW / max(1f, viewH))
+        if (capGd != null) capturePortrait(r, C)
         val hz = light.haze
         r.clearColor[0] = hz[0]; r.clearColor[1] = hz[1]; r.clearColor[2] = hz[2]
         val time = g.elapsed
@@ -683,7 +831,14 @@ internal class RushScene(g: GardenGame) : ZenScene(g, "RushScene") {
             if (d <= 0.2f) continue
             val pop = elastic(((d - 0.2f) / 0.25f).coerceIn(0f, 1f))
             val s = (0.165f + 0.022f * sin(time * 16f)) * pop
-            val wx = (b.b.x + 0.02f).coerceIn(-hw * 0.95f + 0.2f, hw * 0.95f - 0.2f); val wy = min(b.b.y + 0.40f + abs(sin(time * 8f)) * 0.07f, hedgeH + skyFrac * hVis - 0.25f); val wz = b.b.z + 0.28f
+            val wx = (b.b.x + 0.02f).coerceIn(-hw * 0.95f + 0.2f, hw * 0.95f - 0.2f); var wy = min(b.b.y + 0.40f + abs(sin(time * 8f)) * 0.07f, hedgeH + skyFrac * hVis - 0.25f); val wz = b.b.z + 0.28f
+            // jamais sur le chrono ni sur le score : la pastille reste sous la bande du haut de l'écran
+            val band = g.hudBandPx
+            if (band > 0f && r.projectF(wx, wy, wz, scr2)) {
+                val mpp = hVis / max(1f, viewH) * (CAM_D - wz) / CAM_D            // mètres par pixel à cette profondeur
+                val over = band + s * 1.15f / mpp - scr2[1]
+                if (over > 0f) wy -= over * mpp
+            }
             // face à la caméra : colonnes = droite, haut, arrière de la caméra
             mM[0] = cam[0]; mM[1] = cam[1]; mM[2] = cam[2]; mM[3] = 0f; mM[4] = cam[3]; mM[5] = cam[4]; mM[6] = cam[5]; mM[7] = 0f
             mM[8] = cam[6]; mM[9] = cam[7]; mM[10] = cam[8]; mM[11] = 0f; mM[12] = wx; mM[13] = wy; mM[14] = wz; mM[15] = 1f
@@ -693,7 +848,7 @@ internal class RushScene(g: GardenGame) : ZenScene(g, "RushScene") {
         }
 
         // ---------------------------------------------------------------- 2) jardinier
-        drawGardener(C)
+        drawGardener(C, gardener)
 
         // ---------------------------------------------------------------- 3) décor
         useLit(L)
@@ -845,8 +1000,8 @@ internal class RushScene(g: GardenGame) : ZenScene(g, "RushScene") {
         hand[0] = hx; hand[1] = hy; hand[2] = hz
     }
 
-    private fun drawGardener(u: ZLit) {
-        val gd = gardener; val q = ra
+    private fun drawGardener(u: ZLit, gd: RushGardener) {
+        val q = ra
         val t = gd.time
         val shx = sin(t * 61f) * gd.tremble.x; val shy = cos(t * 53f) * gd.tremble.x
         val sq = gd.squash.x.coerceIn(-0.25f, 0.3f)

@@ -5,6 +5,7 @@ import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -63,69 +64,39 @@ fun HomeScreen(onOpenActivity: (String) -> Unit, onOpenOptions: () -> Unit) {
     }
     if (showSupport) SupportDialog(onClose = { optOut -> showSupport = false; Settings.dismissSupportPrompt(optOut) })
 
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .padding(16.dp)
-    ) {
-        Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(bottom = 8.dp)
+    // Morceaux communs aux deux dispositions (portrait / téléphone en paysage)
+    val gear: @Composable () -> Unit = {
+        HoldGate(
+            requireHold = babyMode,
+            hint = stringResource(R.string.parent_gate_hint),
+            onActivate = onOpenOptions,
+            modifier = Modifier.size(48.dp)
         ) {
-            HoldGate(
-                requireHold = babyMode,
-                hint = stringResource(R.string.parent_gate_hint),
-                onActivate = onOpenOptions,
-                modifier = Modifier
-                    .align(Alignment.CenterStart)
-                    .size(48.dp)
-            ) {
-                Image(
-                    painter = painterResource(R.drawable.ic_gear),
-                    contentDescription = stringResource(R.string.options),
-                    modifier = Modifier.size(34.dp)
-                )
-            }
-            BrainHeader(modifier = Modifier.align(Alignment.Center))
-
-            // Espace parents (partie à part) : icône à droite du titre
-            HoldGate(
-                requireHold = babyMode,
-                hint = stringResource(R.string.parent_gate_hint_parents),
-                onActivate = { onOpenActivity(Routes.PARENTS) },
-                modifier = Modifier
-                    .align(Alignment.CenterEnd)
-                    .size(48.dp)
-            ) {
-                Image(
-                    painter = painterResource(R.drawable.ic_chart),
-                    contentDescription = stringResource(R.string.parents_title),
-                    modifier = Modifier.size(34.dp)
-                )
-            }
+            Image(
+                painter = painterResource(R.drawable.ic_gear),
+                contentDescription = stringResource(R.string.options),
+                modifier = Modifier.size(34.dp)
+            )
         }
-
-        ProfileBar(
-            onClick = { showProfile = true },
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(bottom = 10.dp)
-        )
-
-        // Les six tuiles tiennent toujours au-dessus de la barre du bas : elles rétrécissent
-        // au lieu de défiler quand la hauteur manque (petit écran, grande police, paysage).
-        MenuGrid(
-            entries = TOP_HUBS,
-            modifier = Modifier
-                .fillMaxWidth()
-                .weight(1f),
-            centerVertically = false,
-            onOpen = onOpenActivity
-        )
-
-        // Interrupteur baby mode (tap pour activer, appui long 3 s pour désactiver).
-        // Zone tactile de 48 dp de haut (l'interrupteur seul n'en fait que 32).
+    }
+    // Espace parents (partie à part) : icône à droite du titre
+    val parents: @Composable () -> Unit = {
+        HoldGate(
+            requireHold = babyMode,
+            hint = stringResource(R.string.parent_gate_hint_parents),
+            onActivate = { onOpenActivity(Routes.PARENTS) },
+            modifier = Modifier.size(48.dp)
+        ) {
+            Image(
+                painter = painterResource(R.drawable.ic_chart),
+                contentDescription = stringResource(R.string.parents_title),
+                modifier = Modifier.size(34.dp)
+            )
+        }
+    }
+    // Interrupteur baby mode (tap pour activer, appui long 3 s pour désactiver).
+    // Zone tactile de 48 dp de haut (l'interrupteur seul n'en fait que 32).
+    val babySwitch: @Composable (Modifier, Boolean) -> Unit = { m, showLabel ->
         HoldGate(
             requireHold = babyMode,
             hint = stringResource(R.string.baby_mode_off_hint),
@@ -140,42 +111,102 @@ fun HomeScreen(onOpenActivity: (String) -> Unit, onOpenOptions: () -> Unit) {
                     activity?.applyBabyMode(newValue)
                 }
             },
-            modifier = Modifier
-                .fillMaxWidth()
-                .heightIn(min = 48.dp)
+            modifier = m.heightIn(min = 48.dp)
         ) {
             val zombie by ZombieState.active
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Image(
                     painter = painterResource(if (zombie) R.drawable.zombie_brain else R.drawable.ic_baby),
-                    contentDescription = null,
+                    contentDescription = if (showLabel) null else stringResource(R.string.baby_mode_label),
                     modifier = Modifier.padding(end = 6.dp).size(26.dp)
                 )
-                Text(
+                if (showLabel) Text(
                     text = stringResource(R.string.baby_mode_label),
                     fontSize = 18.sp
                 )
                 Switch(
                     checked = babyMode,
                     onCheckedChange = null,
-                    modifier = Modifier.padding(start = 12.dp)
+                    modifier = Modifier.padding(start = if (showLabel) 12.dp else 4.dp)
                 )
             }
         }
-
-        // Numéro de version, sur l'écran de démarrage (pour vérifier la version installée).
+    }
+    // Numéro de version, sur l'écran de démarrage (pour vérifier la version installée).
+    val version: @Composable (Modifier) -> Unit = { m ->
         Text(
             text = "v${com.goodbrainrot.app.BuildConfig.VERSION_NAME}",
             fontSize = 12.sp,
             color = Color(0xFF9A9A9A),
-            modifier = Modifier.align(Alignment.CenterHorizontally)
+            modifier = m
         )
+    }
+
+    BoxWithConstraints(Modifier.fillMaxSize()) {
+        if (maxWidth > maxHeight && maxHeight < 500.dp) {
+            // Téléphone tenu en paysage : tout l'en-tête sur UNE ligne (réglages, titre, profil, mode bébé, parents),
+            // pour laisser la hauteur aux six tuiles (empilé comme en portrait, il n'en restait que des bandes).
+            val roomy = maxWidth >= 720.dp
+            Column(modifier = Modifier.fillMaxSize().padding(horizontal = 16.dp, vertical = 8.dp)) {
+                Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp)) {
+                    gear()
+                    BrainHeader(modifier = Modifier.padding(start = 4.dp), showTitle = roomy)
+                    ProfileBar(onClick = { showProfile = true }, modifier = Modifier.weight(1f).padding(horizontal = 12.dp))
+                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                        babySwitch(Modifier, roomy)
+                        version(Modifier)
+                    }
+                    parents()
+                }
+                MenuGrid(
+                    entries = TOP_HUBS,
+                    modifier = Modifier.fillMaxWidth().weight(1f),
+                    centerVertically = true,
+                    onOpen = onOpenActivity
+                )
+            }
+        } else Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(16.dp)
+        ) {
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(bottom = 8.dp)
+            ) {
+                Box(Modifier.align(Alignment.CenterStart)) { gear() }
+                BrainHeader(modifier = Modifier.align(Alignment.Center))
+                Box(Modifier.align(Alignment.CenterEnd)) { parents() }
+            }
+
+            ProfileBar(
+                onClick = { showProfile = true },
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(bottom = 10.dp)
+            )
+
+            // Les six tuiles tiennent toujours au-dessus de la barre du bas : elles rétrécissent
+            // au lieu de défiler quand la hauteur manque (petit écran, grande police).
+            MenuGrid(
+                entries = TOP_HUBS,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .weight(1f),
+                centerVertically = false,
+                onOpen = onOpenActivity
+            )
+
+            babySwitch(Modifier.fillMaxWidth(), true)
+            version(Modifier.align(Alignment.CenterHorizontally))
+        }
     }
 }
 
 /** Logo + titre, avec l'easter egg « zombie » au bout de 10 tapes. */
 @Composable
-private fun BrainHeader(modifier: Modifier = Modifier) {
+private fun BrainHeader(modifier: Modifier = Modifier, showTitle: Boolean = true) {
     val zombie by ZombieState.active
     var taps by remember { mutableIntStateOf(0) }
     val shrink by animateFloatAsState(
@@ -199,7 +230,7 @@ private fun BrainHeader(modifier: Modifier = Modifier) {
                         })
                     }
             )
-            Text(
+            if (showTitle) Text(
                 text = buildAnnotatedString {
                     "GoodBrainRot".forEachIndexed { index, char ->
                         withStyle(SpanStyle(color = DeepRainbow[index % DeepRainbow.size])) {

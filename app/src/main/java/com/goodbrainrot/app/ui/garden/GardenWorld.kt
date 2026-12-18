@@ -94,7 +94,7 @@ internal class GardenGame(val mode: GMode, val tool: GTool, val seedDay: Int, va
     var stage: ZenScene? = null
     /** Vrai quand la scène dessine elle-même la traînée de lame (l'interface Compose ne la dessine alors pas). */
     val glTrail: Boolean get() = mode == GMode.SLICE || stage != null
-    val DURATION = if (mode == GMode.RUSH) 180f else 60f   // Topiaire et Tranche : 1 minute (au-delà on s'ennuie)
+    val DURATION = if (mode == GMode.RUSH) 180f else 60f   // Topiaire et Tranche : 1 minute (au-delà on s'ennuie)   // Topiaire et Tranche : 1 minute (au-delà on s'ennuie)
     var timeLeft = DURATION
     var elapsed = 0f
     var score = 0; var combo = 0; var comboTimer = 0f
@@ -145,6 +145,13 @@ internal class GardenGame(val mode: GMode, val tool: GTool, val seedDay: Int, va
     val rush: RushScene? = if (mode == GMode.RUSH) RushScene(this) else null
     /** Rush -> interface : [type, x écran, y écran, valeur] (voir RushScene.UI_*). */
     val rushUi = ConcurrentLinkedQueue<FloatArray>()
+    /** Rush : le jardinier de l'écran de fin, tiré de la scène 3D à la fin de la partie (null tant qu'il n'est pas prêt). */
+    @Volatile var rushPortrait: RushPortrait? = null
+    /** Rush : taille (pixels) du portrait voulu par l'écran de fin (0 = pas de portrait). */
+    @Volatile var portraitW = 0
+    @Volatile var portraitH = 0
+    /** Rush : hauteur (pixels) de la bande du haut occupée par le chrono et le score — rien d'important ne s'y dessine. */
+    @Volatile var hudBandPx = 0f
     /** Rush : urgence de la pousse la plus en retard (0..1) et sa position à l'écran — le jardinier la regarde et panique. */
     @Volatile var rushDanger = 0f
     @Volatile var rushDangerSx = 0f; @Volatile var rushDangerSy = 0f
