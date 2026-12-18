@@ -73,9 +73,12 @@ internal class LeafBurst(var pos: Vec3, var vel: Vec3, val kind: Int, var life: 
 internal class Bee(var pos: Vec3, var vel: Vec3, var t: Float = 0f)
 internal class Flying(var pos: Vec3, var vel: Vec3, val len: Float, val r: Float, val leafKind: Int, var rot: Float, var rotV: Float, val bee: Boolean = false, val nest: Boolean = false,
                       val bamboo: Boolean = false, val cuts: Int = 0,   // cuts = nombre de coupes déjà subies (morceau re-tranchable)
-                      val fruit: Int = -1)                              // 0 pomme, 1 citrouille, 2 orange
-internal val FRUIT_TEX = listOf("gz_apple", "gz_pumpkin", "gz_orange")
-private val FRUIT_JUICE = listOf(Triple(0.95f, 0.18f, 0.12f), Triple(1f, 0.55f, 0.08f), Triple(1f, 0.68f, 0.12f))
+                      val fruit: Int = -1) {                            // 0 pomme, 1 orange, 2 citron, 3 poire, 4 pastèque, 5 fraise
+    /** Tranche : allure 3D (maillage, plans de coupe déjà subis, rotation propre) — affichage seulement. */
+    var vis: SVis? = null
+}
+/** Nombre de sortes de fruits de la Tranche (le barème ne dépend pas de la sorte). */
+internal const val FRUIT_KINDS = 6
 /** Papillon / oiseau qui anime le fond (Topiaire). */
 internal class Critter(var pos: Vec3, val bird: Boolean, var t: Float, val speed: Float, val radius: Float, val baseY: Float)
 /** Texte flottant (monde) projeté à l'écran par le renderer. */
@@ -141,6 +144,10 @@ internal class GardenGame(val mode: GMode, val tool: GTool, val seedDay: Int, va
     /** Rush : secondes écoulées depuis la fin de la partie (le décor continue de vivre pendant la célébration). */
     @Volatile var overT = 0f
     // tranche
+    /** Tranche -> interface : [type, x écran, y écran, valeur, extra] (voir SliceScene.UI_*). */
+    val sliceUi = ConcurrentLinkedQueue<FloatArray>()
+    /** Jardin zen 3D, objets maillés, coupes, effets de la Tranche (null dans les autres modes). */
+    val slice: SliceScene? = if (mode == GMode.SLICE) SliceScene(this) else null
     val flying = ArrayList<Flying>()
     private var launchCd = 1.2f
     var lastHitCuts = 0           // pour le HUD : nombre de morceaux de la dernière coupe
@@ -329,20 +336,44 @@ internal class GardenGame(val mode: GMode, val tool: GTool, val seedDay: Int, va
         val bamboo = !isBee && Random.nextFloat() < 0.28f
         val fruit = !isBee && !bamboo && Random.nextFloat() < 0.3f
         // bambou : plus long, plus fin, tourne moins vite (plus facile à re-trancher en 3-4 morceaux)
-        flying.add(Flying(Vec3(x, -1.5f, 0f), Vec3(vx, vy + (if (bamboo) 0.8f else 0f), 0f),
+        val f = Flying(Vec3(x, -1.5f, 0f), Vec3(vx, vy + (if (bamboo) 0.8f else 0f), 0f),
             if (bamboo) 1.6f + Random.nextFloat() * 0.8f else 0.9f + Random.nextFloat() * 1.0f, if (bamboo) 0.06f else 0.06f + Random.nextFloat() * 0.08f,
             Random.nextInt(2), Random.nextFloat() * 360f, (Random.nextFloat() - 0.5f) * (if (bamboo) 120f else 240f),
-            bee = isBee, nest = !isBee && !bamboo && !fruit && Random.nextFloat() < 0.08f, bamboo = bamboo, fruit = if (fruit) Random.nextInt(FRUIT_TEX.size) else -1))
+            bee = isBee, nest = !isBee && !bamboo && !fruit && Random.nextFloat() < 0.08f, bamboo = bamboo, fruit = if (fruit) Random.nextInt(FRUIT_KINDS) else -1)
+        flying.add(f)
+        slice?.onLaunch(f)
+    }
+
+    /** Tranche : vol des objets (gravité, rotation) ; ceux qui retombent hors de l'écran disparaissent. */
+    private fun stepFlying(dt: Float) {
+        val it = flying.iterator()
+        while (it.hasNext()) {
+            val f = it.next()
+            f.vel.y -= 9.5f * dt; f.pos.x += f.vel.x * dt; f.pos.y += f.vel.y * dt; f.rot += f.rotV * dt
+            if (f.pos.y < -3.5f) { if (!over && !f.bee && !f.nest && f.cuts == 0) combo = 0; it.remove() }
+        }
     }
 
     // --------------------------------------------------------------- mise à jour
     fun update(dt0: Float, r: GardenRenderer) {
+        // Tranche : le temps ne court qu'une fois le jardin 3D prêt (maillages et textures calculés en arrière-plan)
+        val sl = slice
+        if (sl != null && !sl.ready) return
         if (over) {
             // Rush : la partie est finie mais les feuilles finissent de tomber et les souches de rentrer (le jardinier fête ça)
             val sc = rush
             if (sc != null) { overT += dt0; if (shake > 0f) shake = max(0f, shake - dt0 * 40f)
                 for (i in 0 until branches.size) { val b = branches[i]; if (!b.alive) b.full += dt0 }
                 sc.update(dt0, r) }
+            // Tranche : la scène continue au ralenti pendant le bandeau de fin
+            if (sl != null) { overT += dt0; if (shake > 0f) shake = max(0f, shake - dt0 * 40f); if (flash > 0f) flash = max(0f, flash - dt0 * 3f)
+                if (laser > 0f) laser = max(0f, laser - dt0 * 1.8f)
+                timeScale = 0.35f
+                stepFlying(dt0 * 0.35f)
+                val bit = bees.iterator()
+                while (bit.hasNext()) { val b = bit.next(); b.t += dt0 * 0.35f; b.pos.x += b.vel.x * dt0 * 0.35f; b.pos.y += b.vel.y * dt0 * 0.35f; b.pos.z += b.vel.z * dt0 * 0.35f; if (b.t > 4f) bit.remove() }
+                swipe.clear()
+                sl.update(dt0 * 0.35f, dt0) }
             return
         }
         if (timeScale < 1f) timeScale = min(1f, timeScale + dt0 * 1.6f)
@@ -439,12 +470,8 @@ internal class GardenGame(val mode: GMode, val tool: GTool, val seedDay: Int, va
             GMode.SLICE -> {
                 launchCd -= dt
                 if (launchCd <= 0f) { launchCd = max(0.5f, 1.3f - elapsed * 0.004f); launchFlying(); if (Random.nextFloat() < 0.35f) launchFlying(); if (elapsed > 40f && Random.nextFloat() < 0.25f) launchFlying() }
-                val it = flying.iterator()
-                while (it.hasNext()) {
-                    val f = it.next()
-                    f.vel.y -= 9.5f * dt; f.pos.x += f.vel.x * dt; f.pos.y += f.vel.y * dt; f.rot += f.rotV * dt
-                    if (f.pos.y < -3.5f) { if (!f.bee && !f.nest && f.cuts == 0) combo = 0; it.remove() }
-                }
+                stepFlying(dt)
+                sl?.update(dt, dt0)
             }
         }
         val dit = debris.iterator()
@@ -470,8 +497,9 @@ internal class GardenGame(val mode: GMode, val tool: GTool, val seedDay: Int, va
         while (tit.hasNext()) { val t = tit.next(); t.life -= dt0; t.pos.y += 0.6f * dt0; if (t.life <= 0f) tit.remove() }
         textSnap = if (texts.isEmpty()) emptyList() else ArrayList(texts)
         processSwipe(r)
-        if (timeLeft <= 0f) {
+        if (timeLeft <= 0f && !over) {
             timeLeft = 0f; over = true; ev("timeup")
+            sl?.onEnd(false, r)
             val sc = rush
             if (sc != null) {
                 // fin du Rush : tout ce qui dépasse encore rentre dans la haie, pluie de feuilles
@@ -487,6 +515,7 @@ internal class GardenGame(val mode: GMode, val tool: GTool, val seedDay: Int, va
         var hits = 0
         while (true) {
             val pt = swipe.poll() ?: break
+            slice?.trailPoint(pt[0], pt[1], pt[2] >= 0.5f)
             if (pt[2] < 0.5f) {
                 // fin d'un geste : en Topiaire, un vrai coup de cisaille dans le vide fait baisser la précision
                 if (mode == GMode.ZEN && strokeHits == 0 && strokeLen > r.viewW * 0.12f && waterPhase < 0f && nextBushT < 0f && bushScale >= 1f) wasted++
@@ -511,8 +540,12 @@ internal class GardenGame(val mode: GMode, val tool: GTool, val seedDay: Int, va
         if (mode == GMode.SLICE && strokeHits >= 3 && strokeHits > strokeComboShown) {
             if (strokeComboShown < 3) { timeScale = 0.3f; ev("multi") }
             strokeComboShown = strokeHits
-            comboText?.let { texts.remove(it) }
-            comboText = GText(Vec3(0f, 3.2f, 0f), comboName(strokeHits), 1.2f, 1f, 0.85f, 0.3f, big = true).also { texts.add(it) }
+            val sl = slice
+            if (sl != null) sl.onCombo(strokeHits, r)   // bandeau dessiné par l'interface de la Tranche
+            else {
+                comboText?.let { texts.remove(it) }
+                comboText = GText(Vec3(0f, 3.2f, 0f), comboName(strokeHits), 1.2f, 1f, 0.85f, 0.3f, big = true).also { texts.add(it) }
+            }
         }
         if (hits > 0) lastHitCuts = hits
     }
@@ -567,18 +600,23 @@ internal class GardenGame(val mode: GMode, val tool: GTool, val seedDay: Int, va
             }
         }
         if (mode == GMode.SLICE) {
+            // début du geste récent : il oriente le plan de coupe (un seul évènement tactile est trop court)
+            val st = trail[max(0, trail.size - 6)]
+            val sx0 = st[0]; val sy0 = st[1]
             for (f in ArrayList(flying)) {
                 val (a, b2) = flyEnds(f)
                 if (!r.project(a, pa) || !r.project(b2, pb)) continue
                 val t = segSegParam(x0, y0, x1, y1, pa[0], pa[1], pb[0], pb[1], band + (if (f.bee) 30f else if (f.fruit >= 0) 34f else 14f))
                 if (t < 0f) continue
-                if (sliceFlying(f, t)) n++
+                if (sliceFlying(f, t, r, sx0, sy0, x1, y1)) n++
             }
             // TRONÇONNEUSE NUCLÉAIRE : la première coupe déclenche un laser qui tranche TOUT l'écran
             // (en classique, il épargne les abeilles et les nids : l'outil ultime ne doit pas punir)
             if (tool.id == 15 && n > 0 && nukeCd <= 0f) {
-                for (f in ArrayList(flying)) { if (!easy && (f.bee || f.nest)) continue; if (sliceFlying(f, 0.5f, shatter = true)) n++ }
+                val lx0 = trail.firstOrNull()?.get(0) ?: sx0; val ly0 = trail.firstOrNull()?.get(1) ?: sy0
+                for (f in ArrayList(flying)) { if (!easy && (f.bee || f.nest)) continue; if (sliceFlying(f, 0.5f, r, lx0, ly0, x1, y1, shatter = true)) n++ }
                 fireNuke(x0, y0, x1, y1)
+                slice?.onNuke(r)
             }
         } else if (tool.id == 15 && n > 0 && nukeCd <= 0f) {
             if (mode == GMode.RUSH) {
@@ -592,7 +630,11 @@ internal class GardenGame(val mode: GMode, val tool: GTool, val seedDay: Int, va
         }
         if (tool.id == 5 && n > 0 && !strokeTchak) {
             strokeTchak = true; shake = 26f
-            texts.add(GText((lastCutW ?: Vec3(0f, 2.5f, 0f)).copy(), "TCHAK !", 0.9f, 1f, 0.8f, 0.35f, big = true)); ev("tchak")
+            val c = lastCutW ?: Vec3(0f, 2.5f, 0f)
+            val sl = slice
+            if (sl != null) sl.onTchak(c.x, c.y, c.z, r)   // « TCHAK ! » dessiné par l'interface de la Tranche
+            else texts.add(GText(c.copy(), "TCHAK !", 0.9f, 1f, 0.8f, 0.35f, big = true))
+            ev("tchak")
         }
         return n
     }
@@ -601,57 +643,59 @@ internal class GardenGame(val mode: GMode, val tool: GTool, val seedDay: Int, va
         val first = trail.firstOrNull()
         laserX0 = first?.get(0) ?: x0; laserY0 = first?.get(1) ?: y0; laserX1 = x1; laserY1 = y1
         laser = 1f; nukeCd = if (mode == GMode.ZEN) 2.5f else 3.5f; shake = max(shake, 18f)
-        texts.add(GText(Vec3(0f, if (mode == GMode.SLICE) 3.8f else 3.4f, 0f), label("nuke", "NUCLÉAIRE !"), 1.1f, 0.5f, 1f, 0.4f, big = true)); ev("nuke")
+        if (mode != GMode.SLICE) texts.add(GText(Vec3(0f, 3.4f, 0f), label("nuke", "NUCLÉAIRE !"), 1.1f, 0.5f, 1f, 0.4f, big = true))
+        ev("nuke")
     }
 
-    /** Extrémités (monde) d'un objet volant : segment de la branche, ou petit diamètre horizontal du fruit. */
+    /** Extrémités (monde) d'un objet volant : segment de la branche, petit diamètre horizontal du fruit, corps de l'abeille. */
     private fun flyEnds(f: Flying): Pair<Vec3, Vec3> {
         if (f.fruit >= 0) return Pair(Vec3(f.pos.x - 0.32f, f.pos.y, 0f), Vec3(f.pos.x + 0.32f, f.pos.y, 0f))
+        // abeille : la zone suit l'abeille dessinée (1,3 m, ailes comprises) au lieu d'un bâton invisible qui tourne autour d'elle
+        if (f.bee) return Pair(Vec3(f.pos.x - 0.65f, f.pos.y, 0f), Vec3(f.pos.x + 0.65f, f.pos.y, 0f))
         val hx = cos(Math.toRadians(f.rot.toDouble())).toFloat() * f.len / 2f; val hy = sin(Math.toRadians(f.rot.toDouble())).toFloat() * f.len / 2f
         return Pair(Vec3(f.pos.x - hx, f.pos.y - hy, 0f), Vec3(f.pos.x + hx, f.pos.y + hy, 0f))
     }
 
     /** Tranche un objet volant en [t] (0..1 le long de l'objet). Renvoie true si la coupe compte comme réussie.
      *  [shatter] : les morceaux tombent en débris au lieu de rester re-tranchables (laser nucléaire). */
-    private fun sliceFlying(f: Flying, t: Float, shatter: Boolean = false): Boolean {
+    private fun sliceFlying(f: Flying, t: Float, r: GardenRenderer, sx0: Float, sy0: Float, sx1: Float, sy1: Float, shatter: Boolean = false): Boolean {
         if (!flying.remove(f)) return false
         lastCutW = f.pos.copy()
+        val sl = slice ?: return false
         if (f.fruit >= 0) {
-            // fruit juteux : +25 et une giclée de jus de sa couleur
+            // fruit juteux : +25 et une giclée de jus de sa couleur (deux moitiés qui montrent la chair)
             val pts = 25 * mult; score += pts
-            texts.add(GText(f.pos.copy(), "+$pts", 0.9f, 1f, 0.95f, 0.5f))
-            val (cr, cg, cb) = FRUIT_JUICE[f.fruit]
-            repeat(16) {
-                leaves.add(LeafBurst(f.pos.copy(), Vec3((Random.nextFloat() - 0.5f) * 5f, 1.5f + Random.nextFloat() * 3.5f, (Random.nextFloat() - 0.5f) * 2f),
-                    0, 0.7f + Random.nextFloat() * 0.5f, 0.10f + Random.nextFloat() * 0.12f, chip = true, cr = cr, cg = cg, cb = cb))
-            }
+            sl.cutFruit(f, sx0, sy0, sx1, sy1, pts, r)
             shake = max(shake, 4f); ev("splat")
             return true
         }
         if (easy && (f.bee || f.nest)) {
             // Facile : tout rapporte, même les abeilles et les nids
             val pts = (if (f.bee) 20 else 30) * mult; score += pts
-            texts.add(GText(f.pos.copy(), "+$pts " + (if (f.bee) "🐝" else "🍯"), 0.9f, 1f, 0.9f, 0.4f)); burstChips(f.pos, 5); ev("cut")
+            if (f.bee) sl.beeHit(f, true, pts, r) else sl.cutNest(f, sx0, sy0, sx1, sy1, pts, true, r)
+            ev("cut")
             return true
         }
-        if (f.bee) { lives--; combo = 0; flash = 0.9f; shake = 14f; ev("sting"); texts.add(GText(f.pos.copy(), "💔", 1.1f, 1f, 0.4f, 0.4f, big = true)); if (lives <= 0) { over = true; ev("dead") }; return false }
-        if (f.nest) { score = max(0, score - 25); combo = 0; flash = 0.6f; ev("nest"); texts.add(GText(f.pos.copy(), "-25", 1f, 1f, 0.4f, 0.4f)); for (i in 0..3) bees.add(Bee(f.pos.copy(), Vec3((Random.nextFloat() - 0.5f) * 4f, 1f + Random.nextFloat(), -1f))); return false }
+        if (f.bee) { lives--; combo = 0; flash = 0.9f; shake = 14f; ev("sting"); sl.beeHit(f, false, 0, r); if (lives <= 0) { over = true; ev("dead"); sl.onEnd(true, r) }; return false }
+        if (f.nest) { score = max(0, score - 25); combo = 0; flash = 0.6f; ev("nest"); sl.cutNest(f, sx0, sy0, sx1, sy1, -25, false, r); for (i in 0..3) bees.add(Bee(f.pos.copy(), Vec3((Random.nextFloat() - 0.5f) * 4f, 1f + Random.nextFloat(), -1f))); return false }
         // points : 15 (bambou 20), et chaque re-coupe d'un morceau rapporte plus (x2, x3…) -> enchaîner vite paie
         val pts = (if (f.bamboo) 20 else 15) * (f.cuts + 1) * mult
         score += pts
-        texts.add(GText(f.pos.copy(), if (f.cuts > 0) "+$pts ✂${f.cuts + 1}" else "+$pts", 0.9f, 1f, 0.95f, 0.5f))
         val (a, b2) = flyEnds(f)
         val dir = (b2 - a).norm()
         val cutAt = a.lerp(b2, t)
         val half1 = (cutAt - a).len(); val half2 = (b2 - cutAt).len()
-        // les deux morceaux RESTENT EN VOL (re-tranchables) tant qu'ils sont assez longs, sinon tombent en débris
-        fun piece(center: Vec3, len: Float, push: Float) {
+        // le plan de coupe suit le geste ; les deux morceaux RESTENT EN VOL (re-tranchables) tant qu'ils sont assez longs, sinon tombent
+        sl.beginStickCut(f, t, sx0, sy0, sx1, sy1, r)
+        fun piece(center: Vec3, len: Float, push: Float, low: Boolean) {
             val v = Vec3(f.vel.x + dir.x * push + (Random.nextFloat() - 0.5f), max(2.5f, f.vel.y * 0.55f) + 2.2f, 0f)
-            if (!shatter && len > 0.42f && f.cuts < 3) flying.add(Flying(center, v, len, f.r, f.leafKind, f.rot, f.rotV * 1.6f + (Random.nextFloat() - 0.5f) * 200f, bamboo = f.bamboo, cuts = f.cuts + 1))
-            else debris.add(Debris(center, Vec3(v.x, v.y * 0.4f, 0f), len, f.r, if (f.bamboo) -1 else f.leafKind, dir.x, dir.y, 0f))
+            if (!shatter && len > 0.42f && f.cuts < 3) {
+                val c = Flying(center, v, len, f.r, f.leafKind, f.rot, f.rotV * 1.6f + (Random.nextFloat() - 0.5f) * 200f, bamboo = f.bamboo, cuts = f.cuts + 1)
+                flying.add(c); sl.stickPiece(f, low, c, center.x, center.y, v.x, v.y)
+            } else sl.stickPiece(f, low, null, center.x, center.y, v.x, v.y)
         }
-        piece(a.lerp(cutAt, 0.5f), half1, -2.5f); piece(cutAt.lerp(b2, 0.5f), half2, 2.5f)
-        burstLeaves(f.pos, if (f.bamboo) 2 else f.leafKind, if (f.bamboo) 4 else 8); burstChips(f.pos, if (f.bamboo) 8 else 6)
+        piece(a.lerp(cutAt, 0.5f), half1, -2.5f, true); piece(cutAt.lerp(b2, 0.5f), half2, 2.5f, false)
+        sl.endStickCut(f, pts, r)
         shake = max(shake, 3f)
         ev(if (f.bamboo) "bamboo" else "cut")
         return true
@@ -756,6 +800,8 @@ internal class GardenGame(val mode: GMode, val tool: GTool, val seedDay: Int, va
             for (i in 0 until texts.size) { val t = texts[i]; if (r.project(t.pos, proj2)) { t.sx = proj2[0]; t.sy = proj2[1] } }
             return
         }
+        val sl = slice
+        if (sl != null) { sl.render(r); return }   // la Tranche a son propre jardin 3D (SliceScene)
         when (mode) {
             GMode.ZEN -> { r.eye = Vec3(0f, 2.7f, 10.5f); r.target = Vec3(0f, 1.75f, 0f); r.fov = 46f; r.fogStart = 30f; r.fogEnd = 120f }
             GMode.RUSH -> { r.eye = Vec3(0f, 2.35f, 6.4f); r.target = Vec3(0f, 2.3f, 0f); r.fov = 58f; r.fogStart = 30f; r.fogEnd = 120f }
@@ -829,29 +875,7 @@ internal class GardenGame(val mode: GMode, val tool: GTool, val seedDay: Int, va
                 r.depthMask(true)
                 card(r, Vec3(0.95f, 0f, 1.6f), frame, 0.46f, 0.8f)
             }
-            GMode.SLICE -> {
-                for (i in -3..3) { r.identity(); r.translate(i * 6f, 0f, -9f); r.scale(6f, 3.0f, 1f); r.draw(r.wall, "gz_hedge", 1f, 1f, 1f) }
-                for (i in -2..2) card(r, Vec3(i * 5.5f - 2f, 0f, -8.6f), if (i % 2 == 0) "gz_tree_a" else "gz_tree_b", if (i % 2 == 0) 6f else 3.8f, if (i % 2 == 0) 6f else 8f)
-                card(r, Vec3(-9f, 0f, -14f), "gz_shed", 4.5f, 4.5f); card(r, Vec3(10f, 0f, -16f), "gz_tree_a", 8f, 8f)
-                for (i in -3..3) card(r, Vec3(i * 2.2f, 0f, -5.5f), "gz_fence", 2.3f, 1.0f)
-                for (i in -2..2) card(r, Vec3(i * 3.2f + 1f, 0f, -4.6f), "gz_flowerbed", 2.4f, 0.9f)
-                card(r, Vec3(5.5f, 0f, -3.5f), "gz_bench", 1.8f, 1.0f); card(r, Vec3(-5.5f, 0f, -3.8f), "gz_stump", 1.2f, 0.8f)
-                for (f in flying) {
-                    if (f.fruit >= 0) {
-                        // fruit : sprite qui tourne sur lui-même autour de son centre
-                        r.identity(); r.translate(f.pos.x, f.pos.y, f.pos.z); r.rotate(f.rot * 0.5f, 0f, 0f, 1f); r.scale(0.95f, 0.95f, 1f); r.translate(0f, -0.5f, 0f)
-                        r.draw(r.card, FRUIT_TEX[f.fruit], 1f, 1f, 1f); continue
-                    }
-                    if (f.bee) { r.modelBillboard(f.pos - Vec3(0f, 0.45f, 0f), 0.9f, 0.9f); r.draw(r.card, "gz_bee", 1f, 1f, 1f); continue }
-                    val d = Vec3(cos(Math.toRadians(f.rot.toDouble())).toFloat(), sin(Math.toRadians(f.rot.toDouble())).toFloat(), 0f)
-                    val a = f.pos - d * (f.len / 2f); val b = f.pos + d * (f.len / 2f)
-                    r.modelSegment(a, b, f.r); r.draw(r.cyl, if (f.bamboo) "gz_bamboo" else "gz_bark", 1f, 1f, 1f, uvScale = if (f.bamboo) 1f else 1f)
-                    if (f.cuts == 0 || f.bamboo) {
-                        val leafTex = when { f.nest -> "gz_nest"; f.bamboo -> "gz_leaf_bamboo"; else -> "gz_leaf${f.leafKind + 1}" }
-                        r.modelBillboard(b - Vec3(0f, 0.4f, 0f), if (f.bamboo) 0.9f else 0.8f, if (f.bamboo) 0.9f else 0.8f); r.draw(r.card, leafTex, 1f, 1f, 1f)
-                    }
-                }
-            }
+            GMode.SLICE -> {}   // dessinée par SliceScene
         }
         for (d in debris) {
             val dir = Vec3(d.dirX, d.dirY, d.dirZ).norm()
