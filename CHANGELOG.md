@@ -1,5 +1,10 @@
 # Nouveautés — GoodBrainRot
 
+## 4.29 — 2026-12-18
+- **Pads Hip-Hop et Électro : nouveau look de boîte à rythmes.** Pads sombres rétroéclairés, avec un liseré de couleur néon et un reflet. À la frappe, le pad s'illumine entièrement de sa couleur, s'écrase puis rebondit, et son icône sautille. Une onde de choc et des étincelles sortent du pad, et un halo coloré déborde entre les pads. La grosse caisse et la 808 envoient en plus une onde de basse à travers la grille. Quand on glisse le doigt, une traînée lumineuse le suit.
+- **Compte ! : les images comptées s'animent à la bonne réponse.** Elles sautent une à une, comme si on les comptait du doigt, puis toutes ensemble.
+- **Bruits d'animaux : même style que « Devine l'animal ».** Chaque photo remplit toute la carte (coins arrondis, ombre), avec le nom en blanc posé en bas sur un dégradé. Pendant le son, la carte gonfle, s'entoure d'un liseré blanc et affiche un petit haut-parleur animé.
+
 ## 4.28 — 2026-12-18
 - **Vroum — combos de sauts.** Un saut qui passe au-dessus de quelque chose (trou, bûche, voiture, bombe) ou qui écrase quelque chose recharge le saut dès l'atterrissage : on peut ressauter aussitôt. Enchaîner ces sauts fait monter un combo (« Sauté ! ×2 », « ×3 »…) qui rapporte de plus en plus de points. Un saut dans le vide, un accident ou plus d'1,5 s sans ressauter après l'atterrissage remet le combo à zéro.
 

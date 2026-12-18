@@ -200,7 +200,7 @@ private fun photoFrame(bitmap: ImageBitmap): PhotoFrame {
  *  - sujet détouré sur fond blanc → montré entier sur une case blanche (il touche souvent le bord de l'image).
  */
 @Composable
-private fun FramedPhoto(bitmap: ImageBitmap, description: String, modifier: Modifier, wanted: ContentScale, whole: Boolean = false) {
+internal fun FramedPhoto(bitmap: ImageBitmap, description: String, modifier: Modifier, wanted: ContentScale, whole: Boolean = false) {
     if (wanted != ContentScale.Crop || bitmap.width < 8 || bitmap.height < 8) {
         Image(bitmap = bitmap, contentDescription = description, modifier = modifier, contentScale = wanted)
         return
