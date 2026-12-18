@@ -870,10 +870,13 @@ object SoundEngine {
     }
 
     /**
-     * Alarme WARNING (vrai boss) : sirène « red alert » PROPRE — glissando sinus qui monte puis
-     * descend en boucle, sur une nappe grave. Fini le klaxon carré strident.
+     * Alarme du bandeau DANGER (vrai boss) : trois gros coups de corne grave (quinte + octave, filtre qui
+     * s'ouvre) avec un « ping » aigu sur chaque clignotement du bandeau (1,3 s). Son produit pour le jeu
+     * (scripts/make_shmup_alarms.py) ; l'ancienne sirène en sinus ne sert plus que de secours si
+     * l'échantillon n'est pas encore chargé.
      */
     fun playBossWarning() {
+        if (Sfx.play("sh_danger", 0.72f)) return
         scope.launch {
             Sfx.play("rumble", 0.6f, 0.6f)
             repeat(4) {
@@ -885,8 +888,13 @@ object SoundEngine {
         }
     }
 
-    /** Alarme CAUTION (mini-boss) : sirène courte et plus douce, montante répétée. */
+    /**
+     * Alarme du bandeau WARNING (mini-boss) : cinq « stabs » de radar en quinte à vide avec un tintement de
+     * cloche, un écho et une chute d'octave finale, moins pressants que le DANGER du boss (même fabrication,
+     * même secours).
+     */
     fun playCaution() {
+        if (Sfx.play("sh_warning", 0.62f)) return
         scope.launch {
             repeat(3) {
                 playSweep(680.0, 980.0, 230, 0.42f)

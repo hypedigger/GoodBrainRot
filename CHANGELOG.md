@@ -1,5 +1,11 @@
 # Nouveautés — GoodBrainRot
 
+## 4.33 — 2026-12-18
+- **Crimson Sky — nouvelles alarmes WARNING et DANGER.** Les deux petites sirènes sont remplacées par de vrais sons d'alerte : des « bips » de radar avec écho pour l'arrivée d'un mini-boss, de gros coups de corne grave pour le boss. Ils s'arrêtent avec le bandeau au lieu de continuer après.
+- **Rush — le jardinier en 3D aussi sur l'écran de fin.** Il saute de joie, ou boude si aucune pousse n'a été coupée (l'ancien dessin à plat a disparu).
+- **Rush — affichage.** Le badge d'alerte « ! » ne passe plus sous le score, et les mots (« TCHAK ! », « Rapide ! »…) n'écrivent plus sur la consigne du début ni sur la jauge de série.
+- **Téléphone tenu en largeur.** L'écran d'accueil garde ses six grandes tuiles, l'avertissement du début montre son bouton sans faire défiler, et l'écran de fin du Jardinier Zen se range en trois colonnes : le bouton « Acheter » n'est plus coupé.
+
 ## 4.32 — 2026-12-18
 - **Jardinier Zen — le Rush refait en vraie 3D, au niveau de la Tranche.** La haie est un vrai mur de feuillage en relief, éclairé par un soleil d'été, avec un massif de fleurs, une bordure de galets et une pelouse. Les pousses sont de vraies branches feuillues qui sortent de la haie : normales, fleuries, dorées, grosses (elles se fendent au premier coup) et nids d'abeilles tressés. Les morceaux coupés tombent, les pousses ratées brunissent et rentrent dans la haie.
 - **Rush — un jardinier en 3D.** Le petit jardinier au chapeau de paille est maintenant un vrai personnage en volume, animé : il salue, donne un coup de cisaille, saute de joie, boude quand une pousse est ratée, se protège des abeilles et fête la fin de partie. Les règles, les points et les durées ne changent pas.

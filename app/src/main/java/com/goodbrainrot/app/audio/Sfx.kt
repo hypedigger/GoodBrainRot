@@ -29,6 +29,9 @@ object Sfx {
         "hit" to R.raw.sfx_hit,
         "bomb" to R.raw.sfx_bomb,
         "powerup" to R.raw.sfx_powerup,
+        // alarmes des bandeaux WARNING / DANGER : synthétisées pour le jeu (scripts/make_shmup_alarms.py)
+        "sh_warning" to R.raw.sfx_sh_warning,
+        "sh_danger" to R.raw.sfx_sh_danger,
         // Vroum Vrouuuuuuum (Kenney Impact/Interface Sounds CC0, Wikimedia Commons)
         "vv_horn" to R.raw.sfx_vv_horn,
         "vv_splash" to R.raw.sfx_vv_splash,

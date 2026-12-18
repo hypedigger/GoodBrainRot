@@ -21,6 +21,7 @@ import kotlin.random.Random
 // comme dans la version dessinée, pour garder les mêmes poses.
 // ===========================================================================
 internal class RushGardener {
+    private companion object { const val CELEB_W = 9.424778f }   // 3π rad/s : une oscillation par saut de fête
     /** Ressort amorti : [x] rejoint [t] avec un peu de rebond (raideur, frottement). */
     class Sp(var x: Float, private val k: Float, private val d: Float) {
         var v = 0f; var t = x
@@ -54,6 +55,12 @@ internal class RushGardener {
     private var celebCd = 0f
     private var snipX = 0f; private var snipY = 0f; private var snipFromX = 0f
     private var blinkT = 0f; private var nextBlink = 2f
+    /**
+     * Portrait de l'écran de fin : nombre de pas (à 1/60 s) d'une boucle parfaite. Les petits mouvements lents qui ne
+     * retombent pas sur cette période sont alors figés et le clignement devient régulier. 0 = jeu normal.
+     */
+    var loopSteps = 0
+    private var loopStep = 0
     private var fidgetT = 0f; private var nextFidget = 5f
     val blinking: Boolean get() = blinkT > 0f
 
@@ -102,7 +109,7 @@ internal class RushGardener {
         var gx = tx * gz; var gy = ty * gz
 
         // ---- pose de repos : il respire, se balance un peu, suit l'action des yeux
-        val br = sin(time * 2.6f)
+        val br = if (loopSteps > 0 && celebrate) 0f else sin(time * 2.6f)
         bob.t = br * 0.006f; squash.t = br * 0.012f; headY.t = 0f
         eyeOpen.t = 1f; eyeHappy.t = 0f; browTilt.t = 0.15f; browUp.t = 0f; smile.t = 0.45f; mouthOpen.t = 0f; mouthO.t = 0f
         hatUp.t = 0f; tremble.t = 0f; sweat.t = 0f; gloom.t = 0f
@@ -174,16 +181,17 @@ internal class RushGardener {
         if (celebrate) {
             // victoire : il saute en boucle, bras levés, le sécateur fait clic-clic au-dessus de sa tête
             eyeHappy.t = 1f; smile.t = 1f; mouthOpen.t = 0.95f; mouthO.t = 0f; browUp.t = 0.7f; browTilt.t = 0f
-            lhx.t = -0.31f; lhy.t = -0.90f + sin(time * 9f) * 0.06f; rhx.t = 0.31f; rhy.t = -0.92f - sin(time * 9f) * 0.06f
-            toolRot.t = 96f + sin(time * 9f) * 10f; toolOpen.t = 0.45f + 0.45f * sin(time * 18f)
+            // (bras et sécateur battent au rythme des sauts : un saut toutes les 2/3 s = 40 pas à 60 images/s)
+            lhx.t = -0.31f; lhy.t = -0.90f + sin(time * CELEB_W) * 0.06f; rhx.t = 0.31f; rhy.t = -0.92f - sin(time * CELEB_W) * 0.06f
+            toolRot.t = 96f + sin(time * CELEB_W) * 10f; toolOpen.t = 0.45f + 0.45f * sin(time * CELEB_W * 2f)
             celebCd -= dt
             if (celebCd <= 0f && jumpY <= 0f && antic <= 0f) { antic = 0.09f; celebCd = 0.66f }
         }
         // tête et corps accompagnent le regard
         lookX.t = gx; lookY.t = gy
         lean.t = gx * 1.6f + (if (panic > 0f) sin(time * 19f) * 2f * panic else 0f) + (if (tSad > 0f || sulk) -2f else 0f)
-        headTilt.t = gx * 4.5f + sin(time * 0.8f) * 1.5f + (if (groove > 0f) sin(time * 7f) * 4f * groove else 0f) +
-            (if (tJoy > 0f || celebrate) sin(time * 10f) * 6f else 0f) + (if (tSad > 0f || sulk) 9f else 0f) + (if (tIntro > 0f) -5f else 0f)
+        headTilt.t = gx * 4.5f + (if (loopSteps > 0) 0f else sin(time * 0.8f) * 1.5f) + (if (groove > 0f) sin(time * 7f) * 4f * groove else 0f) +
+            (if (celebrate) sin(time * CELEB_W) * 6f else if (tJoy > 0f) sin(time * 10f) * 6f else 0f) + (if (tSad > 0f || sulk) 9f else 0f) + (if (tIntro > 0f) -5f else 0f)
         headX.t = gx * 0.012f
         hatTilt.t = -gx * 2.5f + (if (tSad > 0f || sulk) 7f else 0f)
 
@@ -197,8 +205,11 @@ internal class RushGardener {
             if (jumpY <= 0f) { jumpY = 0f; jumpV = 0f; squash.v += 1.9f; hatUp.v -= 0.7f; hatTilt.v += 30f }
         }
         // ---- clignement
-        nextBlink -= dt
-        if (nextBlink <= 0f) { blinkT = 0.13f; nextBlink = 1.8f + Random.nextFloat() * 3.2f }
+        if (loopSteps > 0) { loopStep++; if (loopStep >= loopSteps) { loopStep = 0; blinkT = 0.13f } }
+        else {
+            nextBlink -= dt
+            if (nextBlink <= 0f) { blinkT = 0.13f; nextBlink = 1.8f + Random.nextFloat() * 3.2f }
+        }
         if (blinkT > 0f) blinkT -= dt
         // deux demi-pas : stable même si une image arrive en retard
         val h = dt / 2f
