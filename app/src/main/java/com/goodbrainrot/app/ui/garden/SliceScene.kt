@@ -496,7 +496,7 @@ internal class SliceScene(private val g: GardenGame) {
     /** Éclair d'impact : anneau, étoile, trait du geste. */
     private fun impact(x: Float, y: Float, z: Float, r: Float, gg: Float, b: Float, s: Float) {
         ring(x, y, z, r, gg, b, 1.5f * s)
-        emit(PK_ADD, T_STAR, x, y, z + 0.45f, 0f, 0f, 0f, 0.16f, 0.9f * s, 0.5f * s, r, gg, b, 1f, 0f, 0f, 0)
+        emit(PK_ADD, T_STAR, x, y, z + 0.45f, 0f, 0f, 0f, 0.15f, 0.7f * s, 0.4f * s, r, gg, b, 0.8f, 0f, 0f, 0)
         emit(PK_ADD, T_LINE, x, y, z + 0.5f, gdx * 0.01f, gdy * 0.01f, 0f, 0.18f, 0.16f * s, 0.05f, 1f, 1f, 1f, 1f, 0f, 0f, F_STREAK)
     }
 
@@ -620,7 +620,7 @@ internal class SliceScene(private val g: GardenGame) {
         GLES20.glUniform3f(p.u("uSkyCol"), 0.42f, 0.47f, 0.60f); GLES20.glUniform3f(p.u("uGndCol"), 0.30f, 0.25f, 0.16f)
         GLES20.glUniform3f(p.u("uEye"), ex, ey, ez)
         GLES20.glUniform3f(p.u("uHaze"), 0.93f, 0.80f, 0.71f); GLES20.glUniform3f(p.u("uHazeSun"), 1f, 0.85f, 0.62f)
-        GLES20.glUniform2f(p.u("uFogK"), 0.0095f, 14f); GLES20.glUniform1f(p.u("uExpo"), 1.0f)
+        GLES20.glUniform2f(p.u("uFogK"), 0.013f, 11f); GLES20.glUniform1f(p.u("uExpo"), 1.0f)
         val vpl = p.u("uVP"); if (vpl >= 0) GLES20.glUniformMatrix4fv(vpl, 1, false, vp, 0)
     }
 
@@ -932,7 +932,7 @@ internal class SliceScene(private val g: GardenGame) {
         GLES20.glUniform1f(C.aref, 0.5f)
         GLES20.glUniform4f(C.wind, 1.6f, 0.012f, clock, 0f)
         litBase(C, a.tFoliage, gen)
-        litSet(C, ident, ident, 1f, 1f, 1f, 1f, 1f, 1f, 1f, 1f, 1f, 14f, 0.1f, 0.6f, 0.7f, 0.55f, 0f, 0.85f)
+        litSet(C, ident, ident, 1f, 1f, 1f, 1f, 1f, 1f, 1f, 1f, 1f, 14f, 0.1f, 0.6f, 0.22f, 0.5f, 0f, 0.85f)
         a.cards.bind(gen); a.cards.draw()
         GLES20.glUniform4f(C.wind, 1.2f, 0.02f, clock, 0f)
         litBase(C, a.tNeedle, gen)
