@@ -23,6 +23,8 @@ import kotlin.math.sin
 // le fond + les trois cartes-décors), 2) cette texture recopiée à l'écran, 3) toutes les bulles en
 // un seul appel de dessin (tampon de sommets dynamique), 4) toutes les particules en un seul appel.
 // Mélange en alpha pré-multiplié partout (ONE, ONE_MINUS_SRC_ALPHA). Aucune allocation par image.
+// La bulle surprise ajoute au plus trois petits rectangles (couronne de perles, canard, rayons de fête),
+// glissés entre les bulles ordinaires et son propre film pour que le canard soit bien « dedans ».
 // ===========================================================================
 
 internal class BubblesGlView(ctx: Context, val renderer: BubblesRenderer) : GLSurfaceView(ctx) {
@@ -54,7 +56,7 @@ internal class BubblesRenderer(private val world: BubblesWorld) : GLSurfaceView.
         const val EXT = 1.16f                       // marge du rectangle autour de la bulle (tremblement du contour)
         const val B_STRIDE = 16                     // floats par sommet de bulle
         const val P_STRIDE = 10                     // floats par sommet de particule
-        const val MAX_BQ = BubblesWorld.MAX_BUBBLES + BubblesWorld.MAX_POPS
+        const val MAX_BQ = BubblesWorld.MAX_BUBBLES + BubblesWorld.MAX_POPS + 1   // + la bulle surprise
         const val MAX_PQ = BubblesWorld.MAX_PARTS + BubblesWorld.MAX_AMB
         const val CARD_RADIUS_DP = 26f
         const val CARD_SHADOW_DP = 14f
@@ -69,6 +71,10 @@ internal class BubblesRenderer(private val world: BubblesWorld) : GLSurfaceView.
     private var bRes = 0; private var bBg = 0; private var bNoise = 0; private var bInvRes = 0; private var bTime = 0
     private var partProg = 0; private var pPos = 0; private var pQ = 0; private var pCol = 0; private var pKp = 0; private var pRes = 0
     private var quadVbo = 0; private var bubVbo = 0; private var partVbo = 0; private var ibo = 0
+    // bulle surprise : couronne / rayons, et canard (même rectangle orienté pour les deux)
+    private var crownProg = 0; private var cPos = 0; private var cRes = 0; private var cCtr = 0; private var cAx = 0; private var cCr = 0; private var cCt = 0
+    private var duckProg = 0; private var dPos = 0; private var dRes = 0; private var dCtr = 0; private var dAx = 0; private var dDk = 0; private var dDa = 0
+    private var decoOk = false
     private var lastNs = 0L
     private var slowT = 0f; private var frames = 0
 
@@ -82,6 +88,12 @@ internal class BubblesRenderer(private val world: BubblesWorld) : GLSurfaceView.
     private var sFlash = 0f; private var sUrgent = 0f; private var sDim = 0f
     private var sTrans = 1f; private var sTransCard = -1; private var sMenuFade = 0f
     private val sCards = FloatArray(12)
+    private var sTreasure = false; private var sTx = 0f; private var sTy = 0f; private var sTr = 0f
+    private var sThits = 0f; private var sTpulse = 0f; private var sTinvite = -1f
+    private var sDuck = 0; private var sDx = 0f; private var sDy = 0f; private var sDs = 0f; private var sDrot = 0f; private var sDsq = 0f
+    private var sDface = 1f; private var sDbeak = 0f; private var sDhappy = 0f; private var sDblink = 0f; private var sDwing = 0f
+    private var sDalpha = 1f; private var sDrays = 0f
+    private var nbBase = 0                       // nombre de bulles dessinées avant la bulle surprise
 
     override fun onSurfaceCreated(gl: GL10?, config: EGLConfig?) {
         fbo = 0; fbTex = 0; lastNs = 0L
@@ -95,6 +107,19 @@ internal class BubblesRenderer(private val world: BubblesWorld) : GLSurfaceView.
         bubProg = program(BubblesShaders.BUBBLE_VS, BubblesShaders.BUBBLE_FS)
         partProg = program(BubblesShaders.PART_VS, BubblesShaders.PART_FS)
         if (!ok || blitProg == 0 || bubProg == 0 || partProg == 0) { failed = true; return }
+        // la bulle surprise a ses deux shaders à elle ; si le pilote les refuse, le jeu continue simplement sans elle
+        crownProg = program(BubblesShaders.DECO_VS, BubblesShaders.CROWN_FS)
+        duckProg = program(BubblesShaders.DECO_VS, BubblesShaders.DUCK_FS)
+        decoOk = crownProg != 0 && duckProg != 0
+        world.noTreasure = !decoOk
+        if (decoOk) {
+            cPos = GLES20.glGetAttribLocation(crownProg, "aPos"); cRes = GLES20.glGetUniformLocation(crownProg, "uResD")
+            cCtr = GLES20.glGetUniformLocation(crownProg, "uCtr"); cAx = GLES20.glGetUniformLocation(crownProg, "uAx")
+            cCr = GLES20.glGetUniformLocation(crownProg, "uCr"); cCt = GLES20.glGetUniformLocation(crownProg, "uCt")
+            dPos = GLES20.glGetAttribLocation(duckProg, "aPos"); dRes = GLES20.glGetUniformLocation(duckProg, "uResD")
+            dCtr = GLES20.glGetUniformLocation(duckProg, "uCtr"); dAx = GLES20.glGetUniformLocation(duckProg, "uAx")
+            dDk = GLES20.glGetUniformLocation(duckProg, "uDk"); dDa = GLES20.glGetUniformLocation(duckProg, "uDa")
+        }
 
         blitPos = GLES20.glGetAttribLocation(blitProg, "aPos")
         blitTex = GLES20.glGetUniformLocation(blitProg, "uTex"); blitNoise = GLES20.glGetUniformLocation(blitProg, "uNoise")
@@ -197,6 +222,14 @@ internal class BubblesRenderer(private val world: BubblesWorld) : GLSurfaceView.
             sFlash = world.flash; sUrgent = world.urgentAmt; sDim = world.dim
             sTrans = world.trans; sTransCard = world.transCard; sMenuFade = world.menuFade
             System.arraycopy(world.cards, 0, sCards, 0, 12)
+            val tb = world.tb
+            sTreasure = decoOk && world.tState != BubblesWorld.T_OFF && tb.active
+            sTx = tb.x; sTy = tb.y; sTr = tb.drawR(); sThits = tb.hits.toFloat(); sTpulse = world.tSegPulse
+            sTinvite = if (tb.hits == 0 && world.tState == BubblesWorld.T_HOVER) world.tInvite else -1f
+            sDuck = if (decoOk) world.duck else BubblesWorld.DUCK_NONE
+            sDx = world.duckX; sDy = world.duckY; sDs = world.duckS; sDrot = world.duckRot; sDsq = world.duckSq
+            sDface = world.duckFace; sDbeak = world.duckBeak; sDhappy = world.duckHappy; sDblink = world.duckBlink
+            sDwing = world.duckWing; sDalpha = world.duckAlpha; sDrays = world.duckRays
             nb = fillBubbles()
             np = fillParticles()
         }
@@ -250,23 +283,24 @@ internal class BubblesRenderer(private val world: BubblesWorld) : GLSurfaceView.
 
         // ---- 3) bulles (la texture du décor reste en unité 0, le bruit en unité 1)
         if (nb > 0) {
-            GLES20.glUseProgram(bubProg)
-            GLES20.glUniform1i(bBg, 0); GLES20.glUniform1i(bNoise, 1)
-            GLES20.glUniform2f(bRes, viewW.toFloat(), viewH.toFloat())
-            GLES20.glUniform2f(bInvRes, 1f / viewW, 1f / viewH)
-            GLES20.glUniform1f(bTime, sTime)
             GLES20.glBindBuffer(GLES20.GL_ARRAY_BUFFER, bubVbo)
             bubBuf.position(0); bubBuf.put(bubArr, 0, nb * 4 * B_STRIDE); bubBuf.position(0)
             GLES20.glBufferSubData(GLES20.GL_ARRAY_BUFFER, 0, nb * 4 * B_STRIDE * 4, bubBuf)
-            val st = B_STRIDE * 4
-            GLES20.glEnableVertexAttribArray(bCenter); GLES20.glVertexAttribPointer(bCenter, 2, GLES20.GL_FLOAT, false, st, 0)
-            GLES20.glEnableVertexAttribArray(bCorner); GLES20.glVertexAttribPointer(bCorner, 2, GLES20.GL_FLOAT, false, st, 8)
-            GLES20.glEnableVertexAttribArray(bPar); GLES20.glVertexAttribPointer(bPar, 4, GLES20.GL_FLOAT, false, st, 16)
-            GLES20.glEnableVertexAttribArray(bFx); GLES20.glVertexAttribPointer(bFx, 4, GLES20.GL_FLOAT, false, st, 32)
-            GLES20.glEnableVertexAttribArray(bTap); GLES20.glVertexAttribPointer(bTap, 4, GLES20.GL_FLOAT, false, st, 48)
-            GLES20.glDrawElements(GLES20.GL_TRIANGLES, nb * 6, GLES20.GL_UNSIGNED_SHORT, 0)
-            GLES20.glDisableVertexAttribArray(bCenter); GLES20.glDisableVertexAttribArray(bCorner)
-            GLES20.glDisableVertexAttribArray(bPar); GLES20.glDisableVertexAttribArray(bFx); GLES20.glDisableVertexAttribArray(bTap)
+        }
+        val inside = sTreasure || sDuck == BubblesWorld.DUCK_IN
+        if (!inside) {
+            drawBubbles(0, nb)
+        } else {
+            // les bulles ordinaires, puis la couronne et le canard, puis le film de la bulle surprise par-dessus
+            drawBubbles(0, nbBase)
+            if (sTreasure) drawCrown(sTx, sTy, sTr * 2f, sThits, sTpulse, sTinvite, 0f, 2f / (sTr * 2f) * 1.2f)
+            if (sDuck == BubblesWorld.DUCK_IN) drawDuck()
+            drawBubbles(nbBase, nb - nbBase)
+        }
+        // le canard libéré passe devant tout (sauf les étoiles et les confettis)
+        if (sDuck == BubblesWorld.DUCK_PARTY || sDuck == BubblesWorld.DUCK_FLY) {
+            if (sDrays > 0.01f) drawCrown(sDx, sDy, sDs * 3.4f, 0f, 0f, -1f, 1f, sDrays)
+            drawDuck()
         }
 
         // ---- 4) particules
@@ -287,6 +321,65 @@ internal class BubblesRenderer(private val world: BubblesWorld) : GLSurfaceView.
         }
         GLES20.glBindBuffer(GLES20.GL_ARRAY_BUFFER, 0)
         GLES20.glBindBuffer(GLES20.GL_ELEMENT_ARRAY_BUFFER, 0)
+    }
+
+    /** Dessine [count] bulles à partir de la [first]-ième du tampon (déjà envoyé). */
+    private fun drawBubbles(first: Int, count: Int) {
+        if (count <= 0) return
+        GLES20.glUseProgram(bubProg)
+        GLES20.glUniform1i(bBg, 0); GLES20.glUniform1i(bNoise, 1)
+        GLES20.glUniform2f(bRes, viewW.toFloat(), viewH.toFloat())
+        GLES20.glUniform2f(bInvRes, 1f / viewW, 1f / viewH)
+        GLES20.glUniform1f(bTime, sTime)
+        GLES20.glBindBuffer(GLES20.GL_ARRAY_BUFFER, bubVbo)
+        val st = B_STRIDE * 4
+        GLES20.glEnableVertexAttribArray(bCenter); GLES20.glVertexAttribPointer(bCenter, 2, GLES20.GL_FLOAT, false, st, 0)
+        GLES20.glEnableVertexAttribArray(bCorner); GLES20.glVertexAttribPointer(bCorner, 2, GLES20.GL_FLOAT, false, st, 8)
+        GLES20.glEnableVertexAttribArray(bPar); GLES20.glVertexAttribPointer(bPar, 4, GLES20.GL_FLOAT, false, st, 16)
+        GLES20.glEnableVertexAttribArray(bFx); GLES20.glVertexAttribPointer(bFx, 4, GLES20.GL_FLOAT, false, st, 32)
+        GLES20.glEnableVertexAttribArray(bTap); GLES20.glVertexAttribPointer(bTap, 4, GLES20.GL_FLOAT, false, st, 48)
+        GLES20.glDrawElements(GLES20.GL_TRIANGLES, count * 6, GLES20.GL_UNSIGNED_SHORT, first * 12)
+        GLES20.glDisableVertexAttribArray(bCenter); GLES20.glDisableVertexAttribArray(bCorner)
+        GLES20.glDisableVertexAttribArray(bPar); GLES20.glDisableVertexAttribArray(bFx); GLES20.glDisableVertexAttribArray(bTap)
+    }
+
+    /**
+     * Couronne de perles autour de la bulle surprise ([mode] 0 ; [aux] = taille d'un pixel dans le repère du shader),
+     * ou rayons de fête derrière le canard libéré ([mode] 1 ; [aux] = intensité). [half] : demi-côté du carré, en pixels.
+     */
+    private fun drawCrown(x: Float, y: Float, half: Float, hits: Float, pulse: Float, invite: Float, mode: Float, aux: Float) {
+        GLES20.glUseProgram(crownProg)
+        GLES20.glUniform2f(cRes, viewW.toFloat(), viewH.toFloat())
+        GLES20.glUniform2f(cCtr, x, y)
+        GLES20.glUniform4f(cAx, half, 0f, 0f, -half)          // vQ.y vers le haut de l'écran
+        GLES20.glUniform4f(cCr, hits, pulse, invite, mode)
+        GLES20.glUniform2f(cCt, sTime, aux)
+        GLES20.glBindBuffer(GLES20.GL_ARRAY_BUFFER, quadVbo)
+        GLES20.glEnableVertexAttribArray(cPos)
+        GLES20.glVertexAttribPointer(cPos, 2, GLES20.GL_FLOAT, false, 8, 0)
+        GLES20.glDrawArrays(GLES20.GL_TRIANGLE_STRIP, 0, 4)
+        GLES20.glDisableVertexAttribArray(cPos)
+    }
+
+    /** Le canard, à sa pose du moment : tourné, penché, écrasé ou étiré (le volume est à peu près conservé). */
+    private fun drawDuck() {
+        val half = sDs * 1.5f
+        if (half < 1f || sDalpha <= 0.003f) return
+        val c = cos(sDrot); val s = sin(sDrot)
+        val kx = half * (1f + 0.45f * sDsq) * sDface
+        val ky = half * (1f - 0.45f * sDsq)
+        GLES20.glUseProgram(duckProg)
+        GLES20.glUniform2f(dRes, viewW.toFloat(), viewH.toFloat())
+        GLES20.glUniform2f(dCtr, sDx, sDy)
+        // axe x du canard (vers son bec) et axe y (vers le haut), tournés de sDrot dans le sens inverse des aiguilles
+        GLES20.glUniform4f(dAx, c * kx, -s * kx, -s * ky, -c * ky)
+        GLES20.glUniform4f(dDk, sDbeak, sDhappy, if (sDblink > 0f) 1f else 0f, sDwing)
+        GLES20.glUniform2f(dDa, sDalpha, 1.5f / half * 1.1f)
+        GLES20.glBindBuffer(GLES20.GL_ARRAY_BUFFER, quadVbo)
+        GLES20.glEnableVertexAttribArray(dPos)
+        GLES20.glVertexAttribPointer(dPos, 2, GLES20.GL_FLOAT, false, 8, 0)
+        GLES20.glDrawArrays(GLES20.GL_TRIANGLE_STRIP, 0, 4)
+        GLES20.glDisableVertexAttribArray(dPos)
     }
 
     private fun lerp(a: Float, b: Float, t: Float) = a + (b - a) * t
@@ -335,11 +428,18 @@ internal class BubblesRenderer(private val world: BubblesWorld) : GLSurfaceView.
                     0f, 0f, (b.x + b.y * 1.7f) * shiftK, b.glint)
             }
         }
+        nbBase = n
+        // la bulle surprise, devant les autres (son canard et sa couronne sont dessinés juste avant elle)
+        val tb = world.tb
+        if (sTreasure && tb.y > -tb.r * 1.6f && tb.y < viewH + tb.r * 1.6f) {
+            putBubble(n++, tb.x, tb.y, tb.drawR(), tb.seed, tb.hue, 1f, 0.013f + tb.wob, 0f, -1f, 2f,
+                tb.hits / BubblesWorld.TREASURE_HITS.toFloat(), world.tSegPulse, (tb.x + tb.y * 1.7f) * shiftK, tb.glint)
+        }
         for (i in 0 until BubblesWorld.MAX_POPS) {
             val p = world.pops[i]
             if (!p.active) continue
             putBubble(n++, p.x, p.y, p.r * (1f + 0.10f * p.t), p.seed, p.hue, 1f, 0.010f + p.wob + 0.05f * p.t, 0f, p.t,
-                if (p.giant) 1f else 0f, p.tapX, p.tapY, (p.x + p.y * 1.7f) * shiftK)
+                if (p.treasure) 2f else if (p.giant) 1f else 0f, p.tapX, p.tapY, (p.x + p.y * 1.7f) * shiftK)
         }
         return n
     }
@@ -386,6 +486,17 @@ internal class BubblesRenderer(private val world: BubblesWorld) : GLSurfaceView.
                     }
                 }
                 BubblesWorld.K_RING -> a *= f * f
+                BubblesWorld.K_CONF -> {
+                    // confetti : il tournoie à plat et se retourne sur lui-même en tombant
+                    a *= min(1f, f * 3f)
+                    val pr = world.pParam[i]
+                    val ang = pr * 6.28f + t * (4f + 7f * pr)
+                    val flip = cos(t * (7f + 6f * pr) + pr * 20f)
+                    val c = cos(ang); val s = sin(ang)
+                    val hw = size; val hh = size * 0.62f * max(0.16f, kotlin.math.abs(flip))
+                    putPart(n++, world.px[i], world.py[i], c * hw, s * hw, -s * hh, c * hh, world.pR[i], world.pG[i], world.pB[i], a, kind, flip)
+                    continue
+                }
                 BubblesWorld.K_STAR -> {
                     a *= min(1f, f * 2.2f) * (0.65f + 0.35f * sin(t * 15f + world.pParam[i] * 40f))
                     val s2 = size * (0.55f + 0.45f * f)

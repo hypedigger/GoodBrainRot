@@ -32,6 +32,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -101,6 +102,9 @@ private val Gold = Color(0xFFFFD66B)
 private val Urgent = Color(0xFFFF7AA2)
 private val CardShape = RoundedCornerShape(26.dp)
 
+/** Points offerts par la bulle surprise : dix touchers, un peu plus que dix bulles ordinaires. */
+private const val TREASURE_BONUS = 15
+
 @Composable
 fun BubblesGame(onBack: () -> Unit) {
     val context = LocalContext.current
@@ -116,6 +120,9 @@ fun BubblesGame(onBack: () -> Unit) {
     val glView = remember { BubblesGlView(context, renderer) }
     var glFailed by remember { mutableStateOf(false) }
     var rootCoords by remember { mutableStateOf<LayoutCoordinates?>(null) }
+    // « +15 » qui s'envole de la bulle surprise éclatée
+    var bonusToken by remember { mutableIntStateOf(0) }
+    var bonusAt by remember { mutableStateOf(Offset.Zero) }
 
     // la vue GL suit le cycle de vie : rien ne tourne en arrière-plan (le chrono, lui, est géré par ArcadeTimer)
     DisposableEffect(glView) { onDispose { glView.onPause() } }
@@ -193,6 +200,19 @@ fun BubblesGame(onBack: () -> Unit) {
                             Haptics.tap(context); controller.pops++
                             SoundEngine.playBubblePop(); controller.addPoints(1)
                         }
+                        // bulle surprise : chaque toucher couine un degré plus haut ; au dixième, la fête et le bonus
+                        BubblesWorld.HIT_TREASURE_TAP -> {
+                            Haptics.tap(context)
+                            SoundEngine.playTreasureHit(synchronized(world) { world.lastHits })
+                        }
+                        BubblesWorld.HIT_TREASURE -> {
+                            Haptics.success(context); controller.pops++
+                            SoundEngine.playTreasureBurst(); controller.addPoints(TREASURE_BONUS)
+                            if (controller.scored) {
+                                synchronized(world) { bonusAt = Offset(world.lastX, world.lastY) }
+                                bonusToken++
+                            }
+                        }
                         else -> {}
                     }
                 })
@@ -206,6 +226,7 @@ fun BubblesGame(onBack: () -> Unit) {
                     }
                 })
                 ArcadeTimer(controller)
+                BonusFlyer(bonusToken, bonusAt, rootCoords?.size?.width ?: 0)
                 BubblesHud(controller)
                 BubbleBackButton(onBack = toLevels, modifier = Modifier.align(Alignment.TopStart))
             }
@@ -589,6 +610,37 @@ private fun BubblesGameOver(controller: ArcadeController, onReplay: () -> Unit, 
 // Secours sans shaders
 // ---------------------------------------------------------------------------
 
+/**
+ * Points gagnés avec la bulle surprise : le nombre jaillit sous le canard, tient un instant, puis file
+ * rejoindre le score en haut à droite.
+ */
+@Composable
+private fun BonusFlyer(token: Int, at: Offset, rootW: Int) {
+    if (token == 0) return
+    val t = remember { Animatable(1f) }
+    LaunchedEffect(token) { t.snapTo(0f); t.animateTo(1f, tween(1500, easing = androidx.compose.animation.core.LinearEasing)) }
+    val v = t.value
+    if (v >= 1f) return
+    val label = "+$TREASURE_BONUS"
+    Box(modifier = Modifier.graphicsLayer {
+        val pop = (v / 0.14f).coerceIn(0f, 1f)
+        val fly = ((v - 0.52f) / 0.48f).coerceIn(0f, 1f)
+        val e = fly * fly * (3f - 2f * fly)
+        val s = (0.3f + 0.7f * pop + 0.30f * kotlin.math.sin(pop * 3.1416f)) * (1f - 0.50f * e)
+        scaleX = s; scaleY = s
+        val x0 = at.x; val y0 = at.y + 118.dp.toPx() - 14.dp.toPx() * kotlin.math.sin(v * 9f).coerceAtLeast(0f) * (1f - fly)
+        val x1 = rootW - 58.dp.toPx(); val y1 = 34.dp.toPx()
+        translationX = x0 + (x1 - x0) * e - size.width / 2f
+        translationY = y0 + (y1 - y0) * e * e - size.height / 2f
+        alpha = 1f - ((v - 0.90f) / 0.10f).coerceIn(0f, 1f)
+    }) {
+        // contour sombre dessous, or dessus : lisible sur les rayons clairs comme sur un décor de nuit
+        Text(label, color = Color(0xFF4A1F6B), fontFamily = BubbleFont, fontWeight = FontWeight.Black, fontSize = 46.sp,
+            style = androidx.compose.ui.text.TextStyle(drawStyle = Stroke(width = 9.dp.value * LocalDensity.current.density, join = androidx.compose.ui.graphics.StrokeJoin.Round)))
+        Text(label, color = Gold, fontFamily = BubbleFont, fontWeight = FontWeight.Black, fontSize = 46.sp)
+    }
+}
+
 /** Dessin minimal (dégradé + cercles) si OpenGL n'a pas pu compiler les shaders : le jeu reste jouable. */
 @Composable
 private fun FallbackLayer(world: BubblesWorld) {
@@ -604,6 +656,24 @@ private fun FallbackLayer(world: BubblesWorld) {
                 val a = b.alpha * b.fade
                 drawCircle(Color.White.copy(alpha = 0.20f * a), b.r, Offset(b.x, b.y))
                 drawCircle(Color.White.copy(alpha = 0.85f * a), b.r, Offset(b.x, b.y), style = Stroke(sw))
+            }
+            // bulle surprise : cercle doré, ses perles et un canard réduit à deux ronds et un bec
+            if (world.tState != BubblesWorld.T_OFF) {
+                val b = world.tb; val r = b.drawR(); val c = Offset(b.x, b.y)
+                drawCircle(Color(0x33FFE08A), r, c)
+                drawCircle(Color(0xFFFFE08A), r, c, style = Stroke(sw * 1.6f))
+                for (i in 0 until BubblesWorld.TREASURE_HITS) {
+                    val an = (i + 0.5f) / BubblesWorld.TREASURE_HITS * 6.2832f
+                    val pc = Offset(b.x + kotlin.math.sin(an) * r * 1.19f, b.y - kotlin.math.cos(an) * r * 1.19f)
+                    if (i < b.hits) drawCircle(Color(0xFFFFD54F), r * 0.07f, pc) else drawCircle(Color.White.copy(alpha = 0.6f), r * 0.05f, pc, style = Stroke(sw * 0.7f))
+                }
+            }
+            if (world.duck != BubblesWorld.DUCK_NONE) {
+                val s = world.duckS; val f = world.duckFace; val c = Offset(world.duckX, world.duckY)
+                drawCircle(Color(0xFFFF8A1F), s * 0.16f, c + Offset(f * s * 0.70f, -s * 0.28f))
+                drawCircle(Color(0xFFFFD21F), s * 0.62f, c + Offset(-f * s * 0.10f, s * 0.30f))
+                drawCircle(Color(0xFFFFD21F), s * 0.37f, c + Offset(f * s * 0.30f, -s * 0.33f))
+                drawCircle(Color(0xFF2A1A10), s * 0.07f, c + Offset(f * s * 0.42f, -s * 0.43f))
             }
         }
     }
