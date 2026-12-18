@@ -380,11 +380,16 @@ private fun DrawScope.slHeart(ui: SlUi, cx: Float, cy: Float, s: Float, fillC: C
         ui.pth.cubicTo(cx - 0.95f * s, cy - 0.95f * s, cx - 0.2f * s, cy - 1.05f * s, cx, cy - 0.5f * s)
         if (half < 0) { ui.pth.lineTo(cx + 0.12f * s, cy - 0.1f * s); ui.pth.lineTo(cx - 0.1f * s, cy + 0.25f * s); ui.pth.lineTo(cx + 0.05f * s, cy + 0.6f * s); ui.pth.close() }
     }
-    if (half >= 0) {
-        if (half > 0) { ui.pth.moveTo(cx, cy - 0.5f * s); ui.pth.lineTo(cx + 0.12f * s, cy - 0.1f * s); ui.pth.lineTo(cx - 0.1f * s, cy + 0.25f * s); ui.pth.lineTo(cx + 0.05f * s, cy + 0.6f * s); ui.pth.lineTo(cx, cy + 0.95f * s) }
-        // (cœur entier : on poursuit le même contour, sans fêlure au milieu)
+    if (half == 0) {
+        // cœur entier : on poursuit le même contour (haut du milieu → lobe droit → pointe), sans fêlure
         ui.pth.cubicTo(cx + 0.2f * s, cy - 1.05f * s, cx + 0.95f * s, cy - 0.95f * s, cx + 1.0f * s, cy - 0.35f * s)
         ui.pth.cubicTo(cx + 1.05f * s, cy + 0.1f * s, cx + 0.55f * s, cy + 0.5f * s, cx, cy + 0.95f * s)
+        ui.pth.close()
+    } else if (half > 0) {
+        // moitié droite : fêlure du haut vers la pointe, puis lobe droit parcouru à l'envers
+        ui.pth.moveTo(cx, cy - 0.5f * s); ui.pth.lineTo(cx + 0.12f * s, cy - 0.1f * s); ui.pth.lineTo(cx - 0.1f * s, cy + 0.25f * s); ui.pth.lineTo(cx + 0.05f * s, cy + 0.6f * s); ui.pth.lineTo(cx, cy + 0.95f * s)
+        ui.pth.cubicTo(cx + 0.55f * s, cy + 0.5f * s, cx + 1.05f * s, cy + 0.1f * s, cx + 1.0f * s, cy - 0.35f * s)
+        ui.pth.cubicTo(cx + 0.95f * s, cy - 0.95f * s, cx + 0.2f * s, cy - 1.05f * s, cx, cy - 0.5f * s)
         ui.pth.close()
     }
     drawPath(ui.pth, fillC, alpha = alpha)
