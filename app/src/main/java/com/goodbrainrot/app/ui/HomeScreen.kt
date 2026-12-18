@@ -137,18 +137,19 @@ fun HomeScreen(onOpenActivity: (String) -> Unit, onOpenOptions: () -> Unit) {
         Text(
             text = "v${com.goodbrainrot.app.BuildConfig.VERSION_NAME}",
             fontSize = 12.sp,
-            color = Color(0xFF9A9A9A),
+            color = Color(0xFF7A7286),
             modifier = m
         )
     }
 
-    BoxWithConstraints(Modifier.fillMaxSize()) {
+    // Décor du matin au crayon + ballons qui montent (on peut les éclater) : voir MenuBackdrop.
+    MenuBackdrop(MenuTheme.HOME) { BoxWithConstraints(Modifier.fillMaxSize()) {
         if (maxWidth > maxHeight && maxHeight < 500.dp) {
             // Téléphone tenu en paysage : tout l'en-tête sur UNE ligne (réglages, titre, profil, mode bébé, parents),
             // pour laisser la hauteur aux six tuiles (empilé comme en portrait, il n'en restait que des bandes).
             val roomy = maxWidth >= 720.dp
             Column(modifier = Modifier.fillMaxSize().padding(horizontal = 16.dp, vertical = 8.dp)) {
-                Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp)) {
+                Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp).menuGlass(20.dp).padding(horizontal = 6.dp, vertical = 2.dp)) {
                     gear()
                     BrainHeader(modifier = Modifier.padding(start = 4.dp), showTitle = roomy)
                     ProfileBar(onClick = { showProfile = true }, modifier = Modifier.weight(1f).padding(horizontal = 12.dp))
@@ -174,6 +175,8 @@ fun HomeScreen(onOpenActivity: (String) -> Unit, onOpenOptions: () -> Unit) {
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(bottom = 8.dp)
+                    .menuGlass(20.dp)
+                    .padding(horizontal = 4.dp, vertical = 2.dp)
             ) {
                 Box(Modifier.align(Alignment.CenterStart)) { gear() }
                 BrainHeader(modifier = Modifier.align(Alignment.Center))
@@ -198,10 +201,15 @@ fun HomeScreen(onOpenActivity: (String) -> Unit, onOpenOptions: () -> Unit) {
                 onOpen = onOpenActivity
             )
 
-            babySwitch(Modifier.fillMaxWidth(), true)
-            version(Modifier.align(Alignment.CenterHorizontally))
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier.align(Alignment.CenterHorizontally).padding(top = 8.dp).menuGlass(24.dp).padding(horizontal = 18.dp)
+            ) {
+                babySwitch(Modifier, true)
+                version(Modifier.padding(start = 14.dp))
+            }
         }
-    }
+    } }
 }
 
 /** Logo + titre, avec l'easter egg « zombie » au bout de 10 tapes. */

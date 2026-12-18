@@ -1,6 +1,27 @@
 package com.goodbrainrot.app.ui
 
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
+import kotlinx.coroutines.delay
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
@@ -95,16 +116,23 @@ fun hubTitleRes(hubRoute: String): Int = TOP_HUBS.firstOrNull { it.route == hubR
 @Composable
 fun HubScreen(hubRoute: String, onOpenActivity: (String) -> Unit, onBack: () -> Unit) {
     val children = hubChildren(hubRoute)
+    // Chaque section a son décor au crayon et ses petits objets animés (voir MenuBackdrop).
+    MenuBackdrop(menuThemeFor(hubRoute)) {
     Column(modifier = Modifier.fillMaxSize().padding(16.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
             BackButton(onBack = onBack)
-            Text(
-                text = stringResource(hubTitleRes(hubRoute)),
-                fontSize = 24.sp,
-                fontWeight = FontWeight.ExtraBold,
-                color = InkColor,
-                modifier = Modifier.padding(start = 8.dp)
-            )
+            // titre sur une pastille de verre : lisible sur tous les décors, y compris la nuit des Jeux
+            Box(
+                contentAlignment = Alignment.Center,
+                modifier = Modifier.padding(start = 2.dp).heightIn(min = 40.dp).menuGlass(14.dp).padding(horizontal = 16.dp, vertical = 4.dp)
+            ) {
+                Text(
+                    text = stringResource(hubTitleRes(hubRoute)),
+                    fontSize = 22.sp,
+                    fontWeight = FontWeight.ExtraBold,
+                    color = InkColor
+                )
+            }
         }
         // Toutes les tuiles tiennent dans la hauteur disponible (plus de tuiles coupées en bas),
         // et la grille est centrée verticalement quand le hub en a peu.
@@ -113,6 +141,7 @@ fun HubScreen(hubRoute: String, onOpenActivity: (String) -> Unit, onBack: () -> 
             modifier = Modifier.fillMaxSize().padding(top = 12.dp),
             onOpen = onOpenActivity
         )
+    }
     }
 }
 
@@ -177,7 +206,7 @@ fun MenuGrid(
                 verticalArrangement = Arrangement.spacedBy(gap)
             ) {
                 itemsIndexed(entries) { index, entry ->
-                    MenuCard(entry, PastelRainbow[index % PastelRainbow.size]) { onOpen(entry.route) }
+                    MenuCard(entry, PastelRainbow[index % PastelRainbow.size], index = index) { onOpen(entry.route) }
                 }
             }
         } else {
@@ -194,7 +223,8 @@ fun MenuGrid(
                                 color = PastelRainbow[index % PastelRainbow.size],
                                 modifier = Modifier.size(tileW, tileH),
                                 iconSize = 84.dp * scale,
-                                labelSize = (17f * scale).coerceAtLeast(11f).sp
+                                labelSize = (17f * scale).coerceAtLeast(11f).sp,
+                                index = index
                             ) { onOpen(entry.route) }
                         }
                     }
@@ -204,7 +234,11 @@ fun MenuGrid(
     }
 }
 
-/** Carte d'activité/hub réutilisable. [iconSize] / [labelSize] : réduits par [MenuGrid] sur les petites tuiles. */
+/**
+ * Carte d'activité/hub réutilisable. [iconSize] / [labelSize] : réduits par [MenuGrid] sur les petites tuiles.
+ * La carte arrive en rebondissant ([index] décale les arrivées en cascade), s'enfonce sous le doigt, et son
+ * icône flotte doucement.
+ */
 @Composable
 fun MenuCard(
     entry: MenuEntry,
@@ -212,15 +246,42 @@ fun MenuCard(
     modifier: Modifier = Modifier.aspectRatio(MENU_TILE_ASPECT),
     iconSize: Dp = 84.dp,
     labelSize: TextUnit = 17.sp,
+    index: Int = 0,
     onClick: () -> Unit
 ) {
+    val interaction = remember { MutableInteractionSource() }
+    val pressed by interaction.collectIsPressedAsState()
+    val press by animateFloatAsState(if (pressed) 0.92f else 1f, spring(dampingRatio = 0.42f, stiffness = 520f), label = "press")
+    val appear = remember { Animatable(0f) }
+    LaunchedEffect(Unit) {
+        delay(45L * index)
+        appear.animateTo(1f, spring(dampingRatio = 0.52f, stiffness = 240f))
+    }
+    val bob by rememberInfiniteTransition(label = "bob").animateFloat(
+        initialValue = -1f, targetValue = 1f,
+        animationSpec = infiniteRepeatable(tween(1500 + (index % 4) * 170, easing = androidx.compose.animation.core.FastOutSlowInEasing), RepeatMode.Reverse),
+        label = "bob"
+    )
+    val shape = RoundedCornerShape(22.dp)
     Card(
         onClick = onClick,
-        modifier = modifier,
-        colors = CardDefaults.cardColors(containerColor = color)
+        // (lus dans graphicsLayer : l'animation ne relance ni composition ni mise en page)
+        modifier = modifier.graphicsLayer {
+            val s = press * (0.55f + 0.45f * appear.value)
+            scaleX = s; scaleY = s
+            alpha = (appear.value * 1.6f).coerceIn(0f, 1f)
+        },
+        shape = shape,
+        colors = CardDefaults.cardColors(containerColor = color),
+        elevation = CardDefaults.cardElevation(defaultElevation = 6.dp, pressedElevation = 2.dp),
+        border = BorderStroke(1.5.dp, Color.White.copy(alpha = 0.8f)),
+        interactionSource = interaction
     ) {
         Column(
-            modifier = Modifier.fillMaxSize(),
+            // léger volume : haut de carte plus clair, bas à peine plus sombre
+            modifier = Modifier.fillMaxSize().background(
+                Brush.verticalGradient(0f to Color.White.copy(alpha = 0.42f), 0.45f to Color.Transparent, 1f to Color.Black.copy(alpha = 0.06f))
+            ),
             verticalArrangement = Arrangement.Center,
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
@@ -229,7 +290,7 @@ fun MenuCard(
                 androidx.compose.foundation.Image(
                     painter = androidx.compose.ui.res.painterResource(entry.iconRes),
                     contentDescription = null,
-                    modifier = Modifier.size(iconSize)
+                    modifier = Modifier.size(iconSize).graphicsLayer { translationY = bob * 2.5f * density }
                 )
             } else {
                 Text(text = entry.emoji, fontSize = if (entry.emoji.length > 3) 34.sp else 52.sp)

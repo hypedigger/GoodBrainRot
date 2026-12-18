@@ -1,5 +1,10 @@
 # Nouveautés — GoodBrainRot
 
+## 4.35 — 2026-12-18
+- **Menus — un décor par section.** L'accueil et les six sections ont chacun leur paysage dessiné au crayon gras et au pastel, dans le style du fond de la Pluie d'étoiles : matin à l'arc-en-ciel (accueil), coucher de soleil (Musique), prairie (Reconnais), fanions et collines bonbon (Devine), campagne et sa ferme (Écoute), nuit violette à la lune (Jeux), collines arc-en-ciel (Créer). Une image par orientation.
+- **Menus — petits objets animés en relief.** Des ballons montent sur l'accueil, des notes tournent sur elles-mêmes dans Musique, des papillons battent des ailes dans Reconnais, des cubes à formes culbutent dans Devine, de petits oiseaux traversent le ciel d'Écoute, des étoiles dorées tournent dans Jeux et des crayons tombent en roulant dans Créer. On peut les toucher : le ballon éclate, les autres sursautent dans une gerbe d'étincelles.
+- **Menus — tuiles plus vivantes.** Les tuiles arrivent en cascade avec un petit rebond, s'enfoncent sous le doigt, ont un léger volume (liseré clair, ombre) et leur icône flotte doucement. Titres et réglages sont posés sur des pastilles de verre pour rester lisibles sur tous les décors.
+
 ## 4.34 — 2026-12-18
 - **Les bulles — la bulle au canard.** Une grosse bulle dorée arrive au milieu de l'écran avec un canard de bain à l'intérieur : il faut la toucher dix fois pour la faire éclater. À chaque appui la bulle se déforme et grossit, une perle s'allume autour d'elle, une fissure de lumière apparaît, le canard sursaute (et fait la roue vers la fin) et une note monte d'un cran. Au dixième appui : explosion de confettis, rayons, petits feux d'artifice, le canard fait la fête puis s'envole, et +15 points. Si on ne la touche pas, elle repart toute seule, sans pénalité.
 
