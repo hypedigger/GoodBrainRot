@@ -365,6 +365,57 @@ object SoundEngine {
         play(data, durMs, 0.7f)
     }
 
+    /** Gamme de do sur neuf degrés : un par toucher de la bulle surprise, le dixième est la fête. */
+    private val TREASURE_SCALE = doubleArrayOf(523.25, 587.33, 659.25, 698.46, 783.99, 880.0, 987.77, 1046.5, 1174.66)
+
+    /**
+     * Toucher sur la bulle surprise (celle du canard de bain) : un « couic » de jouet en caoutchouc doublé d'une
+     * note de xylophone qui monte la gamme d'un degré à chaque toucher ([step] = 1 à 9). On entend qu'on approche.
+     */
+    fun playTreasureHit(step: Int) {
+        val k = (step - 1).coerceIn(0, TREASURE_SCALE.size - 1)
+        val f = TREASURE_SCALE[k]
+        playXylo(f, 420, 0.40f)
+        playCached("couic:$k", SQUEAK_MS, 0.50f) { synthSqueak(f * 2.0) }
+    }
+
+    /** La bulle surprise éclate : gros « pop », montée de xylophone jusqu'à l'accord, et deux couics ravis du canard. */
+    fun playTreasureBurst() {
+        scope.launch {
+            playSweep(280.0, 1250.0, 150, 0.75f)
+            for (f in listOf(523.25, 659.25, 783.99, 1046.5, 1318.5, 1567.98)) {
+                playXylo(f, 500, 0.55f)
+                delay(46)
+            }
+            playXylo(2093.0, 1100, 0.70f); playXylo(1567.98, 1100, 0.45f); playXylo(1318.5, 1100, 0.45f)
+            delay(190)
+            playCached("couic:hi1", SQUEAK_MS, 0.55f) { synthSqueak(2093.0) }
+            delay(160)
+            playCached("couic:hi2", SQUEAK_MS, 0.55f) { synthSqueak(2637.0) }
+        }
+    }
+
+    private const val SQUEAK_MS = 150
+
+    /** Couic de canard en caoutchouc : note nasillarde qui grimpe d'un coup puis retombe. */
+    private fun synthSqueak(freq: Double): ShortArray {
+        val n = SAMPLE_RATE * SQUEAK_MS / 1000
+        val data = ShortArray(n)
+        var phase = 0.0
+        for (i in 0 until n) {
+            val t = i.toDouble() / SAMPLE_RATE
+            val prog = i.toDouble() / n
+            val bend = sin(PI * min(1.0, prog * 1.35))
+            val f = freq * (0.70 + 0.34 * bend) * (1.0 + 0.012 * sin(2 * PI * 55.0 * t))
+            phase += 2 * PI * f / SAMPLE_RATE
+            var s = sin(phase) + 0.42 * sin(phase * 2) + 0.16 * sin(phase * 3)
+            val attack = min(1.0, t / 0.006)
+            s *= attack * Math.pow(sin(PI * min(1.0, prog * 0.96 + 0.04)), 0.7)
+            data[i] = (s * 0.34 * Short.MAX_VALUE).toInt().coerceIn(-32767, 32767).toShort()
+        }
+        return data
+    }
+
     fun playBubblePop() {
         val durMs = 130
         val n = SAMPLE_RATE * durMs / 1000

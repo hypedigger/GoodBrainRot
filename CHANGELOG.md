@@ -1,5 +1,8 @@
 # Nouveautés — GoodBrainRot
 
+## 4.34 — 2026-12-18
+- **Les bulles — la bulle au canard.** Une grosse bulle dorée arrive au milieu de l'écran avec un canard de bain à l'intérieur : il faut la toucher dix fois pour la faire éclater. À chaque appui la bulle se déforme et grossit, une perle s'allume autour d'elle, une fissure de lumière apparaît, le canard sursaute (et fait la roue vers la fin) et une note monte d'un cran. Au dixième appui : explosion de confettis, rayons, petits feux d'artifice, le canard fait la fête puis s'envole, et +15 points. Si on ne la touche pas, elle repart toute seule, sans pénalité.
+
 ## 4.33 — 2026-12-18
 - **Crimson Sky — nouvelles alarmes WARNING et DANGER.** Les deux petites sirènes sont remplacées par de vrais sons d'alerte : des « bips » de radar avec écho pour l'arrivée d'un mini-boss, de gros coups de corne grave pour le boss. Ils s'arrêtent avec le bandeau au lieu de continuer après.
 - **Rush — le jardinier en 3D aussi sur l'écran de fin.** Il saute de joie, ou boude si aucune pousse n'a été coupée (l'ancien dessin à plat a disparu).

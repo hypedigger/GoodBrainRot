@@ -332,8 +332,9 @@ void main() {
      * irisation par interférences (épaisseur du film = bruit qui coule + pesanteur), reflets du décor
      * (face avant à l'endroit, face arrière à l'envers), réfraction du décor près du bord avec une
      * légère dispersion des couleurs, reflet de fenêtre + contre-reflet, tremblement du contour.
-     * vPar = rayon px, graine, teinte, opacité ; vFx = tremblement, flou, déchirure (-1 = non), grosse bulle ;
-     * vTap = point touché (xy), décalage de phase.
+     * vPar = rayon px, graine, teinte, opacité ; vFx = tremblement, flou, déchirure (-1 = non), genre (1 = grosse
+     * bulle à étoile, 2 = bulle surprise) ; vTap = point touché (xy), décalage de phase, éclair.
+     * Bulle surprise entière : vTap.xy = (avancement 0..1, sursaut de la dernière fissure).
      */
     const val BUBBLE_FS = PRECISION + """
 uniform sampler2D uBg;
@@ -435,7 +436,7 @@ void main() {
     }
 
     // grosse bulle : couronne arc-en-ciel et étoile dorée qui flotte à l'intérieur
-    if (vFx.w > 0.5) {
+    if (vFx.w > 0.5 && vFx.w < 1.5) {
         vec3 rb = 0.5 + 0.5 * cos(6.2832 * (ang / 6.2832 + uTimeF * 0.07 + vec3(0.0, 0.33, 0.67)));
         float bandR = smoothstep(0.58, 0.84, d) * (1.0 - smoothstep(0.90, 1.0, d));
         col += rb * bandR * 0.36;
@@ -450,6 +451,32 @@ void main() {
         sc *= 0.92 + 0.08 * sin(uTimeF * 5.0 + sp.x * 6.0);
         col = col * (1.0 - core * 0.92) + sc * core + vec3(1.00, 0.78, 0.35) * glow * 0.42 * (1.0 - core);
         alpha = max(alpha, core * 0.97) + glow * 0.18 * (1.0 - core);
+    }
+
+    // bulle surprise : film doré, liseré arc-en-ciel qui tourne, et une fissure de lumière par toucher
+    // (elle part de la perle qui vient de s'allumer sur la couronne et file vers le centre)
+    if (vFx.w > 1.5) {
+        float prog = vFx.z >= 0.0 ? 1.0 : vTap.x;
+        float jolt = vFx.z >= 0.0 ? 0.0 : vTap.y;
+        vec3 rb = 0.5 + 0.5 * cos(6.2832 * (ang / 6.2832 - uTimeF * 0.11 + vec3(0.0, 0.33, 0.67)));
+        float bandR = smoothstep(0.64, 0.88, d) * (1.0 - smoothstep(0.93, 1.0, d));
+        col += (rb * 0.27 + vec3(1.00, 0.78, 0.28) * 0.13) * bandR * (1.0 + 0.45 * prog);
+        alpha += bandR * 0.26;
+        col += vec3(1.00, 0.80, 0.34) * (0.035 + 0.060 * prog) * (0.35 + 0.65 * d * d);
+        alpha += 0.02 + 0.03 * prog;
+        float tcw = fract(atan(p.x, p.y) / 6.2832) * 10.0;
+        float seg = floor(tcw);
+        float la = (tcw - seg - 0.5) * 0.62832;
+        float lit = step(seg + 0.5, prog * 10.0);
+        float wig = 0.11 * sin(d * 19.0 + seg * 4.1) + 0.05 * sin(d * 43.0 - seg * 2.3);
+        float reach = smoothstep(0.50, 0.66, d);
+        float cd = abs(la + wig * (1.0 - d) * 2.2) * d;
+        float cw = 0.009 + 0.040 * max(d - 0.50, 0.0);
+        float core = (1.0 - smoothstep(cw * 0.35, cw, cd)) * reach * lit;
+        float halo = exp(-cd * 20.0) * reach * lit * 0.34;
+        float fresh = step(prog * 10.0 - 1.5, seg) * jolt;
+        col += mix(vec3(1.00, 0.88, 0.50), vec3(1.0), core) * (core * 0.85 + halo) * (1.0 + 1.6 * fresh);
+        alpha += core * 0.55 + halo * 0.40;
     }
 
     // éclatement : le film se retire à partir du point touché, avec un bourrelet brillant
@@ -487,7 +514,7 @@ void main() {
 }
 """
 
-    /** Particules : 0 halo doux, 1 gouttelette (avec son reflet), 2 onde en anneau, 3 étoile scintillante. */
+    /** Particules : 0 halo doux, 1 gouttelette (avec son reflet), 2 onde en anneau, 3 étoile scintillante, 4 confetti. */
     const val PART_FS = """
 precision mediump float;
 varying vec2 vQ;
@@ -511,6 +538,12 @@ void main() {
         float th = vKp.y;
         a = smoothstep(1.0 - 2.4 * th, 1.0 - th, d) * (1.0 - smoothstep(1.0 - 0.6 * th, 1.0, d));
         add = 0.5;
+    } else if (k > 3.5) {
+        // confetti : petit papier, plus clair quand il présente sa face (vKp.y = -1..1)
+        vec2 q = abs(vQ);
+        a = 1.0 - smoothstep(0.72, 1.0, max(q.x, q.y));
+        c *= 0.80 + 0.20 * vKp.y;
+        c = mix(c, vec3(1.0), 0.25 * smoothstep(0.2, 1.0, vKp.y) * (1.0 - q.y));
     } else {
         vec2 q = abs(vQ);
         float g = clamp(1.0 - d, 0.0, 1.0);
@@ -522,6 +555,190 @@ void main() {
     }
     a *= vCol.a;
     gl_FragColor = vec4(c * a, a * (1.0 - add));
+}
+"""
+
+    // ------------------------------------------------------------------ bulle surprise : couronne et canard
+
+    /** Rectangle orienté posé à l'écran : centre uCtr, demi-axes uAx.xy (vQ.x) et uAx.zw (vQ.y), en pixels. */
+    const val DECO_VS = """
+attribute vec2 aPos;
+uniform vec2 uResD;
+uniform vec2 uCtr;
+uniform vec4 uAx;
+varying vec2 vQ;
+void main() {
+    vQ = aPos;
+    vec2 pos = uCtr + uAx.xy * aPos.x + uAx.zw * aPos.y;
+    gl_Position = vec4(pos.x / uResD.x * 2.0 - 1.0, 1.0 - pos.y / uResD.y * 2.0, 0.0, 1.0);
+}
+"""
+
+    /**
+     * Autour de la bulle surprise (uCr.w = 0) : dix perles en couronne, une par toucher. Éteinte, une perle est un
+     * petit grain de verre ; allumée, elle prend sa couleur d'arc-en-ciel et rayonne (la dernière gonfle un instant) ;
+     * un fil doré relie celles qui sont allumées. S'y ajoutent un halo doré qui enfle avec l'avancement et, tant
+     * qu'on n'y a pas touché, deux ondes qui se resserrent vers la bulle (« touche ici »).
+     * uCr = (touchers, sursaut de la dernière perle, phase de l'invitation ou -1, mode) ; repère : rayon de la bulle = 1.
+     * Mode 1 : rayons de fête qui tournent derrière le canard libéré.
+     */
+    const val CROWN_FS = PRECISION + """
+uniform vec4 uCr;
+uniform vec2 uCt;
+varying vec2 vQ;
+void main() {
+    vec2 p = vQ * 2.0;
+    float d = length(p);
+    float t = uCt.x;
+    vec3 col = vec3(0.0);
+    float a = 0.0;
+    if (uCr.w > 0.5) {
+        float an = atan(p.y, p.x) + t * 0.8;
+        float ray = smoothstep(0.05, 0.50, sin(an * 12.0)) * (0.65 + 0.35 * sin(an * 4.0 - t * 2.0));
+        float fall = smoothstep(2.0, 0.25, d) * smoothstep(0.10, 0.45, d);
+        float core = exp(-d * d * 2.2) * 0.55;
+        vec3 rc = mix(vec3(1.00, 0.84, 0.42), vec3(1.00, 0.97, 0.86), ray);
+        float i = (ray * fall * 0.50 + core) * uCt.y;
+        gl_FragColor = vec4(rc * i, i * 0.15);
+        return;
+    }
+    float hits = uCr.x;
+    float e = hits / 10.0;
+    // halo doré derrière la bulle
+    float aura = smoothstep(0.80, 1.0, d) * exp(-max(d - 1.0, 0.0) * 5.0) * (0.10 + 0.42 * e * e) * (0.85 + 0.15 * sin(t * 7.0));
+    col += vec3(1.00, 0.82, 0.38) * aura;
+    // invitation : deux ondes qui se resserrent
+    if (uCr.z >= 0.0) {
+        for (int k = 0; k < 2; k++) {
+            float ph = fract(uCr.z + float(k) * 0.5);
+            float rr = mix(1.72, 1.30, ph * ph * (3.0 - 2.0 * ph));
+            float w = 1.0 - smoothstep(0.004, 0.026, abs(d - rr));
+            col += vec3(1.0, 0.98, 0.90) * w * sin(3.1416 * ph) * 0.30;
+        }
+    }
+    // la couronne
+    float tcw = fract(atan(p.x, p.y) / 6.2832) * 10.0;
+    float seg = floor(tcw);
+    float RC = 1.19;
+    float track = 1.0 - smoothstep(0.004, 0.016, abs(d - RC));
+    float done = step(tcw, hits - 0.5 + 0.0001) ;
+    col += mix(vec3(1.0) * 0.16, vec3(1.00, 0.86, 0.45) * 0.60, done) * track;
+    float ac = (seg + 0.5) * 0.62832;
+    vec2 bc = RC * vec2(sin(ac), cos(ac));
+    float bd = length(p - bc);
+    float lit = step(seg + 0.5, hits);
+    float fresh = step(hits - 1.5, seg) * lit * uCr.y;
+    float br = mix(0.046, 0.070, lit) * (1.0 + 0.85 * fresh);
+    float px = uCt.y;
+    float disc = 1.0 - smoothstep(br - px, br + px, bd);
+    vec3 hue = 0.5 + 0.5 * cos(6.2832 * (seg / 10.0 - vec3(0.0, 0.33, 0.67)));
+    hue = mix(hue, vec3(1.0), 0.30);
+    // perle éteinte : grain de verre
+    float ring = disc * smoothstep(br * 0.50, br * 0.95, bd);
+    vec3 offC = vec3(1.0) * (0.16 * disc + 0.42 * ring);
+    float offA = 0.10 * disc + 0.30 * ring;
+    // perle allumée : couleur pleine, cœur blanc, rayonnement
+    float hot = 1.0 - smoothstep(0.0, br * 0.75, length(p - bc - vec2(-0.25, 0.28) * br));
+    vec3 onC = mix(hue, vec3(1.0), hot * 0.80) * disc;
+    float glow = exp(-bd * bd / (br * br) * 0.55) * (0.38 + 0.70 * fresh);
+    col = col * (1.0 - mix(offA, disc, lit)) + mix(offC, onC, lit) + hue * glow * lit * (1.0 - disc);
+    a = mix(offA, disc, lit);
+    a += (track * mix(0.10, 0.30, done) + aura * 0.25) * (1.0 - a);
+    gl_FragColor = vec4(col, a);
+}
+"""
+
+    /**
+     * Le canard de bain, dessiné par distances signées : corps et croupion, tête ronde, bec orange qui s'ouvre,
+     * aile qui bat, œil (ouvert, fermé, ou rieur en accent circonflexe), joue rose, reflets de caoutchouc brillant.
+     * Il regarde vers +x ; le rectangle le retourne, le penche et l'écrase. uDk = (bec 0..1, yeux rieurs, œil fermé, aile en radians) ;
+     * uDa = (opacité, taille d'un pixel dans ce repère).
+     */
+    const val DUCK_FS = PRECISION + """
+uniform vec4 uDk;
+uniform vec2 uDa;
+varying vec2 vQ;
+float ell(vec2 p, vec2 c, vec2 r) {
+    return (length((p - c) / r) - 1.0) * min(r.x, r.y);
+}
+float smin(float a, float b, float k) {
+    float h = clamp(0.5 + 0.5 * (b - a) / k, 0.0, 1.0);
+    return mix(b, a, h) - k * h * (1.0 - h);
+}
+void main() {
+    vec2 p = vQ * 1.5;
+    float px = uDa.y;
+    float beak = uDk.x;
+    vec3 col = vec3(0.0);
+    float a = 0.0;
+    float m;
+
+    float body = ell(p, vec2(-0.10, -0.32), vec2(0.68, 0.45));
+    float tail = ell(p, vec2(-0.74, -0.03), vec2(0.20, 0.15));
+    float head = length(p - vec2(0.30, 0.33)) - 0.37;
+    float sil = smin(smin(body, tail, 0.20), head, 0.12);
+
+    // halo clair : le canard se détache de n'importe quel décor
+    float hl = exp(-max(sil, 0.0) * 7.0) * 0.30;
+    col = vec3(1.00, 0.95, 0.75) * hl;
+    a = hl * 0.55;
+
+    // bec : mandibule du bas (elle s'abaisse), intérieur, mandibule du haut
+    vec3 bkD = vec3(0.86, 0.33, 0.03);
+    float lo = ell(p, vec2(0.70, 0.215 - 0.115 * beak), vec2(0.17, 0.062));
+    m = 1.0 - smoothstep(-px, px, lo);
+    vec3 bc = mix(bkD, vec3(1.00, 0.50, 0.08), smoothstep(0.0, 0.035, -lo));
+    col = col * (1.0 - m) + bc * m; a = a * (1.0 - m) + m;
+    float mo = ell(p, vec2(0.66, 0.235 - 0.055 * beak), vec2(0.13, 0.012 + 0.062 * beak));
+    m = (1.0 - smoothstep(-px, px, mo)) * step(0.05, beak);
+    col = col * (1.0 - m) + vec3(0.62, 0.13, 0.12) * m; a = a * (1.0 - m) + m;
+    float up = ell(p, vec2(0.73, 0.285), vec2(0.215, 0.085));
+    m = 1.0 - smoothstep(-px, px, up);
+    bc = mix(bkD, mix(vec3(1.00, 0.52, 0.08), vec3(1.00, 0.70, 0.26), smoothstep(0.26, 0.36, p.y)), smoothstep(0.0, 0.035, -up));
+    col = col * (1.0 - m) + bc * m; a = a * (1.0 - m) + m;
+
+    // corps et tête : jaune, plus clair vers la lumière (en haut à gauche), ourlet ambré
+    m = 1.0 - smoothstep(-px, px, sil);
+    float lit = smoothstep(-0.70, 0.62, p.y - 0.22 * p.x);
+    vec3 yc = mix(vec3(0.99, 0.66, 0.05), vec3(1.00, 0.89, 0.22), lit);
+    yc = mix(yc, vec3(1.00, 0.96, 0.55), smoothstep(0.30, 0.72, p.y - 0.25 * p.x) * 0.55);
+    yc = mix(vec3(0.83, 0.47, 0.02), yc, smoothstep(0.0, 0.055, -sil));
+    col = col * (1.0 - m) + yc * m; a = a * (1.0 - m) + m;
+
+    // reflets de caoutchouc
+    float g1 = 1.0 - smoothstep(0.0, 1.0, length((p - vec2(0.16, 0.53)) / vec2(0.15, 0.075)));
+    float g2 = 1.0 - smoothstep(0.0, 1.0, length((p - vec2(-0.42, -0.02)) / vec2(0.20, 0.07)));
+    float gg = (g1 * 0.80 + g2 * 0.45) * m;
+    col = mix(col, vec3(1.0), gg);
+
+    // joue rose
+    float ck = (1.0 - smoothstep(0.03, 0.10, length(p - vec2(0.50, 0.19)))) * 0.42 * m;
+    col = mix(col, vec3(1.00, 0.50, 0.46), ck);
+
+    // aile : elle pivote autour de son attache, la pointe se lève
+    float cw = cos(uDk.w); float sw = sin(uDk.w);
+    vec2 wq = p - vec2(0.12, -0.22);
+    wq = vec2(wq.x * cw - wq.y * sw, wq.x * sw + wq.y * cw);
+    float wg = ell(wq, vec2(-0.30, -0.05), vec2(0.31, 0.185));
+    m = 1.0 - smoothstep(-px, px, wg);
+    vec3 wc = mix(vec3(1.00, 0.72, 0.06), vec3(1.00, 0.86, 0.26), smoothstep(-0.20, 0.12, wq.y));
+    wc = mix(vec3(0.82, 0.45, 0.02), wc, smoothstep(0.0, 0.050, -wg));
+    col = col * (1.0 - m) + wc * m; a = a * (1.0 - m) + m;
+
+    // œil
+    vec2 ep = p - vec2(0.42, 0.43);
+    float open = length(ep) - 0.070;
+    float shut = max(abs(ep.y) - 0.017, abs(ep.x) - 0.075);
+    float grin = max(abs(length(ep - vec2(0.0, -0.045)) - 0.075) - 0.021, -(ep.y + 0.030));
+    float happy = step(0.25, uDk.y);
+    float closed = step(0.5, uDk.z) * (1.0 - happy);
+    float eye = mix(mix(open, shut, closed), grin, happy);
+    m = 1.0 - smoothstep(-px, px, eye);
+    col = col * (1.0 - m) + vec3(0.15, 0.09, 0.06) * m; a = a * (1.0 - m) + m;
+    float sp = (1.0 - smoothstep(0.018, 0.018 + 2.0 * px, length(ep - vec2(0.022, 0.026)))) * (1.0 - closed) * (1.0 - happy);
+    col = mix(col, vec3(1.0), sp);
+
+    gl_FragColor = vec4(col, a) * uDa.x;
 }
 """
 }
