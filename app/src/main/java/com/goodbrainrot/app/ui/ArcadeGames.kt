@@ -1,16 +1,8 @@
 package com.goodbrainrot.app.ui
 
-import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.InfiniteRepeatableSpec
-import androidx.compose.animation.core.LinearEasing
-import androidx.compose.animation.core.RepeatMode
-import androidx.compose.animation.core.animateFloat
-import androidx.compose.animation.core.rememberInfiniteTransition
-import androidx.compose.animation.core.tween
-import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -18,7 +10,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -31,21 +22,17 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
+import androidx.compose.ui.zIndex
 import com.goodbrainrot.app.Haptics
 import com.goodbrainrot.app.Settings
 import com.goodbrainrot.app.audio.SoundEngine
 import com.goodbrainrot.app.data.HighScores
-import kotlin.math.cos
-import kotlin.math.sin
 import kotlin.random.Random
 
 /**
@@ -77,6 +64,7 @@ fun StarsScreen(onBack: () -> Unit) {
         }
     }
     val starPops = remember { StarPopState() }
+    var sweepNote by remember { mutableIntStateOf(0) }
     val controller = rememberArcadeController(
         gameKey = HighScores.Games.STARS,
         durationSec = Settings.starsDuration.intValue,
@@ -86,11 +74,15 @@ fun StarsScreen(onBack: () -> Unit) {
 
     // Super étoile : 1 ou 2 apparitions par partie, dans des slots aléatoires
     var superStarSlot by remember { mutableStateOf(-1) }
-    var superBurstTrigger by remember { mutableIntStateOf(0) }
-    var superBurstOrigin by remember { mutableStateOf(Offset.Zero) }   // centre (px) de la super étoile touchée
+    // étoiles en vol (pour l'onde de la super étoile) et éclatement de la super étoile
+    val starField = remember { StarField(6) }
+    val superBurst = remember { SuperStarBurst() }
+    val superPx = with(LocalDensity.current) { SUPER_STAR_DP.dp.toPx() }
 
     LaunchedEffect(controller.startToken) {
         superStarSlot = -1   // (une super étoile de la partie précédente ne doit pas déborder sur la suivante)
+        superBurst.cancel(controller)
+        starField.timeScale = 1f
         if (controller.phase != ArcadePhase.PLAYING) return@LaunchedEffect
         val totalMs = controller.durationSec * 1000L
         val count = if (Random.nextBoolean()) 1 else 2
@@ -129,6 +121,7 @@ fun StarsScreen(onBack: () -> Unit) {
             giantChance = 0f,
             superSlot = superStarSlot,
             sizeMul = if (starRes.isNotEmpty()) 1.9f else 1f,   // étoiles IA ~2x plus grandes
+            field = starField,
             onPop = { _, center, slot, variant, sizePx ->
                 if (starRes.isNotEmpty()) {
                     val k = (variant * 3 + slot) % starRes.size
@@ -144,12 +137,12 @@ fun StarsScreen(onBack: () -> Unit) {
                 controller.addPoints(1)
             },
             onSuperPop = { center ->
-                Haptics.success(context)
+                // l'étoile prend son élan puis vole en éclats : le bonus (18 points, comme avant) arrive avec les
+                // petites étoiles qui filent vers le score, et l'onde fait éclater les autres étoiles une à une
+                Haptics.tap(context)
                 SoundEngine.playSuperStar()
-                controller.banishAll(18)
                 superStarSlot = -1
-                superBurstOrigin = center
-                superBurstTrigger++
+                superBurst.start(center, superPx, 18, controller)
             }
         ) { slot, variant, _, _ ->
             val colors = listOf(NeonYellow, NeonCyan, NeonPink, NeonGreen)
@@ -182,88 +175,28 @@ fun StarsScreen(onBack: () -> Unit) {
 
         // éclatement propre à chaque famille d'étoile, à l'endroit touché
         StarPopLayer(starPops)
-        // Feu d'artifice quand on tape la super étoile (il part de l'étoile, pas du centre de l'écran)
-        FireworksBurst(trigger = superBurstTrigger, origin = superBurstOrigin)
-    }
-}
-
-/** Étoile spéciale : grosse, arc-en-ciel scintillante, halo + contour blanc. */
-@Composable
-private fun SuperStarView() {
-    val infiniteTransition = rememberInfiniteTransition(label = "superStar")
-    val hueShift by infiniteTransition.animateFloat(
-        initialValue = 0f, targetValue = 360f,
-        animationSpec = InfiniteRepeatableSpec(tween(900, easing = LinearEasing), RepeatMode.Restart),
-        label = "hue"
-    )
-    val pulse by infiniteTransition.animateFloat(
-        initialValue = 0.9f, targetValue = 1.25f,
-        animationSpec = InfiniteRepeatableSpec(tween(330, easing = LinearEasing), RepeatMode.Reverse),
-        label = "pulse"
-    )
-    val starColor = Color.hsv(hueShift % 360f, 0.9f, 1f)
-    Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-        // Halo lumineux
-        Box(
-            modifier = Modifier
-                .fillMaxSize(pulse)
-                .clip(CircleShape)
-                .background(starColor.copy(alpha = 0.30f))
-        )
-        // Contour blanc épais
-        ShapeView(
-            kind = ShapeKind.STAR, color = Color.White, backgroundColor = Color.Transparent,
-            modifier = Modifier.fillMaxSize(0.98f * pulse)
-        )
-        // Étoile colorée par-dessus
-        ShapeView(
-            kind = ShapeKind.STAR, color = starColor, backgroundColor = Color.Transparent,
-            modifier = Modifier.fillMaxSize(0.78f * pulse)
-        )
-    }
-}
-
-/** Vrai feu d'artifice dessiné (sans emoji) quand la super étoile est touchée. */
-@Composable
-fun FireworksBurst(trigger: Int, modifier: Modifier = Modifier, origin: Offset? = null) {
-    if (trigger == 0) return
-    data class P(val angle: Float, val speed: Float, val color: Color, val radius: Float)
-    val colors = listOf(NeonYellow, NeonPink, NeonCyan, NeonGreen, Color.White, Color(0xFFFFA64A))
-    val parts = remember(trigger) {
-        List(60) {
-            P(
-                angle = Random.nextFloat() * (2f * Math.PI.toFloat()),
-                speed = Random.nextFloat() * 0.8f + 0.35f,
-                color = colors.random(),
-                radius = Random.nextFloat() * 4f + 3f
-            )
-        }
-    }
-    val progress = remember(trigger) { Animatable(0f) }
-    LaunchedEffect(trigger) {
-        progress.snapTo(0f)
-        progress.animateTo(1f, tween(1500, easing = LinearEasing))
-    }
-    if (progress.value < 1f) {
-        Canvas(modifier = modifier.fillMaxSize()) {
-            val t = progress.value
-            // point de départ : l'objet touché ([origin], px) ; à défaut le centre
-            val cx = origin?.x ?: (size.width / 2f)
-            val cy = origin?.y ?: (size.height / 2f)
-            val reach = size.minDimension * 0.62f
-            parts.forEach { p ->
-                val r = p.speed * t * reach
-                val x = cx + (cos(p.angle.toDouble()) * r).toFloat()
-                val y = cy + (sin(p.angle.toDouble()) * r).toFloat() + 0.5f * t * t * size.height * 0.22f
-                drawCircle(
-                    color = p.color.copy(alpha = (1f - t).coerceIn(0f, 1f)),
-                    radius = p.radius * (1.3f - t).coerceAtLeast(0.2f),
-                    center = Offset(x, y)
-                )
+        // la super étoile touchée : élan, éclats, onde qui souffle les autres étoiles, étoiles vers le score
+        SuperStarBurstLayer(superBurst, controller, starField) { slot ->
+            val center = Offset(starField.cx[slot], starField.cy[slot])
+            val variant = starField.variant[slot]
+            if (starRes.isNotEmpty()) {
+                val k = (variant * 3 + slot) % starRes.size
+                val frac = 0.82f + ((variant * 7 + slot * 2) % 4) * 0.045f
+                starPops.add(center, starField.size[slot] * frac, StarKind.of(starNums.getOrElse(k) { 4 }), starBitmaps.getOrNull(k))
+            } else {
+                starPops.add(center, starField.size[slot], StarKind.YELLOW, null)
             }
+            Haptics.tap(context)
+            SoundEngine.playXylo(SWEEP_NOTES[sweepNote++ % SWEEP_NOTES.size], 900, 0.5f)
+            starField.popReq[slot]++
         }
     }
 }
+
+/** Taille de la super étoile (dp). */
+private const val SUPER_STAR_DP = 190
+/** Notes des étoiles soufflées par l'onde de la super étoile (elles montent). */
+private val SWEEP_NOTES = doubleArrayOf(1046.5, 1174.7, 1318.5, 1568.0, 1760.0, 2093.0)
 
 /** Coquille commune : fond/HUD selon palette, et bascule entre les phases. */
 @Composable
@@ -274,7 +207,7 @@ private fun ArcadeShell(
     onDuration: ((Int) -> Unit)? = null,
     playfield: @Composable () -> Unit
 ) {
-    Box(modifier = Modifier.fillMaxSize().background(palette.background)) {
+    Box(modifier = Modifier.fillMaxSize().clipToBounds().background(palette.background)) {   // (clipToBounds : les étoiles qui entrent par le haut ne passent plus sur la barre d'état)
         StarsBackdrop()
         when (controller.phase) {
             ArcadePhase.LEVEL_SELECT -> LevelSelect(controller, palette, onBack, onDuration)
@@ -327,6 +260,7 @@ private fun ArcadePlayfield(
     giantChance: Float,
     superSlot: Int = -1,
     sizeMul: Float = 1f,
+    field: StarField? = null,
     // [center] : centre de l'objet touché, en px dans le repère du terrain (départ des gerbes de particules) ;
     // [slot]/[variant] identifient l'objet affiché, [sizePx] sa taille
     onPop: (isGiant: Boolean, center: Offset, slot: Int, variant: Int, sizePx: Float) -> Unit,
@@ -341,6 +275,7 @@ private fun ArcadePlayfield(
                 controller, slot, fieldW, fieldH, movesUp, giantChance,
                 isSuper = slot == superSlot,
                 sizeMul = sizeMul,
+                field = field,
                 onPop = onPop,
                 onSuperPop = onSuperPop,
                 itemContent = itemContent
@@ -359,6 +294,7 @@ private fun ArcadeSlot(
     giantChance: Float,
     isSuper: Boolean,
     sizeMul: Float = 1f,
+    field: StarField? = null,
     onPop: (isGiant: Boolean, center: Offset, slot: Int, variant: Int, sizePx: Float) -> Unit,
     onSuperPop: ((center: Offset) -> Unit)?,
     itemContent: @Composable (slot: Int, variant: Int, sizePx: Int, isGiant: Boolean) -> Unit
@@ -383,12 +319,17 @@ private fun ArcadeSlot(
         // Avance image par image (et non un tween) : dt borné, et rien ne bouge quand le jeu est en pause
         // (app en arrière-plan) — au retour, les objets reprennent là où ils étaient.
         var last = withFrameNanos { it }
+        val popReq = field?.popReq?.get(slot) ?: 0
         while (progress < 1f) {
             val now = withFrameNanos { it }
             val dtMs = ((now - last) / 1_000_000f).coerceIn(0f, 50f)
             last = now
-            if (!controller.paused) progress = (progress + dtMs / dur).coerceAtMost(1f)
+            // (l'onde de la super étoile vient de souffler cette étoile : l'emplacement repart de zéro)
+            if (field != null && field.popReq[slot] != popReq) break
+            // [StarField.timeScale] : le ciel ralentit pendant l'élan de la super étoile
+            if (!controller.paused) progress = (progress + dtMs * (field?.timeScale ?: 1f) / dur).coerceAtMost(1f)
         }
+        progress = 1f
         token++
     }
 
@@ -405,7 +346,7 @@ private fun ArcadeSlot(
     if (controller.phase != ArcadePhase.PLAYING) return
 
     // La super étoile est nettement plus grande et bien distincte
-    val effectiveSizeDp = if (isSuper) 150 else sizeDp
+    val effectiveSizeDp = if (isSuper) SUPER_STAR_DP else sizeDp
 
     val travel = fieldH + effectiveSizeDp.dp * 2
     val x = (fieldW - effectiveSizeDp.dp) * xFraction
@@ -417,8 +358,17 @@ private fun ArcadeSlot(
         with(density) { Offset((x + effectiveSizeDp.dp / 2).toPx(), (y + effectiveSizeDp.dp / 2).toPx()) }
     )
 
+    if (field != null) {
+        val sizePx = with(density) { effectiveSizeDp.dp.toPx() }
+        androidx.compose.runtime.SideEffect {
+            field.cx[slot] = popCenter.x; field.cy[slot] = popCenter.y; field.size[slot] = sizePx
+            field.variant[slot] = variant; field.live[slot] = !isSuper && progress < 1f
+        }
+    }
+
     Box(
         modifier = Modifier
+            .zIndex(if (isSuper) 1f else 0f)   // la super étoile passe devant les autres
             .offset(x = x, y = y)
             .size(effectiveSizeDp.dp)
             .pointerInput(token, isSuper) {

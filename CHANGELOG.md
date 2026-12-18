@@ -1,5 +1,10 @@
 # Nouveautés — GoodBrainRot
 
+## 4.36 — 2026-12-18
+- **Pluie d'étoiles — une super étoile en 3D.** L'étoile spéciale est maintenant un cristal arc-en-ciel à facettes, éclairé, qui tourne sur lui-même avec une traîne de comète, des rayons et des étincelles en orbite. Quand on la touche : elle se met de face, se charge de lumière (les autres étoiles ralentissent), puis éclate en éclats qui tournoient ; un anneau arc-en-ciel balaie tout l'écran et fait sauter chaque étoile à son passage, et dix-huit petites étoiles d'or s'envolent une à une vers le score (+18, comme avant).
+- **Piano multicolore — nouvelles touches.** Des touches en verre bonbon, avec un vrai volume (biseau éclairé, ombres entre les touches, reflets), posées dans un boîtier sombre. La touche s'enfonce dès le contact, s'allume de l'intérieur à la couleur de sa note, une onde et des étincelles partent du doigt et une lueur déborde sur les voisines ; au relâchement elle remonte avec un petit rebond. Accords à plusieurs doigts et glissés suivent le doigt sans zone morte.
+- **Pluie d'étoiles — affichage.** Les étoiles qui arrivent par le haut ne passent plus par-dessus la barre d'état du téléphone.
+
 ## 4.35 — 2026-12-18
 - **Menus — un décor par section.** L'accueil et les six sections ont chacun leur paysage dessiné au crayon gras et au pastel, dans le style du fond de la Pluie d'étoiles : matin à l'arc-en-ciel (accueil), coucher de soleil (Musique), prairie (Reconnais), fanions et collines bonbon (Devine), campagne et sa ferme (Écoute), nuit violette à la lune (Jeux), collines arc-en-ciel (Créer). Une image par orientation.
 - **Menus — petits objets animés en relief.** Des ballons montent sur l'accueil, des notes tournent sur elles-mêmes dans Musique, des papillons battent des ailes dans Reconnais, des cubes à formes culbutent dans Devine, de petits oiseaux traversent le ciel d'Écoute, des étoiles dorées tournent dans Jeux et des crayons tombent en roulant dans Créer. On peut les toucher : le ballon éclate, les autres sursautent dans une gerbe d'étincelles.
