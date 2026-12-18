@@ -45,7 +45,9 @@ fun VehiclesScreen(onBack: () -> Unit) {
         SoundGrid(count = Vehicles.ALL.size, aspect = 1.3f) { index, tileModifier ->
             val vehicle = Vehicles.ALL[index]
             val name = stringResource(vehicle.nameRes)
-            SoundTile(
+            SoundPhotoCard(
+                folder = "vehicles",
+                key = vehicle.key,
                 name = name,
                 color = PastelRainbow[index % PastelRainbow.size],
                 playing = playingKey == vehicle.key,
@@ -60,10 +62,8 @@ fun VehiclesScreen(onBack: () -> Unit) {
                         if (Settings.sayAnimalName.value) Tts.speak(name)
                     }
                 }
-            ) { visualModifier ->
-                TilePhoto("vehicles", vehicle.key, name, visualModifier) { m ->
-                    TileEmoji(vehicle.emoji, m)
-                }
+            ) { m ->
+                TileEmoji(vehicle.emoji, m)
             }
         }
     }
