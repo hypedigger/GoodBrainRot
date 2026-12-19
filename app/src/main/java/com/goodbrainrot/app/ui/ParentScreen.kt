@@ -65,6 +65,9 @@ private val PARENT_CATS = listOf(
     ParentCat(R.string.activity_guess_dino, "dinos", Routes.QUIZ_IMG_DINO) {
         ContentRepository.guessPool(it, listOf(ContentCategory.DINO)).size
     },
+    ParentCat(R.string.activity_guess_flower, "flowers", Routes.QUIZ_IMG_FLOWER) {
+        ContentRepository.guessPool(it, listOf(ContentCategory.FLOWER)).size
+    },
     // Totaux = taille réelle des séries du quiz (buildPool de QuizScreen) : chiffres 0..9, 8 couleurs,
     // toutes les formes de ShapeKind, « Compte » de 1 à 10.
     ParentCat(R.string.activity_guess_number, "number", Routes.QUIZ_NUMBER) { 10 },

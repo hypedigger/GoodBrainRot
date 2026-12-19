@@ -99,6 +99,7 @@
     <string name="activity_mpc_electro">Pads Électro</string>
     <string name="activity_guess_vehicle">Devine le véhicule</string>
     <string name="activity_guess_dino">Devine le dinosaure</string>
+    <string name="activity_guess_flower">Devine la fleur</string>
     <string name="activity_guess_mixed">Tout mélangé</string>
 
     <string name="hub_music">Musique</string>

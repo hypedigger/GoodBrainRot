@@ -1,5 +1,8 @@
 # Nouveautés — GoodBrainRot
 
+## 4.53 — 2026-12-20
+- **Nouveau quiz « Devine la fleur »** dans Reconnais : 50 fleurs parmi les plus connues en France (rose, tulipe, tournesol, marguerite, coquelicot, muguet, lavande… jusqu'à l'edelweiss et la digitale), de la plus familière à la plus rare, avec une photo nette pour chacune (Wikimedia Commons, licences libres, auteurs crédités). Les fleurs qui se ressemblent (marguerite/pâquerette, pensée/violette, lilas/glycine…) ne sont jamais proposées ensemble. Noms vérifiés dans les 5 langues ; les fleurs entrent aussi dans « Tout mélangé » et dans l'écran parents.
+
 ## 4.52 — 2026-12-19
 - **L'île aux jeux en plein écran.** La carte du bas et son bouton Jouer disparaissent (un toucher sur un lieu lance déjà le jeu) : l'île est recadrée pour occuper tout l'écran, étiquettes un peu plus grandes. En paysage, l'île est centrée sous le titre.
 

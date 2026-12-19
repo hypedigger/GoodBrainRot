@@ -2,7 +2,7 @@
 """
 Liste exhaustive de tout ce que l'appli peut prononcer, dans ses 5 langues.
 
-L'appli ne dit que des textes connus à l'avance (noms d'animaux, de véhicules, de dinosaures, de pays,
+L'appli ne dit que des textes connus à l'avance (noms d'animaux, de véhicules, de dinosaures, de fleurs, de pays,
 de métiers, couleurs, formes, lettres, chiffres, consignes « Combien de… ? », « … cherche sa maman »,
 acclamations de la course). Ce script les retrouve dans les ressources (res/values*/strings.xml), dans les
 catalogues JSON (assets/content/*.json) et dans les listes Kotlin, exactement tels que l'appli les passe à
@@ -224,7 +224,7 @@ def build():
     assert len(count_res) >= 20 and len(baby_res) >= 8 and len(cheer_res) == 3, (len(count_res), len(baby_res), cheer_res)
 
     content = {}
-    for cat in ("animals", "vehicles", "dinos"):
+    for cat in ("animals", "vehicles", "dinos", "flowers"):
         content[cat] = json.loads((ASSETS / "content" / f"{cat}.json").read_text(encoding="utf-8"))
     flags = json.loads((ASSETS / "content" / "flags.json").read_text(encoding="utf-8"))
     letters = alphabets()

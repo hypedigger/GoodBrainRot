@@ -3782,6 +3782,16 @@
   "lang": "en",
   "voice": "soft",
   "kind": "name",
+  "text": "amaryllis",
+  "say": "amaryllis.",
+  "sources": [
+   "flowers:amaryllis"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
   "text": "anaconda",
   "say": "anaconda.",
   "sources": [
@@ -3902,6 +3912,26 @@
   "lang": "en",
   "voice": "soft",
   "kind": "name",
+  "text": "begonia",
+  "say": "begonia.",
+  "sources": [
+   "flowers:begonia"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
+  "text": "bellflower",
+  "say": "bellflower.",
+  "sources": [
+   "flowers:bellflower"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
   "text": "beluga",
   "say": "beluga.",
   "sources": [
@@ -3982,6 +4012,16 @@
   "lang": "en",
   "voice": "soft",
   "kind": "name",
+  "text": "buttercup",
+  "say": "buttercup.",
+  "sources": [
+   "flowers:buttercup"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
   "text": "butterfly",
   "say": "butterfly.",
   "sources": [
@@ -4002,6 +4042,16 @@
   "lang": "en",
   "voice": "soft",
   "kind": "name",
+  "text": "camellia",
+  "say": "camellia.",
+  "sources": [
+   "flowers:camellia"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
   "text": "capybara",
   "say": "capybara.",
   "sources": [
@@ -4016,6 +4066,16 @@
   "say": "caracal.",
   "sources": [
    "animals:caracal"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
+  "text": "carnation",
+  "say": "carnation.",
+  "sources": [
+   "flowers:carnation"
   ]
  },
  {
@@ -4132,6 +4192,16 @@
   "lang": "en",
   "voice": "soft",
   "kind": "name",
+  "text": "chrysanthemum",
+  "say": "chrysanthemum.",
+  "sources": [
+   "flowers:chrysanthemum"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
   "text": "clouded leopard",
   "say": "clouded leopard.",
   "sources": [
@@ -4176,6 +4246,16 @@
   "say": "cockroach.",
   "sources": [
    "animals:cockroach"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
+  "text": "cornflower",
+  "say": "cornflower.",
+  "sources": [
+   "flowers:cornflower"
   ]
  },
  {
@@ -4227,6 +4307,66 @@
   "say": "crocodile.",
   "sources": [
    "animals:crocodile"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
+  "text": "crocus",
+  "say": "crocus.",
+  "sources": [
+   "flowers:crocus"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
+  "text": "cyclamen",
+  "say": "cyclamen.",
+  "sources": [
+   "flowers:cyclamen"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
+  "text": "daffodil",
+  "say": "daffodil.",
+  "sources": [
+   "flowers:daffodil"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
+  "text": "dahlia",
+  "say": "dahlia.",
+  "sources": [
+   "flowers:dahlia"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
+  "text": "daisy",
+  "say": "daisy.",
+  "sources": [
+   "flowers:daisy"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
+  "text": "dandelion",
+  "say": "dandelion.",
+  "sources": [
+   "flowers:dandelion"
   ]
  },
  {
@@ -4297,6 +4437,16 @@
   "say": "echidna.",
   "sources": [
    "animals:echidna"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
+  "text": "edelweiss",
+  "say": "edelweiss.",
+  "sources": [
+   "flowers:edelweiss"
   ]
  },
  {
@@ -4403,10 +4553,40 @@
   "lang": "en",
   "voice": "soft",
   "kind": "name",
+  "text": "forget-me-not",
+  "say": "forget-me-not.",
+  "sources": [
+   "flowers:forget_me_not"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
   "text": "fox",
   "say": "fox.",
   "sources": [
    "animals:fox"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
+  "text": "foxglove",
+  "say": "foxglove.",
+  "sources": [
+   "flowers:foxglove"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
+  "text": "fuchsia",
+  "say": "fuchsia.",
+  "sources": [
+   "flowers:fuchsia"
   ]
  },
  {
@@ -4427,6 +4607,26 @@
   "say": "gecko.",
   "sources": [
    "animals:gecko"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
+  "text": "geranium",
+  "say": "geranium.",
+  "sources": [
+   "flowers:geranium"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
+  "text": "gerbera",
+  "say": "gerbera.",
+  "sources": [
+   "flowers:gerbera"
   ]
  },
  {
@@ -4553,6 +4753,16 @@
   "lang": "en",
   "voice": "soft",
   "kind": "name",
+  "text": "heather",
+  "say": "heather.",
+  "sources": [
+   "flowers:heather"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
   "text": "hedgehog",
   "say": "hedgehog.",
   "sources": [
@@ -4567,6 +4777,16 @@
   "say": "heron.",
   "sources": [
    "animals:heron"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
+  "text": "hibiscus",
+  "say": "hibiscus.",
+  "sources": [
+   "flowers:hibiscus"
   ]
  },
  {
@@ -4603,6 +4823,26 @@
   "lang": "en",
   "voice": "soft",
   "kind": "name",
+  "text": "hyacinth",
+  "say": "hyacinth.",
+  "sources": [
+   "flowers:hyacinth"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
+  "text": "hydrangea",
+  "say": "hydrangea.",
+  "sources": [
+   "flowers:hydrangea"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
   "text": "hyena",
   "say": "hyena.",
   "sources": [
@@ -4627,6 +4867,16 @@
   "say": "iguana.",
   "sources": [
    "animals:iguana"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
+  "text": "iris",
+  "say": "iris.",
+  "sources": [
+   "flowers:iris"
   ]
  },
  {
@@ -4713,6 +4963,16 @@
   "lang": "en",
   "voice": "soft",
   "kind": "name",
+  "text": "lavender",
+  "say": "lavender.",
+  "sources": [
+   "flowers:lavender"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
   "text": "lemming",
   "say": "lemming.",
   "sources": [
@@ -4737,6 +4997,36 @@
   "say": "leopard.",
   "sources": [
    "animals:leopard"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
+  "text": "lilac",
+  "say": "lilac.",
+  "sources": [
+   "flowers:lilac"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
+  "text": "lily",
+  "say": "lily.",
+  "sources": [
+   "flowers:lily"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
+  "text": "lily of the valley",
+  "say": "lily of the valley.",
+  "sources": [
+   "flowers:lily_of_the_valley"
   ]
  },
  {
@@ -4773,6 +5063,16 @@
   "lang": "en",
   "voice": "soft",
   "kind": "name",
+  "text": "lupin",
+  "say": "lupin.",
+  "sources": [
+   "flowers:lupin"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
   "text": "lynx",
   "say": "lynx.",
   "sources": [
@@ -4787,6 +5087,16 @@
   "say": "macaw.",
   "sources": [
    "animals:macaw"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
+  "text": "magnolia",
+  "say": "magnolia.",
+  "sources": [
+   "flowers:magnolia"
   ]
  },
  {
@@ -4833,6 +5143,16 @@
   "lang": "en",
   "voice": "soft",
   "kind": "name",
+  "text": "marigold",
+  "say": "marigold.",
+  "sources": [
+   "flowers:marigold"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
   "text": "marmoset",
   "say": "marmoset.",
   "sources": [
@@ -4847,6 +5167,16 @@
   "say": "meerkat.",
   "sources": [
    "animals:meerkat"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
+  "text": "mimosa",
+  "say": "mimosa.",
+  "sources": [
+   "flowers:mimosa"
   ]
  },
  {
@@ -4933,6 +5263,16 @@
   "lang": "en",
   "voice": "soft",
   "kind": "name",
+  "text": "nasturtium",
+  "say": "nasturtium.",
+  "sources": [
+   "flowers:nasturtium"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
   "text": "newt",
   "say": "newt.",
   "sources": [
@@ -5013,6 +5353,16 @@
   "lang": "en",
   "voice": "soft",
   "kind": "name",
+  "text": "orchid",
+  "say": "orchid.",
+  "sources": [
+   "flowers:orchid"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
   "text": "ostrich",
   "say": "ostrich.",
   "sources": [
@@ -5033,6 +5383,16 @@
   "lang": "en",
   "voice": "soft",
   "kind": "name",
+  "text": "oxeye daisy",
+  "say": "oxeye daisy.",
+  "sources": [
+   "flowers:oxeye_daisy"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
   "text": "panda",
   "say": "panda.",
   "sources": [
@@ -5047,6 +5407,16 @@
   "say": "pangolin.",
   "sources": [
    "animals:pangolin"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
+  "text": "pansy",
+  "say": "pansy.",
+  "sources": [
+   "flowers:pansy"
   ]
  },
  {
@@ -5083,6 +5453,16 @@
   "lang": "en",
   "voice": "soft",
   "kind": "name",
+  "text": "peony",
+  "say": "peony.",
+  "sources": [
+   "flowers:peony"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
   "text": "platypus",
   "say": "platypus.",
   "sources": [
@@ -5103,6 +5483,16 @@
   "lang": "en",
   "voice": "soft",
   "kind": "name",
+  "text": "poppy",
+  "say": "poppy.",
+  "sources": [
+   "flowers:poppy"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
   "text": "porcupine",
   "say": "porcupine.",
   "sources": [
@@ -5117,6 +5507,16 @@
   "say": "praying mantis.",
   "sources": [
    "animals:praying_mantis"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
+  "text": "primrose",
+  "say": "primrose.",
+  "sources": [
+   "flowers:primrose"
   ]
  },
  {
@@ -5223,10 +5623,30 @@
   "lang": "en",
   "voice": "soft",
   "kind": "name",
+  "text": "rhododendron",
+  "say": "rhododendron.",
+  "sources": [
+   "flowers:rhododendron"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
   "text": "robin",
   "say": "robin.",
   "sources": [
    "animals:robin"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
+  "text": "rose",
+  "say": "rose.",
+  "sources": [
+   "flowers:rose"
   ]
  },
  {
@@ -5383,10 +5803,30 @@
   "lang": "en",
   "voice": "soft",
   "kind": "name",
+  "text": "snapdragon",
+  "say": "snapdragon.",
+  "sources": [
+   "flowers:snapdragon"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
   "text": "snow leopard",
   "say": "snow leopard.",
   "sources": [
    "animals:snow_leopard"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
+  "text": "snowdrop",
+  "say": "snowdrop.",
+  "sources": [
+   "flowers:snowdrop"
   ]
  },
  {
@@ -5483,6 +5923,16 @@
   "lang": "en",
   "voice": "soft",
   "kind": "name",
+  "text": "sunflower",
+  "say": "sunflower.",
+  "sources": [
+   "flowers:sunflower"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
   "text": "swan",
   "say": "swan.",
   "sources": [
@@ -5527,6 +5977,16 @@
   "say": "termite.",
   "sources": [
    "animals:termite"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
+  "text": "thistle",
+  "say": "thistle.",
+  "sources": [
+   "flowers:thistle"
   ]
  },
  {
@@ -5583,6 +6043,16 @@
   "lang": "en",
   "voice": "soft",
   "kind": "name",
+  "text": "tulip",
+  "say": "tulip.",
+  "sources": [
+   "flowers:tulip"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
   "text": "tuna",
   "say": "tuna.",
   "sources": [
@@ -5597,6 +6067,16 @@
   "say": "turtle.",
   "sources": [
    "animals:turtle"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
+  "text": "violet",
+  "say": "violet.",
+  "sources": [
+   "flowers:violet"
   ]
  },
  {
@@ -5663,6 +6143,16 @@
   "lang": "en",
   "voice": "soft",
   "kind": "name",
+  "text": "water lily",
+  "say": "water lily.",
+  "sources": [
+   "flowers:water_lily"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
   "text": "weasel",
   "say": "weasel.",
   "sources": [
@@ -5687,6 +6177,16 @@
   "say": "wildebeest.",
   "sources": [
    "animals:wildebeest"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
+  "text": "wisteria",
+  "say": "wisteria.",
+  "sources": [
+   "flowers:wisteria"
   ]
  },
  {
@@ -9135,7 +9635,8 @@
   "text": "Rosa",
   "say": "Rosa.",
   "sources": [
-   "color_pink"
+   "color_pink",
+   "flowers:rose"
   ]
  },
  {
@@ -9752,6 +10253,16 @@
   "lang": "es",
   "voice": "soft",
   "kind": "name",
+  "text": "aciano",
+  "say": "aciano.",
+  "sources": [
+   "flowers:cornflower"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
   "text": "ajolote",
   "say": "ajolote.",
   "sources": [
@@ -9786,6 +10297,26 @@
   "say": "alpaca.",
   "sources": [
    "animals:alpaca"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
+  "text": "amapola",
+  "say": "amapola.",
+  "sources": [
+   "flowers:poppy"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
+  "text": "amarilis",
+  "say": "amarilis.",
+  "sources": [
+   "flowers:amaryllis"
   ]
  },
  {
@@ -9912,6 +10443,16 @@
   "lang": "es",
   "voice": "soft",
   "kind": "name",
+  "text": "azucena",
+  "say": "azucena.",
+  "sources": [
+   "flowers:lily"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
   "text": "babosa",
   "say": "babosa.",
   "sources": [
@@ -9926,6 +10467,16 @@
   "say": "babuino.",
   "sources": [
    "animals:baboon"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
+  "text": "begonia",
+  "say": "begonia.",
+  "sources": [
+   "flowers:begonia"
   ]
  },
  {
@@ -9972,10 +10523,40 @@
   "lang": "es",
   "voice": "soft",
   "kind": "name",
+  "text": "boca de dragón",
+  "say": "boca de dragón.",
+  "sources": [
+   "flowers:snapdragon"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
   "text": "bogavante",
   "say": "bogavante.",
   "sources": [
    "animals:lobster"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
+  "text": "botón de oro",
+  "say": "botón de oro.",
+  "sources": [
+   "flowers:buttercup"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
+  "text": "brezo",
+  "say": "brezo.",
+  "sources": [
+   "flowers:heather"
   ]
  },
  {
@@ -10032,6 +10613,16 @@
   "lang": "es",
   "voice": "soft",
   "kind": "name",
+  "text": "caléndula",
+  "say": "caléndula.",
+  "sources": [
+   "flowers:marigold"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
   "text": "camaleón",
   "say": "camaleón.",
   "sources": [
@@ -10042,10 +10633,40 @@
   "lang": "es",
   "voice": "soft",
   "kind": "name",
+  "text": "camelia",
+  "say": "camelia.",
+  "sources": [
+   "flowers:camellia"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
   "text": "camión",
   "say": "camión.",
   "sources": [
    "vehicles:truck"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
+  "text": "campanilla de invierno",
+  "say": "campanilla de invierno.",
+  "sources": [
+   "flowers:snowdrop"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
+  "text": "campánula",
+  "say": "campánula.",
+  "sources": [
+   "flowers:bellflower"
   ]
  },
  {
@@ -10082,6 +10703,16 @@
   "lang": "es",
   "voice": "soft",
   "kind": "name",
+  "text": "capuchina",
+  "say": "capuchina.",
+  "sources": [
+   "flowers:nasturtium"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
   "text": "caracal",
   "say": "caracal.",
   "sources": [
@@ -10096,6 +10727,16 @@
   "say": "caracol.",
   "sources": [
    "animals:snail"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
+  "text": "cardo",
+  "say": "cardo.",
+  "sources": [
+   "flowers:thistle"
   ]
  },
  {
@@ -10182,6 +10823,16 @@
   "lang": "es",
   "voice": "soft",
   "kind": "name",
+  "text": "ciclamen",
+  "say": "ciclamen.",
+  "sources": [
+   "flowers:cyclamen"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
   "text": "ciempiés",
   "say": "ciempiés.",
   "sources": [
@@ -10216,6 +10867,16 @@
   "say": "cisne.",
   "sources": [
    "animals:swan"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
+  "text": "clavel",
+  "say": "clavel.",
+  "sources": [
+   "flowers:carnation"
   ]
  },
  {
@@ -10292,6 +10953,26 @@
   "lang": "es",
   "voice": "soft",
   "kind": "name",
+  "text": "crisantemo",
+  "say": "crisantemo.",
+  "sources": [
+   "flowers:chrysanthemum"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
+  "text": "crocus",
+  "say": "crocus.",
+  "sources": [
+   "flowers:crocus"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
   "text": "cucaracha",
   "say": "cucaracha.",
   "sources": [
@@ -10302,10 +10983,40 @@
   "lang": "es",
   "voice": "soft",
   "kind": "name",
+  "text": "dalia",
+  "say": "dalia.",
+  "sources": [
+   "flowers:dahlia"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
+  "text": "dedalera",
+  "say": "dedalera.",
+  "sources": [
+   "flowers:foxglove"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
   "text": "demonio de Tasmania",
   "say": "demonio de Tasmania.",
   "sources": [
    "animals:tasmanian_devil"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
+  "text": "diente de león",
+  "say": "diente de león.",
+  "sources": [
+   "flowers:dandelion"
   ]
  },
  {
@@ -10336,6 +11047,16 @@
   "say": "dromedario.",
   "sources": [
    "animals:camel"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
+  "text": "edelweiss",
+  "say": "edelweiss.",
+  "sources": [
+   "flowers:edelweiss"
   ]
  },
  {
@@ -10452,6 +11173,16 @@
   "lang": "es",
   "voice": "soft",
   "kind": "name",
+  "text": "fucsia",
+  "say": "fucsia.",
+  "sources": [
+   "flowers:fuchsia"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
   "text": "gacela",
   "say": "gacela.",
   "sources": [
@@ -10512,10 +11243,50 @@
   "lang": "es",
   "voice": "soft",
   "kind": "name",
+  "text": "geranio",
+  "say": "geranio.",
+  "sources": [
+   "flowers:geranium"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
+  "text": "gerbera",
+  "say": "gerbera.",
+  "sources": [
+   "flowers:gerbera"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
   "text": "gibón",
   "say": "gibón.",
   "sources": [
    "animals:gibbon"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
+  "text": "girasol",
+  "say": "girasol.",
+  "sources": [
+   "flowers:sunflower"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
+  "text": "glicinia",
+  "say": "glicinia.",
+  "sources": [
+   "flowers:wisteria"
   ]
  },
  {
@@ -10602,6 +11373,16 @@
   "lang": "es",
   "voice": "soft",
   "kind": "name",
+  "text": "hibisco",
+  "say": "hibisco.",
+  "sources": [
+   "flowers:hibiscus"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
   "text": "hiena",
   "say": "hiena.",
   "sources": [
@@ -10626,6 +11407,16 @@
   "say": "hormiga.",
   "sources": [
    "animals:ant"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
+  "text": "hortensia",
+  "say": "hortensia.",
+  "sources": [
+   "flowers:hydrangea"
   ]
  },
  {
@@ -10666,6 +11457,16 @@
   "say": "jabalí.",
   "sources": [
    "animals:boar"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
+  "text": "jacinto",
+  "say": "jacinto.",
+  "sources": [
+   "flowers:hyacinth"
   ]
  },
  {
@@ -10732,6 +11533,16 @@
   "lang": "es",
   "voice": "soft",
   "kind": "name",
+  "text": "lavanda",
+  "say": "lavanda.",
+  "sources": [
+   "flowers:lavender"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
   "text": "lemming",
   "say": "lemming.",
   "sources": [
@@ -10792,6 +11603,16 @@
   "lang": "es",
   "voice": "soft",
   "kind": "name",
+  "text": "lila",
+  "say": "lila.",
+  "sources": [
+   "flowers:lilac"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
   "text": "lince",
   "say": "lince.",
   "sources": [
@@ -10806,6 +11627,26 @@
   "say": "lince rojo.",
   "sources": [
    "animals:bobcat"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
+  "text": "lirio",
+  "say": "lirio.",
+  "sources": [
+   "flowers:iris"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
+  "text": "lirio de los valles",
+  "say": "lirio de los valles.",
+  "sources": [
+   "flowers:lily_of_the_valley"
   ]
  },
  {
@@ -10852,10 +11693,30 @@
   "lang": "es",
   "voice": "soft",
   "kind": "name",
+  "text": "lupino",
+  "say": "lupino.",
+  "sources": [
+   "flowers:lupin"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
   "text": "lémur",
   "say": "lémur.",
   "sources": [
    "animals:lemur"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
+  "text": "magnolia",
+  "say": "magnolia.",
+  "sources": [
+   "flowers:magnolia"
   ]
  },
  {
@@ -10922,6 +11783,26 @@
   "lang": "es",
   "voice": "soft",
   "kind": "name",
+  "text": "margarita",
+  "say": "margarita.",
+  "sources": [
+   "flowers:oxeye_daisy"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
+  "text": "margarita menor",
+  "say": "margarita menor.",
+  "sources": [
+   "flowers:daisy"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
   "text": "mariposa",
   "say": "mariposa.",
   "sources": [
@@ -10956,6 +11837,16 @@
   "say": "medusa.",
   "sources": [
    "animals:jellyfish"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
+  "text": "mimosa",
+  "say": "mimosa.",
+  "sources": [
+   "flowers:mimosa"
   ]
  },
  {
@@ -11052,10 +11943,40 @@
   "lang": "es",
   "voice": "soft",
   "kind": "name",
+  "text": "narciso",
+  "say": "narciso.",
+  "sources": [
+   "flowers:daffodil"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
   "text": "narval",
   "say": "narval.",
   "sources": [
    "animals:narwhal"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
+  "text": "nenúfar",
+  "say": "nenúfar.",
+  "sources": [
+   "flowers:water_lily"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
+  "text": "nomeolvides",
+  "say": "nomeolvides.",
+  "sources": [
+   "flowers:forget_me_not"
   ]
  },
  {
@@ -11116,6 +12037,16 @@
   "say": "ornitorrinco.",
   "sources": [
    "animals:platypus"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
+  "text": "orquídea",
+  "say": "orquídea.",
+  "sources": [
+   "flowers:orchid"
   ]
  },
  {
@@ -11196,6 +12127,26 @@
   "say": "pelícano.",
   "sources": [
    "animals:pelican"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
+  "text": "pensamiento",
+  "say": "pensamiento.",
+  "sources": [
+   "flowers:pansy"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
+  "text": "peonía",
+  "say": "peonía.",
+  "sources": [
+   "flowers:peony"
   ]
  },
  {
@@ -11286,6 +12237,16 @@
   "say": "polilla.",
   "sources": [
    "animals:moth"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
+  "text": "prímula",
+  "say": "prímula.",
+  "sources": [
+   "flowers:primrose"
   ]
  },
  {
@@ -11426,6 +12387,16 @@
   "say": "rinoceronte.",
   "sources": [
    "animals:rhinoceros"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
+  "text": "rododendro",
+  "say": "rododendro.",
+  "sources": [
+   "flowers:rhododendron"
   ]
  },
  {
@@ -11662,6 +12633,16 @@
   "lang": "es",
   "voice": "soft",
   "kind": "name",
+  "text": "tulipán",
+  "say": "tulipán.",
+  "sources": [
+   "flowers:tulip"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
   "text": "ualabí",
   "say": "ualabí.",
   "sources": [
@@ -11686,6 +12667,16 @@
   "say": "urraca.",
   "sources": [
    "animals:magpie"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
+  "text": "violeta",
+  "say": "violeta.",
+  "sources": [
+   "flowers:violet"
   ]
  },
  {
@@ -14904,7 +15895,8 @@
   "text": "Rose",
   "say": "Rose.",
   "sources": [
-   "color_pink"
+   "color_pink",
+   "flowers:rose"
   ]
  },
  {
@@ -15687,6 +16679,16 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "name",
+  "text": "amaryllis",
+  "say": "amaryllis.",
+  "sources": [
+   "flowers:amaryllis"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
   "text": "anaconda",
   "say": "anaconda.",
   "sources": [
@@ -15807,6 +16809,16 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "name",
+  "text": "bleuet",
+  "say": "bleuet.",
+  "sources": [
+   "flowers:cornflower"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
   "text": "boa",
   "say": "boa.",
   "sources": [
@@ -15827,10 +16839,40 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "name",
+  "text": "bouton d'or",
+  "say": "bouton d'or.",
+  "sources": [
+   "flowers:buttercup"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "bruyère",
+  "say": "bruyère.",
+  "sources": [
+   "flowers:heather"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
   "text": "buffle",
   "say": "buffle.",
   "sources": [
    "animals:buffalo"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "bégonia",
+  "say": "bégonia.",
+  "sources": [
+   "flowers:begonia"
   ]
  },
  {
@@ -15897,10 +16939,40 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "name",
+  "text": "campanule",
+  "say": "campanule.",
+  "sources": [
+   "flowers:bellflower"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "camélia",
+  "say": "camélia.",
+  "sources": [
+   "flowers:camellia"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
   "text": "caméléon",
   "say": "caméléon.",
   "sources": [
    "animals:chameleon"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "capucine",
+  "say": "capucine.",
+  "sources": [
+   "flowers:nasturtium"
   ]
  },
  {
@@ -15987,6 +17059,16 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "name",
+  "text": "chardon",
+  "say": "chardon.",
+  "sources": [
+   "flowers:thistle"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
   "text": "chauve-souris",
   "say": "chauve-souris.",
   "sources": [
@@ -16021,6 +17103,16 @@
   "say": "chinchilla.",
   "sources": [
    "animals:chinchilla"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "chrysanthème",
+  "say": "chrysanthème.",
+  "sources": [
+   "flowers:chrysanthemum"
   ]
  },
  {
@@ -16071,6 +17163,16 @@
   "say": "colibri.",
   "sources": [
    "animals:hummingbird"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "coquelicot",
+  "say": "coquelicot.",
+  "sources": [
+   "flowers:poppy"
   ]
  },
  {
@@ -16137,6 +17239,26 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "name",
+  "text": "crocus",
+  "say": "crocus.",
+  "sources": [
+   "flowers:crocus"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "cyclamen",
+  "say": "cyclamen.",
+  "sources": [
+   "flowers:cyclamen"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
   "text": "cygne",
   "say": "cygne.",
   "sources": [
@@ -16147,10 +17269,30 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "name",
+  "text": "dahlia",
+  "say": "dahlia.",
+  "sources": [
+   "flowers:dahlia"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
   "text": "diable de Tasmanie",
   "say": "diable de Tasmanie.",
   "sources": [
    "animals:tasmanian_devil"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "digitale",
+  "say": "digitale.",
+  "sources": [
+   "flowers:foxglove"
   ]
  },
  {
@@ -16181,6 +17323,16 @@
   "say": "dromadaire.",
   "sources": [
    "animals:camel"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "edelweiss",
+  "say": "edelweiss.",
+  "sources": [
+   "flowers:edelweiss"
   ]
  },
  {
@@ -16247,6 +17399,16 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "name",
+  "text": "fuchsia",
+  "say": "fuchsia.",
+  "sources": [
+   "flowers:fuchsia"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
   "text": "furet",
   "say": "furet.",
   "sources": [
@@ -16287,6 +17449,16 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "name",
+  "text": "gerbera",
+  "say": "gerbera.",
+  "sources": [
+   "flowers:gerbera"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
   "text": "gerbille",
   "say": "gerbille.",
   "sources": [
@@ -16311,6 +17483,16 @@
   "say": "girafe.",
   "sources": [
    "animals:giraffe"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "glycine",
+  "say": "glycine.",
+  "sources": [
+   "flowers:wisteria"
   ]
  },
  {
@@ -16358,6 +17540,16 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "name",
+  "text": "gueule-de-loup",
+  "say": "gueule-de-loup.",
+  "sources": [
+   "flowers:snapdragon"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
   "text": "guépard",
   "say": "guépard.",
   "sources": [
@@ -16378,6 +17570,16 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "name",
+  "text": "géranium",
+  "say": "géranium.",
+  "sources": [
+   "flowers:geranium"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
   "text": "hamster",
   "say": "hamster.",
   "sources": [
@@ -16392,6 +17594,16 @@
   "say": "hermine.",
   "sources": [
    "animals:stoat"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "hibiscus",
+  "say": "hibiscus.",
+  "sources": [
+   "flowers:hibiscus"
   ]
  },
  {
@@ -16422,6 +17634,16 @@
   "say": "homard.",
   "sources": [
    "animals:lobster"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "hortensia",
+  "say": "hortensia.",
+  "sources": [
+   "flowers:hydrangea"
   ]
  },
  {
@@ -16468,10 +17690,40 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "name",
+  "text": "iris",
+  "say": "iris.",
+  "sources": [
+   "flowers:iris"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "jacinthe",
+  "say": "jacinthe.",
+  "sources": [
+   "flowers:hyacinth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
   "text": "jaguar",
   "say": "jaguar.",
   "sources": [
    "animals:jaguar"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "jonquille",
+  "say": "jonquille.",
+  "sources": [
+   "flowers:daffodil"
   ]
  },
  {
@@ -16528,6 +17780,16 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "name",
+  "text": "lavande",
+  "say": "lavande.",
+  "sources": [
+   "flowers:lavender"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
   "text": "lemming",
   "say": "lemming.",
   "sources": [
@@ -16542,6 +17804,16 @@
   "say": "libellule.",
   "sources": [
    "animals:dragonfly"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "lilas",
+  "say": "lilas.",
+  "sources": [
+   "flowers:lilac"
   ]
  },
  {
@@ -16588,6 +17860,16 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "name",
+  "text": "lupin",
+  "say": "lupin.",
+  "sources": [
+   "flowers:lupin"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
   "text": "lynx",
   "say": "lynx.",
   "sources": [
@@ -16602,6 +17884,16 @@
   "say": "lynx roux.",
   "sources": [
    "animals:bobcat"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "lys",
+  "say": "lys.",
+  "sources": [
+   "flowers:lily"
   ]
  },
  {
@@ -16658,6 +17950,16 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "name",
+  "text": "magnolia",
+  "say": "magnolia.",
+  "sources": [
+   "flowers:magnolia"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
   "text": "manchot",
   "say": "manchot.",
   "sources": [
@@ -16698,6 +18000,16 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "name",
+  "text": "marguerite",
+  "say": "marguerite.",
+  "sources": [
+   "flowers:oxeye_daisy"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
   "text": "martin-pêcheur",
   "say": "martin-pêcheur.",
   "sources": [
@@ -16712,6 +18024,16 @@
   "say": "mille-pattes.",
   "sources": [
    "animals:centipede"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "mimosa",
+  "say": "mimosa.",
+  "sources": [
+   "flowers:mimosa"
   ]
  },
  {
@@ -16788,6 +18110,16 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "name",
+  "text": "muguet",
+  "say": "muguet.",
+  "sources": [
+   "flowers:lily_of_the_valley"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
   "text": "mulet",
   "say": "mulet.",
   "sources": [
@@ -16818,6 +18150,16 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "name",
+  "text": "myosotis",
+  "say": "myosotis.",
+  "sources": [
+   "flowers:forget_me_not"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
   "text": "méduse",
   "say": "méduse.",
   "sources": [
@@ -16832,6 +18174,16 @@
   "say": "narval.",
   "sources": [
    "animals:narwhal"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "nénuphar",
+  "say": "nénuphar.",
+  "sources": [
+   "flowers:water_lily"
   ]
  },
  {
@@ -16872,6 +18224,16 @@
   "say": "orang-outan.",
   "sources": [
    "animals:orangutan"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "orchidée",
+  "say": "orchidée.",
+  "sources": [
+   "flowers:orchid"
   ]
  },
  {
@@ -17028,6 +18390,26 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "name",
+  "text": "pensée",
+  "say": "pensée.",
+  "sources": [
+   "flowers:pansy"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "perce-neige",
+  "say": "perce-neige.",
+  "sources": [
+   "flowers:snowdrop"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
   "text": "perce-oreille",
   "say": "perce-oreille.",
   "sources": [
@@ -17098,6 +18480,26 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "name",
+  "text": "pissenlit",
+  "say": "pissenlit.",
+  "sources": [
+   "flowers:dandelion"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "pivoine",
+  "say": "pivoine.",
+  "sources": [
+   "flowers:peony"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
   "text": "poisson rouge",
   "say": "poisson rouge.",
   "sources": [
@@ -17148,6 +18550,16 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "name",
+  "text": "primevère",
+  "say": "primevère.",
+  "sources": [
+   "flowers:primrose"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
   "text": "puce",
   "say": "puce.",
   "sources": [
@@ -17182,6 +18594,16 @@
   "say": "python.",
   "sources": [
    "animals:python_genus"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "pâquerette",
+  "say": "pâquerette.",
+  "sources": [
+   "flowers:daisy"
   ]
  },
  {
@@ -17282,6 +18704,16 @@
   "say": "rhinocéros.",
   "sources": [
    "animals:rhinoceros"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "rhododendron",
+  "say": "rhododendron.",
+  "sources": [
+   "flowers:rhododendron"
   ]
  },
  {
@@ -17392,6 +18824,16 @@
   "say": "serval.",
   "sources": [
    "animals:serval"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "souci",
+  "say": "souci.",
+  "sources": [
+   "flowers:marigold"
   ]
  },
  {
@@ -17528,10 +18970,30 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "name",
+  "text": "tournesol",
+  "say": "tournesol.",
+  "sources": [
+   "flowers:sunflower"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
   "text": "triton",
   "say": "triton.",
   "sources": [
    "animals:newt"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "tulipe",
+  "say": "tulipe.",
+  "sources": [
+   "flowers:tulip"
   ]
  },
  {
@@ -17552,6 +19014,16 @@
   "say": "ver de terre.",
   "sources": [
    "animals:worm"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "violette",
+  "say": "violette.",
+  "sources": [
+   "flowers:violet"
   ]
  },
  {
@@ -17795,6 +19267,16 @@
   "say": "étoile de mer.",
   "sources": [
    "animals:starfish"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "œillet",
+  "say": "œillet.",
+  "sources": [
+   "flowers:carnation"
   ]
  },
  {
@@ -21037,7 +22519,8 @@
   "text": "Rosa",
   "say": "Rosa.",
   "sources": [
-   "color_pink"
+   "color_pink",
+   "flowers:rose"
   ]
  },
  {
@@ -21819,6 +23302,16 @@
   "lang": "it",
   "voice": "soft",
   "kind": "name",
+  "text": "amarillide",
+  "say": "amarillide.",
+  "sources": [
+   "flowers:amaryllis"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
   "text": "anaconda",
   "say": "anaconda.",
   "sources": [
@@ -21939,6 +23432,16 @@
   "lang": "it",
   "voice": "soft",
   "kind": "name",
+  "text": "begonia",
+  "say": "begonia.",
+  "sources": [
+   "flowers:begonia"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
   "text": "beluga",
   "say": "beluga.",
   "sources": [
@@ -21969,6 +23472,16 @@
   "lang": "it",
   "voice": "soft",
   "kind": "name",
+  "text": "bocca di leone",
+  "say": "bocca di leone.",
+  "sources": [
+   "flowers:snapdragon"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
   "text": "bradipo",
   "say": "bradipo.",
   "sources": [
@@ -21983,6 +23496,16 @@
   "say": "bruco.",
   "sources": [
    "animals:caterpillar"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
+  "text": "bucaneve",
+  "say": "bucaneve.",
+  "sources": [
+   "flowers:snowdrop"
   ]
  },
  {
@@ -22029,10 +23552,30 @@
   "lang": "it",
   "voice": "soft",
   "kind": "name",
+  "text": "calendula",
+  "say": "calendula.",
+  "sources": [
+   "flowers:marigold"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
   "text": "camaleonte",
   "say": "camaleonte.",
   "sources": [
    "animals:chameleon"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
+  "text": "camelia",
+  "say": "camelia.",
+  "sources": [
+   "flowers:camellia"
   ]
  },
  {
@@ -22053,6 +23596,16 @@
   "say": "camoscio.",
   "sources": [
    "animals:chamois"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
+  "text": "campanula",
+  "say": "campanula.",
+  "sources": [
+   "flowers:bellflower"
   ]
  },
  {
@@ -22083,6 +23636,16 @@
   "say": "caracal.",
   "sources": [
    "animals:caracal"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
+  "text": "cardo",
+  "say": "cardo.",
+  "sources": [
+   "flowers:thistle"
   ]
  },
  {
@@ -22163,6 +23726,16 @@
   "say": "chiocciola.",
   "sources": [
    "animals:snail"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
+  "text": "ciclamino",
+  "say": "ciclamino.",
+  "sources": [
+   "flowers:cyclamen"
   ]
  },
  {
@@ -22279,10 +23852,60 @@
   "lang": "it",
   "voice": "soft",
   "kind": "name",
+  "text": "crisantemo",
+  "say": "crisantemo.",
+  "sources": [
+   "flowers:chrysanthemum"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
+  "text": "croco",
+  "say": "croco.",
+  "sources": [
+   "flowers:crocus"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
+  "text": "dalia",
+  "say": "dalia.",
+  "sources": [
+   "flowers:dahlia"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
+  "text": "dente di leone",
+  "say": "dente di leone.",
+  "sources": [
+   "flowers:dandelion"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
   "text": "diavolo della Tasmania",
   "say": "diavolo della Tasmania.",
   "sources": [
    "animals:tasmanian_devil"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
+  "text": "digitale",
+  "say": "digitale.",
+  "sources": [
+   "flowers:foxglove"
   ]
  },
  {
@@ -22343,6 +23966,16 @@
   "say": "emù.",
   "sources": [
    "animals:emu"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
+  "text": "erica",
+  "say": "erica.",
+  "sources": [
+   "flowers:heather"
   ]
  },
  {
@@ -22419,6 +24052,16 @@
   "lang": "it",
   "voice": "soft",
   "kind": "name",
+  "text": "fiordaliso",
+  "say": "fiordaliso.",
+  "sources": [
+   "flowers:cornflower"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
   "text": "foca",
   "say": "foca.",
   "sources": [
@@ -22459,6 +24102,16 @@
   "lang": "it",
   "voice": "soft",
   "kind": "name",
+  "text": "fucsia",
+  "say": "fucsia.",
+  "sources": [
+   "flowers:fuchsia"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
   "text": "furetto",
   "say": "furetto.",
   "sources": [
@@ -22483,6 +24136,16 @@
   "say": "gamberetto.",
   "sources": [
    "animals:shrimp"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
+  "text": "garofano",
+  "say": "garofano.",
+  "sources": [
+   "flowers:carnation"
   ]
  },
  {
@@ -22519,6 +24182,26 @@
   "lang": "it",
   "voice": "soft",
   "kind": "name",
+  "text": "geranio",
+  "say": "geranio.",
+  "sources": [
+   "flowers:geranium"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
+  "text": "gerbera",
+  "say": "gerbera.",
+  "sources": [
+   "flowers:gerbera"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
   "text": "gerbillo",
   "say": "gerbillo.",
   "sources": [
@@ -22533,6 +24216,16 @@
   "say": "ghepardo.",
   "sources": [
    "animals:cheetah"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
+  "text": "giacinto",
+  "say": "giacinto.",
+  "sources": [
+   "flowers:hyacinth"
   ]
  },
  {
@@ -22559,10 +24252,40 @@
   "lang": "it",
   "voice": "soft",
   "kind": "name",
+  "text": "giglio",
+  "say": "giglio.",
+  "sources": [
+   "flowers:lily"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
   "text": "giraffa",
   "say": "giraffa.",
   "sources": [
    "animals:giraffe"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
+  "text": "girasole",
+  "say": "girasole.",
+  "sources": [
+   "flowers:sunflower"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
+  "text": "glicine",
+  "say": "glicine.",
+  "sources": [
+   "flowers:wisteria"
   ]
  },
  {
@@ -22610,6 +24333,16 @@
   "lang": "it",
   "voice": "soft",
   "kind": "name",
+  "text": "ibisco",
+  "say": "ibisco.",
+  "sources": [
+   "flowers:hibiscus"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
   "text": "iena",
   "say": "iena.",
   "sources": [
@@ -22634,6 +24367,16 @@
   "say": "ippopotamo.",
   "sources": [
    "animals:hippopotamus"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
+  "text": "iris",
+  "say": "iris.",
+  "sources": [
+   "flowers:iris"
   ]
  },
  {
@@ -22674,6 +24417,16 @@
   "say": "lamantino.",
   "sources": [
    "animals:manatee"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
+  "text": "lavanda",
+  "say": "lavanda.",
+  "sources": [
+   "flowers:lavender"
   ]
  },
  {
@@ -22760,6 +24513,16 @@
   "lang": "it",
   "voice": "soft",
   "kind": "name",
+  "text": "lillà",
+  "say": "lillà.",
+  "sources": [
+   "flowers:lilac"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
   "text": "lince",
   "say": "lince.",
   "sources": [
@@ -22830,6 +24593,26 @@
   "lang": "it",
   "voice": "soft",
   "kind": "name",
+  "text": "lupino",
+  "say": "lupino.",
+  "sources": [
+   "flowers:lupin"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
+  "text": "magnolia",
+  "say": "magnolia.",
+  "sources": [
+   "flowers:magnolia"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
   "text": "mandrillo",
   "say": "mandrillo.",
   "sources": [
@@ -22870,6 +24653,16 @@
   "lang": "it",
   "voice": "soft",
   "kind": "name",
+  "text": "margherita",
+  "say": "margherita.",
+  "sources": [
+   "flowers:oxeye_daisy"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
   "text": "martin pescatore",
   "say": "martin pescatore.",
   "sources": [
@@ -22884,6 +24677,16 @@
   "say": "medusa.",
   "sources": [
    "animals:jellyfish"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
+  "text": "mimosa",
+  "say": "mimosa.",
+  "sources": [
+   "flowers:mimosa"
   ]
  },
  {
@@ -22930,10 +24733,30 @@
   "lang": "it",
   "voice": "soft",
   "kind": "name",
+  "text": "mughetto",
+  "say": "mughetto.",
+  "sources": [
+   "flowers:lily_of_the_valley"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
   "text": "mulo",
   "say": "mulo.",
   "sources": [
    "animals:mule"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
+  "text": "narciso",
+  "say": "narciso.",
+  "sources": [
+   "flowers:daffodil"
   ]
  },
  {
@@ -22950,10 +24773,40 @@
   "lang": "it",
   "voice": "soft",
   "kind": "name",
+  "text": "nasturzio",
+  "say": "nasturzio.",
+  "sources": [
+   "flowers:nasturtium"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
   "text": "nave",
   "say": "nave.",
   "sources": [
    "vehicles:ship"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
+  "text": "ninfea",
+  "say": "ninfea.",
+  "sources": [
+   "flowers:water_lily"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
+  "text": "nontiscordardimé",
+  "say": "nontiscordardimé.",
+  "sources": [
+   "flowers:forget_me_not"
   ]
  },
  {
@@ -23010,6 +24863,16 @@
   "lang": "it",
   "voice": "soft",
   "kind": "name",
+  "text": "orchidea",
+  "say": "orchidea.",
+  "sources": [
+   "flowers:orchid"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
   "text": "oritteropo",
   "say": "oritteropo.",
   "sources": [
@@ -23034,6 +24897,16 @@
   "say": "orso polare.",
   "sources": [
    "animals:polar_bear"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
+  "text": "ortensia",
+  "say": "ortensia.",
+  "sources": [
+   "flowers:hydrangea"
   ]
  },
  {
@@ -23070,6 +24943,16 @@
   "lang": "it",
   "voice": "soft",
   "kind": "name",
+  "text": "papavero",
+  "say": "papavero.",
+  "sources": [
+   "flowers:poppy"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
   "text": "pappagallo",
   "say": "pappagallo.",
   "sources": [
@@ -23094,6 +24977,16 @@
   "say": "pellicano.",
   "sources": [
    "animals:pelican"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
+  "text": "peonia",
+  "say": "peonia.",
+  "sources": [
+   "flowers:peony"
   ]
  },
  {
@@ -23220,6 +25113,26 @@
   "lang": "it",
   "voice": "soft",
   "kind": "name",
+  "text": "pratolina",
+  "say": "pratolina.",
+  "sources": [
+   "flowers:daisy"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
+  "text": "primula",
+  "say": "primula.",
+  "sources": [
+   "flowers:primrose"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
   "text": "procione",
   "say": "procione.",
   "sources": [
@@ -23290,6 +25203,16 @@
   "lang": "it",
   "voice": "soft",
   "kind": "name",
+  "text": "ranuncolo",
+  "say": "ranuncolo.",
+  "sources": [
+   "flowers:buttercup"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
   "text": "ratto",
   "say": "ratto.",
   "sources": [
@@ -23344,6 +25267,16 @@
   "say": "rinoceronte.",
   "sources": [
    "animals:rhinoceros"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
+  "text": "rododendro",
+  "say": "rododendro.",
+  "sources": [
+   "flowers:rhododendron"
   ]
  },
  {
@@ -23494,6 +25427,16 @@
   "say": "stambecco.",
   "sources": [
    "animals:ibex"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
+  "text": "stella alpina",
+  "say": "stella alpina.",
+  "sources": [
+   "flowers:edelweiss"
   ]
  },
  {
@@ -23670,6 +25613,16 @@
   "lang": "it",
   "voice": "soft",
   "kind": "name",
+  "text": "tulipano",
+  "say": "tulipano.",
+  "sources": [
+   "flowers:tulip"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
   "text": "uistitì",
   "say": "uistitì.",
   "sources": [
@@ -23694,6 +25647,26 @@
   "say": "vespa.",
   "sources": [
    "animals:wasp"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
+  "text": "viola del pensiero",
+  "say": "viola del pensiero.",
+  "sources": [
+   "flowers:pansy"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
+  "text": "violetta",
+  "say": "violetta.",
+  "sources": [
+   "flowers:violet"
   ]
  },
  {
@@ -27899,6 +29872,16 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "name",
+  "text": "амариллис",
+  "say": "амариллис.",
+  "sources": [
+   "flowers:amaryllis"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
   "text": "анаконда",
   "say": "анаконда.",
   "sources": [
@@ -27913,6 +29896,16 @@
   "say": "антилопа.",
   "sources": [
    "animals:antelope"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
+  "text": "анютины глазки",
+  "say": "анютины глазки.",
+  "sources": [
+   "flowers:pansy"
   ]
  },
  {
@@ -27953,6 +29946,16 @@
   "say": "бегемот.",
   "sources": [
    "animals:hippopotamus"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
+  "text": "бегония",
+  "say": "бегония.",
+  "sources": [
+   "flowers:begonia"
   ]
  },
  {
@@ -28099,10 +30102,30 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "name",
+  "text": "василёк",
+  "say": "василёк.",
+  "sources": [
+   "flowers:cornflower"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
   "text": "верблюд",
   "say": "верблюд.",
   "sources": [
    "animals:camel"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
+  "text": "вереск",
+  "say": "вереск.",
+  "sources": [
+   "flowers:heather"
   ]
  },
  {
@@ -28179,10 +30202,30 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "name",
+  "text": "гвоздика",
+  "say": "гвоздика.",
+  "sources": [
+   "flowers:carnation"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
   "text": "геккон",
   "say": "геккон.",
   "sources": [
    "animals:gecko"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
+  "text": "георгин",
+  "say": "георгин.",
+  "sources": [
+   "flowers:dahlia"
   ]
  },
  {
@@ -28199,10 +30242,50 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "name",
+  "text": "герань",
+  "say": "герань.",
+  "sources": [
+   "flowers:geranium"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
+  "text": "гербера",
+  "say": "гербера.",
+  "sources": [
+   "flowers:gerbera"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
+  "text": "гиацинт",
+  "say": "гиацинт.",
+  "sources": [
+   "flowers:hyacinth"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
   "text": "гиббон",
   "say": "гиббон.",
   "sources": [
    "animals:gibbon"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
+  "text": "гибискус",
+  "say": "гибискус.",
+  "sources": [
+   "flowers:hibiscus"
   ]
  },
  {
@@ -28223,6 +30306,16 @@
   "say": "гиена.",
   "sources": [
    "animals:hyena"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
+  "text": "глициния",
+  "say": "глициния.",
+  "sources": [
+   "flowers:wisteria"
   ]
  },
  {
@@ -28263,6 +30356,16 @@
   "say": "горный козёл.",
   "sources": [
    "animals:ibex"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
+  "text": "гортензия",
+  "say": "гортензия.",
+  "sources": [
+   "flowers:hydrangea"
   ]
  },
  {
@@ -28499,6 +30602,16 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "name",
+  "text": "ирис",
+  "say": "ирис.",
+  "sources": [
+   "flowers:iris"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
   "text": "кабан",
   "say": "кабан.",
   "sources": [
@@ -28533,6 +30646,16 @@
   "say": "кальмар.",
   "sources": [
    "animals:squid"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
+  "text": "камелия",
+  "say": "камелия.",
+  "sources": [
+   "flowers:camellia"
   ]
  },
  {
@@ -28649,6 +30772,16 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "name",
+  "text": "колокольчик",
+  "say": "колокольчик.",
+  "sources": [
+   "flowers:bellflower"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
   "text": "комар",
   "say": "комар.",
   "sources": [
@@ -28719,6 +30852,16 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "name",
+  "text": "крокус",
+  "say": "крокус.",
+  "sources": [
+   "flowers:crocus"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
   "text": "крот",
   "say": "крот.",
   "sources": [
@@ -28739,10 +30882,30 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "name",
+  "text": "кувшинка",
+  "say": "кувшинка.",
+  "sources": [
+   "flowers:water_lily"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
   "text": "кузнечик",
   "say": "кузнечик.",
   "sources": [
    "animals:grasshopper"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
+  "text": "лаванда",
+  "say": "лаванда.",
+  "sources": [
+   "flowers:lavender"
   ]
  },
  {
@@ -28763,6 +30926,16 @@
   "say": "ламантин.",
   "sources": [
    "animals:manatee"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
+  "text": "ландыш",
+  "say": "ландыш.",
+  "sources": [
+   "flowers:lily_of_the_valley"
   ]
  },
  {
@@ -28839,6 +31012,16 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "name",
+  "text": "лилия",
+  "say": "лилия.",
+  "sources": [
+   "flowers:lily"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
   "text": "лиса",
   "say": "лиса.",
   "sources": [
@@ -28869,10 +31052,60 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "name",
+  "text": "львиный зев",
+  "say": "львиный зев.",
+  "sources": [
+   "flowers:snapdragon"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
+  "text": "люпин",
+  "say": "люпин.",
+  "sources": [
+   "flowers:lupin"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
+  "text": "лютик",
+  "say": "лютик.",
+  "sources": [
+   "flowers:buttercup"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
   "text": "лягушка-бык",
   "say": "лягушка-бык.",
   "sources": [
    "animals:bullfrog"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
+  "text": "магнолия",
+  "say": "магнолия.",
+  "sources": [
+   "flowers:magnolia"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
+  "text": "мак",
+  "say": "мак.",
+  "sources": [
+   "flowers:poppy"
   ]
  },
  {
@@ -28919,10 +31152,30 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "name",
+  "text": "маргаритка",
+  "say": "маргаритка.",
+  "sources": [
+   "flowers:daisy"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
   "text": "медуза",
   "say": "медуза.",
   "sources": [
    "animals:jellyfish"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
+  "text": "мимоза",
+  "say": "мимоза.",
+  "sources": [
+   "flowers:mimosa"
   ]
  },
  {
@@ -29039,6 +31292,16 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "name",
+  "text": "наперстянка",
+  "say": "наперстянка.",
+  "sources": [
+   "flowers:foxglove"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
   "text": "нарвал",
   "say": "нарвал.",
   "sources": [
@@ -29049,10 +31312,60 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "name",
+  "text": "нарцисс",
+  "say": "нарцисс.",
+  "sources": [
+   "flowers:daffodil"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
+  "text": "настурция",
+  "say": "настурция.",
+  "sources": [
+   "flowers:nasturtium"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
+  "text": "незабудка",
+  "say": "незабудка.",
+  "sources": [
+   "flowers:forget_me_not"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
+  "text": "ноготки",
+  "say": "ноготки.",
+  "sources": [
+   "flowers:marigold"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
   "text": "носорог",
   "say": "носорог.",
   "sources": [
    "animals:rhinoceros"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
+  "text": "одуванчик",
+  "say": "одуванчик.",
+  "sources": [
+   "flowers:dandelion"
   ]
  },
  {
@@ -29103,6 +31416,16 @@
   "say": "орангутан.",
   "sources": [
    "animals:orangutan"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
+  "text": "орхидея",
+  "say": "орхидея.",
+  "sources": [
+   "flowers:orchid"
   ]
  },
  {
@@ -29219,6 +31542,16 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "name",
+  "text": "пион",
+  "say": "пион.",
+  "sources": [
+   "flowers:peony"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
   "text": "питон",
   "say": "питон.",
   "sources": [
@@ -29233,6 +31566,26 @@
   "say": "подводная лодка.",
   "sources": [
    "vehicles:submarine"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
+  "text": "подснежник",
+  "say": "подснежник.",
+  "sources": [
+   "flowers:snowdrop"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
+  "text": "подсолнух",
+  "say": "подсолнух.",
+  "sources": [
+   "flowers:sunflower"
   ]
  },
  {
@@ -29269,10 +31622,50 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "name",
+  "text": "примула",
+  "say": "примула.",
+  "sources": [
+   "flowers:primrose"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
   "text": "пума",
   "say": "пума.",
   "sources": [
    "animals:cougar"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
+  "text": "рододендрон",
+  "say": "рододендрон.",
+  "sources": [
+   "flowers:rhododendron"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
+  "text": "роза",
+  "say": "роза.",
+  "sources": [
+   "flowers:rose"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
+  "text": "ромашка",
+  "say": "ромашка.",
+  "sources": [
+   "flowers:oxeye_daisy"
   ]
  },
  {
@@ -29363,6 +31756,16 @@
   "say": "серна.",
   "sources": [
    "animals:chamois"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
+  "text": "сирень",
+  "say": "сирень.",
+  "sources": [
+   "flowers:lilac"
   ]
  },
  {
@@ -29619,6 +32022,16 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "name",
+  "text": "тюльпан",
+  "say": "тюльпан.",
+  "sources": [
+   "flowers:tulip"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
   "text": "угорь",
   "say": "угорь.",
   "sources": [
@@ -29669,10 +32082,30 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "name",
+  "text": "фиалка",
+  "say": "фиалка.",
+  "sources": [
+   "flowers:violet"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
   "text": "фламинго",
   "say": "фламинго.",
   "sources": [
    "animals:flamingo"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
+  "text": "фуксия",
+  "say": "фуксия.",
+  "sources": [
+   "flowers:fuchsia"
   ]
  },
  {
@@ -29709,6 +32142,16 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "name",
+  "text": "хризантема",
+  "say": "хризантема.",
+  "sources": [
+   "flowers:chrysanthemum"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
   "text": "цапля",
   "say": "цапля.",
   "sources": [
@@ -29719,10 +32162,30 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "name",
+  "text": "цикламен",
+  "say": "цикламен.",
+  "sources": [
+   "flowers:cyclamen"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
   "text": "черепаха",
   "say": "черепаха.",
   "sources": [
    "animals:turtle"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
+  "text": "чертополох",
+  "say": "чертополох.",
+  "sources": [
+   "flowers:thistle"
   ]
  },
  {
@@ -29773,6 +32236,16 @@
   "say": "шиншилла.",
   "sources": [
    "animals:chinchilla"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
+  "text": "эдельвейс",
+  "say": "эдельвейс.",
+  "sources": [
+   "flowers:edelweiss"
   ]
  },
  {
