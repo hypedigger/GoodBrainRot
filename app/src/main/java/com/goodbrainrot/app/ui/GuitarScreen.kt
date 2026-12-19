@@ -9,7 +9,9 @@ import android.hardware.SensorManager
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutLinearInEasing
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -43,9 +45,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.input.pointer.PointerId
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -64,29 +69,30 @@ import kotlinx.coroutines.cancelChildren
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import kotlin.math.max
 import kotlin.math.pow
 import kotlin.math.sqrt
 
-private val FRET_MARKERS = setOf(3, 5, 7, 9, 15, 17, 19)
-private const val DOUBLE_MARKER = 12
-
 /**
- * Guitare / basse en **manche vertical** : la tête est en haut, les frettes
- * descendent (lignes), les cordes vont de gauche à droite (colonnes). Repères
- * ronds comme sur un vrai manche. On joue plusieurs cases (accords) et on glisse
- * le doigt. Son réaliste (échantillons) ou synthétisé selon le réglage.
+ * Guitare / basse : un véritable instrument dessiné (tête, manche, caisse), propre à chaque style.
+ * En portrait le manche est vertical, tête en haut ; en paysage l'instrument est couché, tête à
+ * gauche. On joue plusieurs cases (accords), on glisse le doigt en travers des cordes pour gratter,
+ * et la caisse joue les cordes à vide — ou à la case tenue par un autre doigt, comme sur une vraie
+ * guitare. Son réaliste (échantillons) ou synthétisé selon le réglage.
  */
 @Composable
 fun GuitarScreen(onBack: () -> Unit) {
     val context = LocalContext.current
     val typeIndex by Settings.guitarTypeIndex
     val type = remember(typeIndex) { GuitarTypes.byIndex(typeIndex) }
+    val look = remember(type.id) { guitarLook(type.id) }
     val strings = Settings.guitarStrings.intValue.coerceIn(4, 6)
     val frets = Settings.guitarFrets.intValue.coerceIn(6, 20)
     val openFreqs = remember(type.id, strings) { type.stringFrequencies(strings) }
-    val pressed = remember { mutableStateOf(emptySet<Int>()) }
     val realistic by Settings.realisticInstruments
     val scope = rememberCoroutineScope()
+    val fx = remember { GuitarFx() }
+    val geom = remember { GuitarGeom() }
 
     val sampleSet = remember(type.sampleSet) { Instruments.guitarSet(type.sampleSet) }
     // Les échantillons sont chargés AVANT d'autoriser le jeu : sinon les premières notes sortaient
@@ -102,6 +108,8 @@ fun GuitarScreen(onBack: () -> Unit) {
         samplesReady.value = true
     }
     val loading = realistic && !samplesReady.value
+    // changement de style ou de réglage : plus rien ne vibre ni ne brille de l'instrument précédent
+    LaunchedEffect(type.id, strings, frets) { fx.reset() }
 
     // Notes coupées en quittant l'écran ou l'app (les échantillons durent jusqu'à 18 s).
     StopInstrumentSoundsOnLeave { scope.coroutineContext.cancelChildren() }
@@ -122,8 +130,6 @@ fun GuitarScreen(onBack: () -> Unit) {
             SoundEngine.playGuitar(freq, type.timbre)
         }
     }
-
-    val neck = Color(type.neckColor)
 
     // Smash : un mouvement brusque du téléphone casse le manche
     var smashToken by remember { mutableStateOf(0) }
@@ -161,9 +167,11 @@ fun GuitarScreen(onBack: () -> Unit) {
 
     val babyMode by Settings.babyMode
     var showOptions by remember { mutableStateOf(false) }
+    // la barre du haut prolonge le décor de la scène (même teinte que le haut du dégradé)
+    val barColor = lerp(look.bg1, Color.Black, 0.25f)
 
     Box(modifier = Modifier.fillMaxSize()) {
-        Column(modifier = Modifier.fillMaxSize().background(Color(0xFF1A140F))) {
+        Column(modifier = Modifier.fillMaxSize().background(barColor)) {
             Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 BackButton(onBack = { SoundEngine.stopAll(); onBack() })
                 // Rangée de styles défilante : pastilles de 48 dp de haut (cible tactile), libellés
@@ -177,29 +185,11 @@ fun GuitarScreen(onBack: () -> Unit) {
                         state = chips,
                         modifier = Modifier.fillMaxWidth(),
                         contentPadding = PaddingValues(end = 8.dp),
-                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                        horizontalArrangement = Arrangement.spacedBy(7.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         itemsIndexed(GuitarTypes.ALL) { i, gt ->
-                            val sel = i == typeIndex
-                            Box(
-                                modifier = Modifier
-                                    .heightIn(min = 48.dp)
-                                    .clip(RoundedCornerShape(16.dp))
-                                    .background(if (sel) Color(0xFFE8A0C0) else Color(0x33FFFFFF))
-                                    .clickableNoRipple { Settings.setGuitarTypeIndex(i) }
-                                    .padding(horizontal = 14.dp),
-                                contentAlignment = Alignment.Center
-                            ) {
-                                Text(
-                                    text = gt.emoji + " " + stringResource(gt.labelRes),
-                                    color = if (sel) Color.White else Color(0xFFF0E6DA),
-                                    fontWeight = if (sel) FontWeight.Bold else FontWeight.Normal,
-                                    fontSize = 15.sp,
-                                    maxLines = 1,
-                                    softWrap = false
-                                )
-                            }
+                            GuitarChip(gt.id, stringResource(gt.labelRes), i == typeIndex) { Settings.setGuitarTypeIndex(i) }
                         }
                     }
                     if (chips.canScrollBackward) {
@@ -208,7 +198,7 @@ fun GuitarScreen(onBack: () -> Unit) {
                                 .align(Alignment.CenterStart)
                                 .width(24.dp)
                                 .height(48.dp)
-                                .background(Brush.horizontalGradient(listOf(Color(0xFF1A140F), Color(0x001A140F))))
+                                .background(Brush.horizontalGradient(listOf(barColor, barColor.copy(alpha = 0f))))
                         )
                     }
                     if (chips.canScrollForward) {
@@ -217,7 +207,7 @@ fun GuitarScreen(onBack: () -> Unit) {
                                 .align(Alignment.CenterEnd)
                                 .width(24.dp)
                                 .height(48.dp)
-                                .background(Brush.horizontalGradient(listOf(Color(0x001A140F), Color(0xFF1A140F))))
+                                .background(Brush.horizontalGradient(listOf(barColor.copy(alpha = 0f), barColor)))
                         )
                     }
                 }
@@ -226,93 +216,97 @@ fun GuitarScreen(onBack: () -> Unit) {
                 }
             }
 
-            // Manche : largeur limitée et centrée pour ressembler à un vrai manche
+            // L'instrument occupe tout le reste de l'écran, et tout l'écran joue : à côté du manche,
+            // c'est la corde la plus proche qui sonne.
             Box(
-                modifier = Modifier.fillMaxSize().padding(8.dp),
-                contentAlignment = Alignment.Center
-            ) {
-                Box(
-                    modifier = Modifier
-                        .fillMaxHeight()
-                        .fillMaxWidth(0.72f)
-                        .clip(RoundedCornerShape(14.dp))
-                        .background(neck)
-                        .pointerInput(strings, frets, type.id) {
-                            val pointerToCell = HashMap<PointerId, Int>()
-                            fun cellAt(x: Float, y: Float): Pair<Int, Int> {
-                                val col = (x / size.width * strings).toInt().coerceIn(0, strings - 1)
-                                val row = (y / size.height * frets).toInt().coerceIn(0, frets - 1)
-                                return row to col
-                            }
-                            awaitPointerEventScope {
-                                while (true) {
-                                    val event = awaitPointerEvent()
-                                    // échantillons pas encore prêts : on attend (voir samplesReady)
-                                    if (realistic && !samplesReady.value) continue
-                                    for (change in event.changes) {
-                                        if (change.pressed) {
-                                            val (row, col) = cellAt(change.position.x, change.position.y)
-                                            val id = row * strings + col
-                                            val prev = pointerToCell[change.id]
-                                            if (prev != id) {
-                                                pointerToCell[change.id] = id
-                                                // Strum = le doigt balaie les cordes (elles sont verticales, donc
-                                                // geste horizontal) : chaque corde traversée sonne, y compris celles
-                                                // sautées entre deux événements d'un geste rapide, avec le même son
-                                                // que les notes simples. (Avant : un glissement vertical rapide, le
-                                                // long d'UNE corde, lançait à chaque image un accord synthétique.)
-                                                val prevCol = if (prev != null) prev % strings else col
-                                                val step = if (col >= prevCol) 1 else -1
-                                                var c = if (prevCol != col) prevCol + step else col
-                                                while (true) {
-                                                    pluck(freqAt(row, c))
-                                                    if (c == col) break
-                                                    c += step
-                                                }
-                                                Haptics.tap(context)
-                                            }
-                                        } else {
-                                            pointerToCell.remove(change.id)
+                modifier = Modifier
+                    .fillMaxSize()
+                    .pointerInput(strings, frets, type.id) {
+                        val ids = LongArray(GUITAR_MAX_FINGERS) { Long.MIN_VALUE }
+                        val cells = IntArray(GUITAR_MAX_FINGERS) { -1 }
+                        awaitPointerEventScope {
+                            while (true) {
+                                val event = awaitPointerEvent()
+                                // échantillons pas encore prêts : on attend (voir samplesReady)
+                                if (realistic && !samplesReady.value) continue
+                                if (geom.frets != frets || geom.n != strings) continue   // pas encore dessiné
+                                val changes = event.changes
+                                for (k in changes.indices) {
+                                    val change = changes[k]
+                                    val pid = change.id.value
+                                    var slot = -1
+                                    for (s in ids.indices) if (ids[s] == pid) { slot = s; break }
+                                    if (change.pressed) {
+                                        val fresh = slot < 0
+                                        if (fresh) {
+                                            for (s in ids.indices) if (ids[s] == Long.MIN_VALUE) { slot = s; break }
+                                            if (slot < 0) continue
+                                            ids[slot] = pid
+                                            cells[slot] = -1
                                         }
-                                    }
-                                    pressed.value = pointerToCell.values.toSet()
-                                }
-                            }
-                        }
-                ) {
-                    if (smashing) {
-                        NeckShards(neck = neck, token = smashToken)
-                    } else {
-                        Column(modifier = Modifier.fillMaxSize()) {
-                            for (fretRow in 0 until frets) {
-                                Row(
-                                    modifier = Modifier.fillMaxWidth().weight(1f)
-                                ) {
-                                    for (stringCol in 0 until strings) {
-                                        val id = fretRow * strings + stringCol
-                                        val on = id in pressed.value
-                                        FretCell(
-                                            stringCol = stringCol,
-                                            strings = strings,
-                                            on = on,
-                                            showMarker = stringCol == strings / 2 &&
-                                                (fretRow in FRET_MARKERS || fretRow == DOUBLE_MARKER),
-                                            nutRow = fretRow == 0,
-                                            modifier = Modifier.weight(1f).fillMaxHeight()
-                                        )
+                                        val u = geom.uOf(change.position.x, change.position.y)
+                                        val v = geom.vOf(change.position.x, change.position.y)
+                                        val col = geom.colAt(u, v)
+                                        val zone = geom.zoneAt(u)
+                                        val id = zone * strings + col
+                                        val prev = cells[slot]
+                                        if (prev != id) {
+                                            cells[slot] = id
+                                            // Strum = le doigt balaie les cordes : chaque corde traversée sonne, y
+                                            // compris celles sautées entre deux événements d'un geste rapide, avec
+                                            // le même son que les notes simples.
+                                            val prevCol = if (prev >= 0) prev % strings else col
+                                            val step = if (col >= prevCol) 1 else -1
+                                            var c = if (prevCol != col) prevCol + step else col
+                                            while (true) {
+                                                var row = zone
+                                                if (zone >= frets) {
+                                                    // sur la caisse : la corde sonne à la case la plus haute qu'un
+                                                    // autre doigt tient sur le manche, sinon à vide
+                                                    row = 0
+                                                    for (s in cells.indices) {
+                                                        val cs = cells[s]
+                                                        if (s != slot && cs >= 0 && cs % strings == c && cs / strings < frets) row = max(row, cs / strings)
+                                                    }
+                                                }
+                                                pluck(freqAt(row, c))
+                                                val node = if (row == 0) geom.uNut else geom.fretU(row + 1)
+                                                fx.pluck(geom, c, node, u, geom.stringV(c, u))
+                                                if (c == col) break
+                                                c += step
+                                            }
+                                            Haptics.tap(context)
+                                        }
+                                        fx.finger(slot, col, zone, u, v, fresh)
+                                    } else if (slot >= 0) {
+                                        ids[slot] = Long.MIN_VALUE
+                                        cells[slot] = -1
+                                        fx.lift(slot)
                                     }
                                 }
                             }
                         }
                     }
-                    if (loading) {
-                        // court état de chargement des échantillons : manche assombri et inactif
-                        Box(
-                            modifier = Modifier.fillMaxSize().background(Color(0x99000000)),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            CircularProgressIndicator(color = Color(0xFFF0E6DA))
+            ) {
+                GuitarStage(
+                    look = look, typeId = type.id, strings = strings, frets = frets, fx = fx, geom = geom,
+                    modifier = Modifier.fillMaxSize().graphicsLayer { alpha = if (smashing) 0.22f else 1f }
+                )
+                if (smashing) {
+                    BoxWithConstraints(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                        val wide = maxWidth > maxHeight
+                        Box(if (wide) Modifier.fillMaxWidth().fillMaxHeight(look.jointW) else Modifier.fillMaxHeight().fillMaxWidth(look.jointW)) {
+                            NeckShards(neck = look.board, token = smashToken, wide = wide)
                         }
+                    }
+                }
+                if (loading) {
+                    // court état de chargement des échantillons : instrument assombri et inactif
+                    Box(
+                        modifier = Modifier.fillMaxSize().background(Color(0x99000000)),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        CircularProgressIndicator(color = Color(0xFFF0E6DA))
                     }
                 }
             }
@@ -328,61 +322,56 @@ fun GuitarScreen(onBack: () -> Unit) {
     }
 }
 
+/** Pastille d'un style : un médiator à la couleur de la guitare, puis son nom. */
 @Composable
-private fun FretCell(
-    stringCol: Int,
-    strings: Int,
-    on: Boolean,
-    showMarker: Boolean,
-    nutRow: Boolean,
-    modifier: Modifier
-) {
-    Box(modifier = modifier, contentAlignment = Alignment.Center) {
-        // Corde : trait vertical clair au centre de la colonne, épaisseur croissante pour les graves
-        val stringThickness = (1 + (strings - 1 - stringCol)).dp
-        Box(
+private fun GuitarChip(typeId: String, label: String, selected: Boolean, onClick: () -> Unit) {
+    val look = remember(typeId) { guitarLook(typeId) }
+    val shape = RoundedCornerShape(24.dp)
+    Box(modifier = Modifier.heightIn(min = 48.dp).clickableNoRipple(onClick), contentAlignment = Alignment.Center) {
+        Row(
             modifier = Modifier
-                .fillMaxHeight()
-                .width(stringThickness)
-                .background(Color(0xCCEDE6D8))
-        )
-        // Frette : trait horizontal en haut de la case (barrette métallique)
-        Box(
-            modifier = Modifier
-                .align(Alignment.TopCenter)
-                .fillMaxWidth()
-                .height(if (nutRow) 4.dp else 2.dp)
-                .background(if (nutRow) Color(0xFFF2EFE6) else Color(0x66C9BFA8))
-        )
-        if (showMarker) {
-            Box(
-                modifier = Modifier
-                    .size(14.dp)
-                    .clip(CircleShape)
-                    .background(Color(0x66FFFFFF))
-            )
-        }
-        if (on) {
-            Box(
-                modifier = Modifier
-                    .size(26.dp)
-                    .clip(CircleShape)
-                    .background(GuitarFingerColors[stringCol % GuitarFingerColors.size])
+                .height(40.dp)
+                .clip(shape)
+                .background(
+                    if (selected) Brush.verticalGradient(listOf(Color(0xFFFFFFFF), Color(0xFFE9E4F2)))
+                    else Brush.verticalGradient(listOf(Color(0x2EFFFFFF), Color(0x1AFFFFFF)))
+                )
+                .border(if (selected) 2.dp else 1.dp, if (selected) look.accent else Color(0x40FFFFFF), shape)
+                .padding(start = 9.dp, end = 14.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Canvas(Modifier.size(20.dp)) {
+                val w = size.width
+                val h = size.height
+                val p = Path()
+                p.moveTo(w * 0.50f, h * 0.96f)
+                p.cubicTo(w * 0.30f, h * 0.80f, w * 0.02f, h * 0.44f, w * 0.10f, h * 0.20f)
+                p.cubicTo(w * 0.18f, h * 0.02f, w * 0.82f, h * 0.02f, w * 0.90f, h * 0.20f)
+                p.cubicTo(w * 0.98f, h * 0.44f, w * 0.70f, h * 0.80f, w * 0.50f, h * 0.96f)
+                p.close()
+                drawPath(p, Brush.linearGradient(listOf(look.top1, look.top2, look.top3), Offset(w * 0.2f, 0f), Offset(w * 0.8f, h)))
+                drawPath(p, Color.White.copy(alpha = 0.30f), style = Stroke(w * 0.07f))
+                drawPath(p, Color.Black.copy(alpha = if (selected) 0.45f else 0.25f), style = Stroke(w * 0.035f))
+                drawCircle(Color.White.copy(alpha = 0.75f), w * 0.09f, Offset(w * 0.36f, h * 0.26f))
+            }
+            Text(
+                text = label,
+                modifier = Modifier.padding(start = 7.dp),
+                color = if (selected) Color(0xFF2A2233) else Color(0xFFF3ECE2),
+                fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
+                fontSize = 15.sp,
+                maxLines = 1,
+                softWrap = false
             )
         }
     }
 }
 
-private val GuitarFingerColors = listOf(
-    Color(0xFFFF6B6B), Color(0xFFFFD166), Color(0xFF7BE0A0),
-    Color(0xFF5BC8FF), Color(0xFFB18CFF), Color(0xFFFF8FD1)
-)
-
 /** Le manche éclate en morceaux qui partent vers le bas/les côtés, puis disparaît. */
 @Composable
-private fun NeckShards(neck: Color, token: Int) {
-    val cols = 3
-    val rows = 7
+private fun NeckShards(neck: Color, token: Int, wide: Boolean = false) {
+    val cols = if (wide) 7 else 3
+    val rows = if (wide) 3 else 7
     val progress = remember(token) { Animatable(0f) }
     LaunchedEffect(token) {
         progress.snapTo(0f)

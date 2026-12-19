@@ -8,7 +8,7 @@ Instruments, picture quizzes, mini-games and drawing, wrapped in a colorful hub 
 
 ## Activities
 
-- 🎵 **Music** — piano (candy-coloured keyboard with a toy-piano sound or classic keyboard with a real piano, each with its own rows, keys and sound), xylophone (toy bars or wooden bars, one tap to switch), guitar, and two MPC-style pads (hip-hop / electro, Sonic Pi CC0 drum kits), all playable by tiny fingers; outside baby mode a gear on each instrument opens its settings right on the screen.
+- 🎵 **Music** — piano (candy-coloured keyboard with a toy-piano sound or classic keyboard with a real piano, each with its own rows, keys and sound), xylophone (toy bars or wooden bars, one tap to switch), guitar (eight hand-drawn instruments — folk, pop, blues, rock, metal, psychedelic, ukulele, bass — with vibrating strings), and two MPC-style pads (hip-hop / electro, Sonic Pi CC0 drum kits), all playable by tiny fingers; outside baby mode a gear on each instrument opens its settings right on the screen.
 - 🖼️ **Recognize** — guess the animal (~230 of them), vehicle or dinosaur from a photo, plus 24 hand-drawn flags, 18 jobs, and listening quizzes (which animal cries, which instrument is playing); names in FR/EN/IT/ES/RU checked by hand and ordered from the most familiar to the most exotic, photos from Wikipedia/Commons (fully credited in [`CREDITS-ASSETS.md`](CREDITS-ASSETS.md)).
 - 🔤 **Guess** — letters, numbers, colors, shapes, counting.
 - 👂 **Listen** — tap a photo of an animal or a vehicle to hear it (a switch on the screen says the name after the sound, or not). Every quiz has a spaced-repetition review mode.

@@ -1,5 +1,9 @@
 # Nouveautés — GoodBrainRot
 
+## 4.44 — 2026-12-19
+- **Guitare — les huit styles redessinés en vrais instruments.** Tête avec mécaniques, sillet et frettes en métal, cordes filées texturées. Folk : table en épicéa, rosace, ouïe, pickguard écaille, chevalet à chevilles, repères en nacre. Pop : corps pastel rose et menthe, étoiles. Blues : corps caramel, micros chromés, pontets en laiton. Rock : sunburst cerise à table flammée, filet crème, micros double bobinage, sélecteur. Metal : forme en V noire liseré rouge, repères « aileron », LED rouge. Psyché : peinture qui tourbillonne. Ukulélé : petit corps flammé. Basse : corps bleu pailleté.
+- **Jeu plus vivant.** Le son part dès qu'on touche, tout l'écran joue (à côté du manche, c'est la corde la plus proche). Les cordes pincées vibrent depuis la frette tenue jusqu'au chevalet, les grosses plus lentement et plus longtemps ; une perle de verre marque chaque frette tenue ; le grattage laisse une traîne de médiator et allume les plots des micros ; chaque style a son effet (étincelles, éclairs, ondes, pétales, étoiles). En paysage, l'instrument est couché. Rien n'est redessiné quand rien ne bouge.
+
 ## 4.43 — 2026-12-19
 - **Turbo Glisse — braquage adouci.** Le bateau tourne moins sec quand on dérape : rayon de virage de départ environ 1,5 fois plus grand et angle de travers réduit d'un quart, sur les trois réglages (Nerveux, Glissant, Large). En gardant le doigt appuyé, le virage se resserre progressivement pour passer l'épingle.
 
