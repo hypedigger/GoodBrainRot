@@ -23,7 +23,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -81,9 +80,6 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.runtime.withFrameNanos
-import androidx.compose.ui.graphics.drawscope.rotate
-import kotlin.math.min
 import com.goodbrainrot.app.R
 import com.goodbrainrot.app.Settings
 import com.goodbrainrot.app.audio.SoundEngine
@@ -734,87 +730,6 @@ internal fun CupSelectScreen(spr: VSprites, vehicle: Int, cupIdx: Int, diff: Int
                 options(Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 18.dp))
             }
         }
-    }
-}
-
-/** Fin de coupe : le trophée, les quatre courses avec leurs étoiles, le total, et la NOTE GLOBALE qui s'affiche en grand. */
-@Composable
-internal fun CupResultScreen(spr: VSprites, cupIdx: Int, stars: IntArray, scores: IntArray, rows: List<VStandRow>, onAgain: () -> Unit, onOther: () -> Unit,
-                             chest: VChest? = null, onChestOpen: () -> Unit = {}) {
-    val cup = CUPS[cupIdx]
-    var chestShown by remember { mutableStateOf(chest != null) }
-    val rank = rows.indexOfFirst { it.me } + 1
-    val sum = stars.sum(); val global = if (rank > 0) cupRankStars(rank) else cupGlobalStars(sum)
-    var t by remember { mutableStateOf(0f) }
-    LaunchedEffect(Unit) { val t0 = withFrameNanos { it }; while (true) { val now = withFrameNanos { it }; t = (now - t0) / 1e9f } }
-    Box(Modifier.fillMaxSize()) {
-        MenuBackdrop(spr.cards.getOrNull(cupThemeIdx(cup, 3)) ?: spr.title, cup.color)
-        // confettis tant que la note est bonne
-        if (global > 0) Canvas(Modifier.fillMaxSize()) {
-            for (i in 0 until 46) {
-                val h1 = ((i * 7919 + 13) % 1000) / 1000f; val h2 = ((i * 104729 + 7) % 1000) / 1000f
-                val y = ((t * (0.10f + 0.12f * h2) + h1) % 1f) * size.height
-                val x = (h2 + 0.04f * sin(t * 2f + i)) * size.width
-                val c = listOf(V_GOLD, V_PINK, V_CYAN, V_GREEN, V_ORANGE)[i % 5]
-                rotate(t * 120f + i * 37f, Offset(x, y)) { drawRect(c, Offset(x - 7f, y - 4f), Size(14f, 8f)) }
-            }
-        }
-        BoxWithConstraints(Modifier.fillMaxSize()) {
-            val landscape = maxWidth > maxHeight
-            val head: @Composable (Modifier) -> Unit = { m ->
-                Column(m, horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
-                    FitText(stringResource(cup.nameRes).uppercase(), 30f, weight = FontWeight.Black, italic = true, shadow = TITLE_SHADOW)
-                    spr.cups.getOrNull(cupIdx)?.let {
-                        Image(BitmapPainter(it), null, Modifier.weight(1f).aspectRatio(1f, matchHeightConstraintsFirst = true).scale(0.9f + 0.1f * min(1f, t * 2f)).offset(y = (sin(t * 2.4f) * 5f).dp), contentScale = ContentScale.Fit)
-                    }
-                    // la note globale : trois grandes étoiles qui s'allument l'une après l'autre
-                    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                        for (k in 0 until 3) { val on = k < global && t > 0.7f + k * 0.45f
-                            val sc = if (on) 1f + 0.5f * (1f - ((t - 0.7f - k * 0.45f) / 0.25f).coerceIn(0f, 1f)) else 0.85f
-                            Text("★", color = if (on) V_GOLD else Color.White.copy(alpha = 0.25f), fontSize = 58.sp, modifier = Modifier.scale(sc),
-                                style = TextStyle(fontFamily = VROUM_FONT, shadow = Shadow(Color(0x99000000), Offset(0f, 4f), 8f))) }
-                    }
-                    if (rank > 0) {
-                        // le rang final au classement de la coupe, en grand, et les points
-                        val (num, suf) = vroumOrdinal(rank, vroumLang())
-                        Row(verticalAlignment = Alignment.Bottom) {
-                            Text(num + suf, color = placeColor(rank), fontWeight = FontWeight.Black, fontStyle = FontStyle.Italic, fontSize = 38.sp, style = TextStyle(fontFamily = VROUM_FONT, shadow = TITLE_SHADOW))
-                            Text("   " + stringResource(R.string.vroum_pts, rows[rank - 1].total), color = Color.White, fontWeight = FontWeight.Black, fontStyle = FontStyle.Italic, fontSize = 20.sp,
-                                modifier = Modifier.padding(bottom = 6.dp), style = TextStyle(fontFamily = VROUM_FONT, shadow = TITLE_SHADOW))
-                        }
-                    } else Text(stringResource(R.string.vroum_cup_total) + "  ${scores.sum()}", color = Color.White, fontWeight = FontWeight.Black, fontStyle = FontStyle.Italic, fontSize = 22.sp,
-                        style = TextStyle(fontFamily = VROUM_FONT, shadow = TITLE_SHADOW))
-                }
-            }
-            val races: @Composable (Modifier) -> Unit = { m ->
-                Column(m, verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    for (r in 0..1) Row(Modifier.fillMaxWidth().weight(1f), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        for (c in 0..1) { val n = r * 2 + c; CupRaceThumb(spr, cupThemeIdx(cup, n), n + 1, stars.getOrElse(n) { 0 }, Modifier.weight(1f).fillMaxHeight()) }
-                    }
-                }
-            }
-            val buttons: @Composable (Modifier) -> Unit = { m ->
-                Column(m) {
-                    ChunkyButton(stringResource(R.string.vroum_cup_again), V_GREEN, V_TEAL, Modifier.fillMaxWidth(), fontSize = 21.sp, onClick = onAgain)
-                    ChunkyButton(stringResource(R.string.vroum_cup_other), Color(0xFF7B6BD6), Color(0xFF4A3D9A), Modifier.fillMaxWidth().padding(top = 10.dp), height = 54.dp, fontSize = 18.sp, onClick = onOther)
-                }
-            }
-            if (landscape) Row(Modifier.fillMaxSize().padding(16.dp), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-                head(Modifier.weight(1f).fillMaxHeight())
-                Column(Modifier.weight(1f).fillMaxHeight()) {
-                    if (rows.isNotEmpty()) Box(Modifier.fillMaxWidth().weight(1f), contentAlignment = Alignment.Center) { StandingsCard(spr, rows, t, Modifier.fillMaxWidth(), rowH = 20.dp) }
-                    else races(Modifier.fillMaxWidth().weight(1f))
-                    buttons(Modifier.fillMaxWidth().padding(top = 12.dp))
-                }
-            } else Column(Modifier.fillMaxSize().padding(start = 18.dp, end = 18.dp, top = 22.dp, bottom = 18.dp)) {
-                head(Modifier.fillMaxWidth().weight(1.25f))
-                if (rows.isNotEmpty()) Box(Modifier.fillMaxWidth().weight(1f).padding(top = 10.dp), contentAlignment = Alignment.Center) { StandingsCard(spr, rows, t, Modifier.fillMaxWidth()) }
-                else races(Modifier.fillMaxWidth().weight(1f).padding(top = 12.dp))
-                buttons(Modifier.fillMaxWidth().padding(top = 14.dp))
-            }
-        }
-        // le coffre surprise passe devant le classement tant qu'on ne l'a pas ouvert et refermé
-        if (chestShown && chest != null) ChestOverlay(spr, chest, onOpen = onChestOpen, onDone = { chestShown = false })
     }
 }
 

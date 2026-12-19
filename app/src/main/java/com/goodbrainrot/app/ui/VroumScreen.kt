@@ -3,7 +3,6 @@ package com.goodbrainrot.app.ui
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.RepeatMode
-import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
@@ -29,8 +28,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.offset
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
@@ -59,13 +56,9 @@ import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
-import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.foundation.layout.aspectRatio
-import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
-import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.graphics.painter.BitmapPainter
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
@@ -91,12 +84,9 @@ import com.goodbrainrot.app.data.HighScores
 import com.goodbrainrot.app.data.VehicleSounds
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
-import java.util.concurrent.ConcurrentLinkedQueue
-import kotlin.math.PI
 import kotlin.math.abs
 import kotlin.math.cos
 import kotlin.math.max
-import kotlin.math.min
 import kotlin.math.sin
 import kotlin.random.Random
 
@@ -473,7 +463,7 @@ fun VroumScreen(onBack: () -> Unit) {
                 onEndless = { }, onDuel = { }, onBack = { garageStep = if (duelMode) 2 else 1; phase = VPhase.SELECT },
                 onPlay = { t -> SoundEngine.playVroumUi(); themeIdx = t; phase = if (duelMode) VPhase.DUEL else VPhase.PLAYING; runToken++ })
             VPhase.DUEL -> DuelScreen(themeIdx, vehicle, vehicle2, spr, applyLabels, onBack = { phase = VPhase.LEVEL })
-            VPhase.CUP_END -> CupResultScreen(spr, cupIdx, cupStars, cupScores, cupRows.map { VStandRow(it.veh, it.me, 0, it.total, it.rival) },
+            VPhase.CUP_END -> VroumCupEnd(spr, cupIdx, cupStars, cupScores, cupRows.map { VStandRow(it.veh, it.me, 0, it.total, it.rival) },
                 onAgain = { SoundEngine.playVroumUi(); cupRace = 0; cupStars.fill(0); cupScores.fill(0); startCupField(); themeIdx = cupThemeIdx(CUPS[cupIdx], 0); phase = VPhase.PLAYING; runToken++ },
                 onOther = { SoundEngine.playVroumUi(); phase = VPhase.LEVEL },
                 chest = cupChest, onChestOpen = { SoundEngine.playVvFanfare(); SoundEngine.playVvYahoo(); Haptics.success(ctx) })
@@ -575,9 +565,9 @@ fun VroumScreen(onBack: () -> Unit) {
                 BackButton(onBack = { GameMusic.stop(); phase = VPhase.LEVEL }, modifier = Modifier.align(Alignment.TopStart))
             }
             VPhase.CLEAR, VPhase.END -> {
-                ResultScreen(spr, cleared = resCleared, score = resScore, dist = resDist, record = resRecord, endless = endless, diff = diff, timeUp = resTimeUp, takedowns = resTakedowns,
-                    place = resPlace, results = resResults, coins = resCoins, wallet = Settings.vroumCoins.intValue, rankUp = resRankUp, themeIdx = themeIdx, fresh = resFresh, starsOverride = resMedal, timeText = resTime, bossBeaten = resBoss, standings = if (mode == VMode.CUP && cupRows.isNotEmpty()) cupRows else null,
-                    vehicleImg = spr.vehicles.getOrNull(vehicle), frontImg = spr.fronts.getOrNull(vehicle), best = HighScores.best(gameKey), bg = if (themeIdx == 0) spr.village else spr.cards.getOrNull(themeIdx),
+                VroumRaceEnd(spr, vehicle = vehicle, cleared = resCleared, score = resScore, dist = resDist, record = resRecord, endless = endless, diff = diff, timeUp = resTimeUp, takedowns = resTakedowns,
+                    place = resPlace, results = resResults, coins = resCoins, wallet = Settings.vroumCoins.intValue, rankUp = resRankUp, themeIdx = themeIdx, fresh = resFresh, medal = resMedal, timeText = resTime, bossBeaten = resBoss, standings = if (mode == VMode.CUP && cupRows.isNotEmpty()) cupRows else null,
+                    gameKey = gameKey, bg = if (themeIdx == 0) spr.village else spr.cards.getOrNull(themeIdx),
                     onReplay = {
                         SoundEngine.playVroumUi()
                         if (mode != VMode.CUP) { phase = VPhase.PLAYING; runToken++ }
@@ -597,53 +587,6 @@ fun VroumScreen(onBack: () -> Unit) {
 // ---------------------------------------------------------------------------
 // Composants UI (design « appli enfants » : arrondis, dégradés doux, ombres)
 // ---------------------------------------------------------------------------
-
-/** Bouton secondaire « verre » (translucide, liseré clair), texte sur UNE ligne. */
-@Composable
-private fun GlassButton(label: String, modifier: Modifier = Modifier, icon: VIc? = null, onClick: () -> Unit) {
-    val press = remember { Animatable(1f) }
-    val scope = rememberCoroutineScope()
-    Box(
-        modifier = modifier.scale(press.value).clip(RoundedCornerShape(24.dp))
-            .background(Color(0x40FFFFFF)).border(1.5.dp, Color(0x99FFFFFF), RoundedCornerShape(24.dp))
-            .pointerInput(Unit) { detectTapGestures(onPress = { scope.launch { press.snapTo(0.94f); press.animateTo(1f, spring(dampingRatio = 0.45f, stiffness = 600f)) }; onClick(); tryAwaitRelease() }) }
-            .padding(vertical = 13.dp, horizontal = 8.dp),
-        contentAlignment = Alignment.Center
-    ) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            if (icon != null) VIcon(icon, 17.dp, modifier = Modifier.padding(end = 7.dp))
-            Box(Modifier.weight(1f, fill = false)) { FitText(label, 15f) }
-        }
-    }
-}
-
-@Composable
-private fun PillButton(label: String, colors: List<Color>, enabled: Boolean = true, wide: Boolean = false, icon: VIc? = null, trail: VIc? = null, onClick: () -> Unit) {
-    val press = remember { Animatable(1f) }
-    val scope = rememberCoroutineScope()
-    Box(
-        modifier = (if (wide) Modifier.fillMaxWidth() else Modifier)
-            .scale(press.value)
-            .shadow(if (enabled) 10.dp else 0.dp, RoundedCornerShape(30.dp), clip = false)
-            .clip(RoundedCornerShape(30.dp))
-            .background(if (enabled) Brush.horizontalGradient(colors) else Brush.horizontalGradient(listOf(Color(0xFFBBBBCC), Color(0xFFA0A0B5))))
-            .pointerInput(enabled) {
-                detectTapGestures(onPress = {
-                    if (!enabled) return@detectTapGestures
-                    scope.launch { press.snapTo(0.93f); press.animateTo(1f, spring(dampingRatio = 0.45f, stiffness = 600f)) }
-                    onClick(); tryAwaitRelease()
-                })
-            }
-            .padding(horizontal = 22.dp, vertical = 16.dp),
-        contentAlignment = Alignment.Center
-    ) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            if (icon != null) VIcon(icon, 22.dp, modifier = Modifier.padding(end = 9.dp))
-            Box(Modifier.weight(1f, fill = false)) { FitText(label, 20f) }
-            if (trail != null) VIcon(trail, 18.dp, modifier = Modifier.padding(start = 6.dp))
-        }
-    }
-}
 
 /** Bouton SAUT moderne : disque dégradé bleu, flèche blanche arrondie, ombre, rebond à l'appui.
  *  En l'air ([airborne]) puis pendant la recharge ([cooldown] 1 → 0) il est gris, avec un arc qui se remplit ;
@@ -777,171 +720,6 @@ private fun CountdownOverlay(count: Int, hint: Boolean = false, rocket: Boolean 
     }
 }
 
-/**
- * Écran de fin « appli enfants » : illustration, bolide qui rebondit, 1 à 3 étoiles qui apparaissent
- * une par une, score qui défile, pluie de confettis, gros bouton « Encore ! ».
- */
-@Composable
-private fun ResultScreen(spr: VSprites, cleared: Boolean, score: Int, dist: Int, record: Boolean, endless: Boolean, diff: Int, timeUp: Boolean, takedowns: Int, vehicleImg: ImageBitmap?, frontImg: ImageBitmap?, best: Int, bg: ImageBitmap?,
-                         onReplay: () -> Unit, onOther: () -> Unit, onVehicle: () -> Unit, cupLine: String? = null, nextLabel: String? = null,
-                         place: Int = 0, results: List<VResult> = emptyList(), standings: List<VStandRow>? = null,
-                         coins: Int = 0, wallet: Int = 0, rankUp: Int = -1, themeIdx: Int = 0, fresh: List<Int> = emptyList(),
-                         starsOverride: Int = -1, timeText: String? = null, bossBeaten: Boolean = false) {
-    val stars = if (starsOverride >= 0) starsOverride else vroumStarCount(endless, cleared, score, dist, diff, place)
-    var t by remember { mutableStateOf(0f) }
-    LaunchedEffect(Unit) { var last = 0L; while (t < 30f) { val now = withFrameNanos { it }; if (last != 0L) t += (now - last) / 1e9f; last = now } }
-    val shownScore = (score * (t / 1.4f).coerceIn(0f, 1f)).toInt()
-    val confetti = remember { List(70) { i -> floatArrayOf(Random.nextFloat(), -Random.nextFloat() * 1.2f, 0.25f + Random.nextFloat() * 0.35f, Random.nextFloat() * 6.28f, i % 5f) } }
-    val cols = listOf(V_PINK, V_CYAN, V_GOLD, V_GREEN, V_ORANGE)
-    // course à positions : la cérémonie du podium occupe le cœur de l'écran (tout ce qui l'entoure se resserre)
-    val podium = place > 0 && results.size >= 3
-    Box(Modifier.fillMaxSize()) {
-        Illustration(if (cleared) (bg ?: spr.village) else spr.empty)
-        Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color(0x66000000), Color(0x22000000), Color(0xAA1A1440)))))
-        // podium : la salle s'assombrit autour de la scène, pour que les projecteurs et l'or ressortent
-        if (podium) Canvas(Modifier.fillMaxSize()) {
-            drawRect(Brush.radialGradient(0f to Color(0x4D0E0A24), 0.45f to Color(0x990E0A24), 1f to Color(0xE60E0A24), center = Offset(size.width / 2f, size.height * 0.42f), radius = size.height * 0.62f))
-        }
-        if (cleared || stars > 0) Canvas(Modifier.fillMaxSize()) {
-            for (c in confetti) {
-                val y = ((c[1] + t * c[2]) % 1.3f) * size.height
-                val x = (c[0] + 0.03f * sin(t * 2f + c[3])) * size.width
-                val col = cols[c[4].toInt()]
-                val hgt = 10f * (0.25f + 0.75f * abs(cos(t * 4f + c[3] * 3f)))      // le papier tourne sur lui-même en tombant
-                rotate(t * 200f + c[3] * 57f, Offset(x, y)) { drawRoundRect(col, topLeft = Offset(x - 9f, y - hgt / 2f), size = Size(18f, hgt), cornerRadius = CornerRadius(3f, 3f)) }
-            }
-        }
-        Column(Modifier.fillMaxSize().padding(horizontal = if (podium) 14.dp else 28.dp, vertical = if (podium) 12.dp else 24.dp), horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.Center) {
-            if (!podium) Spacer(Modifier.weight(0.5f))
-            // Course à positions : la PLACE en très gros (or, argent, bronze) ; sinon le titre habituel
-            if (timeText != null) {
-                // contre-la-montre : le TEMPS en très gros, à la couleur de la médaille
-                Text(timeText, color = if (stars > 0) MEDAL_COLORS[stars - 1] else Color.White, fontWeight = FontWeight.Black, fontStyle = FontStyle.Italic, fontSize = 60.sp, lineHeight = 64.sp,
-                    modifier = Modifier.scale(1f + 0.6f * (1f - (t / 0.3f).coerceIn(0f, 1f))), style = androidx.compose.ui.text.TextStyle(fontFamily = VROUM_FONT, shadow = androidx.compose.ui.graphics.Shadow(Color(0xAA000000), Offset(0f, 5f), 12f)))
-            } else if (place > 0) {
-                val (num, suf) = vroumOrdinal(place, vroumLang())
-                val pop = 1f + 0.6f * (1f - (t / 0.3f).coerceIn(0f, 1f))
-                val sh = androidx.compose.ui.graphics.Shadow(Color(0xAA000000), Offset(0f, 5f), 12f)
-                Row(Modifier.padding(top = if (podium) 6.dp else 0.dp).scale(pop), verticalAlignment = Alignment.Bottom) {
-                    Text(num, color = placeColor(place), fontWeight = FontWeight.Black, fontStyle = FontStyle.Italic, fontSize = 68.sp, lineHeight = 72.sp, style = androidx.compose.ui.text.TextStyle(fontFamily = VROUM_FONT, shadow = sh))
-                    Text(suf, color = placeColor(place), fontWeight = FontWeight.Black, fontStyle = FontStyle.Italic, fontSize = 30.sp, modifier = Modifier.padding(bottom = 14.dp), style = androidx.compose.ui.text.TextStyle(fontFamily = VROUM_FONT, shadow = sh))
-                }
-            } else
-            Text(stringResource(if (cleared) R.string.vroum_stage_clear else if (timeUp) R.string.gz_time_up else R.string.vroum_out_of_fuel),
-                color = Color.White, fontWeight = FontWeight.ExtraBold, fontSize = 26.sp, textAlign = TextAlign.Center, lineHeight = 30.sp,
-                style = androidx.compose.ui.text.TextStyle(fontFamily = VROUM_FONT, shadow = androidx.compose.ui.graphics.Shadow(Color(0x66000000), Offset(0f, 4f), 10f)),
-                modifier = Modifier.fillMaxWidth(0.9f))
-            if (podium) ResultStars(stars, t, Modifier.fillMaxWidth().height(46.dp))
-            else { Spacer(Modifier.height(10.dp))
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                for (i in 0 until 3) {
-                    val on = i < stars && t > 0.4f + i * 0.35f
-                    val pop = if (on) (1f + 0.5f * (1f - ((t - (0.4f + i * 0.35f)) / 0.25f).coerceIn(0f, 1f))) else 1f
-                    Text("★", color = if (on) V_GOLD else Color.White.copy(alpha = 0.28f), fontSize = (if (i == 1) 54 else 42).sp, modifier = Modifier.scale(pop).padding(horizontal = 4.dp),
-                        style = androidx.compose.ui.text.TextStyle(fontFamily = VROUM_FONT, shadow = androidx.compose.ui.graphics.Shadow(Color(0x55000000), Offset(0f, 3f), 6f)))
-                }
-            } }
-            // championnat : rappel de la coupe et du numéro de la course
-            if (cupLine != null) Box(Modifier.padding(top = 6.dp).clip(RoundedCornerShape(14.dp)).background(Color(0xAA000000)).padding(horizontal = 14.dp, vertical = 4.dp)) {
-                FitText(cupLine, 15f, color = V_GOLD, weight = FontWeight.Black, italic = true)
-            }
-            if (podium) {
-                // (la scène prend toute la hauteur qui reste, sans dépasser sa taille de confort)
-                Podium(spr, results, t, Modifier.weight(1f, fill = false).padding(top = 4.dp, bottom = 6.dp).fillMaxWidth().height(236.dp))
-            } else if (cleared && frontImg != null) {
-                // PHOTO FINISH : un polaroïd qui claque à l'écran, le bolide vu de face sous le damier d'arrivée
-                val pop = 1f + 0.4f * (1f - (t / 0.30f).coerceIn(0f, 1f))
-                Box(Modifier.padding(top = 8.dp, bottom = 16.dp).fillMaxWidth(0.60f).scale(pop).graphicsLayer { rotationZ = -4f + sin(t * 1.3f) * 1.2f }
-                    .shadow(16.dp, RoundedCornerShape(10.dp), clip = false).clip(RoundedCornerShape(10.dp)).background(Color.White)
-                    .padding(start = 9.dp, end = 9.dp, top = 9.dp, bottom = 5.dp)) {
-                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                        Box(Modifier.fillMaxWidth().aspectRatio(1.12f).clip(RoundedCornerShape(4.dp)).background(Color(0xFF6B5B95))) {
-                            (bg ?: spr.village)?.let { Image(painter = BitmapPainter(it), contentDescription = null, modifier = Modifier.fillMaxSize(), contentScale = ContentScale.Crop) }
-                            Box(Modifier.fillMaxSize().background(Brush.verticalGradient(0.5f to Color.Transparent, 1f to Color(0x99000000))))
-                            Canvas(Modifier.fillMaxWidth().height(16.dp)) {
-                                val c = size.height / 2f; var x = 0f; var i = 0
-                                while (x < size.width) { for (r in 0..1) drawRect(if ((i + r) % 2 == 0) Color.White else Color(0xFF1B1B1B), Offset(x, r * c), Size(c, c)); x += c; i++ }
-                            }
-                            Image(painter = BitmapPainter(frontImg), contentDescription = null, contentScale = ContentScale.Fit,
-                                modifier = Modifier.align(Alignment.BottomCenter).fillMaxWidth(0.74f).aspectRatio(1f).offset(y = (4f - abs(sin(t * 4f)) * 6f).dp))
-                        }
-                        Text("PHOTO FINISH", color = V_INK, fontWeight = FontWeight.Black, fontStyle = androidx.compose.ui.text.font.FontStyle.Italic, fontSize = 15.sp,
-                            letterSpacing = 2.sp, maxLines = 1, modifier = Modifier.padding(top = 4.dp))
-                    }
-                }
-            } else vehicleImg?.let {
-                val bob = abs(sin(t * 4f)) * 8f
-                Image(painter = BitmapPainter(it), contentDescription = null, modifier = Modifier.size(104.dp).padding(top = bob.dp), contentScale = ContentScale.Fit)
-            }
-            if (!podium) Spacer(Modifier.height(6.dp))
-            // carte de score « verre » : une seule colonne, tout centré, largeur fixe
-            if (place > 0 && standings == null) Box(Modifier.padding(bottom = 8.dp).clip(RoundedCornerShape(18.dp)).background(Color(0xAA120C2E)).padding(horizontal = 16.dp, vertical = 8.dp)) { MissionList(themeIdx, fresh = fresh, t = t) }
-            if (standings != null) StandingsCard(spr, standings, t, Modifier.padding(bottom = 10.dp).fillMaxWidth(if (podium) 0.94f else 0.9f))
-            else Box(Modifier.fillMaxWidth(0.82f).shadow(12.dp, RoundedCornerShape(28.dp), clip = false).clip(RoundedCornerShape(28.dp))
-                .background(Brush.verticalGradient(listOf(Color(0xF7FFFFFF), Color(0xE6F4F1FF)))).padding(horizontal = 22.dp, vertical = if (place > 0) 8.dp else 16.dp)) {
-                Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
-                    Text("$shownScore", color = V_INK, fontWeight = FontWeight.ExtraBold, fontSize = (if (place > 0) 34 else 44).sp, lineHeight = (if (place > 0) 36 else 46).sp)
-                    FitText(stringResource(R.string.vroum_distance, dist) + (if (takedowns > 0) "   ·   " + stringResource(R.string.vroum_res_takedowns, takedowns) else ""),
-                        15f, color = V_INK.copy(alpha = 0.65f), weight = FontWeight.Bold)
-                    if (record && t > 1.5f) Box(Modifier.padding(top = 8.dp).clip(RoundedCornerShape(14.dp)).background(Brush.horizontalGradient(listOf(V_PINK, V_ORANGE))).padding(horizontal = 14.dp, vertical = 5.dp)) {
-                        Text(stringResource(R.string.new_high_score), color = Color.White, fontWeight = FontWeight.ExtraBold, fontSize = 13.sp, maxLines = 1)
-                    } else if (best > 0) Row(Modifier.padding(top = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-                        VIcon(VIc.TROPHY, 15.dp, Color(0xFFD08A00)); Text(" $best", color = V_INK.copy(alpha = 0.55f), fontWeight = FontWeight.Bold, fontSize = 13.sp)
-                    }
-                }
-            }
-            if (podium) Spacer(Modifier.height(if (standings != null) 2.dp else 8.dp)) else Spacer(Modifier.weight(1f))
-            // actions : un bouton principal plein, deux boutons « verre » de même taille dessous (texte sur une ligne)
-            if (nextLabel != null) {
-                // championnat : un seul bouton, on enchaîne (course suivante, puis bilan de la coupe)
-                Box(Modifier.fillMaxWidth(0.82f)) { PillButton(nextLabel, listOf(V_PINK, V_ORANGE), wide = true, trail = VIc.RIGHT, onClick = onReplay) }
-                Spacer(Modifier.height(if (podium) 6.dp else if (standings != null) 12.dp else 58.dp))
-            } else {
-            Box(Modifier.fillMaxWidth(0.82f)) { PillButton(stringResource(R.string.replay), listOf(V_GREEN, V_TEAL), wide = true, icon = VIc.REPLAY, onClick = onReplay) }
-            Spacer(Modifier.height(10.dp))
-            Row(Modifier.fillMaxWidth(0.82f), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                GlassButton(stringResource(R.string.vroum_route), Modifier.weight(1f), icon = VIc.MAP, onClick = onOther)
-                GlassButton(stringResource(R.string.vroum_vehicle), Modifier.weight(1f), icon = VIc.WHEEL, onClick = onVehicle)
-            }
-            }
-            Spacer(Modifier.height(6.dp))
-        }
-        if (standings != null && fresh.isNotEmpty() && t > 1.2f) Row(Modifier.align(Alignment.TopStart).padding(top = 12.dp, start = 12.dp).scale(1f + 0.4f * (1f - ((t - 1.2f) / 0.3f).coerceIn(0f, 1f)))
-            .clip(RoundedCornerShape(14.dp)).background(Color(0xCC120C2E)).padding(horizontal = 9.dp, vertical = 5.dp), verticalAlignment = Alignment.CenterVertically) {
-            VIcon(VIc.CHECK, 18.dp)
-            Text(" ×${fresh.size}", color = Color.White, fontWeight = FontWeight.Black, fontSize = 15.sp, style = androidx.compose.ui.text.TextStyle(fontFamily = VROUM_FONT))
-        }
-        // champion de la coupe battu : trophée et prime
-        if (bossBeaten && t > 1.5f) Row(Modifier.align(Alignment.TopStart).padding(top = 50.dp, start = 12.dp).scale(1f + 0.4f * (1f - ((t - 1.5f) / 0.3f).coerceIn(0f, 1f)))
-            .clip(RoundedCornerShape(14.dp)).background(Brush.horizontalGradient(listOf(V_PINK, V_ORANGE))).padding(horizontal = 9.dp, vertical = 5.dp), verticalAlignment = Alignment.CenterVertically) {
-            VIcon(VIc.TROPHY, 18.dp, Color.White)
-            Text(" +80", color = Color.White, fontWeight = FontWeight.Black, fontSize = 15.sp, style = androidx.compose.ui.text.TextStyle(fontFamily = VROUM_FONT))
-        }
-        // porte-monnaie : les pièces de la course roulent dans le total ; un nouveau rang de pilote s'annonce dessous
-        if (coins > 0) Column(Modifier.align(Alignment.TopEnd).padding(top = 12.dp, end = 12.dp), horizontalAlignment = Alignment.End) {
-            val k = ((t - 0.9f) / 0.9f).coerceIn(0f, 1f)
-            CoinChip(wallet - coins + (coins * k).toInt())
-            Text("+$coins", color = V_GOLD, fontWeight = FontWeight.Black, fontStyle = FontStyle.Italic, fontSize = 15.sp, modifier = Modifier.padding(end = 6.dp).alpha(1f - ((t - 2.4f) / 0.5f).coerceIn(0f, 1f)),
-                style = androidx.compose.ui.text.TextStyle(fontFamily = VROUM_FONT, shadow = androidx.compose.ui.graphics.Shadow(Color(0xAA000000), Offset(0f, 2f), 4f)))
-            if (rankUp >= 0 && t > 1.6f) Row(Modifier.scale(1f + 0.4f * (1f - ((t - 1.6f) / 0.3f).coerceIn(0f, 1f))).clip(RoundedCornerShape(12.dp)).background(VROUM_RANK_COLORS[rankUp]).padding(horizontal = 8.dp, vertical = 3.dp),
-                verticalAlignment = Alignment.CenterVertically) {
-                VIcon(VIc.STAR, 13.dp, Color.White)
-                Text(" " + stringResource(VROUM_RANK_NAMES[rankUp]), color = Color.White, fontWeight = FontWeight.Black, fontSize = 13.sp, maxLines = 1, style = androidx.compose.ui.text.TextStyle(fontFamily = VROUM_FONT))
-            }
-        }
-        if (cleared && frontImg != null && place == 0 && t < 0.45f) Box(Modifier.fillMaxSize().background(Color.White.copy(alpha = 0.9f * (1f - t / 0.45f))))
-    }
-}
-
-@Composable
-private fun Illustration(img: ImageBitmap?) {
-    if (img != null) {
-        Image(painter = BitmapPainter(img), contentDescription = null, modifier = Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
-        Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color(0x33000000), Color(0x99000000)))))
-    }
-}
-
 /** Écran 1 : choix du bolide — tout tient sur un écran (5 rangées de 2 cartes). */
 /** Tutoriel de la toute première partie : 3 bulles qui avancent avec les gestes de l'enfant. */
 @Composable
@@ -1035,27 +813,12 @@ private fun DuelScreen(themeIdx: Int, vehicle: Int, vehicle2: Int, spr: VSprites
             val onReplay: () -> Unit = { SoundEngine.playVroumUi(); winner = 0; runToken++ }
             val onRoute: () -> Unit = { SoundEngine.playVroumUi(); onBack() }
             if (landscape) Box(Modifier.fillMaxSize().background(Color(0xB3000000)), contentAlignment = Alignment.Center) {
-                DuelWinPanel(winner, onReplay, onRoute)
+                VroumDuelEnd(winner, onReplay, onRoute)
             } else Column(Modifier.fillMaxSize().background(Color(0xB3000000))) {
                 // résultat en double, chaque joueur le lit à l'endroit de son côté
-                Box(Modifier.weight(1f).fillMaxWidth().graphicsLayer { rotationZ = 180f }, contentAlignment = Alignment.Center) { DuelWinPanel(winner, onReplay, onRoute) }
-                Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) { DuelWinPanel(winner, onReplay, onRoute) }
+                Box(Modifier.weight(1f).fillMaxWidth().graphicsLayer { rotationZ = 180f }, contentAlignment = Alignment.Center) { VroumDuelEnd(winner, onReplay, onRoute) }
+                Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) { VroumDuelEnd(winner, onReplay, onRoute) }
             }
-        }
-    }
-}
-
-/** Résultat du duel : trophée, vainqueur, Rejouer / Route. */
-@Composable
-private fun DuelWinPanel(winner: Int, onReplay: () -> Unit, onRoute: () -> Unit) {
-    Column(horizontalAlignment = Alignment.CenterHorizontally) {
-        VIcon(VIc.TROPHY, 76.dp)
-        Text(stringResource(R.string.vroum_duel_wins, winner), color = V_GOLD, fontWeight = FontWeight.ExtraBold, fontSize = 28.sp, textAlign = TextAlign.Center,
-            style = androidx.compose.ui.text.TextStyle(fontFamily = VROUM_FONT, shadow = androidx.compose.ui.graphics.Shadow(Color(0xAA000000), Offset(0f, 2f), 8f)))
-        Spacer(Modifier.height(18.dp))
-        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            GlassButton(stringResource(R.string.replay), icon = VIc.REPLAY, onClick = onReplay)
-            GlassButton(stringResource(R.string.vroum_route), icon = VIc.MAP, onClick = onRoute)
         }
     }
 }

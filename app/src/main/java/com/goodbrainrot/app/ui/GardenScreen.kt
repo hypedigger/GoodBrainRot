@@ -111,8 +111,8 @@ private fun today(): String = SimpleDateFormat("yyyy-MM-dd", Locale.US).format(D
 private fun dayNumber(): Int = (System.currentTimeMillis() / 86_400_000L).toInt()
 
 /** Taille (dp) du jardinier sur l'écran de fin du Rush. */
-private const val RUSH_PORTRAIT_W = 124f
-private const val RUSH_PORTRAIT_H = 150f
+private const val RUSH_PORTRAIT_W = 150f
+private const val RUSH_PORTRAIT_H = 181.5f
 
 @Composable
 fun GardenScreen(onBack: () -> Unit) {
@@ -139,7 +139,7 @@ fun GardenScreen(onBack: () -> Unit) {
     val game = remember(runToken) {
         if (phase == GPhase.PLAY) GardenGame(mode, tool, dayNumber(), labels, easy = mode == GMode.SLICE && sliceEasy).also { g ->
             // Rush : taille (pixels) du jardinier que l'écran de fin affichera (la scène 3D le prépare à la fin de la partie)
-            val k = minOf(density, 400f / RUSH_PORTRAIT_W)
+            val k = minOf(density, 450f / RUSH_PORTRAIT_W)
             g.portraitW = (RUSH_PORTRAIT_W * k).toInt(); g.portraitH = (RUSH_PORTRAIT_H * k).toInt()
         } else null
     }
@@ -248,107 +248,32 @@ fun GardenScreen(onBack: () -> Unit) {
             GPhase.MENU -> MenuScreen(art, onBack = onBack, onWorkshop = { Sfx.play("gz_tick"); phase = GPhase.WORKSHOP },
                 onPlay = { m, easy -> Sfx.play("gz_tick"); mode = m; sliceEasy = easy; phase = GPhase.PLAY; runToken++ })
             GPhase.WORKSHOP -> WorkshopScreen(art, onBack = { phase = GPhase.MENU })
-            GPhase.PLAY -> {
+            // PLAY et RESULT partagent la même vue 3D : à la fin de la partie le jardin continue de vivre derrière l'écran de fin
+            GPhase.PLAY, GPhase.RESULT -> {
                 val g = game
                 if (g != null && glView != null) {
-                    AndroidView(factory = { glView.also { it.onResume() } }, modifier = Modifier.fillMaxSize())
-                    SwipeLayer(g, glView, tick)
-                    // le Rush et la Tranche ont leur interface à eux : HUD dessiné (GardenRushUi.kt, GardenSliceUi.kt)
-                    when (g.mode) {
-                        GMode.RUSH -> { FloatingTexts(g, tick); RushOverlay(g) { m -> Sfx.play("gz_coin", 0.65f, (0.9f + m * 0.07f).coerceAtMost(1.5f)) } }
-                        GMode.SLICE -> SliceOverlay(g)
-                        else -> TopiaryOverlay(g)
+                    // (clé : « Rejouer » crée une nouvelle vue 3D, la précédente doit quitter l'écran)
+                    androidx.compose.runtime.key(glView) { AndroidView(factory = { glView.also { it.onResume() } }, modifier = Modifier.fillMaxSize()) }
+                    if (phase == GPhase.PLAY) {
+                        SwipeLayer(g, glView, tick)
+                        // le Rush et la Tranche ont leur interface à eux : HUD dessiné (GardenRushUi.kt, GardenSliceUi.kt)
+                        when (g.mode) {
+                            GMode.RUSH -> { FloatingTexts(g, tick); RushOverlay(g) { m -> Sfx.play("gz_coin", 0.65f, (0.9f + m * 0.07f).coerceAtMost(1.5f)) } }
+                            GMode.SLICE -> SliceOverlay(g)
+                            else -> TopiaryOverlay(g)
+                        }
                     }
                 }
-                BackButton(onBack = { phase = GPhase.MENU }, modifier = Modifier.align(Alignment.TopStart))
-            }
-            GPhase.RESULT -> {
-                Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color(0xFF2E5A3A), Color(0xFF1B3A26)))))
-                BoxWithConstraints(Modifier.fillMaxSize()) {
-                    val g = game
-                    // paysage sur téléphone : trois colonnes côte à côte, tout tient sans défiler (empilé, « Acheter » sortait de l'écran)
-                    val wide = maxWidth > maxHeight && maxHeight < 500.dp
-                    val summary: @Composable () -> Unit = {
-                        Text(stringResource(if (game?.mode == GMode.SLICE && game.lives <= 0 && !game.easy) R.string.gz_no_lives else R.string.gz_time_up), color = Color.White, fontWeight = FontWeight.ExtraBold, fontSize = 30.sp, lineHeight = 34.sp, textAlign = TextAlign.Center)
-                        if (g?.mode == GMode.ZEN) Text(stringResource(R.string.gz_bushes) + " ${g.bushesDone}  ·  " + stringResource(R.string.gz_precision) + " ${g.avgPrecision} %", color = G_LEAF, fontWeight = FontWeight.Bold, fontSize = 18.sp, textAlign = TextAlign.Center, modifier = Modifier.padding(top = 8.dp))
-                        Text("${controller.score}", color = G_GOLD, fontWeight = FontWeight.ExtraBold, fontSize = 48.sp)
-                        Text(stringResource(R.string.gz_earned, earned), color = Color.White, fontWeight = FontWeight.Bold, fontSize = 22.sp, textAlign = TextAlign.Center)
-                        if (dailyBonus) Text(stringResource(R.string.gz_daily_bonus), color = G_GOLD, fontWeight = FontWeight.Bold, fontSize = 16.sp, textAlign = TextAlign.Center)
-                    }
-                    // Rush : le jardinier du jeu (le même personnage 3D) fête le score à côté du résultat
-                    // (à côté et non au-dessus : le bouton Rejouer reste à l'écran)
-                    val header: @Composable () -> Unit = {
-                        if (g?.mode == GMode.RUSH) Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center) {
-                            RushResultGardener(g, modifier = Modifier.size(RUSH_PORTRAIT_W.dp, RUSH_PORTRAIT_H.dp))
-                            Column(Modifier.padding(start = 6.dp).weight(1f, fill = false), horizontalAlignment = Alignment.CenterHorizontally) { summary() }
-                        } else summary()
-                    }
-                    val scores: @Composable () -> Unit = {
-                        Text(stringResource(R.string.high_scores), color = Color.White.copy(alpha = 0.8f), fontSize = 14.sp)
-                        HighScores.top(gameKey).take(5).forEachIndexed { i, e -> Text("${i + 1}.  ${e.name}  ${e.score}", color = Color.White, fontSize = 15.sp) }
-                    }
-                    // gros bouton Rejouer pleine largeur, puis Retour en dessous (côte à côte, ils débordaient en russe / espagnol à 360 dp)
-                    val buttons: @Composable () -> Unit = {
-                        GButton(stringResource(R.string.replay), listOf(G_GREEN, Color(0xFF2E8B57)), modifier = Modifier.fillMaxWidth()) { phase = GPhase.PLAY; runToken++ }
-                        Spacer(Modifier.height(10.dp))
-                        GButton(stringResource(R.string.back), listOf(Color(0xFF7FA8C9), Color(0xFF4F7BA3))) { phase = GPhase.MENU }
-                    }
-                    if (wide) Row(Modifier.fillMaxSize().padding(horizontal = 24.dp, vertical = 10.dp), horizontalArrangement = Arrangement.spacedBy(18.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Column(Modifier.weight(1.1f).fillMaxHeight().verticalScroll(rememberScrollState()), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) { header() }
-                        Column(Modifier.weight(1f).fillMaxHeight().verticalScroll(rememberScrollState()), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
-                            ShopOffer(onWorkshop = { phase = GPhase.WORKSHOP })
-                        }
-                        Column(Modifier.weight(0.9f).fillMaxHeight().verticalScroll(rememberScrollState()), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
-                            scores()
-                            Spacer(Modifier.height(14.dp))
-                            buttons()
-                        }
-                    } else Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 24.dp, vertical = 16.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
-                        header()
-                        Spacer(Modifier.height(12.dp))
-                        ShopOffer(onWorkshop = { phase = GPhase.WORKSHOP })
-                        Spacer(Modifier.height(12.dp))
-                        scores()
-                        Spacer(Modifier.height(16.dp))
-                        buttons()
-                    }
-                }
+                if (phase == GPhase.PLAY) BackButton(onBack = { phase = GPhase.MENU }, modifier = Modifier.align(Alignment.TopStart))
+                // écran de fin (GardenResultUi.kt) : une scène par mode, posée sur le jardin
+                else GardenResult(g, mode, controller.score, earned, dailyBonus, controller.isNewTopScore, gameKey,
+                    onReplay = { phase = GPhase.PLAY; runToken++ }, onBack = { phase = GPhase.MENU }, onWorkshop = { phase = GPhase.WORKSHOP })
             }
         }
     }
 }
 
 // ---------------------------------------------------------------------------
-
-/** Après une partie : si un outil de la filière suivante est abordable, on le propose directement (+ raccourci atelier). */
-@Composable
-private fun ShopOffer(onWorkshop: () -> Unit) {
-    val coins by Settings.gardenCoins
-    val manual by Settings.gardenManualTier
-    val electric by Settings.gardenElectricTier
-    val candidates = listOfNotNull(TOOLS.firstOrNull { !it.electric && it.tier == manual + 1 }, TOOLS.firstOrNull { it.electric && it.tier == electric + 1 })
-    val offer = candidates.filter { it.cost <= coins }.minByOrNull { it.cost } ?: candidates.minByOrNull { it.cost }
-    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(22.dp)).background(Color(0x33FFFFFF)).padding(14.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-        Row(verticalAlignment = Alignment.CenterVertically) { Text("🧰", fontSize = 22.sp); Spacer(Modifier.width(8.dp)); Chip("🪙 $coins", G_GOLD) }
-        if (offer != null) {
-            Text(stringResource(R.string.gz_new_tool), color = Color.White.copy(alpha = 0.85f), fontSize = 13.sp, modifier = Modifier.padding(top = 8.dp))
-            Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 6.dp)) {
-                Box(Modifier.size(40.dp).clip(CircleShape).background(Color(offer.r, offer.g, offer.b)), contentAlignment = Alignment.Center) { Text(if (offer.electric) "⚡" else "✂", color = Color.White, fontWeight = FontWeight.ExtraBold, fontSize = 18.sp) }
-                Spacer(Modifier.width(10.dp))
-                Text(stringResource(offer.nameRes), color = Color.White, fontWeight = FontWeight.ExtraBold, fontSize = 18.sp)
-            }
-            // l'un sous l'autre : côte à côte, « Acheter 🪙 1800 » + « Atelier » dépassaient la carte à 360 dp
-            Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(top = 10.dp)) {
-                GButton(stringResource(R.string.gz_buy) + "  🪙 ${offer.cost}", listOf(G_GOLD, Color(0xFFFF9F1C)), enabled = coins >= offer.cost) {
-                    Settings.setGardenCoins(coins - offer.cost)
-                    if (offer.electric) Settings.setGardenElectricTier(offer.tier) else Settings.setGardenManualTier(offer.tier)
-                    Settings.setGardenActiveTool(offer.id); Sfx.play("gz_buy")
-                }
-                GButton(stringResource(R.string.gz_workshop), listOf(Color(0xFF8D6E63), Color(0xFF5D4037)), compact = true, onClick = onWorkshop)
-            }
-        } else GButton(stringResource(R.string.gz_workshop), listOf(Color(0xFF8D6E63), Color(0xFF5D4037)), onClick = onWorkshop)
-    }
-}
 
 /** Textes flottants du monde 3D (+10, COMBO, Parfait !) projetés à l'écran par le renderer. */
 @Composable

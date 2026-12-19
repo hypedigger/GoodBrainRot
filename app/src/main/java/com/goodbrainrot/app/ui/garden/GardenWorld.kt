@@ -157,6 +157,8 @@ internal class GardenGame(val mode: GMode, val tool: GTool, val seedDay: Int, va
     @Volatile var rushDangerSx = 0f; @Volatile var rushDangerSy = 0f
     /** Rush : secondes écoulées depuis la fin de la partie (le décor continue de vivre pendant la célébration). */
     @Volatile var overT = 0f
+    /** Vrai dès que l'écran de fin est affiché par-dessus le jardin (Rush : son jardinier remplace celui de la scène). */
+    @Volatile var resultOn = false
     // topiaire
     /** Topiaire -> interface : [type, x écran, y écran, valeur, extra] (voir TopiaryScene.UI_*). */
     val zenUi = ConcurrentLinkedQueue<FloatArray>()

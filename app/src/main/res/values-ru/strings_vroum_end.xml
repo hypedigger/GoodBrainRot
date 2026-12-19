@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Vroum: end-of-race and end-of-cup screens (kind subtitles, victory banner) -->
+    <string name="vroum_end_great">Отличная гонка!</string>
+    <string name="vroum_end_close">Почти! Ещё раз?</string>
+    <string name="vroum_end_finished">Гонка пройдена!</string>
+    <string name="vroum_end_podium">На пьедестале!</string>
+    <string name="vroum_end_victory">ПОБЕДА!</string>
+    <string name="vroum_end_cup_done">Кубок пройден, молодец!</string>
+    <string name="vroum_end_lap">Супер-заезд!</string>
+</resources>
