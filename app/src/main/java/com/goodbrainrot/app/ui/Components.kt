@@ -44,6 +44,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.style.TextAlign
 import com.goodbrainrot.app.Settings
 import com.goodbrainrot.app.data.Animal
+import com.goodbrainrot.app.data.ContentCategory
 import com.goodbrainrot.app.data.ContentItem
 import com.goodbrainrot.app.data.loadAnimalImage
 import com.goodbrainrot.app.data.loadContentImage
@@ -104,13 +105,15 @@ fun AnimalVisual(animal: Animal, modifier: Modifier = Modifier, emojiSize: Int =
 }
 
 /**
- * Visuel d'un item de contenu (animal/véhicule/dino) : image d'asset si présente,
+ * Visuel d'un item de contenu (animal/véhicule/dino/fleur) : image d'asset si présente,
  * sinon dessin vectoriel, sinon emoji, sinon le nom en texte.
+ * Les fleurs n'ont ni dessin ni emoji : toujours en photo, même quand l'option « photos » est coupée
+ * (sinon la case afficherait le nom, c'est-à-dire la réponse).
  */
 @Composable
 fun ContentVisual(item: ContentItem, modifier: Modifier = Modifier, emojiSize: Int = 56, photoScale: ContentScale = ContentScale.Fit) {
     val context = LocalContext.current
-    val usePhotos = Settings.useContentPhotos.value
+    val usePhotos = Settings.useContentPhotos.value || item.folder == ContentCategory.FLOWER.folder
     val bitmap = remember(item.key, item.folder, usePhotos) {
         if (usePhotos) loadContentImage(context, item.folder, item.key) else null
     }

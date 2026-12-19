@@ -99,6 +99,7 @@
     <string name="activity_mpc_electro">Pad Electro</string>
     <string name="activity_guess_vehicle">Indovina il veicolo</string>
     <string name="activity_guess_dino">Indovina il dinosauro</string>
+    <string name="activity_guess_flower">Indovina il fiore</string>
     <string name="activity_guess_mixed">Tutto mischiato</string>
 
     <string name="hub_music">Musica</string>

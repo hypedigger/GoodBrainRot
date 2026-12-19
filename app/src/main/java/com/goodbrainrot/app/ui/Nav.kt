@@ -50,6 +50,7 @@ object Routes {
     const val QUIZ_IMG_ANIMAL = "quiz_img_animal"
     const val QUIZ_IMG_VEHICLE = "quiz_img_vehicle"
     const val QUIZ_IMG_DINO = "quiz_img_dino"
+    const val QUIZ_IMG_FLOWER = "quiz_img_flower"
     const val QUIZ_IMG_MIXED = "quiz_img_mixed"
     const val QUIZ_MAMA = "quiz_mama"
     const val QUIZ_FLAG = "quiz_flag"
@@ -165,6 +166,7 @@ fun AppNavHost() {
         composable(Routes.QUIZ_IMG_ANIMAL) { QuizScreen(type = QuizType.IMG_ANIMAL, onBack = back) }
         composable(Routes.QUIZ_IMG_VEHICLE) { QuizScreen(type = QuizType.IMG_VEHICLE, onBack = back) }
         composable(Routes.QUIZ_IMG_DINO) { QuizScreen(type = QuizType.IMG_DINO, onBack = back) }
+        composable(Routes.QUIZ_IMG_FLOWER) { QuizScreen(type = QuizType.IMG_FLOWER, onBack = back) }
         composable(Routes.QUIZ_IMG_MIXED) { QuizScreen(type = QuizType.IMG_MIXED, onBack = back) }
         composable(Routes.QUIZ_MAMA) { QuizScreen(type = QuizType.MAMA, onBack = back) }
         composable(Routes.QUIZ_FLAG) { QuizScreen(type = QuizType.FLAG, onBack = back) }

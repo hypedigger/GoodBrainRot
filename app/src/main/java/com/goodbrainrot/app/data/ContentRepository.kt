@@ -5,7 +5,7 @@ import com.goodbrainrot.app.audio.Tts
 import org.json.JSONArray
 
 /**
- * Un élément de contenu visuel (animal, véhicule, dinosaure) pour les quiz image.
+ * Un élément de contenu visuel (animal, véhicule, dinosaure, fleur) pour les quiz image.
  * Le nom vient soit de [names] (5 langues, vérifié à la main dans le JSON),
  * soit de [nameKey] (ressource string, pour le contenu de base).
  * [rank] : ordre établi à la main, du plus familier (1) au plus exotique.
@@ -41,7 +41,8 @@ data class ContentItem(
 enum class ContentCategory(val folder: String, val jsonFile: String) {
     ANIMAL("animals", "content/animals.json"),
     VEHICLE("vehicles", "content/vehicles.json"),
-    DINO("dinos", "content/dinos.json")
+    DINO("dinos", "content/dinos.json"),
+    FLOWER("flowers", "content/flowers.json")
 }
 
 /**

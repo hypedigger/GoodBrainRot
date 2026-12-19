@@ -197,8 +197,38 @@ private val FLAG_LOOKALIKES = listOf(
     setOf("fl_jo", "fl_ps")    // Jordanie / Palestine
 )
 
-private fun flagLookalikes(id: String): Set<String> =
-    FLAG_LOOKALIKES.filter { id in it }.flatten().toSet() - id
+/**
+ * Fleurs qu'un enfant confond facilement (même forme, même couleur sur la photo) : jamais ensemble dans une
+ * même question, ni dans « Devine la fleur » ni dans « Tout mélangé ».
+ */
+private val FLOWER_LOOKALIKES = listOf(
+    setOf("oxeye_daisy", "daisy"),                        // marguerite / pâquerette
+    setOf("rose", "peony", "camellia", "carnation"),      // fleurs rondes à pétales serrés
+    setOf("pansy", "violet"),                             // pensée / violette
+    setOf("lily", "amaryllis", "hibiscus"),               // grandes trompettes
+    setOf("camellia", "hibiscus"),                        // grandes fleurs roses sur feuillage sombre
+    setOf("lilac", "wisteria", "rhododendron"),           // grappes mauves
+    setOf("hydrangea", "rhododendron"),                   // grosses boules de fleurs
+    setOf("lavender", "heather"),                         // petits épis violets
+    setOf("lupin", "foxglove", "hyacinth", "snapdragon"), // épis dressés
+    setOf("lily_of_the_valley", "snowdrop"),              // clochettes blanches penchées
+    setOf("dahlia", "chrysanthemum"),                     // pompons
+    setOf("cyclamen", "fuchsia"),                         // pétales retroussés roses
+    setOf("geranium", "begonia"),                         // fleurs de balcon rouges
+    setOf("dandelion", "marigold", "buttercup", "primrose"), // petites fleurs jaunes / orangées
+    setOf("daffodil", "primrose"),                        // jaunes de printemps
+    setOf("crocus", "tulip", "magnolia"),                 // coupes dressées
+    setOf("gerbera", "marigold", "oxeye_daisy")           // marguerites colorées
+)
+
+private fun lookalikesOf(type: QuizType, id: String): Set<String> {
+    val groups = when (type) {
+        QuizType.FLAG -> FLAG_LOOKALIKES
+        QuizType.IMG_FLOWER, QuizType.IMG_MIXED -> FLOWER_LOOKALIKES
+        else -> return emptySet()
+    }
+    return groups.filter { id in it }.flatten().toSet() - id
+}
 
 /** Petits des paires maman/bébé : key d'animal -> nom localisé du bébé. */
 private val BABY_NAME_RES: Map<String, Int> = mapOf(
@@ -239,12 +269,13 @@ private fun buildPool(context: android.content.Context, type: QuizType): List<Qu
             QuizItem("sh_$kind", context.getString(nameRes),
                 QuizDisplay.ShapeIcon(kind, ShapeCandy[index % ShapeCandy.size]))
         }
-        QuizType.IMG_ANIMAL, QuizType.IMG_VEHICLE, QuizType.IMG_DINO, QuizType.IMG_MIXED -> {
+        QuizType.IMG_ANIMAL, QuizType.IMG_VEHICLE, QuizType.IMG_DINO, QuizType.IMG_FLOWER, QuizType.IMG_MIXED -> {
             val categories = when (type) {
                 QuizType.IMG_ANIMAL -> listOf(ContentCategory.ANIMAL)
                 QuizType.IMG_VEHICLE -> listOf(ContentCategory.VEHICLE)
                 QuizType.IMG_DINO -> listOf(ContentCategory.DINO)
-                else -> listOf(ContentCategory.ANIMAL, ContentCategory.VEHICLE, ContentCategory.DINO)
+                QuizType.IMG_FLOWER -> listOf(ContentCategory.FLOWER)
+                else -> listOf(ContentCategory.ANIMAL, ContentCategory.VEHICLE, ContentCategory.DINO, ContentCategory.FLOWER)
             }
             // Trié du plus classique au plus exotique (fenêtre gérée à l'appel)
             ContentRepository.rankedGuessPool(context, categories).map { item ->
@@ -269,7 +300,7 @@ private fun choicesFor(type: QuizType, tier: Int): Int =
     (if (type == QuizType.FLAG) FLAG_TIER_CHOICES else QUIZ_TIER_CHOICES)[(tier - 1).coerceIn(0, 2)]
 
 private fun isImageType(type: QuizType) = type in listOf(
-    QuizType.IMG_ANIMAL, QuizType.IMG_VEHICLE, QuizType.IMG_DINO, QuizType.IMG_MIXED
+    QuizType.IMG_ANIMAL, QuizType.IMG_VEHICLE, QuizType.IMG_DINO, QuizType.IMG_FLOWER, QuizType.IMG_MIXED
 )
 
 /** Catégorie utilisée pour les stats / la maîtrise. */
@@ -277,6 +308,7 @@ private fun categoryKey(type: QuizType): String = when (type) {
     QuizType.IMG_ANIMAL -> "animals"
     QuizType.IMG_VEHICLE -> "vehicles"
     QuizType.IMG_DINO -> "dinos"
+    QuizType.IMG_FLOWER -> "flowers"
     QuizType.IMG_MIXED -> "mixed"
     else -> type.name.lowercase()
 }
@@ -310,18 +342,19 @@ private fun buildRound(
         return candidates.last()
     }
 
-    // Autres propositions, tirées au hasard ; drapeaux : jamais deux sosies dans la même question.
+    // Autres propositions, tirées au hasard ; drapeaux et fleurs : jamais deux sosies dans la même question
+    // (pool trop juste pour les écarter tous : une case de moins plutôt qu'un sosie).
     fun pickOthers(target: QuizItem): List<QuizItem> {
         val shuffled = pool.filter { it.id != target.id }.shuffled()
         val count = (choiceCount - 1).coerceAtLeast(0)
-        if (type != QuizType.FLAG) return shuffled.take(count)
-        val banned = flagLookalikes(target.id).toMutableSet()
+        if (type != QuizType.FLAG && type != QuizType.IMG_FLOWER && type != QuizType.IMG_MIXED) return shuffled.take(count)
+        val banned = lookalikesOf(type, target.id).toMutableSet()
         val picked = ArrayList<QuizItem>()
         for (candidate in shuffled) {
             if (picked.size >= count) break
             if (candidate.id in banned) continue
             picked.add(candidate)
-            banned.addAll(flagLookalikes(candidate.id))
+            banned.addAll(lookalikesOf(type, candidate.id))
         }
         return picked
     }

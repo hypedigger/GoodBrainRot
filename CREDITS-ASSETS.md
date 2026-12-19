@@ -301,6 +301,64 @@ Modern life restorations (paleoart), white margins trimmed.
 | `frog.jpg` | [File:RanaTemporariaLarva2.jpg](https://commons.wikimedia.org/wiki/File:RanaTemporariaLarva2.jpg) | Viridiflavus | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0) |
 | `horse.jpg` | [File:Standingarabianfoalone.jpg](https://commons.wikimedia.org/wiki/File:Standingarabianfoalone.jpg) | Ealdgyth | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0) |
 
+## Flowers (50 images)
+
+Downloaded by `scripts/fetch_flowers.py`: one photo per flower, hand-picked on Wikimedia Commons (Featured and
+Quality images first), cropped around the flower and resized to 560 px.
+
+| Local file | Source | Author | License |
+|---|---|---|---|
+| `amaryllis.jpg` | [File:Amaryllis -- Hippeastrum 'Kolibri'.jpg](https://commons.wikimedia.org/wiki/File:Amaryllis_--_Hippeastrum_%27Kolibri%27.jpg) | Jim Evans | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
+| `begonia.jpg` | [File:蜆肉秋海棠 Begonia cucullata -香港動植物公園 Hong Kong Botanical Garden- (37962942065).jpg](https://commons.wikimedia.org/wiki/File:%E8%9C%86%E8%82%89%E7%A7%8B%E6%B5%B7%E6%A3%A0_Begonia_cucullata_-%E9%A6%99%E6%B8%AF%E5%8B%95%E6%A4%8D%E7%89%A9%E5%85%AC%E5%9C%92_Hong_Kong_Botanical_Garden-_(37962942065).jpg) | 阿橋 HQ | [CC BY-SA 2.0](https://creativecommons.org/licenses/by-sa/2.0) |
+| `bellflower.jpg` | [File:Campanula persicifolia kz06.jpg](https://commons.wikimedia.org/wiki/File:Campanula_persicifolia_kz06.jpg) | Krzysztof Ziarnek, Kenraiz | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
+| `buttercup.jpg` | [File:Ranunculus repens 06.jpg](https://commons.wikimedia.org/wiki/File:Ranunculus_repens_06.jpg) | Արարատ Թրվանց | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
+| `camellia.jpg` | [File:Camellia japonica NBG.jpg](https://commons.wikimedia.org/wiki/File:Camellia_japonica_NBG.jpg) | PumpkinSky | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0) |
+| `carnation.jpg` | [File:Dianthus caryophyllus in China (1).jpg](https://commons.wikimedia.org/wiki/File:Dianthus_caryophyllus_in_China_(1).jpg) | Dinkun Chen | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
+| `chrysanthemum.jpg` | [File:Chrysanthemum × morifolium Dompierre 1.jpg](https://commons.wikimedia.org/wiki/File:Chrysanthemum_%C3%97_morifolium_Dompierre_1.jpg) | Jebulon | [CC0](http://creativecommons.org/publicdomain/zero/1.0/deed.en) |
+| `cornflower.jpg` | [File:Bayreuth 2012 - Centaurea cyanus 06.jpg](https://commons.wikimedia.org/wiki/File:Bayreuth_2012_-_Centaurea_cyanus_06.jpg) | El Grafo | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0) |
+| `crocus.jpg` | [File:20230312 Crocus vernus 02.jpg](https://commons.wikimedia.org/wiki/File:20230312_Crocus_vernus_02.jpg) | Flocci Nivis | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0) |
+| `cyclamen.jpg` | [File:Cyclamen persicum - Rakefet 2009.jpg](https://commons.wikimedia.org/wiki/File:Cyclamen_persicum_-_Rakefet_2009.jpg) | MathKnight and Zachi Evenor | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
+| `daffodil.jpg` | [File:Fleur de narcisse jaune (Narcissus pseudonarcissus).jpg](https://commons.wikimedia.org/wiki/File:Fleur_de_narcisse_jaune_(Narcissus_pseudonarcissus).jpg) | JackyM59 | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
+| `dahlia.jpg` | [File:Dahlia x hortensis, jardín botánico de Tallinn, Estonia, 2012-08-13, DD 01.JPG](https://commons.wikimedia.org/wiki/File:Dahlia_x_hortensis,_jard%C3%ADn_bot%C3%A1nico_de_Tallinn,_Estonia,_2012-08-13,_DD_01.JPG) | Diego Delso | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0) |
+| `daisy.jpg` | [File:Bellis in May.jpg](https://commons.wikimedia.org/wiki/File:Bellis_in_May.jpg) | Ввласенко | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
+| `dandelion.jpg` | [File:Taraxacum Porto Covo January 2022-2.jpg](https://commons.wikimedia.org/wiki/File:Taraxacum_Porto_Covo_January_2022-2.jpg) | Alvesgaspar | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
+| `edelweiss.jpg` | [File:Edelweiss Elsighorn 2.jpg](https://commons.wikimedia.org/wiki/File:Edelweiss_Elsighorn_2.jpg) | Chme82 | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
+| `forget_me_not.jpg` | [File:Myosotis scorpioides Stappitzer See 01.jpg](https://commons.wikimedia.org/wiki/File:Myosotis_scorpioides_Stappitzer_See_01.jpg) | Uoaei1 | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
+| `foxglove.jpg` | [File:Digitalis Purpurea R02.jpg](https://commons.wikimedia.org/wiki/File:Digitalis_Purpurea_R02.jpg) | Marc Ryckaert | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0) |
+| `fuchsia.jpg` | [File:Fuchsia 'Multa'.JPG](https://commons.wikimedia.org/wiki/File:Fuchsia_%27Multa%27.JPG) | Dominicus Johannes Bergsma | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
+| `geranium.jpg` | [File:Pelargonium-Sitia-Crete-1.jpg](https://commons.wikimedia.org/wiki/File:Pelargonium-Sitia-Crete-1.jpg) | Petro Stelte | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
+| `gerbera.jpg` | [File:Gerbera Daisy -- Gerbera Garvinea 'Sweet Glow'.jpg](https://commons.wikimedia.org/wiki/File:Gerbera_Daisy_--_Gerbera_Garvinea_%27Sweet_Glow%27.jpg) | Jim Evans | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
+| `heather.jpg` | [File:Calluna vulgaris RF.jpg](https://commons.wikimedia.org/wiki/File:Calluna_vulgaris_RF.jpg) | Robert Flogaus-Faust | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0) |
+| `hibiscus.jpg` | [File:Hibiscus rosa-sinensis 22.jpg](https://commons.wikimedia.org/wiki/File:Hibiscus_rosa-sinensis_22.jpg) | Vengolis | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0) |
+| `hyacinth.jpg` | [File:Hyacinthus orientalis et apis melifera.jpg](https://commons.wikimedia.org/wiki/File:Hyacinthus_orientalis_et_apis_melifera.jpg) | Dinkum | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0) |
+| `hydrangea.jpg` | [File:Hydrangea Macrophylla A74078720240106.jpg](https://commons.wikimedia.org/wiki/File:Hydrangea_Macrophylla_A74078720240106.jpg) | Rjcastillo | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
+| `iris.jpg` | [File:Schwertlilie -- 2025 -- 7598.jpg](https://commons.wikimedia.org/wiki/File:Schwertlilie_--_2025_--_7598.jpg) | Dietmar Rabich | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
+| `lavender.jpg` | [File:Lavande off FR 2012.jpg](https://commons.wikimedia.org/wiki/File:Lavande_off_FR_2012.jpg) | JLPC | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0) |
+| `lilac.jpg` | [File:Сирень в Южно-Приморском парке 26.jpg](https://commons.wikimedia.org/wiki/File:%D0%A1%D0%B8%D1%80%D0%B5%D0%BD%D1%8C_%D0%B2_%D0%AE%D0%B6%D0%BD%D0%BE-%D0%9F%D1%80%D0%B8%D0%BC%D0%BE%D1%80%D1%81%D0%BA%D0%BE%D0%BC_%D0%BF%D0%B0%D1%80%D0%BA%D0%B5_26.jpg) | Екатерина Борисова | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
+| `lily.jpg` | [File:Lilium candidum 1.jpg](https://commons.wikimedia.org/wiki/File:Lilium_candidum_1.jpg) | Stan Shebs | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0) |
+| `lily_of_the_valley.jpg` | [File:Lelietje-van-dalen of meiklokje (Convallaria majalis). 14-05-2021 (actm.) 01.jpg](https://commons.wikimedia.org/wiki/File:Lelietje-van-dalen_of_meiklokje_(Convallaria_majalis)._14-05-2021_(actm.)_01.jpg) | Agnes Monkelbaan | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
+| `lupin.jpg` | [File:Lupinus polyphyllus UA 2026 G4.jpg](https://commons.wikimedia.org/wiki/File:Lupinus_polyphyllus_UA_2026_G4.jpg) | George Chernilevsky | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0) |
+| `magnolia.jpg` | [File:Magnoliali.jpg](https://commons.wikimedia.org/wiki/File:Magnoliali.jpg) | Jebulon | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0) |
+| `marigold.jpg` | [File:Ringelblume (Calendula officinalis) Blüte focus stack-20220623-RM-174041.jpg](https://commons.wikimedia.org/wiki/File:Ringelblume_(Calendula_officinalis)_Bl%C3%BCte_focus_stack-20220623-RM-174041.jpg) | Ermell | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
+| `mimosa.jpg` | [File:Mimosa Colombe d'Or Saint Paul de Vence.JPG](https://commons.wikimedia.org/wiki/File:Mimosa_Colombe_d%27Or_Saint_Paul_de_Vence.JPG) | Jebulon | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0) |
+| `nasturtium.jpg` | [File:Tropaeolum majus 2005 G1.jpg](https://commons.wikimedia.org/wiki/File:Tropaeolum_majus_2005_G1.jpg) | George Chernilevsky | Public domain |
+| `orchid.jpg` | [File:Orchidaceae flowers - magenta colour.jpg](https://commons.wikimedia.org/wiki/File:Orchidaceae_flowers_-_magenta_colour.jpg) | Mister rf | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
+| `oxeye_daisy.jpg` | [File:Leucanthemum vulgare qtl1.jpg](https://commons.wikimedia.org/wiki/File:Leucanthemum_vulgare_qtl1.jpg) | Quartl | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0) |
+| `pansy.jpg` | [File:Великий Новгород. Великая улица, анютины глазки 02.jpg](https://commons.wikimedia.org/wiki/File:%D0%92%D0%B5%D0%BB%D0%B8%D0%BA%D0%B8%D0%B9_%D0%9D%D0%BE%D0%B2%D0%B3%D0%BE%D1%80%D0%BE%D0%B4._%D0%92%D0%B5%D0%BB%D0%B8%D0%BA%D0%B0%D1%8F_%D1%83%D0%BB%D0%B8%D1%86%D0%B0,_%D0%B0%D0%BD%D1%8E%D1%82%D0%B8%D0%BD%D1%8B_%D0%B3%D0%BB%D0%B0%D0%B7%D0%BA%D0%B8_02.jpg) | Екатерина Борисова | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
+| `peony.jpg` | [File:Pörtschach Winklern 10.-Oktober-Straße 67 Paeonia lactiflora 24052014 2075.jpg](https://commons.wikimedia.org/wiki/File:P%C3%B6rtschach_Winklern_10.-Oktober-Stra%C3%9Fe_67_Paeonia_lactiflora_24052014_2075.jpg) | Johann Jaritz | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
+| `poppy.jpg` | [File:Dülmen, Fröbelstraße, Mohn am Feldrand -- 2021 -- 9174.jpg](https://commons.wikimedia.org/wiki/File:D%C3%BClmen,_Fr%C3%B6belstra%C3%9Fe,_Mohn_am_Feldrand_--_2021_--_9174.jpg) | Dietmar Rabich | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
+| `primrose.jpg` | [File:Primevère Polyanthus (2).jpg](https://commons.wikimedia.org/wiki/File:Primev%C3%A8re_Polyanthus_(2).jpg) | PIERRE ANDRE LECLERCQ | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
+| `rhododendron.jpg` | [File:Rhododendron ponticum actm 04.jpg](https://commons.wikimedia.org/wiki/File:Rhododendron_ponticum_actm_04.jpg) | Agnes Monkelbaan | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
+| `rose.jpg` | [File:Efremov - 2025 - Red Rose, Streletsky Descent1.jpg](https://commons.wikimedia.org/wiki/File:Efremov_-_2025_-_Red_Rose,_Streletsky_Descent1.jpg) | Юрий Д.К. | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0) |
+| `snapdragon.jpg` | [File:Muflier FR 2012.jpg](https://commons.wikimedia.org/wiki/File:Muflier_FR_2012.jpg) | JLPC | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0) |
+| `snowdrop.jpg` | [File:Galanthus nivalis close-up aka.jpg](https://commons.wikimedia.org/wiki/File:Galanthus_nivalis_close-up_aka.jpg) | André Karwath aka Aka | [CC BY-SA 2.5](https://creativecommons.org/licenses/by-sa/2.5) |
+| `sunflower.jpg` | [File:Sonnenblume Helianthus 1.JPG](https://commons.wikimedia.org/wiki/File:Sonnenblume_Helianthus_1.JPG) | böhringer friedrich | [CC BY-SA 2.5](https://creativecommons.org/licenses/by-sa/2.5) |
+| `thistle.jpg` | [File:Mooie bloeiwijze van een Speerdistel (Cirsium vulgare) 01.jpg](https://commons.wikimedia.org/wiki/File:Mooie_bloeiwijze_van_een_Speerdistel_(Cirsium_vulgare)_01.jpg) | Dominicus Johannes Bergsma | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
+| `tulip.jpg` | [File:Tulip lily-flowered cv. 107.JPG](https://commons.wikimedia.org/wiki/File:Tulip_lily-flowered_cv._107.JPG) | Kor!An (Андрей Корзун) | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0) |
+| `violet.jpg` | [File:Viola odorata 20210226.jpg](https://commons.wikimedia.org/wiki/File:Viola_odorata_20210226.jpg) | Uoaei1 | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
+| `water_lily.jpg` | [File:Nymphaea sp. or hybrid.jpg](https://commons.wikimedia.org/wiki/File:Nymphaea_sp._or_hybrid.jpg) | EvaK | [CC BY-SA 2.5](https://creativecommons.org/licenses/by-sa/2.5) |
+| `wisteria.jpg` | [File:Wisteria sinensis, Christchurch Botanic Gardens, Canterbury, New Zealand 22.jpg](https://commons.wikimedia.org/wiki/File:Wisteria_sinensis,_Christchurch_Botanic_Gardens,_Canterbury,_New_Zealand_22.jpg) | Michal Klajban | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
+
 ## Unresolved
 
 All bundled images were resolved.

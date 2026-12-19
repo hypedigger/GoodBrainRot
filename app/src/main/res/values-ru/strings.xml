@@ -99,6 +99,7 @@
     <string name="activity_mpc_electro">Пэды электро</string>
     <string name="activity_guess_vehicle">Угадай машину</string>
     <string name="activity_guess_dino">Угадай динозавра</string>
+    <string name="activity_guess_flower">Угадай цветок</string>
     <string name="activity_guess_mixed">Всё вместе</string>
 
     <string name="hub_music">Музыка</string>
