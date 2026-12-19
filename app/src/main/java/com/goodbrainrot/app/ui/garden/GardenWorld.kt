@@ -92,6 +92,8 @@ internal class GardenGame(val mode: GMode, val tool: GTool, val seedDay: Int, va
     /** Scène 3D d'un mode refait sur le modèle de la Tranche (Topiaire, Rush) ; elle s'inscrit ici dans son init.
      *  (déclaré AVANT les scènes : un initialiseur placé après les écraserait) */
     var stage: ZenScene? = null
+    /** Aperçu du menu : le champ de la caméra est multiplié par ce facteur (> 1 = on recule pour tout voir dans une petite fenêtre). */
+    @Volatile var viewZoom = 1f
     /** Vrai quand la scène dessine elle-même la traînée de lame (l'interface Compose ne la dessine alors pas). */
     val glTrail: Boolean get() = mode == GMode.SLICE || stage != null
     val DURATION = if (mode == GMode.RUSH) 180f else 60f   // Topiaire et Tranche : 1 minute (au-delà on s'ennuie)   // Topiaire et Tranche : 1 minute (au-delà on s'ennuie)

@@ -104,7 +104,7 @@ private class GArt(private val ctx: android.content.Context) {
         val id = ctx.resources.getIdentifier(name, "drawable", ctx.packageName)
         return if (id != 0) try { ImageBitmap.imageResource(ctx.resources, id) } catch (_: Exception) { null } else null
     }
-    val title = load("gz_title"); val shop = load("gz_shop")
+    val shop = load("gz_shop")
 }
 
 private fun today(): String = SimpleDateFormat("yyyy-MM-dd", Locale.US).format(Date())
@@ -245,7 +245,7 @@ fun GardenScreen(onBack: () -> Unit) {
 
     Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color(0xFFCDEBC7), Color(0xFF8CC7A1))))) {
         when (phase) {
-            GPhase.MENU -> MenuScreen(art, onBack = onBack, onWorkshop = { Sfx.play("gz_tick"); phase = GPhase.WORKSHOP },
+            GPhase.MENU -> GardenMenu(onBack = onBack, onWorkshop = { Sfx.play("gz_tick"); phase = GPhase.WORKSHOP },
                 onPlay = { m, easy -> Sfx.play("gz_tick"); mode = m; sliceEasy = easy; phase = GPhase.PLAY; runToken++ })
             GPhase.WORKSHOP -> WorkshopScreen(art, onBack = { phase = GPhase.MENU })
             // PLAY et RESULT partagent la même vue 3D : à la fin de la partie le jardin continue de vivre derrière l'écran de fin
@@ -309,85 +309,8 @@ private fun GButton(label: String, colors: List<Color>, enabled: Boolean = true,
 }
 
 @Composable
-private fun MenuScreen(art: GArt, onBack: () -> Unit, onWorkshop: () -> Unit, onPlay: (GMode, Boolean) -> Unit) {
-    val coins by Settings.gardenCoins
-    val streak by Settings.gardenStreak
-    val tool = toolById(Settings.gardenActiveTool.intValue)
-    val fontScale = LocalDensity.current.fontScale
-    // Écran trop bas pour les 3 cartes (petit téléphone, paysage, grande police) : les cartes gardent leur hauteur
-    // naturelle et tout le menu défile, au lieu d'être écrasées (textes et boutons coupés).
-    BoxWithConstraints(Modifier.fillMaxSize()) {
-    val roomy = maxHeight >= 720.dp * fontScale.coerceAtLeast(1f)
-    Column(if (roomy) Modifier.fillMaxSize() else Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
-        Box(Modifier.fillMaxWidth().height(190.dp)) {
-            art.title?.let { Image(painter = BitmapPainter(it), contentDescription = null, modifier = Modifier.fillMaxSize(), contentScale = ContentScale.Crop) }
-            Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color.Transparent, Color(0xAACDEBC7)))))
-            BackButton(onBack = onBack, modifier = Modifier.align(Alignment.TopStart))
-            Column(Modifier.align(Alignment.BottomCenter).padding(bottom = 8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                Text(stringResource(R.string.activity_garden), color = Color.White, fontWeight = FontWeight.ExtraBold, fontSize = 30.sp)
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Chip("🪙 $coins", G_GOLD); Spacer(Modifier.width(8.dp))
-                    if (streak > 0) Chip("🔥 " + stringResource(R.string.gz_streak, streak), Color(0xFFFF8A65))
-                }
-            }
-        }
-        Column((if (roomy) Modifier.fillMaxWidth().weight(1f) else Modifier.fillMaxWidth()).padding(horizontal = 16.dp, vertical = 10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            // poids ~ hauteur dont chaque carte a besoin (la Topiaire a 3 lignes de consigne, la Tranche ses 2 boutons)
-            fun cardMod(w: Float): Modifier = if (roomy) Modifier.weight(w) else Modifier
-            ModeCard(stringResource(R.string.gz_mode_zen), stringResource(R.string.gz_target_hint), listOf(Color(0xFF9BE3A8), Color(0xFF5DBE7A)), "✂", "1:00", cardMod(1.2f)) { onPlay(GMode.ZEN, false) }
-            ModeCard(stringResource(R.string.gz_mode_rush), stringResource(R.string.gz_mode_rush_desc), listOf(Color(0xFFFFD08A), Color(0xFFFF9F5A)), "»", "3:00", cardMod(1.02f)) { onPlay(GMode.RUSH, false) }
-            // Tranche : deux façons de jouer, choisies directement sur la carte
-            ModeCard(stringResource(R.string.gz_mode_slice), stringResource(R.string.gz_mode_slice_desc), listOf(Color(0xFF9FD8FF), Color(0xFF5FAEE8)), "⟋", "1:00", cardMod(1.4f),
-                sub = listOf(("🙂 " + stringResource(R.string.gz_slice_easy)) to { onPlay(GMode.SLICE, true) }, ("💔 " + stringResource(R.string.gz_slice_classic)) to { onPlay(GMode.SLICE, false) })) { onPlay(GMode.SLICE, true) }
-        }
-        Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-            // la pastille de l'outil prend la place qui RESTE (nom long sur 2 lignes) : le bouton Atelier n'est plus écrasé à 360 dp
-            Row(Modifier.weight(1f, fill = false).clip(RoundedCornerShape(18.dp)).background(G_CARD).clickableNoRipple(onWorkshop).padding(horizontal = 12.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-                Box(Modifier.size(36.dp).clip(CircleShape).background(Color(tool.r, tool.g, tool.b)), contentAlignment = Alignment.Center) { Text(if (tool.electric) "⚡" else "✂", color = Color.White, fontWeight = FontWeight.ExtraBold, fontSize = 16.sp) }
-                Column(Modifier.padding(start = 10.dp)) {
-                    Text(stringResource(R.string.gz_equipped), color = G_INK.copy(alpha = 0.7f), fontSize = 12.sp, lineHeight = 16.sp, maxLines = 1)
-                    Text(stringResource(tool.nameRes), color = G_INK, fontWeight = FontWeight.Bold, fontSize = 15.sp, lineHeight = 18.sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
-                }
-            }
-            Spacer(Modifier.width(10.dp))
-            GButton("🧰 " + stringResource(R.string.gz_workshop), listOf(Color(0xFF8D6E63), Color(0xFF5D4037)), compact = true, onClick = onWorkshop)
-        }
-    }
-    }
-}
-
-@Composable
 private fun Chip(text: String, color: Color) {
     Box(Modifier.clip(RoundedCornerShape(14.dp)).background(color).padding(horizontal = 12.dp, vertical = 4.dp)) { Text(text, color = Color.White, fontWeight = FontWeight.Bold, fontSize = 14.sp) }
-}
-
-@Composable
-private fun ModeCard(title: String, desc: String, colors: List<Color>, glyph: String, duration: String, modifier: Modifier,
-                     sub: List<Pair<String, () -> Unit>> = emptyList(), onClick: () -> Unit) {
-    Column(
-        modifier = modifier.fillMaxWidth().shadow(8.dp, RoundedCornerShape(24.dp), clip = false).clip(RoundedCornerShape(24.dp))
-            .background(Brush.horizontalGradient(colors)).clickableNoRipple(onClick).padding(horizontal = 18.dp, vertical = 14.dp),
-        verticalArrangement = Arrangement.Center
-    ) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Box(Modifier.size(60.dp).clip(CircleShape).background(Color.White.copy(alpha = 0.35f)), contentAlignment = Alignment.Center) { Text(glyph, color = Color.White, fontSize = 30.sp, fontWeight = FontWeight.ExtraBold) }
-            Column(Modifier.padding(start = 14.dp).weight(1f)) {
-                Text(title, color = Color.White, fontWeight = FontWeight.ExtraBold, fontSize = 22.sp, lineHeight = 26.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                // 3 lignes : la consigne de la Topiaire en demande 3 en français à 360 dp (à 2 lignes, la fin était coupée)
-                Text(desc, color = Color.White.copy(alpha = 0.92f), fontSize = 14.sp, lineHeight = 18.sp, maxLines = 3, overflow = TextOverflow.Ellipsis)
-                Text("⏱ $duration", color = Color.White.copy(alpha = 0.85f), fontSize = 12.sp, lineHeight = 16.sp, fontWeight = FontWeight.Bold)
-            }
-        }
-        // choix du mode : sous la carte, sur toute sa largeur (dans la colonne de texte, « Classique · 3 vies » était coupé à 360 dp)
-        if (sub.isNotEmpty()) Row(Modifier.fillMaxWidth().padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            sub.forEachIndexed { i, (label, act) ->
-                // le dernier bouton prend la place qui reste (« … » si un libellé traduit est vraiment trop long)
-                Box((if (i == sub.lastIndex) Modifier.weight(1f, fill = false) else Modifier).clip(RoundedCornerShape(16.dp)).background(Color.White.copy(alpha = 0.92f)).clickableNoRipple(act).padding(horizontal = 12.dp, vertical = 6.dp)) {
-                    Text(label, color = G_INK, fontWeight = FontWeight.ExtraBold, fontSize = 13.sp, lineHeight = 18.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                }
-            }
-        }
-    }
 }
 
 @Composable

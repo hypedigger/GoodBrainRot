@@ -354,7 +354,8 @@ internal abstract class ZenScene(protected val g: GardenGame, private val tag: S
     }
 
     /** Caméra : règle aussi celle du renderer (projection des touchers par le jeu). */
-    protected fun camera(r: GardenRenderer, cx: Float, cy: Float, cz: Float, tx: Float, ty: Float, tz: Float, fov: Float) {
+    protected fun camera(r: GardenRenderer, cx: Float, cy: Float, cz: Float, tx: Float, ty: Float, tz: Float, fov0: Float) {
+        val fov = fov0 * g.viewZoom
         r.eye.x = cx; r.eye.y = cy; r.eye.z = cz; r.target.x = tx; r.target.y = ty; r.target.z = tz; r.fov = fov
         r.setCamera()
         ex = cx; ey = cy; ez = cz

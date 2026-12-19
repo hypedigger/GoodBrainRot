@@ -284,6 +284,8 @@
     <string name="vroum_tuto_items">¡Recoge lo que brilla y salta sobre lo rojo!</string>
     <string name="gz_slice_easy">Fácil</string>
     <string name="gz_slice_classic">Clásico · 3 vidas</string>
+    <string name="gz_menu_classic">Clásico</string>
+    <string name="gz_menu_play">Jugar</string>
     <string name="gz_no_lives">¡3 picaduras!</string>
     <string name="score_label">Puntos</string>
     <string name="gz_missed">¡Fallado!</string>

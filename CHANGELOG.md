@@ -1,5 +1,8 @@
 # Nouveautés — GoodBrainRot
 
+## 4.46 — 2026-12-19
+- **Jardinier Zen — nouveau menu de choix du mode.** Chaque carte montre en direct le vrai jardin 3D de son mode, qui se joue tout seul : la topiaire taillée puis arrosée, les pousses de la haie coupées sous l'œil du jardinier, les branches et les bambous tranchés en l'air. Titre façon logo de jeu, fond de sable ratissé, pièces et série de jours en pastilles, gros boutons Jouer (Facile / Classique pour Tranche), outil en main avec son icône dessinée et bouton Atelier en bois. Entrée animée, pétales qui volent. Plus aucun emoji sur cet écran ; en paysage tout tient sans défiler.
+
 ## 4.45 — 2026-12-19
 - **Vroum — nouveaux écrans de fin façon grand prix.** Un drapeau à damier balaie l'écran, la place (ou le temps) s'abat avec une secousse, les étoiles sont frappées une à une comme des médailles. Au centre : le podium en course, une médaille qui tombe et se balance en contre-la-montre, sinon le bolide qui se pose sur un plateau tournant éclairé. Un tableau des stands se remplit (distance, takedowns, pièces, missions, bonus de boss), le score compte puis s'abat ; record = tampon « Nouveau record » et halo doré. Meilleur score affiché avec sa date.
 - **Championnat :** barres de points qui se remplissent course après course, puis cérémonie finale avec la coupe ; le coffre surprise s'ouvre après la cérémonie au lieu de la cacher. **Duel :** trophée aux couleurs du gagnant, confettis assortis.

@@ -604,6 +604,7 @@ internal class SliceScene(private val g: GardenGame) {
         // secousse : douce (sinus) plutôt qu'un tremblement aléatoire
         val sh = g.shake * 0.0032f
         if (sh > 0f) { cx += (sin(clock * 47f) + 0.5f * sin(clock * 83f)) * sh; cy += (cos(clock * 59f) + 0.5f * sin(clock * 71f)) * sh; tx += sin(clock * 37f) * sh * 0.4f }
+        fov *= g.viewZoom   // (aperçu du menu)
         r.eye.x = cx; r.eye.y = cy; r.eye.z = cz; r.target.x = tx; r.target.y = ty; r.target.z = tz; r.fov = fov
         r.setCamera()
         ex = cx; ey = cy; ez = cz

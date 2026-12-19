@@ -91,7 +91,7 @@ internal class RushScene(g: GardenGame) : ZenScene(g, "RushScene") {
         floatArrayOf(0.72f, 0.86f, 0.98f), floatArrayOf(1.0f, 0.93f, 0.74f), 0.006f, 14f, 1f)
 
     private lateinit var ra: RushAssets
-    override fun buildAssets() { ra = RushAssets().also { it.build(assets) } }
+    override fun buildAssets() { ra = RushAssets.obtain(assets) }
 
     // ---------------------------------------------------------------- instantané d'une pousse (vivante, morceau, souche)
     private class Snap {
