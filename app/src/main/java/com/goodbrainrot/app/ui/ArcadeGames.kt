@@ -113,7 +113,11 @@ fun StarsScreen(onBack: () -> Unit) {
         superStarSlot = -1
     }
 
-    ArcadeShell(controller = controller, palette = NeonPalette, onBack = onBack, onDuration = { Settings.setStarsDuration(it) }) {
+    ArcadeShell(
+        controller = controller, palette = NeonPalette, onBack = onBack, onDuration = { Settings.setStarsDuration(it) },
+        // écran de fin au crayon : les étoiles attrapées retombent et se versent dans la grande étoile du score
+        gameOver = { onReplay -> StarsGameOver(controller, starBitmaps, onReplay, onBack) }
+    ) {
         ArcadePlayfield(
             controller = controller,
             movesUp = false,
@@ -205,6 +209,7 @@ private fun ArcadeShell(
     palette: ArcadePalette,
     onBack: () -> Unit,
     onDuration: ((Int) -> Unit)? = null,
+    gameOver: @Composable (onReplay: () -> Unit) -> Unit,
     playfield: @Composable () -> Unit
 ) {
     Box(modifier = Modifier.fillMaxSize().clipToBounds().background(palette.background)) {   // (clipToBounds : les étoiles qui entrent par le haut ne passent plus sur la barre d'état)
@@ -221,15 +226,10 @@ private fun ArcadeShell(
                 BackButton(onBack = onBack, modifier = Modifier.align(Alignment.TopStart))
             }
             ArcadePhase.NAME_ENTRY -> { controller.phase = ArcadePhase.GAME_OVER }   // (plus de saisie de nom)
-            ArcadePhase.GAME_OVER -> GameOverOverlay(
-                controller = controller,
-                palette = palette,
-                onReplay = {
-                    if (controller.withLevels) controller.phase = ArcadePhase.LEVEL_SELECT
-                    else controller.startGame(ArcadeLevel.CHILD)
-                },
-                onBack = onBack
-            )
+            ArcadePhase.GAME_OVER -> gameOver {
+                if (controller.withLevels) controller.phase = ArcadePhase.LEVEL_SELECT
+                else controller.startGame(ArcadeLevel.CHILD)
+            }
         }
     }
 }

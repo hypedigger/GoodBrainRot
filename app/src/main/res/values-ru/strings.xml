@@ -171,6 +171,8 @@
     <string name="high_scores">РЕКОРДЫ</string>
     <string name="game_over">ИГРА ОКОНЧЕНА</string>
     <string name="champion">ЧЕМПИОН!</string>
+    <string name="end_well_done">Молодец!</string>
+    <string name="end_try_again">Попробуем ещё?</string>
     <string name="replay">Играть снова</string>
 
     <string name="domain_all">Все</string>

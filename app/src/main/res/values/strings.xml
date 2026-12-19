@@ -173,6 +173,8 @@
     <string name="high_scores">HIGH SCORES</string>
     <string name="game_over">GAME OVER</string>
     <string name="champion">CHAMPION!</string>
+    <string name="end_well_done">Well done!</string>
+    <string name="end_try_again">Try again?</string>
     <string name="replay">Play again</string>
 
     <string name="domain_all">All</string>

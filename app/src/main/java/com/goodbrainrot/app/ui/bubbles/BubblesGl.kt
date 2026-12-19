@@ -56,7 +56,7 @@ internal class BubblesRenderer(private val world: BubblesWorld) : GLSurfaceView.
         const val EXT = 1.16f                       // marge du rectangle autour de la bulle (tremblement du contour)
         const val B_STRIDE = 16                     // floats par sommet de bulle
         const val P_STRIDE = 10                     // floats par sommet de particule
-        const val MAX_BQ = BubblesWorld.MAX_BUBBLES + BubblesWorld.MAX_POPS + 1   // + la bulle surprise
+        const val MAX_BQ = BubblesWorld.MAX_BUBBLES + BubblesWorld.MAX_POPS + 1 + BubblesWorld.STAGE   // + la bulle surprise, + l'écran de fin
         const val MAX_PQ = BubblesWorld.MAX_PARTS + BubblesWorld.MAX_AMB
         const val CARD_RADIUS_DP = 26f
         const val CARD_SHADOW_DP = 14f
@@ -94,6 +94,8 @@ internal class BubblesRenderer(private val world: BubblesWorld) : GLSurfaceView.
     private var sDface = 1f; private var sDbeak = 0f; private var sDhappy = 0f; private var sDblink = 0f; private var sDwing = 0f
     private var sDalpha = 1f; private var sDrays = 0f
     private var nbBase = 0                       // nombre de bulles dessinées avant la bulle surprise
+    private var nbStage = 0                      // ... et avant les bulles de l'écran de fin
+    private var sStageRays = 0f; private var sSx = 0f; private var sSy = 0f; private var sSr = 0f
 
     override fun onSurfaceCreated(gl: GL10?, config: EGLConfig?) {
         fbo = 0; fbTex = 0; lastNs = 0L
@@ -230,6 +232,7 @@ internal class BubblesRenderer(private val world: BubblesWorld) : GLSurfaceView.
             sDx = world.duckX; sDy = world.duckY; sDs = world.duckS; sDrot = world.duckRot; sDsq = world.duckSq
             sDface = world.duckFace; sDbeak = world.duckBeak; sDhappy = world.duckHappy; sDblink = world.duckBlink
             sDwing = world.duckWing; sDalpha = world.duckAlpha; sDrays = world.duckRays
+            sStageRays = world.stageRaysAmt; sSx = world.stX[0]; sSy = world.stY[0]; sSr = world.stageDrawR(0)
             nb = fillBubbles()
             np = fillParticles()
         }
@@ -289,7 +292,14 @@ internal class BubblesRenderer(private val world: BubblesWorld) : GLSurfaceView.
         }
         val inside = sTreasure || sDuck == BubblesWorld.DUCK_IN
         if (!inside) {
-            drawBubbles(0, nb)
+            if (decoOk && sStageRays > 0.01f && nbStage < nb) {
+                // écran de fin, record : les rayons de fête passent derrière la bulle du score
+                drawBubbles(0, nbStage)
+                drawCrown(sSx, sSy, sSr * 2.5f, 0f, 0f, -1f, 1f, sStageRays * 0.85f)
+                drawBubbles(nbStage, nb - nbStage)
+            } else {
+                drawBubbles(0, nb)
+            }
         } else {
             // les bulles ordinaires, puis la couronne et le canard, puis le film de la bulle surprise par-dessus
             drawBubbles(0, nbBase)
@@ -298,7 +308,7 @@ internal class BubblesRenderer(private val world: BubblesWorld) : GLSurfaceView.
             drawBubbles(nbBase, nb - nbBase)
         }
         // le canard libéré passe devant tout (sauf les étoiles et les confettis)
-        if (sDuck == BubblesWorld.DUCK_PARTY || sDuck == BubblesWorld.DUCK_FLY) {
+        if (sDuck == BubblesWorld.DUCK_PARTY || sDuck == BubblesWorld.DUCK_FLY || sDuck == BubblesWorld.DUCK_STAGE) {
             if (sDrays > 0.01f) drawCrown(sDx, sDy, sDs * 3.4f, 0f, 0f, -1f, 1f, sDrays)
             drawDuck()
         }
@@ -434,6 +444,14 @@ internal class BubblesRenderer(private val world: BubblesWorld) : GLSurfaceView.
         if (sTreasure && tb.y > -tb.r * 1.6f && tb.y < viewH + tb.r * 1.6f) {
             putBubble(n++, tb.x, tb.y, tb.drawR(), tb.seed, tb.hue, 1f, 0.013f + tb.wob, 0f, -1f, 2f,
                 tb.hits / BubblesWorld.TREASURE_HITS.toFloat(), world.tSegPulse, (tb.x + tb.y * 1.7f) * shiftK, tb.glint)
+        }
+        // écran de fin : bulles des meilleurs scores, puis celle du score
+        nbStage = n
+        if (world.mode == BubblesWorld.MODE_OVER) for (i in BubblesWorld.STAGE - 1 downTo 0) {
+            val r = world.stageDrawR(i)
+            if (r < 2f) continue
+            putBubble(n++, world.stX[i], world.stY[i], r, world.stSeed[i], world.stHue[i], 1f, 0.013f + world.stWob[i], 0f, -1f, world.stKind[i],
+                0f, 0f, (world.stX[i] + world.stY[i] * 1.7f) * shiftK, world.stGlint[i])
         }
         for (i in 0 until BubblesWorld.MAX_POPS) {
             val p = world.pops[i]
