@@ -1,29 +1,72 @@
 package com.goodbrainrot.app.audio
 
+import android.app.Activity
+import android.app.Application
 import android.content.Context
+import android.media.AudioAttributes
+import android.media.MediaPlayer
+import android.os.Bundle
 import android.speech.tts.TextToSpeech
 import androidx.appcompat.app.AppCompatDelegate
 import androidx.compose.runtime.mutableStateOf
+import java.security.MessageDigest
+import java.text.Normalizer
 import java.util.Locale
 
 /**
- * Synthèse vocale Android, alignée sur la langue choisie dans l'app
- * (per-app locales via AppCompatDelegate).
+ * La voix de l'appli, alignée sur la langue choisie (per-app locales via AppCompatDelegate).
  *
- * Elle peut être indisponible (aucun moteur, ou pas de voix pour la langue) : [canSpeak]
- * le dit, et [speak] renvoie false. Les écrans qui en dépendent (lettres, chiffres…)
- * doivent alors afficher la consigne au lieu de rester muets.
+ * Tout ce que l'appli dit est connu à l'avance : chaque texte a son enregistrement dans
+ * assets/voice/<langue>/ (voix clonée par un moteur neuronal, générée une fois pour toutes par
+ * scripts/make_voice_clips.py). [speak] joue cet enregistrement ; s'il n'existe pas pour ce texte,
+ * la synthèse vocale du téléphone prend le relais comme avant.
+ *
+ * Sans enregistrement ET sans voix système pour la langue, rien ne peut être dit : [canSpeak]
+ * le signale et [speak] renvoie false. Les écrans qui en dépendent (lettres, chiffres…) affichent
+ * alors la consigne au lieu de rester muets.
  */
 object Tts {
+    /**
+     * Les voix enregistrées : la voix douce de toute l'appli ; pour les acclamations de la course, l'annonceur
+     * d'arcade, ou le pasteur gospel en anglais.
+     */
+    enum class Voice(internal val prefix: String) { SOFT("s"), ARCADE("a"), GOSPEL("g") }
+
+    private const val CLIP_ROOT = "voice"
+    private const val FALLBACK_LANG = "en"   // langue des textes quand la langue du téléphone n'est pas traduite
+    private const val SPACES = "\t\n\r \u00a0\u2009\u202f"
+
     private var tts: TextToSpeech? = null
     private var ready = false
+    private var appContext: Context? = null
+    private var lifecycleHooked = false
 
-    /** Vrai quand le moteur est prêt ET qu'une voix existe pour la langue de l'app (état Compose observable). */
+    // enregistrements : langue -> noms de fichiers (sans extension) réellement présents
+    private val clipIndex = HashMap<String, Set<String>>()
+    private var player: MediaPlayer? = null
+
+    /** Vrai quand quelque chose peut être dit dans la langue de l'app : enregistrements, ou voix système (état Compose observable). */
     val canSpeak = mutableStateOf(false)
 
     fun init(context: Context) {
+        val app = context.applicationContext
+        appContext = app
+        if (!lifecycleHooked && app is Application) {
+            lifecycleHooked = true
+            // l'app passe en arrière-plan : la phrase en cours se tait, comme le reste de l'audio
+            app.registerActivityLifecycleCallbacks(object : Application.ActivityLifecycleCallbacks {
+                override fun onActivityPaused(activity: Activity) { stop() }
+                override fun onActivityCreated(activity: Activity, savedInstanceState: Bundle?) {}
+                override fun onActivityStarted(activity: Activity) {}
+                override fun onActivityResumed(activity: Activity) {}
+                override fun onActivityStopped(activity: Activity) {}
+                override fun onActivitySaveInstanceState(activity: Activity, outState: Bundle) {}
+                override fun onActivityDestroyed(activity: Activity) {}
+            })
+        }
+        applyLocale()   // les enregistrements sont disponibles tout de suite, sans attendre le moteur système
         if (tts != null) return
-        tts = TextToSpeech(context.applicationContext) { status ->
+        tts = TextToSpeech(app) { status ->
             ready = status == TextToSpeech.SUCCESS
             applyLocale()
         }
@@ -37,13 +80,11 @@ object Tts {
     private fun supported(result: Int) =
         result != TextToSpeech.LANG_MISSING_DATA && result != TextToSpeech.LANG_NOT_SUPPORTED
 
-    private fun applyLocale() {
+    /** Règle la voix système sur la langue de l'app ; renvoie vrai si elle peut la parler. */
+    private fun applySystemLocale(): Boolean {
         val engine = tts
-        if (!ready || engine == null) {
-            canSpeak.value = false
-            return
-        }
-        canSpeak.value = try {
+        if (!ready || engine == null) return false
+        return try {
             val locale = currentLocale()
             // voix du pays demandé, sinon n'importe quelle voix de la même langue
             supported(engine.setLanguage(locale)) || supported(engine.setLanguage(Locale(locale.language)))
@@ -52,24 +93,139 @@ object Tts {
         }
     }
 
-    /** Dit [text]. Renvoie false si rien ne sera prononcé (moteur absent ou langue sans voix). */
-    fun speak(text: String): Boolean {
-        if (!ready) return false
-        applyLocale()
-        if (!canSpeak.value) return false
+    private fun applyLocale(): Boolean {
+        val system = applySystemLocale()
+        canSpeak.value = system || clips(clipLang()).isNotEmpty()
+        return system
+    }
+
+    // ---------------------------------------------------------------------------------------------
+    // Enregistrements
+    // ---------------------------------------------------------------------------------------------
+
+    /** Forme canonique d'un texte prononcé (doit rester identique à `normalize` de scripts/make_voice_list.py). */
+    internal fun normalize(text: String): String {
+        val t = Normalizer.normalize(text, Normalizer.Form.NFC)
+        val sb = StringBuilder(t.length)
+        var blank = false
+        for (ch in t) {
+            if (SPACES.indexOf(ch) >= 0) { blank = true; continue }
+            if (blank && sb.isNotEmpty()) sb.append(' ')
+            blank = false
+            sb.append(ch)
+        }
+        return sb.toString()
+    }
+
+    /** Clé du fichier d'un texte : MD5 du texte normalisé en minuscules, 16 premiers caractères hexadécimaux. */
+    internal fun clipKey(text: String): String {
+        val digest = MessageDigest.getInstance("MD5")
+            .digest(normalize(text).lowercase(Locale.ROOT).toByteArray(Charsets.UTF_8))
+        val sb = StringBuilder(16)
+        for (i in 0 until 8) {
+            val b = digest[i].toInt() and 0xFF
+            sb.append("0123456789abcdef"[b ushr 4]).append("0123456789abcdef"[b and 0x0F])
+        }
+        return sb.toString()
+    }
+
+    /** Noms des enregistrements d'une langue (lus une fois dans assets/voice/<langue>/index.txt). */
+    private fun clips(lang: String): Set<String> = synchronized(clipIndex) {
+        clipIndex[lang]?.let { return it }
+        val ctx = appContext ?: return emptySet()
+        val names = try {
+            ctx.assets.open("$CLIP_ROOT/$lang/index.txt").bufferedReader().useLines { lines ->
+                lines.map { it.trim() }.filter { it.isNotEmpty() }.toHashSet()
+            }
+        } catch (_: Exception) {
+            emptySet()
+        }
+        clipIndex[lang] = names
+        names
+    }
+
+    /**
+     * Langue des enregistrements à utiliser : celle de l'app si elle en a ; sinon l'anglais, puisque les
+     * textes d'une langue non traduite sont eux-mêmes en anglais (repli des ressources Android).
+     */
+    private fun clipLang(): String {
+        val lang = currentLocale().language
+        return if (clips(lang).isNotEmpty()) lang else FALLBACK_LANG
+    }
+
+    private fun releasePlayer(mp: MediaPlayer?) {
+        if (mp == null) return
+        synchronized(this) { if (player === mp) player = null }
+        try { mp.setOnCompletionListener(null); mp.setOnPreparedListener(null); mp.setOnErrorListener(null) } catch (_: Exception) { }
+        try { mp.release() } catch (_: Exception) { }
+    }
+
+    /** Joue l'enregistrement de [text] s'il existe ; renvoie false sinon (ou si la lecture ne démarre pas). */
+    private fun playClip(text: String, voice: Voice?): Boolean {
+        val ctx = appContext ?: return false
+        val lang = clipLang()
+        val names = clips(lang)
+        if (names.isEmpty()) return false
+        val key = clipKey(text)
+        // sans voix imposée : la voix douce d'abord ; les acclamations n'existent que dans leur propre voix
+        val name = if (voice != null) "${voice.prefix}_$key".takeIf { it in names }
+        else Voice.values().map { "${it.prefix}_$key" }.firstOrNull { it in names }
+        if (name == null) return false
+        var mp: MediaPlayer? = null
+        return try {
+            val afd = ctx.assets.openFd("$CLIP_ROOT/$lang/$name.ogg")
+            mp = MediaPlayer()
+            mp.setAudioAttributes(
+                AudioAttributes.Builder()
+                    .setUsage(AudioAttributes.USAGE_MEDIA)
+                    .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH)
+                    .build()
+            )
+            mp.setDataSource(afd.fileDescriptor, afd.startOffset, afd.length)
+            afd.close()
+            val current = mp
+            mp.setOnPreparedListener { p ->
+                // arrêté ou remplacé entre-temps : on ne dit rien
+                if (synchronized(this) { player === p }) { try { p.start() } catch (_: Exception) { releasePlayer(p) } }
+            }
+            mp.setOnCompletionListener { releasePlayer(it) }
+            mp.setOnErrorListener { p, _, _ -> releasePlayer(p); true }
+            synchronized(this) { player = current }
+            mp.prepareAsync()   // pas d'attente sur le fil de l'interface (les acclamations partent en pleine course)
+            true
+        } catch (_: Exception) {
+            releasePlayer(mp)
+            false
+        }
+    }
+
+    // ---------------------------------------------------------------------------------------------
+
+    /**
+     * Dit [text] ; ce qui se disait déjà est interrompu. [voice] impose une voix enregistrée (utile seulement
+     * si un même texte existait dans plusieurs) ; sinon la voix douce, à défaut celle des acclamations.
+     * Renvoie false si rien ne sera prononcé (sons coupés, ni enregistrement ni voix système pour la langue).
+     */
+    fun speak(text: String, voice: Voice? = null): Boolean {
+        stop()
+        if (SoundEngine.muted || SoundEngine.appPaused) return false
+        if (playClip(text, voice)) return true
+        if (!applyLocale()) return false
         val engine = tts ?: return false
         engine.setSpeechRate(0.85f)
         return engine.speak(text, TextToSpeech.QUEUE_FLUSH, null, "goodbrainrot") == TextToSpeech.SUCCESS
     }
 
     fun stop() {
+        releasePlayer(synchronized(this) { player })
         try { tts?.stop() } catch (_: Exception) { }
     }
 
     fun shutdown() {
+        releasePlayer(synchronized(this) { player })
         tts?.shutdown()
         tts = null
         ready = false
-        canSpeak.value = false
+        canSpeak.value = clips(clipLang()).isNotEmpty()
     }
 }

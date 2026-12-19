@@ -7,6 +7,7 @@
 - **Android Gradle Plugin** 8.7.3 — Apache 2.0
 - **Eclipse Temurin JDK 17** — GPLv2 + Classpath Exception (Adoptium)
 - **Android Studio** — gratuit, basé sur IntelliJ Community (Apache 2.0)
+- **Qwen3-TTS** (Qwen3-TTS-12Hz-1.7B-Base, équipe Qwen) — Apache 2.0 : voix de l'application générées en local (`scripts/make_voice_clips.py`) ; seuls les clips audio (`app/src/main/assets/voice/`) sont inclus, pas le modèle
 
 ## Contenus de l'application
 - **Logo et icône** : vector drawable original créé pour ce projet (cerveau

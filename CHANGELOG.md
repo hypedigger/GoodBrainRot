@@ -1,5 +1,9 @@
 # Nouveautés — GoodBrainRot
 
+## 4.47 — 2026-12-19
+- **Nouvelle voix dans toute l'appli.** Lettres, chiffres, noms d'animaux, de véhicules, de pays, consignes des quiz… sont maintenant dits par une voix douce enregistrée (environ 600 phrases par langue, en français, anglais, italien, espagnol et russe) au lieu de la voix robotique d'Android. Si une phrase n'a pas d'enregistrement, la voix d'Android prend le relais comme avant. La voix s'arrête quand l'appli passe en arrière-plan ou quand le son est coupé.
+- Les acclamations de Vroum gardent la voix d'Android pour l'instant (nouvelle version plus calme en préparation).
+
 ## 4.46 — 2026-12-19
 - **Jardinier Zen — nouveau menu de choix du mode.** Chaque carte montre en direct le vrai jardin 3D de son mode, qui se joue tout seul : la topiaire taillée puis arrosée, les pousses de la haie coupées sous l'œil du jardinier, les branches et les bambous tranchés en l'air. Titre façon logo de jeu, fond de sable ratissé, pièces et série de jours en pastilles, gros boutons Jouer (Facile / Classique pour Tranche), outil en main avec son icône dessinée et bouton Atelier en bois. Entrée animée, pétales qui volent. Plus aucun emoji sur cet écran ; en paysage tout tient sans défiler.
 
