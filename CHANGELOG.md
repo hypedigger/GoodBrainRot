@@ -1,5 +1,10 @@
 # Nouveautés — GoodBrainRot
 
+## 4.41 — 2026-12-19
+- **Xylophone — reconstruit en relief, avec des effets à chaque frappe.** Huit lames laquées de longueur dégressive, avec épaisseur, biseau, reflet qui bouge et clous dorés, posées sur un cadre, devant une scène de crépuscule étoilé. Chaque frappe : la lame s'enfonce, bascule selon l'endroit touché et vibre, s'allume de l'intérieur, un maillet rebondit sous le doigt, un anneau, des étincelles et des notes jaillissent, la lumière déborde par les deux bouts.
+- **Glissé, accords, fièvre.** Une traîne arc-en-ciel suit le doigt ; une suite rapide de lames envoie une vague de couleur devant elle ; un accord relie les lames par des arcs de lumière. Quand l'enfant joue beaucoup, la scène s'emballe — guirlandes, projecteurs, aurores, pluie de confettis — puis se calme dès qu'il s'arrête. Aucun flash plein écran.
+- En paysage, les lames sont côte à côte et beaucoup plus faciles à viser ; toute la zone sous l'en-tête est jouable. La variante bois profite du même rendu.
+
 ## 4.40 — 2026-12-19
 - **Crimson Sky — tous les écrans de fin refaits, façon borne d'arcade.** Résultat de niveau : l'illustration en plein écran avec feux d'artifice, « CLEAR ! » ou « PERFECT ! » qui claque, les trésors comptés un par un, le score qui défile, une médaille frappée (ailée avec confettis sur un sans-faute), le vaisseau qui parade. Meilleurs scores : sous le soleil rouge, le score défile, la ligne du joueur se glisse dans le tableau et clignote, une plaque de rang est frappée ; sur un nouveau record le compteur marque un temps à l'ancien record puis le dépasse — chiffres d'or, flash, feux d'artifice, « CHAMPION ! ». Fin du jeu en plein écran, y compris en paysage où elle était coupée.
 - Game over : un mot gentil (« Bien joué, pilote ! ») et le score de la partie. Les anciens scores sans date s'affichent proprement.
