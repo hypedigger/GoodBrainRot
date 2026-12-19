@@ -1,31 +1,15 @@
 package com.goodbrainrot.app.ui
 
 import com.goodbrainrot.app.R
-import androidx.compose.ui.res.stringResource
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.size
-import androidx.compose.ui.geometry.CornerRadius
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Path
-import androidx.compose.ui.graphics.StrokeCap
-import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.graphics.lerp
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
-import kotlin.math.min
-import kotlin.random.Random
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.layout.size
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -36,17 +20,23 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.PointerId
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.goodbrainrot.app.Haptics
 import com.goodbrainrot.app.Settings
 import com.goodbrainrot.app.audio.Instruments
 import com.goodbrainrot.app.audio.SoundEngine
-import com.goodbrainrot.app.ui.theme.PastelRainbow
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
@@ -81,19 +71,20 @@ fun StopInstrumentSoundsOnLeave(onStop: () -> Unit = {}) {
 /**
  * Xylophone : 8 lames (Do5→Do6). On tape une lame ou on **glisse** le doigt d'une lame à
  * l'autre (glissando), multi-touch. Deux xylophones, un bouton d'en-tête passe de l'un à l'autre :
- * - jouet : lames de couleur, son synthétisé ;
- * - vrai : lames en bois sur leur cadre, son enregistré.
+ * - jouet : lames laquées de couleur, son synthétisé ;
+ * - vrai : lames en bois, son enregistré.
+ *
+ * L'instrument est dessiné en volume dans un décor de crépuscule ([XyloInstrument], [XyloBackdrop]) ;
+ * chaque frappe y déclenche son petit feu d'artifice ([XyloFx]). En paysage les lames sont côte à côte,
+ * en portrait elles s'empilent (la plus longue en haut, comme avant).
  */
 @Composable
 fun XylophoneScreen(onBack: () -> Unit) {
     val context = LocalContext.current
     val frequencies = remember { SoundEngine.whiteKeyFrequencies(15).drop(7) } // Do5→Do6
-    val count = frequencies.size
-    val pressed = remember { mutableStateOf(emptySet<Int>()) }
-    // frappes du xylophone coloré : un compteur par lame (relance l'éclat) et l'endroit touché (0..1 le long de la lame)
-    val strikeTicks = remember { androidx.compose.runtime.mutableStateListOf<Int>().apply { repeat(count) { add(0) } } }
-    val strikeAt = remember { FloatArray(count) { 0.5f } }
     val real by Settings.xylophoneReal
+    val fx = remember { XyloFx() }
+    fx.real = real
 
     // Les échantillons sont chargés AVANT d'autoriser le jeu : sinon les premières lames sortaient
     // en synthèse, puis le timbre changeait d'un coup une fois le décodage terminé.
@@ -117,183 +108,77 @@ fun XylophoneScreen(onBack: () -> Unit) {
         }
     }
 
-    Column(modifier = Modifier.fillMaxSize()) {
-        Row(
-            modifier = Modifier.fillMaxWidth().padding(end = 6.dp),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            BackButton(onBack = { SoundEngine.stopAll(); onBack() })
-            // bascule jouet / vrai xylophone : l'icône montre celui qu'on obtiendra
-            val target = stringResource(if (real) R.string.inst_opt_sound_toy else R.string.inst_opt_sound_real)
-            GlassButton(
-                modifier = Modifier.semantics { contentDescription = target },
-                onClick = { SoundEngine.stopAll(); Settings.setXylophoneReal(!real) }
-            ) { XyloIcon(wood = !real) }
-        }
-        Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(start = 16.dp, end = 16.dp, bottom = 16.dp)
-                .pointerInput(count) {
-                    awaitPointerEventScope {
-                        val pointerToBar = HashMap<PointerId, Int>()
-                        fun barAt(y: Float): Int =
-                            (y / size.height * count).toInt().coerceIn(0, count - 1)
-                        while (true) {
-                            val event = awaitPointerEvent()
-                            // échantillons pas encore prêts : on attend (voir samplesReady)
-                            if (Settings.xylophoneReal.value && !samplesReady.value) continue
-                            for (change in event.changes) {
-                                if (change.pressed) {
-                                    val b = barAt(change.position.y)
-                                    val before = pointerToBar[change.id]
-                                    if (before != b) {
-                                        pointerToBar[change.id] = b
-                                        strike(frequencies[b])
-                                        val barW = size.width * barWidth(b)
-                                        strikeAt[b] = ((change.position.x - (size.width - barW) / 2f) / barW).coerceIn(0f, 1f)
-                                        strikeTicks[b] = strikeTicks[b] + 1
-                                        // vibration à la frappe seulement, pas à chaque lame d'un glissando
-                                        if (before == null) Haptics.tap(context)
+    // (clipToBounds : anneaux et étincelles ne débordent pas sur les barres du système)
+    Box(modifier = Modifier.fillMaxSize().clipToBounds()) {
+        XyloBackdrop(fx, real, Modifier.fillMaxSize())
+        Column(modifier = Modifier.fillMaxSize()) {
+            Row(
+                modifier = Modifier.fillMaxWidth().padding(end = 6.dp),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                BackButton(onBack = { SoundEngine.stopAll(); onBack() })
+                // bascule jouet / vrai xylophone : l'icône montre celui qu'on obtiendra
+                val target = stringResource(if (real) R.string.inst_opt_sound_toy else R.string.inst_opt_sound_real)
+                GlassButton(
+                    modifier = Modifier.semantics { contentDescription = target },
+                    onClick = { SoundEngine.stopAll(); fx.reset(); Settings.setXylophoneReal(!real) }
+                ) { XyloIcon(wood = !real) }
+            }
+            // Toute la zone sous l'en-tête joue : les marges et les interstices appartiennent à la lame la plus proche.
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .pointerInput(Unit) {
+                        awaitPointerEventScope {
+                            val pointerToBar = HashMap<PointerId, Int>()
+                            val pointerSlot = HashMap<PointerId, Int>()
+                            while (true) {
+                                val event = awaitPointerEvent()
+                                fx.layout(size.width.toFloat(), size.height.toFloat(), density)
+                                // échantillons pas encore prêts : on attend (voir samplesReady)
+                                if (Settings.xylophoneReal.value && !samplesReady.value) continue
+                                for (change in event.changes) {
+                                    if (change.pressed) {
+                                        val x = change.position.x
+                                        val y = change.position.y
+                                        val b = fx.lay.barAt(x, y)
+                                        val before = pointerToBar[change.id]
+                                        var slot = pointerSlot[change.id]
+                                        if (slot == null) {
+                                            slot = 0
+                                            while (slot < XY_FINGERS - 1 && pointerSlot.containsValue(slot)) slot++
+                                            pointerSlot[change.id] = slot
+                                            fx.fingerDown(slot)
+                                        }
+                                        if (before != b) {
+                                            if (before != null) fx.release(before)
+                                            pointerToBar[change.id] = b
+                                            // le son d'abord, au contact ; l'image suit dans la même trame
+                                            strike(frequencies[b])
+                                            fx.strike(b, x, y, slide = before != null, finger = slot)
+                                            // vibration à la frappe seulement, pas à chaque lame d'un glissando
+                                            if (before == null) Haptics.tap(context)
+                                        }
+                                        fx.fingerMove(slot, x, y)
+                                    } else {
+                                        pointerToBar.remove(change.id)?.let { fx.release(it) }
+                                        pointerSlot.remove(change.id)
                                     }
-                                } else {
-                                    pointerToBar.remove(change.id)
                                 }
                             }
-                            pressed.value = pointerToBar.values.toSet()
                         }
                     }
-                }
-        ) {
-            // vrai xylophone : les deux montants du cadre, sous les lames
-            if (real) {
-                Canvas(Modifier.fillMaxSize().graphicsLayer { alpha = if (loading) 0.4f else 1f }) {
-                    val rail = Color(0xFF5B3A24)
-                    val w = 13.dp.toPx()
-                    val cx = size.width / 2f
-                    val top = size.width * barWidth(0) * (0.5f - HOLE_INSET)
-                    val bottom = size.width * barWidth(count - 1) * (0.5f - HOLE_INSET)
-                    for (side in listOf(-1f, 1f)) {
-                        drawLine(rail, Offset(cx + side * top, w / 2f), Offset(cx + side * bottom, size.height - w / 2f), w, StrokeCap.Round)
-                        drawLine(
-                            Color.White.copy(alpha = 0.16f),
-                            Offset(cx + side * top - w * 0.2f, w / 2f), Offset(cx + side * bottom - w * 0.2f, size.height - w / 2f),
-                            w * 0.22f, StrokeCap.Round
-                        )
-                    }
-                }
-            }
-            Column(
-                modifier = Modifier.fillMaxSize().graphicsLayer { alpha = if (loading) 0.4f else 1f },
-                verticalArrangement = Arrangement.spacedBy(8.dp),
-                horizontalAlignment = Alignment.CenterHorizontally
             ) {
-                frequencies.forEachIndexed { index, _ ->
-                    val isOn = index in pressed.value
-                    val barModifier = Modifier
-                        .fillMaxWidth(barWidth(index))
-                        .weight(1f)
-                        .graphicsLayer {
-                            scaleX = if (isOn) 0.97f else 1f
-                            scaleY = if (isOn) 0.9f else 1f
-                        }
-                    if (real) {
-                        WoodBar(index = index, pressed = isOn, modifier = barModifier)
-                    } else {
-                        ToyBar(
-                            color = PastelRainbow[index % PastelRainbow.size],
-                            strikeTick = strikeTicks[index], strikeAt = strikeAt[index], modifier = barModifier
-                        )
+                XyloInstrument(fx, real, if (loading) Modifier.fillMaxSize().alpha(0.4f) else Modifier.fillMaxSize())
+                if (loading) {
+                    // court état de chargement des échantillons : instrument estompé et inactif
+                    Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                        CircularProgressIndicator()
                     }
                 }
             }
-            if (loading) {
-                // court état de chargement des échantillons : lames estompées et inactives
-                Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                    CircularProgressIndicator()
-                }
-            }
         }
-    }
-}
-
-/**
- * Lame du xylophone coloré. À chaque frappe : un voile blanc et une onde qui part de l'endroit touché et
- * court le long de la lame, puis tout s'efface. L'éclat est lancé par la frappe (pas par l'appui) : il
- * va toujours jusqu'au bout, que le doigt reste posé ou non.
- */
-@Composable
-private fun ToyBar(color: Color, strikeTick: Int, strikeAt: Float, modifier: Modifier = Modifier) {
-    val flash = remember { androidx.compose.animation.core.Animatable(0f) }
-    LaunchedEffect(strikeTick) {
-        if (strikeTick > 0) {
-            flash.snapTo(1f)
-            flash.animateTo(0f, androidx.compose.animation.core.tween(520, easing = androidx.compose.animation.core.LinearOutSlowInEasing))
-        }
-    }
-    Canvas(modifier = modifier.clip(RoundedCornerShape(16.dp)).background(color)) {
-        val f = flash.value
-        if (f > 0.01f) {
-            val p = 1f - f
-            drawRect(Color.White.copy(alpha = 0.40f * f))
-            val c = Offset(size.width * strikeAt, size.height / 2f)
-            // l'anneau dépasse vite la hauteur de la lame : on en voit deux arcs qui filent vers les bouts
-            val r = size.height * (0.30f + 3.2f * p)
-            drawCircle(Color.White.copy(alpha = 0.85f * f), r, c, style = Stroke(width = 3.dp.toPx() * (0.5f + f)))
-            drawCircle(Color.White.copy(alpha = 0.40f * f), r * 0.62f, c, style = Stroke(width = 2.dp.toPx()))
-        }
-    }
-}
-
-/** Largeur de la lame n° [index] (fraction de l'écran) : de plus en plus courte vers l'aigu. */
-private fun barWidth(index: Int): Float = 1f - index * 0.055f
-
-/** Position des trous de cordelette, en fraction de la longueur de la lame depuis chaque bout. */
-private const val HOLE_INSET = 0.085f
-
-private val WoodTones = listOf(Color(0xFFC58A4E), Color(0xFFB57840), Color(0xFFCB9558), Color(0xFFAD6F3A))
-
-/** Lame de bois : veinage, tranche plus sombre, deux trous de cordelette posés sur les montants du cadre. */
-@Composable
-private fun WoodBar(index: Int, pressed: Boolean, modifier: Modifier = Modifier) {
-    Canvas(modifier = modifier) {
-        val base = WoodTones[index % WoodTones.size]
-        val lip = min(6.dp.toPx(), size.height * 0.12f)
-        val r = min(size.height * 0.22f, 12.dp.toPx())
-        val corner = CornerRadius(r, r)
-        val top = Size(size.width, size.height - lip)
-        // tranche
-        drawRoundRect(lerp(base, Color.Black, 0.38f), Offset(0f, lip), top, corner)
-        // dessus
-        drawRoundRect(
-            brush = Brush.verticalGradient(
-                0f to lerp(base, Color.White, 0.22f), 0.25f to base, 1f to lerp(base, Color.Black, 0.10f),
-                startY = 0f, endY = top.height
-            ),
-            topLeft = Offset.Zero, size = top, cornerRadius = corner
-        )
-        // veines du bois : quelques lignes ondulées, toujours les mêmes pour une lame donnée
-        val rnd = Random(index * 31 + 7)
-        val veins = 5
-        for (v in 0 until veins) {
-            val y = top.height * (0.16f + 0.68f * (v + rnd.nextFloat() * 0.6f) / veins)
-            val wave = top.height * (0.03f + rnd.nextFloat() * 0.05f) * (if (rnd.nextBoolean()) 1f else -1f)
-            val path = Path().apply {
-                moveTo(r, y)
-                cubicTo(size.width * 0.3f, y + wave, size.width * 0.65f, y - wave, size.width - r, y + wave * 0.4f)
-            }
-            drawPath(path, lerp(base, Color.Black, 0.45f).copy(alpha = 0.16f + rnd.nextFloat() * 0.14f), style = Stroke(width = (0.8f + rnd.nextFloat()).dp.toPx(), cap = StrokeCap.Round))
-        }
-        // trous de cordelette
-        val hole = min(top.height * 0.13f, 7.dp.toPx())
-        for (x in listOf(size.width * HOLE_INSET, size.width * (1f - HOLE_INSET))) {
-            val c = Offset(x, top.height / 2f)
-            drawCircle(Color.White.copy(alpha = 0.22f), hole * 1.25f, Offset(c.x, c.y + hole * 0.25f))
-            drawCircle(Color(0xFF3A2416), hole, c)
-        }
-        // frappe : la lame s'éclaire
-        if (pressed) drawRoundRect(Color.White.copy(alpha = 0.30f), Offset.Zero, top, corner)
     }
 }
 
