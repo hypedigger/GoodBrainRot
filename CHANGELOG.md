@@ -1,5 +1,8 @@
 # Nouveautés — GoodBrainRot
 
+## 4.43 — 2026-12-19
+- **Turbo Glisse — braquage adouci.** Le bateau tourne moins sec quand on dérape : rayon de virage de départ environ 1,5 fois plus grand et angle de travers réduit d'un quart, sur les trois réglages (Nerveux, Glissant, Large). En gardant le doigt appuyé, le virage se resserre progressivement pour passer l'épingle.
+
 ## 4.42 — 2026-12-19
 - **Pluie d'étoiles — nouvel écran de fin, dessiné au crayon.** Le décor de nuit reste visible. Le titre tombe en lettres de crayon (« Champion ! », « Bien joué ! » ou « On réessaie ? »), une grosse étoile apparaît, les étoiles attrapées pleuvent dedans pendant que le score monte, puis une guirlande se dessine et les cinq meilleurs scores s'y accrochent, chacun sur son étoile avec sa date. Record : couronne, rayons, étoiles filantes, confettis. Zéro point : une étoile bleue endormie, sans moquerie. En paysage, les boutons ne sortent plus de l'écran.
 - **Les bulles — nouvel écran de fin en vraies bulles de savon.** Le score se compte à l'intérieur d'une bulle qui monte et se gonfle ; les cinq meilleurs scores flottent en bulles de taille décroissante, la partie du jour en doré. Record : bulle d'or, rayons, confettis, et le canard qui saute dessus et danse. Les bulles réagissent quand on les touche.
