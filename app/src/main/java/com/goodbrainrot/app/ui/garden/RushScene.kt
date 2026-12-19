@@ -848,7 +848,7 @@ internal class RushScene(g: GardenGame) : ZenScene(g, "RushScene") {
         }
 
         // ---------------------------------------------------------------- 2) jardinier
-        drawGardener(C, gardener)
+        if (!g.resultOn) drawGardener(C, gardener)
 
         // ---------------------------------------------------------------- 3) décor
         useLit(L)
@@ -943,7 +943,7 @@ internal class RushScene(g: GardenGame) : ZenScene(g, "RushScene") {
         fx.glow(cam, ex + sd[0] * 300f, ey + sd[1] * 300f, ez + sd[2] * 300f, 70f, 1f, 0.80f, 0.45f, 0.08f)
         // ombre du jardinier : elle rétrécit quand il saute
         val shk = 1f - (gardener.jumpY / 0.25f).coerceIn(0f, 0.5f)
-        fx.shadowQuad(gdX + 0.05f, 0.04f, GZ - 0.04f, 0.50f * shk, 0f, 0f, 0.30f * shk, 0.50f)
+        if (!g.resultOn) fx.shadowQuad(gdX + 0.05f, 0.04f, GZ - 0.04f, 0.50f * shk, 0f, 0f, 0.30f * shk, 0.50f)
     }
 
     // ---------------------------------------------------------------- jardinier

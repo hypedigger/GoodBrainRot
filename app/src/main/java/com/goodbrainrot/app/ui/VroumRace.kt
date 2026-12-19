@@ -1,17 +1,13 @@
 package com.goodbrainrot.app.ui
 
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -20,23 +16,17 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.lerp
-import androidx.compose.ui.graphics.painter.BitmapPainter
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalConfiguration
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.goodbrainrot.app.R
 
 // ---------------------------------------------------------------------------------------------------------------------
 // Course à POSITIONS : pastille de place en course, tableau de classement (course et championnat). Le podium d'arrivée
@@ -95,36 +85,6 @@ internal fun PlaceBadge(g: VroumGame, frame: Int, modifier: Modifier = Modifier)
         Text(num, color = base, fontWeight = FontWeight.Black, fontStyle = FontStyle.Italic, fontSize = 34.sp, lineHeight = 40.sp, maxLines = 1, style = TextStyle(fontFamily = VROUM_FONT, shadow = sh))
         Text(suf, color = base, fontWeight = FontWeight.Black, fontStyle = FontStyle.Italic, fontSize = 17.sp, maxLines = 1, modifier = Modifier.padding(bottom = 7.dp), style = TextStyle(fontFamily = VROUM_FONT, shadow = sh))
         Text("  / ${g.fieldSize}", color = Color.White.copy(alpha = 0.75f), fontWeight = FontWeight.ExtraBold, fontSize = 15.sp, maxLines = 1, modifier = Modifier.padding(bottom = 8.dp), style = TextStyle(fontFamily = VROUM_FONT))
-    }
-}
-
-/**
- * Tableau de classement « verre » : place, bolide, nom, points gagnés (apparaissent après [gainAt] s) et total.
- * La ligne du joueur est surlignée ; le rival de la coupe porte une étiquette.
- */
-@Composable
-internal fun StandingsCard(spr: VSprites, rows: List<VStandRow>, t: Float, modifier: Modifier = Modifier, rowH: Dp = 25.dp, gainAt: Float = 1.7f) {
-    Column(modifier.shadow(12.dp, RoundedCornerShape(24.dp), clip = false).clip(RoundedCornerShape(24.dp))
-        .background(Brush.verticalGradient(listOf(Color(0xF7FFFFFF), Color(0xE6F4F1FF)))).padding(horizontal = 10.dp, vertical = 9.dp)) {
-        rows.forEachIndexed { i, r ->
-            val show = ((t - 0.15f - i * 0.07f) / 0.25f).coerceIn(0f, 1f)
-            Row(Modifier.fillMaxWidth().height(rowH).graphicsLayer { alpha = show; translationX = (1f - show) * 40f * density }
-                .clip(RoundedCornerShape(10.dp)).background(if (r.me) Brush.horizontalGradient(listOf(V_PINK, V_ORANGE)) else Brush.horizontalGradient(listOf(Color.Transparent, Color.Transparent)))
-                .padding(horizontal = 6.dp), verticalAlignment = Alignment.CenterVertically) {
-                val ink = if (r.me) Color.White else V_INK
-                Text("${i + 1}", color = if (r.me) Color.White else if (i < 3) Color(0xFFD08A00) else V_INK.copy(alpha = 0.55f), fontWeight = FontWeight.Black, fontStyle = FontStyle.Italic,
-                    fontSize = 16.sp, maxLines = 1, modifier = Modifier.width(20.dp), style = TextStyle(fontFamily = VROUM_FONT))
-                spr.vehicles.getOrNull(r.veh)?.let { Image(BitmapPainter(it), null, Modifier.padding(end = 6.dp).fillMaxHeight().width(rowH), contentScale = ContentScale.Fit,
-                    colorFilter = if (r.me) paintFilter(vroumPaintOf(r.veh, com.goodbrainrot.app.Settings.vroumLook.value)) else null) }
-                Box(Modifier.weight(1f)) { FitText(stringResource(VEHICLES[r.veh].nameRes), 14f, color = ink, weight = FontWeight.ExtraBold) }
-                if (r.rival) Box(Modifier.padding(horizontal = 4.dp).clip(RoundedCornerShape(6.dp)).background(Color(0xFFD63A3A)).padding(horizontal = 5.dp)) {
-                    Text(stringResource(R.string.vroum_rival), color = Color.White, fontWeight = FontWeight.Black, fontSize = 9.sp, maxLines = 1, style = TextStyle(fontFamily = VROUM_FONT))
-                }
-                if (r.gain > 0) Text("+${r.gain}", color = if (r.me) Color.White else Color(0xFF1FA85A), fontWeight = FontWeight.Black, fontSize = 13.sp, maxLines = 1,
-                    modifier = Modifier.padding(end = 6.dp).graphicsLayer { alpha = ((t - gainAt) / 0.3f).coerceIn(0f, 1f) }, style = TextStyle(fontFamily = VROUM_FONT))
-                Text("${r.total}", color = ink, fontWeight = FontWeight.Black, fontStyle = FontStyle.Italic, fontSize = 16.sp, maxLines = 1, style = TextStyle(fontFamily = VROUM_FONT))
-            }
-        }
     }
 }
 

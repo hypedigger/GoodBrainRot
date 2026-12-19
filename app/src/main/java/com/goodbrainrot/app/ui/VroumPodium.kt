@@ -74,7 +74,7 @@ private fun hash01(i: Int, salt: Int): Float {
 }
 
 @Composable
-internal fun Podium(spr: VSprites, results: List<VResult>, t: Float, modifier: Modifier = Modifier) {
+internal fun Podium(spr: VSprites, results: List<VResult>, time: () -> Float, modifier: Modifier = Modifier) {
     val ctx = LocalContext.current
     val num = remember {
         Paint().apply { isAntiAlias = true; textAlign = Paint.Align.CENTER; typeface = ResourcesCompat.getFont(ctx, R.font.rubik_black_italic) ?: Typeface.DEFAULT_BOLD }
@@ -84,7 +84,9 @@ internal fun Podium(spr: VSprites, results: List<VResult>, t: Float, modifier: M
     val filters = remember(results, look) { List(3) { i -> results.getOrNull(i)?.let { r -> if (r.me) paintFilter(vroumPaintOf(r.veh, look)) else null } } }
     val meRank = results.take(3).indexOfFirst { it.me }
     val path = remember { Path() }
+    // (le temps est lu pendant le dessin : la scène se redessine à chaque image sans recomposer l'écran)
     Canvas(modifier) {
+        val t = time()
         val u = min(size.width / 100f, size.height / 65f)                  // unité de la scène (elle fait 100 u de large)
         val ox = (size.width - 100f * u) / 2f
         val fy = size.height - 5.5f * u                                    // ligne du sol, au pied des marches
@@ -182,7 +184,7 @@ internal fun Podium(spr: VSprites, results: List<VResult>, t: Float, modifier: M
                 val ph = ((since * (0.55f + 0.25f * hash01(i, 3)) + hash01(i, 5)) % 1f)
                 val k = sin(ph * 3.1416f); if (k < 0.05f) continue
                 val gx = mid + (hash01(i, 7) - 0.5f) * 44f * u; val gy = top[0] + (hash01(i, 11) - 0.72f) * 34f * u
-                drawGlint(Offset(gx, gy), (1.3f + 1.6f * hash01(i, 13)) * u * k, k)
+                drawGlint(path, Offset(gx, gy), (1.3f + 1.6f * hash01(i, 13)) * u * k, k)
             }
             if (meRank >= 0) drawConfetti(since, ox, u, fy)
         }
@@ -294,12 +296,12 @@ private fun DrawScope.drawRacer(s: PSlot, img: ImageBitmap, filter: ColorFilter?
 }
 
 /** Étincelle à quatre branches (éclat sur le métal). */
-private fun DrawScope.drawGlint(c: Offset, r: Float, a: Float) {
-    drawCircle(Brush.radialGradient(listOf(Color(0xFFFFF2B8).copy(alpha = 0.6f * a), Color(0x00FFF2B8)), c, r * 1.6f), r * 1.6f, c, blendMode = BlendMode.Plus)
-    val p = Path().apply {
-        moveTo(c.x, c.y - r); quadraticBezierTo(c.x, c.y, c.x + r, c.y); quadraticBezierTo(c.x, c.y, c.x, c.y + r)
-        quadraticBezierTo(c.x, c.y, c.x - r, c.y); quadraticBezierTo(c.x, c.y, c.x, c.y - r); close()
-    }
+private fun DrawScope.drawGlint(p: Path, c: Offset, r: Float, a: Float) {
+    drawCircle(Color(0xFFFFF2B8).copy(alpha = 0.30f * a), r * 1.1f, c, blendMode = BlendMode.Plus)
+    // (chemin réutilisé : rien n'est alloué à chaque image)
+    p.rewind()
+    p.moveTo(c.x, c.y - r); p.quadraticBezierTo(c.x, c.y, c.x + r, c.y); p.quadraticBezierTo(c.x, c.y, c.x, c.y + r)
+    p.quadraticBezierTo(c.x, c.y, c.x - r, c.y); p.quadraticBezierTo(c.x, c.y, c.x, c.y - r); p.close()
     drawPath(p, Color.White.copy(alpha = a))
 }
 
@@ -330,46 +332,3 @@ private fun DrawScope.drawConfetti(since: Float, ox: Float, u: Float, fy: Float)
 }
 
 private fun lerpM(a: Color, b: Color, k: Float): Color = androidx.compose.ui.graphics.lerp(a, b, k)
-
-/**
- * Étoiles de la course, dessinées (pas un caractère de police) : or biseauté avec contour, celle du milieu plus grande.
- * Chacune claque à son tour, avec une petite gerbe d'éclats ; les étoiles non gagnées restent en creux.
- */
-@Composable
-internal fun ResultStars(stars: Int, t: Float, modifier: Modifier = Modifier) {
-    val path = remember { Path() }
-    Canvas(modifier) {
-        val h = size.height
-        for (i in 0 until 3) {
-            val r = h * (if (i == 1) 0.50f else 0.40f)
-            val c = Offset(size.width / 2f + (i - 1) * h * 1.02f, if (i == 1) h * 0.50f else h * 0.60f)
-            val at = 0.4f + i * 0.35f
-            val on = i < stars && t > at
-            val p = ((t - at) / 0.32f).coerceIn(0f, 1f)
-            val sc = if (on) easeOutBack(p) * (1f + 0.35f * (1f - p)) else 1f
-            path.rewind()
-            for (k in 0 until 10) {
-                val a = -1.5708f + k * 0.62832f + (i - 1) * 0.10f; val rr = r * sc * (if (k % 2 == 0) 1f else 0.50f)
-                if (k == 0) path.moveTo(c.x + cos(a) * rr, c.y + sin(a) * rr) else path.lineTo(c.x + cos(a) * rr, c.y + sin(a) * rr)
-            }
-            path.close()
-            if (!on) {
-                drawPath(path, Color(0x66120C2E)); drawPath(path, Color.White.copy(alpha = 0.30f), style = Stroke(r * 0.09f, join = StrokeJoin.Round))
-                continue
-            }
-            drawPath(path, Color(0x55000000), style = Stroke(r * 0.30f, join = StrokeJoin.Round))
-            withTransform({ translate(0f, -r * 0.05f) }) {
-                drawPath(path, Color(0xFF8A4B00), style = Stroke(r * 0.26f, join = StrokeJoin.Round))
-                drawPath(path, Brush.verticalGradient(listOf(Color(0xFFFFF6B8), Color(0xFFFFCB3D), Color(0xFFF59B00)), c.y - r, c.y + r))
-                drawPath(path, Brush.verticalGradient(listOf(Color(0xFFFFF6B8), Color(0xFFFFCB3D), Color(0xFFF59B00)), c.y - r, c.y + r), style = Stroke(r * 0.10f, join = StrokeJoin.Round))
-                // facette claire en haut à gauche
-                clipRect(c.x - r * 1.2f, c.y - r * 1.2f, c.x + r * 0.05f, c.y - r * 0.05f) { drawPath(path, Color.White.copy(alpha = 0.38f)) }
-            }
-            // gerbe d'éclats à l'apparition
-            if (p < 1f) for (k in 0 until 8) {
-                val a = k * 0.7854f + 0.39f; val r0 = r * (1.15f + 0.9f * p); val r1 = r0 + r * 0.38f * (1f - p)
-                drawLine((if (k % 2 == 0) Color.White else V_GOLD).copy(alpha = 1f - p), Offset(c.x + cos(a) * r0, c.y + sin(a) * r0), Offset(c.x + cos(a) * r1, c.y + sin(a) * r1), r * 0.11f, StrokeCap.Round)
-            }
-        }
-    }
-}
