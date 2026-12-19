@@ -560,7 +560,7 @@ private fun LevelButton(label: String, color: Color, font: FontFamily, onClick: 
 }
 
 // ---------------------------------------------------------------------------
-// Saisie du nom (3 lettres) + écran de fin
+// Saisie du nom (3 lettres). L'écran de fin de la pluie d'étoiles est dans StarsEnd.kt.
 // ---------------------------------------------------------------------------
 
 @Composable
@@ -631,101 +631,5 @@ private fun LetterPicker(letter: Char, palette: ArcadePalette, onUp: () -> Unit,
         )
         Text("▼", color = palette.timeNormal, fontSize = 28.sp,
             modifier = Modifier.clickableNoRipple(onDown).padding(8.dp))
-    }
-}
-
-@Composable
-fun GameOverOverlay(
-    controller: ArcadeController,
-    palette: ArcadePalette,
-    onReplay: () -> Unit,
-    onBack: () -> Unit
-) {
-    @Suppress("UNUSED_EXPRESSION") HighScores.version.value
-    // tableau du niveau (et de la durée) qui vient d'être joué
-    val scores = remember(HighScores.version.value, controller.scoreKey) {
-        HighScores.top(controller.scoreKey)
-    }
-    val titlePulse = remember { Animatable(0.8f) }
-    LaunchedEffect(Unit) {
-        titlePulse.animateTo(1f, spring(dampingRatio = Spring.DampingRatioMediumBouncy))
-    }
-    var burst by remember { mutableIntStateOf(0) }
-    LaunchedEffect(Unit) {
-        if (controller.isNewTopScore) {
-            SoundEngine.playFanfare()
-            repeat(5) { burst++; kotlinx.coroutines.delay(500) }
-        }
-    }
-
-    Box(
-        modifier = Modifier.fillMaxSize().background(palette.scrim),
-        contentAlignment = Alignment.TopCenter
-    ) {
-        Column(
-            // défilement : en paysage la carte des scores + les boutons dépassent la hauteur de l'écran
-            modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState())
-                .padding(top = 60.dp, start = 24.dp, end = 24.dp, bottom = 24.dp),
-            horizontalAlignment = Alignment.CenterHorizontally
-        ) {
-            Text(
-                text = if (controller.isNewTopScore) stringResource(R.string.champion)
-                else stringResource(R.string.game_over),
-                color = if (controller.isNewTopScore) palette.score else palette.timeUrgent,
-                fontFamily = palette.font, fontWeight = FontWeight.Bold,
-                fontSize = if (controller.isNewTopScore) 40.sp else 32.sp,
-                textAlign = TextAlign.Center,
-                modifier = Modifier.graphicsLayer {
-                    scaleX = titlePulse.value; scaleY = titlePulse.value
-                }
-            )
-            if (controller.scored) {
-                // carte de résultat : score en grand, nombre d'éclatés, puis le top 5 daté
-                val popIcon = if (controller.gameKey == HighScores.Games.STARS) "⭐" else "🫧"
-                // carte « verre » : sombre sur les palettes rétro (fond noir), blanche sur les palettes pastel
-                val dark = palette.retroStyle
-                Column(
-                    Modifier.padding(top = 14.dp).fillMaxWidth(0.86f).shadow(10.dp, RoundedCornerShape(24.dp), clip = false).clip(RoundedCornerShape(24.dp))
-                        .background(if (dark) Color(0x80000000) else Color(0xEEFFFFFF))
-                        .border(1.dp, if (dark) Color(0x55FFFFFF) else Color(0x33000000), RoundedCornerShape(24.dp)).padding(horizontal = 18.dp, vertical = 14.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally
-                ) {
-                    Text("${controller.score}", color = palette.score, fontFamily = palette.font, fontWeight = FontWeight.ExtraBold, fontSize = 44.sp, lineHeight = 46.sp)
-                    Text("$popIcon ${controller.pops}", color = if (dark) Color.White else com.goodbrainrot.app.ui.theme.InkColor, fontFamily = palette.font, fontWeight = FontWeight.Bold, fontSize = 18.sp)
-                    Box(modifier = Modifier.size(10.dp))
-                    Text(text = stringResource(R.string.high_scores), color = palette.title, fontFamily = palette.font, fontSize = 15.sp)
-                    scores.take(5).forEachIndexed { i, e ->
-                        val mine = controller.isNewTopScore && i == 0
-                        Row(Modifier.fillMaxWidth().padding(vertical = 1.dp), horizontalArrangement = Arrangement.SpaceBetween) {
-                            Text("${i + 1}.  ${e.name}", color = if (mine) palette.highlight else palette.listText, fontFamily = palette.font, fontWeight = if (mine) FontWeight.Bold else FontWeight.Normal, fontSize = 15.sp)
-                            Text("${e.score}", color = if (mine) palette.highlight else palette.listText, fontFamily = palette.font, fontWeight = if (mine) FontWeight.Bold else FontWeight.Normal, fontSize = 15.sp)
-                        }
-                    }
-                }
-            }
-            Box(modifier = Modifier.size(24.dp))
-            // gros bouton Rejouer pleine largeur, puis le bouton secondaire sur une ligne (ne déborde plus en russe / espagnol)
-            ArcadeTextButton(stringResource(R.string.replay), palette.buttonColors[0], palette.font, onReplay,
-                modifier = Modifier.fillMaxWidth(0.86f))
-            Box(modifier = Modifier.size(12.dp))
-            ArcadeTextButton(stringResource(R.string.back), palette.buttonColors[1], palette.font, onBack)
-        }
-        ConfettiBurst(trigger = burst, modifier = Modifier.align(Alignment.Center))
-    }
-}
-
-@Composable
-private fun ArcadeTextButton(label: String, color: Color, font: FontFamily, onClick: () -> Unit, modifier: Modifier = Modifier) {
-    // Bouton plein couleur vive + texte foncé : lisible sur n'importe quel fond.
-    Box(
-        modifier = modifier
-            .clip(RoundedCornerShape(14.dp))
-            .background(color)
-            .border(2.dp, Color.White.copy(alpha = 0.85f), RoundedCornerShape(14.dp))
-            .clickableNoRipple(onClick)
-            .padding(horizontal = 26.dp, vertical = 14.dp),
-        contentAlignment = Alignment.Center
-    ) {
-        Text(label, color = Color(0xFF14121F), fontFamily = font, fontWeight = FontWeight.ExtraBold, fontSize = 18.sp, maxLines = 1)
     }
 }

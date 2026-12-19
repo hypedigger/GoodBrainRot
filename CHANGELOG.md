@@ -1,5 +1,10 @@
 # Nouveautés — GoodBrainRot
 
+## 4.42 — 2026-12-19
+- **Pluie d'étoiles — nouvel écran de fin, dessiné au crayon.** Le décor de nuit reste visible. Le titre tombe en lettres de crayon (« Champion ! », « Bien joué ! » ou « On réessaie ? »), une grosse étoile apparaît, les étoiles attrapées pleuvent dedans pendant que le score monte, puis une guirlande se dessine et les cinq meilleurs scores s'y accrochent, chacun sur son étoile avec sa date. Record : couronne, rayons, étoiles filantes, confettis. Zéro point : une étoile bleue endormie, sans moquerie. En paysage, les boutons ne sortent plus de l'écran.
+- **Les bulles — nouvel écran de fin en vraies bulles de savon.** Le score se compte à l'intérieur d'une bulle qui monte et se gonfle ; les cinq meilleurs scores flottent en bulles de taille décroissante, la partie du jour en doré. Record : bulle d'or, rayons, confettis, et le canard qui saute dessus et danse. Les bulles réagissent quand on les touche.
+- Les anciens scores sans date n'affichent plus « AAA ».
+
 ## 4.41 — 2026-12-19
 - **Xylophone — reconstruit en relief, avec des effets à chaque frappe.** Huit lames laquées de longueur dégressive, avec épaisseur, biseau, reflet qui bouge et clous dorés, posées sur un cadre, devant une scène de crépuscule étoilé. Chaque frappe : la lame s'enfonce, bascule selon l'endroit touché et vibre, s'allume de l'intérieur, un maillet rebondit sous le doigt, un anneau, des étincelles et des notes jaillissent, la lumière déborde par les deux bouts.
 - **Glissé, accords, fièvre.** Une traîne arc-en-ciel suit le doigt ; une suite rapide de lames envoie une vague de couleur devant elle ; un accord relie les lames par des arcs de lumière. Quand l'enfant joue beaucoup, la scène s'emballe — guirlandes, projecteurs, aurores, pluie de confettis — puis se calme dès qu'il s'arrête. Aucun flash plein écran.

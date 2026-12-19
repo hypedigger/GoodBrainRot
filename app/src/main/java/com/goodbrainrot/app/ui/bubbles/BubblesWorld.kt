@@ -90,6 +90,10 @@ internal class BubblesWorld(val dp: Float) {
         const val T_OFF = 0; const val T_RISE = 1; const val T_HOVER = 2; const val T_LEAVE = 3
         /** Le canard : dans sa bulle, libéré (il fait la fête sur place), ou en train de s'envoler. */
         const val DUCK_NONE = 0; const val DUCK_IN = 1; const val DUCK_PARTY = 2; const val DUCK_FLY = 3
+        /** Le canard de l'écran de fin : il danse sur la bulle du score (record) ou vient encourager (zéro point). */
+        const val DUCK_STAGE = 4
+        /** Bulles de l'écran de fin : celle du score, puis cinq pour les meilleurs scores. */
+        const val STAGE = 6
         private const val PARTY_S = 1.25f
         private const val FLY_S = 0.80f
     }
@@ -216,6 +220,7 @@ internal class BubblesWorld(val dp: Float) {
         for (i in 0 until SLOTS) bubbles[i].active = false
         tState = T_OFF; tb.active = false; duck = DUCK_NONE; duckRays = 0f; fFire = 0
         for (i in SLOTS + FAR until MAX_BUBBLES) { val b = bubbles[i]; if (!b.active || b.fade < 1f) spawnShow(b, scatter = true) }
+        stageClear()
         initAmbient()
     }
 
@@ -227,6 +232,7 @@ internal class BubblesWorld(val dp: Float) {
         trans = if (transCard >= 0) 0f else 1f
         mode = MODE_PLAY
         urgent = false; celebrateLeft = 0
+        stageClear()
         // la première bulle surprise arrive tôt, à chaque partie : même une partie de 10 s la voit passer
         tState = T_OFF; tb.active = false; duck = DUCK_NONE; duckRays = 0f; fFire = 0
         tNext = 3.2f
@@ -254,7 +260,8 @@ internal class BubblesWorld(val dp: Float) {
             tState = T_OFF; tb.active = false
             startFly(tb.x, tb.y, tb.r, if (tb.x < w * 0.5f) 1f else -1f)
         }
-        for (i in SLOTS + FAR until MAX_BUBBLES) spawnShow(bubbles[i], scatter = false)
+        // (deux bulles « vitrine » seulement : l'écran de fin a déjà les siennes, celles du score et des records)
+        for (i in SLOTS + FAR until MAX_BUBBLES) { if (i < SLOTS + FAR + 2) spawnShow(bubbles[i], scatter = false) else bubbles[i].active = false }
     }
 
     /** Nouveau record : quelques gerbes d'étoiles réparties sur l'écran. */
@@ -264,6 +271,143 @@ internal class BubblesWorld(val dp: Float) {
         cards[i * 4] = l; cards[i * 4 + 1] = t; cards[i * 4 + 2] = r; cards[i * 4 + 3] = b
     }
     fun cardKnown(i: Int) = cards[i * 4 + 2] - cards[i * 4] > 1f
+
+    // ------------------------------------------------------------------ écran de fin : bulles de scène
+
+    // Bulles de l'écran de fin (0 = celle du score, 1 à 5 = meilleurs scores). L'écran donne leur place et leur
+    // taille à chaque image ; le monde ajoute le tremblement, l'écrasement élastique et l'éclair du film.
+    val stX = FloatArray(STAGE); val stY = FloatArray(STAGE); val stR = FloatArray(STAGE)
+    val stHue = FloatArray(STAGE); val stKind = FloatArray(STAGE)
+    val stSeed = FloatArray(STAGE) { 0.11f + 0.153f * it }
+    val stWob = FloatArray(STAGE); val stGlint = FloatArray(STAGE)
+    private val stSq = FloatArray(STAGE); private val stSqV = FloatArray(STAGE)
+    /** Rayons de fête derrière la bulle du score (0..1). */
+    var stageRaysAmt = 0f; private set
+    private var stageRaysOn = false
+    private var sdMode = 0; private var sdX = 0f; private var sdY = 0f; private var sdS = 0f
+    private var sdT = 0f; private var sdEmit = 0f
+
+    /** Place la bulle de scène [i] ([kind] : 0 = irisée, 2 = dorée) ; rayon nul = pas de bulle. */
+    fun stagePlace(i: Int, x: Float, y: Float, r: Float, hue: Float, kind: Float) {
+        stX[i] = x; stY[i] = y; stR[i] = r; stHue[i] = hue; stKind[i] = kind
+    }
+    fun stageDrawR(i: Int): Float = stR[i] * (1f + 0.20f * stSq[i])
+
+    /** Petit choc sur la bulle [i] : elle s'écrase, tremblote et son film s'illumine. */
+    fun stagePoke(i: Int, power: Float) {
+        stSqV[i] -= 3.4f * power
+        stWob[i] = min(0.11f, stWob[i] + 0.05f * power)
+        stGlint[i] = min(1f, stGlint[i] + 0.55f * power)
+    }
+
+    /** Toucher sur l'écran de fin : renvoie la bulle de scène touchée (-1 : aucune, juste un rond de lumière). */
+    fun stageTap(tx: Float, ty: Float): Int {
+        if (mode != MODE_OVER) return -1
+        for (i in 0 until STAGE) {
+            val r = stR[i]
+            if (r < 4f * dp) continue
+            val dx = tx - stX[i]; val dy = ty - stY[i]
+            if (dx * dx + dy * dy > r * r * 1.1f) continue
+            stagePoke(i, 1f)
+            emit(K_RING, stX[i], stY[i], 0f, 0f, r, 0.30f, 1f, 1f, 1f, 0.45f, 0f, 0f, r * 1.2f, 0.085f)
+            for (k in 0 until 7) {
+                val a = rnd.nextFloat() * 6.2832f
+                val sp = max(120f * dp, r * (1.4f + 1.6f * rnd.nextFloat()))
+                emit(K_DROP, stX[i] + cos(a) * r * 0.95f, stY[i] + sin(a) * r * 0.95f, cos(a) * sp, sin(a) * sp - 60f * dp,
+                    (1.7f + 2.0f * rnd.nextFloat()) * dp, 0.40f + 0.30f * rnd.nextFloat(), 0.90f, 0.96f, 1f, 0.95f, 780f * dp, 2.4f, 0f, 0f)
+            }
+            return i
+        }
+        emit(K_RING, tx, ty, 0f, 0f, 9f * dp, 0.26f, 1f, 1f, 1f, 0.24f, 0f, 0f, 95f * dp, 0.12f)
+        return -1
+    }
+
+    /** Gerbe autour de la bulle [i] (elle n'éclate pas) : onde, lueur, gouttelettes et [n] étoiles. */
+    fun stageSparkle(i: Int, n: Int) {
+        val x = stX[i]; val y = stY[i]; val r = stR[i]
+        if (r <= 0f) return
+        emit(K_RING, x, y, 0f, 0f, r, 0.55f, 1f, 0.92f, 0.62f, 0.60f, 0f, 0f, r * 1.7f, 0.07f)
+        emit(K_GLOW, x, y, 0f, 0f, r * 1.3f, 0.26f, 1f, 1f, 1f, 0.36f, 0f, 0f, r * 1.4f, 0f)
+        for (k in 0 until 18) {
+            val a = (k + rnd.nextFloat()) / 18f * 6.2832f
+            val sp = max(150f * dp, r * (1.5f + 1.8f * rnd.nextFloat()))
+            hsv(k / 18f, 0.50f, 1f)
+            emit(K_DROP, x + cos(a) * r * 0.95f, y + sin(a) * r * 0.95f, cos(a) * sp, sin(a) * sp - 70f * dp,
+                (2.0f + 2.4f * rnd.nextFloat()) * dp, 0.45f + 0.35f * rnd.nextFloat(), hr, hg, hb, 0.95f, 780f * dp, 2.4f, 0f, 0f)
+        }
+        starBurst(x, y, r * 1.1f, n)
+    }
+
+    /** Pluie de confettis qui tombe du haut de l'écran (record). */
+    fun stageConfetti(n: Int) {
+        for (k in 0 until n) {
+            hsv(rnd.nextInt(7) / 7f + 0.02f, 0.62f, 1f)
+            emit(K_CONF, w * rnd.nextFloat(), -12f * dp - h * 0.12f * rnd.nextFloat(), (rnd.nextFloat() - 0.5f) * 90f * dp,
+                (90f + 150f * rnd.nextFloat()) * dp, (4.5f + 3.5f * rnd.nextFloat()) * dp, 3.0f + 1.4f * rnd.nextFloat(),
+                hr, hg, hb, 1f, 150f * dp, 0.9f, 0f, rnd.nextFloat())
+        }
+    }
+
+    fun stageRays(on: Boolean) { stageRaysOn = on }
+
+    /** Le canard de l'écran de fin ([mode] 1 = il danse, 2 = il encourage) autour du point (x, y), demi-taille [s]. */
+    fun stageDuck(mode: Int, x: Float, y: Float, s: Float) { sdMode = mode; sdX = x; sdY = y; sdS = s }
+
+    fun stageClear() {
+        for (i in 0 until STAGE) { stR[i] = 0f; stSq[i] = 0f; stSqV[i] = 0f; stWob[i] = 0f; stGlint[i] = 0f }
+        stageRaysOn = false; stageRaysAmt = 0f; sdMode = 0
+        if (duck == DUCK_STAGE) duck = DUCK_NONE
+    }
+
+    private fun updateStage(dt: Float) {
+        for (i in 0 until STAGE) {
+            stSqV[i] += (-240f * stSq[i] - 8f * stSqV[i]) * dt
+            stSq[i] = (stSq[i] + stSqV[i] * dt).coerceIn(-1f, 1f)
+            stWob[i] += (0f - stWob[i]) * min(1f, dt * 2.2f)
+            stGlint[i] = max(0f, stGlint[i] - dt * 2.6f)
+        }
+        stageRaysAmt += ((if (stageRaysOn && mode == MODE_OVER) 1f else 0f) - stageRaysAmt) * min(1f, dt * 3f)
+        if (mode != MODE_OVER || sdMode == 0) { if (duck == DUCK_STAGE) duck = DUCK_NONE; return }
+        if (duck != DUCK_NONE && duck != DUCK_STAGE) return      // (le canard de la partie finit d'abord de s'envoler)
+        if (duck != DUCK_STAGE) { duck = DUCK_STAGE; sdT = 0f; sdEmit = 0f }
+        sdT += dt
+        val s = sdS
+        val arrive = min(1f, sdT / 0.75f); val ae = easeOutBack(arrive)
+        duckAlpha = 1f; duckRays = 0f
+        if (sdMode == 1) {
+            // record : il tombe du ciel sur la bulle et danse dessus en semant des étoiles
+            val hop = kotlin.math.abs(sin(sdT * 5.4f))
+            duckX = sdX + sin(sdT * 2.7f) * s * 0.30f
+            duckY = sdY - hop * s * 0.60f * arrive - (1f - ae) * (sdY + s * 3f)
+            duckS = s * (1f + 0.05f * sin(sdT * 10.8f))
+            duckRot = sin(sdT * 5.4f) * 0.22f
+            duckSq = 0.13f * cos(sdT * 10.8f)
+            duckFace = if (sin(sdT * 1.35f) >= 0f) 1f else -1f
+            duckBeak = 0.70f + 0.30f * sin(sdT * 22f); duckHappy = 1f; duckBlink = 0f
+            duckWing = 0.60f + 0.60f * sin(sdT * 34f)
+            sdEmit -= dt
+            if (sdEmit <= 0f && arrive >= 1f) {
+                sdEmit = 0.16f
+                val a = rnd.nextFloat() * 6.2832f
+                hsv(rnd.nextFloat(), 0.45f, 1f)
+                emit(K_STAR, duckX + cos(a) * s * 1.3f, duckY + sin(a) * s * 1.1f, cos(a) * 50f * dp, sin(a) * 50f * dp - 50f * dp,
+                    (6f + 6f * rnd.nextFloat()) * dp, 0.7f + 0.4f * rnd.nextFloat(), hr, hg, hb, 1f, 220f * dp, 1.6f, 0f, rnd.nextFloat())
+            }
+        } else {
+            // zéro point : il arrive en flottant, regarde la bulle, penche la tête et fait coucou de l'aile
+            duckX = sdX + (1f - ae) * s * 7f
+            duckY = sdY + sin(sdT * 1.9f) * s * 0.12f
+            duckS = s
+            duckRot = sin(sdT * 1.25f) * 0.16f
+            duckSq = 0.05f * sin(sdT * 3.8f)
+            duckFace = -1f
+            val cyc = sdT % 3.6f
+            duckBeak = if (cyc > 2.2f && cyc < 2.9f) 0.6f + 0.3f * sin(sdT * 20f) else 0f
+            duckHappy = 0.35f
+            duckBlink = if (sdT % 2.7f < 0.13f) 0.1f else 0f
+            duckWing = if (cyc < 1.3f) 0.55f + 0.55f * sin(sdT * 13f) else 0.08f
+        }
+    }
 
     // ------------------------------------------------------------------ toucher
 
@@ -323,7 +467,7 @@ internal class BubblesWorld(val dp: Float) {
         if (time > 7200f) time -= 7200f
         flash = max(0f, flash - dt * 3.2f)
         urgentAmt += ((if (urgent && mode == MODE_PLAY) 1f else 0f) - urgentAmt) * min(1f, dt * 8f)
-        dim += ((if (mode == MODE_OVER) 1f else 0f) - dim) * min(1f, dt * 4f)
+        dim += ((if (mode == MODE_OVER) 0.72f else 0f) - dim) * min(1f, dt * 4f)
         if (trans < 1f) trans = min(1f, trans + dt / 0.5f)
         val wantMenu = mode == MODE_MENU && cardKnown(0)
         menuFade = if (wantMenu) min(1f, menuFade + dt / 0.35f) else if (mode == MODE_MENU) 0f else menuFade
@@ -368,6 +512,7 @@ internal class BubblesWorld(val dp: Float) {
         }
 
         updateTreasure(dt)
+        updateStage(dt)
 
         for (i in 0 until MAX_POPS) {
             val p = pops[i]

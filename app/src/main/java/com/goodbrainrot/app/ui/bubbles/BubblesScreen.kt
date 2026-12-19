@@ -93,12 +93,12 @@ import kotlin.math.sin
 // ===========================================================================
 
 /** Rubik (déjà embarquée, latin + cyrillique) : la police des écrans de jeu de l'appli. */
-private val BubbleFont = FontFamily(
+internal val BubbleFont = FontFamily(
     Font(R.font.rubik_medium, FontWeight.Normal), Font(R.font.rubik_medium, FontWeight.Medium),
     Font(R.font.rubik_bold, FontWeight.Bold), Font(R.font.rubik_black, FontWeight.Black)
 )
-private val SoftShadow = Shadow(Color(0x73000000), Offset(0f, 2f), 6f)
-private val Gold = Color(0xFFFFD66B)
+internal val SoftShadow = Shadow(Color(0x73000000), Offset(0f, 2f), 6f)
+internal val Gold = Color(0xFFFFD66B)
 private val Urgent = Color(0xFFFF7AA2)
 private val CardShape = RoundedCornerShape(26.dp)
 
@@ -150,10 +150,8 @@ fun BubblesGame(onBack: () -> Unit) {
     SideEffect { world.paused = controller.paused; world.urgent = urgent }
     LaunchedEffect(controller.phase) {
         when (controller.phase) {
-            ArcadePhase.GAME_OVER -> synchronized(world) {
-                world.finish()
-                if (controller.isNewTopScore) world.celebrate()
-            }
+            // (la fête d'un record est lancée par l'écran de fin, au moment où le score a fini de monter)
+            ArcadePhase.GAME_OVER -> synchronized(world) { world.finish() }
             ArcadePhase.NAME_ENTRY -> controller.phase = ArcadePhase.GAME_OVER   // (plus de saisie de nom)
             else -> {}
         }
@@ -232,7 +230,7 @@ fun BubblesGame(onBack: () -> Unit) {
             }
             ArcadePhase.NAME_ENTRY -> {}
             ArcadePhase.GAME_OVER -> BubblesGameOver(
-                controller = controller,
+                controller = controller, world = world,
                 // Rejouer relance le même niveau ; Retour ramène au choix des bulles
                 onReplay = {
                     val lvl = controller.level
@@ -354,7 +352,7 @@ private fun BubbleStepButton(plus: Boolean, enabled: Boolean, description: Strin
  * avec un reflet de bulle et un chevron blanc. Zone tactile plus large que la pastille.
  */
 @Composable
-private fun BubbleBackButton(onBack: () -> Unit, modifier: Modifier = Modifier, top: androidx.compose.ui.unit.Dp = 12.dp) {
+internal fun BubbleBackButton(onBack: () -> Unit, modifier: Modifier = Modifier, top: androidx.compose.ui.unit.Dp = 12.dp) {
     val label = stringResource(R.string.back)
     val press = remember { Animatable(1f) }
     val scope = androidx.compose.runtime.rememberCoroutineScope()
@@ -487,7 +485,7 @@ private fun TimerRing(left: Float, color: Color, modifier: Modifier) {
 
 /** Petite bulle dessinée (compteur de bulles éclatées). */
 @Composable
-private fun BubbleIcon(modifier: Modifier) {
+internal fun BubbleIcon(modifier: Modifier) {
     Canvas(modifier = modifier) {
         val r = size.minDimension / 2f
         val c = Offset(size.width / 2f, size.height / 2f)
@@ -512,97 +510,6 @@ private fun StarIcon(modifier: Modifier, color: Color) {
         }
         p.close()
         drawPath(p, color)
-    }
-}
-
-// ---------------------------------------------------------------------------
-// Écran de fin
-// ---------------------------------------------------------------------------
-
-@Composable
-private fun BubblesGameOver(controller: ArcadeController, onReplay: () -> Unit, onBack: () -> Unit) {
-    @Suppress("UNUSED_EXPRESSION") HighScores.version.value
-    val scores = remember(HighScores.version.value, controller.scoreKey) { HighScores.top(controller.scoreKey) }
-    val appear = remember { Animatable(0f) }
-    val counter = remember { Animatable(0f) }
-    LaunchedEffect(Unit) {
-        if (controller.isNewTopScore) SoundEngine.playFanfare()
-        appear.animateTo(1f, spring(dampingRatio = Spring.DampingRatioMediumBouncy, stiffness = Spring.StiffnessMediumLow))
-    }
-    LaunchedEffect(Unit) { counter.animateTo(1f, tween(900, easing = FastOutSlowInEasing)) }
-    val shown = (controller.score * counter.value + 0.5f).toInt()
-    val cardShape = RoundedCornerShape(28.dp)
-
-    Box(modifier = Modifier.fillMaxSize()) {
-        Column(
-            // défilement : en paysage la carte des scores + les boutons dépassent la hauteur de l'écran
-            modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState())
-                .padding(top = 64.dp, start = 24.dp, end = 24.dp, bottom = 24.dp)
-                .graphicsLayer { alpha = appear.value.coerceIn(0f, 1f) },
-            horizontalAlignment = Alignment.CenterHorizontally
-        ) {
-            Text(
-                text = stringResource(if (controller.isNewTopScore) R.string.champion else R.string.game_over),
-                color = if (controller.isNewTopScore) Gold else Color.White, fontFamily = BubbleFont, fontWeight = FontWeight.Black,
-                fontSize = if (controller.isNewTopScore) 36.sp else 30.sp, lineHeight = 38.sp, textAlign = TextAlign.Center,
-                style = TextStyle(shadow = SoftShadow),
-                modifier = Modifier.graphicsLayer { val s = 0.8f + 0.2f * appear.value; scaleX = s; scaleY = s }
-            )
-            if (controller.scored) {
-                Column(
-                    modifier = Modifier.padding(top = 16.dp).widthIn(max = 420.dp).fillMaxWidth()
-                        .clip(cardShape).background(Color(0x7A081430)).border(1.dp, Color(0x59FFFFFF), cardShape)
-                        .padding(horizontal = 22.dp, vertical = 18.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally
-                ) {
-                    Text("$shown", color = Gold, fontFamily = BubbleFont, fontWeight = FontWeight.Black, fontSize = 56.sp, lineHeight = 58.sp,
-                        style = TextStyle(shadow = SoftShadow))
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        BubbleIcon(Modifier.size(18.dp))
-                        Text("${controller.pops}", color = Color.White, fontFamily = BubbleFont, fontWeight = FontWeight.Bold, fontSize = 18.sp,
-                            modifier = Modifier.padding(start = 7.dp))
-                    }
-                    if (scores.isNotEmpty()) {
-                        Box(modifier = Modifier.padding(top = 14.dp, bottom = 10.dp).fillMaxWidth().height(1.dp).background(Color(0x33FFFFFF)))
-                        Text(stringResource(R.string.high_scores), color = Color.White.copy(alpha = 0.72f), fontFamily = BubbleFont,
-                            fontWeight = FontWeight.Medium, fontSize = 13.sp, letterSpacing = 1.sp, textAlign = TextAlign.Center)
-                        Spacer(Modifier.height(6.dp))
-                    }
-                    scores.take(5).forEachIndexed { i, e ->
-                        val mine = controller.isNewTopScore && i == 0
-                        val c = if (mine) Gold else Color.White
-                        Row(Modifier.fillMaxWidth().padding(vertical = 2.dp), verticalAlignment = Alignment.CenterVertically) {
-                            Text("${i + 1}", color = c.copy(alpha = 0.7f), fontFamily = BubbleFont, fontWeight = FontWeight.Bold, fontSize = 15.sp,
-                                modifier = Modifier.width(24.dp))
-                            Text(e.name, color = c, fontFamily = BubbleFont, fontWeight = if (mine) FontWeight.Bold else FontWeight.Medium,
-                                fontSize = 15.sp, modifier = Modifier.weight(1f))
-                            Text("${e.score}", color = c, fontFamily = BubbleFont, fontWeight = FontWeight.Bold, fontSize = 16.sp)
-                        }
-                    }
-                }
-            }
-            Spacer(Modifier.height(22.dp))
-            // gros bouton Rejouer pleine largeur, puis le bouton secondaire sur une ligne
-            val pill = RoundedCornerShape(30.dp)
-            Box(
-                modifier = Modifier.widthIn(max = 420.dp).fillMaxWidth().clip(pill)
-                    .background(Brush.verticalGradient(listOf(Color(0xFF7CF0DC), Color(0xFF39B6F2))))
-                    .border(2.dp, Color(0xB3FFFFFF), pill).clickableNoRipple(onReplay).padding(horizontal = 20.dp, vertical = 16.dp),
-                contentAlignment = Alignment.Center
-            ) {
-                Text(stringResource(R.string.replay), color = Color(0xFF07294A), fontFamily = BubbleFont, fontWeight = FontWeight.Black,
-                    fontSize = 20.sp, maxLines = 1)
-            }
-            Spacer(Modifier.height(12.dp))
-            Box(
-                modifier = Modifier.glass(pill).clickableNoRipple(onBack).padding(horizontal = 30.dp, vertical = 12.dp),
-                contentAlignment = Alignment.Center
-            ) {
-                Text(stringResource(R.string.back), color = Color.White, fontFamily = BubbleFont, fontWeight = FontWeight.Bold,
-                    fontSize = 16.sp, maxLines = 1)
-            }
-        }
-        BubbleBackButton(onBack = onBack, modifier = Modifier.align(Alignment.TopStart))
     }
 }
 

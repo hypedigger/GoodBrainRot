@@ -171,6 +171,8 @@
     <string name="high_scores">MEILLEURS SCORES</string>
     <string name="game_over">PARTIE TERMINÉE</string>
     <string name="champion">CHAMPION !</string>
+    <string name="end_well_done">Bien joué !</string>
+    <string name="end_try_again">On réessaie ?</string>
     <string name="replay">Rejouer</string>
 
     <string name="domain_all">Tous</string>
