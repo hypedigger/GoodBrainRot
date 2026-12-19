@@ -30,7 +30,6 @@ TUTORIEL.md
 # -> voir CREDITS.md ; l'app se rabat sur le TTS quand le cri manque
 app/src/main/assets/sounds/*.mp3
 # (convertis en .ogg depuis la v3.85 : on les liste un par un, les autres cris viennent de Wikimedia Commons)
-app/src/main/assets/sounds/cat.ogg
 app/src/main/assets/sounds/cow.ogg
 app/src/main/assets/sounds/goat.ogg
 app/src/main/assets/sounds/hen.ogg

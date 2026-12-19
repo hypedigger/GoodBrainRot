@@ -43,7 +43,7 @@ L'attribution fichier par fichier (source Commons, auteur, licence) est dans
 reportez cette attribution de manière visible (écran de crédits ou notice).
 
 ## Sons non inclus dans le dépôt
-Quelques cris d'animaux (chat, vache, chèvre, poule, cheval, mouton, coq) du
+Quelques cris d'animaux (vache, chèvre, poule, cheval, mouton, coq) du
 build personnel proviennent de [LaSonothèque](https://lasonotheque.org/)
 (libres d'utilisation, mais leur redistribution en l'état n'est pas permise) :
 ils ne sont **pas** dans ce dépôt. L'app se rabat sur la synthèse vocale quand
