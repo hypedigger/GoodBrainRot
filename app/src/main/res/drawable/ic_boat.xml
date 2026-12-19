@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="120dp" android:height="120dp"
+    android:viewportWidth="120" android:viewportHeight="120">
+    <!-- Petit bateau de pêche hors-bord sur sa vague (tuile de la démo « Turbo Glisse ») -->
+    <path android:fillColor="#FFFFFF" android:pathData="M43,14 h3 v24 h-3 Z" />
+    <path android:fillColor="#FA7566" android:pathData="M43,14 L26,20 L43,26 Z" />
+    <path android:fillColor="#33373F" android:pathData="M6,56 h11 a2,2 0 0 1 2,2 v14 h-15 v-14 a2,2 0 0 1 2,-2 Z" />
+    <path android:fillColor="#FA7566" android:pathData="M5,52 h13 v5 h-13 Z" />
+    <path android:fillColor="#8D949E" android:pathData="M9,72 h5 v16 h-5 Z" />
+    <path android:fillColor="#FDFBF5" android:pathData="M40,40 h32 a4,4 0 0 1 4,4 v22 h-40 v-22 a4,4 0 0 1 4,-4 Z" />
+    <path android:fillColor="#21506A" android:pathData="M50,46 h22 v11 h-22 Z" />
+    <path android:fillColor="#FFCC47" android:pathData="M33,35 h46 a3.5,3.5 0 0 1 0,7 h-46 a3.5,3.5 0 0 1 0,-7 Z" />
+    <path android:fillColor="#FBF6E6" android:pathData="M14,66 L108,60 C104,82 90,92 72,92 L34,92 C22,92 16,82 14,66 Z" />
+    <path android:fillColor="#FA7566" android:pathData="M14,66 L108,60 C107,64 106,67 104,70 L16,75 C15,72 14,69 14,66 Z" />
+    <path android:fillColor="#2BC4D8" android:pathData="M2,94 C12,85 22,85 32,94 C42,103 52,103 62,94 C72,85 82,85 92,94 C100,101 110,102 118,96 L118,112 L2,112 Z" />
+    <path android:fillColor="#00000000" android:strokeColor="#FFFFFF" android:strokeWidth="3.5" android:strokeLineCap="round"
+        android:pathData="M2,94 C12,85 22,85 32,94 C42,103 52,103 62,94 C72,85 82,85 92,94 C100,101 110,102 118,96" />
+    <path android:fillColor="#FFFFFF" android:pathData="M4,84 m-3,0 a3,3 0 1 0 6,0 a3,3 0 1 0 -6,0 Z" />
+    <path android:fillColor="#FFFFFF" android:pathData="M112,84 m-2.5,0 a2.5,2.5 0 1 0 5,0 a2.5,2.5 0 1 0 -5,0 Z" />
+</vector>

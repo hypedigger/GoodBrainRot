@@ -1,0 +1,470 @@
+package com.goodbrainrot.app.ui.boat
+
+import kotlin.math.PI
+import kotlin.math.abs
+import kotlin.math.atan
+import kotlin.math.atan2
+import kotlin.math.cos
+import kotlin.math.exp
+import kotlin.math.max
+import kotlin.math.min
+import kotlin.math.sin
+
+// ===========================================================================
+// « Turbo Glisse » (démo) — simulation.
+//
+// Le bateau avance tout seul. Rien d'appuyé : tout droit (avec une aide d'alignement réglable). Un côté
+// de l'écran appuyé : petit saut, le bateau se met de travers et glisse en arc de ce côté ; plus la
+// glissade dure, plus le turbo se charge (trois paliers) ; relâcher déclenche le turbo du palier atteint.
+// Le banc de sable des bords freine, la ligne de bouées renvoie vers le chenal : on n'est jamais bloqué.
+//
+// Tout tourne sur le fil OpenGL (step appelé une fois par image) ; l'écran ne fait qu'écrire [input] et
+// lire quelques champs @Volatile pour l'affichage. Aucune allocation par image.
+// ===========================================================================
+internal class BoatWorld {
+    companion object {
+        const val MAXP = 2000
+        const val MAXS = 240
+        const val MAXW = 120
+        /** Couleurs des paliers de turbo (0 = pas encore chargé) : blanc, vert citron, or, rose vif. */
+        val LEVEL_COL = floatArrayOf(1f, 1f, 1f, 0.55f, 1f, 0.35f, 1f, 0.84f, 0.18f, 1f, 0.36f, 0.80f)
+        private const val TWO_PI = (2.0 * PI).toFloat()
+        fun wrap(a: Float): Float { var v = a; while (v > PI) v -= TWO_PI; while (v < -PI) v += TWO_PI; return v }
+    }
+
+    private val rnd = java.util.Random(11)
+    private val tu = BoatTuning
+
+    /** Côté appuyé : -1 gauche, +1 droite, 0 rien. Écrit par l'écran. */
+    @Volatile var input = 0
+    @Volatile var paused = false
+    /** Demande de remise au départ (posée par l'écran, appliquée par le fil de rendu). */
+    @Volatile var resetRequested = false
+    var time = 0f; private set
+
+    // --- bateau -----------------------------------------------------------------
+    var x = 0f; private set
+    var z = 0f; private set
+    var y = 0f; private set
+    /** Cap de barre (là où le bateau « veut » aller) et cap de la trajectoire (en retard : c'est la glisse). */
+    private var sHead = 0f
+    var vHead = 0f; private set
+    private var slew = 0f; private var slewV = 0f
+    var yaw = 0f; private set
+    var pitch = 0f; private set
+    var roll = 0f; private set
+    var speed = 0f; private set
+    private var hopU = -1f; private var hopY = 0f
+    var driftDir = 0; private set
+    private var driftT = 0f
+    @Volatile var level = 0; private set
+    /** Charge du turbo, 0..3 (pour la jauge). */
+    @Volatile var charge = 0f; private set
+    private var boostLeft = 0f; private var boostDur = 1f; private var boostAmp = 0f
+    /** Turbo en cours, 0..1 (1 = pleine poussée du palier 3). */
+    @Volatile var boost = 0f; private set
+    var boostLevel = 0; private set
+    private var regrip = 0f; private var bumpCd = 0f
+    private var idx = 0
+    private var startT = 1.4f
+    /** Éclair de passage de palier (1 → 0). */
+    var flash = 0f; private set
+    var flashLevel = 0; private set
+    val airborne: Boolean get() = hopU >= 0f
+    /** Hélice (angle) et temps d'ombre : animations du modèle. */
+    var prop = 0f; private set
+
+    // --- tours ------------------------------------------------------------------
+    @Volatile var lap = 0; private set
+    @Volatile var lapTime = 0f; private set
+    @Volatile var bestLap = 0f
+    @Volatile var lastLap = 0f; private set
+    /** Incrémenté à chaque tour bouclé (l'écran s'en sert pour son petit bandeau). */
+    @Volatile var lapToken = 0; private set
+    @Volatile var lastWasBest = false; private set
+    private var cp1 = false; private var cp2 = false; private var prevProg = 0f
+    private var statBumps = 0; private var statSand = 0f; private var statBoosts = 0
+
+    // --- caméra -----------------------------------------------------------------
+    var camX = 0f; private set
+    var camY = 3f; private set
+    var camZ = 0f; private set
+    var tgtX = 0f; private set
+    var tgtY = 1f; private set
+    var tgtZ = 0f; private set
+    var camRoll = 0f; private set
+    var camFov = 0f; private set
+    private var camHead = 0f; private var camSide = 0f; private var camInit = false
+
+    // --- gouttes ----------------------------------------------------------------
+    val pX = FloatArray(MAXP); val pY = FloatArray(MAXP); val pZ = FloatArray(MAXP)
+    private val pVx = FloatArray(MAXP); private val pVy = FloatArray(MAXP); private val pVz = FloatArray(MAXP)
+    val pLife = FloatArray(MAXP); val pTtl = FloatArray(MAXP); val pSize = FloatArray(MAXP)
+    val pR = FloatArray(MAXP); val pG = FloatArray(MAXP); val pB = FloatArray(MAXP); val pGlow = FloatArray(MAXP)
+    private var pNext = 0
+
+    // --- tampons d'écume à déposer dans la carte d'écume (lus par le rendu après step) -------------
+    val sX = FloatArray(MAXS); val sZ = FloatArray(MAXS); val sR = FloatArray(MAXS); val sA = FloatArray(MAXS); val sRing = FloatArray(MAXS)
+    var stampN = 0; private set
+
+    // --- points du sillage en V -------------------------------------------------
+    private val wX = FloatArray(MAXW); private val wZ = FloatArray(MAXW)
+    private val wVx = FloatArray(MAXW); private val wVz = FloatArray(MAXW); private val wAge = FloatArray(MAXW) { 99f }
+    private var wNext = 0; private var wAcc = 0f
+    private var ringT = 9f; private var ringX = 0f; private var ringZ = 0f
+
+    init { BoatTrack.ensure(); reset() }
+
+    fun reset() {
+        idx = 0
+        x = BoatTrack.px[0]; z = BoatTrack.pz[0]
+        sHead = BoatTrack.heading(0); vHead = sHead; slew = 0f; slewV = 0f; yaw = sHead
+        speed = 0f; hopU = -1f; hopY = 0f; driftDir = 0; driftT = 0f; level = 0; charge = 0f
+        boostLeft = 0f; boost = 0f; startT = 1.4f; lap = 0; lapTime = 0f; lastLap = 0f
+        cp1 = false; cp2 = false; prevProg = 0f; camInit = false
+        for (i in 0 until MAXP) pTtl[i] = 0f
+        for (i in 0 until MAXW) wAge[i] = 99f
+    }
+
+    private fun rf(): Float = rnd.nextFloat()
+
+    private fun smooth(a: Float, b: Float, v: Float): Float {
+        val t = ((v - a) / (b - a)).coerceIn(0f, 1f)
+        return t * t * (3f - 2f * t)
+    }
+
+    // ------------------------------------------------------------------ pas de simulation
+    fun step(dtIn: Float) {
+        val dt = if (dtIn > 0.05f) 0.05f else dtIn
+        stampN = 0
+        if (resetRequested) { resetRequested = false; reset() }
+        if (paused || dt <= 0f) return
+        time += dt
+        val n = BoatTrack.n
+        val cruise = tu.cruise
+        idx = BoatTrack.nearest(x, z, idx)
+        val th = BoatTrack.heading(idx)
+
+        var want = if (tu.autopilot) autopilot() else input
+        if (startT > 0f) { startT -= dt; want = 0 }
+        regrip -= dt; bumpCd -= dt
+
+        // --- dérapage : relâcher déclenche le turbo, appuyer lance le petit saut
+        if (driftDir != 0 && want != driftDir) release(true)
+        if (driftDir == 0 && want != 0 && hopU < 0f && regrip <= 0f) startDrift(want)
+
+        if (hopU >= 0f) {
+            hopU += dt / max(tu.hopT, 0.05f)
+            if (hopU >= 1f) { hopU = -1f; hopY = 0f; land() } else hopY = tu.hopH * 4f * hopU * (1f - hopU)
+        }
+        val air = hopU >= 0f
+
+        // --- barre
+        var omega = 0f
+        if (driftDir != 0) {
+            val r0 = tu.radius
+            val r = max(r0 / (1f + tu.tighten * driftT), r0 * 0.42f)
+            omega = -driftDir * max(speed, cruise * 0.6f) / r * (if (air) 0.4f else 1f)
+            if (!air) {
+                driftT += dt
+                val c = min(driftT / max(tu.levelT, 0.1f), 3f)
+                charge = c
+                val lv = c.toInt()
+                if (lv > level) { level = lv; levelUp(lv) }
+            }
+        } else if (startT <= 0f) {
+            // aide d'alignement : remet doucement le bateau dans l'axe du chenal (et un peu vers son milieu).
+            // Volontairement trop lente pour prendre un virage : tourner, c'est déraper.
+            val a = tu.assist
+            val des = th + (BoatTrack.lateral(x, z, idx) / BoatTrack.HALF_W).coerceIn(-1f, 1f) * 0.22f
+            omega = (wrap(des - sHead) * a * 2.2f).coerceIn(-a * 0.30f, a * 0.30f)
+        }
+        // jamais à contresens : au-delà de ~105° d'écart au chenal, le bateau revient de lui-même
+        val off = wrap(sHead - th)
+        if (abs(off) > 1.85f) {
+            if (driftDir != 0) release(false)
+            omega = if (off > 0f) -2.6f else 2.6f
+        }
+        sHead += omega * dt
+        val tau = 0.04f + 0.5f * tu.slide
+        vHead += wrap(sHead - vHead) * (1f - exp(-dt / tau))
+
+        // --- vitesse : croisière, sable, turbo
+        val lat0 = BoatTrack.lateral(x, z, idx)
+        val sand = smooth(BoatTrack.HALF_W - 0.5f, BoatTrack.HALF_W + BoatTrack.SAND_W, abs(lat0))
+        if (boostLeft > 0f) {
+            boostLeft -= dt
+            boost = if (boostLeft > 0f) boostAmp * min(1f, boostLeft / boostDur * 2.4f) else 0f
+        } else boost = 0f
+        val target = if (startT > 0f) 0f else cruise * (1f - 0.42f * sand) * (1f + boost * tu.boostK)
+        val k = if (target > speed) (if (boost > 0f) 6f else 1.5f) else 2.5f
+        speed += (target - speed) * min(1f, dt * k)
+
+        x += sin(vHead) * speed * dt
+        z += cos(vHead) * speed * dt
+
+        // --- ligne de bouées : renvoie vers le chenal
+        idx = BoatTrack.nearest(x, z, idx)
+        val lat = BoatTrack.lateral(x, z, idx)
+        val lim = BoatTrack.HALF_W + BoatTrack.SAND_W - 0.7f      // (demi-largeur du bateau)
+        if (abs(lat) > lim) {
+            val sg = if (lat > 0f) 1f else -1f
+            val over = abs(lat) - lim
+            x -= -BoatTrack.tz[idx] * sg * over
+            z -= BoatTrack.tx[idx] * sg * over
+            val des = BoatTrack.heading(idx) + sg * 0.30f      // vers l'intérieur du chenal
+            sHead += wrap(des - sHead) * 0.55f
+            vHead += wrap(des - vHead) * 0.70f
+            if (bumpCd <= 0f) {
+                bumpCd = 0.5f; speed *= 0.8f; statBumps++
+                if (driftDir != 0) release(false)
+                burst(x, 0.3f, z, 30, 4.5f, 4f, 0)
+                stamp(x, z, 2.2f, 0.9f, 0f)
+                BoatSound.bump()
+            }
+        }
+
+        // --- tours
+        val prog = idx.toFloat() / n
+        if (startT <= 0f) lapTime += dt
+        if (sand > 0.5f) statSand += dt
+        if (prog > 0.30f && prog < 0.45f) cp1 = true
+        if (cp1 && prog > 0.62f && prog < 0.78f) cp2 = true
+        if (cp1 && cp2 && prevProg > 0.9f && prog < 0.1f) {
+            lastLap = lapTime
+            lastWasBest = bestLap <= 0f || lapTime < bestLap
+            if (lastWasBest) bestLap = lapTime
+            android.util.Log.i("BoatGl", "lap ${lap + 1}: ${lastLap} s, boosts $statBoosts, buoy hits $statBumps, sand ${statSand} s, preset ${tu.preset}, autopilot ${tu.autopilot}")
+            statBumps = 0; statSand = 0f; statBoosts = 0
+            lap++; lapTime = 0f; cp1 = false; cp2 = false; lapToken++
+            BoatSound.lap(lastWasBest)
+        }
+        prevProg = prog
+
+        // --- pose : travers, tangage, roulis, portée par la houle
+        val slewT = -driftDir * (tu.slewDeg * PI.toFloat() / 180f) * (1f + 0.25f * min(1f, driftT * tu.tighten))
+        slewV += ((slewT - slew) * 120f - slewV * 14f) * dt
+        slew += slewV * dt
+        yaw = sHead + slew
+        val fx = sin(yaw); val fz = cos(yaw); val rx = -fz; val rz = fx
+        val wy = BoatWaves.height(x, z, time)
+        val gx = BoatWaves.slopeX(x, z, time); val gz = BoatWaves.slopeZ(x, z, time)
+        val sp = speed / cruise
+        var pT = atan(gx * fx + gz * fz) * 0.85f + 0.03f + 0.06f * sp + boost * 0.22f
+        if (air) pT += 0.20f * cos(hopU * PI.toFloat())
+        val rT = -atan(gx * rx + gz * rz) * 0.85f + driftDir * 0.26f * (if (air) 0.5f else 1f)
+        val kk = min(1f, dt * 8f)
+        pitch += (pT - pitch) * kk; roll += (rT - roll) * kk
+        y = wy * 0.9f + 0.06f * sp + hopY
+        prop += dt * (20f + 60f * sp)
+        flash = max(0f, flash - dt * 2.2f)
+
+        effects(dt, fx, fz, rx, rz, sp, air)
+        camera(dt)
+        BoatSound.update(sp, if (driftDir != 0 && !air) 1f else 0f, boost)
+    }
+
+    private fun startDrift(dir: Int) {
+        driftDir = dir; driftT = 0f; level = 0; charge = 0f
+        if (tu.hopH > 0.02f) {
+            hopU = 0f
+            burst(x, 0.2f, z, 50, 3.2f, 3.2f, 0)
+            stamp(x, z, 1.5f, 0.7f, 1f)
+            BoatSound.hop()
+        }
+    }
+
+    private fun land() {
+        burst(x, 0.15f, z, 110, 5f, 4.2f, 0)
+        // couronne d'embruns de la retombée
+        for (i in 0 until 22) {
+            val a = i * TWO_PI / 22f + rf() * 0.3f; val o = 2.2f + 1.6f * rf()
+            emit(x + cos(a) * 0.9f, 0.2f, z + sin(a) * 0.9f, cos(a) * o + sin(vHead) * speed * 0.7f, 1.0f + 1.2f * rf(), sin(a) * o + cos(vHead) * speed * 0.7f,
+                0.45f + 0.25f * rf(), 0.34f + 0.2f * rf(), 0, 2f)
+        }
+        ringT = 0f; ringX = x; ringZ = z
+        stamp(x, z, 1.6f, 1f, 0f)
+        BoatSound.land()
+    }
+
+    private fun levelUp(lv: Int) {
+        flash = 1f; flashLevel = lv
+        burst(x, 0.5f, z, 60 + lv * 20, 5f, 5f, lv)
+        BoatSound.level(lv)
+    }
+
+    /** Fin de glissade ; [reward] : donne le turbo du palier atteint. */
+    private fun release(reward: Boolean) {
+        if (reward && level >= 1) {
+            val f = when (level) { 1 -> 0.55f; 2 -> 0.8f; else -> 1f }
+            boostAmp = f; boostDur = tu.boostT * (0.5f + 0.5f * f); boostLeft = boostDur; boostLevel = level
+            boost = boostAmp
+            flash = 1f; flashLevel = level
+            BoatSound.boost(level); statBoosts++
+        }
+        driftDir = 0; driftT = 0f; level = 0; charge = 0f; regrip = 0.07f
+    }
+
+    private fun autopilot(): Int {
+        val n = BoatTrack.n
+        val la = (idx + ((9f + speed * 0.55f) / BoatTrack.STEP).toInt()) % n
+        val err = wrap(atan2(BoatTrack.px[la] - x, BoatTrack.pz[la] - z) - vHead)
+        if (driftDir != 0) return if (err * -driftDir > 0.05f) driftDir else 0
+        return if (abs(err) > 0.17f) (if (err > 0f) -1 else 1) else 0
+    }
+
+    // ------------------------------------------------------------------ caméra de poursuite
+    private fun camera(dt: Float) {
+        if (!camInit) { camHead = vHead; camSide = 0f; camInit = true }
+        camHead += wrap(vHead - camHead) * (1f - exp(-dt * 4.2f))
+        camSide += (driftDir - camSide) * min(1f, dt * 3.5f)
+        val fx = sin(camHead); val fz = cos(camHead); val rx = -fz; val rz = fx
+        val dist = 8.4f + boost * 2.4f
+        val cx = x - fx * dist - rx * camSide * 1.1f
+        val cz = z - fz * dist - rz * camSide * 1.1f
+        camX = cx; camZ = cz
+        val wy = BoatWaves.height(cx, cz, time)
+        camY += ((3.5f + boost * 0.3f + wy * 0.5f + hopY * 0.35f) - camY) * min(1f, dt * 5f)
+        tgtX = x + fx * 7.5f + rx * camSide * 2.4f
+        tgtZ = z + fz * 7.5f + rz * camSide * 2.4f
+        tgtY = 1.0f + y * 0.5f
+        camRoll += (camSide * 0.075f - camRoll) * min(1f, dt * 4f)
+        camFov += (boost * 12f - camFov) * min(1f, dt * 6f)
+    }
+
+    // ------------------------------------------------------------------ gouttes, écume, sillage
+    private fun emit(x: Float, y: Float, z: Float, vx: Float, vy: Float, vz: Float, ttl: Float, size: Float, lv: Int, glow: Float) {
+        val i = pNext; pNext = (pNext + 1) % MAXP
+        pX[i] = x; pY[i] = y; pZ[i] = z; pVx[i] = vx; pVy[i] = vy; pVz[i] = vz
+        pLife[i] = 0f; pTtl[i] = ttl; pSize[i] = size; pGlow[i] = glow
+        val k = lv * 3
+        val w = if (lv == 0) 1f else 0.35f + 0.3f * rf()     // part de blanc dans la couleur du palier
+        pR[i] = LEVEL_COL[k] + (1f - LEVEL_COL[k]) * w
+        pG[i] = LEVEL_COL[k + 1] + (1f - LEVEL_COL[k + 1]) * w
+        pB[i] = LEVEL_COL[k + 2] + (1f - LEVEL_COL[k + 2]) * w
+    }
+
+    private fun burst(cx: Float, cy: Float, cz: Float, count: Int, out: Float, up: Float, lv: Int) {
+        for (i in 0 until count) {
+            val a = rf() * TWO_PI; val s = out * (0.45f + 0.75f * rf())
+            emit(cx + cos(a) * 0.8f, cy, cz + sin(a) * 0.8f,
+                cos(a) * s + sin(vHead) * speed * 0.6f, up * (0.5f + 0.8f * rf()), sin(a) * s + cos(vHead) * speed * 0.6f,
+                0.55f + 0.5f * rf(), 0.03f + 0.06f * rf(), lv, if (lv > 0 && i % 3 == 0) 1f else 0f)
+        }
+    }
+
+    private fun stamp(x: Float, z: Float, r: Float, a: Float, ring: Float) {
+        if (stampN >= MAXS) return
+        val i = stampN++
+        sX[i] = x; sZ[i] = z; sR[i] = r; sA[i] = a; sRing[i] = ring
+    }
+
+    private var bowAcc = 0f; private var driftAcc = 0f; private var tailAcc = 0f
+    private var puffD = 0f; private var puffT = 0f; private var puffS = 0f
+
+    private fun effects(dt: Float, fx: Float, fz: Float, rx: Float, rz: Float, sp: Float, air: Boolean) {
+        val vx = sin(vHead) * speed; val vz = cos(vHead) * speed
+        val stx = x - fx * 1.55f; val stz = z - fz * 1.55f
+        if (!air && sp > 0.08f) {
+            // remous de l'hélice : la traînée blanche derrière le bateau
+            stamp(stx - fx * 0.5f, stz - fz * 0.5f, 0.62f + 0.22f * sp + boost * 0.7f, (13f * sp + 14f * boost) * dt, 0f)
+            // étrave : deux gerbes
+            bowAcc += dt * (170f * sp + 120f * boost)
+            while (bowAcc >= 1f) {
+                bowAcc -= 1f
+                val side = if (rnd.nextBoolean()) 1f else -1f
+                emit(x + fx * 1.25f + rx * side * 0.45f, 0.15f + wyAt(x + fx * 1.25f, z + fz * 1.25f), z + fz * 1.25f + rz * side * 0.45f,
+                    vx * 0.55f + rx * side * (2.4f + 2.6f * rf()), 1.6f + 2.8f * rf() + 2f * boost, vz * 0.55f + rz * side * (2.4f + 2.6f * rf()),
+                    0.40f + 0.35f * rf(), 0.022f + 0.04f * rf(), 0, 0f)
+            }
+            // bras du V : deux points par pas, qui s'écartent
+            wAcc += dt
+            if (wAcc > 0.055f) {
+                wAcc = 0f
+                for (s in -1..1 step 2) {
+                    val i = wNext; wNext = (wNext + 1) % MAXW
+                    wX[i] = x + fx * 0.7f + rx * s * 0.75f; wZ[i] = z + fz * 0.7f + rz * s * 0.75f
+                    val o = 2.6f + 0.13f * speed
+                    wVx[i] = rx * s * o; wVz[i] = rz * s * o; wAge[i] = 0f
+                }
+            }
+        }
+        val life = 2.6f
+        for (i in 0 until MAXW) {
+            if (wAge[i] >= life) continue
+            wAge[i] += dt
+            wX[i] += wVx[i] * dt; wZ[i] += wVz[i] * dt
+            val d = 1f - dt * 0.9f; wVx[i] *= d; wVz[i] *= d
+            val u = wAge[i] / life
+            stamp(wX[i], wZ[i], 0.34f + 0.5f * u, 2.6f * (1f - u) * dt, 0f)
+        }
+        // glissade : grande gerbe du côté extérieur, à la couleur du palier
+        if (driftDir != 0 && !air) {
+            val ox = -driftDir * rx; val oz = -driftDir * rz
+            driftAcc += dt * (640f + 140f * level)
+            while (driftAcc >= 1f) {
+                driftAcc -= 1f
+                val back = 0.2f + 1.3f * rf()
+                emit(x - fx * back + ox * 0.6f, 0.12f + wyAt(x, z), z - fz * back + oz * 0.6f,
+                    vx * 0.35f + ox * (3.5f + 5f * rf()), 2.6f + 4.4f * rf(), vz * 0.35f + oz * (3.5f + 5f * rf()),
+                    0.5f + 0.45f * rf(), 0.025f + 0.05f * rf(), level, if (level > 0 && rnd.nextInt(4) == 0) 1f else 0f)
+            }
+            // voile d'embruns : des bouffées douces et nombreuses, qui se recouvrent, à la couleur du palier
+            puffD += dt * (150f + 40f * level)
+            while (puffD >= 1f) {
+                puffD -= 1f
+                val back = -0.2f + 1.7f * rf()
+                emit(x - fx * back + ox * 0.7f, 0.2f + wyAt(x, z), z - fz * back + oz * 0.7f,
+                    vx * 0.45f + ox * (2.2f + 3.4f * rf()), 0.7f + 1.5f * rf(), vz * 0.45f + oz * (2.2f + 3.4f * rf()),
+                    0.45f + 0.40f * rf(), 0.28f + 0.26f * rf(), level, 2f)
+            }
+            stamp(x - fx * 0.9f + ox * 1.5f, z - fz * 0.9f + oz * 1.5f, 1.1f, 4.2f * dt, 0f)
+        }
+        // turbo : grande queue de coq derrière le moteur
+        if (boost > 0.03f) {
+            tailAcc += dt * 800f * boost
+            while (tailAcc >= 1f) {
+                tailAcc -= 1f
+                emit(stx + rx * (rf() - 0.5f) * 0.6f, 0.2f, stz + rz * (rf() - 0.5f) * 0.6f,
+                    vx * 0.45f + rx * (rf() - 0.5f) * 3.4f, 5.5f + 6f * rf(), vz * 0.45f + rz * (rf() - 0.5f) * 3.4f,
+                    0.7f + 0.5f * rf(), 0.03f + 0.06f * rf(), if (rnd.nextInt(3) == 0) boostLevel else 0, if (rnd.nextInt(5) == 0) 1f else 0f)
+            }
+        }
+        if (boost > 0.03f) {
+            puffT += dt * 260f * boost
+            while (puffT >= 1f) {
+                puffT -= 1f
+                emit(stx + rx * (rf() - 0.5f) * 0.7f, 0.25f, stz + rz * (rf() - 0.5f) * 0.7f,
+                    vx * 0.5f + rx * (rf() - 0.5f) * 4.4f, 1.0f + 2.0f * rf(), vz * 0.5f + rz * (rf() - 0.5f) * 4.4f,
+                    0.60f + 0.50f * rf(), 0.34f + 0.30f * rf(), if (rnd.nextInt(3) == 0) boostLevel else 0, 2f)
+            }
+        } else if (!air && sp > 0.5f) {
+            // en croisière : un petit panache derrière l'hélice
+            puffS += dt * 46f * sp
+            while (puffS >= 1f) {
+                puffS -= 1f
+                emit(stx + rx * (rf() - 0.5f) * 0.4f, 0.15f, stz + rz * (rf() - 0.5f) * 0.4f,
+                    vx * 0.6f + rx * (rf() - 0.5f) * 1.2f, 0.8f + 1.0f * rf(), vz * 0.6f + rz * (rf() - 0.5f) * 1.2f,
+                    0.34f + 0.22f * rf(), 0.20f + 0.14f * rf(), 0, 2f)
+            }
+        }
+        // anneau d'écume de la retombée
+        if (ringT < 0.5f) {
+            ringT += dt
+            stamp(ringX, ringZ, 1.2f + ringT * 7.5f, 10f * (1f - ringT / 0.5f) * dt, 1f)
+        }
+        // vol des gouttes
+        for (i in 0 until MAXP) {
+            if (pLife[i] >= pTtl[i]) continue
+            pLife[i] += dt
+            val mist = pGlow[i] > 1.5f       // brume : légère, freinée par l'air
+            pVy[i] -= (if (mist) 6.5f else 13f) * dt
+            val d = 1f - dt * (if (mist) 1.7f else 0.6f)
+            pX[i] += pVx[i] * dt; pY[i] += pVy[i] * dt; pZ[i] += pVz[i] * dt
+            pVx[i] *= d; pVz[i] *= d
+            if (pY[i] < -0.25f) pTtl[i] = 0f
+        }
+    }
+
+    private fun wyAt(px: Float, pz: Float): Float = BoatWaves.height(px, pz, time)
+}
