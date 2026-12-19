@@ -317,7 +317,7 @@ fun VroumScreen(onBack: () -> Unit) {
             2 -> VehicleSounds.play(ctx, "fire_truck", 2200L, fallback)
             3 -> VehicleSounds.play(ctx, "motorcycle", 1600L, fallback)
             4, 9 -> VehicleSounds.play(ctx, "tractor", 1600L, fallback)
-            10 -> if (!Sfx.play("vv_beep")) VehicleSounds.play(ctx, "tractor", 1600L, fallback)   // pelleteuse : bip-bip de recul
+            10 -> if (!Sfx.play("vv_beep", 0.4f)) VehicleSounds.play(ctx, "tractor", 1600L, fallback)   // pelleteuse : bip-bip de recul
             11 -> if (!Sfx.play("vv_bear")) Animals.byKey("bear")?.let { AnimalSoundPlayer.play(ctx, it, sayNameAfter = false) } ?: fallback()
             8 -> VehicleSounds.play(ctx, "plane", 1800L, fallback)
             6 -> if (!SoundEngine.playRoar()) fallback()
@@ -343,13 +343,14 @@ fun VroumScreen(onBack: () -> Unit) {
         var fxCd = 0f
         var roar = 0
         var sndCd = 0f
+        var pickCd = 0f; var pickRun = 0      // enchaînement de ramassages : fait monter la note
         try {
             while (true) {
                 withFrameNanos { }
                 while (true) {
                     val e = g.events.poll() ?: break
                     when (e) {
-                        "count" -> { countdown = kotlin.math.ceil(g.introT.toDouble()).toInt().coerceIn(1, 3); SoundEngine.playVvTick(0.8f + (3 - countdown) * 0.15f) }
+                        "count" -> { countdown = kotlin.math.ceil(g.introT.toDouble()).toInt().coerceIn(1, 3); SoundEngine.playVvCount() }
                         // moteur en boucle seulement pour les engins à moteur (pas pour le dragon, le lion, le T-Rex)
                         "go" -> { countdown = 0; SoundEngine.playVvGo(); if (VEHICLES[g.vehicle].key !in CREATURE_KEYS) engine = SoundEngine.startEngine() }
                         "lane" -> { if (tutoStep == 0) tutoStep = 1 }   // le tutoriel avance quand l'enfant a changé de voie
@@ -416,9 +417,12 @@ fun VroumScreen(onBack: () -> Unit) {
                         "superboost" -> { SoundEngine.playTurbo(); SoundEngine.playVvYahoo(); Haptics.tap(ctx); if (boostRes != 0) GameMusic.playRes(ctx, boostRes) }
                         "boostEnd" -> { if (g.giant > 0 && frenzyRes != 0) GameMusic.playRes(ctx, frenzyRes) else if (raceRes != 0) GameMusic.playRes(ctx, raceRes) }
                         "fuel" -> SoundEngine.playFuel()
-                        "pick1" -> SoundEngine.playPick(1)
-                        "pick2" -> SoundEngine.playPick(2)
-                        "pick3" -> SoundEngine.playPick(3)
+                        // ramassages enchaînés : la note monte d'un degré de gamme pentatonique à chaque fois (retombe après 0,9 s)
+                        "pick1", "pick2", "pick3" -> {
+                            pickRun = if (pickCd > 0f) (pickRun + 1).coerceAtMost(PICK_SCALE.size - 1) else 0
+                            pickCd = 0.9f
+                            SoundEngine.playPick(e[4] - '0', PICK_SCALE[pickRun])
+                        }
                         "passenger" -> SoundEngine.playVvSuccess()
                         "giant1", "giant2" -> { SoundEngine.playStarPick(); if (frenzyRes != 0) GameMusic.playRes(ctx, frenzyRes) }
                         "giantEnd" -> { SoundEngine.playBoom(); if (g.superT > 0f && boostRes != 0) GameMusic.playRes(ctx, boostRes) else if (raceRes != 0) GameMusic.playRes(ctx, raceRes) }
@@ -435,10 +439,10 @@ fun VroumScreen(onBack: () -> Unit) {
                 }
                 if (countdown == 0 && g.introT <= 0f && g.elapsed > VroumGame.INTRO_DUR + 1.1f) countdown = -1
                 engineCd -= 1f / 60f
-                if (engine != 0 && engineCd <= 0f) { engineCd = 0.15f; Sfx.setStreamRate(engine, 0.75f + g.mps / 34f + (if (g.turboT > 0f) 0.15f else 0f) + (if (g.boosting) 0.4f else 0f)) }
+                if (engine != 0 && engineCd <= 0f) { engineCd = 0.15f; Sfx.setStreamRate(engine, SoundEngine.engineRate(g.mps, g.turboT > 0f, g.boosting)) }
                 // roulette de la boîte à objet : tic-tic-tic de plus en plus aigu ; laser : petit tir répété
                 if (roar != 0) Sfx.setStreamRate(roar, (0.85f + g.mps / 110f + 0.08f * g.boostSeg).coerceIn(0.8f, 1.6f))
-                fxCd -= 1f / 60f; sndCd -= 1f / 60f
+                fxCd -= 1f / 60f; sndCd -= 1f / 60f; pickCd -= 1f / 60f
                 if (fxCd <= 0f) {
                     if (g.roulette > 0f) { fxCd = 0.085f; SoundEngine.playVvTick(1.0f + (1f - g.roulette) * 0.9f) }
                     else if (g.weapon == VWeapon.LASER) { fxCd = 0.2f; SoundEngine.playShot() }
@@ -996,7 +1000,7 @@ private fun DuelScreen(themeIdx: Int, vehicle: Int, vehicle2: Int, spr: VSprites
             for (gi in 0..1) { val gg = if (gi == 0) g1 else g2
                 while (true) { val e = gg.events.poll() ?: break
                     when (e) {
-                        "count" -> if (gi == 0) SoundEngine.playVvTick(1f)
+                        "count" -> if (gi == 0) SoundEngine.playVvCount()
                         "go" -> if (gi == 0) SoundEngine.playVvGo()
                         "jump", "bounce", "ramp" -> SoundEngine.playJump()
                         "land" -> if (gi == 0) SoundEngine.playLand()
@@ -1200,4 +1204,6 @@ private fun Gauge(frac: Float, icon: VIc, label: String, col: Color, blink: Bool
     }
 }
 
+/** Hauteurs (vitesse de lecture) des ramassages enchaînés : gamme pentatonique majeure sur une octave. */
+private val PICK_SCALE = floatArrayOf(1f, 1.125f, 1.25f, 1.5f, 1.667f, 2f)
 private val VEHICLE_COLORS = listOf(V_RED, Color(0xFF3A78C9), Color(0xFFE23A3A), V_GOLD, Color(0xFF4E944F), Color(0xFF9A5CFF), Color(0xFFFFB300), Color(0xFF6BBF3A), V_PINK, V_ORANGE, Color(0xFFF2C21B), Color(0xFF8D5A3C))

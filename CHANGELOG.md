@@ -1,5 +1,8 @@
 # Nouveautés — GoodBrainRot
 
+## 4.37 — 2026-12-19
+- **Vroum — bruitages refaits.** Vingt-et-un sons recréés pour former une palette cohérente de jeu de course : moteur qui tourne rond et monte avec la vitesse (plus de clic à la boucle), turbo avec un vrai coup de pied, klaxon immédiat à deux tons, chocs et écrasements qui s'entendent sur un petit haut-parleur, saut « boing », éclaboussure (l'ancienne était quasi inaudible), plein d'essence, compte à rebours sur une même note puis « GO » à l'octave, fanfare et jingle de super boost qui montent au lieu de descendre. Les ramassages enchaînés grimpent une gamme. Niveaux alignés entre tous les sons.
+
 ## 4.36 — 2026-12-18
 - **Pluie d'étoiles — une super étoile en 3D.** L'étoile spéciale est maintenant un cristal arc-en-ciel à facettes, éclairé, qui tourne sur lui-même avec une traîne de comète, des rayons et des étincelles en orbite. Quand on la touche : elle se met de face, se charge de lumière (les autres étoiles ralentissent), puis éclate en éclats qui tournoient ; un anneau arc-en-ciel balaie tout l'écran et fait sauter chaque étoile à son passage, et dix-huit petites étoiles d'or s'envolent une à une vers le score (+18, comme avant).
 - **Piano multicolore — nouvelles touches.** Des touches en verre bonbon, avec un vrai volume (biseau éclairé, ombres entre les touches, reflets), posées dans un boîtier sombre. La touche s'enfonce dès le contact, s'allume de l'intérieur à la couleur de sa note, une onde et des étincelles partent du doigt et une lueur déborde sur les voisines ; au relâchement elle remonte avec un petit rebond. Accords à plusieurs doigts et glissés suivent le doigt sans zone morte.

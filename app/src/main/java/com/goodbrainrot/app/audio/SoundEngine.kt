@@ -1016,7 +1016,7 @@ object SoundEngine {
         }
     }
 
-    /** Coup contre un véhicule ennemi : choc métallique (Kenney) + klaxon réel. */
+    /** Coup contre un véhicule ennemi : « bonk » de tôle, puis le coup de klaxon de celui qu'on a touché. */
     fun playBump() {
         if (Sfx.play("vv_bump", 0.9f, 0.9f + Random.nextFloat() * 0.2f)) {
             scope.launch { delay(90); Sfx.play("vv_horn", 0.6f, 0.8f) }
@@ -1028,7 +1028,7 @@ object SoundEngine {
         }
     }
 
-    /** Véhicule écrasé en mode géant : gros impact mou (Kenney) + pop. */
+    /** Véhicule écrasé en mode géant : craquement qui s'aplatit, puis un cognement sourd. */
     fun playCrush() {
         if (Sfx.play("vv_crush", 1f, 0.85f + Random.nextFloat() * 0.2f)) {
             scope.launch { delay(60); Sfx.play("vv_thud", 0.6f, 0.9f) }
@@ -1040,7 +1040,7 @@ object SoundEngine {
         }
     }
 
-    /** Flaque : vraie éclaboussure (Wikimedia Commons, domaine public). */
+    /** Flaque : « plouf », gerbe et gouttelettes. */
     fun playSplash() {
         if (Sfx.play("vv_splash", 0.9f, 0.95f + Random.nextFloat() * 0.1f)) return
         scope.launch {
@@ -1049,21 +1049,23 @@ object SoundEngine {
         }
     }
 
-    fun playJump() { if (!Sfx.play("vv_jump", 0.7f, 1.1f)) playSweep(320.0, 980.0, 160, 0.5f) }
-    fun playLand() { if (!Sfx.play("vv_land", 0.8f, 0.9f)) play(cached("land") { synthNoiseBurst(90, 45.0, 0.3, 59) }, 90, 0.6f) }
+    fun playJump() { if (!Sfx.play("vv_jump", 0.7f, 0.96f + Random.nextFloat() * 0.1f)) playSweep(320.0, 980.0, 160, 0.5f) }
+    fun playLand() { if (!Sfx.play("vv_land", 0.8f, 0.94f + Random.nextFloat() * 0.12f)) play(cached("land") { synthNoiseBurst(90, 45.0, 0.3, 59) }, 90, 0.6f) }
     fun playLaneTick() { if (!Sfx.play("vv_lane", 0.5f, 1f)) playSweep(500.0, 700.0, 60, 0.25f) }
-    /** Glands / champignons / baies : petits sons de confirmation (Kenney). */
-    fun playPick(tier: Int) { if (!Sfx.play("vv_pick${tier.coerceIn(1, 3)}", 0.7f, 1f)) playCoin(tier - 1) }
+    /** Glands / champignons / baies : petits sons de confirmation (Kenney). [rate] : hauteur, qui monte quand on en enchaîne. */
+    fun playPick(tier: Int, rate: Float = 1f) { if (!Sfx.play("vv_pick${tier.coerceIn(1, 3)}", 0.7f, rate)) playCoin(tier - 1) }
     fun playStarPick() { if (!Sfx.play("vv_star", 0.9f, 1f)) playSuperStar() }
     fun playVroumUi() { if (!Sfx.play("vv_ui", 0.7f, 1f)) playUi() }
     /** Klaxon générique réel (voiture) — repli quand le véhicule n'a pas de son propre. */
     fun playRealHorn(rate: Float = 1f): Boolean = Sfx.play("vv_horn", 0.9f, rate)
-    // Échantillons de qualité (OpenGameArt CC0 / Kenney jingles CC0) pour Vroum
+    // Jingles Kenney et sons OpenGameArt (CC0) : pièce, étoile, tir, fanfares ; le reste vient de scripts/make_vroum_sfx.py
     fun playRoar(): Boolean = Sfx.play("vv_roar", 1f, 0.9f + Random.nextFloat() * 0.2f)
     fun playBoom() { if (!Sfx.play("vv_boom", 1f, 0.95f + Random.nextFloat() * 0.1f)) playExplosion(true) }
     fun playShot() { if (!Sfx.play("vv_shot", 0.5f, 1.1f + Random.nextFloat() * 0.3f)) playShoot() }
     fun playVvCoin() { if (!Sfx.play("vv_coin2", 0.8f, 1f)) playCoin(2) }
     fun playVvSuccess() { if (!Sfx.play("vv_success", 0.9f, 1f)) playPowerUp() }
+    /** Bip du décompte 3-2-1 : la même note trois fois, le GO la reprend une octave au-dessus. */
+    fun playVvCount() { if (!Sfx.play("vv_count", 0.9f, 1f)) playXylo(659.26, 160, 0.6f) }
     fun playVvGo() { if (!Sfx.play("vv_go", 1f, 1f)) playFanfare() }
     fun playVvFanfare() { if (!Sfx.play("vv_fanfare", 1f, 1f)) playFanfare() }
     fun playVvVictory() { if (!Sfx.play("vv_victory", 1f, 1f)) playVictory() }
@@ -1071,8 +1073,16 @@ object SoundEngine {
     fun playVvGameOver() { if (!Sfx.play("vv_gameover", 1f, 1f)) playError() }
     fun playVvTick(pitch: Float = 1f) { if (!Sfx.play("vv_tick", 0.8f, pitch)) playXylo(880.0 * pitch, 120, 0.6f) }
     fun playStall() { if (!Sfx.play("vv_stall", 0.9f, 1f)) playSputter() }
-    /** Ronronnement moteur en boucle ; renvoie l'id de flux à ajuster avec [Sfx.setStreamRate]. */
-    fun startEngine(): Int = Sfx.loop("vv_engine", 0.28f, 0.9f)
+    /** Ronronnement moteur en boucle ; renvoie l'id de flux à ajuster avec [Sfx.setStreamRate] (voir [engineRate]). */
+    fun startEngine(): Int = Sfx.loop("vv_engine", 0.30f, 1f)
+
+    /**
+     * Hauteur de la boucle moteur selon la vitesse (m/s) : 1,0 à l'allure lente du mode facile, ~1,75 à fond, et la
+     * dernière marche (jusqu'à 2,0, le plafond du SoundPool) reste pour le turbo et le boost — avant, tout était déjà
+     * en butée à 2,0 dès 43 m/s et le boost ne s'entendait plus.
+     */
+    fun engineRate(mps: Float, turbo: Boolean, boosting: Boolean): Float =
+        (0.62f + mps / 40f + (if (turbo) 0.10f else 0f) + (if (boosting) 0.25f else 0f)).coerceIn(0.6f, 2f)
 
     /** Plus d'essence : le moteur toussote et s'éteint. */
     fun playSputter() {
@@ -1094,9 +1104,9 @@ object SoundEngine {
         }
     }
 
-    /** Bidon d'essence : glouglou qui remplit. */
+    /** Bidon d'essence : glouglou qui remplit puis deux tintements (l'échantillon contient tout le geste). */
     fun playFuel() {
-        if (Sfx.play("vv_fuel", 0.9f, 1f)) { scope.launch { delay(180); Sfx.play("vv_fuel", 0.7f, 1.25f) }; return }
+        if (Sfx.play("vv_fuel", 0.9f, 1f)) return
         scope.launch {
             for (i in 0 until 3) { playSweep(300.0 + i * 90.0, 620.0 + i * 90.0, 110, 0.5f); delay(120) }
             playXylo(1318.5, 200, 0.5f)

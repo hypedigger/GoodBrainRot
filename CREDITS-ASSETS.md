@@ -308,7 +308,8 @@ All bundled images were resolved.
 
 - `assets/sounds/horse.ogg`: [File:Wiehern.ogg](https://commons.wikimedia.org/wiki/File:Wiehern.ogg) — Wikimedia Commons, public domain (author: Hü).
 - Animal sounds (cat, cow, goat, hen, horse, sheep): recordings from LaSonotheque.fr (Joseph Sardin, free to use). Rooster: personal recording.
-- Vehicle sounds: see the "Vehicle sounds" table below. Horn: "Car Horn.wav" (15HPanska_Ruttner_Jan, CC0); water splash: "Bathtub water splashes.ogg" (gradha, public domain).
+- Vehicle sounds: see the "Vehicle sounds" table below.
+- Vroum sound effects (engine loop, turbo, impacts, jump/landing, horn, splash, countdown and GO, checkpoint fanfare, bonus chimes, roar): synthesized for the game by `scripts/make_vroum_sfx.py`, no third-party audio. The other Vroum samples (pick-ups, coin, star, laser shot, finish fanfare, game-over and victory jingles, applause, reversing beep, bear growl, boost loop) are unchanged third-party files covered by the other entries of this section.
 - Garden minigame sounds: "Chainsaw 10.ogg", "Birds singing in garden.ogg", "Breeze birds and geese.ogg" (public domain), "nail clipper" (Flame, not lame — CC0), all Wikimedia Commons; "WWS Hedgetrimmer.ogg" — Wikimedia Commons, **CC BY 4.0** (WWS).
 - Impact/interface sound effects: Kenney "Impact Sounds" and "Interface Sounds" packs (CC0, https://kenney.nl); "Car Sound Effects Pack (Low Quality)" (CC0, OpenGameArt).
 - MPC drum samples: Sonic Pi (github.com/sonic-pi-net/sonic-pi, CC0) and Dirt-Samples (github.com/tidalcycles/Dirt-Samples, freely reusable).

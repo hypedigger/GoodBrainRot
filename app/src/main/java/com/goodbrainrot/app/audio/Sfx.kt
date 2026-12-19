@@ -32,7 +32,8 @@ object Sfx {
         // alarmes des bandeaux WARNING / DANGER : synthétisées pour le jeu (scripts/make_shmup_alarms.py)
         "sh_warning" to R.raw.sfx_sh_warning,
         "sh_danger" to R.raw.sfx_sh_danger,
-        // Vroum Vrouuuuuuum (Kenney Impact/Interface Sounds CC0, Wikimedia Commons)
+        // Vroum Vrouuuuuuum : bruitages synthétisés pour le jeu (scripts/make_vroum_sfx.py) ; restent des fichiers
+        // libres les ramassages, l'étoile et les jingles (Kenney, OpenGameArt — CC0) et la boucle du boost (Wikimedia)
         "vv_horn" to R.raw.sfx_vv_horn,
         "vv_splash" to R.raw.sfx_vv_splash,
         "vv_bump" to R.raw.sfx_vv_bump,
@@ -62,6 +63,7 @@ object Sfx {
         "vv_yahoo" to R.raw.sfx_vv_yahoo,
         "vv_gameover" to R.raw.sfx_vv_gameover,
         "vv_tick" to R.raw.sfx_vv_tick,
+        "vv_count" to R.raw.sfx_vv_count,           // bip du décompte 3-2-1 (le GO est le même une octave au-dessus)
         "vv_applause" to R.raw.sfx_vv_applause,
         "vv_fanfare2" to R.raw.sfx_vv_fanfare2,
         "vv_beep" to R.raw.sfx_vv_beep,
