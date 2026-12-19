@@ -1,5 +1,8 @@
 # Nouveautés — GoodBrainRot
 
+## 4.50 — 2026-12-19
+- **L'île aux jeux : un seul toucher suffit.** Toucher un lieu (ou son étiquette) lance directement son jeu, sans passer par le bouton Jouer. La carte du bas rappelle le dernier jeu lancé.
+
 ## 4.49 — 2026-12-19
 - **Nouveau menu Jeux : l'île aux jeux.** Une île illustrée façon diorama en pâte à modeler, où chaque jeu a sa place : l'aéroport pour Crimson Sky, le circuit pour Vroum, le port pour Turbo Glisse, le jardin zen pour le Jardinier, le lagon pour Les bulles, l'observatoire pour Pluie d'étoiles et le phare pour les Trophées. On touche un lieu : son étiquette devient rouge, un anneau pulse au sol et la carte du bas présente le jeu avec un gros bouton Jouer. Étiquettes qui flottent doucement, entrée animée, version paysage, 5 langues. L'île retient le dernier jeu lancé.
 

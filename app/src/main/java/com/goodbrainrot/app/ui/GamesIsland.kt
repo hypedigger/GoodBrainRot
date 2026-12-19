@@ -167,8 +167,8 @@ fun GamesIslandScreen(onOpenActivity: (String) -> Unit, onBack: () -> Unit) {
         GamesIslandMemory.lastRoute = PLACES[i].route
         onOpenActivity(PLACES[i].route)
     }
-    // Premier toucher : on choisit le lieu ; second toucher sur le même lieu : on joue.
-    val tapPlace: (Int) -> Unit = { i -> if (i == selected) open(i) else selected = i }
+    // Toucher un lieu lance son jeu tout de suite (la carte du bas garde le dernier jeu lancé).
+    val tapPlace: (Int) -> Unit = { i -> selected = i; open(i) }
 
     // Entrée : l'île apparaît en douceur, les étiquettes sautent une à une (voir IslandPill).
     val intro = remember { Animatable(0f) }
