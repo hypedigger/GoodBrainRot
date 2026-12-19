@@ -68,6 +68,7 @@ import androidx.compose.ui.viewinterop.AndroidView
 import com.goodbrainrot.app.Haptics
 import com.goodbrainrot.app.R
 import com.goodbrainrot.app.Settings
+import com.goodbrainrot.app.audio.GardenSfx
 import com.goodbrainrot.app.audio.GameMusic
 import com.goodbrainrot.app.audio.Sfx
 import com.goodbrainrot.app.audio.SoundEngine
@@ -173,29 +174,46 @@ fun GardenScreen(onBack: () -> Unit) {
                 if (renderer?.failed == true) { phase = GPhase.MENU; break }
                 // moteur des outils électriques : boucle tant que le doigt est posé
                 if (g.tool.electric) {
-                    if (g.fingerDown && motor == 0) motor = Sfx.loop(if (g.tool.tier >= 4) "gz_chainsaw" else "gz_trimmer", 0.55f, 0.9f + g.tool.tier * 0.05f)
+                    if (g.fingerDown && motor == 0) motor = GardenSfx.motor(g.tool.tier >= 4, 0.9f + g.tool.tier * 0.05f)
                     if (!g.fingerDown && motor != 0) { Sfx.stopStream(motor); motor = 0 }
                 }
                 while (true) {
                     val e = g.events.poll() ?: break
                     when (e) {
-                        // (plus de « gz_snap » : ce claquement sonnait comme un « NO » — remplacé par un bzzt-crac court)
-                        "cut" -> { if (g.tool.electric) Sfx.play("gz_zap", 0.7f, 0.95f + Random.nextFloat() * 0.15f) else Sfx.play(if (Random.nextBoolean()) "gz_snip" else "gz_snip2", 0.8f, 0.9f + Random.nextFloat() * 0.3f); Sfx.play("gz_rustle", 0.5f, 1f); Haptics.tap(ctx) }
-                        "bamboo" -> { Sfx.play("gz_bamboo", 0.9f, 0.9f + Random.nextFloat() * 0.3f); Haptics.tap(ctx) }
-                        "chew" -> Sfx.play("gz_clipper", 0.6f, 0.9f + Random.nextFloat() * 0.3f)
-                        "oops" -> { Sfx.play("gz_error", 0.7f, 1f) }
-                        "miss" -> { Sfx.play("gz_rustle", 0.8f, 0.8f) }
-                        "sting", "nest" -> { Sfx.play("gz_error", 0.9f, 0.8f); Haptics.tap(ctx) }
-                        "dead" -> SoundEngine.playVvGameOver()
-                        "done" -> SoundEngine.playVvSuccess()
-                        "newbush" -> Sfx.play("gz_rustle", 0.9f, 1.2f)
-                        "multi" -> { Sfx.play("gz_slowmo", 0.9f, 1f); SoundEngine.playVvYahoo(); Haptics.tap(ctx) }
-                        "timeup" -> SoundEngine.playVvGameOver()
-                        "tchak" -> { Sfx.play("gz_tchak", 1f, 0.95f + Random.nextFloat() * 0.1f); Haptics.tap(ctx) }
-                        "nuke" -> { Sfx.play("gz_nuke", 1f, 1f); Haptics.tap(ctx) }
-                        "splat" -> { Sfx.play("gz_splat", 0.9f, 0.9f + Random.nextFloat() * 0.25f); Haptics.tap(ctx) }
-                        "gold" -> { Sfx.play("gz_gold", 1f, 1f); Sfx.play("gz_snip", 0.6f, 1.1f); Haptics.tap(ctx) }
-                        "watered" -> { SoundEngine.playVvSuccess(); Haptics.tap(ctx) }
+                        // Tous les sons du jardin ont leurs variantes (GardenSfx) : jamais deux fois le même fichier de suite.
+                        "swish" -> if (!g.tool.electric) GardenSfx.SWISH.play(0.6f, 0.93f, 1.1f)
+                        "launch" -> GardenSfx.LAUNCH.play(0.55f, 0.9f, 1.12f)
+                        "cut" -> {
+                            // outil électrique : grésillement ; Tranche : bois vert et feuilles ; Rush / Topiaire : cisaille
+                            when {
+                                g.tool.electric -> GardenSfx.ZAP.play(0.7f, 0.95f, 1.1f)
+                                g.mode == GMode.SLICE -> GardenSfx.CHOP.play(0.95f, 0.94f, 1.08f)
+                                else -> GardenSfx.SNIP.play(0.8f, 0.94f, 1.08f)
+                            }
+                            Haptics.tap(ctx)
+                        }
+                        "bamboo" -> { GardenSfx.BAMBOO.play(0.9f, 0.98f, 1.02f); Haptics.tap(ctx) }   // (accordé : hauteur à peine variée)
+                        "chew" -> GardenSfx.CHEW.play(0.6f, 0.92f, 1.1f)
+                        "oops" -> GardenSfx.UHOH.play(0.8f)                     // le « non » : deux notes de bois qui descendent
+                        "miss" -> GardenSfx.MISS.play(0.85f, 0.96f, 1.04f)
+                        "sting" -> { GardenSfx.STING.play(0.95f); Haptics.tap(ctx) }
+                        "nest" -> { GardenSfx.NEST.play(0.9f); Haptics.tap(ctx) }
+                        "dead" -> GardenSfx.DEAD.play(1f)
+                        "done" -> GardenSfx.DONE.play(0.9f)
+                        "newbush" -> GardenSfx.NEWBUSH.play(0.85f)
+                        "multi" -> { GardenSfx.SLOWMO.play(0.8f); Haptics.tap(ctx) }
+                        "combo3" -> GardenSfx.combo(3)
+                        "combo4" -> GardenSfx.combo(4)
+                        "combo5" -> GardenSfx.combo(5)
+                        "combo6" -> GardenSfx.combo(6)
+                        "combo7" -> GardenSfx.combo(7)
+                        "combo8" -> GardenSfx.combo(8)
+                        "timeup" -> GardenSfx.TIMEUP.play(1f)
+                        "tchak" -> { GardenSfx.TCHAK.play(1f, 0.97f, 1.04f); Haptics.tap(ctx) }
+                        "nuke" -> { GardenSfx.NUKE.play(1f); Haptics.tap(ctx) }
+                        "splat" -> { GardenSfx.SPLAT.play(0.9f, 0.94f, 1.08f); Haptics.tap(ctx) }
+                        "gold" -> { GardenSfx.GOLD.play(1f); GardenSfx.SNIP.play(0.5f, 1.05f, 1.12f); Haptics.tap(ctx) }
+                        "watered" -> { GardenSfx.WATERED.play(0.95f); Haptics.tap(ctx) }
                     }
                 }
                 tick++
