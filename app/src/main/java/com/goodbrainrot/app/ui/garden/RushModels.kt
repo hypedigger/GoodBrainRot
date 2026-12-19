@@ -25,6 +25,12 @@ import kotlin.random.Random
 
 internal class RushAssets {
     companion object {
+        private var cache = java.lang.ref.SoftReference<RushAssets>(null)
+        /** Décor du Rush, gardé tant que la mémoire le permet (le menu et la partie le partagent : pas de second calcul). */
+        @Synchronized fun obtain(a: SliceAssets): RushAssets {
+            cache.get()?.let { return it }
+            return RushAssets().also { it.build(a); cache = java.lang.ref.SoftReference(it) }
+        }
         const val HEDGE_W = 19f
         /** Rayon de l'arrondi du sommet de la haie. */
         const val HEDGE_RT = 0.55f

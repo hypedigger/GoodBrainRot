@@ -284,6 +284,8 @@
     <string name="vroum_tuto_items">Ramasse ce qui brille, saute par-dessus le rouge !</string>
     <string name="gz_slice_easy">Facile</string>
     <string name="gz_slice_classic">Classique · 3 vies</string>
+    <string name="gz_menu_classic">Classique</string>
+    <string name="gz_menu_play">Jouer</string>
     <string name="gz_no_lives">Piqué 3 fois !</string>
     <string name="score_label">Score</string>
     <string name="gz_missed">Raté !</string>

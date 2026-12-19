@@ -284,6 +284,8 @@
     <string name="vroum_tuto_items">Собирай блестящее, перепрыгивай красное!</string>
     <string name="gz_slice_easy">Легко</string>
     <string name="gz_slice_classic">Классика · 3 жизни</string>
+    <string name="gz_menu_classic">Классика</string>
+    <string name="gz_menu_play">Играть</string>
     <string name="gz_no_lives">Три укуса!</string>
     <string name="score_label">Очки</string>
     <string name="gz_missed">Мимо!</string>

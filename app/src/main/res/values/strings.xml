@@ -293,6 +293,8 @@
     <string name="vroum_tuto_items">Grab the shiny things, jump over the red ones!</string>
     <string name="gz_slice_easy">Easy</string>
     <string name="gz_slice_classic">Classic · 3 lives</string>
+    <string name="gz_menu_classic">Classic</string>
+    <string name="gz_menu_play">Play</string>
     <string name="gz_no_lives">Stung 3 times!</string>
     <string name="score_label">Score</string>
     <string name="gz_missed">Missed!</string>

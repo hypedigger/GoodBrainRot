@@ -284,6 +284,8 @@
     <string name="vroum_tuto_items">Raccogli ciò che brilla, salta sopra il rosso!</string>
     <string name="gz_slice_easy">Facile</string>
     <string name="gz_slice_classic">Classico · 3 vite</string>
+    <string name="gz_menu_classic">Classico</string>
+    <string name="gz_menu_play">Gioca</string>
     <string name="gz_no_lives">Punto 3 volte!</string>
     <string name="score_label">Punti</string>
     <string name="gz_missed">Mancato!</string>
