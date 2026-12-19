@@ -80,4 +80,6 @@
     <string name="shmup_all_cleared">ALL STAGES CLEARED</string>
     <string name="shmup_true_end_sub">YOU BEAT THE TRUE LAST BOSS</string>
     <string name="shmup_thanks">Thanks for playing Crimson Sky!</string>
+    <!-- Mot gentil des écrans de fin (partie hors tableau, GAME OVER) -->
+    <string name="shmup_nice_try">NICE FLYING, PILOT!</string>
 </resources>

@@ -45,6 +45,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
@@ -77,6 +78,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.offset
 import androidx.compose.runtime.rememberCoroutineScope
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.safeDrawing
@@ -2967,10 +2969,10 @@ fun ShmupScreen(onBack: () -> Unit) {
                     hitless = g.stageHitless,
                     score = g.score,
                     scored = mode.scored,
+                    shipImg = if (ship == ShShip.BRAINROT && logo != null) logo else playerImg(sprites, ship),
                     onContinue = {
                         // (garde : un double appui dans la même frame ne doit ni doubler le bonus ni sauter un niveau)
                         if (phase == ShPhase.STAGE_RESULT) {
-                            SoundEngine.playUi()
                             // bonus « aucun dégât » : exactement celui que le récap vient d'afficher
                             val bonus = if (g.stageHitless && mode.scored) 5000 else 0
                             if (finalToCongrats) {
@@ -3007,14 +3009,15 @@ fun ShmupScreen(onBack: () -> Unit) {
                 } else {
                     // Étape 1 : image de fin + remerciements ; un clic (CONTINUER) -> logo.
                     CongratsOverlay(
-                        score = hudScore, scored = mode.scored, ship = ship, logo = logo, trueEnd = trueEnd,
-                        onContinue = { SoundEngine.playUi(); outroLogo = true }
+                        score = hudScore, scored = mode.scored, trueEnd = trueEnd,
+                        shipImg = if (ship == ShShip.BRAINROT && logo != null) logo else playerImg(sprites, ship),
+                        onContinue = { outroLogo = true }
                     )
                 }
             }
             ShPhase.DEATH -> {}   // le vaisseau explose à l'écran (rendu dans le Canvas)
             ShPhase.GAME_OVER -> GameOverOverlay(
-                credits = credits,
+                credits = credits, score = hudScore, scored = mode.scored,
                 // (gardes : un double appui ne consomme pas deux crédits et n'enregistre pas le score deux fois)
                 onContinue = { if (phase == ShPhase.GAME_OVER) continueRun() },
                 onQuit = {
@@ -3027,12 +3030,14 @@ fun ShmupScreen(onBack: () -> Unit) {
             ShPhase.NAME_ENTRY -> { phase = ShPhase.SCORES }   // (plus de saisie de nom)
             ShPhase.SCORES -> ScoreBoard(
                 score = hudScore, scored = mode.scored, newBest = newBest, gameKey = scoreKey,
-                subtitle = if (mode == ShMode.BOSSRUSH && rushBonus >= 0) "BOSS RUSH  %d:%02d  BONUS +%d".format(rushTime.toInt() / 60, rushTime.toInt() % 60, rushBonus)
-                           else when (mode) {   // chaque tableau annonce sa difficulté / son mode
-                               ShMode.BOSSRUSH -> "BOSS RUSH"; ShMode.SCORE -> "SCORE ATTACK"
-                               ShMode.HARD -> stringResource(R.string.shmup_mode_hard)
-                               else -> stringResource(R.string.shmup_mode_normal)   // (FACILE, non classé, montre le tableau NORMAL)
-                           },
+                shipImg = if (ship == ShShip.BRAINROT && logo != null) logo else playerImg(sprites, ship),
+                subtitle = when (mode) {   // chaque tableau annonce sa difficulté / son mode
+                    ShMode.BOSSRUSH -> "BOSS RUSH"; ShMode.SCORE -> "SCORE ATTACK"
+                    ShMode.HARD -> stringResource(R.string.shmup_mode_hard)
+                    else -> stringResource(R.string.shmup_mode_normal)   // (FACILE, non classé, montre le tableau NORMAL)
+                },
+                // Boss Rush terminé : le temps total et le bonus de vitesse qu'il a rapporté
+                extra = if (mode == ShMode.BOSSRUSH && rushBonus >= 0) "%d:%02d   BONUS +%d".format(rushTime.toInt() / 60, rushTime.toInt() % 60, rushBonus) else null,
                 onReplay = { phase = ShPhase.SHIP },   // rejouer = re-choisir son vaisseau
                 onBack = onBack
             )
@@ -5596,6 +5601,13 @@ private fun DrawScope.drawWreckScene(art: ImageBitmap, blurred: ImageBitmap, wid
     }
     // coins assombris : le regard reste sur l'avion
     drawRect(Brush.radialGradient(0.55f to Color.Transparent, 1f to Color(0x73000000), center = center, radius = hypot(w, h) / 2f))
+    // orage : de loin en loin, un éclair silencieux blanchit le ciel en deux temps
+    val bolt = (t / 6.4f) % 1f
+    if (settle > 0.99f && bolt < 0.045f) {
+        val q = bolt / 0.045f
+        val a = if (q < 0.25f) 1f - q / 0.25f else if (q < 0.40f) 0f else (1f - (q - 0.40f) / 0.60f) * 0.7f
+        drawRect(Color(0xFFDCE6FF).copy(alpha = 0.26f * a))
+    }
     // révélation : un éclat chaud qui retombe (on sort de l'explosion du vaisseau)
     val k = 1f - settle
     if (k > 0.004f) drawRect(Color(0xFFFFD9B0).copy(alpha = (0.80f * k * k).coerceIn(0f, 1f)))
@@ -5603,10 +5615,11 @@ private fun DrawScope.drawWreckScene(art: ImageBitmap, blurred: ImageBitmap, wid
 
 /**
  * Écran GAME OVER : l'illustration de l'épave occupe tout l'écran et reste vivante (feu, fumée, braises,
- * pluie). Le titre s'écrase en haut, les crédits et les deux boutons se rangent en bas — à droite en paysage.
+ * pluie, éclairs). Le titre s'écrase en haut, suivi d'un mot gentil et du score de la partie ; les crédits et
+ * les deux boutons se rangent en bas — à droite en paysage.
  */
 @Composable
-private fun GameOverOverlay(credits: Int, onContinue: () -> Unit, onQuit: () -> Unit) {
+private fun GameOverOverlay(credits: Int, score: Int, scored: Boolean, onContinue: () -> Unit, onQuit: () -> Unit) {
     val art = ImageBitmap.imageResource(R.drawable.cs_gameover)
     // version floutée (fond du paysage) : réduite par paliers jusqu'à quelques pixels, puis étirée au dessin
     val blurred = remember(art) {
@@ -5625,6 +5638,7 @@ private fun GameOverOverlay(credits: Int, onContinue: () -> Unit, onQuit: () -> 
         impact.snapTo(1f)
         impact.animateTo(0f, androidx.compose.animation.core.tween(720, easing = androidx.compose.animation.core.LinearOutSlowInEasing))
     }
+    val wordsIn = rememberEntrance(640)
     val creditsIn = rememberEntrance(820, 520)
     val mainIn = rememberEntrance(1000, bounce = true)
     val subIn = rememberEntrance(1160)
@@ -5648,6 +5662,19 @@ private fun GameOverOverlay(credits: Int, onContinue: () -> Unit, onQuit: () -> 
         val title: @Composable () -> Unit = {
             ImpactTitle("GAME OVER", colW, if (wide) 42f else 48f, { slam.value }, { impact.value }, clock,
                 top = Color(0xFFFFC9B8), bottom = Color(0xFFE2102E), glow = CRIM)
+            // jamais de reproche : un mot gentil, et le score de la partie bien en vue
+            Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.riseIn({ wordsIn.value }, from = 14.dp)) {
+                val words = stringResource(R.string.shmup_nice_try)
+                HudText(words, dpText(min(if (wide) 16f else 19f, (colW.value - 12f) / (words.length * 0.60f))), Color.White, Color(0xFFFFB9C8))
+                if (scored) {
+                    Spacer(Modifier.height(if (wide) 2.dp else 6.dp))
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        HudText("SCORE", dpText(if (wide) 13f else 15f), CYAN_HOT, CYAN, family = PixelHud, spacing = dpText(2f))
+                        Spacer(Modifier.width(10.dp))
+                        ScoreDigits(score, if (wide) 22f else 26f, Color.White, Color(0xFFB9ECFF))
+                    }
+                }
+            }
         }
         val actions: @Composable () -> Unit = {
             CreditTokens(credits, clock) { creditsIn.value }
@@ -5674,7 +5701,7 @@ private fun GameOverOverlay(credits: Int, onContinue: () -> Unit, onQuit: () -> 
                     verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally
                 ) {
                     title()
-                    Spacer(Modifier.height(10.dp))
+                    Spacer(Modifier.height(8.dp))
                     actions()
                 }
             }
@@ -6199,118 +6226,467 @@ private fun SpinningTreasure(value: Int) {
     }
 }
 
-/** Récap de fin de stage : trésors ramassés par type + temps + bonus « aucun dégât ». */
+/**
+ * Vaisseau du joueur en vol de parade dans sa zone : il louvoie, penche dans les virages, sème une traîne
+ * d'étincelles, et fait un tonneau une fois par cycle — ou tout de suite quand [kick] saute à 1 (il retombe
+ * ensuite à 0 : c'est l'avancement du tonneau commandé).
+ */
+private fun DrawScope.drawParadeShip(img: ImageBitmap, t: Float, kick: Float, shipPx: Float) {
+    val w = size.width
+    val h = size.height
+    val cx = w * (0.5f + 0.34f * sin(t * 0.9f))
+    val cy = h * (0.5f + 0.16f * sin(t * 1.8f + 0.6f))
+    with(ShmupFx) {
+        // traîne : des étincelles restent un instant le long du chemin déjà parcouru, et retombent un peu
+        for (k in 9 downTo 1) {
+            val tt = t - k * 0.07f
+            val life = 1f - k / 10f
+            val tw = 0.6f + 0.4f * sin(t * 19f + k * 2.3f)
+            drawGlow(w * (0.5f + 0.34f * sin(tt * 0.9f)) + sin(k * 5.1f) * shipPx * 0.16f,
+                h * (0.5f + 0.16f * sin(tt * 1.8f + 0.6f)) + shipPx * (0.30f + 0.045f * k), shipPx * (0.07f + 0.10f * life) * tw, 0.75f * life)
+        }
+        drawGlow(cx, cy, shipPx * 0.95f, 0.30f + 0.06f * sin(t * 3f))
+    }
+    val q = (t / 5.5f) % 1f
+    val auto = if (q > 0.84f) (q - 0.84f) / 0.16f else 0f
+    val roll = if (kick > 0.001f) 1f - kick else auto
+    val sx = cos(roll * 2f * PI.toFloat())
+    val c = Offset(cx, cy)
+    rotate(cos(t * 0.9f) * 13f, pivot = c) {
+        // (vu de dessus, le tonneau écrase le vaisseau sur son axe ; jamais tout à fait plat : il resterait un trait)
+        scale(if (abs(sx) < 0.10f) (if (sx < 0f) -0.10f else 0.10f) else sx, 1f, pivot = c) {
+            drawImage(img, IntOffset.Zero, IntSize(img.width, img.height),
+                IntOffset((cx - shipPx / 2f).toInt(), (cy - shipPx / 2f).toInt()), IntSize(shipPx.toInt(), shipPx.toInt()),
+                filterQuality = FilterQuality.Low)
+        }
+    }
+}
+
+/**
+ * Médaille de fin de stage, frappée à la fin du récap : rosace dorée à festons, émail cramoisi, étoile, deux
+ * rubans. [perfect] (aucun dégât) : des ailes, trois petites étoiles et un reflet qui la balaie. Elle arrive de
+ * devant l'écran ([slam] 0 → 1) et claque ([impact] saute à 1 puis retombe : éclair et éclats).
+ */
+@Composable
+private fun StageMedal(perfect: Boolean, sizeDp: Float, slam: () -> Float, impact: () -> Float,
+                       clock: androidx.compose.runtime.FloatState, modifier: Modifier = Modifier) {
+    Box(modifier = modifier.size(sizeDp.dp)) {
+        Canvas(modifier = Modifier.matchParentSize()) {
+            with(ShmupFx) {
+                drawStampBurst(size.width / 2f, size.height * 0.40f, size.minDimension * 0.36f,
+                    if (perfect) Color(0xFFFFE94A) else Color(0xFFFF9DB4), impact())
+            }
+        }
+        Box(modifier = Modifier.matchParentSize().graphicsLayer {
+            val on = slam().coerceIn(0f, 1f)
+            val s = 3.6f - 2.6f * on + 0.10f * impact()
+            scaleX = s; scaleY = s
+            alpha = (on * 3f).coerceIn(0f, 1f)
+            rotationZ = -34f + 24f * on
+        }.drawWithCache {
+            val s = size.minDimension
+            val c = Offset(size.width / 2f, s * 0.40f)
+            val r = s * 0.265f
+            val round = androidx.compose.ui.graphics.StrokeJoin.Round
+            val rosette = Path().apply {
+                for (k in 0 until 32) {
+                    val a = k * PI.toFloat() / 16f
+                    val rr = if (k % 2 == 0) r * 1.14f else r * 0.99f
+                    if (k == 0) moveTo(c.x + cos(a) * rr, c.y + sin(a) * rr) else lineTo(c.x + cos(a) * rr, c.y + sin(a) * rr)
+                }
+                close()
+            }
+            val star = starPath(c, r * 0.58f)
+            fun tail(dir: Float) = Path().apply {
+                moveTo(c.x + dir * r * 0.10f, c.y + r * 0.60f); lineTo(c.x + dir * r * 0.78f, c.y + r * 0.60f)
+                lineTo(c.x + dir * r * 1.02f, c.y + r * 2.02f); lineTo(c.x + dir * r * 0.58f, c.y + r * 1.72f)
+                lineTo(c.x + dir * r * 0.20f, c.y + r * 2.02f); close()
+            }
+            val tails = listOf(tail(-1f), tail(1f))
+            // aile : trois plumes qui s'ouvrent vers l'extérieur et le haut
+            fun feather(dir: Float, k: Int) = Path().apply {
+                val a0 = (-0.34f - 0.33f * k)
+                val len = r * (1.28f - 0.17f * k)
+                val bx = c.x + dir * r * 0.86f
+                val by = c.y + r * (0.22f - 0.20f * k)
+                val tx = c.x + dir * (r * 0.86f + cos(a0) * len)
+                val ty = by + sin(a0) * len
+                moveTo(bx, by - r * 0.16f); quadraticBezierTo((bx + tx) / 2f, by - r * 0.52f + sin(a0) * len * 0.5f, tx, ty)
+                quadraticBezierTo((bx + tx) / 2f, by + r * 0.20f + sin(a0) * len * 0.5f, bx, by + r * 0.22f); close()
+            }
+            val feathers = if (perfect) listOf(feather(-1f, 2), feather(1f, 2), feather(-1f, 1), feather(1f, 1), feather(-1f, 0), feather(1f, 0)) else emptyList()
+            val minis = if (perfect) listOf(starPath(Offset(c.x, c.y - r * 1.50f), r * 0.24f),
+                starPath(Offset(c.x - r * 0.64f, c.y - r * 1.34f), r * 0.18f), starPath(Offset(c.x + r * 0.64f, c.y - r * 1.34f), r * 0.18f)) else emptyList()
+            val gold = Brush.verticalGradient(listOf(Color(0xFFFFF8C8), Color(0xFFFFD43A), Color(0xFFE0870E)), c.y - r * 1.2f, c.y + r * 1.2f)
+            val wing = Brush.verticalGradient(listOf(Color.White, Color(0xFFFFE9A0), Color(0xFFF0A020)), c.y - r * 1.4f, c.y + r * 0.6f)
+            val ribbon = Brush.verticalGradient(listOf(Color(0xFFFF5A7A), Color(0xFFE2102E), Color(0xFF8E1230)), c.y + r * 0.6f, c.y + r * 2f)
+            val enamel = Brush.radialGradient(listOf(Color(0xFFFF7A8C), Color(0xFFE2102E), Color(0xFF8E1230)), Offset(c.x - r * 0.2f, c.y - r * 0.3f), r * 0.95f)
+            val ink = Stroke(s * 0.035f, join = round)
+            onDrawBehind {
+                val t = clock.floatValue
+                for (p in tails) { drawPath(p, HUD_INK, style = ink); drawPath(p, ribbon) }
+                for (p in feathers) { drawPath(p, HUD_INK, style = ink); drawPath(p, wing) }
+                drawPath(rosette, HUD_INK, style = ink)
+                drawPath(rosette, gold)
+                drawCircle(Color(0xFFB06A08), r * 0.84f, c)
+                drawCircle(enamel, r * 0.78f, c)
+                drawPath(star, Color(0xFF8A3A00), style = Stroke(s * 0.03f, join = round))
+                drawPath(star, gold)
+                drawArc(Color.White.copy(alpha = 0.75f), 200f, 62f, false, Offset(c.x - r * 0.68f, c.y - r * 0.68f),
+                    Size(r * 1.36f, r * 1.36f), style = Stroke(r * 0.07f, cap = StrokeCap.Round))
+                for (p in minis) { drawPath(p, HUD_INK, style = Stroke(s * 0.028f, join = round)); drawPath(p, gold) }
+                if (perfect) {
+                    // un reflet traverse la médaille, une fois par cycle
+                    val q = (t / 2.2f) % 1f
+                    if (q < 0.34f) {
+                        val k = q / 0.34f
+                        val x = c.x - r * 1.5f + k * r * 3f
+                        clipPath(rosette) {
+                            drawLine(Color.White.copy(alpha = 0.60f * sin(k * PI.toFloat())), Offset(x + r * 0.5f, c.y - r * 1.3f),
+                                Offset(x - r * 0.5f, c.y + r * 1.3f), strokeWidth = r * 0.34f)
+                        }
+                    }
+                }
+            }
+        }) {}
+    }
+}
+
+/** Une ligne de trésor du récap : icône, nom, quantité qui monte, valeur. Elle glisse en place ([enter] 0 → 1),
+ *  est surlignée pendant son comptage ([active]) et sa valeur « claque » à la fin ([pop] 1 → 0). */
+@Composable
+private fun TallyRow(value: Int, name: String, count: Int, rowH: Float, active: Boolean,
+                     enter: () -> Float, pop: () -> Float, clock: androidx.compose.runtime.FloatState) {
+    val fs = (rowH * 0.56f).coerceIn(12.5f, 17f)
+    val slide = with(androidx.compose.ui.platform.LocalDensity.current) { 44.dp.toPx() }
+    val shadow = androidx.compose.ui.graphics.Shadow(Color(0xCC000000), Offset(0f, 2f), 3f)
+    Row(
+        modifier = Modifier.fillMaxWidth().height(rowH.dp).graphicsLayer {
+            val e = enter().coerceIn(0f, 1f)
+            alpha = e
+            translationX = (1f - e) * (1f - e) * slide
+        }.drawWithCache {
+            val w = size.width
+            val h = size.height
+            val sk = h * 0.24f
+            val band = Path().apply { moveTo(sk, 1f); lineTo(w, 1f); lineTo(w - sk, h - 1f); lineTo(0f, h - 1f); close() }
+            val fill = Brush.horizontalGradient(listOf(coinColor(value).copy(alpha = 0.25f), coinColor(value)))
+            onDrawBehind {
+                val k = pop()
+                if (active || k > 0.01f) drawPath(band, fill, alpha = if (active) 0.30f + 0.10f * sin(clock.floatValue * 14f) else 0.55f * k)
+                else drawRect(Color(0x14FFFFFF), Offset(h * 0.3f, h - 1f), Size(w - h * 0.6f, 1f))
+            }
+        }.padding(horizontal = 6.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Canvas(modifier = Modifier.size((rowH * 0.84f).dp)) {
+            drawCoin(size.width / 2f, size.height / 2f, size.minDimension / 7.2f, clock.floatValue * 0.9f + value, value)
+        }
+        Spacer(Modifier.width(8.dp))
+        androidx.compose.foundation.text.BasicText(
+            text = name, maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Clip,
+            modifier = Modifier.weight(1f),
+            style = androidx.compose.ui.text.TextStyle(color = coinColor(value), fontFamily = PixelHud, fontSize = dpText(fs),
+                letterSpacing = dpText(0.6f), shadow = shadow))
+        androidx.compose.foundation.text.BasicText(
+            text = "×$count", maxLines = 1, softWrap = false,
+            style = androidx.compose.ui.text.TextStyle(color = Color.White, fontFamily = Arcade, fontSize = dpText(fs), shadow = shadow))
+        Box(modifier = Modifier.width((fs * 4.6f).dp).graphicsLayer {
+            val s = 1f + 0.30f * pop()
+            scaleX = s; scaleY = s
+            transformOrigin = androidx.compose.ui.graphics.TransformOrigin(1f, 0.5f)
+        }, contentAlignment = Alignment.CenterEnd) {
+            androidx.compose.foundation.text.BasicText(
+                text = "$${value * count}", maxLines = 1, softWrap = false,
+                style = androidx.compose.ui.text.TextStyle(
+                    brush = Brush.verticalGradient(listOf(Color.White, coinColor(value))), fontFamily = Arcade, fontSize = dpText(fs), shadow = shadow))
+        }
+    }
+}
+
+/** Ligne de synthèse du récap (trésors, temps, bonus) : elle apparaît d'un coup, avec un éclat ([show] 0 → 1). */
+@Composable
+private fun SummaryRow(label: String, value: String, color: Color, rowH: Float, show: () -> Float, shine: Boolean,
+                       clock: androidx.compose.runtime.FloatState) {
+    val fs = (rowH * 0.60f).coerceIn(12.5f, 17f)
+    val shadow = androidx.compose.ui.graphics.Shadow(Color(0xCC000000), Offset(0f, 2f), 3f)
+    Row(
+        modifier = Modifier.fillMaxWidth().height(rowH.dp).graphicsLayer {
+            val e = show()
+            alpha = e.coerceIn(0f, 1f)
+            val s = 1f + 0.16f * (1f - e).coerceIn(0f, 1f)
+            scaleX = s; scaleY = s
+        }.drawWithCache {
+            // bonus « aucun dégât » : une bande dorée, balayée par un reflet
+            val w = size.width
+            val h = size.height
+            val sk = h * 0.24f
+            val band = Path().apply { moveTo(sk, 1f); lineTo(w, 1f); lineTo(w - sk, h - 1f); lineTo(0f, h - 1f); close() }
+            val fill = Brush.horizontalGradient(listOf(Color(0x59FFC233), Color(0x1FFFC233)))
+            val edge = Stroke(1.5f.dp.toPx(), join = androidx.compose.ui.graphics.StrokeJoin.Round)
+            onDrawBehind {
+                if (!shine) return@onDrawBehind
+                drawPath(band, fill)
+                drawPath(band, Color(0xD9FFE08A), style = edge)
+                val q = (clock.floatValue / 1.9f) % 1f
+                if (q < 0.40f) clipPath(band) {
+                    val x = -w * 0.1f + q / 0.40f * w * 1.2f
+                    drawLine(Color.White.copy(alpha = 0.50f * sin(q / 0.40f * PI.toFloat())), Offset(x + sk, 0f), Offset(x - sk, h), strokeWidth = h * 0.55f)
+                }
+            }
+        }.padding(horizontal = 6.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        androidx.compose.foundation.text.BasicText(
+            text = label, maxLines = 1, softWrap = false, modifier = Modifier.weight(1f).padding(start = 4.dp),
+            style = androidx.compose.ui.text.TextStyle(color = color, fontFamily = PixelHud, fontSize = dpText(fs),
+                letterSpacing = dpText(1.2f), shadow = shadow))
+        androidx.compose.foundation.text.BasicText(
+            text = value, maxLines = 1, softWrap = false,
+            style = androidx.compose.ui.text.TextStyle(
+                brush = Brush.verticalGradient(listOf(Color.White, color)), fontFamily = Arcade, fontSize = dpText(fs * 1.08f), shadow = shadow))
+    }
+}
+
+/**
+ * Récap de fin de stage, monté comme une séquence « RESULT » de borne d'arcade : le titre s'écrase sur le décor
+ * de fête (feux d'artifice sans fin), le panneau se déplie, chaque trésor se compte à son tour, puis le total,
+ * le temps, le bonus « aucun dégât » ; le score défile jusqu'à sa valeur, la médaille est frappée (dorée et
+ * ailée, sous une pluie de confettis, si le stage est PERFECT), et le bouton arrive. Le vaisseau du joueur
+ * parade pendant tout ce temps. Un toucher pendant le comptage va droit à la médaille.
+ */
 @Composable
 private fun StageResult(
     level: Int, coinsByValue: Map<Int, Int>, timeSec: Float, hitless: Boolean,
-    score: Int, scored: Boolean, onContinue: () -> Unit
+    score: Int, scored: Boolean, shipImg: ImageBitmap, onContinue: () -> Unit
 ) {
-    val order = listOf(1 to stringResource(R.string.shmup_tr_silver), 5 to stringResource(R.string.shmup_tr_gold), 10 to stringResource(R.string.shmup_tr_ruby),
+    val names = listOf(1 to stringResource(R.string.shmup_tr_silver), 5 to stringResource(R.string.shmup_tr_gold), 10 to stringResource(R.string.shmup_tr_ruby),
         20 to stringResource(R.string.shmup_tr_sapphire), 50 to stringResource(R.string.shmup_tr_ingot), 100 to stringResource(R.string.shmup_tr_diamond))
+    // (figé à l'entrée : le récap ne change pas sous les yeux du joueur)
+    val rows = remember { names.mapNotNull { (v, _) -> val c = coinsByValue[v] ?: 0; if (c > 0) v to c else null } }
     val mm = (timeSec / 60f).toInt(); val ss = (timeSec % 60f).toInt()
     val bonus = if (hitless && scored) 5000 else 0
-    val rows = order.mapNotNull { (v, name) -> val c = coinsByValue[v] ?: 0; if (c > 0) Triple(v, name, c) else null }
-    // compteurs animés (montent de 0, une ligne après l'autre)
-    val shown = remember { androidx.compose.runtime.mutableStateListOf<Int>().apply { repeat(rows.size) { add(0) } } }
-    var showExtra by remember { mutableStateOf(false) }
-    var skip by remember { mutableStateOf(false) }
-    LaunchedEffect(Unit) {
-        loop@ for (i in rows.indices) {
-            if (skip) break@loop
-            val target = rows[i].third
-            val steps = target.coerceIn(1, 14)
-            for (s in 1..steps) {
-                if (skip) break@loop
-                shown[i] = target * s / steps
-                SoundEngine.playTick()          // un « tic » à chaque incrément du compteur
-                shDelay(60)
-            }
-            shown[i] = target
-            SoundEngine.playCoin(coinTier(rows[i].first))
-            shDelay(200)
-        }
-        for (i in rows.indices) shown[i] = rows[i].third   // tout révélé
-        showExtra = true
-    }
-    val totalShown = rows.indices.sumOf { rows[it].first * shown[it] }
-    val winRes = when (level.coerceIn(1, 6)) {
+    val total = rows.sumOf { it.first * it.second }
+    val art = ImageBitmap.imageResource(when (level.coerceIn(1, 6)) {
         1 -> R.drawable.cs_win1; 2 -> R.drawable.cs_win2; 3 -> R.drawable.cs_win3
         4 -> R.drawable.cs_win4; 5 -> R.drawable.cs_win5; else -> R.drawable.cs_win6
+    })
+    val clock = rememberFxClock()
+    val scene = rememberEntrance(0, 700)
+    val chipIn = rememberEntrance(120)
+    val panelIn = rememberEntrance(520, 420)
+    val slam = remember { androidx.compose.animation.core.Animatable(0f) }
+    val impact = remember { androidx.compose.animation.core.Animatable(0f) }
+    // comptage : quantités affichées, entrée et « claque » de chaque ligne
+    val shown = remember { androidx.compose.runtime.mutableStateListOf<Int>().apply { repeat(rows.size) { add(0) } } }
+    val rowIn = remember { List(rows.size) { androidx.compose.animation.core.Animatable(0f) } }
+    val rowPop = remember { List(rows.size) { androidx.compose.animation.core.Animatable(0f) } }
+    var active by remember { mutableIntStateOf(-1) }
+    val sumIn = remember { List(3) { androidx.compose.animation.core.Animatable(0f) } }   // trésors, temps, bonus
+    val heroIn = remember { androidx.compose.animation.core.Animatable(0f) }
+    val heroPop = remember { androidx.compose.animation.core.Animatable(0f) }
+    val count = remember { androidx.compose.animation.core.Animatable(score.toFloat()) }
+    val medal = remember { androidx.compose.animation.core.Animatable(0f) }
+    val medalHit = remember { androidx.compose.animation.core.Animatable(0f) }
+    val party = remember { androidx.compose.animation.core.Animatable(0f) }     // confettis du PERFECT
+    val buttonIn = remember { androidx.compose.animation.core.Animatable(0f) }
+    var skip by remember { mutableStateOf(false) }
+    var done by remember { mutableStateOf(false) }
+    val tw = androidx.compose.animation.core.tween<Float>(240, easing = androidx.compose.animation.core.FastOutSlowInEasing)
+    LaunchedEffect(Unit) {
+        kotlinx.coroutines.delay(300)
+        slam.animateTo(1f, androidx.compose.animation.core.tween(210, easing = androidx.compose.animation.core.FastOutLinearInEasing))
+        Haptics.heavy()
+        impact.snapTo(1f)
+        impact.animateTo(0f, androidx.compose.animation.core.tween(650, easing = androidx.compose.animation.core.LinearOutSlowInEasing))
     }
-    Box(
-        modifier = Modifier.fillMaxSize().background(Color(0xFF07060F))
-            .clickableNoRipple { if (!showExtra) skip = true else onContinue() },
-        contentAlignment = Alignment.Center
+    LaunchedEffect(Unit) {
+        // la médaille est frappée, puis le bouton arrive : la fin commune du comptage et du raccourci
+        suspend fun finale() {
+            medal.animateTo(1f, androidx.compose.animation.core.tween(230, easing = androidx.compose.animation.core.FastOutLinearInEasing))
+            Haptics.heavy()
+            if (hitless) SoundEngine.playLevelUp() else SoundEngine.playPowerUp()
+            launch { medalHit.snapTo(1f); medalHit.animateTo(0f, androidx.compose.animation.core.tween(750, easing = androidx.compose.animation.core.LinearOutSlowInEasing)) }
+            if (hitless) launch { party.animateTo(1f, androidx.compose.animation.core.tween(500)) }
+            shDelay(260)
+            done = true
+            buttonIn.animateTo(1f, androidx.compose.animation.core.spring(dampingRatio = 0.52f, stiffness = 420f))
+        }
+        val seq = launch {
+            shDelay(950)                                   // le titre et le panneau d'abord
+            for (i in rows.indices) {
+                active = i
+                launch { rowIn[i].animateTo(1f, tw) }
+                val target = rows[i].second
+                val steps = target.coerceIn(1, 12)
+                for (s in 1..steps) {
+                    shown[i] = target * s / steps
+                    SoundEngine.playTick()                 // un « tic » à chaque incrément du compteur
+                    shDelay(46)
+                }
+                SoundEngine.playCoin(coinTier(rows[i].first))
+                launch { rowPop[i].snapTo(1f); rowPop[i].animateTo(0f, androidx.compose.animation.core.tween(380)) }
+                shDelay(150)
+            }
+            active = -1
+            if (scored) { SoundEngine.playCoin(1); sumIn[0].animateTo(1f, tw) }
+            SoundEngine.playTick(); sumIn[1].animateTo(1f, tw)
+            if (bonus > 0) { shDelay(120); SoundEngine.playCoin(3); Haptics.heavy(); sumIn[2].animateTo(1f, tw); shDelay(260) }
+            heroIn.animateTo(1f, tw)
+            if (bonus > 0) {
+                val ticks = launch { while (true) { SoundEngine.playTick(); kotlinx.coroutines.delay(70) } }
+                count.animateTo((score + bonus).toFloat(), androidx.compose.animation.core.tween(800, easing = androidx.compose.animation.core.FastOutSlowInEasing))
+                ticks.cancel()
+            }
+            launch { heroPop.snapTo(1f); heroPop.animateTo(0f, androidx.compose.animation.core.tween(420)) }
+            shDelay(300)
+            finale()
+        }
+        // un toucher pendant le comptage : tout est révélé d'un coup, et la médaille tombe
+        androidx.compose.runtime.snapshotFlow { skip }.first { it }
+        if (!done && seq.isActive) {
+            seq.cancel()
+            active = -1
+            for (i in rows.indices) { shown[i] = rows[i].second; rowIn[i].snapTo(1f); rowPop[i].snapTo(0f) }
+            for (a in sumIn) a.snapTo(1f)
+            heroIn.snapTo(1f); heroPop.snapTo(0f)
+            count.snapTo((score + bonus).toFloat())
+            SoundEngine.playCoin(2)
+            finale()
+        }
+    }
+    val heroLabel = if (scored) "SCORE" else stringResource(R.string.shmup_treasures)
+    androidx.compose.foundation.layout.BoxWithConstraints(
+        // (le fond capte les touchers : rien ne traverse vers le jeu resté dessous)
+        modifier = Modifier.fillMaxSize().background(HUD_INK).clickableNoRipple { if (!done) skip = true }
     ) {
-        // fond « victoire » illustré (par niveau) + voile sombre pour la lisibilité du récap
-        Image(
-            painter = androidx.compose.ui.res.painterResource(winRes),
-            contentDescription = null,
-            contentScale = ContentScale.Crop,
-            modifier = Modifier.fillMaxSize()
-        )
-        // ~80% de luminosité : voile LÉGER (le décor de victoire reste bien visible)
-        Box(modifier = Modifier.fillMaxSize().background(Color(0x33070610)))
-        // Panneau encadré « waouh » : titre chromé, cadre doré, fond sombre translucide pour la lisibilité
-        Column(
-            horizontalAlignment = Alignment.CenterHorizontally,
-            modifier = Modifier
-                .width(360.dp)
-                .clip(RoundedCornerShape(22.dp))
-                .background(Color(0xB00B0A18))   // plus transparent : on voit l'illustration derrière
-                .border(3.dp, GOLD.copy(alpha = 0.65f), RoundedCornerShape(22.dp))
-                .padding(horizontal = 22.dp, vertical = 24.dp)
-        ) {
-            Text("STAGE $level", color = CYAN, fontFamily = Arcade, fontSize = 24.sp,
-                modifier = Modifier.padding(bottom = 4.dp))
-            ChromeText("CLEAR", listOf(Color.White, Color(0xFFFFE08A), GOLD, Color(0xFF8A5400)), 34.sp, 4.sp)
-            Spacer(Modifier.height(18.dp))
-            rows.forEachIndexed { i, (value, name, _) ->
-                Row(
-                    modifier = Modifier.width(300.dp).padding(vertical = 3.dp),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.width(150.dp)) {
-                        SpinningTreasure(value)
-                        Spacer(Modifier.width(8.dp))
-                        Text(name, color = coinColor(value), fontFamily = PixelHud, fontSize = 16.sp)
-                    }
-                    Text("x${shown[i]}", color = Color.White, fontFamily = PixelHud, fontSize = 16.sp)
-                    Text("$${value * shown[i]}", color = coinColor(value), fontFamily = PixelHud, fontSize = 16.sp)
+        val wide = maxWidth > maxHeight
+        val screenH = maxHeight
+        val screenW = maxWidth
+        val shake = with(androidx.compose.ui.platform.LocalDensity.current) { 5.dp.toPx() }
+        Box(modifier = Modifier.fillMaxSize().graphicsLayer {
+            // tremblement aux deux impacts (titre, médaille), amorti jusqu'à zéro ; léger grossissement : aucun bord découvert
+            val k = max(impact.value, medalHit.value * 0.8f)
+            translationX = sin(k * 43f) * k * shake
+            translationY = sin(k * 31f + 1f) * k * shake * 0.7f
+            scaleX = 1.035f; scaleY = 1.035f
+        }.drawWithCache {
+            val w = size.width
+            val h = size.height
+            // voiles de lisibilité : le haut (titre) et le bas (bouton) ; en paysage, les deux côtés
+            val sides = Brush.horizontalGradient(0f to HUD_INK.copy(alpha = 0.55f), 0.45f to HUD_INK.copy(alpha = 0.25f), 1f to HUD_INK.copy(alpha = 0.60f))
+            val top = Brush.verticalGradient(0f to HUD_INK.copy(alpha = 0.78f), 1f to Color.Transparent, startY = 0f, endY = h * 0.30f)
+            val bottom = Brush.verticalGradient(0f to Color.Transparent, 1f to HUD_INK.copy(alpha = 0.80f), startY = h * 0.80f, endY = h)
+            onDrawBehind {
+                val t = clock.floatValue
+                val f = drawArtCover(art, 1.04f + 0.10f * (1f - scene.value) + 0.02f * sin(t * 0.23f), 0.5f, 0.5f, 0.5f, 0.5f)
+                if (wide) drawRect(sides)
+                else {
+                    drawRect(top, Offset.Zero, Size(w, h * 0.30f))
+                    drawRect(bottom, Offset(0f, h * 0.80f), Size(w, h * 0.20f))
                 }
+                with(ShmupFx) {
+                    // feux d'artifice en gros pixels, à l'échelle de ceux de l'illustration ; plus nourris pour un PERFECT
+                    drawFireworks(t, if (hitless) 7 else 4, h * 0.04f, h * (if (wide) 0.60f else 0.40f), scene.value, pixel = f.w / art.width * 4f)
+                    drawConfetti(t, party.value)
+                    drawScanlines(t, 0.10f)
+                }
+                // révélation : on sort de l'éclat blanc de la victoire
+                val k = 1f - scene.value
+                if (k > 0.004f) drawRect(Color.White.copy(alpha = (0.85f * k * k).coerceIn(0f, 1f)))
             }
-            Spacer(Modifier.height(10.dp))
-            Row(modifier = Modifier.width(300.dp), horizontalArrangement = Arrangement.SpaceBetween) {
-                Text(stringResource(R.string.shmup_treasures), color = GOLD, fontFamily = PixelHud, fontSize = 16.sp)
-                Text("$$totalShown", color = GOLD, fontFamily = PixelHud, fontSize = 16.sp)
+        }) {}
+        val title: @Composable (androidx.compose.ui.unit.Dp) -> Unit = { width ->
+            HudText("STAGE $level", dpText(if (wide) 19f else 23f), CYAN_HOT, CYAN, spacing = dpText(3f),
+                modifier = Modifier.riseIn({ chipIn.value }, from = 14.dp))
+            if (hitless) ImpactTitle("PERFECT!", width, if (wide) 44f else 56f, { slam.value }, { impact.value }, clock,
+                top = Color.White, bottom = Color(0xFFFFC21A), glow = Color(0xFFFFB02E), glowGain = 1.2f)
+            else ImpactTitle("CLEAR!", width, if (wide) 46f else 60f, { slam.value }, { impact.value }, clock,
+                top = Color.White, bottom = Color(0xFFFFC21A), glow = Color(0xFFFF7A1E), glowGain = 0.9f)
+        }
+        val hero: @Composable (Float) -> Unit = { sz ->
+            Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.graphicsLayer {
+                alpha = heroIn.value.coerceIn(0f, 1f)
+                val s = 1f + 0.13f * heroPop.value
+                scaleX = s; scaleY = s
+            }) {
+                RuledLabel(heroLabel, Color(0xFFB9ECFF), 12f)
+                if (scored) ScoreDigits(if (count.value >= score + bonus) score + bonus else count.value.toInt(), sz, Color.White, Color(0xFF8FE3FF), big = true)
+                else HudText("$$total", dpText(sz), Color(0xFFFFF7B0), Color(0xFFFFB02E))
             }
-            // Section « extra » TOUJOURS présente (place réservée) mais invisible tant que le compteur
-            // n'a pas fini -> pas de décalage du cadre entre le comptage et l'état final.
+        }
+        val medalView: @Composable (Float) -> Unit = { sz ->
+            StageMedal(hitless, sz, { medal.value }, { medalHit.value }, clock)
+        }
+        // panneau du comptage ; [rowH] = hauteur d'une ligne de trésor, [inside] = score et médaille dans le panneau
+        val panel: @Composable (Modifier, Float, Boolean) -> Unit = { m, rowH, inside ->
             Column(
-                horizontalAlignment = Alignment.CenterHorizontally,
-                modifier = Modifier.graphicsLayer { alpha = if (showExtra) 1f else 0f }
+                modifier = m.graphicsLayer {
+                    val p = panelIn.value
+                    alpha = p.coerceIn(0f, 1f)
+                    scaleY = 0.86f + 0.14f * p
+                    transformOrigin = androidx.compose.ui.graphics.TransformOrigin(0.5f, 0f)
+                }.drawBehind { drawScorePanel() }.padding(horizontal = 12.dp, vertical = 12.dp)
             ) {
-                Row(modifier = Modifier.width(300.dp), horizontalArrangement = Arrangement.SpaceBetween) {
-                    Text(stringResource(R.string.shmup_time), color = CYAN, fontFamily = PixelHud, fontSize = 16.sp)
-                    Text("%d:%02d".format(mm, ss), color = CYAN, fontFamily = PixelHud, fontSize = 16.sp)
+                rows.forEachIndexed { i, (value, _) ->
+                    TallyRow(value, names.first { it.first == value }.second, shown[i], rowH, active == i,
+                        { rowIn[i].value }, { rowPop[i].value }, clock)
                 }
-                if (bonus > 0) {
-                    Row(
-                        modifier = Modifier.width(300.dp).padding(top = 6.dp),
-                        horizontalArrangement = Arrangement.SpaceBetween
-                    ) {
-                        Text(stringResource(R.string.shmup_no_damage), color = GOLD, fontFamily = PixelHud, fontSize = 16.sp)
-                        Text("+$bonus", color = GOLD, fontFamily = PixelHud, fontSize = 16.sp)
+                if (rows.isNotEmpty()) Spacer(Modifier.height(5.dp))
+                val sumH = (rowH * 0.92f).coerceAtLeast(21f)
+                if (scored) SummaryRow(stringResource(R.string.shmup_treasures), "$$total", GOLD, sumH, { sumIn[0].value }, false, clock)
+                SummaryRow(stringResource(R.string.shmup_time), "%d:%02d".format(mm, ss), CYAN, sumH, { sumIn[1].value }, false, clock)
+                if (bonus > 0) SummaryRow(stringResource(R.string.shmup_no_damage), "+$bonus", Color(0xFFFFE08A), sumH, { sumIn[2].value }, true, clock)
+                if (inside) {
+                    Spacer(Modifier.height(if (hitless) 14.dp else 6.dp))
+                    Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                        Box(modifier = Modifier.weight(1f), contentAlignment = Alignment.Center) { hero(36f) }
+                        medalView(108f)
                     }
                 }
-                if (scored) {
-                    Spacer(Modifier.height(14.dp))
-                    Text("SCORE  ${"%07d".format(score + bonus)}", color = Color.White,
-                        fontFamily = PixelHud, fontSize = 20.sp)
+            }
+        }
+        val button: @Composable (Modifier) -> Unit = { m ->
+            ArcadeButton(stringResource(R.string.shmup_continue), primary = true, icon = ArcIcon.NEXT, clock = clock,
+                modifier = m.riseIn({ buttonIn.value }), enabled = { done && buttonIn.value > 0.6f }, onClick = onContinue)
+        }
+        // zone de parade du vaisseau : la place laissée libre, au-dessus de la foule en liesse
+        val parade: @Composable (Modifier) -> Unit = { m ->
+            Canvas(modifier = m.graphicsLayer { alpha = (scene.value * 1.5f).coerceIn(0f, 1f) }) {
+                val px = min(size.height * 0.80f, 100.dp.toPx())
+                if (px > 30.dp.toPx()) drawParadeShip(shipImg, clock.floatValue, medalHit.value, px)
+            }
+        }
+        val safe = Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing)
+        if (wide) {
+            Row(modifier = safe.padding(horizontal = 26.dp, vertical = 12.dp)) {
+                val colW = ((screenW - 52.dp - 22.dp) * 0.44f).coerceAtMost(360.dp)
+                Column(modifier = Modifier.width(colW).fillMaxHeight(), horizontalAlignment = Alignment.CenterHorizontally) {
+                    title(colW)
+                    Row(modifier = Modifier.weight(1f).fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                        Box(modifier = Modifier.weight(1f), contentAlignment = Alignment.Center) { hero(30f) }
+                        medalView(min(96f, (screenH.value - 215f).coerceAtLeast(60f)))
+                    }
+                    button(Modifier.fillMaxWidth())
                 }
-                Spacer(Modifier.height(24.dp))
-                Text(stringResource(R.string.shmup_tap_to_continue), color = Color(0xAAFFFFFF), fontFamily = PixelHud, fontSize = 13.sp)
+                Spacer(Modifier.width(22.dp))
+                androidx.compose.foundation.layout.BoxWithConstraints(modifier = Modifier.weight(1f).fillMaxHeight(), contentAlignment = Alignment.Center) {
+                    val lines = rows.size + (if (scored) 2 else 1) + (if (bonus > 0) 1 else 0)
+                    val rowH = ((maxHeight.value - 34f) / max(1, lines)).coerceIn(20f, 32f)
+                    panel(Modifier.fillMaxWidth(), rowH, false)
+                }
+            }
+            // (en paysage, le vaisseau parade en haut du panneau, au-dessus du décor)
+        } else {
+            val colW = (screenW - 28.dp).coerceAtMost(420.dp)
+            Column(modifier = safe, horizontalAlignment = Alignment.CenterHorizontally) {
+                Spacer(Modifier.height(screenH * 0.035f))
+                title(colW)
+                Spacer(Modifier.height(8.dp))
+                panel(Modifier.width(colW), if (screenH < 700.dp) 26f else 30f, true)
+                parade(Modifier.weight(1f).fillMaxWidth())
+                button(Modifier.width(colW.coerceAtMost(330.dp)))
+                Spacer(Modifier.height(22.dp))
             }
         }
     }
@@ -6324,81 +6700,84 @@ private fun ShBackButton(onBack: () -> Unit) {
     }
 }
 
+/**
+ * Bandeau « STAGE CLEAR » / « PERFECT » pendant l'envol du vaisseau : il s'écrase à l'écran (éclair, éclats),
+ * puis respire. PERFECT : des rayons dorés tournent derrière lui.
+ */
 @Composable
 private fun CenterBanner(text: String, color: Color) {
     // Sprite IA valide pour PERFECT et STAGE CLEAR (sinon texte).
+    val perfect = text == "PERFECT"
     val sprite = when {
-        text == "PERFECT" -> R.drawable.cs_perfect
+        perfect -> R.drawable.cs_perfect
         text.contains("CLEAR") -> R.drawable.cs_stgclr
         else -> 0
     }
-    Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+    val clock = rememberFxClock()
+    val slam = remember { androidx.compose.animation.core.Animatable(0f) }
+    val impact = remember { androidx.compose.animation.core.Animatable(0f) }
+    LaunchedEffect(Unit) {
+        slam.animateTo(1f, androidx.compose.animation.core.tween(200, easing = androidx.compose.animation.core.FastOutLinearInEasing))
+        impact.snapTo(1f)
+        impact.animateTo(0f, androidx.compose.animation.core.tween(700, easing = androidx.compose.animation.core.LinearOutSlowInEasing))
+    }
+    Box(modifier = Modifier.fillMaxSize().drawBehind {
+        val t = clock.floatValue
+        val on = slam.value.coerceIn(0f, 1f)
+        with(ShmupFx) {
+            if (perfect) drawSunRays(t, center.x, center.y, size.minDimension * 0.95f, Color(0xFFFFE08A), 0.30f * on, 14, 10f)
+            drawGlow(center.x, center.y, size.minDimension * 0.62f, 0.26f * on)
+            drawStampBurst(center.x, center.y, size.minDimension * 0.30f, if (perfect) Color(0xFFFFE94A) else Color(0xFF6CE8FF), impact.value)
+        }
+    }, contentAlignment = Alignment.Center) {
+        val layer = Modifier.graphicsLayer {
+            val on = slam.value
+            val s = (3.2f - 2.2f * on + 0.08f * impact.value) * (1f + 0.015f * sin(clock.floatValue * 3f))
+            scaleX = s; scaleY = s
+            alpha = (on * 2.5f).coerceIn(0f, 1f)
+        }
         if (sprite != 0) {
             Image(painter = painterResource(sprite), contentDescription = null,
-                contentScale = ContentScale.FillWidth,
-                modifier = Modifier.fillMaxWidth(0.9f))
+                contentScale = ContentScale.Fit,
+                modifier = Modifier.fillMaxWidth(0.9f).fillMaxHeight(0.6f).then(layer))
         } else {
             Text(text, color = color, fontFamily = PixelHud,
-                fontWeight = FontWeight.ExtraBold, fontSize = 44.sp, textAlign = TextAlign.Center)
+                fontWeight = FontWeight.ExtraBold, fontSize = 44.sp, textAlign = TextAlign.Center, modifier = layer)
         }
     }
 }
 
-@Composable
-private fun NameEntry(score: Int, onDone: (String) -> Unit) {
-    val letters = remember { mutableStateOf(charArrayOf('A', 'A', 'A')) }
-    Box(modifier = Modifier.fillMaxSize().background(Color(0xE607060F)), contentAlignment = Alignment.Center) {
-        Column(horizontalAlignment = Alignment.CenterHorizontally) {
-            Text("NEW HIGH SCORE", color = GOLD, fontFamily = PixelHud,
-                fontWeight = FontWeight.Bold, fontSize = 24.sp)
-            Text("%07d".format(score), color = CYAN, fontFamily = PixelHud,
-                fontWeight = FontWeight.Bold, fontSize = 36.sp, modifier = Modifier.padding(bottom = 16.dp))
-            Row(horizontalArrangement = Arrangement.spacedBy(18.dp)) {
-                for (i in 0..2) {
-                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                        Text("▲", color = CYAN, fontSize = 28.sp, modifier = Modifier
-                            .clickableNoRipple {
-                                val c = letters.value.copyOf()
-                                c[i] = if (c[i] == 'Z') 'A' else c[i] + 1; letters.value = c
-                            }.padding(8.dp))
-                        Text(letters.value[i].toString(), color = GOLD, fontFamily = PixelHud,
-                            fontWeight = FontWeight.Bold, fontSize = 46.sp, modifier = Modifier.width(44.dp),
-                            textAlign = TextAlign.Center)
-                        Text("▼", color = CYAN, fontSize = 28.sp, modifier = Modifier
-                            .clickableNoRipple {
-                                val c = letters.value.copyOf()
-                                c[i] = if (c[i] == 'A') 'Z' else c[i] - 1; letters.value = c
-                            }.padding(8.dp))
-                    }
-                }
-            }
-            Box(
-                modifier = Modifier
-                    .padding(top = 24.dp)
-                    .clip(RoundedCornerShape(12.dp))
-                    .background(CYAN)
-                    .clickableNoRipple { onDone(String(letters.value)) }
-                    .padding(horizontal = 44.dp, vertical = 12.dp)
-            ) {
-                Text("OK", color = Color(0xFF07060F), fontFamily = PixelHud,
-                    fontWeight = FontWeight.ExtraBold, fontSize = 24.sp)
-            }
+/** Une entrée datée (jj/mm/aa) ? Les anciennes entrées portent encore un nom de trois lettres. */
+private val SCORE_DATE = Regex("""\d{2}/\d{2}/\d{2}""")
+
+/**
+ * Passage de victoire du vaisseau du joueur : il traverse l'écran de bas en haut en serpentant, enchaîne
+ * deux tonneaux et sème des étincelles. [p] = avancement du passage (0 → 1) ; rien n'est dessiné hors de là.
+ */
+private fun DrawScope.drawVictoryPass(img: ImageBitmap, p: Float, t: Float, shipPx: Float) {
+    if (p <= 0.001f || p >= 0.999f) return
+    val w = size.width
+    val h = size.height
+    val cx = w * (0.5f + 0.34f * sin(p * 5.2f + 0.8f))
+    val cy = h * 1.10f - (h * 1.28f) * p
+    with(ShmupFx) {
+        for (k in 12 downTo 1) {
+            val pp = p - k * 0.011f
+            val life = 1f - k / 13f
+            drawGlow(w * (0.5f + 0.34f * sin(pp * 5.2f + 0.8f)) + sin(k * 5.1f) * shipPx * 0.20f, h * 1.10f - (h * 1.28f) * pp + shipPx * 0.30f,
+                shipPx * (0.08f + 0.14f * life) * (0.6f + 0.4f * sin(t * 19f + k * 2.3f)), 0.80f * life)
+        }
+        drawGlow(cx, cy, shipPx * 1.05f, 0.36f)
+    }
+    val sx = cos(p * 4f * PI.toFloat())
+    val c = Offset(cx, cy)
+    rotate(cos(p * 5.2f + 0.8f) * 20f, pivot = c) {
+        scale(if (abs(sx) < 0.10f) (if (sx < 0f) -0.10f else 0.10f) else sx, 1f, pivot = c) {
+            drawImage(img, IntOffset.Zero, IntSize(img.width, img.height),
+                IntOffset((cx - shipPx / 2f).toInt(), (cy - shipPx / 2f).toInt()), IntSize(shipPx.toInt(), shipPx.toInt()),
+                filterQuality = FilterQuality.Low)
         }
     }
-}
-
-/** Décor du tableau des scores : le hangar, nettement voilé pour que seule la lecture compte, et sa poussière. */
-private fun DrawScope.drawHangarScene(art: ImageBitmap, t: Float) {
-    val f = drawArtCover(art, 1.05f + 0.012f * sin(t * 0.27f), 0.5f, 0.5f, 0.5f, 0.5f)
-    drawRect(Brush.verticalGradient(listOf(HUD_INK.copy(alpha = 0.90f), HUD_INK.copy(alpha = 0.78f), HUD_INK.copy(alpha = 0.93f))))
-    // le projecteur rouge du hangar palpite doucement derrière le voile
-    val c = Offset(f.x(0.5f), f.y(0.30f))
-    val r = f.w * 0.62f
-    drawCircle(Brush.radialGradient(listOf(CRIM.copy(alpha = 0.20f + 0.06f * sin(t * 1.3f)), Color.Transparent), c, r), r, c,
-        blendMode = BlendMode.Plus)
-    with(ShmupFx) { drawMotes(t, Color(0xFFFFC9B0)) }
-    drawRect(Brush.radialGradient(0.55f to Color.Transparent, 1f to Color(0x80000000), center = center,
-        radius = hypot(size.width, size.height) / 2f))
 }
 
 /** Étiquette discrète (mode de jeu), dans le style de l'étiquette de niveau du HUD. */
@@ -6472,51 +6851,61 @@ private fun DrawScope.drawScorePanel() {
 
 /**
  * Une ligne du tableau : rang (médaille inclinée pour le podium), date, score. [entry] nul = rang encore
- * libre, dessiné en pointillés. [mine] = la partie qui vient de finir : bande cyan qui respire et repère.
+ * libre, dessiné en pointillés. [mine] = la partie qui vient de finir : bande cyan qui clignote comme sur une
+ * borne, repère dans la marge, et un éclair blanc quand elle s'insère ([flash] 1 → 0).
  */
 @Composable
 private fun ScoreRow(
     rank: Int, entry: com.goodbrainrot.app.data.ScoreEntry?, mine: Boolean, rowH: Float,
-    clock: androidx.compose.runtime.FloatState, modifier: Modifier
+    clock: androidx.compose.runtime.FloatState, flash: () -> Float, modifier: Modifier
 ) {
     val fs = (rowH * 0.54f).coerceIn(12.5f, 20f)
     val podium = entry != null && rank <= 3
     Row(
-        modifier = modifier.fillMaxWidth().height(rowH.dp).drawBehind {
+        modifier = modifier.fillMaxWidth().height(rowH.dp).drawWithCache {
             val w = size.width
             val h = size.height
-            if (mine) {
-                val t = clock.floatValue
-                val glow = 0.80f + 0.20f * sin(t * 3.4f)
-                val sk = h * 0.24f
-                val m = 1.5f.dp.toPx()
-                val band = Path().apply { moveTo(sk, m); lineTo(w, m); lineTo(w - sk, h - m); lineTo(0f, h - m); close() }
-                drawPath(band, Brush.horizontalGradient(listOf(CYAN.copy(alpha = 0.36f * glow), CYAN.copy(alpha = 0.10f * glow))))
-                drawPath(band, CYAN.copy(alpha = 0.90f * glow), style = Stroke(1.5f.dp.toPx(), join = androidx.compose.ui.graphics.StrokeJoin.Round))
-                // repère : une pointe qui désigne la ligne, depuis la marge du panneau
-                val a = 5.dp.toPx()
-                val x = -4.dp.toPx() + 1.5f.dp.toPx() * sin(t * 5.2f)
-                val tip = Path().apply { moveTo(x - a, h / 2f - a); lineTo(x, h / 2f); lineTo(x - a, h / 2f + a); close() }
-                drawPath(tip, CYAN_HOT)
-            } else {
-                drawRect(Color(0x12FFFFFF), Offset(h * 0.3f, h - 1f), Size(w - h * 0.6f, 1f))
+            val sk = h * 0.24f
+            val m = 1.5f.dp.toPx()
+            val band = Path().apply { moveTo(sk, m); lineTo(w, m); lineTo(w - sk, h - m); lineTo(0f, h - m); close() }
+            val fill = Brush.horizontalGradient(listOf(CYAN.copy(alpha = 0.42f), CYAN.copy(alpha = 0.12f)))
+            val a = 5.dp.toPx()
+            val tip = Path().apply { moveTo(-a, h / 2f - a); lineTo(0f, h / 2f); lineTo(-a, h / 2f + a); close() }
+            val edge = Stroke(1.5f.dp.toPx(), join = androidx.compose.ui.graphics.StrokeJoin.Round)
+            onDrawBehind {
+                if (mine) {
+                    val t = clock.floatValue
+                    // clignotement de borne : deux niveaux nets, adoucis par une respiration
+                    val glow = (if ((t * 2.6f) % 1f < 0.55f) 1f else 0.55f) * (0.90f + 0.10f * sin(t * 3.4f))
+                    drawPath(band, fill, alpha = glow)
+                    drawPath(band, CYAN.copy(alpha = 0.90f * glow), style = edge)
+                    val k = flash()
+                    if (k > 0.01f) drawPath(band, Color.White.copy(alpha = k * 0.85f))
+                    // repère : une pointe qui désigne la ligne, depuis la marge du panneau
+                    translate(-4.dp.toPx() + 1.5f.dp.toPx() * sin(t * 5.2f), 0f) { drawPath(tip, CYAN_HOT) }
+                } else {
+                    drawRect(Color(0x12FFFFFF), Offset(h * 0.3f, h - 1f), Size(w - h * 0.6f, 1f))
+                }
             }
         }.padding(horizontal = 8.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Box(
-            modifier = Modifier.width((fs * 2.1f).dp).height((fs * 1.36f).dp).drawBehind {
-                if (!podium) return@drawBehind
+            modifier = Modifier.width((fs * 2.1f).dp).height((fs * 1.36f).dp).drawWithCache {
                 val sk = size.height * 0.26f
                 val medal = Path().apply { moveTo(sk, 0f); lineTo(size.width, 0f); lineTo(size.width - sk, size.height); lineTo(0f, size.height); close() }
-                val metal = when (rank) {
+                val metal = Brush.verticalGradient(when (rank) {
                     1 -> listOf(Color(0xFFFFF6B0), Color(0xFFFFC21A))
                     2 -> listOf(Color(0xFFF6F8FF), Color(0xFF98A3BA))
                     else -> listOf(Color(0xFFFFD2A6), Color(0xFFBA6A2C))
+                })
+                val ink = Stroke(3.dp.toPx(), join = androidx.compose.ui.graphics.StrokeJoin.Round)
+                onDrawBehind {
+                    if (!podium) return@onDrawBehind
+                    drawPath(medal, HUD_INK, style = ink)
+                    drawPath(medal, metal)
+                    clipPath(medal) { drawRect(Color.White.copy(alpha = 0.35f), Offset.Zero, Size(size.width, size.height * 0.38f)) }
                 }
-                drawPath(medal, HUD_INK, style = Stroke(3.dp.toPx(), join = androidx.compose.ui.graphics.StrokeJoin.Round))
-                drawPath(medal, Brush.verticalGradient(metal))
-                clipPath(medal) { drawRect(Color.White.copy(alpha = 0.35f), Offset.Zero, Size(size.width, size.height * 0.38f)) }
             },
             contentAlignment = Alignment.Center
         ) {
@@ -6530,10 +6919,12 @@ private fun ScoreRow(
         }
         Spacer(Modifier.width(12.dp))
         if (entry != null) {
+            // (ancienne entrée sans date : la colonne garde sa forme, en pointillés discrets)
+            val dated = SCORE_DATE.matches(entry.name)
             androidx.compose.foundation.text.BasicText(
-                text = entry.name, maxLines = 1, softWrap = false, modifier = Modifier.weight(1f),
+                text = if (dated) entry.name else "--/--/--", maxLines = 1, softWrap = false, modifier = Modifier.weight(1f),
                 style = androidx.compose.ui.text.TextStyle(
-                    color = if (mine) Color.White else Color(0xFFCDBFDB), fontFamily = PixelHud,
+                    color = when { mine -> Color.White; dated -> Color(0xFFCDBFDB); else -> Color(0x73CDBFDB) }, fontFamily = PixelHud,
                     fontSize = dpText(fs * 0.78f), letterSpacing = dpText(0.8f),
                     shadow = androidx.compose.ui.graphics.Shadow(Color(0xCC000000), Offset(0f, 2f), 3f)
                 )
@@ -6558,13 +6949,14 @@ private fun ScoreRow(
 }
 
 /**
- * Tableau des dix meilleurs scores, en colonnes. Les lignes arrivent l'une après l'autre ([appear] 0 → 1).
+ * Tableau des dix meilleurs scores, en colonnes. Les lignes arrivent l'une après l'autre ([appear] 0 → 1) ;
+ * celle du joueur ne s'insère qu'une fois son score compté ([mineIn] 0 → 1, puis [mineFlash] 1 → 0).
  * Si la hauteur manque, le tableau montre moins de rangs — et garde toujours la ligne du joueur.
  */
 @Composable
 private fun ScoreTable(
     scores: List<com.goodbrainrot.app.data.ScoreEntry>, mine: Int, clock: androidx.compose.runtime.FloatState,
-    appear: () -> Float, modifier: Modifier
+    appear: () -> Float, mineIn: () -> Float, mineFlash: () -> Float, modifier: Modifier
 ) {
     androidx.compose.foundation.layout.BoxWithConstraints(modifier = modifier, contentAlignment = Alignment.Center) {
         val padV = 10f
@@ -6587,12 +6979,19 @@ private fun ScoreTable(
             for (slot in 0 until n) {
                 val i = if (slot == n - 1 && mine >= n) mine else slot
                 ScoreRow(
-                    rank = i + 1, entry = scores.getOrNull(i), mine = i == mine, rowH = rowH, clock = clock,
+                    rank = i + 1, entry = scores.getOrNull(i), mine = i == mine, rowH = rowH, clock = clock, flash = mineFlash,
                     modifier = Modifier.graphicsLayer {
-                        val p = (appear() * (1f + n * 0.09f) - slot * 0.09f).coerceIn(0f, 1f)
-                        val e = 1f - (1f - p) * (1f - p)
-                        alpha = e
-                        translationX = (1f - e) * slide
+                        if (i == mine) {
+                            // la ligne du joueur arrive de loin, vite, et se cale d'un coup
+                            val e = mineIn().coerceIn(0f, 1f)
+                            alpha = (e * 3f).coerceIn(0f, 1f)
+                            translationX = (1f - e) * (1f - e) * slide * 6f
+                        } else {
+                            val p = (appear() * (1f + n * 0.09f) - slot * 0.09f).coerceIn(0f, 1f)
+                            val e = 1f - (1f - p) * (1f - p)
+                            alpha = e
+                            translationX = (1f - e) * slide
+                        }
                     }
                 )
             }
@@ -6601,88 +7000,247 @@ private fun ScoreTable(
 }
 
 /**
- * Tableau des scores de fin de partie : le score du joueur en vedette (il se compte, puis « claque »), la
- * mention du nouveau record le cas échéant, le mode en étiquette, les dix meilleurs en colonnes avec la
- * ligne du joueur surlignée, et les deux boutons. En paysage : en-tête et boutons à gauche, tableau à droite.
+ * Plaque du rang obtenu, frappée sous le score une fois celui-ci compté : métal du podium (or, argent,
+ * bronze) ou acier bleuté. Elle arrive de devant l'écran ([slam] 0 → 1) et claque ([impact] 1 → 0).
  */
 @Composable
-private fun ScoreBoard(score: Int, scored: Boolean, newBest: Boolean,
-                       gameKey: String = SHMUP_KEY, subtitle: String? = null, onReplay: () -> Unit, onBack: () -> Unit) {
+private fun RankBadge(rank: Int, sizeDp: Float, slam: () -> Float, impact: () -> Float, clock: androidx.compose.runtime.FloatState) {
+    val metal = when (rank) {
+        1 -> listOf(Color(0xFFFFF8C8), Color(0xFFFFD43A), Color(0xFFFF9A1A))
+        2 -> listOf(Color.White, Color(0xFFDDE4F2), Color(0xFF98A3BA))
+        3 -> listOf(Color(0xFFFFE7CC), Color(0xFFFFB877), Color(0xFFBA6A2C))
+        else -> listOf(Color(0xFFF2FDFF), Color(0xFF9BE9FF), Color(0xFF3FA9D6))
+    }
+    Box(contentAlignment = Alignment.Center) {
+        Canvas(modifier = Modifier.matchParentSize()) {
+            with(ShmupFx) { drawStampBurst(center.x, center.y, size.height * 0.95f, metal[1], impact()) }
+        }
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            modifier = Modifier.graphicsLayer {
+                val on = slam().coerceIn(0f, 1f)
+                val s = 3.4f - 2.4f * on + 0.10f * impact()
+                scaleX = s; scaleY = s
+                alpha = (on * 3f).coerceIn(0f, 1f)
+                rotationZ = -4f
+            }.drawWithCache {
+                val w = size.width
+                val h = size.height
+                val sk = h * 0.26f
+                val plate = Path().apply { moveTo(sk, 0f); lineTo(w, 0f); lineTo(w - sk, h); lineTo(0f, h); close() }
+                val face = Brush.verticalGradient(metal)
+                val ink = Stroke(3.5f.dp.toPx() * 2f, join = androidx.compose.ui.graphics.StrokeJoin.Round)
+                onDrawBehind {
+                    drawPath(plate, HUD_INK, style = ink)
+                    translate(0f, 4.dp.toPx()) { drawPath(plate, HUD_INK) }
+                    drawPath(plate, face)
+                    clipPath(plate) {
+                        drawRect(Color.White.copy(alpha = 0.40f), Offset.Zero, Size(w, h * 0.42f))
+                        // un reflet balaie la plaque, une fois par cycle
+                        val q = (clock.floatValue / 2.4f) % 1f
+                        if (q < 0.32f) {
+                            val x = -w * 0.2f + q / 0.32f * w * 1.4f
+                            drawLine(Color.White.copy(alpha = 0.60f * sin(q / 0.32f * PI.toFloat())), Offset(x + sk, 0f), Offset(x - sk, h), strokeWidth = h * 0.5f)
+                        }
+                    }
+                }
+            }.padding(horizontal = (sizeDp * 0.95f).dp, vertical = (sizeDp * 0.20f).dp)
+        ) {
+            androidx.compose.foundation.text.BasicText(
+                text = "RANK", maxLines = 1, softWrap = false,
+                style = androidx.compose.ui.text.TextStyle(color = HUD_INK, fontFamily = Arcade, fontSize = dpText(sizeDp * 0.62f), letterSpacing = dpText(2f)))
+            Spacer(Modifier.width((sizeDp * 0.36f).dp))
+            androidx.compose.foundation.text.BasicText(
+                text = "$rank", maxLines = 1, softWrap = false,
+                style = androidx.compose.ui.text.TextStyle(color = HUD_INK, fontFamily = Arcade, fontSize = dpText(sizeDp * 1.12f),
+                    shadow = androidx.compose.ui.graphics.Shadow(Color(0x8CFFFFFF), Offset(0f, 2.5f), 0.5f)))
+        }
+    }
+}
+
+/**
+ * Tableau des scores de fin de partie, sous le « Soleil rouge » : les rayons du soleil tournent, des braises
+ * montent, le vaisseau du joueur traverse l'écran en tonneaux. Le score se compte ; s'il dépasse le record,
+ * tout bascule à cet instant (éclair doré, chiffres dorés, feux d'artifice, confettis, second passage du
+ * vaisseau). Puis la ligne du joueur s'insère dans le tableau, la plaque de son rang est frappée, et la
+ * mention du champion arrive. Sans classement : un mot gentil à la place. En paysage : en-tête et boutons
+ * à gauche, tableau à droite.
+ */
+@Composable
+private fun ScoreBoard(score: Int, scored: Boolean, newBest: Boolean, shipImg: ImageBitmap,
+                       gameKey: String = SHMUP_KEY, subtitle: String? = null, extra: String? = null,
+                       onReplay: () -> Unit, onBack: () -> Unit) {
     @Suppress("UNUSED_EXPRESSION") HighScores.version.value
     val scores = remember(HighScores.version.value, gameKey) { HighScores.top(gameKey) }
     // la ligne du joueur : le score de cette partie, enregistré à la date du jour
     val mine = remember(scores, score, scored) {
         if (scored && score > 0) HighScores.today().let { d -> scores.indexOfFirst { it.score == score && it.name == d } } else -1
     }
-    val art = ImageBitmap.imageResource(R.drawable.cs_menu)
+    // le record à battre : le meilleur des AUTRES scores du tableau
+    val prevBest = remember(scores, mine) { scores.filterIndexed { i, _ -> i != mine }.firstOrNull()?.score ?: 0 }
+    val art = ImageBitmap.imageResource(R.drawable.cs_intro)
     val clock = rememberFxClock()
+    val scene = rememberEntrance(0, 900)
     val slam = remember { androidx.compose.animation.core.Animatable(0f) }
     val impact = remember { androidx.compose.animation.core.Animatable(0f) }
     LaunchedEffect(Unit) {
         kotlinx.coroutines.delay(120)
         slam.animateTo(1f, androidx.compose.animation.core.tween(200, easing = androidx.compose.animation.core.FastOutLinearInEasing))
+        Haptics.heavy()
         impact.snapTo(1f)
         impact.animateTo(0f, androidx.compose.animation.core.tween(600, easing = androidx.compose.animation.core.LinearOutSlowInEasing))
     }
     val heroIn = rememberEntrance(330)
     val tableIn = rememberEntrance(520, 900)
     val buttonsIn = rememberEntrance(900, bounce = true)
-    // comptage du score, puis le chiffre « claque » ; la mention du record n'arrive qu'ensuite
     val count = remember { androidx.compose.animation.core.Animatable(0f) }
     val pop = remember { androidx.compose.animation.core.Animatable(0f) }
     val champion = remember { androidx.compose.animation.core.Animatable(0f) }
+    val kind = remember { androidx.compose.animation.core.Animatable(0f) }         // le mot gentil (pas de rang)
+    val rankSlam = remember { androidx.compose.animation.core.Animatable(0f) }
+    val rankHit = remember { androidx.compose.animation.core.Animatable(0f) }
+    val mineIn = remember { androidx.compose.animation.core.Animatable(0f) }
+    val mineFlash = remember { androidx.compose.animation.core.Animatable(0f) }
+    val party = remember { androidx.compose.animation.core.Animatable(0f) }        // fête du record
+    val flash = remember { androidx.compose.animation.core.Animatable(0f) }
+    val fly = remember { androidx.compose.animation.core.Animatable(0f) }          // passage du vaisseau
+    var gilded by remember { mutableStateOf(false) }
     LaunchedEffect(score, scored) {
-        if (!scored) return@LaunchedEffect
+        val pass = androidx.compose.animation.core.tween<Float>(1900, easing = androidx.compose.animation.core.LinearEasing)
+        val bounce = androidx.compose.animation.core.spring<Float>(dampingRatio = 0.5f, stiffness = 420f)
+        launch { kotlinx.coroutines.delay(350); fly.animateTo(1f, pass) }
+        if (!scored) { kotlinx.coroutines.delay(900); kind.animateTo(1f, bounce); return@LaunchedEffect }
         kotlinx.coroutines.delay(520)
+        // le record tombe : tout l'écran bascule dans la fête
+        fun record() {
+            gilded = true
+            Haptics.heavy()
+            SoundEngine.playCoin(3)
+            launch { flash.snapTo(1f); flash.animateTo(0f, androidx.compose.animation.core.tween(800)) }
+            launch { party.animateTo(1f, androidx.compose.animation.core.tween(600)) }
+            launch { kotlinx.coroutines.delay(500); fly.snapTo(0f); fly.animateTo(1f, pass) }
+        }
         if (score > 0) {
             val ticks = launch { while (true) { SoundEngine.playTick(); kotlinx.coroutines.delay(85) } }
-            count.animateTo(score.toFloat(), androidx.compose.animation.core.tween(1100, easing = androidx.compose.animation.core.FastOutSlowInEasing))
+            if (newBest && prevBest in 1 until score) {
+                count.animateTo(prevBest.toFloat(), androidx.compose.animation.core.tween(800, easing = androidx.compose.animation.core.FastOutSlowInEasing))
+                record()
+                count.animateTo(score.toFloat(), androidx.compose.animation.core.tween(700, easing = androidx.compose.animation.core.FastOutSlowInEasing))
+            } else {
+                count.animateTo(score.toFloat(), androidx.compose.animation.core.tween(1100, easing = androidx.compose.animation.core.FastOutSlowInEasing))
+                if (newBest) record()
+            }
             ticks.cancel()
         }
         pop.snapTo(1f)
         launch { pop.animateTo(0f, androidx.compose.animation.core.tween(450)) }
-        if (newBest) champion.animateTo(1f, androidx.compose.animation.core.spring(dampingRatio = 0.48f, stiffness = 520f))
+        if (mine >= 0) {
+            mineIn.animateTo(1f, androidx.compose.animation.core.tween(260, easing = androidx.compose.animation.core.FastOutLinearInEasing))
+            launch { mineFlash.snapTo(1f); mineFlash.animateTo(0f, androidx.compose.animation.core.tween(500)) }
+            rankSlam.animateTo(1f, androidx.compose.animation.core.tween(210, easing = androidx.compose.animation.core.FastOutLinearInEasing))
+            Haptics.heavy()
+            SoundEngine.playCoin(2)
+            launch { rankHit.snapTo(1f); rankHit.animateTo(0f, androidx.compose.animation.core.tween(700, easing = androidx.compose.animation.core.LinearOutSlowInEasing)) }
+            if (newBest) champion.animateTo(1f, androidx.compose.animation.core.spring(dampingRatio = 0.48f, stiffness = 520f))
+        } else kind.animateTo(1f, bounce)
     }
     androidx.compose.foundation.layout.BoxWithConstraints(
         modifier = Modifier.fillMaxSize().background(HUD_INK).clickableNoRipple { }
     ) {
         val wide = maxWidth > maxHeight
         val screenW = maxWidth
-        Canvas(modifier = Modifier.fillMaxSize()) { drawHangarScene(art, clock.floatValue) }
+        val shake = with(androidx.compose.ui.platform.LocalDensity.current) { 4.dp.toPx() }
+        Box(modifier = Modifier.fillMaxSize().graphicsLayer {
+            val k = max(impact.value, rankHit.value * 0.7f)
+            translationX = sin(k * 43f) * k * shake
+            translationY = sin(k * 31f + 1f) * k * shake * 0.7f
+            scaleX = 1.03f; scaleY = 1.03f
+        }.drawWithCache {
+            val w = size.width
+            val h = size.height
+            val veil = if (wide) Brush.horizontalGradient(0f to HUD_INK.copy(alpha = 0.30f), 0.40f to HUD_INK.copy(alpha = 0.42f),
+                    0.56f to HUD_INK.copy(alpha = 0.80f), 1f to HUD_INK.copy(alpha = 0.90f))
+                else Brush.verticalGradient(0f to HUD_INK.copy(alpha = 0.20f), 0.20f to HUD_INK.copy(alpha = 0.34f),
+                    0.42f to HUD_INK.copy(alpha = 0.74f), 1f to HUD_INK.copy(alpha = 0.90f))
+            val corners = Brush.radialGradient(0.55f to Color.Transparent, 1f to Color(0x80000000), center = Offset(w / 2f, h / 2f), radius = hypot(w, h) / 2f)
+            onDrawBehind {
+                val t = clock.floatValue
+                val fete = party.value
+                val zoom = (if (wide) 1.36f else 1.05f) + 0.10f * (1f - scene.value) + 0.012f * sin(t * 0.27f)
+                // le soleil rouge : derrière le titre en portrait, derrière l'en-tête (à gauche) en paysage
+                val f = if (wide) drawArtCover(art, zoom, 0.5f, 0.087f, 0.27f, 0.42f) else drawArtCover(art, zoom, 0.5f, 0.087f, 0.5f, 0.105f)
+                val sx = f.x(0.5f)
+                val sy = f.y(0.087f)
+                val sr = f.w * 0.26f
+                with(ShmupFx) {
+                    drawSunRays(t, sx, sy, sr * 3.4f, if (fete > 0.5f) Color(0xFFFFC24A) else Color(0xFFFF6A3C), 0.14f + 0.04f * sin(t * 1.1f) + 0.20f * fete, 14, 3f)
+                    drawGlow(sx, sy, sr * (1.5f + 0.06f * sin(t * 1.7f)), 0.20f + 0.20f * fete)
+                }
+                drawRect(veil)
+                with(ShmupFx) {
+                    drawRisingSparks(t, Color(0xFFFFD9A0), 0.9f)
+                    drawFireworks(t, 6, h * 0.03f, h * 0.52f, fete)
+                    drawConfetti(t, fete)
+                }
+                drawVictoryPass(shipImg, fly.value, t, min(w, h) * 0.26f)
+                with(ShmupFx) { drawScanlines(t, 0.12f) }
+                drawRect(corners)
+                val k = flash.value
+                if (k > 0.004f) drawRect(Color(0xFFFFE9A0).copy(alpha = (0.75f * k * k).coerceIn(0f, 1f)))
+                val r = 1f - scene.value
+                if (r > 0.004f) drawRect(HUD_INK.copy(alpha = (r * r).coerceIn(0f, 1f)))
+            }
+        }) {}
         val header: @Composable (androidx.compose.ui.unit.Dp) -> Unit = { width ->
             ImpactTitle("HI-SCORES", width, if (wide) 36f else 44f, { slam.value }, { impact.value }, clock,
                 top = Color.White, bottom = Color(0xFFFFC21A), glow = Color(0xFFFF7A1E), glowGain = 0.6f)
             Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.riseIn({ heroIn.value }, from = 16.dp)) {
                 if (subtitle != null) {
-                    Spacer(Modifier.height(if (wide) 6.dp else 10.dp))
+                    Spacer(Modifier.height(if (wide) 4.dp else 8.dp))
                     ModeChip(subtitle)
                 }
+                if (extra != null) {
+                    Spacer(Modifier.height(4.dp))
+                    HudText(extra, dpText(min(if (wide) 14f else 16f, (width.value - 12f) / (extra.length * 0.62f))), Color(0xFFFFF7B0), Color(0xFFFFB02E))
+                }
                 if (scored) {
-                    Spacer(Modifier.height(if (wide) 10.dp else 16.dp))
+                    Spacer(Modifier.height(if (wide) 6.dp else 12.dp))
                     RuledLabel(stringResource(R.string.shmup_your_score), Color(0xFFB9ECFF), 12f)
-                    val heroSize = min(if (wide) 42f else 50f, (width.value - 16f) / (7f * 0.66f))
+                    val heroSize = min(if (wide) 40f else 50f, (width.value - 16f) / (7f * 0.66f))
                     Box(modifier = Modifier.graphicsLayer { val s = 1f + 0.12f * pop.value; scaleX = s; scaleY = s }) {
                         // (le dernier chiffre affiché est exactement le score, jamais un arrondi du comptage)
-                        ScoreDigits(if (count.value >= score) score else count.value.toInt(), heroSize, Color.White, Color(0xFF8FE3FF), big = true)
+                        ScoreDigits(if (count.value >= score) score else count.value.toInt(), heroSize,
+                            if (gilded) Color(0xFFFFFBD6) else Color.White, if (gilded) Color(0xFFFFB81A) else Color(0xFF8FE3FF), big = true)
                     }
-                    if (newBest) {
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            modifier = Modifier.graphicsLayer {
-                                val c = champion.value
-                                alpha = c.coerceIn(0f, 1f); scaleX = 0.5f + 0.5f * c; scaleY = 0.5f + 0.5f * c
-                            }
-                        ) {
-                            for (side in 0..1) {
-                                if (side == 1) HudText(stringResource(R.string.champion), dpText(if (wide) 17f else 20f),
-                                    Color(0xFFFFF7B0), Color(0xFFFFB02E), modifier = Modifier.padding(horizontal = 9.dp))
-                                Canvas(modifier = Modifier.size(if (wide) 15.dp else 18.dp)) {
-                                    // les deux étoiles scintillent en alternance
-                                    val k = 0.86f + 0.14f * sin(clock.floatValue * 4.2f + side * PI.toFloat())
-                                    val star = starPath(center, size.minDimension / 2f * k)
-                                    drawPath(star, HUD_INK, style = Stroke(size.minDimension * 0.16f, join = androidx.compose.ui.graphics.StrokeJoin.Round))
-                                    drawPath(star, Brush.verticalGradient(listOf(Color(0xFFFFF7B0), Color(0xFFFFB02E))))
-                                }
+                    Spacer(Modifier.height(if (wide) 2.dp else 6.dp))
+                }
+                // sous le score : la plaque du rang, ou un mot gentil quand la partie n'entre pas au tableau
+                Box(contentAlignment = Alignment.Center, modifier = Modifier.height(if (wide) 38.dp else 46.dp)) {
+                    if (mine >= 0) RankBadge(mine + 1, if (wide) 21f else 25f, { rankSlam.value }, { rankHit.value }, clock)
+                    else {
+                        val words = stringResource(R.string.shmup_nice_try)
+                        HudText(words, dpText(min(if (wide) 17f else 20f, (width.value - 12f) / (words.length * 0.60f))), Color.White, Color(0xFFFFB9C8),
+                            modifier = Modifier.graphicsLayer { val c = kind.value; alpha = c.coerceIn(0f, 1f); scaleX = 0.6f + 0.4f * c; scaleY = 0.6f + 0.4f * c })
+                    }
+                }
+                if (newBest) {
+                    Spacer(Modifier.height(if (wide) 2.dp else 5.dp))
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        modifier = Modifier.graphicsLayer {
+                            val c = champion.value
+                            alpha = c.coerceIn(0f, 1f); scaleX = 0.5f + 0.5f * c; scaleY = 0.5f + 0.5f * c
+                        }
+                    ) {
+                        for (side in 0..1) {
+                            if (side == 1) HudText(stringResource(R.string.champion), dpText(if (wide) 18f else 22f),
+                                Color(0xFFFFF7B0), Color(0xFFFFB02E), modifier = Modifier.padding(horizontal = 9.dp))
+                            Canvas(modifier = Modifier.size(if (wide) 16.dp else 20.dp)) {
+                                // les deux étoiles scintillent en alternance
+                                val k = 0.86f + 0.14f * sin(clock.floatValue * 4.2f + side * PI.toFloat())
+                                val star = starPath(center, size.minDimension / 2f * k)
+                                drawPath(star, HUD_INK, style = Stroke(size.minDimension * 0.16f, join = androidx.compose.ui.graphics.StrokeJoin.Round))
+                                drawPath(star, Brush.verticalGradient(listOf(Color(0xFFFFF7B0), Color(0xFFFFB02E))))
                             }
                         }
                     }
@@ -6702,7 +7260,7 @@ private fun ScoreBoard(score: Int, scored: Boolean, newBest: Boolean,
         }
         val safe = Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing)
         if (wide) {
-            Row(modifier = safe.padding(horizontal = 26.dp, vertical = 14.dp)) {
+            Row(modifier = safe.padding(horizontal = 26.dp, vertical = 12.dp)) {
                 val colW = ((screenW - 52.dp - 22.dp) * 0.47f).coerceAtMost(400.dp)
                 Column(modifier = Modifier.width(colW).fillMaxHeight(), horizontalAlignment = Alignment.CenterHorizontally) {
                     header(colW)
@@ -6710,16 +7268,16 @@ private fun ScoreBoard(score: Int, scored: Boolean, newBest: Boolean,
                     buttons()
                 }
                 Spacer(Modifier.width(22.dp))
-                ScoreTable(scores, mine, clock, { tableIn.value }, Modifier.weight(1f).fillMaxHeight())
+                ScoreTable(scores, mine, clock, { tableIn.value }, { mineIn.value }, { mineFlash.value }, Modifier.weight(1f).fillMaxHeight())
             }
         } else {
-            val colW = (maxWidth - 32.dp).coerceAtMost(440.dp)
-            Column(modifier = safe.padding(vertical = 18.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+            val colW = (screenW - 32.dp).coerceAtMost(440.dp)
+            Column(modifier = safe.padding(vertical = 16.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                 Column(modifier = Modifier.width(colW).fillMaxHeight(), horizontalAlignment = Alignment.CenterHorizontally) {
                     header(colW)
+                    Spacer(Modifier.height(8.dp))
+                    ScoreTable(scores, mine, clock, { tableIn.value }, { mineIn.value }, { mineFlash.value }, Modifier.weight(1f).fillMaxWidth())
                     Spacer(Modifier.height(14.dp))
-                    ScoreTable(scores, mine, clock, { tableIn.value }, Modifier.weight(1f).fillMaxWidth())
-                    Spacer(Modifier.height(16.dp))
                     buttons()
                 }
             }
@@ -6828,100 +7386,232 @@ private fun ModeSmallButton(label: String, color: Color, onClick: () -> Unit) {
     }
 }
 
-/** Écran logo « un jeu GoodBrainRot » (après l'image de fin) : un clic pour passer aux scores. */
+/**
+ * Écran logo « un jeu GoodBrainRot » (après l'image de fin) : la mascotte rebondit en scène devant des
+ * rayons qui tournent, puis un grand bouton mène aux scores (un toucher n'importe où aussi).
+ */
 @Composable
 private fun OutroLogoScreen(onDone: () -> Unit) {
-    val inf = androidx.compose.animation.core.rememberInfiniteTransition(label = "outro")
-    val blink by inf.animateFloat(0.3f, 1f, androidx.compose.animation.core.infiniteRepeatable(
-        androidx.compose.animation.core.tween(700), androidx.compose.animation.core.RepeatMode.Reverse), label = "b")
-    Box(
-        modifier = Modifier.fillMaxSize().background(Color(0xFF07060F)).clickableNoRipple(onDone),
-        contentAlignment = Alignment.Center
+    val clock = rememberFxClock()
+    val mascotIn = rememberEntrance(150, bounce = true)
+    val textIn = rememberEntrance(520)
+    val buttonIn = rememberEntrance(900, bounce = true)
+    androidx.compose.foundation.layout.BoxWithConstraints(
+        modifier = Modifier.fillMaxSize().background(HUD_INK).clickableNoRipple { if (buttonIn.value > 0.6f) onDone() }
+            .drawBehind {
+                val t = clock.floatValue
+                val c = Offset(size.width / 2f, size.height * 0.40f)
+                with(ShmupFx) {
+                    drawSunRays(t, c.x, c.y, hypot(size.width, size.height) * 0.62f, Color(0xFFFF7AB0), (0.20f + 0.05f * sin(t * 1.3f)) * mascotIn.value.coerceIn(0f, 1f), 16, 6f)
+                    drawGlow(c.x, c.y, size.minDimension * 0.55f, 0.30f * mascotIn.value.coerceIn(0f, 1f))
+                    drawRisingSparks(t, Color(0xFFFFD0E4), 0.8f, 18)
+                    drawScanlines(t, 0.08f)
+                }
+            }
     ) {
-        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+        val side = min(maxWidth.value * 0.50f, maxHeight.value * 0.40f)
+        val boxW = maxWidth
+        val boxH = maxHeight
+        Column(
+            modifier = Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing).padding(horizontal = 20.dp),
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            Spacer(Modifier.weight(1f))
             Image(
                 painter = painterResource(R.drawable.cs_mascot),
                 contentDescription = null,
-                modifier = Modifier.fillMaxWidth(0.5f).clip(RoundedCornerShape(24.dp))
+                modifier = Modifier.size(side.dp).graphicsLayer {
+                    val p = mascotIn.value
+                    alpha = (p * 2f).coerceIn(0f, 1f)
+                    val s = (0.3f + 0.7f * p) * (1f + 0.02f * sin(clock.floatValue * 2.2f))
+                    scaleX = s; scaleY = s
+                    rotationZ = (1f - p) * -18f + 2.5f * sin(clock.floatValue * 1.4f)
+                }.clip(RoundedCornerShape(24.dp))
             )
-            Text(stringResource(R.string.shmup_a_game_by), color = Color(0xFF9E8FB0), fontFamily = PixelHud, fontSize = 15.sp,
-                modifier = Modifier.padding(top = 18.dp))
-            Text("GOODBRAINROT", color = Color(0xFFF4AFC9), fontFamily = PixelHud,
-                fontWeight = FontWeight.ExtraBold, fontSize = 24.sp, letterSpacing = 3.sp)
-            Text(stringResource(R.string.shmup_tap_to_continue), color = CYAN.copy(alpha = blink), fontFamily = PixelHud,
-                fontSize = 14.sp, modifier = Modifier.padding(top = 44.dp))
+            Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.riseIn({ textIn.value }, from = 16.dp)) {
+                Text(stringResource(R.string.shmup_a_game_by), color = Color(0xFFCDBFDB), fontFamily = PixelHud, fontSize = dpText(15f),
+                    modifier = Modifier.padding(top = 14.dp))
+                HudText("GOODBRAINROT", dpText(min(28f, (boxW.value - 60f) / (12f * 0.74f))), Color.White, Color(0xFFF48FB8), spacing = dpText(2f))
+            }
+            Spacer(Modifier.weight(1f))
+            ArcadeButton(stringResource(R.string.shmup_continue), primary = true, icon = ArcIcon.NEXT, clock = clock,
+                modifier = Modifier.width(300.dp.coerceAtMost(boxW - 40.dp)).riseIn({ buttonIn.value }), enabled = { buttonIn.value > 0.6f }, onClick = onDone)
+            Spacer(Modifier.height(if (boxH < 420.dp) 12.dp else 26.dp))
         }
     }
 }
 
-/** Écran de félicitations de fin de niveau : mise en page soignée + vaisseau pixel-art détaillé. */
+/**
+ * Fin du jeu (tous les niveaux terminés, ou le vrai boss final battu) : l'illustration de victoire occupe
+ * tout l'écran sous des rayons de soleil qui tournent, des feux d'artifice et des confettis ; le titre
+ * s'écrase, le vaisseau du joueur parade, le score défile jusqu'à sa valeur et le bouton arrive.
+ * En paysage : l'illustration à gauche, le texte à droite.
+ */
 @Composable
-private fun CongratsOverlay(score: Int, scored: Boolean, ship: ShShip, logo: ImageBitmap?, trueEnd: Boolean, onContinue: () -> Unit) {
-    val heroImg = if (ship != ShShip.BRAINROT) ImageBitmap.imageResource(playerDrawableRes(ship)) else null
-    Box(
-        modifier = Modifier.fillMaxSize().background(Color(0xFF07060F)),
-        contentAlignment = Alignment.Center
+private fun CongratsOverlay(score: Int, scored: Boolean, shipImg: ImageBitmap, trueEnd: Boolean, onContinue: () -> Unit) {
+    val art = ImageBitmap.imageResource(R.drawable.cs_victory)
+    // version floutée (fond du paysage) : réduite par paliers jusqu'à quelques pixels, puis étirée au dessin
+    val blurred = remember(art) {
+        var b = art.asAndroidBitmap()
+        for (k in 0 until 3) b = android.graphics.Bitmap.createScaledBitmap(b, max(1, b.width / 4), max(1, b.height / 4), true)
+        b.asImageBitmap()
+    }
+    val clock = rememberFxClock()
+    val scene = rememberEntrance(0, 1100)
+    val slam = remember { androidx.compose.animation.core.Animatable(0f) }
+    val impact = remember { androidx.compose.animation.core.Animatable(0f) }
+    val roll = remember { androidx.compose.animation.core.Animatable(0f) }      // tonneau du vaisseau à l'impact
+    LaunchedEffect(Unit) {
+        kotlinx.coroutines.delay(520)
+        slam.animateTo(1f, androidx.compose.animation.core.tween(220, easing = androidx.compose.animation.core.FastOutLinearInEasing))
+        Haptics.heavy()
+        launch { roll.snapTo(1f); roll.animateTo(0f, androidx.compose.animation.core.tween(800, easing = androidx.compose.animation.core.LinearEasing)) }
+        impact.snapTo(1f)
+        impact.animateTo(0f, androidx.compose.animation.core.tween(750, easing = androidx.compose.animation.core.LinearOutSlowInEasing))
+    }
+    val subIn = rememberEntrance(980)
+    val heroIn = rememberEntrance(1300)
+    val buttonIn = rememberEntrance(2100, bounce = true)
+    val count = remember { androidx.compose.animation.core.Animatable(0f) }
+    val pop = remember { androidx.compose.animation.core.Animatable(0f) }
+    LaunchedEffect(score, scored) {
+        if (!scored || score <= 0) return@LaunchedEffect
+        kotlinx.coroutines.delay(1450)
+        val ticks = launch { while (true) { SoundEngine.playTick(); kotlinx.coroutines.delay(85) } }
+        count.animateTo(score.toFloat(), androidx.compose.animation.core.tween(1300, easing = androidx.compose.animation.core.FastOutSlowInEasing))
+        ticks.cancel()
+        SoundEngine.playCoin(3)
+        pop.snapTo(1f)
+        pop.animateTo(0f, androidx.compose.animation.core.tween(450))
+    }
+    androidx.compose.foundation.layout.BoxWithConstraints(
+        // (le fond capte les touchers : rien ne traverse vers le jeu resté dessous)
+        modifier = Modifier.fillMaxSize().background(HUD_INK).clickableNoRipple { }
     ) {
-        // Illustration de victoire (lever de soleil doré) derrière la carte
-        Image(
-            painter = painterResource(R.drawable.cs_victory),
-            contentDescription = null,
-            contentScale = ContentScale.Crop,
-            modifier = Modifier.fillMaxSize()
-        )
-        Box(modifier = Modifier.fillMaxSize().background(Color(0x7A07060F)))
-        Column(
-            modifier = Modifier
-                .padding(28.dp)
-                .clip(RoundedCornerShape(22.dp))
-                .background(Color(0x14FFFFFF))
-                .border(2.dp, GOLD.copy(alpha = 0.6f), RoundedCornerShape(22.dp))
-                .padding(vertical = 28.dp, horizontal = 24.dp),
-            horizontalAlignment = Alignment.CenterHorizontally
-        ) {
-            Text(if (trueEnd) "✦ TRUE END ✦" else "★ ${stringResource(R.string.shmup_congrats)} ★", color = GOLD, fontFamily = PixelHud,
-                fontWeight = FontWeight.ExtraBold, fontSize = if (trueEnd) 32.sp else 30.sp, textAlign = TextAlign.Center)
-            Text(if (trueEnd) stringResource(R.string.shmup_true_end_sub) else stringResource(R.string.shmup_all_cleared),
-                color = CYAN, fontFamily = PixelHud,
-                fontSize = 14.sp, textAlign = TextAlign.Center, modifier = Modifier.padding(top = 6.dp, bottom = 18.dp))
-
-            // Vaisseau pixel-art détaillé (héros), sur un panneau sombre
-            Box(
-                modifier = Modifier
-                    .size(220.dp)
-                    .clip(RoundedCornerShape(18.dp))
-                    .background(Brush.radialGradient(listOf(Color(0xFF241033), Color(0xFF0B0616))))
-                    .border(1.dp, ship.accent.copy(alpha = 0.5f), RoundedCornerShape(18.dp))
-            ) {
-                Canvas(modifier = Modifier.fillMaxSize()) {
-                    val pixel = size.minDimension / 22f
-                    val cx = size.width / 2f
-                    val cy = size.height * 0.46f
-                    if (ship == ShShip.BRAINROT && logo != null) {
-                        val s = pixel * 20f
-                        drawImage(
-                            image = logo,
-                            srcOffset = IntOffset.Zero,
-                            srcSize = IntSize(logo.width, logo.height),
-                            dstOffset = IntOffset((cx - s / 2f).toInt(), (cy - s / 2f).toInt()),
-                            dstSize = IntSize(s.toInt(), s.toInt())
-                        )
-                    } else if (heroImg != null) {
-                        drawSpriteImg(heroImg, cx, cy, size.minDimension * 0.7f, false, null, false)
+        val wide = maxWidth > maxHeight
+        val screenH = maxHeight
+        val screenW = maxWidth
+        val shake = with(androidx.compose.ui.platform.LocalDensity.current) { 5.dp.toPx() }
+        Box(modifier = Modifier.fillMaxSize().graphicsLayer {
+            val k = impact.value
+            translationX = sin(k * 43f) * k * shake
+            translationY = sin(k * 31f + 1f) * k * shake * 0.7f
+            scaleX = 1.035f; scaleY = 1.035f
+        }.drawWithCache {
+            val w = size.width
+            val h = size.height
+            val top = Brush.verticalGradient(0f to HUD_INK.copy(alpha = 0.72f), 0.6f to HUD_INK.copy(alpha = 0.30f), 1f to Color.Transparent, startY = 0f, endY = h * 0.30f)
+            val bottom = Brush.verticalGradient(0f to Color.Transparent, 0.40f to HUD_INK.copy(alpha = 0.60f), 0.75f to HUD_INK.copy(alpha = 0.90f), 1f to HUD_INK,
+                startY = h * 0.56f, endY = h)
+            val right = Brush.horizontalGradient(0f to Color.Transparent, 0.45f to HUD_INK.copy(alpha = 0.66f), 1f to HUD_INK.copy(alpha = 0.88f), startX = w * 0.44f, endX = w * 0.80f)
+            val fade = Brush.horizontalGradient(0f to Color.Transparent, 0.20f to Color.Black, 0.80f to Color.Black, 1f to Color.Transparent, startX = 0f, endX = 1f)
+            val corners = Brush.radialGradient(0.55f to Color.Transparent, 1f to Color(0x66000000), center = Offset(w / 2f, h / 2f), radius = hypot(w, h) / 2f)
+            val layerPaint = androidx.compose.ui.graphics.Paint()
+            onDrawBehind {
+                val t = clock.floatValue
+                val settle = scene.value
+                val zoom = 1.05f + 0.14f * (1f - settle) + 0.014f * sin(t * 0.29f)
+                // le soleil de l'illustration, d'où partent les rayons
+                var sx = w * 0.5f
+                var sy = h * 0.10f
+                var unit = w
+                if (wide) {
+                    // paysage : l'illustration (verticale) entière et nette à gauche, sur la même image floutée
+                    drawArtCover(blurred, 1.1f, 0.5f, 0.4f, 0.30f, 0.5f)
+                    drawRect(HUD_INK.copy(alpha = 0.40f))
+                    val s = h / (art.height * 0.62f) * (zoom / 1.05f)
+                    val iw = art.width * s
+                    val ih = art.height * s
+                    val left = w * 0.27f - iw * 0.5f
+                    val topY = (h * 0.5f - 0.36f * ih).coerceIn(h - ih, 0f)
+                    drawContext.canvas.saveLayer(androidx.compose.ui.geometry.Rect(left, 0f, left + iw, h), layerPaint)
+                    translate(left, topY) {
+                        scale(s, s, pivot = Offset.Zero) {
+                            drawImage(art, IntOffset.Zero, IntSize(art.width, art.height), IntOffset.Zero, IntSize(art.width, art.height),
+                                filterQuality = FilterQuality.Medium)
+                        }
+                    }
+                    translate(left, 0f) { scale(iw, 1f, pivot = Offset.Zero) { drawRect(fade, Offset.Zero, Size(1f, h), blendMode = BlendMode.DstIn) } }
+                    drawContext.canvas.restore()
+                    sx = left + iw * 0.5f; sy = topY + ih * 0.10f; unit = iw
+                } else {
+                    val f = drawArtCover(art, zoom, 0.5f, 0.42f, 0.5f, 0.42f, driftX = sin(t * 0.21f) * w * 0.004f)
+                    sx = f.x(0.5f); sy = f.y(0.10f); unit = f.w
+                }
+                with(ShmupFx) {
+                    drawSunRays(t, sx, sy, unit * 2.3f, Color(0xFFFFE9A0), (0.16f + 0.05f * sin(t * 1.2f)) * settle, 16, 5f)
+                    drawGlow(sx, sy, unit * (0.62f + 0.03f * sin(t * 1.9f)), 0.30f * settle)
+                }
+                if (wide) drawRect(right, Offset(w * 0.44f, 0f), Size(w * 0.56f, h))
+                else {
+                    drawRect(top, Offset.Zero, Size(w, h * 0.30f))
+                    drawRect(bottom, Offset(0f, h * 0.56f), Size(w, h * 0.44f))
+                }
+                with(ShmupFx) {
+                    drawFireworks(t, if (trueEnd) 8 else 6, h * 0.02f, h * (if (wide) 0.55f else 0.36f), settle)
+                    drawConfetti(t, settle, if (trueEnd) 70 else 46)
+                    drawScanlines(t, 0.07f)
+                }
+                drawRect(corners)
+                // révélation : on sort de l'éclat de la victoire
+                val k = 1f - settle
+                if (k > 0.004f) drawRect(Color(0xFFFFF6D8).copy(alpha = (0.90f * k * k).coerceIn(0f, 1f)))
+            }
+        }) {}
+        val colW = if (wide) 320.dp else (screenW - 36.dp).coerceAtMost(420.dp)
+        val titleText = if (trueEnd) "TRUE END" else stringResource(R.string.shmup_congrats)
+        val title: @Composable () -> Unit = {
+            ImpactTitle(titleText, colW, if (wide) 40f else 50f, { slam.value }, { impact.value }, clock,
+                top = Color.White, bottom = Color(0xFFFFC21A), glow = Color(0xFFFFB02E), glowGain = 1.1f)
+            androidx.compose.foundation.text.BasicText(
+                text = if (trueEnd) stringResource(R.string.shmup_true_end_sub) else stringResource(R.string.shmup_all_cleared),
+                maxLines = 2, modifier = Modifier.width(colW).padding(top = 4.dp).riseIn({ subIn.value }, from = 14.dp),
+                style = androidx.compose.ui.text.TextStyle(color = CYAN_HOT, fontFamily = PixelHud, fontSize = dpText(if (wide) 13f else 15f),
+                    letterSpacing = dpText(1.2f), textAlign = TextAlign.Center,
+                    shadow = androidx.compose.ui.graphics.Shadow(Color(0xF2000000), Offset(0f, 2f), 6f)))
+        }
+        val bottomBlock: @Composable () -> Unit = {
+            Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.riseIn({ heroIn.value }, from = 18.dp)) {
+                if (scored) {
+                    RuledLabel("SCORE", Color(0xFFFFF3A0), 12f)
+                    val heroSize = min(if (wide) 38f else 46f, (colW.value - 16f) / (7f * 0.66f))
+                    Box(modifier = Modifier.graphicsLayer { val s = 1f + 0.12f * pop.value; scaleX = s; scaleY = s }) {
+                        ScoreDigits(if (count.value >= score) score else count.value.toInt(), heroSize, Color(0xFFFFFBD6), Color(0xFFFFB81A), big = true)
                     }
                 }
+                androidx.compose.foundation.text.BasicText(
+                    text = stringResource(R.string.shmup_thanks), maxLines = 2,
+                    modifier = Modifier.width(colW).padding(top = 4.dp),
+                    style = androidx.compose.ui.text.TextStyle(color = Color(0xFFF1E6FF), fontFamily = PixelHud, fontSize = dpText(13f),
+                        textAlign = TextAlign.Center, shadow = androidx.compose.ui.graphics.Shadow(Color(0xF2000000), Offset(0f, 2f), 6f)))
             }
-
-            if (scored) {
-                Text("SCORE  ${"%07d".format(score)}", color = Color.White, fontFamily = PixelHud,
-                    fontWeight = FontWeight.Bold, fontSize = 20.sp, modifier = Modifier.padding(top = 18.dp))
+            Spacer(Modifier.height(if (wide) 10.dp else 16.dp))
+            ArcadeButton(stringResource(R.string.shmup_continue), primary = true, icon = ArcIcon.NEXT, clock = clock,
+                modifier = Modifier.width(colW.coerceAtMost(330.dp)).riseIn({ buttonIn.value }), enabled = { buttonIn.value > 0.6f }, onClick = onContinue)
+        }
+        val safe = Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing)
+        if (wide) {
+            Row(modifier = safe.padding(end = 30.dp), horizontalArrangement = Arrangement.End) {
+                Column(
+                    modifier = Modifier.width(colW).fillMaxHeight(),
+                    verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally
+                ) {
+                    title()
+                    Spacer(Modifier.height(12.dp))
+                    bottomBlock()
+                }
             }
-            Text(stringResource(R.string.shmup_thanks), color = Color(0xFFB8A8D0),
-                fontFamily = PixelHud, fontSize = 12.sp, textAlign = TextAlign.Center,
-                modifier = Modifier.padding(top = 6.dp))
-
-            Box(modifier = Modifier.padding(top = 22.dp)) {
-                ModeSmallButton(stringResource(R.string.shmup_continue), GREEN, onContinue)
+        } else {
+            Column(modifier = safe.padding(horizontal = 18.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                Spacer(Modifier.height(screenH * 0.05f))
+                title()
+                // le vaisseau du joueur parade dans la place laissée libre, devant l'illustration
+                Canvas(modifier = Modifier.weight(1f).fillMaxWidth().graphicsLayer { alpha = (scene.value * 1.5f).coerceIn(0f, 1f) }) {
+                    val px = min(size.height * 0.5f, 104.dp.toPx())
+                    if (px > 30.dp.toPx()) drawParadeShip(shipImg, clock.floatValue, roll.value, px)
+                }
+                bottomBlock()
+                Spacer(Modifier.height(24.dp))
             }
         }
     }

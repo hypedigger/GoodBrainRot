@@ -75,4 +75,6 @@
     <string name="shmup_all_cleared">TODOS LOS NIVELES SUPERADOS</string>
     <string name="shmup_true_end_sub">HAS VENCIDO AL VERDADERO JEFE FINAL</string>
     <string name="shmup_thanks">¡Gracias por jugar a Crimson Sky!</string>
+    <!-- Mot gentil des écrans de fin (partie hors tableau, GAME OVER) -->
+    <string name="shmup_nice_try">¡BUEN VUELO, PILOTO!</string>
 </resources>

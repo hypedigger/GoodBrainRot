@@ -379,4 +379,196 @@ internal object ShmupFx {
                 blendMode = BlendMode.Plus)
         }
     }
+
+    // ------------------------------------------------------------------------------------------------
+    // Écrans de résultat (récap de stage, tableau des scores, fin du jeu). Même règle : tout est une
+    // fonction périodique de [t], dessinée sans rien créer à chaque image (motifs et tracés gardés ici).
+    // ------------------------------------------------------------------------------------------------
+
+    private val FW_COLORS = arrayOf(
+        Color(0xFFFFE94A), Color(0xFFFF5DA2), Color(0xFF6CE8FF), Color(0xFFFF8A3D), Color(0xFF6BFF8F), Color(0xFFFFFFFF)
+    )
+    private val CONFETTI = arrayOf(
+        Color(0xFFFFD43A), Color(0xFFFF5A7A), Color(0xFF6CE8FF), Color(0xFFFFFFFF), Color(0xFFFF9A1A), Color(0xFFB46BFF)
+    )
+
+    /** Lueur ronde et douce (additive). [warm] : cœur de flamme orangé plutôt que blanc. */
+    fun DrawScope.drawGlow(x: Float, y: Float, r: Float, alpha: Float, warm: Boolean = false) {
+        if (warm) stamp(fire, x, y, r, r, alpha, additive = false) else stamp(core, x, y, r, r, alpha, additive = true)
+    }
+
+    private var scanBrush: androidx.compose.ui.graphics.ShaderBrush? = null
+    private var scanStep = 0
+
+    /**
+     * Balayage d'écran cathodique : une ligne sombre toutes les trois lignes (motif cuit une fois puis répété
+     * en tuile), et une bande pâle qui descend lentement.
+     */
+    fun DrawScope.drawScanlines(t: Float, alpha: Float) {
+        if (alpha <= 0.004f) return
+        val step = (3f * density).roundToInt().coerceAtLeast(3)
+        if (scanBrush == null || scanStep != step) {
+            val bmp = Bitmap.createBitmap(1, step, Bitmap.Config.ARGB_8888)
+            for (y in 0 until step) bmp.setPixel(0, y, if (y < (step + 1) / 3) 0xFF000000.toInt() else 0)
+            scanBrush = androidx.compose.ui.graphics.ShaderBrush(androidx.compose.ui.graphics.ImageShader(
+                bmp.asImageBitmap(), androidx.compose.ui.graphics.TileMode.Repeated, androidx.compose.ui.graphics.TileMode.Repeated))
+            scanStep = step
+        }
+        drawRect(scanBrush!!, alpha = alpha.coerceIn(0f, 1f))
+        val y = frac(t / 7f) * size.height * 1.4f - size.height * 0.2f
+        stamp(core, size.width / 2f, y, size.width, size.height * 0.07f, alpha * 0.22f, additive = true)
+    }
+
+    /**
+     * Feux d'artifice sans fin entre les hauteurs [top] et [bottom] : chaque fusée monte, éclate en deux
+     * couronnes qui retombent en s'éteignant, puis repart ailleurs avec une autre couleur. [pixel] > 0 :
+     * étincelles carrées calées sur une grille (décors en pixel art) ; sinon traits lumineux.
+     */
+    fun DrawScope.drawFireworks(t: Float, count: Int, top: Float, bottom: Float, gain: Float, pixel: Float = 0f) {
+        if (gain <= 0.01f) return
+        val w = size.width
+        val unit = size.minDimension
+        for (i in 0 until count) {
+            val period = 2.3f + 1.5f * hash(i * 3.7f + 1f)
+            val turn = t / period + hash(i * 9.1f + 2f)
+            val k = kotlin.math.floor(turn)
+            val q = turn - k
+            val cx = w * (0.10f + 0.80f * hash(i * 5.3f + k * 7.7f))
+            val cy = top + (bottom - top) * hash(i * 2.9f + k * 4.3f)
+            val col = FW_COLORS[(hash(i * 1.3f + k * 2.1f) * FW_COLORS.size).toInt().coerceIn(0, FW_COLORS.size - 1)]
+            val rad = unit * (0.13f + 0.11f * hash(i + k * 1.7f))
+            if (q < 0.15f) {
+                // la fusée monte : un trait qui raccourcit
+                val p = q / 0.15f
+                val y = cy + rad * 2.4f * (1f - p) * (1f - p)
+                if (pixel > 0f) {
+                    for (s in 0..3) drawRect(col.copy(alpha = gain * (1f - s * 0.24f)),
+                        Offset(kotlin.math.floor(cx / pixel) * pixel, kotlin.math.floor((y + s * pixel * 1.4f) / pixel) * pixel), androidx.compose.ui.geometry.Size(pixel, pixel))
+                } else drawLine(col.copy(alpha = gain * 0.9f), Offset(cx, y), Offset(cx, y + rad * 0.45f * (1f - p) + 2f),
+                    strokeWidth = 1.6f * density, cap = StrokeCap.Round, blendMode = BlendMode.Plus)
+                continue
+            }
+            val p = (q - 0.15f) / 0.85f
+            val e = 1f - (1f - p) * (1f - p) * (1f - p)
+            val fade = (1f - p) * (1f - p)
+            val drop = rad * 0.42f * p * p
+            stamp(core, cx, cy, rad * (0.5f + 0.9f * e), rad * (0.5f + 0.9f * e), fade * 0.55f * gain, additive = true)
+            if (p < 0.12f) stamp(flash, cx, cy, rad * 0.7f, rad * 0.7f, (1f - p / 0.12f) * 0.9f * gain, additive = true)
+            val rot = hash(i * 0.7f + k) * 6.2832f
+            val n = 16
+            for (j in 0 until n) {
+                val a = rot + j * 6.2832f / n
+                val ca = cos(a)
+                val sa = sin(a)
+                // scintillement : chaque étincelle clignote à son rythme en fin de course
+                val tw = if (p > 0.45f) 0.55f + 0.45f * sin(t * 23f + j * 1.9f + i) else 1f
+                for (ringI in 0..1) {
+                    val rr = rad * e * (if (ringI == 0) 1f else 0.56f)
+                    val x = cx + ca * rr
+                    val y = cy + sa * rr + drop
+                    val c = (if (ringI == 0) col else lerp(col, Color.White, 0.6f)).copy(alpha = (fade * tw * gain).coerceIn(0f, 1f))
+                    if (pixel > 0f) {
+                        val sz = if (ringI == 0 && p < 0.5f) pixel * 2f else pixel
+                        drawRect(c, Offset(kotlin.math.floor(x / pixel) * pixel, kotlin.math.floor(y / pixel) * pixel), androidx.compose.ui.geometry.Size(sz, sz))
+                    } else {
+                        val tail = rad * 0.20f * (1f - p)
+                        drawLine(c, Offset(x - ca * tail, y - sa * tail), Offset(x, y), strokeWidth = (if (ringI == 0) 3.2f else 2.2f) * density,
+                            cap = StrokeCap.Round, blendMode = BlendMode.Plus)
+                    }
+                }
+            }
+        }
+    }
+
+    private val rayPath = androidx.compose.ui.graphics.Path()
+    private var rayBrush: Brush? = null
+    private var rayKey = 0L
+
+    /**
+     * Rayons de soleil qui tournent lentement autour de ([cx], [cy]) et s'éteignent vers [radius] : des
+     * coins de lumière additive, un sur deux plus pâle.
+     */
+    fun DrawScope.drawSunRays(t: Float, cx: Float, cy: Float, radius: Float, color: Color, alpha: Float, count: Int = 12, speed: Float = 4f) {
+        if (alpha <= 0.01f || radius <= 1f) return
+        val key = (cx.toInt().toLong() shl 42) xor (cy.toInt().toLong() shl 21) xor radius.toInt().toLong() xor (color.toArgb().toLong() shl 8)
+        if (rayBrush == null || rayKey != key) {
+            rayBrush = Brush.radialGradient(0f to color, 0.35f to color.copy(alpha = 0.55f), 1f to Color.Transparent, center = Offset(cx, cy), radius = radius)
+            rayKey = key
+        }
+        val c = Offset(cx, cy)
+        val half = PI.toFloat() / count * 0.46f
+        rotate(t * speed, pivot = c) {
+            for (i in 0 until count) {
+                val a = i * 6.2832f / count
+                rayPath.rewind()
+                rayPath.moveTo(cx, cy)
+                rayPath.lineTo(cx + cos(a - half) * radius, cy + sin(a - half) * radius)
+                rayPath.lineTo(cx + cos(a + half) * radius, cy + sin(a + half) * radius)
+                rayPath.close()
+                drawPath(rayPath, rayBrush!!, alpha = (alpha * (if (i % 2 == 0) 1f else 0.55f)).coerceIn(0f, 1f), blendMode = BlendMode.Plus)
+            }
+        }
+    }
+
+    /** Pluie de confettis : chacun tombe en se dandinant et en tournant sur lui-même, sans fin. */
+    fun DrawScope.drawConfetti(t: Float, alpha: Float, count: Int = 46) {
+        if (alpha <= 0.01f) return
+        val w = size.width
+        val h = size.height
+        val unit = 3.2f * density
+        for (i in 0 until count) {
+            val a = hash(i * 1.91f + 3f)
+            val b = hash(i * 4.33f + 8f)
+            val c = hash(i * 6.17f + 5f)
+            val q = frac(t / (3.4f + 3.2f * a) + b)
+            val x = w * (c * 1.1f - 0.05f) + sin(t * (1.1f + a) + i) * w * 0.035f
+            val y = -h * 0.06f + q * h * 1.12f
+            val flip = cos(t * (4f + 5f * b) + i * 1.3f)
+            val col = CONFETTI[i % CONFETTI.size]
+            val sw = unit * (1.2f + 1.3f * a)
+            val sh = unit * (0.7f + 0.8f * b) * abs(flip).coerceAtLeast(0.12f)
+            rotate(t * (60f + 90f * c) + i * 40f, pivot = Offset(x, y)) {
+                drawRect((if (flip < 0f) lerp(col, Color.Black, 0.28f) else col).copy(alpha = alpha.coerceIn(0f, 1f)),
+                    Offset(x - sw / 2f, y - sh / 2f), androidx.compose.ui.geometry.Size(sw, sh))
+            }
+        }
+    }
+
+    /** Braises dorées qui montent sur tout l'écran (fond du tableau des scores). */
+    fun DrawScope.drawRisingSparks(t: Float, color: Color, alpha: Float, count: Int = 26) {
+        if (alpha <= 0.01f) return
+        val w = size.width
+        val h = size.height
+        for (i in 0 until count) {
+            val a = hash(i * 1.37f + 11f)
+            val b = hash(i * 2.91f + 13f)
+            val c = hash(i * 5.13f + 17f)
+            val q = frac(t / (4.5f + 5f * b) + a)
+            val x = w * c + sin(t * 0.9f + i * 2.1f) * w * 0.03f
+            val y = h * (1.05f - 1.15f * q)
+            val life = sin(PI.toFloat() * q) * (0.35f + 0.65f * a) * alpha
+            val r = (1.1f + 1.7f * b) * density
+            stamp(core, x, y, r * 3.2f, r * 3.2f, life * 0.55f, additive = true)
+            drawCircle(color.copy(alpha = life.coerceIn(0f, 1f)), r * 0.7f, Offset(x, y))
+        }
+    }
+
+    /**
+     * Onde de choc d'un tampon qui vient de frapper : [k] va de 1 (impact) à 0. Anneau qui s'élargit,
+     * éclair, et éclats en étoile autour de ([x], [y]).
+     */
+    fun DrawScope.drawStampBurst(x: Float, y: Float, r: Float, color: Color, k: Float) {
+        if (k <= 0.004f) return
+        val p = 1f - k
+        val e = 1f - (1f - p) * (1f - p)
+        stamp(flash, x, y, r * (0.9f + 1.4f * e), r * (0.9f + 1.4f * e), k * k * 0.9f, additive = true)
+        drawShockRing(x, y, r * (0.8f + 1.9f * e), r * 0.07f * k + 1f, color, k)
+        for (j in 0 until 12) {
+            val a = j * 6.2832f / 12f + 0.26f
+            val head = r * (0.9f + 2.1f * e) * (if (j % 2 == 0) 1f else 0.72f)
+            val tail = head - r * 0.5f * k
+            drawLine(lerp(color, Color.White, 0.5f).copy(alpha = k), Offset(x + cos(a) * tail, y + sin(a) * tail),
+                Offset(x + cos(a) * head, y + sin(a) * head), strokeWidth = r * 0.05f + 1f, cap = StrokeCap.Round, blendMode = BlendMode.Plus)
+        }
+    }
 }
