@@ -137,7 +137,7 @@ fun AppNavHost() {
         composable(Routes.HUB_GUESS) { HubScreen(Routes.HUB_GUESS, openActivity, back) }
         composable(Routes.HUB_DEVINE) { HubScreen(Routes.HUB_DEVINE, openActivity, back) }
         composable(Routes.HUB_LISTEN) { HubScreen(Routes.HUB_LISTEN, openActivity, back) }
-        composable(Routes.HUB_GAMES) { HubScreen(Routes.HUB_GAMES, openActivity, back) }
+        composable(Routes.HUB_GAMES) { GamesIslandScreen(openActivity, back) }
         composable(Routes.HUB_CREATE) { HubScreen(Routes.HUB_CREATE, openActivity, back) }
 
         // Musique

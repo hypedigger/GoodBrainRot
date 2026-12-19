@@ -555,4 +555,15 @@
     <string name="support_later">Más tarde</string>
     <string name="support_dont_ask">No volver a preguntar</string>
     <string name="support_no_browser">No se encontró ningún navegador. La página es: ko-fi.com/hypedigger</string>
+
+    <!-- Île aux jeux (menu des jeux) -->
+    <string name="island_title">La isla de los juegos</string>
+    <string name="island_play">Jugar</string>
+    <string name="place_airport">Aeropuerto</string>
+    <string name="place_circuit">Circuito</string>
+    <string name="place_observatory">Observatorio</string>
+    <string name="place_zen_garden">Jardín zen</string>
+    <string name="place_lagoon">Laguna</string>
+    <string name="place_port">Puerto</string>
+    <string name="place_lighthouse">Faro</string>
 </resources>

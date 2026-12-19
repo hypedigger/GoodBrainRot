@@ -555,4 +555,15 @@
     <string name="support_later">Позже</string>
     <string name="support_dont_ask">Больше не спрашивать</string>
     <string name="support_no_browser">Браузер не найден. Страница: ko-fi.com/hypedigger</string>
+
+    <!-- Île aux jeux (menu des jeux) -->
+    <string name="island_title">Остров игр</string>
+    <string name="island_play">Играть</string>
+    <string name="place_airport">Аэропорт</string>
+    <string name="place_circuit">Трасса</string>
+    <string name="place_observatory">Обсерватория</string>
+    <string name="place_zen_garden">Дзен-сад</string>
+    <string name="place_lagoon">Лагуна</string>
+    <string name="place_port">Порт</string>
+    <string name="place_lighthouse">Маяк</string>
 </resources>
