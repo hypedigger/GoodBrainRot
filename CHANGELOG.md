@@ -1,5 +1,8 @@
 # Nouveautés — GoodBrainRot
 
+## 4.51 — 2026-12-19
+- **Vroum : nouvelles acclamations en français et en russe.** « Super ! », « Génial ! », « Bravo ! » sont dits par une voix de présentateur de jeu télé, enjouée mais sans crier. L'anglais, l'italien et l'espagnol gardent la voix d'Android en attendant leur version sans accent.
+
 ## 4.50 — 2026-12-19
 - **L'île aux jeux : un seul toucher suffit.** Toucher un lieu (ou son étiquette) lance directement son jeu, sans passer par le bouton Jouer. La carte du bas rappelle le dernier jeu lancé.
 
