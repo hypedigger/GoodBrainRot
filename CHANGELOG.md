@@ -1,5 +1,10 @@
 # Nouveautés — GoodBrainRot
 
+## 4.39 — 2026-12-19
+- **Nouveau jeu en démo : Turbo Glisse.** Un petit bateau de pêche sur un lagon, qui avance tout seul : on ne tourne qu'en dérapant. Appuyer à gauche ou à droite de l'écran fait un petit saut, le bateau se met de travers et glisse ; plus on tient, plus le turbo se charge (trois niveaux : vert, or, rose), et il part au relâchement. Un circuit d'essai balisé de bouées, avec chrono au tour.
+- **L'eau.** Vagues en temps réel sur lesquelles le bateau tangue, reflets du ciel et du soleil, fond de sable turquoise avec caustiques, écume sur les hauts-fonds, sillage qui persiste et se déchire, gerbes d'embruns en dérapage.
+- **Panneau de réglage** (bouton en haut à droite, provisoire) : trois comportements à comparer — Nerveux, Glissant, Large — et des curseurs pour ajuster le feeling du dérapage.
+
 ## 4.38 — 2026-12-19
 - **Jardinier Zen — tous les sons refaits, avec des variantes.** Chaque son existe maintenant en plusieurs versions tirées au hasard (jamais deux fois la même de suite) : on n'entend plus le même échantillon en boucle. Tranche : coup de lame à chaque geste, branche verte qui craque, fruit juteux, bambou creux, récompense de combo qui grandit de 3 à 8 coupes, hache titan, laser, piqûre d'abeille, gong de fin. Rush et Topiaire : cisailles, pousse fanée, nid de guêpes, arrosage, buisson terminé.
 - **Le « non » est remplacé.** Le bip sec des mauvaises coupes devient un petit « oh-oh » en bois, deux notes qui descendent ; la piqûre et le nid de guêpes ont chacun leur propre son.

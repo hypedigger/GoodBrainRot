@@ -1,0 +1,56 @@
+package com.goodbrainrot.app.ui.boat
+
+/**
+ * PROVISOIRE — réglages de la démo de dérapage (outil de test, à retirer quand le feeling sera choisi).
+ * Tout est lu à chaque image par la simulation : un curseur déplacé s'applique tout de suite.
+ */
+internal object BoatTuning {
+    @Volatile var hopH = 0.50f        // hauteur du petit saut (m)
+    @Volatile var hopT = 0.26f        // durée du saut (s)
+    @Volatile var slewDeg = 34f       // angle de travers pendant la glissade (degrés)
+    @Volatile var radius = 21f        // rayon du virage au début de la glissade (m)
+    @Volatile var tighten = 0.30f     // resserrement du rayon par seconde d'appui (0 = rayon fixe)
+    @Volatile var slide = 0.35f       // glisse latérale : retard de la trajectoire sur le cap (0 = sur des rails)
+    @Volatile var levelT = 0.70f      // durée d'un palier de turbo (s)
+    @Volatile var boostK = 0.50f      // force du turbo (part de la vitesse de croisière)
+    @Volatile var boostT = 1.30f      // durée du turbo (s)
+    @Volatile var assist = 0.45f      // aide d'alignement sur le chenal quand on n'appuie sur rien (0..1)
+    @Volatile var cruise = 22f        // vitesse de croisière (m/s)
+    /** Échelle de rendu imposée (en dessous de 0,45 : automatique). */
+    @Volatile var renderScale = 0f
+    /** Pilote automatique (pour regarder la mécanique sans toucher l'écran). */
+    @Volatile var autopilot = false
+    /** Préréglage en cours (-1 : valeurs modifiées à la main). */
+    @Volatile var preset = 0
+
+    /** [handling] : faux pour un curseur qui ne touche pas à la conduite (il ne « modifie » pas le préréglage). */
+    class Slider(val label: String, val unit: String, val min: Float, val max: Float, val get: () -> Float, val set: (Float) -> Unit, val handling: Boolean = true)
+
+    val SLIDERS = listOf(
+        Slider("Hauteur du saut", "m", 0f, 1.2f, { hopH }, { hopH = it }),
+        Slider("Durée du saut", "s", 0.10f, 0.50f, { hopT }, { hopT = it }),
+        Slider("Angle de travers", "°", 0f, 60f, { slewDeg }, { slewDeg = it }),
+        Slider("Rayon du virage", "m", 10f, 45f, { radius }, { radius = it }),
+        Slider("Resserrement (0 = rayon fixe)", "/s", 0f, 1.2f, { tighten }, { tighten = it }),
+        Slider("Glisse latérale", "", 0f, 1f, { slide }, { slide = it }),
+        Slider("Durée d'un palier de turbo", "s", 0.30f, 1.50f, { levelT }, { levelT = it }),
+        Slider("Force du turbo", "", 0f, 1f, { boostK }, { boostK = it }),
+        Slider("Durée du turbo", "s", 0.4f, 3f, { boostT }, { boostT = it }),
+        Slider("Aide d'alignement", "", 0f, 1f, { assist }, { assist = it }),
+        Slider("Vitesse de croisière", "m/s", 12f, 32f, { cruise }, { cruise = it }),
+        Slider("Finesse du rendu (0 = auto)", "", 0f, 1f, { renderScale }, { renderScale = it }, handling = false)
+    )
+
+    val PRESET_NAMES = listOf("Nerveux", "Glissant", "Large")
+
+    init { apply(0) }
+
+    fun apply(i: Int) {
+        preset = i
+        when (i) {
+            0 -> { hopH = 0.42f; hopT = 0.20f; slewDeg = 26f; radius = 16f; tighten = 0.12f; slide = 0.12f; levelT = 0.55f; boostK = 0.45f; boostT = 1.10f; assist = 0.50f; cruise = 22f }
+            1 -> { hopH = 0.55f; hopT = 0.28f; slewDeg = 44f; radius = 21f; tighten = 0.30f; slide = 0.70f; levelT = 0.75f; boostK = 0.55f; boostT = 1.40f; assist = 0.40f; cruise = 22f }
+            else -> { hopH = 0.50f; hopT = 0.26f; slewDeg = 34f; radius = 30f; tighten = 0.65f; slide = 0.35f; levelT = 0.90f; boostK = 0.50f; boostT = 1.60f; assist = 0.60f; cruise = 22f }
+        }
+    }
+}

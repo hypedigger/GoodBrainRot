@@ -1,0 +1,640 @@
+package com.goodbrainrot.app.ui.boat
+
+import android.content.Context
+import android.opengl.GLES20
+import android.opengl.GLSurfaceView
+import android.opengl.Matrix
+import android.util.Log
+import java.nio.ByteBuffer
+import java.nio.ByteOrder
+import java.nio.FloatBuffer
+import java.nio.ShortBuffer
+import javax.microedition.khronos.egl.EGLConfig
+import javax.microedition.khronos.opengles.GL10
+import kotlin.math.PI
+import kotlin.math.cos
+import kotlin.math.exp
+import kotlin.math.floor
+import kotlin.math.max
+import kotlin.math.min
+import kotlin.math.pow
+import kotlin.math.sin
+import kotlin.math.sqrt
+import kotlin.math.tan
+
+// ===========================================================================
+// « Turbo Glisse » (démo) — rendu OpenGL ES 2.0.
+//
+// Une image :
+//   1) la carte d'écume (512², 128 m autour du bateau) : l'ancienne est recopiée décalée, étalée et
+//      atténuée, puis on y dépose l'écume fraîche (sillage, gerbes, anneaux de retombée) ;
+//   2) la scène dans une texture (échelle réglée selon l'appareil, tampon de profondeur 24 bits si possible) :
+//      îles et décor, bateau, eau, ciel au fond, puis les gouttes ;
+//   3) la recopie à l'écran, avec les filets de vitesse du turbo et l'éclair de palier.
+// Aucune allocation par image. Si un shader ou un tampon est refusé, [failed] passe à vrai.
+// ===========================================================================
+internal class BoatGlView(ctx: Context, val renderer: BoatRenderer) : GLSurfaceView(ctx) {
+    init {
+        setEGLContextClientVersion(2)
+        setEGLConfigChooser(8, 8, 8, 8, 16, 0)   // même configuration que les autres jeux GL de l'appli
+        setPreserveEGLContextOnPause(true)
+        setRenderer(renderer)
+        renderMode = RENDERMODE_CONTINUOUSLY
+    }
+}
+
+internal class BoatRenderer(private val world: BoatWorld) : GLSurfaceView.Renderer {
+    @Volatile var failed = false
+        private set
+    /** Échelle de rendu en cours (affichée dans le panneau de test). */
+    @Volatile var scale = 1f
+        private set
+    /** Temps de calcul mesuré d'une image (processeur + carte graphique), affiché dans le panneau de test. */
+    @Volatile var workMs = 0f
+        private set
+    /** Décalage de l'image (en demi-écrans) : garde le bateau visible quand le panneau de test est ouvert. */
+    @Volatile var shiftX = 0f
+    @Volatile var shiftY = 0f
+    private var curSx = 0f; private var curSy = 0f
+
+    companion object {
+        const val TAG = "BoatGl"
+        const val RINGS = 120
+        const val SEGS = 108
+        const val FOAM_N = 512
+        const val FOAM_SIZE = 128f
+        const val NEAR = 0.6f
+        const val FAR = 1500f
+        const val DET_N = 256
+        const val STRIDE = BoatMeshBuilder.STRIDE * 4
+        // géométrie construite une seule fois par processus (elle survit à une perte de contexte GL)
+        val sceneryData: FloatArray by lazy { BoatMeshes.scenery() }
+        val boatData: FloatArray by lazy { BoatMeshes.boat() }
+        val detailPixels: ByteArray by lazy { detailBytes() }
+        val groundPixels: ByteArray by lazy { groundBytes() }
+
+        private fun hash(x: Int, y: Int, s: Int): Float {
+            var h = x * 374761393 + y * 668265263 + s * 1442695041
+            h = (h xor (h ushr 13)) * 1274126177
+            return ((h xor (h ushr 16)) and 0xFFFF) / 65535f
+        }
+
+        /** Bruit de valeur périodique (période [per] cases sur la tuile). */
+        private fun pnoise(u: Float, v: Float, per: Int, seed: Int): Float {
+            val x = u * per; val y = v * per
+            val xi = floor(x).toInt(); val yi = floor(y).toInt()
+            val fx = x - xi; val fy = y - yi
+            val sx = fx * fx * (3f - 2f * fx); val sy = fy * fy * (3f - 2f * fy)
+            val x0 = ((xi % per) + per) % per; val x1 = (x0 + 1) % per; val y0 = ((yi % per) + per) % per; val y1 = (y0 + 1) % per
+            val a = hash(x0, y0, seed); val b = hash(x1, y0, seed); val c = hash(x0, y1, seed); val d = hash(x1, y1, seed)
+            return a + (b - a) * sx + (c - a) * sy + (a - b - c + d) * sx * sy
+        }
+
+        /**
+         * Texture de détail 256², raccordable dans les deux sens. R, V : pente des vaguelettes (somme de
+         * sinusoïdes à fréquences entières). B : bruit en nuages (écume, nuages, filets de vitesse).
+         * A : toile de caustiques (frontières de cellules de Worley).
+         */
+        private fun detailBytes(): ByteArray {
+            val n = DET_N
+            val rnd = java.util.Random(91)
+            val nc = 30
+            val fx = IntArray(nc); val fy = IntArray(nc); val am = FloatArray(nc); val ph = FloatArray(nc)
+            for (i in 0 until nc) {
+                var x: Int; var y: Int
+                do { x = rnd.nextInt(27) - 13; y = rnd.nextInt(27) - 13 } while (x * x + y * y < 4 || x * x + y * y > 180)
+                fx[i] = x; fy[i] = y
+                am[i] = 1f / sqrt((x * x + y * y).toFloat()).pow(1.15f); ph[i] = rnd.nextFloat() * 6.2832f
+            }
+            val gx = FloatArray(n * n); val gy = FloatArray(n * n)
+            var rms = 0f
+            // fréquences entières : chaque sinusoïde se lit dans une table (pas de sinus par pixel)
+            val tab = FloatArray(n) { sin(6.2832f * it / n) }
+            val off = IntArray(nc) { ((ph[it] / 6.2832f) * n).toInt() }
+            for (j in 0 until n) for (i in 0 until n) {
+                var sx = 0f; var sy = 0f
+                for (k in 0 until nc) {
+                    val s = tab[(fx[k] * i + fy[k] * j + off[k]) and (n - 1)] * am[k]
+                    sx -= s * fx[k]; sy -= s * fy[k]
+                }
+                gx[j * n + i] = sx; gy[j * n + i] = sy; rms += sx * sx + sy * sy
+            }
+            rms = sqrt(rms / (2f * n * n))
+            val np = 44
+            val qx = FloatArray(np) { rnd.nextFloat() }; val qy = FloatArray(np) { rnd.nextFloat() }
+            // cellules de Worley : chaque pixel ne regarde que les points des cases voisines
+            val gridN = 8
+            val cellOf = Array(gridN * gridN) { IntArray(np) }; val cellCnt = IntArray(gridN * gridN)
+            for (k in 0 until np) { val c = (qy[k] * gridN).toInt().coerceIn(0, gridN - 1) * gridN + (qx[k] * gridN).toInt().coerceIn(0, gridN - 1); cellOf[c][cellCnt[c]++] = k }
+            val px = ByteArray(n * n * 4)
+            var o = 0
+            for (j in 0 until n) for (i in 0 until n) {
+                val u = i.toFloat() / n; val v = j.toFloat() / n
+                val r = (0.5f + 0.5f * (gx[j * n + i] / (rms * 2.6f)).coerceIn(-1f, 1f))
+                val g = (0.5f + 0.5f * (gy[j * n + i] / (rms * 2.6f)).coerceIn(-1f, 1f))
+                var b = pnoise(u, v, 4, 1) * 0.50f + pnoise(u, v, 8, 2) * 0.26f + pnoise(u, v, 16, 3) * 0.15f + pnoise(u, v, 32, 4) * 0.09f
+                b = ((b - 0.5f) * 1.55f + 0.5f).coerceIn(0f, 1f)
+                var f1 = 9f; var f2 = 9f
+                val ci = (u * gridN).toInt(); val cj = (v * gridN).toInt()
+                for (dj in -2..2) for (di in -2..2) {
+                    val c = ((cj + dj + gridN) % gridN) * gridN + (ci + di + gridN) % gridN
+                    for (t in 0 until cellCnt[c]) {
+                        val k = cellOf[c][t]
+                        var dx = kotlin.math.abs(u - qx[k]); if (dx > 0.5f) dx = 1f - dx
+                        var dy = kotlin.math.abs(v - qy[k]); if (dy > 0.5f) dy = 1f - dy
+                        val d2 = dx * dx + dy * dy
+                        if (d2 < f1) { f2 = f1; f1 = d2 } else if (d2 < f2) f2 = d2
+                    }
+                }
+                val a = exp(-(sqrt(f2) - sqrt(f1)) * 26f)
+                px[o++] = (r * 255f).toInt().toByte(); px[o++] = (g * 255f).toInt().toByte(); px[o++] = (b * 255f).toInt().toByte(); px[o++] = (a * 255f).toInt().toByte()
+            }
+            return px
+        }
+
+        /** Carte du lagon : R = fond entre -2 et +2 m (précis près de la surface), B = profondeur 0..8 m, V = distance au chenal (8..20 m). */
+        private fun groundBytes(): ByteArray {
+            BoatTrack.ensure()
+            val n = BoatTrack.MAP_N
+            val px = ByteArray(n * n * 4)
+            var o = 0
+            for (i in 0 until n * n) {
+                val h = BoatTrack.height[i]
+                val r = (0.5f + h / 4f).coerceIn(0f, 1f)
+                val b = (-h / 8f).coerceIn(0f, 1f)
+                val g = ((BoatTrack.dist[i] - 8f) / 12f).coerceIn(0f, 1f)
+                px[o++] = (r * 255f + 0.5f).toInt().toByte(); px[o++] = (g * 255f + 0.5f).toInt().toByte(); px[o++] = (b * 255f + 0.5f).toInt().toByte(); px[o++] = -1
+            }
+            return px
+        }
+
+        /** Prépare la géométrie sur un fil à part dès l'ouverture de l'écran (le fil de rendu compile les shaders pendant ce temps). */
+        fun prewarm() { Thread({ detailPixels.size; groundPixels.size; sceneryData.size; boatData.size }, "boat-prewarm").apply { priority = Thread.NORM_PRIORITY - 1 }.start() }
+        val SUN = floatArrayOf(0.58f, 0.62f, 0.52f).also { val l = sqrt(it[0] * it[0] + it[1] * it[1] + it[2] * it[2]); it[0] /= l; it[1] /= l; it[2] /= l }
+    }
+
+    private var viewW = 1; private var viewH = 1
+    private var fbW = 1; private var fbH = 1
+    private var sceneFbo = 0; private var sceneTex = 0; private var sceneDepth = 0
+    private val foamFbo = IntArray(2); private val foamTex = IntArray(2)
+    private var foamSrc = 0; private var foamOx = 0f; private var foamOz = 0f; private var foamInit = false
+    private var detailTex = 0; private var groundTex = 0
+    private var waterVbo = 0; private var waterIbo = 0; private var waterCount = 0
+    private var sceneryVbo = 0; private var sceneryCount = 0
+    private var boatVbo = 0; private var boatCount = 0
+    private var quadVbo = 0
+
+    // programmes et emplacements
+    private var pWater = 0; private var wPos = 0; private var wVP = 0; private var wCamXZ = 0; private var wRight = 0; private var wFwd = 0
+    private var wTime = 0; private var wDetail = 0; private var wGround = 0; private var wFoam = 0; private var wCam = 0; private var wSun = 0
+    private var wGMap = 0; private var wFMap = 0; private var wBoat = 0
+    private var pSky = 0; private var sPos = 0; private var sRight = 0; private var sUp = 0; private var sFwd = 0; private var sTan = 0
+    private var sDetail = 0; private var sTime = 0; private var sSun = 0; private var sShift = 0
+    private var pLit = 0; private var lPos = 0; private var lNrm = 0; private var lCol = 0; private var lAnc = 0; private var lVP = 0
+    private var lModel = 0; private var lTime = 0; private var lSun = 0; private var lCam = 0; private var lMat = 0
+    private var pPart = 0; private var ptPos = 0; private var ptSize = 0; private var ptCol = 0; private var ptVP = 0; private var ptPx = 0; private var ptKs = 0; private var ptDetail = 0
+    private var pFade = 0; private var fPos = 0; private var fTex = 0; private var fShift = 0; private var fPar = 0; private var fTexel = 0
+    private var pStamp = 0; private var stPos = 0; private var stUv = 0; private var stPar = 0
+    private var pBlit = 0; private var bPos = 0; private var bTex = 0; private var bDetail = 0; private var bFx = 0; private var bTint = 0; private var bAspect = 0; private var bCenter = 0
+
+    private val proj = FloatArray(16); private val view = FloatArray(16); private val vp = FloatArray(16)
+    private val model = FloatArray(16); private val ident = FloatArray(16).also { Matrix.setIdentityM(it, 0) }
+    private val partBuf: FloatBuffer = ByteBuffer.allocateDirect(BoatWorld.MAXP * 10 * 4).order(ByteOrder.nativeOrder()).asFloatBuffer()
+    private val partArr = FloatArray(BoatWorld.MAXP * 10)
+    private val stampBuf: FloatBuffer = ByteBuffer.allocateDirect(BoatWorld.MAXS * 6 * 6 * 4).order(ByteOrder.nativeOrder()).asFloatBuffer()
+    private val stampArr = FloatArray(BoatWorld.MAXS * 6 * 6)
+
+    private var lastNs = 0L
+    private var frameNo = 0; private var slowN = 0; private var fastN = 0; private var skip = true; private var ups = 0; private var startScale = 1f
+    private var workAcc = 0f; private var workN = 0
+    private var depth24 = false
+
+    // ------------------------------------------------------------------ création
+    override fun onSurfaceCreated(gl: GL10?, config: EGLConfig?) {
+        failed = false; foamInit = false; sceneFbo = 0; lastNs = 0L
+        try {
+            val ext = GLES20.glGetString(GLES20.GL_EXTENSIONS) ?: ""
+            depth24 = ext.contains("GL_OES_depth24")
+            val t0 = System.nanoTime()
+            programs()
+            val t1 = System.nanoTime()
+            detailTex = buildDetail()
+            val t2 = System.nanoTime()
+            groundTex = buildGround()
+            buildWater()
+            val t3 = System.nanoTime()
+            sceneryVbo = staticVbo(sceneryData); sceneryCount = sceneryData.size / BoatMeshBuilder.STRIDE
+            boatVbo = staticVbo(boatData); boatCount = boatData.size / BoatMeshBuilder.STRIDE
+            val t4 = System.nanoTime()
+            Log.i(TAG, "init: shaders ${(t1 - t0) / 1000000} ms, detail ${(t2 - t1) / 1000000} ms, ground+water ${(t3 - t2) / 1000000} ms, meshes ${(t4 - t3) / 1000000} ms ($sceneryCount + $boatCount vertices)")
+            quadVbo = staticVbo(floatArrayOf(-1f, -1f, 1f, -1f, -1f, 1f, 1f, -1f, 1f, 1f, -1f, 1f))
+            buildFoam()
+        } catch (e: Throwable) {
+            Log.e(TAG, "init", e); failed = true
+        }
+    }
+
+    private fun compile(type: Int, src: String): Int {
+        val s = GLES20.glCreateShader(type)
+        GLES20.glShaderSource(s, src); GLES20.glCompileShader(s)
+        val ok = IntArray(1); GLES20.glGetShaderiv(s, GLES20.GL_COMPILE_STATUS, ok, 0)
+        if (ok[0] == 0) { val log = GLES20.glGetShaderInfoLog(s); GLES20.glDeleteShader(s); throw RuntimeException("shader: $log") }
+        return s
+    }
+
+    private fun link(vs: String, fs: String): Int {
+        val p = GLES20.glCreateProgram()
+        GLES20.glAttachShader(p, compile(GLES20.GL_VERTEX_SHADER, vs)); GLES20.glAttachShader(p, compile(GLES20.GL_FRAGMENT_SHADER, fs))
+        GLES20.glLinkProgram(p)
+        val ok = IntArray(1); GLES20.glGetProgramiv(p, GLES20.GL_LINK_STATUS, ok, 0)
+        if (ok[0] == 0) throw RuntimeException("link: " + GLES20.glGetProgramInfoLog(p))
+        return p
+    }
+
+    private fun u(p: Int, n: String) = GLES20.glGetUniformLocation(p, n)
+    private fun a(p: Int, n: String) = GLES20.glGetAttribLocation(p, n)
+
+    private fun programs() {
+        pWater = link(BoatShaders.waterVs(), BoatShaders.WATER_FS)
+        wPos = a(pWater, "aLocal"); wVP = u(pWater, "uVP"); wCamXZ = u(pWater, "uCamXZ"); wRight = u(pWater, "uRight"); wFwd = u(pWater, "uFwd")
+        wTime = u(pWater, "uTime"); wDetail = u(pWater, "uDetail"); wGround = u(pWater, "uGround"); wFoam = u(pWater, "uFoam"); wCam = u(pWater, "uCam")
+        wSun = u(pWater, "uSun"); wGMap = u(pWater, "uGMap"); wFMap = u(pWater, "uFMap"); wBoat = u(pWater, "uBoat")
+        pSky = link(BoatShaders.SKY_VS, BoatShaders.SKY_FS)
+        sPos = a(pSky, "aPos"); sRight = u(pSky, "uRightV"); sUp = u(pSky, "uUpV"); sFwd = u(pSky, "uFwdV"); sTan = u(pSky, "uTan")
+        sDetail = u(pSky, "uDetail"); sTime = u(pSky, "uTime"); sSun = u(pSky, "uSun"); sShift = u(pSky, "uShift")
+        pLit = link(BoatShaders.litVs(), BoatShaders.LIT_FS)
+        lPos = a(pLit, "aPos"); lNrm = a(pLit, "aNrm"); lCol = a(pLit, "aCol"); lAnc = a(pLit, "aAnc"); lVP = u(pLit, "uVP")
+        lModel = u(pLit, "uModel"); lTime = u(pLit, "uTime"); lSun = u(pLit, "uSun"); lCam = u(pLit, "uCam"); lMat = u(pLit, "uMat")
+        pPart = link(BoatShaders.PART_VS, BoatShaders.PART_FS)
+        ptPos = a(pPart, "aPos"); ptSize = a(pPart, "aSize"); ptCol = a(pPart, "aCol"); ptVP = u(pPart, "uVP"); ptPx = u(pPart, "uPx"); ptKs = a(pPart, "aKs"); ptDetail = u(pPart, "uDetail")
+        pFade = link(BoatShaders.QUAD_VS, BoatShaders.FOAM_FADE_FS)
+        fPos = a(pFade, "aPos"); fTex = u(pFade, "uTex"); fShift = u(pFade, "uShift"); fPar = u(pFade, "uPar"); fTexel = u(pFade, "uTexel")
+        pStamp = link(BoatShaders.STAMP_VS, BoatShaders.STAMP_FS)
+        stPos = a(pStamp, "aPos"); stUv = a(pStamp, "aUv"); stPar = a(pStamp, "aPar")
+        pBlit = link(BoatShaders.QUAD_VS, BoatShaders.BLIT_FS)
+        bPos = a(pBlit, "aPos"); bTex = u(pBlit, "uTex"); bDetail = u(pBlit, "uDetail"); bFx = u(pBlit, "uFx"); bTint = u(pBlit, "uTint"); bAspect = u(pBlit, "uAspect"); bCenter = u(pBlit, "uCenter")
+    }
+
+    private fun staticVbo(data: FloatArray): Int {
+        val id = IntArray(1); GLES20.glGenBuffers(1, id, 0)
+        val fb = ByteBuffer.allocateDirect(data.size * 4).order(ByteOrder.nativeOrder()).asFloatBuffer()
+        fb.put(data).position(0)
+        GLES20.glBindBuffer(GLES20.GL_ARRAY_BUFFER, id[0])
+        GLES20.glBufferData(GLES20.GL_ARRAY_BUFFER, data.size * 4, fb, GLES20.GL_STATIC_DRAW)
+        GLES20.glBindBuffer(GLES20.GL_ARRAY_BUFFER, 0)
+        return id[0]
+    }
+
+    /** Maillage de l'eau : éventail d'anneaux autour de la caméra, serrés près d'elle, de plus en plus larges vers l'horizon. */
+    private fun buildWater() {
+        val nv = (RINGS + 1) * (SEGS + 1)
+        val v = FloatArray(nv * 2)
+        var o = 0
+        for (i in 0..RINGS) {
+            val r = 1.2f * (1400f / 1.2f).pow(i.toFloat() / RINGS)
+            for (j in 0..SEGS) {
+                val ang = (-118f + 236f * j / SEGS) * PI.toFloat() / 180f
+                v[o++] = sin(ang) * r; v[o++] = cos(ang) * r
+            }
+        }
+        waterVbo = staticVbo(v)
+        val idx = ShortArray(RINGS * SEGS * 6)
+        o = 0
+        for (i in 0 until RINGS) for (j in 0 until SEGS) {
+            val a0 = i * (SEGS + 1) + j; val a1 = a0 + 1; val b0 = a0 + SEGS + 1; val b1 = b0 + 1
+            idx[o++] = a0.toShort(); idx[o++] = b0.toShort(); idx[o++] = b1.toShort()
+            idx[o++] = a0.toShort(); idx[o++] = b1.toShort(); idx[o++] = a1.toShort()
+        }
+        waterCount = idx.size
+        val sb: ShortBuffer = ByteBuffer.allocateDirect(idx.size * 2).order(ByteOrder.nativeOrder()).asShortBuffer()
+        sb.put(idx).position(0)
+        val id = IntArray(1); GLES20.glGenBuffers(1, id, 0); waterIbo = id[0]
+        GLES20.glBindBuffer(GLES20.GL_ELEMENT_ARRAY_BUFFER, waterIbo)
+        GLES20.glBufferData(GLES20.GL_ELEMENT_ARRAY_BUFFER, idx.size * 2, sb, GLES20.GL_STATIC_DRAW)
+        GLES20.glBindBuffer(GLES20.GL_ELEMENT_ARRAY_BUFFER, 0)
+    }
+
+    private fun tex(n: Int, data: ByteBuffer?, repeat: Boolean, mip: Boolean): Int {
+        val id = IntArray(1); GLES20.glGenTextures(1, id, 0)
+        GLES20.glBindTexture(GLES20.GL_TEXTURE_2D, id[0])
+        GLES20.glTexImage2D(GLES20.GL_TEXTURE_2D, 0, GLES20.GL_RGBA, n, n, 0, GLES20.GL_RGBA, GLES20.GL_UNSIGNED_BYTE, data)
+        val wrap = if (repeat) GLES20.GL_REPEAT else GLES20.GL_CLAMP_TO_EDGE
+        GLES20.glTexParameteri(GLES20.GL_TEXTURE_2D, GLES20.GL_TEXTURE_WRAP_S, wrap)
+        GLES20.glTexParameteri(GLES20.GL_TEXTURE_2D, GLES20.GL_TEXTURE_WRAP_T, wrap)
+        GLES20.glTexParameteri(GLES20.GL_TEXTURE_2D, GLES20.GL_TEXTURE_MAG_FILTER, GLES20.GL_LINEAR)
+        GLES20.glTexParameteri(GLES20.GL_TEXTURE_2D, GLES20.GL_TEXTURE_MIN_FILTER, if (mip) GLES20.GL_LINEAR_MIPMAP_LINEAR else GLES20.GL_LINEAR)
+        if (mip) GLES20.glGenerateMipmap(GLES20.GL_TEXTURE_2D)
+        return id[0]
+    }
+
+    private fun buildDetail(): Int {
+        val buf = ByteBuffer.allocateDirect(detailPixels.size)
+        buf.put(detailPixels).position(0)
+        return tex(DET_N, buf, true, true)
+    }
+
+    private fun buildGround(): Int {
+        val buf = ByteBuffer.allocateDirect(groundPixels.size)
+        buf.put(groundPixels).position(0)
+        return tex(BoatTrack.MAP_N, buf, false, false)
+    }
+
+    private fun buildFoam() {
+        GLES20.glGenFramebuffers(2, foamFbo, 0)
+        for (i in 0 until 2) {
+            foamTex[i] = tex(FOAM_N, null, false, false)
+            GLES20.glBindFramebuffer(GLES20.GL_FRAMEBUFFER, foamFbo[i])
+            GLES20.glFramebufferTexture2D(GLES20.GL_FRAMEBUFFER, GLES20.GL_COLOR_ATTACHMENT0, GLES20.GL_TEXTURE_2D, foamTex[i], 0)
+            if (GLES20.glCheckFramebufferStatus(GLES20.GL_FRAMEBUFFER) != GLES20.GL_FRAMEBUFFER_COMPLETE) throw RuntimeException("foam fbo")
+            GLES20.glClearColor(0f, 0f, 0f, 1f); GLES20.glClear(GLES20.GL_COLOR_BUFFER_BIT)
+        }
+        GLES20.glBindFramebuffer(GLES20.GL_FRAMEBUFFER, 0)
+    }
+
+    override fun onSurfaceChanged(gl: GL10?, w: Int, h: Int) {
+        viewW = max(w, 1); viewH = max(h, 1)
+        // échelle de départ : plein écran jusqu'à ~1,6 Mpx, sinon 3/4 (l'adaptation fait le reste)
+        scale = if (viewW.toLong() * viewH > 1_700_000L) 0.75f else 1f
+        startScale = scale; skip = true; ups = 0; workAcc = 0f; workN = 0; slowN = 0; fastN = 0
+        if (!failed) try { sceneTarget() } catch (e: Throwable) { Log.e(TAG, "target", e); sceneFbo = 0 }
+    }
+
+    private fun sceneTarget() {
+        if (sceneFbo != 0) {
+            GLES20.glDeleteFramebuffers(1, intArrayOf(sceneFbo), 0); GLES20.glDeleteTextures(1, intArrayOf(sceneTex), 0)
+            GLES20.glDeleteRenderbuffers(1, intArrayOf(sceneDepth), 0); sceneFbo = 0
+        }
+        fbW = max((viewW * scale).toInt(), 16); fbH = max((viewH * scale).toInt(), 16)
+        val id = IntArray(1)
+        GLES20.glGenTextures(1, id, 0); sceneTex = id[0]
+        GLES20.glBindTexture(GLES20.GL_TEXTURE_2D, sceneTex)
+        GLES20.glTexImage2D(GLES20.GL_TEXTURE_2D, 0, GLES20.GL_RGBA, fbW, fbH, 0, GLES20.GL_RGBA, GLES20.GL_UNSIGNED_BYTE, null)
+        GLES20.glTexParameteri(GLES20.GL_TEXTURE_2D, GLES20.GL_TEXTURE_WRAP_S, GLES20.GL_CLAMP_TO_EDGE)
+        GLES20.glTexParameteri(GLES20.GL_TEXTURE_2D, GLES20.GL_TEXTURE_WRAP_T, GLES20.GL_CLAMP_TO_EDGE)
+        GLES20.glTexParameteri(GLES20.GL_TEXTURE_2D, GLES20.GL_TEXTURE_MAG_FILTER, GLES20.GL_LINEAR)
+        GLES20.glTexParameteri(GLES20.GL_TEXTURE_2D, GLES20.GL_TEXTURE_MIN_FILTER, GLES20.GL_LINEAR)
+        GLES20.glGenFramebuffers(1, id, 0); val fbo = id[0]
+        GLES20.glGenRenderbuffers(1, id, 0); sceneDepth = id[0]
+        GLES20.glBindFramebuffer(GLES20.GL_FRAMEBUFFER, fbo)
+        GLES20.glFramebufferTexture2D(GLES20.GL_FRAMEBUFFER, GLES20.GL_COLOR_ATTACHMENT0, GLES20.GL_TEXTURE_2D, sceneTex, 0)
+        var ok = false
+        // profondeur 24 bits si l'appareil la propose (l'horizon est à plus d'un kilomètre), sinon 16
+        for (fmt in if (depth24) intArrayOf(0x81A6, GLES20.GL_DEPTH_COMPONENT16) else intArrayOf(GLES20.GL_DEPTH_COMPONENT16)) {
+            GLES20.glBindRenderbuffer(GLES20.GL_RENDERBUFFER, sceneDepth)
+            GLES20.glRenderbufferStorage(GLES20.GL_RENDERBUFFER, fmt, fbW, fbH)
+            GLES20.glFramebufferRenderbuffer(GLES20.GL_FRAMEBUFFER, GLES20.GL_DEPTH_ATTACHMENT, GLES20.GL_RENDERBUFFER, sceneDepth)
+            GLES20.glGetError()
+            if (GLES20.glCheckFramebufferStatus(GLES20.GL_FRAMEBUFFER) == GLES20.GL_FRAMEBUFFER_COMPLETE) { ok = true; break }
+        }
+        GLES20.glBindFramebuffer(GLES20.GL_FRAMEBUFFER, 0)
+        if (ok) sceneFbo = fbo else { fbW = viewW; fbH = viewH; Log.w(TAG, "scene target refused: direct rendering") }
+    }
+
+    // ------------------------------------------------------------------ une image
+    override fun onDrawFrame(gl: GL10?) {
+        val now = System.nanoTime()
+        val dt = if (lastNs == 0L) 0.016f else ((now - lastNs) / 1e9f).coerceIn(0.001f, 0.1f)
+        lastNs = now
+        world.step(dt)
+        if (failed) { GLES20.glClearColor(0.1f, 0.45f, 0.6f, 1f); GLES20.glClear(GLES20.GL_COLOR_BUFFER_BIT); return }
+        // une image sur vingt est chronométrée pour de bon (processeur + carte graphique, travail terminé)
+        val sample = ++frameNo % 20 == 0
+        var t0 = 0L
+        if (sample) { GLES20.glFinish(); t0 = System.nanoTime() }
+        try { frame(dt) } catch (e: Throwable) { Log.e(TAG, "frame", e); failed = true }
+        if (sample) {
+            GLES20.glFinish()
+            adapt((System.nanoTime() - t0) / 1e6f)
+        }
+    }
+
+    /**
+     * Qualité adaptative. On juge sur le temps de calcul mesuré d'une image, pas sur la cadence : un à-coup
+     * du système ou une autre appli gourmande ne doit pas dégrader l'image. Huit mesures de suite trop
+     * longues : l'échelle de rendu descend d'un cran ; huit mesures très courtes : elle remonte (deux fois au plus).
+     */
+    private fun adapt(ms: Float) {
+        val forced = BoatTuning.renderScale.let { if (it < 0.45f) 0f else (it * 8f + 0.5f).toInt() / 8f }
+        if (forced > 0f) {
+            if (forced != scale && sceneFbo != 0) { scale = forced; try { sceneTarget() } catch (e: Throwable) { sceneFbo = 0 } }
+        }
+        if (world.paused) return
+        workAcc += ms; workN++
+        if (ms > 12.5f) slowN++
+        if (ms < 5.5f) fastN++
+        if (workN < 8) return
+        workMs = workAcc / workN
+        Log.i(TAG, "frame work ${"%.1f".format(java.util.Locale.US, workMs)} ms, scale $scale, ${fbW}x$fbH")
+        val slow = slowN >= 6; val fast = fastN == 8
+        workAcc = 0f; workN = 0; slowN = 0; fastN = 0
+        if (forced > 0f || sceneFbo == 0 || skip) { skip = false; return }
+        if (slow && scale > 0.5f) scale = max(0.5f, scale - 0.125f)
+        else if (fast && scale < startScale && ups < 2) { scale = min(startScale, scale + 0.125f); ups++ }
+        else return
+        try { sceneTarget() } catch (e: Throwable) { sceneFbo = 0 }
+        skip = true
+    }
+
+    private fun frame(dt: Float) {
+        val w = world
+        GLES20.glDisable(GLES20.GL_CULL_FACE)
+        foamPass(dt)
+
+        GLES20.glBindFramebuffer(GLES20.GL_FRAMEBUFFER, sceneFbo)
+        GLES20.glViewport(0, 0, fbW, fbH)
+        GLES20.glEnable(GLES20.GL_DEPTH_TEST); GLES20.glDepthFunc(GLES20.GL_LEQUAL); GLES20.glDepthMask(true)
+        GLES20.glDisable(GLES20.GL_BLEND)
+        GLES20.glClearColor(0.76f, 0.91f, 0.98f, 1f)
+        GLES20.glClear(GLES20.GL_COLOR_BUFFER_BIT or GLES20.GL_DEPTH_BUFFER_BIT)
+
+        // caméra
+        val aspect = fbW.toFloat() / fbH
+        val fovy = (if (aspect < 1f) 66f else 50f) + w.camFov
+        Matrix.perspectiveM(proj, 0, fovy, aspect, NEAR, FAR)
+        val ks = min(1f, dt * 6f)
+        curSx += (shiftX - curSx) * ks; curSy += (shiftY - curSy) * ks
+        proj[8] = -curSx; proj[9] = -curSy
+        var fx = w.tgtX - w.camX; var fy = w.tgtY - w.camY; var fz = w.tgtZ - w.camZ
+        val fl = max(sqrt(fx * fx + fy * fy + fz * fz), 1e-5f); fx /= fl; fy /= fl; fz /= fl
+        var rx = -fz; var rz = fx
+        val rl = max(sqrt(rx * rx + rz * rz), 1e-5f); rx /= rl; rz /= rl
+        // haut = droite × avant, puis roulis de la caméra
+        var ux = -rz * fy; var uy = rz * fx - rx * fz; var uz = rx * fy
+        val cr = cos(w.camRoll); val sr = sin(w.camRoll)
+        val r2x = rx * cr - ux * sr; val r2y = -uy * sr; val r2z = rz * cr - uz * sr
+        ux = ux * cr + rx * sr; uy = uy * cr; uz = uz * cr + rz * sr
+        Matrix.setLookAtM(view, 0, w.camX, w.camY, w.camZ, w.camX + fx, w.camY + fy, w.camZ + fz, ux, uy, uz)
+        Matrix.multiplyMM(vp, 0, proj, 0, view, 0)
+        val th = tan(fovy * PI.toFloat() / 360f)
+
+        // --- décor puis bateau
+        GLES20.glUseProgram(pLit)
+        GLES20.glUniformMatrix4fv(lVP, 1, false, vp, 0)
+        GLES20.glUniform1f(lTime, w.time)
+        GLES20.glUniform3f(lSun, SUN[0], SUN[1], SUN[2])
+        GLES20.glUniform3f(lCam, w.camX, w.camY, w.camZ)
+        GLES20.glUniformMatrix4fv(lModel, 1, false, ident, 0)
+        GLES20.glUniform2f(lMat, 0.10f, 1f)
+        litMesh(sceneryVbo, sceneryCount)
+        Matrix.setIdentityM(model, 0)
+        Matrix.translateM(model, 0, w.x, w.y + 0.07f, w.z)
+        Matrix.rotateM(model, 0, w.yaw * 57.29578f, 0f, 1f, 0f)
+        Matrix.rotateM(model, 0, -w.pitch * 57.29578f, 1f, 0f, 0f)
+        Matrix.rotateM(model, 0, w.roll * 57.29578f, 0f, 0f, 1f)
+        GLES20.glUniformMatrix4fv(lModel, 1, false, model, 0)
+        GLES20.glUniform2f(lMat, 0.55f, 0f)
+        litMesh(boatVbo, boatCount)
+        GLES20.glDisableVertexAttribArray(lPos); GLES20.glDisableVertexAttribArray(lNrm); GLES20.glDisableVertexAttribArray(lCol); GLES20.glDisableVertexAttribArray(lAnc)
+
+        // --- eau
+        GLES20.glUseProgram(pWater)
+        GLES20.glUniformMatrix4fv(wVP, 1, false, vp, 0)
+        GLES20.glUniform2f(wCamXZ, w.camX, w.camZ)
+        GLES20.glUniform2f(wRight, rx, rz)
+        GLES20.glUniform2f(wFwd, rz, -rx)
+        GLES20.glUniform1f(wTime, w.time)
+        GLES20.glUniform3f(wCam, w.camX, w.camY, w.camZ)
+        GLES20.glUniform3f(wSun, SUN[0], SUN[1], SUN[2])
+        GLES20.glUniform4f(wGMap, BoatTrack.mapX0, BoatTrack.mapZ0, 1f / BoatTrack.mapSize, 0f)
+        GLES20.glUniform4f(wFMap, foamOx, foamOz, 1f / FOAM_SIZE, 0f)
+        GLES20.glUniform4f(wBoat, w.x, w.z, if (w.airborne) 0.55f else 1f, 0f)
+        GLES20.glActiveTexture(GLES20.GL_TEXTURE0); GLES20.glBindTexture(GLES20.GL_TEXTURE_2D, detailTex); GLES20.glUniform1i(wDetail, 0)
+        GLES20.glActiveTexture(GLES20.GL_TEXTURE1); GLES20.glBindTexture(GLES20.GL_TEXTURE_2D, groundTex); GLES20.glUniform1i(wGround, 1)
+        GLES20.glActiveTexture(GLES20.GL_TEXTURE2); GLES20.glBindTexture(GLES20.GL_TEXTURE_2D, foamTex[foamSrc]); GLES20.glUniform1i(wFoam, 2)
+        GLES20.glActiveTexture(GLES20.GL_TEXTURE0)
+        GLES20.glBindBuffer(GLES20.GL_ARRAY_BUFFER, waterVbo)
+        GLES20.glEnableVertexAttribArray(wPos)
+        GLES20.glVertexAttribPointer(wPos, 2, GLES20.GL_FLOAT, false, 8, 0)
+        GLES20.glBindBuffer(GLES20.GL_ELEMENT_ARRAY_BUFFER, waterIbo)
+        GLES20.glDrawElements(GLES20.GL_TRIANGLES, waterCount, GLES20.GL_UNSIGNED_SHORT, 0)
+        GLES20.glBindBuffer(GLES20.GL_ELEMENT_ARRAY_BUFFER, 0)
+        GLES20.glDisableVertexAttribArray(wPos)
+
+        // --- ciel, tout au fond
+        GLES20.glUseProgram(pSky)
+        GLES20.glUniform3f(sRight, r2x, r2y, r2z); GLES20.glUniform3f(sUp, ux, uy, uz); GLES20.glUniform3f(sFwd, fx, fy, fz)
+        GLES20.glUniform2f(sTan, th * aspect, th)
+        GLES20.glUniform2f(sShift, curSx, curSy)
+        GLES20.glUniform1f(sTime, w.time); GLES20.glUniform3f(sSun, SUN[0], SUN[1], SUN[2])
+        GLES20.glBindTexture(GLES20.GL_TEXTURE_2D, detailTex); GLES20.glUniform1i(sDetail, 0)
+        GLES20.glDepthMask(false)
+        quad(sPos)
+        // --- gouttes
+        particles(th)
+        GLES20.glDepthMask(true)
+        GLES20.glDisable(GLES20.GL_DEPTH_TEST); GLES20.glDisable(GLES20.GL_BLEND)
+
+        // --- à l'écran
+        if (sceneFbo != 0) {
+            GLES20.glBindFramebuffer(GLES20.GL_FRAMEBUFFER, 0)
+            GLES20.glViewport(0, 0, viewW, viewH)
+            GLES20.glUseProgram(pBlit)
+            GLES20.glActiveTexture(GLES20.GL_TEXTURE1); GLES20.glBindTexture(GLES20.GL_TEXTURE_2D, detailTex); GLES20.glUniform1i(bDetail, 1)
+            GLES20.glActiveTexture(GLES20.GL_TEXTURE0); GLES20.glBindTexture(GLES20.GL_TEXTURE_2D, sceneTex); GLES20.glUniform1i(bTex, 0)
+            GLES20.glUniform4f(bFx, w.boost, w.time, w.flash, 0f)
+            val lv = (if (w.flash > 0f) w.flashLevel else w.boostLevel).coerceIn(0, 3) * 3
+            GLES20.glUniform3f(bTint, BoatWorld.LEVEL_COL[lv], BoatWorld.LEVEL_COL[lv + 1], BoatWorld.LEVEL_COL[lv + 2])
+            GLES20.glUniform1f(bAspect, viewW.toFloat() / viewH)
+            GLES20.glUniform2f(bCenter, 0.5f + curSx * 0.5f, 0.42f + curSy * 0.5f)
+            quad(bPos)
+        }
+    }
+
+    private fun litMesh(vbo: Int, count: Int) {
+        GLES20.glBindBuffer(GLES20.GL_ARRAY_BUFFER, vbo)
+        GLES20.glEnableVertexAttribArray(lPos); GLES20.glVertexAttribPointer(lPos, 3, GLES20.GL_FLOAT, false, STRIDE, 0)
+        GLES20.glEnableVertexAttribArray(lNrm); GLES20.glVertexAttribPointer(lNrm, 3, GLES20.GL_FLOAT, false, STRIDE, 12)
+        GLES20.glEnableVertexAttribArray(lCol); GLES20.glVertexAttribPointer(lCol, 3, GLES20.GL_FLOAT, false, STRIDE, 24)
+        GLES20.glEnableVertexAttribArray(lAnc); GLES20.glVertexAttribPointer(lAnc, 3, GLES20.GL_FLOAT, false, STRIDE, 36)
+        GLES20.glDrawArrays(GLES20.GL_TRIANGLES, 0, count)
+        GLES20.glBindBuffer(GLES20.GL_ARRAY_BUFFER, 0)
+    }
+
+    private fun quad(attr: Int) {
+        GLES20.glBindBuffer(GLES20.GL_ARRAY_BUFFER, quadVbo)
+        GLES20.glEnableVertexAttribArray(attr)
+        GLES20.glVertexAttribPointer(attr, 2, GLES20.GL_FLOAT, false, 8, 0)
+        GLES20.glDrawArrays(GLES20.GL_TRIANGLES, 0, 6)
+        GLES20.glDisableVertexAttribArray(attr)
+        GLES20.glBindBuffer(GLES20.GL_ARRAY_BUFFER, 0)
+    }
+
+    private fun particles(tanHalf: Float) {
+        val w = world
+        var n = 0; var o = 0
+        for (i in 0 until BoatWorld.MAXP) {
+            val ttl = w.pTtl[i]
+            if (w.pLife[i] >= ttl) continue
+            val u = w.pLife[i] / ttl
+            val kind = w.pGlow[i]
+            val puff = kind > 1.5f
+            partArr[o++] = w.pX[i]; partArr[o++] = w.pY[i]; partArr[o++] = w.pZ[i]
+            partArr[o++] = w.pSize[i] * (if (puff) 0.8f + 1.9f * u else if (kind > 0.5f) 2.6f - 1.2f * u else 1f - 0.4f * u)
+            partArr[o++] = w.pR[i]; partArr[o++] = w.pG[i]; partArr[o++] = w.pB[i]
+            partArr[o++] = if (puff) (1f - u) * min(1f, u * 6f) * 0.50f else 0.30f + 0.70f * (1f - u * u)
+            partArr[o++] = kind; partArr[o++] = (i * 0.61803f) % 1f
+            n++
+        }
+        if (n == 0) return
+        partBuf.position(0); partBuf.put(partArr, 0, o)
+        GLES20.glUseProgram(pPart)
+        GLES20.glUniformMatrix4fv(ptVP, 1, false, vp, 0)
+        GLES20.glUniform1f(ptPx, fbH / (2f * tanHalf))
+        GLES20.glActiveTexture(GLES20.GL_TEXTURE0); GLES20.glBindTexture(GLES20.GL_TEXTURE_2D, detailTex); GLES20.glUniform1i(ptDetail, 0)
+        GLES20.glEnable(GLES20.GL_BLEND); GLES20.glBlendFunc(GLES20.GL_ONE, GLES20.GL_ONE_MINUS_SRC_ALPHA)
+        GLES20.glBindBuffer(GLES20.GL_ARRAY_BUFFER, 0)
+        partBuf.position(0); GLES20.glEnableVertexAttribArray(ptPos); GLES20.glVertexAttribPointer(ptPos, 3, GLES20.GL_FLOAT, false, 40, partBuf)
+        partBuf.position(3); GLES20.glEnableVertexAttribArray(ptSize); GLES20.glVertexAttribPointer(ptSize, 1, GLES20.GL_FLOAT, false, 40, partBuf)
+        partBuf.position(4); GLES20.glEnableVertexAttribArray(ptCol); GLES20.glVertexAttribPointer(ptCol, 4, GLES20.GL_FLOAT, false, 40, partBuf)
+        partBuf.position(8); GLES20.glEnableVertexAttribArray(ptKs); GLES20.glVertexAttribPointer(ptKs, 2, GLES20.GL_FLOAT, false, 40, partBuf)
+        GLES20.glDrawArrays(GLES20.GL_POINTS, 0, n)
+        GLES20.glDisableVertexAttribArray(ptPos); GLES20.glDisableVertexAttribArray(ptSize); GLES20.glDisableVertexAttribArray(ptCol); GLES20.glDisableVertexAttribArray(ptKs)
+    }
+
+    /** Fait vivre la carte d'écume : recopie décalée + étalement + extinction, puis dépôt de l'écume fraîche. */
+    private fun foamPass(dt: Float) {
+        val w = world
+        val texel = FOAM_SIZE / FOAM_N
+        val ox = floor((w.x - FOAM_SIZE / 2f) / texel) * texel
+        val oz = floor((w.z - FOAM_SIZE / 2f) / texel) * texel
+        if (!foamInit) { foamOx = ox; foamOz = oz; foamInit = true }
+        val dst = 1 - foamSrc
+        GLES20.glBindFramebuffer(GLES20.GL_FRAMEBUFFER, foamFbo[dst])
+        GLES20.glViewport(0, 0, FOAM_N, FOAM_N)
+        GLES20.glDisable(GLES20.GL_DEPTH_TEST); GLES20.glDisable(GLES20.GL_BLEND)
+        GLES20.glUseProgram(pFade)
+        GLES20.glActiveTexture(GLES20.GL_TEXTURE0); GLES20.glBindTexture(GLES20.GL_TEXTURE_2D, foamTex[foamSrc]); GLES20.glUniform1i(fTex, 0)
+        GLES20.glUniform2f(fShift, (ox - foamOx) / FOAM_SIZE, (oz - foamOz) / FOAM_SIZE)
+        val live = if (w.paused) 0f else dt
+        GLES20.glUniform3f(fPar, live, 0f, min(live * 7f, 0.5f))
+        GLES20.glUniform1f(fTexel, 1f / FOAM_N)
+        quad(fPos)
+        foamOx = ox; foamOz = oz; foamSrc = dst
+        val n = w.stampN
+        if (n > 0) {
+            var o = 0
+            for (i in 0 until n) {
+                val cx = (w.sX[i] - ox) / FOAM_SIZE * 2f - 1f; val cy = (w.sZ[i] - oz) / FOAM_SIZE * 2f - 1f
+                val r = w.sR[i] / FOAM_SIZE * 2f; val a = w.sA[i]; val k = w.sRing[i]
+                o = sv(o, cx - r, cy - r, -1f, -1f, a, k); o = sv(o, cx + r, cy - r, 1f, -1f, a, k); o = sv(o, cx + r, cy + r, 1f, 1f, a, k)
+                o = sv(o, cx - r, cy - r, -1f, -1f, a, k); o = sv(o, cx + r, cy + r, 1f, 1f, a, k); o = sv(o, cx - r, cy + r, -1f, 1f, a, k)
+            }
+            stampBuf.position(0); stampBuf.put(stampArr, 0, o)
+            GLES20.glUseProgram(pStamp)
+            GLES20.glEnable(GLES20.GL_BLEND); GLES20.glBlendFunc(GLES20.GL_ONE, GLES20.GL_ONE)
+            GLES20.glBindBuffer(GLES20.GL_ARRAY_BUFFER, 0)
+            stampBuf.position(0); GLES20.glEnableVertexAttribArray(stPos); GLES20.glVertexAttribPointer(stPos, 2, GLES20.GL_FLOAT, false, 24, stampBuf)
+            stampBuf.position(2); GLES20.glEnableVertexAttribArray(stUv); GLES20.glVertexAttribPointer(stUv, 2, GLES20.GL_FLOAT, false, 24, stampBuf)
+            stampBuf.position(4); GLES20.glEnableVertexAttribArray(stPar); GLES20.glVertexAttribPointer(stPar, 2, GLES20.GL_FLOAT, false, 24, stampBuf)
+            GLES20.glDrawArrays(GLES20.GL_TRIANGLES, 0, n * 6)
+            GLES20.glDisableVertexAttribArray(stPos); GLES20.glDisableVertexAttribArray(stUv); GLES20.glDisableVertexAttribArray(stPar)
+            GLES20.glDisable(GLES20.GL_BLEND)
+        }
+    }
+
+    private fun sv(o0: Int, x: Float, y: Float, u: Float, v: Float, a: Float, k: Float): Int {
+        var o = o0
+        stampArr[o++] = x; stampArr[o++] = y; stampArr[o++] = u; stampArr[o++] = v; stampArr[o++] = a; stampArr[o++] = k
+        return o
+    }
+}

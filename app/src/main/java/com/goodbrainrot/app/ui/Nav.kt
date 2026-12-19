@@ -58,6 +58,7 @@ object Routes {
 
     // Jeux & créer
     const val BUBBLES = "bubbles"
+    const val BOAT = "boat"
     const val STARS = "stars"
     const val SHMUP = "shmup"
     const val VROUM = "vroum"
@@ -172,6 +173,7 @@ fun AppNavHost() {
 
         // Jeux & créer
         composable(Routes.BUBBLES) { BubblesScreen(onBack = back) }
+        composable(Routes.BOAT) { com.goodbrainrot.app.ui.boat.BoatScreen(onBack = back) }
         composable(Routes.STARS) { StarsScreen(onBack = back) }
         composable(Routes.SHMUP) { ShmupScreen(onBack = back) }
         composable(Routes.VROUM) { VroumScreen(onBack = back) }
