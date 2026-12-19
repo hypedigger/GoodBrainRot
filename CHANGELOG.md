@@ -1,5 +1,9 @@
 # Nouveautés — GoodBrainRot
 
+## 4.40 — 2026-12-19
+- **Crimson Sky — tous les écrans de fin refaits, façon borne d'arcade.** Résultat de niveau : l'illustration en plein écran avec feux d'artifice, « CLEAR ! » ou « PERFECT ! » qui claque, les trésors comptés un par un, le score qui défile, une médaille frappée (ailée avec confettis sur un sans-faute), le vaisseau qui parade. Meilleurs scores : sous le soleil rouge, le score défile, la ligne du joueur se glisse dans le tableau et clignote, une plaque de rang est frappée ; sur un nouveau record le compteur marque un temps à l'ancien record puis le dépasse — chiffres d'or, flash, feux d'artifice, « CHAMPION ! ». Fin du jeu en plein écran, y compris en paysage où elle était coupée.
+- Game over : un mot gentil (« Bien joué, pilote ! ») et le score de la partie. Les anciens scores sans date s'affichent proprement.
+
 ## 4.39 — 2026-12-19
 - **Nouveau jeu en démo : Turbo Glisse.** Un petit bateau de pêche sur un lagon, qui avance tout seul : on ne tourne qu'en dérapant. Appuyer à gauche ou à droite de l'écran fait un petit saut, le bateau se met de travers et glisse ; plus on tient, plus le turbo se charge (trois niveaux : vert, or, rose), et il part au relâchement. Un circuit d'essai balisé de bouées, avec chrono au tour.
 - **L'eau.** Vagues en temps réel sur lesquelles le bateau tangue, reflets du ciel et du soleil, fond de sable turquoise avec caustiques, écume sur les hauts-fonds, sillage qui persiste et se déchire, gerbes d'embruns en dérapage.

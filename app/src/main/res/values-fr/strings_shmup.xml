@@ -75,4 +75,6 @@
     <string name="shmup_all_cleared">TOUS LES NIVEAUX TERMINÉS</string>
     <string name="shmup_true_end_sub">TU AS VAINCU LE VRAI BOSS FINAL</string>
     <string name="shmup_thanks">Merci d\'avoir joué à Crimson Sky !</string>
+    <!-- Mot gentil des écrans de fin (partie hors tableau, GAME OVER) -->
+    <string name="shmup_nice_try">BIEN JOUÉ, PILOTE !</string>
 </resources>
