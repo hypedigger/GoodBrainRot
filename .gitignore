@@ -44,3 +44,6 @@ app/src/main/assets/kits/
 
 # cle de signature locale (hors depot)
 /GoodBrainRot-keys/
+
+# données de travail locales (modèles de synthèse vocale, sorties de génération)
+donnees_locales/

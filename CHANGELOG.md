@@ -1,5 +1,10 @@
 # Nouveautés — GoodBrainRot
 
+## 4.38 — 2026-12-19
+- **Jardinier Zen — tous les sons refaits, avec des variantes.** Chaque son existe maintenant en plusieurs versions tirées au hasard (jamais deux fois la même de suite) : on n'entend plus le même échantillon en boucle. Tranche : coup de lame à chaque geste, branche verte qui craque, fruit juteux, bambou creux, récompense de combo qui grandit de 3 à 8 coupes, hache titan, laser, piqûre d'abeille, gong de fin. Rush et Topiaire : cisailles, pousse fanée, nid de guêpes, arrosage, buisson terminé.
+- **Le « non » est remplacé.** Le bip sec des mauvaises coupes devient un petit « oh-oh » en bois, deux notes qui descendent ; la piqûre et le nid de guêpes ont chacun leur propre son.
+- Les moteurs du taille-haie et de la tronçonneuse, presque inaudibles, s'entendent enfin. Le jardin n'emprunte plus les sons du jeu de voiture.
+
 ## 4.37 — 2026-12-19
 - **Vroum — bruitages refaits.** Vingt-et-un sons recréés pour former une palette cohérente de jeu de course : moteur qui tourne rond et monte avec la vitesse (plus de clic à la boucle), turbo avec un vrai coup de pied, klaxon immédiat à deux tons, chocs et écrasements qui s'entendent sur un petit haut-parleur, saut « boing », éclaboussure (l'ancienne était quasi inaudible), plein d'essence, compte à rebours sur une même note puis « GO » à l'octave, fanfare et jingle de super boost qui montent au lieu de descendre. Les ramassages enchaînés grimpent une gamme. Niveaux alignés entre tous les sons.
 

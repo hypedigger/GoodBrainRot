@@ -187,6 +187,7 @@ internal class GardenGame(val mode: GMode, val tool: GTool, val seedDay: Int, va
     @Volatile var fingerDown = false
     @Volatile var fingerX = -1f; @Volatile var fingerY = -1f
     private fun ev(s: String) { events.add(s) }
+    private val COMBO_EV = arrayOf("combo3", "combo4", "combo5", "combo6", "combo7", "combo8")
     private fun label(k: String, def: String) = labels[k] ?: def
 
     init {
@@ -364,6 +365,7 @@ internal class GardenGame(val mode: GMode, val tool: GTool, val seedDay: Int, va
             bee = isBee, nest = !isBee && !bamboo && !fruit && Random.nextFloat() < 0.08f, bamboo = bamboo, fruit = if (fruit) Random.nextInt(FRUIT_KINDS) else -1)
         flying.add(f)
         slice?.onLaunch(f)
+        ev("launch")
     }
 
     /** Tranche : vol des objets (gravité, rotation) ; ceux qui retombent hors de l'écran disparaissent. */
@@ -528,6 +530,7 @@ internal class GardenGame(val mode: GMode, val tool: GTool, val seedDay: Int, va
 
     // --------------------------------------------------------------- découpe
     private val pa = FloatArray(2); private val pb = FloatArray(2)
+    private var swishAt = 0f   // longueur du geste à partir de laquelle la lame peut de nouveau siffler
     private fun processSwipe(r: GardenRenderer) {
         var hits = 0
         while (true) {
@@ -537,7 +540,7 @@ internal class GardenGame(val mode: GMode, val tool: GTool, val seedDay: Int, va
             if (pt[2] < 0.5f) {
                 // fin d'un geste : en Topiaire, un vrai coup de cisaille dans le vide fait baisser la précision
                 if (mode == GMode.ZEN && strokeHits == 0 && strokeLen > r.viewW * 0.12f && waterPhase < 0f && nextBushT < 0f && bushScale >= 1f) wasted++
-                trail.clear(); strokeId++; strokeHits = 0; strokeLen = 0f; strokeTchak = false; strokeComboShown = 0
+                trail.clear(); strokeId++; strokeHits = 0; strokeLen = 0f; strokeTchak = false; strokeComboShown = 0; swishAt = 0f
                 continue
             }
             trail.add(pt)
@@ -545,6 +548,8 @@ internal class GardenGame(val mode: GMode, val tool: GTool, val seedDay: Int, va
             val p0 = trail[trail.size - 2]; val p1 = trail[trail.size - 1]
             val segLen = sqrt((p1[0] - p0[0]) * (p1[0] - p0[0]) + (p1[1] - p0[1]) * (p1[1] - p0[1]))
             strokeLen += segLen
+            // Tranche : la lame siffle quand le geste part vite (puis de nouveau si le même geste continue presque un écran plus loin)
+            if (mode == GMode.SLICE && strokeLen > swishAt && segLen > r.viewW * 0.012f) { ev("swish"); swishAt = strokeLen + r.viewW * 0.9f }
             val band = tool.band * r.viewW
             // usure d'une branche trop épaisse : proportionnelle à la DISTANCE parcourue par le doigt (référence : 3 % de la
             // largeur d'écran, un geste normal à 60 Hz), et non au nombre d'évènements tactiles — qui dépend de l'appareil
@@ -557,6 +562,7 @@ internal class GardenGame(val mode: GMode, val tool: GTool, val seedDay: Int, va
         // combo nommé d'après le total du GESTE ; un seul texte à la fois (il est remplacé quand le geste en coupe plus)
         if (mode == GMode.SLICE && strokeHits >= 3 && strokeHits > strokeComboShown) {
             if (strokeComboShown < 3) { timeScale = 0.3f; ev("multi") }
+            ev(COMBO_EV[min(strokeHits, 8) - 3])   // récompense sonore qui grandit avec le combo du geste
             strokeComboShown = strokeHits
             val sl = slice
             if (sl != null) sl.onCombo(strokeHits, r)   // bandeau dessiné par l'interface de la Tranche
