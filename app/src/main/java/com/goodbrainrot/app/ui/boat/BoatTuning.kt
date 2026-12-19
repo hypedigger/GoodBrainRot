@@ -45,12 +45,15 @@ internal object BoatTuning {
 
     init { apply(0) }
 
+    // Braquage adouci (retour utilisateur : « le drift est trop fort ») : rayon de départ ~1,5× plus grand,
+    // angle de travers réduit d'un quart ; le resserrement est augmenté pour que l'épingle (≈ 15 m) reste
+    // passable en tenant l'appui environ 2 s.
     fun apply(i: Int) {
         preset = i
         when (i) {
-            0 -> { hopH = 0.42f; hopT = 0.20f; slewDeg = 26f; radius = 16f; tighten = 0.12f; slide = 0.12f; levelT = 0.55f; boostK = 0.45f; boostT = 1.10f; assist = 0.50f; cruise = 22f }
-            1 -> { hopH = 0.55f; hopT = 0.28f; slewDeg = 44f; radius = 21f; tighten = 0.30f; slide = 0.70f; levelT = 0.75f; boostK = 0.55f; boostT = 1.40f; assist = 0.40f; cruise = 22f }
-            else -> { hopH = 0.50f; hopT = 0.26f; slewDeg = 34f; radius = 30f; tighten = 0.65f; slide = 0.35f; levelT = 0.90f; boostK = 0.50f; boostT = 1.60f; assist = 0.60f; cruise = 22f }
+            0 -> { hopH = 0.42f; hopT = 0.20f; slewDeg = 20f; radius = 24f; tighten = 0.35f; slide = 0.12f; levelT = 0.55f; boostK = 0.45f; boostT = 1.10f; assist = 0.50f; cruise = 22f }
+            1 -> { hopH = 0.55f; hopT = 0.28f; slewDeg = 34f; radius = 30f; tighten = 0.45f; slide = 0.70f; levelT = 0.75f; boostK = 0.55f; boostT = 1.40f; assist = 0.40f; cruise = 22f }
+            else -> { hopH = 0.50f; hopT = 0.26f; slewDeg = 26f; radius = 40f; tighten = 0.80f; slide = 0.35f; levelT = 0.90f; boostK = 0.50f; boostT = 1.60f; assist = 0.60f; cruise = 22f }
         }
     }
 }
