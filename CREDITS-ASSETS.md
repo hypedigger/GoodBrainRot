@@ -272,16 +272,17 @@ Modern life restorations (paleoart), white margins trimmed.
 
 | Local file | Source | Author | License |
 |---|---|---|---|
-| `ambulance.jpg` | [File:Stockholm, ambulans, 2014, 21.jpg](https://commons.wikimedia.org/wiki/File:Stockholm,_ambulans,_2014,_21.jpg) | AleWi | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
+| `ambulance.jpg` | [File:Ambulance in France 03.jpg](https://commons.wikimedia.org/wiki/File%3AAmbulance_in_France_03.jpg) | Dickelbers | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
 | `bike.jpg` | [File:Left side of Flying Pigeon.jpg](https://commons.wikimedia.org/wiki/File:Left_side_of_Flying_Pigeon.jpg) | 齐健 from Peking, People's Republic of China | [CC BY 2.0](https://creativecommons.org/licenses/by/2.0) |
 | `boat.jpg` | [File:Motorboat at Kankaria lake.JPG](https://commons.wikimedia.org/wiki/File:Motorboat_at_Kankaria_lake.JPG) | Kondicherry | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0) |
-| `bus.jpg` | [File:LTZ1328-19-20241030-160332.jpg](https://commons.wikimedia.org/wiki/File:LTZ1328-19-20241030-160332.jpg) | SIA321 | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
-| `car.jpg` | [File:1925 Ford Model T touring.jpg](https://commons.wikimedia.org/wiki/File:1925_Ford_Model_T_touring.jpg) | ModelTMitch | Public domain |
+| `bus.jpg` | [File:Iveco Urbanway 12 Hyb RATP.2.jpg](https://commons.wikimedia.org/wiki/File%3AIveco_Urbanway_12_Hyb_RATP.2.jpg) | Lodaï | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
+| `car.jpg` | [File:Renault Clio R.S. Line (V) – f 17102021.jpg](https://commons.wikimedia.org/wiki/File%3ARenault_Clio_R.S._Line_%28V%29_%E2%80%93_f_17102021.jpg) | © M 93 | [CC BY-SA 3.0 de](https://creativecommons.org/licenses/by-sa/3.0/de/deed.en) |
+| `car__2.jpg` | [File:2020 Peugeot 208 GT Line PureTech 1.2 Front.jpg](https://commons.wikimedia.org/wiki/File%3A2020_Peugeot_208_GT_Line_PureTech_1.2_Front.jpg) | Vauxford | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
 | `crane_vehicle.jpg` | [File:20100225-Liebherr LTM 1200-5.jpg](https://commons.wikimedia.org/wiki/File:20100225-Liebherr_LTM_1200-5.jpg) | © 2010 K. Krallis, SV1XV | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0) |
 | `excavator.jpg` | [File:Excavator Postiguet Beach 2.jpg](https://commons.wikimedia.org/wiki/File:Excavator_Postiguet_Beach_2.jpg) | kallerna | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
 | `fire_truck.jpg` | [File:Dublin Fire Brigade Pump Ladder D32.jpg](https://commons.wikimedia.org/wiki/File:Dublin_Fire_Brigade_Pump_Ladder_D32.jpg) | William Murphy | [CC BY-SA 2.0](https://creativecommons.org/licenses/by-sa/2.0) |
 | `helicopter.jpg` | [File:VH-SUF Taking Off.jpg](https://commons.wikimedia.org/wiki/File:VH-SUF_Taking_Off.jpg) | Fly45yt | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0) |
-| `motorcycle.jpg` | [File:Istockphoto-114285168-612x612.jpg](https://commons.wikimedia.org/wiki/File:Istockphoto-114285168-612x612.jpg) | Devanand.j | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
+| `motorcycle.jpg` | [File:2023 Honda CBR650R Standard.jpg](https://commons.wikimedia.org/wiki/File%3A2023_Honda_CBR650R_Standard.jpg) | Chanokchon | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
 | `plane.jpg` | [File:United Airlines Boeing 777-200 Meulemans.jpg](https://commons.wikimedia.org/wiki/File:United_Airlines_Boeing_777-200_Meulemans.jpg) | Jules Meulemans | [GFDL](http://www.gnu.org/copyleft/fdl.html) |
 | `police.jpg` | [File:Washington DC Metropolitan Police Department Dodge Charger No. 1605.jpg](https://commons.wikimedia.org/wiki/File:Washington_DC_Metropolitan_Police_Department_Dodge_Charger_No._1605.jpg) | Raymond Wambsgans | [CC BY 2.0](https://creativecommons.org/licenses/by/2.0) |
 | `rocket.jpg` | [File:Soyuz TMA-9 launch.jpg](https://commons.wikimedia.org/wiki/File:Soyuz_TMA-9_launch.jpg) | Bill Ingalls | Public domain |
@@ -362,16 +363,17 @@ Trimmed to the clearest ~3 s, normalized and re-encoded (mono Ogg Vorbis).
 
 | Local file | Source | Author | License |
 |---|---|---|---|
-| `sounds/bear.ogg` | [Yellowstone sound library - Grizzly Bears Roar - 001.mp3](https://commons.wikimedia.org/wiki/File%3AYellowstone_sound_library_-_Grizzly_Bears_Roar_-_001.mp3) | NPS & MSU Acoustic Atlas / Jennifer Jerrett | Public domain |
+| `sounds/bear.ogg` | [Polar bear sound effect.wav](https://commons.wikimedia.org/wiki/File%3APolar_bear_sound_effect.wav) | Zagzav12 | CC0 |
 | `sounds/bee.ogg` | [Bee buzzing sound (animal noises).opus](https://commons.wikimedia.org/wiki/File%3ABee_buzzing_sound_%28animal_noises%29.opus) | Free Sounds Library User Spanac | CC BY 3.0 |
 | `sounds/bird.ogg` | [Turdus merula male song at dawn(20s).ogg](https://commons.wikimedia.org/wiki/File%3ATurdus_merula_male_song_at_dawn%2820s%29.ogg) | unknown | CC BY-SA 3.0 |
+| `sounds/cat.ogg` | [Meow.ogg](https://commons.wikimedia.org/wiki/File%3AMeow.ogg) | Dcrosby (English Wikipedia) | CC BY-SA 3.0 |
 | `sounds/cricket_insect.ogg` | [Cricket Gryllus bimaculatus Chirps.oga](https://commons.wikimedia.org/wiki/File%3ACricket_Gryllus_bimaculatus_Chirps.oga) | Rickjpelleg | CC BY-SA 4.0 |
 | `sounds/crow.ogg` | [Corvus corone - Carrion Crow XC511982.mp3](https://commons.wikimedia.org/wiki/File%3ACorvus_corone_-_Carrion_Crow_XC511982.mp3) | Marie-Lan Taÿ Pamart | CC BY-SA 4.0 |
 | `sounds/donkey.ogg` | [157763 felix-blume a-donkey-is-braying-in-his-enclosure-in-south-of-france.wav](https://commons.wikimedia.org/wiki/File%3A157763_felix-blume_a-donkey-is-braying-in-his-enclosure-in-south-of-france.wav) | felix-blume | CC0 |
 | `sounds/duck.ogg` | [Anas platyrhynchos - Mallard XC62258.mp3](https://commons.wikimedia.org/wiki/File%3AAnas_platyrhynchos_-_Mallard_XC62258.mp3) | Jonathon Jongsma | CC BY-SA 3.0 |
 | `sounds/frog.ogg` | [Single Frog Croak.oga](https://commons.wikimedia.org/wiki/File%3ASingle_Frog_Croak.oga) | MichaeltheFox8621 | CC BY-SA 4.0 |
 | `sounds/goose.ogg` | [Anser albifrons - Greater White-fronted Goose - XC96532.ogg](https://commons.wikimedia.org/wiki/File%3AAnser_albifrons_-_Greater_White-fronted_Goose_-_XC96532.ogg) | Jonathon Jongsma | CC BY-SA 3.0 |
-| `sounds/lion.ogg` | [Lionroar.wav](https://commons.wikimedia.org/wiki/File%3ALionroar.wav) | Jonathan Growcott, Alex Lobora, Andrew Markham, Charlotte E. Searle, Johan Wahlström, Matt | CC BY 4.0 |
+| `sounds/lion.ogg` | [Lion sound effect.wav](https://commons.wikimedia.org/wiki/File%3ALion_sound_effect.wav) | Zagzav12 | CC0 |
 | `sounds/monkey.ogg` | [Mantled Howler Monkey (Alouatta palliata) (W ALOUATTA PALLIATA R1 C2).ogg](https://commons.wikimedia.org/wiki/File%3AMantled_Howler_Monkey_%28Alouatta_palliata%29_%28W_ALOUATTA_PALLIATA_R1_C2%29.ogg) | unknown | CC BY 4.0 |
 | `sounds/owl.ogg` | [Strix aluco - Tawny Owl XC500920.mp3](https://commons.wikimedia.org/wiki/File%3AStrix_aluco_-_Tawny_Owl_XC500920.mp3) | Alvaro Ortiz Troncoso | CC BY-SA 4.0 |
 | `sounds/peacock.ogg` | [Pavo cristatus (call).ogg](https://commons.wikimedia.org/wiki/File%3APavo_cristatus_%28call%29.ogg) | Ke4roh | Public domain |

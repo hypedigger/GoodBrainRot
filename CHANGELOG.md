@@ -1,5 +1,8 @@
 # Nouveautés — GoodBrainRot
 
+## 4.48 — 2026-12-19
+- **Nouveaux cris et nouvelles photos choisis sur le Studio.** Lion, ours et chat ont un nouveau cri, plus net ; le chat vient maintenant d'un son libre (il est donc aussi dans la version publique). Nouvelles photos pour la voiture (deux photos, tirées au hasard), la moto, l'ambulance et le bus.
+
 ## 4.47 — 2026-12-19
 - **Nouvelle voix dans toute l'appli.** Lettres, chiffres, noms d'animaux, de véhicules, de pays, consignes des quiz… sont maintenant dits par une voix douce enregistrée (environ 600 phrases par langue, en français, anglais, italien, espagnol et russe) au lieu de la voix robotique d'Android. Si une phrase n'a pas d'enregistrement, la voix d'Android prend le relais comme avant. La voix s'arrête quand l'appli passe en arrière-plan ou quand le son est coupé.
 - Les acclamations de Vroum gardent la voix d'Android pour l'instant (nouvelle version plus calme en préparation).
