@@ -100,12 +100,11 @@ import kotlin.math.sin
 
 /**
  * L'île aux jeux : le menu des Jeux est une île en pâte à modeler vue de haut, où chaque jeu est un lieu
- * logique (aéroport → Crimson Sky, circuit → Vroum, port → Turbo Glisse…). Toucher un lieu le sélectionne
- * (pastille rouge + anneau qui pulse), la carte du bas montre le jeu et son bouton « Jouer » ; toucher à
- * nouveau le lieu déjà choisi lance le jeu directement.
+ * logique (aéroport → Crimson Sky, circuit → Vroum, port → Turbo Glisse…). Toucher un lieu ou son
+ * étiquette lance le jeu tout de suite ; l'île occupe tout l'écran.
  */
 
-/** Dernier jeu lancé depuis l'île (mémoire du processus) : il est présélectionné à la prochaine visite. */
+/** Dernier jeu lancé depuis l'île (mémoire du processus). */
 object GamesIslandMemory {
     var lastRoute: String = Routes.SHMUP
 }
@@ -113,8 +112,11 @@ object GamesIslandMemory {
 // Image source : 832 × 1216 px. Toutes les positions des lieux sont en pixels de cette image.
 private const val SRC_W = 832f
 private const val SRC_H = 1216f
-/** Portrait : bas de l'île (y source) qui doit rester au-dessus de la carte (anneaux du port et du phare). */
-private const val KEEP_BOTTOM = 1090f
+/** Portrait : bande utile de l'image (pixels source) : du haut des étiquettes au pied du phare, du jardin zen au lagon. */
+private const val CONTENT_TOP = 150f
+private const val CONTENT_BOTTOM = 1185f
+private const val CONTENT_W = 660f
+private const val CONTENT_CX = 405f
 /** Paysage : bande ajustée sur la hauteur, de la pointe d'étiquette la plus haute au pied du phare. */
 private const val LAND_TOP = 228f
 private const val LAND_BOTTOM = 1150f
@@ -160,14 +162,13 @@ private class IslandGeometry(
 
 @Composable
 fun GamesIslandScreen(onOpenActivity: (String) -> Unit, onBack: () -> Unit) {
-    var selected by rememberSaveable {
-        mutableStateOf(PLACES.indexOfFirst { it.route == GamesIslandMemory.lastRoute }.coerceAtLeast(0))
-    }
+    // Lieu touché : son étiquette passe en rouge le temps de lancer le jeu (aucun lieu choisi à l'ouverture).
+    var selected by remember { mutableStateOf(-1) }
     val open: (Int) -> Unit = { i ->
         GamesIslandMemory.lastRoute = PLACES[i].route
         onOpenActivity(PLACES[i].route)
     }
-    // Toucher un lieu lance son jeu tout de suite (la carte du bas garde le dernier jeu lancé).
+    // Toucher un lieu (ou son étiquette) lance son jeu tout de suite.
     val tapPlace: (Int) -> Unit = { i -> selected = i; open(i) }
 
     // Entrée : l'île apparaît en douceur, les étiquettes sautent une à une (voir IslandPill).
@@ -176,7 +177,6 @@ fun GamesIslandScreen(onOpenActivity: (String) -> Unit, onBack: () -> Unit) {
     // Deux horloges légères partagées (lues seulement au dessin : pas de recomposition par image).
     val loop = rememberInfiniteTransition(label = "island")
     val bob = loop.animateFloat(0f, 6.2831855f, infiniteRepeatable(tween(3600, easing = LinearEasing)), label = "bob")
-    val pulse = loop.animateFloat(0f, 1f, infiniteRepeatable(tween(1500, easing = LinearEasing), RepeatMode.Restart), label = "pulse")
 
     val density = LocalDensity.current
     val dir = LocalLayoutDirection.current
@@ -202,29 +202,25 @@ fun GamesIslandScreen(onOpenActivity: (String) -> Unit, onBack: () -> Unit) {
             val rightI = safe.getRight(density, dir).toFloat()
             val landscape = w > h
             val px = density.density
-            val margin = 14f * px
 
             // ---- Géométrie ----
-            val cardH = 124f * px
-            val sideW = 250f * px
             val geo: IslandGeometry
             if (!landscape) {
-                val cardTop = h - botI - margin - cardH
-                val space = cardTop - topI
-                // 1,10 × la largeur (5 % rognés de chaque côté), réduit si le bas de l'île passerait sous la carte
-                // (jamais plus étroit que l'écran : pas de bord d'image visible sur les côtés).
-                val s = maxOf(minOf(1.10f * w / SRC_W, (space - 6f * px) / KEEP_BOTTOM), w / SRC_W)
-                val imgH = SRC_H * s
-                // Téléphone haut : l'île est centrée entre l'en-tête et la carte (la mer prolonge l'image).
-                val imgTop = topI + ((space - imgH) / 2f).coerceAtLeast(0f)
+                // L'île occupe tout l'écran sous l'en-tête : la bande utile (étiquettes du haut → pied du phare)
+                // remplit la hauteur, limitée par la largeur utile (du jardin zen au lagon) ; la mer des bords est rognée.
+                val head = 64f * px
+                val space = h - botI - (topI + head)
+                val s = maxOf(minOf(space / (CONTENT_BOTTOM - CONTENT_TOP), w / CONTENT_W), w / SRC_W)
+                val left = (w / 2f - CONTENT_CX * s).coerceIn(w - SRC_W * s, 0f)
+                val imgTop = topI + head + (space - (CONTENT_BOTTOM - CONTENT_TOP) * s) / 2f - CONTENT_TOP * s
                 geo = IslandGeometry(
-                    s, (w - SRC_W * s) / 2f, imgTop,
+                    s, left, imgTop,
                     leftI + 6f * px, w - rightI - 6f * px,
-                    (s / px / REF_SCALE).coerceIn(0.82f, 1.2f)
+                    (s / px / REF_SCALE).coerceIn(0.82f, 1.25f)
                 )
             } else {
                 val areaL = leftI
-                val areaR = w - rightI - margin - sideW - 8f * px
+                val areaR = w - rightI
                 val areaT = topI
                 val areaB = h - botI
                 // Paysage : l'île est ajustée sur la hauteur, de la place des étiquettes du haut (au-dessus des
@@ -288,23 +284,6 @@ fun GamesIslandScreen(onOpenActivity: (String) -> Unit, onBack: () -> Unit) {
                     .background(Brush.verticalGradient(listOf(SEA_TOP.copy(alpha = 0.92f), SEA_TOP.copy(alpha = 0f))))
             )
 
-            // ---- Anneau du lieu choisi (glisse d'un lieu à l'autre, pulse doucement) ----
-            val sel = PLACES[selected]
-            val ringPos by animateOffsetAsState(Offset(geo.x(sel.ringX), geo.y(sel.ringY)), spring(dampingRatio = 0.8f, stiffness = 300f), label = "ringPos")
-            val ringR by animateFloatAsState(sel.ringR * geo.s, spring(dampingRatio = 0.8f, stiffness = 300f), label = "ringR")
-            Canvas(Modifier.fillMaxSize().graphicsLayer { alpha = intro.value }) {
-                val p = pulse.value
-                val rx = ringR; val ry = ringR * 0.66f
-                drawOval(Color.White.copy(alpha = 0.18f), Offset(ringPos.x - rx, ringPos.y - ry), Size(rx * 2, ry * 2))
-                drawOval(Color.White.copy(alpha = 0.95f), Offset(ringPos.x - rx, ringPos.y - ry), Size(rx * 2, ry * 2), style = Stroke(3.2f * px))
-                val g = 1f + 0.35f * p
-                drawOval(
-                    Color.White.copy(alpha = 0.75f * (1f - p)),
-                    Offset(ringPos.x - rx * g, ringPos.y - ry * g), Size(rx * 2 * g, ry * 2 * g),
-                    style = Stroke((3.5f - 2.5f * p) * px)
-                )
-            }
-
             // ---- Toucher un repère sur l'île (pas seulement son étiquette) ----
             val geoState = rememberUpdatedState(geo)
             val tapState = rememberUpdatedState(tapPlace)
@@ -342,39 +321,9 @@ fun GamesIslandScreen(onOpenActivity: (String) -> Unit, onBack: () -> Unit) {
                 modifier = Modifier.padding(start = dp(leftI) + 6.dp, top = dp(topI) + 4.dp)
             ) {
                 BackButton(onBack = onBack)
-                if (!landscape) IslandTitle()
+                IslandTitle()
             }
 
-            // ---- Carte du jeu choisi ----
-            val cardIntro = Modifier.graphicsLayer {
-                alpha = intro.value
-                translationY = (1f - intro.value) * 36f * px
-            }
-            if (!landscape) {
-                Box(
-                    Modifier
-                        .padding(start = dp(leftI + margin), end = dp(rightI + margin), top = dp(h - botI - margin - cardH))
-                        .fillMaxWidth()
-                        .height(dp(cardH))
-                        .then(cardIntro)
-                ) {
-                    GameCard(selected, landscape = false, onPlay = { open(selected) })
-                }
-            } else {
-                Column(
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    modifier = Modifier
-                        .padding(start = dp(w - rightI - margin - sideW), top = dp(topI) + 10.dp, bottom = dp(botI + margin))
-                        .width(dp(sideW))
-                        .fillMaxHeight()
-                        .then(cardIntro)
-                ) {
-                    IslandTitle()
-                    Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
-                        GameCard(selected, landscape = true, onPlay = { open(selected) })
-                    }
-                }
-            }
         }
     }
 }
@@ -472,142 +421,6 @@ private fun IslandPill(
         val x = (tipX - p.width / 2f).coerceIn(minX, (maxX - p.width).coerceAtLeast(minX))
         val y = tipY - ptrH - p.height
         layout(constraints.maxWidth, constraints.maxHeight) { p.place(x.roundToInt(), y.roundToInt()) }
-    }
-}
-
-/** Carte du bas (ou du côté en paysage) : icône du jeu, lieu, nom du jeu, gros bouton « Jouer ». */
-@Composable
-private fun GameCard(selected: Int, landscape: Boolean, onPlay: () -> Unit) {
-    val shape = RoundedCornerShape(26.dp)
-    val cardMod = Modifier
-        .shadow(12.dp, shape, clip = false, ambientColor = Color(0x33000000), spotColor = Color(0x55003A44))
-        .clip(shape)
-        .background(Brush.verticalGradient(listOf(Color(0xFAFFFFFF), Color(0xEEF4FBFB))))
-        .border(1.5.dp, Color.White, shape)
-    if (!landscape) {
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            modifier = Modifier.fillMaxSize().then(cardMod).padding(start = 12.dp, end = 12.dp)
-        ) {
-            AnimatedContent(
-                targetState = selected,
-                transitionSpec = {
-                    (fadeIn(tween(240, delayMillis = 60)) + slideInVertically(tween(300)) { it / 4 }) togetherWith
-                        (fadeOut(tween(140)) + slideOutVertically(tween(200)) { -it / 5 }) using SizeTransform(clip = false)
-                },
-                modifier = Modifier.weight(1f),
-                label = "card"
-            ) { i ->
-                val pl = PLACES[i]
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    IconTile(pl, 60.dp)
-                    Spacer(Modifier.width(10.dp))
-                    Column(Modifier.weight(1f)) {
-                        Text(stringResource(pl.placeRes), fontSize = 13.sp, fontWeight = FontWeight.Bold, color = InkColor.copy(alpha = 0.62f), maxLines = 1, overflow = TextOverflow.Ellipsis)
-                        FitText(
-                            text = stringResource(pl.gameRes), maxSize = 22.sp, minSize = 13.sp, maxLines = 2,
-                            style = TextStyle(fontWeight = FontWeight.ExtraBold, color = InkColor)
-                        )
-                    }
-                }
-            }
-            Spacer(Modifier.width(8.dp))
-            PlayButton(onPlay, Modifier.height(62.dp).widthIn(min = 92.dp, max = 112.dp))
-        }
-    } else {
-        Column(
-            horizontalAlignment = Alignment.CenterHorizontally,
-            modifier = Modifier.fillMaxWidth().then(cardMod).padding(14.dp)
-        ) {
-            AnimatedContent(
-                targetState = selected,
-                transitionSpec = {
-                    (fadeIn(tween(240, delayMillis = 60)) + slideInVertically(tween(300)) { it / 6 }) togetherWith
-                        (fadeOut(tween(140)) + slideOutVertically(tween(200)) { -it / 8 }) using SizeTransform(clip = false)
-                },
-                label = "card"
-            ) { i ->
-                val pl = PLACES[i]
-                Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxWidth()) {
-                    IconTile(pl, 60.dp)
-                    Spacer(Modifier.height(6.dp))
-                    Text(stringResource(pl.placeRes), fontSize = 13.sp, fontWeight = FontWeight.Bold, color = InkColor.copy(alpha = 0.62f), maxLines = 1, overflow = TextOverflow.Ellipsis)
-                    FitText(
-                        text = stringResource(pl.gameRes), maxSize = 21.sp, minSize = 13.sp, maxLines = 2,
-                        style = TextStyle(fontWeight = FontWeight.ExtraBold, color = InkColor, textAlign = TextAlign.Center)
-                    )
-                }
-            }
-            Spacer(Modifier.height(10.dp))
-            PlayButton(onPlay, Modifier.fillMaxWidth().height(56.dp))
-        }
-    }
-}
-
-@Composable
-private fun IconTile(pl: IslandPlace, size: androidx.compose.ui.unit.Dp) {
-    val shape = RoundedCornerShape(18.dp)
-    Box(
-        contentAlignment = Alignment.Center,
-        modifier = Modifier
-            .size(size)
-            .clip(shape)
-            .background(Brush.verticalGradient(listOf(lerpWhite(pl.tint, 0.35f), pl.tint)))
-            .border(1.5.dp, Color.White, shape)
-    ) {
-        Image(painterResource(pl.iconRes), contentDescription = null, modifier = Modifier.size(size * 0.78f))
-    }
-}
-
-private fun lerpWhite(c: Color, t: Float) = androidx.compose.ui.graphics.lerp(c, Color.White, t)
-
-/** Gros bouton « Jouer » : rouge en relief (tranche plus sombre dessous), s'enfonce sous le doigt. */
-@Composable
-private fun PlayButton(onClick: () -> Unit, modifier: Modifier) {
-    val interaction = remember { MutableInteractionSource() }
-    val pressed by interaction.collectIsPressedAsState()
-    val sink by animateFloatAsState(if (pressed) 1f else 0f, spring(dampingRatio = 0.6f, stiffness = 900f), label = "sink")
-    val shape = RoundedCornerShape(20.dp)
-    val label = stringResource(R.string.island_play)
-    Box(
-        modifier = modifier
-            .clickable(interactionSource = interaction, indication = null, onClick = onClick)
-            .semantics { role = Role.Button }
-            .drawBehind {
-                // tranche du bouton (relief)
-                val r = 20.dp.toPx()
-                drawRoundRect(Color(0xFFC72C47), topLeft = Offset(0f, 4.dp.toPx()), size = Size(size.width, size.height - 4.dp.toPx()),
-                    cornerRadius = androidx.compose.ui.geometry.CornerRadius(r, r))
-            }
-    ) {
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.Center,
-            modifier = Modifier
-                .fillMaxWidth()
-                .fillMaxHeight()
-                .padding(bottom = 4.dp)
-                .offset { IntOffset(0, (sink * 4.dp.toPx()).roundToInt()) }
-                .clip(shape)
-                .background(Brush.verticalGradient(listOf(Color(0xFFFF8A98), Color(0xFFFF5A6E), Color(0xFFF2405A))))
-                .border(1.5.dp, Color(0x55FFFFFF), shape)
-                .padding(horizontal = 12.dp)
-        ) {
-            Canvas(Modifier.size(15.dp)) {
-                val p = Path().apply {
-                    moveTo(size.width * 0.12f, 0f); lineTo(size.width, size.height / 2f); lineTo(size.width * 0.12f, size.height); close()
-                }
-                drawPath(p, Color.White)
-            }
-            Spacer(Modifier.width(7.dp))
-            FitText(
-                text = label, maxSize = 21.sp, minSize = 13.sp,
-                style = TextStyle(
-                    fontWeight = FontWeight.ExtraBold, color = Color.White,
-                    shadow = Shadow(Color(0x55A01030), Offset(0f, 2f), 3f)
-                )
-            )
-        }
     }
 }
 

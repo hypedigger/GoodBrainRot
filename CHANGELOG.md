@@ -1,5 +1,8 @@
 # Nouveautés — GoodBrainRot
 
+## 4.52 — 2026-12-19
+- **L'île aux jeux en plein écran.** La carte du bas et son bouton Jouer disparaissent (un toucher sur un lieu lance déjà le jeu) : l'île est recadrée pour occuper tout l'écran, étiquettes un peu plus grandes. En paysage, l'île est centrée sous le titre.
+
 ## 4.51 — 2026-12-19
 - **Vroum : nouvelles acclamations en français et en russe.** « Super ! », « Génial ! », « Bravo ! » sont dits par une voix de présentateur de jeu télé, enjouée mais sans crier. L'anglais, l'italien et l'espagnol gardent la voix d'Android en attendant leur version sans accent.
 
