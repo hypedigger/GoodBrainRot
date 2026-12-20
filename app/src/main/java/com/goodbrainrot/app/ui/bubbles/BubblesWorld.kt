@@ -24,6 +24,12 @@ import kotlin.math.sqrt
 // la gonfle un peu et excite le canard ; au dixième elle éclate en fête et le canard s'envole. Elle a sa
 // propre place (les 7 bulles normales continuent comme avant) et ne coûte rien si on l'ignore : elle
 // repart doucement vers le haut.
+//
+// Le « jackpot du canard » (comme la super étoile de la Pluie d'étoiles) : au dixième toucher la bulle surprise prend
+// son élan (elle se contracte, blanchit, tremble, des étincelles convergent vers elle ; le reste du lagon ralentit et
+// s'assombrit), puis éclate. Une onde irisée part d'elle et fait éclater, une à une, toutes les bulles de jeu à
+// l'écran quand elle les atteint. Chaque point gagné devient une perle brillante (dorée pour le canard, à la couleur de
+// la bulle sinon) qui file, une à une, jusqu'au score ; l'écran verse un point à chaque perle arrivée.
 // ===========================================================================
 
 internal class Bubble {
@@ -41,12 +47,16 @@ internal class Bubble {
     var hits = 0
     var sq = 0f; var sqv = 0f
     var glint = 0f
+    /** Bulle surprise : contraction pendant l'élan du jackpot (1 = taille normale). */
+    var squeeze = 1f
+    /** Bulle de jeu promise à l'onde du jackpot : elle éclatera quand l'onde l'atteindra (on ne peut plus la toucher). */
+    var doom = false
 
     /**
      * Rayon affiché : la grosse bulle rapetisse un peu à chaque toucher et se déforme comme de la gelée ;
      * la bulle surprise, elle, gonfle à chaque toucher (on la sent se tendre).
      */
-    fun drawR(): Float = if (kind == KIND_TREASURE) r * (1f + 0.022f * hits) * (1f + 0.20f * sq) else r * (1f - 0.07f * hits) * (1f + 0.24f * sq)
+    fun drawR(): Float = if (kind == KIND_TREASURE) r * (1f + 0.022f * hits) * (1f + 0.20f * sq) * squeeze else r * (1f - 0.07f * hits) * (1f + 0.24f * sq)
 
     companion object { const val KIND_GAME = 0; const val KIND_FAR = 1; const val KIND_SHOW = 2; const val KIND_TREASURE = 3 }
 }
@@ -68,13 +78,24 @@ internal class BubblesWorld(val dp: Float) {
         const val SHOW = 5
         const val MAX_BUBBLES = SLOTS + FAR + SHOW
         const val MAX_POPS = 24
-        const val MAX_PARTS = 640
+        const val MAX_PARTS = 1024
+        /** Perles du jackpot : au plus 15 (canard) + 7 bulles × 5 points. */
+        const val MAX_ORBS = 64
         const val MAX_AMB = 44
 
         const val MODE_MENU = 0; const val MODE_PLAY = 1; const val MODE_OVER = 2
         const val K_GLOW = 0f; const val K_DROP = 1f; const val K_RING = 2f; const val K_STAR = 3f
         /** Confetti : petit rectangle de papier qui tournoie en tombant. */
         const val K_CONF = 4f
+        /** Perle du jackpot (petite sphère brillante avec halo et scintillement) ; onde irisée du jackpot. */
+        const val K_GEM = 5f; const val K_WAVE = 6f
+
+        /** Valeur (en points) d'une bulle ordinaire, d'une bulle à étoile et de la bulle surprise. */
+        const val VALUE_NORMAL = 1; const val VALUE_GIANT = 5; const val VALUE_TREASURE = 15
+        /** Élan du jackpot avant l'éclatement (calé sur la montée de l'arpège de la super étoile). */
+        const val JP_ANT = 0.33f
+        private const val JP_WAVE_S = 0.80f
+        private const val ORB_FLIGHT = 0.55f
 
         const val HIT_MISS = 0; const val HIT_NORMAL = 1; const val HIT_GIANT = 2
         /** Toucher encaissé par une grosse bulle qui n'éclate pas encore. */
@@ -88,6 +109,8 @@ internal class BubblesWorld(val dp: Float) {
         /** Touchers nécessaires pour faire éclater la bulle surprise. */
         const val TREASURE_HITS = 10
         const val T_OFF = 0; const val T_RISE = 1; const val T_HOVER = 2; const val T_LEAVE = 3
+        /** Dixième toucher encaissé : la bulle surprise prend son élan avant d'éclater (jackpot). */
+        const val T_WIND = 4
         /** Le canard : dans sa bulle, libéré (il fait la fête sur place), ou en train de s'envoler. */
         const val DUCK_NONE = 0; const val DUCK_IN = 1; const val DUCK_PARTY = 2; const val DUCK_FLY = 3
         /** Le canard de l'écran de fin : il danse sur la bulle du score (record) ou vient encourager (zéro point). */
@@ -187,6 +210,54 @@ internal class BubblesWorld(val dp: Float) {
     // canard libéré
     private var fT = 0f; private var fX0 = 0f; private var fY0 = 0f; private var fR = 0f; private var fDir = 1f
     private var fX1 = 0f; private var fY1 = 0f; private var fEmit = 0f; private var fFire = 0; private var fFireT = 0f
+    /** Envol de fin de partie : il file sur le côté au lieu de monter (en haut, l'écran de fin affiche son titre). */
+    private var fLow = false
+
+    // ---- jackpot du canard (voir l'en-tête). Les compteurs « Seq » ne font que monter : l'écran les compare à ce qu'il a déjà vu.
+    var jpOn = false; private set
+    /** Secondes depuis le dixième toucher (rien n'avance en pause). */
+    var jpT = 0f; private set
+    var jpBurst = false; private set
+    var jpOx = 0f; private set
+    var jpOy = 0f; private set
+    var jpR = 0f; private set
+    /** Rayon courant de l'onde (< 0 : pas d'onde). */
+    var jpWaveR = -1f; private set
+    var jpWaveA = 0f; private set
+    private var jpWaveV = 0f; private var jpMaxR = 0f
+    /** Points promis (canard + bulles condamnées) et bulles condamnées, fixés au dixième toucher. */
+    var jpPlanPts = 0; private set
+    var jpPlanPops = 0; private set
+    /** Pour le compteur du centre : points ramassés jusqu'ici et bulles éclatées par l'onde. */
+    var jpValue = 0; private set
+    var jpCount = 0; private set
+    var jpPoppedSeq = 0; private set
+    var jpLandedSeq = 0; private set
+    var jpBurstSeq = 0; private set
+    var jpFinaleSeq = 0; private set
+    /** Les points voyagent en perles jusqu'au score (sinon : pas de perles, l'écran les verse d'un coup). Réglé par l'écran avant le toucher. */
+    var orbsOk = false
+    /** Centre du score à l'écran (px) ; x < 0 = inconnu. */
+    var anchorX = -1f
+    var anchorY = 0f
+    /** Ralenti du lagon (1 = vitesse normale) et assombrissement du décor (0..1) pendant le jackpot. */
+    var jpSlow = 1f; private set
+    var jpDim = 0f; private set
+    /** Ce jackpot-ci envoie ses points en perles (sinon l'écran les verse d'un coup). */
+    var jpOrbs = false; private set
+    private var jpLanded = 0
+    private var jpFinaleT = -1f
+    private var jpNext = 0f; private var jpGap = 0.05f
+    private var jpEmit = 0f
+    private var jpTapX = 0f; private var jpTapY = 0f
+    // perles : départ (centre de la bulle éclatée), écart et angle autour de lui, instants d'apparition et d'envol, courbure
+    val oOn = BooleanArray(MAX_ORBS)
+    val oX = FloatArray(MAX_ORBS); val oY = FloatArray(MAX_ORBS); val oS = FloatArray(MAX_ORBS)
+    val oR = FloatArray(MAX_ORBS); val oG = FloatArray(MAX_ORBS); val oB = FloatArray(MAX_ORBS); val oTw = FloatArray(MAX_ORBS)
+    private val oX0 = FloatArray(MAX_ORBS); private val oY0 = FloatArray(MAX_ORBS)
+    private val oA = FloatArray(MAX_ORBS); private val oD = FloatArray(MAX_ORBS); private val oSize = FloatArray(MAX_ORBS)
+    private val oT0 = FloatArray(MAX_ORBS); private val oLaunch = FloatArray(MAX_ORBS); private val oBend = FloatArray(MAX_ORBS)
+    private val oEmit = FloatArray(MAX_ORBS)
 
     private var celebrateLeft = 0
     private var celebrateT = 0f
@@ -219,6 +290,7 @@ internal class BubblesWorld(val dp: Float) {
         trans = 1f; transCard = -1
         for (i in 0 until SLOTS) bubbles[i].active = false
         tState = T_OFF; tb.active = false; duck = DUCK_NONE; duckRays = 0f; fFire = 0
+        jpReset()
         for (i in SLOTS + FAR until MAX_BUBBLES) { val b = bubbles[i]; if (!b.active || b.fade < 1f) spawnShow(b, scatter = true) }
         stageClear()
         initAmbient()
@@ -235,6 +307,7 @@ internal class BubblesWorld(val dp: Float) {
         stageClear()
         // la première bulle surprise arrive tôt, à chaque partie : même une partie de 10 s la voit passer
         tState = T_OFF; tb.active = false; duck = DUCK_NONE; duckRays = 0f; fFire = 0
+        jpReset()
         tNext = 3.2f
         for (i in 0 until SLOTS) {
             val b = bubbles[i]
@@ -249,16 +322,21 @@ internal class BubblesWorld(val dp: Float) {
         if (mode != MODE_PLAY) return
         mode = MODE_OVER
         urgent = false
+        jpReset()   // (les points encore en route sont versés d'un coup par l'écran)
         for (i in 0 until SLOTS) {
             val b = bubbles[i]
             if (b.active && b.r > 0f && b.y > -b.r && b.y < h + b.r) burst(b, b.x, b.y - b.r * 0.4f, light = true)
             b.active = false
         }
-        // la bulle surprise éclate elle aussi, et son canard s'envole sans attendre
+        // la bulle surprise éclate elle aussi, et son canard s'envole sans attendre ; un canard déjà libéré repart de là où il est
         if (tState != T_OFF) {
             burst(tb, tb.x, tb.y - tb.r * 0.4f, light = true)
             tState = T_OFF; tb.active = false
             startFly(tb.x, tb.y, tb.r, if (tb.x < w * 0.5f) 1f else -1f)
+            fLow = true
+        } else if (duck == DUCK_PARTY || duck == DUCK_FLY) {
+            startFly(duckX, duckY, fR, if (duckX < w * 0.5f) 1f else -1f)
+            fLow = true
         }
         // (deux bulles « vitrine » seulement : l'écran de fin a déjà les siennes, celles du score et des records)
         for (i in SLOTS + FAR until MAX_BUBBLES) { if (i < SLOTS + FAR + 2) spawnShow(bubbles[i], scatter = false) else bubbles[i].active = false }
@@ -284,7 +362,7 @@ internal class BubblesWorld(val dp: Float) {
     /** Rayons de fête derrière la bulle du score (0..1). */
     var stageRaysAmt = 0f; private set
     private var stageRaysOn = false
-    private var sdMode = 0; private var sdX = 0f; private var sdY = 0f; private var sdS = 0f
+    private var sdMode = 0; private var sdX = 0f; private var sdY = 0f; private var sdS = 0f; private var sdCeil = -1f
     private var sdT = 0f; private var sdEmit = 0f
 
     /** Place la bulle de scène [i] ([kind] : 0 = irisée, 2 = dorée) ; rayon nul = pas de bulle. */
@@ -350,8 +428,11 @@ internal class BubblesWorld(val dp: Float) {
 
     fun stageRays(on: Boolean) { stageRaysOn = on }
 
-    /** Le canard de l'écran de fin ([mode] 1 = il danse, 2 = il encourage) autour du point (x, y), demi-taille [s]. */
-    fun stageDuck(mode: Int, x: Float, y: Float, s: Float) { sdMode = mode; sdX = x; sdY = y; sdS = s }
+    /**
+     * Le canard de l'écran de fin ([mode] 1 = il danse, 2 = il encourage) autour du point (x, y), demi-taille [s].
+     * [ceil] : bas du titre (px, < 0 = inconnu) ; le canard qui danse ne monte jamais au-dessus (il passerait dessous).
+     */
+    fun stageDuck(mode: Int, x: Float, y: Float, s: Float, ceil: Float = -1f) { sdMode = mode; sdX = x; sdY = y; sdS = s; sdCeil = ceil }
 
     fun stageClear() {
         for (i in 0 until STAGE) { stR[i] = 0f; stSq[i] = 0f; stSqV[i] = 0f; stWob[i] = 0f; stGlint[i] = 0f }
@@ -375,11 +456,17 @@ internal class BubblesWorld(val dp: Float) {
         val arrive = min(1f, sdT / 0.75f); val ae = easeOutBack(arrive)
         duckAlpha = 1f; duckRays = 0f
         if (sdMode == 1) {
-            // record : il tombe du ciel sur la bulle et danse dessus en semant des étoiles
+            // record : il jaillit de derrière la bulle (il ne tombe plus du ciel : il passait sous le titre) et danse dessus
+            // en semant des étoiles
             val hop = kotlin.math.abs(sin(sdT * 5.4f))
+            // (sous le titre : le haut de sa tête est à ~1,05 s au-dessus de son centre ; s'il manque de place il saute
+            // moins haut, voire se pose un peu plus bas sur la bulle)
+            val y0 = if (sdCeil > 0f) max(sdY, sdCeil + 1.05f * s) else sdY
+            val hopAmp = if (sdCeil > 0f) ((y0 - sdCeil) / s - 1.05f).coerceIn(0f, 0.60f) else 0.60f
             duckX = sdX + sin(sdT * 2.7f) * s * 0.30f
-            duckY = sdY - hop * s * 0.60f * arrive - (1f - ae) * (sdY + s * 3f)
-            duckS = s * (1f + 0.05f * sin(sdT * 10.8f))
+            duckS = s * (1f + 0.05f * sin(sdT * 10.8f)) * (0.25f + 0.75f * ae)
+            duckY = y0 - hop * s * hopAmp * arrive + (1f - ae) * s * 1.6f
+            if (sdCeil > 0f) duckY = max(duckY, sdCeil + 1.05f * duckS)
             duckRot = sin(sdT * 5.4f) * 0.22f
             duckSq = 0.13f * cos(sdT * 10.8f)
             duckFace = if (sin(sdT * 1.35f) >= 0f) 1f else -1f
@@ -421,7 +508,7 @@ internal class BubblesWorld(val dp: Float) {
         var bestD = Float.MAX_VALUE
         for (i in 0 until SLOTS) {
             val b = bubbles[i]
-            if (!b.active || b.r <= 0f || b.delayMs > 0f) continue
+            if (!b.active || b.r <= 0f || b.delayMs > 0f || b.doom) continue
             val dx = tx - b.x; val dy = ty - b.y
             val d = sqrt(dx * dx + dy * dy)
             val br = b.drawR()
@@ -431,13 +518,13 @@ internal class BubblesWorld(val dp: Float) {
             }
         }
         // la bulle surprise : même règle (la plus proche du doigt, en proportion de son rayon)
-        if (tState != T_OFF && tb.active) {
+        if (tState != T_OFF && tState != T_WIND && tb.active) {
             val dx = tx - tb.x; val dy = ty - tb.y
             val d = sqrt(dx * dx + dy * dy)
             val br = tb.drawR()
             if (d <= br * 1.15f + 8f * dp && d / br < bestD) {
                 if (tb.hits < TREASURE_HITS - 1) { hitTreasure(tx, ty); lastHits = tb.hits; return HIT_TREASURE_TAP }
-                burstTreasure(tx, ty)
+                startJackpot(tx, ty)
                 return HIT_TREASURE
             }
         }
@@ -473,6 +560,7 @@ internal class BubblesWorld(val dp: Float) {
         menuFade = if (wantMenu) min(1f, menuFade + dt / 0.35f) else if (mode == MODE_MENU) 0f else menuFade
 
         val dtMs = dt * 1000f
+        val dtS = dt * jpSlow                      // le lagon ralentit pendant l'élan du jackpot
         for (i in 0 until MAX_BUBBLES) {
             val b = bubbles[i]
             if (!b.active) continue
@@ -481,8 +569,10 @@ internal class BubblesWorld(val dp: Float) {
                 if (b.delayMs <= 0f) { b.delayMs = 0f; spawnGame(b) }
                 continue
             }
-            b.age += dt
-            b.progress += dtMs / b.durMs
+            b.age += dtS
+            b.progress += dtS * 1000f / b.durMs
+            // (une bulle condamnée par l'onde qui sortirait de l'écran avant d'être atteinte éclate tout de suite : ses points sont promis)
+            if (b.doom && b.progress >= 1f) { jpChainPop(b); continue }
             if (b.progress >= 1f) {
                 when (b.kind) {
                     Bubble.KIND_GAME -> spawnGame(b)
@@ -512,6 +602,7 @@ internal class BubblesWorld(val dp: Float) {
         }
 
         updateTreasure(dt)
+        updateJackpot(dt)
         updateStage(dt)
 
         for (i in 0 until MAX_POPS) {
@@ -533,8 +624,8 @@ internal class BubblesWorld(val dp: Float) {
         }
 
         for (k in 0 until aN) {
-            ax[k] += (avx[k] + sin(time * 0.6f + aPhase[k] * 6.28f) * 5f * dp) * dt
-            ay[k] += avy[k] * dt
+            ax[k] += (avx[k] + sin(time * 0.6f + aPhase[k] * 6.28f) * 5f * dp) * dtS
+            ay[k] += avy[k] * dtS
             val m = 12f * dp
             if (ax[k] < -m) ax[k] += w + 2 * m else if (ax[k] > w + m) ax[k] -= w + 2 * m
             if (ay[k] < -m) ay[k] += h + 2 * m else if (ay[k] > h + m) ay[k] -= h + 2 * m
@@ -568,7 +659,7 @@ internal class BubblesWorld(val dp: Float) {
         b.wob = 0.035f
         b.kx = 0f; b.ky = 0f; b.kvx = 0f; b.kvy = 0f
         b.blur = 0f; b.alpha = 1f; b.fade = 1f
-        b.hits = 0; b.sq = 0f; b.sqv = 0f; b.glint = 0f
+        b.hits = 0; b.sq = 0f; b.sqv = 0f; b.glint = 0f; b.doom = false
         b.x = b.baseX; b.y = h + b.r
     }
 
@@ -633,7 +724,7 @@ internal class BubblesWorld(val dp: Float) {
         b.seed = rnd.nextFloat(); b.hue = 0.12f
         b.age = 0f; b.wob = 0.04f; b.alpha = 1f; b.fade = 1f; b.blur = 0f
         b.kx = 0f; b.ky = 0f; b.kvx = 0f; b.kvy = 0f
-        b.hits = 0; b.sq = 0f; b.sqv = 0f; b.glint = 0f
+        b.hits = 0; b.sq = 0f; b.sqv = 0f; b.glint = 0f; b.squeeze = 1f
         b.delayMs = 0f; b.progress = 0f
         tBaseY = h + b.r * 1.5f; tLeaveV = 0f
         b.x = w * tHomeFx; b.y = tBaseY
@@ -733,7 +824,7 @@ internal class BubblesWorld(val dp: Float) {
     /** Le canard s'envole depuis (x, y) : petit élan vers le bas, puis il file vers le haut de l'écran en semant des étoiles. */
     private fun startFly(x: Float, y: Float, r: Float, dir: Float) {
         duck = DUCK_FLY; fT = 0f; fX1 = x; fY1 = y; fR = r; fEmit = 0f
-        fDir = dir
+        fDir = dir; fLow = false
         duckFace = fDir; duckRays = 0f; duckAlpha = 1f
     }
 
@@ -776,6 +867,7 @@ internal class BubblesWorld(val dp: Float) {
                     tStay -= dt
                     if (tStay <= 0f) { tState = T_LEAVE; tLeaveV = 0f }
                 }
+                T_WIND -> {}                                   // (l'élan est mené par updateJackpot)
                 else -> {
                     // on l'a laissée tranquille : elle repart doucement vers le haut, sans rien coûter
                     tLeaveV = min(420f * dp, tLeaveV + 300f * dp * dt)
@@ -800,6 +892,11 @@ internal class BubblesWorld(val dp: Float) {
             } else tInvite = 0f
             b.x = (w * tHomeFx + sin(b.age * 0.55f) * 9f * dp).coerceIn(b.r * 1.45f, max(b.r * 1.45f, w - b.r * 1.45f)) + b.kx
             b.y = tBaseY + sin(b.age * 0.8f + 1f) * 9f * dp + b.ky
+            if (tState == T_WIND) {
+                // l'élan : elle tremble de plus en plus fort
+                val u = min(1f, jpT / JP_ANT)
+                b.x += sin(jpT * 190f) * b.r * 0.035f * u; b.y += cos(jpT * 163f) * b.r * 0.035f * u
+            }
             if (tState == T_LEAVE && b.y < -b.r * 1.6f) {
                 tState = T_OFF; b.active = false; duck = DUCK_NONE
                 tNext = 13f + 6f * rnd.nextFloat()
@@ -872,7 +969,8 @@ internal class BubblesWorld(val dp: Float) {
             // courbe : il prend son élan vers le bas puis file vers le haut, sur le côté où il y a de la place
             val e2 = u * u * (3f - 2f * u)
             val cxp = fX1 + fDir * w * 0.10f; val cyp = fY1 + fR * 0.9f
-            val exx = fX1 + fDir * w * 0.34f; val eyy = -fR * 1.6f
+            val exx = if (fLow) (if (fDir > 0f) w + fR * 1.8f else -fR * 1.8f) else fX1 + fDir * w * 0.34f
+            val eyy = if (fLow) fY1 - h * 0.10f else -fR * 1.6f
             val o = 1f - e2
             duckX = o * o * fX1 + 2f * o * e2 * cxp + e2 * e2 * exx
             duckY = o * o * fY1 + 2f * o * e2 * cyp + e2 * e2 * eyy
@@ -900,6 +998,252 @@ internal class BubblesWorld(val dp: Float) {
                 val a = rnd.nextFloat() * 6.2832f
                 starBurst(fX0 + cos(a) * fR * (1.2f + rnd.nextFloat()), fY0 + sin(a) * fR * (0.9f + 0.8f * rnd.nextFloat()) - fR * 0.3f, fR * 0.45f, 11)
             }
+        }
+    }
+
+    // ------------------------------------------------------------------ jackpot du canard
+
+    private fun jpReset() {
+        jpOn = false; jpBurst = false; jpWaveR = -1f; jpFinaleT = -1f; jpOrbs = false
+        for (i in 0 until SLOTS) bubbles[i].doom = false
+        for (i in 0 until MAX_ORBS) oOn[i] = false
+        tb.squeeze = 1f
+    }
+
+    /**
+     * Dixième toucher : tout le jackpot est décidé ici (bulles condamnées, points promis), puis la bulle prend son élan
+     * pendant [JP_ANT] s avant d'éclater. Une bulle est condamnée si on la voit à l'écran ; on ne peut plus la toucher.
+     */
+    private fun startJackpot(tx: Float, ty: Float) {
+        val b = tb
+        b.hits = TREASURE_HITS
+        tSegPulse = 1f; b.glint = 0.6f
+        tState = T_WIND
+        jpReset()
+        jpOn = true; jpT = 0f; jpEmit = 0f
+        jpOx = b.x; jpOy = b.y; jpR = b.drawR()
+        jpTapX = tx - b.x; jpTapY = ty - b.y
+        jpOrbs = orbsOk && anchorX >= 0f
+        jpPlanPts = VALUE_TREASURE; jpPlanPops = 0
+        jpValue = 0; jpCount = 0; jpLanded = 0
+        for (i in 0 until SLOTS) {
+            val o = bubbles[i]
+            if (!o.active || o.r <= 0f || o.delayMs > 0f) continue
+            val r = o.drawR()
+            if (o.y - r * 0.6f > h || o.y + r * 0.6f < 0f) continue
+            o.doom = true
+            jpPlanPops++
+            jpPlanPts += if (o.giant) VALUE_GIANT else VALUE_NORMAL
+        }
+        // une perle par point, qui partent une à une (plus elles sont nombreuses, plus elles se suivent de près)
+        jpGap = (1.15f / jpPlanPts).coerceIn(0.028f, 0.065f)
+        jpNext = 0f
+        // le canard s'emballe dans sa bulle
+        dSpin = (if (rnd.nextBoolean()) 1f else -1f) * 720f; dSqV += 10f; duckBeak = 1f; duckHappy = 1f; dFlapKick = 1f
+    }
+
+    private fun smooth(x: Float): Float { val u = x.coerceIn(0f, 1f); return u * u * (3f - 2f * u) }
+    private fun easeOut3(x: Float): Float { val u = 1f - x.coerceIn(0f, 1f); return 1f - u * u * u }
+
+    private fun updateJackpot(dt: Float) {
+        if (!jpOn) {
+            jpSlow += (1f - jpSlow) * min(1f, dt * 4f)
+            jpDim = max(0f, jpDim - dt * 1.5f)
+            return
+        }
+        jpT += dt
+        if (!jpBurst) {
+            // ---- l'élan : la bulle se contracte, blanchit et tremble ; des étincelles convergent vers elle ; le lagon ralentit
+            val u = min(1f, jpT / JP_ANT)
+            jpSlow = 1f - 0.88f * smooth(jpT / 0.10f)
+            jpDim = smooth(u * 1.4f)
+            val b = tb
+            b.squeeze = if (u < 0.40f) 1f - 0.15f * easeOut3(u / 0.40f) else 0.85f + 0.30f * ((u - 0.40f) / 0.60f) * ((u - 0.40f) / 0.60f)
+            b.glint = 0.5f + 0.75f * u
+            b.wob = 0.03f + 0.07f * u
+            tSegPulse = max(tSegPulse, 0.6f + 0.4f * sin(jpT * 40f))
+            jpEmit -= dt
+            while (jpEmit <= 0f) {
+                jpEmit += 0.014f
+                val a = rnd.nextFloat() * 6.2832f
+                val d0 = b.r * (1.5f + 0.8f * rnd.nextFloat())
+                val life = 0.20f + 0.10f * rnd.nextFloat()
+                hsv(rnd.nextFloat(), 0.40f, 1f)
+                emit(K_STAR, b.x + cos(a) * d0, b.y + sin(a) * d0, -cos(a) * d0 * 0.85f / life, -sin(a) * d0 * 0.85f / life,
+                    (5f + 5f * rnd.nextFloat()) * dp, life, hr, hg, hb, 1f, 0f, 0f, -8f * dp, rnd.nextFloat())
+            }
+            if (jpT >= JP_ANT) jpExplode()
+            return
+        }
+        val s = jpT - JP_ANT
+        jpSlow = 0.12f + 0.88f * smooth(s / 0.6f)
+        jpDim = 1f - smooth((s - 0.5f) / 1.4f)
+        // ---- l'onde irisée : chaque bulle condamnée éclate quand elle l'atteint
+        if (jpWaveR >= 0f) {
+            jpWaveR = jpR * 0.6f + jpWaveV * s
+            jpWaveA = 1f - smooth((jpWaveR / jpMaxR - 0.55f) / 0.5f)
+            if (jpWaveR > jpMaxR * 1.08f) jpWaveR = -1f
+        }
+        var left = 0
+        for (i in 0 until SLOTS) {
+            val o = bubbles[i]
+            if (!o.doom) continue
+            val dx = o.x - jpOx; val dy = o.y - jpOy
+            if (sqrt(dx * dx + dy * dy) - o.drawR() * 0.6f <= jpWaveR || s > JP_WAVE_S + 0.15f) jpChainPop(o) else left++
+        }
+        // ---- les perles : elles s'écartent, flottent un instant, puis filent une à une vers le score
+        if (jpOrbs) for (i in 0 until MAX_ORBS) {
+            if (!oOn[i]) continue
+            if (orbPos(i, s)) { jpLand(i); continue }
+            if (s > oLaunch[i]) {
+                oEmit[i] -= dt
+                if (oEmit[i] <= 0f) {
+                    oEmit[i] = 0.04f
+                    emit(K_STAR, oX[i] + (rnd.nextFloat() - 0.5f) * 6f * dp, oY[i] + (rnd.nextFloat() - 0.5f) * 6f * dp,
+                        (rnd.nextFloat() - 0.5f) * 40f * dp, (rnd.nextFloat() - 0.5f) * 40f * dp, (3.5f + 3f * rnd.nextFloat()) * dp, 0.30f,
+                        0.55f + 0.45f * oR[i], 0.55f + 0.45f * oG[i], 0.55f + 0.45f * oB[i], 0.9f, 0f, 2f, 0f, rnd.nextFloat())
+                }
+            }
+        }
+        // ---- toutes les perles sont arrivées : grand final sur le score
+        if (jpFinaleT < 0f && left == 0 && (!jpOrbs || jpLanded >= jpPlanPts)) {
+            jpFinaleT = s
+            if (jpOrbs) jpFinale()
+        }
+        if (jpFinaleT >= 0f && s > jpFinaleT + 0.5f && jpWaveR < 0f) { jpOn = false; jpBurst = false }
+    }
+
+    /** Fin de l'élan : la bulle surprise éclate (fête du canard inchangée), l'onde part, et les quinze perles dorées du canard. */
+    private fun jpExplode() {
+        jpBurst = true
+        jpBurstSeq++
+        tb.squeeze = 1.15f
+        burstTreasure(tb.x + jpTapX, tb.y + jpTapY)
+        tb.squeeze = 1f
+        jpOx = lastX; jpOy = lastY
+        val c0 = sqrt(jpOx * jpOx + jpOy * jpOy); val c1 = sqrt((w - jpOx) * (w - jpOx) + jpOy * jpOy)
+        val c2 = sqrt(jpOx * jpOx + (h - jpOy) * (h - jpOy)); val c3 = sqrt((w - jpOx) * (w - jpOx) + (h - jpOy) * (h - jpOy))
+        jpMaxR = max(max(c0, c1), max(c2, c3))
+        jpWaveV = (jpMaxR - jpR * 0.6f) / JP_WAVE_S
+        jpWaveR = jpR * 0.6f; jpWaveA = 1f
+        jpValue = VALUE_TREASURE
+        // gerbe d'éclats irisés du film (gouttes arc-en-ciel lancées loin) en plus de la fête habituelle
+        for (k in 0 until 36) {
+            val a = (k + rnd.nextFloat()) / 36f * 6.2832f
+            val sp = jpR * (2.6f + 2.4f * rnd.nextFloat())
+            hsv(k / 36f, 0.55f, 1f)
+            emit(K_DROP, jpOx + cos(a) * jpR, jpOy + sin(a) * jpR, cos(a) * sp, sin(a) * sp - 80f * dp,
+                (2.4f + 2.4f * rnd.nextFloat()) * dp, 0.55f + 0.40f * rnd.nextFloat(), hr, hg, hb, 1f, 700f * dp, 1.6f, 0f, 0f)
+        }
+        if (jpOrbs) spawnOrbs(jpOx, jpOy, jpR, VALUE_TREASURE, -1f, 0f)
+    }
+
+    /** L'onde atteint une bulle condamnée : elle éclate (avec un éclair de sa couleur) et laisse ses perles. */
+    private fun jpChainPop(b: Bubble) {
+        b.doom = false
+        val v = if (b.giant) VALUE_GIANT else VALUE_NORMAL
+        val r = b.drawR()
+        var ux = b.x - jpOx; var uy = b.y - jpOy
+        val ul = sqrt(ux * ux + uy * uy)
+        if (ul > 1f) { ux /= ul; uy /= ul } else { ux = 0f; uy = -1f }
+        burst(b, b.x - ux * r * 0.7f, b.y - uy * r * 0.7f, light = false)
+        tint(b.hue)
+        emit(K_GLOW, b.x, b.y, 0f, 0f, r * 1.7f, 0.30f, hr, hg, hb, 0.55f, 0f, 0f, r * 1.2f, 0f)
+        emit(K_RING, b.x, b.y, 0f, 0f, r * 0.6f, 0.42f, hr, hg, hb, 0.75f, 0f, 0f, r * 4.2f, 0.10f)
+        for (k in 0 until 5) {
+            val a = rnd.nextFloat() * 6.2832f
+            val sp = (90f + 120f * rnd.nextFloat()) * dp
+            emit(K_STAR, b.x + cos(a) * r * 0.5f, b.y + sin(a) * r * 0.5f, cos(a) * sp, sin(a) * sp - 40f * dp,
+                (6f + 5f * rnd.nextFloat()) * dp, 0.5f + 0.3f * rnd.nextFloat(), 0.6f + 0.4f * hr, 0.6f + 0.4f * hg, 0.6f + 0.4f * hb, 1f, 200f * dp, 2f, 0f, rnd.nextFloat())
+        }
+        jpPoppedSeq++; jpCount++; jpValue += v
+        if (jpOrbs) spawnOrbs(b.x, b.y, r, v, b.hue, if (b.giant) 1f else 0f)
+        // le lagon se vide un instant, puis les bulles reviennent du bas, l'une après l'autre
+        b.r = 0f
+        b.delayMs = 1200f + 380f * jpCount + 300f * rnd.nextFloat()
+    }
+
+    /** [n] perles autour de (x, y) ; [hue] < 0 : dorées (canard) ; [rainbow] : une couleur par perle (bulle à étoile). */
+    private fun spawnOrbs(x: Float, y: Float, r: Float, n: Int, hue: Float, rainbow: Float) {
+        val s = jpT - JP_ANT
+        val a0 = rnd.nextFloat() * 6.2832f
+        for (j in 0 until n) {
+            var i = -1
+            for (k in 0 until MAX_ORBS) if (!oOn[k]) { i = k; break }
+            if (i < 0) { jpLanded++; jpLandedSeq++; continue }   // (n'arrive pas : la réserve couvre le pire cas)
+            oOn[i] = true
+            oX0[i] = x; oY0[i] = y
+            oA[i] = a0 + j * 6.2832f / n + (rnd.nextFloat() - 0.5f) * 0.4f
+            oD[i] = if (n == 1) r * 0.15f else if (hue < 0f) r * (0.80f + 0.45f * rnd.nextFloat()) else r * (0.35f + 0.35f * rnd.nextFloat())
+            oT0[i] = s
+            oLaunch[i] = max(s + 0.22f + j * 0.015f, jpNext); jpNext = oLaunch[i] + jpGap
+            oBend[i] = (rnd.nextFloat() - 0.5f) * 1.1f
+            oSize[i] = (if (hue < 0f) 27f else 24f) * dp
+            oTw[i] = rnd.nextFloat()
+            oEmit[i] = 0f
+            when {
+                hue < 0f -> { hr = 1f; hg = 0.80f; hb = 0.30f }
+                rainbow > 0.5f -> hsv(j.toFloat() / n + rnd.nextFloat() * 0.1f, 0.62f, 1f)
+                else -> hsv(hue, 0.62f, 1f)
+            }
+            oR[i] = hr; oG[i] = hg; oB[i] = hb
+            oX[i] = x; oY[i] = y; oS[i] = 0f
+        }
+    }
+
+    /** Place la perle [i] à l'instant [s] (depuis l'éclatement) ; renvoie vrai quand elle est arrivée au score. */
+    private fun orbPos(i: Int, s: Float): Boolean {
+        val e0 = easeOut3((s - oT0[i]) / 0.28f)
+        val p0x = oX0[i] + cos(oA[i]) * oD[i] * e0
+        val p0y = oY0[i] + sin(oA[i]) * oD[i] * e0 + sin(s * 6f + i) * 3f * dp
+        val grow = easeOut3((s - oT0[i]) / 0.18f)
+        val u = (s - oLaunch[i]) / ORB_FLIGHT
+        if (u <= 0f) {
+            oX[i] = p0x; oY[i] = p0y
+            oS[i] = oSize[i] * (grow * (1f + 0.25f * sin(min(1f, (s - oT0[i]) / 0.18f) * 3.1416f)) + 0.06f * sin(s * 9f + i * 1.7f))
+            return false
+        }
+        if (u >= 1f) return true
+        val k = u * u * (0.6f + 0.4f * u)                        // elle démarre doucement puis file
+        val ax = anchorX; val ay = anchorY
+        val dx = ax - p0x; val dy = ay - p0y
+        val qx = p0x + dx * 0.45f - dy * oBend[i] * 0.45f; val qy = p0y + dy * 0.45f + dx * oBend[i] * 0.45f
+        val o = 1f - k
+        oX[i] = o * o * p0x + 2f * o * k * qx + k * k * ax
+        oY[i] = o * o * p0y + 2f * o * k * qy + k * k * ay
+        oS[i] = oSize[i] * (1f - 0.30f * k)
+        return false
+    }
+
+    /** Une perle touche le score : petit éclat doré, le score « encaisse » (l'écran verse le point). */
+    private fun jpLand(i: Int) {
+        oOn[i] = false
+        jpLanded++; jpLandedSeq++
+        val x = anchorX; val y = anchorY
+        emit(K_RING, x, y, 0f, 0f, 10f * dp, 0.28f, 0.6f + 0.4f * oR[i], 0.6f + 0.4f * oG[i], 0.6f + 0.4f * oB[i], 0.7f, 0f, 0f, 150f * dp, 0.12f)
+        emit(K_GLOW, x, y, 0f, 0f, 26f * dp, 0.20f, oR[i], oG[i], oB[i], 0.45f, 0f, 0f, 20f * dp, 0f)
+        for (k in 0 until 3) {
+            val a = rnd.nextFloat() * 6.2832f
+            val sp = (70f + 110f * rnd.nextFloat()) * dp
+            emit(K_STAR, x, y, cos(a) * sp, sin(a) * sp, (5f + 4f * rnd.nextFloat()) * dp, 0.35f + 0.2f * rnd.nextFloat(),
+                0.6f + 0.4f * oR[i], 0.6f + 0.4f * oG[i], 0.6f + 0.4f * oB[i], 1f, 260f * dp, 2f, 0f, rnd.nextFloat())
+        }
+    }
+
+    /** Dernière perle arrivée : feu d'artifice doré sur le score et pluie de confettis qui en retombe. */
+    private fun jpFinale() {
+        jpFinaleSeq++
+        val x = anchorX; val y = anchorY
+        emit(K_RING, x, y, 0f, 0f, 20f * dp, 0.55f, 1f, 0.86f, 0.45f, 0.85f, 0f, 0f, 260f * dp, 0.08f)
+        emit(K_RING, x, y, 0f, 0f, 12f * dp, 0.70f, 0.70f, 0.95f, 1f, 0.55f, 0f, 0f, 200f * dp, 0.06f)
+        emit(K_GLOW, x, y, 0f, 0f, 70f * dp, 0.40f, 1f, 0.92f, 0.65f, 0.65f, 0f, 0f, 60f * dp, 0f)
+        starBurst(x, y, 30f * dp, 22)
+        for (k in 0 until 26) {
+            val a = 1.5708f + (rnd.nextFloat() - 0.5f) * 2.6f
+            val sp = (120f + 260f * rnd.nextFloat()) * dp
+            hsv(rnd.nextInt(7) / 7f + 0.02f, 0.62f, 1f)
+            emit(K_CONF, x + (rnd.nextFloat() - 0.5f) * 30f * dp, y, cos(a) * sp, sin(a) * sp - 160f * dp,
+                (4f + 3f * rnd.nextFloat()) * dp, 1.3f + 0.8f * rnd.nextFloat(), hr, hg, hb, 1f, 520f * dp, 1.7f, 0f, rnd.nextFloat())
         }
     }
 

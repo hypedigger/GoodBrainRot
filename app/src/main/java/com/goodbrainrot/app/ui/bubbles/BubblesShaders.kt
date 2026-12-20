@@ -514,7 +514,7 @@ void main() {
 }
 """
 
-    /** Particules : 0 halo doux, 1 gouttelette (avec son reflet), 2 onde en anneau, 3 étoile scintillante, 4 confetti. */
+    /** Particules : 0 halo doux, 1 gouttelette (avec son reflet), 2 onde en anneau, 3 étoile scintillante, 4 confetti, 5 perle, 6 onde irisée. */
     const val PART_FS = """
 precision mediump float;
 varying vec2 vQ;
@@ -538,6 +538,35 @@ void main() {
         float th = vKp.y;
         a = smoothstep(1.0 - 2.4 * th, 1.0 - th, d) * (1.0 - smoothstep(1.0 - 0.6 * th, 1.0, d));
         add = 0.5;
+    } else if (k > 5.5) {
+        // onde irisée du jackpot : anneau épais aux couleurs d'arc-en-ciel, liseré blanc sur le front (vKp.y = épaisseur)
+        float th = vKp.y;
+        float x = (d - (1.0 - th)) / th;
+        float band = smoothstep(0.0, 0.60, x) * (1.0 - smoothstep(0.86, 1.0, x));
+        float ang = atan(vQ.y, vQ.x);
+        vec3 rb = 0.5 + 0.5 * cos(6.2832 * (ang / 3.1416 + x * 0.55 + vec3(0.0, 0.33, 0.67)));
+        float edge = smoothstep(0.72, 0.95, x) * (1.0 - smoothstep(0.95, 1.0, x));
+        c = mix(c * mix(vec3(1.0), rb, 0.70), vec3(1.0), edge * 0.75);
+        a = band * 0.62 + edge * 0.45;
+        add = 0.55;
+    } else if (k > 4.5) {
+        // perle du jackpot : petite sphère brillante (reflet, liseré), halo et croix scintillante (vKp.y = scintillement)
+        float rc = 0.44;
+        float core = 1.0 - smoothstep(rc - 0.04, rc, d);
+        vec2 p = vQ / rc;
+        float lp = length(p);
+        float hl = smoothstep(0.42, 0.0, length(p - vec2(-0.30, -0.36)));
+        float shade = 0.55 + 0.45 * clamp(1.0 - 0.75 * length(p - vec2(-0.25, -0.30)), 0.0, 1.0);
+        // liseré sombre au bord (lisible sur les rayons clairs), reflet en bas à droite, éclat blanc en haut à gauche
+        float edgeD = smoothstep(0.78, 0.97, lp);
+        float back = smoothstep(0.35, 0.0, length(p - vec2(0.38, 0.45))) * 0.35;
+        vec3 body = (c * shade + vec3(1.0) * (hl * 0.90 + back)) * (1.0 - 0.45 * edgeD);
+        float g = clamp(1.0 - d, 0.0, 1.0);
+        vec2 q = abs(vQ);
+        float glow = g * g * 0.50 + g * g / (1.0 + 110.0 * q.x * q.y) * (0.35 + 0.75 * vKp.y);
+        vec3 col = body * core + (c * 0.85 + 0.30) * glow * (1.0 - core);
+        gl_FragColor = vec4(col, core) * vCol.a;
+        return;
     } else if (k > 3.5) {
         // confetti : petit papier, plus clair quand il présente sa face (vKp.y = -1..1)
         vec2 q = abs(vQ);

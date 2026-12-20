@@ -1,5 +1,9 @@
 # Nouveautés — GoodBrainRot
 
+## 4.70 — 2026-12-20
+- **Bulles : le gros lot du canard.** Quand la grosse bulle au canard éclate (10e tape), elle prend son élan (le lagon ralentit), éclate, et une onde arc-en-ciel fait exploser toutes les bulles de l'écran une à une ; chacune laisse ses perles dorées (5 pour une bulle étoile), qui volent une par une jusqu'au score, qui monte à chaque perle, avec un compteur « +N » et le nombre de bulles, puis une gerbe dorée sur le score. Chaque bulle ne compte qu'une fois.
+- **Correction : sur l'écran « CHAMPION! », le canard ne passe plus derrière le titre** (portrait et paysage).
+
 ## 4.69 — 2026-12-20
 - **Correction : « 1 jours d'affilée »** dans le menu du Jardinier Zen : la série de jours s'accorde maintenant au singulier et au pluriel dans les 5 langues (dont les trois formes du russe).
 
