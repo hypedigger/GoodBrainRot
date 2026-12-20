@@ -56,6 +56,7 @@ internal class GuitarGeom {
     var frets = 12; private set
     var cx = 0f; private set
     var headLen = 0f; private set
+    var headEnd = 0f; private set     // bout de la tête (u), juste avant le bord de l'écran
     var uNut = 0f; private set
     var uJoint = 1f; private set     // dernière frette : fin de la zone de jeu du manche
     var uFbEnd = 1f; private set
@@ -94,7 +95,9 @@ internal class GuitarGeom {
         cx = w / 2f
         if (land) { shU = 1f; shV = -1f; lv = 1f; upU = 0f; upV = 1f } else { shU = 1f; shV = 1f; lv = -1f; upU = -1f; upV = 0f }
 
-        headLen = (l * 0.10f).coerceIn(48f * dp, 92f * dp)
+        // la tête est entière à l'écran (bout arrondi à [headEnd] du bord) : assez longue pour ses trois rangées de mécaniques
+        headLen = (l * 0.115f).coerceIn(76f * dp, 112f * dp)
+        headEnd = 8f * dp
         var body = (l * 0.21f).coerceIn(104f * dp, 230f * dp)
         // beaucoup de frettes : la caisse cède de la place pour garder des cases jouables
         if ((l - headLen - body) / this.frets < 34f * dp) body = max(100f * dp, l - headLen - this.frets * 34f * dp)
@@ -124,11 +127,11 @@ internal class GuitarGeom {
         val spacing = if (k > 1) (sNut[1] - sNut[0]) else wNut
         // mécaniques : deux rangées, la corde extérieure s'enroule le plus près du sillet
         val nl = (k + 1) / 2
-        val hl = headLen - nutT
+        val hl = headLen - nutT - headEnd
         for (i in 0 until k) {
             val left = i < nl
             val kk = if (left) i else k - 1 - i
-            postU[i] = uNut - nutT - hl * (0.25f + 0.27f * kk)
+            postU[i] = uNut - nutT - hl * (0.22f + 0.25f * kk)
             val edge = if (left) sNut[0] else sNut[k - 1]
             postV[i] = edge + (if (left) -1f else 1f) * (5f + 4f * kk) * dp
         }

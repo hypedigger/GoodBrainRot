@@ -1,5 +1,11 @@
 # Nouveautés — GoodBrainRot
 
+## 4.72 — 2026-12-20
+- **Pluie d'étoiles : la couronne du record ne touche plus le titre « CHAMPION ! »** (portrait et paysage, petits écrans compris).
+- **Turbo Glisse : la jauge ne recouvre plus le bateau** quand le panneau de réglages est ouvert en portrait.
+- **Guitare : la tête du manche est entière** (avec ses mécaniques), en paysage comme en portrait.
+- **Île aux jeux en paysage : l'île est plus grande** et les noms des lieux sont rangés en deux colonnes dans la mer, reliés à leur lieu par un trait.
+
 ## 4.71 — 2026-12-20
 - **Correction : Crimson Sky ne repart plus de zéro quand on tourne l'écran.** Tourner le téléphone en pleine partie recréait la partie (score, pièces, vies, bombes, puissance et vague d'ennemis remis au début du niveau). La partie continue maintenant telle quelle ; jusqu'à la fin du niveau, l'image garde ses proportions avec des bandes noires sur les côtés (on peut glisser le doigt dessus), et la nouvelle orientation s'applique au niveau suivant.
 - **Correction : Vroum retrouve le bruit du moteur après une sortie de l'appli en pleine course** (la musique revenait depuis la 4.67, mais le moteur et le grondement du boost restaient muets).

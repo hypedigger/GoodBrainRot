@@ -302,23 +302,32 @@ internal class GuitarSkin {
         neckWood.lineTo(cx + g.neckHalf(uB) + nw, uB + nw); neckWood.lineTo(cx - g.neckHalf(uB) - nw, uB + nw); neckWood.close()
 
         // --- tête ---
-        val hl = g.headLen - g.nutT
+        // la tête est entière : son bout (top) s'arrête juste avant le bord de l'écran, au lieu de filer hors champ
+        val top = g.headEnd
+        val hl = g.uNut - g.nutT - top
         val u0 = g.uNut - g.nutT
         val hh = min(g.wNut / 2f + 0.075f * w, hw - 22f * dp)
-        val top = -30f * dp
         head.reset()
         if (look.body == GB_V) {
+            // bout taillé en biseau, comme une flèche
             head.moveTo(cx - g.wNut / 2f - nw, u0)
             head.lineTo(cx - hh * 1.02f, u0 - 0.34f * hl)
             head.lineTo(cx - hh * 1.10f, top)
-            head.lineTo(cx + hh * 0.96f, top)
+            head.lineTo(cx + hh * 0.96f, top + 0.13f * hl)
             head.lineTo(cx + hh * 0.92f, u0 - 0.30f * hl)
             head.lineTo(cx + g.wNut / 2f + nw, u0)
         } else {
+            // bout bombé aux coins arrondis
+            val sx = hh * 1.03f
+            val rc = min(10f * dp, hh * 0.30f)
+            val drop = min(0.08f * hl, 7f * dp)
             head.moveTo(cx - g.wNut / 2f - nw, u0)
             head.cubicTo(cx - g.wNut / 2f - nw, u0 - 0.26f * hl, cx - hh, u0 - 0.22f * hl, cx - hh, u0 - 0.56f * hl)
-            head.lineTo(cx - hh * 1.03f, top)
-            head.lineTo(cx + hh * 1.03f, top)
+            head.lineTo(cx - sx, top + drop + rc)
+            head.quadraticBezierTo(cx - sx, top + drop, cx - sx + rc, top + drop - rc * 0.25f)
+            head.cubicTo(cx - hh * 0.45f, top, cx - hh * 0.2f, top, cx, top)
+            head.cubicTo(cx + hh * 0.2f, top, cx + hh * 0.45f, top, cx + sx - rc, top + drop - rc * 0.25f)
+            head.quadraticBezierTo(cx + sx, top + drop, cx + sx, top + drop + rc)
             head.lineTo(cx + hh, u0 - 0.56f * hl)
             head.cubicTo(cx + hh, u0 - 0.22f * hl, cx + g.wNut / 2f + nw, u0 - 0.26f * hl, cx + g.wNut / 2f + nw, u0)
         }

@@ -70,6 +70,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.Shadow
+import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
@@ -126,10 +127,22 @@ private val SEA_BOTTOM = Color(0xFF3A9FAD)
 private val PILL_RED = Color(0xFFFF5A6E)
 /** Taille de référence : l'image à 1,10 × la largeur d'un téléphone de 360 dp (dp par pixel source). */
 private const val REF_SCALE = 0.476f
+/**
+ * Paysage, étiquettes en légende : bande de l'image qui doit tenir dans la zone sûre (de l'avion de l'aéroport
+ * au bateau du port et au rocher du phare). Les étiquettes n'étant plus posées au-dessus des lieux, l'île peut
+ * remplir toute la hauteur ; le reste du dessin (mer, haut de la tour) passe sous les barres système.
+ */
+private const val CALLOUT_TOP = 262f
+private const val CALLOUT_BOTTOM = 1095f
+/** Paysage, légende : bord intérieur des colonnes d'étiquettes (pixels source, dans le fondu des bords de l'image). */
+private const val CALLOUT_LEFT = 40f
+private const val CALLOUT_RIGHT = 792f
 
 /**
  * Un lieu de l'île. [tipX]/[tipY] : pointe de l'étiquette (juste au-dessus du repère) ;
- * [ringX]/[ringY]/[ringR] : anneau de sélection posé au sol (ellipse, l'île est vue en plongée).
+ * [ringX]/[ringY]/[ringR] : anneau de sélection posé au sol (ellipse, l'île est vue en plongée) ;
+ * [side] / [dotX]/[dotY] : en paysage, colonne de la légende (-1 à gauche, 1 à droite, 0 : étiquette laissée sur
+ * l'île) et point du lieu où aboutit son trait.
  */
 private class IslandPlace(
     val route: String,
@@ -138,26 +151,45 @@ private class IslandPlace(
     val iconRes: Int,
     val tint: Color,
     val tipX: Float, val tipY: Float,
-    val ringX: Float, val ringY: Float, val ringR: Float
+    val ringX: Float, val ringY: Float, val ringR: Float,
+    val side: Int, val dotX: Float, val dotY: Float
 )
 
 private val PLACES = listOf(
-    IslandPlace(Routes.SHMUP, R.string.place_airport, R.string.activity_shmup, R.drawable.ic_shmup, Color(0xFFFFD5DB), 212f, 250f, 215f, 318f, 100f),
-    IslandPlace(Routes.VROUM, R.string.place_circuit, R.string.activity_vroum, R.drawable.ic_vroum, Color(0xFFFFE6A6), 612f, 228f, 610f, 385f, 130f),
-    IslandPlace(Routes.STARS, R.string.place_observatory, R.string.activity_stars, R.drawable.ic_star, Color(0xFFDCD5FF), 425f, 396f, 425f, 500f, 110f),
-    IslandPlace(Routes.GARDEN, R.string.place_zen_garden, R.string.activity_garden, R.drawable.ic_garden, Color(0xFFD3F0C8), 200f, 622f, 195f, 720f, 125f),
-    IslandPlace(Routes.BUBBLES, R.string.place_lagoon, R.string.activity_bubbles, R.drawable.ic_bubbles, Color(0xFFCCEBFF), 590f, 624f, 590f, 760f, 140f),
-    IslandPlace(Routes.BOAT, R.string.place_port, R.string.activity_boat, R.drawable.ic_boat, Color(0xFFC4ECE8), 335f, 912f, 300f, 1010f, 120f),
-    IslandPlace(Routes.TROPHIES, R.string.place_lighthouse, R.string.trophies_title, R.drawable.ic_trophy, Color(0xFFFFEBB0), 695f, 892f, 695f, 1040f, 80f)
+    IslandPlace(Routes.SHMUP, R.string.place_airport, R.string.activity_shmup, R.drawable.ic_shmup, Color(0xFFFFD5DB), 212f, 250f, 215f, 318f, 100f, -1, 200f, 325f),
+    IslandPlace(Routes.VROUM, R.string.place_circuit, R.string.activity_vroum, R.drawable.ic_vroum, Color(0xFFFFE6A6), 612f, 228f, 610f, 385f, 130f, 1, 745f, 400f),
+    // (au centre de l'île : son étiquette y reste, un trait vers une colonne traverserait la piste ou le circuit)
+    IslandPlace(Routes.STARS, R.string.place_observatory, R.string.activity_stars, R.drawable.ic_star, Color(0xFFDCD5FF), 425f, 396f, 425f, 500f, 110f, 0, 425f, 396f),
+    IslandPlace(Routes.GARDEN, R.string.place_zen_garden, R.string.activity_garden, R.drawable.ic_garden, Color(0xFFD3F0C8), 200f, 622f, 195f, 720f, 125f, -1, 150f, 720f),
+    IslandPlace(Routes.BUBBLES, R.string.place_lagoon, R.string.activity_bubbles, R.drawable.ic_bubbles, Color(0xFFCCEBFF), 590f, 624f, 590f, 760f, 140f, 1, 690f, 760f),
+    IslandPlace(Routes.BOAT, R.string.place_port, R.string.activity_boat, R.drawable.ic_boat, Color(0xFFC4ECE8), 335f, 912f, 300f, 1010f, 120f, -1, 250f, 1000f),
+    IslandPlace(Routes.TROPHIES, R.string.place_lighthouse, R.string.trophies_title, R.drawable.ic_trophy, Color(0xFFFFEBB0), 695f, 892f, 695f, 1040f, 80f, 1, 700f, 1020f)
 )
 
-/** Géométrie de l'écran (pixels) : où l'île est posée, à quelle échelle, où vont la carte et l'en-tête. */
+/**
+ * Géométrie de l'écran (pixels) : où l'île est posée, à quelle échelle, où vont la carte et l'en-tête.
+ * [labelY] : en légende (paysage), hauteur du centre de chaque étiquette rangée dans sa colonne (null : étiquettes
+ * posées sur l'île) ; [leftEdge]/[rightEdge] : bords intérieurs des colonnes.
+ */
 private class IslandGeometry(
     val s: Float, val imgLeft: Float, val imgTop: Float,
-    val pillMinX: Float, val pillMaxX: Float, val pillScale: Float
+    val pillMinX: Float, val pillMaxX: Float, val pillScale: Float,
+    val labelY: FloatArray? = null, val leftEdge: Float = 0f, val rightEdge: Float = 0f
 ) {
     fun x(src: Float) = imgLeft + src * s
     fun y(src: Float) = imgTop + src * s
+}
+
+/**
+ * Range les étiquettes d'une colonne de la légende : chacune au plus près de la hauteur de son lieu, sans se
+ * chevaucher, entre [minY] et [maxY] (centres).
+ */
+private fun stackColumn(ys: FloatArray, idx: List<Int>, gap: Float, minY: Float, maxY: Float) {
+    val order = idx.sortedBy { ys[it] }
+    var prev = Float.NEGATIVE_INFINITY
+    for (i in order) { ys[i] = maxOf(ys[i], minY, prev + gap); prev = ys[i] }
+    var next = Float.POSITIVE_INFINITY
+    for (i in order.reversed()) { ys[i] = minOf(ys[i], maxY, next - gap); next = ys[i] }
 }
 
 @Composable
@@ -226,17 +258,41 @@ fun GamesIslandScreen(onOpenActivity: (String) -> Unit, onBack: () -> Unit) {
                 val areaR = w - rightI
                 val areaT = topI
                 val areaB = h - botI
-                // Paysage : l'île est ajustée sur la hauteur, de la place des étiquettes du haut (au-dessus des
-                // pointes les plus hautes) au pied du phare ; seule la mer du haut et du bas peut être rognée.
+                // Paysage, étiquettes sur l'île (repli) : l'île est ajustée sur la hauteur, de la place des étiquettes
+                // du haut (au-dessus des pointes les plus hautes) au pied du phare ; seule la mer peut être rognée.
                 val head = 36f * px
-                val s = minOf((areaB - areaT - head) / (LAND_BOTTOM - LAND_TOP), (areaR - areaL) / SRC_W)
-                val contentTop = LAND_TOP * s - head
-                val contentH = LAND_BOTTOM * s - contentTop
-                geo = IslandGeometry(
-                    s, areaL + (areaR - areaL - SRC_W * s) / 2f, areaT + (areaB - areaT - contentH) / 2f - contentTop,
-                    areaL + 6f * px, areaR,
-                    (s / px / REF_SCALE).coerceIn(0.72f, 1.2f)
-                )
+                val sOn = minOf((areaB - areaT - head) / (LAND_BOTTOM - LAND_TOP), (areaR - areaL) / SRC_W)
+                // Paysage, légende : les étiquettes quittent l'île pour deux colonnes dans la mer, de part et d'autre,
+                // reliées à leur lieu par un trait. L'île n'a plus à leur réserver de place au-dessus d'elle : elle
+                // grandit jusqu'à remplir la hauteur, et la mer des côtés n'est plus vide.
+                val margin = 3f * px
+                val sTall = (areaB - areaT - 2f * margin) / (CALLOUT_BOTTOM - CALLOUT_TOP)
+                val scale = (sTall / px / REF_SCALE).coerceIn(0.95f, 1.12f)
+                val colW = 132f * px * scale
+                val s = minOf(sTall, (areaR - areaL - 2f * colW) / (CALLOUT_RIGHT - CALLOUT_LEFT))
+                if (s > sOn * 1.08f) {
+                    val left = (areaL + areaR) / 2f - SRC_W / 2f * s
+                    val top = areaT + (areaB - areaT - (CALLOUT_BOTTOM - CALLOUT_TOP) * s) / 2f - CALLOUT_TOP * s
+                    val ys = FloatArray(PLACES.size) { top + PLACES[it].dotY * s }
+                    val half = 17f * px * scale
+                    val gap = 2f * half + 10f * px
+                    // à gauche, sous l'en-tête (bouton retour et titre) ; à droite, dès le haut de la zone sûre
+                    val headBottom = areaT + 58f * px
+                    stackColumn(ys, PLACES.indices.filter { PLACES[it].side < 0 }, gap, headBottom + half, areaB - half - 4f * px)
+                    stackColumn(ys, PLACES.indices.filter { PLACES[it].side > 0 }, gap, areaT + half + 6f * px, areaB - half - 4f * px)
+                    geo = IslandGeometry(
+                        s, left, top, areaL + 6f * px, areaR - 6f * px, scale,
+                        ys, left + CALLOUT_LEFT * s, left + CALLOUT_RIGHT * s
+                    )
+                } else {
+                    val contentTop = LAND_TOP * sOn - head
+                    val contentH = LAND_BOTTOM * sOn - contentTop
+                    geo = IslandGeometry(
+                        sOn, areaL + (areaR - areaL - SRC_W * sOn) / 2f, areaT + (areaB - areaT - contentH) / 2f - contentTop,
+                        areaL + 6f * px, areaR,
+                        (sOn / px / REF_SCALE).coerceIn(0.72f, 1.2f)
+                    )
+                }
             }
 
             // ---- Mer + île ----
@@ -281,9 +337,10 @@ fun GamesIslandScreen(onOpenActivity: (String) -> Unit, onBack: () -> Unit) {
                     }
             )
 
-            // Voile de mer sous la barre d'état et l'en-tête (sous les étiquettes : elles restent nettes).
+            // Voile de mer sous la barre d'état et l'en-tête (sous les étiquettes : elles restent nettes). En légende,
+            // l'île monte jusque sous la barre d'état : le voile s'arrête juste sous elle pour ne pas la délaver.
             Box(
-                Modifier.fillMaxWidth().height(with(density) { (topI + 84f * px).toDp() })
+                Modifier.fillMaxWidth().height(with(density) { (topI + (if (geo.labelY != null) 14f else 84f) * px).toDp() })
                     .background(Brush.verticalGradient(listOf(SEA_TOP.copy(alpha = 0.92f), SEA_TOP.copy(alpha = 0f))))
             )
 
@@ -309,10 +366,19 @@ fun GamesIslandScreen(onOpenActivity: (String) -> Unit, onBack: () -> Unit) {
 
             // ---- Étiquettes ----
             PLACES.forEachIndexed { i, pl ->
-                IslandPill(
+                val ly = geo.labelY
+                if (ly != null && pl.side != 0) IslandPill(
+                    place = pl, index = i, selected = i == selected,
+                    tipX = geo.x(pl.dotX), tipY = geo.y(pl.dotY),
+                    minX = geo.pillMinX, maxX = geo.pillMaxX, scale = geo.pillScale,
+                    bob = bob, onClick = { tapPlace(i) },
+                    side = pl.side, edgeX = if (pl.side < 0) geo.leftEdge else geo.rightEdge, labelCy = ly[i]
+                ) else IslandPill(
                     place = pl, index = i, selected = i == selected,
                     tipX = geo.x(pl.tipX), tipY = geo.y(pl.tipY),
-                    minX = geo.pillMinX, maxX = geo.pillMaxX, scale = geo.pillScale,
+                    minX = geo.pillMinX, maxX = geo.pillMaxX,
+                    // (posée sur l'île en légende : un peu plus petite que celles des colonnes, l'île reste lisible)
+                    scale = if (ly != null) geo.pillScale * 0.85f else geo.pillScale,
                     bob = bob, onClick = { tapPlace(i) }
                 )
             }
@@ -349,13 +415,19 @@ private fun IslandTitle() {
  * Étiquette d'un lieu : pastille blanche (rouge si choisie) avec l'icône du jeu et le nom du lieu, et une
  * petite pointe qui touche le repère. Elle reste entière à l'écran (décalée si besoin, la pointe ne bouge
  * pas), flotte doucement, et arrive en sautant à l'ouverture.
+ *
+ * En légende ([side] ≠ 0) : l'étiquette est rangée dans une colonne, contre le bord [edgeX] (son bord droit à
+ * gauche de l'île, son bord gauche à droite), centrée en hauteur sur [labelCy] ; un trait la relie au point
+ * ([tipX], [tipY]) du lieu, marqué d'une pastille.
  */
 @Composable
 private fun IslandPill(
     place: IslandPlace, index: Int, selected: Boolean,
     tipX: Float, tipY: Float, minX: Float, maxX: Float, scale: Float,
-    bob: State<Float>, onClick: () -> Unit
+    bob: State<Float>, onClick: () -> Unit,
+    side: Int = 0, edgeX: Float = 0f, labelCy: Float = 0f
 ) {
+    val callout = side != 0
     val appear = remember { Animatable(0f) }
     LaunchedEffect(Unit) {
         kotlinx.coroutines.delay(260L + 70L * index)
@@ -379,6 +451,14 @@ private fun IslandPill(
             Row(
                 verticalAlignment = Alignment.CenterVertically,
                 modifier = Modifier
+                    .then(
+                        // en légende, seule l'étiquette flotte et réagit au doigt : le trait et sa pastille restent posés
+                        if (callout) Modifier.graphicsLayer {
+                            translationY = sin(bob.value + index * 0.9f) * 2.2f * density
+                            val z = grow * press
+                            scaleX = z; scaleY = z
+                        } else Modifier
+                    )
                     .shadow(5.dp * scale, shape, clip = false, ambientColor = Color(0x33000000), spotColor = Color(0x55000000))
                     .clip(shape)
                     .background(fill)
@@ -404,26 +484,48 @@ private fun IslandPill(
             .fillMaxSize()
             .graphicsLayer {
                 val a = appear.value
-                translationY = sin(bob.value + index * 0.9f) * 2.2f * density
-                val z = a * grow * press
+                if (!callout) translationY = sin(bob.value + index * 0.9f) * 2.2f * density
+                // (en légende, l'étiquette jaillit de la pastille posée sur son lieu)
+                val z = if (callout) a else a * grow * press
                 scaleX = z; scaleY = z
                 alpha = a.coerceIn(0f, 1f)
                 transformOrigin = TransformOrigin(tipX / size.width, tipY / size.height)
             }
             .drawBehind {
-                pointer.reset()
-                pointer.moveTo(tipX - ptrW / 2f, tipY - ptrH - 1.5f * density)
-                pointer.lineTo(tipX + ptrW / 2f, tipY - ptrH - 1.5f * density)
-                pointer.lineTo(tipX, tipY)
-                pointer.close()
-                drawPath(pointer, fill)
+                if (callout) {
+                    // trait de légende : il part de sous l'étiquette et finit sur une pastille posée sur le lieu
+                    val from = Offset(edgeX + side * 12f * density, labelCy)
+                    val to = Offset(tipX, tipY)
+                    val sh = Offset(0f, 1.5f * density)
+                    drawLine(Color(0x38000000), from + sh, to + sh, 4.2f * density * scale, cap = StrokeCap.Round)
+                    drawLine(fill, from, to, 2.4f * density * scale, cap = StrokeCap.Round)
+                    drawCircle(Color(0x38000000), 7.5f * density * scale, to + sh)
+                    drawCircle(fill, 6.5f * density * scale, to)
+                    drawCircle(ink, 3f * density * scale, to)
+                } else {
+                    pointer.reset()
+                    pointer.moveTo(tipX - ptrW / 2f, tipY - ptrH - 1.5f * density)
+                    pointer.lineTo(tipX + ptrW / 2f, tipY - ptrH - 1.5f * density)
+                    pointer.lineTo(tipX, tipY)
+                    pointer.close()
+                    drawPath(pointer, fill)
+                }
             }
     ) { measurables, constraints ->
-        val maxW = (minOf(170f * density * scale, maxX - minX)).roundToInt().coerceAtLeast(1)
-        val p = measurables[0].measure(Constraints(maxWidth = maxW))
-        val x = (tipX - p.width / 2f).coerceIn(minX, (maxX - p.width).coerceAtLeast(minX))
-        val y = tipY - ptrH - p.height
-        layout(constraints.maxWidth, constraints.maxHeight) { p.place(x.roundToInt(), y.roundToInt()) }
+        if (callout) {
+            val room = if (side < 0) edgeX - minX else maxX - edgeX
+            val maxW = minOf(170f * density * scale, room).roundToInt().coerceAtLeast(1)
+            val p = measurables[0].measure(Constraints(maxWidth = maxW))
+            val x = if (side < 0) edgeX - p.width else edgeX
+            val y = labelCy - p.height / 2f
+            layout(constraints.maxWidth, constraints.maxHeight) { p.place(x.roundToInt(), y.roundToInt()) }
+        } else {
+            val maxW = (minOf(170f * density * scale, maxX - minX)).roundToInt().coerceAtLeast(1)
+            val p = measurables[0].measure(Constraints(maxWidth = maxW))
+            val x = (tipX - p.width / 2f).coerceIn(minX, (maxX - p.width).coerceAtLeast(minX))
+            val y = tipY - ptrH - p.height
+            layout(constraints.maxWidth, constraints.maxHeight) { p.place(x.roundToInt(), y.roundToInt()) }
+        }
     }
 }
 
