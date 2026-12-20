@@ -573,4 +573,21 @@
     <string name="place_lagoon">Laguna</string>
     <string name="place_port">Puerto</string>
     <string name="place_lighthouse">Faro</string>
+    <!-- Jardinier Zen : Atelier (descriptions des outils, caractéristiques) -->
+    <string name="gz_ws_d0">Diminuto, pero lo hace lo mejor que puede.</string>
+    <string name="gz_ws_d1">Prestadas de la cocina… ¡chis!</string>
+    <string name="gz_ws_d2">La auténtica herramienta del jardinero: limpia y precisa.</string>
+    <string name="gz_ws_d3">Hojas largas para setos grandes.</string>
+    <string name="gz_ws_d4">Sus fauces muerden varios brotes a la vez.</string>
+    <string name="gz_ws_d5">¡TCHAK! Todo cae alrededor del golpe.</string>
+    <string name="gz_ws_d10">Bzzz… Pequeña, pero corta todo a su paso.</string>
+    <string name="gz_ws_d11">Corta todo lo que toca, sin esfuerzo.</string>
+    <string name="gz_ws_d12">Rapa una fila entera de brotes de un gesto.</string>
+    <string name="gz_ws_d13">Vrrrm… Ninguna rama se le resiste.</string>
+    <string name="gz_ws_d14">Ruge y devora las ramas más gruesas.</string>
+    <string name="gz_ws_d15">¡Un láser verde arrasa toda la pantalla!</string>
+    <string name="gz_ws_width">Anchura</string>
+    <string name="gz_ws_power">Potencia</string>
+    <string name="gz_ws_missing">Faltan</string>
+    <string name="gz_ws_first">Antes: %1$s</string>
 </resources>

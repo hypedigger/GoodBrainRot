@@ -571,6 +571,9 @@ private fun ToolName(name: String) {
 
 @Composable
 private fun ToolMedal(tool: GTool, ink: GmInk, size: Dp) {
+    // illustration de l'Atelier (GardenWorkshopUi.kt) ; pictogramme dessiné en secours
+    val ctx = androidx.compose.ui.platform.LocalContext.current
+    val art = remember(tool.id) { GardenToolArt.get(ctx, tool.id) }
     Box(Modifier.size(size).drawBehind {
         val c = this.size.width / 2f
         drawCircle(Color(0x40000000), c, Offset(c, c + 2f * density))
@@ -578,7 +581,10 @@ private fun ToolMedal(tool: GTool, ink: GmInk, size: Dp) {
         drawCircle(Color(0xFFFFF6E2), c - 3f * density)
         drawCircle(Color(0x14000000), c - 3f * density, Offset(c, c + 2.5f * density))
         drawCircle(Color(0xFFFFFBF2), c - 5f * density)
-        toolIcon(ink, tool.id, c, c, this.size.width * 0.74f)
+        if (art != null) {
+            val d = (this.size.width * 0.80f).toInt(); val o = ((this.size.width - d) / 2f).toInt()
+            drawImage(art, dstOffset = androidx.compose.ui.unit.IntOffset(o, o), dstSize = androidx.compose.ui.unit.IntSize(d, d), filterQuality = androidx.compose.ui.graphics.FilterQuality.High)
+        } else toolIcon(ink, tool.id, c, c, this.size.width * 0.74f)
     })
 }
 

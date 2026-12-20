@@ -1,5 +1,10 @@
 # Nouveautés — GoodBrainRot
 
+## 4.62 — 2026-12-20
+- **Jardinier Zen : nouvel atelier.** Un mur de cabane en planches de cèdre avec une branche de cerisier ; en haut, une fiche épinglée présente l'outil choisi en grand (illustration, petite description, barres « Largeur » et « Puissance » tirées des vraies valeurs du jeu) ; dessous, les deux séries d'outils (à main, à moteur) en grandes cartes illustrées : l'outil en main brille avec un ruban « En main », les outils verrouillés sont des silhouettes avec leur prix sur une étiquette en bois, le prochain outil abordable est mis en avant. Achat animé (les pièces volent vers la carte, qui se retourne avec un éclat) ; portrait et paysage.
+- **12 nouvelles illustrations d'outils**, dans un même style brillant, reprises aussi dans le menu du jardin et l'écran de fin.
+- **Rush : le jardinier tient l'outil choisi dans l'atelier**, en 3D (du coupe-ongles à la tronçonneuse nucléaire), avec lames qui bougent, chaîne qui tourne, sabre qui brille et étincelles à la coupe.
+
 ## 4.61 — 2026-12-20
 - **Topiaire : plus de branches oubliées quand la plante est validée.** Dès que 90 % des branches mortes sont coupées, les dernières tombent toutes seules, une à une, avant le « Très bien ! » : la plante n'est plus déclarée terminée alors qu'il en reste à tailler.
 

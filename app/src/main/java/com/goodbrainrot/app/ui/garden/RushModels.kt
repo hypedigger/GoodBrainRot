@@ -19,7 +19,7 @@ import kotlin.random.Random
 // La haie taillée (mur sculpté + cartes de feuillage), la plate-bande fleurie et
 // sa bordure de pierres, la pelouse tondue, les arbres derrière la haie, les
 // pousses (tiges courbes), la pastille d'alerte, et le jardinier en volume
-// (corps, tête, chapeau de paille, bras, sécateur). Tout est calculé une fois,
+// (corps, tête, chapeau de paille, bras) et les 12 outils qu'il peut tenir (RushTools). Tout est calculé une fois,
 // hors du thread GL ; les feuilles, fleurs, nid et abeilles viennent de SliceAssets.
 // ===========================================================================
 
@@ -77,7 +77,9 @@ internal class RushAssets {
     lateinit var capDisc: SMesh; lateinit var warn: SMesh; lateinit var goldBloom: SMesh
     // jardinier
     lateinit var gLegs: SMesh; lateinit var gTorso: SMesh; lateinit var gHead: SMesh; lateinit var gHat: SMesh; lateinit var gHatBand: SMesh
-    lateinit var gArm: SMesh; lateinit var gHand: SMesh; lateinit var gShearA: SMesh; lateinit var gShearB: SMesh
+    lateinit var gArm: SMesh; lateinit var gHand: SMesh
+    /** Les 12 outils, rangés par [RushTools.index]. */
+    lateinit var tools: Array<ToolModel>
     lateinit var gEye: SMesh; lateinit var gEyeArc: SMesh; lateinit var gEyeSqueeze: SMesh; lateinit var gSclera: SMesh; lateinit var gBrow: SMesh
     lateinit var gMouthSmile: SMesh; lateinit var gMouthOpen: SMesh; lateinit var gMouthO: SMesh
 
@@ -703,37 +705,8 @@ internal class RushAssets {
         b.lathe(floatArrayOf(-0.060f, -0.064f, -0.040f, -0.034f), floatArrayOf(0.036f, 0.050f, 0.052f, 0.040f), 12)
         gHand = b.build()
 
-        // ---- sécateur : deux moitiés (lame d'acier, poignée rouge avec anneau), pivot à l'origine, pointes vers +x
-        for (half in 0..1) {
-            b.clear()
-            if (half == 1) Matrix.scaleM(b.m, 0, 1f, -1f, 1f)
-            val dz = if (half == 0) 0.005f else -0.003f
-            run {
-                val rows = 9; val cols = 3
-                val p = FloatArray(rows * cols * 3); val uv = FloatArray(rows * cols * 2); val ref = FloatArray(rows * cols * 3); val cl = FloatArray(rows * cols * 4)
-                for (i in 0 until rows) {
-                    val t = i / (rows - 1f)
-                    val x = -0.020f + 0.215f * t
-                    val yTop = 0.010f - 0.008f * t
-                    val yBot = -0.034f * (1f - t).pow(0.65f) * (0.35f + 0.65f * sstep(0f, 0.18f, t)) - 0.003f * (1f - t)
-                    for (j in 0 until cols) {
-                        val s = j / (cols - 1f)
-                        val k = i * cols + j
-                        p[k * 3] = x; p[k * 3 + 1] = mixf(yBot, yTop, s); p[k * 3 + 2] = dz + (if (j == 1) 0.006f else 0f)
-                        ref[k * 3 + 2] = 1f
-                        uv[k * 2] = 0.5f; uv[k * 2 + 1] = 0.95f
-                        val v = if (j == 2) 1.12f else if (j == 1) 0.96f else 0.80f
-                        cl[k * 4] = 0.66f * v; cl[k * 4 + 1] = 0.72f * v; cl[k * 4 + 2] = 0.80f * v; cl[k * 4 + 3] = 1f
-                    }
-                }
-                b.grid(rows, cols, p, uv, ref, cl, false)
-            }
-            b.col(0.93f, 0.27f, 0.18f, 1f)
-            b.tube(-0.010f, 0.006f, dz, -0.120f, 0.038f, dz, 0.015f, 0.013f, 8, rows = 3)
-            torus(b, -0.150f, 0.047f, 0.033f, 0.011f)
-            if (half == 0) { b.col(0.62f, 0.68f, 0.74f, 1f); b.blob(0f, 0f, 0.012f, 0.017f, 0.017f, 0.010f, 87, 0f, 5, 8, u0 = 0.5f) }
-            if (half == 0) gShearA = b.build() else gShearB = b.build()
-        }
+        // ---- outils de l'Atelier (RushTools) : le jardinier tient celui qui est en main
+        tools = RushTools.build()
 
         // ---- visage : yeux (ouverts, rieurs, serrés), blanc de l'œil, sourcil, bouches
         b.clear()

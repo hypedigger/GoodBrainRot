@@ -786,13 +786,18 @@ private fun ShopCard(st: GrStage, onWorkshop: () -> Unit, compact: Boolean = fal
     Column(Modifier.fillMaxWidth().clip(shape).background(Color(0x1FFFFFFF)).border(1.dp, Color(0x33FFFFFF), shape).padding(horizontal = 12.dp, vertical = if (compact) 8.dp else 10.dp)) {
         if (offer != null) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                // médaillon de l'outil : ciseaux (manuel) ou éclair (électrique), dessinés
+                // médaillon de l'outil : illustration de l'Atelier ; à défaut ciseaux (manuel) ou éclair (électrique), dessinés
                 val tc = Color(offer.r, offer.g, offer.b)
+                val ctx = androidx.compose.ui.platform.LocalContext.current
+                val art = remember(offer.id) { GardenToolArt.get(ctx, offer.id) }
                 Canvas(Modifier.size(if (compact) 40.dp else 46.dp)) {
                     val r = size.minDimension / 2f; val c = Offset(r, r); val dp = density
-                    drawCircle(GR_INK, r); drawCircle(tc, r - 2.6f * dp, c)
-                    drawArc(Color(0x59FFFFFF), 200f, 120f, false, Offset(r * 0.30f, r * 0.30f), Size(r * 1.40f, r * 1.40f), style = Stroke(2.2f * dp, cap = StrokeCap.Round))
-                    if (offer.electric) {
+                    drawCircle(GR_INK, r); drawCircle(if (art != null) Color(0xFFFFF6E2) else tc, r - 2.6f * dp, c)
+                    if (art == null) drawArc(Color(0x59FFFFFF), 200f, 120f, false, Offset(r * 0.30f, r * 0.30f), Size(r * 1.40f, r * 1.40f), style = Stroke(2.2f * dp, cap = StrokeCap.Round))
+                    if (art != null) {
+                        val d = (r * 1.66f).toInt(); val o = (r - d / 2f).toInt()
+                        drawImage(art, dstOffset = androidx.compose.ui.unit.IntOffset(o, o), dstSize = androidx.compose.ui.unit.IntSize(d, d), filterQuality = androidx.compose.ui.graphics.FilterQuality.High)
+                    } else if (offer.electric) {
                         st.path.rewind(); st.path.moveTo(r * 1.12f, r * 0.36f); st.path.lineTo(r * 0.62f, r * 1.08f); st.path.lineTo(r * 0.96f, r * 1.08f)
                         st.path.lineTo(r * 0.84f, r * 1.66f); st.path.lineTo(r * 1.40f, r * 0.88f); st.path.lineTo(r * 1.04f, r * 0.88f); st.path.close()
                         drawPath(st.path, GR_INK, style = Stroke(3.4f * dp, join = StrokeJoin.Round)); drawPath(st.path, Color.White)
