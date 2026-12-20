@@ -1,5 +1,8 @@
 # Nouveautés — GoodBrainRot
 
+## 4.68 — 2026-12-20
+- **Topiaire : l'arrosage ne fait plus le bruit de l'outil.** Quand on tient le doigt pour arroser entre deux plantes, on n'entend plus le moteur de l'outil électrique ni l'élan de la hache ou du sabre.
+
 ## 4.67 — 2026-12-20
 - **Correction : musique muette après un passage en arrière-plan.** Quand on quittait l'appli un instant (bouton d'accueil, autre appli, écran éteint) puis qu'on revenait, la musique restait bloquée : générique de Vroum sans son, courses sans musique… jusqu'à un passage par Crimson Sky. Elle repart maintenant normalement au retour.
 
