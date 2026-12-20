@@ -24,6 +24,19 @@ internal object BoatTuning {
     /** Préréglage en cours (-1 : valeurs modifiées à la main). */
     @Volatile var preset = 0
 
+    // --- commandes (mémorisées dans Settings ; les préréglages n'y touchent pas)
+    /** Vrai : l'ancien mode « glisse seule » (appuyer = sauter et déraper). Faux (défaut) : appuyer = virage
+     *  normal, double tape tenu = saut + glissade qui charge le turbo. */
+    @Volatile var driftOnly = false
+    @Volatile var turnDeg = 55f       // vitesse du virage normal (degrés par seconde)
+    @Volatile var dtapWin = 0.30f     // délai max entre le lever du doigt et le nouvel appui pour un double tape (s)
+
+    /** Relit les commandes mémorisées (à l'ouverture du jeu). */
+    fun loadControls() {
+        val st = com.goodbrainrot.app.Settings
+        driftOnly = st.boatDriftOnly.value; turnDeg = st.boatTurnDeg.floatValue; dtapWin = st.boatDoubleTap.floatValue
+    }
+
     /** [handling] : faux pour un curseur qui ne touche pas à la conduite (il ne « modifie » pas le préréglage). */
     class Slider(val label: String, val unit: String, val min: Float, val max: Float, val get: () -> Float, val set: (Float) -> Unit, val handling: Boolean = true)
 
@@ -39,6 +52,8 @@ internal object BoatTuning {
         Slider("Durée du turbo", "s", 0.4f, 3f, { boostT }, { boostT = it }),
         Slider("Aide d'alignement", "", 0f, 1f, { assist }, { assist = it }),
         Slider("Vitesse de croisière", "m/s", 12f, 32f, { cruise }, { cruise = it }),
+        Slider("Vitesse du virage normal", "°/s", 25f, 120f, { turnDeg }, { turnDeg = it; com.goodbrainrot.app.Settings.setBoatTurnDeg(it) }, handling = false),
+        Slider("Délai du double tape", "s", 0.15f, 0.50f, { dtapWin }, { dtapWin = it; com.goodbrainrot.app.Settings.setBoatDoubleTap(it) }, handling = false),
         Slider("Durée du turbo des bulles", "s", 1f, 4f, { bubbleT }, { bubbleT = it }, handling = false),
         Slider("Finesse du rendu (0 = auto)", "", 0f, 1f, { renderScale }, { renderScale = it }, handling = false)
     )

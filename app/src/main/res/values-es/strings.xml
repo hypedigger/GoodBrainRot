@@ -21,6 +21,9 @@
     <string name="boat_minimap">Minimapa</string>
     <string name="boat_starfish_count">Estrellas de mar: %1$d de %2$d</string>
     <string name="boat_minimap_desc">Mapa del circuito</string>
+    <string name="boat_controls">Controles</string>
+    <string name="boat_controls_turn">Giro + doble toque para derrapar</string>
+    <string name="boat_controls_drift">Solo derrape</string>
     <string name="activity_stars">Lluvia de estrellas</string>
     <string name="activity_shmup">Crimson Sky</string>
     <string name="activity_vroum">Vroum Vrouuuuuuum</string>

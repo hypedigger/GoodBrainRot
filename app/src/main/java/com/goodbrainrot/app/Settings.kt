@@ -105,6 +105,11 @@ object Settings {
     val vroumTutoSeen = mutableStateOf(false)
     // Turbo Glisse : mini-carte du circuit (interrupteur du panneau de réglages de test)
     val boatMinimap = mutableStateOf(true)
+    // Turbo Glisse : commandes « glisse seule » (ancien mode) ou virage normal + double tape pour déraper (défaut),
+    // vitesse du virage normal (°/s) et délai du double tape (s)
+    val boatDriftOnly = mutableStateOf(false)
+    val boatTurnDeg = mutableFloatStateOf(55f)
+    val boatDoubleTap = mutableFloatStateOf(0.30f)
     // Jardinier : meilleure précision Topiaire par forme (0 boule … 6 canard) -> 0..100
     val gardenPrecision = mutableStateOf<Map<Int, Int>>(emptyMap())
 
@@ -172,6 +177,9 @@ object Settings {
         vroumEndlessUnlocked.value = sp.getBoolean("vroum_endless", false)
         vroumTutoSeen.value = sp.getBoolean("vroum_tuto_seen", false)
         boatMinimap.value = sp.getBoolean("boat_minimap", true)
+        boatDriftOnly.value = sp.getBoolean("boat_drift_only", false)
+        boatTurnDeg.floatValue = sp.getFloat("boat_turn_deg", 55f)
+        boatDoubleTap.floatValue = sp.getFloat("boat_double_tap", 0.30f)
         gardenPrecision.value = (sp.getString("garden_prec", "") ?: "").split("|").mapNotNull { e ->
             val p = e.split(":"); if (p.size == 2) p[0].toIntOrNull()?.let { k -> p[1].toIntOrNull()?.let { k to it } } else null
         }.toMap()
@@ -329,6 +337,18 @@ object Settings {
     fun setBoatMinimap(value: Boolean) {
         boatMinimap.value = value
         sp.edit().putBoolean("boat_minimap", value).apply()
+    }
+    fun setBoatDriftOnly(value: Boolean) {
+        boatDriftOnly.value = value
+        sp.edit().putBoolean("boat_drift_only", value).apply()
+    }
+    fun setBoatTurnDeg(value: Float) {
+        boatTurnDeg.floatValue = value
+        sp.edit().putFloat("boat_turn_deg", value).apply()
+    }
+    fun setBoatDoubleTap(value: Float) {
+        boatDoubleTap.floatValue = value
+        sp.edit().putFloat("boat_double_tap", value).apply()
     }
 
     fun setVroumTutoSeen(value: Boolean) {
