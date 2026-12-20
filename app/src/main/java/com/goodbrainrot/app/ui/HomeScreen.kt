@@ -40,7 +40,7 @@ import com.goodbrainrot.app.MainActivity
 import com.goodbrainrot.app.R
 import com.goodbrainrot.app.Settings
 import com.goodbrainrot.app.applyBabyMode
-import com.goodbrainrot.app.audio.SoundEngine
+import com.goodbrainrot.app.audio.BrainRotSfx
 import com.goodbrainrot.app.findActivity
 import com.goodbrainrot.app.ui.theme.CreepsterFamily
 import com.goodbrainrot.app.ui.theme.DeepRainbow
@@ -232,9 +232,11 @@ private fun BrainHeader(modifier: Modifier = Modifier, showTitle: Boolean = true
                     .scale(shrink)
                     .pointerInput(Unit) {
                         detectTapGestures(onTap = {
-                            SoundEngine.playHit()
                             taps++
-                            if (taps >= 10) ZombieState.active.value = true
+                            if (taps >= 10) {
+                                BrainRotSfx.zombify()
+                                ZombieState.active.value = true
+                            } else BrainRotSfx.squeeze(taps)
                         })
                     }
             )
@@ -257,7 +259,7 @@ private fun BrainHeader(modifier: Modifier = Modifier, showTitle: Boolean = true
                     .size(60.dp)
                     .pointerInput(Unit) {
                         detectTapGestures(onTap = {
-                            SoundEngine.playFart((0 until SoundEngine.FART_VARIANTS).random())
+                            BrainRotSfx.fart()
                         })
                     }
             )

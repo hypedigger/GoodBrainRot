@@ -18,6 +18,7 @@ import kotlinx.coroutines.launch
 import kotlin.math.max
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -57,60 +58,66 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
 
 /**
- * [sample] : nom du pad (icône ic_pad_<sample> + fichier du kit par défaut).
- * [files] : fichiers du kit essayés dans l'ordre, le premier présent gagne ; si aucun
- * n'existe (dossier kits/ absent d'un clone propre), le pad joue la synthèse de [kind] :
- * un pad n'est jamais muet.
+ * [sample] : fichier du kit (assets/kits/<kit>/<sample>.ogg).
+ * [icon] : icône ic_pad_<icon> (fallback [emoji]).
+ * [level] : 1..4 pour les pads accordés d'une même rangée (basses, accords) : petites marches
+ * dessinées dans le coin, pour distinguer des pads qui partagent la même icône. 0 = aucune.
+ * [kind] : synthèse de secours si le fichier manque : un pad n'est jamais muet.
  */
 private data class Pad(
     val emoji: String,
     val sample: String,
     val kind: DrumKind,
-    val color: Color,
-    val files: List<String> = listOf(sample)
+    val icon: String = sample,
+    val level: Int = 0
 )
 
-private val PadColorsNeon = listOf(
-    Color(0xFFFF5DA2), Color(0xFF49E0FF), Color(0xFF6BFF8F), Color(0xFFFFE94A)
-)
-
-private fun c(i: Int) = PadColorsNeon[i % PadColorsNeon.size]
-
-// 20 pads (5x4) — kit hip-hop (boom-bap / 808)
-// shaker / claves n'ont pas de fichier dans le kit : synthèse. Le pad woodblock prend perc.wav
-// (présent dans le kit mais jamais utilisé avant).
+// 24 pads (6 rangées de 4) — kit hip-hop boom-bap, en do mineur. Une rangée = une famille :
+// batterie, batterie bis, basses 808 (do, mi♭, fa, sol), piano/cuivres, platine, voix et effets.
+// Sons : scripts/build_mpc_kits.py (CC0 + synthèse maison), détail dans CREDITS-ASSETS.md.
 private fun hiphopPads() = listOf(
-    Pad("🥁", "kick", DrumKind.KICK, c(0)), Pad("👏", "clap", DrumKind.CLAP, c(1)),
-    Pad("🎩", "hat", DrumKind.HAT, c(2)), Pad("🔓", "openhat", DrumKind.OPENHAT, c(3)),
-    Pad("🥁", "snare", DrumKind.SNARE, c(1)), Pad("🟫", "rim", DrumKind.RIM, c(2)),
-    Pad("🛢️", "tom", DrumKind.TOM, c(3)), Pad("🔔", "cowbell", DrumKind.COWBELL, c(0)),
-    Pad("🔊", "808", DrumKind.BASS, c(2)), Pad("🥁", "kick", DrumKind.KICK, c(3)),
-    Pad("👏", "clap", DrumKind.CLAP, c(0)), Pad("🎩", "hat", DrumKind.HAT, c(1)),
-    Pad("🎹", "stab", DrumKind.STAB, c(3)), Pad("✨", "blip", DrumKind.BLIP, c(0)),
-    Pad("🥽", "ride", DrumKind.RIDE, c(1)), Pad("💥", "crash", DrumKind.CRASH, c(2)),
-    Pad("🎶", "shaker", DrumKind.SHAKER, c(1)), Pad("🪵", "woodblock", DrumKind.WOODBLOCK, c(2), listOf("woodblock", "perc")),
-    Pad("🥢", "claves", DrumKind.CLAVES, c(3)), Pad("🔓", "openhat", DrumKind.OPENHAT, c(0))
+    Pad("🥁", "kick", DrumKind.KICK), Pad("🥁", "snare", DrumKind.SNARE),
+    Pad("👏", "clap", DrumKind.CLAP), Pad("🎩", "hat", DrumKind.HAT),
+    Pad("🥁", "kick2", DrumKind.KICK, icon = "kick"), Pad("🟫", "rim", DrumKind.RIM),
+    Pad("🔓", "openhat", DrumKind.OPENHAT), Pad("🎶", "shaker", DrumKind.SHAKER),
+    Pad("🔊", "808_c", DrumKind.BASS, icon = "808", level = 1),
+    Pad("🔊", "808_eb", DrumKind.BASS, icon = "808", level = 2),
+    Pad("🔊", "808_f", DrumKind.BASS, icon = "808", level = 3),
+    Pad("🔊", "808_g", DrumKind.BASS, icon = "808", level = 4),
+    Pad("🎹", "piano_cm", DrumKind.STAB, icon = "stab", level = 1),
+    Pad("🎹", "piano_ab", DrumKind.STAB, icon = "stab", level = 2),
+    Pad("🎺", "horn", DrumKind.STAB), Pad("💥", "crash", DrumKind.CRASH),
+    Pad("💿", "scratch", DrumKind.VINYL), Pad("💿", "scratch2", DrumKind.VINYL, icon = "vinyl"),
+    Pad("⏪", "vinylstop", DrumKind.VINYL, icon = "rewind"), Pad("🎻", "orchhit", DrumKind.STAB),
+    Pad("🎤", "yeah", DrumKind.BLIP, icon = "mic"), Pad("📣", "hey", DrumKind.CLAP, icon = "shout"),
+    Pad("🫰", "snap", DrumKind.CLAVES, icon = "claves"), Pad("📯", "airhorn", DrumKind.SWEEP)
 )
 
-// 20 pads — kit electro / techno
-// vinyl n'a pas de fichier dans le kit : synthèse. Le pad 808 prend bass.wav (jamais utilisé
-// avant) : 808.wav est le même fichier que kick.wav, le pad doublait donc la grosse caisse.
+// 24 pads — kit électro / house, en la mineur : batterie 909, cymbales, basses (la, do, fa, sol),
+// accords (la m, fa, do, sol : la suite des basses), effets, voix et percussions rigolotes.
 private fun electroPads() = listOf(
-    Pad("🥁", "kick", DrumKind.KICK, c(1)), Pad("👏", "clap", DrumKind.CLAP, c(2)),
-    Pad("🎩", "hat", DrumKind.HAT, c(3)), Pad("🔓", "openhat", DrumKind.OPENHAT, c(0)),
-    Pad("🔊", "808", DrumKind.BASS, c(2), listOf("bass", "808")), Pad("🥁", "snare", DrumKind.SNARE, c(3)),
-    Pad("⚡", "zap", DrumKind.ZAP, c(0)), Pad("🌊", "sweep", DrumKind.SWEEP, c(1)),
-    Pad("🔫", "laser", DrumKind.LASER, c(2)), Pad("🎹", "stab", DrumKind.STAB, c(3)),
-    Pad("🔔", "cowbell", DrumKind.COWBELL, c(0)), Pad("✨", "blip", DrumKind.BLIP, c(1)),
-    Pad("🥁", "kick", DrumKind.KICK, c(2)), Pad("👏", "clap", DrumKind.CLAP, c(3)),
-    Pad("💥", "crash", DrumKind.CRASH, c(0)), Pad("🎩", "hat", DrumKind.HAT, c(1)),
-    Pad("💿", "vinyl", DrumKind.VINYL, c(2)), Pad("⚡", "zap", DrumKind.ZAP, c(3)),
-    Pad("🌀", "sweep", DrumKind.SWEEP, c(0)), Pad("🔫", "laser", DrumKind.LASER, c(1))
+    Pad("🥁", "kick", DrumKind.KICK), Pad("👏", "clap", DrumKind.CLAP),
+    Pad("🥁", "snare", DrumKind.SNARE), Pad("🎩", "hat", DrumKind.HAT),
+    Pad("🥁", "kick2", DrumKind.KICK, icon = "kick"), Pad("🔓", "openhat", DrumKind.OPENHAT),
+    Pad("🥽", "ride", DrumKind.RIDE), Pad("💥", "crash", DrumKind.CRASH),
+    Pad("🔊", "bass_a", DrumKind.BASS, icon = "808", level = 1),
+    Pad("🔊", "bass_c", DrumKind.BASS, icon = "808", level = 2),
+    Pad("🔊", "bass_f", DrumKind.BASS, icon = "808", level = 3),
+    Pad("🔊", "bass_g", DrumKind.BASS, icon = "808", level = 4),
+    Pad("🎹", "chord_am", DrumKind.STAB, icon = "synth", level = 1),
+    Pad("🎹", "chord_f", DrumKind.STAB, icon = "synth", level = 2),
+    Pad("🎹", "chord_c", DrumKind.STAB, icon = "synth", level = 3),
+    Pad("🎹", "chord_g", DrumKind.STAB, icon = "synth", level = 4),
+    Pad("🔫", "laser", DrumKind.LASER), Pad("⚡", "zap", DrumKind.ZAP),
+    Pad("🌊", "riser", DrumKind.SWEEP, icon = "sweep"), Pad("💥", "boom", DrumKind.KICK, icon = "tom"),
+    Pad("🤖", "robot", DrumKind.BLIP, icon = "shout"), Pad("🎤", "hey", DrumKind.CLAP, icon = "mic"),
+    Pad("✨", "blip", DrumKind.BLIP), Pad("🔔", "cowbell", DrumKind.COWBELL)
 )
 
 /**
- * MPC : grille 4×4 de pads remplissant tout l'écran. Joue un sample du kit s'il
- * est présent (assets/kits/<kit>/), sinon la batterie 808/909 synthétisée.
+ * MPC : 24 pads remplissant tout l'écran — 6 rangées de 4 en portrait, 3 rangées de 8 en paysage
+ * (chaque rangée paysage = deux rangées portrait côte à côte, même ordre). Joue le sample du kit
+ * (assets/kits/<kit>/), sinon la batterie synthétisée.
  */
 @Composable
 fun MpcScreen(kit: String, onBack: () -> Unit) {
@@ -153,28 +160,31 @@ fun MpcScreen(kit: String, onBack: () -> Unit) {
         val held = remember(kit) { mutableStateListOf<Int>().apply { repeat(pads.size) { add(0) } } }
         // nombre de coups par pad : relance l'animation de frappe du pad
         val hits = remember(kit) { mutableStateListOf<Int>().apply { repeat(pads.size) { add(0) } } }
-        val rows = pads.size / 4
-        val fx = remember(kit) { PadFxState(cols = 4, rows = rows) }
+        val density = LocalDensity.current
+        val gapPx = with(density) { PadGap.toPx() }
+        val insetPx = with(density) { PadInset.toPx() }
+        BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
+        // Paysage : 3 rangées de 8 (des pads presque carrés au lieu de 6 rangées écrasées)
+        val cols = if (maxWidth > maxHeight * 1.2f) 8 else 4
+        val rows = pads.size / cols
+        val fx = remember(kit, cols) { PadFxState(cols = cols, rows = rows) }
         val hit: (Int) -> Unit = { idx ->
             if (kitReady.value) {
                 Haptics.tap(context)
-                // premier fichier du kit disponible, sinon synthèse : jamais de pad muet
-                if (pads[idx].files.none { SampleEngine.play(folder, it) }) SoundEngine.playDrum(pads[idx].kind)
+                // sample du kit, sinon synthèse : jamais de pad muet
+                if (!SampleEngine.play(folder, pads[idx].sample)) SoundEngine.playDrum(pads[idx].kind)
                 hits[idx] = hits[idx] + 1
                 val k = pads[idx].kind
                 val big = k == DrumKind.KICK || k == DrumKind.BASS || k == DrumKind.SNARE ||
                     k == DrumKind.CLAP || k == DrumKind.CRASH
-                fx.hit(idx, padColorFor(idx), if (big) 1f else 0.65f, bass = k == DrumKind.KICK || k == DrumKind.BASS)
+                fx.hit(idx, padColorFor(idx, pads.size), if (big) 1f else 0.65f, bass = k == DrumKind.KICK || k == DrumKind.BASS)
             }
         }
         val currentHit by rememberUpdatedState(hit)
-        val density = LocalDensity.current
-        val gapPx = with(density) { PadGap.toPx() }
-        val insetPx = with(density) { PadInset.toPx() }
         Box(modifier = Modifier.fillMaxSize()) {
             // halo coloré + onde de basse, derrière les pads
             PadGlowLayer(fx, gapPx, insetPx)
-            // Grille de pads (5 rangées de 4) qui remplit la hauteur restante.
+            // Grille de pads (6×4 ou 3×8) qui remplit la place restante.
             // Les doigts sont suivis sur toute la grille, comme au piano : poser un doigt joue le pad,
             // glisser sur un autre pad le joue à son tour ; plusieurs doigts à la fois.
             Column(
@@ -182,18 +192,18 @@ fun MpcScreen(kit: String, onBack: () -> Unit) {
                     .fillMaxSize()
                     .padding(PadInset)
                     .graphicsLayer { alpha = if (loading) 0.4f else 1f }
-                    .pointerInput(kit) {
+                    .pointerInput(kit, cols) {
                         val gap = PadGap.toPx()
                         val step = 3.dp.toPx()
                         fun padAt(p: Offset): Int {
-                            val cw = (size.width - gap * 3) / 4f
+                            val cw = (size.width - gap * (cols - 1)) / cols
                             val ch = (size.height - gap * (rows - 1)) / rows
                             if (p.x < 0f || p.y < 0f || p.x >= size.width || p.y >= size.height) return -1
-                            val col = (p.x / (cw + gap)).toInt().coerceIn(0, 3)
+                            val col = (p.x / (cw + gap)).toInt().coerceIn(0, cols - 1)
                             val row = (p.y / (ch + gap)).toInt().coerceIn(0, rows - 1)
                             // dans l'espace entre deux pads : on reste sur le pad courant (pas de son)
                             if (p.x - col * (cw + gap) > cw || p.y - row * (ch + gap) > ch) return -2
-                            return row * 4 + col
+                            return row * cols + col
                         }
                         val onPad = HashMap<Long, Int>()
                         awaitPointerEventScope {
@@ -212,7 +222,7 @@ fun MpcScreen(kit: String, onBack: () -> Unit) {
                                     // traînée lumineuse sous le doigt (repère du canevas = grille + marge)
                                     val trailPad = if (at >= 0) at else before
                                     if (trailPad >= 0 && kitReady.value) {
-                                        fx.move(id, change.position + Offset(insetPx, insetPx), padColorFor(trailPad), step)
+                                        fx.move(id, change.position + Offset(insetPx, insetPx), padColorFor(trailPad, pads.size), step)
                                     }
                                     if (at == -2) continue                    // dans un interstice
                                     if (change.changedToDown() || at != before) {
@@ -227,16 +237,16 @@ fun MpcScreen(kit: String, onBack: () -> Unit) {
                     },
                 verticalArrangement = Arrangement.spacedBy(PadGap)
             ) {
-                for (rowStart in 0 until pads.size step 4) {
+                for (rowStart in 0 until pads.size step cols) {
                     Row(
                         modifier = Modifier.fillMaxWidth().weight(1f),
                         horizontalArrangement = Arrangement.spacedBy(PadGap)
                     ) {
-                        for (col in 0 until 4) {
+                        for (col in 0 until cols) {
                             val idx = rowStart + col
                             PadButton(
                                 pad = pads[idx],
-                                color = padColorFor(idx),
+                                color = padColorFor(idx, pads.size),
                                 pressed = held[idx] > 0,
                                 hitCount = hits[idx],
                                 modifier = Modifier.weight(1f).fillMaxHeight()
@@ -248,15 +258,16 @@ fun MpcScreen(kit: String, onBack: () -> Unit) {
             // onde de choc, étincelles et traînées, au-dessus des pads (ne capte aucun toucher)
             PadFxLayer(fx, gapPx, insetPx)
         }
+        }
     }
 }
 
 private val PadGap = 10.dp
 private val PadInset = 10.dp
 
-// Couleur unique par pad (20 teintes) pour différencier même les emojis répétés.
-private fun padColorFor(index: Int): Color {
-    val hue = (index * 360f / 20f) % 360f
+// Couleur unique par pad (arc-en-ciel sur toute la grille) pour différencier même les icônes répétées.
+private fun padColorFor(index: Int, count: Int): Color {
+    val hue = (index * 360f / count) % 360f
     return Color.hsv(hue, 0.72f, 1f)
 }
 
@@ -335,6 +346,19 @@ private fun PadButton(pad: Pad, color: Color, pressed: Boolean, hitCount: Int, m
                     )
                 )
                 drawContent()
+                // pads accordés : petites marches qui montent (1 à 4) dans le coin bas-droit
+                if (pad.level > 0) {
+                    val bw = 4.dp.toPx(); val bg = 2.5.dp.toPx(); val bh = 4.dp.toPx()
+                    val right = size.width - 9.dp.toPx(); val bottom = size.height - 8.dp.toPx()
+                    for (i in 0 until 4) {
+                        val h = bh * (i + 1)
+                        drawRoundRect(
+                            if (i < pad.level) Color.White.copy(alpha = 0.85f) else Color.White.copy(alpha = 0.18f),
+                            topLeft = Offset(right - (4 - i) * (bw + bg) + bg, bottom - h),
+                            size = Size(bw, h), cornerRadius = CornerRadius(bw / 2)
+                        )
+                    }
+                }
                 // liseré lumineux (plus clair en haut, comme éclairé par-dessus)
                 val sw = 2.dp.toPx()
                 drawRoundRect(
@@ -353,10 +377,10 @@ private fun PadButton(pad: Pad, color: Color, pressed: Boolean, hitCount: Int, m
             },
         contentAlignment = Alignment.Center
     ) {
-        // Icône IA du sample (ic_pad_<sample>) ; fallback emoji si absente.
+        // Icône IA du pad (ic_pad_<icon>) ; fallback emoji si absente.
         val context = LocalContext.current
-        val iconRes = remember(pad.sample) {
-            context.resources.getIdentifier("ic_pad_${pad.sample}", "drawable", context.packageName)
+        val iconRes = remember(pad.icon) {
+            context.resources.getIdentifier("ic_pad_${pad.icon}", "drawable", context.packageName)
         }
         val iconMod = Modifier
             .fillMaxSize(0.56f)

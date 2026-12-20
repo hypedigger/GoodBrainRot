@@ -371,7 +371,7 @@ All bundled images were resolved.
 - Vroum sound effects (engine loop, turbo, impacts, jump/landing, horn, splash, countdown and GO, checkpoint fanfare, bonus chimes, roar): synthesized for the game by `scripts/make_vroum_sfx.py`, no third-party audio. The other Vroum samples (pick-ups, coin, star, laser shot, finish fanfare, game-over and victory jingles, applause, reversing beep, bear growl, boost loop) are unchanged third-party files covered by the other entries of this section.
 - Garden minigame sounds: "Chainsaw 10.ogg", "Birds singing in garden.ogg", "Breeze birds and geese.ogg" (public domain), "nail clipper" (Flame, not lame — CC0), all Wikimedia Commons; "WWS Hedgetrimmer.ogg" — Wikimedia Commons, **CC BY 4.0** (WWS).
 - Impact/interface sound effects: Kenney "Impact Sounds" and "Interface Sounds" packs (CC0, https://kenney.nl); "Car Sound Effects Pack (Low Quality)" (CC0, OpenGameArt).
-- MPC drum samples: Sonic Pi (github.com/sonic-pi-net/sonic-pi, CC0) and Dirt-Samples (github.com/tidalcycles/Dirt-Samples, freely reusable).
+- MPC drum kits: CC0 sounds (Freesound, Sonic Pi, VCSL) and original synthesis — see the "MPC kits" table at the end of this file.
 - Instrument samples ("realistic sound" option): tonejs-instruments (github.com/nbrosowsky/tonejs-instruments); piano = Salamander Grand Piano — **CC BY 3.0** (Alexander Holm), attribution required; guitars (acoustic/electric/nylon), bass, xylophone from the same repository.
 - Minigame sprites, illustrations and textures: generated locally (Z-Image Turbo via ComfyUI). Music: MusicGen (local generation).
 - Missing assets fall back automatically in the app: emoji for images, text-to-speech for sounds.
@@ -383,6 +383,31 @@ except Oman (Omani Open Government Licence 1.0). Country list, ISO codes and nam
 some names shortened for children. The source page of each flag is stored in `assets/content/flags.json`.
 
 - Vroum boost engine loop (`res/raw/sfx_vv_boostloop.ogg`): [Ferrari Scuderia Spider 16M.ogg](https://commons.wikimedia.org/wiki/File%3AFerrari_Scuderia_Spider_16M.ogg) by Edvvc, CC BY-SA 3.0 — a steady 1.6 s full-throttle excerpt, cross-faded into a loop.
+
+## BrainRot easter egg sounds (Freesound / OpenGameArt, CC0)
+
+Home-screen easter egg: squeezing the brain logo, the zombie transformation and the zombie-brain farts.
+All sources are CC0 (public domain dedication; credited anyway). Trimmed, faded, loudness-matched,
+mono Ogg Vorbis in `res/raw/`.
+
+| Local file | Source | Author | License |
+|---|---|---|---|
+| `sfx_br_squeeze.ogg` (squeak) | [squeak toy sounds](https://opengameart.org/content/squeak-toy-sounds) | bart | CC0 |
+| `sfx_br_squeeze.ogg` (squish) | [Cartoon Splat](https://freesound.org/people/Breviceps/sounds/445117/) | Breviceps | CC0 |
+| `sfx_br_zombify.ogg` (pop) | [S24-24 Comedy cartoon cork pop.wav](https://freesound.org/people/craigsmith/sounds/676000/) | craigsmith | CC0 |
+| `sfx_br_zombify.ogg` (sparkles) | [Magic Wand Glitter](https://freesound.org/people/qubodup/sounds/211624/) | qubodup | CC0 |
+| `sfx_br_zombify.ogg` (slide whistle) | [SLIDE WHISTLE - 1](https://freesound.org/people/SamuelGremaud/sounds/517633/) | SamuelGremaud | CC0 |
+| `sfx_br_zombify.ogg` (voice) | [brains! brains?](https://freesound.org/people/chestnutjam/sounds/399292/) | chestnutjam | CC0 |
+| `sfx_br_fart01.ogg`, final toot of `sfx_br_zombify.ogg` | [Fart 3](https://freesound.org/people/Breviceps/sounds/446000/) | Breviceps | CC0 |
+| `sfx_br_fart02.ogg`, `sfx_br_fart03.ogg`, `sfx_br_fart11.ogg` | [Farts, loud and flabby x7](https://freesound.org/people/peridactyloptrix/sounds/202528/) | peridactyloptrix | CC0 |
+| `sfx_br_fart04.ogg` | [Trumpet Fart](https://freesound.org/people/DSISStudios/sounds/640803/) | DSISStudios | CC0 |
+| `sfx_br_fart05.ogg` | [Chair Fart](https://freesound.org/people/Ezcah/sounds/266450/) | Ezcah | CC0 |
+| `sfx_br_fart06.ogg` | [Raspberry.aif](https://freesound.org/people/oldedgar/sounds/97979/) | oldedgar | CC0 |
+| `sfx_br_fart07.ogg`, `sfx_br_fart_super.ogg` | [WAV Fart Vegan 086](https://freesound.org/people/frenkfurth/sounds/777448/) | frenkfurth | CC0 |
+| `sfx_br_fart08.ogg` | [fart_echo.wav](https://freesound.org/people/MokkaCicc/sounds/83093/) | MokkaCicc | CC0 |
+| `sfx_br_fart09.ogg` | [Funny Fart Sound Effect](https://freesound.org/people/ManDaKi/sounds/883840/) | ManDaKi | CC0 |
+| `sfx_br_fart10.ogg` | [Fart.mp3](https://freesound.org/people/TeddyFerguson/sounds/610067/) | TeddyFerguson | CC0 |
+| `sfx_br_fart12.ogg` | [Farts Fake 001.](https://freesound.org/people/frenkfurth/sounds/654573/) | frenkfurth | CC0 |
 
 ## Vehicle sounds (Wikimedia Commons)
 
@@ -441,3 +466,71 @@ Trimmed to the clearest ~3 s, normalized and re-encoded (mono Ogg Vorbis).
 | `sounds/turkey_bird.ogg` | [Gobbler.ogg](https://commons.wikimedia.org/wiki/File%3AGobbler.ogg) | bod | Public domain |
 | `sounds/whale.ogg` | [Humpback-Whale-Song-and-Foraging-Behavior-on-an-Antarctic-Feeding-Ground-pone.0051214.s001.oga](https://commons.wikimedia.org/wiki/File%3AHumpback-Whale-Song-and-Foraging-Behavior-on-an-Antarctic-Feeding-Ground-pone.0051214.s001.oga) | Stimpert A, Peavey L, Friedlaender A, Nowacek D | CC BY 2.5 |
 | `sounds/wolf.ogg` | [Wolf howls.ogg](https://commons.wikimedia.org/wiki/File%3AWolf_howls.ogg) | unknown | Public domain |
+
+## MPC kits (hip-hop / electro)
+
+`app/src/main/assets/kits/<kit>/<pad>.ogg`, built by `scripts/build_mpc_kits.py` (trim, fades, transposition,
+loudness balance, OGG Vorbis). Every source is **CC0 / public domain**, so the processed samples are
+redistributed in this repository; attribution below is given as a courtesy. Freesound sounds are used through
+their HQ previews and the script re-checks each sound's licence before downloading it. Sonic Pi samples:
+github.com/sonic-pi-net/sonic-pi (`etc/samples`, CC0). VCSL: Versilian Community Sample Library,
+github.com/sgossner/VCSL (CC0). Synthesized sounds are original work under the repository licence.
+Hip-hop kit in C minor, electro kit in A minor: every pitched pad fits the kit's key.
+
+### Hip-hop
+
+| Pad | Source | Note |
+|---|---|---|
+| `kick` | Freesound [#509597 “Boom Bap Kick 1”](https://freesound.org/s/509597/) by tripjazz |  |
+| `snare` | Freesound [#509601 “Boom Bap Snare”](https://freesound.org/s/509601/) by tripjazz |  |
+| `clap` | Freesound [#561113 “Clap-13.wav”](https://freesound.org/s/561113/) by Sorinious_Genious |  |
+| `hat` | Freesound [#45664 “Zildjian A Custom Hi-Hat Cymbals Closed Hit.WAV”](https://freesound.org/s/45664/) by pjcohen |  |
+| `kick2` | Freesound [#131336 “kick HipHop 1.wav”](https://freesound.org/s/131336/) by nahmandub |  |
+| `rim` | Freesound [#132418 “Rimshot (sweet)”](https://freesound.org/s/132418/) by Sajmund |  |
+| `openhat` | Freesound [#104230 “HHAT Paiste 302+ 14'' semi open FF.wav”](https://freesound.org/s/104230/) by minorr |  |
+| `shaker` | Freesound [#792505 “Big Maraca OS 1”](https://freesound.org/s/792505/) by Sadiquecat |  |
+| `808_c` | Synthesized by `scripts/build_mpc_kits.py` (original) | 808 bass, C2 |
+| `808_eb` | Synthesized by `scripts/build_mpc_kits.py` (original) | 808 bass, E♭2 |
+| `808_f` | Synthesized by `scripts/build_mpc_kits.py` (original) | 808 bass, F2 |
+| `808_g` | Synthesized by `scripts/build_mpc_kits.py` (original) | 808 bass, G2 |
+| `piano_cm` | Piano chord built from VCSL “Grand Piano, Steinway B” samples (C3, D4, G♯4, A♯4) | C minor 7, notes retuned by ±1 semitone |
+| `piano_ab` | Piano chord built from VCSL “Grand Piano, Steinway B” samples (G♯2, C4, D4, G♯4) | A♭ major 7 |
+| `horn` | Freesound [#350433 “Horn Stabs Entrance”](https://freesound.org/s/350433/) by bevibeldesign | 3rd stab, transposed +2 semitones (C) |
+| `crash` | Sonic Pi sample `drum_splash_hard` (from Freesound [#100060](https://freesound.org/s/100060/) by menegass) |  |
+| `scratch` | Freesound [#71853 “record_scratch.wav”](https://freesound.org/s/71853/) by ludvique |  |
+| `scratch2` | Freesound [#208759 “Babyscratch.wav”](https://freesound.org/s/208759/) by NobodyYouKnowOf |  |
+| `vinylstop` | Freesound [#881747 “Vinyl Stop Short”](https://freesound.org/s/881747/) by Qvantor |  |
+| `orchhit` | Freesound [#570804 “orchestra hit 2.wav”](https://freesound.org/s/570804/) by soundslikewillem | transposed +3 semitones (C) |
+| `yeah` | Freesound [#457917 “funny kids 7 yeah”](https://freesound.org/s/457917/) by phantastonia |  |
+| `hey` | Freesound [#57204 “Men Shouting Hey.wav”](https://freesound.org/s/57204/) by Jace |  |
+| `snap` | Freesound [#158615 “finger_snap1.wav”](https://freesound.org/s/158615/) by Lumineve |  |
+| `airhorn` | Freesound [#581334 “Air Horn Hype.wav”](https://freesound.org/s/581334/) by zar.265 |  |
+
+### Electro
+
+| Pad | Source | Note |
+|---|---|---|
+| `kick` | Freesound [#145775 “909 kICK.WAV”](https://freesound.org/s/145775/) by ZeSoundResearchInc. |  |
+| `clap` | Freesound [#239906 “Fat clap”](https://freesound.org/s/239906/) by deleted_user_2906614 |  |
+| `snare` | Freesound [#172122 “Pendulum__SNARE.wav”](https://freesound.org/s/172122/) by n1ghthawk |  |
+| `hat` | Sonic Pi sample `hat_gem` (from Freesound [#273186](https://freesound.org/s/273186/) by IanStarGem) |  |
+| `kick2` | Sonic Pi sample `bd_tek` (from Freesound [#171104](https://freesound.org/s/171104/) by DWSD) |  |
+| `openhat` | Freesound [#414971 “Classic_TR_909_HatOpen_JdXi_5”](https://freesound.org/s/414971/) by GRD-music- |  |
+| `ride` | Sonic Pi sample `ride_tri` (from Freesound [#425449](https://freesound.org/s/425449/) by trivialAccapella) |  |
+| `crash` | Freesound [#743638 “Normalized 909 Crash Cymbal”](https://freesound.org/s/743638/) by 3nderium |  |
+| `bass_a` | Synthesized by `scripts/build_mpc_kits.py` (original) | pluck bass, A1 |
+| `bass_c` | Synthesized by `scripts/build_mpc_kits.py` (original) | pluck bass, C2 |
+| `bass_f` | Synthesized by `scripts/build_mpc_kits.py` (original) | pluck bass, F2 |
+| `bass_g` | Synthesized by `scripts/build_mpc_kits.py` (original) | pluck bass, G2 |
+| `chord_am` | Synthesized by `scripts/build_mpc_kits.py` (original) | supersaw stab, A minor |
+| `chord_f` | Synthesized by `scripts/build_mpc_kits.py` (original) | supersaw stab, F major |
+| `chord_c` | Synthesized by `scripts/build_mpc_kits.py` (original) | supersaw stab, C major |
+| `chord_g` | Synthesized by `scripts/build_mpc_kits.py` (original) | supersaw stab, G major |
+| `laser` | Freesound [#361471 “Laser Gun.wav”](https://freesound.org/s/361471/) by zazz.sound.design |  |
+| `zap` | Synthesized by `scripts/build_mpc_kits.py` (original) | FM zap |
+| `riser` | Freesound [#685256 “Riser sound effect short.wav”](https://freesound.org/s/685256/) by syntheffects |  |
+| `boom` | Sonic Pi sample `perc_impact1` (from Freesound [#415578](https://freesound.org/s/415578/) by hullum) |  |
+| `robot` | Freesound [#131006 “robot_letsrock-by-shot846.wav”](https://freesound.org/s/131006/) by Shot846 |  |
+| `hey` | Freesound [#639864 “Female Voc txt_ Hey 2.wav”](https://freesound.org/s/639864/) by owstu |  |
+| `blip` | Sonic Pi sample `elec_ping` (from Freesound [#13119](https://freesound.org/s/13119/) by looppool) |  |
+| `cowbell` | Freesound [#519303 “TR08_CowBell01.WAV”](https://freesound.org/s/519303/) by Karman_Lyne |  |

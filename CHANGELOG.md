@@ -1,5 +1,9 @@
 # Nouveautés — GoodBrainRot
 
+## 4.54 — 2026-12-20
+- **Pads hip-hop et électro refaits** : 24 pads chacun (6 lignes de 4 en portrait, 3 lignes de 8 en paysage) et des sons de bien meilleure qualité, tous libres (CC0) ou synthétisés, désormais inclus dans la version publique. Hip-hop en do mineur : batteries boom-bap, basses 808 accordées, accords de piano, cuivres, scratchs, arrêt de disque, « yeah ! », corne de brume. Électro en la mineur : batterie 909, basses et accords de synthé, laser, montée, voix de robot. Les pads qui jouent une note portent un repère 1 à 4 ; tout sonne juste ensemble.
+- **Cerveau caché : nouveaux sons enregistrés** (CC0) : un jouet qui couine de plus en plus aigu à chaque tape, une transformation en zombie (pop magique, sifflet qui descend, « Braaains ! »), puis 12 vrais prouts variés tirés au hasard, et de temps en temps un super prout.
+
 ## 4.53 — 2026-12-20
 - **Nouveau quiz « Devine la fleur »** dans Reconnais : 50 fleurs parmi les plus connues en France (rose, tulipe, tournesol, marguerite, coquelicot, muguet, lavande… jusqu'à l'edelweiss et la digitale), de la plus familière à la plus rare, avec une photo nette pour chacune (Wikimedia Commons, licences libres, auteurs crédités). Les fleurs qui se ressemblent (marguerite/pâquerette, pensée/violette, lilas/glycine…) ne sont jamais proposées ensemble. Noms vérifiés dans les 5 langues ; les fleurs entrent aussi dans « Tout mélangé » et dans l'écran parents.
 
