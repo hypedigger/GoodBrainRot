@@ -20,6 +20,19 @@ object Sfx {
 
     // Clés logiques → ressource res/raw.
     private val RES = mapOf(
+        // Objets flottants des menus (voir MenuSfx) : chargés en premier, l'accueil est le premier écran.
+        "mn_home_1" to R.raw.sfx_mn_home_1, "mn_home_2" to R.raw.sfx_mn_home_2, "mn_home_3" to R.raw.sfx_mn_home_3, "mn_home_4" to R.raw.sfx_mn_home_4,
+        "mn_music_1" to R.raw.sfx_mn_music_1, "mn_music_2" to R.raw.sfx_mn_music_2, "mn_music_3" to R.raw.sfx_mn_music_3, "mn_music_4" to R.raw.sfx_mn_music_4,
+        "mn_music_5" to R.raw.sfx_mn_music_5, "mn_music_6" to R.raw.sfx_mn_music_6, "mn_music_7" to R.raw.sfx_mn_music_7,
+        "mn_recog_1" to R.raw.sfx_mn_recog_1, "mn_recog_2" to R.raw.sfx_mn_recog_2, "mn_recog_3" to R.raw.sfx_mn_recog_3, "mn_recog_4" to R.raw.sfx_mn_recog_4,
+        "mn_devine_1" to R.raw.sfx_mn_devine_1, "mn_devine_2" to R.raw.sfx_mn_devine_2, "mn_devine_3" to R.raw.sfx_mn_devine_3, "mn_devine_4" to R.raw.sfx_mn_devine_4,
+        "mn_listen_1" to R.raw.sfx_mn_listen_1, "mn_listen_2" to R.raw.sfx_mn_listen_2, "mn_listen_3" to R.raw.sfx_mn_listen_3, "mn_listen_4" to R.raw.sfx_mn_listen_4,
+        "mn_games_1" to R.raw.sfx_mn_games_1, "mn_games_2" to R.raw.sfx_mn_games_2, "mn_games_3" to R.raw.sfx_mn_games_3, "mn_games_4" to R.raw.sfx_mn_games_4,
+        "mn_create_1" to R.raw.sfx_mn_create_1, "mn_create_2" to R.raw.sfx_mn_create_2, "mn_create_3" to R.raw.sfx_mn_create_3, "mn_create_4" to R.raw.sfx_mn_create_4,
+        // explosion d'un objet flottant tapé 20 fois (un « pouf » par thème)
+        "mn_boom_home" to R.raw.sfx_mn_boom_home, "mn_boom_music" to R.raw.sfx_mn_boom_music, "mn_boom_recog" to R.raw.sfx_mn_boom_recog,
+        "mn_boom_devine" to R.raw.sfx_mn_boom_devine, "mn_boom_listen" to R.raw.sfx_mn_boom_listen, "mn_boom_games" to R.raw.sfx_mn_boom_games,
+        "mn_boom_create" to R.raw.sfx_mn_boom_create,
         // Easter egg BrainRot (accueil) : enregistrements libres CC0 (Freesound / OpenGameArt), voir BrainRotSfx.
         // En tête de liste : le SoundPool charge dans l'ordre et l'accueil est le premier écran.
         "br_squeeze" to R.raw.sfx_br_squeeze,
@@ -78,15 +91,40 @@ object Sfx {
         "vv_beep" to R.raw.sfx_vv_beep,
         "vv_bear" to R.raw.sfx_vv_bear,
         "vv_boostloop" to R.raw.sfx_vv_boostloop,   // moteur de course à plein régime (boost, en boucle)
+        // ---- Jardinier Zen — OUTILS de l'atelier (début) : enregistrements réels CC0 retravaillés
+        // (scripts/make_garden_tool_sfx.py) ; variantes « clé », « clé_2 »… tirées par GardenSfx.Bank
+        "gt_leaf" to R.raw.sfx_gt_leaf, "gt_leaf_2" to R.raw.sfx_gt_leaf_2, "gt_leaf_3" to R.raw.sfx_gt_leaf_3, "gt_leaf_4" to R.raw.sfx_gt_leaf_4, "gt_leaf_5" to R.raw.sfx_gt_leaf_5,
+        "gt_clip" to R.raw.sfx_gt_clip, "gt_clip_2" to R.raw.sfx_gt_clip_2, "gt_clip_3" to R.raw.sfx_gt_clip_3, "gt_clip_4" to R.raw.sfx_gt_clip_4,
+        "gt_scis" to R.raw.sfx_gt_scis, "gt_scis_2" to R.raw.sfx_gt_scis_2, "gt_scis_3" to R.raw.sfx_gt_scis_3, "gt_scis_4" to R.raw.sfx_gt_scis_4,
+        "gt_secat" to R.raw.sfx_gt_secat, "gt_secat_2" to R.raw.sfx_gt_secat_2, "gt_secat_3" to R.raw.sfx_gt_secat_3, "gt_secat_4" to R.raw.sfx_gt_secat_4,
+        "gt_shears" to R.raw.sfx_gt_shears, "gt_shears_2" to R.raw.sfx_gt_shears_2, "gt_shears_3" to R.raw.sfx_gt_shears_3, "gt_shears_4" to R.raw.sfx_gt_shears_4,
+        "gt_shark" to R.raw.sfx_gt_shark, "gt_shark_2" to R.raw.sfx_gt_shark_2, "gt_shark_3" to R.raw.sfx_gt_shark_3, "gt_shark_4" to R.raw.sfx_gt_shark_4,
+        "gt_axe" to R.raw.sfx_gt_axe, "gt_axe_2" to R.raw.sfx_gt_axe_2, "gt_axe_3" to R.raw.sfx_gt_axe_3, "gt_axe_4" to R.raw.sfx_gt_axe_4,
+        "gt_axe_swing" to R.raw.sfx_gt_axe_swing, "gt_axe_swing_2" to R.raw.sfx_gt_axe_swing_2, "gt_axe_swing_3" to R.raw.sfx_gt_axe_swing_3,
+        "gt_mous_loop" to R.raw.sfx_gt_mous_loop,
+        "gt_mous_cut" to R.raw.sfx_gt_mous_cut, "gt_mous_cut_2" to R.raw.sfx_gt_mous_cut_2, "gt_mous_cut_3" to R.raw.sfx_gt_mous_cut_3,
+        "gt_mini_loop" to R.raw.sfx_gt_mini_loop,
+        "gt_mini_cut" to R.raw.sfx_gt_mini_cut, "gt_mini_cut_2" to R.raw.sfx_gt_mini_cut_2, "gt_mini_cut_3" to R.raw.sfx_gt_mini_cut_3,
+        "gt_hedge_loop" to R.raw.sfx_gt_hedge_loop,
+        "gt_hedge_cut" to R.raw.sfx_gt_hedge_cut, "gt_hedge_cut_2" to R.raw.sfx_gt_hedge_cut_2, "gt_hedge_cut_3" to R.raw.sfx_gt_hedge_cut_3,
+        "gt_saber_loop" to R.raw.sfx_gt_saber_loop,
+        "gt_saber_on" to R.raw.sfx_gt_saber_on, "gt_saber_on_2" to R.raw.sfx_gt_saber_on_2,
+        "gt_saber_swing" to R.raw.sfx_gt_saber_swing, "gt_saber_swing_2" to R.raw.sfx_gt_saber_swing_2, "gt_saber_swing_3" to R.raw.sfx_gt_saber_swing_3, "gt_saber_swing_4" to R.raw.sfx_gt_saber_swing_4,
+        "gt_saber_cut" to R.raw.sfx_gt_saber_cut, "gt_saber_cut_2" to R.raw.sfx_gt_saber_cut_2, "gt_saber_cut_3" to R.raw.sfx_gt_saber_cut_3,
+        "gt_saw_loop" to R.raw.sfx_gt_saw_loop,
+        "gt_saw_rev" to R.raw.sfx_gt_saw_rev, "gt_saw_rev_2" to R.raw.sfx_gt_saw_rev_2,
+        "gt_saw_cut" to R.raw.sfx_gt_saw_cut, "gt_saw_cut_2" to R.raw.sfx_gt_saw_cut_2, "gt_saw_cut_3" to R.raw.sfx_gt_saw_cut_3,
+        "gt_nuke_loop" to R.raw.sfx_gt_nuke_loop,
+        "gt_nuke_rev" to R.raw.sfx_gt_nuke_rev, "gt_nuke_rev_2" to R.raw.sfx_gt_nuke_rev_2,
+        "gt_nuke_cut" to R.raw.sfx_gt_nuke_cut, "gt_nuke_cut_2" to R.raw.sfx_gt_nuke_cut_2, "gt_nuke_cut_3" to R.raw.sfx_gt_nuke_cut_3,
+        // ---- Jardinier Zen — OUTILS de l'atelier (fin)
         // Jardinier Zen : sons synthétisés pour le jeu (scripts/make_garden_sfx.py), en plusieurs variantes
-        // (« clé », « clé_2 », « clé_3 »… tirées au hasard par GardenSfx)
+        // (« clé », « clé_2 », « clé_3 »… tirées au hasard par GardenSfx) ; gz_swish, gz_tchak et gz_nuke viennent
+        // d'enregistrements réels (scripts/make_garden_tool_sfx.py, voir le bloc OUTILS)
         "gz_swish" to R.raw.sfx_gz_swish, "gz_swish_2" to R.raw.sfx_gz_swish_2, "gz_swish_3" to R.raw.sfx_gz_swish_3, "gz_swish_4" to R.raw.sfx_gz_swish_4, "gz_swish_5" to R.raw.sfx_gz_swish_5,
         "gz_launch" to R.raw.sfx_gz_launch, "gz_launch_2" to R.raw.sfx_gz_launch_2, "gz_launch_3" to R.raw.sfx_gz_launch_3, "gz_launch_4" to R.raw.sfx_gz_launch_4,
-        "gz_chop" to R.raw.sfx_gz_chop, "gz_chop_2" to R.raw.sfx_gz_chop_2, "gz_chop_3" to R.raw.sfx_gz_chop_3, "gz_chop_4" to R.raw.sfx_gz_chop_4, "gz_chop_5" to R.raw.sfx_gz_chop_5,
         "gz_splat" to R.raw.sfx_gz_splat, "gz_splat_2" to R.raw.sfx_gz_splat_2, "gz_splat_3" to R.raw.sfx_gz_splat_3, "gz_splat_4" to R.raw.sfx_gz_splat_4, "gz_splat_5" to R.raw.sfx_gz_splat_5,
         "gz_bamboo" to R.raw.sfx_gz_bamboo, "gz_bamboo_2" to R.raw.sfx_gz_bamboo_2, "gz_bamboo_3" to R.raw.sfx_gz_bamboo_3, "gz_bamboo_4" to R.raw.sfx_gz_bamboo_4,
-        "gz_snip" to R.raw.sfx_gz_snip, "gz_snip_2" to R.raw.sfx_gz_snip_2, "gz_snip_3" to R.raw.sfx_gz_snip_3, "gz_snip_4" to R.raw.sfx_gz_snip_4,
-        "gz_zap" to R.raw.sfx_gz_zap, "gz_zap_2" to R.raw.sfx_gz_zap_2, "gz_zap_3" to R.raw.sfx_gz_zap_3,
         "gz_chew" to R.raw.sfx_gz_chew, "gz_chew_2" to R.raw.sfx_gz_chew_2, "gz_chew_3" to R.raw.sfx_gz_chew_3, "gz_chew_4" to R.raw.sfx_gz_chew_4,
         "gz_combo3" to R.raw.sfx_gz_combo3,
         "gz_combo4" to R.raw.sfx_gz_combo4,
@@ -102,8 +140,6 @@ object Sfx {
         "gz_sting" to R.raw.sfx_gz_sting, "gz_sting_2" to R.raw.sfx_gz_sting_2, "gz_sting_3" to R.raw.sfx_gz_sting_3,
         "gz_nest" to R.raw.sfx_gz_nest, "gz_nest_2" to R.raw.sfx_gz_nest_2, "gz_nest_3" to R.raw.sfx_gz_nest_3,
         "gz_miss" to R.raw.sfx_gz_miss, "gz_miss_2" to R.raw.sfx_gz_miss_2, "gz_miss_3" to R.raw.sfx_gz_miss_3,
-        "gz_thud" to R.raw.sfx_gz_thud,
-        "gz_rustle" to R.raw.sfx_gz_rustle,
         "gz_newbush" to R.raw.sfx_gz_newbush, "gz_newbush_2" to R.raw.sfx_gz_newbush_2,
         "gz_done" to R.raw.sfx_gz_done, "gz_done_2" to R.raw.sfx_gz_done_2, "gz_done_3" to R.raw.sfx_gz_done_3,
         "gz_watered" to R.raw.sfx_gz_watered, "gz_watered_2" to R.raw.sfx_gz_watered_2,
@@ -112,8 +148,6 @@ object Sfx {
         "gz_tick" to R.raw.sfx_gz_tick,
         "gz_coin" to R.raw.sfx_gz_coin,
         "gz_buy" to R.raw.sfx_gz_buy,
-        "gz_trimmer" to R.raw.sfx_gz_trimmer,
-        "gz_chainsaw" to R.raw.sfx_gz_chainsaw,
     )
 
     fun init(context: Context) {
@@ -169,6 +203,7 @@ object Sfx {
     }
     fun stopStream(streamId: Int) { if (streamId != 0) try { pool?.stop(streamId) } catch (_: Exception) {} }
     fun setStreamRate(streamId: Int, rate: Float) { if (streamId != 0) try { pool?.setRate(streamId, rate.coerceIn(0.5f, 2f)) } catch (_: Exception) {} }
+    fun setStreamVolume(streamId: Int, volume: Float) { if (streamId != 0) try { pool?.setVolume(streamId, volume.coerceIn(0f, 1f), volume.coerceIn(0f, 1f)) } catch (_: Exception) {} }
 
     /** Met en pause tous les échantillons en cours (app en arrière-plan). */
     fun stopAll() { try { pool?.autoPause() } catch (_: Exception) {} }

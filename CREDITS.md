@@ -22,6 +22,12 @@
 - **Sons de l'easter egg « BrainRot »** (couinements du cerveau, transformation zombie, prouts) :
   enregistrements libres **CC0** de Freesound et OpenGameArt, découpés et normalisés
   (`res/raw/sfx_br_*.ogg`) — détail fichier par fichier dans `CREDITS-ASSETS.md`.
+- **Sons des objets flottants des menus** (ballons, notes, papillons, cubes, oiseaux, étoiles, crayons) :
+  et leur explosion après 20 tapes : enregistrements **CC0** (Freesound, VCSL, Kenney) et synthèse maison,
+  fabriqués par `scripts/make_menu_sfx.py` (`res/raw/sfx_mn_*.ogg`) — détail dans `CREDITS-ASSETS.md`.
+- **Sons des outils du Jardinier Zen** (coupes, moteurs, hache, sabre, tronçonneuses) : enregistrements
+  libres **CC0** de Freesound, découpés, superposés et retravaillés par `scripts/make_garden_tool_sfx.py`
+  (`res/raw/sfx_gt_*.ogg`) ; bourdonnement du sabre laser = synthèse originale — détail dans `CREDITS-ASSETS.md`.
 - **Voix** : synthèse vocale Android (moteur TTS de l'appareil).
 - **Emojis** : police emoji système Android (fallback des images d'animaux).
 
