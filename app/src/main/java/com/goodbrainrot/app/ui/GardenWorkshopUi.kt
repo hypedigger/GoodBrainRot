@@ -234,7 +234,11 @@ internal fun WorkshopScreen(onBack: () -> Unit) {
             com.goodbrainrot.app.audio.GardenSfx.preview(t.id)   // on entend l'outil pris en main
         }
     }
-    val select: (GTool) -> Unit = { t -> if (selected != t.id) { selected = t.id; Sfx.play("gz_tick", 0.6f, 1.15f) } }
+    // toucher une carte : on la regarde ET on entend l'outil (même s'il n'est pas encore acheté) ; re-toucher = réécouter
+    val select: (GTool) -> Unit = { t ->
+        if (selected != t.id) { selected = t.id; Sfx.play("gz_tick", 0.45f, 1.15f) }
+        com.goodbrainrot.app.audio.GardenSfx.preview(t.id)
+    }
 
     Box(Modifier.fillMaxSize().shedBackdrop(fx).onGloballyPositioned { fx.origin = it.positionInRoot() }) {
         BoxWithConstraints(Modifier.fillMaxSize()) {

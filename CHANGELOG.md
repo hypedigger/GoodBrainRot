@@ -1,5 +1,9 @@
 # Nouveautés — GoodBrainRot
 
+## 4.74 — 2026-12-20
+- **Menus : les découpes de papier « frémissent » comme un dessin d'enfant animé**, façon dessin redessiné image par image : quatre découpes voisines se succèdent par petites saccades (~6 images/s), chaque bouton à son rythme.
+- **Jardinier Zen : dans l'atelier, toucher un outil fait entendre son bruit** (même s'il n'est pas encore acheté) ; le toucher à nouveau le fait réécouter.
+
 ## 4.73 — 2026-12-20
 - **Crimson Sky : l'écran des modes en paysage** montre enfin les 5 modes : titre, record et options à gauche, modes en grille à droite (petits écrans compris).
 
