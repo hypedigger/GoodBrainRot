@@ -42,6 +42,8 @@ import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.isSpecified
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
@@ -84,6 +86,7 @@ import com.goodbrainrot.app.ui.clickableNoRipple
 import com.goodbrainrot.app.ui.rememberArcadeController
 import kotlin.math.PI
 import kotlin.math.cos
+import kotlin.math.max
 import kotlin.math.sin
 
 // ===========================================================================
@@ -102,8 +105,39 @@ internal val Gold = Color(0xFFFFD66B)
 private val Urgent = Color(0xFFFF7AA2)
 private val CardShape = RoundedCornerShape(26.dp)
 
-/** Points offerts par la bulle surprise : dix touchers, un peu plus que dix bulles ordinaires. */
-private const val TREASURE_BONUS = 15
+/** Gamme qui monte pour les perles du jackpot qui arrivent au score (do majeur pentatonique, sur deux octaves et demie). */
+private val JACKPOT_NOTES = doubleArrayOf(1046.5, 1174.66, 1318.51, 1567.98, 1760.0, 2093.0, 2349.32, 2637.02, 3135.96, 3520.0, 4186.0)
+
+/**
+ * Jackpot du canard, côté écran (fil principal) : les points promis par le monde et pas encore versés, et ce que
+ * l'écran a déjà vu des compteurs du monde (bulles soufflées, perles arrivées, éclatement, grand final).
+ * Un point n'est versé qu'une fois : à l'arrivée de sa perle, ou d'un coup par [flush] si la partie s'arrête avant.
+ */
+private class BubblesJackpot {
+    var pendingPts = 0; var pendingPops = 0
+    var seenPopped = 0; var seenLanded = 0; var seenBurst = 0; var seenFinale = 0
+    var popStep = 0; var arrived = 0
+    /** Compteur du centre (« +N » et « × bulles ») : réapparaît à chaque jackpot. */
+    var token by mutableIntStateOf(0)
+    var value by mutableIntStateOf(0)
+    var count by mutableIntStateOf(0)
+    /** Centre et rayon de la bulle du canard éclatée. */
+    var at by mutableStateOf(Offset.Zero)
+    var atR = 0f
+    var finaleToken by mutableIntStateOf(0)
+    /** Centre du score (repère de l'écran du jeu), cible du compteur au grand final. */
+    var scoreAt by mutableStateOf(Offset.Unspecified)
+
+    fun flush(controller: ArcadeController) {
+        if (pendingPts > 0) controller.addPoints(pendingPts)
+        if (pendingPops > 0) controller.pops += pendingPops
+        pendingPts = 0; pendingPops = 0
+    }
+
+    fun syncSeen(world: BubblesWorld) {
+        seenPopped = world.jpPoppedSeq; seenLanded = world.jpLandedSeq; seenBurst = world.jpBurstSeq; seenFinale = world.jpFinaleSeq
+    }
+}
 
 @Composable
 fun BubblesGame(onBack: () -> Unit) {
@@ -120,9 +154,7 @@ fun BubblesGame(onBack: () -> Unit) {
     val glView = remember { BubblesGlView(context, renderer) }
     var glFailed by remember { mutableStateOf(false) }
     var rootCoords by remember { mutableStateOf<LayoutCoordinates?>(null) }
-    // « +15 » qui s'envole de la bulle surprise éclatée
-    var bonusToken by remember { mutableIntStateOf(0) }
-    var bonusAt by remember { mutableStateOf(Offset.Zero) }
+    val jackpot = remember { BubblesJackpot() }
 
     // la vue GL suit le cycle de vie : rien ne tourne en arrière-plan (le chrono, lui, est géré par ArcadeTimer)
     DisposableEffect(glView) { onDispose { glView.onPause() } }
@@ -148,10 +180,58 @@ fun BubblesGame(onBack: () -> Unit) {
         derivedStateOf { controller.phase == ArcadePhase.PLAYING && controller.scored && controller.timeLeftMs in 1..5000 }
     }
     SideEffect { world.paused = controller.paused; world.urgent = urgent }
+    // jackpot du canard : chaque image, on lit ce que le monde a fait (bulles soufflées, perles arrivées) et on le verse
+    LaunchedEffect(controller.startToken, controller.phase) {
+        if (controller.phase != ArcadePhase.PLAYING) return@LaunchedEffect
+        // (nouvelle partie : rien de l'ancienne ne déborde sur celle-ci)
+        jackpot.pendingPts = 0; jackpot.pendingPops = 0; jackpot.token = 0
+        synchronized(world) { jackpot.syncSeen(world) }
+        while (true) {
+            withFrameNanos { }
+            if (controller.phase != ArcadePhase.PLAYING) break
+            var popped: Int; var landed: Int; var burst: Int; var finale: Int; var value: Int; var count: Int
+            var ox: Float; var oy: Float; var orr: Float
+            synchronized(world) {
+                popped = world.jpPoppedSeq; landed = world.jpLandedSeq; burst = world.jpBurstSeq; finale = world.jpFinaleSeq
+                value = world.jpValue; count = world.jpCount; ox = world.jpOx; oy = world.jpOy; orr = world.jpR
+            }
+            val j = jackpot
+            if (burst != j.seenBurst) {
+                // la bulle vole en éclats (le gros accord de la super étoile tombe à cet instant) : le canard couine de joie
+                j.seenBurst = burst
+                Haptics.success(context)
+                SoundEngine.playDuckCheer()
+                j.popStep = 0; j.arrived = 0
+                if (controller.scored) { j.at = Offset(ox, oy); j.atR = orr; j.value = value; j.count = count; j.token++ }
+            }
+            if (popped != j.seenPopped) {
+                // l'onde souffle une bulle : son « bloup » habituel, un cran plus haut à chaque fois
+                val d = popped - j.seenPopped
+                j.seenPopped = popped
+                val n = minOf(d, j.pendingPops); controller.pops += n; j.pendingPops -= n
+                SoundEngine.playBubblePopRising(j.popStep); j.popStep += d
+                Haptics.tap(context)
+            }
+            if (landed != j.seenLanded) {
+                // une perle touche le score : un point, un tintement de plus en plus aigu (le score « se compte »)
+                val d = landed - j.seenLanded
+                j.seenLanded = landed
+                val n = minOf(d, j.pendingPts); if (n > 0) controller.addPoints(n); j.pendingPts -= n
+                j.arrived += d
+                val k = j.arrived - 1
+                val note = if (k < JACKPOT_NOTES.size) JACKPOT_NOTES[k] else JACKPOT_NOTES[JACKPOT_NOTES.size - 4 + (k - JACKPOT_NOTES.size) % 4]
+                SoundEngine.playXylo(note, 110, 0.26f)
+            }
+            if (finale != j.seenFinale) { j.seenFinale = finale; j.finaleToken++; SoundEngine.playMagic() }
+            if (j.token > 0) { if (j.value != value) j.value = value; if (j.count != count) j.count = count }
+            // la partie se termine : tout ce qui est encore en route est versé avant le décompte final
+            if (controller.timeLeftMs < 300L && controller.scored) j.flush(controller)
+        }
+    }
     LaunchedEffect(controller.phase) {
         when (controller.phase) {
             // (la fête d'un record est lancée par l'écran de fin, au moment où le score a fini de monter)
-            ArcadePhase.GAME_OVER -> synchronized(world) { world.finish() }
+            ArcadePhase.GAME_OVER -> { jackpot.flush(controller); synchronized(world) { world.finish() } }
             ArcadePhase.NAME_ENTRY -> controller.phase = ArcadePhase.GAME_OVER   // (plus de saisie de nom)
             else -> {}
         }
@@ -185,10 +265,12 @@ fun BubblesGame(onBack: () -> Unit) {
             )
             ArcadePhase.PLAYING -> {
                 val onTap by rememberUpdatedState<(Offset) -> Unit>({ pos ->
-                    when (synchronized(world) { world.tap(pos.x, pos.y) }) {
+                    // (les points du jackpot voyagent en perles seulement s'il reste le temps de les voir arriver)
+                    val orbsOk = controller.scored && controller.timeLeftMs > 3200L
+                    when (synchronized(world) { world.orbsOk = orbsOk; world.tap(pos.x, pos.y) }) {
                         BubblesWorld.HIT_GIANT -> {
                             Haptics.tap(context); controller.pops++
-                            SoundEngine.playMagic(); controller.addPoints(5)
+                            SoundEngine.playMagic(); controller.addPoints(BubblesWorld.VALUE_GIANT)
                         }
                         BubblesWorld.HIT_GIANT_TAP -> {
                             Haptics.tap(context)
@@ -196,20 +278,24 @@ fun BubblesGame(onBack: () -> Unit) {
                         }
                         BubblesWorld.HIT_NORMAL -> {
                             Haptics.tap(context); controller.pops++
-                            SoundEngine.playBubblePop(); controller.addPoints(1)
+                            SoundEngine.playBubblePop(); controller.addPoints(BubblesWorld.VALUE_NORMAL)
                         }
                         // bulle surprise : chaque toucher couine un degré plus haut ; au dixième, la fête et le bonus
                         BubblesWorld.HIT_TREASURE_TAP -> {
                             Haptics.tap(context)
                             SoundEngine.playTreasureHit(synchronized(world) { world.lastHits })
                         }
+                        // dixième toucher : le jackpot. La bulle prend son élan (sur la montée de l'arpège de la super étoile),
+                        // éclate, l'onde souffle toutes les bulles de l'écran et leurs points filent en perles jusqu'au score.
                         BubblesWorld.HIT_TREASURE -> {
-                            Haptics.success(context); controller.pops++
-                            SoundEngine.playTreasureBurst(); controller.addPoints(TREASURE_BONUS)
-                            if (controller.scored) {
-                                synchronized(world) { bonusAt = Offset(world.lastX, world.lastY) }
-                                bonusToken++
-                            }
+                            Haptics.tap(context); controller.pops++
+                            SoundEngine.playSuperStar()
+                            var pts: Int; var pops: Int; var orbs: Boolean
+                            synchronized(world) { pts = world.jpPlanPts; pops = world.jpPlanPops; orbs = world.jpOrbs }
+                            jackpot.flush(controller)            // (un jackpot précédent encore en route : versé d'abord)
+                            jackpot.pendingPops = pops
+                            // trop près de la fin (ou mode Bébé) : pas de perles, les points sont versés tout de suite
+                            if (orbs) jackpot.pendingPts = pts else controller.addPoints(pts)
                         }
                         else -> {}
                     }
@@ -224,8 +310,15 @@ fun BubblesGame(onBack: () -> Unit) {
                     }
                 })
                 ArcadeTimer(controller)
-                BonusFlyer(bonusToken, bonusAt, rootCoords?.size?.width ?: 0)
-                BubblesHud(controller)
+                JackpotTally(jackpot)
+                BubblesHud(controller, jackpot.finaleToken) { coords ->
+                    val root = rootCoords
+                    if (root != null && root.isAttached && coords.isAttached) {
+                        val c = root.localBoundingBoxOf(coords, clipBounds = false).center
+                        jackpot.scoreAt = c
+                        synchronized(world) { world.anchorX = c.x; world.anchorY = c.y }
+                    }
+                }
                 BubbleBackButton(onBack = toLevels, modifier = Modifier.align(Alignment.TopStart))
             }
             ArcadePhase.NAME_ENTRY -> {}
@@ -432,7 +525,7 @@ private fun Modifier.glass(shape: RoundedCornerShape): Modifier =
     this.clip(shape).background(Color(0x59081430)).border(1.dp, Color(0x59FFFFFF), shape)
 
 @Composable
-private fun BubblesHud(controller: ArcadeController) {
+private fun BubblesHud(controller: ArcadeController, finaleToken: Int, onScoreAt: (LayoutCoordinates) -> Unit) {
     if (!controller.scored) return   // mode Bébé : ni chrono ni score
     val secs = ((controller.timeLeftMs + 999) / 1000).toInt()
     val urgent = controller.timeLeftMs in 1..5000
@@ -442,6 +535,14 @@ private fun BubblesHud(controller: ArcadeController) {
     val punch = remember { Animatable(1f) }
     LaunchedEffect(controller.score) {
         if (controller.score > 0) { punch.snapTo(1.22f); punch.animateTo(1f, spring(dampingRatio = Spring.DampingRatioMediumBouncy)) }
+    }
+    // grand final du jackpot : toute la pastille du score rebondit et s'auréole d'or
+    val big = remember { Animatable(1f) }
+    val halo = remember { Animatable(0f) }
+    LaunchedEffect(finaleToken) {
+        if (finaleToken == 0) return@LaunchedEffect
+        launch { halo.snapTo(1f); halo.animateTo(0f, tween(1100)) }
+        big.snapTo(1.55f); big.animateTo(1f, spring(dampingRatio = 0.32f, stiffness = Spring.StiffnessLow))
     }
     Row(
         modifier = Modifier.fillMaxWidth().padding(start = 62.dp, end = 12.dp, top = 12.dp),
@@ -459,7 +560,15 @@ private fun BubblesHud(controller: ArcadeController) {
                     modifier = Modifier.padding(start = 7.dp))
             }
             Column(
-                modifier = Modifier.glass(chip).padding(horizontal = 14.dp, vertical = 4.dp).widthIn(min = 44.dp),
+                modifier = Modifier
+                    .onGloballyPositioned(onScoreAt)
+                    .graphicsLayer { scaleX = big.value; scaleY = big.value; transformOrigin = androidx.compose.ui.graphics.TransformOrigin(0.5f, 0.3f) }
+                    .drawBehind {
+                        val a = halo.value
+                        if (a > 0.01f) drawCircle(Brush.radialGradient(listOf(Gold.copy(alpha = 0.75f * a), Color.Transparent),
+                            center, size.maxDimension * 1.1f), size.maxDimension * 1.1f)
+                    }
+                    .glass(chip).padding(horizontal = 14.dp, vertical = 4.dp).widthIn(min = 44.dp),
                 horizontalAlignment = Alignment.End
             ) {
                 Text("${controller.score}", color = Gold, fontFamily = BubbleFont, fontWeight = FontWeight.Black, fontSize = 24.sp, lineHeight = 26.sp,
@@ -518,33 +627,74 @@ private fun StarIcon(modifier: Modifier, color: Color) {
 // ---------------------------------------------------------------------------
 
 /**
- * Points gagnés avec la bulle surprise : le nombre jaillit sous le canard, tient un instant, puis file
- * rejoindre le score en haut à droite.
+ * Compteur du jackpot, sous la bulle du canard : « +N » qui grimpe à chaque bulle soufflée par l'onde, et « bulle × N ».
+ * Il gonfle à chaque gain ; quand la dernière perle a touché le score, il rebondit une dernière fois puis file s'y fondre.
  */
 @Composable
-private fun BonusFlyer(token: Int, at: Offset, rootW: Int) {
+private fun JackpotTally(j: BubblesJackpot) {
+    val token = j.token
     if (token == 0) return
-    val t = remember { Animatable(1f) }
-    LaunchedEffect(token) { t.snapTo(0f); t.animateTo(1f, tween(1500, easing = androidx.compose.animation.core.LinearEasing)) }
-    val v = t.value
-    if (v >= 1f) return
-    val label = "+$TREASURE_BONUS"
-    Box(modifier = Modifier.graphicsLayer {
-        val pop = (v / 0.14f).coerceIn(0f, 1f)
-        val fly = ((v - 0.52f) / 0.48f).coerceIn(0f, 1f)
-        val e = fly * fly * (3f - 2f * fly)
-        val s = (0.3f + 0.7f * pop + 0.30f * kotlin.math.sin(pop * 3.1416f)) * (1f - 0.50f * e)
-        scaleX = s; scaleY = s
-        val x0 = at.x; val y0 = at.y + 118.dp.toPx() - 14.dp.toPx() * kotlin.math.sin(v * 9f).coerceAtLeast(0f) * (1f - fly)
-        val x1 = rootW - 58.dp.toPx(); val y1 = 34.dp.toPx()
-        translationX = x0 + (x1 - x0) * e - size.width / 2f
-        translationY = y0 + (y1 - y0) * e * e - size.height / 2f
-        alpha = 1f - ((v - 0.90f) / 0.10f).coerceIn(0f, 1f)
-    }) {
-        // contour sombre dessous, or dessus : lisible sur les rayons clairs comme sur un décor de nuit
-        Text(label, color = Color(0xFF4A1F6B), fontFamily = BubbleFont, fontWeight = FontWeight.Black, fontSize = 46.sp,
-            style = androidx.compose.ui.text.TextStyle(drawStyle = Stroke(width = 9.dp.value * LocalDensity.current.density, join = androidx.compose.ui.graphics.StrokeJoin.Round)))
-        Text(label, color = Gold, fontFamily = BubbleFont, fontWeight = FontWeight.Black, fontSize = 46.sp)
+    val appear = remember { Animatable(0f) }
+    val punch = remember { Animatable(1f) }
+    val out = remember { Animatable(0f) }
+    var finaleSeen by remember { mutableIntStateOf(-1) }
+    LaunchedEffect(token) {
+        finaleSeen = j.finaleToken
+        out.snapTo(0f); appear.snapTo(0f)
+        appear.animateTo(1f, spring(dampingRatio = 0.45f, stiffness = Spring.StiffnessMediumLow))
+    }
+    // (filet de sécurité : sans grand final — partie finie, perles versées d'un coup — il s'efface tout seul)
+    LaunchedEffect(token) { kotlinx.coroutines.delay(4200); if (out.value == 0f) out.animateTo(1f, tween(400)) }
+    LaunchedEffect(j.value) { if (j.value > 0) { punch.snapTo(1.28f); punch.animateTo(1f, spring(dampingRatio = 0.4f, stiffness = Spring.StiffnessMedium)) } }
+    LaunchedEffect(j.finaleToken) {
+        if (finaleSeen < 0 || j.finaleToken == finaleSeen) return@LaunchedEffect
+        punch.snapTo(1.45f)
+        launch { punch.animateTo(1f, spring(dampingRatio = 0.35f, stiffness = Spring.StiffnessMediumLow)) }
+        kotlinx.coroutines.delay(380)
+        out.animateTo(1f, tween(520, easing = FastOutSlowInEasing))
+    }
+    val shown by androidx.compose.animation.core.animateIntAsState(j.value, tween(160), label = "jackpot")
+    if (out.value >= 1f) return
+    val density = LocalDensity.current
+    BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
+        val wPx = constraints.maxWidth.toFloat(); val hPx = constraints.maxHeight.toFloat()
+        val m = with(density) { 96.dp.toPx() }
+        // sous la bulle du canard ; en paysage, à côté d'elle (du côté où il y a le plus de place)
+        val side = if (j.at.x < wPx / 2f) 1f else -1f
+        val px = if (wPx > hPx) j.at.x + side * j.atR * 1.75f else j.at.x
+        val py = if (wPx > hPx) j.at.y else j.at.y + j.atR * 0.85f
+        val x0 = px.coerceIn(m, max(m, wPx - m)); val y0 = py.coerceIn(m, max(m, hPx - m * 1.1f))
+        val target = j.scoreAt
+        Column(
+            horizontalAlignment = Alignment.CenterHorizontally,
+            modifier = Modifier.graphicsLayer {
+                val o = out.value
+                val e = o * o * (3f - 2f * o)
+                val tx = if (target.isSpecified) target.x else x0; val ty = if (target.isSpecified) target.y else y0
+                val s = appear.value * punch.value * (1f - 0.75f * e)
+                scaleX = s; scaleY = s
+                translationX = x0 + (tx - x0) * e - size.width / 2f
+                translationY = y0 + (ty - y0) * e * e - size.height / 2f
+                alpha = 1f - ((o - 0.6f) / 0.4f).coerceIn(0f, 1f)
+            }
+        ) {
+            OutlinedNumber("+$shown", 54.sp, Gold)
+            if (j.count > 0) Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 2.dp)) {
+                BubbleIcon(Modifier.size(28.dp))
+                OutlinedNumber("×${j.count}", 30.sp, Color.White, Modifier.padding(start = 6.dp))
+            }
+        }
+    }
+}
+
+/** Nombre en gros : contour sombre dessous, couleur dessus (lisible sur les rayons clairs comme sur un décor de nuit). */
+@Composable
+private fun OutlinedNumber(text: String, size: androidx.compose.ui.unit.TextUnit, color: Color, modifier: Modifier = Modifier) {
+    val stroke = with(LocalDensity.current) { (size.toPx() * 0.17f) }
+    Box(modifier = modifier) {
+        Text(text, color = Color(0xFF4A1F6B), fontFamily = BubbleFont, fontWeight = FontWeight.Black, fontSize = size, maxLines = 1,
+            style = TextStyle(drawStyle = Stroke(width = stroke, join = androidx.compose.ui.graphics.StrokeJoin.Round)))
+        Text(text, color = color, fontFamily = BubbleFont, fontWeight = FontWeight.Black, fontSize = size, maxLines = 1)
     }
 }
 

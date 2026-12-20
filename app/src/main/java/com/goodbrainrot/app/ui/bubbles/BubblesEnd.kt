@@ -62,6 +62,9 @@ import com.goodbrainrot.app.data.HighScores
 import com.goodbrainrot.app.ui.ArcadeController
 import com.goodbrainrot.app.ui.clickableNoRipple
 import kotlinx.coroutines.launch
+import androidx.compose.ui.layout.boundsInRoot
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.positionInRoot
 import kotlin.math.PI
 import kotlin.math.abs
 import kotlin.math.cos
@@ -84,6 +87,15 @@ import kotlin.math.sin
 // ===========================================================================
 
 private const val BEST = 5
+/** Taille du canard du record (fraction du rayon de la grosse bulle), en portrait et en paysage. */
+private const val DUCK_K_PORTRAIT = 0.36f
+private const val DUCK_K_LAND = 0.30f
+/**
+ * Hauteur que le canard du record atteint au-dessus du centre de la grosse bulle, en rayons de bulle : le rayon, plus
+ * son perchoir (0,62 s), son saut (0,60 s) et le haut de sa tête (~1,05 s), s = taille du canard.
+ */
+private const val DUCK_REACH_PORTRAIT = 1f + (0.62f + 0.60f + 1.05f) * DUCK_K_PORTRAIT
+private const val DUCK_REACH_LAND = 1f + (0.62f + 0.60f + 1.05f) * DUCK_K_LAND
 private val Navy = Color(0xFF0B2A5B)
 private val DATE_RE = Regex("""\d{2}/\d{2}/\d{2}""")
 
@@ -101,7 +113,10 @@ private class BubLayout(val w: Float, val h: Float, val dp: Float) {
         if (!land) {
             titleCx = w / 2f; titleCy = h * 0.105f; titleMaxW = w * 0.90f
             bigR = min(w * 0.29f, h * 0.140f)
-            bigCx = w / 2f; bigCy = h * 0.175f + bigR * 1.25f
+            // le canard du record danse sur la bulle : on la descend assez pour qu'il ne passe jamais sous le titre
+            // (la vue GL est dessinée sous les textes Compose : seul l'espacement peut l'empêcher)
+            val titleBottom = titleCy + 0.75f * min(44f * dp, h * 0.062f)
+            bigCx = w / 2f; bigCy = max(h * 0.175f + bigR * 1.25f, titleBottom + 8f * dp + DUCK_REACH_PORTRAIT * bigR)
             labelCx = w / 2f; labelCy = bigCy + bigR + h * 0.060f
             r1 = min(w * 0.098f, h * 0.056f)
             rowCx = w / 2f; rowCy = labelCy + h * 0.035f + r1; zig = h * 0.011f
@@ -114,7 +129,9 @@ private class BubLayout(val w: Float, val h: Float, val dp: Float) {
             val split = w * 0.45f
             titleCx = (62f * dp + split) / 2f; titleCy = h * 0.130f; titleMaxW = split - 72f * dp
             bigR = min(h * 0.235f, split * 0.30f)          // (plus petite : le canard doit tenir sous le titre)
-            bigCx = split / 2f + 10f * dp; bigCy = h * 0.670f
+            val titleBottom = titleCy + 0.75f * min(44f * dp, h * 0.15f)
+            bigCx = split / 2f + 10f * dp
+            bigCy = max(h * 0.670f, titleBottom + 8f * dp + DUCK_REACH_LAND * bigR).coerceAtMost(h - bigR * 1.04f)
             val x0 = split + w * 0.02f; val x1 = w * 0.975f
             labelCx = (x0 + x1) / 2f; labelCy = h * 0.090f
             r1 = min((x1 - x0) / BEST * 0.46f, h * 0.150f)
@@ -155,6 +172,10 @@ private class BubAnim(var lay: BubLayout, val score: Int, val record: Boolean, v
     var lastTick = -9f
     var mineLanded = false
     var confettiLeft = 0
+    /** Bas du titre tel qu'il est vraiment dessiné (px, repère de l'écran de jeu ; < 0 = pas encore mesuré). */
+    var titleBottom = -1f
+    var titleRowBottomInRoot = -1f
+    var originYInRoot = 0f
     var confettiAt = 0f
 
     fun countFrac(t: Float): Float = if (zero) 0f else smooth((t - T_COUNT) / countDur)
@@ -189,12 +210,14 @@ internal fun BubblesGameOver(controller: ArcadeController, world: BubblesWorld, 
     }
     val titleText = stringResource(if (record) R.string.champion else if (score <= 0) R.string.end_try_again else R.string.end_well_done).uppercase()
 
-    BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
+    val originY = remember { FloatArray(1) }
+    BoxWithConstraints(modifier = Modifier.fillMaxSize().onGloballyPositioned { originY[0] = it.positionInRoot().y }) {
         val wPx = constraints.maxWidth.toFloat(); val hPx = constraints.maxHeight.toFloat()
         val lay = remember(wPx, hPx, density.density) { BubLayout(wPx, hPx, density.density) }
         // (l'animation survit à une rotation de l'écran : seule la mise en page change)
         val anim = remember(controller.startToken) { BubAnim(lay, score, record, scores.size, mine) }
         anim.lay = lay
+        anim.originYInRoot = originY[0]
 
         // les bulles de scène quittent le monde avec l'écran
         DisposableEffect(world) { onDispose { synchronized(world) { world.stageClear() } } }
@@ -205,7 +228,7 @@ internal fun BubblesGameOver(controller: ArcadeController, world: BubblesWorld, 
                 val dt = ((now - last) / 1e9f).coerceIn(0f, 0.05f); last = now
                 val t = anim.time.floatValue + dt
                 val lay = anim.lay                     // (la mise en page du moment : elle change si l'écran tourne)
-                val duckS = lay.bigR * (if (lay.land) 0.30f else 0.36f)
+                val duckS = lay.bigR * (if (lay.land) DUCK_K_LAND else DUCK_K_PORTRAIT)
                 synchronized(world) {
                     world.stagePlace(0, anim.bigX(t), anim.bigY(t), lay.bigR * anim.bigScale(t), 0.58f, if (record) 2f else 0f)
                     for (i in 0 until BEST) {
@@ -214,8 +237,10 @@ internal fun BubblesGameOver(controller: ArcadeController, world: BubblesWorld, 
                         else world.stagePlace(i + 1, 0f, 0f, 0f, 0f, 0f)
                     }
                     // le canard suit la grosse bulle : perché dessus (record) ou venu se poser à côté (zéro point)
-                    if (anim.stamped && record) world.stageDuck(1, anim.bigX(t), anim.bigY(t) - lay.bigR - duckS * 0.62f, duckS)
-                    else if (anim.zero && t > T_COUNT) world.stageDuck(2, anim.bigX(t) + lay.bigR * 0.98f, anim.bigY(t) + lay.bigR * 0.12f, duckS * 1.1f)
+                    // (plafond : le bas du titre mesuré + une marge — la vue GL est sous les textes, le canard ne doit pas y passer)
+                    val ceil = if (anim.titleRowBottomInRoot > 0f) anim.titleRowBottomInRoot - anim.originYInRoot + 6f * lay.dp else -1f
+                    if (anim.stamped && record) world.stageDuck(1, anim.bigX(t), anim.bigY(t) - lay.bigR - duckS * 0.62f, duckS, ceil)
+                    else if (anim.zero && t > T_COUNT) world.stageDuck(2, anim.bigX(t) + lay.bigR * 0.98f, anim.bigY(t) + lay.bigR * 0.12f, duckS * 1.1f, ceil)
                 }
                 // le compteur monte : la bulle fait « bloup », un ton plus haut à chaque fois
                 val frac = anim.countFrac(t)
@@ -392,7 +417,7 @@ private fun BubbleTitle(text: String, record: Boolean, anim: BubAnim) {
             .size(with(density) { lay.titleMaxW.toDp() }, with(density) { boxH.toDp() }),
         contentAlignment = Alignment.Center
     ) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
+        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.onGloballyPositioned { anim.titleRowBottomInRoot = it.boundsInRoot().bottom }) {
             text.forEachIndexed { i, ch ->
                 if (ch == ' ') { Spacer(Modifier.width(with(density) { (px * 0.28f).toDp() })); return@forEachIndexed }
                 Box(modifier = Modifier.graphicsLayer {

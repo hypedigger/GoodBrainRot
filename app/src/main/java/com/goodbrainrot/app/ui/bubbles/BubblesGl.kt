@@ -57,7 +57,7 @@ internal class BubblesRenderer(private val world: BubblesWorld) : GLSurfaceView.
         const val B_STRIDE = 16                     // floats par sommet de bulle
         const val P_STRIDE = 10                     // floats par sommet de particule
         const val MAX_BQ = BubblesWorld.MAX_BUBBLES + BubblesWorld.MAX_POPS + 1 + BubblesWorld.STAGE   // + la bulle surprise, + l'écran de fin
-        const val MAX_PQ = BubblesWorld.MAX_PARTS + BubblesWorld.MAX_AMB
+        const val MAX_PQ = BubblesWorld.MAX_PARTS + BubblesWorld.MAX_AMB + BubblesWorld.MAX_ORBS + 2   // + perles et onde du jackpot
         const val CARD_RADIUS_DP = 26f
         const val CARD_SHADOW_DP = 14f
     }
@@ -85,7 +85,7 @@ internal class BubblesRenderer(private val world: BubblesWorld) : GLSurfaceView.
 
     // copie de l'état du monde, prise sous verrou une fois par image
     private var sMode = 0; private var sScene = 0; private var sTime = 0f
-    private var sFlash = 0f; private var sUrgent = 0f; private var sDim = 0f
+    private var sFlash = 0f; private var sUrgent = 0f; private var sDim = 0f; private var sJpDim = 0f
     private var sTrans = 1f; private var sTransCard = -1; private var sMenuFade = 0f
     private val sCards = FloatArray(12)
     private var sTreasure = false; private var sTx = 0f; private var sTy = 0f; private var sTr = 0f
@@ -221,7 +221,7 @@ internal class BubblesRenderer(private val world: BubblesWorld) : GLSurfaceView.
         synchronized(world) {
             world.update(dt)
             sMode = world.mode; sScene = world.scene; sTime = world.time
-            sFlash = world.flash; sUrgent = world.urgentAmt; sDim = world.dim
+            sFlash = world.flash; sUrgent = world.urgentAmt; sDim = world.dim; sJpDim = world.jpDim
             sTrans = world.trans; sTransCard = world.transCard; sMenuFade = world.menuFade
             System.arraycopy(world.cards, 0, sCards, 0, 12)
             val tb = world.tb
@@ -275,7 +275,7 @@ internal class BubblesRenderer(private val world: BubblesWorld) : GLSurfaceView.
         GLES20.glActiveTexture(GLES20.GL_TEXTURE1); GLES20.glBindTexture(GLES20.GL_TEXTURE_2D, noiseTex)
         GLES20.glUniform1i(blitTex, 0); GLES20.glUniform1i(blitNoise, 1)
         val pulse = sUrgent * (0.55f + 0.45f * sin(sTime * 12.566f))   // 2 battements par seconde, comme l'ancien clignotement
-        GLES20.glUniform4f(blitFx, sFlash, pulse, sDim, 0f)
+        GLES20.glUniform4f(blitFx, sFlash, pulse, max(sDim, sJpDim * 0.55f), 0f)   // (le décor s'assombrit aussi pendant le jackpot)
         GLES20.glBindBuffer(GLES20.GL_ARRAY_BUFFER, quadVbo)
         GLES20.glEnableVertexAttribArray(blitPos)
         GLES20.glVertexAttribPointer(blitPos, 2, GLES20.GL_FLOAT, false, 8, 0)
@@ -486,6 +486,14 @@ internal class BubblesRenderer(private val world: BubblesWorld) : GLSurfaceView.
             putPart(n++, world.ax[k], world.ay[k], s, 0f, 0f, s, world.ambR, world.ambG, world.ambB, a, BubblesWorld.K_GLOW, 0f)
         }
         val dp = world.dp
+        // onde irisée du jackpot (sous les gouttes) : un large anneau, et un plus fin qui le suit
+        val wr = world.jpWaveR
+        if (wr > 0f) {
+            val wa = world.jpWaveA
+            putPart(n++, world.jpOx, world.jpOy, wr, 0f, 0f, wr, 1f, 1f, 1f, wa, BubblesWorld.K_WAVE, min(0.5f, 30f * dp / wr))
+            val w2 = wr * 0.84f
+            if (w2 > 4f * dp) putPart(n++, world.jpOx, world.jpOy, w2, 0f, 0f, w2, 1f, 0.95f, 0.85f, wa * 0.45f, BubblesWorld.K_WAVE, min(0.5f, 12f * dp / w2))
+        }
         for (i in 0 until world.pN) {
             val f = world.pLife[i] / world.pMax[i]
             val kind = world.pKind[i]
@@ -525,6 +533,14 @@ internal class BubblesRenderer(private val world: BubblesWorld) : GLSurfaceView.
                 else -> a *= f
             }
             putPart(n++, world.px[i], world.py[i], ax, ay, bx, by, world.pR[i], world.pG[i], world.pB[i], a, kind, world.pParam[i])
+        }
+        // perles du jackpot, par-dessus tout
+        if (world.jpOn) for (i in 0 until BubblesWorld.MAX_ORBS) {
+            if (!world.oOn[i]) continue
+            val s = world.oS[i]
+            if (s < 0.5f) continue
+            val tw = 0.5f + 0.5f * sin(t * 14f + world.oTw[i] * 40f)
+            putPart(n++, world.oX[i], world.oY[i], s, 0f, 0f, s, world.oR[i], world.oG[i], world.oB[i], 1f, BubblesWorld.K_GEM, tw)
         }
         return n
     }

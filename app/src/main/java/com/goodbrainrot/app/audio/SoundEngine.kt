@@ -411,10 +411,26 @@ object SoundEngine {
         return data
     }
 
-    fun playBubblePop() {
+    fun playBubblePop() = playBubblePopAt(430.0 + Random.nextDouble(0.0, 360.0), 0.6f)
+
+    /**
+     * Jackpot du canard : les bulles soufflées par l'onde éclatent chacune un cran plus haut ([step] = 0, 1, 2…),
+     * le même « bloup » que d'habitude.
+     */
+    fun playBubblePopRising(step: Int) = playBubblePopAt(460.0 * Math.pow(1.0905, step.coerceIn(0, 12).toDouble()), 0.5f)
+
+    /** Les deux couics ravis du canard libéré (ceux de la fin de [playTreasureBurst]). */
+    fun playDuckCheer() {
+        scope.launch {
+            playCached("couic:hi1", SQUEAK_MS, 0.55f) { synthSqueak(2093.0) }
+            delay(160)
+            playCached("couic:hi2", SQUEAK_MS, 0.55f) { synthSqueak(2637.0) }
+        }
+    }
+
+    private fun playBubblePopAt(base: Double, volume: Float) {
         val durMs = 130
         val n = SAMPLE_RATE * durMs / 1000
-        val base = 430.0 + Random.nextDouble(0.0, 360.0)
         val data = ShortArray(n)
         var phase = 0.0
         for (i in 0 until n) {
@@ -425,7 +441,7 @@ object SoundEngine {
             s *= sin(PI * prog) // enveloppe en cloche (attaque + extinction douces)
             data[i] = (s * 0.5 * Short.MAX_VALUE).toInt().coerceIn(-32767, 32767).toShort()
         }
-        play(data, durMs, 0.6f)
+        play(data, durMs, volume)
     }
 
     /** Fracas : grosse branche / guitare qui se casse (bois sec + esquilles + cordes qui cèdent). */
