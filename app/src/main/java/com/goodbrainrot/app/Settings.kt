@@ -103,6 +103,8 @@ object Settings {
     val vroumStars = mutableStateOf<Map<String, Int>>(emptyMap())
     // Tutoriel Vroum déjà vu (3 bulles à la première partie)
     val vroumTutoSeen = mutableStateOf(false)
+    // Vroum : dernier bolide choisi (vedette du générique et de l'écran titre, présélectionné au garage)
+    val vroumVehicle = mutableIntStateOf(0)
     // Turbo Glisse : mini-carte du circuit (interrupteur du panneau de réglages de test)
     val boatMinimap = mutableStateOf(true)
     // Turbo Glisse : commandes « glisse seule » (ancien mode) ou virage normal + double tape pour déraper (défaut),
@@ -176,6 +178,7 @@ object Settings {
         applyShmupVolumes()
         vroumEndlessUnlocked.value = sp.getBoolean("vroum_endless", false)
         vroumTutoSeen.value = sp.getBoolean("vroum_tuto_seen", false)
+        vroumVehicle.intValue = sp.getInt("vroum_vehicle", 0)
         boatMinimap.value = sp.getBoolean("boat_minimap", true)
         boatDriftOnly.value = sp.getBoolean("boat_drift_only", false)
         boatTurnDeg.floatValue = sp.getFloat("boat_turn_deg", 55f)
@@ -355,6 +358,8 @@ object Settings {
         vroumTutoSeen.value = value
         sp.edit().putBoolean("vroum_tuto_seen", value).apply()
     }
+
+    fun setVroumVehicle(v: Int) { if (vroumVehicle.intValue != v) { vroumVehicle.intValue = v; sp.edit().putInt("vroum_vehicle", v).apply() } }
 
     fun vroumGhost(key: String): String? = sp.getString("vroum_ghost_$key", null)
     fun setVroumGhost(key: String, v: String) = sp.edit().putString("vroum_ghost_$key", v).apply()

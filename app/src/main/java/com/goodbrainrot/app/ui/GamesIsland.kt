@@ -174,6 +174,9 @@ fun GamesIslandScreen(onOpenActivity: (String) -> Unit, onBack: () -> Unit) {
     // Entrée : l'île apparaît en douceur, les étiquettes sautent une à une (voir IslandPill).
     val intro = remember { Animatable(0f) }
     LaunchedEffect(Unit) { intro.animateTo(1f, tween(650, easing = FastOutSlowInEasing)) }
+    // bande-son du générique de Vroum décodée d'avance : le film démarre dès la tape sur le circuit
+    val islandCtx = androidx.compose.ui.platform.LocalContext.current
+    LaunchedEffect(Unit) { com.goodbrainrot.app.audio.GameMusic.preload(islandCtx, com.goodbrainrot.app.R.raw.vv_intro) }
     // Deux horloges légères partagées (lues seulement au dessin : pas de recomposition par image).
     val loop = rememberInfiniteTransition(label = "island")
     val bob = loop.animateFloat(0f, 6.2831855f, infiniteRepeatable(tween(3600, easing = LinearEasing)), label = "bob")

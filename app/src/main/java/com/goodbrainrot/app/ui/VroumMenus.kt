@@ -37,7 +37,15 @@ import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.PagerState
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.CutCornerShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.graphics.BlendMode
+import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.graphics.ColorMatrix
+import androidx.compose.ui.graphics.CompositingStrategy
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.drawOutline
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -136,6 +144,18 @@ internal fun ChunkyButton(label: String, top: Color, bottom: Color, modifier: Mo
             // reflet en haut du bouton
             Box(Modifier.fillMaxWidth(0.92f).height(height * 0.42f).align(Alignment.TopCenter).padding(top = 5.dp).clip(RoundedCornerShape(18.dp))
                 .background(Brush.verticalGradient(listOf(Color.White.copy(alpha = 0.28f), Color.Transparent))))
+            // éclat de lumière qui traverse le bouton de temps en temps (il appelle le doigt)
+            if (enabled) {
+                val shS = rememberInfiniteTransition(label = "shine").animateFloat(0f, 1f, infiniteRepeatable(tween(3200, easing = LinearEasing)), label = "s")
+                Canvas(Modifier.matchParentSize()) {
+                    val k = shS.value / 0.32f
+                    if (k < 1f) {
+                        val w = size.width; val h = size.height; val x = -w * 0.25f + w * 1.5f * k
+                        val p = Path().apply { moveTo(x, 0f); lineTo(x + w * 0.09f, 0f); lineTo(x + w * 0.09f - h * 0.5f, h); lineTo(x - h * 0.5f, h); close() }
+                        drawPath(p, Color.White.copy(alpha = 0.32f))
+                    }
+                }
+            }
             Row(Modifier.padding(horizontal = 14.dp), verticalAlignment = Alignment.CenterVertically) {
                 Box(Modifier.weight(1f, fill = false)) { FitText(label, fontSize.value, weight = FontWeight.Black, italic = true, spacing = 1.5f, shadow = Shadow(Color(0x66000000), Offset(0f, 3f), 5f)) }
                 if (trail != null) VIcon(trail, (fontSize.value * 0.82f).dp, modifier = Modifier.padding(start = 6.dp))
@@ -552,40 +572,192 @@ internal fun cupThemeIdx(cup: VCup, race: Int): Int = THEMES.indexOfFirst { it.k
 /** Note globale d'une coupe : la somme des étoiles des 4 courses (0..12) donne 0 à 3 étoiles. */
 internal fun cupGlobalStars(sum: Int): Int = when { sum >= 11 -> 3; sum >= 8 -> 2; sum >= 4 -> 1; else -> 0 }
 
-/** Grande carte de mode : pictogramme dessiné, nom en gros, une phrase qui dit ce qu'on va faire. */
+// ---------------------------------------------------------------------------
+// Écran 1 — CHOIX DU MODE, façon jeu de course de console : la route du générique défile derrière (vue 3D vivante),
+// cartes illustrées en biseau qui entrent l'une après l'autre, la carte choisie se redresse, s'illumine et son contour
+// scintille ; bandeau du pilote, bascule 1 / 2 joueurs, gros bouton SUIVANT.
+// ---------------------------------------------------------------------------
+
+private val CARD_SHAPE = CutCornerShape(topStart = 6.dp, topEnd = 24.dp, bottomEnd = 6.dp, bottomStart = 24.dp)
+private val GRAY = ColorFilter.colorMatrix(ColorMatrix().apply { setToSaturation(0f) })
+
+/** Voile des menus posé SUR la route 3D vivante : haut et bas assombris, lueur de la couleur du mode, rayons de vitesse. */
 @Composable
-private fun ModeCard(kind: Int, title: String, desc: String, selected: Boolean, locked: Boolean, color: Color, modifier: Modifier, onClick: () -> Unit) {
-    val sc by animateFloatAsState(if (selected) 1f else 0.95f, spring(dampingRatio = 0.6f), label = "modeCard")
-    val shape = RoundedCornerShape(26.dp)
-    Row(modifier.scale(sc).alpha(if (locked) 0.6f else 1f).shadow(if (selected) 16.dp else 0.dp, shape, clip = false).clip(shape)
-        .background(if (selected) Brush.horizontalGradient(listOf(color, lerpColor(color, M_NIGHT, 0.45f))) else Brush.horizontalGradient(listOf(M_GLASS, Color(0x1AFFFFFF))))
-        .border(if (selected) 3.dp else 1.dp, if (selected) Color.White else Color.White.copy(alpha = 0.22f), shape)
-        .clickableNoRipple(onClick).padding(horizontal = 16.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
-        Box(Modifier.size(62.dp).clip(CircleShape).background(if (selected) Color.White.copy(alpha = 0.95f) else Color.White.copy(alpha = 0.14f)), contentAlignment = Alignment.Center) {
-            Canvas(Modifier.size(36.dp)) { modeIcon(if (locked) 3 else kind, if (selected) lerpColor(color, M_NIGHT, 0.35f) else Color.White.copy(alpha = 0.9f)) }
-        }
-        Column(Modifier.weight(1f).padding(start = 14.dp)) {
-            FitText(title.uppercase(), 25f, weight = FontWeight.Black, italic = true, spacing = 0.5f, shadow = TITLE_SHADOW)
-            Text(desc, color = Color.White.copy(alpha = 0.9f), fontWeight = FontWeight.Medium, fontSize = 13.sp, lineHeight = 15.sp, maxLines = 4, overflow = TextOverflow.Ellipsis)
+private fun CineScrim(glow: Color) {
+    val g by androidx.compose.animation.animateColorAsState(glow, tween(450), label = "glow")
+    val tS = rememberInfiniteTransition(label = "scrim").animateFloat(0f, 1f, infiniteRepeatable(tween(9000, easing = LinearEasing)), label = "t")
+    Canvas(Modifier.fillMaxSize()) {
+        val w = size.width; val h = size.height; val t = tS.value
+        drawRect(Brush.verticalGradient(0f to Color(0xF0120C2E), 0.18f to Color(0xB8120C2E), 0.55f to Color(0x8C120C2E), 1f to Color(0xF20A0620)))
+        drawRect(Brush.radialGradient(listOf(g.copy(alpha = 0.30f), Color.Transparent), center = Offset(w * 0.5f, h * 0.45f), radius = maxOf(w, h) * 0.65f))
+        // bandes obliques lentes (même langage que les autres menus)
+        val band = w * 0.22f; var x = -h - band * 2f + t * band * 2f
+        while (x < w + band) {
+            val p = Path().apply { moveTo(x, h); lineTo(x + band, h); lineTo(x + band + h * 0.55f, 0f); lineTo(x + h * 0.55f, 0f); close() }
+            drawPath(p, Color.White.copy(alpha = 0.03f)); x += band * 2f
         }
     }
 }
 
-/** Bouton « 1 joueur » / « 2 joueurs ». */
+/** Illustration d'une carte : 0 coupe (trophée sur rayons de lumière), 1 course (route au crépuscule), 2 arcade (grille néon). */
 @Composable
-private fun PlayersButton(n: Int, label: String, selected: Boolean, enabled: Boolean, modifier: Modifier, onClick: () -> Unit) {
-    val shape = RoundedCornerShape(20.dp)
-    Row(modifier.alpha(if (enabled) 1f else 0.3f).clip(shape)
-        .background(if (selected) Brush.verticalGradient(listOf(V_CYAN, V_BLUE)) else Brush.verticalGradient(listOf(M_GLASS, Color(0x1AFFFFFF))))
-        .border(if (selected) 2.5.dp else 1.dp, if (selected) Color.White else Color.White.copy(alpha = 0.22f), shape)
-        .clickableNoRipple { if (enabled) onClick() }.padding(vertical = 11.dp), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
-        Canvas(Modifier.size(width = if (n == 2) 34.dp else 20.dp, height = 24.dp)) {
-            val h = size.height; val u = if (n == 2) size.width / 2f else size.width
-            for (i in 0 until n) { val cx = u * (i + 0.5f)
-                drawCircle(Color.White, h * 0.2f, Offset(cx, h * 0.24f))
-                drawRoundRect(Color.White, Offset(cx - u * 0.36f, h * 0.5f), Size(u * 0.72f, h * 0.5f), CornerRadius(u * 0.3f, u * 0.3f)) }
+private fun CardArt(kind: Int, spr: VSprites, color: Color, active: Boolean, locked: Boolean, t: () -> Float, modifier: Modifier) {
+    val img = when (kind) {
+        0 -> spr.cups.getOrNull(CUPS.indexOfFirst { it.key == "star" }.coerceAtLeast(0)) ?: spr.cups.firstOrNull { it != null }
+        1 -> spr.title
+        else -> spr.cards.getOrNull(THEMES.indexOfFirst { it.key == "cyber" }) ?: spr.title
+    }
+    // (l'image se fond vers la gauche sous le dégradé sombre posé par la carte)
+    Box(modifier) {
+        if (kind == 0) {
+            Canvas(Modifier.fillMaxSize()) {
+                val c = Offset(size.width * 0.8f, size.height * 0.5f); val r = size.maxDimension
+                drawRect(Brush.radialGradient(listOf(color.copy(alpha = 0.85f), lerpColor(color, M_NIGHT, 0.6f)), center = c, radius = r * 0.7f))
+                val n = 14
+                for (i in 0 until n) {
+                    val a0 = (i * 2f / n + (if (active) t() * 0.08f else 0f)) * 3.14159f; val a1 = a0 + 3.14159f / n * 0.55f
+                    val p = Path().apply { moveTo(c.x, c.y); lineTo(c.x + kotlin.math.cos(a0) * r, c.y + kotlin.math.sin(a0) * r); lineTo(c.x + kotlin.math.cos(a1) * r, c.y + kotlin.math.sin(a1) * r); close() }
+                    drawPath(p, Color.White.copy(alpha = 0.13f))
+                }
+            }
+            img?.let { Image(BitmapPainter(it), null, Modifier.align(Alignment.CenterEnd).padding(end = 14.dp, top = 4.dp).fillMaxHeight(0.8f).graphicsLayer {
+                val tt = t(); val b = if (active) sin(tt * 6.28f * 1.6f) * 3f else 0f; translationY = b * density; rotationZ = if (active) sin(tt * 6.28f) * 3f else 0f },
+                contentScale = ContentScale.Fit, colorFilter = if (locked) GRAY else null) }
+        } else img?.let {
+            Image(BitmapPainter(it), null, Modifier.fillMaxSize().graphicsLayer { val z = if (active) 1.06f else 1.02f; scaleX = z; scaleY = z; clip = true },
+                contentScale = ContentScale.Crop, colorFilter = if (locked) GRAY else null)
         }
-        Text(label, color = Color.White, fontWeight = FontWeight.Black, fontSize = 16.sp, maxLines = 1, modifier = Modifier.padding(start = 9.dp))
+    }
+}
+
+/** Grande carte de mode illustrée. Choisie : redressée, plus grande, halo et contour lumineux qui file autour. */
+@Composable
+private fun ModeCard(kind: Int, spr: VSprites, title: String, desc: String, selected: Boolean, locked: Boolean, color: Color, enterDelay: Int, t: () -> Float,
+                     modifier: Modifier, onClick: () -> Unit) {
+    val sel by animateFloatAsState(if (selected) 1f else 0f, spring(dampingRatio = 0.55f, stiffness = 320f), label = "sel")
+    val enter = remember { Animatable(0f) }
+    LaunchedEffect(Unit) { kotlinx.coroutines.delay(enterDelay.toLong()); enter.animateTo(1f, spring(dampingRatio = 0.7f, stiffness = 180f)) }
+    var pressed by remember { mutableStateOf(false) }
+    val press by animateFloatAsState(if (pressed) 1f else 0f, spring(stiffness = 900f), label = "press")
+    Box(modifier
+        .graphicsLayer {
+            val e = enter.value
+            translationX = (1f - e) * size.width * 0.9f; alpha = e.coerceIn(0f, 1f)
+            val sc = 0.93f + 0.07f * sel - 0.03f * press; scaleX = sc; scaleY = sc
+            // les cartes au repos reculent un peu sur la droite (profondeur) ; la choisie avance et s'incline légèrement
+            translationX += (1f - sel) * 10f * density; rotationZ = -1.1f * sel
+        }
+        .shadow((4f + 14f * sel).dp, CARD_SHAPE, clip = false, ambientColor = color, spotColor = color)
+        .clip(CARD_SHAPE)
+        .background(Brush.horizontalGradient(listOf(lerpColor(color, M_NIGHT, 0.55f - 0.25f * sel), lerpColor(color, M_NIGHT, 0.82f))))
+        .pointerInput(Unit) { detectTapGestures(onPress = { pressed = true; val ok = tryAwaitRelease(); pressed = false; if (ok) onClick() }) }
+    ) {
+        CardArt(kind, spr, color, selected, locked, t, Modifier.fillMaxSize().alpha(if (locked) 0.45f else 0.55f + 0.45f * sel))
+        // lisibilité du texte : dégradé sombre à gauche
+        Box(Modifier.matchParentSize().background(Brush.horizontalGradient(0f to Color(0xF0120C2E), 0.38f to Color(0xA6120C2E), 0.75f to Color.Transparent)))
+        // contour : fin quand la carte dort, lumineux et animé (un éclat qui en fait le tour) quand elle est choisie
+        Canvas(Modifier.matchParentSize()) {
+            val o = CARD_SHAPE.createOutline(size, layoutDirection, this)
+            val sw = (1.2f + 2.3f * sel) * density
+            drawOutline(o, Color.White.copy(alpha = 0.18f + 0.5f * sel), style = Stroke(sw))
+            if (sel > 0.05f) {
+                val ang = t() * 6.2832f
+                val cx = size.width / 2f; val cy = size.height / 2f; val r = size.maxDimension
+                drawOutline(o, Brush.linearGradient(listOf(Color.Transparent, Color.White.copy(alpha = sel), V_GOLD.copy(alpha = sel), Color.Transparent),
+                    start = Offset(cx + kotlin.math.cos(ang) * r, cy + kotlin.math.sin(ang) * r), end = Offset(cx - kotlin.math.cos(ang) * r * 0.2f, cy - kotlin.math.sin(ang) * r * 0.2f)), style = Stroke(sw * 1.6f))
+            }
+        }
+        Row(Modifier.fillMaxSize().padding(start = 16.dp, end = 12.dp, top = 8.dp, bottom = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+            Box(Modifier.size(50.dp).graphicsLayer { rotationZ = -8f }.clip(CutCornerShape(12.dp))
+                .background(if (selected) Brush.verticalGradient(listOf(Color.White, Color(0xFFE6E0FF))) else Brush.verticalGradient(listOf(Color(0x40FFFFFF), Color(0x1AFFFFFF)))),
+                contentAlignment = Alignment.Center) {
+                Canvas(Modifier.size(30.dp).graphicsLayer { rotationZ = 8f }) { modeIcon(if (locked) 3 else kind.let { listOf(4, 0, 1)[it] }, if (selected) lerpColor(color, M_NIGHT, 0.35f) else Color.White.copy(alpha = 0.92f)) }
+            }
+            // le texte laisse la droite à l'illustration (le trophée ne passe jamais sous le titre)
+            Column(Modifier.weight(1f).padding(start = 12.dp, end = 70.dp)) {
+                FitText(title.uppercase(), 27f, weight = FontWeight.Black, italic = true, spacing = 0.5f, shadow = TITLE_SHADOW)
+                Text(desc, color = Color.White.copy(alpha = 0.92f), fontWeight = FontWeight.SemiBold, fontSize = 13.sp, lineHeight = 15.sp, maxLines = 3,
+                    overflow = TextOverflow.Ellipsis, modifier = Modifier.fillMaxWidth(), style = TextStyle(shadow = Shadow(Color(0xAA000000), Offset(0f, 1.5f), 3f)))
+            }
+        }
+        // pastille « choisi » (coche dessinée) dans le coin
+        if (sel > 0.02f) Box(Modifier.align(Alignment.TopEnd).padding(top = 8.dp, end = 16.dp).size(26.dp).graphicsLayer { scaleX = sel; scaleY = sel }
+            .clip(CircleShape).background(V_GOLD).border(2.dp, Color.White, CircleShape), contentAlignment = Alignment.Center) {
+            Canvas(Modifier.size(14.dp)) {
+                val p = Path().apply { moveTo(size.width * 0.12f, size.height * 0.55f); lineTo(size.width * 0.42f, size.height * 0.82f); lineTo(size.width * 0.9f, size.height * 0.18f) }
+                drawPath(p, M_NIGHT, style = Stroke(size.width * 0.2f, cap = StrokeCap.Round, join = StrokeJoin.Round))
+            }
+        }
+    }
+}
+
+/** Bandeau du pilote : son bolide dans un écusson à la couleur de son rang, le rang, la progression, étoiles, pièces, album. */
+@Composable
+private fun PilotBanner(spr: VSprites, vehicle: Int, modifier: Modifier, onClick: () -> Unit) {
+    val total by Settings.vroumCoinsTotal
+    val coins by Settings.vroumCoins
+    val look by Settings.vroumLook
+    val stickers by Settings.vroumStickers
+    val rank = vroumRank(total)
+    val col = VROUM_RANK_COLORS[rank]
+    val next = VROUM_RANKS.getOrNull(rank + 1)
+    val frac = if (next == null) 1f else ((total - VROUM_RANKS[rank]).toFloat() / (next - VROUM_RANKS[rank])).coerceIn(0f, 1f)
+    val shape = CutCornerShape(topStart = 4.dp, topEnd = 18.dp, bottomEnd = 4.dp, bottomStart = 18.dp)
+    Row(modifier.height(70.dp).clip(shape).clickableNoRipple(onClick)
+        .background(Brush.horizontalGradient(listOf(Color(0xE61B1240), Color(0xCC2A1A5C))))
+        .border(1.5.dp, Brush.horizontalGradient(listOf(col, col.copy(alpha = 0.2f))), shape)
+        .padding(end = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+        // écusson incliné du bolide
+        Box(Modifier.fillMaxHeight().width(78.dp).clip(CutCornerShape(topEnd = 18.dp, bottomStart = 18.dp))
+            .background(Brush.linearGradient(listOf(col, lerpColor(col, M_NIGHT, 0.55f)))), contentAlignment = Alignment.Center) {
+            (spr.fronts.getOrNull(vehicle) ?: spr.vehicles.getOrNull(vehicle))?.let {
+                Image(BitmapPainter(it), null, Modifier.padding(6.dp), contentScale = ContentScale.Fit, colorFilter = paintFilter(vroumPaintOf(vehicle, look)))
+            }
+        }
+        Column(Modifier.weight(1f).padding(start = 12.dp)) {
+            Text(stringResource(R.string.vroum_licence).uppercase(), color = col, fontWeight = FontWeight.Black, fontSize = 10.sp, letterSpacing = 2.sp, maxLines = 1, style = TextStyle(fontFamily = VROUM_FONT))
+            FitText(stringResource(VROUM_RANK_NAMES[rank]).uppercase(), 20f, weight = FontWeight.Black, italic = true, shadow = TITLE_SHADOW)
+            Box(Modifier.padding(top = 4.dp).fillMaxWidth().height(6.dp).clip(CircleShape).background(Color(0x33FFFFFF))) {
+                Box(Modifier.fillMaxWidth(frac.coerceAtLeast(0.03f)).fillMaxHeight().clip(CircleShape).background(Brush.horizontalGradient(listOf(col, V_GOLD))))
+            }
+        }
+        Column(Modifier.padding(start = 12.dp), horizontalAlignment = Alignment.End) {
+            Row { for (k in 1..5) VIcon(VIc.STAR, 12.dp, if (k <= rank) V_GOLD else Color(0x40FFFFFF)) }
+            CoinChip(coins, Modifier.padding(top = 4.dp))
+            Text(stringResource(R.string.vroum_album_short).uppercase() + " ${stickers.size}/$VROUM_STICKER_TOTAL", color = Color.White.copy(alpha = 0.7f),
+                fontWeight = FontWeight.Black, fontSize = 9.sp, letterSpacing = 1.sp, maxLines = 1, modifier = Modifier.padding(top = 3.dp), style = TextStyle(fontFamily = VROUM_FONT))
+        }
+    }
+}
+
+/** Bascule 1 joueur / 2 joueurs : une capsule, un curseur lumineux qui glisse d'un côté à l'autre. */
+@Composable
+private fun PlayersToggle(players: Int, duoAllowed: Boolean, label1: String, label2: String, modifier: Modifier, onPick: (Int) -> Unit) {
+    val pos by animateFloatAsState(if (players == 2 && duoAllowed) 1f else 0f, spring(dampingRatio = 0.7f, stiffness = 420f), label = "seg")
+    val shape = RoundedCornerShape(22.dp)
+    BoxWithConstraints(modifier.height(58.dp).clip(shape).background(Color(0xB30E0826)).border(1.5.dp, Color.White.copy(alpha = 0.2f), shape).padding(5.dp)) {
+        val half = maxWidth / 2
+        Box(Modifier.offset(x = half * pos).width(half).fillMaxHeight().shadow(8.dp, RoundedCornerShape(18.dp), spotColor = V_CYAN).clip(RoundedCornerShape(18.dp))
+            .background(Brush.verticalGradient(listOf(V_CYAN, V_BLUE))).border(2.dp, Color.White.copy(alpha = 0.85f), RoundedCornerShape(18.dp)))
+        Row(Modifier.fillMaxSize()) {
+            for (n in 1..2) {
+                val on = (n == 1 && pos < 0.5f) || (n == 2 && pos >= 0.5f)
+                val enabled = n == 1 || duoAllowed
+                Row(Modifier.weight(1f).fillMaxHeight().alpha(if (enabled) 1f else 0.35f).clickableNoRipple { if (enabled) onPick(n) },
+                    horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
+                    Canvas(Modifier.size(width = if (n == 2) 32.dp else 18.dp, height = 22.dp)) {
+                        val h = size.height; val u = if (n == 2) size.width / 2f else size.width
+                        val c = if (on) Color.White else Color.White.copy(alpha = 0.75f)
+                        for (i in 0 until n) { val cx = u * (i + 0.5f)
+                            drawCircle(c, h * 0.2f, Offset(cx, h * 0.24f))
+                            drawRoundRect(c, Offset(cx - u * 0.36f, h * 0.5f), Size(u * 0.72f, h * 0.5f), CornerRadius(u * 0.3f, u * 0.3f)) }
+                    }
+                    Box(Modifier.weight(1f, fill = false).padding(start = 8.dp)) {
+                        FitText((if (n == 1) label1 else label2).uppercase(), 16f, color = if (on) Color.White else Color.White.copy(alpha = 0.8f), weight = FontWeight.Black, italic = true)
+                    }
+                }
+            }
+        }
     }
 }
 
@@ -593,39 +765,44 @@ private fun PlayersButton(n: Int, label: String, selected: Boolean, enabled: Boo
 internal fun ModeSelectScreen(spr: VSprites, vehicle: Int, mode: VMode, players: Int, onMode: (VMode) -> Unit, onPlayers: (Int) -> Unit, onBack: () -> Unit, onAlbum: () -> Unit, onNext: () -> Unit) {
     val unlocked by Settings.vroumEndlessUnlocked
     val glow = when (mode) { VMode.CUP -> V_GOLD; VMode.RACE -> V_PINK; VMode.ARCADE -> V_CYAN }
+    val tState = rememberInfiniteTransition(label = "modes").animateFloat(0f, 1f, infiniteRepeatable(tween(4000, easing = LinearEasing)), label = "t")
+    val t = { tState.value }
     Box(Modifier.fillMaxSize()) {
-        MenuBackdrop(spr.title, glow)
+        CineScrim(glow)
         BoxWithConstraints(Modifier.fillMaxSize()) {
             val landscape = maxWidth > maxHeight
             val cards: @Composable (Modifier) -> Unit = { m ->
                 Column(m, verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    ModeCard(4, stringResource(R.string.vroum_cup), stringResource(R.string.vroum_cup_hint), mode == VMode.CUP, false, Color(0xFFFFB300), Modifier.fillMaxWidth().weight(1f)) { onMode(VMode.CUP) }
-                    ModeCard(0, stringResource(R.string.vroum_race), stringResource(R.string.vroum_mode_race_hint), mode == VMode.RACE, false, V_PINK, Modifier.fillMaxWidth().weight(1f)) { onMode(VMode.RACE) }
-                    ModeCard(1, stringResource(R.string.vroum_endless), if (unlocked) stringResource(R.string.vroum_mode_arcade_hint) else stringResource(R.string.vroum_endless_locked),
-                        mode == VMode.ARCADE, !unlocked, Color(0xFF39A8FF), Modifier.fillMaxWidth().weight(1f)) { if (unlocked) onMode(VMode.ARCADE) else SoundEngine.playVroumUi() }
+                    ModeCard(0, spr, stringResource(R.string.vroum_cup), stringResource(R.string.vroum_cup_hint), mode == VMode.CUP, false, Color(0xFFFFB300), 60, t,
+                        Modifier.fillMaxWidth().weight(1f)) { onMode(VMode.CUP) }
+                    ModeCard(1, spr, stringResource(R.string.vroum_race), stringResource(R.string.vroum_mode_race_hint), mode == VMode.RACE, false, V_PINK, 150, t,
+                        Modifier.fillMaxWidth().weight(1f)) { onMode(VMode.RACE) }
+                    ModeCard(2, spr, stringResource(R.string.vroum_endless), if (unlocked) stringResource(R.string.vroum_mode_arcade_hint) else stringResource(R.string.vroum_endless_locked),
+                        mode == VMode.ARCADE, !unlocked, Color(0xFF39A8FF), 240, t, Modifier.fillMaxWidth().weight(1f)) { if (unlocked) onMode(VMode.ARCADE) else SoundEngine.playVroumUi() }
                 }
             }
             val bottom: @Composable (Modifier) -> Unit = { m ->
                 Column(m) {
                     // deux joueurs : seulement en Course (écran partagé)
-                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                        PlayersButton(1, stringResource(R.string.vroum_players_1), players == 1 || mode != VMode.RACE, true, Modifier.weight(1f)) { onPlayers(1) }
-                        PlayersButton(2, stringResource(R.string.vroum_duel), players == 2 && mode == VMode.RACE, mode == VMode.RACE, Modifier.weight(1f)) { onPlayers(2) }
-                    }
-                    ChunkyButton(stringResource(R.string.vroum_next).uppercase(), V_GREEN, V_TEAL, trail = VIc.RIGHT, modifier = Modifier.fillMaxWidth().padding(top = 14.dp), onClick = onNext)
+                    PlayersToggle(if (mode == VMode.RACE) players else 1, mode == VMode.RACE, stringResource(R.string.vroum_players_1), stringResource(R.string.vroum_duel),
+                        Modifier.fillMaxWidth()) { onPlayers(it) }
+                    ChunkyButton(stringResource(R.string.vroum_next).uppercase(), V_GREEN, V_TEAL, trail = VIc.RIGHT, height = 66.dp, fontSize = 26.sp,
+                        modifier = Modifier.fillMaxWidth().padding(top = 12.dp), onClick = onNext)
                 }
             }
             if (landscape) Column(Modifier.fillMaxSize()) {
                 MenuHeader(stringResource(R.string.vroum_pick_mode), 1, onBack)
-                Row(Modifier.fillMaxSize().padding(start = 16.dp, end = 20.dp, bottom = 14.dp), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-                    cards(Modifier.weight(1.2f).fillMaxHeight())
-                    Column(Modifier.weight(1f).fillMaxHeight(), verticalArrangement = Arrangement.Center) { LicenceCard(spr, vehicle, Modifier.fillMaxWidth().padding(bottom = 14.dp), onClick = onAlbum); bottom(Modifier.fillMaxWidth()) }
+                Row(Modifier.fillMaxSize().padding(start = 16.dp, end = 20.dp, bottom = 12.dp), horizontalArrangement = Arrangement.spacedBy(18.dp)) {
+                    cards(Modifier.weight(1.25f).fillMaxHeight())
+                    Column(Modifier.weight(1f).fillMaxHeight(), verticalArrangement = Arrangement.Center) {
+                        PilotBanner(spr, vehicle, Modifier.fillMaxWidth().padding(bottom = 12.dp), onAlbum); bottom(Modifier.fillMaxWidth())
+                    }
                 }
             } else Column(Modifier.fillMaxSize()) {
                 MenuHeader(stringResource(R.string.vroum_pick_mode), 1, onBack)
-                LicenceCard(spr, vehicle, Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 10.dp), onClick = onAlbum)
+                PilotBanner(spr, vehicle, Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 8.dp), onAlbum)
                 cards(Modifier.fillMaxWidth().weight(1f).padding(start = 16.dp, end = 16.dp, top = 12.dp))
-                bottom(Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 14.dp, bottom = 18.dp))
+                bottom(Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 16.dp))
             }
         }
     }

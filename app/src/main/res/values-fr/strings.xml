@@ -340,6 +340,7 @@
     <string name="vroum_rocket_hint">Appuie sur BOOST pile au GO !</string>
     <string name="vroum_finish">ARRIVÉE !</string>
     <string name="vroum_pick_mode">Choisis ton mode</string>
+    <string name="vroum_tap_to_play">Touche pour jouer</string>
     <string name="vroum_cup">Championnat</string>
     <string name="vroum_cup_hint">4 courses à la suite, une note globale</string>
     <string name="vroum_players_1">1 joueur</string>

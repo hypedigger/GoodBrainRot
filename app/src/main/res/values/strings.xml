@@ -349,6 +349,7 @@
     <string name="vroum_rocket_hint">Hit BOOST right on GO!</string>
     <string name="vroum_finish">FINISH!</string>
     <string name="vroum_pick_mode">Choose your mode</string>
+    <string name="vroum_tap_to_play">Tap to play</string>
     <string name="vroum_cup">Championship</string>
     <string name="vroum_cup_hint">4 races in a row, one overall rating</string>
     <string name="vroum_players_1">1 player</string>

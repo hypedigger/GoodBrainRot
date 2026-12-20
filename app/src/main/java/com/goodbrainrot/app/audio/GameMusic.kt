@@ -70,6 +70,20 @@ object GameMusic {
     /** Piste quelconque de res/raw (autres jeux : Vroum Vrouuuuuuum). */
     fun playRes(ctx: Context, resId: Int) { init(ctx); switchTo(resId) }
 
+    /** Décode [resId] d'avance (en tâche de fond) pour qu'il démarre sans délai au prochain playRes. */
+    fun preload(ctx: Context, resId: Int) {
+        init(ctx)
+        scope.launch { try { if (!cache.containsKey(resId)) { val l = decode(appCtx!!, resId); if (!cache.containsKey(resId)) cache[resId] = l } } catch (_: Exception) {} }
+    }
+
+    /** Position de lecture (s) du morceau [resId] s'il est celui qui joue, sinon -1 : le générique de Vroum cale ses
+     *  plans sur sa bande-son (montage au temps près, même si le décodage a tardé à démarrer la piste). */
+    fun positionOf(resId: Int): Float {
+        val t = track ?: return -1f
+        if (currentRes != resId) return -1f
+        return try { val sr = t.sampleRate; if (sr > 0) t.playbackHeadPosition.toFloat() / sr else -1f } catch (_: Exception) { -1f }
+    }
+
     @Volatile private var pausedRes = 0
     @Volatile private var suspended = false   // app en arrière-plan : interdit tout démarrage
 

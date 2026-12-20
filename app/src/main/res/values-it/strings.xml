@@ -340,6 +340,7 @@
     <string name="vroum_rocket_hint">Premi BOOST proprio al via!</string>
     <string name="vroum_finish">TRAGUARDO!</string>
     <string name="vroum_pick_mode">Scegli la modalità</string>
+    <string name="vroum_tap_to_play">Tocca per giocare</string>
     <string name="vroum_cup">Campionato</string>
     <string name="vroum_cup_hint">4 gare di fila, un voto complessivo</string>
     <string name="vroum_players_1">1 giocatore</string>
