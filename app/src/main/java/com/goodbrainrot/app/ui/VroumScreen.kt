@@ -214,11 +214,15 @@ fun VroumScreen(onBack: () -> Unit) {
     DisposableEffect(glView) { onDispose { glView?.onPause() } }
     // économie de batterie : met le thread GL en pause quand l'app passe en arrière-plan (écran éteint, home…)
     val lifecycleOwner = androidx.compose.ui.platform.LocalLifecycleOwner.current
+    // flux en boucle de la course en cours (moteur, hurlement du boost) : MainActivity.onPause les met en pause
+    // (SoundEngine.stopAll -> SoundPool.autoPause) et rien ne les relançait — au retour dans l'app la course
+    // reprenait sans moteur. On les reprend tels quels (même flux : pas de doublon).
+    val raceLoops = remember { IntArray(2) }
     DisposableEffect(glView, lifecycleOwner) {
         val obs = androidx.lifecycle.LifecycleEventObserver { _, e ->
             when (e) {
                 androidx.lifecycle.Lifecycle.Event.ON_PAUSE -> { glView?.onPause(); cine.onPause() }
-                androidx.lifecycle.Lifecycle.Event.ON_RESUME -> { glView?.onResume(); cine.onResume() }
+                androidx.lifecycle.Lifecycle.Event.ON_RESUME -> { glView?.onResume(); cine.onResume(); raceLoops.forEach { Sfx.resumeStream(it) } }
                 else -> {}
             }
         }
@@ -456,9 +460,10 @@ fun VroumScreen(onBack: () -> Unit) {
                     else if (g.weapon == VWeapon.LASER) { fxCd = 0.2f; SoundEngine.playShot() }
                 }   // le moteur monte dans les tours avec l'élan
                 tick++
+                raceLoops[0] = engine; raceLoops[1] = roar
                 if (phase != VPhase.PLAYING) break
             }
-        } finally { Sfx.stopStream(engine); Sfx.stopStream(roar) }
+        } finally { Sfx.stopStream(engine); Sfx.stopStream(roar); raceLoops.fill(0) }
     }
 
     androidx.compose.runtime.CompositionLocalProvider(androidx.compose.material3.LocalTextStyle provides androidx.compose.material3.LocalTextStyle.current.copy(fontFamily = VROUM_FONT)) {
