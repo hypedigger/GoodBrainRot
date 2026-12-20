@@ -1,5 +1,8 @@
 # Nouveautés — GoodBrainRot
 
+## 4.61 — 2026-12-20
+- **Topiaire : plus de branches oubliées quand la plante est validée.** Dès que 90 % des branches mortes sont coupées, les dernières tombent toutes seules, une à une, avant le « Très bien ! » : la plante n'est plus déclarée terminée alors qu'il en reste à tailler.
+
 ## 4.60 — 2026-12-20
 - **Pluie d'étoiles : le retour en pleine partie ramène au choix du niveau** du jeu (bouton retour ou geste retour du téléphone), et non plus directement à l'île des jeux.
 

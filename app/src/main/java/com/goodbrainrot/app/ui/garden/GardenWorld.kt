@@ -136,6 +136,8 @@ internal class GardenGame(val mode: GMode, val tool: GTool, val seedDay: Int, va
     var shapeKind = seedDay % 7
     var bushesDone = 0
     private var nextBushT = -1f
+    /** Topiaire : minuterie de la taille automatique des dernières branches (voir la fin de plante). */
+    private var finishT = 0f
     /** Topiaire : la plante finie s'en va (la suivante arrive dans un instant). */
     val zenLeaving: Boolean get() = nextBushT >= 0f
     var bushScale = 0f            // pop-in du nouveau buisson
@@ -449,7 +451,19 @@ internal class GardenGame(val mode: GMode, val tool: GTool, val seedDay: Int, va
                         buildBush(Random(seedDay * 31 + 7 + bushesDone * 101)); bushScale = 0.05f; bloom = false
                         ev("newbush")
                     }
-                } else if (totalOutside > 0 && cutOutside >= needOutside) {   // 90 % du mort suffit : on enchaîne
+                } else if (totalOutside > 0 && cutOutside >= needOutside && outsideLeft > 0) {
+                    // 90 % du mort suffit, mais on ne laisse rien dépasser : les dernières branches à tailler
+                    // tombent toutes seules, une à une (petit coup de cisaille automatique), AVANT le « Parfait ! »
+                    finishT -= dt
+                    if (finishT <= 0f) {
+                        finishT = 0.07f
+                        val tp = topiary
+                        val last = branches.firstOrNull { it.alive && it.outside && !it.counted }
+                        if (last != null && tp != null) cutTopiaryShoot(last, 0.04f, silent = last !== branches.lastOrNull { it.alive && it.outside && !it.counted }, tp)
+                        else cutOutside = totalOutside   // (sécurité : plus rien de vivant à couper)
+                    }
+                } else if (totalOutside > 0 && cutOutside >= needOutside) {   // tout le mort est taillé : on enchaîne
+                    finishT = 0f
                     // précision de CETTE plante (seuls les coups dans le vide la font baisser)
                     val prec = precision
                     precSum += prec; precN++; plantPrecisions.add(shapeKind to prec)
