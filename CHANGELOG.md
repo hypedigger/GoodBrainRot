@@ -1,5 +1,9 @@
 # Nouveautés — GoodBrainRot
 
+## 4.59 — 2026-12-20
+- **Nouveaux boutons de menu « papier découpé »** (accueil et tous les menus sauf l'île des jeux) : chaque activité est une tache de couleur collée sur une découpe de papier blanc aux bords irréguliers, avec une petite ombre, et son nom sur une étiquette sombre légèrement de travers. Le décor au crayon reste visible autour.
+- **Noms avec une majuscule** : animaux, véhicules, fleurs, dinosaures… s'affichent maintenant avec la première lettre en majuscule (« Pissenlit », « Tulipe »).
+
 ## 4.58 — 2026-12-20
 - **Vroum : acclamations du présentateur en anglais, italien et espagnol**, avec l'accent du pays (même voix que le présentateur français et russe) : « Great! / Awesome! / Well done! », « Grande! / Fantastico! / Bravo! », « ¡Genial! / ¡Increíble! / ¡Bravo! ».
 

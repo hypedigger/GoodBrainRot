@@ -20,8 +20,13 @@ data class ContentItem(
     val folder: String,
     val rank: Int = 0
 ) {
+    /** Nom affiché (et dit) : première lettre en majuscule, « pissenlit » → « Pissenlit ». */
     fun displayName(context: Context): String {
-        val lang = Tts.currentLocale().language
+        val loc = Tts.currentLocale()
+        return rawName(context, loc.language).replaceFirstChar { if (it.isLowerCase()) it.titlecase(loc) else it.toString() }
+    }
+
+    private fun rawName(context: Context, lang: String): String {
         names[lang]?.let { return it }
         names["en"]?.let { return it }
         if (nameKey != null) {
