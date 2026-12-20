@@ -591,4 +591,9 @@
     <string name="gz_ws_power">Potenza</string>
     <string name="gz_ws_missing">Mancano</string>
     <string name="gz_ws_first">Prima: %1$s</string>
+    <plurals name="gz_streak_p">
+        <item quantity="one">%1$d giorno di fila</item>
+        <item quantity="many">%1$d giorni di fila</item>
+        <item quantity="other">%1$d giorni di fila</item>
+    </plurals>
 </resources>

@@ -325,7 +325,7 @@ private fun StreakBadge(streak: Int, ink: GmInk, clock: GmClock) {
     Row(Modifier.height(38.dp).pillBg(19.dp).padding(start = 6.dp, end = 13.dp), verticalAlignment = Alignment.CenterVertically) {
         Box(Modifier.size(26.dp).drawBehind { flame(ink, size.width / 2f, size.height / 2f, size.width, clock.t.floatValue) })
         Spacer(Modifier.width(4.dp))
-        Text(stringResource(R.string.gz_streak, streak), color = Color.White, fontFamily = GM_FONT, fontWeight = FontWeight.Bold, fontSize = 14.sp, maxLines = 1,
+        Text(androidx.compose.ui.res.pluralStringResource(R.plurals.gz_streak_p, streak, streak), color = Color.White, fontFamily = GM_FONT, fontWeight = FontWeight.Bold, fontSize = 14.sp, maxLines = 1,
             softWrap = false, overflow = TextOverflow.Ellipsis)
     }
 }
