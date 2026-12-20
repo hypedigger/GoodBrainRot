@@ -22,6 +22,16 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import kotlinx.coroutines.delay
+import androidx.compose.foundation.clickable
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Outline
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
@@ -237,14 +247,17 @@ fun MenuGrid(
 }
 
 /**
- * Carte d'activité/hub réutilisable. [iconSize] / [labelSize] : réduits par [MenuGrid] sur les petites tuiles.
- * La carte arrive en rebondissant ([index] décale les arrivées en cascade), s'enfonce sous le doigt, et son
- * icône flotte doucement.
+ * Bouton de menu « papier découpé » : une tache de couleur collée sur une découpe de papier blanc aux
+ * bords irréguliers (chaque bouton a sa forme, tirée de son [index]), avec une petite ombre portée, et le
+ * nom sur une étiquette sombre légèrement de travers. Le décor au crayon reste visible autour.
+ * [iconSize] / [labelSize] : réduits par [MenuGrid] sur les petites tuiles. Le bouton arrive en rebondissant
+ * ([index] décale les arrivées en cascade), s'enfonce sous le doigt, et son icône flotte doucement.
+ * [color] n'est plus utilisé pour le fond (palette papier ci-dessous), gardé pour la compatibilité des appels.
  */
 @Composable
 fun MenuCard(
     entry: MenuEntry,
-    color: androidx.compose.ui.graphics.Color,
+    @Suppress("UNUSED_PARAMETER") color: Color,
     modifier: Modifier = Modifier.aspectRatio(MENU_TILE_ASPECT),
     iconSize: Dp = 84.dp,
     labelSize: TextUnit = 17.sp,
@@ -264,49 +277,109 @@ fun MenuCard(
         animationSpec = infiniteRepeatable(tween(1500 + (index % 4) * 170, easing = androidx.compose.animation.core.FastOutSlowInEasing), RepeatMode.Reverse),
         label = "bob"
     )
-    val shape = RoundedCornerShape(22.dp)
-    Card(
-        onClick = onClick,
-        // (lus dans graphicsLayer : l'animation ne relance ni composition ni mise en page)
-        modifier = modifier.graphicsLayer {
-            val s = press * (0.55f + 0.45f * appear.value)
-            scaleX = s; scaleY = s
-            alpha = (appear.value * 1.6f).coerceIn(0f, 1f)
-        },
-        shape = shape,
-        colors = CardDefaults.cardColors(containerColor = color),
-        elevation = CardDefaults.cardElevation(defaultElevation = 6.dp, pressedElevation = 2.dp),
-        border = BorderStroke(1.5.dp, Color.White.copy(alpha = 0.8f)),
-        interactionSource = interaction
+    val fill = PaperColors[index % PaperColors.size]
+    val tilt = if (index % 2 == 0) -2f else 1.6f
+    Box(
+        contentAlignment = Alignment.Center,
+        modifier = modifier
+            .graphicsLayer {
+                val s = press * (0.55f + 0.45f * appear.value)
+                scaleX = s; scaleY = s
+                alpha = (appear.value * 1.6f).coerceIn(0f, 1f)
+            }
+            .clickable(interactionSource = interaction, indication = null, role = Role.Button, onClick = onClick)
     ) {
-        Column(
-            // léger volume : haut de carte plus clair, bas à peine plus sombre
-            modifier = Modifier.fillMaxSize().background(
-                Brush.verticalGradient(0f to Color.White.copy(alpha = 0.42f), 0.45f to Color.Transparent, 1f to Color.Black.copy(alpha = 0.06f))
-            ),
-            verticalArrangement = Arrangement.Center,
-            horizontalAlignment = Alignment.CenterHorizontally
+        // découpe de papier (forme propre à chaque bouton) + tache de couleur collée dessus
+        val paper = remember(index) { PaperBlobShape(seed = index * 7 + 3, inset = 0f) }
+        val blob = remember(index) { PaperBlobShape(seed = index * 7 + 5, inset = 0.075f) }
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(bottom = labelSize.value.dp * 0.9f)
+                .shadow(5.dp, paper, clip = false, ambientColor = Color(0x553C2814), spotColor = Color(0x553C2814))
+                .background(PaperWhite, paper)
         ) {
-            // Icône dessinée si disponible, sinon emoji (taille réduite si plusieurs)
+            Box(
+                modifier = Modifier.fillMaxSize().background(
+                    Brush.verticalGradient(0f to lerp(fill, Color.White, 0.18f), 1f to fill), blob
+                )
+            )
             if (entry.iconRes != null) {
                 androidx.compose.foundation.Image(
                     painter = androidx.compose.ui.res.painterResource(entry.iconRes),
                     contentDescription = null,
-                    modifier = Modifier.size(iconSize).graphicsLayer { translationY = bob * 2.5f * density }
+                    modifier = Modifier.align(Alignment.Center).size(iconSize).graphicsLayer { translationY = bob * 2.5f * density }
                 )
             } else {
-                Text(text = entry.emoji, fontSize = if (entry.emoji.length > 3) 34.sp else 52.sp)
+                Text(text = entry.emoji, fontSize = if (entry.emoji.length > 3) 34.sp else 52.sp, modifier = Modifier.align(Alignment.Center))
             }
-            Text(
-                text = stringResource(entry.labelRes),
-                fontSize = labelSize,
-                // petite tuile : interligne resserré, sinon deux lignes de libellé débordent de la carte
-                lineHeight = if (labelSize < 17.sp) labelSize * 1.3f else TextUnit.Unspecified,
-                fontWeight = FontWeight.Bold,
-                color = InkColor,
-                textAlign = TextAlign.Center,
-                modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
-            )
         }
+        // étiquette du nom, à cheval sur le bas de la découpe
+        Text(
+            text = stringResource(entry.labelRes),
+            fontSize = labelSize * 0.92f,
+            lineHeight = labelSize * 1.12f,
+            fontWeight = FontWeight.Bold,
+            color = Color.White,
+            textAlign = TextAlign.Center,
+            maxLines = 2,
+            modifier = Modifier
+                .align(Alignment.BottomCenter)
+                .padding(horizontal = 4.dp)
+                .graphicsLayer { rotationZ = tilt }
+                .background(LabelInk, RoundedCornerShape(12.dp))
+                .padding(horizontal = 12.dp, vertical = 2.dp)
+        )
+    }
+}
+
+/** Couleurs des taches (dans l'ordre des boutons) : rose, orange, jaune, vert, turquoise, bleu. */
+private val PaperColors = listOf(
+    Color(0xFFFF8FA8), Color(0xFFFFB27A), Color(0xFFFFD94F),
+    Color(0xFF6FDB9C), Color(0xFF5ECFC7), Color(0xFF7FB3FF)
+)
+private val PaperWhite = Color(0xFFFFFDF6)
+private val LabelInk = Color(0xFF3D3550)
+
+/**
+ * Forme de tache découpée à la main : un carré très arrondi (super-ellipse) dont le bord ondule doucement
+ * (quelques sinusoïdes de phases tirées de [seed]), rentrée de [inset] (fraction de la taille) pour la tache
+ * de couleur posée sur le papier. Le contour est recalé pour remplir exactement sa boîte.
+ */
+private class PaperBlobShape(seed: Int, private val inset: Float) : Shape {
+    private val n = 72
+    private val ux = FloatArray(n)
+    private val uy = FloatArray(n)
+
+    init {
+        val r = java.util.Random(seed.toLong())
+        val p1 = r.nextFloat() * 6.283f; val p2 = r.nextFloat() * 6.283f; val p3 = r.nextFloat() * 6.283f
+        val a1 = 0.030f + r.nextFloat() * 0.02f; val a2 = 0.018f + r.nextFloat() * 0.015f; val a3 = 0.006f + r.nextFloat() * 0.006f
+        var minX = 9f; var maxX = -9f; var minY = 9f; var maxY = -9f
+        for (i in 0 until n) {
+            val t = i * 6.2831855f / n
+            val c = kotlin.math.cos(t); val s = kotlin.math.sin(t)
+            // super-ellipse d'exposant 2,7 : coins bien ronds, côtés presque droits
+            val ex = 2f / 2.7f
+            val bx = kotlin.math.sign(c) * Math.pow(kotlin.math.abs(c).toDouble(), ex.toDouble()).toFloat()
+            val by = kotlin.math.sign(s) * Math.pow(kotlin.math.abs(s).toDouble(), ex.toDouble()).toFloat()
+            val k = 1f + a1 * kotlin.math.sin(2 * t + p1) + a2 * kotlin.math.sin(3 * t + p2) + a3 * kotlin.math.sin(7 * t + p3)
+            ux[i] = bx * k; uy[i] = by * k
+            minX = minOf(minX, ux[i]); maxX = maxOf(maxX, ux[i]); minY = minOf(minY, uy[i]); maxY = maxOf(maxY, uy[i])
+        }
+        for (i in 0 until n) { ux[i] = (ux[i] - minX) / (maxX - minX); uy[i] = (uy[i] - minY) / (maxY - minY) }
+    }
+
+    override fun createOutline(size: Size, layoutDirection: LayoutDirection, density: Density): Outline {
+        val m = minOf(size.width, size.height) * inset
+        val w = size.width - 2 * m; val h = size.height - 2 * m
+        val path = Path()
+        // courbe lissée : on passe par les milieux des segments, chaque sommet sert de point de contrôle
+        fun px(i: Int) = m + ux[(i + n) % n] * w
+        fun py(i: Int) = m + uy[(i + n) % n] * h
+        path.moveTo((px(-1) + px(0)) / 2f, (py(-1) + py(0)) / 2f)
+        for (i in 0 until n) path.quadraticTo(px(i), py(i), (px(i) + px(i + 1)) / 2f, (py(i) + py(i + 1)) / 2f)
+        path.close()
+        return Outline.Generic(path)
     }
 }
