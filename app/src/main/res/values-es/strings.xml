@@ -340,6 +340,7 @@
     <string name="vroum_rocket_hint">¡Pulsa BOOST justo en la salida!</string>
     <string name="vroum_finish">¡META!</string>
     <string name="vroum_pick_mode">Elige el modo</string>
+    <string name="vroum_tap_to_play">Toca para jugar</string>
     <string name="vroum_cup">Campeonato</string>
     <string name="vroum_cup_hint">4 carreras seguidas, una nota global</string>
     <string name="vroum_players_1">1 jugador</string>

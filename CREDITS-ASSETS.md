@@ -383,6 +383,7 @@ except Oman (Omani Open Government Licence 1.0). Country list, ISO codes and nam
 some names shortened for children. The source page of each flag is stored in `assets/content/flags.json`.
 
 - Vroum boost engine loop (`res/raw/sfx_vv_boostloop.ogg`): [Ferrari Scuderia Spider 16M.ogg](https://commons.wikimedia.org/wiki/File%3AFerrari_Scuderia_Spider_16M.ogg) by Edvvc, CC BY-SA 3.0 — a steady 1.6 s full-throttle excerpt, cross-faded into a loop.
+- Vroum opening sequence soundtrack (`res/raw/vv_intro.ogg`, built by `scripts/make_vroum_intro_audio.py`): the game's own "boost" music (MusicGen, local) and sound effects, mixed with two real engine recordings from Wikimedia Commons — [Red Bull-Renault RB5 (2009).ogg](https://commons.wikimedia.org/wiki/File%3ARed_Bull-Renault_RB5_%282009%29.ogg) by Edvvc, **CC BY-SA 3.0** (pass-by excerpt, pitch-shifted copies), and [Ferrari 488 Spider with Fi Exhaust system - engine and exhaust sound](https://commons.wikimedia.org/wiki/File%3AFerrari_488_Spider_with_Fi_Exhaust_system_-_engine_and_exhaust_sound_%28YouTube_52YexV8ube4%29.opus) by FiExhaust, **CC BY 3.0** (revving excerpts). The mixed track is shared under CC BY-SA 3.0.
 
 ## BrainRot easter egg sounds (Freesound / OpenGameArt, CC0)
 

@@ -340,6 +340,7 @@
     <string name="vroum_rocket_hint">Жми BOOST точно на старте!</string>
     <string name="vroum_finish">ФИНИШ!</string>
     <string name="vroum_pick_mode">Выбери режим</string>
+    <string name="vroum_tap_to_play">Нажми, чтобы играть</string>
     <string name="vroum_cup">Чемпионат</string>
     <string name="vroum_cup_hint">4 заезда подряд, одна общая оценка</string>
     <string name="vroum_players_1">1 игрок</string>

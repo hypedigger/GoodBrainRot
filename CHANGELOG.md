@@ -1,5 +1,10 @@
 # Nouveautés — GoodBrainRot
 
+## 4.63 — 2026-12-20
+- **Vroum : générique d'ouverture en 3D (~15 s)**, monté comme une intro de jeu de console sur un circuit au coucher du soleil : le peloton qui frôle la caméra, travelling au ras du bitume, glisse en épingle avec fumée et étincelles, envol au ralenti en silhouette devant le soleil, réception, boost, plan de grue sur le peloton, puis ta voiture qui fonce vers la caméra quand le logo claque. Bandes cinéma, reflets de soleil, musique et bruitages calés sur les images. Une tape le passe instantanément.
+- **Vroum : écran titre** avec le logo « VROUM VROUUUUUUUM » en relief et ta voiture en grand sur un plateau tournant lumineux ; « Touche pour jouer ».
+- **Vroum : menu « Choisis ton mode » refait** : fond 3D animé, grandes cartes illustrées (trophée dans les rayons, route au soleil couchant, grille néon) qui s'avancent et brillent quand on les choisit, bandeau de pilote, interrupteur 1/2 joueurs coulissant, bouton « Suivant » qui scintille.
+
 ## 4.62 — 2026-12-20
 - **Jardinier Zen : nouvel atelier.** Un mur de cabane en planches de cèdre avec une branche de cerisier ; en haut, une fiche épinglée présente l'outil choisi en grand (illustration, petite description, barres « Largeur » et « Puissance » tirées des vraies valeurs du jeu) ; dessous, les deux séries d'outils (à main, à moteur) en grandes cartes illustrées : l'outil en main brille avec un ruban « En main », les outils verrouillés sont des silhouettes avec leur prix sur une étiquette en bois, le prochain outil abordable est mis en avant. Achat animé (les pièces volent vers la carte, qui se retourne avec un éclat) ; portrait et paysage.
 - **12 nouvelles illustrations d'outils**, dans un même style brillant, reprises aussi dans le menu du jardin et l'écran de fin.

@@ -98,7 +98,7 @@ import kotlin.random.Random
 // ===========================================================================
 
 
-private enum class VPhase { MODE, SELECT, LEVEL, PLAYING, DUEL, CLEAR, END, CUP_END, ALBUM }
+private enum class VPhase { INTRO, TITLE, MODE, SELECT, LEVEL, PLAYING, DUEL, CLEAR, END, CUP_END, ALBUM }
 
 internal class VSprites(private val ctx: android.content.Context) {
     private fun load(name: String): ImageBitmap? {
@@ -129,7 +129,8 @@ internal class VSprites(private val ctx: android.content.Context) {
 fun VroumScreen(onBack: () -> Unit) {
     val ctx = LocalContext.current
     val spr = remember { VSprites(ctx) }
-    var phase by remember { mutableStateOf(VPhase.MODE) }
+    // à l'entrée : le générique (une tape le passe), puis l'écran titre, puis le menu des modes
+    var phase by remember { mutableStateOf(VPhase.INTRO) }
     // menu façon Mario Kart : mode de jeu, nombre de joueurs, bolide(s), puis coupe ou circuit
     var mode by remember { mutableStateOf(VMode.CUP) }
     var players by remember { mutableIntStateOf(1) }
@@ -143,7 +144,8 @@ fun VroumScreen(onBack: () -> Unit) {
     var cupCast by remember { mutableStateOf(IntArray(0)) }
     val cupPts = remember { IntArray(8) }                     // 0..6 = concurrents, 7 = joueur
     var cupRows by remember { mutableStateOf<List<VStandRow>>(emptyList()) }
-    var vehicle by remember { mutableIntStateOf(0) }
+    // le dernier bolide choisi (s'il est toujours à nous) : vedette du générique et de l'écran titre
+    var vehicle by remember { mutableIntStateOf(Settings.vroumVehicle.intValue.let { if (it in VEHICLES.indices && vroumOwnsVehicle(it, Settings.vroumOwned.value)) it else 0 }) }
     var endless by remember { mutableStateOf(false) }
     var duelMode by remember { mutableStateOf(false) }     // mode 2 joueurs sur écran partagé
     var diff by remember { mutableIntStateOf(1) }          // 0 facile, 1 moyen, 2 difficile
@@ -154,6 +156,16 @@ fun VroumScreen(onBack: () -> Unit) {
     var tick by remember { mutableIntStateOf(0) }
     var countdown by remember { mutableIntStateOf(-1) }    // 3,2,1 puis 0 = GO affiché brièvement, -1 = rien
     val synthRes = remember { ctx.resources.getIdentifier("vv_synth", "raw", ctx.packageName) }
+    val introRes = remember { ctx.resources.getIdentifier("vv_intro", "raw", ctx.packageName) }
+    // GÉNÉRIQUE 3D : même vue pour le générique, le fond vivant de l'écran titre et celui du menu des modes
+    val cine = remember { VroumCineView(ctx, vehicle, vroumPaintOf(vehicle, Settings.vroumLook.value).hue, introRes) }
+    var logoSince by remember { mutableStateOf(0f) }
+    fun toTitle(natural: Boolean) {
+        if (phase != VPhase.INTRO) return
+        cine.renderer.ambient = true
+        logoSince = if (natural) VCine.END - VCine.SLAM else 0f
+        phase = VPhase.TITLE
+    }
     val frenzyRes = remember { ctx.resources.getIdentifier("vv_frenzy", "raw", ctx.packageName) }
     val boostRes = remember { ctx.resources.getIdentifier("vv_boost", "raw", ctx.packageName).let { if (it != 0) it else ctx.resources.getIdentifier("vv_frenzy", "raw", ctx.packageName) } }
     val gameKey = if (endless) HighScores.Games.VROUM_ENDLESS else HighScores.Games.VROUM
@@ -205,8 +217,8 @@ fun VroumScreen(onBack: () -> Unit) {
     DisposableEffect(glView, lifecycleOwner) {
         val obs = androidx.lifecycle.LifecycleEventObserver { _, e ->
             when (e) {
-                androidx.lifecycle.Lifecycle.Event.ON_PAUSE -> glView?.onPause()
-                androidx.lifecycle.Lifecycle.Event.ON_RESUME -> glView?.onResume()
+                androidx.lifecycle.Lifecycle.Event.ON_PAUSE -> { glView?.onPause(); cine.onPause() }
+                androidx.lifecycle.Lifecycle.Event.ON_RESUME -> { glView?.onResume(); cine.onResume() }
                 else -> {}
             }
         }
@@ -218,7 +230,11 @@ fun VroumScreen(onBack: () -> Unit) {
         if (phase != VPhase.PLAYING) GameMusic.setSpeed(1f)
         // menus : synthwave ; course à 2 joueurs : la musique du circuit, comme en solo
         val duelRes = if (phase == VPhase.DUEL) ctx.resources.getIdentifier(vroumMusicKey(THEMES[themeIdx].key), "raw", ctx.packageName) else 0
-        if (phase != VPhase.PLAYING) { val r = if (duelRes != 0) duelRes else synthRes; if (r != 0) GameMusic.playRes(ctx, r) }
+        // générique : sa bande-son montée (le film se cale dessus) ; ensuite la synthwave des menus
+        if (phase == VPhase.INTRO) { /* lancée par le générique dès que la 3D est prête */ }
+        else if (phase != VPhase.PLAYING) { val r = if (duelRes != 0) duelRes else synthRes; if (r != 0) GameMusic.playRes(ctx, r) }
+        // le fond 3D ne tourne en continu que lorsqu'il se voit (générique, titre, menu des modes)
+        cine.renderMode = if (phase == VPhase.INTRO || phase == VPhase.TITLE || phase == VPhase.MODE) android.opengl.GLSurfaceView.RENDERMODE_CONTINUOUSLY else android.opengl.GLSurfaceView.RENDERMODE_WHEN_DIRTY
     }
 
     val cheers = listOf(R.string.vroum_cheer1, R.string.vroum_cheer2, R.string.vroum_cheer3)
@@ -238,8 +254,10 @@ fun VroumScreen(onBack: () -> Unit) {
     var resBoss by remember { mutableStateOf(false) }
     var cupChest by remember { mutableStateOf<VChest?>(null) }
     // retour Android : une étape en arrière, comme le bouton à l'écran (on ne quitte le jeu que depuis l'écran des modes)
-    androidx.activity.compose.BackHandler(enabled = phase != VPhase.MODE) {
+    androidx.activity.compose.BackHandler(enabled = phase != VPhase.TITLE) {
         when (phase) {
+            VPhase.INTRO -> toTitle(false)
+            VPhase.MODE -> phase = VPhase.TITLE
             VPhase.ALBUM -> phase = VPhase.MODE
             VPhase.SELECT -> if (garageStep == 2) garageStep = 1 else phase = VPhase.MODE
             VPhase.LEVEL -> { garageStep = if (duelMode) 2 else 1; phase = VPhase.SELECT }
@@ -444,15 +462,20 @@ fun VroumScreen(onBack: () -> Unit) {
     }
 
     androidx.compose.runtime.CompositionLocalProvider(androidx.compose.material3.LocalTextStyle provides androidx.compose.material3.LocalTextStyle.current.copy(fontFamily = VROUM_FONT)) {
-    Box(modifier = Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color(0xFF7FD4FF), Color(0xFFB39DFF))))) {
+    Box(modifier = Modifier.fillMaxSize().background(if (phase == VPhase.INTRO || phase == VPhase.TITLE) Brush.verticalGradient(listOf(Color.Black, Color.Black)) else Brush.verticalGradient(listOf(Color(0xFF7FD4FF), Color(0xFFB39DFF))))) {
+        // fond 3D vivant (générique, titre, menu des modes) ; gardé sous les écrans de menu opaques, retiré en course
+        if (phase == VPhase.INTRO || phase == VPhase.TITLE || phase == VPhase.MODE || phase == VPhase.ALBUM || phase == VPhase.SELECT || phase == VPhase.LEVEL)
+            AndroidView(factory = { cine.also { it.onResume() } }, modifier = Modifier.fillMaxSize())
         when (phase) {
+            VPhase.INTRO -> VroumIntroOverlay(cine, onReady = { if (introRes != 0) GameMusic.playRes(ctx, introRes) }, onSkip = { toTitle(false) }, onDone = { toTitle(true) })
+            VPhase.TITLE -> VroumTitleScreen(spr, vehicle, logoSince, onPlay = { SoundEngine.playVroumUi(); phase = VPhase.MODE }, onBack = onBack)
             VPhase.MODE -> ModeSelectScreen(spr, vehicle, mode, players,
                 onMode = { SoundEngine.playVroumUi(); mode = it; if (it != VMode.RACE) players = 1 },
-                onPlayers = { SoundEngine.playVroumUi(); players = it }, onBack = onBack, onAlbum = { SoundEngine.playVroumUi(); phase = VPhase.ALBUM },
+                onPlayers = { SoundEngine.playVroumUi(); players = it }, onBack = { phase = VPhase.TITLE }, onAlbum = { SoundEngine.playVroumUi(); phase = VPhase.ALBUM },
                 onNext = { SoundEngine.playVroumUi(); endless = mode == VMode.ARCADE; duelMode = mode == VMode.RACE && players == 2; garageStep = 1; phase = VPhase.SELECT })
             VPhase.SELECT -> androidx.compose.runtime.key(garageStep) {
                 if (garageStep == 1) GarageScreen(spr, vehicle, VEHICLE_COLORS, onBack = { phase = VPhase.MODE }, onPick = { vehicle = it; hornFor(it) },
-                    onNext = { SoundEngine.playVroumUi(); if (duelMode) { if (vehicle2 == vehicle) vehicle2 = (vehicle + 1) % VEHICLES.size; garageStep = 2 } else phase = VPhase.LEVEL },
+                    onNext = { SoundEngine.playVroumUi(); Settings.setVroumVehicle(vehicle); if (duelMode) { if (vehicle2 == vehicle) vehicle2 = (vehicle + 1) % VEHICLES.size; garageStep = 2 } else phase = VPhase.LEVEL },
                     title = if (duelMode) stringResource(R.string.vroum_player_pick, 1) else null)
                 else GarageScreen(spr, vehicle2, VEHICLE_COLORS, onBack = { garageStep = 1 }, onPick = { vehicle2 = it; hornFor(it) },
                     onNext = { SoundEngine.playVroumUi(); phase = VPhase.LEVEL }, title = stringResource(R.string.vroum_player_pick, 2))
