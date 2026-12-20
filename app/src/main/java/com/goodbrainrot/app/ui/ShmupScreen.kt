@@ -6167,45 +6167,82 @@ private fun ModeSelect(onPick: (ShMode) -> Unit, onBack: () -> Unit, onOptions: 
     Box(modifier = Modifier.fillMaxSize().background(Color(0xFF07060F))) {
         MenuBackdrop()
         ShmupFireShaderWarmup()   // pré-compile le feu du « GET READY » (invisible)
-        Column(
-            modifier = Modifier.fillMaxSize().padding(24.dp),
-            verticalArrangement = Arrangement.Center,
-            horizontalAlignment = Alignment.CenterHorizontally
-        ) {
-            ChromeText("CRIMSON SKY",
-                listOf(Color(0xFFFFE9B0), Color(0xFFFF5A7A), CRIM, Color(0xFF64040F)),
-                22.sp, 1.sp)
-            Text(stringResource(R.string.shmup_menu_tagline), color = CYAN, fontFamily = PixelHud, fontSize = 16.sp,
-                modifier = Modifier.padding(top = 12.dp, bottom = 30.dp))
-            ModeButton(stringResource(R.string.shmup_mode_easy), stringResource(R.string.shmup_mode_easy_sub), GREEN) { onPick(ShMode.EASY) }
-            ModeButton(stringResource(R.string.shmup_mode_normal), stringResource(R.string.shmup_mode_normal_sub), CYAN) { onPick(ShMode.NORMAL) }
-            ModeButton(stringResource(R.string.shmup_mode_hard), stringResource(R.string.shmup_mode_hard_sub), PINK) { onPick(ShMode.HARD) }
-            ModeButton("SCORE ATTACK", stringResource(R.string.shmup_mode_score_sub), GOLD) { onPick(ShMode.SCORE) }
-            ModeButton("BOSS RUSH", stringResource(R.string.shmup_mode_rush_sub), CRIM) { onPick(ShMode.BOSSRUSH) }
-            Text("HI-SCORE  ${"%07d".format(HighScores.best(SHMUP_KEY))}",
-                color = GOLD, fontFamily = PixelHud, fontSize = 16.sp,
-                modifier = Modifier.padding(top = 22.dp, bottom = 14.dp))
-            ModeSmallButton(stringResource(R.string.shmup_options), CYAN, onOptions)
+        androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxSize()) {
+            val title = @Composable { size: androidx.compose.ui.unit.TextUnit ->
+                ChromeText("CRIMSON SKY",
+                    listOf(Color(0xFFFFE9B0), Color(0xFFFF5A7A), CRIM, Color(0xFF64040F)),
+                    size, 1.sp)
+            }
+            val hiScore = @Composable { top: androidx.compose.ui.unit.Dp ->
+                Text("HI-SCORE  ${"%07d".format(HighScores.best(SHMUP_KEY))}",
+                    color = GOLD, fontFamily = PixelHud, fontSize = 16.sp,
+                    modifier = Modifier.padding(top = top, bottom = 14.dp))
+            }
+            if (maxWidth > maxHeight) {
+                // PAYSAGE : titre, record et options à gauche ; les 5 modes en grille à droite (tout tient sans défiler)
+                Row(
+                    Modifier.fillMaxSize().padding(start = 76.dp, end = 24.dp, top = 12.dp, bottom = 12.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Column(Modifier.weight(0.42f), horizontalAlignment = Alignment.CenterHorizontally) {
+                        title(20.sp)
+                        Text(stringResource(R.string.shmup_menu_tagline), color = CYAN, fontFamily = PixelHud, fontSize = 14.sp,
+                            textAlign = androidx.compose.ui.text.style.TextAlign.Center, modifier = Modifier.padding(top = 10.dp))
+                        hiScore(18.dp)
+                        ModeSmallButton(stringResource(R.string.shmup_options), CYAN, onOptions)
+                    }
+                    Spacer(Modifier.width(20.dp))
+                    Column(Modifier.weight(0.58f).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.Center) {
+                        Row { 
+                            Box(Modifier.weight(1f).padding(end = 6.dp)) { ModeButton(stringResource(R.string.shmup_mode_easy), stringResource(R.string.shmup_mode_easy_sub), GREEN, compact = true) { onPick(ShMode.EASY) } }
+                            Box(Modifier.weight(1f).padding(start = 6.dp)) { ModeButton(stringResource(R.string.shmup_mode_normal), stringResource(R.string.shmup_mode_normal_sub), CYAN, compact = true) { onPick(ShMode.NORMAL) } }
+                        }
+                        Row {
+                            Box(Modifier.weight(1f).padding(end = 6.dp)) { ModeButton(stringResource(R.string.shmup_mode_hard), stringResource(R.string.shmup_mode_hard_sub), PINK, compact = true) { onPick(ShMode.HARD) } }
+                            Box(Modifier.weight(1f).padding(start = 6.dp)) { ModeButton("SCORE ATTACK", stringResource(R.string.shmup_mode_score_sub), GOLD, compact = true) { onPick(ShMode.SCORE) } }
+                        }
+                        ModeButton("BOSS RUSH", stringResource(R.string.shmup_mode_rush_sub), CRIM, compact = true) { onPick(ShMode.BOSSRUSH) }
+                    }
+                }
+            } else {
+                Column(
+                    modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(24.dp),
+                    verticalArrangement = Arrangement.Center,
+                    horizontalAlignment = Alignment.CenterHorizontally
+                ) {
+                    title(22.sp)
+                    Text(stringResource(R.string.shmup_menu_tagline), color = CYAN, fontFamily = PixelHud, fontSize = 16.sp,
+                        modifier = Modifier.padding(top = 12.dp, bottom = 30.dp))
+                    ModeButton(stringResource(R.string.shmup_mode_easy), stringResource(R.string.shmup_mode_easy_sub), GREEN) { onPick(ShMode.EASY) }
+                    ModeButton(stringResource(R.string.shmup_mode_normal), stringResource(R.string.shmup_mode_normal_sub), CYAN) { onPick(ShMode.NORMAL) }
+                    ModeButton(stringResource(R.string.shmup_mode_hard), stringResource(R.string.shmup_mode_hard_sub), PINK) { onPick(ShMode.HARD) }
+                    ModeButton("SCORE ATTACK", stringResource(R.string.shmup_mode_score_sub), GOLD) { onPick(ShMode.SCORE) }
+                    ModeButton("BOSS RUSH", stringResource(R.string.shmup_mode_rush_sub), CRIM) { onPick(ShMode.BOSSRUSH) }
+                    hiScore(22.dp)
+                    ModeSmallButton(stringResource(R.string.shmup_options), CYAN, onOptions)
+                }
+            }
         }
         ShBackButton(onBack = onBack)
     }
 }
 
 @Composable
-private fun ModeButton(title: String, sub: String, color: Color, onClick: () -> Unit) {
+private fun ModeButton(title: String, sub: String, color: Color, compact: Boolean = false, onClick: () -> Unit) {
     Box(
         modifier = Modifier
-            .padding(vertical = 7.dp)
+            .padding(vertical = if (compact) 5.dp else 7.dp)
             .fillMaxWidth()
             .border(2.dp, color, RoundedCornerShape(6.dp))
             .background(color.copy(alpha = 0.10f))
             .clickableNoRipple(onClick)
-            .padding(vertical = 14.dp, horizontal = 22.dp)
+            .padding(vertical = if (compact) 9.dp else 14.dp, horizontal = if (compact) 16.dp else 22.dp)
     ) {
         Column {
             Text(title, color = color, fontFamily = PixelHud,
-                fontWeight = FontWeight.ExtraBold, fontSize = 22.sp)
-            Text(sub, color = color.copy(alpha = 0.65f), fontFamily = PixelHud, fontSize = 12.sp)
+                fontWeight = FontWeight.ExtraBold, fontSize = if (compact) 18.sp else 22.sp, maxLines = 1, softWrap = false)
+            Text(sub, color = color.copy(alpha = 0.65f), fontFamily = PixelHud, fontSize = 12.sp, maxLines = 1,
+                overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
         }
     }
 }

@@ -1,5 +1,8 @@
 # Nouveautés — GoodBrainRot
 
+## 4.73 — 2026-12-20
+- **Crimson Sky : l'écran des modes en paysage** montre enfin les 5 modes : titre, record et options à gauche, modes en grille à droite (petits écrans compris).
+
 ## 4.72 — 2026-12-20
 - **Pluie d'étoiles : la couronne du record ne touche plus le titre « CHAMPION ! »** (portrait et paysage, petits écrans compris).
 - **Turbo Glisse : la jauge ne recouvre plus le bateau** quand le panneau de réglages est ouvert en portrait.
