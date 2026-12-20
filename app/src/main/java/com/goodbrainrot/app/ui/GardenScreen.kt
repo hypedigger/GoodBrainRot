@@ -74,11 +74,9 @@ import com.goodbrainrot.app.audio.Sfx
 import com.goodbrainrot.app.audio.SoundEngine
 import com.goodbrainrot.app.data.HighScores
 import com.goodbrainrot.app.ui.garden.GMode
-import com.goodbrainrot.app.ui.garden.GTool
 import com.goodbrainrot.app.ui.garden.GardenGame
 import com.goodbrainrot.app.ui.garden.GardenGlView
 import com.goodbrainrot.app.ui.garden.GardenRenderer
-import com.goodbrainrot.app.ui.garden.TOOLS
 import com.goodbrainrot.app.ui.garden.toolById
 import kotlinx.coroutines.launch
 import java.text.SimpleDateFormat
@@ -87,25 +85,12 @@ import java.util.Locale
 import kotlin.random.Random
 
 // ===========================================================================
-// Jardinier Zen — écrans Compose : accueil (3 modes, streak, pièces), atelier
-// (2 filières d'outils), partie (vue 3D + HUD + traînée de coupe), résultats.
+// Jardinier Zen — écrans Compose : accueil (GardenMenu.kt), atelier (GardenWorkshopUi.kt),
+// partie (vue 3D + HUD + traînée de coupe), résultats (GardenResultUi.kt).
 // ===========================================================================
 
-private val G_GREEN = Color(0xFF3FA45B)
-private val G_LEAF = Color(0xFF7FD17F)
-private val G_GOLD = Color(0xFFFFC94D)
-private val G_INK = Color(0xFF223322)
-private val G_CARD = Color(0xF0FFFFFF)
 
 private enum class GPhase { MENU, WORKSHOP, PLAY, RESULT }
-
-private class GArt(private val ctx: android.content.Context) {
-    private fun load(name: String): ImageBitmap? {
-        val id = ctx.resources.getIdentifier(name, "drawable", ctx.packageName)
-        return if (id != 0) try { ImageBitmap.imageResource(ctx.resources, id) } catch (_: Exception) { null } else null
-    }
-    val shop = load("gz_shop")
-}
 
 private fun today(): String = SimpleDateFormat("yyyy-MM-dd", Locale.US).format(Date())
 private fun dayNumber(): Int = (System.currentTimeMillis() / 86_400_000L).toInt()
@@ -117,7 +102,6 @@ private const val RUSH_PORTRAIT_H = 181.5f
 @Composable
 fun GardenScreen(onBack: () -> Unit) {
     val ctx = LocalContext.current
-    val art = remember { GArt(ctx) }
     var phase by remember { mutableStateOf(GPhase.MENU) }
     var mode by remember { mutableStateOf(GMode.ZEN) }
     var runToken by remember { mutableIntStateOf(0) }
@@ -247,7 +231,7 @@ fun GardenScreen(onBack: () -> Unit) {
         when (phase) {
             GPhase.MENU -> GardenMenu(onBack = onBack, onWorkshop = { Sfx.play("gz_tick"); phase = GPhase.WORKSHOP },
                 onPlay = { m, easy -> Sfx.play("gz_tick"); mode = m; sliceEasy = easy; phase = GPhase.PLAY; runToken++ })
-            GPhase.WORKSHOP -> WorkshopScreen(art, onBack = { phase = GPhase.MENU })
+            GPhase.WORKSHOP -> WorkshopScreen(onBack = { phase = GPhase.MENU })   // GardenWorkshopUi.kt
             // PLAY et RESULT partagent la même vue 3D : à la fin de la partie le jardin continue de vivre derrière l'écran de fin
             GPhase.PLAY, GPhase.RESULT -> {
                 val g = game
@@ -287,86 +271,6 @@ private fun FloatingTexts(g: GardenGame, frame: Int) {
             val w = with(density) { if (t.big) 260.dp.roundToPx() else 120.dp.roundToPx() }
             Text(t.text, color = Color(t.r, t.g, t.b).copy(alpha = a), fontWeight = FontWeight.ExtraBold, fontSize = if (t.big) 30.sp else 20.sp, textAlign = TextAlign.Center,
                 modifier = Modifier.offset { IntOffset((t.sx - w / 2).toInt(), (t.sy - 40).toInt()) }.width(with(density) { w.toDp() }))
-        }
-    }
-}
-
-@Composable
-private fun GButton(label: String, colors: List<Color>, enabled: Boolean = true, compact: Boolean = false, modifier: Modifier = Modifier, onClick: () -> Unit) {
-    val press = remember { Animatable(1f) }
-    val scope = rememberCoroutineScope()
-    // [compact] : version réduite (bouton secondaire, là où la place manque à 360 dp) ; libellé toujours sur une ligne
-    Box(
-        modifier = modifier
-            .scale(press.value)
-            .shadow(if (enabled) 8.dp else 0.dp, RoundedCornerShape(26.dp), clip = false)
-            .clip(RoundedCornerShape(26.dp))
-            .background(if (enabled) Brush.horizontalGradient(colors) else Brush.horizontalGradient(listOf(Color(0xFFBBBBBB), Color(0xFFA0A0A0))))
-            .clickableNoRipple { if (enabled) { scope.launch { press.snapTo(0.93f); press.animateTo(1f, spring(dampingRatio = 0.45f, stiffness = 600f)) }; onClick() } }
-            .padding(horizontal = if (compact) 16.dp else 26.dp, vertical = if (compact) 11.dp else 14.dp),
-        contentAlignment = Alignment.Center
-    ) { Text(label, color = Color.White, fontWeight = FontWeight.ExtraBold, fontSize = if (compact) 16.sp else 18.sp, maxLines = 1, overflow = TextOverflow.Ellipsis) }
-}
-
-@Composable
-private fun Chip(text: String, color: Color) {
-    Box(Modifier.clip(RoundedCornerShape(14.dp)).background(color).padding(horizontal = 12.dp, vertical = 4.dp)) { Text(text, color = Color.White, fontWeight = FontWeight.Bold, fontSize = 14.sp) }
-}
-
-@Composable
-private fun WorkshopScreen(art: GArt, onBack: () -> Unit) {
-    val coins by Settings.gardenCoins
-    val manual by Settings.gardenManualTier
-    val electric by Settings.gardenElectricTier
-    val active by Settings.gardenActiveTool
-    Box(Modifier.fillMaxSize()) {
-        art.shop?.let { Image(painter = BitmapPainter(it), contentDescription = null, modifier = Modifier.fillMaxSize().alpha(0.35f), contentScale = ContentScale.Crop) }
-        Column(Modifier.fillMaxSize().padding(14.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween, modifier = Modifier.fillMaxWidth()) {
-                Row(verticalAlignment = Alignment.CenterVertically) { BackButton(onBack = onBack); Text(stringResource(R.string.gz_workshop), color = G_INK, fontWeight = FontWeight.ExtraBold, fontSize = 24.sp) }
-                Chip("🪙 $coins", G_GOLD)
-            }
-            Text(stringResource(R.string.gz_tap_to_equip), color = G_INK.copy(alpha = 0.75f), fontSize = 13.sp, modifier = Modifier.padding(start = 6.dp, top = 4.dp))
-            Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(top = 8.dp)) {
-                for (electricCol in listOf(false, true)) {
-                    Text(stringResource(if (electricCol) R.string.gz_electric else R.string.gz_manual), color = G_INK, fontWeight = FontWeight.ExtraBold, fontSize = 18.sp, modifier = Modifier.padding(vertical = 8.dp))
-                    val owned = if (electricCol) electric else manual
-                    for (t in TOOLS.filter { it.electric == electricCol }) {
-                        val isOwned = t.tier <= owned
-                        val isNext = t.tier == owned + 1
-                        val isActive = t.id == active
-                        ToolRow(t, isOwned, isNext, isActive, coins,
-                            onBuy = { if (coins >= t.cost) { Settings.setGardenCoins(coins - t.cost); if (electricCol) Settings.setGardenElectricTier(t.tier) else Settings.setGardenManualTier(t.tier); Settings.setGardenActiveTool(t.id); Sfx.play("gz_buy") } else Sfx.play("gz_error") },
-                            onEquip = { Settings.setGardenActiveTool(t.id); Sfx.play("gz_tick") })
-                    }
-                }
-                Spacer(Modifier.height(20.dp))
-            }
-        }
-    }
-}
-
-@Composable
-private fun ToolRow(t: GTool, owned: Boolean, next: Boolean, active: Boolean, coins: Int, onBuy: () -> Unit, onEquip: () -> Unit) {
-    Row(
-        Modifier.fillMaxWidth().padding(vertical = 4.dp).shadow(if (active) 8.dp else 2.dp, RoundedCornerShape(18.dp), clip = false).clip(RoundedCornerShape(18.dp))
-            .background(if (active) Color(0xFFFFF4C2) else if (owned || next) G_CARD else Color(0xAAE8E8E8))
-            .border(if (active) 3.dp else 0.dp, if (active) G_GOLD else Color.Transparent, RoundedCornerShape(18.dp))
-            .clickableNoRipple { when { owned && !active -> onEquip(); next && coins >= t.cost -> onBuy(); else -> {} } }.padding(12.dp),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        Box(Modifier.size(46.dp).clip(CircleShape).background(Color(t.r, t.g, t.b)), contentAlignment = Alignment.Center) {
-            Text(if (t.electric) "⚡" else "✂", color = Color.White, fontWeight = FontWeight.ExtraBold, fontSize = 20.sp)
-        }
-        Column(Modifier.weight(1f).padding(horizontal = 12.dp)) {
-            Text(stringResource(t.nameRes), color = if (owned || next) G_INK else G_INK.copy(alpha = 0.5f), fontWeight = FontWeight.Bold, fontSize = 15.sp)
-            Text(if (owned) (if (active) stringResource(R.string.gz_equipped) else "✓") else if (next) "🪙 ${t.cost}" else stringResource(R.string.gz_locked), color = G_INK.copy(alpha = 0.7f), fontSize = 12.sp)
-        }
-        when {
-            active -> {}
-            owned -> GButton(stringResource(R.string.gz_equip), listOf(G_GREEN, Color(0xFF2E8B57)), onClick = onEquip)
-            next -> GButton(stringResource(R.string.gz_buy), listOf(G_GOLD, Color(0xFFFF9F1C)), enabled = coins >= t.cost, onClick = onBuy)
-            else -> {}
         }
     }
 }

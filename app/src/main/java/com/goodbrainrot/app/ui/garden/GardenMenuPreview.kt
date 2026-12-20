@@ -31,6 +31,8 @@ internal class GardenMenuPreview(ctx: Context, tool: GTool, seedDay: Int) {
     private val games: Array<GardenGame> = run {
         val t = if (tool.tier in 2..4) tool else toolById(if (tool.electric) 12 else 3)
         arrayOf(GardenGame(GMode.ZEN, t, seedDay), GardenGame(GMode.RUSH, t, seedDay), GardenGame(GMode.SLICE, t, seedDay, easy = true))
+            // le jardinier du Rush tient quand même l'outil que le joueur a en main
+            .also { it[1].rush?.heldToolId = tool.id }
     }
 
     /** Fenêtres (pixels de la surface, origine en haut à gauche) : x, y, l, h visibles puis rallonges du viewport

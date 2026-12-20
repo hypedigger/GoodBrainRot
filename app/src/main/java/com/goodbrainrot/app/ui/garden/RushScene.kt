@@ -243,6 +243,7 @@ internal class RushScene(g: GardenGame) : ZenScene(g, "RushScene") {
         } else {
             if (ui(if (gold) UI_GOLD else if (quick) UI_FAST else UI_CUT, kx, ky, kz, pts.toFloat())) gardener.snip(scr[0], scr[1]) else gardener.snip(-1f, -1f)
             if (gold) gardener.joy()
+            toolSparks()
         }
     }
 
@@ -943,7 +944,7 @@ internal class RushScene(g: GardenGame) : ZenScene(g, "RushScene") {
         fx.glow(cam, ex + sd[0] * 300f, ey + sd[1] * 300f, ez + sd[2] * 300f, 70f, 1f, 0.80f, 0.45f, 0.08f)
         // ombre du jardinier : elle rétrécit quand il saute
         val shk = 1f - (gardener.jumpY / 0.25f).coerceIn(0f, 0.5f)
-        if (!g.resultOn) fx.shadowQuad(gdX + 0.05f, 0.04f, GZ - 0.04f, 0.50f * shk, 0f, 0f, 0.30f * shk, 0.50f)
+        if (!g.resultOn) { fx.shadowQuad(gdX + 0.05f, 0.04f, GZ - 0.04f, 0.50f * shk, 0f, 0f, 0.30f * shk, 0.50f); toolGlow(time) }
     }
 
     // ---------------------------------------------------------------- jardinier
@@ -1067,21 +1068,104 @@ internal class RushScene(g: GardenGame) : ZenScene(g, "RushScene") {
         litTex(u, assets.tWhite)
         litSet(u, mG, mA, 1f, 1f, 1f, 1f, 1f, 1f, 1f, 1f, 1f, 20f, 0.15f, 0.5f, 0.5f, 0f, 0f, 1f)
         q.gHatBand.bind(gen); q.gHatBand.draw()
-        // ---- bras : la main libre puis la main au sécateur
+        // ---- bras : la main libre puis la main à l'outil
         arm(u, -1f, gd.lhx.x, -gd.lhy.x + bob, gd.lhz.x, bob)
         arm(u, 1f, gd.rhx.x, -gd.rhy.x + bob, gd.rhz.x, bob)
-        // ---- sécateur (toujours de face : on annule le lacet du corps), lames qui s'ouvrent autour du pivot
+        drawTool(u, gd, yaw)
+    }
+
+    // ---------------------------------------------------------------- outil en main (celui de l'Atelier)
+    /** Outil tenu dans le menu (aperçu) : le vrai outil du joueur, même quand la démo joue avec un autre. -1 = celui de la partie. */
+    @Volatile var heldToolId = -1
+    private val heldId: Int get() = if (heldToolId >= 0) heldToolId else g.tool.id
+    /** Repère de l'outil dans le monde (pour ses halos et ses étincelles), valide si [toolSeen]. */
+    private val mToolW = FloatArray(16); private var toolSeen = false
+    private val tv0 = FloatArray(4); private val tv1 = FloatArray(4)
+
+    /**
+     * L'outil toujours présenté de face (on annule le lacet du corps), poignée dans la main. Ciseaux : les deux moitiés
+     * s'ouvrent autour de l'axe au rythme du sécateur d'origine ; moteur (doigt posé) : vibration, chaîne qui file,
+     * lames qui vont et viennent ; sabre et tronçonneuse nucléaire : lame lumineuse qui palpite.
+     */
+    private fun drawTool(u: ZLit, gd: RushGardener, yaw: Float) {
+        val id = heldId
+        val tm = ra.tools[RushTools.index(id)]
+        val t = gd.time
+        val motor = fx.fingerDown && id >= 10 && !g.over
+        // les grands outils ne plongent pas dans la pelouse quand il baisse les bras (bouderie)
+        var rot = gd.toolRot.x
+        if (rot < 0f) {
+            val lim = -Math.toDegrees(kotlin.math.asin(((hand[1] - 0.04f) / tm.len).coerceIn(0.05f, 1f).toDouble())).toFloat()
+            if (rot < lim) rot = lim
+        }
         Matrix.setIdentityM(mS, 0); Matrix.translateM(mS, 0, hand[0], hand[1], hand[2] + 0.035f)
         Matrix.rotateM(mS, 0, -yaw, 0f, 1f, 0f)
-        Matrix.rotateM(mS, 0, gd.toolRot.x, 0f, 0f, 1f)
-        Matrix.translateM(mS, 0, 0.045f, 0f, 0f)
-        val opn = gd.toolOpen.x.coerceIn(-0.08f, 1.25f) * 19f
-        System.arraycopy(mS, 0, mA, 0, 16); Matrix.rotateM(mA, 0, opn, 0f, 0f, 1f)
-        litSet(u, mG, mA, 1f, 1f, 1f, 1f, 1f, 1f, 1f, 1f, 1f, 90f, 0.9f, 0.35f, 0.6f, 0f, 0.04f, 1f)
-        q.gShearA.bind(gen); q.gShearA.draw()
-        System.arraycopy(mS, 0, mA, 0, 16); Matrix.rotateM(mA, 0, -opn, 0f, 0f, 1f)
-        litSet(u, mG, mA, 1f, 1f, 1f, 1f, 1f, 1f, 1f, 1f, 1f, 90f, 0.9f, 0.35f, 0.6f, 0f, 0.04f, 1f)
-        q.gShearB.bind(gen); q.gShearB.draw()
+        Matrix.rotateM(mS, 0, rot, 0f, 0f, 1f)
+        if (motor && tm.buzz > 0f) Matrix.translateM(mS, 0, sin(t * 97f) * tm.buzz, cos(t * 83f) * tm.buzz, 0f)
+        else if (id >= 10 && tm.buzz > 0f) Matrix.translateM(mS, 0, 0f, sin(t * 41f) * tm.buzz * 0.18f, 0f)   // ralenti du moteur
+        Matrix.multiplyMM(mToolW, 0, mG, 0, mS, 0); toolSeen = true
+        val opn = gd.toolOpen.x.coerceIn(-0.08f, 1.25f) * tm.openDeg
+        // dents : la chaîne file (vite si le moteur tourne), les lames de taille-haie / tondeuse vont et viennent
+        val chain = if (tm.step > 0f) ((t * (if (motor) 2.6f else 0.12f)) % tm.step) else 0f
+        val recip = if (motor) sin(t * 70f) * tm.step * 0.5f else 0f
+        val pulse = if (id == 13 || id == 15) 0.92f + 0.08f * sin(t * 31f) + 0.04f * sin(t * 57f) + (if (motor) 0.10f else 0f) else 1f
+        for (p in tm.parts) {
+            System.arraycopy(mS, 0, mA, 0, 16)
+            if (p.half != RushTools.H_FIX && tm.openDeg > 0f) {
+                Matrix.translateM(mA, 0, tm.pivotX, tm.pivotY, 0f)
+                Matrix.rotateM(mA, 0, if (p.half == RushTools.H_A) opn else -opn, 0f, 0f, 1f)
+                Matrix.translateM(mA, 0, -tm.pivotX, -tm.pivotY, 0f)
+            }
+            when (p.move) {
+                RushTools.MV_CHAIN_TOP -> Matrix.translateM(mA, 0, chain, 0f, 0f)
+                RushTools.MV_CHAIN_BOT -> Matrix.translateM(mA, 0, -chain, 0f, 0f)
+                RushTools.MV_RECIP_X -> Matrix.translateM(mA, 0, recip, 0f, 0f)
+                RushTools.MV_RECIP_Y -> Matrix.translateM(mA, 0, 0f, recip, 0f)
+            }
+            when (p.mat) {
+                RushTools.M_STEEL -> litSet(u, mG, mA, 1f, 1f, 1f, 1f, 1f, 1f, 1f, 1f, 1f, 90f, 0.9f, 0.35f, 0.6f, 0f, 0.04f, 1f)
+                RushTools.M_PLASTIC -> litSet(u, mG, mA, 1f, 1f, 1f, 1f, 1f, 1f, 1f, 1f, 1f, 46f, 0.42f, 0.5f, 0.45f, 0f, 0.05f, 1f)
+                RushTools.M_MATTE -> litSet(u, mG, mA, 1f, 1f, 1f, 1f, 1f, 1f, 1f, 1f, 1f, 14f, 0.10f, 0.55f, 0.35f, 0f, 0.03f, 1f)
+                RushTools.M_DARK -> litSet(u, mG, mA, 1f, 1f, 1f, 1f, 1f, 1f, 1f, 1f, 1f, 34f, 0.35f, 0.5f, 0.5f, 0f, 0.02f, 1f)
+                else -> litSet(u, mG, mA, 1f, 1f, 1f, 1f, 1f, pulse, pulse, pulse, 1f, 20f, 0.2f, 0.6f, 0.2f, 0f, 1.1f * pulse, 1f)
+            }
+            p.mesh.bind(gen); p.mesh.draw()
+        }
+    }
+
+    /** Point (x, y) du repère de l'outil, dans le monde -> [tv1]. */
+    private fun toolPoint(x: Float, y: Float) {
+        tv0[0] = x; tv0[1] = y; tv0[2] = 0.03f; tv0[3] = 1f
+        Matrix.multiplyMV(tv1, 0, mToolW, 0, tv0, 0)
+    }
+
+    /** Halos de l'outil (sabre, tronçonneuse nucléaire, runes de la hache), posés avec les autres voiles. */
+    private fun toolGlow(time: Float) {
+        if (!toolSeen) return
+        val tm = ra.tools[RushTools.index(heldId)]
+        val c = tm.glow ?: return
+        val motor = fx.fingerDown && heldId >= 10
+        val n = if (tm.glowX1 > tm.glowX0) 5 else 1
+        val s = tm.glowS * GH * (if (motor) 1.18f else 1f)
+        for (k in 0 until n) {
+            val f = if (n == 1) 0f else k / (n - 1f)
+            toolPoint(mixf(tm.glowX0, tm.glowX1, f), tm.glowY)
+            val pul = 0.85f + 0.15f * sin(time * 23f + k * 1.7f)
+            fx.glow(cam, tv1[0], tv1[1], tv1[2], s * (0.9f + 0.2f * pul), c[0], c[1], c[2], (if (n == 1) 0.30f else 0.42f) * pul)
+        }
+    }
+
+    /** Étincelles au bout de l'outil à chaque coupe (outils à moteur). */
+    private fun toolSparks() {
+        val id = heldId
+        if (!toolSeen || id < 10) return
+        val tm = ra.tools[RushTools.index(id)]
+        toolPoint(tm.len * 0.85f, 0f)
+        when (id) {
+            13 -> fx.sparks(tv1[0], tv1[1], tv1[2], 0.55f, 0.95f, 1f, 8, 0.5f)
+            15 -> fx.sparks(tv1[0], tv1[1], tv1[2], 0.55f, 1f, 0.40f, 10, 0.55f)
+            14, 12 -> fx.sparks(tv1[0], tv1[1], tv1[2], 1f, 0.78f, 0.35f, 6, 0.45f)
+        }
     }
 
     init {

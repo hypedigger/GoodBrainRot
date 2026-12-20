@@ -582,4 +582,21 @@
     <string name="place_lagoon">Lagoon</string>
     <string name="place_port">Harbor</string>
     <string name="place_lighthouse">Lighthouse</string>
+    <!-- Jardinier Zen : Atelier (descriptions des outils, caractéristiques) -->
+    <string name="gz_ws_d0">Tiny, but it does its best.</string>
+    <string name="gz_ws_d1">Borrowed from the kitchen… shh!</string>
+    <string name="gz_ws_d2">The real gardener\'s tool: clean and precise.</string>
+    <string name="gz_ws_d3">Long blades for big hedges.</string>
+    <string name="gz_ws_d4">Its jaws chomp several shoots at once.</string>
+    <string name="gz_ws_d5">TCHAK! Everything around the blow falls.</string>
+    <string name="gz_ws_d10">Bzzz… Small, but it trims everything in its path.</string>
+    <string name="gz_ws_d11">Cuts everything it touches, no effort needed.</string>
+    <string name="gz_ws_d12">Shaves a whole row of shoots in one swipe.</string>
+    <string name="gz_ws_d13">Vrrrm… No branch can resist it.</string>
+    <string name="gz_ws_d14">Roars and chews through the thickest branches.</string>
+    <string name="gz_ws_d15">A green laser wipes the whole screen at once!</string>
+    <string name="gz_ws_width">Cut width</string>
+    <string name="gz_ws_power">Power</string>
+    <string name="gz_ws_missing">Need</string>
+    <string name="gz_ws_first">First: %1$s</string>
 </resources>
