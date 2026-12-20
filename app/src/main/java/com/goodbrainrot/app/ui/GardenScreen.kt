@@ -174,10 +174,12 @@ fun GardenScreen(onBack: () -> Unit) {
                 swingCd -= dt
                 // élan d'un geste rapide (hache du titan, sabre laser) : un souffle par élan
                 val swing = ts.swing
-                if (swing != null && g.fingerDown && !g.over && speed > 1.4f && swingCd <= 0f) { swing.play(ts.swingVol, 0.92f, 1.08f); swingCd = 0.4f }
+                // Topiaire : pendant l'arrosage, le doigt tient l'arrosoir, pas l'outil -> ni élan ni moteur
+                val watering = g.waterPhase >= 0f
+                if (swing != null && g.fingerDown && !g.over && !watering && speed > 1.4f && swingCd <= 0f) { swing.play(ts.swingVol, 0.92f, 1.08f); swingCd = 0.4f }
                 if (!g.fingerDown) swingCd = minOf(swingCd, 0.05f)
                 // moteur des outils électriques : boucle tant que le doigt est posé, qui suit la vitesse du geste
-                val wantMotor = ts.loop != null && g.fingerDown && !g.over
+                val wantMotor = ts.loop != null && g.fingerDown && !g.over && !watering
                 if (wantMotor && motor == 0) {
                     if (fading != 0) { Sfx.stopStream(fading); fading = 0 }
                     motor = GardenSfx.startMotor(ts)
