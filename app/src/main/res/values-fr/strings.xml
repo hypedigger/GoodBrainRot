@@ -591,4 +591,9 @@
     <string name="gz_ws_power">Puissance</string>
     <string name="gz_ws_missing">Il manque</string>
     <string name="gz_ws_first">D\'abord : %1$s</string>
+    <plurals name="gz_streak_p">
+        <item quantity="one">%1$d jour d\'affilée</item>
+        <item quantity="many">%1$d jours d\'affilée</item>
+        <item quantity="other">%1$d jours d\'affilée</item>
+    </plurals>
 </resources>

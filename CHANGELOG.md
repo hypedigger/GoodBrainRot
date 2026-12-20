@@ -1,5 +1,8 @@
 # Nouveautés — GoodBrainRot
 
+## 4.69 — 2026-12-20
+- **Correction : « 1 jours d'affilée »** dans le menu du Jardinier Zen : la série de jours s'accorde maintenant au singulier et au pluriel dans les 5 langues (dont les trois formes du russe).
+
 ## 4.68 — 2026-12-20
 - **Topiaire : l'arrosage ne fait plus le bruit de l'outil.** Quand on tient le doigt pour arroser entre deux plantes, on n'entend plus le moteur de l'outil électrique ni l'élan de la hache ou du sabre.
 

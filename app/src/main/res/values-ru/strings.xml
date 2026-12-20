@@ -591,4 +591,10 @@
     <string name="gz_ws_power">Мощность</string>
     <string name="gz_ws_missing">Не хватает</string>
     <string name="gz_ws_first">Сначала: %1$s</string>
+    <plurals name="gz_streak_p">
+        <item quantity="one">%1$d день подряд</item>
+        <item quantity="few">%1$d дня подряд</item>
+        <item quantity="many">%1$d дней подряд</item>
+        <item quantity="other">%1$d дня подряд</item>
+    </plurals>
 </resources>

@@ -600,4 +600,8 @@
     <string name="gz_ws_power">Power</string>
     <string name="gz_ws_missing">Need</string>
     <string name="gz_ws_first">First: %1$s</string>
+    <plurals name="gz_streak_p">
+        <item quantity="one">%1$d-day streak</item>
+        <item quantity="other">%1$d-day streak</item>
+    </plurals>
 </resources>

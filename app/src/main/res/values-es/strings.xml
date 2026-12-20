@@ -591,4 +591,9 @@
     <string name="gz_ws_power">Potencia</string>
     <string name="gz_ws_missing">Faltan</string>
     <string name="gz_ws_first">Antes: %1$s</string>
+    <plurals name="gz_streak_p">
+        <item quantity="one">%1$d día seguido</item>
+        <item quantity="many">%1$d días seguidos</item>
+        <item quantity="other">%1$d días seguidos</item>
+    </plurals>
 </resources>
