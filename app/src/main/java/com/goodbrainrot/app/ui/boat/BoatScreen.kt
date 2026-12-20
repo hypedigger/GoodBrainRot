@@ -204,7 +204,8 @@ private fun BoatGame(world: BoatWorld, onBack: () -> Unit) {
     BoxWithConstraints(modifier = Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color(0xFF8ED6F5), Color(0xFF1B8FB0))))) {
         val landscape = maxWidth > maxHeight
         val panelW = if (maxWidth < 620.dp) maxWidth * 0.5f else 300.dp
-        val panelH = maxHeight * 0.5f
+        // (portrait : le panneau laisse au moins [FREE_MIN_PORTRAIT] au jeu, pour l'affichage du haut, le bateau et la jauge)
+        val panelH = minOf(maxHeight * 0.5f, maxHeight - FREE_MIN_PORTRAIT).coerceAtLeast(maxHeight * 0.38f)
         val freeEnd = if (panel && landscape) panelW else 0.dp
         val freeBottom = if (panel && !landscape) panelH else 0.dp
         val density = LocalDensity.current
@@ -213,10 +214,16 @@ private fun BoatGame(world: BoatWorld, onBack: () -> Unit) {
         // (Le panneau ne « mange » plus les touchers lui-même : consommer la fin d'un geste bloquait son défilement.)
         val panelX = if (panel && landscape) freeW else Float.MAX_VALUE
         val panelY = if (panel && !landscape) with(density) { (maxHeight - panelH).toPx() } else Float.MAX_VALUE
-        // le bateau reste au milieu de la zone libre quand le panneau est ouvert
+        // le bateau reste au milieu de la zone libre quand le panneau est ouvert. En portrait, il remonte assez pour
+        // que la jauge de turbo, posée au bas de la zone libre, passe sous sa coque au lieu de la couvrir
+        // (sans panneau, la caméra de poursuite garde le bas du bateau vers [BOAT_BOTTOM] de la hauteur de l'écran).
+        val gaugeTop = GAUGE_PAD_PORTRAIT + GAUGE_H + 10.dp
         SideEffect {
             renderer.shiftX = -(freeEnd / maxWidth)
-            renderer.shiftY = (freeBottom / maxHeight) * 1.2f
+            renderer.shiftY = if (freeBottom > 0.dp) maxOf(
+                (freeBottom / maxHeight) * 1.2f,
+                2f * ((freeBottom - maxHeight * (1f - BOAT_BOTTOM) + gaugeTop) / maxHeight)
+            ) else 0f
         }
 
         Box(
@@ -259,7 +266,7 @@ private fun BoatGame(world: BoatWorld, onBack: () -> Unit) {
             // --- zone de jeu libre : jauge, repères du début, temps du tour bouclé
             Box(modifier = Modifier.fillMaxSize().padding(end = freeEnd, bottom = freeBottom)) {
                 if (hint) SideHints(pulse)
-                ChargeGauge(charge, boost, Modifier.align(Alignment.BottomCenter).padding(bottom = if (landscape) 14.dp else 30.dp))
+                ChargeGauge(charge, boost, Modifier.align(Alignment.BottomCenter).padding(bottom = if (landscape) 14.dp else GAUGE_PAD_PORTRAIT))
                 if (minimap) MiniMap(world, pulse, Modifier.align(Alignment.TopEnd).padding(top = 64.dp, end = 10.dp).size(if (landscape) 100.dp else 112.dp))
                 AnimatedVisibility(
                     visible = popShown, enter = fadeIn() + scaleIn(initialScale = 0.6f), exit = fadeOut(),
@@ -401,10 +408,16 @@ private fun MiniMap(world: BoatWorld, pulse: MutableFloatState, modifier: Modifi
     )
 }
 
+private val GAUGE_H = 22.dp
+private val GAUGE_PAD_PORTRAIT = 30.dp
+/** Bas du bateau à l'écran (fraction de la hauteur, caméra de poursuite, sans décalage), avec une marge. */
+private const val BOAT_BOTTOM = 0.79f
+private val FREE_MIN_PORTRAIT = 420.dp
+
 /** Jauge de turbo : trois paliers, chacun de sa couleur ; elle s'illumine pendant le turbo. */
 @Composable
 private fun ChargeGauge(charge: MutableFloatState, boost: MutableFloatState, modifier: Modifier) {
-    Canvas(modifier.size(width = 204.dp, height = 22.dp)) {
+    Canvas(modifier.size(width = 204.dp, height = GAUGE_H)) {
         val c = charge.floatValue; val b = boost.floatValue
         val gap = 6.dp.toPx(); val w = (size.width - 2 * gap) / 3f; val h = 12.dp.toPx()
         val top = (size.height - h) / 2f

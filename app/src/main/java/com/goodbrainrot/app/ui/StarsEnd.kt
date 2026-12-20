@@ -118,6 +118,12 @@ private val WaxGarland = arrayOf(
 private const val BOIL = 3
 private const val GARLAND = 5
 private const val MAX_RAIN = 28
+/** Hauteur de la couronne du record au-dessus du centre de la grande étoile (en rayons, coup de tampon compris). */
+private const val CROWN_UP = 1.46f
+/** Pointes du bas de la grande étoile sous son centre (en rayons). */
+private const val STAR_DOWN = 0.86f
+/** Écart entre le titre et la couronne (dp), rebond de la fête compris. */
+private const val CROWN_GAP = 20f
 
 // ---------------------------------------------------------------------------
 // Atelier : fabrique les images au crayon
@@ -369,24 +375,42 @@ private class EndLayout(val w: Float, val h: Float, val dp: Float) {
     init {
         if (!land) {
             titleCx = w / 2f; titleCy = h * 0.085f; titleMaxW = w * 0.92f; titlePx = min(h * 0.070f, 52f * dp)
-            starR = min(w * 0.33f, h * 0.150f)
-            starCx = w / 2f; starCy = h * 0.150f + starR * 1.12f
-            tagH = min(30f * dp, h * 0.040f); tagCy = starCy + starR * 1.02f + tagH * 0.75f
             gX0 = w * 0.035f; gX1 = w * 0.965f
-            gLabelCy = tagCy + tagH * 0.5f + h * 0.036f
-            gY = gLabelCy + h * 0.030f; gSag = h * 0.022f
+            gSag = h * 0.022f
             gBase = min((gX1 - gX0) / GARLAND * 1.06f, h * 0.096f)
             replayW = min(w * 0.80f, 330f * dp); replayH = min(72f * dp, h * 0.098f)
             backW = min(w * 0.50f, 210f * dp); backH = min(58f * dp, h * 0.080f)
             replayCx = w / 2f; backCx = w / 2f
             backCy = h - backH * 0.5f - h * 0.022f
             replayCy = backCy - backH * 0.5f - replayH * 0.5f - h * 0.012f
+            tagH = min(30f * dp, h * 0.040f)
+            // la couronne du record reste sous le titre : l'étoile descend (et rapetisse s'il le faut pour que la
+            // guirlande et ses dates tiennent encore au-dessus des boutons)
+            val crownTop = titleBottom() + CROWN_GAP * dp
+            val floor = replayCy - replayH * 0.5f - 10f * dp
+            var r = min(w * 0.33f, h * 0.150f) / 0.95f
+            var cy: Float; var tc: Float; var lc: Float; var gy: Float
+            var k = 0
+            do {
+                r *= 0.95f
+                cy = max(h * 0.150f + r * 1.12f, crownTop + r * CROWN_UP)
+                tc = cy + r * 1.02f + tagH * 0.75f
+                lc = tc + tagH * 0.5f + h * 0.036f
+                gy = lc + h * 0.030f
+                // bas de la guirlande : fil qui pend, étoile et étiquette de date
+            } while (gy + gSag + gBase * 1.2f + 18f * dp > floor && ++k < 12)
+            starR = r; starCx = w / 2f; starCy = cy
+            tagCy = tc; gLabelCy = lc; gY = gy
         } else {
             val split = w * 0.44f
             titleCx = split / 2f; titleCy = h * 0.135f; titleMaxW = split * 0.96f; titlePx = min(h * 0.15f, 46f * dp)
-            starR = min(h * 0.255f, split * 0.36f)          // (la couronne du record doit tenir sous le titre)
-            starCx = split / 2f; starCy = h * 0.590f
             tagH = min(28f * dp, h * 0.085f); tagCy = h * 0.925f
+            // l'étoile (et la couronne du record) entre le titre et la pastille du compteur
+            val top = titleBottom() + CROWN_GAP * dp
+            val bottom = tagCy - tagH * 0.62f - 8f * dp
+            starR = min(min(h * 0.255f, split * 0.36f), (bottom - top) / (CROWN_UP + STAR_DOWN))
+            starCx = split / 2f
+            starCy = (top + starR * CROWN_UP + bottom - starR * STAR_DOWN) / 2f
             gX0 = split + w * 0.01f; gX1 = w * 0.975f
             gLabelCy = h * 0.075f
             gY = h * 0.150f; gSag = h * 0.035f
@@ -398,6 +422,9 @@ private class EndLayout(val w: Float, val h: Float, val dp: Float) {
             replayCy = h - replayH * 0.5f - h * 0.045f; backCy = replayCy
         }
     }
+
+    /** Bas visible du titre (capitales posées sur la ligne de base, ombre et contour compris). */
+    private fun titleBottom() = titleCy + titlePx * 0.30f + 3f * dp
 
     /** Taille de l'étoile du rang [i] sur la guirlande. */
     fun gSize(i: Int) = gBase * (1f - 0.065f * i)
