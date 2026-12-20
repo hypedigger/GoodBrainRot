@@ -1,5 +1,8 @@
 # Nouveautés — GoodBrainRot
 
+## 4.67 — 2026-12-20
+- **Correction : musique muette après un passage en arrière-plan.** Quand on quittait l'appli un instant (bouton d'accueil, autre appli, écran éteint) puis qu'on revenait, la musique restait bloquée : générique de Vroum sans son, courses sans musique… jusqu'à un passage par Crimson Sky. Elle repart maintenant normalement au retour.
+
 ## 4.66 — 2026-12-20
 - **Menus : un son propre à chaque menu** pour les petits objets flottants qu'on touche (ballons, notes de vibraphone, papillons, cubes en bois, oiseaux, étoiles, crayons), à la place du « pop » unique.
 - **Menus : explosion au bout de 20 tapes** sur un même objet flottant : gros feu d'artifice de particules, onde de choc, vibration et son qui monte à chaque tape.

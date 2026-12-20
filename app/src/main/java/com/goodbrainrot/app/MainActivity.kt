@@ -83,6 +83,9 @@ class MainActivity : AppCompatActivity() {
 
     override fun onResume() {
         super.onResume()
+        // onPause() bloque la musique (GameMusic.pause) : il faut la débloquer au retour, sinon tous les jeux
+        // restent muets (générique et course de Vroum…) jusqu'à un passage par Crimson Sky
+        com.goodbrainrot.app.audio.GameMusic.resume()
         Stats.startSession()
         val baby = Settings.babyMode.value
         when {
