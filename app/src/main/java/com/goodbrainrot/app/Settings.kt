@@ -103,6 +103,8 @@ object Settings {
     val vroumStars = mutableStateOf<Map<String, Int>>(emptyMap())
     // Tutoriel Vroum déjà vu (3 bulles à la première partie)
     val vroumTutoSeen = mutableStateOf(false)
+    // Turbo Glisse : mini-carte du circuit (interrupteur du panneau de réglages de test)
+    val boatMinimap = mutableStateOf(true)
     // Jardinier : meilleure précision Topiaire par forme (0 boule … 6 canard) -> 0..100
     val gardenPrecision = mutableStateOf<Map<Int, Int>>(emptyMap())
 
@@ -169,6 +171,7 @@ object Settings {
         applyShmupVolumes()
         vroumEndlessUnlocked.value = sp.getBoolean("vroum_endless", false)
         vroumTutoSeen.value = sp.getBoolean("vroum_tuto_seen", false)
+        boatMinimap.value = sp.getBoolean("boat_minimap", true)
         gardenPrecision.value = (sp.getString("garden_prec", "") ?: "").split("|").mapNotNull { e ->
             val p = e.split(":"); if (p.size == 2) p[0].toIntOrNull()?.let { k -> p[1].toIntOrNull()?.let { k to it } } else null
         }.toMap()
@@ -323,6 +326,11 @@ object Settings {
         val m = vroumLook.value.toMutableMap(); m[k] = v; vroumLook.value = m
         sp.edit().putString("vroum_look", m.entries.joinToString("|") { "${it.key}:${it.value}" }).apply()
     }
+    fun setBoatMinimap(value: Boolean) {
+        boatMinimap.value = value
+        sp.edit().putBoolean("boat_minimap", value).apply()
+    }
+
     fun setVroumTutoSeen(value: Boolean) {
         vroumTutoSeen.value = value
         sp.edit().putBoolean("vroum_tuto_seen", value).apply()

@@ -18,6 +18,9 @@
     <string name="activity_mama">Мама и малыш</string>
     <string name="activity_bubbles">Пузыри</string>
     <string name="activity_boat">Турбо-волна</string>
+    <string name="boat_minimap">Мини-карта</string>
+    <string name="boat_starfish_count">Морские звёзды: %1$d из %2$d</string>
+    <string name="boat_minimap_desc">Карта трассы</string>
     <string name="activity_stars">Звёздный дождь</string>
     <string name="activity_shmup">Crimson Sky</string>
     <string name="activity_vroum">Vroum Vrouuuuuuum</string>

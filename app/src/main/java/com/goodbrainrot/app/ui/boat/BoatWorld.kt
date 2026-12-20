@@ -85,6 +85,22 @@ internal class BoatWorld {
     private var cp1 = false; private var cp2 = false; private var prevProg = 0f
     private var statBumps = 0; private var statSand = 0f; private var statBoosts = 0
 
+    // --- à ramasser : étoiles de mer dorées (par tour) et bulles turbo ------------
+    val pk = BoatPickups
+    /** Étoile encore sur l'eau. */
+    val starOn = BooleanArray(BoatPickups.STAR_MAX)
+    /** Instant du ramassage (petit « pop » qui grossit et s'envole). */
+    val starPopT = FloatArray(BoatPickups.STAR_MAX)
+    /** Étoiles ramassées pendant ce tour, total du tour précédent, record de la séance. */
+    @Volatile var stars = 0; private set
+    @Volatile var lastStars = 0; private set
+    @Volatile var bestStars = 0; private set
+    @Volatile var lastStarsBest = false; private set
+    /** Bulle présente (0) ou secondes avant sa réapparition. */
+    val bubWait = FloatArray(BoatPickups.BUB_MAX)
+    val bubPopT = FloatArray(BoatPickups.BUB_MAX)
+    private var starChain = 0; private var starChainT = 0f
+
     // --- caméra -----------------------------------------------------------------
     var camX = 0f; private set
     var camY = 3f; private set
@@ -113,9 +129,17 @@ internal class BoatWorld {
     private var wNext = 0; private var wAcc = 0f
     private var ringT = 9f; private var ringX = 0f; private var ringZ = 0f
 
-    init { BoatTrack.ensure(); reset() }
+    init { BoatTrack.ensure(); BoatPickups.ensure(); reset() }
+
+    /** Remet toutes les étoiles sur l'eau (départ et chaque nouveau tour). */
+    private fun respawnStars() {
+        for (i in 0 until BoatPickups.STAR_MAX) { starOn[i] = i < pk.starN; starPopT[i] = -9f }
+        stars = 0
+    }
 
     fun reset() {
+        respawnStars(); lastStars = 0
+        for (i in 0 until BoatPickups.BUB_MAX) { bubWait[i] = 0f; bubPopT[i] = -9f }
         idx = 0
         x = BoatTrack.px[0]; z = BoatTrack.pz[0]
         sHead = BoatTrack.heading(0); vHead = sHead; slew = 0f; slewV = 0f; yaw = sHead
@@ -234,12 +258,19 @@ internal class BoatWorld {
             lastLap = lapTime
             lastWasBest = bestLap <= 0f || lapTime < bestLap
             if (lastWasBest) bestLap = lapTime
-            android.util.Log.i("BoatGl", "lap ${lap + 1}: ${lastLap} s, boosts $statBoosts, buoy hits $statBumps, sand ${statSand} s, preset ${tu.preset}, autopilot ${tu.autopilot}")
+            lastStars = stars
+            lastStarsBest = stars > 0 && stars > bestStars
+            if (stars > bestStars) bestStars = stars
+            android.util.Log.i("BoatGl", "lap ${lap + 1}: ${lastLap} s, starfish $stars/${pk.starN}, boosts $statBoosts, buoy hits $statBumps, sand ${statSand} s, preset ${tu.preset}, autopilot ${tu.autopilot}")
             statBumps = 0; statSand = 0f; statBoosts = 0
+            respawnStars()
             lap++; lapTime = 0f; cp1 = false; cp2 = false; lapToken++
             BoatSound.lap(lastWasBest)
         }
         prevProg = prog
+
+        pickups(dt)
+        whaleSpouts(dt)
 
         // --- pose : travers, tangage, roulis, portée par la houle
         val slewT = -driftDir * (tu.slewDeg * PI.toFloat() / 180f) * (1f + 0.25f * min(1f, driftT * tu.tighten))
@@ -262,6 +293,74 @@ internal class BoatWorld {
         effects(dt, fx, fz, rx, rz, sp, air)
         camera(dt)
         BoatSound.update(sp, if (driftDir != 0 && !air) 1f else 0f, boost)
+    }
+
+    // ------------------------------------------------------------------ ramassages
+    private var twinkleAcc = 0f
+
+    private fun pickups(dt: Float) {
+        val r2 = BoatPickups.STAR_R * BoatPickups.STAR_R
+        starChainT -= dt
+        twinkleAcc += dt
+        val twinkle = twinkleAcc > 0.09f
+        if (twinkle) twinkleAcc = 0f
+        for (i in 0 until pk.starN) {
+            if (!starOn[i]) continue
+            val dx = pk.sx[i] - x; val dz = pk.sz[i] - z
+            val d2 = dx * dx + dz * dz
+            if (d2 < r2) {
+                starOn[i] = false; starPopT[i] = time; stars++
+                starChain = if (starChainT > 0f) min(starChain + 1, 7) else 0
+                starChainT = 1.4f
+                val wy = wyAt(pk.sx[i], pk.sz[i])
+                // éclat doré : étincelles + quelques gouttes
+                for (k in 0 until 18) {
+                    val a = rf() * TWO_PI; val s = 1.6f + 2.4f * rf()
+                    emit(pk.sx[i], wy + 0.4f, pk.sz[i], cos(a) * s + sin(vHead) * speed * 0.5f, 2.5f + 3f * rf(), sin(a) * s + cos(vHead) * speed * 0.5f,
+                        0.45f + 0.35f * rf(), 0.05f + 0.05f * rf(), 2, 1f)
+                }
+                BoatSound.star(starChain)
+                android.util.Log.i("BoatGl", "starfish $stars/${pk.starN}")
+            } else if (twinkle && d2 < 110f * 110f && rnd.nextInt(5) == 0) {
+                // scintillement : on les repère de loin
+                val wy = wyAt(pk.sx[i], pk.sz[i])
+                emit(pk.sx[i] + (rf() - 0.5f) * 0.9f, wy + 0.25f, pk.sz[i] + (rf() - 0.5f) * 0.9f, 0f, 0.7f + 0.5f * rf(), 0f,
+                    0.35f + 0.25f * rf(), 0.07f + 0.05f * rf(), 2, 1f)
+            }
+        }
+        val b2 = BoatPickups.BUB_R * BoatPickups.BUB_R
+        for (i in 0 until pk.bubN) {
+            if (bubWait[i] > 0f) { bubWait[i] = max(0f, bubWait[i] - dt); continue }
+            val dx = pk.bx[i] - x; val dz = pk.bz[i] - z
+            if (dx * dx + dz * dz < b2) {
+                bubWait[i] = BoatPickups.BUB_RESPAWN; bubPopT[i] = time
+                val by = wyAt(pk.bx[i], pk.bz[i]) + BoatPickups.BUB_Y
+                // la bulle éclate : couronne de gouttelettes irisées + étincelles du palier 3
+                for (k in 0 until 26) {
+                    val a = k * TWO_PI / 26f
+                    emit(pk.bx[i] + cos(a) * 0.9f, by, pk.bz[i] + sin(a) * 0.9f, cos(a) * 4f + sin(vHead) * speed * 0.6f, 1.5f + 2f * rf(), sin(a) * 4f + cos(vHead) * speed * 0.6f,
+                        0.4f + 0.3f * rf(), 0.04f + 0.04f * rf(), 3, if (k % 2 == 0) 1f else 0f)
+                }
+                // même poussée que le turbo de palier 3, en un peu plus long
+                boostAmp = 1f; boostDur = tu.bubbleT; boostLeft = boostDur; boostLevel = 3
+                boost = boostAmp; flash = 1f; flashLevel = 3; statBoosts++
+                BoatSound.bubble()
+                android.util.Log.i("BoatGl", "turbo bubble $i")
+            }
+        }
+    }
+
+    /** Bulle la plus proche devant le bateau (index) si elle est à portée, sinon -1 (pour le pilote automatique). */
+    private fun bubbleAhead(): Int {
+        var best = -1; var bd = 45f * 45f
+        val fx = sin(vHead); val fz = cos(vHead)
+        for (i in 0 until pk.bubN) {
+            if (bubWait[i] > 0f) continue
+            val dx = pk.bx[i] - x; val dz = pk.bz[i] - z
+            val d2 = dx * dx + dz * dz
+            if (d2 < bd && dx * fx + dz * fz > 4f) { bd = d2; best = i }
+        }
+        return best
     }
 
     private fun startDrift(dir: Int) {
@@ -308,7 +407,13 @@ internal class BoatWorld {
     private fun autopilot(): Int {
         val n = BoatTrack.n
         val la = (idx + ((9f + speed * 0.55f) / BoatTrack.STEP).toInt()) % n
-        val err = wrap(atan2(BoatTrack.px[la] - x, BoatTrack.pz[la] - z) - vHead)
+        var err = wrap(atan2(BoatTrack.px[la] - x, BoatTrack.pz[la] - z) - vHead)
+        // une bulle turbo droit devant : il va la chercher
+        val b = bubbleAhead()
+        if (b >= 0) {
+            val eb = wrap(atan2(pk.bx[b] - x, pk.bz[b] - z) - vHead)
+            if (abs(eb) < 0.6f) err = eb
+        }
         if (driftDir != 0) return if (err * -driftDir > 0.05f) driftDir else 0
         return if (abs(err) > 0.17f) (if (err > 0f) -1 else 1) else 0
     }
@@ -463,6 +568,27 @@ internal class BoatWorld {
             pX[i] += pVx[i] * dt; pY[i] += pVy[i] * dt; pZ[i] += pVz[i] * dt
             pVx[i] *= d; pVz[i] *= d
             if (pY[i] < -0.25f) pTtl[i] = 0f
+        }
+    }
+
+    // ------------------------------------------------------------------ souffle des baleines (décor, au large)
+    private val whaleP = FloatArray(5)
+    private val spoutAcc = FloatArray(2)
+
+    private fun whaleSpouts(dt: Float) {
+        for (k in 0 until 2) {
+            if (!BoatSeaLife.whaleBlowing(k, time)) { spoutAcc[k] = 0f; continue }
+            BoatSeaLife.whalePose(k, time, whaleP)
+            val hx = whaleP[0] + sin(whaleP[3]) * 3.4f; val hz = whaleP[2] + cos(whaleP[3]) * 3.4f
+            val dx = hx - x; val dz = hz - z
+            if (dx * dx + dz * dz > 400f * 400f) continue
+            spoutAcc[k] += dt * 70f
+            while (spoutAcc[k] >= 1f) {
+                spoutAcc[k] -= 1f
+                emit(hx + (rf() - 0.5f) * 0.5f, whaleP[1] + 1.75f, hz + (rf() - 0.5f) * 0.5f,
+                    (rf() - 0.5f) * 1.4f, 4.5f + 3f * rf(), (rf() - 0.5f) * 1.4f,
+                    1.0f + 0.6f * rf(), 0.6f + 0.45f * rf(), 0, 2f)
+            }
         }
     }
 

@@ -31,6 +31,10 @@ internal object BoatSound {
     private val VOL = floatArrayOf(0.50f, 0.55f, 0.55f, 0.58f, 0.62f, 0.60f, 0.50f, 0.55f, 0.60f)
 
     private val pending = AtomicInteger(0)
+    // ramassages : sons échantillonnés de l'appli (Sfx, Kenney CC0 — les mêmes que les glands de Vroum) + vibration
+    private const val X_STAR = 1; private const val X_BUBBLE = 2
+    private val extra = AtomicInteger(0)
+    @Volatile private var starChain = 0
     @Volatile private var tSpeed = 0f
     @Volatile private var tDrift = 0f
     @Volatile private var tBoost = 0f
@@ -53,6 +57,10 @@ internal object BoatSound {
     fun boost(lv: Int) { boostLv = lv; post(BOOST) }
     fun bump() { post(BUMP) }
     fun lap(best: Boolean) { post(if (best) BEST else LAP) }
+    /** Étoile de mer ramassée ; [chain] : rang dans une série rapprochée (la note monte). */
+    fun star(chain: Int) { starChain = chain; extra.getAndUpdate { it or X_STAR } }
+    /** Bulle turbo éclatée : « pop » + le son du turbo de palier 3. */
+    fun bubble() { extra.getAndUpdate { it or X_BUBBLE }; boost(3) }
     fun update(speedFrac: Float, drift: Float, boost: Float) {
         tSpeed = speedFrac; tDrift = drift; tBoost = boost
         if (drift < 0.5f) tLevel = 0
@@ -108,6 +116,15 @@ internal object BoatSound {
                 tr.setVolume(VOL[i])
                 tr.play()
             } catch (_: Throwable) {}
+        }
+        val x = extra.getAndSet(0)
+        if (x and X_STAR != 0) {
+            if (!silent && !com.goodbrainrot.app.audio.Sfx.play("vv_pick2", 0.75f, 1f + 0.06f * starChain)) SoundEngine.playCoin(1)
+            com.goodbrainrot.app.audio.Haptics.light()
+        }
+        if (x and X_BUBBLE != 0) {
+            if (!silent) SoundEngine.playBubblePop()
+            com.goodbrainrot.app.audio.Haptics.medium()
         }
         // boucles : volume et hauteur lissés vers leur cible
         val ev = if (silent) 0f else 0.10f + 0.10f * min(tSpeed, 1.4f) + 0.06f * tBoost

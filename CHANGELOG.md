@@ -1,5 +1,10 @@
 # Nouveautés — GoodBrainRot
 
+## 4.55 — 2026-12-20
+- **Turbo Glisse : eau transparente et vie marine.** L'eau est maintenant claire : on voit le fond de sable avec les reflets de lumière qui bougent, turquoise au-dessus du sable, bleu profond au large, coraux roses, orange et violets dans le lagon, scintillement du soleil. Sous la surface : bancs de poissons colorés, tortues, raies, et deux baleines au large qui remontent souffler puis replongent, queue en l'air.
+- **Turbo Glisse : étoiles de mer et bulles turbo.** 40 étoiles de mer dorées à ramasser à chaque tour (compteur « x/40 »), dont certaines à l'extérieur des virages pour récompenser une glisse osée ; 3 bulles turbo irisées avec un éclair donnent le turbo maximal pendant quelques secondes.
+- **Turbo Glisse : mini-carte** du circuit avec la position du bateau, à afficher ou cacher dans les réglages. Le panneau de réglages défile maintenant jusqu'en bas, en portrait comme en paysage, sans diriger le bateau par erreur.
+
 ## 4.54 — 2026-12-20
 - **Pads hip-hop et électro refaits** : 24 pads chacun (6 lignes de 4 en portrait, 3 lignes de 8 en paysage) et des sons de bien meilleure qualité, tous libres (CC0) ou synthétisés, désormais inclus dans la version publique. Hip-hop en do mineur : batteries boom-bap, basses 808 accordées, accords de piano, cuivres, scratchs, arrêt de disque, « yeah ! », corne de brume. Électro en la mineur : batterie 909, basses et accords de synthé, laser, montée, voix de robot. Les pads qui jouent une note portent un repère 1 à 4 ; tout sonne juste ensemble.
 - **Cerveau caché : nouveaux sons enregistrés** (CC0) : un jouet qui couine de plus en plus aigu à chaque tape, une transformation en zombie (pop magique, sifflet qui descend, « Braaains ! »), puis 12 vrais prouts variés tirés au hasard, et de temps en temps un super prout.

@@ -18,6 +18,9 @@
     <string name="activity_mama">Maman et bébé</string>
     <string name="activity_bubbles">Les bulles</string>
     <string name="activity_boat">Turbo Glisse</string>
+    <string name="boat_minimap">Mini-carte</string>
+    <string name="boat_starfish_count">Étoiles de mer : %1$d sur %2$d</string>
+    <string name="boat_minimap_desc">Carte du circuit</string>
     <string name="activity_stars">Pluie d\'étoiles</string>
     <string name="activity_shmup">Crimson Sky</string>
     <string name="activity_vroum">Vroum Vrouuuuuuum</string>
