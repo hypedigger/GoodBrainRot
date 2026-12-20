@@ -1,5 +1,8 @@
 # Nouveautés — GoodBrainRot
 
+## 4.60 — 2026-12-20
+- **Pluie d'étoiles : le retour en pleine partie ramène au choix du niveau** du jeu (bouton retour ou geste retour du téléphone), et non plus directement à l'île des jeux.
+
 ## 4.59 — 2026-12-20
 - **Nouveaux boutons de menu « papier découpé »** (accueil et tous les menus sauf l'île des jeux) : chaque activité est une tache de couleur collée sur une découpe de papier blanc aux bords irréguliers, avec une petite ombre, et son nom sur une étiquette sombre légèrement de travers. Le décor au crayon reste visible autour.
 - **Noms avec une majuscule** : animaux, véhicules, fleurs, dinosaures… s'affichent maintenant avec la première lettre en majuscule (« Pissenlit », « Tulipe »).
