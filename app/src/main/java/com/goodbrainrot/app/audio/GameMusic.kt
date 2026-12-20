@@ -4,18 +4,12 @@ import android.content.Context
 import android.media.AudioAttributes
 import android.media.AudioFormat
 import android.media.AudioTrack
-import android.media.MediaCodec
-import android.media.MediaExtractor
-import android.media.MediaFormat
 import com.goodbrainrot.app.R
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
-import java.io.ByteArrayOutputStream
-import java.nio.ByteBuffer
-import java.nio.ByteOrder
 
 /**
  * Musique de fond adaptative du shmup « Crimson Sky ».
@@ -199,64 +193,5 @@ object GameMusic {
     private fun AudioTrack.getVolumeSafe(): Float = vol
 
     /** Décode un OGG de res/raw en PCM 16-bit entrelacé. */
-    private fun decode(ctx: Context, resId: Int): Loop {
-        val afd = ctx.resources.openRawResourceFd(resId)
-        val ex = MediaExtractor()
-        ex.setDataSource(afd.fileDescriptor, afd.startOffset, afd.length)
-        afd.close()
-        var trackIdx = -1
-        var fmt: MediaFormat? = null
-        for (i in 0 until ex.trackCount) {
-            val f = ex.getTrackFormat(i)
-            if (f.getString(MediaFormat.KEY_MIME)?.startsWith("audio/") == true) { trackIdx = i; fmt = f; break }
-        }
-        ex.selectTrack(trackIdx)
-        val mime = fmt!!.getString(MediaFormat.KEY_MIME)!!
-        val codec = MediaCodec.createDecoderByType(mime)
-        codec.configure(fmt, null, null, 0)
-        codec.start()
-        val out = ByteArrayOutputStream()
-        val info = MediaCodec.BufferInfo()
-        var sr = fmt.getInteger(MediaFormat.KEY_SAMPLE_RATE)
-        var ch = fmt.getInteger(MediaFormat.KEY_CHANNEL_COUNT)
-        var inEos = false; var outEos = false
-        while (!outEos) {
-            if (!inEos) {
-                val inIdx = codec.dequeueInputBuffer(10000)
-                if (inIdx >= 0) {
-                    val ib = codec.getInputBuffer(inIdx)!!
-                    val sz = ex.readSampleData(ib, 0)
-                    if (sz < 0) {
-                        codec.queueInputBuffer(inIdx, 0, 0, 0, MediaCodec.BUFFER_FLAG_END_OF_STREAM)
-                        inEos = true
-                    } else {
-                        codec.queueInputBuffer(inIdx, 0, sz, ex.sampleTime, 0)
-                        ex.advance()
-                    }
-                }
-            }
-            val outIdx = codec.dequeueOutputBuffer(info, 10000)
-            if (outIdx >= 0) {
-                if (info.size > 0) {
-                    val ob = codec.getOutputBuffer(outIdx)!!
-                    ob.position(info.offset)
-                    ob.limit(info.offset + info.size)
-                    val chunk = ByteArray(info.size)
-                    ob.get(chunk)
-                    out.write(chunk)
-                }
-                codec.releaseOutputBuffer(outIdx, false)
-                if (info.flags and MediaCodec.BUFFER_FLAG_END_OF_STREAM != 0) outEos = true
-            } else if (outIdx == MediaCodec.INFO_OUTPUT_FORMAT_CHANGED) {
-                val of = codec.outputFormat
-                sr = of.getInteger(MediaFormat.KEY_SAMPLE_RATE)
-                ch = of.getInteger(MediaFormat.KEY_CHANNEL_COUNT)
-            }
-        }
-        codec.stop(); codec.release(); ex.release()
-        val bytes = out.toByteArray()
-        val shorts = ShortArray(bytes.size / 2)
-        ByteBuffer.wrap(bytes).order(ByteOrder.LITTLE_ENDIAN).asShortBuffer().get(shorts)
-        return Loop(shorts, sr, if (ch < 1) 1 else ch)
-    }
+    private fun decode(ctx: Context, resId: Int): Loop = PcmDecoder.decode(ctx, resId).let { Loop(it.data, it.sr, it.ch) }
 }

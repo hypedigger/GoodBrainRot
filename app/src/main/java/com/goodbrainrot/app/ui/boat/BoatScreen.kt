@@ -139,7 +139,7 @@ private fun BoatGame(world: BoatWorld, onBack: () -> Unit) {
 
     // la vue GL et les sons suivent le cycle de vie : rien ne tourne en arrière-plan
     DisposableEffect(glView) {
-        BoatSound.start()
+        BoatSound.start(context)
         onDispose { glView.onPause(); BoatSound.stop(); world.input = 0; world.inputDrift = false }
     }
     val lifecycleOwner = androidx.compose.ui.platform.LocalLifecycleOwner.current
@@ -147,7 +147,7 @@ private fun BoatGame(world: BoatWorld, onBack: () -> Unit) {
         val obs = androidx.lifecycle.LifecycleEventObserver { _, e ->
             when (e) {
                 androidx.lifecycle.Lifecycle.Event.ON_PAUSE -> { glView.onPause(); BoatSound.stop(); world.input = 0; world.inputDrift = false }
-                androidx.lifecycle.Lifecycle.Event.ON_RESUME -> { glView.onResume(); BoatSound.start() }
+                androidx.lifecycle.Lifecycle.Event.ON_RESUME -> { glView.onResume(); BoatSound.start(context) }
                 else -> {}
             }
         }

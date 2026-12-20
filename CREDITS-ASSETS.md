@@ -410,6 +410,30 @@ mono Ogg Vorbis in `res/raw/`.
 | `sfx_br_fart10.ogg` | [Fart.mp3](https://freesound.org/people/TeddyFerguson/sounds/610067/) | TeddyFerguson | CC0 |
 | `sfx_br_fart12.ogg` | [Farts Fake 001.](https://freesound.org/people/frenkfurth/sounds/654573/) | frenkfurth | CC0 |
 
+## Turbo Glisse (boat game) sounds (Freesound / OpenGameArt / Kenney, CC0)
+
+Sound effects of the boat race (`res/raw/sfx_bt_*.ogg`). All sources are CC0 (public domain dedication;
+credited anyway). Mono, trimmed, faded, loudness-matched Ogg Vorbis; the engine and bow-wave loops were
+cross-faded into seamless loops; some effects are layered from two sources.
+
+| Local file | Source | Author | License |
+|---|---|---|---|
+| `sfx_bt_engine.ogg` (outboard engine loop) | [outboard motor boat idle or slow rattly3 quieter.flac](https://freesound.org/people/kyles/sounds/637742/) | kyles | CC0 |
+| `sfx_bt_spray.ogg` (bow-wave loop) | [Sailing boat, bow wave (close perspective)](https://freesound.org/people/Pfannkuchn/sounds/360631/) | Pfannkuchn | CC0 |
+| `sfx_bt_splash.ogg` (landing) | [Big Water Splash](https://freesound.org/people/qubodup/sounds/442773/) | qubodup | CC0 |
+| `sfx_bt_hop.ogg` (water) | [Skippy Fish water sound collection](https://opengameart.org/content/skippy-fish-water-sound-collection) (`water.ogg`) | jcpmcdonald | CC0 |
+| `sfx_bt_hop.ogg` (whoosh) | [Whoosh](https://freesound.org/people/qubodup/sounds/60013/) | qubodup | CC0 |
+| `sfx_bt_turbo.ogg` | [Air Whoosh](https://opengameart.org/content/air-whoosh) (`whoosh2_0.wav`) | pyranostudios | CC0 |
+| `sfx_bt_bump.ogg` (thump) | [Impact Sounds](https://kenney.nl/assets/impact-sounds) (`impactSoft_heavy_000.ogg`) | Kenney | CC0 |
+| `sfx_bt_bump.ogg` (plop) | [100 CC0 SFX](https://opengameart.org/content/100-cc0-sfx) (`plop_01.ogg`) | rubberduck | CC0 |
+| `sfx_bt_levelup.ogg` (first note) | [Music Jingles](https://kenney.nl/assets/music-jingles) (`jingles_STEEL16.ogg`) | Kenney | CC0 |
+| `sfx_bt_lap.ogg` | [Music Jingles](https://kenney.nl/assets/music-jingles) (`jingles_STEEL10.ogg`) | Kenney | CC0 |
+| `sfx_bt_best.ogg` | [Congrats](https://freesound.org/people/Fupicat/sounds/607207/) | Fupicat | CC0 |
+| `sfx_bt_starfish.ogg` | [Coin Collect](https://freesound.org/people/Qvantor/sounds/878612/) | Qvantor | CC0 |
+| `sfx_bt_bubble.ogg` (pop) | [Pop sounds](https://opengameart.org/content/pop-sounds) (`pop5.ogg`) | cogitollc | CC0 |
+| `sfx_bt_bubble.ogg` (glass) | [Interface Sounds](https://kenney.nl/assets/interface-sounds) (`glass_002.ogg`) | Kenney | CC0 |
+| `sfx_bt_start.ogg` (race start) | [airhorn-short.wav](https://freesound.org/people/guitarguy1985/sounds/68999/) | guitarguy1985 | CC0 |
+
 ## Vehicle sounds (Wikimedia Commons)
 
 Hand-picked recordings, trimmed to the clearest ~3.5 s, normalized, mono Ogg Vorbis.

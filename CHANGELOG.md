@@ -1,5 +1,8 @@
 # Nouveautés — GoodBrainRot
 
+## 4.65 — 2026-12-20
+- **Turbo Glisse : nouveaux sons**, de vrais enregistrements libres (CC0) choisis à l'écoute à la place des sons synthétiques : moteur hors-bord dont le régime suit la vitesse, vague d'étrave pendant les glissades, saut et éclaboussure, montée de niveau de glisse, turbo, choc sur bouée, étoile de mer, bulle turbo, tour bouclé, meilleur tour, et une corne au départ.
+
 ## 4.64 — 2026-12-20
 - **Crimson Sky : ennemis deux fois plus résistants** en Normal et Difficile (hors boss et mini-boss).
 - **Crimson Sky : on voit les vaisseaux avant qu'ils explosent.** Un ennemi ne peut être touché qu'une fois visible aux trois quarts à l'écran (avant, ceux qui arrivaient par les côtés explosaient hors champ) ; les tirs qui le touchent trop tôt font une petite étincelle sur son blindage. Réglable dans les options (75 % par défaut).
