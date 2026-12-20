@@ -94,8 +94,9 @@ object Settings {
     val shmupPowerupFreq = mutableFloatStateOf(1.0f)
     // Probabilité qu'un destructible lâche une pièce (0 .. 1)
     val shmupCoinDrop = mutableFloatStateOf(0.5f)
-    // Fraction du sprite ennemi qui doit être visible à l'entrée avant qu'il soit vulnérable (0..1)
-    val enemyEntryVuln = mutableFloatStateOf(0.35f)
+    // Fraction du sprite ennemi (surface) qui doit être visible à l'écran avant qu'il soit vulnérable (0..1).
+    // 75 % par défaut (demande utilisateur : on doit VOIR le vaisseau avant qu'il explose).
+    val enemyEntryVuln = mutableFloatStateOf(0.75f)
 
     // Vroum Vrouuuuuuum : mode sans fin débloqué une fois le niveau 1 terminé
     val vroumEndlessUnlocked = mutableStateOf(false)
@@ -174,7 +175,8 @@ object Settings {
         shmupTreasureMult.floatValue = sp.getFloat("shmup_treasure_mult", 1.0f)
         shmupPowerupFreq.floatValue = sp.getFloat("shmup_powerup_freq", 1.0f)
         shmupCoinDrop.floatValue = sp.getFloat("shmup_coin_drop", 0.5f)
-        enemyEntryVuln.floatValue = sp.getFloat("enemy_entry_vuln", 0.35f)
+        // nouvelle clé : l'ancien réglage (35 % par défaut) est abandonné, tout le monde repart à 75 %
+        enemyEntryVuln.floatValue = sp.getFloat("enemy_entry_vuln2", 0.75f)
         applyShmupVolumes()
         vroumEndlessUnlocked.value = sp.getBoolean("vroum_endless", false)
         vroumTutoSeen.value = sp.getBoolean("vroum_tuto_seen", false)
@@ -277,7 +279,7 @@ object Settings {
         shmupCoinDrop.floatValue = v; sp.edit().putFloat("shmup_coin_drop", v).apply()
     }
     fun setEnemyEntryVuln(v: Float) {
-        enemyEntryVuln.floatValue = v; sp.edit().putFloat("enemy_entry_vuln", v).apply()
+        enemyEntryVuln.floatValue = v; sp.edit().putFloat("enemy_entry_vuln2", v).apply()
     }
 
     fun setPianoClassic(value: Boolean) {

@@ -1,5 +1,11 @@
 # Nouveautés — GoodBrainRot
 
+## 4.64 — 2026-12-20
+- **Crimson Sky : ennemis deux fois plus résistants** en Normal et Difficile (hors boss et mini-boss).
+- **Crimson Sky : on voit les vaisseaux avant qu'ils explosent.** Un ennemi ne peut être touché qu'une fois visible aux trois quarts à l'écran (avant, ceux qui arrivaient par les côtés explosaient hors champ) ; les tirs qui le touchent trop tôt font une petite étincelle sur son blindage. Réglable dans les options (75 % par défaut).
+- **Crimson Sky : vitesse maximale des tirs ennemis**, d'après les repères des shoot'em up (tirs plus lents que le vaisseau, les rapides restent rares) : plus aucun tir n'est inesquivable en Difficile ; les tirs visés sont annoncés par un petit anneau de charge et les ennemis ne tirent plus à bout portant.
+- **Crimson Sky : « GET READY » en 3D avec du feu à l'intérieur des lettres**, qui claque à l'écran avec onde de choc et étincelles, puis brûle en braises au départ.
+
 ## 4.63 — 2026-12-20
 - **Vroum : générique d'ouverture en 3D (~15 s)**, monté comme une intro de jeu de console sur un circuit au coucher du soleil : le peloton qui frôle la caméra, travelling au ras du bitume, glisse en épingle avec fumée et étincelles, envol au ralenti en silhouette devant le soleil, réception, boost, plan de grue sur le peloton, puis ta voiture qui fonce vers la caméra quand le logo claque. Bandes cinéma, reflets de soleil, musique et bruitages calés sur les images. Une tape le passe instantanément.
 - **Vroum : écran titre** avec le logo « VROUM VROUUUUUUUM » en relief et ta voiture en grand sur un plateau tournant lumineux ; « Touche pour jouer ».
