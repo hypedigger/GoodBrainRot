@@ -2384,6 +2384,9 @@ private class ShmupGame(
 // Écran principal
 // ---------------------------------------------------------------------------
 
+/** Taille figée de la partie en cours (voir [ShmupScreen]) : ce n'est PAS un état Compose, elle ne déclenche rien. */
+private class ShSizeLock { var size = IntSize.Zero; var token = -1 }
+
 @Composable
 fun ShmupScreen(onBack: () -> Unit) {
     var phase by remember { mutableStateOf(ShPhase.CINEMA) }
@@ -2558,12 +2561,22 @@ fun ShmupScreen(onBack: () -> Unit) {
     val cannonSprites = ArrayList<ImageBitmap>(cannonIds.size)
     for (dsId in cannonIds) cannonSprites.add(ImageBitmap.imageResource(dsId))
 
-    val game = remember(runToken, canvasSize, mode, ship) {
-        if (canvasSize == IntSize.Zero) null
+    // Taille d'écran pour laquelle la partie est construite. Une ROTATION en pleine partie ne doit PAS recréer le jeu :
+    // avant, la partie était clé sur la taille du Canvas, et tourner l'écran relançait le stage depuis son début (score,
+    // vies, bombes, puissance, pièces revenaient aux valeurs d'entrée du stage, ennemis et directeur repartaient à zéro).
+    // La taille est donc FIGÉE pendant un run : le jeu garde son monde et il est affiché mis à l'échelle (bandes noires)
+    // dans le nouvel écran ; la nouvelle orientation n'est adoptée qu'au prochain run/stage (runToken) ou dans les menus.
+    val sizeLock = remember { ShSizeLock() }
+    val menuPhase = phase == ShPhase.CINEMA || phase == ShPhase.MODE || phase == ShPhase.SHIP ||
+        phase == ShPhase.SCORES || phase == ShPhase.NAME_ENTRY
+    val gameSize = if (sizeLock.size == IntSize.Zero || sizeLock.token != runToken || menuPhase) canvasSize else sizeLock.size
+    sizeLock.size = gameSize; sizeLock.token = runToken
+    val game = remember(runToken, gameSize, mode, ship) {
+        if (gameSize == IntSize.Zero) null
         else ShmupGame(
             // Vague B : le monde fait 1.5 écran de large, la caméra suit le vaisseau.
-            canvasSize.width * 1.5f, canvasSize.height.toFloat(), mode, ship,
-            viewW = canvasSize.width.toFloat(),
+            gameSize.width * 1.5f, gameSize.height.toFloat(), mode, ship,
+            viewW = gameSize.width.toFloat(),
             level = level, initLives = carryLives, initPower = carryPower, initBombs = carryBombs,
             initScore = carryScore, initCoins = carryCoins, initPerfect = carryPerfect,
             midBossSprites = midBossSprites, enemySprites = enemySprites, cannonSprites = cannonSprites
@@ -2996,29 +3009,39 @@ fun ShmupScreen(onBack: () -> Unit) {
             // (le compteur de frames est lu DANS le bloc de dessin, plus dans la composition : chaque frame ne
             //  redessine que le Canvas au lieu de recomposer tout l'écran)
             val tapTimes = remember { ArrayList<Long>() }
-            Canvas(
+            // Écran tourné en pleine partie : le jeu (construit pour gameSize) est centré et réduit pour tenir dans le
+            // Canvas actuel (fit = 1 dans le cas normal, où les deux tailles sont égales).
+            val gw = gameSize.width; val gh = gameSize.height
+            val cw = if (canvasSize.width > 0) canvasSize.width else gw
+            val ch = if (canvasSize.height > 0) canvasSize.height else gh
+            val fit = if (cw == gw && ch == gh) 1f else min(cw.toFloat() / gw, ch.toFloat() / gh)
+            // point écran (Canvas plein écran) -> point du jeu
+            fun toGame(p: Offset) = Offset((p.x - cw / 2f) / fit + gw / 2f, (p.y - ch / 2f) / fit + gh / 2f)
+            Box(
                 modifier = Modifier
                     .fillMaxSize()
-                    // Clé sur runToken uniquement : le geste survit à la transition
-                    // intro -> jeu (sinon le déplacement se fige jusqu'à un nouveau toucher).
-                    .pointerInput(runToken) {
+                    // Clé sur runToken/la partie (pas sur la phase) : le geste survit à la transition
+                    // intro -> jeu (sinon le déplacement se fige jusqu'à un nouveau toucher). Les gestes sont captés sur
+                    // tout l'écran, même dans les bandes noires d'un écran tourné.
+                    .pointerInput(runToken, game, fit, cw, ch) {
                         // Le vaisseau reste SOUS le doigt : on mémorise le décalage doigt->vaisseau au début
                         // du geste et on vise une position ABSOLUE écran (compensée par la caméra horizontale).
                         // Avant, on appliquait le delta du doigt en coordonnées monde : la caméra suivant le
                         // vaisseau, celui-ci « prenait du retard » sur le doigt et finissait à côté.
                         var offX = 0f; var offY = 0f
                         detectDragGestures(
-                            onDragStart = { p -> offX = game.px - (p.x + game.camX); offY = game.py - p.y },
+                            onDragStart = { s -> val p = toGame(s); offX = game.px - (p.x + game.camX); offY = game.py - p.y },
                             onDrag = { change, _ ->
                                 change.consume()
-                                val tx = change.position.x + game.camX + offX
-                                val ty = change.position.y + offY
+                                val p = toGame(change.position)
+                                val tx = p.x + game.camX + offX
+                                val ty = p.y + offY
                                 game.movePlayer(tx - game.px, ty - game.py)
                             }
                         )
                     }
                     // Triple-tap rapide = lâcher une bombe.
-                    .pointerInput(runToken) {
+                    .pointerInput(runToken, game) {
                         detectTapGestures(onTap = {
                             val now = System.currentTimeMillis()
                             tapTimes.add(now)
@@ -3027,8 +3050,20 @@ fun ShmupScreen(onBack: () -> Unit) {
                         })
                     }
             ) {
-                @Suppress("UNUSED_EXPRESSION") frameTick   // lecture d'état en phase de DESSIN : déclenche le redraw
-                drawGame(game, phase, logo, sprites)
+                Canvas(
+                    modifier = Modifier
+                        // le Canvas garde EXACTEMENT la taille du jeu (en px), centré, puis réduit de [fit]
+                        .layout { measurable, constraints ->
+                            val placeable = measurable.measure(Constraints.fixed(gw, gh))
+                            layout(constraints.maxWidth, constraints.maxHeight) {
+                                placeable.place((constraints.maxWidth - gw) / 2, (constraints.maxHeight - gh) / 2)
+                            }
+                        }
+                        .then(if (fit != 1f) Modifier.graphicsLayer { scaleX = fit; scaleY = fit; clip = true } else Modifier)
+                ) {
+                    @Suppress("UNUSED_EXPRESSION") frameTick   // lecture d'état en phase de DESSIN : déclenche le redraw
+                    drawGame(game, phase, logo, sprites)
+                }
             }
         }
 

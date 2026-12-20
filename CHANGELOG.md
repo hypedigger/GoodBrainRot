@@ -1,5 +1,9 @@
 # Nouveautés — GoodBrainRot
 
+## 4.71 — 2026-12-20
+- **Correction : Crimson Sky ne repart plus de zéro quand on tourne l'écran.** Tourner le téléphone en pleine partie recréait la partie (score, pièces, vies, bombes, puissance et vague d'ennemis remis au début du niveau). La partie continue maintenant telle quelle ; jusqu'à la fin du niveau, l'image garde ses proportions avec des bandes noires sur les côtés (on peut glisser le doigt dessus), et la nouvelle orientation s'applique au niveau suivant.
+- **Correction : Vroum retrouve le bruit du moteur après une sortie de l'appli en pleine course** (la musique revenait depuis la 4.67, mais le moteur et le grondement du boost restaient muets).
+
 ## 4.70 — 2026-12-20
 - **Bulles : le gros lot du canard.** Quand la grosse bulle au canard éclate (10e tape), elle prend son élan (le lagon ralentit), éclate, et une onde arc-en-ciel fait exploser toutes les bulles de l'écran une à une ; chacune laisse ses perles dorées (5 pour une bulle étoile), qui volent une par une jusqu'au score, qui monte à chaque perle, avec un compteur « +N » et le nombre de bulles, puis une gerbe dorée sur le score. Chaque bulle ne compte qu'une fois.
 - **Correction : sur l'écran « CHAMPION! », le canard ne passe plus derrière le titre** (portrait et paysage).
