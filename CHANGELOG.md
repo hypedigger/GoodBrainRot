@@ -1,5 +1,8 @@
 # Nouveautés — GoodBrainRot
 
+## 4.58 — 2026-12-20
+- **Vroum : acclamations du présentateur en anglais, italien et espagnol**, avec l'accent du pays (même voix que le présentateur français et russe) : « Great! / Awesome! / Well done! », « Grande! / Fantastico! / Bravo! », « ¡Genial! / ¡Increíble! / ¡Bravo! ».
+
 ## 4.57 — 2026-12-20
 - **Turbo Glisse : on peut maintenant tourner normalement.** Nouveau mode de commandes, activé par défaut : appuyer à gauche ou à droite fait virer le bateau (il penche, sans sauter, la jauge ne se remplit pas) ; une double tape en gardant le doigt appuyé déclenche le saut et la glisse, qui remplit la jauge de turbo. L'ancien mode « Glisse seule » reste disponible dans les réglages pour comparer, avec deux nouveaux curseurs (vitesse de virage, délai de la double tape), mémorisés.
 
