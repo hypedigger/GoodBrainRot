@@ -21,6 +21,9 @@
     <string name="boat_minimap">Minimappa</string>
     <string name="boat_starfish_count">Stelle marine: %1$d su %2$d</string>
     <string name="boat_minimap_desc">Mappa del circuito</string>
+    <string name="boat_controls">Comandi</string>
+    <string name="boat_controls_turn">Sterzo + doppio tocco per derapare</string>
+    <string name="boat_controls_drift">Solo derapata</string>
     <string name="activity_stars">Pioggia di stelle</string>
     <string name="activity_shmup">Crimson Sky</string>
     <string name="activity_vroum">Vroum Vrouuuuuuum</string>

@@ -117,6 +117,7 @@ fun BoatScreen(onBack: () -> Unit) {
     // le lagon (tracé, relief, géométrie) se prépare hors du fil principal : l'écran s'ouvre tout de suite
     var world by remember { mutableStateOf<BoatWorld?>(null) }
     LaunchedEffect(Unit) {
+        BoatTuning.loadControls()
         world = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) { BoatTrack.ensure(); BoatRenderer.prewarm(); BoatWorld() }
     }
     val w = world
@@ -139,13 +140,13 @@ private fun BoatGame(world: BoatWorld, onBack: () -> Unit) {
     // la vue GL et les sons suivent le cycle de vie : rien ne tourne en arrière-plan
     DisposableEffect(glView) {
         BoatSound.start()
-        onDispose { glView.onPause(); BoatSound.stop(); world.input = 0 }
+        onDispose { glView.onPause(); BoatSound.stop(); world.input = 0; world.inputDrift = false }
     }
     val lifecycleOwner = androidx.compose.ui.platform.LocalLifecycleOwner.current
     DisposableEffect(lifecycleOwner, glView) {
         val obs = androidx.lifecycle.LifecycleEventObserver { _, e ->
             when (e) {
-                androidx.lifecycle.Lifecycle.Event.ON_PAUSE -> { glView.onPause(); BoatSound.stop(); world.input = 0 }
+                androidx.lifecycle.Lifecycle.Event.ON_PAUSE -> { glView.onPause(); BoatSound.stop(); world.input = 0; world.inputDrift = false }
                 androidx.lifecycle.Lifecycle.Event.ON_RESUME -> { glView.onResume(); BoatSound.start() }
                 else -> {}
             }
@@ -220,23 +221,34 @@ private fun BoatGame(world: BoatWorld, onBack: () -> Unit) {
 
         Box(
             modifier = Modifier.fillMaxSize().pointerInput(freeW, panelX, panelY) {
-                // moitié gauche / moitié droite de la zone libre ; le dernier doigt posé commande
+                // moitié gauche / moitié droite de la zone libre ; le dernier doigt posé commande.
+                // Double tape : un nouvel appui sur un côté moins de [BoatTuning.dtapWin] après le dernier lever de doigt
+                // de ce même côté (qu'il ait été bref ou un long virage) — ce doigt-là demande la glissade.
                 awaitPointerEventScope {
-                    val ids = LongArray(10); val sides = IntArray(10); var n = 0
+                    val ids = LongArray(10); val sides = IntArray(10); val drifts = BooleanArray(10); var n = 0
+                    val lastUp = LongArray(2) { Long.MIN_VALUE / 2 }      // [0] gauche, [1] droite (ms, horloge des évènements)
                     while (true) {
                         val e = awaitPointerEvent()
-                        // (doigts disparus sans « lever » : retour d'arrière-plan, geste système)
+                        val now = if (e.changes.isEmpty()) android.os.SystemClock.uptimeMillis() else e.changes[0].uptimeMillis
+                        // (doigts levés, ou disparus sans « lever » : retour d'arrière-plan, geste système)
                         var k = 0
                         while (k < n) {
                             val id = ids[k]
                             val still = e.changes.any { it.id.value == id && it.pressed }
-                            if (!still) { for (j in k until n - 1) { ids[j] = ids[j + 1]; sides[j] = sides[j + 1] }; n-- } else k++
+                            if (!still) {
+                                lastUp[if (sides[k] < 0) 0 else 1] = now
+                                for (j in k until n - 1) { ids[j] = ids[j + 1]; sides[j] = sides[j + 1]; drifts[j] = drifts[j + 1] }; n--
+                            } else k++
                         }
                         for (c in e.changes) {
                             if (c.changedToDown() && !c.isConsumed && n < 10 && c.position.x < panelX && c.position.y < panelY) {
-                                ids[n] = c.id.value; sides[n] = if (c.position.x < freeW / 2f) -1 else 1; n++
+                                val side = if (c.position.x < freeW / 2f) -1 else 1
+                                ids[n] = c.id.value; sides[n] = side
+                                drifts[n] = c.uptimeMillis - lastUp[if (side < 0) 0 else 1] <= (BoatTuning.dtapWin * 1000f).toLong()
+                                n++
                             }
                         }
+                        world.inputDrift = n > 0 && drifts[n - 1]
                         world.input = if (n == 0) 0 else sides[n - 1]
                     }
                 }
@@ -542,7 +554,7 @@ private fun TuningPanel(modifier: Modifier, info: String, onClose: () -> Unit, o
                         colors = SwitchDefaults.colors(checkedTrackColor = Color(0xFF2EC4B6), checkedThumbColor = white)
                     )
                     Spacer(Modifier.weight(1f))
-                    Chip(BoatDemoText.RESTART, false, Modifier.width(132.dp), onRestart)
+                    Chip(BoatDemoText.RESTART, false, Modifier.width(132.dp), onClick = onRestart)
                 }
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                     Text(stringResource(R.string.boat_minimap), color = white, fontFamily = BoatFont, fontSize = 13.sp, maxLines = 1)
@@ -551,6 +563,18 @@ private fun TuningPanel(modifier: Modifier, info: String, onClose: () -> Unit, o
                         checked = com.goodbrainrot.app.Settings.boatMinimap.value, onCheckedChange = { com.goodbrainrot.app.Settings.setBoatMinimap(it) },
                         colors = SwitchDefaults.colors(checkedTrackColor = Color(0xFF2EC4B6), checkedThumbColor = white)
                     )
+                }
+                // commandes : glisse seule (ancien mode) ou virage normal + double tape pour déraper (défaut)
+                Text(stringResource(R.string.boat_controls), color = white, fontFamily = BoatFont, fontSize = 13.sp, maxLines = 1, modifier = Modifier.padding(top = 4.dp))
+                // (même hauteur pour les deux choix, même si un libellé passe sur deux lignes)
+                Row(Modifier.fillMaxWidth().height(androidx.compose.foundation.layout.IntrinsicSize.Min).padding(top = 4.dp, bottom = 2.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    val driftOnly = com.goodbrainrot.app.Settings.boatDriftOnly.value
+                    Chip(stringResource(R.string.boat_controls_turn), !driftOnly, Modifier.weight(1f).fillMaxHeight(), lines = 2) {
+                        BoatTuning.driftOnly = false; com.goodbrainrot.app.Settings.setBoatDriftOnly(false)
+                    }
+                    Chip(stringResource(R.string.boat_controls_drift), driftOnly, Modifier.weight(1f).fillMaxHeight(), lines = 2) {
+                        BoatTuning.driftOnly = true; com.goodbrainrot.app.Settings.setBoatDriftOnly(true)
+                    }
                 }
                 for (s in BoatTuning.SLIDERS) {
                     val v = rev.let { s.get() }
@@ -630,13 +654,14 @@ private fun valueText(v: Float, s: BoatTuning.Slider): String {
 }
 
 @Composable
-private fun Chip(text: String, selected: Boolean, modifier: Modifier, onClick: () -> Unit) {
+private fun Chip(text: String, selected: Boolean, modifier: Modifier, lines: Int = 1, onClick: () -> Unit) {
     val shape = RoundedCornerShape(50)
     Box(
         modifier.clip(shape).background(if (selected) Color(0xFF2EC4B6) else Color(0x29FFFFFF))
             .border(1.dp, if (selected) Color.White else Color(0x66FFFFFF), shape).clickableNoRipple(onClick).padding(vertical = 8.dp, horizontal = 6.dp),
         contentAlignment = Alignment.Center
     ) {
-        Text(text, color = Color.White, fontFamily = BoatFont, fontWeight = FontWeight.Bold, fontSize = 13.sp, maxLines = 1)
+        Text(text, color = Color.White, fontFamily = BoatFont, fontWeight = FontWeight.Bold, fontSize = 13.sp, maxLines = lines,
+            textAlign = androidx.compose.ui.text.style.TextAlign.Center, lineHeight = 15.sp)
     }
 }
