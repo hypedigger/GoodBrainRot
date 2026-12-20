@@ -8,7 +8,7 @@ Instruments, picture quizzes, mini-games and drawing, wrapped in a colorful hub 
 
 ## Activities
 
-- 🎵 **Music** — piano (candy-coloured keyboard with a toy-piano sound or classic keyboard with a real piano, each with its own rows, keys and sound), xylophone (toy bars or wooden bars, one tap to switch), guitar (eight hand-drawn instruments — folk, pop, blues, rock, metal, psychedelic, ukulele, bass — with vibrating strings), and two MPC-style pads (hip-hop / electro, Sonic Pi CC0 drum kits), all playable by tiny fingers; outside baby mode a gear on each instrument opens its settings right on the screen.
+- 🎵 **Music** — piano (candy-coloured keyboard with a toy-piano sound or classic keyboard with a real piano, each with its own rows, keys and sound), xylophone (toy bars or wooden bars, one tap to switch), guitar (eight hand-drawn instruments — folk, pop, blues, rock, metal, psychedelic, ukulele, bass — with vibrating strings), and two MPC-style pads (hip-hop in C minor / electro in A minor, 24 pads each: drums, tuned 808 or synth bass, piano or synth chords, scratches, vocal shots and effects — CC0 samples plus original synthesis), all playable by tiny fingers; outside baby mode a gear on each instrument opens its settings right on the screen.
 - 🖼️ **Recognize** — guess the animal (~230 of them), vehicle, dinosaur or flower (50 garden and countryside flowers) from a photo, plus 24 hand-drawn flags, 18 jobs, and listening quizzes (which animal cries, which instrument is playing); names in FR/EN/IT/ES/RU checked by hand and ordered from the most familiar to the most exotic, photos from Wikipedia/Commons (fully credited in [`CREDITS-ASSETS.md`](CREDITS-ASSETS.md)).
 - 🔤 **Guess** — letters, numbers, colors, shapes, counting.
 - 👂 **Listen** — tap a photo of an animal or a vehicle to hear it (a switch on the screen says the name after the sound, or not). Every quiz has a spaced-repetition review mode.
@@ -33,7 +33,7 @@ Optional content scripts (PowerShell):
 - `scripts/fetch_content.ps1` — fetch Wikidata names and Wikipedia images for new entries.
 - `scripts/curate_animals.py`, `scripts/curate_vehicles_dinos.py` — the hand-checked names and display order (run after a fetch; they overwrite Wikidata labels).
 - `scripts/normalize_sounds.py` — bring every animal and vehicle sound to the same loudness, with clean fades (needs ffmpeg, path given in the `FFMPEG` environment variable).
-- `scripts/fetch_samples.ps1` — download the CC0 MPC drum samples.
+- `scripts/build_mpc_kits.py` — rebuild the two MPC kits (downloads the CC0 sources, synthesizes the tuned pads, balances and encodes them).
 - `tools/content-admin/serve.ps1` — local web admin to spot missing images/translations.
 - `scripts/smoke_test.ps1` — installs the debug APK on an emulator/device, opens every hub and every activity, and fails if anything crashed.
 

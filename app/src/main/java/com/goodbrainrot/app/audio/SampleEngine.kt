@@ -103,10 +103,13 @@ object SampleEngine {
         scanned.add(folder)
         val files = try { context.assets.list(folder) ?: emptyArray() } catch (_: Exception) { emptyArray() }
         var count = 0
-        for (f in files) {
+        // Un seul fichier par nom, dans l'ordre de préférence de [exts] : un vieux kick.wav resté
+        // dans une copie de travail ne doit pas remplacer le kick.ogg du kit.
+        val sorted = files.filter { it.substringAfterLast('.', "").lowercase() in exts }
+            .sortedBy { exts.indexOf(it.substringAfterLast('.').lowercase()) }
+        for (f in sorted) {
             val name = f.substringBeforeLast('.')
-            val ext = f.substringAfterLast('.', "")
-            if (ext.lowercase() !in exts) continue
+            if (ids.containsKey("$folder/$name")) continue
             val id = SamplePool.load(context, "$folder/$f")
             if (id >= 0) { ids["$folder/$name"] = id; count++ }
         }

@@ -1113,40 +1113,6 @@ object SoundEngine {
         }
     }
 
-    /** Bruit de prout synthétisé, varié selon [variant] (0..N). */
-    fun playFart(variant: Int) {
-        scope.launch {
-            val n = SAMPLE_RATE * 600 / 1000
-            val pcm = cached("fart$variant") {
-                val data = ShortArray(n)
-                val rnd = java.util.Random(variant * 97L + 13)
-                val baseHz = 70.0 + variant * 18.0
-                val wobbleHz = 7.0 + variant * 2.5
-                val wobbleDepth = 0.35 + (variant % 3) * 0.12
-                var phase = 0.0
-                for (i in 0 until n) {
-                    val t = i.toDouble() / SAMPLE_RATE
-                    val prog = i.toDouble() / n
-                    // pitch qui retombe + vibrato (le « flap »)
-                    val f = baseHz * (1.0 - 0.4 * prog) * (1.0 + wobbleDepth * sin(2 * PI * wobbleHz * t))
-                    phase += 2 * PI * f / SAMPLE_RATE
-                    // onde « buzz » riche en harmoniques + un peu de souffle
-                    var s = sin(phase)
-                    s += 0.5 * sin(phase * 2)
-                    s += 0.3 * sin(phase * 3)
-                    s = kotlin.math.tanh(s * 1.8) // saturation = côté graveleux
-                    s += (rnd.nextDouble() * 2 - 1) * 0.08
-                    val env = min(1.0, t / 0.02) * (1.0 - prog * 0.2)
-                    data[i] = (s * env * 0.55 * Short.MAX_VALUE).toInt().coerceIn(-32767, 32767).toShort()
-                }
-                data
-            }
-            play(pcm, 600, 1f)
-        }
-    }
-
-    const val FART_VARIANTS = 6
-
     // ------------------------------------------------------------------
     // Guitare (synthèse Karplus-Strong : corde pincée)
     // ------------------------------------------------------------------

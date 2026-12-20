@@ -19,6 +19,9 @@
   au latin et au cyrillique).
 - **Sons du piano, victoire, erreur** : synthétisés programmatiquement par
   l'application (`SoundEngine`), aucun fichier audio tiers.
+- **Sons de l'easter egg « BrainRot »** (couinements du cerveau, transformation zombie, prouts) :
+  enregistrements libres **CC0** de Freesound et OpenGameArt, découpés et normalisés
+  (`res/raw/sfx_br_*.ogg`) — détail fichier par fichier dans `CREDITS-ASSETS.md`.
 - **Voix** : synthèse vocale Android (moteur TTS de l'appareil).
 - **Emojis** : police emoji système Android (fallback des images d'animaux).
 
@@ -30,7 +33,8 @@
   `scripts/fetch_content.ps1`.
 - **Silhouettes de dinosaures** : vector drawables originaux créés pour ce projet
   (repli hors-ligne quand la photo n'est pas téléchargée).
-- **Samples MPC** : kit de batterie Sonic Pi (CC0), via `scripts/fetch_samples.ps1`.
+- **Samples MPC** (2 kits de 24 pads) : sons CC0 (Freesound, Sonic Pi, VCSL) et synthèse maison,
+  fabriqués par `scripts/build_mpc_kits.py` ; détail pad par pad dans `CREDITS-ASSETS.md`.
 
 ## Photos et cris d'animaux (optionnels)
 Téléchargés par `scripts/download_assets.ps1` depuis Wikipédia / Wikimedia

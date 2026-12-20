@@ -37,9 +37,10 @@ app/src/main/assets/sounds/horse.ogg
 app/src/main/assets/sounds/sheep.ogg
 app/src/main/assets/sounds/rooster.ogg
 
-# kits de batterie : provenance mixte -> non redistribues ; scripts/fetch_samples.ps1
-# retelecharge les samples Sonic Pi (CC0), sinon l'app synthetise les sons
-app/src/main/assets/kits/
+# kits MPC : les .ogg sont versionnes (CC0 + synthese, scripts/build_mpc_kits.py) ;
+# les anciens .wav/.flac locaux de provenance mixte (Dirt-Samples) restent hors depot
+app/src/main/assets/kits/**/*.wav
+app/src/main/assets/kits/**/*.flac
 
 # cle de signature locale (hors depot)
 /GoodBrainRot-keys/

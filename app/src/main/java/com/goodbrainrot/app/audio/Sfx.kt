@@ -20,6 +20,15 @@ object Sfx {
 
     // Clés logiques → ressource res/raw.
     private val RES = mapOf(
+        // Easter egg BrainRot (accueil) : enregistrements libres CC0 (Freesound / OpenGameArt), voir BrainRotSfx.
+        // En tête de liste : le SoundPool charge dans l'ordre et l'accueil est le premier écran.
+        "br_squeeze" to R.raw.sfx_br_squeeze,
+        "br_zombify" to R.raw.sfx_br_zombify,
+        "br_fart01" to R.raw.sfx_br_fart01, "br_fart02" to R.raw.sfx_br_fart02, "br_fart03" to R.raw.sfx_br_fart03,
+        "br_fart04" to R.raw.sfx_br_fart04, "br_fart05" to R.raw.sfx_br_fart05, "br_fart06" to R.raw.sfx_br_fart06,
+        "br_fart07" to R.raw.sfx_br_fart07, "br_fart08" to R.raw.sfx_br_fart08, "br_fart09" to R.raw.sfx_br_fart09,
+        "br_fart10" to R.raw.sfx_br_fart10, "br_fart11" to R.raw.sfx_br_fart11, "br_fart12" to R.raw.sfx_br_fart12,
+        "br_fart_super" to R.raw.sfx_br_fart_super,
         "shoot" to R.raw.sfx_shoot,
         "explosion" to R.raw.sfx_explosion,
         "explosion2" to R.raw.sfx_explosion2,
