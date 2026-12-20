@@ -222,6 +222,7 @@ internal fun WorkshopScreen(onBack: () -> Unit) {
             delay((FLY_DUR * 0.9f * 1000f).toLong())
             for (k in 0 until 3) { Sfx.play("gz_coin", 0.55f, 0.95f + k * 0.14f); delay(80) }
             Sfx.play("gz_buy"); Haptics.tap(ctx)
+            delay(250); com.goodbrainrot.app.audio.GardenSfx.preview(t.id)
             delay(1500); if (fx.buyId == t.id) fx.buyId = -1
         }
     }
@@ -230,6 +231,7 @@ internal fun WorkshopScreen(onBack: () -> Unit) {
             Settings.setGardenActiveTool(t.id); selected = t.id
             fx.equipId = t.id; fx.equipT0 = fx.t.floatValue
             Sfx.play("gz_tick"); Haptics.tap(ctx)
+            com.goodbrainrot.app.audio.GardenSfx.preview(t.id)   // on entend l'outil pris en main
         }
     }
     val select: (GTool) -> Unit = { t -> if (selected != t.id) { selected = t.id; Sfx.play("gz_tick", 0.6f, 1.15f) } }

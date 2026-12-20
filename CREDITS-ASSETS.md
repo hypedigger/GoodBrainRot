@@ -369,12 +369,45 @@ All bundled images were resolved.
 - Animal sounds (cat, cow, goat, hen, horse, sheep): recordings from LaSonotheque.fr (Joseph Sardin, free to use). Rooster: personal recording.
 - Vehicle sounds: see the "Vehicle sounds" table below.
 - Vroum sound effects (engine loop, turbo, impacts, jump/landing, horn, splash, countdown and GO, checkpoint fanfare, bonus chimes, roar): synthesized for the game by `scripts/make_vroum_sfx.py`, no third-party audio. The other Vroum samples (pick-ups, coin, star, laser shot, finish fanfare, game-over and victory jingles, applause, reversing beep, bear growl, boost loop) are unchanged third-party files covered by the other entries of this section.
-- Garden minigame sounds: "Chainsaw 10.ogg", "Birds singing in garden.ogg", "Breeze birds and geese.ogg" (public domain), "nail clipper" (Flame, not lame — CC0), all Wikimedia Commons; "WWS Hedgetrimmer.ogg" — Wikimedia Commons, **CC BY 4.0** (WWS).
+- Garden minigame ambience: "Birds singing in garden.ogg", "Breeze birds and geese.ogg" (public domain, Wikimedia Commons), mixed into the lo-fi music. Other garden sounds (rewards, errors, launches, splats) are synthesized by `scripts/make_garden_sfx.py`.
+- Garden tool sounds (`res/raw/sfx_gt_*.ogg`, plus `sfx_gz_swish*`, `sfx_gz_tchak*`, `sfx_gz_nuke*`): Freesound recordings, all **CC0**, cut, layered and processed by `scripts/make_garden_tool_sfx.py`; the garden lightsaber hum is original synthesis. See the "Garden tool sounds" table below.
 - Impact/interface sound effects: Kenney "Impact Sounds" and "Interface Sounds" packs (CC0, https://kenney.nl); "Car Sound Effects Pack (Low Quality)" (CC0, OpenGameArt).
 - MPC drum kits: CC0 sounds (Freesound, Sonic Pi, VCSL) and original synthesis — see the "MPC kits" table at the end of this file.
 - Instrument samples ("realistic sound" option): tonejs-instruments (github.com/nbrosowsky/tonejs-instruments); piano = Salamander Grand Piano — **CC BY 3.0** (Alexander Holm), attribution required; guitars (acoustic/electric/nylon), bass, xylophone from the same repository.
 - Minigame sprites, illustrations and textures: generated locally (Z-Image Turbo via ComfyUI). Music: MusicGen (local generation).
 - Missing assets fall back automatically in the app: emoji for images, text-to-speech for sounds.
+
+## Garden tool sounds (Freesound, CC0)
+
+| Freesound | Author | Title | Used for |
+|---|---|---|---|
+| [154445](https://freesound.org/s/154445/) | lucaslara | Nail Clippers_1-2.aif | nail clipper (`gt_clip`) |
+| [189676](https://freesound.org/s/189676/) | sangtao | cutting nail | nail clipper (`gt_clip`) |
+| [788314](https://freesound.org/s/788314/) | RealSquink | Scissors - Kitchen | kitchen scissors (`gt_scis`) |
+| [789033](https://freesound.org/s/789033/) | Sadiquecat | Pruning shears Opening and closing Multi-take | pruning shears (`gt_secat`, mini pruner `gt_mini_cut`) |
+| [527489](https://freesound.org/s/527489/) | LucasDuff | Teeth Snapping.mp3 | shark shears bite (`gt_shark`) |
+| [842171](https://freesound.org/s/842171/) | AardsReal | Basic Metal Clang Free | shark shears / titan axe metal ring (`gt_shark`, `gz_tchak`) |
+| [753925](https://freesound.org/s/753925/) | xkeril | Axe chopping wood | titan axe (`gt_axe`, `gz_tchak`) |
+| [767326](https://freesound.org/s/767326/) | Hano_van_Dalen | WOODImpt_Large Axe Chopping Small Log_HvD_OwSFX | titan axe TCHAK (`gz_tchak`) |
+| [706978](https://freesound.org/s/706978/) | JesterWhoo | Chopping a tree trunk with an Axe. OWI.wav | titan axe (`gt_axe`) |
+| [59992](https://freesound.org/s/59992/) | qubodup | Swosh Sword Swing | blade whooshes (`gz_swish`, `gt_axe_swing`, `gt_saber_swing`) |
+| [367182](https://freesound.org/s/367182/) | GaussTheWizard | swing.mp3 | blade whooshes (`gz_swish`, `gt_axe_swing`, `gt_saber_swing`) |
+| [658323](https://freesound.org/s/658323/) | Tom_Kaszuba | Electric Beard Trimmer. | mustache trimmer motor (`gt_mous_*`) |
+| [383446](https://freesound.org/s/383446/) | deleted_user_7146007 | Cordless Drill Drilling Wood | battery mini pruner motor (`gt_mini_*`) |
+| [537754](https://freesound.org/s/537754/) | Tim_Verberne | Hedge Trimmer 01.wav | hedge shears and shark shears (`gt_shears`, `gt_shark`) |
+| [654598](https://freesound.org/s/654598/) | frenkfurth | Hedge Trimmers 001 | hedge trimmer motor loop (`gt_hedge_loop`) |
+| [202767](https://freesound.org/s/202767/) | alimcl24 | Hedgetrimmer.aiff | hedge trimmer cutting (`gt_hedge_cut`) |
+| [431741](https://freesound.org/s/431741/) | Stefan021 | Chainsaw - Start Cut and Idle.wav | chainsaw loop (`gt_saw_loop`, `gt_nuke_loop`) |
+| [402752](https://freesound.org/s/402752/) | Philadelphus | chainsaw_revving.flac | chainsaw revs (`gt_saw_rev`, `gt_nuke_rev`, `gz_nuke`) |
+| [185579](https://freesound.org/s/185579/) | lonemonk | Chainsaw Cutting.wav | chainsaw cutting (`gt_saw_cut`, `gt_nuke_cut`) |
+| [592573](https://freesound.org/s/592573/) | magnuswaker | Laser Charge Up (Stronger) | nuclear chainsaw charge (`gt_nuke_rev`, `gz_nuke`) |
+| [189630](https://freesound.org/s/189630/) | elliott.klein | Spark | lightsaber ignition spark (`gt_saber_on`) |
+| [396470](https://freesound.org/s/396470/) | kev_durr | Electric Sparks.wav | sparks / zaps (`gt_saber_cut`, `gt_nuke_cut`, `gz_nuke`) |
+| [452570](https://freesound.org/s/452570/) | kyles | branch breaking forest twig snap crunch.wav | twig snaps (`gt_leaf`) |
+| [452109](https://freesound.org/s/452109/) | kyles | branch break snap crunch nice.wav | twig snaps (`gt_leaf`, `gt_secat`) |
+| [251464](https://freesound.org/s/251464/) | martian | twig snap classic.wav | twig snaps (`gt_leaf`) |
+| [327894](https://freesound.org/s/327894/) | Kreastricon62 | Bush Cut.wav | foliage rustle (`gt_leaf`) |
+| [538152](https://freesound.org/s/538152/) | Fupicat | Game Rustle Leaves | foliage rustle (`gt_leaf`) |
 
 ## Flags (196 countries)
 
@@ -433,6 +466,26 @@ cross-faded into seamless loops; some effects are layered from two sources.
 | `sfx_bt_bubble.ogg` (pop) | [Pop sounds](https://opengameart.org/content/pop-sounds) (`pop5.ogg`) | cogitollc | CC0 |
 | `sfx_bt_bubble.ogg` (glass) | [Interface Sounds](https://kenney.nl/assets/interface-sounds) (`glass_002.ogg`) | Kenney | CC0 |
 | `sfx_bt_start.ogg` (race start) | [airhorn-short.wav](https://freesound.org/people/guitarguy1985/sounds/68999/) | guitarguy1985 | CC0 |
+
+## Menu floating objects sounds (CC0 + original synthesis)
+
+Tap sounds of the little objects floating in the menus (`res/raw/sfx_mn_*.ogg`, built by `scripts/make_menu_sfx.py`):
+one palette per menu theme. All third-party sources are CC0 (public domain dedication; credited anyway); trimmed,
+lightly reverberated (synthetic impulse response), loudness-matched, mono Ogg Vorbis.
+
+| Local file | Source | Author | License |
+|---|---|---|---|
+| `sfx_mn_home_1..3.ogg` (balloons) | [mouth pop.wav](https://freesound.org/people/Reitanna/sounds/323741/), [mouth pop5.wav](https://freesound.org/people/Reitanna/sounds/323743/), [mouth pop6.wav](https://freesound.org/people/Reitanna/sounds/323742/) | Reitanna | CC0 |
+| `sfx_mn_home_4.ogg` (balloons) | [Mouth pop](https://freesound.org/people/fleurescence/sounds/573153/) | fleurescence | CC0 |
+| `sfx_mn_music_1..7.ogg` (notes) | Vibraphone, soft mallets — [VCSL](https://github.com/sgossner/VCSL) | Versilian Studios | CC0 |
+| `sfx_mn_recog_*.ogg` (butterflies) | Bell Tree, individual hits — [VCSL](https://github.com/sgossner/VCSL); wing flutter synthesized | Versilian Studios | CC0 |
+| `sfx_mn_devine_*.ogg` (blocks) | Woodblock + Xylophone, soft mallets — [VCSL](https://github.com/sgossner/VCSL) | Versilian Studios | CC0 |
+| `sfx_mn_listen_1..2.ogg` (birds) | [Super Cute Bird Tweets - Short Chirp SFX](https://freesound.org/people/LilMati/sounds/714572/) | LilMati | CC0 |
+| `sfx_mn_listen_3..4.ogg` (birds) | [CanaryArtie-2.wav](https://freesound.org/people/ReadeOnly/sounds/85402/) | ReadeOnly | CC0 |
+| `sfx_mn_games_*.ogg` (stars) | Original synthesis (soft 8-bit twinkle) | — | repository licence |
+| `sfx_mn_create_*.ogg` (crayons) | `drop_002/003/004.ogg` from [Kenney Interface Sounds](https://kenney.nl/assets/interface-sounds) | Kenney | CC0 |
+| `sfx_mn_boom_*.ogg` (explosion, all themes) | [Balloon Pop / Christmas cracker / Confetti Cannon](https://freesound.org/people/Breviceps/sounds/458398/) + synthesized low "whoomp", layered with the theme's own sounds above | Breviceps | CC0 |
+| `sfx_mn_boom_home.ogg`, `sfx_mn_boom_games.ogg` (glitter) | Glockenspiel, soft — [VCSL](https://github.com/sgossner/VCSL) | Versilian Studios | CC0 |
 
 ## Vehicle sounds (Wikimedia Commons)
 

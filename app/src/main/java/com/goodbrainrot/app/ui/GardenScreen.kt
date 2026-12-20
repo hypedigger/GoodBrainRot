@@ -149,31 +149,65 @@ fun GardenScreen(onBack: () -> Unit) {
 
     LaunchedEffect(game) {
         val g = game ?: return@LaunchedEffect
+        val ts = GardenSfx.forTool(g.tool.id)
+        val viewW = ctx.resources.displayMetrics.widthPixels.toFloat().coerceAtLeast(1f)
         var motor = 0
+        var fading = 0; var fadeT = 0f          // moteur qui s'éteint (doigt levé) : fondu court au lieu d'une coupure sèche
+        var motorOffT = 10f                     // depuis combien de temps le moteur est arrêté
+        var lastNs = 0L
+        var lx = -1f; var ly = -1f; var speed = 0f; var load = 0f; var swingCd = 0f
+        val frameEv = ArrayList<String>()
         var rewarded = false
         try {
             while (true) {
-                withFrameNanos { }
+                val now = withFrameNanos { it }
+                val dt = if (lastNs == 0L) 0.016f else ((now - lastNs) / 1e9f).coerceIn(0f, 0.1f)
+                lastNs = now
                 // shader refusé par le pilote : rien ne serait dessiné et la partie ne démarrerait jamais -> retour au menu
                 if (renderer?.failed == true) { phase = GPhase.MENU; break }
-                // moteur des outils électriques : boucle tant que le doigt est posé
-                if (g.tool.electric) {
-                    if (g.fingerDown && motor == 0) motor = GardenSfx.motor(g.tool.tier >= 4, 0.9f + g.tool.tier * 0.05f)
-                    if (!g.fingerDown && motor != 0) { Sfx.stopStream(motor); motor = 0 }
+                // vitesse du doigt (largeurs d'écran par seconde, lissée) : elle fait monter le moteur et déclenche les élans
+                val fx = g.fingerX; val fy = g.fingerY
+                val inst = if (g.fingerDown && fx >= 0f && lx >= 0f && dt > 0f) kotlin.math.hypot(fx - lx, fy - ly) / viewW / dt else 0f
+                if (g.fingerDown && fx >= 0f) { lx = fx; ly = fy } else { lx = -1f; ly = -1f }
+                speed += (inst.coerceAtMost(6f) - speed) * (dt * 12f).coerceAtMost(1f)
+                load = (load - dt * 4f).coerceAtLeast(0f)
+                swingCd -= dt
+                // élan d'un geste rapide (hache du titan, sabre laser) : un souffle par élan
+                val swing = ts.swing
+                if (swing != null && g.fingerDown && !g.over && speed > 1.4f && swingCd <= 0f) { swing.play(ts.swingVol, 0.92f, 1.08f); swingCd = 0.4f }
+                if (!g.fingerDown) swingCd = minOf(swingCd, 0.05f)
+                // moteur des outils électriques : boucle tant que le doigt est posé, qui suit la vitesse du geste
+                val wantMotor = ts.loop != null && g.fingerDown && !g.over
+                if (wantMotor && motor == 0) {
+                    if (fading != 0) { Sfx.stopStream(fading); fading = 0 }
+                    motor = GardenSfx.startMotor(ts)
+                    // accent de démarrage seulement après une vraie pause (pas à chaque geste d'une rafale)
+                    if (motor != 0 && motorOffT > 0.8f) ts.start?.play(ts.startVol, 0.96f, 1.04f)
                 }
-                while (true) {
-                    val e = g.events.poll() ?: break
+                motorOffT = if (motor != 0) 0f else motorOffT + dt
+                if (motor != 0) {
+                    if (wantMotor) GardenSfx.driveMotor(ts, motor, speed, load)
+                    else { fading = motor; fadeT = 0f; motor = 0 }
+                }
+                if (fading != 0) {
+                    fadeT += dt
+                    val k = 1f - fadeT / 0.14f
+                    if (k <= 0f) { Sfx.stopStream(fading); fading = 0 }
+                    else { Sfx.setStreamVolume(fading, ts.loopVol * k * k); Sfx.setStreamRate(fading, 0.8f + 0.2f * k) }
+                }
+                // évènements de l'image : relevés d'abord (la hache joue son « TCHAK » à la place de sa coupe du même instant)
+                frameEv.clear()
+                while (true) frameEv.add(g.events.poll() ?: break)
+                val tchakNow = "tchak" in frameEv
+                for (e in frameEv) {
                     when (e) {
                         // Tous les sons du jardin ont leurs variantes (GardenSfx) : jamais deux fois le même fichier de suite.
-                        "swish" -> if (!g.tool.electric) GardenSfx.SWISH.play(0.6f, 0.93f, 1.1f)
+                        "swish" -> if (!g.tool.electric && ts.swing == null) GardenSfx.SWISH.play(0.6f, 0.93f, 1.1f)
                         "launch" -> GardenSfx.LAUNCH.play(0.55f, 0.9f, 1.12f)
                         "cut" -> {
-                            // outil électrique : grésillement ; Tranche : bois vert et feuilles ; Rush / Topiaire : cisaille
-                            when {
-                                g.tool.electric -> GardenSfx.ZAP.play(0.7f, 0.95f, 1.1f)
-                                g.mode == GMode.SLICE -> GardenSfx.CHOP.play(0.95f, 0.94f, 1.08f)
-                                else -> GardenSfx.SNIP.play(0.8f, 0.94f, 1.08f)
-                            }
+                            // le son de l'outil équipé + brindille et feuilles ; la lame qui mord fait peiner le moteur
+                            if (!tchakNow) GardenSfx.cut(ts)
+                            load = 1f
                             Haptics.tap(ctx)
                         }
                         "bamboo" -> { GardenSfx.BAMBOO.play(0.9f, 0.98f, 1.02f); Haptics.tap(ctx) }   // (accordé : hauteur à peine variée)
@@ -196,7 +230,7 @@ fun GardenScreen(onBack: () -> Unit) {
                         "tchak" -> { GardenSfx.TCHAK.play(1f, 0.97f, 1.04f); Haptics.tap(ctx) }
                         "nuke" -> { GardenSfx.NUKE.play(1f); Haptics.tap(ctx) }
                         "splat" -> { GardenSfx.SPLAT.play(0.9f, 0.94f, 1.08f); Haptics.tap(ctx) }
-                        "gold" -> { GardenSfx.GOLD.play(1f); GardenSfx.SNIP.play(0.5f, 1.05f, 1.12f); Haptics.tap(ctx) }
+                        "gold" -> { GardenSfx.GOLD.play(1f); GardenSfx.cut(ts, 0.6f); load = 1f; Haptics.tap(ctx) }
                         "watered" -> { GardenSfx.WATERED.play(0.95f); Haptics.tap(ctx) }
                     }
                 }
@@ -224,7 +258,7 @@ fun GardenScreen(onBack: () -> Unit) {
                 if (rewarded && phase == GPhase.PLAY && g.overT >= (when (g.mode) { GMode.RUSH -> 2.1f; GMode.ZEN -> 2.2f; else -> 2.4f })) { phase = GPhase.RESULT; break }
                 if (phase != GPhase.PLAY) break
             }
-        } finally { Sfx.stopStream(motor) }
+        } finally { Sfx.stopStream(motor); Sfx.stopStream(fading) }
     }
 
     Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color(0xFFCDEBC7), Color(0xFF8CC7A1))))) {

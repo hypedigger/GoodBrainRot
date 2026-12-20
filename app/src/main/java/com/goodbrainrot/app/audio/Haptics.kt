@@ -50,6 +50,12 @@ object Haptics {
     fun medium() = buzz(35, 160)
     fun heavy() = buzz(75, 255)
 
+    /** Tape sur un objet flottant des menus : petit tic, un peu plus appuyé à mesure que l'objet se charge ([level] 0..1). */
+    fun tap(level: Float) = buzz((10 + 14 * level).toLong(), (50 + 150 * level).toInt())
+
+    /** Explosion d'un objet flottant : gros coup suivi de deux répliques qui s'éteignent. */
+    fun boom() = pattern(longArrayOf(0, 70, 45, 55, 60, 35), intArrayOf(0, 255, 0, 170, 0, 90))
+
     /** Perte d'une vie : DEUX coups nets rapprochés (distinct des autres vibrations). */
     fun hit() = pattern(longArrayOf(0, 45, 55, 90), intArrayOf(0, 255, 0, 255))
 }

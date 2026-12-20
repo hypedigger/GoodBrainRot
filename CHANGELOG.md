@@ -1,5 +1,10 @@
 # Nouveautés — GoodBrainRot
 
+## 4.66 — 2026-12-20
+- **Menus : un son propre à chaque menu** pour les petits objets flottants qu'on touche (ballons, notes de vibraphone, papillons, cubes en bois, oiseaux, étoiles, crayons), à la place du « pop » unique.
+- **Menus : explosion au bout de 20 tapes** sur un même objet flottant : gros feu d'artifice de particules, onde de choc, vibration et son qui monte à chaque tape.
+- **Jardinier Zen : de vrais sons pour chaque outil** (enregistrements libres) : petits clics du coupe-ongles, ciseaux, sécateur, cisailles, hache, moteurs de la tondeuse, du taille-haie et des tronçonneuses qui suivent le geste, bourdonnement du sabre laser ; dans l'atelier, on entend l'outil qu'on prend en main.
+
 ## 4.65 — 2026-12-20
 - **Turbo Glisse : nouveaux sons**, de vrais enregistrements libres (CC0) choisis à l'écoute à la place des sons synthétiques : moteur hors-bord dont le régime suit la vitesse, vague d'étrave pendant les glissades, saut et éclaboussure, montée de niveau de glisse, turbo, choc sur bouée, étoile de mer, bulle turbo, tour bouclé, meilleur tour, et une corne au départ.
 

@@ -4,7 +4,9 @@ Jardinier Zen — bruitages des trois modes (Tranche, Rush, Topiaire), avec leur
 
 Tout est synthétisé ici (numpy / scipy), sans aucun échantillon externe : claquements de bois (résonateurs
 excités par une impulsion de bruit), froissements de feuilles (grains de bruit), jus (bulles et gouttes),
-lames (souffle filtré qui balaie), lames de marimba / carillon / gong pour les récompenses et les fins de partie.
+lames de marimba / carillon / gong pour les récompenses et les fins de partie.
+Les sons des OUTILS (coupes, moteurs, élans, « TCHAK » de la hache, laser nucléaire, souffle de lame gz_swish) viennent
+d'enregistrements réels : scripts/make_garden_tool_sfx.py (qui réutilise les briques de mesure et de mixage d'ici).
 Chaque son existe en plusieurs VARIANTES (graine, hauteur, durée différentes) : le jeu en tire une au hasard,
 jamais deux fois la même de suite (voir audio/GardenSfx.kt).
 
@@ -346,21 +348,7 @@ def finish(x, target, fade_out=0.03, fade_in=0.0005, loop=False):
     return x
 
 
-# ----------------------------------------------------------------------------- Tranche : gestes et coupes
-def swish(v):
-    """Lame qui fend l'air (début d'un geste de Tranche)."""
-    s = 1100 + v
-    sec, f0, fpk, f1, q = [(0.16, 800, 3800, 1500, 2.6), (0.20, 600, 3000, 1000, 2.3), (0.24, 1000, 4400, 1300, 2.9),
-                           (0.28, 500, 2600, 800, 2.1), (0.19, 1200, 5000, 2000, 3.2)][v]
-    out = Buf(sec + 0.02)
-    out.add(whoosh(sec, f0, fpk, f1, s, q, peak=0.42), 0.0, 1.0)
-    out.add(unit(highpass(noise(sec, s + 1), 5000, 4)) * hump(sec, 0.5, 1.6), 0.0, 0.22)      # air
-    if v in (0, 2, 4):                                                                          # fil de la lame
-        ring = sum(np.sin(2 * np.pi * f * tt(0.09)) for f in (5200.0 + 300 * v, 6900.0 + 200 * v))
-        out.add(ring * hump(0.09, 0.3, 1.0), sec * 0.35, 0.05)
-    return room(out.x, 0.18, 0.06, s)
-
-
+# ----------------------------------------------------------------------------- Tranche : lancers et coupes
 def launch(v):
     """Objet lancé depuis le bas de l'écran : petit « fwoup » grave et doux."""
     s = 1200 + v
@@ -371,22 +359,6 @@ def launch(v):
     return room(out.x, 0.15, 0.05, s)
 
 
-def chop(v):
-    """Tranche : branche feuillue coupée net — bois vert qui claque, feuilles qui suivent."""
-    s = 1300 + v
-    r = rng(s)
-    f = [0.92, 1.08, 0.84, 1.18, 1.0][v]
-    out = Buf(0.34)
-    d = r.uniform(0.93, 1.07, 4)
-    out.add(crack(s, (620 * f, 1380 * f, 2450 * f, 3900 * f, 830 * f * d[0], 1730 * f * d[1], 3100 * f * d[2], 510 * f * d[3]),
-                  (0.022, 0.016, 0.011, 0.008, 0.014, 0.011, 0.008, 0.018), (1.0, 0.8, 0.6, 0.35, 0.7, 0.6, 0.4, 0.6)), 0.0, 1.0)
-    out.add(band(noise(0.045, s + 6), 450, 5200) * pluck(0.045, 0.009), 0.0, 0.75)                 # fibres qui se déchirent
-    out.add(thump(250 * f, 125, 0.07, 0.018), 0.0, 0.5)
-    out.add(snap_click(s + 1), 0.0, 0.6)
-    if v % 2:                                                    # fibres qui lâchent un instant après
-        out.add(crack(s + 5, (900 * f, 2100 * f), (0.012, 0.007), (1.0, 0.6)), r.uniform(0.030, 0.050), 0.32)
-    out.add(rustle(0.26, s + 2, 2200, 8500, density=150 + 25 * v), 0.012, 0.5)
-    return room(drive(out.x, 2.0), 0.20, 0.09, s)
 
 
 def splat(v):
@@ -419,38 +391,8 @@ def bamboo(v):
     return room(out.x, 0.24, 0.10, s)
 
 
-def snip(v):
-    """Cisaille (Rush, Topiaire) : les lames glissent puis claquent, quelques feuilles tombent."""
-    s = 1600 + v
-    f = [1.0, 1.12, 0.9, 1.05][v]
-    g = 0.040 + 0.006 * v
-    out = Buf(0.32)
-    out.add(whoosh(g + 0.008, 3200, 6800 * f, 8200, s, q=1.6, peak=0.8), 0.0, 0.33)             # glissement des lames
-    out.add(crack(s + 1, (2900 * f, 4350 * f, 6200 * f, 1450 * f, 780 * f), (0.034, 0.027, 0.017, 0.016, 0.014), (0.8, 0.55, 0.35, 0.9, 0.6)), g, 1.0)
-    out.add(snap_click(s + 2, 0.004, 4000), g, 0.6)
-    out.add(thump(330, 180, 0.05, 0.014), g, 0.5)
-    out.add(rustle(0.22, s + 3, 2500, 9000, density=120 + 20 * v), g + 0.010, 0.42)
-    return room(drive(out.x, 1.8), 0.20, 0.08, s)
 
 
-def zap(v):
-    """Outil électrique : court grésillement d'arc puis la coupe."""
-    s = 1700 + v
-    r = rng(s)
-    sec = [0.12, 0.10, 0.14][v]
-    t = tt(sec)
-    f0 = [104.0, 118.0, 96.0][v]
-    buzz = saw(np.full(len(t), f0)) + 0.6 * saw(np.full(len(t), f0 * 2.01))
-    gate = np.repeat((r.random(len(t) // 160 + 1) > 0.3).astype(float), 160)[:len(t)]
-    gate = uniform_filter1d(gate, size=40)
-    arc = band(buzz, 350, 5200) * (0.35 + 0.65 * gate) * hump(sec, 0.25, 0.7)
-    spark = highpass((r.random(len(t)) > 0.985) * r.standard_normal(len(t)), 3000) * hump(sec, 0.3, 0.6)
-    out = Buf(sec + 0.22)
-    out.add(unit(arc), 0.0, 0.8)
-    out.add(unit(spark), 0.0, 0.5)
-    out.add(crack(s + 1, (1500, 3100, 5000), (0.020, 0.014, 0.008), (1.0, 0.7, 0.4)), sec * 0.75, 0.75)
-    out.add(rustle(0.18, s + 2, 2500, 9000, density=110), sec * 0.8, 0.35)
-    return room(out.x, 0.18, 0.07, s)
 
 
 def chew(v):
@@ -513,44 +455,8 @@ def gold(v):
     return room(out.x, 0.40, 0.14, s)
 
 
-def tchak(v):
-    """Hache du Titan : élan, impact lourd, éclats de bois, fer qui sonne."""
-    s = 2300 + v
-    r = rng(s)
-    f = [1.0, 0.9, 1.1][v]
-    t0 = 0.07
-    out = Buf(0.80)
-    out.add(whoosh(0.10, 500, 1900, 800, s, 1.2, peak=0.7), 0.0, 0.30)                              # élan
-    out.add(thump(190 * f, 70, 0.26, 0.060), t0, 0.55)
-    out.add(crack(s + 1, (210 * f, 430 * f, 790 * f, 1500 * f), (0.060, 0.042, 0.026, 0.014), (0.8, 1.0, 0.9, 0.6)), t0, 1.0)
-    out.add(lowpass(noise(0.05, s + 2), 6000.0) * pluck(0.05, 0.010), t0, 0.6)
-    out.add(crack(s + 3, (1180 * f, 2930 * f, 4100 * f, 5650 * f), (0.120, 0.090, 0.060, 0.040), (0.35, 0.30, 0.20, 0.10)), t0, 0.5)
-    for i in range(6 + v):                                                                           # éclats qui retombent
-        out.add(crack(s + 10 + i, (r.uniform(800, 2300), r.uniform(2500, 4200)), (0.010, 0.006), (1.0, 0.5)),
-                t0 + r.uniform(0.05, 0.42), 0.30 * (1.0 - i / 9.0))
-    out.add(rustle(0.4, s + 4, 1800, 7000, density=90), t0 + 0.02, 0.25)
-    return room(out.x, 0.45, 0.17, s, lo=180.0)
 
 
-def nuke(v):
-    """Tronçonneuse nucléaire : le laser se charge, part, et tout l'écran saute."""
-    s = 2400 + v
-    ch = [0.20, 0.24][v]
-    out = Buf(1.35)
-    c = saw(glide(170, 1900 + 300 * v, ch, 1.4)) + saw(glide(171.5, 1915 + 300 * v, ch, 1.4), 0.3)
-    out.add(unit(svf(c, glide(500, 6000, ch), 1.2, "lp")) * np.linspace(0.05, 1.0, n_of(ch)) ** 1.5, 0.0, 0.42)
-    bs = 0.34
-    tb = tt(bs)
-    vib = 1.0 + 0.012 * np.sin(2 * np.pi * 31 * tb)
-    beam = saw(BB4 * 2 * vib) + saw(BB4 * 2.007 * vib, 0.4) + 0.6 * saw(BB4 * 3 * vib, 0.2)
-    out.add(unit(band(beam, 900, 5200)) * hump(bs, 0.06, 0.8), ch, 0.42)
-    out.add(unit(highpass(noise(bs, s + 1), 4500)) * hump(bs, 0.1, 1.0), ch, 0.10)
-    out.add(thump(170, 55, 0.5, 0.12), ch + 0.02, 0.5)
-    out.add(crack(s + 2, (160, 330, 610, 1150), (0.11, 0.08, 0.05, 0.03), (0.7, 1.0, 0.9, 0.6)), ch + 0.02, 1.0)
-    wash = svf(noise(0.8, s + 3), glide(6000, 380, 0.8, 0.5), 0.8, "lp") * pluck(0.8, 0.22, 0.004)
-    out.add(unit(wash), ch + 0.02, 0.8)
-    out.add(drops(0.45, s + 4, 9, 1800, 4200, late=True), ch + 0.30, 0.12)                           # étincelles qui retombent
-    return room(out.x, 0.70, 0.22, s, lo=160.0)
 
 
 # ----------------------------------------------------------------------------- erreurs (gentilles)
@@ -617,23 +523,8 @@ def miss(v):
     return room(lowpass(out.x, 6000.0), 0.22, 0.10, s)
 
 
-def thud():
-    """Chute sur la terre : coup mat et un peu de poussière."""
-    s = 2900
-    out = Buf(0.30)
-    out.add(thump(240, 110, 0.20, 0.045), 0.0, 0.7)
-    out.add(crack(s, (290, 540, 980), (0.035, 0.022, 0.012), (1.0, 0.9, 0.5)), 0.0, 1.0)
-    out.add(lowpass(noise(0.08, s + 1), 2600.0) * pluck(0.08, 0.02), 0.0, 0.5)
-    return room(out.x, 0.20, 0.08, s, lo=150.0)
 
 
-def leaves():
-    """Froissement de feuillage seul (touche « gz_rustle » conservée)."""
-    s = 2950
-    out = Buf(0.42)
-    out.add(rustle(0.40, s, 1800, 8500, density=210, early=1.2), 0.0, 1.0)
-    out.add(whoosh(0.22, 500, 1600, 900, s + 1, 1.0, peak=0.3), 0.0, 0.25)
-    return room(out.x, 0.20, 0.08, s)
 
 
 # ----------------------------------------------------------------------------- moments de la partie
@@ -737,7 +628,7 @@ def buy():
     return room(out.x, 0.40, 0.14, s)
 
 
-# ----------------------------------------------------------------------------- moteurs (boucles sans raccord)
+# ----------------------------------------------------------------------------- boucles sans raccord (utilisées par make_garden_tool_sfx.py)
 def _periodic_noise(n, seed, lo, hi):
     """Bruit filtré dans le domaine fréquentiel : périodique par construction (aucun raccord audible en boucle)."""
     sp = np.fft.rfft(rng(seed).standard_normal(n))
@@ -752,50 +643,12 @@ def _circular(fn, x):
     return fn(np.tile(x, 3))[n:2 * n]
 
 
-def trimmer():
-    """Taille-haie électrique : moteur qui bourdonne, lames qui claquent en va-et-vient (boucle de 1,6 s)."""
-    sec = 1.6
-    n = n_of(sec)
-    t = np.arange(n) / SR
-    hum = saw(np.full(n, 100.0)) + 0.5 * saw(np.full(n, 200.0), 0.25)                 # 160 périodes exactes
-    hum = _circular(lambda y: band(y, 180, 1500), hum) * (0.85 + 0.15 * np.sin(2 * np.pi * 25.0 * t))
-    clack = np.zeros(n)
-    r = rng(4100)
-    step = n_of(1.0 / 25.0)                                                            # 40 claquements
-    for i in range(40):
-        p = i * step
-        b = min(n_of(0.002), n - p)
-        clack[p:p + b] += r.standard_normal(b) * (1.0 if i % 2 == 0 else 0.7)
-    clack = _circular(lambda y: 1.0 * reson(y, 1900, 9.0) + 0.7 * reson(y, 3300, 12.0) + 0.5 * reson(y, 620, 5.0), clack)
-    air = _periodic_noise(n, 4101, 1200, 5000) * (0.7 + 0.3 * np.sin(2 * np.pi * 50.0 * t))
-    return 1.0 * unit(hum) + 0.55 * unit(clack) + 0.12 * unit(air)
-
-
-def chainsaw():
-    """Tronçonneuse : deux-temps qui pétarade, chaîne qui siffle (boucle de 1,6 s)."""
-    sec = 1.6
-    n = n_of(sec)
-    t = np.arange(n) / SR
-    f = 75.0 * (1.0 + 0.012 * np.sin(2 * np.pi * 5.0 * t))                             # 120 périodes, 8 ondulations
-    ph = np.cumsum(f) / SR
-    ph *= round(ph[-1]) / ph[-1]                                                        # nombre entier de tours
-    eng = 2.0 * (ph % 1.0) - 1.0
-    eng = _circular(lambda y: band(y, 230, 3000), eng) * (0.7 + 0.3 * np.sin(2 * np.pi * 37.5 * t))
-    pop = _periodic_noise(n, 4200, 300, 3800) * np.clip(1.0 - ((ph % 1.0) / 0.35), 0, 1) ** 2   # échappement à chaque tour
-    chain = _periodic_noise(n, 4201, 3200, 8000) * (0.8 + 0.2 * np.sin(2 * np.pi * 150.0 * t))
-    return 1.0 * unit(eng) + 0.8 * unit(pop) + 0.16 * unit(chain)
-
-
 # ----------------------------------------------------------------------------- catalogue
 # clé, nombre de variantes, fonction (v) ou () si une seule, niveau visé (sonie pondérée K de la partie active), boucle
 SOUNDS = [
-    ("gz_swish", 5, swish, -20.0, False),
     ("gz_launch", 4, launch, -23.0, False),
-    ("gz_chop", 5, chop, -17.0, False),
     ("gz_splat", 5, splat, -16.5, False),
     ("gz_bamboo", 4, bamboo, -16.5, False),
-    ("gz_snip", 4, snip, -17.5, False),
-    ("gz_zap", 3, zap, -18.0, False),
     ("gz_chew", 4, chew, -21.0, False),
     ("gz_combo3", 1, lambda: combo(0), -15.5, False),
     ("gz_combo4", 1, lambda: combo(1), -15.5, False),
@@ -805,14 +658,10 @@ SOUNDS = [
     ("gz_combo8", 1, lambda: combo(5), -14.5, False),
     ("gz_slowmo", 2, slowmo, -20.0, False),
     ("gz_gold", 3, gold, -15.5, False),
-    ("gz_tchak", 3, tchak, -13.5, False),
-    ("gz_nuke", 2, nuke, -13.5, False),
     ("gz_error", 3, uhoh, -16.5, False),
     ("gz_sting", 3, sting, -16.0, False),
     ("gz_nest", 3, nest, -16.5, False),
     ("gz_miss", 3, miss, -22.0, False),
-    ("gz_thud", 1, thud, -18.0, False),
-    ("gz_rustle", 1, leaves, -22.0, False),
     ("gz_newbush", 2, newbush, -19.0, False),
     ("gz_done", 3, done, -15.5, False),
     ("gz_watered", 2, watered, -16.5, False),
@@ -821,8 +670,6 @@ SOUNDS = [
     ("gz_tick", 1, tick, -19.0, False),
     ("gz_coin", 1, coin, -17.0, False),
     ("gz_buy", 1, buy, -16.0, False),
-    ("gz_trimmer", 1, trimmer, -25.0, True),
-    ("gz_chainsaw", 1, chainsaw, -24.0, True),
 ]
 
 

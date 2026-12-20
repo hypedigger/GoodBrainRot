@@ -326,11 +326,6 @@ object SoundEngine {
         play(pcm, durationMs, volume)
     }
 
-    /** Pop de bulle : blip descendant très court. */
-    fun playPop() {
-        playSweep(900.0 + Random.nextDouble(0.0, 300.0), 300.0, 90, 0.7f)
-    }
-
     /** Éclatement zen : petit « plop » doux d'eau, descente sinusoïdale courte. */
     fun playZenPop() {
         val start = 560.0 + Random.nextDouble(-70.0, 90.0)
