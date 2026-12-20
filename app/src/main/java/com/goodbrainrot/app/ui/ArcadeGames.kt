@@ -223,7 +223,12 @@ private fun ArcadeShell(
                 Column(modifier = Modifier.fillMaxSize()) {
                     ArcadeHud(controller, palette)
                 }
-                BackButton(onBack = onBack, modifier = Modifier.align(Alignment.TopStart))
+                // En pleine partie, « retour » ramène au choix du niveau de ce jeu (pas au menu des jeux).
+                val backToLevels: () -> Unit = {
+                    if (controller.withLevels) controller.phase = ArcadePhase.LEVEL_SELECT else onBack()
+                }
+                androidx.activity.compose.BackHandler(onBack = backToLevels)
+                BackButton(onBack = backToLevels, modifier = Modifier.align(Alignment.TopStart))
             }
             ArcadePhase.NAME_ENTRY -> { controller.phase = ArcadePhase.GAME_OVER }   // (plus de saisie de nom)
             ArcadePhase.GAME_OVER -> gameOver {
