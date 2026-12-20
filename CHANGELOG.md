@@ -1,5 +1,8 @@
 # Nouveautés — GoodBrainRot
 
+## 4.56 — 2026-12-20
+- **« Devine la fleur » parle avec la voix douce** : les 50 noms de fleurs sont maintenant dits avec la même voix douce que le reste de l'appli, dans les 5 langues (au lieu de la voix d'Android).
+
 ## 4.55 — 2026-12-20
 - **Turbo Glisse : eau transparente et vie marine.** L'eau est maintenant claire : on voit le fond de sable avec les reflets de lumière qui bougent, turquoise au-dessus du sable, bleu profond au large, coraux roses, orange et violets dans le lagon, scintillement du soleil. Sous la surface : bancs de poissons colorés, tortues, raies, et deux baleines au large qui remontent souffler puis replongent, queue en l'air.
 - **Turbo Glisse : étoiles de mer et bulles turbo.** 40 étoiles de mer dorées à ramasser à chaque tour (compteur « x/40 »), dont certaines à l'extérieur des virages pour récompenser une glisse osée ; 3 bulles turbo irisées avec un éclair donnent le turbo maximal pendant quelques secondes.
