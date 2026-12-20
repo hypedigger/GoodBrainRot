@@ -181,7 +181,7 @@ internal class BoatWorld {
         var want = if (tu.autopilot) autopilot(driftOnly) else input
         // glisse seule : tout appui est une glissade ; sinon seulement le double tape tenu
         val wantDrift = driftOnly || (if (tu.autopilot) autoDrift else inputDrift)
-        if (startT > 0f) { startT -= dt; want = 0 }
+        if (startT > 0f) { startT -= dt; want = 0; if (startT <= 0f) BoatSound.go() }
         regrip -= dt; bumpCd -= dt
 
         // --- dérapage : relâcher déclenche le turbo, appuyer lance le petit saut
