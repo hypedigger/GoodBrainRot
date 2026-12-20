@@ -150,6 +150,33 @@ private const val MAX_TEXTS = 160
 // Cadence de référence (60 images/s) des effets autrefois appliqués « une fois par frame ».
 private const val FRAME_TICK = 1f / 60f
 
+/*
+ * VITESSE MAXIMALE D'UNE BALLE ENNEMIE, en hauteurs d'aire de jeu par seconde (h/s). Aucune balle, d'aucun ennemi ni
+ * boss, dans aucun mode, ne va plus vite (plafond appliqué dans updateEnemyBullets).
+ *
+ * Il n'existe pas de norme chiffrée officielle ; les repères du genre convergent :
+ *  - Règle d'usage des bullet hells : l'immense majorité des balles est PLUS LENTE que le vaisseau (« le joueur doit
+ *    aller plus vite que les balles » ; ~70-90 % des balles de Touhou sont plus lentes que le joueur) ; les balles
+ *    rapides restent rares et isolées (densité ↔ vitesse : Sparen, Danmaku Design Studio, guide A1 ; Boghog's bullet
+ *    hell shmup 101, shmups.wiki).
+ *  - Ordres de grandeur Touhou/Danmakufu (aire 384×448 px à 60 i/s) : balles courantes 1,5-3 px/image
+ *    (0,2-0,4 h/s), « rapides » 4-5 px/image (0,55-0,67 h/s) ; au-delà, réservé aux tirs très lisibles et clairsemés.
+ *  - Temps de réaction : ~0,25 s pour voir + ~0,3 s pour bouger d'une largeur de vaisseau ⇒ un tir visé doit mettre
+ *    au moins ~0,6 s à arriver. Un intercepteur en vol stationnaire (0,20-0,34 h) vise le vaisseau (0,82 h) à ~0,5-0,6 h :
+ *    à 0,62 h/s il lui faut 0,8-1 s ; même d'un ennemi à mi-écran (0,45 h), ~0,6 s.
+ *  - Sur téléphone, le vaisseau suit le doigt 1:1 : il peut aller plus vite que n'importe quelle balle (un geste
+ *    précis et confortable ≈ 1-1,5 h/s), c'est donc le temps de réaction qui borne, pas la vitesse du vaisseau ;
+ *    0,62 h/s ≈ la moitié d'un déplacement confortable. Le doigt masque aussi une partie de l'écran : on reste en bas
+ *    de la fourchette « rapide ».
+ * ⇒ 0,62 h/s (≈ 4,6 px/image sur l'aire Touhou). Le mode NORMAL n'est quasiment pas touché (piétaille ≤ 0,60 h/s
+ *   jusqu'au niveau 5) ; le mode DIFFICILE montait à 0,82-0,87 h/s pour la piétaille et ~1,05 h/s pour certains boss.
+ */
+private const val SH_EBULLET_MAX = 0.62f
+// Pas de tir visé à bout portant : sous cette distance (en h) l'ennemi ne tire pas (réaction impossible).
+private const val SH_AIM_MIN_DIST = 0.25f
+// Télégraphe d'un tir visé de la piétaille : l'anneau de charge se resserre pendant ce délai avant le départ du tir.
+private const val SH_AIM_TELEGRAPH = 0.25f
+
 // Typographie du jeu : Rubik (déjà la police de l'appli, lisible dans les 5 langues, cyrillique compris).
 // Arcade = Black Italic pour les chiffres et les titres (élan « arcade moderne ») ;
 // PixelHud = Bold pour les libellés, et Black Italic dès qu'un texte demande du gras.
@@ -235,6 +262,7 @@ private class Enemy(
     var barLag = 1f         // part de vie « fantôme » : le morceau perdu reste clair un instant avant de fondre
     var entering = true
     var vulnerable = false  // VERROU : passe à true une fois assez visible, ne revient JAMAIS en arrière
+    var visFrac = 0f        // part du sprite visible à l'écran (recalculée à chaque frame dans updateEnemies)
     var trueLast = false   // true = boss final caché
     var canShoot = true    // dans un essaim, seule une fraction tire (moins de balles)
     val shade = Random.nextInt(3)   // variante de couleur (variété dans une même vague)
@@ -397,6 +425,12 @@ private class ShmupGame(
     val diffHp: Float get() = mode.hpMul * (1f + (level - 1) * 0.16f)
     // Mode enfant (FACILE) : boss et mini-boss +25 % de vie pour un combat un peu plus long.
     val bossHpMul: Float get() = if (mode == ShMode.EASY) 1.25f else 1f
+    // Modes NORMAL et DIFFICILE : vie DOUBLÉE pour tous les ennemis qui ne sont pas des boss (piétaille, escadrons,
+    // lourds, canons, canonnières, renforts). Boss et mid-boss gardent leur vie ; Facile, Score Attack, Boss Rush
+    // inchangés.
+    val gruntHpMul: Int get() = if (mode == ShMode.NORMAL || mode == ShMode.HARD) 2 else 1
+    /** PV d'un ennemi « non boss » : base × difficulté (arrondi comme avant), puis × [gruntHpMul] (doublement exact). */
+    private fun eHp(base: Int): Int = max(1, (base * diffHp).toInt()) * gruntHpMul
     // Fraction des ennemis d'un essaim qui tirent (le reste ne fait que descendre) → moins de balles.
     val swarmShootFrac: Float get() = when (mode) { ShMode.EASY -> 0.16f; ShMode.NORMAL, ShMode.SCORE -> 0.24f; else -> 0.38f }
     // Délai avant qu'un ennemi commence à tirer après son apparition (laisse le temps d'attaquer).
@@ -851,15 +885,35 @@ private class ShmupGame(
         }
     }
 
-    /** Fraction du corps actuellement visible >= seuil option ? (calcul brut, par frame). */
-    private fun entryVisibleNow(e: Enemy): Boolean {
-        val hh = when (e.kind) {
-            Kind.MINIBOSS -> e.radius * 1.1f * (e.spriteImg?.let { it.height.toFloat() / it.width } ?: 1f)
-            Kind.DRONE, Kind.INTERCEPTOR -> e.radius * 1.5f
-            else -> e.radius
+    /**
+     * Part (0..1) de la SURFACE du sprite actuellement dans la zone VISIBLE (hauteur 0..h, largeur = fenêtre de la
+     * caméra camX..camX+viewW : le monde est 1,5× plus large que l'écran). Demi-tailles = celles du sprite DESSINÉ.
+     */
+    private fun visibleFrac(e: Enemy): Float {
+        val hw: Float; val hh: Float
+        when (e.kind) {
+            Kind.MINIBOSS -> { hw = e.radius * 1.1f; hh = hw * (e.spriteImg?.let { it.height.toFloat() / it.width } ?: 1f) }
+            Kind.BOSS -> { hw = u * (if (e.trueLast) 24f else 18f); hh = e.radius }
+            else -> { val s = when { e.cannon -> u * 7f; e.heavy -> u * 8.5f; else -> u * 4.5f }; hw = s; hh = s }
         }
-        val vis = ((min(e.y + hh, h) - max(e.y - hh, 0f)) / (2f * hh)).coerceIn(0f, 1f)
-        return vis >= com.goodbrainrot.app.Settings.enemyEntryVuln.floatValue.coerceIn(0f, 1f)
+        val fy = ((min(e.y + hh, h) - max(e.y - hh, 0f)) / (2f * hh)).coerceIn(0f, 1f)
+        if (fy <= 0f) return 0f
+        val fx = ((min(e.x + hw, camX + viewW) - max(e.x - hw, camX)) / (2f * hw)).coerceIn(0f, 1f)
+        return fx * fy
+    }
+
+    /**
+     * Peut-on lui faire des dégâts MAINTENANT ? Il faut qu'il ait été vu (verrou [Enemy.vulnerable], posé à 75 % de
+     * surface visible) ET qu'il soit encore, au moins en partie, à l'écran : plus aucune explosion hors champ.
+     */
+    private fun hittable(e: Enemy): Boolean = e.vulnerable && e.visFrac > 0f
+
+    /** Tir qui heurte un ennemi pas encore « entré » : la balle s'écrase sur son blindage (étincelle), sans dégâts. */
+    private fun deflect(x: Float, y: Float) {
+        sparks.add(HitSpark(x, y, 0.08f))
+        val a = -PI.toFloat() / 2f + (Random.nextFloat() - 0.5f) * 2.0f
+        val sp = h * (0.25f + Random.nextFloat() * 0.2f)
+        particles.add(Particle(x, y, cos(a) * sp * 0.5f, sin(a) * sp * 0.4f, 0.12f, 0.16f, Color(0xFFB8C4D6), u * 0.6f))
     }
 
     /** Rayon laser continu (vaisseau LASER) : dégâts en continu à ce qu'il traverse. */
@@ -896,7 +950,7 @@ private class ShmupGame(
             laserDmgCd = 0.045f
             val dmg = when (power) { 1 -> 1; 2 -> 2; else -> 3 }
             for (e in enemies.toList()) {
-                if (e.y < py && e.vulnerable && kotlin.math.abs(e.x - px) < half + e.radius * (if (e.kind == Kind.MINIBOSS || e.kind == Kind.BOSS) 1.05f else 0.6f))
+                if (e.y < py && hittable(e) && kotlin.math.abs(e.x - px) < half + e.radius * (if (e.kind == Kind.MINIBOSS || e.kind == Kind.BOSS) 1.05f else 0.6f))
                     damageEnemy(e, dmg, px, e.y + e.radius * 0.7f)   // impact bas de l'ennemi, dans l'axe du rayon
             }
             for (o in obstacles.toList()) {
@@ -905,7 +959,7 @@ private class ShmupGame(
             // niveau MAX : rayon ARRIÈRE qui touche les ennemis sous le vaisseau (dont ceux du bas)
             if (power >= 8) {
                 for (e in enemies.toList()) {
-                    if (e.y > py && e.vulnerable && kotlin.math.abs(e.x - px) < half + e.radius * (if (e.kind == Kind.MINIBOSS || e.kind == Kind.BOSS) 1.05f else 0.6f))
+                    if (e.y > py && hittable(e) && kotlin.math.abs(e.x - px) < half + e.radius * (if (e.kind == Kind.MINIBOSS || e.kind == Kind.BOSS) 1.05f else 0.6f))
                         damageEnemy(e, dmg, px, e.y - e.radius * 0.7f)
                 }
             }
@@ -996,6 +1050,7 @@ private class ShmupGame(
         blasts.add(Blast(px, py, h * 1.35f, CYAN, 0.75f, thick = 1.8f))
         val snapshot = enemies.toList()
         for (e in snapshot) {
+            if (!hittable(e)) continue   // pas encore vu à 75 % (ou hors champ) : la bombe l'épargne, il entrera ensuite
             if (e.kind == Kind.BOSS || e.kind == Kind.MINIBOSS) damageEnemy(e, max(1, e.maxHp / 5))
             else killEnemy(e)
         }
@@ -1076,7 +1131,14 @@ private class ShmupGame(
             val b = it.next()
             // tir guidé (BRAINROT) : oriente la vitesse vers l'ennemi le plus proche
             if (b.homing && enemies.isNotEmpty()) {
-                val tgt = enemies.minByOrNull { e -> hypot(e.x - b.x, e.y - b.y) }
+                // cible = l'ennemi TOUCHABLE le plus proche (vu à 75 % et à l'écran) : plus de tir guidé qui file
+                // abattre un vaisseau hors champ ; s'il n'y en a aucun, la balle continue tout droit
+                var tgt: Enemy? = null; var best = Float.MAX_VALUE
+                for (e in enemySnap) {
+                    if (e.hp <= 0 || !hittable(e)) continue
+                    val d = (e.x - b.x) * (e.x - b.x) + (e.y - b.y) * (e.y - b.y)
+                    if (d < best) { best = d; tgt = e }
+                }
                 if (tgt != null) {
                     val pi = PI.toFloat()
                     val desired = atan2(tgt.y - b.y, tgt.x - b.x)
@@ -1112,8 +1174,13 @@ private class ShmupGame(
                         // toute la largeur. Vulnérabilité d'entrée : touchable une fois assez visible
                         // (fraction réglable dans les options).
                         val hw = e.radius * 1.5f
-                        if (!e.vulnerable) continue
                         if (abs(b.x - e.x) < hw + b.r && b.y > e.y - hw && b.y < e.y + hw + b.r) {
+                            if (!hittable(e)) {
+                                // pas encore « entré » (moins de 75 % visible) : la balle s'écrase sur son blindage si on
+                                // en voit un bout, sinon (hors champ) elle passe ; les tirs perçants passent toujours
+                                if (b.pierce || e.visFrac <= 0f) continue
+                                deflect(b.x, b.y); hit = true; break
+                            }
                             damageEnemy(e, b.dmg, b.x, b.y)
                             if (!b.pierce) { hit = true; break }
                         }
@@ -1125,14 +1192,21 @@ private class ShmupGame(
                         val img = e.spriteImg
                         val hh = if (img != null) hw * img.height / img.width else hw
                         // Invincibilite d'entree (meme option que la pietaille).
-                        if (!e.vulnerable) continue
                         if (abs(b.x - e.x) < hw + b.r && abs(b.y - e.y) < hh + b.r) {
+                            if (!hittable(e)) {
+                                if (b.pierce || e.visFrac <= 0f) continue
+                                deflect(b.x, b.y); hit = true; break
+                            }
                             damageEnemy(e, b.dmg, b.x, b.y)
                             if (!b.pierce) { hit = true; break }
                         }
                     }
                     else -> {
-                        if (e.vulnerable && hypot(b.x - e.x, b.y - e.y) < e.radius + b.r) {
+                        if (hypot(b.x - e.x, b.y - e.y) < e.radius + b.r) {
+                            if (!hittable(e)) {
+                                if (b.pierce || e.visFrac <= 0f) continue
+                                deflect(b.x, b.y); hit = true; break
+                            }
                             damageEnemy(e, b.dmg, b.x, b.y)
                             if (!b.pierce) { hit = true; break }
                         }
@@ -1260,7 +1334,13 @@ private class ShmupGame(
             // VERROU d'invincibilite d'entree : une fois assez visible, l'ennemi reste vulnerable
             // meme s'il repart vers un bord.
             // (un escadron sur trajectoire n'est vulnérable qu'après avoir parcouru un bout de sa courbe : on le voit arriver)
-            if (!e.vulnerable && entryVisibleNow(e) && (e.path == null || e.pathT > 0.09f)) e.vulnerable = true
+            // Seuil = option « ennemi vulnérable à » (75 % par défaut) en SURFACE visible, largeur de caméra comprise :
+            // aucun vaisseau ne meurt avant qu'on en ait vu les trois quarts. Boss et mid-boss : vulnérables au plus
+            // tard une fois arrivés à leur poste (un mid-boss agrandi par l'option taille ne tient pas à 75 % à l'écran).
+            e.visFrac = visibleFrac(e)
+            if (!e.vulnerable && (e.path == null || e.pathT > 0.09f) &&
+                (e.visFrac >= com.goodbrainrot.app.Settings.enemyEntryVuln.floatValue.coerceIn(0f, 1f) ||
+                 ((e.kind == Kind.BOSS || e.kind == Kind.MINIBOSS) && !e.entering))) e.vulnerable = true
             // escadrons : vol sur trajectoire, canonnière en poste, formation qui tient sa place
             if (e.path != null) { updatePathEnemy(e, dt); continue }
             if (e.gunship) { updateGunship(e, dt); continue }
@@ -1329,21 +1409,32 @@ private class ShmupGame(
         if (!e.canShoot) return                       // la majorité de l'essaim ne tire pas
         if (e.t < fireGrace) return                   // délai après apparition (laisse attaquer)
         // Vague B : un ennemi HORS CHAMP (caméra) ne tire pas — pas de balle surprise.
-        if (e.x < camX - u * 4f || e.x > camX + viewW + u * 4f) return
-        e.fireCd -= dt * diffFire
-        // garde-fou : sur un gros essaim, on ne noie pas l'écran de balles
-        if (eBullets.size > 130) { if (e.fireCd <= 0f) e.fireCd = baseCd + Random.nextFloat(); return }
-        if (e.fireCd <= 0f && e.y < h * 0.7f && e.y > 0f) {
-            e.fireCd = baseCd + Random.nextFloat()
-            val ang = atan2(py - e.y, px - e.x)
-            val sp = h * diffBullet
-            if (count == 1) {
-                eBullets.add(Bullet(e.x, e.y, cos(ang) * sp, sin(ang) * sp, u * 1.6f, false, PINK))
-            } else {
-                for (k in -1..1) {
-                    val a = ang + k * 0.22f
-                    eBullets.add(Bullet(e.x, e.y, cos(a) * sp, sin(a) * sp, u * 1.6f, false, PINK))
-                }
+        if (e.x < camX - u * 4f || e.x > camX + viewW + u * 4f) { e.charge = 0f; return }
+        // TÉLÉGRAPHE : l'anneau de charge se resserre (SH_AIM_TELEGRAPH) puis le tir part, visé à cet instant
+        if (e.charge > 0f) {
+            e.charge -= dt
+            if (e.charge > 0f) return
+            e.charge = 0f
+            if (hypot(px - e.x, py - e.y) < h * SH_AIM_MIN_DIST) return   // trop près entre-temps : il renonce
+        } else {
+            e.fireCd -= dt * diffFire
+            // garde-fou : sur un gros essaim, on ne noie pas l'écran de balles
+            if (eBullets.size > 130) { if (e.fireCd <= 0f) e.fireCd = baseCd + Random.nextFloat(); return }
+            if (e.fireCd <= 0f && e.y < h * 0.7f && e.y > 0f) {
+                e.fireCd = baseCd + Random.nextFloat()
+                // pas de tir visé à bout portant (impossible à esquiver) : il attend la salve suivante
+                if (hypot(px - e.x, py - e.y) >= h * SH_AIM_MIN_DIST) e.charge = SH_AIM_TELEGRAPH
+            }
+            return
+        }
+        val ang = atan2(py - e.y, px - e.x)
+        val sp = h * diffBullet
+        if (count == 1) {
+            eBullets.add(Bullet(e.x, e.y, cos(ang) * sp, sin(ang) * sp, u * 1.6f, false, PINK))
+        } else {
+            for (k in -1..1) {
+                val a = ang + k * 0.22f
+                eBullets.add(Bullet(e.x, e.y, cos(a) * sp, sin(a) * sp, u * 1.6f, false, PINK))
             }
         }
     }
@@ -1605,9 +1696,15 @@ private class ShmupGame(
 
     private fun updateEnemyBullets(dt: Float) {
         var hit = false
+        // PLAFOND DE VITESSE (voir SH_EBULLET_MAX) : appliqué ici, point de passage unique de TOUTES les balles ennemies
+        // (piétaille, canons, canonnières, mid-boss, boss, et toute balle qui accélérerait), avant de les déplacer.
+        val vMax = h * SH_EBULLET_MAX
+        val vMax2 = vMax * vMax
         val it = eBullets.iterator()
         while (it.hasNext()) {
             val b = it.next()
+            val s2 = b.vx * b.vx + b.vy * b.vy
+            if (s2 > vMax2) { val k = vMax / kotlin.math.sqrt(s2); b.vx *= k; b.vy *= k }
             b.x += b.vx * dt; b.y += b.vy * dt
             if (b.y > h + u * 4f || b.y < -u * 6f || b.x < -u * 6f || b.x > w + u * 6f) { it.remove(); continue }
             if (invuln <= 0f && !hit && hypot(b.x - px, b.y - py) < b.r + u * 2.4f) {
@@ -1682,7 +1779,7 @@ private class ShmupGame(
         giantRayCd -= dt
         if (giantRayCd <= 0f) {
             giantRayCd = 0.07f
-            for (e in enemies.toList()) if (e.hp > 0 && abs(e.x - px) < bandHalf) damageEnemy(e, 3, e.x, e.y)
+            for (e in enemies.toList()) if (e.hp > 0 && hittable(e) && abs(e.x - px) < bandHalf) damageEnemy(e, 3, e.x, e.y)
             for (o in obstacles.toList()) if (abs(o.x - px) < bandHalf) damageObstacle(o, 3)
         }
     }
@@ -1861,7 +1958,7 @@ private class ShmupGame(
         for (i in 0 until count) {
             val x = w * (i + 1f) / (count + 1f)
             val e = Enemy(x, -u * (6f + Random.nextFloat() * 10f),
-                max(1, (hp * diffHp).toInt()), max(1, (hp * diffHp).toInt()), kind, score, r)
+                eHp(hp), eHp(hp), kind, score, r)
             e.baseX = x
             tagEnemy(e); enemies.add(e)
         }
@@ -1878,7 +1975,7 @@ private class ShmupGame(
         val cols = when { count <= 10 -> count.coerceAtLeast(1); count <= 40 -> 8; else -> 10 }
         val spacing = w / (cols + 1f)
         val rowGap = u * 9.5f                       // plus d'écart vertical -> arrivée plus étalée
-        val hpv = max(1, (hp * diffHp).toInt())
+        val hpv = eHp(hp)
         for (i in 0 until count) {
             val col = i % cols
             val row = i / cols
@@ -1899,7 +1996,7 @@ private class ShmupGame(
         val rowGap = u * 9.5f
         for (i in 0 until count) {
             val kind = if (Random.nextFloat() < 0.68f) Kind.DRONE else Kind.INTERCEPTOR
-            val hpv = max(1, ((if (kind == Kind.INTERCEPTOR) 3 else 2) * diffHp).toInt())
+            val hpv = gruntHp(kind)
             val score = if (kind == Kind.INTERCEPTOR) 150 else 100
             val col = i % cols; val row = i / cols
             val jx = (Random.nextFloat() - 0.5f) * spacing * 0.45f
@@ -1914,7 +2011,7 @@ private class ShmupGame(
 
     /** Formation en V/arc : la pointe (centre) entre en premier. */
     fun spawnArc(kind: Kind, count: Int) {
-        val hp = max(1, ((if (kind == Kind.INTERCEPTOR) 3 else 2) * diffHp).toInt())
+        val hp = gruntHp(kind)
         val score = if (kind == Kind.INTERCEPTOR) 150 else 100
         for (i in 0 until count) {
             val frac = if (count <= 1) 0.5f else i.toFloat() / (count - 1)
@@ -1934,7 +2031,7 @@ private class ShmupGame(
     /** Ennemis LOURDS : peu nombreux, gros, beaucoup de PV, descendent lentement en tirant. */
     fun spawnHeavies(count: Int) {
         val r = u * 6.5f
-        val hp = max(1, (16 * diffHp).toInt())
+        val hp = eHp(16)
         for (i in 0 until count.coerceAtMost(4)) {
             val x = w * (i + 1f) / (count + 1f)
             val e = Enemy(x, -u * (10f + i * 9f), hp, hp, Kind.INTERCEPTOR, 600, r)
@@ -1945,7 +2042,7 @@ private class ShmupGame(
 
     /** Gros canons FIXES qui descendent puis se figent en haut et tirent tout droit vers le bas. */
     fun spawnCannons(count: Int) {
-        val hp = max(1, (14 * diffHp).toInt())
+        val hp = eHp(14)
         val n = count.coerceIn(1, 3)
         for (i in 0 until n) {
             val x = w * (i + 1f) / (n + 1f)
@@ -1961,7 +2058,7 @@ private class ShmupGame(
     /** Petit groupe d'ennemis qui entrent par les CÔTÉS (moitié haute de l'écran).
      *  Vague B : monde élargi -> bande un peu plus profonde et jusqu'à 6 ennemis. */
     fun spawnFromSides(count: Int) {
-        val hp = max(1, (2 * diffHp).toInt())
+        val hp = eHp(2)
         for (i in 0 until count.coerceAtMost(6)) {
             val fromLeft = Random.nextBoolean()
             val y = h * (0.06f + Random.nextFloat() * 0.32f)
@@ -1995,7 +2092,7 @@ private class ShmupGame(
         }
     }
 
-    private fun gruntHp(kind: Kind) = max(1, ((if (kind == Kind.INTERCEPTOR) 3 else 2) * diffHp).toInt())
+    private fun gruntHp(kind: Kind) = eHp(if (kind == Kind.INTERCEPTOR) 3 else 2)
 
     /** Un tireur sur [every] dans un escadron (moins en Facile, plus en Difficile) ; 0 = personne ne tire. */
     private fun shooterStep(every: Int): Int = if (every <= 0) 0 else when (mode) { ShMode.EASY -> every * 2; ShMode.HARD -> max(1, every - 1); else -> every }
@@ -2066,7 +2163,7 @@ private class ShmupGame(
     fun spawnGunships(count: Int, variant: Int) {
         val n = count.coerceIn(1, 3)
         val id = ++squadSeq; squads[id] = ShSquad(n)
-        val hp = max(1, (12 * diffHp).toInt())
+        val hp = eHp(12)
         for (i in 0 until n) {
             val sx = camX + viewW * (i + 1f) / (n + 1f)
             val sy = h * (0.15f + 0.05f * (i % 2))
@@ -2210,7 +2307,7 @@ private class ShmupGame(
     /** Renfort léger pendant un combat de mini-boss (peu nombreux). */
     fun spawnEscort(kind: Kind) {
         if (gruntCount() > 6) return
-        val hp = max(1, ((if (kind == Kind.INTERCEPTOR) 3 else 2) * diffHp).toInt())
+        val hp = gruntHp(kind)
         val x = u * 8f + Random.nextFloat() * (w - u * 16f)
         val e = Enemy(x, -u * 6f, hp, hp, kind, if (kind == Kind.INTERCEPTOR) 150 else 100, u * 3.6f)
         e.baseX = x; e.canShoot = Random.nextFloat() < 0.4f
@@ -2956,7 +3053,7 @@ fun ShmupScreen(onBack: () -> Unit) {
                 onBack = { phase = ShPhase.MODE },
                 showLevels = mode != ShMode.BOSSRUSH
             )
-            ShPhase.INTRO -> IntroOverlay(level)
+            ShPhase.INTRO -> IntroOverlay(level, if (level == 1 || level == 6) 2.7f else 1.7f)  // = délais de l'intro ci-dessus
             ShPhase.LEVEL_CLEAR -> CenterBanner(
                 if (game?.stageHitless == true) "PERFECT" else "STAGE $level CLEAR",
                 if (game?.stageHitless == true) GOLD else CYAN
@@ -6034,6 +6131,7 @@ private fun ShipButton(ship: ShShip, selected: Boolean, onClick: () -> Unit) {
 private fun ModeSelect(onPick: (ShMode) -> Unit, onBack: () -> Unit, onOptions: () -> Unit) {
     Box(modifier = Modifier.fillMaxSize().background(Color(0xFF07060F))) {
         MenuBackdrop()
+        ShmupFireShaderWarmup()   // pré-compile le feu du « GET READY » (invisible)
         Column(
             modifier = Modifier.fillMaxSize().padding(24.dp),
             verticalArrangement = Arrangement.Center,
@@ -6078,8 +6176,11 @@ private fun ModeButton(title: String, sub: String, color: Color, onClick: () -> 
 }
 
 @Composable
-private fun IntroOverlay(level: Int) {
+private fun IntroOverlay(level: Int, durationS: Float) {
     val hidden = level >= 6
+    // horloge du « GET READY » en feu (secousse de la carte et flash au moment du choc)
+    val clock = if (hidden) null else rememberGetReadyClock(durationS)
+    val shakeAmp = with(androidx.compose.ui.platform.LocalDensity.current) { 9.dp.toPx() }
     // Illustration cinématique du stage (générée) + voile pour le texte
     val art = when (level) {
         1 -> R.drawable.cs_stage1; 2 -> R.drawable.cs_stage2; 3 -> R.drawable.cs_stage3
@@ -6095,7 +6196,10 @@ private fun IntroOverlay(level: Int) {
         )
         Box(modifier = Modifier.fillMaxSize().background(
             Brush.verticalGradient(listOf(Color(0x99000000), Color(0x22000000), Color(0x99000000)))))
-        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+        Column(horizontalAlignment = Alignment.CenterHorizontally,
+            modifier = Modifier.graphicsLayer {
+                if (clock != null) { translationX = clock.shakeX(shakeAmp); translationY = clock.shakeY(shakeAmp) }
+            }) {
             Text(if (hidden) "STAGE *" else "STAGE $level", color = Color.White, fontFamily = Arcade,
                 fontSize = 20.sp,
                 style = androidx.compose.ui.text.TextStyle(
@@ -6112,11 +6216,14 @@ private fun IntroOverlay(level: Int) {
                     style = androidx.compose.ui.text.TextStyle(
                         shadow = androidx.compose.ui.graphics.Shadow(Color.Black, blurRadius = 10f)))
             } else {
-                // GET READY : sprite IA validé.
-                Image(painter = painterResource(R.drawable.cs_getready), contentDescription = null,
-                    contentScale = ContentScale.FillWidth,
-                    modifier = Modifier.fillMaxWidth(0.7f).padding(top = 20.dp))
+                // GET READY : lettres 3D extrudées, remplies de feu animé (voir ShmupGetReady.kt)
+                if (clock != null) ShmupGetReadyFire(clock, Modifier.padding(top = 6.dp, start = 10.dp, end = 10.dp))
             }
+        }
+        // flash blanc plein écran au moment du choc
+        if (clock != null) Canvas(Modifier.fillMaxSize()) {
+            val f = clock.flash()
+            if (f > 0.004f) drawRect(Color(0xFFFFF1D8).copy(alpha = f))
         }
     }
 }
