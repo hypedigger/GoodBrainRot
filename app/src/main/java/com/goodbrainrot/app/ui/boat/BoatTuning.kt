@@ -16,6 +16,7 @@ internal object BoatTuning {
     @Volatile var boostT = 1.30f      // durée du turbo (s)
     @Volatile var assist = 0.45f      // aide d'alignement sur le chenal quand on n'appuie sur rien (0..1)
     @Volatile var cruise = 22f        // vitesse de croisière (m/s)
+    @Volatile var bubbleT = 2.6f      // durée du turbo donné par une bulle (s)
     /** Échelle de rendu imposée (en dessous de 0,45 : automatique). */
     @Volatile var renderScale = 0f
     /** Pilote automatique (pour regarder la mécanique sans toucher l'écran). */
@@ -38,6 +39,7 @@ internal object BoatTuning {
         Slider("Durée du turbo", "s", 0.4f, 3f, { boostT }, { boostT = it }),
         Slider("Aide d'alignement", "", 0f, 1f, { assist }, { assist = it }),
         Slider("Vitesse de croisière", "m/s", 12f, 32f, { cruise }, { cruise = it }),
+        Slider("Durée du turbo des bulles", "s", 1f, 4f, { bubbleT }, { bubbleT = it }, handling = false),
         Slider("Finesse du rendu (0 = auto)", "", 0f, 1f, { renderScale }, { renderScale = it }, handling = false)
     )
 

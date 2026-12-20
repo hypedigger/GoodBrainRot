@@ -69,21 +69,39 @@ void main() {
   float hs = (gm.r - 0.5) * 4.0; float hd = -gm.b * 8.0;
   float h = mix(hd, hs, smoothstep(0.0, 0.08, gm.r));
   float depth = max(vW.y - h, 0.0);
+  // trajet de la lumière dans l'eau : plus long quand on regarde de biais (l'eau paraît plus claire vue d'en haut)
+  float path = depth * (0.70 + 0.30 / max(nv, 0.25));
 
-  float t = exp(-depth * 0.55);
-  vec3 body = mix(vec3(0.01, 0.27, 0.50), vec3(0.00, 0.55, 0.70), smoothstep(0.02, 0.35, t));
-  body = mix(body, vec3(0.20, 0.86, 0.80), smoothstep(0.35, 0.95, t));
+  // couleur selon la profondeur : turquoise sur le sable, bleu franc dans le chenal, bleu profond au large
+  float t = exp(-path * 0.21);
+  vec3 body = mix(vec3(0.01, 0.22, 0.47), vec3(0.00, 0.50, 0.72), smoothstep(0.03, 0.40, t));
+  body = mix(body, vec3(0.12, 0.82, 0.80), smoothstep(0.40, 0.95, t));
   // caustiques : deux trames fines qui glissent l'une sur l'autre, on ne garde que leurs croisements
   float ca = min(d2.a, d3.a * 1.3 + 0.12); ca = ca * ca * 2.4;
-  vec3 sand = vec3(0.98, 0.92, 0.72) * (0.84 + 0.80 * ca);
-  float vis = exp(-depth * 1.1);
-  vec3 refr = mix(body, sand * vec3(0.62, 0.98, 0.92), vis * 0.80);
+  // le fond : sable clair, rochers sombres, et des massifs de corail dans le lagon (hors du chenal)
+  vec2 sq = p + N.xz * 0.9;
+  float nr = texture2D(uDetail, sq * 0.041 + vec2(0.37, 0.11)).b;
+  float nc = texture2D(uDetail, sq * 0.13 + vec2(0.71, 0.53)).b;
+  vec3 sand = vec3(0.98, 0.92, 0.72) * (0.92 + 0.16 * nc);
+  float rock = smoothstep(0.63, 0.70, nr) * (1.0 - smoothstep(-0.6, -0.2, h));
+  sand = mix(sand, vec3(0.42, 0.50, 0.46) * (0.75 + 0.5 * nc), rock * 0.85);
+  float lagoon = smoothstep(0.80, 0.97, gm.g) * smoothstep(-3.2, -1.3, h) * (1.0 - smoothstep(-0.9, -0.5, h));
+  float coral = smoothstep(0.52, 0.60, nc) * lagoon;
+  vec3 cc = mix(vec3(1.0, 0.40, 0.55), vec3(1.0, 0.66, 0.22), smoothstep(0.38, 0.55, nr));
+  cc = mix(cc, vec3(0.66, 0.42, 1.0), smoothstep(0.58, 0.72, nr));
+  sand = mix(sand, cc * (0.80 + 0.50 * smoothstep(0.60, 0.80, nc)), coral);
+  sand *= 0.80 + 0.90 * ca;
+  float vis = exp(-path * 0.21);
+  vec3 refr = mix(body, sand * vec3(0.58, 0.95, 0.92), min(vis * 1.05, 0.90));
   refr += vec3(0.0, 0.15, 0.13) * smoothstep(-0.15, 0.55, vW.y);     // crêtes traversées par la lumière
 
   vec3 R = reflect(-V, N); R.y = abs(R.y) + 0.03; R = normalize(R);
   vec3 col = mix(refr, gbrSky(R), fres);
   float sp = max(dot(R, uSun), 0.0);
   col += vec3(1.0, 0.96, 0.82) * (pow(sp, 420.0) * 3.6 + pow(sp, 48.0) * 0.22);
+  // paillettes : les facettes des vaguelettes qui renvoient le soleil scintillent
+  float spark = smoothstep(0.70, 0.84, d3.b * 0.55 + d2.a * 0.30 + d1.b * 0.25);
+  col += vec3(1.0, 0.97, 0.86) * spark * pow(sp, 26.0) * (0.30 + 0.90 * nearK);
 
   // ombre du bateau sur l'eau
   col *= 1.0 - 0.30 * uBoat.z * smoothstep(2.4, 0.7, length(p - uBoat.xy));
@@ -157,7 +175,7 @@ void main() {
 """
 
     val LIT_FS = PREC + """
-uniform vec3 uSun; uniform vec3 uCam; uniform vec2 uMat;
+uniform vec3 uSun; uniform vec3 uCam; uniform vec2 uMat; uniform vec3 uGlow;
 varying vec3 vCol; varying vec3 vNrm; varying vec3 vW;
 void main() {
   vec3 n = normalize(vNrm);
@@ -173,8 +191,112 @@ void main() {
   c += vec3(1.0, 0.98, 0.92) * pow(max(dot(n, H), 0.0), 36.0) * uMat.x;
   c += vec3(0.5, 0.7, 0.8) * pow(1.0 - max(dot(n, V), 0.0), 3.0) * uMat.x * 0.35;
   c *= 1.0 - 0.28 * uMat.y * smoothstep(0.40, 0.02, vW.y);       // sable mouillé près de l'eau
+  c += uGlow * (0.6 + 0.4 * vCol);                                 // objets lumineux (étoiles de mer, éclair)
   float fog = 1.0 - exp(-dist * 0.0020);
-  gl_FragColor = vec4(mix(c, """ + FOG + """, fog), 1.0);
+  // alpha 0 : rien ne transparaît sous l'eau ici (l'eau ne laisse voir que la vie marine, alpha > 0)
+  gl_FragColor = vec4(mix(c, """ + FOG + """, fog), 0.0);
+}
+"""
+
+    // ------------------------------------------------------------------ la vie sous l'eau
+    /** Fait nager le petit peuple sur ses cercles (paramètres dans les sommets) ; les baleines suivent [uWhale]. */
+    const val SEA_VS = """
+uniform mat4 uVP; uniform mat4 uWhale; uniform float uTime;
+attribute vec3 aPos; attribute vec3 aNrm; attribute vec3 aCol; attribute vec4 aOrb; attribute vec4 aMov;
+varying vec3 vCol; varying vec3 vNrm; varying vec3 vW; varying float vKind;
+void main() {
+  vec3 p = aPos; vec3 n = aNrm; vec3 w;
+  float ph = aOrb.w;
+  if (aMov.w > 2.5) {
+    p.y += sin(uTime * 1.3) * 0.9 * aMov.z;                                    // la queue bat lentement
+    w = (uWhale * vec4(p, 1.0)).xyz; n = (uWhale * vec4(n, 0.0)).xyz;
+  } else {
+    float ang = ph + aMov.x * uTime;
+    float r = aOrb.z * (1.0 + 0.12 * sin(uTime * 0.6 + ph * 5.0));            // le banc respire
+    vec2 c = aOrb.xy + r * vec2(cos(ang), sin(ang));
+    vec2 f = vec2(-sin(ang), cos(ang)) * sign(aMov.x);
+    if (aMov.w < 0.5) p.x += sin(uTime * 9.0 + ph * 13.0 + p.z * 6.0) * 0.07 * aMov.z;        // queue du poisson
+    else if (aMov.w < 1.5) p.y += sin(uTime * 2.4 + ph * 7.0) * 0.28 * aMov.z * abs(p.x);     // nageoires de la tortue
+    else p.y += sin(uTime * 1.8 + ph * 7.0 - p.z * 0.7) * 0.45 * aMov.z * aMov.z;            // ailes de la raie
+    float bob = sin(uTime * 0.8 + ph * 3.0) * 0.12;
+    w = vec3(c.x + f.y * p.x + f.x * p.z, aMov.y + p.y + bob, c.y - f.x * p.x + f.y * p.z);
+    n = vec3(f.y * n.x + f.x * n.z, n.y, -f.x * n.x + f.y * n.z);
+  }
+  // la surface ondule : ce qu'on voit dessous tremble un peu (réfraction bon marché)
+  w.xz += 0.07 * vec2(sin(uTime * 1.9 + w.z * 0.8), cos(uTime * 1.7 + w.x * 0.8)) * clamp(-w.y, 0.0, 1.5);
+  vW = w; vNrm = n; vCol = aCol; vKind = aMov.w;
+  gl_Position = uVP * vec4(w, 1.0);
+}
+"""
+
+    /**
+     * [uUnder] = 1 : dessinée AVANT l'eau ; couleur déjà teintée par l'eau (profondeur, caustiques) et, en alpha, la part
+     * qui transparaîtra à travers la surface (moins au loin et aux angles rasants, où la surface reflète le ciel).
+     * L'eau se mélange ensuite par-dessus selon cet alpha. [uUnder] = 0 : ce qui dépasse de l'eau (baleines), opaque.
+     */
+    val SEA_FS = PREC + """
+uniform vec3 uSun; uniform vec3 uCam; uniform float uUnder; uniform float uTime; uniform sampler2D uDetail;
+varying vec3 vCol; varying vec3 vNrm; varying vec3 vW; varying float vKind;
+void main() {
+  vec3 n = normalize(vNrm);
+  vec3 toCam = uCam - vW; float dist = length(toCam); vec3 V = toCam / dist;
+  if (dot(n, V) < 0.0) n = -n;
+  float d = 0.5 + 0.5 * dot(n, uSun);
+  vec3 c = vCol * (vec3(0.62, 0.74, 0.78) + vec3(1.0, 0.95, 0.84) * d * 0.62);
+  vec3 H = normalize(uSun + V);
+  c += vec3(1.0) * pow(max(dot(n, H), 0.0), 30.0) * 0.25;
+  if (uUnder > 0.5) {
+    float depth = max(-vW.y, 0.0);
+    float ca = texture2D(uDetail, vW.xz * 0.23 + uTime * vec2(-0.031, 0.027)).a;
+    c *= 0.88 + 0.9 * ca * ca * smoothstep(-0.4, 0.7, n.y);
+    float vy = max(V.y, 0.10);
+    float t = exp(-(depth / vy) * 0.05 - depth * 0.03);
+    t *= 1.0 - 0.75 * pow(1.0 - vy, 5.0);                                     // aux angles rasants, la surface reflète
+    t *= exp(-max(dist - 18.0, 0.0) * (vKind > 2.5 ? 0.0035 : 0.007));
+    c = mix(vec3(dot(c, vec3(0.333))), c, 1.35);                               // couleurs franches (lisibles sous l'eau)
+    vec3 tint = mix(vec3(0.02, 0.30, 0.48), vec3(0.10, 0.60, 0.66), exp(-depth * 0.35));
+    c = mix(tint, c * vec3(0.95, 1.08, 1.08), 0.45 + 0.55 * exp(-depth * 0.22));
+    gl_FragColor = vec4(c, clamp(t, 0.0, 0.86));
+  } else {
+    if (vW.y < -0.25) discard;
+    float fog = 1.0 - exp(-dist * 0.0020);
+    gl_FragColor = vec4(mix(c, """ + FOG + """, fog), 1.0);
+  }
+}
+"""
+
+    // ------------------------------------------------------------------ bulle turbo (transparente, irisée)
+    const val BUBBLE_VS = """
+uniform mat4 uVP; uniform vec4 uBub;
+attribute vec3 aPos;
+varying vec3 vN; varying vec3 vW;
+void main() {
+  vN = aPos;
+  vW = uBub.xyz + aPos * uBub.w;
+  gl_Position = uVP * vec4(vW, 1.0);
+}
+"""
+
+    /** Film de savon : presque invisible de face, irisé et lumineux sur le pourtour, reflet du soleil. Alpha pré-multiplié. */
+    val BUBBLE_FS = PREC + """
+uniform vec3 uCam; uniform vec3 uSun; uniform float uTime; uniform float uFade;
+varying vec3 vN; varying vec3 vW;
+void main() {
+  vec3 n = normalize(vN);
+  vec3 V = normalize(uCam - vW);
+  float nv = dot(n, V);
+  if (nv < 0.0) discard;                       // (face arrière : une seule épaisseur de film)
+  float f = pow(1.0 - nv, 2.2);
+  float ph = f * 1.6 + n.y * 0.35 + uTime * 0.18;
+  vec3 irid = 0.5 + 0.5 * cos(6.2832 * (ph + vec3(0.0, 0.33, 0.67)));
+  vec3 col = mix(vec3(1.0), irid, 0.75) * (0.10 + 1.05 * f);
+  float a = 0.08 + 0.72 * f;
+  vec3 H = normalize(uSun + V);
+  float sp = pow(max(dot(n, H), 0.0), 60.0);
+  col += vec3(1.0) * sp * 1.4; a += sp * 0.8;
+  col += vec3(1.0, 0.92, 0.45) * 0.10;         // lueur dorée de l'éclair, à l'intérieur
+  a = clamp(a, 0.0, 1.0) * uFade;
+  gl_FragColor = vec4(col * uFade, a);
 }
 """
 

@@ -276,6 +276,61 @@ internal object BoatMeshes {
         b.v(x + nx * small, y + cy * (big + nr * small), z + cz * (big + nr * small), nx, cy * nr, cz * nr, r, g, bl)
     }
 
+    // ------------------------------------------------------------------ à ramasser
+    /**
+     * Étoile de mer dorée, à facettes (elles accrochent la lumière) : cinq bras bombés, arête plus claire.
+     * Rayon 1 (mis à l'échelle au dessin), à plat sur l'eau, origine au centre de la face du dessous.
+     */
+    fun starfish(): FloatArray {
+        val b = BoatMeshBuilder(160)
+        val h = 0.30f; val tipH = 0.03f; val valR = 0.40f; val valH = 0.05f
+        val step = 2f * PI.toFloat() / 5f
+        for (k in 0 until 5) {
+            val a = k * step
+            val al = a - step / 2f; val ar = a + step / 2f
+            val tx = sin(a); val tz = cos(a)
+            val mx = tx * 0.55f; val mz = tz * 0.55f; val my = h * 0.68f
+            val lx = sin(al) * valR; val lz = cos(al) * valR
+            val rx = sin(ar) * valR; val rz = cos(ar) * valR
+            // dessus : deux flancs par bras, la crête plus claire vers la pointe
+            b.tri(0f, h, 0f, lx, valH, lz, mx, my, mz, 1f, 0.70f, 0.16f)
+            b.tri(0f, h, 0f, mx, my, mz, rx, valH, rz, 0.98f, 0.64f, 0.13f)
+            b.tri(mx, my, mz, lx, valH, lz, tx, tipH, tz, 1f, 0.80f, 0.30f)
+            b.tri(mx, my, mz, tx, tipH, tz, rx, valH, rz, 1f, 0.74f, 0.24f)
+            // dessous (rarement vu) : à plat
+            b.tri(0f, 0f, 0f, lx, 0f, lz, tx, 0f, tz, 0.86f, 0.52f, 0.12f)
+            b.tri(0f, 0f, 0f, tx, 0f, tz, rx, 0f, rz, 0.86f, 0.52f, 0.12f)
+            // tranche : relie le dessus au dessous
+            b.quad(lx, valH, lz, tx, tipH, tz, tx, 0f, tz, lx, 0f, lz, 0.92f, 0.58f, 0.14f)
+            b.quad(tx, tipH, tz, rx, valH, rz, rx, 0f, rz, tx, 0f, tz, 0.92f, 0.58f, 0.14f)
+        }
+        return b.trimmed()
+    }
+
+    /** Éclair jaune (deux triangles extrudés qui se chevauchent), hauteur ~1,25, dans le plan X/Y. */
+    fun bolt(): FloatArray {
+        val b = BoatMeshBuilder(64)
+        val pts = floatArrayOf(0.14f, 0.62f, -0.32f, -0.03f, 0.11f, 0.07f, -0.14f, -0.62f, 0.32f, 0.03f, -0.11f, -0.07f)
+        val d = 0.08f
+        for (t in 0 until 2) {
+            val o = t * 6
+            val x0 = pts[o]; val y0 = pts[o + 1]; val x1 = pts[o + 2]; val y1 = pts[o + 3]; val x2 = pts[o + 4]; val y2 = pts[o + 5]
+            b.tri(x0, y0, d, x1, y1, d, x2, y2, d, 1f, 0.88f, 0.16f)
+            b.tri(x0, y0, -d, x2, y2, -d, x1, y1, -d, 1f, 0.88f, 0.16f)
+            b.quad(x0, y0, d, x1, y1, d, x1, y1, -d, x0, y0, -d, 0.98f, 0.70f, 0.08f)
+            b.quad(x1, y1, d, x2, y2, d, x2, y2, -d, x1, y1, -d, 0.98f, 0.70f, 0.08f)
+            b.quad(x2, y2, d, x0, y0, d, x0, y0, -d, x2, y2, -d, 0.98f, 0.70f, 0.08f)
+        }
+        return b.trimmed()
+    }
+
+    /** Sphère unité (la bulle : seule la position sert, c'est aussi la normale). */
+    fun sphere(): FloatArray {
+        val b = BoatMeshBuilder(1200)
+        b.ball(0f, 0f, 0f, 1f, 1f, 1f, 18, 1f, 1f, 1f)
+        return b.trimmed()
+    }
+
     // ------------------------------------------------------------------ le lagon (îles + décor), un seul maillage
     fun scenery(): FloatArray {
         BoatTrack.ensure()
