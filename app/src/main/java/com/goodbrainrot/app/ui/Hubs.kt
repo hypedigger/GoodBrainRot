@@ -21,6 +21,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.runtime.produceState
 import kotlinx.coroutines.delay
 import androidx.compose.foundation.clickable
 import androidx.compose.ui.draw.shadow
@@ -289,9 +290,16 @@ fun MenuCard(
             }
             .clickable(interactionSource = interaction, indication = null, role = Role.Button, onClick = onClick)
     ) {
-        // découpe de papier (forme propre à chaque bouton) + tache de couleur collée dessus
-        val paper = remember(index) { PaperBlobShape(seed = index * 7 + 3, inset = 0f) }
-        val blob = remember(index) { PaperBlobShape(seed = index * 7 + 5, inset = 0.075f) }
+        // découpe de papier (forme propre à chaque bouton) + tache de couleur collée dessus, qui « frémit » comme
+        // un dessin d'enfant animé image par image : 4 découpes voisines qui se succèdent par saccades
+        val papers = remember(index) { Array(BOIL_FRAMES) { f -> PaperBlobShape(seed = index * 7 + 3, inset = 0f, frame = f) } }
+        val blobs = remember(index) { Array(BOIL_FRAMES) { f -> PaperBlobShape(seed = index * 7 + 5, inset = 0.075f, frame = f) } }
+        val boil by produceState(index % BOIL_FRAMES, index) {
+            delay(BOIL_MS / 2 * (index % 3))   // les boutons ne changent pas de dessin tous au même instant
+            while (true) { delay(BOIL_MS); value = (value + 1) % BOIL_FRAMES }
+        }
+        val paper = papers[boil]
+        val blob = blobs[boil]
         Box(
             modifier = Modifier
                 .fillMaxSize()
@@ -339,6 +347,9 @@ private val PaperColors = listOf(
     Color(0xFF6FDB9C), Color(0xFF5ECFC7), Color(0xFF7FB3FF)
 )
 private val PaperWhite = Color(0xFFFFFDF6)
+/** Animation « dessin d'enfant » des découpes : nombre de dessins et durée de chacun (saccadé exprès, ~6 images/s). */
+private const val BOIL_FRAMES = 4
+private const val BOIL_MS = 170L
 private val LabelInk = Color(0xFF3D3550)
 
 /**
@@ -346,7 +357,7 @@ private val LabelInk = Color(0xFF3D3550)
  * (quelques sinusoïdes de phases tirées de [seed]), rentrée de [inset] (fraction de la taille) pour la tache
  * de couleur posée sur le papier. Le contour est recalé pour remplir exactement sa boîte.
  */
-private class PaperBlobShape(seed: Int, private val inset: Float) : Shape {
+private class PaperBlobShape(seed: Int, private val inset: Float, frame: Int = 0) : Shape {
     private val n = 72
     private val ux = FloatArray(n)
     private val uy = FloatArray(n)
@@ -355,6 +366,12 @@ private class PaperBlobShape(seed: Int, private val inset: Float) : Shape {
         val r = java.util.Random(seed.toLong())
         val p1 = r.nextFloat() * 6.283f; val p2 = r.nextFloat() * 6.283f; val p3 = r.nextFloat() * 6.283f
         val a1 = 0.030f + r.nextFloat() * 0.02f; val a2 = 0.018f + r.nextFloat() * 0.015f; val a3 = 0.006f + r.nextFloat() * 0.006f
+        // [frame] : même découpe, redessinée « à la main » — petits écarts tirés au sort par dessin (comme les
+        // 3-4 dessins successifs d'un soleil d'enfant) ; le dessin 0 reste un peu tremblé lui aussi
+        val fr = java.util.Random(seed * 131L + frame * 7919L + 17L)
+        val q1 = fr.nextFloat() * 6.283f; val q2 = fr.nextFloat() * 6.283f; val q3 = fr.nextFloat() * 6.283f
+        val f1 = 4 + fr.nextInt(3); val f2 = 7 + fr.nextInt(3); val f3 = 11 + fr.nextInt(4)
+        val b1 = 0.010f + fr.nextFloat() * 0.004f; val b2 = 0.006f + fr.nextFloat() * 0.003f; val b3 = 0.003f + fr.nextFloat() * 0.002f
         var minX = 9f; var maxX = -9f; var minY = 9f; var maxY = -9f
         for (i in 0 until n) {
             val t = i * 6.2831855f / n
@@ -363,7 +380,8 @@ private class PaperBlobShape(seed: Int, private val inset: Float) : Shape {
             val ex = 2f / 2.7f
             val bx = kotlin.math.sign(c) * Math.pow(kotlin.math.abs(c).toDouble(), ex.toDouble()).toFloat()
             val by = kotlin.math.sign(s) * Math.pow(kotlin.math.abs(s).toDouble(), ex.toDouble()).toFloat()
-            val k = 1f + a1 * kotlin.math.sin(2 * t + p1) + a2 * kotlin.math.sin(3 * t + p2) + a3 * kotlin.math.sin(7 * t + p3)
+            val k = 1f + a1 * kotlin.math.sin(2 * t + p1) + a2 * kotlin.math.sin(3 * t + p2) + a3 * kotlin.math.sin(7 * t + p3) +
+                b1 * kotlin.math.sin(f1 * t + q1) + b2 * kotlin.math.sin(f2 * t + q2) + b3 * kotlin.math.sin(f3 * t + q3)
             ux[i] = bx * k; uy[i] = by * k
             minX = minOf(minX, ux[i]); maxX = maxOf(maxX, ux[i]); minY = minOf(minY, uy[i]); maxY = maxOf(maxY, uy[i])
         }
