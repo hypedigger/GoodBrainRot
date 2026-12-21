@@ -356,7 +356,9 @@ internal class VroumRenderer(private val ctx: Context, private val game: VroumGa
                        val fx0: Float = 0f, val fx1: Float = 1f, val fy0: Float = 0f, val fy1: Float = 1f,
                        val shTop: Float = 0f, val shBot: Float = 0f, val dyL: Float = 0f, val dyR: Float = 0f,
                        // public animé : spectateur du bord de route [cheer], ou tribune ([crowd] 1 = bord de piste, 2 = fond) et sa graine
-                       val cheer: VDecor? = null, val crowd: Int = 0, val seed: Float = 0f)
+                       val cheer: VDecor? = null, val crowd: Int = 0, val seed: Float = 0f,
+                       // losange vertical centré sur (x, y), de diagonale [w] (balise d'alerte des dangers)
+                       val diamond: Boolean = false)
     private val bills = ArrayList<Bill>(400)
 
     private fun drawSprites() {
@@ -458,6 +460,7 @@ internal class VroumRenderer(private val ctx: Context, private val game: VroumGa
                     val pulse = 0.5f + 0.5f * sin(g.elapsed * 6f + p.z)
                     bills.add(Bill(p.z + 0.01f, x, gy, 3.8f + 0.4f * pulse, ring, 0.4f + 0.3f * pulse, 1f, 0.2f, 0.15f, squash = 0.9f, flat = true))
                     bills.add(Bill(p.z, x, gy, 2.7f, tex[g.theme.holeTex] ?: tex["vv_hole"], 1f, 1f, 1f, 1f, squash = 0.9f, flat = true))
+                    if (abs(p.lane - g.lane) <= 1) beacon(p.z, x, gy + 0.9f, g.timeTo(p))
                 }
                 VItem.LOG -> {
                     // tronc / congère / chat / rocher (texture du thème) : halo rouge + billboard, à SAUTER.
@@ -477,12 +480,14 @@ internal class VroumRenderer(private val ctx: Context, private val game: VroumGa
                     val sq = if (t == null) 0.35f else if (animal) 1f + 0.05f * sin(g.elapsed * 14f) else 1f
                     val (lr, lg, lb) = if (t == null) Triple(0.45f, 0.3f, 0.2f) else if (cname == "vr_rock") Triple(0.85f, 0.55f, 0.48f) else Triple(1f, 1f, 1f)
                     bills.add(Bill(p.z - 0.01f, lx, gy + hop, if (rolling) 2.4f else 2.9f, t, 1f, lr, lg, lb, squash = sq, rot = rot, flip = animal && p.fDir < 0 && cname != "vv_tk_cat"))
+                    if (abs(p.lane - g.lane) <= 1) beacon(p.z, lx, gy + 2.6f, g.timeTo(p))
                 }
                 VItem.PUDDLE -> {
                     // piège : anneau rouge qui pulse autour de la flaque
                     val pulse = 0.5f + 0.5f * sin(g.elapsed * 6f + p.z)
                     bills.add(Bill(p.z + 0.01f, x, gy, 3.6f + 0.4f * pulse, ring, 0.35f + 0.25f * pulse, 1f, 0.2f, 0.15f, squash = 0.9f, flat = true))
                     bills.add(Bill(p.z, x, gy, 2.6f, tex["vv_puddle"], 1f, 1f, 1f, 1f, squash = 0.9f, flat = true))
+                    if (abs(p.lane - g.lane) <= 1) beacon(p.z, x, gy + 0.9f, g.timeTo(p))
                 }
                 VItem.TURBO -> { val pulse = 0.85f + 0.15f * sin(p.t * 8f)
                     bills.add(Bill(p.z + 0.01f, x, gy, 3.4f * pulse, disc, 0.35f, 0.3f, 0.85f, 1f, squash = 1.2f, flat = true))
@@ -539,7 +544,12 @@ internal class VroumRenderer(private val ctx: Context, private val game: VroumGa
                 val pulse = 0.5f + 0.5f * sin(g.elapsed * (if (e.oncoming) 11f else 6f) + e.z)
                 val alpha = if (e.ghost) 0.40f + 0.12f * sin(g.elapsed * 5f + e.z) else 1f
                 if (e.ghost) bills.add(Bill(e.z + 0.02f, x, gy, 3.6f, disc, 0.28f, 0.5f, 0.85f, 1f, squash = 0.9f, flat = true))
-                else if (danger) bills.add(Bill(e.z + 0.02f, x, gy, 4.4f + 0.6f * pulse, disc, 0.34f + 0.2f * pulse, 1f, 0.12f, 0.08f, squash = 0.9f, flat = true))
+                else if (danger) {
+                    // halo rouge cerné d'un anneau sombre : il se détache aussi sur les routes rouges/orangées (volcan, désert)
+                    bills.add(Bill(e.z + 0.025f, x, gy, 5.4f + 0.6f * pulse, ring, 0.45f, 0.12f, 0.02f, 0.04f, squash = 0.9f, flat = true))
+                    bills.add(Bill(e.z + 0.02f, x, gy, 4.4f + 0.6f * pulse, disc, 0.40f + 0.2f * pulse, 1f, 0.12f, 0.08f, squash = 0.9f, flat = true))
+                    if (abs(e.lane - g.lane) <= 1 + (g.coveredLanes().last - g.coveredLanes().first)) beacon(e.z, x, gy + w * 0.95f, g.timeTo(e))
+                }
                 else if (!e.rival) bills.add(Bill(e.z + 0.02f, x, gy, 3.5f + 0.3f * pulse, ring, 0.40f + 0.25f * pulse, 1f, 0.85f, 0.2f, squash = 0.9f, flat = true))
                 bills.add(Bill(e.z, x, gy, w, disc, 0.45f * alpha, 0f, 0f, 0f, squash = 0.9f, flat = true))
                 if (e.oncoming) {
@@ -782,7 +792,31 @@ internal class VroumRenderer(private val ctx: Context, private val game: VroumGa
         if (nVerts > 0) flush(cur)
     }
 
+    /**
+     * BALISE D'ALERTE au-dessus d'un danger qui approche : panneau « ! » rouge bordé de blanc, le même pour tous les dangers
+     * (véhicule en face, camion, rocher, tronc, trou, flaque). Elle apparaît ~2,6 s avant l'impact et grandit avec la distance
+     * pour rester lisible au loin. [top] = hauteur (m, monde) du haut du danger ; [tti] = secondes avant qu'il n'arrive sur nous.
+     */
+    private fun beacon(z: Float, x: Float, top: Float, tti: Float) {
+        val a = ((2.6f - tti) / 0.5f).coerceIn(0f, 1f)
+        if (a <= 0.01f) return
+        val g = game
+        val s = 1.25f * (1f + max(0f, z - VroumGame.PLAYER_Z) / 70f).coerceAtMost(2.3f)
+        val cy = top + s * 0.72f + 0.10f * s * sin(g.elapsed * 9f + z)
+        val pulse = 0.85f + 0.15f * sin(g.elapsed * 14f + z)
+        bills.add(Bill(z - 0.05f, x, cy, s, null, a, 1f, 1f, 1f, diamond = true))
+        bills.add(Bill(z - 0.06f, x, cy, s * 0.74f, null, a, 0.93f * pulse, 0.10f, 0.08f, diamond = true))
+        bills.add(Bill(z - 0.07f, x, cy - s * 0.05f, s * 0.10f, null, a, 1f, 1f, 1f, stretch = 2.6f))
+        bills.add(Bill(z - 0.07f, x, cy - s * 0.24f, s * 0.12f, disc, a, 1f, 1f, 1f))
+    }
+
     private fun billboard(b: Bill) {
+        if (b.diamond) {
+            val h = b.w / 2f
+            vert(b.x, b.y - h, b.z, 0f, 0f, b.r, b.g, b.b, b.alpha); vert(b.x + h, b.y, b.z, 0f, 0f, b.r, b.g, b.b, b.alpha); vert(b.x, b.y + h, b.z, 0f, 0f, b.r, b.g, b.b, b.alpha)
+            vert(b.x, b.y - h, b.z, 0f, 0f, b.r, b.g, b.b, b.alpha); vert(b.x, b.y + h, b.z, 0f, 0f, b.r, b.g, b.b, b.alpha); vert(b.x - h, b.y, b.z, 0f, 0f, b.r, b.g, b.b, b.alpha)
+            return
+        }
         val t = b.tex
         val w = b.w
         val h = if (t != null) w * t.aspect * b.squash else w * b.squash
@@ -840,6 +874,48 @@ internal class VroumRenderer(private val ctx: Context, private val game: VroumGa
                 t.sy = (0.5f - res4[1] / res4[3] * 0.5f) * viewH
             }
         }
+        projectHazards()
+    }
+
+    /** Écran (pixels) d'un point du monde dans [hb] à partir de [at] ; false s'il est derrière la caméra. */
+    private fun screenPt(x: Float, y: Float, z: Float, out: FloatArray, at: Int): Boolean {
+        tmp4[0] = x; tmp4[1] = y; tmp4[2] = z; tmp4[3] = 1f
+        Matrix.multiplyMV(res4, 0, mvp, 0, tmp4, 0)
+        if (res4[3] <= 1e-4f) return false
+        out[at] = (res4[0] / res4[3] * 0.5f + 0.5f) * viewW
+        out[at + 1] = (0.5f - res4[1] / res4[3] * 0.5f) * viewH
+        return true
+    }
+    private val hp = FloatArray(4)
+    /**
+     * Publie pour l'interface les cadres à l'écran des dangers en vue (balise comprise) et la hauteur de l'horizon :
+     * les messages de récompense ne se posent jamais dessus (VroumFx).
+     */
+    private fun projectHazards() {
+        val g = game; val s = g.dist
+        if (screenPt(g.xCenter(VroumGame.Z_FAR), g.groundY(s + VroumGame.Z_FAR), VroumGame.Z_FAR, hp, 0)) g.horizonSy = hp[1]
+        val out = FloatArray(4 * 40); var n = 0
+        fun add(x: Float, z: Float, halfW: Float, y0: Float, y1: Float) {
+            if (n >= 40 || z < 1.5f || z > VroumGame.Z_FAR) return
+            if (!screenPt(x - halfW, y0, z, hp, 0) || !screenPt(x + halfW, y1, z, hp, 2)) return
+            val o = n * 4
+            out[o] = min(hp[0], hp[2]); out[o + 1] = min(hp[1], hp[3]); out[o + 2] = max(hp[0], hp[2]); out[o + 3] = max(hp[1], hp[3]); n++
+        }
+        for (e in g.enemies) if (g.isDanger(e)) {
+            val w = if (e.boulder) 3.0f else if (e.heavy) 3.1f else 2.7f
+            val x = g.xCenter(e.z) + (if (e.rival) g.laneXf(e.fx) else g.laneX(e.lane)) + e.flyX; val gy = g.groundY(s + e.z)
+            add(x, e.z, w * 0.6f, gy, gy + w * 0.95f + 2.4f)
+        }
+        for (p in g.picks) if (g.isHazardPick(p)) {
+            val x = g.xCenter(p.z) + (if (p.fDir != 0) (p.fLane - (g.lanes - 1) / 2f) * VroumGame.LANE_M else g.laneX(p.lane)); val gy = g.groundY(s + p.z)
+            add(x, p.z, 1.9f, gy, gy + 4.2f)
+        }
+        for (b in g.bombs) {
+            val x = g.xCenter(b.z) + g.laneX(b.lane.coerceIn(0, g.lanes - 1)); val gy = g.groundY(s + b.z)
+            val k = (b.t / VBomb.FALL).coerceIn(0f, 1f)
+            add(x, b.z, 1.9f, gy, gy + (1f - k * k) * 30f + 3f)     // cible au sol ET projectile qui tombe du ciel
+        }
+        g.hazardBoxes = if (n == 0) FloatArray(0) else out.copyOf(n * 4)
     }
 
     // ------------------------------------------------------------ buffer

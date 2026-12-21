@@ -1,5 +1,9 @@
 # Nouveautés — GoodBrainRot
 
+## 4.77 — 2026-12-21
+- **Vroum — la route reste lisible.** Les messages de course (TAKEDOWN, ASPIRATION, REBOND, figures, TURBO, annonces, GO) ne s'affichent plus sur la route : ils passent dans une bande dans le ciel, sous les compteurs, en petites pastilles (deux au plus, courtes, fusionnées quand elles se répètent). Quand un danger approche, elles pâlissent, et aucune ne passe devant un danger.
+- **Vroum — dangers signalés.** Une balise rouge « ! » flotte au-dessus des véhicules dangereux, trous, troncs et flaques sur sa voie ou la voisine, et le halo rouge sous les véhicules ressort mieux. Le flash des bombes ne blanchit plus tout l'écran et les traits de vitesse du boost évitent la route.
+
 ## 4.76 — 2026-12-21
 - **L'île aux jeux en vraie 3D animée.** La même île, reconstruite en 3D façon pâte à modeler : les quatre voitures roulent sur le circuit, l'avion décolle, fait une boucle au-dessus de l'île et se repose, le dôme de l'observatoire tourne, les bulles du lagon flottent et éclatent, le bateau tangue au ponton, le faisceau du phare tourne, palmiers, mouettes et papillons bougent, l'ombre des nuages glisse. La caméra glisse vers l'île à l'ouverture (un toucher passe). On ouvre un jeu en touchant son étiquette ou directement le lieu, qui rebondit avec des étincelles. Plus de « visages » involontaires sur le phare et l'observatoire. En paysage, les étiquettes restent en colonnes reliées à leur lieu. Si la 3D ne peut pas démarrer, l'ancienne illustration s'affiche.
 
