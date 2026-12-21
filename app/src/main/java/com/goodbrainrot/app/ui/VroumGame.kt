@@ -132,6 +132,16 @@ internal class VText(var x: Float, var y: Float, var z: Float, @Volatile var tex
     @Volatile var pop = 1f      // 1 → 0 : petit rebond d'échelle à l'apparition (et à chaque fusion de gains)
     var gain = 0                // > 0 : compteur de points (les gains rapprochés s'y additionnent)
     var style = 0               // 1 = message d'IMPACT (takedown, strike, revanche) : plus gros, éclat derrière
+    /** rôle du message (voir [VText.FEEDBACK]…) : il décide de sa durée et de sa priorité dans le bandeau des messages */
+    var kind = FEEDBACK
+    companion object {
+        const val FEEDBACK = 0      // récompense (takedown, rebond, frôlé, aspiration…) : brève, s'efface devant un danger
+        const val WARNING = 1       // alerte (rafale de vent annoncée) : toujours lisible, au-dessus des autres
+        const val ANNOUNCE = 2      // annonce (embranchement, 500 m, grand événement, arrivée) : un peu plus longue
+        const val OUCH = 3          // conséquence d'un choc (« Aïe ! ») : brève
+        /** durée de vie maximale (s) par rôle : ~0,8 s de lecture + 0,2 s de fondu pour les récompenses */
+        fun maxLife(kind: Int): Float = when (kind) { WARNING -> 1.4f; ANNOUNCE -> 1.8f; else -> 1.0f }
+    }
 }
 internal class VDecor(var z: Float, var lateral: Float, val kind: Int, val cheer: Int = -1, val flag: Boolean = false, val special: Int = 0 /* 1 = tribune de l'arrivée */) {
     var arms = 0f                       // > 0 : le spectateur acclame (secondes restantes)
@@ -526,7 +536,7 @@ internal class VroumGame(val endless: Boolean, val vehicle: Int, val diff: Int, 
         val half = roadHalfFor(n)
         for (d in decor) if (d.kind >= 0 && d.cheer < 0 && !d.flag) { val m = decorMin(d.kind, half)
             if (abs(d.lateral) < m) d.lateral = (if (d.lateral < 0) -1f else 1f) * (m + Random.nextFloat() * 4f) }
-        texts.add(VText(0f, 4.5f, 40f, "$n ${lanesLabel}", 2.0f, V_CYAN, big = true))
+        texts.add(VText(0f, 4.5f, 40f, "$n ${lanesLabel}", 2.0f, V_CYAN, big = true).also { it.kind = VText.ANNOUNCE })
         ev("widen")
     }
     var lanesLabel = "voies"
@@ -648,7 +658,7 @@ internal class VroumGame(val endless: Boolean, val vehicle: Int, val diff: Int, 
             if (step < introStep && step >= 1) { introStep = step; ev("count") }
             if (introT <= 0f) {
                 introT = 0f; ev("go")
-                if (boss && racers.isNotEmpty()) texts.add(VText(0f, 5f, 30f, bossLabel, 2.4f, V_RED, big = true).also { it.style = 1 })
+                if (boss && racers.isNotEmpty()) texts.add(VText(0f, 5f, 30f, bossLabel, 2.4f, V_RED, big = true).also { it.style = 1; it.kind = VText.ANNOUNCE })
                 if (startPress > 0f && startPress <= ROCKET_WINDOW) { grantRocketStart(); burnLeft = 1f } else rocketLateT = ROCKET_LATE
             }
         } else if (rocketLateT > 0f) {
@@ -771,11 +781,11 @@ internal class VroumGame(val endless: Boolean, val vehicle: Int, val diff: Int, 
             if (forkAt >= 0f && dist >= forkAt - mps * 2.4f) {
                 forkAt = -1f
                 val left = forkLeft != mirror
-                texts.add(VText(0f, 4.8f, 32f, if (left) "« $forkBonus   ·   $forkCalm »" else "« $forkCalm   ·   $forkBonus »", 2.2f, V_CYAN, big = true)); ev("fork")
+                texts.add(VText(0f, 4.8f, 32f, if (left) "« $forkBonus   ·   $forkCalm »" else "« $forkCalm   ·   $forkBonus »", 2.2f, V_CYAN, big = true).also { it.kind = VText.ANNOUNCE }); ev("fork")
             }
             if (!endless && !finalStretch && dist >= LEVEL_LEN - STRETCH) {
                 finalStretch = true
-                texts.add(VText(0f, 4.6f, 34f, stretchLabel, 2.0f, V_GOLD, big = true).also { it.style = 1 })
+                texts.add(VText(0f, 4.6f, 34f, stretchLabel, 2.0f, V_GOLD, big = true).also { it.style = 1; it.kind = VText.ANNOUNCE })
                 for (d in decor) if (d.cheer >= 0) d.arms = 99f
                 ev("finalStretch")
             }
@@ -793,7 +803,7 @@ internal class VroumGame(val endless: Boolean, val vehicle: Int, val diff: Int, 
             if (trait.wind) {
                 if (windT > 0f) { windT -= dt; if (windT <= 0f) { windT = -1f; if (!jumping && giant == 0) { val n = (lane + windDir).coerceIn(laneLo, laneHi); if (n != lane) { lane = n; slideT = 0.5f; slideDir = windDir; ev("wind") } } } }
                 else if (raceT > nextWindAt) { nextWindAt = raceT + 9f + Random.nextFloat() * 7f; windT = 1.3f; windDir = if (Random.nextBoolean()) 1 else -1
-                    texts.add(VText(0f, 5f, 34f, (if (windDir < 0) "« " else "") + windLabel + (if (windDir > 0) " »" else ""), 1.3f, V_CYAN, big = true)); ev("windWarn") }
+                    texts.add(VText(0f, 5f, 34f, (if (windDir < 0) "« " else "") + windLabel + (if (windDir > 0) " »" else ""), 1.3f, V_CYAN, big = true).also { it.kind = VText.WARNING }); ev("windWarn") }
             }
         }
         if (sputter >= 0f) { sputter += dt; if (sputter > 2.8f && !over) { over = true; ev("over") } }
@@ -809,7 +819,7 @@ internal class VroumGame(val endless: Boolean, val vehicle: Int, val diff: Int, 
                 timeBonus = VROUM_PLACE_BONUS[(place - 1).coerceIn(0, 7)] * (diff + 1); score += timeBonus
             }
             ev("finishLine")
-            texts.add(VText(0f, 4.4f, PLAYER_Z + 4f, finishLabel, 2.4f, V_GOLD, big = true).also { it.style = 1 })
+            texts.add(VText(0f, 4.4f, PLAYER_Z + 4f, finishLabel, 2.4f, V_GOLD, big = true).also { it.style = 1; it.kind = VText.ANNOUNCE })
             for (d in decor) if (d.cheer >= 0) d.arms = 99f
             // le trafic encore devant nous s'efface dans un nuage (personne ne fonce dans les tribunes)
             val eit = enemies.iterator()
@@ -844,7 +854,7 @@ internal class VroumGame(val endless: Boolean, val vehicle: Int, val diff: Int, 
 
         if (dist >= nextFlag && !cleared) {
             decor.add(VDecor(120f, -(decorHalf + 0.8f), 0, flag = true)); decor.add(VDecor(120f, decorHalf + 0.8f, 0, flag = true))
-            texts.add(VText(0f, 4.5f, 30f, "${nextFlag.toInt()} m", 1.8f, V_GOLD, big = true))
+            texts.add(VText(0f, 4.5f, 30f, "${nextFlag.toInt()} m", 1.8f, V_GOLD, big = true).also { it.kind = VText.ANNOUNCE })
             for (d in decor) if (d.cheer >= 0) d.arms = 2.2f
             ev("flag"); nextFlag += 500f
         }
@@ -921,8 +931,40 @@ internal class VroumGame(val endless: Boolean, val vehicle: Int, val diff: Int, 
             if (p.life <= 0f) prt.remove()
         }
         val tit = texts.iterator()
-        while (tit.hasNext()) { val t = tit.next(); t.life -= dt; t.y += 1.2f * dt; if (t.pop > 0f) t.pop = max(0f, t.pop - dt * 4.5f); if (t.life <= 0f) tit.remove() }
+        while (tit.hasNext()) { val t = tit.next()
+            // messages BREFS : une récompense se lit en moins d'une seconde puis laisse la place (le bandeau ne s'encombre pas)
+            if (t.gain == 0) t.life = min(t.life, VText.maxLife(t.kind))
+            t.life -= dt; t.y += 1.2f * dt; if (t.pop > 0f) t.pop = max(0f, t.pop - dt * 4.5f); if (t.life <= 0f) tit.remove() }
         textSnap = if (texts.isEmpty()) emptyList() else ArrayList(texts)
+        threat = computeThreat(sp, racing)
+    }
+
+    // ---- LISIBILITÉ : danger imminent. Les messages de récompense s'effacent devant lui (voir VroumFx) ; le rendu pose une
+    //      balise d'alerte au-dessus de chaque danger proche et publie leurs cadres à l'écran ([hazardBoxes]).
+    /** 0..1 : un danger arrive sur notre voie (1 = impact dans moins de 0,8 s ; voies voisines à moitié) */
+    @Volatile var threat = 0f
+    /** cadres à l'écran des dangers en vue (x0, y0, x1, y1 en pixels de la vue GL), publiés par le rendu à chaque image */
+    @Volatile var hazardBoxes = FloatArray(0)
+    /** ordonnée à l'écran (pixels) de l'horizon de la route, publiée par le rendu (-1 = pas encore connue) */
+    @Volatile var horizonSy = -1f
+    /** ce véhicule est un DANGER à éviter (en face, rocher, camion/bus sans boost) — même règle que le halo rouge du rendu */
+    fun isDanger(e: VEnemy): Boolean = e.alive && !e.ghost && (e.oncoming || e.boulder || (e.heavy && !(boostLevel > 0 || giant > 0)))
+    fun isHazardPick(p: VPick): Boolean = p.type == VItem.HOLE || p.type == VItem.LOG || p.type == VItem.PUDDLE
+    /** secondes avant que [e] n'arrive à notre hauteur (ce qui s'éloigne ou est déjà passé : très grand) */
+    fun timeTo(e: VEnemy): Float { val d = e.z - PLAYER_Z; return if (d < -1f) 99f else max(0f, d) / max(4f, mps - e.mps) }
+    fun timeTo(p: VPick): Float { val d = p.z - PLAYER_Z; return if (d < -1f) 99f else max(0f, d) / max(4f, mps) }
+    private fun computeThreat(sp: Float, racing: Boolean): Float {
+        if (!racing || superT > 0f || giant > 0) return 0f
+        val cover = coveredLanes()
+        fun w(l: Int) = if (l in cover) 1f else if (l == cover.first - 1 || l == cover.last + 1) 0.5f else 0f
+        fun k(tti: Float) = ((2.0f - tti) / 1.2f).coerceIn(0f, 1f)
+        var th = 0f
+        for (e in enemies) if (isDanger(e)) { val wl = w(e.lane); if (wl > 0f) th = max(th, wl * k(timeTo(e))) }
+        for (p in picks) if (isHazardPick(p)) { val wl = w(p.lane); if (wl > 0f) th = max(th, wl * k(timeTo(p))) }
+        for (b in bombs) { val wl = w(b.lane); if (wl > 0f) th = max(th, wl * k(max((b.z - PLAYER_Z) / max(4f, sp), VBomb.FALL - b.t))) }
+        if (windT > 0f) th = max(th, 0.8f)
+        for (e in enemies) if (e.rival && e.warn > 0f) th = max(th, 0.6f)
+        return th
     }
 
     private fun ambient(dt: Float) {
@@ -1061,7 +1103,7 @@ internal class VroumGame(val endless: Boolean, val vehicle: Int, val diff: Int, 
         if (n != lane) { lane = n; slideT = 0.5f; slideDir = d }
         if (diff != 0) { loseFlow(0.75f); boost = max(0f, boost - 0.4f) } else flow *= 0.9f
         invuln = 0.9f; shake = max(shake, 11f); hitStop = 0.05f
-        texts.add(VText(lx * LANE_M, 3.6f, PLAYER_Z, crashLabel, 1.0f, V_RED, big = true))
+        texts.add(VText(lx * LANE_M, 3.6f, PLAYER_Z, crashLabel, 1.0f, V_RED, big = true).also { it.kind = VText.OUCH })
         ev("rivalHit")
     }
 
@@ -1096,7 +1138,7 @@ internal class VroumGame(val endless: Boolean, val vehicle: Int, val diff: Int, 
             if (racing && dist >= nextSetAt && !finalStretch) {
                 nextSetAt = if (endless) dist + 2200f else Float.MAX_VALUE
                 setT = 0f; setDir = if (rng.nextBoolean()) 1 else -1; setStep = 0; setDrop = 0.9f; setLane = rng.nextInt(lanes); setsSeen++
-                texts.add(VText(0f, 5.2f, 34f, setLabel, 2.2f, V_GOLD, big = true).also { it.style = 1 })
+                texts.add(VText(0f, 5.2f, 34f, setLabel, 2.2f, V_GOLD, big = true).also { it.style = 1; it.kind = VText.ANNOUNCE })
                 for (d in decor) if (d.cheer >= 0) d.arms = 6f
                 shake = max(shake, 10f); ev("set${def.kind}")
             }
@@ -1240,7 +1282,7 @@ internal class VroumGame(val endless: Boolean, val vehicle: Int, val diff: Int, 
         invuln = 1.1f; if (!e.oncoming && !e.boulder) e.bounce = 0.6f
         shake = max(shake, 13f); hitStop = max(hitStop, 0.07f)
         burst(laneX(e.lane), e.z, 1f, 1f, 1f, 10)
-        texts.add(VText(lx * LANE_M, 3.4f, PLAYER_Z, crashLabel, 0.9f, V_RED, big = true))
+        texts.add(VText(lx * LANE_M, 3.4f, PLAYER_Z, crashLabel, 0.9f, V_RED, big = true).also { it.kind = VText.OUCH })
         ev("bump")
     }
 

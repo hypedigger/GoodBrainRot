@@ -557,10 +557,10 @@ fun VroumScreen(onBack: () -> Unit) {
                         }
                         val u = size.height / 100f
                         // messages « arcade » + comètes vers la carte de score (en haut à droite)
-                        fx.draw(this, g, Offset(size.width - 58.dp.toPx(), 38.dp.toPx()))
+                        fx.draw(this, g, Offset(size.width - 58.dp.toPx(), 38.dp.toPx()), vroumCalloutLane(g, size.width, density))
                         if (g.giant > 0) drawRect(V_GOLD.copy(alpha = 0.25f + 0.2f * sin(g.elapsed * 10f)), size = size, style = Stroke(u * 1.6f))
                         // éclair blanc de la bombe ; voile de sable pendant la tempête ; rafale de vent annoncée
-                        if (g.flash > 0f) drawRect(Color.White.copy(alpha = (g.flash * 0.85f).coerceIn(0f, 1f)), size = size)
+                        vroumFlash(g.flash)
             // ralenti : deux bandes de cinéma glissent en haut et en bas
             if (g.slowT > 0f) { val bh = size.height * 0.055f * (g.slowT / 0.12f).coerceIn(0f, 1f); drawRect(Color.Black, size = Size(size.width, bh)); drawRect(Color.Black, Offset(0f, size.height - bh), Size(size.width, bh)) }
                         if (g.storm > 0.05f) drawRect(Color(0xFFE8C98A).copy(alpha = 0.30f * g.storm), size = size)
@@ -586,7 +586,7 @@ fun VroumScreen(onBack: () -> Unit) {
                     }
                     ItemSlot(g, spr.items, tick, Modifier.align(Alignment.CenterStart).padding(start = 12.dp).offset(y = if (g.wide) 14.dp else (-40).dp))
                     TakedownChip(g, tick, Modifier.align(Alignment.CenterEnd).padding(end = 12.dp).offset(y = if (g.wide) (-20).dp else (-40).dp))
-                    if (countdown >= 0) CountdownOverlay(countdown, hint = !g.duel, rocket = g.rocketStart)
+                    if (countdown >= 0) CountdownOverlay(countdown, hint = !g.duel, rocket = g.rocketStart, goTop = if (g.wide) 76.dp else if (g.endless) 128.dp else 148.dp, goRight = g.wide)
                     // tutoriel de la toute première partie (3 bulles, avance avec les gestes de l'enfant)
                     if (tutoStep >= 0 && countdown < 0) VroumTutoOverlay(tutoStep)
                 }
@@ -677,8 +677,26 @@ private fun JumpButton(modifier: Modifier = Modifier, cooldown: Float = 0f, fram
     }
 }
 
+/**
+ * Bandeau des messages en course (solo) : sous le HUD, au-dessus de l'horizon, jamais sur la route. En portrait il est
+ * centré sous les jauges ; en paysage les jauges n'occupent que la moitié gauche : il se range à droite, sous le score.
+ */
+private fun vroumCalloutLane(g: VroumGame, w: Float, density: Float): VCalloutLane {
+    val dp = density
+    return if (g.wide) { val x0 = w * 0.47f; val x1 = w - 12f * dp; VCalloutLane((x0 + x1) / 2f, 76f * dp, x1 - x0) }
+    else VCalloutLane(w / 2f, (if (g.endless) 128f else 148f) * dp, w - 24f * dp)
+}
+
+/** Éclair de la bombe : il illumine les BORDS de l'écran, le centre (la route devant nous) reste lisible. */
+private fun androidx.compose.ui.graphics.drawscope.DrawScope.vroumFlash(flash: Float) {
+    if (flash <= 0f) return
+    val a = (flash * 0.85f).coerceIn(0f, 1f)
+    drawRect(Brush.radialGradient(listOf(Color.White.copy(alpha = a * 0.15f), Color.White.copy(alpha = a * 0.35f), Color.White.copy(alpha = a)),
+        center = Offset(size.width / 2f, size.height * 0.55f), radius = kotlin.math.hypot(size.width, size.height) * 0.6f), size = size)
+}
+
 /** Effet « on va très vite » pendant un boost : traits de vitesse radiaux depuis le centre, vignette colorée,
- *  bandeau SUPER BOOST arc-en-ciel pour le super. */
+ *  bandeau SUPER BOOST arc-en-ciel pour le super. (Aucun trait dans le cône de la route devant le bolide.) */
 @Composable
 private fun BoostOverlay(g: VroumGame, frame: Int) {
     @Suppress("UNUSED_EXPRESSION") frame
@@ -691,10 +709,11 @@ private fun BoostOverlay(g: VroumGame, frame: Int) {
         val boostCol = if (g.boosting) Color(0xFFBFE2FF) else V_CYAN
         for (i in 0 until n) {
             val a = (i / n.toFloat()) * 6.2832f + (i % 3) * 0.13f
+            if (sin(a) > 0.55f) continue                       // la route qui vient vers nous reste dégagée
             val flick = ((t * 22f + i * 1.7f) % 1f)
             val r0 = (0.28f + 0.5f * flick) * h; val r1 = r0 + (0.10f + 0.12f * (1f - flick)) * h
             val col = if (lvl == 2) { val (r, gg, b) = g.rainbow(t * 2f + i * 0.07f); Color(r, gg, b) } else boostCol
-            drawLine(col.copy(alpha = 0.55f * (1f - flick)), Offset(cx + cos(a) * r0, cy + sin(a) * r0), Offset(cx + cos(a) * r1, cy + sin(a) * r1), strokeWidth = if (lvl == 2) 7f else 5f, cap = StrokeCap.Round)
+            drawLine(col.copy(alpha = 0.50f * (1f - flick)), Offset(cx + cos(a) * r0, cy + sin(a) * r0), Offset(cx + cos(a) * r1, cy + sin(a) * r1), strokeWidth = if (lvl == 2) 7f else 5f, cap = StrokeCap.Round)
         }
         val vig = if (lvl == 2) { val (r, gg, b) = g.rainbow(t * 1.5f); Color(r, gg, b) } else if (g.boosting) Color(0xFF3F8CFF) else V_CYAN
         drawRect(Brush.radialGradient(listOf(Color.Transparent, vig.copy(alpha = if (lvl == 2) 0.35f else 0.22f)), center = Offset(cx, cy), radius = h * 0.75f), size = size)
@@ -728,20 +747,26 @@ private fun Chevron(left: Boolean, alpha: Float) {
 
 /** 3 - 2 - 1 - GO ! : chiffre qui apparaît en grand et se dégonfle. */
 @Composable
-private fun CountdownOverlay(count: Int, hint: Boolean = false, rocket: Boolean = false) {
+private fun CountdownOverlay(count: Int, hint: Boolean = false, rocket: Boolean = false, goTop: androidx.compose.ui.unit.Dp = 148.dp, goRight: Boolean = false) {
     // (un départ canon réussi remplace le « GO! » par son message, qui « saute » à son tour)
     val boosted = rocket && count == 0
     val scale = remember(count, boosted) { Animatable(1.6f) }
     LaunchedEffect(count, boosted) { scale.animateTo(1f, spring(dampingRatio = 0.5f, stiffness = 400f)) }
     val label = if (count > 0) "$count" else if (boosted) stringResource(R.string.vroum_rocket) else stringResource(R.string.vroum_go)
-    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+    // 3-2-1 au centre (rien ne bouge encore) ; le « GO! » / départ canon, lui, reste affiché alors que la course a
+    // commencé : il monte dans le bandeau des messages, sous le HUD, pour laisser la route dégagée
+    // (en paysage les jauges occupent la moitié gauche : il se pose sur la moitié droite, sous le score)
+    Box(Modifier.fillMaxSize().padding(top = if (count > 0) 0.dp else goTop)) {
+      Box(Modifier.align(if (count > 0) Alignment.Center else Alignment.TopEnd).then(if (count > 0) Modifier.fillMaxSize() else Modifier.fillMaxWidth(if (goRight) 0.53f else 1f)),
+          contentAlignment = if (count > 0) Alignment.Center else Alignment.TopCenter) {
         Text(
             label, color = if (count > 0) Color.White else if (boosted) V_CYAN else V_GOLD, fontWeight = FontWeight.ExtraBold,
             fontStyle = if (boosted) FontStyle.Italic else FontStyle.Normal,
-            fontSize = if (count > 0) 120.sp else if (boosted) 40.sp else 64.sp, textAlign = TextAlign.Center, maxLines = 1,
+            fontSize = if (count > 0) 120.sp else if (boosted) 34.sp else 52.sp, textAlign = TextAlign.Center, maxLines = 1,
             style = androidx.compose.ui.text.TextStyle(fontFamily = VROUM_FONT, shadow = androidx.compose.ui.graphics.Shadow(Color(0xCC000000), Offset(0f, 5f), 12f)),
             modifier = Modifier.scale(scale.value)
         )
+      }
         // l'astuce du départ canon, glissée sous le « 1 » (les grands la lisent, les petits tombent dessus par hasard)
         if (hint && count == 1) Text(stringResource(R.string.vroum_rocket_hint), color = Color.White, fontWeight = FontWeight.Bold, fontSize = 15.sp, maxLines = 1,
             modifier = Modifier.align(Alignment.Center).offset(y = 92.dp).clip(RoundedCornerShape(12.dp)).background(Color(0x77000000)).padding(horizontal = 12.dp, vertical = 5.dp))
@@ -756,7 +781,8 @@ private fun VroumTutoOverlay(step: Int) {
     val pulse by rememberInfiniteTransition(label = "tuto").animateFloat(0.96f, 1.05f, infiniteRepeatable(tween(500), RepeatMode.Reverse), label = "tutoP")
     Box(Modifier.fillMaxSize()) {
         Column(
-            Modifier.align(if (step == 1) Alignment.BottomCenter else Alignment.Center).padding(bottom = if (step == 1) 130.dp else 0.dp).scale(pulse),
+            // (bulles 1 et 3 en haut, dans le bandeau des messages : la route devant le bolide reste dégagée)
+            Modifier.align(if (step == 1) Alignment.BottomCenter else Alignment.TopCenter).padding(bottom = if (step == 1) 130.dp else 0.dp, top = if (step == 1) 0.dp else 148.dp).scale(pulse),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             Box(Modifier.clip(RoundedCornerShape(22.dp)).background(Color(0xDD241A45)).border(2.dp, V_GOLD, RoundedCornerShape(22.dp)).padding(horizontal = 20.dp, vertical = 12.dp)) {
@@ -884,8 +910,8 @@ private fun DuelHalf(player: Int, g: VroumGame, v: VroumGlView, tick: Int, spr: 
             // mêmes messages « arcade » qu'en solo (takedowns, rebonds…) et éclair de la bombe
             Canvas(Modifier.fillMaxSize()) {
                 @Suppress("UNUSED_EXPRESSION") tick
-                fx.draw(this, g, null)
-                if (g.flash > 0f) drawRect(Color.White.copy(alpha = (g.flash * 0.85f).coerceIn(0f, 1f)), size = size)
+                fx.draw(this, g, null, VCalloutLane(size.width / 2f, 40.dp.toPx(), size.width - 24.dp.toPx()))
+                vroumFlash(g.flash)
                 // ralenti : deux bandes de cinéma glissent en haut et en bas
                 if (g.slowT > 0f) { val bh = size.height * 0.055f * (g.slowT / 0.12f).coerceIn(0f, 1f); drawRect(Color.Black, size = Size(size.width, bh)); drawRect(Color.Black, Offset(0f, size.height - bh), Size(size.width, bh)) }
             }

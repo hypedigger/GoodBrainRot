@@ -307,4 +307,33 @@ class VroumBalanceTest {
         println(sb)
         java.io.File("build/vroum_balance.txt").apply { parentFile?.mkdirs() }.writeText(sb.toString())
     }
+
+    // ---- LISIBILITÉ : les récompenses sont brèves et s'effacent devant un danger qui arrive
+    @Test
+    fun reward_callouts_are_short_lived() {
+        val g = emptyRoad()
+        g.enemies.add(VEnemy(1, VroumGame.PLAYER_Z + 12f, 0, 7f))
+        run(g, 2f) { it.picks.clear() }
+        org.junit.Assert.assertEquals(1, g.takedowns)
+        // (aucun message de récompense ne dure plus d'une seconde, même relancé par un compteur ×n)
+        run(g, 0.05f)
+        org.junit.Assert.assertTrue(g.texts.filter { it.gain == 0 && it.kind == VText.FEEDBACK }.all { it.life <= VText.maxLife(VText.FEEDBACK) })
+        run(g, 1.1f) { it.picks.clear(); it.enemies.clear() }
+        org.junit.Assert.assertTrue("plus rien à l'écran", g.texts.none { it.gain == 0 && it.kind == VText.FEEDBACK })
+    }
+
+    @Test
+    fun an_oncoming_car_in_my_lane_raises_the_threat() {
+        val g = emptyRoad()
+        run(g, 0.1f)
+        org.junit.Assert.assertEquals("route vide : aucun danger", 0f, g.threat, 0.001f)
+        g.enemies.add(VEnemy(1, VroumGame.PLAYER_Z + 30f, 0, -10f).also { it.oncoming = true })
+        run(g, 0.3f)
+        org.junit.Assert.assertTrue("voiture en face proche : danger", g.threat > 0.5f)
+        // une voiture ordinaire (à percuter) n'est pas un danger
+        val h = emptyRoad()
+        h.enemies.add(VEnemy(1, VroumGame.PLAYER_Z + 12f, 0, 7f))
+        run(h, 0.2f) { it.picks.clear() }
+        org.junit.Assert.assertEquals(0f, h.threat, 0.001f)
+    }
 }
