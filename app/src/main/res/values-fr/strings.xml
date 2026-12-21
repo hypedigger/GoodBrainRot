@@ -635,4 +635,9 @@
     <string name="learn_level_easy">Facile</string>
     <string name="learn_level_medium">Moyen</string>
     <string name="learn_level_hard">Difficile</string>
+    <plurals name="learn_replay_notes">
+        <item quantity="one">Réécouter la note</item>
+        <item quantity="many">Réécouter les %d notes</item>
+        <item quantity="other">Réécouter les %d notes</item>
+    </plurals>
 </resources>

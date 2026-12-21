@@ -6,6 +6,7 @@ import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -230,8 +231,11 @@ fun LearnLessonScreen(inst: LearnInstrument, song: LearnSong, onBack: () -> Unit
     Box(modifier = Modifier.fillMaxSize().clipToBounds()) {
         if (inst == LearnInstrument.XYLOPHONE) XyloBackdrop(xfx, real, Modifier.fillMaxSize())
         Column(modifier = Modifier.fillMaxSize()) {
+            // le bouton « Réécouter les N notes » apparaît sous la consigne dès que l'appli a joué la première série
+            var heard by remember { mutableStateOf(false) }
+            LaunchedEffect(phase) { if (phase == LessonPhase.TURN) heard = true }
             val status: @Composable (Modifier) -> Unit = { m ->
-                LessonStatus(phase, n, stepLen, played, m)
+                LessonStatus(phase, n, stepLen, played, m, onReplay = { replay() }, heard = heard, pill = !landscape)
             }
             Row(
                 modifier = Modifier.fillMaxWidth().padding(end = 6.dp),
@@ -253,7 +257,7 @@ fun LearnLessonScreen(inst: LearnInstrument, song: LearnSong, onBack: () -> Unit
                 }
                 if (landscape) status(Modifier.weight(1f).padding(horizontal = 10.dp))
                 val replayLabel = stringResource(R.string.learn_replay)
-                GlassButton(
+                if (landscape) GlassButton(
                     modifier = Modifier
                         .padding(start = 4.dp)
                         .alpha(if (phase == LessonPhase.TURN) 1f else 0.45f)
@@ -265,7 +269,7 @@ fun LearnLessonScreen(inst: LearnInstrument, song: LearnSong, onBack: () -> Unit
             if (pianoPortrait) {
                 // piano debout : la consigne occupe le haut, le clavier (≈ 62 %) est posé en bas, face à l'enfant
                 Box(modifier = Modifier.fillMaxWidth().weight(0.38f), contentAlignment = Alignment.Center) {
-                    LessonStatus(phase, n, stepLen, played, Modifier.fillMaxWidth().padding(horizontal = 18.dp), big = true)
+                    LessonStatus(phase, n, stepLen, played, Modifier.fillMaxWidth().padding(horizontal = 18.dp), big = true, onReplay = { replay() }, heard = heard)
                 }
             } else if (!landscape) {
                 status(Modifier.fillMaxWidth().padding(horizontal = 14.dp).padding(bottom = 6.dp))
@@ -298,7 +302,10 @@ fun LearnLessonScreen(inst: LearnInstrument, song: LearnSong, onBack: () -> Unit
  * par l'appli) ; ceux des étapes suivantes restent pâles.
  */
 @Composable
-private fun LessonStatus(phase: LessonPhase, n: Int, stepLen: Int, played: Int, modifier: Modifier, big: Boolean = false) {
+private fun LessonStatus(
+    phase: LessonPhase, n: Int, stepLen: Int, played: Int, modifier: Modifier, big: Boolean = false,
+    onReplay: (() -> Unit)? = null, heard: Boolean = false, pill: Boolean = true
+) {
     val text = when (phase) {
         LessonPhase.LOADING, LessonPhase.LISTEN -> stringResource(R.string.learn_phase_listen)
         LessonPhase.TURN -> stringResource(R.string.learn_phase_turn)
@@ -328,6 +335,16 @@ private fun LessonStatus(phase: LessonPhase, n: Int, stepLen: Int, played: Int, 
             modifier = Modifier.graphicsLayer { scaleX = pop.value; scaleY = pop.value }
         )
         val filled = if (phase == LessonPhase.GOOD || phase == LessonPhase.DONE) stepLen else played
+        // toucher les points rejoue aussi les notes de l'étape (zone de toucher haute de 44 dp)
+        val canTapDots = onReplay != null && heard && phase == LessonPhase.TURN
+        Box(
+            contentAlignment = Alignment.Center,
+            modifier = Modifier
+                .fillMaxWidth()
+                .heightIn(min = if (onReplay != null) 40.dp else 0.dp)
+                .clip(RoundedCornerShape(12.dp))
+                .clickable(enabled = canTapDots) { onReplay?.invoke() }
+        ) {
         Canvas(Modifier.padding(top = if (big) 10.dp else 5.dp).fillMaxWidth().height(if (big) 18.dp else 12.dp)) {
             val groups = (n + LESSON_STEP - 1) / LESSON_STEP
             val units = n + (groups - 1) * 0.7f        // un petit écart entre les groupes de 3
@@ -347,6 +364,30 @@ private fun LessonStatus(phase: LessonPhase, n: Int, stepLen: Int, played: Int, 
                     else -> drawCircle(InkColor.copy(alpha = 0.18f), r * 0.72f, c)
                 }
                 x += cell
+            }
+        }
+        }
+        if (onReplay != null && pill) {
+            // gros bouton bien visible : réécouter les notes de l'étape autant de fois qu'on veut (actif quand c'est à l'enfant)
+            val can = phase == LessonPhase.TURN
+            val label = pluralStringResource(R.plurals.learn_replay_notes, stepLen, stepLen)
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier
+                    .padding(top = if (big) 14.dp else 8.dp)
+                    .alpha(if (!heard) 0f else if (can) 1f else 0.4f)
+                    .clip(RoundedCornerShape(50))
+                    .background(Color(0xFF6C7BD9))
+                    .clickable(enabled = heard && can) { onReplay() }
+                    .heightIn(min = 44.dp)
+                    .padding(horizontal = 16.dp, vertical = 6.dp)
+            ) {
+                ReplayIcon(Color.White, Modifier.size(if (big) 26.dp else 22.dp))
+                Text(
+                    text = label, color = Color.White, fontWeight = FontWeight.ExtraBold,
+                    fontSize = if (big) 19.sp else 17.sp, maxLines = 1,
+                    modifier = Modifier.padding(start = 8.dp)
+                )
             }
         }
     }
