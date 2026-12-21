@@ -1,5 +1,8 @@
 # Nouveautés — GoodBrainRot
 
+## 4.83 — 2026-12-21
+- **Leçons de musique — l'appli ne joue plus que les 3 notes suivantes.** Après une étape réussie, la démonstration ne reprend plus depuis le début : elle joue seulement les 3 nouvelles notes (les points des notes déjà apprises restent pleins). L'enfant, lui, rejoue toujours tout depuis la première note pour passer à la suite. Les groupes déjà entendus se réécoutent en touchant leurs points, et la flèche ↻ rejoue toute l'étape.
+
 ## 4.82 — 2026-12-21
 - **Leçons de musique — groupes de 3 notes à toucher.** Le gros bouton bleu disparaît. Chaque groupe de 3 points déjà joué par la démonstration est entouré et se touche : il rejoue ses 3 notes exactement comme la démonstration (son, lame du xylophone ou touche du piano qui s'allume, point qui s'illumine), sans effacer ce que l'enfant a déjà joué juste. La flèche ↻ en haut rejoue toute l'étape.
 - **Après une erreur, l'enfant choisit** : plus de réécoute automatique. « Oups ! » s'affiche avec un bouton « Tout réécouter » sur la même ligne (rien ne bouge à l'écran) ; on peut aussi toucher seulement le groupe qui intéresse, ou réessayer tout de suite depuis la première note de l'étape.
