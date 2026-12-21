@@ -24,6 +24,14 @@
     <string name="boat_controls">Управление</string>
     <string name="boat_controls_turn">Поворот + двойное касание — занос</string>
     <string name="boat_controls_drift">Только занос</string>
+    <string name="boat_controls_pad">Геймпад</string>
+    <string name="boat_btn_drift">Занос</string>
+    <string name="boat_btn_dive">Нырок</string>
+    <string name="boat_hint_dive">Ныряй под барьеры!</string>
+    <string name="boat_pearl_count">Жемчужины: %1$d из %2$d</string>
+    <string name="boat_dpad_desc">Крестовина: влево и вправо</string>
+    <string name="boat_btn_drift_desc">Кнопка заноса: держи для заноса, отпусти для турбо</string>
+    <string name="boat_btn_dive_desc">Кнопка нырка</string>
     <string name="activity_stars">Звёздный дождь</string>
     <string name="activity_shmup">Crimson Sky</string>
     <string name="activity_vroum">Vroum Vrouuuuuuum</string>
