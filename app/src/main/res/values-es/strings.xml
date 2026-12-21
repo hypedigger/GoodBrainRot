@@ -575,6 +575,7 @@
 
     <!-- Île aux jeux (menu des jeux) -->
     <string name="island_title">La isla de los juegos</string>
+    <string name="island_balloon">Globo aerostático: arrástralo para girar la isla, toca dos veces para volver a la vista inicial</string>
     <string name="island_play">Jugar</string>
     <string name="place_airport">Aeropuerto</string>
     <string name="place_circuit">Circuito</string>

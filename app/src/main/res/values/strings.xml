@@ -584,6 +584,7 @@
 
     <!-- Île aux jeux (menu des jeux) -->
     <string name="island_title">Game Island</string>
+    <string name="island_balloon">Hot-air balloon: drag it to turn the island, double-tap to go back to the start view</string>
     <string name="island_play">Play</string>
     <string name="place_airport">Airport</string>
     <string name="place_circuit">Race track</string>

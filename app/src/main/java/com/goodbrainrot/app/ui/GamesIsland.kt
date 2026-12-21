@@ -73,6 +73,8 @@ import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.scale
+import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.Layout
@@ -98,6 +100,9 @@ import com.goodbrainrot.app.R
 import androidx.compose.ui.viewinterop.AndroidView
 import com.goodbrainrot.app.ui.theme.InkColor
 import kotlinx.coroutines.launch
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
+import kotlin.math.pow
 import kotlin.math.roundToInt
 import kotlin.math.sin
 
@@ -411,23 +416,124 @@ private fun GamesIsland2D(onOpenActivity: (String) -> Unit, onBack: () -> Unit) 
 }
 
 // ---------------------------------------------------------------------------------------------------------------
-// L'île en 3D : la même île, en vraie 3D animée (voir ui/island). Les étiquettes restent celles de Compose ; elles
+// L'île aux jeux en 3D : la même île, en vraie 3D animée (voir ui/island). Les étiquettes restent celles de Compose ; elles
 // suivent la projection de leur lieu à chaque image. Toucher l'île vise le lieu (rayon jusqu'au sol), il rebondit,
-// étincelle, puis le jeu s'ouvre.
+// étincelle, puis le jeu s'ouvre. Une montgolfière posée en bas de l'écran sert de manette : la tirer fait tourner l'île
+// autour de son centre (gauche / droite) et monter ou descendre le regard (haut / bas). Le décor réagit au doigt.
 // ---------------------------------------------------------------------------------------------------------------
 
-private val LEFT_COL = PLACES.indices.filter { PLACES[it].side < 0 }.toIntArray()
-private val RIGHT_COL = PLACES.indices.filter { PLACES[it].side > 0 }.toIntArray()
-
-/** [stackColumn] sans allocation (appelée à chaque image) : [order] sert de tableau de travail. */
-private fun stackColumnInPlace(ys: FloatArray, idx: IntArray, order: IntArray, gap: Float, minY: Float, maxY: Float) {
-    val n = idx.size
+/** [stackColumn] sans allocation (appelée à chaque image) : [order] sert de tableau de travail ; [n] premiers de [idx]. */
+private fun stackColumnInPlace(ys: FloatArray, idx: IntArray, n: Int, order: IntArray, gap: Float, minY: Float, maxY: Float) {
     for (k in 0 until n) order[k] = idx[k]
     for (a in 1 until n) { var b = a; while (b > 0 && ys[order[b - 1]] > ys[order[b]]) { val s = order[b]; order[b] = order[b - 1]; order[b - 1] = s; b-- } }
     var prev = Float.NEGATIVE_INFINITY
     for (k in 0 until n) { val i = order[k]; ys[i] = maxOf(ys[i], minY, prev + gap); prev = ys[i] }
     var next = Float.POSITIVE_INFINITY
     for (k in n - 1 downTo 0) { val i = order[k]; ys[i] = minOf(ys[i], maxY, next - gap); next = ys[i] }
+}
+
+/**
+ * Manette « montgolfière » : décalage du doigt (pixels), position affichée du ballon (ressort au lâcher), vitesses de
+ * rotation (degrés/s) avec accélération et inertie, brûleur, retour au point de vue d'origine (double tape).
+ */
+private class IslandOrbit {
+    var dragging = false
+    var rawX = 0f; var rawY = 0f
+    var offX = 0f; var offY = 0f; var velX = 0f; var velY = 0f
+    var yaw = com.goodbrainrot.app.ui.island.IslandViewMemory.yaw
+    var pitch = com.goodbrainrot.app.ui.island.IslandViewMemory.pitch
+    var yawVel = 0f; var pitchVel = 0f
+    var burn = 0f; var puffAt = 0L
+    var resetAt = 0L; var resetYaw = 0f; var resetPitch = 0f
+    var last = 0L
+
+    /** Avance d'une image ([now] en ms) ; [radius] : course maximale du ballon (pixels). */
+    fun step(now: Long, radius: Float) {
+        val dt = if (last == 0L) 0.016f else ((now - last) / 1000f).coerceIn(0f, 0.05f)
+        last = now
+        if (dragging) {
+            // course élastique : le ballon suit le doigt puis résiste au bord
+            val len = kotlin.math.sqrt(rawX * rawX + rawY * rawY)
+            val k = if (len > 1e-3f) radius * kotlin.math.tanh(len / radius) / len else 0f
+            offX = rawX * k; offY = rawY * k; velX = 0f; velY = 0f
+        } else {
+            // retour au repos : ressort un peu rebondissant
+            val ks = 130f; val c = 2f * 0.55f * kotlin.math.sqrt(ks)
+            velX += (-ks * offX - c * velX) * dt; velY += (-ks * offY - c * velY) * dt
+            offX += velX * dt; offY += velY * dt
+        }
+        val vx = offX / radius; val vy = offY / radius
+        fun shape(v: Float): Float {
+            val a = ((kotlin.math.abs(v) - 0.1f) / 0.85f).coerceIn(0f, 1f)
+            return kotlin.math.sign(v) * a.toDouble().pow(1.35).toFloat()
+        }
+        val tYaw = if (dragging) -shape(vx) * 90f else 0f
+        val tPitch = if (dragging) -shape(vy) * 50f else 0f
+        val tau = if (dragging) 0.16f else 0.5f
+        val f = 1f - kotlin.math.exp(-dt / tau)
+        yawVel += (tYaw - yawVel) * f; pitchVel += (tPitch - pitchVel) * f
+        if (resetAt != 0L) {
+            val u = ((now - resetAt) / 850f).coerceIn(0f, 1f)
+            val e = u * u * (3f - 2f * u)
+            yaw = resetYaw * (1f - e)
+            pitch = resetPitch + (com.goodbrainrot.app.ui.island.IslandCam.PITCH - resetPitch) * e
+            yawVel = 0f; pitchVel = 0f
+            if (u >= 1f) resetAt = 0L
+        } else {
+            yaw += yawVel * dt; pitch += pitchVel * dt
+        }
+        val pMin = com.goodbrainrot.app.ui.island.IslandCam.PITCH_MIN; val pMax = com.goodbrainrot.app.ui.island.IslandCam.PITCH_MAX
+        if (pitch < pMin) { pitch = pMin; if (pitchVel < 0f) pitchVel = 0f }
+        if (pitch > pMax) { pitch = pMax; if (pitchVel > 0f) pitchVel = 0f }
+        if (yaw > 180f) yaw -= 360f
+        if (yaw < -180f) yaw += 360f
+        // brûleur : flamme pendant qu'on tire, petite bouffée à la tape
+        val mag = kotlin.math.sqrt(vx * vx + vy * vy)
+        var tb = if (dragging && mag > 0.15f) 0.55f + 0.45f * kotlin.math.min(1f, mag) else 0f
+        if (puffAt != 0L && now - puffAt < 380L) tb = maxOf(tb, 1f)
+        burn += (tb - burn) * (1f - kotlin.math.exp(-dt / (if (tb > burn) 0.06f else 0.35f)))
+    }
+
+    fun startReset(now: Long) {
+        var y = yaw % 360f; if (y > 180f) y -= 360f; if (y < -180f) y += 360f
+        resetYaw = y; resetPitch = pitch; resetAt = now
+    }
+}
+
+private fun distToSegment(px: Float, py: Float, ax: Float, ay: Float, bx: Float, by: Float): Float {
+    val dx = bx - ax; val dy = by - ay
+    val l2 = dx * dx + dy * dy
+    val t = if (l2 < 1e-6f) 0f else (((px - ax) * dx + (py - ay) * dy) / l2).coerceIn(0f, 1f)
+    val qx = ax + dx * t - px; val qy = ay + dy * t - py
+    return kotlin.math.sqrt(qx * qx + qy * qy)
+}
+
+/** Sons du décor touché (sons déjà présents dans l'appli, volume de décor) ; les rebonds suivent l'animation. */
+private fun decorSound(scope: kotlinx.coroutines.CoroutineScope, kind: Int, inst: Int) {
+    val fn = com.goodbrainrot.app.ui.island.IslandFun
+    val sfx = com.goodbrainrot.app.audio.Sfx
+    fun later(ms: Long, block: () -> Unit) { scope.launch { kotlinx.coroutines.delay(ms); block() } }
+    val v = 1 + kotlin.random.Random.nextInt(4)
+    val r = 0.95f + kotlin.random.Random.nextFloat() * 0.1f
+    when (kind) {
+        fn.K_PALM -> {
+            sfx.play("gt_leaf", 0.45f, r)
+            val hit = (fn.cocoFirstHit(inst) * 1000f).toLong()
+            later(hit) { sfx.play("gz_bamboo", 0.42f, 1.15f) }
+            later(hit + 260L) { sfx.play("gz_bamboo", 0.22f, 1.35f) }
+        }
+        fn.K_TREE -> sfx.play("gt_leaf_" + (2 + kotlin.random.Random.nextInt(4)), 0.45f, r)
+        fn.K_SPY -> { sfx.play("gz_swish", 0.3f, 0.8f); later(1500L) { sfx.play("mn_games_$v", 0.45f, 1f) } }
+        fn.K_SOCK -> { sfx.play("gz_swish_3", 0.4f, 0.75f); later(520L) { sfx.play("gz_swish_2", 0.3f, 0.85f) } }
+        fn.K_GULL -> {
+            sfx.play("mn_listen_$v", 0.4f, r)
+            later(140L) { sfx.play("gz_swish", 0.25f, 1.2f) }
+            later(3050L) { sfx.play("mn_listen_" + (1 + (v % 4)), 0.28f, 1.05f) }
+        }
+        fn.K_CRAB -> { for (k in 0 until 3) later(820L + k * 230L) { sfx.play("gt_clip", 0.3f, 1.35f + k * 0.08f) } }
+        fn.K_MOUND -> sfx.play("mn_create_$v", 0.55f, r)
+        fn.K_PEBBLE -> { sfx.play("mn_home_$v", 0.45f, r * 1.1f); later(500L) { sfx.play("gz_bamboo_2", 0.22f, 1.6f) } }
+    }
 }
 
 @Composable
@@ -476,24 +582,21 @@ private fun GamesIsland3D(onOpenActivity: (String) -> Unit, onBack: () -> Unit, 
         }
     }
     val tapState = rememberUpdatedState(tapPlace)
+    val orbit = remember { IslandOrbit() }
 
     // Horloge d'image : les étiquettes relisent la projection de leur lieu à chaque image (mise en page seulement).
     val tick = remember { mutableStateOf(0L) }
     var introDone by remember { mutableStateOf(false) }
-    LaunchedEffect(Unit) {
-        while (true) {
-            androidx.compose.runtime.withFrameMillis { }
-            val now = android.os.SystemClock.uptimeMillis()
-            tick.value = now
-            if (!introDone && sync.readyAt != 0L && sync.intro(now) >= 0.72f) introDone = true
-        }
-    }
     val loop = rememberInfiniteTransition(label = "island3d")
     val bob = loop.animateFloat(0f, 6.2831855f, infiniteRepeatable(tween(3600, easing = LinearEasing)), label = "bob")
 
     val density = LocalDensity.current
     val dir = LocalLayoutDirection.current
     val safe = WindowInsets.safeDrawing
+    // ordre de dessin des étiquettes (de la plus lointaine à la plus proche) et colonne de chacune en légende (paysage)
+    val pillOrder = remember { mutableStateOf(IntArray(PLACES.size) { it }) }
+    val sides = remember { IntArray(PLACES.size) { PLACES[it].side } }
+    val sidesVer = remember { mutableStateOf(0) }
     Box(
         modifier = Modifier
             .layout { measurable, constraints ->
@@ -534,40 +637,167 @@ private fun GamesIsland3D(onOpenActivity: (String) -> Unit, onBack: () -> Unit, 
                 leftEdge = maxOf(reg[0], cx - isl - 14f * px); rightEdge = minOf(reg[2], cx + isl + 14f * px)
                 pillMinX = areaL + 6f * px; pillMaxX = areaR - 6f * px
             }
+            // montgolfière : en bas au milieu (portrait), en bas à droite dans la mer libre (paysage), au-dessus de la barre de gestes
+            val balloonH = (if (landscape) 80f else 92f) * px
+            val balloonX = if (landscape) w - rightI - 64f * px else w / 2f
+            val balloonY = h - botI - (if (landscape) 10f else 12f) * px - balloonH / 2f
+            val stickR = 44f * px
+            val labelPadPx = (30f * pillScale + 7f * pillScale + 4f) * px
+            val reservePx = if (landscape) 0f else balloonH + 18f * px
             androidx.compose.runtime.SideEffect {
                 sync.region = floatArrayOf(reg[0] / w, reg[1] / h, reg[2] / w, reg[3] / h)
                 sync.landscape = landscape
+                sync.labelPad = labelPadPx / h
+                sync.reserve = reservePx / h
+                sync.bX = balloonX / w; sync.bY = balloonY / h; sync.bH = balloonH / h
+                sync.balloonOn = true
             }
 
             // ---- projection des lieux (une fois par image, partagée par les étiquettes et le toucher) ----
             val cam = remember { com.goodbrainrot.app.ui.island.IslandCam() }
             val proj = remember { FloatArray(PLACES.size * 4) }
+            val depth = remember { FloatArray(PLACES.size) }
             val labelYs = remember { FloatArray(PLACES.size) }
             val order = remember { IntArray(PLACES.size) }
+            val colL = remember { IntArray(PLACES.size) }; val colR = remember { IntArray(PLACES.size) }
+            // étiquettes posées sur l'île : taille mesurée, soulèvement voulu et affiché (pour ne jamais se recouvrir)
+            val pillSize = remember { FloatArray(PLACES.size * 2) }
+            val liftT = remember { FloatArray(PLACES.size) }; val liftS = remember { FloatArray(PLACES.size) }
+            val placed = remember { FloatArray(PLACES.size * 4) }
+            val near = remember { IntArray(PLACES.size) }
+            val onIslandScale = if (landscape) pillScale * 0.85f else pillScale
+            val ptrHpx = 7f * px * onIslandScale
+            val topLimit = topI + 62f * px
             val last = remember { LongArray(1) }
             androidx.compose.runtime.SideEffect { last[0] = -1L }
             val half = 17f * px * pillScale
             val gap = 2f * half + 10f * px
+            val islTop = remember { FloatArray(1) }
             val anchors: () -> FloatArray = {
                 val now = tick.value
                 if (last[0] != now) {
                     last[0] = now
-                    cam.update(w, h, reg, landscape, (now - sync.t0) / 1000f, sync.intro(now))
+                    cam.update(w, h, reg, landscape, (now - sync.t0) / 1000f, sync.intro(now), sync.yaw, sync.pitch, labelPadPx / h, reservePx / h)
                     for (i in PLACES.indices) {
                         val p = com.goodbrainrot.app.ui.island.IslandWorld.PLACES[i]
                         cam.project(p.tip[0], p.tip[1], p.tip[2], w, h, proj, i * 4)
+                        depth[i] = cam.lastW
                         cam.project(p.dot[0], p.dot[1], p.dot[2], w, h, proj, i * 4 + 2)
                     }
                     if (landscape) {
                         for (i in PLACES.indices) labelYs[i] = proj[i * 4 + 3]
-                        stackColumnInPlace(labelYs, LEFT_COL, order, gap, areaT + 58f * px + half, areaB - half - 4f * px)
-                        stackColumnInPlace(labelYs, RIGHT_COL, order, gap, areaT + half + 6f * px, areaB - half - 4f * px)
+                        var nl = 0; var nr = 0
+                        for (i in PLACES.indices) { if (sides[i] < 0) colL[nl++] = i else if (sides[i] > 0) colR[nr++] = i }
+                        stackColumnInPlace(labelYs, colL, nl, order, gap, areaT + 58f * px + half, areaB - half - 4f * px)
+                        stackColumnInPlace(labelYs, colR, nr, order, gap, areaT + half + 6f * px, areaB - half - 4f * px)
                     }
+                    // étiquettes posées sur l'île : de la plus proche à la plus lointaine, chacune monte au-dessus de celles
+                    // déjà placées qu'elle recouvrirait ; le soulèvement affiché suit en douceur
+                    for (i in PLACES.indices) near[i] = i
+                    for (a in 1 until PLACES.size) { var b = a; while (b > 0 && depth[near[b - 1]] > depth[near[b]]) { val s = near[b]; near[b] = near[b - 1]; near[b - 1] = s; b-- } }
+                    var np = 0
+                    val gapPx = 3f * px
+                    for (o in PLACES.indices) {
+                        val i = near[o]
+                        liftT[i] = 0f
+                        if (landscape && sides[i] != 0) continue
+                        val pw = pillSize[i * 2]; val ph = pillSize[i * 2 + 1]
+                        if (pw <= 0f) continue
+                        val x0 = (proj[i * 4] - pw / 2f).coerceIn(pillMinX, (pillMaxX - pw).coerceAtLeast(pillMinX)); val x1 = x0 + pw
+                        val base = proj[i * 4 + 1] - ptrHpx
+                        var bottom = base
+                        for (pass in 0 until 5) {
+                            var moved = false
+                            for (q in 0 until np) {
+                                val qx0 = placed[q * 4]; val qy0 = placed[q * 4 + 1]; val qx1 = placed[q * 4 + 2]; val qy1 = placed[q * 4 + 3]
+                                if (x0 < qx1 + gapPx && x1 > qx0 - gapPx && bottom - ph < qy1 + gapPx && bottom > qy0 - gapPx) { bottom = qy0 - gapPx; moved = true }
+                            }
+                            if (!moved) break
+                        }
+                        bottom = maxOf(bottom, topLimit + ph).coerceAtMost(base)
+                        liftT[i] = base - bottom
+                        placed[np * 4] = x0; placed[np * 4 + 1] = bottom - ph; placed[np * 4 + 2] = x1; placed[np * 4 + 3] = bottom
+                        np++
+                    }
+                    for (i in PLACES.indices) liftS[i] += (liftT[i] - liftS[i]) * 0.22f
+                    islTop[0] = cam.islandTop(w, h)
                 }
                 proj
             }
 
+            // horloge d'image : manette, point de vue, ordre des étiquettes, colonnes de la légende
+            val sortBuf = remember { IntArray(PLACES.size) }
+            LaunchedEffect(landscape, w, h) {
+                while (true) {
+                    androidx.compose.runtime.withFrameMillis { }
+                    val now = android.os.SystemClock.uptimeMillis()
+                    orbit.step(now, stickR)
+                    sync.yaw = orbit.yaw; sync.pitch = orbit.pitch
+                    com.goodbrainrot.app.ui.island.IslandViewMemory.yaw = orbit.yaw
+                    com.goodbrainrot.app.ui.island.IslandViewMemory.pitch = orbit.pitch
+                    // (vers le bas, le ballon ne descend que de 3 dp : la nacelle reste au-dessus de la barre de gestes)
+                    sync.bDx = orbit.offX / h; sync.bDy = (if (orbit.offY > 0f) minOf(orbit.offY * 0.3f, 3f * px) else orbit.offY) / h
+                    sync.bRoll = -16f * orbit.offX / stickR; sync.bTilt = 9f * orbit.offY / stickR
+                    sync.bBurn = orbit.burn; sync.dragging = orbit.dragging
+                    tick.value = now
+                    if (!introDone && sync.readyAt != 0L && sync.intro(now) >= 0.72f) introDone = true
+                    if (sync.readyAt == 0L) continue
+                    anchors()
+                    // de l'arrière vers l'avant
+                    for (i in PLACES.indices) sortBuf[i] = i
+                    for (a in 1 until PLACES.size) { var b = a; while (b > 0 && depth[sortBuf[b - 1]] < depth[sortBuf[b]]) { val s = sortBuf[b]; sortBuf[b] = sortBuf[b - 1]; sortBuf[b - 1] = s; b-- } }
+                    if (!sortBuf.contentEquals(pillOrder.value)) pillOrder.value = sortBuf.copyOf()
+                    if (landscape) {
+                        var changed = false
+                        val cx = (reg[0] + reg[2]) * 0.5f; val hyst = 0.05f * w
+                        for (i in PLACES.indices) {
+                            if (PLACES[i].side == 0) continue
+                            val x = proj[i * 4 + 2]
+                            val ns = if (x < cx - hyst) -1 else if (x > cx + hyst) 1 else sides[i]
+                            if (ns != sides[i]) { sides[i] = ns; changed = true }
+                        }
+                        if (changed) { sidesVer.value++; last[0] = -1L }
+                    }
+                }
+            }
+
             AndroidView(factory = { glView.also { it.onResume() } }, modifier = Modifier.fillMaxSize())
+
+            // Ciel lointain : quand le regard descend et que l'île laisse du vide en haut, un horizon brumeux (ciel pâle,
+            // brume qui se fond dans la mer, petits nuages qui glissent quand on tourne) remplit cet espace.
+            val skyBrush = remember { Brush.verticalGradient(listOf(Color(0xFF8FD3EC), Color(0xFFBFE7F1), Color(0xFFE9F7F3)), 0f, 1000f) }
+            val hazeBrush = remember { Brush.verticalGradient(listOf(Color(0xF2E9F7F3), Color(0x99D2F0F0), Color(0x00BDE8EC)), 0f, 1000f) }
+            val skyK = remember { FloatArray(1) }
+            Box(
+                Modifier.fillMaxSize().drawBehind {
+                    @Suppress("UNUSED_VARIABLE") val tk = tick.value
+                    val top = islTop[0]
+                    val empty = top - (topI + 70f * px)
+                    val u = ((empty - 0.05f * h) / (0.16f * h)).coerceIn(0f, 1f)
+                    skyK[0] += (u * u * (3f - 2f * u) - skyK[0]) * 0.12f
+                    val k = skyK[0]
+                    if (k < 0.01f) return@drawBehind
+                    val hy = maxOf(topI + 36f * px, top * 0.42f)
+                    val fadeEnd = hy + (top - hy) * 0.8f
+                    scale(1f, hy / 1000f, pivot = Offset.Zero) { drawRect(skyBrush, size = Size(size.width, 1000f), alpha = k) }
+                    translate(0f, hy) {
+                        scale(1f, (fadeEnd - hy).coerceAtLeast(1f) / 1000f, pivot = Offset.Zero) { drawRect(hazeBrush, size = Size(size.width, 1000f), alpha = k) }
+                    }
+                    // nuages lointains posés sur l'horizon : ils défilent avec la rotation de l'île
+                    val yawF = sync.yaw / 360f
+                    for (c in 0 until 6) {
+                        var fx = (c * 0.29f + 0.07f + yawF * 1.6f) % 1.45f
+                        if (fx < 0f) fx += 1.45f
+                        val cx = (fx - 0.2f) * size.width
+                        val sc = (0.75f + 0.35f * ((c * 37) % 5) / 4f) * px
+                        val cy = hy - (4f + (c % 3) * 5f) * px
+                        val a = 0.75f * k
+                        drawOval(Color.White.copy(alpha = a), Offset(cx - 34f * sc, cy - 7f * sc), Size(68f * sc, 16f * sc))
+                        drawOval(Color.White.copy(alpha = a), Offset(cx - 18f * sc, cy - 17f * sc), Size(30f * sc, 22f * sc))
+                        drawOval(Color.White.copy(alpha = a), Offset(cx + 2f * sc, cy - 13f * sc), Size(24f * sc, 17f * sc))
+                    }
+                }
+            )
 
             // Voile de mer sous la barre d'état (les icônes système restent lisibles).
             Box(
@@ -575,8 +805,9 @@ private fun GamesIsland3D(onOpenActivity: (String) -> Unit, onBack: () -> Unit, 
                     .background(Brush.verticalGradient(listOf(SEA_TOP.copy(alpha = 0.55f), SEA_TOP.copy(alpha = 0f))))
             )
 
-            // ---- toucher : un lieu de l'île (rayon jusqu'au sol), ou passer l'entrée ----
+            // ---- toucher : un lieu de l'île (rayon jusqu'au sol), sinon le décor, sinon la mer (dauphin) ; ou passer l'entrée ----
             val hit = remember { FloatArray(2) }
+            val sp = remember { FloatArray(6) }
             Box(
                 Modifier.fillMaxSize().pointerInput(w, h, landscape) {
                     detectTapGestures { pos ->
@@ -593,54 +824,229 @@ private fun GamesIsland3D(onOpenActivity: (String) -> Unit, onBack: () -> Unit, 
                                 if (d < bestD) { bestD = d; best = i }
                             }
                         }
-                        if (best >= 0) tapState.value(best)
+                        if (best >= 0) { tapState.value(best); return@detectTapGestures }
+                        // décor : capsule projetée de chaque élément, rayon au moins 24 dp
+                        val taps = com.goodbrainrot.app.ui.island.IslandFun.TAPS
+                        var bk = -1; var bs = 1f
+                        for (k in taps.indices) {
+                            val tp = taps[k]
+                            if (!cam.project(tp.a[0], tp.a[1], tp.a[2], w, h, sp, 0)) continue
+                            if (!cam.project(tp.b[0], tp.b[1], tp.b[2], w, h, sp, 2)) continue
+                            val rr = cam.right
+                            cam.project(tp.a[0] + rr[0] * tp.r, tp.a[1] + rr[1] * tp.r, tp.a[2] + rr[2] * tp.r, w, h, sp, 4)
+                            val rad = maxOf(kotlin.math.hypot(sp[4] - sp[0], sp[5] - sp[1]), 24f * px)
+                            val s = distToSegment(pos.x, pos.y, sp[0], sp[1], sp[2], sp[3]) / rad
+                            if (s < bs) { bs = s; bk = k }
+                        }
+                        if (bk >= 0) {
+                            if (now - sync.decorAt[bk] >= taps[bk].durMs) {
+                                sync.decorAt[bk] = now
+                                com.goodbrainrot.app.Haptics.tap(context)
+                                decorSound(scope, taps[bk].kind, taps[bk].inst)
+                            }
+                            return@detectTapGestures
+                        }
+                        // vue rasante : le lieu se dresse au-dessus de son sol (phare, observatoire…) -> capsule à l'écran
+                        com.goodbrainrot.app.ui.island.IslandWorld.PLACES.forEachIndexed { i, p ->
+                            val pk = p.pick
+                            if (cam.project(pk[0], pk[1], pk[2], w, h, sp, 0) && cam.project(pk[0], p.tip[1] - 0.35f, pk[2], w, h, sp, 2)) {
+                                val rr = cam.right; val rw = pk[3] * 0.55f
+                                cam.project(pk[0] + rr[0] * rw, pk[1] + rr[1] * rw, pk[2] + rr[2] * rw, w, h, sp, 4)
+                                val rad = maxOf(kotlin.math.hypot(sp[4] - sp[0], sp[5] - sp[1]), 28f * px)
+                                val d = distToSegment(pos.x, pos.y, sp[0], sp[1], sp[2], sp[3]) / rad
+                                if (d < bestD) { bestD = d; best = i }
+                            }
+                        }
+                        if (best >= 0) { tapState.value(best); return@detectTapGestures }
+                        // la mer : un dauphin saute là où on a touché
+                        if (cam.rayToPlane(pos.x, pos.y, w, h, 0f, hit) && com.goodbrainrot.app.ui.island.IslandFun.deepSea(hit[0], hit[1]) &&
+                            now - sync.dolphinAt >= com.goodbrainrot.app.ui.island.IslandFun.DOLPHIN_MS) {
+                            val rr = cam.right
+                            val l = kotlin.math.sqrt(rr[0] * rr[0] + rr[2] * rr[2]).coerceAtLeast(1e-4f)
+                            val sg = if (kotlin.random.Random.nextBoolean()) 1f else -1f
+                            sync.dolphinX = hit[0]; sync.dolphinZ = hit[1]; sync.dolphinDx = rr[0] / l * sg; sync.dolphinDz = rr[2] / l * sg
+                            sync.dolphinAt = now
+                            com.goodbrainrot.app.Haptics.tap(context)
+                            com.goodbrainrot.app.audio.Sfx.play("vv_splash", 0.35f, 1.1f)
+                            scope.launch { kotlinx.coroutines.delay(1120L); com.goodbrainrot.app.audio.Sfx.play("vv_splash", 0.42f, 0.95f) }
+                        }
                     }
                 }
             )
 
-            // ---- étiquettes : elles sautent une à une quand la caméra s'est posée ----
-            if (introDone) PLACES.forEachIndexed { i, pl ->
-                if (landscape && pl.side != 0) IslandPill(
+            // ---- étiquettes : elles sautent une à une quand la caméra s'est posée ; les plus proches par-dessus ----
+            @Suppress("UNUSED_VARIABLE") val sv = sidesVer.value
+            if (introDone) for (i in pillOrder.value) androidx.compose.runtime.key(i) {
+                val pl = PLACES[i]
+                val side = sides[i]
+                if (landscape && side != 0) IslandPill(
                     place = pl, index = i, selected = i == selected,
                     tip = { val a = anchors(); Offset(a[i * 4 + 2], a[i * 4 + 3]) },
                     minX = pillMinX, maxX = pillMaxX, scale = pillScale,
                     bob = bob, onClick = { tapPlace(i) },
-                    side = pl.side, edgeX = if (pl.side < 0) leftEdge else rightEdge,
+                    side = side, edgeX = if (side < 0) leftEdge else rightEdge,
                     labelCy = { anchors(); labelYs[i] }, delayMs = 0L
                 ) else IslandPill(
                     place = pl, index = i, selected = i == selected,
                     tip = { val a = anchors(); Offset(a[i * 4], a[i * 4 + 1]) },
                     minX = pillMinX, maxX = pillMaxX,
                     scale = if (landscape) pillScale * 0.85f else pillScale,
-                    bob = bob, onClick = { tapPlace(i) }, delayMs = 0L
+                    bob = bob, onClick = { tapPlace(i) }, delayMs = 0L,
+                    lift = { anchors(); liftS[i] }, sizeOut = pillSize
                 )
             }
 
-            // ---- En-tête : bouton retour, titre ----
+            // ---- montgolfière : zone de toucher (le ballon est dessiné par la scène 3D) ----
+            val touch = 112f * px
+            val balloonLabel = stringResource(R.string.island_balloon)
+            Box(
+                Modifier
+                    .offset { IntOffset((balloonX - touch / 2f).roundToInt(), (balloonY - touch / 2f).roundToInt()) }
+                    .size(with(density) { touch.toDp() })
+                    .semantics { contentDescription = balloonLabel }
+                    .pointerInput(Unit) {
+                        var lastUp = 0L
+                        awaitEachGesture {
+                            val down = awaitFirstDown(requireUnconsumed = false)
+                            down.consume()
+                            val t0 = android.os.SystemClock.uptimeMillis()
+                            if (sync.readyAt == 0L || sync.intro(t0) < 1f) {
+                                if (sync.readyAt != 0L && sync.skipAt == 0L) sync.skipAt = t0
+                                return@awaitEachGesture
+                            }
+                            var moved = false
+                            orbit.rawX = 0f; orbit.rawY = 0f
+                            while (true) {
+                                val ev = awaitPointerEvent()
+                                val c = ev.changes.firstOrNull { it.id == down.id } ?: break
+                                if (!c.pressed) { c.consume(); break }
+                                val dx = c.position.x - down.position.x; val dy = c.position.y - down.position.y
+                                if (!moved && dx * dx + dy * dy > viewConfiguration.touchSlop * viewConfiguration.touchSlop) {
+                                    moved = true
+                                    orbit.dragging = true; orbit.resetAt = 0L
+                                    com.goodbrainrot.app.Haptics.tap(context)
+                                    com.goodbrainrot.app.audio.Sfx.play("gt_flame_ignite", 0.22f, 1.15f)
+                                }
+                                if (moved) { orbit.rawX = dx; orbit.rawY = dy }
+                                c.consume()
+                            }
+                            orbit.dragging = false
+                            val now = android.os.SystemClock.uptimeMillis()
+                            if (!moved && now - t0 < 450L) {
+                                com.goodbrainrot.app.Haptics.tap(context)
+                                orbit.puffAt = now; sync.bHopAt = now
+                                if (now - lastUp < 380L) {
+                                    // double tape : retour au point de vue d'origine
+                                    orbit.startReset(now); lastUp = 0L
+                                    com.goodbrainrot.app.audio.Sfx.play("gz_swish", 0.3f, 0.9f)
+                                } else {
+                                    lastUp = now
+                                    com.goodbrainrot.app.audio.Sfx.play("gt_flame_ignite", 0.18f, 1.3f)
+                                }
+                            }
+                        }
+                    }
+            )
+
+            // ---- En-tête : bouton retour, enseigne en bois ----
             Row(
                 verticalAlignment = Alignment.CenterVertically,
-                modifier = Modifier.padding(start = with(density) { leftI.toDp() } + 6.dp, top = with(density) { topI.toDp() } + 4.dp)
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(start = with(density) { leftI.toDp() } + 6.dp, end = with(density) { rightI.toDp() } + 12.dp, top = with(density) { topI.toDp() } + 4.dp)
             ) {
                 BackButton(onBack = onBack)
-                IslandTitle()
+                IslandTitle(bob, Modifier.weight(1f, fill = false))
             }
         }
     }
 }
 
+/**
+ * Titre de l'île : enseigne en bois peint suspendue à deux cordes (elles montent hors de l'écran), qui se balance
+ * doucement ; lettres crème à l'ombre portée brune, liseré corail. Tout est dessiné (aucune image), le texte est la
+ * chaîne traduite et rétrécit s'il le faut.
+ */
 @Composable
-private fun IslandTitle() {
+private fun IslandTitle(bob: State<Float>? = null, modifier: Modifier = Modifier) {
+    val drop = remember { Animatable(0f) }
+    LaunchedEffect(Unit) { drop.animateTo(1f, spring(dampingRatio = 0.42f, stiffness = 170f)) }
+    val shape = RoundedCornerShape(13.dp)
+    val grain = remember { Path() }
     Box(
         contentAlignment = Alignment.Center,
-        modifier = Modifier.padding(start = 2.dp).heightIn(min = 40.dp).menuGlass(14.dp).padding(horizontal = 16.dp, vertical = 4.dp)
+        modifier = modifier
+            .padding(start = 4.dp, top = 2.dp)
+            .graphicsLayer {
+                val a = drop.value
+                translationY = (1f - a) * -90f * density
+                alpha = a.coerceIn(0f, 1f)
+                val ph = bob?.value ?: 0f
+                rotationZ = 1.3f * sin(ph + 0.7f) + (1f - a) * 6f
+                // pivot au-dessus de l'enseigne (là où les cordes se rejoignent)
+                transformOrigin = TransformOrigin(0.5f, -1.4f)
+            }
+            .drawBehind {
+                // cordes qui montent hors de l'écran (torsades), ombre portée
+                val dp1 = density
+                val top = -size.height * 3f
+                for (fx in floatArrayOf(0.17f, 0.83f)) {
+                    val x = size.width * fx
+                    drawLine(Color(0x33000000), Offset(x + 1.5f * dp1, top), Offset(x + 1.5f * dp1, 6f * dp1), 3.2f * dp1)
+                    drawLine(Color(0xFFE6CD98), Offset(x, top), Offset(x, 6f * dp1), 2.6f * dp1)
+                    var y = 6f * dp1
+                    while (y > top) { drawLine(Color(0x55A0763E), Offset(x - 1.2f * dp1, y), Offset(x + 1.2f * dp1, y - 2.2f * dp1), 1f * dp1); y -= 4.5f * dp1 }
+                }
+            }
+            .shadow(6.dp, shape, clip = false, ambientColor = Color(0x44000000), spotColor = Color(0x66000000))
+            .clip(shape)
+            .drawBehind {
+                val dp1 = density
+                val w = size.width; val h = size.height
+                // bois chaud, deux planches
+                drawRect(Brush.verticalGradient(listOf(Color(0xFFF2B46C), Color(0xFFE39A51), Color(0xFFD7873F))))
+                val mid = h * 0.52f
+                drawLine(Color(0x55945224), Offset(0f, mid), Offset(w, mid), 1.6f * dp1)
+                drawLine(Color(0x40FFE2B8), Offset(0f, mid + 1.6f * dp1), Offset(w, mid + 1.6f * dp1), 1f * dp1)
+                // veinures douces
+                for (k in 0 until 5) {
+                    val y0 = h * (0.12f + 0.19f * k) + (if (k % 2 == 0) 1f else -1f) * dp1
+                    grain.reset()
+                    grain.moveTo(w * 0.04f, y0)
+                    grain.cubicTo(w * 0.3f, y0 - 2.5f * dp1, w * 0.55f, y0 + 2.5f * dp1, w * 0.96f, y0 - 0.5f * dp1)
+                    drawPath(grain, Color(0x1F7A3E14), style = Stroke(1.1f * dp1, cap = StrokeCap.Round))
+                }
+                // nœud du bois
+                drawOval(Color(0x24834418), Offset(w * 0.78f, h * 0.66f), Size(9f * dp1, 4.5f * dp1))
+                // biseau : lumière en haut, ombre en bas
+                drawRect(Brush.verticalGradient(0f to Color(0x55FFF3DC), 0.18f to Color(0x00FFF3DC), 0.8f to Color(0x00000000), 1f to Color(0x40683010)))
+                // liseré corail peint, clous des cordes
+                drawRoundRect(Color(0xFFE8675A), Offset(4f * dp1, 4f * dp1), Size(w - 8f * dp1, h - 8f * dp1),
+                    androidx.compose.ui.geometry.CornerRadius(9f * dp1), style = Stroke(1.6f * dp1))
+                for (fx in floatArrayOf(0.17f, 0.83f)) {
+                    val c = Offset(w * fx, 7.5f * dp1)
+                    drawCircle(Color(0xFF7A4A26), 2.6f * dp1, c)
+                    drawCircle(Color(0x99FFE9C4), 1f * dp1, c - Offset(0.7f * dp1, 0.7f * dp1))
+                }
+            }
+            .border(1.5.dp, Color(0xFFA9622C), shape)
+            .heightIn(min = 44.dp)
+            .padding(start = 18.dp, end = 18.dp, top = 9.dp, bottom = 6.dp)
     ) {
         FitText(
             text = stringResource(R.string.island_title),
-            maxSize = 22.sp, minSize = 15.sp,
-            style = TextStyle(fontWeight = FontWeight.ExtraBold, color = InkColor)
+            maxSize = 21.sp, minSize = 13.sp,
+            style = TextStyle(
+                fontFamily = ISLAND_TITLE_FONT, fontWeight = FontWeight.Black, color = Color(0xFFFFF6E2),
+                shadow = Shadow(Color(0xCC7A3B12), Offset(0f, 2.2f), 1.5f), letterSpacing = 0.3.sp
+            )
         )
     }
 }
+
+private val ISLAND_TITLE_FONT = androidx.compose.ui.text.font.FontFamily(
+    androidx.compose.ui.text.font.Font(R.font.rubik_bold, FontWeight.Bold), androidx.compose.ui.text.font.Font(R.font.rubik_black, FontWeight.Black)
+)
 
 /**
  * Étiquette d'un lieu : pastille blanche (rouge si choisie) avec l'icône du jeu et le nom du lieu, et une
@@ -656,7 +1062,8 @@ private fun IslandPill(
     place: IslandPlace, index: Int, selected: Boolean,
     tip: () -> Offset, minX: Float, maxX: Float, scale: Float,
     bob: State<Float>, onClick: () -> Unit,
-    side: Int = 0, edgeX: Float = 0f, labelCy: () -> Float = { 0f }, delayMs: Long = 260L
+    side: Int = 0, edgeX: Float = 0f, labelCy: () -> Float = { 0f }, delayMs: Long = 260L,
+    lift: () -> Float = { 0f }, sizeOut: FloatArray? = null
 ) {
     val callout = side != 0
     val appear = remember { Animatable(0f) }
@@ -736,10 +1143,21 @@ private fun IslandPill(
                     drawCircle(fill, 6.5f * density * scale, to)
                     drawCircle(ink, 3f * density * scale, to)
                 } else {
+                    // étiquette soulevée pour ne pas en cacher une autre : la pointe finit sur une tige jusqu'au lieu
+                    val l = lift()
+                    if (l > 0.5f * density) {
+                        val sh = Offset(0f, 1.2f * density)
+                        drawLine(Color(0x33000000), Offset(tipX, tipY - l) + sh, Offset(tipX, tipY) + sh, 3.4f * density * scale, cap = StrokeCap.Round)
+                        drawLine(fill, Offset(tipX, tipY - l), Offset(tipX, tipY), 2.2f * density * scale, cap = StrokeCap.Round)
+                        val k = (l / (6f * density)).coerceIn(0f, 1f)
+                        drawCircle(Color(0x33000000), 4.6f * density * scale * k, Offset(tipX, tipY) + sh)
+                        drawCircle(fill, 4f * density * scale * k, Offset(tipX, tipY))
+                        drawCircle(ink, 1.8f * density * scale * k, Offset(tipX, tipY))
+                    }
                     pointer.reset()
-                    pointer.moveTo(tipX - ptrW / 2f, tipY - ptrH - 1.5f * density)
-                    pointer.lineTo(tipX + ptrW / 2f, tipY - ptrH - 1.5f * density)
-                    pointer.lineTo(tipX, tipY)
+                    pointer.moveTo(tipX - ptrW / 2f, tipY - l - ptrH - 1.5f * density)
+                    pointer.lineTo(tipX + ptrW / 2f, tipY - l - ptrH - 1.5f * density)
+                    pointer.lineTo(tipX, tipY - l)
                     pointer.close()
                     drawPath(pointer, fill)
                 }
@@ -757,7 +1175,8 @@ private fun IslandPill(
             val maxW = (minOf(170f * density * scale, maxX - minX)).roundToInt().coerceAtLeast(1)
             val p = measurables[0].measure(Constraints(maxWidth = maxW))
             val x = (tipX - p.width / 2f).coerceIn(minX, (maxX - p.width).coerceAtLeast(minX))
-            val y = tipY - ptrH - p.height
+            val y = tipY - ptrH - p.height - lift()
+            if (sizeOut != null) { sizeOut[index * 2] = p.width.toFloat(); sizeOut[index * 2 + 1] = p.height.toFloat() }
             layout(constraints.maxWidth, constraints.maxHeight) { p.place(x.roundToInt(), y.roundToInt()) }
         }
     }
