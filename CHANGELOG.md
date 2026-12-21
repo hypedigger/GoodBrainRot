@@ -1,5 +1,9 @@
 # Nouveautés — GoodBrainRot
 
+## 4.79 — 2026-12-21
+- **Musique — nouvelle catégorie « Apprentissage ».** On choisit le piano ou le xylophone, puis un petit morceau connu (Au clair de la lune, Ah ! vous dirai-je maman, Frère Jacques, Ode à la joie, Vive le vent, Lettre à Élise au piano…), classé par niveau : pastille verte Facile, orange Moyen, rouge Difficile. Un bouton à gauche fait écouter le morceau, un bouton à droite ouvre la leçon.
+- **La leçon** : l'appli joue les 3 premières notes (la lame ou la touche s'allume), l'enfant les rejoue ; puis les 6 premières, 9, 12… jusqu'au morceau entier. Une fausse note fait rejouer tout le passage déjà appris, et on n'avance pas tant qu'il n'est pas réussi en entier. Au piano, c'est un vrai clavier classique (10 touches au plus par morceau, 20 à l'écran au maximum) pour donner envie de passer à un vrai instrument. Morceau terminé = 3 étoiles et une coche dans la liste, par profil.
+
 ## 4.78 — 2026-12-21
 - **Jardinier Zen — l'Épée de feu.** Nouvel outil légendaire, le 7e des outils à main (2 500 pièces, après la hache du titan) : carte « LÉGENDAIRE » animée de flammes dans l'atelier, gerbe de feu à l'achat et en main. En Rush, le jardinier la tient en 3D, lame en flammes qui crache des braises ; chaque coup laisse une traînée de feu qui tranche encore un court instant. En Tranche, les moitiés coupées gardent des bords rougeoyants ; en Topiaire, de petites flammèches à chaque coupe. Rien ne brûle et pas de fumée. Sons provisoires (sabre et sifflement) en attendant les sons dédiés.
 

@@ -82,7 +82,13 @@ fun hubChildren(hubRoute: String): List<MenuEntry> = when (hubRoute) {
         MenuEntry(Routes.XYLOPHONE, "🎶", R.string.activity_xylophone, iconRes = R.drawable.ic_notes),
         MenuEntry(Routes.GUITAR, "🎸", R.string.activity_guitar, iconRes = R.drawable.ic_guitar),
         MenuEntry(Routes.MPC_HIPHOP, "🎛️", R.string.activity_mpc_hiphop, iconRes = R.drawable.ic_mpc),
-        MenuEntry(Routes.MPC_ELECTRO, "🎚️", R.string.activity_mpc_electro, iconRes = R.drawable.ic_mpc)
+        MenuEntry(Routes.MPC_ELECTRO, "🎚️", R.string.activity_mpc_electro, iconRes = R.drawable.ic_mpc),
+        MenuEntry(Routes.LEARN, "", R.string.activity_learn, iconRes = R.drawable.ic_learn)
+    )
+    // Musique › Apprentissage : on choisit l'instrument sur lequel apprendre
+    Routes.LEARN -> listOf(
+        MenuEntry(Routes.learnList(LearnInstrument.PIANO.key), "", R.string.activity_piano, iconRes = R.drawable.ic_piano),
+        MenuEntry(Routes.learnList(LearnInstrument.XYLOPHONE.key), "", R.string.activity_xylophone, iconRes = R.drawable.ic_xylophone)
     )
     Routes.HUB_GUESS -> listOf(
         MenuEntry(Routes.QUIZ_IMG_ANIMAL, "🦁", R.string.activity_guess_animal, iconRes = R.drawable.ic_lion),
@@ -122,8 +128,8 @@ fun hubChildren(hubRoute: String): List<MenuEntry> = when (hubRoute) {
     else -> emptyList()
 }
 
-fun hubTitleRes(hubRoute: String): Int = TOP_HUBS.firstOrNull { it.route == hubRoute }?.labelRes
-    ?: R.string.app_name
+fun hubTitleRes(hubRoute: String): Int = if (hubRoute == Routes.LEARN) R.string.activity_learn
+    else TOP_HUBS.firstOrNull { it.route == hubRoute }?.labelRes ?: R.string.app_name
 
 /** Sous-menu d'un hub : titre, flèche retour, grille des activités. */
 @Composable

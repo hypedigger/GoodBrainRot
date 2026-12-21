@@ -439,6 +439,28 @@ object Settings {
         guitarFrets.intValue = value
         sp.edit().putInt("guitar_frets", value).apply()
     }
+
+    // Musique › Apprentissage : morceaux joués jusqu'au bout, PAR PROFIL (« xylophone:ode », « piano:elise »…).
+    private val learnVersion = mutableIntStateOf(0)
+
+    private fun learnKey(): String =
+        "learn_done_" + com.goodbrainrot.app.data.Profiles.currentId.value.ifBlank { "default" }
+
+    /** Morceaux appris par le profil actif (se recompose au changement de profil ou après [markLearned]). */
+    fun learnedSongs(): Set<String> {
+        learnVersion.intValue
+        if (!initialized) return emptySet()
+        return (sp.getString(learnKey(), "") ?: "").split("|").filter { it.isNotEmpty() }.toSet()
+    }
+
+    fun markLearned(instrument: String, songId: String) {
+        if (!initialized) return
+        val entry = "$instrument:$songId"
+        val done = learnedSongs()
+        if (entry in done) return
+        sp.edit().putString(learnKey(), (done + entry).joinToString("|")).apply()
+        learnVersion.intValue++
+    }
 }
 
 /** Types de quiz gérés par le moteur générique. */

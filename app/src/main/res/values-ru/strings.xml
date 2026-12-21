@@ -608,4 +608,32 @@
         <item quantity="many">%1$d дней подряд</item>
         <item quantity="other">%1$d дня подряд</item>
     </plurals>
+
+    <!-- Musique › Apprentissage -->
+    <string name="activity_learn">Учимся</string>
+    <string name="learn_listen">Послушать мелодию</string>
+    <string name="learn_stop">Стоп</string>
+    <string name="learn_start">Выучить мелодию</string>
+    <string name="learn_learned">Выучено</string>
+    <string name="learn_replay">Послушать ещё раз</string>
+    <string name="learn_phase_listen">Слушай…</string>
+    <string name="learn_phase_turn">Твоя очередь!</string>
+    <string name="learn_phase_good">Молодец!</string>
+    <string name="learn_phase_oops">Ой! Послушай ещё раз</string>
+    <string name="learn_done">Вся мелодия сыграна!</string>
+    <string name="song_au_clair">При свете луны</string>
+    <string name="song_twinkle">Маленькая звёздочка</string>
+    <string name="song_mary">У Мэри был барашек</string>
+    <string name="song_frere">Братец Яков</string>
+    <string name="song_ode">Ода к радости</string>
+    <string name="song_old_mac">Старый Макдональд</string>
+    <string name="song_london">Лондонский мост</string>
+    <string name="song_jingle">Jingle Bells</string>
+    <string name="song_row">Лодочка</string>
+    <string name="song_brahms">Колыбельная Брамса</string>
+    <string name="song_birthday">С днём рождения</string>
+    <string name="song_elise">К Элизе</string>
+    <string name="learn_level_easy">Лёгкий</string>
+    <string name="learn_level_medium">Средний</string>
+    <string name="learn_level_hard">Сложный</string>
 </resources>

@@ -489,11 +489,23 @@ private class XyloSkin {
             // 4. les lames
             for (i in 0 until XY_BARS) drawBar(fx, i, sheenU)
             // 5. par-dessus : halos, anneaux de choc, vagues, arcs d'accord, guirlande des tenons
+            val haloK = if (fx.lesson) 0.30f else 1f
             for (i in 0 until XY_BARS) {
                 val g = fx.glow[i]
                 if (g <= 0.02f) continue
                 translate(fx.su[i], fx.sv[i]) {
-                    scale(haloR, Offset.Zero) { drawCircle(bars[i].halo, 1f, Offset.Zero, alpha = min(1f, g) * 0.9f * ease, blendMode = BlendMode.Plus) }
+                    scale(haloR * haloK, Offset.Zero) { drawCircle(bars[i].halo, 1f, Offset.Zero, alpha = min(1f, g) * 0.9f * ease, blendMode = BlendMode.Plus) }
+                }
+            }
+            if (fx.lesson) {
+                // leçon : un liseré blanc net autour de la lame qui sonne (lisible même sans couleur)
+                for (i in 0 until XY_BARS) {
+                    if (!fx.isHeld(i)) continue
+                    val m = 3.5f * d
+                    drawRoundRect(
+                        Color.White, Offset(lay.left[i] - m, lay.top[i] - m), Size(bw + m * 2f, lay.len[i] + m * 2f),
+                        CornerRadius(corner.x + m, corner.y + m), alpha = 0.95f, style = Stroke(4f * d),
+                    )
                 }
             }
             for (i in 0 until XY_BARS) {

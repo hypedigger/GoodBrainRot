@@ -615,4 +615,32 @@
         <item quantity="one">%1$d-day streak</item>
         <item quantity="other">%1$d-day streak</item>
     </plurals>
+
+    <!-- Musique › Apprentissage -->
+    <string name="activity_learn">Learn</string>
+    <string name="learn_listen">Listen to the song</string>
+    <string name="learn_stop">Stop</string>
+    <string name="learn_start">Learn this song</string>
+    <string name="learn_learned">Learned</string>
+    <string name="learn_replay">Listen again</string>
+    <string name="learn_phase_listen">Listen…</string>
+    <string name="learn_phase_turn">Your turn!</string>
+    <string name="learn_phase_good">Well done!</string>
+    <string name="learn_phase_oops">Oops! Listen again</string>
+    <string name="learn_done">You can play the whole song!</string>
+    <string name="song_au_clair">Au Clair de la Lune</string>
+    <string name="song_twinkle">Twinkle, Twinkle, Little Star</string>
+    <string name="song_mary">Mary Had a Little Lamb</string>
+    <string name="song_frere">Frère Jacques</string>
+    <string name="song_ode">Ode to Joy</string>
+    <string name="song_old_mac">Old MacDonald Had a Farm</string>
+    <string name="song_london">London Bridge Is Falling Down</string>
+    <string name="song_jingle">Jingle Bells</string>
+    <string name="song_row">Row, Row, Row Your Boat</string>
+    <string name="song_brahms">Brahms\' Lullaby</string>
+    <string name="song_birthday">Happy Birthday</string>
+    <string name="song_elise">Für Elise</string>
+    <string name="learn_level_easy">Easy</string>
+    <string name="learn_level_medium">Medium</string>
+    <string name="learn_level_hard">Hard</string>
 </resources>
