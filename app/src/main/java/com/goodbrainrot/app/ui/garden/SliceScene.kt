@@ -31,11 +31,13 @@ internal class SVis {
     var has0 = false; var has1 = false
     var spin = 0f; var spinV = 0f; var tumble = 0f; var tumbleV = 0f
     var seed = 0f; var fresh = 0f
+    /** Épée de feu : bord de la face de coupe encore rougeoyant (1 -> 0). */
+    var ember = 0f
     var comX = 0f; var comY = 0f; var comZ = 0f
     fun copyFrom(o: SVis) {
         kind = o.kind; fruit = o.fruit; r = o.r; fullLen = o.fullLen; s0 = o.s0; s1 = o.s1
         System.arraycopy(o.c0, 0, c0, 0, 4); System.arraycopy(o.c1, 0, c1, 0, 4); has0 = o.has0; has1 = o.has1
-        spin = o.spin; spinV = o.spinV; tumble = o.tumble; tumbleV = o.tumbleV; seed = o.seed; fresh = o.fresh
+        spin = o.spin; spinV = o.spinV; tumble = o.tumble; tumbleV = o.tumbleV; seed = o.seed; fresh = o.fresh; ember = o.ember
         comX = o.comX; comY = o.comY; comZ = o.comZ
     }
 }
@@ -71,12 +73,12 @@ internal class SliceScene(private val g: GardenGame) {
         private const val SX = -0.222f; private const val SY = 0.165f; private const val SZ = -0.961f
         private const val HIVE_S = 0.52f
         private const val P_N = 640
-        private const val F_GROUND = 1; private const val F_SPLAT = 2; private const val F_FLUTTER = 4; private const val F_STREAK = 8; private const val F_FLAT = 16
+        private const val F_GROUND = 1; private const val F_SPLAT = 2; private const val F_FLUTTER = 4; private const val F_STREAK = 8; private const val F_FLAT = 16; private const val F_FLAME = 32
         private const val PK_LIT = 0; private const val PK_DROP = 1; private const val PK_ADD = 2; private const val PK_SOFT = 3
         private const val T_LEAF = 0; private const val T_PETAL = 1; private const val T_CHIP = 2; private const val T_DISC = 3; private const val T_STAR = 4
         private const val T_RING = 5; private const val T_BEAM = 6; private const val T_PUFF = 7; private const val T_LINE = 8; private const val T_SEED = 9
-        private const val T_MAPLE = 10; private const val T_VIGN = 11; private const val T_DROP = 12
-        private const val TRAIL_N = 48; private const val TRAIL_T = 0.2f
+        private const val T_MAPLE = 10; private const val T_VIGN = 11; private const val T_DROP = 12; private const val T_FLAME = FireFx.T_FLAME
+        private const val TRAIL_N = 72; private const val TRAIL_T = 0.2f
     }
 
     // ---------------------------------------------------------------- ressources (fil d'arrière-plan)
@@ -99,7 +101,7 @@ internal class SliceScene(private val g: GardenGame) {
     private class CapU(val p: SProg) {
         val vp = p.u("uVP"); val model = p.u("uModel"); val cc = p.u("uCapC"); val cu = p.u("uCapU"); val cv = p.u("uCapV"); val cn = p.u("uCapN")
         val clip0 = p.u("uClip0"); val clip1 = p.u("uClip1"); val scale = p.u("uScale"); val prof = p.u("uProf"); val profP = p.u("uProfP")
-        val kind = p.u("uKind"); val node = p.u("uNode"); val seed = p.u("uSeed"); val fresh = p.u("uFresh"); val edge = p.u("uEdge")
+        val kind = p.u("uKind"); val node = p.u("uNode"); val seed = p.u("uSeed"); val fresh = p.u("uFresh"); val edge = p.u("uEdge"); val ember = p.u("uEmber")
     }
     private class FxU(val p: SProg) { val vp = p.u("uVP"); val tex = p.u("uTex"); val camF = p.u("uCamF") }
 
@@ -114,7 +116,7 @@ internal class SliceScene(private val g: GardenGame) {
     // ---------------------------------------------------------------- objets et effets
     private val parts = ArrayList<SPart>()
     private val spare = ArrayList<SPart>()
-    private val solidFx = FxBatch(760); private val softFx = FxBatch(900); private val screenFx = FxBatch(160)
+    private val solidFx = FxBatch(760); private val softFx = FxBatch(900); private val screenFx = FxBatch(420)
     private val pX = FloatArray(P_N); private val pY = FloatArray(P_N); private val pZ = FloatArray(P_N)
     private val pVx = FloatArray(P_N); private val pVy = FloatArray(P_N); private val pVz = FloatArray(P_N)
     private val pLife = FloatArray(P_N); private val pMax = FloatArray(P_N); private val pSize = FloatArray(P_N); private val pSize1 = FloatArray(P_N)
@@ -248,6 +250,7 @@ internal class SliceScene(private val g: GardenGame) {
         else { nv.s0 = sc; nv.c0[0] = -cutN[0]; nv.c0[1] = -cutN[1]; nv.c0[2] = -cutN[2]; nv.c0[3] = -cutD; nv.has0 = true }
         nv.comY = (nv.s0 + nv.s1) / 2f * nv.fullLen
         nv.fresh = 1f
+        if (sword) nv.ember = 1f
         if (child != null) {
             nv.spinV = pv.spinV * 1.25f + (Random.nextFloat() - 0.5f) * 90f
         } else if (part != null) {
@@ -284,6 +287,7 @@ internal class SliceScene(private val g: GardenGame) {
                 repeat(6) { val k = 0.8f + Random.nextFloat() * 0.35f; leaf(x, y, z, 0.42f * k, 0.70f * k, 0.22f * k, T_LEAF, 0.12f) }
             }
         }
+        if (sword) fireCut(x, y, z, if (v.kind == K_LOG) 1.3f else 1f)
         if (g.tool.id == 14 || g.tool.id == 13) sparks(x, y, z, if (g.tool.id == 13) 0.5f else 1f, if (g.tool.id == 13) 0.95f else 0.7f, if (g.tool.id == 13) 1f else 0.25f, 10)
         ui(UI_PTS, x, y, z, pts.toFloat(), (f.cuts + 1).toFloat(), r)
     }
@@ -308,6 +312,7 @@ internal class SliceScene(private val g: GardenGame) {
             p.v.c0[0] = nx * sg; p.v.c0[1] = ny * sg; p.v.c0[2] = nz * sg; p.v.c0[3] = s * sg; p.v.has0 = true; p.v.has1 = false
             p.v.comX = -nx * sg * 0.32f * R; p.v.comY = -ny * sg * 0.32f * R; p.v.comZ = -nz * sg * 0.32f * R
             p.v.fresh = 1f
+            if (sword) p.v.ember = 1f
             System.arraycopy(cutO, 0, p.orient, 0, 16)
             // position monde du centre de la moitié
             val cx = cutO[0] * p.v.comX + cutO[4] * p.v.comY + cutO[8] * p.v.comZ
@@ -350,6 +355,7 @@ internal class SliceScene(private val g: GardenGame) {
                     if (dark) 0.10f else 0.42f, if (dark) 0.08f else 0.24f, if (dark) 0.06f else 0.10f, 1f, 9.5f, 0.3f, F_GROUND)
             }
         }
+        if (sword) fireCut(px, py, pz, 1.1f)
         ui(UI_FRUIT, px, py, pz, pts.toFloat(), v.fruit.toFloat(), r)
     }
 
@@ -372,6 +378,7 @@ internal class SliceScene(private val g: GardenGame) {
             p.v.c0[0] = nx * sg; p.v.c0[1] = ny * sg; p.v.c0[2] = nz * sg; p.v.c0[3] = d * sg; p.v.has0 = true; p.v.has1 = false
             p.v.comX = -nx * sg * 0.2f; p.v.comY = cy - ny * sg * 0.2f - (if (side == 0) 0.0f else 0f); p.v.comZ = -nz * sg * 0.2f
             p.v.fresh = 1f
+            if (sword) p.v.ember = 1f
             System.arraycopy(cutO, 0, p.orient, 0, 16)
             val ox = p.v.comX; val oy = p.v.comY - v.comY; val oz = p.v.comZ
             p.x = f.pos.x + cutO[0] * ox + cutO[4] * oy + cutO[8] * oz
@@ -389,6 +396,7 @@ internal class SliceScene(private val g: GardenGame) {
         }
         repeat(8) { chip(hx, hyW, hz, 0.95f, 0.78f, 0.42f, 0.07f) }
         if (good) sparks(hx, hyW, hz, 1f, 0.85f, 0.3f, 12)
+        if (sword) fireCut(hx, hyW, hz, 1.2f)
         ui(if (good) UI_NEST_OK else UI_NEST_BAD, hx, hyW, hz, pts.toFloat(), 0f, r)
     }
 
@@ -500,6 +508,35 @@ internal class SliceScene(private val g: GardenGame) {
         emit(PK_ADD, T_LINE, x, y, z + 0.5f, gdx * 0.01f, gdy * 0.01f, 0f, 0.18f, 0.16f * s, 0.05f, 1f, 1f, 1f, 1f, 0f, 0f, F_STREAK)
     }
 
+    // ---------------------------------------------------------------- Épée de feu (feu joyeux : additif, sans fumée)
+    private val sword: Boolean get() = g.tool.id == SWORD_ID
+    /** Braise qui monte en voletant et s'éteint. */
+    private fun ember(x: Float, y: Float, z: Float, spread: Float, up: Float) {
+        val w = Random.nextFloat()
+        emit(PK_ADD, T_DISC, x + (Random.nextFloat() - 0.5f) * spread, y + (Random.nextFloat() - 0.5f) * spread, z + 0.1f,
+            (Random.nextFloat() - 0.5f) * 1.6f * up, (0.8f + Random.nextFloat() * 1.6f) * up, (Random.nextFloat() - 0.3f) * 0.8f,
+            0.6f + Random.nextFloat() * 0.7f, 0.05f + Random.nextFloat() * 0.035f, 0.012f, 1f, 0.42f + 0.40f * w, 0.06f + 0.22f * w, 1f, -1.4f, 1.5f, F_FLUTTER)
+    }
+    /** Langue de flamme qui monte et rétrécit (dessinée debout, penchée par sa vitesse). */
+    private fun lick(x: Float, y: Float, z: Float, h: Float, vx: Float, vy: Float, vz: Float, life: Float, warm: Float = 0.5f) {
+        emit(PK_ADD, T_FLAME, x, y, z + 0.12f, vx, vy, vz, life, h, h * 0.35f, 1f, 0.55f + 0.35f * warm, 0.14f + 0.35f * warm * warm, 0.85f, -1f, 2.2f, F_FLAME)
+    }
+    /** Coupe à l'Épée de feu : flammèches au point de coupe, braises, étincelles orange. */
+    private fun fireCut(x: Float, y: Float, z: Float, k: Float) {
+        repeat(4) { lick(x + (Random.nextFloat() - 0.5f) * 0.25f * k, y, z, (0.30f + Random.nextFloat() * 0.25f) * k, gdx * 0.8f + (Random.nextFloat() - 0.5f), 1.2f + Random.nextFloat(), 0f, 0.35f + Random.nextFloat() * 0.2f, Random.nextFloat()) }
+        repeat(10) { ember(x, y, z, 0.3f * k, 1.2f) }
+        sparks(x, y, z, 1f, 0.62f, 0.18f, 8)
+        emit(PK_ADD, T_DISC, x, y, z + 0.3f, 0f, 0.2f, 0f, 0.35f, 0.55f * k, 0.9f * k, 1f, 0.45f, 0.10f, 0.55f, 0f, 0f, 0)
+    }
+    /** Première coupe d'un geste à l'Épée de feu : gerbe de flammes, anneau orange, lueur chaude sur tout l'écran. */
+    fun onFlare(x: Float, y: Float, z: Float) {
+        ring(x, y, z, 1f, 0.55f, 0.12f, 2.6f)
+        repeat(9) { val a = Random.nextFloat() * TAU; val sp = 1.2f + Random.nextFloat() * 1.8f
+            lick(x, y, z, 0.45f + Random.nextFloat() * 0.35f, cos(a) * sp, sin(a).coerceAtLeast(-0.2f) * sp + 1.5f, 0.3f, 0.45f + Random.nextFloat() * 0.25f, Random.nextFloat()) }
+        repeat(16) { ember(x, y, z, 0.5f, 1.8f) }
+        screenFlash = max(screenFlash, 0.16f); flashR = 1f; flashG = 0.62f; flashB = 0.25f
+    }
+
     // =====================================================================================================  mise à jour
     /** [dt] temps du jeu (ralenti compris), [dt0] temps réel. */
     fun update(dt: Float, dt0: Float) {
@@ -509,6 +546,7 @@ internal class SliceScene(private val g: GardenGame) {
             val v = g.flying[i].vis ?: continue
             v.spin += v.spinV * dt; v.tumble += v.tumbleV * dt
             if (v.fresh > 0f) v.fresh = max(0f, v.fresh - dt0 * 3.5f)
+            if (v.ember > 0f) { v.ember = max(0f, v.ember - dt0 * 0.45f); val f = g.flying[i]; if (Random.nextFloat() < v.ember * dt0 * 16f) ember(f.pos.x, f.pos.y, f.pos.z, 0.25f, 0.6f) }
         }
         // morceaux libres
         var i = 0
@@ -519,6 +557,7 @@ internal class SliceScene(private val g: GardenGame) {
             p.vy -= p.grav * dt
             p.x += p.vx * dt; p.y += p.vy * dt; p.z += p.vz * dt
             if (p.v.fresh > 0f) p.v.fresh = max(0f, p.v.fresh - dt0 * 3.5f)
+            if (p.v.ember > 0f) { p.v.ember = max(0f, p.v.ember - dt0 * 0.45f); if (Random.nextFloat() < p.v.ember * dt0 * 14f) ember(p.x, p.y, p.z, 0.2f, 0.6f) }
             if (p.mode == 0) {
                 val rest = if (p.v.kind == K_FRUIT) p.v.r * 0.45f else 0.12f
                 if (p.y < rest && p.vy < 0f) {
@@ -836,7 +875,7 @@ internal class SliceScene(private val g: GardenGame) {
     }
 
     private fun drawCaps(u: CapU, v: SVis, model: FloatArray) {
-        GLES20.glUniform1f(u.seed, v.seed); GLES20.glUniform1f(u.fresh, v.fresh)
+        GLES20.glUniform1f(u.seed, v.seed); GLES20.glUniform1f(u.fresh, v.fresh); GLES20.glUniform1f(u.ember, v.ember)
         val a = assets
         if (v.kind == K_FRUIT) {
             val k = v.fruit; val R = v.r
@@ -1008,7 +1047,13 @@ internal class SliceScene(private val g: GardenGame) {
                 }
                 PK_DROP -> solidFx.quad(pX[j], pY[j], pZ[j], rx * s, ry * s, rz * s, ux * s, uy * s, uz * s, rx, ry, rz, 0f, 0f, 1f, 1f, pR[j], pG[j], pB[j], 1f, 1f)
                 else -> {
-                    if (fl and F_STREAK != 0) {
+                    if (fl and F_FLAME != 0) {
+                        // flamme debout, penchée par sa vitesse (elle file avec le geste), qui vacille
+                        var ax = pVx[j] * 0.18f; var ay = 1f + max(0f, pVy[j]) * 0.05f; var az = pVz[j] * 0.1f
+                        val al = sqrt(ax * ax + ay * ay + az * az); ax /= al; ay /= al; az /= al
+                        val fk = 0.85f + 0.15f * sin(clock * 29f + j * 1.7f)
+                        FireFx.flame(softFx, pX[j], pY[j], pZ[j], ax, ay, az, s * fk, s * 0.42f, rx, ry, rz, pR[j], pG[j], pB[j], alpha)
+                    } else if (fl and F_STREAK != 0) {
                         var dx = pVx[j]; var dy = pVy[j]; var dz = pVz[j]
                         var l = sqrt(dx * dx + dy * dy + dz * dz)
                         if (l < 1e-3f) { dx = gdx; dy = gdy; dz = gdz; l = 1f }
@@ -1082,7 +1127,8 @@ internal class SliceScene(private val g: GardenGame) {
             5 -> { tr = 1f; tg = 0.8f; tb = 0.4f }
             else -> { tr = mixf(tool.r, 1f, 0.55f); tg = mixf(tool.g, 1f, 0.55f); tb = mixf(tool.b, 1f, 0.55f) }
         }
-        if (tCount >= 2) for (pass in 0..1) {
+        if (tool.id == SWORD_ID) FireFx.trail(screenFx, tX, tY, tT, tS, tHead, tCount, TRAIL_N, clock, viewW, viewH, hw, fingerDown, fingerX, fingerY)
+        else if (tCount >= 2) for (pass in 0..1) {
             val w = if (pass == 0) hw else cw
             val cr = if (pass == 0) tr else 1f; val cg = if (pass == 0) tg else 1f; val cb = if (pass == 0) tb else 1f
             val amul = if (pass == 0) 0.55f else 1f
@@ -1106,7 +1152,7 @@ internal class SliceScene(private val g: GardenGame) {
             }
         }
         // éclat au bout du doigt
-        if (fingerDown && fingerX >= 0f) {
+        if (fingerDown && fingerX >= 0f && tool.id != SWORD_ID) {
             val s = hw * 2.2f
             screenFx.quad4(nx(fingerX - s), ny(fingerY - s), nx(fingerX - s), ny(fingerY + s), nx(fingerX + s), ny(fingerY + s), nx(fingerX + s), ny(fingerY - s),
                 tu0(T_DISC), tv0(T_DISC), tu1(T_DISC), tv1(T_DISC), tr, tg, tb, 0.5f, 0.5f, 2f)

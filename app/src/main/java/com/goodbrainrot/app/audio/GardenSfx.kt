@@ -107,6 +107,10 @@ object GardenSfx {
         4 to ToolSound(Bank("gt_shark", 4, minGapMs = 35L), 0.95f, 0.50f),                   // requin-cisaille : mâchoire de métal
         5 to ToolSound(Bank("gt_axe", 4, minGapMs = 35L), 1.00f, 0.55f,                      // hache du titan : élan + « tchok »
             swing = Bank("gt_axe_swing", 3, priority = 0), swingVol = 0.75f),
+        // Épée de feu : PROVISOIRE, sons déjà présents dans l'appli (aucun nouveau son sans écoute préalable) —
+        // le souffle de lame de la Tranche pour l'élan, le grésillement du sabre (étincelles, sève qui chuinte) pour la coupe.
+        6 to ToolSound(Bank("gt_saber_cut", 3, minGapMs = 40L), 0.80f, 0.40f,
+            swing = Bank("gz_swish", 5, priority = 1, minGapMs = 90L), swingVol = 0.70f),
         // filière électrique
         10 to ToolSound(Bank("gt_mous_cut", 3, minGapMs = 40L), 0.70f, 0.30f,                // tondeuse à moustache
             loop = "gt_mous_loop", loopVol = 0.42f, speedPitch = 0.05f, loadPitch = -0.03f),
@@ -138,6 +142,7 @@ object GardenSfx {
     fun preview(id: Int) {
         val t = forTool(id)
         t.start?.play(t.startVol)
+        if (id == 6) t.swing?.play(t.swingVol, 0.9f, 0.9f)   // l'Épée de feu fend l'air avant de trancher
         cut(t, 0.8f)
     }
 

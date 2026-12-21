@@ -67,6 +67,7 @@
     <string name="gz_t_m3">Hedge shears</string>
     <string name="gz_t_m4">Shark shears</string>
     <string name="gz_t_m5">Titan\'s axe</string>
+    <string name="gz_t_m6">Flame sword</string>
     <string name="gz_t_e0">Moustache trimmer</string>
     <string name="gz_t_e1">Battery snips</string>
     <string name="gz_t_e2">Hedge trimmer</string>
@@ -598,6 +599,8 @@
     <string name="gz_ws_d3">Long blades for big hedges.</string>
     <string name="gz_ws_d4">Its jaws chomp several shoots at once.</string>
     <string name="gz_ws_d5">TCHAK! Everything around the blow falls.</string>
+    <string name="gz_ws_d6">Cuts it all, and its fire trail keeps slicing!</string>
+    <string name="gz_ws_legend">LEGENDARY</string>
     <string name="gz_ws_d10">Bzzz… Small, but it trims everything in its path.</string>
     <string name="gz_ws_d11">Cuts everything it touches, no effort needed.</string>
     <string name="gz_ws_d12">Shaves a whole row of shoots in one swipe.</string>

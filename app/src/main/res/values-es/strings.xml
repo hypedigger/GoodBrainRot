@@ -66,6 +66,7 @@
     <string name="gz_t_m4">Tiburón-tijera</string>
     <string name="gz_t_e0">Recortadora de bigote</string>
     <string name="gz_t_m5">Hacha del titán</string>
+    <string name="gz_t_m6">Espada de fuego</string>
     <string name="gz_t_e1">Mini podadora a pilas</string>
     <string name="gz_t_e2">Cortasetos</string>
     <string name="gz_t_e3">Sable láser de jardín</string>
@@ -589,6 +590,8 @@
     <string name="gz_ws_d3">Hojas largas para setos grandes.</string>
     <string name="gz_ws_d4">Sus fauces muerden varios brotes a la vez.</string>
     <string name="gz_ws_d5">¡TCHAK! Todo cae alrededor del golpe.</string>
+    <string name="gz_ws_d6">¡Corta todo, y su estela de fuego sigue cortando!</string>
+    <string name="gz_ws_legend">LEGENDARIA</string>
     <string name="gz_ws_d10">Bzzz… Pequeña, pero corta todo a su paso.</string>
     <string name="gz_ws_d11">Corta todo lo que toca, sin esfuerzo.</string>
     <string name="gz_ws_d12">Rapa una fila entera de brotes de un gesto.</string>

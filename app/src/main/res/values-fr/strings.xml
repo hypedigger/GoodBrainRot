@@ -65,6 +65,7 @@
     <string name="gz_t_m3">Cisaille à haie</string>
     <string name="gz_t_m4">Requin-cisaille</string>
     <string name="gz_t_m5">Hache du titan</string>
+    <string name="gz_t_m6">Épée de feu</string>
     <string name="gz_t_e0">Tondeuse à moustache</string>
     <string name="gz_t_e1">Mini-sécateur à pile</string>
     <string name="gz_t_e2">Taille-haie</string>
@@ -589,6 +590,8 @@
     <string name="gz_ws_d3">De longues lames pour les grandes haies.</string>
     <string name="gz_ws_d4">Ses mâchoires croquent plusieurs pousses d\'un coup.</string>
     <string name="gz_ws_d5">TCHAK ! Tout tombe autour du coup de hache.</string>
+    <string name="gz_ws_d6">Tranche tout, et sa traînée de feu coupe encore !</string>
+    <string name="gz_ws_legend">LÉGENDAIRE</string>
     <string name="gz_ws_d10">Bzzz… Petite, mais elle coupe tout sur son passage.</string>
     <string name="gz_ws_d11">Il coupe tout ce qu\'il touche, sans forcer.</string>
     <string name="gz_ws_d12">Rase toute une rangée de pousses d\'un geste.</string>

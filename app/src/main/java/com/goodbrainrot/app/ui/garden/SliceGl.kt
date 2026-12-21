@@ -298,7 +298,7 @@ void main() {
 """
     private const val CAP_FS = """
 uniform vec4 uClip0; uniform vec4 uClip1; uniform vec3 uScale; uniform sampler2D uProf; uniform vec3 uProfP;
-uniform float uKind; uniform vec4 uNode; uniform float uSeed; uniform float uFresh; uniform float uEdge;
+uniform float uKind; uniform vec4 uNode; uniform float uSeed; uniform float uFresh; uniform float uEdge; uniform float uEmber;
 varying vec3 vObj; varying vec3 vWp; varying vec2 vQ; varying vec3 vN;
 float h2(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
 float n2(vec2 p) {
@@ -434,6 +434,13 @@ void main() {
     vec3 c = light(base, n, vWp, 1.0, mat, sss);
     c += base * uKeyCol * sss * smoothstep(0.55, 0.95, rd) * 0.6;
     c += vec3(1.0, 0.95, 0.85) * uFresh * 0.45;
+    if (uEmber > 0.0) {
+        // Épée de feu : le bord de la coupe rougeoie (braises qui palpitent), un liseré à peine roussi, puis tout refroidit
+        float rim = smoothstep(0.58, 0.97, rd);
+        float spots = 0.55 + 0.9 * n2(vec2(ang * 7.0 + uSeed * 13.0, rd * 9.0 + uEmber * 3.0));
+        c = mix(c, c * vec3(0.62, 0.46, 0.38), smoothstep(0.90, 1.0, rd) * uEmber * 0.55);
+        c += vec3(1.0, 0.40, 0.07) * (rim * spots * 2.2 + 0.14) * uEmber * uEmber;
+    }
     gl_FragColor = vec4(fogMix(tone(c), vWp), 1.0);
 }
 """
