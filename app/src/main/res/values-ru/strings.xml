@@ -575,6 +575,7 @@
 
     <!-- Île aux jeux (menu des jeux) -->
     <string name="island_title">Остров игр</string>
+    <string name="island_balloon">Воздушный шар: потяни, чтобы повернуть остров; коснись дважды, чтобы вернуть вид</string>
     <string name="island_play">Играть</string>
     <string name="place_airport">Аэропорт</string>
     <string name="place_circuit">Трасса</string>

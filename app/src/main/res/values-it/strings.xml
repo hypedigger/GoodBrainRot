@@ -575,6 +575,7 @@
 
     <!-- Île aux jeux (menu des jeux) -->
     <string name="island_title">L’isola dei giochi</string>
+    <string name="island_balloon">Mongolfiera: trascinala per far girare l’isola, tocca due volte per tornare alla vista iniziale</string>
     <string name="island_play">Gioca</string>
     <string name="place_airport">Aeroporto</string>
     <string name="place_circuit">Circuito</string>

@@ -575,6 +575,7 @@
 
     <!-- Île aux jeux (menu des jeux) -->
     <string name="island_title">L’île aux jeux</string>
+    <string name="island_balloon">Montgolfière : la faire glisser pour tourner l’île, toucher deux fois pour revenir à la vue de départ</string>
     <string name="island_play">Jouer</string>
     <string name="place_airport">Aéroport</string>
     <string name="place_circuit">Circuit</string>

@@ -1,5 +1,10 @@
 # Nouveautés — GoodBrainRot
 
+## 4.86 — 2026-12-21
+- **L'île aux jeux — montgolfière pour tourner autour de l'île.** Une petite montgolfière flotte en bas de l'écran : on la tire à gauche ou à droite pour faire tourner l'île autour de son centre, vers le haut ou le bas pour changer l'angle de vue (de presque vertical à rasant). L'île reste centrée et remplit l'écran sous tous les angles, avec un ciel et des nuages à l'horizon en vue rasante. Double toucher sur la montgolfière : retour à la vue normale. Les jeux s'ouvrent toujours en touchant leur lieu, quel que soit l'angle.
+- **Décor à toucher** : palmiers qui lâchent une noix de coco, arbres qui perdent leurs feuilles, longue-vue qui pivote, manche à air qui tournoie, mouette qui fait un tour, crabe qui sort en pinçant, buissons qui gigotent, galets qui sautillent, et un dauphin qui saute quand on touche la mer. Une petite étincelle montre de temps en temps ce qu'on peut toucher.
+- **Nouveau titre** : un panneau de bois peint, suspendu par deux cordes, qui se balance doucement.
+
 ## 4.85 — 2026-12-21
 - **Leçons de musique — on apprend par phrase chantée.** Fini les paquets de 3 notes qui coupaient la musique : chaque morceau est découpé là où l'on respire en chantant (« Au clair de la lune » / « mon ami Pierrot », « Jingle bells, jingle bells » / « jingle all the way »…), en groupes de 3 à 10 notes selon la chanson. Les points suivent ce découpage, chaque phrase déjà entendue se touche pour la réécouter, et après une phrase réussie l'appli ne joue que la phrase suivante. Les 13 morceaux (xylophone et piano) sont découpés à la main.
 

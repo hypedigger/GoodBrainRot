@@ -318,6 +318,29 @@ internal class IslandSync {
     @Volatile var tapAt = 0L
     @Volatile var failed = false
 
+    /** Point de vue choisi avec la montgolfière (degrés) : tour autour de l'île, hauteur du regard. */
+    @Volatile var yaw = IslandViewMemory.yaw
+    @Volatile var pitch = IslandViewMemory.pitch
+    /** Hauteur d'une étiquette au-dessus de sa pointe, et bande du bas laissée à la montgolfière (fractions de la hauteur de la vue). */
+    @Volatile var labelPad = 0f
+    @Volatile var reserve = 0f
+
+    /**
+     * Montgolfière (posée à l'écran) : centre au repos (x en fraction de la largeur, y en fraction de la hauteur), hauteur,
+     * déplacement du doigt (fractions de la hauteur), roulis et tangage (degrés), brûleur (0..1).
+     */
+    @Volatile var balloonOn = false
+    @Volatile var bX = 0.5f; @Volatile var bY = 0.9f; @Volatile var bH = 0.1f
+    @Volatile var bDx = 0f; @Volatile var bDy = 0f; @Volatile var bRoll = 0f; @Volatile var bTilt = 0f; @Volatile var bBurn = 0f
+    @Volatile var bHopAt = 0L
+    @Volatile var dragging = false
+
+    /** Décor touché : instant de la dernière tape de chaque élément de [IslandFun.TAPS] (0 = jamais). */
+    val decorAt = LongArray(IslandFun.TAPS.size)
+    /** Dauphin : instant du saut, point de la mer, direction (unitaire). */
+    @Volatile var dolphinAt = 0L
+    @Volatile var dolphinX = 0f; @Volatile var dolphinZ = 0f; @Volatile var dolphinDx = 1f; @Volatile var dolphinDz = 0f
+
     fun intro(now: Long): Float {
         val r = readyAt
         if (r == 0L) return 0f
@@ -330,8 +353,14 @@ internal class IslandSync {
 }
 
 /**
- * Caméra de l'île : orientation fixe (plongée à 3/4 depuis le sud), distance et décentrage optique calculés pour que
- * la boîte utile tienne dans la zone demandée ; respiration lente et entrée par-dessus. Sans allocation par image.
+ * Caméra de l'île : plongée à 3/4, tournée autour du centre de l'île selon le point de vue choisi (montgolfière) ;
+ * distance et décentrage optique calculés pour que l'île tienne dans la zone demandée ; respiration lente et entrée
+ * par-dessus. Sans allocation par image.
+ *
+ * Cadrage : au point de vue d'origine, la boîte utile de l'illustration (inchangé) ; dès qu'on tourne, le plus gros
+ * possible tant que les lieux de jeu (zones de toucher et étiquettes) restent à l'écran, au-dessus de la montgolfière,
+ * et l'île (son contour) centrée dans la place libre — les deux cadrages se fondent sur les premiers degrés. Distance
+ * et décentrage suivent leur cible en douceur (~0,25 s) : pas de saut de zoom en tournant.
  */
 internal class IslandCam {
     val vp = FloatArray(16)
@@ -341,21 +370,42 @@ internal class IslandCam {
     private val view = FloatArray(16); private val proj = FloatArray(16); private val tmp = FloatArray(16); private val shift = FloatArray(16)
     var ex = 0f; var ey = 0f; var ez = 0f; private set
     private var fitW = -1f; private var fitH = -1f; private var fitL = false
+    private var fitYaw = Float.NaN; private var fitPitch = Float.NaN; private var fitPad = -1f; private var fitRes = -1f
     private val fitR = FloatArray(4)
     private var dist = 30f; private var sx = 0f; private var sy = 0f
+    /** Cible du cadrage (lissée vers dist, sx, sy) ; [snap] : saut direct (première image, taille de vue changée). */
+    private var tDist = 30f; private var tSx = 0f; private var tSy = 0f
+    private var snap = true; private var lastT = -1f
     private val v4 = FloatArray(4); private val o4 = FloatArray(4)
+    /** Profondeur (w de clip) du dernier point projeté par [project] : trier les étiquettes de l'arrière vers l'avant. */
+    var lastW = 0f; private set
 
     companion object {
         const val PITCH = 57f
+        const val PITCH_MIN = 31f
+        const val PITCH_MAX = 70f
         const val FOV = 25f
         val TX = -0.1f; val TY = 0.4f; val TZ = 1.4f
+        /** Lissage du cadrage (secondes). */
+        const val FIT_TAU = 0.25f
+        /** Contour de l'île (milieu de la plage), 32 points x, y, z : la masse de l'île à centrer à l'écran. */
+        private const val ON = 32
+        val OUTLINE: FloatArray by lazy {
+            val o = FloatArray(ON * 3)
+            for (i in 0 until ON) {
+                val a = -3.1415927f + i * (6.2831855f / ON)
+                val r = IslandWorld.outline(a) + 0.5f * IslandWorld.sandWidth(a)
+                o[i * 3] = IslandWorld.CX + cos(a) * r; o[i * 3 + 1] = 0.3f; o[i * 3 + 2] = IslandWorld.CZ + sin(a) * r
+            }
+            o
+        }
     }
 
     private fun setup(w: Float, h: Float, d: Float, pitchDeg: Float, yawDeg: Float, out: FloatArray) {
         val p = Math.toRadians(pitchDeg.toDouble()).toFloat(); val yw = Math.toRadians(yawDeg.toDouble()).toFloat()
         ex = TX + d * cos(p) * sin(yw); ey = TY + d * sin(p); ez = TZ + d * cos(p) * cos(yw)
         Matrix.setLookAtM(view, 0, ex, ey, ez, TX, TY, TZ, 0f, 1f, 0f)
-        Matrix.perspectiveM(proj, 0, FOV, w / max(1f, h), max(1f, d - 30f), d + 70f)
+        Matrix.perspectiveM(proj, 0, FOV, w / max(1f, h), max(1f, d - 30f), d + 90f)
         Matrix.multiplyMM(out, 0, proj, 0, view, 0)
     }
 
@@ -366,8 +416,9 @@ internal class IslandCam {
     }
 
     private val pts = FloatArray(2)
-    private fun extent(w: Float, h: Float, d: Float, box: FloatArray, res: FloatArray) {
-        setup(w, h, d, PITCH, 0f, tmp)
+    /** Étendue écran (NDC) de la boîte utile [box] vue à la distance [d]. */
+    private fun extent(w: Float, h: Float, d: Float, pitch: Float, yaw: Float, box: FloatArray, res: FloatArray) {
+        setup(w, h, d, pitch, yaw, tmp)
         var x0 = 9f; var x1 = -9f; var y0 = 9f; var y1 = -9f
         for (c in 0 until 6) {
             val x = if (c % 2 == 0) box[0] else box[1]
@@ -380,36 +431,132 @@ internal class IslandCam {
         res[0] = x0; res[1] = x1; res[2] = y0; res[3] = y1
     }
 
+    /** Étendue écran (NDC) des lieux de jeu : zones de toucher (resserrées) et pointes des étiquettes ([pad] au-dessus). */
+    private fun extentPlaces(w: Float, h: Float, d: Float, pitch: Float, yaw: Float, landscape: Boolean, pad: Float, res: FloatArray) {
+        setup(w, h, d, pitch, yaw, tmp)
+        var x0 = 9f; var x1 = -9f; var y0 = 9f; var y1 = -9f
+        val places = IslandWorld.PLACES
+        for (i in places.indices) {
+            val pk = places[i].pick
+            // en largeur, le cœur de la zone de toucher suffit (l'île remplit l'écran même vue de côté) ; en hauteur,
+            // la zone plus large (la montgolfière et le titre ne doivent pas la masquer)
+            for (c in 0 until 8) {
+                val r = pk[3] * (if (c < 4) 0.12f else 0.6f)
+                val q = c % 4
+                val x = pk[0] + if (q == 0) r else if (q == 1) -r else 0f
+                val z = pk[2] + if (q == 2) r else if (q == 3) -r else 0f
+                ndc(tmp, x, pk[1], z, pts)
+                if (c < 4) { x0 = min(x0, pts[0]); x1 = max(x1, pts[0]) } else { y0 = min(y0, pts[1]); y1 = max(y1, pts[1]) }
+            }
+            // étiquettes posées sur l'île (en paysage, seul l'observatoire garde la sienne : les autres vont en légende)
+            if (!landscape || i == 2) {
+                val tp = places[i].tip
+                ndc(tmp, tp[0], tp[1], tp[2], pts)
+                x0 = min(x0, pts[0]); x1 = max(x1, pts[0]); y0 = min(y0, pts[1]); y1 = max(y1, pts[1] + pad)
+            } else {
+                val dt = places[i].dot
+                ndc(tmp, dt[0], dt[1], dt[2], pts)
+                x0 = min(x0, pts[0]); x1 = max(x1, pts[0]); y0 = min(y0, pts[1]); y1 = max(y1, pts[1])
+            }
+        }
+        res[0] = x0; res[1] = x1; res[2] = y0; res[3] = y1
+    }
+
     private val ext = FloatArray(4)
-    private fun fit(w: Float, h: Float, region: FloatArray, landscape: Boolean) {
-        if (w == fitW && h == fitH && landscape == fitL && region.contentEquals(fitR)) return
-        fitW = w; fitH = h; fitL = landscape; System.arraycopy(region, 0, fitR, 0, 4)
+    private val oext = FloatArray(4)
+
+    /** Étendue écran (NDC) du contour de l'île, avec la matrice laissée par le dernier [setup] dans tmp. */
+    private fun extentOutline(res: FloatArray) {
+        var x0 = 9f; var x1 = -9f; var y0 = 9f; var y1 = -9f
+        val o = OUTLINE
+        for (i in 0 until o.size / 3) {
+            ndc(tmp, o[i * 3], o[i * 3 + 1], o[i * 3 + 2], pts)
+            x0 = min(x0, pts[0]); x1 = max(x1, pts[0]); y0 = min(y0, pts[1]); y1 = max(y1, pts[1])
+        }
+        res[0] = x0; res[1] = x1; res[2] = y0; res[3] = y1
+    }
+    private val solA = FloatArray(3); private val solB = FloatArray(3)
+
+    /** Distance et décentrage pour que l'étendue tienne dans [rx0, rx1] × [ry0, ry1] (NDC) -> out = d, sx, sy. */
+    private fun solve(w: Float, h: Float, pitch: Float, yaw: Float, places: Boolean, landscape: Boolean, pad: Float,
+                      rx0: Float, rx1: Float, ry0: Float, ry1: Float, out: FloatArray) {
         val box = if (landscape) IslandWorld.FIT_LANDSCAPE else IslandWorld.FIT_PORTRAIT
-        val rx0 = region[0] / w * 2f - 1f; val rx1 = region[2] / w * 2f - 1f
-        val ry0 = 1f - region[3] / h * 2f; val ry1 = 1f - region[1] / h * 2f
         var lo = 4f; var hi = 400f
-        repeat(40) {
+        repeat(36) {
             val mid = (lo + hi) * 0.5f
-            extent(w, h, mid, box, ext)
+            if (places) extentPlaces(w, h, mid, pitch, yaw, landscape, pad, ext) else extent(w, h, mid, pitch, yaw, box, ext)
             if (ext[1] - ext[0] <= rx1 - rx0 && ext[3] - ext[2] <= ry1 - ry0) hi = mid else lo = mid
         }
-        dist = hi
-        extent(w, h, dist, box, ext)
-        sx = (rx0 + rx1) * 0.5f - (ext[0] + ext[1]) * 0.5f
-        sy = (ry0 + ry1) * 0.5f - (ext[2] + ext[3]) * 0.5f
+        if (places) extentPlaces(w, h, hi, pitch, yaw, landscape, pad, ext) else extent(w, h, hi, pitch, yaw, box, ext)
+        out[0] = hi
+        out[1] = (rx0 + rx1) * 0.5f - (ext[0] + ext[1]) * 0.5f
+        out[2] = (ry0 + ry1) * 0.5f - (ext[2] + ext[3]) * 0.5f
+        if (places) {
+            // l'île elle-même (son contour) au milieu de la place libre, tant que lieux et étiquettes restent dedans
+            extentOutline(oext)
+            val cx = (rx0 + rx1) * 0.5f - (oext[0] + oext[1]) * 0.5f
+            val cy = (ry0 + ry1) * 0.5f - (oext[2] + oext[3]) * 0.5f
+            out[1] = cx.coerceIn(min(rx0 - ext[0], rx1 - ext[1]), max(rx0 - ext[0], rx1 - ext[1]))
+            out[2] = cy.coerceIn(min(ry0 - ext[2], ry1 - ext[3]), max(ry0 - ext[2], ry1 - ext[3]))
+        }
+    }
+
+    private fun fit(w: Float, h: Float, region: FloatArray, landscape: Boolean, yaw: Float, pitch: Float, pad: Float, reserve: Float) {
+        if (w == fitW && h == fitH && landscape == fitL && region.contentEquals(fitR) && yaw == fitYaw && pitch == fitPitch && pad == fitPad && reserve == fitRes) return
+        if (w != fitW || h != fitH || landscape != fitL || !region.contentEquals(fitR)) snap = true
+        fitW = w; fitH = h; fitL = landscape; System.arraycopy(region, 0, fitR, 0, 4); fitYaw = yaw; fitPitch = pitch; fitPad = pad; fitRes = reserve
+        val rx0 = region[0] / w * 2f - 1f; val rx1 = region[2] / w * 2f - 1f
+        val ry0 = 1f - region[3] / h * 2f; val ry1 = 1f - region[1] / h * 2f
+        // poids du cadrage « lieux de jeu » : 0 au point de vue d'origine, 1 dès qu'on a un peu tourné
+        var yw = yaw % 360f; if (yw > 180f) yw -= 360f; if (yw < -180f) yw += 360f
+        val k = max(abs(yw) / 40f, abs(pitch - PITCH) / 14f).coerceIn(0f, 1f)
+        val wgt = k * k * (3f - 2f * k)
+        if (wgt < 1f) solve(w, h, pitch, yaw, false, landscape, 0f, rx0, rx1, ry0, ry1, solA)
+        if (wgt > 0f) solve(w, h, pitch, yaw, true, landscape, pad * 2f, rx0, rx1, ry0 + reserve * 2f, ry1, solB)
+        if (wgt <= 0f) { tDist = solA[0]; tSx = solA[1]; tSy = solA[2] }
+        else if (wgt >= 1f) { tDist = solB[0]; tSx = solB[1]; tSy = solB[2] }
+        else {
+            tDist = solA[0] + (solB[0] - solA[0]) * wgt
+            tSx = solA[1] + (solB[1] - solA[1]) * wgt; tSy = solA[2] + (solB[2] - solA[2]) * wgt
+        }
+    }
+
+    /** Projette le contour de l'île : renvoie le haut (pixels) de sa partie visible, pour le voile de ciel. */
+    fun islandTop(w: Float, h: Float): Float {
+        var top = h
+        val o = OUTLINE
+        for (i in 0 until o.size / 3) {
+            v4[0] = o[i * 3]; v4[1] = o[i * 3 + 1]; v4[2] = o[i * 3 + 2]; v4[3] = 1f
+            Matrix.multiplyMV(o4, 0, vp, 0, v4, 0)
+            if (o4[3] <= 1e-4f) continue
+            val x = o4[0] / o4[3]
+            if (x < -1.05f || x > 1.05f) continue
+            top = min(top, (0.5f - o4[1] / o4[3] * 0.5f) * h)
+        }
+        return top
     }
 
     /**
-     * Caméra à l'instant [t] (secondes depuis l'ouverture) avec l'entrée à [intro] (0..1) : remplit [vp] et [inv].
+     * Caméra à l'instant [t] (secondes depuis l'ouverture) avec l'entrée à [intro] (0..1), au point de vue ([yaw],
+     * [pitch]) : remplit [vp] et [inv]. [pad] : hauteur d'étiquette, [reserve] : bande du bas (fractions de [h]).
      */
-    fun update(w: Float, h: Float, region: FloatArray, landscape: Boolean, t: Float, intro: Float) {
-        fit(w, h, region, landscape)
+    fun update(w: Float, h: Float, region: FloatArray, landscape: Boolean, t: Float, intro: Float,
+               yaw: Float = 0f, pitch: Float = PITCH, pad: Float = 0f, reserve: Float = 0f) {
+        fit(w, h, region, landscape, yaw, pitch, pad, reserve)
+        // cadrage lissé : la distance et le décentrage glissent vers leur cible (aucun à-coup de zoom en tournant)
+        val dt = t - lastT
+        if (snap || lastT < 0f || dt < 0f || dt > 0.5f) { dist = tDist; sx = tSx; sy = tSy; snap = false }
+        else {
+            val a = 1f - kotlin.math.exp(-dt / FIT_TAU)
+            dist += (tDist - dist) * a; sx += (tSx - sx) * a; sy += (tSy - sy) * a
+        }
+        lastT = t
         val e = 1f - (1f - intro).pow(3)
         val k = 1f - e
         val d = dist * (1f + 0.55f * k)
-        val pitch = PITCH + 14f * k + 0.35f * sin(t * 0.48f)
-        val yaw = -16f * k + 0.55f * sin(t * 0.37f + 1.1f)
-        setup(w, h, d, pitch, yaw, tmp)
+        val pitchNow = pitch + 14f * k + 0.35f * sin(t * 0.48f)
+        val yawNow = yaw - 16f * k + 0.55f * sin(t * 0.37f + 1.1f)
+        setup(w, h, d, pitchNow, yawNow, tmp)
         right[0] = view[0]; right[1] = view[4]; right[2] = view[8]
         up[0] = view[1]; up[1] = view[5]; up[2] = view[9]
         Matrix.setIdentityM(shift, 0)
@@ -422,6 +569,7 @@ internal class IslandCam {
     fun project(x: Float, y: Float, z: Float, w: Float, h: Float, out: FloatArray, o: Int = 0): Boolean {
         v4[0] = x; v4[1] = y; v4[2] = z; v4[3] = 1f
         Matrix.multiplyMV(o4, 0, vp, 0, v4, 0)
+        lastW = o4[3]
         if (o4[3] <= 1e-4f) return false
         out[o] = (o4[0] / o4[3] * 0.5f + 0.5f) * w
         out[o + 1] = (0.5f - o4[1] / o4[3] * 0.5f) * h
@@ -440,6 +588,7 @@ internal class IslandCam {
         val dy = by - ay
         if (abs(dy) < 1e-6f) return false
         val k = (py - ay) / dy
+        if (k < 0f) return false
         out[0] = ax + (bx - ax) * k; out[1] = az + (bz - az) * k
         return true
     }

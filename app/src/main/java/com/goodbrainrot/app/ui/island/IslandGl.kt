@@ -23,6 +23,7 @@ import kotlin.math.min
 import kotlin.math.pow
 import kotlin.math.sin
 import kotlin.math.sqrt
+import kotlin.math.tan
 
 // ===========================================================================
 // L'île aux jeux en 3D — rendu OpenGL ES 2.0.
@@ -281,7 +282,7 @@ internal class IslandRenderer(private val sync: IslandSync) : GLSurfaceView.Rend
         // caméra (même calcul que l'interface)
         val rg = sync.region
         region[0] = rg[0] * w; region[1] = rg[1] * h; region[2] = rg[2] * w; region[3] = rg[3] * h
-        cam.update(w.toFloat(), h.toFloat(), region, sync.landscape, t, intro)
+        cam.update(w.toFloat(), h.toFloat(), region, sync.landscape, t, intro, sync.yaw, sync.pitch, sync.labelPad, sync.reserve)
 
         // lieux : rebond du lieu touché, étincelles au premier passage
         val tapAt = sync.tapAt; val tapIdx = sync.tapPlace
@@ -313,6 +314,7 @@ internal class IslandRenderer(private val sync: IslandSync) : GLSurfaceView.Rend
         GLES20.glUniform4f(pl.u("uGarden"), 0f, 0f, 0f, 0f)
         for (i in 0 until 7) m.places[i]?.let { drawLit(pl, it, mPlace[i], if (i == 3 || i == 6) 1f else 0f, t) }
         drawMovers(pl, m, t, now)
+        drawFun(pl, m, t, now, dt)
 
         // ---- eau ----
         pw.use()
@@ -353,7 +355,11 @@ internal class IslandRenderer(private val sync: IslandSync) : GLSurfaceView.Rend
         GLES20.glBindTexture(GLES20.GL_TEXTURE_2D, texSprite)
         GLES20.glDisableVertexAttribArray(3)
         sparks(dt)
+        twinkle(t, now, intro)
         sprites.flush(gen)
+        GLES20.glEnableVertexAttribArray(3)
+        // montgolfière posée à l'écran, par-dessus la scène
+        drawBalloon(pl, ps, m, t, now, intro)
         GLES20.glDepthMask(true); GLES20.glDisable(GLES20.GL_BLEND)
         for (i in 0..3) GLES20.glDisableVertexAttribArray(i)
         GLES20.glBindBuffer(GLES20.GL_ARRAY_BUFFER, 0); GLES20.glBindBuffer(GLES20.GL_ELEMENT_ARRAY_BUFFER, 0)
@@ -470,9 +476,13 @@ internal class IslandRenderer(private val sync: IslandSync) : GLSurfaceView.Rend
         // manche à air : suit le vent, battue par les rafales (balancement du shader)
         val sy0 = IslandWorld.height(IslandModel.SOCK_X, IslandModel.SOCK_Z)
         Matrix.translateM(m0, 0, mPlace[0], 0, IslandModel.SOCK_X, sy0 + IslandModel.SOCK_H - 0.05f, IslandModel.SOCK_Z)
-        Matrix.rotateM(m0, 0, -25f + 14f * sin(t * 0.43f) + 5f * sin(t * 2.3f), 0f, 1f, 0f)
-        Matrix.rotateM(m0, 0, -12f + 8f * sin(t * 1.7f), 0f, 0f, 1f)
-        drawLit(p, m.sock, m0, 3.2f, t)
+        // (rafale au toucher : la manche se dresse, fait un tour complet et claque au vent)
+        val gd = age(IslandFun.I_SOCK, now)
+        val gust = if (gd < 2.5f) sin(Math.PI.toFloat() * gd / 2.5f).coerceAtLeast(0f).pow(0.5f) else 0f
+        val turn = if (gd < 2.5f) 360f * sstepF(0f, 1.9f, gd) else 0f
+        Matrix.rotateM(m0, 0, -25f + 14f * sin(t * 0.43f) + 5f * sin(t * 2.3f) + turn, 0f, 1f, 0f)
+        Matrix.rotateM(m0, 0, (-12f + 8f * sin(t * 1.7f)) * (1f - gust) + 4f * gust * sin(t * 11f), 0f, 0f, 1f)
+        drawLit(p, m.sock, m0, 3.2f + 7f * gust, t)
 
         // voyant de la tour (clignote)
         towerOn = (t % 1.3f) < 0.32f
@@ -588,6 +598,7 @@ internal class IslandRenderer(private val sync: IslandSync) : GLSurfaceView.Rend
         blob(planeX, planeY + 0.1f, planeZ, planeTx, planeTz, 0.58f * IslandModel.PLANE_S, 0.5f * IslandModel.PLANE_S, 0.32f)
         blob(boatX, 0.1f, boatZ, 1f, 0.14f, 0.67f, 0.33f, 0.22f)
         for (k in 0..1) blob(gullX[k], gullY[k], gullZ[k], 1f, 0f, 0.3f, 0.3f, 0.1f)
+        funShadows(t)
         // bulles : ombre légère sur l'eau du lagon
         for (i in 0 until BN) { val s = bubbleScale(i, t); if (s > 0.05f) blob(bubX(i, t), IslandWorld.LAGOON_Y + 0.05f, bubZ(i, t), 1f, 0f, br[i] * s * 0.9f, br[i] * s * 0.9f, 0.12f) }
         // faisceau du phare et halo de la lanterne
@@ -684,6 +695,518 @@ internal class IslandRenderer(private val sync: IslandSync) : GLSurfaceView.Rend
             val s = if (pCell[i] == 2) pSize[i] * (1.6f - 0.6f * k) else pSize[i] * (0.4f + 0.6f * k)
             sprites.quad(px[i], py[i], pz[i], r[0] * s, r[1] * s, r[2] * s, u[0] * s, u[1] * s, u[2] * s, pCell[i], pr[i] * a, pg[i] * a, pb[i] * a, 0f)
         }
+    }
+
+    // ------------------------------------------------------------------ décor touchable (voir IslandFun)
+    private fun sstepF(a: Float, b: Float, x: Float): Float { val k = ((x - a) / (b - a)).coerceIn(0f, 1f); return k * k * (3f - 2f * k) }
+
+    /** Secondes depuis la dernière tape sur l'élément [k] de [IslandFun.TAPS] (grand si jamais touché). */
+    private fun age(k: Int, now: Long): Float {
+        if (k < 0) return 99f
+        val at = sync.decorAt[k]
+        return if (at == 0L) 99f else ((now - at) / 1000f).coerceAtLeast(0f)
+    }
+
+    private val tapSeen = LongArray(IslandFun.TAPS.size)
+    private val tapStage = IntArray(IslandFun.TAPS.size)
+    private var dolSeen = 0L; private var dolStage = 0
+    private val fv = FloatArray(4); private val fo = FloatArray(4)
+
+    // noix de coco (une par palmier)
+    private val NP = IslandFun.PALMS.size
+    private val coX = FloatArray(NP); private val coY = FloatArray(NP); private val coZ = FloatArray(NP)
+    private val coVX = FloatArray(NP); private val coVY = FloatArray(NP); private val coVZ = FloatArray(NP)
+    private val coAge = FloatArray(NP) { -1f }; private val coRot = FloatArray(NP); private val coWet = BooleanArray(NP)
+
+    // feuilles qui s'envolent (petits maillages)
+    private val LN = 28
+    private val lx = FloatArray(LN); private val ly = FloatArray(LN); private val lz = FloatArray(LN)
+    private val lvx = FloatArray(LN); private val lvy = FloatArray(LN); private val lvz = FloatArray(LN)
+    private val lrot = FloatArray(LN); private val lspin = FloatArray(LN); private val llife = FloatArray(LN); private val lmax = FloatArray(LN)
+    private val lcol = Array(LN) { FloatArray(3) }
+    private var lNext = 0
+
+    // ronds dans l'eau (éclaboussures du dauphin, noix de coco tombée à la mer)
+    private val RN = 10
+    private val rgX = FloatArray(RN); private val rgZ = FloatArray(RN); private val rgT = FloatArray(RN) { -99f }; private val rgS = FloatArray(RN)
+    private var rgNext = 0
+
+    // scintillement discret d'un élément touchable, de temps en temps
+    private var twK = -1; private var twT0 = -99f; private var nextTw = 9f
+
+    // goéland perché, crabe : positions courantes (ombres)
+    private var pgX = 0f; private var pgY = 0f; private var pgZ = 0f
+    private var crX = 0f; private var crZ = 0f
+
+    private fun ring(x: Float, z: Float, size: Float, t: Float) {
+        val i = rgNext; rgNext = (rgNext + 1) % RN
+        rgX[i] = x; rgZ[i] = z; rgT[i] = t; rgS[i] = size
+    }
+
+    private fun leaves(x: Float, y: Float, z: Float, n: Int, speed: Float, c: Int) {
+        val r0 = ((c shr 16) and 255) / 255f; val g0 = ((c shr 8) and 255) / 255f; val b0 = (c and 255) / 255f
+        repeat(n) {
+            val i = lNext; lNext = (lNext + 1) % LN
+            val a = rnd() * 6.2832f; val s = speed * (0.45f + rnd() * 0.7f)
+            lx[i] = x + cos(a) * 0.15f; ly[i] = y; lz[i] = z + sin(a) * 0.15f
+            lvx[i] = cos(a) * s; lvy[i] = 0.9f + rnd() * 1.1f; lvz[i] = sin(a) * s
+            lrot[i] = rnd() * 360f; lspin[i] = (rnd() - 0.5f) * 900f
+            lmax[i] = 1.5f + rnd() * 0.7f; llife[i] = lmax[i]
+            val k = 0.85f + rnd() * 0.3f
+            lcol[i][0] = r0 * k; lcol[i][1] = g0 * k; lcol[i][2] = b0 * k
+        }
+    }
+
+    /** Première image après une tape : effets ponctuels (feuilles, étincelles). */
+    private fun onTap(k: Int, t: Float) {
+        val tp = IslandFun.TAPS[k]
+        val b = tp.b
+        when (tp.kind) {
+            IslandFun.K_PALM -> leaves(b[0], b[1] - 0.05f, b[2], 6, 1.1f, 0x5FB43F)
+            IslandFun.K_TREE -> { leaves(b[0], b[1], b[2], 10, 1.2f, IslandFun.TREE_COL[tp.inst]); }
+            IslandFun.K_MOUND -> {
+                burst(b[0], b[1] + IslandFun.MOUNDS[tp.inst][2] * 0.35f, b[2], 12, 1.4f, 1f, 0.95f, 0.6f, 0.13f)
+                burst(b[0], b[1] + IslandFun.MOUNDS[tp.inst][2] * 0.35f, b[2], 6, 1.0f, 0.75f, 1f, 0.6f, 0.11f)
+            }
+            IslandFun.K_GULL -> leaves(IslandFun.STUMP_X, b[1] - 0.05f, IslandFun.STUMP_Z, 3, 0.6f, 0xF4F4F0)
+            else -> {}
+        }
+    }
+
+    private fun drawFun(p: GProg, m: IslandModel, t: Float, now: Long, dt: Float) {
+        val taps = IslandFun.TAPS
+        for (k in taps.indices) {
+            val at = sync.decorAt[k]
+            if (at != tapSeen[k]) { tapSeen[k] = at; tapStage[k] = 0; if (at != 0L) onTap(k, t) }
+        }
+        val PI = Math.PI.toFloat()
+
+        // ---- palmiers : le tronc vacille, les palmes s'agitent, une noix de coco tombe et rebondit ----
+        for (i in 0 until NP) {
+            val k = IslandFun.FIRST_PALM + i
+            val d = age(k, now)
+            val q = IslandFun.PALMS[i]
+            val bx = q[0]; val by = IslandFun.palmBaseY(i); val bz = q[1]
+            Matrix.setIdentityM(m0, 0)
+            var wind = 1f
+            if (d < 2.6f) {
+                val a1 = 4.2f * sin(d * 14f) * exp(-2.3f * d)
+                val a2 = 2.6f * sin(d * 10.5f + 1.2f) * exp(-2.6f * d)
+                Matrix.translateM(m0, 0, bx, by, bz)
+                Matrix.rotateM(m0, 0, a1, 1f, 0f, 0.35f)
+                Matrix.rotateM(m0, 0, a2, 0.35f, 0f, -1f)
+                Matrix.translateM(m0, 0, -bx, -by, -bz)
+                wind = 1f + 5.5f * exp(-1.8f * d)
+                if (d >= IslandFun.COCO_START && tapStage[k] == 0) {
+                    tapStage[k] = 1
+                    val ll = sqrt(q[3] * q[3] + q[4] * q[4]).coerceAtLeast(1e-3f)
+                    val a = rnd() * 6.2832f
+                    coX[i] = IslandFun.palmTopX(i) + cos(a) * 0.1f; coZ[i] = IslandFun.palmTopZ(i) + sin(a) * 0.1f
+                    coY[i] = by + q[2] - 0.14f
+                    coVX[i] = q[3] / ll * 0.5f + (rnd() - 0.5f) * 0.3f; coVZ[i] = q[4] / ll * 0.5f + (rnd() - 0.5f) * 0.3f; coVY[i] = 0f
+                    coAge[i] = 0f; coRot[i] = 0f; coWet[i] = false
+                }
+            }
+            drawLit(p, m.palms[i], m0, wind, t)
+        }
+        // noix de coco
+        for (i in 0 until NP) {
+            if (coAge[i] < 0f) continue
+            coAge[i] += dt
+            if (coAge[i] > 3.0f) { coAge[i] = -1f; continue }
+            coVY[i] -= IslandFun.COCO_G * dt
+            coX[i] += coVX[i] * dt; coY[i] += coVY[i] * dt; coZ[i] += coVZ[i] * dt
+            val r = IslandFun.COCO_R
+            var gy = IslandWorld.height(coX[i], coZ[i])
+            if (gy < 0f) {
+                // à la mer : elle s'enfonce avec un rond dans l'eau
+                if (!coWet[i] && coY[i] < 0.02f) { coWet[i] = true; ring(coX[i], coZ[i], 0.45f, t); burst(coX[i], 0.03f, coZ[i], 6, 0.8f, 0.85f, 1f, 1f, 0.07f); coVX[i] *= 0.2f; coVZ[i] *= 0.2f; coVY[i] = -0.3f }
+                gy = -9f
+                if (coWet[i]) coVY[i] = max(coVY[i], -0.35f)
+            }
+            if (coY[i] - r < gy) {
+                coY[i] = gy + r
+                if (coVY[i] < -0.7f) { coVY[i] = -coVY[i] * IslandFun.COCO_BOUNCE; coVX[i] *= 0.7f; coVZ[i] *= 0.7f }
+                else { coVY[i] = 0f; val f = 1f - min(1f, 2.5f * dt); coVX[i] *= f; coVZ[i] *= f }
+            }
+            val sp = sqrt(coVX[i] * coVX[i] + coVZ[i] * coVZ[i])
+            coRot[i] += sp / r * dt * 57.3f
+            val sc = 1f - sstepF(2.5f, 3.0f, coAge[i])
+            Matrix.setIdentityM(m0, 0)
+            Matrix.translateM(m0, 0, coX[i], coY[i] - r * (1f - sc), coZ[i])
+            if (sp > 1e-3f) Matrix.rotateM(m0, 0, coRot[i], -coVZ[i], 0f, coVX[i])
+            Matrix.scaleM(m0, 0, sc, sc, sc)
+            drawLit(p, m.coconut, m0, 0f, t)
+        }
+
+        // ---- arbres ronds : rebond de gelée, feuilles qui volent ----
+        for (i in IslandFun.TREES.indices) {
+            val k = IslandFun.FIRST_TREE + i
+            val d = age(k, now)
+            val q = IslandFun.TREES[i]; val gy = IslandWorld.height(q[0], q[1])
+            Matrix.setIdentityM(m0, 0)
+            var wind = 1f
+            if (d < 1.6f) {
+                val sy = 1f + 0.14f * sin(d * 13f) * exp(-3.2f * d)
+                val sxz = 1f / sqrt(sy)
+                Matrix.translateM(m0, 0, q[0], gy, q[1])
+                Matrix.rotateM(m0, 0, 4f * sin(d * 9f + 0.6f) * exp(-3f * d), 1f, 0f, 0.5f)
+                Matrix.scaleM(m0, 0, sxz, sy, sxz)
+                Matrix.translateM(m0, 0, -q[0], -gy, -q[1])
+                wind = 1f + 3f * exp(-2f * d)
+            }
+            drawLit(p, m.trees[i], m0, wind, t)
+        }
+
+        // ---- longue-vue : elle fait un tour d'horizon, lève le nez et souffle une petite étoile ----
+        run {
+            val k = IslandFun.I_SPY
+            val d = age(k, now)
+            val gy = IslandWorld.height(IslandFun.SPY_X, IslandFun.SPY_Z)
+            val px = IslandFun.SPY_X; val py = gy + 0.39f; val pz = IslandFun.SPY_Z
+            Matrix.setIdentityM(m0, 0)
+            if (d < 2.3f) {
+                val u = (d / 1.5f).coerceIn(0f, 1f)
+                val recoil = if (d > 1.5f) 1f + 0.12f * sin((d - 1.5f) * 18f) * exp(-(d - 1.5f) * 6f) else 1f
+                Matrix.translateM(m0, 0, px, py, pz)
+                Matrix.rotateM(m0, 0, 360f * sstepF(0f, 1f, u), 0f, 1f, 0f)
+                Matrix.rotateM(m0, 0, 24f * sin(PI * u), 0f, 0f, 1f)
+                Matrix.scaleM(m0, 0, recoil, 1f / sqrt(recoil), 1f / sqrt(recoil))
+                Matrix.translateM(m0, 0, -px, -py, -pz)
+                if (d >= 1.5f && tapStage[k] == 0) {
+                    tapStage[k] = 1
+                    fv[0] = px + 0.27f; fv[1] = gy + 0.52f; fv[2] = pz + 0.05f; fv[3] = 1f
+                    Matrix.multiplyMV(fo, 0, m0, 0, fv, 0)
+                    emit(fo[0], fo[1], fo[2], 0.25f, 1.1f, 0f, 1.0f, 0.3f, 1f, 0.93f, 0.6f, 1)
+                    burst(fo[0], fo[1], fo[2], 9, 1.0f, 1f, 0.9f, 0.55f, 0.09f)
+                }
+            }
+            drawLit(p, m.spyTube, m0, 0f, t)
+        }
+
+        // ---- souche et goéland perché : envol, grand tour, retour sur la souche ----
+        run {
+            val k = IslandFun.I_GULL
+            val d = age(k, now)
+            val sx = IslandFun.STUMP_X; val sz = IslandFun.STUMP_Z
+            val sgy = IslandWorld.height(sx, sz)
+            val top = sgy - 0.02f + 0.28f
+            // la souche s'écrase un peu à l'envol et à l'atterrissage
+            Matrix.setIdentityM(m0, 0)
+            val e1 = if (d < 0.6f) sin(d * 20f) * exp(-d * 7f) else 0f
+            val e2 = if (d in 3.05f..3.8f) sin((d - 3.05f) * 20f) * exp(-(d - 3.05f) * 7f) else 0f
+            val sq = 0.1f * (e1 + e2)
+            if (sq != 0f) {
+                Matrix.translateM(m0, 0, sx, sgy, sz); Matrix.scaleM(m0, 0, 1f / sqrt(1f - sq), 1f - sq, 1f / sqrt(1f - sq)); Matrix.translateM(m0, 0, -sx, -sgy, -sz)
+            }
+            drawLit(p, m.stump, m0, 0f, t)
+            val sy0 = top + 0.055f - sq * 0.28f
+            val hx = -0.62f; val hz = 0.78f          // regarde vers le sud-ouest
+            var x = sx; var y = sy0; var z = sz; var dirX = hx; var dirZ = hz
+            var bank = 0f; var pitchB = 0f
+            val fold: Float; var flap = 0f
+            if (d < 3.25f) {
+                val tau = sstepF(0.12f, 3.05f, d)
+                val ph = tau * 2f * PI
+                val R = 1.15f
+                // boucle : départ vers l'avant, tour par la gauche, retour au perchoir
+                val e2x = -hz; val e2z = hx
+                x = sx + R * (sin(ph) * hx + (1f - cos(ph)) * e2x)
+                z = sz + R * (sin(ph) * hz + (1f - cos(ph)) * e2z)
+                y = sy0 + 1.05f * sin(PI * tau).pow(0.75f)
+                val tx = cos(ph) * hx + sin(ph) * e2x; val tz = cos(ph) * hz + sin(ph) * e2z
+                dirX = tx; dirZ = tz
+                bank = 24f * sin(PI * tau)
+                pitchB = 10f * cos(PI * tau)
+                fold = 1f - sstepF(0f, 0.16f, d) + sstepF(3.0f, 3.25f, d)
+                flap = 32f * sin(d * 15f) * (1f - fold.coerceIn(0f, 1f))
+            } else {
+                fold = 1f
+                // petit coup de tête de temps en temps
+                val pk = t % 4.3f
+                pitchB = if (pk < 0.5f) -14f * sin(PI * pk / 0.5f) else 0f
+            }
+            pgX = x; pgY = y; pgZ = z
+            Matrix.setIdentityM(m0, 0)
+            Matrix.translateM(m0, 0, x, y, z)
+            Matrix.rotateM(m0, 0, alignDeg(dirX, dirZ), 0f, 1f, 0f)
+            Matrix.rotateM(m0, 0, -bank, 1f, 0f, 0f)
+            Matrix.rotateM(m0, 0, -pitchB, 0f, 0f, 1f)
+            Matrix.scaleM(m0, 0, 1.35f, 1.35f, 1.35f)
+            drawLit(p, m.gullBody, m0, 0f, t)
+            val fk = fold.coerceIn(0f, 1f)
+            Matrix.rotateM(m1, 0, m0, 0, -80f * fk, 0f, 1f, 0f)
+            Matrix.rotateM(m1, 0, -flap - 4f * fk, 1f, 0f, 0f)
+            drawLit(p, m.gullWing, m1, 0f, t)
+            Matrix.scaleM(m2, 0, m0, 0, 1f, 1f, -1f)
+            Matrix.rotateM(m2, 0, -80f * fk, 0f, 1f, 0f)
+            Matrix.rotateM(m2, 0, -flap - 4f * fk, 1f, 0f, 0f)
+            drawLit(p, m.gullWing, m2, 0f, t)
+        }
+
+        // ---- crabe : sort de côté, lève les pinces en claquant, revient ----
+        run {
+            val d = age(IslandFun.I_CRAB, now)
+            val a = IslandFun.CRAB_A
+            val tx = sin(a); val tz = -cos(a)            // tangente de la plage (x local), l'avant regarde la mer
+            var s = 0f; var bob = 0f; var raise = 10f + 6f * sin(t * 2.1f); var snap = 4f * sin(t * 3.3f)
+            if (d < 2.7f) {
+                when {
+                    // (il file vers le ponton, à l'écart de l'étiquette du phare)
+                    d < 0.75f -> { s = -0.45f * sstepF(0f, 0.75f, d); bob = 0.018f * abs(sin(d * 26f)); raise = 25f }
+                    d < 1.6f -> { s = -0.45f; raise = 48f + 6f * sin(d * 7f); snap = 14f * (if (sin(d * 21f) > 0f) 1f else -0.3f) }
+                    else -> { s = -0.45f * (1f - sstepF(1.6f, 2.5f, d)); bob = 0.018f * abs(sin(d * 26f)); raise = 22f }
+                }
+            } else {
+                // petit pas de côté de temps en temps
+                val pk = t % 7.3f
+                if (pk > 6f) { val u = (pk - 6f) / 1.3f; s = 0.08f * sin(PI * u); bob = 0.012f * abs(sin(pk * 26f)) }
+            }
+            val x = IslandFun.CRAB_X + tx * s; val z = IslandFun.CRAB_Z + tz * s
+            crX = x; crZ = z
+            val y = IslandWorld.height(x, z)
+            Matrix.setIdentityM(m3, 0)
+            Matrix.translateM(m3, 0, x, y + bob, z)
+            Matrix.rotateM(m3, 0, alignDeg(tx, tz), 0f, 1f, 0f)
+            Matrix.scaleM(m3, 0, 1.3f, 1.3f, 1.3f)
+            drawLit(p, m.crab, m3, 0f, t)
+            for (side in -1..1 step 2) {
+                Matrix.translateM(m1, 0, m3, 0, side * 0.1f, 0.13f, 0.09f)
+                if (side < 0) Matrix.scaleM(m1, 0, -1f, 1f, 1f)
+                Matrix.rotateM(m1, 0, -raise, 1f, 0f, 0f)
+                Matrix.rotateM(m1, 0, -snap, 0f, 1f, 0f)
+                drawLit(p, m.crabClaw, m1, 0f, t)
+            }
+        }
+
+        // ---- buttes de l'îlot : gelée ----
+        for (i in IslandFun.MOUNDS.indices) {
+            val d = age(IslandFun.FIRST_MOUND + i, now)
+            val q = IslandFun.MOUNDS[i]; val gy = IslandWorld.height(q[0], q[1])
+            Matrix.setIdentityM(m0, 0)
+            if (d < 1.4f) {
+                val sy = 1f - 0.3f * sin(d * 17f) * exp(-3.2f * d)
+                val sxz = 1f / sqrt(sy)
+                Matrix.translateM(m0, 0, q[0], gy, q[1])
+                Matrix.rotateM(m0, 0, 3f * sin(d * 13f) * exp(-4f * d), 0f, 0f, 1f)
+                Matrix.scaleM(m0, 0, sxz, sy, sxz)
+                Matrix.translateM(m0, 0, -q[0], -gy, -q[1])
+            }
+            drawLit(p, m.mounds[i], m0, 0f, t)
+        }
+
+        // ---- galets : bond, pirouette, écrasement à l'atterrissage ----
+        for (i in IslandFun.TAP_PEBBLES.indices) {
+            val k = IslandFun.FIRST_PEBBLE + i
+            val d = age(k, now)
+            Matrix.setIdentityM(m0, 0)
+            if (d < 1.2f) {
+                val pk = IslandFun.TAP_PEBBLES[i]
+                val x = IslandWorld.wx(IslandFun.PEBBLES[pk][0]); val z = IslandWorld.wz(IslandFun.PEBBLES[pk][1])
+                val gy = IslandWorld.height(x, z)
+                var hy = 0f; var sy = 1f; var spin = 0f
+                when {
+                    d < 0.5f -> { val u = d / 0.5f; hy = 0.42f * 4f * u * (1f - u); spin = 360f * sstepF(0f, 1f, u); sy = 1f + 0.12f * sin(PI * u) }
+                    d < 0.62f -> sy = 1f - 0.3f * sin(PI * (d - 0.5f) / 0.12f)
+                    d < 0.88f -> { val u = (d - 0.62f) / 0.26f; hy = 0.1f * 4f * u * (1f - u) }
+                    d < 0.98f -> sy = 1f - 0.12f * sin(PI * (d - 0.88f) / 0.1f)
+                }
+                if (d >= 0.5f && tapStage[k] == 0) { tapStage[k] = 1; burst(x, gy + 0.05f, z, 7, 0.9f, 1f, 0.95f, 0.65f, 0.08f) }
+                val sxz = 1f / sqrt(sy)
+                Matrix.translateM(m0, 0, x, gy + hy, z)
+                Matrix.rotateM(m0, 0, spin, 0f, 1f, 0f)
+                Matrix.scaleM(m0, 0, sxz, sy, sxz)
+                Matrix.translateM(m0, 0, -x, -gy, -z)
+            }
+            drawLit(p, m.pebbles[i], m0, 0f, t)
+        }
+
+        // ---- dauphin : saut en arc au-dessus de l'eau touchée ----
+        val dat = sync.dolphinAt
+        if (dat != dolSeen) { dolSeen = dat; dolStage = 0 }
+        if (dat != 0L) {
+            val d = (now - dat) / 1000f
+            val dur = IslandFun.DOLPHIN_DUR
+            if (d in 0f..dur) {
+                val u = d / dur
+                val dx = sync.dolphinDx; val dz = sync.dolphinDz
+                val half = 0.95f
+                val x = sync.dolphinX + dx * (u - 0.5f) * 2f * half; val z = sync.dolphinZ + dz * (u - 0.5f) * 2f * half
+                val y = -0.3f + 1.25f * 4f * u * (1f - u)
+                val pitchD = Math.toDegrees(atan2((1.25f * 4f * (1f - 2f * u)).toDouble(), (2f * half).toDouble())).toFloat()
+                if (dolStage == 0 && u > 0.06f) { dolStage = 1; splash(sync.dolphinX - dx * half * 0.8f, sync.dolphinZ - dz * half * 0.8f, t) }
+                if (dolStage == 1 && u > 0.9f) { dolStage = 2; splash(sync.dolphinX + dx * half * 0.85f, sync.dolphinZ + dz * half * 0.85f, t) }
+                Matrix.setIdentityM(m0, 0)
+                Matrix.translateM(m0, 0, x, y, z)
+                Matrix.rotateM(m0, 0, alignDeg(dx, dz), 0f, 1f, 0f)
+                Matrix.rotateM(m0, 0, pitchD, 0f, 0f, 1f)
+                Matrix.rotateM(m0, 0, 12f * sin(PI * u), 1f, 0f, 0f)
+                Matrix.scaleM(m0, 0, 1.25f, 1.25f, 1.25f)
+                drawLit(p, m.dolphin, m0, 0f, t)
+            }
+        }
+
+        // ---- feuilles qui volent ----
+        for (i in 0 until LN) {
+            if (llife[i] <= 0f) continue
+            llife[i] -= dt
+            if (llife[i] <= 0f) continue
+            lvy[i] -= 3.2f * dt
+            val drag = 1f - min(1f, 2.6f * dt)
+            lvx[i] *= drag; lvz[i] *= drag
+            if (lvy[i] < -0.55f) lvy[i] = -0.55f
+            val flut = sin(t * 7f + i * 1.7f)
+            lx[i] += (lvx[i] + flut * 0.25f) * dt; ly[i] += lvy[i] * dt; lz[i] += (lvz[i] + cos(t * 6f + i) * 0.2f) * dt
+            val gy = max(IslandWorld.height(lx[i], lz[i]), 0f) + 0.012f
+            if (ly[i] < gy) { ly[i] = gy; lvx[i] = 0f; lvz[i] = 0f; lvy[i] = 0f; lspin[i] = 0f }
+            lrot[i] += lspin[i] * dt
+            val sc = min(1f, llife[i] / 0.35f)
+            Matrix.setIdentityM(m0, 0)
+            Matrix.translateM(m0, 0, lx[i], ly[i], lz[i])
+            Matrix.rotateM(m0, 0, lrot[i], 0f, 1f, 0f)
+            Matrix.rotateM(m0, 0, 25f * flut, 1f, 0f, 0f)
+            Matrix.scaleM(m0, 0, sc, sc, sc)
+            GLES20.glUniform3f(p.u("uPaint"), lcol[i][0], lcol[i][1], lcol[i][2])
+            drawLit(p, m.leaf, m0, 0f, t)
+        }
+        GLES20.glUniform3f(p.u("uPaint"), 1f, 1f, 1f)
+    }
+
+    private fun splash(x: Float, z: Float, t: Float) {
+        ring(x, z, 1.0f, t); ring(x, z, 0.6f, t + 0.12f)
+        repeat(14) {
+            val a = rnd() * 6.2832f; val s = 0.5f + rnd() * 1.1f
+            emit(x, 0.05f, z, cos(a) * s, 1.6f + rnd() * 1.4f, sin(a) * s, 0.55f + rnd() * 0.3f, 0.07f + rnd() * 0.05f, 0.8f, 0.97f, 1f, 0)
+        }
+    }
+
+    /** Ombres des pièces du décor et ronds dans l'eau. */
+    private fun funShadows(t: Float) {
+        for (i in 0 until NP) if (coAge[i] >= 0f && !coWet[i]) blob(coX[i], coY[i], coZ[i], 1f, 0f, 0.08f, 0.08f, 0.3f)
+        blob(pgX, pgY, pgZ, 1f, 0f, 0.22f, 0.18f, 0.12f)
+        blob(crX, IslandWorld.height(crX, crZ) + 0.12f, crZ, 1f, 0f, 0.3f, 0.24f, 0.26f)
+        for (i in 0 until RN) {
+            val d = t - rgT[i]
+            if (d < 0f || d > 1.1f) continue
+            val u = d / 1.1f
+            val r = rgS[i] * (0.25f + 0.75f * (1f - (1f - u) * (1f - u)))
+            val a = 0.75f * (1f - u) * (1f - u)
+            sprites.quad(rgX[i], 0.02f, rgZ[i], r, 0f, 0f, 0f, 0f, r, 2, a, a, a, 0f)
+        }
+    }
+
+    /** De temps en temps, une petite étoile scintille sur un élément touchable : on devine qu'il réagit. */
+    private fun twinkle(t: Float, now: Long, intro: Float) {
+        if (intro < 1f) return
+        if (twK < 0 && t > nextTw && !sync.dragging) {
+            val n = IslandFun.TAPS.size
+            val k = (rnd() * n).toInt().coerceIn(0, n - 1)
+            if (age(k, now) > 6f) { twK = k; twT0 = t }
+            nextTw = t + 5.5f + rnd() * 5f
+        }
+        if (twK < 0) return
+        val u = (t - twT0) / 1.1f
+        if (u >= 1f) { twK = -1; return }
+        val b = IslandFun.TAPS[twK].b
+        val s = 0.24f * sin(Math.PI.toFloat() * u)
+        val ang = t * 2.2f
+        val c = cos(ang); val sn = sin(ang)
+        val r = cam.right; val up = cam.up
+        val ax = (r[0] * c + up[0] * sn) * s; val ay = (r[1] * c + up[1] * sn) * s; val az = (r[2] * c + up[2] * sn) * s
+        val bx = (-r[0] * sn + up[0] * c) * s; val by = (-r[1] * sn + up[1] * c) * s; val bz = (-r[2] * sn + up[2] * c) * s
+        val k = 0.95f * sin(Math.PI.toFloat() * u).coerceAtLeast(0f)
+        sprites.quad(b[0], b[1] + 0.14f, b[2], ax, ay, az, bx, by, bz, 1, 1f * k, 0.95f * k, 0.72f * k, 0f)
+        val g = 0.5f * s
+        sprites.quad(b[0], b[1] + 0.14f, b[2], r[0] * g * 2f, r[1] * g * 2f, r[2] * g * 2f, up[0] * g * 2f, up[1] * g * 2f, up[2] * g * 2f, 0, 0.45f * k, 0.4f * k, 0.25f * k, 0f)
+    }
+
+    // ------------------------------------------------------------------ montgolfière (posée à l'écran)
+    private val hudView = FloatArray(16); private val hudProj = FloatArray(16); private val hudVP = FloatArray(16)
+    private val hudTmp = FloatArray(16); private val hudShift = FloatArray(16); private val hudM = FloatArray(16); private val hudF = FloatArray(16)
+
+    private fun drawBalloon(pl: GProg, ps: GProg, m: IslandModel, t: Float, now: Long, intro: Float) {
+        if (!sync.balloonOn) return
+        val appear = sstepF(0.35f, 1f, intro)
+        if (appear <= 0f) return
+        val fov = 20f
+        val tanH = tan(Math.toRadians(fov / 2.0)).toFloat()
+        val bh = sync.bH.coerceAtLeast(0.01f)
+        val dist = IslandModel.BALLOON_H / (bh * 2f * tanH)
+        val el = Math.toRadians(12.0).toFloat()
+        val eyY = dist * sin(el); val eyZ = dist * cos(el)
+        Matrix.setLookAtM(hudView, 0, 0f, eyY, eyZ, 0f, 0f, 0f, 0f, 1f, 0f)
+        Matrix.perspectiveM(hudProj, 0, fov, w.toFloat() / h, dist * 0.6f, dist * 1.5f)
+        Matrix.multiplyMM(hudTmp, 0, hudProj, 0, hudView, 0)
+        Matrix.setIdentityM(hudShift, 0); hudShift[12] = sync.bX * 2f - 1f; hudShift[13] = 1f - sync.bY * 2f
+        Matrix.multiplyMM(hudVP, 0, hudShift, 0, hudTmp, 0)
+        val upp = 2f * dist * tanH
+        val ox = sync.bDx * upp; val oy = -sync.bDy * upp
+        val hopD = (now - sync.bHopAt) / 1000f
+        val hop = if (sync.bHopAt != 0L && hopD in 0f..0.6f) 0.16f * sin(Math.PI.toFloat() * hopD / 0.6f) else 0f
+        val enter = (1f - appear) * (1f - appear)
+        val y = oy + 0.03f * sin(t * 1.5f) + hop - enter * 1.4f
+        val burn = sync.bBurn
+
+        GLES20.glDepthMask(true)
+        GLES20.glClear(GLES20.GL_DEPTH_BUFFER_BIT)
+        // ombre douce sur l'eau (reste à la surface quand on tire le ballon vers le haut)
+        GLES20.glDisable(GLES20.GL_DEPTH_TEST)
+        GLES20.glEnable(GLES20.GL_BLEND); GLES20.glBlendFunc(GLES20.GL_ONE, GLES20.GL_ONE_MINUS_SRC_ALPHA); GLES20.glDepthMask(false)
+        ps.use()
+        GLES20.glUniformMatrix4fv(ps.u("uVP"), 1, false, hudVP, 0)
+        GLES20.glBindTexture(GLES20.GL_TEXTURE_2D, texSprite); GLES20.glUniform1i(ps.u("uTex"), 0)
+        GLES20.glDisableVertexAttribArray(3)
+        val lift = (oy / 0.6f).coerceIn(0f, 1f)
+        val sa = 0.22f * appear * (1f - 0.55f * lift)
+        val ss = 1f + 0.35f * lift
+        val shY = min(-IslandModel.BALLOON_H * 0.5f - 0.18f, y - IslandModel.BALLOON_H * 0.5f - 0.06f)
+        sprites.quad(ox, shY, 0f, 0.3f * ss, 0f, 0f, 0f, 0f, 0.3f * ss, 0, 0.02f * sa, 0.1f * sa, 0.14f * sa, sa)
+        sprites.flush(gen)
+
+        // ballon
+        GLES20.glEnable(GLES20.GL_DEPTH_TEST); GLES20.glDepthMask(true); GLES20.glDisable(GLES20.GL_BLEND)
+        GLES20.glEnableVertexAttribArray(3)
+        pl.use()
+        GLES20.glUniformMatrix4fv(pl.u("uVP"), 1, false, hudVP, 0)
+        val lk = 1f / sqrt(0.5f * 0.5f + 0.8f * 0.8f + 0.55f * 0.55f)
+        GLES20.glUniform3f(pl.u("uKey"), -0.5f * lk, 0.8f * lk, 0.55f * lk)
+        GLES20.glUniform3f(pl.u("uKeyCol"), KEY[0], KEY[1], KEY[2])
+        GLES20.glUniform3f(pl.u("uSky"), SKY[0], SKY[1], SKY[2])
+        GLES20.glUniform3f(pl.u("uGnd"), GND[0] * 1.2f, GND[1] * 1.5f, GND[2] * 1.7f)
+        GLES20.glUniform3f(pl.u("uEye"), 0f, eyY, eyZ)
+        GLES20.glUniform3f(pl.u("uCloud"), 0f, 0f, 0f)
+        GLES20.glUniform1f(pl.u("uExpo"), EXPO)
+        GLES20.glUniform3f(pl.u("uPaint"), 1f, 1f, 1f)
+        GLES20.glUniform4f(pl.u("uMat"), 36f, 0.32f, 0.3f, 0f)
+        GLES20.glUniform4f(pl.u("uGarden"), 0f, 0f, 0f, 0f)
+        Matrix.setIdentityM(hudM, 0)
+        Matrix.translateM(hudM, 0, ox, y, 0f)
+        Matrix.rotateM(hudM, 0, sync.bRoll + 2.2f * sin(t * 1.1f), 0f, 0f, 1f)
+        Matrix.rotateM(hudM, 0, sync.bTilt + 1.5f * sin(t * 0.9f + 1f), 1f, 0f, 0f)
+        Matrix.rotateM(hudM, 0, 20f + 14f * sin(t * 0.3f), 0f, 1f, 0f)
+        drawLit(pl, m.balloon, hudM, 0f, t)
+        // flamme du brûleur
+        val fl = 0.035f + 0.075f * burn * (0.85f + 0.15f * sin(t * 37f))
+        Matrix.translateM(hudF, 0, hudM, 0, 0f, IslandModel.BURNER_Y + 0.03f + fl * 0.8f, 0f)
+        Matrix.scaleM(hudF, 0, 0.024f + 0.012f * burn, fl, 0.024f + 0.012f * burn)
+        drawLit(pl, m.lamp, hudF, 0f, t, 1.6f + 1.4f * burn)
+        // lueur (additive)
+        GLES20.glEnable(GLES20.GL_BLEND); GLES20.glDepthMask(false)
+        ps.use()
+        GLES20.glUniformMatrix4fv(ps.u("uVP"), 1, false, hudVP, 0)
+        GLES20.glBindTexture(GLES20.GL_TEXTURE_2D, texSprite)
+        GLES20.glDisableVertexAttribArray(3)
+        fv[0] = 0f; fv[1] = IslandModel.BURNER_Y + 0.05f + fl; fv[2] = 0f; fv[3] = 1f
+        Matrix.multiplyMV(fo, 0, hudM, 0, fv, 0)
+        val gs = 0.07f + 0.13f * burn
+        val gk = (0.35f + 0.65f * burn) * appear
+        sprites.quad(fo[0], fo[1], fo[2] + 0.2f, gs, 0f, 0f, 0f, gs, 0f, 0, 1f * gk, 0.6f * gk, 0.25f * gk, 0f)
+        if (burn > 0.02f) {
+            val g2 = 0.28f * burn
+            sprites.quad(fo[0], fo[1] + 0.12f, fo[2] + 0.3f, g2, 0f, 0f, 0f, g2 * 1.1f, 0f, 0, 0.35f * burn, 0.18f * burn, 0.06f * burn, 0f)
+        }
+        sprites.flush(gen)
+        GLES20.glEnableVertexAttribArray(3)
     }
 
     // ------------------------------------------------------------------ shaders
