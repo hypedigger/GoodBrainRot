@@ -73,10 +73,11 @@ import kotlinx.coroutines.delay
 import kotlin.math.min
 
 /**
- * Leçon : l'instrument, et la mélodie apprise par morceaux de 3 notes.
- *  - l'appli joue (et allume) les 3 premières notes, puis attend que l'enfant les rejoue ;
- *  - réussi : elle ne joue que les 3 notes suivantes, et l'enfant rejoue tout depuis le début (6, puis 9, 12…
- *    jusqu'au morceau entier) ; les groupes déjà entendus se réécoutent en touchant leurs points ;
+ * Leçon : l'instrument, et la mélodie apprise phrase chantée par phrase chantée (« Au clair de la lune » /
+ * « mon ami Pierrot »…, voir les « | » de [LearnSong]).
+ *  - l'appli joue (et allume) la première phrase, puis attend que l'enfant la rejoue ;
+ *  - réussi : elle ne joue que la phrase suivante, et l'enfant rejoue tout depuis le début, jusqu'au morceau
+ *    entier ; les phrases déjà entendues se réécoutent en touchant leurs points ;
  *  - une fausse note : petit son doux, l'enfant choisit : tout réécouter, réécouter un groupe, ou réessayer
  *    depuis la première note. On ne passe jamais à l'étape suivante sans avoir joué l'étape en entier une fois.
  * Pendant que l'appli joue, les touches de l'enfant sont ignorées ; aucune limite de temps pour répondre.
@@ -89,7 +90,6 @@ private const val LESSON_NOTE_MIN_MS = 360L      // note la plus brève dans une
 private const val LESSON_NOTE_MAX_MS = 950L      // note la plus longue (on n'attend pas une ronde entière)
 private const val LESSON_LIT_MS = 420L           // une note reste allumée au plus ce temps
 private const val LESSON_GOOD_MS = 1500L         // « Bravo ! » avant l'étape suivante
-private const val LESSON_STEP = 3                // notes ajoutées à chaque étape
 
 private const val EV_SUCCESS = 1
 private const val EV_MISTAKE = 0
@@ -100,7 +100,7 @@ fun LearnLessonScreen(inst: LearnInstrument, song: LearnSong, onBack: () -> Unit
     val context = LocalContext.current
     val n = song.size
     var phase by remember { mutableStateOf(LessonPhase.LOADING) }
-    var stepLen by remember { mutableIntStateOf(min(LESSON_STEP, n)) }
+    var stepLen by remember { mutableIntStateOf(song.phraseEnds[0]) }   // notes à jouer : jusqu'à la fin de la phrase en cours
     var played by remember { mutableIntStateOf(0) }       // notes justes de l'essai en cours (ou jouées par l'appli)
     var run by remember { mutableIntStateOf(0) }
     val scope = rememberCoroutineScope()
@@ -193,10 +193,10 @@ fun LearnLessonScreen(inst: LearnInstrument, song: LearnSong, onBack: () -> Unit
                     SoundEngine.playVictory()
                     delay(LESSON_GOOD_MS)
                     demoFrom = stepLen
-                    stepLen = min(stepLen + LESSON_STEP, n)
+                    stepLen = song.phraseEnds[song.phraseOf(stepLen)]
                 }
                 EV_MISTAKE -> {
-                    // pas de réécoute automatique : l'enfant choisit (tout réécouter, un groupe de 3, ou réessayer)
+                    // pas de réécoute automatique : l'enfant choisit (tout réécouter, une phrase, ou réessayer)
                     delay(260)
                     SoundEngine.playError()
                     needDemo = false
@@ -240,12 +240,12 @@ fun LearnLessonScreen(inst: LearnInstrument, song: LearnSong, onBack: () -> Unit
         events.trySend(EV_REPLAY)
     }
 
-    /** L'enfant touche un groupe de 3 points déjà entendu : l'appli rejoue ces notes, son et lumière, sans rien effacer. */
+    /** L'enfant touche une phrase déjà entendue : l'appli rejoue ces notes, son et lumière, sans rien effacer. */
     fun previewGroup(g: Int) {
         if (phase != LessonPhase.TURN && phase != LessonPhase.OOPS) return
-        val from = g * LESSON_STEP
+        val from = song.phraseStart(g)
         if (from >= stepLen) return
-        val to = min(from + LESSON_STEP, n)
+        val to = song.phraseEnds[g]
         previewJob?.cancel()
         previewJob = scope.launch {
             var cur = -1
@@ -269,7 +269,7 @@ fun LearnLessonScreen(inst: LearnInstrument, song: LearnSong, onBack: () -> Unit
     }
 
     fun restart() {
-        stepLen = min(LESSON_STEP, n); played = 0
+        stepLen = song.phraseEnds[0]; played = 0
         phase = LessonPhase.LISTEN
         run++
     }
@@ -279,7 +279,7 @@ fun LearnLessonScreen(inst: LearnInstrument, song: LearnSong, onBack: () -> Unit
         if (inst == LearnInstrument.XYLOPHONE) XyloBackdrop(xfx, real, Modifier.fillMaxSize())
         Column(modifier = Modifier.fillMaxSize()) {
             val status: @Composable (Modifier) -> Unit = { m ->
-                LessonStatus(phase, n, stepLen, played, previewNote, m, onGroup = { previewGroup(it) }, onReplayAll = { replay() })
+                LessonStatus(phase, song, stepLen, played, previewNote, m, onGroup = { previewGroup(it) }, onReplayAll = { replay() })
             }
             Row(
                 modifier = Modifier.fillMaxWidth().padding(end = 6.dp),
@@ -313,7 +313,7 @@ fun LearnLessonScreen(inst: LearnInstrument, song: LearnSong, onBack: () -> Unit
             if (pianoPortrait) {
                 // piano debout : la consigne occupe le haut, le clavier (≈ 62 %) est posé en bas, face à l'enfant
                 Box(modifier = Modifier.fillMaxWidth().weight(0.38f), contentAlignment = Alignment.Center) {
-                    LessonStatus(phase, n, stepLen, played, previewNote, Modifier.fillMaxWidth().padding(horizontal = 18.dp), big = true, onGroup = { previewGroup(it) }, onReplayAll = { replay() })
+                    LessonStatus(phase, song, stepLen, played, previewNote, Modifier.fillMaxWidth().padding(horizontal = 18.dp), big = true, onGroup = { previewGroup(it) }, onReplayAll = { replay() })
                 }
             } else if (!landscape) {
                 status(Modifier.fillMaxWidth().padding(horizontal = 14.dp).padding(bottom = 6.dp))
@@ -342,13 +342,13 @@ fun LearnLessonScreen(inst: LearnInstrument, song: LearnSong, onBack: () -> Unit
 
 /**
  * Où en est l'enfant : la consigne (Écoute… / À toi ! / Bravo ! / Oups !) et un point par note du morceau,
- * par groupes de 3. Les points de l'étape en cours sont blancs et se remplissent à chaque note juste (ou jouée
+ * par phrase chantée. Les points de l'étape en cours sont blancs et se remplissent à chaque note juste (ou jouée
  * par l'appli) ; ceux des étapes suivantes restent pâles. Chaque groupe déjà entendu est entouré et se touche :
  * il rejoue ses notes (le point de la note jouée s'illumine). Après une erreur, un bouton « Tout réécouter ».
  */
 @Composable
 private fun LessonStatus(
-    phase: LessonPhase, n: Int, stepLen: Int, played: Int, previewNote: Int, modifier: Modifier, big: Boolean = false,
+    phase: LessonPhase, song: LearnSong, stepLen: Int, played: Int, previewNote: Int, modifier: Modifier, big: Boolean = false,
     onGroup: (Int) -> Unit, onReplayAll: () -> Unit
 ) {
     val text = when (phase) {
@@ -370,8 +370,9 @@ private fun LessonStatus(
             pop.animateTo(1f, spring(dampingRatio = 0.45f, stiffness = 420f))
         }
     }
+    val n = song.size
     val canTap = phase == LessonPhase.TURN || phase == LessonPhase.OOPS
-    val tapGroups = if (canTap) (stepLen + LESSON_STEP - 1) / LESSON_STEP else 0
+    val tapGroups = if (canTap) song.phraseOf(stepLen - 1) + 1 else 0
     val maxCellDp = if (big) 24 else 16
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -408,7 +409,7 @@ private fun LessonStatus(
             }
         }
         val filled = if (phase == LessonPhase.GOOD || phase == LessonPhase.DONE) stepLen else played
-        val previewGroupIdx = if (previewNote >= 0) previewNote / LESSON_STEP else -1
+        val previewGroupIdx = if (previewNote >= 0) song.phraseOf(previewNote) else -1
         Canvas(
             Modifier
                 .fillMaxWidth()
@@ -416,21 +417,21 @@ private fun LessonStatus(
                 .pointerInput(tapGroups, n) {
                     if (tapGroups == 0) return@pointerInput
                     detectTapGestures { pos ->
-                        val g = dotGeo(size.width.toFloat(), n, maxCellDp.dp.toPx())
+                        val g = dotGeo(size.width.toFloat(), song, maxCellDp.dp.toPx())
                         for (k in 0 until tapGroups) {
-                            val (l, r) = g.groupSpan(k, n)
+                            val (l, r) = g.groupSpan(k)
                             val pad = g.cell * 0.35f
                             if (pos.x >= l - pad && pos.x <= r + pad) { onGroup(k); break }
                         }
                     }
                 }
         ) {
-            val g = dotGeo(size.width, n, maxCellDp.dp.toPx())
+            val g = dotGeo(size.width, song, maxCellDp.dp.toPx())
             val r = min(g.cell * 0.36f, 9.dp.toPx())
             val cy = size.height / 2f
             // les groupes déjà entendus : une pastille encadrée, plus vive quand elle rejoue
             for (k in 0 until tapGroups) {
-                val (l, rr) = g.groupSpan(k, n)
+                val (l, rr) = g.groupSpan(k)
                 val on = k == previewGroupIdx
                 val h = r * 2f + g.cell * 0.5f
                 val tl = Offset(l, cy - h / 2f)
@@ -459,23 +460,20 @@ private fun LessonStatus(
     }
 }
 
-/** Position des points : un petit écart entre les groupes de 3 ; le tout centré. */
-private class DotGeo(val cell: Float, val start: Float) {
-    fun x(i: Int): Float = start + i * cell + (i / LESSON_STEP) * cell * 0.7f
-    /** Bords gauche/droit de la pastille du groupe [k]. */
-    fun groupSpan(k: Int, n: Int): Pair<Float, Float> {
-        val a = k * LESSON_STEP
-        val b = min(a + LESSON_STEP, n) - 1
+/** Position des points : un petit écart entre les phrases ; le tout centré. */
+private class DotGeo(val cell: Float, val start: Float, val song: LearnSong) {
+    fun x(i: Int): Float = start + i * cell + song.phraseOf(i) * cell * 0.7f
+    /** Bords gauche/droit de la pastille de la phrase [k]. */
+    fun groupSpan(k: Int): Pair<Float, Float> {
         val ext = cell * 0.62f
-        return Pair(x(a) - ext, x(b) + ext)
+        return Pair(x(song.phraseStart(k)) - ext, x(song.phraseEnds[k] - 1) + ext)
     }
 }
 
-private fun dotGeo(width: Float, n: Int, maxCell: Float): DotGeo {
-    val groups = (n + LESSON_STEP - 1) / LESSON_STEP
-    val units = n + (groups - 1) * 0.7f
+private fun dotGeo(width: Float, song: LearnSong, maxCell: Float): DotGeo {
+    val units = song.size + (song.phraseEnds.size - 1) * 0.7f
     val cell = min(width / units, maxCell)
-    return DotGeo(cell, (width - cell * units) / 2f + cell / 2f)
+    return DotGeo(cell, (width - cell * units) / 2f + cell / 2f, song)
 }
 
 /** Le xylophone de la leçon : mêmes lames et mêmes effets que l'écran libre, une note par toucher (pas de glissando). */
