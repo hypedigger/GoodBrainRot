@@ -75,9 +75,10 @@ import kotlin.math.min
 /**
  * Leçon : l'instrument, et la mélodie apprise par morceaux de 3 notes.
  *  - l'appli joue (et allume) les 3 premières notes, puis attend que l'enfant les rejoue ;
- *  - réussi : elle joue les 6 premières (les 3 connues + 3 nouvelles), puis 9, 12… jusqu'au morceau entier ;
- *  - une fausse note : petit son doux, l'appli rejoue TOUTES les notes de l'étape et l'enfant recommence
- *    depuis la première. On ne passe jamais à l'étape suivante sans avoir joué l'étape en entier une fois.
+ *  - réussi : elle ne joue que les 3 notes suivantes, et l'enfant rejoue tout depuis le début (6, puis 9, 12…
+ *    jusqu'au morceau entier) ; les groupes déjà entendus se réécoutent en touchant leurs points ;
+ *  - une fausse note : petit son doux, l'enfant choisit : tout réécouter, réécouter un groupe, ou réessayer
+ *    depuis la première note. On ne passe jamais à l'étape suivante sans avoir joué l'étape en entier une fois.
  * Pendant que l'appli joue, les touches de l'enfant sont ignorées ; aucune limite de temps pour répondre.
  */
 private enum class LessonPhase { LOADING, LISTEN, TURN, GOOD, OOPS, DONE }
@@ -143,10 +144,10 @@ fun LearnLessonScreen(inst: LearnInstrument, song: LearnSong, onBack: () -> Unit
         if (inst == LearnInstrument.XYLOPHONE) xfx.release(xyloBar(midi)) else demoLit = demoLit - midi
     }
 
-    /** L'appli joue les [count] premières notes, en les allumant. */
-    suspend fun demo(count: Int) {
-        played = 0
-        for (i in 0 until count) {
+    /** L'appli joue les notes [from] à [count] (exclu), en les allumant ; les points d'avant restent pleins. */
+    suspend fun demo(count: Int, from: Int = 0) {
+        played = from
+        for (i in from until count) {
             val gap = (song.noteMs(i) * 11 / 10).coerceIn(LESSON_NOTE_MIN_MS, LESSON_NOTE_MAX_MS)
             val lit = min(LESSON_LIT_MS, gap * 8 / 10)
             val m = song.notes[i]
@@ -164,12 +165,14 @@ fun LearnLessonScreen(inst: LearnInstrument, song: LearnSong, onBack: () -> Unit
         if (phase == LessonPhase.LOADING) LearnSound.prepare(context, inst)
         demoLit = emptySet()
         var needDemo = true
+        var demoFrom = 0      // après une étape réussie, l'appli ne joue que les 3 nouvelles notes
         while (true) {
             if (needDemo) {
                 while (events.tryReceive().isSuccess) { /* vide les touches d'avant */ }
                 phase = LessonPhase.LISTEN
                 delay(LESSON_LEAD_MS)
-                demo(stepLen)
+                demo(stepLen, demoFrom)
+                demoFrom = 0
                 played = 0
                 phase = LessonPhase.TURN
             }
@@ -189,6 +192,7 @@ fun LearnLessonScreen(inst: LearnInstrument, song: LearnSong, onBack: () -> Unit
                     delay(300)
                     SoundEngine.playVictory()
                     delay(LESSON_GOOD_MS)
+                    demoFrom = stepLen
                     stepLen = min(stepLen + LESSON_STEP, n)
                 }
                 EV_MISTAKE -> {
