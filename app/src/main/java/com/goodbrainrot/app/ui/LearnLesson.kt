@@ -122,7 +122,7 @@ fun LearnLessonScreen(inst: LearnInstrument, song: LearnSong, onBack: () -> Unit
 
     // --- l'instrument : visuel des notes jouées par l'appli ---
     val xfx = remember { XyloFx() }
-    val real by Settings.xylophoneReal
+    val real = false   // les leçons utilisent toujours le xylophone en couleurs (lames-repères faciles à suivre)
     xfx.real = real
     xfx.lesson = true
     var demoLit by remember { mutableStateOf(emptySet<Int>()) }   // piano : touches allumées par l'appli
