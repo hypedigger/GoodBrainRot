@@ -429,7 +429,7 @@ private fun TileGrid(count: Int, maxTile: Dp, gap: Dp, minTile: Dp = maxTile, co
  * la croix, le bouton Retour du téléphone, ou en repoussant le volet vers son bord.
  */
 @Composable
-internal fun BoxScope.PaintSheet(open: Boolean, vehicle: Int, baseColor: Color, landscape: Boolean, onPicked: () -> Unit, onRefused: () -> Unit, onClose: () -> Unit) {
+internal fun BoxScope.PaintSheet(open: Boolean, vehicle: Int, baseColor: Color, landscape: Boolean, onPicked: (bought: Boolean) -> Unit, onRefused: () -> Unit, onClose: () -> Unit) {
     BackHandler(enabled = open, onBack = onClose)
     val p by animateFloatAsState(if (open) 1f else 0f, if (open) spring(dampingRatio = 0.8f, stiffness = 380f) else tween(200, easing = FastOutLinearInEasing), label = "sheet")
     if (!open && p <= 0.002f) return
@@ -440,8 +440,11 @@ internal fun BoxScope.PaintSheet(open: Boolean, vehicle: Int, baseColor: Color, 
     val trail = vroumTrailIdx(look)
     var nope by remember { mutableIntStateOf(0) }
     // même règle qu'avant : on porte ce qu'on a, on achète si on a assez de pièces, sinon refus
+    // [onPicked] dit si on vient d'ACHETER (son « valider ») ou seulement de porter une couleur déjà à nous (son « sélection »)
     fun pick(key: String, price: Int, free: Boolean, apply: () -> Unit): Boolean =
-        if (free || key in owned || (coins >= price && Settings.buyVroum(key, price))) { apply(); onPicked(); true } else { nope++; onRefused(); false }
+        if (free || key in owned) { apply(); onPicked(false); true }
+        else if (coins >= price && Settings.buyVroum(key, price)) { apply(); onPicked(true); true }
+        else { nope++; onRefused(); false }
     var drag by remember { mutableFloatStateOf(0f) }
     LaunchedEffect(open) { if (open && drag != 0f) animate(drag, 0f) { v, _ -> drag = v } }
     val closePx = with(LocalDensity.current) { 64.dp.toPx() }

@@ -244,14 +244,8 @@ def s_go():
     return fin(space(x, 0.45, 0.16, 31), 0.10)
 
 
-def s_ui():
-    """Tape sur un bouton du menu : petit « pop » qui monte."""
-    d = 0.12
-    t = tt(d)
-    f = glide(470.0, 830.0, 0.04, d, curve=0.6)
-    x = (sine(f) + 0.28 * sine(2 * f, 0.2)) * np.exp(-t / 0.028) * np.minimum(1.0, t / 0.0015)
-    put(x, grain(2400.0, 1.2, 0.002, 4), 0.0, 0.35)
-    return fin(space(x, 0.12, 0.06, 41), 0.02)
+# (l'ancien « pop » des menus, sfx_vv_ui, a laissé la place à une palette par rôle : res/raw/sfx_vv_ui_*.ogg,
+#  choisie à l'écoute — voir CREDITS-ASSETS.md)
 
 
 def s_jump():
@@ -519,7 +513,6 @@ SOUNDS = {
     "tick":    (s_tick,    -16.0, False),
     "count":   (s_count,   -11.5, False),
     "go":      (s_go,      -9.5, False),
-    "ui":      (s_ui,      -18.0, False),
     "jump":    (s_jump,    -11.5, False),
     "land":    (s_land,    -13.0, False),
     "bump":    (s_bump,    -12.5, False),

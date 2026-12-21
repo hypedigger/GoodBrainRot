@@ -55,7 +55,7 @@ private fun ModChip(icon: VIc, label: String, on: Boolean, unlocked: Boolean, mo
     Row(modifier.height(38.dp).alpha(if (unlocked) 1f else 0.5f).clip(shape)
         .background(if (on) Brush.verticalGradient(listOf(Color(0xFFFFD45A), Color(0xFFFF9F2E))) else Brush.verticalGradient(listOf(Color(0x33FFFFFF), Color(0x22FFFFFF))))
         .border(if (on) 2.dp else 1.dp, if (on) Color.White else Color.White.copy(alpha = 0.3f), shape)
-        .clickableNoRipple { if (unlocked) { SoundEngine.playVroumUi(); onClick() } else SoundEngine.playVvTick(0.5f) }.padding(horizontal = 8.dp),
+        .clickableNoRipple { if (unlocked) { SoundEngine.playVvUiToggle(); onClick() } else SoundEngine.playVvUiLocked() }.padding(horizontal = 8.dp),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center) {
         VIcon(if (unlocked) icon else VIc.LOCK, 17.dp, if (on) Color(0xFF2A2440) else Color.White)
         Box(Modifier.padding(start = 6.dp).weight(1f, fill = false)) { FitText(label, 14f, color = if (on) Color(0xFF2A2440) else Color.White, weight = FontWeight.Black) }

@@ -91,6 +91,7 @@ import androidx.compose.ui.unit.sp
 import com.goodbrainrot.app.R
 import com.goodbrainrot.app.Settings
 import com.goodbrainrot.app.audio.SoundEngine
+import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.launch
 import kotlin.math.abs
 import kotlin.math.sin
@@ -131,12 +132,14 @@ internal fun MenuBackdrop(art: ImageBitmap?, glow: Color) {
 /** Bouton « console » : épais, avec une tranche sombre dessous ; il s'enfonce quand on appuie. */
 @Composable
 internal fun ChunkyButton(label: String, top: Color, bottom: Color, modifier: Modifier = Modifier, enabled: Boolean = true,
-                          height: Dp = 64.dp, fontSize: TextUnit = 24.sp, trail: VIc? = null, onClick: () -> Unit) {
+                          height: Dp = 64.dp, fontSize: TextUnit = 24.sp, trail: VIc? = null, onLocked: (() -> Unit)? = null, onClick: () -> Unit) {
     var pressed by remember { mutableStateOf(false) }
+    val locked by androidx.compose.runtime.rememberUpdatedState(onLocked)
     val dy by animateDpAsState(if (pressed) 6.dp else 0.dp, spring(stiffness = 1200f), label = "press")
     val shape = RoundedCornerShape(24.dp)
     Box(modifier.height(height + 7.dp).alpha(if (enabled) 1f else 0.45f).pointerInput(enabled) {
-        detectTapGestures(onPress = { if (enabled) { pressed = true; val ok = tryAwaitRelease(); pressed = false; if (ok) onClick() } })
+        detectTapGestures(onPress = { if (enabled) { pressed = true; val ok = tryAwaitRelease(); pressed = false; if (ok) onClick() }
+                                      else if (locked != null && tryAwaitRelease()) locked?.invoke() })
     }) {
         Box(Modifier.fillMaxWidth().height(height).offset(y = 7.dp).clip(shape).background(lerpColor(bottom, Color.Black, 0.45f)))
         Box(Modifier.fillMaxWidth().height(height).offset(y = dy).clip(shape).background(Brush.verticalGradient(listOf(top, bottom)))
@@ -185,7 +188,7 @@ private fun MenuHeader(title: String, step: Int, onBack: () -> Unit, trailing: @
 @Composable
 private fun ArrowButton(left: Boolean, enabled: Boolean, modifier: Modifier = Modifier, onClick: () -> Unit) {
     Box(modifier.size(46.dp).alpha(if (enabled) 1f else 0.25f).clip(CircleShape).background(M_GLASS).border(1.5.dp, Color.White.copy(alpha = 0.5f), CircleShape)
-        .clickableNoRipple { if (enabled) onClick() }, contentAlignment = Alignment.Center) {
+        .clickableNoRipple { if (enabled) onClick() else SoundEngine.playVvUiLocked() }, contentAlignment = Alignment.Center) {
         Canvas(Modifier.size(20.dp)) {
             val w = size.width; val h = size.height
             val p = Path().apply {
@@ -209,6 +212,13 @@ private fun ShrinkToFit(modifier: Modifier = Modifier, content: @Composable () -
 
 private fun PagerState.offsetOf(page: Int): Float = abs((currentPage - page) + currentPageOffsetFraction)
 
+/** Cliquet des carrousels (bolides, circuits, coupes) : un cran à chaque page franchie — glissé, flèches ou vignettes —,
+ *  rien à l'ouverture de l'écran (le bouton qui y mène a déjà fait son bruit). */
+@Composable
+private fun PagerTicks(pager: PagerState) {
+    LaunchedEffect(pager) { androidx.compose.runtime.snapshotFlow { pager.currentPage }.drop(1).collect { SoundEngine.playVvUiSelect() } }
+}
+
 // ---------------------------------------------------------------------------
 // Écran 1 — GARAGE : le bolide en grand sur son podium, on glisse pour en changer
 // ---------------------------------------------------------------------------
@@ -221,6 +231,7 @@ internal fun GarageScreen(spr: VSprites, vehicle: Int, colors: List<Color>, onBa
     // on entend le klaxon du bolide sur lequel on s'arrête
     LaunchedEffect(pager.settledPage) { if (pager.settledPage != vehicle) onPick(pager.settledPage) }
     LaunchedEffect(pager.currentPage) { strip.animateScrollToItem((pager.currentPage - 2).coerceAtLeast(0)) }
+    PagerTicks(pager)
     val cur = pager.currentPage
     val owned by Settings.vroumOwned; val look by Settings.vroumLook; val coins by Settings.vroumCoins
     val curOwned = vroumOwnsVehicle(cur, owned); val curPrice = VROUM_VEHICLE_PRICE[VEHICLES[cur].key] ?: 0
@@ -285,7 +296,7 @@ internal fun GarageScreen(spr: VSprites, vehicle: Int, colors: List<Color>, onBa
             Box(Modifier.padding(top = 4.dp).size(width = 86.dp, height = 6.dp).clip(CircleShape).background(Brush.horizontalGradient(listOf(colors[cur], V_GOLD))))
             StatBars(VEHICLES[cur], Modifier.padding(top = if (compact) 6.dp else 7.dp))
             // à moi : le bouton des couleurs (couleur portée + compteur de couleurs débloquées) ; sinon son prix
-            if (curOwned) PaintButton(cur, spr.paintBase[cur], Modifier.padding(top = if (compact) 8.dp else 11.dp, bottom = 2.dp)) { SoundEngine.playVroumUi(); paletteOpen = true }
+            if (curOwned) PaintButton(cur, spr.paintBase[cur], Modifier.padding(top = if (compact) 8.dp else 11.dp, bottom = 2.dp)) { SoundEngine.playVvUiSelect(); paletteOpen = true }
             else CoinChip(curPrice, Modifier.padding(top = 10.dp, bottom = 6.dp))
         }
     }
@@ -312,8 +323,9 @@ internal fun GarageScreen(spr: VSprites, vehicle: Int, colors: List<Color>, onBa
     val action: @Composable (Modifier) -> Unit = { m ->
         if (curOwned) ChunkyButton(stringResource(R.string.vroum_next).uppercase(), V_GREEN, V_TEAL, trail = VIc.RIGHT, modifier = m, onClick = onNext)
         else if (coins >= curPrice) ChunkyButton(stringResource(R.string.vroum_unlock, curPrice).uppercase(), Color(0xFFFFC83D), Color(0xFFE08A00), trail = VIc.COIN, modifier = m) {
-            if (Settings.buyVroum("v_${VEHICLES[cur].key}", curPrice)) { SoundEngine.playVvFanfare(); onPick(cur) } }
-        else ChunkyButton(stringResource(R.string.vroum_missing, curPrice - coins).uppercase(), Color(0xFF8A8AA0), Color(0xFF5A5A70), trail = VIc.COIN, modifier = m, enabled = false) { }
+            if (Settings.buyVroum("v_${VEHICLES[cur].key}", curPrice)) { SoundEngine.playVvUiConfirm(); SoundEngine.playVvFanfare(); onPick(cur) } }
+        else ChunkyButton(stringResource(R.string.vroum_missing, curPrice - coins).uppercase(), Color(0xFF8A8AA0), Color(0xFF5A5A70), trail = VIc.COIN, modifier = m, enabled = false,
+            onLocked = { SoundEngine.playVvUiLocked() }) { }
     }
     Box(Modifier.fillMaxSize()) {
         MenuBackdrop(spr.title, colors[cur])
@@ -343,7 +355,8 @@ internal fun GarageScreen(spr: VSprites, vehicle: Int, colors: List<Color>, onBa
             }
             // le volet des couleurs passe devant tout le reste (le bolide reste visible : au-dessus en portrait, à gauche en paysage)
             PaintSheet(paletteOpen && curOwned, cur, spr.paintBase[cur], landscape = maxWidth > maxHeight,
-                onPicked = { SoundEngine.playVroumUi() }, onRefused = { SoundEngine.playVvTick(0.5f) }, onClose = { paletteOpen = false })
+                onPicked = { bought -> if (bought) SoundEngine.playVvUiConfirm() else SoundEngine.playVvUiSelect() }, onRefused = { SoundEngine.playVvUiLocked() },
+                onClose = { SoundEngine.playVvUiBack(); paletteOpen = false })
         }
     }
 }
@@ -412,7 +425,7 @@ private fun DiffButton(level: Int, label: String, selected: Boolean, stars: Int,
     Column(modifier.scale(sc).alpha(if (enabled) 1f else 0.3f).clip(shape)
         .background(if (selected) Brush.verticalGradient(listOf(c1, c2)) else Brush.verticalGradient(listOf(M_GLASS, Color(0x1AFFFFFF))))
         .border(if (selected) 2.5.dp else 1.dp, if (selected) Color.White else Color.White.copy(alpha = 0.22f), shape)
-        .clickableNoRipple { if (enabled) onClick() }.padding(vertical = 9.dp, horizontal = 4.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+        .clickableNoRipple { if (enabled) onClick() else SoundEngine.playVvUiLocked() }.padding(vertical = 9.dp, horizontal = 4.dp), horizontalAlignment = Alignment.CenterHorizontally) {
         Canvas(Modifier.size(width = 30.dp, height = 20.dp)) {
             val bw = size.width / 4.2f
             for (i in 0..2) {
@@ -435,6 +448,7 @@ private fun bestLabel(themeKey: String, endless: Boolean, diff: Int): String? {
 @Composable
 private fun CircuitPager(spr: VSprites, pager: PagerState, endless: Boolean, duel: Boolean, diff: Int, starsMap: Map<String, Int>, modifier: Modifier) {
     val scope = rememberCoroutineScope()
+    PagerTicks(pager)
     Column(modifier, horizontalAlignment = Alignment.CenterHorizontally) {
         HorizontalPager(state = pager, modifier = Modifier.fillMaxWidth().weight(1f), contentPadding = PaddingValues(horizontal = 44.dp), pageSpacing = 14.dp) { page ->
             val off = pager.offsetOf(page).coerceIn(0f, 1f)
@@ -743,7 +757,7 @@ private fun PlayersToggle(players: Int, duoAllowed: Boolean, label1: String, lab
             for (n in 1..2) {
                 val on = (n == 1 && pos < 0.5f) || (n == 2 && pos >= 0.5f)
                 val enabled = n == 1 || duoAllowed
-                Row(Modifier.weight(1f).fillMaxHeight().alpha(if (enabled) 1f else 0.35f).clickableNoRipple { if (enabled) onPick(n) },
+                Row(Modifier.weight(1f).fillMaxHeight().alpha(if (enabled) 1f else 0.35f).clickableNoRipple { if (enabled) onPick(n) else SoundEngine.playVvUiLocked() },
                     horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
                     Canvas(Modifier.size(width = if (n == 2) 32.dp else 18.dp, height = 22.dp)) {
                         val h = size.height; val u = if (n == 2) size.width / 2f else size.width
@@ -778,7 +792,7 @@ internal fun ModeSelectScreen(spr: VSprites, vehicle: Int, mode: VMode, players:
                     ModeCard(1, spr, stringResource(R.string.vroum_race), stringResource(R.string.vroum_mode_race_hint), mode == VMode.RACE, false, V_PINK, 150, t,
                         Modifier.fillMaxWidth().weight(1f)) { onMode(VMode.RACE) }
                     ModeCard(2, spr, stringResource(R.string.vroum_endless), if (unlocked) stringResource(R.string.vroum_mode_arcade_hint) else stringResource(R.string.vroum_endless_locked),
-                        mode == VMode.ARCADE, !unlocked, Color(0xFF39A8FF), 240, t, Modifier.fillMaxWidth().weight(1f)) { if (unlocked) onMode(VMode.ARCADE) else SoundEngine.playVroumUi() }
+                        mode == VMode.ARCADE, !unlocked, Color(0xFF39A8FF), 240, t, Modifier.fillMaxWidth().weight(1f)) { if (unlocked) onMode(VMode.ARCADE) else SoundEngine.playVvUiLocked() }
                 }
             }
             val bottom: @Composable (Modifier) -> Unit = { m ->
@@ -830,6 +844,7 @@ internal fun CupSelectScreen(spr: VSprites, vehicle: Int, cupIdx: Int, diff: Int
     val starsMap by Settings.vroumStars
     val pager = rememberPagerState(initialPage = cupIdx.coerceIn(0, CUPS.size - 1)) { CUPS.size }
     val scope = rememberCoroutineScope()
+    PagerTicks(pager)
     val cur = pager.currentPage
     val pulse = rememberInfiniteTransition(label = "goCup").animateFloat(1f, 1.035f, infiniteRepeatable(tween(700), RepeatMode.Reverse), label = "p").value
     val bob = rememberInfiniteTransition(label = "cupBob").animateFloat(0f, 6.2832f, infiniteRepeatable(tween(2600, easing = LinearEasing)), label = "b").value

@@ -107,10 +107,12 @@ object GardenSfx {
         4 to ToolSound(Bank("gt_shark", 4, minGapMs = 35L), 0.95f, 0.50f),                   // requin-cisaille : mâchoire de métal
         5 to ToolSound(Bank("gt_axe", 4, minGapMs = 35L), 1.00f, 0.55f,                      // hache du titan : élan + « tchok »
             swing = Bank("gt_axe_swing", 3, priority = 0), swingVol = 0.75f),
-        // Épée de feu : PROVISOIRE, sons déjà présents dans l'appli (aucun nouveau son sans écoute préalable) —
-        // le souffle de lame de la Tranche pour l'élan, le grésillement du sabre (étincelles, sève qui chuinte) pour la coupe.
-        6 to ToolSound(Bank("gt_saber_cut", 3, minGapMs = 40L), 0.80f, 0.40f,
-            swing = Bank("gz_swish", 5, priority = 1, minGapMs = 90L), swingVol = 0.70f),
+        // Épée de feu : « torche magique », synthèse originale choisie à l'écoute — la flamme s'ALLUME quand on prend
+        // l'épée en main (atelier) et au début de chaque partie ([start], sans moteur), souffle de feu à chaque élan,
+        // coupe qui grésille. Un seul fichier par son : la hauteur tirée à chaque lecture (±4 à 8 %) évite la répétition.
+        6 to ToolSound(Bank("gt_flame_cut", 1, minGapMs = 40L), 0.80f, 0.40f,
+            start = Bank("gt_flame_ignite", 1, priority = 2), startVol = 0.80f,
+            swing = Bank("gt_flame_swing", 1, priority = 1, minGapMs = 90L), swingVol = 0.70f),
         // filière électrique
         10 to ToolSound(Bank("gt_mous_cut", 3, minGapMs = 40L), 0.70f, 0.30f,                // tondeuse à moustache
             loop = "gt_mous_loop", loopVol = 0.42f, speedPitch = 0.05f, loadPitch = -0.03f),
@@ -141,10 +143,15 @@ object GardenSfx {
     /** Atelier : on entend l'outil qu'on vient de prendre en main. */
     fun preview(id: Int) {
         val t = forTool(id)
+        // outil qui s'allume sans moteur (Épée de feu) : le prendre en main, c'est l'allumer — l'allumage seul le dit
+        if (t.loop == null && t.start != null) { t.start.play(t.startVol, 0.97f, 1.03f); return }
         t.start?.play(t.startVol)
-        if (id == 6) t.swing?.play(t.swingVol, 0.9f, 0.9f)   // l'Épée de feu fend l'air avant de trancher
         cut(t, 0.8f)
     }
+
+    /** Début d'une partie (Rush, Topiaire, Tranche), une fois le jardin prêt : l'outil sans moteur qui s'allume le fait ici
+     *  (les outils à moteur, eux, démarrent quand le doigt se pose). */
+    fun roundStart(t: ToolSound) { if (t.loop == null) t.start?.play(t.startVol, 0.96f, 1.04f) }
 
     /** Moteur d'un outil électrique, en boucle (prioritaire : une rafale de coupes ne doit pas l'éteindre). */
     fun startMotor(t: ToolSound): Int = t.loop?.let { Sfx.playEx(it, t.loopVol * 0.85f, 1f, 3, loop = true) } ?: 0

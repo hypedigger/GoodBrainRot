@@ -206,6 +206,7 @@ internal class GardenGame(val mode: GMode, val tool: GTool, val seedDay: Int, va
     @Volatile var fingerDown = false
     @Volatile var fingerX = -1f; @Volatile var fingerY = -1f
     private fun ev(s: String) { events.add(s) }
+    private var begun = false
     private val COMBO_EV = arrayOf("combo3", "combo4", "combo5", "combo6", "combo7", "combo8")
     private fun label(k: String, def: String) = labels[k] ?: def
 
@@ -404,6 +405,8 @@ internal class GardenGame(val mode: GMode, val tool: GTool, val seedDay: Int, va
         if (sl != null && !sl.ready) return
         val stg = stage
         if (stg != null && !stg.ready) return
+        // jardin prêt : la partie commence vraiment (l'écran joue l'allumage de l'outil, voir GardenSfx.roundStart)
+        if (!begun) { begun = true; ev("begin") }
         if (over) {
             // Topiaire : le jardin continue de vivre pendant le bandeau de fin
             val tpo = topiary
