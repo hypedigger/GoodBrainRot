@@ -324,13 +324,6 @@ internal object BoatMeshes {
         return b.trimmed()
     }
 
-    /** Perle : sphère unité rose nacré, un peu plus claire en haut (le reflet). */
-    fun pearl(): FloatArray {
-        val b = BoatMeshBuilder(1200)
-        b.ball(0f, 0f, 0f, 1f, 1f, 1f, 16, 1f, 0.84f, 0.93f, 0f, 0f, 0.96f, 0.50f, 0.74f, 0.45f)
-        return b.trimmed()
-    }
-
     /** Sphère unité (la bulle : seule la position sert, c'est aussi la normale). */
     fun sphere(): FloatArray {
         val b = BoatMeshBuilder(1200)
@@ -395,84 +388,7 @@ internal object BoatMeshes {
         buoys(b)
         gate(b)
         chevrons(b)
-        barriers(b)
         return b.trimmed()
-    }
-
-    // ------------------------------------------------------------------ barrières flottantes
-    private val bA = FloatArray(3); private val bB = FloatArray(3); private val bC = FloatArray(3)
-
-    /**
-     * Gros boudins gonflables rayés rouge et blanc, couchés en travers du chenal (ils flottent avec la houle), et
-     * panneaux ronds bleus à flèche blanche vers le bas sous une vague — le même dessin que le bouton Plonger.
-     * Le bout libre d'une demi-barrière porte un gros ballon vert et un fanion vert : « on peut passer par ici » ; les
-     * bouts fermés, des ballons rouges. (Jamais de jaune ni d'orangé : c'est la couleur des étoiles de mer à ramasser.)
-     */
-    private fun barriers(b: BoatMeshBuilder) {
-        BoatPickups.ensure()
-        val pk = BoatPickups
-        for (k in 0 until pk.barN) {
-            val i = pk.barIdx[k]
-            val tx = BoatTrack.tx[i]; val tz = BoatTrack.tz[i]
-            val rx = -tz; val rz = tx
-            val ox = BoatTrack.px[i]; val oz = BoatTrack.pz[i]
-            val l0 = pk.barL0[k]; val l1 = pk.barL1[k]
-            // boudin : tronçons de ~1,4 m qui alternent rouge et blanc, chacun flotte à son milieu
-            val segs = max(2, ((l1 - l0) / 1.4f).toInt())
-            for (j in 0 until segs) {
-                val a = l0 + (l1 - l0) * j / segs; val c = l0 + (l1 - l0) * (j + 1) / segs
-                val red = j % 2 == 0
-                b.ax = ox + rx * (a + c) / 2f; b.az = oz + rz * (a + c) / 2f; b.flag = 1f
-                b.cyl(ox + rx * a, 0.24f, oz + rz * a, ox + rx * c, 0.24f, oz + rz * c, 0.42f, 0.42f, 10,
-                    if (red) 0.96f else 0.99f, if (red) 0.24f else 0.97f, if (red) 0.22f else 0.94f)
-            }
-            // bouts : ballons rouges, sauf le bout libre d'une demi-barrière (gros ballon vert, mât et fanion vert)
-            for (end in 0..1) {
-                val l = if (end == 0) l0 else l1
-                val free = abs(l) < BoatPickups.BAR_FULL - 0.5f
-                val ex = ox + rx * l; val ez = oz + rz * l
-                b.ax = ex; b.az = ez; b.flag = 1f
-                b.ball(ex, 0.30f, ez, if (free) 0.85f else 0.62f, if (free) 0.78f else 0.56f, if (free) 0.85f else 0.62f, 12,
-                    if (free) 0.20f else 0.92f, if (free) 0.78f else 0.22f, if (free) 0.36f else 0.24f)
-                if (free) {
-                    b.cyl(ex, 0.9f, ez, ex, 3.0f, ez, 0.05f, 0.04f, 6, 0.97f, 0.97f, 0.97f)
-                    val sg = if (l > 0f) 1f else -1f          // le fanion flotte vers le passage libre
-                    b.tri(ex, 2.95f, ez, ex, 2.45f, ez, ex + rx * sg * 0.95f, 2.70f, ez + rz * sg * 0.95f, 0.20f, 0.78f, 0.36f)
-                }
-            }
-            // panneaux « plonge » : un au milieu d'une demi-barrière, trois sur une barrière pleine
-            val full = l0 < -BoatPickups.BAR_FULL + 0.1f && l1 > BoatPickups.BAR_FULL - 0.1f
-            if (full) { for (l in floatArrayOf(-7f, 0f, 7f)) diveSign(b, ox + rx * l, oz + rz * l, tx, tz) }
-            else diveSign(b, ox + rx * (l0 + l1) / 2f, oz + rz * (l0 + l1) / 2f, tx, tz)
-        }
-        b.ax = 0f; b.az = 0f; b.flag = 0f
-    }
-
-    /** Panneau rond bleu planté sur le boudin, tourné vers les bateaux qui arrivent (sens -[tx], -[tz]). */
-    private fun diveSign(b: BoatMeshBuilder, x: Float, z: Float, tx: Float, tz: Float) {
-        b.ax = x; b.az = z; b.flag = 1f
-        val rx = -tz; val rz = tx
-        val cy = 1.62f; val r = 0.86f
-        b.cyl(x, 0.5f, z, x, cy - r + 0.1f, z, 0.07f, 0.07f, 6, 0.97f, 0.97f, 0.97f)
-        // liseré blanc puis disque bleu (le disque dépasse un peu vers l'avant)
-        b.cyl(x + tx * 0.05f, cy, z + tz * 0.05f, x - tx * 0.02f, cy, z - tz * 0.02f, r + 0.10f, r + 0.10f, 20, 0.98f, 0.98f, 0.97f)
-        b.cyl(x - tx * 0.02f, cy, z - tz * 0.02f, x - tx * 0.07f, cy, z - tz * 0.07f, r, r, 20, 0.16f, 0.48f, 0.93f)
-        val fx = x - tx * 0.10f; val fz = z - tz * 0.10f       // face avant
-        // vague (zigzag doux de quatre barrettes) en haut
-        for (q in 0 until 4) {
-            val u = -0.45f + 0.30f * q
-            val tilt = if (q % 2 == 0) 0.06f else -0.06f
-            bA[0] = rx * 0.16f; bA[1] = tilt; bA[2] = rz * 0.16f
-            bB[0] = 0f; bB[1] = 0.055f; bB[2] = 0f
-            bC[0] = tx * 0.03f; bC[1] = 0f; bC[2] = tz * 0.03f
-            b.obox(fx + rx * u, cy + 0.42f, fz + rz * u, bA, bB, bC, 0.99f, 0.99f, 0.98f)
-        }
-        // flèche vers le bas : tige + pointe
-        bA[0] = rx * 0.10f; bA[1] = 0f; bA[2] = rz * 0.10f
-        bB[0] = 0f; bB[1] = 0.20f; bB[2] = 0f
-        bC[0] = tx * 0.03f; bC[1] = 0f; bC[2] = tz * 0.03f
-        b.obox(fx, cy + 0.04f, fz, bA, bB, bC, 0.99f, 0.99f, 0.98f)
-        b.tri(fx - rx * 0.34f, cy - 0.16f, fz - rz * 0.34f, fx + rx * 0.34f, cy - 0.16f, fz + rz * 0.34f, fx, cy - 0.56f, fz, 0.99f, 0.99f, 0.98f)
     }
 
     private fun terrain(b: BoatMeshBuilder) {

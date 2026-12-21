@@ -26,12 +26,8 @@
     <string name="boat_controls_drift">Glisse seule</string>
     <string name="boat_controls_pad">Manette</string>
     <string name="boat_btn_drift">Glisser</string>
-    <string name="boat_btn_dive">Plonger</string>
-    <string name="boat_hint_dive">Plonge sous les barrières !</string>
-    <string name="boat_pearl_count">Perles : %1$d sur %2$d</string>
     <string name="boat_dpad_desc">Croix directionnelle : gauche et droite</string>
     <string name="boat_btn_drift_desc">Bouton Glisser : maintiens pour déraper, lâche pour le turbo</string>
-    <string name="boat_btn_dive_desc">Bouton Plonger</string>
     <string name="activity_stars">Pluie d\'étoiles</string>
     <string name="activity_shmup">Crimson Sky</string>
     <string name="activity_vroum">Vroum Vrouuuuuuum</string>

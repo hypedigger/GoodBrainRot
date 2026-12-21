@@ -28,12 +28,8 @@
     <string name="boat_controls_drift">Drift only</string>
     <string name="boat_controls_pad">Gamepad</string>
     <string name="boat_btn_drift">Drift</string>
-    <string name="boat_btn_dive">Dive</string>
-    <string name="boat_hint_dive">Dive under the barriers!</string>
-    <string name="boat_pearl_count">Pearls: %1$d of %2$d</string>
     <string name="boat_dpad_desc">Direction pad: left and right</string>
     <string name="boat_btn_drift_desc">Drift button: hold to drift, let go for a turbo</string>
-    <string name="boat_btn_dive_desc">Dive button</string>
     <string name="activity_stars">Star rain</string>
     <string name="activity_shmup">Crimson Sky</string>
     <string name="activity_vroum">Vroum Vrouuuuuuum</string>

@@ -48,7 +48,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.graphics.drawscope.translate
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
@@ -85,8 +84,8 @@ import kotlin.math.sin
 
 // ===========================================================================
 // « Turbo Glisse » (démo) — l'écran : la vue OpenGL, les commandes (manette par défaut : croix directionnelle en bas à
-// droite, boutons Glisser et Plonger en bas à gauche ; ou les anciennes moitiés d'écran), un affichage sans mots
-// (chrono, meilleur tour, étoiles de mer, perles, jauge de turbo) et le panneau de réglages PROVISOIRE.
+// droite, bouton Glisser en bas à gauche ; ou les anciennes moitiés d'écran), un affichage sans mots
+// (chrono, meilleur tour, étoiles de mer, jauge de turbo) et le panneau de réglages PROVISOIRE.
 // ===========================================================================
 
 private val BoatFont = FontFamily(
@@ -96,12 +95,9 @@ private val Ink = Color(0xFF0F3550)
 private val Glass = Brush.verticalGradient(listOf(Color(0xD9FFFFFF), Color(0xA6FFFFFF)))
 private val LevelColors = arrayOf(Color(0xFF8CFF59), Color(0xFFFFD62E), Color(0xFFFF5CCC))
 private val Digits = TextStyle(fontFamily = BoatFont, fontWeight = FontWeight.Bold, fontFeatureSettings = "tnum", color = Ink)
-/** Couleurs des boutons : Glisser corail-orange (comme les gerbes de la glissade), Plonger bleu franc (comme les panneaux). */
+/** Couleurs du bouton Glisser : corail-orange (comme les gerbes de la glissade). */
 private val DriftCol = Color(0xFFFF7A2F)
 private val DriftDark = Color(0xFFC2410C)
-private val DiveCol = Color(0xFF2F80ED)
-private val DiveDark = Color(0xFF1849A9)
-private val PearlPink = Color(0xFFF4B5DA)
 
 /** PROVISOIRE — textes du panneau de test (français seulement : cet outil disparaîtra avec la démo). */
 private object BoatDemoText {
@@ -150,13 +146,13 @@ private fun BoatGame(world: BoatWorld, onBack: () -> Unit) {
     // la vue GL et les sons suivent le cycle de vie : rien ne tourne en arrière-plan
     DisposableEffect(glView) {
         BoatSound.start(context)
-        onDispose { glView.onPause(); BoatSound.stop(); world.input = 0; world.inputDrift = false; world.diveRequest = false }
+        onDispose { glView.onPause(); BoatSound.stop(); world.input = 0; world.inputDrift = false }
     }
     val lifecycleOwner = androidx.compose.ui.platform.LocalLifecycleOwner.current
     DisposableEffect(lifecycleOwner, glView) {
         val obs = androidx.lifecycle.LifecycleEventObserver { _, e ->
             when (e) {
-                androidx.lifecycle.Lifecycle.Event.ON_PAUSE -> { glView.onPause(); BoatSound.stop(); world.input = 0; world.inputDrift = false; world.diveRequest = false }
+                androidx.lifecycle.Lifecycle.Event.ON_PAUSE -> { glView.onPause(); BoatSound.stop(); world.input = 0; world.inputDrift = false }
                 androidx.lifecycle.Lifecycle.Event.ON_RESUME -> { glView.onResume(); BoatSound.start(context) }
                 else -> {}
             }
@@ -172,7 +168,6 @@ private fun BoatGame(world: BoatWorld, onBack: () -> Unit) {
     val charge = remember { mutableFloatStateOf(0f) }
     val boost = remember { mutableFloatStateOf(0f) }
     val pulse = remember { mutableFloatStateOf(0f) }
-    val diveReady = remember { mutableFloatStateOf(1f) }
     var timeText by remember { mutableStateOf(lapText(0f, false)) }
     var bestText by remember { mutableStateOf("") }
     var popText by remember { mutableStateOf("") }
@@ -181,39 +176,28 @@ private fun BoatGame(world: BoatWorld, onBack: () -> Unit) {
     var popShown by remember { mutableStateOf(false) }
     var hint by remember { mutableStateOf(true) }
     val starTotal = BoatPickups.starN
-    val pearlTotal = BoatPickups.pearlN
     var starText by remember { mutableStateOf("0/$starTotal") }
     var starCount by remember { mutableIntStateOf(0) }
-    var pearlText by remember { mutableStateOf("0/$pearlTotal") }
-    var pearlCount by remember { mutableIntStateOf(0) }
     var popStars by remember { mutableStateOf("") }
     var popStarsBest by remember { mutableStateOf(false) }
-    var popPearls by remember { mutableStateOf("") }
-    var popPearlsBest by remember { mutableStateOf(false) }
     var info by remember { mutableStateOf("") }
-    // une barrière barre la route : le bouton Plonger palpite ; tant que l'enfant n'est jamais passé dessous, une bulle l'explique
-    var barrierNear by remember { mutableStateOf(false) }
-    var diveHint by remember { mutableStateOf(false) }
     // état des commandes tactiles (dessin des appuis)
     val padSide = remember { mutableIntStateOf(0) }
     val driftHeld = remember { mutableStateOf(false) }
-    val diveHeld = remember { mutableStateOf(false) }
     LaunchedEffect(world) {
-        var token = world.lapToken; var tenth = -1; var t0 = 0L; var infoAt = 0f; var st = -1; var pe = -1; var under = world.underToken
+        var token = world.lapToken; var tenth = -1; var t0 = 0L; var infoAt = 0f; var st = -1
         while (true) {
             val now = withFrameNanos { it }
             if (t0 == 0L) t0 = now
             val t = (now - t0) / 1e9f
-            charge.floatValue = world.charge; boost.floatValue = world.boost; pulse.floatValue = t; diveReady.floatValue = world.diveReady
+            charge.floatValue = world.charge; boost.floatValue = world.boost; pulse.floatValue = t
             val tn = (world.lapTime * 10f).toInt()
             if (tn != tenth) { tenth = tn; timeText = lapText(world.lapTime, false) }
             if (world.stars != st) { st = world.stars; starCount = st; starText = "$st/$starTotal" }
-            if (world.pearls != pe) { pe = world.pearls; pearlCount = pe; pearlText = "$pe/$pearlTotal" }
             if (world.lapToken != token) {
                 token = world.lapToken
                 popText = lapText(world.lastLap, true); popBest = world.lastWasBest; popUntil = t + 2.6f
                 popStars = "${world.lastStars}/$starTotal"; popStarsBest = world.lastStarsBest
-                popPearls = "${world.lastPearls}/$pearlTotal"; popPearlsBest = world.lastPearlsBest
                 bestText = if (world.bestLap > 0f) lapText(world.bestLap, true) else ""
             }
             if (BoatTuning.autopilot) {
@@ -221,15 +205,7 @@ private fun BoatGame(world: BoatWorld, onBack: () -> Unit) {
                 val s = world.autoShowSide
                 if (padSide.intValue != s) padSide.intValue = s
                 if (driftHeld.value != world.autoShowDrift) driftHeld.value = world.autoShowDrift
-                val dv = world.diveFresh
-                if (diveHeld.value != dv) diveHeld.value = dv
             }
-            if (world.underToken != under) { under = world.underToken; com.goodbrainrot.app.Settings.setBoatDiveTaught() }
-            val ahead = world.barrierAhead
-            val near = ahead < 60f && !world.diving
-            if (near != barrierNear) barrierNear = near
-            val dh = !com.goodbrainrot.app.Settings.boatDiveTaught.value && ahead < 80f && !BoatTuning.autopilot
-            if (dh != diveHint) diveHint = dh
             popShown = t < popUntil
             if (hint && (world.input != 0 || t > 9f || BoatTuning.autopilot)) hint = false
             if (panel && t > infoAt) {
@@ -260,10 +236,6 @@ private fun BoatGame(world: BoatWorld, onBack: () -> Unit) {
         // que la jauge de turbo, posée au bas de la zone libre, passe sous sa coque au lieu de la couvrir
         // (sans panneau, la caméra de poursuite garde le bas du bateau vers [BOAT_BOTTOM] de la hauteur de l'écran).
         val gaugeTop = gaugePad + GAUGE_H + 10.dp
-        // bulle d'aide « plonge » : en haut à gauche, sans passer sous la mini-carte
-        // (portrait étroit : la ligne étoiles + perles, centrée, déborderait sous la mini-carte — on la descend d'un cran)
-        val mapTop = if (!landscape && maxWidth - freeEnd < 420.dp) 90.dp else 64.dp
-        val hintMax = if (minimap) maxWidth - freeEnd - (if (landscape) 100.dp else MINIMAP_PORTRAIT) - 30.dp else maxWidth - freeEnd - 20.dp
         SideEffect {
             renderer.shiftX = -(freeEnd / maxWidth)
             renderer.shiftY = if (freeBottom > 0.dp) maxOf(
@@ -274,12 +246,12 @@ private fun BoatGame(world: BoatWorld, onBack: () -> Unit) {
 
         Box(
             modifier = Modifier.fillMaxSize().pointerInput(freeW, freeH, panelX, panelY, scheme) {
-                // Manette : chaque doigt reçoit un rôle à l'appui (croix, Glisser, Plonger, rien) et le garde jusqu'au
+                // Manette : chaque doigt reçoit un rôle à l'appui (croix, Glisser, rien) et le garde jusqu'au
                 // lever — on peut tenir Glisser d'un pouce et diriger de l'autre, et faire rouler le pouce d'une flèche
                 // à l'autre sans le lever (le côté suit le doigt, avec un peu d'hystérésis au milieu).
                 // Autres schémas : moitié gauche / moitié droite de la zone libre, le dernier doigt posé commande ;
                 // double tape = un nouvel appui sur un côté moins de [BoatTuning.dtapWin] après le dernier lever de
-                // doigt de ce même côté — ce doigt-là demande la glissade. Le bouton Plonger marche partout.
+                // doigt de ce même côté — ce doigt-là demande la glissade.
                 val g = ControlGeom(this, freeW, freeH)
                 awaitPointerEventScope {
                     val ids = LongArray(10); val roles = IntArray(10); val sides = IntArray(10); val drifts = BooleanArray(10); var n = 0
@@ -304,10 +276,6 @@ private fun BoatGame(world: BoatWorld, onBack: () -> Unit) {
                                 val role = g.hit(p.x, p.y, scheme == BoatTuning.PAD)
                                 ids[n] = c.id.value; roles[n] = role; drifts[n] = false
                                 when (role) {
-                                    ROLE_DIVE -> {
-                                        world.diveRequest = true
-                                        if (world.diveReady >= 1f && !world.diving) com.goodbrainrot.app.audio.Haptics.medium() else com.goodbrainrot.app.audio.Haptics.tap(0.1f)
-                                    }
                                     ROLE_DRIFT -> com.goodbrainrot.app.audio.Haptics.light()
                                     ROLE_PAD -> sides[n] = if (p.x < g.padCx) -1 else 1
                                     ROLE_HALF -> {
@@ -324,11 +292,10 @@ private fun BoatGame(world: BoatWorld, onBack: () -> Unit) {
                             val c = e.changes.firstOrNull { it.id.value == ids[j] } ?: continue
                             if (c.position.x > g.padCx + g.hyst) sides[j] = 1 else if (c.position.x < g.padCx - g.hyst) sides[j] = -1
                         }
-                        var steer = 0; var drift = false; var dive = false; var half = -1
+                        var steer = 0; var drift = false; var half = -1
                         for (j in 0 until n) when (roles[j]) {
                             ROLE_PAD -> steer = sides[j]
                             ROLE_DRIFT -> drift = true
-                            ROLE_DIVE -> dive = true
                             ROLE_HALF -> half = j
                         }
                         if (scheme == BoatTuning.PAD) {
@@ -344,7 +311,6 @@ private fun BoatGame(world: BoatWorld, onBack: () -> Unit) {
                         }
                         if (padSide.intValue != steer) padSide.intValue = steer
                         if (driftHeld.value != drift) driftHeld.value = drift
-                        if (diveHeld.value != dive) diveHeld.value = dive
                     }
                 }
             }
@@ -355,43 +321,29 @@ private fun BoatGame(world: BoatWorld, onBack: () -> Unit) {
             Box(modifier = Modifier.fillMaxSize().padding(end = freeEnd, bottom = freeBottom)) {
                 if (hint && !pad) SideHints(pulse)
                 ChargeGauge(charge, boost, Modifier.align(Alignment.BottomCenter).padding(bottom = gaugePad))
-                if (minimap) MiniMap(world, pulse, Modifier.align(Alignment.TopEnd).padding(top = mapTop, end = 10.dp).size(if (landscape) 100.dp else MINIMAP_PORTRAIT))
+                if (minimap) MiniMap(world, pulse, Modifier.align(Alignment.TopEnd).padding(top = 64.dp, end = 10.dp).size(if (landscape) 100.dp else MINIMAP_PORTRAIT))
                 AnimatedVisibility(
                     visible = popShown, enter = fadeIn() + scaleIn(initialScale = 0.6f), exit = fadeOut(),
                     modifier = Modifier.align(Alignment.TopCenter).padding(top = if (landscape) 62.dp else 200.dp)
-                ) { LapPop(popText, popBest, popStars, popStarsBest, popPearls, popPearlsBest) }
+                ) { LapPop(popText, popBest, popStars, popStarsBest) }
                 val starDesc = stringResource(R.string.boat_starfish_count, starCount, starTotal)
-                val pearlDesc = stringResource(R.string.boat_pearl_count, pearlCount, pearlTotal)
                 if (landscape) Row(Modifier.align(Alignment.TopCenter).padding(top = 12.dp), verticalAlignment = Alignment.CenterVertically) {
                     TimePill(timeText, bestText, Modifier)
                     Spacer(Modifier.width(8.dp))
                     StarPill(starText, starDesc)
-                    if (pearlTotal > 0) { Spacer(Modifier.width(6.dp)); PearlPill(pearlText, pearlDesc) }
                 } else Column(Modifier.align(Alignment.TopCenter).padding(top = 12.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                     TimePill(timeText, bestText, Modifier)
                     Spacer(Modifier.height(6.dp))
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        StarPill(starText, starDesc)
-                        if (pearlTotal > 0) { Spacer(Modifier.width(6.dp)); PearlPill(pearlText, pearlDesc) }
-                    }
+                    StarPill(starText, starDesc)
                 }
-                // --- commandes : croix en bas à droite, Glisser et Plonger en bas à gauche (Plonger seul dans les
-                // anciens schémas, qui dirigent par moitiés d'écran)
+                // --- commandes : croix en bas à droite, Glisser en bas à gauche (les anciens schémas dirigent par moitiés d'écran)
                 if (pad) {
                     DPad(padSide, pulse, hint, Modifier.align(Alignment.BottomEnd).padding(end = PAD_END, bottom = PAD_BOTTOM).size(PAD_W, PAD_H))
-                    ActionButton(
-                        DRIFT, stringResource(R.string.boat_btn_drift), stringResource(R.string.boat_btn_drift_desc), DRIFT_D, driftHeld, charge, diveReady, pulse, false,
+                    DriftButton(
+                        stringResource(R.string.boat_btn_drift), stringResource(R.string.boat_btn_drift_desc), DRIFT_D, driftHeld, charge,
                         Modifier.align(Alignment.BottomStart).padding(start = BTN_START - LABEL_EXTRA, bottom = DRIFT_BOTTOM - LABEL_H)
                     )
                 }
-                ActionButton(
-                    DIVE, stringResource(R.string.boat_btn_dive), stringResource(R.string.boat_btn_dive_desc), DIVE_D, diveHeld, charge, diveReady, pulse, barrierNear,
-                    Modifier.align(Alignment.BottomStart).padding(start = BTN_START + DRIFT_D + BTN_GAP - LABEL_EXTRA, bottom = DIVE_BOTTOM - LABEL_H)
-                )
-                AnimatedVisibility(
-                    visible = diveHint, enter = fadeIn() + scaleIn(initialScale = 0.7f), exit = fadeOut(),
-                    modifier = Modifier.align(Alignment.TopStart).padding(start = 10.dp, top = if (landscape) 64.dp else 96.dp)
-                ) { DiveHint(stringResource(R.string.boat_hint_dive), pulse, hintMax) }
             }
 
             BackButton(onBack = onBack, modifier = Modifier.align(Alignment.TopStart))
@@ -413,22 +365,16 @@ private const val ROLE_NONE = 0
 private const val ROLE_HALF = 1
 private const val ROLE_PAD = 2
 private const val ROLE_DRIFT = 3
-private const val ROLE_DIVE = 4
-private const val DRIFT = 0
-private const val DIVE = 1
 
 /** Croix : 160 × 116 dp, à 10 dp du bord droit et 20 dp du bas. */
 private val PAD_W = 160.dp
 private val PAD_H = 116.dp
 private val PAD_END = 10.dp
 private val PAD_BOTTOM = 20.dp
-/** Boutons : Glisser (80 dp) au coin, Plonger (68 dp) à sa droite, plus haut (comme les boutons A / B d'une manette). */
+/** Bouton Glisser (80 dp), au coin. */
 private val BTN_START = 12.dp
 private val DRIFT_D = 80.dp
 private val DRIFT_BOTTOM = 28.dp
-private val DIVE_D = 68.dp
-private val DIVE_BOTTOM = 74.dp
-private val BTN_GAP = 10.dp
 /** Étiquette sous un bouton (hauteur), et débord de chaque côté (libellés un peu plus larges que le bouton). */
 private val LABEL_H = 22.dp
 private val LABEL_EXTRA = 10.dp
@@ -440,24 +386,19 @@ private val MINIMAP_PORTRAIT = 112.dp
 private class ControlGeom(d: androidx.compose.ui.unit.Density, freeW: Float, freeH: Float) {
     val padCx: Float; val padCy: Float; val padHw: Float; val padHh: Float
     val driftCx: Float; val driftCy: Float; val driftR: Float
-    val diveCx: Float; val diveCy: Float; val diveR: Float
     val hyst: Float
     init {
         with(d) {
             padCx = freeW - (PAD_END + PAD_W / 2).toPx(); padCy = freeH - (PAD_BOTTOM + PAD_H / 2).toPx()
             padHw = (PAD_W / 2 + HIT_SLOP).toPx(); padHh = (PAD_H / 2 + HIT_SLOP).toPx()
             driftCx = (BTN_START + DRIFT_D / 2).toPx(); driftCy = freeH - (DRIFT_BOTTOM + DRIFT_D / 2).toPx(); driftR = (DRIFT_D / 2 + HIT_SLOP).toPx()
-            diveCx = (BTN_START + DRIFT_D + BTN_GAP + DIVE_D / 2).toPx(); diveCy = freeH - (DIVE_BOTTOM + DIVE_D / 2).toPx(); diveR = (DIVE_D / 2 + HIT_SLOP).toPx()
             hyst = 7.dp.toPx()
         }
     }
 
     /** Rôle d'un doigt qui se pose en ([x], [y]). [pad] : schéma manette. */
     fun hit(x: Float, y: Float, pad: Boolean): Int {
-        val dd = dist2(x, y, diveCx, diveCy); val dr = dist2(x, y, driftCx, driftCy)
-        val inDive = dd < diveR * diveR; val inDrift = pad && dr < driftR * driftR
-        if (inDive && (!inDrift || dd / (diveR * diveR) < dr / (driftR * driftR))) return ROLE_DIVE
-        if (inDrift) return ROLE_DRIFT
+        if (pad && dist2(x, y, driftCx, driftCy) < driftR * driftR) return ROLE_DRIFT
         if (!pad) return ROLE_HALF
         // la croix : son rectangle élargi, prolongé jusqu'aux bords droit et bas de l'écran
         if (x > padCx - padHw && y > padCy - padHh) return ROLE_PAD
@@ -465,30 +406,6 @@ private class ControlGeom(d: androidx.compose.ui.unit.Density, freeW: Float, fre
     }
 
     private fun dist2(x: Float, y: Float, cx: Float, cy: Float): Float { val dx = x - cx; val dy = y - cy; return dx * dx + dy * dy }
-}
-
-/** Bulle d'aide (non bloquante) : petit bouton Plonger dessiné + « Plonge sous les barrières ! ». */
-@Composable
-private fun DiveHint(text: String, pulse: MutableFloatState, maxW: androidx.compose.ui.unit.Dp) {
-    val shape = RoundedCornerShape(18.dp)
-    Row(
-        Modifier.widthIn(max = maxW.coerceAtLeast(160.dp)).clip(shape).background(Glass).border(1.5.dp, Color(0xFF2F80ED), shape)
-            .padding(start = 8.dp, end = 12.dp, top = 6.dp, bottom = 6.dp),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        Box(Modifier.size(34.dp).drawWithCache {
-            val r = size.minDimension / 2f
-            val icon = divePath(Offset(r, r), r * 0.62f)
-            val st = Stroke(r * 0.15f, cap = StrokeCap.Round, join = StrokeJoin.Round)
-            onDrawBehind {
-                val k = 0.5f + 0.5f * sin(pulse.floatValue * 6f)
-                drawCircle(DiveCol, r * (0.86f + 0.10f * k), Offset(r, r))
-                drawPath(icon, Color.White, style = st)
-            }
-        })
-        Spacer(Modifier.width(8.dp))
-        Text(text, style = TextStyle(fontFamily = BoatFont, fontWeight = FontWeight.Bold, color = Ink), fontSize = 15.sp, lineHeight = 18.sp, maxLines = 2)
-    }
 }
 
 // ------------------------------------------------------------------ affichage de jeu (sans mots)
@@ -512,7 +429,7 @@ private fun TimePill(time: String, best: String, modifier: Modifier) {
 }
 
 @Composable
-private fun LapPop(text: String, best: Boolean, stars: String, starsBest: Boolean, pearls: String, pearlsBest: Boolean) {
+private fun LapPop(text: String, best: Boolean, stars: String, starsBest: Boolean) {
     val shadow = Shadow(Color(0x99003050), Offset(0f, 3f), 10f)
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -525,38 +442,8 @@ private fun LapPop(text: String, best: Boolean, stars: String, starsBest: Boolea
             Canvas(Modifier.size(28.dp)) { starfish() }
             Spacer(Modifier.width(7.dp))
             Text(stars, style = Digits.copy(shadow = shadow), color = if (starsBest) Color(0xFFFFE680) else Color.White, fontWeight = FontWeight.Black, fontSize = 28.sp, maxLines = 1)
-            if (pearls.isNotEmpty() && BoatPickups.pearlN > 0) {
-                Spacer(Modifier.width(16.dp))
-                Canvas(Modifier.size(26.dp)) { pearl() }
-                Spacer(Modifier.width(7.dp))
-                Text(pearls, style = Digits.copy(shadow = shadow), color = if (pearlsBest) Color(0xFFFFE680) else Color.White, fontWeight = FontWeight.Black, fontSize = 28.sp, maxLines = 1)
-            }
         }
     }
-}
-
-/** Compteur de perles du tour (ramassées en plongée). */
-@Composable
-private fun PearlPill(text: String, desc: String) {
-    val shape = RoundedCornerShape(50)
-    Row(
-        modifier = Modifier.clip(shape).background(Glass).border(1.dp, Color(0xCCFFFFFF), shape).padding(horizontal = 11.dp, vertical = 5.dp)
-            .semantics { contentDescription = desc },
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        Canvas(Modifier.size(18.dp)) { pearl() }
-        Spacer(Modifier.width(5.dp))
-        Text(text, style = Digits, fontSize = 16.sp, maxLines = 1)
-    }
-}
-
-/** Perle nacrée : rose pâle, reflet blanc. */
-private fun DrawScope.pearl() {
-    val u = size.minDimension; val c = Offset(u / 2f, u / 2f)
-    drawCircle(Color(0xFFB0578F), u * 0.46f, c)
-    drawCircle(PearlPink, u * 0.40f, c)
-    drawCircle(Color(0xFFFFE9F6), u * 0.27f, Offset(u * 0.44f, u * 0.43f))
-    drawCircle(Color.White, u * 0.10f, Offset(u * 0.36f, u * 0.33f))
 }
 
 /** Compteur d'étoiles de mer du tour, à côté du chrono. */
@@ -607,21 +494,12 @@ private fun MiniMap(world: BoatWorld, pulse: MutableFloatState, modifier: Modifi
                 val sx0 = mx(BoatTrack.px[0]); val sy0 = my(BoatTrack.pz[0])
                 val gx = BoatTrack.tz[0] * 5.dp.toPx(); val gy = -BoatTrack.tx[0] * 5.dp.toPx()
                 val pk = BoatPickups
-                // barrières flottantes : un trait rouge en travers du chenal
-                val bar = FloatArray(pk.barN * 4)
-                for (b in 0 until pk.barN) {
-                    val i = pk.barIdx[b]
-                    bar[b * 4] = mx(BoatTrack.px[i] - BoatTrack.tz[i] * pk.barL0[b]); bar[b * 4 + 1] = my(BoatTrack.pz[i] + BoatTrack.tx[i] * pk.barL0[b])
-                    bar[b * 4 + 2] = mx(BoatTrack.px[i] - BoatTrack.tz[i] * pk.barL1[b]); bar[b * 4 + 3] = my(BoatTrack.pz[i] + BoatTrack.tx[i] * pk.barL1[b])
-                }
-                val barW = 3.dp.toPx()
                 onDrawBehind {
                     pulse.floatValue      // (relit à chaque image)
                     drawPath(track, Color(0x40FFFFFF), style = Stroke(chan, cap = StrokeCap.Round, join = StrokeJoin.Round))
                     drawPath(track, Color(0xE6FFFFFF), style = Stroke(line, cap = StrokeCap.Round, join = StrokeJoin.Round))
                     drawLine(Color(0xFF16232E), Offset(sx0 - gx, sy0 - gy), Offset(sx0 + gx, sy0 + gy), 3.dp.toPx(), StrokeCap.Round)
                     drawLine(Color.White, Offset(sx0 - gx * 0.5f, sy0 - gy * 0.5f), Offset(sx0 + gx * 0.5f, sy0 + gy * 0.5f), 1.4.dp.toPx(), StrokeCap.Round)
-                    for (b in 0 until pk.barN) drawLine(Color(0xFFFF4A3D), Offset(bar[b * 4], bar[b * 4 + 1]), Offset(bar[b * 4 + 2], bar[b * 4 + 3]), barW, StrokeCap.Round)
                     val dot = 1.9.dp.toPx()
                     for (s in 0 until pk.starN) if (world.starOn[s]) drawCircle(Color(0xFFFFB627), dot, Offset(mx(pk.sx[s]), my(pk.sz[s])))
                     for (b in 0 until pk.bubN) if (world.bubWait[b] <= 0f) {
@@ -991,62 +869,44 @@ private fun DPad(side: androidx.compose.runtime.MutableIntState, pulse: MutableF
 }
 
 /**
- * Bouton rond « bonbon » (Glisser ou Plonger) : ombre portée, dôme en dégradé, reflet, icône blanche cernée, libellé
- * dessous. Appuyé : le dôme s'enfonce de 4 dp. Glisser : couronne de charge du turbo aux couleurs des paliers.
- * Plonger : se recharge en camembert après une plongée ; palpite quand une barrière barre la route.
+ * Bouton rond « bonbon » Glisser : ombre portée, dôme en dégradé, reflet, icône blanche cernée, libellé
+ * dessous. Appuyé : le dôme s'enfonce de 4 dp ; couronne de charge du turbo aux couleurs des paliers.
  */
 @Composable
-private fun ActionButton(
-    kind: Int, label: String, desc: String, d: androidx.compose.ui.unit.Dp, held: androidx.compose.runtime.State<Boolean>,
-    charge: MutableFloatState, ready: MutableFloatState, pulse: MutableFloatState, call: Boolean, modifier: Modifier
+private fun DriftButton(
+    label: String, desc: String, d: androidx.compose.ui.unit.Dp, held: androidx.compose.runtime.State<Boolean>,
+    charge: MutableFloatState, modifier: Modifier
 ) {
     Column(modifier.width(d + LABEL_EXTRA * 2), horizontalAlignment = Alignment.CenterHorizontally) {
         Box(Modifier.size(d).semantics { contentDescription = desc }.drawWithCache {
             val u = size.minDimension; val c = Offset(size.width / 2f, size.height / 2f)
             val r = u / 2f - 5.dp.toPx()
-            val base = if (kind == DRIFT) DriftCol else DiveCol
-            val dark = if (kind == DRIFT) DriftDark else DiveDark
-            val light = if (kind == DRIFT) Color(0xFFFFB27A) else Color(0xFF8CC2FF)
-            val dome = Brush.radialGradient(listOf(light, base, dark), Offset(c.x - r * 0.25f, c.y - r * 0.45f), r * 1.55f)
-            val domeDown = Brush.radialGradient(listOf(base, dark, dark), Offset(c.x - r * 0.2f, c.y - r * 0.3f), r * 1.5f)
-            val icon = if (kind == DRIFT) driftPath(c, r) else divePath(c, r)
+            val dome = Brush.radialGradient(listOf(Color(0xFFFFB27A), DriftCol, DriftDark), Offset(c.x - r * 0.25f, c.y - r * 0.45f), r * 1.55f)
+            val domeDown = Brush.radialGradient(listOf(DriftCol, DriftDark, DriftDark), Offset(c.x - r * 0.2f, c.y - r * 0.3f), r * 1.5f)
+            val icon = driftPath(c, r)
             val outline = Stroke(r * 0.26f, cap = StrokeCap.Round, join = StrokeJoin.Round)
             val stroke = Stroke(r * 0.14f, cap = StrokeCap.Round, join = StrokeJoin.Round)
             val ringW = 4.dp.toPx(); val ringR = r + 2.5.dp.toPx()
             val arcTL = Offset(c.x - ringR, c.y - ringR); val arcSz = Size(ringR * 2f, ringR * 2f)
-            val callGlow = Brush.radialGradient(listOf(Color(0x0000E5FF), Color(0x9900E5FF), Color(0x0000E5FF)), c, r * 1.25f)
             onDrawBehind {
                 val down = held.value
                 val dy = if (down) 4.dp.toPx() else 0f
-                val rd = ready.floatValue
-                val notReady = kind == DIVE && rd < 1f
-                // appel : une barrière arrive et le bouton est prêt → halo cyan qui respire
-                if (kind == DIVE && call && !notReady) {
-                    val k = 0.5f + 0.5f * sin(pulse.floatValue * 7f)
-                    drawCircle(callGlow, r * 1.25f, c, alpha = 0.5f + 0.5f * k)
-                }
                 drawCircle(Color(0x770A1E30), r, Offset(c.x, c.y + (if (down) 1.5.dp.toPx() else 5.dp.toPx())))
                 translate(0f, dy) {
                     drawCircle(if (down) domeDown else dome, r, c)
-                    drawCircle(dark, r, c, style = Stroke(2.dp.toPx()))
+                    drawCircle(DriftDark, r, c, style = Stroke(2.dp.toPx()))
                     // reflet en croissant en haut
                     drawOval(Color.White, Offset(c.x - r * 0.55f, c.y - r * 0.86f), Size(r * 1.1f, r * 0.55f), alpha = if (down) 0.18f else 0.42f)
                     drawPath(icon, Color(0x8C0A1E30), style = outline)
                     drawPath(icon, Color.White, style = stroke)
-                    if (notReady) {
-                        // camembert de recharge : la part qui manque est voilée
-                        drawArc(Color(0xA60A1E30), -90f + 360f * rd, 360f * (1f - rd), true, Offset(c.x - r, c.y - r), Size(r * 2f, r * 2f))
-                    }
                 }
-                // Glisser : couronne de charge (trois arcs, un par palier) pendant la glissade
-                if (kind == DRIFT) {
-                    val ch = charge.floatValue
-                    if (ch > 0.001f || down) for (k in 0 until 3) {
-                        val f = (ch - k).coerceIn(0f, 1f)
-                        val a0 = -90f + k * 120f + 4f
-                        drawArc(Color(0x590A1E30), a0, 112f, false, arcTL, arcSz, style = Stroke(ringW, cap = StrokeCap.Round))
-                        if (f > 0f) drawArc(LevelColors[k], a0, 112f * f, false, arcTL, arcSz, style = Stroke(ringW, cap = StrokeCap.Round))
-                    }
+                // couronne de charge (trois arcs, un par palier) pendant la glissade
+                val ch = charge.floatValue
+                if (ch > 0.001f || down) for (k in 0 until 3) {
+                    val f = (ch - k).coerceIn(0f, 1f)
+                    val a0 = -90f + k * 120f + 4f
+                    drawArc(Color(0x590A1E30), a0, 112f, false, arcTL, arcSz, style = Stroke(ringW, cap = StrokeCap.Round))
+                    if (f > 0f) drawArc(LevelColors[k], a0, 112f * f, false, arcTL, arcSz, style = Stroke(ringW, cap = StrokeCap.Round))
                 }
             }
         })
@@ -1069,14 +929,4 @@ private fun driftPath(c: Offset, r: Float): Path = Path().apply {
     moveTo(c.x - r * 0.52f, c.y + r * 0.06f); lineTo(c.x - r * 0.74f, c.y - r * 0.04f)
     moveTo(c.x - r * 0.48f, c.y + r * 0.30f); lineTo(c.x - r * 0.72f, c.y + r * 0.30f)
     moveTo(c.x - r * 0.52f, c.y - r * 0.18f); lineTo(c.x - r * 0.68f, c.y - r * 0.34f)
-}
-
-/** Icône Plonger : une vague, et une flèche qui plonge dessous (le même dessin que les panneaux bleus des barrières). */
-private fun divePath(c: Offset, r: Float): Path = Path().apply {
-    val y = c.y - r * 0.36f; val x0 = c.x - r * 0.58f; val q = r * 0.29f
-    moveTo(x0, y)
-    quadraticBezierTo(x0 + q * 0.5f, y - q * 0.55f, x0 + q, y); quadraticBezierTo(x0 + q * 1.5f, y + q * 0.55f, x0 + q * 2f, y)
-    quadraticBezierTo(x0 + q * 2.5f, y - q * 0.55f, x0 + q * 3f, y); quadraticBezierTo(x0 + q * 3.5f, y + q * 0.55f, x0 + q * 4f, y)
-    moveTo(c.x, c.y - r * 0.08f); lineTo(c.x, c.y + r * 0.58f)
-    moveTo(c.x - r * 0.28f, c.y + r * 0.30f); lineTo(c.x, c.y + r * 0.58f); lineTo(c.x + r * 0.28f, c.y + r * 0.30f)
 }

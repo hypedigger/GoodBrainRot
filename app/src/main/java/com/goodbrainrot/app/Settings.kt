@@ -108,11 +108,9 @@ object Settings {
     val vroumVehicle = mutableIntStateOf(0)
     // Turbo Glisse : mini-carte du circuit (interrupteur du panneau de réglages de test)
     val boatMinimap = mutableStateOf(true)
-    // Turbo Glisse : schéma de commandes (0 = manette : croix + boutons Glisser / Plonger, défaut ; 1 = virage normal
+    // Turbo Glisse : schéma de commandes (0 = manette : croix + bouton Glisser, défaut ; 1 = virage normal
     // + double tape pour déraper ; 2 = « glisse seule »), vitesse du virage normal (°/s) et délai du double tape (s)
     val boatScheme = mutableIntStateOf(0)
-    // Turbo Glisse : l'enfant a déjà plongé sous une barrière (la bulle d'aide « Plonge sous les barrières ! » ne revient plus)
-    val boatDiveTaught = mutableStateOf(false)
     val boatTurnDeg = mutableFloatStateOf(55f)
     val boatDoubleTap = mutableFloatStateOf(0.30f)
     // Jardinier : meilleure précision Topiaire par forme (0 boule … 6 canard) -> 0..100
@@ -186,7 +184,6 @@ object Settings {
         boatMinimap.value = sp.getBoolean("boat_minimap", true)
         // (nouvelle clé : l'ancien choix « boat_drift_only » est abandonné, tout le monde passe une fois à la manette)
         boatScheme.intValue = sp.getInt("boat_scheme", 0).coerceIn(0, 2)
-        boatDiveTaught.value = sp.getBoolean("boat_dive_taught", false)
         boatTurnDeg.floatValue = sp.getFloat("boat_turn_deg", 55f)
         boatDoubleTap.floatValue = sp.getFloat("boat_double_tap", 0.30f)
         gardenPrecision.value = (sp.getString("garden_prec", "") ?: "").split("|").mapNotNull { e ->
@@ -350,13 +347,7 @@ object Settings {
     fun setBoatScheme(value: Int) {
         boatScheme.intValue = value
         sp.edit().putInt("boat_scheme", value).apply()
-    }
-    fun setBoatDiveTaught() {
-        if (boatDiveTaught.value) return
-        boatDiveTaught.value = true
-        sp.edit().putBoolean("boat_dive_taught", true).apply()
-    }
-    fun setBoatTurnDeg(value: Float) {
+    }    fun setBoatTurnDeg(value: Float) {
         boatTurnDeg.floatValue = value
         sp.edit().putFloat("boat_turn_deg", value).apply()
     }
