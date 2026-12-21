@@ -1,5 +1,8 @@
 # Nouveautés — GoodBrainRot
 
+## 4.85 — 2026-12-21
+- **Leçons de musique — on apprend par phrase chantée.** Fini les paquets de 3 notes qui coupaient la musique : chaque morceau est découpé là où l'on respire en chantant (« Au clair de la lune » / « mon ami Pierrot », « Jingle bells, jingle bells » / « jingle all the way »…), en groupes de 3 à 10 notes selon la chanson. Les points suivent ce découpage, chaque phrase déjà entendue se touche pour la réécouter, et après une phrase réussie l'appli ne joue que la phrase suivante. Les 13 morceaux (xylophone et piano) sont découpés à la main.
+
 ## 4.84 — 2026-12-21
 - **Leçons de xylophone en couleurs** : les leçons utilisent toujours le xylophone aux lames colorées (rouge, orange, jaune…), plus facile à suivre pour l'enfant, même si le xylophone en bois est choisi dans l'instrument libre.
 

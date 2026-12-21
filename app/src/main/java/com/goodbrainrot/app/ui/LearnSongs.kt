@@ -7,7 +7,8 @@ import kotlin.math.pow
  * Musique › Apprentissage : les morceaux à apprendre note à note.
  *
  * Chaque mélodie est écrite en clair, note par note : « nom+octave[:durée en temps] » (durée 1 par défaut),
- * do4 = do du milieu du piano. Le xylophone de l'appli a 8 lames (do → do, sans dièses) : ses morceaux restent
+ * do4 = do du milieu du piano. « | » sépare les phrases chantées : la leçon les apprend une à une.
+ * Le xylophone de l'appli a 8 lames (do → do, sans dièses) : ses morceaux restent
  * entre do4 et do5 et sonnent une octave plus haut, sur ses lames do5 → do6. Les morceaux du piano utilisent au
  * plus 10 touches différentes, et le clavier de la leçon n'en montre jamais plus de 20.
  *
@@ -32,8 +33,12 @@ class LearnSong(val id: String, val titleRes: Int, score: String, val bpm: Int, 
     val notes: IntArray
     val beats: FloatArray
 
+    /** Fin (exclue) de chaque phrase chantée, marquée « | » dans la partition ; la dernière vaut [size]. */
+    val phraseEnds: IntArray
+
     init {
-        val tokens = score.trim().split(Regex("\\s+"))
+        val all = score.trim().split(Regex("\\s+"))
+        val tokens = all.filter { it != "|" }
         notes = IntArray(tokens.size)
         beats = FloatArray(tokens.size)
         tokens.forEachIndexed { i, t ->
@@ -41,9 +46,20 @@ class LearnSong(val id: String, val titleRes: Int, score: String, val bpm: Int, 
             notes[i] = noteToMidi(parts[0])
             beats[i] = if (parts.size > 1) parts[1].toFloat() else 1f
         }
+        val ends = ArrayList<Int>()
+        var k = 0
+        for (t in all) { if (t == "|") { if (k > 0 && (ends.isEmpty() || ends.last() != k)) ends.add(k) } else k++ }
+        if (ends.isEmpty() || ends.last() != tokens.size) ends.add(tokens.size)
+        phraseEnds = ends.toIntArray()
     }
 
     val size: Int get() = notes.size
+
+    /** Début de la phrase [k]. */
+    fun phraseStart(k: Int): Int = if (k <= 0) 0 else phraseEnds[k - 1]
+
+    /** Numéro de la phrase qui contient la note [i]. */
+    fun phraseOf(i: Int): Int = phraseEnds.indexOfFirst { i < it }.let { if (it < 0) phraseEnds.size - 1 else it }
 
     /** Durée d'une note en millisecondes, au tempo du morceau. */
     fun noteMs(i: Int): Long = (beats[i] * 60000f / bpm).toLong()
@@ -78,70 +94,70 @@ internal fun whiteIndexToMidi(w: Int): Int = (w / 7) * 12 + WHITE_PCS[w % 7]
 
 /** Au clair de la lune — les deux premières phrases (« …pour écrire un mot »). Do Ré Mi seulement. */
 private const val AU_CLAIR =
-    "C4 C4 C4 D4 E4:2 D4:2 C4 E4 D4 D4 C4:4 " +
-    "C4 C4 C4 D4 E4:2 D4:2 C4 E4 D4 D4 C4:4"
+    "C4 C4 C4 D4 E4:2 D4:2 | C4 E4 D4 D4 C4:4 | " +
+    "C4 C4 C4 D4 E4:2 D4:2 | C4 E4 D4 D4 C4:4"
 
 /** Ah ! vous dirai-je, maman / Twinkle Twinkle — première phrase. */
 private const val TWINKLE =
-    "C4 C4 G4 G4 A4 A4 G4:2 F4 F4 E4 E4 D4 D4 C4:2"
+    "C4 C4 G4 G4 A4 A4 G4:2 | F4 F4 E4 E4 D4 D4 C4:2"
 
 /** Mary Had a Little Lamb — le couplet entier. */
 private const val MARY =
-    "E4 D4 C4 D4 E4 E4 E4:2 D4 D4 D4:2 E4 G4 G4:2 " +
-    "E4 D4 C4 D4 E4 E4 E4 E4 D4 D4 E4 D4 C4:4"
+    "E4 D4 C4 D4 E4 E4 E4:2 | D4 D4 D4:2 | E4 G4 G4:2 | " +
+    "E4 D4 C4 D4 E4 E4 E4 | E4 D4 D4 E4 D4 C4:4"
 
 /** Frère Jacques — sur le xylophone, sans « din, dan, don » (il descend au sol grave, hors des 8 lames). */
 private const val FRERE_SHORT =
-    "C4 D4 E4 C4 C4 D4 E4 C4 E4 F4 G4:2 E4 F4 G4:2 " +
-    "G4:.5 A4:.5 G4:.5 F4:.5 E4 C4 G4:.5 A4:.5 G4:.5 F4:.5 E4 C4:2"
+    "C4 D4 E4 C4 | C4 D4 E4 C4 | E4 F4 G4:2 | E4 F4 G4:2 | " +
+    "G4:.5 A4:.5 G4:.5 F4:.5 E4 C4 | G4:.5 A4:.5 G4:.5 F4:.5 E4 C4:2"
 
 /** Frère Jacques — en entier sur le piano, avec « din, dan, don » (sol grave). */
 private const val FRERE_FULL =
-    "C4 D4 E4 C4 C4 D4 E4 C4 E4 F4 G4:2 E4 F4 G4:2 " +
-    "G4:.5 A4:.5 G4:.5 F4:.5 E4 C4 G4:.5 A4:.5 G4:.5 F4:.5 E4 C4 " +
-    "C4 G3 C4:2 C4 G3 C4:2"
+    "C4 D4 E4 C4 | C4 D4 E4 C4 | E4 F4 G4:2 | E4 F4 G4:2 | " +
+    "G4:.5 A4:.5 G4:.5 F4:.5 E4 C4 | G4:.5 A4:.5 G4:.5 F4:.5 E4 C4 | " +
+    "C4 G3 C4:2 | C4 G3 C4:2"
 
 /** Ode à la joie (Beethoven, 9e symphonie) — les deux premières phrases. */
 private const val ODE =
-    "E4 E4 F4 G4 G4 F4 E4 D4 C4 C4 D4 E4 E4:1.5 D4:.5 D4:2 " +
-    "E4 E4 F4 G4 G4 F4 E4 D4 C4 C4 D4 E4 D4:1.5 C4:.5 C4:2"
+    "E4 E4 F4 G4 | G4 F4 E4 D4 | C4 C4 D4 E4 | E4:1.5 D4:.5 D4:2 | " +
+    "E4 E4 F4 G4 | G4 F4 E4 D4 | C4 C4 D4 E4 | D4:1.5 C4:.5 C4:2"
 
 /** Old MacDonald / Dans la ferme de Mathurin — en fa majeur (fa sol la, do grave : toutes sur les lames). */
 private const val OLD_MAC =
-    "F4 F4 F4 C4 D4 D4 C4:2 A4 A4 G4 G4 F4:3 " +
-    "C4 F4 F4 F4 C4 D4 D4 C4:2 A4 A4 G4 G4 F4:3"
+    "F4 F4 F4 C4 D4 D4 C4:2 | A4 A4 G4 G4 F4:3 | " +
+    "C4 F4 F4 F4 C4 D4 D4 C4:2 | A4 A4 G4 G4 F4:3"
 
 /** London Bridge Is Falling Down — le couplet. */
 private const val LONDON =
-    "G4:1.5 A4:.5 G4 F4 E4 F4 G4:2 D4 E4 F4:2 E4 F4 G4:2 " +
-    "G4:1.5 A4:.5 G4 F4 E4 F4 G4:2 D4:2 G4:2 E4 C4:3"
+    "G4:1.5 A4:.5 G4 F4 E4 F4 G4:2 | D4 E4 F4:2 | E4 F4 G4:2 | " +
+    "G4:1.5 A4:.5 G4 F4 E4 F4 G4:2 | D4:2 G4:2 E4 C4:3"
 
 /** Jingle Bells / Vive le vent — le refrain (« …un traîneau », fin sur do). */
 private const val JINGLE =
-    "E4 E4 E4:2 E4 E4 E4:2 E4 G4 C4:1.5 D4:.5 E4:4 " +
-    "F4 F4 F4:1.5 F4:.5 F4 E4 E4 E4:.5 E4:.5 G4 G4 F4 D4 C4:4"
+    "E4 E4 E4:2 E4 E4 E4:2 | E4 G4 C4:1.5 D4:.5 E4:4 | " +
+    "F4 F4 F4:1.5 F4:.5 F4 E4 E4 | E4:.5 E4:.5 G4 G4 F4 D4 C4:4"
 
 /** Row, Row, Row Your Boat — en 6/8 (une croche = un demi-temps). */
 private const val ROW =
-    "C4:1.5 C4:1.5 C4 D4:.5 E4:1.5 E4 D4:.5 E4 F4:.5 G4:3 " +
-    "C5:.5 C5:.5 C5:.5 G4:.5 G4:.5 G4:.5 E4:.5 E4:.5 E4:.5 C4:.5 C4:.5 C4:.5 " +
+    "C4:1.5 C4:1.5 C4 D4:.5 E4:1.5 | E4 D4:.5 E4 F4:.5 G4:3 | " +
+    "C5:.5 C5:.5 C5:.5 G4:.5 G4:.5 G4:.5 | E4:.5 E4:.5 E4:.5 C4:.5 C4:.5 C4:.5 | " +
     "G4 F4:.5 E4 D4:.5 C4:3"
 
 /** Berceuse de Brahms (Wiegenlied, op. 49 n° 4) — première phrase, transposée en do. */
 private const val BRAHMS =
-    "E4:.5 E4:.5 G4:2 E4:.5 E4:.5 G4:2 E4:.5 G4:.5 C5 B4:1.5 A4:.5 A4 G4 D4:.5 E4:.5 " +
-    "F4 D4 D4:.5 E4:.5 F4:2 D4:.5 F4:.5 B4:.5 A4:.5 G4 B4 C5:3"
+    "E4:.5 E4:.5 G4:2 E4:.5 E4:.5 G4:2 | E4:.5 G4:.5 C5 B4:1.5 A4:.5 A4 G4 | D4:.5 E4:.5 " +
+    "F4 D4 D4:.5 E4:.5 F4:2 | D4:.5 F4:.5 B4:.5 A4:.5 G4 B4 C5:3"
 
 /** Joyeux anniversaire (Hill, « Good Morning to All », 1893) — en do : du sol grave au sol, sans touche noire. */
 private const val BIRTHDAY =
-    "G3:.75 G3:.25 A3 G3 C4 B3:2 G3:.75 G3:.25 A3 G3 D4 C4:2 " +
-    "G3:.75 G3:.25 G4 E4 C4 B3 A3:2 F4:.75 F4:.25 E4 C4 D4 C4:2"
+    "G3:.75 G3:.25 A3 G3 C4 B3:2 | G3:.75 G3:.25 A3 G3 D4 C4:2 | " +
+    "G3:.75 G3:.25 G4 E4 C4 B3 A3:2 | F4:.75 F4:.25 E4 C4 D4 C4:2"
 
 /** Lettre à Élise (Beethoven) — le thème, main droite (9 touches, dont sol# et ré#). Double croche = un demi-temps. */
 private const val ELISE =
-    "E5:.5 D#5:.5 E5:.5 D#5:.5 E5:.5 B4:.5 D5:.5 C5:.5 A4:1.5 C4:.5 E4:.5 A4:.5 " +
-    "B4:1.5 E4:.5 G#4:.5 B4:.5 C5:1.5 E4:.5 E5:.5 D#5:.5 " +
-    "E5:.5 D#5:.5 E5:.5 B4:.5 D5:.5 C5:.5 A4:1.5 C4:.5 E4:.5 A4:.5 B4:1.5 E4:.5 C5:.5 B4:.5 A4:3"
+    "E5:.5 D#5:.5 E5:.5 D#5:.5 E5:.5 B4:.5 D5:.5 C5:.5 A4:1.5 | C4:.5 E4:.5 A4:.5 " +
+    "B4:1.5 | E4:.5 G#4:.5 B4:.5 C5:1.5 | E4:.5 E5:.5 D#5:.5 " +
+    "E5:.5 D#5:.5 E5:.5 B4:.5 D5:.5 C5:.5 A4:1.5 | C4:.5 E4:.5 A4:.5 B4:1.5 | E4:.5 C5:.5 B4:.5 A4:3"
 
 /**
  * Morceaux du xylophone, du plus facile au plus difficile. Faciles : 3 à 6 lames, pas par pas, phrases répétées ;
