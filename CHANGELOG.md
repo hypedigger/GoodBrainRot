@@ -1,5 +1,10 @@
 # Nouveautés — GoodBrainRot
 
+## 4.75 — 2026-12-21
+- **Turbo Glisse — commandes façon manette.** Une croix gauche/droite en bas à droite (on peut glisser le pouce d'un côté à l'autre), et en bas à gauche un bouton **Glisser** (anneau de charge en 3 crans, le turbo au lâcher) et un bouton **Plonger**. Les anciennes commandes restent au choix dans les réglages.
+- **Turbo Glisse — plongée.** Le bateau plonge 1,5 s sous l'eau pour passer sous des **barrières flottantes** rouges et blanches (panneaux bleus « plonger », boule verte du côté libre sur les demi-barrières) et ramasser des **perles roses** sous la surface. Toucher une barrière en surface fait rebondir et ralentir, sans arrêt net.
+- **Turbo Glisse — bouées bleues et rouges.** Les bouées jaunes, qui se confondaient avec les étoiles de mer, sont devenues bleu roi.
+
 ## 4.74 — 2026-12-20
 - **Menus : les découpes de papier « frémissent » comme un dessin d'enfant animé**, façon dessin redessiné image par image : quatre découpes voisines se succèdent par petites saccades (~6 images/s), chaque bouton à son rythme.
 - **Jardinier Zen : dans l'atelier, toucher un outil fait entendre son bruit** (même s'il n'est pas encore acheté) ; le toucher à nouveau le fait réécouter.
