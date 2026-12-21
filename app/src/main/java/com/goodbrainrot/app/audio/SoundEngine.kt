@@ -1066,7 +1066,26 @@ object SoundEngine {
     /** Glands / champignons / baies : petits sons de confirmation (Kenney). [rate] : hauteur, qui monte quand on en enchaîne. */
     fun playPick(tier: Int, rate: Float = 1f) { if (!Sfx.play("vv_pick${tier.coerceIn(1, 3)}", 0.7f, rate)) playCoin(tier - 1) }
     fun playStarPick() { if (!Sfx.play("vv_star", 0.9f, 1f)) playSuperStar() }
-    fun playVroumUi() { if (!Sfx.play("vv_ui", 0.7f, 1f)) playUi() }
+    // ---- Menus de Vroum (jamais pendant la course) : un son par rôle, calés à -20 LUFS, donc joués à plein volume.
+    /** Écran titre « Touche pour jouer ». */
+    fun playVvUiStart() { if (!Sfx.play("vv_ui_start", 1f, 1f)) playUi() }
+    private var vvSelectAt = 0L
+    /** Sélection : carte de mode, bolide, circuit, coupe, couleur. Un carrousel qui saute plusieurs pages d'un coup
+     *  fait tourner le cliquet (un cran par page), sans empiler plus d'un cran toutes les 45 ms. */
+    fun playVvUiSelect() {
+        val now = android.os.SystemClock.uptimeMillis()
+        if (now - vvSelectAt < 45L) return
+        vvSelectAt = now
+        if (!Sfx.play("vv_ui_select", 1f, 1f)) playUi()
+    }
+    /** Interrupteur : 1 / 2 joueurs, difficulté, variantes (miroir, turbo, contre-la-montre). */
+    fun playVvUiToggle() { if (!Sfx.play("vv_ui_toggle", 1f, 1f)) playUi() }
+    /** Valider : SUIVANT, GO, rejouer, acheter. */
+    fun playVvUiConfirm() { if (!Sfx.play("vv_ui_confirm", 1f, 1f)) playUi() }
+    /** Retour (bouton à l'écran, retour du téléphone, fermeture du volet des couleurs). */
+    fun playVvUiBack() { if (!Sfx.play("vv_ui_back", 1f, 1f)) playUi() }
+    /** Verrouillé / refusé : carte verrouillée, bouton éteint, pièces qui manquent. */
+    fun playVvUiLocked() { if (!Sfx.play("vv_ui_locked", 1f, 1f)) playXylo(440.0, 120, 0.6f) }
     /** Klaxon générique réel (voiture) — repli quand le véhicule n'a pas de son propre. */
     fun playRealHorn(rate: Float = 1f): Boolean = Sfx.play("vv_horn", 0.9f, rate)
     // Jingles Kenney et sons OpenGameArt (CC0) : pièce, étoile, tir, fanfares ; le reste vient de scripts/make_vroum_sfx.py

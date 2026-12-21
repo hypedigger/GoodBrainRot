@@ -369,6 +369,8 @@ All bundled images were resolved.
 - Animal sounds (cat, cow, goat, hen, horse, sheep): recordings from LaSonotheque.fr (Joseph Sardin, free to use). Rooster: personal recording.
 - Vehicle sounds: see the "Vehicle sounds" table below.
 - Vroum sound effects (engine loop, turbo, impacts, jump/landing, horn, splash, countdown and GO, checkpoint fanfare, bonus chimes, roar): synthesized for the game by `scripts/make_vroum_sfx.py`, no third-party audio. The other Vroum samples (pick-ups, coin, star, laser shot, finish fanfare, game-over and victory jingles, applause, reversing beep, bear growl, boost loop) are unchanged third-party files covered by the other entries of this section.
+- Vroum menu sounds (`res/raw/sfx_vv_ui_*.ogg`): the title-screen "start" sound is original synthesis (no samples); the select, toggle, confirm, back and locked sounds are layered from CC0 recordings — see the "Vroum menu sounds" table below.
+- Garden Flame sword sounds (`res/raw/sfx_gt_flame_ignite.ogg`, `sfx_gt_flame_swing.ogg`, `sfx_gt_flame_cut.ogg`): original synthesis made for the game (filtered fire noise, crystal arpeggio, shimmer, built from the `scripts/make_garden_sfx.py` building blocks), no third-party audio.
 - Garden minigame ambience: "Birds singing in garden.ogg", "Breeze birds and geese.ogg" (public domain, Wikimedia Commons), mixed into the lo-fi music. Other garden sounds (rewards, errors, launches, splats) are synthesized by `scripts/make_garden_sfx.py`.
 - Garden tool sounds (`res/raw/sfx_gt_*.ogg`, plus `sfx_gz_swish*`, `sfx_gz_tchak*`, `sfx_gz_nuke*`): Freesound recordings, all **CC0**, cut, layered and processed by `scripts/make_garden_tool_sfx.py`; the garden lightsaber hum is original synthesis. See the "Garden tool sounds" table below.
 - Impact/interface sound effects: Kenney "Impact Sounds" and "Interface Sounds" packs (CC0, https://kenney.nl); "Car Sound Effects Pack (Low Quality)" (CC0, OpenGameArt).
@@ -408,6 +410,26 @@ All bundled images were resolved.
 | [251464](https://freesound.org/s/251464/) | martian | twig snap classic.wav | twig snaps (`gt_leaf`) |
 | [327894](https://freesound.org/s/327894/) | Kreastricon62 | Bush Cut.wav | foliage rustle (`gt_leaf`) |
 | [538152](https://freesound.org/s/538152/) | Fupicat | Game Rustle Leaves | foliage rustle (`gt_leaf`) |
+
+## Vroum menu sounds (Freesound / Kenney, CC0 + original synthesis)
+
+Menu sounds of the racing game (`res/raw/sfx_vv_ui_*.ogg`), never played during a race. All third-party sources
+are CC0 (public domain dedication; credited anyway); trimmed, layered with short synthesized taps and a small
+synthetic room, loudness-matched (-20 LUFS), mono Ogg Vorbis.
+
+| Local file | Source | Author | License |
+|---|---|---|---|
+| `sfx_vv_ui_start.ogg` (title screen) | Original synthesis (FM glints, sub thumps, filtered noise, detuned saw chord) | — | repository licence |
+| `sfx_vv_ui_select.ogg` (pawl click) | [Single_Ratchet-05.wav](https://freesound.org/people/CallFlan/sounds/495238/) | CallFlan | CC0 |
+| `sfx_vv_ui_select.ogg` (steel glint) | [Impact Sounds](https://kenney.nl/assets/impact-sounds) (`impactMetal_light_001.ogg`) | Kenney | CC0 |
+| `sfx_vv_ui_toggle.ogg` (switch) | [LIGHT SWITCH 018](https://freesound.org/people/leonelmail/sounds/508071/) | leonelmail | CC0 |
+| `sfx_vv_ui_toggle.ogg` (latch) | [Box Latch.wav](https://freesound.org/people/Motion_S/sounds/177851/) | Motion_S | CC0 |
+| `sfx_vv_ui_confirm.ogg` (gear lever) | [Column Gear Select Up (mono).wav](https://freesound.org/people/E-Audio/sounds/118243/) | E-Audio | CC0 |
+| `sfx_vv_ui_confirm.ogg` (clack) | [Clack.wav](https://freesound.org/people/RutgerMuller/sounds/51133/) | RutgerMuller | CC0 |
+| `sfx_vv_ui_confirm.ogg` (metal ring) | [Impact Sounds](https://kenney.nl/assets/impact-sounds) (`impactMetal_light_000.ogg`) | Kenney | CC0 |
+| `sfx_vv_ui_back.ogg` (ratchet) | [Single_Ratchet-05.wav](https://freesound.org/people/CallFlan/sounds/495238/) | CallFlan | CC0 |
+| `sfx_vv_ui_back.ogg` (air puff) | [Wosch!-Luftzisch-1.mp3](https://freesound.org/people/meisterleise/sounds/547449/) | meisterleise | CC0 |
+| `sfx_vv_ui_locked.ogg` (latch clack) | [manhole click clack.wav](https://freesound.org/people/rabbydaw/sounds/504877/) | rabbydaw | CC0 |
 
 ## Flags (196 countries)
 

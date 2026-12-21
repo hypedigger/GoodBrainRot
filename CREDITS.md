@@ -27,7 +27,10 @@
   fabriqués par `scripts/make_menu_sfx.py` (`res/raw/sfx_mn_*.ogg`) — détail dans `CREDITS-ASSETS.md`.
 - **Sons des outils du Jardinier Zen** (coupes, moteurs, hache, sabre, tronçonneuses) : enregistrements
   libres **CC0** de Freesound, découpés, superposés et retravaillés par `scripts/make_garden_tool_sfx.py`
-  (`res/raw/sfx_gt_*.ogg`) ; bourdonnement du sabre laser = synthèse originale — détail dans `CREDITS-ASSETS.md`.
+  (`res/raw/sfx_gt_*.ogg`) ; bourdonnement du sabre laser et sons de l'Épée de feu (`sfx_gt_flame_*`) = synthèse
+  originale — détail dans `CREDITS-ASSETS.md`.
+- **Sons des menus de Vroum** (`res/raw/sfx_vv_ui_*.ogg`) : enregistrements libres **CC0** (Freesound, Kenney)
+  superposés et retravaillés ; son de l'écran titre = synthèse originale — détail dans `CREDITS-ASSETS.md`.
 - **Voix** : synthèse vocale Android (moteur TTS de l'appareil).
 - **Emojis** : police emoji système Android (fallback des images d'animaux).
 

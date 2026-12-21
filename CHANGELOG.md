@@ -1,5 +1,9 @@
 # Nouveautés — GoodBrainRot
 
+## 4.81 — 2026-12-21
+- **Vroum — nouveaux sons des menus** (choisis sur le site Studio) : démarrage « néon » sur l'écran-titre, et la palette « garage » pour tout le reste — cliquet à chaque carte ou véhicule qui défile, interrupteur pour les options (1/2 joueurs, difficulté, miroir, turbo), validation pour lancer une course ou acheter, son de retour sur tous les boutons retour, et un petit son « refusé » sur les cartes verrouillées, flèches au bout et boutons inactifs. Les sons de la course ne changent pas.
+- **Jardinier Zen — vrais sons de l'Épée de feu** : allumage façon torche magique quand on la prend en main (atelier et début de partie), élan enflammé, et coupe de lame ardente qui varie un peu à chaque coup.
+
 ## 4.80 — 2026-12-21
 - **Leçons de musique — réécouter à volonté.** Dès que l'appli a joué les notes de l'étape, un gros bouton « Réécouter les 3 notes » (puis 6, 9…) apparaît sous la consigne ; toucher les petits points des notes fait la même chose. On peut réécouter autant de fois qu'on veut avant de jouer.
 

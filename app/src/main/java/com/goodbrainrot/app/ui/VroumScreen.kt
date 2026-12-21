@@ -261,12 +261,12 @@ fun VroumScreen(onBack: () -> Unit) {
     androidx.activity.compose.BackHandler(enabled = phase != VPhase.TITLE) {
         when (phase) {
             VPhase.INTRO -> toTitle(false)
-            VPhase.MODE -> phase = VPhase.TITLE
-            VPhase.ALBUM -> phase = VPhase.MODE
-            VPhase.SELECT -> if (garageStep == 2) garageStep = 1 else phase = VPhase.MODE
-            VPhase.LEVEL -> { garageStep = if (duelMode) 2 else 1; phase = VPhase.SELECT }
-            VPhase.PLAYING -> { GameMusic.stop(); phase = VPhase.LEVEL }
-            else -> phase = VPhase.LEVEL
+            VPhase.MODE -> { SoundEngine.playVvUiBack(); phase = VPhase.TITLE }
+            VPhase.ALBUM -> { SoundEngine.playVvUiBack(); phase = VPhase.MODE }
+            VPhase.SELECT -> { SoundEngine.playVvUiBack(); if (garageStep == 2) garageStep = 1 else phase = VPhase.MODE }
+            VPhase.LEVEL -> { SoundEngine.playVvUiBack(); garageStep = if (duelMode) 2 else 1; phase = VPhase.SELECT }
+            VPhase.PLAYING -> { SoundEngine.playVvUiBack(); GameMusic.stop(); phase = VPhase.LEVEL }
+            else -> { SoundEngine.playVvUiBack(); phase = VPhase.LEVEL }
         }
     }
     var resResults by remember { mutableStateOf<List<VResult>>(emptyList()) }
@@ -473,29 +473,29 @@ fun VroumScreen(onBack: () -> Unit) {
             AndroidView(factory = { cine.also { it.onResume() } }, modifier = Modifier.fillMaxSize())
         when (phase) {
             VPhase.INTRO -> VroumIntroOverlay(cine, onReady = { if (introRes != 0) GameMusic.playRes(ctx, introRes) }, onSkip = { toTitle(false) }, onDone = { toTitle(true) })
-            VPhase.TITLE -> VroumTitleScreen(spr, vehicle, logoSince, onPlay = { SoundEngine.playVroumUi(); phase = VPhase.MODE }, onBack = onBack)
+            VPhase.TITLE -> VroumTitleScreen(spr, vehicle, logoSince, onPlay = { SoundEngine.playVvUiStart(); phase = VPhase.MODE }, onBack = { SoundEngine.playVvUiBack(); onBack() })
             VPhase.MODE -> ModeSelectScreen(spr, vehicle, mode, players,
-                onMode = { SoundEngine.playVroumUi(); mode = it; if (it != VMode.RACE) players = 1 },
-                onPlayers = { SoundEngine.playVroumUi(); players = it }, onBack = { phase = VPhase.TITLE }, onAlbum = { SoundEngine.playVroumUi(); phase = VPhase.ALBUM },
-                onNext = { SoundEngine.playVroumUi(); endless = mode == VMode.ARCADE; duelMode = mode == VMode.RACE && players == 2; garageStep = 1; phase = VPhase.SELECT })
+                onMode = { SoundEngine.playVvUiSelect(); mode = it; if (it != VMode.RACE) players = 1 },
+                onPlayers = { SoundEngine.playVvUiToggle(); players = it }, onBack = { SoundEngine.playVvUiBack(); phase = VPhase.TITLE }, onAlbum = { SoundEngine.playVvUiSelect(); phase = VPhase.ALBUM },
+                onNext = { SoundEngine.playVvUiConfirm(); endless = mode == VMode.ARCADE; duelMode = mode == VMode.RACE && players == 2; garageStep = 1; phase = VPhase.SELECT })
             VPhase.SELECT -> androidx.compose.runtime.key(garageStep) {
-                if (garageStep == 1) GarageScreen(spr, vehicle, VEHICLE_COLORS, onBack = { phase = VPhase.MODE }, onPick = { vehicle = it; hornFor(it) },
-                    onNext = { SoundEngine.playVroumUi(); Settings.setVroumVehicle(vehicle); if (duelMode) { if (vehicle2 == vehicle) vehicle2 = (vehicle + 1) % VEHICLES.size; garageStep = 2 } else phase = VPhase.LEVEL },
+                if (garageStep == 1) GarageScreen(spr, vehicle, VEHICLE_COLORS, onBack = { SoundEngine.playVvUiBack(); phase = VPhase.MODE }, onPick = { vehicle = it; hornFor(it) },
+                    onNext = { SoundEngine.playVvUiConfirm(); Settings.setVroumVehicle(vehicle); if (duelMode) { if (vehicle2 == vehicle) vehicle2 = (vehicle + 1) % VEHICLES.size; garageStep = 2 } else phase = VPhase.LEVEL },
                     title = if (duelMode) stringResource(R.string.vroum_player_pick, 1) else null)
-                else GarageScreen(spr, vehicle2, VEHICLE_COLORS, onBack = { garageStep = 1 }, onPick = { vehicle2 = it; hornFor(it) },
-                    onNext = { SoundEngine.playVroumUi(); phase = VPhase.LEVEL }, title = stringResource(R.string.vroum_player_pick, 2))
+                else GarageScreen(spr, vehicle2, VEHICLE_COLORS, onBack = { SoundEngine.playVvUiBack(); garageStep = 1 }, onPick = { vehicle2 = it; hornFor(it) },
+                    onNext = { SoundEngine.playVvUiConfirm(); phase = VPhase.LEVEL }, title = stringResource(R.string.vroum_player_pick, 2))
             }
-            VPhase.LEVEL -> if (mode == VMode.CUP) CupSelectScreen(spr, vehicle, cupIdx, diff, onDiff = { SoundEngine.playVroumUi(); diff = it }, onBack = { phase = VPhase.SELECT },
-                onPlay = { c -> SoundEngine.playVroumUi(); cupIdx = c; cupRace = 0; cupStars.fill(0); cupScores.fill(0); startCupField(); themeIdx = cupThemeIdx(CUPS[c], 0); phase = VPhase.PLAYING; runToken++ })
-            else RaceSetupScreen(spr, vehicle, themeIdx, diff, endless, duelMode, onDiff = { SoundEngine.playVroumUi(); diff = it },
-                onEndless = { }, onDuel = { }, onBack = { garageStep = if (duelMode) 2 else 1; phase = VPhase.SELECT },
-                onPlay = { t -> SoundEngine.playVroumUi(); themeIdx = t; phase = if (duelMode) VPhase.DUEL else VPhase.PLAYING; runToken++ })
+            VPhase.LEVEL -> if (mode == VMode.CUP) CupSelectScreen(spr, vehicle, cupIdx, diff, onDiff = { SoundEngine.playVvUiToggle(); diff = it }, onBack = { SoundEngine.playVvUiBack(); phase = VPhase.SELECT },
+                onPlay = { c -> SoundEngine.playVvUiConfirm(); cupIdx = c; cupRace = 0; cupStars.fill(0); cupScores.fill(0); startCupField(); themeIdx = cupThemeIdx(CUPS[c], 0); phase = VPhase.PLAYING; runToken++ })
+            else RaceSetupScreen(spr, vehicle, themeIdx, diff, endless, duelMode, onDiff = { SoundEngine.playVvUiToggle(); diff = it },
+                onEndless = { }, onDuel = { }, onBack = { SoundEngine.playVvUiBack(); garageStep = if (duelMode) 2 else 1; phase = VPhase.SELECT },
+                onPlay = { t -> SoundEngine.playVvUiConfirm(); themeIdx = t; phase = if (duelMode) VPhase.DUEL else VPhase.PLAYING; runToken++ })
             VPhase.DUEL -> DuelScreen(themeIdx, vehicle, vehicle2, spr, applyLabels, onBack = { phase = VPhase.LEVEL })
             VPhase.CUP_END -> VroumCupEnd(spr, cupIdx, cupStars, cupScores, cupRows.map { VStandRow(it.veh, it.me, 0, it.total, it.rival) },
-                onAgain = { SoundEngine.playVroumUi(); cupRace = 0; cupStars.fill(0); cupScores.fill(0); startCupField(); themeIdx = cupThemeIdx(CUPS[cupIdx], 0); phase = VPhase.PLAYING; runToken++ },
-                onOther = { SoundEngine.playVroumUi(); phase = VPhase.LEVEL },
+                onAgain = { SoundEngine.playVvUiConfirm(); cupRace = 0; cupStars.fill(0); cupScores.fill(0); startCupField(); themeIdx = cupThemeIdx(CUPS[cupIdx], 0); phase = VPhase.PLAYING; runToken++ },
+                onOther = { SoundEngine.playVvUiSelect(); phase = VPhase.LEVEL },
                 chest = cupChest, onChestOpen = { SoundEngine.playVvFanfare(); SoundEngine.playVvYahoo(); Haptics.success(ctx) })
-            VPhase.ALBUM -> AlbumScreen(spr, onBack = { phase = VPhase.MODE })
+            VPhase.ALBUM -> AlbumScreen(spr, onBack = { SoundEngine.playVvUiBack(); phase = VPhase.MODE })
             VPhase.PLAYING -> {
                 val g = game
                 if (g != null && glView != null) {
@@ -590,20 +590,20 @@ fun VroumScreen(onBack: () -> Unit) {
                     // tutoriel de la toute première partie (3 bulles, avance avec les gestes de l'enfant)
                     if (tutoStep >= 0 && countdown < 0) VroumTutoOverlay(tutoStep)
                 }
-                BackButton(onBack = { GameMusic.stop(); phase = VPhase.LEVEL }, modifier = Modifier.align(Alignment.TopStart))
+                BackButton(onBack = { SoundEngine.playVvUiBack(); GameMusic.stop(); phase = VPhase.LEVEL }, modifier = Modifier.align(Alignment.TopStart))
             }
             VPhase.CLEAR, VPhase.END -> {
                 VroumRaceEnd(spr, vehicle = vehicle, cleared = resCleared, score = resScore, dist = resDist, record = resRecord, endless = endless, diff = diff, timeUp = resTimeUp, takedowns = resTakedowns,
                     place = resPlace, results = resResults, coins = resCoins, wallet = Settings.vroumCoins.intValue, rankUp = resRankUp, themeIdx = themeIdx, fresh = resFresh, medal = resMedal, timeText = resTime, bossBeaten = resBoss, standings = if (mode == VMode.CUP && cupRows.isNotEmpty()) cupRows else null,
                     gameKey = gameKey, bg = if (themeIdx == 0) spr.village else spr.cards.getOrNull(themeIdx),
                     onReplay = {
-                        SoundEngine.playVroumUi()
+                        SoundEngine.playVvUiConfirm()
                         if (mode != VMode.CUP) { phase = VPhase.PLAYING; runToken++ }
                         else if (cupRace < 3) { cupRace++; themeIdx = cupThemeIdx(CUPS[cupIdx], cupRace); phase = VPhase.PLAYING; runToken++ }
                         else { Settings.setVroumStars("cup_${CUPS[cupIdx].key}_$diff", if (cupRows.isNotEmpty()) cupRankStars(cupRows.indexOfFirst { it.me } + 1) else cupGlobalStars(cupStars.sum())); if (cupRows.indexOfFirst { it.me } == 0) Settings.addVroumSticker("t_${CUPS[cupIdx].key}"); cupChest = rollChest(); phase = VPhase.CUP_END }
                     },
-                    onOther = { SoundEngine.playVroumUi(); phase = VPhase.LEVEL },
-                    onVehicle = { SoundEngine.playVroumUi(); garageStep = 1; phase = VPhase.SELECT },
+                    onOther = { SoundEngine.playVvUiSelect(); phase = VPhase.LEVEL },
+                    onVehicle = { SoundEngine.playVvUiSelect(); garageStep = 1; phase = VPhase.SELECT },
                     cupLine = if (mode == VMode.CUP) stringResource(CUPS[cupIdx].nameRes) + "  ·  " + stringResource(R.string.vroum_cup_race, cupRace + 1) else null,
                     nextLabel = if (mode != VMode.CUP) null else if (cupRace < 3) stringResource(R.string.vroum_next_race) else stringResource(R.string.vroum_cup_results))
             }
@@ -862,10 +862,10 @@ private fun DuelScreen(themeIdx: Int, vehicle: Int, vehicle2: Int, spr: VSprites
         }
         // bouton retour unique : coin haut-gauche en paysage ; en portrait, au bord gauche de la ligne de partage,
         // à égale distance des deux joueurs (et loin des mains de chacun)
-        BackButton(onBack = onBack, modifier = Modifier.align(if (landscape) Alignment.TopStart else Alignment.CenterStart))
+        BackButton(onBack = { SoundEngine.playVvUiBack(); onBack() }, modifier = Modifier.align(if (landscape) Alignment.TopStart else Alignment.CenterStart))
         if (winner != 0) {
-            val onReplay: () -> Unit = { SoundEngine.playVroumUi(); winner = 0; runToken++ }
-            val onRoute: () -> Unit = { SoundEngine.playVroumUi(); onBack() }
+            val onReplay: () -> Unit = { SoundEngine.playVvUiConfirm(); winner = 0; runToken++ }
+            val onRoute: () -> Unit = { SoundEngine.playVvUiSelect(); onBack() }
             if (landscape) Box(Modifier.fillMaxSize().background(Color(0xB3000000)), contentAlignment = Alignment.Center) {
                 VroumDuelEnd(winner, onReplay, onRoute)
             } else Column(Modifier.fillMaxSize().background(Color(0xB3000000))) {

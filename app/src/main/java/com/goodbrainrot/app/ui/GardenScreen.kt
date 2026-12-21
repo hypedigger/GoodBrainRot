@@ -204,6 +204,7 @@ fun GardenScreen(onBack: () -> Unit) {
                 for (e in frameEv) {
                     when (e) {
                         // Tous les sons du jardin ont leurs variantes (GardenSfx) : jamais deux fois le même fichier de suite.
+                        "begin" -> GardenSfx.roundStart(ts)
                         "swish" -> if (!g.tool.electric && ts.swing == null) GardenSfx.SWISH.play(0.6f, 0.93f, 1.1f)
                         "launch" -> GardenSfx.LAUNCH.play(0.55f, 0.9f, 1.12f)
                         "cut" -> {

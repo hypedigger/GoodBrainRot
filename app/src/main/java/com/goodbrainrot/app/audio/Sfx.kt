@@ -69,7 +69,10 @@ object Sfx {
         "vv_lane" to R.raw.sfx_vv_lane,
         "vv_jump" to R.raw.sfx_vv_jump,
         "vv_turbo" to R.raw.sfx_vv_turbo,
-        "vv_ui" to R.raw.sfx_vv_ui,
+        // menus de Vroum (jamais en course) : palette « garage mécanique » — cliquet, levier de vitesse, interrupteur,
+        // loquet (Freesound / Kenney, CC0, voir CREDITS-ASSETS.md) ; « départ » de l'écran titre = synthèse originale
+        "vv_ui_start" to R.raw.sfx_vv_ui_start, "vv_ui_select" to R.raw.sfx_vv_ui_select, "vv_ui_toggle" to R.raw.sfx_vv_ui_toggle,
+        "vv_ui_confirm" to R.raw.sfx_vv_ui_confirm, "vv_ui_back" to R.raw.sfx_vv_ui_back, "vv_ui_locked" to R.raw.sfx_vv_ui_locked,
         "vv_thud" to R.raw.sfx_vv_thud,
         "vv_stall" to R.raw.sfx_vv_stall,
         "vv_engine" to R.raw.sfx_vv_engine,
@@ -117,6 +120,8 @@ object Sfx {
         "gt_nuke_loop" to R.raw.sfx_gt_nuke_loop,
         "gt_nuke_rev" to R.raw.sfx_gt_nuke_rev, "gt_nuke_rev_2" to R.raw.sfx_gt_nuke_rev_2,
         "gt_nuke_cut" to R.raw.sfx_gt_nuke_cut, "gt_nuke_cut_2" to R.raw.sfx_gt_nuke_cut_2, "gt_nuke_cut_3" to R.raw.sfx_gt_nuke_cut_3,
+        // Épée de feu : synthèse originale (« torche magique »), un fichier par son, hauteur variée à la lecture
+        "gt_flame_ignite" to R.raw.sfx_gt_flame_ignite, "gt_flame_swing" to R.raw.sfx_gt_flame_swing, "gt_flame_cut" to R.raw.sfx_gt_flame_cut,
         // ---- Jardinier Zen — OUTILS de l'atelier (fin)
         // Jardinier Zen : sons synthétisés pour le jeu (scripts/make_garden_sfx.py), en plusieurs variantes
         // (« clé », « clé_2 », « clé_3 »… tirées au hasard par GardenSfx) ; gz_swish, gz_tchak et gz_nuke viennent
