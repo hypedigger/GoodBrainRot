@@ -1,5 +1,8 @@
 # Nouveautés — GoodBrainRot
 
+## 4.76 — 2026-12-21
+- **L'île aux jeux en vraie 3D animée.** La même île, reconstruite en 3D façon pâte à modeler : les quatre voitures roulent sur le circuit, l'avion décolle, fait une boucle au-dessus de l'île et se repose, le dôme de l'observatoire tourne, les bulles du lagon flottent et éclatent, le bateau tangue au ponton, le faisceau du phare tourne, palmiers, mouettes et papillons bougent, l'ombre des nuages glisse. La caméra glisse vers l'île à l'ouverture (un toucher passe). On ouvre un jeu en touchant son étiquette ou directement le lieu, qui rebondit avec des étincelles. Plus de « visages » involontaires sur le phare et l'observatoire. En paysage, les étiquettes restent en colonnes reliées à leur lieu. Si la 3D ne peut pas démarrer, l'ancienne illustration s'affiche.
+
 ## 4.75 — 2026-12-21
 - **Turbo Glisse — commandes façon manette.** Une croix gauche/droite en bas à droite (on peut glisser le pouce d'un côté à l'autre), et en bas à gauche un bouton **Glisser** (anneau de charge en 3 crans, le turbo au lâcher) et un bouton **Plonger**. Les anciennes commandes restent au choix dans les réglages.
 - **Turbo Glisse — plongée.** Le bateau plonge 1,5 s sous l'eau pour passer sous des **barrières flottantes** rouges et blanches (panneaux bleus « plonger », boule verte du côté libre sur les demi-barrières) et ramasser des **perles roses** sous la surface. Toucher une barrière en surface fait rebondir et ralentir, sans arrêt net.
