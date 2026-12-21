@@ -127,6 +127,8 @@ fun AppNavHost() {
             })
         }
         composable(Routes.HOME) {
+            // l'île aux jeux en 3D se prépare en arrière-plan : elle s'ouvre sans attente
+            androidx.compose.runtime.LaunchedEffect(Unit) { com.goodbrainrot.app.ui.island.IslandModel.prewarm() }
             HomeScreen(
                 onOpenActivity = openActivity,
                 onOpenOptions = { openActivity(Routes.options()) }
