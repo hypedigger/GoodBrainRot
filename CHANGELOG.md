@@ -1,5 +1,8 @@
 # Nouveautés — GoodBrainRot
 
+## 4.87 — 2026-12-21
+- **Turbo Glisse — la plongée est retirée.** Plus de bouton Plonger, de barrières flottantes ni de perles : sur mobile, plonger coupait les dérapages, qui sont le plaisir du jeu. La croix, le bouton Glisser et les bouées bleues et corail ne changent pas. (L'idée est gardée pour une éventuelle prise en charge d'une vraie manette.)
+
 ## 4.86 — 2026-12-21
 - **L'île aux jeux — montgolfière pour tourner autour de l'île.** Une petite montgolfière flotte en bas de l'écran : on la tire à gauche ou à droite pour faire tourner l'île autour de son centre, vers le haut ou le bas pour changer l'angle de vue (de presque vertical à rasant). L'île reste centrée et remplit l'écran sous tous les angles, avec un ciel et des nuages à l'horizon en vue rasante. Double toucher sur la montgolfière : retour à la vue normale. Les jeux s'ouvrent toujours en touchant leur lieu, quel que soit l'angle.
 - **Décor à toucher** : palmiers qui lâchent une noix de coco, arbres qui perdent leurs feuilles, longue-vue qui pivote, manche à air qui tournoie, mouette qui fait un tour, crabe qui sort en pinçant, buissons qui gigotent, galets qui sautillent, et un dauphin qui saute quand on touche la mer. Une petite étincelle montre de temps en temps ce qu'on peut toucher.

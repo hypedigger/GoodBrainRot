@@ -26,12 +26,8 @@
     <string name="boat_controls_drift">Solo derapata</string>
     <string name="boat_controls_pad">Gamepad</string>
     <string name="boat_btn_drift">Derapa</string>
-    <string name="boat_btn_dive">Tuffo</string>
-    <string name="boat_hint_dive">Tuffati sotto le barriere!</string>
-    <string name="boat_pearl_count">Perle: %1$d su %2$d</string>
     <string name="boat_dpad_desc">Croce direzionale: sinistra e destra</string>
     <string name="boat_btn_drift_desc">Pulsante Derapa: tieni premuto per derapare, lascia per il turbo</string>
-    <string name="boat_btn_dive_desc">Pulsante Tuffo</string>
     <string name="activity_stars">Pioggia di stelle</string>
     <string name="activity_shmup">Crimson Sky</string>
     <string name="activity_vroum">Vroum Vrouuuuuuum</string>

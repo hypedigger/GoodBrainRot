@@ -20,8 +20,6 @@ import kotlin.math.min
 //
 // Deux boucles (ronron du hors-bord, vague d'étrave) dont le volume et la hauteur suivent le bateau, et des sons
 // brefs : départ, saut, retombée, paliers de charge, turbo, bouée, étoile de mer, bulle, tour bouclé.
-// Plongée (aucun fichier en plus) : entrée = l'éclaboussure jouée grave, sortie = l'éclaboussure aiguë, passage sous
-// une barrière = la bulle grave et douce, perle = l'étoile de mer une quinte au-dessus ; sous l'eau le moteur s'étouffe.
 // Le fil de rendu ne fait que poser des drapeaux : un fil audio à part les applique (aucune allocation ni appel
 // système audio pendant le dessin). Respecte la coupure du son de l'appli.
 // ===========================================================================
@@ -30,23 +28,19 @@ internal object BoatSound {
     private const val HOP = 0; private const val LAND = 1; private const val LV1 = 2; private const val LV2 = 3; private const val LV3 = 4
     private const val BOOST = 5; private const val BUMP = 6; private const val LAP = 7; private const val BEST = 8
     private const val STAR = 9; private const val BUBBLE = 10; private const val GO = 11
-    private const val DIVE_IN = 12; private const val DIVE_OUT = 13; private const val UNDER = 14; private const val PEARL = 15
-    private const val N = 16
+    private const val N = 12
     private val RES = intArrayOf(
         R.raw.sfx_bt_hop, R.raw.sfx_bt_splash, R.raw.sfx_bt_levelup, R.raw.sfx_bt_levelup, R.raw.sfx_bt_levelup,
         R.raw.sfx_bt_turbo, R.raw.sfx_bt_bump, R.raw.sfx_bt_lap, R.raw.sfx_bt_best,
         R.raw.sfx_bt_starfish, R.raw.sfx_bt_bubble, R.raw.sfx_bt_start,
-        R.raw.sfx_bt_splash, R.raw.sfx_bt_splash, R.raw.sfx_bt_bubble, R.raw.sfx_bt_starfish,
     )
     // fichiers sons brefs à −18 LUFS, boucles à −22 LUFS : gains de lecture
-    private val VOL = floatArrayOf(0.55f, 0.62f, 0.55f, 0.58f, 0.62f, 0.62f, 0.72f, 0.62f, 0.66f, 0.50f, 0.62f, 0.55f, 0.70f, 0.66f, 0.42f, 0.56f)
+    private val VOL = floatArrayOf(0.55f, 0.62f, 0.55f, 0.58f, 0.62f, 0.62f, 0.72f, 0.62f, 0.66f, 0.50f, 0.62f, 0.55f)
     /** Hauteur fixe de chaque son bref (les paliers : la même note de plus en plus haut, quinte au palier 3). */
-    private val RATE = floatArrayOf(1f, 1f, 1.0f, 1.26f, 1.50f, 1f, 1f, 1f, 1f, 1f, 1f, 1f, 0.72f, 1.18f, 0.70f, 1.50f)
+    private val RATE = floatArrayOf(1f, 1f, 1.0f, 1.26f, 1.50f, 1f, 1f, 1f, 1f, 1f, 1f, 1f)
 
     private val pending = AtomicInteger(0)
     @Volatile private var starChain = 0
-    @Volatile private var pearlChain = 0
-    @Volatile private var tUnder = 0f
     @Volatile private var tSpeed = 0f
     @Volatile private var tDrift = 0f
     @Volatile private var tBoost = 0f
@@ -71,14 +65,8 @@ internal object BoatSound {
     fun star(chain: Int) { starChain = chain; post(STAR) }
     /** Bulle turbo éclatée : « pop » + le son du turbo de palier 3. */
     fun bubble() { post(BUBBLE); boost(3) }
-    /** Le bateau plonge / refait surface / passe sous une barrière. */
-    fun diveIn() { post(DIVE_IN) }
-    fun diveOut() { post(DIVE_OUT) }
-    fun under() { post(UNDER) }
-    /** Perle ramassée ; [chain] : rang dans une série rapprochée (la note monte). */
-    fun pearl(chain: Int) { pearlChain = chain; post(PEARL) }
-    fun update(speedFrac: Float, drift: Float, boost: Float, under: Float) {
-        tSpeed = speedFrac; tDrift = drift; tBoost = boost; tUnder = under
+    fun update(speedFrac: Float, drift: Float, boost: Float) {
+        tSpeed = speedFrac; tDrift = drift; tBoost = boost
         if (drift < 0.5f) tLevel = 0
     }
 
@@ -178,8 +166,8 @@ internal object BoatSound {
             val silent = SoundEngine.muted || SoundEngine.appPaused
             val p = pending.getAndSet(0)
             if (p != 0) for (i in 0 until N) if (p and (1 shl i) != 0) {
-                if (i == STAR || i == UNDER) Haptics.light()
-                if (i == BUBBLE || i == PEARL || i == BUMP) Haptics.medium()   // (plongée : le bouton vibre déjà à l'appui)
+                if (i == STAR) Haptics.light()
+                if (i == BUBBLE || i == BUMP) Haptics.medium()
                 if (silent) continue
                 var tr = shots[i] ?: continue
                 var rate = RATE[i]
@@ -190,15 +178,13 @@ internal object BoatSound {
                         starFlip = !starFlip
                         if (starFlip) starAlt[0]?.let { tr = it }
                     }
-                    PEARL -> rate = 1.5f + 0.08f * pearlChain
                 }
                 fire(tr, baseSr[i], VOL[i], rate)
             }
             // boucles : volume et hauteur lissés vers leur cible (moteur ~0,72× au ralenti → ~1,6× à fond en turbo)
-            // (sous l'eau : moteur étouffé, plus grave ; plus de bruit d'étrave)
-            val ev = if (silent) 0f else (0.20f + 0.16f * min(tSpeed, 1.4f) + 0.08f * tBoost) * (1f - 0.55f * tUnder)
-            val er = (0.72f + 0.42f * min(tSpeed, 1.6f) + 0.22f * tBoost - 0.08f * tDrift) * (1f - 0.22f * tUnder)
-            val sv = if (silent) 0f else (0.06f * min(tSpeed, 1.2f) + tDrift * (0.30f + 0.05f * tLevel)) * (1f - tUnder)
+            val ev = if (silent) 0f else 0.20f + 0.16f * min(tSpeed, 1.4f) + 0.08f * tBoost
+            val er = 0.72f + 0.42f * min(tSpeed, 1.6f) + 0.22f * tBoost - 0.08f * tDrift
+            val sv = if (silent) 0f else 0.06f * min(tSpeed, 1.2f) + tDrift * (0.30f + 0.05f * tLevel)
             val sr = 0.90f + 0.10f * min(tSpeed, 1.2f) + 0.06f * tLevel
             engineVol += (ev - engineVol) * 0.14f; sprayVol += (sv - sprayVol) * 0.20f
             engineRate += (er - engineRate) * 0.10f; sprayRate += (sr - sprayRate) * 0.10f

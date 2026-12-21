@@ -26,12 +26,8 @@
     <string name="boat_controls_drift">Solo derrape</string>
     <string name="boat_controls_pad">Mando</string>
     <string name="boat_btn_drift">Derrapa</string>
-    <string name="boat_btn_dive">Bucea</string>
-    <string name="boat_hint_dive">¡Bucea bajo las barreras!</string>
-    <string name="boat_pearl_count">Perlas: %1$d de %2$d</string>
     <string name="boat_dpad_desc">Cruceta: izquierda y derecha</string>
     <string name="boat_btn_drift_desc">Botón Derrapa: mantén para derrapar, suelta para el turbo</string>
-    <string name="boat_btn_dive_desc">Botón Bucea</string>
     <string name="activity_stars">Lluvia de estrellas</string>
     <string name="activity_shmup">Crimson Sky</string>
     <string name="activity_vroum">Vroum Vrouuuuuuum</string>

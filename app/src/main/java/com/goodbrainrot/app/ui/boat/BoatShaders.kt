@@ -154,15 +154,10 @@ void main() {
 """
 
     // ------------------------------------------------------------------ objets éclairés (bateau, îles, décor)
-    /**
-     * [uUw] : x = passe « sous l'eau » (dessinée avant l'eau, comme la vie marine : couleur teintée, part de
-     * transparence en alpha) ; z = calculer la hauteur de la surface au sommet ([vSurf]) — le bateau en plongée et les
-     * perles. Dans la passe normale avec z = 1, ce qui est sous la surface est écarté (le bateau à moitié immergé).
-     */
     fun litVs(): String = """
-uniform mat4 uVP; uniform mat4 uModel; uniform float uTime; uniform vec3 uUw;
+uniform mat4 uVP; uniform mat4 uModel; uniform float uTime;
 attribute vec3 aPos; attribute vec3 aNrm; attribute vec3 aCol; attribute vec3 aAnc;
-varying vec3 vCol; varying vec3 vNrm; varying vec3 vW; varying float vSurf;
+varying vec3 vCol; varying vec3 vNrm; varying vec3 vW;
 ${BoatWaves.glsl()}
 void main() {
   vec4 w = uModel * vec4(aPos, 1.0);
@@ -174,18 +169,15 @@ void main() {
     float k = max(aPos.y, 0.0) * 0.016;
     w.x += sin(uTime * 1.4 + aAnc.x * 0.37) * k; w.z += cos(uTime * 1.1 + aAnc.y * 0.41) * k;
   }
-  vSurf = 0.0;
-  if (uUw.z > 0.5) { vec3 sn; vSurf = gbrWave(w.xz, 1.0, sn).y; }
   vW = w.xyz; vCol = aCol;
   gl_Position = uVP * w;
 }
 """
 
     val LIT_FS = PREC + """
-uniform vec3 uSun; uniform vec3 uCam; uniform vec2 uMat; uniform vec3 uGlow; uniform vec3 uUw;
-varying vec3 vCol; varying vec3 vNrm; varying vec3 vW; varying float vSurf;
+uniform vec3 uSun; uniform vec3 uCam; uniform vec2 uMat; uniform vec3 uGlow;
+varying vec3 vCol; varying vec3 vNrm; varying vec3 vW;
 void main() {
-  if (uUw.z > 0.5 && uUw.x < 0.5 && vW.y < vSurf - 0.03) discard;
   vec3 n = normalize(vNrm);
   vec3 toCam = uCam - vW;
   float dist = length(toCam);
@@ -199,19 +191,6 @@ void main() {
   c += vec3(1.0, 0.98, 0.92) * pow(max(dot(n, H), 0.0), 36.0) * uMat.x;
   c += vec3(0.5, 0.7, 0.8) * pow(1.0 - max(dot(n, V), 0.0), 3.0) * uMat.x * 0.35;
   c *= 1.0 - 0.28 * uMat.y * smoothstep(0.40, 0.02, vW.y);       // sable mouillé près de l'eau
-  if (uUw.x > 0.5) {
-    // sous la surface : même eau que pour la vie marine (teinte selon la profondeur, transparence en alpha)
-    float depth = max(vSurf - vW.y, 0.0);
-    float vy = max(V.y, 0.10);
-    float t = exp(-(depth / vy) * 0.05 - depth * 0.03);
-    t *= 1.0 - 0.75 * pow(1.0 - vy, 5.0);
-    t *= exp(-max(dist - 18.0, 0.0) * 0.007);
-    vec3 tint = mix(vec3(0.02, 0.30, 0.48), vec3(0.10, 0.60, 0.66), exp(-depth * 0.35));
-    c = mix(tint, c * vec3(0.95, 1.08, 1.08), 0.50 + 0.50 * exp(-depth * 0.22));
-    c += uGlow * (0.6 + 0.4 * vCol);                               // les perles brillent à travers l'eau
-    gl_FragColor = vec4(c, clamp(t, 0.0, 0.88));
-    return;
-  }
   c += uGlow * (0.6 + 0.4 * vCol);                                 // objets lumineux (étoiles de mer, éclair)
   float fog = 1.0 - exp(-dist * 0.0020);
   // alpha 0 : rien ne transparaît sous l'eau ici (l'eau ne laisse voir que la vie marine, alpha > 0)

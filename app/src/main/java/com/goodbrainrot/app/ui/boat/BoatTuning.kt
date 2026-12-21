@@ -25,8 +25,8 @@ internal object BoatTuning {
     @Volatile var preset = 0
 
     // --- commandes (mémorisées dans Settings ; les préréglages n'y touchent pas)
-    /** Schéma de commandes : [PAD] (défaut) = croix directionnelle en bas à droite + boutons Glisser / Plonger en bas
-     *  à gauche ; [TURN] = moitiés d'écran, double tape tenu pour déraper ; [DRIFT_ONLY] = l'ancien « glisse seule ». */
+    /** Schéma de commandes : [PAD] (défaut) = croix directionnelle en bas à droite + bouton Glisser en bas à
+     *  gauche ; [TURN] = moitiés d'écran, double tape tenu pour déraper ; [DRIFT_ONLY] = l'ancien « glisse seule ». */
     @Volatile var scheme = PAD
     const val PAD = 0
     const val TURN = 1
@@ -34,11 +34,6 @@ internal object BoatTuning {
     val driftOnly: Boolean get() = scheme == DRIFT_ONLY
     @Volatile var turnDeg = 55f       // vitesse du virage normal (degrés par seconde)
     @Volatile var dtapWin = 0.30f     // délai max entre le lever du doigt et le nouvel appui pour un double tape (s)
-
-    // --- plongée (bouton Plonger)
-    @Volatile var diveT = 1.50f       // durée sous l'eau, descente et remontée comprises (s)
-    @Volatile var diveCd = 1.60f      // recharge du bouton après la remontée (s)
-    @Volatile var diveDepth = 2.3f    // profondeur de la quille au fond de la plongée (m) : le toit passe ~1 m sous la surface
 
     /** Relit les commandes mémorisées (à l'ouverture du jeu). */
     fun loadControls() {
@@ -64,8 +59,6 @@ internal object BoatTuning {
         Slider("Vitesse du virage normal", "°/s", 25f, 120f, { turnDeg }, { turnDeg = it; com.goodbrainrot.app.Settings.setBoatTurnDeg(it) }, handling = false),
         Slider("Délai du double tape", "s", 0.15f, 0.50f, { dtapWin }, { dtapWin = it; com.goodbrainrot.app.Settings.setBoatDoubleTap(it) }, handling = false),
         Slider("Durée du turbo des bulles", "s", 1f, 4f, { bubbleT }, { bubbleT = it }, handling = false),
-        Slider("Durée de la plongée", "s", 0.9f, 2.4f, { diveT }, { diveT = it }, handling = false),
-        Slider("Recharge de la plongée", "s", 0.5f, 4f, { diveCd }, { diveCd = it }, handling = false),
         Slider("Finesse du rendu (0 = auto)", "", 0f, 1f, { renderScale }, { renderScale = it }, handling = false)
     )
 
