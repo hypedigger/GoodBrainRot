@@ -181,6 +181,11 @@ internal class XyloFx {
     var tick by mutableIntStateOf(0)
     var time = 0f; private set
     var real = false
+    /**
+     * Mode leçon : une frappe éclaire sa seule lame (halo resserré, petite gerbe), sans fièvre,
+     * sans vague ni bouquet — l'enfant doit voir exactement quelle lame a sonné.
+     */
+    var lesson = false
 
     /** Énergie accumulée en jouant ; [fever] en est la version lissée (0..1) que suit le décor. */
     private var energy = 0f
@@ -242,10 +247,17 @@ internal class XyloFx {
         val off = ((cv - (t + ln / 2f)) / (ln / 2f)).coerceIn(-1f, 1f)
         rockV[bar] += off * 16f + (rnd() - 0.5f) * 3f
         ring[bar] = 1f
-        glow[bar] = 1.4f
-        addRing(cu, cv, bar, 1f)
+        glow[bar] = if (lesson) 1f else 1.4f
+        if (!lesson) addRing(cu, cv, bar, 1f)
         val sx = lay.toX(cu, cv)
         val sy = lay.toY(cu, cv)
+        if (lesson) {
+            // ni onde de choc, ni maillet, ni fièvre : seule la lame frappée s'allume (+ quelques étincelles)
+            burst(sx, sy, bar, 4, 0.5f, false)
+            hitT[bar] = time
+            tick++
+            return
+        }
         val hot = fever > 0.6f
         burst(sx, sy, bar, (if (slide) 4 else 9) + (if (hot) 3 else 0), 1f, hot)
         if (!slide) addMallet(sx, sy, bar)
@@ -331,6 +343,8 @@ internal class XyloFx {
     }
 
     fun releaseAll() { held.fill(0) }
+
+    fun isHeld(bar: Int): Boolean = bar in 0 until XY_BARS && held[bar] > 0
 
     // ------------------------------------------------------------------ naissances
 
@@ -465,14 +479,14 @@ internal class XyloFx {
             val rg = ring[i] * ringFade
             ring[i] = if (rg < 0.01f) 0f else rg
             val g = glow[i]
-            val floor = if (isHeld) 0.42f else 0f
+            val floor = if (isHeld) (if (lesson) 0.80f else 0.42f) else 0f
             glow[i] = if (g > floor) { val ng = floor + (g - floor) * glowFade; if (ng < 0.012f) 0f else ng } else floor
             sAge[i] += dt
             beam[i] += dt
         }
         var lit = 0
         for (i in 0 until XY_BARS) if (glow[i] > 0.30f) lit++
-        val wantEase = 1f / (1f + 0.22f * (lit - 1).coerceAtLeast(0))
+        val wantEase = if (lesson) 0.45f else 1f / (1f + 0.22f * (lit - 1).coerceAtLeast(0))
         ease += (wantEase - ease) * (1f - exp(-9f * dt))
         for (i in 0 until XY_MAX_RINGS) {
             if (rgBar[i] < 0) continue

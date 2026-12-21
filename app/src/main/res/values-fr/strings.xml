@@ -607,4 +607,32 @@
         <item quantity="many">%1$d jours d\'affilée</item>
         <item quantity="other">%1$d jours d\'affilée</item>
     </plurals>
+
+    <!-- Musique › Apprentissage -->
+    <string name="activity_learn">Apprentissage</string>
+    <string name="learn_listen">Écouter le morceau</string>
+    <string name="learn_stop">Arrêter</string>
+    <string name="learn_start">Apprendre ce morceau</string>
+    <string name="learn_learned">Appris</string>
+    <string name="learn_replay">Réécouter</string>
+    <string name="learn_phase_listen">Écoute…</string>
+    <string name="learn_phase_turn">À toi !</string>
+    <string name="learn_phase_good">Bravo !</string>
+    <string name="learn_phase_oops">Oups ! Écoute encore</string>
+    <string name="learn_done">Tu sais jouer tout le morceau !</string>
+    <string name="song_au_clair">Au clair de la lune</string>
+    <string name="song_twinkle">Ah ! vous dirai-je, maman</string>
+    <string name="song_mary">Marie avait un agneau</string>
+    <string name="song_frere">Frère Jacques</string>
+    <string name="song_ode">Ode à la joie</string>
+    <string name="song_old_mac">Dans la ferme de Mathurin</string>
+    <string name="song_london">Le pont de Londres</string>
+    <string name="song_jingle">Vive le vent</string>
+    <string name="song_row">Rame, rame, rameurs</string>
+    <string name="song_brahms">Berceuse de Brahms</string>
+    <string name="song_birthday">Joyeux anniversaire</string>
+    <string name="song_elise">Lettre à Élise</string>
+    <string name="learn_level_easy">Facile</string>
+    <string name="learn_level_medium">Moyen</string>
+    <string name="learn_level_hard">Difficile</string>
 </resources>

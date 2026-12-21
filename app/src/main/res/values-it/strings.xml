@@ -607,4 +607,32 @@
         <item quantity="many">%1$d giorni di fila</item>
         <item quantity="other">%1$d giorni di fila</item>
     </plurals>
+
+    <!-- Musique › Apprentissage -->
+    <string name="activity_learn">Impara</string>
+    <string name="learn_listen">Ascolta il brano</string>
+    <string name="learn_stop">Ferma</string>
+    <string name="learn_start">Impara questo brano</string>
+    <string name="learn_learned">Imparato</string>
+    <string name="learn_replay">Riascolta</string>
+    <string name="learn_phase_listen">Ascolta…</string>
+    <string name="learn_phase_turn">Tocca a te!</string>
+    <string name="learn_phase_good">Bravo!</string>
+    <string name="learn_phase_oops">Ops! Ascolta ancora</string>
+    <string name="learn_done">Sai suonare tutto il brano!</string>
+    <string name="song_au_clair">Al chiaro di luna</string>
+    <string name="song_twinkle">Brilla brilla la stellina</string>
+    <string name="song_mary">Mary aveva un agnellino</string>
+    <string name="song_frere">Fra Martino</string>
+    <string name="song_ode">Inno alla gioia</string>
+    <string name="song_old_mac">Nella vecchia fattoria</string>
+    <string name="song_london">Il ponte di Londra</string>
+    <string name="song_jingle">Jingle Bells</string>
+    <string name="song_row">Rema rema la barchetta</string>
+    <string name="song_brahms">Ninna nanna di Brahms</string>
+    <string name="song_birthday">Tanti auguri a te</string>
+    <string name="song_elise">Per Elisa</string>
+    <string name="learn_level_easy">Facile</string>
+    <string name="learn_level_medium">Medio</string>
+    <string name="learn_level_hard">Difficile</string>
 </resources>

@@ -33,6 +33,12 @@ object Routes {
     const val GUITAR = "guitar"
     const val MPC_HIPHOP = "mpc_hiphop"
     const val MPC_ELECTRO = "mpc_electro"
+    // Musique › Apprentissage : choix de l'instrument → liste des morceaux → leçon
+    const val LEARN = "learn"
+    const val LEARN_LIST = "learn_list/{inst}"
+    const val LEARN_LESSON = "learn_lesson/{inst}/{song}"
+    fun learnList(inst: String) = "learn_list/$inst"
+    fun learnLesson(inst: String, song: String) = "learn_lesson/$inst/$song"
 
     // Écoute
     const val ANIMAL_SOUNDS = "animal_sounds"
@@ -151,6 +157,19 @@ fun AppNavHost() {
         composable(Routes.GUITAR) { GuitarScreen(onBack = back) }
         composable(Routes.MPC_HIPHOP) { MpcScreen(kit = "hiphop", onBack = back) }
         composable(Routes.MPC_ELECTRO) { MpcScreen(kit = "electro", onBack = back) }
+        composable(Routes.LEARN) { HubScreen(Routes.LEARN, openActivity, back) }
+        composable(Routes.LEARN_LIST, arguments = listOf(navArgument("inst") { type = NavType.StringType })) { e ->
+            val inst = LearnInstrument.of(e.arguments?.getString("inst"))
+            LearnListScreen(inst, onOpenLesson = { song -> openActivity(Routes.learnLesson(inst.key, song)) }, onBack = back)
+        }
+        composable(
+            Routes.LEARN_LESSON,
+            arguments = listOf(navArgument("inst") { type = NavType.StringType }, navArgument("song") { type = NavType.StringType })
+        ) { e ->
+            val inst = LearnInstrument.of(e.arguments?.getString("inst"))
+            val song = learnSongs(inst).firstOrNull { it.id == e.arguments?.getString("song") } ?: learnSongs(inst).first()
+            LearnLessonScreen(inst, song, onBack = back)
+        }
 
         // Écoute
         composable(Routes.ANIMAL_SOUNDS) { AnimalSoundsScreen(onBack = back) }
