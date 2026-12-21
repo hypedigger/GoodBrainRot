@@ -1,5 +1,8 @@
 # Nouveautés — GoodBrainRot
 
+## 4.84 — 2026-12-21
+- **Leçons de xylophone en couleurs** : les leçons utilisent toujours le xylophone aux lames colorées (rouge, orange, jaune…), plus facile à suivre pour l'enfant, même si le xylophone en bois est choisi dans l'instrument libre.
+
 ## 4.83 — 2026-12-21
 - **Leçons de musique — l'appli ne joue plus que les 3 notes suivantes.** Après une étape réussie, la démonstration ne reprend plus depuis le début : elle joue seulement les 3 nouvelles notes (les points des notes déjà apprises restent pleins). L'enfant, lui, rejoue toujours tout depuis la première note pour passer à la suite. Les groupes déjà entendus se réécoutent en touchant leurs points, et la flèche ↻ rejoue toute l'étape.
 
