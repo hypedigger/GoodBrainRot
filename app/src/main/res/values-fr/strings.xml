@@ -614,11 +614,12 @@
     <string name="learn_stop">Arrêter</string>
     <string name="learn_start">Apprendre ce morceau</string>
     <string name="learn_learned">Appris</string>
+    <string name="learn_replay_all">Tout réécouter</string>
     <string name="learn_replay">Réécouter</string>
     <string name="learn_phase_listen">Écoute…</string>
     <string name="learn_phase_turn">À toi !</string>
     <string name="learn_phase_good">Bravo !</string>
-    <string name="learn_phase_oops">Oups ! Écoute encore</string>
+    <string name="learn_phase_oops">Oups !</string>
     <string name="learn_done">Tu sais jouer tout le morceau !</string>
     <string name="song_au_clair">Au clair de la lune</string>
     <string name="song_twinkle">Ah ! vous dirai-je, maman</string>
@@ -635,9 +636,4 @@
     <string name="learn_level_easy">Facile</string>
     <string name="learn_level_medium">Moyen</string>
     <string name="learn_level_hard">Difficile</string>
-    <plurals name="learn_replay_notes">
-        <item quantity="one">Réécouter la note</item>
-        <item quantity="many">Réécouter les %d notes</item>
-        <item quantity="other">Réécouter les %d notes</item>
-    </plurals>
 </resources>

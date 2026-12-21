@@ -615,11 +615,12 @@
     <string name="learn_stop">Стоп</string>
     <string name="learn_start">Выучить мелодию</string>
     <string name="learn_learned">Выучено</string>
+    <string name="learn_replay_all">Послушать всё ещё раз</string>
     <string name="learn_replay">Послушать ещё раз</string>
     <string name="learn_phase_listen">Слушай…</string>
     <string name="learn_phase_turn">Твоя очередь!</string>
     <string name="learn_phase_good">Молодец!</string>
-    <string name="learn_phase_oops">Ой! Послушай ещё раз</string>
+    <string name="learn_phase_oops">Ой!</string>
     <string name="learn_done">Вся мелодия сыграна!</string>
     <string name="song_au_clair">При свете луны</string>
     <string name="song_twinkle">Маленькая звёздочка</string>
@@ -636,10 +637,4 @@
     <string name="learn_level_easy">Лёгкий</string>
     <string name="learn_level_medium">Средний</string>
     <string name="learn_level_hard">Сложный</string>
-    <plurals name="learn_replay_notes">
-        <item quantity="one">Послушать %d ноту</item>
-        <item quantity="few">Послушать %d ноты</item>
-        <item quantity="many">Послушать %d нот</item>
-        <item quantity="other">Послушать %d ноты</item>
-    </plurals>
 </resources>

@@ -6,7 +6,11 @@ import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
-import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.foundation.layout.fillMaxHeight
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.Job
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -84,7 +88,6 @@ private const val LESSON_NOTE_MIN_MS = 360L      // note la plus brève dans une
 private const val LESSON_NOTE_MAX_MS = 950L      // note la plus longue (on n'attend pas une ronde entière)
 private const val LESSON_LIT_MS = 420L           // une note reste allumée au plus ce temps
 private const val LESSON_GOOD_MS = 1500L         // « Bravo ! » avant l'étape suivante
-private const val LESSON_OOPS_MS = 1300L         // « Oups ! » avant la nouvelle écoute
 private const val LESSON_STEP = 3                // notes ajoutées à chaque étape
 
 private const val EV_SUCCESS = 1
@@ -99,13 +102,16 @@ fun LearnLessonScreen(inst: LearnInstrument, song: LearnSong, onBack: () -> Unit
     var stepLen by remember { mutableIntStateOf(min(LESSON_STEP, n)) }
     var played by remember { mutableIntStateOf(0) }       // notes justes de l'essai en cours (ou jouées par l'appli)
     var run by remember { mutableIntStateOf(0) }
+    val scope = rememberCoroutineScope()
+    var previewJob by remember { mutableStateOf<Job?>(null) }
+    var previewNote by remember { mutableIntStateOf(-1) }   // note rejouée quand l'enfant touche un groupe de points
     val events = remember { Channel<Int>(Channel.CONFLATED) }
     // en arrière-plan, la leçon s'arrête ; au retour, l'appli rejoue l'étape en cours
     var active by remember { mutableStateOf(true) }
     val owner = LocalLifecycleOwner.current
     DisposableEffect(owner) {
         val obs = LifecycleEventObserver { _, e ->
-            if (e == Lifecycle.Event.ON_STOP) active = false
+            if (e == Lifecycle.Event.ON_STOP) { active = false; previewJob?.cancel() }
             if (e == Lifecycle.Event.ON_START) active = true
         }
         owner.lifecycle.addObserver(obs)
@@ -157,13 +163,17 @@ fun LearnLessonScreen(inst: LearnInstrument, song: LearnSong, onBack: () -> Unit
         if (!active || phase == LessonPhase.DONE) return@LaunchedEffect
         if (phase == LessonPhase.LOADING) LearnSound.prepare(context, inst)
         demoLit = emptySet()
+        var needDemo = true
         while (true) {
-            while (events.tryReceive().isSuccess) { /* vide les touches d'avant */ }
-            phase = LessonPhase.LISTEN
-            delay(LESSON_LEAD_MS)
-            demo(stepLen)
-            played = 0
-            phase = LessonPhase.TURN
+            if (needDemo) {
+                while (events.tryReceive().isSuccess) { /* vide les touches d'avant */ }
+                phase = LessonPhase.LISTEN
+                delay(LESSON_LEAD_MS)
+                demo(stepLen)
+                played = 0
+                phase = LessonPhase.TURN
+            }
+            needDemo = true
             when (events.receive()) {
                 EV_SUCCESS -> {
                     if (stepLen >= n) {
@@ -182,9 +192,10 @@ fun LearnLessonScreen(inst: LearnInstrument, song: LearnSong, onBack: () -> Unit
                     stepLen = min(stepLen + LESSON_STEP, n)
                 }
                 EV_MISTAKE -> {
+                    // pas de réécoute automatique : l'enfant choisit (tout réécouter, un groupe de 3, ou réessayer)
                     delay(260)
                     SoundEngine.playError()
-                    delay(LESSON_OOPS_MS)
+                    needDemo = false
                 }
                 else -> { /* réécouter : on rejoue la même étape */ }
             }
@@ -198,6 +209,8 @@ fun LearnLessonScreen(inst: LearnInstrument, song: LearnSong, onBack: () -> Unit
 
     /** Une touche de l'enfant ; vrai si elle compte (sinon l'instrument reste muet). */
     fun press(midi: Int): Boolean {
+        if (previewJob?.isActive == true) return false
+        if (phase == LessonPhase.OOPS) { phase = LessonPhase.TURN; played = 0 }   // il réessaie depuis la 1re note
         if (phase != LessonPhase.TURN) return false
         LearnSound.play(inst, midi)
         Haptics.tap(context)
@@ -208,6 +221,7 @@ fun LearnLessonScreen(inst: LearnInstrument, song: LearnSong, onBack: () -> Unit
                 events.trySend(EV_SUCCESS)
             }
         } else {
+            played = 0
             phase = LessonPhase.OOPS
             events.trySend(EV_MISTAKE)
         }
@@ -215,10 +229,39 @@ fun LearnLessonScreen(inst: LearnInstrument, song: LearnSong, onBack: () -> Unit
     }
 
     fun replay() {
-        if (phase != LessonPhase.TURN) return
+        if (phase != LessonPhase.TURN && phase != LessonPhase.OOPS) return
+        previewJob?.cancel()
         played = 0
         phase = LessonPhase.LISTEN
         events.trySend(EV_REPLAY)
+    }
+
+    /** L'enfant touche un groupe de 3 points déjà entendu : l'appli rejoue ces notes, son et lumière, sans rien effacer. */
+    fun previewGroup(g: Int) {
+        if (phase != LessonPhase.TURN && phase != LessonPhase.OOPS) return
+        val from = g * LESSON_STEP
+        if (from >= stepLen) return
+        val to = min(from + LESSON_STEP, n)
+        previewJob?.cancel()
+        previewJob = scope.launch {
+            var cur = -1
+            try {
+                for (i in from until to) {
+                    val gap = (song.noteMs(i) * 11 / 10).coerceIn(LESSON_NOTE_MIN_MS, LESSON_NOTE_MAX_MS)
+                    val lit = min(LESSON_LIT_MS, gap * 8 / 10)
+                    val m = song.notes[i]
+                    previewNote = i
+                    LearnSound.play(inst, m)
+                    showNote(m); cur = m
+                    delay(lit)
+                    hideNote(m); cur = -1
+                    delay(if (i < to - 1) gap - lit else 120L)
+                }
+            } finally {
+                if (cur >= 0) hideNote(cur)
+                previewNote = -1
+            }
+        }
     }
 
     fun restart() {
@@ -231,11 +274,8 @@ fun LearnLessonScreen(inst: LearnInstrument, song: LearnSong, onBack: () -> Unit
     Box(modifier = Modifier.fillMaxSize().clipToBounds()) {
         if (inst == LearnInstrument.XYLOPHONE) XyloBackdrop(xfx, real, Modifier.fillMaxSize())
         Column(modifier = Modifier.fillMaxSize()) {
-            // le bouton « Réécouter les N notes » apparaît sous la consigne dès que l'appli a joué la première série
-            var heard by remember { mutableStateOf(false) }
-            LaunchedEffect(phase) { if (phase == LessonPhase.TURN) heard = true }
             val status: @Composable (Modifier) -> Unit = { m ->
-                LessonStatus(phase, n, stepLen, played, m, onReplay = { replay() }, heard = heard, pill = !landscape)
+                LessonStatus(phase, n, stepLen, played, previewNote, m, onGroup = { previewGroup(it) }, onReplayAll = { replay() })
             }
             Row(
                 modifier = Modifier.fillMaxWidth().padding(end = 6.dp),
@@ -257,10 +297,10 @@ fun LearnLessonScreen(inst: LearnInstrument, song: LearnSong, onBack: () -> Unit
                 }
                 if (landscape) status(Modifier.weight(1f).padding(horizontal = 10.dp))
                 val replayLabel = stringResource(R.string.learn_replay)
-                if (landscape) GlassButton(
+                GlassButton(
                     modifier = Modifier
                         .padding(start = 4.dp)
-                        .alpha(if (phase == LessonPhase.TURN) 1f else 0.45f)
+                        .alpha(if (phase == LessonPhase.TURN || phase == LessonPhase.OOPS) 1f else 0.45f)
                         .semantics { contentDescription = replayLabel },
                     onClick = { replay() }
                 ) { ReplayIcon(InkColor.copy(alpha = 0.9f), Modifier.size(24.dp)) }
@@ -269,7 +309,7 @@ fun LearnLessonScreen(inst: LearnInstrument, song: LearnSong, onBack: () -> Unit
             if (pianoPortrait) {
                 // piano debout : la consigne occupe le haut, le clavier (≈ 62 %) est posé en bas, face à l'enfant
                 Box(modifier = Modifier.fillMaxWidth().weight(0.38f), contentAlignment = Alignment.Center) {
-                    LessonStatus(phase, n, stepLen, played, Modifier.fillMaxWidth().padding(horizontal = 18.dp), big = true, onReplay = { replay() }, heard = heard)
+                    LessonStatus(phase, n, stepLen, played, previewNote, Modifier.fillMaxWidth().padding(horizontal = 18.dp), big = true, onGroup = { previewGroup(it) }, onReplayAll = { replay() })
                 }
             } else if (!landscape) {
                 status(Modifier.fillMaxWidth().padding(horizontal = 14.dp).padding(bottom = 6.dp))
@@ -299,12 +339,13 @@ fun LearnLessonScreen(inst: LearnInstrument, song: LearnSong, onBack: () -> Unit
 /**
  * Où en est l'enfant : la consigne (Écoute… / À toi ! / Bravo ! / Oups !) et un point par note du morceau,
  * par groupes de 3. Les points de l'étape en cours sont blancs et se remplissent à chaque note juste (ou jouée
- * par l'appli) ; ceux des étapes suivantes restent pâles.
+ * par l'appli) ; ceux des étapes suivantes restent pâles. Chaque groupe déjà entendu est entouré et se touche :
+ * il rejoue ses notes (le point de la note jouée s'illumine). Après une erreur, un bouton « Tout réécouter ».
  */
 @Composable
 private fun LessonStatus(
-    phase: LessonPhase, n: Int, stepLen: Int, played: Int, modifier: Modifier, big: Boolean = false,
-    onReplay: (() -> Unit)? = null, heard: Boolean = false, pill: Boolean = true
+    phase: LessonPhase, n: Int, stepLen: Int, played: Int, previewNote: Int, modifier: Modifier, big: Boolean = false,
+    onGroup: (Int) -> Unit, onReplayAll: () -> Unit
 ) {
     val text = when (phase) {
         LessonPhase.LOADING, LessonPhase.LISTEN -> stringResource(R.string.learn_phase_listen)
@@ -320,42 +361,88 @@ private fun LessonStatus(
     }
     val pop = remember { Animatable(1f) }
     LaunchedEffect(phase) {
-        if (phase == LessonPhase.TURN || phase == LessonPhase.GOOD) {
+        if (phase == LessonPhase.TURN || phase == LessonPhase.GOOD || phase == LessonPhase.OOPS) {
             pop.snapTo(0.86f)
             pop.animateTo(1f, spring(dampingRatio = 0.45f, stiffness = 420f))
         }
     }
+    val canTap = phase == LessonPhase.TURN || phase == LessonPhase.OOPS
+    val tapGroups = if (canTap) (stepLen + LESSON_STEP - 1) / LESSON_STEP else 0
+    val maxCellDp = if (big) 24 else 16
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
         modifier = modifier.menuGlass(if (big) 22.dp else 16.dp).padding(horizontal = 12.dp, vertical = if (big) 14.dp else 6.dp)
     ) {
-        Text(
-            text = text, fontSize = if (big) 30.sp else 19.sp, lineHeight = if (big) 33.sp else 21.sp, fontWeight = FontWeight.ExtraBold, color = lerp(accent, InkColor, 0.25f),
-            maxLines = 1, textAlign = TextAlign.Center,
-            modifier = Modifier.graphicsLayer { scaleX = pop.value; scaleY = pop.value }
-        )
-        val filled = if (phase == LessonPhase.GOOD || phase == LessonPhase.DONE) stepLen else played
-        // toucher les points rejoue aussi les notes de l'étape (zone de toucher haute de 44 dp)
-        val canTapDots = onReplay != null && heard && phase == LessonPhase.TURN
-        Box(
-            contentAlignment = Alignment.Center,
-            modifier = Modifier
-                .fillMaxWidth()
-                .heightIn(min = if (onReplay != null) 40.dp else 0.dp)
-                .clip(RoundedCornerShape(12.dp))
-                .clickable(enabled = canTapDots) { onReplay?.invoke() }
+        // ligne de consigne de hauteur fixe : le bouton « Tout réécouter » s'y glisse après une erreur, sans rien décaler
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.Center,
+            modifier = Modifier.fillMaxWidth().height(if (big) 48.dp else 36.dp)
         ) {
-        Canvas(Modifier.padding(top = if (big) 10.dp else 5.dp).fillMaxWidth().height(if (big) 18.dp else 12.dp)) {
-            val groups = (n + LESSON_STEP - 1) / LESSON_STEP
-            val units = n + (groups - 1) * 0.7f        // un petit écart entre les groupes de 3
-            val cell = min(size.width / units, (if (big) 24 else 16).dp.toPx())
-            val r = min(cell * 0.36f, size.height / 2f)
-            val total = cell * units
-            var x = (size.width - total) / 2f + cell / 2f
+            Text(
+                text = text, fontSize = if (big) 30.sp else 19.sp, lineHeight = if (big) 33.sp else 21.sp, fontWeight = FontWeight.ExtraBold, color = lerp(accent, InkColor, 0.25f),
+                maxLines = 1, textAlign = TextAlign.Center,
+                modifier = Modifier.graphicsLayer { scaleX = pop.value; scaleY = pop.value }
+            )
+            if (phase == LessonPhase.OOPS) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    modifier = Modifier
+                        .padding(start = 12.dp)
+                        .clip(RoundedCornerShape(50))
+                        .background(Color(0xFFF08C1A))
+                        .clickable { onReplayAll() }
+                        .fillMaxHeight()
+                        .padding(horizontal = 14.dp)
+                ) {
+                    ReplayIcon(Color.White, Modifier.size(if (big) 24.dp else 19.dp))
+                    Text(
+                        text = stringResource(R.string.learn_replay_all), color = Color.White, fontWeight = FontWeight.ExtraBold,
+                        fontSize = if (big) 19.sp else 15.sp, maxLines = 1, modifier = Modifier.padding(start = 7.dp)
+                    )
+                }
+            }
+        }
+        val filled = if (phase == LessonPhase.GOOD || phase == LessonPhase.DONE) stepLen else played
+        val previewGroupIdx = if (previewNote >= 0) previewNote / LESSON_STEP else -1
+        Canvas(
+            Modifier
+                .fillMaxWidth()
+                .height(if (big) 46.dp else 34.dp)
+                .pointerInput(tapGroups, n) {
+                    if (tapGroups == 0) return@pointerInput
+                    detectTapGestures { pos ->
+                        val g = dotGeo(size.width.toFloat(), n, maxCellDp.dp.toPx())
+                        for (k in 0 until tapGroups) {
+                            val (l, r) = g.groupSpan(k, n)
+                            val pad = g.cell * 0.35f
+                            if (pos.x >= l - pad && pos.x <= r + pad) { onGroup(k); break }
+                        }
+                    }
+                }
+        ) {
+            val g = dotGeo(size.width, n, maxCellDp.dp.toPx())
+            val r = min(g.cell * 0.36f, 9.dp.toPx())
+            val cy = size.height / 2f
+            // les groupes déjà entendus : une pastille encadrée, plus vive quand elle rejoue
+            for (k in 0 until tapGroups) {
+                val (l, rr) = g.groupSpan(k, n)
+                val on = k == previewGroupIdx
+                val h = r * 2f + g.cell * 0.5f
+                val tl = Offset(l, cy - h / 2f)
+                val sz = Size(rr - l, h)
+                if (on) drawRoundRect(accent.copy(alpha = 0.22f), tl - Offset(3.dp.toPx(), 3.dp.toPx()), Size(sz.width + 6.dp.toPx(), sz.height + 6.dp.toPx()), CornerRadius(h))
+                drawRoundRect(accent.copy(alpha = if (on) 0.30f else 0.13f), tl, sz, CornerRadius(h / 2f))
+                drawRoundRect(accent.copy(alpha = if (on) 0.95f else 0.55f), tl, sz, CornerRadius(h / 2f), style = Stroke((if (on) 2f else 1.3f).dp.toPx()))
+            }
             for (i in 0 until n) {
-                if (i > 0 && i % LESSON_STEP == 0) x += cell * 0.7f
-                val c = Offset(x, size.height / 2f)
+                val c = Offset(g.x(i), cy)
                 when {
+                    i == previewNote -> {
+                        drawCircle(Color(0xFFFFE27A).copy(alpha = 0.55f), r * 2.0f, c)
+                        drawCircle(Color(0xFFFFD84D), r * 1.25f, c)
+                        drawCircle(accent, r * 1.25f, c, style = Stroke(1.6.dp.toPx()))
+                    }
                     i < filled -> drawCircle(accent, r, c)
                     i < stepLen -> {
                         drawCircle(Color.White, r, c)
@@ -363,34 +450,28 @@ private fun LessonStatus(
                     }
                     else -> drawCircle(InkColor.copy(alpha = 0.18f), r * 0.72f, c)
                 }
-                x += cell
-            }
-        }
-        }
-        if (onReplay != null && pill) {
-            // gros bouton bien visible : réécouter les notes de l'étape autant de fois qu'on veut (actif quand c'est à l'enfant)
-            val can = phase == LessonPhase.TURN
-            val label = pluralStringResource(R.plurals.learn_replay_notes, stepLen, stepLen)
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                modifier = Modifier
-                    .padding(top = if (big) 14.dp else 8.dp)
-                    .alpha(if (!heard) 0f else if (can) 1f else 0.4f)
-                    .clip(RoundedCornerShape(50))
-                    .background(Color(0xFF6C7BD9))
-                    .clickable(enabled = heard && can) { onReplay() }
-                    .heightIn(min = 44.dp)
-                    .padding(horizontal = 16.dp, vertical = 6.dp)
-            ) {
-                ReplayIcon(Color.White, Modifier.size(if (big) 26.dp else 22.dp))
-                Text(
-                    text = label, color = Color.White, fontWeight = FontWeight.ExtraBold,
-                    fontSize = if (big) 19.sp else 17.sp, maxLines = 1,
-                    modifier = Modifier.padding(start = 8.dp)
-                )
             }
         }
     }
+}
+
+/** Position des points : un petit écart entre les groupes de 3 ; le tout centré. */
+private class DotGeo(val cell: Float, val start: Float) {
+    fun x(i: Int): Float = start + i * cell + (i / LESSON_STEP) * cell * 0.7f
+    /** Bords gauche/droit de la pastille du groupe [k]. */
+    fun groupSpan(k: Int, n: Int): Pair<Float, Float> {
+        val a = k * LESSON_STEP
+        val b = min(a + LESSON_STEP, n) - 1
+        val ext = cell * 0.62f
+        return Pair(x(a) - ext, x(b) + ext)
+    }
+}
+
+private fun dotGeo(width: Float, n: Int, maxCell: Float): DotGeo {
+    val groups = (n + LESSON_STEP - 1) / LESSON_STEP
+    val units = n + (groups - 1) * 0.7f
+    val cell = min(width / units, maxCell)
+    return DotGeo(cell, (width - cell * units) / 2f + cell / 2f)
 }
 
 /** Le xylophone de la leçon : mêmes lames et mêmes effets que l'écran libre, une note par toucher (pas de glissando). */

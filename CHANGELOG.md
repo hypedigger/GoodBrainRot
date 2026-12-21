@@ -1,5 +1,9 @@
 # Nouveautés — GoodBrainRot
 
+## 4.82 — 2026-12-21
+- **Leçons de musique — groupes de 3 notes à toucher.** Le gros bouton bleu disparaît. Chaque groupe de 3 points déjà joué par la démonstration est entouré et se touche : il rejoue ses 3 notes exactement comme la démonstration (son, lame du xylophone ou touche du piano qui s'allume, point qui s'illumine), sans effacer ce que l'enfant a déjà joué juste. La flèche ↻ en haut rejoue toute l'étape.
+- **Après une erreur, l'enfant choisit** : plus de réécoute automatique. « Oups ! » s'affiche avec un bouton « Tout réécouter » sur la même ligne (rien ne bouge à l'écran) ; on peut aussi toucher seulement le groupe qui intéresse, ou réessayer tout de suite depuis la première note de l'étape.
+
 ## 4.81 — 2026-12-21
 - **Vroum — nouveaux sons des menus** (choisis sur le site Studio) : démarrage « néon » sur l'écran-titre, et la palette « garage » pour tout le reste — cliquet à chaque carte ou véhicule qui défile, interrupteur pour les options (1/2 joueurs, difficulté, miroir, turbo), validation pour lancer une course ou acheter, son de retour sur tous les boutons retour, et un petit son « refusé » sur les cartes verrouillées, flèches au bout et boutons inactifs. Les sons de la course ne changent pas.
 - **Jardinier Zen — vrais sons de l'Épée de feu** : allumage façon torche magique quand on la prend en main (atelier et début de partie), élan enflammé, et coupe de lame ardente qui varie un peu à chaque coup.
