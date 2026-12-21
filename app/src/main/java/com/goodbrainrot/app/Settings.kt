@@ -127,9 +127,9 @@ object Settings {
     val vroumLook = mutableStateOf<Map<String, String>>(emptyMap())      // "paint_<bolide>" -> peinture, "trail" -> traînée
     val vroumMissions = mutableStateOf<Set<String>>(emptySet())          // missions réussies : "<circuit>_<n>"
     val vroumStickers = mutableStateOf<Set<String>>(emptySet())          // album : "c_<circuit>", "t_<coupe>", "s_<image>"
-    val gardenManualTier = mutableIntStateOf(0)      // 0..5 = dernier palier acheté (0 = coupe-ongles)
+    val gardenManualTier = mutableIntStateOf(0)      // 0..6 = dernier palier acheté (0 = coupe-ongles, 6 = Épée de feu)
     val gardenElectricTier = mutableIntStateOf(-1)   // -1 = filière pas encore ouverte
-    val gardenActiveTool = mutableIntStateOf(0)      // 0..5 manuel, 10..15 électrique
+    val gardenActiveTool = mutableIntStateOf(0)      // 0..6 manuel, 10..15 électrique
     val gardenStreak = mutableIntStateOf(0)
     val gardenLastDay = mutableStateOf("")           // yyyy-MM-dd de la dernière partie
     val gardenDailyBonusDay = mutableStateOf("")     // jour où le bonus x2 a déjà été pris

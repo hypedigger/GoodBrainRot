@@ -1,5 +1,8 @@
 # Nouveautés — GoodBrainRot
 
+## 4.78 — 2026-12-21
+- **Jardinier Zen — l'Épée de feu.** Nouvel outil légendaire, le 7e des outils à main (2 500 pièces, après la hache du titan) : carte « LÉGENDAIRE » animée de flammes dans l'atelier, gerbe de feu à l'achat et en main. En Rush, le jardinier la tient en 3D, lame en flammes qui crache des braises ; chaque coup laisse une traînée de feu qui tranche encore un court instant. En Tranche, les moitiés coupées gardent des bords rougeoyants ; en Topiaire, de petites flammèches à chaque coupe. Rien ne brûle et pas de fumée. Sons provisoires (sabre et sifflement) en attendant les sons dédiés.
+
 ## 4.77 — 2026-12-21
 - **Vroum — la route reste lisible.** Les messages de course (TAKEDOWN, ASPIRATION, REBOND, figures, TURBO, annonces, GO) ne s'affichent plus sur la route : ils passent dans une bande dans le ciel, sous les compteurs, en petites pastilles (deux au plus, courtes, fusionnées quand elles se répètent). Quand un danger approche, elles pâlissent, et aucune ne passe devant un danger.
 - **Vroum — dangers signalés.** Une balise rouge « ! » flotte au-dessus des véhicules dangereux, trous, troncs et flaques sur sa voie ou la voisine, et le halo rouge sous les véhicules ressort mieux. Le flash des bombes ne blanchit plus tout l'écran et les traits de vitesse du boost évitent la route.

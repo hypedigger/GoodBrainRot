@@ -37,8 +37,8 @@ internal object RushTools {
     const val H_FIX = 0; const val H_A = 1; const val H_B = 2
     const val MV_NONE = 0; const val MV_CHAIN_TOP = 1; const val MV_CHAIN_BOT = 2; const val MV_RECIP_X = 3; const val MV_RECIP_Y = 4
 
-    /** Rang du modèle d'un outil (id 0..5 = à main, 10..15 = à moteur). */
-    fun index(id: Int): Int = if (id >= 10) (id - 4).coerceIn(6, 11) else id.coerceIn(0, 5)
+    /** Rang du modèle d'un outil (id 0..5 = à main, 6 = Épée de feu, 10..15 = à moteur). */
+    fun index(id: Int): Int = when { id >= 10 -> (id - 4).coerceIn(6, 11); id == SWORD_ID -> 12; else -> id.coerceIn(0, 5) }
 
     // couleurs
     private val STEEL = floatArrayOf(0.80f, 0.84f, 0.90f)
@@ -49,7 +49,7 @@ internal object RushTools {
     fun build(): Array<ToolModel> {
         val t = TB()
         return arrayOf(clipper(t), kitchen(t), pruner(t, false), hedgeShears(t), sharkShears(t), titanAxe(t),
-            trimmer(t), pruner(t, true), hedgeTrimmer(t), saber(t), chainsaw(t, false), chainsaw(t, true))
+            trimmer(t), pruner(t, true), hedgeTrimmer(t), saber(t), chainsaw(t, false), chainsaw(t, true), flameSword(t))
     }
 
     /** Constructeur : un [MB] partagé, les pièces s'empilent jusqu'à [model]. */
@@ -400,6 +400,54 @@ internal object RushTools {
             strip(zx, zb, 0.0025f, 0.0115f, 0.2f)
         }
         return t.model(0f, 0f, 0f, hx + 0.06f, glow = floatArrayOf(0.35f, 0.70f, 1.0f), gx0 = hx, gx1 = hx, gy = 0f, gs = 0.13f)
+    }
+
+    /**
+     * Épée de feu : large lame d'acier aux tranchants chauffés à blanc (orange lumineux), gouttière centrale, garde dorée
+     * aux pointes en flammes recourbées vers la lame, poignée de cuir rouge sombre lacée, pommeau doré à gemme de braise.
+     * Les flammes elles-mêmes sont des cartes additives posées à chaque image (RushScene.swordFire).
+     */
+    private fun flameSword(t: TB): ToolModel {
+        val top = floatArrayOf(0.100f, 0.036f, 0.25f, 0.034f, 0.45f, 0.031f, 0.58f, 0.025f, 0.640f, 0.012f, 0.668f, 0.0f)
+        val bot = FloatArray(top.size) { i -> if (i % 2 == 0) top[i] else -top[i] }
+        // lame : acier clair au milieu, plus sombre vers les tranchants (qui sont recouverts par la bande lumineuse)
+        t.part(M_STEEL) {
+            // gouttière : le milieu de la lame un peu plus sombre (dans la couleur : pas de seconde surface qui scintillerait)
+            strip(top, bot, 0.0075f, puff = 0.55f) { x, y, _ ->
+                val fuller = (1f - sstep(0.004f, 0.008f, abs(y))) * sstep(0.11f, 0.14f, x) * (1f - sstep(0.50f, 0.56f, x))
+                c(STEEL, 0.96f - 0.26f * sstep(0.006f, 0.034f, abs(y)) - 0.22f * fuller)
+            }
+        }
+        // tranchants chauffés : bande orange lumineuse le long des deux bords, jusqu'à la pointe
+        t.part(M_GLOW) {
+            col(1.30f, 0.44f, 0.08f)
+            for (sg in -1..1 step 2) {
+                val s = sg.toFloat()
+                val o = FloatArray(top.size) { i -> if (i % 2 == 0) top[i] else top[i] * s }
+                val inn = FloatArray(top.size) { i -> if (i % 2 == 0) top[i] else (top[i] - 0.0055f).coerceAtLeast(0f) * s }
+                strip(if (sg > 0) o else inn, if (sg > 0) inn else o, 0.0082f, puff = 0.25f)
+            }
+        }
+        // garde dorée : barre verticale dont les bouts se recourbent vers la lame comme des flammes
+        t.part(M_STEEL) {
+            c(GOLD, 1.0f)
+            strip(floatArrayOf(0.134f, -0.118f, 0.109f, -0.080f, 0.104f, -0.030f, 0.104f, 0.030f, 0.109f, 0.080f, 0.134f, 0.118f),
+                floatArrayOf(0.122f, -0.124f, 0.089f, -0.086f, 0.078f, -0.030f, 0.078f, 0.030f, 0.089f, 0.086f, 0.122f, 0.124f), 0.016f, puff = 0.6f)
+            c(GOLD, 1.08f); ball(-0.118f, 0f, 0f, 0.026f)
+            c(GOLD, 0.95f); rod(-0.100f, 0f, -0.086f, 0f, 0.023f, caps = false); rod(0.060f, 0f, 0.076f, 0f, 0.023f, caps = false)
+        }
+        // poignée : cuir rouge sombre lacé
+        t.part(M_MATTE) {
+            rod(-0.088f, 0f, 0.064f, 0f, 0.0195f, 0.0195f, caps = false) { s -> val k = 0.78f + 0.28f * abs(sin(s * 30f)); col(0.52f * k, 0.13f * k, 0.09f * k) }
+        }
+        // gemmes de braise : au centre de la garde et au bout du pommeau
+        t.part(M_GLOW) {
+            col(1.45f, 0.42f, 0.10f)
+            disc(0.093f, 0f, 0.012f, 0.004f, 0.0165f, 14)
+            disc(0.093f, 0f, 0.012f, 0.004f, -0.0165f, 14)
+            ball(-0.139f, 0f, 0f, 0.011f)
+        }
+        return t.model(0f, 0f, 0f, 0.668f, glow = floatArrayOf(1.0f, 0.36f, 0.06f), gx0 = 0.17f, gx1 = 0.62f, gy = 0f, gs = 0.13f)
     }
 
     // ------------------------------------------------------------------------------------------------ outils à moteur

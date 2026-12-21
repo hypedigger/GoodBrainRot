@@ -635,6 +635,7 @@ internal class TopiaryScene(g: GardenGame) : ZenScene(g, "TopiaryScene") {
         val wx = o4[0]; val wy = o4[1]; val wz = o4[2]
         fx.impact(wx, wy, wz, 1f, 0.92f, 0.62f, 0.20f)
         repeat(3) { fx.chip(wx, wy, wz, 0.90f, 0.74f, 0.50f, 0.035f) }
+        if (g.tool.id == SWORD_ID) fx.fireCut(wx, wy, wz + 0.05f, 0.6f)   // Épée de feu : petites flammèches et braises
         toWorld(mR, cut.x + s.dx * rem * 0.6f, cut.y + s.dy * rem * 0.6f, cut.z + s.dz * rem * 0.6f)
         repeat(5) { val k = 0.85f + Random.nextFloat() * 0.3f
             fx.leaf(o4[0], o4[1], o4[2], 1.02f * k, (0.52f + Random.nextFloat() * 0.2f) * k, 0.18f * k, ZenFx.T_LEAF, 0.075f, 0.8f) }
@@ -698,6 +699,12 @@ internal class TopiaryScene(g: GardenGame) : ZenScene(g, "TopiaryScene") {
             if (i % 2 == 0) fx.leaf(o4[0], o4[1], o4[2], 1.06f, 0.72f + Random.nextFloat() * 0.2f, 0.86f, ZenFx.T_PETAL, 0.07f, 1.2f)
             else fx.twinkle(o4[0], o4[1], o4[2], 1f, 0.8f, 0.9f, 0.18f, 0.4f + Random.nextFloat() * 0.5f)
         }
+    }
+
+    /** Épée de feu : première coupe d'un geste — gerbe de flammes. */
+    fun onFlare(w: Vec3) {
+        fx.fireBurst(w.x, w.y, w.z + 0.1f, 0.65f)
+        fx.flashScreen(0.12f, 1f, 0.66f, 0.3f)
     }
 
     fun onTchak(w: Vec3) {

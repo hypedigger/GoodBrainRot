@@ -102,6 +102,8 @@ internal class RushScene(g: GardenGame) : ZenScene(g, "RushScene") {
         var life = 0f; var age = 0f; var cut = 0f; var wilt = false; var whole = false
         var dx = 0f; var dy = 0f; var dz = 0f; var vx = 0f; var vy = 0f; var vz = 0f
         var spin = 0f; var spinV = 0f; var spin2 = 0f; var spin2V = 0f; var pivX = 0f; var pivY = 0f; var landed = false
+        /** Épée de feu : la face de coupe rougeoie encore (1 -> 0). */
+        var hot = 0f
     }
     private val cur = Snap()
     private val pieces = Array(MAXPC) { Snap() }; private var pcNext = 0
@@ -133,7 +135,7 @@ internal class RushScene(g: GardenGame) : ZenScene(g, "RushScene") {
         s.fk = ratio / RushAssets.STEM_RHO[s.cls]
         s.side = if (b.bendSign < 0f) 1 else 0
         s.len = s.finalLen * s.grow
-        s.wilt = false; s.whole = false
+        s.wilt = false; s.whole = false; s.hot = 0f
     }
     private fun frameM(m: FloatArray, f: FloatArray, ox: Float, oy: Float, oz: Float) {
         m[0] = f[0]; m[1] = f[1]; m[2] = f[2]; m[3] = 0f; m[4] = f[3]; m[5] = f[4]; m[6] = f[5]; m[7] = 0f
@@ -245,6 +247,15 @@ internal class RushScene(g: GardenGame) : ZenScene(g, "RushScene") {
             if (gold) gardener.joy()
             toolSparks()
         }
+        // Épée de feu : flammèches et braises au point de coupe, les deux faces de coupe rougeoient
+        if (heldId == SWORD_ID) { fx.fireCut(kx, ky, kz + 0.1f, if (b.big) 1.3f else 1f); p.hot = 1f; st.hot = 1f }
+    }
+
+    /** Épée de feu : première coupe d'un geste — gerbe de flammes et lueur chaude. */
+    fun onFlare(w: Vec3) {
+        if (!ready) return
+        fx.fireBurst(w.x, w.y, w.z + 0.15f, 1f)
+        fx.flashScreen(0.14f, 1f, 0.62f, 0.25f)
     }
 
     /** Pousse trop longue : elle fane et tombe (raté). */
@@ -477,6 +488,10 @@ internal class RushScene(g: GardenGame) : ZenScene(g, "RushScene") {
             val p = pieces[i]
             if (p.life <= 0f) continue
             p.life -= dt; p.age += dt
+            if (p.hot > 0f) {
+                p.hot = max(0f, p.hot - dt * 0.8f)
+                if (rnd() < p.hot * dt * 22f) { hotPoint(p); fx.ember(tv1[0], tv1[1], tv1[2], 0.04f, 0.5f, 0.8f) }
+            }
             if (!p.landed) {
                 p.vy -= 9.5f * dt; p.dx += p.vx * dt; p.dy += p.vy * dt; p.dz += p.vz * dt
                 p.spin += p.spinV * dt; p.spin2 += p.spin2V * dt
@@ -489,7 +504,8 @@ internal class RushScene(g: GardenGame) : ZenScene(g, "RushScene") {
                 }
             }
         }
-        for (i in 0 until MAXST) { val s = stumps[i]; if (s.life > 0f) { s.life -= dt; s.age += dt } }
+        for (i in 0 until MAXST) { val s = stumps[i]; if (s.life > 0f) { s.life -= dt; s.age += dt; if (s.hot > 0f) s.hot = max(0f, s.hot - dt * 1.5f) } }
+        swordEmbers(dt)
         // abeilles : elles jaillissent du nid puis foncent tourner autour du chapeau du jardinier
         val hx = gdX; val hy = GH * 0.80f + gardener.jumpY * GH; val hz = GZ
         for (i in 0 until MAXBEE) {
@@ -688,8 +704,9 @@ internal class RushScene(g: GardenGame) : ZenScene(g, "RushScene") {
         Matrix.setIdentityM(mA, 0); Matrix.translateM(mA, 0, sg * RushAssets.stemX(t) * s.len * s.fk, y, RushAssets.stemZ(t) * s.len * s.fk)
         Matrix.rotateM(mA, 0, -atanDeg(sg * RushAssets.stemSlope(t) * s.fk), 0f, 0f, 1f)
         val woody = s.kind == S_BIG || s.kind == S_NEST
-        if (woody) litSet(u, model, mA, rad, 1f, rad, 1f, 1f, 1.05f, 0.90f, 0.62f, 1f, 20f, 0.1f, 0.5f, 0.2f, 0f, 0.15f, 1f)
-        else litSet(u, model, mA, rad, 1f, rad, 1f, 1f, 0.92f, 1.05f, 0.62f, 1f, 20f, 0.1f, 0.5f, 0.2f, 0f, 0.15f, 1f)
+        val h = s.hot * s.hot   // Épée de feu : la coupe rougeoie comme une braise, puis refroidit
+        if (woody) litSet(u, model, mA, rad, 1f, rad, 1f, 1f, mixf(1.05f, 1.9f, h), mixf(0.90f, 0.62f, h), mixf(0.62f, 0.16f, h), 1f, 20f, 0.1f, 0.5f, 0.2f, 0f, 0.15f + 0.85f * h, 1f)
+        else litSet(u, model, mA, rad, 1f, rad, 1f, 1f, mixf(0.92f, 1.9f, h), mixf(1.05f, 0.66f, h), mixf(0.62f, 0.16f, h), 1f, 20f, 0.1f, 0.5f, 0.2f, 0f, 0.15f + 0.85f * h, 1f)
         ra.capDisc.bind(gen); ra.capDisc.draw()
     }
 
@@ -1108,7 +1125,8 @@ internal class RushScene(g: GardenGame) : ZenScene(g, "RushScene") {
         // dents : la chaîne file (vite si le moteur tourne), les lames de taille-haie / tondeuse vont et viennent
         val chain = if (tm.step > 0f) ((t * (if (motor) 2.6f else 0.12f)) % tm.step) else 0f
         val recip = if (motor) sin(t * 70f) * tm.step * 0.5f else 0f
-        val pulse = if (id == 13 || id == 15) 0.92f + 0.08f * sin(t * 31f) + 0.04f * sin(t * 57f) + (if (motor) 0.10f else 0f) else 1f
+        val pulse = if (id == 13 || id == 15) 0.92f + 0.08f * sin(t * 31f) + 0.04f * sin(t * 57f) + (if (motor) 0.10f else 0f)
+            else if (id == SWORD_ID) 0.90f + 0.10f * sin(t * 23f) + 0.06f * sin(t * 61f) else 1f
         for (p in tm.parts) {
             System.arraycopy(mS, 0, mA, 0, 16)
             if (p.half != RushTools.H_FIX && tm.openDeg > 0f) {
@@ -1151,8 +1169,70 @@ internal class RushScene(g: GardenGame) : ZenScene(g, "RushScene") {
             val f = if (n == 1) 0f else k / (n - 1f)
             toolPoint(mixf(tm.glowX0, tm.glowX1, f), tm.glowY)
             val pul = 0.85f + 0.15f * sin(time * 23f + k * 1.7f)
-            fx.glow(cam, tv1[0], tv1[1], tv1[2], s * (0.9f + 0.2f * pul), c[0], c[1], c[2], (if (n == 1) 0.30f else 0.42f) * pul)
+            fx.glow(cam, tv1[0], tv1[1], tv1[2], s * (0.9f + 0.2f * pul), c[0], c[1], c[2], (if (n == 1) 0.30f else if (heldId == SWORD_ID) 0.20f else 0.42f) * pul)
         }
+        if (heldId == SWORD_ID) swordFire(time)
+    }
+
+    // ---------------------------------------------------------------- Épée de feu : flammes de la lame, braises
+    private var swX = 0f; private var swY = 0f; private var swZ = 0f; private var swVx = 0f; private var swVy = 0f; private var swInit = false
+    private var emberAcc = 0f
+
+    /**
+     * Flammes de la lame (cartes additives face caméra, posées à chaque image) : huit langues orange le long de la lame,
+     * chacune avec un cœur jaune pâle, qui vacillent et se couchent à l'opposé de l'élan. ~16 cartes : coût négligeable.
+     */
+    private fun swordFire(time: Float) {
+        val spd = sqrt(swVx * swVx + swVy * swVy)
+        val lean = (spd * 0.10f).coerceAtMost(1.6f)
+        for (k in 0 until 10) {
+            val f = k / 9f
+            // une flamme sur deux de chaque côté de la lame, qui lèche vers l'extérieur
+            val side = if (k % 2 == 0) 1f else -1f
+            toolPoint(mixf(0.16f, 0.64f, f), side * 0.040f)
+            val h0 = SN.hash(k, 7, 3)
+            val taper = sin((0.12f + 0.80f * f) * PI.toFloat())                       // plus petites au talon et à la pointe
+            val flick = 0.74f + 0.18f * sin(time * (17f + 8f * h0) + k * 2.1f) + 0.08f * sin(time * 43f + k)
+            val h = GH * (0.13f + 0.09f * h0) * (0.50f + 0.50f * taper) * flick * (1f + 0.35f * lean)
+            var ax = -swVx / max(spd, 1e-3f) * lean; var ay = 1f - (if (swVy > 0f) swVy / max(spd, 1e-3f) * lean * 0.5f else 0f); val az = 0f
+            val al = sqrt(ax * ax + ay * ay).coerceAtLeast(1e-3f); ax /= al; ay /= al
+            FireFx.flame(fx.soft, tv1[0], tv1[1] - h * 0.08f, tv1[2] + 0.04f, ax, ay, az, h, h * 0.42f, cam[0], cam[1], cam[2], 1f, 0.36f, 0.05f, 1f)
+            FireFx.flame(fx.soft, tv1[0], tv1[1] - h * 0.05f, tv1[2] + 0.05f, ax, ay, az, h * 0.55f, h * 0.22f, cam[0], cam[1], cam[2], 1f, 0.80f, 0.40f, 0.60f)
+        }
+        // lueur chaude sur la main et la garde
+        toolPoint(0.10f, 0f)
+        fx.glow(cam, tv1[0], tv1[1], tv1[2], 0.20f * GH, 1f, 0.55f, 0.18f, 0.22f + 0.05f * sin(time * 17f))
+    }
+
+    /** Braises qui s'échappent de la lame (beaucoup plus pendant un élan, et elles traînent derrière). Thread GL, après rendu. */
+    private fun swordEmbers(dt: Float) {
+        if (heldId != SWORD_ID || !toolSeen || g.resultOn || dt <= 0f) { swInit = false; return }
+        val tm = ra.tools[RushTools.index(SWORD_ID)]
+        toolPoint(tm.len * 0.9f, 0f)
+        if (swInit) {
+            val k = (dt * 14f).coerceAtMost(1f)
+            swVx += ((tv1[0] - swX) / dt - swVx) * k; swVy += ((tv1[1] - swY) / dt - swVy) * k
+        } else { swVx = 0f; swVy = 0f; swInit = true }
+        swX = tv1[0]; swY = tv1[1]; swZ = tv1[2]
+        val spd = sqrt(swVx * swVx + swVy * swVy)
+        emberAcc += dt * (9f + 55f * (spd / 5f).coerceAtMost(1f))
+        while (emberAcc >= 1f) {
+            emberAcc -= 1f
+            toolPoint(mixf(0.18f, 0.64f, rnd()), (rnd() - 0.5f) * 0.05f)
+            val w = rnd()
+            fx.emit(ZenFx.PK_ADD, ZenFx.T_DISC, tv1[0], tv1[1], tv1[2] + 0.03f,
+                -swVx * 0.25f + (rnd() - 0.5f) * 0.5f, -swVy * 0.25f + 0.5f + rnd() * 0.9f, (rnd() - 0.3f) * 0.4f,
+                0.45f + rnd() * 0.55f, 0.030f + rnd() * 0.025f, 0.006f, 1f, 0.42f + 0.40f * w, 0.06f + 0.22f * w, 1f, -1.2f, 1.6f, ZenFx.F_FLUTTER)
+        }
+    }
+
+    /** Point de la face de coupe d'un morceau (monde) -> [tv1]. */
+    private fun hotPoint(p: Snap) {
+        pieceModel(p, mP)
+        val t = (p.cut / max(0.01f, p.len)).coerceIn(0f, 1f)
+        val sg = if (p.side == 1) 1f else -1f
+        tv0[0] = sg * RushAssets.stemX(t) * p.len * p.fk; tv0[1] = p.cut; tv0[2] = RushAssets.stemZ(t) * p.len * p.fk; tv0[3] = 1f
+        Matrix.multiplyMV(tv1, 0, mP, 0, tv0, 0)
     }
 
     /** Étincelles au bout de l'outil à chaque coupe (outils à moteur). */

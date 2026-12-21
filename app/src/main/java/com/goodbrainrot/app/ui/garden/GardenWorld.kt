@@ -30,6 +30,9 @@ internal val TOOLS: List<GTool> = listOf(
     GTool(3, false, 3, R.string.gz_t_m3, 320,  0.060f, 0.18f,  0.3f, 0.7f, 0.35f),
     GTool(4, false, 4, R.string.gz_t_m4, 600,  0.082f, 0.45f,  0.35f, 0.55f, 0.85f),
     GTool(5, false, 5, R.string.gz_t_m5, 1000, 0.110f, 9f,     0.6f, 0.45f, 0.3f),
+    // ÉPÉE DE FEU (légendaire, sommet de la filière manuelle) : coupe tout net, et sa traînée de flammes reste brûlante
+    // un instant — ce qui la traverse (Rush, Tranche) est tranché aussi (voir [GardenGame.flameLinger]).
+    GTool(6, false, 6, R.string.gz_t_m6, 2500, 0.125f, 9f,     1.0f, 0.45f, 0.12f),
     GTool(10, true, 0, R.string.gz_t_e0, 120,  0.038f, 0.07f,  0.25f, 0.25f, 0.3f),
     GTool(11, true, 1, R.string.gz_t_e1, 220,  0.046f, 0.12f,  0.2f, 0.6f, 0.3f),
     GTool(12, true, 2, R.string.gz_t_e2, 400,  0.062f, 0.25f,  0.95f, 0.6f, 0.1f),
@@ -38,6 +41,13 @@ internal val TOOLS: List<GTool> = listOf(
     GTool(15, true, 5, R.string.gz_t_e5, 1800, 0.170f, 9f,     0.4f, 1f, 0.35f),
 )
 internal fun toolById(id: Int): GTool = TOOLS.firstOrNull { it.id == id } ?: TOOLS[0]
+/** Identifiant de l'Épée de feu (filière manuelle, palier 7). */
+internal const val SWORD_ID = 6
+/** Nombre de paliers de chaque filière (la manuelle a l'Épée de feu en plus). */
+internal fun trackSize(electric: Boolean): Int = TOOLS.count { it.electric == electric }
+private const val FLAME_N = 48
+/** Durée (s) pendant laquelle la traînée de l'Épée de feu continue de trancher ce qui la traverse. */
+internal const val FLAME_LINGER = 0.34f
 
 internal class Branch(val a: Vec3, var b: Vec3, val r: Float, val leafKind: Int, val parent: Branch?) {
     var alive = true
@@ -127,8 +137,11 @@ internal class GardenGame(val mode: GMode, val tool: GTool, val seedDay: Int, va
     @Volatile var laser = 0f
     @Volatile var laserX0 = 0f; @Volatile var laserY0 = 0f; @Volatile var laserX1 = 0f; @Volatile var laserY1 = 0f
     private var nukeCd = 0f
+    // ÉPÉE DE FEU : derniers segments de la traînée (écran : x0, y0, x1, y1, âge) ; ils restent brûlants FLAME_LINGER s
+    private val flameSeg = FloatArray(FLAME_N * 5).also { for (k in 0 until FLAME_N) it[k * 5 + 4] = 99f }
+    private var flameHead = 0
     private var lastCutW: Vec3? = null
-    private var strokeId = 0; private var strokeHits = 0; private var strokeLen = 0f; private var strokeTchak = false
+    private var strokeId = 0; private var strokeHits = 0; private var strokeLen = 0f; private var strokeTchak = false; private var strokeFlare = false
     private var strokeComboShown = 0; private var comboText: GText? = null
     var turntable = 0f
     var manualRotT = -10f            // dernier moment où le joueur a tourné la plante au doigt
@@ -419,6 +432,7 @@ internal class GardenGame(val mode: GMode, val tool: GTool, val seedDay: Int, va
         if (flash > 0f) flash = max(0f, flash - dt0 * 3f)
         if (laser > 0f) laser = max(0f, laser - dt0 * 1.8f)
         if (nukeCd > 0f) nukeCd -= dt0
+        if (tool.id == SWORD_ID && mode != GMode.ZEN) flameLinger(r, dt0)
         if (comboTimer > 0f) { comboTimer -= dt0; if (comboTimer <= 0f) combo = 0 }
         when (mode) {
             GMode.ZEN -> {
@@ -558,7 +572,7 @@ internal class GardenGame(val mode: GMode, val tool: GTool, val seedDay: Int, va
             if (pt[2] < 0.5f) {
                 // fin d'un geste : en Topiaire, un vrai coup de cisaille dans le vide fait baisser la précision
                 if (mode == GMode.ZEN && strokeHits == 0 && strokeLen > r.viewW * 0.12f && waterPhase < 0f && nextBushT < 0f && bushScale >= 1f) wasted++
-                trail.clear(); strokeId++; strokeHits = 0; strokeLen = 0f; strokeTchak = false; strokeComboShown = 0; swishAt = 0f
+                trail.clear(); strokeId++; strokeHits = 0; strokeLen = 0f; strokeTchak = false; strokeFlare = false; strokeComboShown = 0; swishAt = 0f
                 continue
             }
             trail.add(pt)
@@ -574,6 +588,12 @@ internal class GardenGame(val mode: GMode, val tool: GTool, val seedDay: Int, va
             val chew = (segLen / (r.viewW * 0.03f)).coerceIn(0f, 3f)
             val h = cutWith(p0[0], p0[1], p1[0], p1[1], band, chew, r)
             hits += h; strokeHits += h
+            // Épée de feu : le segment reste en flammes un instant (Topiaire exclue : on y taille au millimètre)
+            if (tool.id == SWORD_ID && mode != GMode.ZEN && segLen > 0.5f) {
+                val o = flameHead * 5
+                flameSeg[o] = p0[0]; flameSeg[o + 1] = p0[1]; flameSeg[o + 2] = p1[0]; flameSeg[o + 3] = p1[1]; flameSeg[o + 4] = 0f
+                flameHead = (flameHead + 1) % FLAME_N
+            }
             if (trail.size > 24) trail.removeAt(0)
         }
         if (hits > 0 && mode != GMode.ZEN) { combo += hits; comboTimer = 2.2f }
@@ -681,7 +701,61 @@ internal class GardenGame(val mode: GMode, val tool: GTool, val seedDay: Int, va
             else texts.add(GText(c.copy(), "TCHAK !", 0.9f, 1f, 0.8f, 0.35f, big = true))
             ev("tchak")
         }
+        // ÉPÉE DE FEU : la première coupe d'un geste fait jaillir une gerbe de flammes (sans bruit en plus : la lame suffit)
+        if (tool.id == SWORD_ID && n > 0 && !strokeFlare) {
+            strokeFlare = true; shake = max(shake, 7f)
+            val c = lastCutW ?: Vec3(0f, 2.5f, 0f)
+            slice?.onFlare(c.x, c.y, c.z)
+            topiary?.onFlare(c)
+            rush?.onFlare(c)
+        }
         return n
+    }
+
+    /**
+     * Épée de feu : la traînée reste brûlante [FLAME_LINGER] s. Ce qui la traverse pendant ce temps est tranché — pousses
+     * du Rush, objets ENTIERS de la Tranche (jamais un morceau déjà coupé : il naît dans les flammes et serait re-coupé à
+     * chaque image) ; nids et abeilles sont épargnés (l'outil ultime ne doit pas punir).
+     */
+    private fun flameLinger(r: GardenRenderer, dt: Float) {
+        var live = false
+        for (k in 0 until FLAME_N) { val o = k * 5 + 4; if (flameSeg[o] < FLAME_LINGER) { flameSeg[o] += dt; live = true } }
+        if (!live) return
+        val band = tool.band * r.viewW * 0.75f
+        var n = 0
+        if (mode == GMode.RUSH) {
+            val extra = min(r.viewW, r.viewH) * 0.06f
+            var i = 0
+            while (i < branches.size) {
+                val b = branches[i]; i++
+                if (!b.alive || b.structural || b.nest || b.grow < 0.2f) continue
+                if (!r.project(b.a, pa) || !r.project(b.b, pb)) continue
+                for (k in 0 until FLAME_N) {
+                    val o = k * 5
+                    if (flameSeg[o + 4] >= FLAME_LINGER) continue
+                    val t = segSegParam(flameSeg[o], flameSeg[o + 1], flameSeg[o + 2], flameSeg[o + 3], pa[0], pa[1], pb[0], pb[1], band + extra)
+                    if (t >= 0f) { cutBranch(b, t.coerceIn(0.1f, 0.9f)); n++; break }
+                }
+            }
+        } else if (mode == GMode.SLICE) {
+            // à rebours : un objet tranché est retiré et ses morceaux sont ajoutés en fin de liste (non revisités)
+            for (i in flying.size - 1 downTo 0) {
+                if (i >= flying.size) continue
+                val f = flying[i]
+                if (f.cuts > 0 || f.bee || f.nest) continue
+                val (a, b2) = flyEnds(f)
+                if (!r.project(a, pa) || !r.project(b2, pb)) continue
+                for (k in 0 until FLAME_N) {
+                    val o = k * 5
+                    if (flameSeg[o + 4] >= FLAME_LINGER) continue
+                    val t = segSegParam(flameSeg[o], flameSeg[o + 1], flameSeg[o + 2], flameSeg[o + 3], pa[0], pa[1], pb[0], pb[1], band + (if (f.fruit >= 0) 34f else 14f))
+                    if (t < 0f) continue
+                    if (sliceFlying(f, t, r, flameSeg[o], flameSeg[o + 1], flameSeg[o + 2], flameSeg[o + 3])) n++
+                    break
+                }
+            }
+        }
+        if (n > 0) { combo += n; comboTimer = 2.2f; lastHitCuts = n }
     }
 
     private fun fireNuke(x0: Float, y0: Float, x1: Float, y1: Float) {

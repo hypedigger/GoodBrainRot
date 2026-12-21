@@ -65,6 +65,7 @@
     <string name="gz_t_m3">Садовые ножницы</string>
     <string name="gz_t_m4">Акула-ножницы</string>
     <string name="gz_t_m5">Топор титана</string>
+    <string name="gz_t_m6">Огненный меч</string>
     <string name="gz_t_e0">Триммер для усов</string>
     <string name="gz_t_e1">Мини-секатор на батарейках</string>
     <string name="gz_t_e2">Кусторез</string>
@@ -589,6 +590,8 @@
     <string name="gz_ws_d3">Длинные лезвия для больших изгородей.</string>
     <string name="gz_ws_d4">Её челюсти перекусывают сразу несколько побегов.</string>
     <string name="gz_ws_d5">ТЧАК! Всё вокруг удара падает.</string>
+    <string name="gz_ws_d6">Режет всё, а огненный след режет ещё миг!</string>
+    <string name="gz_ws_legend">ЛЕГЕНДАРНЫЙ</string>
     <string name="gz_ws_d10">Жжж… Маленький, но стрижёт всё на своём пути.</string>
     <string name="gz_ws_d11">Режет всё, чего касается, без усилий.</string>
     <string name="gz_ws_d12">Срезает целый ряд побегов одним движением.</string>

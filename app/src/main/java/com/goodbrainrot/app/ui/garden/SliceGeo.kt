@@ -545,6 +545,17 @@ internal object SliceTex {
         }
         cell(11) { x, y -> val d = sqrt(x * x + y * y); argb(0f, 0f, 0f, sstep(0.45f, 1.0f, d)) }
         cell(12) { x, y -> val d = sqrt(x * x * 3.5f + y * y); val a = 1f - sstep(0.6f, 1f, d); argb(1f, 1f, 1f, a) }
+        cell(13) { x, y ->  // langue de flamme (Épée de feu) : base ronde en bas, pointe ondulée en haut, cœur jaune pâle, bord orange
+            val u = (0.86f - y) / 1.78f                       // 0 = base, 1 = pointe
+            if (u !in 0f..1f) return@cell 0
+            val w = 0.60f * (1f - u).pow(0.85f) * sqrt(min(1f, u * 3.2f)) + 0.004f
+            val off = 0.10f * sin(u * 6.5f) * u
+            val e = abs(x - off) / w
+            if (e >= 1f) return@cell 0
+            val a = (1f - e * e) * (1f - 0.35f * u * u) * sstep(0f, 0.06f, u)
+            val core = (1f - sstep(0.15f, 0.65f, e)) * (1f - sstep(0.25f, 0.85f, u))
+            argb(1f, 0.52f + 0.46f * core, 0.10f + 0.62f * core * core, a.coerceIn(0f, 1f))
+        }
         return STex.of(n, n, px, false)
     }
 }

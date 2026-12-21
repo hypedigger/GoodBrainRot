@@ -48,19 +48,19 @@ internal class ZLight(val keyDir: FloatArray, val keyCol: FloatArray, val sunDir
  */
 internal class ZenFx(private val n: Int = 640) {
     companion object {
-        const val F_GROUND = 1; const val F_SPLAT = 2; const val F_FLUTTER = 4; const val F_STREAK = 8; const val F_FLAT = 16
+        const val F_GROUND = 1; const val F_SPLAT = 2; const val F_FLUTTER = 4; const val F_STREAK = 8; const val F_FLAT = 16; const val F_FLAME = 32
         const val PK_LIT = 0; const val PK_DROP = 1; const val PK_ADD = 2; const val PK_SOFT = 3
         const val T_LEAF = 0; const val T_PETAL = 1; const val T_CHIP = 2; const val T_DISC = 3; const val T_STAR = 4
         const val T_RING = 5; const val T_BEAM = 6; const val T_PUFF = 7; const val T_LINE = 8; const val T_SEED = 9
         const val T_MAPLE = 10; const val T_VIGN = 11; const val T_DROP = 12
-        private const val TRAIL_N = 48; private const val TRAIL_T = 0.2f
+        private const val TRAIL_N = 72; private const val TRAIL_T = 0.2f
         fun tu0(t: Int) = (t % 4) * 0.25f + 0.002f
         fun tv0(t: Int) = (t / 4) * 0.25f + 0.002f
         fun tu1(t: Int) = (t % 4) * 0.25f + 0.248f
         fun tv1(t: Int) = (t / 4) * 0.25f + 0.248f
     }
 
-    val solid = FxBatch(760); val soft = FxBatch(900); val screen = FxBatch(200)
+    val solid = FxBatch(760); val soft = FxBatch(900); val screen = FxBatch(420)
     private val pX = FloatArray(n); private val pY = FloatArray(n); private val pZ = FloatArray(n)
     private val pVx = FloatArray(n); private val pVy = FloatArray(n); private val pVz = FloatArray(n)
     private val pLife = FloatArray(n); private val pMax = FloatArray(n); private val pSize = FloatArray(n); private val pSize1 = FloatArray(n)
@@ -134,6 +134,33 @@ internal class ZenFx(private val n: Int = 640) {
     fun drop(x: Float, y: Float, z: Float, vx: Float, vy: Float, vz: Float, r: Float, gg: Float, b: Float, s: Float, life: Float = 1.2f, splat: Boolean = true) {
         emit(PK_DROP, T_DISC, x, y, z, vx, vy, vz, life, s, s * 0.8f, r, gg, b, 1f, 9.5f, 0.2f, if (splat) F_GROUND or F_SPLAT else F_GROUND)
     }
+    // ---------------------------------------------------------------- Épée de feu (feu joyeux : additif, sans fumée)
+    /** Braise qui monte en voletant et s'éteint ; [spread] = dispersion du départ, [up] = élan. */
+    fun ember(x: Float, y: Float, z: Float, spread: Float, up: Float, s: Float = 1f) {
+        val w = Random.nextFloat()
+        emit(PK_ADD, T_DISC, x + (Random.nextFloat() - 0.5f) * spread, y + (Random.nextFloat() - 0.5f) * spread, z + 0.05f,
+            (Random.nextFloat() - 0.5f) * 1.4f * up, (0.6f + Random.nextFloat() * 1.4f) * up, (Random.nextFloat() - 0.3f) * 0.7f,
+            0.55f + Random.nextFloat() * 0.7f, (0.035f + Random.nextFloat() * 0.03f) * s, 0.008f * s, 1f, 0.42f + 0.40f * w, 0.06f + 0.22f * w, 1f, -1.3f, 1.5f, F_FLUTTER)
+    }
+    /** Langue de flamme (case FireFx.T_FLAME) qui monte et rétrécit, dessinée debout et penchée par sa vitesse. */
+    fun lick(x: Float, y: Float, z: Float, h: Float, vx: Float, vy: Float, vz: Float, life: Float, warm: Float = 0.5f) {
+        emit(PK_ADD, FireFx.T_FLAME, x, y, z, vx, vy, vz, life, h, h * 0.35f, 1f, 0.55f + 0.35f * warm, 0.14f + 0.35f * warm * warm, 0.85f, -1f, 2.2f, F_FLAME)
+    }
+    /** Coupe à l'Épée de feu : flammèches au point de coupe, braises, étincelles orange, lueur ([k] = taille). */
+    fun fireCut(x: Float, y: Float, z: Float, k: Float) {
+        repeat(4) { lick(x + (Random.nextFloat() - 0.5f) * 0.2f * k, y, z + 0.08f, (0.20f + Random.nextFloat() * 0.18f) * k, gdx * 0.6f + (Random.nextFloat() - 0.5f) * 0.8f, 0.9f + Random.nextFloat() * 0.8f, 0.1f, 0.32f + Random.nextFloat() * 0.2f, Random.nextFloat()) }
+        repeat(9) { ember(x, y, z + 0.05f, 0.22f * k, 1.1f, k) }
+        sparks(x, y, z + 0.1f, 1f, 0.62f, 0.18f, 7, 0.7f)
+        emit(PK_ADD, T_DISC, x, y, z + 0.2f, 0f, 0.15f, 0f, 0.32f, 0.35f * k, 0.65f * k, 1f, 0.45f, 0.10f, 0.50f, 0f, 0f, 0)
+    }
+    /** Gerbe de flammes (première coupe d'un geste, équipement) : anneau orange, flammes en couronne, braises. */
+    fun fireBurst(x: Float, y: Float, z: Float, k: Float) {
+        ring(x, y, z, 1f, 0.55f, 0.12f, 2.2f * k)
+        repeat(9) { val a = Random.nextFloat() * TAU; val sp = (1.0f + Random.nextFloat() * 1.4f) * k
+            lick(x, y, z + 0.15f, (0.30f + Random.nextFloat() * 0.25f) * k, cos(a) * sp, sin(a).coerceAtLeast(-0.2f) * sp + 1.2f * k, 0.2f, 0.42f + Random.nextFloat() * 0.25f, Random.nextFloat()) }
+        repeat(14) { ember(x, y, z + 0.1f, 0.4f * k, 1.6f, k) }
+    }
+
     fun flashScreen(a: Float, r: Float, gg: Float, b: Float) { if (a >= flash) { flash = a; flashR = r; flashG = gg; flashB = b } }
 
     /** Point du geste (thread GL) ; [down] faux = fin du geste. */
@@ -215,7 +242,13 @@ internal class ZenFx(private val n: Int = 640) {
                 }
                 PK_DROP -> solid.quad(pX[j], pY[j], pZ[j], rx * s, ry * s, rz * s, ux * s, uy * s, uz * s, rx, ry, rz, 0f, 0f, 1f, 1f, pR[j], pG[j], pB[j], 1f, 1f)
                 else -> {
-                    if (fl and F_STREAK != 0) {
+                    if (fl and F_FLAME != 0) {
+                        // flamme debout, penchée par sa vitesse, qui vacille
+                        var ax = pVx[j] * 0.18f; var ay = 1f + max(0f, pVy[j]) * 0.05f; var az = pVz[j] * 0.1f
+                        val al = sqrt(ax * ax + ay * ay + az * az); ax /= al; ay /= al; az /= al
+                        val fk = 0.85f + 0.15f * sin(clock * 29f + j * 1.7f)
+                        FireFx.flame(soft, pX[j], pY[j], pZ[j], ax, ay, az, s * fk, s * 0.42f, rx, ry, rz, pR[j], pG[j], pB[j], alpha)
+                    } else if (fl and F_STREAK != 0) {
                         var dx = pVx[j]; var dy = pVy[j]; var dz = pVz[j]
                         var l = sqrt(dx * dx + dy * dy + dz * dz)
                         if (l < 1e-3f) { dx = gdx; dy = gdy; dz = gdz; l = 1f }
@@ -256,7 +289,10 @@ internal class ZenFx(private val n: Int = 640) {
             5 -> { tr = 1f; tg = 0.8f; tb = 0.4f }
             else -> { tr = mixf(tool.r, 1f, 0.55f); tg = mixf(tool.g, 1f, 0.55f); tb = mixf(tool.b, 1f, 0.55f) }
         }
-        if (trail && tCount >= 2) for (pass in 0..1) {
+        if (trail && tool.id == SWORD_ID) {
+            // Épée de feu : arc de feu qui reste un instant, flammes qui en montent, boule de feu au bout du doigt
+            FireFx.trail(screen, tX, tY, tT, tS, tHead, tCount, TRAIL_N, clock, viewW, viewH, hw, fingerDown, fingerX, fingerY)
+        } else if (trail && tCount >= 2) for (pass in 0..1) {
             val w = if (pass == 0) hw else cw
             val cr = if (pass == 0) tr else 1f; val cg = if (pass == 0) tg else 1f; val cb = if (pass == 0) tb else 1f
             val amul = if (pass == 0) 0.55f else 1f
@@ -278,7 +314,7 @@ internal class ZenFx(private val n: Int = 640) {
                     tu0(T_BEAM), tv0(T_BEAM), tu1(T_BEAM), tv1(T_BEAM), cr, cg, cb, f0 * amul, f1 * amul, 2f)
             }
         }
-        if (trail && fingerDown && fingerX >= 0f) {
+        if (trail && fingerDown && fingerX >= 0f && tool.id != SWORD_ID) {
             val s = hw * 2.2f
             screen.quad4(nx(fingerX - s), ny(fingerY - s), nx(fingerX - s), ny(fingerY + s), nx(fingerX + s), ny(fingerY + s), nx(fingerX + s), ny(fingerY - s),
                 tu0(T_DISC), tv0(T_DISC), tu1(T_DISC), tv1(T_DISC), tr, tg, tb, 0.5f, 0.5f, 2f)

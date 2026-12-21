@@ -88,8 +88,10 @@ import com.goodbrainrot.app.R
 import com.goodbrainrot.app.Settings
 import com.goodbrainrot.app.audio.Sfx
 import com.goodbrainrot.app.ui.garden.GTool
+import com.goodbrainrot.app.ui.garden.SWORD_ID
 import com.goodbrainrot.app.ui.garden.TOOLS
 import com.goodbrainrot.app.ui.garden.toolById
+import com.goodbrainrot.app.ui.garden.trackSize
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlin.math.PI
@@ -139,7 +141,7 @@ internal object GardenToolArt {
 
 /** Phrase de présentation de chaque outil. */
 private fun descRes(id: Int): Int = when (id) {
-    0 -> R.string.gz_ws_d0; 1 -> R.string.gz_ws_d1; 2 -> R.string.gz_ws_d2; 3 -> R.string.gz_ws_d3; 4 -> R.string.gz_ws_d4; 5 -> R.string.gz_ws_d5
+    0 -> R.string.gz_ws_d0; 1 -> R.string.gz_ws_d1; 2 -> R.string.gz_ws_d2; 3 -> R.string.gz_ws_d3; 4 -> R.string.gz_ws_d4; 5 -> R.string.gz_ws_d5; 6 -> R.string.gz_ws_d6
     10 -> R.string.gz_ws_d10; 11 -> R.string.gz_ws_d11; 12 -> R.string.gz_ws_d12; 13 -> R.string.gz_ws_d13; 14 -> R.string.gz_ws_d14; else -> R.string.gz_ws_d15
 }
 
@@ -439,6 +441,13 @@ private fun Preview(t: GTool, st: Int, img: ImageBitmap?, coins: Int, fx: WsFx, 
                 // projecteur : halo chaud, rayons qui tournent lentement, ombre au sol
                 val glowCol = when (st) { ST_ACTIVE -> Color(0xFFFFE08A); ST_LOCKED -> Color(0xFFD9C6A8); else -> Color(0xFFFFF1C9) }
                 drawCircle(Brush.radialGradient(listOf(glowCol, glowCol.copy(alpha = 0f)), c, r), r, c)
+                if (t.id == SWORD_ID) {
+                    // Épée de feu : flammes et braises derrière l'illustration ; gerbe de feu à l'achat / à la prise en main
+                    val tt = fx.t.floatValue
+                    val eq = if (fx.equipId == t.id) (tt - fx.equipT0) / 0.8f else -1f
+                    val by = if (fx.buyId == t.id) (tt - fx.buyT0 - FLIP_AT - FLIP_DUR * 0.5f) / 0.9f else -1f
+                    swordAura(fx, c, r * 0.78f, st != ST_LOCKED, if (eq in 0f..1f) eq else by)
+                }
                 if (st != ST_LOCKED) rotate(fx.t.floatValue * 8f, c) {
                     for (k in 0 until 10) {
                         val a = k * 36f * PI.toFloat() / 180f; val a2 = a + 0.16f
@@ -517,12 +526,14 @@ private fun TrackChip(t: GTool, fx: WsFx) {
             if (t.electric) wsBolt(fx, c, c, size.width, Color(0xFFF2A21B)) else { drawCircle(Color(0xFF3FA45B), c * 0.5f, Offset(c, c)); drawCircle(Color(0xFF3FA45B), c * 0.95f, Offset(c, c), style = Stroke(c * 0.22f)) }
         })
         Spacer(Modifier.width(4.dp))
-        FitText(stringResource(if (t.electric) R.string.gz_electric else R.string.gz_manual).uppercase(), 11.sp, Color(0xFF8A5A2E), FontWeight.Bold)
+        // le libellé rétrécit au besoin : les crans du palier restent toujours entiers (paysage, 360 dp)
+        FitText(stringResource(if (t.electric) R.string.gz_electric else R.string.gz_manual).uppercase(), 11.sp, Color(0xFF8A5A2E), FontWeight.Bold,
+            Modifier.weight(1f, fill = false))
         Spacer(Modifier.width(6.dp))
-        // palier : six crans
+        // palier : un cran par outil de la filière (six, sept avec l'Épée de feu)
         Row(horizontalArrangement = Arrangement.spacedBy(2.dp)) {
-            for (k in 0..5) Box(Modifier.size(width = 7.dp, height = 7.dp).drawBehind {
-                drawCircle(if (k <= t.tier) Color(0xFFE39A16) else Color(0x33000000), size.width / 2f)
+            for (k in 0 until trackSize(t.electric)) Box(Modifier.size(width = 7.dp, height = 7.dp).drawBehind {
+                drawCircle(if (k <= t.tier) (if (k == 6) Color(0xFFE2541B) else Color(0xFFE39A16)) else Color(0x33000000), size.width / 2f)
             })
         }
     }
@@ -653,6 +664,12 @@ private fun Tracks(manual: Int, electric: Int, coins: Int, selected: Int, art: M
                         }
                     }
                 }
+                // au-delà du sixième palier : carte LÉGENDAIRE sur toute la largeur (Épée de feu)
+                for (i in 6 until list.size) {
+                    val t = list[i]
+                    ToolCard(t, stateOf(t), selected == t.id, coins >= t.cost, art[t.id], fx,
+                        Modifier.padding(top = gap + 4.dp).fillMaxWidth().height(if (cols == 6) ch else (ch * 0.92f).coerceAtLeast(104.dp)), legend = true) { onSelect(t) }
+                }
                 Spacer(Modifier.height(if (el) 12.dp else 14.dp))
             }
         }
@@ -675,7 +692,7 @@ private fun TrackHeader(electric: Boolean, owned: Int, art: Map<Int, ImageBitmap
         Spacer(Modifier.width(6.dp))
         FitText(stringResource(if (electric) R.string.gz_electric else R.string.gz_manual), 16.sp, Color(0xFFFFF1D9), FontWeight.Black, Modifier.weight(1f), outline = Color(0x88000000))
         Spacer(Modifier.width(8.dp))
-        Text("${owned + 1}/6", color = WS_GOLD, fontFamily = WS_FONT, fontWeight = FontWeight.Black, fontSize = 15.sp, maxLines = 1)
+        Text("${owned + 1}/${trackSize(electric)}", color = WS_GOLD, fontFamily = WS_FONT, fontWeight = FontWeight.Black, fontSize = 15.sp, maxLines = 1)
     }
 }
 
@@ -683,7 +700,7 @@ private val DESAT = ColorFilter.colorMatrix(ColorMatrix().apply { setToSaturatio
 private val SILHOUETTE = ColorFilter.tint(Color(0xFF3B2414), BlendMode.SrcIn)
 
 @Composable
-private fun ToolCard(t: GTool, st: Int, selected: Boolean, can: Boolean, img: ImageBitmap?, fx: WsFx, modifier: Modifier, onTap: () -> Unit) {
+private fun ToolCard(t: GTool, st: Int, selected: Boolean, can: Boolean, img: ImageBitmap?, fx: WsFx, modifier: Modifier, legend: Boolean = false, onTap: () -> Unit) {
     val press = remember { Animatable(1f) }
     val scope = rememberCoroutineScope()
     val dens = LocalDensity.current.density
@@ -714,7 +731,7 @@ private fun ToolCard(t: GTool, st: Int, selected: Boolean, can: Boolean, img: Im
                 onPress = { scope.launch { press.animateTo(0.92f, spring(stiffness = 1400f)) }; tryAwaitRelease(); scope.launch { press.animateTo(1f, spring(dampingRatio = 0.4f, stiffness = 600f)) } },
                 onTap = { onTap() })
         }
-        .drawBehind { cardBack(fx, shownSt, selected, can, t) }
+        .drawBehind { if (legend) legendBack(fx, shownSt, selected, can, t) else cardBack(fx, shownSt, selected, can, t) }
     ) {
         if (img != null) {
             Image(img, contentDescription = null, contentScale = ContentScale.Fit,
@@ -725,8 +742,13 @@ private fun ToolCard(t: GTool, st: Int, selected: Boolean, can: Boolean, img: Im
                     if (shownSt == ST_ACTIVE) { translationY = sin(tt * 2.2f + t.tier) * 2f * dens }
                 })
         }
-        // numéro du palier
-        Text("${t.tier + 1}", color = if (shownSt == ST_LOCKED) Color(0x88FFF1D9) else Color(0xFF8A5A2E), fontFamily = WS_FONT, fontWeight = FontWeight.Black, fontSize = 12.sp,
+        // numéro du palier (carte légendaire : suivi de « LÉGENDAIRE »)
+        if (legend) Row(Modifier.align(Alignment.TopStart).padding(start = 12.dp, top = 7.dp), verticalAlignment = Alignment.CenterVertically) {
+            Text("${t.tier + 1}", color = if (shownSt == ST_LOCKED) Color(0xAAFFE2B8) else Color(0xFFFFD27A), fontFamily = WS_FONT, fontWeight = FontWeight.Black, fontSize = 13.sp)
+            Spacer(Modifier.width(6.dp))
+            FitText(stringResource(R.string.gz_ws_legend), 11.sp, if (shownSt == ST_LOCKED) Color(0xFFFFD7A0) else Color(0xFFFFF3D6), FontWeight.Black,
+                outline = if (shownSt == ST_LOCKED) Color(0x88000000) else Color(0xFFB2350F))
+        } else Text("${t.tier + 1}", color = if (shownSt == ST_LOCKED) Color(0x88FFF1D9) else Color(0xFF8A5A2E), fontFamily = WS_FONT, fontWeight = FontWeight.Black, fontSize = 12.sp,
             modifier = Modifier.align(Alignment.TopStart).padding(start = 9.dp, top = 5.dp))
         when (shownSt) {
             ST_ACTIVE -> Box(Modifier.align(Alignment.BottomCenter).padding(bottom = 6.dp, start = 6.dp, end = 6.dp).drawBehind {
@@ -791,6 +813,124 @@ private fun DrawScope.cardBack(fx: WsFx, st: Int, selected: Boolean, can: Boolea
         }
     }
 }
+
+/** Langue de flamme dessinée (base en ([cx], [by]), hauteur [h], demi-largeur [w], pointe déportée de [sway]). */
+private fun DrawScope.flameTongue(p: Path, cx: Float, by: Float, h: Float, w: Float, sway: Float, a: Float, hot: Boolean = true) {
+    if (a <= 0.01f || h < 1f) return
+    p.rewind()
+    p.moveTo(cx, by)
+    p.cubicTo(cx - w * 1.05f, by - h * 0.10f, cx - w * 0.85f, by - h * 0.55f, cx + sway, by - h)
+    p.cubicTo(cx + w * 0.30f + sway * 0.4f, by - h * 0.62f, cx + w * 1.05f, by - h * 0.30f, cx, by)
+    p.close()
+    drawPath(p, Brush.verticalGradient(listOf(Color(0xFFFF3D12).copy(alpha = 0f), Color(0xFFFF6A1A), if (hot) Color(0xFFFFC23A) else Color(0xFFFF9A2E)), by - h, by), alpha = a)
+    if (hot) {
+        p.rewind()
+        val h2 = h * 0.52f; val w2 = w * 0.48f
+        p.moveTo(cx, by); p.cubicTo(cx - w2, by - h2 * 0.2f, cx - w2 * 0.6f, by - h2 * 0.6f, cx + sway * 0.5f, by - h2)
+        p.cubicTo(cx + w2 * 0.6f, by - h2 * 0.6f, cx + w2, by - h2 * 0.2f, cx, by); p.close()
+        drawPath(p, Brush.verticalGradient(listOf(Color(0x00FFF2B0), Color(0xFFFFF4C8)), by - h2, by), alpha = a * 0.9f)
+    }
+}
+
+/** Braises qui montent en tournoyant dans la zone [w] x [h] (en boucle, sans état). */
+private fun DrawScope.embersUp(t: Float, w: Float, h: Float, n: Int, dp: Float, a: Float, seed: Int = 0) {
+    for (k in 0 until n) {
+        val ph = ((t * (0.32f + 0.05f * ((k * 7 + seed) % 5)) + k * 0.6180339f) % 1f)
+        val x = w * ((k * 0.3819660f + seed * 0.17f) % 1f) + sin(t * 2.3f + k) * 9f * dp
+        val y = h * (1.02f - ph * 1.05f)
+        val r = (1.4f + (k % 3) * 0.7f) * dp * (1f - ph * 0.6f)
+        val c = if (k % 3 == 0) Color(0xFFFFE08A) else Color(0xFFFF8A2A)
+        drawCircle(c.copy(alpha = 0.28f * a * (1f - ph)), r * 3.2f, Offset(x, y))
+        drawCircle(c.copy(alpha = a * (1f - ph * ph)), r, Offset(x, y))
+    }
+}
+
+/**
+ * Fond de la carte LÉGENDAIRE (Épée de feu) : carton brûlé sombre et chaud, rideau de flammes en bas qui danse,
+ * braises qui montent, liseré de feu qui palpite. Verrouillée : mêmes flammes, éteintes en braises rouges.
+ */
+private fun DrawScope.legendBack(fx: WsFx, st: Int, selected: Boolean, can: Boolean, t: GTool) {
+    val dp = density; val r = CornerRadius(18f * dp, 18f * dp)
+    val tt = fx.t.floatValue
+    val lit = st != ST_LOCKED
+    val beat = 0.55f + 0.25f * sin(tt * 3.1f) + 0.12f * sin(tt * 7.3f)
+    // halo de feu autour de la carte
+    for (k in 3 downTo 1) drawRoundRect((if (lit) Color(0xFFFF6A1A) else Color(0xFF9C2A0E)).copy(alpha = beat * (if (lit) 0.17f else 0.08f)),
+        Offset(-k * 3.5f * dp, -k * 3.5f * dp), Size(size.width + k * 7f * dp, size.height + k * 7f * dp), CornerRadius(r.x + k * 3.5f * dp, r.y + k * 3.5f * dp))
+    drawRoundRect(Color(0x66240E02), Offset(0f, 4f * dp), size, r)
+    drawRoundRect(Brush.verticalGradient(if (lit) listOf(Color(0xFF5A1A0C), Color(0xFF8E2A10), Color(0xFFC2471A)) else listOf(Color(0xFF3A1E14), Color(0xFF4E2416), Color(0xFF642B16))), Offset.Zero, size, r)
+    // lueur au centre (derrière l'épée)
+    drawRoundRect(Brush.radialGradient(listOf(Color(0xFFFFB347).copy(alpha = if (lit) 0.55f * beat + 0.2f else 0.10f), Color(0x00FFB347)),
+        Offset(size.width / 2f, size.height * 0.62f), size.height * 0.95f), Offset.Zero, size, r)
+    // rideau de flammes en bas
+    clipRoundRect(r) {
+        val n = (size.width / (26f * dp)).toInt().coerceIn(6, 26)
+        for (k in 0 until n) {
+            val x = (k + 0.5f) * size.width / n + sin(tt * 1.7f + k) * 3f * dp
+            val hh = size.height * (0.26f + 0.14f * ((k * 37) % 10) / 10f) * (0.82f + 0.18f * sin(tt * (6.5f + (k % 4)) + k * 1.9f))
+            flameTongue(fx.p2, x, size.height + 4f * dp, hh, size.width / n * 0.62f, sin(tt * 4.1f + k * 2.3f) * 5f * dp, if (lit) 0.80f else 0.30f, hot = lit)
+        }
+        embersUp(tt, size.width, size.height, if (lit) 14 else 6, dp, if (lit) 0.95f else 0.5f, seed = 3)
+    }
+    // liseré : flamme qui court autour du bord (sélection = blanc, en main = or)
+    val edge = when {
+        st == ST_ACTIVE -> Brush.sweepGradient(listOf(Color(0xFFFFE27A), Color(0xFFE59A1E), Color(0xFFFFF4C2), Color(0xFFE59A1E), Color(0xFFFFE27A)), Offset(size.width / 2f, size.height / 2f))
+        selected -> Brush.linearGradient(listOf(Color.White, Color.White))
+        else -> Brush.sweepGradient(listOf(Color(0xFFFF7A1E), Color(0xFFFFD45A), Color(0xFFFF3D12), Color(0xFFFFB347), Color(0xFFFF7A1E)), Offset(size.width / 2f, size.height / 2f))
+    }
+    drawRoundRect(edge, Offset(1.5f * dp, 1.5f * dp), Size(size.width - 3f * dp, size.height - 3f * dp), r, style = Stroke((if (st == ST_ACTIVE || selected) 3.4f else 2.4f) * dp), alpha = if (lit) 1f else 0.45f)
+    if (st == ST_NEXT && can) {
+        val ph = (tt * 26f * dp) % (14f * dp)
+        drawRoundRect(Color(0xFFFFE08A), Offset(4.5f * dp, 4.5f * dp), Size(size.width - 9f * dp, size.height - 9f * dp), CornerRadius(r.x * 0.8f, r.y * 0.8f),
+            style = Stroke(1.8f * dp, pathEffect = androidx.compose.ui.graphics.PathEffect.dashPathEffect(floatArrayOf(8f * dp, 6f * dp), ph)))
+    }
+    // clou doré
+    val nc = Offset(size.width / 2f, 7f * dp)
+    drawCircle(Color(0x55240E02), 4.4f * dp, nc + Offset(0.5f * dp, 1.2f * dp))
+    drawCircle(Color(0xFFB8862E), 4f * dp, nc); drawCircle(Color(0xFFF2CF7A), 2.2f * dp, nc - Offset(0.8f * dp, 0.8f * dp))
+    if (fx.buyId == t.id) {
+        val e = tt - fx.buyT0 - FLIP_AT - FLIP_DUR
+        if (e in 0f..0.6f) {
+            val x = -size.width * 0.4f + (size.width * 1.8f) * (e / 0.6f)
+            drawRoundRect(Brush.linearGradient(listOf(Color(0x00FFFFFF), Color(0xCCFFF1C9), Color(0x00FFFFFF)), Offset(x - 30f * dp, 0f), Offset(x + 30f * dp, size.height)), Offset.Zero, size, r)
+        }
+    }
+}
+
+private inline fun DrawScope.clipRoundRect(r: CornerRadius, block: DrawScope.() -> Unit) {
+    val p = Path().apply { addRoundRect(androidx.compose.ui.geometry.RoundRect(0f, 0f, size.width, size.height, r)) }
+    drawContext.canvas.save(); drawContext.canvas.clipPath(p); block(); drawContext.canvas.restore()
+}
+
+/**
+ * Aura de l'Épée de feu derrière son illustration (fiche de l'atelier) : couronne de flammes qui dansent sous l'épée,
+ * braises ; à l'achat ou à la prise en main ([flare] 0..1, sinon < 0), une gerbe : anneau de feu qui s'ouvre, éclat chaud.
+ */
+private fun DrawScope.swordAura(fx: WsFx, c: Offset, r: Float, lit: Boolean, flare: Float) {
+    val tt = fx.t.floatValue; val dp = density
+    if (!lit) return
+    drawCircle(Brush.radialGradient(listOf(Color(0xAAFF8A2A), Color(0x55FF5A12), Color(0x00FF3D00)), c, r * 1.05f), r * 1.05f, c)
+    val n = 9
+    for (k in 0 until n) {
+        val f = k / (n - 1f)
+        val x = c.x + (f - 0.5f) * r * 1.35f
+        val hh = r * (0.55f + 0.35f * sin(f * PI.toFloat())) * (0.80f + 0.2f * sin(tt * (7f + k % 3) + k * 2.1f))
+        flameTongue(fx.p2, x, c.y + r * 0.62f, hh, r * 0.16f, sin(tt * 4f + k * 1.7f) * 5f * dp, 0.55f)
+    }
+    translate(c.x - r, c.y - r) { embersUp(tt, r * 2f, r * 1.7f, 12, dp, 0.9f, seed = 1) }
+    if (flare in 0f..1f) {
+        val e = flare
+        val rr = r * (0.35f + 1.1f * e)
+        drawCircle(Color(0xFFFFE08A).copy(alpha = (1f - e) * 0.55f), rr * 0.55f, c)
+        drawCircle(Color(0xFFFF7A1E).copy(alpha = (1f - e) * 0.9f), rr, c, style = Stroke((10f - 7f * e) * dp))
+        for (k in 0 until 16) {
+            val a = k * TAU_W / 16f + 0.2f
+            val d0 = rr * 0.75f; val d1 = rr * (1.05f + 0.15f * (k % 3))
+            drawLine(Color(0xFFFFC23A).copy(alpha = (1f - e)), Offset(c.x + cos(a) * d0, c.y + sin(a) * d0), Offset(c.x + cos(a) * d1, c.y + sin(a) * d1), strokeWidth = 3f * dp, cap = StrokeCap.Round)
+        }
+    }
+}
+private const val TAU_W = 6.2831855f
 
 @Composable
 private fun PriceTag(cost: Int, hot: Boolean, fx: WsFx, modifier: Modifier) {
