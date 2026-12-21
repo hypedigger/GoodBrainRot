@@ -636,4 +636,10 @@
     <string name="learn_level_easy">Лёгкий</string>
     <string name="learn_level_medium">Средний</string>
     <string name="learn_level_hard">Сложный</string>
+    <plurals name="learn_replay_notes">
+        <item quantity="one">Послушать %d ноту</item>
+        <item quantity="few">Послушать %d ноты</item>
+        <item quantity="many">Послушать %d нот</item>
+        <item quantity="other">Послушать %d ноты</item>
+    </plurals>
 </resources>

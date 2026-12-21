@@ -1,5 +1,8 @@
 # Nouveautés — GoodBrainRot
 
+## 4.80 — 2026-12-21
+- **Leçons de musique — réécouter à volonté.** Dès que l'appli a joué les notes de l'étape, un gros bouton « Réécouter les 3 notes » (puis 6, 9…) apparaît sous la consigne ; toucher les petits points des notes fait la même chose. On peut réécouter autant de fois qu'on veut avant de jouer.
+
 ## 4.79 — 2026-12-21
 - **Musique — nouvelle catégorie « Apprentissage ».** On choisit le piano ou le xylophone, puis un petit morceau connu (Au clair de la lune, Ah ! vous dirai-je maman, Frère Jacques, Ode à la joie, Vive le vent, Lettre à Élise au piano…), classé par niveau : pastille verte Facile, orange Moyen, rouge Difficile. Un bouton à gauche fait écouter le morceau, un bouton à droite ouvre la leçon.
 - **La leçon** : l'appli joue les 3 premières notes (la lame ou la touche s'allume), l'enfant les rejoue ; puis les 6 premières, 9, 12… jusqu'au morceau entier. Une fausse note fait rejouer tout le passage déjà appris, et on n'avance pas tant qu'il n'est pas réussi en entier. Au piano, c'est un vrai clavier classique (10 touches au plus par morceau, 20 à l'écran au maximum) pour donner envie de passer à un vrai instrument. Morceau terminé = 3 étoiles et une coche dans la liste, par profil.

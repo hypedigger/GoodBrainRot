@@ -643,4 +643,8 @@
     <string name="learn_level_easy">Easy</string>
     <string name="learn_level_medium">Medium</string>
     <string name="learn_level_hard">Hard</string>
+    <plurals name="learn_replay_notes">
+        <item quantity="one">Hear the note again</item>
+        <item quantity="other">Hear the %d notes again</item>
+    </plurals>
 </resources>
