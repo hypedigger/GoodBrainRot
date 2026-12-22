@@ -34,7 +34,7 @@ import kotlin.math.tan
 //   3) la recopie à l'écran, avec les filets de vitesse du turbo et l'éclair de palier.
 // Aucune allocation par image. Si un shader ou un tampon est refusé, [failed] passe à vrai.
 // ===========================================================================
-internal class BoatGlView(ctx: Context, val renderer: BoatRenderer) : GLSurfaceView(ctx) {
+internal class BoatGlView(ctx: Context, val renderer: BoatRenderer) : com.goodbrainrot.app.ui.PacedGlView(ctx) {
     init {
         setEGLContextClientVersion(2)
         setEGLConfigChooser(8, 8, 8, 8, 16, 0)   // même configuration que les autres jeux GL de l'appli

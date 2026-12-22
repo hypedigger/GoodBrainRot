@@ -161,7 +161,7 @@ fun GardenScreen(onBack: () -> Unit) {
         var rewarded = false
         try {
             while (true) {
-                val now = withFrameNanos { it }
+                val now = withFrameNanos { tick++; it }
                 val dt = if (lastNs == 0L) 0.016f else ((now - lastNs) / 1e9f).coerceIn(0f, 0.1f)
                 lastNs = now
                 // shader refusé par le pilote : rien ne serait dessiné et la partie ne démarrerait jamais -> retour au menu
@@ -238,7 +238,6 @@ fun GardenScreen(onBack: () -> Unit) {
                         "watered" -> { GardenSfx.WATERED.play(0.95f); Haptics.tap(ctx) }
                     }
                 }
-                tick++
                 if (g.over && phase == GPhase.PLAY && !rewarded) {
                     rewarded = true
                     // récompenses : pièces = score/10, bonus x2 sur la première partie du jour, streak

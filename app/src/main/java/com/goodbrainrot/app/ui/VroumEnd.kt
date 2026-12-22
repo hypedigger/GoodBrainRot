@@ -33,6 +33,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
@@ -120,7 +121,7 @@ private fun rememberEndClock(): MutableFloatState {
     val c = remember { mutableFloatStateOf(0f) }
     LaunchedEffect(Unit) {
         var last = 0L
-        while (true) { val now = withFrameNanos { it }; if (last != 0L) c.floatValue += ((now - last) / 1e9f).coerceAtMost(0.05f); last = now }
+        while (true) withFrameNanos { now -> if (last != 0L) c.floatValue += ((now - last) / 1e9f).coerceAtMost(0.05f); last = now }
     }
     return c
 }
@@ -176,7 +177,7 @@ private fun ShrinkToFit(modifier: Modifier, content: @Composable () -> Unit) {
 @Composable
 private fun EndBackdrop(art: ImageBitmap?, clock: MutableFloatState, glow: Color) {
     Box(Modifier.fillMaxSize().background(END_NIGHT)) {
-        if (art != null) { val p = remember(art) { BitmapPainter(art) }; Image(p, null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop, alpha = 0.55f) }
+        ArtImage(art, Modifier.fillMaxSize().alpha(0.55f))
         Spacer(Modifier.fillMaxSize().drawWithCache {
             val shade = Brush.verticalGradient(listOf(END_NIGHT.copy(alpha = 0.82f), END_NIGHT.copy(alpha = 0.45f), END_NIGHT.copy(alpha = 0.94f)))
             val vig = Brush.radialGradient(listOf(glow.copy(alpha = 0.30f), Color.Transparent), Offset(size.width / 2f, size.height * 0.40f), size.maxDimension * 0.62f)
@@ -683,7 +684,7 @@ internal fun VroumRaceEnd(spr: VSprites, vehicle: Int, cleared: Boolean, score: 
     val level = if (record || place == 1 || medal == 3 || bossBeaten) 2 else if (cleared || stars > 0 || place > 0) 1 else 0
     val podium = place > 0 && results.size >= 3
     val look = Settings.vroumLook.value
-    val me = spr.fronts.getOrNull(vehicle) ?: spr.vehicles.getOrNull(vehicle)
+    val me = spr.fronts.getOrNull(vehicle)
     val filter = remember(vehicle, look) { paintFilter(vroumPaintOf(vehicle, look)) }
     val best = remember(gameKey, record) { HighScores.top(gameKey).firstOrNull() }
     val bestDate = best?.name?.takeIf { END_DATE_RX.matches(it) }
@@ -865,7 +866,7 @@ internal fun VroumCupEnd(spr: VSprites, cupIdx: Int, stars: IntArray, scores: In
     }
 
     Box(Modifier.fillMaxSize()) {
-        EndBackdrop(spr.cards.getOrNull(cupThemeIdx(cup, 3)) ?: spr.title, clock, cup.color)
+        EndBackdrop(spr.cards.getOrNull(cupThemeIdx(cup, 3)), clock, cup.color)
         if (level >= 1) EndConfetti(clock, rankAt + 0.2f, if (level == 2) 90 else 50)
         if (level == 2) EndFireworks(clock, rankAt + 0.3f)
         BoxWithConstraints(Modifier.fillMaxSize().graphicsLayer { translationX = shake(clock.floatValue, rankAt + 0.26f, (if (level == 2) 9f else 5f) * density) }) {

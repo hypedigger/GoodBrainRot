@@ -6,8 +6,10 @@ import android.media.AudioFormat
 import android.media.AudioTrack
 import com.goodbrainrot.app.R
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.async
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
@@ -27,9 +29,30 @@ object GameMusic {
     private class Loop(val pcm: ShortArray, val sr: Int, val ch: Int)
 
     private var appCtx: Context? = null
-    private val cache = HashMap<Int, Loop>()
 
-    private var track: AudioTrack? = null
+    /**
+     * Morceaux décodés, du moins récent au plus récent : [KEEP] au plus (un morceau pèse 2 à 4 Mo, autant dans la piste qui joue). Une course de Vroum en
+     * alterne trois (circuit, boost, folie), un stage de Crimson Sky trois aussi (stage, boss, menus) : ils s'enchaînent
+     * sans rien redécoder. Un morceau rejeté plus tôt est redécodé pendant que le précédent joue encore : pas de trou.
+     * (Toujours sous verrou : l'écran, le fondu et le préchargement s'en servent depuis plusieurs fils.)
+     */
+    private val cache = LinkedHashMap<Int, Deferred<Loop>>(8, 0.75f, true)
+    private const val KEEP = 3
+
+    /** Le morceau [resId], décodé une seule fois même s'il est demandé de plusieurs endroits à la fois. */
+    private fun loopOf(resId: Int): Deferred<Loop> = synchronized(cache) {
+        val d = cache.getOrPut(resId) { scope.async { decode(appCtx!!, resId) } }
+        val it = cache.entries.iterator()
+        while (cache.size > KEEP && it.hasNext()) {
+            val res = it.next().key
+            if (res != resId && res != wantRes && res != currentRes) it.remove()
+        }
+        // (décodage raté : on réessaiera la prochaine fois)
+        d.invokeOnCompletion { e -> if (e != null) synchronized(cache) { if (cache[resId] === d) cache.remove(resId) } }
+        d
+    }
+
+    @Volatile private var track: AudioTrack? = null
     @Volatile private var currentRes = 0
     @Volatile private var wantRes = 0
     private var swapJob: kotlinx.coroutines.Job? = null
@@ -67,7 +90,7 @@ object GameMusic {
     /** Décode [resId] d'avance (en tâche de fond) pour qu'il démarre sans délai au prochain playRes. */
     fun preload(ctx: Context, resId: Int) {
         init(ctx)
-        scope.launch { try { if (!cache.containsKey(resId)) { val l = decode(appCtx!!, resId); if (!cache.containsKey(resId)) cache[resId] = l } } catch (_: Exception) {} }
+        loopOf(resId)
     }
 
     /** Position de lecture (s) du morceau [resId] s'il est celui qui joue, sinon -1 : le générique de Vroum cale ses
@@ -130,8 +153,7 @@ object GameMusic {
         wantRes = resId
         swapJob?.cancel()
         swapJob = scope.launch {
-            val loop = try { cache.getOrPut(resId) { decode(appCtx!!, resId) } }
-                       catch (_: Exception) { return@launch }
+            val loop = try { loopOf(resId).await() } catch (_: Exception) { return@launch }
             if (wantRes != resId) return@launch
             val next = try { buildTrack(loop) } catch (_: Exception) { return@launch }
             val prev = track

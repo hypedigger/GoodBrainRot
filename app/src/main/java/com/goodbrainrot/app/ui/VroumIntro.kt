@@ -101,8 +101,7 @@ internal fun VroumIntroOverlay(view: VroumCineView, onReady: () -> Unit, onSkip:
         onReady()
         view.renderer.started = true
         while (true) {
-            withFrameNanos { }
-            clock.floatValue = view.renderer.time; speed.floatValue = view.renderer.speedFx
+            withFrameNanos { clock.floatValue = view.renderer.time; speed.floatValue = view.renderer.speedFx }
             if (view.renderer.ambient) { onDone(); break }
         }
     }
@@ -261,9 +260,9 @@ internal fun VroumTitleScreen(spr: VSprites, hero: Int, logoSince: Float, onPlay
     val paint = vroumPaintOf(hero, look)
     val base = spr.paintBase.getOrNull(hero) ?: V_PINK
     val col = paintColor(base, paint)
-    val img = spr.fronts.getOrNull(hero) ?: spr.vehicles.getOrNull(hero)
+    val img = spr.fronts.getOrNull(hero)
     val clock = remember { mutableFloatStateOf(0f) }
-    LaunchedEffect(Unit) { val t0 = withFrameNanos { it }; while (true) { val n = withFrameNanos { it }; clock.floatValue = (n - t0) / 1e9f } }
+    LaunchedEffect(Unit) { val t0 = withFrameNanos { it }; while (true) withFrameNanos { n -> clock.floatValue = (n - t0) / 1e9f } }
     val tt = { clock.floatValue }
     val enter = remember { Animatable(0f) }
     LaunchedEffect(Unit) { enter.animateTo(1f, spring(dampingRatio = 0.62f, stiffness = 140f)) }

@@ -82,7 +82,7 @@ internal object VCine {
     fun lerp(a: Float, b: Float, k: Float) = a + (b - a) * k
 }
 
-internal class VroumCineView(ctx: Context, hero: Int, heroHue: Float, musicRes: Int) : GLSurfaceView(ctx) {
+internal class VroumCineView(ctx: Context, hero: Int, heroHue: Float, musicRes: Int) : PacedGlView(ctx) {
     val renderer = VroumCineRenderer(ctx, hero, heroHue, musicRes)
     init {
         setEGLContextClientVersion(2)

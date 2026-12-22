@@ -1,0 +1,240 @@
+package com.goodbrainrot.app.ui
+
+import android.app.Activity
+import android.content.Context
+import android.hardware.display.DisplayManager
+import android.opengl.GLSurfaceView
+import android.os.Build
+import android.os.Handler
+import android.os.HandlerThread
+import android.os.Looper
+import android.os.Process
+import android.os.SystemClock
+import android.view.Choreographer
+import android.view.MotionEvent
+import android.view.Surface
+import android.view.SurfaceHolder
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.MonotonicFrameClock
+import kotlinx.coroutines.CancellableContinuation
+import kotlinx.coroutines.suspendCancellableCoroutine
+import java.util.concurrent.CopyOnWriteArrayList
+import java.util.concurrent.atomic.AtomicInteger
+import kotlin.math.abs
+import kotlin.math.max
+
+/**
+ * Cadence d'image de TOUTE l'appli (batterie, chauffe) : un seul endroit décide quand une image est produite, pour
+ * Compose (chaque `withFrameNanos`, chaque animation : [ComposeClock]) comme pour les vues OpenGL ([PacedGlView]).
+ *
+ *  - pleine cadence : 60 images/s au plus. L'écran est demandé à 60 Hz ; s'il reste plus rapide, on prend une
+ *    synchro verticale sur deux (120 -> 60). Jamais de division qui saccade (90 Hz reste à 90, pas 45) ;
+ *  - cadence calme : 30 images/s, quand personne ne touche l'écran depuis [MENU_IDLE_MS] dans un menu ou
+ *    [PLAY_IDLE_MS] dans un jeu ; pleine cadence dès l'image qui suit un toucher ;
+ *  - un moment qui se regarde sans toucher (course, film) garde la pleine cadence : [KeepFullFrameRate].
+ *
+ * Personne n'attend d'image : aucun réveil. Le temps transmis reste celui de la synchro verticale : la vitesse des
+ * animations et des jeux ne dépend pas de la cadence.
+ */
+object FramePacer {
+    private const val MENU_IDLE_MS = 3_000L
+    private const val PLAY_IDLE_MS = 20_000L
+
+    @Volatile private var periodNs = 16_666_667L
+    @Volatile private var lastTouch = SystemClock.uptimeMillis()
+    @Volatile private var fingerDown = false
+    @Volatile private var idleMs = PLAY_IDLE_MS
+    private val holds = AtomicInteger()
+
+    /** Vrai quand l'appli tourne en cadence calme (30 images/s). */
+    val calm: Boolean
+        get() = !fingerDown && holds.get() == 0 && SystemClock.uptimeMillis() - lastTouch > idleMs
+
+    // ------------------------------------------------------------------ branchement sur l'activité
+    private var displayListener: DisplayManager.DisplayListener? = null
+    private var owner = 0      // (identité de l'activité branchée : une ancienne qui se termine ne débranche pas la nouvelle)
+
+    /** À la création de l'activité : demande un écran à 60 Hz et suit sa fréquence réelle. */
+    @Suppress("DEPRECATION")
+    fun attach(activity: Activity) {
+        val display = activity.windowManager.defaultDisplay
+        fun read() { display.refreshRate.let { if (it > 20f) periodNs = (1e9 / it).toLong() } }
+        read()
+        val mode = display.mode
+        display.supportedModes
+            .filter { it.physicalWidth == mode.physicalWidth && it.physicalHeight == mode.physicalHeight && it.refreshRate in 59f..61f }
+            .minByOrNull { abs(it.refreshRate - 60f) }
+            ?.let { m -> activity.window.attributes = activity.window.attributes.also { it.preferredRefreshRate = m.refreshRate } }
+        val dm = activity.getSystemService(Context.DISPLAY_SERVICE) as DisplayManager
+        displayListener?.let { dm.unregisterDisplayListener(it) }
+        displayListener = object : DisplayManager.DisplayListener {
+            override fun onDisplayAdded(id: Int) {}
+            override fun onDisplayRemoved(id: Int) {}
+            override fun onDisplayChanged(id: Int) { if (id == display.displayId) read() }
+        }.also { dm.registerDisplayListener(it, Handler(Looper.getMainLooper())) }
+        owner = System.identityHashCode(activity)
+        fingerDown = false
+        wake()
+    }
+
+    fun detach(activity: Activity) {
+        if (owner != System.identityHashCode(activity)) return
+        displayListener?.let { (activity.getSystemService(Context.DISPLAY_SERVICE) as DisplayManager).unregisterDisplayListener(it) }
+        displayListener = null
+    }
+
+    fun onTouch(ev: MotionEvent) {
+        fingerDown = ev.actionMasked != MotionEvent.ACTION_UP && ev.actionMasked != MotionEvent.ACTION_CANCEL
+        wake()
+    }
+
+    /** Écran affiché : un menu se calme vite, un jeu après une vraie absence. */
+    fun onScreen(menu: Boolean) { idleMs = if (menu) MENU_IDLE_MS else PLAY_IDLE_MS; wake() }
+
+    /** Repart en pleine cadence, sans attendre la fin de l'image calme en cours. */
+    fun wake() {
+        val slept = calm
+        lastTouch = SystemClock.uptimeMillis()
+        if (slept) { ComposeClock.hurry(); GlDriver.hurry() }
+    }
+
+    internal fun hold() { holds.incrementAndGet(); ComposeClock.hurry(); GlDriver.hurry() }
+    internal fun release() { holds.decrementAndGet(); lastTouch = SystemClock.uptimeMillis() }
+
+    // ------------------------------------------------------------------ quelle synchro verticale donne une image
+    /** Nombre de synchros verticales par image. */
+    private fun step(): Int = max(1, (1e9 / periodNs / (if (calm) 30.0 else 60.0) + 0.1).toInt())
+
+    @Volatile private var granted = 0L
+
+    /**
+     * Heure (System.nanoTime) de l'image en cours pour un rendu 3D : celle de la synchro verticale, donc des pas de temps
+     * réguliers même quand le fil de rendu se réveille un peu tard. Sans synchro récente : l'heure tout court.
+     */
+    fun glTime(): Long { val g = granted; val n = System.nanoTime(); return if (n - g in 0L..60_000_000L) g else n }
+
+    /**
+     * La synchro [t] donne-t-elle une image ? Décision commune à l'interface et à la 3D : elles avancent ensemble (les
+     * étiquettes de l'île restent collées à leur lieu). Une synchro manquée ne coûte qu'elle : on repart de la suivante.
+     */
+    @Synchronized
+    private fun due(t: Long): Boolean {
+        val d = t - granted
+        if (d <= periodNs / 2) return true                       // même synchro que l'autre horloge (ou image en retard)
+        if (d < (step() - 0.5) * periodNs) return false
+        granted = t
+        return true
+    }
+
+    /** Délai avant de redemander une synchro : en cadence calme, on dort pendant celles qu'on sautera. */
+    @Synchronized
+    private fun nap(): Long {
+        val s = step()
+        if (s < 2 || !calm) return 0L
+        return ((granted + (s - 1) * periodNs + 1_000_000L - System.nanoTime()) / 1_000_000L).coerceIn(0L, 40L)
+    }
+
+    // ------------------------------------------------------------------ Compose
+    /** Horloge d'image de Compose (voir MainActivity) : toutes les animations de l'interface passent par elle. */
+    object ComposeClock : MonotonicFrameClock, Choreographer.FrameCallback {
+        private class Awaiter<R>(val onFrame: (Long) -> R, val co: CancellableContinuation<R>) {
+            fun run(t: Long) { co.resumeWith(runCatching { onFrame(t) }) }
+        }
+        private val lock = Any()
+        private var waiting = ArrayList<Awaiter<*>>()
+        private var running = ArrayList<Awaiter<*>>()
+        private var posted = false
+        private val choreographer: Choreographer by lazy(LazyThreadSafetyMode.NONE) { Choreographer.getInstance() }   // (fil principal)
+
+        override suspend fun <R> withFrameNanos(onFrame: (Long) -> R): R = suspendCancellableCoroutine { co ->
+            val a = Awaiter(onFrame, co)
+            synchronized(lock) {
+                waiting.add(a)
+                if (!posted) { posted = true; choreographer.postFrameCallbackDelayed(this, nap()) }
+            }
+            co.invokeOnCancellation { synchronized(lock) { waiting.remove(a) } }
+        }
+
+        override fun doFrame(t: Long) {
+            synchronized(lock) {
+                if (waiting.isEmpty()) { posted = false; return }
+                if (!due(t)) { choreographer.postFrameCallback(this); return }
+                posted = false
+                val w = waiting; waiting = running; running = w
+            }
+            for (i in running.indices) running[i].run(t)
+            running.clear()
+        }
+
+        internal fun hurry() = synchronized(lock) {
+            if (posted) { choreographer.removeFrameCallback(this); choreographer.postFrameCallback(this) }
+        }
+    }
+
+    // ------------------------------------------------------------------ OpenGL
+    /**
+     * Demande les images des vues 3D depuis son propre fil : un à-coup de l'interface ne fait pas trembler un jeu.
+     */
+    internal object GlDriver : Choreographer.FrameCallback {
+        private val views = CopyOnWriteArrayList<PacedGlView>()
+        private val handler by lazy {
+            Handler(HandlerThread("frame-pacer", Process.THREAD_PRIORITY_DISPLAY).apply { start() }.looper)
+        }
+        private var choreographer: Choreographer? = null        // (fil du pilote)
+        private var posted = false
+        private val kick = Runnable {
+            val c = choreographer ?: Choreographer.getInstance().also { choreographer = it }
+            if (posted) c.removeFrameCallback(this)
+            posted = views.isNotEmpty()
+            if (posted) c.postFrameCallback(this)
+        }
+
+        fun add(v: PacedGlView) { if (views.addIfAbsent(v)) handler.post(kick) }
+        fun remove(v: PacedGlView) { views.remove(v) }
+        fun hurry() { if (views.isNotEmpty()) handler.post(kick) }
+
+        override fun doFrame(t: Long) {
+            posted = views.isNotEmpty()
+            if (!posted) return
+            if (due(t)) for (v in views) v.requestRender()
+            choreographer?.postFrameCallbackDelayed(this, nap())
+        }
+    }
+}
+
+/**
+ * Vue OpenGL animée au rythme de [FramePacer]. `renderMode = RENDERMODE_CONTINUOUSLY` s'écrit comme d'habitude, mais les
+ * images sont demandées une à une : jamais plus que la cadence, et aucune quand la vue est en pause, détachée ou cachée.
+ */
+internal open class PacedGlView(ctx: Context) : GLSurfaceView(ctx) {
+    private var animated = false
+    private var paused = false
+    private var attached = false
+    private var shown = false
+
+    private fun sync() { if (animated && attached && shown && !paused) FramePacer.GlDriver.add(this) else FramePacer.GlDriver.remove(this) }
+
+    override fun setRenderMode(mode: Int) {
+        animated = mode == RENDERMODE_CONTINUOUSLY
+        super.setRenderMode(RENDERMODE_WHEN_DIRTY)
+        sync()
+    }
+    override fun onPause() { paused = true; sync(); super.onPause() }
+    override fun onResume() { super.onResume(); paused = false; sync() }
+    override fun onAttachedToWindow() { super.onAttachedToWindow(); attached = true; sync() }
+    override fun onDetachedFromWindow() { attached = false; sync(); super.onDetachedFromWindow() }
+    override fun onWindowVisibilityChanged(visibility: Int) { super.onWindowVisibilityChanged(visibility); shown = visibility == VISIBLE; sync() }
+
+    override fun surfaceCreated(holder: SurfaceHolder) {
+        super.surfaceCreated(holder)
+        // (l'écran sait que 60 images/s suffisent, même s'il n'a pas suivi la demande de la fenêtre)
+        if (Build.VERSION.SDK_INT >= 30) try { holder.surface.setFrameRate(60f, Surface.FRAME_RATE_COMPATIBILITY_DEFAULT) } catch (_: Exception) {}
+    }
+}
+
+/** Tant que [active] : pleine cadence même sans toucher (course en cours, film, démonstration). */
+@Composable
+internal fun KeepFullFrameRate(active: Boolean = true) {
+    if (active) DisposableEffect(Unit) { FramePacer.hold(); onDispose { FramePacer.release() } }
+}

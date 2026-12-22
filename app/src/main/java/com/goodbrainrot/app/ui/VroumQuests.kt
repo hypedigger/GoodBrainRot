@@ -148,7 +148,7 @@ internal fun rollChest(): VChest {
 internal fun StickerCell(img: ImageBitmap?, owned: Boolean, modifier: Modifier = Modifier, crop: Boolean = false, tilt: Float = 0f) {
     Box(modifier.aspectRatio(1f).graphicsLayer { rotationZ = if (owned) tilt else 0f }.shadow(if (owned) 5.dp else 0.dp, RoundedCornerShape(16.dp), clip = false)
         .clip(RoundedCornerShape(16.dp)).background(if (owned) Color.White else Color(0x33FFFFFF)).padding(if (crop) 4.dp else 6.dp), contentAlignment = Alignment.Center) {
-        if (img != null) Image(BitmapPainter(img), null, Modifier.fillMaxSize().clip(RoundedCornerShape(12.dp)), contentScale = if (crop) ContentScale.Crop else ContentScale.Fit,
+        ArtImage(img, Modifier.fillMaxSize().clip(RoundedCornerShape(12.dp)), contentScale = if (crop) ContentScale.Crop else ContentScale.Fit,
             colorFilter = if (owned) null else ColorFilter.tint(Color(0xF0181230), BlendMode.SrcAtop))
         if (!owned) Text("?", color = Color.White.copy(alpha = 0.75f), fontWeight = FontWeight.Black, fontStyle = FontStyle.Italic, fontSize = 22.sp, style = TextStyle(fontFamily = VROUM_FONT))
     }
@@ -182,7 +182,7 @@ internal fun AlbumScreen(spr: VSprites, onBack: () -> Unit) {
             LazyVerticalGrid(GridCells.Adaptive(68.dp), Modifier.fillMaxSize(), contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 24.dp),
                 horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 item(span = { GridItemSpan(maxLineSpan) }) { title(R.string.vroum_album_circuits, R.string.vroum_album_circuits_how, THEMES.count { "c_${it.key}" in have }, THEMES.size) }
-                items(THEMES.size) { i -> StickerCell(spr.cards.getOrNull(i), "c_${THEMES[i].key}" in have, crop = true, tilt = if (i % 2 == 0) -3f else 3f) }
+                items(THEMES.size) { i -> StickerCell(spr.thumbs.getOrNull(i), "c_${THEMES[i].key}" in have, crop = true, tilt = if (i % 2 == 0) -3f else 3f) }
                 item(span = { GridItemSpan(maxLineSpan) }) { title(R.string.vroum_album_cups, R.string.vroum_album_cups_how, CUPS.count { "t_${it.key}" in have }, CUPS.size) }
                 items(CUPS.size) { i -> StickerCell(spr.cups.getOrNull(i), "t_${CUPS[i].key}" in have, tilt = if (i % 2 == 0) 3f else -3f) }
                 item(span = { GridItemSpan(maxLineSpan) }) { title(R.string.vroum_album_surprise, R.string.vroum_album_surprise_how, pool.count { "s_$it" in have }, pool.size) }
@@ -202,7 +202,7 @@ internal fun AlbumScreen(spr: VSprites, onBack: () -> Unit) {
 internal fun ChestOverlay(spr: VSprites, chest: VChest, onOpen: () -> Unit, onDone: () -> Unit) {
     var t by remember { mutableStateOf(0f) }
     var openAt by remember { mutableStateOf(-1f) }
-    LaunchedEffect(Unit) { val t0 = withFrameNanos { it }; while (true) { val now = withFrameNanos { it }; t = (now - t0) / 1e9f } }
+    LaunchedEffect(Unit) { val t0 = withFrameNanos { it }; while (true) withFrameNanos { now -> t = (now - t0) / 1e9f } }
     val k = if (openAt < 0f) 0f else ((t - openAt) / 0.45f).coerceIn(0f, 1f)
     Box(Modifier.fillMaxSize().background(Color(0xD9120C2E)).clickableNoRipple { if (openAt < 0f) { openAt = t; onOpen() } else if (t - openAt > 0.9f) onDone() }, contentAlignment = Alignment.Center) {
         Column(horizontalAlignment = Alignment.CenterHorizontally) {

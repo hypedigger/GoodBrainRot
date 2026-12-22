@@ -78,6 +78,8 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.offset
 import androidx.compose.runtime.rememberCoroutineScope
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import androidx.compose.foundation.layout.WindowInsets
@@ -2476,92 +2478,39 @@ fun ShmupScreen(onBack: () -> Unit) {
         } catch (_: Exception) { null }
     }
 
-    // Sprites PNG (CC0 Kenney Pixel Shmup) — cachés par imageResource
-    // Fonds de stage pixel-art (IA) pour les 6 stages.
-    val stageBg = listOf(
-        ImageBitmap.imageResource(R.drawable.cs_bg1),
-        ImageBitmap.imageResource(R.drawable.cs_bg2),
-        ImageBitmap.imageResource(R.drawable.cs_bg3),
-        ImageBitmap.imageResource(R.drawable.cs_bg4),
-        ImageBitmap.imageResource(R.drawable.cs_bg5),
-        ImageBitmap.imageResource(R.drawable.cs_bg6)
-    )
-    // Les recherches de ressources PAR NOM (getIdentifier, lentes) sont faites UNE fois et mémorisées : elles étaient
-    // refaites à chaque recomposition (57 recherches par frame).
-    // Projectiles ennemis IA (cs_proj_1..24) : chargés dynamiquement.
-    val projIds = remember {
-        (1..24).mapNotNull { i ->
-            val id = ctx.resources.getIdentifier("cs_proj_$i", "drawable", ctx.packageName)
-            if (id != 0) id else null
+    // Toutes les images sont décodées hors du fil principal (voir ArtList.kt) : le jeu s'ouvre aussitôt, sur l'intro.
+    val artScope = rememberCoroutineScope()
+    // Fonds de stage pixel-art : celui qui défile, le suivant, et le précédent le temps de passer de l'un à l'autre.
+    val stageBg = remember { ArtList(ctx.resources, artScope, SH_BGS, keep = 3) }
+    val arts = remember { ArtList(ctx.resources, artScope, SH_ARTS, keep = 3, readable = true) }
+    // Sprites communs à tous les stages, prêts bien avant la fin de l'intro.
+    var sprites by remember { mutableStateOf<ShSprites?>(null) }
+    LaunchedEffect(Unit) { sprites = loadShSprites(ctx, stageBg) }
+    // Sprites IA propres à un stage (mid-boss, ennemis, destructibles) : le stage en cours, et le prochain préparé d'avance.
+    val stageSets = remember { androidx.compose.runtime.mutableStateMapOf<Int, ShStageArt>() }
+    val stagesLoading = remember { HashSet<Int>() }
+    LaunchedEffect(phase, level, startLevel, pendingLevel, mode) {
+        val next = when (phase) {
+            ShPhase.CINEMA, ShPhase.MODE, ShPhase.SHIP, ShPhase.SCORES -> if (mode == ShMode.BOSSRUSH) 1 else startLevel
+            ShPhase.STAGE_RESULT, ShPhase.SHIP_EXIT -> pendingLevel
+            else -> if (mode == ShMode.BOSSRUSH && level < RUSH_BOSSES) level + 1 else level
         }
+        stageSets.keys.toList().forEach { if (it != level && it != next) stageSets.remove(it) }
+        // illustrations plein écran des écrans qui suivent
+        when (phase) {
+            ShPhase.CINEMA -> arts.warm(listOf(shArt(R.drawable.cs_mascot), shArt(R.drawable.cs_intro), shArt(R.drawable.cs_menu)))
+            ShPhase.MODE, ShPhase.SHIP -> arts.warm(listOf(shStageArt(next), shArt(R.drawable.cs_menu)))
+            ShPhase.PLAYING -> arts.warm(listOf(shArt(R.drawable.cs_gameover), shWinArt(level)))
+            ShPhase.STAGE_RESULT -> arts.warm(listOf(if (finalToCongrats) shArt(R.drawable.cs_victory) else shStageArt(next), shWinArt(level)))
+            ShPhase.CONGRATS, ShPhase.GAME_OVER -> arts.warm(shArt(R.drawable.cs_intro))
+            else -> {}
+        }
+        for (lv in intArrayOf(level, next)) if (lv !in stageSets && stagesLoading.add(lv)) artScope.launch {
+            try { stageSets[lv] = loadShStage(ctx, lv) } finally { stagesLoading.remove(lv) }
+        }
+        stageBg.warm(level - 1)
+        stageBg.warm(next - 1)
     }
-    val projSpritesRaw = projIds.map { ImageBitmap.imageResource(it) }
-    val projSpritesList = remember(projSpritesRaw) { projSpritesRaw }
-    // Police des pièces (cs_pf_0..10) : chargée dynamiquement.
-    val coinFontIds = remember {
-        (0..10).mapNotNull { i ->
-            val id = ctx.resources.getIdentifier("cs_pf_$i", "drawable", ctx.packageName)
-            if (id != 0) id else null
-        }
-    }
-    val coinFontList = coinFontIds.map { ImageBitmap.imageResource(it) }
-    // Vague C : variantes de phase des boss (boss_s{n}_p2 / _p3), nullables si pas générées (identifiant 0).
-    val bossP2Ids = remember { (1..5).map { i -> ctx.resources.getIdentifier("boss_s${i}_p2", "drawable", ctx.packageName) } }
-    val bossP3Ids = remember { (1..5).map { i -> ctx.resources.getIdentifier("boss_s${i}_p3", "drawable", ctx.packageName) } }
-    val bossP2List = bossP2Ids.map { id -> if (id != 0) ImageBitmap.imageResource(id) else null }
-    val bossP3List = bossP3Ids.map { id -> if (id != 0) ImageBitmap.imageResource(id) else null }
-    val sprites = ShSprites(
-        ImageBitmap.imageResource(R.drawable.ship_red),
-        ImageBitmap.imageResource(R.drawable.ship_green),
-        ImageBitmap.imageResource(R.drawable.ship_blue),
-        ImageBitmap.imageResource(R.drawable.ship_bee),
-        ImageBitmap.imageResource(R.drawable.enemy_a),
-        ImageBitmap.imageResource(R.drawable.enemy_b),
-        ImageBitmap.imageResource(R.drawable.miniboss_s),
-        ImageBitmap.imageResource(R.drawable.boss_s1),
-        ImageBitmap.imageResource(R.drawable.boss_s2),
-        ImageBitmap.imageResource(R.drawable.boss_s3),
-        ImageBitmap.imageResource(R.drawable.boss_s4),
-        ImageBitmap.imageResource(R.drawable.boss_s5),
-        stageBg,
-        itemPu = ImageBitmap.imageResource(R.drawable.cs_item_pu),
-        itemBh = ImageBitmap.imageResource(R.drawable.cs_item_bh),
-        coin = ImageBitmap.imageResource(R.drawable.cs_coin),
-        gem = ImageBitmap.imageResource(R.drawable.cs_gem),
-        treasures = mapOf(
-            1 to ImageBitmap.imageResource(R.drawable.cs_tres1),
-            5 to ImageBitmap.imageResource(R.drawable.cs_tres5),
-            10 to ImageBitmap.imageResource(R.drawable.cs_tres10),
-            20 to ImageBitmap.imageResource(R.drawable.cs_tres20),
-            50 to ImageBitmap.imageResource(R.drawable.cs_tres50),
-            100 to ImageBitmap.imageResource(R.drawable.cs_tres100)
-        ),
-        itemGiant = ImageBitmap.imageResource(R.drawable.cs_geant),
-        itemBomb = ImageBitmap.imageResource(R.drawable.cs_bomb),
-        putext = ImageBitmap.imageResource(R.drawable.cs_putext),
-        fang = ImageBitmap.imageResource(R.drawable.cs_fang),
-        itemMega = ImageBitmap.imageResource(R.drawable.cs_mpu),
-        coinFont = coinFontList,
-        projSprites = projSpritesList,
-        bossP2 = bossP2List,
-        bossP3 = bossP3List
-    )
-
-    // Sprites IA (validés) du stage courant : mid-boss cs_mb_s{lvl}_{i}, ennemis cs_en_*, destructibles cs_ds_*
-    fun spriteIdsFor(prefix: String, maxN: Int): List<Int> =
-        (1..maxN).mapNotNull { i ->
-            val id = ctx.resources.getIdentifier("${prefix}${level}_$i", "drawable", ctx.packageName)
-            if (id != 0) id else null
-        }
-    val midBossIds = remember(level) { spriteIdsFor("cs_mb_s", 8) }
-    val enemyIds = remember(level) { spriteIdsFor("cs_en_s", 16) }
-    val cannonIds = remember(level) { spriteIdsFor("cs_ds_s", 6) }
-    val midBossSprites = ArrayList<ImageBitmap>(midBossIds.size)
-    for (mbId in midBossIds) midBossSprites.add(ImageBitmap.imageResource(mbId))
-    val enemySprites = ArrayList<ImageBitmap>(enemyIds.size)
-    for (enId in enemyIds) enemySprites.add(ImageBitmap.imageResource(enId))
-    val cannonSprites = ArrayList<ImageBitmap>(cannonIds.size)
-    for (dsId in cannonIds) cannonSprites.add(ImageBitmap.imageResource(dsId))
 
     // Taille d'écran pour laquelle la partie est construite. Une ROTATION en pleine partie ne doit PAS recréer le jeu :
     // avant, la partie était clé sur la taille du Canvas, et tourner l'écran relançait le stage depuis son début (score,
@@ -2573,15 +2522,18 @@ fun ShmupScreen(onBack: () -> Unit) {
         phase == ShPhase.SCORES || phase == ShPhase.NAME_ENTRY
     val gameSize = if (sizeLock.size == IntSize.Zero || sizeLock.token != runToken || menuPhase) canvasSize else sizeLock.size
     sizeLock.size = gameSize; sizeLock.token = runToken
-    val game = remember(runToken, gameSize, mode, ship) {
-        if (gameSize == IntSize.Zero) null
+    // (dans les menus, qui couvrent tout l'écran, aucune partie ne tourne dessous)
+    val stageArt = stageSets[level]
+    val artReady = sprites != null && stageArt != null
+    val game = remember(runToken, gameSize, mode, ship, menuPhase, artReady) {
+        if (gameSize == IntSize.Zero || menuPhase || stageArt == null || !artReady) null
         else ShmupGame(
             // Vague B : le monde fait 1.5 écran de large, la caméra suit le vaisseau.
             gameSize.width * 1.5f, gameSize.height.toFloat(), mode, ship,
             viewW = gameSize.width.toFloat(),
             level = level, initLives = carryLives, initPower = carryPower, initBombs = carryBombs,
             initScore = carryScore, initCoins = carryCoins, initPerfect = carryPerfect,
-            midBossSprites = midBossSprites, enemySprites = enemySprites, cannonSprites = cannonSprites
+            midBossSprites = stageArt.midBoss, enemySprites = stageArt.enemies, cannonSprites = stageArt.cannons
         )
     }
 
@@ -2624,10 +2576,10 @@ fun ShmupScreen(onBack: () -> Unit) {
     LaunchedEffect(game, phase) {
         if (game == null) return@LaunchedEffect
         var last = 0L
-        while (true) {
-            val now = withFrameNanos { it }
+        // (tout se fait DANS l'image : le geste et le tir se voient une image plus tôt)
+        while (true) withFrameNanos { now ->
             // App en arrière-plan : rien ne bouge ; au retour, la 1re frame repart d'un dt nul (pas de saut de temps).
-            if (shmupAppPaused) { last = 0L; continue }
+            if (shmupAppPaused) { last = 0L; return@withFrameNanos }
             if (last != 0L) {
                 val dt = ((now - last) / 1_000_000_000f).coerceIn(0f, 0.05f)
                 game.updateAmbient(dt)
@@ -3059,7 +3011,7 @@ fun ShmupScreen(onBack: () -> Unit) {
                         .then(if (fit != 1f) Modifier.graphicsLayer { scaleX = fit; scaleY = fit; clip = true } else Modifier)
                 ) {
                     @Suppress("UNUSED_EXPRESSION") frameTick   // lecture d'état en phase de DESSIN : déclenche le redraw
-                    drawGame(game, phase, logo, sprites)
+                    sprites?.let { drawGame(game, phase, logo, it) }
                 }
             }
         }
@@ -3070,7 +3022,7 @@ fun ShmupScreen(onBack: () -> Unit) {
         }
 
         // --- Overlays ---
-        when (phase) {
+        androidx.compose.runtime.CompositionLocalProvider(LocalShArts provides arts) { when (phase) {
             ShPhase.CINEMA -> CinematicIntro(onDone = { SoundEngine.playUi(); phase = ShPhase.MODE })
             ShPhase.MODE -> ModeSelect(
                 onPick = { m -> SoundEngine.playUi(); mode = m; phase = ShPhase.SHIP },
@@ -3090,7 +3042,7 @@ fun ShmupScreen(onBack: () -> Unit) {
                 if (game?.stageHitless == true) "PERFECT" else "STAGE $level CLEAR",
                 if (game?.stageHitless == true) GOLD else CYAN
             )
-            ShPhase.STAGE_RESULT -> game?.let { g ->
+            ShPhase.STAGE_RESULT -> game?.let { g -> sprites?.let { sprites ->
                 StageResult(
                     level = level.coerceIn(1, 6),   // niveau 6 -> écran de victoire du niveau 6
                     coinsByValue = g.coinsByValue,
@@ -3118,13 +3070,13 @@ fun ShmupScreen(onBack: () -> Unit) {
                         }
                     }
                 )
-            }
+            } }
             ShPhase.BOSS_DYING -> {}   // on laisse l'explosion à l'écran
             ShPhase.SHIP_EXIT -> if (clearBanner) CenterBanner(
                 if (clearPerfect) "PERFECT" else "STAGE CLEAR",
                 if (clearPerfect) GOLD else CYAN
             )
-            ShPhase.CONGRATS -> {
+            ShPhase.CONGRATS -> sprites?.let { sprites ->
                 if (outroLogo) {
                     // Étape 2 : logo « un jeu GoodBrainRot » plein écran ; un clic -> high-scores.
                     OutroLogoScreen(onDone = {
@@ -3157,7 +3109,7 @@ fun ShmupScreen(onBack: () -> Unit) {
                 }
             )
             ShPhase.NAME_ENTRY -> { phase = ShPhase.SCORES }   // (plus de saisie de nom)
-            ShPhase.SCORES -> ScoreBoard(
+            ShPhase.SCORES -> sprites?.let { sprites -> ScoreBoard(
                 score = hudScore, scored = mode.scored, newBest = newBest, gameKey = scoreKey,
                 shipImg = if (ship == ShShip.BRAINROT && logo != null) logo else playerImg(sprites, ship),
                 subtitle = when (mode) {   // chaque tableau annonce sa difficulté / son mode
@@ -3169,7 +3121,7 @@ fun ShmupScreen(onBack: () -> Unit) {
                 extra = if (mode == ShMode.BOSSRUSH && rushBonus >= 0) "%d:%02d   BONUS +%d".format(rushTime.toInt() / 60, rushTime.toInt() % 60, rushBonus) else null,
                 onReplay = { phase = ShPhase.SHIP },   // rejouer = re-choisir son vaisseau
                 onBack = onBack
-            )
+            ) }
             ShPhase.PLAYING -> {
                 // chrono du SCORE ATTACK, en haut au centre
                 if (mode == ShMode.SCORE) {
@@ -3193,7 +3145,7 @@ fun ShmupScreen(onBack: () -> Unit) {
                 if (game != null) BombButton(hudBombs) { game.tryBomb() }
                 if (hudBossWarn) BossWarningBanner(hudBossWarnBoss)
             }
-        }
+        } }
         if (showOptions) OptionsOverlay(onClose = { SoundEngine.playUi(); showOptions = false })
     }
 }
@@ -4346,7 +4298,7 @@ private class ShSprites(
     val mini: ImageBitmap,
     val b1: ImageBitmap, val b2: ImageBitmap, val b3: ImageBitmap,
     val b4: ImageBitmap, val b5: ImageBitmap,
-    val stageBg: List<ImageBitmap?> = emptyList(),
+    val stageBg: ArtList,
     // Items IA validés (nullable) : power-up, tourbillon (trou noir), pièce, gemme
     val itemPu: ImageBitmap? = null, val itemBh: ImageBitmap? = null,
     val coin: ImageBitmap? = null, val gem: ImageBitmap? = null,
@@ -4371,6 +4323,79 @@ private class ShSprites(
     val bossP2: List<ImageBitmap?> = emptyList(),
     val bossP3: List<ImageBitmap?> = emptyList()
 )
+
+/** Sprites propres à un stage. */
+private class ShStageArt(val midBoss: List<ImageBitmap>, val enemies: List<ImageBitmap>, val cannons: List<ImageBitmap>)
+
+/** Fonds de stage, dans l'ordre des niveaux. */
+private val SH_BGS = listOf(R.drawable.cs_bg1, R.drawable.cs_bg2, R.drawable.cs_bg3, R.drawable.cs_bg4, R.drawable.cs_bg5, R.drawable.cs_bg6)
+
+/** Illustrations plein écran (5 Mo chacune) : décodées un peu avant leur écran, puis libérées. */
+private val SH_ARTS = listOf(
+    R.drawable.cs_mascot, R.drawable.cs_intro, R.drawable.cs_menu, R.drawable.cs_gameover, R.drawable.cs_victory,
+    R.drawable.cs_stage1, R.drawable.cs_stage2, R.drawable.cs_stage3, R.drawable.cs_stage4, R.drawable.cs_stage5, R.drawable.cs_stage6,
+    R.drawable.cs_win1, R.drawable.cs_win2, R.drawable.cs_win3, R.drawable.cs_win4, R.drawable.cs_win5, R.drawable.cs_win6
+)
+private fun shArt(id: Int): Int = SH_ARTS.indexOf(id)
+private fun shStageArt(level: Int): Int = shArt(R.drawable.cs_stage1) + level.coerceIn(1, 6) - 1
+private fun shWinArt(level: Int): Int = shArt(R.drawable.cs_win1) + level.coerceIn(1, 6) - 1
+private val LocalShArts = androidx.compose.runtime.staticCompositionLocalOf<ArtList?> { null }
+
+/** L'illustration n° [i] si elle est prête (sinon null, et elle apparaîtra en fondu). */
+@Composable
+private fun shArtOrNull(i: Int): ImageBitmap? = LocalShArts.current?.getOrNull(i)
+
+/** L'illustration n° [i], tout de suite : préparée d'avance, ou à défaut décodée sur place. */
+@Composable
+private fun shArtNow(i: Int): ImageBitmap {
+    val arts = LocalShArts.current
+    val res = LocalContext.current.resources
+    return remember(i) { arts?.getOrNull(i) ?: ImageBitmap.imageResource(res, SH_ARTS[i]) }
+}
+
+/** Décode [ids] en parallèle, hors du fil principal. */
+private suspend fun decodeAll(ctx: android.content.Context, ids: Collection<Int>): Map<Int, ImageBitmap> = kotlinx.coroutines.coroutineScope {
+    val res = ctx.resources
+    ids.distinct().map { id -> async(ArtDecoder) { id to (decodeArt(res, id) ?: ImageBitmap.imageResource(res, id)) } }.awaitAll().toMap()
+}
+
+private suspend fun loadShStage(ctx: android.content.Context, level: Int): ShStageArt {
+    fun ids(prefix: String, maxN: Int) = (1..maxN).map { ctx.drawableId("$prefix${level}_$it") }.filter { it != 0 }
+    val mid = ids("cs_mb_s", 8); val en = ids("cs_en_s", 16); val ds = ids("cs_ds_s", 6)
+    val m = decodeAll(ctx, mid + en + ds)
+    return ShStageArt(mid.map { m.getValue(it) }, en.map { m.getValue(it) }, ds.map { m.getValue(it) })
+}
+
+/** Sprites communs à tous les stages. */
+private suspend fun loadShSprites(ctx: android.content.Context, stageBg: ArtList): ShSprites {
+    // projectiles ennemis (cs_proj_1..24), police des pièces (cs_pf_0..10), phases des boss (boss_s{n}_p2 / _p3) : ceux qui existent
+    val proj = (1..24).map { ctx.drawableId("cs_proj_$it") }.filter { it != 0 }
+    val font = (0..10).map { ctx.drawableId("cs_pf_$it") }.filter { it != 0 }
+    val p2 = (1..5).map { ctx.drawableId("boss_s${it}_p2") }
+    val p3 = (1..5).map { ctx.drawableId("boss_s${it}_p3") }
+    val treasures = mapOf(1 to R.drawable.cs_tres1, 5 to R.drawable.cs_tres5, 10 to R.drawable.cs_tres10,
+        20 to R.drawable.cs_tres20, 50 to R.drawable.cs_tres50, 100 to R.drawable.cs_tres100)
+    val single = listOf(
+        R.drawable.ship_red, R.drawable.ship_green, R.drawable.ship_blue, R.drawable.ship_bee, R.drawable.enemy_a, R.drawable.enemy_b,
+        R.drawable.miniboss_s, R.drawable.boss_s1, R.drawable.boss_s2, R.drawable.boss_s3, R.drawable.boss_s4, R.drawable.boss_s5,
+        R.drawable.cs_item_pu, R.drawable.cs_item_bh, R.drawable.cs_coin, R.drawable.cs_gem, R.drawable.cs_geant, R.drawable.cs_bomb,
+        R.drawable.cs_putext, R.drawable.cs_fang, R.drawable.cs_mpu
+    )
+    val m = decodeAll(ctx, single + treasures.values + (proj + font + p2 + p3).filter { it != 0 })
+    fun img(id: Int) = m.getValue(id)
+    return ShSprites(
+        img(R.drawable.ship_red), img(R.drawable.ship_green), img(R.drawable.ship_blue), img(R.drawable.ship_bee),
+        img(R.drawable.enemy_a), img(R.drawable.enemy_b), img(R.drawable.miniboss_s),
+        img(R.drawable.boss_s1), img(R.drawable.boss_s2), img(R.drawable.boss_s3), img(R.drawable.boss_s4), img(R.drawable.boss_s5),
+        stageBg,
+        itemPu = img(R.drawable.cs_item_pu), itemBh = img(R.drawable.cs_item_bh), coin = img(R.drawable.cs_coin), gem = img(R.drawable.cs_gem),
+        treasures = treasures.mapValues { img(it.value) },
+        itemGiant = img(R.drawable.cs_geant), itemBomb = img(R.drawable.cs_bomb), putext = img(R.drawable.cs_putext),
+        fang = img(R.drawable.cs_fang), itemMega = img(R.drawable.cs_mpu),
+        coinFont = font.map { img(it) }, projSprites = proj.map { img(it) },
+        bossP2 = p2.map { m[it] }, bossP3 = p3.map { m[it] }
+    )
+}
 
 private fun playerDrawableRes(ship: ShShip): Int = when (ship) {
     ShShip.VULCAN -> R.drawable.ship_red
@@ -5154,12 +5179,7 @@ private fun CinematicIntro(onDone: () -> Unit) {
             .clickableNoRipple { if (step < 2) step = 2 else onDone() }
     ) {
         if (step >= 1) {
-            Image(
-                painter = painterResource(R.drawable.cs_intro),
-                contentDescription = null,
-                contentScale = ContentScale.Crop,
-                modifier = Modifier.fillMaxSize().graphicsLayer { scaleX = zoom; scaleY = zoom }
-            )
+            ArtImage(shArtOrNull(shArt(R.drawable.cs_intro)), Modifier.fillMaxSize().graphicsLayer { scaleX = zoom; scaleY = zoom })
             // vignettage léger pour asseoir le titre
             Box(modifier = Modifier.fillMaxSize().background(
                 Brush.verticalGradient(listOf(Color(0x66000000), Color.Transparent, Color(0x88000000)))))
@@ -5170,11 +5190,7 @@ private fun CinematicIntro(onDone: () -> Unit) {
                 verticalArrangement = Arrangement.Center,
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
-                Image(
-                    painter = painterResource(R.drawable.cs_mascot),
-                    contentDescription = null,
-                    modifier = Modifier.fillMaxWidth(0.55f).clip(RoundedCornerShape(24.dp))
-                )
+                ArtImage(shArtOrNull(shArt(R.drawable.cs_mascot)), Modifier.fillMaxWidth(0.55f).aspectRatio(1f).clip(RoundedCornerShape(24.dp)), contentScale = ContentScale.Fit)
                 Text(stringResource(R.string.shmup_a_game_by), color = Color(0xFF9E8FB0), fontFamily = PixelHud,
                     fontSize = 15.sp, modifier = Modifier.padding(top = 20.dp))
                 Text("GOODBRAINROT", color = Color(0xFFF4AFC9), fontFamily = PixelHud,
@@ -5203,8 +5219,8 @@ private fun CinematicIntro(onDone: () -> Unit) {
                 // Numéro de version en gris, discret, sous le titre
                 Text("v${com.goodbrainrot.app.BuildConfig.VERSION_NAME}", color = Color(0xFF8A8494),
                     fontFamily = PixelHud, fontSize = 11.sp, modifier = Modifier.padding(top = 10.dp))
-                Text(stringResource(R.string.shmup_tap_to_start), color = CYAN.copy(alpha = blink),
-                    fontFamily = PixelHud, fontSize = 18.sp, modifier = Modifier.padding(top = 30.dp))
+                Text(stringResource(R.string.shmup_tap_to_start), color = CYAN,
+                    fontFamily = PixelHud, fontSize = 18.sp, modifier = Modifier.padding(top = 30.dp).graphicsLayer { alpha = blink })
             }
         }
         if (flash > 0f) {
@@ -5240,12 +5256,7 @@ private fun ChromeText(text: String, grad: List<Color>, fs: androidx.compose.ui.
 /** Fond de menu : le hangar illustré + voile sombre pour la lisibilité de l'UI. */
 @Composable
 private fun MenuBackdrop() {
-    Image(
-        painter = painterResource(R.drawable.cs_menu),
-        contentDescription = null,
-        contentScale = ContentScale.Crop,
-        modifier = Modifier.fillMaxSize()
-    )
+    ArtImage(shArtOrNull(shArt(R.drawable.cs_menu)), Modifier.fillMaxSize())
     Box(modifier = Modifier.fillMaxSize().background(
         Brush.verticalGradient(listOf(Color(0xB007060F), Color(0x7007060F), Color(0xC907060F)))))
 }
@@ -5268,8 +5279,7 @@ private fun rememberFxClock(): androidx.compose.runtime.FloatState {
     val t = remember { mutableFloatStateOf(0f) }
     LaunchedEffect(Unit) {
         var last = 0L
-        while (true) {
-            val now = withFrameNanos { it }
+        while (true) withFrameNanos { now ->
             if (last != 0L && !shmupAppPaused) t.floatValue += ((now - last) / 1_000_000_000f).coerceIn(0f, 0.05f)
             last = now
         }
@@ -5751,7 +5761,7 @@ private fun DrawScope.drawWreckScene(art: ImageBitmap, blurred: ImageBitmap, wid
  */
 @Composable
 private fun GameOverOverlay(credits: Int, score: Int, scored: Boolean, onContinue: () -> Unit, onQuit: () -> Unit) {
-    val art = ImageBitmap.imageResource(R.drawable.cs_gameover)
+    val art = shArtNow(shArt(R.drawable.cs_gameover))
     // version floutée (fond du paysage) : réduite par paliers jusqu'à quelques pixels, puis étirée au dessin
     val blurred = remember(art) {
         var b = art.asAndroidBitmap()
@@ -5849,7 +5859,7 @@ private fun GameOverOverlay(credits: Int, score: Int, scored: Boolean, onContinu
 }
 
 @Composable
-private fun ShipSelect(startLevel: Int, onLevel: (Int) -> Unit, sprites: ShSprites, logo: ImageBitmap?,
+private fun ShipSelect(startLevel: Int, onLevel: (Int) -> Unit, sprites: ShSprites?, logo: ImageBitmap?,
                        onPick: (ShShip) -> Unit, onBack: () -> Unit, showLevels: Boolean = true) {
     // le premier vaisseau est choisi d'emblée : sa démo est visible dès l'arrivée sur l'écran
     var selected by remember { mutableStateOf(ShShip.values().first()) }
@@ -5923,7 +5933,7 @@ private fun ShipSelect(startLevel: Int, onLevel: (Int) -> Unit, sprites: ShSprit
                     .clip(RoundedCornerShape(10.dp))
                     .border(2.5.dp, frame, RoundedCornerShape(10.dp))
             ) {
-                AttractDemo(sprites, logo, forcedShip = s, forcedLevel = 1, initPower = 3,
+                if (sprites != null) AttractDemo(sprites, logo, forcedShip = s, forcedLevel = 1, initPower = 3,
                     muteAudio = true, shipYFrac = 0.66f)
                 Text(stringResource(R.string.shmup_demo) + " · " + stringResource(s.labelRes), color = s.accent,
                     fontFamily = PixelHud, fontSize = 12.sp,
@@ -6257,19 +6267,10 @@ private fun IntroOverlay(level: Int, durationS: Float) {
     // horloge du « GET READY » en feu (secousse de la carte et flash au moment du choc)
     val clock = if (hidden) null else rememberGetReadyClock(durationS)
     val shakeAmp = with(androidx.compose.ui.platform.LocalDensity.current) { 9.dp.toPx() }
-    // Illustration cinématique du stage (générée) + voile pour le texte
-    val art = when (level) {
-        1 -> R.drawable.cs_stage1; 2 -> R.drawable.cs_stage2; 3 -> R.drawable.cs_stage3
-        4 -> R.drawable.cs_stage4; 5 -> R.drawable.cs_stage5; else -> R.drawable.cs_stage6
-    }
     // Illustrations désormais au format portrait du téléphone → plein écran (Crop).
     Box(modifier = Modifier.fillMaxSize().background(Color(0xFF07060F)), contentAlignment = Alignment.Center) {
-        Image(
-            painter = painterResource(art),
-            contentDescription = null,
-            contentScale = ContentScale.Crop,
-            modifier = Modifier.fillMaxSize()
-        )
+        // illustration cinématique du stage + voile pour le texte
+        ArtImage(shArtOrNull(shStageArt(level)), Modifier.fillMaxSize())
         Box(modifier = Modifier.fillMaxSize().background(
             Brush.verticalGradient(listOf(Color(0x99000000), Color(0x22000000), Color(0x99000000)))))
         Column(horizontalAlignment = Alignment.CenterHorizontally,
@@ -6650,10 +6651,7 @@ private fun StageResult(
     val mm = (timeSec / 60f).toInt(); val ss = (timeSec % 60f).toInt()
     val bonus = if (hitless && scored) 5000 else 0
     val total = rows.sumOf { it.first * it.second }
-    val art = ImageBitmap.imageResource(when (level.coerceIn(1, 6)) {
-        1 -> R.drawable.cs_win1; 2 -> R.drawable.cs_win2; 3 -> R.drawable.cs_win3
-        4 -> R.drawable.cs_win4; 5 -> R.drawable.cs_win5; else -> R.drawable.cs_win6
-    })
+    val art = shArtNow(shWinArt(level))
     val clock = rememberFxClock()
     val scene = rememberEntrance(0, 700)
     val chipIn = rememberEntrance(120)
@@ -7261,7 +7259,7 @@ private fun ScoreBoard(score: Int, scored: Boolean, newBest: Boolean, shipImg: I
     }
     // le record à battre : le meilleur des AUTRES scores du tableau
     val prevBest = remember(scores, mine) { scores.filterIndexed { i, _ -> i != mine }.firstOrNull()?.score ?: 0 }
-    val art = ImageBitmap.imageResource(R.drawable.cs_intro)
+    val art = shArtNow(shArt(R.drawable.cs_intro))
     val clock = rememberFxClock()
     val scene = rememberEntrance(0, 900)
     val slam = remember { androidx.compose.animation.core.Animatable(0f) }
@@ -7492,9 +7490,8 @@ private fun AttractDemo(sprites: ShSprites, logo: ImageBitmap?,
     LaunchedEffect(game) {
         if (game == null) return@LaunchedEffect
         var last = 0L; var t = 0f; var waveCd = 0.4f; var powCd = 5f
-        while (true) {
-            val now = withFrameNanos { it }
-            if (shmupAppPaused) { last = 0L; continue }   // app en arrière-plan : la démo se fige aussi
+        while (true) withFrameNanos { now ->
+            if (shmupAppPaused) { last = 0L; return@withFrameNanos }   // app en arrière-plan : la démo se fige aussi
             if (last != 0L) {
                 val dt = ((now - last) / 1_000_000_000f).coerceIn(0f, 0.05f)
                 t += dt
@@ -7632,7 +7629,7 @@ private fun OutroLogoScreen(onDone: () -> Unit) {
  */
 @Composable
 private fun CongratsOverlay(score: Int, scored: Boolean, shipImg: ImageBitmap, trueEnd: Boolean, onContinue: () -> Unit) {
-    val art = ImageBitmap.imageResource(R.drawable.cs_victory)
+    val art = shArtNow(shArt(R.drawable.cs_victory))
     // version floutée (fond du paysage) : réduite par paliers jusqu'à quelques pixels, puis étirée au dessin
     val blurred = remember(art) {
         var b = art.asAndroidBitmap()

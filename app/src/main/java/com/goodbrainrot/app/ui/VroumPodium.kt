@@ -80,7 +80,7 @@ internal fun Podium(spr: VSprites, results: List<VResult>, time: () -> Float, mo
         Paint().apply { isAntiAlias = true; textAlign = Paint.Align.CENTER; typeface = ResourcesCompat.getFont(ctx, R.font.rubik_black_italic) ?: Typeface.DEFAULT_BOLD }
     }
     val look = Settings.vroumLook.value
-    val imgs = remember(results) { List(3) { i -> results.getOrNull(i)?.let { r -> spr.fronts.getOrNull(r.veh) ?: spr.vehicles.getOrNull(r.veh) } } }
+    val imgs = remember(results) { List(3) { i -> results.getOrNull(i)?.let { r -> spr.fronts.getOrNull(r.veh) } } }
     val filters = remember(results, look) { List(3) { i -> results.getOrNull(i)?.let { r -> if (r.me) paintFilter(vroumPaintOf(r.veh, look)) else null } } }
     val meRank = results.take(3).indexOfFirst { it.me }
     val path = remember { Path() }

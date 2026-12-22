@@ -205,7 +205,7 @@ private fun flamePath(o: Offset, s: Float, fl: Float): Path = Path().apply {
 
 /** Case d'objet : la roulette défile, puis l'objet actif reste affiché avec le temps qu'il lui reste. */
 @Composable
-internal fun ItemSlot(g: VroumGame, icons: Map<VWeapon, ImageBitmap?>, frame: Int, modifier: Modifier = Modifier) {
+internal fun ItemSlot(g: VroumGame, icons: ArtList, frame: Int, modifier: Modifier = Modifier) {
     @Suppress("UNUSED_EXPRESSION") frame
     val pool = listOf(VWeapon.BOMB, VWeapon.LASER, VWeapon.FLAME, VWeapon.MAGNET, VWeapon.SHIELD, VWeapon.CANNON, VWeapon.STAR, VWeapon.SUPER)
     val spinning = g.roulette > 0f
@@ -220,7 +220,7 @@ internal fun ItemSlot(g: VroumGame, icons: Map<VWeapon, ImageBitmap?>, frame: In
     Box(modifier.size(66.dp).shadow(10.dp, RoundedCornerShape(18.dp), clip = false).clip(RoundedCornerShape(18.dp))
         .background(Brush.verticalGradient(listOf(Color(0xF0FFFFFF), Color(0xE6E9E4FF))))
         .border(3.dp, if (spinning) V_GOLD else V_CYAN, RoundedCornerShape(18.dp)), contentAlignment = Alignment.Center) {
-        icons[shown]?.let { Image(BitmapPainter(it), null, Modifier.fillMaxSize().padding(9.dp), contentScale = ContentScale.Fit) }
+        icons.getOrNull(shown.ordinal)?.let { Image(BitmapPainter(it), null, Modifier.fillMaxSize().padding(9.dp), contentScale = ContentScale.Fit) }
         if (!spinning) Canvas(Modifier.fillMaxSize()) {
             drawRoundRect(Color(0x33000000), Offset(size.width * 0.1f, size.height * 0.86f), Size(size.width * 0.8f, size.height * 0.07f), CornerRadius(8f, 8f))
             drawRoundRect(V_CYAN, Offset(size.width * 0.1f, size.height * 0.86f), Size(size.width * 0.8f * frac, size.height * 0.07f), CornerRadius(8f, 8f))

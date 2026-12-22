@@ -57,6 +57,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.drawWithCache
+import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.scale
@@ -110,22 +112,26 @@ private val TITLE_SHADOW = Shadow(Color(0x99000000), Offset(0f, 4f), 10f)
 /** Fond des menus : illustration floue et assombrie (fondu quand on change), bandes diagonales qui défilent. */
 @Composable
 internal fun MenuBackdrop(art: ImageBitmap?, glow: Color) {
+    // (l'illustration suivante se décode encore : on garde celle d'avant, pas de trou)
+    val shown = remember { mutableStateOf(art) }
+    if (art != null && shown.value !== art) shown.value = art
     Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color(0xFF1A1247), Color(0xFF2E1A66))))) {
-        Crossfade(targetState = art, animationSpec = tween(400), label = "bg") { a ->
+        Crossfade(targetState = shown.value, animationSpec = tween(400), label = "bg") { a ->
             if (a != null) Image(BitmapPainter(a), null, Modifier.fillMaxSize().blur(22.dp), contentScale = ContentScale.Crop, alpha = 0.6f)
         }
         Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(M_NIGHT.copy(alpha = 0.78f), M_NIGHT.copy(alpha = 0.35f), M_NIGHT.copy(alpha = 0.92f)))))
-        val t = rememberInfiniteTransition(label = "stripes").animateFloat(0f, 1f, infiniteRepeatable(tween(14000, easing = LinearEasing)), label = "t").value
-        Canvas(Modifier.fillMaxSize()) {
-            val w = size.width; val h = size.height; val band = w * 0.22f; val shift = t * band * 2f
-            var x = -h - band * 2f + shift
-            while (x < w + band) {
-                val p = Path().apply { moveTo(x, h); lineTo(x + band, h); lineTo(x + band + h * 0.55f, 0f); lineTo(x + h * 0.55f, 0f); close() }
-                drawPath(p, Color.White.copy(alpha = 0.035f))
-                x += band * 2f
+        val t = rememberInfiniteTransition(label = "stripes").animateFloat(0f, 1f, infiniteRepeatable(tween(14000, easing = LinearEasing)), label = "t")
+        // (le temps n'est lu qu'au dessin : pas de recomposition par image)
+        Spacer(Modifier.fillMaxSize().drawWithCache {
+            val w = size.width; val h = size.height; val band = w * 0.22f
+            val stripe = Path().apply { moveTo(0f, h); lineTo(band, h); lineTo(band + h * 0.55f, 0f); lineTo(h * 0.55f, 0f); close() }
+            val halo = Brush.radialGradient(listOf(glow.copy(alpha = 0.28f), Color.Transparent), center = Offset(w / 2f, h * 0.42f), radius = w * 0.75f)
+            onDrawBehind {
+                var x = -h - band * 2f + t.value * band * 2f
+                while (x < w + band) { translate(x, 0f) { drawPath(stripe, Color.White.copy(alpha = 0.035f)) }; x += band * 2f }
+                drawRect(halo)
             }
-            drawRect(Brush.radialGradient(listOf(glow.copy(alpha = 0.28f), Color.Transparent), center = Offset(w / 2f, h * 0.42f), radius = w * 0.75f))
-        }
+        })
     }
 }
 
@@ -235,7 +241,7 @@ internal fun GarageScreen(spr: VSprites, vehicle: Int, colors: List<Color>, onBa
     val cur = pager.currentPage
     val owned by Settings.vroumOwned; val look by Settings.vroumLook; val coins by Settings.vroumCoins
     val curOwned = vroumOwnsVehicle(cur, owned); val curPrice = VROUM_VEHICLE_PRICE[VEHICLES[cur].key] ?: 0
-    val bob = rememberInfiniteTransition(label = "bob").animateFloat(0f, 6.2832f, infiniteRepeatable(tween(2600, easing = LinearEasing)), label = "b").value
+    val bob = rememberInfiniteTransition(label = "bob").animateFloat(0f, 6.2832f, infiniteRepeatable(tween(2600, easing = LinearEasing)), label = "b")
     // volet des couleurs (peintures + traînées) : fermé par défaut, ouvert par le bouton de la fiche
     var paletteOpen by remember { mutableStateOf(false) }
 
@@ -244,7 +250,7 @@ internal fun GarageScreen(spr: VSprites, vehicle: Int, colors: List<Color>, onBa
         Box(m) {
             HorizontalPager(state = pager, modifier = Modifier.fillMaxSize(), contentPadding = PaddingValues(horizontal = 56.dp)) { page ->
                 val off = pager.offsetOf(page).coerceIn(0f, 1f)
-                val img = spr.fronts.getOrNull(page) ?: spr.vehicles.getOrNull(page)
+                val img = spr.fronts.getOrNull(page)
                 BoxWithConstraints(Modifier.fillMaxSize().clickableNoRipple { if (page == pager.currentPage) onPick(page) else scope.launch { pager.animateScrollToPage(page) } },
                     contentAlignment = Alignment.Center) {
                     // carré le plus grand qui tient : limité par la largeur en portrait, par la hauteur en paysage
@@ -277,10 +283,10 @@ internal fun GarageScreen(spr: VSprites, vehicle: Int, colors: List<Color>, onBa
                         drawOval(Color.White.copy(alpha = 0.16f), topLeft = Offset(c.x - size.width * 0.40f, c.y - size.width * 0.075f), size = Size(size.width * 0.80f, size.width * 0.15f))
                         drawOval(Color.Black.copy(alpha = 0.35f), topLeft = Offset(c.x - size.width * 0.26f, c.y - size.width * 0.035f), size = Size(size.width * 0.52f, size.width * 0.07f))
                     }
-                    if (img != null) Image(BitmapPainter(img), null, contentScale = ContentScale.Fit,
+                    ArtImage(img, contentScale = ContentScale.Fit,
                         colorFilter = if (mine) hueFilter(hue.value) else androidx.compose.ui.graphics.ColorFilter.tint(Color(0xE6140F2B), androidx.compose.ui.graphics.BlendMode.SrcAtop),
                         modifier = Modifier.size(side * 0.86f).scale((1f - 0.32f * off) * (1f + 0.07f * sin(pop.value * 3.1416f))).alpha(1f - 0.55f * off)
-                            .offset(y = if (page == cur) (sin(bob) * 5f - 8f).dp else (-8).dp))
+                            .graphicsLayer { translationY = (if (page == cur) sin(bob.value) * 5f - 8f else -8f) * density })
                     // bolide pas encore acheté : silhouette + cadenas
                     if (!mine) VIcon(VIc.LOCK, side * 0.2f, modifier = Modifier.alpha(1f - 0.7f * off))
                 }
@@ -312,7 +318,7 @@ internal fun GarageScreen(spr: VSprites, vehicle: Int, colors: List<Color>, onBa
                     .border(if (sel) 3.dp else 1.dp, if (sel) Color.White else Color.White.copy(alpha = 0.25f), RoundedCornerShape(18.dp))
                     .clickableNoRipple { scope.launch { pager.animateScrollToPage(i) } }, contentAlignment = Alignment.Center) {
                     val mine = vroumOwnsVehicle(i, owned)
-                    (spr.fronts.getOrNull(i) ?: spr.vehicles.getOrNull(i))?.let { Image(BitmapPainter(it), null, Modifier.fillMaxSize().padding(7.dp), contentScale = ContentScale.Fit,
+                    spr.fronts.getOrNull(i)?.let { Image(BitmapPainter(it), null, Modifier.fillMaxSize().padding(7.dp), contentScale = ContentScale.Fit,
                         colorFilter = if (mine) paintFilter(vroumPaintOf(i, look)) else androidx.compose.ui.graphics.ColorFilter.tint(Color(0xD9140F2B), androidx.compose.ui.graphics.BlendMode.SrcAtop)) }
                     if (!mine) VIcon(VIc.LOCK, 18.dp)
                 }
@@ -458,7 +464,7 @@ private fun CircuitPager(spr: VSprites, pager: PagerState, endless: Boolean, due
                 .shadow(18.dp, shape, clip = false).clip(shape).background(Color(0xFF3B2F6B))
                 .border(3.dp, if (off < 0.5f) Color.White else Color.White.copy(alpha = 0.25f), shape)
                 .clickableNoRipple { if (page != pager.currentPage) scope.launch { pager.animateScrollToPage(page) } }) {
-                (spr.cards.getOrNull(page) ?: spr.title)?.let { Image(BitmapPainter(it), null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop) }
+                ArtImage(spr.cards.getOrNull(page), Modifier.fillMaxSize())
                 Box(Modifier.fillMaxSize().background(Brush.verticalGradient(0.45f to Color.Transparent, 1f to Color(0xE6000000))))
                 Column(Modifier.align(Alignment.BottomStart).padding(18.dp)) {
                     Text(stringResource(th.nameRes).uppercase(), color = Color.White, fontWeight = FontWeight.Black, fontStyle = FontStyle.Italic, fontSize = 25.sp, lineHeight = 27.sp,
@@ -523,15 +529,17 @@ internal fun RaceSetupScreen(spr: VSprites, vehicle: Int, themeIdx: Int, diff: I
     val starsMap by Settings.vroumStars
     val pager = rememberPagerState(initialPage = themeIdx.coerceIn(0, THEMES.size - 1)) { THEMES.size }
     val cur = pager.currentPage
-    val pulse = rememberInfiniteTransition(label = "go").animateFloat(1f, 1.035f, infiniteRepeatable(tween(700), RepeatMode.Reverse), label = "p").value
+    // les circuits voisins se décodent d'avance : on glisse d'une carte à l'autre sans jamais voir de carte vide
+    LaunchedEffect(cur) { spr.cards.warm(listOf(cur - 2, cur + 2, cur - 1, cur + 1, cur)) }
+    val pulse = rememberInfiniteTransition(label = "go").animateFloat(1f, 1.035f, infiniteRepeatable(tween(700), RepeatMode.Reverse), label = "p")
     Box(Modifier.fillMaxSize()) {
-        MenuBackdrop(spr.cards.getOrNull(cur) ?: spr.title, Color(0xFF7B4DFF))
+        MenuBackdrop(spr.cards.getOrNull(cur), Color(0xFF7B4DFF))
         BoxWithConstraints(Modifier.fillMaxSize()) {
             val landscape = maxWidth > maxHeight
             val header: @Composable () -> Unit = {
                 MenuHeader(stringResource(R.string.vroum_pick_level), 3, onBack) {
                     // rappel du bolide choisi : on tape dessus pour revenir au garage
-                    (spr.fronts.getOrNull(vehicle) ?: spr.vehicles.getOrNull(vehicle))?.let {
+                    spr.fronts.getOrNull(vehicle)?.let {
                         Box(Modifier.size(50.dp).clip(CircleShape).background(M_GLASS).border(2.dp, Color.White.copy(alpha = 0.6f), CircleShape).clickableNoRipple(onBack), contentAlignment = Alignment.Center) {
                             Image(BitmapPainter(it), null, Modifier.fillMaxSize().padding(6.dp), contentScale = ContentScale.Fit)
                         }
@@ -539,7 +547,7 @@ internal fun RaceSetupScreen(spr: VSprites, vehicle: Int, themeIdx: Int, diff: I
                 }
             }
             val go: @Composable (Modifier) -> Unit = { m ->
-                ChunkyButton(stringResource(R.string.vroum_go), V_PINK, V_ORANGE, m.scale(pulse), height = 72.dp, fontSize = 32.sp) { onPlay(cur) }
+                ChunkyButton(stringResource(R.string.vroum_go), V_PINK, V_ORANGE, m.graphicsLayer { scaleX = pulse.value; scaleY = pulse.value }, height = 72.dp, fontSize = 32.sp) { onPlay(cur) }
             }
             if (landscape) Column(Modifier.fillMaxSize()) {
                 header()
@@ -617,9 +625,9 @@ private fun CineScrim(glow: Color) {
 @Composable
 private fun CardArt(kind: Int, spr: VSprites, color: Color, active: Boolean, locked: Boolean, t: () -> Float, modifier: Modifier) {
     val img = when (kind) {
-        0 -> spr.cups.getOrNull(CUPS.indexOfFirst { it.key == "star" }.coerceAtLeast(0)) ?: spr.cups.firstOrNull { it != null }
+        0 -> spr.cups.getOrNull(CUPS.indexOfFirst { it.key == "star" }.coerceAtLeast(0))
         1 -> spr.title
-        else -> spr.cards.getOrNull(THEMES.indexOfFirst { it.key == "cyber" }) ?: spr.title
+        else -> spr.cards.getOrNull(THEMES.indexOfFirst { it.key == "cyber" })
     }
     // (l'image se fond vers la gauche sous le dégradé sombre posé par la carte)
     Box(modifier) {
@@ -634,11 +642,11 @@ private fun CardArt(kind: Int, spr: VSprites, color: Color, active: Boolean, loc
                     drawPath(p, Color.White.copy(alpha = 0.13f))
                 }
             }
-            img?.let { Image(BitmapPainter(it), null, Modifier.align(Alignment.CenterEnd).padding(end = 14.dp, top = 4.dp).fillMaxHeight(0.8f).graphicsLayer {
+            ArtImage(img, Modifier.align(Alignment.CenterEnd).padding(end = 14.dp, top = 4.dp).fillMaxHeight(0.8f).graphicsLayer {
                 val tt = t(); val b = if (active) sin(tt * 6.28f * 1.6f) * 3f else 0f; translationY = b * density; rotationZ = if (active) sin(tt * 6.28f) * 3f else 0f },
-                contentScale = ContentScale.Fit, colorFilter = if (locked) GRAY else null) }
-        } else img?.let {
-            Image(BitmapPainter(it), null, Modifier.fillMaxSize().graphicsLayer { val z = if (active) 1.06f else 1.02f; scaleX = z; scaleY = z; clip = true },
+                contentScale = ContentScale.Fit, colorFilter = if (locked) GRAY else null)
+        } else {
+            ArtImage(img, Modifier.fillMaxSize().graphicsLayer { val z = if (active) 1.06f else 1.02f; scaleX = z; scaleY = z; clip = true },
                 contentScale = ContentScale.Crop, colorFilter = if (locked) GRAY else null)
         }
     }
@@ -724,7 +732,7 @@ private fun PilotBanner(spr: VSprites, vehicle: Int, modifier: Modifier, onClick
         // écusson incliné du bolide
         Box(Modifier.fillMaxHeight().width(78.dp).clip(CutCornerShape(topEnd = 18.dp, bottomStart = 18.dp))
             .background(Brush.linearGradient(listOf(col, lerpColor(col, M_NIGHT, 0.55f)))), contentAlignment = Alignment.Center) {
-            (spr.fronts.getOrNull(vehicle) ?: spr.vehicles.getOrNull(vehicle))?.let {
+            spr.fronts.getOrNull(vehicle)?.let {
                 Image(BitmapPainter(it), null, Modifier.padding(6.dp), contentScale = ContentScale.Fit, colorFilter = paintFilter(vroumPaintOf(vehicle, look)))
             }
         }
@@ -827,7 +835,7 @@ internal fun ModeSelectScreen(spr: VSprites, vehicle: Int, mode: VMode, players:
 private fun CupRaceThumb(spr: VSprites, themeIdx: Int, n: Int, stars: Int, modifier: Modifier) {
     val shape = RoundedCornerShape(14.dp)
     Box(modifier.clip(shape).background(Color(0xFF3B2F6B)).border(1.5.dp, Color.White.copy(alpha = 0.55f), shape)) {
-        spr.cards.getOrNull(themeIdx)?.let { Image(BitmapPainter(it), null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop) }
+        ArtImage(spr.thumbs.getOrNull(themeIdx), Modifier.fillMaxSize())
         Box(Modifier.fillMaxSize().background(Brush.verticalGradient(0.35f to Color.Transparent, 1f to Color(0xE6000000))))
         Box(Modifier.align(Alignment.TopStart).padding(5.dp).size(22.dp).clip(CircleShape).background(Color(0xCC000000)), contentAlignment = Alignment.Center) {
             Text("$n", color = Color.White, fontWeight = FontWeight.Black, fontSize = 12.sp)
@@ -846,15 +854,20 @@ internal fun CupSelectScreen(spr: VSprites, vehicle: Int, cupIdx: Int, diff: Int
     val scope = rememberCoroutineScope()
     PagerTicks(pager)
     val cur = pager.currentPage
-    val pulse = rememberInfiniteTransition(label = "goCup").animateFloat(1f, 1.035f, infiniteRepeatable(tween(700), RepeatMode.Reverse), label = "p").value
-    val bob = rememberInfiniteTransition(label = "cupBob").animateFloat(0f, 6.2832f, infiniteRepeatable(tween(2600, easing = LinearEasing)), label = "b").value
+    // les vignettes de la coupe suivante, et l'illustration de la course qui va démarrer
+    LaunchedEffect(cur) {
+        for (c in intArrayOf(cur + 1, cur - 1, cur)) CUPS.getOrNull(c)?.let { cup -> for (r in 0..3) spr.thumbs.warm(cupThemeIdx(cup, r)) }
+        CUPS.getOrNull(cur + 1)?.let { spr.cards.warm(cupThemeIdx(it, 0)) }
+    }
+    val pulse = rememberInfiniteTransition(label = "goCup").animateFloat(1f, 1.035f, infiniteRepeatable(tween(700), RepeatMode.Reverse), label = "p")
+    val bob = rememberInfiniteTransition(label = "cupBob").animateFloat(0f, 6.2832f, infiniteRepeatable(tween(2600, easing = LinearEasing)), label = "b")
     Box(Modifier.fillMaxSize()) {
-        MenuBackdrop(spr.cards.getOrNull(cupThemeIdx(CUPS[cur], 0)) ?: spr.title, CUPS[cur].color)
+        MenuBackdrop(spr.cards.getOrNull(cupThemeIdx(CUPS[cur], 0)), CUPS[cur].color)
         BoxWithConstraints(Modifier.fillMaxSize()) {
             val landscape = maxWidth > maxHeight
             val header: @Composable () -> Unit = {
                 MenuHeader(stringResource(R.string.vroum_pick_cup), 3, onBack) {
-                    (spr.fronts.getOrNull(vehicle) ?: spr.vehicles.getOrNull(vehicle))?.let {
+                    spr.fronts.getOrNull(vehicle)?.let {
                         Box(Modifier.size(50.dp).clip(CircleShape).background(M_GLASS).border(2.dp, Color.White.copy(alpha = 0.6f), CircleShape).clickableNoRipple(onBack), contentAlignment = Alignment.Center) {
                             Image(BitmapPainter(it), null, Modifier.fillMaxSize().padding(6.dp), contentScale = ContentScale.Fit)
                         }
@@ -875,7 +888,7 @@ internal fun CupSelectScreen(spr: VSprites, vehicle: Int, cupIdx: Int, diff: Int
                             // le trophée, le nom de la coupe, la note globale déjà obtenue à cette difficulté
                             Row(Modifier.fillMaxWidth().weight(0.9f), verticalAlignment = Alignment.CenterVertically) {
                                 Box(Modifier.weight(0.8f).fillMaxHeight(), contentAlignment = Alignment.Center) {
-                                    spr.cups.getOrNull(page)?.let { Image(BitmapPainter(it), null, Modifier.fillMaxSize().offset(y = if (page == cur) (sin(bob) * 4f).dp else 0.dp), contentScale = ContentScale.Fit) }
+                                    ArtImage(spr.cups.getOrNull(page), Modifier.fillMaxSize().graphicsLayer { translationY = if (page == cur) sin(bob.value) * 4f * density else 0f }, contentScale = ContentScale.Fit)
                                 }
                                 Column(Modifier.weight(1.2f).padding(start = 8.dp)) {
                                     Text(stringResource(cup.nameRes).uppercase(), color = Color.White, fontWeight = FontWeight.Black, fontStyle = FontStyle.Italic, fontSize = 24.sp, lineHeight = 26.sp,
@@ -906,7 +919,7 @@ internal fun CupSelectScreen(spr: VSprites, vehicle: Int, cupIdx: Int, diff: Int
                     RaceMods(showTrial = false, modifier = Modifier.fillMaxWidth().padding(top = 8.dp))
                     Text(stringResource(R.string.vroum_cup_hint), color = Color.White.copy(alpha = 0.85f), fontWeight = FontWeight.Medium, fontSize = 12.sp, textAlign = TextAlign.Center, maxLines = 1,
                         overflow = TextOverflow.Ellipsis, modifier = Modifier.fillMaxWidth().padding(top = 5.dp))
-                    ChunkyButton(stringResource(R.string.vroum_go), V_PINK, V_ORANGE, Modifier.fillMaxWidth().padding(top = 10.dp).scale(pulse), height = 72.dp, fontSize = 32.sp) { onPlay(cur) }
+                    ChunkyButton(stringResource(R.string.vroum_go), V_PINK, V_ORANGE, Modifier.fillMaxWidth().padding(top = 10.dp).graphicsLayer { scaleX = pulse.value; scaleY = pulse.value }, height = 72.dp, fontSize = 32.sp) { onPlay(cur) }
                 }
             }
             if (landscape) Column(Modifier.fillMaxSize()) {

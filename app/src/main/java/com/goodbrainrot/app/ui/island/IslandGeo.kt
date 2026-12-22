@@ -316,9 +316,11 @@ internal class Occluders {
     private var ax = FloatArray(cap); private var ay = FloatArray(cap); private var az = FloatArray(cap)
     private var bx = FloatArray(cap); private var by = FloatArray(cap); private var bz = FloatArray(cap)
     private var rr = FloatArray(cap); private var ids = IntArray(cap); private var aoK = FloatArray(cap)
-    private var nextId = 1
-    fun newId() = nextId++
+    private val nextId = java.util.concurrent.atomic.AtomicInteger(1)
+    fun newId() = nextId.getAndIncrement()
 
+    /** (les lieux se construisent en parallèle : un ajout à la fois) */
+    @Synchronized
     fun capsule(x0: Float, y0: Float, z0: Float, x1: Float, y1: Float, z1: Float, r: Float, id: Int, ao: Float = 1f) {
         if (n == cap) {
             cap *= 2
@@ -329,13 +331,52 @@ internal class Occluders {
     }
     fun sphere(x: Float, y: Float, z: Float, r: Float, id: Int, ao: Float = 1f) = capsule(x, y, z, x, y, z, r, id, ao)
 
+    /** Primitives qui peuvent compter pour un petit groupe de sommets voisins (un objet de travail par fil). */
+    inner class Near {
+        internal val sh = IntArray(n); internal var nSh = 0
+        internal val ao = IntArray(n); internal var nAo = 0
+
+        /**
+         * Trie les primitives pour les sommets [from] until [to] de [v] : le résultat est exactement celui d'un parcours
+         * complet, seules celles qui n'ont aucun effet possible sont écartées. Occlusion : au-delà de quatre rayons, rien.
+         * Ombre : vue depuis la lumière, une primitive n'agit que jusqu'à son rayon plus sa pénombre, qui grandit avec la
+         * hauteur au-dessus du sommet ([k] : netteté de l'ombre).
+         */
+        fun cull(v: FloatArray, from: Int, to: Int, lx: Float, ly: Float, lz: Float, k: Float) {
+            var x0 = 1e9f; var y0 = 1e9f; var z0 = 1e9f; var x1 = -1e9f; var y1 = -1e9f; var z1 = -1e9f
+            var u0 = 1e9f; var u1 = -1e9f; var w0 = 1e9f; var w1 = -1e9f
+            for (i in from until to) {
+                val o = i * IV; val x = v[o]; val y = v[o + 1]; val z = v[o + 2]
+                if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; if (z < z0) z0 = z; if (z > z1) z1 = z
+                // (projection sur le sol le long de la lumière)
+                val u = x - y * lx / ly; val w = z - y * lz / ly
+                if (u < u0) u0 = u; if (u > u1) u1 = u; if (w < w0) w0 = w; if (w > w1) w1 = w
+            }
+            nSh = 0; nAo = 0
+            // l'ombre se calcule d'un point décalé de 0,02 le long de la normale : on élargit d'autant
+            val pen = 1f / (ly * k - 1f)
+            for (i in 0 until n) {
+                val r = rr[i]; val r4 = r * 4f
+                if (min(ax[i], bx[i]) - r4 <= x1 && max(ax[i], bx[i]) + r4 >= x0 && min(ay[i], by[i]) - r4 <= y1 && max(ay[i], by[i]) + r4 >= y0 &&
+                    min(az[i], bz[i]) - r4 <= z1 && max(az[i], bz[i]) + r4 >= z0) ao[nAo++] = i
+                val top = max(ay[i], by[i]) + r - y0 + 0.02f
+                if (top <= 0f) continue
+                val m = (r + top * pen + 0.04f) / ly             // (projeter sur le sol allonge les distances d'au plus 1 / ly)
+                val ua = ax[i] - ay[i] * lx / ly; val ub = bx[i] - by[i] * lx / ly
+                val wa = az[i] - ay[i] * lz / ly; val wb = bz[i] - by[i] * lz / ly
+                if (min(ua, ub) - m <= u1 && max(ua, ub) + m >= u0 && min(wa, wb) - m <= w1 && max(wa, wb) + m >= w0) sh[nSh++] = i
+            }
+        }
+    }
+
     /**
      * Ombre douce vers la lumière [lx, ly, lz] (unitaire) depuis p : 1 = au soleil, 0 = dans l'ombre. Pénombre
      * proportionnelle à la distance (comme les ombres douces des champs de distance) : [k] grand = ombre nette.
      */
-    fun shadow(px: Float, py: Float, pz: Float, lx: Float, ly: Float, lz: Float, self: Int, k: Float): Float {
+    fun shadow(px: Float, py: Float, pz: Float, lx: Float, ly: Float, lz: Float, self: Int, k: Float, near: Near): Float {
         var res = 1f
-        for (i in 0 until n) {
+        for (q in 0 until near.nSh) {
+            val i = near.sh[q]
             if (ids[i] == self) continue
             // point le plus proche entre le rayon p + t·L (t > 0) et le segment [a, b]
             val ux = bx[i] - ax[i]; val uy = by[i] - ay[i]; val uz = bz[i] - az[i]
@@ -362,9 +403,10 @@ internal class Occluders {
     }
 
     /** Occlusion ambiante en p (normale n) due aux primitives voisines : 1 = dégagé. */
-    fun ao(px: Float, py: Float, pz: Float, nx: Float, ny: Float, nz: Float, self: Int): Float {
+    fun ao(px: Float, py: Float, pz: Float, nx: Float, ny: Float, nz: Float, self: Int, near: Near): Float {
         var k = 1f
-        for (i in 0 until n) {
+        for (q in 0 until near.nAo) {
+            val i = near.ao[q]
             if (ids[i] == self) continue
             val ux = bx[i] - ax[i]; val uy = by[i] - ay[i]; val uz = bz[i] - az[i]
             val c = ux * ux + uy * uy + uz * uz
