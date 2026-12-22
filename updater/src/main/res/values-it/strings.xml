@@ -63,4 +63,11 @@
     <string name="btn_done">Fatto</string>
     <string name="privacy">L’Updater contatta solo la fonte scelta, quando lo apri. Nessun tracciamento, nessun account.</string>
     <string name="percent">%1$d%%</string>
+    <string name="notif_channel_progress">Download in corso</string>
+    <string name="notif_channel_result">Download terminato</string>
+    <string name="notif_ready">L’aggiornamento è pronto</string>
+    <string name="notif_ready_body">Tocca per installarlo.</string>
+    <string name="notif_failed">Download interrotto</string>
+    <string name="notif_failed_resume">Tocca per riprendere da dove si è fermato.</string>
+    <string name="notif_failed_open">Tocca per sapere perché.</string>
 </resources>

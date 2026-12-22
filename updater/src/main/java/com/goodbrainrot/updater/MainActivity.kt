@@ -1,7 +1,9 @@
 package com.goodbrainrot.updater
 
+import android.Manifest
 import android.app.Activity
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.graphics.Color
 import android.graphics.Typeface
 import android.net.Uri
@@ -59,6 +61,7 @@ class MainActivity : Activity() {
 
     override fun onResume() {
         super.onResume()
+        UpdateService.clearResult(this)
         Engine.listener = ::render
         Engine.onConfirmation = { try { startActivity(it) } catch (_: Exception) {} }
         val offer = waitingFor
@@ -266,11 +269,19 @@ class MainActivity : Activity() {
         if (packageManager.canRequestPackageInstalls()) {
             waitingFor = null
             Engine.start(this, offer)
+            askNotifications()
         } else {
             waitingFor = offer
             // après un échec aussi, on montre l'explication
             Engine.offerAgain(offer)
             render()
+        }
+    }
+
+    /** Pour suivre le téléchargement écran éteint. Un refus n'empêche rien. */
+    private fun askNotifications() {
+        if (Build.VERSION.SDK_INT >= 33 && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
+            requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), 1)
         }
     }
 

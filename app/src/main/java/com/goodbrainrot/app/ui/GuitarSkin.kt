@@ -1413,69 +1413,89 @@ internal class GuitarSkin {
     }
 
     /**
-     * Une corde qui vibre : immobile de la mécanique à la case tenue, puis une onde stationnaire
-     * jusqu'au chevalet, avec le flou de son enveloppe. Tracée en segments (pas de tracé à remplir).
+     * Une corde qui vibre, du sillet au chevalet : à pleine force sous la case tenue, plus doucement au-dessus,
+     * avec le flou de son enveloppe. Tracée en segments (pas de tracé à remplir).
      */
     private fun DrawScope.strings(fx: GuitarFx, i: Int) {
         val t = g.thick[i]
         val a = fx.amp[i]
         if (a <= 0f) return
         val nodeU = fx.nodeU[i].coerceIn(g.uNut, g.uBridge - 1f)
-        val nV = g.stringV(i, nodeU)
-        val bV = g.sBr[i]
-        val bU = g.uBridge
-        val mV = (nV + bV) / 2f
-        val mU = (nodeU + bU) / 2f
         val d = fx.sway(i)
+        shapeWave(i, nodeU)
         // flou de la vibration : l'enveloppe du ventre
         envPath.rewind()
-        envPath.moveTo(nV, nodeU)
-        envPath.quadraticBezierTo(mV + 2.2f * a, mU, bV, bU)
-        envPath.quadraticBezierTo(mV - 2.2f * a, mU, nV, nodeU)
+        envPath.moveTo(waveV[0], waveU[0])
+        for (k in 1 until waveN) envPath.lineTo(waveV[k] + 1.1f * a * waveK[k], waveU[k])
+        for (k in waveN - 2 downTo 1) envPath.lineTo(waveV[k] - 1.1f * a * waveK[k], waveU[k])
         envPath.close()
         val e = min(1f, a / g.ampMax[i])
         drawPath(envPath, if (look.nylon) Color.White else look.plain, alpha = 0.10f + 0.20f * e)
         val base = if (g.wound[i]) look.wound else look.plain
         val so = 2.2f * dp + t * 0.35f
-        stringPass(i, nodeU, d, g.shV * so, g.shU * so, Color.Black, 0.36f, t + 1.2f * dp, true)
+        stringPass(i, d, g.shV * so, g.shU * so, Color.Black, 0.36f, t + 1.2f * dp)
         val fl = fx.flash[i]
-        if (fl > 0.02f) wavePass(i, nodeU, d, 0f, 0f, GuitarStringColors[i % 6], fl * 0.55f, t + 4.5f * dp, BlendMode.Plus)
+        if (fl > 0.02f) wavePass(d, 0f, 0f, GuitarStringColors[i % 6], fl * 0.55f, t + 4.5f * dp, BlendMode.Plus)
         if (look.nylon) {
-            stringPass(i, nodeU, d, 0f, 0f, Color(0xFF8A8F99), 0.55f, t, true)
-            stringPass(i, nodeU, d, 0f, 0f, base, 0.82f, t * 0.62f, true)
+            stringPass(i, d, 0f, 0f, Color(0xFF8A8F99), 0.55f, t)
+            stringPass(i, d, 0f, 0f, base, 0.82f, t * 0.62f)
         } else {
-            stringPass(i, nodeU, d, 0f, 0f, dark(base, 0.55f), 1f, t, true)
-            stringPass(i, nodeU, d, 0f, 0f, base, 1f, t * 0.62f, true)
+            stringPass(i, d, 0f, 0f, dark(base, 0.55f), 1f, t)
+            stringPass(i, d, 0f, 0f, base, 1f, t * 0.62f)
         }
-        stringPass(i, nodeU, d, g.lv * t * 0.17f, 0f, Color.White, if (g.wound[i]) 0.62f else 0.90f, max(t * 0.24f, 0.9f * dp), true)
+        stringPass(i, d, g.lv * t * 0.17f, 0f, Color.White, if (g.wound[i]) 0.62f else 0.90f, max(t * 0.24f, 0.9f * dp))
     }
 
     private val waveSin = FloatArray(WAVE_SEG + 1) { sin(it * 3.1415927f / WAVE_SEG) }
 
-    private fun DrawScope.stringPass(i: Int, nodeU: Float, d: Float, ov: Float, ou: Float, c: Color, alpha: Float, width: Float, still: Boolean) {
-        if (still) {
-            val eU = stringEndU()
-            drawLine(c, Offset(g.postV[i] + ov, g.postU[i] + ou), Offset(g.sNut[i] + ov, g.uNut - g.nutT * 0.5f + ou), strokeWidth = width, cap = StrokeCap.Round, alpha = alpha)
-            drawLine(c, Offset(g.sNut[i] + ov, g.uNut - g.nutT * 0.5f + ou), Offset(g.stringV(i, nodeU) + ov, nodeU + ou), strokeWidth = width, cap = StrokeCap.Round, alpha = alpha)
-            drawLine(c, Offset(g.sBr[i] + ov, g.uBridge + ou), Offset(g.stringV(i, eU) + ov, eU + ou), strokeWidth = width, cap = StrokeCap.Round, alpha = alpha)
+    // corde en cours de tracé : ses points du sillet au chevalet, et la part du mouvement que chacun reçoit
+    private val waveU = FloatArray(2 * WAVE_SEG + 1)
+    private val waveV = FloatArray(2 * WAVE_SEG + 1)
+    private val waveK = FloatArray(2 * WAVE_SEG + 1)
+    private var waveN = 0
+
+    /**
+     * Forme de la vibration : un grand ventre entre la case tenue ([nodeU]) et le chevalet, un plus petit entre le
+     * sillet et la case. La case elle-même bouge un peu, pour que la corde vive d'un seul tenant.
+     */
+    private fun shapeWave(i: Int, nodeU: Float) {
+        val above = nodeU - g.uNut
+        // tout en haut du manche il ne reste qu'un petit bout de corde : son ventre rapetisse avec lui
+        val part = min(1f, above / (0.30f * (g.uBridge - g.uNut)))
+        val node = 0.26f * part
+        var n = 0
+        fun point(u: Float, k: Float) { waveU[n] = u; waveV[n] = g.stringV(i, u); waveK[n] = k; n++ }
+        if (above > 1f) for (k in 0 until WAVE_SEG) {
+            val x = k.toFloat() / WAVE_SEG
+            point(g.uNut + above * x, node * x + 0.34f * part * waveSin[k])
         }
-        wavePass(i, nodeU, d, ov, ou, c, alpha, width, BlendMode.SrcOver)
+        for (k in 0..WAVE_SEG) {
+            val x = k.toFloat() / WAVE_SEG
+            point(nodeU + (g.uBridge - nodeU) * x, node * (1f - x) + (1f - node * 0.5f) * waveSin[k])
+        }
+        waveN = n
     }
 
-    /** La partie qui vibre : une demi-sinusoïde entre la case tenue et le chevalet. */
-    private fun DrawScope.wavePass(i: Int, nodeU: Float, d: Float, ov: Float, ou: Float, c: Color, alpha: Float, width: Float, blend: BlendMode) {
-        val nV = g.stringV(i, nodeU)
-        val dv = (g.sBr[i] - nV) / WAVE_SEG
-        val du = (g.uBridge - nodeU) / WAVE_SEG
-        var pv = nV + ov
-        var pu = nodeU + ou
-        for (k in 1..WAVE_SEG) {
-            val v = nV + dv * k + d * waveSin[k] + ov
-            val u = nodeU + du * k + ou
-            drawLine(c, Offset(pv, pu), Offset(v, u), strokeWidth = width, cap = StrokeCap.Round, alpha = alpha, blendMode = blend)
-            pv = v; pu = u
+    /** La corde entière, en une couleur : les deux bouts immobiles (tête, cordier) et la partie qui vibre. */
+    private fun DrawScope.stringPass(i: Int, d: Float, ov: Float, ou: Float, c: Color, alpha: Float, width: Float) {
+        val eU = stringEndU()
+        val cap = capFor(alpha)
+        drawLine(c, Offset(g.postV[i] + ov, g.postU[i] + ou), Offset(g.sNut[i] + ov, g.uNut - g.nutT * 0.5f + ou), strokeWidth = width, cap = cap, alpha = alpha)
+        drawLine(c, Offset(g.sNut[i] + ov, g.uNut - g.nutT * 0.5f + ou), Offset(waveV[0] + ov, waveU[0] + ou), strokeWidth = width, cap = cap, alpha = alpha)
+        drawLine(c, Offset(g.sBr[i] + ov, g.uBridge + ou), Offset(g.stringV(i, eU) + ov, eU + ou), strokeWidth = width, cap = cap, alpha = alpha)
+        wavePass(d, ov, ou, c, alpha, width, BlendMode.SrcOver)
+    }
+
+    private fun DrawScope.wavePass(d: Float, ov: Float, ou: Float, c: Color, alpha: Float, width: Float, blend: BlendMode) {
+        val cap = capFor(alpha)
+        for (k in 1 until waveN) {
+            drawLine(c, Offset(waveV[k - 1] + d * waveK[k - 1] + ov, waveU[k - 1] + ou), Offset(waveV[k] + d * waveK[k] + ov, waveU[k] + ou),
+                strokeWidth = width, cap = cap, alpha = alpha, blendMode = blend)
         }
     }
+
+    /** Une couleur translucide à bouts ronds marquerait chaque jonction d'un point plus foncé. */
+    private fun capFor(alpha: Float) = if (alpha < 1f) StrokeCap.Butt else StrokeCap.Round
 
     private var boltSeed = 1
 
