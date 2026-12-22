@@ -6,6 +6,7 @@ import java.util.zip.CRC32
 import java.util.zip.ZipFile
 import javax.inject.Inject
 import com.android.build.api.artifact.SingleArtifact
+import org.gradle.api.artifacts.component.ModuleComponentIdentifier
 
 plugins {
     id("com.android.application")
@@ -21,8 +22,8 @@ android {
         applicationId = "com.goodbrainrot.app"
         minSdk = 29
         targetSdk = 35
-        versionCode = 215
-        versionName = "4.95"
+        versionCode = 216
+        versionName = "4.96"
 
         // Date de build injectee dans l'app (visible dans les Options).
         val buildTime = SimpleDateFormat("dd/MM/yyyy HH:mm").apply {
@@ -144,6 +145,19 @@ abstract class VerifyNoForbiddenSounds : DefaultTask() {
 }
 
 androidComponents {
+    // Écran « Crédits » : ses données sont refaites à chaque build depuis CREDITS-ASSETS.md et CREDITS.md
+    // (buildSrc/src/main/java/CreditsTask.java) ; une ligne illisible ou un fichier sans crédit arrête le build.
+    onVariants { variant ->
+        val credits = tasks.register<CreditsTask>("generate${variant.name.replaceFirstChar { it.uppercase() }}Credits") {
+            docs.from(rootProject.file("CREDITS-ASSETS.md"), rootProject.file("CREDITS.md"))
+            licenseTexts.from(rootProject.fileTree("licenses"), rootProject.file("LICENSE"))
+            mainDir.set(file("src/main"))
+            libraryGroups.set(variant.runtimeConfiguration.incoming.artifacts.resolvedArtifacts.map { set ->
+                set.mapNotNull { (it.id.componentIdentifier as? ModuleComponentIdentifier)?.group }.toSet()
+            })
+        }
+        variant.sources.assets?.addGeneratedSourceDirectory(credits, CreditsTask::getOutputDir)
+    }
     // Dex compressé dans les variantes à télécharger : une mise à jour change tout le dex, autant qu'il soit petit.
     // (Android l'extrait à l'installation : pas d'effet sur le démarrage.)
     listOf("light", "public").forEach { type ->

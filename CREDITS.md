@@ -1,13 +1,33 @@
 # Crédits et licences
 
 ## Outillage (100 % open source / gratuit)
-- **Kotlin** — Apache 2.0 (JetBrains)
+- **Kotlin** 2.2.10 — Apache 2.0 (JetBrains)
 - **Jetpack Compose / AndroidX** — Apache 2.0 (Google)
-- **Gradle** 8.10.2 — Apache 2.0
-- **Android Gradle Plugin** 8.7.3 — Apache 2.0
+- **Gradle** 9.4.1 — Apache 2.0
+- **Android Gradle Plugin** 9.2.1 — Apache 2.0
 - **Eclipse Temurin JDK 17** — GPLv2 + Classpath Exception (Adoptium)
 - **Android Studio** — gratuit, basé sur IntelliJ Community (Apache 2.0)
 - **Qwen3-TTS** (Qwen3-TTS-12Hz-1.7B-Base, équipe Qwen) — Apache 2.0 : voix de l'application générées en local (`scripts/make_voice_clips.py`) ; seuls les clips audio (`app/src/main/assets/voice/`) sont inclus, pas le modèle
+
+## Logiciels inclus dans l'application
+
+<!-- app: group=software changes=none -->
+
+Le code de GoodBrainRot est sous licence MIT (`LICENSE`). L'APK contient en plus ces bibliothèques, toutes sous licence
+Apache 2.0 (texte dans `licenses/Apache-2.0.txt`, repris dans l'écran « Crédits » de l'application). Le build échoue si
+une bibliothèque de l'APK manque à ce tableau.
+
+| Package | Source | Author | License |
+|---|---|---|---|
+| `androidx.*` | [Jetpack Compose / AndroidX](https://developer.android.com/jetpack/androidx) | The Android Open Source Project | [Apache 2.0](https://www.apache.org/licenses/LICENSE-2.0) |
+| `org.jetbrains.kotlin`, `org.jetbrains` | [Kotlin](https://kotlinlang.org/) | JetBrains s.r.o. and Kotlin contributors | [Apache 2.0](https://www.apache.org/licenses/LICENSE-2.0) |
+| `org.jetbrains.kotlinx` | [kotlinx.coroutines](https://github.com/Kotlin/kotlinx.coroutines) | JetBrains s.r.o. and contributors | [Apache 2.0](https://www.apache.org/licenses/LICENSE-2.0) |
+| `com.google.guava` | [Guava (ListenableFuture)](https://github.com/google/guava) | The Guava Authors | [Apache 2.0](https://www.apache.org/licenses/LICENSE-2.0) |
+
+## Écran « Crédits » de l'application
+
+Options > Crédits affiche ces attributions. Ses données sont fabriquées à chaque compilation à partir des tableaux de
+`CREDITS-ASSETS.md` et de ce fichier (`buildSrc/src/main/java/CreditsTask.java`) : il suffit de tenir les tableaux à jour.
 
 ## Contenus de l'application
 - **Logo et icône** : vector drawable original créé pour ce projet (cerveau
@@ -17,8 +37,8 @@
 - **Police « Rubik »** (jeu Vroum) : © 2015 The Rubik Project Authors, Google Fonts, licence
   SIL Open Font License 1.1 — `app/src/main/res/font/rubik_*.ttf` (instances statiques réduites
   au latin et au cyrillique).
-- **Sons du piano, victoire, erreur** : synthétisés programmatiquement par
-  l'application (`SoundEngine`), aucun fichier audio tiers.
+- **Piano arc-en-ciel, victoire, erreur** : synthétisés programmatiquement par
+  l'application (`SoundEngine`). Le son « réaliste » des instruments vient de **tonejs-instruments** (CC BY 3.0).
 - **Sons de l'easter egg « BrainRot »** (couinements du cerveau, transformation zombie, prouts) :
   enregistrements libres **CC0** de Freesound et OpenGameArt, découpés et normalisés
   (`res/raw/sfx_br_*.ogg`) — détail fichier par fichier dans `CREDITS-ASSETS.md`.
@@ -31,7 +51,12 @@
   originale — détail dans `CREDITS-ASSETS.md`.
 - **Sons des menus de Vroum** (`res/raw/sfx_vv_ui_*.ogg`) : enregistrements libres **CC0** (Freesound, Kenney)
   superposés et retravaillés ; son de l'écran titre = synthèse originale — détail dans `CREDITS-ASSETS.md`.
-- **Voix** : synthèse vocale Android (moteur TTS de l'appareil).
+- **Voix** : phrases enregistrées à l'avance avec **Qwen3-TTS** (Apache 2.0), dans les 5 langues, à partir de voix
+  inventées par le modèle (aucune personne réelle imitée) ; `scripts/make_voice_clips.py`. La synthèse vocale Android de
+  l'appareil ne sert plus que de secours, pour un texte sans enregistrement.
+- **Dessins, icônes, décors, images des métiers** : générés en local avec **Z-Image Turbo** (Apache 2.0). **Musiques** :
+  générées en local avec **MusicGen large** (poids du modèle : CC BY-NC 4.0). Exceptions (sprites de Jerom, Emcee
+  Flesher / Daniel Cook, Foozle, Kenney ; enregistrements mêlés à la musique) : voir `CREDITS-ASSETS.md`.
 - **Emojis** : police emoji système Android (fallback des images d'animaux).
 
 ## Contenu « Reconnais » (animaux ~230, dinosaures, véhicules)
@@ -52,8 +77,8 @@ Le détail fichier par fichier (source, auteur, licence) est généré dans
 **`CREDITS-ASSETS.md`**.
 
 L'attribution fichier par fichier (source Commons, auteur, licence) est dans
-**`CREDITS-ASSETS.md`**. Si vous distribuez un APK construit depuis ce dépôt,
-reportez cette attribution de manière visible (écran de crédits ou notice).
+**`CREDITS-ASSETS.md`**. Un APK construit depuis ce dépôt affiche cette attribution
+dans Options > Crédits.
 
 ## Sons non inclus dans le dépôt
 Quelques cris d'animaux (vache, chèvre, poule, cheval, mouton, coq) du

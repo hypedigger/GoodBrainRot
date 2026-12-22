@@ -75,6 +75,8 @@ object Routes {
 
     const val PARENTS = "parents"
 
+    const val CREDITS = "credits"
+
     const val OPTIONS = "options?tab={tab}"
     fun options(tab: String = OptionsTab.GENERAL) = "options?tab=$tab"
 }
@@ -204,6 +206,7 @@ fun AppNavHost() {
         composable(Routes.TROPHIES) { TrophiesScreen(onBack = back) }
         composable(Routes.DRAWING) { DrawingScreen(onBack = back) }
         composable(Routes.PARENTS) { ParentScreen(onBack = back, onOpenActivity = openActivity) }
+        composable(Routes.CREDITS) { CreditsScreen(onBack = back) }
 
         composable(
             route = Routes.OPTIONS,
@@ -214,6 +217,7 @@ fun AppNavHost() {
         ) { backStackEntry ->
             OptionsScreen(
                 initialTab = backStackEntry.arguments?.getString("tab") ?: OptionsTab.GENERAL,
+                onOpenCredits = { openActivity(Routes.CREDITS) },
                 onBack = back
             )
         }
