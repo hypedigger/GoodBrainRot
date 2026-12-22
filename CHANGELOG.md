@@ -1,5 +1,8 @@
 # Nouveautés — GoodBrainRot
 
+## 4.90 — 2026-12-22
+- **Leçons de musique — une erreur n'efface plus rien.** Après une fausse note, l'enfant ne recommence plus depuis le début : la leçon attend simplement la bonne note et continue là où il en était. Réécouter une phrase ou toute l'étape ne fait pas perdre sa place non plus.
+
 ## 4.89 — 2026-12-22
 - **L'île aux jeux repart toujours de la vue normale** : quand on revient d'un jeu, l'île reprend sa position d'origine, même si on l'avait fait tourner avec la montgolfière.
 

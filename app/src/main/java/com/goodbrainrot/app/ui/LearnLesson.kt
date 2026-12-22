@@ -78,8 +78,8 @@ import kotlin.math.min
  *  - l'appli joue (et allume) la première phrase, puis attend que l'enfant la rejoue ;
  *  - réussi : elle ne joue que la phrase suivante, et l'enfant rejoue tout depuis le début, jusqu'au morceau
  *    entier ; les phrases déjà entendues se réécoutent en touchant leurs points ;
- *  - une fausse note : petit son doux, l'enfant choisit : tout réécouter, réécouter un groupe, ou réessayer
- *    depuis la première note. On ne passe jamais à l'étape suivante sans avoir joué l'étape en entier une fois.
+ *  - une fausse note : petit son doux, et on attend simplement la bonne note. Rien n'est effacé : l'enfant continue
+ *    là où il en était, et peut réécouter une phrase ou toute l'étape sans perdre sa place.
  * Pendant que l'appli joue, les touches de l'enfant sont ignorées ; aucune limite de temps pour répondre.
  */
 private enum class LessonPhase { LOADING, LISTEN, TURN, GOOD, OOPS, DONE }
@@ -103,6 +103,7 @@ fun LearnLessonScreen(inst: LearnInstrument, song: LearnSong, onBack: () -> Unit
     var stepLen by remember { mutableIntStateOf(song.phraseEnds[0]) }   // notes à jouer : jusqu'à la fin de la phrase en cours
     var played by remember { mutableIntStateOf(0) }       // notes justes de l'essai en cours (ou jouées par l'appli)
     var run by remember { mutableIntStateOf(0) }
+    var resumeAt by remember { mutableIntStateOf(0) }     // note où reprendre après une réécoute
     val scope = rememberCoroutineScope()
     var previewJob by remember { mutableStateOf<Job?>(null) }
     var previewNote by remember { mutableIntStateOf(-1) }   // note rejouée quand l'enfant touche un groupe de points
@@ -165,7 +166,9 @@ fun LearnLessonScreen(inst: LearnInstrument, song: LearnSong, onBack: () -> Unit
         if (phase == LessonPhase.LOADING) LearnSound.prepare(context, inst)
         demoLit = emptySet()
         var needDemo = true
-        var demoFrom = 0      // après une étape réussie, l'appli ne joue que les 3 nouvelles notes
+        var demoFrom = 0      // après une étape réussie, l'appli ne joue que la nouvelle phrase
+        // retour d'arrière-plan en plein essai : l'enfant garde sa place
+        if (phase == LessonPhase.TURN || phase == LessonPhase.OOPS) resumeAt = played
         while (true) {
             if (needDemo) {
                 while (events.tryReceive().isSuccess) { /* vide les touches d'avant */ }
@@ -173,7 +176,7 @@ fun LearnLessonScreen(inst: LearnInstrument, song: LearnSong, onBack: () -> Unit
                 delay(LESSON_LEAD_MS)
                 demo(stepLen, demoFrom)
                 demoFrom = 0
-                played = 0
+                played = resumeAt; resumeAt = 0
                 phase = LessonPhase.TURN
             }
             needDemo = true
@@ -196,7 +199,7 @@ fun LearnLessonScreen(inst: LearnInstrument, song: LearnSong, onBack: () -> Unit
                     stepLen = song.phraseEnds[song.phraseOf(stepLen)]
                 }
                 EV_MISTAKE -> {
-                    // pas de réécoute automatique : l'enfant choisit (tout réécouter, une phrase, ou réessayer)
+                    // pas de réécoute automatique : on attend la bonne note (ou qu'il demande à réécouter)
                     delay(260)
                     SoundEngine.playError()
                     needDemo = false
@@ -214,19 +217,18 @@ fun LearnLessonScreen(inst: LearnInstrument, song: LearnSong, onBack: () -> Unit
     /** Une touche de l'enfant ; vrai si elle compte (sinon l'instrument reste muet). */
     fun press(midi: Int): Boolean {
         if (previewJob?.isActive == true) return false
-        if (phase == LessonPhase.OOPS) { phase = LessonPhase.TURN; played = 0 }   // il réessaie depuis la 1re note
-        if (phase != LessonPhase.TURN) return false
+        if (phase != LessonPhase.TURN && phase != LessonPhase.OOPS) return false
         LearnSound.play(inst, midi)
         Haptics.tap(context)
         if (midi == song.notes[played]) {
             played++
+            phase = LessonPhase.TURN
             if (played >= stepLen) {
                 phase = LessonPhase.GOOD
                 events.trySend(EV_SUCCESS)
             }
         } else {
-            played = 0
-            phase = LessonPhase.OOPS
+            phase = LessonPhase.OOPS     // rien n'est effacé : on attend la bonne note
             events.trySend(EV_MISTAKE)
         }
         return true
@@ -235,7 +237,7 @@ fun LearnLessonScreen(inst: LearnInstrument, song: LearnSong, onBack: () -> Unit
     fun replay() {
         if (phase != LessonPhase.TURN && phase != LessonPhase.OOPS) return
         previewJob?.cancel()
-        played = 0
+        resumeAt = played            // après l'écoute, il reprend là où il en était
         phase = LessonPhase.LISTEN
         events.trySend(EV_REPLAY)
     }
@@ -269,7 +271,7 @@ fun LearnLessonScreen(inst: LearnInstrument, song: LearnSong, onBack: () -> Unit
     }
 
     fun restart() {
-        stepLen = song.phraseEnds[0]; played = 0
+        stepLen = song.phraseEnds[0]; played = 0; resumeAt = 0
         phase = LessonPhase.LISTEN
         run++
     }
