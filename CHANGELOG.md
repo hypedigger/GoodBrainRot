@@ -1,5 +1,8 @@
 # Nouveautés — GoodBrainRot
 
+## 4.97 — 2026-12-22
+- **Pluie d'étoiles : un seul style, du menu à la fin.** Tout est maintenant dessiné à la craie grasse, comme l'écran de fin. Les trois niveaux se choisissent en regardant par le télescope : quelques étoiles, plein d'étoiles ou une tempête. Le record est une étoile couronnée, l'observatoire suit la partie avec son télescope, et les étoiles forment une seule famille en six couleurs. Les règles, les scores et les records ne changent pas.
+
 ## 4.96 — 2026-12-22
 - **Un écran « Crédits et licences »** dans les options : les auteurs de chaque photo, son, police et image, avec recherche, dans les 5 langues. Les liens s'ouvrent après un appui de 3 secondes. La compilation s'arrête désormais si un fichier n'est pas crédité.
 - **L'origine de tous les sons est retrouvée**, sauf le cri du coq de la version personnelle, et sept photos créditées par erreur au mauvais fichier sont corrigées.

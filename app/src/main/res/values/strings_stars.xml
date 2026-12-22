@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Star rain: the three levels, named after what the picture shows -->
+    <string name="stars_lv_baby">A few stars</string>
+    <string name="stars_lv_child">Lots of stars</string>
+    <string name="stars_lv_expert">Star storm</string>
+</resources>

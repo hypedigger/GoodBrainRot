@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="stars_lv_baby">Немного звёзд</string>
+    <string name="stars_lv_child">Много звёзд</string>
+    <string name="stars_lv_expert">Звёздная буря</string>
+</resources>

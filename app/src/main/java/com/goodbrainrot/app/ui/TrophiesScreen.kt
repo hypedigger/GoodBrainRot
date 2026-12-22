@@ -129,7 +129,7 @@ internal fun GameRecords(compact: Boolean = false) {
     Column {
         val vroum = stringResource(R.string.activity_vroum); val garden = stringResource(R.string.activity_garden); val sky = stringResource(R.string.activity_shmup)
         val bubbles = stringResource(R.string.activity_bubbles); val starRain = stringResource(R.string.activity_stars)
-        val expert = stringResource(R.string.arcade_lv_expert)
+        val expert = stringResource(R.string.arcade_lv_expert); val starStorm = stringResource(R.string.stars_lv_expert)
         // côté enfant, pas de record d'un jeu masqué à son âge ; côté parents ([compact]), tout est là
         val profileVersion by Profiles.version
         val child = remember(profileVersion) { Profiles.current() }
@@ -140,7 +140,7 @@ internal fun GameRecords(compact: Boolean = false) {
             Triple(HighScores.Games.STARS, starRain, R.drawable.ic_star) to Settings.starsDurationNow()
         ).filter { it.second != ARCADE_DEFAULT_DURATION }.flatMap { (g, sec) ->
             val len = "%d:%02d".format(sec / 60, sec % 60)
-            listOf(ArcadeLevel.CHILD to "", ArcadeLevel.EXPERT to " · $expert").map { (lv, suffix) ->
+            listOf(ArcadeLevel.CHILD to "", ArcadeLevel.EXPERT to " · " + (if (g.first == HighScores.Games.STARS) starStorm else expert)).map { (lv, suffix) ->
                 Triple(arcadeScoreKey(g.first, lv, sec), "${g.second}$suffix · $len", g.third)
             }
         }
@@ -158,7 +158,7 @@ internal fun GameRecords(compact: Boolean = false) {
             Triple(HighScores.Games.BUBBLES, bubbles, R.drawable.ic_bubbles),
             Triple(arcadeScoreKey(HighScores.Games.BUBBLES, ArcadeLevel.EXPERT, ARCADE_DEFAULT_DURATION), "$bubbles · $expert", R.drawable.ic_bubbles),
             Triple(HighScores.Games.STARS, starRain, R.drawable.ic_star),
-            Triple(arcadeScoreKey(HighScores.Games.STARS, ArcadeLevel.EXPERT, ARCADE_DEFAULT_DURATION), "$starRain · $expert", R.drawable.ic_star),
+            Triple(arcadeScoreKey(HighScores.Games.STARS, ArcadeLevel.EXPERT, ARCADE_DEFAULT_DURATION), "$starRain · $starStorm", R.drawable.ic_star),
         ).filter { showSky || it.third != R.drawable.ic_shmup } + timed).mapNotNull { (key, name, icon) -> HighScores.top(key).firstOrNull()?.takeIf { it.score > 0 }?.let { Triple(name, icon, it) } }
         if (records.isEmpty()) Text(stringResource(R.string.trophies_none), color = InkColor.copy(alpha = 0.7f), fontSize = 15.sp, modifier = Modifier.padding(8.dp))
         for ((name, icon, best) in records) {
