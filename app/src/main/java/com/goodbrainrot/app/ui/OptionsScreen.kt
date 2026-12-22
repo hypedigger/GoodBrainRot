@@ -67,7 +67,7 @@ private val LANGUAGES = listOf(
 )
 
 @Composable
-fun OptionsScreen(initialTab: String, onBack: () -> Unit) {
+fun OptionsScreen(initialTab: String, onOpenCredits: () -> Unit, onBack: () -> Unit) {
     var selectedTab by rememberSaveable {
         mutableIntStateOf(TABS.indexOfFirst { it.key == initialTab }.coerceAtLeast(0))
     }
@@ -104,7 +104,7 @@ fun OptionsScreen(initialTab: String, onBack: () -> Unit) {
                 .padding(20.dp)
         ) {
             when (TABS[selectedTab].key) {
-                OptionsTab.GENERAL -> GeneralTab()
+                OptionsTab.GENERAL -> GeneralTab(onOpenCredits)
                 OptionsTab.QUIZ -> QuizTab()
                 OptionsTab.ARCADE -> ArcadeTab()
             }
@@ -113,7 +113,7 @@ fun OptionsScreen(initialTab: String, onBack: () -> Unit) {
 }
 
 @Composable
-private fun GeneralTab() {
+private fun GeneralTab(onOpenCredits: () -> Unit) {
     val currentLang = remember {
         val locales = AppCompatDelegate.getApplicationLocales()
         (if (!locales.isEmpty) locales[0]?.language else null)
@@ -174,6 +174,19 @@ private fun GeneralTab() {
     // Soutenir le créateur : ouvre la page Ko-fi dans le navigateur
     SupportButton()
 
+    // Auteurs, licences et sources de tout ce que contient l'appli
+    Column(
+        modifier = Modifier
+            .padding(top = 16.dp)
+            .clip(RoundedCornerShape(16.dp))
+            .background(Color(0xFFB3D9FF))
+            .clickable(onClick = onOpenCredits)
+            .padding(horizontal = 24.dp, vertical = 12.dp)
+    ) {
+        Text(stringResource(R.string.credits_title), color = InkColor, fontWeight = FontWeight.Bold, fontSize = 16.sp)
+        Text(stringResource(R.string.credits_options_hint), color = InkColor, fontSize = 13.sp, lineHeight = 17.sp)
+    }
+
     // Numéro de version en bas de l'onglet Général
     val ctx = LocalContext.current
     val versionName = remember {
@@ -185,16 +198,6 @@ private fun GeneralTab() {
         fontSize = 13.sp,
         color = androidx.compose.ui.graphics.Color(0xFF9E8FB0),
         modifier = Modifier.fillMaxWidth(),
-        textAlign = androidx.compose.ui.text.style.TextAlign.Center
-    )
-    Spacer(modifier = Modifier.height(10.dp))
-    Text(
-        text = "Crimson Sky — sprites : Foozle « Void/Kla'ed » (CC0) ; " +
-               "boss « Jerom » et « Space War Man » (Emcee Flesher / Daniel Cook), CC-BY 3.0. " +
-               "Effets sonores : Kenney (CC0).",
-        fontSize = 11.sp,
-        color = androidx.compose.ui.graphics.Color(0xFFB0A4C0),
-        modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp),
         textAlign = androidx.compose.ui.text.style.TextAlign.Center
     )
 }

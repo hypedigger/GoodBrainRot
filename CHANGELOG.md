@@ -1,5 +1,11 @@
 # Nouveautés — GoodBrainRot
 
+## 4.96 — 2026-12-22
+- **Un écran « Crédits et licences »** dans les options : les auteurs de chaque photo, son, police et image, avec recherche, dans les 5 langues. Les liens s'ouvrent après un appui de 3 secondes. La compilation s'arrête désormais si un fichier n'est pas crédité.
+- **L'origine de tous les sons est retrouvée**, sauf le cri du coq de la version personnelle, et sept photos créditées par erreur au mauvais fichier sont corrigées.
+- **Plus de visage sur les véhicules** : les fusées ont un hublot, l'hélicoptère aussi, la voiture de police de vraies vitres, et l'avion ressemble à un avion. La tache verte sous la fusée de Vroum a disparu.
+- **55 images et polices inutilisées retirées** (2 Mo).
+
 ## 4.95 — 2026-12-22
 - **75 nouvelles photos** (74 animaux et l'avion) : fini les mosaïques de petites images et les photos trompeuses. La mouche ne ressemble plus à une abeille, l'abeille a ses rayures, le canard est un colvert. Un seul animal par photo, bien visible et bien cadré. L'appli y gagne aussi presque 3 Mo.
 

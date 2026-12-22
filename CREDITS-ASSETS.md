@@ -1,4 +1,4 @@
-# Asset credits — Wikimedia images
+# Asset credits
 
 The images bundled in `app/src/main/assets/animals`, `dinos`, `vehicles` and `babies`
 were downloaded by `scripts/fetch_content.ps1` from **Wikimedia Commons**: each one is the
@@ -15,7 +15,14 @@ The `.webp` files marked "(cropped, resized)" were hand-picked later on Wikimedi
 replace collages, misleading or unclear pictures and GFDL-only photos: one animal per picture, cropped around the
 subject, resized and re-encoded as WebP. Adaptations of CC BY-SA photos stay under the same CC BY-SA license.
 
+The in-app credits screen (Options > Credits) is generated from this file at **every build** by
+`buildSrc/src/main/java/CreditsTask.java`: nothing to run by hand. The `<!-- app: ... -->` comments tell it which group a
+table belongs to and what was changed in the files (`changes=`). The build fails on a line it cannot read, on a bundled
+photo, sound or font without a credit line, and on a credit line whose file is gone.
+
 ## Animals (229 images)
+
+<!-- app: group=animals dir=animals changes=resized -->
 
 | Local file | Source | Author | License |
 |---|---|---|---|
@@ -32,12 +39,12 @@ subject, resized and re-encoded as WebP. Adaptations of CC BY-SA photos stay und
 | `baboon.webp` | [File:Papión de Anubis (Papio anubis), parque nacional de Tarangire, Tanzania, 2024-05-24, DD 111.jpg](https://commons.wikimedia.org/wiki/File:Papi%C3%B3n_de_Anubis_(Papio_anubis),_parque_nacional_de_Tarangire,_Tanzania,_2024-05-24,_DD_111.jpg) | Diego Delso | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) (cropped, resized) |
 | `badger.jpg` | [File:European badger (Meles meles taxus) Drenthe.jpg](https://commons.wikimedia.org/wiki/File:European_badger_(Meles_meles_taxus)_Drenthe.jpg) | Charles J. Sharp | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
 | `bat.jpg` | [File:Big-eared-townsend-fledermaus.jpg](https://commons.wikimedia.org/wiki/File:Big-eared-townsend-fledermaus.jpg) | PD-USGov, exact author unknown | Public domain |
-| `bear.jpg` | [File:Ours brun parcanimalierpyrenees 1.jpg](https://commons.wikimedia.org/wiki/File:Ours_brun_parcanimalierpyrenees_1.jpg) | Jean-noël Lafargue | [FAL](http://artlibre.org/licence/lal/en) |
+| `bear.jpg` | [File:2010-kodiak-bear-1.jpg](https://commons.wikimedia.org/wiki/File:2010-kodiak-bear-1.jpg) | Yathin S Krishnappa | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0) |
 | `beaver.jpg` | [File:American Beaver.jpg](https://commons.wikimedia.org/wiki/File:American_Beaver.jpg) | Steve from Washington, DC, USA | [CC BY-SA 2.0](https://creativecommons.org/licenses/by-sa/2.0) |
 | `bee.webp` | [File:Apis mellifera, France.jpg](https://commons.wikimedia.org/wiki/File:Apis_mellifera,_France.jpg) | Clément Bardot | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) (cropped, resized) |
 | `beetle.webp` | [File:Oryctes nasicornis male 2012 G1.jpg](https://commons.wikimedia.org/wiki/File:Oryctes_nasicornis_male_2012_G1.jpg) | George Chernilevsky | Public domain (cropped, resized) |
 | `beluga_whale.jpg` | [File:Oceanogràfic 29102004.jpg](https://commons.wikimedia.org/wiki/File:Oceanogr%C3%A0fic_29102004.jpg) | Javier Yaya Tur / CIUDAD DE LAS ARTES Y LAS CIENCIAS from Valencia, España | [CC BY 2.0](https://creativecommons.org/licenses/by/2.0) |
-| `bird.png` | [File:Kleiber Flug.jpg](https://commons.wikimedia.org/wiki/File:Kleiber_Flug.jpg) | C. Robiller / naturlichter.de ( Hyla meridionalis ) | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0) |
+| `bird.png` | [File:Cardinalis sinuatus.jpg](https://commons.wikimedia.org/wiki/File:Cardinalis_sinuatus.jpg) | www.naturespicsonline.com | Copyrighted free use |
 | `bison.jpg` | [File:American bison k5680-1.jpg](https://commons.wikimedia.org/wiki/File:American_bison_k5680-1.jpg) | Jack Dykinga | Public domain |
 | `boa_genus.jpg` | [File:Boa constrictor (2).jpg](https://commons.wikimedia.org/wiki/File:Boa_constrictor_(2).jpg) | Tod Baker from Tianjin, China | [CC BY-SA 2.0](https://creativecommons.org/licenses/by-sa/2.0) |
 | `boar.jpg` | [File:Wildschwein, Nähe Pulverstampftor (cropped).jpg](https://commons.wikimedia.org/wiki/File:Wildschwein,_N%C3%A4he_Pulverstampftor_(cropped).jpg) | Valentin Panzirsch | [CC BY-SA 3.0 at](https://creativecommons.org/licenses/by-sa/3.0/at/deed.en) |
@@ -51,7 +58,7 @@ subject, resized and re-encoded as WebP. Adaptations of CC BY-SA photos stay und
 | `caracal.jpg` | [File:Caracal on the road, early morning in Kgalagadi (36173878220) (cropped).jpg](https://commons.wikimedia.org/wiki/File:Caracal_on_the_road,_early_morning_in_Kgalagadi_(36173878220)_(cropped).jpg) | Derek Keats | [CC BY 2.0](https://creativecommons.org/licenses/by/2.0) |
 | `carp.webp` | [File:27016 Sant'Alessio con Vialone PV, Italy - panoramio (8).jpg](https://commons.wikimedia.org/wiki/File:27016_Sant%27Alessio_con_Vialone_PV,_Italy_-_panoramio_(8).jpg) | Fabio Poggi | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0) (cropped, resized) |
 | `cassowary.webp` | [File:Cassowary at Coquette Point, Queensland, 2025, 09.jpg](https://commons.wikimedia.org/wiki/File:Cassowary_at_Coquette_Point,_Queensland,_2025,_09.jpg) | Chris Olszewski | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) (cropped, resized) |
-| `cat.jpg` | [File:Siam lilacpoint.jpg](https://commons.wikimedia.org/wiki/File:Siam_lilacpoint.jpg) | Karin Langner-Bahmann , upload von Martin Bahmann | [CC BY-SA 3.0](http://creativecommons.org/licenses/by-sa/3.0/) |
+| `cat.jpg` | [File:Cat August 2010-4.jpg](https://commons.wikimedia.org/wiki/File:Cat_August_2010-4.jpg) | Alvesgaspar | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0) |
 | `caterpillar.jpg` | [File:Chenille de Grand porte queue (macaon).jpg](https://commons.wikimedia.org/wiki/File:Chenille_de_Grand_porte_queue_(macaon).jpg) | Didier Descouens | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
 | `catfish.webp` | [File:Silurus glanis 01.jpg](https://commons.wikimedia.org/wiki/File:Silurus_glanis_01.jpg) | Dieter Florian | [CC BY-SA 3.0 de](https://creativecommons.org/licenses/by-sa/3.0/de/deed.en) (cropped, resized) |
 | `centipede.webp` | [File:Scolopendra cingulata 190081000.jpg](https://commons.wikimedia.org/wiki/File:Scolopendra_cingulata_190081000.jpg) | mourad-harzallah | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0) (cropped, resized) |
@@ -97,7 +104,7 @@ subject, resized and re-encoded as WebP. Adaptations of CC BY-SA photos stay und
 | `fox.jpg` | [File:Vulpes vulpes ssp fulvus.jpg](https://commons.wikimedia.org/wiki/File:Vulpes_vulpes_ssp_fulvus.jpg) | Joanne Redwood | [CC0](http://creativecommons.org/publicdomain/zero/1.0/deed.en) |
 | `frog.webp` | [File:Marsh frog (Pelophylax ridibundus).jpg](https://commons.wikimedia.org/wiki/File:Marsh_frog_(Pelophylax_ridibundus).jpg) | Charles J. Sharp | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) (cropped, resized) |
 | `gazelle.jpg` | [File:Chinkara - Shreeram M V - Bikaner.jpg](https://commons.wikimedia.org/wiki/File:Chinkara_-_Shreeram_M_V_-_Bikaner.jpg) | Mvshreeram | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
-| `gecko.jpg` | [File:Phelsuma l. laticauda.jpg](https://commons.wikimedia.org/wiki/File:Phelsuma_l._laticauda.jpg) | Unknown | [CC BY-SA 3.0](http://creativecommons.org/licenses/by-sa/3.0/) |
+| `gecko.jpg` | [File:Phelsuma l. laticauda.jpg](https://commons.wikimedia.org/wiki/File:Phelsuma_l._laticauda.jpg) | Jurriaan Schulman | [CC BY-SA 3.0](http://creativecommons.org/licenses/by-sa/3.0/) |
 | `gerbil.jpg` | [File:Meriones unguiculatus (wild).jpg](https://commons.wikimedia.org/wiki/File:Meriones_unguiculatus_(wild).jpg) | Alastair Rae from London, United Kingdom | Public domain |
 | `gibbon.jpg` | [File:Hylobates lar - Kaeng Krachan WB.jpg](https://commons.wikimedia.org/wiki/File:Hylobates_lar_-_Kaeng_Krachan_WB.jpg) | JJ Harrison | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0) |
 | `gila_monster.webp` | [File:Gila-Krustenechse in Arizona.jpg](https://commons.wikimedia.org/wiki/File:Gila-Krustenechse_in_Arizona.jpg) | MonsterDoc | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) (cropped, resized) |
@@ -108,7 +115,7 @@ subject, resized and re-encoded as WebP. Adaptations of CC BY-SA photos stay und
 | `goose.jpg` | [File:Anser anser 1 (Piotr Kuczynski) (cropped).jpg](https://commons.wikimedia.org/wiki/File:Anser_anser_1_(Piotr_Kuczynski)_(cropped).jpg) | Piotr Kuczynski | [CC BY-SA 3.0](http://creativecommons.org/licenses/by-sa/3.0/) |
 | `gorilla.jpg` | [File:Gorille des plaines de l'ouest à l'Espace Zoologique.jpg](https://commons.wikimedia.org/wiki/File:Gorille_des_plaines_de_l'ouest_%C3%A0_l'Espace_Zoologique.jpg) | Thurundir | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
 | `grasshopper.jpg` | [File:American Bird Grasshopper.jpg](https://commons.wikimedia.org/wiki/File:American_Bird_Grasshopper.jpg) | http://www.birdphotos.com | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0) |
-| `guinea_pig.jpg` | [File:George the amazing guinea pig.jpg](https://commons.wikimedia.org/wiki/File:George_the_amazing_guinea_pig.jpg) | Unknown | [CC BY-SA 3.0](http://creativecommons.org/licenses/by-sa/3.0/) |
+| `guinea_pig.jpg` | [File:George the amazing guinea pig.jpg](https://commons.wikimedia.org/wiki/File:George_the_amazing_guinea_pig.jpg) | Plath81 (photographed by their father) | [CC BY-SA 3.0](http://creativecommons.org/licenses/by-sa/3.0/) |
 | `hamster.webp` | [File:Golden hamster front 1.jpg](https://commons.wikimedia.org/wiki/File:Golden_hamster_front_1.jpg) | Adamjennison111 at English Wikipedia | [CC BY 2.5](https://creativecommons.org/licenses/by/2.5) (cropped, resized) |
 | `hare.jpg` | [File:Scrub Hare (Lepus saxatilis) close-up (30544290256) (2).jpg](https://commons.wikimedia.org/wiki/File:Scrub_Hare_(Lepus_saxatilis)_close-up_(30544290256)_(2).jpg) | Bernard DUPONT from FRANCE | [CC BY-SA 2.0](https://creativecommons.org/licenses/by-sa/2.0) |
 | `hawk.jpg` | [File:Northern Goshawk ad M2.jpg](https://commons.wikimedia.org/wiki/File:Northern_Goshawk_ad_M2.jpg) | Norbert Kenntner, Berlin | [CC BY-SA 3.0](http://creativecommons.org/licenses/by-sa/3.0/) |
@@ -148,12 +155,12 @@ subject, resized and re-encoded as WebP. Adaptations of CC BY-SA photos stay und
 | `meerkat.jpg` | [File:Meerkat (Suricata suricatta) Tswalu.jpg](https://commons.wikimedia.org/wiki/File:Meerkat_(Suricata_suricatta)_Tswalu.jpg) | Charles J. Sharp | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
 | `mole_animal.webp` | [File:Mol 3.jpg](https://commons.wikimedia.org/wiki/File:Mol_3.jpg) | Dieder Plu | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0) (cropped, resized) |
 | `mongoose.webp` | [File:Mungos mungo qtl1.jpg](https://commons.wikimedia.org/wiki/File:Mungos_mungo_qtl1.jpg) | Quartl | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0) (cropped, resized) |
-| `monkey.jpg` | [File:Ubud Monkey Family.jpg](https://commons.wikimedia.org/wiki/File:Ubud_Monkey_Family.jpg) | Deerpeter | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
+| `monkey.jpg` | [File:BrownSpiderMonkey (edit2).jpg](https://commons.wikimedia.org/wiki/File:BrownSpiderMonkey_(edit2).jpg) | http://www.birdphotos.com, edit by Fir0002 | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0) |
 | `moose.jpg` | [File:Alaska moose.jpg](https://commons.wikimedia.org/wiki/File:Alaska_moose.jpg) | Paxson Woelber | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
 | `mosquito.webp` | [File:Culex pipiens.jpg](https://commons.wikimedia.org/wiki/File:Culex_pipiens.jpg) | Jedesto | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) (cropped, resized) |
 | `moth.jpg` | [File:Autographa gamma en Trachelospermum jasminoides - 02.jpg](https://commons.wikimedia.org/wiki/File:Autographa_gamma_en_Trachelospermum_jasminoides_-_02.jpg) | Carlos Delgado | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0) |
 | `mouse.jpg` | [File:Mouse white background.jpg](https://commons.wikimedia.org/wiki/File:Mouse_white_background.jpg) | Unknown author Unknown author (original) / Ilmari Karonen (editing) | Public domain |
-| `mule.jpg` | [File:Pack Mules Waiting (15755930793).jpg](https://commons.wikimedia.org/wiki/File:Pack_Mules_Waiting_(15755930793).jpg) | Pacific Southwest Region 5 | Public domain |
+| `mule.jpg` | [File:Momo 260905.jpg](https://commons.wikimedia.org/wiki/File:Momo_260905.jpg) | Iván Salvía (assumed by Wikimedia Commons) | Public domain |
 | `narwhal.webp` | [File:Нарвал в российской Арктике.jpg](https://commons.wikimedia.org/wiki/File:%D0%9D%D0%B0%D1%80%D0%B2%D0%B0%D0%BB_%D0%B2_%D1%80%D0%BE%D1%81%D1%81%D0%B8%D0%B9%D1%81%D0%BA%D0%BE%D0%B9_%D0%90%D1%80%D0%BA%D1%82%D0%B8%D0%BA%D0%B5.jpg) | пресс-служба ПАО "Газпром нефть" | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) (cropped, resized) |
 | `newt.webp` | [File:Bergmolch Alpenmolch Ichthyosaura alpestris.jpg](https://commons.wikimedia.org/wiki/File:Bergmolch_Alpenmolch_Ichthyosaura_alpestris.jpg) | Holger Krisp | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0) (cropped, resized) |
 | `nightingale.jpg` | [File:Luscinia megarhynchos - Common nightingale - Nachtegaal (cropped).jpg](https://commons.wikimedia.org/wiki/File:Luscinia_megarhynchos_-_Common_nightingale_-_Nachtegaal_(cropped).jpg) | Warrieboy | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
@@ -172,7 +179,7 @@ subject, resized and re-encoded as WebP. Adaptations of CC BY-SA photos stay und
 | `parrot.jpg` | [File:Rainbow lorikeet (Trichoglossus moluccanus moluccanus) Sydney.jpg](https://commons.wikimedia.org/wiki/File:Rainbow_lorikeet_(Trichoglossus_moluccanus_moluccanus)_Sydney.jpg) | Charles J. Sharp | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
 | `peacock.jpg` | [File:Peacock Plumage.jpg](https://commons.wikimedia.org/wiki/File:Peacock_Plumage.jpg) | Jatin Sindhu | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
 | `pelican.jpg` | [File:Pelikan Walvis Bay.jpg](https://commons.wikimedia.org/wiki/File:Pelikan_Walvis_Bay.jpg) | Rui Ornelas from Lisboa, Portugal | [CC BY 2.0](https://creativecommons.org/licenses/by/2.0) |
-| `penguin.jpg` | [File:South Shetland-2016-Deception Island–Chinstrap penguin (Pygoscelis antarctica) 04.jpg](https://commons.wikimedia.org/wiki/File:South_Shetland-2016-Deception_Island%E2%80%93Chinstrap_penguin_(Pygoscelis_antarctica)_04.jpg) | Godot13 | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
+| `penguin.jpg` | [File:Aptenodytes forsteri -Snow Hill Island, Antarctica -adults and juvenile-8.jpg](https://commons.wikimedia.org/wiki/File:Aptenodytes_forsteri_-Snow_Hill_Island,_Antarctica_-adults_and_juvenile-8.jpg) | Ian Duffy from UK | [CC BY 2.0](https://creativecommons.org/licenses/by/2.0) |
 | `pig.webp` | [File:PigExtensive2.jpg](https://commons.wikimedia.org/wiki/File:PigExtensive2.jpg) | Audrius Meskauskas | [CC BY-SA 3.0](http://creativecommons.org/licenses/by-sa/3.0/) (cropped, resized) |
 | `pigeon.webp` | [File:Rock Dove (Columba livia), Raikot, Diamer, Gilgit-Baltistan, Pakistan (53928392228).jpg](https://commons.wikimedia.org/wiki/File:Rock_Dove_(Columba_livia),_Raikot,_Diamer,_Gilgit-Baltistan,_Pakistan_(53928392228).jpg) | Birds of Gilgit-Baltistan from Aliabad, Hunza, Pakistan | [CC BY-SA 2.0](https://creativecommons.org/licenses/by-sa/2.0) (cropped, resized) |
 | `platypus.webp` | [File:Duck-billed platypus (Ornithorhynchus anatinus) surfacing Scottsdale.jpg](https://commons.wikimedia.org/wiki/File:Duck-billed_platypus_(Ornithorhynchus_anatinus)_surfacing_Scottsdale.jpg) | Charles J. Sharp | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) (cropped, resized) |
@@ -249,7 +256,9 @@ subject, resized and re-encoded as WebP. Adaptations of CC BY-SA photos stay und
 | `yak.jpg` | [File:Sarlyk Yak2.jpg](https://commons.wikimedia.org/wiki/File:Sarlyk_Yak2.jpg) | Alexandr frolov | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
 | `zebra.webp` | [File:Burchell's zebra (Equus quagga burchellii).jpg](https://commons.wikimedia.org/wiki/File:Burchell%27s_zebra_(Equus_quagga_burchellii).jpg) | Charles J. Sharp | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) (cropped, resized) |
 
-## Dinosaurs (16 images)
+## Dinosaurs (14 images)
+
+<!-- app: group=dinos dir=dinos changes=cropped -->
 
 Modern life restorations (paleoart), white margins trimmed.
 
@@ -272,6 +281,8 @@ Modern life restorations (paleoart), white margins trimmed.
 
 ## Vehicles (18 images)
 
+<!-- app: group=vehicles dir=vehicles changes=resized -->
+
 | Local file | Source | Author | License |
 |---|---|---|---|
 | `ambulance.jpg` | [File:Ambulance in France 03.jpg](https://commons.wikimedia.org/wiki/File%3AAmbulance_in_France_03.jpg) | Dickelbers | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
@@ -292,9 +303,11 @@ Modern life restorations (paleoart), white margins trimmed.
 | `submarine.jpg` | [File:US Navy 040730-N-1234E-002 PCU Virginia (SSN 774) returns to the General Dynamics Electric Boat shipyard.jpg](https://commons.wikimedia.org/wiki/File:US_Navy_040730-N-1234E-002_PCU_Virginia_(SSN_774)_returns_to_the_General_Dynamics_Electric_Boat_shipyard.jpg) | U.S. Navy photo by General Dynamics Electric Boat | Public domain |
 | `tractor.jpg` | [File:Ford 8N.jpg](https://commons.wikimedia.org/wiki/File:Ford_8N.jpg) | Mulad | [CC BY 2.0](https://creativecommons.org/licenses/by/2.0) |
 | `train.jpg` | [File:Поезд на фоне горы Шатрище. Воронежская область.jpg](https://commons.wikimedia.org/wiki/File:%D0%9F%D0%BE%D0%B5%D0%B7%D0%B4_%D0%BD%D0%B0_%D1%84%D0%BE%D0%BD%D0%B5_%D0%B3%D0%BE%D1%80%D1%8B_%D0%A8%D0%B0%D1%82%D1%80%D0%B8%D1%89%D0%B5._%D0%92%D0%BE%D1%80%D0%BE%D0%BD%D0%B5%D0%B6%D1%81%D0%BA%D0%B0%D1%8F_%D0%BE%D0%B1%D0%BB%D0%B0%D1%81%D1%82%D1%8C.jpg) | Алексей Задонский | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
-| `truck.jpg` | [File:2001 Ford F-250 Super Duty XL regular cab flatbed, front left, 05-17-2025.jpg](https://commons.wikimedia.org/wiki/File:2001_Ford_F-250_Super_Duty_XL_regular_cab_flatbed,_front_left,_05-17-2025.jpg) | MercurySable99 | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
+| `truck.jpg` | [File:Freightliner M2 106 6x4 2014 (14240376744).jpg](https://commons.wikimedia.org/wiki/File:Freightliner_M2_106_6x4_2014_(14240376744).jpg) | order_242 from Chile | [CC BY-SA 2.0](https://creativecommons.org/licenses/by-sa/2.0) |
 
 ## Baby animals (4 images)
+
+<!-- app: group=animals dir=babies changes=resized -->
 
 | Local file | Source | Author | License |
 |---|---|---|---|
@@ -304,6 +317,8 @@ Modern life restorations (paleoart), white margins trimmed.
 | `horse.jpg` | [File:Standingarabianfoalone.jpg](https://commons.wikimedia.org/wiki/File:Standingarabianfoalone.jpg) | Ealdgyth | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0) |
 
 ## Flowers (50 images)
+
+<!-- app: group=flowers dir=flowers changes=cropped -->
 
 Downloaded by `scripts/fetch_flowers.py`: one photo per flower, hand-picked on Wikimedia Commons (Featured and
 Quality images first), cropped around the flower and resized to 560 px.
@@ -365,23 +380,127 @@ Quality images first), cropped around the flower and resized to 560 px.
 
 All bundled images were resolved.
 
-## Other bundled assets (sounds, samples, generated art)
+## Animated game sprites (Crimson Sky)
 
-- `assets/sounds/horse.ogg`: [File:Wiehern.ogg](https://commons.wikimedia.org/wiki/File:Wiehern.ogg) — Wikimedia Commons, public domain (author: Hü).
-- Animal sounds (cat, cow, goat, hen, horse, sheep): recordings from LaSonotheque.fr (Joseph Sardin, free to use). Rooster: personal recording.
-- Vehicle sounds: see the "Vehicle sounds" table below.
-- Vroum sound effects (engine loop, turbo, impacts, jump/landing, horn, splash, countdown and GO, checkpoint fanfare, bonus chimes, roar): synthesized for the game by `scripts/make_vroum_sfx.py`, no third-party audio. The other Vroum samples (pick-ups, coin, star, laser shot, finish fanfare, game-over and victory jingles, applause, reversing beep, bear growl, boost loop) are unchanged third-party files covered by the other entries of this section.
-- Vroum menu sounds (`res/raw/sfx_vv_ui_*.ogg`): the title-screen "start" sound is original synthesis (no samples); the select, toggle, confirm, back and locked sounds are layered from CC0 recordings — see the "Vroum menu sounds" table below.
-- Garden Flame sword sounds (`res/raw/sfx_gt_flame_ignite.ogg`, `sfx_gt_flame_swing.ogg`, `sfx_gt_flame_cut.ogg`): original synthesis made for the game (filtered fire noise, crystal arpeggio, shimmer, built from the `scripts/make_garden_sfx.py` building blocks), no third-party audio.
-- Garden minigame ambience: "Birds singing in garden.ogg", "Breeze birds and geese.ogg" (public domain, Wikimedia Commons), mixed into the lo-fi music. Other garden sounds (rewards, errors, launches, splats) are synthesized by `scripts/make_garden_sfx.py`.
-- Garden tool sounds (`res/raw/sfx_gt_*.ogg`, plus `sfx_gz_swish*`, `sfx_gz_tchak*`, `sfx_gz_nuke*`): Freesound recordings, all **CC0**, cut, layered and processed by `scripts/make_garden_tool_sfx.py`; the garden lightsaber hum is original synthesis. See the "Garden tool sounds" table below.
-- Impact/interface sound effects: Kenney "Impact Sounds" and "Interface Sounds" packs (CC0, https://kenney.nl); "Car Sound Effects Pack (Low Quality)" (CC0, OpenGameArt).
-- MPC drum kits: CC0 sounds (Freesound, Sonic Pi, VCSL) and original synthesis — see the "MPC kits" table at the end of this file.
-- Instrument samples ("realistic sound" option): tonejs-instruments (github.com/nbrosowsky/tonejs-instruments); piano = Salamander Grand Piano — **CC BY 3.0** (Alexander Holm), attribution required; guitars (acoustic/electric/nylon), bass, xylophone from the same repository.
-- Minigame sprites, illustrations and textures: generated locally (Z-Image Turbo via ComfyUI). Music: MusicGen (local generation).
-- Missing assets fall back automatically in the app: emoji for images, text-to-speech for sounds.
+<!-- app: group=sprites dir=drawable changes=edited -->
+
+Third-party sprites of the space shooter, converted to WebP (the boss images were also cleaned up). `enemy_a` and
+`enemy_b` are pixel-identical to `ship_0000.png` and `ship_0008.png` of the Kenney pack. All the other sprites and
+illustrations of the app are listed under "AI-generated content".
+
+| Local file | Source | Author | License |
+|---|---|---|---|
+| `enemy_a.webp`, `enemy_b.webp` | [Pixel Shmup](https://kenney.nl/assets/pixel-shmup) | Kenney | CC0 |
+
+## AI-generated content
+
+<!-- app: group=ai changes=none -->
+
+Everything below was generated on the author's own computer; no online service. The voices were designed from a text
+description (Qwen3-TTS VoiceDesign), then used as the reference of the spoken clips: they imitate no real person.
+
+| Local file | Source | Author | License |
+|---|---|---|---|
+| `voice/**` (all the spoken words, 5 languages) | [Qwen3-TTS 12Hz 1.7B (VoiceDesign and Base)](https://huggingface.co/Qwen/Qwen3-TTS-12Hz-1.7B-Base) | Qwen team | Model: Apache 2.0 |
+| `cs_*.ogg`, `vv_*.ogg`, `gz_lofi.ogg` (music of the games) | [MusicGen large](https://huggingface.co/facebook/musicgen-large) | Meta | Model weights: CC BY-NC 4.0 |
+| `jobs/*.jpg` (the 52 pictures of the jobs quiz) | [Z-Image Turbo](https://huggingface.co/Tongyi-MAI/Z-Image-Turbo) | Tongyi-MAI | Model: Apache 2.0 |
+| `ic_*.webp`, `let_*.webp`, `num_*.webp`, `menu_*.webp`, `games_island.webp`, `stars_bg_*.webp`, `gz_*.webp`, `vr_*.webp`, `vf_*.webp`, `vv_*.webp`, `cs_*.webp`, `ship_*.webp`, `boss_s*.webp`, `miniboss_s.webp` (icons, letters, menus, scenery, vehicles, ships and bosses of the games) | [Z-Image Turbo](https://huggingface.co/Tongyi-MAI/Z-Image-Turbo) | Tongyi-MAI | Model: Apache 2.0 |
+
+## Fonts
+
+<!-- app: group=fonts dir=font changes=none -->
+
+All under the SIL Open Font License 1.1 (full text in `licenses/OFL-1.1.txt`, shipped in the app). Rubik is reduced to
+the Latin and Cyrillic alphabets, as static instances.
+
+| Local file | Source | Author | License |
+|---|---|---|---|
+| `rubik_black.ttf`, `rubik_black_italic.ttf`, `rubik_bold.ttf`, `rubik_medium.ttf` | [Rubik](https://github.com/googlefonts/rubik) | Copyright 2015 The Rubik Project Authors | [OFL 1.1](https://scripts.sil.org/OFL) |
+| `creepster.ttf` | [Creepster](https://fonts.google.com/specimen/Creepster) | Copyright (c) 2011, Font Diner, Inc, with Reserved Font Names "Creepster" | [OFL 1.1](https://scripts.sil.org/OFL) |
+
+## Instrument samples ("realistic sound" option)
+
+<!-- app: group=sounds section=instruments dir=instruments changes=reencoded -->
+
+Downloaded by `scripts/fetch_instruments.ps1` (byte-identical to the files of the repository, then re-encoded to Ogg
+Vorbis). That repository releases its samples under CC BY 3.0 and names where each one comes from in its
+`sample-source-info.txt`: piano and xylophone VSCO 2 Community Edition, bass and electric guitar Karoryfer, acoustic
+guitar University of Iowa, nylon guitar Freesound (Quartertone). An earlier version of this file credited the piano to
+Salamander Grand Piano (Alexander Holm); nothing in the source repository supports it.
+
+| Local file | Source | Author | License |
+|---|---|---|---|
+| `instruments/piano/*.ogg`, `instruments/xylophone/*.ogg` | [tonejs-instruments](https://github.com/nbrosowsky/tonejs-instruments) (piano, xylophone) | Nicholaus P. Brosowsky; recordings: Versilian Studios (VSCO 2 Community Edition) | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0) |
+| `instruments/bass/*.ogg`, `instruments/electric/*.ogg` | [tonejs-instruments](https://github.com/nbrosowsky/tonejs-instruments) (electric bass, electric guitar) | Nicholaus P. Brosowsky; recordings: Karoryfer | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0) |
+| `instruments/acoustic/*.ogg` | [tonejs-instruments](https://github.com/nbrosowsky/tonejs-instruments) (acoustic guitar) | Nicholaus P. Brosowsky; recordings: University of Iowa | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0) |
+| `instruments/nylon/*.ogg` | [tonejs-instruments](https://github.com/nbrosowsky/tonejs-instruments) (nylon guitar) | Nicholaus P. Brosowsky; recordings: Quartertone (Freesound) | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0) |
+
+## Recordings mixed into the music
+
+<!-- app: group=music dir=raw changes=mixed -->
+
+The music itself is generated (see "AI-generated content"); these real recordings are mixed into two tracks. The Vroum
+opening soundtrack (`scripts/make_vroum_intro_audio.py`: pass-by and revving excerpts, pitch-shifted copies) is shared
+as a whole under CC BY-SA 3.0.
+
+| Local file | Source | Author | License |
+|---|---|---|---|
+| `gz_lofi.ogg` (garden birds) | [Birds singing in garden.ogg](https://commons.wikimedia.org/wiki/File:Birds_singing_in_garden.ogg) | ezwa | Public domain |
+| `gz_lofi.ogg` (breeze) | [Breeze birds and geese.ogg](https://commons.wikimedia.org/wiki/File:Breeze_birds_and_geese.ogg) | ezwa | Public domain |
+| `vv_intro.ogg` (racing car) | [Red Bull-Renault RB5 (2009).ogg](https://commons.wikimedia.org/wiki/File%3ARed_Bull-Renault_RB5_%282009%29.ogg) | Edvvc | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0) |
+| `vv_intro.ogg` (engine revs) | [Ferrari 488 Spider with Fi Exhaust system - engine and exhaust sound](https://commons.wikimedia.org/wiki/File%3AFerrari_488_Spider_with_Fi_Exhaust_system_-_engine_and_exhaust_sound_%28YouTube_52YexV8ube4%29.opus) | FiExhaust | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0) |
+
+## Crimson Sky and Vroum sound effects
+
+<!-- app: group=sounds section=arcade dir=raw changes=none -->
+
+The Kenney and rubberduck files are byte-identical to the ones of the packs named here. The synthesized ones come from
+`scripts/make_vroum_sfx.py`, `scripts/make_shmup_alarms.py` and earlier versions of these generators.
+
+| Local file | Source | Author | License |
+|---|---|---|---|
+| `sfx_shoot.ogg` | [Sci-Fi Sounds](https://kenney.nl/assets/sci-fi-sounds) (`laserSmall_001.ogg`) | Kenney | CC0 |
+| `sfx_hit.ogg` | [Sci-Fi Sounds](https://kenney.nl/assets/sci-fi-sounds) (`impactMetal_002.ogg`) | Kenney | CC0 |
+| `sfx_explosion.ogg` | [Sci-Fi Sounds](https://kenney.nl/assets/sci-fi-sounds) (`explosionCrunch_003.ogg`) | Kenney | CC0 |
+| `sfx_explosion2.ogg` | [Sci-Fi Sounds](https://kenney.nl/assets/sci-fi-sounds) (`explosionCrunch_001.ogg`) | Kenney | CC0 |
+| `sfx_explosion_big.ogg` | [Sci-Fi Sounds](https://kenney.nl/assets/sci-fi-sounds) (`lowFrequency_explosion_000.ogg`) | Kenney | CC0 |
+| `sfx_debris.ogg` | [Sci-Fi Sounds](https://kenney.nl/assets/sci-fi-sounds) (`explosionCrunch_004.ogg`) | Kenney | CC0 |
+| `sfx_rumble.ogg`, `sfx_bomb.ogg` | [Sci-Fi Sounds](https://kenney.nl/assets/sci-fi-sounds) (`lowFrequency_explosion_001.ogg`) | Kenney | CC0 |
+| `sfx_powerup.ogg` | [Sci-Fi Sounds](https://kenney.nl/assets/sci-fi-sounds) (`forceField_000.ogg`) | Kenney | CC0 |
+| `sfx_vv_lane.ogg` | [Interface Sounds](https://kenney.nl/assets/interface-sounds) (`click_002.ogg`) | Kenney | CC0 |
+| `sfx_vv_gameover.ogg` | [Music Jingles](https://kenney.nl/assets/music-jingles) (`jingles_STEEL13.ogg`) | Kenney | CC0 |
+| `sfx_vv_victory.ogg` | [Music Jingles](https://kenney.nl/assets/music-jingles) (`jingles_STEEL07.ogg`) | Kenney | CC0 |
+| `sfx_vv_bear.ogg` | [80 CC0 creature SFX](https://opengameart.org/content/80-cc0-creature-sfx) (`monster_05.ogg`) | rubberduck | CC0 |
+| `sfx_vv_pick1.ogg`, `sfx_vv_pick2.ogg`, `sfx_vv_pick3.ogg`, `sfx_vv_coin2.ogg`, `sfx_vv_star.ogg`, `sfx_vv_shot.ogg`, `sfx_vv_applause.ogg`, `sfx_vv_fanfare2.ogg`, `sfx_vv_beep.ogg` | Original synthesis | — | repository licence |
+| `sfx_vv_tick.ogg`, `sfx_vv_count.ogg`, `sfx_vv_go.ogg`, `sfx_vv_jump.ogg`, `sfx_vv_land.ogg`, `sfx_vv_bump.ogg`, `sfx_vv_horn.ogg`, `sfx_vv_crush.ogg`, `sfx_vv_thud.ogg`, `sfx_vv_boom.ogg`, `sfx_vv_turbo.ogg`, `sfx_vv_splash.ogg`, `sfx_vv_success.ogg`, `sfx_vv_fuel.ogg`, `sfx_vv_fanfare.ogg`, `sfx_vv_yahoo.ogg`, `sfx_vv_roar.ogg`, `sfx_vv_accel.ogg`, `sfx_vv_stall.ogg`, `sfx_vv_engine.ogg` | Original synthesis (`scripts/make_vroum_sfx.py`) | — | repository licence |
+| `sfx_sh_danger.ogg`, `sfx_sh_warning.ogg` | Original synthesis (`scripts/make_shmup_alarms.py`) | — | repository licence |
+
+## Vroum engine loop
+
+<!-- app: group=sounds section=arcade dir=raw changes=audio -->
+
+A steady 1.6 s full-throttle excerpt, cross-faded into a loop.
+
+| Local file | Source | Author | License |
+|---|---|---|---|
+| `sfx_vv_boostloop.ogg` | [Ferrari Scuderia Spider 16M.ogg](https://commons.wikimedia.org/wiki/File%3AFerrari_Scuderia_Spider_16M.ogg) | Edvvc | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0) |
+
+## Garden synthesized sounds
+
+<!-- app: group=sounds section=garden dir=raw changes=none -->
+
+| Local file | Source | Author | License |
+|---|---|---|---|
+| `sfx_gz_bamboo*.ogg`, `sfx_gz_buy.ogg`, `sfx_gz_chew*.ogg`, `sfx_gz_coin.ogg`, `sfx_gz_combo*.ogg`, `sfx_gz_dead*.ogg`, `sfx_gz_done*.ogg`, `sfx_gz_error*.ogg`, `sfx_gz_gold*.ogg`, `sfx_gz_launch*.ogg`, `sfx_gz_miss*.ogg`, `sfx_gz_nest*.ogg`, `sfx_gz_newbush*.ogg`, `sfx_gz_slowmo*.ogg`, `sfx_gz_splat*.ogg`, `sfx_gz_sting*.ogg`, `sfx_gz_tick.ogg`, `sfx_gz_timeup*.ogg`, `sfx_gz_watered*.ogg` | Original synthesis (`scripts/make_garden_sfx.py`) | — | repository licence |
+| `sfx_gt_saber_loop.ogg` (lightsaber hum) | Original synthesis (`scripts/make_garden_tool_sfx.py`) | — | repository licence |
+| `sfx_gt_flame_ignite.ogg`, `sfx_gt_flame_swing.ogg`, `sfx_gt_flame_cut.ogg` | Original synthesis (filtered fire noise, crystal arpeggio, shimmer) | — | repository licence |
 
 ## Garden tool sounds (Freesound, CC0)
+
+<!-- app: group=sounds section=garden dir=raw changes=layered license=CC0 -->
+
+`res/raw/sfx_gt_*.ogg`, `sfx_gz_swish*`, `sfx_gz_tchak*` and `sfx_gz_nuke*`: cut, layered and processed by
+`scripts/make_garden_tool_sfx.py`.
 
 | Freesound | Author | Title | Used for |
 |---|---|---|---|
@@ -415,6 +534,8 @@ All bundled images were resolved.
 
 ## Vroum menu sounds (Freesound / Kenney, CC0 + original synthesis)
 
+<!-- app: group=sounds section=arcade dir=raw changes=layered -->
+
 Menu sounds of the racing game (`res/raw/sfx_vv_ui_*.ogg`), never played during a race. All third-party sources
 are CC0 (public domain dedication; credited anyway); trimmed, layered with short synthesized taps and a small
 synthetic room, loudness-matched (-20 LUFS), mono Ogg Vorbis.
@@ -435,14 +556,15 @@ synthetic room, loudness-matched (-20 LUFS), mono Ogg Vorbis.
 
 ## Flags (196 countries)
 
+<!-- app: group=flags json=flags.json changes=resized -->
+
 Images: `assets/flags/<iso>.webp`, rendered from the flag SVGs of Wikimedia Commons ("Flag of …"): public domain,
 except Oman (Omani Open Government Licence 1.0). Country list, ISO codes and names in the 5 languages: Wikidata (CC0),
 some names shortened for children. The source page of each flag is stored in `assets/content/flags.json`.
 
-- Vroum boost engine loop (`res/raw/sfx_vv_boostloop.ogg`): [Ferrari Scuderia Spider 16M.ogg](https://commons.wikimedia.org/wiki/File%3AFerrari_Scuderia_Spider_16M.ogg) by Edvvc, CC BY-SA 3.0 — a steady 1.6 s full-throttle excerpt, cross-faded into a loop.
-- Vroum opening sequence soundtrack (`res/raw/vv_intro.ogg`, built by `scripts/make_vroum_intro_audio.py`): the game's own "boost" music (MusicGen, local) and sound effects, mixed with two real engine recordings from Wikimedia Commons — [Red Bull-Renault RB5 (2009).ogg](https://commons.wikimedia.org/wiki/File%3ARed_Bull-Renault_RB5_%282009%29.ogg) by Edvvc, **CC BY-SA 3.0** (pass-by excerpt, pitch-shifted copies), and [Ferrari 488 Spider with Fi Exhaust system - engine and exhaust sound](https://commons.wikimedia.org/wiki/File%3AFerrari_488_Spider_with_Fi_Exhaust_system_-_engine_and_exhaust_sound_%28YouTube_52YexV8ube4%29.opus) by FiExhaust, **CC BY 3.0** (revving excerpts). The mixed track is shared under CC BY-SA 3.0.
-
 ## BrainRot easter egg sounds (Freesound / OpenGameArt, CC0)
+
+<!-- app: group=sounds section=brain dir=raw changes=layered -->
 
 Home-screen easter egg: squeezing the brain logo, the zombie transformation and the zombie-brain farts.
 All sources are CC0 (public domain dedication; credited anyway). Trimmed, faded, loudness-matched,
@@ -469,6 +591,8 @@ mono Ogg Vorbis in `res/raw/`.
 
 ## Turbo Glisse (boat game) sounds (Freesound / OpenGameArt / Kenney, CC0)
 
+<!-- app: group=sounds section=boat dir=raw changes=layered -->
+
 Sound effects of the boat race (`res/raw/sfx_bt_*.ogg`). All sources are CC0 (public domain dedication;
 credited anyway). Mono, trimmed, faded, loudness-matched Ogg Vorbis; the engine and bow-wave loops were
 cross-faded into seamless loops; some effects are layered from two sources.
@@ -493,6 +617,8 @@ cross-faded into seamless loops; some effects are layered from two sources.
 
 ## Menu floating objects sounds (CC0 + original synthesis)
 
+<!-- app: group=sounds section=menus dir=raw changes=layered -->
+
 Tap sounds of the little objects floating in the menus (`res/raw/sfx_mn_*.ogg`, built by `scripts/make_menu_sfx.py`):
 one palette per menu theme. All third-party sources are CC0 (public domain dedication; credited anyway); trimmed,
 lightly reverberated (synthetic impulse response), loudness-matched, mono Ogg Vorbis.
@@ -512,6 +638,8 @@ lightly reverberated (synthetic impulse response), loudness-matched, mono Ogg Vo
 | `sfx_mn_boom_home.ogg`, `sfx_mn_boom_games.ogg` (glitter) | Glockenspiel, soft — [VCSL](https://github.com/sgossner/VCSL) | Versilian Studios | CC0 |
 
 ## Vehicle sounds (Wikimedia Commons)
+
+<!-- app: group=sounds section=vehicles dir=vehicle_sounds changes=audio -->
 
 Hand-picked recordings, trimmed to the clearest ~3.5 s, normalized, mono Ogg Vorbis.
 
@@ -544,30 +672,51 @@ Hand-picked recordings, trimmed to the clearest ~3.5 s, normalized, mono Ogg Vor
 
 ## Animal sounds (Wikimedia Commons)
 
-Trimmed to the clearest ~3 s, normalized and re-encoded (mono Ogg Vorbis).
+<!-- app: group=sounds section=cries dir=sounds changes=audio -->
+
+Trimmed to the clearest ~3 s, normalized and re-encoded (mono Ogg Vorbis). Dog, elephant and pig: the files first
+committed are byte-identical (SHA-1) to the Wikimedia Commons originals named here.
 
 | Local file | Source | Author | License |
 |---|---|---|---|
 | `sounds/bear.ogg` | [Polar bear sound effect.wav](https://commons.wikimedia.org/wiki/File%3APolar_bear_sound_effect.wav) | Zagzav12 | CC0 |
 | `sounds/bee.ogg` | [Bee buzzing sound (animal noises).opus](https://commons.wikimedia.org/wiki/File%3ABee_buzzing_sound_%28animal_noises%29.opus) | Free Sounds Library User Spanac | CC BY 3.0 |
-| `sounds/bird.ogg` | [Turdus merula male song at dawn(20s).ogg](https://commons.wikimedia.org/wiki/File%3ATurdus_merula_male_song_at_dawn%2820s%29.ogg) | unknown | CC BY-SA 3.0 |
+| `sounds/bird.ogg` | [Turdus merula male song at dawn(20s).ogg](https://commons.wikimedia.org/wiki/File%3ATurdus_merula_male_song_at_dawn%2820s%29.ogg) | FoeNyx | CC BY-SA 3.0 |
 | `sounds/cat.ogg` | [Meow.ogg](https://commons.wikimedia.org/wiki/File%3AMeow.ogg) | Dcrosby (English Wikipedia) | CC BY-SA 3.0 |
 | `sounds/cricket_insect.ogg` | [Cricket Gryllus bimaculatus Chirps.oga](https://commons.wikimedia.org/wiki/File%3ACricket_Gryllus_bimaculatus_Chirps.oga) | Rickjpelleg | CC BY-SA 4.0 |
 | `sounds/crow.ogg` | [Corvus corone - Carrion Crow XC511982.mp3](https://commons.wikimedia.org/wiki/File%3ACorvus_corone_-_Carrion_Crow_XC511982.mp3) | Marie-Lan Taÿ Pamart | CC BY-SA 4.0 |
+| `sounds/dog.ogg` | [Barking of a dog 2.ogg](https://commons.wikimedia.org/wiki/File:Barking_of_a_dog_2.ogg) | Amada44 | CC BY-SA 3.0 |
 | `sounds/donkey.ogg` | [157763 felix-blume a-donkey-is-braying-in-his-enclosure-in-south-of-france.wav](https://commons.wikimedia.org/wiki/File%3A157763_felix-blume_a-donkey-is-braying-in-his-enclosure-in-south-of-france.wav) | felix-blume | CC0 |
 | `sounds/duck.ogg` | [Anas platyrhynchos - Mallard XC62258.mp3](https://commons.wikimedia.org/wiki/File%3AAnas_platyrhynchos_-_Mallard_XC62258.mp3) | Jonathon Jongsma | CC BY-SA 3.0 |
+| `sounds/elephant.ogg` | [Elephant voice - trumpeting.ogg](https://commons.wikimedia.org/wiki/File:Elephant_voice_-_trumpeting.ogg) | தகவலுழவன் | CC0 |
 | `sounds/frog.ogg` | [Single Frog Croak.oga](https://commons.wikimedia.org/wiki/File%3ASingle_Frog_Croak.oga) | MichaeltheFox8621 | CC BY-SA 4.0 |
 | `sounds/goose.ogg` | [Anser albifrons - Greater White-fronted Goose - XC96532.ogg](https://commons.wikimedia.org/wiki/File%3AAnser_albifrons_-_Greater_White-fronted_Goose_-_XC96532.ogg) | Jonathon Jongsma | CC BY-SA 3.0 |
 | `sounds/lion.ogg` | [Lion sound effect.wav](https://commons.wikimedia.org/wiki/File%3ALion_sound_effect.wav) | Zagzav12 | CC0 |
-| `sounds/monkey.ogg` | [Mantled Howler Monkey (Alouatta palliata) (W ALOUATTA PALLIATA R1 C2).ogg](https://commons.wikimedia.org/wiki/File%3AMantled_Howler_Monkey_%28Alouatta_palliata%29_%28W_ALOUATTA_PALLIATA_R1_C2%29.ogg) | unknown | CC BY 4.0 |
+| `sounds/monkey.ogg` | [Mantled Howler Monkey (Alouatta palliata) (W ALOUATTA PALLIATA R1 C2).ogg](https://commons.wikimedia.org/wiki/File%3AMantled_Howler_Monkey_%28Alouatta_palliata%29_%28W_ALOUATTA_PALLIATA_R1_C2%29.ogg) | Richard Ranft / The British Library Board | CC BY 4.0 |
 | `sounds/owl.ogg` | [Strix aluco - Tawny Owl XC500920.mp3](https://commons.wikimedia.org/wiki/File%3AStrix_aluco_-_Tawny_Owl_XC500920.mp3) | Alvaro Ortiz Troncoso | CC BY-SA 4.0 |
 | `sounds/peacock.ogg` | [Pavo cristatus (call).ogg](https://commons.wikimedia.org/wiki/File%3APavo_cristatus_%28call%29.ogg) | Ke4roh | Public domain |
+| `sounds/pig.ogg` | [Pig grunt - Erdie.ogg](https://commons.wikimedia.org/wiki/File:Pig_grunt_-_Erdie.ogg) | erdie | CC BY 3.0 |
 | `sounds/pigeon.ogg` | [Columba livia - Rock Dove XC541143.mp3](https://commons.wikimedia.org/wiki/File%3AColumba_livia_-_Rock_Dove_XC541143.mp3) | Marie-Lan Taÿ Pamart | CC BY-SA 4.0 |
 | `sounds/seagull.ogg` | [Larus argentatus - European Herring Gull XC436943.mp3](https://commons.wikimedia.org/wiki/File%3ALarus_argentatus_-_European_Herring_Gull_XC436943.mp3) | Joost van Bruggen | CC BY-SA 4.0 |
-| `sounds/snake.ogg` | [Rattlesnake.ogg](https://commons.wikimedia.org/wiki/File%3ARattlesnake.ogg) | unknown | Public domain |
+| `sounds/snake.ogg` | [Rattlesnake.ogg](https://commons.wikimedia.org/wiki/File%3ARattlesnake.ogg) | U.S. Fish and Wildlife Service | Public domain |
 | `sounds/turkey_bird.ogg` | [Gobbler.ogg](https://commons.wikimedia.org/wiki/File%3AGobbler.ogg) | bod | Public domain |
 | `sounds/whale.ogg` | [Humpback-Whale-Song-and-Foraging-Behavior-on-an-Antarctic-Feeding-Ground-pone.0051214.s001.oga](https://commons.wikimedia.org/wiki/File%3AHumpback-Whale-Song-and-Foraging-Behavior-on-an-Antarctic-Feeding-Ground-pone.0051214.s001.oga) | Stimpert A, Peavey L, Friedlaender A, Nowacek D | CC BY 2.5 |
-| `sounds/wolf.ogg` | [Wolf howls.ogg](https://commons.wikimedia.org/wiki/File%3AWolf_howls.ogg) | unknown | Public domain |
+| `sounds/wolf.ogg` | [Wolf howls.ogg](https://commons.wikimedia.org/wiki/File%3AWolf_howls.ogg) | U.S. Fish and Wildlife Service | Public domain |
+
+## Animal sounds of the personal build (not in this repository)
+
+<!-- app: group=sounds section=cries dir=sounds changes=audio -->
+
+Free to use but not to redistribute as they are: these files are neither in this repository nor in the public APK (the
+animal is then not offered), and the credits screen only lists them when they are present. The horse is not the Wikimedia
+file `Wiehern.ogg` named here before: the two recordings do not match. The rooster is not proven: `CREDITS.md` and the
+build script say LaSonothèque, and its tags are of the same kind as the goat's, but an earlier version of this file
+called it a personal recording.
+
+| Local file | Source | Author | License |
+|---|---|---|---|
+| `sounds/cow.ogg`, `sounds/goat.ogg`, `sounds/hen.ogg`, `sounds/horse.ogg`, `sounds/sheep.ogg` | [LaSonothèque](https://lasonotheque.org/) | Joseph Sardin | Not redistributable |
+| `sounds/rooster.ogg` | [LaSonothèque](https://lasonotheque.org/) (to be confirmed) | Joseph Sardin (to be confirmed) | Not redistributable |
 
 ## MPC kits (hip-hop / electro)
 
@@ -580,6 +729,8 @@ github.com/sgossner/VCSL (CC0). Synthesized sounds are original work under the r
 Hip-hop kit in C minor, electro kit in A minor: every pitched pad fits the kit's key.
 
 ### Hip-hop
+
+<!-- app: group=sounds section=pads dir=kits/hiphop changes=audio license=CC0 -->
 
 | Pad | Source | Note |
 |---|---|---|
@@ -609,6 +760,8 @@ Hip-hop kit in C minor, electro kit in A minor: every pitched pad fits the kit's
 | `airhorn` | Freesound [#581334 “Air Horn Hype.wav”](https://freesound.org/s/581334/) by zar.265 |  |
 
 ### Electro
+
+<!-- app: group=sounds section=pads dir=kits/electro changes=audio license=CC0 -->
 
 | Pad | Source | Note |
 |---|---|---|

@@ -47,7 +47,7 @@ The app itself never goes online. A separate 0.2 MB companion app, **GoodBrainRo
 
 ## Licenses & credits
 
-Code: [MIT](LICENSE). Asset licensing is documented in [`CREDITS.md`](CREDITS.md) (tooling, fonts, samples) and [`CREDITS-ASSETS.md`](CREDITS-ASSETS.md) (per-image Wikimedia Commons attribution — author and license for every photo). If you ship an APK built from this repository, keep that attribution visible.
+Code: [MIT](LICENSE). Asset licensing is documented in [`CREDITS.md`](CREDITS.md) (tooling, fonts, samples) and [`CREDITS-ASSETS.md`](CREDITS-ASSETS.md) (per-image Wikimedia Commons attribution — author and license for every photo). The app shows all of it in Options > Credits: that screen is generated from those two files at every build, which fails if a bundled photo, sound, font or library has no credit line.
 
 The app's voice clips were generated locally with Qwen3-TTS (Qwen3-TTS-12Hz-1.7B-Base by the Qwen team, Apache-2.0 licence); only the resulting audio clips are included.
 

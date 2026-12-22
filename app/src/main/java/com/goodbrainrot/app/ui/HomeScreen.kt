@@ -282,7 +282,8 @@ private fun BrainHeader(modifier: Modifier = Modifier, showTitle: Boolean = true
 /**
  * Zone cliquable avec « parent gate » optionnel : si [requireHold] est vrai,
  * il faut maintenir l'appui 3 secondes pour déclencher [onActivate] ; un tap
- * court affiche seulement [hint]. Sinon, simple tap.
+ * court affiche seulement [hint]. Sinon, simple tap. [hintOnCancel] à false : pas de
+ * message quand l'appui est interrompu (le doigt fait défiler une liste).
  */
 @Composable
 fun HoldGate(
@@ -290,6 +291,7 @@ fun HoldGate(
     hint: String,
     onActivate: () -> Unit,
     modifier: Modifier = Modifier,
+    hintOnCancel: Boolean = true,
     content: @Composable () -> Unit
 ) {
     val context = LocalContext.current
@@ -299,13 +301,14 @@ fun HoldGate(
                 onPress = {
                     if (requireHold) {
                         var heldLongEnough = false
+                        var released = false
                         try {
-                            withTimeout(3000) { tryAwaitRelease() }
+                            released = withTimeout(3000) { tryAwaitRelease() }
                         } catch (e: TimeoutCancellationException) {
                             heldLongEnough = true
                         }
                         if (heldLongEnough) onActivate()
-                        else Toast.makeText(context, hint, Toast.LENGTH_SHORT).show()
+                        else if (released || hintOnCancel) Toast.makeText(context, hint, Toast.LENGTH_SHORT).show()
                     }
                 },
                 onTap = { if (!requireHold) onActivate() }
