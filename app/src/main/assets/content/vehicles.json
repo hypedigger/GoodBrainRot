@@ -13,7 +13,7 @@
   {"key": "helicopter", "nameKey": "vehicle_helicopter", "emoji": "🚁", "rank": 12},
   {"key": "motorcycle", "names": {"en": "motorcycle", "fr": "moto", "it": "moto", "es": "moto", "ru": "мотоцикл"}, "rank": 13},
   {"key": "rocket", "nameKey": "vehicle_rocket", "emoji": "🚀", "rank": 14},
-  {"key": "ship", "names": {"en": "ship", "fr": "paquebot", "it": "nave", "es": "barco", "ru": "корабль"}, "rank": 15},
+  {"key": "ship", "names": {"en": "ship", "fr": "cargo", "it": "nave", "es": "barco de carga", "ru": "корабль"}, "rank": 15},
   {"key": "excavator", "names": {"en": "excavator", "fr": "pelleteuse", "it": "escavatore", "es": "excavadora", "ru": "экскаватор"}, "rank": 16},
   {"key": "submarine", "names": {"en": "submarine", "fr": "sous-marin", "it": "sottomarino", "es": "submarino", "ru": "подводная лодка"}, "rank": 17},
   {"key": "crane_vehicle", "names": {"en": "crane", "fr": "grue", "it": "gru", "es": "grúa", "ru": "подъёмный кран"}, "rank": 18}

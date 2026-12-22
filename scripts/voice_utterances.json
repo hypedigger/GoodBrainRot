@@ -1189,16 +1189,6 @@
   "lang": "en",
   "voice": "soft",
   "kind": "name",
-  "text": "Dimetrodon",
-  "say": "Dimetrodon.",
-  "sources": [
-   "dinos:dimetrodon"
-  ]
- },
- {
-  "lang": "en",
-  "voice": "soft",
-  "kind": "name",
   "text": "Diplodocus",
   "say": "Diplodocus.",
   "sources": [
@@ -2795,16 +2785,6 @@
   "say": "Programmer.",
   "sources": [
    "job_programmer"
-  ]
- },
- {
-  "lang": "en",
-  "voice": "soft",
-  "kind": "name",
-  "text": "Pteranodon",
-  "say": "Pteranodon.",
-  "sources": [
-   "dinos:pteranodon"
   ]
  },
  {
@@ -7224,8 +7204,7 @@
   "say": "Barco.",
   "sources": [
    "vehicle_boat",
-   "vehicles:boat",
-   "vehicles:ship"
+   "vehicles:boat"
   ]
  },
  {
@@ -7952,16 +7931,6 @@
   "say": "Detective.",
   "sources": [
    "job_detective"
-  ]
- },
- {
-  "lang": "es",
-  "voice": "soft",
-  "kind": "name",
-  "text": "Dimetrodonte",
-  "say": "Dimetrodonte.",
-  "sources": [
-   "dinos:dimetrodon"
   ]
  },
  {
@@ -9538,16 +9507,6 @@
   "lang": "es",
   "voice": "soft",
   "kind": "name",
-  "text": "Pteranodón",
-  "say": "Pteranodón.",
-  "sources": [
-   "dinos:pteranodon"
-  ]
- },
- {
-  "lang": "es",
-  "voice": "soft",
-  "kind": "name",
   "text": "Pájaro",
   "say": "Pájaro.",
   "sources": [
@@ -10467,6 +10426,16 @@
   "say": "babuino.",
   "sources": [
    "animals:baboon"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
+  "text": "barco de carga",
+  "say": "barco de carga.",
+  "sources": [
+   "vehicles:ship"
   ]
  },
  {
@@ -14374,16 +14343,6 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "name",
-  "text": "Dimétrodon",
-  "say": "Dimétrodon.",
-  "sources": [
-   "dinos:dimetrodon"
-  ]
- },
- {
-  "lang": "fr",
-  "voice": "soft",
-  "kind": "name",
   "text": "Dindon",
   "say": "Dindon.",
   "sources": [
@@ -15812,16 +15771,6 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "name",
-  "text": "Ptéranodon",
-  "say": "Ptéranodon.",
-  "sources": [
-   "dinos:pteranodon"
-  ]
- },
- {
-  "lang": "fr",
-  "voice": "soft",
-  "kind": "name",
   "text": "Pâtissier",
   "say": "Pâtissier.",
   "sources": [
@@ -16993,6 +16942,16 @@
   "say": "caracal.",
   "sources": [
    "animals:caracal"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "cargo",
+  "say": "cargo.",
+  "sources": [
+   "vehicles:ship"
   ]
  },
  {
@@ -18354,16 +18313,6 @@
   "say": "papillon de nuit.",
   "sources": [
    "animals:moth"
-  ]
- },
- {
-  "lang": "fr",
-  "voice": "soft",
-  "kind": "name",
-  "text": "paquebot",
-  "say": "paquebot.",
-  "sources": [
-   "vehicles:ship"
   ]
  },
  {
@@ -20855,16 +20804,6 @@
   "lang": "it",
   "voice": "soft",
   "kind": "name",
-  "text": "Dimetrodonte",
-  "say": "Dimetrodonte.",
-  "sources": [
-   "dinos:dimetrodon"
-  ]
- },
- {
-  "lang": "it",
-  "voice": "soft",
-  "kind": "name",
   "text": "Diplodoco",
   "say": "Diplodoco.",
   "sources": [
@@ -22407,16 +22346,6 @@
   "say": "Programmatore.",
   "sources": [
    "job_programmer"
-  ]
- },
- {
-  "lang": "it",
-  "voice": "soft",
-  "kind": "name",
-  "text": "Pteranodonte",
-  "say": "Pteranodonte.",
-  "sources": [
-   "dinos:pteranodon"
   ]
  },
  {
@@ -24383,6 +24312,16 @@
   "lang": "it",
   "voice": "soft",
   "kind": "name",
+  "text": "istrice",
+  "say": "istrice.",
+  "sources": [
+   "animals:porcupine"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
   "text": "kiwi",
   "say": "kiwi.",
   "sources": [
@@ -25097,16 +25036,6 @@
   "say": "porcellino d'India.",
   "sources": [
    "animals:guinea_pig"
-  ]
- },
- {
-  "lang": "it",
-  "voice": "soft",
-  "kind": "name",
-  "text": "porcospino",
-  "say": "porcospino.",
-  "sources": [
-   "animals:porcupine"
   ]
  },
  {
@@ -27207,16 +27136,6 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "name",
-  "text": "Диметродон",
-  "say": "Диметродон.",
-  "sources": [
-   "dinos:dimetrodon"
-  ]
- },
- {
-  "lang": "ru",
-  "voice": "soft",
-  "kind": "name",
   "text": "Диплодок",
   "say": "Диплодок.",
   "sources": [
@@ -27656,18 +27575,6 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "name",
-  "text": "Корабль",
-  "say": "Корабль.",
-  "sources": [
-   "vehicle_boat",
-   "vehicles:boat",
-   "vehicles:ship"
-  ]
- },
- {
-  "lang": "ru",
-  "voice": "soft",
-  "kind": "name",
   "text": "Коричневый",
   "say": "Коричневый.",
   "sources": [
@@ -27907,6 +27814,17 @@
   "say": "Лихтенштейн.",
   "sources": [
    "flag:li"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Лодка",
+  "say": "Лодка.",
+  "sources": [
+   "vehicle_boat",
+   "vehicles:boat"
   ]
  },
  {
@@ -28683,16 +28601,6 @@
   "say": "Прямоугольник.",
   "sources": [
    "shape_rectangle"
-  ]
- },
- {
-  "lang": "ru",
-  "voice": "soft",
-  "kind": "name",
-  "text": "Птеранодон",
-  "say": "Птеранодон.",
-  "sources": [
-   "dinos:pteranodon"
   ]
  },
  {
@@ -30796,6 +30704,16 @@
   "say": "комодский варан.",
   "sources": [
    "animals:komodo_dragon"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
+  "text": "корабль",
+  "say": "корабль.",
+  "sources": [
+   "vehicles:ship"
   ]
  },
  {

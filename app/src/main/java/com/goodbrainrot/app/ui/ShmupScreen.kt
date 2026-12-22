@@ -492,6 +492,7 @@ private class ShmupGame(
     var miniEscortCd = 3f   // renforts périodiques pendant un mini-boss
     var miniBossInLevel = 0 // n-ième mini-boss de CE niveau (variante dérivée du niveau)
 
+    // compté dans tous les modes (en Facile aussi : l'enfant voit ses points) ; seuls les modes « scored » vont au tableau
     var score = initScore
     var coinCount = initCoins
     val coinsByValue = HashMap<Int, Int>()   // pièces ramassées CE stage, par valeur (pour le récap)
@@ -1280,7 +1281,7 @@ private class ShmupGame(
         if (newMult > mult && newMult >= 4 && mult < 4) { breakFlash = 0.6f; SoundEngine.playBreak() }
         mult = newMult
         val gain = e.score * mult
-        if (mode.scored) score += gain
+        score += gain
         texts.add(FloatText(e.x, e.y, "+$gain", 0.9f, if (mult >= 4) GOLD else CYAN_HOT))
         // Le mini-boss lâche TOUJOURS 1 power-up ; les autres sont distribués par le
         // directeur au fil du niveau (plus de drop aléatoire des ennemis normaux).
@@ -1790,7 +1791,7 @@ private class ShmupGame(
         for (p in powerups) p.magnet = true
         magnetAllItems()
         blackholeT = 0.9f
-        if (mode.scored) score += 800
+        score += 800
         SoundEngine.playBreak()
         texts.add(FloatText(px, py - u * 7f, "+800", 1.3f, GOLD))
         shake = max(shake, 14f)
@@ -1818,7 +1819,7 @@ private class ShmupGame(
         val gain = (c.value * com.goodbrainrot.app.Settings.shmupTreasureMult.floatValue).roundToInt().coerceAtLeast(1)
         coinCount += gain
         coinsByValue[c.value] = (coinsByValue[c.value] ?: 0) + 1
-        if (mode.scored) score += gain
+        score += gain
         SoundEngine.playCoin(coinTier(c.value))
         texts.add(FloatText(c.x, c.y - u * 2f, "$gain$", 0.9f, coinColor(c.value), coin = true))
     }
@@ -2190,7 +2191,7 @@ private class ShmupGame(
         if (s.killed < s.total || s.escaped || s.total < 3) return
         squads.remove(e.squad)
         val gain = 100 * s.total * mult
-        if (mode.scored) score += gain
+        score += gain
         texts.add(FloatText(e.x, e.y - u * 5f, "SQUAD BONUS +$gain", 1.4f, GOLD))
         repeat(min(8, s.total)) {
             coins.add(Coin((e.x + (Random.nextFloat() - 0.5f) * u * 12f).coerceIn(u * 6f, w - u * 6f), e.y, h * (0.10f + Random.nextFloat() * 0.12f),
@@ -2595,21 +2596,16 @@ fun ShmupScreen(onBack: () -> Unit) {
         val obs = androidx.lifecycle.LifecycleEventObserver { _, e ->
             when (e) {
                 androidx.lifecycle.Lifecycle.Event.ON_PAUSE -> {
-                    shmupAppPaused = true             // gèle la simulation et le directeur
-                    SoundEngine.appPaused = true      // coupe les SFX
-                    SoundEngine.stopAll()
-                    GameMusic.pause()
+                    shmupAppPaused = true             // gèle la simulation et le directeur (le son : AudioGuard)
                 }
                 androidx.lifecycle.Lifecycle.Event.ON_RESUME -> {
                     shmupAppPaused = false
-                    SoundEngine.appPaused = false
-                    GameMusic.resume()
                 }
                 else -> {}
             }
         }
         owner?.lifecycle?.addObserver(obs)
-        onDispose { shmupAppPaused = false; SoundEngine.appPaused = false; owner?.lifecycle?.removeObserver(obs) }
+        onDispose { shmupAppPaused = false; owner?.lifecycle?.removeObserver(obs) }
     }
 
     // Plein écran immersif pendant Crimson Sky : les barres système sont masquées,
@@ -3241,29 +3237,29 @@ private fun OptionsOverlay(onClose: () -> Unit) {
                 VolumeSlider(stringResource(R.string.shmup_opt_bg), com.goodbrainrot.app.Settings.bgIntensity.floatValue, Color(0xFFB98CFF)) {
                     com.goodbrainrot.app.Settings.setBgIntensity(it)
                 }
-                // Mid-boss size : 100% .. 1000%
+                // Taille des mini-boss : 100 % .. 200 %
                 val mbs = com.goodbrainrot.app.Settings.midBossScale.floatValue
-                TuneSlider(stringResource(R.string.shmup_opt_midboss), "${(mbs * 100).toInt()}%", mbs, 1f..10f, 0, ORANGE) {
+                TuneSlider(stringResource(R.string.shmup_opt_midboss), "${(mbs * 100).toInt()}%", mbs, 1f..2f, 0, ORANGE) {
                     com.goodbrainrot.app.Settings.setMidBossScale(it)
                 }
                 // Starting lives (scored mode) : 1 .. 9
                 val lv = com.goodbrainrot.app.Settings.shmupLives.intValue
-                TuneSlider(stringResource(R.string.shmup_opt_lives), "$lv", lv.toFloat(), 1f..9f, 8, CRIM) {
+                TuneSlider(stringResource(R.string.shmup_opt_lives), "$lv", lv.toFloat(), 1f..9f, 7, CRIM) {
                     com.goodbrainrot.app.Settings.setShmupLives(it.roundToInt().coerceIn(1, 9))
                 }
-                // Treasure value : ×0.25 .. ×5
+                // Valeur des trésors : ×0,5 .. ×2
                 val tm = com.goodbrainrot.app.Settings.shmupTreasureMult.floatValue
-                TuneSlider(stringResource(R.string.shmup_opt_treasure), "x${"%.2f".format(tm)}", tm, 0.25f..5f, 0, GOLD) {
+                TuneSlider(stringResource(R.string.shmup_opt_treasure), "x${"%.2f".format(tm)}", tm, 0.5f..2f, 0, GOLD) {
                     com.goodbrainrot.app.Settings.setShmupTreasureMult((it * 20f).roundToInt() / 20f)
                 }
-                // Power-up rate : ×0.25 .. ×3
+                // Fréquence des power-ups : ×0,5 .. ×2
                 val pf = com.goodbrainrot.app.Settings.shmupPowerupFreq.floatValue
-                TuneSlider(stringResource(R.string.shmup_opt_powerup), "x${"%.2f".format(pf)}", pf, 0.25f..3f, 0, CYAN) {
+                TuneSlider(stringResource(R.string.shmup_opt_powerup), "x${"%.2f".format(pf)}", pf, 0.5f..2f, 0, CYAN) {
                     com.goodbrainrot.app.Settings.setShmupPowerupFreq((it * 20f).roundToInt() / 20f)
                 }
-                // Coin drop rate : 0 .. 1000% (au-dela de 100%, plusieurs pieces par destructible)
+                // Pièces : 0 .. 200 % (au-delà de 100 %, plusieurs pièces par destructible)
                 val cd = com.goodbrainrot.app.Settings.shmupCoinDrop.floatValue
-                TuneSlider(stringResource(R.string.shmup_opt_coins), "${(cd * 100).roundToInt()}%", cd, 0f..10f, 0, GREEN) {
+                TuneSlider(stringResource(R.string.shmup_opt_coins), "${(cd * 100).roundToInt()}%", cd, 0f..2f, 0, GREEN) {
                     com.goodbrainrot.app.Settings.setShmupCoinDrop(it)
                 }
                 // Enemy vulnerable once this fraction of its sprite is on-screen (entry)
@@ -3271,6 +3267,8 @@ private fun OptionsOverlay(onClose: () -> Unit) {
                 TuneSlider(stringResource(R.string.shmup_opt_vuln), "${(ev * 100).roundToInt()}%", ev, 0f..1f, 0, ORANGE) {
                     com.goodbrainrot.app.Settings.setEnemyEntryVuln(it)
                 }
+                Spacer(Modifier.height(10.dp))
+                ModeSmallButton(stringResource(R.string.shmup_opt_reset), CYAN) { SoundEngine.playUi(); com.goodbrainrot.app.Settings.resetShmupTuning() }
             }
 
             Spacer(Modifier.height(18.dp))
@@ -6180,13 +6178,15 @@ private fun ModeSelect(onPick: (ShMode) -> Unit, onBack: () -> Unit, onOptions: 
                     modifier = Modifier.padding(top = top, bottom = 14.dp))
             }
             if (maxWidth > maxHeight) {
+                // (le titre garde sa place entière sur un petit téléphone : ~11,8 dp de large par sp)
+                val titleSp = minOf(20f, (maxWidth.value - 120f) * 0.42f / 11.8f)
                 // PAYSAGE : titre, record et options à gauche ; les 5 modes en grille à droite (tout tient sans défiler)
                 Row(
                     Modifier.fillMaxSize().padding(start = 76.dp, end = 24.dp, top = 12.dp, bottom = 12.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Column(Modifier.weight(0.42f), horizontalAlignment = Alignment.CenterHorizontally) {
-                        title(20.sp)
+                        title(titleSp.sp)
                         Text(stringResource(R.string.shmup_menu_tagline), color = CYAN, fontFamily = PixelHud, fontSize = 14.sp,
                             textAlign = androidx.compose.ui.text.style.TextAlign.Center, modifier = Modifier.padding(top = 10.dp))
                         hiScore(18.dp)
@@ -6240,8 +6240,11 @@ private fun ModeButton(title: String, sub: String, color: Color, compact: Boolea
             .padding(vertical = if (compact) 9.dp else 14.dp, horizontal = if (compact) 16.dp else 22.dp)
     ) {
         Column {
+            // rétrécit si le nom du mode ne tient pas (petit téléphone couché, russe)
+            var fs by remember(title, compact) { mutableStateOf(if (compact) 18f else 22f) }
             Text(title, color = color, fontFamily = PixelHud,
-                fontWeight = FontWeight.ExtraBold, fontSize = if (compact) 18.sp else 22.sp, maxLines = 1, softWrap = false)
+                fontWeight = FontWeight.ExtraBold, fontSize = fs.sp, maxLines = 1, softWrap = false,
+                onTextLayout = { if (it.hasVisualOverflow && fs > 10f) fs *= 0.92f })
             Text(sub, color = color.copy(alpha = 0.65f), fontFamily = PixelHud, fontSize = 12.sp, maxLines = 1,
                 overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
         }

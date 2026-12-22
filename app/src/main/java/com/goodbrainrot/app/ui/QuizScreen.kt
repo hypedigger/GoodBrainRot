@@ -221,10 +221,15 @@ private val FLOWER_LOOKALIKES = listOf(
     setOf("gerbera", "marigold", "oxeye_daisy")           // marguerites colorées
 )
 
+/** Véhicules qu'un enfant appelle pareil (et dont les noms se ressemblent selon la langue) : jamais ensemble. */
+private val VEHICLE_LOOKALIKES = listOf(setOf("boat", "ship"))
+
 private fun lookalikesOf(type: QuizType, id: String): Set<String> {
     val groups = when (type) {
         QuizType.FLAG -> FLAG_LOOKALIKES
-        QuizType.IMG_FLOWER, QuizType.IMG_MIXED -> FLOWER_LOOKALIKES
+        QuizType.IMG_FLOWER -> FLOWER_LOOKALIKES
+        QuizType.IMG_VEHICLE -> VEHICLE_LOOKALIKES
+        QuizType.IMG_MIXED -> FLOWER_LOOKALIKES + VEHICLE_LOOKALIKES
         else -> return emptySet()
     }
     return groups.filter { id in it }.flatten().toSet() - id
@@ -342,12 +347,12 @@ private fun buildRound(
         return candidates.last()
     }
 
-    // Autres propositions, tirées au hasard ; drapeaux et fleurs : jamais deux sosies dans la même question
+    // Autres propositions, tirées au hasard ; drapeaux, fleurs et véhicules : jamais deux sosies dans la même question
     // (pool trop juste pour les écarter tous : une case de moins plutôt qu'un sosie).
     fun pickOthers(target: QuizItem): List<QuizItem> {
         val shuffled = pool.filter { it.id != target.id }.shuffled()
         val count = (choiceCount - 1).coerceAtLeast(0)
-        if (type != QuizType.FLAG && type != QuizType.IMG_FLOWER && type != QuizType.IMG_MIXED) return shuffled.take(count)
+        if (type !in setOf(QuizType.FLAG, QuizType.IMG_FLOWER, QuizType.IMG_VEHICLE, QuizType.IMG_MIXED)) return shuffled.take(count)
         val banned = lookalikesOf(type, target.id).toMutableSet()
         val picked = ArrayList<QuizItem>()
         for (candidate in shuffled) {

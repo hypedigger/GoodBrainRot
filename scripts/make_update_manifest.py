@@ -158,8 +158,9 @@ def write_atomic(path, data):
     os.replace(path + ".tmp", path)
 
 
-def make(apk_path, out_dir=None, name=None, notes_path=None):
-    """Écrit les deux fichiers (et copie l'APK si out_dir est donné). Renvoie l'en-tête."""
+def make(apk_path, out_dir=None, name=None, notes_path=None, notes=None, notes_in=None):
+    """notes : texte des nouveautés (sinon tiré de notes_path) ; notes_in : traductions {code de langue: texte}.
+    Écrit les deux fichiers (et copie l'APK si out_dir est donné). Renvoie l'en-tête."""
     apk = open(apk_path, "rb").read()
     package, code, version, min_sdk = badging(apk_path)
     name = name or os.path.splitext(os.path.basename(apk_path))[0]
@@ -177,8 +178,10 @@ def make(apk_path, out_dir=None, name=None, notes_path=None):
         "certSha256": signing_certificate(apk),
         "apk": {"file": name + ".apk", "size": len(apk), "sha256": hashlib.sha256(apk).hexdigest()},
         "segments": {"file": name + ".segments.gz", "size": len(packed), "sha256": hashlib.sha256(packed).hexdigest()},
-        "notes": release_notes(notes_path, version) if notes_path else "",
+        "notes": notes if notes is not None else release_notes(notes_path, version) if notes_path else "",
     }
+    if notes_in:
+        head["notesIn"] = notes_in
     # l'en-tête en dernier : tant qu'il n'est pas remplacé, l'Updater voit encore l'ancienne version
     if out_dir:
         shutil.copyfile(apk_path, os.path.join(folder, name + ".apk.tmp"))

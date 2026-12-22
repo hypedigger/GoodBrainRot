@@ -154,7 +154,7 @@
   {"key": "ferret", "names": {"en": "ferret", "fr": "furet", "it": "furetto", "es": "hurón", "ru": "хорёк"}, "rank": 153},
   {"key": "lynx", "names": {"en": "lynx", "fr": "lynx", "it": "lince", "es": "lince", "ru": "рысь"}, "rank": 154},
   {"key": "snow_leopard", "names": {"en": "snow leopard", "fr": "léopard des neiges", "it": "leopardo delle nevi", "es": "leopardo de las nieves", "ru": "снежный барс"}, "rank": 155},
-  {"key": "porcupine", "names": {"en": "porcupine", "fr": "porc-épic", "it": "porcospino", "es": "puercoespín", "ru": "дикобраз"}, "rank": 156},
+  {"key": "porcupine", "names": {"en": "porcupine", "fr": "porc-épic", "it": "istrice", "es": "puercoespín", "ru": "дикобраз"}, "rank": 156},
   {"key": "platypus", "names": {"en": "platypus", "fr": "ornithorynque", "it": "ornitorinco", "es": "ornitorrinco", "ru": "утконос"}, "rank": 157},
   {"key": "armadillo", "names": {"en": "armadillo", "fr": "tatou", "it": "armadillo", "es": "armadillo", "ru": "броненосец"}, "rank": 158},
   {"key": "anteater", "names": {"en": "anteater", "fr": "fourmilier", "it": "formichiere", "es": "oso hormiguero", "ru": "муравьед"}, "rank": 159},

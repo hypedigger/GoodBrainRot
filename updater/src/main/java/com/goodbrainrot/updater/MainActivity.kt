@@ -163,7 +163,7 @@ class MainActivity : Activity() {
         v<View>(R.id.self_card).shown(self != null && s is State.Ready && !asking)
         if (self != null) v<TextView>(R.id.self_text).text = getString(R.string.self_title, self.release.versionName)
 
-        val notes = offer?.takeIf { it.status != Status.OTHER_SOURCE && !asking }?.release?.notes.orEmpty()
+        val notes = offer?.takeIf { it.status != Status.OTHER_SOURCE && !asking }?.release?.let { it.notesIn[resources.configuration.locales[0].language] ?: it.notes }.orEmpty()
         v<View>(R.id.notes_card).shown(notes.isNotBlank())
         v<TextView>(R.id.notes).apply { if (tag != notes) { tag = notes; this.text = styled(notes) } }
     }

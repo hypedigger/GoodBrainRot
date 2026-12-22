@@ -85,6 +85,7 @@ object GameMusic {
      *  (le directeur du jeu continue de tourner en tâche de fond et pourrait rappeler
      *  playStage/playBoss). */
     fun pause() {
+        if (suspended) return          // déjà en pause : ne pas oublier le morceau à reprendre
         suspended = true
         pausedRes = if (wantRes != 0) wantRes else currentRes
         swapJob?.cancel()
