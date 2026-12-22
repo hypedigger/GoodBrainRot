@@ -1,5 +1,8 @@
 # Nouveautés — GoodBrainRot
 
+## 4.98 — 2026-12-22
+- **Leçons de musique — repartir d'une phrase.** Toucher un groupe de points rejoue ses notes, puis l'enfant reprend sa saisie au début de ce groupe, sans refaire tout ce qui précède.
+
 ## 4.97 — 2026-12-22
 - **Pluie d'étoiles : un seul style, du menu à la fin.** Tout est maintenant dessiné à la craie grasse, comme l'écran de fin. Les trois niveaux se choisissent en regardant par le télescope : quelques étoiles, plein d'étoiles ou une tempête. Le record est une étoile couronnée, l'observatoire suit la partie avec son télescope, et les étoiles forment une seule famille en six couleurs. Les règles, les scores et les records ne changent pas.
 
