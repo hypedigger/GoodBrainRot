@@ -1,12 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Star rain: level labels of the retro title screen (shown in capitals after "[ 1UP ]") -->
-    <string name="arcade_lv_baby">Baby</string>
-    <string name="arcade_lv_baby_sub">Free play</string>
-    <string name="arcade_lv_child">Player</string>
-    <string name="arcade_lv_child_sub">Normal mode</string>
+    <!-- Trophies: hardest level of the bubbles game -->
     <string name="arcade_lv_expert">Expert</string>
-    <string name="arcade_lv_expert_sub">Hard mode</string>
 
     <!-- Drawing: confirmation shown after tapping the trash can -->
     <string name="draw_clear_confirm">Erase everything?</string>

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="stars_lv_baby">Pocas estrellas</string>
+    <string name="stars_lv_child">Muchas estrellas</string>
+    <string name="stars_lv_expert">Tormenta de estrellas</string>
+</resources>

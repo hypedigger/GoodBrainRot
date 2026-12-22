@@ -1,11 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="arcade_lv_baby">Bebé</string>
-    <string name="arcade_lv_baby_sub">Juego libre</string>
-    <string name="arcade_lv_child">Jugador</string>
-    <string name="arcade_lv_child_sub">Modo normal</string>
     <string name="arcade_lv_expert">Experto</string>
-    <string name="arcade_lv_expert_sub">Modo difícil</string>
 
     <string name="draw_clear_confirm">¿Borrar todo?</string>
 </resources>
