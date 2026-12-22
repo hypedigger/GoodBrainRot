@@ -67,7 +67,7 @@ fun StarsScreen(onBack: () -> Unit) {
     var sweepNote by remember { mutableIntStateOf(0) }
     val controller = rememberArcadeController(
         gameKey = HighScores.Games.STARS,
-        durationSec = Settings.starsDuration.intValue,
+        durationSec = Settings.starsDurationNow(),
         withLevels = true,
         speedRamp = true
     )
@@ -114,7 +114,7 @@ fun StarsScreen(onBack: () -> Unit) {
     }
 
     ArcadeShell(
-        controller = controller, palette = NeonPalette, onBack = onBack, onDuration = { Settings.setStarsDuration(it) },
+        controller = controller, palette = NeonPalette, onBack = onBack, onDuration = { Settings.chooseStarsDuration(it) },
         // écran de fin au crayon : les étoiles attrapées retombent et se versent dans la grande étoile du score
         gameOver = { onReplay -> StarsGameOver(controller, starBitmaps, onReplay, onBack) }
     ) {

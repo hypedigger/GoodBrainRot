@@ -145,7 +145,7 @@ fun BubblesGame(onBack: () -> Unit) {
     val density = LocalDensity.current.density
     val controller = rememberArcadeController(
         gameKey = HighScores.Games.BUBBLES,
-        durationSec = Settings.bubblesDuration.intValue,
+        durationSec = Settings.bubblesDurationNow(),
         withLevels = true,
         speedRamp = false
     )
@@ -381,7 +381,7 @@ private fun BubblesLevelSelect(
                 }
             }
             // durée de la partie : se règle ici (plus dans les options de l'appli)
-            BubbleDurationStepper(controller.durationSec, Modifier.padding(top = 12.dp)) { Settings.setBubblesDuration(it) }
+            BubbleDurationStepper(controller.durationSec, Modifier.padding(top = 12.dp)) { Settings.chooseBubblesDuration(it) }
         }
         BubbleBackButton(onBack = onBack, top = 9.dp)
     }

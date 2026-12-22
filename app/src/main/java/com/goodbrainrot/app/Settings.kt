@@ -7,6 +7,9 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import com.goodbrainrot.app.audio.GameMusic
 import com.goodbrainrot.app.audio.SoundEngine
+import com.goodbrainrot.app.data.AgeBand
+import com.goodbrainrot.app.data.AgeRules
+import com.goodbrainrot.app.data.Profiles
 
 /**
  * Préférences de l'application, exposées en états Compose pour que les écrans
@@ -420,6 +423,37 @@ object Settings {
     fun setStarsDuration(value: Int) {
         starsDuration.intValue = value
         sp.edit().putInt("stars_duration", value).apply()
+    }
+
+    // Réglages de jeu PAR PROFIL, dès que l'âge du profil est renseigné : son âge donne la valeur de départ, puis son
+    // dernier choix est gardé. Sans âge : le réglage commun à l'appareil (durées), ou « Moyen » à chaque ouverture (Vroum).
+    private val ageSettingsVersion = mutableIntStateOf(0)
+
+    private fun arcadeDuration(key: String, shared: Int): Int {
+        ageSettingsVersion.intValue; Profiles.version.value
+        val p = Profiles.current()
+        if (p.age == AgeBand.UNSET || !initialized) return shared
+        // (une durée déjà choisie à la main sur l'appareil passe devant celle de l'âge)
+        return sp.getInt("${key}_${p.id}", if (sp.contains(key)) shared else AgeRules.of(p.age).arcadeSeconds)
+    }
+    fun bubblesDurationNow(): Int = arcadeDuration("bubbles_duration", bubblesDuration.intValue)
+    fun starsDurationNow(): Int = arcadeDuration("stars_duration", starsDuration.intValue)
+    fun chooseBubblesDuration(value: Int) = chooseForProfile("bubbles_duration", value) { setBubblesDuration(value) }
+    fun chooseStarsDuration(value: Int) = chooseForProfile("stars_duration", value) { setStarsDuration(value) }
+
+    /** Difficulté proposée à l'ouverture de Vroum (0 facile, 1 moyen, 2 difficile). */
+    fun vroumDifficulty(): Int {
+        val p = Profiles.current()
+        val start = AgeRules.of(p.age).vroumDifficulty
+        return if (p.age == AgeBand.UNSET || !initialized) start else sp.getInt("vroum_difficulty_${p.id}", start).coerceIn(0, 2)
+    }
+    fun chooseVroumDifficulty(value: Int) = chooseForProfile("vroum_difficulty", value) { }
+
+    private fun chooseForProfile(key: String, value: Int, withoutAge: () -> Unit) {
+        val p = Profiles.current()
+        if (p.age == AgeBand.UNSET) { withoutAge(); return }
+        sp.edit().putInt("${key}_${p.id}", value).apply()
+        ageSettingsVersion.intValue++
     }
 
     fun setGuitarTypeIndex(value: Int) {

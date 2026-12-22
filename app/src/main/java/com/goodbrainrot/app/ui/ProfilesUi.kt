@@ -38,8 +38,11 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import com.goodbrainrot.app.R
 import com.goodbrainrot.app.Settings
+import com.goodbrainrot.app.data.AgeBand
 import com.goodbrainrot.app.data.Profiles
 import com.goodbrainrot.app.ui.theme.InkColor
+
+private val MissingRed = Color(0xFFB23A4A)
 
 /** Barre du profil enfant courant (avatar, prénom, niveau + barre d'XP). */
 @Composable
@@ -77,7 +80,8 @@ fun ProfileBar(onClick: () -> Unit, modifier: Modifier = Modifier) {
 /**
  * Dialog « Qui joue ? » : sélection d'un profil + création.
  * La suppression passe par une confirmation explicite qui nomme le profil ; en baby mode (c'est
- * l'enfant qui a l'écran) on peut seulement choisir un profil : ni suppression, ni création.
+ * l'enfant qui a l'écran) on peut seulement choisir un profil : ni suppression, ni création, ni âge.
+ * L'âge se demande à la création ; pour un profil qui n'en a pas, il est proposé une fois, sans insister.
  */
 @Composable
 fun ProfileDialog(onDismiss: () -> Unit) {
@@ -86,6 +90,11 @@ fun ProfileDialog(onDismiss: () -> Unit) {
     val babyMode by Settings.babyMode
     var newName by remember { mutableStateOf("") }
     var newAvatar by remember { mutableStateOf(Profiles.AVATARS.first()) }
+    var newAge by remember { mutableStateOf(AgeBand.UNSET) }
+    var ageOf by remember { mutableStateOf("") }       // profil dont un parent règle l'âge ("" = aucun)
+    var missing by remember { mutableStateOf(false) }   // « Ajouter » touché sans prénom ou sans âge
+    // Dès qu'un profil a un âge, en créer un autre demande un parent : sinon un enfant s'inventerait un profil plus grand.
+    val holdToAdd = children.any { it.age != AgeBand.UNSET }
     // id du profil dont la suppression attend une confirmation ("" = aucune)
     var pendingDelete by remember { mutableStateOf("") }
 
@@ -113,11 +122,13 @@ fun ProfileDialog(onDismiss: () -> Unit) {
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         AvatarIcon(child.avatar, size = 34.dp)
-                        Text(
-                            child.name, fontSize = 17.sp, fontWeight = FontWeight.Bold, color = InkColor,
-                            maxLines = 1, overflow = TextOverflow.Ellipsis,
-                            modifier = Modifier.padding(start = 10.dp).weight(1f)
-                        )
+                        Column(modifier = Modifier.padding(start = 10.dp).weight(1f)) {
+                            Text(
+                                child.name, fontSize = 17.sp, fontWeight = FontWeight.Bold, color = InkColor,
+                                maxLines = 1, overflow = TextOverflow.Ellipsis
+                            )
+                            if (child.age != AgeBand.UNSET) AgeBadge(child.age)
+                        }
                         Text(
                             stringResource(R.string.profile_level_short) + " " + Profiles.level(child.xp),
                             fontSize = 13.sp, color = InkColor, maxLines = 1,
@@ -149,6 +160,10 @@ fun ProfileDialog(onDismiss: () -> Unit) {
                         modifier = Modifier.padding(top = 12.dp)
                     )
                 } else {
+                    val current = children.firstOrNull { it.id == Profiles.currentId.value }
+                    if (current != null && current.age == AgeBand.UNSET && !current.ageAsked) {
+                        AgeCard(current, offer = true, onEdit = { ageOf = current.id }, modifier = Modifier.padding(top = 12.dp))
+                    }
                     Box(modifier = Modifier.size(16.dp))
                     Text(stringResource(R.string.profile_add), fontWeight = FontWeight.Bold, color = InkColor)
                     OutlinedTextField(
@@ -157,6 +172,7 @@ fun ProfileDialog(onDismiss: () -> Unit) {
                         onValueChange = { newName = it.take(Profiles.MAX_NAME_LENGTH) },
                         singleLine = true,
                         label = { Text(stringResource(R.string.profile_name_hint)) },
+                        isError = missing && newName.isBlank(),
                         modifier = Modifier.fillMaxWidth().padding(top = 6.dp)
                     )
                     Row(
@@ -178,31 +194,42 @@ fun ProfileDialog(onDismiss: () -> Unit) {
                             ) { AvatarIcon(a, size = 32.dp) }
                         }
                     }
-                    Box(
-                        modifier = Modifier
-                            .clip(RoundedCornerShape(16.dp))
-                            .background(Color(0xFF9BD3A0))
-                            .clickable {
-                                // relu au moment du tap : pas de création si le baby mode vient d'être activé
-                                if (newName.isNotBlank() && !Settings.babyMode.value) {
-                                    Profiles.add(newName.trim(), newAvatar); onDismiss()
-                                }
-                            }
-                            .padding(horizontal = 24.dp, vertical = 12.dp)
-                    ) {
+                    Text(
+                        stringResource(R.string.age_question), fontWeight = FontWeight.Bold, fontSize = 15.sp,
+                        color = if (missing && newAge == AgeBand.UNSET) MissingRed else InkColor,
+                        modifier = Modifier.padding(top = 2.dp, bottom = 6.dp)
+                    )
+                    AgePicker(newAge, { newAge = it }, Modifier.padding(bottom = 12.dp))
+                    val create = {
+                        // relu au moment du tap : pas de création si le baby mode vient d'être activé
+                        if (newName.isBlank() || newAge == AgeBand.UNSET) missing = true
+                        else if (!Settings.babyMode.value) { Profiles.add(newName.trim(), newAvatar, age = newAge); onDismiss() }
+                    }
+                    val addLook = Modifier.clip(RoundedCornerShape(16.dp)).background(Color(0xFF9BD3A0))
+                    val addPad = Modifier.padding(horizontal = 24.dp, vertical = 12.dp)
+                    val addContent: @Composable () -> Unit = {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             androidx.compose.foundation.Image(
                                 painter = androidx.compose.ui.res.painterResource(R.drawable.ic_plus),
                                 contentDescription = null,
                                 modifier = Modifier.padding(end = 6.dp).size(20.dp)
                             )
-                            Text(stringResource(R.string.profile_add), color = Color.White, fontWeight = FontWeight.Bold)
+                            Column {
+                                Text(stringResource(R.string.profile_add), color = Color.White, fontWeight = FontWeight.Bold)
+                                if (holdToAdd) Text(stringResource(R.string.age_hold_short), color = Color.White, fontSize = 12.sp)
+                            }
                         }
                     }
+                    if (holdToAdd) HoldGate(
+                        requireHold = true, hint = stringResource(R.string.age_hold_hint), onActivate = create, modifier = addLook.then(addPad)
+                    ) { addContent() }
+                    else Box(modifier = addLook.clickable { create() }.then(addPad)) { addContent() }
                 }
             }
         }
     }
+
+    if (ageOf.isNotEmpty() && !babyMode) AgeSettingsDialog(ageOf) { ageOf = "" }
 
     // Confirmation explicite, qui nomme le profil : la suppression efface aussi toute sa progression.
     val toDelete = children.firstOrNull { it.id == pendingDelete }

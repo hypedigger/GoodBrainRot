@@ -149,7 +149,7 @@ fun VroumScreen(onBack: () -> Unit) {
     var vehicle by remember { mutableIntStateOf(Settings.vroumVehicle.intValue.let { if (it in VEHICLES.indices && vroumOwnsVehicle(it, Settings.vroumOwned.value)) it else 0 }) }
     var endless by remember { mutableStateOf(false) }
     var duelMode by remember { mutableStateOf(false) }     // mode 2 joueurs sur écran partagé
-    var diff by remember { mutableIntStateOf(1) }          // 0 facile, 1 moyen, 2 difficile
+    var diff by remember { mutableIntStateOf(Settings.vroumDifficulty()) }          // 0 facile, 1 moyen, 2 difficile
     // tutoriel de la première partie : 0 changer de voie, 1 sauter, 2 bonus/dangers, -1 fini
     var tutoStep by remember { mutableIntStateOf(if (Settings.vroumTutoSeen.value) -1 else 0) }
     var themeIdx by remember { mutableIntStateOf(0) }      // circuit : forêt, nuit, volcan, Tokyo, neige
@@ -486,9 +486,9 @@ fun VroumScreen(onBack: () -> Unit) {
                 else GarageScreen(spr, vehicle2, VEHICLE_COLORS, onBack = { SoundEngine.playVvUiBack(); garageStep = 1 }, onPick = { vehicle2 = it; hornFor(it) },
                     onNext = { SoundEngine.playVvUiConfirm(); phase = VPhase.LEVEL }, title = stringResource(R.string.vroum_player_pick, 2))
             }
-            VPhase.LEVEL -> if (mode == VMode.CUP) CupSelectScreen(spr, vehicle, cupIdx, diff, onDiff = { SoundEngine.playVvUiToggle(); diff = it }, onBack = { SoundEngine.playVvUiBack(); phase = VPhase.SELECT },
+            VPhase.LEVEL -> if (mode == VMode.CUP) CupSelectScreen(spr, vehicle, cupIdx, diff, onDiff = { SoundEngine.playVvUiToggle(); diff = it; Settings.chooseVroumDifficulty(it) }, onBack = { SoundEngine.playVvUiBack(); phase = VPhase.SELECT },
                 onPlay = { c -> SoundEngine.playVvUiConfirm(); cupIdx = c; cupRace = 0; cupStars.fill(0); cupScores.fill(0); startCupField(); themeIdx = cupThemeIdx(CUPS[c], 0); phase = VPhase.PLAYING; runToken++ })
-            else RaceSetupScreen(spr, vehicle, themeIdx, diff, endless, duelMode, onDiff = { SoundEngine.playVvUiToggle(); diff = it },
+            else RaceSetupScreen(spr, vehicle, themeIdx, diff, endless, duelMode, onDiff = { SoundEngine.playVvUiToggle(); diff = it; Settings.chooseVroumDifficulty(it) },
                 onEndless = { }, onDuel = { }, onBack = { SoundEngine.playVvUiBack(); garageStep = if (duelMode) 2 else 1; phase = VPhase.SELECT },
                 onPlay = { t -> SoundEngine.playVvUiConfirm(); themeIdx = t; phase = if (duelMode) VPhase.DUEL else VPhase.PLAYING; runToken++ })
             VPhase.DUEL -> DuelScreen(themeIdx, vehicle, vehicle2, spr, applyLabels, onBack = { phase = VPhase.LEVEL })

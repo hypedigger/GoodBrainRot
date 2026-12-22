@@ -68,6 +68,7 @@ import com.goodbrainrot.app.R
 import com.goodbrainrot.app.Settings
 import com.goodbrainrot.app.audio.SoundEngine
 import com.goodbrainrot.app.audio.Tts
+import com.goodbrainrot.app.data.AgeRules
 import com.goodbrainrot.app.data.Alphabets
 import com.goodbrainrot.app.data.Animal
 import com.goodbrainrot.app.data.AnimalSoundPlayer
@@ -76,6 +77,7 @@ import com.goodbrainrot.app.data.ContentCategory
 import com.goodbrainrot.app.data.ContentItem
 import com.goodbrainrot.app.data.ContentRepository
 import com.goodbrainrot.app.data.MamaPairs
+import com.goodbrainrot.app.data.Profiles
 import com.goodbrainrot.app.data.Stats
 import com.goodbrainrot.app.data.animalsWithSound
 import com.goodbrainrot.app.data.loadBabyImage
@@ -296,17 +298,12 @@ private fun buildPool(context: android.content.Context, type: QuizType): List<Qu
 internal val QUIZ_TIER_CHOICES = listOf(4, 6, 8)
 private val FLAG_TIER_CHOICES = listOf(4, 9, 15)
 internal fun quizTierOf(choices: Int): Int = when { choices <= 4 -> 1; choices <= 6 -> 2; else -> 3 }
-private fun currentQuizTier(): Int =
+/** Réponses proposées : palier choisi dans les options, ou (mode auto) selon l'âge et le niveau du profil ([AgeRules]). */
+private fun choicesFor(type: QuizType): Int =
     if (Settings.quizAutoDifficulty.value) {
-        val level = com.goodbrainrot.app.data.Profiles.level(com.goodbrainrot.app.data.Profiles.current().xp)
-        when { level <= 2 -> 1; level <= 5 -> 2; else -> 3 }
-    } else quizTierOf(Settings.quizChoices.intValue)
-private fun choicesFor(type: QuizType, tier: Int): Int =
-    (if (type == QuizType.FLAG) FLAG_TIER_CHOICES else QUIZ_TIER_CHOICES)[(tier - 1).coerceIn(0, 2)]
-
-private fun isImageType(type: QuizType) = type in listOf(
-    QuizType.IMG_ANIMAL, QuizType.IMG_VEHICLE, QuizType.IMG_DINO, QuizType.IMG_FLOWER, QuizType.IMG_MIXED
-)
+        val p = Profiles.current()
+        AgeRules.answers(p.age, type, Profiles.level(p.xp))
+    } else (if (type == QuizType.FLAG) FLAG_TIER_CHOICES else QUIZ_TIER_CHOICES)[quizTierOf(Settings.quizChoices.intValue) - 1]
 
 /** Catégorie utilisée pour les stats / la maîtrise. */
 private fun categoryKey(type: QuizType): String = when (type) {
@@ -451,8 +448,8 @@ fun QuizScreen(type: QuizType, onBack: () -> Unit) {
         return
     }
     // Nombre de propositions : palier Facile / Moyen / Difficile, choisi dans les options
-    // ou (mode auto) déduit du niveau global de l'enfant ; jamais plus que le pool.
-    val choiceCount = choicesFor(type, currentQuizTier()).coerceAtMost(pool.size).coerceAtLeast(2)
+    // ou (mode auto) déduit de l'âge et du niveau global de l'enfant ; jamais plus que le pool.
+    val choiceCount = choicesFor(type).coerceAtMost(pool.size).coerceAtLeast(2)
     // « Maman et bébé » : uniquement les paires dont la photo du bébé est embarquée
     val mamaKeys = remember(type) { if (type == QuizType.MAMA) MamaPairs.playable(context) else emptyList() }
     val totalQuestions = Settings.quizQuestions.intValue
@@ -478,11 +475,9 @@ fun QuizScreen(type: QuizType, onBack: () -> Unit) {
         // Pour les jeux d'images : fenêtre qui s'élargit du classique vers l'exotique
         // à mesure que l'enfant maîtrise des items (en révision : tout le contenu).
         // Drapeaux : même principe sur 196 pays, en partant des plus connus.
-        val effectivePool = if ((isImageType(type) || type == QuizType.FLAG) && pool.isNotEmpty() && !review) {
-            val base = if (type == QuizType.FLAG) 16 else 8
-            val n = (base + 2 * Stats.learnedCount(catKey)).coerceIn(choiceCount, pool.size)
-            pool.take(n)
-        } else pool
+        // Largeur de la fenêtre selon l'âge du profil, voir AgeRules (3-4 ans : compter jusqu'à 5, formes simples…).
+        val effectivePool = if (review) pool
+            else pool.take(AgeRules.poolSize(Profiles.current().age, type, Stats.learnedCount(catKey), choiceCount, pool.size))
         val r = buildRound(
             type, effectivePool, choiceCount, usedTargets.toSet(), catKey,
             focus = if (review) reviewIds else emptySet(),

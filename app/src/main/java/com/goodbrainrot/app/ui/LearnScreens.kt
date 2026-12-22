@@ -68,6 +68,8 @@ import com.goodbrainrot.app.R
 import com.goodbrainrot.app.Settings
 import com.goodbrainrot.app.audio.Instruments
 import com.goodbrainrot.app.audio.SoundEngine
+import com.goodbrainrot.app.data.AgeRules
+import com.goodbrainrot.app.data.Profiles
 import com.goodbrainrot.app.ui.theme.InkColor
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -115,8 +117,11 @@ private val LevelLabels = listOf(R.string.learn_level_easy, R.string.learn_level
 @Composable
 fun LearnListScreen(inst: LearnInstrument, onOpenLesson: (String) -> Unit, onBack: () -> Unit) {
     val context = LocalContext.current
-    val songs = learnSongs(inst)
     val learned = Settings.learnedSongs()
+    // selon l'âge du profil, seulement les morceaux faciles ; un morceau déjà appris ne disparaît jamais
+    val profileVersion by Profiles.version
+    val maxLevel = remember(profileVersion) { Profiles.current().let { AgeRules.maxSongLevel(it.age, it.allowed) } }
+    val songs = learnSongs(inst).filter { it.level <= maxLevel || "${inst.key}:${it.id}" in learned }
     val scope = rememberCoroutineScope()
     var playing by remember { mutableStateOf<String?>(null) }
     var progress by remember { mutableFloatStateOf(0f) }

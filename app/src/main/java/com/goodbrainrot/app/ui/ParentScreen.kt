@@ -50,6 +50,7 @@ import com.goodbrainrot.app.data.ContentCategory
 import com.goodbrainrot.app.data.ContentRepository
 import com.goodbrainrot.app.data.Profiles
 import com.goodbrainrot.app.data.Stats
+import com.goodbrainrot.app.data.shows
 import com.goodbrainrot.app.ui.theme.InkColor
 import com.goodbrainrot.app.ui.theme.PastelRainbow
 
@@ -126,10 +127,15 @@ fun ParentScreen(onBack: () -> Unit, onOpenActivity: (String) -> Unit) {
     Column(modifier = Modifier.fillMaxSize()) {
         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
             BackButton(onBack = onBack)
+            androidx.compose.foundation.Image(
+                painter = androidx.compose.ui.res.painterResource(R.drawable.ic_chart),
+                contentDescription = null,
+                modifier = Modifier.padding(start = 4.dp).size(30.dp)
+            )
             Text(
-                text = "👨‍👩‍👧 " + stringResource(R.string.parents_title),
+                text = stringResource(R.string.parents_title),
                 fontSize = 22.sp, fontWeight = FontWeight.ExtraBold, color = InkColor,
-                modifier = Modifier.padding(start = 4.dp)
+                modifier = Modifier.padding(start = 6.dp)
             )
         }
 
@@ -146,7 +152,13 @@ fun ParentScreen(onBack: () -> Unit, onOpenActivity: (String) -> Unit) {
                     Modifier.fillMaxWidth().padding(bottom = 14.dp)
                         .clip(RoundedCornerShape(16.dp)).background(Color(0xFFFBE7E7)).padding(14.dp)
                 ) {
-                    Text("⚠️ " + stringResource(R.string.crash_title), fontSize = 16.sp, fontWeight = FontWeight.ExtraBold, color = Color(0xFFB03030))
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        androidx.compose.foundation.Image(
+                            painter = androidx.compose.ui.res.painterResource(R.drawable.ic_warning),
+                            contentDescription = null, modifier = Modifier.padding(end = 6.dp).size(20.dp)
+                        )
+                        Text(stringResource(R.string.crash_title), fontSize = 16.sp, fontWeight = FontWeight.ExtraBold, color = Color(0xFFB03030))
+                    }
                     Text(report.lineSequence().firstOrNull() ?: "", fontSize = 12.sp, color = InkColor, modifier = Modifier.padding(top = 4.dp))
                     Row(Modifier.padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                         Box(Modifier.clip(RoundedCornerShape(12.dp)).background(Color(0xFFB03030)).clickableNoRipple {
@@ -170,10 +182,13 @@ fun ParentScreen(onBack: () -> Unit, onOpenActivity: (String) -> Unit) {
             ) {
                 AvatarIcon(child.avatar, size = 44.dp)
                 Column(modifier = Modifier.padding(start = 10.dp)) {
-                    Text(
-                        child.name, fontSize = 20.sp, fontWeight = FontWeight.ExtraBold, color = InkColor,
-                        maxLines = 1, overflow = TextOverflow.Ellipsis
-                    )
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text(
+                            child.name, fontSize = 20.sp, fontWeight = FontWeight.ExtraBold, color = InkColor,
+                            maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false)
+                        )
+                        AgeBadge(child.age, Modifier.padding(start = 8.dp))
+                    }
                     Text(
                         text = stringResource(R.string.profile_level_short) + " " + Profiles.level(child.xp) +
                             "   ·   " + Profiles.xpInLevel(child.xp) + " / " + Profiles.xpPerLevel() + " XP",
@@ -181,6 +196,10 @@ fun ParentScreen(onBack: () -> Unit, onOpenActivity: (String) -> Unit) {
                     )
                 }
             }
+            // Âge : ce qu'il change, et le bouton (3 secondes) pour le choisir ou réafficher une activité masquée
+            var editAge by remember { mutableStateOf(false) }
+            if (editAge) AgeSettingsDialog(child.id) { editAge = false }
+            AgeCard(child, offer = false, onEdit = { editAge = true }, modifier = Modifier.padding(bottom = 14.dp))
             HorizontalDivider()
             Spacer(modifier = Modifier.height(12.dp))
 
@@ -242,12 +261,15 @@ fun ParentScreen(onBack: () -> Unit, onOpenActivity: (String) -> Unit) {
                 fontSize = 12.sp, color = InkColor, modifier = Modifier.padding(bottom = 4.dp)
             )
             summaries.forEach { s ->
+                // quiz masqué à l'âge du profil : ses résultats restent lisibles s'il y en a, mais on ne l'ouvre pas d'ici
+                val open = child.shows(s.route)
+                if (!open && s.answered == 0 && s.learned == 0) return@forEach
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
                     modifier = Modifier
                         .fillMaxWidth()
                         .clip(RoundedCornerShape(12.dp))
-                        .clickable { onOpenActivity(s.route) }
+                        .clickable(enabled = open) { onOpenActivity(s.route) }
                         .padding(vertical = 8.dp, horizontal = 4.dp)
                 ) {
                     Box(
@@ -265,7 +287,7 @@ fun ParentScreen(onBack: () -> Unit, onOpenActivity: (String) -> Unit) {
                         text = "${s.learned} / ${s.total}" + if (s.answered > 0) "   ·   ${s.accuracy}%" else "",
                         fontSize = 14.sp, color = InkColor
                     )
-                    Text(text = " ▶", fontSize = 13.sp, color = InkColor)
+                    if (open) PlayGlyph(Modifier.padding(start = 6.dp)) else Spacer(Modifier.size(width = 16.dp, height = 10.dp))
                 }
             }
 
@@ -285,7 +307,16 @@ fun ParentScreen(onBack: () -> Unit, onOpenActivity: (String) -> Unit) {
             Box(
                 modifier = Modifier.padding(top = 8.dp).clip(RoundedCornerShape(14.dp)).background(Color(0xFFFFE08A))
                     .clickable { onOpenActivity(Routes.TROPHIES) }.padding(horizontal = 16.dp, vertical = 8.dp)
-            ) { Text("🏆 " + stringResource(R.string.trophies_title) + "  ▶", fontWeight = FontWeight.Bold, fontSize = 14.sp, color = InkColor) }
+            ) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    androidx.compose.foundation.Image(
+                        painter = androidx.compose.ui.res.painterResource(R.drawable.ic_trophy),
+                        contentDescription = null, modifier = Modifier.padding(end = 6.dp).size(20.dp)
+                    )
+                    Text(stringResource(R.string.trophies_title), fontWeight = FontWeight.Bold, fontSize = 14.sp, color = InkColor)
+                    PlayGlyph(Modifier.padding(start = 8.dp))
+                }
+            }
 
             Spacer(modifier = Modifier.height(20.dp))
             // Remise à zéro : irréversible, donc jamais sur un simple tap.
@@ -325,6 +356,16 @@ fun ParentScreen(onBack: () -> Unit, onOpenActivity: (String) -> Unit) {
                 }
             }
         }
+    }
+}
+
+/** Petit triangle « ouvrir », dessiné. */
+@Composable
+private fun PlayGlyph(modifier: Modifier = Modifier) {
+    Canvas(modifier.size(10.dp)) {
+        val p = androidx.compose.ui.graphics.Path()
+        p.moveTo(size.width * 0.1f, 0f); p.lineTo(size.width, size.height / 2f); p.lineTo(size.width * 0.1f, size.height); p.close()
+        drawPath(p, InkColor)
     }
 }
 

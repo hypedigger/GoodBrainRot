@@ -97,6 +97,8 @@ import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.goodbrainrot.app.R
+import com.goodbrainrot.app.data.Profiles
+import com.goodbrainrot.app.data.shows
 import androidx.compose.ui.viewinterop.AndroidView
 import com.goodbrainrot.app.ui.theme.InkColor
 import kotlinx.coroutines.launch
@@ -162,6 +164,13 @@ private class IslandPlace(
     val side: Int, val dotX: Float, val dotY: Float
 )
 
+/** Lieux ouverts pour le profil : celui d'un jeu masqué à son âge reste dans le décor, sans étiquette ni toucher. */
+@Composable
+private fun rememberOpenPlaces(): BooleanArray {
+    val v by Profiles.version
+    return remember(v) { Profiles.current().let { p -> BooleanArray(PLACES.size) { i -> p.shows(PLACES[i].route) } } }
+}
+
 private val PLACES = listOf(
     IslandPlace(Routes.SHMUP, R.string.place_airport, R.string.activity_shmup, R.drawable.ic_shmup, Color(0xFFFFD5DB), 212f, 250f, 215f, 318f, 100f, -1, 200f, 325f),
     IslandPlace(Routes.VROUM, R.string.place_circuit, R.string.activity_vroum, R.drawable.ic_vroum, Color(0xFFFFE6A6), 612f, 228f, 610f, 385f, 130f, 1, 745f, 400f),
@@ -217,6 +226,7 @@ fun GamesIslandScreen(onOpenActivity: (String) -> Unit, onBack: () -> Unit) {
 private fun GamesIsland2D(onOpenActivity: (String) -> Unit, onBack: () -> Unit) {
     // Lieu touché : son étiquette passe en rouge le temps de lancer le jeu (aucun lieu choisi à l'ouverture).
     var selected by remember { mutableStateOf(-1) }
+    val shown = rememberOpenPlaces()
     val open: (Int) -> Unit = { i ->
         GamesIslandMemory.lastRoute = PLACES[i].route
         onOpenActivity(PLACES[i].route)
@@ -296,8 +306,8 @@ private fun GamesIsland2D(onOpenActivity: (String) -> Unit, onBack: () -> Unit) 
                     val gap = 2f * half + 10f * px
                     // à gauche, sous l'en-tête (bouton retour et titre) ; à droite, dès le haut de la zone sûre
                     val headBottom = areaT + 58f * px
-                    stackColumn(ys, PLACES.indices.filter { PLACES[it].side < 0 }, gap, headBottom + half, areaB - half - 4f * px)
-                    stackColumn(ys, PLACES.indices.filter { PLACES[it].side > 0 }, gap, areaT + half + 6f * px, areaB - half - 4f * px)
+                    stackColumn(ys, PLACES.indices.filter { shown[it] && PLACES[it].side < 0 }, gap, headBottom + half, areaB - half - 4f * px)
+                    stackColumn(ys, PLACES.indices.filter { shown[it] && PLACES[it].side > 0 }, gap, areaT + half + 6f * px, areaB - half - 4f * px)
                     geo = IslandGeometry(
                         s, left, top, areaL + 6f * px, areaR - 6f * px, scale,
                         ys, left + CALLOUT_LEFT * s, left + CALLOUT_RIGHT * s
@@ -372,6 +382,7 @@ private fun GamesIsland2D(onOpenActivity: (String) -> Unit, onBack: () -> Unit) 
                         var best = -1
                         var bestD = 1.15f
                         PLACES.forEachIndexed { i, pl ->
+                            if (!shown[i]) return@forEachIndexed
                             val dx = (pos.x - g.x(pl.ringX)) / (pl.ringR * g.s)
                             val dy = (pos.y - g.y(pl.ringY)) / (pl.ringR * g.s * 0.8f)
                             val d = kotlin.math.sqrt(dx * dx + dy * dy)
@@ -384,6 +395,7 @@ private fun GamesIsland2D(onOpenActivity: (String) -> Unit, onBack: () -> Unit) 
 
             // ---- Étiquettes ----
             PLACES.forEachIndexed { i, pl ->
+                if (!shown[i]) return@forEachIndexed
                 val ly = geo.labelY
                 if (ly != null && pl.side != 0) IslandPill(
                     place = pl, index = i, selected = i == selected,
@@ -567,6 +579,7 @@ private fun GamesIsland3D(onOpenActivity: (String) -> Unit, onBack: () -> Unit, 
     }
 
     var selected by remember { mutableStateOf(-1) }
+    val shown = rememberOpenPlaces()
     val scope = androidx.compose.runtime.rememberCoroutineScope()
     val tapPlace: (Int) -> Unit = { i ->
         if (selected < 0) {
@@ -688,7 +701,7 @@ private fun GamesIsland3D(onOpenActivity: (String) -> Unit, onBack: () -> Unit, 
                     if (landscape) {
                         for (i in PLACES.indices) labelYs[i] = proj[i * 4 + 3]
                         var nl = 0; var nr = 0
-                        for (i in PLACES.indices) { if (sides[i] < 0) colL[nl++] = i else if (sides[i] > 0) colR[nr++] = i }
+                        for (i in PLACES.indices) { if (!shown[i]) continue; if (sides[i] < 0) colL[nl++] = i else if (sides[i] > 0) colR[nr++] = i }
                         stackColumnInPlace(labelYs, colL, nl, order, gap, areaT + 58f * px + half, areaB - half - 4f * px)
                         stackColumnInPlace(labelYs, colR, nr, order, gap, areaT + half + 6f * px, areaB - half - 4f * px)
                     }
@@ -701,6 +714,7 @@ private fun GamesIsland3D(onOpenActivity: (String) -> Unit, onBack: () -> Unit, 
                     for (o in PLACES.indices) {
                         val i = near[o]
                         liftT[i] = 0f
+                        if (!shown[i]) continue
                         if (landscape && sides[i] != 0) continue
                         val pw = pillSize[i * 2]; val ph = pillSize[i * 2 + 1]
                         if (pw <= 0f) continue
@@ -816,6 +830,7 @@ private fun GamesIsland3D(onOpenActivity: (String) -> Unit, onBack: () -> Unit, 
                         anchors()
                         var best = -1; var bestD = 1f
                         com.goodbrainrot.app.ui.island.IslandWorld.PLACES.forEachIndexed { i, p ->
+                            if (!shown[i]) return@forEachIndexed
                             val pk = p.pick
                             if (cam.rayToPlane(pos.x, pos.y, w, h, pk[1], hit)) {
                                 val dx = hit[0] - pk[0]; val dz = hit[1] - pk[2]
@@ -847,6 +862,7 @@ private fun GamesIsland3D(onOpenActivity: (String) -> Unit, onBack: () -> Unit, 
                         }
                         // vue rasante : le lieu se dresse au-dessus de son sol (phare, observatoire…) -> capsule à l'écran
                         com.goodbrainrot.app.ui.island.IslandWorld.PLACES.forEachIndexed { i, p ->
+                            if (!shown[i]) return@forEachIndexed
                             val pk = p.pick
                             if (cam.project(pk[0], pk[1], pk[2], w, h, sp, 0) && cam.project(pk[0], p.tip[1] - 0.35f, pk[2], w, h, sp, 2)) {
                                 val rr = cam.right; val rw = pk[3] * 0.55f
@@ -875,7 +891,7 @@ private fun GamesIsland3D(onOpenActivity: (String) -> Unit, onBack: () -> Unit, 
 
             // ---- étiquettes : elles sautent une à une quand la caméra s'est posée ; les plus proches par-dessus ----
             @Suppress("UNUSED_VARIABLE") val sv = sidesVer.value
-            if (introDone) for (i in pillOrder.value) androidx.compose.runtime.key(i) {
+            if (introDone) for (i in pillOrder.value) if (shown[i]) androidx.compose.runtime.key(i) {
                 val pl = PLACES[i]
                 val side = sides[i]
                 if (landscape && side != 0) IslandPill(
