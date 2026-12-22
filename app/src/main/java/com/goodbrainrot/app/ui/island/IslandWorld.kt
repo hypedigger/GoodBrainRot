@@ -319,8 +319,8 @@ internal class IslandSync {
     @Volatile var failed = false
 
     /** Point de vue choisi avec la montgolfière (degrés) : tour autour de l'île, hauteur du regard. */
-    @Volatile var yaw = IslandViewMemory.yaw
-    @Volatile var pitch = IslandViewMemory.pitch
+    @Volatile var yaw = 0f
+    @Volatile var pitch = IslandCam.PITCH
     /** Hauteur d'une étiquette au-dessus de sa pointe, et bande du bas laissée à la montgolfière (fractions de la hauteur de la vue). */
     @Volatile var labelPad = 0f
     @Volatile var reserve = 0f

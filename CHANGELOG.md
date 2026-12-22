@@ -1,5 +1,8 @@
 # Nouveautés — GoodBrainRot
 
+## 4.89 — 2026-12-22
+- **L'île aux jeux repart toujours de la vue normale** : quand on revient d'un jeu, l'île reprend sa position d'origine, même si on l'avait fait tourner avec la montgolfière.
+
 ## 4.88 — 2026-12-22
 - **GoodBrainRot Updater — des mises à jour de quelques Mo.** Une petite appli à part (0,2 Mo, 5 langues) compare l'appli installée à la nouvelle version et ne télécharge que ce qui a changé, puis reconstruit l'APK, le vérifie et l'installe en gardant profils et scores. Deux sources : GitHub (versions publiées) ou un PC (versions de test). GoodBrainRot reste sans accès à Internet.
 - **APK plus léger** : environ 80 Mo au lieu de 111 grâce au code compacté.
