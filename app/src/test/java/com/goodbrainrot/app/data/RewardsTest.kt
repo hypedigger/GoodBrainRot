@@ -1,0 +1,95 @@
+package com.goodbrainrot.app.data
+
+import com.goodbrainrot.app.ui.PIANO_SONGS
+import com.goodbrainrot.app.ui.VPAINTS
+import com.goodbrainrot.app.ui.VROUM_VEHICLE_PRICE
+import com.goodbrainrot.app.ui.VTRAILS
+import com.goodbrainrot.app.ui.XYLOPHONE_SONGS
+import com.goodbrainrot.app.ui.garden.TOOLS
+import com.goodbrainrot.app.ui.vroumRaceCoins
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+/** Équilibre des pièces : même gain à tout âge, apprendre rapporte le plus, aucun prix hors de portée ni donné. */
+class RewardsTest {
+    private val bands = AgeBand.entries
+
+    /** Une série de dix questions comme elles se passent d'habitude à cet âge : 6, 7 ou 8 du premier coup, deux mots acquis. */
+    private fun usualRound(band: AgeBand): Int {
+        val first = when (band) { AgeBand.AGE_3_4 -> 6; AgeBand.AGE_7_PLUS -> 8; else -> 7 }
+        return (1..10).sumOf { Rewards.answer(band, firstTry = it <= first, newItem = it <= 2) } + Rewards.finish(band, 10)
+    }
+    private fun round(band: AgeBand, first: Int) = (1..10).sumOf { Rewards.answer(band, it <= first, false) } + Rewards.finish(band, 10)
+
+    @Test
+    fun every_age_earns_as_much() {
+        for (b in bands) assertTrue("$b ${usualRound(b)}", usualRound(b) in 175..190)
+        // le même morceau facile de quatre phrases
+        for (b in bands) assertTrue("$b", 4 * Rewards.phrase(b) + Rewards.song(1, first = false) in 150..190)
+    }
+
+    @Test
+    fun learning_is_the_best_source() {
+        // une course de Vroum gagnée, avec 80 pièces ramassées (la moyenne d'un joueur moyen)
+        val race = vroumRaceCoins(80, place = 1, endless = false, dist = 0)
+        for (b in bands) assertTrue("$b", usualRound(b) > 1.4 * race)
+    }
+
+    @Test
+    fun trying_always_pays_and_first_try_pays_more() {
+        for (b in bands) {
+            assertTrue(Rewards.answer(b, firstTry = false, newItem = false) > 0)
+            for (n in 0 until 10) assertTrue(round(b, n + 1) > round(b, n))
+            // taper au hasard parmi quatre réponses ne vaut pas la moitié d'une série où l'on réfléchit
+            assertTrue("$b", round(b, 2) * 3 / 2 < usualRound(b))
+        }
+    }
+
+    @Test
+    fun a_song_pays_by_its_length_and_level() {
+        for (s in PIANO_SONGS + XYLOPHONE_SONGS) for (b in bands) {
+            val again = s.phraseEnds.size * Rewards.phrase(b) + Rewards.song(s.level, first = false)
+            assertTrue("${s.id} $b $again", again in 110..330)
+            assertEquals(again + 50, s.phraseEnds.size * Rewards.phrase(b) + Rewards.song(s.level, first = true))
+        }
+        assertTrue(Rewards.song(1, false) < Rewards.song(2, false) && Rewards.song(2, false) < Rewards.song(3, false))
+    }
+
+    /** Écrit aussi le tableau des prix dans build/rewards.txt. */
+    @Test
+    fun every_price_is_within_reach() {
+        val round = usualRound(AgeBand.AGE_5_6)
+        val prices = VROUM_VEHICLE_PRICE.map { "bolide ${it.key}" to it.value } + VPAINTS.map { "peinture ${it.key}" to it.price } +
+            VTRAILS.map { "traînée ${it.key}" to it.price } + TOOLS.map { "outil ${it.id}" to it.cost }
+        val paid = prices.filter { it.second > 0 }.sortedBy { it.second }
+        java.io.File("build/rewards.txt").writeText(
+            "série de dix questions : " + bands.joinToString { "$it ${usualRound(it)}" } + "\n" +
+                paid.joinToString("\n") { "%-20s %5d  %5.1f séries".format(it.first, it.second, it.second / round.toFloat()) } +
+                "\ntout : ${paid.sumOf { it.second }} pièces, ${paid.sumOf { it.second } / round} séries\n"
+        )
+        assertTrue("le plus cher", paid.last().second <= 15 * round)
+        assertTrue("le premier achat", paid.first().second <= round)
+        // rien d'important n'est donné : un bolide ou un gros outil demande plusieurs séries
+        assertTrue(VROUM_VEHICLE_PRICE.values.count { it > 2 * round } >= 5)
+        assertTrue("tout le catalogue", paid.sumOf { it.second } < 100 * round)
+    }
+
+    @Test
+    fun both_old_purses_add_up() {
+        assertEquals(950, Rewards.openingPurse(vroum = 640, garden = 310, vroumStars = 9))
+        assertEquals(100, Rewards.openingPurse(null, null, 0))               // nouvel enfant
+        assertEquals(100 + 60 + 40, Rewards.openingPurse(null, 40, 3))       // jamais ouvert le garage
+        assertEquals(0, Rewards.openingPurse(0, 0, 12))                      // tout dépensé : pas de second cadeau
+    }
+
+    @Test
+    fun only_what_has_just_become_possible_is_offered() {
+        val shop = listOf(Rewards.Item("a", 60), Rewards.Item("b", 150), Rewards.Item("c", 250), Rewards.Item("d", 1000))
+        assertEquals("c", Rewards.justWithinReach(shop, 100, 260)?.id)       // le plus beau des deux
+        assertEquals("b", Rewards.justWithinReach(shop, 100, 150)?.id)       // pile le compte
+        assertNull(Rewards.justWithinReach(shop, 260, 440))                  // déjà possible avant : on n'insiste pas
+        assertNull(Rewards.justWithinReach(emptyList(), 0, 5000))
+    }
+}

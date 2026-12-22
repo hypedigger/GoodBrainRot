@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="purse_cd">Monedero: %1$d monedas</string>
+    <string name="album_title">Mi álbum</string>
+    <string name="album_new_stickers">¡Nuevas pegatinas!</string>
+    <string name="goal_title">¡Ya puedes tenerlo!</string>
+    <string name="album_how_quiz">Acierta 2 veces a la primera en el quiz</string>
+    <string name="album_how_song">Toca la canción entera</string>
+    <string name="album_animals">Los animales</string>
+    <string name="album_dinos">Los dinosaurios</string>
+    <string name="album_flowers">Las flores</string>
+    <string name="album_letters">Las letras</string>
+    <string name="album_numbers">Los números</string>
+    <string name="trophies_discover">¡Prueba también!</string>
+    <string name="trophies_best_lap">Mejor vuelta</string>
+    <string name="trophies_starfish">Estrellas de mar en una vuelta</string>
+    <string name="parents_purse">Monedas: %1$d   ·   Pegatinas: %2$d / %3$d</string>
+</resources>

@@ -100,10 +100,10 @@ private const val RUSH_PORTRAIT_W = 150f
 private const val RUSH_PORTRAIT_H = 181.5f
 
 @Composable
-fun GardenScreen(onBack: () -> Unit) {
+fun GardenScreen(onBack: () -> Unit, workshopTool: Int = -1) {
     androidx.compose.runtime.LaunchedEffect(Unit) { com.goodbrainrot.app.audio.Sfx.prefer("gt_", "gz_") }
     val ctx = LocalContext.current
-    var phase by remember { mutableStateOf(GPhase.MENU) }
+    var phase by remember { mutableStateOf(if (workshopTool >= 0) GPhase.WORKSHOP else GPhase.MENU) }   // [workshopTool] : on vient acheter cet outil
     var mode by remember { mutableStateOf(GMode.ZEN) }
     var runToken by remember { mutableIntStateOf(0) }
     var tick by remember { mutableIntStateOf(0) }
@@ -251,7 +251,7 @@ fun GardenScreen(onBack: () -> Unit) {
                         Settings.setGardenStreak(streak, day)
                     }
                     earned = coins
-                    Settings.setGardenCoins(Settings.gardenCoins.intValue + coins)
+                    Settings.addCoins(coins)
                     for ((shape, prec) in g.plantPrecisions) Settings.setGardenPrecision(shape, prec)
                     controller.score = g.score; controller.finish()
                 }
@@ -268,7 +268,7 @@ fun GardenScreen(onBack: () -> Unit) {
         when (phase) {
             GPhase.MENU -> GardenMenu(onBack = onBack, onWorkshop = { Sfx.play("gz_tick"); phase = GPhase.WORKSHOP },
                 onPlay = { m, easy -> Sfx.play("gz_tick"); mode = m; sliceEasy = easy; phase = GPhase.PLAY; runToken++ })
-            GPhase.WORKSHOP -> WorkshopScreen(onBack = { phase = GPhase.MENU })   // GardenWorkshopUi.kt
+            GPhase.WORKSHOP -> WorkshopScreen(onBack = { phase = GPhase.MENU }, show = workshopTool)   // GardenWorkshopUi.kt
             // PLAY et RESULT partagent la même vue 3D : à la fin de la partie le jardin continue de vivre derrière l'écran de fin
             GPhase.PLAY, GPhase.RESULT -> {
                 val g = game

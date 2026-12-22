@@ -239,7 +239,7 @@ internal fun GarageScreen(spr: VSprites, vehicle: Int, colors: List<Color>, onBa
     LaunchedEffect(pager.currentPage) { strip.animateScrollToItem((pager.currentPage - 2).coerceAtLeast(0)) }
     PagerTicks(pager)
     val cur = pager.currentPage
-    val owned by Settings.vroumOwned; val look by Settings.vroumLook; val coins by Settings.vroumCoins
+    val owned by Settings.vroumOwned; val look by Settings.vroumLook; val coins by Settings.coins
     val curOwned = vroumOwnsVehicle(cur, owned); val curPrice = VROUM_VEHICLE_PRICE[VEHICLES[cur].key] ?: 0
     val bob = rememberInfiniteTransition(label = "bob").animateFloat(0f, 6.2832f, infiniteRepeatable(tween(2600, easing = LinearEasing)), label = "b")
     // volet des couleurs (peintures + traînées) : fermé par défaut, ouvert par le bouton de la fiche
@@ -717,7 +717,7 @@ private fun ModeCard(kind: Int, spr: VSprites, title: String, desc: String, sele
 @Composable
 private fun PilotBanner(spr: VSprites, vehicle: Int, modifier: Modifier, onClick: () -> Unit) {
     val total by Settings.vroumCoinsTotal
-    val coins by Settings.vroumCoins
+    val coins by Settings.coins
     val look by Settings.vroumLook
     val stickers by Settings.vroumStickers
     val rank = vroumRank(total)

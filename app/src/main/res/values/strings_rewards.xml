@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Bourse, album d'autocollants, trophées. Affichés, jamais dits. -->
+    <string name="purse_cd">Purse: %1$d coins</string>
+    <string name="album_title">My album</string>
+    <string name="album_new_stickers">New stickers!</string>
+    <string name="goal_title">You can get it!</string>
+    <string name="album_how_quiz">Find it twice on the first try in the quiz</string>
+    <string name="album_how_song">Play the whole song</string>
+    <string name="album_animals">Animals</string>
+    <string name="album_dinos">Dinosaurs</string>
+    <string name="album_flowers">Flowers</string>
+    <string name="album_letters">Letters</string>
+    <string name="album_numbers">Numbers</string>
+    <string name="trophies_discover">Try these too!</string>
+    <string name="trophies_best_lap">Best lap</string>
+    <string name="trophies_starfish">Starfish in one lap</string>
+    <string name="parents_purse">Coins: %1$d   ·   Stickers: %2$d / %3$d</string>
+</resources>

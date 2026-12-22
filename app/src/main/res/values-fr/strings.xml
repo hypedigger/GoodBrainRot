@@ -150,7 +150,7 @@
     <string name="parents_total">Total</string>
     <string name="parents_progress">Progression (items maîtrisés)</string>
     <string name="parents_learned">%1$d appris</string>
-    <string name="parents_reset">Réinitialiser le suivi</string>
+    <string name="parents_reset">Effacer le suivi de %1$s</string>
     <string name="parents_title">Parents</string>
     <string name="parents_tap_hint">Touchez une ligne pour ouvrir l\'activité.</string>
     <string name="parents_progress_curve">Progression d\'apprentissage</string>
@@ -174,7 +174,7 @@
     <string name="count_q4">Il y a combien de %1$s ?</string>
     <string name="tab_arcade">Arcade</string>
     <string name="game_duration_label">Durée de la partie (secondes)</string>
-    <string name="reset_scores">Réinitialiser les scores</string>
+    <string name="reset_scores">Effacer les records de %1$s</string>
     <string name="best">Record : %1$d</string>
     <string name="choose_level">Choisis le niveau</string>
     <string name="level_baby">Bébé (jeu libre)</string>
@@ -400,9 +400,6 @@
     <string name="gz_gold">Doré !</string>
     <string name="gz_again">Encore !</string>
     <string name="trophies_title">Trophées</string>
-    <string name="trophies_stars">Étoiles des circuits</string>
-    <string name="trophies_records">Records</string>
-    <string name="trophies_topiary">Plus belles tailles</string>
     <string name="trophies_none">Pas encore de record — à toi de jouer !</string>
     <string name="activity_flags">Drapeaux</string>
     <string name="activity_jobs">Métiers</string>

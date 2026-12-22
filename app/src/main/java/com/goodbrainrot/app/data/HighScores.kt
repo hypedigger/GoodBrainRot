@@ -1,30 +1,22 @@
 package com.goodbrainrot.app.data
 
-import android.content.Context
-import android.content.SharedPreferences
 import androidx.compose.runtime.mutableStateOf
 
 /** Une entrée de tableau des scores : libellé (date du jour) + score. */
 data class ScoreEntry(val name: String, val score: Int)
 
 /**
- * Tableaux des meilleurs scores (top 10) par jeu, persistés en SharedPreferences.
+ * Tableaux des meilleurs scores (top 10) par jeu, PAR ENFANT (voir [ChildData]).
  * Format stocké : "AAA:123|BOB:99|..." (au plus 10 entrées triées décroissant).
  */
 object HighScores {
     private const val MAX = 10
-    private lateinit var sp: SharedPreferences
 
     // Bump pour forcer la recomposition après une mise à jour
     val version = mutableStateOf(0)
 
-    fun init(context: Context) {
-        if (::sp.isInitialized) return
-        sp = context.applicationContext.getSharedPreferences("goodbrainrot_scores", Context.MODE_PRIVATE)
-    }
-
     fun top(game: String): List<ScoreEntry> {
-        val raw = sp.getString(game, "") ?: ""
+        val raw = ChildData.text(ChildKeys.SCORE + game) ?: ""
         if (raw.isBlank()) return emptyList()
         return raw.split("|").mapNotNull { token ->
             val parts = token.split(":")
@@ -58,16 +50,26 @@ object HighScores {
     }
     fun today(): String = java.text.SimpleDateFormat("dd/MM/yy", java.util.Locale.getDefault()).format(java.util.Date())
 
+    // Turbo Glisse : meilleur tour (centièmes de seconde) et plus d'étoiles de mer en un tour ; effacés avec les records
+    val boatLap: Int get() = ChildData.int(ChildKeys.SCORE + "boat_lap", 0)
+    val boatStars: Int get() = ChildData.int(ChildKeys.SCORE + "boat_stars", 0)
+    fun recordBoatLap(centis: Int, stars: Int) {
+        if (centis > 0 && (boatLap == 0 || centis < boatLap)) ChildData.put(ChildKeys.SCORE + "boat_lap" to centis)
+        if (stars > boatStars) ChildData.put(ChildKeys.SCORE + "boat_stars" to stars)
+        version.value++
+    }
+
     fun reset(game: String) = save(game, emptyList())
 
+    /** Efface tous les records de l'enfant actif (ses pièces, étoiles et achats restent ; les autres enfants aussi). */
     fun resetAll() {
-        sp.edit().clear().apply()
+        ChildData.removeAll(ChildKeys.SCORE)
         version.value++
     }
 
     private fun save(game: String, list: List<ScoreEntry>) {
         val raw = list.joinToString("|") { "${it.name}:${it.score}" }
-        sp.edit().putString(game, raw).apply()
+        ChildData.put(ChildKeys.SCORE + game to raw.ifEmpty { null })
         version.value++
     }
 

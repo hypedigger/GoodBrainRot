@@ -6,7 +6,7 @@
     <string name="profile_default_baby">Bebé</string>
     <string name="profile_default_child">Niño</string>
     <string name="profile_delete_title">¿Eliminar a %1$s?</string>
-    <string name="profile_delete_text">Se borrará todo el progreso de este perfil. Esta acción no se puede deshacer.</string>
+    <string name="profile_delete_text">Se borrará todo lo que es de %1$s: aprendizaje, tiempo de pantalla, récords, monedas, pegatinas y herramientas. Los demás niños lo conservan todo. Esta acción no se puede deshacer.</string>
     <string name="profile_delete_yes">Eliminar</string>
     <string name="profile_delete_cd">Eliminar el perfil %1$s</string>
     <string name="profile_locked_baby_mode">Desactiva el modo bebé para añadir o eliminar un perfil.</string>
@@ -18,10 +18,9 @@
     <string name="parents_duration_h_min">%1$dh%2$02d</string>
     <string name="parents_chart_minutes">Minutos al día, últimos 7 días</string>
     <string name="parents_mastered_count">Elementos dominados: %1$d</string>
-    <string name="parents_reset_title">¿Restablecer el seguimiento?</string>
-    <string name="parents_reset_text">Se borrarán el tiempo de pantalla y el progreso de %1$s. Esta acción no se puede deshacer.</string>
-    <string name="parents_reset_yes">Restablecer</string>
-    <string name="scores_reset_text">Se borrarán todos los récords de todos los juegos. Esta acción no se puede deshacer.</string>
+    <string name="parents_reset_text">Se borrarán el tiempo de pantalla y los resultados de los quiz de %1$s. También se irán las pegatinas ganadas en los quiz. Sus récords, monedas, canciones aprendidas y todo lo ganado en los juegos se conservan. Los demás niños no cambian. Esta acción no se puede deshacer.</string>
+    <string name="scores_reset_text">Se borrarán todos los récords de %1$s, en todos los juegos. Sus monedas, estrellas, pegatinas y compras se conservan. Los demás niños no cambian. Esta acción no se puede deshacer.</string>
+    <string name="scores_reset_yes">Borrar</string>
     <!-- Imagiers sonores : interrupteur « dire le nom après le son » -->
     <string name="listen_say_name">Decir el nombre</string>
 </resources>

@@ -135,7 +135,7 @@ private class GmInk(val dp: Float) {
 internal fun GardenMenu(onBack: () -> Unit, onWorkshop: () -> Unit, onPlay: (GMode, Boolean) -> Unit) {
     val ctx = LocalContext.current
     val density = LocalDensity.current
-    val coins by Settings.gardenCoins
+    val coins by Settings.coins
     val streak by Settings.gardenStreak
     val toolId by Settings.gardenActiveTool
     val tool = toolById(toolId)

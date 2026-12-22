@@ -72,6 +72,14 @@ object Routes {
     const val GARDEN = "garden"
     const val TROPHIES = "trophies"
     const val DRAWING = "drawing"
+    /** L'album d'autocollants, ouvert à la page [page] (« » : la première qui n'est pas vide). */
+    const val ALBUM = "album?page={page}"
+    fun album(page: String = "") = "album?page=$page"
+    /** Le garage de Vroum devant un bolide, l'atelier du jardin devant un outil : on vient de pouvoir se l'offrir. */
+    const val VROUM_GARAGE = "vroum?garage={garage}"
+    fun garage(vehicle: String) = "vroum?garage=$vehicle"
+    const val GARDEN_WORKSHOP = "garden?tool={tool}"
+    fun workshop(tool: Int) = "garden?tool=$tool"
 
     const val PARENTS = "parents"
 
@@ -93,7 +101,7 @@ private const val NAV_DEBOUNCE_MS = 400L
 /** Menus calmes : la cadence d'image y baisse vite quand on ne touche à rien (voir [FramePacer]). */
 private val CALM_ROUTES = setOf(
     Routes.WARNING, Routes.HOME, Routes.HUB_MUSIC, Routes.HUB_GUESS, Routes.HUB_DEVINE, Routes.HUB_LISTEN, Routes.HUB_CREATE,
-    Routes.LEARN, Routes.LEARN_LIST, Routes.ANIMAL_SOUNDS, Routes.VEHICLES, Routes.TROPHIES, Routes.PARENTS, Routes.OPTIONS
+    Routes.LEARN, Routes.LEARN_LIST, Routes.ANIMAL_SOUNDS, Routes.VEHICLES, Routes.TROPHIES, Routes.ALBUM, Routes.PARENTS, Routes.OPTIONS
 )
 
 @Composable
@@ -114,6 +122,14 @@ fun AppNavHost() {
     val back: () -> Unit = {
         // Jamais de dépilement de l'écran racine (il laisserait un écran vide).
         if (navController.previousBackStackEntry != null && navAllowed()) navController.popBackStack()
+    }
+
+    // Récompense touchée à la fin d'un quiz ou d'une leçon : l'écran terminé laisse la place (le retour ramène au menu).
+    val openReward: (String) -> Unit = { route ->
+        if (navAllowed()) navController.navigate(route) {
+            navController.currentDestination?.id?.let { popUpTo(it) { inclusive = true } }
+            launchSingleTop = true
+        }
     }
 
     // Baby mode : sur l'écran racine, le Retour système ne doit pas faire quitter l'app
@@ -180,40 +196,47 @@ fun AppNavHost() {
         ) { e ->
             val inst = LearnInstrument.of(e.arguments?.getString("inst"))
             val song = learnSongs(inst).firstOrNull { it.id == e.arguments?.getString("song") } ?: learnSongs(inst).first()
-            LearnLessonScreen(inst, song, onBack = back)
+            LearnLessonScreen(inst, song, onBack = back, onOpenReward = openReward)
         }
 
         // Écoute
         composable(Routes.ANIMAL_SOUNDS) { AnimalSoundsScreen(onBack = back) }
         composable(Routes.VEHICLES) { VehiclesScreen(onBack = back) }
-        composable(Routes.QUIZ_SOUND) { QuizScreen(type = QuizType.SOUND, onBack = back) }
+        composable(Routes.QUIZ_SOUND) { QuizScreen(type = QuizType.SOUND, onBack = back, onOpenReward = openReward) }
 
         // Devine (abstrait)
-        composable(Routes.QUIZ_NUMBER) { QuizScreen(type = QuizType.NUMBER, onBack = back) }
-        composable(Routes.QUIZ_LETTER) { QuizScreen(type = QuizType.LETTER, onBack = back) }
-        composable(Routes.QUIZ_COLOR) { QuizScreen(type = QuizType.COLOR, onBack = back) }
-        composable(Routes.QUIZ_SHAPE) { QuizScreen(type = QuizType.SHAPE, onBack = back) }
-        composable(Routes.QUIZ_COUNT) { QuizScreen(type = QuizType.COUNT, onBack = back) }
+        composable(Routes.QUIZ_NUMBER) { QuizScreen(type = QuizType.NUMBER, onBack = back, onOpenReward = openReward) }
+        composable(Routes.QUIZ_LETTER) { QuizScreen(type = QuizType.LETTER, onBack = back, onOpenReward = openReward) }
+        composable(Routes.QUIZ_COLOR) { QuizScreen(type = QuizType.COLOR, onBack = back, onOpenReward = openReward) }
+        composable(Routes.QUIZ_SHAPE) { QuizScreen(type = QuizType.SHAPE, onBack = back, onOpenReward = openReward) }
+        composable(Routes.QUIZ_COUNT) { QuizScreen(type = QuizType.COUNT, onBack = back, onOpenReward = openReward) }
 
         // Reconnais (images)
-        composable(Routes.QUIZ_IMG_ANIMAL) { QuizScreen(type = QuizType.IMG_ANIMAL, onBack = back) }
-        composable(Routes.QUIZ_IMG_VEHICLE) { QuizScreen(type = QuizType.IMG_VEHICLE, onBack = back) }
-        composable(Routes.QUIZ_IMG_DINO) { QuizScreen(type = QuizType.IMG_DINO, onBack = back) }
-        composable(Routes.QUIZ_IMG_FLOWER) { QuizScreen(type = QuizType.IMG_FLOWER, onBack = back) }
-        composable(Routes.QUIZ_IMG_MIXED) { QuizScreen(type = QuizType.IMG_MIXED, onBack = back) }
-        composable(Routes.QUIZ_MAMA) { QuizScreen(type = QuizType.MAMA, onBack = back) }
-        composable(Routes.QUIZ_FLAG) { QuizScreen(type = QuizType.FLAG, onBack = back) }
-        composable(Routes.QUIZ_JOB) { QuizScreen(type = QuizType.JOB, onBack = back) }
-        composable(Routes.QUIZ_INSTRUMENT) { QuizScreen(type = QuizType.INSTRUMENT, onBack = back) }
+        composable(Routes.QUIZ_IMG_ANIMAL) { QuizScreen(type = QuizType.IMG_ANIMAL, onBack = back, onOpenReward = openReward) }
+        composable(Routes.QUIZ_IMG_VEHICLE) { QuizScreen(type = QuizType.IMG_VEHICLE, onBack = back, onOpenReward = openReward) }
+        composable(Routes.QUIZ_IMG_DINO) { QuizScreen(type = QuizType.IMG_DINO, onBack = back, onOpenReward = openReward) }
+        composable(Routes.QUIZ_IMG_FLOWER) { QuizScreen(type = QuizType.IMG_FLOWER, onBack = back, onOpenReward = openReward) }
+        composable(Routes.QUIZ_IMG_MIXED) { QuizScreen(type = QuizType.IMG_MIXED, onBack = back, onOpenReward = openReward) }
+        composable(Routes.QUIZ_MAMA) { QuizScreen(type = QuizType.MAMA, onBack = back, onOpenReward = openReward) }
+        composable(Routes.QUIZ_FLAG) { QuizScreen(type = QuizType.FLAG, onBack = back, onOpenReward = openReward) }
+        composable(Routes.QUIZ_JOB) { QuizScreen(type = QuizType.JOB, onBack = back, onOpenReward = openReward) }
+        composable(Routes.QUIZ_INSTRUMENT) { QuizScreen(type = QuizType.INSTRUMENT, onBack = back, onOpenReward = openReward) }
 
         // Jeux & créer
         composable(Routes.BUBBLES) { BubblesScreen(onBack = back) }
         composable(Routes.BOAT) { com.goodbrainrot.app.ui.boat.BoatScreen(onBack = back) }
         composable(Routes.STARS) { StarsScreen(onBack = back) }
         composable(Routes.SHMUP) { ShmupScreen(onBack = back) }
-        composable(Routes.VROUM) { VroumScreen(onBack = back) }
-        composable(Routes.GARDEN) { GardenScreen(onBack = back) }
-        composable(Routes.TROPHIES) { TrophiesScreen(onBack = back) }
+        composable(Routes.VROUM_GARAGE, arguments = listOf(navArgument("garage") { type = NavType.StringType; defaultValue = "" })) { e ->
+            VroumScreen(onBack = back, garage = e.arguments?.getString("garage"))
+        }
+        composable(Routes.GARDEN_WORKSHOP, arguments = listOf(navArgument("tool") { type = NavType.IntType; defaultValue = -1 })) { e ->
+            GardenScreen(onBack = back, workshopTool = e.arguments?.getInt("tool") ?: -1)
+        }
+        composable(Routes.TROPHIES) { TrophiesScreen(onOpenActivity = openActivity, onBack = back) }
+        composable(Routes.ALBUM, arguments = listOf(navArgument("page") { type = NavType.StringType; defaultValue = "" })) { e ->
+            StickerAlbumScreen(page = e.arguments?.getString("page") ?: "", onOpenActivity = openActivity, onBack = back)
+        }
         composable(Routes.DRAWING) { DrawingScreen(onBack = back) }
         composable(Routes.PARENTS) { ParentScreen(onBack = back, onOpenActivity = openActivity) }
         composable(Routes.CREDITS) { CreditsScreen(onBack = back) }

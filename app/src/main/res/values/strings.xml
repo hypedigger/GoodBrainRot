@@ -152,7 +152,7 @@
     <string name="parents_total">Total</string>
     <string name="parents_progress">Progress (mastered items)</string>
     <string name="parents_learned">%1$d learned</string>
-    <string name="parents_reset">Reset tracking</string>
+    <string name="parents_reset">Reset tracking of %1$s</string>
     <string name="parents_title">Parents</string>
     <string name="parents_tap_hint">Tap a row to open that activity.</string>
     <string name="parents_progress_curve">Learning progression</string>
@@ -176,7 +176,7 @@
     <string name="count_q4">How many %1$s are there?</string>
     <string name="tab_arcade">Arcade</string>
     <string name="game_duration_label">Game length (seconds)</string>
-    <string name="reset_scores">Reset high scores</string>
+    <string name="reset_scores">Erase records of %1$s</string>
     <string name="best">Best: %1$d</string>
     <string name="choose_level">Choose level</string>
     <string name="level_baby">Baby (free play)</string>
@@ -409,9 +409,6 @@
     <string name="gz_gold">Golden!</string>
     <string name="gz_again">Again!</string>
     <string name="trophies_title">Trophies</string>
-    <string name="trophies_stars">Track stars</string>
-    <string name="trophies_records">Records</string>
-    <string name="trophies_topiary">Best topiaries</string>
     <string name="trophies_none">No record yet — your turn to play!</string>
     <string name="activity_flags">Flags</string>
     <string name="activity_jobs">Jobs</string>

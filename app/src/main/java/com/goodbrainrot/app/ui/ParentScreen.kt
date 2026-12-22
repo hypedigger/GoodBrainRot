@@ -301,9 +301,15 @@ fun ParentScreen(onBack: () -> Unit, onOpenActivity: (String) -> Unit) {
             Text(
                 text = "Vroum ★ ${starsMap.values.sum()} / ${THEMES.size * 18}" +
                     (if (precMap.isNotEmpty()) "   ·   " + stringResource(R.string.gz_precision) + " ${precMap.values.sum() / precMap.size} %" else ""),
-                fontSize = 14.sp, color = InkColor, modifier = Modifier.padding(top = 4.dp, bottom = 6.dp)
+                fontSize = 14.sp, color = InkColor, modifier = Modifier.padding(top = 4.dp)
             )
-            GameRecords(compact = true)
+            val purse by com.goodbrainrot.app.Settings.coins
+            val stickers = remember(pv, v) { albumCount(context) }
+            Text(
+                text = stringResource(R.string.parents_purse, purse, stickers.first, stickers.second),
+                fontSize = 14.sp, color = InkColor, modifier = Modifier.padding(top = 2.dp, bottom = 6.dp)
+            )
+            GameRecords()
             Box(
                 modifier = Modifier.padding(top = 8.dp).clip(RoundedCornerShape(14.dp)).background(Color(0xFFFFE08A))
                     .clickable { onOpenActivity(Routes.TROPHIES) }.padding(horizontal = 16.dp, vertical = 8.dp)
@@ -324,11 +330,11 @@ fun ParentScreen(onBack: () -> Unit, onOpenActivity: (String) -> Unit) {
             if (confirmReset) {
                 AlertDialog(
                     onDismissRequest = { confirmReset = false },
-                    title = { Text(stringResource(R.string.parents_reset_title)) },
+                    title = { Text(stringResource(R.string.parents_reset, child.name)) },
                     text = { Text(stringResource(R.string.parents_reset_text, child.name)) },
                     confirmButton = {
-                        TextButton(onClick = { confirmReset = false; Stats.resetAll() }) {
-                            Text(stringResource(R.string.parents_reset_yes), color = Color(0xFFB23A4A), fontWeight = FontWeight.Bold)
+                        TextButton(onClick = { confirmReset = false; Stats.resetAll(); com.goodbrainrot.app.Settings.clearQuizStars() }) {
+                            Text(stringResource(R.string.scores_reset_yes), color = Color(0xFFB23A4A), fontWeight = FontWeight.Bold)
                         }
                     },
                     dismissButton = {
@@ -350,7 +356,7 @@ fun ParentScreen(onBack: () -> Unit, onOpenActivity: (String) -> Unit) {
                         modifier = Modifier.padding(end = 6.dp).size(18.dp)
                     )
                     Text(
-                        text = stringResource(R.string.parents_reset),
+                        text = stringResource(R.string.parents_reset, child.name),
                         color = Color.White, fontWeight = FontWeight.Bold, fontSize = 15.sp
                     )
                 }

@@ -197,6 +197,7 @@ private fun BoatGame(world: BoatWorld, onBack: () -> Unit) {
             if (world.stars != st) { st = world.stars; starCount = st; starText = "$st/$starTotal" }
             if (world.lapToken != token) {
                 token = world.lapToken
+                if (!BoatTuning.autopilot) com.goodbrainrot.app.data.HighScores.recordBoatLap((world.lastLap * 100f).toInt(), world.lastStars)
                 popText = lapText(world.lastLap, true); popBest = world.lastWasBest; popUntil = t + 2.6f
                 popStars = "${world.lastStars}/$starTotal"; popStarsBest = world.lastStarsBest
                 bestText = if (world.bestLap > 0f) lapText(world.bestLap, true) else ""

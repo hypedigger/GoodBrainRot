@@ -19,7 +19,7 @@ import com.goodbrainrot.app.audio.AudioGuard
 import com.goodbrainrot.app.audio.Haptics
 import com.goodbrainrot.app.audio.Sfx
 import com.goodbrainrot.app.audio.Tts
-import com.goodbrainrot.app.data.HighScores
+import com.goodbrainrot.app.data.ChildData
 import com.goodbrainrot.app.data.Profiles
 import com.goodbrainrot.app.data.Stats
 import com.goodbrainrot.app.ui.AppNavHost
@@ -65,8 +65,8 @@ class MainActivity : AppCompatActivity() {
         Settings.init(this)
         // Un lancement = une création « à neuf » de l'activité (pas une recréation : changement de langue, retour après arrêt du process).
         if (savedInstanceState == null) Settings.countLaunch()
-        HighScores.init(this)
         Profiles.init(this)
+        ChildData.init(this)
         Stats.init(this)
         Tts.init(this)
         Haptics.init(this)

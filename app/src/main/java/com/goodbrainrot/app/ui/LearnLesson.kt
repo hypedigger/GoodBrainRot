@@ -68,6 +68,8 @@ import com.goodbrainrot.app.Haptics
 import com.goodbrainrot.app.R
 import com.goodbrainrot.app.Settings
 import com.goodbrainrot.app.audio.SoundEngine
+import com.goodbrainrot.app.data.Profiles
+import com.goodbrainrot.app.data.Rewards
 import com.goodbrainrot.app.ui.theme.InkColor
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.delay
@@ -102,7 +104,7 @@ private const val EV_MISTAKE = 0
 private const val EV_REPLAY = 2
 
 @Composable
-fun LearnLessonScreen(inst: LearnInstrument, song: LearnSong, onBack: () -> Unit) {
+fun LearnLessonScreen(inst: LearnInstrument, song: LearnSong, onBack: () -> Unit, onOpenReward: (String) -> Unit) {
     val context = LocalContext.current
     val n = song.size
     var phase by remember { mutableStateOf(LessonPhase.LOADING) }
@@ -111,6 +113,11 @@ fun LearnLessonScreen(inst: LearnInstrument, song: LearnSong, onBack: () -> Unit
     var run by remember { mutableIntStateOf(0) }
     var resumeAt by remember { mutableIntStateOf(0) }     // note où reprendre après une réécoute
     var misses by remember { mutableIntStateOf(0) }       // fausses notes de suite sur la même note
+    // pièces : chaque phrase apprise entre tout de suite dans la bourse ; le total s'affiche à la fin
+    val age = remember { Profiles.current().age }
+    var earned by remember { mutableIntStateOf(0) }
+    var newSong by remember { mutableStateOf(false) }
+    fun pay(n: Int) { Settings.addCoins(n); earned += n }
     val scope = rememberCoroutineScope()
     var previewJob by remember { mutableStateOf<Job?>(null) }
     var previewNote by remember { mutableIntStateOf(-1) }   // note rejouée quand l'enfant touche un groupe de points
@@ -189,7 +196,10 @@ fun LearnLessonScreen(inst: LearnInstrument, song: LearnSong, onBack: () -> Unit
             needDemo = true
             when (events.receive()) {
                 EV_SUCCESS -> {
+                    pay(Rewards.phrase(age))
                     if (stepLen >= n) {
+                        newSong = "${inst.key}:${song.id}" !in Settings.learnedSongs()
+                        pay(Rewards.song(song.level, first = newSong))
                         phase = LessonPhase.DONE
                         Settings.markLearned(inst.key, song.id)
                         Haptics.success(context)
@@ -283,7 +293,7 @@ fun LearnLessonScreen(inst: LearnInstrument, song: LearnSong, onBack: () -> Unit
     }
 
     fun restart() {
-        stepLen = song.phraseEnds[0]; played = 0; resumeAt = 0; misses = 0
+        stepLen = song.phraseEnds[0]; played = 0; resumeAt = 0; misses = 0; earned = 0
         phase = LessonPhase.LISTEN
         run++
     }
@@ -293,7 +303,7 @@ fun LearnLessonScreen(inst: LearnInstrument, song: LearnSong, onBack: () -> Unit
         if (inst == LearnInstrument.XYLOPHONE) XyloBackdrop(xfx, real, Modifier.fillMaxSize())
         Column(modifier = Modifier.fillMaxSize()) {
             val status: @Composable (Modifier) -> Unit = { m ->
-                LessonStatus(phase, song, stepLen, played, previewNote, m, onGroup = { previewGroup(it) }, onReplayAll = { replay() })
+                LessonStatus(phase, song, stepLen, played, previewNote, m, phraseCoins = Rewards.phrase(age), onGroup = { previewGroup(it) }, onReplayAll = { replay() })
             }
             Row(
                 modifier = Modifier.fillMaxWidth().padding(end = 6.dp),
@@ -327,7 +337,7 @@ fun LearnLessonScreen(inst: LearnInstrument, song: LearnSong, onBack: () -> Unit
             if (pianoPortrait) {
                 // piano debout : la consigne occupe le haut, le clavier (≈ 62 %) est posé en bas, face à l'enfant
                 Box(modifier = Modifier.fillMaxWidth().weight(0.38f), contentAlignment = Alignment.Center) {
-                    LessonStatus(phase, song, stepLen, played, previewNote, Modifier.fillMaxWidth().padding(horizontal = 18.dp), big = true, onGroup = { previewGroup(it) }, onReplayAll = { replay() })
+                    LessonStatus(phase, song, stepLen, played, previewNote, Modifier.fillMaxWidth().padding(horizontal = 18.dp), big = true, phraseCoins = Rewards.phrase(age), onGroup = { previewGroup(it) }, onReplayAll = { replay() })
                 }
             } else if (!landscape) {
                 status(Modifier.fillMaxWidth().padding(horizontal = 14.dp).padding(bottom = 6.dp))
@@ -351,7 +361,7 @@ fun LearnLessonScreen(inst: LearnInstrument, song: LearnSong, onBack: () -> Unit
             }
         }
         if (phase == LessonPhase.DONE) {
-            LessonEndOverlay(title = stringResource(song.titleRes), onRestart = { restart() }, onBack = onBack)
+            LessonEndOverlay(inst, song, earned, newSong, onRestart = { restart() }, onBack = onBack, onOpenReward = onOpenReward)
         }
     }
 }
@@ -364,7 +374,7 @@ fun LearnLessonScreen(inst: LearnInstrument, song: LearnSong, onBack: () -> Unit
  */
 @Composable
 private fun LessonStatus(
-    phase: LessonPhase, song: LearnSong, stepLen: Int, played: Int, previewNote: Int, modifier: Modifier, big: Boolean = false,
+    phase: LessonPhase, song: LearnSong, stepLen: Int, played: Int, previewNote: Int, modifier: Modifier, big: Boolean = false, phraseCoins: Int,
     onGroup: (Int) -> Unit, onReplayAll: () -> Unit
 ) {
     val text = when (phase) {
@@ -405,6 +415,14 @@ private fun LessonStatus(
                 maxLines = 1, textAlign = TextAlign.Center,
                 modifier = Modifier.graphicsLayer { scaleX = pop.value; scaleY = pop.value }
             )
+            // une phrase de plus : ses pièces, juste à côté du « Bravo ! »
+            if (phase == LessonPhase.GOOD) Row(
+                verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp),
+                modifier = Modifier.padding(start = 12.dp).graphicsLayer { scaleX = pop.value; scaleY = pop.value }
+            ) {
+                Canvas(Modifier.size(if (big) 28.dp else 21.dp)) { goldCoin(center, size.width * 0.48f) }
+                Text("+$phraseCoins", color = CoinInk, fontWeight = FontWeight.ExtraBold, fontSize = if (big) 24.sp else 17.sp, maxLines = 1)
+            }
             if (phase == LessonPhase.OOPS) {
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
@@ -693,7 +711,11 @@ private fun DrawScope.drawLessonBlackKey(left: Float, top: Float, w: Float, heig
  * l'instrument. Les confettis (dessinés, jamais d'emoji) tombent DERRIÈRE le panneau : aucun texte n'est couvert.
  */
 @Composable
-private fun LessonEndOverlay(title: String, onRestart: () -> Unit, onBack: () -> Unit) {
+private fun LessonEndOverlay(
+    inst: LearnInstrument, song: LearnSong, earned: Int, newSong: Boolean, onRestart: () -> Unit, onBack: () -> Unit, onOpenReward: (String) -> Unit
+) {
+    val title = stringResource(song.titleRes)
+    val goal = remember { Settings.coins.intValue.let { now -> Rewards.justWithinReach(shopGoals(), now - earned, now) } }
     val scale = remember { Animatable(0f) }
     LaunchedEffect(Unit) {
         scale.animateTo(1f, spring(dampingRatio = Spring.DampingRatioMediumBouncy, stiffness = Spring.StiffnessLow))
@@ -729,18 +751,18 @@ private fun LessonEndOverlay(title: String, onRestart: () -> Unit, onBack: () ->
                 for (k in 0 until 3) {
                     ShapeView(
                         kind = ShapeKind.STAR, color = Color(0xFFFFC93D), backgroundColor = Color.Transparent,
-                        modifier = Modifier.size(if (small) (if (k == 1) 62.dp else 50.dp) else (if (k == 1) 96.dp else 76.dp))
+                        modifier = Modifier.size(if (small) (if (k == 1) 44.dp else 36.dp) else (if (k == 1) 96.dp else 76.dp))
                     )
                 }
             }
             Column(
                 horizontalAlignment = Alignment.CenterHorizontally,
                 modifier = Modifier
-                    .padding(top = if (small) 10.dp else 18.dp)
+                    .padding(top = if (small) 6.dp else 18.dp)
                     .fillMaxWidth()
                     .clip(RoundedCornerShape(22.dp))
                     .background(Color.White)
-                    .padding(horizontal = 18.dp, vertical = 12.dp)
+                    .padding(horizontal = 18.dp, vertical = if (small) 5.dp else 12.dp)
             ) {
                 Text(
                     text = title, fontSize = 24.sp, lineHeight = 27.sp, fontWeight = FontWeight.ExtraBold,
@@ -752,11 +774,16 @@ private fun LessonEndOverlay(title: String, onRestart: () -> Unit, onBack: () ->
                     modifier = Modifier.padding(top = 4.dp)
                 )
             }
+            RewardStrip(
+                earned, goal, if (newSong) listOf(songSticker(song)) else emptyList(), startAt = 900L,
+                modifier = Modifier.padding(top = if (small) 7.dp else 16.dp).fillMaxWidth(), height = if (small) 52.dp else 64.dp,
+                onGoal = { onOpenReward(it.route) }, onAlbum = { onOpenReward(Routes.album(albumPageOf(inst))) }
+            )
             Box(
                 modifier = Modifier
-                    .padding(top = if (small) 10.dp else 18.dp)
+                    .padding(top = if (small) 7.dp else 16.dp)
                     .fillMaxWidth()
-                    .height(if (small) 56.dp else 64.dp)
+                    .height(if (small) 48.dp else 64.dp)
                     .clip(RoundedCornerShape(32.dp))
                     .background(LearnDoneGreen)
                     .clickable { onRestart() },

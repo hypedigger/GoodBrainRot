@@ -237,7 +237,7 @@ fun ProfileDialog(onDismiss: () -> Unit) {
         AlertDialog(
             onDismissRequest = { pendingDelete = "" },
             title = { Text(stringResource(R.string.profile_delete_title, toDelete.name)) },
-            text = { Text(stringResource(R.string.profile_delete_text)) },
+            text = { Text(stringResource(R.string.profile_delete_text, toDelete.name)) },
             confirmButton = {
                 TextButton(onClick = {
                     pendingDelete = ""

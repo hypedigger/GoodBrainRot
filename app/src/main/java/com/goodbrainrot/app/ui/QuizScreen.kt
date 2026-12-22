@@ -75,6 +75,7 @@ import com.goodbrainrot.app.data.AnimalSoundPlayer
 import com.goodbrainrot.app.data.MamaPairs
 import com.goodbrainrot.app.data.Profiles
 import com.goodbrainrot.app.data.QuizRules
+import com.goodbrainrot.app.data.Rewards
 import com.goodbrainrot.app.data.Stats
 import com.goodbrainrot.app.data.animalsWithSound
 import kotlinx.coroutines.delay
@@ -110,7 +111,7 @@ private suspend fun awaitVoice(min: Long, max: Long) {
 }
 
 @Composable
-fun QuizScreen(type: QuizType, onBack: () -> Unit) {
+fun QuizScreen(type: QuizType, onBack: () -> Unit, onOpenReward: (String) -> Unit) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val pool = remember(type) { buildPool(context, type) }
@@ -139,6 +140,8 @@ fun QuizScreen(type: QuizType, onBack: () -> Unit) {
     var levelUpTo by remember { mutableIntStateOf(0) }
     var newLevel by remember { mutableIntStateOf(0) }   // gagné pendant cette question, montré une fois le nom dit
     var sessionToken by remember { mutableIntStateOf(0) }
+    // les pièces entrent dans la bourse à chaque réponse (quitter en route n'en fait perdre aucune), on les montre à la fin
+    var earned by remember { mutableIntStateOf(0) }
 
     val catKey = remember(type) { categoryKey(type) }
     // Mode révision : la série ne porte que sur les items déjà vus mais encore fragiles
@@ -238,7 +241,7 @@ fun QuizScreen(type: QuizType, onBack: () -> Unit) {
     fun restart(asReview: Boolean) {
         AnimalSoundPlayer.stop(); EarInstrumentPlayer.stop(); Tts.stop()
         review = asReview
-        score = 0; questionNumber = 1; sessionDone = false; levelUpTo = 0; newLevel = 0
+        score = 0; earned = 0; questionNumber = 1; sessionDone = false; levelUpTo = 0; newLevel = 0
         QuizPhotos.forget()
         sessionToken++; roundId++
     }
@@ -262,7 +265,16 @@ fun QuizScreen(type: QuizType, onBack: () -> Unit) {
         answers.add(QuizAnswer(round.target, mistakes == 0, newlyLearned = !knewIt && round.target.id in Stats.learnedKeys(catKey)))
         gainXp(QuizRules.xp(mistakes, pointsCorrect))
         val last = questionNumber >= totalQuestions
-        if (last) gainXp(QuizRules.bonusXp(sessionStars(answers, choiceCount), pointsCorrect))
+        val age = Profiles.current().age
+        var coins = Rewards.answer(age, firstTry = mistakes == 0, newItem = answers.last().newlyLearned)
+        if (last) {
+            coins += Rewards.finish(age, totalQuestions)
+            val stars = sessionStars(answers, choiceCount)
+            gainXp(QuizRules.bonusXp(stars, pointsCorrect))
+            Settings.setQuizStars(type, stars)
+        }
+        Settings.addCoins(coins)
+        earned += coins
         confettiTrigger++
         Haptics.success(context)
         AnimalSoundPlayer.stop(); EarInstrumentPlayer.stop(); Tts.stop()
@@ -325,9 +337,9 @@ fun QuizScreen(type: QuizType, onBack: () -> Unit) {
     QuizScenery(type) {
         if (sessionDone) {
             QuizEndScreen(
-                type = type, answers = answers, stars = sessionStars(answers, choiceCount), score = score,
+                type = type, answers = answers, stars = sessionStars(answers, choiceCount), score = score, earned = earned,
                 // série de révision : on continue à réviser tant qu'il reste des fragiles
-                onRestart = { restart(review && Stats.reviewKeys(catKey).any { id -> pool.any { it.id == id } }) }, onBack = onBack
+                onRestart = { restart(review && Stats.reviewKeys(catKey).any { id -> pool.any { it.id == id } }) }, onBack = onBack, onOpenReward = onOpenReward
             )
             return@QuizScenery
         }

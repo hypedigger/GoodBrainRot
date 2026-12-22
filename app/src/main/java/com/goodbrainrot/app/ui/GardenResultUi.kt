@@ -723,7 +723,7 @@ private fun GrFit(text: String, maxSp: Float, color: Color, modifier: Modifier =
 /** Les pièces gagnées : elles s'envolent une à une vers la bourse, dont le total grimpe. */
 @Composable
 private fun RewardRow(st: GrStage, clock: MutableFloatState, earned: Int, dailyBonus: Boolean) {
-    val coins by Settings.gardenCoins
+    val coins by Settings.coins
     BoxWithConstraints(Modifier.fillMaxWidth()) {
         // panneau étroit (paysage) : la bourse passe sous le gain au lieu de l'écraser
         val narrow = maxWidth < 262.dp
@@ -776,7 +776,7 @@ private fun RewardRow(st: GrStage, clock: MutableFloatState, earned: Int, dailyB
 /** Après une partie : si un outil de la filière suivante est abordable, on le propose directement (+ raccourci atelier). */
 @Composable
 private fun ShopCard(st: GrStage, onWorkshop: () -> Unit, compact: Boolean = false) {
-    val coins by Settings.gardenCoins
+    val coins by Settings.coins
     val manual by Settings.gardenManualTier
     val electric by Settings.gardenElectricTier
     val candidates = listOfNotNull(TOOLS.firstOrNull { !it.electric && it.tier == manual + 1 }, TOOLS.firstOrNull { it.electric && it.tier == electric + 1 })
@@ -816,9 +816,7 @@ private fun ShopCard(st: GrStage, onWorkshop: () -> Unit, compact: Boolean = fal
             val can = coins >= offer.cost
             val buy: @Composable (Modifier) -> Unit = { m ->
                 GrChip(stringResource(R.string.gz_buy), if (can) Color(0xFFFFC94D) else Color(0xFF8E8A99), if (can) Color(0xFFF08A12) else Color(0xFF6F6B7C), m, price = offer.cost, enabled = can, height = chipH) {
-                    Settings.setGardenCoins(coins - offer.cost)
-                    if (offer.electric) Settings.setGardenElectricTier(offer.tier) else Settings.setGardenManualTier(offer.tier)
-                    Settings.setGardenActiveTool(offer.id); Sfx.play("gz_buy")
+                    if (Settings.buyGardenTool(offer.id, offer.electric, offer.tier, offer.cost)) Sfx.play("gz_buy")
                 }
             }
             // carte étroite (paysage) : l'un sous l'autre, sinon « Acheter » et son prix ne tiennent pas

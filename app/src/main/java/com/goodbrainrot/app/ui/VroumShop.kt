@@ -200,7 +200,7 @@ internal fun CoinChip(amount: Int, modifier: Modifier = Modifier, plus: Boolean 
 @Composable
 internal fun LicenceCard(spr: VSprites, vehicle: Int, modifier: Modifier = Modifier, height: Dp = 74.dp, onClick: () -> Unit = {}) {
     val total by Settings.vroumCoinsTotal
-    val coins by Settings.vroumCoins
+    val coins by Settings.coins
     val look by Settings.vroumLook
     val rank = vroumRank(total)
     val col = VROUM_RANK_COLORS[rank]
@@ -435,7 +435,7 @@ internal fun BoxScope.PaintSheet(open: Boolean, vehicle: Int, baseColor: Color, 
     if (!open && p <= 0.002f) return
     val owned by Settings.vroumOwned
     val look by Settings.vroumLook
-    val coins by Settings.vroumCoins
+    val coins by Settings.coins
     val paint = vroumPaintOf(vehicle, look)
     val trail = vroumTrailIdx(look)
     var nope by remember { mutableIntStateOf(0) }

@@ -150,7 +150,7 @@
     <string name="parents_total">Всего</string>
     <string name="parents_progress">Прогресс (изученные)</string>
     <string name="parents_learned">изучено: %1$d</string>
-    <string name="parents_reset">Сбросить статистику</string>
+    <string name="parents_reset">Сбросить статистику: %1$s</string>
     <string name="parents_title">Родители</string>
     <string name="parents_tap_hint">Нажмите на строку, чтобы открыть занятие.</string>
     <string name="parents_progress_curve">Прогресс обучения</string>
@@ -174,7 +174,7 @@
     <string name="count_q4">Сколько здесь %1$s?</string>
     <string name="tab_arcade">Аркада</string>
     <string name="game_duration_label">Длительность игры (секунды)</string>
-    <string name="reset_scores">Сбросить рекорды</string>
+    <string name="reset_scores">Удалить рекорды: %1$s</string>
     <string name="best">Рекорд: %1$d</string>
     <string name="choose_level">Выбери уровень</string>
     <string name="level_baby">Малыш (свободная игра)</string>
@@ -400,9 +400,6 @@
     <string name="gz_gold">Золотой!</string>
     <string name="gz_again">Ещё!</string>
     <string name="trophies_title">Трофеи</string>
-    <string name="trophies_stars">Звёзды трасс</string>
-    <string name="trophies_records">Рекорды</string>
-    <string name="trophies_topiary">Лучшие стрижки</string>
     <string name="trophies_none">Рекордов пока нет — твой ход!</string>
     <string name="activity_flags">Флаги</string>
     <string name="activity_jobs">Профессии</string>

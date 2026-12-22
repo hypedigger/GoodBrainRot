@@ -31,6 +31,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -97,8 +98,11 @@ internal fun quizTheme(type: QuizType): MenuTheme = when (type) {
 
 /** Décor fixe, un peu éclairci : on reconnaît le menu, mais ce sont les réponses qui attirent l'œil. */
 @Composable
-internal fun QuizScenery(type: QuizType, content: @Composable BoxScope.() -> Unit) {
-    val theme = quizTheme(type)
+internal fun QuizScenery(type: QuizType, content: @Composable BoxScope.() -> Unit) = PaperScenery(quizTheme(type), content)
+
+/** Le même décor fixe pour les écrans de la même famille (album, trophées). */
+@Composable
+internal fun PaperScenery(theme: MenuTheme, content: @Composable BoxScope.() -> Unit) {
     BoxWithConstraints(Modifier.fillMaxSize().clipToBounds()) {
         Image(
             painter = painterResource(if (maxWidth > maxHeight) theme.landscape else theme.portrait),
@@ -261,7 +265,10 @@ internal fun QuizText(
 ) {
     var fontSp by remember(text, maxSp, maxLines) { mutableStateOf(maxSp) }
     var fits by remember(text, maxSp, maxLines) { mutableStateOf(false) }
-    Text(
+    // une page ou une liste qui défile recycle ses éléments : le texte recyclé n'est pas remesuré et resterait invisible,
+    // on le refait donc à neuf en même temps que [fits]
+    val fresh = remember { Any() }
+    key(fresh) { Text(
         text = text, fontSize = fontSp.sp, lineHeight = (fontSp * 1.12f).sp, fontWeight = weight, fontFamily = QuizFont,
         color = color, textAlign = align, maxLines = maxLines, softWrap = maxLines > 1,
         // invisible le temps de trouver la bonne taille (une ou deux passes de mise en page)
@@ -273,7 +280,7 @@ internal fun QuizText(
             }
             if ((layout.hasVisualOverflow || broken) && fontSp > minSp) fontSp = (fontSp * 0.92f).coerceAtLeast(minSp) else fits = true
         }
-    )
+    ) }
 }
 
 // ---------------------------------------------------------------------------

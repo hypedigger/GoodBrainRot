@@ -28,6 +28,7 @@ import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.SpanStyle
@@ -136,8 +137,9 @@ fun HomeScreen(onOpenActivity: (String) -> Unit, onOpenOptions: () -> Unit) {
     val version: @Composable (Modifier) -> Unit = { m ->
         Text(
             text = "v${com.goodbrainrot.app.BuildConfig.VERSION_NAME}",
-            fontSize = 12.sp,
+            fontSize = 12.sp / LocalDensity.current.fontScale,   // un repère, pas un texte à lire : il ne grandit pas avec la police
             color = Color(0xFF7A7286),
+            maxLines = 1, softWrap = false,
             modifier = m
         )
     }
@@ -152,7 +154,8 @@ fun HomeScreen(onOpenActivity: (String) -> Unit, onOpenOptions: () -> Unit) {
                 Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp).menuGlass(20.dp).padding(horizontal = 6.dp, vertical = 2.dp)) {
                     gear()
                     BrainHeader(modifier = Modifier.padding(start = 4.dp), showTitle = roomy)
-                    ProfileBar(onClick = { showProfile = true }, modifier = Modifier.weight(1f).padding(horizontal = 12.dp))
+                    ProfileBar(onClick = { showProfile = true }, modifier = Modifier.weight(1f).padding(start = 12.dp))
+                    PurseChip(Modifier.padding(horizontal = 10.dp)) { onOpenActivity(Routes.album()) }
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
                         babySwitch(Modifier, roomy)
                         version(Modifier)
@@ -183,12 +186,11 @@ fun HomeScreen(onOpenActivity: (String) -> Unit, onOpenOptions: () -> Unit) {
                 Box(Modifier.align(Alignment.CenterEnd)) { parents() }
             }
 
-            ProfileBar(
-                onClick = { showProfile = true },
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(bottom = 10.dp)
-            )
+            // l'enfant qui joue, et sa bourse à côté de son prénom (elle ouvre l'album)
+            Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth().padding(bottom = 10.dp)) {
+                ProfileBar(onClick = { showProfile = true }, modifier = Modifier.weight(1f))
+                PurseChip(Modifier.padding(start = 10.dp), height = 56.dp) { onOpenActivity(Routes.album()) }
+            }
 
             // Les six tuiles tiennent toujours au-dessus de la barre du bas : elles rétrécissent
             // au lieu de défiler quand la hauteur manque (petit écran, grande police).
@@ -203,10 +205,10 @@ fun HomeScreen(onOpenActivity: (String) -> Unit, onOpenOptions: () -> Unit) {
 
             Row(
                 verticalAlignment = Alignment.CenterVertically,
-                modifier = Modifier.align(Alignment.CenterHorizontally).padding(top = 8.dp).menuGlass(24.dp).padding(horizontal = 18.dp)
+                modifier = Modifier.align(Alignment.CenterHorizontally).padding(top = 8.dp).menuGlass(24.dp).padding(horizontal = 14.dp)
             ) {
                 babySwitch(Modifier, true)
-                version(Modifier.padding(start = 14.dp))
+                version(Modifier.padding(start = 10.dp))
             }
         }
     } }

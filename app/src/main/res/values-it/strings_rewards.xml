@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="purse_cd">Borsellino: %1$d monete</string>
+    <string name="album_title">Il mio album</string>
+    <string name="album_new_stickers">Nuovi adesivi!</string>
+    <string name="goal_title">Puoi averlo!</string>
+    <string name="album_how_quiz">Trovalo 2 volte al primo colpo nel quiz</string>
+    <string name="album_how_song">Suona tutto il brano</string>
+    <string name="album_animals">Gli animali</string>
+    <string name="album_dinos">I dinosauri</string>
+    <string name="album_flowers">I fiori</string>
+    <string name="album_letters">Le lettere</string>
+    <string name="album_numbers">I numeri</string>
+    <string name="trophies_discover">Prova anche questi!</string>
+    <string name="trophies_best_lap">Giro migliore</string>
+    <string name="trophies_starfish">Stelle marine in un giro</string>
+    <string name="parents_purse">Monete: %1$d   ·   Adesivi: %2$d / %3$d</string>
+</resources>
