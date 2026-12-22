@@ -127,6 +127,7 @@ internal class VSprites(private val ctx: android.content.Context) {
 
 @Composable
 fun VroumScreen(onBack: () -> Unit) {
+    androidx.compose.runtime.LaunchedEffect(Unit) { com.goodbrainrot.app.audio.Sfx.prefer("vv_") }
     val ctx = LocalContext.current
     val spr = remember { VSprites(ctx) }
     // à l'entrée : le générique (une tape le passe), puis l'écran titre, puis le menu des modes

@@ -1,5 +1,8 @@
 # Nouveautés — GoodBrainRot
 
+## 4.91 — 2026-12-22
+- **L'appli démarre tout de suite.** Les 237 bruitages étaient décodés avant d'afficher le premier écran ; ils se chargent maintenant en arrière-plan. Sur l'émulateur, le premier écran passe de 35 secondes à environ 1 seconde. Quand on ouvre un jeu, ses sons passent en priorité.
+
 ## 4.90 — 2026-12-22
 - **Leçons de musique — une erreur n'efface plus rien.** Après une fausse note, l'enfant ne recommence plus depuis le début : la leçon attend simplement la bonne note et continue là où il en était. Réécouter une phrase ou toute l'étape ne fait pas perdre sa place non plus.
 

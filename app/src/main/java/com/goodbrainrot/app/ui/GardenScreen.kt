@@ -101,6 +101,7 @@ private const val RUSH_PORTRAIT_H = 181.5f
 
 @Composable
 fun GardenScreen(onBack: () -> Unit) {
+    androidx.compose.runtime.LaunchedEffect(Unit) { com.goodbrainrot.app.audio.Sfx.prefer("gt_", "gz_") }
     val ctx = LocalContext.current
     var phase by remember { mutableStateOf(GPhase.MENU) }
     var mode by remember { mutableStateOf(GMode.ZEN) }

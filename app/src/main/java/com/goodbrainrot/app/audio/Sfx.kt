@@ -14,8 +14,8 @@ import com.goodbrainrot.app.R
  * eu lieu, [play] renvoie false et l'appelant retombe sur la synthèse.
  */
 object Sfx {
-    private var pool: SoundPool? = null
-    private val ids = HashMap<String, Int>()
+    @Volatile private var pool: SoundPool? = null
+    private val ids = java.util.concurrent.ConcurrentHashMap<String, Int>()
     private val ready = HashSet<Int>()
 
     // Clés logiques → ressource res/raw.
@@ -170,18 +170,36 @@ object Sfx {
         } catch (_: Exception) { return }
         p.setOnLoadCompleteListener { _, sampleId, status ->
             if (status == 0) synchronized(ready) { ready.add(sampleId) }
-        }
-        val app = context.applicationContext
-        for ((key, res) in RES) {
-            try {
-                val id = p.load(app, res, 1)
-                ids[key] = id
-            } catch (_: Exception) {}
+            loading.release()
         }
         pool = p
+        // Hors du fil principal : SoundPool.load() BLOQUE dès que sa file d'attente interne est pleine. Charger les
+        // ~240 sons ici figeait l'écran de lancement jusqu'à ce que presque tous soient décodés.
+        val app = context.applicationContext
+        synchronized(waiting) { waiting.addAll(RES.keys) }
+        Thread({
+            while (true) {
+                val key = synchronized(waiting) { waiting.removeFirstOrNull() } ?: break
+                // peu de sons en route à la fois : ceux d'un jeu qu'on vient d'ouvrir passent devant (voir [prefer])
+                loading.tryAcquire(LOAD_PATIENCE_S, java.util.concurrent.TimeUnit.SECONDS)
+                val id = try { p.load(app, RES.getValue(key), 1) } catch (_: Exception) { 0 }
+                if (id != 0) ids[key] = id else loading.release()
+            }
+        }, "sfx-load").apply { priority = Thread.NORM_PRIORITY - 1 }.start()
     }
 
-    fun has(key: String): Boolean = ids.containsKey(key)
+    /** Clés pas encore confiées au SoundPool, dans l'ordre de chargement. */
+    private val waiting = ArrayDeque<String>()
+    private const val LOAD_PATIENCE_S = 10L
+    private val loading = java.util.concurrent.Semaphore(6)
+
+    /** Charge en priorité les sons dont la clé commence par l'un des [prefixes] (à l'ouverture d'un jeu). */
+    fun prefer(vararg prefixes: String) = synchronized(waiting) {
+        val (first, rest) = waiting.partition { k -> prefixes.any { k.startsWith(it) } }
+        if (first.isNotEmpty()) { waiting.clear(); waiting.addAll(first); waiting.addAll(rest) }
+    }
+
+    fun has(key: String): Boolean = RES.containsKey(key)
 
     /**
      * Joue l'échantillon [key]. [rate] = variation de hauteur (0.5..2.0) pour

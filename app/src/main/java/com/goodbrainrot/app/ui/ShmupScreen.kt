@@ -2389,6 +2389,7 @@ private class ShSizeLock { var size = IntSize.Zero; var token = -1 }
 
 @Composable
 fun ShmupScreen(onBack: () -> Unit) {
+    androidx.compose.runtime.LaunchedEffect(Unit) { com.goodbrainrot.app.audio.Sfx.prefer("sh", "explosion", "hit", "powerup", "bomb", "rumble", "debris") }
     var phase by remember { mutableStateOf(ShPhase.CINEMA) }
     var mode by remember { mutableStateOf(ShMode.NORMAL) }
     var ship by remember { mutableStateOf(ShShip.VULCAN) }
