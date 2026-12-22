@@ -601,6 +601,7 @@ private fun GamesIsland3D(onOpenActivity: (String) -> Unit, onBack: () -> Unit, 
     // Horloge d'image : les étiquettes relisent la projection de leur lieu à chaque image (mise en page seulement).
     val tick = remember { mutableStateOf(0L) }
     var introDone by remember { mutableStateOf(false) }
+    var mistGone by remember { mutableStateOf(false) }
     val loop = rememberInfiniteTransition(label = "island3d")
     val bob = loop.animateFloat(0f, 6.2831855f, infiniteRepeatable(tween(3600, easing = LinearEasing)), label = "bob")
 
@@ -743,8 +744,8 @@ private fun GamesIsland3D(onOpenActivity: (String) -> Unit, onBack: () -> Unit, 
             // horloge d'image : manette, point de vue, ordre des étiquettes, colonnes de la légende
             val sortBuf = remember { IntArray(PLACES.size) }
             LaunchedEffect(landscape, w, h) {
-                while (true) {
-                    androidx.compose.runtime.withFrameMillis { }
+                // (calculé DANS l'image : les étiquettes se posent à l'instant où la scène 3D dessine)
+                while (true) androidx.compose.runtime.withFrameMillis {
                     val now = android.os.SystemClock.uptimeMillis()
                     orbit.step(now, stickR)
                     sync.yaw = orbit.yaw; sync.pitch = orbit.pitch
@@ -754,7 +755,8 @@ private fun GamesIsland3D(onOpenActivity: (String) -> Unit, onBack: () -> Unit, 
                     sync.bBurn = orbit.burn; sync.dragging = orbit.dragging
                     tick.value = now
                     if (!introDone && sync.readyAt != 0L && sync.intro(now) >= 0.72f) introDone = true
-                    if (sync.readyAt == 0L) continue
+                    if (!mistGone && sync.readyAt != 0L && sync.intro(now) >= 1f) mistGone = true
+                    if (sync.readyAt == 0L) return@withFrameMillis
                     anchors()
                     // de l'arrière vers l'avant
                     for (i in PLACES.indices) sortBuf[i] = i
@@ -817,6 +819,9 @@ private fun GamesIsland3D(onOpenActivity: (String) -> Unit, onBack: () -> Unit, 
                 Modifier.fillMaxWidth().height(with(density) { (topI + 18f * px).toDp() })
                     .background(Brush.verticalGradient(listOf(SEA_TOP.copy(alpha = 0.55f), SEA_TOP.copy(alpha = 0f))))
             )
+
+            // Nuages qui flottent sur la mer tant que l'île se prépare, puis s'écartent pour la découvrir.
+            if (!mistGone) com.goodbrainrot.app.ui.island.IslandMist(reveal = { sync.intro(tick.value) }, time = { (tick.value - sync.t0) / 1000f })
 
             // ---- toucher : un lieu de l'île (rayon jusqu'au sol), sinon le décor, sinon la mer (dauphin) ; ou passer l'entrée ----
             val hit = remember { FloatArray(2) }

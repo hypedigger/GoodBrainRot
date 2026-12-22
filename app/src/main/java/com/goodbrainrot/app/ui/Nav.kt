@@ -90,6 +90,12 @@ object OptionsTab {
 /** Délai mini entre deux navigations déclenchées par des taps (anti double-tap). */
 private const val NAV_DEBOUNCE_MS = 400L
 
+/** Menus calmes : la cadence d'image y baisse vite quand on ne touche à rien (voir [FramePacer]). */
+private val CALM_ROUTES = setOf(
+    Routes.WARNING, Routes.HOME, Routes.HUB_MUSIC, Routes.HUB_GUESS, Routes.HUB_DEVINE, Routes.HUB_LISTEN, Routes.HUB_CREATE,
+    Routes.LEARN, Routes.LEARN_LIST, Routes.ANIMAL_SOUNDS, Routes.VEHICLES, Routes.TROPHIES, Routes.PARENTS, Routes.OPTIONS
+)
+
 @Composable
 fun AppNavHost() {
     val navController = rememberNavController()
@@ -114,6 +120,8 @@ fun AppNavHost() {
     // (l'épinglage d'écran peut ne pas être actif). Ailleurs, le NavHost revient à l'écran précédent.
     val babyMode by Settings.babyMode
     val currentEntry by navController.currentBackStackEntryAsState()
+    val route = currentEntry?.destination?.route
+    androidx.compose.runtime.LaunchedEffect(route) { FramePacer.onScreen(menu = route in CALM_ROUTES) }
     BackHandler(enabled = babyMode && currentEntry != null && navController.previousBackStackEntry == null) { }
 
     NavHost(navController = navController, startDestination = Routes.SPLASH) {
@@ -126,6 +134,8 @@ fun AppNavHost() {
             })
         }
         composable(Routes.WARNING) {
+            // l'île aux jeux en 3D se prépare en arrière-plan pendant qu'on lit : elle s'ouvre sans attente
+            androidx.compose.runtime.LaunchedEffect(Unit) { com.goodbrainrot.app.ui.island.IslandModel.prewarm() }
             WarningScreen(onContinue = {
                 // launchSingleTop : un double tap sur le bouton n'empile pas deux fois l'accueil
                 navController.navigate(Routes.HOME) {
@@ -135,7 +145,7 @@ fun AppNavHost() {
             })
         }
         composable(Routes.HOME) {
-            // l'île aux jeux en 3D se prépare en arrière-plan : elle s'ouvre sans attente
+            // (déjà lancé depuis l'avertissement, sauf si l'appli rouvre directement sur l'accueil ; sans effet si c'est prêt)
             androidx.compose.runtime.LaunchedEffect(Unit) { com.goodbrainrot.app.ui.island.IslandModel.prewarm() }
             HomeScreen(
                 onOpenActivity = openActivity,

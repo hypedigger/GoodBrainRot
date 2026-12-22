@@ -139,7 +139,7 @@ internal object Meshes {
     }
 }
 
-internal class GardenGlView(ctx: Context, val renderer: GardenRenderer) : GLSurfaceView(ctx) {
+internal class GardenGlView(ctx: Context, val renderer: GardenRenderer) : com.goodbrainrot.app.ui.PacedGlView(ctx) {
     init {
         setEGLContextClientVersion(2)
         setEGLConfigChooser(8, 8, 8, 8, 16, 0)
@@ -226,7 +226,7 @@ internal class GardenRenderer(private val ctx: Context) : GLSurfaceView.Renderer
     }
 
     override fun onDrawFrame(gl: GL10?) {
-        val now = System.nanoTime()
+        val now = com.goodbrainrot.app.ui.FramePacer.glTime()
         val dt = if (lastNs == 0L) 0f else ((now - lastNs) / 1_000_000_000f).coerceIn(0f, 0.05f)
         lastNs = now
         GLES20.glClearColor(clearColor[0], clearColor[1], clearColor[2], 1f)

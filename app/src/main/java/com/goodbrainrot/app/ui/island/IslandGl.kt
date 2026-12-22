@@ -37,7 +37,7 @@ import kotlin.math.tan
 // et l'écran revient à l'illustration 2D.
 // ===========================================================================
 
-internal class IslandGlView(ctx: Context, val renderer: IslandRenderer) : GLSurfaceView(ctx) {
+internal class IslandGlView(ctx: Context, val renderer: IslandRenderer) : com.goodbrainrot.app.ui.PacedGlView(ctx) {
     init {
         setEGLContextClientVersion(2)
         setEGLConfigChooser(MsaaChooser())

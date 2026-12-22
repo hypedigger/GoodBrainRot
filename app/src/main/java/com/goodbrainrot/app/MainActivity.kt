@@ -12,7 +12,9 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.createLifecycleAwareWindowRecomposer
 import com.goodbrainrot.app.audio.AudioGuard
 import com.goodbrainrot.app.audio.Haptics
 import com.goodbrainrot.app.audio.Sfx
@@ -21,6 +23,7 @@ import com.goodbrainrot.app.data.HighScores
 import com.goodbrainrot.app.data.Profiles
 import com.goodbrainrot.app.data.Stats
 import com.goodbrainrot.app.ui.AppNavHost
+import com.goodbrainrot.app.ui.FramePacer
 import com.goodbrainrot.app.ui.theme.GoodBrainRotTheme
 
 /** Période de vérification de l'épinglage d'écran quand l'app est au premier plan. */
@@ -55,6 +58,7 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    @OptIn(ExperimentalComposeUiApi::class)
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         CrashLog.install(this)
@@ -67,7 +71,9 @@ class MainActivity : AppCompatActivity() {
         Tts.init(this)
         Haptics.init(this)
         Sfx.init(this)
-        setContent {
+        // Toute l'interface suit l'horloge d'image de FramePacer : 60 images/s au plus, 30 quand rien ne se passe.
+        FramePacer.attach(this)
+        setContent(parent = window.decorView.createLifecycleAwareWindowRecomposer(FramePacer.ComposeClock, lifecycle)) {
             GoodBrainRotTheme {
                 // safeDrawingPadding : le contenu ne chevauche jamais les barres
                 // système quand elles sont visibles (hors baby mode), et occupe
@@ -121,6 +127,11 @@ class MainActivity : AppCompatActivity() {
         pinHandler.postDelayed(letSleep, AWAKE_MS)
     }
 
+    override fun dispatchTouchEvent(ev: android.view.MotionEvent): Boolean {
+        FramePacer.onTouch(ev)
+        return super.dispatchTouchEvent(ev)
+    }
+
     override fun onUserInteraction() {
         super.onUserInteraction()
         AudioGuard.onTouch()
@@ -129,6 +140,7 @@ class MainActivity : AppCompatActivity() {
 
     override fun onWindowFocusChanged(hasFocus: Boolean) {
         super.onWindowFocusChanged(hasFocus)
+        FramePacer.wake()   // (une boîte de dialogue s'ouvre ou se ferme : elle s'anime en pleine cadence)
         if (hasFocus) {
             focusGainedAt = SystemClock.elapsedRealtime()
             applyImmersive(forceImmersive || Settings.babyMode.value)
@@ -206,6 +218,7 @@ class MainActivity : AppCompatActivity() {
 
     override fun onDestroy() {
         if (isFinishing) Tts.shutdown()
+        FramePacer.detach(this)
         super.onDestroy()
     }
 }

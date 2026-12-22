@@ -27,7 +27,7 @@ import kotlin.math.sin
 // glissés entre les bulles ordinaires et son propre film pour que le canard soit bien « dedans ».
 // ===========================================================================
 
-internal class BubblesGlView(ctx: Context, val renderer: BubblesRenderer) : GLSurfaceView(ctx) {
+internal class BubblesGlView(ctx: Context, val renderer: BubblesRenderer) : com.goodbrainrot.app.ui.PacedGlView(ctx) {
     init {
         setEGLContextClientVersion(2)
         setEGLConfigChooser(8, 8, 8, 8, 16, 0)   // même configuration que les autres jeux GL de l'appli
@@ -199,7 +199,7 @@ internal class BubblesRenderer(private val world: BubblesWorld) : GLSurfaceView.
     }
 
     override fun onDrawFrame(gl: GL10?) {
-        val now = System.nanoTime()
+        val now = com.goodbrainrot.app.ui.FramePacer.glTime()
         val rawDt = if (lastNs == 0L) 0f else (now - lastNs) / 1_000_000_000f
         val dt = rawDt.coerceIn(0f, 0.05f)
         lastNs = now
@@ -209,7 +209,8 @@ internal class BubblesRenderer(private val world: BubblesWorld) : GLSurfaceView.
             return
         }
         // téléphone à la peine (moins de ~45 images/s pendant plus de 2 s) : on calcule le décor plus petit
-        if (++frames > 30 && rawDt < 0.2f) {
+        // (pas en cadence calme : là, 30 images/s sont voulues)
+        if (++frames > 30 && rawDt < 0.2f && !com.goodbrainrot.app.ui.FramePacer.calm) {
             slowT = if (rawDt > 0.022f) slowT + rawDt else max(0f, slowT - rawDt * 2f)
             if (slowT > 2f && fbScale > 0.34f) {
                 fbScale = max(0.33f, fbScale * 0.75f); slowT = 0f; frames = 0

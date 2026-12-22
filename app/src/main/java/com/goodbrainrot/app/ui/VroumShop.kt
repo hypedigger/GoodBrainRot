@@ -212,7 +212,7 @@ internal fun LicenceCard(spr: VSprites, vehicle: Int, modifier: Modifier = Modif
         verticalAlignment = Alignment.CenterVertically) {
         // photo d'identité : le bolide sur fond de la couleur du rang
         Box(Modifier.fillMaxHeight().width(height - 14.dp).clip(RoundedCornerShape(14.dp)).background(Brush.verticalGradient(listOf(col, col.copy(alpha = 0.55f)))), contentAlignment = Alignment.Center) {
-            (spr.fronts.getOrNull(vehicle) ?: spr.vehicles.getOrNull(vehicle))?.let {
+            spr.fronts.getOrNull(vehicle)?.let {
                 Image(BitmapPainter(it), null, Modifier.padding(4.dp), contentScale = ContentScale.Fit, colorFilter = paintFilter(vroumPaintOf(vehicle, look)))
             }
         }

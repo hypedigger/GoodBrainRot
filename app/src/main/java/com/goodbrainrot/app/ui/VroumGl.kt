@@ -29,7 +29,7 @@ import kotlin.math.sin
 // Le modèle de jeu ([VroumGame]) est mis à jour sur le thread GL à chaque image.
 // ===========================================================================
 
-internal class VroumGlView(ctx: Context, game: VroumGame) : GLSurfaceView(ctx) {
+internal class VroumGlView(ctx: Context, game: VroumGame) : PacedGlView(ctx) {
     val renderer = VroumRenderer(ctx, game)
     init {
         setEGLContextClientVersion(2)
@@ -135,7 +135,7 @@ internal class VroumRenderer(private val ctx: Context, private val game: VroumGa
     }
 
     override fun onDrawFrame(gl: GL10?) {
-        val now = System.nanoTime()
+        val now = FramePacer.glTime()
         val dt = if (lastNs == 0L) 0f else ((now - lastNs) / 1_000_000_000f).coerceIn(0f, 0.05f)
         lastNs = now
         if (!paused && dt > 0f) game.update(dt)

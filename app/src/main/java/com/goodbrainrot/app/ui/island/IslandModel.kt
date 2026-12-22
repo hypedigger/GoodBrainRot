@@ -102,8 +102,15 @@ internal class IslandModel private constructor() {
         /** Brûleur de la montgolfière (repère du maillage). */
         const val BURNER_Y = -0.4f
 
+        /** Netteté des ombres cuites. */
+        private const val SHADOW_K = 3.4f
+        /** Cuisson : sommets par tâche, et par groupe de voisins. */
+        private const val BAKE_SLICE = 1536
+        private const val BAKE_GROUP = 16
+
         @Volatile private var cached: IslandModel? = null
         private val lock = Any()
+        @Volatile private var warming = false
         fun obtain(): IslandModel {
             cached?.let { return it }
             synchronized(lock) {
@@ -113,32 +120,75 @@ internal class IslandModel private constructor() {
         }
         /** Prépare la scène en arrière-plan (dès l'accueil) : l'île s'ouvre alors sans attente. */
         fun prewarm() {
-            if (cached != null) return
-            Thread({ try { obtain() } catch (t: Throwable) { android.util.Log.e(TAG, "prewarm failed", t) } }, "island-prewarm")
+            if (cached != null || warming) return
+            warming = true
+            Thread({ try { obtain() } catch (t: Throwable) { android.util.Log.e(TAG, "prewarm failed", t) } finally { warming = false } }, "island-prewarm")
                 .apply { priority = Thread.NORM_PRIORITY - 1; isDaemon = true; start() }
         }
     }
 
     private val occ = Occluders()
 
+    /** Petite équipe de fils pour la construction (l'interface et le son gardent les autres cœurs). */
+    private class Crew {
+        private val n = (Runtime.getRuntime().availableProcessors() - 2).coerceIn(2, 5)
+        private val pool = java.util.concurrent.Executors.newFixedThreadPool(n) { r -> Thread(r, "island-crew").apply { isDaemon = true } }
+        fun go(job: () -> Unit): java.util.concurrent.Future<*> = pool.submit(job)
+        fun wait(f: java.util.concurrent.Future<*>) { try { f.get() } catch (e: java.util.concurrent.ExecutionException) { throw e.cause ?: e } }
+        fun all(vararg jobs: () -> Unit) { jobs.map { go(it) }.forEach { wait(it) } }
+        fun close() { pool.shutdownNow() }
+    }
+
     private fun build() {
-        val t0 = System.nanoTime()
+        val t0 = System.nanoTime(); val tGeo: Long; val tBake: Long
         IslandWorld.outline(0f)   // (initialise le plan de l'île)
         val gB = IB(); val lB = IB(); val zB = IB(); val iB = IB(); val dB = IB()
         val pB = Array(7) { IB() }
         val palmB = Array(IslandFun.PALMS.size) { IB() }; val treeB = Array(IslandFun.TREES.size) { IB() }
         val moundB = Array(IslandFun.MOUNDS.size) { IB() }; val pebB = Array(IslandFun.TAP_PEBBLES.size) { IB() }
         val spyB = IB(); val stumpB = IB()
-        buildGround(gB); buildLagoon(lB); buildZen(zB); buildIslets(iB, moundB)
-        buildAirport(pB[0]); buildCircuit(pB[1]); buildObservatory(pB[2]); buildGarden(pB[3]); buildLagoonProps(pB[4]); buildPort(pB[5]); buildLighthouse(pB[6])
-        buildDecor(dB, palmB, treeB, spyB, stumpB, pebB)
-        val statics = listOf(gB, lB, zB, iB, dB, spyB, stumpB) + pB + palmB + treeB + moundB + pebB
-        for (b in statics) bake(b)
+        // tout le travail est réparti sur quelques fils : les textures, les lieux, puis la cuisson des ombres par tranches
+        val crew = Crew()
+        try {
+            val noiseH = FloatArray(NOISE_N * NOISE_N)
+            val texH = crew.go { heights = heightTex() }; val texS = crew.go { sprites = spriteTex() }
+            val movers = crew.go { buildMovers() }
+            val (groundFill, groundJoin) = buildGround(gB)
+            crew.all(
+                *groundFill.toTypedArray(), { buildLagoon(lB); buildZen(zB); buildIslets(iB, moundB) },
+                { buildAirport(pB[0]); buildCircuit(pB[1]); buildObservatory(pB[2]) }, { buildGarden(pB[3]); buildLagoonProps(pB[4]) },
+                { buildPort(pB[5]); buildLighthouse(pB[6]) }, { buildDecor(dB, palmB, treeB, spyB, stumpB, pebB) },
+                { noiseRelief(noiseH, 0, NOISE_N / 2) }, { noiseRelief(noiseH, NOISE_N / 2, NOISE_N) }
+            )
+            groundJoin()
+            tGeo = System.nanoTime()
+            val statics = listOf(gB, lB, zB, iB, dB, spyB, stumpB) + pB + palmB + treeB + moundB + pebB
+            val jobs = ArrayList<() -> Unit>()
+            for (b in statics) for (from in 0 until b.nv step BAKE_SLICE) jobs.add { bake(b, from, min(b.nv, from + BAKE_SLICE)) }
+            val noisePx = ByteArray(NOISE_N * NOISE_N * 4)
+            for (y in 0 until NOISE_N step 32) jobs.add { noiseRows(noiseH, noisePx, y, y + 32) }
+            crew.all(*jobs.toTypedArray())
+            noise = ByteBuffer.allocateDirect(noisePx.size).order(ByteOrder.nativeOrder()).put(noisePx).apply { position(0) }
+            tBake = System.nanoTime()
+            for (f in listOf(texH, texS, movers)) crew.wait(f)
+        } finally { crew.close() }
         ground = gB.build(); lagoonGround = lB.build(); zen = zB.build(); islets = iB.build(); decor = dB.build()
         for (i in 0 until 7) places[i] = if (pB[i].empty) null else pB[i].build()
         palms = Array(palmB.size) { palmB[it].build() }; trees = Array(treeB.size) { treeB[it].build() }
         mounds = Array(moundB.size) { moundB[it].build() }; pebbles = Array(pebB.size) { pebB[it].build() }
         spyTube = spyB.build(); stump = stumpB.build()
+        var tris = ground.tris + lagoonGround.tris + zen.tris + islets.tris + decor.tris
+        for (p in places) tris += p?.tris ?: 0
+        for (a in arrayOf(palms, trees, mounds, pebbles)) for (q in a) tris += q.tris
+        tris += spyTube.tris + stump.tris + crab.tris + crabClaw.tris * 2 + balloon.tris
+        tris += car.tris * 4 + plane.tris + prop.tris + sock.tris + dome.tris + scope.tris + boat.tris + bubble.tris * 5 + (gullBody.tris + gullWing.tris * 2) * 2
+        triangles = tris
+        buildMs = (System.nanoTime() - t0) / 1_000_000
+        android.util.Log.i(TAG, "scene built in $buildMs ms (shapes ${(tGeo - t0) / 1_000_000}, shadows ${(tBake - tGeo) / 1_000_000}), $tris triangles, ${occ.n} occluders")
+    }
+
+    /** Pièces animées, eau : pas d'ombre cuite. */
+    private fun buildMovers() {
         coconut = IB().run { hex(0x7A4A2E); mat(fuzz = 0.6f); blob(0f, 0f, 0f, COCO_R, COCO_R * 0.92f, COCO_R, 5, 0.06f, 8, 12); build() }
         leaf = IB().run { paint = 1f; hex(0xFFFFFF); blob(0f, 0f, 0f, 0.075f, 0.012f, 0.04f, 0, 0f, 4, 10); build() }
         crab = buildCrab(); crabClaw = buildCrabClaw(); dolphin = buildDolphin(); balloon = buildBalloon()
@@ -160,15 +210,6 @@ internal class IslandModel private constructor() {
             for (j in 0 until seg) tri(c, c + 1 + j, c + 2 + j)
             build()
         }
-        noise = noiseTex(); heights = heightTex(); sprites = spriteTex()
-        var tris = ground.tris + lagoonGround.tris + zen.tris + islets.tris + decor.tris
-        for (p in places) tris += p?.tris ?: 0
-        for (a in arrayOf(palms, trees, mounds, pebbles)) for (q in a) tris += q.tris
-        tris += spyTube.tris + stump.tris + crab.tris + crabClaw.tris * 2 + balloon.tris
-        tris += car.tris * 4 + plane.tris + prop.tris + sock.tris + dome.tris + scope.tris + boat.tris + bubble.tris * 5 + (gullBody.tris + gullWing.tris * 2) * 2
-        triangles = tris
-        buildMs = (System.nanoTime() - t0) / 1_000_000
-        android.util.Log.i(TAG, "scene built in $buildMs ms, $tris triangles, ${occ.n} occluders (ground ${ground.tris}, lagoon ${lagoonGround.tris}, zen ${zen.tris}, islets ${islets.tris}, decor ${decor.tris}, places ${places.joinToString { (it?.tris ?: 0).toString() }}, car ${car.tris}, plane ${plane.tris}, boat ${boat.tris}, bubble ${bubble.tris})")
     }
 
     // ------------------------------------------------------------------ couleurs
@@ -193,18 +234,21 @@ internal class IslandModel private constructor() {
         return sstep(0f, 1f, res)
     }
 
-    private fun bake(b: IB) {
+    /** Cuit les sommets [from] until [to], par petits groupes de voisins qui partagent les mêmes primitives proches. */
+    private fun bake(b: IB, from: Int, to: Int) {
         val v = b.v
-        for (i in 0 until b.nv) {
+        val near = occ.Near()
+        for (i in from until to) {
+            if ((i - from) % BAKE_GROUP == 0) near.cull(v, i, min(to, i + BAKE_GROUP), LX, LY, LZ, SHADOW_K)
             val o = i * IV
             val px = v[o]; val py = v[o + 1]; val pz = v[o + 2]; val nx = v[o + 3]; val ny = v[o + 4]; val nz = v[o + 5]
             val own = b.own[i]
             var sh = 1f
             if (nx * LX + ny * LY + nz * LZ > -0.3f) {
-                sh = occ.shadow(px + nx * 0.02f, py + ny * 0.02f, pz + nz * 0.02f, LX, LY, LZ, own, 3.4f)
+                sh = occ.shadow(px + nx * 0.02f, py + ny * 0.02f, pz + nz * 0.02f, LX, LY, LZ, own, SHADOW_K, near)
                 if (sh > 0f) sh = min(sh, terrainShadow(px, py + 0.012f, pz))
             }
-            var ao = occ.ao(px, py, pz, nx, ny, nz, own)
+            var ao = occ.ao(px, py, pz, nx, ny, nz, own, near)
             if (b.cont[i]) {
                 val gh = IslandWorld.height(px, pz)
                 ao *= mixf(0.5f, 1f, sstep(-0.03f, 0.3f, py - gh))
@@ -216,7 +260,8 @@ internal class IslandModel private constructor() {
     private fun alignDeg(dx: Float, dz: Float) = Math.toDegrees(atan2(-dz.toDouble(), dx.toDouble())).toFloat()
 
     // ------------------------------------------------------------------ sol de l'île
-    private fun buildGround(b: IB) {
+    /** Rend les tâches qui calculent les points (par tranches, le gros du travail), puis l'assemblage à faire ensuite. */
+    private fun buildGround(b: IB): Pair<List<() -> Unit>, () -> Unit> {
         b.owner = 0; b.contact = false
         val nc = 320
         // colonnes régulières le long du contour
@@ -246,7 +291,7 @@ internal class IslandModel private constructor() {
         for (d in floatArrayOf(0.12f, 0.3f, 0.55f, 0.85f, 1.25f, 1.8f)) { kinds.add(3); vals.add(d) }
         val rows = kinds.size; val cols = nc + 1
         val p = FloatArray(rows * cols * 3); val ref = FloatArray(rows * cols * 3); val at = FloatArray(rows * cols * 7)
-        for (i in 0 until rows) for (j in 0 until cols) {
+        fun fill(from: Int, to: Int) { for (i in from until to) for (j in 0 until cols) {
             val a = angs[j]; val r0 = IslandWorld.outline(a); val w = IslandWorld.sandWidth(a)
             val e = when (kinds[i]) { 0 -> -0.32f - (r0 - 0.32f) * (1f - vals[i]); 1 -> vals[i]; 2 -> vals[i] * w; else -> w + vals[i] }
             val r = r0 + e
@@ -277,11 +322,14 @@ internal class IslandModel private constructor() {
                 at[o] = cUnder[0]; at[o + 1] = cUnder[1]; at[o + 2] = cUnder[2]; at[o + 4] = 0f
             }
             at[o + 3] = 1f
+        } }
+        val step = 8
+        return Pair((0 until rows step step).map { r -> { fill(r, min(rows, r + step)) } }) {
+            val start = b.ni
+            b.grid(rows, cols, p, ref, at, true)
+            // le lagon creuse la pelouse : ses triangles d'herbe disparaissent sous la margelle
+            b.dropTris(start) { x, _, z -> IslandWorld.lagoonE(x, z) < 0.42f }
         }
-        val start = b.ni
-        b.grid(rows, cols, p, ref, at, true)
-        // le lagon creuse la pelouse : ses triangles d'herbe disparaissent sous la margelle
-        b.dropTris(start) { x, _, z -> IslandWorld.lagoonE(x, z) < 0.42f }
     }
 
     // ------------------------------------------------------------------ lagon (margelle, fond)
@@ -1222,18 +1270,22 @@ internal class IslandModel private constructor() {
      * Bruit 256² raccordable : R, G = pente d'un relief fin (grain « éponge » de la pâte, vaguelettes), B = nuages
      * doux (ombres de nuages), A = toile de caustiques (frontières de cellules).
      */
-    private fun noiseTex(): ByteBuffer {
+    private fun noiseRelief(hgt: FloatArray, y0: Int, y1: Int) {
         val n = NOISE_N
-        val hgt = FloatArray(n * n)
-        for (y in 0 until n) for (x in 0 until n) {
+        for (y in y0 until y1) for (x in 0 until n) {
             val u = x.toFloat() / n; val v = y.toFloat() / n
             hgt[y * n + x] = SN.fbm(u * 32f, v * 32f, 3, 201, 32, 32) * 0.7f + SN.vn(u * 64f, v * 64f, 203, 64, 64) * 0.3f
         }
+    }
+
+    /** Lignes [y0] until [y1] de la texture de bruit, d'après le relief fin [hgt]. */
+    private fun noiseRows(hgt: FloatArray, out: ByteArray, y0: Int, y1: Int) {
+        val n = NOISE_N
         val np = 40
         val rnd = Random(77)
         val qx = FloatArray(np) { rnd.nextFloat() }; val qy = FloatArray(np) { rnd.nextFloat() }
-        val bb = ByteBuffer.allocateDirect(n * n * 4).order(ByteOrder.nativeOrder())
-        for (y in 0 until n) for (x in 0 until n) {
+        var o = y0 * n * 4
+        for (y in y0 until y1) for (x in 0 until n) {
             val xl = (x - 1 + n) % n; val xr = (x + 1) % n; val yu = (y - 1 + n) % n; val yd = (y + 1) % n
             val gx = (hgt[y * n + xr] - hgt[y * n + xl]) * 6f; val gy = (hgt[yd * n + x] - hgt[yu * n + x]) * 6f
             val u = x.toFloat() / n; val v = y.toFloat() / n
@@ -1247,13 +1299,11 @@ internal class IslandModel private constructor() {
             }
             val edge = sqrt(d2) - sqrt(d1)
             val caus = exp(-edge * 55f)
-            bb.put(((0.5f + gx).coerceIn(0f, 1f) * 255f).toInt().toByte())
-            bb.put(((0.5f + gy).coerceIn(0f, 1f) * 255f).toInt().toByte())
-            bb.put((cl.coerceIn(0f, 1f) * 255f).toInt().toByte())
-            bb.put((caus.coerceIn(0f, 1f) * 255f).toInt().toByte())
+            out[o++] = ((0.5f + gx).coerceIn(0f, 1f) * 255f).toInt().toByte()
+            out[o++] = ((0.5f + gy).coerceIn(0f, 1f) * 255f).toInt().toByte()
+            out[o++] = (cl.coerceIn(0f, 1f) * 255f).toInt().toByte()
+            out[o++] = (caus.coerceIn(0f, 1f) * 255f).toInt().toByte()
         }
-        bb.position(0)
-        return bb
     }
 
     /** Relief du sol vu de dessus (hauteur sur 16 bits en R, G ; B = 255 si terre émergée) pour la couleur de l'eau. */

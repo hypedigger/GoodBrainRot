@@ -1,5 +1,11 @@
 # Nouveautés — GoodBrainRot
 
+## 5.0 — 2026-12-22
+- **Moins de batterie, moins de chaleur** : toute l'appli suit une seule cadence, 60 images par seconde au plus au lieu de 120 sur les écrans rapides, et 30 quand personne ne touche l'écran. La pleine cadence revient dès le premier toucher, et la vitesse des jeux ne change pas.
+- **Vroum et Crimson Sky s'ouvrent tout de suite** : leurs images se chargent en arrière-plan, à la bonne taille et seulement quand il faut.
+- **L'île aux jeux n'est plus jamais vide** : elle se prépare plus vite, et des nuages s'écartent pour la découvrir.
+- **Moins de mémoire** : les musiques des jeux déjà quittés ne sont plus gardées.
+
 ## 4.99 — 2026-12-22
 - **Les quiz sont refaits** : un décor comme dans les menus, de grandes images sans bords flous, la question écrite et un haut-parleur pour la réécouter partout, et une présentation adaptée au téléphone couché et à la tablette.
 - **Compte !** : les objets sont grands, on les touche pour les numéroter à voix haute, et on recompte tous ensemble après la bonne réponse.

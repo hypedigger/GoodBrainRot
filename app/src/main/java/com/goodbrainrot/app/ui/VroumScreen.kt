@@ -83,6 +83,7 @@ import com.goodbrainrot.app.data.Animals
 import com.goodbrainrot.app.data.HighScores
 import com.goodbrainrot.app.data.VehicleSounds
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlin.math.abs
 import kotlin.math.cos
@@ -100,25 +101,47 @@ import kotlin.random.Random
 
 private enum class VPhase { INTRO, TITLE, MODE, SELECT, LEVEL, PLAYING, DUEL, CLEAR, END, CUP_END, ALBUM }
 
-internal class VSprites(private val ctx: android.content.Context) {
-    private fun load(name: String): ImageBitmap? {
-        val id = ctx.resources.getIdentifier(name, "drawable", ctx.packageName)
-        return if (id != 0) try { ImageBitmap.imageResource(ctx.resources, id) } catch (_: Exception) { null } else null
-    }
-    val vehicles = VEHICLES.map { load("vr_${it.key}") ?: load("vv_${it.key}") }
-    /** bolides vus de FACE (garage, photo finish) ; null si le sprite n'existe pas encore */
-    val fronts = VEHICLES.map { load("vf_${it.key}") }
-    /** couleur dominante de chaque bolide (base des pastilles de peinture du garage) */
-    val paintBase: List<Color> by lazy { VEHICLES.indices.map { i -> dominantColor(fronts[i] ?: vehicles[i]) } }
+/**
+ * Images des écrans de Vroum, décodées hors du fil principal et à la demande (voir [ArtList]) : le jeu s'ouvre tout de
+ * suite, et des vingt illustrations de circuits, seules celles qu'on voit et leurs voisines sont en mémoire.
+ */
+internal class VSprites(ctx: android.content.Context, scope: kotlinx.coroutines.CoroutineScope, hero: Int) {
+    private val res = ctx.resources
+    private val find: (String) -> Int = { ctx.drawableId(it) }
+    private val screenW = minOf(res.displayMetrics.widthPixels, res.displayMetrics.heightPixels)
+    /** bolides vus de dos (barres de points) */
+    val vehicles = ArtList(res, scope, VEHICLES.map { v -> find("vr_${v.key}").let { if (it != 0) it else find("vv_${v.key}") } })
+    /** bolides vus de FACE (garage, photo finish), de dos si l'image de face n'existe pas */
+    val fronts = ArtList(res, scope, VEHICLES.map { v -> find("vf_${v.key}").let { if (it != 0) it else find("vr_${v.key}") } }, readable = true)
+    /** couleur dominante de chaque bolide (base des pastilles de peinture du garage), connue dès que son image est là */
+    val paintBase = androidx.compose.runtime.mutableStateListOf<Color>().apply { repeat(VEHICLES.size) { add(V_PINK) } }
     /** icônes des objets (case d'objet du HUD) */
-    val items = VWeapon.values().associateWith { if (it.tex.isEmpty()) null else load(it.tex) }
-    val title = load("vv_title"); val village = load("vv_village"); val empty = load("vv_empty")
-    val cards = THEMES.map { load(it.card) }
+    val items = ArtList(res, scope, VWeapon.values().map { if (it.tex.isEmpty()) 0 else find(it.tex) })
+    private val wide = ArtList(res, scope, listOf(find("vv_title"), find("vv_village")), keep = 1)
+    val title: ImageBitmap? get() = wide.getOrNull(0)
+    val village: ImageBitmap? get() = wide.getOrNull(1)
+    private val cardIds = THEMES.map { t -> find(t.card).let { if (it != 0) it else find("vv_title") } }
+    /** illustrations des circuits en grand : celle au centre et ses voisines */
+    val cards = ArtList(res, scope, cardIds, keep = 6)
+    /** les mêmes en vignettes (coupes, album) */
+    val thumbs = ArtList(res, scope, cardIds, keep = 20, wantPx = screenW * 33 / 100)
     /** trophées des coupes du Championnat */
-    val cups = CUPS.map { load("vv_cup_${it.key}") }
-    /** images de l'album d'autocollants, chargées à la demande */
-    private val stickerCache = HashMap<String, ImageBitmap?>()
-    fun sticker(name: String): ImageBitmap? = stickerCache.getOrPut(name) { load(name) }
+    val cups = ArtList(res, scope, CUPS.map { find("vv_cup_${it.key}") })
+    /** images de l'album d'autocollants */
+    private val stickerNames = vroumStickerPool()
+    private val stickers = ArtList(res, scope, stickerNames.map(find), wantPx = screenW / 6)
+    fun sticker(name: String): ImageBitmap? = stickers.getOrNull(stickerNames.indexOf(name))
+
+    init {
+        // d'abord le bolide du joueur (écran titre), puis ce que montrent les premiers menus
+        fronts.warm(hero)
+        cups.warmAll(); wide.warm(0); fronts.warmAll()
+        for (i in VEHICLES.indices) scope.launch {
+            val img = androidx.compose.runtime.snapshotFlow { fronts.getOrNull(i) }.first { it != null }
+            paintBase[i] = kotlinx.coroutines.withContext(ArtDecoder) { dominantColor(img) }
+        }
+        items.warmAll()
+    }
 }
 
 // ---------------------------------------------------------------------------
@@ -129,7 +152,6 @@ internal class VSprites(private val ctx: android.content.Context) {
 fun VroumScreen(onBack: () -> Unit) {
     androidx.compose.runtime.LaunchedEffect(Unit) { com.goodbrainrot.app.audio.Sfx.prefer("vv_") }
     val ctx = LocalContext.current
-    val spr = remember { VSprites(ctx) }
     // à l'entrée : le générique (une tape le passe), puis l'écran titre, puis le menu des modes
     var phase by remember { mutableStateOf(VPhase.INTRO) }
     // menu façon Mario Kart : mode de jeu, nombre de joueurs, bolide(s), puis coupe ou circuit
@@ -147,6 +169,8 @@ fun VroumScreen(onBack: () -> Unit) {
     var cupRows by remember { mutableStateOf<List<VStandRow>>(emptyList()) }
     // le dernier bolide choisi (s'il est toujours à nous) : vedette du générique et de l'écran titre
     var vehicle by remember { mutableIntStateOf(Settings.vroumVehicle.intValue.let { if (it in VEHICLES.indices && vroumOwnsVehicle(it, Settings.vroumOwned.value)) it else 0 }) }
+    val artScope = rememberCoroutineScope()
+    val spr = remember { VSprites(ctx, artScope, vehicle) }
     var endless by remember { mutableStateOf(false) }
     var duelMode by remember { mutableStateOf(false) }     // mode 2 joueurs sur écran partagé
     var diff by remember { mutableIntStateOf(Settings.vroumDifficulty()) }          // 0 facile, 1 moyen, 2 difficile
@@ -211,6 +235,8 @@ fun VroumScreen(onBack: () -> Unit) {
     }
     val glView = remember(game) { game?.let { VroumGlView(ctx, it) } }
 
+    // le film et les courses se regardent aussi sans toucher : jamais de cadence réduite
+    KeepFullFrameRate(phase == VPhase.INTRO || phase == VPhase.PLAYING || phase == VPhase.DUEL)
     DisposableEffect(Unit) { onDispose { GameMusic.stop(); VehicleSounds.stop(); AnimalSoundPlayer.stop() } }
     DisposableEffect(glView) { onDispose { glView?.onPause() } }
     // économie de batterie : met le thread GL en pause quand l'app passe en arrière-plan (écran éteint, home…)
@@ -239,6 +265,12 @@ fun VroumScreen(onBack: () -> Unit) {
         if (phase == VPhase.INTRO) { /* lancée par le générique dès que la 3D est prête */ }
         else if (phase != VPhase.PLAYING) { val r = if (duelRes != 0) duelRes else synthRes; if (r != 0) GameMusic.playRes(ctx, r) }
         // le fond 3D ne tourne en continu que lorsqu'il se voit (générique, titre, menu des modes)
+        // l'illustration que montrera l'écran de fin (et celle de la course suivante de la coupe) se prépare pendant la course
+        if (phase == VPhase.PLAYING) {
+            if (themeIdx == 0) spr.village
+            if (mode == VMode.CUP) spr.vehicles.warmAll()
+            if (mode == VMode.CUP && cupRace < 3) spr.cards.warm(cupThemeIdx(CUPS[cupIdx], cupRace + 1))
+        }
         cine.renderMode = if (phase == VPhase.INTRO || phase == VPhase.TITLE || phase == VPhase.MODE) android.opengl.GLSurfaceView.RENDERMODE_CONTINUOUSLY else android.opengl.GLSurfaceView.RENDERMODE_WHEN_DIRTY
     }
 
@@ -359,7 +391,7 @@ fun VroumScreen(onBack: () -> Unit) {
         var pickCd = 0f; var pickRun = 0      // enchaînement de ramassages : fait monter la note
         try {
             while (true) {
-                withFrameNanos { }
+                withFrameNanos { tick++ }   // (DANS l'image : l'affichage se redessine une fois par image, pas une de plus après)
                 while (true) {
                     val e = g.events.poll() ?: break
                     when (e) {
@@ -460,7 +492,6 @@ fun VroumScreen(onBack: () -> Unit) {
                     if (g.roulette > 0f) { fxCd = 0.085f; SoundEngine.playVvTick(1.0f + (1f - g.roulette) * 0.9f) }
                     else if (g.weapon == VWeapon.LASER) { fxCd = 0.2f; SoundEngine.playShot() }
                 }   // le moteur monte dans les tours avec l'élan
-                tick++
                 raceLoops[0] = engine; raceLoops[1] = roar
                 if (phase != VPhase.PLAYING) break
             }
@@ -501,7 +532,7 @@ fun VroumScreen(onBack: () -> Unit) {
                 val g = game
                 if (g != null && glView != null) {
                     // le temps que la 3D s'affiche (une fraction de seconde), on voit l'illustration du circuit plutôt qu'un fond vide
-                    spr.cards.getOrNull(themeIdx)?.let { Image(BitmapPainter(it), null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop) }
+                    ArtImage(spr.cards.getOrNull(themeIdx), Modifier.fillMaxSize())
                     AndroidView(factory = { glView.also { it.onResume() } }, modifier = Modifier.fillMaxSize())
                     Box(
                         modifier = Modifier
@@ -726,16 +757,16 @@ private fun BoostOverlay(g: VroumGame, frame: Int) {
 private fun LaneHints(modifier: Modifier = Modifier) {
     val pulse = rememberInfiniteTransition(label = "hint").animateFloat(
         initialValue = 0.45f, targetValue = 0.8f, animationSpec = infiniteRepeatable(tween(900, easing = FastOutSlowInEasing), RepeatMode.Reverse), label = "p"
-    ).value
-    Row(modifier = modifier.fillMaxWidth().padding(horizontal = 22.dp, vertical = 34.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-        Chevron(left = true, alpha = pulse); Chevron(left = false, alpha = pulse)
+    )
+    Row(modifier = modifier.graphicsLayer { alpha = pulse.value }.fillMaxWidth().padding(horizontal = 22.dp, vertical = 34.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+        Chevron(left = true); Chevron(left = false)
     }
 }
 
 @Composable
-private fun Chevron(left: Boolean, alpha: Float) {
+private fun Chevron(left: Boolean) {
     // (fond sombre translucide : le repère se voit aussi sur les circuits très clairs — neige, nuages, plage)
-    Box(Modifier.size(64.dp).alpha(alpha).clip(RoundedCornerShape(22.dp)).background(Color(0xFF1B1630).copy(alpha = 0.42f)), contentAlignment = Alignment.Center) {
+    Box(Modifier.size(64.dp).clip(RoundedCornerShape(22.dp)).background(Color(0xFF1B1630).copy(alpha = 0.42f)), contentAlignment = Alignment.Center) {
         Canvas(Modifier.size(34.dp)) {
             val w = size.width; val h = size.height
             val p = Path()
@@ -783,7 +814,7 @@ private fun VroumTutoOverlay(step: Int) {
     Box(Modifier.fillMaxSize()) {
         Column(
             // (bulles 1 et 3 en haut, dans le bandeau des messages : la route devant le bolide reste dégagée)
-            Modifier.align(if (step == 1) Alignment.BottomCenter else Alignment.TopCenter).padding(bottom = if (step == 1) 130.dp else 0.dp, top = if (step == 1) 0.dp else 148.dp).scale(pulse),
+            Modifier.align(if (step == 1) Alignment.BottomCenter else Alignment.TopCenter).padding(bottom = if (step == 1) 130.dp else 0.dp, top = if (step == 1) 0.dp else 148.dp).graphicsLayer { scaleX = pulse; scaleY = pulse },
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             Box(Modifier.clip(RoundedCornerShape(22.dp)).background(Color(0xDD241A45)).border(2.dp, V_GOLD, RoundedCornerShape(22.dp)).padding(horizontal = 20.dp, vertical = 12.dp)) {
@@ -826,8 +857,7 @@ private fun DuelScreen(themeIdx: Int, vehicle: Int, vehicle2: Int, spr: VSprites
         SoundEngine.playVvTick(0.8f)
         var sndCd = 0f
         while (winner == 0) {
-            withFrameNanos { }
-            tick++
+            withFrameNanos { tick++ }
             // quelques sons partagés (une seule fois, pas un par moitié) + purge des files d'événements
             sndCd -= 1f / 60f
             for (gi in 0..1) { val gg = if (gi == 0) g1 else g2
