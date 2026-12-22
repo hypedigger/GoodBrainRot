@@ -9,13 +9,21 @@ import com.goodbrainrot.app.R
 import org.json.JSONArray
 import java.util.UUID
 
-/** Un profil enfant : prénom, avatar emoji, âge (mois), XP cumulés. */
+/**
+ * Un profil enfant : prénom, avatar emoji, âge en mois (ancienne colonne, jamais demandée ni utilisée), XP cumulés.
+ * [age] : tranche d'âge choisie par un parent ([AgeBand.UNSET] = non précisé, comme tous les profils d'avant) ;
+ * [allowed] : activités masquées à cet âge mais réaffichées par un parent ; [ageAsked] : la proposition « quel âge ? »
+ * a déjà été écartée pour ce profil.
+ */
 data class ChildProfile(
     val id: String,
     val name: String,
     val avatar: String,
     val ageMonths: Int,
-    val xp: Int
+    val xp: Int,
+    val age: AgeBand = AgeBand.UNSET,
+    val allowed: Set<String> = emptySet(),
+    val ageAsked: Boolean = false
 )
 
 /**
@@ -26,6 +34,10 @@ data class ChildProfile(
 object Profiles {
     private lateinit var db: Db
     private const val XP_PER_LEVEL = 100
+    // Préfixes des clés de la table meta (suivis de l'id du profil)
+    private const val META_AGE = "age_band:"
+    private const val META_ALLOWED = "age_allowed:"
+    private const val META_AGE_ASKED = "age_asked:"
 
     val list = mutableStateListOf<ChildProfile>()
     val currentId = mutableStateOf("")
@@ -126,6 +138,15 @@ object Profiles {
                 )
             }
         }
+        // Âge : rangé dans la table meta (pas de nouvelle colonne) ; un profil d'avant n'y a rien = « non précisé ».
+        for (i in list.indices) {
+            val p = list[i]
+            list[i] = p.copy(
+                age = AgeBand.of(getMeta(d, META_AGE + p.id)),
+                allowed = AgeRules.decodeAllowed(getMeta(d, META_ALLOWED + p.id)),
+                ageAsked = getMeta(d, META_AGE_ASKED + p.id) != null
+            )
+        }
         currentId.value = getMeta(d, "current") ?: ""
         if (list.none { it.id == currentId.value }) {
             currentId.value = list.firstOrNull()?.id ?: ""
@@ -163,12 +184,34 @@ object Profiles {
         list.firstOrNull { it.id == currentId.value } ?: list.firstOrNull()
         ?: ChildProfile("default", defaultChildName, "🐣", 0, 0)
 
-    fun add(name: String, avatar: String, ageMonths: Int = 0) {
+    fun add(name: String, avatar: String, ageMonths: Int = 0, age: AgeBand = AgeBand.UNSET) {
         Stats.flushSession() // le temps déjà joué reste au profil précédent
-        val p = ChildProfile(UUID.randomUUID().toString(), cleanName(name), avatar, ageMonths, 0)
+        val p = ChildProfile(UUID.randomUUID().toString(), cleanName(name), avatar, ageMonths, 0, age)
+        if (age != AgeBand.UNSET) putMeta(db.writableDatabase, META_AGE + p.id, age.code)
         list.add(p)
         currentId.value = p.id
         save()
+    }
+
+    /** Change la tranche d'âge d'un profil (geste de parent). Ne touche ni à l'XP, ni aux statistiques, ni aux records. */
+    fun setAge(id: String, age: AgeBand) = edit(id, META_AGE, age.code) { it.copy(age = age) }
+
+    /** Réaffiche ([shown]) ou masque de nouveau une activité cachée à l'âge du profil. */
+    fun setAllowed(id: String, activity: String, shown: Boolean) {
+        val p = list.firstOrNull { it.id == id } ?: return
+        val allowed = if (shown) p.allowed + activity else p.allowed - activity
+        edit(id, META_ALLOWED, AgeRules.encodeAllowed(allowed)) { it.copy(allowed = allowed) }
+    }
+
+    /** La proposition « quel âge ? » a été écartée : elle ne revient plus (l'âge reste réglable dans l'espace Parents). */
+    fun setAgeAsked(id: String) = edit(id, META_AGE_ASKED, "1") { it.copy(ageAsked = true) }
+
+    private fun edit(id: String, meta: String, value: String, change: (ChildProfile) -> ChildProfile) {
+        val idx = list.indexOfFirst { it.id == id }
+        if (idx < 0) return
+        putMeta(db.writableDatabase, meta + id, value)
+        list[idx] = change(list[idx])
+        version.value++
     }
 
     fun select(id: String) {
@@ -190,6 +233,9 @@ object Profiles {
     fun delete(id: String) {
         Stats.flushSession() // avant tout changement de profil courant
         list.removeAll { it.id == id }
+        for (k in listOf(META_AGE, META_ALLOWED, META_AGE_ASKED)) {
+            db.writableDatabase.delete(Db.TABLE_META, "key=?", arrayOf(k + id))
+        }
         Stats.deleteProfileData(id)
         if (list.isEmpty()) add(defaultBabyName, "🐣", 0)
         if (list.none { it.id == currentId.value }) currentId.value = list.first().id

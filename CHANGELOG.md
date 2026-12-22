@@ -1,5 +1,10 @@
 # Nouveautés — GoodBrainRot
 
+## 4.94 — 2026-12-22
+- **Un âge par enfant** : 3-4 ans, 5-6 ans ou 7 ans et plus, choisi avec un gâteau d'anniversaire à la création du profil, ou plus tard dans la page Parents (appui de 3 secondes). Il règle le nombre de réponses et les mots des quiz, jusqu'où on compte, la difficulté proposée dans Vroum et la durée des petits jeux.
+- **Les activités pas encore adaptées sont masquées** : Crimson Sky avant 7 ans, les drapeaux et les morceaux difficiles pour les 3-4 ans. Sur l'île, le lieu reste dans le décor, simplement sans jeu. Un parent peut réafficher chaque activité.
+- **Rien ne change pour les profils existants** tant qu'aucun âge n'est choisi.
+
 ## 4.93 — 2026-12-22
 - **Turbo Glisse — la nature dessine le parcours.** Fini la ligne de bouées tout autour (24 au lieu de 272, seulement là où elles aident). On longe maintenant une île de palmiers, un récif de corail, un passage de rochers avec une arche, une mangrove, des falaises, une île au phare et un village de plage. Le bord qu'on voit est bien celui qu'on touche.
 - **Le dérapage se dirige.** Bouton Glisser enfoncé, la croix garde la main sur le bateau : du même côté, le virage se serre nettement ; à l'opposé, il s'ouvre presque en ligne droite, sans jamais changer de côté. On peut tenir un seul dérapage dans tout un virage et même un S. Frôler le bord ne coupe plus la glissade, et un vrai choc rend quand même le turbo gagné.

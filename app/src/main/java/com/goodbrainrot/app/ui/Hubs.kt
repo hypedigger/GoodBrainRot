@@ -59,6 +59,8 @@ import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.goodbrainrot.app.R
+import com.goodbrainrot.app.data.Profiles
+import com.goodbrainrot.app.data.shows
 import com.goodbrainrot.app.ui.theme.InkColor
 import com.goodbrainrot.app.ui.theme.PastelRainbow
 
@@ -134,7 +136,10 @@ fun hubTitleRes(hubRoute: String): Int = if (hubRoute == Routes.LEARN) R.string.
 /** Sous-menu d'un hub : titre, flèche retour, grille des activités. */
 @Composable
 fun HubScreen(hubRoute: String, onOpenActivity: (String) -> Unit, onBack: () -> Unit) {
-    val children = hubChildren(hubRoute)
+    // les activités masquées à l'âge du profil n'y sont pas du tout (voir AgeRules)
+    val profileVersion by Profiles.version
+    val all = hubChildren(hubRoute)
+    val children = remember(hubRoute, profileVersion) { Profiles.current().let { p -> all.filter { p.shows(it.route) } } }
     // Chaque section a son décor au crayon et ses petits objets animés (voir MenuBackdrop).
     MenuBackdrop(menuThemeFor(hubRoute)) {
     Column(modifier = Modifier.fillMaxSize().padding(16.dp)) {
@@ -158,6 +163,7 @@ fun HubScreen(hubRoute: String, onOpenActivity: (String) -> Unit, onBack: () -> 
         MenuGrid(
             entries = children,
             modifier = Modifier.fillMaxSize().padding(top = 12.dp),
+            centerLastRow = children.size < all.size,   // pas de trou à la place d'une activité masquée
             onOpen = onOpenActivity
         )
     }
@@ -182,6 +188,7 @@ fun MenuGrid(
     entries: List<MenuEntry>,
     modifier: Modifier = Modifier,
     centerVertically: Boolean = true,
+    centerLastRow: Boolean = false,
     onOpen: (String) -> Unit
 ) {
     BoxWithConstraints(
@@ -232,7 +239,10 @@ fun MenuGrid(
             val tileH = tileW / MENU_TILE_ASPECT
             // Contenu (icône + libellé) à l'échelle de la tuile quand elle est plus petite que la normale.
             val scale = (tileH / (MENU_TILE_MIN / MENU_TILE_ASPECT)).coerceIn(0.5f, 1f)
-            Column(verticalArrangement = Arrangement.spacedBy(gap)) {
+            Column(
+                verticalArrangement = Arrangement.spacedBy(gap),
+                horizontalAlignment = if (centerLastRow) Alignment.CenterHorizontally else Alignment.Start
+            ) {
                 entries.chunked(cols).forEachIndexed { rowIndex, rowEntries ->
                     Row(horizontalArrangement = Arrangement.spacedBy(gap)) {
                         rowEntries.forEachIndexed { colIndex, entry ->

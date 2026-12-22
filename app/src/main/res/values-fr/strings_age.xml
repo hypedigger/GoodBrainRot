@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Âge d'un profil : choix, réglages du parent (ce que l'âge change est dans data/AgeRules.kt). -->
+    <string name="age_3_4">3-4 ans</string>
+    <string name="age_5_6">5-6 ans</string>
+    <string name="age_7_plus">7 ans et plus</string>
+    <string name="age_unset">Âge non précisé</string>
+    <string name="age_question">Quel âge a l\'enfant ?</string>
+    <string name="age_question_named">Quel âge a %1$s ?</string>
+    <string name="age_offer">Quel âge a %1$s ? L\'application peut adapter les questions et les jeux à son âge. Rien ne change tant que vous n\'avez pas choisi.</string>
+    <string name="age_choose">Choisir l\'âge</string>
+    <string name="age_change">Changer l\'âge ou les activités masquées</string>
+    <string name="age_no_thanks">Non merci</string>
+    <string name="age_done">Terminé</string>
+    <string name="age_remove">Ne pas préciser l\'âge</string>
+    <string name="age_hold_short">Maintenir 3 secondes</string>
+    <string name="age_hold_hint">Pour les parents : maintenez le bouton 3 secondes</string>
+    <string name="age_effect_unset">Toutes les activités sont affichées, avec la difficulté habituelle.</string>
+    <string name="age_effect_3_4">Les quiz commencent avec 2 réponses et des mots familiers, on compte jusqu\'à 5, les courses sont faciles.</string>
+    <string name="age_effect_5_6">Les quiz commencent avec 4 réponses, on compte jusqu\'à 10, les courses sont faciles.</string>
+    <string name="age_effect_7_plus">Les quiz commencent avec 6 réponses et des mots plus rares plus tôt. Toutes les activités sont affichées.</string>
+    <string name="age_hidden_title">Activités masquées à cet âge</string>
+    <string name="age_hidden_hint">Activez celles que vous voulez afficher quand même.</string>
+    <string name="age_hidden_list">Masquées : %1$s</string>
+    <string name="age_hard_songs">Morceaux moyens et difficiles</string>
+</resources>
