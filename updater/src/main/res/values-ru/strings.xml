@@ -63,4 +63,11 @@
     <string name="btn_done">Готово</string>
     <string name="privacy">Updater обращается только к выбранному источнику и только когда вы его открываете. Без слежки и аккаунтов.</string>
     <string name="percent">%1$d %%</string>
+    <string name="notif_channel_progress">Идёт загрузка</string>
+    <string name="notif_channel_result">Загрузка завершена</string>
+    <string name="notif_ready">Обновление готово</string>
+    <string name="notif_ready_body">Нажмите, чтобы установить.</string>
+    <string name="notif_failed">Загрузка прервана</string>
+    <string name="notif_failed_resume">Нажмите, чтобы продолжить с того же места.</string>
+    <string name="notif_failed_open">Нажмите, чтобы узнать причину.</string>
 </resources>

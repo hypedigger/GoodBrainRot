@@ -1,5 +1,10 @@
 # Nouveautés — GoodBrainRot
 
+## 5.2 — 2026-12-22
+- **Guitare : toute la corde vibre.** Quand on appuie sur une case, la partie au-dessus du doigt bouge aussi, plus doucement que celle du dessous. Les petits points noirs le long des cordes ont disparu.
+- **Frère Jacques est complet sur le xylophone** : les deux « din, dan, don » de la fin sont là, avec le sol du haut.
+- **Updater 1.2** : le téléchargement continue écran éteint ou quand on change d'appli. Une notification montre l'avancement, puis prévient quand la mise à jour est prête.
+
 ## 5.1 — 2026-12-22
 - **Apprendre fait gagner des pièces.** Chaque bonne réponse du premier coup, chaque mot appris, chaque phrase de musique remplit la bourse de l'enfant, affichée sur l'accueil. Elle sert dans Vroum comme au jardin. À la fin d'un quiz ou d'une leçon, les pièces tombent dans la bourse, et si quelque chose vient de devenir accessible, l'appli le montre et y mène d'un toucher.
 - **Un album d'autocollants pour toute l'appli** : animaux, véhicules, dinosaures, fleurs, lettres, chiffres, couleurs, chansons… Ce que l'enfant sait déjà y est tout de suite. On touche un autocollant pour l'entendre.

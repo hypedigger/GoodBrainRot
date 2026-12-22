@@ -68,15 +68,20 @@ object Engine {
     var state: State = State.Checking; private set
     /** Nouvelle version de l'Updater lui-même, si la source en a une. */
     var selfOffer: Offer? = null; private set
-    var listener: (() -> Unit)? = null
+    /** L'écran, tant qu'il est visible. */
+    @Volatile var listener: (() -> Unit)? = null
+    /** [UpdateService], pendant un téléchargement. */
+    var watcher: (() -> Unit)? = null
     /** Appelé quand Android veut montrer sa fenêtre de confirmation ; null tant que l'écran n'est pas visible. */
     var onConfirmation: ((Intent) -> Unit)? = null
         set(v) { field = v; confirmation?.let { c -> if (v != null) { confirmation = null; v(c) } } }
 
     val busy get() = state is State.Working
 
+    private fun changed() { listener?.invoke(); watcher?.invoke() }
+
     private fun publish(mine: Int, s: State, self: Offer? = selfOffer) = main.post {
-        if (mine == turn) { state = s; selfOffer = self; listener?.invoke() }
+        if (mine == turn) { state = s; selfOffer = self; changed() }
     }
 
     fun check(ctx: Context) {
@@ -86,7 +91,7 @@ object Engine {
         val base = Prefs.base(app)
         state = if (base == null) State.NeedAddress else State.Checking
         selfOffer = null
-        listener?.invoke()
+        changed()
         if (base == null) return
         val pc = Prefs.usePc(app)
         worker.execute {
@@ -159,7 +164,8 @@ object Engine {
         val mine = ++turn
         pause = false
         state = State.Working(offer, Phase.DOWNLOAD, 0, offer.bytes)
-        listener?.invoke()
+        changed()
+        UpdateService.start(app)
         worker.execute {
             try {
                 run(app, offer, mine)
@@ -216,7 +222,8 @@ object Engine {
                 if (e is HttpError && e.code in 400..499 || e.message?.contains("ENOSPC") == true) throw e
                 if (done > doneAtFailure) tries = 0
                 doneAtFailure = done
-                if (++tries > 5) throw e
+                // écran éteint, personne ne peut toucher « Réessayer » : on insiste environ cinq minutes
+                if (++tries > (if (listener == null) 20 else 5)) throw e
                 total = done + rebuild.missingBytes()
                 show(Phase.DOWNLOAD, force = true, waiting = true)
                 val until = SystemClock.uptimeMillis() + minOf(1000L shl tries, 15_000L)
@@ -261,9 +268,9 @@ object Engine {
                 check(ctx)
             }
             // l'utilisateur a refusé, ou la session a été remplacée : tout est prêt pour recommencer
-            PackageInstaller.STATUS_FAILURE_ABORTED -> { state = State.Ready(refreshed(working.offer)); listener?.invoke() }
-            PackageInstaller.STATUS_FAILURE_STORAGE -> { state = State.Failed(Failure.NO_SPACE, null, working.offer); listener?.invoke() }
-            else -> { state = State.Failed(Failure.INSTALL, message, working.offer); listener?.invoke() }
+            PackageInstaller.STATUS_FAILURE_ABORTED -> { state = State.Ready(refreshed(working.offer)); changed() }
+            PackageInstaller.STATUS_FAILURE_STORAGE -> { state = State.Failed(Failure.NO_SPACE, null, working.offer); changed() }
+            else -> { state = State.Failed(Failure.INSTALL, message, working.offer); changed() }
         }
     }
 }

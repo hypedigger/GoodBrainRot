@@ -106,10 +106,11 @@ private const val MARY =
     "E4 D4 C4 D4 E4 E4 E4:2 | D4 D4 D4:2 | E4 G4 G4:2 | " +
     "E4 D4 C4 D4 E4 E4 E4 | E4 D4 D4 E4 D4 C4:4"
 
-/** Frère Jacques — sur le xylophone, sans « din, dan, don » (il descend au sol grave, hors des 8 lames). */
-private const val FRERE_SHORT =
+/** Frère Jacques — sur le xylophone : « din, dan, don » monte au sol au lieu d'y descendre (le sol grave est hors des 8 lames). */
+private const val FRERE_XYLO =
     "C4 D4 E4 C4 | C4 D4 E4 C4 | E4 F4 G4:2 | E4 F4 G4:2 | " +
-    "G4:.5 A4:.5 G4:.5 F4:.5 E4 C4 | G4:.5 A4:.5 G4:.5 F4:.5 E4 C4:2"
+    "G4:.5 A4:.5 G4:.5 F4:.5 E4 C4 | G4:.5 A4:.5 G4:.5 F4:.5 E4 C4 | " +
+    "C4 G4 C4:2 | C4 G4 C4:2"
 
 /** Frère Jacques — en entier sur le piano, avec « din, dan, don » (sol grave). */
 private const val FRERE_FULL =
@@ -169,7 +170,7 @@ val XYLOPHONE_SONGS: List<LearnSong> by lazy {
         LearnSong("au_clair", R.string.song_au_clair, AU_CLAIR, 100, 1),
         LearnSong("twinkle", R.string.song_twinkle, TWINKLE, 100, 1),
         LearnSong("mary", R.string.song_mary, MARY, 108, 1),
-        LearnSong("frere", R.string.song_frere, FRERE_SHORT, 100, 2),
+        LearnSong("frere", R.string.song_frere, FRERE_XYLO, 100, 2),
         LearnSong("ode", R.string.song_ode, ODE, 108, 2),
         LearnSong("old_mac", R.string.song_old_mac, OLD_MAC, 112, 2),
         LearnSong("london", R.string.song_london, LONDON, 104, 2),

@@ -63,4 +63,11 @@
     <string name="btn_done">Valider</string>
     <string name="privacy">L’Updater ne contacte que la source choisie, quand vous l’ouvrez. Aucun suivi, aucun compte.</string>
     <string name="percent">%1$d %%</string>
+    <string name="notif_channel_progress">Téléchargement en cours</string>
+    <string name="notif_channel_result">Téléchargement terminé</string>
+    <string name="notif_ready">La mise à jour est prête</string>
+    <string name="notif_ready_body">Touchez pour l’installer.</string>
+    <string name="notif_failed">Téléchargement interrompu</string>
+    <string name="notif_failed_resume">Touchez pour reprendre où il s’est arrêté.</string>
+    <string name="notif_failed_open">Touchez pour savoir pourquoi.</string>
 </resources>
