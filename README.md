@@ -39,6 +39,12 @@ Optional content scripts (PowerShell):
 
 A few animal-cry sounds of the author's personal build are not redistributable and are therefore **not** in this repository — those animals are simply left out of the sound board and the sound quiz; see [`CREDITS.md`](CREDITS.md).
 
+## Updating
+The app itself never goes online. A separate 0.2 MB companion app, **GoodBrainRot Updater** (`updater/`), compares the installed app with the new version, downloads only the parts that changed (usually a few MB instead of the whole APK), rebuilds the APK, checks its hash and signature, and hands it to Android's installer. Profiles and scores are kept. It reads either the latest GitHub release or a PC address you type in.
+
+- `python scripts/publish_pc.py` — build the `light` variant and prepare the files for a local server.
+- `python scripts/publish_release.py` — build and check the `public` variant for a GitHub release (dry run unless `--publish` is given).
+
 ## Licenses & credits
 
 Code: [MIT](LICENSE). Asset licensing is documented in [`CREDITS.md`](CREDITS.md) (tooling, fonts, samples) and [`CREDITS-ASSETS.md`](CREDITS-ASSETS.md) (per-image Wikimedia Commons attribution — author and license for every photo). If you ship an APK built from this repository, keep that attribution visible.

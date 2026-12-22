@@ -1,5 +1,9 @@
 # Nouveautés — GoodBrainRot
 
+## 4.88 — 2026-12-22
+- **GoodBrainRot Updater — des mises à jour de quelques Mo.** Une petite appli à part (0,2 Mo, 5 langues) compare l'appli installée à la nouvelle version et ne télécharge que ce qui a changé, puis reconstruit l'APK, le vérifie et l'installe en gardant profils et scores. Deux sources : GitHub (versions publiées) ou un PC (versions de test). GoodBrainRot reste sans accès à Internet.
+- **APK plus léger** : environ 80 Mo au lieu de 111 grâce au code compacté.
+
 ## 4.87 — 2026-12-21
 - **Turbo Glisse — la plongée est retirée.** Plus de bouton Plonger, de barrières flottantes ni de perles : sur mobile, plonger coupait les dérapages, qui sont le plaisir du jeu. La croix, le bouton Glisser et les bouées bleues et corail ne changent pas. (L'idée est gardée pour une éventuelle prise en charge d'une vraie manette.)
 
