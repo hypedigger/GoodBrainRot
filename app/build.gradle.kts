@@ -21,8 +21,8 @@ android {
         applicationId = "com.goodbrainrot.app"
         minSdk = 29
         targetSdk = 35
-        versionCode = 212
-        versionName = "4.92"
+        versionCode = 213
+        versionName = "4.93"
 
         // Date de build injectee dans l'app (visible dans les Options).
         val buildTime = SimpleDateFormat("dd/MM/yyyy HH:mm").apply {
@@ -96,6 +96,8 @@ android {
     kotlinOptions {
         jvmTarget = "17"
     }
+    // (tests sur le PC : android.util.Log et compagnie ne font rien au lieu de lever une exception)
+    testOptions { unitTests.isReturnDefaultValues = true }
     buildFeatures {
         compose = true
         buildConfig = true

@@ -9,8 +9,8 @@ import kotlin.math.sin
 //
 // Étoiles de mer dorées : par groupes de cinq, en lignes et en arcs le long du chenal. Dans les virages,
 // l'arc passe à l'extérieur (récompense une glissade large et franche) ; dans les lignes droites, elles
-// suivent l'axe ou une diagonale douce. Jamais près des bouées (|écart| ≤ 6,5 m pour une demi-largeur
-// de 10 m) ni au-dessus d'un autre tronçon du chenal.
+// suivent l'axe ou une diagonale douce. Jamais près des rivages (|écart| ≤ 6,5 m pour une demi-largeur
+// toujours profonde de 10 m) ni au-dessus d'un autre tronçon du chenal.
 // Bulles turbo : sur l'axe du chenal, à la sortie des virages (là où un coup d'accélérateur fait plaisir),
 // pour que le pilote automatique les attrape aussi.
 // ===========================================================================

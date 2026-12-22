@@ -19,8 +19,9 @@ import kotlin.math.sin
 // glissade dure, plus le turbo se charge (trois paliers) ; relâcher déclenche le turbo du palier atteint.
 // Mode « glisse seule » (option) : tout appui est une glissade.
 // Manette (défaut) : croix gauche / droite (virage normal, montée en douceur), bouton Glisser tenu = petit saut puis
-// glissade du côté appuyé sur la croix (la croix resserre ou élargit l'arc), lâcher = turbo.
-// Le banc de sable des bords freine, la ligne de bouées renvoie vers le chenal : on n'est jamais bloqué.
+// glissade du côté appuyé sur la croix ; ensuite la croix dose l'arc en continu (voir BoatDrift) ; lâcher = turbo.
+// Le haut-fond des rivages freine et ramène doucement ; le rivage lui-même (la ligne d'eau de BoatTrack) se longe sans
+// casser la glissade ; seul un vrai choc de face l'arrête (le turbo gagné est donné). On n'est jamais bloqué.
 //
 // Tout tourne sur le fil OpenGL (step appelé une fois par image) ; l'écran ne fait qu'écrire [input] et
 // lire quelques champs @Volatile pour l'affichage. Aucune allocation par image.
@@ -32,6 +33,8 @@ internal class BoatWorld {
         const val MAXW = 120
         /** Couleurs des paliers de turbo (0 = pas encore chargé) : blanc, vert citron, or, rose vif. */
         val LEVEL_COL = floatArrayOf(1f, 1f, 1f, 0.55f, 1f, 0.35f, 1f, 0.84f, 0.18f, 1f, 0.36f, 0.80f)
+        /** Au-delà de cet angle d'arrivée (rad, ~32°), toucher un rivage est un vrai choc ; en dessous, on le longe. */
+        private const val HIT_ANGLE = 0.56f
         private const val TWO_PI = (2.0 * PI).toFloat()
         fun wrap(a: Float): Float { var v = a; while (v > PI) v -= TWO_PI; while (v < -PI) v += TWO_PI; return v }
     }
@@ -85,8 +88,10 @@ internal class BoatWorld {
     var prop = 0f; private set
     /** Manette : bouton Glisser déjà « consommé » par un saut (il faut le relâcher pour en refaire un). */
     private var driftArmed = false
-    /** Manette : la croix resserre (< 1) ou élargit (> 1) l'arc de la glissade. */
-    private var driftMod = 1f
+    /** Manette : dosage de l'arc de la glissade par la croix, -1 (extérieur, très large) … +1 (intérieur, serré). */
+    var driftSteer = 0f; private set
+    /** Contact glissant avec un rivage, 0..1 (gerbe le long de la berge). */
+    private var graze = 0f; private var grazeSide = 0f
     /** Manette : consigne de virage avant la courbe de réponse (rampe linéaire). */
     private var steerRaw = 0f
     /** Pilote auto : côté de la croix et bouton Glisser qu'il tient (affichage seulement). */
@@ -104,7 +109,7 @@ internal class BoatWorld {
     @Volatile var lapToken = 0; private set
     @Volatile var lastWasBest = false; private set
     private var cp1 = false; private var cp2 = false; private var prevProg = 0f
-    private var statBumps = 0; private var statSand = 0f; private var statBoosts = 0; private var statDrifts = 0
+    private var statBumps = 0; private var statSand = 0f; private var statBoosts = 0; private var statDrifts = 0; private var statGraze = 0f; private var statLongest = 0f
 
     // --- à ramasser : étoiles de mer dorées (par tour) et bulles turbo ------------
     val pk = BoatPickups
@@ -160,7 +165,7 @@ internal class BoatWorld {
 
     fun reset() {
         respawnStars(); lastStars = 0
-        driftArmed = false; driftMod = 1f
+        driftArmed = false; driftSteer = 0f; graze = 0f; autoPick = 0
         steerRaw = 0f; fovKick = 0f
         for (i in 0 until BoatPickups.BUB_MAX) { bubWait[i] = 0f; bubPopT[i] = -9f }
         idx = 0
@@ -193,9 +198,9 @@ internal class BoatWorld {
         val th = BoatTrack.heading(idx)
 
         val driftOnly = tu.driftOnly
-        // manette : le bouton Glisser seul décide de la glissade, la croix seule de son côté (pilote auto : à l'ancienne)
-        val pad = tu.scheme == BoatTuning.PAD && !tu.autopilot
-        var want = if (tu.autopilot) autopilot(driftOnly) else input
+        // manette : le bouton Glisser seul décide de la glissade, la croix de son côté puis de son arc (le pilote auto s'en sert aussi)
+        val pad = tu.scheme == BoatTuning.PAD
+        var want = if (!tu.autopilot) input else if (pad) autopilotPad(dt) else autopilot(driftOnly)
         // glisse seule : tout appui est une glissade ; sinon le double tape tenu, ou le bouton Glisser de la manette
         val wantDrift = driftOnly || (if (tu.autopilot) autoDrift else inputDrift)
         // (pilote auto : ce qu'il « appuie », pour que la manette à l'écran le montre)
@@ -233,9 +238,8 @@ internal class BoatWorld {
             steerIn += (steerT - steerIn) * min(1f, dt * 9f)
             steerRaw = steerIn
         }
-        // manette, en glissade : même côté sur la croix = arc plus serré, côté opposé = arc plus large
-        val modT = if (pad && driftDir != 0) (if (want == driftDir) 0.68f else if (want == -driftDir) 1.6f else 1f) else 1f
-        driftMod += (modT - driftMod) * min(1f, dt * 7f)
+        // manette, en glissade : la croix dose l'arc (elle répond dès l'image suivante, saut compris)
+        driftSteer = if (pad && driftDir != 0) BoatDrift.ramp(driftSteer, (want * driftDir).toFloat(), dt) else 0f
 
         if (hopU >= 0f) {
             hopU += dt / max(tu.hopT, 0.05f)
@@ -247,11 +251,16 @@ internal class BoatWorld {
         var omega = 0f
         if (driftDir != 0) {
             val r0 = tu.radius
-            val r = max(r0 / (1f + tu.tighten * driftT), r0 * 0.42f) * driftMod
-            omega = -driftDir * max(speed, cruise * 0.6f) / r * (if (air) 0.4f else 1f)
+            val kv = if (pad) BoatDrift.curvature(driftSteer, r0, tu.driftIn, tu.driftOut) else 1f / max(r0 / (1f + tu.tighten * driftT), r0 * 0.42f)
+            omega = -driftDir * max(speed, cruise * 0.6f) * kv * (if (air) 0.4f else 1f)
+            if (pad) {
+                // déjà très en travers du chenal : la rotation se fond dans celle du chenal (la glissade continue)
+                val g = BoatDrift.guard(-driftDir * wrap(sHead - th))
+                if (g > 0f) omega += (BoatTrack.curvature(idx) * speed - omega) * g
+            }
             if (!air) {
                 driftT += dt
-                val c = min(driftT / max(tu.levelT, 0.1f), 3f)
+                val c = min(charge + dt * (if (pad) BoatDrift.chargeRate(driftSteer, tu.levelT) else 1f / max(tu.levelT, 0.1f)), 3f)
                 charge = c
                 val lv = c.toInt()
                 if (lv > level) { level = lv; levelUp(lv) }
@@ -272,20 +281,23 @@ internal class BoatWorld {
         // jamais à contresens : au-delà de ~105° d'écart au chenal, le bateau revient de lui-même
         val off = wrap(sHead - th)
         if (abs(off) > 1.85f) {
-            if (driftDir != 0) { release(false); android.util.Log.i("BoatGl", "drift cut: wrong way") }
+            if (driftDir != 0 && !pad) { release(false); android.util.Log.i("BoatGl", "drift cut: wrong way") }
             omega = if (off > 0f) -2.6f else 2.6f
         }
         sHead += omega * dt
         // virage normal : la coque accroche (presque aucune glisse) ; en glissade ou en « glisse seule » : réglage
         // (fondu en ~0,3 s à la sortie d'une glissade, pour que la trajectoire ne fasse pas de cassure)
-        val tauT = if (!driftOnly && driftDir == 0) 0.04f + 0.08f * tu.slide else 0.04f + 0.5f * tu.slide
+        // (manette : retard plafonné, sinon la trajectoire ne répondrait à la croix qu'une demi-seconde plus tard)
+        val tauT = if (!driftOnly && driftDir == 0) 0.04f + 0.08f * tu.slide else (0.04f + 0.5f * tu.slide).coerceAtMost(if (pad) 0.24f else 9f)
         tauCur = if (driftOnly || tauT > tauCur) tauT else tauCur + (tauT - tauCur) * min(1f, dt * 3.5f)
         val tau = tauCur
         vHead += wrap(sHead - vHead) * (1f - exp(-dt / tau))
 
         // --- vitesse : croisière, sable, turbo
         val lat0 = BoatTrack.lateral(x, z, idx)
-        val sand = smooth(BoatTrack.HALF_W - 0.5f, BoatTrack.HALF_W + BoatTrack.SAND_W, abs(lat0))
+        val sd0 = if (lat0 < 0f) 0 else 1
+        // haut-fond : les derniers mètres d'eau claire avant la berge ; en glissade il freine deux fois moins
+        val sand = smooth(-min(BoatTrack.shelf[sd0][idx], 3.5f) - 1f, -BoatTrack.HULL, abs(lat0) - BoatTrack.edge[sd0][idx]) * (if (pad && driftDir != 0) 0.5f else 1f)
         if (boostLeft > 0f) {
             boostLeft -= dt
             boost = if (boostLeft > 0f) boostAmp * min(1f, boostLeft / boostDur * 2.4f) else 0f
@@ -298,27 +310,9 @@ internal class BoatWorld {
         x += sin(vHead) * speed * dt
         z += cos(vHead) * speed * dt
 
-        // --- ligne de bouées : renvoie vers le chenal
+        // --- rivage : on le longe, on ne le franchit pas
         idx = BoatTrack.nearest(x, z, idx)
-        val lat = BoatTrack.lateral(x, z, idx)
-        val lim = BoatTrack.HALF_W + BoatTrack.SAND_W - 0.7f      // (demi-largeur du bateau)
-        if (abs(lat) > lim) {
-            val sg = if (lat > 0f) 1f else -1f
-            val over = abs(lat) - lim
-            x -= -BoatTrack.tz[idx] * sg * over
-            z -= BoatTrack.tx[idx] * sg * over
-            val des = BoatTrack.heading(idx) + sg * 0.30f      // vers l'intérieur du chenal
-            sHead += wrap(des - sHead) * 0.55f
-            vHead += wrap(des - vHead) * 0.70f
-            if (bumpCd <= 0f) {
-                bumpCd = 0.5f; speed *= 0.8f; statBumps++
-                android.util.Log.i("BoatGl", "buoy bump")
-                if (driftDir != 0) release(false)
-                burst(x, 0.3f, z, 30, 4.5f, 4f, 0)
-                stamp(x, z, 2.2f, 0.9f, 0f)
-                BoatSound.bump()
-            }
-        }
+        shore(dt, pad)
 
         // --- tours
         val prog = idx.toFloat() / n
@@ -334,8 +328,8 @@ internal class BoatWorld {
             lastStarsBest = stars > 0 && stars > bestStars
             if (stars > bestStars) bestStars = stars
             val ctl = when (tu.scheme) { BoatTuning.PAD -> "gamepad"; BoatTuning.DRIFT_ONLY -> "drift-only"; else -> "steer+double-tap" }
-            android.util.Log.i("BoatGl", "lap ${lap + 1}: ${lastLap} s, starfish $stars/${pk.starN}, boosts $statBoosts, buoy hits $statBumps, sand ${statSand} s, preset ${tu.preset}, autopilot ${tu.autopilot}, controls $ctl, drifts $statDrifts")
-            statBumps = 0; statSand = 0f; statBoosts = 0; statDrifts = 0
+            android.util.Log.i("BoatGl", "lap ${lap + 1}: ${lastLap} s, starfish $stars/${pk.starN}, boosts $statBoosts, shore bumps $statBumps, graze ${statGraze} s, shallows ${statSand} s, longest drift ${statLongest} s, preset ${tu.preset}, autopilot ${tu.autopilot}, controls $ctl, drifts $statDrifts")
+            statBumps = 0; statSand = 0f; statBoosts = 0; statDrifts = 0; statGraze = 0f; statLongest = 0f
             respawnStars()
             lap++; lapTime = 0f; cp1 = false; cp2 = false; lapToken++
             BoatSound.lap(lastWasBest)
@@ -347,8 +341,8 @@ internal class BoatWorld {
 
         // --- pose : travers, tangage, roulis, portée par la houle
         // (virage normal : le nez rentre à peine dans le virage, ~4°)
-        // (manette : arc resserré = bateau plus en travers ; le nez rentre un peu plus franchement en virage normal)
-        val slewT = -driftDir * (tu.slewDeg * PI.toFloat() / 180f) * (1f + 0.25f * min(1f, driftT * tu.tighten)) * (1.6f - 0.6f * driftMod).coerceIn(0.75f, 1.25f) -
+        // (manette : la croix se lit sur la coque, plus en travers quand on resserre ; le nez rentre un peu plus franchement en virage normal)
+        val slewT = -driftDir * (tu.slewDeg * PI.toFloat() / 180f) * (if (pad) BoatDrift.slewK(driftSteer) else 1f + 0.25f * min(1f, driftT * tu.tighten)) -
             steerIn * (if (pad) 0.10f else 0.07f)
         slewV += ((slewT - slew) * 120f - slewV * 14f) * dt
         slew += slewV * dt
@@ -360,7 +354,7 @@ internal class BoatWorld {
         var pT = atan(gx * fx + gz * fz) * 0.85f + 0.03f + 0.06f * sp + boost * 0.22f
         if (air) pT += 0.20f * cos(hopU * PI.toFloat())
         // gîte : forte en glissade, plus douce en virage normal (un peu plus marquée à la manette : on sent le virage)
-        val rT = -atan(gx * rx + gz * rz) * 0.85f + driftDir * 0.26f * (if (air) 0.5f else 1f) + steerIn * (if (pad) 0.21f else 0.15f) * min(1f, sp)
+        val rT = -atan(gx * rx + gz * rz) * 0.85f + driftDir * (0.26f + 0.08f * driftSteer) * (if (air) 0.5f else 1f) + steerIn * (if (pad) 0.21f else 0.15f) * min(1f, sp)
         val kk = min(1f, dt * 8f)
         pitch += (pT - pitch) * kk; roll += (rT - roll) * kk
         y = wy * 0.9f + 0.06f * sp + hopY
@@ -370,6 +364,51 @@ internal class BoatWorld {
         effects(dt, fx, fz, rx, rz, sp, air)
         camera(dt, pad)
         BoatSound.update(sp, if (driftDir != 0 && !air) 1f else 0.3f * abs(steerIn), boost)
+    }
+
+    // ------------------------------------------------------------------ rivages
+    /**
+     * Contact avec les bords, à la ligne d'eau dessinée. Sur le haut-fond, un cap qui sort est doucement redressé. Au
+     * rivage : de biais, le bateau file le long de la berge (la glissade et sa charge continuent) ; de face, vrai choc :
+     * il rebondit vers le chenal, la glissade s'arrête mais donne le turbo déjà gagné.
+     */
+    private fun shore(dt: Float, pad: Boolean) {
+        val lat = BoatTrack.lateral(x, z, idx)
+        val sd = if (lat < 0f) 0 else 1; val sg = if (lat < 0f) -1f else 1f
+        val e = abs(lat) - BoatTrack.edge[sd][idx] + BoatTrack.HULL
+        graze = max(0f, graze - dt * 4f)
+        val th = BoatTrack.heading(idx)
+        // angle vers l'extérieur de la trajectoire et de la barre (le cap diminue vers la droite)
+        val outV = -sg * wrap(vHead - th); val outS = -sg * wrap(sHead - th)
+        if (e <= 0f) {
+            val near = smooth(-min(BoatTrack.shelf[sd][idx], 3.5f), 0f, e)
+            if (near > 0f && outV > 0f) {
+                val k = 1f - exp(-dt * 1.6f * near)
+                vHead += sg * outV * k
+                if (outS > 0f) sHead += sg * outS * k
+            }
+            return
+        }
+        x += BoatTrack.tz[idx] * sg * e
+        z -= BoatTrack.tx[idx] * sg * e
+        if (outV > HIT_ANGLE && bumpCd <= 0f) {
+            val des = th + sg * 0.30f      // vers l'intérieur du chenal
+            sHead += wrap(des - sHead) * 0.55f
+            vHead += wrap(des - vHead) * 0.70f
+            bumpCd = 0.5f; speed *= 0.8f; statBumps++
+            android.util.Log.i("BoatGl", "shore bump (${(outV * 57.3f).toInt()} deg)")
+            if (driftDir != 0) { release(pad); regrip = 0.30f }
+            burst(x, 0.3f, z, 30, 4.5f, 4f, 0)
+            stamp(x, z, 2.2f, 0.9f, 0f)
+            BoatSound.bump()
+        } else {
+            // on longe : trajectoire ramenée à la tangente (un peu vers l'intérieur), légère perte de vitesse
+            val k = 1f - exp(-dt * 16f)
+            if (outV > -0.05f) vHead += sg * (outV + 0.05f) * k
+            if (outS > 0f) sHead += sg * outS * k
+            speed -= speed * min(1f, dt * 0.35f)
+            graze = 1f; grazeSide = sg; statGraze += dt
+        }
     }
 
     // ------------------------------------------------------------------ ramassages
@@ -440,8 +479,21 @@ internal class BoatWorld {
         return best
     }
 
+    /** Étoile de mer la plus proche devant, assez dans l'axe pour aller la cueillir sans forcer, sinon -1 (pilote automatique). */
+    private fun starAhead(): Int {
+        var best = -1; var bd = 26f * 26f
+        val fx = sin(vHead); val fz = cos(vHead)
+        for (i in 0 until pk.starN) {
+            if (!starOn[i]) continue
+            val dx = pk.sx[i] - x; val dz = pk.sz[i] - z
+            val d2 = dx * dx + dz * dz; val f = dx * fx + dz * fz
+            if (d2 < bd && f > 6f && abs(dx * fz - dz * fx) < f * 0.42f) { bd = d2; best = i }
+        }
+        return best
+    }
+
     private fun startDrift(dir: Int, withHop: Boolean) {
-        driftDir = dir; driftT = 0f; level = 0; charge = 0f; statDrifts++; driftMod = 1f
+        driftDir = dir; driftT = 0f; level = 0; charge = 0f; statDrifts++; driftSteer = 0f
         android.util.Log.i("BoatGl", "drift start ${if (dir < 0) "left" else "right"}")
         if (withHop) hop()
     }
@@ -484,6 +536,7 @@ internal class BoatWorld {
             BoatSound.boost(level); statBoosts++
             android.util.Log.i("BoatGl", "drift release: turbo level $level")
         }
+        if (driftT > statLongest) statLongest = driftT
         driftDir = 0; driftT = 0f; level = 0; charge = 0f; regrip = 0.07f
     }
 
@@ -505,11 +558,60 @@ internal class BoatWorld {
         return if (abs(err) > 0.05f) (if (err > 0f) -1 else 1) else 0
     }
 
+    private var autoPick = 0; private var autoHold = 0f
+
+    /** Virage restant : changement de cap du chenal entre [a] et [b] mètres devant (rad, positif = à gauche). */
+    private fun turnAhead(a: Float, b: Float): Float {
+        val n = BoatTrack.n
+        return wrap(BoatTrack.heading((idx + (b / BoatTrack.STEP).toInt()) % n) - BoatTrack.heading((idx + (a / BoatTrack.STEP).toInt()) % n))
+    }
+
+    /**
+     * Pilote automatique à la manette : il conduit comme un joueur. Il glisse dans tout virage qui en vaut la peine, y compris
+     * les grandes courbes, garde UNE glissade d'un bout à l'autre en dosant l'arc avec la croix, et lâche à la sortie.
+     */
+    private fun autopilotPad(dt: Float): Int {
+        val n = BoatTrack.n
+        val la = (idx + ((8f + speed * 0.50f) / BoatTrack.STEP).toInt()) % n
+        // il vise l'axe ; en glissade, un peu à l'intérieur du virage (la corde)
+        val line = driftDir * 4.5f * min(1f, driftT * 0.8f)
+        var gx = BoatTrack.px[la] - BoatTrack.tz[la] * line - x; var gz = BoatTrack.pz[la] + BoatTrack.tx[la] * line - z
+        var err = wrap(atan2(gx, gz) - vHead)
+        val b = bubbleAhead()
+        if (b >= 0) {
+            val eb = wrap(atan2(pk.bx[b] - x, pk.bz[b] - z) - vHead)
+            if (abs(eb) < 0.6f) { err = eb; gx = pk.bx[b] - x; gz = pk.bz[b] - z }
+        } else {
+            val s = starAhead()
+            if (s >= 0) { gx = pk.sx[s] - x; gz = pk.sz[s] - z; err = wrap(atan2(gx, gz) - vHead) }
+        }
+        if (driftDir == 0) {
+            autoPick = 0
+            val t = turnAhead(4f, 42f)
+            // (le virage commence vraiment : on part en glissade à l'entrée, pas au milieu de la ligne droite)
+            if (regrip <= 0f && hopU < 0f && abs(t) > 0.42f && turnAhead(0f, 14f) * t > 0f && abs(turnAhead(0f, 14f)) > 0.06f) { autoDrift = true; return if (t > 0f) -1 else 1 }
+            autoDrift = false
+            return if (abs(err) > 0.05f) (if (err > 0f) -1 else 1) else 0
+        }
+        // courbure souhaitée, comptée positive vers l'intérieur de la glissade, en part de l'arc neutre
+        val want = 2f * sin(err) / max(kotlin.math.sqrt(gx * gx + gz * gz), 4f) * -driftDir * tu.radius
+        autoHold -= dt
+        if (autoHold <= 0f) {
+            val p = if (want > 1.22f) 1 else if (want < 0.72f) -1 else 0
+            if (p != autoPick) { autoPick = p; autoHold = 0.12f }
+        }
+        // sortie : plus rien à tourner de ce côté (ou le chenal repart franchement de l'autre)
+        val left = turnAhead(0f, 34f) * -driftDir
+        if ((left < 0.16f && want < 0.35f) || left < -0.30f) autoDrift = false
+        return autoPick * driftDir
+    }
+
     // ------------------------------------------------------------------ caméra de poursuite
     private fun camera(dt: Float, pad: Boolean) {
         if (!camInit) { camHead = vHead; camSide = 0f; camInit = true }
         camHead += wrap(vHead - camHead) * (1f - exp(-dt * 4.2f))
-        camSide += (driftDir + (if (pad) 0.5f else 0.35f) * steerIn - camSide) * min(1f, dt * 3.5f)
+        // (en glissade, la caméra s'ouvre un peu plus vers l'intérieur quand on resserre, revient quand on élargit)
+        camSide += (driftDir * (1f + 0.30f * driftSteer) + (if (pad) 0.5f else 0.35f) * steerIn - camSide) * min(1f, dt * 3.5f)
         val fx = sin(camHead); val fz = cos(camHead); val rx = -fz; val rz = fx
         val dist = 8.4f + boost * 2.4f
         val cx = x - fx * dist - rx * camSide * 1.1f
@@ -594,16 +696,18 @@ internal class BoatWorld {
         // glissade : grande gerbe du côté extérieur, à la couleur du palier
         if (driftDir != 0 && !air) {
             val ox = -driftDir * rx; val oz = -driftDir * rz
-            driftAcc += dt * (640f + 140f * level)
+            // (la gerbe grossit quand on resserre, s'affine quand on élargit)
+            val hard = 1f + 0.45f * driftSteer
+            driftAcc += dt * (640f + 140f * level) * hard
             while (driftAcc >= 1f) {
                 driftAcc -= 1f
                 val back = 0.2f + 1.3f * rf()
                 emit(x - fx * back + ox * 0.6f, 0.12f + wyAt(x, z), z - fz * back + oz * 0.6f,
-                    vx * 0.35f + ox * (3.5f + 5f * rf()), 2.6f + 4.4f * rf(), vz * 0.35f + oz * (3.5f + 5f * rf()),
+                    vx * 0.35f + ox * (3.5f + 5f * rf()) * hard, (2.6f + 4.4f * rf()) * hard, vz * 0.35f + oz * (3.5f + 5f * rf()) * hard,
                     0.5f + 0.45f * rf(), 0.025f + 0.05f * rf(), level, if (level > 0 && rnd.nextInt(4) == 0) 1f else 0f)
             }
             // voile d'embruns : des bouffées douces et nombreuses, qui se recouvrent, à la couleur du palier
-            puffD += dt * (150f + 40f * level)
+            puffD += dt * (150f + 40f * level) * hard
             while (puffD >= 1f) {
                 puffD -= 1f
                 val back = -0.2f + 1.7f * rf()
@@ -611,7 +715,19 @@ internal class BoatWorld {
                     vx * 0.45f + ox * (2.2f + 3.4f * rf()), 0.7f + 1.5f * rf(), vz * 0.45f + oz * (2.2f + 3.4f * rf()),
                     0.45f + 0.40f * rf(), 0.28f + 0.26f * rf(), level, 2f)
             }
-            stamp(x - fx * 0.9f + ox * 1.5f, z - fz * 0.9f + oz * 1.5f, 1.1f, 4.2f * dt, 0f)
+            stamp(x - fx * 0.9f + ox * 1.5f, z - fz * 0.9f + oz * 1.5f, 1.1f * hard, 4.2f * dt, 0f)
+        }
+        // le long d'une berge : petite gerbe côté rivage
+        if (graze > 0.5f && !air && sp > 0.3f) {
+            steerAcc += dt * 120f
+            while (steerAcc >= 1f) {
+                steerAcc -= 1f
+                // (la droite du chenal, pas celle de la coque, qui est de travers)
+                val bx = -BoatTrack.tz[idx] * grazeSide; val bz = BoatTrack.tx[idx] * grazeSide; val back = (rf() - 0.6f) * 2f
+                emit(x + bx * 1.1f - sin(vHead) * back, 0.15f + wyAt(x, z), z + bz * 1.1f - cos(vHead) * back,
+                    vx * 0.5f - bx * (0.8f + 1.6f * rf()), 1.8f + 2.4f * rf(), vz * 0.5f - bz * (0.8f + 1.6f * rf()),
+                    0.35f + 0.25f * rf(), 0.024f + 0.04f * rf(), 0, 0f)
+            }
         }
         // virage normal : petite gerbe et liseré d'écume du côté extérieur (le sillage courbe fait le reste)
         val st = abs(steerIn)

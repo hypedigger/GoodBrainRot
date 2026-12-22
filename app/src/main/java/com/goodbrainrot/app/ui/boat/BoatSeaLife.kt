@@ -119,12 +119,12 @@ internal object BoatSeaLife {
         val schools = 14
         for (s in 0 until schools) {
             val i = ((s + 0.35f) * n / schools).toInt()
-            // un banc sur deux sous le chenal (on passe au-dessus), les autres dans le lagon, juste derrière les bouées
+            // un banc sur deux sous le chenal (on passe au-dessus), les autres près d'une rive, là où l'eau s'éclaircit
             val inChannel = s % 2 == 0
             val side = if (s % 4 < 2) 1f else -1f
             var rad: Float; var y: Float
             if (inChannel) { at(i, side * 1.5f * rnd.nextFloat(), c); rad = 3.2f + 1.2f * rnd.nextFloat(); y = -1.1f }
-            else { at(i, side * (25f + 3f * rnd.nextFloat()), c); rad = 3.4f + 1.4f * rnd.nextFloat(); y = -0.95f }
+            else { at(i, side * (6f + 1.5f * rnd.nextFloat()), c); rad = 2.8f + 0.8f * rnd.nextFloat(); y = -0.95f }
             if (!fits(c[0], c[1], rad, 1.9f, y, 0.35f)) { rad *= 0.7f; if (!fits(c[0], c[1], rad, 1.6f, y, 0.35f)) continue }
             schoolsOk++
             val livery = s % 3

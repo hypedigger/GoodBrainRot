@@ -78,15 +78,15 @@ void main() {
   body = mix(body, vec3(0.12, 0.82, 0.80), smoothstep(0.40, 0.95, t));
   // caustiques : deux trames fines qui glissent l'une sur l'autre, on ne garde que leurs croisements
   float ca = min(d2.a, d3.a * 1.3 + 0.12); ca = ca * ca * 2.4;
-  // le fond : sable clair, rochers sombres, et des massifs de corail dans le lagon (hors du chenal)
+  // le fond : sable clair, rochers sombres, roche nue au pied des rivages rocheux, massifs de corail sur les récifs et dans le lagon
   vec2 sq = p + N.xz * 0.9;
   float nr = texture2D(uDetail, sq * 0.041 + vec2(0.37, 0.11)).b;
   float nc = texture2D(uDetail, sq * 0.13 + vec2(0.71, 0.53)).b;
   vec3 sand = vec3(0.98, 0.92, 0.72) * (0.92 + 0.16 * nc);
   float rock = smoothstep(0.63, 0.70, nr) * (1.0 - smoothstep(-0.6, -0.2, h));
   sand = mix(sand, vec3(0.42, 0.50, 0.46) * (0.75 + 0.5 * nc), rock * 0.85);
-  float lagoon = smoothstep(0.80, 0.97, gm.g) * smoothstep(-3.2, -1.3, h) * (1.0 - smoothstep(-0.9, -0.5, h));
-  float coral = smoothstep(0.52, 0.60, nc) * lagoon;
+  sand = mix(sand, vec3(0.50, 0.55, 0.56) * (0.70 + 0.55 * nc), gm.g * 0.75);
+  float coral = smoothstep(0.60 - 0.16 * gm.a, 0.66 - 0.14 * gm.a, nc) * smoothstep(0.15, 0.6, gm.a) * smoothstep(-3.4, -1.4, h);
   vec3 cc = mix(vec3(1.0, 0.40, 0.55), vec3(1.0, 0.66, 0.22), smoothstep(0.38, 0.55, nr));
   cc = mix(cc, vec3(0.66, 0.42, 1.0), smoothstep(0.58, 0.72, nr));
   sand = mix(sand, cc * (0.80 + 0.50 * smoothstep(0.60, 0.80, nc)), coral);
@@ -156,16 +156,17 @@ void main() {
     // ------------------------------------------------------------------ objets éclairés (bateau, îles, décor)
     fun litVs(): String = """
 uniform mat4 uVP; uniform mat4 uModel; uniform float uTime;
-attribute vec3 aPos; attribute vec3 aNrm; attribute vec3 aCol; attribute vec3 aAnc;
+attribute vec3 aPos; attribute vec4 aNrm; attribute vec3 aCol; attribute vec2 aAnc;      // aNrm.w : comportement / 127
 varying vec3 vCol; varying vec3 vNrm; varying vec3 vW;
 ${BoatWaves.glsl()}
 void main() {
   vec4 w = uModel * vec4(aPos, 1.0);
-  vNrm = (uModel * vec4(aNrm, 0.0)).xyz;
-  if (aAnc.z > 0.5 && aAnc.z < 1.5) {
-    vec3 n; vec3 d = gbrWave(aAnc.xy, 1.0, n);
+  vNrm = (uModel * vec4(aNrm.xyz, 0.0)).xyz;
+  float kind = aNrm.w * 127.0;
+  if (kind > 0.5 && kind < 1.5) {
+    vec3 n; vec3 d = gbrWave(aAnc, 1.0, n);
     w.y += d.y; w.xz += d.xz * 0.6;
-  } else if (aAnc.z > 1.5) {
+  } else if (kind > 1.5) {
     float k = max(aPos.y, 0.0) * 0.016;
     w.x += sin(uTime * 1.4 + aAnc.x * 0.37) * k; w.z += cos(uTime * 1.1 + aAnc.y * 0.41) * k;
   }

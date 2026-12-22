@@ -57,6 +57,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
@@ -462,7 +463,7 @@ private fun StarPill(text: String, desc: String) {
 }
 
 /**
- * Mini-carte : le chenal vu de dessus (tracé précalculé une fois par taille), le départ, les étoiles de mer encore
+ * Mini-carte : le chenal vu de dessus (tracé précalculé une fois par taille), les terres qui le bordent, le départ, les étoiles de mer encore
  * sur l'eau, les bulles turbo et le bateau (flèche orientée). Redessinée à chaque image sans allocation.
  * Tournée d'un demi-tour pour que le bateau parte vers le haut.
  */
@@ -494,7 +495,19 @@ private fun MiniMap(world: BoatWorld, pulse: MutableFloatState, modifier: Modifi
                 val sx0 = mx(BoatTrack.px[0]); val sy0 = my(BoatTrack.pz[0])
                 val gx = BoatTrack.tz[0] * 5.dp.toPx(); val gy = -BoatTrack.tx[0] * 5.dp.toPx()
                 val pk = BoatPickups
+                // les terres et les hauts-fonds, en tout petit : une image de 144 × 144 calculée une fois d'après la carte du relief
+                val ln = 144
+                val px = IntArray(ln * ln)
+                for (j in 0 until ln) for (q in 0 until ln) {
+                    val wx = maxX - ((q + 0.5f) / ln * size.width - ox) / k; val wz = maxZ - ((j + 0.5f) / ln * size.height - oy) / k
+                    val h = BoatTrack.groundAt(wx, wz)
+                    px[j * ln + q] = if (h > 0.95f) 0xCC74B878.toInt() else if (h > 0f) 0xCCEFDDA8.toInt()
+                        else if (h > -0.8f && BoatTrack.edgeAt(wx, wz) < 9f) 0x6648D6CB else 0
+                }
+                val land = android.graphics.Bitmap.createBitmap(px, ln, ln, android.graphics.Bitmap.Config.ARGB_8888).asImageBitmap()
+                val landSize = androidx.compose.ui.unit.IntSize(size.width.toInt(), size.height.toInt())
                 onDrawBehind {
+                    drawImage(land, dstSize = landSize)
                     pulse.floatValue      // (relit à chaque image)
                     drawPath(track, Color(0x40FFFFFF), style = Stroke(chan, cap = StrokeCap.Round, join = StrokeJoin.Round))
                     drawPath(track, Color(0xE6FFFFFF), style = Stroke(line, cap = StrokeCap.Round, join = StrokeJoin.Round))
