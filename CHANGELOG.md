@@ -1,5 +1,8 @@
 # Nouveautés — GoodBrainRot
 
+## 4.95 — 2026-12-22
+- **75 nouvelles photos** (74 animaux et l'avion) : fini les mosaïques de petites images et les photos trompeuses. La mouche ne ressemble plus à une abeille, l'abeille a ses rayures, le canard est un colvert. Un seul animal par photo, bien visible et bien cadré. L'appli y gagne aussi presque 3 Mo.
+
 ## 4.94 — 2026-12-22
 - **Un âge par enfant** : 3-4 ans, 5-6 ans ou 7 ans et plus, choisi avec un gâteau d'anniversaire à la création du profil, ou plus tard dans la page Parents (appui de 3 secondes). Il règle le nombre de réponses et les mots des quiz, jusqu'où on compte, la difficulté proposée dans Vroum et la durée des petits jeux.
 - **Les activités pas encore adaptées sont masquées** : Crimson Sky avant 7 ans, les drapeaux et les morceaux difficiles pour les 3-4 ans. Sur l'île, le lieu reste dans le décor, simplement sans jeu. Un parent peut réafficher chaque activité.
