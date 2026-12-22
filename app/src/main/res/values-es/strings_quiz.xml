@@ -22,4 +22,36 @@
     <string name="count_how_many_apples">¿Cuántas manzanas?</string>
     <string name="count_the_apples">Cuenta las manzanas</string>
     <string name="replay_sound">Escuchar otra vez</string>
+
+    <!-- Question écrite à côté du haut-parleur (affichée, jamais dite) -->
+    <string name="quiz_find_letter">Busca la letra %1$s</string>
+    <string name="quiz_find_number">Busca el número %1$s</string>
+    <string name="quiz_whose_sound">¿Quién hace este sonido?</string>
+    <string name="quiz_which_instrument">¿Qué instrumento suena?</string>
+    <string-array name="quiz_number_words">
+        <item>cero</item>
+        <item>uno</item>
+        <item>dos</item>
+        <item>tres</item>
+        <item>cuatro</item>
+        <item>cinco</item>
+        <item>seis</item>
+        <item>siete</item>
+        <item>ocho</item>
+        <item>nueve</item>
+        <item>diez</item>
+    </string-array>
+
+    <!-- Fin de série (affiché, jamais dit) -->
+    <string name="quiz_end_three_stars">¡Fantástico!</string>
+    <string name="quiz_end_two_stars">¡Bien hecho!</string>
+    <string name="quiz_end_one_star">¡Buen intento!</string>
+    <string name="quiz_end_first_try">%1$d / %2$d a la primera</string>
+    <string name="quiz_end_tap_to_hear">Toca una imagen para escucharla</string>
+
+    <!-- « Maman et bébé » : petits ajoutés (dits dans find_mama_named) -->
+    <string name="baby_pig">cerdito</string>
+    <string name="baby_goat">cabrito</string>
+    <string name="baby_bear">osezno</string>
+    <string name="baby_elephant">elefantito</string>
 </resources>

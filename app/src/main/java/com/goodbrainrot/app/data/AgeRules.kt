@@ -36,6 +36,7 @@ object AgeRules {
      * [windows] : quiz dont le contenu démarre réduit (les autres montrent tout).
      * [hidden] : activités masquées (routes, ou [HARD_SONGS]), qu'un parent peut réafficher.
      * [vroumDifficulty] : 0 facile, 1 moyen, 2 difficile. [arcadeSeconds] : durée d'une partie (Bulles, Pluie d'étoiles).
+     * [stars] : part de bonnes réponses du premier coup pour deux, puis trois étoiles (voir [QuizRules.starTargets]).
      */
     class Rules(
         val answers: List<Pair<Int, Int>>,
@@ -43,7 +44,8 @@ object AgeRules {
         val windows: Map<QuizType, Window>,
         val hidden: List<String>,
         val vroumDifficulty: Int,
-        val arcadeSeconds: Int
+        val arcadeSeconds: Int,
+        val stars: Pair<Float, Float> = 0.5f to 0.8f
     )
 
     private const val MAX = Int.MAX_VALUE
@@ -77,7 +79,8 @@ object AgeRules {
             ),
             hidden = listOf(Routes.SHMUP, Routes.QUIZ_FLAG, HARD_SONGS),
             vroumDifficulty = 0,
-            arcadeSeconds = 60                       // deux fois plus long : les étoiles accélèrent deux fois moins vite
+            arcadeSeconds = 60,                      // deux fois plus long : les étoiles accélèrent deux fois moins vite
+            stars = 0.5f to 0.7f                     // plus doux : trois étoiles dès 7 sur 10
         ),
         AgeBand.AGE_5_6 to Rules(
             answers = LEGACY.answers,
@@ -93,7 +96,8 @@ object AgeRules {
             windows = images(Window(16, 3)) + (QuizType.FLAG to Window(32, 3)),
             hidden = emptyList(),
             vroumDifficulty = 1,
-            arcadeSeconds = 30
+            arcadeSeconds = 30,
+            stars = 0.6f to 0.9f
         )
     )
 

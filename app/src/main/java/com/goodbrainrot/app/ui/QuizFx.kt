@@ -117,7 +117,7 @@ private fun shapePath(kind: ShapeKind, c: Offset, w: Float): Path = when (kind) 
 }
 
 /** Petite étincelle à quatre branches. */
-private fun DrawScope.drawSparkle(center: Offset, r: Float, color: Color) {
+internal fun DrawScope.drawSparkle(center: Offset, r: Float, color: Color) {
     if (r <= 0.5f) return
     val p = Path()
     for (k in 0 until 8) {
@@ -267,7 +267,7 @@ private fun StickerToy(
 
 /** Forme du quiz : autocollant irisé (toutes les formes ont le même remplissage : on les reconnaît à leur forme). */
 @Composable
-fun ShapeToy(kind: ShapeKind, color: Color, pressed: Boolean, poke: Int, modifier: Modifier = Modifier) {
+fun ShapeToy(kind: ShapeKind, pressed: Boolean, poke: Int, modifier: Modifier = Modifier) {
     StickerToy(pressed, poke, kind.ordinal, Color.White, modifier) { c, w ->
         val path = shapePath(kind, c, w * 0.93f)
         val b = path.getBounds()
@@ -364,7 +364,7 @@ private class Confetto(
 
 private val ConfettiColors = ShapeCandy + Color.White
 
-private fun goldStar(c: Offset, r: Float): Path = roundedPolygon(ring(c, 10) { k -> if (k % 2 == 0) r else r * 0.48f }) { k ->
+internal fun goldStar(c: Offset, r: Float): Path = roundedPolygon(ring(c, 10) { k -> if (k % 2 == 0) r else r * 0.48f }) { k ->
     if (k % 2 == 0) r * 0.14f else r * 0.06f
 }
 
@@ -481,6 +481,79 @@ fun CorrectCelebration(trigger: Int, tile: Rect, scoreAt: Offset, modifier: Modi
                     if (h < 1f) drawCircle(gold.copy(alpha = 0.8f * (1f - h)), radius = u * (0.06f + 0.16f * h), center = target, style = Stroke(width = u * 0.025f * (1f - h) + 1f))
                 }
             }
+        }
+    }
+}
+
+/** Forme simple en aplat (étoiles des écrans de fin de l'arcade et des leçons). */
+@Composable
+fun ShapeView(kind: ShapeKind, color: Color, backgroundColor: Color, modifier: Modifier = Modifier) {
+    Canvas(modifier = modifier) {
+        val w = size.minDimension
+        val c = center
+        when (kind) {
+            ShapeKind.CIRCLE -> drawCircle(color, w * 0.42f, c)
+            ShapeKind.SQUARE -> drawRect(
+                color,
+                topLeft = Offset(c.x - w * 0.38f, c.y - w * 0.38f),
+                size = Size(w * 0.76f, w * 0.76f)
+            )
+            ShapeKind.TRIANGLE -> {
+                val path = Path().apply {
+                    moveTo(c.x, c.y - w * 0.42f)
+                    lineTo(c.x - w * 0.44f, c.y + w * 0.34f)
+                    lineTo(c.x + w * 0.44f, c.y + w * 0.34f)
+                    close()
+                }
+                drawPath(path, color)
+            }
+            ShapeKind.STAR -> {
+                val path = Path()
+                for (k in 0 until 10) {
+                    val r = if (k % 2 == 0) w * 0.45f else w * 0.19f
+                    val angle = -Math.PI / 2 + k * Math.PI / 5
+                    val x = c.x + (r * cos(angle)).toFloat()
+                    val y = c.y + (r * sin(angle)).toFloat()
+                    if (k == 0) path.moveTo(x, y) else path.lineTo(x, y)
+                }
+                path.close()
+                drawPath(path, color)
+            }
+            ShapeKind.HEART -> {
+                val s = w * 0.85f
+                val path = Path().apply {
+                    moveTo(c.x, c.y + s * 0.36f)
+                    cubicTo(c.x - s * 0.62f, c.y - s * 0.08f, c.x - s * 0.32f, c.y - s * 0.55f, c.x, c.y - s * 0.18f)
+                    cubicTo(c.x + s * 0.32f, c.y - s * 0.55f, c.x + s * 0.62f, c.y - s * 0.08f, c.x, c.y + s * 0.36f)
+                    close()
+                }
+                drawPath(path, color)
+            }
+            ShapeKind.MOON -> {
+                drawCircle(color, w * 0.42f, c)
+                drawCircle(backgroundColor, w * 0.36f, Offset(c.x + w * 0.2f, c.y - w * 0.12f))
+            }
+            ShapeKind.RECTANGLE -> drawRect(
+                color,
+                topLeft = Offset(c.x - w * 0.44f, c.y - w * 0.27f),
+                size = Size(w * 0.88f, w * 0.54f)
+            )
+            ShapeKind.HEXAGON -> {
+                val path = Path()
+                for (k in 0 until 6) {
+                    val angle = -Math.PI / 2 + k * Math.PI / 3
+                    val x = c.x + (w * 0.43f * cos(angle)).toFloat()
+                    val y = c.y + (w * 0.43f * sin(angle)).toFloat()
+                    if (k == 0) path.moveTo(x, y) else path.lineTo(x, y)
+                }
+                path.close()
+                drawPath(path, color)
+            }
+            ShapeKind.OVAL -> drawOval(
+                color,
+                topLeft = Offset(c.x - w * 0.44f, c.y - w * 0.27f),
+                size = Size(w * 0.88f, w * 0.54f)
+            )
         }
     }
 }

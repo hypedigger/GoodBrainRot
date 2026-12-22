@@ -8,8 +8,7 @@ acclamations de la course). Ce script les retrouve dans les ressources (res/valu
 catalogues JSON (assets/content/*.json) et dans les listes Kotlin, exactement tels que l'appli les passe à
 `Tts.speak`, et écrit `scripts/voice_utterances.json`, lu ensuite par `make_voice_clips.py`.
 
-Chaque entrée : langue, voix (« soft » pour toute l'appli ; pour les acclamations de la course, « arcade »,
-ou « gospel » en anglais),
+Chaque entrée : langue, voix (« soft » pour toute l'appli ; pour les acclamations de la course, « arcade »),
 type (name, prompt, letter, digit, cheer), le texte exact (`text`), ce qu'on fait lire au moteur vocal (`say` :
 un chiffre « 7 » se lit « sept », une lettre « B » se lit « bé »). Le nom du fichier son se déduit du texte
 (`key_of`), il n'est donc pas écrit dans la liste.
@@ -38,7 +37,7 @@ SRC = ROOT / "app" / "src" / "main" / "java" / "com" / "goodbrainrot" / "app"
 OUT = ROOT / "scripts" / "voice_utterances.json"
 
 LANGS = ["en", "fr", "it", "es", "ru"]
-CHEER_VOICE = {"en": "gospel"}                 # acclamations de la course : pasteur gospel en anglais, annonceur d'arcade ailleurs
+CHEER_VOICE = {}                               # acclamations de la course : présentateur calme (« arcade ») partout, accent natif (4.58)
 SPACES = "\t\n\r \u00a0\u2009\u202f"          # mêmes caractères que Tts.normalize côté appli
 
 
@@ -154,11 +153,11 @@ def alphabets():
 # ----------------------------------------------------------------------------------------------------------
 
 DIGITS = {
-    "en": ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine"],
-    "fr": ["zéro", "un", "deux", "trois", "quatre", "cinq", "six", "sept", "huit", "neuf"],
-    "it": ["zero", "uno", "due", "tre", "quattro", "cinque", "sei", "sette", "otto", "nove"],
-    "es": ["cero", "uno", "dos", "tres", "cuatro", "cinco", "seis", "siete", "ocho", "nueve"],
-    "ru": ["ноль", "один", "два", "три", "четыре", "пять", "шесть", "семь", "восемь", "девять"],
+    "en": ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten"],
+    "fr": ["zéro", "un", "deux", "trois", "quatre", "cinq", "six", "sept", "huit", "neuf", "dix"],
+    "it": ["zero", "uno", "due", "tre", "quattro", "cinque", "sei", "sette", "otto", "nove", "dieci"],
+    "es": ["cero", "uno", "dos", "tres", "cuatro", "cinco", "seis", "siete", "ocho", "nueve", "diez"],
+    "ru": ["ноль", "один", "два", "три", "четыре", "пять", "шесть", "семь", "восемь", "девять", "десять"],
 }
 
 # Nom de chaque lettre, écrit comme il se prononce dans la langue (un « B. » isolé est trop ambigu pour le moteur).
@@ -209,7 +208,7 @@ def with_stop(text):
 
 def build():
     strings = load_strings()
-    quiz = SRC / "ui" / "QuizScreen.kt"
+    quiz = SRC / "ui" / "QuizModel.kt"
     extras = SRC / "ui" / "QuizExtras.kt"
     name_res = []
     name_res += res_names(kotlin_block(SRC / "data" / "Animals.kt", "val ALL"), "animal_")        # imagier + quiz animaux
@@ -217,11 +216,12 @@ def build():
     name_res += res_names(kotlin_block(quiz, "val QUIZ_COLOR_ITEMS"), "color_")
     name_res += res_names(kotlin_block(quiz, "val QUIZ_SHAPE_ITEMS"), "shape_")
     name_res += res_names(kotlin_block(extras, "val JOBS"), "job_")
+    name_res += res_names(kotlin_block(extras, "val EAR_INSTRUMENTS"))                   # dits une fois trouvés
     name_res += res_names(kotlin_block(extras, "val FLAGS"), "flag_")                             # repli si flags.json manque
     count_res = res_names(kotlin_block(quiz, "val COUNT_SUBJECTS"), "count_")
     baby_res = res_names(kotlin_block(quiz, "val BABY_NAME_RES"), "baby_")
     cheer_res = sorted(set(res_names((SRC / "ui" / "VroumScreen.kt").read_text(encoding="utf-8"), "vroum_cheer")))
-    assert len(count_res) >= 20 and len(baby_res) >= 8 and len(cheer_res) == 3, (len(count_res), len(baby_res), cheer_res)
+    assert len(count_res) >= 20 and len(baby_res) >= 10 and len(cheer_res) == 3, (len(count_res), len(baby_res), cheer_res)
 
     content = {}
     for cat in ("animals", "vehicles", "dinos", "flowers"):
@@ -271,7 +271,7 @@ def build():
         add(lang, "soft", "prompt", s["find_mama"], source="find_mama")
         for r in baby_res:
             add(lang, "soft", "prompt", fmt(s["find_mama_named"], s[r]), source=f"find_mama_named:{r}")
-        for d in range(10):
+        for d in range(11):                                    # 10 : quiz « Compte ! »
             add(lang, "soft", "digit", str(d), say=DIGITS[lang][d].capitalize() + ".", source="digit")
         for letter in letters[lang]:
             spoken = LETTERS[lang][letter]

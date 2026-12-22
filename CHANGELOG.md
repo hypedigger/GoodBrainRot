@@ -1,5 +1,14 @@
 # Nouveautés — GoodBrainRot
 
+## 4.99 — 2026-12-22
+- **Les quiz sont refaits** : un décor comme dans les menus, de grandes images sans bords flous, la question écrite et un haut-parleur pour la réécouter partout, et une présentation adaptée au téléphone couché et à la tablette.
+- **Compte !** : les objets sont grands, on les touche pour les numéroter à voix haute, et on recompte tous ensemble après la bonne réponse.
+- **Des étoiles qui se méritent** : elles récompensent les bonnes réponses du premier coup. En cas d'erreur, l'appli dit gentiment ce qu'on a touché, puis les mauvaises réponses s'effacent peu à peu.
+- **Une vraie fin de partie** : étoiles, résumé, et l'album des images de la partie, à toucher pour les entendre.
+- **Maman et bébé** passe de 4 à 12 couples : poussin, veau, agneau, caneton, porcelet, chevreau, ourson et éléphanteau arrivent.
+- **Les animaux qui se ressemblent** (cerf et élan, grenouille et crapaud, phoque et otarie…) ne sont plus proposés ensemble.
+- **Réparé** : les acclamations anglaises de Vroum avaient perdu leur voix depuis la 4.92.
+
 ## 4.98 — 2026-12-22
 - **Leçons de musique — repartir d'une phrase.** Toucher un groupe de points rejoue ses notes, puis l'enfant reprend sa saisie au début de ce groupe, sans refaire tout ce qui précède.
 

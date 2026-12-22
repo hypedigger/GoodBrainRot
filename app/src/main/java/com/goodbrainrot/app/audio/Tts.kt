@@ -216,6 +216,10 @@ object Tts {
         return engine.speak(text, TextToSpeech.QUEUE_FLUSH, null, "goodbrainrot") == TextToSpeech.SUCCESS
     }
 
+    /** Une phrase est-elle en train d'être dite (enregistrement ou voix système) ? */
+    val isSpeaking: Boolean
+        get() = synchronized(this) { player != null } || try { tts?.isSpeaking == true } catch (_: Exception) { false }
+
     fun stop() {
         releasePlayer(synchronized(this) { player })
         try { tts?.stop() } catch (_: Exception) { }

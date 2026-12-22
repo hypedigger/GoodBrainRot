@@ -1,7 +1,7 @@
 [
  {
   "lang": "en",
-  "voice": "gospel",
+  "voice": "arcade",
   "kind": "cheer",
   "text": "Awesome!",
   "say": "Awesome!",
@@ -11,7 +11,7 @@
  },
  {
   "lang": "en",
-  "voice": "gospel",
+  "voice": "arcade",
   "kind": "cheer",
   "text": "Great!",
   "say": "Great!",
@@ -21,7 +21,7 @@
  },
  {
   "lang": "en",
-  "voice": "gospel",
+  "voice": "arcade",
   "kind": "cheer",
   "text": "Well done!",
   "say": "Well done!",
@@ -45,6 +45,16 @@
   "kind": "digit",
   "text": "1",
   "say": "One.",
+  "sources": [
+   "digit"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "10",
+  "say": "Ten.",
   "sources": [
    "digit"
   ]
@@ -1282,6 +1292,16 @@
   "lang": "en",
   "voice": "soft",
   "kind": "name",
+  "text": "Drums",
+  "say": "Drums.",
+  "sources": [
+   "inst_drums"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
   "text": "Duck",
   "say": "Duck.",
   "sources": [
@@ -1646,6 +1666,16 @@
   "say": "Guinea-Bissau.",
   "sources": [
    "flag:gw"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Guitar",
+  "say": "Guitar.",
+  "sources": [
+   "activity_guitar"
   ]
  },
  {
@@ -2676,6 +2706,16 @@
   "lang": "en",
   "voice": "soft",
   "kind": "name",
+  "text": "Piano",
+  "say": "Piano.",
+  "sources": [
+   "activity_piano"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
   "text": "Pig",
   "say": "Pig.",
   "sources": [
@@ -3676,6 +3716,16 @@
   "sources": [
    "animal_wolf",
    "animals:wolf"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Xylophone",
+  "say": "Xylophone.",
+  "sources": [
+   "activity_xylophone"
   ]
  },
  {
@@ -6423,6 +6473,36 @@
   "lang": "en",
   "voice": "soft",
   "kind": "prompt",
+  "text": "The baby elephant's mommy",
+  "say": "The baby elephant's mommy.",
+  "sources": [
+   "find_mama_named:baby_elephant"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "The baby goat's mommy",
+  "say": "The baby goat's mommy.",
+  "sources": [
+   "find_mama_named:baby_goat"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "The bear cub's mommy",
+  "say": "The bear cub's mommy.",
+  "sources": [
+   "find_mama_named:baby_bear"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "The calf's mommy",
   "say": "The calf's mommy.",
   "sources": [
@@ -6477,6 +6557,16 @@
   "say": "The lamb's mommy.",
   "sources": [
    "find_mama_named:baby_sheep"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "The piglet's mommy",
+  "say": "The piglet's mommy.",
+  "sources": [
+   "find_mama_named:baby_pig"
   ]
  },
  {
@@ -6545,6 +6635,16 @@
   "kind": "digit",
   "text": "1",
   "say": "Uno.",
+  "sources": [
+   "digit"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "10",
+  "say": "Diez.",
   "sources": [
    "digit"
   ]
@@ -7225,6 +7325,16 @@
   "say": "Basurero.",
   "sources": [
    "job_garbage_collector"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Batería",
+  "say": "Batería.",
+  "sources": [
+   "inst_drums"
   ]
  },
  {
@@ -8409,6 +8519,16 @@
   "lang": "es",
   "voice": "soft",
   "kind": "name",
+  "text": "Guitarra",
+  "say": "Guitarra.",
+  "sources": [
+   "activity_guitar"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
   "text": "Guyana",
   "say": "Guyana.",
   "sources": [
@@ -9446,6 +9566,16 @@
   "lang": "es",
   "voice": "soft",
   "kind": "name",
+  "text": "Piano",
+  "say": "Piano.",
+  "sources": [
+   "activity_piano"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
   "text": "Piloto",
   "say": "Piloto.",
   "sources": [
@@ -10166,6 +10296,16 @@
   "say": "Vietnam.",
   "sources": [
    "flag:vn"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Xilófono",
+  "say": "Xilófono.",
+  "sources": [
+   "activity_xylophone"
   ]
  },
  {
@@ -12832,10 +12972,30 @@
   "lang": "es",
   "voice": "soft",
   "kind": "prompt",
+  "text": "La mamá del cabrito",
+  "say": "La mamá del cabrito.",
+  "sources": [
+   "find_mama_named:baby_goat"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "La mamá del cachorro",
   "say": "La mamá del cachorro.",
   "sources": [
    "find_mama_named:baby_dog"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "La mamá del cerdito",
+  "say": "La mamá del cerdito.",
+  "sources": [
+   "find_mama_named:baby_pig"
   ]
  },
  {
@@ -12852,10 +13012,30 @@
   "lang": "es",
   "voice": "soft",
   "kind": "prompt",
+  "text": "La mamá del elefantito",
+  "say": "La mamá del elefantito.",
+  "sources": [
+   "find_mama_named:baby_elephant"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "La mamá del gatito",
   "say": "La mamá del gatito.",
   "sources": [
    "find_mama_named:baby_cat"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "La mamá del osezno",
+  "say": "La mamá del osezno.",
+  "sources": [
+   "find_mama_named:baby_bear"
   ]
  },
  {
@@ -13064,6 +13244,16 @@
   "kind": "digit",
   "text": "1",
   "say": "Un.",
+  "sources": [
+   "digit"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "10",
+  "say": "Dix.",
   "sources": [
    "digit"
   ]
@@ -13683,6 +13873,16 @@
   "sources": [
    "vehicle_boat",
    "vehicles:boat"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Batterie",
+  "say": "Batterie.",
+  "sources": [
+   "inst_drums"
   ]
  },
  {
@@ -14635,6 +14835,16 @@
   "say": "Guinée-Bissau.",
   "sources": [
    "flag:gw"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Guitare",
+  "say": "Guitare.",
+  "sources": [
+   "activity_guitar"
   ]
  },
  {
@@ -15678,6 +15888,16 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "name",
+  "text": "Piano",
+  "say": "Piano.",
+  "sources": [
+   "activity_piano"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
   "text": "Pigeon",
   "say": "Pigeon.",
   "sources": [
@@ -16562,6 +16782,16 @@
   "say": "Vétérinaire.",
   "sources": [
    "job_vet"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Xylophone",
+  "say": "Xylophone.",
+  "sources": [
+   "activity_xylophone"
   ]
  },
  {
@@ -19472,10 +19702,40 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Un chevreau cherche sa maman",
+  "say": "Un chevreau cherche sa maman.",
+  "sources": [
+   "find_mama_named:baby_goat"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Un chiot cherche sa maman",
   "say": "Un chiot cherche sa maman.",
   "sources": [
    "find_mama_named:baby_dog"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Un ourson cherche sa maman",
+  "say": "Un ourson cherche sa maman.",
+  "sources": [
+   "find_mama_named:baby_bear"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Un porcelet cherche sa maman",
+  "say": "Un porcelet cherche sa maman.",
+  "sources": [
+   "find_mama_named:baby_pig"
   ]
  },
  {
@@ -19516,6 +19776,16 @@
   "say": "Un veau cherche sa maman.",
   "sources": [
    "find_mama_named:baby_cow"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Un éléphanteau cherche sa maman",
+  "say": "Un éléphanteau cherche sa maman.",
+  "sources": [
+   "find_mama_named:baby_elephant"
   ]
  },
  {
@@ -19564,6 +19834,16 @@
   "kind": "digit",
   "text": "1",
   "say": "Uno.",
+  "sources": [
+   "digit"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "10",
+  "say": "Dieci.",
   "sources": [
    "digit"
   ]
@@ -20213,6 +20493,16 @@
   "lang": "it",
   "voice": "soft",
   "kind": "name",
+  "text": "Batteria",
+  "say": "Batteria.",
+  "sources": [
+   "inst_drums"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
   "text": "Belgio",
   "say": "Belgio.",
   "sources": [
@@ -20544,6 +20834,16 @@
   "say": "Cerchio.",
   "sources": [
    "shape_circle"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Chitarra",
+  "say": "Chitarra.",
+  "sources": [
+   "activity_guitar"
   ]
  },
  {
@@ -22260,6 +22560,16 @@
   "lang": "it",
   "voice": "soft",
   "kind": "name",
+  "text": "Pianoforte",
+  "say": "Pianoforte.",
+  "sources": [
+   "activity_piano"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
   "text": "Piccione",
   "say": "Piccione.",
   "sources": [
@@ -23145,6 +23455,16 @@
   "say": "Viola.",
   "sources": [
    "color_purple"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Xilofono",
+  "say": "Xilofono.",
+  "sources": [
+   "activity_xylophone"
   ]
  },
  {
@@ -25912,10 +26232,30 @@
   "lang": "it",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Un capretto cerca la mamma",
+  "say": "Un capretto cerca la mamma.",
+  "sources": [
+   "find_mama_named:baby_goat"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Un cucciolo cerca la mamma",
   "say": "Un cucciolo cerca la mamma.",
   "sources": [
    "find_mama_named:baby_dog"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Un elefantino cerca la mamma",
+  "say": "Un elefantino cerca la mamma.",
+  "sources": [
+   "find_mama_named:baby_elephant"
   ]
  },
  {
@@ -25936,6 +26276,26 @@
   "say": "Un girino cerca la mamma.",
   "sources": [
    "find_mama_named:baby_frog"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Un maialino cerca la mamma",
+  "say": "Un maialino cerca la mamma.",
+  "sources": [
+   "find_mama_named:baby_pig"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Un orsetto cerca la mamma",
+  "say": "Un orsetto cerca la mamma.",
+  "sources": [
+   "find_mama_named:baby_bear"
   ]
  },
  {
@@ -26014,6 +26374,16 @@
   "kind": "digit",
   "text": "1",
   "say": "Один.",
+  "sources": [
+   "digit"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "10",
+  "say": "Десять.",
   "sources": [
    "digit"
   ]
@@ -26594,6 +26964,16 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "name",
+  "text": "Барабаны",
+  "say": "Барабаны.",
+  "sources": [
+   "inst_drums"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
   "text": "Барбадос",
   "say": "Барбадос.",
   "sources": [
@@ -27026,6 +27406,16 @@
   "sources": [
    "flag_de",
    "flag:de"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Гитара",
+  "say": "Гитара.",
+  "sources": [
+   "activity_guitar"
   ]
  },
  {
@@ -27672,6 +28062,16 @@
   "say": "Круг.",
   "sources": [
    "shape_circle"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Ксилофон",
+  "say": "Ксилофон.",
+  "sources": [
+   "activity_xylophone"
   ]
  },
  {
@@ -28467,6 +28867,16 @@
   "sources": [
    "animal_rooster",
    "animals:rooster"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Пианино",
+  "say": "Пианино.",
+  "sources": [
+   "activity_piano"
   ]
  },
  {
@@ -32270,10 +32680,50 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Мама малыша: козлёнок",
+  "say": "Мама малыша: козлёнок.",
+  "sources": [
+   "find_mama_named:baby_goat"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Мама малыша: котёнок",
   "say": "Мама малыша: котёнок.",
   "sources": [
    "find_mama_named:baby_cat"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Мама малыша: медвежонок",
+  "say": "Мама малыша: медвежонок.",
+  "sources": [
+   "find_mama_named:baby_bear"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Мама малыша: поросёнок",
+  "say": "Мама малыша: поросёнок.",
+  "sources": [
+   "find_mama_named:baby_pig"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Мама малыша: слонёнок",
+  "say": "Мама малыша: слонёнок.",
+  "sources": [
+   "find_mama_named:baby_elephant"
   ]
  },
  {
