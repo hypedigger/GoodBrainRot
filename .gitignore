@@ -13,6 +13,7 @@ captures/
 _Lauch/qr.html
 
 # caches & outils locaux
+__pycache__/
 .kotlin/
 .claude/
 .vscode/

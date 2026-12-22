@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.ui.Modifier
+import com.goodbrainrot.app.audio.AudioGuard
 import com.goodbrainrot.app.audio.Haptics
 import com.goodbrainrot.app.audio.Sfx
 import com.goodbrainrot.app.audio.Tts
@@ -32,6 +33,8 @@ private const val PIN_WATCH_MS = 1000L
 private const val PIN_GRACE_MS = 20_000L
 /** Fenêtre pendant laquelle un épinglage arrivé après coup rétablit le baby mode. */
 private const val PIN_LATE_MS = 60_000L
+/** Écran gardé allumé après le dernier toucher : le temps d'écouter une leçon ou de réfléchir longtemps. */
+private const val AWAKE_MS = 5 * 60_000L
 
 class MainActivity : AppCompatActivity() {
 
@@ -83,9 +86,9 @@ class MainActivity : AppCompatActivity() {
 
     override fun onResume() {
         super.onResume()
-        // onPause() bloque la musique (GameMusic.pause) : il faut la débloquer au retour, sinon tous les jeux
-        // restent muets (générique et course de Vroum…) jusqu'à un passage par Crimson Sky
-        com.goodbrainrot.app.audio.GameMusic.resume()
+        // onPause() bloque tous les sons : AudioGuard les débloque au retour (si Android nous laisse la parole)
+        AudioGuard.onResume(this)
+        keepAwake()
         Stats.startSession()
         val baby = Settings.babyMode.value
         when {
@@ -102,10 +105,26 @@ class MainActivity : AppCompatActivity() {
     override fun onPause() {
         super.onPause()
         pinHandler.removeCallbacks(pinWatch)
-        // Coupe TOUT l'audio quand l'app passe en arrière-plan (musique + sons).
-        com.goodbrainrot.app.audio.GameMusic.pause()
-        com.goodbrainrot.app.audio.SoundEngine.stopAll()
+        // Coupe TOUT l'audio quand l'app passe en arrière-plan (musique + sons), et bloque les sons suivants.
+        AudioGuard.onPause(this)
+        pinHandler.removeCallbacks(letSleep)
         Stats.endSession()
+    }
+
+    // ---- Écran allumé tant qu'on joue ----
+    private val letSleep = Runnable { window.clearFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON) }
+
+    /** Garde l'écran allumé pendant [AWAKE_MS] après le dernier toucher ; ensuite, la veille normale du téléphone reprend. */
+    private fun keepAwake() {
+        window.addFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        pinHandler.removeCallbacks(letSleep)
+        pinHandler.postDelayed(letSleep, AWAKE_MS)
+    }
+
+    override fun onUserInteraction() {
+        super.onUserInteraction()
+        AudioGuard.onTouch()
+        keepAwake()
     }
 
     override fun onWindowFocusChanged(hasFocus: Boolean) {

@@ -57,6 +57,7 @@
     <string name="shmup_opt_powerup">POWER-UP RATE</string>
     <string name="shmup_opt_coins">COIN DROP RATE</string>
     <string name="shmup_opt_vuln">ENEMY VULNERABLE AT</string>
+    <string name="shmup_opt_reset">RESET</string>
     <string name="shmup_close">CLOSE</string>
 
     <!-- Récap de stage -->

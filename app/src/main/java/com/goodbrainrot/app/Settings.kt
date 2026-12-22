@@ -79,7 +79,7 @@ object Settings {
     val pickupVolume = mutableFloatStateOf(0.55f)
     // Intensité du décor de niveau (0..1) : plus haut = fond plus lumineux/visible
     val bgIntensity = mutableFloatStateOf(0.6f)
-    // Taille des mid-boss (1.0 = 100% .. 10.0 = 1000%)
+    // Taille des mid-boss (1.0 = 100% .. 2.0 = 200%)
     val midBossScale = mutableFloatStateOf(1.0f)
     // Copie SIMPLE (hors Compose) lue par le rendu Canvas du mid-boss : evite toute subtilite de
     // snapshot en DrawScope. Toujours synchronisee avec midBossScale.
@@ -88,11 +88,11 @@ object Settings {
     // --- Réglages de gameplay Crimson Sky (menu configuration) ---
     // Vies de départ en mode scoré (1..9)
     val shmupLives = mutableIntStateOf(3)
-    // Multiplicateur de la valeur des trésors/pièces (0.25 .. 5.0)
+    // Multiplicateur de la valeur des trésors/pièces (0.5 .. 2.0)
     val shmupTreasureMult = mutableFloatStateOf(1.0f)
-    // Fréquence des power-ups semés dans le niveau (0.25 .. 3.0)
+    // Fréquence des power-ups semés dans le niveau (0.5 .. 2.0)
     val shmupPowerupFreq = mutableFloatStateOf(1.0f)
-    // Probabilité qu'un destructible lâche une pièce (0 .. 1)
+    // Pièces lâchées par un destructible (0 .. 2 ; au-delà de 1, parfois deux)
     val shmupCoinDrop = mutableFloatStateOf(0.5f)
     // Fraction du sprite ennemi (surface) qui doit être visible à l'écran avant qu'il soit vulnérable (0..1).
     // 75 % par défaut (demande utilisateur : on doit VOIR le vaisseau avant qu'il explose).
@@ -169,12 +169,12 @@ object Settings {
         explosionVolume.floatValue = sp.getFloat("vol_explosion", 0.85f)
         pickupVolume.floatValue = sp.getFloat("vol_pickup", 0.55f)
         bgIntensity.floatValue = sp.getFloat("bg_intensity", 0.6f)
-        midBossScale.floatValue = sp.getFloat("midboss_scale", 1.0f)
+        midBossScale.floatValue = sp.getFloat("midboss_scale", 1.0f).coerceIn(1f, 2f)
         midBossScaleLive = midBossScale.floatValue
-        shmupLives.intValue = sp.getInt("shmup_lives", 3)
-        shmupTreasureMult.floatValue = sp.getFloat("shmup_treasure_mult", 1.0f)
-        shmupPowerupFreq.floatValue = sp.getFloat("shmup_powerup_freq", 1.0f)
-        shmupCoinDrop.floatValue = sp.getFloat("shmup_coin_drop", 0.5f)
+        shmupLives.intValue = sp.getInt("shmup_lives", 3).coerceIn(1, 9)
+        shmupTreasureMult.floatValue = sp.getFloat("shmup_treasure_mult", 1.0f).coerceIn(0.5f, 2f)
+        shmupPowerupFreq.floatValue = sp.getFloat("shmup_powerup_freq", 1.0f).coerceIn(0.5f, 2f)
+        shmupCoinDrop.floatValue = sp.getFloat("shmup_coin_drop", 0.5f).coerceIn(0f, 2f)
         // nouvelle clé : l'ancien réglage (35 % par défaut) est abandonné, tout le monde repart à 75 %
         enemyEntryVuln.floatValue = sp.getFloat("enemy_entry_vuln2", 0.75f)
         applyShmupVolumes()
@@ -279,6 +279,12 @@ object Settings {
     fun setShmupCoinDrop(v: Float) {
         shmupCoinDrop.floatValue = v; sp.edit().putFloat("shmup_coin_drop", v).apply()
     }
+    /** Onglet « Jeu » de Crimson Sky : retour aux réglages d'origine (les volumes ne bougent pas). */
+    fun resetShmupTuning() {
+        setBgIntensity(0.6f); setMidBossScale(1f); setShmupLives(3); setShmupTreasureMult(1f)
+        setShmupPowerupFreq(1f); setShmupCoinDrop(0.5f); setEnemyEntryVuln(0.75f)
+    }
+
     fun setEnemyEntryVuln(v: Float) {
         enemyEntryVuln.floatValue = v; sp.edit().putFloat("enemy_entry_vuln2", v).apply()
     }

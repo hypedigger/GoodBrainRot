@@ -10,14 +10,16 @@ non redistribuable, ni sous son nom ni sous un autre ; GoodBrainRot toujours san
 
 Usage : python scripts/publish_release.py                                  essai à blanc
         python scripts/publish_release.py --publish --notes NOTES.md       crée la Release vX.YY (notes en anglais)
+        --notes-in it=NOTES.it.md : nouveautés dans une autre langue, montrées par l'Updater (français : CHANGELOG)
         --no-build : reprend les APK déjà compilés
 """
 import argparse, os, re, shutil, subprocess, sys, zipfile, zlib
-from make_update_manifest import ROOT, make, sdk_dir
+from make_update_manifest import ROOT, make, release_notes, sdk_dir
 from publish_pc import apk, gradle
 
 OUT = os.path.join(ROOT, "build", "update", "release")
 OWNER = "CN=hypedigger"
+ACCOUNT = "hypedigger"
 APP_PERMISSIONS = {"android.permission.VIBRATE"}       # GoodBrainRot est hors ligne : toute autre permission bloque
 FORBIDDEN = [f"assets/sounds/{n}.ogg" for n in ("cow", "goat", "hen", "horse", "sheep", "rooster")]
 NAMES = [f"{n}.{e}" for n in ("GoodBrainRot", "GoodBrainRot-Updater") for e in ("apk", "json", "segments.gz")]
@@ -85,9 +87,18 @@ def main():
     ap.add_argument("--no-build", action="store_true", help="use the APKs already built")
     ap.add_argument("--publish", action="store_true", help="really create the GitHub release")
     ap.add_argument("--notes", help="release notes in English (Markdown file), required with --publish")
+    ap.add_argument("--notes-in", action="append", default=[], metavar="LANG=FILE", help="release notes in another language, for the Updater")
     a = ap.parse_args()
     if a.publish and not (a.notes and os.path.exists(a.notes)):
         fail("--publish needs --notes <English release notes file>")
+    git = lambda *x: output("git", "-C", ROOT, *x).strip()
+    commit = git("rev-parse", "HEAD")
+    if a.publish:       # avant la longue compilation
+        if git("status", "--porcelain"):
+            fail("uncommitted changes")
+        if not git("branch", "-r", "--contains", commit):
+            fail("the current commit is not pushed")
+        token = output("gh", "auth", "token", "--user", ACCOUNT).strip()
 
     if not a.no_build:
         gradle(":app:assemblePublic", ":updater:assemblePublic")
@@ -102,7 +113,11 @@ def main():
 
     shutil.rmtree(OUT, ignore_errors=True)
     make(updater, OUT, "GoodBrainRot-Updater")
-    head = make(app, OUT, "GoodBrainRot", os.path.join(ROOT, "CHANGELOG.md"))
+    read = lambda p: open(p, encoding="utf-8").read().strip()
+    version = re.search(r'versionName = "([^"]+)"', read(os.path.join(ROOT, "app", "build.gradle.kts"))).group(1)
+    translated = {"fr": release_notes(os.path.join(ROOT, "CHANGELOG.md"), version)}
+    translated.update((lang, read(p)) for lang, _, p in (x.partition("=") for x in a.notes_in))
+    head = make(app, OUT, "GoodBrainRot", notes=read(a.notes) if a.notes else "", notes_in=translated)
     if {head["certSha256"]} != certs:
         fail("the manifest and apksigner disagree on the certificate")
 
@@ -116,14 +131,8 @@ def main():
     if not a.publish:
         print("\nDry run: nothing was uploaded. Publish with --publish --notes <file>.")
         return
-    git = lambda *x: output("git", "-C", ROOT, *x).strip()
-    if git("status", "--porcelain"):
-        fail("uncommitted changes")
-    commit = git("rev-parse", "HEAD")
-    if not git("branch", "-r", "--contains", commit):
-        fail("the current commit is not pushed")
     subprocess.run(["gh", "release", "create", tag, *files, "--target", commit, "--title", f"GoodBrainRot {head['versionName']}",
-                    "--notes-file", a.notes], cwd=ROOT, check=True)
+                    "--notes-file", a.notes], cwd=ROOT, check=True, env=dict(os.environ, GH_TOKEN=token))
 
 
 if __name__ == "__main__":

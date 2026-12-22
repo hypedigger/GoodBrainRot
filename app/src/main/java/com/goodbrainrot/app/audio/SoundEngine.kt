@@ -271,6 +271,8 @@ object SoundEngine {
                 track.setVolume(volume)
                 track.play()
                 delay(durationMs.toLong() + 100)
+            } catch (_: IllegalStateException) {
+                // piste perdue (service audio redémarré) : ce son est simplement sauté
             } finally {
                 synchronized(activeTracks) { activeTracks.remove(track) }
                 try { track.release() } catch (_: Exception) {}

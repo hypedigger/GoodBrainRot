@@ -1,5 +1,13 @@
 # Nouveautés — GoodBrainRot
 
+## 4.92 — 2026-12-22
+- **Leçons de musique — un coup de pouce.** Après deux fausses notes de suite, la bonne lame (ou touche) brille doucement jusqu'à ce que l'enfant la trouve.
+- **L'écran reste allumé pendant qu'on joue**, jusqu'à 5 minutes après le dernier toucher : il ne s'éteint plus en pleine leçon.
+- **Le son sait se taire** : plus rien ne parle quand on quitte l'appli ou pendant un appel, et si on débranche le casque, le son attend le prochain toucher au lieu de partir sur le haut-parleur.
+- **Noms plus justes dans les quiz** : le bateau et le navire ne sont plus jamais proposés ensemble et ne portent plus le même nom, « paquebot » devient « cargo », le porc-épic a son vrai nom en italien, et les deux reptiles qui n'étaient pas des dinosaures sont partis.
+- **Crimson Sky** : entièrement en russe pour les Russes, les points comptent aussi en Facile, les réglages extrêmes sont ramenés à des valeurs raisonnables avec un bouton « Par défaut », et les titres tiennent sur un petit téléphone couché.
+- **Updater 1.1** : la signature officielle est vérifiée dès la première installation depuis GitHub, et les nouveautés peuvent s'afficher dans la langue du téléphone.
+
 ## 4.91 — 2026-12-22
 - **L'appli démarre tout de suite.** Les 237 bruitages étaient décodés avant d'afficher le premier écran ; ils se chargent maintenant en arrière-plan. Sur l'émulateur, le premier écran passe de 35 secondes à environ 1 seconde. Quand on ouvre un jeu, ses sons passent en priorité.
 

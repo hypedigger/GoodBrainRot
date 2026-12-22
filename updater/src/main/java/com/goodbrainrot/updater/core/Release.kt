@@ -26,6 +26,8 @@ class Release(
     val apk: RemoteFile,
     val segments: RemoteFile,
     val notes: String,
+    /** Nouveautés dans d'autres langues (code → texte) ; [notes] sert de repli. */
+    val notesIn: Map<String, String> = emptyMap(),
 ) {
     companion object {
         private val SAFE_NAME = Regex("[A-Za-z0-9][A-Za-z0-9._-]{0,99}")
@@ -50,6 +52,7 @@ class Release(
                 apk = file("apk", MAX_APK),
                 segments = file("segments", 32_000_000L),
                 notes = o.optString("notes"),
+                notesIn = o.optJSONObject("notesIn")?.let { m -> m.keys().asSequence().associateWith { m.getString(it) } }.orEmpty(),
             )
         }
     }

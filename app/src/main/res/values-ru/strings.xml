@@ -121,6 +121,7 @@
     <string name="hub_create">Твори</string>
 
     <string name="options">Настройки</string>
+    <string name="options_version">версия %1$s\nсборка от %2$s</string>
     <string name="tab_general">Общие</string>
     <string name="language_label">Язык</string>
     <string name="baby_mode_label">Режим малыша</string>
@@ -231,7 +232,7 @@
     <string name="vehicle_bike">Велосипед</string>
     <string name="vehicle_bus">Автобус</string>
     <string name="vehicle_tractor">Трактор</string>
-    <string name="vehicle_boat">Корабль</string>
+    <string name="vehicle_boat">Лодка</string>
     <string name="vehicle_rocket">Ракета</string>
 
     <string name="animal_cat">Кошка</string>

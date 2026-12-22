@@ -5,6 +5,7 @@ import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.Canvas
+import androidx.compose.animation.core.animateFloat
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.fillMaxHeight
 import kotlinx.coroutines.launch
@@ -79,7 +80,8 @@ import kotlin.math.min
  *  - réussi : elle ne joue que la phrase suivante, et l'enfant rejoue tout depuis le début, jusqu'au morceau
  *    entier ; les phrases déjà entendues se réécoutent en touchant leurs points ;
  *  - une fausse note : petit son doux, et on attend simplement la bonne note. Rien n'est effacé : l'enfant continue
- *    là où il en était, et peut réécouter une phrase ou toute l'étape sans perdre sa place.
+ *    là où il en était, et peut réécouter une phrase ou toute l'étape sans perdre sa place. Après deux fausses notes
+ *    de suite, la bonne touche brille doucement jusqu'à ce qu'il la trouve.
  * Pendant que l'appli joue, les touches de l'enfant sont ignorées ; aucune limite de temps pour répondre.
  */
 private enum class LessonPhase { LOADING, LISTEN, TURN, GOOD, OOPS, DONE }
@@ -90,6 +92,9 @@ private const val LESSON_NOTE_MIN_MS = 360L      // note la plus brève dans une
 private const val LESSON_NOTE_MAX_MS = 950L      // note la plus longue (on n'attend pas une ronde entière)
 private const val LESSON_LIT_MS = 420L           // une note reste allumée au plus ce temps
 private const val LESSON_GOOD_MS = 1500L         // « Bravo ! » avant l'étape suivante
+
+/** Fausses notes de suite avant que la bonne touche ne brille. */
+private const val HINT_AFTER = 2
 
 private const val EV_SUCCESS = 1
 private const val EV_MISTAKE = 0
@@ -104,6 +109,7 @@ fun LearnLessonScreen(inst: LearnInstrument, song: LearnSong, onBack: () -> Unit
     var played by remember { mutableIntStateOf(0) }       // notes justes de l'essai en cours (ou jouées par l'appli)
     var run by remember { mutableIntStateOf(0) }
     var resumeAt by remember { mutableIntStateOf(0) }     // note où reprendre après une réécoute
+    var misses by remember { mutableIntStateOf(0) }       // fausses notes de suite sur la même note
     val scope = rememberCoroutineScope()
     var previewJob by remember { mutableStateOf<Job?>(null) }
     var previewNote by remember { mutableIntStateOf(-1) }   // note rejouée quand l'enfant touche un groupe de points
@@ -222,12 +228,14 @@ fun LearnLessonScreen(inst: LearnInstrument, song: LearnSong, onBack: () -> Unit
         Haptics.tap(context)
         if (midi == song.notes[played]) {
             played++
+            misses = 0
             phase = LessonPhase.TURN
             if (played >= stepLen) {
                 phase = LessonPhase.GOOD
                 events.trySend(EV_SUCCESS)
             }
         } else {
+            misses++
             phase = LessonPhase.OOPS     // rien n'est effacé : on attend la bonne note
             events.trySend(EV_MISTAKE)
         }
@@ -271,7 +279,7 @@ fun LearnLessonScreen(inst: LearnInstrument, song: LearnSong, onBack: () -> Unit
     }
 
     fun restart() {
-        stepLen = song.phraseEnds[0]; played = 0; resumeAt = 0
+        stepLen = song.phraseEnds[0]; played = 0; resumeAt = 0; misses = 0
         phase = LessonPhase.LISTEN
         run++
     }
@@ -323,11 +331,13 @@ fun LearnLessonScreen(inst: LearnInstrument, song: LearnSong, onBack: () -> Unit
 
             Box(modifier = if (pianoPortrait) Modifier.fillMaxWidth().weight(0.62f) else Modifier.fillMaxSize()) {
                 val loading = phase == LessonPhase.LOADING
+                // coup de pouce : la note attendue, seulement après deux erreurs et quand c'est à l'enfant
+                val hint = if (misses >= HINT_AFTER && phase == LessonPhase.OOPS && previewNote < 0) song.notes[played] else -1
                 if (inst == LearnInstrument.XYLOPHONE) {
-                    XyloLessonInstrument(xfx, real, onPress = { press(it) }, modifier = Modifier.fillMaxSize().alpha(if (loading) 0.4f else 1f))
+                    XyloLessonInstrument(xfx, real, hint, onPress = { press(it) }, modifier = Modifier.fillMaxSize().alpha(if (loading) 0.4f else 1f))
                 } else {
                     LessonKeyboard(
-                        whites = whites, demoLit = demoLit, onPress = { press(it) },
+                        whites = whites, demoLit = demoLit, hint = hint, onPress = { press(it) },
                         modifier = Modifier.fillMaxSize().alpha(if (loading) 0.4f else 1f)
                     )
                 }
@@ -462,6 +472,22 @@ private fun LessonStatus(
     }
 }
 
+/** Battement lent (0..1) de la touche à trouver. */
+@Composable
+private fun hintPulse(): androidx.compose.runtime.State<Float> =
+    androidx.compose.animation.core.rememberInfiniteTransition(label = "hint").animateFloat(
+        initialValue = 0.25f, targetValue = 1f, label = "hint",
+        animationSpec = androidx.compose.animation.core.infiniteRepeatable(
+            androidx.compose.animation.core.tween(650), androidx.compose.animation.core.RepeatMode.Reverse
+        )
+    )
+
+/** Lueur dorée de la touche à trouver : voile clair et liseré qui respirent. */
+private fun DrawScope.drawHint(at: Offset, size: Size, corner: Float, k: Float) {
+    drawRoundRect(Color(0xFFFFE27A).copy(alpha = 0.18f + 0.42f * k), at, size, CornerRadius(corner))
+    drawRoundRect(Color.White.copy(alpha = 0.55f + 0.45f * k), at, size, CornerRadius(corner), style = Stroke((3f + 3f * k).dp.toPx()))
+}
+
 /** Position des points : un petit écart entre les phrases ; le tout centré. */
 private class DotGeo(val cell: Float, val start: Float, val song: LearnSong) {
     fun x(i: Int): Float = start + i * cell + song.phraseOf(i) * cell * 0.7f
@@ -480,7 +506,7 @@ private fun dotGeo(width: Float, song: LearnSong, maxCell: Float): DotGeo {
 
 /** Le xylophone de la leçon : mêmes lames et mêmes effets que l'écran libre, une note par toucher (pas de glissando). */
 @Composable
-private fun XyloLessonInstrument(fx: XyloFx, real: Boolean, onPress: (Int) -> Boolean, modifier: Modifier) {
+private fun XyloLessonInstrument(fx: XyloFx, real: Boolean, hint: Int, onPress: (Int) -> Boolean, modifier: Modifier) {
     Box(
         modifier = modifier.pointerInput(Unit) {
             awaitPointerEventScope {
@@ -505,6 +531,18 @@ private fun XyloLessonInstrument(fx: XyloFx, real: Boolean, onPress: (Int) -> Bo
         }
     ) {
         XyloInstrument(fx, real, Modifier.fillMaxSize())
+        if (hint >= 0) {
+            val pulse = hintPulse()
+            Canvas(Modifier.fillMaxSize()) {
+                val b = xyloBar(hint); val lay = fx.lay
+                if (lay.cw > 0f && b in 0 until XY_BARS) {
+                    val u0 = lay.left[b]; val u1 = u0 + lay.bw; val v0 = lay.top[b]; val v1 = v0 + lay.len[b]
+                    val x0 = min(lay.toX(u0, v0), lay.toX(u1, v1)); val x1 = maxOf(lay.toX(u0, v0), lay.toX(u1, v1))
+                    val y0 = min(lay.toY(u0, v0), lay.toY(u1, v1)); val y1 = maxOf(lay.toY(u0, v0), lay.toY(u1, v1))
+                    drawHint(Offset(x0, y0), Size(x1 - x0, y1 - y0), 18.dp.toPx(), pulse.value)
+                }
+            }
+        }
     }
 }
 
@@ -552,9 +590,10 @@ private fun kbKeyAt(g: KbGeom, whites: IntRange, x: Float, y: Float): Int {
 }
 
 @Composable
-private fun LessonKeyboard(whites: IntRange, demoLit: Set<Int>, onPress: (Int) -> Boolean, modifier: Modifier) {
+private fun LessonKeyboard(whites: IntRange, demoLit: Set<Int>, hint: Int, onPress: (Int) -> Boolean, modifier: Modifier) {
     val landscape = LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE
     var held by remember { mutableStateOf(emptyMap<Long, Int>()) }
+    val pulse = if (hint >= 0) hintPulse() else null
     val count = whites.last - whites.first + 1
     Canvas(
         modifier = modifier.pointerInput(whites, landscape) {
@@ -605,6 +644,11 @@ private fun LessonKeyboard(whites: IntRange, demoLit: Set<Int>, onPress: (Int) -
                 )
             }
         }
+        if (hint >= 0 && whiteIndex(hint) >= 0) {
+            val j = whiteIndex(hint) - whites.first
+            // sous les touches noires : la lueur ne garde que la partie visible de la touche blanche
+            drawHint(Offset(g.left + j * wkw + gap, g.top + felt), Size(wkw - gap * 2f, g.height - felt), r, pulse?.value ?: 0f)
+        }
         drawRect(Color(0xFFB23A48), Offset(g.left, g.top), Size(g.width, felt))
         val bw = wkw * KB_BLACK_W
         val bh = g.height * KB_BLACK_H
@@ -613,6 +657,7 @@ private fun LessonKeyboard(whites: IntRange, demoLit: Set<Int>, onPress: (Int) -
             if (!blackAfterWhite(w)) continue
             val midi = whiteIndexToMidi(w) + 1
             drawLessonBlackKey(g.left + (j + 1) * wkw - bw / 2f, g.top, bw, bh, midi in lit)
+            if (midi == hint) drawHint(Offset(g.left + (j + 1) * wkw - bw / 2f, g.top), Size(bw, bh), r, pulse?.value ?: 0f)
         }
     }
 }

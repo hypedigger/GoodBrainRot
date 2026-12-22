@@ -26,6 +26,8 @@ const val APP_PACKAGE = "com.goodbrainrot.app"
 private const val APP_FILE = "GoodBrainRot.json"
 private const val TAG = "Updater"
 private const val SELF_FILE = "GoodBrainRot-Updater.json"
+/** Empreinte SHA-256 du certificat « CN=hypedigger » qui signe les versions publiées. */
+private const val OFFICIAL_CERT = "70d31d41add6a36cd6a1fcb945fd31fb25cc3dd3e192222d92515d7ab9618c86"
 
 enum class Status { INSTALL, UPDATE, REBUILT, CURRENT, NEWER_INSTALLED, OTHER_SOURCE, ANDROID_TOO_OLD }
 
@@ -114,6 +116,8 @@ object Engine {
     private fun look(ctx: Context, web: Web, manifest: String, packageName: String, sameVersionToo: Boolean): Offer {
         val r = Release.parse(String(web.get(manifest, 1_000_000), Charsets.UTF_8))
         if (r.packageName != packageName) throw ContentMismatch("unexpected package")
+        // GitHub : seule la clé officielle est admise, même pour une première installation (rien à quoi comparer sinon)
+        if (!Prefs.usePc(ctx) && r.certSha256 != OFFICIAL_CERT) throw ContentMismatch("not the official signature")
         val here = installed(ctx, packageName)
         val status = when {
             r.minSdk > Build.VERSION.SDK_INT -> Status.ANDROID_TOO_OLD

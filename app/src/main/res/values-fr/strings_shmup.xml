@@ -52,6 +52,7 @@
     <string name="shmup_opt_powerup">FRÉQUENCE POWER-UPS</string>
     <string name="shmup_opt_coins">TAUX DE PIÈCES</string>
     <string name="shmup_opt_vuln">ENNEMI VULNÉRABLE À</string>
+    <string name="shmup_opt_reset">PAR DÉFAUT</string>
     <string name="shmup_close">FERMER</string>
 
     <!-- Récap de stage -->

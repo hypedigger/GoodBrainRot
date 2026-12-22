@@ -181,7 +181,7 @@ private fun GeneralTab() {
     }
     Spacer(modifier = Modifier.height(28.dp))
     Text(
-        text = "GoodBrainRot — version $versionName\nbuild du " + com.goodbrainrot.app.BuildConfig.BUILD_TIME,
+        text = "GoodBrainRot — " + stringResource(R.string.options_version, versionName.orEmpty(), com.goodbrainrot.app.BuildConfig.BUILD_TIME),
         fontSize = 13.sp,
         color = androidx.compose.ui.graphics.Color(0xFF9E8FB0),
         modifier = Modifier.fillMaxWidth(),

@@ -59,7 +59,7 @@ object SamplePool {
 
     /** Joue un sample. Renvoie false si non chargé ou si aucune voix dispo. */
     fun play(id: Int, rate: Float = 1f, volume: Float = 1f): Boolean {
-        if (id < 0 || id !in loaded) return false
+        if (id < 0 || id !in loaded || SoundEngine.appPaused) return false
         val p = pool ?: return false
         val stream = p.play(id, volume, volume, 1, 0, rate.coerceIn(0.5f, 2.0f))
         if (stream == 0) return false

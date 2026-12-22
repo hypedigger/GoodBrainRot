@@ -52,6 +52,7 @@
     <string name="shmup_opt_powerup">FREQUENZA POWER-UP</string>
     <string name="shmup_opt_coins">FREQUENZA MONETE</string>
     <string name="shmup_opt_vuln">NEMICO VULNERABILE AL</string>
+    <string name="shmup_opt_reset">PREDEFINITI</string>
     <string name="shmup_close">CHIUDI</string>
 
     <!-- Récap de stage -->

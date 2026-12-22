@@ -121,6 +121,7 @@
     <string name="hub_create">Crear</string>
 
     <string name="options">Opciones</string>
+    <string name="options_version">versión %1$s\ncompilada el %2$s</string>
     <string name="tab_general">General</string>
     <string name="language_label">Idioma</string>
     <string name="baby_mode_label">Modo bebé</string>

@@ -123,6 +123,7 @@
     <string name="hub_create">Create</string>
 
     <string name="options">Options</string>
+    <string name="options_version">version %1$s\nbuilt on %2$s</string>
     <string name="tab_general">General</string>
     <string name="language_label">Language</string>
     <string name="baby_mode_label">Baby mode</string>

@@ -94,6 +94,7 @@ object AnimalSoundPlayer {
         stop()
         Tts.stop() // le nom de l'animal précédent ne doit pas parler par-dessus ce cri
         val name = context.getString(animal.nameRes)
+        if (com.goodbrainrot.app.audio.SoundEngine.appPaused) { onDone?.invoke(); return }
         for (ext in SOUND_EXTENSIONS) {
             try {
                 val afd = context.assets.openFd("sounds/${animal.key}.$ext")

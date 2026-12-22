@@ -45,6 +45,7 @@ object VehicleSounds {
 
     private fun start(context: Context, key: String, maxMs: Long, onMissing: () -> Unit, onDone: (() -> Unit)?) {
         stop()
+        if (com.goodbrainrot.app.audio.SoundEngine.appPaused) { onDone?.invoke(); return }
         val files = variants(context, key)
         if (files.isEmpty()) { synthFallback(onMissing, onDone); return }
         val file = files.random()
