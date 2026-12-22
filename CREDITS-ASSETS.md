@@ -256,12 +256,10 @@ Modern life restorations (paleoart), white margins trimmed.
 | `brachiosaurus.jpg` | [File:Brachiosaurus NT new.jpg](https://commons.wikimedia.org/wiki/File:Brachiosaurus_NT_new.jpg) | Nobu Tamura | CC BY-SA 4.0 |
 | `brontosaurus.jpg` | [File:Brontosaurus NT small.jpg](https://commons.wikimedia.org/wiki/File:Brontosaurus_NT_small.jpg) | Nobu Tamura email: http://spinops.blogspot.com/ | CC BY-SA 4.0 |
 | `compsognathus.jpg` | [File:Compsognathus Conty.png](https://commons.wikimedia.org/wiki/File:Compsognathus_Conty.png) | Conty | CC BY-SA 4.0 |
-| `dimetrodon.jpg` | [File:Dimetrodon teutonis life restoration by Sebastian Brandt (Reco-Brandt).jpg](https://commons.wikimedia.org/wiki/File:Dimetrodon_teutonis_life_restoration_by_Sebastian_Brandt_(Reco-Brandt).jpg) | TB0815 | CC BY 4.0 |
 | `diplodocus.jpg` | [File:Diplodocus BW.jpg](https://commons.wikimedia.org/wiki/File:Diplodocus_BW.jpg) | Nobu Tamura (http://spinops.blogspot.com) | CC BY 3.0 |
 | `iguanodon.jpg` | [File:Iguanodon paleoart 2025.png](https://commons.wikimedia.org/wiki/File:Iguanodon_paleoart_2025.png) | Sauroarchive | CC BY 4.0 |
 | `pachycephalosaurus.jpg` | [File:Pachycephalosaurus Reconstruction transparent.png](https://commons.wikimedia.org/wiki/File:Pachycephalosaurus_Reconstruction_transparent.png) | Fred Wierum | CC BY-SA 4.0 |
 | `parasaurolophus.jpg` | [File:Life reconstruction of Parasaurolophus walkeri.png](https://commons.wikimedia.org/wiki/File:Life_reconstruction_of_Parasaurolophus_walkeri.png) | Connor Ashbridge | CC BY-SA 4.0 |
-| `pteranodon.jpg` | [File:202009 Pteranodon longiceps.png](https://commons.wikimedia.org/wiki/File:202009_Pteranodon_longiceps.png) | DataBase Center for Life Science (DBCLS) | CC BY 4.0 |
 | `spinosaurus.jpg` | [File:Spinosaurus aegyptiacus transparent.tif](https://commons.wikimedia.org/wiki/File:Spinosaurus_aegyptiacus_transparent.tif) | Stegotyranno | CC BY-SA 4.0 |
 | `stegosaurus.jpg` | [File:Stegosaurus stenops Life Reconstruction.png](https://commons.wikimedia.org/wiki/File:Stegosaurus_stenops_Life_Reconstruction.png) | Fred Wierum | CC BY-SA 4.0 |
 | `trex.jpg` | [File:Rjpalmer tyrannosaurusrex (white background)-mirror.jpg](https://commons.wikimedia.org/wiki/File:Rjpalmer_tyrannosaurusrex_(white_background)-mirror.jpg) | RJPalmerArt | CC BY-SA 4.0 |

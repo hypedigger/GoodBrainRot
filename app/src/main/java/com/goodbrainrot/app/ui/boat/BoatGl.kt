@@ -12,6 +12,7 @@ import java.nio.ShortBuffer
 import javax.microedition.khronos.egl.EGLConfig
 import javax.microedition.khronos.opengles.GL10
 import kotlin.math.PI
+import kotlin.math.abs
 import kotlin.math.cos
 import kotlin.math.exp
 import kotlin.math.floor
@@ -66,9 +67,9 @@ internal class BoatRenderer(private val world: BoatWorld) : GLSurfaceView.Render
         const val NEAR = 0.6f
         const val FAR = 1500f
         const val DET_N = 256
-        const val STRIDE = BoatMeshBuilder.STRIDE * 4
+        const val STRIDE = BoatMeshBuilder.PACKED
         // géométrie construite une seule fois par processus (elle survit à une perte de contexte GL)
-        val sceneryData: FloatArray by lazy { BoatMeshes.scenery() }
+        val scenery: BoatChunks by lazy { BoatChunks(BoatMeshes.scenery()) }
         val boatData: FloatArray by lazy { BoatMeshes.boat() }
         val starData: FloatArray by lazy { BoatMeshes.starfish() }
         val boltData: FloatArray by lazy { BoatMeshes.bolt() }
@@ -157,7 +158,7 @@ internal class BoatRenderer(private val world: BoatWorld) : GLSurfaceView.Render
             return px
         }
 
-        /** Carte du lagon : R = fond entre -2 et +2 m (précis près de la surface), B = profondeur 0..8 m, V = distance au chenal (8..20 m). */
+        /** Carte du lagon : R = fond entre -2 et +2 m (précis près de la surface), B = profondeur 0..8 m, V = roche, A = corail. */
         private fun groundBytes(): ByteArray {
             BoatTrack.ensure()
             val n = BoatTrack.MAP_N
@@ -167,14 +168,14 @@ internal class BoatRenderer(private val world: BoatWorld) : GLSurfaceView.Render
                 val h = BoatTrack.height[i]
                 val r = (0.5f + h / 4f).coerceIn(0f, 1f)
                 val b = (-h / 8f).coerceIn(0f, 1f)
-                val g = ((BoatTrack.dist[i] - 8f) / 12f).coerceIn(0f, 1f)
-                px[o++] = (r * 255f + 0.5f).toInt().toByte(); px[o++] = (g * 255f + 0.5f).toInt().toByte(); px[o++] = (b * 255f + 0.5f).toInt().toByte(); px[o++] = -1
+                val g = BoatTrack.rockMap[i].coerceIn(0f, 1f); val a = BoatTrack.coralMap[i].coerceIn(0f, 1f)
+                px[o++] = (r * 255f + 0.5f).toInt().toByte(); px[o++] = (g * 255f + 0.5f).toInt().toByte(); px[o++] = (b * 255f + 0.5f).toInt().toByte(); px[o++] = (a * 255f + 0.5f).toInt().toByte()
             }
             return px
         }
 
         /** Prépare la géométrie sur un fil à part dès l'ouverture de l'écran (le fil de rendu compile les shaders pendant ce temps). */
-        fun prewarm() { Thread({ detailPixels.size; groundPixels.size; sceneryData.size; boatData.size; starData.size; boltData.size; sphereData.size; BoatPickups.ensure(); seaData.size; whaleData.size }, "boat-prewarm").apply { priority = Thread.NORM_PRIORITY - 1 }.start() }
+        fun prewarm() { Thread({ detailPixels.size; groundPixels.size; scenery.n; boatData.size; starData.size; boltData.size; sphereData.size; BoatPickups.ensure(); seaData.size; whaleData.size }, "boat-prewarm").apply { priority = Thread.NORM_PRIORITY - 1 }.start() }
         val SUN = floatArrayOf(0.58f, 0.62f, 0.52f).also { val l = sqrt(it[0] * it[0] + it[1] * it[1] + it[2] * it[2]); it[0] /= l; it[1] /= l; it[2] /= l }
     }
 
@@ -234,11 +235,11 @@ internal class BoatRenderer(private val world: BoatWorld) : GLSurfaceView.Render
             groundTex = buildGround()
             buildWater()
             val t3 = System.nanoTime()
-            sceneryVbo = staticVbo(sceneryData); sceneryCount = sceneryData.size / BoatMeshBuilder.STRIDE
-            boatVbo = staticVbo(boatData); boatCount = boatData.size / BoatMeshBuilder.STRIDE
-            starVbo = staticVbo(starData); starCount = starData.size / BoatMeshBuilder.STRIDE
-            boltVbo = staticVbo(boltData); boltCount = boltData.size / BoatMeshBuilder.STRIDE
-            sphereVbo = staticVbo(sphereData); sphereCount = sphereData.size / BoatMeshBuilder.STRIDE
+            sceneryVbo = packedVbo(scenery.data); sceneryCount = scenery.vertices
+            boatVbo = packedVbo(BoatMeshBuilder.packed(boatData)); boatCount = boatData.size / BoatMeshBuilder.STRIDE
+            starVbo = packedVbo(BoatMeshBuilder.packed(starData)); starCount = starData.size / BoatMeshBuilder.STRIDE
+            boltVbo = packedVbo(BoatMeshBuilder.packed(boltData)); boltCount = boltData.size / BoatMeshBuilder.STRIDE
+            sphereVbo = packedVbo(BoatMeshBuilder.packed(sphereData)); sphereCount = sphereData.size / BoatMeshBuilder.STRIDE
             seaVbo = staticVbo(seaData); seaCount = seaData.size / BoatSeaLife.STRIDE
             whaleVbo = staticVbo(whaleData); whaleCount = whaleData.size / BoatSeaLife.STRIDE
             val t4 = System.nanoTime()
@@ -304,6 +305,23 @@ internal class BoatRenderer(private val world: BoatWorld) : GLSurfaceView.Render
         GLES20.glBufferData(GLES20.GL_ARRAY_BUFFER, data.size * 4, fb, GLES20.GL_STATIC_DRAW)
         GLES20.glBindBuffer(GLES20.GL_ARRAY_BUFFER, 0)
         return id[0]
+    }
+
+    private fun packedVbo(data: ByteBuffer): Int {
+        val id = IntArray(1); GLES20.glGenBuffers(1, id, 0)
+        data.position(0)
+        GLES20.glBindBuffer(GLES20.GL_ARRAY_BUFFER, id[0])
+        GLES20.glBufferData(GLES20.GL_ARRAY_BUFFER, data.capacity(), data, GLES20.GL_STATIC_DRAW)
+        GLES20.glBindBuffer(GLES20.GL_ARRAY_BUFFER, 0)
+        return id[0]
+    }
+
+    /** Attributs du programme éclairé, pour le tampon lié (sommets compacts de BoatMeshBuilder.pack). */
+    private fun litAttribs() {
+        GLES20.glEnableVertexAttribArray(lPos); GLES20.glVertexAttribPointer(lPos, 3, GLES20.GL_FLOAT, false, STRIDE, 0)
+        GLES20.glEnableVertexAttribArray(lNrm); GLES20.glVertexAttribPointer(lNrm, 4, GLES20.GL_BYTE, true, STRIDE, 12)
+        GLES20.glEnableVertexAttribArray(lCol); GLES20.glVertexAttribPointer(lCol, 3, GLES20.GL_UNSIGNED_BYTE, true, STRIDE, 16)
+        GLES20.glEnableVertexAttribArray(lAnc); GLES20.glVertexAttribPointer(lAnc, 2, GLES20.GL_FLOAT, false, STRIDE, 20)
     }
 
     /** Maillage de l'eau : éventail d'anneaux autour de la caméra, serrés près d'elle, de plus en plus larges vers l'horizon. */
@@ -502,7 +520,7 @@ internal class BoatRenderer(private val world: BoatWorld) : GLSurfaceView.Render
         GLES20.glUniformMatrix4fv(lModel, 1, false, ident, 0)
         GLES20.glUniform2f(lMat, 0.10f, 1f)
         GLES20.glUniform3f(lGlow, 0f, 0f, 0f)
-        litMesh(sceneryVbo, sceneryCount)
+        sceneryDraw()
         Matrix.setIdentityM(model, 0)
         Matrix.translateM(model, 0, w.x, w.y + 0.07f, w.z)
         Matrix.rotateM(model, 0, w.yaw * 57.29578f, 0f, 1f, 0f)
@@ -715,11 +733,35 @@ internal class BoatRenderer(private val world: BoatWorld) : GLSurfaceView.Render
 
     private fun litMesh(vbo: Int, count: Int) {
         GLES20.glBindBuffer(GLES20.GL_ARRAY_BUFFER, vbo)
-        GLES20.glEnableVertexAttribArray(lPos); GLES20.glVertexAttribPointer(lPos, 3, GLES20.GL_FLOAT, false, STRIDE, 0)
-        GLES20.glEnableVertexAttribArray(lNrm); GLES20.glVertexAttribPointer(lNrm, 3, GLES20.GL_FLOAT, false, STRIDE, 12)
-        GLES20.glEnableVertexAttribArray(lCol); GLES20.glVertexAttribPointer(lCol, 3, GLES20.GL_FLOAT, false, STRIDE, 24)
-        GLES20.glEnableVertexAttribArray(lAnc); GLES20.glVertexAttribPointer(lAnc, 3, GLES20.GL_FLOAT, false, STRIDE, 36)
+        litAttribs()
         GLES20.glDrawArrays(GLES20.GL_TRIANGLES, 0, count)
+        GLES20.glBindBuffer(GLES20.GL_ARRAY_BUFFER, 0)
+    }
+
+    private val planes = FloatArray(20)
+
+    /** Le lagon : seulement les carrés qui touchent le champ de la caméra (plans tirés de la matrice), voisins regroupés. */
+    private fun sceneryDraw() {
+        val ch = scenery
+        for (k in 0 until 5) {            // gauche, droite, bas, haut, près
+            val row = k / 2; val sg = if (k % 2 == 0) 1f else -1f
+            val a = vp[3] + sg * vp[row]; val b = vp[7] + sg * vp[4 + row]; val c = vp[11] + sg * vp[8 + row]; val d = vp[15] + sg * vp[12 + row]
+            val l = max(sqrt(a * a + b * b + c * c), 1e-6f)
+            planes[k * 4] = a / l; planes[k * 4 + 1] = b / l; planes[k * 4 + 2] = c / l; planes[k * 4 + 3] = d / l
+        }
+        GLES20.glBindBuffer(GLES20.GL_ARRAY_BUFFER, sceneryVbo)
+        litAttribs()
+        var from = -1; var to = 0
+        for (i in 0 until ch.n) {
+            var seen = true
+            for (k in 0 until 5) {
+                val a = planes[k * 4]; val b = planes[k * 4 + 1]; val c = planes[k * 4 + 2]
+                if (a * ch.cx[i] + b * ch.cy[i] + c * ch.cz[i] + planes[k * 4 + 3] < -(abs(a) * ch.hx[i] + abs(b) * ch.hy[i] + abs(c) * ch.hz[i])) { seen = false; break }
+            }
+            if (seen) { if (from < 0) from = ch.first[i]; to = ch.first[i] + ch.count[i] }
+            else if (from >= 0) { GLES20.glDrawArrays(GLES20.GL_TRIANGLES, from, to - from); from = -1 }
+        }
+        if (from >= 0) GLES20.glDrawArrays(GLES20.GL_TRIANGLES, from, to - from)
         GLES20.glBindBuffer(GLES20.GL_ARRAY_BUFFER, 0)
     }
 

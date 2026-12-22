@@ -1,5 +1,9 @@
 # Nouveautés — GoodBrainRot
 
+## 4.93 — 2026-12-22
+- **Turbo Glisse — la nature dessine le parcours.** Fini la ligne de bouées tout autour (24 au lieu de 272, seulement là où elles aident). On longe maintenant une île de palmiers, un récif de corail, un passage de rochers avec une arche, une mangrove, des falaises, une île au phare et un village de plage. Le bord qu'on voit est bien celui qu'on touche.
+- **Le dérapage se dirige.** Bouton Glisser enfoncé, la croix garde la main sur le bateau : du même côté, le virage se serre nettement ; à l'opposé, il s'ouvre presque en ligne droite, sans jamais changer de côté. On peut tenir un seul dérapage dans tout un virage et même un S. Frôler le bord ne coupe plus la glissade, et un vrai choc rend quand même le turbo gagné.
+
 ## 4.92 — 2026-12-22
 - **Leçons de musique — un coup de pouce.** Après deux fausses notes de suite, la bonne lame (ou touche) brille doucement jusqu'à ce que l'enfant la trouve.
 - **L'écran reste allumé pendant qu'on joue**, jusqu'à 5 minutes après le dernier toucher : il ne s'éteint plus en pleine leçon.
