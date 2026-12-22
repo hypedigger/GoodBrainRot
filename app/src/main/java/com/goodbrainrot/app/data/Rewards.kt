@@ -1,0 +1,66 @@
+package com.goodbrainrot.app.data
+
+/**
+ * Les pièces : une seule bourse par enfant, la même dans toute l'appli. Les jeux paient comme avant (une course de
+ * Vroum : une centaine de pièces) ; apprendre rapporte nettement plus. Tous les montants de l'apprentissage sont dans
+ * [table]. Rien n'est tiré au sort, rien ne se perd, rien ne dépend du jour ni de l'heure.
+ *
+ * Du calcul pur, vérifié par RewardsTest (qui contient aussi les prix des deux boutiques, en séries de quiz).
+ */
+object Rewards {
+    /**
+     * Quiz, par question : [firstTry] trouvée du premier coup, [laterTry] trouvée ensuite, [finish] pour chaque question
+     * d'une série menée au bout, [newItem] quand un mot vient d'être acquis pour de bon.
+     * Leçons de musique : [phrase] par phrase apprise ; le morceau entier paie selon sa difficulté ([SONG]).
+     */
+    class Pay(val firstTry: Int, val laterTry: Int, val finish: Int, val newItem: Int, val phrase: Int)
+
+    /**
+     * Un petit se trompe plus souvent : chaque réussite lui rapporte un peu plus, pour qu'une série ordinaire vaille
+     * autant à 3 ans qu'à 7 (environ 180 pièces pour dix questions).
+     */
+    private val table: Map<AgeBand, Pay> = mapOf(
+        AgeBand.UNSET to Pay(firstTry = 17, laterTry = 4, finish = 3, newItem = 10, phrase = 25),
+        AgeBand.AGE_3_4 to Pay(firstTry = 18, laterTry = 6, finish = 3, newItem = 10, phrase = 28),
+        AgeBand.AGE_5_6 to Pay(firstTry = 17, laterTry = 4, finish = 3, newItem = 10, phrase = 25),
+        AgeBand.AGE_7_PLUS to Pay(firstTry = 16, laterTry = 3, finish = 3, newItem = 10, phrase = 22)
+    )
+    /** Morceau joué en entier : facile, moyen, difficile. */
+    private val SONG = listOf(70, 100, 140)
+    /** En plus, la première fois qu'on sait jouer un morceau. */
+    private const val NEW_SONG = 50
+
+    /** Cadeau de bienvenue d'un nouvel enfant, comme au garage de Vroum depuis toujours. */
+    const val WELCOME = 100
+
+    fun of(band: AgeBand): Pay = table.getValue(band)
+
+    /** Une question de quiz réussie. */
+    fun answer(band: AgeBand, firstTry: Boolean, newItem: Boolean): Int =
+        of(band).let { (if (firstTry) it.firstTry else it.laterTry) + (if (newItem) it.newItem else 0) }
+
+    /** Une série de [questions] questions menée au bout. */
+    fun finish(band: AgeBand, questions: Int): Int = of(band).finish * questions
+
+    fun phrase(band: AgeBand): Int = of(band).phrase
+
+    /** Un morceau de difficulté [level] (1 à 3) joué en entier ; [first] : l'enfant ne le savait pas encore. */
+    fun song(level: Int, first: Boolean): Int = SONG[(level - 1).coerceIn(0, 2)] + (if (first) NEW_SONG else 0)
+
+    /**
+     * Première ouverture de la bourse commune : les pièces de Vroum et celles du jardin s'additionnent. Un enfant qui
+     * n'avait jamais ouvert Vroum reçoit le cadeau du garage (plus 20 pièces par étoile de circuit).
+     */
+    fun openingPurse(vroum: Int?, garden: Int?, vroumStars: Int): Int = (vroum ?: garageGift(vroumStars)) + (garden ?: 0)
+    fun garageGift(vroumStars: Int): Int = WELCOME + 20 * vroumStars
+
+    /** Quelque chose à acheter : [id] dans sa boutique, et son prix. */
+    open class Item(val id: String, val price: Int)
+
+    /**
+     * Ce qui VIENT de devenir possible en passant de [before] à [now] pièces : le plus beau (le plus cher), ou rien.
+     * Ce que l'enfant pouvait déjà s'offrir avant n'est pas redit à chaque fois.
+     */
+    fun <T : Item> justWithinReach(items: List<T>, before: Int, now: Int): T? =
+        items.filter { it.price in (before + 1)..now }.maxByOrNull { it.price }
+}

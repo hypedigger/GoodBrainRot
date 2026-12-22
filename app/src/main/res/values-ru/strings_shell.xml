@@ -6,7 +6,7 @@
     <string name="profile_default_baby">Малыш</string>
     <string name="profile_default_child">Ребёнок</string>
     <string name="profile_delete_title">Удалить профиль «%1$s»?</string>
-    <string name="profile_delete_text">Весь прогресс этого профиля будет удалён. Это действие нельзя отменить.</string>
+    <string name="profile_delete_text">Всё, что принадлежит профилю «%1$s», будет удалено: успехи в учёбе, экранное время, рекорды, монеты, наклейки и инструменты. Другие дети сохранят всё. Это действие нельзя отменить.</string>
     <string name="profile_delete_yes">Удалить</string>
     <string name="profile_delete_cd">Удалить профиль «%1$s»</string>
     <string name="profile_locked_baby_mode">Выключите режим малыша, чтобы добавить или удалить профиль.</string>
@@ -18,10 +18,9 @@
     <string name="parents_duration_h_min">%1$d ч %2$02d мин</string>
     <string name="parents_chart_minutes">Минуты в день, последние 7 дней</string>
     <string name="parents_mastered_count">Освоено элементов: %1$d</string>
-    <string name="parents_reset_title">Сбросить статистику?</string>
-    <string name="parents_reset_text">Экранное время и прогресс профиля «%1$s» будут удалены. Это действие нельзя отменить.</string>
-    <string name="parents_reset_yes">Сбросить</string>
-    <string name="scores_reset_text">Все рекорды во всех играх будут удалены. Это действие нельзя отменить.</string>
+    <string name="parents_reset_text">Экранное время и результаты викторин профиля «%1$s» будут удалены. Наклейки, полученные за викторины, тоже исчезнут. Рекорды, монеты, выученные мелодии и всё выигранное в играх останутся. У других детей ничего не изменится. Это действие нельзя отменить.</string>
+    <string name="scores_reset_text">Все рекорды профиля «%1$s» во всех играх будут удалены. Монеты, звёзды, наклейки и покупки останутся. У других детей ничего не изменится. Это действие нельзя отменить.</string>
+    <string name="scores_reset_yes">Удалить</string>
     <!-- Imagiers sonores : interrupteur « dire le nom après le son » -->
     <string name="listen_say_name">Называть</string>
 </resources>

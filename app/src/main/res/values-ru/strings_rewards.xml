@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="purse_cd">Кошелёк, монет: %1$d</string>
+    <string name="album_title">Мой альбом</string>
+    <string name="album_new_stickers">Новые наклейки!</string>
+    <string name="goal_title">Можно купить!</string>
+    <string name="album_how_quiz">Дважды угадай с первого раза в викторине</string>
+    <string name="album_how_song">Сыграй мелодию до конца</string>
+    <string name="album_animals">Животные</string>
+    <string name="album_dinos">Динозавры</string>
+    <string name="album_flowers">Цветы</string>
+    <string name="album_letters">Буквы</string>
+    <string name="album_numbers">Цифры</string>
+    <string name="trophies_discover">Попробуй ещё!</string>
+    <string name="trophies_best_lap">Лучший круг</string>
+    <string name="trophies_starfish">Морских звёзд за круг</string>
+    <string name="parents_purse">Монеты: %1$d   ·   Наклейки: %2$d / %3$d</string>
+</resources>

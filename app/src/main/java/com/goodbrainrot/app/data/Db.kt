@@ -49,6 +49,17 @@ internal class Db private constructor(context: Context) :
         db.execSQL("CREATE TABLE $TABLE_META (key TEXT PRIMARY KEY, value TEXT)")
     }
 
+    /**
+     * Données par enfant ([ChildData]). Créée ici et non par une montée de [VERSION] : une base passée en version 2
+     * ferait planter une version antérieure de l'appli, alors qu'une table de plus lui est indifférente.
+     */
+    override fun onOpen(db: SQLiteDatabase) {
+        if (!db.isReadOnly) db.execSQL(
+            "CREATE TABLE IF NOT EXISTS $TABLE_CHILD (" +
+                "profile_id TEXT, key TEXT, value TEXT, PRIMARY KEY(profile_id, key))"
+        )
+    }
+
     override fun onUpgrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {
         // Schéma v1 : rien à migrer pour l'instant. Les évolutions futures
         // (sync cloud, etc.) ajouteront des branches ici.
@@ -64,6 +75,7 @@ internal class Db private constructor(context: Context) :
         const val TABLE_CAT_COUNTERS = "cat_counters"
         const val TABLE_SNAPSHOT = "learn_snapshot"
         const val TABLE_META = "meta"
+        const val TABLE_CHILD = "child_data"
 
         @Volatile
         private var instance: Db? = null

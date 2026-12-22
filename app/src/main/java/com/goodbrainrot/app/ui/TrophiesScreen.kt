@@ -1,21 +1,29 @@
 package com.goodbrainrot.app.ui
 
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.lazy.staggeredgrid.LazyVerticalStaggeredGrid
+import androidx.compose.foundation.lazy.staggeredgrid.StaggeredGridCells
+import androidx.compose.foundation.lazy.staggeredgrid.StaggeredGridItemSpan
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -23,159 +31,449 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.shadow
-import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.StrokeJoin
+import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.goodbrainrot.app.QuizType
 import com.goodbrainrot.app.R
 import com.goodbrainrot.app.Settings
 import com.goodbrainrot.app.data.AgeBand
 import com.goodbrainrot.app.data.HighScores
 import com.goodbrainrot.app.data.Profiles
+import com.goodbrainrot.app.data.ScoreEntry
+import com.goodbrainrot.app.data.Stats
 import com.goodbrainrot.app.data.shows
 import com.goodbrainrot.app.ui.theme.InkColor
+import java.util.Locale
 
 // ===========================================================================
-// Mur des trophées : étoiles de chaque circuit Vroum (Course / Arcade × 3 difficultés),
-// records datés de chaque jeu, plus belles tailles de Topiaire (meilleure précision par forme).
+// La salle des trophées de l'enfant qui joue : son album, puis une carte par activité où il a déjà gagné quelque
+// chose (quiz, morceaux, Vroum, bulles, étoiles, jardin, bateau, Crimson Sky). Ce qu'il n'a pas encore essayé n'est
+// pas un mur de cases vides mais une invitation : une rangée de tuiles qui y mènent.
 // ===========================================================================
 
 private val T_GOLD = Color(0xFFFFB300)
 private val T_CARD = Color(0xF2FFFFFF)
-private val DIFF_GLYPHS = listOf("🙂", "😎", "🔥")
-private val SHAPE_GLYPHS = listOf("⚪", "🟩", "🔺", "🐰", "⭐", "❤️", "🦆")
+
+/** Un record daté ; [route] : le jeu d'où il vient. */
+private class GameRecord(val route: String, val name: String, val icon: Int, val best: ScoreEntry)
 
 @Composable
-fun TrophiesScreen(onBack: () -> Unit) {
-    val ctx = LocalContext.current
-    val stars by Settings.vroumStars
-    val prec by Settings.gardenPrecision
-    @Suppress("UNUSED_EXPRESSION") HighScores.version.value
-    val totalStars = stars.values.sum()
-    val maxStars = THEMES.size * 2 * 3 * 3
-    Column(
-        Modifier.fillMaxSize()
-            .background(Brush.verticalGradient(listOf(Color(0xFFFFF4C9), Color(0xFFFFDDEB), Color(0xFFDCD6FF))))
-            .verticalScroll(rememberScrollState())
-            .padding(horizontal = 16.dp, vertical = 12.dp)
-    ) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            BackButton(onBack = onBack)
-            Image(painterResource(R.drawable.ic_trophy), contentDescription = null, modifier = Modifier.size(46.dp))
-            Text(stringResource(R.string.trophies_title), color = InkColor, fontWeight = FontWeight.ExtraBold, fontSize = 28.sp, modifier = Modifier.padding(start = 8.dp))
-        }
-        // compteur géant d'étoiles
-        Box(Modifier.fillMaxWidth().padding(top = 10.dp).shadow(6.dp, RoundedCornerShape(24.dp), clip = false).clip(RoundedCornerShape(24.dp))
-            .background(Brush.horizontalGradient(listOf(Color(0xFFFFD54F), Color(0xFFFF9F43)))).padding(vertical = 14.dp), contentAlignment = Alignment.Center) {
-            Text("★ $totalStars / $maxStars", color = Color.White, fontWeight = FontWeight.ExtraBold, fontSize = 32.sp)
-        }
+fun TrophiesScreen(onOpenActivity: (String) -> Unit, onBack: () -> Unit) {
+    val context = LocalContext.current
+    val profile by Profiles.version
+    val stats = Stats.version.intValue
+    val scores = HighScores.version.value
+    val child = remember(profile) { Profiles.current() }
+    val album = remember(profile, stats) { albumCount(context) }
+    val quizStars by Settings.quizStars
+    val circuits by Settings.vroumStars
+    val precision by Settings.gardenPrecision
+    val songs = Settings.learnedSongs()
+    val records = gameRecords(all = false).groupBy { it.route }
+    val boat = remember(scores, profile) { HighScores.boatLap to HighScores.boatStars }
+    // un quiz compte dès qu'un mot y est acquis ou qu'une série est finie
+    val quizzes = QUIZ_PAGES.filter { child.shows(it.route) && ((quizStars[it.type.name] ?: 0) > 0 || Stats.learnedCount(categoryKey(it.type)) > 0) }
 
-        SectionTitle(stringResource(R.string.trophies_stars))
-        for (t in THEMES) {
-            val cardId = remember(t.card) { ctx.resources.getIdentifier(t.card, "drawable", ctx.packageName) }
-            Row(Modifier.fillMaxWidth().padding(vertical = 5.dp).clip(RoundedCornerShape(20.dp)).background(T_CARD).padding(10.dp), verticalAlignment = Alignment.CenterVertically) {
-                if (cardId != 0) Image(painterResource(cardId), contentDescription = null, contentScale = ContentScale.Crop,
-                    modifier = Modifier.size(width = 74.dp, height = 56.dp).clip(RoundedCornerShape(14.dp)))
-                Column(Modifier.weight(1f).padding(start = 10.dp)) {
-                    Text(stringResource(t.nameRes), color = InkColor, fontWeight = FontWeight.ExtraBold, fontSize = 16.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                    Row(horizontalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.padding(top = 4.dp)) {
-                        for ((mode, label) in listOf("c" to R.string.vroum_race, "a" to R.string.vroum_endless)) {
-                            Column {
-                                // (tailles relevées : 10-11 sp étaient illisibles ; 2 colonnes de ~70 dp tiennent largement à 360 dp)
-                                Text(stringResource(label), color = InkColor.copy(alpha = 0.7f), fontSize = 13.sp, fontWeight = FontWeight.Bold, maxLines = 1)
-                                for (d in 0..2) {
-                                    val s = stars["${t.key}_$mode$d"] ?: 0
-                                    Row(verticalAlignment = Alignment.CenterVertically) {
-                                        Text(DIFF_GLYPHS[d], fontSize = 13.sp)
-                                        for (k in 0 until 3) Text("★", color = if (k < s) T_GOLD else InkColor.copy(alpha = 0.18f), fontSize = 16.sp)
-                                    }
-                                }
-                            }
+    // les activités de jeu sans aucun trophée, dans l'ordre de l'île
+    val empty = listOf(
+        Triple(Routes.VROUM, R.string.activity_vroum, R.drawable.ic_vroum) to (circuits.isEmpty() && Routes.VROUM !in records),
+        Triple(Routes.GARDEN, R.string.activity_garden, R.drawable.ic_garden) to (precision.isEmpty() && Routes.GARDEN !in records),
+        Triple(Routes.BUBBLES, R.string.activity_bubbles, 0) to (Routes.BUBBLES !in records),
+        Triple(Routes.STARS, R.string.activity_stars, 0) to (Routes.STARS !in records),
+        Triple(Routes.BOAT, R.string.activity_boat, R.drawable.ic_motorboat) to (boat.first == 0),
+        Triple(Routes.SHMUP, R.string.activity_shmup, R.drawable.ic_shmup) to (Routes.SHMUP !in records),
+        Triple(Routes.LEARN, R.string.activity_learn, R.drawable.ic_learn) to songs.isEmpty(),
+        Triple(Routes.HUB_GUESS, R.string.tab_quiz, R.drawable.ic_hub_recognize) to quizzes.isEmpty()
+    ).filter { it.second && child.shows(it.first.first) }.map { it.first }
+
+    PaperScenery(MenuTheme.HOME) {
+        Column(Modifier.fillMaxSize()) {
+            Row(Modifier.fillMaxWidth().padding(end = 12.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                BackButton(onBack = onBack)
+                Box(Modifier.weight(1f)) {
+                    Row(Modifier.menuGlass(14.dp).height(42.dp).padding(horizontal = 12.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(7.dp)) {
+                        Canvas(Modifier.size(28.dp)) { trophyCup() }
+                        QuizText(stringResource(R.string.trophies_title), maxSp = 21f, modifier = Modifier.weight(1f, fill = false))
+                    }
+                }
+                PurseChip(height = 44.dp) { onOpenActivity(Routes.album()) }
+            }
+            LazyVerticalStaggeredGrid(
+                StaggeredGridCells.Adaptive(300.dp), Modifier.fillMaxSize(), contentPadding = PaddingValues(start = 14.dp, end = 14.dp, top = 6.dp, bottom = 22.dp),
+                horizontalArrangement = Arrangement.spacedBy(12.dp), verticalItemSpacing = 12.dp
+            ) {
+                item(span = StaggeredGridItemSpan.FullLine) { AlbumBanner(album) { onOpenActivity(Routes.album()) } }
+                if (quizzes.isNotEmpty()) item {
+                    Shelf(3, stringResource(R.string.tab_quiz), { TrophyIcon(R.drawable.ic_hub_recognize) }) {
+                        for (q in quizzes) QuizRow(q, quizStars[q.type.name] ?: 0) { onOpenActivity(q.route) }
+                    }
+                }
+                if (songs.isNotEmpty()) item {
+                    Shelf(5, stringResource(R.string.activity_learn), { TrophyIcon(R.drawable.ic_learn) }, onPlay = { onOpenActivity(Routes.LEARN) }) {
+                        for (inst in LearnInstrument.entries) {
+                            val known = learnSongs(inst).filter { "${inst.key}:${it.id}" in songs }
+                            if (known.isNotEmpty()) SongRow(inst, known)
                         }
                     }
                 }
-            }
-        }
-
-        SectionTitle(stringResource(R.string.trophies_records))
-        GameRecords()
-
-        SectionTitle(stringResource(R.string.trophies_topiary))
-        Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(T_CARD).padding(vertical = 10.dp, horizontal = 6.dp), horizontalArrangement = Arrangement.SpaceEvenly) {
-            SHAPE_GLYPHS.forEachIndexed { i, g ->
-                val p = prec[i] ?: 0
-                Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.width(44.dp)) {
-                    Text(g, fontSize = 24.sp)
-                    Text(if (p > 0) "$p%" else "—", color = if (p >= 95) T_GOLD else InkColor.copy(alpha = if (p > 0) 0.85f else 0.35f), fontWeight = FontWeight.ExtraBold, fontSize = 14.sp, maxLines = 1, softWrap = false)
-                    Text(when { p >= 95 -> "🥇"; p >= 80 -> "🥈"; p > 0 -> "🥉"; else -> " " }, fontSize = 16.sp)
+                if (circuits.isNotEmpty() || Routes.VROUM in records) item {
+                    Shelf(7, stringResource(R.string.activity_vroum), { TrophyIcon(R.drawable.ic_vroum) }, onPlay = { onOpenActivity(Routes.VROUM) }) {
+                        CircuitStars(circuits)
+                        for (r in records[Routes.VROUM].orEmpty()) RecordRow(r)
+                    }
                 }
+                if (precision.isNotEmpty() || Routes.GARDEN in records) item {
+                    Shelf(11, stringResource(R.string.activity_garden), { TrophyIcon(R.drawable.ic_garden) }, onPlay = { onOpenActivity(Routes.GARDEN) }) {
+                        if (precision.isNotEmpty()) TopiaryMedals(precision)
+                        for (r in records[Routes.GARDEN].orEmpty()) RecordRow(r)
+                    }
+                }
+                for ((route, name) in listOf(Routes.BUBBLES to R.string.activity_bubbles, Routes.STARS to R.string.activity_stars, Routes.SHMUP to R.string.activity_shmup)) {
+                    val list = records[route] ?: continue
+                    item(key = route) {
+                        Shelf(route.length * 3, stringResource(name), { GameIcon(route, 34) }, onPlay = { onOpenActivity(route) }) { for (r in list) RecordRow(r) }
+                    }
+                }
+                if (boat.first > 0) item {
+                    Shelf(19, stringResource(R.string.activity_boat), { TrophyIcon(R.drawable.ic_motorboat) }, onPlay = { onOpenActivity(Routes.BOAT) }) {
+                        ValueRow(stringResource(R.string.trophies_best_lap), lapTime(boat.first)) { stopwatch() }
+                        if (boat.second > 0) ValueRow(stringResource(R.string.trophies_starfish), "${boat.second}") { quizStar(center, size.width * 0.42f, true) }
+                    }
+                }
+                if (empty.isNotEmpty()) item(span = StaggeredGridItemSpan.FullLine) { Discover(empty, onOpenActivity) }
             }
         }
-        Spacer(Modifier.height(24.dp))
     }
 }
 
-/** Records datés de chaque jeu et mode (meilleur score + date). [compact] : version espace parents. */
+private fun lapTime(centis: Int): String = String.format(Locale.US, "%d:%05.2f", centis / 6000, (centis % 6000) / 100f)
+
+// ---------------------------------------------------------------------------
+// Cartes
+// ---------------------------------------------------------------------------
+
+/** Une étagère : une activité et ce que l'enfant y a gagné. */
 @Composable
-internal fun GameRecords(compact: Boolean = false) {
+private fun Shelf(seed: Int, title: String, icon: @Composable () -> Unit, onPlay: (() -> Unit)? = null, content: @Composable ColumnScope.() -> Unit) {
+    Column(Modifier.fillMaxWidth().quizPaper(seed, 24.dp, lift = 4.dp).padding(horizontal = 14.dp, vertical = 11.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(9.dp)) {
+            icon()
+            QuizText(title, maxSp = 20f, align = TextAlign.Start, modifier = Modifier.weight(1f))
+            if (onPlay != null) PlayPill(onClick = onPlay)
+        }
+        content()
+    }
+}
+
+@Composable
+private fun AlbumBanner(count: Pair<Int, Int>, onClick: () -> Unit) {
+    val title = stringResource(R.string.album_title)
+    Row(
+        Modifier.fillMaxWidth().quizPaper(2, 26.dp, color = Color(0xFFFFE3EC), lift = 6.dp)
+            .clickable(remember { MutableInteractionSource() }, null, role = Role.Button, onClickLabel = title, onClick = onClick)
+            .padding(horizontal = 16.dp, vertical = 10.dp),
+        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)
+    ) {
+        Canvas(Modifier.size(62.dp)) { albumBook() }
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                QuizText(title, maxSp = 22f, modifier = Modifier.weight(1f, fill = false))
+                QuizText("${count.first} / ${count.second}", maxSp = 17f, weight = FontWeight.Bold, color = CoinInk)
+            }
+            Gauge(count.first.toFloat() / count.second.coerceAtLeast(1), Color(0xFFE2659A), Modifier.fillMaxWidth().height(10.dp))
+        }
+    }
+}
+
+@Composable
+private fun Gauge(share: Float, color: Color, modifier: Modifier) = Canvas(modifier) {
+    val r = CornerRadius(size.height / 2f)
+    drawRoundRect(Color(0x1F3D3550), size = size, cornerRadius = r)
+    if (share > 0f) drawRoundRect(color, size = Size((size.width * share.coerceAtMost(1f)).coerceAtLeast(size.height), size.height), cornerRadius = r)
+}
+
+@Composable
+private fun Stars3(n: Int, side: Int) = Canvas(Modifier.size((side * 3.2f).dp, side.dp).clearAndSetSemantics { contentDescription = "$n / 3" }) {
+    for (k in 0 until 3) quizStar(Offset(size.width * (k + 0.5f) / 3f, center.y), size.height * 0.42f, k < n)
+}
+
+@Composable
+private fun TrophyIcon(res: Int) = Image(painterResource(res), null, Modifier.size(38.dp))
+
+/** L'image d'un quiz : son icône, ou un de ses items quand l'icône du menu a un visage. */
+@Composable
+private fun QuizIcon(q: QuizPageDef) {
+    val context = LocalContext.current
+    if (q.iconRes != 0) Image(painterResource(q.iconRes), null, Modifier.size(32.dp))
+    else remember(q) { buildPool(context, q.type).firstOrNull() }?.let { Box(Modifier.size(32.dp).clip(RoundedCornerShape(8.dp))) { QuizTileContent(it, Modifier.fillMaxSize()) } }
+}
+
+/** Un quiz : ses mots acquis et sa meilleure série ; le toucher y ramène. */
+@Composable
+private fun QuizRow(q: QuizPageDef, stars: Int, onClick: () -> Unit) {
+    val context = LocalContext.current
+    val learned = Stats.learnedCount(categoryKey(q.type))
+    val total = remember(q) { if (q.type == QuizType.MAMA) com.goodbrainrot.app.data.MamaPairs.playable(context).size else buildPool(context, q.type).size }
+    Row(
+        Modifier.fillMaxWidth().clickable(remember { MutableInteractionSource() }, null, role = Role.Button, onClick = onClick),
+        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(9.dp)
+    ) {
+        QuizIcon(q)
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+            QuizText(stringResource(q.titleRes), maxSp = 15f, weight = FontWeight.Bold, align = TextAlign.Start)
+            Gauge(learned.toFloat() / total.coerceAtLeast(1), Color(0xFF45C07A), Modifier.fillMaxWidth().height(7.dp))
+        }
+        QuizText("$learned", maxSp = 15f, color = Color(0xFF1E7A3C), modifier = Modifier.widthIn(min = 22.dp))
+        Stars3(stars, 22)
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun SongRow(inst: LearnInstrument, known: List<LearnSong>) {
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(9.dp)) {
+        Image(painterResource(inst.iconRes), stringResource(inst.titleRes), Modifier.size(34.dp))
+        FlowRow(Modifier.weight(1f), horizontalArrangement = Arrangement.spacedBy(5.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
+            known.forEachIndexed { i, s ->
+                val title = stringResource(s.titleRes)
+                Box(Modifier.size(42.dp).quizPaper(i * 5 + 2, 10.dp, color = Color.White, lift = 2.dp).padding(4.dp).clearAndSetSemantics { contentDescription = title }) {
+                    QuizTileContent(remember(s.id) { songSticker(s) }, Modifier.fillMaxSize())
+                }
+            }
+        }
+        QuizText("${known.size} / ${learnSongs(inst).size}", maxSp = 14f, weight = FontWeight.Bold, color = CoinInk)
+    }
+}
+
+/** Les circuits où il y a des étoiles : la carte, le nom, et le total de la Course, du chrono et de l'Arcade. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun CircuitStars(stars: Map<String, Int>) {
+    val won = THEMES.mapNotNull { t ->
+        val sum = stars.entries.sumOf { (k, v) -> if (k.substringBeforeLast('_') == t.key) v else 0 }
+        if (sum > 0) t to sum else null
+    }
+    if (won.isEmpty()) return
+    FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        for ((t, sum) in won) {
+            val name = stringResource(t.nameRes)
+            Column(Modifier.width(76.dp).clearAndSetSemantics { contentDescription = "$name $sum" }, horizontalAlignment = Alignment.CenterHorizontally) {
+                DrawableSticker(t.card, Modifier.fillMaxWidth().height(50.dp).clip(RoundedCornerShape(12.dp)), crop = true)
+                QuizText(name, maxSp = 12f, minSp = 7f, weight = FontWeight.Bold)
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(3.dp)) {
+                    Canvas(Modifier.size(16.dp)) { quizStar(center, size.width * 0.42f, true) }
+                    QuizText("$sum", maxSp = 14f, color = CoinInk)
+                }
+            }
+        }
+    }
+}
+
+private val MEDALS = listOf(Color(0xFFFFC93D), Color(0xFFC3CBD8), Color(0xFFD99A62))
+
+/** Topiaire : une médaille par forme déjà taillée (or dès 95 %, argent dès 80 %). */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun TopiaryMedals(precision: Map<Int, Int>) {
+    FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        for ((shape, p) in precision.toSortedMap()) if (p > 0) Column(horizontalAlignment = Alignment.CenterHorizontally) {
+            Canvas(Modifier.size(46.dp)) {
+                val r = size.width / 2f
+                drawCircle(MEDALS[if (p >= 95) 0 else if (p >= 80) 1 else 2], r)
+                drawCircle(Color.White.copy(alpha = 0.55f), r * 0.80f, style = Stroke(r * 0.09f))
+                topiary(shape, r * 0.62f)
+            }
+            QuizText("$p %", maxSp = 13f, weight = FontWeight.Bold)
+        }
+    }
+}
+
+/** Les sept formes de la Topiaire, en buis : boule, cube, cône, lapin, étoile, cœur, canard. */
+private fun DrawScope.topiary(shape: Int, r: Float) {
+    val c = center; val leaf = Color(0xFF2F8F4E)
+    fun at(x: Float, y: Float) = Offset(c.x + x * r, c.y + y * r)
+    when (shape) {
+        0 -> drawCircle(leaf, r * 0.85f, c)
+        1 -> drawRoundRect(leaf, at(-0.75f, -0.75f), Size(r * 1.5f, r * 1.5f), CornerRadius(r * 0.18f))
+        2 -> Path().apply { at(0f, -0.95f).let { moveTo(it.x, it.y) }; at(0.8f, 0.8f).let { lineTo(it.x, it.y) }; at(-0.8f, 0.8f).let { lineTo(it.x, it.y) }; close() }
+            .let { drawPath(it, leaf); drawPath(it, leaf, style = Stroke(r * 0.16f, join = StrokeJoin.Round)) }
+        3 -> {
+            for (s in listOf(-1f, 1f)) drawOval(leaf, at(s * 0.36f - 0.2f, -1.05f), Size(r * 0.4f, r * 1.0f))
+            drawCircle(leaf, r * 0.62f, at(0f, 0.32f))
+        }
+        4 -> drawPath(goldStar(c, r), leaf)
+        5 -> Path().apply {
+            at(0f, 0.85f).let { moveTo(it.x, it.y) }
+            fun cu(x1: Float, y1: Float, x2: Float, y2: Float, x: Float, y: Float) { val a = at(x1, y1); val b = at(x2, y2); val e = at(x, y); cubicTo(a.x, a.y, b.x, b.y, e.x, e.y) }
+            cu(-1.4f, -0.15f, -0.7f, -1.2f, 0f, -0.4f); cu(0.7f, -1.2f, 1.4f, -0.15f, 0f, 0.85f); close()
+        }.let { drawPath(it, leaf) }
+        else -> {
+            drawOval(leaf, at(-0.9f, -0.05f), Size(r * 1.7f, r * 0.9f)); drawCircle(leaf, r * 0.42f, at(0.42f, -0.42f))
+            drawOval(leaf, at(0.68f, -0.48f), Size(r * 0.5f, r * 0.24f))
+        }
+    }
+}
+
+@Composable
+private fun RecordRow(r: GameRecord) = ValueRow(r.name.substringAfter(" · ", stringResource(R.string.vroum_best)), "${r.best.score}", sub = r.best.name) { trophyCup() }
+
+@Composable
+private fun ValueRow(name: String, value: String, sub: String? = null, icon: DrawScope.() -> Unit) {
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(9.dp)) {
+        Canvas(Modifier.size(26.dp), icon)
+        Column(Modifier.weight(1f)) {
+            QuizText(name, maxSp = 15f, weight = FontWeight.Bold, align = TextAlign.Start)
+            if (sub != null) QuizText(sub, maxSp = 12f, weight = FontWeight.Medium, color = QuizInk.copy(alpha = 0.7f), align = TextAlign.Start)
+        }
+        QuizText(value, maxSp = 20f, color = CoinInk)
+    }
+}
+
+/** Coupe dorée à deux anses. */
+internal fun DrawScope.trophyCup() {
+    val w = size.minDimension; val o = Offset(center.x - w / 2f, center.y - w / 2f)
+    fun p(x: Float, y: Float) = Offset(o.x + x * w, o.y + y * w)
+    val edge = Color(0xFFB97300); val gold = Color(0xFFFFC93D)
+    for (k in 0..1) for (s in listOf(0.10f, 0.62f)) drawArc(if (k == 0) edge else gold, 0f, 360f, false, p(s, 0.16f), Size(w * 0.28f, w * 0.30f), style = Stroke(w * (if (k == 0) 0.12f else 0.055f)))
+    val cup = Path().apply {
+        p(0.24f, 0.08f).let { moveTo(it.x, it.y) }; p(0.76f, 0.08f).let { lineTo(it.x, it.y) }
+        val a = p(0.76f, 0.52f); val b = p(0.60f, 0.62f); val e = p(0.50f, 0.62f); cubicTo(a.x, a.y, b.x, b.y, e.x, e.y)
+        val a2 = p(0.40f, 0.62f); val b2 = p(0.24f, 0.52f); val e2 = p(0.24f, 0.08f); cubicTo(a2.x, a2.y, b2.x, b2.y, e2.x, e2.y); close()
+    }
+    val line = Stroke(w * 0.075f, join = StrokeJoin.Round)
+    drawLine(edge, p(0.5f, 0.60f), p(0.5f, 0.84f), w * 0.17f); drawLine(gold, p(0.5f, 0.60f), p(0.5f, 0.84f), w * 0.09f)
+    drawPath(cup, edge, style = line); drawPath(cup, gold)
+    drawRoundRect(edge, p(0.24f, 0.78f), Size(w * 0.52f, w * 0.17f), CornerRadius(w * 0.05f)); drawRoundRect(Color(0xFF9C5B3B), p(0.28f, 0.815f), Size(w * 0.44f, w * 0.10f), CornerRadius(w * 0.03f))
+    drawPath(goldStar(p(0.5f, 0.31f), w * 0.13f), Color(0xFFFFF3C0))
+}
+
+private fun DrawScope.stopwatch() {
+    val r = size.minDimension * 0.38f; val c = Offset(center.x, center.y + r * 0.18f)
+    drawLine(Color(0xFF21506A), Offset(c.x, c.y - r * 1.35f), Offset(c.x, c.y - r), r * 0.34f, StrokeCap.Round)
+    drawCircle(Color(0xFF21506A), r, c); drawCircle(Color(0xFFD9F4F2), r * 0.76f, c)
+    drawLine(Color(0xFFFA7566), c, Offset(c.x + r * 0.34f, c.y - r * 0.42f), r * 0.17f, StrokeCap.Round)
+}
+
+/** Bulles et Pluie d'étoiles : dessinées (leurs icônes ont un visage) ; les autres jeux, leur icône. */
+@Composable
+private fun GameIcon(route: String, side: Int, icon: Int = R.drawable.ic_shmup) = when (route) {
+    Routes.BUBBLES -> Canvas(Modifier.size(side.dp)) {
+        val w = size.width
+        for ((x, y, r) in listOf(Triple(0.36f, 0.62f, 0.28f), Triple(0.70f, 0.36f, 0.21f), Triple(0.74f, 0.80f, 0.13f))) {
+            val c = Offset(x * w, y * w)
+            drawCircle(Color(0xFF8FD3FF), r * w, c); drawCircle(Color(0xFF3E8DEB), r * w, c, style = Stroke(w * 0.045f))
+            drawArc(Color.White, 200f, 70f, false, Offset(c.x - r * w * 0.62f, c.y - r * w * 0.62f), Size(r * w * 1.24f, r * w * 1.24f), style = Stroke(w * 0.05f, cap = StrokeCap.Round))
+        }
+    }
+    Routes.STARS -> Canvas(Modifier.size(side.dp)) {
+        quizStar(Offset(size.width * 0.42f, size.height * 0.56f), size.width * 0.34f, true)
+        quizStar(Offset(size.width * 0.80f, size.height * 0.26f), size.width * 0.16f, true)
+    }
+    else -> Image(painterResource(icon), null, Modifier.size(side.dp))
+}
+
+/** Ce qui reste à essayer : des tuiles qui invitent, jamais une liste de cases vides. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun Discover(entries: List<Triple<String, Int, Int>>, onOpen: (String) -> Unit) {
+    Column(Modifier.fillMaxWidth().padding(top = 4.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Box(Modifier.menuGlass(14.dp).padding(horizontal = 16.dp, vertical = 5.dp)) { QuizText(stringResource(R.string.trophies_discover), maxSp = 17f) }
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(10.dp, Alignment.CenterHorizontally), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            entries.forEachIndexed { i, (route, name, icon) ->
+                Column(
+                    Modifier.size(104.dp, 112.dp).quizPaper(50 + i, 22.dp, color = Color(0xFFFFFBEC), lift = 4.dp)
+                        .clickable(remember { MutableInteractionSource() }, null, role = Role.Button) { onOpen(route) }.padding(8.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.SpaceBetween
+                ) {
+                    GameIcon(route, 56, icon)
+                    QuizText(stringResource(name), maxSp = 13f, minSp = 7f, maxLines = 2, weight = FontWeight.Bold, modifier = Modifier.fillMaxWidth())
+                }
+            }
+        }
+    }
+}
+
+// ---------------------------------------------------------------------------
+// Records datés
+// ---------------------------------------------------------------------------
+
+/** Meilleur score de chaque jeu et mode de l'enfant actif. [all] = false (côté enfant) : pas ceux d'un jeu masqué à son âge. */
+@Composable
+private fun gameRecords(all: Boolean): List<GameRecord> {
     @Suppress("UNUSED_EXPRESSION") HighScores.version.value
-    Column {
-        val vroum = stringResource(R.string.activity_vroum); val garden = stringResource(R.string.activity_garden); val sky = stringResource(R.string.activity_shmup)
-        val bubbles = stringResource(R.string.activity_bubbles); val starRain = stringResource(R.string.activity_stars)
-        val expert = stringResource(R.string.arcade_lv_expert); val starStorm = stringResource(R.string.stars_lv_expert)
-        // côté enfant, pas de record d'un jeu masqué à son âge ; côté parents ([compact]), tout est là
-        val profileVersion by Profiles.version
-        val child = remember(profileVersion) { Profiles.current() }
-        val showSky = compact || child.shows(Routes.SHMUP)
-        // profil dont l'âge donne une autre durée de partie : ses records sont dans le tableau de cette durée
-        val timed = if (child.age == AgeBand.UNSET) emptyList() else listOf(
-            Triple(HighScores.Games.BUBBLES, bubbles, R.drawable.ic_bubbles) to Settings.bubblesDurationNow(),
-            Triple(HighScores.Games.STARS, starRain, R.drawable.ic_star) to Settings.starsDurationNow()
-        ).filter { it.second != ARCADE_DEFAULT_DURATION }.flatMap { (g, sec) ->
-            val len = "%d:%02d".format(sec / 60, sec % 60)
-            listOf(ArcadeLevel.CHILD to "", ArcadeLevel.EXPERT to " · " + (if (g.first == HighScores.Games.STARS) starStorm else expert)).map { (lv, suffix) ->
-                Triple(arcadeScoreKey(g.first, lv, sec), "${g.second}$suffix · $len", g.third)
-            }
+    val vroum = stringResource(R.string.activity_vroum); val garden = stringResource(R.string.activity_garden); val sky = stringResource(R.string.activity_shmup)
+    val bubbles = stringResource(R.string.activity_bubbles); val starRain = stringResource(R.string.activity_stars)
+    val expert = stringResource(R.string.arcade_lv_expert); val starStorm = stringResource(R.string.stars_lv_expert)
+    val profileVersion by Profiles.version
+    val child = remember(profileVersion) { Profiles.current() }
+    val hard = stringResource(R.string.shmup_mode_hard).lowercase().replaceFirstChar { it.uppercase() }
+    class Board(val key: String, val route: String, val name: String, val icon: Int)
+    // une autre durée de partie que celle par défaut (choisie, ou celle de son âge) a ses propres tableaux
+    val timed = listOf(
+        Board(HighScores.Games.BUBBLES, Routes.BUBBLES, bubbles, R.drawable.ic_bubbles) to Settings.bubblesDurationNow(),
+        Board(HighScores.Games.STARS, Routes.STARS, starRain, R.drawable.ic_star) to Settings.starsDurationNow()
+    ).filter { it.second != ARCADE_DEFAULT_DURATION && child.age != AgeBand.UNSET }.flatMap { (g, sec) ->
+        val len = "%d:%02d".format(sec / 60, sec % 60)
+        listOf(ArcadeLevel.CHILD to "", ArcadeLevel.EXPERT to (if (g.route == Routes.STARS) starStorm else expert) + " ").map { (lv, suffix) ->
+            Board(arcadeScoreKey(g.key, lv, sec), g.route, "${g.name} · $suffix$len", g.icon)
         }
-        val records = (listOf(
-            Triple(HighScores.Games.SHMUP, sky, R.drawable.ic_shmup),
-            Triple(HighScores.Games.SHMUP_HARD, sky + " · " + stringResource(R.string.shmup_mode_hard).lowercase().replaceFirstChar { it.uppercase() }, R.drawable.ic_shmup),
-            Triple(HighScores.Games.SHMUP_TIMED, sky + " · " + stringResource(R.string.trophies_mode_score_attack), R.drawable.ic_shmup),
-            Triple(HighScores.Games.SHMUP_BOSSRUSH, sky + " · " + stringResource(R.string.trophies_mode_boss_rush), R.drawable.ic_shmup),
-            Triple(HighScores.Games.VROUM, vroum + " · " + stringResource(R.string.vroum_race), R.drawable.ic_vroum),
-            Triple(HighScores.Games.VROUM_ENDLESS, vroum + " · " + stringResource(R.string.vroum_endless), R.drawable.ic_vroum),
-            Triple(HighScores.Games.GARDEN_ZEN, garden + " · " + stringResource(R.string.gz_mode_zen), R.drawable.ic_garden),
-            Triple(HighScores.Games.GARDEN_RUSH, garden + " · " + stringResource(R.string.gz_mode_rush), R.drawable.ic_garden),
-            Triple(HighScores.Games.GARDEN_SLICE, garden + " · " + stringResource(R.string.gz_mode_slice), R.drawable.ic_garden),
-            // bulles / étoiles : un tableau par niveau (clé historique = niveau enfant, durée par défaut)
-            Triple(HighScores.Games.BUBBLES, bubbles, R.drawable.ic_bubbles),
-            Triple(arcadeScoreKey(HighScores.Games.BUBBLES, ArcadeLevel.EXPERT, ARCADE_DEFAULT_DURATION), "$bubbles · $expert", R.drawable.ic_bubbles),
-            Triple(HighScores.Games.STARS, starRain, R.drawable.ic_star),
-            Triple(arcadeScoreKey(HighScores.Games.STARS, ArcadeLevel.EXPERT, ARCADE_DEFAULT_DURATION), "$starRain · $starStorm", R.drawable.ic_star),
-        ).filter { showSky || it.third != R.drawable.ic_shmup } + timed).mapNotNull { (key, name, icon) -> HighScores.top(key).firstOrNull()?.takeIf { it.score > 0 }?.let { Triple(name, icon, it) } }
+    }
+    val boards = listOf(
+        Board(HighScores.Games.SHMUP, Routes.SHMUP, sky, R.drawable.ic_shmup),
+        Board(HighScores.Games.SHMUP_HARD, Routes.SHMUP, "$sky · $hard", R.drawable.ic_shmup),
+        Board(HighScores.Games.SHMUP_TIMED, Routes.SHMUP, sky + " · " + stringResource(R.string.trophies_mode_score_attack), R.drawable.ic_shmup),
+        Board(HighScores.Games.SHMUP_BOSSRUSH, Routes.SHMUP, sky + " · " + stringResource(R.string.trophies_mode_boss_rush), R.drawable.ic_shmup),
+        Board(HighScores.Games.VROUM, Routes.VROUM, vroum + " · " + stringResource(R.string.vroum_race), R.drawable.ic_vroum),
+        Board(HighScores.Games.VROUM_ENDLESS, Routes.VROUM, vroum + " · " + stringResource(R.string.vroum_endless), R.drawable.ic_vroum),
+        Board(HighScores.Games.GARDEN_ZEN, Routes.GARDEN, garden + " · " + stringResource(R.string.gz_mode_zen), R.drawable.ic_garden),
+        Board(HighScores.Games.GARDEN_RUSH, Routes.GARDEN, garden + " · " + stringResource(R.string.gz_mode_rush), R.drawable.ic_garden),
+        Board(HighScores.Games.GARDEN_SLICE, Routes.GARDEN, garden + " · " + stringResource(R.string.gz_mode_slice), R.drawable.ic_garden),
+        // bulles / étoiles : un tableau par niveau (clé historique = niveau enfant, durée par défaut)
+        Board(HighScores.Games.BUBBLES, Routes.BUBBLES, bubbles, R.drawable.ic_bubbles),
+        Board(arcadeScoreKey(HighScores.Games.BUBBLES, ArcadeLevel.EXPERT, ARCADE_DEFAULT_DURATION), Routes.BUBBLES, "$bubbles · $expert", R.drawable.ic_bubbles),
+        Board(HighScores.Games.STARS, Routes.STARS, starRain, R.drawable.ic_star),
+        Board(arcadeScoreKey(HighScores.Games.STARS, ArcadeLevel.EXPERT, ARCADE_DEFAULT_DURATION), Routes.STARS, "$starRain · $starStorm", R.drawable.ic_star)
+    ) + timed
+    return boards.filter { all || child.shows(it.route) }
+        .mapNotNull { b -> HighScores.top(b.key).firstOrNull()?.takeIf { it.score > 0 }?.let { GameRecord(b.route, b.name, b.icon, it) } }
+}
+
+/** Les records de l'enfant actif, en liste serrée, pour l'espace parents (tous les jeux, même masqués à son âge). */
+@Composable
+internal fun GameRecords() {
+    val records = gameRecords(all = true)
+    Column {
         if (records.isEmpty()) Text(stringResource(R.string.trophies_none), color = InkColor.copy(alpha = 0.7f), fontSize = 15.sp, modifier = Modifier.padding(8.dp))
-        for ((name, icon, best) in records) {
-            Row(Modifier.fillMaxWidth().padding(vertical = if (compact) 2.dp else 4.dp).clip(RoundedCornerShape(18.dp)).background(T_CARD)
-                .padding(horizontal = 12.dp, vertical = if (compact) 5.dp else 8.dp), verticalAlignment = Alignment.CenterVertically) {
-                Image(painterResource(icon), contentDescription = null, modifier = Modifier.size(if (compact) 26.dp else 36.dp))
+        for (r in records) {
+            Row(
+                Modifier.fillMaxWidth().padding(vertical = 2.dp).clip(RoundedCornerShape(18.dp)).background(T_CARD).padding(horizontal = 12.dp, vertical = 5.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                GameIcon(r.route, 26, r.icon)
                 Column(Modifier.weight(1f).padding(start = 10.dp)) {
-                    Text(name, color = InkColor, fontWeight = FontWeight.Bold, fontSize = if (compact) 13.sp else 15.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                    Text(best.name, color = InkColor.copy(alpha = 0.7f), fontSize = if (compact) 12.sp else 14.sp, maxLines = 1)
+                    Text(r.name, color = InkColor, fontWeight = FontWeight.Bold, fontSize = 13.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text(r.best.name, color = InkColor.copy(alpha = 0.7f), fontSize = 12.sp, maxLines = 1)
                 }
-                Text("${best.score}", color = T_GOLD, fontWeight = FontWeight.ExtraBold, fontSize = if (compact) 16.sp else 20.sp)
+                Text("${r.best.score}", color = T_GOLD, fontWeight = FontWeight.ExtraBold, fontSize = 16.sp)
             }
         }
     }
-}
-
-@Composable
-private fun SectionTitle(text: String) {
-    Text(text, color = InkColor, fontWeight = FontWeight.ExtraBold, fontSize = 19.sp, modifier = Modifier.padding(top = 18.dp, bottom = 6.dp, start = 4.dp))
 }

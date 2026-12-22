@@ -7,13 +7,18 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import com.goodbrainrot.app.audio.GameMusic
 import com.goodbrainrot.app.audio.SoundEngine
-import com.goodbrainrot.app.data.AgeBand
 import com.goodbrainrot.app.data.AgeRules
+import com.goodbrainrot.app.data.ChildData
+import com.goodbrainrot.app.data.ChildKeys
 import com.goodbrainrot.app.data.Profiles
+import com.goodbrainrot.app.data.Rewards
 
 /**
  * Préférences de l'application, exposées en états Compose pour que les écrans
- * se recomposent quand une option change. Persistance : SharedPreferences.
+ * se recomposent quand une option change. Deux familles :
+ *  - les réglages de l'APPAREIL (volumes, commandes, options des quiz…), dans les SharedPreferences ;
+ *  - ce qui est à l'ENFANT qui joue (pièces, étoiles, achats, derniers choix), dans [ChildData] : relu par
+ *    [loadChild] à chaque changement de profil.
  */
 object Settings {
     private lateinit var sp: SharedPreferences
@@ -119,15 +124,17 @@ object Settings {
     // Jardinier : meilleure précision Topiaire par forme (0 boule … 6 canard) -> 0..100
     val gardenPrecision = mutableStateOf<Map<Int, Int>>(emptyMap())
 
-    // Jardinier Zen : pièces, paliers d'outils débloqués (manuel / électrique), outil actif, streak
-    val gardenCoins = mutableIntStateOf(0)
-    // Vroum : porte-monnaie (pièces gagnées en course), cumul à vie (rang de pilote), achats du garage, apparence choisie
-    val vroumCoins = mutableIntStateOf(0)
+    /** La bourse de l'enfant, commune à toute l'appli : quiz et leçons, Vroum, jardin (montants : [Rewards]). */
+    val coins = mutableIntStateOf(0)
+    /** Meilleur résultat (1 à 3 étoiles) à chaque quiz : nom du [QuizType] -> étoiles. */
+    val quizStars = mutableStateOf<Map<String, Int>>(emptyMap())
+    // Vroum : cumul des pièces gagnées en course (rang de pilote), achats du garage, apparence choisie
     val vroumCoinsTotal = mutableIntStateOf(0)
     val vroumOwned = mutableStateOf<Set<String>>(emptySet())
     val vroumLook = mutableStateOf<Map<String, String>>(emptyMap())      // "paint_<bolide>" -> peinture, "trail" -> traînée
     val vroumMissions = mutableStateOf<Set<String>>(emptySet())          // missions réussies : "<circuit>_<n>"
     val vroumStickers = mutableStateOf<Set<String>>(emptySet())          // album : "c_<circuit>", "t_<coupe>", "s_<image>"
+    // Jardinier Zen : paliers d'outils débloqués (manuel / électrique), outil actif, streak
     val gardenManualTier = mutableIntStateOf(0)      // 0..6 = dernier palier acheté (0 = coupe-ongles, 6 = Épée de feu)
     val gardenElectricTier = mutableIntStateOf(-1)   // -1 = filière pas encore ouverte
     val gardenActiveTool = mutableIntStateOf(0)      // 0..6 manuel, 10..15 électrique
@@ -181,34 +188,11 @@ object Settings {
         // nouvelle clé : l'ancien réglage (35 % par défaut) est abandonné, tout le monde repart à 75 %
         enemyEntryVuln.floatValue = sp.getFloat("enemy_entry_vuln2", 0.75f)
         applyShmupVolumes()
-        vroumEndlessUnlocked.value = sp.getBoolean("vroum_endless", false)
-        vroumTutoSeen.value = sp.getBoolean("vroum_tuto_seen", false)
-        vroumVehicle.intValue = sp.getInt("vroum_vehicle", 0)
         boatMinimap.value = sp.getBoolean("boat_minimap", true)
         // (nouvelle clé : l'ancien choix « boat_drift_only » est abandonné, tout le monde passe une fois à la manette)
         boatScheme.intValue = sp.getInt("boat_scheme", 0).coerceIn(0, 2)
         boatTurnDeg.floatValue = sp.getFloat("boat_turn_deg", 55f)
         boatDoubleTap.floatValue = sp.getFloat("boat_double_tap", 0.30f)
-        gardenPrecision.value = (sp.getString("garden_prec", "") ?: "").split("|").mapNotNull { e ->
-            val p = e.split(":"); if (p.size == 2) p[0].toIntOrNull()?.let { k -> p[1].toIntOrNull()?.let { k to it } } else null
-        }.toMap()
-        vroumStars.value = (sp.getString("vroum_stars", "") ?: "").split("|").mapNotNull { e ->
-            val p = e.split(":"); if (p.size == 2) p[1].toIntOrNull()?.let { p[0] to it } else null
-        }.toMap()
-        gardenCoins.intValue = sp.getInt("garden_coins", 0)
-        // première ouverture du garage : cadeau de bienvenue, plus 20 pièces par étoile déjà gagnée dans Vroum
-        if (!sp.contains("vroum_coins")) { val gift = 100 + 20 * vroumStars.value.values.sum(); sp.edit().putInt("vroum_coins", gift).putInt("vroum_coins_total", gift).apply() }
-        vroumCoins.intValue = sp.getInt("vroum_coins", 0); vroumCoinsTotal.intValue = sp.getInt("vroum_coins_total", 0)
-        vroumOwned.value = (sp.getString("vroum_owned", "") ?: "").split("|").filter { it.isNotEmpty() }.toSet()
-        vroumMissions.value = (sp.getString("vroum_missions", "") ?: "").split("|").filter { it.isNotEmpty() }.toSet()
-        vroumStickers.value = (sp.getString("vroum_stickers", "") ?: "").split("|").filter { it.isNotEmpty() }.toSet()
-        vroumLook.value = (sp.getString("vroum_look", "") ?: "").split("|").mapNotNull { e -> val q = e.split(":"); if (q.size == 2) q[0] to q[1] else null }.toMap()
-        gardenManualTier.intValue = sp.getInt("garden_manual", 0)
-        gardenElectricTier.intValue = sp.getInt("garden_electric", -1)
-        gardenActiveTool.intValue = sp.getInt("garden_tool", 0)
-        gardenStreak.intValue = sp.getInt("garden_streak", 0)
-        gardenLastDay.value = sp.getString("garden_last_day", "") ?: ""
-        gardenDailyBonusDay.value = sp.getString("garden_bonus_day", "") ?: ""
         quizAutoDifficulty.value = sp.getBoolean("quiz_auto_difficulty", true)
         quizChoices.intValue = sp.getInt("quiz_choices", 6)
         quizQuestions.intValue = sp.getInt("quiz_questions", 10)
@@ -219,6 +203,46 @@ object Settings {
         guitarTypeIndex.intValue = sp.getInt("guitar_type", 0)
         guitarStrings.intValue = sp.getInt("guitar_strings", 6)
         guitarFrets.intValue = sp.getInt("guitar_frets", 12)
+    }
+
+    /** L'enfant actif a changé (ou l'appli démarre) : ses pièces, étoiles, achats et derniers choix. */
+    fun loadChild() {
+        vroumEndlessUnlocked.value = ChildData.flag("vroum_endless")
+        vroumTutoSeen.value = ChildData.flag("vroum_tuto_seen")
+        vroumVehicle.intValue = ChildData.int("vroum_vehicle", 0)
+        vroumStars.value = ChildData.map("vroum_stars").mapNotNull { (k, v) -> v.toIntOrNull()?.let { k to it } }.toMap()
+        // première ouverture de la bourse commune : Vroum et le jardin y versent chacun la leur
+        if (ChildData.text("coins") == null) {
+            val stars = vroumStars.value.values.sum()
+            ChildData.put(
+                "coins" to Rewards.openingPurse(ChildData.text("vroum_coins")?.toIntOrNull(), ChildData.text("garden_coins")?.toIntOrNull(), stars),
+                "vroum_coins_total" to ChildData.int("vroum_coins_total", Rewards.garageGift(stars)),
+                "vroum_coins" to null, "garden_coins" to null
+            )
+        }
+        coins.intValue = ChildData.int("coins", 0)
+        quizStars.value = ChildData.map("quiz_stars").mapValues { it.value.toIntOrNull() ?: 0 }
+        vroumCoinsTotal.intValue = ChildData.int("vroum_coins_total", 0)
+        vroumOwned.value = ChildData.set("vroum_owned")
+        vroumMissions.value = ChildData.set("vroum_missions")
+        vroumStickers.value = ChildData.set("vroum_stickers")
+        vroumLook.value = ChildData.map("vroum_look")
+        gardenPrecision.value = ChildData.map("garden_prec")
+            .mapNotNull { (k, v) -> k.toIntOrNull()?.let { a -> v.toIntOrNull()?.let { a to it } } }.toMap()
+        gardenManualTier.intValue = ChildData.int("garden_manual", 0)
+        gardenElectricTier.intValue = ChildData.int("garden_electric", -1)
+        gardenActiveTool.intValue = ChildData.int("garden_tool", 0)
+        gardenStreak.intValue = ChildData.int("garden_streak", 0)
+        gardenLastDay.value = ChildData.text("garden_last_day") ?: ""
+        gardenDailyBonusDay.value = ChildData.text("garden_bonus_day") ?: ""
+        childVersion.intValue++
+    }
+
+    /** Profil supprimé : ses anciennes clés, d'avant [ChildData], s'en vont aussi. */
+    fun forgetChild(profileId: String) {
+        val e = sp.edit()
+        for (k in ChildKeys.FORMER_PER_PROFILE) e.remove("${k}_$profileId")
+        e.apply()
     }
 
     fun setBabyMode(value: Boolean) {
@@ -317,37 +341,52 @@ object Settings {
         sp.edit().putBoolean("realistic_instruments", value).apply()
     }
 
+    /** Mémorise le meilleur résultat à un quiz (ne régresse jamais). */
+    fun setQuizStars(type: QuizType, stars: Int) {
+        if (stars <= (quizStars.value[type.name] ?: 0)) return
+        quizStars.value = quizStars.value + (type.name to stars)
+        ChildData.put("quiz_stars" to quizStars.value)
+    }
+    fun clearQuizStars() { quizStars.value = emptyMap(); ChildData.put("quiz_stars" to null) }
+
     /** Mémorise le meilleur nombre d'étoiles pour un circuit (ne régresse jamais). */
     fun setVroumStars(key: String, stars: Int) {
         if (stars <= (vroumStars.value[key] ?: 0)) return
         val m = vroumStars.value.toMutableMap(); m[key] = stars; vroumStars.value = m
-        sp.edit().putString("vroum_stars", m.entries.joinToString("|") { "${it.key}:${it.value}" }).apply()
+        ChildData.put("vroum_stars" to m)
     }
     /** Fantôme du meilleur temps d'une Course : "véhicule;temps;d0:l0,d1:l1,..." (dist en dm, voie, un échantillon / 0,25 s). */
     fun setGardenPrecision(shape: Int, prec: Int) {
         if (prec <= (gardenPrecision.value[shape] ?: 0)) return
         val m = gardenPrecision.value.toMutableMap(); m[shape] = prec; gardenPrecision.value = m
-        sp.edit().putString("garden_prec", m.entries.joinToString("|") { "${it.key}:${it.value}" }).apply()
+        ChildData.put("garden_prec" to m)
     }
 
-    fun addVroumMission(key: String) { vroumMissions.value = vroumMissions.value + key; sp.edit().putString("vroum_missions", vroumMissions.value.joinToString("|")).apply() }
-    fun addVroumSticker(key: String) { vroumStickers.value = vroumStickers.value + key; sp.edit().putString("vroum_stickers", vroumStickers.value.joinToString("|")).apply() }
+    fun addVroumMission(key: String) { vroumMissions.value = vroumMissions.value + key; ChildData.put("vroum_missions" to vroumMissions.value) }
+    fun addVroumSticker(key: String) { vroumStickers.value = vroumStickers.value + key; ChildData.put("vroum_stickers" to vroumStickers.value) }
+    /** Des pièces gagnées, où que ce soit dans l'appli. */
+    fun addCoins(n: Int) {
+        if (n <= 0) return
+        coins.intValue += n
+        ChildData.put("coins" to coins.intValue)
+    }
+    /** Pièces d'une course : dans la bourse, et au compte du rang de pilote. */
     fun addVroumCoins(n: Int) {
         if (n <= 0) return
-        vroumCoins.intValue += n; vroumCoinsTotal.intValue += n
-        sp.edit().putInt("vroum_coins", vroumCoins.intValue).putInt("vroum_coins_total", vroumCoinsTotal.intValue).apply()
+        coins.intValue += n; vroumCoinsTotal.intValue += n
+        ChildData.put("coins" to coins.intValue, "vroum_coins_total" to vroumCoinsTotal.intValue)
     }
     /** Achat du garage : débite le porte-monnaie et mémorise l'objet ; false s'il manque des pièces. */
     fun buyVroum(key: String, price: Int): Boolean {
         if (key in vroumOwned.value) return true
-        if (vroumCoins.intValue < price) return false
-        vroumCoins.intValue -= price; vroumOwned.value = vroumOwned.value + key
-        sp.edit().putInt("vroum_coins", vroumCoins.intValue).putString("vroum_owned", vroumOwned.value.joinToString("|")).apply()
+        if (coins.intValue < price) return false
+        coins.intValue -= price; vroumOwned.value = vroumOwned.value + key
+        ChildData.put("coins" to coins.intValue, "vroum_owned" to vroumOwned.value)
         return true
     }
     fun setVroumLook(k: String, v: String) {
         val m = vroumLook.value.toMutableMap(); m[k] = v; vroumLook.value = m
-        sp.edit().putString("vroum_look", m.entries.joinToString("|") { "${it.key}:${it.value}" }).apply()
+        ChildData.put("vroum_look" to m)
     }
     fun setBoatMinimap(value: Boolean) {
         boatMinimap.value = value
@@ -367,27 +406,32 @@ object Settings {
 
     fun setVroumTutoSeen(value: Boolean) {
         vroumTutoSeen.value = value
-        sp.edit().putBoolean("vroum_tuto_seen", value).apply()
+        ChildData.put("vroum_tuto_seen" to value)
     }
 
-    fun setVroumVehicle(v: Int) { if (vroumVehicle.intValue != v) { vroumVehicle.intValue = v; sp.edit().putInt("vroum_vehicle", v).apply() } }
+    fun setVroumVehicle(v: Int) { if (vroumVehicle.intValue != v) { vroumVehicle.intValue = v; ChildData.put("vroum_vehicle" to v) } }
 
-    fun vroumGhost(key: String): String? = sp.getString("vroum_ghost_$key", null)
-    fun setVroumGhost(key: String, v: String) = sp.edit().putString("vroum_ghost_$key", v).apply()
+    fun vroumGhost(key: String): String? = ChildData.text(ChildKeys.GHOST + key)
+    fun setVroumGhost(key: String, v: String) = ChildData.put(ChildKeys.GHOST + key to v)
 
-    fun setGardenCoins(v: Int) { gardenCoins.intValue = v; sp.edit().putInt("garden_coins", v).apply() }
-    fun setGardenManualTier(v: Int) { gardenManualTier.intValue = v; sp.edit().putInt("garden_manual", v).apply() }
-    fun setGardenElectricTier(v: Int) { gardenElectricTier.intValue = v; sp.edit().putInt("garden_electric", v).apply() }
-    fun setGardenActiveTool(v: Int) { gardenActiveTool.intValue = v; sp.edit().putInt("garden_tool", v).apply() }
+    /** Achat d'un outil du jardin (palier [tier] de sa filière), aussitôt pris en main ; false s'il manque des pièces. */
+    fun buyGardenTool(id: Int, electric: Boolean, tier: Int, price: Int): Boolean {
+        if (coins.intValue < price) return false
+        coins.intValue -= price; gardenActiveTool.intValue = id
+        if (electric) gardenElectricTier.intValue = tier else gardenManualTier.intValue = tier
+        ChildData.put("coins" to coins.intValue, (if (electric) "garden_electric" else "garden_manual") to tier, "garden_tool" to id)
+        return true
+    }
+    fun setGardenActiveTool(v: Int) { gardenActiveTool.intValue = v; ChildData.put("garden_tool" to v) }
     fun setGardenStreak(v: Int, day: String) {
         gardenStreak.intValue = v; gardenLastDay.value = day
-        sp.edit().putInt("garden_streak", v).putString("garden_last_day", day).apply()
+        ChildData.put("garden_streak" to v, "garden_last_day" to day)
     }
-    fun setGardenDailyBonusDay(day: String) { gardenDailyBonusDay.value = day; sp.edit().putString("garden_bonus_day", day).apply() }
+    fun setGardenDailyBonusDay(day: String) { gardenDailyBonusDay.value = day; ChildData.put("garden_bonus_day" to day) }
 
     fun setVroumEndlessUnlocked(value: Boolean) {
         vroumEndlessUnlocked.value = value
-        sp.edit().putBoolean("vroum_endless", value).apply()
+        ChildData.put("vroum_endless" to value)
     }
 
     fun setQuizAutoDifficulty(value: Boolean) {
@@ -415,45 +459,27 @@ object Settings {
         sp.edit().putInt("quiz_points_wrong", value).apply()
     }
 
-    fun setBubblesDuration(value: Int) {
-        bubblesDuration.intValue = value
-        sp.edit().putInt("bubbles_duration", value).apply()
-    }
-
-    fun setStarsDuration(value: Int) {
-        starsDuration.intValue = value
-        sp.edit().putInt("stars_duration", value).apply()
-    }
-
-    // Réglages de jeu PAR PROFIL, dès que l'âge du profil est renseigné : son âge donne la valeur de départ, puis son
-    // dernier choix est gardé. Sans âge : le réglage commun à l'appareil (durées), ou « Moyen » à chaque ouverture (Vroum).
-    private val ageSettingsVersion = mutableIntStateOf(0)
+    // Réglages de jeu PAR ENFANT : le dernier choix est gardé. Avant tout choix, la durée réglée autrefois pour tout
+    // l'appareil, sinon la valeur de départ de son âge.
+    private val childVersion = mutableIntStateOf(0)
 
     private fun arcadeDuration(key: String, shared: Int): Int {
-        ageSettingsVersion.intValue; Profiles.version.value
-        val p = Profiles.current()
-        if (p.age == AgeBand.UNSET || !initialized) return shared
-        // (une durée déjà choisie à la main sur l'appareil passe devant celle de l'âge)
-        return sp.getInt("${key}_${p.id}", if (sp.contains(key)) shared else AgeRules.of(p.age).arcadeSeconds)
+        childVersion.intValue; Profiles.version.value
+        if (!initialized) return shared
+        return ChildData.int(key, if (sp.contains(key)) shared else AgeRules.of(Profiles.current().age).arcadeSeconds)
     }
     fun bubblesDurationNow(): Int = arcadeDuration("bubbles_duration", bubblesDuration.intValue)
     fun starsDurationNow(): Int = arcadeDuration("stars_duration", starsDuration.intValue)
-    fun chooseBubblesDuration(value: Int) = chooseForProfile("bubbles_duration", value) { setBubblesDuration(value) }
-    fun chooseStarsDuration(value: Int) = chooseForProfile("stars_duration", value) { setStarsDuration(value) }
+    fun chooseBubblesDuration(value: Int) = choose("bubbles_duration", value)
+    fun chooseStarsDuration(value: Int) = choose("stars_duration", value)
 
     /** Difficulté proposée à l'ouverture de Vroum (0 facile, 1 moyen, 2 difficile). */
-    fun vroumDifficulty(): Int {
-        val p = Profiles.current()
-        val start = AgeRules.of(p.age).vroumDifficulty
-        return if (p.age == AgeBand.UNSET || !initialized) start else sp.getInt("vroum_difficulty_${p.id}", start).coerceIn(0, 2)
-    }
-    fun chooseVroumDifficulty(value: Int) = chooseForProfile("vroum_difficulty", value) { }
+    fun vroumDifficulty(): Int = ChildData.int("vroum_difficulty", AgeRules.of(Profiles.current().age).vroumDifficulty).coerceIn(0, 2)
+    fun chooseVroumDifficulty(value: Int) = choose("vroum_difficulty", value)
 
-    private fun chooseForProfile(key: String, value: Int, withoutAge: () -> Unit) {
-        val p = Profiles.current()
-        if (p.age == AgeBand.UNSET) { withoutAge(); return }
-        sp.edit().putInt("${key}_${p.id}", value).apply()
-        ageSettingsVersion.intValue++
+    private fun choose(key: String, value: Int) {
+        ChildData.put(key to value)
+        childVersion.intValue++
     }
 
     fun setGuitarTypeIndex(value: Int) {
@@ -471,26 +497,18 @@ object Settings {
         sp.edit().putInt("guitar_frets", value).apply()
     }
 
-    // Musique › Apprentissage : morceaux joués jusqu'au bout, PAR PROFIL (« xylophone:ode », « piano:elise »…).
-    private val learnVersion = mutableIntStateOf(0)
-
-    private fun learnKey(): String =
-        "learn_done_" + com.goodbrainrot.app.data.Profiles.currentId.value.ifBlank { "default" }
-
-    /** Morceaux appris par le profil actif (se recompose au changement de profil ou après [markLearned]). */
+    // Musique › Apprentissage : morceaux joués jusqu'au bout par l'enfant actif (« xylophone:ode », « piano:elise »…).
     fun learnedSongs(): Set<String> {
-        learnVersion.intValue
-        if (!initialized) return emptySet()
-        return (sp.getString(learnKey(), "") ?: "").split("|").filter { it.isNotEmpty() }.toSet()
+        childVersion.intValue
+        return ChildData.set(ChildKeys.LEARNED_SONGS)
     }
 
     fun markLearned(instrument: String, songId: String) {
-        if (!initialized) return
         val entry = "$instrument:$songId"
         val done = learnedSongs()
         if (entry in done) return
-        sp.edit().putString(learnKey(), (done + entry).joinToString("|")).apply()
-        learnVersion.intValue++
+        ChildData.put(ChildKeys.LEARNED_SONGS to done + entry)
+        childVersion.intValue++
     }
 }
 

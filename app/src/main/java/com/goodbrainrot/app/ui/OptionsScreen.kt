@@ -269,16 +269,18 @@ private fun QuizTab() {
 @Composable
 private fun ArcadeTab() {
     @Suppress("UNUSED_VARIABLE") val v = HighScores.version.value // recomposition après reset
+    val profileVersion by com.goodbrainrot.app.data.Profiles.version
+    val child = remember(profileVersion) { com.goodbrainrot.app.data.Profiles.current().name }
     // Effacer tous les records demande une confirmation : un tap de travers ne doit rien détruire
     var confirmReset by remember { mutableStateOf(false) }
     if (confirmReset) {
         androidx.compose.material3.AlertDialog(
             onDismissRequest = { confirmReset = false },
-            title = { Text(stringResource(R.string.reset_scores)) },
-            text = { Text(stringResource(R.string.scores_reset_text)) },
+            title = { Text(stringResource(R.string.reset_scores, child)) },
+            text = { Text(stringResource(R.string.scores_reset_text, child)) },
             confirmButton = {
                 androidx.compose.material3.TextButton(onClick = { HighScores.resetAll(); confirmReset = false }) {
-                    Text(stringResource(R.string.parents_reset_yes), color = Color(0xFFD04A5A), fontWeight = FontWeight.Bold)
+                    Text(stringResource(R.string.scores_reset_yes), color = Color(0xFFD04A5A), fontWeight = FontWeight.Bold)
                 }
             },
             dismissButton = {
@@ -300,7 +302,7 @@ private fun ArcadeTab() {
                 modifier = Modifier.padding(end = 6.dp).size(18.dp)
             )
             Text(
-                text = stringResource(R.string.reset_scores),
+                text = stringResource(R.string.reset_scores, child),
                 color = Color.White,
                 fontWeight = FontWeight.Bold,
                 fontSize = 16.sp

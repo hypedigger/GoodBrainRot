@@ -1,5 +1,12 @@
 # Nouveautés — GoodBrainRot
 
+## 5.1 — 2026-12-22
+- **Apprendre fait gagner des pièces.** Chaque bonne réponse du premier coup, chaque mot appris, chaque phrase de musique remplit la bourse de l'enfant, affichée sur l'accueil. Elle sert dans Vroum comme au jardin. À la fin d'un quiz ou d'une leçon, les pièces tombent dans la bourse, et si quelque chose vient de devenir accessible, l'appli le montre et y mène d'un toucher.
+- **Un album d'autocollants pour toute l'appli** : animaux, véhicules, dinosaures, fleurs, lettres, chiffres, couleurs, chansons… Ce que l'enfant sait déjà y est tout de suite. On touche un autocollant pour l'entendre.
+- **Chaque enfant a ses affaires** : scores, pièces, véhicules, outils, autocollants, records et dernières parties ne se mélangent plus. À la mise à jour, chaque profil existant garde tout ce qui était partagé : rien n'est perdu. Effacer un suivi ou un profil dit exactement ce qui disparaît.
+- **La salle des trophées** montre maintenant les quiz, la musique et tous les jeux.
+- Le petit voilier de l'île n'a plus de visage.
+
 ## 5.0 — 2026-12-22
 - **Moins de batterie, moins de chaleur** : toute l'appli suit une seule cadence, 60 images par seconde au plus au lieu de 120 sur les écrans rapides, et 30 quand personne ne touche l'écran. La pleine cadence revient dès le premier toucher, et la vitesse des jeux ne change pas.
 - **Vroum et Crimson Sky s'ouvrent tout de suite** : leurs images se chargent en arrière-plan, à la bonne taille et seulement quand il faut.

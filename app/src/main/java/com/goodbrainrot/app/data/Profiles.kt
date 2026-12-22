@@ -6,6 +6,7 @@ import android.database.sqlite.SQLiteDatabase
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import com.goodbrainrot.app.R
+import com.goodbrainrot.app.Settings
 import org.json.JSONArray
 import java.util.UUID
 
@@ -28,8 +29,8 @@ data class ChildProfile(
 
 /**
  * Profils enfants (multi-enfants par appareil), persistés en **SQLite** ([Db]).
- * Toutes les données d'apprentissage ([Stats], répétition espacée) sont
- * rattachées au profil **courant** via son id.
+ * Toutes les données d'apprentissage ([Stats], répétition espacée) et de jeu
+ * ([ChildData]) sont rattachées au profil **courant** via son id.
  */
 object Profiles {
     private lateinit var db: Db
@@ -190,6 +191,7 @@ object Profiles {
         if (age != AgeBand.UNSET) putMeta(db.writableDatabase, META_AGE + p.id, age.code)
         list.add(p)
         currentId.value = p.id
+        ChildData.open(p.id)
         save()
     }
 
@@ -218,6 +220,7 @@ object Profiles {
         if (list.any { it.id == id }) {
             if (id != currentId.value) Stats.flushSession() // le temps déjà joué reste au profil précédent
             currentId.value = id
+            ChildData.open(id)
             save()
         }
     }
@@ -232,14 +235,22 @@ object Profiles {
 
     fun delete(id: String) {
         Stats.flushSession() // avant tout changement de profil courant
-        list.removeAll { it.id == id }
-        for (k in listOf(META_AGE, META_ALLOWED, META_AGE_ASKED)) {
-            db.writableDatabase.delete(Db.TABLE_META, "key=?", arrayOf(k + id))
+        val d = db.writableDatabase
+        d.beginTransaction()   // le profil et tout ce qui est à lui disparaissent ensemble
+        try {
+            list.removeAll { it.id == id }
+            for (k in listOf(META_AGE, META_ALLOWED, META_AGE_ASKED)) d.delete(Db.TABLE_META, "key=?", arrayOf(k + id))
+            Stats.deleteProfileData(id)
+            ChildData.forget(id)
+            if (list.isEmpty()) add(defaultBabyName, "🐣", 0)
+            if (list.none { it.id == currentId.value }) currentId.value = list.first().id
+            save()
+            d.setTransactionSuccessful()
+        } finally {
+            d.endTransaction()
         }
-        Stats.deleteProfileData(id)
-        if (list.isEmpty()) add(defaultBabyName, "🐣", 0)
-        if (list.none { it.id == currentId.value }) currentId.value = list.first().id
-        save()
+        Settings.forgetChild(id)
+        ChildData.open(currentId.value)
     }
 
     fun addXp(amount: Int) {

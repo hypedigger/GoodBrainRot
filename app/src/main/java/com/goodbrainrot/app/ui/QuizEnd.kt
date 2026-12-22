@@ -69,9 +69,11 @@ import androidx.compose.ui.unit.dp
 import com.goodbrainrot.app.Haptics
 import com.goodbrainrot.app.QuizType
 import com.goodbrainrot.app.R
+import com.goodbrainrot.app.Settings
 import com.goodbrainrot.app.audio.SoundEngine
 import com.goodbrainrot.app.audio.Tts
 import com.goodbrainrot.app.data.AnimalSoundPlayer
+import com.goodbrainrot.app.data.Rewards
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlin.math.PI
@@ -99,13 +101,19 @@ internal fun albumOf(answers: List<QuizAnswer>): List<QuizAnswer> =
         .sortedBy { when { it.newlyLearned -> 0; it.firstTry -> 1; else -> 2 } }
 
 @Composable
-internal fun QuizEndScreen(type: QuizType, answers: List<QuizAnswer>, stars: Int, score: Int, onRestart: () -> Unit, onBack: () -> Unit) {
+internal fun QuizEndScreen(type: QuizType, answers: List<QuizAnswer>, stars: Int, score: Int, earned: Int, onRestart: () -> Unit, onBack: () -> Unit, onOpenReward: (String) -> Unit) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val album = remember { albumOf(answers) }
     val first = remember { answers.count { it.firstTry } }
     val title = stringResource(when (stars) { 3 -> R.string.quiz_end_three_stars; 2 -> R.string.quiz_end_two_stars; else -> R.string.quiz_end_one_star })
     val caption = stringResource(R.string.quiz_end_first_try, first, answers.size)
+    // ce que ces pièces viennent de rendre possible, et les autocollants gagnés pendant la série
+    val goal = remember { Settings.coins.intValue.let { now -> Rewards.justWithinReach(shopGoals(), now - earned, now) } }
+    val fresh = remember {
+        val won = withSticker(context, type, album.filter { it.newlyLearned }.map { it.item.id })
+        album.map { it.item }.filter { it.id in won }
+    }
     var landed by remember { mutableIntStateOf(0) }           // étoiles déjà posées
     LaunchedEffect(Unit) {
         delay(T_STARS)
@@ -141,7 +149,7 @@ internal fun QuizEndScreen(type: QuizType, answers: List<QuizAnswer>, stars: Int
                 Column(Modifier.weight(1f, fill = false), horizontalAlignment = Alignment.CenterHorizontally) {
                     val trail = answers.map { if (it.firstTry) TRAIL_FIRST else TRAIL_LATER }
                     QuizTrail(trail, answers.size, Modifier.widthIn(max = (22 * answers.size).coerceAtMost(230).dp).fillMaxWidth().height(22.dp))
-                    QuizText(caption, maxSp = 15f, weight = FontWeight.Bold, modifier = Modifier.padding(top = 2.dp).widthIn(max = 260.dp))
+                    QuizText(caption, maxSp = 15f, minSp = 8f, weight = FontWeight.Bold, modifier = Modifier.padding(top = 2.dp).widthIn(max = 260.dp))
                 }
                 Box(Modifier.width(2.dp).height(34.dp).background(Color(0x333D3550)))
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
@@ -157,6 +165,13 @@ internal fun QuizEndScreen(type: QuizType, answers: List<QuizAnswer>, stars: Int
             }
         }
 
+        val rewards: @Composable (Modifier) -> Unit = { m ->
+            RewardStrip(
+                earned, goal, fresh, startAt = T_STARS + STAR_EVERY * stars + 250L, modifier = m, height = (unit * 0.88f).coerceIn(52.dp, 84.dp),
+                onGoal = { onOpenReward(it.route) }, onAlbum = { onOpenReward(Routes.album(albumPageOf(type))) }
+            )
+        }
+
         if (land) {
             Row(Modifier.fillMaxSize().padding(horizontal = 14.dp, vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(14.dp)) {
                 Column(Modifier.weight(0.42f).fillMaxHeight(), horizontalAlignment = Alignment.CenterHorizontally) {
@@ -166,6 +181,7 @@ internal fun QuizEndScreen(type: QuizType, answers: List<QuizAnswer>, stars: Int
                 }
                 Column(Modifier.weight(0.58f).fillMaxHeight(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     Album(album, type, Modifier.weight(1f).fillMaxWidth(), ::hear)
+                    rewards(Modifier.fillMaxWidth())
                     buttons(Modifier.fillMaxWidth())
                 }
             }
@@ -175,8 +191,9 @@ internal fun QuizEndScreen(type: QuizType, answers: List<QuizAnswer>, stars: Int
                 horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(10.dp)
             ) {
                 PaperTitle(title, Modifier.fillMaxWidth().height(unit * 1.05f))
-                BigStars(stars, landed, Modifier.fillMaxWidth().height(unit * 1.9f))
+                BigStars(stars, landed, Modifier.fillMaxWidth().height(unit * 1.75f))
                 summary()
+                rewards(Modifier.widthIn(max = 700.dp).fillMaxWidth())
                 Album(album, type, Modifier.weight(1f).widthIn(max = 700.dp).fillMaxWidth(), ::hear)
                 buttons(Modifier.widthIn(max = 560.dp).fillMaxWidth())
             }

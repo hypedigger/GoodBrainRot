@@ -149,11 +149,13 @@ internal class VSprites(ctx: android.content.Context, scope: kotlinx.coroutines.
 // ---------------------------------------------------------------------------
 
 @Composable
-fun VroumScreen(onBack: () -> Unit) {
+fun VroumScreen(onBack: () -> Unit, garage: String? = null) {
     androidx.compose.runtime.LaunchedEffect(Unit) { com.goodbrainrot.app.audio.Sfx.prefer("vv_") }
     val ctx = LocalContext.current
     // à l'entrée : le générique (une tape le passe), puis l'écran titre, puis le menu des modes
-    var phase by remember { mutableStateOf(VPhase.INTRO) }
+    // ([garage] : on vient chercher ce bolide, le garage s'ouvre directement dessus)
+    val wanted = remember { VEHICLES.indexOfFirst { it.key == garage } }
+    var phase by remember { mutableStateOf(if (wanted >= 0) VPhase.SELECT else VPhase.INTRO) }
     // menu façon Mario Kart : mode de jeu, nombre de joueurs, bolide(s), puis coupe ou circuit
     var mode by remember { mutableStateOf(VMode.CUP) }
     var players by remember { mutableIntStateOf(1) }
@@ -168,7 +170,7 @@ fun VroumScreen(onBack: () -> Unit) {
     val cupPts = remember { IntArray(8) }                     // 0..6 = concurrents, 7 = joueur
     var cupRows by remember { mutableStateOf<List<VStandRow>>(emptyList()) }
     // le dernier bolide choisi (s'il est toujours à nous) : vedette du générique et de l'écran titre
-    var vehicle by remember { mutableIntStateOf(Settings.vroumVehicle.intValue.let { if (it in VEHICLES.indices && vroumOwnsVehicle(it, Settings.vroumOwned.value)) it else 0 }) }
+    var vehicle by remember { mutableIntStateOf(if (wanted >= 0) wanted else Settings.vroumVehicle.intValue.let { if (it in VEHICLES.indices && vroumOwnsVehicle(it, Settings.vroumOwned.value)) it else 0 }) }
     val artScope = rememberCoroutineScope()
     val spr = remember { VSprites(ctx, artScope, vehicle) }
     var endless by remember { mutableStateOf(false) }
@@ -184,6 +186,7 @@ fun VroumScreen(onBack: () -> Unit) {
     val introRes = remember { ctx.resources.getIdentifier("vv_intro", "raw", ctx.packageName) }
     // GÉNÉRIQUE 3D : même vue pour le générique, le fond vivant de l'écran titre et celui du menu des modes
     val cine = remember { VroumCineView(ctx, vehicle, vroumPaintOf(vehicle, Settings.vroumLook.value).hue, introRes) }
+    if (wanted >= 0) LaunchedEffect(Unit) { cine.renderer.ambient = true }
     var logoSince by remember { mutableStateOf(0f) }
     fun toTitle(natural: Boolean) {
         if (phase != VPhase.INTRO) return
@@ -626,7 +629,7 @@ fun VroumScreen(onBack: () -> Unit) {
             }
             VPhase.CLEAR, VPhase.END -> {
                 VroumRaceEnd(spr, vehicle = vehicle, cleared = resCleared, score = resScore, dist = resDist, record = resRecord, endless = endless, diff = diff, timeUp = resTimeUp, takedowns = resTakedowns,
-                    place = resPlace, results = resResults, coins = resCoins, wallet = Settings.vroumCoins.intValue, rankUp = resRankUp, themeIdx = themeIdx, fresh = resFresh, medal = resMedal, timeText = resTime, bossBeaten = resBoss, standings = if (mode == VMode.CUP && cupRows.isNotEmpty()) cupRows else null,
+                    place = resPlace, results = resResults, coins = resCoins, wallet = Settings.coins.intValue, rankUp = resRankUp, themeIdx = themeIdx, fresh = resFresh, medal = resMedal, timeText = resTime, bossBeaten = resBoss, standings = if (mode == VMode.CUP && cupRows.isNotEmpty()) cupRows else null,
                     gameKey = gameKey, bg = if (themeIdx == 0) spr.village else spr.cards.getOrNull(themeIdx),
                     onReplay = {
                         SoundEngine.playVvUiConfirm()

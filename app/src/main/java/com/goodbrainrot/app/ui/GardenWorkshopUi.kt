@@ -180,15 +180,15 @@ private fun easeOutBackW(x: Float): Float { val t = x.coerceIn(0f, 1f) - 1f; ret
 private fun bump(x: Float): Float = if (x <= 0f || x >= 1f) 0f else sin(x * PI.toFloat()) * (1f - x)
 
 @Composable
-internal fun WorkshopScreen(onBack: () -> Unit) {
+internal fun WorkshopScreen(onBack: () -> Unit, show: Int = -1) {
     val ctx = LocalContext.current
     val density = LocalDensity.current
-    val coins by Settings.gardenCoins
+    val coins by Settings.coins
     val manual by Settings.gardenManualTier
     val electric by Settings.gardenElectricTier
     val active by Settings.gardenActiveTool
     val fx = remember { WsFx() }
-    var selected by remember { mutableIntStateOf(active) }
+    var selected by remember { mutableIntStateOf(if (show >= 0) show else active) }
     val shownCoins = remember { Animatable(coins.toFloat()) }
     val scope = rememberCoroutineScope()
     val art = remember { TOOLS.associate { it.id to GardenToolArt.get(ctx, it.id) } }
@@ -212,10 +212,7 @@ internal fun WorkshopScreen(onBack: () -> Unit) {
     val buy: (GTool) -> Unit = buy@{ t ->
         val owned = if (t.electric) electric else manual
         if (t.tier != owned + 1) return@buy
-        if (coins < t.cost) { fx.shakeT0 = fx.t.floatValue; Sfx.play("gz_error"); return@buy }
-        Settings.setGardenCoins(coins - t.cost)
-        if (t.electric) Settings.setGardenElectricTier(t.tier) else Settings.setGardenManualTier(t.tier)
-        Settings.setGardenActiveTool(t.id)
+        if (!Settings.buyGardenTool(t.id, t.electric, t.tier, t.cost)) { fx.shakeT0 = fx.t.floatValue; Sfx.play("gz_error"); return@buy }
         selected = t.id
         fx.buyT0 = fx.t.floatValue; fx.buyId = t.id
         Haptics.tap(ctx)
