@@ -440,8 +440,9 @@ private class IslandOrbit {
     var dragging = false
     var rawX = 0f; var rawY = 0f
     var offX = 0f; var offY = 0f; var velX = 0f; var velY = 0f
-    var yaw = com.goodbrainrot.app.ui.island.IslandViewMemory.yaw
-    var pitch = com.goodbrainrot.app.ui.island.IslandViewMemory.pitch
+    // (chaque retour sur l'île repart de la vue d'origine : le point de vue n'est pas gardé)
+    var yaw = 0f
+    var pitch = com.goodbrainrot.app.ui.island.IslandCam.PITCH
     var yawVel = 0f; var pitchVel = 0f
     var burn = 0f; var puffAt = 0L
     var resetAt = 0L; var resetYaw = 0f; var resetPitch = 0f
@@ -733,8 +734,6 @@ private fun GamesIsland3D(onOpenActivity: (String) -> Unit, onBack: () -> Unit, 
                     val now = android.os.SystemClock.uptimeMillis()
                     orbit.step(now, stickR)
                     sync.yaw = orbit.yaw; sync.pitch = orbit.pitch
-                    com.goodbrainrot.app.ui.island.IslandViewMemory.yaw = orbit.yaw
-                    com.goodbrainrot.app.ui.island.IslandViewMemory.pitch = orbit.pitch
                     // (vers le bas, le ballon ne descend que de 3 dp : la nacelle reste au-dessus de la barre de gestes)
                     sync.bDx = orbit.offX / h; sync.bDy = (if (orbit.offY > 0f) minOf(orbit.offY * 0.3f, 3f * px) else orbit.offY) / h
                     sync.bRoll = -16f * orbit.offX / stickR; sync.bTilt = 9f * orbit.offY / stickR

@@ -11,16 +11,9 @@ import kotlin.math.sqrt
 // jeu de cartes où l'on tapote le décor) : palmiers, arbres ronds, longue-vue,
 // manche à air, goéland perché sur la souche, crabe de la plage, buttes en
 // gelée de l'îlot, galets, dauphin (toucher la mer). Ici : où sont ces objets
-// et leurs zones de toucher (partagées par l'interface et le rendu), la durée
-// de chaque animation (= délai avant de pouvoir la relancer), et le point de
-// vue de la montgolfière gardé pour la session.
+// et leurs zones de toucher (partagées par l'interface et le rendu), et la
+// durée de chaque animation (= délai avant de pouvoir la relancer).
 // ===========================================================================
-
-/** Angle de vue choisi avec la montgolfière : gardé tant que l'appli vit (remis à zéro à chaque lancement). */
-internal object IslandViewMemory {
-    @Volatile var yaw = 0f
-    @Volatile var pitch = IslandCam.PITCH
-}
 
 internal object IslandFun {
     const val K_PALM = 0; const val K_TREE = 1; const val K_SPY = 2; const val K_SOCK = 3; const val K_GULL = 4
