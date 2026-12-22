@@ -22,4 +22,36 @@
     <string name="count_how_many_apples">Сколько яблок?</string>
     <string name="count_the_apples">Посчитай яблоки</string>
     <string name="replay_sound">Послушать ещё раз</string>
+
+    <!-- Question écrite à côté du haut-parleur (affichée, jamais dite) -->
+    <string name="quiz_find_letter">Найди букву %1$s</string>
+    <string name="quiz_find_number">Найди цифру %1$s</string>
+    <string name="quiz_whose_sound">Кто издаёт этот звук?</string>
+    <string name="quiz_which_instrument">Какой это инструмент?</string>
+    <string-array name="quiz_number_words">
+        <item>ноль</item>
+        <item>один</item>
+        <item>два</item>
+        <item>три</item>
+        <item>четыре</item>
+        <item>пять</item>
+        <item>шесть</item>
+        <item>семь</item>
+        <item>восемь</item>
+        <item>девять</item>
+        <item>десять</item>
+    </string-array>
+
+    <!-- Fin de série (affiché, jamais dit) -->
+    <string name="quiz_end_three_stars">Супер!</string>
+    <string name="quiz_end_two_stars">Молодец!</string>
+    <string name="quiz_end_one_star">Хорошая попытка!</string>
+    <string name="quiz_end_first_try">%1$d из %2$d с первого раза</string>
+    <string name="quiz_end_tap_to_hear">Нажми на картинку и послушай</string>
+
+    <!-- « Maman et bébé » : petits ajoutés (dits dans find_mama_named) -->
+    <string name="baby_pig">поросёнок</string>
+    <string name="baby_goat">козлёнок</string>
+    <string name="baby_bear">медвежонок</string>
+    <string name="baby_elephant">слонёнок</string>
 </resources>

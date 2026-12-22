@@ -202,6 +202,13 @@ object Stats {
         return boxMap.filter { (k, box) -> k.startsWith(prefix) && box < 3 }.keys.map { it.removePrefix(prefix) }.toSet()
     }
 
+    /** Items déjà rencontrés dans un quiz (réussis ou non). */
+    fun metKeys(category: String): Set<String> {
+        ensureLoaded()
+        val prefix = "$category|"
+        return boxMap.keys.filter { it.startsWith(prefix) }.map { it.removePrefix(prefix) }.toSet()
+    }
+
     fun learnedKeys(category: String): Set<String> {
         ensureLoaded()
         return learnedMap[category] ?: emptySet()

@@ -305,16 +305,24 @@ Modern life restorations (paleoart), white margins trimmed.
 | `train.jpg` | [File:Поезд на фоне горы Шатрище. Воронежская область.jpg](https://commons.wikimedia.org/wiki/File:%D0%9F%D0%BE%D0%B5%D0%B7%D0%B4_%D0%BD%D0%B0_%D1%84%D0%BE%D0%BD%D0%B5_%D0%B3%D0%BE%D1%80%D1%8B_%D0%A8%D0%B0%D1%82%D1%80%D0%B8%D1%89%D0%B5._%D0%92%D0%BE%D1%80%D0%BE%D0%BD%D0%B5%D0%B6%D1%81%D0%BA%D0%B0%D1%8F_%D0%BE%D0%B1%D0%BB%D0%B0%D1%81%D1%82%D1%8C.jpg) | Алексей Задонский | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
 | `truck.jpg` | [File:Freightliner M2 106 6x4 2014 (14240376744).jpg](https://commons.wikimedia.org/wiki/File:Freightliner_M2_106_6x4_2014_(14240376744).jpg) | order_242 from Chile | [CC BY-SA 2.0](https://creativecommons.org/licenses/by-sa/2.0) |
 
-## Baby animals (4 images)
+## Baby animals (12 images)
 
 <!-- app: group=animals dir=babies changes=resized -->
 
 | Local file | Source | Author | License |
 |---|---|---|---|
+| `bear.webp` | [File:Brown bear cub head.jpg](https://commons.wikimedia.org/wiki/File:Brown_bear_cub_head.jpg) | Steve Hillebrand, U.S. Fish and Wildlife Service | Public domain (cropped, resized) |
 | `cat.jpg` | [File:Juvenile Ragdoll.jpg](https://commons.wikimedia.org/wiki/File:Juvenile_Ragdoll.jpg) | Leijurv | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
+| `cow.webp` | [File:Cow calf 2.JPG](https://commons.wikimedia.org/wiki/File:Cow_calf_2.JPG) | Mayer Bruno | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0) (cropped, resized) |
 | `dog.jpg` | [File:Golde33443.jpg](https://commons.wikimedia.org/wiki/File:Golde33443.jpg) | Golden Trvs Gol twister | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0) |
+| `duck.webp` | [File:20250718 mallard duckling wethersfield cove PD200083.jpg](https://commons.wikimedia.org/wiki/File:20250718_mallard_duckling_wethersfield_cove_PD200083.jpg) | Paul Danese | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) (cropped, resized) |
+| `elephant.webp` | [File:African forest elephant calf at Dzanga Bai.jpg](https://commons.wikimedia.org/wiki/File:African_forest_elephant_calf_at_Dzanga_Bai.jpg) | JosepMGracia | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) (cropped, resized) |
 | `frog.jpg` | [File:RanaTemporariaLarva2.jpg](https://commons.wikimedia.org/wiki/File:RanaTemporariaLarva2.jpg) | Viridiflavus | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0) |
+| `goat.webp` | [File:Baby Goat Holding Some Straw.jpg](https://commons.wikimedia.org/wiki/File:Baby_Goat_Holding_Some_Straw.jpg) | Eric Kilby | [CC BY-SA 2.0](https://creativecommons.org/licenses/by-sa/2.0) (cropped, resized) |
+| `hen.webp` | [File:Pekin hen with seven chicks, March 2021 08.jpg](https://commons.wikimedia.org/wiki/File:Pekin_hen_with_seven_chicks,_March_2021_08.jpg) | Calistemon | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) (cropped, resized) |
 | `horse.jpg` | [File:Standingarabianfoalone.jpg](https://commons.wikimedia.org/wiki/File:Standingarabianfoalone.jpg) | Ealdgyth | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0) |
+| `pig.webp` | [File:Contre-jour photograph of a standing piglet at sunset with colorful sky in Don Det Laos.jpg](https://commons.wikimedia.org/wiki/File:Contre-jour_photograph_of_a_standing_piglet_at_sunset_with_colorful_sky_in_Don_Det_Laos.jpg) | Basile Morin | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) (cropped, resized) |
+| `sheep.webp` | [File:Dunedin lamb spring 2008.jpg](https://commons.wikimedia.org/wiki/File:Dunedin_lamb_spring_2008.jpg) | Benchill | Public domain (cropped, resized) |
 
 ## Flowers (50 images)
 
@@ -404,7 +412,7 @@ description (Qwen3-TTS VoiceDesign), then used as the reference of the spoken cl
 | `voice/**` (all the spoken words, 5 languages) | [Qwen3-TTS 12Hz 1.7B (VoiceDesign and Base)](https://huggingface.co/Qwen/Qwen3-TTS-12Hz-1.7B-Base) | Qwen team | Model: Apache 2.0 |
 | `cs_*.ogg`, `vv_*.ogg`, `gz_lofi.ogg` (music of the games) | [MusicGen large](https://huggingface.co/facebook/musicgen-large) | Meta | Model weights: CC BY-NC 4.0 |
 | `jobs/*.jpg` (the 52 pictures of the jobs quiz) | [Z-Image Turbo](https://huggingface.co/Tongyi-MAI/Z-Image-Turbo) | Tongyi-MAI | Model: Apache 2.0 |
-| `ic_*.webp`, `let_*.webp`, `num_*.webp`, `menu_*.webp`, `games_island.webp`, `stars_bg_*.webp`, `gz_*.webp`, `vr_*.webp`, `vf_*.webp`, `vv_*.webp`, `cs_*.webp`, `ship_*.webp`, `boss_s*.webp`, `miniboss_s.webp` (icons, letters, menus, scenery, vehicles, ships and bosses of the games) | [Z-Image Turbo](https://huggingface.co/Tongyi-MAI/Z-Image-Turbo) | Tongyi-MAI | Model: Apache 2.0 |
+| `ic_*.webp`, `quiz_*.webp`, `let_*.webp`, `num_*.webp`, `menu_*.webp`, `games_island.webp`, `stars_bg_*.webp`, `gz_*.webp`, `vr_*.webp`, `vf_*.webp`, `vv_*.webp`, `cs_*.webp`, `ship_*.webp`, `boss_s*.webp`, `miniboss_s.webp` (icons, letters, menus, scenery, vehicles, ships and bosses of the games) | [Z-Image Turbo](https://huggingface.co/Tongyi-MAI/Z-Image-Turbo) | Tongyi-MAI | Model: Apache 2.0 |
 
 ## Fonts
 

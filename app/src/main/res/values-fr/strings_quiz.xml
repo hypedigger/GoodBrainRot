@@ -22,4 +22,36 @@
     <string name="count_how_many_apples">Combien de pommes ?</string>
     <string name="count_the_apples">Compte les pommes</string>
     <string name="replay_sound">Réécouter</string>
+
+    <!-- Question écrite à côté du haut-parleur (affichée, jamais dite) -->
+    <string name="quiz_find_letter">Trouve la lettre %1$s</string>
+    <string name="quiz_find_number">Trouve le chiffre %1$s</string>
+    <string name="quiz_whose_sound">Qui fait ce bruit ?</string>
+    <string name="quiz_which_instrument">Quel instrument entends-tu ?</string>
+    <string-array name="quiz_number_words">
+        <item>zéro</item>
+        <item>un</item>
+        <item>deux</item>
+        <item>trois</item>
+        <item>quatre</item>
+        <item>cinq</item>
+        <item>six</item>
+        <item>sept</item>
+        <item>huit</item>
+        <item>neuf</item>
+        <item>dix</item>
+    </string-array>
+
+    <!-- Fin de série (affiché, jamais dit) -->
+    <string name="quiz_end_three_stars">Bravo !</string>
+    <string name="quiz_end_two_stars">Bien joué !</string>
+    <string name="quiz_end_one_star">Joli essai !</string>
+    <string name="quiz_end_first_try">%1$d / %2$d du premier coup</string>
+    <string name="quiz_end_tap_to_hear">Touche une image pour l’entendre</string>
+
+    <!-- « Maman et bébé » : petits ajoutés (dits dans find_mama_named) -->
+    <string name="baby_pig">porcelet</string>
+    <string name="baby_goat">chevreau</string>
+    <string name="baby_bear">ourson</string>
+    <string name="baby_elephant">éléphanteau</string>
 </resources>

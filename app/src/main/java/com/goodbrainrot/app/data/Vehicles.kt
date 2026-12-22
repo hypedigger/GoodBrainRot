@@ -125,7 +125,7 @@ object Vehicles {
  * sans elle, c'est la photo de la maman qui s'affichait en guise de « bébé ».
  */
 object MamaPairs {
-    val KEYS = listOf("cat", "dog", "hen", "cow", "horse", "sheep", "duck", "frog")
+    val KEYS = listOf("cat", "dog", "hen", "cow", "horse", "sheep", "duck", "frog", "pig", "goat", "bear", "elephant")
 
     /** En dessous de ce nombre de paires avec photo, on garde toutes les paires (repli : maman + biberon). */
     private const val MIN_PLAYABLE = 3
