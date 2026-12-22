@@ -80,7 +80,8 @@ import kotlin.math.min
  *  - réussi : elle ne joue que la phrase suivante, et l'enfant rejoue tout depuis le début, jusqu'au morceau
  *    entier ; les phrases déjà entendues se réécoutent en touchant leurs points ;
  *  - une fausse note : petit son doux, et on attend simplement la bonne note. Rien n'est effacé : l'enfant continue
- *    là où il en était, et peut réécouter une phrase ou toute l'étape sans perdre sa place. Après deux fausses notes
+ *    là où il en était, et peut réécouter toute l'étape sans perdre sa place. Toucher une phrase la
+ *    rejoue et fait reprendre la saisie au début de cette phrase. Après deux fausses notes
  *    de suite, la bonne touche brille doucement jusqu'à ce qu'il la trouve.
  * Pendant que l'appli joue, les touches de l'enfant sont ignorées ; aucune limite de temps pour répondre.
  */
@@ -250,13 +251,16 @@ fun LearnLessonScreen(inst: LearnInstrument, song: LearnSong, onBack: () -> Unit
         events.trySend(EV_REPLAY)
     }
 
-    /** L'enfant touche une phrase déjà entendue : l'appli rejoue ces notes, son et lumière, sans rien effacer. */
+    /** L'enfant touche une phrase déjà entendue : l'appli rejoue ces notes, son et lumière, puis il reprend au début
+     *  de cette phrase (les points d'avant restent pleins, ceux d'après se vident). */
     fun previewGroup(g: Int) {
         if (phase != LessonPhase.TURN && phase != LessonPhase.OOPS) return
         val from = song.phraseStart(g)
         if (from >= stepLen) return
         val to = song.phraseEnds[g]
         previewJob?.cancel()
+        played = from; misses = 0
+        phase = LessonPhase.TURN
         previewJob = scope.launch {
             var cur = -1
             try {
