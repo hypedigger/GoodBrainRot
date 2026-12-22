@@ -77,7 +77,7 @@ import kotlin.math.cos
 import kotlin.math.sin
 
 // ===========================================================================
-// Habillage des quiz : le décor au crayon du menu d'où vient le quiz, le papier découpé des cartes et des cases,
+// Habillage des quiz : un décor au crayon par thème, le papier découpé des cartes et des cases,
 // l'en-tête (étoiles de la série, score, révision) et la carte de la question avec son haut-parleur.
 // ===========================================================================
 
@@ -88,24 +88,44 @@ internal val QuizFont = FontFamily(
     Font(R.font.rubik_medium, FontWeight.Medium), Font(R.font.rubik_bold, FontWeight.Bold), Font(R.font.rubik_black, FontWeight.Black)
 )
 
-/** Le décor de la famille du quiz : le même que son menu, ou celui du thème (sons : la ferme, instruments : la musique). */
-internal fun quizTheme(type: QuizType): MenuTheme = when (type) {
-    QuizType.LETTER, QuizType.NUMBER, QuizType.COLOR, QuizType.SHAPE, QuizType.COUNT -> MenuTheme.DEVINE
-    QuizType.SOUND -> MenuTheme.LISTEN
-    QuizType.INSTRUMENT -> MenuTheme.MUSIC
-    else -> MenuTheme.RECOGNIZE
+/**
+ * Le décor de chaque quiz, au crayon gras comme ceux des menus : (portrait, paysage). Il évoque le thème sans jamais
+ * montrer une réponse possible (aucun animal dans la savane, aucune voiture sur la route).
+ */
+private fun quizDecor(type: QuizType): Pair<Int, Int> = when (type) {
+    QuizType.ANIMAL, QuizType.IMG_ANIMAL -> R.drawable.quiz_bg_animals_p to R.drawable.quiz_bg_animals_l
+    QuizType.IMG_VEHICLE -> R.drawable.quiz_bg_vehicles_p to R.drawable.quiz_bg_vehicles_l
+    QuizType.IMG_DINO -> R.drawable.quiz_bg_dinos_p to R.drawable.quiz_bg_dinos_l
+    QuizType.IMG_FLOWER -> R.drawable.quiz_bg_flowers_p to R.drawable.quiz_bg_flowers_l
+    QuizType.IMG_MIXED -> R.drawable.quiz_bg_mixed_p to R.drawable.quiz_bg_mixed_l
+    QuizType.MAMA -> R.drawable.quiz_bg_mama_p to R.drawable.quiz_bg_mama_l
+    QuizType.FLAG -> R.drawable.quiz_bg_flags_p to R.drawable.quiz_bg_flags_l
+    QuizType.JOB -> R.drawable.quiz_bg_jobs_p to R.drawable.quiz_bg_jobs_l
+    QuizType.INSTRUMENT -> R.drawable.quiz_bg_music_p to R.drawable.quiz_bg_music_l
+    QuizType.LETTER -> R.drawable.quiz_bg_letters_p to R.drawable.quiz_bg_letters_l
+    QuizType.NUMBER -> R.drawable.quiz_bg_numbers_p to R.drawable.quiz_bg_numbers_l
+    QuizType.COUNT -> R.drawable.quiz_bg_count_p to R.drawable.quiz_bg_count_l
+    QuizType.COLOR -> R.drawable.quiz_bg_colors_p to R.drawable.quiz_bg_colors_l
+    QuizType.SHAPE -> R.drawable.quiz_bg_shapes_p to R.drawable.quiz_bg_shapes_l
+    QuizType.SOUND -> MenuTheme.LISTEN.portrait to MenuTheme.LISTEN.landscape      // les cris : la ferme
 }
 
-/** Décor fixe, un peu éclairci : on reconnaît le menu, mais ce sont les réponses qui attirent l'œil. */
+/** Décor fixe, un peu éclairci : on reconnaît le thème, mais ce sont les réponses qui attirent l'œil. */
 @Composable
-internal fun QuizScenery(type: QuizType, content: @Composable BoxScope.() -> Unit) = PaperScenery(quizTheme(type), content)
+internal fun QuizScenery(type: QuizType, content: @Composable BoxScope.() -> Unit) {
+    val (portrait, landscape) = quizDecor(type)
+    PaperScenery(portrait, landscape, content)
+}
 
-/** Le même décor fixe pour les écrans de la même famille (album, trophées). */
+/** Le décor d'un menu, fixe, pour les écrans de la même famille (album, trophées). */
 @Composable
-internal fun PaperScenery(theme: MenuTheme, content: @Composable BoxScope.() -> Unit) {
+internal fun PaperScenery(theme: MenuTheme, content: @Composable BoxScope.() -> Unit) = PaperScenery(theme.portrait, theme.landscape, content)
+
+@Composable
+private fun PaperScenery(portrait: Int, landscape: Int, content: @Composable BoxScope.() -> Unit) {
     BoxWithConstraints(Modifier.fillMaxSize().clipToBounds()) {
         Image(
-            painter = painterResource(if (maxWidth > maxHeight) theme.landscape else theme.portrait),
+            painter = painterResource(if (maxWidth > maxHeight) landscape else portrait),
             contentDescription = null,
             contentScale = ContentScale.Crop,
             alignment = BiasAlignment(0f, 0.7f),   // les collines du bas restent visibles

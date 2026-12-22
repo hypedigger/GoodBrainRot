@@ -1,5 +1,8 @@
 # Nouveautés — GoodBrainRot
 
+## 5.3 — 2026-12-22
+- **Chaque questionnaire a son décor**, dessiné aux crayons comme les menus : la savane pour les animaux, le volcan pour les dinosaures, la ville pour les métiers, le verger pour compter… Le décor ne montre jamais une réponse.
+
 ## 5.2 — 2026-12-22
 - **Guitare : toute la corde vibre.** Quand on appuie sur une case, la partie au-dessus du doigt bouge aussi, plus doucement que celle du dessous. Les petits points noirs le long des cordes ont disparu.
 - **Frère Jacques est complet sur le xylophone** : les deux « din, dan, don » de la fin sont là, avec le sol du haut.
