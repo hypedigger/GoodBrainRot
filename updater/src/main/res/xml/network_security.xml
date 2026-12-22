@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- HTTP en clair seulement pour l'adresse de PC tapée par l'utilisateur (impossible à lister ici) : GitHub reste en
+     HTTPS, et core/Web.kt refuse toute redirection d'une adresse HTTPS vers HTTP. -->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="true" />
+    <domain-config cleartextTrafficPermitted="false">
+        <domain includeSubdomains="true">github.com</domain>
+        <domain includeSubdomains="true">githubusercontent.com</domain>
+    </domain-config>
+</network-security-config>

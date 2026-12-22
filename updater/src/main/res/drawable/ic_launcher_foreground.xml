@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Le cerveau de GoodBrainRot, un peu réduit et décalé pour laisser la place à la pastille -->
+    <group
+        android:scaleX="0.72"
+        android:scaleY="0.72"
+        android:pivotX="42"
+        android:pivotY="46">
+        <path
+            android:fillColor="#F8C8DC"
+            android:strokeColor="#E8A0C0"
+            android:strokeWidth="2.5"
+            android:pathData="M54,20
+                A13,13 0 0 1 75.2,28.8
+                A13,13 0 0 1 84,50
+                A13,13 0 0 1 75.2,71.2
+                A13,13 0 0 1 54,80
+                A13,13 0 0 1 32.8,71.2
+                A13,13 0 0 1 24,50
+                A13,13 0 0 1 32.8,28.8
+                A13,13 0 0 1 54,20 Z" />
+        <path
+            android:strokeColor="#E8A0C0"
+            android:strokeWidth="2.5"
+            android:strokeLineCap="round"
+            android:pathData="M54,21 C51,28 57,34 54,41" />
+        <path
+            android:strokeColor="#E8A0C0"
+            android:strokeWidth="2.5"
+            android:strokeLineCap="round"
+            android:pathData="M33,35 C39,32 44,36 42,41" />
+        <path
+            android:strokeColor="#E8A0C0"
+            android:strokeWidth="2.5"
+            android:strokeLineCap="round"
+            android:pathData="M29,52 C35,49 39,53 37,58" />
+        <path
+            android:strokeColor="#E8A0C0"
+            android:strokeWidth="2.5"
+            android:strokeLineCap="round"
+            android:pathData="M75,35 C69,32 64,36 66,41" />
+        <path
+            android:strokeColor="#E8A0C0"
+            android:strokeWidth="2.5"
+            android:strokeLineCap="round"
+            android:pathData="M79,52 C73,49 69,53 71,58" />
+        <path
+            android:fillColor="#5D4E6D"
+            android:pathData="M44,55 m-3.2,0 a3.2,3.2 0 1 1 6.4,0 a3.2,3.2 0 1 1 -6.4,0" />
+        <path
+            android:fillColor="#5D4E6D"
+            android:pathData="M64,55 m-3.2,0 a3.2,3.2 0 1 1 6.4,0 a3.2,3.2 0 1 1 -6.4,0" />
+        <path
+            android:fillColor="#F4AFC9"
+            android:pathData="M36,62 m-3.5,0 a3.5,3.5 0 1 1 7,0 a3.5,3.5 0 1 1 -7,0" />
+        <path
+            android:fillColor="#F4AFC9"
+            android:pathData="M72,62 m-3.5,0 a3.5,3.5 0 1 1 7,0 a3.5,3.5 0 1 1 -7,0" />
+        <path
+            android:strokeColor="#5D4E6D"
+            android:strokeWidth="2.8"
+            android:strokeLineCap="round"
+            android:pathData="M46,64 Q54,72 62,64" />
+    </group>
+    <!-- Pastille : la mise à jour descend sur l'appareil -->
+    <path android:fillColor="#FFF9E0EC" android:pathData="M68,68 m-14,0 a14,14 0 1 1 28,0 a14,14 0 1 1 -28,0" />
+    <path android:fillColor="#3FA45B" android:pathData="M68,68 m-11.5,0 a11.5,11.5 0 1 1 23,0 a11.5,11.5 0 1 1 -23,0" />
+    <path android:strokeColor="#FFFFFF" android:strokeWidth="3.2" android:strokeLineCap="round" android:strokeLineJoin="round" android:pathData="M68,62 V73.6 M62.6,68.8 L68,74.2 L73.4,68.8" />
+</vector>
