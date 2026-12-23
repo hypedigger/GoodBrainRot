@@ -35,3 +35,14 @@ class ToySculptTest {
         println("jump: $tri triangles, $ms ms on one thread"); assertTrue("$tri", tri < 260_000)
     }
 }
+
+/** Les maillages gardés d'une visite à l'autre : relus à l'identique, ignorés s'ils viennent d'une autre version ou sont abîmés. */
+class ToyCacheTest {
+    @Test fun meshes_come_back_identical_and_bad_files_are_ignored() {
+        val f = java.io.File("build/tmp/toys_test.bin").also { it.parentFile?.mkdirs() }; val all = listOf(ToyMesh.sculpt(ToyParts.digit(3), 0.08f), ToyMesh.globe(0xFFFFFF, 1f, 12))
+        ToyCache(f, 7L).write(all); val back = ToyCache(f, 7L).read(2)!!
+        for (i in all.indices) { assertEquals(all[i].count, back[i].count); assertEquals(all[i].vb.duplicate().also { it.clear() }, back[i].vb.duplicate().also { it.clear() }); assertEquals(all[i].ib.duplicate().also { it.clear() }, back[i].ib.duplicate().also { it.clear() }) }
+        assertEquals(null, ToyCache(f, 8L).read(2)); assertEquals(null, ToyCache(f, 7L).read(3))
+        f.writeBytes(f.readBytes().copyOf(500)); assertEquals(null, ToyCache(f, 7L).read(2))
+    }
+}

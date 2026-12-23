@@ -77,8 +77,15 @@ internal class JumpScene(first: JumpWorld) : ToyScene {
         c.eye[0] = camX + sway * 0.5f + camX * 0.4f; c.eye[1] = c.at[1] + 0.9f - 0.2f * p + sin(wind * 0.27f) * 0.2f; c.eye[2] = d
         c.solve(aspect)
         light(g, camY / w.rules.gap)
+        for (c in w.clouds) {
+            val inTheWay = c.y > w.y + 0.06f && c.y - 1.0f < w.y + 2.2f && abs(c.x - w.x) < c.half + 1.0f && !ready && w.phase != JumpPhase.OVER
+            c.back = ease(c.back, if (inTheWay || ready && c.step > 0) 1f else 0f, if (inTheWay) 20f else 13f, dt)
+        }
+        // les nuages à venir se gonflent juste sous les compteurs, jamais derrière
+        ceiling = c.at[1] + d * c.tanV * (if (aspect < 1f) 0.36f + 0.24f * p else 0.94f)
         pose(dt, g)
     }
+    private var ceiling = 99f
 
     private fun dist(aspect: Float, p: Float): Float {
         val t = tan(FOV * PI.toFloat() / 360f)
@@ -94,7 +101,7 @@ internal class JumpScene(first: JumpWorld) : ToyScene {
         l.veil[3] = min(0.55f, h / 30f); l.horizon = -0.16f
         l.halo[0] = -0.5f; l.halo[1] = 0.05f; l.halo[2] = -1f; l.halo[3] = 9f; l.haloCol[0] = 1f; l.haloCol[1] = 0.55f; l.haloCol[2] = 0.65f; l.haloCol[3] = 0.30f * max(0.25f, 1f - h / 22f)
         set(l.key, -0.42f, 0.78f, 0.72f); set(l.keyCol, 2.05f, 1.95f, 1.95f); set(l.rim, 0.75f, 0.25f, -0.6f); set(l.rimCol, 1.5f, 0.75f, 1.0f)
-        set(l.sky, 0.50f, 0.55f, 0.95f); set(l.gnd, 0.62f, 0.40f, 0.62f); l.expo = 0.74f; l.shadowDark = 0.30f
+        set(l.sky, 0.50f, 0.55f, 0.95f); set(l.gnd, 0.62f, 0.40f, 0.62f); l.expo = 0.82f; l.shadowDark = 0.30f
         l.fog[0] = 0f; l.fog[3] = 0f
         l.focus[0] = w.x * 0.5f; l.focus[1] = w.y; l.focus[2] = 0f; l.reach = 4.6f
         l.glow1 = 0.55f; l.glow2 = 0.75f; l.vignette = 0.42f
@@ -177,20 +184,21 @@ internal class JumpScene(first: JumpWorld) : ToyScene {
     }
 
     // ------------------------------------------------------------------ nuages et chiffres
+    private var thick = 1f; private var grown = 1f
     private fun cloudAt(c: Cloud): Boolean {
         val gone = if (c.gone >= 0f) c.gone / 0.35f else 0f; if (gone >= 1f || c.kind == CloudKind.MOON) return false
         // tassement sous les pieds, puis retour en gelée ; les nouveaux venus arrivent en gonflant
         val j = if (c.hit in 0f..1.4f) sin(c.hit * 17f) * exp(-c.hit * 4.2f) else 0f
-        val rise = ((camY + 7.2f - c.y) / 1.6f).coerceIn(0f, 1f); val grow = if (c.step < 5) 1f else rise * rise * (3f - 2f * rise)
-        val s = c.half / 1.22f * (1f - gone) * (0.25f + 0.75f * grow); if (s < 0.03f) return false
+        val rise = ((ceiling - c.y) / 1.1f).coerceIn(0f, 1f); val grow = rise * rise * (3f - 2f * rise) * (if (c.step < 2) 1f else play)
+        val s = c.half / 1.22f * (1f - gone) * grow; if (s < 0.03f) return false
         val bob = sin(wind * 1.1f + c.phase * 6.28f) * 0.05f
-        Matrix.setIdentityM(a, 0); Matrix.translateM(a, 0, c.x, c.y + 0.03f + bob - 0.30f * j * (1f - gone), 0f)
-        Matrix.scaleM(a, 0, s * (1f + 0.10f * j), min(s, 1.25f) * (1f - 0.22f * j), min(s, 1.3f) * (1f + 0.06f * j)); return true
+        Matrix.setIdentityM(a, 0); Matrix.translateM(a, 0, c.x, c.y + 0.03f + bob - 0.30f * j * (1f - gone), -1.9f * c.back)
+        thick = min(s, 1.3f); grown = grow; Matrix.scaleM(a, 0, s * (1f + 0.10f * j), min(s, 1.25f) * (1f - 0.22f * j), min(s, 1.3f) * (1f + 0.06f * j)); return true
     }
     private fun clouds(g: ToyGfx, shadow: Boolean) {
         for (c in w.clouds) {
             if (abs(c.y - camY) > 11f) continue
-            if (c.kind == CloudKind.MOON) { Matrix.setIdentityM(a, 0); Matrix.translateM(a, 0, c.x, c.y + 0.02f, MOON_Z); Matrix.scaleM(a, 0, 0.6f, 0.6f, 0.6f); g.draw(m[Mesh.MOON], a); if (!shadow) number(g, c, 0.62f, -1.45f, MOON_Z + 1.55f); continue }
+            if (c.kind == CloudKind.MOON) { Matrix.setIdentityM(a, 0); Matrix.translateM(a, 0, c.x, c.y + 0.02f, MOON_Z - 1.6f * c.back); Matrix.scaleM(a, 0, 0.6f, 0.6f, 0.6f); g.draw(m[Mesh.MOON], a); if (!shadow) number(g, c, 0.62f, -1.45f, MOON_Z + 1.55f - 1.6f * c.back); continue }
             if (!cloudAt(c)) continue
             if (!shadow) when (c.kind) {
                 CloudKind.MELTING -> g.tint(0xB9CDF7); CloudKind.SPRING -> g.tint(0xFFE0EF); CloudKind.MOVING -> g.tint(0xE6F4FF); CloudKind.WIDE -> g.tint(0xFFF3E6)
@@ -201,7 +209,7 @@ internal class JumpScene(first: JumpWorld) : ToyScene {
             if (shadow) continue
             if (c.kind == CloudKind.MOVING) for (s in intArrayOf(1, -1)) { Matrix.translateM(b, 0, a, 0, s * 1.42f, -0.35f, 0.1f); Matrix.rotateM(b, 0, s * 62f, 0f, 1f, 0f); Matrix.rotateM(b, 0, (wind * 620f) % 360f, 0f, 0f, 1f); g.draw(m[Mesh.PROP], b) }
             if (c.kind == CloudKind.WIDE && c.step > 0) { Matrix.translateM(b, 0, a, 0, 0.92f, 0f, -0.1f); Matrix.rotateM(b, 0, 8f * sin(wind * 2.6f), 0f, 1f, 0f); g.draw(m[Mesh.FLAG], b) }
-            if (c.step > 0) number(g, c, 0.46f * min(1.15f, c.half / 1.05f), -0.42f, 0.98f)
+            if (c.step > 0) number(g, c, 0.48f * min(1.2f, c.half / 1.05f) * grown, -0.42f * thick, 1.06f * thick - 1.9f * c.back)
         }
     }
     private fun number(g: ToyGfx, c: Cloud, size: Float, dy: Float, z: Float) {
@@ -233,7 +241,7 @@ internal class JumpScene(first: JumpWorld) : ToyScene {
         if (balloonAt()) g.draw(m[Mesh.BALLOON], a)
         for (s in w.stars) {
             if (s.taken >= 0f || abs(s.y - camY) > 8f) continue
-            val p = 1f + 0.08f * sin(wind * 4f + s.y); Matrix.setIdentityM(a, 0); Matrix.translateM(a, 0, s.x, s.y + 0.08f * sin(wind * 2f + s.x), 0f); Matrix.rotateM(a, 0, 28f * sin(wind * 1.8f + s.y), 0f, 1f, 0f); Matrix.scaleM(a, 0, 0.34f * p, 0.34f * p, 0.34f * p)
+            val p = (1f + 0.08f * sin(wind * 4f + s.y)) * ((ceiling - s.y) / 0.8f).coerceIn(0f, 1f); if (p < 0.05f) continue; Matrix.setIdentityM(a, 0); Matrix.translateM(a, 0, s.x, s.y + 0.08f * sin(wind * 2f + s.x), 0f); Matrix.rotateM(a, 0, 28f * sin(wind * 1.8f + s.y), 0f, 1f, 0f); Matrix.scaleM(a, 0, 0.34f * p, 0.34f * p, 0.34f * p)
             g.draw(m[Mesh.STAR], a); g.sprite(s.x, s.y, -0.2f, 0.95f, 0, 1f, 0.78f, 0.35f, 0.30f)
         }
         if (w.phase == JumpPhase.PLAY && !worldX.isNaN() && held) { val y = w.y - 0.1f; g.sprite(worldX, y, 0.4f, 0.55f, 2, 1f, 1f, 1f, 0.35f); g.sprite(worldX, y, 0.4f, 0.5f, 0, 1f, 1f, 1f, 0.35f) }
@@ -251,11 +259,11 @@ internal class JumpScene(first: JumpWorld) : ToyScene {
 
     override fun far(g: ToyGfx) {
         val par = camY * 0.45f         // tours : elles défilent plus lentement que les nuages
-        val top = 26f
+        val top = 26f; val c = g.cam
         for (s in intArrayOf(-1, 1)) {
-            val off = if (s < 0) 0f else 1.6f; val x = s * 7.2f; val z = -9f
+            val off = if (s < 0) 0f else 1.6f; val z = -9f; val x = c.at[0] + s * min(7.2f, (c.eye[2] - z) * c.tanV * c.aspect * 0.97f)
             for (k in -4..(top / 3.4f).toInt()) { val y = k * 4f + off; val dy = y - (camY - par); if (abs(dy) > 14f || y > top + off) continue
-                Matrix.setIdentityM(a, 0); Matrix.translateM(a, 0, x, camY + dy, z); Matrix.rotateM(a, 0, -s * 16f, 0f, 1f, 0f); g.draw(m[Mesh.TOWER], a) }
+                Matrix.setIdentityM(a, 0); Matrix.translateM(a, 0, x, camY + dy, z); Matrix.rotateM(a, 0, -s * 16f, 0f, 1f, 0f); g.tint(0xE6CDEE); g.draw(m[Mesh.TOWER], a) }
             for (k in 0..2) { val y = off + (if (s < 0) 10.4f else 5.2f) + k * 11.5f - (if (k == 2) 1f else 0f); val dy = y - (camY - par); if (abs(dy) > 15f) continue
                 Matrix.setIdentityM(a, 0); Matrix.translateM(a, 0, x, camY + dy, z + 0.4f); Matrix.rotateM(a, 0, wind * 8f, 0f, 1f, 0f); g.draw(m[Mesh.LANTERN], a) }
         }
@@ -264,7 +272,7 @@ internal class JumpScene(first: JumpWorld) : ToyScene {
             val sea = i < 14; val z = -5f - (i * 5 % 9); val x = (frac(i * 0.618f) * 2f - 1f) * (if (sea) 11f else 9f) + 0.4f * sin(wind * 0.2f + i)
             val y0 = if (sea) -5.6f + (i % 3) * 0.7f - z * -0.10f else 6f + (i - 14) * 7.5f; val dy = y0 - camY * 0.55f; if (abs(dy) > 16f) continue
             val sc = (if (sea) 2.6f else 1.5f) + 0.8f * frac(i * 0.37f)
-            Matrix.setIdentityM(a, 0); Matrix.translateM(a, 0, x, camY + dy, z); Matrix.scaleM(a, 0, sc, sc, sc); g.tint(PUFF[i % PUFF.size]); g.draw(m[Mesh.CLOUD + i % 2], a)
+            Matrix.setIdentityM(a, 0); Matrix.translateM(a, 0, x, camY + dy, z); Matrix.scaleM(a, 0, sc, sc, sc); g.tint(PUFF[i % PUFF.size]); g.draw(m[Mesh.FAR_CLOUD], a)
         }
         // planètes, anneaux et montgolfières, à des hauteurs différentes
         for (i in 0 until 18) {

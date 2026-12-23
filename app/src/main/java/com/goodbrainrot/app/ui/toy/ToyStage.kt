@@ -56,6 +56,7 @@ import androidx.lifecycle.LifecycleEventObserver
 import com.goodbrainrot.app.R
 import com.goodbrainrot.app.Settings
 import com.goodbrainrot.app.audio.SoundEngine
+import com.goodbrainrot.app.audio.Tts
 import com.goodbrainrot.app.data.Rewards
 import com.goodbrainrot.app.ui.BackButton
 import com.goodbrainrot.app.ui.EndButton
@@ -104,6 +105,17 @@ internal fun ToyStage(renderer: ToyRenderer, sky: List<Color>, onFail: () -> Uni
         })
     }
     return ready
+}
+
+/**
+ * La voix d'un jeu 3D, hors du fil de l'interface : ouvrir puis rendre un lecteur à chaque nombre peut prendre du temps
+ * sur un appareil chargé. Une seule parole attend : la plus récente.
+ */
+internal object ToyVoice {
+    private val lane = java.util.concurrent.Executors.newSingleThreadExecutor { r -> Thread(r, "toy-voice").apply { isDaemon = true } }
+    private val turn = java.util.concurrent.atomic.AtomicInteger()
+    fun say(text: String) { val n = turn.incrementAndGet(); lane.execute { if (n == turn.get()) { Tts.speak(text); if (n != turn.get()) Tts.stop() } } }
+    fun hush() { turn.incrementAndGet(); Tts.stop() }
 }
 
 /** Trois boules qui sautillent, le temps de sculpter les jouets. */

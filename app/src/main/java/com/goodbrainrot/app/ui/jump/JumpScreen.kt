@@ -54,7 +54,6 @@ import com.goodbrainrot.app.audio.GameMusic
 import com.goodbrainrot.app.Haptics
 import com.goodbrainrot.app.audio.Sfx
 import com.goodbrainrot.app.audio.SoundEngine
-import com.goodbrainrot.app.audio.Tts
 import com.goodbrainrot.app.data.AgeRules
 import com.goodbrainrot.app.data.ChildData
 import com.goodbrainrot.app.data.HighScores
@@ -70,10 +69,12 @@ import com.goodbrainrot.app.ui.quizPaper
 import com.goodbrainrot.app.ui.quizStar
 import com.goodbrainrot.app.ui.toy.GlassChip
 import com.goodbrainrot.app.ui.toy.PlayButton
+import com.goodbrainrot.app.ui.toy.ToyCache
 import com.goodbrainrot.app.ui.toy.ToyEnd
 import com.goodbrainrot.app.ui.toy.ToyRenderer
 import com.goodbrainrot.app.ui.toy.ToyStage
 import com.goodbrainrot.app.ui.toy.ToyTitle
+import com.goodbrainrot.app.ui.toy.ToyVoice
 import kotlinx.coroutines.delay
 
 private val Dusk = listOf(Color(0xFF1C1E52), Color(0xFF5A4590), Color(0xFFD98AAE))
@@ -91,7 +92,7 @@ fun JumpScreen(onBack: () -> Unit, onOpenReward: (String) -> Unit) {
     var count by remember { mutableIntStateOf(ChildData.int(COUNT_KEY, rules.counts.first()).takeIf { it in rules.counts } ?: rules.counts.first()) }
     fun fresh() = JumpWorld(rules, count, System.nanoTime())
     val scene = remember { JumpScene(fresh()) }
-    val renderer = remember { ToyRenderer(scene) }
+    val renderer = remember { ToyRenderer(scene, ToyCache.of(context, "jump")) }
     var playing by remember { mutableStateOf(false) }
     var over by remember { mutableStateOf(false) }
     var result by remember { mutableStateOf<Result?>(null) }
@@ -105,9 +106,9 @@ fun JumpScreen(onBack: () -> Unit, onOpenReward: (String) -> Unit) {
     DarkEdges(); KeepFullFrameRate(playing || over)
     DisposableEffect(Unit) {
         Sfx.prefer("bt_hop", "vv_star", "bt_bubble", "gz_launch", "vv_applause"); SoundEngine.warmJingles(); GameMusic.playRes(context, R.raw.gz_lofi)
-        onDispose { GameMusic.stop(); Tts.stop() }
+        onDispose { GameMusic.stop(); ToyVoice.hush() }
     }
-    fun menu() { Tts.stop(); playing = false; over = false; result = null; touched = false; scene.load(fresh(), now = false) }
+    fun menu() { ToyVoice.hush(); playing = false; over = false; result = null; touched = false; scene.load(fresh(), now = false) }
     fun begin(again: Boolean) {
         height = 0; stars = 0; saves = rules.saves; result = null; over = false; playing = true; ChildData.put(COUNT_KEY to count)
         Sfx.play("gz_launch", 0.8f, 1.1f); if (again) scene.load(fresh(), now = true) else scene.play()
@@ -127,7 +128,7 @@ fun JumpScreen(onBack: () -> Unit, onOpenReward: (String) -> Unit) {
                 when (val e = scene.heard.poll() ?: break) {
                     is JumpEvent.Land -> if (e.fresh) {
                         height = e.cloud.number; popAt++
-                        SoundEngine.playXylo(SCALE[(e.cloud.step - 1).coerceAtLeast(0) % SCALE.size], 420, 0.42f); Tts.speak(e.cloud.number.toString()); Haptics.tap(context)
+                        SoundEngine.playXylo(SCALE[(e.cloud.step - 1).coerceAtLeast(0) % SCALE.size], 420, 0.42f); ToyVoice.say(e.cloud.number.toString()); Haptics.tap(context)
                     } else Sfx.play("bt_hop", 0.40f, 0.95f + 0.1f * Math.random().toFloat())
                     is JumpEvent.Wrong -> SoundEngine.playZenPop()
                     is JumpEvent.Star -> { stars = scene.starCount; Sfx.play("vv_star", 0.55f, 1.1f) }
@@ -152,7 +153,7 @@ fun JumpScreen(onBack: () -> Unit, onOpenReward: (String) -> Unit) {
         } else if (result == null) {
             BackButton(onBack = { menu() }, modifier = Modifier.align(Alignment.TopStart).padding(start = 4.dp))
             val h = 46.dp * unit
-            GlassChip(Modifier.align(Alignment.TopCenter).padding(top = 7.dp).graphicsLayer { scaleX = pop.value; scaleY = pop.value }, h * 1.12f) {
+            GlassChip(Modifier.align(if (land) Alignment.TopStart else Alignment.TopCenter).padding(top = 7.dp, start = if (land) 70.dp else 0.dp).graphicsLayer { scaleX = pop.value; scaleY = pop.value }, h * 1.12f) {
                 Canvas(Modifier.size(h * 0.82f, h * 0.56f)) { cloudIcon(Color(0xFF8DB4F5)) }
                 QuizText("$height", maxSp = 27f * unit, color = QuizInk)
             }

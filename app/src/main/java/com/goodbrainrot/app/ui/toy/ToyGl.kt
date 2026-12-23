@@ -84,7 +84,9 @@ internal class ToyLight {
     val flash = FloatArray(4)
 }
 
-internal class ToyRenderer(private val scene: ToyScene) : GLSurfaceView.Renderer {
+internal class ToyRenderer(private val scene: ToyScene, private val cache: ToyCache? = null) : GLSurfaceView.Renderer {
+    /** Appareil trop lent une dizaine de secondes : la scène se dessine un cran moins fine, puis s'étire à l'écran. */
+    private var slow = 0; private var level = 0
     @Volatile var failed = false; private set
     /** Vrai dès que des images complètes sont à l'écran. */
     @Volatile var ready = false; private set
@@ -100,14 +102,17 @@ internal class ToyRenderer(private val scene: ToyScene) : GLSurfaceView.Renderer
         val jobs = scene.build()
         val pool = Executors.newFixedThreadPool(3) { r -> Thread(r, "toy-build").apply { isDaemon = true; priority = Thread.NORM_PRIORITY - 1 } }
         val out = arrayOfNulls<ToyMesh>(jobs.size); val left = java.util.concurrent.atomic.AtomicInteger(jobs.size); val t0 = System.nanoTime()
-        jobs.forEachIndexed { i, job -> pool.execute {
+        fun sculpt() = jobs.forEachIndexed { i, job -> pool.execute {
             try { out[i] = job() } catch (t: Throwable) { Log.e(TAG, "mesh $i", t); failed = true }
             if (left.decrementAndGet() == 0 && !failed) {
                 built = out.map { it!! }
                 Log.i(TAG, "meshes ${jobs.size}, ${out.sumOf { it!!.count } / 3} triangles, ${(System.nanoTime() - t0) / 1_000_000} ms")
+                cache?.write(built!!)
             }
+            if (left.get() == 0) pool.shutdown()
         } }
-        pool.shutdown()
+        // les jouets d'une visite précédente, sinon on les sculpte
+        pool.execute { val old = cache?.read(jobs.size); if (old == null) sculpt() else { built = old; Log.i(TAG, "meshes from cache, ${(System.nanoTime() - t0) / 1_000_000} ms"); pool.shutdown() } }
     }
 
     override fun onSurfaceCreated(gl: GL10?, c: EGLConfig?) { ready = false; shown = 0; steps = gfx.begin(); given = false; last = 0L; born = System.nanoTime() }
@@ -128,8 +133,9 @@ internal class ToyRenderer(private val scene: ToyScene) : GLSurfaceView.Renderer
             return
         }
         try {
-            if (!gfx.sized) gfx.resize(w, h)
+            if (!gfx.sized) gfx.resize(w, h, SHARP[level])
             val dt = if (last == 0L || frozen) 0f else ((now - last) / 1e9f).coerceIn(0f, 0.05f)
+            if (now - last > 1_000_000_000L) { stN = 0; stT = now }      // (retour de pause : la cadence se mesure à neuf)
             last = now
             gfx.time += dt
             scene.update(dt, w.toFloat() / h, gfx)
@@ -137,11 +143,15 @@ internal class ToyRenderer(private val scene: ToyScene) : GLSurfaceView.Renderer
         } catch (t: Throwable) { Log.e(TAG, "frame", t); failed = true }
         if (++shown == 3) { ready = true; Log.i(TAG, "ready ${(System.nanoTime() - born) / 1_000_000} ms after the surface") }
         stN++; if (stT == 0L) stT = now
-        if (now - stT > 5_000_000_000L) { Log.i(TAG, "%.1f fps %dx%d".format(java.util.Locale.ROOT, stN * 1e9f / (now - stT), w, h)); stN = 0; stT = now }
+        if (now - stT > 5_000_000_000L) {
+            val fps = stN * 1e9f / (now - stT); Log.i(TAG, "%.1f fps %dx%d x%.2f".format(java.util.Locale.ROOT, fps, w, h, SHARP[level])); stN = 0; stT = now
+            slow = if (fps < 40f && !FramePacer.calm) slow + 1 else 0
+            if (slow == 2) { slow = 0; if (level < SHARP.size - 1) { level++; gfx.sized = false } }
+        }
     }
     private fun clear() { GLES30.glBindFramebuffer(GLES30.GL_FRAMEBUFFER, 0); GLES30.glClearColor(0.13f, 0.12f, 0.3f, 1f); GLES30.glClear(GLES30.GL_COLOR_BUFFER_BIT) }
 
-    companion object { const val TAG = "Toy" }
+    companion object { const val TAG = "Toy"; private val SHARP = floatArrayOf(1f, 0.8f, 0.62f) }
 }
 
 private class Prog(val id: Int) {
@@ -156,7 +166,7 @@ internal class ToyGfx {
     private val farCam = FloatArray(16)
     private val progs = arrayOfNulls<Prog>(P_N)
     private var noise = 0; private var shadowTex = 0; private var shadowFb = 0
-    private var w = 1; private var h = 1; private var samples = 4
+    private var w = 1; private var h = 1; private var fullW = 1; private var fullH = 1; private var samples = 4
     private val fbs = IntArray(8); private val tex = IntArray(8); private val rbs = IntArray(4); private val tw = IntArray(8); private val th = IntArray(8)
     private var blank = 0
     private var pass = PASS_MAIN; private var vp = cam.vp; private var bound: Prog? = null; private var epoch = 0
@@ -250,8 +260,9 @@ internal class ToyGfx {
         return t[0]
     }
 
-    fun resize(nw: Int, nh: Int) {
-        w = nw; h = nh
+    /** [k] : finesse de la scène ; seul l'assemblage final est à la taille de l'écran. */
+    fun resize(nw: Int, nh: Int, k: Float) {
+        fullW = nw; fullH = nh; w = max(2, (nw * k).toInt()); h = max(2, (nh * k).toInt())
         if (fbs[0] != 0) { GLES30.glDeleteFramebuffers(8, fbs, 0); GLES30.glDeleteTextures(8, tex, 0); GLES30.glDeleteRenderbuffers(4, rbs, 0) }
         GLES30.glGenFramebuffers(8, fbs, 0); GLES30.glGenTextures(8, tex, 0); GLES30.glGenRenderbuffers(4, rbs, 0)
         // 0 net (multi-échantillonné), 1 net résolu, 2-3 lointain, 4-5 lueur proche, 6-7 lueur large
@@ -308,7 +319,7 @@ internal class ToyGfx {
         GLES30.glBlitFramebuffer(0, 0, w, h, 0, 0, w, h, GLES30.GL_COLOR_BUFFER_BIT, GLES30.GL_NEAREST)
         GLES30.glInvalidateFramebuffer(GLES30.GL_READ_FRAMEBUFFER, 2, intArrayOf(GLES30.GL_COLOR_ATTACHMENT0, GLES30.GL_DEPTH_ATTACHMENT), 0)
         down(1, 4, 0f); blur(4, 5, 1f); down(4, 6, 1f); blur(6, 7, 1f); blur(6, 7, 1f)
-        GLES30.glBindFramebuffer(GLES30.GL_FRAMEBUFFER, 0); GLES30.glViewport(0, 0, w, h)
+        GLES30.glBindFramebuffer(GLES30.GL_FRAMEBUFFER, 0); GLES30.glViewport(0, 0, fullW, fullH)
         val p = post(P_FINAL, tex[1]); bindTex(1, tex[4], p, "uB1"); bindTex(2, tex[6], p, "uB2")
         GLES30.glUniform3f(p.u("uK"), light.glow1, light.glow2, light.vignette); GLES30.glUniform4fv(p.u("uFlash"), 1, light.flash, 0); tri()
         GLES30.glBindVertexArray(0)

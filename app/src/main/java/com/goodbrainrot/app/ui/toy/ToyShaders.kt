@@ -131,7 +131,7 @@ void main(){
   if(k<.5){ float g=max(0.,1.-r); a=g*g*g*.9+smoothstep(.22,.08,r)*.6; }
   else if(k<1.5){ vec2 q=abs(p); float s=pow(q.x+.0001,.55)+pow(q.y+.0001,.55); a=smoothstep(.96,.70,s)+pow(max(0.,1.-r),3.)*.55; }
   else if(k<2.5){ a=smoothstep(.16,.0,abs(r-.8))*.9; }
-  else if(k<3.5){ float g=smoothstep(1.,.35,r); a=g*g; o=vec4(vC.rgb*mix(.82,1.,smoothstep(.7,-.6,p.x-p.y))*a*vC.a,a*vC.a); return; }
+  else if(k<3.5){ float g=smoothstep(1.,.35,r); a=g*g; o=vec4(vC.rgb*mix(.82,1.,smoothstep(.7,-.6,p.x-p.y))*a,a*vC.a); return; }
   else if(k<4.5){ vec2 q=abs(p)-.72; a=smoothstep(.28,.2,length(max(q,0.))+min(max(q.x,q.y),0.)); }
   else if(k<5.5){ a=exp(-r*r*3.6)*(1.-smoothstep(.8,1.,r)); }
   else { a=smoothstep(1.,.5,r); }
