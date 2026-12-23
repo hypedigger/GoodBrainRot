@@ -87,6 +87,8 @@ internal fun MB.rbox(cx: Float, cy: Float, cz: Float, hx: Float, hy: Float, hz: 
                 vtx(cx + sx * (hx - r) + dx * r, cy + sy * (hy - r) + dy * r, cz + sz * (hz - r) + dz * r, dx, dy, dz, 0f, 0f); cols++ } }
     }
     quads(base, lat.size, cols)
+    // le dessus et le dessous
+    for (b in intArrayOf(base, base + (lat.size - 1) * cols)) { val s = n + 1; face(b, b + s, b + 2 * s); face(b, b + 2 * s, b + 3 * s) }
 }
 
 /**

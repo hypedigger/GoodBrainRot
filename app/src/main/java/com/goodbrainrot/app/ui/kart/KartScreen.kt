@@ -78,7 +78,7 @@ private fun kartScene(track: Int, vehicle: Int, diff: Int, hue: Float, seed: Lon
         val base = Color(0xFF000000 or KartModels.BASE[k.veh].toLong()); val c = if (k.me && hue != 0f) hueShift(base, hue) else base
         KartModels.build(k.veh, KartModels.driverOf(k.veh, k.id), c.toArgb() and 0xFFFFFF)
     }
-    KartRenderer.props
+    KartProps
     return KartScene(w, g, models)
 }
 
@@ -314,7 +314,7 @@ internal fun KartSetupScreen(spr: VSprites, vehicle: Int, track: Int, diff: Int,
     val pulse = rememberInfiniteTransition(label = "go3d").animateFloat(1f, 1.035f, infiniteRepeatable(tween(700), RepeatMode.Reverse), label = "p")
     val t = rememberInfiniteTransition(label = "sky3d").animateFloat(0f, 1f, infiniteRepeatable(tween(60000, easing = androidx.compose.animation.core.LinearEasing)), label = "t")
     // la course se prépare déjà pendant qu'on choisit
-    LaunchedEffect(track) { withContext(Dispatchers.Default) { KartCache.world(track); KartRenderer.props } }
+    LaunchedEffect(track) { withContext(Dispatchers.Default) { KartCache.world(track); KartProps } }
     val key = KartTracks.ALL[track].key
     Box(Modifier.fillMaxSize()) {
         Canvas(Modifier.bleed().fillMaxSize().clipToBounds()) { kartSky(track, t.value * 60f) }

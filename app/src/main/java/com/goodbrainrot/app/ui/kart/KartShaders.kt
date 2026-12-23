@@ -66,8 +66,8 @@ void main() {
   vec3 n = normalize(vN); vec3 d = uCam - vP; float dist = length(d); vec3 v = d / dist; float near = 1.0 - smoothstep(25.0, 70.0, dist);
   float lat = vLs.x; float s = vLs.y; float u = clamp((lat + uHalf) / (2.0 * uHalf), 0.0, 0.9999);
   // asphalte de jouet : lilas, grain fin, pointillés entre les voies, liserés
-  float gr = noise(vec2(lat * 9.0, s * 9.0)) * 0.5 + noise(vec2(lat * 2.1, s * 0.7)) * 0.5;
-  vec3 as = vec3(0.115, 0.105, 0.165) * (0.82 + 0.36 * mix(0.5, gr, near));
+  float gr = noise(vec2(lat * 24.0, s * 24.0)) * 0.4 * (1.0 - smoothstep(6.0, 22.0, dist)) + noise(vec2(lat * 2.1, s * 0.5)) * 0.6;
+  vec3 as = vec3(0.092, 0.082, 0.150) * (0.86 + 0.28 * gr);
   float ln = abs(abs(lat) - 1.55); float aa = 0.02 + dist * 0.0022;
   float dash = smoothstep(0.02, 0.10, abs(fract(s / 4.0) - 0.5) - 0.20);
   as = mix(as, vec3(0.90, 0.88, 0.95), (1.0 - smoothstep(0.07 - aa, 0.07 + aa, ln)) * dash * 0.85);
@@ -75,7 +75,7 @@ void main() {
   // damier du départ
   float ck = step(0.5, fract((floor(lat / 0.9) + floor(s / 0.9)) * 0.5)); as = mix(as, vec3(0.04 + 0.9 * ck), step(1.8, s) * step(s, 4.5));
   // ruban arc-en-ciel : bandes satinées, ondes de lumière qui filent devant, poussière d'étoiles
-  vec3 rb = bands(u); rb = mix(rb, vec3(1.0), 0.05); rb *= rb * 0.55 + 0.45;
+  vec3 rb = bands(u); rb *= rb * 0.62 + 0.30;
   float wave = pow(0.5 + 0.5 * sin(s * 0.16 - uTime * 5.0 + sin(lat * 0.6)), 10.0); rb += wave * 0.13;
   rb *= 0.90 + 0.10 * sin(lat * 40.0) * near;
   rb = mix(rb, vec3(1.0), (1.0 - smoothstep(0.05 - aa, 0.05 + aa, ln)) * dash * 0.55);
@@ -84,9 +84,9 @@ void main() {
   float st = smoothstep(0.16, 0.0, e.x + e.y * 1.6) + smoothstep(0.30, 0.0, e.x * 7.0 + e.y) * 0.7 + smoothstep(0.30, 0.0, e.x + e.y * 7.0) * 0.7;
   rb += st * tw * step(0.45, h) * near * 1.1;
   float sky = vC.g; vec3 alb = mix(as, rb, smoothstep(0.35, 0.65, sky + (gr - 0.5) * 0.35));
-  float nl = clamp(dot(n, uSun) * 0.85 + 0.15, 0.0, 1.0); float lit = vC.r;
-  vec3 c = alb * (mix(uDnC, uUpC, n.y * 0.5 + 0.5) * mix(0.60, 0.80, sky) + uSunCol * nl * lit * 1.10);
-  vec3 r = reflect(-v, n); float f = (0.03 + 0.55 * pow(1.0 - max(dot(n, v), 0.0), 5.0)) * mix(0.45, 1.0, sky); float rs = max(dot(r, uSun), 0.0);
+  float nl = clamp(dot(n, uSun) * 0.85 + 0.15, 0.0, 1.0); float lit = mix(vC.r, 0.30 + 0.70 * vC.r, sky);
+  vec3 c = alb * (mix(uDnC, uUpC, n.y * 0.5 + 0.5) * mix(0.60, 0.58, sky) + uSunCol * nl * lit * mix(1.10, 0.92, sky));
+  vec3 r = reflect(-v, n); float f = (0.02 + 0.40 * pow(1.0 - max(dot(n, v), 0.0), 5.0)) * mix(0.45, 0.80, sky); float rs = max(dot(r, uSun), 0.0);
   c = mix(c, skyAt(r.y) * 1.1, f) + uSunCol * lit * (pow(rs, 60.0) * 0.35 + pow(rs, 8.0) * 0.06) * (0.4 + 0.6 * sky);
   gl_FragColor = finish(c, dist);
 }
@@ -105,7 +105,7 @@ void main() {
   c += uSunCol * (pow(rs, 400.0) * 1.6 + pow(rs, 24.0) * 0.22 + pow(rs, 4.0) * 0.10);
   // voiles de nuages hauts, très flous
   vec2 q = d.xz / (abs(d.y) + 0.18) * 1.6; float cl = noise(q + uTime * 0.01) * 0.6 + noise(q * 2.3 - uTime * 0.013) * 0.4;
-  c = mix(c, vec3(1.0) * dot(uHor, vec3(0.36)) + uSunCol * 0.12, smoothstep(0.52, 0.85, cl) * 0.38 * smoothstep(0.02, 0.35, d.y));
+  c = mix(c, vec3(1.0) * dot(uHor, vec3(0.36)) + uSunCol * 0.12, smoothstep(0.58, 0.90, cl) * 0.26 * smoothstep(0.02, 0.35, d.y));
   // le grand arc-en-ciel pastel
   float b = (acos(clamp(dot(d, uBow.xyz), -1.0, 1.0)) - 0.62) / 0.115; float m = smoothstep(0.0, 0.12, b) * (1.0 - smoothstep(0.88, 1.0, b)) * smoothstep(-0.12, 0.10, d.y);
   vec3 h = clamp(abs(fract(vec3(0.78) - b * 0.80 + vec3(0.0, 0.6667, 0.3333)) * 6.0 - 3.0) - 1.0, 0.0, 1.0);
@@ -173,7 +173,7 @@ void main() {
   vec2 q = (vT - vec2(0.5, 0.54)) * vec2(uAsp, 1.0) / max(1.0, uAsp) * 2.0; float r = length(q);
   if (uFx.x > 0.01) { float an = atan(q.y, q.x) * 26.0; float id = floor(an); float h = hash(id + floor(uFx.w * 14.0) * 7.0); float w = 1.0 - abs(fract(an) - 0.5) * 2.0; float st = smoothstep(0.55, 1.0, w) * step(0.62, h) * smoothstep(0.72 + h * 0.25, 1.35, r); col = mix(col, vec3(1.0), st * uFx.x * 0.55); }
   col = mix(col, uFlash, uFx.y); col *= 1.0 - 0.16 * smoothstep(0.75, 1.6, r);
-  float l = luma(col); col = mix(vec3(l), col, 1.10);
+  float l = luma(col); col = mix(vec3(l), col, 1.20);
   gl_FragColor = vec4(col, 1.0);
 }
 """

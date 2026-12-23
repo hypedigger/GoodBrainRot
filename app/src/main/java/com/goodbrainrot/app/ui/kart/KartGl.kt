@@ -50,22 +50,6 @@ internal class KartRenderer : GLSurfaceView.Renderer {
         const val TAG = "KartGl"
         private const val NEAR = 0.35f; private const val FAR = 620f
         private const val FXV = 10; private const val MAXQ = 700
-        /** les petits objets communs à tous les circuits */
-        class Props(val coin: KMesh, val mark: KMesh, val gum: List<KMesh>, val ball: KMesh, val ramp: KMesh, val star: KMesh, val sphere: KMesh)
-        val props: Props by lazy { buildProps() }
-        private fun mesh(b: MB.() -> Unit) = MB().also { it.b() }.pack()
-        private fun buildProps() = Props(
-            coin = mesh { push(); rotate(90f, 1f, 0f, 0f); gloss(1f) { rgb(0xFFC21E); spin(floatArrayOf(-0.075f, 0f, -0.075f, 0.36f, -0.11f, 0.40f, -0.10f, 0.47f, -0.04f, 0.50f, 0.04f, 0.50f, 0.10f, 0.47f, 0.11f, 0.40f, 0.075f, 0.36f, 0.075f, 0f), 24) }; pop(); gloss(1f) { rgb(0xFFE88A); star(0f, 0f, 0f, 0.30f, 0.13f) } },
-            // le point d'interrogation en volume, au milieu de sa bulle
-            mark = mesh { gloss(1f) { rgb(0xFFFFFF); path(floatArrayOf(-0.24f, 0.20f, 0f, 0.105f, -0.22f, 0.36f, 0f, 0.11f, -0.10f, 0.47f, 0f, 0.115f, 0.08f, 0.48f, 0f, 0.115f, 0.22f, 0.38f, 0f, 0.115f, 0.24f, 0.22f, 0f, 0.115f, 0.14f, 0.09f, 0f, 0.115f, 0.03f, -0.01f, 0f, 0.115f, 0.01f, -0.16f, 0f, 0.11f), 12); rgb(0xFF5FA8); ball(0.01f, -0.42f, 0f, 0.135f) } },
-            gum = listOf(0xFF5C8A, 0x37C871, 0xFFB02E).map { c -> mesh { gloss(0.95f) { rgb(c); spin(floatArrayOf(0f, 0.74f, 0.06f, 0.80f, 0.30f, 0.76f, 0.62f, 0.62f, 0.86f, 0.42f, 0.98f, 0.20f, 1.0f, 0f), 24) }; gloss(0.2f) { rgb(0xFFFFFF); for (i in 0 until 46) { val a = i * 2.4f; val t = i / 46f; val y = 0.08f + 0.86f * t; val r = 0.80f * sqrt(1f - t * t * 0.9f); ball(cos(a) * r, y, sin(a) * r, 0.035f, lat = 3, lon = 5) } } } },
-            ball = mesh { gloss(1f) { val lat = 14; val lon = 24; val base = nv; for (i in 0..lat) { val ph = i / lat.toFloat() * PI.toFloat(); for (j in 0..lon) { val th = j / lon.toFloat() * 6.2832f; val dx = sin(ph) * cos(th); val dy = -cos(ph); val dz = sin(ph) * sin(th); rgb(if (abs(dy) > 0.86f) 0xFFFFFF else if ((j * 6 / lon) % 2 == 0) 0xFF3D6E else 0xFFE23C); vtx(dx * 0.62f, dy * 0.62f, dz * 0.62f, dx, dy, dz, 0f, 0f) } }; quads(base, lat + 1, lon + 1) } },
-            // tremplin : un coin bombé à rayures, flèches lumineuses
-            ramp = mesh { gloss(0.9f) { val rows = 14; val w = 1.5f; val base = nv; for (i in 0..rows) { val t = i / rows.toFloat(); val y = 1.05f * t * t * (1.6f - 0.6f * t) + 0.02f; val sl = 1.05f * (3.2f * t - 1.8f * t * t) / 3.2f; rgb(if ((i / 2) % 2 == 0) 0xFF5FA8 else 0xFFFFFF); for (x in floatArrayOf(-w, -w * 0.5f, 0f, w * 0.5f, w)) vtx(x, y, 1.6f - 3.2f * t, 0f, 1f, sl, 0f, 0f) }; quads(base, rows + 1, 5)
-                for (s in listOf(-1f, 1f)) { val b2 = nv; rgb(0x8A3FF0); for (i in 0..rows) { val t = i / rows.toFloat(); val y = 1.05f * t * t * (1.6f - 0.6f * t) + 0.02f; vtx(s * w, y, 1.6f - 3.2f * t, s, 0f, 0f, 0f, 0f); vtx(s * (w + 0.05f), 0f, 1.6f - 3.2f * t, s, 0f, 0f, 0f, 0f) }; quads(b2, rows + 1, 2); rgb(0xFFD23C); path(FloatArray(8 * 4) { i -> val t = (i / 4) / 7f; when (i % 4) { 0 -> s * w; 1 -> 1.05f * t * t * (1.6f - 0.6f * t) + 0.03f; 2 -> 1.6f - 3.2f * t; else -> 0.09f } }, 8) }
-                rgb(0x8A3FF0); rbox(0f, 0.52f, -1.56f, w, 0.52f, 0.05f, 0.04f) } },
-            star = mesh { rgb(0xFFD84A, 1.35f); star(0f, 0f, 0f, 0.5f, 0.18f) },
-            sphere = mesh { ball(0f, 0f, 0f, 1f, lat = 16, lon = 24) })
     }
 
     /** Course affichée. En changer relance un chargement par petits pas. */
@@ -116,7 +100,7 @@ internal class KartRenderer : GLSurfaceView.Renderer {
     private fun queue(s: KartScene) {
         val old = scene; scene = s
         if (old != null && old !== s) steps += { release(old, s) }
-        val p = props
+        val p = KartProps
         steps += { for (k in listOf(p.coin, p.mark, p.ball, p.ramp, p.star, p.sphere) + p.gum) send(k) }
         steps += { send(s.world.road) }
         for (c in s.world.chunks) steps += { send(c) }
@@ -316,7 +300,7 @@ internal class KartRenderer : GLSurfaceView.Renderer {
     // ------------------------------------------------------------------ objets de la piste
     private val shown = FloatArray(4 * 64); private var nBub = 0
     private fun objects(s: KartScene) {
-        val g = s.game; val t = s.world.track; val p = props; nBub = 0; val base = g.me.s
+        val g = s.game; val t = s.world.track; val p = KartProps; nBub = 0; val base = g.me.s
         for (k in g.karts) { val d = k.s - base; if (d < -14f || d > 130f) continue; val f = 1f + k.h * 0.10f; fx.strip(t, k.s - 1.45f * f, k.s + 1.38f * f, k.lat - 1.08f * f, k.lat + 1.08f * f, 0.035f, 0, 0x181030, (0.62f / (1f + k.h * 0.5f))) }
         for (o in g.objs) {
             var d = (o.s - base) % t.n; if (d < -t.n / 2f) d += t.n; if (d > t.n / 2f) d -= t.n
@@ -338,7 +322,7 @@ internal class KartRenderer : GLSurfaceView.Renderer {
 
     private fun bubbles(s: KartScene) {
         light(pBub, s.world.mood); GLES20.glUniformMatrix4fv(pBub.u("uVP"), 1, false, vp, 0); GLES20.glUniform1f(pBub.u("uTime"), time % 1000f)
-        val k = props.sphere; val a = pBub.a("aPos"); GLES20.glBindBuffer(GLES20.GL_ARRAY_BUFFER, k.vbo); GLES20.glBindBuffer(GLES20.GL_ELEMENT_ARRAY_BUFFER, k.ibo); GLES20.glEnableVertexAttribArray(a); GLES20.glVertexAttribPointer(a, 3, GLES20.GL_FLOAT, false, KMesh.STRIDE, 0)
+        val k = KartProps.sphere; val a = pBub.a("aPos"); GLES20.glBindBuffer(GLES20.GL_ARRAY_BUFFER, k.vbo); GLES20.glBindBuffer(GLES20.GL_ELEMENT_ARRAY_BUFFER, k.ibo); GLES20.glEnableVertexAttribArray(a); GLES20.glVertexAttribPointer(a, 3, GLES20.GL_FLOAT, false, KMesh.STRIDE, 0)
         GLES20.glUniform4f(pBub.u("uCol"), 0.95f, 0.55f, 1.0f, 1f)
         for (i in 0 until nBub) { GLES20.glUniform4f(pBub.u("uB"), shown[i * 4], shown[i * 4 + 1], shown[i * 4 + 2], shown[i * 4 + 3]); GLES20.glDrawElements(GLES20.GL_TRIANGLES, k.count, GLES20.GL_UNSIGNED_SHORT, 0) }
         GLES20.glUniform4f(pBub.u("uCol"), 0.65f, 0.85f, 1.0f, 0.8f)
