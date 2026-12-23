@@ -408,9 +408,11 @@ private fun AlbumPicture(answer: QuizAnswer, index: Int, type: QuizType, on: Boo
 // Boutons et confettis
 // ---------------------------------------------------------------------------
 
-/** Bouton de papier : Rejouer, vert et brillant ; Retour, en papier blanc. */
+internal enum class EndIcon { BACK, REPLAY, NEXT }
+
+/** Bouton de papier : le choix principal, vert et brillant ; l'autre, en papier blanc. */
 @Composable
-internal fun EndButton(label: String, primary: Boolean, appearAt: Long, modifier: Modifier, onClick: () -> Unit) {
+internal fun EndButton(label: String, primary: Boolean, appearAt: Long, modifier: Modifier, sign: EndIcon = if (primary) EndIcon.REPLAY else EndIcon.BACK, onClick: () -> Unit) {
     val interaction = remember { MutableInteractionSource() }
     val pressed by interaction.collectIsPressedAsState()
     val press by animateFloatAsState(if (pressed) 0.92f else 1f, spring(dampingRatio = 0.42f, stiffness = 520f), label = "endPress")
@@ -431,7 +433,7 @@ internal fun EndButton(label: String, primary: Boolean, appearAt: Long, modifier
         val ink = if (primary) Color.White else QuizInk
         val icon: Dp = maxHeight * 0.38f
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(9.dp), modifier = Modifier.padding(horizontal = 16.dp)) {
-            Canvas(Modifier.size(icon)) { if (primary) replayArrow(ink) else backArrow(ink) }
+            Canvas(Modifier.size(icon)) { when (sign) { EndIcon.REPLAY -> replayArrow(ink); EndIcon.BACK -> backArrow(ink); EndIcon.NEXT -> scale(-1f, 1f, center) { backArrow(ink) } } }
             QuizText(label, maxSp = if (primary) 23f else 19f, color = ink, modifier = Modifier.weight(1f, fill = false))
         }
     }
