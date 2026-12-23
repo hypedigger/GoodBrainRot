@@ -299,6 +299,7 @@ internal class ArenaScene(first: Buddy, growth: Int) : ToyScene("Arena") {
         val giggle = sstep(0.55f, 0.95f, f.laugh)
         when (f.act) {
             Act.READY -> { r.stepL = max(0f, sin(clock * 7f + sd)) * 0.35f; r.stepR = max(0f, -sin(clock * 7f + sd)) * 0.35f; r.rollTo = 3f * sin(clock * 7f + sd); r.mood = if (giggle > 0.5f) Mood.LAUGH else if (f.ready >= 0f) Mood.GLAD else Mood.CALM
+                if (f.side < 0) { r.ha = -34f + 5f * sin(clock * 3.1f); r.hz = 0.10f; r.hy = 0.56f; r.hout = 20f }      // la mousse sur l'épaule : on voit le visage
                 if (giggle > 0f) { r.squashTo = 1f + 0.05f * giggle * sin(clock * 30f); r.headNod = -6f * giggle }
                 if (other.act == Act.WINDUP && f.side < 0) r.mood = Mood.WOW }
             Act.WINDUP -> { val k = (t / f.b.windup).coerceIn(0f, 1f); r.leanTo = -14f - 8f * k; r.twistTo = sd * 26f; r.squashTo = 0.90f - 0.10f * k; r.hx = 0.38f; r.hy = 1.02f; r.hz = -0.16f; r.ha = -48f - 22f * k + 5f * k * sin(t * 44f); r.ox = 0.34f; r.oy = 0.62f; r.oz = 0.36f; r.mood = Mood.FIERCE; r.quick = 11f; r.rollTo = 2.5f * k * sin(t * 40f); r.stepR = 0.4f * k }
@@ -342,7 +343,7 @@ internal class ArenaScene(first: Buddy, growth: Int) : ToyScene("Arena") {
         if (s != null) { fx = (meRig.x + foeRig.x) * 0.5f * 0.6f; val hi = max(meRig.y, foeRig.y).coerceAtMost(2f); fy += hi * (if (asp > 1f) 0.30f else 0.16f); if (phase == Phase.PARTY) { val w = if (s.won) meRig else foeRig; val q = sstep(0.9f, 2.0f, party); val l = if (s.won) foeRig else meRig; fx = (w.x + (l.x - w.x) * 0.36f) * q; z = 1.02f; fy = 1.02f } else { val gap = abs(meRig.x - foeRig.x); z = 0.93f + 0.07f * sstep(0.9f, 1.4f, gap) + 0.22f * sstep(1.45f, 2.1f, max(meRig.size, foeRig.size)); if (phase == Phase.INTRO) z = 1.12f - 0.12f * sstep(0f, 2.2f, intro) } }
         z *= show.wide
         focusX += (fx - focusX) * (1f - exp(-dt * 4f)); focusY += (fy - focusY) * (1f - exp(-dt * 4f)); zoom += (z - zoom) * (1f - exp(-dt * 5f))
-        val dF = max(1.60f / (th * asp), 1.58f / th) * zoom
+        val dF = max(1.70f / (th * asp), 1.58f / th) * zoom
         val dP = max(0.98f / (th * asp), 1.05f / th) * petZoom
         val d = dP + (dF - dP) * k; camD = d
         val a = (0.05f * sin(clock * 0.23f)) * k - 0.16f * k + 0.10f * sin(clock * 0.31f) * (1f - k) + (if (phase == Phase.INTRO) -0.5f * (1f - sstep(0f, 2.4f, intro)) else 0f); camA = a

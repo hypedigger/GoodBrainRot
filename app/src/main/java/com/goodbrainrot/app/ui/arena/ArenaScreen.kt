@@ -155,6 +155,7 @@ fun ArenaScreen(onBack: () -> Unit, onOpenActivity: (String) -> Unit, onOpenRewa
     LaunchedEffect(page == Page.MATCH) { if (page == Page.MATCH) GameMusic.playRes(context, R.raw.vv_m_tropic) else GameMusic.playRes(context, R.raw.gz_lofi) }
 
     fun start() {
+        if (failed) return
         val n = ArenaProgress.games; boss = ArenaProgress.boss; val losses = ArenaProgress.losses; val seed = n * 31 + Random.nextInt(1_000_000)
         val rival = ArenaRules.rival(learning, ArenaProgress.grade, losses, boss, help, seed); foe = Buddy.rival(seed, buddy, boss); done = null
         Tts.stop(); scene.fight(ArenaSim(ArenaRules.champion(learning, order), rival.boxer, seed.toLong(), help.window), foe, rival.growth); page = Page.MATCH
@@ -190,7 +191,7 @@ fun ArenaScreen(onBack: () -> Unit, onOpenActivity: (String) -> Unit, onOpenRewa
         if (!ready) Box(Modifier.fillMaxSize().padding(bottom = 80.dp), contentAlignment = Alignment.BottomCenter) { Bouncing() }
 
         when (page) {
-            Page.MATCH -> BoxScopeHud(scene, buddy, foe, help.oneButton, wide, if (wide) h else w)
+            Page.MATCH -> ArenaHud(scene, buddy, foe, help.oneButton, games < 2, wide, if (wide) h else w)
             Page.HOME -> Home(wide, h, learning, boss = ArenaProgress.boss, onFight = { start() }, onDress = { page = Page.DRESS }, onBook = { page = Page.BOOK }, onQuiz = onOpenActivity)
             Page.DRESS -> Dress(wide, buddy, games) { buddy = it; ArenaProgress.buddy = it }
             Page.BOOK -> Book(wide, h, learning, ArenaRules.carried(learning, order), onPick = { p ->
