@@ -8,7 +8,9 @@ import kotlin.math.min
 /** Les sons du concert, tous déjà dans l'appli : instruments accordés (nom du fichier = note), batterie, public. */
 class ConcertSounds(
     val melody: Map<Int, Pcm>, val double: Map<Int, Pcm>, val bass: Map<Int, Pcm>, val guitar: Map<Int, Pcm>,
-    val drums: Map<Drum, Pcm>, val applause: Pcm?
+    val drums: Map<Drum, Pcm>,
+    /** Peut arriver après les autres : il ne sert qu'au salut. */
+    @Volatile var applause: Pcm?
 )
 
 /** Le dernier geste de chacun, pour que les personnages bougent avec ce qu'on entend. Écrit par le son, lu par l'image. */

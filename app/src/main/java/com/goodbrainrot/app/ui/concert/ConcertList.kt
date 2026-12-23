@@ -14,7 +14,10 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -56,6 +59,7 @@ import com.goodbrainrot.app.ui.MenuBackdrop
 import com.goodbrainrot.app.ui.MenuTheme
 import com.goodbrainrot.app.ui.QuizText
 import com.goodbrainrot.app.ui.QuizTileContent
+import com.goodbrainrot.app.ui.bleed
 import com.goodbrainrot.app.ui.learnSongs
 import com.goodbrainrot.app.ui.menuGlass
 import com.goodbrainrot.app.ui.quizPaper
@@ -72,13 +76,14 @@ private class Bill(val inst: LearnInstrument, val song: LearnSong, val known: Bo
 fun ConcertListScreen(onPlay: (LearnInstrument, String) -> Unit, onLearn: (LearnInstrument, String) -> Unit, onBack: () -> Unit) {
     val version by Profiles.version
     val context = androidx.compose.ui.platform.LocalContext.current
-    LaunchedEffect(Unit) { ConcertAudio.warm(context) }
     val learned = Settings.learnedSongs()
     val bills = remember(version, learned) {
         val top = Profiles.current().let { AgeRules.maxSongLevel(it.age, it.allowed) }
         LearnInstrument.entries.flatMap { i -> learnSongs(i).map { s -> Bill(i, s, "${i.key}:${s.id}" in learned) } }.filter { it.known || it.song.level <= top }.sortedBy { it.song.level }
     }
     val mine = bills.filter { it.known }; val others = bills.filter { !it.known }
+    LaunchedEffect(mine) { ConcertAudio.warm(context, mine.take(6).map { it.inst to it.song }) }
+    val big = androidx.compose.ui.platform.LocalConfiguration.current.smallestScreenWidthDp >= 600
     MenuBackdrop(MenuTheme.MUSIC) {
         Column(Modifier.fillMaxSize().padding(start = 16.dp, end = 16.dp, top = 16.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -86,7 +91,8 @@ fun ConcertListScreen(onPlay: (LearnInstrument, String) -> Unit, onLearn: (Learn
                 Box(Modifier.padding(start = 2.dp).heightIn(min = 40.dp).menuGlass(14.dp).padding(horizontal = 16.dp, vertical = 5.dp), contentAlignment = Alignment.Center) { QuizText(stringResource(R.string.activity_concert), maxSp = 22f) }
             }
             LazyVerticalGrid(
-                GridCells.Adaptive(148.dp), Modifier.fillMaxSize().padding(top = 6.dp), contentPadding = PaddingValues(top = 4.dp, bottom = 22.dp),
+                GridCells.Adaptive(if (big) 210.dp else 148.dp), Modifier.bleed(bottomOnly = true).fillMaxSize().padding(top = 6.dp),
+                contentPadding = PaddingValues(top = 4.dp, bottom = 22.dp + WindowInsets.safeDrawing.asPaddingValues().calculateBottomPadding()),
                 horizontalArrangement = Arrangement.spacedBy(14.dp), verticalArrangement = Arrangement.spacedBy(14.dp)
             ) {
                 for ((title, list) in listOf(R.string.concert_ready to mine, R.string.concert_to_learn to others)) {

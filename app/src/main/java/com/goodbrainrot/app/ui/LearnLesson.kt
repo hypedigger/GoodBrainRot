@@ -729,6 +729,9 @@ private fun LessonEndOverlay(
     RunRewardParty(party, 450L)
     // le coffre s'ouvre à la place des étoiles et du titre, qui bondissent quand il s'en va
     val scale = remember { Animatable(0f) }
+    // « Jouer sur scène » : l'orchestre s'accorde pendant que l'enfant regarde ses étoiles
+    val app = LocalContext.current
+    LaunchedEffect(Unit) { com.goodbrainrot.app.ui.concert.ConcertAudio.warm(app, listOf(inst to song)) }
     LaunchedEffect(party.done) {
         if (party.done) scale.animateTo(1f, spring(dampingRatio = Spring.DampingRatioMediumBouncy, stiffness = Spring.StiffnessMediumLow))
     }

@@ -13,6 +13,10 @@ import com.goodbrainrot.app.audio.SoundEngine
 import com.goodbrainrot.app.ui.LearnInstrument
 import com.goodbrainrot.app.ui.LearnSong
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
@@ -82,19 +86,30 @@ class ConcertAudio(val band: ConcertBand, private val rate: Int) {
         /** Sons déjà décodés, tant que la mémoire le permet : rejouer ou changer de morceau ne fait plus attendre. */
         private val kept = java.util.concurrent.ConcurrentHashMap<String, java.lang.ref.SoftReference<Pcm>>()
 
-        /** Prépare la batterie, commune à tous les morceaux, pendant que l'enfant choisit son affiche. */
-        suspend fun warm(ctx: Context) = withContext(Dispatchers.Default) { for (f in ConcertBand.DRUM_FILES.values) runCatching { pcm(ctx, f, DRUM_S) } }
+        /** Prépare d'avance les sons de ces morceaux, l'un après l'autre : pendant le choix de l'affiche, ou la fin d'une leçon. */
+        suspend fun warm(ctx: Context, songs: List<Pair<LearnInstrument, LearnSong>>) = withContext(Dispatchers.Default) {
+            for (f in ConcertBand.DRUM_FILES.values) { ensureActive(); runCatching { pcm(ctx, f, DRUM_S) } }
+            for ((i, s) in songs) { ensureActive(); sounds(ctx, i, ConcertScore(s)) }
+        }
 
         /** Charge les sons du morceau (hors du fil principal, plusieurs à la fois). */
         suspend fun load(ctx: Context, inst: LearnInstrument, song: LearnSong): ConcertAudio = withContext(Dispatchers.Default) {
             val t0 = System.nanoTime()
-            val score = ConcertScore(song); val xylo = inst == LearnInstrument.XYLOPHONE
+            val score = ConcertScore(song)
             val rate = AudioTrack.getNativeOutputSampleRate(AudioManager.STREAM_MUSIC).coerceIn(22050, 48000)
+            val sounds = sounds(ctx, inst, score)
+            Log.i("Concert", "${song.id}: sounds in ${(System.nanoTime() - t0) / 1_000_000} ms (${kept.size} files kept) at $rate Hz")
+            later.launch { runCatching { sounds.applause = once("applause") { PcmDecoder.decode(ctx, R.raw.sfx_vv_applause) } } }
+            ConcertAudio(ConcertBand(score, sounds, rate, inst == LearnInstrument.XYLOPHONE), rate)
+        }
+
+        private suspend fun sounds(ctx: Context, inst: LearnInstrument, score: ConcertScore): ConcertSounds {
+            val xylo = inst == LearnInstrument.XYLOPHONE
             // le nom du fichier est sa note (sauf la corde aiguë du nylon, un demi-ton plus haut qu'écrit : voir SampleInstrument)
             fun files(f: String): Map<Int, String> = (ctx.assets.list("instruments/$f") ?: emptyArray()).mapNotNull { n ->
                 n.substringBeforeLast('.').toIntOrNull()?.let { (if (f == "nylon" && it == 74) 75 else it) to "instruments/$f/$n" } }.toMap()
             fun part(p: Part) = score.events.filter { it.part == p }.map { it.note }
-            coroutineScope {
+            return coroutineScope {
                 suspend fun set(f: String, wanted: Collection<Int>): Map<Int, Pcm> {
                     val have = files(f)
                     return ConcertBand.needed(have.keys.toList(), wanted).map { k -> async { k to pcm(ctx, have.getValue(k), NOTE_S) } }.awaitAll().toMap()
@@ -107,12 +122,15 @@ class ConcertAudio(val band: ConcertBand, private val rate: Int) {
                 // (l'attente fait sonner des notes d'accord entre sol2 et sol#4)
                 val guitar = async { set("nylon", part(Part.GUITAR) + (43..68 step 3)) }
                 val drums = ConcertBand.DRUM_FILES.map { (d, f) -> async { d to pcm(ctx, f, DRUM_S) } }
-                val applause = async { runCatching { PcmDecoder.decode(ctx, R.raw.sfx_vv_applause).mono().let { Pcm(it.data, it.sr) } }.getOrNull() }
-                val sounds = ConcertSounds(melody.await(), double.await(), bass.await(), guitar.await(), drums.awaitAll().toMap(), applause.await())
-                Log.i("Concert", "${song.id}: sounds in ${(System.nanoTime() - t0) / 1_000_000} ms (${kept.size} files kept) at $rate Hz")
-                ConcertAudio(ConcertBand(score, sounds, rate, xylo), rate)
+                ConcertSounds(melody.await(), double.await(), bass.await(), guitar.await(), drums.awaitAll().toMap(), null)
             }
         }
-        private fun pcm(ctx: Context, asset: String, max: Float): Pcm = kept[asset]?.get() ?: PcmDecoder.decode(ctx, asset, max).mono().let { Pcm(it.data, it.sr) }.also { kept[asset] = java.lang.ref.SoftReference(it) }
+        private val later = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+        private val locks = java.util.concurrent.ConcurrentHashMap<String, Any>()
+        /** Jamais deux fois le même décodage, même si la préparation et le concert le demandent ensemble. */
+        private fun once(key: String, decode: () -> PcmDecoder.Pcm): Pcm = kept[key]?.get() ?: synchronized(locks.getOrPut(key) { Any() }) {
+            kept[key]?.get() ?: decode().mono().let { Pcm(it.data, it.sr) }.also { kept[key] = java.lang.ref.SoftReference(it) }
+        }
+        private fun pcm(ctx: Context, asset: String, max: Float): Pcm = once(asset) { PcmDecoder.decode(ctx, asset, max) }
     }
 }
