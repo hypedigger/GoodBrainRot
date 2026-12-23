@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="seasons_title">Seasons and celebrations</string>
+    <string name="seasons_desc">The scenery follows the date of this phone: blossom, summer, autumn leaves, snow. There is nothing to win and nothing to miss.</string>
+    <string name="seasons_switch">Seasons in the scenery</string>
+    <string name="parties_switch">Little celebrations</string>
+    <string name="parties_desc">Winter lights, New Year, hidden eggs in spring and pumpkins in autumn.</string>
+</resources>

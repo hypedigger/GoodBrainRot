@@ -103,7 +103,7 @@ import kotlin.random.Random
 // ===========================================================================
 
 
-private enum class VPhase { INTRO, TITLE, MODE, SELECT, LEVEL, PLAYING, DUEL, CLEAR, END, CUP_END, ALBUM }
+private enum class VPhase { INTRO, TITLE, MODE, SELECT, LEVEL, PLAYING, KART, DUEL, CLEAR, END, CUP_END, ALBUM }
 
 /**
  * Images des écrans de Vroum, décodées hors du fil principal et à la demande (voir [ArtList]) : le jeu s'ouvre tout de
@@ -166,6 +166,7 @@ fun VroumScreen(onBack: () -> Unit, garage: String? = null) {
     var phase by remember { mutableStateOf(if (wanted >= 0) VPhase.SELECT else VPhase.INTRO) }
     // menu façon Mario Kart : mode de jeu, nombre de joueurs, bolide(s), puis coupe ou circuit
     var mode by remember { mutableStateOf(VMode.CUP) }
+    var kartTrack by remember { mutableIntStateOf(0) }      // course en 3D : circuit choisi
     var players by remember { mutableIntStateOf(1) }
     var garageStep by remember { mutableIntStateOf(1) }      // 1 = bolide du joueur 1, 2 = bolide du joueur 2
     var vehicle2 by remember { mutableIntStateOf(1) }
@@ -310,7 +311,7 @@ fun VroumScreen(onBack: () -> Unit, garage: String? = null) {
             VPhase.ALBUM -> { SoundEngine.playVvUiBack(); phase = VPhase.MODE }
             VPhase.SELECT -> { SoundEngine.playVvUiBack(); if (garageStep == 2) garageStep = 1 else phase = VPhase.MODE }
             VPhase.LEVEL -> { SoundEngine.playVvUiBack(); garageStep = if (duelMode) 2 else 1; phase = VPhase.SELECT }
-            VPhase.PLAYING -> { SoundEngine.playVvUiBack(); GameMusic.stop(); phase = VPhase.LEVEL }
+            VPhase.PLAYING, VPhase.KART -> { SoundEngine.playVvUiBack(); GameMusic.stop(); phase = VPhase.LEVEL }
             else -> { SoundEngine.playVvUiBack(); phase = VPhase.LEVEL }
         }
     }
@@ -318,6 +319,19 @@ fun VroumScreen(onBack: () -> Unit, garage: String? = null) {
     fun startCupField() {
         cupCast = VEHICLES.indices.filter { it != vehicle }.shuffled(Random(cupIdx * 131L + vehicle * 7L + diff)).take(7).toIntArray()
         cupPts.fill(0); cupRows = emptyList()
+    }
+    /** Fin d'une course en 3D : mêmes pièces, mêmes étoiles et même écran de fin que les autres courses. */
+    fun finishKart(g: com.goodbrainrot.app.ui.kart.KartGame) {
+        resPlace = g.place; resResults = g.results; resCleared = true; resTimeUp = false; resTakedowns = 0; resMedal = -1; resTime = null; resBoss = false; resFresh = emptyList()
+        resDist = g.goal.toInt(); resScore = VROUM_PLACE_BONUS[(g.place - 1).coerceIn(0, 7)] * (diff + 1) + g.coins * 50 + g.tricks * 200
+        resCoins = vroumRaceCoins(g.coins / 2, g.place, false, 0)   // les pièces en volume sont deux fois plus nombreuses que sur les autres circuits
+        val rankBefore = vroumRank(Settings.vroumCoinsTotal.intValue); Settings.addVroumCoins(resCoins)
+        resRankUp = vroumRank(Settings.vroumCoinsTotal.intValue).let { if (it > rankBefore) it else -1 }
+        val key = com.goodbrainrot.app.ui.kart.kartKey(kartTrack, diff); resRecord = diff >= 1 && resScore > HighScores.best(key)
+        if (diff >= 1) HighScores.record(key, resScore)
+        Settings.setVroumStars(key, vroumStarCount(false, true, resScore, resDist, diff, resPlace))
+        Settings.setVroumEndlessUnlocked(true)
+        phase = VPhase.CLEAR
     }
     fun finishRun(g: VroumGame, cleared: Boolean) {
         // la distance affichée s'arrête à la ligne (le bolide roule encore jusqu'aux tribunes après l'avoir franchie)
@@ -531,11 +545,14 @@ fun VroumScreen(onBack: () -> Unit, garage: String? = null) {
                 else GarageScreen(spr, vehicle2, VEHICLE_COLORS, onBack = { SoundEngine.playVvUiBack(); garageStep = 1 }, onPick = { vehicle2 = it; hornFor(it) },
                     onNext = { SoundEngine.playVvUiConfirm(); phase = VPhase.LEVEL }, title = stringResource(R.string.vroum_player_pick, 2))
             }
-            VPhase.LEVEL -> if (mode == VMode.CUP) CupSelectScreen(spr, vehicle, cupIdx, diff, onDiff = { SoundEngine.playVvUiToggle(); diff = it; Settings.chooseVroumDifficulty(it) }, onBack = { SoundEngine.playVvUiBack(); phase = VPhase.SELECT },
+            VPhase.LEVEL -> if (mode == VMode.KART) com.goodbrainrot.app.ui.kart.KartSetupScreen(spr, vehicle, kartTrack, diff, onDiff = { SoundEngine.playVvUiToggle(); diff = it; Settings.chooseVroumDifficulty(it) },
+                onTrack = { if (it != kartTrack) { SoundEngine.playVvUiSelect(); kartTrack = it } }, onBack = { SoundEngine.playVvUiBack(); phase = VPhase.SELECT }, onPlay = { SoundEngine.playVvUiConfirm(); phase = VPhase.KART; runToken++ })
+            else if (mode == VMode.CUP) CupSelectScreen(spr, vehicle, cupIdx, diff, onDiff = { SoundEngine.playVvUiToggle(); diff = it; Settings.chooseVroumDifficulty(it) }, onBack = { SoundEngine.playVvUiBack(); phase = VPhase.SELECT },
                 onPlay = { c -> SoundEngine.playVvUiConfirm(); cupIdx = c; cupRace = 0; cupStars.fill(0); cupScores.fill(0); startCupField(); themeIdx = cupThemeIdx(CUPS[c], 0); phase = VPhase.PLAYING; runToken++ })
             else RaceSetupScreen(spr, vehicle, themeIdx, diff, endless, duelMode, onDiff = { SoundEngine.playVvUiToggle(); diff = it; Settings.chooseVroumDifficulty(it) },
                 onEndless = { }, onDuel = { }, onBack = { SoundEngine.playVvUiBack(); garageStep = if (duelMode) 2 else 1; phase = VPhase.SELECT },
                 onPlay = { t -> SoundEngine.playVvUiConfirm(); themeIdx = t; phase = if (duelMode) VPhase.DUEL else VPhase.PLAYING; runToken++ })
+            VPhase.KART -> com.goodbrainrot.app.ui.kart.KartRaceScreen(spr, vehicle, kartTrack, diff, runToken, onBack = { SoundEngine.playVvUiBack(); GameMusic.stop(); phase = VPhase.LEVEL }, onHorn = { hornFor(vehicle) }, onDone = { finishKart(it) })
             VPhase.DUEL -> DuelScreen(themeIdx, vehicle, vehicle2, spr, applyLabels, onBack = { phase = VPhase.LEVEL })
             VPhase.CUP_END -> VroumCupEnd(spr, cupIdx, cupStars, cupScores, cupRows.map { VStandRow(it.veh, it.me, 0, it.total, it.rival) },
                 onAgain = { SoundEngine.playVvUiConfirm(); cupRace = 0; cupStars.fill(0); cupScores.fill(0); startCupField(); themeIdx = cupThemeIdx(CUPS[cupIdx], 0); phase = VPhase.PLAYING; runToken++ },
@@ -641,11 +658,12 @@ fun VroumScreen(onBack: () -> Unit, garage: String? = null) {
             }
             VPhase.CLEAR, VPhase.END -> {
                 VroumRaceEnd(spr, vehicle = vehicle, cleared = resCleared, score = resScore, dist = resDist, record = resRecord, endless = endless, diff = diff, timeUp = resTimeUp, takedowns = resTakedowns,
-                    place = resPlace, results = resResults, coins = resCoins, wallet = Settings.coins.intValue, rankUp = resRankUp, themeIdx = themeIdx, fresh = resFresh, medal = resMedal, timeText = resTime, bossBeaten = resBoss, standings = if (mode == VMode.CUP && cupRows.isNotEmpty()) cupRows else null,
-                    gameKey = gameKey, bg = if (themeIdx == 0) spr.village else spr.cards.getOrNull(themeIdx),
+                    place = resPlace, results = resResults, coins = resCoins, wallet = Settings.coins.intValue, rankUp = resRankUp, themeIdx = if (mode == VMode.KART) -1 else themeIdx, fresh = resFresh, medal = resMedal, timeText = resTime, bossBeaten = resBoss, standings = if (mode == VMode.CUP && cupRows.isNotEmpty()) cupRows else null,
+                    gameKey = if (mode == VMode.KART) com.goodbrainrot.app.ui.kart.kartKey(kartTrack, diff) else gameKey, bg = if (mode == VMode.KART) spr.cards.getOrNull(THEMES.indexOfFirst { it.key == "sky" }) else if (themeIdx == 0) spr.village else spr.cards.getOrNull(themeIdx),
                     onReplay = {
                         SoundEngine.playVvUiConfirm()
-                        if (mode != VMode.CUP) { phase = VPhase.PLAYING; runToken++ }
+                        if (mode == VMode.KART) { phase = VPhase.KART; runToken++ }
+                        else if (mode != VMode.CUP) { phase = VPhase.PLAYING; runToken++ }
                         else if (cupRace < 3) { cupRace++; themeIdx = cupThemeIdx(CUPS[cupIdx], cupRace); phase = VPhase.PLAYING; runToken++ }
                         else { Settings.setVroumStars("cup_${CUPS[cupIdx].key}_$diff", if (cupRows.isNotEmpty()) cupRankStars(cupRows.indexOfFirst { it.me } + 1) else cupGlobalStars(cupStars.sum())); if (cupRows.indexOfFirst { it.me } == 0) Settings.addVroumSticker("t_${CUPS[cupIdx].key}"); cupChest = rollChest(); phase = VPhase.CUP_END }
                     },
@@ -667,7 +685,7 @@ fun VroumScreen(onBack: () -> Unit, garage: String? = null) {
  *  En l'air ([airborne]) puis pendant la recharge ([cooldown] 1 → 0) il est gris, avec un arc qui se remplit ;
  *  à l'instant où le saut est de nouveau prêt : éclat, rebond du bouton, la flèche bondit. */
 @Composable
-private fun JumpButton(modifier: Modifier = Modifier, cooldown: Float = 0f, frame: Int = 0, airborne: Boolean = false, onJump: () -> Unit) {
+internal fun JumpButton(modifier: Modifier = Modifier, cooldown: Float = 0f, frame: Int = 0, airborne: Boolean = false, onJump: () -> Unit) {
     @Suppress("UNUSED_EXPRESSION") frame
     val press = remember { Animatable(1f) }
     val scope = rememberCoroutineScope()

@@ -63,10 +63,21 @@
   "lang": "en",
   "voice": "soft",
   "kind": "digit",
+  "text": "100",
+  "say": "One hundred.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "digit",
   "text": "11",
   "say": "Eleven.",
   "sources": [
-   "count"
+   "count",
+   "number"
   ]
  },
  {
@@ -76,7 +87,8 @@
   "text": "12",
   "say": "Twelve.",
   "sources": [
-   "count"
+   "count",
+   "number"
   ]
  },
  {
@@ -86,7 +98,8 @@
   "text": "13",
   "say": "Thirteen.",
   "sources": [
-   "count"
+   "count",
+   "number"
   ]
  },
  {
@@ -96,7 +109,8 @@
   "text": "14",
   "say": "Fourteen.",
   "sources": [
-   "count"
+   "count",
+   "number"
   ]
  },
  {
@@ -106,7 +120,8 @@
   "text": "15",
   "say": "Fifteen.",
   "sources": [
-   "count"
+   "count",
+   "number"
   ]
  },
  {
@@ -116,7 +131,8 @@
   "text": "16",
   "say": "Sixteen.",
   "sources": [
-   "count"
+   "count",
+   "number"
   ]
  },
  {
@@ -126,7 +142,8 @@
   "text": "17",
   "say": "Seventeen.",
   "sources": [
-   "count"
+   "count",
+   "number"
   ]
  },
  {
@@ -136,7 +153,8 @@
   "text": "18",
   "say": "Eighteen.",
   "sources": [
-   "count"
+   "count",
+   "number"
   ]
  },
  {
@@ -146,7 +164,8 @@
   "text": "19",
   "say": "Nineteen.",
   "sources": [
-   "count"
+   "count",
+   "number"
   ]
  },
  {
@@ -166,7 +185,8 @@
   "text": "20",
   "say": "Twenty.",
   "sources": [
-   "count"
+   "count",
+   "number"
   ]
  },
  {
@@ -176,7 +196,8 @@
   "text": "21",
   "say": "Twenty-one.",
   "sources": [
-   "count"
+   "count",
+   "number"
   ]
  },
  {
@@ -186,7 +207,8 @@
   "text": "22",
   "say": "Twenty-two.",
   "sources": [
-   "count"
+   "count",
+   "number"
   ]
  },
  {
@@ -196,7 +218,8 @@
   "text": "23",
   "say": "Twenty-three.",
   "sources": [
-   "count"
+   "count",
+   "number"
   ]
  },
  {
@@ -206,7 +229,8 @@
   "text": "24",
   "say": "Twenty-four.",
   "sources": [
-   "count"
+   "count",
+   "number"
   ]
  },
  {
@@ -216,7 +240,8 @@
   "text": "25",
   "say": "Twenty-five.",
   "sources": [
-   "count"
+   "count",
+   "number"
   ]
  },
  {
@@ -226,7 +251,8 @@
   "text": "26",
   "say": "Twenty-six.",
   "sources": [
-   "count"
+   "count",
+   "number"
   ]
  },
  {
@@ -236,7 +262,8 @@
   "text": "27",
   "say": "Twenty-seven.",
   "sources": [
-   "count"
+   "count",
+   "number"
   ]
  },
  {
@@ -246,7 +273,8 @@
   "text": "28",
   "say": "Twenty-eight.",
   "sources": [
-   "count"
+   "count",
+   "number"
   ]
  },
  {
@@ -256,7 +284,8 @@
   "text": "29",
   "say": "Twenty-nine.",
   "sources": [
-   "count"
+   "count",
+   "number"
   ]
  },
  {
@@ -276,7 +305,8 @@
   "text": "30",
   "say": "Thirty.",
   "sources": [
-   "count"
+   "count",
+   "number"
   ]
  },
  {
@@ -286,7 +316,8 @@
   "text": "31",
   "say": "Thirty-one.",
   "sources": [
-   "count"
+   "count",
+   "number"
   ]
  },
  {
@@ -296,7 +327,78 @@
   "text": "32",
   "say": "Thirty-two.",
   "sources": [
-   "count"
+   "count",
+   "number"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "33",
+  "say": "Thirty-three.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "34",
+  "say": "Thirty-four.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "35",
+  "say": "Thirty-five.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "36",
+  "say": "Thirty-six.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "37",
+  "say": "Thirty-seven.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "38",
+  "say": "Thirty-eight.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "39",
+  "say": "Thirty-nine.",
+  "sources": [
+   "number"
   ]
  },
  {
@@ -313,10 +415,210 @@
   "lang": "en",
   "voice": "soft",
   "kind": "digit",
+  "text": "40",
+  "say": "Forty.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "41",
+  "say": "Forty-one.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "42",
+  "say": "Forty-two.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "43",
+  "say": "Forty-three.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "44",
+  "say": "Forty-four.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "45",
+  "say": "Forty-five.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "46",
+  "say": "Forty-six.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "47",
+  "say": "Forty-seven.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "48",
+  "say": "Forty-eight.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "49",
+  "say": "Forty-nine.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "digit",
   "text": "5",
   "say": "Five.",
   "sources": [
    "digit"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "50",
+  "say": "Fifty.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "51",
+  "say": "Fifty-one.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "52",
+  "say": "Fifty-two.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "53",
+  "say": "Fifty-three.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "54",
+  "say": "Fifty-four.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "55",
+  "say": "Fifty-five.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "56",
+  "say": "Fifty-six.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "57",
+  "say": "Fifty-seven.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "58",
+  "say": "Fifty-eight.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "59",
+  "say": "Fifty-nine.",
+  "sources": [
+   "number"
   ]
  },
  {
@@ -333,10 +635,210 @@
   "lang": "en",
   "voice": "soft",
   "kind": "digit",
+  "text": "60",
+  "say": "Sixty.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "61",
+  "say": "Sixty-one.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "62",
+  "say": "Sixty-two.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "63",
+  "say": "Sixty-three.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "64",
+  "say": "Sixty-four.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "65",
+  "say": "Sixty-five.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "66",
+  "say": "Sixty-six.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "67",
+  "say": "Sixty-seven.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "68",
+  "say": "Sixty-eight.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "69",
+  "say": "Sixty-nine.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "digit",
   "text": "7",
   "say": "Seven.",
   "sources": [
    "digit"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "70",
+  "say": "Seventy.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "71",
+  "say": "Seventy-one.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "72",
+  "say": "Seventy-two.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "73",
+  "say": "Seventy-three.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "74",
+  "say": "Seventy-four.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "75",
+  "say": "Seventy-five.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "76",
+  "say": "Seventy-six.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "77",
+  "say": "Seventy-seven.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "78",
+  "say": "Seventy-eight.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "79",
+  "say": "Seventy-nine.",
+  "sources": [
+   "number"
   ]
  },
  {
@@ -353,10 +855,210 @@
   "lang": "en",
   "voice": "soft",
   "kind": "digit",
+  "text": "80",
+  "say": "Eighty.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "81",
+  "say": "Eighty-one.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "82",
+  "say": "Eighty-two.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "83",
+  "say": "Eighty-three.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "84",
+  "say": "Eighty-four.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "85",
+  "say": "Eighty-five.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "86",
+  "say": "Eighty-six.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "87",
+  "say": "Eighty-seven.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "88",
+  "say": "Eighty-eight.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "89",
+  "say": "Eighty-nine.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "digit",
   "text": "9",
   "say": "Nine.",
   "sources": [
    "digit"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "90",
+  "say": "Ninety.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "91",
+  "say": "Ninety-one.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "92",
+  "say": "Ninety-two.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "93",
+  "say": "Ninety-three.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "94",
+  "say": "Ninety-four.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "95",
+  "say": "Ninety-five.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "96",
+  "say": "Ninety-six.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "97",
+  "say": "Ninety-seven.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "98",
+  "say": "Ninety-eight.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "99",
+  "say": "Ninety-nine.",
+  "sources": [
+   "number"
   ]
  },
  {
@@ -1386,6 +2088,16 @@
   "lang": "en",
   "voice": "soft",
   "kind": "name",
+  "text": "Colors",
+  "say": "Colors.",
+  "sources": [
+   "matter_dye"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
   "text": "Comoros",
   "say": "Comoros.",
   "sources": [
@@ -1875,6 +2587,16 @@
   "lang": "en",
   "voice": "soft",
   "kind": "name",
+  "text": "Fire",
+  "say": "Fire.",
+  "sources": [
+   "matter_fire"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
   "text": "Fire hydrant",
   "say": "Fire hydrant.",
   "sources": [
@@ -2275,6 +2997,16 @@
   "lang": "en",
   "voice": "soft",
   "kind": "name",
+  "text": "Icy wind",
+  "say": "Icy wind.",
+  "sources": [
+   "matter_frost"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
   "text": "Iguanodon",
   "say": "Iguanodon.",
   "sources": [
@@ -2513,6 +3245,16 @@
   "say": "Latvia.",
   "sources": [
    "flag:lv"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Lava",
+  "say": "Lava.",
+  "sources": [
+   "matter_lava"
   ]
  },
  {
@@ -3226,6 +3968,16 @@
   "lang": "en",
   "voice": "soft",
   "kind": "name",
+  "text": "Pebbles",
+  "say": "Pebbles.",
+  "sources": [
+   "matter_stones"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
   "text": "Pencil",
   "say": "Pencil.",
   "sources": [
@@ -3452,6 +4204,16 @@
   "lang": "en",
   "voice": "soft",
   "kind": "name",
+  "text": "Rainbow sand",
+  "say": "Rainbow sand.",
+  "sources": [
+   "matter_rainbow"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
   "text": "Rectangle",
   "say": "Rectangle.",
   "sources": [
@@ -3585,6 +4347,16 @@
   "lang": "en",
   "voice": "soft",
   "kind": "name",
+  "text": "Sand",
+  "say": "Sand.",
+  "sources": [
+   "matter_sand"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
   "text": "Saudi Arabia",
   "say": "Saudi Arabia.",
   "sources": [
@@ -3620,6 +4392,16 @@
   "say": "Seamstress.",
   "sources": [
    "job_tailor"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Seeds",
+  "say": "Seeds.",
+  "sources": [
+   "matter_seeds"
   ]
  },
  {
@@ -3768,6 +4550,16 @@
   "lang": "en",
   "voice": "soft",
   "kind": "name",
+  "text": "Snow",
+  "say": "Snow.",
+  "sources": [
+   "matter_snow"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
   "text": "Snowflake",
   "say": "Snowflake.",
   "sources": [
@@ -3853,6 +4645,16 @@
   "say": "Spinosaurus.",
   "sources": [
    "dinos:spinosaurus"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Spoon",
+  "say": "Spoon.",
+  "sources": [
+   "matter_spoon"
   ]
  },
  {
@@ -4404,6 +5206,16 @@
   "say": "Waiter.",
   "sources": [
    "job_waiter"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Water",
+  "say": "Water.",
+  "sources": [
+   "matter_water"
   ]
  },
  {
@@ -6993,6 +7805,16 @@
   "lang": "en",
   "voice": "soft",
   "kind": "prompt",
+  "text": "A seed drinks water, and a flower grows!",
+  "say": "A seed drinks water, and a flower grows!",
+  "sources": [
+   "fact_flower"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Again! I want to dance!",
   "say": "Again! I want to dance!",
   "sources": [
@@ -7007,6 +7829,36 @@
   "say": "Again, again!",
   "sources": [
    "mascot_say_touch2"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "All grown up!",
+  "say": "All grown up!",
+  "sources": [
+   "arena_grown"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Blue and yellow make green!",
+  "say": "Blue and yellow make green!",
+  "sources": [
+   "fact_green"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Boing Buddies",
+  "say": "Boing Buddies.",
+  "sources": [
+   "activity_arena"
   ]
  },
  {
@@ -7163,6 +8015,16 @@
   "lang": "en",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Fill the box with water!",
+  "say": "Fill the box with water!",
+  "sources": [
+   "wonder_pool"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Find the mommy!",
   "say": "Find the mommy!",
   "sources": [
@@ -7197,6 +8059,26 @@
   "say": "Good job! You are learning so fast!",
   "sources": [
    "mascot_say_two1"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Grow a flower!",
+  "say": "Grow a flower!",
+  "sources": [
+   "wonder_flower"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Grow a water lily!",
+  "say": "Grow a water lily!",
+  "sources": [
+   "wonder_lily"
   ]
  },
  {
@@ -7243,6 +8125,16 @@
   "lang": "en",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Hot water rises as steam and falls back as rain!",
+  "say": "Hot water rises as steam and falls back as rain!",
+  "sources": [
+   "fact_rain"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "How do I look?",
   "say": "How do I look?",
   "sources": [
@@ -7253,10 +8145,50 @@
   "lang": "en",
   "voice": "soft",
   "kind": "prompt",
+  "text": "How many altogether?",
+  "say": "How many altogether?",
+  "sources": [
+   "maths_how_many_together"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "How many apples?",
   "say": "How many apples?",
   "sources": [
    "count_how_many_apples"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "How many are left?",
+  "say": "How many are left?",
+  "sources": [
+   "maths_how_many_left"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "How many are missing?",
+  "say": "How many are missing?",
+  "sources": [
+   "maths_how_many_missing"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "How many are there?",
+  "say": "How many are there?",
+  "sources": [
+   "maths_how_many"
   ]
  },
  {
@@ -7363,6 +8295,26 @@
   "lang": "en",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Jump!",
+  "say": "Jump!",
+  "sources": [
+   "arena_hop"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Keep pressing to empty the box",
+  "say": "Keep pressing to empty the box.",
+  "sources": [
+   "matter_empty_how"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Line up four friends!",
   "say": "Line up four friends!",
   "sources": [
@@ -7453,6 +8405,216 @@
   "lang": "en",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Make a toy float!",
+  "say": "Make a toy float!",
+  "sources": [
+   "wonder_float"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Make it rain!",
+  "say": "Make it rain!",
+  "sources": [
+   "wonder_rain"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Make some ice!",
+  "say": "Make some ice!",
+  "sources": [
+   "wonder_ice"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Make the water green!",
+  "say": "Make the water green!",
+  "sources": [
+   "wonder_green"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "New power! Alphabet shout",
+  "say": "New power! Alphabet shout.",
+  "sources": [
+   "arena_new_power:arena_p_letters"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "New power! Big cuddle",
+  "say": "New power! Big cuddle.",
+  "sources": [
+   "arena_new_power:arena_p_hug"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "New power! Bumper car",
+  "say": "New power! Bumper car.",
+  "sources": [
+   "arena_new_power:arena_p_bumper"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "New power! Dino lick",
+  "say": "New power! Dino lick.",
+  "sources": [
+   "arena_new_power:arena_p_dino"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "New power! Disco fever",
+  "say": "New power! Disco fever.",
+  "sources": [
+   "arena_new_power:arena_p_dance"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "New power! Firefighter foam",
+  "say": "New power! Firefighter foam.",
+  "sources": [
+   "arena_new_power:arena_p_foam"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "New power! Giant tummy",
+  "say": "New power! Giant tummy.",
+  "sources": [
+   "arena_new_power:arena_p_giant"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "New power! Lullaby",
+  "say": "New power! Lullaby.",
+  "sources": [
+   "arena_new_power:arena_p_lullaby"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "New power! Mega roar",
+  "say": "New power! Mega roar.",
+  "sources": [
+   "arena_new_power:arena_p_shout"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "New power! Number rain",
+  "say": "New power! Number rain.",
+  "sources": [
+   "arena_new_power:arena_p_numbers"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "New power! One, two, three me",
+  "say": "New power! One, two, three me.",
+  "sources": [
+   "arena_new_power:arena_p_twins"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "New power! Rainbow slide",
+  "say": "New power! Rainbow slide.",
+  "sources": [
+   "arena_new_power:arena_p_rainbow"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "New power! Shape hoops",
+  "say": "New power! Shape hoops.",
+  "sources": [
+   "arena_new_power:arena_p_shapes"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "New power! Sneezy flower",
+  "say": "New power! Sneezy flower.",
+  "sources": [
+   "arena_new_power:arena_p_flower"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "New power! Spinning top",
+  "say": "New power! Spinning top.",
+  "sources": [
+   "arena_new_power:arena_p_spin"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "New power! World bowling",
+  "say": "New power! World bowling.",
+  "sources": [
+   "arena_new_power:arena_p_globe"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Now!",
+  "say": "Now!",
+  "sources": [
+   "arena_go"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Oh! I was dreaming!",
   "say": "Oh! I was dreaming!",
   "sources": [
@@ -7477,6 +8639,26 @@
   "say": "Ooh, I love it!",
   "sources": [
    "mascot_say_costume2"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Pay for both together",
+  "say": "Pay for both together.",
+  "sources": [
+   "maths_pay_both"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Pay the exact price",
+  "say": "Pay the exact price.",
+  "sources": [
+   "maths_pay"
   ]
  },
  {
@@ -7523,10 +8705,190 @@
   "lang": "en",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Stronger! Alphabet shout",
+  "say": "Stronger! Alphabet shout.",
+  "sources": [
+   "arena_stronger:arena_p_letters"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Stronger! Big cuddle",
+  "say": "Stronger! Big cuddle.",
+  "sources": [
+   "arena_stronger:arena_p_hug"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Stronger! Bumper car",
+  "say": "Stronger! Bumper car.",
+  "sources": [
+   "arena_stronger:arena_p_bumper"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Stronger! Dino lick",
+  "say": "Stronger! Dino lick.",
+  "sources": [
+   "arena_stronger:arena_p_dino"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Stronger! Disco fever",
+  "say": "Stronger! Disco fever.",
+  "sources": [
+   "arena_stronger:arena_p_dance"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Stronger! Firefighter foam",
+  "say": "Stronger! Firefighter foam.",
+  "sources": [
+   "arena_stronger:arena_p_foam"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Stronger! Giant tummy",
+  "say": "Stronger! Giant tummy.",
+  "sources": [
+   "arena_stronger:arena_p_giant"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Stronger! Lullaby",
+  "say": "Stronger! Lullaby.",
+  "sources": [
+   "arena_stronger:arena_p_lullaby"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Stronger! Mega roar",
+  "say": "Stronger! Mega roar.",
+  "sources": [
+   "arena_stronger:arena_p_shout"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Stronger! Number rain",
+  "say": "Stronger! Number rain.",
+  "sources": [
+   "arena_stronger:arena_p_numbers"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Stronger! One, two, three me",
+  "say": "Stronger! One, two, three me.",
+  "sources": [
+   "arena_stronger:arena_p_twins"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Stronger! Rainbow slide",
+  "say": "Stronger! Rainbow slide.",
+  "sources": [
+   "arena_stronger:arena_p_rainbow"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Stronger! Shape hoops",
+  "say": "Stronger! Shape hoops.",
+  "sources": [
+   "arena_stronger:arena_p_shapes"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Stronger! Sneezy flower",
+  "say": "Stronger! Sneezy flower.",
+  "sources": [
+   "arena_stronger:arena_p_flower"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Stronger! Spinning top",
+  "say": "Stronger! Spinning top.",
+  "sources": [
+   "arena_stronger:arena_p_spin"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Stronger! World bowling",
+  "say": "Stronger! World bowling.",
+  "sources": [
+   "arena_stronger:arena_p_globe"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Tap the shining friend!",
   "say": "Tap the shining friend!",
   "sources": [
    "jelly_tap_power"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "That is not enough yet",
+  "say": "That is not enough yet.",
+  "sources": [
+   "maths_not_enough"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "That is too much",
+  "say": "That is too much.",
+  "sources": [
+   "maths_too_much"
   ]
  },
  {
@@ -7663,6 +9025,16 @@
   "lang": "en",
   "voice": "soft",
   "kind": "prompt",
+  "text": "The toy is light, so it floats!",
+  "say": "The toy is light, so it floats!",
+  "sources": [
+   "fact_float"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "There you are! What fun!",
   "say": "There you are! What fun!",
   "sources": [
@@ -7683,10 +9055,80 @@
   "lang": "en",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Turn lava into stone!",
+  "say": "Turn lava into stone!",
+  "sources": [
+   "wonder_stone"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Turn sand into glass!",
+  "say": "Turn sand into glass!",
+  "sources": [
+   "wonder_glass"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Two stars, that is great!",
   "say": "Two stars, that is great!",
   "sources": [
    "mascot_say_two2"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Very cold water turns into ice!",
+  "say": "Very cold water turns into ice!",
+  "sources": [
+   "fact_ice"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Very, very hot sand melts and turns into glass!",
+  "say": "Very, very hot sand melts and turns into glass!",
+  "sources": [
+   "fact_glass"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Water always spreads out flat!",
+  "say": "Water always spreads out flat!",
+  "sources": [
+   "fact_pool"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Water cools the lava, and it turns into stone!",
+  "say": "Water cools the lava, and it turns into stone!",
+  "sources": [
+   "fact_stone"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Water lilies live on the water!",
+  "say": "Water lilies live on the water!",
+  "sources": [
+   "fact_lily"
   ]
  },
  {
@@ -7703,10 +9145,60 @@
   "lang": "en",
   "voice": "soft",
   "kind": "prompt",
+  "text": "What a laugh!",
+  "say": "What a laugh!",
+  "sources": [
+   "arena_lost"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "What beautiful music!",
   "say": "What beautiful music!",
   "sources": [
    "mascot_say_song1"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "What time is it?",
+  "say": "What time is it?",
+  "sources": [
+   "maths_what_time"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Where are there fewer?",
+  "say": "Where are there fewer?",
+  "sources": [
+   "maths_where_less"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Where are there more?",
+  "say": "Where are there more?",
+  "sources": [
+   "maths_where_more"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Which sign goes in the middle?",
+  "say": "Which sign goes in the middle?",
+  "sources": [
+   "maths_which_sign"
   ]
  },
  {
@@ -7733,10 +9225,500 @@
   "lang": "en",
   "voice": "soft",
   "kind": "prompt",
+  "text": "You win!",
+  "say": "You win!",
+  "sources": [
+   "arena_won"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Your music makes me dance!",
   "say": "Your music makes me dance!",
   "sources": [
    "mascot_say_dance1"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "eight o’clock",
+  "say": "Eight o’clock.",
+  "sources": [
+   "maths_times:28"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "eleven o’clock",
+  "say": "Eleven o’clock.",
+  "sources": [
+   "maths_times:40"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "five o’clock",
+  "say": "Five o’clock.",
+  "sources": [
+   "maths_times:16"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "four o’clock",
+  "say": "Four o’clock.",
+  "sources": [
+   "maths_times:12"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "half past eight",
+  "say": "Half past eight.",
+  "sources": [
+   "maths_times:30"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "half past eleven",
+  "say": "Half past eleven.",
+  "sources": [
+   "maths_times:42"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "half past five",
+  "say": "Half past five.",
+  "sources": [
+   "maths_times:18"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "half past four",
+  "say": "Half past four.",
+  "sources": [
+   "maths_times:14"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "half past nine",
+  "say": "Half past nine.",
+  "sources": [
+   "maths_times:34"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "half past one",
+  "say": "Half past one.",
+  "sources": [
+   "maths_times:2"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "half past seven",
+  "say": "Half past seven.",
+  "sources": [
+   "maths_times:26"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "half past six",
+  "say": "Half past six.",
+  "sources": [
+   "maths_times:22"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "half past ten",
+  "say": "Half past ten.",
+  "sources": [
+   "maths_times:38"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "half past three",
+  "say": "Half past three.",
+  "sources": [
+   "maths_times:10"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "half past twelve",
+  "say": "Half past twelve.",
+  "sources": [
+   "maths_times:46"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "half past two",
+  "say": "Half past two.",
+  "sources": [
+   "maths_times:6"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "nine o’clock",
+  "say": "Nine o’clock.",
+  "sources": [
+   "maths_times:32"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "one o’clock",
+  "say": "One o’clock.",
+  "sources": [
+   "maths_times:0"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "quarter past eight",
+  "say": "Quarter past eight.",
+  "sources": [
+   "maths_times:29"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "quarter past eleven",
+  "say": "Quarter past eleven.",
+  "sources": [
+   "maths_times:41"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "quarter past five",
+  "say": "Quarter past five.",
+  "sources": [
+   "maths_times:17"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "quarter past four",
+  "say": "Quarter past four.",
+  "sources": [
+   "maths_times:13"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "quarter past nine",
+  "say": "Quarter past nine.",
+  "sources": [
+   "maths_times:33"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "quarter past one",
+  "say": "Quarter past one.",
+  "sources": [
+   "maths_times:1"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "quarter past seven",
+  "say": "Quarter past seven.",
+  "sources": [
+   "maths_times:25"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "quarter past six",
+  "say": "Quarter past six.",
+  "sources": [
+   "maths_times:21"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "quarter past ten",
+  "say": "Quarter past ten.",
+  "sources": [
+   "maths_times:37"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "quarter past three",
+  "say": "Quarter past three.",
+  "sources": [
+   "maths_times:9"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "quarter past twelve",
+  "say": "Quarter past twelve.",
+  "sources": [
+   "maths_times:45"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "quarter past two",
+  "say": "Quarter past two.",
+  "sources": [
+   "maths_times:5"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "quarter to eight",
+  "say": "Quarter to eight.",
+  "sources": [
+   "maths_times:27"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "quarter to eleven",
+  "say": "Quarter to eleven.",
+  "sources": [
+   "maths_times:39"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "quarter to five",
+  "say": "Quarter to five.",
+  "sources": [
+   "maths_times:15"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "quarter to four",
+  "say": "Quarter to four.",
+  "sources": [
+   "maths_times:11"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "quarter to nine",
+  "say": "Quarter to nine.",
+  "sources": [
+   "maths_times:31"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "quarter to one",
+  "say": "Quarter to one.",
+  "sources": [
+   "maths_times:47"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "quarter to seven",
+  "say": "Quarter to seven.",
+  "sources": [
+   "maths_times:23"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "quarter to six",
+  "say": "Quarter to six.",
+  "sources": [
+   "maths_times:19"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "quarter to ten",
+  "say": "Quarter to ten.",
+  "sources": [
+   "maths_times:35"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "quarter to three",
+  "say": "Quarter to three.",
+  "sources": [
+   "maths_times:7"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "quarter to twelve",
+  "say": "Quarter to twelve.",
+  "sources": [
+   "maths_times:43"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "quarter to two",
+  "say": "Quarter to two.",
+  "sources": [
+   "maths_times:3"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "seven o’clock",
+  "say": "Seven o’clock.",
+  "sources": [
+   "maths_times:24"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "six o’clock",
+  "say": "Six o’clock.",
+  "sources": [
+   "maths_times:20"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "ten o’clock",
+  "say": "Ten o’clock.",
+  "sources": [
+   "maths_times:36"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "three o’clock",
+  "say": "Three o’clock.",
+  "sources": [
+   "maths_times:8"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "twelve o’clock",
+  "say": "Twelve o’clock.",
+  "sources": [
+   "maths_times:44"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "two o’clock",
+  "say": "Two o’clock.",
+  "sources": [
+   "maths_times:4"
   ]
  },
  {
@@ -7803,10 +9785,21 @@
   "lang": "es",
   "voice": "soft",
   "kind": "digit",
+  "text": "100",
+  "say": "Cien.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "digit",
   "text": "11",
   "say": "Once.",
   "sources": [
-   "count"
+   "count",
+   "number"
   ]
  },
  {
@@ -7816,7 +9809,8 @@
   "text": "12",
   "say": "Doce.",
   "sources": [
-   "count"
+   "count",
+   "number"
   ]
  },
  {
@@ -7826,7 +9820,8 @@
   "text": "13",
   "say": "Trece.",
   "sources": [
-   "count"
+   "count",
+   "number"
   ]
  },
  {
@@ -7836,7 +9831,8 @@
   "text": "14",
   "say": "Catorce.",
   "sources": [
-   "count"
+   "count",
+   "number"
   ]
  },
  {
@@ -7846,7 +9842,8 @@
   "text": "15",
   "say": "Quince.",
   "sources": [
-   "count"
+   "count",
+   "number"
   ]
  },
  {
@@ -7856,7 +9853,8 @@
   "text": "16",
   "say": "Dieciséis.",
   "sources": [
-   "count"
+   "count",
+   "number"
   ]
  },
  {
@@ -7866,7 +9864,8 @@
   "text": "17",
   "say": "Diecisiete.",
   "sources": [
-   "count"
+   "count",
+   "number"
   ]
  },
  {
@@ -7876,7 +9875,8 @@
   "text": "18",
   "say": "Dieciocho.",
   "sources": [
-   "count"
+   "count",
+   "number"
   ]
  },
  {
@@ -7886,7 +9886,8 @@
   "text": "19",
   "say": "Diecinueve.",
   "sources": [
-   "count"
+   "count",
+   "number"
   ]
  },
  {
@@ -7906,7 +9907,8 @@
   "text": "20",
   "say": "Veinte.",
   "sources": [
-   "count"
+   "count",
+   "number"
   ]
  },
  {
@@ -7916,7 +9918,8 @@
   "text": "21",
   "say": "Veintiuno.",
   "sources": [
-   "count"
+   "count",
+   "number"
   ]
  },
  {
@@ -7926,7 +9929,8 @@
   "text": "22",
   "say": "Veintidós.",
   "sources": [
-   "count"
+   "count",
+   "number"
   ]
  },
  {
@@ -7936,7 +9940,8 @@
   "text": "23",
   "say": "Veintitrés.",
   "sources": [
-   "count"
+   "count",
+   "number"
   ]
  },
  {
@@ -7946,7 +9951,8 @@
   "text": "24",
   "say": "Veinticuatro.",
   "sources": [
-   "count"
+   "count",
+   "number"
   ]
  },
  {
@@ -7956,7 +9962,8 @@
   "text": "25",
   "say": "Veinticinco.",
   "sources": [
-   "count"
+   "count",
+   "number"
   ]
  },
  {
@@ -7966,7 +9973,8 @@
   "text": "26",
   "say": "Veintiséis.",
   "sources": [
-   "count"
+   "count",
+   "number"
   ]
  },
  {
@@ -7976,7 +9984,8 @@
   "text": "27",
   "say": "Veintisiete.",
   "sources": [
-   "count"
+   "count",
+   "number"
   ]
  },
  {
@@ -7986,7 +9995,8 @@
   "text": "28",
   "say": "Veintiocho.",
   "sources": [
-   "count"
+   "count",
+   "number"
   ]
  },
  {
@@ -7996,7 +10006,8 @@
   "text": "29",
   "say": "Veintinueve.",
   "sources": [
-   "count"
+   "count",
+   "number"
   ]
  },
  {
@@ -8016,7 +10027,8 @@
   "text": "30",
   "say": "Treinta.",
   "sources": [
-   "count"
+   "count",
+   "number"
   ]
  },
  {
@@ -8026,7 +10038,8 @@
   "text": "31",
   "say": "Treinta y uno.",
   "sources": [
-   "count"
+   "count",
+   "number"
   ]
  },
  {
@@ -8036,7 +10049,78 @@
   "text": "32",
   "say": "Treinta y dos.",
   "sources": [
-   "count"
+   "count",
+   "number"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "33",
+  "say": "Treinta y tres.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "34",
+  "say": "Treinta y cuatro.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "35",
+  "say": "Treinta y cinco.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "36",
+  "say": "Treinta y seis.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "37",
+  "say": "Treinta y siete.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "38",
+  "say": "Treinta y ocho.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "39",
+  "say": "Treinta y nueve.",
+  "sources": [
+   "number"
   ]
  },
  {
@@ -8053,10 +10137,210 @@
   "lang": "es",
   "voice": "soft",
   "kind": "digit",
+  "text": "40",
+  "say": "Cuarenta.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "41",
+  "say": "Cuarenta y uno.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "42",
+  "say": "Cuarenta y dos.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "43",
+  "say": "Cuarenta y tres.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "44",
+  "say": "Cuarenta y cuatro.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "45",
+  "say": "Cuarenta y cinco.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "46",
+  "say": "Cuarenta y seis.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "47",
+  "say": "Cuarenta y siete.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "48",
+  "say": "Cuarenta y ocho.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "49",
+  "say": "Cuarenta y nueve.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "digit",
   "text": "5",
   "say": "Cinco.",
   "sources": [
    "digit"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "50",
+  "say": "Cincuenta.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "51",
+  "say": "Cincuenta y uno.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "52",
+  "say": "Cincuenta y dos.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "53",
+  "say": "Cincuenta y tres.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "54",
+  "say": "Cincuenta y cuatro.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "55",
+  "say": "Cincuenta y cinco.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "56",
+  "say": "Cincuenta y seis.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "57",
+  "say": "Cincuenta y siete.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "58",
+  "say": "Cincuenta y ocho.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "59",
+  "say": "Cincuenta y nueve.",
+  "sources": [
+   "number"
   ]
  },
  {
@@ -8073,10 +10357,210 @@
   "lang": "es",
   "voice": "soft",
   "kind": "digit",
+  "text": "60",
+  "say": "Sesenta.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "61",
+  "say": "Sesenta y uno.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "62",
+  "say": "Sesenta y dos.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "63",
+  "say": "Sesenta y tres.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "64",
+  "say": "Sesenta y cuatro.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "65",
+  "say": "Sesenta y cinco.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "66",
+  "say": "Sesenta y seis.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "67",
+  "say": "Sesenta y siete.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "68",
+  "say": "Sesenta y ocho.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "69",
+  "say": "Sesenta y nueve.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "digit",
   "text": "7",
   "say": "Siete.",
   "sources": [
    "digit"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "70",
+  "say": "Setenta.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "71",
+  "say": "Setenta y uno.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "72",
+  "say": "Setenta y dos.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "73",
+  "say": "Setenta y tres.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "74",
+  "say": "Setenta y cuatro.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "75",
+  "say": "Setenta y cinco.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "76",
+  "say": "Setenta y seis.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "77",
+  "say": "Setenta y siete.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "78",
+  "say": "Setenta y ocho.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "79",
+  "say": "Setenta y nueve.",
+  "sources": [
+   "number"
   ]
  },
  {
@@ -8093,10 +10577,210 @@
   "lang": "es",
   "voice": "soft",
   "kind": "digit",
+  "text": "80",
+  "say": "Ochenta.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "81",
+  "say": "Ochenta y uno.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "82",
+  "say": "Ochenta y dos.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "83",
+  "say": "Ochenta y tres.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "84",
+  "say": "Ochenta y cuatro.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "85",
+  "say": "Ochenta y cinco.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "86",
+  "say": "Ochenta y seis.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "87",
+  "say": "Ochenta y siete.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "88",
+  "say": "Ochenta y ocho.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "89",
+  "say": "Ochenta y nueve.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "digit",
   "text": "9",
   "say": "Nueve.",
   "sources": [
    "digit"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "90",
+  "say": "Noventa.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "91",
+  "say": "Noventa y uno.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "92",
+  "say": "Noventa y dos.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "93",
+  "say": "Noventa y tres.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "94",
+  "say": "Noventa y cuatro.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "95",
+  "say": "Noventa y cinco.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "96",
+  "say": "Noventa y seis.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "97",
+  "say": "Noventa y siete.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "98",
+  "say": "Noventa y ocho.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "99",
+  "say": "Noventa y nueve.",
+  "sources": [
+   "number"
   ]
  },
  {
@@ -9667,6 +12351,36 @@
   "lang": "es",
   "voice": "soft",
   "kind": "name",
+  "text": "El agua",
+  "say": "El agua.",
+  "sources": [
+   "matter_water"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
+  "text": "El fuego",
+  "say": "El fuego.",
+  "sources": [
+   "matter_fire"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
+  "text": "El viento helado",
+  "say": "El viento helado.",
+  "sources": [
+   "matter_frost"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
   "text": "Electricista",
   "say": "Electricista.",
   "sources": [
@@ -10454,10 +13168,80 @@
   "lang": "es",
   "voice": "soft",
   "kind": "name",
+  "text": "La arena",
+  "say": "La arena.",
+  "sources": [
+   "matter_sand"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
+  "text": "La arena arcoíris",
+  "say": "La arena arcoíris.",
+  "sources": [
+   "matter_rainbow"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
+  "text": "La cuchara",
+  "say": "La cuchara.",
+  "sources": [
+   "matter_spoon"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
+  "text": "La lava",
+  "say": "La lava.",
+  "sources": [
+   "matter_lava"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
+  "text": "La nieve",
+  "say": "La nieve.",
+  "sources": [
+   "matter_snow"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
   "text": "Laos",
   "say": "Laos.",
   "sources": [
    "flag:la"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Las piedras",
+  "say": "Las piedras.",
+  "sources": [
+   "matter_stones"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Las semillas",
+  "say": "Las semillas.",
+  "sources": [
+   "matter_seeds"
   ]
  },
  {
@@ -10560,6 +13344,16 @@
   "sources": [
    "animal_wolf",
    "animals:wolf"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Los colores",
+  "say": "Los colores.",
+  "sources": [
+   "matter_dye"
   ]
  },
  {
@@ -14853,6 +17647,36 @@
   "lang": "es",
   "voice": "soft",
   "kind": "prompt",
+  "text": "El agua enfría la lava y se vuelve piedra.",
+  "say": "El agua enfría la lava y se vuelve piedra.",
+  "sources": [
+   "fact_stone"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "El juguete es ligero: ¡flota!",
+  "say": "El juguete es ligero: ¡flota!",
+  "sources": [
+   "fact_float"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Es demasiado",
+  "say": "Es demasiado.",
+  "sources": [
+   "maths_too_much"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "La mamá del cabrito",
   "say": "La mamá del cabrito.",
   "sources": [
@@ -14967,6 +17791,546 @@
   "say": "La mamá del ternero.",
   "sources": [
    "find_mama_named:baby_cow"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "La semilla bebe agua y la flor crece.",
+  "say": "La semilla bebe agua y la flor crece.",
+  "sources": [
+   "fact_flower"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Los Amigos Boing",
+  "say": "Los Amigos Boing.",
+  "sources": [
+   "activity_arena"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Mantén pulsado para vaciar la caja",
+  "say": "Mantén pulsado para vaciar la caja.",
+  "sources": [
+   "matter_empty_how"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Paga el precio justo",
+  "say": "Paga el precio justo.",
+  "sources": [
+   "maths_pay"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Paga los dos juntos",
+  "say": "Paga los dos juntos.",
+  "sources": [
+   "maths_pay_both"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Todavía no es suficiente",
+  "say": "Todavía no es suficiente.",
+  "sources": [
+   "maths_not_enough"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "la una",
+  "say": "La una.",
+  "sources": [
+   "maths_times:0"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "la una menos cuarto",
+  "say": "La una menos cuarto.",
+  "sources": [
+   "maths_times:47"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "la una y cuarto",
+  "say": "La una y cuarto.",
+  "sources": [
+   "maths_times:1"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "la una y media",
+  "say": "La una y media.",
+  "sources": [
+   "maths_times:2"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "las cinco",
+  "say": "Las cinco.",
+  "sources": [
+   "maths_times:16"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "las cinco menos cuarto",
+  "say": "Las cinco menos cuarto.",
+  "sources": [
+   "maths_times:15"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "las cinco y cuarto",
+  "say": "Las cinco y cuarto.",
+  "sources": [
+   "maths_times:17"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "las cinco y media",
+  "say": "Las cinco y media.",
+  "sources": [
+   "maths_times:18"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "las cuatro",
+  "say": "Las cuatro.",
+  "sources": [
+   "maths_times:12"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "las cuatro menos cuarto",
+  "say": "Las cuatro menos cuarto.",
+  "sources": [
+   "maths_times:11"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "las cuatro y cuarto",
+  "say": "Las cuatro y cuarto.",
+  "sources": [
+   "maths_times:13"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "las cuatro y media",
+  "say": "Las cuatro y media.",
+  "sources": [
+   "maths_times:14"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "las diez",
+  "say": "Las diez.",
+  "sources": [
+   "maths_times:36"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "las diez menos cuarto",
+  "say": "Las diez menos cuarto.",
+  "sources": [
+   "maths_times:35"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "las diez y cuarto",
+  "say": "Las diez y cuarto.",
+  "sources": [
+   "maths_times:37"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "las diez y media",
+  "say": "Las diez y media.",
+  "sources": [
+   "maths_times:38"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "las doce",
+  "say": "Las doce.",
+  "sources": [
+   "maths_times:44"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "las doce menos cuarto",
+  "say": "Las doce menos cuarto.",
+  "sources": [
+   "maths_times:43"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "las doce y cuarto",
+  "say": "Las doce y cuarto.",
+  "sources": [
+   "maths_times:45"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "las doce y media",
+  "say": "Las doce y media.",
+  "sources": [
+   "maths_times:46"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "las dos",
+  "say": "Las dos.",
+  "sources": [
+   "maths_times:4"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "las dos menos cuarto",
+  "say": "Las dos menos cuarto.",
+  "sources": [
+   "maths_times:3"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "las dos y cuarto",
+  "say": "Las dos y cuarto.",
+  "sources": [
+   "maths_times:5"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "las dos y media",
+  "say": "Las dos y media.",
+  "sources": [
+   "maths_times:6"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "las nueve",
+  "say": "Las nueve.",
+  "sources": [
+   "maths_times:32"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "las nueve menos cuarto",
+  "say": "Las nueve menos cuarto.",
+  "sources": [
+   "maths_times:31"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "las nueve y cuarto",
+  "say": "Las nueve y cuarto.",
+  "sources": [
+   "maths_times:33"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "las nueve y media",
+  "say": "Las nueve y media.",
+  "sources": [
+   "maths_times:34"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "las ocho",
+  "say": "Las ocho.",
+  "sources": [
+   "maths_times:28"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "las ocho menos cuarto",
+  "say": "Las ocho menos cuarto.",
+  "sources": [
+   "maths_times:27"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "las ocho y cuarto",
+  "say": "Las ocho y cuarto.",
+  "sources": [
+   "maths_times:29"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "las ocho y media",
+  "say": "Las ocho y media.",
+  "sources": [
+   "maths_times:30"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "las once",
+  "say": "Las once.",
+  "sources": [
+   "maths_times:40"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "las once menos cuarto",
+  "say": "Las once menos cuarto.",
+  "sources": [
+   "maths_times:39"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "las once y cuarto",
+  "say": "Las once y cuarto.",
+  "sources": [
+   "maths_times:41"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "las once y media",
+  "say": "Las once y media.",
+  "sources": [
+   "maths_times:42"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "las seis",
+  "say": "Las seis.",
+  "sources": [
+   "maths_times:20"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "las seis menos cuarto",
+  "say": "Las seis menos cuarto.",
+  "sources": [
+   "maths_times:19"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "las seis y cuarto",
+  "say": "Las seis y cuarto.",
+  "sources": [
+   "maths_times:21"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "las seis y media",
+  "say": "Las seis y media.",
+  "sources": [
+   "maths_times:22"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "las siete",
+  "say": "Las siete.",
+  "sources": [
+   "maths_times:24"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "las siete menos cuarto",
+  "say": "Las siete menos cuarto.",
+  "sources": [
+   "maths_times:23"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "las siete y cuarto",
+  "say": "Las siete y cuarto.",
+  "sources": [
+   "maths_times:25"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "las siete y media",
+  "say": "Las siete y media.",
+  "sources": [
+   "maths_times:26"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "las tres",
+  "say": "Las tres.",
+  "sources": [
+   "maths_times:8"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "las tres menos cuarto",
+  "say": "Las tres menos cuarto.",
+  "sources": [
+   "maths_times:7"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "las tres y cuarto",
+  "say": "Las tres y cuarto.",
+  "sources": [
+   "maths_times:9"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "las tres y media",
+  "say": "Las tres y media.",
+  "sources": [
+   "maths_times:10"
   ]
  },
  {
@@ -15103,10 +18467,90 @@
   "lang": "es",
   "voice": "soft",
   "kind": "prompt",
+  "text": "¡Convierte la arena en vidrio!",
+  "say": "¡Convierte la arena en vidrio!",
+  "sources": [
+   "wonder_glass"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "¡Convierte la lava en piedra!",
+  "say": "¡Convierte la lava en piedra!",
+  "sources": [
+   "wonder_stone"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "¡Dale!",
+  "say": "¡Dale!",
+  "sources": [
+   "arena_go"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "¡Dos estrellas, qué bien!",
   "say": "¡Dos estrellas, qué bien!",
   "sources": [
    "mascot_say_two2"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "¡El agua caliente sube como vapor y cae como lluvia!",
+  "say": "¡El agua caliente sube como vapor y cae como lluvia!",
+  "sources": [
+   "fact_rain"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "¡El agua muy fría se vuelve hielo!",
+  "say": "¡El agua muy fría se vuelve hielo!",
+  "sources": [
+   "fact_ice"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "¡El agua siempre queda bien plana!",
+  "say": "¡El agua siempre queda bien plana!",
+  "sources": [
+   "fact_pool"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "¡El azul y el amarillo hacen verde!",
+  "say": "¡El azul y el amarillo hacen verde!",
+  "sources": [
+   "fact_green"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "¡El nenúfar vive en el agua!",
+  "say": "¡El nenúfar vive en el agua!",
+  "sources": [
+   "fact_lily"
   ]
  },
  {
@@ -15143,6 +18587,86 @@
   "lang": "es",
   "voice": "soft",
   "kind": "prompt",
+  "text": "¡Ganaste!",
+  "say": "¡Ganaste!",
+  "sources": [
+   "arena_won"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "¡Ha crecido!",
+  "say": "¡Ha crecido!",
+  "sources": [
+   "arena_grown"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "¡Haz agua verde!",
+  "say": "¡Haz agua verde!",
+  "sources": [
+   "wonder_green"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "¡Haz crecer un nenúfar!",
+  "say": "¡Haz crecer un nenúfar!",
+  "sources": [
+   "wonder_lily"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "¡Haz crecer una flor!",
+  "say": "¡Haz crecer una flor!",
+  "sources": [
+   "wonder_flower"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "¡Haz flotar un juguete!",
+  "say": "¡Haz flotar un juguete!",
+  "sources": [
+   "wonder_float"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "¡Haz hielo!",
+  "say": "¡Haz hielo!",
+  "sources": [
+   "wonder_ice"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "¡Haz que llueva!",
+  "say": "¡Haz que llueva!",
+  "sources": [
+   "wonder_rain"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "¡Hola! ¿Jugamos juntos?",
   "say": "¡Hola! ¿Jugamos juntos?",
   "sources": [
@@ -15173,10 +18697,30 @@
   "lang": "es",
   "voice": "soft",
   "kind": "prompt",
+  "text": "¡La arena muy, muy caliente se derrite y se vuelve vidrio!",
+  "say": "¡La arena muy, muy caliente se derrite y se vuelve vidrio!",
+  "sources": [
+   "fact_glass"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "¡Limpia la miel!",
   "say": "¡Limpia la miel!",
   "sources": [
    "jelly_say_honey"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "¡Llena la caja de agua!",
+  "say": "¡Llena la caja de agua!",
+  "sources": [
+   "wonder_pool"
   ]
  },
  {
@@ -15207,6 +18751,326 @@
   "say": "¡Muy bien! ¡Aprendes muy rápido!",
   "sources": [
    "mascot_say_two1"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "¡Más fuerte! Aros de formas",
+  "say": "¡Más fuerte! Aros de formas.",
+  "sources": [
+   "arena_stronger:arena_p_shapes"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "¡Más fuerte! Auto de choque",
+  "say": "¡Más fuerte! Auto de choque.",
+  "sources": [
+   "arena_stronger:arena_p_bumper"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "¡Más fuerte! Barriga gigante",
+  "say": "¡Más fuerte! Barriga gigante.",
+  "sources": [
+   "arena_stronger:arena_p_giant"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "¡Más fuerte! Canción de cuna",
+  "say": "¡Más fuerte! Canción de cuna.",
+  "sources": [
+   "arena_stronger:arena_p_lullaby"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "¡Más fuerte! Espuma de bombero",
+  "say": "¡Más fuerte! Espuma de bombero.",
+  "sources": [
+   "arena_stronger:arena_p_foam"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "¡Más fuerte! Fiebre disco",
+  "say": "¡Más fuerte! Fiebre disco.",
+  "sources": [
+   "arena_stronger:arena_p_dance"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "¡Más fuerte! Flor achís",
+  "say": "¡Más fuerte! Flor achís.",
+  "sources": [
+   "arena_stronger:arena_p_flower"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "¡Más fuerte! Grito del alfabeto",
+  "say": "¡Más fuerte! Grito del alfabeto.",
+  "sources": [
+   "arena_stronger:arena_p_letters"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "¡Más fuerte! Lametón de dino",
+  "say": "¡Más fuerte! Lametón de dino.",
+  "sources": [
+   "arena_stronger:arena_p_dino"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "¡Más fuerte! Lluvia de números",
+  "say": "¡Más fuerte! Lluvia de números.",
+  "sources": [
+   "arena_stronger:arena_p_numbers"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "¡Más fuerte! Megarrugido",
+  "say": "¡Más fuerte! Megarrugido.",
+  "sources": [
+   "arena_stronger:arena_p_shout"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "¡Más fuerte! Mundo rodante",
+  "say": "¡Más fuerte! Mundo rodante.",
+  "sources": [
+   "arena_stronger:arena_p_globe"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "¡Más fuerte! Peonza loca",
+  "say": "¡Más fuerte! Peonza loca.",
+  "sources": [
+   "arena_stronger:arena_p_spin"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "¡Más fuerte! Superabrazo",
+  "say": "¡Más fuerte! Superabrazo.",
+  "sources": [
+   "arena_stronger:arena_p_hug"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "¡Más fuerte! Tobogán arcoíris",
+  "say": "¡Más fuerte! Tobogán arcoíris.",
+  "sources": [
+   "arena_stronger:arena_p_rainbow"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "¡Más fuerte! Uno, dos, tres yo",
+  "say": "¡Más fuerte! Uno, dos, tres yo.",
+  "sources": [
+   "arena_stronger:arena_p_twins"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "¡Nuevo poder! Aros de formas",
+  "say": "¡Nuevo poder! Aros de formas.",
+  "sources": [
+   "arena_new_power:arena_p_shapes"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "¡Nuevo poder! Auto de choque",
+  "say": "¡Nuevo poder! Auto de choque.",
+  "sources": [
+   "arena_new_power:arena_p_bumper"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "¡Nuevo poder! Barriga gigante",
+  "say": "¡Nuevo poder! Barriga gigante.",
+  "sources": [
+   "arena_new_power:arena_p_giant"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "¡Nuevo poder! Canción de cuna",
+  "say": "¡Nuevo poder! Canción de cuna.",
+  "sources": [
+   "arena_new_power:arena_p_lullaby"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "¡Nuevo poder! Espuma de bombero",
+  "say": "¡Nuevo poder! Espuma de bombero.",
+  "sources": [
+   "arena_new_power:arena_p_foam"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "¡Nuevo poder! Fiebre disco",
+  "say": "¡Nuevo poder! Fiebre disco.",
+  "sources": [
+   "arena_new_power:arena_p_dance"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "¡Nuevo poder! Flor achís",
+  "say": "¡Nuevo poder! Flor achís.",
+  "sources": [
+   "arena_new_power:arena_p_flower"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "¡Nuevo poder! Grito del alfabeto",
+  "say": "¡Nuevo poder! Grito del alfabeto.",
+  "sources": [
+   "arena_new_power:arena_p_letters"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "¡Nuevo poder! Lametón de dino",
+  "say": "¡Nuevo poder! Lametón de dino.",
+  "sources": [
+   "arena_new_power:arena_p_dino"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "¡Nuevo poder! Lluvia de números",
+  "say": "¡Nuevo poder! Lluvia de números.",
+  "sources": [
+   "arena_new_power:arena_p_numbers"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "¡Nuevo poder! Megarrugido",
+  "say": "¡Nuevo poder! Megarrugido.",
+  "sources": [
+   "arena_new_power:arena_p_shout"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "¡Nuevo poder! Mundo rodante",
+  "say": "¡Nuevo poder! Mundo rodante.",
+  "sources": [
+   "arena_new_power:arena_p_globe"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "¡Nuevo poder! Peonza loca",
+  "say": "¡Nuevo poder! Peonza loca.",
+  "sources": [
+   "arena_new_power:arena_p_spin"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "¡Nuevo poder! Superabrazo",
+  "say": "¡Nuevo poder! Superabrazo.",
+  "sources": [
+   "arena_new_power:arena_p_hug"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "¡Nuevo poder! Tobogán arcoíris",
+  "say": "¡Nuevo poder! Tobogán arcoíris.",
+  "sources": [
+   "arena_new_power:arena_p_rainbow"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "¡Nuevo poder! Uno, dos, tres yo",
+  "say": "¡Nuevo poder! Uno, dos, tres yo.",
+  "sources": [
+   "arena_new_power:arena_p_twins"
   ]
  },
  {
@@ -15293,10 +19157,30 @@
   "lang": "es",
   "voice": "soft",
   "kind": "prompt",
+  "text": "¡Qué risa!",
+  "say": "¡Qué risa!",
+  "sources": [
+   "arena_lost"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "¡Rompe el hielo!",
   "say": "¡Rompe el hielo!",
   "sources": [
    "jelly_say_ice"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "¡Salta!",
+  "say": "¡Salta!",
+  "sources": [
+   "arena_hop"
   ]
  },
  {
@@ -15443,10 +19327,40 @@
   "lang": "es",
   "voice": "soft",
   "kind": "prompt",
+  "text": "¿Cuántos en total?",
+  "say": "¿Cuántos en total?",
+  "sources": [
+   "maths_how_many_together"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "¿Cuántos faltan?",
+  "say": "¿Cuántos faltan?",
+  "sources": [
+   "maths_how_many_missing"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "¿Cuántos gatos?",
   "say": "¿Cuántos gatos?",
   "sources": [
    "count_how_many_cats"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "¿Cuántos hay?",
+  "say": "¿Cuántos hay?",
+  "sources": [
+   "maths_how_many"
   ]
  },
  {
@@ -15473,10 +19387,60 @@
   "lang": "es",
   "voice": "soft",
   "kind": "prompt",
+  "text": "¿Cuántos quedan?",
+  "say": "¿Cuántos quedan?",
+  "sources": [
+   "maths_how_many_left"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "¿Dónde hay menos?",
+  "say": "¿Dónde hay menos?",
+  "sources": [
+   "maths_where_less"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "¿Dónde hay más?",
+  "say": "¿Dónde hay más?",
+  "sources": [
+   "maths_where_more"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "¿Quién duerme dónde?",
   "say": "¿Quién duerme dónde?",
   "sources": [
    "little_say_cushions"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "¿Qué hora es?",
+  "say": "¿Qué hora es?",
+  "sources": [
+   "maths_what_time"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "¿Qué signo va en medio?",
+  "say": "¿Qué signo va en medio?",
+  "sources": [
+   "maths_which_sign"
   ]
  },
  {
@@ -15553,10 +19517,21 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "digit",
+  "text": "100",
+  "say": "Cent.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "digit",
   "text": "11",
   "say": "Onze.",
   "sources": [
-   "count"
+   "count",
+   "number"
   ]
  },
  {
@@ -15566,7 +19541,8 @@
   "text": "12",
   "say": "Douze.",
   "sources": [
-   "count"
+   "count",
+   "number"
   ]
  },
  {
@@ -15576,7 +19552,8 @@
   "text": "13",
   "say": "Treize.",
   "sources": [
-   "count"
+   "count",
+   "number"
   ]
  },
  {
@@ -15586,7 +19563,8 @@
   "text": "14",
   "say": "Quatorze.",
   "sources": [
-   "count"
+   "count",
+   "number"
   ]
  },
  {
@@ -15596,7 +19574,8 @@
   "text": "15",
   "say": "Quinze.",
   "sources": [
-   "count"
+   "count",
+   "number"
   ]
  },
  {
@@ -15606,7 +19585,8 @@
   "text": "16",
   "say": "Seize.",
   "sources": [
-   "count"
+   "count",
+   "number"
   ]
  },
  {
@@ -15616,7 +19596,8 @@
   "text": "17",
   "say": "Dix-sept.",
   "sources": [
-   "count"
+   "count",
+   "number"
   ]
  },
  {
@@ -15626,7 +19607,8 @@
   "text": "18",
   "say": "Dix-huit.",
   "sources": [
-   "count"
+   "count",
+   "number"
   ]
  },
  {
@@ -15636,7 +19618,8 @@
   "text": "19",
   "say": "Dix-neuf.",
   "sources": [
-   "count"
+   "count",
+   "number"
   ]
  },
  {
@@ -15656,7 +19639,8 @@
   "text": "20",
   "say": "Vingt.",
   "sources": [
-   "count"
+   "count",
+   "number"
   ]
  },
  {
@@ -15666,7 +19650,8 @@
   "text": "21",
   "say": "Vingt et un.",
   "sources": [
-   "count"
+   "count",
+   "number"
   ]
  },
  {
@@ -15676,7 +19661,8 @@
   "text": "22",
   "say": "Vingt-deux.",
   "sources": [
-   "count"
+   "count",
+   "number"
   ]
  },
  {
@@ -15686,7 +19672,8 @@
   "text": "23",
   "say": "Vingt-trois.",
   "sources": [
-   "count"
+   "count",
+   "number"
   ]
  },
  {
@@ -15696,7 +19683,8 @@
   "text": "24",
   "say": "Vingt-quatre.",
   "sources": [
-   "count"
+   "count",
+   "number"
   ]
  },
  {
@@ -15706,7 +19694,8 @@
   "text": "25",
   "say": "Vingt-cinq.",
   "sources": [
-   "count"
+   "count",
+   "number"
   ]
  },
  {
@@ -15716,7 +19705,8 @@
   "text": "26",
   "say": "Vingt-six.",
   "sources": [
-   "count"
+   "count",
+   "number"
   ]
  },
  {
@@ -15726,7 +19716,8 @@
   "text": "27",
   "say": "Vingt-sept.",
   "sources": [
-   "count"
+   "count",
+   "number"
   ]
  },
  {
@@ -15736,7 +19727,8 @@
   "text": "28",
   "say": "Vingt-huit.",
   "sources": [
-   "count"
+   "count",
+   "number"
   ]
  },
  {
@@ -15746,7 +19738,8 @@
   "text": "29",
   "say": "Vingt-neuf.",
   "sources": [
-   "count"
+   "count",
+   "number"
   ]
  },
  {
@@ -15766,7 +19759,8 @@
   "text": "30",
   "say": "Trente.",
   "sources": [
-   "count"
+   "count",
+   "number"
   ]
  },
  {
@@ -15776,7 +19770,8 @@
   "text": "31",
   "say": "Trente et un.",
   "sources": [
-   "count"
+   "count",
+   "number"
   ]
  },
  {
@@ -15786,7 +19781,78 @@
   "text": "32",
   "say": "Trente-deux.",
   "sources": [
-   "count"
+   "count",
+   "number"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "33",
+  "say": "Trente-trois.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "34",
+  "say": "Trente-quatre.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "35",
+  "say": "Trente-cinq.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "36",
+  "say": "Trente-six.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "37",
+  "say": "Trente-sept.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "38",
+  "say": "Trente-huit.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "39",
+  "say": "Trente-neuf.",
+  "sources": [
+   "number"
   ]
  },
  {
@@ -15803,10 +19869,210 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "digit",
+  "text": "40",
+  "say": "Quarante.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "41",
+  "say": "Quarante et un.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "42",
+  "say": "Quarante-deux.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "43",
+  "say": "Quarante-trois.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "44",
+  "say": "Quarante-quatre.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "45",
+  "say": "Quarante-cinq.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "46",
+  "say": "Quarante-six.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "47",
+  "say": "Quarante-sept.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "48",
+  "say": "Quarante-huit.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "49",
+  "say": "Quarante-neuf.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "digit",
   "text": "5",
   "say": "Cinq.",
   "sources": [
    "digit"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "50",
+  "say": "Cinquante.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "51",
+  "say": "Cinquante et un.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "52",
+  "say": "Cinquante-deux.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "53",
+  "say": "Cinquante-trois.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "54",
+  "say": "Cinquante-quatre.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "55",
+  "say": "Cinquante-cinq.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "56",
+  "say": "Cinquante-six.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "57",
+  "say": "Cinquante-sept.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "58",
+  "say": "Cinquante-huit.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "59",
+  "say": "Cinquante-neuf.",
+  "sources": [
+   "number"
   ]
  },
  {
@@ -15823,10 +20089,210 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "digit",
+  "text": "60",
+  "say": "Soixante.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "61",
+  "say": "Soixante et un.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "62",
+  "say": "Soixante-deux.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "63",
+  "say": "Soixante-trois.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "64",
+  "say": "Soixante-quatre.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "65",
+  "say": "Soixante-cinq.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "66",
+  "say": "Soixante-six.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "67",
+  "say": "Soixante-sept.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "68",
+  "say": "Soixante-huit.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "69",
+  "say": "Soixante-neuf.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "digit",
   "text": "7",
   "say": "Sept.",
   "sources": [
    "digit"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "70",
+  "say": "Soixante-dix.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "71",
+  "say": "Soixante et onze.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "72",
+  "say": "Soixante-douze.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "73",
+  "say": "Soixante-treize.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "74",
+  "say": "Soixante-quatorze.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "75",
+  "say": "Soixante-quinze.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "76",
+  "say": "Soixante-seize.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "77",
+  "say": "Soixante-dix-sept.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "78",
+  "say": "Soixante-dix-huit.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "79",
+  "say": "Soixante-dix-neuf.",
+  "sources": [
+   "number"
   ]
  },
  {
@@ -15843,10 +20309,210 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "digit",
+  "text": "80",
+  "say": "Quatre-vingts.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "81",
+  "say": "Quatre-vingt-un.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "82",
+  "say": "Quatre-vingt-deux.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "83",
+  "say": "Quatre-vingt-trois.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "84",
+  "say": "Quatre-vingt-quatre.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "85",
+  "say": "Quatre-vingt-cinq.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "86",
+  "say": "Quatre-vingt-six.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "87",
+  "say": "Quatre-vingt-sept.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "88",
+  "say": "Quatre-vingt-huit.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "89",
+  "say": "Quatre-vingt-neuf.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "digit",
   "text": "9",
   "say": "Neuf.",
   "sources": [
    "digit"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "90",
+  "say": "Quatre-vingt-dix.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "91",
+  "say": "Quatre-vingt-onze.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "92",
+  "say": "Quatre-vingt-douze.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "93",
+  "say": "Quatre-vingt-treize.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "94",
+  "say": "Quatre-vingt-quatorze.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "95",
+  "say": "Quatre-vingt-quinze.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "96",
+  "say": "Quatre-vingt-seize.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "97",
+  "say": "Quatre-vingt-dix-sept.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "98",
+  "say": "Quatre-vingt-dix-huit.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "99",
+  "say": "Quatre-vingt-dix-neuf.",
+  "sources": [
+   "number"
   ]
  },
  {
@@ -17978,6 +22644,46 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "name",
+  "text": "L'eau",
+  "say": "L'eau.",
+  "sources": [
+   "matter_water"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "La cuillère",
+  "say": "La cuillère.",
+  "sources": [
+   "matter_spoon"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "La lave",
+  "say": "La lave.",
+  "sources": [
+   "matter_lava"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "La neige",
+  "say": "La neige.",
+  "sources": [
+   "matter_snow"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
   "text": "Lampadaire",
   "say": "Lampadaire.",
   "sources": [
@@ -18013,6 +22719,76 @@
   "sources": [
    "animal_rabbit",
    "animals:rabbit"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Le feu",
+  "say": "Le feu.",
+  "sources": [
+   "matter_fire"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Le sable",
+  "say": "Le sable.",
+  "sources": [
+   "matter_sand"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Le sable arc-en-ciel",
+  "say": "Le sable arc-en-ciel.",
+  "sources": [
+   "matter_rainbow"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Le vent glacé",
+  "say": "Le vent glacé.",
+  "sources": [
+   "matter_frost"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Les cailloux",
+  "say": "Les cailloux.",
+  "sources": [
+   "matter_stones"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Les couleurs",
+  "say": "Les couleurs.",
+  "sources": [
+   "matter_dye"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Les graines",
+  "say": "Les graines.",
+  "sources": [
+   "matter_seeds"
   ]
  },
  {
@@ -22603,6 +27379,26 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Change la lave en pierre !",
+  "say": "Change la lave en pierre !",
+  "sources": [
+   "wonder_stone"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Change le sable en verre !",
+  "say": "Change le sable en verre !",
+  "sources": [
+   "wonder_glass"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Chaque couleur dans son panier !",
   "say": "Chaque couleur dans son panier !",
   "sources": [
@@ -22723,6 +27519,46 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Combien en manque-t-il ?",
+  "say": "Combien en manque-t-il ?",
+  "sources": [
+   "maths_how_many_missing"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Combien en reste-t-il ?",
+  "say": "Combien en reste-t-il ?",
+  "sources": [
+   "maths_how_many_left"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Combien en tout ?",
+  "say": "Combien en tout ?",
+  "sources": [
+   "maths_how_many_together"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Combien y en a-t-il ?",
+  "say": "Combien y en a-t-il ?",
+  "sources": [
+   "maths_how_many"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Compte les bus",
   "say": "Compte les bus.",
   "sources": [
@@ -22833,6 +27669,16 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "prompt",
+  "text": "C’est trop",
+  "say": "C’est trop.",
+  "sources": [
+   "maths_too_much"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Deux étoiles, c'est super !",
   "say": "Deux étoiles, c'est super !",
   "sources": [
@@ -22873,10 +27719,80 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Fabrique de la glace !",
+  "say": "Fabrique de la glace !",
+  "sources": [
+   "wonder_ice"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Fais de l'eau verte !",
+  "say": "Fais de l'eau verte !",
+  "sources": [
+   "wonder_green"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Fais descendre les œufs dans les paniers !",
   "say": "Fais descendre les œufs dans les paniers !",
   "sources": [
    "jelly_say_egg"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Fais flotter un jouet !",
+  "say": "Fais flotter un jouet !",
+  "sources": [
+   "wonder_float"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Fais pousser un nénuphar !",
+  "say": "Fais pousser un nénuphar !",
+  "sources": [
+   "wonder_lily"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Fais pousser une fleur !",
+  "say": "Fais pousser une fleur !",
+  "sources": [
+   "wonder_flower"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Fais tomber la pluie !",
+  "say": "Fais tomber la pluie !",
+  "sources": [
+   "wonder_rain"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Gagné !",
+  "say": "Gagné !",
+  "sources": [
+   "arena_won"
   ]
  },
  {
@@ -22893,10 +27809,110 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Il a grandi !",
+  "say": "Il a grandi !",
+  "sources": [
+   "arena_grown"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Il n’y a pas encore assez",
+  "say": "Il n’y a pas encore assez.",
+  "sources": [
+   "maths_not_enough"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Je t'aime bien, toi !",
   "say": "Je t'aime bien, toi !",
   "sources": [
    "mascot_say_touch3"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "L'eau chaude monte en vapeur, puis retombe en pluie !",
+  "say": "L'eau chaude monte en vapeur, puis retombe en pluie !",
+  "sources": [
+   "fact_rain"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "L'eau refroidit la lave : elle devient de la pierre !",
+  "say": "L'eau refroidit la lave : elle devient de la pierre !",
+  "sources": [
+   "fact_stone"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "L'eau s'étale toujours bien à plat !",
+  "say": "L'eau s'étale toujours bien à plat !",
+  "sources": [
+   "fact_pool"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "L'eau très froide devient de la glace !",
+  "say": "L'eau très froide devient de la glace !",
+  "sources": [
+   "fact_ice"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "La graine boit de l'eau, et la fleur pousse !",
+  "say": "La graine boit de l'eau, et la fleur pousse !",
+  "sources": [
+   "fact_flower"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Le bleu et le jaune font du vert !",
+  "say": "Le bleu et le jaune font du vert !",
+  "sources": [
+   "fact_green"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Le jouet est léger : il flotte !",
+  "say": "Le jouet est léger : il flotte !",
+  "sources": [
+   "fact_float"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Le nénuphar vit sur l'eau !",
+  "say": "Le nénuphar vit sur l'eau !",
+  "sources": [
+   "fact_lily"
   ]
  },
  {
@@ -22913,10 +27929,190 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Le sable très, très chaud fond et devient du verre !",
+  "say": "Le sable très, très chaud fond et devient du verre !",
+  "sources": [
+   "fact_glass"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Les Copains Boing",
+  "say": "Les Copains Boing.",
+  "sources": [
+   "activity_arena"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Nettoie le miel !",
   "say": "Nettoie le miel !",
   "sources": [
    "jelly_say_honey"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Nouveau pouvoir ! Anneaux de formes",
+  "say": "Nouveau pouvoir ! Anneaux de formes.",
+  "sources": [
+   "arena_new_power:arena_p_shapes"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Nouveau pouvoir ! Auto tamponneuse",
+  "say": "Nouveau pouvoir ! Auto tamponneuse.",
+  "sources": [
+   "arena_new_power:arena_p_bumper"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Nouveau pouvoir ! Berceuse",
+  "say": "Nouveau pouvoir ! Berceuse.",
+  "sources": [
+   "arena_new_power:arena_p_lullaby"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Nouveau pouvoir ! Cri de l'alphabet",
+  "say": "Nouveau pouvoir ! Cri de l'alphabet.",
+  "sources": [
+   "arena_new_power:arena_p_letters"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Nouveau pouvoir ! Fièvre disco",
+  "say": "Nouveau pouvoir ! Fièvre disco.",
+  "sources": [
+   "arena_new_power:arena_p_dance"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Nouveau pouvoir ! Fleur atchoum",
+  "say": "Nouveau pouvoir ! Fleur atchoum.",
+  "sources": [
+   "arena_new_power:arena_p_flower"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Nouveau pouvoir ! Globe rouleur",
+  "say": "Nouveau pouvoir ! Globe rouleur.",
+  "sources": [
+   "arena_new_power:arena_p_globe"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Nouveau pouvoir ! Gros câlin",
+  "say": "Nouveau pouvoir ! Gros câlin.",
+  "sources": [
+   "arena_new_power:arena_p_hug"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Nouveau pouvoir ! Léchouille de dino",
+  "say": "Nouveau pouvoir ! Léchouille de dino.",
+  "sources": [
+   "arena_new_power:arena_p_dino"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Nouveau pouvoir ! Mousse de pompier",
+  "say": "Nouveau pouvoir ! Mousse de pompier.",
+  "sources": [
+   "arena_new_power:arena_p_foam"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Nouveau pouvoir ! Méga cri",
+  "say": "Nouveau pouvoir ! Méga cri.",
+  "sources": [
+   "arena_new_power:arena_p_shout"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Nouveau pouvoir ! Pluie de chiffres",
+  "say": "Nouveau pouvoir ! Pluie de chiffres.",
+  "sources": [
+   "arena_new_power:arena_p_numbers"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Nouveau pouvoir ! Toboggan arc-en-ciel",
+  "say": "Nouveau pouvoir ! Toboggan arc-en-ciel.",
+  "sources": [
+   "arena_new_power:arena_p_rainbow"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Nouveau pouvoir ! Toupie folle",
+  "say": "Nouveau pouvoir ! Toupie folle.",
+  "sources": [
+   "arena_new_power:arena_p_spin"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Nouveau pouvoir ! Un, deux, trois moi",
+  "say": "Nouveau pouvoir ! Un, deux, trois moi.",
+  "sources": [
+   "arena_new_power:arena_p_twins"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Nouveau pouvoir ! Ventre géant",
+  "say": "Nouveau pouvoir ! Ventre géant.",
+  "sources": [
+   "arena_new_power:arena_p_giant"
   ]
  },
  {
@@ -22953,6 +28149,206 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Où y en a-t-il le moins ?",
+  "say": "Où y en a-t-il le moins ?",
+  "sources": [
+   "maths_where_less"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Où y en a-t-il le plus ?",
+  "say": "Où y en a-t-il le plus ?",
+  "sources": [
+   "maths_where_more"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Paie le juste prix",
+  "say": "Paie le juste prix.",
+  "sources": [
+   "maths_pay"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Paie les deux ensemble",
+  "say": "Paie les deux ensemble.",
+  "sources": [
+   "maths_pay_both"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Plus fort ! Anneaux de formes",
+  "say": "Plus fort ! Anneaux de formes.",
+  "sources": [
+   "arena_stronger:arena_p_shapes"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Plus fort ! Auto tamponneuse",
+  "say": "Plus fort ! Auto tamponneuse.",
+  "sources": [
+   "arena_stronger:arena_p_bumper"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Plus fort ! Berceuse",
+  "say": "Plus fort ! Berceuse.",
+  "sources": [
+   "arena_stronger:arena_p_lullaby"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Plus fort ! Cri de l'alphabet",
+  "say": "Plus fort ! Cri de l'alphabet.",
+  "sources": [
+   "arena_stronger:arena_p_letters"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Plus fort ! Fièvre disco",
+  "say": "Plus fort ! Fièvre disco.",
+  "sources": [
+   "arena_stronger:arena_p_dance"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Plus fort ! Fleur atchoum",
+  "say": "Plus fort ! Fleur atchoum.",
+  "sources": [
+   "arena_stronger:arena_p_flower"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Plus fort ! Globe rouleur",
+  "say": "Plus fort ! Globe rouleur.",
+  "sources": [
+   "arena_stronger:arena_p_globe"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Plus fort ! Gros câlin",
+  "say": "Plus fort ! Gros câlin.",
+  "sources": [
+   "arena_stronger:arena_p_hug"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Plus fort ! Léchouille de dino",
+  "say": "Plus fort ! Léchouille de dino.",
+  "sources": [
+   "arena_stronger:arena_p_dino"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Plus fort ! Mousse de pompier",
+  "say": "Plus fort ! Mousse de pompier.",
+  "sources": [
+   "arena_stronger:arena_p_foam"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Plus fort ! Méga cri",
+  "say": "Plus fort ! Méga cri.",
+  "sources": [
+   "arena_stronger:arena_p_shout"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Plus fort ! Pluie de chiffres",
+  "say": "Plus fort ! Pluie de chiffres.",
+  "sources": [
+   "arena_stronger:arena_p_numbers"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Plus fort ! Toboggan arc-en-ciel",
+  "say": "Plus fort ! Toboggan arc-en-ciel.",
+  "sources": [
+   "arena_stronger:arena_p_rainbow"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Plus fort ! Toupie folle",
+  "say": "Plus fort ! Toupie folle.",
+  "sources": [
+   "arena_stronger:arena_p_spin"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Plus fort ! Un, deux, trois moi",
+  "say": "Plus fort ! Un, deux, trois moi.",
+  "sources": [
+   "arena_stronger:arena_p_twins"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Plus fort ! Ventre géant",
+  "say": "Plus fort ! Ventre géant.",
+  "sources": [
+   "arena_stronger:arena_p_giant"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Psst ! On joue ?",
   "say": "Psst ! On joue ?",
   "sources": [
@@ -22963,10 +28359,40 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Quel signe va au milieu ?",
+  "say": "Quel signe va au milieu ?",
+  "sources": [
+   "maths_which_sign"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Quelle belle musique !",
   "say": "Quelle belle musique !",
   "sources": [
    "mascot_say_song1"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Quelle heure est-il ?",
+  "say": "Quelle heure est-il ?",
+  "sources": [
+   "maths_what_time"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Quelle rigolade !",
+  "say": "Quelle rigolade !",
+  "sources": [
+   "arena_lost"
   ]
  },
  {
@@ -23013,6 +28439,26 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Remplis la boîte d'eau !",
+  "say": "Remplis la boîte d'eau !",
+  "sources": [
+   "wonder_pool"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Reste appuyé pour vider la boîte",
+  "say": "Reste appuyé pour vider la boîte.",
+  "sources": [
+   "matter_empty_how"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Retrouve les paires !",
   "say": "Retrouve les paires !",
   "sources": [
@@ -23027,6 +28473,16 @@
   "say": "Salut ! On fait quoi aujourd'hui ?",
   "sources": [
    "mascot_say_hello3"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Saute !",
+  "say": "Saute !",
+  "sources": [
+   "arena_hop"
   ]
  },
  {
@@ -23223,6 +28679,496 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Vas-y !",
+  "say": "Vas-y !",
+  "sources": [
+   "arena_go"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "cinq heures",
+  "say": "Cinq heures.",
+  "sources": [
+   "maths_times:16"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "cinq heures et demie",
+  "say": "Cinq heures et demie.",
+  "sources": [
+   "maths_times:18"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "cinq heures et quart",
+  "say": "Cinq heures et quart.",
+  "sources": [
+   "maths_times:17"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "cinq heures moins le quart",
+  "say": "Cinq heures moins le quart.",
+  "sources": [
+   "maths_times:15"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "deux heures",
+  "say": "Deux heures.",
+  "sources": [
+   "maths_times:4"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "deux heures et demie",
+  "say": "Deux heures et demie.",
+  "sources": [
+   "maths_times:6"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "deux heures et quart",
+  "say": "Deux heures et quart.",
+  "sources": [
+   "maths_times:5"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "deux heures moins le quart",
+  "say": "Deux heures moins le quart.",
+  "sources": [
+   "maths_times:3"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "dix heures",
+  "say": "Dix heures.",
+  "sources": [
+   "maths_times:36"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "dix heures et demie",
+  "say": "Dix heures et demie.",
+  "sources": [
+   "maths_times:38"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "dix heures et quart",
+  "say": "Dix heures et quart.",
+  "sources": [
+   "maths_times:37"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "dix heures moins le quart",
+  "say": "Dix heures moins le quart.",
+  "sources": [
+   "maths_times:35"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "douze heures",
+  "say": "Douze heures.",
+  "sources": [
+   "maths_times:44"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "douze heures et demie",
+  "say": "Douze heures et demie.",
+  "sources": [
+   "maths_times:46"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "douze heures et quart",
+  "say": "Douze heures et quart.",
+  "sources": [
+   "maths_times:45"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "douze heures moins le quart",
+  "say": "Douze heures moins le quart.",
+  "sources": [
+   "maths_times:43"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "huit heures",
+  "say": "Huit heures.",
+  "sources": [
+   "maths_times:28"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "huit heures et demie",
+  "say": "Huit heures et demie.",
+  "sources": [
+   "maths_times:30"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "huit heures et quart",
+  "say": "Huit heures et quart.",
+  "sources": [
+   "maths_times:29"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "huit heures moins le quart",
+  "say": "Huit heures moins le quart.",
+  "sources": [
+   "maths_times:27"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "neuf heures",
+  "say": "Neuf heures.",
+  "sources": [
+   "maths_times:32"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "neuf heures et demie",
+  "say": "Neuf heures et demie.",
+  "sources": [
+   "maths_times:34"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "neuf heures et quart",
+  "say": "Neuf heures et quart.",
+  "sources": [
+   "maths_times:33"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "neuf heures moins le quart",
+  "say": "Neuf heures moins le quart.",
+  "sources": [
+   "maths_times:31"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "onze heures",
+  "say": "Onze heures.",
+  "sources": [
+   "maths_times:40"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "onze heures et demie",
+  "say": "Onze heures et demie.",
+  "sources": [
+   "maths_times:42"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "onze heures et quart",
+  "say": "Onze heures et quart.",
+  "sources": [
+   "maths_times:41"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "onze heures moins le quart",
+  "say": "Onze heures moins le quart.",
+  "sources": [
+   "maths_times:39"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "quatre heures",
+  "say": "Quatre heures.",
+  "sources": [
+   "maths_times:12"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "quatre heures et demie",
+  "say": "Quatre heures et demie.",
+  "sources": [
+   "maths_times:14"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "quatre heures et quart",
+  "say": "Quatre heures et quart.",
+  "sources": [
+   "maths_times:13"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "quatre heures moins le quart",
+  "say": "Quatre heures moins le quart.",
+  "sources": [
+   "maths_times:11"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "sept heures",
+  "say": "Sept heures.",
+  "sources": [
+   "maths_times:24"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "sept heures et demie",
+  "say": "Sept heures et demie.",
+  "sources": [
+   "maths_times:26"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "sept heures et quart",
+  "say": "Sept heures et quart.",
+  "sources": [
+   "maths_times:25"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "sept heures moins le quart",
+  "say": "Sept heures moins le quart.",
+  "sources": [
+   "maths_times:23"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "six heures",
+  "say": "Six heures.",
+  "sources": [
+   "maths_times:20"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "six heures et demie",
+  "say": "Six heures et demie.",
+  "sources": [
+   "maths_times:22"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "six heures et quart",
+  "say": "Six heures et quart.",
+  "sources": [
+   "maths_times:21"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "six heures moins le quart",
+  "say": "Six heures moins le quart.",
+  "sources": [
+   "maths_times:19"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "trois heures",
+  "say": "Trois heures.",
+  "sources": [
+   "maths_times:8"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "trois heures et demie",
+  "say": "Trois heures et demie.",
+  "sources": [
+   "maths_times:10"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "trois heures et quart",
+  "say": "Trois heures et quart.",
+  "sources": [
+   "maths_times:9"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "trois heures moins le quart",
+  "say": "Trois heures moins le quart.",
+  "sources": [
+   "maths_times:7"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "une heure",
+  "say": "Une heure.",
+  "sources": [
+   "maths_times:0"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "une heure et demie",
+  "say": "Une heure et demie.",
+  "sources": [
+   "maths_times:2"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "une heure et quart",
+  "say": "Une heure et quart.",
+  "sources": [
+   "maths_times:1"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "une heure moins le quart",
+  "say": "Une heure moins le quart.",
+  "sources": [
+   "maths_times:47"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Éclate les ballons !",
   "say": "Éclate les ballons !",
   "sources": [
@@ -23293,10 +29239,21 @@
   "lang": "it",
   "voice": "soft",
   "kind": "digit",
+  "text": "100",
+  "say": "Cento.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "digit",
   "text": "11",
   "say": "Undici.",
   "sources": [
-   "count"
+   "count",
+   "number"
   ]
  },
  {
@@ -23306,7 +29263,8 @@
   "text": "12",
   "say": "Dodici.",
   "sources": [
-   "count"
+   "count",
+   "number"
   ]
  },
  {
@@ -23316,7 +29274,8 @@
   "text": "13",
   "say": "Tredici.",
   "sources": [
-   "count"
+   "count",
+   "number"
   ]
  },
  {
@@ -23326,7 +29285,8 @@
   "text": "14",
   "say": "Quattordici.",
   "sources": [
-   "count"
+   "count",
+   "number"
   ]
  },
  {
@@ -23336,7 +29296,8 @@
   "text": "15",
   "say": "Quindici.",
   "sources": [
-   "count"
+   "count",
+   "number"
   ]
  },
  {
@@ -23346,7 +29307,8 @@
   "text": "16",
   "say": "Sedici.",
   "sources": [
-   "count"
+   "count",
+   "number"
   ]
  },
  {
@@ -23356,7 +29318,8 @@
   "text": "17",
   "say": "Diciassette.",
   "sources": [
-   "count"
+   "count",
+   "number"
   ]
  },
  {
@@ -23366,7 +29329,8 @@
   "text": "18",
   "say": "Diciotto.",
   "sources": [
-   "count"
+   "count",
+   "number"
   ]
  },
  {
@@ -23376,7 +29340,8 @@
   "text": "19",
   "say": "Diciannove.",
   "sources": [
-   "count"
+   "count",
+   "number"
   ]
  },
  {
@@ -23396,7 +29361,8 @@
   "text": "20",
   "say": "Venti.",
   "sources": [
-   "count"
+   "count",
+   "number"
   ]
  },
  {
@@ -23406,7 +29372,8 @@
   "text": "21",
   "say": "Ventuno.",
   "sources": [
-   "count"
+   "count",
+   "number"
   ]
  },
  {
@@ -23416,7 +29383,8 @@
   "text": "22",
   "say": "Ventidue.",
   "sources": [
-   "count"
+   "count",
+   "number"
   ]
  },
  {
@@ -23426,7 +29394,8 @@
   "text": "23",
   "say": "Ventitré.",
   "sources": [
-   "count"
+   "count",
+   "number"
   ]
  },
  {
@@ -23436,7 +29405,8 @@
   "text": "24",
   "say": "Ventiquattro.",
   "sources": [
-   "count"
+   "count",
+   "number"
   ]
  },
  {
@@ -23446,7 +29416,8 @@
   "text": "25",
   "say": "Venticinque.",
   "sources": [
-   "count"
+   "count",
+   "number"
   ]
  },
  {
@@ -23456,7 +29427,8 @@
   "text": "26",
   "say": "Ventisei.",
   "sources": [
-   "count"
+   "count",
+   "number"
   ]
  },
  {
@@ -23466,7 +29438,8 @@
   "text": "27",
   "say": "Ventisette.",
   "sources": [
-   "count"
+   "count",
+   "number"
   ]
  },
  {
@@ -23476,7 +29449,8 @@
   "text": "28",
   "say": "Ventotto.",
   "sources": [
-   "count"
+   "count",
+   "number"
   ]
  },
  {
@@ -23486,7 +29460,8 @@
   "text": "29",
   "say": "Ventinove.",
   "sources": [
-   "count"
+   "count",
+   "number"
   ]
  },
  {
@@ -23506,7 +29481,8 @@
   "text": "30",
   "say": "Trenta.",
   "sources": [
-   "count"
+   "count",
+   "number"
   ]
  },
  {
@@ -23516,7 +29492,8 @@
   "text": "31",
   "say": "Trentuno.",
   "sources": [
-   "count"
+   "count",
+   "number"
   ]
  },
  {
@@ -23526,7 +29503,78 @@
   "text": "32",
   "say": "Trentadue.",
   "sources": [
-   "count"
+   "count",
+   "number"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "33",
+  "say": "Trentatré.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "34",
+  "say": "Trentaquattro.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "35",
+  "say": "Trentacinque.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "36",
+  "say": "Trentasei.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "37",
+  "say": "Trentasette.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "38",
+  "say": "Trentotto.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "39",
+  "say": "Trentanove.",
+  "sources": [
+   "number"
   ]
  },
  {
@@ -23543,10 +29591,210 @@
   "lang": "it",
   "voice": "soft",
   "kind": "digit",
+  "text": "40",
+  "say": "Quaranta.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "41",
+  "say": "Quarantuno.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "42",
+  "say": "Quarantadue.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "43",
+  "say": "Quarantatré.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "44",
+  "say": "Quarantaquattro.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "45",
+  "say": "Quarantacinque.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "46",
+  "say": "Quarantasei.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "47",
+  "say": "Quarantasette.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "48",
+  "say": "Quarantotto.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "49",
+  "say": "Quarantanove.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "digit",
   "text": "5",
   "say": "Cinque.",
   "sources": [
    "digit"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "50",
+  "say": "Cinquanta.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "51",
+  "say": "Cinquantuno.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "52",
+  "say": "Cinquantadue.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "53",
+  "say": "Cinquantatré.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "54",
+  "say": "Cinquantaquattro.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "55",
+  "say": "Cinquantacinque.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "56",
+  "say": "Cinquantasei.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "57",
+  "say": "Cinquantasette.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "58",
+  "say": "Cinquantotto.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "59",
+  "say": "Cinquantanove.",
+  "sources": [
+   "number"
   ]
  },
  {
@@ -23563,10 +29811,210 @@
   "lang": "it",
   "voice": "soft",
   "kind": "digit",
+  "text": "60",
+  "say": "Sessanta.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "61",
+  "say": "Sessantuno.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "62",
+  "say": "Sessantadue.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "63",
+  "say": "Sessantatré.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "64",
+  "say": "Sessantaquattro.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "65",
+  "say": "Sessantacinque.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "66",
+  "say": "Sessantasei.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "67",
+  "say": "Sessantasette.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "68",
+  "say": "Sessantotto.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "69",
+  "say": "Sessantanove.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "digit",
   "text": "7",
   "say": "Sette.",
   "sources": [
    "digit"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "70",
+  "say": "Settanta.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "71",
+  "say": "Settantuno.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "72",
+  "say": "Settantadue.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "73",
+  "say": "Settantatré.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "74",
+  "say": "Settantaquattro.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "75",
+  "say": "Settantacinque.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "76",
+  "say": "Settantasei.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "77",
+  "say": "Settantasette.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "78",
+  "say": "Settantotto.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "79",
+  "say": "Settantanove.",
+  "sources": [
+   "number"
   ]
  },
  {
@@ -23583,10 +30031,210 @@
   "lang": "it",
   "voice": "soft",
   "kind": "digit",
+  "text": "80",
+  "say": "Ottanta.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "81",
+  "say": "Ottantuno.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "82",
+  "say": "Ottantadue.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "83",
+  "say": "Ottantatré.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "84",
+  "say": "Ottantaquattro.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "85",
+  "say": "Ottantacinque.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "86",
+  "say": "Ottantasei.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "87",
+  "say": "Ottantasette.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "88",
+  "say": "Ottantotto.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "89",
+  "say": "Ottantanove.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "digit",
   "text": "9",
   "say": "Nove.",
   "sources": [
    "digit"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "90",
+  "say": "Novanta.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "91",
+  "say": "Novantuno.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "92",
+  "say": "Novantadue.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "93",
+  "say": "Novantatré.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "94",
+  "say": "Novantaquattro.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "95",
+  "say": "Novantacinque.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "96",
+  "say": "Novantasei.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "97",
+  "say": "Novantasette.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "98",
+  "say": "Novantotto.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "99",
+  "say": "Novantanove.",
+  "sources": [
+   "number"
   ]
  },
  {
@@ -25548,6 +32196,36 @@
   "lang": "it",
   "voice": "soft",
   "kind": "name",
+  "text": "I colori",
+  "say": "I colori.",
+  "sources": [
+   "matter_dye"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
+  "text": "I sassolini",
+  "say": "I sassolini.",
+  "sources": [
+   "matter_stones"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
+  "text": "I semi",
+  "say": "I semi.",
+  "sources": [
+   "matter_seeds"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
   "text": "Idrante",
   "say": "Idrante.",
   "sources": [
@@ -25572,6 +32250,36 @@
   "say": "Iguanodonte.",
   "sources": [
    "dinos:iguanodon"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Il cucchiaio",
+  "say": "Il cucchiaio.",
+  "sources": [
+   "matter_spoon"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Il fuoco",
+  "say": "Il fuoco.",
+  "sources": [
+   "matter_fire"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Il vento gelido",
+  "say": "Il vento gelido.",
+  "sources": [
+   "matter_frost"
   ]
  },
  {
@@ -25755,6 +32463,56 @@
   "say": "Kuwait.",
   "sources": [
    "flag:kw"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
+  "text": "L'acqua",
+  "say": "L'acqua.",
+  "sources": [
+   "matter_water"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
+  "text": "La lava",
+  "say": "La lava.",
+  "sources": [
+   "matter_lava"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
+  "text": "La neve",
+  "say": "La neve.",
+  "sources": [
+   "matter_snow"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
+  "text": "La sabbia",
+  "say": "La sabbia.",
+  "sources": [
+   "matter_sand"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
+  "text": "La sabbia arcobaleno",
+  "say": "La sabbia arcobaleno.",
+  "sources": [
+   "matter_rainbow"
   ]
  },
  {
@@ -30303,6 +37061,26 @@
   "lang": "it",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Che ore sono?",
+  "say": "Che ore sono?",
+  "sources": [
+   "maths_what_time"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Che risate!",
+  "say": "Che risate!",
+  "sources": [
+   "arena_lost"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Chi dorme dove?",
   "say": "Chi dorme dove?",
   "sources": [
@@ -30433,6 +37211,36 @@
   "lang": "it",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Crea il ghiaccio!",
+  "say": "Crea il ghiaccio!",
+  "sources": [
+   "wonder_ice"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Dove ce ne sono di meno?",
+  "say": "Dove ce ne sono di meno?",
+  "sources": [
+   "maths_where_less"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Dove ce ne sono di più?",
+  "say": "Dove ce ne sono di più?",
+  "sources": [
+   "maths_where_more"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Due stelle, che bello!",
   "say": "Due stelle, che bello!",
   "sources": [
@@ -30473,6 +37281,56 @@
   "lang": "it",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Fai cadere la pioggia!",
+  "say": "Fai cadere la pioggia!",
+  "sources": [
+   "wonder_rain"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Fai crescere un fiore!",
+  "say": "Fai crescere un fiore!",
+  "sources": [
+   "wonder_flower"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Fai crescere una ninfea!",
+  "say": "Fai crescere una ninfea!",
+  "sources": [
+   "wonder_lily"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Fai diventare verde l'acqua!",
+  "say": "Fai diventare verde l'acqua!",
+  "sources": [
+   "wonder_green"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Fai galleggiare un giocattolo!",
+  "say": "Fai galleggiare un giocattolo!",
+  "sources": [
+   "wonder_float"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Fai scendere le uova nei cestini!",
   "say": "Fai scendere le uova nei cestini!",
   "sources": [
@@ -30493,10 +37351,30 @@
   "lang": "it",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Gli Amici Boing",
+  "say": "Gli Amici Boing.",
+  "sources": [
+   "activity_arena"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Guarda! Un nuovo costume!",
   "say": "Guarda! Un nuovo costume!",
   "sources": [
    "mascot_say_costume_new"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Hai vinto!",
+  "say": "Hai vinto!",
+  "sources": [
+   "arena_won"
   ]
  },
  {
@@ -30513,10 +37391,100 @@
   "lang": "it",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Il blu e il giallo fanno il verde!",
+  "say": "Il blu e il giallo fanno il verde!",
+  "sources": [
+   "fact_green"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Il giocattolo è leggero: galleggia!",
+  "say": "Il giocattolo è leggero: galleggia!",
+  "sources": [
+   "fact_float"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Il seme beve l'acqua e il fiore cresce!",
+  "say": "Il seme beve l'acqua e il fiore cresce!",
+  "sources": [
+   "fact_flower"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Impariamo insieme. Riproviamo?",
   "say": "Impariamo insieme. Riproviamo?",
   "sources": [
    "mascot_say_one1"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "L'acqua calda sale come vapore e ricade come pioggia!",
+  "say": "L'acqua calda sale come vapore e ricade come pioggia!",
+  "sources": [
+   "fact_rain"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "L'acqua molto fredda diventa ghiaccio!",
+  "say": "L'acqua molto fredda diventa ghiaccio!",
+  "sources": [
+   "fact_ice"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "L'acqua raffredda la lava, che diventa pietra!",
+  "say": "L'acqua raffredda la lava, che diventa pietra!",
+  "sources": [
+   "fact_stone"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "L'acqua si distende sempre piatta!",
+  "say": "L'acqua si distende sempre piatta!",
+  "sources": [
+   "fact_pool"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "La ninfea vive sull'acqua!",
+  "say": "La ninfea vive sull'acqua!",
+  "sources": [
+   "fact_lily"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "La sabbia caldissima si scioglie e diventa vetro!",
+  "say": "La sabbia caldissima si scioglie e diventa vetro!",
+  "sources": [
+   "fact_glass"
   ]
  },
  {
@@ -30547,6 +37515,176 @@
   "say": "Mi piaci tanto!",
   "sources": [
    "mascot_say_touch3"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Non basta ancora",
+  "say": "Non basta ancora.",
+  "sources": [
+   "maths_not_enough"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Nuovo potere! Anelli di forme",
+  "say": "Nuovo potere! Anelli di forme.",
+  "sources": [
+   "arena_new_power:arena_p_shapes"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Nuovo potere! Autoscontro",
+  "say": "Nuovo potere! Autoscontro.",
+  "sources": [
+   "arena_new_power:arena_p_bumper"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Nuovo potere! Febbre disco",
+  "say": "Nuovo potere! Febbre disco.",
+  "sources": [
+   "arena_new_power:arena_p_dance"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Nuovo potere! Fiore etciù",
+  "say": "Nuovo potere! Fiore etciù.",
+  "sources": [
+   "arena_new_power:arena_p_flower"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Nuovo potere! Leccata di dino",
+  "say": "Nuovo potere! Leccata di dino.",
+  "sources": [
+   "arena_new_power:arena_p_dino"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Nuovo potere! Mega ruggito",
+  "say": "Nuovo potere! Mega ruggito.",
+  "sources": [
+   "arena_new_power:arena_p_shout"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Nuovo potere! Mondo bowling",
+  "say": "Nuovo potere! Mondo bowling.",
+  "sources": [
+   "arena_new_power:arena_p_globe"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Nuovo potere! Ninna nanna",
+  "say": "Nuovo potere! Ninna nanna.",
+  "sources": [
+   "arena_new_power:arena_p_lullaby"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Nuovo potere! Pancione gigante",
+  "say": "Nuovo potere! Pancione gigante.",
+  "sources": [
+   "arena_new_power:arena_p_giant"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Nuovo potere! Pioggia di numeri",
+  "say": "Nuovo potere! Pioggia di numeri.",
+  "sources": [
+   "arena_new_power:arena_p_numbers"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Nuovo potere! Schiuma da pompiere",
+  "say": "Nuovo potere! Schiuma da pompiere.",
+  "sources": [
+   "arena_new_power:arena_p_foam"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Nuovo potere! Scivolo arcobaleno",
+  "say": "Nuovo potere! Scivolo arcobaleno.",
+  "sources": [
+   "arena_new_power:arena_p_rainbow"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Nuovo potere! Super abbraccio",
+  "say": "Nuovo potere! Super abbraccio.",
+  "sources": [
+   "arena_new_power:arena_p_hug"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Nuovo potere! Trottola matta",
+  "say": "Nuovo potere! Trottola matta.",
+  "sources": [
+   "arena_new_power:arena_p_spin"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Nuovo potere! Uno, due, tre me",
+  "say": "Nuovo potere! Uno, due, tre me.",
+  "sources": [
+   "arena_new_power:arena_p_twins"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Nuovo potere! Urlo dell'alfabeto",
+  "say": "Nuovo potere! Urlo dell'alfabeto.",
+  "sources": [
+   "arena_new_power:arena_p_letters"
   ]
  },
  {
@@ -30593,6 +37731,186 @@
   "lang": "it",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Paga il prezzo giusto",
+  "say": "Paga il prezzo giusto.",
+  "sources": [
+   "maths_pay"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Paga tutti e due insieme",
+  "say": "Paga tutti e due insieme.",
+  "sources": [
+   "maths_pay_both"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Più forte! Anelli di forme",
+  "say": "Più forte! Anelli di forme.",
+  "sources": [
+   "arena_stronger:arena_p_shapes"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Più forte! Autoscontro",
+  "say": "Più forte! Autoscontro.",
+  "sources": [
+   "arena_stronger:arena_p_bumper"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Più forte! Febbre disco",
+  "say": "Più forte! Febbre disco.",
+  "sources": [
+   "arena_stronger:arena_p_dance"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Più forte! Fiore etciù",
+  "say": "Più forte! Fiore etciù.",
+  "sources": [
+   "arena_stronger:arena_p_flower"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Più forte! Leccata di dino",
+  "say": "Più forte! Leccata di dino.",
+  "sources": [
+   "arena_stronger:arena_p_dino"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Più forte! Mega ruggito",
+  "say": "Più forte! Mega ruggito.",
+  "sources": [
+   "arena_stronger:arena_p_shout"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Più forte! Mondo bowling",
+  "say": "Più forte! Mondo bowling.",
+  "sources": [
+   "arena_stronger:arena_p_globe"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Più forte! Ninna nanna",
+  "say": "Più forte! Ninna nanna.",
+  "sources": [
+   "arena_stronger:arena_p_lullaby"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Più forte! Pancione gigante",
+  "say": "Più forte! Pancione gigante.",
+  "sources": [
+   "arena_stronger:arena_p_giant"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Più forte! Pioggia di numeri",
+  "say": "Più forte! Pioggia di numeri.",
+  "sources": [
+   "arena_stronger:arena_p_numbers"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Più forte! Schiuma da pompiere",
+  "say": "Più forte! Schiuma da pompiere.",
+  "sources": [
+   "arena_stronger:arena_p_foam"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Più forte! Scivolo arcobaleno",
+  "say": "Più forte! Scivolo arcobaleno.",
+  "sources": [
+   "arena_stronger:arena_p_rainbow"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Più forte! Super abbraccio",
+  "say": "Più forte! Super abbraccio.",
+  "sources": [
+   "arena_stronger:arena_p_hug"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Più forte! Trottola matta",
+  "say": "Più forte! Trottola matta.",
+  "sources": [
+   "arena_stronger:arena_p_spin"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Più forte! Uno, due, tre me",
+  "say": "Più forte! Uno, due, tre me.",
+  "sources": [
+   "arena_stronger:arena_p_twins"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Più forte! Urlo dell'alfabeto",
+  "say": "Più forte! Urlo dell'alfabeto.",
+  "sources": [
+   "arena_stronger:arena_p_letters"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Prima il più grande!",
   "say": "Prima il più grande!",
   "sources": [
@@ -30617,6 +37935,16 @@
   "say": "Pulisci il miele!",
   "sources": [
    "jelly_say_honey"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Quale segno va in mezzo?",
+  "say": "Quale segno va in mezzo?",
+  "sources": [
+   "maths_which_sign"
   ]
  },
  {
@@ -30703,6 +38031,36 @@
   "lang": "it",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Quanti in tutto?",
+  "say": "Quanti in tutto?",
+  "sources": [
+   "maths_how_many_together"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Quanti ne mancano?",
+  "say": "Quanti ne mancano?",
+  "sources": [
+   "maths_how_many_missing"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Quanti ne restano?",
+  "say": "Quanti ne restano?",
+  "sources": [
+   "maths_how_many_left"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Quanti pulcini?",
   "say": "Quanti pulcini?",
   "sources": [
@@ -30723,6 +38081,16 @@
   "lang": "it",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Quanti sono?",
+  "say": "Quanti sono?",
+  "sources": [
+   "maths_how_many"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Ricomponi l’immagine!",
   "say": "Ricomponi l’immagine!",
   "sources": [
@@ -30733,10 +38101,30 @@
   "lang": "it",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Riempi la scatola d'acqua!",
+  "say": "Riempi la scatola d'acqua!",
+  "sources": [
+   "wonder_pool"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Rompi il ghiaccio!",
   "say": "Rompi il ghiaccio!",
   "sources": [
    "jelly_say_ice"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Salta!",
+  "say": "Salta!",
+  "sources": [
+   "arena_hop"
   ]
  },
  {
@@ -30763,10 +38151,40 @@
   "lang": "it",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Tieni premuto per svuotare la scatola",
+  "say": "Tieni premuto per svuotare la scatola.",
+  "sources": [
+   "matter_empty_how"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Tocca l’amico che brilla!",
   "say": "Tocca l’amico che brilla!",
   "sources": [
    "jelly_tap_power"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Trasforma la lava in pietra!",
+  "say": "Trasforma la lava in pietra!",
+  "sources": [
+   "wonder_stone"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Trasforma la sabbia in vetro!",
+  "say": "Trasforma la sabbia in vetro!",
+  "sources": [
+   "wonder_glass"
   ]
  },
  {
@@ -30920,6 +38338,516 @@
   ]
  },
  {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Vai!",
+  "say": "Vai!",
+  "sources": [
+   "arena_go"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "le cinque",
+  "say": "Le cinque.",
+  "sources": [
+   "maths_times:16"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "le cinque e mezza",
+  "say": "Le cinque e mezza.",
+  "sources": [
+   "maths_times:18"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "le cinque e un quarto",
+  "say": "Le cinque e un quarto.",
+  "sources": [
+   "maths_times:17"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "le cinque meno un quarto",
+  "say": "Le cinque meno un quarto.",
+  "sources": [
+   "maths_times:15"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "le dieci",
+  "say": "Le dieci.",
+  "sources": [
+   "maths_times:36"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "le dieci e mezza",
+  "say": "Le dieci e mezza.",
+  "sources": [
+   "maths_times:38"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "le dieci e un quarto",
+  "say": "Le dieci e un quarto.",
+  "sources": [
+   "maths_times:37"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "le dieci meno un quarto",
+  "say": "Le dieci meno un quarto.",
+  "sources": [
+   "maths_times:35"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "le dodici",
+  "say": "Le dodici.",
+  "sources": [
+   "maths_times:44"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "le dodici e mezza",
+  "say": "Le dodici e mezza.",
+  "sources": [
+   "maths_times:46"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "le dodici e un quarto",
+  "say": "Le dodici e un quarto.",
+  "sources": [
+   "maths_times:45"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "le dodici meno un quarto",
+  "say": "Le dodici meno un quarto.",
+  "sources": [
+   "maths_times:43"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "le due",
+  "say": "Le due.",
+  "sources": [
+   "maths_times:4"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "le due e mezza",
+  "say": "Le due e mezza.",
+  "sources": [
+   "maths_times:6"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "le due e un quarto",
+  "say": "Le due e un quarto.",
+  "sources": [
+   "maths_times:5"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "le due meno un quarto",
+  "say": "Le due meno un quarto.",
+  "sources": [
+   "maths_times:3"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "le nove",
+  "say": "Le nove.",
+  "sources": [
+   "maths_times:32"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "le nove e mezza",
+  "say": "Le nove e mezza.",
+  "sources": [
+   "maths_times:34"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "le nove e un quarto",
+  "say": "Le nove e un quarto.",
+  "sources": [
+   "maths_times:33"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "le nove meno un quarto",
+  "say": "Le nove meno un quarto.",
+  "sources": [
+   "maths_times:31"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "le otto",
+  "say": "Le otto.",
+  "sources": [
+   "maths_times:28"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "le otto e mezza",
+  "say": "Le otto e mezza.",
+  "sources": [
+   "maths_times:30"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "le otto e un quarto",
+  "say": "Le otto e un quarto.",
+  "sources": [
+   "maths_times:29"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "le otto meno un quarto",
+  "say": "Le otto meno un quarto.",
+  "sources": [
+   "maths_times:27"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "le quattro",
+  "say": "Le quattro.",
+  "sources": [
+   "maths_times:12"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "le quattro e mezza",
+  "say": "Le quattro e mezza.",
+  "sources": [
+   "maths_times:14"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "le quattro e un quarto",
+  "say": "Le quattro e un quarto.",
+  "sources": [
+   "maths_times:13"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "le quattro meno un quarto",
+  "say": "Le quattro meno un quarto.",
+  "sources": [
+   "maths_times:11"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "le sei",
+  "say": "Le sei.",
+  "sources": [
+   "maths_times:20"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "le sei e mezza",
+  "say": "Le sei e mezza.",
+  "sources": [
+   "maths_times:22"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "le sei e un quarto",
+  "say": "Le sei e un quarto.",
+  "sources": [
+   "maths_times:21"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "le sei meno un quarto",
+  "say": "Le sei meno un quarto.",
+  "sources": [
+   "maths_times:19"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "le sette",
+  "say": "Le sette.",
+  "sources": [
+   "maths_times:24"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "le sette e mezza",
+  "say": "Le sette e mezza.",
+  "sources": [
+   "maths_times:26"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "le sette e un quarto",
+  "say": "Le sette e un quarto.",
+  "sources": [
+   "maths_times:25"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "le sette meno un quarto",
+  "say": "Le sette meno un quarto.",
+  "sources": [
+   "maths_times:23"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "le tre",
+  "say": "Le tre.",
+  "sources": [
+   "maths_times:8"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "le tre e mezza",
+  "say": "Le tre e mezza.",
+  "sources": [
+   "maths_times:10"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "le tre e un quarto",
+  "say": "Le tre e un quarto.",
+  "sources": [
+   "maths_times:9"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "le tre meno un quarto",
+  "say": "Le tre meno un quarto.",
+  "sources": [
+   "maths_times:7"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "le undici",
+  "say": "Le undici.",
+  "sources": [
+   "maths_times:40"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "le undici e mezza",
+  "say": "Le undici e mezza.",
+  "sources": [
+   "maths_times:42"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "le undici e un quarto",
+  "say": "Le undici e un quarto.",
+  "sources": [
+   "maths_times:41"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "le undici meno un quarto",
+  "say": "Le undici meno un quarto.",
+  "sources": [
+   "maths_times:39"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "l’una",
+  "say": "L’una.",
+  "sources": [
+   "maths_times:0"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "l’una e mezza",
+  "say": "L’una e mezza.",
+  "sources": [
+   "maths_times:2"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "l’una e un quarto",
+  "say": "L’una e un quarto.",
+  "sources": [
+   "maths_times:1"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "l’una meno un quarto",
+  "say": "L’una meno un quarto.",
+  "sources": [
+   "maths_times:47"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "È cresciuto!",
+  "say": "È cresciuto!",
+  "sources": [
+   "arena_grown"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "È troppo",
+  "say": "È troppo.",
+  "sources": [
+   "maths_too_much"
+  ]
+ },
+ {
   "lang": "ru",
   "voice": "arcade",
   "kind": "cheer",
@@ -30983,10 +38911,21 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "digit",
+  "text": "100",
+  "say": "Сто.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "digit",
   "text": "11",
   "say": "Одиннадцать.",
   "sources": [
-   "count"
+   "count",
+   "number"
   ]
  },
  {
@@ -30996,7 +38935,8 @@
   "text": "12",
   "say": "Двенадцать.",
   "sources": [
-   "count"
+   "count",
+   "number"
   ]
  },
  {
@@ -31006,7 +38946,8 @@
   "text": "13",
   "say": "Тринадцать.",
   "sources": [
-   "count"
+   "count",
+   "number"
   ]
  },
  {
@@ -31016,7 +38957,8 @@
   "text": "14",
   "say": "Четырнадцать.",
   "sources": [
-   "count"
+   "count",
+   "number"
   ]
  },
  {
@@ -31026,7 +38968,8 @@
   "text": "15",
   "say": "Пятнадцать.",
   "sources": [
-   "count"
+   "count",
+   "number"
   ]
  },
  {
@@ -31036,7 +38979,8 @@
   "text": "16",
   "say": "Шестнадцать.",
   "sources": [
-   "count"
+   "count",
+   "number"
   ]
  },
  {
@@ -31046,7 +38990,8 @@
   "text": "17",
   "say": "Семнадцать.",
   "sources": [
-   "count"
+   "count",
+   "number"
   ]
  },
  {
@@ -31056,7 +39001,8 @@
   "text": "18",
   "say": "Восемнадцать.",
   "sources": [
-   "count"
+   "count",
+   "number"
   ]
  },
  {
@@ -31066,7 +39012,8 @@
   "text": "19",
   "say": "Девятнадцать.",
   "sources": [
-   "count"
+   "count",
+   "number"
   ]
  },
  {
@@ -31086,7 +39033,8 @@
   "text": "20",
   "say": "Двадцать.",
   "sources": [
-   "count"
+   "count",
+   "number"
   ]
  },
  {
@@ -31096,7 +39044,8 @@
   "text": "21",
   "say": "Двадцать один.",
   "sources": [
-   "count"
+   "count",
+   "number"
   ]
  },
  {
@@ -31106,7 +39055,8 @@
   "text": "22",
   "say": "Двадцать два.",
   "sources": [
-   "count"
+   "count",
+   "number"
   ]
  },
  {
@@ -31116,7 +39066,8 @@
   "text": "23",
   "say": "Двадцать три.",
   "sources": [
-   "count"
+   "count",
+   "number"
   ]
  },
  {
@@ -31126,7 +39077,8 @@
   "text": "24",
   "say": "Двадцать четыре.",
   "sources": [
-   "count"
+   "count",
+   "number"
   ]
  },
  {
@@ -31136,7 +39088,8 @@
   "text": "25",
   "say": "Двадцать пять.",
   "sources": [
-   "count"
+   "count",
+   "number"
   ]
  },
  {
@@ -31146,7 +39099,8 @@
   "text": "26",
   "say": "Двадцать шесть.",
   "sources": [
-   "count"
+   "count",
+   "number"
   ]
  },
  {
@@ -31156,7 +39110,8 @@
   "text": "27",
   "say": "Двадцать семь.",
   "sources": [
-   "count"
+   "count",
+   "number"
   ]
  },
  {
@@ -31166,7 +39121,8 @@
   "text": "28",
   "say": "Двадцать восемь.",
   "sources": [
-   "count"
+   "count",
+   "number"
   ]
  },
  {
@@ -31176,7 +39132,8 @@
   "text": "29",
   "say": "Двадцать девять.",
   "sources": [
-   "count"
+   "count",
+   "number"
   ]
  },
  {
@@ -31196,7 +39153,8 @@
   "text": "30",
   "say": "Тридцать.",
   "sources": [
-   "count"
+   "count",
+   "number"
   ]
  },
  {
@@ -31206,7 +39164,8 @@
   "text": "31",
   "say": "Тридцать один.",
   "sources": [
-   "count"
+   "count",
+   "number"
   ]
  },
  {
@@ -31216,7 +39175,78 @@
   "text": "32",
   "say": "Тридцать два.",
   "sources": [
-   "count"
+   "count",
+   "number"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "33",
+  "say": "Тридцать три.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "34",
+  "say": "Тридцать четыре.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "35",
+  "say": "Тридцать пять.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "36",
+  "say": "Тридцать шесть.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "37",
+  "say": "Тридцать семь.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "38",
+  "say": "Тридцать восемь.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "39",
+  "say": "Тридцать девять.",
+  "sources": [
+   "number"
   ]
  },
  {
@@ -31233,10 +39263,210 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "digit",
+  "text": "40",
+  "say": "Сорок.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "41",
+  "say": "Сорок один.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "42",
+  "say": "Сорок два.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "43",
+  "say": "Сорок три.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "44",
+  "say": "Сорок четыре.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "45",
+  "say": "Сорок пять.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "46",
+  "say": "Сорок шесть.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "47",
+  "say": "Сорок семь.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "48",
+  "say": "Сорок восемь.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "49",
+  "say": "Сорок девять.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "digit",
   "text": "5",
   "say": "Пять.",
   "sources": [
    "digit"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "50",
+  "say": "Пятьдесят.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "51",
+  "say": "Пятьдесят один.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "52",
+  "say": "Пятьдесят два.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "53",
+  "say": "Пятьдесят три.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "54",
+  "say": "Пятьдесят четыре.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "55",
+  "say": "Пятьдесят пять.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "56",
+  "say": "Пятьдесят шесть.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "57",
+  "say": "Пятьдесят семь.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "58",
+  "say": "Пятьдесят восемь.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "59",
+  "say": "Пятьдесят девять.",
+  "sources": [
+   "number"
   ]
  },
  {
@@ -31253,10 +39483,210 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "digit",
+  "text": "60",
+  "say": "Шестьдесят.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "61",
+  "say": "Шестьдесят один.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "62",
+  "say": "Шестьдесят два.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "63",
+  "say": "Шестьдесят три.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "64",
+  "say": "Шестьдесят четыре.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "65",
+  "say": "Шестьдесят пять.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "66",
+  "say": "Шестьдесят шесть.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "67",
+  "say": "Шестьдесят семь.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "68",
+  "say": "Шестьдесят восемь.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "69",
+  "say": "Шестьдесят девять.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "digit",
   "text": "7",
   "say": "Семь.",
   "sources": [
    "digit"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "70",
+  "say": "Семьдесят.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "71",
+  "say": "Семьдесят один.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "72",
+  "say": "Семьдесят два.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "73",
+  "say": "Семьдесят три.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "74",
+  "say": "Семьдесят четыре.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "75",
+  "say": "Семьдесят пять.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "76",
+  "say": "Семьдесят шесть.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "77",
+  "say": "Семьдесят семь.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "78",
+  "say": "Семьдесят восемь.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "79",
+  "say": "Семьдесят девять.",
+  "sources": [
+   "number"
   ]
  },
  {
@@ -31273,10 +39703,210 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "digit",
+  "text": "80",
+  "say": "Восемьдесят.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "81",
+  "say": "Восемьдесят один.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "82",
+  "say": "Восемьдесят два.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "83",
+  "say": "Восемьдесят три.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "84",
+  "say": "Восемьдесят четыре.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "85",
+  "say": "Восемьдесят пять.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "86",
+  "say": "Восемьдесят шесть.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "87",
+  "say": "Восемьдесят семь.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "88",
+  "say": "Восемьдесят восемь.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "89",
+  "say": "Восемьдесят девять.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "digit",
   "text": "9",
   "say": "Девять.",
   "sources": [
    "digit"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "90",
+  "say": "Девяносто.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "91",
+  "say": "Девяносто один.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "92",
+  "say": "Девяносто два.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "93",
+  "say": "Девяносто три.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "94",
+  "say": "Девяносто четыре.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "95",
+  "say": "Девяносто пять.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "96",
+  "say": "Девяносто шесть.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "97",
+  "say": "Девяносто семь.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "98",
+  "say": "Девяносто восемь.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "99",
+  "say": "Девяносто девять.",
+  "sources": [
+   "number"
   ]
  },
  {
@@ -32130,6 +40760,16 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "name",
+  "text": "Вода",
+  "say": "Вода.",
+  "sources": [
+   "matter_water"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
   "text": "Водитель автобуса",
   "say": "Водитель автобуса.",
   "sources": [
@@ -32743,6 +41383,16 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "name",
+  "text": "Камешки",
+  "say": "Камешки.",
+  "sources": [
+   "matter_stones"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
   "text": "Канада",
   "say": "Канада.",
   "sources": [
@@ -33048,6 +41698,16 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "name",
+  "text": "Краски",
+  "say": "Краски.",
+  "sources": [
+   "matter_dye"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
   "text": "Красный",
   "say": "Красный.",
   "sources": [
@@ -33151,6 +41811,16 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "name",
+  "text": "Лава",
+  "say": "Лава.",
+  "sources": [
+   "matter_lava"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
   "text": "Лаос",
   "say": "Лаос.",
   "sources": [
@@ -33186,6 +41856,16 @@
   "sources": [
    "animal_lion",
    "animals:lion"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Ледяной ветер",
+  "say": "Ледяной ветер.",
+  "sources": [
+   "matter_frost"
   ]
  },
  {
@@ -33267,6 +41947,16 @@
   "sources": [
    "vehicle_boat",
    "vehicles:boat"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Ложка",
+  "say": "Ложка.",
+  "sources": [
+   "matter_spoon"
   ]
  },
  {
@@ -33772,6 +42462,16 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "name",
+  "text": "Огонь",
+  "say": "Огонь.",
+  "sources": [
+   "matter_fire"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
   "text": "Оман",
   "say": "Оман.",
   "sources": [
@@ -33948,6 +42648,16 @@
   "say": "Перу.",
   "sources": [
    "flag:pe"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Песок",
+  "say": "Песок.",
+  "sources": [
+   "matter_sand"
   ]
  },
  {
@@ -34201,6 +42911,16 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "name",
+  "text": "Радужный песок",
+  "say": "Радужный песок.",
+  "sources": [
+   "matter_rainbow"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
   "text": "Ракета",
   "say": "Ракета.",
   "sources": [
@@ -34417,6 +43137,16 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "name",
+  "text": "Семена",
+  "say": "Семена.",
+  "sources": [
+   "matter_seeds"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
   "text": "Сенегал",
   "say": "Сенегал.",
   "sources": [
@@ -34563,6 +43293,16 @@
   "say": "Смотритель зоопарка.",
   "sources": [
    "job_zookeeper"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Снег",
+  "say": "Снег.",
+  "sources": [
+   "matter_snow"
   ]
  },
  {
@@ -37982,6 +46722,106 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Вода всегда растекается ровно!",
+  "say": "Вода всегда растекается ровно!",
+  "sources": [
+   "fact_pool"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Вода остужает лаву, и она становится камнем!",
+  "say": "Вода остужает лаву, и она становится камнем!",
+  "sources": [
+   "fact_stone"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Вот смеху-то!",
+  "say": "Вот смеху-то!",
+  "sources": [
+   "arena_lost"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Вызови дождь!",
+  "say": "Вызови дождь!",
+  "sources": [
+   "wonder_rain"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Вырасти кувшинку!",
+  "say": "Вырасти кувшинку!",
+  "sources": [
+   "wonder_lily"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Вырасти цветок!",
+  "say": "Вырасти цветок!",
+  "sources": [
+   "wonder_flower"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Где больше?",
+  "say": "Где больше?",
+  "sources": [
+   "maths_where_more"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Где меньше?",
+  "say": "Где меньше?",
+  "sources": [
+   "maths_where_less"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Горячая вода поднимается паром и падает дождём!",
+  "say": "Горячая вода поднимается паром и падает дождём!",
+  "sources": [
+   "fact_rain"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Давай!",
+  "say": "Давай!",
+  "sources": [
+   "arena_go"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Две звезды, отлично!",
   "say": "Две звезды, отлично!",
   "sources": [
@@ -37992,10 +46832,190 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Держи палец, чтобы опустошить коробку",
+  "say": "Держи палец, чтобы опустошить коробку.",
+  "sources": [
+   "matter_empty_how"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Добрый вечер! Мне хочется спать.",
   "say": "Добрый вечер! Мне хочется спать.",
   "sources": [
    "mascot_say_evening1"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Друзья-Попрыгуны",
+  "say": "Друзья-Попрыгуны.",
+  "sources": [
+   "activity_arena"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Ещё сильнее! Великанский животик",
+  "say": "Ещё сильнее! Великанский животик.",
+  "sources": [
+   "arena_stronger:arena_p_giant"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Ещё сильнее! Весёлый волчок",
+  "say": "Ещё сильнее! Весёлый волчок.",
+  "sources": [
+   "arena_stronger:arena_p_spin"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Ещё сильнее! Горка-радуга",
+  "say": "Ещё сильнее! Горка-радуга.",
+  "sources": [
+   "arena_stronger:arena_p_rainbow"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Ещё сильнее! Дино-лизун",
+  "say": "Ещё сильнее! Дино-лизун.",
+  "sources": [
+   "arena_stronger:arena_p_dino"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Ещё сильнее! Дискотека",
+  "say": "Ещё сильнее! Дискотека.",
+  "sources": [
+   "arena_stronger:arena_p_dance"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Ещё сильнее! Дождь из цифр",
+  "say": "Ещё сильнее! Дождь из цифр.",
+  "sources": [
+   "arena_stronger:arena_p_numbers"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Ещё сильнее! Земной шар",
+  "say": "Ещё сильнее! Земной шар.",
+  "sources": [
+   "arena_stronger:arena_p_globe"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Ещё сильнее! Колыбельная",
+  "say": "Ещё сильнее! Колыбельная.",
+  "sources": [
+   "arena_stronger:arena_p_lullaby"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Ещё сильнее! Кольца-фигуры",
+  "say": "Ещё сильнее! Кольца-фигуры.",
+  "sources": [
+   "arena_stronger:arena_p_shapes"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Ещё сильнее! Крик алфавита",
+  "say": "Ещё сильнее! Крик алфавита.",
+  "sources": [
+   "arena_stronger:arena_p_letters"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Ещё сильнее! Машинка-бум",
+  "say": "Ещё сильнее! Машинка-бум.",
+  "sources": [
+   "arena_stronger:arena_p_bumper"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Ещё сильнее! Мегарык",
+  "say": "Ещё сильнее! Мегарык.",
+  "sources": [
+   "arena_stronger:arena_p_shout"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Ещё сильнее! Обнимашки",
+  "say": "Ещё сильнее! Обнимашки.",
+  "sources": [
+   "arena_stronger:arena_p_hug"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Ещё сильнее! Пена пожарного",
+  "say": "Ещё сильнее! Пена пожарного.",
+  "sources": [
+   "arena_stronger:arena_p_foam"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Ещё сильнее! Раз, два, три меня",
+  "say": "Ещё сильнее! Раз, два, три меня.",
+  "sources": [
+   "arena_stronger:arena_p_twins"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Ещё сильнее! Цветок-апчхи",
+  "say": "Ещё сильнее! Цветок-апчхи.",
+  "sources": [
+   "arena_stronger:arena_p_flower"
   ]
  },
  {
@@ -38016,6 +47036,36 @@
   "say": "Ещё, ещё!",
   "sources": [
    "mascot_say_touch2"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Заплати за оба сразу",
+  "say": "Заплати за оба сразу.",
+  "sources": [
+   "maths_pay_both"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Заплати точную цену",
+  "say": "Заплати точную цену.",
+  "sources": [
+   "maths_pay"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Игрушка лёгкая, поэтому она плавает!",
+  "say": "Игрушка лёгкая, поэтому она плавает!",
+  "sources": [
+   "fact_float"
   ]
  },
  {
@@ -38052,10 +47102,40 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Какой знак посередине?",
+  "say": "Какой знак посередине?",
+  "sources": [
+   "maths_which_sign"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Который час?",
+  "say": "Который час?",
+  "sources": [
+   "maths_what_time"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Кто где спит?",
   "say": "Кто где спит?",
   "sources": [
    "little_say_cushions"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Кувшинка живёт на воде!",
+  "say": "Кувшинка живёт на воде!",
+  "sources": [
+   "fact_lily"
   ]
  },
  {
@@ -38242,6 +47322,176 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Налей полную коробку воды!",
+  "say": "Налей полную коробку воды!",
+  "sources": [
+   "wonder_pool"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Новая суперсила! Великанский животик",
+  "say": "Новая суперсила! Великанский животик.",
+  "sources": [
+   "arena_new_power:arena_p_giant"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Новая суперсила! Весёлый волчок",
+  "say": "Новая суперсила! Весёлый волчок.",
+  "sources": [
+   "arena_new_power:arena_p_spin"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Новая суперсила! Горка-радуга",
+  "say": "Новая суперсила! Горка-радуга.",
+  "sources": [
+   "arena_new_power:arena_p_rainbow"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Новая суперсила! Дино-лизун",
+  "say": "Новая суперсила! Дино-лизун.",
+  "sources": [
+   "arena_new_power:arena_p_dino"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Новая суперсила! Дискотека",
+  "say": "Новая суперсила! Дискотека.",
+  "sources": [
+   "arena_new_power:arena_p_dance"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Новая суперсила! Дождь из цифр",
+  "say": "Новая суперсила! Дождь из цифр.",
+  "sources": [
+   "arena_new_power:arena_p_numbers"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Новая суперсила! Земной шар",
+  "say": "Новая суперсила! Земной шар.",
+  "sources": [
+   "arena_new_power:arena_p_globe"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Новая суперсила! Колыбельная",
+  "say": "Новая суперсила! Колыбельная.",
+  "sources": [
+   "arena_new_power:arena_p_lullaby"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Новая суперсила! Кольца-фигуры",
+  "say": "Новая суперсила! Кольца-фигуры.",
+  "sources": [
+   "arena_new_power:arena_p_shapes"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Новая суперсила! Крик алфавита",
+  "say": "Новая суперсила! Крик алфавита.",
+  "sources": [
+   "arena_new_power:arena_p_letters"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Новая суперсила! Машинка-бум",
+  "say": "Новая суперсила! Машинка-бум.",
+  "sources": [
+   "arena_new_power:arena_p_bumper"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Новая суперсила! Мегарык",
+  "say": "Новая суперсила! Мегарык.",
+  "sources": [
+   "arena_new_power:arena_p_shout"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Новая суперсила! Обнимашки",
+  "say": "Новая суперсила! Обнимашки.",
+  "sources": [
+   "arena_new_power:arena_p_hug"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Новая суперсила! Пена пожарного",
+  "say": "Новая суперсила! Пена пожарного.",
+  "sources": [
+   "arena_new_power:arena_p_foam"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Новая суперсила! Раз, два, три меня",
+  "say": "Новая суперсила! Раз, два, три меня.",
+  "sources": [
+   "arena_new_power:arena_p_twins"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Новая суперсила! Цветок-апчхи",
+  "say": "Новая суперсила! Цветок-апчхи.",
+  "sources": [
+   "arena_new_power:arena_p_flower"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Ну как я выгляжу?",
   "say": "Ну как я выгляжу?",
   "sources": [
@@ -38272,10 +47522,60 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Он подрос!",
+  "say": "Он подрос!",
+  "sources": [
+   "arena_grown"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Опусти яйца в корзинки!",
   "say": "Опусти яйца в корзинки!",
   "sources": [
    "jelly_say_egg"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Очень холодная вода превращается в лёд!",
+  "say": "Очень холодная вода превращается в лёд!",
+  "sources": [
+   "fact_ice"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Очень-очень горячий песок плавится и становится стеклом!",
+  "say": "Очень-очень горячий песок плавится и становится стеклом!",
+  "sources": [
+   "fact_glass"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Победа!",
+  "say": "Победа!",
+  "sources": [
+   "arena_won"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Пока не хватает",
+  "say": "Пока не хватает.",
+  "sources": [
+   "maths_not_enough"
   ]
  },
  {
@@ -38392,6 +47692,26 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Преврати лаву в камень!",
+  "say": "Преврати лаву в камень!",
+  "sources": [
+   "wonder_stone"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Преврати песок в стекло!",
+  "say": "Преврати песок в стекло!",
+  "sources": [
+   "wonder_glass"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Привет! Поиграем вместе?",
   "say": "Привет! Поиграем вместе?",
   "sources": [
@@ -38412,10 +47732,30 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Прыгай!",
+  "say": "Прыгай!",
+  "sources": [
+   "arena_hop"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Псс! Поиграем?",
   "say": "Псс! Поиграем?",
   "sources": [
    "mascot_say_bored"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Пусти игрушку поплавать!",
+  "say": "Пусти игрушку поплавать!",
+  "sources": [
+   "wonder_float"
   ]
  },
  {
@@ -38432,10 +47772,60 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Сделай воду зелёной!",
+  "say": "Сделай воду зелёной!",
+  "sources": [
+   "wonder_green"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Сделай лёд!",
+  "say": "Сделай лёд!",
+  "sources": [
+   "wonder_ice"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Семечко пьёт воду, и вырастает цветок!",
+  "say": "Семечко пьёт воду, и вырастает цветок!",
+  "sources": [
+   "fact_flower"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Синий и жёлтый вместе дают зелёный!",
+  "say": "Синий и жёлтый вместе дают зелёный!",
+  "sources": [
+   "fact_green"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Сколько автобусов?",
   "say": "Сколько автобусов?",
   "sources": [
    "count_how_many_buses"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Сколько всего?",
+  "say": "Сколько всего?",
+  "sources": [
+   "maths_how_many_together"
   ]
  },
  {
@@ -38456,6 +47846,16 @@
   "say": "Сколько звёзд?",
   "sources": [
    "count_how_many_stars"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Сколько здесь?",
+  "say": "Сколько здесь?",
+  "sources": [
+   "maths_how_many"
   ]
  },
  {
@@ -38486,6 +47886,26 @@
   "say": "Сколько машин?",
   "sources": [
    "count_how_many_cars"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Сколько не хватает?",
+  "say": "Сколько не хватает?",
+  "sources": [
+   "maths_how_many_missing"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Сколько осталось?",
+  "say": "Сколько осталось?",
+  "sources": [
+   "maths_how_many_left"
   ]
  },
  {
@@ -38716,6 +48136,496 @@
   "say": "Хи-хи, щекотно!",
   "sources": [
    "mascot_say_touch1"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Это слишком много",
+  "say": "Это слишком много.",
+  "sources": [
+   "maths_too_much"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "без четверти восемь",
+  "say": "Без четверти восемь.",
+  "sources": [
+   "maths_times:27"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "без четверти два",
+  "say": "Без четверти два.",
+  "sources": [
+   "maths_times:3"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "без четверти двенадцать",
+  "say": "Без четверти двенадцать.",
+  "sources": [
+   "maths_times:43"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "без четверти девять",
+  "say": "Без четверти девять.",
+  "sources": [
+   "maths_times:31"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "без четверти десять",
+  "say": "Без четверти десять.",
+  "sources": [
+   "maths_times:35"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "без четверти одиннадцать",
+  "say": "Без четверти одиннадцать.",
+  "sources": [
+   "maths_times:39"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "без четверти пять",
+  "say": "Без четверти пять.",
+  "sources": [
+   "maths_times:15"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "без четверти семь",
+  "say": "Без четверти семь.",
+  "sources": [
+   "maths_times:23"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "без четверти три",
+  "say": "Без четверти три.",
+  "sources": [
+   "maths_times:7"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "без четверти час",
+  "say": "Без четверти час.",
+  "sources": [
+   "maths_times:47"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "без четверти четыре",
+  "say": "Без четверти четыре.",
+  "sources": [
+   "maths_times:11"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "без четверти шесть",
+  "say": "Без четверти шесть.",
+  "sources": [
+   "maths_times:19"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "восемь часов",
+  "say": "Восемь часов.",
+  "sources": [
+   "maths_times:28"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "два часа",
+  "say": "Два часа.",
+  "sources": [
+   "maths_times:4"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "двенадцать часов",
+  "say": "Двенадцать часов.",
+  "sources": [
+   "maths_times:44"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "девять часов",
+  "say": "Девять часов.",
+  "sources": [
+   "maths_times:32"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "десять часов",
+  "say": "Десять часов.",
+  "sources": [
+   "maths_times:36"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "одиннадцать часов",
+  "say": "Одиннадцать часов.",
+  "sources": [
+   "maths_times:40"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "половина восьмого",
+  "say": "Половина восьмого.",
+  "sources": [
+   "maths_times:26"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "половина второго",
+  "say": "Половина второго.",
+  "sources": [
+   "maths_times:2"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "половина двенадцатого",
+  "say": "Половина двенадцатого.",
+  "sources": [
+   "maths_times:42"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "половина девятого",
+  "say": "Половина девятого.",
+  "sources": [
+   "maths_times:30"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "половина десятого",
+  "say": "Половина десятого.",
+  "sources": [
+   "maths_times:34"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "половина одиннадцатого",
+  "say": "Половина одиннадцатого.",
+  "sources": [
+   "maths_times:38"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "половина первого",
+  "say": "Половина первого.",
+  "sources": [
+   "maths_times:46"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "половина пятого",
+  "say": "Половина пятого.",
+  "sources": [
+   "maths_times:14"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "половина седьмого",
+  "say": "Половина седьмого.",
+  "sources": [
+   "maths_times:22"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "половина третьего",
+  "say": "Половина третьего.",
+  "sources": [
+   "maths_times:6"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "половина четвёртого",
+  "say": "Половина четвёртого.",
+  "sources": [
+   "maths_times:10"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "половина шестого",
+  "say": "Половина шестого.",
+  "sources": [
+   "maths_times:18"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "пять часов",
+  "say": "Пять часов.",
+  "sources": [
+   "maths_times:16"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "семь часов",
+  "say": "Семь часов.",
+  "sources": [
+   "maths_times:24"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "три часа",
+  "say": "Три часа.",
+  "sources": [
+   "maths_times:8"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "час",
+  "say": "Час.",
+  "sources": [
+   "maths_times:0"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "четверть восьмого",
+  "say": "Четверть восьмого.",
+  "sources": [
+   "maths_times:25"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "четверть второго",
+  "say": "Четверть второго.",
+  "sources": [
+   "maths_times:1"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "четверть двенадцатого",
+  "say": "Четверть двенадцатого.",
+  "sources": [
+   "maths_times:41"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "четверть девятого",
+  "say": "Четверть девятого.",
+  "sources": [
+   "maths_times:29"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "четверть десятого",
+  "say": "Четверть десятого.",
+  "sources": [
+   "maths_times:33"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "четверть одиннадцатого",
+  "say": "Четверть одиннадцатого.",
+  "sources": [
+   "maths_times:37"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "четверть первого",
+  "say": "Четверть первого.",
+  "sources": [
+   "maths_times:45"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "четверть пятого",
+  "say": "Четверть пятого.",
+  "sources": [
+   "maths_times:13"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "четверть седьмого",
+  "say": "Четверть седьмого.",
+  "sources": [
+   "maths_times:21"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "четверть третьего",
+  "say": "Четверть третьего.",
+  "sources": [
+   "maths_times:5"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "четверть четвёртого",
+  "say": "Четверть четвёртого.",
+  "sources": [
+   "maths_times:9"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "четверть шестого",
+  "say": "Четверть шестого.",
+  "sources": [
+   "maths_times:17"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "четыре часа",
+  "say": "Четыре часа.",
+  "sources": [
+   "maths_times:12"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "шесть часов",
+  "say": "Шесть часов.",
+  "sources": [
+   "maths_times:20"
   ]
  }
 ]

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="seasons_title">Estaciones y fiestas</string>
+    <string name="seasons_desc">Los decorados siguen la fecha de este teléfono: flores, verano, hojas de otoño, nieve. No hay nada que ganar ni nada que perderse.</string>
+    <string name="seasons_switch">Las estaciones en los decorados</string>
+    <string name="parties_switch">Las pequeñas fiestas</string>
+    <string name="parties_desc">Luces de invierno, año nuevo, huevos escondidos en primavera y calabazas en otoño.</string>
+</resources>

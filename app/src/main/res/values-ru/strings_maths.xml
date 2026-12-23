@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- « Les nombres » : compter loin, comparer, plus et moins, l'heure, la marchande (ui/school). -->
+    <string name="hub_maths">Математика</string>
+    <string name="activity_count_far">Считай дальше</string>
+    <string name="activity_compare">Сравни</string>
+    <string name="activity_sums">Плюс и минус</string>
+    <string name="activity_clock">Который час</string>
+    <string name="activity_shop">Магазин</string>
+    <string name="album_how_maths">Закончи серию на две звезды</string>
+
+    <!-- Consignes : affichées et dites -->
+    <string name="maths_how_many">Сколько здесь?</string>
+    <string name="maths_where_more">Где больше?</string>
+    <string name="maths_where_less">Где меньше?</string>
+    <string name="maths_which_sign">Какой знак посередине?</string>
+    <string name="maths_how_many_together">Сколько всего?</string>
+    <string name="maths_how_many_left">Сколько осталось?</string>
+    <string name="maths_how_many_missing">Сколько не хватает?</string>
+    <string name="maths_what_time">Который час?</string>
+    <string name="maths_pay">Заплати точную цену</string>
+    <string name="maths_pay_both">Заплати за оба сразу</string>
+    <string name="maths_too_much">Это слишком много</string>
+    <string name="maths_not_enough">Пока не хватает</string>
+
+    <!-- Seulement affichés -->
+    <string name="maths_set_clock">Поставь часы</string>
+    <string name="maths_is_less">%1$d меньше, чем %2$d</string>
+    <string name="maths_is_more">%1$d больше, чем %2$d</string>
+    <string name="maths_is_same">%1$d и %2$d равны</string>
+    <string name="maths_time_full">%1$d:00</string>
+    <string name="maths_time">%1$d:%2$02d</string>
+    <string name="maths_ready">Готово!</string>
+    <string name="maths_pay_button">Заплатить</string>
+
+    <!-- Les heures (dites et affichées), dans l'ordre : une heure pile, et quart, et demie, moins le quart, puis deux heures… -->
+    <string-array name="maths_times">
+        <item>час</item>
+        <item>четверть второго</item>
+        <item>половина второго</item>
+        <item>без четверти два</item>
+        <item>два часа</item>
+        <item>четверть третьего</item>
+        <item>половина третьего</item>
+        <item>без четверти три</item>
+        <item>три часа</item>
+        <item>четверть четвёртого</item>
+        <item>половина четвёртого</item>
+        <item>без четверти четыре</item>
+        <item>четыре часа</item>
+        <item>четверть пятого</item>
+        <item>половина пятого</item>
+        <item>без четверти пять</item>
+        <item>пять часов</item>
+        <item>четверть шестого</item>
+        <item>половина шестого</item>
+        <item>без четверти шесть</item>
+        <item>шесть часов</item>
+        <item>четверть седьмого</item>
+        <item>половина седьмого</item>
+        <item>без четверти семь</item>
+        <item>семь часов</item>
+        <item>четверть восьмого</item>
+        <item>половина восьмого</item>
+        <item>без четверти восемь</item>
+        <item>восемь часов</item>
+        <item>четверть девятого</item>
+        <item>половина девятого</item>
+        <item>без четверти девять</item>
+        <item>девять часов</item>
+        <item>четверть десятого</item>
+        <item>половина десятого</item>
+        <item>без четверти десять</item>
+        <item>десять часов</item>
+        <item>четверть одиннадцатого</item>
+        <item>половина одиннадцатого</item>
+        <item>без четверти одиннадцать</item>
+        <item>одиннадцать часов</item>
+        <item>четверть двенадцатого</item>
+        <item>половина двенадцатого</item>
+        <item>без четверти двенадцать</item>
+        <item>двенадцать часов</item>
+        <item>четверть первого</item>
+        <item>половина первого</item>
+        <item>без четверти час</item>
+    </string-array>
+</resources>

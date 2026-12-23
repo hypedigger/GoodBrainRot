@@ -170,20 +170,21 @@ internal class SlingWin(val stars: Int, val coins: Int, val throws: Int, val bes
 internal fun SlingEnd(win: SlingWin, land: Boolean, onMenu: () -> Unit, onReplay: () -> Unit, onNext: () -> Unit, onReward: (String) -> Unit, onRoom: (Float, Float, Float, Float) -> Unit) {
     val titles = listOf(stringResource(R.string.vroum_cheer1), stringResource(R.string.vroum_cheer2), stringResource(R.string.vroum_cheer3))
     BoxWithConstraints(Modifier.fillMaxSize()) {
-        val unit = (72.dp * (minOf(maxWidth, maxHeight) / 400.dp)).coerceIn(54.dp, 104.dp)
-        SideEffect { if (land) onRoom(-0.50f, 0f, 0.42f, 0.76f) else onRoom(0f, 0.46f, 0.9f, 0.34f) }
+        val low = land && maxHeight < 420.dp     // téléphone couché : tout se resserre, les boutons gardent leur marge en bas
+        val unit = if (low) (maxHeight * 0.135f).coerceIn(42.dp, 54.dp) else (72.dp * (minOf(maxWidth, maxHeight) / 400.dp)).coerceIn(54.dp, 104.dp)
+        SideEffect { if (low) onRoom(-0.58f, 0f, 0.38f, 0.76f) else if (land) onRoom(-0.50f, 0f, 0.42f, 0.76f) else onRoom(0f, 0.46f, 0.9f, 0.34f) }
         var landed by remember { mutableIntStateOf(0) }
         LaunchedEffect(win) { delay(500); for (k in 1..win.stars) { landed = k; com.goodbrainrot.app.audio.SoundEngine.playXylo(listOf(1046.5, 1318.5, 1568.0)[k - 1], 700, 0.7f); delay(420) } }
         val goal = remember(win) { Settings.coins.intValue.let { now -> Rewards.justWithinReach(shopGoals(), now - win.coins, now) } }
         val party = remember(win) { RewardParty(win.coins, goal, emptyList(), when (win.stars) { 3 -> Party.BIG; 2 -> Party.MEDIUM; else -> Party.SMALL }) }
         RunRewardParty(party, 900L + 420L * win.stars)
         // (le coffre se pose là où l'on voit le tas de cubes)
-        Box((if (land) Modifier.align(Alignment.CenterStart).fillMaxHeight().fillMaxWidth(0.46f) else Modifier.align(Alignment.TopCenter).fillMaxWidth().fillMaxHeight(0.46f)).partyStage())
+        Box((if (land) Modifier.align(Alignment.CenterStart).fillMaxHeight().fillMaxWidth(if (low) 0.40f else 0.46f) else Modifier.align(Alignment.TopCenter).fillMaxWidth().fillMaxHeight(0.46f)).partyStage())
         val panel: @Composable (Modifier) -> Unit = { m ->
-            Column(m, horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(9.dp)) {
+            Column(m, horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(if (low) 6.dp else 9.dp)) {
                 PaperTitle(titles[win.stars - 1], Modifier.fillMaxWidth().height(unit * 0.92f))
                 BigStars(win.stars, landed, Modifier.fillMaxWidth().height(unit * 1.35f))
-                Row(Modifier.quizPaper(13, 18.dp).padding(horizontal = 16.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(9.dp)) {
+                Row(Modifier.quizPaper(13, 18.dp).padding(horizontal = 16.dp, vertical = if (low) 4.dp else 8.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(9.dp)) {
                     Canvas(Modifier.size(24.dp)) { blockIcon() }
                     Column(Modifier.weight(1f, fill = false), horizontalAlignment = Alignment.CenterHorizontally) {
                         QuizText(stringResource(R.string.sling_best, win.bestThrow), 18f, minSp = 10f, weight = FontWeight.Bold)
@@ -192,11 +193,11 @@ internal fun SlingEnd(win: SlingWin, land: Boolean, onMenu: () -> Unit, onReplay
                 }
                 RewardStrip(party, modifier = Modifier.widthIn(max = if (goal != null) 520.dp else 420.dp).fillMaxWidth(), height = (unit * 0.80f).coerceIn(50.dp, 78.dp), onGoal = { onReward(it.route) }, onAlbum = { onReward(Routes.album()) })
                 Row(Modifier.widthIn(max = 520.dp).fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(11.dp), verticalAlignment = Alignment.CenterVertically) {
-                    EndButton(stringResource(R.string.replay), primary = false, sign = EndIcon.REPLAY, appearAt = 1500L, modifier = Modifier.weight(0.44f).height(unit * 0.78f), onClick = onReplay)
-                    EndButton(stringResource(R.string.sling_next), primary = true, sign = EndIcon.NEXT, appearAt = 1350L, modifier = Modifier.weight(0.56f).height(unit * 0.86f), onClick = onNext)
+                    EndButton(stringResource(R.string.replay), primary = false, sign = EndIcon.REPLAY, appearAt = 1500L, modifier = Modifier.weight(0.44f).height((unit * 0.78f).coerceAtLeast(42.dp)), onClick = onReplay)
+                    EndButton(stringResource(R.string.sling_next), primary = true, sign = EndIcon.NEXT, appearAt = 1350L, modifier = Modifier.weight(0.56f).height((unit * 0.86f).coerceAtLeast(45.dp)), onClick = onNext)
                 }
             }
         }
-        if (land) panel(Modifier.align(Alignment.CenterEnd).fillMaxWidth(0.54f).padding(end = 14.dp)) else panel(Modifier.align(Alignment.BottomCenter).padding(horizontal = 16.dp).padding(bottom = 16.dp).widthIn(max = 640.dp))
+        if (land) panel(Modifier.align(Alignment.CenterEnd).fillMaxWidth(if (low) 0.60f else 0.54f).padding(end = 14.dp)) else panel(Modifier.align(Alignment.BottomCenter).padding(horizontal = 16.dp).padding(bottom = 16.dp).widthIn(max = 640.dp))
     }
 }

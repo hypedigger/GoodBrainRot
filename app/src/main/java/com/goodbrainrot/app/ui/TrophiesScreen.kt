@@ -101,6 +101,7 @@ fun TrophiesScreen(onOpenActivity: (String) -> Unit, onBack: () -> Unit) {
         Triple(Routes.VROUM, R.string.activity_vroum, R.drawable.ic_vroum) to (circuits.isEmpty() && Routes.VROUM !in records),
         Triple(Routes.GARDEN, R.string.activity_garden, R.drawable.ic_garden) to (precision.isEmpty() && Routes.GARDEN !in records),
         Triple(Routes.BUBBLES, R.string.activity_bubbles, 0) to (Routes.BUBBLES !in records),
+        Triple(Routes.ARENA, R.string.activity_arena, R.drawable.ic_arena) to (Routes.ARENA !in records),
         Triple(Routes.STARS, R.string.activity_stars, 0) to (Routes.STARS !in records),
         Triple(Routes.BALL, R.string.activity_ball, R.drawable.ic_ball) to (Routes.BALL !in records),
         Triple(Routes.JELLY, R.string.activity_jelly, R.drawable.ic_jelly) to (jelly == 0 && Routes.JELLY !in records),
@@ -158,6 +159,9 @@ fun TrophiesScreen(onOpenActivity: (String) -> Unit, onBack: () -> Unit) {
                     item(key = route) {
                         Shelf(route.length * 3, stringResource(name), { GameIcon(route, 34) }, onPlay = { onOpenActivity(route) }) { for (r in list) RecordRow(r) }
                     }
+                }
+                if (Routes.ARENA in records) item {
+                    Shelf(29, stringResource(R.string.activity_arena), { TrophyIcon(R.drawable.ic_arena) }, onPlay = { onOpenActivity(Routes.ARENA) }) { for (r in records[Routes.ARENA].orEmpty()) RecordRow(r) }
                 }
                 if (jelly > 0 || Routes.JELLY in records) item {
                     Shelf(23, stringResource(R.string.activity_jelly), { TrophyIcon(R.drawable.ic_jelly) }, onPlay = { onOpenActivity(Routes.JELLY) }) {
@@ -465,6 +469,7 @@ private fun gameRecords(all: Boolean): List<GameRecord> {
         Board(HighScores.Games.GARDEN_ZEN, Routes.GARDEN, garden + " · " + stringResource(R.string.gz_mode_zen), R.drawable.ic_garden),
         Board(HighScores.Games.GARDEN_RUSH, Routes.GARDEN, garden + " · " + stringResource(R.string.gz_mode_rush), R.drawable.ic_garden),
         Board(HighScores.Games.GARDEN_SLICE, Routes.GARDEN, garden + " · " + stringResource(R.string.gz_mode_slice), R.drawable.ic_garden),
+        Board(HighScores.Games.ARENA, Routes.ARENA, stringResource(R.string.activity_arena) + " · " + stringResource(R.string.arena_bravos), R.drawable.ic_arena),
         Board(HighScores.Games.JELLY_CALM, Routes.JELLY, stringResource(R.string.activity_jelly) + " · " + stringResource(R.string.jelly_calm), R.drawable.ic_jelly),
         // bulles / étoiles : un tableau par niveau (clé historique = niveau enfant, durée par défaut)
         Board(HighScores.Games.BUBBLES, Routes.BUBBLES, bubbles, R.drawable.ic_bubbles),

@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- « Les nombres » : compter loin, comparer, plus et moins, l'heure, la marchande (ui/school). -->
+    <string name="hub_maths">Matematica</string>
+    <string name="activity_count_far">Conta di più</string>
+    <string name="activity_compare">Confronta</string>
+    <string name="activity_sums">Più e meno</string>
+    <string name="activity_clock">Che ora è?</string>
+    <string name="activity_shop">Il negozio</string>
+    <string name="album_how_maths">Finisci una serie con due stelle</string>
+
+    <!-- Consignes : affichées et dites -->
+    <string name="maths_how_many">Quanti sono?</string>
+    <string name="maths_where_more">Dove ce ne sono di più?</string>
+    <string name="maths_where_less">Dove ce ne sono di meno?</string>
+    <string name="maths_which_sign">Quale segno va in mezzo?</string>
+    <string name="maths_how_many_together">Quanti in tutto?</string>
+    <string name="maths_how_many_left">Quanti ne restano?</string>
+    <string name="maths_how_many_missing">Quanti ne mancano?</string>
+    <string name="maths_what_time">Che ore sono?</string>
+    <string name="maths_pay">Paga il prezzo giusto</string>
+    <string name="maths_pay_both">Paga tutti e due insieme</string>
+    <string name="maths_too_much">È troppo</string>
+    <string name="maths_not_enough">Non basta ancora</string>
+
+    <!-- Seulement affichés -->
+    <string name="maths_set_clock">Metti l’orologio all’ora giusta</string>
+    <string name="maths_is_less">%1$d è minore di %2$d</string>
+    <string name="maths_is_more">%1$d è maggiore di %2$d</string>
+    <string name="maths_is_same">%1$d e %2$d sono uguali</string>
+    <string name="maths_time_full">%1$d:00</string>
+    <string name="maths_time">%1$d:%2$02d</string>
+    <string name="maths_ready">Pronto!</string>
+    <string name="maths_pay_button">Paga</string>
+
+    <!-- Les heures (dites et affichées), dans l'ordre : une heure pile, et quart, et demie, moins le quart, puis deux heures… -->
+    <string-array name="maths_times">
+        <item>l’una</item>
+        <item>l’una e un quarto</item>
+        <item>l’una e mezza</item>
+        <item>le due meno un quarto</item>
+        <item>le due</item>
+        <item>le due e un quarto</item>
+        <item>le due e mezza</item>
+        <item>le tre meno un quarto</item>
+        <item>le tre</item>
+        <item>le tre e un quarto</item>
+        <item>le tre e mezza</item>
+        <item>le quattro meno un quarto</item>
+        <item>le quattro</item>
+        <item>le quattro e un quarto</item>
+        <item>le quattro e mezza</item>
+        <item>le cinque meno un quarto</item>
+        <item>le cinque</item>
+        <item>le cinque e un quarto</item>
+        <item>le cinque e mezza</item>
+        <item>le sei meno un quarto</item>
+        <item>le sei</item>
+        <item>le sei e un quarto</item>
+        <item>le sei e mezza</item>
+        <item>le sette meno un quarto</item>
+        <item>le sette</item>
+        <item>le sette e un quarto</item>
+        <item>le sette e mezza</item>
+        <item>le otto meno un quarto</item>
+        <item>le otto</item>
+        <item>le otto e un quarto</item>
+        <item>le otto e mezza</item>
+        <item>le nove meno un quarto</item>
+        <item>le nove</item>
+        <item>le nove e un quarto</item>
+        <item>le nove e mezza</item>
+        <item>le dieci meno un quarto</item>
+        <item>le dieci</item>
+        <item>le dieci e un quarto</item>
+        <item>le dieci e mezza</item>
+        <item>le undici meno un quarto</item>
+        <item>le undici</item>
+        <item>le undici e un quarto</item>
+        <item>le undici e mezza</item>
+        <item>le dodici meno un quarto</item>
+        <item>le dodici</item>
+        <item>le dodici e un quarto</item>
+        <item>le dodici e mezza</item>
+        <item>l’una meno un quarto</item>
+    </string-array>
+</resources>
