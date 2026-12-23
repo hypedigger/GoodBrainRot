@@ -86,6 +86,26 @@ internal class MascotGl : MascotSink {
         GLES20.glBindBuffer(GLES20.GL_ARRAY_BUFFER, 0); GLES20.glBindBuffer(GLES20.GL_ELEMENT_ARRAY_BUFFER, 0)
     }
 
+    /** Un objet du décor, de la même matière brillante : maillage [mesh], placé par [m]. Après la mascotte (qui pose ses ombres). */
+    fun prop(mesh: String, m: FloatArray, palette: FloatArray, vp: FloatArray, ex: Float, ey: Float, ez: Float) = open {
+        program(MascotSink.SOLID); mat("uVP", vp); mat("uM", m); vec("uEye", ex, ey, ez); vec("uAlpha", 1f); vec("uTint", 1f, 1f, 1f, 0f)
+        vec("uSkin", 0f); vec("uFace", 0f); vec("uShell", 0f); vec("uSleeve", 0f); vec("uMode", 2f); palette(palette); draw(mesh)
+    }
+    /** Une ombre douce et ovale au sol. */
+    fun shadow(x: Float, z: Float, rx: Float, rz: Float, force: Float, vp: FloatArray) = open {
+        program(MascotSink.SHADOW); mat("uVP", vp); vec("uShade", 0.20f, 0.04f, 0.18f, force); vec("uAt", x, z, rx, rz); draw(MascotDraw.QUAD)
+    }
+    private inline fun open(what: () -> Unit) {
+        if (failed) return
+        GLES20.glEnable(GLES20.GL_BLEND); GLES20.glBlendFunc(GLES20.GL_ONE, GLES20.GL_ONE_MINUS_SRC_ALPHA); GLES20.glDisable(GLES20.GL_CULL_FACE)
+        for (a in 0..2) GLES20.glEnableVertexAttribArray(a)
+        bound = null; prog = null
+        what()
+        for (a in 0..2) GLES20.glDisableVertexAttribArray(a)
+        GLES20.glEnable(GLES20.GL_DEPTH_TEST); GLES20.glDepthMask(true)
+        GLES20.glBindBuffer(GLES20.GL_ARRAY_BUFFER, 0); GLES20.glBindBuffer(GLES20.GL_ELEMENT_ARRAY_BUFFER, 0)
+    }
+
     override fun program(kind: Int) {
         val p = progs[kind]!!; prog = p
         GLES20.glUseProgram(p.id)
@@ -138,7 +158,7 @@ internal class MascotGl : MascotSink {
     private companion object {
         /** Taille des uniformes qui ne sont pas des vec4. */
         val SIZES = HashMap<String, Int>().apply {
-            for (n in listOf("uMode", "uSkin", "uFace", "uAlpha", "uFlip")) put(n, 1)
+            for (n in listOf("uMode", "uSkin", "uFace", "uAlpha", "uFlip", "uShell")) put(n, 1)
             for (n in listOf("uEye", "uSq", "uBend", "uB0", "uB1", "uB2", "uB3", "uRef")) put(n, 3)
         }
     }
