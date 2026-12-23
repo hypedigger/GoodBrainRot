@@ -102,6 +102,21 @@ internal class IslandModel private constructor() {
         /** Brûleur de la montgolfière (repère du maillage). */
         const val BURNER_Y = -0.4f
 
+        /** Peinture d'une vitre : elle s'éclaire de l'intérieur à la nuit tombée (voir LIT_FS). */
+        const val GLASS = -1f
+        /** Lanternes du ponton (x, hauteur, z), et bout de chaque ponton (là où la lumière tombe). */
+        val CAPS = arrayOf(
+            floatArrayOf(-2.29f, 0.55f, 6.1f), floatArrayOf(-1.92f, 0.55f, 6.3f), floatArrayOf(-1.935f, 0.55f, 5.455f),
+            floatArrayOf(0.43f, 0.55f, 6.42f), floatArrayOf(0.7f, 0.55f, 6.05f), floatArrayOf(-0.05f, 0.55f, 5.85f), floatArrayOf(-0.33f, 0.55f, 5.47f))
+        val PIER_L = floatArrayOf(-2.05f, 6.1f, 0.42f, 6.1f)
+        /** Fenêtres du phare : direction, distance à l'axe, hauteurs ; et leurs centres dans la scène. */
+        private const val LH_WIN_DEG = -62f
+        private val LH_WIN_R = floatArrayOf(0.35f, 0.305f); private val LH_WIN_Y = floatArrayOf(0.79f, 1.71f)
+        val LH_WIN = Array(2) { k ->
+            val a = Math.toRadians(LH_WIN_DEG.toDouble()); val r = LH_WIN_R[k] + 0.05f
+            floatArrayOf(IslandWorld.LH_X + (cos(a) * r).toFloat(), IslandWorld.ISLETS[0].h - 0.02f + LH_WIN_Y[k], IslandWorld.LH_Z - (sin(a) * r).toFloat())
+        }
+
         /** Netteté des ombres cuites. */
         private const val SHADOW_K = 3.4f
         /** Cuisson : sommets par tâche, et par groupe de voisins. */
@@ -540,8 +555,10 @@ internal class IslandModel private constructor() {
                 yy in 1.30f..1.53f -> b.hex(0x3A7896)
                 else -> b.hex(0xF6F5F1)
             }
+            b.paint = if (yy in 1.30f..1.53f) GLASS else 0f
             b.ao = 1f
         }
+        b.paint = 0f
         b.hex(0xF6F5F1)
         for (k in 0 until 8) {
             val a = k / 8f * TAU
@@ -643,7 +660,7 @@ internal class IslandModel private constructor() {
             b.hex(0xE4E8EE); b.scale(0.35f, 1f, 1f); b.sphere(0f, 0f, 0f, 0.085f, 6, 12)
             b.pop()
             b.push(); b.rotate(alignDeg(cos(a), sin(a)), 0f, 1f, 0f); b.translate(0.53f, 0.2f, 0f)
-            b.hex(0x3E93D6); b.scale(0.3f, 1f, 1f); b.sphere(0f, 0f, 0f, 0.06f, 6, 12)
+            b.hex(0x3E93D6); b.scale(0.3f, 1f, 1f); b.paint = GLASS; b.sphere(0f, 0f, 0f, 0.06f, 6, 12); b.paint = 0f
             b.pop()
         }
         // porte arrondie côté caméra
@@ -698,7 +715,8 @@ internal class IslandModel private constructor() {
 
     private fun post(b: IB, x: Float, z: Float, top: Float) {
         b.hex(0xA8693F); b.tube(x, -0.45f, z, x, top, z, 0.055f, 0.055f, 10, false)
-        b.hex(0xF6F4EE); b.push(); b.translate(x, top, z); b.lathe(floatArrayOf(-0.01f, 0.03f, 0.06f, 0.075f), floatArrayOf(0.06f, 0.062f, 0.045f, 0f), 10); b.pop()
+        // (le capuchon blanc est une petite lanterne : il s'allume le soir)
+        b.hex(0xF6F4EE); b.paint = GLASS; b.push(); b.translate(x, top, z); b.lathe(floatArrayOf(-0.01f, 0.03f, 0.06f, 0.075f), floatArrayOf(0.06f, 0.062f, 0.045f, 0f), 10); b.pop(); b.paint = 0f
     }
 
     private fun buildPort(b: IB) {
@@ -709,8 +727,7 @@ internal class IslandModel private constructor() {
         pierSeg(b, ax, az, bx, bz, 0.22f, y, 3)
         pierSeg(b, cx, cz, dx, dz, 0.24f, y, 5)
         b.mat()
-        for ((px, pz) in arrayOf(bx - 0.17f to bz - 0.1f, bx + 0.2f to bz + 0.1f, (ax + bx) / 2f - 0.2f to (az + bz) / 2f - 0.12f,
-            dx - 0.12f to dz + 0.17f, dx + 0.15f to dz - 0.2f, (cx + dx) / 2f + 0.15f to (cz + dz) / 2f + 0.2f, (cx + dx) / 2f - 0.13f to (cz + dz) / 2f - 0.18f)) {
+        for ((px, _, pz) in CAPS) {
             post(b, px, pz, y + 0.1f)
             occ.capsule(px, 0f, pz, px, y + 0.15f, pz, 0.06f, id)
         }
@@ -748,6 +765,13 @@ internal class IslandModel private constructor() {
         // porte
         b.push(); b.rotate(alignDeg(-0.3f, 0.95f), 0f, 1f, 0f); b.translate(0.405f, 0.24f, 0f); b.rotate(-4f, 0f, 0f, 1f)
         b.hex(0x5C3A2E); b.rbox(0.04f, 0.16f, 0.1f, 0.04f, 2); b.pop()
+        // deux petites fenêtres au cadre blanc, l'une au-dessus de l'autre, dans les bandes rouges
+        for (k in 0..1) {
+            b.push(); b.rotate(LH_WIN_DEG, 0f, 1f, 0f); b.translate(LH_WIN_R[k], LH_WIN_Y[k], 0f); b.rotate(-3f, 0f, 0f, 1f)
+            b.hex(0xDCE1E6); b.rbox(0.02f, 0.1f, 0.066f, 0.02f, 2)
+            b.translate(0.012f, 0f, 0f); b.hex(0x4C7F9C); b.paint = GLASS; b.rbox(0.02f, 0.078f, 0.046f, 0.02f, 2); b.paint = 0f
+            b.pop()
+        }
         // balcon, garde-corps, lanterne, toit
         b.push(); b.translate(0f, h, 0f)
         b.hex(0xB83A33); b.lathe(floatArrayOf(-0.04f, 0f, 0.035f, 0.05f), floatArrayOf(0.3f, 0.46f, 0.46f, 0f), 28)
@@ -1071,7 +1095,7 @@ internal class IslandModel private constructor() {
                 ref[q * 3] = cos(el); ref[q * 3 + 1] = sin(el)
             }
         }
-        b.hex(0x38404E); b.grid(rows, cols, p, ref, null, false)
+        b.hex(0x38404E); b.paint = GLASS; b.grid(rows, cols, p, ref, null, false); b.paint = 0f
         b.hex(0xF8F8F6); b.sphere(0f, 0.02f + r + 0.01f, 0f, 0.05f, 6, 10)
         return b.build()
     }

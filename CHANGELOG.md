@@ -1,6 +1,12 @@
 # Nouveautés — GoodBrainRot
 
 ## 6.0 — 2026-12-23
+- **BrainRot, la mascotte, arrive !** Un petit cerveau rose en 3D qui dit bonjour, suit le doigt des yeux, rit quand on le chatouille et félicite l'enfant. Ses lèvres bougent quand il parle.
+- **Il a ses humeurs et dix costumes**, qui se gagnent seulement en apprenant. Il danse aussi sur ce que l'enfant joue au piano, au xylophone et aux pads. On peut couper sa voix en mode bébé.
+- **Des récompenses qui explosent** : un coffre au trésor s'ouvre en fin de partie, avec les pièces et les nouveaux autocollants.
+- **L'île vit au rythme de la journée** : brume du matin, coucher de soleil, lanternes, lune et lucioles, à l'heure du téléphone.
+- **Des écrans en relief** : les décors bougent quand on penche le téléphone.
+- Questionnaires : une étoile gagnée ne reste plus vide à la fin.
 - **Nouveau jeu : « Les Tremblotins ».** Des petits animaux en gelée à aligner par trois ou plus. 72 niveaux dans six mondes, avec de la glace, du miel, des ballons et des œufs, et un mode calme sans objectif. On ne reste jamais bloqué.
 - **L'île aux jeux** a son îlot des Tremblotins : trois grosses gelées qui tremblent quand on les touche.
 - **Vroum : une carte du monde** pour choisir sa coupe. Chaque coupe est une île, la voiture roule de l'une à l'autre et la route s'allume avec les étoiles gagnées.

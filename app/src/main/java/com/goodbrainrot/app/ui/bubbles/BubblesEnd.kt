@@ -75,6 +75,9 @@ import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.roundToInt
 import kotlin.math.sin
+import com.goodbrainrot.app.ui.fx.Celebration
+import com.goodbrainrot.app.ui.fx.Party
+import com.goodbrainrot.app.ui.fx.partyKeep
 
 // ===========================================================================
 // « Les bulles » — écran de fin. Le score est écrit DANS une grosse bulle de savon (une vraie, dessinée
@@ -267,7 +270,7 @@ internal fun BubblesGameOver(controller: ArcadeController, world: BubblesWorld, 
                     } else {
                         synchronized(world) { world.stagePoke(0, 1.3f); world.stageSparkle(0, if (record) 26 else 12) }
                         if (record) {
-                            SoundEngine.playFanfare(); Haptics.success(context)
+                            SoundEngine.playFanfare(); Celebration.burst(Party.BIG)
                             synchronized(world) { world.celebrate(); world.stageRays(true) }
                             anim.confettiLeft = 4; anim.confettiAt = t
                         } else {
@@ -459,6 +462,7 @@ private fun GlossButton(
         modifier = Modifier
             .offset { IntOffset((cx - wPx / 2f).roundToInt(), (cy - hPx / 2f).roundToInt()) }
             .size(with(density) { wPx.toDp() }, with(density) { hPx.toDp() })
+            .partyKeep()
             .graphicsLayer {
                 val t = anim.time.floatValue
                 val a = ((t - appearAt) / 0.34f).coerceIn(0f, 1f)

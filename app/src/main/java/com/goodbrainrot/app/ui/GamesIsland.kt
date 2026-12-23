@@ -133,6 +133,50 @@ private const val LAND_BOTTOM = 1150f
 /** Mer prélevée sur les bords de l'image (haut / bas) : le fond prolonge l'image sans raccord visible. */
 private val SEA_TOP = Color(0xFF6ED2CF)
 private val SEA_BOTTOM = Color(0xFF3A9FAD)
+private fun Color.shaded(t: Color) = Color(red * t.red, green * t.green, blue * t.blue, alpha)
+
+/** Garde [day] à l'heure du téléphone ; la valeur rendue change avec elle (pour refaire les couleurs de l'interface). */
+@Composable
+private fun rememberIslandHour(day: com.goodbrainrot.app.ui.island.IslandDay): Int {
+    val tick = remember { androidx.compose.runtime.mutableIntStateOf(0) }
+    LaunchedEffect(day) {
+        while (true) {
+            val h = com.goodbrainrot.app.ui.island.IslandDay.now()
+            if (kotlin.math.abs(h - day.hour) > 0.003f) { day.set(h); tick.intValue++ }
+            kotlinx.coroutines.delay(if (com.goodbrainrot.app.ui.island.IslandDay.racing) 50L else 6000L)
+        }
+    }
+    return tick.intValue
+}
+
+/** Étoiles, lune, soleil du soir et du matin au-dessus de l'horizon [hy] (visibles quand le regard descend). */
+private fun androidx.compose.ui.graphics.drawscope.DrawScope.nightSky(
+    day: com.goodbrainrot.app.ui.island.IslandDay, turn: Float, hy: Float, k: Float, t: Float, px: Float
+) {
+    fun wrap(x: Float) = x - kotlin.math.floor(x)
+    if (day.stars > 0.02f) for (i in 0 until 46) {
+        val a = wrap(sin(i * 12.9898f) * 437.585f); val b = wrap(sin(i * 78.233f) * 437.585f); val c = wrap(a * 91.7f + b)
+        val x = (wrap(a + turn * 0.9f) * 1.1f - 0.05f) * size.width; val y = b * b.coerceAtLeast(0.35f) * hy * 1.02f
+        val f = day.stars * k * (0.55f + 0.45f * sin(t * (0.8f + 2f * c) + i)) * (1f - 0.7f * (y / hy))
+        val r = (0.7f + 1.1f * c * c) * px
+        drawCircle(Color(0.86f, 0.93f, 1f, 0.22f * f), r * 2.6f, Offset(x, y))
+        drawCircle(Color(1f, 1f, 0.96f, f), r, Offset(x, y))
+    }
+    if (day.sun > 0.02f) {
+        val c = Offset(wrap(0.27f + turn) * size.width, hy - 4f * px); val r = 22f * px; val f = day.sun * k
+        drawCircle(Brush.radialGradient(listOf(Color(1f, 0.82f, 0.5f, 0.75f * f), Color(0x00FFB070)), c, r * 4.2f), r * 4.2f, c)
+        drawCircle(Color(1f, 0.95f, 0.78f, f), r, c)
+    }
+    if (day.moon > 0.02f) {
+        val c = Offset(wrap(0.74f + turn) * size.width, hy * 0.5f); val r = minOf(hy * 0.26f, 26f * px); val f = day.moon * k
+        drawCircle(Brush.radialGradient(listOf(Color(0.8f, 0.88f, 1f, 0.45f * f), Color(0x00A8C4FF)), c, r * 3.2f), r * 3.2f, c)
+        drawCircle(Color(1f, 0.98f, 0.89f, f), r, c)
+        for (m in 0 until 5) {
+            val a = m * 2.1f + 0.5f; val d = r * (0.2f + 0.11f * m)
+            drawCircle(Color(0.83f, 0.82f, 0.78f, 0.55f * f), r * (0.2f - 0.025f * m), c + Offset(kotlin.math.cos(a) * d, sin(a) * d))
+        }
+    }
+}
 private val PILL_RED = Color(0xFFFF5A6E)
 /** Taille de référence : l'image à 1,10 × la largeur d'un téléphone de 360 dp (dp par pixel source). */
 private const val REF_SCALE = 0.476f
@@ -235,6 +279,11 @@ private fun GamesIsland2D(onOpenActivity: (String) -> Unit, onBack: () -> Unit) 
     // Toucher un lieu (ou son étiquette) lance son jeu tout de suite.
     val tapPlace: (Int) -> Unit = { i -> selected = i; open(i) }
 
+    val day = remember { com.goodbrainrot.app.ui.island.IslandDay().also { it.set(com.goodbrainrot.app.ui.island.IslandDay.now()) } }
+    val hourTick = rememberIslandHour(day)
+    val tint = remember(hourTick) { day.shade() }
+    DarkEdges(day.lamp > 0.6f)
+
     // Entrée : l'île apparaît en douceur, les étiquettes sautent une à une (voir IslandPill).
     val intro = remember { Animatable(0f) }
     LaunchedEffect(Unit) { intro.animateTo(1f, tween(650, easing = FastOutSlowInEasing)) }
@@ -328,12 +377,13 @@ private fun GamesIsland2D(onOpenActivity: (String) -> Unit, onBack: () -> Unit) 
             val imgBottom = geo.imgTop + SRC_H * geo.s
             Box(
                 Modifier.fillMaxSize().background(
-                    Brush.verticalGradient(listOf(SEA_TOP, SEA_BOTTOM), startY = geo.imgTop, endY = imgBottom)
+                    Brush.verticalGradient(listOf(SEA_TOP.shaded(tint), SEA_BOTTOM.shaded(tint)), startY = geo.imgTop, endY = imgBottom)
                 )
             )
             Image(
                 painter = painterResource(R.drawable.games_island),
                 contentDescription = null,
+                colorFilter = if (tint == Color.White) null else androidx.compose.ui.graphics.ColorFilter.tint(tint, BlendMode.Modulate),
                 modifier = Modifier
                     .layout { m, c ->
                         val p = m.measure(Constraints.fixed((SRC_W * geo.s).roundToInt(), (SRC_H * geo.s).roundToInt()))
@@ -366,11 +416,20 @@ private fun GamesIsland2D(onOpenActivity: (String) -> Unit, onBack: () -> Unit) 
                     }
             )
 
+            // la nuit, chaque lieu brille d'une lumière chaude
+            if (day.lamp > 0.02f) Canvas(Modifier.fillMaxSize()) {
+                PLACES.forEachIndexed { i, pl ->
+                    if (!shown[i]) return@forEachIndexed
+                    val c = Offset(geo.x(pl.ringX), geo.y(pl.ringY)); val r = pl.ringR * geo.s * 1.15f
+                    drawCircle(Brush.radialGradient(listOf(Color(1f, 0.72f, 0.34f, 0.5f * day.lamp * intro.value), Color(0x00FFB457)), c, r), r, c, blendMode = BlendMode.Plus)
+                }
+            }
+
             // Voile de mer sous la barre d'état et l'en-tête (sous les étiquettes : elles restent nettes). En légende,
             // l'île monte jusque sous la barre d'état : le voile s'arrête juste sous elle pour ne pas la délaver.
             Box(
                 Modifier.fillMaxWidth().height(with(density) { (topI + (if (geo.labelY != null) 14f else 84f) * px).toDp() })
-                    .background(Brush.verticalGradient(listOf(SEA_TOP.copy(alpha = 0.92f), SEA_TOP.copy(alpha = 0f))))
+                    .background(Brush.verticalGradient(listOf(SEA_TOP.shaded(tint).copy(alpha = 0.92f), SEA_TOP.shaded(tint).copy(alpha = 0f))))
             )
 
             // ---- Toucher un repère sur l'île (pas seulement son étiquette) ----
@@ -600,6 +659,13 @@ private fun GamesIsland3D(onOpenActivity: (String) -> Unit, onBack: () -> Unit, 
     }
     val tapState = rememberUpdatedState(tapPlace)
     val orbit = remember { IslandOrbit() }
+    com.goodbrainrot.app.ui.fx.UseTilt()
+
+    // l'heure du téléphone donne la lumière de l'île (voir IslandDay) ; elle change si lentement qu'on la relit de temps en temps
+    val day = sync.day
+    val hourTick = rememberIslandHour(day)
+    val dark = remember(hourTick) { day.lamp > 0.6f }
+    DarkEdges(dark)
 
     // Horloge d'image : les étiquettes relisent la projection de leur lieu à chaque image (mise en page seulement).
     val tick = remember { mutableStateOf(0L) }
@@ -624,7 +690,7 @@ private fun GamesIsland3D(onOpenActivity: (String) -> Unit, onBack: () -> Unit, 
                 layout(constraints.maxWidth, constraints.maxHeight) { p.place(-l, -t) }
             }
             .fillMaxSize()
-            .background(Color(0xFF4DBDC7))
+            .background(remember(hourTick) { day.color(com.goodbrainrot.app.ui.island.IslandDay.SEA) })
     ) {
         BoxWithConstraints(Modifier.fillMaxSize()) {
             val w = constraints.maxWidth.toFloat()
@@ -674,6 +740,7 @@ private fun GamesIsland3D(onOpenActivity: (String) -> Unit, onBack: () -> Unit, 
             // ---- projection des lieux (une fois par image, partagée par les étiquettes et le toucher) ----
             val cam = remember { com.goodbrainrot.app.ui.island.IslandCam() }
             val proj = remember { FloatArray(PLACES.size * 4) }
+            val aims = remember { FloatArray(PLACES.size * 4) }
             val depth = remember { FloatArray(PLACES.size) }
             val labelYs = remember { FloatArray(PLACES.size) }
             val order = remember { IntArray(PLACES.size) }
@@ -695,12 +762,15 @@ private fun GamesIsland3D(onOpenActivity: (String) -> Unit, onBack: () -> Unit, 
                 val now = tick.value
                 if (last[0] != now) {
                     last[0] = now
-                    cam.update(w, h, reg, landscape, (now - sync.t0) / 1000f, sync.intro(now), sync.yaw, sync.pitch, labelPadPx / h, reservePx / h)
+                    cam.update(w, h, reg, landscape, (now - sync.t0) / 1000f, sync.intro(now), sync.yaw, sync.pitch, labelPadPx / h, reservePx / h, sync.tiltX, sync.tiltY)
                     for (i in PLACES.indices) {
                         val p = com.goodbrainrot.app.ui.island.IslandWorld.PLACES[i]
-                        cam.project(p.tip[0], p.tip[1], p.tip[2], w, h, proj, i * 4)
+                        cam.project(p.tip[0], p.tip[1], p.tip[2], w, h, proj, i * 4, upright = true)
                         depth[i] = cam.lastW
-                        cam.project(p.dot[0], p.dot[1], p.dot[2], w, h, proj, i * 4 + 2)
+                        cam.project(p.dot[0], p.dot[1], p.dot[2], w, h, proj, i * 4 + 2, upright = true)
+                        // la pointe et le trait, eux, suivent leur lieu quand on penche le téléphone
+                        cam.project(p.tip[0], p.tip[1], p.tip[2], w, h, aims, i * 4)
+                        cam.project(p.dot[0], p.dot[1], p.dot[2], w, h, aims, i * 4 + 2)
                     }
                     if (landscape) {
                         for (i in PLACES.indices) labelYs[i] = proj[i * 4 + 3]
@@ -751,6 +821,7 @@ private fun GamesIsland3D(onOpenActivity: (String) -> Unit, onBack: () -> Unit, 
                 while (true) androidx.compose.runtime.withFrameMillis {
                     val now = android.os.SystemClock.uptimeMillis()
                     orbit.step(now, stickR)
+                    sync.tiltX = com.goodbrainrot.app.ui.fx.Tilt.x.floatValue; sync.tiltY = com.goodbrainrot.app.ui.fx.Tilt.y.floatValue
                     sync.yaw = orbit.yaw; sync.pitch = orbit.pitch
                     // (vers le bas, le ballon ne descend que de 3 dp : la nacelle reste au-dessus de la barre de gestes)
                     sync.bDx = orbit.offX / h; sync.bDy = (if (orbit.offY > 0f) minOf(orbit.offY * 0.3f, 3f * px) else orbit.offY) / h
@@ -783,12 +854,18 @@ private fun GamesIsland3D(onOpenActivity: (String) -> Unit, onBack: () -> Unit, 
 
             // Ciel lointain : quand le regard descend et que l'île laisse du vide en haut, un horizon brumeux (ciel pâle,
             // brume qui se fond dans la mer, petits nuages qui glissent quand on tourne) remplit cet espace.
-            val skyBrush = remember { Brush.verticalGradient(listOf(Color(0xFF8FD3EC), Color(0xFFBFE7F1), Color(0xFFE9F7F3)), 0f, 1000f) }
-            val hazeBrush = remember { Brush.verticalGradient(listOf(Color(0xF2E9F7F3), Color(0x99D2F0F0), Color(0x00BDE8EC)), 0f, 1000f) }
+            val sky = com.goodbrainrot.app.ui.island.IslandDay
+            val skyBrush = remember(hourTick) { Brush.verticalGradient(listOf(day.color(sky.TOP), day.color(sky.MID), day.color(sky.HAZE)), 0f, 1000f) }
+            val hazeBrush = remember(hourTick) {
+                val tint = day.shade()
+                fun c(argb: Long, k: Float): Color { val q = Color(argb); val z = day.color(sky.HAZE); return Color(z.red * (1f - k) + q.red * tint.red * k, z.green * (1f - k) + q.green * tint.green * k, z.blue * (1f - k) + q.blue * tint.blue * k, q.alpha) }
+                Brush.verticalGradient(listOf(c(0xF2E9F7F3, 0f), c(0x99D2F0F0, 0.6f), c(0x00BDE8EC, 1f)), 0f, 1000f)
+            }
+            val cloudCol = remember(hourTick) { androidx.compose.ui.graphics.lerp(Color.White, day.color(sky.MID), (day.lamp * 0.75f + day.sun * 0.25f).coerceAtMost(1f)) }
             val skyK = remember { FloatArray(1) }
             Box(
                 Modifier.fillMaxSize().drawBehind {
-                    @Suppress("UNUSED_VARIABLE") val tk = tick.value
+                    val tk = tick.value
                     val top = islTop[0]
                     val empty = top - (topI + 70f * px)
                     val u = ((empty - 0.05f * h) / (0.16f * h)).coerceIn(0f, 1f)
@@ -803,16 +880,17 @@ private fun GamesIsland3D(onOpenActivity: (String) -> Unit, onBack: () -> Unit, 
                     }
                     // nuages lointains posés sur l'horizon : ils défilent avec la rotation de l'île
                     val yawF = sync.yaw / 360f
+                    nightSky(day, yawF + sync.tiltX * 0.012f, hy, k, (tk - sync.t0) / 1000f, px)
                     for (c in 0 until 6) {
-                        var fx = (c * 0.29f + 0.07f + yawF * 1.6f) % 1.45f
+                        var fx = (c * 0.29f + 0.07f + yawF * 1.6f + sync.tiltX * 0.03f) % 1.45f
                         if (fx < 0f) fx += 1.45f
                         val cx = (fx - 0.2f) * size.width
                         val sc = (0.75f + 0.35f * ((c * 37) % 5) / 4f) * px
                         val cy = hy - (4f + (c % 3) * 5f) * px
                         val a = 0.75f * k
-                        drawOval(Color.White.copy(alpha = a), Offset(cx - 34f * sc, cy - 7f * sc), Size(68f * sc, 16f * sc))
-                        drawOval(Color.White.copy(alpha = a), Offset(cx - 18f * sc, cy - 17f * sc), Size(30f * sc, 22f * sc))
-                        drawOval(Color.White.copy(alpha = a), Offset(cx + 2f * sc, cy - 13f * sc), Size(24f * sc, 17f * sc))
+                        drawOval(cloudCol.copy(alpha = a), Offset(cx - 34f * sc, cy - 7f * sc), Size(68f * sc, 16f * sc))
+                        drawOval(cloudCol.copy(alpha = a), Offset(cx - 18f * sc, cy - 17f * sc), Size(30f * sc, 22f * sc))
+                        drawOval(cloudCol.copy(alpha = a), Offset(cx + 2f * sc, cy - 13f * sc), Size(24f * sc, 17f * sc))
                     }
                 }
             )
@@ -820,11 +898,11 @@ private fun GamesIsland3D(onOpenActivity: (String) -> Unit, onBack: () -> Unit, 
             // Voile de mer sous la barre d'état (les icônes système restent lisibles).
             Box(
                 Modifier.fillMaxWidth().height(with(density) { (topI + 18f * px).toDp() })
-                    .background(Brush.verticalGradient(listOf(SEA_TOP.copy(alpha = 0.55f), SEA_TOP.copy(alpha = 0f))))
+                    .background(remember(hourTick) { (if (dark) day.color(sky.TOP) else SEA_TOP).let { Brush.verticalGradient(listOf(it.copy(alpha = 0.55f), it.copy(alpha = 0f))) } })
             )
 
             // Nuages qui flottent sur la mer tant que l'île se prépare, puis s'écartent pour la découvrir.
-            if (!mistGone) com.goodbrainrot.app.ui.island.IslandMist(reveal = { sync.intro(tick.value) }, time = { (tick.value - sync.t0) / 1000f })
+            if (!mistGone) com.goodbrainrot.app.ui.island.IslandMist(reveal = { sync.intro(tick.value) }, time = { (tick.value - sync.t0) / 1000f }, tint = remember(hourTick) { day.shade(0.8f) })
 
             // ---- toucher : un lieu de l'île (rayon jusqu'au sol), sinon le décor, sinon la mer (dauphin) ; ou passer l'entrée ----
             val hit = remember { FloatArray(2) }
@@ -905,6 +983,7 @@ private fun GamesIsland3D(onOpenActivity: (String) -> Unit, onBack: () -> Unit, 
                 if (landscape && side != 0) IslandPill(
                     place = pl, index = i, selected = i == selected,
                     tip = { val a = anchors(); Offset(a[i * 4 + 2], a[i * 4 + 3]) },
+                    aim = { anchors(); Offset(aims[i * 4 + 2], aims[i * 4 + 3]) },
                     minX = pillMinX, maxX = pillMaxX, scale = pillScale,
                     bob = bob, onClick = { tapPlace(i) },
                     side = side, edgeX = if (side < 0) leftEdge else rightEdge,
@@ -912,6 +991,7 @@ private fun GamesIsland3D(onOpenActivity: (String) -> Unit, onBack: () -> Unit, 
                 ) else IslandPill(
                     place = pl, index = i, selected = i == selected,
                     tip = { val a = anchors(); Offset(a[i * 4], a[i * 4 + 1]) },
+                    aim = { anchors(); Offset(aims[i * 4], aims[i * 4 + 1]) },
                     minX = pillMinX, maxX = pillMaxX,
                     scale = if (landscape) pillScale * 0.85f else pillScale,
                     bob = bob, onClick = { tapPlace(i) }, delayMs = 0L,
@@ -1091,7 +1171,7 @@ private fun IslandPill(
     tip: () -> Offset, minX: Float, maxX: Float, scale: Float,
     bob: State<Float>, onClick: () -> Unit,
     side: Int = 0, edgeX: Float = 0f, labelCy: () -> Float = { 0f }, delayMs: Long = 260L,
-    lift: () -> Float = { 0f }, sizeOut: FloatArray? = null
+    lift: () -> Float = { 0f }, sizeOut: FloatArray? = null, aim: () -> Offset = tip
 ) {
     val callout = side != 0
     val appear = remember { Animatable(0f) }
@@ -1159,11 +1239,11 @@ private fun IslandPill(
                 transformOrigin = TransformOrigin(tp.x / size.width, tp.y / size.height)
             }
             .drawBehind {
-                val tp = tip(); val tipX = tp.x; val tipY = tp.y; val labelCy = labelCy()
+                val tp = tip(); val tipX = tp.x; val tipY = tp.y; val labelCy = labelCy(); val end = aim()
                 if (callout) {
                     // trait de légende : il part de sous l'étiquette et finit sur une pastille posée sur le lieu
                     val from = Offset(edgeX + side * 12f * density, labelCy)
-                    val to = Offset(tipX, tipY)
+                    val to = end
                     val sh = Offset(0f, 1.5f * density)
                     drawLine(Color(0x38000000), from + sh, to + sh, 4.2f * density * scale, cap = StrokeCap.Round)
                     drawLine(fill, from, to, 2.4f * density * scale, cap = StrokeCap.Round)
@@ -1175,17 +1255,17 @@ private fun IslandPill(
                     val l = lift()
                     if (l > 0.5f * density) {
                         val sh = Offset(0f, 1.2f * density)
-                        drawLine(Color(0x33000000), Offset(tipX, tipY - l) + sh, Offset(tipX, tipY) + sh, 3.4f * density * scale, cap = StrokeCap.Round)
-                        drawLine(fill, Offset(tipX, tipY - l), Offset(tipX, tipY), 2.2f * density * scale, cap = StrokeCap.Round)
+                        drawLine(Color(0x33000000), Offset(tipX, tipY - l) + sh, end + sh, 3.4f * density * scale, cap = StrokeCap.Round)
+                        drawLine(fill, Offset(tipX, tipY - l), end, 2.2f * density * scale, cap = StrokeCap.Round)
                         val k = (l / (6f * density)).coerceIn(0f, 1f)
-                        drawCircle(Color(0x33000000), 4.6f * density * scale * k, Offset(tipX, tipY) + sh)
-                        drawCircle(fill, 4f * density * scale * k, Offset(tipX, tipY))
-                        drawCircle(ink, 1.8f * density * scale * k, Offset(tipX, tipY))
+                        drawCircle(Color(0x33000000), 4.6f * density * scale * k, end + sh)
+                        drawCircle(fill, 4f * density * scale * k, end)
+                        drawCircle(ink, 1.8f * density * scale * k, end)
                     }
                     pointer.reset()
                     pointer.moveTo(tipX - ptrW / 2f, tipY - l - ptrH - 1.5f * density)
                     pointer.lineTo(tipX + ptrW / 2f, tipY - l - ptrH - 1.5f * density)
-                    pointer.lineTo(tipX, tipY - l)
+                    if (l > 0.5f * density) pointer.lineTo(tipX, tipY - l) else pointer.lineTo(end.x, maxOf(end.y, tipY - ptrH * 0.5f))
                     pointer.close()
                     drawPath(pointer, fill)
                 }

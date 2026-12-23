@@ -71,6 +71,9 @@ import com.goodbrainrot.app.Settings
 import com.goodbrainrot.app.audio.SoundEngine
 import com.goodbrainrot.app.data.Profiles
 import com.goodbrainrot.app.data.Rewards
+import com.goodbrainrot.app.ui.fx.Party
+import com.goodbrainrot.app.ui.fx.partyKeep
+import com.goodbrainrot.app.ui.fx.partyStage
 import com.goodbrainrot.app.ui.mascot.CheerMascot
 import com.goodbrainrot.app.ui.mascot.Mascot
 import com.goodbrainrot.app.ui.mascot.MascotLines
@@ -722,9 +725,12 @@ private fun LessonEndOverlay(
 ) {
     val title = stringResource(song.titleRes)
     val goal = remember { Settings.coins.intValue.let { now -> Rewards.justWithinReach(shopGoals(), now - earned, now) } }
+    val party = remember { RewardParty(earned, goal, if (newSong) listOf(songSticker(song)) else emptyList(), Party.BIG) }
+    RunRewardParty(party, 450L)
+    // le coffre s'ouvre à la place des étoiles et du titre, qui bondissent quand il s'en va
     val scale = remember { Animatable(0f) }
-    LaunchedEffect(Unit) {
-        scale.animateTo(1f, spring(dampingRatio = Spring.DampingRatioMediumBouncy, stiffness = Spring.StiffnessLow))
+    LaunchedEffect(party.done) {
+        if (party.done) scale.animateTo(1f, spring(dampingRatio = Spring.DampingRatioMediumBouncy, stiffness = Spring.StiffnessMediumLow))
     }
     BoxWithConstraints(
         modifier = Modifier
@@ -743,6 +749,7 @@ private fun LessonEndOverlay(
                 .background(Brush.verticalGradient(listOf(Color(0xFF453A6E), Color(0xFF2B2348))))
                 .padding(horizontal = 18.dp, vertical = if (small) 10.dp else 18.dp)
         ) {
+            Column(Modifier.fillMaxWidth().partyStage(), horizontalAlignment = Alignment.CenterHorizontally) {
             Row(
                 horizontalArrangement = Arrangement.spacedBy(6.dp),
                 verticalAlignment = Alignment.Bottom,
@@ -764,6 +771,7 @@ private fun LessonEndOverlay(
                 modifier = Modifier
                     .padding(top = if (small) 6.dp else 18.dp)
                     .fillMaxWidth()
+                    .graphicsLayer { val k = 0.7f + 0.3f * scale.value; scaleX = k; scaleY = k; alpha = scale.value.coerceIn(0f, 1f) }
                     .clip(RoundedCornerShape(22.dp))
                     .background(Color.White)
                     .padding(horizontal = 18.dp, vertical = if (small) 5.dp else 12.dp)
@@ -778,8 +786,9 @@ private fun LessonEndOverlay(
                     modifier = Modifier.padding(top = 4.dp)
                 )
             }
+            }
             RewardStrip(
-                earned, goal, if (newSong) listOf(songSticker(song)) else emptyList(), startAt = 900L,
+                party,
                 modifier = Modifier.padding(top = if (small) 7.dp else 16.dp).fillMaxWidth(), height = if (small) 52.dp else 64.dp,
                 onGoal = { onOpenReward(it.route) }, onAlbum = { onOpenReward(Routes.album(albumPageOf(inst))) }
             )
@@ -787,6 +796,7 @@ private fun LessonEndOverlay(
                 modifier = Modifier
                     .padding(top = if (small) 7.dp else 16.dp)
                     .fillMaxWidth()
+                    .partyKeep()
                     .height(if (small) 48.dp else 64.dp)
                     .clip(RoundedCornerShape(32.dp))
                     .background(LearnDoneGreen)
