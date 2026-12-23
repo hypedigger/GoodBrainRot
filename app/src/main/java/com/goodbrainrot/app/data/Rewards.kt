@@ -67,6 +67,12 @@ object Rewards {
     fun jellyCalm(score: Int): Int = (score / 250).coerceIn(0, 50)
 
     /**
+     * Une tour renversée au lance-pierre avec [stars] étoiles (1 à 3) ; chaque étoile gagnée pour la première fois compte
+     * en plus ([before] : les étoiles déjà obtenues sur cette tour). Trois étoiles d'un coup : autant qu'une course.
+     */
+    fun tower(stars: Int, before: Int): Int = 10 + 12 * stars + 25 * (stars - before).coerceAtLeast(0)
+
+    /**
      * Première ouverture de la bourse commune : les pièces de Vroum et celles du jardin s'additionnent. Un enfant qui
      * n'avait jamais ouvert Vroum reçoit le cadeau du garage (plus 20 pièces par étoile de circuit).
      */

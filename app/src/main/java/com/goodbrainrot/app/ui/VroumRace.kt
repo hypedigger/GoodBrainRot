@@ -81,25 +81,9 @@ internal fun PlaceBadge(g: VroumGame, frame: Int, modifier: Modifier = Modifier)
     Row(modifier.graphicsLayer { val k = 1f + 0.42f * pop; scaleX = k; scaleY = k; transformOrigin = TransformOrigin(0f, 0f) }
         .clip(RoundedCornerShape(16.dp)).background(lerp(Color(0x88000000), tint, (pop * 0.9f).coerceIn(0f, 1f)))
         .border(2.dp, base.copy(alpha = 0.75f), RoundedCornerShape(16.dp)).padding(start = 12.dp, end = 12.dp),
-        verticalAlignment = Alignment.Bottom) {
+        verticalAlignment = Alignment.CenterVertically) {
         Text(num, color = base, fontWeight = FontWeight.Black, fontStyle = FontStyle.Italic, fontSize = 34.sp, lineHeight = 40.sp, maxLines = 1, style = TextStyle(fontFamily = VROUM_FONT, shadow = sh))
-        Text(suf, color = base, fontWeight = FontWeight.Black, fontStyle = FontStyle.Italic, fontSize = 17.sp, maxLines = 1, modifier = Modifier.padding(bottom = 7.dp), style = TextStyle(fontFamily = VROUM_FONT, shadow = sh))
-        Text("  / ${g.fieldSize}", color = Color.White.copy(alpha = 0.75f), fontWeight = FontWeight.ExtraBold, fontSize = 15.sp, maxLines = 1, modifier = Modifier.padding(bottom = 8.dp), style = TextStyle(fontFamily = VROUM_FONT))
-    }
-}
-
-/** Petits repères des concurrents sur la frise d'arrivée (un point par bolide, le meneur en doré). */
-@Composable
-internal fun RacerDots(g: VroumGame, frame: Int) {
-    @Suppress("UNUSED_EXPRESSION") frame
-    // contre-la-montre : les trois allures bronze / argent / or avancent sur la frise
-    if (g.trial) { val mt = g.medalTimes
-        for (i in 0..2) Box(Modifier.fillMaxWidth((g.raceT / mt[i]).coerceIn(0.02f, 1f)).fillMaxHeight()) {
-            Box(Modifier.align(Alignment.CenterEnd).size(9.dp).clip(RoundedCornerShape(5.dp)).background(MEDAL_COLORS[i])) } }
-    for (r in g.racers) {
-        val f = (r.d / VroumGame.LEVEL_LEN).coerceIn(0.02f, 1f)
-        Box(Modifier.fillMaxWidth(f).fillMaxHeight()) {
-            Box(Modifier.align(Alignment.CenterEnd).size(7.dp).clip(RoundedCornerShape(4.dp)).background(if (r.d > g.dist) Color(0xFFFF8A4C) else Color.White.copy(alpha = 0.75f)))
-        }
+        Text(suf, color = base, fontWeight = FontWeight.Black, fontStyle = FontStyle.Italic, fontSize = 17.sp, maxLines = 1, modifier = Modifier.padding(top = 9.dp), style = TextStyle(fontFamily = VROUM_FONT, shadow = sh))
+        Text("  / ${g.fieldSize}", color = Color.White.copy(alpha = 0.75f), fontWeight = FontWeight.ExtraBold, fontSize = 15.sp, maxLines = 1, modifier = Modifier.padding(top = 9.dp), style = TextStyle(fontFamily = VROUM_FONT))
     }
 }
