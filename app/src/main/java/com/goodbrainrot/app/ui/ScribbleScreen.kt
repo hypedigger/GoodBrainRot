@@ -13,7 +13,9 @@ import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.systemGestureExclusion
@@ -170,7 +172,7 @@ private object Scribble {
 
     fun start(id: PointerId, x: Float, y: Float, unit: Float): Int {
         val k = next++ % SCRIBBLE_COLORS.size
-        live[id] = ScribbleStroke(SCRIBBLE_COLORS[k], unit * (15f + 5f * Random.nextFloat()), gestures++, x, y)
+        live[id] = ScribbleStroke(SCRIBBLE_COLORS[k], unit * (20f + 7f * Random.nextFloat()), gestures++, x, y)
         frame++
         return k
     }
@@ -257,12 +259,11 @@ fun ScribbleScreen(onBack: () -> Unit) {
     }
     Box(Modifier.bleed().fillMaxSize()) {
         ScribbleSheet { view.display?.rotation ?: 0 }
-        Box(Modifier.fillMaxSize().unbleed()) {
+        Row(Modifier.fillMaxWidth().unbleed().padding(4.dp), verticalAlignment = Alignment.CenterVertically) {
             BackButton(onBack = onBack)
-            Row(Modifier.align(Alignment.TopEnd).padding(6.dp)) {
-                TurnKey(true, Scribble.canUndo) { SoundEngine.playUndo(); Scribble.undo() }
-                TurnKey(false, Scribble.canRedo) { MenuSfx.tap("create"); Scribble.redo() }
-            }
+            Spacer(Modifier.weight(1f))
+            TurnKey(true, Scribble.canUndo) { SoundEngine.playUndo(); Scribble.undo() }
+            TurnKey(false, Scribble.canRedo) { MenuSfx.tap("create"); Scribble.redo() }
         }
     }
 }

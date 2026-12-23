@@ -238,7 +238,8 @@ internal class EastModel private constructor(val mask: Int) {
         for (i in 0 until rows) for (j in 0 until cols) {
             val a = (j % nc).toFloat() / nc * TAU; val r0 = EastWorld.outline(a); val w = EastWorld.sandWidth(a)
             val e = when (kinds[i]) { 0 -> -0.32f - (r0 - 0.32f) * (1f - vals[i]); 1 -> vals[i]; 2 -> vals[i] * w; else -> w + vals[i] }
-            val x = cos(a) * (r0 + e); val z = sin(a) * (r0 + e)
+            // (jamais tout à fait au centre : des triangles sans surface y seraient retournés, et on verrait le dessous de l'île)
+            val rad = (r0 + e).coerceAtLeast(0.002f); val x = cos(a) * rad; val z = sin(a) * rad
             var h = IslandWorld.edgeHeight(e, w); if (e < -IslandWorld.EDGE && frost) h += EastWorld.hill(x, z)
             val q = i * cols + j; p[q * 3] = x; p[q * 3 + 1] = h; p[q * 3 + 2] = z; ref[q * 3 + 1] = 1f
             val o = q * 7; at[o + 3] = 1f
