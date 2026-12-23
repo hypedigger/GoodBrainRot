@@ -43,6 +43,7 @@ object AgeRules {
      * [hidden] : activités masquées (routes, ou [HARD_SONGS]), qu'un parent peut réafficher.
      * [vroumDifficulty] : 0 facile, 1 moyen, 2 difficile. [arcadeSeconds] : durée d'une partie (Bulles, Pluie d'étoiles).
      * [matters] : richesse de la boîte à matières (1 : six matières douces, 2 : dix, 3 : toutes, voir ui.matter.Matter).
+     * [jump] : Saut vers les étoiles, voir [Jump].
      * [stars] : part de bonnes réponses du premier coup pour deux, puis trois étoiles (voir [QuizRules.starTargets]).
      */
     class Rules(
@@ -54,7 +55,19 @@ object AgeRules {
         val arcadeSeconds: Int,
         val stars: Pair<Float, Float> = 0.5f to 0.8f,
         val jelly: Jelly = Jelly(kinds = 0, maxKinds = 5, goal = 1f, hint = 5f, luck = 0.18f),
-        val matters: Int = 3
+        val matters: Int = 3,
+        val jump: Jump = Jump()
+    )
+
+    /**
+     * Saut vers les étoiles. [saves] : rattrapages par la montgolfière avant la fin (-1 : toujours). [goal] : nuage où
+     * l'ascension s'achève sur la lune (0 : sans fin). [magnet] : aide à viser le nuage suivant (0 à 1). [half] :
+     * demi-largeur où l'on se pose. [forks] : deux nuages côte à côte, un seul porte le bon nombre. [tricks] : nuages
+     * qui voyagent ou qui fondent. [counts] : de combien en combien on compte, une ascension après l'autre.
+     */
+    class Jump(
+        val saves: Int = 3, val goal: Int = 0, val magnet: Float = 0.5f, val half: Float = 1.15f, val gap: Float = 2.2f,
+        val forks: Boolean = true, val tricks: Boolean = false, val counts: List<Int> = listOf(1)
     )
 
     private const val MAX = Int.MAX_VALUE
@@ -91,7 +104,8 @@ object AgeRules {
             arcadeSeconds = 60,                      // deux fois plus long : les étoiles accélèrent deux fois moins vite
             stars = 0.5f to 0.7f,                    // plus doux : trois étoiles dès 7 sur 10
             jelly = Jelly(kinds = -1, maxKinds = 4, goal = 0.6f, hint = 3f, luck = 0.25f),
-            matters = 1                              // sable, eau, graines, neige, cuillère : ni feu ni lave
+            matters = 1,                              // sable, eau, graines, neige, cuillère : ni feu ni lave
+            jump = Jump(saves = -1, goal = 20, magnet = 1f, half = 1.35f, gap = 2.0f, forks = false)
         ),
         AgeBand.AGE_5_6 to Rules(
             answers = LEGACY.answers,
@@ -110,7 +124,8 @@ object AgeRules {
             vroumDifficulty = 1,
             arcadeSeconds = 30,
             stars = 0.6f to 0.9f,
-            jelly = Jelly(kinds = 1, maxKinds = 6, goal = 1.3f, hint = 8f, luck = 0.16f)
+            jelly = Jelly(kinds = 1, maxKinds = 6, goal = 1.3f, hint = 8f, luck = 0.16f),
+            jump = Jump(saves = 2, magnet = 0.2f, half = 1.05f, gap = 2.4f, tricks = true, counts = listOf(1, 2, 5, 10))
         )
     )
 
