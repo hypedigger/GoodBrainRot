@@ -100,7 +100,7 @@ internal fun DrawScope.clock(hourAngle: Float, minuteAngle: Float, c: Offset, r:
         drawCircle(ClockInk, width * 0.98f + r * 0.0175f, c + d * len); drawCircle(color, width * 0.98f, c + d * len)
     }
     // elles s'arrêtent avant les nombres : tous restent lisibles
-    hand(minuteAngle, r * 0.42f, r * 0.055f, MinuteBlue); hand(hourAngle, r * 0.25f, r * 0.085f, HourRed)
+    hand(minuteAngle, r * 0.405f, r * 0.055f, MinuteBlue); hand(hourAngle, r * 0.23f, r * 0.085f, HourRed)
     drawCircle(ClockInk, r * 0.085f, c); drawCircle(Color(0xFFFFD24D), r * 0.055f, c)
 }
 
@@ -114,7 +114,7 @@ internal fun DrawScope.thinNumbers(text: String, area: Rect, color: Color, weigh
 
 /** [onDrag] : l'horloge se règle au doigt ; chaque aiguille se prend séparément. Les aiguilles glissent vers leur place. */
 @Composable
-internal fun ClockView(time: MathRules.Time, name: String, modifier: Modifier, onDrag: ((minuteHand: Boolean, angle: Float) -> Unit)? = null) {
+internal fun ClockView(time: MathRules.Time, name: String, modifier: Modifier, hint: MathRules.Time? = null, onDrag: ((minuteHand: Boolean, angle: Float) -> Unit)? = null) {
     val now by rememberUpdatedState(time); val drag by rememberUpdatedState(onDrag)
     // au plus court, sans repasser par tout le cadran
     fun near(from: Float, to: Float): Float { val d = ((to - from) % 360f + 540f) % 360f - 180f; return from + d }
@@ -138,7 +138,14 @@ internal fun ClockView(time: MathRules.Time, name: String, modifier: Modifier, o
                 }
             }
         })
-    ) { clock(hour.value, minute.value, center, size.minDimension * 0.485f) }
+    ) {
+        val r = size.minDimension * 0.485f
+        clock(hour.value, minute.value, center, r)
+        if (hint != null) for ((angle, tint) in listOf(hint.hourAngle to HourRed, hint.minuteAngle to MinuteBlue)) {
+            val a = angle * PI.toFloat() / 180f; val o = Offset(center.x + sin(a) * r * 0.612f, center.y - cos(a) * r * 0.612f)
+            drawCircle(tint, r * 0.15f, o, 0.22f); drawCircle(tint, r * 0.15f, o, 0.9f, Stroke(r * 0.022f))
+        }
+    }
 }
 
 // ---------------------------------------------------------------------------

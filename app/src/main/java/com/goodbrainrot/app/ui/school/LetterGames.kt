@@ -120,7 +120,7 @@ internal fun FirstSoundScreen(onBack: () -> Unit, onOpenReward: (String) -> Unit
     val letters = remember { heardLetters(context) }
     val n = if (Profiles.current().age == AgeBand.AGE_7_PLUS) 6 else 4
     val s = rememberSeries(QUESTIONS, "first_sound", n)
-    val used = remember(s.answers.isEmpty()) { ArrayList<String>() }
+    val used = remember(s.serial) { ArrayList<String>() }
     val round = remember(s.round) {
         val letter = pick(letters, used, "first_sound") { "s$it" }.also { used.add("s$it") }
         val others = letters.shuffled().fold(emptyList<String>()) { got, l -> if (got.size < n - 1 && l != letter && !LetterWords.sameSound(lang, l, letter)) got + l else got }
@@ -163,7 +163,7 @@ internal fun FirstWordsScreen(onBack: () -> Unit, onOpenReward: (String) -> Unit
     val words = remember { LetterWords.toSpell(context, lang) }
     val big = Profiles.current().age == AgeBand.AGE_7_PLUS
     val s = rememberSeries(QUESTIONS, "words", 4)
-    val used = remember(s.answers.isEmpty()) { ArrayList<String>() }
+    val used = remember(s.serial) { ArrayList<String>() }
     val round = remember(s.round) {
         // on commence par les mots courts ; la suite s'ouvre à mesure que l'enfant en sait
         val open = (if (big) 14 else 8) + Spelled.all().count { d -> words.any { it.id == d } }

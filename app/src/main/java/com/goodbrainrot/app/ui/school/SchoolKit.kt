@@ -270,7 +270,7 @@ internal fun SeriesScreen(
         }
         var scoreAt by remember { mutableStateOf(Offset.Zero) }
         BoxWithConstraints(Modifier.fillMaxSize()) {
-            val land = maxWidth > maxHeight; val sideWidth = (maxWidth * side).coerceAtLeast(196.dp)
+            val land = maxWidth > maxHeight; val sideWidth = (maxWidth * side).coerceAtLeast(236.dp)
             val unit = (72.dp * (minOf(maxWidth, maxHeight) / 400.dp)).coerceIn(58.dp, 112.dp)
             val trail = List(s.total) { i -> s.answers.getOrNull(i)?.let { if (it.firstTry) TRAIL_FIRST else TRAIL_LATER } ?: TRAIL_TODO }
             val pill: @Composable () -> Unit = {
