@@ -39,6 +39,16 @@ class RewardsTest {
     }
 
     @Test
+    fun a_tower_pays_its_new_stars_once() {
+        // trois étoiles d'un coup, puis la même tour refaite : on gagne toujours, mais moins
+        assertEquals(121, Rewards.tower(3, 0))
+        assertEquals(46, Rewards.tower(3, 3))
+        assertEquals(22, Rewards.tower(1, 3))
+        // les étoiles gagnées en plusieurs fois rapportent autant, plus les parties jouées
+        assertTrue(Rewards.tower(1, 0) + Rewards.tower(3, 1) > Rewards.tower(3, 0))
+    }
+
+    @Test
     fun trying_always_pays_and_first_try_pays_more() {
         for (b in bands) {
             assertTrue(Rewards.answer(b, firstTry = false, newItem = false) > 0)

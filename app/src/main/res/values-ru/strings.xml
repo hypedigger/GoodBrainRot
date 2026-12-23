@@ -649,4 +649,34 @@
     <string name="bubbles_duo_flat">Положите экран между вами: у каждого своя сторона</string>
     <string name="bubbles_duo_side">Рядом: у каждого половина экрана</string>
     <string name="bubbles_duo_together">Вместе!</string>
+    <!-- Fruit slingshot -->
+    <string name="activity_sling">Бум-арбуз</string>
+    <string name="sling_world_0">Луг</string>
+    <string name="sling_world_1">Пляж</string>
+    <string name="sling_world_2">Снег</string>
+    <string name="sling_world_3">Облака</string>
+    <string name="sling_fruit_0">Арбуз</string>
+    <string name="sling_fruit_1">Дыня</string>
+    <string name="sling_fruit_2">Виноград</string>
+    <string name="sling_fruit_3">Ананас</string>
+    <string name="sling_fruit_4">Кокос</string>
+    <string name="sling_fruit_5">Банан</string>
+    <string name="sling_power_0">Арбуз всё сокрушает!</string>
+    <string name="sling_power_1">Дыня взрывается!</string>
+    <string name="sling_power_2">Виноград разлетается!</string>
+    <string name="sling_power_3">Ананас пробивает насквозь!</string>
+    <string name="sling_power_4">Кокос прыгает и прыгает!</string>
+    <string name="sling_power_5">Банан возвращается сзади!</string>
+    <string name="sling_hint">Тяни, целься, отпускай!</string>
+    <string name="sling_blocks">Кубиков на земле: %1$d из %2$d</string>
+    <string name="sling_best">Лучший бросок: %1$d куб.</string>
+    <string name="sling_record">Новый рекорд!</string>
+    <string name="sling_next">Следующая башня</string>
+    <string name="sling_stars">Звёзды</string>
+    <string name="sling_best_label">Лучший бросок</string>
+    <string name="sling_number">Цифра %1$s</string>
+    <string name="sling_letter">Буква %1$s</string>
+    <string name="sling_letters">АВСЕ</string>
+    <string name="sling_tower">Башня: %1$d куб.</string>
+    <string name="sling_no_3d">3D-игра не запускается на этом телефоне.</string>
 </resources>
