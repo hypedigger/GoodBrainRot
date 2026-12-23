@@ -639,4 +639,14 @@
     <string name="learn_level_easy">Easy</string>
     <string name="learn_level_medium">Medium</string>
     <string name="learn_level_hard">Hard</string>
+    <string name="bubbles_world_each">One world per level</string>
+    <string name="bubbles_world_lagoon">Lagoon</string>
+    <string name="bubbles_world_sunset">Evening sky</string>
+    <string name="bubbles_world_polar">Polar night</string>
+    <string name="bubbles_world_candy">Candy sky</string>
+    <string name="bubbles_world_space">Space</string>
+    <string name="bubbles_world_stickers">or %1$d / %2$d stickers</string>
+    <string name="bubbles_duo_flat">Lay the screen flat between you: one side each</string>
+    <string name="bubbles_duo_side">Side by side: half the screen each</string>
+    <string name="bubbles_duo_together">Together!</string>
 </resources>

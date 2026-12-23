@@ -631,4 +631,14 @@
     <string name="learn_level_easy">Facile</string>
     <string name="learn_level_medium">Medio</string>
     <string name="learn_level_hard">Difficile</string>
+    <string name="bubbles_world_each">Un mondo per livello</string>
+    <string name="bubbles_world_lagoon">Laguna</string>
+    <string name="bubbles_world_sunset">Cielo della sera</string>
+    <string name="bubbles_world_polar">Notte polare</string>
+    <string name="bubbles_world_candy">Cielo di caramelle</string>
+    <string name="bubbles_world_space">Spazio</string>
+    <string name="bubbles_world_stickers">o %1$d / %2$d figurine</string>
+    <string name="bubbles_duo_flat">Appoggiate lo schermo tra voi: un lato per uno</string>
+    <string name="bubbles_duo_side">Fianco a fianco: mezzo schermo per uno</string>
+    <string name="bubbles_duo_together">Insieme!</string>
 </resources>

@@ -510,7 +510,7 @@ private fun GlossButton(
 }
 
 /** Flèche « encore un tour » : un arc ouvert en haut à droite, terminé par une pointe. */
-private fun DrawScope.replayIcon(color: Color) {
+internal fun DrawScope.replayIcon(color: Color) {
     val r = size.minDimension / 2f; val sw = r * 0.30f
     val ra = r - sw * 0.9f
     drawArc(color, 20f, 290f, false, Offset(r - ra, r - ra), Size(2f * ra, 2f * ra), style = Stroke(sw, cap = StrokeCap.Round))

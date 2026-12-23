@@ -5,6 +5,7 @@ import com.goodbrainrot.app.ui.VPAINTS
 import com.goodbrainrot.app.ui.VROUM_VEHICLE_PRICE
 import com.goodbrainrot.app.ui.VTRAILS
 import com.goodbrainrot.app.ui.XYLOPHONE_SONGS
+import com.goodbrainrot.app.ui.bubbles.BUBBLE_WORLDS
 import com.goodbrainrot.app.ui.garden.TOOLS
 import com.goodbrainrot.app.ui.vroumRaceCoins
 import org.junit.Assert.assertEquals
@@ -62,7 +63,8 @@ class RewardsTest {
     fun every_price_is_within_reach() {
         val round = usualRound(AgeBand.AGE_5_6)
         val prices = VROUM_VEHICLE_PRICE.map { "bolide ${it.key}" to it.value } + VPAINTS.map { "peinture ${it.key}" to it.price } +
-            VTRAILS.map { "traînée ${it.key}" to it.price } + TOOLS.map { "outil ${it.id}" to it.cost }
+            VTRAILS.map { "traînée ${it.key}" to it.price } + TOOLS.map { "outil ${it.id}" to it.cost } +
+            BUBBLE_WORLDS.map { "bulles ${it.key}" to it.price }
         val paid = prices.filter { it.second > 0 }.sortedBy { it.second }
         java.io.File("build/rewards.txt").writeText(
             "série de dix questions : " + bands.joinToString { "$it ${usualRound(it)}" } + "\n" +
