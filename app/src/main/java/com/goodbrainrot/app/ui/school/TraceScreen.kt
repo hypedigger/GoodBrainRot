@@ -46,6 +46,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
@@ -192,7 +193,8 @@ private fun Cell(g: String, index: Int, done: Boolean, modifier: Modifier, onCli
             .clickable(interaction, null, role = Role.Button, onClick = onClick).semantics { contentDescription = g }
             .quizPaper(index * 5 + 2, 15.dp, lift = 3.dp).padding(4.dp).clip(RoundedCornerShape(11.dp)).background(if (done) ChoiceTints[index % ChoiceTints.size] else Color.Transparent)
     ) {
-        Canvas(Modifier.fillMaxSize()) {
+        // gardée comme une image : vingt-six lettres ne se redessinent pas pendant que le décor bouge
+        Canvas(Modifier.fillMaxSize().graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }) {
             flatGlyph(glyph, Rect(Offset.Zero, size), done, margin = 14f)
             if (done) quizStar(Offset(size.width * 0.87f, size.height * 0.13f), size.minDimension * 0.12f, true)
         }
