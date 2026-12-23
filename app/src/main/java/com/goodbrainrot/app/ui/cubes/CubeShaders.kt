@@ -64,7 +64,7 @@ vec4 finish(vec3 c, vec3 p) {
   float d = length(p - uEye); float fog = 1.0 - exp(-max(d - uFog.w * 0.4, 0.0) / uFog.w); c = mix(c, uFog.rgb, fog * 0.8);
   // (sous l'île, tout se perd dans la brume)
   c = mix(c, uFog.rgb, smoothstep(-4.0, -15.0, p.y) * 0.85);
-  c *= uExpo; c = c * (1.0 + c * 0.11) / (1.0 + c * 0.62); float g = dot(c, vec3(0.3, 0.55, 0.15)); c = max(mix(vec3(g), c, 1.18), 0.0);
+  c *= uExpo; c = c * (1.0 + c * 0.11) / (1.0 + c * 0.62); float g = dot(c, vec3(0.3, 0.55, 0.15)); c = max(mix(vec3(g), c, 1.08), 0.0);
   float far = smoothstep(uFocus.x, uFocus.y, d) * uFocus.z; float near = max(uFocus.w - d, 0.0) / max(uFocus.w, 1e-3) * 0.9;
   return vec4(sqrt(c), 1.0 - clamp(max(far, near), 0.0, 1.0));
 }
@@ -73,7 +73,7 @@ vec4 finish(vec3 c, vec3 p) {
     private const val SIEVE = """
 uniform vec4 uWho;
 void sieve(vec3 p) {
-  if (uWho.w <= 0.0) return;
+  if (uWho.w <= 0.0 || p.y < uWho.y - 0.45) return;
   vec3 ax = uWho.xyz - uEye; float al = length(ax); ax /= al; vec3 e = p - uEye; float t = dot(e, ax);
   if (t < al - 0.45) {
     float r = length(e - ax * t); float w = uWho.w * mix(0.5, 1.0, t / al); float hide = 1.0 - smoothstep(w * 0.55, w, r);

@@ -223,7 +223,7 @@ internal class CubeStage {
     private var yaw = 0.62f; private var pitch = 0.60f; private var dist = 30f; private var distTo = 30f; private val aimAt = floatArrayOf(0f, 0.8f, 0f)
     private var camYawV = 0f; private var camPitchV = 0f; private var held = false; private val pinch = FloatArray(3); private var pinching = false
     private val tmp4 = FloatArray(4); private val out4 = FloatArray(4)
-    private fun radius() = if (world?.land == Land.PLAN) 5.4f else 8.6f
+    private fun radius() = if (world?.land == Land.PLAN) 5.4f else 9.3f
     private fun full(): Float { fov = if (w < h) 44f else 32f; val free = ((w * (1f - padRight)) / (h * (1f - padBottom))); return radius() / (tan(fov * PI_F / 360f) * (1f - padBottom) * min(free * 1.04f, 1.35f)) }
 
     /** Revient à une belle vue de toute l'île. */
@@ -261,7 +261,7 @@ internal class CubeStage {
         Matrix.setLookAtM(view, 0, eye[0], eye[1], eye[2], x, y, z, 0f, 1f, 0f); Matrix.multiplyMM(vp, 0, proj, 0, view, 0); Matrix.invertM(inv, 0, vp, 0)
     }
     /** La vue des petites photos ; [again] remet ensuite la caméra de l'enfant. */
-    fun photoCam(aspect: Float) { val f = 30f; val fit = 7.6f / tan(f * PI_F / 360f) / min(1f, aspect); aimCam(0.55f, 0.50f, fit, 0f, 0.9f, 0f, f, aspect, 0f, 0f) }
+    fun photoCam(aspect: Float) { val f = 30f; val fit = 8.4f / tan(f * PI_F / 360f) / min(1f, aspect); aimCam(0.55f, 0.50f, fit, 0f, 0.1f, 0f, f, aspect, 0f, 0f) }
     val sightDist get() = sqrt((look[0] - eye[0]) * (look[0] - eye[0]) + (look[1] - eye[1]) * (look[1] - eye[1]) + (look[2] - eye[2]) * (look[2] - eye[2]))
 
     private fun ray(x: Float, y: Float) {
@@ -309,7 +309,13 @@ internal class CubeStage {
     val pets = ArrayList<Pet>()
     private fun herd(cw: CubeWorld) {
         pets.clear(); val list = CubeModels.HERDS.getValue(cw.land); val f = cw.flow(CubeWorld.Water())
-        for ((n, e) in list.withIndex()) { val a = n * 2.4f + 2.2f; val r = if (cw.land == Land.PLAN) 4.2f else 5.8f; val c = cw.near((10 + cos(a) * r).toInt(), (10 + sin(a) * r).toInt()); if (c >= 0 && f.depth[c] <= 0f) pets.add(Pet(c, PETS.indexOf(e.first), e.second).also { it.yaw = a }) }
+        for ((n, e) in list.withIndex()) { val a = n * 2.4f + 2.2f; val r = if (cw.land == Land.PLAN) 4.2f else 5.8f; val c = meadow(cw, f, (10 + cos(a) * r).toInt(), (10 + sin(a) * r).toInt()); if (c >= 0) pets.add(Pet(c, PETS.indexOf(e.first), e.second).also { it.yaw = a }) }
+    }
+    /** Un coin de sol libre, au ras de l'île, le plus près possible. */
+    private fun meadow(cw: CubeWorld, f: CubeWorld.Water, x: Int, z: Int): Int {
+        val y = CubeWorld.GROUND + 1; var best = -1; var bd = 1e9f
+        for (b in 0 until CubeWorld.N) for (a in 0 until CubeWorld.N) { val i = CubeWorld.ix(a, y, b); if (!cw.stand(a, y, b) || cw.at(i) != Cube.AIR || f.depth[i] > 0f || pets.any { it.cell == i }) continue; val d2 = ((a - x) * (a - x) + (b - z) * (b - z)).toFloat(); if (d2 < bd) { bd = d2; best = i } }
+        return best
     }
     private fun petAt(limit: Float): Pet? {
         var best: Pet? = null; var bt = limit
@@ -329,7 +335,7 @@ internal class CubeStage {
 
     fun walk() {
         val cw = world ?: return; mark = -1; val c = cw.near(10, 15); if (c < 0) return
-        hero = Hero(c).also { it.yaw = yaw; it.wob = -0.3f }; mode = Mode.WALK; goalCell = -1; goal[3] = 0f; distTo = if (w < h) 10.5f else 9.5f; pitch = pitch.coerceIn(0.3f, 0.9f); fx.grow(cx(c), cy(c), cz(c), 0.25f); say(CubeEvent.WALK, 1)
+        hero = Hero(c).also { it.yaw = yaw; it.wob = -0.3f }; mode = Mode.WALK; goalCell = -1; goal[3] = 0f; distTo = if (w < h) 10f else 8.4f; pitch = pitch.coerceIn(0.3f, 0.9f); fx.grow(cx(c), cy(c), cz(c), 0.25f); say(CubeEvent.WALK, 1)
     }
     fun build() { if (hero == null) return; hero = null; mode = Mode.BUILD; doorTo.fill(false); goal[3] = 0f; fingerX = -1f; home(false); say(CubeEvent.WALK, 0) }
     /** Le doigt montre où aller. */

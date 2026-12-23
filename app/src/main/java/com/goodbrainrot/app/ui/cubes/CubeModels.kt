@@ -69,7 +69,7 @@ internal object CubeModels {
     /** Une barre, du poteau (origine) au bord de la case, vers +x. */
     val RAIL = kind("rail") { c(0xE0A263).mat(0.6f, 0.45f); for (y in floatArrayOf(0.22f, 0.46f)) rod(0f, y, 0f, 0.5f, y, 0f, 0.048f, seg = 9) }
 
-    val CLOUD = kind("cloud", intArrayOf(0xFFFFFF)) { ct().mat(0.15f, 0.05f); ball(0f, 0.6f, 0f, 1.25f, 1.05f, 1.0f, 14, 22); ball(1.2f, 0.35f, 0.1f, 0.85f, 0.70f, 0.75f, 12, 18); ball(-1.2f, 0.42f, 0f, 0.95f, 0.78f, 0.8f, 12, 18); ball(2.0f, 0.12f, 0f, 0.5f, 0.4f, 0.5f, 10, 14); ball(-2.05f, 0.15f, 0.1f, 0.55f, 0.42f, 0.5f, 10, 14); ball(0.5f, 1.25f, -0.1f, 0.8f, 0.7f, 0.7f, 12, 18) }
+    val CLOUD = kind("cloud", intArrayOf(0xFFFFFF)) { ct().mat(0.15f, 0.05f).lit(0.16f); ball(0f, 0.6f, 0f, 1.25f, 1.05f, 1.0f, 14, 22); ball(1.2f, 0.35f, 0.1f, 0.85f, 0.70f, 0.75f, 12, 18); ball(-1.2f, 0.42f, 0f, 0.95f, 0.78f, 0.8f, 12, 18); ball(2.0f, 0.12f, 0f, 0.5f, 0.4f, 0.5f, 10, 14); ball(-2.05f, 0.15f, 0.1f, 0.55f, 0.42f, 0.5f, 10, 14); ball(0.5f, 1.25f, -0.1f, 0.8f, 0.7f, 0.7f, 12, 18) }
     /** Une petite île au loin. */
     val ISLET = kind("islet") { c(0xB67A50).mat(0.4f, 0.25f); pot(0f, -2.4f, 0.4f, -2.2f, 1.1f, -1.2f, 1.9f, -0.4f, 2.05f, -0.05f, seg = 22); c(0x86CE4E).mat(0.45f, 0.3f); pot(1.8f, -0.36f, 2.18f, -0.22f, 2.22f, -0.02f, 1.95f, 0.16f, 0f, 0.26f, seg = 26)
         for (i in 0..2) { val x = -0.9f + 0.95f * i; val z = 0.4f * (i % 2) - 0.2f; val s = 1f - 0.18f * i; c(TRUNK); log(x, 0.1f, z, 0.14f * s, 0.7f * s, seg = 9); c(if (i == 1) 0x4FB35A else 0x6CC446).mat(0.5f, 0.35f); ball(x, 1.1f * s + 0.1f, z, 0.55f * s, lat = 10, lon = 15); ball(x, 1.72f * s + 0.1f, z, 0.38f * s, lat = 9, lon = 14) } }
