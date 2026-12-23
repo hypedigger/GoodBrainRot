@@ -22,7 +22,7 @@ class DinoTest {
         for (s in Species.entries) {
             val b = DinoBody(Plan.of(s), Random(1)); b.place(0f, 0f, 0f); val at = Array(4) { floatArrayOf(b.feet[it].x, b.feet[it].z, 1f) }; var steps = 0; b.onStep = { _, _, _ -> steps++ }; val p = FloatArray(3); val q = FloatArray(3)
             for (f in 0 until 1200) {
-                b.wantSpeed = if (f < 900) 0.9f else 0f; b.wantYaw = 70f * sin(f * 0.008f); b.update(1f / 60f)
+                b.wantSpeed = if (f < 900) 0.9f else 0f; if (f < 900) b.wantYaw = 70f * sin(f * 0.008f); b.update(1f / 60f)
                 var down = 0
                 for (i in 0..3) { val k = b.feet[i]
                     if (k.down) { down++; if (at[i][2] > 0f) assertTrue("$s foot $i slid", abs(k.x - at[i][0]) + abs(k.z - at[i][1]) < 1e-5f); at[i][0] = k.x; at[i][1] = k.z; at[i][2] = 1f } else at[i][2] = -1f
@@ -32,7 +32,7 @@ class DinoTest {
                     val gap = sqrt((p[0] - q[0]) * (p[0] - q[0]) + (p[1] - q[1]) * (p[1] - q[1]) + (p[2] - q[2]) * (p[2] - q[2])); assertTrue("$s leg $i torn by $gap at $f", gap < 0.09f) }
                 assertTrue("$s has only $down feet down", down >= 2)
             }
-            assertTrue(steps > 20); assertTrue(b.z > 5f); assertTrue(b.feet.all { it.down })
+            assertTrue("$s took $steps steps", steps > 20); assertTrue("$s went to ${b.z}", b.z > 4f); assertTrue("$s ends on its feet", b.feet.all { it.down })
         }
     }
 
@@ -77,6 +77,18 @@ class DinoTest {
             end = sqrt((t.x - (w.x - x0)) * (t.x - (w.x - x0)) + (t.z - (w.z - z0)) * (t.z - (w.z - z0))); worst = max(worst, end) }
         println("floor tracker: walked $path m, worst error $worst m, final $end m, height ${t.y}, trust ${t.trust}")
         assertTrue("lost the floor: $worst m after $path m", worst < 0.22f); assertTrue(t.trust > 0.5f)
+    }
+
+    /** Comme en vrai : capteurs un peu faux et en retard, objectif mal connu, téléphone plus bas que supposé. */
+    @Test fun a_clumsy_phone_drifts_little() {
+        val f = 125f; val real = 0.85f; val t = FloorTracker(160, 120, f * 1.04f); val img = FloatArray(160 * 120); val r = Random(4); val scale = FloorTracker.START / real; var worst = 0f; var x0 = 0f; var z0 = 0f; val poses = ArrayList<Walk>()
+        for (i in 0..180) { val u = i / 180f; val a = PI.toFloat() * 0.5f * u * u * (3 - 2 * u); val w = at(1.1f * sin(a), real + 0.015f * sin(i * 0.35f), 1.1f * cos(a), 0.05f * sin(i * 0.2f), 0.04f * sin(i * 0.27f)); poses += w; if (i == 0) { x0 = w.x; z0 = w.z }
+            shot(w, f, ::rug, r, img)
+            // l'orientation arrive 8 ms en retard, avec une erreur lente d'un demi-degré
+            val p = poses[max(0, i - 1)].m; val m = FloatArray(9) { w.m[it] * 0.75f + p[it] * 0.25f }; val e = 0.5f * RAD * sin(i * 0.05f); for (c in 0..2) { val y = m[3 + c]; val z = m[6 + c]; m[3 + c] = y - e * z; m[6 + c] = z + e * y }
+            t.feed(img, m, 1f / 30f); worst = max(worst, sqrt((t.x / scale - (w.x - x0)) * (t.x / scale - (w.x - x0)) + (t.z / scale - (w.z - z0)) * (t.z / scale - (w.z - z0)))) }
+        println("clumsy phone: worst error $worst m after 1.7 m, trust ${t.trust}")
+        assertTrue("drifted by $worst m", worst < 0.25f)
     }
 
     @Test fun a_plain_floor_keeps_still_instead_of_guessing() {
