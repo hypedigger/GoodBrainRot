@@ -115,6 +115,8 @@ internal fun KartRaceScreen(spr: VSprites, vehicle: Int, track: Int, diff: Int, 
     val big = with(LocalContext.current.resources.displayMetrics) { (min(widthPixels, heightPixels) / density / 420f).coerceIn(1f, 1.5f) }
     BoxWithConstraints(Modifier.fillMaxSize()) {
         val wide = maxWidth > maxHeight
+        // petit écran couché : des boutons un peu plus serrés, le kart reste dégagé
+        val big = if (wide && maxHeight < 380.dp) 0.84f else big
         AndroidView(factory = { view.also { it.onResume() } }, modifier = Modifier.bleed().fillMaxSize())
         val g = game
         if (g != null) {
@@ -126,6 +128,7 @@ internal fun KartRaceScreen(spr: VSprites, vehicle: Int, track: Int, diff: Int, 
                     detectHorizontalDragGestures(onDragStart = { acc = 0f; fired = false }) { ch, dx -> ch.consume(); acc += dx
                         // (la tape a déjà déplacé le kart du côté du doigt : un glissement dans l'autre sens l'emporte)
                         if (!fired && abs(acc) > size.width * 0.10f) { fired = true; val start = ch.position.x - acc; val d = if (acc > 0) 1 else -1; val tapped = if (start < size.width / 2f) -1 else 1; if (d != tapped) { g.moveLane(d); g.moveLane(d) } } } })
+            Canvas(Modifier.bleed().fillMaxSize()) { val n = tick.intValue; if (g.me.starT > 0f) edgeGlow(V_GOLD, 0.30f + 0.10f * sin(n * 0.12f)) }
             KartHud(spr, g, tick, wide, big)
         }
         KartLoading(!ready, track)
@@ -186,6 +189,8 @@ private fun KartHud(spr: VSprites, g: KartGame, tick: IntState, wide: Boolean, b
         // en haut, rien que la place, le tour et les pièces, sans cadre : la route d'abord
         Row(Modifier.align(Alignment.TopStart).padding(start = 78.dp, top = 10.dp), verticalAlignment = Alignment.CenterVertically) { KartPlace(g, tick) }
         Row(Modifier.align(Alignment.TopEnd).padding(end = 16.dp, top = 16.dp), horizontalArrangement = Arrangement.spacedBy(16.dp), verticalAlignment = Alignment.CenterVertically) { KartLap(g, tick); KartCoins(g, tick) }
+        // la même frise d'arrivée que les autres courses, sur les deux tours
+        Box(Modifier.fillMaxSize().padding(top = 78.dp)) { FinishRail(g.me.s, g.goal, tick.intValue, floating = wide, modifier = Modifier.align(Alignment.TopEnd).fillMaxHeight(if (wide) 0.62f else 0.56f)) { dot -> for (k in g.karts) if (!k.me) dot(k.s / g.goal, if (k.s > g.me.s) RAIL_AHEAD else Color.White, 4f) } }
         KartMessage(g, tick, wide, Modifier.align(Alignment.TopCenter).padding(top = 76.dp))
         if (!over) {
             Row(Modifier.align(if (wide) Alignment.BottomEnd else Alignment.BottomCenter).padding(bottom = 18.dp, end = if (wide) 28.dp else 0.dp), horizontalArrangement = Arrangement.spacedBy(22.dp * big), verticalAlignment = Alignment.CenterVertically) {
@@ -278,7 +283,7 @@ private fun KartLoading(show: Boolean, track: Int) {
     val t = remember { mutableFloatStateOf(0f) }
     LaunchedEffect(Unit) { val t0 = withFrameNanos { it }; while (true) withFrameNanos { t.floatValue = (it - t0) / 1e9f } }
     Box(Modifier.bleed().fillMaxSize().graphicsLayer { alpha = a }, contentAlignment = Alignment.Center) {
-        Canvas(Modifier.fillMaxSize()) { kartSky(track, t.floatValue); val w = min(size.width, size.height * 0.9f); val c = Offset(size.width / 2f, size.height * 0.60f); val k = (t.floatValue * 0.55f) % 1.25f; val sw = w * 0.032f
+        Canvas(Modifier.fillMaxSize()) { kartSky(track, t.floatValue, 0.44f, 0.96f); val w = min(size.width, size.height * 0.9f); val c = Offset(size.width / 2f, size.height * 0.60f); val k = (t.floatValue * 0.55f) % 1.25f; val sw = w * 0.032f
             for (i in 0..6) { val r = w * 0.36f - i * sw; drawArc(RAINBOW[i], 180f, 180f * min(1f, k), false, Offset(c.x - r, c.y - r), Size(2 * r, 2 * r), style = Stroke(sw * 1.04f, cap = StrokeCap.Round)) }
             val ang = PI.toFloat() * (1f + min(1f, k)); val r = w * 0.36f + sw * 1.6f; val o = Offset(c.x + cos(ang) * r, c.y + sin(ang) * r); translate(o.x - w * 0.06f, o.y - w * 0.06f) { rotate(k * 720f, Offset(w * 0.06f, w * 0.06f)) { inset2(w * 0.12f) { kartItem(KItem.STAR) } } }
             for (s in intArrayOf(-1, 1)) cloud(Offset(c.x + s * w * 0.27f, c.y + w * 0.02f), w * 0.11f) }
@@ -288,10 +293,11 @@ private fun KartLoading(show: Boolean, track: Int) {
 private inline fun DrawScope.inset2(s: Float, block: DrawScope.() -> Unit) { val old = drawContext.size; drawContext.size = Size(s, s); block(); drawContext.size = old }
 private val RAINBOW = listOf(0xFFFF4D67, 0xFFFF8A3D, 0xFFFFD23C, 0xFF52D66B, 0xFF39BDF8, 0xFF5B72FF, 0xFFB565FF).map { Color(it) }
 private fun DrawScope.cloud(o: Offset, r: Float) { for ((x, y, k) in listOf(Triple(-1f, 0.15f, 0.7f), Triple(1f, 0.18f, 0.65f), Triple(-0.35f, -0.25f, 0.85f), Triple(0.45f, -0.12f, 0.75f), Triple(0f, 0.25f, 0.8f))) { drawCircle(Color(0x33A9B8E8), r * k, Offset(o.x + x * r, o.y + y * r + r * 0.10f)) }; for ((x, y, k) in listOf(Triple(-1f, 0.15f, 0.7f), Triple(1f, 0.18f, 0.65f), Triple(-0.35f, -0.25f, 0.85f), Triple(0.45f, -0.12f, 0.75f), Triple(0f, 0.25f, 0.8f))) drawCircle(Color.White, r * k, Offset(o.x + x * r, o.y + y * r)) }
-private fun DrawScope.kartSky(track: Int, t: Float) {
+/** Le ciel du circuit ; ses nuages restent entre [y0] et [y1] (parts de la hauteur) : jamais derrière un titre. */
+private fun DrawScope.kartSky(track: Int, t: Float, y0: Float = 0.12f, y1: Float = 0.92f) {
     val m = KMOODS.getValue(KartTracks.ALL[track].key); fun c(x: Int) = Color(0xFF000000 or x.toLong())
     drawRect(Brush.verticalGradient(listOf(c(m.zenith), c(m.horizon))))
-    for (i in 0..5) { val x = ((i * 0.23f + t * 0.012f * (1 + i % 3)) % 1.3f - 0.15f) * size.width; cloud(Offset(x, size.height * (0.12f + 0.16f * i)), size.minDimension * (0.05f + 0.018f * (i % 3))) }
+    for (i in 0..5) { val x = ((i * 0.23f + t * 0.012f * (1 + i % 3)) % 1.3f - 0.15f) * size.width; cloud(Offset(x, size.height * (y0 + (y1 - y0) * i / 5f)), size.minDimension * (0.05f + 0.018f * (i % 3))) }
 }
 
 /** Illustration de la carte « 3D » : une route arc-en-ciel qui tourne dans le ciel, et le bolide de l'enfant dessus. */
@@ -317,7 +323,7 @@ internal fun KartSetupScreen(spr: VSprites, vehicle: Int, track: Int, diff: Int,
     LaunchedEffect(track) { withContext(Dispatchers.Default) { KartCache.world(track); KartProps } }
     val key = KartTracks.ALL[track].key
     Box(Modifier.fillMaxSize()) {
-        Canvas(Modifier.bleed().fillMaxSize().clipToBounds()) { kartSky(track, t.value * 60f) }
+        Canvas(Modifier.bleed().fillMaxSize().clipToBounds()) { kartSky(track, t.value * 60f, if (size.width > size.height) 0.44f else 0.24f, 0.95f) }
         BoxWithConstraints(Modifier.fillMaxSize()) {
             val wide = maxWidth > maxHeight; val low = if (wide) maxHeight < 420.dp else maxHeight < 680.dp
             val card: @Composable (Modifier) -> Unit = { m ->
@@ -333,19 +339,29 @@ internal fun KartSetupScreen(spr: VSprites, vehicle: Int, track: Int, diff: Int,
                 }
             }
             val panel: @Composable (Modifier) -> Unit = { m ->
-                Column(m.clip(RoundedCornerShape(28.dp)).background(Color(0xC01B1240)).padding(horizontal = 14.dp, vertical = if (low) 10.dp else 14.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                Column(m.clip(RoundedCornerShape(28.dp)).background(Color(0xFF342A66)).padding(horizontal = if (low) 10.dp else 14.dp, vertical = if (low) 10.dp else 14.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                     val labels = listOf(R.string.vroum_diff_easy, R.string.vroum_diff_medium, R.string.vroum_diff_hard)
-                    Row(Modifier.fillMaxWidth().height(IntrinsicSize.Max), horizontalArrangement = Arrangement.spacedBy(8.dp)) { for (i in 0..2) DiffButton(i, stringResource(labels[i]), i == diff, stars[kartKey(track, i)] ?: 0, true, Modifier.weight(1f).fillMaxHeight(), low) { onDiff(i) } }
+                    Row(Modifier.fillMaxWidth().height(IntrinsicSize.Max), horizontalArrangement = Arrangement.spacedBy(if (low) 4.dp else 8.dp)) { for (i in 0..2) DiffButton(i, stringResource(labels[i]), i == diff, stars[kartKey(track, i)] ?: 0, true, Modifier.weight(1f).fillMaxHeight(), low) { onDiff(i) } }
                     ChunkyButton(stringResource(R.string.vroum_go), V_PINK, V_ORANGE, Modifier.fillMaxWidth().padding(top = if (low) 8.dp else 14.dp).graphicsLayer { scaleX = pulse.value; scaleY = pulse.value }, height = if (low) 56.dp else 72.dp, fontSize = if (low) 26.sp else 32.sp) { onPlay() }
                 }
             }
             Column(Modifier.fillMaxSize()) {
                 MenuHeader(stringResource(R.string.vroum_pick_level), 3, onBack) { spr.fronts.getOrNull(vehicle)?.let { Box(Modifier.size(50.dp).clip(CircleShape).background(Color(0x55120C2E)).border(2.dp, Color.White.copy(alpha = 0.6f), CircleShape).clickableNoRipple(onBack), contentAlignment = Alignment.Center) { androidx.compose.foundation.Image(androidx.compose.ui.graphics.painter.BitmapPainter(it), null, Modifier.fillMaxSize().padding(6.dp), colorFilter = paintFilter(vroumPaintOf(vehicle, look))) } } }
-                if (wide) Row(Modifier.fillMaxSize().padding(start = 14.dp, end = 18.dp, top = 4.dp, bottom = 12.dp), horizontalArrangement = Arrangement.spacedBy(16.dp), verticalAlignment = Alignment.CenterVertically) { card(Modifier.weight(1.35f).fillMaxHeight()); panel(Modifier.weight(1f)) }
+                if (wide) Row(Modifier.fillMaxSize().padding(start = 14.dp, end = 18.dp, top = 4.dp, bottom = 12.dp), horizontalArrangement = Arrangement.spacedBy(16.dp), verticalAlignment = Alignment.CenterVertically) { card(Modifier.weight(if (low) 1.12f else 1.35f).fillMaxHeight()); panel(Modifier.weight(1f)) }
                 else Column(Modifier.fillMaxSize().padding(horizontal = 14.dp), horizontalAlignment = Alignment.CenterHorizontally) { card(Modifier.fillMaxWidth().weight(1f).padding(top = 10.dp, bottom = 12.dp)); panel(Modifier.widthIn(max = 620.dp).fillMaxWidth().padding(bottom = 14.dp)) }
             }
         }
     }
+}
+
+/** Milieu du circuit, son plus grand rayon vu de dessus et sa demi-hauteur (gardés : le tracé ne change pas). */
+private val EXTENT = java.util.concurrent.ConcurrentHashMap<KartTrack, FloatArray>()
+private fun remember3(k: KartTrack): FloatArray = EXTENT.getOrPut(k) {
+    val lo = floatArrayOf(1e9f, 1e9f, 1e9f); val hi = floatArrayOf(-1e9f, -1e9f, -1e9f)
+    for (i in 0 until k.n) for (a in 0..2) { val v = k.pos[i * 3 + a]; lo[a] = min(lo[a], v); hi[a] = max(hi[a], v) }
+    val m = FloatArray(3) { (lo[it] + hi[it]) / 2f }; var r = 0f
+    for (i in 0 until k.n) { val x = k.pos[i * 3] - m[0]; val z = k.pos[i * 3 + 2] - m[2]; r = max(r, kotlin.math.sqrt(x * x + z * z)) }
+    floatArrayOf(m[0], m[1], m[2], r, (hi[1] - lo[1]) / 2f)
 }
 
 /** Le tracé du circuit en relief, vu de trois quarts : il tourne lentement, un point file dessus. */
@@ -355,12 +371,13 @@ private fun KartPreview(track: Int, modifier: Modifier) {
     val t = remember { mutableFloatStateOf(0f) }; LaunchedEffect(Unit) { val t0 = withFrameNanos { it }; while (true) withFrameNanos { t.floatValue = (it - t0) / 1e9f } }
     val path = remember { Path() }
     Canvas(modifier.clipToBounds()) {
-        kartSky(track, t.floatValue); val k = tr ?: return@Canvas; val n = k.n; var mx = 0f; var my = 0f; var mz = 0f; for (i in 0 until n step 8) { mx += k.pos[i * 3]; my += k.pos[i * 3 + 1]; mz += k.pos[i * 3 + 2] }; val c = n / 8f; mx /= c; my /= c; mz /= c
-        val a = t.floatValue * 0.22f; val ca = cos(a); val sa = sin(a); val sc = min(size.width / 235f, size.height / 175f)
+        kartSky(track, t.floatValue, 0.12f, 0.62f); val k = tr ?: return@Canvas; val n = k.n; val b = remember3(k); val mx = b[0]; val my = b[1]; val mz = b[2]
+        val a = t.floatValue * 0.22f; val ca = cos(a); val sa = sin(a); // tout le tracé tient dans la carte, quel que soit l'angle
+        val sc = min((size.width / 2f - 14.dp.toPx()) / (b[3] + 7f), size.height * 0.36f / (b[3] * 0.50f + b[4] * 1.05f))
         val step = 5; val m = n / step
         fun px(i: Int, l: Float): Float { val o = i * 3; return size.width / 2f + ((k.pos[o] + k.right[o] * l - mx) * ca - (k.pos[o + 2] + k.right[o + 2] * l - mz) * sa) * sc }
         fun depth(i: Int): Float { val o = i * 3; return (k.pos[o] - mx) * sa + (k.pos[o + 2] - mz) * ca }
-        fun py(i: Int, l: Float, dy: Float): Float { val o = i * 3; val d = (k.pos[o] + k.right[o] * l - mx) * sa + (k.pos[o + 2] + k.right[o + 2] * l - mz) * ca; return size.height * 0.44f + (d * 0.50f - (k.pos[o + 1] + k.right[o + 1] * l - my + dy) * 1.05f) * sc }
+        fun py(i: Int, l: Float, dy: Float): Float { val o = i * 3; val d = (k.pos[o] + k.right[o] * l - mx) * sa + (k.pos[o + 2] + k.right[o + 2] * l - mz) * ca; return size.height * 0.42f + (d * 0.50f - (k.pos[o + 1] + k.right[o + 1] * l - my + dy) * 1.05f) * sc }
         // de l'arrière vers l'avant, chaque tronçon posé sur son ombre
         val order = (0 until m).sortedBy { depth(it * step) }
         val shadowY = size.height * 0.10f
