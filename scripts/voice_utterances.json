@@ -66,7 +66,7 @@
   "text": "11",
   "say": "Eleven.",
   "sources": [
-   "jelly:count"
+   "count"
   ]
  },
  {
@@ -76,7 +76,7 @@
   "text": "12",
   "say": "Twelve.",
   "sources": [
-   "jelly:count"
+   "count"
   ]
  },
  {
@@ -86,7 +86,7 @@
   "text": "13",
   "say": "Thirteen.",
   "sources": [
-   "jelly:count"
+   "count"
   ]
  },
  {
@@ -96,7 +96,7 @@
   "text": "14",
   "say": "Fourteen.",
   "sources": [
-   "jelly:count"
+   "count"
   ]
  },
  {
@@ -106,7 +106,7 @@
   "text": "15",
   "say": "Fifteen.",
   "sources": [
-   "jelly:count"
+   "count"
   ]
  },
  {
@@ -116,7 +116,7 @@
   "text": "16",
   "say": "Sixteen.",
   "sources": [
-   "jelly:count"
+   "count"
   ]
  },
  {
@@ -126,7 +126,7 @@
   "text": "17",
   "say": "Seventeen.",
   "sources": [
-   "jelly:count"
+   "count"
   ]
  },
  {
@@ -136,7 +136,7 @@
   "text": "18",
   "say": "Eighteen.",
   "sources": [
-   "jelly:count"
+   "count"
   ]
  },
  {
@@ -146,7 +146,7 @@
   "text": "19",
   "say": "Nineteen.",
   "sources": [
-   "jelly:count"
+   "count"
   ]
  },
  {
@@ -166,7 +166,7 @@
   "text": "20",
   "say": "Twenty.",
   "sources": [
-   "jelly:count"
+   "count"
   ]
  },
  {
@@ -176,7 +176,7 @@
   "text": "21",
   "say": "Twenty-one.",
   "sources": [
-   "jelly:count"
+   "count"
   ]
  },
  {
@@ -186,7 +186,7 @@
   "text": "22",
   "say": "Twenty-two.",
   "sources": [
-   "jelly:count"
+   "count"
   ]
  },
  {
@@ -196,7 +196,67 @@
   "text": "23",
   "say": "Twenty-three.",
   "sources": [
-   "jelly:count"
+   "count"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "24",
+  "say": "Twenty-four.",
+  "sources": [
+   "count"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "25",
+  "say": "Twenty-five.",
+  "sources": [
+   "count"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "26",
+  "say": "Twenty-six.",
+  "sources": [
+   "count"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "27",
+  "say": "Twenty-seven.",
+  "sources": [
+   "count"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "28",
+  "say": "Twenty-eight.",
+  "sources": [
+   "count"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "29",
+  "say": "Twenty-nine.",
+  "sources": [
+   "count"
   ]
  },
  {
@@ -207,6 +267,36 @@
   "say": "Three.",
   "sources": [
    "digit"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "30",
+  "say": "Thirty.",
+  "sources": [
+   "count"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "31",
+  "say": "Thirty-one.",
+  "sources": [
+   "count"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "32",
+  "say": "Thirty-two.",
+  "sources": [
+   "count"
   ]
  },
  {
@@ -7256,7 +7346,7 @@
   "text": "11",
   "say": "Once.",
   "sources": [
-   "jelly:count"
+   "count"
   ]
  },
  {
@@ -7266,7 +7356,7 @@
   "text": "12",
   "say": "Doce.",
   "sources": [
-   "jelly:count"
+   "count"
   ]
  },
  {
@@ -7276,7 +7366,7 @@
   "text": "13",
   "say": "Trece.",
   "sources": [
-   "jelly:count"
+   "count"
   ]
  },
  {
@@ -7286,7 +7376,7 @@
   "text": "14",
   "say": "Catorce.",
   "sources": [
-   "jelly:count"
+   "count"
   ]
  },
  {
@@ -7296,7 +7386,7 @@
   "text": "15",
   "say": "Quince.",
   "sources": [
-   "jelly:count"
+   "count"
   ]
  },
  {
@@ -7306,7 +7396,7 @@
   "text": "16",
   "say": "Dieciséis.",
   "sources": [
-   "jelly:count"
+   "count"
   ]
  },
  {
@@ -7316,7 +7406,7 @@
   "text": "17",
   "say": "Diecisiete.",
   "sources": [
-   "jelly:count"
+   "count"
   ]
  },
  {
@@ -7326,7 +7416,7 @@
   "text": "18",
   "say": "Dieciocho.",
   "sources": [
-   "jelly:count"
+   "count"
   ]
  },
  {
@@ -7336,7 +7426,7 @@
   "text": "19",
   "say": "Diecinueve.",
   "sources": [
-   "jelly:count"
+   "count"
   ]
  },
  {
@@ -7356,7 +7446,7 @@
   "text": "20",
   "say": "Veinte.",
   "sources": [
-   "jelly:count"
+   "count"
   ]
  },
  {
@@ -7366,7 +7456,7 @@
   "text": "21",
   "say": "Veintiuno.",
   "sources": [
-   "jelly:count"
+   "count"
   ]
  },
  {
@@ -7376,7 +7466,7 @@
   "text": "22",
   "say": "Veintidós.",
   "sources": [
-   "jelly:count"
+   "count"
   ]
  },
  {
@@ -7386,7 +7476,67 @@
   "text": "23",
   "say": "Veintitrés.",
   "sources": [
-   "jelly:count"
+   "count"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "24",
+  "say": "Veinticuatro.",
+  "sources": [
+   "count"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "25",
+  "say": "Veinticinco.",
+  "sources": [
+   "count"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "26",
+  "say": "Veintiséis.",
+  "sources": [
+   "count"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "27",
+  "say": "Veintisiete.",
+  "sources": [
+   "count"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "28",
+  "say": "Veintiocho.",
+  "sources": [
+   "count"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "29",
+  "say": "Veintinueve.",
+  "sources": [
+   "count"
   ]
  },
  {
@@ -7397,6 +7547,36 @@
   "say": "Tres.",
   "sources": [
    "digit"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "30",
+  "say": "Treinta.",
+  "sources": [
+   "count"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "31",
+  "say": "Treinta y uno.",
+  "sources": [
+   "count"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "32",
+  "say": "Treinta y dos.",
+  "sources": [
+   "count"
   ]
  },
  {
@@ -14465,7 +14645,7 @@
   "text": "11",
   "say": "Onze.",
   "sources": [
-   "jelly:count"
+   "count"
   ]
  },
  {
@@ -14475,7 +14655,7 @@
   "text": "12",
   "say": "Douze.",
   "sources": [
-   "jelly:count"
+   "count"
   ]
  },
  {
@@ -14485,7 +14665,7 @@
   "text": "13",
   "say": "Treize.",
   "sources": [
-   "jelly:count"
+   "count"
   ]
  },
  {
@@ -14495,7 +14675,7 @@
   "text": "14",
   "say": "Quatorze.",
   "sources": [
-   "jelly:count"
+   "count"
   ]
  },
  {
@@ -14505,7 +14685,7 @@
   "text": "15",
   "say": "Quinze.",
   "sources": [
-   "jelly:count"
+   "count"
   ]
  },
  {
@@ -14515,7 +14695,7 @@
   "text": "16",
   "say": "Seize.",
   "sources": [
-   "jelly:count"
+   "count"
   ]
  },
  {
@@ -14525,7 +14705,7 @@
   "text": "17",
   "say": "Dix-sept.",
   "sources": [
-   "jelly:count"
+   "count"
   ]
  },
  {
@@ -14535,7 +14715,7 @@
   "text": "18",
   "say": "Dix-huit.",
   "sources": [
-   "jelly:count"
+   "count"
   ]
  },
  {
@@ -14545,7 +14725,7 @@
   "text": "19",
   "say": "Dix-neuf.",
   "sources": [
-   "jelly:count"
+   "count"
   ]
  },
  {
@@ -14565,7 +14745,7 @@
   "text": "20",
   "say": "Vingt.",
   "sources": [
-   "jelly:count"
+   "count"
   ]
  },
  {
@@ -14575,7 +14755,7 @@
   "text": "21",
   "say": "Vingt et un.",
   "sources": [
-   "jelly:count"
+   "count"
   ]
  },
  {
@@ -14585,7 +14765,7 @@
   "text": "22",
   "say": "Vingt-deux.",
   "sources": [
-   "jelly:count"
+   "count"
   ]
  },
  {
@@ -14595,7 +14775,67 @@
   "text": "23",
   "say": "Vingt-trois.",
   "sources": [
-   "jelly:count"
+   "count"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "24",
+  "say": "Vingt-quatre.",
+  "sources": [
+   "count"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "25",
+  "say": "Vingt-cinq.",
+  "sources": [
+   "count"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "26",
+  "say": "Vingt-six.",
+  "sources": [
+   "count"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "27",
+  "say": "Vingt-sept.",
+  "sources": [
+   "count"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "28",
+  "say": "Vingt-huit.",
+  "sources": [
+   "count"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "29",
+  "say": "Vingt-neuf.",
+  "sources": [
+   "count"
   ]
  },
  {
@@ -14606,6 +14846,36 @@
   "say": "Trois.",
   "sources": [
    "digit"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "30",
+  "say": "Trente.",
+  "sources": [
+   "count"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "31",
+  "say": "Trente et un.",
+  "sources": [
+   "count"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "32",
+  "say": "Trente-deux.",
+  "sources": [
+   "count"
   ]
  },
  {
@@ -21655,7 +21925,7 @@
   "text": "11",
   "say": "Undici.",
   "sources": [
-   "jelly:count"
+   "count"
   ]
  },
  {
@@ -21665,7 +21935,7 @@
   "text": "12",
   "say": "Dodici.",
   "sources": [
-   "jelly:count"
+   "count"
   ]
  },
  {
@@ -21675,7 +21945,7 @@
   "text": "13",
   "say": "Tredici.",
   "sources": [
-   "jelly:count"
+   "count"
   ]
  },
  {
@@ -21685,7 +21955,7 @@
   "text": "14",
   "say": "Quattordici.",
   "sources": [
-   "jelly:count"
+   "count"
   ]
  },
  {
@@ -21695,7 +21965,7 @@
   "text": "15",
   "say": "Quindici.",
   "sources": [
-   "jelly:count"
+   "count"
   ]
  },
  {
@@ -21705,7 +21975,7 @@
   "text": "16",
   "say": "Sedici.",
   "sources": [
-   "jelly:count"
+   "count"
   ]
  },
  {
@@ -21715,7 +21985,7 @@
   "text": "17",
   "say": "Diciassette.",
   "sources": [
-   "jelly:count"
+   "count"
   ]
  },
  {
@@ -21725,7 +21995,7 @@
   "text": "18",
   "say": "Diciotto.",
   "sources": [
-   "jelly:count"
+   "count"
   ]
  },
  {
@@ -21735,7 +22005,7 @@
   "text": "19",
   "say": "Diciannove.",
   "sources": [
-   "jelly:count"
+   "count"
   ]
  },
  {
@@ -21755,7 +22025,7 @@
   "text": "20",
   "say": "Venti.",
   "sources": [
-   "jelly:count"
+   "count"
   ]
  },
  {
@@ -21765,7 +22035,7 @@
   "text": "21",
   "say": "Ventuno.",
   "sources": [
-   "jelly:count"
+   "count"
   ]
  },
  {
@@ -21775,7 +22045,7 @@
   "text": "22",
   "say": "Ventidue.",
   "sources": [
-   "jelly:count"
+   "count"
   ]
  },
  {
@@ -21785,7 +22055,67 @@
   "text": "23",
   "say": "Ventitré.",
   "sources": [
-   "jelly:count"
+   "count"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "24",
+  "say": "Ventiquattro.",
+  "sources": [
+   "count"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "25",
+  "say": "Venticinque.",
+  "sources": [
+   "count"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "26",
+  "say": "Ventisei.",
+  "sources": [
+   "count"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "27",
+  "say": "Ventisette.",
+  "sources": [
+   "count"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "28",
+  "say": "Ventotto.",
+  "sources": [
+   "count"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "29",
+  "say": "Ventinove.",
+  "sources": [
+   "count"
   ]
  },
  {
@@ -21796,6 +22126,36 @@
   "say": "Tre.",
   "sources": [
    "digit"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "30",
+  "say": "Trenta.",
+  "sources": [
+   "count"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "31",
+  "say": "Trentuno.",
+  "sources": [
+   "count"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "32",
+  "say": "Trentadue.",
+  "sources": [
+   "count"
   ]
  },
  {
@@ -28795,7 +29155,7 @@
   "text": "11",
   "say": "Одиннадцать.",
   "sources": [
-   "jelly:count"
+   "count"
   ]
  },
  {
@@ -28805,7 +29165,7 @@
   "text": "12",
   "say": "Двенадцать.",
   "sources": [
-   "jelly:count"
+   "count"
   ]
  },
  {
@@ -28815,7 +29175,7 @@
   "text": "13",
   "say": "Тринадцать.",
   "sources": [
-   "jelly:count"
+   "count"
   ]
  },
  {
@@ -28825,7 +29185,7 @@
   "text": "14",
   "say": "Четырнадцать.",
   "sources": [
-   "jelly:count"
+   "count"
   ]
  },
  {
@@ -28835,7 +29195,7 @@
   "text": "15",
   "say": "Пятнадцать.",
   "sources": [
-   "jelly:count"
+   "count"
   ]
  },
  {
@@ -28845,7 +29205,7 @@
   "text": "16",
   "say": "Шестнадцать.",
   "sources": [
-   "jelly:count"
+   "count"
   ]
  },
  {
@@ -28855,7 +29215,7 @@
   "text": "17",
   "say": "Семнадцать.",
   "sources": [
-   "jelly:count"
+   "count"
   ]
  },
  {
@@ -28865,7 +29225,7 @@
   "text": "18",
   "say": "Восемнадцать.",
   "sources": [
-   "jelly:count"
+   "count"
   ]
  },
  {
@@ -28875,7 +29235,7 @@
   "text": "19",
   "say": "Девятнадцать.",
   "sources": [
-   "jelly:count"
+   "count"
   ]
  },
  {
@@ -28895,7 +29255,7 @@
   "text": "20",
   "say": "Двадцать.",
   "sources": [
-   "jelly:count"
+   "count"
   ]
  },
  {
@@ -28905,7 +29265,7 @@
   "text": "21",
   "say": "Двадцать один.",
   "sources": [
-   "jelly:count"
+   "count"
   ]
  },
  {
@@ -28915,7 +29275,7 @@
   "text": "22",
   "say": "Двадцать два.",
   "sources": [
-   "jelly:count"
+   "count"
   ]
  },
  {
@@ -28925,7 +29285,67 @@
   "text": "23",
   "say": "Двадцать три.",
   "sources": [
-   "jelly:count"
+   "count"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "24",
+  "say": "Двадцать четыре.",
+  "sources": [
+   "count"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "25",
+  "say": "Двадцать пять.",
+  "sources": [
+   "count"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "26",
+  "say": "Двадцать шесть.",
+  "sources": [
+   "count"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "27",
+  "say": "Двадцать семь.",
+  "sources": [
+   "count"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "28",
+  "say": "Двадцать восемь.",
+  "sources": [
+   "count"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "29",
+  "say": "Двадцать девять.",
+  "sources": [
+   "count"
   ]
  },
  {
@@ -28936,6 +29356,36 @@
   "say": "Три.",
   "sources": [
    "digit"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "30",
+  "say": "Тридцать.",
+  "sources": [
+   "count"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "31",
+  "say": "Тридцать один.",
+  "sources": [
+   "count"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "32",
+  "say": "Тридцать два.",
+  "sources": [
+   "count"
   ]
  },
  {

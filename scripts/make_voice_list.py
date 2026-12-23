@@ -163,15 +163,20 @@ DIGITS = {
 # De 11 à 23 : « Les Tremblotins » compte les animaux alignés jusqu'au but.
 TEENS = {
     "en": ["eleven", "twelve", "thirteen", "fourteen", "fifteen", "sixteen", "seventeen", "eighteen", "nineteen", "twenty",
-           "twenty-one", "twenty-two", "twenty-three"],
+           "twenty-one", "twenty-two", "twenty-three",
+           "twenty-four", "twenty-five", "twenty-six", "twenty-seven", "twenty-eight", "twenty-nine", "thirty", "thirty-one", "thirty-two"],
     "fr": ["onze", "douze", "treize", "quatorze", "quinze", "seize", "dix-sept", "dix-huit", "dix-neuf", "vingt",
-           "vingt et un", "vingt-deux", "vingt-trois"],
+           "vingt et un", "vingt-deux", "vingt-trois",
+           "vingt-quatre", "vingt-cinq", "vingt-six", "vingt-sept", "vingt-huit", "vingt-neuf", "trente", "trente et un", "trente-deux"],
     "it": ["undici", "dodici", "tredici", "quattordici", "quindici", "sedici", "diciassette", "diciotto", "diciannove", "venti",
-           "ventuno", "ventidue", "ventitré"],
+           "ventuno", "ventidue", "ventitré",
+           "ventiquattro", "venticinque", "ventisei", "ventisette", "ventotto", "ventinove", "trenta", "trentuno", "trentadue"],
     "es": ["once", "doce", "trece", "catorce", "quince", "dieciséis", "diecisiete", "dieciocho", "diecinueve", "veinte",
-           "veintiuno", "veintidós", "veintitrés"],
+           "veintiuno", "veintidós", "veintitrés",
+           "veinticuatro", "veinticinco", "veintiséis", "veintisiete", "veintiocho", "veintinueve", "treinta", "treinta y uno", "treinta y dos"],
     "ru": ["одиннадцать", "двенадцать", "тринадцать", "четырнадцать", "пятнадцать", "шестнадцать", "семнадцать", "восемнадцать",
-           "девятнадцать", "двадцать", "двадцать один", "двадцать два", "двадцать три"],
+           "девятнадцать", "двадцать", "двадцать один", "двадцать два", "двадцать три",
+           "двадцать четыре", "двадцать пять", "двадцать шесть", "двадцать семь", "двадцать восемь", "двадцать девять", "тридцать", "тридцать один", "тридцать два"],
 }
 
 # Nom de chaque lettre, écrit comme il se prononce dans la langue (un « B. » isolé est trop ambigu pour le moteur).
@@ -293,7 +298,7 @@ def build():
         for r in sorted(k for k in s if k.startswith("jelly_say_")) + ["jelly_tap_power"]:   # « Les Tremblotins » : buts
             add(lang, "soft", "prompt", s[r], source=r)
         for n, word in enumerate(TEENS[lang], 11):
-            add(lang, "soft", "digit", str(n), say=word.capitalize() + ".", source="jelly:count")
+            add(lang, "soft", "digit", str(n), say=word.capitalize() + ".", source="count")
         for r in sorted(k for k in s if k.startswith("ball_w_")):        # « Roulacolle » : le nom de chaque objet ramassé
             add(lang, "soft", "name", s[r], source=r)
         for r in sorted(k for k in s if k.startswith("mascot_say_")):   # BrainRot, la mascotte (res/values*/mascot.xml)

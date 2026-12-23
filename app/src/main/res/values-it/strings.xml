@@ -641,4 +641,34 @@
     <string name="bubbles_duo_flat">Appoggiate lo schermo tra voi: un lato per uno</string>
     <string name="bubbles_duo_side">Fianco a fianco: mezzo schermo per uno</string>
     <string name="bubbles_duo_together">Insieme!</string>
+    <!-- Fruit slingshot -->
+    <string name="activity_sling">Patapum Anguria</string>
+    <string name="sling_world_0">Il prato</string>
+    <string name="sling_world_1">La spiaggia</string>
+    <string name="sling_world_2">La neve</string>
+    <string name="sling_world_3">Le nuvole</string>
+    <string name="sling_fruit_0">Anguria</string>
+    <string name="sling_fruit_1">Melone</string>
+    <string name="sling_fruit_2">Uva</string>
+    <string name="sling_fruit_3">Ananas</string>
+    <string name="sling_fruit_4">Cocco</string>
+    <string name="sling_fruit_5">Banana</string>
+    <string name="sling_power_0">L’anguria schiaccia tutto!</string>
+    <string name="sling_power_1">Il melone esplode!</string>
+    <string name="sling_power_2">L’uva si sparpaglia!</string>
+    <string name="sling_power_3">L’ananas buca tutto!</string>
+    <string name="sling_power_4">Il cocco rimbalza senza fermarsi!</string>
+    <string name="sling_power_5">La banana torna da dietro!</string>
+    <string name="sling_hint">Tira, mira, lascia!</string>
+    <string name="sling_blocks">Cubi a terra: %1$d su %2$d</string>
+    <string name="sling_best">Tiro migliore: %1$d cubi</string>
+    <string name="sling_record">Nuovo record!</string>
+    <string name="sling_next">Prossima torre</string>
+    <string name="sling_stars">Stelle vinte</string>
+    <string name="sling_best_label">Tiro migliore</string>
+    <string name="sling_number">Numero %1$s</string>
+    <string name="sling_letter">Lettera %1$s</string>
+    <string name="sling_letters">ABCE</string>
+    <string name="sling_tower">Torre di %1$d cubi</string>
+    <string name="sling_no_3d">Il gioco in 3D non può partire su questo telefono.</string>
 </resources>
