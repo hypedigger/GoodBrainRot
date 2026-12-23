@@ -53,6 +53,7 @@ import androidx.compose.ui.unit.dp
 import com.goodbrainrot.app.R
 import com.goodbrainrot.app.Settings
 import com.goodbrainrot.app.applyImmersive
+import com.goodbrainrot.app.audio.MenuSfx
 import com.goodbrainrot.app.audio.SoundEngine
 import com.goodbrainrot.app.data.Profiles
 import com.goodbrainrot.app.findActivity
@@ -129,7 +130,7 @@ internal class History<T>(private val gesture: (T) -> Int) {
         undone.addLast(out)
         return out
     }
-    fun redo(): List<T> = (undone.removeLastOrNull() ?: return emptyList()).also { done.addAll(it) }
+    fun redo(): List<T> = undone.removeLastOrNull().orEmpty().also { done.addAll(it) }
     fun clear() { done.clear(); undone.clear() }
 }
 
