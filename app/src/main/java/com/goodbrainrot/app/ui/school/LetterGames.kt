@@ -207,8 +207,9 @@ internal fun FirstWordsScreen(onBack: () -> Unit, onOpenReward: (String) -> Unit
         BoxWithConstraints(m, contentAlignment = Alignment.Center) {
             val n = round.letters.size
             val gap = 8.dp
-            val slot = minOf((maxWidth - gap * (n - 1)) / n, maxHeight * 0.38f, 104.dp)
-            val (cols, w) = bestGrid(round.tiles.size, maxWidth.value, (maxHeight - slot - 22.dp).value, 10f, 1f, 112f, 2)
+            val big = maxWidth > 520.dp && maxHeight > 420.dp       // tablette
+            val slot = minOf((maxWidth - gap * (n - 1)) / n, maxHeight * 0.38f, if (big) 150.dp else 104.dp)
+            val (cols, w) = bestGrid(round.tiles.size, maxWidth.value, (maxHeight - slot - 22.dp).value, 10f, 1f, if (big) 160f else 112f, 2)
             Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(22.dp)) {
                 Row(Modifier.onGloballyPositioned { s.target = it.boundsInRoot() }, horizontalArrangement = Arrangement.spacedBy(gap)) {
                     for (k in 0 until n) key(s.round, k) { Slot(round.letters[k], k < placed.size, k == placed.size, round.model || helped == k, s.solved, k, Modifier.size(slot)) }

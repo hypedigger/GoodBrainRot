@@ -294,7 +294,7 @@ private fun Tracing(text: String, onBack: () -> Unit, onNext: () -> Unit, onCase
                 if (finished) GainPill(gain, sticker, Modifier.align(Alignment.TopStart).padding(12.dp))
             }
         }
-        val case: @Composable () -> Unit = { if (onCase != null) CaseChip(text, onCase) }
+        val case: @Composable () -> Unit = { if (onCase != null) CaseChip(text, unit / 72.dp, onCase) }
         val again = stringResource(R.string.trace_again); val next = stringResource(R.string.trace_next)
         val restart = { party[0]?.cancel(); Tts.stop(); Alive.hush(); gain = 0; sticker = null; turn++; Unit }
         if (land) Row(Modifier.fillMaxSize().padding(start = 4.dp, end = 12.dp, top = 6.dp, bottom = 8.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -333,11 +333,12 @@ private fun NextButton(label: String, ready: Boolean, modifier: Modifier, onClic
 
 /** « A a » : passe de la capitale à la petite lettre ; celle qu'on trace est sur fond doré. */
 @Composable
-private fun CaseChip(text: String, onClick: () -> Unit) {
+private fun CaseChip(text: String, scale: Float, onClick: () -> Unit) {
     val upper = text.uppercase(); val isUpper = text == upper
     val name = stringResource(R.string.trace_case)
-    Row(Modifier.height(48.dp).menuGlass(16.dp).clickable(role = Role.Button, onClickLabel = name, onClick = onClick).semantics { contentDescription = name }.padding(4.dp)) {
-        for (g in listOf(upper, small(upper))) Canvas(Modifier.size(44.dp, 40.dp).clip(RoundedCornerShape(12.dp)).background(if ((g == upper) == isUpper) QuizGold else Color.Transparent)) {
+    val k = scale.coerceIn(1f, 1.5f)
+    Row(Modifier.height(48.dp * k).menuGlass(16.dp).clickable(role = Role.Button, onClickLabel = name, onClick = onClick).semantics { contentDescription = name }.padding(4.dp)) {
+        for (g in listOf(upper, small(upper))) Canvas(Modifier.size(44.dp * k, 40.dp * k).clip(RoundedCornerShape(12.dp)).background(if ((g == upper) == isUpper) QuizGold else Color.Transparent)) {
             Glyphs.of(g)?.let { gl -> flatGlyph(gl, Rect(Offset.Zero, size), done = true, margin = 18f) }
         }
     }
