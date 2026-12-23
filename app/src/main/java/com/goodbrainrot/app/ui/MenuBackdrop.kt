@@ -102,7 +102,8 @@ fun MenuBackdrop(theme: MenuTheme, modifier: Modifier = Modifier, content: @Comp
     val field = remember(theme) { FloatField(theme.kind, theme.sfx) }
     // la saison et les petites fêtes, d'après la date du téléphone (voir Seasons)
     val look = Seasons.look.value
-    val season = remember(theme, look) { if (look.plain) null else SeasonField(look, theme.ordinal, Seasons.today().toEpochDay()) }
+    val birthday = com.goodbrainrot.app.ui.party.rememberPartyDay()      // ce jour-là, ses fanions remplacent les guirlandes de la saison
+    val season = remember(theme, look, birthday) { if (look.plain || birthday) null else SeasonField(look, theme.ordinal, Seasons.today().toEpochDay()) }
     var tick by remember { mutableLongStateOf(0L) }
     LaunchedEffect(field, season) {
         var last = 0L
