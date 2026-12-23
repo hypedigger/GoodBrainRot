@@ -73,6 +73,9 @@ object Settings {
     val sayAnimalName = mutableStateOf(true)
     /** La mascotte parle aussi en mode bébé ; coupé par un parent, elle y reste muette (elle bouge toujours). */
     val mascotTalksToBaby = mutableStateOf(true)
+    /** Les décors suivent les saisons ; ils fêtent aussi les petites fêtes de l'année (Espace parents). */
+    val seasons = mutableStateOf(true)
+    val parties = mutableStateOf(true)
     // Affichage des animaux/contenus : true = photo, false = emoji/dessin
     val useContentPhotos = mutableStateOf(true)
     // Son de la guitare : true = échantillons réalistes (si présents), false = synthèse
@@ -176,6 +179,9 @@ object Settings {
         pianoClassicKeyboard.load()
         sayAnimalName.value = sp.getBoolean("say_animal_name", true)
         mascotTalksToBaby.value = sp.getBoolean("mascot_talks_baby", true)
+        seasons.value = sp.getBoolean("seasons", true)
+        parties.value = sp.getBoolean("parties", true)
+        com.goodbrainrot.app.ui.fx.Seasons.refresh()
         useContentPhotos.value = sp.getBoolean("use_content_photos", true)
         realisticInstruments.value = sp.getBoolean("realistic_instruments", true)
         xylophoneReal.value = sp.getBoolean("xylophone_real", realisticInstruments.value)
@@ -341,6 +347,18 @@ object Settings {
     fun setSayAnimalName(value: Boolean) {
         sayAnimalName.value = value
         sp.edit().putBoolean("say_animal_name", value).apply()
+    }
+
+    fun setSeasons(value: Boolean) {
+        seasons.value = value
+        sp.edit().putBoolean("seasons", value).apply()
+        com.goodbrainrot.app.ui.fx.Seasons.refresh()
+    }
+
+    fun setParties(value: Boolean) {
+        parties.value = value
+        sp.edit().putBoolean("parties", value).apply()
+        com.goodbrainrot.app.ui.fx.Seasons.refresh()
     }
 
     fun setMascotTalksToBaby(value: Boolean) {

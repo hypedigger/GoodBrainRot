@@ -92,6 +92,8 @@ internal class VroumScape(private val gl: VroumRenderer, private val g: VroumGam
     }
 
     // ------------------------------------------------------------------ ce qui est en vue
+    /** Téléphone modeste : tranches plus longues, moins d'arceaux et de lampes au loin (décidé par VroumRenderer, voir [VroumRenderer.adapt]). */
+    var lite = false
     /** Tunnel en vue : début et fin sur la route (m), ou -1. */
     var tunA = -1f; private set
     var tunB = -1f; private set
@@ -112,7 +114,7 @@ internal class VroumScape(private val gl: VroumRenderer, private val g: VroumGam
 
     // ------------------------------------------------------------------ tunnel
     /** Fin de la tranche qui commence en [zw] : 5 m de près, 10 m au loin (deux fois moins de sommets, rien ne se voit à cette distance). */
-    private fun segEnd(zw: Float, to: Float): Float = min(zw + (if (zw - s > 100f && ((zw / SEG).roundToInt() and 1) == 0) 2f * SEG else SEG), to)
+    private fun segEnd(zw: Float, to: Float): Float = min(zw + (if (zw - s > (if (lite) 35f else 100f) && ((zw / SEG).roundToInt() and 1) == 0) 2f * SEG else SEG), to)
     private fun halfAt(zw: Float) = g.roadHalfAt(zw) + SIDE
 
     /** Colline et portail : éclairés par le jour. À dessiner avant l'intérieur. */
@@ -212,13 +214,13 @@ internal class VroumScape(private val gl: VroumRenderer, private val g: VroumGam
             }
             zw = ze
         }
-        var zr = firstLamp(from); val last = min(to, s + 230f)
+        var zr = firstLamp(from); val last = min(to, s + (if (lite) 120f else 230f))
         while (zr < last) {
             val z = zr - s
             if (z > 0.8f) {
                 val xc = g.xCenter(z); val y = g.groundY(zr); val w = halfAt(zr)
                 ring(xc, y, w, z - 0.45f, 0f, RIB, b.trim, 0.86f, al)
-                if (z < 120f) for (k in 0 until NP - 1) {         // dessous de l'arceau
+                if (z < (if (lite) 45f else 120f)) for (k in 0 until NP - 1) {         // dessous de l'arceau
                     val ax = xc + px[k] * w + nx[k] * RIB; val ay = y + py[k] + ny[k] * RIB; val bx = xc + px[k + 1] * w + nx[k + 1] * RIB; val by = y + py[k + 1] + ny[k + 1] * RIB
                     val l = 0.62f * ps[k]
                     strip(ax, ay, z - 0.45f, bx, by, ax, ay, z + 0.45f, bx, by, b.trim, l, al)
@@ -241,17 +243,18 @@ internal class VroumScape(private val gl: VroumRenderer, private val g: VroumGam
         if (tunA >= 0f) {
             val lc = b.lamp
             val al = fade(max(0f, tunA - s))
-            var zr = firstLamp(tunA); val last = min(tunB, s + 190f)
+            val far = if (lite) 110f else 190f
+            var zr = firstLamp(tunA); val last = min(tunB, s + far)
             while (zr < last) {
                 val z = zr - s
                 if (z > 1f) {
-                    val xc = g.xCenter(z); val y = g.groundY(zr); val w = halfAt(zr); val k = al * ((190f - z) / 60f).coerceIn(0f, 1f) * ((z - 1f) / 16f).coerceIn(0f, 1f)
+                    val xc = g.xCenter(z); val y = g.groundY(zr); val w = halfAt(zr); val k = al * ((far - z) / 60f).coerceIn(0f, 1f) * ((z - 1f) / 16f).coerceIn(0f, 1f)
                     for (i in 0..1) { val p = if (i == 0) LK else NP - 1 - LK
                         val x = xc + px[p] * w + nx[p] * 0.75f; val yy = y + py[p] + ny[p] * 0.75f
                         disc(x, yy, z - 0.6f, 2.1f, lc.r, lc.g, lc.b, 0.42f * k)
                         disc(x, yy, z - 0.7f, 0.62f, 1f, 0.97f, 0.90f, 0.95f * k) }
                     // flaque de lumière sur la route
-                    if (z < 130f) pool(zr, w * 0.95f, 7.5f, lc, 0.20f * al * ((130f - z) / 40f).coerceAtMost(1f))
+                    if (z < (if (lite) 60f else 130f)) pool(zr, w * 0.95f, 7.5f, lc, 0.20f * al * (((if (lite) 60f else 130f) - z) / 40f).coerceAtMost(1f))
                 }
                 zr += VRoad.LAMP
             }
