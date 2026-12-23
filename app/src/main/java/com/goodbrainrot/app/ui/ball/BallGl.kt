@@ -73,6 +73,8 @@ internal class BallRenderer(private val stage: BallStage) : GLSurfaceView.Render
         /** Niveau qui convenait à cet appareil la dernière fois. */
         @Volatile private var goodTier = 2
         private val noise: ByteBuffer by lazy { noiseBytes() }
+        /** Modèles et matière du sol calculés (hors du fil de rendu). */
+        @Volatile private var warm = false
 
         private fun hash(x: Int, y: Int, s: Int): Float { var h = x * 374761393 + y * 668265263 + s * 1442695041; h = (h xor (h ushr 13)) * 1274126177; return ((h xor (h ushr 16)) and 0xFFFF) / 65535f }
         private fun cloud(u: Float, v: Float, per: Int, seed: Int): Float {
@@ -95,7 +97,7 @@ internal class BallRenderer(private val stage: BallStage) : GLSurfaceView.Render
             return ByteBuffer.allocateDirect(px.size).order(ByteOrder.nativeOrder()).also { it.put(px).position(0) }
         }
         /** Prépare les modèles pendant que l'écran s'ouvre. */
-        fun prewarm() { Thread({ BallKinds.build(); noise.capacity() }, "ball-prewarm").apply { priority = Thread.NORM_PRIORITY - 1 }.start() }
+        fun prewarm() { Thread({ BallKinds.build(); noise.capacity(); warm = true }, "ball-prewarm").apply { priority = Thread.NORM_PRIORITY - 1 }.start() }
     }
 
     private var viewW = 1; private var viewH = 1; private var tier = goodTier
@@ -122,21 +124,56 @@ internal class BallRenderer(private val stage: BallStage) : GLSurfaceView.Render
     override fun onSurfaceCreated(gl: GL10?, config: EGLConfig?) {
         failed = false; lastNs = 0L; groundOf = null; ground = null; fboMs = 0; fboScene = 0; fboShadow = 0; fboIcon = 0; near = arrayOfNulls(0); tier = goodTier
         try {
-            val t0 = System.nanoTime()
-            programs(tier >= 1)
+            prepare()
             val id = IntArray(1); GLES30.glGenBuffers(1, id, 0); quad = id[0]
             val qb = ByteBuffer.allocateDirect(32).order(ByteOrder.nativeOrder()).asFloatBuffer(); qb.put(floatArrayOf(-1f, -1f, 1f, -1f, -1f, 1f, 1f, 1f)).position(0)
             GLES30.glBindBuffer(GLES30.GL_ARRAY_BUFFER, quad); GLES30.glBufferData(GLES30.GL_ARRAY_BUFFER, 32, qb, GLES30.GL_STATIC_DRAW)
             GLES30.glGenBuffers(1, id, 0); instVbo = id[0]
-            noise.position(0); texNoise = texture(256, 256, noise, true)
-            Log.i(TAG, "programs ${(System.nanoTime() - t0) / 1_000_000} ms, ${GLES30.glGetString(GLES30.GL_RENDERER)}")
         } catch (e: Throwable) { Log.e(TAG, "init", e); failed = true }
     }
 
-    private fun programs(soft: Boolean) {
-        pObj = link(BallShaders.objVs(), BallShaders.objFs(soft, false)); pSee = link(BallShaders.objVs(), BallShaders.objFs(soft, true)); pSh = link(BallShaders.shadowVs(), BallShaders.EMPTY_FS)
-        pBall = link(BallShaders.ballVs(), BallShaders.ballFs(soft)); pGround = link(BallShaders.groundVs(), BallShaders.groundFs(soft)); pSpot = link(BallShaders.spotVs(), BallShaders.spotFs()); pFx = link(BallShaders.fxVs(), BallShaders.fxFs())
-        pSky = link(BallShaders.QUAD_VS, BallShaders.skyFs()); pDown = link(BallShaders.QUAD_VS, BallShaders.downFs()); pBlur = link(BallShaders.QUAD_VS, BallShaders.blurFs()); pFinal = link(BallShaders.QUAD_VS, BallShaders.finalFs(false)); pFinalAa = link(BallShaders.QUAD_VS, BallShaders.finalFs(true))
+    /**
+     * Ce qui reste à préparer sur la carte graphique, un petit pas par image. Tout d'un bloc, l'écran se figeait si
+     * l'enfant repartait pendant ce temps : la mise en pause attend toujours la fin de l'image en cours.
+     */
+    private val todo = ArrayDeque<() -> Unit>()
+    /** Programmes à remplacer en cours de partie : l'ancien sert jusqu'à ce que le nouveau soit prêt. */
+    private val swap = ArrayDeque<() -> Unit>()
+    private var loadNs = 0L; private var stepNs = 0L
+
+    private fun prepare() {
+        todo.clear(); swap.clear(); loadNs = System.nanoTime(); stepNs = 0L
+        todo += { pSky = link(BallShaders.QUAD_VS, BallShaders.skyFs()) }
+        todo += lit(tier >= 1)
+        todo += listOf<() -> Unit>(
+            { pSh = link(BallShaders.shadowVs(), BallShaders.EMPTY_FS) }, { pSpot = link(BallShaders.spotVs(), BallShaders.spotFs()) }, { pFx = link(BallShaders.fxVs(), BallShaders.fxFs()) },
+            { pDown = link(BallShaders.QUAD_VS, BallShaders.downFs()) }, { pBlur = link(BallShaders.QUAD_VS, BallShaders.blurFs()) }, { pFinal = link(BallShaders.QUAD_VS, BallShaders.finalFs(false)) }, { pFinalAa = link(BallShaders.QUAD_VS, BallShaders.finalFs(true)) }
+        )
+    }
+    /** Les quatre programmes éclairés, avec ou sans ombres douces. */
+    private fun lit(soft: Boolean): List<() -> Unit> = listOf(
+        { pObj = link(BallShaders.objVs(), BallShaders.objFs(soft, false)) }, { pSee = link(BallShaders.objVs(), BallShaders.objFs(soft, true)) },
+        { pBall = link(BallShaders.ballVs(), BallShaders.ballFs(soft)) }, { pGround = link(BallShaders.groundVs(), BallShaders.groundFs(soft)) }
+    )
+    /** Change les ombres sans arrêter le jeu : un programme par image. */
+    private fun soften(soft: Boolean) {
+        swap.clear(); val old = listOf(pObj, pSee, pBall, pGround); swap += lit(soft)
+        swap += { for (p in old) if (p !== pObj && p !== pSee && p !== pBall && p !== pGround) GLES30.glDeleteProgram(p.id) }
+    }
+    /** Un pas de préparation ; faux quand tout est prêt. */
+    private fun load(): Boolean {
+        if (todo.isEmpty()) {
+            if (near.isNotEmpty()) return false
+            if (!warm) return true
+            // les modèles calculés : la matière du sol, puis les objets par petits paquets
+            val all = BallKinds.ALL; val n = arrayOfNulls<Gpu>(all.size); val f = arrayOfNulls<Gpu>(all.size); val m = arrayOfNulls<Gpu>(all.size)
+            todo += { noise.position(0); texNoise = texture(256, 256, noise, true) }
+            for (c in all.indices.chunked(10)) todo += { for (k in c) { n[k] = mesh(all[k].near); f[k] = mesh(all[k].far); m[k] = mesh(all[k].mini) } }
+            todo += { cnt = IntArray(all.size * 3); start = IntArray(all.size * 3); fillAt = IntArray(all.size * 3); far = f; mini = m; near = n; Log.i(TAG, "loaded in ${(System.nanoTime() - loadNs) / 1_000_000} ms, longest step ${stepNs / 1_000_000} ms, ${GLES30.glGetString(GLES30.GL_RENDERER)}") }
+        }
+        // (les pas rapides se groupent, sans dépasser une demi-image)
+        val t0 = System.nanoTime(); do { todo.removeFirst()() } while (todo.isNotEmpty() && System.nanoTime() - t0 < 8_000_000L); stepNs = max(stepNs, System.nanoTime() - t0)
+        return true
     }
     private fun compile(type: Int, src: String): Int {
         val s = GLES30.glCreateShader(type); GLES30.glShaderSource(s, src); GLES30.glCompileShader(s)
@@ -198,6 +235,7 @@ internal class BallRenderer(private val stage: BallStage) : GLSurfaceView.Render
     override fun onDrawFrame(gl: GL10?) {
         val now = FramePacer.glTime(); val dt = if (lastNs == 0L) 0.016f else ((now - lastNs) / 1e9f).coerceIn(0.001f, 0.07f); lastNs = now
         if (failed) { GLES30.glClearColor(0.55f, 0.80f, 0.95f, 1f); GLES30.glClear(GLES30.GL_COLOR_BUFFER_BIT); return }
+        try { if (load()) { sky(null); return }; swap.removeFirstOrNull()?.invoke() } catch (e: Throwable) { Log.e(TAG, "load", e); failed = true; return }
         val sample = ++frameNo % 20 == 0; var t0 = 0L
         if (sample) { GLES30.glFinish(); t0 = System.nanoTime() }
         try { frame(dt) } catch (e: Throwable) { Log.e(TAG, "frame", e); failed = true }
@@ -209,7 +247,7 @@ internal class BallRenderer(private val stage: BallStage) : GLSurfaceView.Render
         if (ms > 13.5f) { slow++; quick = 0 } else if (ms < 6.5f) { quick++; slow = 0 } else { slow = max(0, slow - 1); quick = 0 }
         val to = if (slow >= 5 && tier > 0) tier - 1 else if (quick >= 10 && tier < 3 && ups < 2) { ups++; tier + 1 } else return
         slow = 0; quick = 0; val was = tier; tier = to; goodTier = to; Log.i(TAG, "quality $was -> $to (${ms} ms)")
-        if ((was >= 1) != (to >= 1)) programs(to >= 1); targets()
+        if ((was >= 1) != (to >= 1)) soften(to >= 1); targets()
     }
 
     private fun hex(c: Int, out: FloatArray, k: Float = 1f): FloatArray { for (i in 0..2) { val v = ((c shr (16 - 8 * i)) and 255) / 255f; out[i] = v * v * k }; return out }
@@ -226,8 +264,6 @@ internal class BallRenderer(private val stage: BallStage) : GLSurfaceView.Render
     private var shBias = 0.01f
 
     private fun frame(dt: Float) {
-        if (!BallKinds.ready) { sky(null); return }
-        if (near.isEmpty()) { near = Array(BallKinds.ALL.size) { mesh(BallKinds.ALL[it].near) }; far = Array(BallKinds.ALL.size) { mesh(BallKinds.ALL[it].far) }; mini = Array(BallKinds.ALL.size) { mesh(BallKinds.ALL[it].mini) }; cnt = IntArray(near.size * 3); start = IntArray(near.size * 3); fillAt = IntArray(near.size * 3) }
         stage.w = viewW.toFloat(); stage.h = viewH.toFloat()
         stage.adopt(); stage.step(dt)
         repeat(2) { iconQueue.poll()?.let { k -> if (!icons.containsKey(k)) { icon(k); onIcon?.invoke(k) } } }
