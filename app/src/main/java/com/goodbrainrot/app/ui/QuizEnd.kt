@@ -431,10 +431,11 @@ internal fun EndButton(label: String, primary: Boolean, appearAt: Long, modifier
         contentAlignment = Alignment.Center
     ) {
         val ink = if (primary) Color.White else QuizInk
-        val icon: Dp = maxHeight * 0.38f
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(9.dp), modifier = Modifier.padding(horizontal = 16.dp)) {
+        val tight = maxWidth < 180.dp     // (bouton étroit : la place va au texte, qui ne doit jamais être coupé)
+        val icon: Dp = maxHeight * (if (tight) 0.34f else 0.38f)
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(if (tight) 6.dp else 9.dp), modifier = Modifier.padding(horizontal = if (tight) 11.dp else 16.dp)) {
             Canvas(Modifier.size(icon)) { when (sign) { EndIcon.REPLAY -> replayArrow(ink); EndIcon.BACK -> backArrow(ink); EndIcon.NEXT -> scale(-1f, 1f, center) { backArrow(ink) } } }
-            QuizText(label, maxSp = if (primary) 23f else 19f, color = ink, modifier = Modifier.weight(1f, fill = false))
+            QuizText(label, maxSp = if (primary) 23f else 19f, minSp = if (tight) 8f else 10f, color = ink, modifier = Modifier.weight(1f, fill = false))
         }
     }
 }
