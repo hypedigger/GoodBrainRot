@@ -71,8 +71,8 @@ internal class BallHud {
     /** Défi réussi : il reste affiché un instant, tout coché. */
     var questWon by mutableIntStateOf(0)
     var word by mutableIntStateOf(-1); var wordToken by mutableIntStateOf(0)
-    var hand by mutableStateOf(false); var beacon by mutableStateOf(false)
-    fun reset() { count = 0; step = 0; toNext = 0f; quest = -1; questHave = 0; questN = 0; word = -1; hand = false; beacon = false }
+    var hand by mutableStateOf(false); var beacon by mutableStateOf(false); var over by mutableStateOf(false)
+    fun reset() { count = 0; step = 0; toNext = 0f; quest = -1; questHave = 0; questN = 0; word = -1; hand = false; beacon = false; over = false }
 }
 
 /** Le bilan d'une partie. */
@@ -196,7 +196,7 @@ private suspend fun follow(context: android.content.Context, stage: BallStage, h
         if (sim.inX != 0f || sim.inY != 0f) lastTouch = now
         val hand = stage.mode == BallStage.Mode.PLAY && now - lastTouch > (if (sim.stuck == 0) 1400 else 7000); if (hand != hud.hand) hud.hand = hand
         if (over && stage.mode == BallStage.Mode.FINALE && stage.t > (when (scene.town.finale) { BallFinale.PLANET -> 5.6f; BallFinale.SNOWMAN -> 4.9f; BallFinale.FIREWORKS -> 4.6f })) break
-        if (over && stage.mode == BallStage.Mode.FINALE && hud.quest >= 0) hud.quest = -1
+        if (over && stage.mode == BallStage.Mode.FINALE && !hud.over) hud.over = true
     }
     val key = HighScores.Games.BALL + scene.town.id; val had = HighScores.best(key); val record = HighScores.record(key, sim.stuck) && had > 0
     val earned = Rewards.ball(sim.stuck, sim.questsDone); Settings.addCoins(earned)
