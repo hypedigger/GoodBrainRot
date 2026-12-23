@@ -578,6 +578,13 @@
     <string name="place_lagoon">Лагуна</string>
     <string name="place_port">Порт</string>
     <string name="place_lighthouse">Маяк</string>
+    <string name="island_title_2">Остров сюрпризов</string>
+    <string name="place_snow">Снежная горка</string>
+    <string name="place_star_tower">Звёздная башня</string>
+    <string name="place_arena">Арена</string>
+    <string name="place_toy_town">Городок</string>
+    <string name="place_meadow">Лужайка</string>
+    <string name="place_floating">Летающий остров</string>
     <!-- Jardinier Zen : Atelier (descriptions des outils, caractéristiques) -->
     <string name="gz_ws_d0">Крошечные, но очень стараются.</string>
     <string name="gz_ws_d1">Позаимствованы на кухне… тсс!</string>
