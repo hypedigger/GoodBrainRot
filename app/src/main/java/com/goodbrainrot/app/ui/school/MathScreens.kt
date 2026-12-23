@@ -247,12 +247,12 @@ internal fun CompareScreen(onBack: () -> Unit, onOpenReward: (String) -> Unit) {
                 val n = if (side == 0) q.a else q.b
                 Column(Modifier.weight(1f).fillMaxHeight().padding(2.dp).quizPaper(7 + side * 4, 24.dp).padding(10.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                     if (m.level == 2) TenStage(n, picture, emptyMap(), Modifier.weight(1f).fillMaxWidth())
-                    NumberView("$n", if (m.level == 2) Modifier.fillMaxWidth().height(58.dp) else Modifier.weight(1f).fillMaxWidth())
+                    NumberView("$n", if (m.level == 2) Modifier.fillMaxWidth().height(if (bigScreen()) 100.dp else 58.dp) else Modifier.weight(1f).fillMaxWidth())
                 }
-                if (side == 0) Box(Modifier.size(62.dp), contentAlignment = Alignment.Center) {
+                if (side == 0) Box(Modifier.size(if (bigScreen()) 96.dp else 62.dp), contentAlignment = Alignment.Center) {
                     // la place du signe
                     if (s.solved) NumberView(q.sign, Modifier.fillMaxSize().popIn(s.round))
-                    else Canvas(Modifier.size(46.dp)) { drawCircle(Color(0xE6FFFFFF)); drawCircle(Color(0xFF8F84A8), style = Stroke(2.5.dp.toPx(), cap = StrokeCap.Round, pathEffect = PathEffect.dashPathEffect(floatArrayOf(7.dp.toPx(), 6.dp.toPx())))) }
+                    else Canvas(Modifier.size(if (bigScreen()) 74.dp else 46.dp)) { drawCircle(Color(0xE6FFFFFF)); drawCircle(Color(0xFF8F84A8), style = Stroke(2.5.dp.toPx(), cap = StrokeCap.Round, pathEffect = PathEffect.dashPathEffect(floatArrayOf(7.dp.toPx(), 6.dp.toPx())))) }
                 }
             }
         }
@@ -292,7 +292,7 @@ internal fun SumsScreen(onBack: () -> Unit, onOpenReward: (String) -> Unit) {
     MathScreen(m, QuizType.NUMBER, ask, onBack, onOpenReward, stageShare = 1.35f, stage = { md ->
         Column(md.quizPaper(9, 26.dp, color = Color(0xEBFFFDF6)).padding(horizontal = 10.dp, vertical = 8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
             SumScene(q, art[0], s.round, s.solved, counted, Modifier.weight(1f).fillMaxWidth())
-            NumberView(q.text(s.solved), Modifier.fillMaxWidth().height(64.dp))
+            NumberView(q.text(s.solved), Modifier.fillMaxWidth().height(if (bigScreen()) 116.dp else 64.dp))
         }
     }) { md ->
         NumberChoices(s, id, numbers, q.answer, md) {
@@ -391,16 +391,16 @@ internal fun ClockScreen(onBack: () -> Unit, onOpenReward: (String) -> Unit) {
         if (set) Column(md, horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterVertically)) {
             Box(Modifier.widthIn(max = 420.dp).fillMaxWidth().quizPaper(15, 22.dp).padding(horizontal = 14.dp, vertical = 8.dp), contentAlignment = Alignment.Center) {
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                    QuizText(written(t), maxSp = 38f)
-                    QuizText(phrase, maxSp = 18f, maxLines = 2, weight = androidx.compose.ui.text.font.FontWeight.Bold)
+                    QuizText(written(t), maxSp = if (bigScreen()) 56f else 38f)
+                    QuizText(phrase, maxSp = if (bigScreen()) 26f else 18f, maxLines = 2, weight = androidx.compose.ui.text.font.FontWeight.Bold)
                 }
             }
             val ok = stringResource(R.string.maths_ready)
-            PaperButton(ok, ok, true, Modifier.widthIn(max = 300.dp).fillMaxWidth().height(60.dp).onGloballyPositioned { s.target = it.boundsInRoot() }, { checkMark(it) }) {
+            PaperButton(ok, ok, true, Modifier.widthIn(max = if (bigScreen()) 420.dp else 300.dp).fillMaxWidth().height(if (bigScreen()) 76.dp else 60.dp).onGloballyPositioned { s.target = it.boundsInRoot() }, { checkMark(it) }) {
                 if (s.open) { if (mine == t) won() else s.wrong(id, "$mine", phrases[mine.phrase]) }
             }
         } else Choices(s, times, { "${it.h}:${it.m}" }, id, md, aspect = 1.7f, maxTile = 260.dp, onTap = { if (it == t) won() else s.wrong(id, "${it.h}:${it.m}", phrases[it.phrase]) }) {
-            QuizText(written(it), maxSp = 40f, modifier = Modifier.padding(horizontal = 8.dp))
+            QuizText(written(it), maxSp = if (bigScreen()) 64f else 40f, modifier = Modifier.padding(horizontal = 8.dp))
         }
     }
 }
@@ -424,18 +424,18 @@ internal fun ShopScreen(onBack: () -> Unit, onOpenReward: (String) -> Unit) {
     val ask = stringResource(if (note > 0) R.string.maths_too_much else if (note < 0) R.string.maths_not_enough else if (basket.prices.size > 1) R.string.maths_pay_both else R.string.maths_pay)
     s.say = { Tts.speak(ask) }
     val id = "p${basket.total}"
-    MathScreen(m, QuizType.COUNT, ask, onBack, onOpenReward, stageShare = 0.75f, side = 0.36f, stage = { md ->
+    MathScreen(m, QuizType.COUNT, ask, onBack, onOpenReward, stageShare = 0.6f, side = 0.41f, stage = { md ->
         Row(md, horizontalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterHorizontally), verticalAlignment = Alignment.CenterVertically) {
             toys.forEachIndexed { i, toy -> Toy(toy, basket.prices[i], s.solved, s.round * 10 + i, Modifier.weight(1f, fill = false).widthIn(max = 260.dp).fillMaxHeight()) }
         }
     }) { md ->
-        Column(md, horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(9.dp)) {
+        BoxWithConstraints(md) { val big = bigScreen(); val coin = if (big) 128.dp else if (maxHeight < 330.dp) 62.dp else 82.dp; Column(Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(9.dp)) {
             // le comptoir : les pièces posées ; en toucher une la reprend
             BoxWithConstraints(Modifier.weight(1f).fillMaxWidth().quizPaper(12, 24.dp, color = Color(0xFFE6F6E8)).padding(8.dp), contentAlignment = Alignment.Center) {
                 val room = maxWidth
                 Row(Modifier.fillMaxSize(), verticalAlignment = Alignment.CenterVertically) {
                     BoxWithConstraints(Modifier.weight(1f).fillMaxHeight(), contentAlignment = Alignment.Center) {
-                        val (cols, w) = bestGrid(tray.size.coerceAtLeast(6), maxWidth.value, maxHeight.value, 4f, 1f, 76f, 2)
+                        val (cols, w) = bestGrid(tray.size.coerceAtLeast(6), maxWidth.value, maxHeight.value, 4f, 1f, if (big) 118f else 76f, 2)
                         Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(4.dp)) {
                             tray.indices.chunked(cols).forEach { row ->
                                 Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -446,23 +446,23 @@ internal fun ShopScreen(onBack: () -> Unit, onOpenReward: (String) -> Unit) {
                             }
                         }
                     }
-                    if (showSum) Box(Modifier.size(minOf(room * 0.24f, 96.dp), 58.dp)) { NumberView("$sum", Modifier.fillMaxSize()) }
+                    if (showSum) Box(Modifier.size(minOf(room * 0.24f, if (big) 150.dp else 96.dp), if (big) 92.dp else 58.dp)) { NumberView("$sum", Modifier.fillMaxSize()) }
                 }
             }
             // le porte-monnaie : on y prend autant de pièces qu'on veut
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally), verticalAlignment = Alignment.CenterVertically) {
-                for (v in coins) CoinView(v, Modifier.weight(1f, fill = false).widthIn(max = 82.dp).size(82.dp).clickable(remember { MutableInteractionSource() }, null, role = Role.Button) {
+                for (v in coins) CoinView(v, Modifier.weight(1f, fill = false).widthIn(max = coin).size(coin).clickable(remember { MutableInteractionSource() }, null, role = Role.Button) {
                     if (s.open && tray.size < MathRules.MAX_COINS) { tray.add(v); note = 0; Haptics.tap(context); SoundEngine.playXylo(784.0 + v * 40.0, 200, 0.35f) }
                 })
             }
             val pay = stringResource(R.string.maths_pay_button)
-            PaperButton(pay, pay, true, Modifier.widthIn(max = 320.dp).fillMaxWidth().height(58.dp).onGloballyPositioned { s.target = it.boundsInRoot() }, { checkMark(it) }) {
+            PaperButton(pay, pay, true, Modifier.widthIn(max = if (big) 420.dp else 320.dp).fillMaxWidth().height(if (big) 76.dp else 58.dp).onGloballyPositioned { s.target = it.boundsInRoot() }, { checkMark(it) }) {
                 if (s.open && tray.isNotEmpty()) {
                     if (sum == basket.total) s.right(id, textItem(id, "${basket.total}", "${basket.total}")) { Tts.speak("${basket.total}"); awaitVoice(700, 2000) }
                     else { note = if (sum > basket.total) 1 else -1; s.wrong(id, "$sum/${s.tried.size}", null) }
                 }
             }
-        }
+        } }
     }
 }
 
@@ -473,12 +473,14 @@ private fun Toy(toy: Trimmed, price: Int, sold: Boolean, key: Int, modifier: Mod
     LaunchedEffect(sold) { if (sold) repeat(2) { hop.animateTo(1f, tween(150)); hop.animateTo(0f, spring(dampingRatio = 0.4f, stiffness = 420f)) } }
     Canvas(modifier.fillMaxWidth().popIn(key).semantics { contentDescription = "$price" }) {
         val side = min(size.width * 0.92f, size.height * 0.80f)
-        val c = Offset(center.x, size.height * 0.42f - hop.value * size.height * 0.07f)
-        drawOval(Color(0x33281850), Offset(center.x - side * 0.34f, size.height * 0.42f + side * 0.42f), Size(side * 0.68f, side * 0.10f))
+        // le jouet et son étiquette restent ensemble, au milieu de la place
+        val high = min(size.height, side * 1.22f); val top = (size.height - high) / 2f; val mid = top + high * 0.42f
+        val c = Offset(center.x, mid - hop.value * high * 0.07f)
+        drawOval(Color(0x33281850), Offset(center.x - side * 0.34f, mid + side * 0.42f), Size(side * 0.68f, side * 0.10f))
         picture(toy, c, side)
         // l'étiquette, attachée en bas à droite
         val w = side * 0.62f; val h = side * 0.36f
-        val l = (center.x + side * 0.12f).coerceAtMost(size.width - w); val t = size.height - h * 1.2f
+        val l = (center.x + side * 0.12f).coerceAtMost(size.width - w); val t = top + high - h * 1.2f
         val tag = Path().apply { moveTo(l, t + h / 2f); lineTo(l + h * 0.42f, t); lineTo(l + w, t); lineTo(l + w, t + h); lineTo(l + h * 0.42f, t + h); close() }
         drawPath(tag, Color(0xFF3A1D5C), style = Stroke(h * 0.16f, join = StrokeJoin.Round)); drawPath(tag, Color(0xFFFFE27A)); drawCircle(Color(0xFF3A1D5C), h * 0.07f, Offset(l + h * 0.34f, t + h / 2f))
         thinNumbers("$price", Rect(l + h * 0.55f, t + h * 0.16f, l + w - h * 0.12f, t + h * 0.84f), Color(0xFF3A1D5C), 17f)

@@ -61,6 +61,7 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.boundsInRoot
 import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLifecycleOwner
 import androidx.compose.ui.semantics.Role
@@ -314,6 +315,10 @@ internal fun SeriesScreen(
         if (s.levelUp > 0) LevelUpOverlay(level = s.levelUp)
     }
 }
+
+/** Une tablette : les nombres, les pièces et les boutons grandissent avec elle. */
+@Composable
+internal fun bigScreen(): Boolean = LocalConfiguration.current.smallestScreenWidthDp >= 600
 
 /** Nombre de colonnes et côté des cases qui remplissent le mieux [w] × [h] (en dp). [aspect] : largeur / hauteur d'une case. */
 internal fun bestGrid(n: Int, w: Float, h: Float, gap: Float, aspect: Float = 1f, maxW: Float = 260f, minCols: Int = 1): Triple<Int, Float, Float> =
