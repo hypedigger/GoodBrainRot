@@ -134,7 +134,7 @@ private fun Poster(b: Bill, index: Int, onClick: () -> Unit) {
                 }
                 QuizTileContent(songSticker(b.song), Modifier.fillMaxSize(0.62f))
             }
-            QuizText(stringResource(b.song.titleRes), maxSp = 15.5f, minSp = 9f, maxLines = 2, modifier = Modifier.fillMaxWidth().height(40.dp).padding(top = 3.dp, end = 34.dp))
+            QuizText(stringResource(b.song.titleRes), maxSp = 15.5f, minSp = 9f, maxLines = 2, modifier = Modifier.fillMaxWidth().height(40.dp).padding(top = 3.dp, end = 39.dp))
         }
         Image(painterResource(b.inst.iconRes), null, Modifier.align(Alignment.TopStart).size(34.dp).clip(CircleShape).background(Color(0xE6FFFFFF)).padding(3.dp))
         val badge = Modifier.align(Alignment.BottomEnd).size(38.dp).shadow(3.dp, CircleShape).clip(CircleShape)
