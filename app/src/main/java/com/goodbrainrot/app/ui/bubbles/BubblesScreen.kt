@@ -206,9 +206,10 @@ fun BubblesGame(onBack: () -> Unit) {
     val urgent by remember(controller) {
         derivedStateOf { controller.phase == ArcadePhase.PLAYING && controller.scored && controller.timeLeftMs in 1..5000 }
     }
+    val stopped = controller.paused      // (lu ici, pas dans SideEffect : un changement doit redessiner l'écran, sinon le monde reste figé après la pause)
     SideEffect {
-        world.paused = controller.paused; world.urgent = urgent
-        for (s in sides) { s.world.paused = controller.paused; s.world.urgent = urgent }
+        world.paused = stopped; world.urgent = urgent
+        for (s in sides) { s.world.paused = stopped; s.world.urgent = urgent }
     }
     WorldEcho(controller, world, jackpot, tally, on = !duo)
     LaunchedEffect(controller.phase) {
