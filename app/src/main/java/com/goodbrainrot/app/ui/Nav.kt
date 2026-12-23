@@ -90,6 +90,7 @@ object Routes {
     const val JELLY = "jelly"
     const val TROPHIES = "trophies"
     const val DRAWING = "drawing"
+    const val SCRIBBLE = "scribble"
     /** L'album d'autocollants, ouvert à la page [page] (« » : la première qui n'est pas vide). */
     const val ALBUM = "album?page={page}"
     fun album(page: String = "") = "album?page=$page"
@@ -273,6 +274,7 @@ fun AppNavHost() {
         }
         composable(Routes.WARDROBE) { com.goodbrainrot.app.ui.mascot.WardrobeScreen(onOpenActivity = openActivity, onBack = back) }
         composable(Routes.DRAWING) { DrawingScreen(onBack = back) }
+        composable(Routes.SCRIBBLE) { ScribbleScreen(onBack = back) }
         composable(Routes.PARENTS) { ParentScreen(onBack = back, onOpenActivity = openActivity) }
         composable(Routes.CREDITS) { CreditsScreen(onBack = back) }
 
