@@ -76,4 +76,32 @@ class AdventurePathTest {
             assertTrue(p.indices.all { AdventurePath.crossed(p, it, at) })
         }
     }
+
+    @Test
+    fun a_crossed_step_stays_crossed() {
+        val p = path(AgeBand.AGE_5_6); val first = p[0].steps[0].id
+        assertEquals(1, AdventurePath.progress(p, Known(emptyMap(), emptySet(), crossed = setOf(first))).at)
+    }
+
+    @Test
+    fun a_word_found_once_already_shows() {
+        val s = path(AgeBand.AGE_5_6)[0].steps[0]; val k = categoryKey(s.type!!)
+        val a = nothing.share(s); val b = Known(emptyMap(), emptySet(), begun = mapOf(k to 2)).share(s); val c = Known(mapOf(k to 2), emptySet()).share(s)
+        assertTrue(a < b && b < c && c < 1f)
+        assertTrue(Known(emptyMap(), emptySet(), begun = mapOf(k to 99)).share(s) < 1f)      // jamais plein sans être franchi
+        assertEquals(1f, Known(mapOf(k to s.need), emptySet()).share(s))
+    }
+
+    @Test
+    fun the_child_stops_at_each_surprise() {
+        val p = path(AgeBand.AGE_5_6); val n = p[0].steps.size; val spots = spotsOf(p); val all = p.sumOf { it.steps.size }
+        assertEquals(0, AdventurePath.standing(p, 0, emptySet()))
+        assertEquals(n - 1, AdventurePath.standing(p, n - 1, emptySet()))
+        assertEquals(n, AdventurePath.standing(p, n, emptySet())); assertEquals(-1, spots[n].step)       // devant le cadeau
+        assertEquals(n + 1, AdventurePath.standing(p, n, setOf(0))); assertEquals(n, spots[n + 1].step)  // ouvert : il repart
+        // un enfant déjà loin ne revient pas en arrière pour un cadeau laissé fermé
+        assertEquals(n + 2, AdventurePath.standing(p, n + 1, emptySet()))
+        assertEquals(spots.lastIndex, AdventurePath.standing(p, all, setOf(0, 1, 2, 3, 4)))
+        for (at in 0 until all) assertEquals(at, spots[AdventurePath.standing(p, at, setOf(0, 1, 2, 3, 4))].step)
+    }
 }

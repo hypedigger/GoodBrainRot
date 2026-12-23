@@ -114,6 +114,7 @@ fun hubChildren(hubRoute: String): List<MenuEntry> = when (hubRoute) {
         MenuEntry(Routes.QUIZ_JOB, "👩‍🚒", R.string.activity_jobs, iconRes = R.drawable.ic_jobs)
     )
     Routes.HUB_DEVINE -> listOf(
+        MenuEntry(Routes.ADVENTURE, "", R.string.activity_adventure, iconRes = R.drawable.ic_star),
         MenuEntry(Routes.QUIZ_LETTER, "🔤", R.string.album_letters, iconRes = R.drawable.ic_hub_guess),
         MenuEntry(Routes.QUIZ_NUMBER, "🔢", R.string.album_numbers, iconRes = R.drawable.ic_numbers),
         MenuEntry(Routes.QUIZ_COLOR, "🎨", R.string.activity_color, iconRes = R.drawable.ic_palette),

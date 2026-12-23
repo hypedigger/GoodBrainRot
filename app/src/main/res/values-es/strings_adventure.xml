@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="activity_adventure">La aventura</string>
+    <string name="adventure_open_gift">Abre la sorpresa</string>
+    <string name="adventure_done">¡Has cruzado todas las islas!</string>
+    <string name="adventure_back">Volver con el conejito</string>
+    <string name="adventure_world_meadow">La pradera</string>
+    <string name="adventure_world_beach">La playa</string>
+    <string name="adventure_world_forest">El bosque</string>
+    <string name="adventure_world_volcano">El volcán</string>
+    <string name="adventure_world_castle">El castillo</string>
+</resources>
