@@ -733,4 +733,10 @@
     <string name="sling_letters">АВСЕ</string>
     <string name="sling_tower">Башня: %1$d куб.</string>
     <string name="sling_no_3d">3D-игра не запускается на этом телефоне.</string>
+    <string name="vroum_3d">Гонка 3D</string>
+    <string name="vroum_3d_hint">Мчись по радуге в небе и бросай сюрпризы!</string>
+    <string name="vroum_3d_last_lap">Последний круг!</string>
+    <string name="vroum_3d_rainbow">Радужный остров</string>
+    <string name="vroum_3d_night">Ночь фонариков</string>
+    <string name="vroum_3d_sunset">Закатные вершины</string>
 </resources>
