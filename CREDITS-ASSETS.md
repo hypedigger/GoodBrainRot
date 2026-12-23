@@ -392,12 +392,14 @@ All bundled images were resolved.
 
 <!-- app: group=sprites dir=drawable changes=edited -->
 
-Third-party sprites of the space shooter, converted to WebP (the boss images were also cleaned up). `enemy_a` and
+Third-party sprites of the space shooter, converted to WebP (the boss images were also cleaned up), and the menu icon of
+"A dinosaur at home", rendered from the app's own 3D model. `enemy_a` and
 `enemy_b` are pixel-identical to `ship_0000.png` and `ship_0008.png` of the Kenney pack. All the other sprites and
 illustrations of the app are listed under "AI-generated content".
 
 | Local file | Source | Author | License |
 |---|---|---|---|
+| `dino_home_icon.webp` | [Render of the app's own 3D triceratops](https://github.com/hypedigger/GoodBrainRot) | HypeDigger | [MIT](https://opensource.org/license/mit) |
 | `enemy_a.webp`, `enemy_b.webp` | [Pixel Shmup](https://kenney.nl/assets/pixel-shmup) | Kenney | CC0 |
 
 ## AI-generated content

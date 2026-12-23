@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="activity_dino">Un dinosauro in casa</string>
+    <string name="dino_parent">Per il genitore: la fotocamera mostra la stanza dietro il dinosauro. L’immagine non lascia mai questo dispositivo.</string>
+    <string name="dino_use_camera">Usa la fotocamera</string>
+    <string name="dino_room">Salotto disegnato</string>
+    <string name="dino_watch">Guarda dove metti i piedi!</string>
+    <string name="dino_point">Inquadra il pavimento</string>
+    <string name="dino_tap">Tocca per posare l’uovo</string>
+    <string name="dino_knock">Bussa sull’uovo!</string>
+    <string name="dino_call">Chiama</string>
+    <string name="dino_leaf">Dai le foglie</string>
+    <string name="dino_photo">Scatta una foto</string>
+    <string name="dino_photos">Le mie foto</string>
+    <string name="dino_no_photo">Le tue foto saranno qui</string>
+    <string name="dino_new_egg">Un nuovo uovo</string>
+    <string name="dino_hold">Tieni premuto per cancellare</string>
+    <string name="dino_find">È da quella parte!</string>
+    <string name="dino_no_gl">Questo dispositivo non può mostrare il dinosauro.</string>
+    <string name="dino_tri">Triceratopo</string>
+    <string name="dino_dip">Diplodoco</string>
+    <string name="dino_egg">I piccoli dinosauri uscivano dalle uova, come i pulcini!</string>
+    <string name="dino_tri_1">Triceratopo vuol dire: faccia con tre corna.</string>
+    <string name="dino_tri_2">Mangiava solo piante. Le tagliava con il becco!</string>
+    <string name="dino_tri_3">Il grande ventaglio dietro la testa si chiama collare.</string>
+    <string name="dino_tri_4">All’inizio le sue corna erano piccolissime. Sono cresciute con lui!</string>
+    <string name="dino_tri_5">Da grande era pesante come un elefante.</string>
+    <string name="dino_tri_6">Viveva nello stesso periodo del tirannosauro.</string>
+    <string name="dino_tri_7">Viveva 66 milioni di anni fa, molto prima delle persone.</string>
+    <string name="dino_dip_1">Il diplodoco aveva un collo lunghissimo.</string>
+    <string name="dino_dip_2">Inghiottiva le foglie senza masticarle!</string>
+    <string name="dino_dip_3">La sua coda era ancora più lunga del collo.</string>
+    <string name="dino_dip_4">Camminava su quattro zampe, come un elefante.</string>
+    <string name="dino_dip_5">Da grande era lungo come due autobus.</string>
+    <string name="dino_dip_6">La sua testa era piccolissima per un corpo così grande.</string>
+    <string name="dino_dip_7">Viveva 150 milioni di anni fa, molto prima del triceratopo.</string>
+</resources>

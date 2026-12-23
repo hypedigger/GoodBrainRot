@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="activity_dino">Un dinosaure à la maison</string>
+    <string name="dino_parent">Pour le parent : la caméra montre votre pièce derrière le dinosaure. L’image ne quitte jamais cet appareil.</string>
+    <string name="dino_use_camera">Utiliser la caméra</string>
+    <string name="dino_room">Salon dessiné</string>
+    <string name="dino_watch">Regarde où tu marches !</string>
+    <string name="dino_point">Vise le sol</string>
+    <string name="dino_tap">Touche pour poser l’œuf</string>
+    <string name="dino_knock">Toque sur l’œuf !</string>
+    <string name="dino_call">Appeler</string>
+    <string name="dino_leaf">Donner des feuilles</string>
+    <string name="dino_photo">Prendre une photo</string>
+    <string name="dino_photos">Mes photos</string>
+    <string name="dino_no_photo">Tes photos seront ici</string>
+    <string name="dino_new_egg">Un nouvel œuf</string>
+    <string name="dino_hold">Appuie longtemps pour effacer</string>
+    <string name="dino_find">Il est par là !</string>
+    <string name="dino_no_gl">Cet appareil ne peut pas montrer le dinosaure.</string>
+    <string name="dino_tri">Tricératops</string>
+    <string name="dino_dip">Diplodocus</string>
+    <string name="dino_egg">Les bébés dinosaures sortaient d’un œuf, comme les poussins !</string>
+    <string name="dino_tri_1">Tricératops veut dire : tête à trois cornes.</string>
+    <string name="dino_tri_2">Il ne mangeait que des plantes. Il les coupait avec son bec !</string>
+    <string name="dino_tri_3">Le grand éventail derrière sa tête s’appelle une collerette.</string>
+    <string name="dino_tri_4">Ses cornes étaient d’abord toutes petites. Elles ont grandi avec lui !</string>
+    <string name="dino_tri_5">Une fois grand, il était aussi lourd qu’un éléphant.</string>
+    <string name="dino_tri_6">Il vivait en même temps que le tyrannosaure.</string>
+    <string name="dino_tri_7">Il vivait il y a 66 millions d’années, bien avant les humains.</string>
+    <string name="dino_dip_1">Le diplodocus avait un cou très, très long.</string>
+    <string name="dino_dip_2">Il avalait les feuilles sans les mâcher !</string>
+    <string name="dino_dip_3">Sa queue était encore plus longue que son cou.</string>
+    <string name="dino_dip_4">Il marchait à quatre pattes, comme un éléphant.</string>
+    <string name="dino_dip_5">Une fois grand, il était aussi long que deux autobus.</string>
+    <string name="dino_dip_6">Sa tête était toute petite pour un si grand corps.</string>
+    <string name="dino_dip_7">Il vivait il y a 150 millions d’années, bien avant le tricératops.</string>
+</resources>
