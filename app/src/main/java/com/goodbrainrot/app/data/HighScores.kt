@@ -76,6 +76,7 @@ object HighScores {
     object Games {
         const val BUBBLES = "bubbles"
         const val STARS = "stars"
+        const val JUMP = "jump"
         const val SHMUP = "shmup"
         const val SHMUP_HARD = "shmup_hard" // Crimson Sky en difficile : tableau séparé du mode normal
         const val SHMUP_TIMED = "shmup_timed"
@@ -85,6 +86,6 @@ object HighScores {
         const val GARDEN_ZEN = "garden_zen"
         const val GARDEN_RUSH = "garden_rush"
         const val GARDEN_SLICE = "garden_slice"
-        val ALL = listOf(BUBBLES, STARS, SHMUP, SHMUP_HARD, SHMUP_TIMED, SHMUP_BOSSRUSH, VROUM, VROUM_ENDLESS, GARDEN_ZEN, GARDEN_RUSH, GARDEN_SLICE)
+        val ALL = listOf(BUBBLES, STARS, JUMP, SHMUP, SHMUP_HARD, SHMUP_TIMED, SHMUP_BOSSRUSH, VROUM, VROUM_ENDLESS, GARDEN_ZEN, GARDEN_RUSH, GARDEN_SLICE)
     }
 }
