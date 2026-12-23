@@ -319,7 +319,7 @@ fun BubblesGame(onBack: () -> Unit) {
             ) }
             ArcadePhase.PLAYING -> if (duo) {
                 ArcadeTimer(controller)
-                BubblesDuoPlay(controller, sides, onBack = toLevels)
+                BubblesDuoPlay(controller, sides, onBack = pause::show)
             } else {
                 TapLayer(controller, world, jackpot, tally)
                 ArcadeTimer(controller)
@@ -351,9 +351,12 @@ fun BubblesGame(onBack: () -> Unit) {
             ) }
         }
         GamePauseMenu(pause, Color(0xFF5B4BC4), onRestart = {
-            controller.startGame(controller.level)
-            synchronized(world) { world.startGame(controller.level.ordinal, controller.speedFactor()) }
-        }, onQuit = toLevels)
+            if (duo) startDuo(controller.level, sides[0].world.scene)
+            else {
+                controller.startGame(controller.level)
+                synchronized(world) { world.startGame(controller.level.ordinal, controller.speedFactor(), world.scene) }
+            }
+        }, onQuit = toLevels, faceToFace = duo && rootCoords?.size.let { it != null && it.height > it.width })   // (à plat entre deux enfants : chacun son menu)
     }
 }
 
