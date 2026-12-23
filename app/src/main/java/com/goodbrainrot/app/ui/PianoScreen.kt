@@ -32,11 +32,15 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.zIndex
 import com.goodbrainrot.app.Haptics
 import com.goodbrainrot.app.R
 import com.goodbrainrot.app.Settings
 import com.goodbrainrot.app.audio.Instruments
 import com.goodbrainrot.app.audio.SoundEngine
+import com.goodbrainrot.app.ui.mascot.DancingMascot
+import com.goodbrainrot.app.ui.mascot.danceSize
+import com.goodbrainrot.app.ui.mascot.rememberMascotDance
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlin.math.min
@@ -135,9 +139,11 @@ fun PianoScreen(onBack: () -> Unit) {
 
     // [slide] : note déclenchée en glissant le doigt d'une touche à l'autre → pas de vibration
     // (le moteur du téléphone qui claque à chaque touche s'entendait par-dessus le glissando)
+    val dance = rememberMascotDance()
     fun strike(midi: Int, slide: Boolean) {
         val freq = midiToFreq(midi)
         if (toy || !Instruments.piano.play(freq)) SoundEngine.playToyPiano(freq)
+        dance.note((midi - 36) / 60f, if (slide) 0.45f else 0.7f)
         if (!slide) Haptics.tap(context)
     }
 
@@ -146,11 +152,13 @@ fun PianoScreen(onBack: () -> Unit) {
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
+                    .zIndex(1f)
                     .padding(end = 6.dp),
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 BackButton(onBack = onBack)
+                DancingMascot(dance, danceSize(LocalConfiguration.current.screenWidthDp.dp, LocalConfiguration.current.screenHeightDp.dp))
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     // bascule arc-en-ciel / classique : l'icône montre le clavier qu'on obtiendra
                     GlassIconButton(

@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="activity_matter">Caja mágica</string>
+    <string name="matter_sand">La arena</string>
+    <string name="matter_rainbow">La arena arcoíris</string>
+    <string name="matter_water">El agua</string>
+    <string name="matter_seeds">Las semillas</string>
+    <string name="matter_snow">La nieve</string>
+    <string name="matter_stones">Las piedras</string>
+    <string name="matter_dye">Los colores</string>
+    <string name="matter_fire">El fuego</string>
+    <string name="matter_frost">El viento helado</string>
+    <string name="matter_lava">La lava</string>
+    <string name="matter_spoon">La cuchara</string>
+    <string name="matter_undo">Deshacer</string>
+    <string name="matter_empty">Vaciar la caja</string>
+    <string name="matter_empty_how">Mantén pulsado para vaciar la caja</string>
+    <string name="matter_no_gl">Este teléfono no puede mostrar la caja mágica.</string>
+    <string name="wonder_flower">¡Haz crecer una flor!</string>
+    <string name="wonder_pool">¡Llena la caja de agua!</string>
+    <string name="wonder_float">¡Haz flotar un juguete!</string>
+    <string name="wonder_lily">¡Haz crecer un nenúfar!</string>
+    <string name="wonder_ice">¡Haz hielo!</string>
+    <string name="wonder_green">¡Haz agua verde!</string>
+    <string name="wonder_rain">¡Haz que llueva!</string>
+    <string name="wonder_stone">¡Convierte la lava en piedra!</string>
+    <string name="wonder_glass">¡Convierte la arena en vidrio!</string>
+    <string name="fact_flower">La semilla bebe agua y la flor crece.</string>
+    <string name="fact_pool">¡El agua siempre queda bien plana!</string>
+    <string name="fact_float">El juguete es ligero: ¡flota!</string>
+    <string name="fact_lily">¡El nenúfar vive en el agua!</string>
+    <string name="fact_ice">¡El agua muy fría se vuelve hielo!</string>
+    <string name="fact_green">¡El azul y el amarillo hacen verde!</string>
+    <string name="fact_rain">¡El agua caliente sube como vapor y cae como lluvia!</string>
+    <string name="fact_stone">El agua enfría la lava y se vuelve piedra.</string>
+    <string name="fact_glass">¡La arena muy, muy caliente se derrite y se vuelve vidrio!</string>
+</resources>

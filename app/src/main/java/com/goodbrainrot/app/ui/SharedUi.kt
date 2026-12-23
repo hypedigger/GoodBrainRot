@@ -28,6 +28,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.goodbrainrot.app.ui.theme.InkColor
 import kotlinx.coroutines.launch
+import com.goodbrainrot.app.ui.fx.partyKeep
 
 /**
  * Mode zombie : état global en mémoire (réinitialisé à la fermeture de l'app).
@@ -77,7 +78,7 @@ fun BackButton(onBack: () -> Unit, modifier: Modifier = Modifier) {
             }
             // Nom lu par les lecteurs d'écran (le chevron est dessiné, sans texte).
             .semantics { contentDescription = backLabel }
-            .padding(10.dp)
+            .padding(10.dp).partyKeep()
             .size(40.dp)
             .scale(scale.value)
             .shadow(6.dp, shape, clip = false, ambientColor = Color(0x33000000), spotColor = Color(0x44000000))

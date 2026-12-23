@@ -1,0 +1,9 @@
+<!-- Dessiné pour l'appli : fronde de bois et pastèque -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="96dp" android:height="96dp" android:viewportWidth="96" android:viewportHeight="96">
+    <path android:fillColor="#00000000" android:pathData="M48,90 L48,62 C48,50 26,52 23,24 M48,62 C48,50 70,52 73,24" android:strokeWidth="15" android:strokeColor="#8A5526" android:strokeLineCap="round" android:strokeLineJoin="round"/>
+    <path android:fillColor="#00000000" android:pathData="M48,90 L48,62 C48,50 26,52 23,24 M48,62 C48,50 70,52 73,24" android:strokeWidth="10" android:strokeColor="#E39A55" android:strokeLineCap="round" android:strokeLineJoin="round"/>
+    <path android:fillColor="#00000000" android:pathData="M23,24 L73,24" android:strokeWidth="4" android:strokeColor="#E8CB92" android:strokeLineCap="round"/>
+    <path android:fillColor="#2E9A42" android:strokeColor="#14602A" android:strokeWidth="2.5" android:pathData="M48,4 A19,19 0 1,1 47.9,4 Z"/>
+    <path android:fillColor="#00000000" android:strokeColor="#14602A" android:strokeWidth="4" android:strokeLineCap="round" android:pathData="M48,6 C44,14 52,26 48,40 M37,9 C31,17 34,30 39,38 M59,9 C65,17 62,30 57,38"/>
+    <path android:fillColor="#99FFFFFF" android:pathData="M38,11 a5,3 -35 1,0 5,-3 z"/>
+</vector>

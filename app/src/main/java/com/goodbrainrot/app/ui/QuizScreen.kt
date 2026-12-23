@@ -614,7 +614,7 @@ private fun TileLabel(text: String, win: Boolean, modifier: Modifier) {
 
 /** Montée de niveau : trois étoiles et « Niveau N ! » sur un carton de papier, le temps de la fête. */
 @Composable
-private fun LevelUpOverlay(level: Int) {
+internal fun LevelUpOverlay(level: Int) {
     val scale = remember { Animatable(0f) }
     LaunchedEffect(level) {
         SoundEngine.playLevelUp()

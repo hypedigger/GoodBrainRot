@@ -55,9 +55,31 @@ object Rewards {
 
     /** Saut vers les étoiles : [clouds] nuages gravis et [stars] étoiles attrapées ; une belle ascension vaut une course de Vroum. */
     fun jump(clouds: Int, stars: Int): Int = if (clouds <= 0) 0 else (10 + clouds * 3 + stars * 2).coerceAtMost(180)
+    /**
+     * Les Copains Boing : un match (moins d'une minute), gagné ou non ; les [bravos] récompensent les beaux gestes, avec un
+     * plafond. À durée égale, un quiz rapporte toujours nettement plus.
+     */
+    fun arena(won: Boolean, bravos: Int): Int = 18 + (bravos / 8).coerceIn(0, 18) + (if (won) 8 else 0)
+    /** Une boule finie : [things] objets collés, [counted] défis « compte avec moi » réussis (autant qu'une course de Vroum). */
+    fun ball(things: Int, counted: Int): Int = 40 + (things / 10).coerceAtMost(40) + 8 * counted.coerceAtMost(6)
+    /** Boîte à matières : une réaction découverte, payée une seule fois par enfant. Le reste du jeu ne rapporte rien. */
+    const val WONDER = 20
 
     /** Un morceau de difficulté [level] (1 à 3) joué en entier ; [first] : l'enfant ne le savait pas encore. */
     fun song(level: Int, first: Boolean): Int = SONG[(level - 1).coerceIn(0, 2)] + (if (first) NEW_SONG else 0)
+
+    /**
+     * Un niveau d'Animaux en gelée fini : [first] fois davantage, puis pour chaque étoile de plus qu'avant ([newStars]).
+     * Le mode calme paie un peu selon le score, avec un plafond : on y reste pour le plaisir.
+     */
+    fun jellyLevel(first: Boolean, newStars: Int): Int = (if (first) 35 else 15) + 10 * newStars.coerceIn(0, 3)
+    fun jellyCalm(score: Int): Int = (score / 250).coerceIn(0, 50)
+
+    /**
+     * Une tour renversée au lance-pierre avec [stars] étoiles (1 à 3) ; chaque étoile gagnée pour la première fois compte
+     * en plus ([before] : les étoiles déjà obtenues sur cette tour). Trois étoiles d'un coup : autant qu'une course.
+     */
+    fun tower(stars: Int, before: Int): Int = 10 + 12 * stars + 25 * (stars - before).coerceAtLeast(0)
 
     /**
      * Première ouverture de la bourse commune : les pièces de Vroum et celles du jardin s'additionnent. Un enfant qui
@@ -65,6 +87,9 @@ object Rewards {
      */
     fun openingPurse(vroum: Int?, garden: Int?, vroumStars: Int): Int = (vroum ?: garageGift(vroumStars)) + (garden ?: 0)
     fun garageGift(vroumStars: Int): Int = WELCOME + 20 * vroumStars
+
+    /** Un livre animé refermé : [pages] doubles pages écoutées jusqu'au bout. L'histoire du soir, elle, ne rapporte rien. */
+    fun story(pages: Int): Int = 8 * pages.coerceIn(0, 8)
 
     /** Quelque chose à acheter : [id] dans sa boutique, et son prix. */
     open class Item(val id: String, val price: Int)

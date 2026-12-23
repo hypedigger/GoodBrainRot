@@ -1,9 +1,9 @@
 package com.goodbrainrot.app.ui.jump
 
 import android.opengl.Matrix
-import com.goodbrainrot.app.ui.toy.ToyGfx
-import com.goodbrainrot.app.ui.toy.ToyMesh
-import com.goodbrainrot.app.ui.toy.ToyScene
+import com.goodbrainrot.app.ui.clay.ToyGfx
+import com.goodbrainrot.app.ui.clay.ToyMesh
+import com.goodbrainrot.app.ui.clay.ToyScene
 import java.util.concurrent.ConcurrentLinkedQueue
 import kotlin.math.PI
 import kotlin.math.abs

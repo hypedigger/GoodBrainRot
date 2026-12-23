@@ -86,6 +86,10 @@ object HighScores {
         const val GARDEN_ZEN = "garden_zen"
         const val GARDEN_RUSH = "garden_rush"
         const val GARDEN_SLICE = "garden_slice"
-        val ALL = listOf(BUBBLES, STARS, JUMP, SHMUP, SHMUP_HARD, SHMUP_TIMED, SHMUP_BOSSRUSH, VROUM, VROUM_ENDLESS, GARDEN_ZEN, GARDEN_RUSH, GARDEN_SLICE)
+        const val ARENA = "arena" // Les Copains Boing : bravos du public en un match
+        /** La boule qui ramasse tout : le plus d'objets collés, une clé par ville (« ball_sunny »…). */
+        const val BALL = "ball_"
+        const val JELLY_CALM = "jelly_calm"
+        val ALL = listOf(BUBBLES, STARS, JUMP, SHMUP, SHMUP_HARD, SHMUP_TIMED, SHMUP_BOSSRUSH, VROUM, VROUM_ENDLESS, GARDEN_ZEN, GARDEN_RUSH, GARDEN_SLICE, JELLY_CALM, ARENA)
     }
 }

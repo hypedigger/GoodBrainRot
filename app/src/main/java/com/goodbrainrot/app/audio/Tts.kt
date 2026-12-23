@@ -7,6 +7,7 @@ import android.media.AudioAttributes
 import android.media.MediaPlayer
 import android.os.Bundle
 import android.speech.tts.TextToSpeech
+import android.speech.tts.UtteranceProgressListener
 import androidx.appcompat.app.AppCompatDelegate
 import androidx.compose.runtime.mutableStateOf
 import java.security.MessageDigest
@@ -38,6 +39,8 @@ object Tts {
 
     private var tts: TextToSpeech? = null
     private var ready = false
+    @Volatile private var utterance = ""
+    private var said = 0
     private var appContext: Context? = null
     private var lifecycleHooked = false
 
@@ -68,8 +71,20 @@ object Tts {
         if (tts != null) return
         tts = TextToSpeech(app) { status ->
             ready = status == TextToSpeech.SUCCESS
+            if (ready) tts?.setOnUtteranceProgressListener(meter)
             applyLocale()
         }
+    }
+
+    /** La voix du téléphone, écoutée pendant qu'elle se fabrique : c'est elle qui bouge les lèvres de la mascotte. */
+    private val meter = object : UtteranceProgressListener() {
+        override fun onBeginSynthesis(id: String?, rate: Int, format: Int, channels: Int) { if (id == utterance) VoiceMeter.synthBegins(rate, format, channels) }
+        override fun onAudioAvailable(id: String?, audio: ByteArray?) { if (audio != null && id == utterance) VoiceMeter.synthAudio(audio) }
+        override fun onStart(id: String?) { if (id == utterance) VoiceMeter.synthStarted() }
+        override fun onRangeStart(id: String?, start: Int, end: Int, frame: Int) { if (id == utterance) VoiceMeter.synthWord(end - start) }
+        override fun onDone(id: String?) { if (id == utterance) VoiceMeter.synthDone() }
+        override fun onStop(id: String?, interrupted: Boolean) { if (id == utterance) VoiceMeter.synthDone() }
+        @Deprecated("Deprecated in Java") override fun onError(id: String?) { if (id == utterance) VoiceMeter.synthDone() }
     }
 
     fun currentLocale(): Locale {
@@ -155,13 +170,14 @@ object Tts {
 
     private fun releasePlayer(mp: MediaPlayer?) {
         if (mp == null) return
+        VoiceMeter.finished(mp)
         synchronized(this) { if (player === mp) player = null }
         try { mp.setOnCompletionListener(null); mp.setOnPreparedListener(null); mp.setOnErrorListener(null) } catch (_: Exception) { }
         try { mp.release() } catch (_: Exception) { }
     }
 
     /** Joue l'enregistrement de [text] s'il existe ; renvoie false sinon (ou si la lecture ne démarre pas). */
-    private fun playClip(text: String, voice: Voice?): Boolean {
+    private fun playClip(text: String, voice: Voice?, story: Narration? = null): Boolean {
         val ctx = appContext ?: return false
         val lang = clipLang()
         val names = clips(lang)
@@ -186,11 +202,12 @@ object Tts {
             val current = mp
             mp.setOnPreparedListener { p ->
                 // arrêté ou remplacé entre-temps : on ne dit rien
-                if (synchronized(this) { player === p }) { try { p.start() } catch (_: Exception) { releasePlayer(p) } }
+                if (synchronized(this) { player === p }) { try { p.start(); VoiceMeter.started(p); story?.begins(p) } catch (_: Exception) { releasePlayer(p); story?.done = true } }
             }
-            mp.setOnCompletionListener { releasePlayer(it) }
-            mp.setOnErrorListener { p, _, _ -> releasePlayer(p); true }
+            mp.setOnCompletionListener { story?.done = true; releasePlayer(it) }
+            mp.setOnErrorListener { p, _, _ -> story?.done = true; releasePlayer(p); true }
             synchronized(this) { player = current }
+            VoiceMeter.prepare(ctx, "$CLIP_ROOT/$lang/$name.ogg", current)
             mp.prepareAsync()   // pas d'attente sur le fil de l'interface (les acclamations partent en pleine course)
             true
         } catch (_: Exception) {
@@ -213,7 +230,54 @@ object Tts {
         if (!applyLocale()) return false
         val engine = tts ?: return false
         engine.setSpeechRate(0.85f)
-        return engine.speak(text, TextToSpeech.QUEUE_FLUSH, null, "goodbrainrot") == TextToSpeech.SUCCESS
+        engine.setOnUtteranceProgressListener(meter)      // (une histoire a pu prendre la place)
+        utterance = "goodbrainrot${++said}"      // (un nom par phrase : la fin de la précédente ne ferme pas la bouche de celle-ci)
+        return engine.speak(text, TextToSpeech.QUEUE_FLUSH, null, utterance) == TextToSpeech.SUCCESS
+    }
+
+    // ---------------------------------------------------------------------------------------------
+    // Histoires racontées : la même voix, plus ou moins vite et fort, et l'endroit où elle en est
+    // ---------------------------------------------------------------------------------------------
+
+    /** Une phrase d'histoire en train d'être dite ; à lire à chaque image pour éclairer le mot prononcé. */
+    class Narration internal constructor(internal val id: String, internal val rate: Float, internal val volume: Float) {
+        @Volatile var started = false; internal set
+        @Volatile var done = false; internal set
+        /** Première lettre du mot que dit la voix du téléphone ; -1 si elle ne le dit pas. */
+        @Volatile var at = -1; internal set
+        @Volatile private var mp: MediaPlayer? = null
+        internal fun begins(p: MediaPlayer) {
+            mp = p; started = true
+            // les enregistrements sont dits au bon rythme : la vitesse demandée s'applique telle quelle
+            try { p.setVolume(volume, volume); if (rate != 1f) p.playbackParams = p.playbackParams.setSpeed(rate) } catch (_: Exception) { }
+        }
+        /** Part de l'enregistrement déjà jouée (0 à 1), ou -1 quand c'est la voix du téléphone qui parle. */
+        fun played(): Float { val p = mp ?: return -1f; if (done) return 1f; return try { p.currentPosition / p.duration.coerceAtLeast(1).toFloat() } catch (_: Exception) { -1f } }
+    }
+
+    @Volatile private var narration: Narration? = null
+    private var stories = 0
+    private val follow = object : UtteranceProgressListener() {
+        private fun mine(id: String?) = narration?.takeIf { it.id == id }
+        override fun onStart(id: String?) { mine(id)?.started = true }
+        override fun onRangeStart(id: String?, start: Int, end: Int, frame: Int) { mine(id)?.at = start }
+        override fun onDone(id: String?) { mine(id)?.done = true }
+        override fun onStop(id: String?, interrupted: Boolean) { mine(id)?.done = true }
+        @Deprecated("Deprecated in Java") override fun onError(id: String?) { mine(id)?.done = true }
+    }
+
+    /** Raconte [text], à la vitesse [rate] et au volume [volume] ; nul si rien ne peut être dit (l'histoire s'affiche alors en silence). */
+    fun narrate(text: String, rate: Float = 1f, volume: Float = 1f): Narration? {
+        stop()
+        if (SoundEngine.muted || SoundEngine.appPaused) return null
+        val n = Narration("story${++stories}", rate, volume); narration = n
+        if (playClip(text, Voice.SOFT, n)) return n
+        if (!applyLocale()) return null
+        val engine = tts ?: return null
+        engine.setSpeechRate(0.85f * rate)
+        engine.setOnUtteranceProgressListener(follow)
+        val extra = Bundle().apply { putFloat(TextToSpeech.Engine.KEY_PARAM_VOLUME, volume) }
+        return if (engine.speak(text, TextToSpeech.QUEUE_FLUSH, extra, n.id) == TextToSpeech.SUCCESS) n else null
     }
 
     /** Une phrase est-elle en train d'être dite (enregistrement ou voix système) ? */

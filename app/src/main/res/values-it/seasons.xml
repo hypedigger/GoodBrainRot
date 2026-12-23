@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="seasons_title">Stagioni e feste</string>
+    <string name="seasons_desc">Gli scenari seguono la data di questo telefono: fiori, estate, foglie d\'autunno, neve. Non c\'è niente da vincere e niente da perdere.</string>
+    <string name="seasons_switch">Le stagioni negli scenari</string>
+    <string name="parties_switch">Le piccole feste</string>
+    <string name="parties_desc">Luci d\'inverno, anno nuovo, uova nascoste in primavera e zucche in autunno.</string>
+</resources>
