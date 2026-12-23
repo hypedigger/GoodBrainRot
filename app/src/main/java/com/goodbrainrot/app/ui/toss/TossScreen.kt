@@ -131,7 +131,7 @@ fun TossScreen(onBack: () -> Unit, onOpenReward: (String) -> Unit) {
                     // chez les petits, on compte les panneaux à voix haute au passage
                     is TossEvent.Post -> if (rules.posts == 1) ToyVoice.say(e.number.toString()) else SoundEngine.playXylo(520.0 + 40.0 * (e.number / rules.posts), 260, 0.4f)
                     is TossEvent.Stop -> { throws = throws + e.number; Sfx.play("vv_applause", 0.6f, 1f); Haptics.tap(context); launch { delay(350); ToyVoice.say(if (rules.posts == 1) e.number.toString() else context.resources.getQuantityString(R.plurals.toss_metres, e.number, e.number)) } }
-                    TossEvent.Done -> { playing = false; if (throws.size > 1 && throws.count { it == throws.max() } == 1) { android.util.Log.i("Toy", "asked"); asking = throws } else finish(throws, false) }
+                    TossEvent.Done -> { playing = false; if (throws.size > 1 && throws.count { it == throws.max() } == 1) asking = throws else finish(throws, false) }
                 }
             }
         }
