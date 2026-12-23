@@ -100,7 +100,7 @@ private fun sceneOf(kind: LittleKind) = when (kind) {
 
 /** Nombre de pièces choisi à la main (0 : selon l'âge). */
 private const val PIECES_KEY = "little_pieces"
-private fun seenKey(kind: LittleKind) = "little_seen_${kind.key}"
+internal fun seenKey(kind: LittleKind) = "little_seen_${kind.key}"
 
 private class Turn(val game: LittleGame, val promptRes: Int)
 

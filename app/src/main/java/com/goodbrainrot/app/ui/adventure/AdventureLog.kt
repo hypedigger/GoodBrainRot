@@ -7,8 +7,12 @@ import com.goodbrainrot.app.data.ChildData
 import com.goodbrainrot.app.data.Profiles
 import com.goodbrainrot.app.data.Rewards
 import com.goodbrainrot.app.data.Stats
+import com.goodbrainrot.app.ui.DrawingStore
 import com.goodbrainrot.app.ui.buildPool
 import com.goodbrainrot.app.ui.categoryKey
+import com.goodbrainrot.app.ui.little.LittleKind
+import com.goodbrainrot.app.ui.little.PUZZLES_KEY
+import com.goodbrainrot.app.ui.little.seenKey
 
 /** Le voyage de l'enfant actif, lu dans ses progrès de toute l'appli. */
 internal class Journey(val legs: List<Leg>, val spots: List<Spot>, val known: Known, val at: Int, val done: BooleanArray, val gifts: Set<Int>) {
@@ -25,14 +29,15 @@ internal object AdventureLog {
     private const val DONE = "adv_done"; private const val GIFTS = "adv_gifts"; private const val SEEN = "adv_seen"
 
     /** Lit les progrès et note ce qui vient d'être franchi. À appeler hors du fil principal (il compte les images). */
-    fun journey(context: Context): Journey {
+    suspend fun journey(context: Context): Journey {
         val child = Profiles.current()
         val legs = AdventurePath.of(child.age, child.allowed) { buildPool(context, it).size }
         val types = legs.flatMap { it.steps }.mapNotNull { it.type }.toSet()
         val learned = types.associate { t -> categoryKey(t) to Stats.learnedCount(categoryKey(t)) }
         val begun = types.associate { t: QuizType -> val k = categoryKey(t); val sure = Stats.learnedKeys(k); k to Stats.metKeys(k).count { it !in sure && Stats.box(k, it) > 0 } }
         val before = ChildData.set(DONE)
-        val known = Known(learned, Settings.learnedSongs(), begun, before)
+        val made = LittleKind.entries.filter { ChildData.flag(seenKey(it)) }.associate { it.key to 1 } + mapOf(LittleKind.PUZZLE.key to ChildData.set(PUZZLES_KEY).size, DRAWINGS to DrawingStore.list().size)
+        val known = Known(learned, Settings.learnedSongs(), begun, before, made)
         val p = AdventurePath.progress(legs, known); val all = legs.flatMap { it.steps }
         val now = before + all.filterIndexed { i, _ -> p.open[i] }.map { it.id }
         if (now.size > before.size) ChildData.put(DONE to now)
