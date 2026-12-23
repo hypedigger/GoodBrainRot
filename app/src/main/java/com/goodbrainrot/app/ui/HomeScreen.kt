@@ -61,7 +61,8 @@ fun HomeScreen(onOpenActivity: (String) -> Unit, onOpenOptions: () -> Unit) {
     val activity = LocalContext.current.findActivity()
     var showProfile by remember { mutableStateOf(false) }
     val profileVersion by Profiles.version
-    val hubs = remember(profileVersion) { homeHubs(Profiles.current().age) }
+    val party = com.goodbrainrot.app.ui.party.rememberPartyDay()      // son anniversaire : le gâteau passe devant tout
+    val hubs = remember(profileVersion, party) { (if (party) listOf(MenuEntry(Routes.PARTY, "", R.string.party_open, iconRes = R.drawable.ic_party)) else emptyList()) + homeHubs(Profiles.current().age) }
 
     if (showProfile) ProfileDialog(onDismiss = { showProfile = false })
 
@@ -178,7 +179,8 @@ fun HomeScreen(onOpenActivity: (String) -> Unit, onOpenOptions: () -> Unit) {
                 }
                 Row(Modifier.fillMaxWidth().weight(1f), verticalAlignment = Alignment.Bottom) {
                     Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.padding(end = 10.dp)) {
-                        WardrobeButton(Modifier.zIndex(1f).padding(bottom = if (compact) 6.dp else 16.dp)) { onOpenActivity(Routes.WARDROBE) }
+                        // (assez haut pour le chapeau le plus grand : l'image 3D passe devant les boutons)
+                        WardrobeButton(Modifier.padding(bottom = if (compact) 40.dp else 56.dp)) { onOpenActivity(Routes.WARDROBE) }
                         HomeMascot(size = if (compact) 92.dp else 112.dp, quiet = quiet)
                     }
                     MenuGrid(
@@ -218,7 +220,8 @@ fun HomeScreen(onOpenActivity: (String) -> Unit, onOpenOptions: () -> Unit) {
                 entries = hubs, centerLastRow = true,
                 modifier = Modifier
                     .fillMaxWidth()
-                    .weight(1f),
+                    .weight(1f)
+                    .padding(start = if (wide) 205.dp else 0.dp),     // tablette couchée : la mascotte garde sa marge, elle ne couvre aucune tuile
                 centerVertically = large,
                 onOpen = onOpenActivity
             )
@@ -236,7 +239,7 @@ fun HomeScreen(onOpenActivity: (String) -> Unit, onOpenOptions: () -> Unit) {
             }
         }
         if (wide && maxHeight >= 500.dp) Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.align(Alignment.BottomStart).padding(start = 30.dp, bottom = 12.dp)) {
-            WardrobeButton(Modifier.zIndex(1f).padding(bottom = 26.dp)) { onOpenActivity(Routes.WARDROBE) }
+            WardrobeButton(Modifier.padding(bottom = 88.dp)) { onOpenActivity(Routes.WARDROBE) }
             HomeMascot(size = 190.dp, quiet = quiet)
         }
     } }

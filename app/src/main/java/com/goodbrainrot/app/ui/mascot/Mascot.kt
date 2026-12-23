@@ -3,6 +3,7 @@ package com.goodbrainrot.app.ui.mascot
 import java.util.Random
 import kotlin.math.PI
 import kotlin.math.abs
+import kotlin.math.cos
 import kotlin.math.exp
 import kotlin.math.hypot
 import kotlin.math.max
@@ -46,6 +47,11 @@ class Mascot(seed: Long = System.nanoTime()) {
         set(v) { synchronized(this) { if (field != v) { field = v; moodTime = 0f } } }
     @Volatile var costume: Costume = Costume.NONE
         set(v) { if (field != v) { field = v; synchronized(this) { vel[SQUASH] -= 3.2f } } }
+
+    /** Elle marche (0 : arrêtée, 1 : d'un bon pas) ; l'écran la déplace. */
+    @Volatile var walk = 0f
+    /** Elle porte quelque chose devant elle, des deux mains (0 à 1). */
+    @Volatile var carry = 0f
 
     /** Dit [text] en bougeant les lèvres ; faux si elle doit se taire. */
     fun say(text: String): Boolean = voice?.say(text) == true
@@ -141,6 +147,7 @@ class Mascot(seed: Long = System.nanoTime()) {
         actPose(dt)
         speak(dt)
         dancer.pose(dt)
+        stroll(dt)
         eyes(m, dt)
         fly(dt)
         springs(dt)
@@ -278,6 +285,19 @@ class Mascot(seed: Long = System.nanoTime()) {
             Act.BOW -> { val o = sin(MascotGeo.smooth(t / n) * PI.toFloat()); mix(PITCH, 0.48f, o); mix(SQUASH, 0.93f, o); arm(1, 0.75f, -0.30f, 0.95f, -0.90f, 0.10f, 0.20f, w); arm(-1, 1.35f, -0.25f, -0.10f, 0.80f, -0.35f, -0.40f, w) }
         }
         if (a != Act.SPIN && a != Act.SHOW_OFF) spin = 0f
+    }
+    private var stepPhase = 0f
+    /** La marche : un pied après l'autre, le corps qui se dandine et rebondit ; et les mains sous ce qu'elle porte. */
+    private fun stroll(dt: Float) {
+        val w = walk.coerceIn(0f, 1f)
+        if (w > 0.01f) {
+            stepPhase += dt * STEP * (0.55f + 0.45f * w)
+            for (s in SIDES) { val p = stepPhase + (if (s > 0) 0f else PI.toFloat()); val up = max(0f, cos(p)); foot(s, 0.30f, 0.20f * up, 0.34f * sin(p), 0.42f * sin(p - 0.7f) * -1f * (0.4f + 0.6f * up), w) }
+            val b = abs(sin(stepPhase)); tgt[SQUASH] += (0.045f - 0.075f * b) * w; tgt[ROLL] += 0.085f * sin(stepPhase) * w; tgt[TWIST] += 0.10f * sin(stepPhase) * w; tgt[PITCH] += 0.05f * w; tgt[YAW] *= 1f - 0.8f * w
+            if (carry < 0.5f) for (s in SIDES) { val a = sin(stepPhase + (if (s > 0) PI.toFloat() else 0f)); arm(s, 1.24f, -0.42f + 0.05f * a, 0.26f + 0.42f * a, 0.25f, -0.80f, 0.15f + 0.6f * a, w) }
+        }
+        val c = carry.coerceIn(0f, 1f)
+        if (c > 0.01f) { for (s in SIDES) arm(s, 0.86f, -0.60f, 1.02f, -0.50f, 0.10f, 0.85f, c); mix(PITCH, tgt[PITCH] - 0.07f, c) }
     }
     /** Tour complet en cours (radians). */
     internal var spin = 0f; private set
@@ -445,6 +465,8 @@ class Mascot(seed: Long = System.nanoTime()) {
         internal const val M_OPEN = 39; internal const val M_WIDE = 40; internal const val M_SMILE = 41; internal const val M_ROUND = 42; internal const val CHEEK = 43
         internal const val COUNT = 44
         private const val MOVES = 6
+        /** Cadence de la marche (radians par seconde). */
+        private const val STEP = 10f
         private val SIDES = intArrayOf(-1, 1)
 
         /** Vivacité et amorti de chaque articulation : le corps rebondit, la bouche et les yeux filent droit. */
