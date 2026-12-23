@@ -67,9 +67,9 @@ internal object ParrotProps {
             FunVoice.MOUSE -> VoiceLook(Disguise(rgb(0xB9B1C9), extras = arrayOf(p, MascotExtra(MOUSE, pal(0xB0A7C2 to 1f, 0xFF9DB8 to 0.8f, 0xFF6F93 to 1.4f)), MascotExtra(WHISKERS, pal(0x4A3E58 to 0.6f)))), 0.80f)
             FunVoice.ROBOT -> VoiceLook(Disguise(rgb(0xA9BFDC), metal = 0.85f, extras = arrayOf(p, MascotExtra(ROBOT, pal(0xD5DCEA to 3f, 0x5B6684 to 3f, 0xFF5A4A to -1f)))), 1f)
             FunVoice.BEAR -> VoiceLook(Disguise(rgb(0xB67B4C), extras = arrayOf(p, MascotExtra(BEAR, pal(0xA86C40 to 0.8f, 0xF0C99A to 0.6f, 0x33201C to 1.7f)))), 1.08f)
-            FunVoice.GIANT -> VoiceLook(Disguise(extras = arrayOf(p)), 1.30f)
+            FunVoice.GIANT -> VoiceLook(Disguise(extras = arrayOf(p)), 1.22f)
             FunVoice.HELIUM -> VoiceLook(Disguise(extras = arrayOf(p, MascotExtra(BALLOONS, pal(0xFF4F72 to 1.9f, 0xFFC52E to 1.9f, 0x3FB4F2 to 1.9f, 0xF4ECFA to 0.5f))), hover = 0.24f, puff = 1f), 0.94f)
-            FunVoice.ECHO -> VoiceLook(Disguise(extras = arrayOf(p)), 0.94f)
+            FunVoice.ECHO -> VoiceLook(Disguise(extras = arrayOf(p)), 0.84f)
         }
     }
 
@@ -163,7 +163,7 @@ internal object ParrotProps {
     private object MouseEars : Solid {
         private fun ear(x: Float, y: Float, z: Float): Float {
             val a = abs(x) - 0.86f; val b = y - 1.17f; val c = z - 0.02f + 0.10f * a
-            val hollow = ell(a, b, c - 0.17f, 0.34f, 0.35f, 0.16f)
+            val hollow = ell(a, b, c - 0.21f, 0.35f, 0.36f, 0.16f)
             return smin(smax(ell(a, b, c, 0.43f, 0.45f, 0.13f), -hollow, 0.03f), capsule(abs(x), y, z, 0.66f, 0.74f, 0f, 0.76f, 0.94f, 0f, 0.13f), 0.10f)
         }
         private fun nose(x: Float, y: Float, z: Float) = ell(x, y - 0.055f, z - 1.135f, 0.082f, 0.064f, 0.075f)
@@ -199,7 +199,7 @@ internal object ParrotProps {
     private object BearBits : Solid {
         private fun ear(x: Float, y: Float, z: Float): Float {
             val a = abs(x) - 0.76f; val b = y - 1.02f; val c = z - 0.03f
-            return smax(ell(a, b, c, 0.30f, 0.29f, 0.17f), -ell(a, b - 0.01f, c - 0.19f, 0.20f, 0.19f, 0.13f), 0.04f)
+            return smax(ell(a, b, c, 0.30f, 0.29f, 0.17f), -ell(a, b - 0.01f, c - 0.25f, 0.21f, 0.20f, 0.13f), 0.04f)
         }
         private fun nose(x: Float, y: Float, z: Float) = smin(ell(x, y - 0.075f, z - 1.125f, 0.125f, 0.075f, 0.085f), ell(x, y - 0.045f, z - 1.125f, 0.07f, 0.07f, 0.075f), 0.04f)
         override fun d(x: Float, y: Float, z: Float) = min(ear(x, y, z), nose(x, y, z))

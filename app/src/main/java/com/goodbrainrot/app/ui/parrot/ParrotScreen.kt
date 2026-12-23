@@ -233,7 +233,7 @@ internal fun ParrotScreen(onBack: () -> Unit) {
                         if (tickled && !brain.busy && now - spoke > 4_500) { spoke = now; brain.sample(lines = MascotLines.TOUCH) }
                         else if (!tickled && !brain.busy) { brain.noise(450); BrainRotSfx.squeeze(Random.nextInt(1, 6)) }
                     }
-                    if (card >= 0) AnimalCard(pool[card % pool.size], minOf(maxWidth * 0.30f, maxHeight * (if (land) 0.40f else 0.26f), 190.dp), Modifier.align(Alignment.TopEnd).padding(top = 62.dp, end = 10.dp), { play(card) }, { next() })
+                    if (card >= 0) AnimalCard(pool[card % pool.size], minOf(maxWidth * 0.30f, maxHeight * (if (land) 0.40f else 0.26f), 190.dp), Modifier.align(Alignment.TopEnd).padding(top = if (land) 8.dp else 62.dp, end = 10.dp), { play(card) }, { next() })
                     val hint = when {
                         sheet != Sheet.NONE -> 0
                         hearing -> R.string.parrot_listening
@@ -242,7 +242,11 @@ internal fun ParrotScreen(onBack: () -> Unit) {
                         !listening && !touched -> R.string.parrot_hint_touch
                         else -> 0
                     }
-                    if (hint != 0) Box(Modifier.align(Alignment.TopCenter).padding(top = 10.dp, start = if (land && hasMic) 122.dp else 62.dp, end = if (land) 12.dp else 62.dp).menuGlass(20.dp).height(42.dp).padding(horizontal = 16.dp), contentAlignment = Alignment.Center) { QuizText(stringResource(hint), maxSp = 19f) }
+                    if (hint != 0) {
+                        // (couché, la carte prend le haut : le mot passe en bas)
+                        val under = land && card >= 0
+                        Box(Modifier.align(if (under) Alignment.BottomCenter else Alignment.TopCenter).padding(top = 10.dp, bottom = 8.dp, start = if (under) 12.dp else if (land && hasMic) 122.dp else 62.dp, end = if (land) 12.dp else 62.dp).menuGlass(20.dp).height(42.dp).padding(horizontal = 16.dp), contentAlignment = Alignment.Center) { QuizText(stringResource(hint), maxSp = 19f) }
+                    }
                 }
             }
             if (land) Row(Modifier.fillMaxSize()) {
