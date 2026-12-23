@@ -291,7 +291,7 @@ internal class CubeWorld(val land: Land) {
     // ------------------------------------------------------------------ la terre et les mondes de départ
     private fun island(small: Boolean) {
         for (z in 0 until N) for (x in 0 until N) {
-            val dx = x + 0.5f - N / 2f; val dz = z + 0.5f - N / 2f; val d = sqrt(dx * dx + dz * dz); val r = rim(atan2(dz, dx), small); val j = hash(x, 7, z) - 0.5f
+            val dx = x + 0.5f - N / 2f; val dz = z + 0.5f - N / 2f; val d = sqrt(dx * dx + dz * dz); val r = rim(atan2(dz, dx), small); val j = (hash(x, 7, z) - 0.5f) * (if (small) 0.25f else 0.7f)
             if (d < r) set(x, GROUND, z, land.top)
             if (d < r - 0.35f) set(x, 3, z, if (land == Land.BEACH) Cube.SAND else Cube.EARTH)
             if (d < r * 0.84f + j * 1.1f) set(x, 2, z, Cube.EARTH)

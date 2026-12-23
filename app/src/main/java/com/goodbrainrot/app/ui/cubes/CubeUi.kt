@@ -150,8 +150,12 @@ private fun PlansCard(plans: List<CubePlan>, big: Boolean, modifier: Modifier, o
     val name = stringResource(R.string.cube_plans); val pop = popIn(3); val done = remember { CubeStore.plans }; val face = remember { plans.firstOrNull { it.id !in done && it.kind == PlanKind.BUILD } ?: plans.last { it.kind == PlanKind.BUILD } }
     Press(name, onClick, modifier.graphicsLayer { scaleX = 0.6f + 0.4f * pop; scaleY = scaleX; alpha = pop.coerceIn(0f, 1f) }) {
         Column(Modifier.fillMaxSize().quizPaper(71, 24.dp, color = CARD[3], lift = 6.dp).padding(8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-            Canvas(Modifier.weight(1f).fillMaxWidth().clip(RoundedCornerShape(17.dp)).background(Color(0xFF4F8FE0))) { blueprint(); isoCubes(face, 0.74f) }
-            Row(Modifier.fillMaxWidth().padding(top = 3.dp), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) { QuizText(name, maxSp = if (big) 26f else 17f, minSp = 9f, modifier = Modifier.weight(1f, fill = false)); if (done.isNotEmpty()) { Spacer(Modifier.width(6.dp)); Canvas(Modifier.size(15.dp)) { quizStar(center, size.minDimension * 0.46f, true) }; QuizText(" ${plans.count { it.id in done }}/${plans.size}", maxSp = if (big) 20f else 13f) } }
+            Box(Modifier.weight(1f).fillMaxWidth()) {
+                Canvas(Modifier.fillMaxSize().clip(RoundedCornerShape(17.dp)).background(Color(0xFF4F8FE0))) { blueprint(); isoCubes(face, 0.74f) }
+                // combien de plans déjà faits : sur l'image, pour laisser au titre toute sa place
+                if (done.isNotEmpty()) Row(Modifier.align(Alignment.TopEnd).padding(5.dp).background(Color(0xE6FFFDF6), RoundedCornerShape(12.dp)).padding(horizontal = 6.dp, vertical = 2.dp), verticalAlignment = Alignment.CenterVertically) { Canvas(Modifier.size(if (big) 20.dp else 14.dp)) { quizStar(center, size.minDimension * 0.46f, true) }; QuizText(" ${plans.count { it.id in done }}/${plans.size}", maxSp = if (big) 19f else 13f) }
+            }
+            QuizText(name, maxSp = if (big) 26f else 17f, minSp = 9f, modifier = Modifier.fillMaxWidth().padding(top = 3.dp))
         }
     }
 }
@@ -163,8 +167,8 @@ private fun Confirm(photo: ImageBitmap?, onNo: () -> Unit, onYes: () -> Unit) {
             if (photo != null) Image(photo, null, Modifier.height(88.dp).width(118.dp).clip(RoundedCornerShape(14.dp)), contentScale = ContentScale.Crop)
             QuizText(stringResource(R.string.cube_restart_ask), maxSp = 20f, maxLines = 3)
             Row(Modifier.fillMaxWidth().height(56.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                EndButton(stringResource(R.string.cube_keep), primary = true, appearAt = 0L, modifier = Modifier.weight(0.54f).fillMaxHeight(), sign = EndIcon.BACK, onClick = onNo)
-                EndButton(stringResource(R.string.cube_restart), primary = false, appearAt = 60L, modifier = Modifier.weight(0.46f).fillMaxHeight(), sign = EndIcon.REPLAY, onClick = onYes)
+                EndButton(stringResource(R.string.cube_keep), primary = true, appearAt = 0L, modifier = Modifier.weight(0.47f).fillMaxHeight(), sign = EndIcon.BACK, onClick = onNo)
+                EndButton(stringResource(R.string.cube_restart), primary = false, appearAt = 60L, modifier = Modifier.weight(0.53f).fillMaxHeight(), sign = EndIcon.REPLAY, onClick = onYes)
             }
         }
     }
