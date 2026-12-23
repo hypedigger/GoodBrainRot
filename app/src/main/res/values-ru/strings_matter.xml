@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="activity_matter">Волшебная коробка</string>
+    <string name="matter_sand">Песок</string>
+    <string name="matter_rainbow">Радужный песок</string>
+    <string name="matter_water">Вода</string>
+    <string name="matter_seeds">Семена</string>
+    <string name="matter_snow">Снег</string>
+    <string name="matter_stones">Камешки</string>
+    <string name="matter_dye">Краски</string>
+    <string name="matter_fire">Огонь</string>
+    <string name="matter_frost">Ледяной ветер</string>
+    <string name="matter_lava">Лава</string>
+    <string name="matter_spoon">Ложка</string>
+    <string name="matter_undo">Отменить</string>
+    <string name="matter_empty">Опустошить коробку</string>
+    <string name="matter_empty_how">Держи палец, чтобы опустошить коробку</string>
+    <string name="matter_no_gl">Этот телефон не может показать волшебную коробку.</string>
+    <string name="wonder_flower">Вырасти цветок!</string>
+    <string name="wonder_pool">Налей полную коробку воды!</string>
+    <string name="wonder_float">Пусти игрушку поплавать!</string>
+    <string name="wonder_lily">Вырасти кувшинку!</string>
+    <string name="wonder_ice">Сделай лёд!</string>
+    <string name="wonder_green">Сделай воду зелёной!</string>
+    <string name="wonder_rain">Вызови дождь!</string>
+    <string name="wonder_stone">Преврати лаву в камень!</string>
+    <string name="wonder_glass">Преврати песок в стекло!</string>
+    <string name="fact_flower">Семечко пьёт воду, и вырастает цветок!</string>
+    <string name="fact_pool">Вода всегда растекается ровно!</string>
+    <string name="fact_float">Игрушка лёгкая, поэтому она плавает!</string>
+    <string name="fact_lily">Кувшинка живёт на воде!</string>
+    <string name="fact_ice">Очень холодная вода превращается в лёд!</string>
+    <string name="fact_green">Синий и жёлтый вместе дают зелёный!</string>
+    <string name="fact_rain">Горячая вода поднимается паром и падает дождём!</string>
+    <string name="fact_stone">Вода остужает лаву, и она становится камнем!</string>
+    <string name="fact_glass">Очень-очень горячий песок плавится и становится стеклом!</string>
+</resources>

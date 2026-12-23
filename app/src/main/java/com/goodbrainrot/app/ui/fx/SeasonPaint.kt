@@ -1,6 +1,8 @@
 package com.goodbrainrot.app.ui.fx
 
+import android.content.Context
 import android.graphics.Bitmap
+import android.graphics.BitmapFactory
 import android.util.LruCache
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
@@ -9,6 +11,7 @@ import kotlinx.coroutines.coroutineScope
 import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.sqrt
+import java.io.File
 
 /**
  * Repeint un décor au crayon aux couleurs de la saison, sans nouvelle image : seuls les verts changent (collines, arbres,
@@ -20,18 +23,41 @@ internal object SeasonPaint {
     private fun key(id: Int, s: Season) = id.toLong() * 8 + s.ordinal
     fun ready(id: Int, s: Season): Bitmap? = done.get(key(id, s))
 
+    /** Déjà repeint, en mémoire ou gardé sur le téléphone lors d'une ouverture précédente : le menu s'ouvre à la bonne couleur. */
+    fun ready(ctx: Context, id: Int, s: Season): Bitmap? = ready(id, s) ?: try {
+        file(ctx, id, s).takeIf { it.isFile }?.let { BitmapFactory.decodeFile(it.path) }?.also { done.put(key(id, s), it) }
+    } catch (_: Throwable) { null }
+    fun kept(ctx: Context, id: Int, s: Season) = file(ctx, id, s).isFile
+
+    /** Un dossier par version de l'appli (les décors peuvent changer) ; c'est du cache, le téléphone peut le vider. */
+    private fun file(ctx: Context, id: Int, s: Season) =
+        File(ctx.cacheDir, "seasons/${com.goodbrainrot.app.BuildConfig.VERSION_CODE}/${ctx.resources.getResourceEntryName(id)}_${s.name}.webp")
+    @Suppress("DEPRECATION")
+    fun keep(ctx: Context, id: Int, s: Season, b: Bitmap) {
+        try {
+            val f = file(ctx, id, s); if (f.isFile) return
+            val dir = f.parentFile!!; dir.mkdirs()
+            dir.parentFile?.listFiles()?.forEach { if (it.name != dir.name) it.deleteRecursively() }
+            val tmp = File(dir, f.name + ".tmp")
+            tmp.outputStream().use { b.compress(Bitmap.CompressFormat.WEBP, 92, it) }
+            tmp.renameTo(f)
+        } catch (_: Throwable) {}        // plus de place : on repeindra
+    }
+
     /** [land] : hauteur (fraction de l'image) où commencent les collines ; [night] : décor du soir, neige lavande. */
-    suspend fun paint(id: Int, src: Bitmap, s: Season, land: Float, night: Boolean): Bitmap? {
+    suspend fun paint(id: Int, src: Bitmap, s: Season, land: Float, night: Boolean, quiet: Boolean = false): Bitmap? {
         if (s == Season.SUMMER) return null
         ready(id, s)?.let { return it }
         return try {
             val w = src.width; val h = src.height
             val out = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
-            coroutineScope {
+            if (quiet) for (y in 0 until h step 40) { strip(src, out, y, min(h, y + 40), s, land, night); kotlinx.coroutines.yield() }
+            else coroutineScope {
                 val rows = (h + STRIPS - 1) / STRIPS
                 (0 until STRIPS).map { k -> async(Dispatchers.Default) { strip(src, out, k * rows, min(h, (k + 1) * rows), s, land, night) } }.awaitAll()
             }
-            done.put(key(id, s), out); out
+            if (!quiet) done.put(key(id, s), out)
+            out
         } catch (e: OutOfMemoryError) { null }        // tant pis : le décor garde ses couleurs
     }
 

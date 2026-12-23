@@ -28,6 +28,9 @@ import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.imageResource
 import com.goodbrainrot.app.R
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.withContext
 import kotlin.math.abs
 import kotlin.math.max
 import kotlin.math.min
@@ -100,19 +103,40 @@ private class DeepPicture(private val image: Bitmap, depth: Depth) {
     }
 }
 
+private fun nightly(id: Int) = id == R.drawable.menu_games_p || id == R.drawable.menu_games_l
+
+/** Depuis l'accueil, au calme : repeint d'avance les décors des autres menus, un par un, pour qu'ils s'ouvrent à la bonne saison. */
+@Composable
+internal fun WarmSeasons(ids: List<Int>) {
+    val ctx = LocalContext.current.applicationContext; val res = LocalContext.current.resources
+    val season = Seasons.look.value.season
+    LaunchedEffect(ids, season) {
+        if (season == null || season == Season.SUMMER) return@LaunchedEffect
+        delay(900)
+        withContext(Dispatchers.Default) {
+            for (id in ids) if (!SeasonPaint.kept(ctx, id, season)) try {
+                val src = ImageBitmap.imageResource(res, id).asAndroidBitmap()
+                SeasonPaint.paint(id, src, season, depthOf(id).land, nightly(id), quiet = true)?.let { SeasonPaint.keep(ctx, id, season, it) }
+            } catch (_: OutOfMemoryError) { return@withContext }
+        }
+    }
+}
+
 /** Le décor d'un menu, en relief quand on penche le téléphone. */
 @Composable
 internal fun DeepScenery(@DrawableRes id: Int, modifier: Modifier = Modifier) {
-    val res = LocalContext.current.resources
-    val image = remember(id) { ImageBitmap.imageResource(res, id).asAndroidBitmap() }
-    val picture = remember(id) { DeepPicture(image, depthOf(id)) }
+    val ctx = LocalContext.current.applicationContext; val res = LocalContext.current.resources
+    // (lu seulement s'il se voit : le plus souvent, le décor de la saison est déjà prêt)
+    val image = remember(id) { lazy { ImageBitmap.imageResource(res, id).asAndroidBitmap() } }
+    val picture = remember(id) { lazy { DeepPicture(image.value, depthOf(id)) } }
     // aux couleurs de la saison : repeint à côté, puis fondu par-dessus le dessin d'origine
     val season = Seasons.look.value.season
-    var painted by remember(id, season) { mutableStateOf(season?.let { SeasonPaint.ready(id, it) }?.let { DeepPicture(it, depthOf(id)) }) }
+    var painted by remember(id, season) { mutableStateOf(season?.let { SeasonPaint.ready(ctx, id, it) }?.let { DeepPicture(it, depthOf(id)) }) }
     val shown = remember(id, season) { Animatable(if (painted != null) 1f else 0f) }
     LaunchedEffect(id, season) {
-        if (season != null && painted == null) SeasonPaint.paint(id, image, season, depthOf(id).land, id == R.drawable.menu_games_p || id == R.drawable.menu_games_l)?.let {
+        if (season != null && painted == null) SeasonPaint.paint(id, image.value, season, depthOf(id).land, nightly(id))?.let {
             painted = DeepPicture(it, depthOf(id)); shown.animateTo(1f, tween(320))
+            withContext(Dispatchers.IO) { SeasonPaint.keep(ctx, id, season, it) }
         }
     }
     // on vient de changer d'écran : le décor se dresse, comme dans un livre animé
@@ -123,7 +147,7 @@ internal fun DeepScenery(@DrawableRes id: Int, modifier: Modifier = Modifier) {
         val far = if (Tilt.able) 16f * density * (min(size.width, size.height) / density / 400f).coerceIn(0.9f, 1.7f) else 0f
         val over = painted; val k = if (over == null) 0f else shown.value
         drawIntoCanvas {
-            if (k < 1f) picture.draw(it.nativeCanvas, size.width, size.height, far, Tilt.x.floatValue, Tilt.y.floatValue, 1f, rise.value)
+            if (k < 1f) picture.value.draw(it.nativeCanvas, size.width, size.height, far, Tilt.x.floatValue, Tilt.y.floatValue, 1f, rise.value)
             if (k > 0f) over?.draw(it.nativeCanvas, size.width, size.height, far, Tilt.x.floatValue, Tilt.y.floatValue, k, rise.value)
         }
     })
