@@ -1,4 +1,4 @@
-package com.goodbrainrot.app.ui.toybox
+package com.goodbrainrot.app.ui.clay
 
 import com.goodbrainrot.app.ui.jump.JumpArt
 import org.junit.Assert.assertEquals

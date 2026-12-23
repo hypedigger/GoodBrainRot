@@ -1,4 +1,4 @@
-package com.goodbrainrot.app.ui.toybox
+package com.goodbrainrot.app.ui.clay
 
 /** Shaders de l'atelier de jouets (GLSL ES 3.00). */
 internal object ToyShaders {

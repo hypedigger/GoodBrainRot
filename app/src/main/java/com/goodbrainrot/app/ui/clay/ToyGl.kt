@@ -1,4 +1,4 @@
-package com.goodbrainrot.app.ui.toybox
+package com.goodbrainrot.app.ui.clay
 
 import android.content.Context
 import android.opengl.GLES30
@@ -144,7 +144,7 @@ internal class ToyRenderer(private val scene: ToyScene, private val cache: ToyCa
         if (++shown == 3) { ready = true; Log.i(TAG, "ready ${(System.nanoTime() - born) / 1_000_000} ms after the surface") }
         stN++; if (stT == 0L) stT = now
         if (now - stT > 5_000_000_000L) {
-            val fps = stN * 1e9f / (now - stT); Log.i(TAG, "%.1f fps %dx%d x%.2f".format(java.util.Locale.ROOT, fps, w, h, SHARP[level])); stN = 0; stT = now
+            val fps = stN * 1e9f / (now - stT); Log.i(TAG, "%.1f fps %dx%d x%.2f, objects %s, thousands of triangles %s (shadow, far, scene)".format(java.util.Locale.ROOT, fps, w, h, SHARP[level], gfx.draws.joinToString("+"), gfx.tris.joinToString("+") { "${it / 1000}" })); stN = 0; stT = now
             slow = if (fps < 40f && !FramePacer.calm) slow + 1 else 0
             if (slow == 2) { slow = 0; if (level < SHARP.size - 1) { level++; gfx.sized = false } }
         }
@@ -174,6 +174,9 @@ internal class ToyGfx {
     private val lp = FloatArray(16); private val lv = FloatArray(16); private val lvp = FloatArray(16)
     private val sprites = Sprites(900)
     private val k3 = FloatArray(3)
+    /** Objets et triangles dessinés dans la dernière image, par passe : ombre, lointain, scène. */
+    val draws = IntArray(3); val tris = IntArray(3)
+    private fun put(m: ToyMesh) { m.draw(); draws[pass]++; tris[pass] += m.count / 3 }
 
     // -------------------------------------------------------------- chargement, étape par étape
     fun begin(): ArrayDeque<() -> Boolean> {
@@ -288,7 +291,7 @@ internal class ToyGfx {
 
     // -------------------------------------------------------------- une image
     fun frame(s: ToyScene, dt: Float) {
-        epoch++; bound = null
+        epoch++; bound = null; java.util.Arrays.fill(draws, 0); java.util.Arrays.fill(tris, 0)
         norm(light.key); norm(light.rim)
         GLES30.glDisable(GLES30.GL_BLEND); GLES30.glEnable(GLES30.GL_DEPTH_TEST); GLES30.glDepthFunc(GLES30.GL_LEQUAL); GLES30.glDepthMask(true); GLES30.glDisable(GLES30.GL_CULL_FACE)
         // ombre
@@ -347,6 +350,10 @@ internal class ToyGfx {
     }
     private fun noiseAt(p: Prog, unit: Int) { GLES30.glActiveTexture(GLES30.GL_TEXTURE0 + unit); GLES30.glBindTexture(GLES30.GL_TEXTURE_3D, noise); GLES30.glUniform1i(p.u("uNoise"), unit); GLES30.glActiveTexture(GLES30.GL_TEXTURE0) }
 
+    /** Un objet de rayon [r] à la hauteur [y] ou à l'abscisse [x], profondeur [z], entre-t-il dans l'image ? (caméra peu inclinée) */
+    fun seesY(y: Float, z: Float, r: Float): Boolean { val c = cam; val k = (c.eye[2] - z) / (c.eye[2] - c.at[2]).coerceAtLeast(0.1f); return kotlin.math.abs(y - (c.eye[1] + (c.at[1] - c.eye[1]) * k)) < (c.eye[2] - z) * c.tanV * 1.04f + r }
+    fun seesX(x: Float, z: Float, r: Float): Boolean { val c = cam; val k = (c.eye[2] - z) / (c.eye[2] - c.at[2]).coerceAtLeast(0.1f); return kotlin.math.abs(x - (c.eye[0] + (c.at[0] - c.eye[0]) * k)) < (c.eye[2] - z) * c.tanV * c.aspect * 1.06f + r }
+
     // -------------------------------------------------------------- objets
     /** Réglages du prochain dessin, remis à zéro après lui. */
     val tint = floatArrayOf(1f, 1f, 1f, 1f); var glow = 0f; var glowGain = 0f
@@ -382,13 +389,13 @@ internal class ToyGfx {
         val p = begin(if (pass == PASS_SHADOW) P_DEPTH else P_TOY)
         GLES30.glUniformMatrix4fv(p.u("uModel"), 1, false, model, 0)
         if (pass != PASS_SHADOW) look(p)
-        m.draw(); rest()
+        put(m); rest()
     }
     fun draw(m: ToyMesh, model: FloatArray, rig: ToyRig) {
         val p = begin(if (pass == PASS_SHADOW) P_DEPTH_SKIN else P_SKIN)
         GLES30.glUniformMatrix4fv(p.u("uModel"), 1, false, model, 0); GLES30.glUniform4fv(p.u("uBone"), rig.n * 3, rig.rows, 0)
         if (pass != PASS_SHADOW) look(p)
-        m.draw(); rest()
+        put(m); rest()
     }
     /** Fourrure : [layers] coques de plus en plus clairsemées ; la longueur vient de la matière de chaque point. */
     fun fur(m: ToyMesh, model: FloatArray, rig: ToyRig, length: Float, layers: Int, scale: Float, droop: Float) {
@@ -396,7 +403,7 @@ internal class ToyGfx {
         val p = begin(P_FUR)
         GLES30.glUniformMatrix4fv(p.u("uModel"), 1, false, model, 0); GLES30.glUniform4fv(p.u("uBone"), rig.n * 3, rig.rows, 0)
         look(p); GLES30.glUniform1f(p.u("uFurScale"), scale); GLES30.glUniform3fv(p.u("uSway"), 1, sway, 0)
-        for (i in 0..layers) { GLES30.glUniform4f(p.u("uShell"), i / layers.toFloat(), length, 0f, droop); m.draw() }
+        for (i in 0..layers) { GLES30.glUniform4f(p.u("uShell"), i / layers.toFloat(), length, 0f, droop); put(m) }
         rest()
     }
 
