@@ -124,7 +124,7 @@ private fun silverLadder(h: Hero) = spread(Looks.SPACE) {
     paint { wash(0x4A4494, 0x5A52A8); for (i in 0..8) patch(Cut.cloud(-0.9f + (i % 3) * 0.9f, -0.2f + (i / 3) * 0.36f, 0.36f, 0.17f, 5, i + 1), if (i % 2 == 0) 0xC9C6F8 else 0xA9A6EA); dots(70, 0xFFF3C0, 0.8f, 0.007f, -1f, 1f, -0.62f, -0.2f) }
     stars(-1, 20, 1.1f, y = 0.60f)
     stand(0f, -0.16f, spine = true) {
-        part(-0.04f, 0.80f, -0.02f, anim = { c -> rz = -16f + c.wave(0.6f) * 2f + c[moon] * 12f }) { art { moonCut(0f, 0f, 0f, 0.20f) }; touch(moon, 0f, 0f, 0.2f, 0.18f, sound = Snd.CHIME, fx = Fx.STARS) }
+        part(-0.04f, 0.775f, -0.02f, anim = { c -> rz = -16f + c.wave(0.6f) * 2f + c[moon] * 12f }) { art { moonCut(0f, 0f, 0f, 0.18f) }; touch(moon, 0f, 0f, 0.2f, 0.18f, sound = Snd.CHIME, fx = Fx.STARS) }
         // l'échelle d'argent pend et se balance un peu
         part(0.05f, 0.70f, 0.05f, anim = { c -> rz = c.wave(0.8f) * 2f; sy = c.pop(0.3f) }) { art { shiny(1f) { for (q in intArrayOf(-1, 1)) tube(floatArrayOf(q * 0.06f, 0f, 0f, q * 0.062f, -0.34f, 0f, q * 0.065f, -0.69f, 0f), 0.009f, 0.009f, 0xAEB9DC, 8, 0xF2F6FF); for (i in 0..8) box(-0.062f, 0.062f, -0.055f - i * 0.075f, -0.040f - i * 0.075f, -0.008f, 0.008f, 0xBFC9E8, 0xFFFFFF) } }
             part(0f, -0.70f, 0.045f, anim = { c -> val u = c[climb]; y = -0.70f + 0.36f * u; x = 0.010f * sin(u * 18.8f); rz = 4f * sin(u * 18.8f) }) { child(h, 0f, 0f, 0f, 0.40f, wave = true, pyjama = true); part(-0.15f, 0.20f, 0.03f) { littleStar(0.055f, s) } } }
@@ -143,7 +143,7 @@ private fun backHome(h: Hero) = spread(Looks.NIGHT) {
     stand(0f, -0.14f, spine = true) {
         art { house(0f, 0f, 0.62f, 0.34f, 0.30f, 0xE9D9C4, 0xC9573F, win = false); window(-0.19f, 0.20f, 0f, 0.11f, 0.14f); window(0.19f, 0.20f, 0f, 0.11f, 0.14f) }
         door(hut, 0f, 0f, 0f, 0.15f, 0.25f, 0x4FA9B8)
-        part(0f, 0.84f, 0.02f, anim = { c -> val q = c.pop(0.9f); sx = q; sy = q; y += 0.008f * c.wave(1f) }) { littleStar(0.125f, s, 1.3f) } }
+        part(0f, 0.77f, 0.02f, anim = { c -> val q = c.pop(0.6f); sx = q; sy = q; y += 0.008f * c.wave(1f) }) { littleStar(0.125f, s, 1.3f) } }
     wheelOn(sky, 0.76f, 0.42f, 0.115f, 0x8E86E8, Snd.CHIME)
     stand(0.24f, 0.18f, delay = 0.35f) { child(h, 0f, 0f, 0f, 0.44f, ry = -8f, wave = true, pyjama = true) }
     stand(-0.24f, 0.22f, delay = 0.4f) { critter(Kind.CAT, 0f, 0f, 0f, 0.30f, cat) }; stand(-0.50f, 0.16f, delay = 0.45f) { critter(Kind.HEDGEHOG, 0f, 0f, 0f, 0.30f) }
