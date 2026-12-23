@@ -261,20 +261,22 @@ private fun ConcertEnd(song: LearnSong, inst: LearnInstrument, earned: Int, onAg
     val pop = remember { Animatable(0f) }
     LaunchedEffect(Unit) { pop.animateTo(1f, spring(dampingRatio = 0.6f, stiffness = 260f)) }
     BoxWithConstraints(Modifier.fillMaxSize().graphicsLayer { alpha = pop.value.coerceIn(0f, 1f); translationY = (1f - pop.value) * 60.dp.toPx() }.padding(horizontal = 16.dp, vertical = 10.dp), contentAlignment = Alignment.Center) {
-        val low = maxHeight < 215.dp
+        val tight = maxHeight < 215.dp; val low = tight && maxWidth > 480.dp      // [low] : couché, tout tient sur deux rangées
+        val big = LocalConfiguration.current.smallestScreenWidthDp >= 600 && maxHeight > 260.dp
+        val key = if (big) 78.dp else if (low) 48.dp else if (tight) 52.dp else 62.dp; val keySp = if (big) 28f else 21f
         val strip: @Composable (Modifier) -> Unit = { m ->
-            RewardStrip(earned, goal, emptyList(), startAt = 500L, modifier = m, height = if (low) 54.dp else 62.dp, onGoal = { onOpenReward(it.route) }, onAlbum = { onOpenReward(Routes.album(albumPageOf(inst))) })
+            RewardStrip(earned, goal, emptyList(), startAt = 500L, modifier = m, height = if (big) 74.dp else if (tight) 54.dp else 62.dp, onGoal = { onOpenReward(it.route) }, onAlbum = { onOpenReward(Routes.album(albumPageOf(inst))) })
         }
-        Column(Modifier.widthIn(max = if (low) 760.dp else 460.dp).fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(if (low) 8.dp else 14.dp)) {
-            val big = stringResource(R.string.concert_bravo)
+        Column(Modifier.widthIn(max = if (low) 760.dp else if (big) 640.dp else 460.dp).fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(if (tight) 8.dp else 14.dp)) {
+            val title = stringResource(R.string.concert_bravo)
             if (low) {
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    QuizText(big, maxSp = 24f, color = Color(0xFFFFE7A6), modifier = Modifier.weight(1f)); strip(Modifier.weight(1.1f))
+                    QuizText(title, maxSp = 24f, color = Color(0xFFFFE7A6), modifier = Modifier.weight(1f)); strip(Modifier.weight(1.9f))
                 }
-            } else { QuizText(big, maxSp = 30f, color = Color(0xFFFFE7A6)); strip(Modifier.fillMaxWidth()) }
+            } else { QuizText(title, maxSp = if (big) 40f else if (tight) 26f else 30f, color = Color(0xFFFFE7A6)); strip(Modifier.fillMaxWidth()) }
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                BigButton(stringResource(R.string.replay), Color(0xFF43A047), if (low) 48.dp else 62.dp, onAgain)
-                BigButton(stringResource(R.string.concert_other), Color(0xFF4C7BE0), if (low) 48.dp else 62.dp, onOther)
+                BigButton(stringResource(R.string.replay), Color(0xFF43A047), key, keySp, onAgain)
+                BigButton(stringResource(R.string.concert_other), Color(0xFF4C7BE0), key, keySp, onOther)
             }
         }
     }
@@ -282,12 +284,12 @@ private fun ConcertEnd(song: LearnSong, inst: LearnInstrument, earned: Int, onAg
 }
 
 @Composable
-private fun RowScope.BigButton(text: String, color: Color, height: androidx.compose.ui.unit.Dp, onClick: () -> Unit) {
+private fun RowScope.BigButton(text: String, color: Color, height: androidx.compose.ui.unit.Dp, sp: Float, onClick: () -> Unit) {
     Box(
         Modifier.weight(1f).height(height).clip(RoundedCornerShape(50)).background(Brush.verticalGradient(listOf(androidx.compose.ui.graphics.lerp(color, Color.White, 0.16f), color)))
             .clickable(role = Role.Button, onClick = onClick).padding(horizontal = 14.dp),
         contentAlignment = Alignment.Center
-    ) { QuizText(text, maxSp = 21f, minSp = 9f, color = Color.White, maxLines = 2) }
+    ) { QuizText(text, maxSp = sp, minSp = 9f, color = Color.White, maxLines = 2) }
 }
 
 /** Secours, si le téléphone refuse la 3D : une scène de papier et ses projecteurs, au rythme du groupe. */
