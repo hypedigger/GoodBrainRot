@@ -62,8 +62,6 @@ import com.goodbrainrot.app.QuizType
 import com.goodbrainrot.app.R
 import com.goodbrainrot.app.audio.SoundEngine
 import com.goodbrainrot.app.audio.Tts
-import com.goodbrainrot.app.data.AgeBand
-import com.goodbrainrot.app.data.Profiles
 import com.goodbrainrot.app.ui.QuizDisplay
 import com.goodbrainrot.app.ui.QuizGold
 import com.goodbrainrot.app.ui.QuizInk
@@ -86,17 +84,18 @@ import kotlin.random.Random
 // ===========================================================================
 
 private const val QUESTIONS = 8
+/** Réponses proposées. */
+private const val ANSWERS = 4
 
 /** Une série au niveau de l'enfant ; [level] ne change qu'entre deux séries. */
-private class MathSeries(val s: Series, val level: Int, val n: Int)
+private class MathSeries(val s: Series, val level: Int)
 
 @Composable
 private fun mathSeries(game: MathGame): MathSeries {
-    val n = if (Profiles.current().age == AgeBand.AGE_7_PLUS) 4 else 3
-    val s = rememberSeries(QUESTIONS, "maths_${game.id}", n)
+    val s = rememberSeries(QUESTIONS, "maths_${game.id}", ANSWERS)
     val level = remember(s.serial) { MathLevels.now(game) }
     s.finish = { stars -> if (MathLevels.finish(game, level, stars)) badgeItem(game, level) else null }
-    return MathSeries(s, level, n)
+    return MathSeries(s, level)
 }
 
 /** L'autocollant d'un niveau réussi : l'image de l'activité et une, deux ou trois étoiles. */
@@ -188,7 +187,7 @@ internal fun CountFarScreen(onBack: () -> Unit, onOpenReward: (String) -> Unit) 
     val m = mathSeries(MathGame.COUNT); val s = m.s
     val last = remember { intArrayOf(0) }
     val n = remember(s.round) { MathRules.count(m.level, Random, last[0]).also { last[0] = it } }
-    val numbers = remember(s.round) { MathRules.near(n, m.n, Random, 1, 100) }
+    val numbers = remember(s.round) { MathRules.near(n, ANSWERS, Random, 1, 100) }
     val picture = remember(s.round) { MathArt.of(context, MathArt.COUNTED.random()) }
     val marks = remember(s.round) { mutableStateMapOf<Int, Int>() }
     val ask = stringResource(R.string.maths_how_many)
@@ -227,7 +226,7 @@ internal fun CompareScreen(onBack: () -> Unit, onOpenReward: (String) -> Unit) {
     val item = remember(q) { textItem("${q.a}${q.sign}${q.b}", "${q.a}${q.sign}${q.b}", "") }
     val id = "${q.a}${q.sign}${q.b}"
     val text = if (s.solved) told else ask
-    if (q.pick) MathScreen(m, QuizType.COUNT, text, onBack, onOpenReward, side = 0.28f, stage = null) { md ->
+    if (q.pick) MathScreen(m, QuizType.COUNT, text, onBack, onOpenReward, side = 0.30f, stage = null) { md ->
         val best = if ((q.a > q.b) == q.more) "a" else "b"
         // deux tas, côte à côte ou l'un sur l'autre selon l'écran
         BoxWithConstraints(md) {
@@ -284,7 +283,7 @@ internal fun SumsScreen(onBack: () -> Unit, onOpenReward: (String) -> Unit) {
     val context = LocalContext.current
     val m = mathSeries(MathGame.SUMS); val s = m.s
     val q = remember(s.round) { MathRules.sum(m.level, s.index, Random) }
-    val numbers = remember(s.round) { MathRules.near(q.answer, m.n, Random, 0, 20) }
+    val numbers = remember(s.round) { MathRules.near(q.answer, ANSWERS, Random, 0, 20) }
     val art = remember(s.round) { MathArt.COUNTED.shuffled().take(2).map { MathArt.of(context, it) } }
     val ask = stringResource(if (q.hole) R.string.maths_how_many_missing else if (q.plus) R.string.maths_how_many_together else R.string.maths_how_many_left)
     val id = q.text(true)
@@ -369,7 +368,7 @@ internal fun ClockScreen(onBack: () -> Unit, onOpenReward: (String) -> Unit) {
     val t = remember(s.round) { MathRules.time(m.level, Random) }
     val set = s.index % 2 == 1            // une fois sur deux, c'est l'enfant qui règle l'horloge
     val step = if (m.level == 3) 15 else 30
-    val times = remember(s.round) { MathRules.times(t, m.level, m.n, Random) }
+    val times = remember(s.round) { MathRules.times(t, m.level, ANSWERS, Random) }
     var mine by remember(s.round) { mutableStateOf(MathRules.Time(12, 0).let { if (it == t) MathRules.Time(6, 0) else it }) }
     val id = "${t.h}:${t.m}"; val phrase = phrases[t.phrase]
     val ask = if (set) stringResource(R.string.maths_set_clock) else stringResource(R.string.maths_what_time)

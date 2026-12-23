@@ -91,7 +91,7 @@ internal fun DrawScope.clock(hourAngle: Float, minuteAngle: Float, c: Offset, r:
         drawLine(if (five) MinuteBlue else Color(0xFFB9C6DD), c + d * (r * 0.79f), c + d * (r * (if (five) 0.725f else 0.755f)), r * (if (five) 0.028f else 0.012f), StrokeCap.Round)
     }
     for (h in 1..12) {
-        val a = h * 30f * PI.toFloat() / 180f; val o = Offset(c.x + sin(a) * r * 0.585f, c.y - cos(a) * r * 0.585f); val s = r * (if (h % 3 == 0) 0.25f else 0.20f)
+        val a = h * 30f * PI.toFloat() / 180f; val o = Offset(c.x + sin(a) * r * 0.612f, c.y - cos(a) * r * 0.612f); val s = r * (if (h % 3 == 0) 0.21f else 0.17f)
         thinNumbers("$h", Rect(o.x - s, o.y - s * 0.62f, o.x + s, o.y + s * 0.62f), if (h % 3 == 0) ClockInk else Color(0xFF7A6A92))
     }
     fun hand(angle: Float, len: Float, width: Float, color: Color) {
@@ -99,7 +99,8 @@ internal fun DrawScope.clock(hourAngle: Float, minuteAngle: Float, c: Offset, r:
         drawLine(ClockInk, c - d * (r * 0.09f), c + d * len, width + r * 0.035f, StrokeCap.Round); drawLine(color, c - d * (r * 0.09f), c + d * len, width, StrokeCap.Round)
         drawCircle(ClockInk, width * 0.98f + r * 0.0175f, c + d * len); drawCircle(color, width * 0.98f, c + d * len)
     }
-    hand(minuteAngle, r * 0.68f, r * 0.055f, MinuteBlue); hand(hourAngle, r * 0.40f, r * 0.085f, HourRed)
+    // elles s'arrêtent avant les nombres : tous restent lisibles
+    hand(minuteAngle, r * 0.42f, r * 0.055f, MinuteBlue); hand(hourAngle, r * 0.25f, r * 0.085f, HourRed)
     drawCircle(ClockInk, r * 0.085f, c); drawCircle(Color(0xFFFFD24D), r * 0.055f, c)
 }
 
@@ -128,7 +129,7 @@ internal fun ClockView(time: MathRules.Time, name: String, modifier: Modifier, o
                 // l'aiguille la plus proche du doigt : le long de la petite près du centre, la grande au bord
                 val r = size.width / 2f; val d = hypot(down.position.x - r, down.position.y - r) / r
                 fun off(a: Float) = kotlin.math.abs(((angle(down.position) - a) % 360f + 540f) % 360f - 180f)
-                val minuteHand = when { d > 0.62f -> true; off(now.hourAngle) < 30f && off(now.minuteAngle) >= 30f -> false; off(now.minuteAngle) < 30f && off(now.hourAngle) >= 30f -> true; else -> d > 0.45f }
+                val minuteHand = when { d > 0.55f -> true; off(now.hourAngle) < 30f && off(now.minuteAngle) >= 30f -> false; off(now.minuteAngle) < 30f && off(now.hourAngle) >= 30f -> true; else -> d > 0.33f }
                 drag?.invoke(minuteHand, angle(down.position)); down.consume()
                 while (true) {
                     val e = awaitPointerEvent(); val c = e.changes.firstOrNull { it.id == down.id } ?: break
