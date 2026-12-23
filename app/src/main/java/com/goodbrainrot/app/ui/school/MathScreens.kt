@@ -223,7 +223,7 @@ internal fun CompareScreen(onBack: () -> Unit, onOpenReward: (String) -> Unit) {
     val ask = stringResource(if (!q.pick) R.string.maths_which_sign else if (q.more) R.string.maths_where_more else R.string.maths_where_less)
     val told = stringResource(when (q.sign) { "<" -> R.string.maths_is_less; ">" -> R.string.maths_is_more; else -> R.string.maths_is_same }, q.a, q.b)
     s.say = { Tts.speak(ask) }
-    val item = remember(q) { textItem("${q.a}${q.sign}${q.b}", "${q.a}${q.sign}${q.b}", "") }
+    val item = remember(q) { textItem("${q.a}${q.sign}${q.b}", "${q.a}${q.sign}${q.b}", "${maxOf(q.a, q.b)}") }      // touché à la fin : le plus grand se dit
     val id = "${q.a}${q.sign}${q.b}"
     val text = if (s.solved) told else ask
     if (q.pick) MathScreen(m, QuizType.COUNT, text, onBack, onOpenReward, side = 0.30f, stage = null) { md ->
