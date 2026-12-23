@@ -176,7 +176,7 @@ void main() {
     vec2 a0 = vP.xz * 0.55 - fl * p0 * 0.55 + vec2(uT * 0.012, 0.0); vec2 a1 = vP.xz * 0.55 - fl * p1 * 0.55 + vec2(0.31, 0.47 + uT * 0.012);
     vec2 r0 = waves(a0 * 1.8); vec2 r1 = waves(a1 * 1.8 + 3.0);
     vec2 rip = mix(r0, r1, w0); float calm = smoothstep(0.0, 0.05, d) * (1.0 - ice);
-    vec3 nw = normalize(n + vec3(-rip.x, 0.0, -rip.y) * (0.80 + 2.4 * sp) * calm);
+    vec3 nw = normalize(n + vec3(-rip.x, 0.0, -rip.y) * (0.80 + 1.1 * sp) * calm);
     vec3 v = normalize(uEye - vP);
     float dk = max(d, 0.0);
     vec2 suv = vQ.xy / vQ.w * 0.5 + 0.5; vec2 bend = vec2(dot(nw.xz, uRight.xz), nw.x * uRight.z - nw.z * uRight.x) * min(dk, 0.16) * 0.42;
@@ -186,7 +186,7 @@ void main() {
     vec3 ab = soak(D.rgb, dk);
     float dens = 1.0 - exp(-dk * 9.0);
     vec3 tintc = mix(vec3(0.03, 0.60, 0.74), ab * 0.95 + 0.02, clamp(max(D.r, max(D.g, D.b)) * 1.6, 0.0, 1.0));
-    vec3 c = sc * ab + tintc * (0.22 + 0.95 * dens) * (0.35 + 0.65 * S.r) * dens;
+    vec3 c = sc * ab + tintc * (0.22 + 0.74 * dens) * (0.35 + 0.65 * S.r) * dens;
     float fr = 0.025 + 0.80 * pow(1.0 - max(dot(nw, v), 0.0), 4.0);
     vec3 re = room(reflect(-v, nw));
     c = mix(c, re, fr) + SUNC * pow(max(dot(nw, normalize(uSun + v)), 0.0), 420.0) * 2.4 * S.r;
@@ -402,7 +402,7 @@ void main() {
         if (k > 0.5) { c = b * 0.75 + room(reflect(-v, n)) * (0.12 + 0.6 * pow(1.0 - z, 2.0)) + SUNC * pow(max(dot(n, normalize(uSun + v)), 0.0), 40.0) * 1.4; }
         o = vec4(tone(c), 1.0) * a * smoothstep(1.0, 0.82, r);
     } else if (k < 2.5) {      // vapeur
-        float f = texture(uN, vU * 0.13 + vK.w).g; float d = smoothstep(1.0, 0.15, r + (f - 0.5) * 0.9); o = vec4(tone(b * (2.6 + 0.6 * vU.y)), 1.0) * d * a;
+        float f = texture(uN, vU * 0.13 + vK.w).g; float d = smoothstep(1.0, 0.15, r + (f - 0.5) * 0.9); o = vec4(tone(b * (1.55 + 0.50 * vU.y + 1.5 * (f - 0.5))), 1.0) * d * a;
     } else if (k < 3.5) {      // flocon à six branches
         float g = atan(vU.y, vU.x); float s = abs(cos(g * 3.0)); float d = smoothstep(0.55, 0.0, r) * 0.8 + smoothstep(0.94, 1.0, s) * smoothstep(1.0, 0.75, r); o = vec4(vec3(1.0), 1.0) * min(d, 1.0) * a;
     } else if (k < 4.5) {      // étincelle : ajoutée à la lumière
@@ -412,7 +412,7 @@ void main() {
     } else if (k < 6.5) {      // pluie
         o = vec4(0.80, 0.95, 1.0, 1.0) * a * smoothstep(1.0, 0.3, abs(vU.x)) * smoothstep(1.0, 0.2, abs(vU.y));
     } else if (k < 7.5) {      // rond dans l'eau
-        o = vec4(vec3(1.0), 0.6) * a * smoothstep(0.16, 0.0, abs(r - 0.82));
+        o = vec4(vec3(1.0), 0.6) * a * smoothstep(0.11, 0.0, abs(r - 0.86));
     } else if (k < 8.5) {      // éclat de joie : une étoile à quatre branches
         vec2 q = abs(vU); float d = smoothstep(0.55, 0.0, pow(q.x, 0.55) + pow(q.y, 0.55) - 0.45); o = vec4(vC.rgb * (d + 0.35 * max(1.0 - r, 0.0)) * a, 0.0);
     } else if (k < 9.5) {      // boule de nuage
