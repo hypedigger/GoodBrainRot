@@ -340,7 +340,7 @@ internal class ArenaScene(first: Buddy, growth: Int) : ToyScene("Arena") {
         val fov = 36f; val th = tan(Math.toRadians(fov / 2.0)).toFloat()
         // match : les deux tiennent dans la largeur, on suit l'action de près
         val s = sim; var fx = 0f; var fy = 0.86f; var z = 1f
-        if (s != null) { fx = (meRig.x + foeRig.x) * 0.5f * 0.6f; val hi = max(meRig.y, foeRig.y).coerceAtMost(2f); fy += hi * (if (asp > 1f) 0.30f else 0.16f); if (phase == Phase.PARTY) { val w = if (s.won) meRig else foeRig; val q = sstep(0.9f, 2.0f, party); val l = if (s.won) foeRig else meRig; fx = (w.x + (l.x - w.x) * 0.36f) * q; z = 1.02f; fy = 1.02f } else { val gap = abs(meRig.x - foeRig.x); z = 0.93f + 0.07f * sstep(0.9f, 1.4f, gap) + 0.22f * sstep(1.45f, 2.1f, max(meRig.size, foeRig.size)); if (phase == Phase.INTRO) z = 1.12f - 0.12f * sstep(0f, 2.2f, intro) } }
+        if (s != null) { fx = (meRig.x + foeRig.x) * 0.5f * 0.6f; val hi = max(meRig.y, foeRig.y).coerceAtMost(2f); fy += hi * (if (asp > 1f) 0.62f else 0.16f); if (phase == Phase.PARTY) { val w = if (s.won) meRig else foeRig; val q = sstep(0.9f, 2.0f, party); val l = if (s.won) foeRig else meRig; fx = (w.x + (l.x - w.x) * 0.36f) * q; z = 1.02f; fy = 1.02f } else { val gap = abs(meRig.x - foeRig.x); z = 0.93f + 0.07f * sstep(0.9f, 1.4f, gap) + 0.22f * sstep(1.45f, 2.1f, max(meRig.size, foeRig.size)); if (phase == Phase.INTRO) z = 1.12f - 0.12f * sstep(0f, 2.2f, intro) } }
         z *= show.wide
         focusX += (fx - focusX) * (1f - exp(-dt * 4f)); focusY += (fy - focusY) * (1f - exp(-dt * 4f)); zoom += (z - zoom) * (1f - exp(-dt * 5f))
         val dF = max(1.70f / (th * asp), 1.58f / th) * zoom

@@ -179,7 +179,7 @@ fun ArenaScreen(onBack: () -> Unit, onOpenActivity: (String) -> Unit, onOpenRewa
         val wide = maxWidth > maxHeight; val h = maxHeight; val w = maxWidth
         LaunchedEffect(page, wide) {
             // la place du compagnon : à gauche si l'écran est couché, au-dessus du panneau sinon
-            scene.petX = if (wide) (if (page == Page.BOOK) -0.62f else -0.46f) else 0f
+            scene.petX = if (wide) (if (page == Page.BOOK || (page == Page.END && w < 700.dp)) -0.62f else -0.46f) else 0f
             scene.petY = if (wide) -0.07f else when (page) { Page.DRESS -> 0.42f; Page.BOOK -> 0.62f; else -> 0.22f }
             scene.petZoom = if (wide) 1.26f else when (page) { Page.DRESS -> 1.42f; Page.BOOK -> 2.6f; else -> 1.12f }
             scene.fightY = if (wide) -0.14f else 0.08f
@@ -193,7 +193,7 @@ fun ArenaScreen(onBack: () -> Unit, onOpenActivity: (String) -> Unit, onOpenRewa
         when (page) {
             Page.MATCH -> ArenaHud(scene, buddy, foe, help.oneButton, games < 2, wide, if (wide) h else w)
             Page.HOME -> Home(wide, h, learning, boss = ArenaProgress.boss, onFight = { start() }, onDress = { page = Page.DRESS }, onBook = { page = Page.BOOK }, onQuiz = onOpenActivity)
-            Page.DRESS -> Dress(wide, buddy, games) { buddy = it; ArenaProgress.buddy = it }
+            Page.DRESS -> Dress(wide, h < 380.dp, buddy, games) { buddy = it; ArenaProgress.buddy = it }
             Page.BOOK -> Book(wide, h, learning, ArenaRules.carried(learning, order), onPick = { p ->
                 val now = ArenaRules.carried(learning, order); val next = if (p in now) listOf(p) + now.filter { it != p } else listOf(p) + now.dropLast(if (now.size >= ArenaRules.CARRIED) 1 else 0)
                 order = next; ArenaProgress.order = next; Sfx.play("vv_pick3", 0.6f); scene.twirl()
@@ -243,7 +243,7 @@ private fun NextPower(l: Learning, p: Power, modifier: Modifier, onClick: () -> 
     Row(modifier.quizPaper(71, 22.dp, color = Color(0xFFFFF6D8), lift = 5.dp).clickable(remember { TAPS }, null, role = Role.Button, onClickLabel = quiz, onClick = onClick).padding(horizontal = 12.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
         Image(painterResource(p.icon), null, Modifier.size(50.dp))
         Column(Modifier.weight(1f)) {
-            QuizText(stringResource(R.string.arena_next_power), maxSp = 13f, color = ArenaInk.copy(alpha = 0.7f)); QuizText(name, maxSp = 19f, color = Color(0xFFD9541E)); Spacer(Modifier.height(3.dp)); Dots(l, p, 11.dp)
+            QuizText(stringResource(if (l.level(p) > 0) R.string.arena_stronger else R.string.arena_next_power), maxSp = 13f, color = ArenaInk.copy(alpha = 0.7f)); QuizText(name, maxSp = 19f, color = Color(0xFFD9541E)); Spacer(Modifier.height(3.dp)); Dots(l, p, 11.dp)
         }
         Box(Modifier.size(44.dp).shadow(3.dp, CircleShape).background(GREEN, CircleShape).border(2.dp, Color.White, CircleShape), contentAlignment = Alignment.Center) { Canvas(Modifier.size(17.dp)) { play() } }
     }
@@ -274,14 +274,14 @@ private fun Big(label: String, hat: Hat?, modifier: Modifier, onClick: () -> Uni
 // Habiller
 // ---------------------------------------------------------------------------
 @Composable
-private fun Dress(wide: Boolean, b: Buddy, games: Int, onChange: (Buddy) -> Unit) {
+private fun Dress(wide: Boolean, low: Boolean, b: Buddy, games: Int, onChange: (Buddy) -> Unit) {
     fun <T> turn(list: List<T>, now: T, by: Int): T { val i = list.indexOf(now).coerceAtLeast(0); Sfx.play("vv_pick1", 0.5f, 1.1f); return list[(i + by + list.size) % list.size] }
     val hats = Hat.entries.filter { it.after <= games }; val foams = Foam.entries.filter { it.after <= games }
     val nextGift = (Hat.entries.map { it.after } + Foam.entries.map { it.after }).filter { it > games }.minOrNull()
     Box(Modifier.fillMaxSize().padding(12.dp), contentAlignment = if (wide) Alignment.CenterEnd else Alignment.BottomCenter) {
-        Column((if (wide) Modifier.fillMaxWidth(0.50f).widthIn(max = 440.dp).padding(top = 38.dp) else Modifier.fillMaxWidth().widthIn(max = 540.dp)).quizPaper(81, 26.dp, lift = 7.dp).padding(horizontal = 12.dp, vertical = 10.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        Column((if (wide) Modifier.fillMaxWidth(0.50f).widthIn(max = 440.dp).padding(top = if (low) 40.dp else 38.dp) else Modifier.fillMaxWidth().widthIn(max = 540.dp)).quizPaper(81, 26.dp, lift = 7.dp).padding(horizontal = 12.dp, vertical = if (low && wide) 6.dp else 10.dp), verticalArrangement = Arrangement.spacedBy(if (low && wide) 1.dp else 6.dp)) {
             Choice(stringResource(R.string.arena_kind), stringResource(b.kind.label), { onChange(b.copy(kind = turn(Kind.entries, b.kind, -1))) }, { onChange(b.copy(kind = turn(Kind.entries, b.kind, 1))) })
-            BoxWithConstraints(Modifier.fillMaxWidth().height(46.dp)) { val s = minOf(42.dp, maxWidth / 8 - 4.dp)
+            BoxWithConstraints(Modifier.fillMaxWidth().height(if (low && wide) 40.dp else 46.dp)) { val s = minOf(if (low && wide) 38.dp else 42.dp, maxWidth / 8 - 4.dp)
                 Row(Modifier.fillMaxSize(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) { val name = stringResource(R.string.arena_colour)
                     for (i in COATS.indices) Canvas(Modifier.size(s).semantics { contentDescription = "$name ${i + 1}" }.clickable(remember { TAPS }, null, role = Role.Button) { if (i != b.coat) { Sfx.play("vv_pick2", 0.5f); onChange(b.copy(coat = i)) } }) {
                         val c = Color(COATS[i].main or 0xFF000000); val r = size.minDimension / 2f; val on = i == b.coat; if (on) drawCircle(ArenaInk, r); drawCircle(Color.White, r * 0.90f); drawCircle(c, r * (if (on) 0.78f else 0.72f)); drawArc(Color(COATS[i].pop or 0xFF000000), 20f, 140f, false, center - Offset(r * 0.5f, r * 0.5f), Size(r, r), style = Stroke(r * 0.2f, cap = StrokeCap.Round)); drawCircle(Color(0x80FFFFFF), r * 0.16f, center + Offset(-r * 0.3f, -r * 0.36f)) } } }
@@ -348,7 +348,7 @@ private fun End(d: Done, l: Learning, wide: Boolean, onAgain: () -> Unit, onHome
     if (d.won) PaperRain(Modifier.bleed().fillMaxSize())
     BoxWithConstraints(Modifier.fillMaxSize().padding(12.dp), contentAlignment = if (wide) Alignment.CenterEnd else Alignment.BottomCenter) {
         val low = maxHeight < 400.dp
-        Column((if (wide) Modifier.fillMaxWidth(0.52f).widthIn(max = 480.dp) else Modifier.fillMaxWidth().widthIn(max = 560.dp)), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(if (low) 6.dp else 11.dp)) {
+        Column((if (wide) Modifier.fillMaxWidth(if (maxWidth < 660.dp) 0.62f else 0.52f).widthIn(max = 480.dp) else Modifier.fillMaxWidth().widthIn(max = 560.dp)), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(if (low) 6.dp else 11.dp)) {
             PaperTitle(title, Modifier.fillMaxWidth().height(if (low) 52.dp else 80.dp))
             Row(Modifier.quizPaper(101, 20.dp, lift = 5.dp).padding(horizontal = 16.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 Canvas(Modifier.size(30.dp)) { clap() }; QuizText(stringResource(R.string.arena_bravos), maxSp = 17f, color = ArenaInk, modifier = Modifier.weight(1f, fill = false)); QuizText("${d.bravos}", maxSp = 25f, color = Color(0xFFD9541E))
