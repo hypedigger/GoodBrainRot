@@ -6,6 +6,9 @@ import android.opengl.GLSurfaceView
 import android.opengl.Matrix
 import android.os.SystemClock
 import android.util.Log
+import com.goodbrainrot.app.ui.fx.Look
+import com.goodbrainrot.app.ui.fx.Feast
+import com.goodbrainrot.app.ui.fx.Season
 import com.goodbrainrot.app.ui.island.IslandWorld.GRASS
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
@@ -281,6 +284,7 @@ internal class IslandRenderer(private val sync: IslandSync) : GLSurfaceView.Rend
         // maillages et textures et compile les shaders chez le pilote, peut être longue)
         if (sync.readyAt == 0L && sceneFrames >= 2) sync.readyAt = now
         sceneFrames++
+        look = com.goodbrainrot.app.ui.fx.Seasons.look.value
         val t = (now - sync.t0) / 1000f
         val dt = if (lastFrame == 0L) 0.016f else ((now - lastFrame) / 1000f).coerceIn(0f, 0.1f)
         lastFrame = now; frameDt = dt
@@ -317,18 +321,23 @@ internal class IslandRenderer(private val sync: IslandSync) : GLSurfaceView.Rend
         commonLit(pl, t)
         GLES20.glUniform4f(pl.u("uGarden"), 0f, 0f, 0f, 0f)
         if (mainSeen) {
+        seasoned(pl, true)
         drawLit(pl, m.ground, ident, 0f, t)
         drawLit(pl, m.lagoonGround, ident, 0f, t)
         drawLit(pl, m.islets, ident, 0f, t)
         drawLit(pl, m.decor, ident, 1f, t)
+        seasoned(pl, false)
         GLES20.glUniform4f(pl.u("uGarden"), IslandWorld.ZEN_X, IslandWorld.ZEN_Z, IslandWorld.ZEN_R - 0.03f, 1f)
         drawLit(pl, m.zen, mPlace[3], 0f, t)
         GLES20.glUniform4f(pl.u("uGarden"), 0f, 0f, 0f, 0f)
+        seasoned(pl, true)
         for (i in mPlace.indices) m.places[i]?.let { drawLit(pl, it, mPlace[i], if (i == 3 || i == 6) 1f else 0f, t) }
+        seasoned(pl, false)
         drawMovers(pl, m, t, now)
         drawFun(pl, m, t, now, dt)
         }
         if (es != null && eastSeen) es.draw(this, pl, t, now)
+        seasonThings(pl, m, t)
         drawDolphin(pl, m, t, now)
 
         // ---- eau ----
@@ -384,6 +393,7 @@ internal class IslandRenderer(private val sync: IslandSync) : GLSurfaceView.Rend
         GLES20.glBindTexture(GLES20.GL_TEXTURE_2D, texSprite)
         GLES20.glDisableVertexAttribArray(3)
         sparks(dt)
+        seasonLights(t)
         if (mainSeen && sync.trip == 0f) twinkle(t, now, intro)
         sprites.flush(gen)
         GLES20.glEnableVertexAttribArray(3)
@@ -846,6 +856,7 @@ internal class IslandRenderer(private val sync: IslandSync) : GLSurfaceView.Rend
         val PI = Math.PI.toFloat()
 
         // ---- palmiers : le tronc vacille, les palmes s'agitent, une noix de coco tombe et rebondit ----
+        seasoned(p, true)
         for (i in 0 until NP) {
             val k = IslandFun.FIRST_PALM + i
             val d = age(k, now)
@@ -874,6 +885,7 @@ internal class IslandRenderer(private val sync: IslandSync) : GLSurfaceView.Rend
             drawLit(p, m.palms[i], m0, wind, t)
         }
         // noix de coco
+        seasoned(p, false)
         for (i in 0 until NP) {
             if (coAge[i] < 0f) continue
             coAge[i] += dt
@@ -904,6 +916,7 @@ internal class IslandRenderer(private val sync: IslandSync) : GLSurfaceView.Rend
         }
 
         // ---- arbres ronds : rebond de gelée, feuilles qui volent ----
+        seasoned(p, true)
         for (i in IslandFun.TREES.indices) {
             val k = IslandFun.FIRST_TREE + i
             val d = age(k, now)
@@ -921,6 +934,7 @@ internal class IslandRenderer(private val sync: IslandSync) : GLSurfaceView.Rend
             }
             drawLit(p, m.trees[i], m0, wind, t)
         }
+        seasoned(p, false)
 
         // ---- longue-vue : elle fait un tour d'horizon, lève le nez et souffle une petite étoile ----
         run {
@@ -1082,7 +1096,15 @@ internal class IslandRenderer(private val sync: IslandSync) : GLSurfaceView.Rend
                 Matrix.scaleM(m0, 0, sxz, sy, sxz)
                 Matrix.translateM(m0, 0, -x, -gy, -z)
             }
-            drawLit(p, m.pebbles[i], m0, 0f, t)
+            // les jours de fête, un œuf ou une citrouille attend à la place du galet (et saute comme lui)
+            val treat = when (look.party) { Feast.EGGS -> m.egg; Feast.PUMPKINS -> m.pumpkin; else -> null }
+            if (treat == null) drawLit(p, m.pebbles[i], m0, 0f, t)
+            else {
+                val pk = IslandFun.PEBBLES[IslandFun.TAP_PEBBLES[i]]; val x = IslandWorld.wx(pk[0]); val z = IslandWorld.wz(pk[1]); val s = 1.35f + 0.3f * hash01(i, 21)
+                Matrix.translateM(m1, 0, m0, 0, x, IslandWorld.height(x, z) - 0.02f, z)
+                Matrix.rotateM(m1, 0, hash01(i, 22) * 24f - 12f, 0.4f, 0f, 1f); Matrix.scaleM(m1, 0, s, s, s)
+                paint(p, PARTY[i % PARTY.size]); drawLit(p, treat, m1, 0f, t); GLES20.glUniform3f(p.u("uPaint"), 1f, 1f, 1f)
+            }
         }
 
         // ---- feuilles qui volent ----
@@ -1280,6 +1302,80 @@ internal class IslandRenderer(private val sync: IslandSync) : GLSurfaceView.Rend
         sprites.flush(gen)
         GLES20.glEnableVertexAttribArray(3)
     }
+
+    // ------------------------------------------------------------------ la saison et les petites fêtes (voir Seasons)
+    private var look = Look(null, null)
+    private val PARTY = arrayOf(floatArrayOf(1f, 0.42f, 0.6f), floatArrayOf(0.35f, 0.72f, 0.98f), floatArrayOf(1f, 0.8f, 0.22f), floatArrayOf(0.42f, 0.82f, 0.42f), floatArrayOf(0.72f, 0.52f, 1f))
+    private val LEAVES = arrayOf(floatArrayOf(0.93f, 0.45f, 0.2f), floatArrayOf(0.97f, 0.68f, 0.2f), floatArrayOf(0.84f, 0.28f, 0.2f), floatArrayOf(0.98f, 0.8f, 0.32f))
+    private val PETAL = arrayOf(floatArrayOf(1f, 0.74f, 0.85f), floatArrayOf(1f, 0.9f, 0.95f))
+
+    /** Le décor fixe prend les couleurs de la saison (jamais les personnages, les jouets ni le jardin ratissé). */
+    internal fun seasoned(p: GProg, on: Boolean) {
+        val s = if (on) look.season else null
+        GLES20.glUniform4f(p.u("uSeas"), if (s == Season.SPRING) 1f else 0f, if (s == Season.AUTUMN) 1f else 0f, if (s == Season.WINTER) 1f else 0f, if (s == null || s == Season.SUMMER) 0f else 1f)
+    }
+
+    private fun fallX(i: Int, t: Float, sp: Float) = EastWorld.X * sync.trip - 6.5f + ((hash01(i, 31) * 13f + t * 0.22f * sp + 0.35f * sin(t * 0.9f * sp + i)) % 13f + 13f) % 13f
+    private fun fallZ(i: Int, t: Float, sp: Float) = -7f + 15f * hash01(i, 32) + 0.3f * cos(t * 0.8f * sp + i * 1.7f)
+    private fun fallY(i: Int, t: Float, v: Float) = 5.2f - ((hash01(i, 33) * 5.4f + t * v) % 5.4f)
+
+    /** Feuilles ou pétales portés par le vent ; ampoules enroulées autour des palmiers et des arbres. */
+    private fun seasonThings(p: GProg, m: IslandModel, t: Float) {
+        val s = look.season
+        if (s == Season.AUTUMN || s == Season.SPRING) {
+            val spring = s == Season.SPRING
+            for (i in 0 until 16) {
+                val sp = 0.75f + 0.5f * hash01(i, 34); val y = fallY(i, t, (if (spring) 0.34f else 0.46f) * sp)
+                if (y < 0.08f) continue
+                Matrix.setIdentityM(m0, 0); Matrix.translateM(m0, 0, fallX(i, t, sp), y, fallZ(i, t, sp))
+                Matrix.rotateM(m0, 0, t * 70f * sp + i * 40f, 0f, 1f, 0f); Matrix.rotateM(m0, 0, 45f * sin(t * 2.2f * sp + i), 1f, 0f, 0.3f)
+                val k = (if (spring) 0.95f else 1.5f) * min(1f, (y - 0.08f) * 4f); Matrix.scaleM(m0, 0, k, k, k)
+                paint(p, if (spring) PETAL[i % 2] else LEAVES[i % 4]); drawLit(p, m.leaf, m0, 0f, t)
+            }
+        }
+        if (look.lights && mainSeen) for (i in 0 until BULBS) {
+            bulb(i); Matrix.setIdentityM(m0, 0); Matrix.translateM(m0, 0, p3[0], p3[1], p3[2]); Matrix.scaleM(m0, 0, 0.05f, 0.06f, 0.05f)
+            paint(p, PARTY[i % PARTY.size]); drawLit(p, m.bead, m0, 0f, t, 0.5f + 0.9f * blink(i, t))
+        }
+        GLES20.glUniform3f(p.u("uPaint"), 1f, 1f, 1f)
+    }
+    private fun blink(i: Int, t: Float) = 0.5f + 0.5f * sin(t * 2.1f + i * 2.3f)
+    /** Place de l'ampoule [i] (dans p3) : en spirale le long des palmiers, puis en couronne sur les arbres ronds. */
+    private fun bulb(i: Int) {
+        val np = NP * 7
+        if (i < np) {
+            val q = IslandFun.PALMS[i / 7]; val u = (i % 7 + 0.7f) / 7.4f; val a = u * 11f + i / 7; val r = 0.13f - 0.04f * u
+            p3[0] = q[0] + q[3] * u * u * q[2] + cos(a) * r; p3[1] = IslandFun.palmBaseY(i / 7) + u * q[2] * 0.93f; p3[2] = q[1] + q[4] * u * u * q[2] + sin(a) * r
+        } else {
+            val k = i - np; val q = IslandFun.TREES[k / 9]; val u = (k % 9 + 0.5f) / 9f; val a = u * 12.5f; val c = cos((u - 0.45f) * 2.3f)
+            p3[0] = q[0] + cos(a) * q[2] * 1.02f * c; p3[1] = IslandWorld.height(q[0], q[1]) + q[2] * (0.45f + 1.35f * u); p3[2] = q[1] + sin(a) * q[2] * 1.02f * c
+        }
+    }
+    private val BULBS = IslandFun.PALMS.size * 7 + IslandFun.TREES.size * 9
+
+    /** Flocons, halos des guirlandes, citrouilles allumées la nuit, et feux d'artifice de la nouvelle année. */
+    private fun seasonLights(t: Float) {
+        val r = cam.right; val u = cam.up
+        if (look.snowy) for (i in 0 until 90) {
+            val sp = 0.75f + 0.5f * hash01(i, 34); val y = fallY(i, t, 0.42f * sp); if (y < 0.02f) continue
+            val s = 0.055f + 0.05f * hash01(i, 35); val a = min(1f, y * 3f) * 0.95f
+            sprites.quad(fallX(i, t, sp), y, fallZ(i, t, sp), r[0] * s, r[1] * s, r[2] * s, u[0] * s, u[1] * s, u[2] * s, 0, a, a, a, a)
+        }
+        if (look.lights && mainSeen) for (i in 0 until BULBS) {
+            bulb(i); val c = PARTY[i % PARTY.size]; val f = (0.3f + 0.45f * day.lamp) * (0.35f + 0.65f * blink(i, t))
+            glow(p3[0], p3[1], p3[2], 0.17f + 0.09f * day.lamp, c[0] * f, c[1] * f, c[2] * f)
+        }
+        if (look.party == Feast.PUMPKINS && mainSeen && day.lamp > 0.02f) for (i in IslandFun.TAP_PEBBLES.indices) {
+            val pk = IslandFun.PEBBLES[IslandFun.TAP_PEBBLES[i]]; val x = IslandWorld.wx(pk[0]); val z = IslandWorld.wz(pk[1]); val f = day.lamp * (0.62f + 0.12f * sin(t * 7f + i * 2f))
+            glow(x, IslandWorld.height(x, z) + 0.16f, z, 0.42f, f, f * 0.52f, f * 0.14f)
+        }
+        if (look.party == Feast.NEW_YEAR && t > nextFire) {
+            nextFire = t + 1.1f + 1.6f * rnd(); val c = PARTY[(rnd() * 4.99f).toInt()]
+            val x = EastWorld.X * sync.trip - 3.4f + 6.8f * rnd(); val y = 2.6f + 1.2f * rnd(); val z = -4.5f + 6f * rnd()
+            for (k in 0 until 26) { val a = k * 0.2417f; val v = if (k % 2 == 0) 2.6f else 1.5f; emit(x, y, z, r[0] * cos(a) * v + u[0] * sin(a) * v, r[1] * cos(a) * v + u[1] * sin(a) * v + 0.3f, r[2] * cos(a) * v + u[2] * sin(a) * v, 0.9f + 0.4f * rnd(), 0.15f, c[0], c[1], c[2], if (k % 2 == 0) 0 else 1) }
+        }
+    }
+    private var nextFire = 2f
 
     // ------------------------------------------------------------------ l'heure qu'il est (voir IslandDay)
     private fun day3(p: GProg, name: String, k: Int) = GLES20.glUniform3f(p.u(name), day[k], day[k + 1], day[k + 2])
@@ -1514,7 +1610,7 @@ void main() {
 /** Pâte à modeler : grain de surface (relief du bruit), ratissage du jardin zen, lumière chaude + ciel, ombres cuites, nuages. */
 private const val LIT_FS = """
 uniform vec3 uKey; uniform vec3 uKeyCol; uniform vec3 uSky; uniform vec3 uGnd; uniform vec3 uEye;
-uniform sampler2D uNoise; uniform vec3 uCloud; uniform vec4 uMat; uniform vec3 uPaint; uniform vec4 uGarden; uniform float uExpo; uniform vec4 uWin; uniform vec3 uMist;
+uniform sampler2D uNoise; uniform vec3 uCloud; uniform vec4 uMat; uniform vec3 uPaint; uniform vec4 uGarden; uniform float uExpo; uniform vec4 uWin; uniform vec3 uMist; uniform vec4 uSeas;
 varying vec3 vWp; varying vec3 vN; varying vec4 vCol; varying vec4 vExt; varying vec3 vLamp;
 void main() {
     vec3 n = normalize(vN);
@@ -1538,6 +1634,22 @@ void main() {
         vec2 dir = dd / max(d, 0.001);
         n = normalize(n + vec3(dir.x, 0.0, dir.y) * cos(ph) * 0.6 * k);
         alb *= 1.0 - 0.07 * k * (0.5 - 0.5 * sin(ph));
+    }
+    if (uSeas.w > 0.5) {   // la saison : seuls les verts changent, et la neige se pose sur ce qui regarde le ciel
+        float gr = clamp((min(alb.g - alb.r + 0.05, alb.g - alb.b) - 0.04) * 9.0, 0.0, 1.0);
+        float sn = texture2D(uNoise, vWp.xz * 0.23 + vWp.y * 0.13).b;
+        float hi = smoothstep(0.60, 0.84, vWp.y);
+        if (uSeas.y > 0.5) {
+            vec3 au = mix(vec3(0.84, 0.38, 0.18), vec3(0.98, 0.74, 0.28), clamp(alb.r * 1.7 - 0.45 + (sn - 0.5) * 2.2, 0.0, 1.0));
+            alb = mix(alb, au * (0.62 + 0.5 * alb.g), gr * mix(0.8, 1.0, hi));
+        } else if (uSeas.x > 0.5) {
+            alb = mix(alb, alb * vec3(0.98, 1.06, 0.86), gr);
+            alb = mix(alb, vec3(1.0, 0.74, 0.85), gr * hi * step(0.03, vExt.y) * smoothstep(0.40, 0.56, sn) * 0.92);
+        } else {
+            float up = smoothstep(0.30, 0.72, n.y + (sn - 0.5) * 0.5);
+            float wh = max(gr * mix(0.93, up, hi), up * max(hi, 0.3 * step(0.75, alb.r)));
+            alb = mix(alb, vec3(0.94, 0.965, 1.0), wh * smoothstep(0.02, 0.1, vWp.y));
+        }
     }
     alb *= alb;
     float sh = vExt.z;

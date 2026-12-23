@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="seasons_title">Времена года и праздники</string>
+    <string name="seasons_desc">Пейзажи меняются по дате телефона: цветы, лето, осенние листья, снег. Здесь нечего выигрывать и нечего пропустить.</string>
+    <string name="seasons_switch">Времена года в пейзажах</string>
+    <string name="parties_switch">Маленькие праздники</string>
+    <string name="parties_desc">Зимние огоньки, Новый год, спрятанные яйца весной и тыквы осенью.</string>
+</resources>

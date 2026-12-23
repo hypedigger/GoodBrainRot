@@ -3,10 +3,16 @@ package com.goodbrainrot.app.ui.fx
 import android.graphics.Bitmap
 import android.graphics.Paint
 import androidx.annotation.DrawableRes
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.drawWithContent
@@ -74,7 +80,8 @@ private class DeepPicture(private val image: Bitmap, depth: Depth) {
     private val paint = Paint(Paint.FILTER_BITMAP_FLAG or Paint.DITHER_FLAG)
 
     /** [far] : course des lointains (px). Cadrage : l'écran est rempli, les collines du bas restent visibles. */
-    fun draw(c: android.graphics.Canvas, w: Float, h: Float, far: Float, tx: Float, ty: Float) {
+    fun draw(c: android.graphics.Canvas, w: Float, h: Float, far: Float, tx: Float, ty: Float, alpha: Float = 1f) {
+        paint.alpha = (alpha * 255f).toInt()
         val s = max((w + 2f * far) / image.width, (h + 2f * far) / image.height)
         val iw = image.width * s; val ih = image.height * s
         val left = (w - iw) / 2f; val top = -far + (h + 2f * far - ih) * 0.85f
@@ -92,11 +99,25 @@ private class DeepPicture(private val image: Bitmap, depth: Depth) {
 @Composable
 internal fun DeepScenery(@DrawableRes id: Int, modifier: Modifier = Modifier) {
     val res = LocalContext.current.resources
-    val picture = remember(id) { DeepPicture(ImageBitmap.imageResource(res, id).asAndroidBitmap(), depthOf(id)) }
+    val image = remember(id) { ImageBitmap.imageResource(res, id).asAndroidBitmap() }
+    val picture = remember(id) { DeepPicture(image, depthOf(id)) }
+    // aux couleurs de la saison : repeint à côté, puis fondu par-dessus le dessin d'origine
+    val season = Seasons.look.value.season
+    var painted by remember(id, season) { mutableStateOf(season?.let { SeasonPaint.ready(id, it) }?.let { DeepPicture(it, depthOf(id)) }) }
+    val shown = remember(id, season) { Animatable(if (painted != null) 1f else 0f) }
+    LaunchedEffect(id, season) {
+        if (season != null && painted == null) SeasonPaint.paint(id, image, season, depthOf(id).land, id == R.drawable.menu_games_p || id == R.drawable.menu_games_l)?.let {
+            painted = DeepPicture(it, depthOf(id)); shown.animateTo(1f, tween(320))
+        }
+    }
     UseTilt()
     Spacer(modifier.fillMaxSize().drawBehind {
         val far = if (Tilt.able) 16f * density * (min(size.width, size.height) / density / 400f).coerceIn(0.9f, 1.7f) else 0f
-        drawIntoCanvas { picture.draw(it.nativeCanvas, size.width, size.height, far, Tilt.x.floatValue, Tilt.y.floatValue) }
+        val over = painted; val k = if (over == null) 0f else shown.value
+        drawIntoCanvas {
+            if (k < 1f) picture.draw(it.nativeCanvas, size.width, size.height, far, Tilt.x.floatValue, Tilt.y.floatValue)
+            if (k > 0f) over?.draw(it.nativeCanvas, size.width, size.height, far, Tilt.x.floatValue, Tilt.y.floatValue, k)
+        }
     })
 }
 

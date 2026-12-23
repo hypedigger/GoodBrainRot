@@ -64,6 +64,8 @@ class MainActivity : AppCompatActivity() {
         CrashLog.install(this)
         // essais seulement : « --ef hour 21.5 » impose l'heure de l'île aux jeux, « --ef hour_speed 0.5 » la fait défiler
         if (BuildConfig.DEBUG) com.goodbrainrot.app.ui.island.IslandDay.run { forced = intent?.getFloatExtra("hour", -1f) ?: -1f; speed = intent?.getFloatExtra("hour_speed", 0f) ?: 0f }
+        // … et « --es date 2027-10-31 » impose le jour (saisons et fêtes)
+        if (BuildConfig.DEBUG) com.goodbrainrot.app.ui.fx.Seasons.forced = intent?.getStringExtra("date")?.let { java.time.LocalDate.parse(it) }
         Settings.init(this)
         // Un lancement = une création « à neuf » de l'activité (pas une recréation : changement de langue, retour après arrêt du process).
         if (savedInstanceState == null) Settings.countLaunch()
@@ -101,6 +103,7 @@ class MainActivity : AppCompatActivity() {
         super.onResume()
         // onPause() bloque tous les sons : AudioGuard les débloque au retour (si Android nous laisse la parole)
         AudioGuard.onResume(this)
+        com.goodbrainrot.app.ui.fx.Seasons.refresh()   // (le jour a pu changer entre-temps)
         keepAwake()
         Stats.startSession()
         val baby = Settings.babyMode.value

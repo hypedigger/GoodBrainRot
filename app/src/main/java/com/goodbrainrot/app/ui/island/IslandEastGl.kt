@@ -97,8 +97,10 @@ internal class EastScene(val model: EastModel, private val sync: IslandSync) {
     fun draw(r: IslandRenderer, p: GProg, t: Float, now: Long) {
         shN = 0
         val m = model
+        r.seasoned(p, true)
         r.drawLit(p, m.ground, base, 0f, t); r.drawLit(p, m.bridge, base, 1f, t); r.drawLit(p, m.decor, base, 1f, t)
         for (s in Slot.entries) if (s != Slot.CUBES) m.still[s.ordinal]?.let { r.drawLit(p, it, spot[s.ordinal], 0.5f, t) }
+        r.seasoned(p, false)
         if (has(Slot.THROW)) thrower(r, p, clock[Slot.THROW.ordinal])
         if (has(Slot.JUMP)) jumper(r, p, clock[Slot.JUMP.ordinal])
         if (has(Slot.ARENA)) fighters(r, p, clock[Slot.ARENA.ordinal])
