@@ -63,10 +63,140 @@
   "lang": "en",
   "voice": "soft",
   "kind": "digit",
+  "text": "11",
+  "say": "Eleven.",
+  "sources": [
+   "jelly:count"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "12",
+  "say": "Twelve.",
+  "sources": [
+   "jelly:count"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "13",
+  "say": "Thirteen.",
+  "sources": [
+   "jelly:count"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "14",
+  "say": "Fourteen.",
+  "sources": [
+   "jelly:count"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "15",
+  "say": "Fifteen.",
+  "sources": [
+   "jelly:count"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "16",
+  "say": "Sixteen.",
+  "sources": [
+   "jelly:count"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "17",
+  "say": "Seventeen.",
+  "sources": [
+   "jelly:count"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "18",
+  "say": "Eighteen.",
+  "sources": [
+   "jelly:count"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "19",
+  "say": "Nineteen.",
+  "sources": [
+   "jelly:count"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "digit",
   "text": "2",
   "say": "Two.",
   "sources": [
    "digit"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "20",
+  "say": "Twenty.",
+  "sources": [
+   "jelly:count"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "21",
+  "say": "Twenty-one.",
+  "sources": [
+   "jelly:count"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "22",
+  "say": "Twenty-two.",
+  "sources": [
+   "jelly:count"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "23",
+  "say": "Twenty-three.",
+  "sources": [
+   "jelly:count"
   ]
  },
  {
@@ -6313,6 +6443,36 @@
   "lang": "en",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Break the ice!",
+  "say": "Break the ice!",
+  "sources": [
+   "jelly_say_ice"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Bring the eggs down to the baskets!",
+  "say": "Bring the eggs down to the baskets!",
+  "sources": [
+   "jelly_say_egg"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Clean up the honey!",
+  "say": "Clean up the honey!",
+  "sources": [
+   "jelly_say_honey"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Count the apples",
   "say": "Count the apples.",
   "sources": [
@@ -6553,6 +6713,96 @@
   "lang": "en",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Line up four friends!",
+  "say": "Line up four friends!",
+  "sources": [
+   "jelly_say_power"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Line up the bears!",
+  "say": "Line up the bears!",
+  "sources": [
+   "jelly_say_bear"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Line up the ducks!",
+  "say": "Line up the ducks!",
+  "sources": [
+   "jelly_say_duck"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Line up the elephants!",
+  "say": "Line up the elephants!",
+  "sources": [
+   "jelly_say_elephant"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Line up the frogs!",
+  "say": "Line up the frogs!",
+  "sources": [
+   "jelly_say_frog"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Line up the lions!",
+  "say": "Line up the lions!",
+  "sources": [
+   "jelly_say_lion"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Line up the owls!",
+  "say": "Line up the owls!",
+  "sources": [
+   "jelly_say_owl"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Line up the pigs!",
+  "say": "Line up the pigs!",
+  "sources": [
+   "jelly_say_pig"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Pop the balloons!",
+  "say": "Pop the balloons!",
+  "sources": [
+   "jelly_say_balloon"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Put each one in the right basket!",
   "say": "Put each one in the right basket!",
   "sources": [
@@ -6567,6 +6817,16 @@
   "say": "Put the picture back together!",
   "sources": [
    "little_say_puzzle"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Tap the shining friend!",
+  "say": "Tap the shining friend!",
+  "sources": [
+   "jelly_tap_power"
   ]
  },
  {
@@ -6773,10 +7033,140 @@
   "lang": "es",
   "voice": "soft",
   "kind": "digit",
+  "text": "11",
+  "say": "Once.",
+  "sources": [
+   "jelly:count"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "12",
+  "say": "Doce.",
+  "sources": [
+   "jelly:count"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "13",
+  "say": "Trece.",
+  "sources": [
+   "jelly:count"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "14",
+  "say": "Catorce.",
+  "sources": [
+   "jelly:count"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "15",
+  "say": "Quince.",
+  "sources": [
+   "jelly:count"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "16",
+  "say": "Dieciséis.",
+  "sources": [
+   "jelly:count"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "17",
+  "say": "Diecisiete.",
+  "sources": [
+   "jelly:count"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "18",
+  "say": "Dieciocho.",
+  "sources": [
+   "jelly:count"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "19",
+  "say": "Diecinueve.",
+  "sources": [
+   "jelly:count"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "digit",
   "text": "2",
   "say": "Dos.",
   "sources": [
    "digit"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "20",
+  "say": "Veinte.",
+  "sources": [
+   "jelly:count"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "21",
+  "say": "Veintiuno.",
+  "sources": [
+   "jelly:count"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "22",
+  "say": "Veintidós.",
+  "sources": [
+   "jelly:count"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "23",
+  "say": "Veintitrés.",
+  "sources": [
+   "jelly:count"
   ]
  },
  {
@@ -13262,6 +13652,96 @@
   "lang": "es",
   "voice": "soft",
   "kind": "prompt",
+  "text": "¡Alinea cuatro amigos!",
+  "say": "¡Alinea cuatro amigos!",
+  "sources": [
+   "jelly_say_power"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "¡Alinea las ranas!",
+  "say": "¡Alinea las ranas!",
+  "sources": [
+   "jelly_say_frog"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "¡Alinea los búhos!",
+  "say": "¡Alinea los búhos!",
+  "sources": [
+   "jelly_say_owl"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "¡Alinea los cerdos!",
+  "say": "¡Alinea los cerdos!",
+  "sources": [
+   "jelly_say_pig"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "¡Alinea los elefantes!",
+  "say": "¡Alinea los elefantes!",
+  "sources": [
+   "jelly_say_elephant"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "¡Alinea los leones!",
+  "say": "¡Alinea los leones!",
+  "sources": [
+   "jelly_say_lion"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "¡Alinea los osos!",
+  "say": "¡Alinea los osos!",
+  "sources": [
+   "jelly_say_bear"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "¡Alinea los patos!",
+  "say": "¡Alinea los patos!",
+  "sources": [
+   "jelly_say_duck"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "¡Baja los huevos a las cestas!",
+  "say": "¡Baja los huevos a las cestas!",
+  "sources": [
+   "jelly_say_egg"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "¡Cada color en su cesta!",
   "say": "¡Cada color en su cesta!",
   "sources": [
@@ -13312,6 +13792,26 @@
   "lang": "es",
   "voice": "soft",
   "kind": "prompt",
+  "text": "¡Explota los globos!",
+  "say": "¡Explota los globos!",
+  "sources": [
+   "jelly_say_balloon"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "¡Limpia la miel!",
+  "say": "¡Limpia la miel!",
+  "sources": [
+   "jelly_say_honey"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "¡Pon cada uno en la cesta correcta!",
   "say": "¡Pon cada uno en la cesta correcta!",
   "sources": [
@@ -13326,6 +13826,26 @@
   "say": "¡Primero el más grande!",
   "sources": [
    "little_say_tower"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "¡Rompe el hielo!",
+  "say": "¡Rompe el hielo!",
+  "sources": [
+   "jelly_say_ice"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "¡Toca al amigo que brilla!",
+  "say": "¡Toca al amigo que brilla!",
+  "sources": [
+   "jelly_tap_power"
   ]
  },
  {
@@ -13502,10 +14022,140 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "digit",
+  "text": "11",
+  "say": "Onze.",
+  "sources": [
+   "jelly:count"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "12",
+  "say": "Douze.",
+  "sources": [
+   "jelly:count"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "13",
+  "say": "Treize.",
+  "sources": [
+   "jelly:count"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "14",
+  "say": "Quatorze.",
+  "sources": [
+   "jelly:count"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "15",
+  "say": "Quinze.",
+  "sources": [
+   "jelly:count"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "16",
+  "say": "Seize.",
+  "sources": [
+   "jelly:count"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "17",
+  "say": "Dix-sept.",
+  "sources": [
+   "jelly:count"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "18",
+  "say": "Dix-huit.",
+  "sources": [
+   "jelly:count"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "19",
+  "say": "Dix-neuf.",
+  "sources": [
+   "jelly:count"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "digit",
   "text": "2",
   "say": "Deux.",
   "sources": [
    "digit"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "20",
+  "say": "Vingt.",
+  "sources": [
+   "jelly:count"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "21",
+  "say": "Vingt et un.",
+  "sources": [
+   "jelly:count"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "22",
+  "say": "Vingt-deux.",
+  "sources": [
+   "jelly:count"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "23",
+  "say": "Vingt-trois.",
+  "sources": [
+   "jelly:count"
   ]
  },
  {
@@ -19752,6 +20402,96 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Aligne les canards !",
+  "say": "Aligne les canards !",
+  "sources": [
+   "jelly_say_duck"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Aligne les cochons !",
+  "say": "Aligne les cochons !",
+  "sources": [
+   "jelly_say_pig"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Aligne les grenouilles !",
+  "say": "Aligne les grenouilles !",
+  "sources": [
+   "jelly_say_frog"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Aligne les hiboux !",
+  "say": "Aligne les hiboux !",
+  "sources": [
+   "jelly_say_owl"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Aligne les lions !",
+  "say": "Aligne les lions !",
+  "sources": [
+   "jelly_say_lion"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Aligne les ours !",
+  "say": "Aligne les ours !",
+  "sources": [
+   "jelly_say_bear"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Aligne les éléphants !",
+  "say": "Aligne les éléphants !",
+  "sources": [
+   "jelly_say_elephant"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Aligne quatre amis !",
+  "say": "Aligne quatre amis !",
+  "sources": [
+   "jelly_say_power"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Casse la glace !",
+  "say": "Casse la glace !",
+  "sources": [
+   "jelly_say_ice"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Chaque couleur dans son panier !",
   "say": "Chaque couleur dans son panier !",
   "sources": [
@@ -19972,10 +20712,30 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Fais descendre les œufs dans les paniers !",
+  "say": "Fais descendre les œufs dans les paniers !",
+  "sources": [
+   "jelly_say_egg"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Le plus grand d’abord !",
   "say": "Le plus grand d’abord !",
   "sources": [
    "little_say_tower"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Nettoie le miel !",
+  "say": "Nettoie le miel !",
+  "sources": [
+   "jelly_say_honey"
   ]
  },
  {
@@ -20016,6 +20776,16 @@
   "say": "Retrouve les paires !",
   "sources": [
    "little_say_pairs"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Touche l’ami qui brille !",
+  "say": "Touche l’ami qui brille !",
+  "sources": [
+   "jelly_tap_power"
   ]
  },
  {
@@ -20149,6 +20919,16 @@
   ]
  },
  {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Éclate les ballons !",
+  "say": "Éclate les ballons !",
+  "sources": [
+   "jelly_say_balloon"
+  ]
+ },
+ {
   "lang": "it",
   "voice": "arcade",
   "kind": "cheer",
@@ -20212,10 +20992,140 @@
   "lang": "it",
   "voice": "soft",
   "kind": "digit",
+  "text": "11",
+  "say": "Undici.",
+  "sources": [
+   "jelly:count"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "12",
+  "say": "Dodici.",
+  "sources": [
+   "jelly:count"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "13",
+  "say": "Tredici.",
+  "sources": [
+   "jelly:count"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "14",
+  "say": "Quattordici.",
+  "sources": [
+   "jelly:count"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "15",
+  "say": "Quindici.",
+  "sources": [
+   "jelly:count"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "16",
+  "say": "Sedici.",
+  "sources": [
+   "jelly:count"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "17",
+  "say": "Diciassette.",
+  "sources": [
+   "jelly:count"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "18",
+  "say": "Diciotto.",
+  "sources": [
+   "jelly:count"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "19",
+  "say": "Diciannove.",
+  "sources": [
+   "jelly:count"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "digit",
   "text": "2",
   "say": "Due.",
   "sources": [
    "digit"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "20",
+  "say": "Venti.",
+  "sources": [
+   "jelly:count"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "21",
+  "say": "Ventuno.",
+  "sources": [
+   "jelly:count"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "22",
+  "say": "Ventidue.",
+  "sources": [
+   "jelly:count"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "23",
+  "say": "Ventitré.",
+  "sources": [
+   "jelly:count"
   ]
  },
  {
@@ -26412,6 +27322,86 @@
   "lang": "it",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Allinea gli elefanti!",
+  "say": "Allinea gli elefanti!",
+  "sources": [
+   "jelly_say_elephant"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Allinea gli orsi!",
+  "say": "Allinea gli orsi!",
+  "sources": [
+   "jelly_say_bear"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Allinea i gufi!",
+  "say": "Allinea i gufi!",
+  "sources": [
+   "jelly_say_owl"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Allinea i leoni!",
+  "say": "Allinea i leoni!",
+  "sources": [
+   "jelly_say_lion"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Allinea i maiali!",
+  "say": "Allinea i maiali!",
+  "sources": [
+   "jelly_say_pig"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Allinea le anatre!",
+  "say": "Allinea le anatre!",
+  "sources": [
+   "jelly_say_duck"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Allinea le rane!",
+  "say": "Allinea le rane!",
+  "sources": [
+   "jelly_say_frog"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Allinea quattro amici!",
+  "say": "Allinea quattro amici!",
+  "sources": [
+   "jelly_say_power"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Chi dorme dove?",
   "say": "Chi dorme dove?",
   "sources": [
@@ -26522,6 +27512,16 @@
   "lang": "it",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Fai scendere le uova nei cestini!",
+  "say": "Fai scendere le uova nei cestini!",
+  "sources": [
+   "jelly_say_egg"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Metti ognuno nel cestino giusto!",
   "say": "Metti ognuno nel cestino giusto!",
   "sources": [
@@ -26556,6 +27556,16 @@
   "say": "Prima il più grande!",
   "sources": [
    "little_say_tower"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Pulisci il miele!",
+  "say": "Pulisci il miele!",
+  "sources": [
+   "jelly_say_honey"
   ]
  },
  {
@@ -26666,6 +27676,36 @@
   "say": "Ricomponi l’immagine!",
   "sources": [
    "little_say_puzzle"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Rompi il ghiaccio!",
+  "say": "Rompi il ghiaccio!",
+  "sources": [
+   "jelly_say_ice"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Scoppia i palloncini!",
+  "say": "Scoppia i palloncini!",
+  "sources": [
+   "jelly_say_balloon"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Tocca l’amico che brilla!",
+  "say": "Tocca l’amico che brilla!",
+  "sources": [
+   "jelly_tap_power"
   ]
  },
  {
@@ -26872,10 +27912,140 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "digit",
+  "text": "11",
+  "say": "Одиннадцать.",
+  "sources": [
+   "jelly:count"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "12",
+  "say": "Двенадцать.",
+  "sources": [
+   "jelly:count"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "13",
+  "say": "Тринадцать.",
+  "sources": [
+   "jelly:count"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "14",
+  "say": "Четырнадцать.",
+  "sources": [
+   "jelly:count"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "15",
+  "say": "Пятнадцать.",
+  "sources": [
+   "jelly:count"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "16",
+  "say": "Шестнадцать.",
+  "sources": [
+   "jelly:count"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "17",
+  "say": "Семнадцать.",
+  "sources": [
+   "jelly:count"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "18",
+  "say": "Восемнадцать.",
+  "sources": [
+   "jelly:count"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "19",
+  "say": "Девятнадцать.",
+  "sources": [
+   "jelly:count"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "digit",
   "text": "2",
   "say": "Два.",
   "sources": [
    "digit"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "20",
+  "say": "Двадцать.",
+  "sources": [
+   "jelly:count"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "21",
+  "say": "Двадцать один.",
+  "sources": [
+   "jelly:count"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "22",
+  "say": "Двадцать два.",
+  "sources": [
+   "jelly:count"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "23",
+  "say": "Двадцать три.",
+  "sources": [
+   "jelly:count"
   ]
  },
  {
@@ -33220,6 +34390,16 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Лопни шарики!",
+  "say": "Лопни шарики!",
+  "sources": [
+   "jelly_say_balloon"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Мама малыша: головастик",
   "say": "Мама малыша: головастик.",
   "sources": [
@@ -33340,6 +34520,16 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Нажми на сияющего друга!",
+  "say": "Нажми на сияющего друга!",
+  "sources": [
+   "jelly_tap_power"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Найди маму!",
   "say": "Найди маму!",
   "sources": [
@@ -33354,6 +34544,16 @@
   "say": "Найди пары!",
   "sources": [
    "little_say_pairs"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Опусти яйца в корзинки!",
+  "say": "Опусти яйца в корзинки!",
+  "sources": [
+   "jelly_say_egg"
   ]
  },
  {
@@ -33464,6 +34664,16 @@
   "say": "Посчитай яблоки.",
   "sources": [
    "count_the_apples"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Разбей лёд!",
+  "say": "Разбей лёд!",
+  "sources": [
+   "jelly_say_ice"
   ]
  },
  {
@@ -33584,6 +34794,96 @@
   "say": "Собери картинку!",
   "sources": [
    "little_say_puzzle"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Собери львов в ряд!",
+  "say": "Собери львов в ряд!",
+  "sources": [
+   "jelly_say_lion"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Собери лягушек в ряд!",
+  "say": "Собери лягушек в ряд!",
+  "sources": [
+   "jelly_say_frog"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Собери медведей в ряд!",
+  "say": "Собери медведей в ряд!",
+  "sources": [
+   "jelly_say_bear"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Собери свинок в ряд!",
+  "say": "Собери свинок в ряд!",
+  "sources": [
+   "jelly_say_pig"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Собери слонов в ряд!",
+  "say": "Собери слонов в ряд!",
+  "sources": [
+   "jelly_say_elephant"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Собери сов в ряд!",
+  "say": "Собери сов в ряд!",
+  "sources": [
+   "jelly_say_owl"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Собери уток в ряд!",
+  "say": "Собери уток в ряд!",
+  "sources": [
+   "jelly_say_duck"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Собери четырёх друзей в ряд!",
+  "say": "Собери четырёх друзей в ряд!",
+  "sources": [
+   "jelly_say_power"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Убери мёд!",
+  "say": "Убери мёд!",
+  "sources": [
+   "jelly_say_honey"
   ]
  }
 ]

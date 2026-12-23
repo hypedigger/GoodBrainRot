@@ -442,15 +442,33 @@ internal class IslandModel private constructor() {
             val a = 1.9f + k * 0.75f
             rock(b, ne.x + cos(a) * 0.72f, ne.z + sin(a) * 0.62f, 0.2f + 0.04f * k, 0xF2C79A, 80 + k)
         }
-        // sud-ouest (premier plan) : grosses buttes vertes (chacune la sienne : elles tremblent comme de la gelée au toucher)
-        val mc = intArrayOf(0x86C957, 0x7DC150, 0x8ACB59)
+        // sud-ouest (premier plan) : l'îlot des Tremblotins, trois grosses gelées (chacune la sienne : elles tremblent au toucher)
+        val mc = intArrayOf(0xFFA928, 0x4CCB57, 0x3F9DF0)
         for (k in IslandFun.MOUNDS.indices) {
             val q = IslandFun.MOUNDS[k]
-            bush(moundB[k], q[0], q[1], q[2], mc[k], 73 + k, 0.8f, 1.1f)
+            bush(moundB[k], q[0], q[1], q[2], mc[k], 73 + k, 0.95f, 0f, sway = 0f)
+            jellyFace(moundB[k], q[0], q[1], q[2])
         }
         // nord-ouest
         val nw = isl[3]
         bush(b, nw.x + 0.2f, nw.z, 0.6f, 0x8ACB59, 76, 0.8f, 1.1f)
+    }
+
+    /** Yeux (et leur reflet) et joues roses d'une gelée, tournés vers la vue de départ (sud, d'en haut). */
+    private fun jellyFace(b: IB, x: Float, z: Float, r: Float) {
+        val cy = IslandWorld.height(x, z) + r * 0.95f * 0.86f
+        fun dot(dx: Float, dy: Float, dz: Float, s: Float, flat: Float, c: Int) {
+            val n = sqrt(dx * dx + dy * dy + dz * dz); val col = rgb(c)
+            b.blob(x + dx / n * r, cy + dy / n * r * 0.95f, z + dz / n * r, r * s, r * s, r * s * flat, 5, 0f, 8, 12) { _, _, _, _ ->
+                b.cr = col[0]; b.cg = col[1]; b.cb = col[2]; b.ao = 1f; b.sway = 0f
+            }
+        }
+        b.mat()
+        for (s in intArrayOf(-1, 1)) {
+            dot(0.33f * s, 0.62f, 0.75f, 0.15f, 0.7f, 0x2B1E33)
+            dot(0.33f * s - 0.06f, 0.80f, 0.80f, 0.05f, 0.9f, 0xFFFFFF)
+            dot(0.60f * s, 0.36f, 0.80f, 0.13f, 0.4f, 0xFF8FA6)
+        }
     }
 
     private fun rock(b: IB, x: Float, z: Float, r: Float, color: Int, seed: Int, sy: Float = 0.7f, y: Float = Float.NaN) {

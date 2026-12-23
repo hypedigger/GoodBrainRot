@@ -1,5 +1,12 @@
 # Nouveautés — GoodBrainRot
 
+## 6.0 — 2026-12-23
+- **Nouveau jeu : « Les Tremblotins ».** Des petits animaux en gelée à aligner par trois ou plus. 72 niveaux dans six mondes, avec de la glace, du miel, des ballons et des œufs, et un mode calme sans objectif. On ne reste jamais bloqué.
+- **L'île aux jeux** a son îlot des Tremblotins : trois grosses gelées qui tremblent quand on les touche.
+- **Vroum : une carte du monde** pour choisir sa coupe. Chaque coupe est une île, la voiture roule de l'une à l'autre et la route s'allume avec les étoiles gagnées.
+- **Vroum : tunnels, ponts et bosses** sur les 20 circuits. La voiture décolle sur les bosses, et l'Océan a un tunnel de verre.
+- **Vroum : le temps passe pendant la course** : on part au matin, on arrive au coucher du soleil ou sous les étoiles.
+
 ## 5.9 — 2026-12-23
 - **Bulles : cinq mondes.** Lagon, coucher de soleil, nuit polaire, ciel de bonbons et espace, chacun avec son décor et sa bulle surprise. Les deux derniers se gagnent avec des pièces ou des autocollants.
 - **Bulles : le décor s'enrichit** à mesure que l'enfant éclate des bulles : coraux, poissons, montgolfières, arc-en-ciel, aurore. Rien n'est jamais retiré.

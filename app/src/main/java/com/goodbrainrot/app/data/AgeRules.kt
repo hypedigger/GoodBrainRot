@@ -32,6 +32,12 @@ object AgeRules {
     class Window(val base: Int, val perLearned: Int)
 
     /**
+     * Animaux en gelée : [kinds] animaux de plus ou de moins que prévu sur le plateau ([maxKinds] au plus), [goal] sur
+     * les nombres à atteindre, [hint] secondes avant qu'un geste possible se montre, [luck] part d'arrivées heureuses.
+     */
+    class Jelly(val kinds: Int, val maxKinds: Int, val goal: Float, val hint: Float, val luck: Float)
+
+    /**
      * [answers] / [flagAnswers] : réponses proposées, par niveau du profil (« jusqu'au niveau N → tant »).
      * [windows] : quiz dont le contenu démarre réduit (les autres montrent tout).
      * [hidden] : activités masquées (routes, ou [HARD_SONGS]), qu'un parent peut réafficher.
@@ -45,7 +51,8 @@ object AgeRules {
         val hidden: List<String>,
         val vroumDifficulty: Int,
         val arcadeSeconds: Int,
-        val stars: Pair<Float, Float> = 0.5f to 0.8f
+        val stars: Pair<Float, Float> = 0.5f to 0.8f,
+        val jelly: Jelly = Jelly(kinds = 0, maxKinds = 5, goal = 1f, hint = 5f, luck = 0.18f)
     )
 
     private const val MAX = Int.MAX_VALUE
@@ -80,7 +87,8 @@ object AgeRules {
             hidden = listOf(Routes.SHMUP, Routes.QUIZ_FLAG, HARD_SONGS),
             vroumDifficulty = 0,
             arcadeSeconds = 60,                      // deux fois plus long : les étoiles accélèrent deux fois moins vite
-            stars = 0.5f to 0.7f                     // plus doux : trois étoiles dès 7 sur 10
+            stars = 0.5f to 0.7f,                    // plus doux : trois étoiles dès 7 sur 10
+            jelly = Jelly(kinds = -1, maxKinds = 4, goal = 0.6f, hint = 3f, luck = 0.25f)
         ),
         AgeBand.AGE_5_6 to Rules(
             answers = LEGACY.answers,
@@ -97,7 +105,8 @@ object AgeRules {
             hidden = emptyList(),
             vroumDifficulty = 1,
             arcadeSeconds = 30,
-            stars = 0.6f to 0.9f
+            stars = 0.6f to 0.9f,
+            jelly = Jelly(kinds = 1, maxKinds = 6, goal = 1.3f, hint = 8f, luck = 0.16f)
         )
     )
 

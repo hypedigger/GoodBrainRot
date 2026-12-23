@@ -250,7 +250,7 @@ private fun rememberClock(): androidx.compose.runtime.MutableFloatState {
 
 /** Trois grandes étoiles en arc : les gagnées se posent en rebondissant, les autres restent des places à prendre. */
 @Composable
-private fun BigStars(stars: Int, landed: Int, modifier: Modifier) {
+internal fun BigStars(stars: Int, landed: Int, modifier: Modifier) {
     // (déjà posées quand on tourne le téléphone : elles restent là)
     val pops = remember { List(3) { Animatable(if (it < landed - 1) 1f else 0f) } }
     val rings = remember { List(3) { Animatable(1f) } }

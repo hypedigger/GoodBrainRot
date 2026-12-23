@@ -179,7 +179,8 @@ private val PLACES = listOf(
     IslandPlace(Routes.GARDEN, R.string.place_zen_garden, R.string.activity_garden, R.drawable.ic_garden, Color(0xFFD3F0C8), 200f, 622f, 195f, 720f, 125f, -1, 150f, 720f),
     IslandPlace(Routes.BUBBLES, R.string.place_lagoon, R.string.activity_bubbles, R.drawable.ic_bubbles, Color(0xFFCCEBFF), 590f, 624f, 590f, 760f, 140f, 1, 690f, 760f),
     IslandPlace(Routes.BOAT, R.string.place_port, R.string.activity_boat, R.drawable.ic_boat, Color(0xFFC4ECE8), 335f, 912f, 300f, 1010f, 120f, -1, 250f, 1000f),
-    IslandPlace(Routes.TROPHIES, R.string.place_lighthouse, R.string.trophies_title, R.drawable.ic_trophy, Color(0xFFFFEBB0), 695f, 892f, 695f, 1040f, 80f, 1, 700f, 1020f)
+    IslandPlace(Routes.TROPHIES, R.string.place_lighthouse, R.string.trophies_title, R.drawable.ic_trophy, Color(0xFFFFEBB0), 695f, 892f, 695f, 1040f, 80f, 1, 700f, 1020f),
+    IslandPlace(Routes.JELLY, R.string.place_jelly, R.string.activity_jelly, R.drawable.ic_jelly, Color(0xFFFFE0B8), 105f, 1090f, 100f, 1160f, 110f, -1, 100f, 1140f)
 )
 
 /**
@@ -585,6 +586,8 @@ private fun GamesIsland3D(onOpenActivity: (String) -> Unit, onBack: () -> Unit, 
         if (selected < 0) {
             selected = i
             sync.tapAt = android.os.SystemClock.uptimeMillis(); sync.tapPlace = i
+            if (PLACES[i].route == Routes.JELLY) for (k in com.goodbrainrot.app.ui.island.IslandFun.MOUNDS.indices)
+                sync.decorAt[com.goodbrainrot.app.ui.island.IslandFun.FIRST_MOUND + k] = sync.tapAt
             // le lieu rebondit et étincelle, puis le jeu s'ouvre
             scope.launch {
                 kotlinx.coroutines.delay(230)

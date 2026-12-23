@@ -94,4 +94,13 @@ class RewardsTest {
         assertNull(Rewards.justWithinReach(shop, 260, 440))                  // déjà possible avant : on n'insiste pas
         assertNull(Rewards.justWithinReach(emptyList(), 0, 5000))
     }
+
+    @Test
+    fun a_jelly_level_pays_most_the_first_time() {
+        assertEquals(35 + 30, Rewards.jellyLevel(first = true, newStars = 3))
+        assertEquals(15 + 10, Rewards.jellyLevel(first = false, newStars = 1))
+        assertEquals(15, Rewards.jellyLevel(first = false, newStars = 0))    // refait pour le plaisir
+        assertEquals(50, Rewards.jellyCalm(1_000_000))                       // le mode calme ne s'exploite pas
+        assertEquals(0, Rewards.jellyCalm(0))
+    }
 }
