@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Drawing studio -->
+    <string name="draw_gallery">Mes dessins</string>
+    <string name="draw_new">Dessiner</string>
+    <string name="draw_colour">Colorier</string>
+    <string name="draw_choose">Choisis une image</string>
+    <string name="draw_empty">Tes dessins seront rangés ici, tout seuls.</string>
+    <string name="draw_open">Dessin du %1$s</string>
+    <string name="draw_delete_hint">Pour jeter ce dessin, maintiens la corbeille 3 secondes</string>
+    <string name="draw_keep">Garder mon dessin</string>
+    <string name="draw_erase">Effacer</string>
+    <string name="draw_full">L’appareil est plein : le dessin ne peut pas être enregistré. Un parent peut faire de la place.</string>
+    <string name="draw_undo">Annuler</string>
+    <string name="draw_redo">Refaire</string>
+    <string name="draw_tool_crayon">Crayon gras</string>
+    <string name="draw_tool_felt">Feutre</string>
+    <string name="draw_tool_paint">Pinceau</string>
+    <string name="draw_tool_glitter">Paillettes</string>
+    <string name="draw_tool_fill">Pot de peinture</string>
+    <string name="draw_tool_stamp">Tampons</string>
+    <string name="draw_tool_eraser">Gomme</string>
+    <string name="draw_inside">Ne pas dépasser</string>
+    <string name="draw_size_cd">Taille %1$d</string>
+    <string name="draw_colour_cd">Couleur %1$d</string>
+    <string name="draw_stamp_cd">Tampon %1$d</string>
+    <string name="draw_page_cd">Coloriage %1$d</string>
+</resources>

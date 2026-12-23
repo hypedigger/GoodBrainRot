@@ -3,6 +3,7 @@ package com.goodbrainrot.app.data
 import android.content.Context
 import android.database.sqlite.SQLiteDatabase
 import com.goodbrainrot.app.Settings
+import java.io.File
 
 /**
  * Tout ce qui appartient à UN enfant : records, pièces, étoiles, autocollants, outils, fantômes, derniers choix.
@@ -87,6 +88,7 @@ object ChildData {
     private var store: ChildStore? = null
     private var pid = ""
     private val cache = HashMap<String, String>()
+    private var files: File? = null
 
     /** À appeler après [Profiles.init] : reprend les anciennes données si besoin, puis charge l'enfant actif. */
     fun init(context: Context) {
@@ -99,6 +101,7 @@ object ChildData {
             app.getSharedPreferences("goodbrainrot_scores", Context.MODE_PRIVATE).all
         )
         store = s
+        files = File(app.noBackupFilesDir, "children")
         open(Profiles.currentId.value)
     }
 
@@ -118,8 +121,15 @@ object ChildData {
     /** Efface tout ce qui appartient à un profil supprimé. */
     fun forget(profileId: String) {
         store?.delete(profileId)
+        files?.let { File(it, profileId).deleteRecursively() }
         synchronized(this) { if (profileId == pid) { pid = ""; cache.clear() } }
     }
+
+    /**
+     * Le dossier [name] de l'enfant actif, pour ce qui ne tient pas dans la base (ses dessins). Hors de la sauvegarde
+     * automatique d'Android : au-delà de 25 Mo, elle s'arrêterait pour TOUTE l'appli, profils et records compris.
+     */
+    @Synchronized fun folder(name: String): File? = if (pid.isEmpty()) null else files?.let { File(File(it, pid), name) }
 
     @Synchronized fun text(key: String): String? = cache[key]
     fun int(key: String, default: Int): Int = text(key)?.toIntOrNull() ?: default

@@ -1,190 +1,130 @@
 package com.goodbrainrot.app.ui
 
-import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.background
-import androidx.compose.foundation.gestures.detectDragGestures
-import androidx.compose.foundation.gestures.detectTapGestures
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.Text
+import android.database.sqlite.SQLiteException
+import android.util.Log
+import androidx.activity.compose.BackHandler
+import androidx.compose.animation.Crossfade
+import androidx.compose.animation.core.tween
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.shadow
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Path
-import androidx.compose.ui.graphics.StrokeCap
-import androidx.compose.ui.graphics.StrokeJoin
-import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
-import androidx.compose.foundation.layout.Arrangement
-import com.goodbrainrot.app.R
-import com.goodbrainrot.app.Settings
-import com.goodbrainrot.app.audio.SoundEngine
-import com.goodbrainrot.app.ui.theme.DeepRainbow
-import kotlin.random.Random
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import com.goodbrainrot.app.data.AgeBand
+import com.goodbrainrot.app.data.ChildData
+import com.goodbrainrot.app.data.Profiles
+
+/** Les trois pièces de l'atelier : la galerie de l'enfant, le choix d'un coloriage, la feuille. */
+internal enum class Room { GALLERY, PAGES, SHEET }
 
 /**
- * Un trait : couleur, épaisseur en dp (même rendu sur tous les écrans), et son tracé, construit au fil
- * des points — il n'est plus reconstruit point par point à chaque image.
+ * L'atelier tel qu'on l'a laissé, gardé tant que l'appli tourne : la feuille, ses annulations et les outils survivent à la
+ * rotation, au changement de langue et à un aller-retour hors de l'appli. Si Android arrête l'appli entre-temps, la
+ * feuille ouverte ([OPEN]) est relue depuis son enregistrement.
  */
-private class DrawStroke(val color: Color, val widthDp: Float) {
-    val path = Path()
-    var first = Offset.Zero
-    /** Nombre de points ; état observable : c'est sa lecture dans le Canvas qui déclenche le redessin. */
-    var count by mutableIntStateOf(0)
-    fun add(p: Offset) {
-        if (count == 0) { first = p; path.moveTo(p.x, p.y) } else path.lineTo(p.x, p.y)
-        count++
+internal object Atelier {
+    private const val OPEN = "draw_open"
+    private const val TOOLS = "draw_tools"
+
+    var room by mutableStateOf(Room.GALLERY)
+        private set
+    var doc by mutableStateOf<DrawDoc?>(null)
+        private set
+    var tool by mutableStateOf(DrawTool.CRAYON)
+        private set
+    /** Rang dans [DRAW_COLORS], dans [DRAW_SIZES]. */
+    var color by mutableIntStateOf(START_COLOR)
+        private set
+    var size by mutableIntStateOf(START_SIZE)
+        private set
+    /** Coloriage : le trait reste dans la zone où il commence. */
+    var inside by mutableStateOf(true)
+        private set
+    var stamp by mutableStateOf(STAMPS.first())
+        private set
+    private var owner = ""
+
+    val argb: Int get() = DRAW_COLORS[color]
+
+    fun enter() {
+        val child = Profiles.current()
+        if (child.id != owner) {
+            owner = child.id
+            doc = null; room = Room.GALLERY
+            val t = (ChildData.text(TOOLS) ?: "").split(' ')
+            tool = DrawTool.entries.firstOrNull { it.name == t.getOrNull(0) } ?: DrawTool.CRAYON
+            color = t.getOrNull(1)?.toIntOrNull()?.takeIf { it in DRAW_COLORS.indices } ?: START_COLOR
+            // un petit appuie large : un trait plus gros au départ
+            size = t.getOrNull(2)?.toIntOrNull()?.takeIf { it in DRAW_SIZES.indices } ?: if (child.age == AgeBand.AGE_3_4) START_SIZE + 1 else START_SIZE
+            inside = t.getOrNull(3) != "0"
+            stamp = t.getOrNull(4)?.takeIf { it in STAMPS } ?: STAMPS.first()
+        }
+        if (doc == null) ChildData.text(OPEN)?.let { openSheet(it) }
     }
+
+    fun openSheet(id: String) {
+        val d = doc?.takeIf { it.id == id && !it.deleted } ?: DrawingStore.open(id)
+        if (d == null) { keep(OPEN to null); return }
+        doc = d
+        room = Room.SHEET
+        keep(OPEN to id)
+    }
+
+    fun newSheet(page: ColouringPage?, land: Boolean) = openSheet(DrawingStore.newId(page, land))
+
+    fun choosePage() { room = Room.PAGES }
+
+    /** Retour à la galerie : la feuille y est rangée d'elle-même. */
+    fun leaveSheet() {
+        doc?.let { it.bake(); DrawingStore.save(it) }
+        keep(OPEN to null)
+        room = Room.GALLERY
+    }
+
+    fun pause() { if (room == Room.SHEET) doc?.let { it.commit(); it.bake(); DrawingStore.save(it) } }
+
+    /** Un simple confort (rouvrir la bonne feuille, les bons outils) : sur un appareil plein, on s'en passe sans s'arrêter. */
+    private fun keep(value: Pair<String, String?>) {
+        try { ChildData.put(value) } catch (e: SQLiteException) { Log.w("Drawings", "not remembered", e) }
+    }
+
+    fun forget(id: String) { doc?.takeIf { it.id == id }?.let { it.deleted = true; doc = null } }
+
+    fun pick(tool: DrawTool = this.tool, color: Int = this.color, size: Int = this.size, inside: Boolean = this.inside, stamp: String = this.stamp) {
+        if (tool != DrawTool.STAMP) doc?.let { if (it.floating != null) { it.bake(); DrawingStore.saveSoon(it) } }
+        this.tool = tool; this.color = color; this.size = size; this.inside = inside; this.stamp = stamp
+        keep(TOOLS to "${tool.name} $color $size ${if (inside) 1 else 0} $stamp")
+    }
+
+    private const val START_COLOR = 14
+    private const val START_SIZE = 1
 }
 
 /**
- * Le dessin en cours, gardé en mémoire tant que l'app tourne : il survit aux recompositions, à la rotation,
- * à une recréation de l'activité et à un aller-retour vers l'accueil (aucune sauvegarde sur disque).
- */
-private object DrawingHolder {
-    val strokes = mutableStateListOf<DrawStroke>()
-    val colorIndex = mutableIntStateOf(0)
-}
-
-/**
- * Gribouillage : dessin au doigt, chaque trait prend la couleur suivante de
- * l'arc-en-ciel et déclenche une petite note. La poubelle efface tout (après confirmation).
+ * L'atelier de dessin : crayon gras, feutre, peinture, paillettes, pot de peinture, tampons, coloriages. Il n'y a pas de
+ * bouton « enregistrer » : chaque dessin se range tout seul dans la galerie de l'enfant.
  */
 @Composable
 fun DrawingScreen(onBack: () -> Unit) {
-    val strokes = DrawingHolder.strokes
-    val colorIndex = DrawingHolder.colorIndex
-    // Notes pentatoniques douces jouées au début de chaque trait
-    val notes = listOf(523.25, 587.33, 659.25, 783.99, 880.0)
-    // Poubelle : un premier appui ne fait qu'afficher la confirmation (elle se referme seule)
-    var confirmClear by remember { mutableStateOf(false) }
-    LaunchedEffect(confirmClear) {
-        if (confirmClear) { kotlinx.coroutines.delay(4000); confirmClear = false }
+    val profile by Profiles.version
+    remember(profile) { Atelier.enter() }
+    val lifecycle = androidx.compose.ui.platform.LocalLifecycleOwner.current.lifecycle
+    DisposableEffect(lifecycle) {
+        val o = LifecycleEventObserver { _, e -> if (e == Lifecycle.Event.ON_PAUSE) Atelier.pause() }
+        lifecycle.addObserver(o)
+        onDispose { lifecycle.removeObserver(o); Atelier.pause() }
     }
-
-    fun startStroke(offset: Offset): DrawStroke {
-        confirmClear = false
-        val stroke = DrawStroke(
-            color = DeepRainbow[colorIndex.intValue % DeepRainbow.size],
-            widthDp = Random.nextInt(6, 12).toFloat()   // 6 à 11 dp (avant : 14 à 29 pixels bruts)
-        )
-        stroke.add(offset)
-        strokes.add(stroke)
-        colorIndex.intValue++
-        SoundEngine.playXylo(notes.random(), 400, 0.35f)
-        return stroke
-    }
-
-    val babyMode by Settings.babyMode
-
-    Box(modifier = Modifier.fillMaxSize()) {
-        Canvas(
-            modifier = Modifier
-                .fillMaxSize()
-                .pointerInput(Unit) {
-                    detectDragGestures(
-                        onDragStart = { offset -> startStroke(offset) },
-                        onDrag = { change, _ ->
-                            strokes.lastOrNull()?.add(change.position)
-                        }
-                    )
-                }
-                .pointerInput(Unit) {
-                    // Un simple tap pose un point
-                    detectTapGestures(onTap = { offset -> startStroke(offset) })
-                }
-        ) {
-            strokes.forEach { stroke ->
-                val n = stroke.count
-                val w = stroke.widthDp.dp.toPx()
-                if (n == 1) {
-                    drawCircle(stroke.color, w / 2, stroke.first)
-                } else if (n > 1) {
-                    drawPath(
-                        stroke.path,
-                        stroke.color,
-                        style = Stroke(
-                            width = w,
-                            cap = StrokeCap.Round,
-                            join = StrokeJoin.Round
-                        )
-                    )
-                }
-            }
-        }
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween
-        ) {
-            BackButton(onBack = onBack)
-            Row {
-                if (!babyMode) {
-                    IconButton(
-                        onClick = {
-                            if (strokes.removeLastOrNull() != null) SoundEngine.playUndo()
-                        },
-                        enabled = strokes.isNotEmpty()
-                    ) {
-                        Text(text = "↩", fontSize = 24.sp)
-                    }
-                }
-                IconButton(onClick = {
-                    // un appui n'efface plus rien : il ouvre (ou referme) la confirmation
-                    if (strokes.isNotEmpty()) { confirmClear = !confirmClear }
-                }) {
-                    androidx.compose.foundation.Image(
-                        painter = androidx.compose.ui.res.painterResource(R.drawable.ic_trash),
-                        contentDescription = null,
-                        modifier = Modifier.size(26.dp)
-                    )
-                }
-            }
-        }
-        // Confirmation : une pastille rouge SOUS la barre (pas au même endroit que la poubelle : un double
-        // appui accidentel d'un petit doigt ne fait qu'ouvrir puis refermer). Elle disparaît seule après 4 s.
-        if (confirmClear && strokes.isNotEmpty()) {
-            Row(
-                modifier = Modifier
-                    .align(Alignment.TopEnd)
-                    .padding(top = 64.dp, end = 12.dp)
-                    .shadow(6.dp, RoundedCornerShape(22.dp), clip = false)
-                    .clip(RoundedCornerShape(22.dp))
-                    .background(Color(0xFFE5484D))
-                    .clickableNoRipple { SoundEngine.playErase(); strokes.clear(); confirmClear = false }
-                    .padding(horizontal = 18.dp, vertical = 12.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                androidx.compose.foundation.Image(
-                    painter = androidx.compose.ui.res.painterResource(R.drawable.ic_trash),
-                    contentDescription = null,
-                    modifier = Modifier.size(22.dp)
-                )
-                Text(
-                    text = stringResource(R.string.draw_clear_confirm),
-                    color = Color.White, fontWeight = FontWeight.Bold, fontSize = 18.sp, maxLines = 1,
-                    modifier = Modifier.padding(start = 8.dp)
-                )
+    BackHandler(Atelier.room != Room.GALLERY) { Atelier.leaveSheet() }
+    PaperScenery(MenuTheme.CREATE) {
+        Crossfade(Atelier.room, animationSpec = tween(220), label = "atelier") { room ->
+            when (room) {
+                Room.GALLERY -> DrawingGallery(onBack)
+                Room.PAGES -> ColouringPicker()
+                Room.SHEET -> Atelier.doc?.let { DrawingStudio(it) }
             }
         }
     }

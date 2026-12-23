@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Drawing studio -->
+    <string name="draw_gallery">Mis dibujos</string>
+    <string name="draw_new">Dibujar</string>
+    <string name="draw_colour">Colorear</string>
+    <string name="draw_choose">Elige un dibujo</string>
+    <string name="draw_empty">Tus dibujos se guardarán aquí, ellos solos.</string>
+    <string name="draw_open">Dibujo del %1$s</string>
+    <string name="draw_delete_hint">Para tirar este dibujo, mantén pulsada la papelera 3 segundos</string>
+    <string name="draw_keep">Guardar mi dibujo</string>
+    <string name="draw_erase">Borrar</string>
+    <string name="draw_full">El dispositivo está lleno: no se puede guardar el dibujo. Un adulto puede hacer sitio.</string>
+    <string name="draw_undo">Deshacer</string>
+    <string name="draw_redo">Rehacer</string>
+    <string name="draw_tool_crayon">Cera</string>
+    <string name="draw_tool_felt">Rotulador</string>
+    <string name="draw_tool_paint">Pincel</string>
+    <string name="draw_tool_glitter">Purpurina</string>
+    <string name="draw_tool_fill">Bote de pintura</string>
+    <string name="draw_tool_stamp">Sellos</string>
+    <string name="draw_tool_eraser">Goma</string>
+    <string name="draw_inside">Sin salirse de la raya</string>
+    <string name="draw_size_cd">Tamaño %1$d</string>
+    <string name="draw_colour_cd">Color %1$d</string>
+    <string name="draw_stamp_cd">Sello %1$d</string>
+    <string name="draw_page_cd">Dibujo para colorear %1$d</string>
+</resources>
