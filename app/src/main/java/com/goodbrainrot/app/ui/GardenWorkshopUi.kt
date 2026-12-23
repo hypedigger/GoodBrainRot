@@ -101,6 +101,10 @@ import kotlin.math.ln
 import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.sin
+import com.goodbrainrot.app.ui.fx.Celebration
+import com.goodbrainrot.app.ui.fx.Party
+import com.goodbrainrot.app.ui.fx.partyKeep
+import com.goodbrainrot.app.ui.fx.partyStage
 
 // ===========================================================================
 // Jardinier Zen — l'Atelier : la cabane à outils du jardin.
@@ -220,7 +224,7 @@ internal fun WorkshopScreen(onBack: () -> Unit, show: Int = -1) {
         scope.launch {
             delay((FLY_DUR * 0.9f * 1000f).toLong())
             for (k in 0 until 3) { Sfx.play("gz_coin", 0.55f, 0.95f + k * 0.14f); delay(80) }
-            Sfx.play("gz_buy"); Haptics.tap(ctx)
+            Sfx.play("gz_buy"); Celebration.burst(Party.MEDIUM)
             delay(250); com.goodbrainrot.app.audio.GardenSfx.preview(t.id)
             delay(1500); if (fx.buyId == t.id) fx.buyId = -1
         }
@@ -430,7 +434,7 @@ private fun Preview(t: GTool, st: Int, img: ImageBitmap?, coins: Int, fx: WsFx, 
     // changement d'outil : l'illustration arrive avec un petit rebond
     val pop = remember { Animatable(1f) }
     LaunchedEffect(t.id) { pop.snapTo(0.6f); pop.animateTo(1f, spring(dampingRatio = 0.45f, stiffness = 380f)) }
-    BoxWithConstraints(modifier.paperCard(fx, 24.dp)) {
+    BoxWithConstraints(modifier.partyStage().paperCard(fx, 24.dp)) {
         // paysage assez haut : illustration au-dessus de la fiche ; sinon côte à côte
         val stacked = land && maxHeight >= 280.dp
         val image: @Composable (Modifier) -> Unit = { m ->
@@ -582,7 +586,7 @@ private fun ActionButton(t: GTool, st: Int, coins: Int, fx: WsFx, onBuy: (GTool)
     }
     val fill = remember(top, bot) { Brush.verticalGradient(listOf(top, bot)) }
     val prev = TOOLS.firstOrNull { it.electric == t.electric && it.tier == t.tier - 1 }
-    Row(Modifier.fillMaxWidth().height(48.dp)
+    Row(Modifier.fillMaxWidth().height(48.dp).partyKeep()
         .semantics { role = Role.Button }
         .graphicsLayer {
             val e = fx.t.floatValue - fx.shakeT0

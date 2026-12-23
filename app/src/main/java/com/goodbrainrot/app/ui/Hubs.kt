@@ -54,6 +54,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import com.goodbrainrot.app.ui.fx.Tilt
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
@@ -322,6 +323,10 @@ fun MenuCard(
             }
             .clickable(interactionSource = interaction, indication = null, role = Role.Button, onClick = onClick)
     ) {
+        // le bouton touché ne bouge jamais ; son dessin pivote à peine et son icône se détache quand on penche le téléphone
+        Box(Modifier.fillMaxSize().graphicsLayer {
+            rotationY = Tilt.x.floatValue * 10f; rotationX = -Tilt.y.floatValue * 8f; cameraDistance = 9f * density
+        }, contentAlignment = Alignment.Center) {
         // découpe de papier (forme propre à chaque bouton) + tache de couleur collée dessus, qui « frémit » comme
         // un dessin d'enfant animé image par image : 4 découpes voisines qui se succèdent par saccades
         val papers = remember(index) { Array(BOIL_FRAMES) { f -> PaperBlobShape(seed = index * 7 + 3, inset = 0f, frame = f) } }
@@ -348,7 +353,10 @@ fun MenuCard(
                 androidx.compose.foundation.Image(
                     painter = androidx.compose.ui.res.painterResource(entry.iconRes),
                     contentDescription = null,
-                    modifier = Modifier.align(Alignment.Center).size(iconSize).graphicsLayer { translationY = bob * 2.5f * density }
+                    modifier = Modifier.align(Alignment.Center).size(iconSize).graphicsLayer {
+                        translationX = -Tilt.x.floatValue * 9f * density
+                        translationY = (bob * 2.5f - Tilt.y.floatValue * 7f) * density
+                    }
                 )
             } else {
                 Text(text = entry.emoji, fontSize = if (entry.emoji.length > 3) 34.sp else 52.sp, modifier = Modifier.align(Alignment.Center))
@@ -378,6 +386,7 @@ fun MenuCard(
                 .background(LabelInk, RoundedCornerShape(12.dp))
                 .padding(horizontal = 12.dp, vertical = 2.dp)
         )
+        }
     }
 }
 

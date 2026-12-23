@@ -414,6 +414,17 @@ description (Qwen3-TTS VoiceDesign), then used as the reference of the spoken cl
 | `jobs/*.jpg` (the 52 pictures of the jobs quiz) | [Z-Image Turbo](https://huggingface.co/Tongyi-MAI/Z-Image-Turbo) | Tongyi-MAI | Model: Apache 2.0 |
 | `ic_*.webp`, `quiz_*.webp`, `let_*.webp`, `num_*.webp`, `menu_*.webp`, `games_island.webp`, `stars_bg_*.webp`, `gz_*.webp`, `vr_*.webp`, `vf_*.webp`, `vv_*.webp`, `cs_*.webp`, `ship_*.webp`, `boss_s*.webp`, `miniboss_s.webp` (icons, letters, menus, scenery, vehicles, ships and bosses of the games; `ic_jelly.webp` is not one of them: it is a picture of the game itself, drawn by our own 3D code) | [Z-Image Turbo](https://huggingface.co/Tongyi-MAI/Z-Image-Turbo) | Tongyi-MAI | Model: Apache 2.0 |
 
+## Pictures computed for the app
+
+<!-- app: group=ai changes=none -->
+
+The treasure chest, the coin and the star of the reward celebration: modelled with distance functions and rendered by
+`scripts/make_celebration_art.py` (no model, no AI, nothing downloaded).
+
+| Local file | Source | Author | License |
+|---|---|---|---|
+| `fx_*.webp` | Original rendering (`scripts/make_celebration_art.py`) | — | repository licence |
+
 ## Fonts
 
 <!-- app: group=fonts dir=font changes=none -->

@@ -107,6 +107,10 @@ import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.launch
 import kotlin.math.abs
 import kotlin.math.sin
+import com.goodbrainrot.app.ui.fx.Celebration
+import com.goodbrainrot.app.ui.fx.Party
+import com.goodbrainrot.app.ui.fx.partyKeep
+import com.goodbrainrot.app.ui.fx.partyStage
 
 // ===========================================================================
 // Vroum Vrouuuuuuum — MENUS (Garage puis Course), façon jeu de console :
@@ -153,7 +157,7 @@ internal fun ChunkyButton(label: String, top: Color, bottom: Color, modifier: Mo
     val locked by androidx.compose.runtime.rememberUpdatedState(onLocked)
     val dy by animateDpAsState(if (pressed) 6.dp else 0.dp, spring(stiffness = 1200f), label = "press")
     val shape = RoundedCornerShape(24.dp)
-    Box(modifier.height(height + 7.dp).alpha(if (enabled) 1f else 0.45f).pointerInput(enabled) {
+    Box(modifier.height(height + 7.dp).partyKeep().alpha(if (enabled) 1f else 0.45f).pointerInput(enabled) {
         detectTapGestures(onPress = { if (enabled) { pressed = true; val ok = tryAwaitRelease(); pressed = false; if (ok) onClick() }
                                       else if (locked != null && tryAwaitRelease()) locked?.invoke() })
     }) {
@@ -203,7 +207,7 @@ private fun MenuHeader(title: String, step: Int, onBack: () -> Unit, trailing: @
 /** Flèche ronde translucide (précédent / suivant du carrousel). */
 @Composable
 private fun ArrowButton(left: Boolean, enabled: Boolean, modifier: Modifier = Modifier, fill: Color = M_GLASS, onClick: () -> Unit) {
-    Box(modifier.size(46.dp).alpha(if (enabled) 1f else 0.25f).clip(CircleShape).background(fill).border(1.5.dp, Color.White.copy(alpha = 0.5f), CircleShape)
+    Box(modifier.size(46.dp).partyKeep().alpha(if (enabled) 1f else 0.25f).clip(CircleShape).background(fill).border(1.5.dp, Color.White.copy(alpha = 0.5f), CircleShape)
         .clickableNoRipple { if (enabled) onClick() else SoundEngine.playVvUiLocked() }, contentAlignment = Alignment.Center) {
         Canvas(Modifier.size(20.dp)) {
             val w = size.width; val h = size.height
@@ -257,7 +261,7 @@ internal fun GarageScreen(spr: VSprites, vehicle: Int, colors: List<Color>, onBa
 
     // le bolide en grand sur son podium (carrousel) + flèches
     val hero: @Composable (Modifier) -> Unit = { m ->
-        Box(m) {
+        Box(m.partyStage()) {
             HorizontalPager(state = pager, modifier = Modifier.fillMaxSize(), contentPadding = PaddingValues(horizontal = 56.dp)) { page ->
                 val off = pager.offsetOf(page).coerceIn(0f, 1f)
                 val img = spr.fronts.getOrNull(page)
@@ -339,7 +343,7 @@ internal fun GarageScreen(spr: VSprites, vehicle: Int, colors: List<Color>, onBa
     val action: @Composable (Modifier) -> Unit = { m ->
         if (curOwned) ChunkyButton(stringResource(R.string.vroum_next).uppercase(), V_GREEN, V_TEAL, trail = VIc.RIGHT, modifier = m, onClick = onNext)
         else if (coins >= curPrice) ChunkyButton(stringResource(R.string.vroum_unlock, curPrice).uppercase(), Color(0xFFFFC83D), Color(0xFFE08A00), trail = VIc.COIN, modifier = m) {
-            if (Settings.buyVroum("v_${VEHICLES[cur].key}", curPrice)) { SoundEngine.playVvUiConfirm(); SoundEngine.playVvFanfare(); onPick(cur) } }
+            if (Settings.buyVroum("v_${VEHICLES[cur].key}", curPrice)) { SoundEngine.playVvUiConfirm(); SoundEngine.playVvFanfare(); Celebration.burst(Party.BIG); onPick(cur) } }
         else ChunkyButton(stringResource(R.string.vroum_missing, curPrice - coins).uppercase(), Color(0xFF8A8AA0), Color(0xFF5A5A70), trail = VIc.COIN, modifier = m, enabled = false,
             onLocked = { SoundEngine.playVvUiLocked() }) { }
     }
@@ -371,7 +375,7 @@ internal fun GarageScreen(spr: VSprites, vehicle: Int, colors: List<Color>, onBa
             }
             // le volet des couleurs passe devant tout le reste (le bolide reste visible : au-dessus en portrait, à gauche en paysage)
             PaintSheet(paletteOpen && curOwned, cur, spr.paintBase[cur], landscape = maxWidth > maxHeight,
-                onPicked = { bought -> if (bought) SoundEngine.playVvUiConfirm() else SoundEngine.playVvUiSelect() }, onRefused = { SoundEngine.playVvUiLocked() },
+                onPicked = { bought -> if (bought) { SoundEngine.playVvUiConfirm(); Celebration.burst(Party.SMALL) } else SoundEngine.playVvUiSelect() }, onRefused = { SoundEngine.playVvUiLocked() },
                 onClose = { SoundEngine.playVvUiBack(); paletteOpen = false })
         }
     }

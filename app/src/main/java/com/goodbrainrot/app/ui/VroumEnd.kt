@@ -80,6 +80,8 @@ import kotlin.math.min
 import kotlin.math.roundToInt
 import kotlin.math.sin
 import kotlin.math.sqrt
+import com.goodbrainrot.app.ui.fx.Celebration
+import com.goodbrainrot.app.ui.fx.Party
 
 // =====================================================================================================================
 // Vroum — ÉCRANS DE FIN (course, contre-la-montre, arcade sans fin, étape de coupe, bilan de coupe, duel à deux).
@@ -700,7 +702,7 @@ internal fun VroumRaceEnd(spr: VSprites, vehicle: Int, cleared: Boolean, score: 
         if (medal > 0) SoundEngine.playVvSuccess()
         delay(((TALLY_AT + 1.2f) * 1000).toLong() - 1400)
         SoundEngine.playVvCoin()
-        if (level == 2) { delay(700); SoundEngine.playVvFanfare(); if (record) SoundEngine.playVvYahoo() }
+        if (level == 2) { delay(700); SoundEngine.playVvFanfare(); if (record) { SoundEngine.playVvYahoo(); Celebration.burst(Party.BIG) } }
     }
 
     // titre

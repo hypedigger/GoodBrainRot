@@ -10,7 +10,6 @@ import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
@@ -23,7 +22,6 @@ import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
-import androidx.compose.ui.BiasAlignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
@@ -41,13 +39,13 @@ import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.res.painterResource
 import android.util.Log
 import com.goodbrainrot.app.R
 import com.goodbrainrot.app.audio.Haptics
 import com.goodbrainrot.app.audio.MenuSfx
+import com.goodbrainrot.app.ui.fx.DeepScenery
+import com.goodbrainrot.app.ui.fx.Tilt
 import kotlin.math.PI
 import kotlin.math.abs
 import kotlin.math.atan2
@@ -125,16 +123,11 @@ fun MenuBackdrop(theme: MenuTheme, modifier: Modifier = Modifier, content: @Comp
             val zoom = if (field.shakeX != 0f || field.shakeY != 0f) 1.02f else 1f   // (pas de bord vide qui dépasse)
             scaleX = zoom; scaleY = zoom
         }
-        Image(
-            painter = painterResource(if (maxWidth > maxHeight) theme.landscape else theme.portrait),
-            contentDescription = null,
-            contentScale = ContentScale.Crop,
-            alignment = BiasAlignment(0f, 0.7f),   // les collines du bas restent visibles
-            modifier = shake
-        )
+        DeepScenery(if (maxWidth > maxHeight) theme.landscape else theme.portrait, shake)   // (en relief quand on penche le téléphone)
         Canvas(shake) {
             tick   // (lu ici : seule la phase de dessin est rejouée à chaque image, pas la composition)
             field.layout(size.width, size.height, dp)
+            field.tilt(Tilt.x.floatValue, Tilt.y.floatValue)
             field.draw(this)
         }
         Box(Modifier.fillMaxSize().unbleed(), content = content)
@@ -430,6 +423,12 @@ private class FloatField(private val kind: Int, private val sfx: String) {
         Log.d("MenuFloat", sb.toString())
     }
 
+    // relief : l'objet le plus proche glisse le plus, à l'opposé des lointains (le dessin et le toucher en tiennent compte)
+    private var tiltX = 0f; private var tiltY = 0f
+    fun tilt(x: Float, y: Float) { tiltX = -x * dp; tiltY = -y * dp }
+    private fun leanX(i: Int) = tiltX * (3f + 17f * depth[i])
+    private fun leanY(i: Int) = tiltY * (2f + 12f * depth[i])
+
     private fun cyOf(i: Int) = if (kind == K_BIRD) y[i] + sin(phase[i] * 1.6f) * 6f * dp else y[i]
 
     /** Gerbe d'étincelles autour de l'objet [i]. */
@@ -439,7 +438,7 @@ private class FloatField(private val kind: Int, private val sfx: String) {
         for (k in 0 until count) {
             val j = pnext; pnext = (pnext + 1) % pn
             val a = r(0f, 6.28f); val v = r(vMin, vMax) * dp
-            px[j] = x[i]; py[j] = cy; pvx[j] = cos(a) * v; pvy[j] = sin(a) * v - 90f * dp
+            px[j] = x[i] + leanX(i); py[j] = cy + leanY(i); pvx[j] = cos(a) * v; pvy[j] = sin(a) * v - 90f * dp
             plife[j] = r(0.7f, 1f); pcol[j] = if (k % 3 == 0) -2 else c
         }
     }
@@ -451,7 +450,7 @@ private class FloatField(private val kind: Int, private val sfx: String) {
             if (kind == K_BALLOON && pop[i] >= 0f) continue
             val cy = cyOf(i)
             val rr = rad[i] * grow(i) * 1.05f + 16f * dp
-            val ddx = tx - x[i]; val ddy = ty - cy
+            val ddx = tx - x[i] - leanX(i); val ddy = ty - cy - leanY(i)
             if (ddx * ddx + ddy * ddy > rr * rr) continue
             pop[i] = 0f
             if (kind == K_BALLOON) {   // le ballon, lui, éclate dès la première tape
@@ -476,7 +475,7 @@ private class FloatField(private val kind: Int, private val sfx: String) {
 
     /** L'objet [i] explose : éclair, onde de choc, gerbe d'éclats à son image, souffle sur les voisins. */
     private fun explode(i: Int) {
-        val ex = x[i]; val ey = cyOf(i)
+        val ex = x[i] + leanX(i); val ey = cyOf(i) + leanY(i)
         val rr = rad[i] * grow(i)
         gone[i] = 0f; burst[i] = NONE; hits[i] = 0; sq[i] = 0f; sqv[i] = 0f
         // souffle
@@ -547,13 +546,13 @@ private class FloatField(private val kind: Int, private val sfx: String) {
             if (q <= 0f) continue
             val rr = rad[i] * grow(i) * (1.55f + 0.18f * sin(phase[i] * (9f + 12f * q)))
             val a = 0.25f + 0.5f * q
-            s.withTransform({ translate(x[i] + jitterX(i), cyOf(i) + jitterY(i)); scale(rr / 100f, rr / 100f, Offset.Zero) }) {
+            s.withTransform({ translate(x[i] + jitterX(i) + leanX(i), cyOf(i) + jitterY(i) + leanY(i)); scale(rr / 100f, rr / 100f, Offset.Zero) }) {
                 drawCircle(GLOW, 100f, Offset.Zero, alpha = a)
             }
         }
         for (i in 0 until n) {
             if (gone[i] >= 0f) continue
-            val jx = jitterX(i); val jy = jitterY(i)
+            val jx = jitterX(i) + leanX(i); val jy = jitterY(i) + leanY(i)
             s.withTransform({ translate(jx, jy) }) {
                 when (kind) {
                     K_BALLOON -> balloon(i)

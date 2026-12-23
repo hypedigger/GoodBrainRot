@@ -326,6 +326,11 @@ internal class IslandSync {
     /** Point de vue choisi avec la montgolfière (degrés) : tour autour de l'île, hauteur du regard. */
     @Volatile var yaw = 0f
     @Volatile var pitch = IslandCam.PITCH
+    /** Téléphone penché (-1..1, voir fx.Tilt) : la caméra tourne de quelques degrés autour de l'île, les étiquettes restent en place. */
+    @Volatile var tiltX = 0f
+    @Volatile var tiltY = 0f
+    /** Lumière de l'heure qu'il est (réglée par l'interface, une fois par seconde). */
+    val day = IslandDay().also { it.set(IslandDay.now()) }
     /** Hauteur d'une étiquette au-dessus de sa pointe, et bande du bas laissée à la montgolfière (fractions de la hauteur de la vue). */
     @Volatile var labelPad = 0f
     @Volatile var reserve = 0f
@@ -370,6 +375,8 @@ internal class IslandSync {
 internal class IslandCam {
     val vp = FloatArray(16)
     val inv = FloatArray(16)
+    /** La même vue, téléphone droit : c'est là que se posent les étiquettes, qui ne bougent donc pas quand on le penche. */
+    private val still = FloatArray(16)
     /** Axes droite et haut de la caméra (lutins face caméra). */
     val right = FloatArray(3); val up = FloatArray(3)
     private val view = FloatArray(16); private val proj = FloatArray(16); private val tmp = FloatArray(16); private val shift = FloatArray(16)
@@ -390,6 +397,9 @@ internal class IslandCam {
         const val PITCH_MIN = 31f
         const val PITCH_MAX = 70f
         const val FOV = 25f
+        /** Course de la caméra quand on penche le téléphone (degrés). */
+        const val LEAN_YAW = 4.5f
+        const val LEAN_PITCH = 3f
         val TX = -0.1f; val TY = 0.4f; val TZ = 1.4f
         /** Lissage du cadrage (secondes). */
         const val FIT_TAU = 0.25f
@@ -546,7 +556,7 @@ internal class IslandCam {
      * [pitch]) : remplit [vp] et [inv]. [pad] : hauteur d'étiquette, [reserve] : bande du bas (fractions de [h]).
      */
     fun update(w: Float, h: Float, region: FloatArray, landscape: Boolean, t: Float, intro: Float,
-               yaw: Float = 0f, pitch: Float = PITCH, pad: Float = 0f, reserve: Float = 0f) {
+               yaw: Float = 0f, pitch: Float = PITCH, pad: Float = 0f, reserve: Float = 0f, tiltX: Float = 0f, tiltY: Float = 0f) {
         fit(w, h, region, landscape, yaw, pitch, pad, reserve)
         // cadrage lissé : la distance et le décentrage glissent vers leur cible (aucun à-coup de zoom en tournant)
         val dt = t - lastT
@@ -561,19 +571,22 @@ internal class IslandCam {
         val d = dist * (1f + 0.55f * k)
         val pitchNow = pitch + 14f * k + 0.35f * sin(t * 0.48f)
         val yawNow = yaw - 16f * k + 0.55f * sin(t * 0.37f + 1.1f)
-        setup(w, h, d, pitchNow, yawNow, tmp)
-        right[0] = view[0]; right[1] = view[4]; right[2] = view[8]
-        up[0] = view[1]; up[1] = view[5]; up[2] = view[9]
         Matrix.setIdentityM(shift, 0)
         shift[12] = sx * e; shift[13] = sy * e
+        val leans = tiltX != 0f || tiltY != 0f
+        setup(w, h, d, pitchNow, yawNow, tmp)
+        Matrix.multiplyMM(still, 0, shift, 0, tmp, 0)
+        if (leans) setup(w, h, d, pitchNow - LEAN_PITCH * tiltY, yawNow + LEAN_YAW * tiltX, tmp)
+        right[0] = view[0]; right[1] = view[4]; right[2] = view[8]
+        up[0] = view[1]; up[1] = view[5]; up[2] = view[9]
         Matrix.multiplyMM(vp, 0, shift, 0, tmp, 0)
         Matrix.invertM(inv, 0, vp, 0)
     }
 
-    /** Projette (x, y, z) en pixels de la vue -> out[o], out[o+1] ; faux si derrière la caméra. */
-    fun project(x: Float, y: Float, z: Float, w: Float, h: Float, out: FloatArray, o: Int = 0): Boolean {
+    /** Projette (x, y, z) en pixels de la vue -> out[o], out[o+1] ; faux si derrière la caméra. [upright] : téléphone droit. */
+    fun project(x: Float, y: Float, z: Float, w: Float, h: Float, out: FloatArray, o: Int = 0, upright: Boolean = false): Boolean {
         v4[0] = x; v4[1] = y; v4[2] = z; v4[3] = 1f
-        Matrix.multiplyMV(o4, 0, vp, 0, v4, 0)
+        Matrix.multiplyMV(o4, 0, if (upright) still else vp, 0, v4, 0)
         lastW = o4[3]
         if (o4[3] <= 1e-4f) return false
         out[o] = (o4[0] / o4[3] * 0.5f + 0.5f) * w
