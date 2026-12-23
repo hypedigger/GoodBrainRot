@@ -324,7 +324,7 @@ fun VroumScreen(onBack: () -> Unit, garage: String? = null) {
     fun finishKart(g: com.goodbrainrot.app.ui.kart.KartGame) {
         resPlace = g.place; resResults = g.results; resCleared = true; resTimeUp = false; resTakedowns = 0; resMedal = -1; resTime = null; resBoss = false; resFresh = emptyList()
         resDist = g.goal.toInt(); resScore = VROUM_PLACE_BONUS[(g.place - 1).coerceIn(0, 7)] * (diff + 1) + g.coins * 50 + g.tricks * 200
-        resCoins = vroumRaceCoins(g.coins, g.place, false, 0)
+        resCoins = vroumRaceCoins(g.coins / 2, g.place, false, 0)   // les pièces en volume sont deux fois plus nombreuses que sur les autres circuits
         val rankBefore = vroumRank(Settings.vroumCoinsTotal.intValue); Settings.addVroumCoins(resCoins)
         resRankUp = vroumRank(Settings.vroumCoinsTotal.intValue).let { if (it > rankBefore) it else -1 }
         val key = com.goodbrainrot.app.ui.kart.kartKey(kartTrack, diff); resRecord = diff >= 1 && resScore > HighScores.best(key)

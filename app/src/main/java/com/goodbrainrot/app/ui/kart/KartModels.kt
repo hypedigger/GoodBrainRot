@@ -1,6 +1,5 @@
 package com.goodbrainrot.app.ui.kart
 
-import android.graphics.Color
 import com.goodbrainrot.app.ui.garden.MB
 import kotlin.math.PI
 import kotlin.math.cos
@@ -31,7 +30,8 @@ internal object KartModels {
     /** Pilote d'un bolide : les créatures conduisent le leur, l'enfant a le lapin, les autres se partagent les animaux restants. */
     fun driverOf(veh: Int, id: Int): Int = when (veh) { 5 -> DRAGON; 6 -> LION; 7 -> TREX; 11 -> BEAR; else -> if (id == 0) RABBIT else FREE[(id - 1) % FREE.size] }
 
-    private fun mul(c: Int, k: Float): Int = Color.rgb((Color.red(c) * k).toInt().coerceIn(0, 255), (Color.green(c) * k).toInt().coerceIn(0, 255), (Color.blue(c) * k).toInt().coerceIn(0, 255))
+    private fun mul(c: Int, k: Float): Int { fun ch(s: Int) = (((c shr s) and 255) * k).toInt().coerceIn(0, 255) shl s
+        return 0xFF000000.toInt() or ch(16) or ch(8) or ch(0) }
     private fun f(vararg x: Float) = x
 
     private const val TYRE = 0x25222E; private const val CHROME = 0xDDE3F0; private const val DARK = 0x343046; private const val BUMP = 0xFBF7F2; private const val HUB = 0xFF9A1F
@@ -88,20 +88,21 @@ internal object KartModels {
             // pare-chocs tout ronds, comme sur un jouet de manège
             rgb(BUMP); val w = if (v == 3) 0.30f else 0.56f
             path(f(-w, 0.30f, -1.06f, 0.075f, -w * 0.72f, 0.28f, -1.27f, 0.085f, 0f, 0.27f, -1.36f, 0.09f, w * 0.72f, 0.28f, -1.27f, 0.085f, w, 0.30f, -1.06f, 0.075f), 12)
-            path(f(-0.60f, 0.34f, 1.02f, 0.07f, -0.40f, 0.33f, 1.17f, 0.08f, 0.40f, 0.33f, 1.17f, 0.08f, 0.60f, 0.34f, 1.02f, 0.07f), 12)
+            // (à l'arrière : un pare-chocs sombre et droit, des feux en barres, des sorties plates. Rien qui dessine deux yeux et une bouche)
+            rgb(DARK); rbox(0f, 0.31f, 1.13f, 0.60f, 0.085f, 0.075f, 0.06f); rgb(BUMP); rbox(0f, 0.31f, 1.205f, 0.17f, 0.055f, 0.012f, 0.012f, 2); rgb(c2); rbox(0f, 0.31f, 1.215f, 0.14f, 0.030f, 0.010f, 0.01f, 1)
             // siège, moteur et volant
             rgb(DARK, 0.85f); rbox(0f, 0.50f, 0.22f, 0.33f, 0.09f, 0.32f, 0.08f)
             push(); translate(0f, 0.76f, 0.56f); rotate(-14f, 1f, 0f, 0f); rgb(mul(c2, 0.96f)); rbox(0f, 0f, 0f, 0.35f, 0.33f, 0.085f, 0.085f, 4); rgb(DARK); rbox(0f, 0.01f, -0.055f, 0.27f, 0.25f, 0.06f, 0.05f, 3); pop()
         }
         gloss(1f) {
             if (v != 8) { rgb(0x565C72); rbox(0f, 0.62f, 0.90f, 0.27f, 0.13f, 0.17f, 0.06f); rgb(CHROME); for (k in -2..2) rbox(k * 0.095f, 0.77f, 0.90f, 0.028f, 0.05f, 0.14f, 0.025f, 2)
-                for (s in listOf(-1f, 1f)) { path(f(s * 0.22f, 0.55f, 0.92f, 0.05f, s * 0.36f, 0.56f, 1.04f, 0.055f, s * 0.42f, 0.66f, 1.16f, 0.065f, s * 0.43f, 0.76f, 1.27f, 0.085f), 12)
-                    rgb(0x1B1822); push(); translate(s * 0.43f, 0.80f, 1.31f); ball(0f, 0f, 0f, 0.07f, 0.07f, 0.07f, 6, 10); pop(); rgb(CHROME) } }
+                for (s in listOf(-1f, 1f)) { path(f(s * 0.22f, 0.55f, 0.92f, 0.05f, s * 0.34f, 0.56f, 1.02f, 0.05f, s * 0.42f, 0.64f, 1.10f, 0.05f), 12)
+                    push(); translate(s * 0.43f, 0.70f, 1.18f); rotate(-38f, 1f, 0f, 0f); rbox(0f, 0f, 0f, 0.115f, 0.042f, 0.12f, 0.04f); rgb(0x1B1822); rbox(0f, 0f, 0.115f, 0.085f, 0.022f, 0.012f, 0.01f, 1); pop(); rgb(CHROME) } }
             rgb(DARK); path(f(0f, 0.50f, -0.42f, 0.03f, 0f, 0.80f, -0.20f, 0.03f), 8)
             push(); translate(0f, 0.82f, -0.19f); rotate(58f, 1f, 0f, 0f); rgb(0x2B2738); torus(0f, 0f, 0f, 0.20f, 0.036f, 1f, 24, 8); rgb(c); ball(0f, 0f, 0f, 0.07f, 0.04f, 0.07f, 6, 10); rgb(CHROME); rbox(0f, 0f, 0f, 0.18f, 0.015f, 0.02f, 0.012f, 1); pop()
         }
         // feux arrière et phares (de simples lampes rondes)
-        gloss(1f) { for (s in listOf(-1f, 1f)) { val x = if (v == 3) 0.20f else 0.36f; rgb(0xFF2B2B, 1.55f); ball(s * x, 0.47f, 1.075f, 0.075f, 0.075f, 0.045f, 8, 12); rgb(CHROME); torusZ(s * x, 0.47f, 1.06f, 0.082f, 0.018f)
+        gloss(1f) { for (s in listOf(-1f, 1f)) { val x = if (v == 3) 0.20f else 0.36f; rgb(DARK); rbox(s * x, 0.47f, 1.06f, 0.125f, 0.045f, 0.03f, 0.03f, 2); rgb(0xFF2B2B, 1.5f); rbox(s * x, 0.47f, 1.082f, 0.10f, 0.024f, 0.02f, 0.018f, 2)
             if (v != 3 && v != 8) { rgb(0xFFF3C8, 1.35f); ball(s * 0.27f, 0.42f, -1.02f, 0.07f, 0.07f, 0.05f, 8, 12); rgb(CHROME); torusZ(s * 0.27f, 0.42f, -1.03f, 0.078f, 0.016f) } } }
         extras(v, c, c2, lo)
         pop()
@@ -117,7 +118,7 @@ internal object KartModels {
         }
         1 -> gloss(0.95f) {                                       // monster truck : arceau, projecteurs, gros ressorts
             rgb(c2); for (s in listOf(-1f, 1f)) path(f(s * 0.44f, 0.45f, 0.72f, 0.05f, s * 0.44f, 1.30f, 0.64f, 0.05f, s * 0.36f, 1.42f, 0.60f, 0.05f, 0f, 1.45f, 0.59f, 0.05f), 10)
-            for (k in -1..1) { rgb(DARK); ball(k * 0.24f, 1.53f, 0.58f, 0.095f, 0.095f, 0.08f, 8, 12); rgb(0xFFF3C8, 1.5f); ball(k * 0.24f, 1.53f, 0.52f, 0.075f, 0.075f, 0.05f, 8, 12) }
+            rgb(c); rbox(0f, 1.52f, 0.58f, 0.40f, 0.075f, 0.075f, 0.06f); for (k in 0..3) { rgb(0xFFF3C8, 1.5f); ball((k - 1.5f) * 0.18f, 1.52f, 0.505f, 0.06f, 0.055f, 0.03f, 8, 12) }
             for (sx in listOf(-1f, 1f)) for (z in listOf(-0.72f, 0.66f)) { rgb(DARK); pill(sx * 0.42f, 0.28f, z, sx * 0.70f, 0.24f, z, 0.05f); rgb(0xFF4B3A); for (k in 0..3) { push(); translate(sx * 0.52f, 0.08f + k * 0.07f, z); torus(0f, 0f, 0f, 0.085f, 0.022f, 1f, 14, 6); pop() } }
             rgb(c); rbox(0f, 0.62f, 0.98f, 0.46f, 0.12f, 0.20f, 0.08f)
         }
@@ -188,10 +189,15 @@ internal object KartModels {
     private fun MB.raw(x: Float, y: Float, z: Float, nx: Float, ny: Float, nz: Float) { val i = vtx(0f, 0f, 0f, nx, ny, nz, 0f, 0f); v[i * 12] = x; v[i * 12 + 1] = y; v[i * 12 + 2] = z }
     private fun MB.wing(s: Float, c: Int) {
         // voile tendue entre trois doigts, bord festonné
-        val base = nv; val n = 12
-        for (side in 0..1) for (i in 0..n) { val u = i / n.toFloat(); val x = 0.44f + 0.74f * u; val y = 0.55f + 0.55f * sin(u * 1.45f) / 0.99f; val z = 0.55f + 0.40f * u * u; val drop = (0.52f - 0.40f * u) * (0.80f + 0.20f * kotlin.math.abs(cos(u * 3f * PI.toFloat())))
-            rgb(c, 0.95f); vtx(s * x, y, z, 0f, 0f, if (side == 0) -1f else 1f, 0f, 0f); rgb(c, 0.75f); vtx(s * (x + 0.03f), y - drop, z + 0.12f, 0f, 0.2f, if (side == 0) -1f else 1f, 0f, 0f) }
-        for (side in 0..1) for (i in 0 until n) { val a = base + side * (n + 1) * 2 + i * 2; face(a, a + 1, a + 3); face(a, a + 3, a + 2) }
+        val n = 24; val m = 6; val rows = m + 1; val cols = n + 1; val p = FloatArray(rows * cols * 3); val cl = FloatArray(rows * cols * 4)
+        for (side in 0..1) { val back = if (side == 0) -1f else 1f; val ref = FloatArray(rows * cols * 3)
+            for (j in 0..m) for (i in 0..n) { val u = i / n.toFloat(); val t = j / m.toFloat(); val o = j * cols + i; val rib = kotlin.math.abs(sin(u * 3f * PI.toFloat()))
+                val x = 0.44f + 0.80f * u; val y = 0.55f + 0.58f * sin(u * 1.45f); val z = 0.55f + 0.42f * u * u; val drop = (0.56f - 0.40f * u) * (1f - 0.30f * rib) * t
+                p[o * 3] = s * (x + 0.05f * t); p[o * 3 + 1] = y - drop; p[o * 3 + 2] = z + 0.13f * t + 0.10f * rib * sin(t * PI.toFloat()) * (1f - 0.4f * u) + back * 0.008f; ref[o * 3 + 2] = back
+                rgb(c, 0.95f - 0.22f * t); cl[o * 4] = cr; cl[o * 4 + 1] = cg; cl[o * 4 + 2] = cb; cl[o * 4 + 3] = ca }
+            grid(rows, cols, p, FloatArray(rows * cols * 2), ref, cl, false) }
+        // les doigts qui la tendent
+        rgb(mul(c, 0.8f)); for (k in 1..2) { val u = k / 3f; val x = 0.44f + 0.80f * u; val y = 0.55f + 0.58f * sin(u * 1.45f); val z = 0.55f + 0.42f * u * u; path(f(s * x, y, z, 0.028f, s * (x + 0.03f), y - (0.56f - 0.40f * u) * 0.5f, z + 0.065f, 0.022f, s * (x + 0.05f), y - (0.56f - 0.40f * u), z + 0.13f, 0.012f), 8) }
     }
     private fun MB.tail(c: Int, k: Float) { rgb(c); path(f(0f, 0.55f, 1.00f, 0.19f, 0f, 0.54f, 1.28f, 0.155f * k + 0.03f, 0.04f, 0.62f, 1.52f, 0.11f, 0.12f, 0.80f, 1.70f, 0.07f, 0.20f, 1.00f, 1.76f, 0.03f), 12) }
     private fun MB.spikes(c: Int) { rgb(c); for (k in 0..3) { push(); translate(0f + k * 0.02f, 0.72f - k * 0.03f + (if (k == 3) 0.05f else 0f), 1.02f + k * 0.17f); rotate(18f, 1f, 0f, 0f); spin(f(0f, 0.075f - k * 0.008f, 0.07f, 0.05f, 0.16f - k * 0.015f, 0.006f), 8); pop() } }

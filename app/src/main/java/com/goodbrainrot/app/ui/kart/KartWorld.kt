@@ -26,11 +26,11 @@ internal class KIsle(val x: Float, val y: Float, val z: Float, val rx: Float, va
 internal class KMood(val kind: Int, val zenith: Int, val horizon: Int, val sunCol: Int, val sun: FloatArray, val ambUp: Int, val ambDown: Int, val grass: Int, val rock: Int, val cloud: Int, val kerbA: Int, val kerbB: Int, val rainbow: Float, val stars: Float, val isles: List<KIsle>)
 
 internal val KMOODS: Map<String, KMood> = mapOf(
-    "rainbow" to KMood(0, 0x2F8FEF, 0xCDEBFF, 0xFFF1D6, floatArrayOf(-0.52f, 0.76f, 0.39f), 0xBFE0FF, 0xE9C6D6, 0x8FD65A, 0xC9A0C8, 0xFFFFFF, 0xF23A4A, 0xFFFFFF, 1f, 0f,
+    "rainbow" to KMood(0, 0x1C78EC, 0xA6DAFF, 0xFFEBC4, floatArrayOf(-0.52f, 0.76f, 0.39f), 0xAFD6FF, 0xE9BACF, 0x74CF45, 0xC9A0C8, 0xFFFFFF, 0xF23A4A, 0xFFFFFF, 1f, 0f,
         listOf(KIsle(-20f, 0f, 12f, 78f, 128f, 46f, 3), KIsle(100f, 6f, 118f, 26f, 24f, 24f, 5), KIsle(176f, 2f, -30f, 30f, 36f, 30f, 8), KIsle(40f, -4f, -178f, 34f, 26f, 28f, 9), KIsle(-130f, 4f, -70f, 28f, 30f, 26f, 12))),
     "night" to KMood(1, 0x1D1A6E, 0x7C5AC8, 0xC9D4FF, floatArrayOf(0.46f, 0.80f, 0.38f), 0x8E98F0, 0x8A5AB8, 0x3FA08E, 0x7460B8, 0xB4A8F0, 0xFFC93A, 0x7A4FE0, 0f, 1f,
         listOf(KIsle(18f, 0f, 28f, 84f, 134f, 46f, 4), KIsle(104f, 2f, -68f, 26f, 26f, 30f, 6), KIsle(196f, 6f, 40f, 28f, 32f, 28f, 9), KIsle(-104f, 2f, -60f, 30f, 26f, 26f, 13))),
-    "sunset" to KMood(2, 0x4E6BE0, 0xFFC7A0, 0xFFD6A0, floatArrayOf(-0.62f, 0.60f, 0.50f), 0xE6CFFF, 0xF0A088, 0xF0BE62, 0xDE7C5C, 0xFFE3D8, 0x18B8B0, 0xFFFFFF, 0.5f, 0f,
+    "sunset" to KMood(2, 0x5548D6, 0xFFAA78, 0xFFC98A, floatArrayOf(-0.62f, 0.60f, 0.50f), 0xD9BEFF, 0xF09480, 0xF2B347, 0xDA6A4E, 0xFFD2C8, 0x18B8B0, 0xFFFFFF, 0.5f, 0f,
         listOf(KIsle(-24f, 0f, 14f, 82f, 130f, 50f, 7), KIsle(150f, 2f, 40f, 30f, 34f, 34f, 10), KIsle(-168f, 4f, -50f, 30f, 28f, 30f, 14), KIsle(60f, -6f, -150f, 34f, 26f, 30f, 5))),
 )
 
@@ -51,7 +51,6 @@ internal class KartWorld(val track: KartTrack) {
     private val n = track.n
     private val lx = mood.sun[0]; private val ly = mood.sun[1]; private val lz = mood.sun[2]
 
-    init { road = ribbon(); edges(); scenery() }
 
     /** Lumière du soleil en un point (0 = à l'ombre de la route, 1 = au soleil), bord flou. [self] : mètre d'où l'on part, ou -1. */
     private fun light(x: Float, y: Float, z: Float, self: Int): Float {
@@ -188,7 +187,7 @@ internal class KartWorld(val track: KartTrack) {
         // fleurs des prés
         made = 0; tries = 0
         while (made < 420 && tries++ < 6000) { val a = rnd.nextFloat() * 6.283f; val r = sqrt(rnd.nextFloat()) * 0.95f; val x = main.x + cos(a) * main.rx * r; val z = main.z + sin(a) * main.rz * r; val y = ground(main, x, z); val d = away(x, y, z)
-            if (d < 6.9f || d > 34f) continue; val m = cell(x, z); m.daisy(x, y, z, 0.26f + rnd.nextFloat() * 0.18f, intArrayOf(0xFFFFFF, 0xFFD84A, 0xFF8FC0, 0xB98CFF, 0xFF6F6F)[rnd.nextInt(5)]); made++ }
+            if (d < 6.9f || d > 34f) continue; val m = cell(x, z); m.daisy(x, y, z, 0.34f + rnd.nextFloat() * 0.26f, intArrayOf(0xFFFFFF, 0xFFD84A, 0xFF8FC0, 0xB98CFF, 0xFF6F6F)[rnd.nextInt(5)]); made++ }
         if (mood.kind == 1) moonTree(mood.isles[1])
         gate(); clouds(); hoops()
         for (m in cells.values) if (m.nv > 0) chunks.add(m.pack())
@@ -317,4 +316,7 @@ internal class KartWorld(val track: KartTrack) {
             return c(16) or c(8) or c(0) }
         fun hsv(h0: Float, s: Float, v: Float): Int { val h = ((h0 % 360f) + 360f) % 360f / 60f; fun ch(o: Float): Int { val k = (o + h) % 6f; return ((v - v * s * min(k, min(4f - k, 1f)).coerceAtLeast(0f)) * 255f + 0.5f).toInt() }; return (ch(5f) shl 16) or (ch(3f) shl 8) or ch(1f) }
     }
+
+    // en dernier : tout ce qui précède doit déjà exister
+    init { road = ribbon(); edges(); scenery() }
 }
