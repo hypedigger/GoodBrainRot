@@ -36,9 +36,17 @@ class VoiceFxTest {
         assertTrue(pitchOf(VoiceFx.speak(x, rate, FunVoice.GIANT).pcm) < 150f)
     }
 
+    /** Force d'une seule fréquence [hz] dans [x]. */
+    private fun power(x: FloatArray, hz: Double): Double { var a = 0.0; var b = 0.0; for (i in x.indices) { val p = 2 * PI * hz * i / rate; a += x[i] * kotlin.math.cos(p); b += x[i] * sin(p) }; return a * a + b * b }
+
+    /** Le détecteur se laisse prendre par une harmonique du métal : on mesure donc la note elle-même, 138 Hz et ses multiples. */
     @Test fun theRobotHasOnlyOneNote() {
-        val low = pitchOf(VoiceFx.speak(vowel(170f, 1f), rate, FunVoice.ROBOT).pcm); val high = pitchOf(VoiceFx.speak(vowel(380f, 1f), rate, FunVoice.ROBOT).pcm)
-        assertEquals(low, high, 8f)
+        for (hz in floatArrayOf(170f, 250f, 380f)) {
+            val x = VoiceFx.speak(vowel(hz, 1f), rate, FunVoice.ROBOT).pcm
+            // (à un hertz près : les battements tombent sur un nombre entier d'échantillons)
+            val on = (1..8).sumOf { k -> (-2..2).maxOf { power(x, 138.0 * k + it) } }; val off = (1..8).sumOf { k -> (-2..2).maxOf { power(x, 138.0 * (k + 0.5) + it) } }
+            assertTrue("$hz: $on $off", on > 4 * off)
+        }
     }
 
     @Test fun aScreamNeverComesBackAsAScreamNorAWhisperAsAWhisper() {

@@ -156,7 +156,7 @@ internal class MascotDraw {
             name == ARM -> MascotGeo.arm()
             name == LEG -> MascotGeo.leg()
             name == SHOE -> MascotGeo.shoe()
-            name in learned -> learned.getValue(name)()
+            learned.containsKey(name) -> learned.getValue(name)()
             name.startsWith(COSTUME) -> Costume.valueOf(name.removePrefix(COSTUME)).cloth()
             else -> Costume.valueOf(name.removePrefix(GLASS)).glassMesh()
         }
