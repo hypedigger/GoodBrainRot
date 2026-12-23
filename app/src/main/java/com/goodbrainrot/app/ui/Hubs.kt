@@ -93,7 +93,8 @@ fun hubChildren(hubRoute: String): List<MenuEntry> = when (hubRoute) {
         MenuEntry(Routes.GUITAR, "🎸", R.string.activity_guitar, iconRes = R.drawable.ic_guitar),
         MenuEntry(Routes.MPC_HIPHOP, "🎛️", R.string.activity_mpc_hiphop, iconRes = R.drawable.ic_pad_vinyl),
         MenuEntry(Routes.MPC_ELECTRO, "🎚️", R.string.activity_mpc_electro, iconRes = R.drawable.ic_pad_synth),
-        MenuEntry(Routes.LEARN, "", R.string.activity_learn, iconRes = R.drawable.ic_learn)
+        MenuEntry(Routes.LEARN, "", R.string.activity_learn, iconRes = R.drawable.ic_learn),
+        MenuEntry(Routes.CONCERT, "", R.string.activity_concert, iconRes = R.drawable.ic_mic)
     )
     // Musique › Apprentissage : on choisit l'instrument sur lequel apprendre
     Routes.LEARN -> listOf(

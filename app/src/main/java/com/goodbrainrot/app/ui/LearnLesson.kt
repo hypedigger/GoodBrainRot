@@ -111,7 +111,7 @@ private const val EV_MISTAKE = 0
 private const val EV_REPLAY = 2
 
 @Composable
-fun LearnLessonScreen(inst: LearnInstrument, song: LearnSong, onBack: () -> Unit, onOpenReward: (String) -> Unit) {
+fun LearnLessonScreen(inst: LearnInstrument, song: LearnSong, onBack: () -> Unit, onOpenReward: (String) -> Unit, onStage: () -> Unit) {
     val context = LocalContext.current
     val n = song.size
     var phase by remember { mutableStateOf(LessonPhase.LOADING) }
@@ -370,7 +370,7 @@ fun LearnLessonScreen(inst: LearnInstrument, song: LearnSong, onBack: () -> Unit
             }
         }
         if (phase == LessonPhase.DONE) {
-            LessonEndOverlay(inst, song, earned, newSong, onRestart = { restart() }, onBack = onBack, onOpenReward = onOpenReward)
+            LessonEndOverlay(inst, song, earned, newSong, onRestart = { restart() }, onBack = onBack, onOpenReward = onOpenReward, onStage = onStage)
         }
     }
 }
@@ -537,7 +537,7 @@ private fun dotGeo(width: Float, song: LearnSong, maxCell: Float): DotGeo {
 
 /** Le xylophone de la leçon : mêmes lames et mêmes effets que l'écran libre, une note par toucher (pas de glissando). */
 @Composable
-private fun XyloLessonInstrument(fx: XyloFx, real: Boolean, hint: Int, onPress: (Int) -> Boolean, modifier: Modifier) {
+internal fun XyloLessonInstrument(fx: XyloFx, real: Boolean, hint: Int, onPress: (Int) -> Boolean, modifier: Modifier) {
     Box(
         modifier = modifier.pointerInput(Unit) {
             awaitPointerEventScope {
@@ -621,7 +621,7 @@ private fun kbKeyAt(g: KbGeom, whites: IntRange, x: Float, y: Float): Int {
 }
 
 @Composable
-private fun LessonKeyboard(whites: IntRange, demoLit: Set<Int>, hint: Int, onPress: (Int) -> Boolean, modifier: Modifier) {
+internal fun LessonKeyboard(whites: IntRange, demoLit: Set<Int>, hint: Int, onPress: (Int) -> Boolean, modifier: Modifier) {
     val landscape = LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE
     var held by remember { mutableStateOf(emptyMap<Long, Int>()) }
     val pulse = if (hint >= 0) hintPulse() else null
@@ -721,7 +721,7 @@ private fun DrawScope.drawLessonBlackKey(left: Float, top: Float, w: Float, heig
  */
 @Composable
 private fun LessonEndOverlay(
-    inst: LearnInstrument, song: LearnSong, earned: Int, newSong: Boolean, onRestart: () -> Unit, onBack: () -> Unit, onOpenReward: (String) -> Unit
+    inst: LearnInstrument, song: LearnSong, earned: Int, newSong: Boolean, onRestart: () -> Unit, onBack: () -> Unit, onOpenReward: (String) -> Unit, onStage: () -> Unit
 ) {
     val title = stringResource(song.titleRes)
     val goal = remember { Settings.coins.intValue.let { now -> Rewards.justWithinReach(shopGoals(), now - earned, now) } }
@@ -792,21 +792,20 @@ private fun LessonEndOverlay(
                 modifier = Modifier.padding(top = if (small) 7.dp else 16.dp).fillMaxWidth(), height = if (small) 52.dp else 64.dp,
                 onGoal = { onOpenReward(it.route) }, onAlbum = { onOpenReward(Routes.album(albumPageOf(inst))) }
             )
-            Box(
-                modifier = Modifier
-                    .padding(top = if (small) 7.dp else 16.dp)
-                    .fillMaxWidth()
-                    .partyKeep()
-                    .height(if (small) 48.dp else 64.dp)
-                    .clip(RoundedCornerShape(32.dp))
-                    .background(LearnDoneGreen)
-                    .clickable { onRestart() },
-                contentAlignment = Alignment.Center
-            ) {
-                Text(
-                    text = stringResource(R.string.replay), fontSize = 26.sp,
-                    fontWeight = FontWeight.ExtraBold, color = Color.White, maxLines = 1
-                )
+            // le morceau su se joue sur scène, avec l'orchestre ; ou bien on refait la leçon
+            Row(modifier = Modifier.padding(top = if (small) 7.dp else 16.dp).fillMaxWidth().partyKeep(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                for (stage in listOf(true, false)) Box(
+                    modifier = Modifier
+                        .weight(if (stage) 1.35f else 1f)
+                        .height(if (small) 48.dp else 64.dp)
+                        .clip(RoundedCornerShape(32.dp))
+                        .background(if (stage) Color(0xFFE4506A) else LearnDoneGreen)
+                        .clickable { if (stage) onStage() else onRestart() }
+                        .padding(horizontal = 14.dp),
+                    contentAlignment = Alignment.Center
+                ) {
+                    QuizText(stringResource(if (stage) R.string.concert_play else R.string.replay), maxSp = 22f, minSp = 9f, maxLines = 2, color = Color.White)
+                }
             }
         } }
         // la mascotte, debout sur le bord du panneau ; à sa gauche quand la hauteur manque
