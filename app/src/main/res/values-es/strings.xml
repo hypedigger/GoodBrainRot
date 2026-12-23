@@ -678,4 +678,10 @@
     <string name="sling_letters">ABCE</string>
     <string name="sling_tower">Torre de %1$d cubos</string>
     <string name="sling_no_3d">El juego en 3D no puede empezar en este teléfono.</string>
+    <string name="vroum_3d">Carrera 3D</string>
+    <string name="vroum_3d_hint">¡Corre sobre un arcoíris en el cielo y lanza sorpresas!</string>
+    <string name="vroum_3d_last_lap">¡Última vuelta!</string>
+    <string name="vroum_3d_rainbow">La isla arcoíris</string>
+    <string name="vroum_3d_night">La noche de los faroles</string>
+    <string name="vroum_3d_sunset">Los picos del atardecer</string>
 </resources>

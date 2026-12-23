@@ -101,6 +101,7 @@ import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.goodbrainrot.app.R
+import com.goodbrainrot.app.ui.kart.kartCardArt
 import com.goodbrainrot.app.Settings
 import com.goodbrainrot.app.audio.SoundEngine
 import kotlinx.coroutines.flow.drop
@@ -190,7 +191,7 @@ internal fun ChunkyButton(label: String, top: Color, bottom: Color, modifier: Mo
 private fun lerpColor(a: Color, b: Color, t: Float) = Color(a.red + (b.red - a.red) * t, a.green + (b.green - a.green) * t, a.blue + (b.blue - a.blue) * t, 1f)
 
 @Composable
-private fun MenuHeader(title: String, step: Int, onBack: () -> Unit, trailing: @Composable () -> Unit = {}) {
+internal fun MenuHeader(title: String, step: Int, onBack: () -> Unit, trailing: @Composable () -> Unit = {}) {
     Row(Modifier.fillMaxWidth().padding(end = 16.dp), verticalAlignment = Alignment.CenterVertically) {
         BackButton(onBack = onBack)
         Column(Modifier.weight(1f).padding(end = 8.dp)) {
@@ -206,7 +207,7 @@ private fun MenuHeader(title: String, step: Int, onBack: () -> Unit, trailing: @
 
 /** Flèche ronde translucide (précédent / suivant du carrousel). */
 @Composable
-private fun ArrowButton(left: Boolean, enabled: Boolean, modifier: Modifier = Modifier, fill: Color = M_GLASS, onClick: () -> Unit) {
+internal fun ArrowButton(left: Boolean, enabled: Boolean, modifier: Modifier = Modifier, fill: Color = M_GLASS, onClick: () -> Unit) {
     Box(modifier.size(46.dp).partyKeep().alpha(if (enabled) 1f else 0.25f).clip(CircleShape).background(fill).border(1.5.dp, Color.White.copy(alpha = 0.5f), CircleShape)
         .clickableNoRipple { if (enabled) onClick() else SoundEngine.playVvUiLocked() }, contentAlignment = Alignment.Center) {
         Canvas(Modifier.size(20.dp)) {
@@ -438,7 +439,7 @@ private fun StarRow(stars: Int, size: TextUnit, dim: Color = Color.White.copy(al
 
 /** Bouton de difficulté : 1, 2 ou 3 barres allumées (langage universel des jeux), le nom, les étoiles déjà gagnées ici. */
 @Composable
-private fun DiffButton(level: Int, label: String, selected: Boolean, stars: Int, enabled: Boolean, modifier: Modifier, compact: Boolean = false, onClick: () -> Unit) {
+internal fun DiffButton(level: Int, label: String, selected: Boolean, stars: Int, enabled: Boolean, modifier: Modifier, compact: Boolean = false, onClick: () -> Unit) {
     val (c1, c2) = DIFF_COLORS[level]
     val sc by animateFloatAsState(if (selected) 1.04f else 0.96f, spring(dampingRatio = 0.6f), label = "diff")
     val shape = RoundedCornerShape(20.dp)
@@ -593,7 +594,7 @@ internal fun RaceSetupScreen(spr: VSprites, vehicle: Int, themeIdx: Int, diff: I
 // CHAMPIONNAT : 5 coupes de 4 courses enchaînées ; chaque course donne 0 à 3 étoiles, la coupe une NOTE GLOBALE.
 // ===========================================================================
 
-internal enum class VMode { CUP, RACE, ARCADE }
+internal enum class VMode { CUP, RACE, ARCADE, KART }
 
 internal class VCup(val key: String, val nameRes: Int, val themes: List<String>, val color: Color)
 
@@ -638,7 +639,7 @@ private fun CineScrim(glow: Color) {
     }
 }
 
-/** Illustration d'une carte : 0 coupe (trophée sur rayons de lumière), 1 course (route au crépuscule), 2 arcade (grille néon). */
+/** Illustration d'une carte : 3 = la course en 3D (dessinée) ; 0 coupe (trophée sur rayons de lumière), 1 course (route au crépuscule), 2 arcade (grille néon). */
 @Composable
 private fun CardArt(kind: Int, spr: VSprites, color: Color, active: Boolean, locked: Boolean, t: () -> Float, modifier: Modifier) {
     val img = when (kind) {
@@ -648,7 +649,11 @@ private fun CardArt(kind: Int, spr: VSprites, color: Color, active: Boolean, loc
     }
     // (l'image se fond vers la gauche sous le dégradé sombre posé par la carte)
     Box(modifier) {
-        if (kind == 0) {
+        if (kind == 3) {
+            Canvas(Modifier.fillMaxSize()) { kartCardArt(t(), active) }
+            ArtImage(spr.fronts.getOrNull(Settings.vroumVehicle.value.coerceIn(0, VEHICLES.size - 1)), Modifier.align(Alignment.CenterEnd).padding(end = 26.dp).fillMaxHeight(0.62f).graphicsLayer {
+                val tt = t(); translationY = size.height * 0.16f + (if (active) sin(tt * 6.28f * 3f) * 2f * density else 0f); rotationZ = if (active) sin(tt * 6.28f) * 4f else 0f }, contentScale = ContentScale.Fit)
+        } else if (kind == 0) {
             Canvas(Modifier.fillMaxSize()) {
                 val c = Offset(size.width * 0.8f, size.height * 0.5f); val r = size.maxDimension
                 drawRect(Brush.radialGradient(listOf(color.copy(alpha = 0.85f), lerpColor(color, M_NIGHT, 0.6f)), center = c, radius = r * 0.7f))
@@ -672,7 +677,7 @@ private fun CardArt(kind: Int, spr: VSprites, color: Color, active: Boolean, loc
 /** Grande carte de mode illustrée. Choisie : redressée, plus grande, halo et contour lumineux qui file autour. */
 @Composable
 private fun ModeCard(kind: Int, spr: VSprites, title: String, desc: String, selected: Boolean, locked: Boolean, color: Color, enterDelay: Int, t: () -> Float,
-                     modifier: Modifier, onClick: () -> Unit) {
+                     modifier: Modifier, small: Boolean = false, onClick: () -> Unit) {
     val sel by animateFloatAsState(if (selected) 1f else 0f, spring(dampingRatio = 0.55f, stiffness = 320f), label = "sel")
     val enter = remember { Animatable(0f) }
     LaunchedEffect(Unit) { kotlinx.coroutines.delay(enterDelay.toLong()); enter.animateTo(1f, spring(dampingRatio = 0.7f, stiffness = 180f)) }
@@ -706,16 +711,17 @@ private fun ModeCard(kind: Int, spr: VSprites, title: String, desc: String, sele
                     start = Offset(cx + kotlin.math.cos(ang) * r, cy + kotlin.math.sin(ang) * r), end = Offset(cx - kotlin.math.cos(ang) * r * 0.2f, cy - kotlin.math.sin(ang) * r * 0.2f)), style = Stroke(sw * 1.6f))
             }
         }
-        Row(Modifier.fillMaxSize().padding(start = 16.dp, end = 12.dp, top = 8.dp, bottom = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-            Box(Modifier.size(50.dp).graphicsLayer { rotationZ = -8f }.clip(CutCornerShape(12.dp))
+        Row(Modifier.fillMaxSize().padding(start = if (small) 10.dp else 16.dp, end = if (small) 8.dp else 12.dp, top = if (small) 4.dp else 8.dp, bottom = if (small) 4.dp else 8.dp), verticalAlignment = Alignment.CenterVertically) {
+            Box(Modifier.size(if (small) 40.dp else 50.dp).graphicsLayer { rotationZ = -8f }.clip(CutCornerShape(12.dp))
                 .background(if (selected) Brush.verticalGradient(listOf(Color.White, Color(0xFFE6E0FF))) else Brush.verticalGradient(listOf(Color(0x40FFFFFF), Color(0x1AFFFFFF)))),
                 contentAlignment = Alignment.Center) {
-                Canvas(Modifier.size(30.dp).graphicsLayer { rotationZ = 8f }) { modeIcon(if (locked) 3 else kind.let { listOf(4, 0, 1)[it] }, if (selected) lerpColor(color, M_NIGHT, 0.35f) else Color.White.copy(alpha = 0.92f)) }
+                if (kind == 3) Text("3D", color = if (selected) lerpColor(color, M_NIGHT, 0.35f) else Color.White.copy(alpha = 0.92f), fontWeight = FontWeight.Black, fontSize = if (small) 17.sp else 21.sp, maxLines = 1, softWrap = false, modifier = Modifier.graphicsLayer { rotationZ = 8f }, style = TextStyle(fontFamily = VROUM_FONT))
+                else Canvas(Modifier.size(if (small) 24.dp else 30.dp).graphicsLayer { rotationZ = 8f }) { modeIcon(if (locked) 3 else kind.let { listOf(4, 0, 1)[it] }, if (selected) lerpColor(color, M_NIGHT, 0.35f) else Color.White.copy(alpha = 0.92f)) }
             }
             // le texte laisse la droite à l'illustration (le trophée ne passe jamais sous le titre)
-            Column(Modifier.weight(1f).padding(start = 12.dp, end = 70.dp)) {
-                FitText(title.uppercase(), 27f, weight = FontWeight.Black, italic = true, spacing = 0.5f, shadow = TITLE_SHADOW)
-                Text(desc, color = Color.White.copy(alpha = 0.92f), fontWeight = FontWeight.SemiBold, fontSize = 13.sp, lineHeight = 15.sp, maxLines = 3,
+            Column(Modifier.weight(1f).padding(start = if (small) 9.dp else 12.dp, end = if (small) 34.dp else 70.dp)) {
+                FitText(title.uppercase(), if (small) 20f else 27f, weight = FontWeight.Black, italic = true, spacing = 0.5f, shadow = TITLE_SHADOW)
+                Text(desc, color = Color.White.copy(alpha = 0.92f), fontWeight = FontWeight.SemiBold, fontSize = if (small) 11.sp else 13.sp, lineHeight = if (small) 12.5f.sp else 15.sp, maxLines = 3,
                     overflow = TextOverflow.Ellipsis, modifier = Modifier.fillMaxWidth(), style = TextStyle(shadow = Shadow(Color(0xAA000000), Offset(0f, 1.5f), 3f)))
             }
         }
@@ -803,21 +809,28 @@ private fun PlayersToggle(players: Int, duoAllowed: Boolean, label1: String, lab
 @Composable
 internal fun ModeSelectScreen(spr: VSprites, vehicle: Int, mode: VMode, players: Int, onMode: (VMode) -> Unit, onPlayers: (Int) -> Unit, onBack: () -> Unit, onAlbum: () -> Unit, onNext: () -> Unit) {
     val unlocked by Settings.vroumEndlessUnlocked
-    val glow = when (mode) { VMode.CUP -> V_GOLD; VMode.RACE -> V_PINK; VMode.ARCADE -> V_CYAN }
+    val glow = when (mode) { VMode.CUP -> V_GOLD; VMode.RACE -> V_PINK; VMode.ARCADE -> V_CYAN; VMode.KART -> Color(0xFFB565FF) }
     val tState = rememberInfiniteTransition(label = "modes").animateFloat(0f, 1f, infiniteRepeatable(tween(4000, easing = LinearEasing)), label = "t")
     val t = { tState.value }
     Box(Modifier.fillMaxSize()) {
         CineScrim(glow)
         BoxWithConstraints(Modifier.fillMaxSize()) {
             val landscape = maxWidth > maxHeight
+            // petits écrans : les quatre cartes se serrent (deux par deux quand l'écran est couché)
+            val small = if (landscape) maxHeight < 480.dp else maxHeight < 720.dp
+            val one: @Composable (Int, Modifier) -> Unit = { k, m -> when (k) {
+                    0 -> ModeCard(0, spr, stringResource(R.string.vroum_cup), stringResource(R.string.vroum_cup_hint), mode == VMode.CUP, false, Color(0xFFFFB300), 60, t,
+                        m, small) { onMode(VMode.CUP) }
+                    1 -> ModeCard(1, spr, stringResource(R.string.vroum_race), stringResource(R.string.vroum_mode_race_hint), mode == VMode.RACE, false, V_PINK, 150, t,
+                        m, small) { onMode(VMode.RACE) }
+                    2 -> ModeCard(2, spr, stringResource(R.string.vroum_endless), if (unlocked) stringResource(R.string.vroum_mode_arcade_hint) else stringResource(R.string.vroum_endless_locked),
+                        mode == VMode.ARCADE, !unlocked, Color(0xFF39A8FF), 240, t, m, small) { if (unlocked) onMode(VMode.ARCADE) else SoundEngine.playVvUiLocked() }
+                    else -> ModeCard(3, spr, stringResource(R.string.vroum_3d), stringResource(R.string.vroum_3d_hint), mode == VMode.KART, false, Color(0xFF8A3FF0), 330, t, m, small) { onMode(VMode.KART) }
+            } }
             val cards: @Composable (Modifier) -> Unit = { m ->
                 Column(m, verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    ModeCard(0, spr, stringResource(R.string.vroum_cup), stringResource(R.string.vroum_cup_hint), mode == VMode.CUP, false, Color(0xFFFFB300), 60, t,
-                        Modifier.fillMaxWidth().weight(1f)) { onMode(VMode.CUP) }
-                    ModeCard(1, spr, stringResource(R.string.vroum_race), stringResource(R.string.vroum_mode_race_hint), mode == VMode.RACE, false, V_PINK, 150, t,
-                        Modifier.fillMaxWidth().weight(1f)) { onMode(VMode.RACE) }
-                    ModeCard(2, spr, stringResource(R.string.vroum_endless), if (unlocked) stringResource(R.string.vroum_mode_arcade_hint) else stringResource(R.string.vroum_endless_locked),
-                        mode == VMode.ARCADE, !unlocked, Color(0xFF39A8FF), 240, t, Modifier.fillMaxWidth().weight(1f)) { if (unlocked) onMode(VMode.ARCADE) else SoundEngine.playVvUiLocked() }
+                    if (landscape) for (r in 0..1) Row(Modifier.fillMaxWidth().weight(1f), horizontalArrangement = Arrangement.spacedBy(10.dp)) { for (k in 0..1) one(r * 2 + k, Modifier.weight(1f).fillMaxHeight()) }
+                    else for (k in 0..3) one(k, Modifier.fillMaxWidth().weight(1f))
                 }
             }
             val bottom: @Composable (Modifier) -> Unit = { m ->
