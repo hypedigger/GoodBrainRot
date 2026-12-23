@@ -69,6 +69,9 @@ internal object MascotLines {
     val PARTY_BLOW = intArrayOf(R.string.mascot_say_party_blow)
     val PARTY_FINGER = intArrayOf(R.string.mascot_say_party_finger)
     val PARTY_OUT = intArrayOf(R.string.mascot_say_party_out)
+    val HOUSE_HELLO = intArrayOf(R.string.mascot_say_house_hello)
+    val HOUSE_THANKS = intArrayOf(R.string.mascot_say_house_thanks1, R.string.mascot_say_house_thanks2)
+    val HOUSE_MORE = intArrayOf(R.string.mascot_say_house_more)
     private var last = 0
     @StringRes fun pick(from: IntArray): Int { val l = from.filter { it != last }.ifEmpty { from.toList() }; return l.random().also { last = it } }
 }
