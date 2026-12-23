@@ -29,6 +29,8 @@
     <string name="boat_dpad_desc">Cruceta: izquierda y derecha</string>
     <string name="boat_btn_drift_desc">Botón Derrapa: mantén para derrapar, suelta para el turbo</string>
     <string name="activity_stars">Lluvia de estrellas</string>
+    <string name="activity_jump">Salto a las estrellas</string>
+    <string name="jump_result">Nube alcanzada: %1$d. Estrellas atrapadas: %2$d.</string>
     <string name="activity_shmup">Crimson Sky</string>
     <string name="activity_vroum">Vroum Vrouuuuuuum</string>
     <string name="activity_garden">Jardinero Zen</string>
