@@ -6443,6 +6443,26 @@
   "lang": "en",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Again! I want to dance!",
+  "say": "Again! I want to dance!",
+  "sources": [
+   "mascot_say_dance2"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Again, again!",
+  "say": "Again, again!",
+  "sources": [
+   "mascot_say_touch2"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Break the ice!",
   "say": "Break the ice!",
   "sources": [
@@ -6613,6 +6633,76 @@
   "lang": "en",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Good evening! I am a little sleepy.",
+  "say": "Good evening! I am a little sleepy.",
+  "sources": [
+   "mascot_say_evening1"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Good job! You are learning so fast!",
+  "say": "Good job! You are learning so fast!",
+  "sources": [
+   "mascot_say_two1"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Hee hee, that tickles!",
+  "say": "Hee hee, that tickles!",
+  "sources": [
+   "mascot_say_touch1"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Hello! Shall we play together?",
+  "say": "Hello! Shall we play together?",
+  "sources": [
+   "mascot_say_hello1"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Hi! What shall we do today?",
+  "say": "Hi! What shall we do today?",
+  "sources": [
+   "mascot_say_hello3"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Hooray! What a super brain!",
+  "say": "Hooray! What a super brain!",
+  "sources": [
+   "mascot_say_three1"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "How do I look?",
+  "say": "How do I look?",
+  "sources": [
+   "mascot_say_costume1"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "How many apples?",
   "say": "How many apples?",
   "sources": [
@@ -6713,6 +6803,16 @@
   "lang": "en",
   "voice": "soft",
   "kind": "prompt",
+  "text": "I like you a lot!",
+  "say": "I like you a lot!",
+  "sources": [
+   "mascot_say_touch3"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Line up four friends!",
   "say": "Line up four friends!",
   "sources": [
@@ -6793,10 +6893,60 @@
   "lang": "en",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Look! A new costume!",
+  "say": "Look! A new costume!",
+  "sources": [
+   "mascot_say_costume_new"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Oh! I was dreaming!",
+  "say": "Oh! I was dreaming!",
+  "sources": [
+   "mascot_say_wake"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "One star already! Let us win another one!",
+  "say": "One star already! Let us win another one!",
+  "sources": [
+   "mascot_say_one2"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Ooh, I love it!",
+  "say": "Ooh, I love it!",
+  "sources": [
+   "mascot_say_costume2"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Pop the balloons!",
   "say": "Pop the balloons!",
   "sources": [
    "jelly_say_balloon"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Psst! Shall we play?",
+  "say": "Psst! Shall we play?",
+  "sources": [
+   "mascot_say_bored"
   ]
  },
  {
@@ -6963,10 +7113,80 @@
   "lang": "en",
   "voice": "soft",
   "kind": "prompt",
+  "text": "There you are! What fun!",
+  "say": "There you are! What fun!",
+  "sources": [
+   "mascot_say_hello2"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Three stars! That is wonderful!",
+  "say": "Three stars! That is wonderful!",
+  "sources": [
+   "mascot_say_three2"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Two stars, that is great!",
+  "say": "Two stars, that is great!",
+  "sources": [
+   "mascot_say_two2"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "We are learning together. Shall we try again?",
+  "say": "We are learning together. Shall we try again?",
+  "sources": [
+   "mascot_say_one1"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "What beautiful music!",
+  "say": "What beautiful music!",
+  "sources": [
+   "mascot_say_song1"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Who sleeps where?",
   "say": "Who sleeps where?",
   "sources": [
    "little_say_cushions"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "You play so well! I love it!",
+  "say": "You play so well! I love it!",
+  "sources": [
+   "mascot_say_song2"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Your music makes me dance!",
+  "say": "Your music makes me dance!",
+  "sources": [
+   "mascot_say_dance1"
   ]
  },
  {
@@ -13432,6 +13652,16 @@
   "lang": "es",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Aprendemos juntos. ¿Lo intentamos otra vez?",
+  "say": "Aprendemos juntos. ¿Lo intentamos otra vez?",
+  "sources": [
+   "mascot_say_one1"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Cuenta las estrellas",
   "say": "Cuenta las estrellas.",
   "sources": [
@@ -13742,6 +13972,16 @@
   "lang": "es",
   "voice": "soft",
   "kind": "prompt",
+  "text": "¡Buenas noches! Tengo un poco de sueño.",
+  "say": "¡Buenas noches! Tengo un poco de sueño.",
+  "sources": [
+   "mascot_say_evening1"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "¡Cada color en su cesta!",
   "say": "¡Cada color en su cesta!",
   "sources": [
@@ -13766,6 +14006,16 @@
   "say": "¡Completa la imagen!",
   "sources": [
    "little_say_puzzle"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "¡Dos estrellas, qué bien!",
+  "say": "¡Dos estrellas, qué bien!",
+  "sources": [
+   "mascot_say_two2"
   ]
  },
  {
@@ -13802,10 +14052,110 @@
   "lang": "es",
   "voice": "soft",
   "kind": "prompt",
+  "text": "¡Hola! ¿Jugamos juntos?",
+  "say": "¡Hola! ¿Jugamos juntos?",
+  "sources": [
+   "mascot_say_hello1"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "¡Hola! ¿Qué hacemos hoy?",
+  "say": "¡Hola! ¿Qué hacemos hoy?",
+  "sources": [
+   "mascot_say_hello3"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "¡Ji, ji, me haces cosquillas!",
+  "say": "¡Ji, ji, me haces cosquillas!",
+  "sources": [
+   "mascot_say_touch1"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "¡Limpia la miel!",
   "say": "¡Limpia la miel!",
   "sources": [
    "jelly_say_honey"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "¡Me caes muy bien!",
+  "say": "¡Me caes muy bien!",
+  "sources": [
+   "mascot_say_touch3"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "¡Mira! ¡Un disfraz nuevo!",
+  "say": "¡Mira! ¡Un disfraz nuevo!",
+  "sources": [
+   "mascot_say_costume_new"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "¡Muy bien! ¡Aprendes muy rápido!",
+  "say": "¡Muy bien! ¡Aprendes muy rápido!",
+  "sources": [
+   "mascot_say_two1"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "¡Oh! ¡Estaba soñando!",
+  "say": "¡Oh! ¡Estaba soñando!",
+  "sources": [
+   "mascot_say_wake"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "¡Oh, me encanta!",
+  "say": "¡Oh, me encanta!",
+  "sources": [
+   "mascot_say_costume2"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "¡Otra vez! ¡Quiero bailar!",
+  "say": "¡Otra vez! ¡Quiero bailar!",
+  "sources": [
+   "mascot_say_dance2"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "¡Otra vez, otra vez!",
+  "say": "¡Otra vez, otra vez!",
+  "sources": [
+   "mascot_say_touch2"
   ]
  },
  {
@@ -13832,6 +14182,26 @@
   "lang": "es",
   "voice": "soft",
   "kind": "prompt",
+  "text": "¡Psst! ¿Jugamos?",
+  "say": "¡Psst! ¿Jugamos?",
+  "sources": [
+   "mascot_say_bored"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "¡Qué música tan bonita!",
+  "say": "¡Qué música tan bonita!",
+  "sources": [
+   "mascot_say_song1"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "¡Rompe el hielo!",
   "say": "¡Rompe el hielo!",
   "sources": [
@@ -13846,6 +14216,66 @@
   "say": "¡Toca al amigo que brilla!",
   "sources": [
    "jelly_tap_power"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "¡Tocas muy bien! ¡Me encanta!",
+  "say": "¡Tocas muy bien! ¡Me encanta!",
+  "sources": [
+   "mascot_say_song2"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "¡Tres estrellas! ¡Es maravilloso!",
+  "say": "¡Tres estrellas! ¡Es maravilloso!",
+  "sources": [
+   "mascot_say_three2"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "¡Tu música me hace bailar!",
+  "say": "¡Tu música me hace bailar!",
+  "sources": [
+   "mascot_say_dance1"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "¡Viva! ¡Qué supercerebro!",
+  "say": "¡Viva! ¡Qué supercerebro!",
+  "sources": [
+   "mascot_say_three1"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "¡Ya estás aquí! ¡Qué alegría!",
+  "say": "¡Ya estás aquí! ¡Qué alegría!",
+  "sources": [
+   "mascot_say_hello2"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "¡Ya tienes una estrella! ¿Ganamos otra?",
+  "say": "¡Ya tienes una estrella! ¿Ganamos otra?",
+  "sources": [
+   "mascot_say_one2"
   ]
  },
  {
@@ -13956,6 +14386,16 @@
   "say": "¿Quién duerme dónde?",
   "sources": [
    "little_say_cushions"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "¿Qué tal me queda?",
+  "say": "¿Qué tal me queda?",
+  "sources": [
+   "mascot_say_costume1"
   ]
  },
  {
@@ -20482,6 +20922,36 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Bien joué ! Tu apprends vite !",
+  "say": "Bien joué ! Tu apprends vite !",
+  "sources": [
+   "mascot_say_two1"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Bonsoir ! J'ai un peu sommeil.",
+  "say": "Bonsoir ! J'ai un peu sommeil.",
+  "sources": [
+   "mascot_say_evening1"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Bravo ! Quel super cerveau !",
+  "say": "Bravo ! Quel super cerveau !",
+  "sources": [
+   "mascot_say_three1"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Casse la glace !",
   "say": "Casse la glace !",
   "sources": [
@@ -20712,10 +21182,80 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Coucou ! On joue ensemble ?",
+  "say": "Coucou ! On joue ensemble ?",
+  "sources": [
+   "mascot_say_hello1"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Deux étoiles, c'est super !",
+  "say": "Deux étoiles, c'est super !",
+  "sources": [
+   "mascot_say_two2"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Déjà une étoile ! On en gagne une autre ?",
+  "say": "Déjà une étoile ! On en gagne une autre ?",
+  "sources": [
+   "mascot_say_one2"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Encore ! Je veux danser !",
+  "say": "Encore ! Je veux danser !",
+  "sources": [
+   "mascot_say_dance2"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Encore, encore !",
+  "say": "Encore, encore !",
+  "sources": [
+   "mascot_say_touch2"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Fais descendre les œufs dans les paniers !",
   "say": "Fais descendre les œufs dans les paniers !",
   "sources": [
    "jelly_say_egg"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Hi hi, ça chatouille !",
+  "say": "Hi hi, ça chatouille !",
+  "sources": [
+   "mascot_say_touch1"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Je t'aime bien, toi !",
+  "say": "Je t'aime bien, toi !",
+  "sources": [
+   "mascot_say_touch3"
   ]
  },
  {
@@ -20736,6 +21276,56 @@
   "say": "Nettoie le miel !",
   "sources": [
    "jelly_say_honey"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Oh ! Je rêvais !",
+  "say": "Oh ! Je rêvais !",
+  "sources": [
+   "mascot_say_wake"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Oh, j'adore !",
+  "say": "Oh, j'adore !",
+  "sources": [
+   "mascot_say_costume2"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "On apprend ensemble. On recommence ?",
+  "say": "On apprend ensemble. On recommence ?",
+  "sources": [
+   "mascot_say_one1"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Psst ! On joue ?",
+  "say": "Psst ! On joue ?",
+  "sources": [
+   "mascot_say_bored"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Quelle belle musique !",
+  "say": "Quelle belle musique !",
+  "sources": [
+   "mascot_say_song1"
   ]
  },
  {
@@ -20772,10 +21362,50 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Regarde ! Un nouveau costume !",
+  "say": "Regarde ! Un nouveau costume !",
+  "sources": [
+   "mascot_say_costume_new"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Retrouve les paires !",
   "say": "Retrouve les paires !",
   "sources": [
    "little_say_pairs"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Salut ! On fait quoi aujourd'hui ?",
+  "say": "Salut ! On fait quoi aujourd'hui ?",
+  "sources": [
+   "mascot_say_hello3"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Ta musique me fait danser !",
+  "say": "Ta musique me fait danser !",
+  "sources": [
+   "mascot_say_dance1"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Te voilà ! Quelle joie !",
+  "say": "Te voilà ! Quelle joie !",
+  "sources": [
+   "mascot_say_hello2"
   ]
  },
  {
@@ -20792,10 +21422,40 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Trois étoiles ! C'est magnifique !",
+  "say": "Trois étoiles ! C'est magnifique !",
+  "sources": [
+   "mascot_say_three2"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Trouve la maman !",
   "say": "Trouve la maman !",
   "sources": [
    "find_mama"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Tu joues si bien ! J'adore !",
+  "say": "Tu joues si bien ! J'adore !",
+  "sources": [
+   "mascot_say_song2"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Tu me trouves comment ?",
+  "say": "Tu me trouves comment ?",
+  "sources": [
+   "mascot_say_costume1"
   ]
  },
  {
@@ -27402,10 +28062,80 @@
   "lang": "it",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Ancora! Voglio ballare!",
+  "say": "Ancora! Voglio ballare!",
+  "sources": [
+   "mascot_say_dance2"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Ancora, ancora!",
+  "say": "Ancora, ancora!",
+  "sources": [
+   "mascot_say_touch2"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Ben fatto! Impari in fretta!",
+  "say": "Ben fatto! Impari in fretta!",
+  "sources": [
+   "mascot_say_two1"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Buonasera! Ho un po' di sonno.",
+  "say": "Buonasera! Ho un po' di sonno.",
+  "sources": [
+   "mascot_say_evening1"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Che bella musica!",
+  "say": "Che bella musica!",
+  "sources": [
+   "mascot_say_song1"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Chi dorme dove?",
   "say": "Chi dorme dove?",
   "sources": [
    "little_say_cushions"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Ciao! Giochiamo insieme?",
+  "say": "Ciao! Giochiamo insieme?",
+  "sources": [
+   "mascot_say_hello1"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Come sto?",
+  "say": "Come sto?",
+  "sources": [
+   "mascot_say_costume1"
   ]
  },
  {
@@ -27512,6 +28242,46 @@
   "lang": "it",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Due stelle, che bello!",
+  "say": "Due stelle, che bello!",
+  "sources": [
+   "mascot_say_two2"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Eccoti qui! Che gioia!",
+  "say": "Eccoti qui! Che gioia!",
+  "sources": [
+   "mascot_say_hello2"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Ehi! Cosa facciamo oggi?",
+  "say": "Ehi! Cosa facciamo oggi?",
+  "sources": [
+   "mascot_say_hello3"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Evviva! Che super cervello!",
+  "say": "Evviva! Che super cervello!",
+  "sources": [
+   "mascot_say_three1"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Fai scendere le uova nei cestini!",
   "say": "Fai scendere le uova nei cestini!",
   "sources": [
@@ -27522,10 +28292,70 @@
   "lang": "it",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Già una stella! Ne vinciamo un'altra?",
+  "say": "Già una stella! Ne vinciamo un'altra?",
+  "sources": [
+   "mascot_say_one2"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Guarda! Un nuovo costume!",
+  "say": "Guarda! Un nuovo costume!",
+  "sources": [
+   "mascot_say_costume_new"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Hi hi, mi fai il solletico!",
+  "say": "Hi hi, mi fai il solletico!",
+  "sources": [
+   "mascot_say_touch1"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Impariamo insieme. Riproviamo?",
+  "say": "Impariamo insieme. Riproviamo?",
+  "sources": [
+   "mascot_say_one1"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "La tua musica mi fa ballare!",
+  "say": "La tua musica mi fa ballare!",
+  "sources": [
+   "mascot_say_dance1"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Metti ognuno nel cestino giusto!",
   "say": "Metti ognuno nel cestino giusto!",
   "sources": [
    "little_say_family"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Mi piaci tanto!",
+  "say": "Mi piaci tanto!",
+  "sources": [
+   "mascot_say_touch3"
   ]
  },
  {
@@ -27552,10 +28382,40 @@
   "lang": "it",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Oh! Stavo sognando!",
+  "say": "Oh! Stavo sognando!",
+  "sources": [
+   "mascot_say_wake"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Oh, che bello!",
+  "say": "Oh, che bello!",
+  "sources": [
+   "mascot_say_costume2"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Prima il più grande!",
   "say": "Prima il più grande!",
   "sources": [
    "little_say_tower"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Psst! Giochiamo?",
+  "say": "Psst! Giochiamo?",
+  "sources": [
+   "mascot_say_bored"
   ]
  },
  {
@@ -27702,10 +28562,30 @@
   "lang": "it",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Suoni benissimo! La adoro!",
+  "say": "Suoni benissimo! La adoro!",
+  "sources": [
+   "mascot_say_song2"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Tocca l’amico che brilla!",
   "say": "Tocca l’amico che brilla!",
   "sources": [
    "jelly_tap_power"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Tre stelle! È meraviglioso!",
+  "say": "Tre stelle! È meraviglioso!",
+  "sources": [
+   "mascot_say_three2"
   ]
  },
  {
@@ -34360,6 +35240,56 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "prompt",
+  "text": "А вот и ты! Как здорово!",
+  "say": "А вот и ты! Как здорово!",
+  "sources": [
+   "mascot_say_hello2"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Две звезды, отлично!",
+  "say": "Две звезды, отлично!",
+  "sources": [
+   "mascot_say_two2"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Добрый вечер! Мне хочется спать.",
+  "say": "Добрый вечер! Мне хочется спать.",
+  "sources": [
+   "mascot_say_evening1"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Ещё! Хочу танцевать!",
+  "say": "Ещё! Хочу танцевать!",
+  "sources": [
+   "mascot_say_dance2"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Ещё, ещё!",
+  "say": "Ещё, ещё!",
+  "sources": [
+   "mascot_say_touch2"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Каждую фигуру — в свою корзинку!",
   "say": "Каждую фигуру — в свою корзинку!",
   "sources": [
@@ -34374,6 +35304,16 @@
   "say": "Каждый цвет — в свою корзинку!",
   "sources": [
    "little_say_colors"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Какая красивая музыка!",
+  "say": "Какая красивая музыка!",
+  "sources": [
+   "mascot_say_song1"
   ]
  },
  {
@@ -34520,6 +35460,26 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Молодец! Ты быстро учишься!",
+  "say": "Молодец! Ты быстро учишься!",
+  "sources": [
+   "mascot_say_two1"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Мы учимся вместе. Попробуем ещё раз?",
+  "say": "Мы учимся вместе. Попробуем ещё раз?",
+  "sources": [
+   "mascot_say_one1"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Нажми на сияющего друга!",
   "say": "Нажми на сияющего друга!",
   "sources": [
@@ -34544,6 +35504,36 @@
   "say": "Найди пары!",
   "sources": [
    "little_say_pairs"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Ну как я выгляжу?",
+  "say": "Ну как я выгляжу?",
+  "sources": [
+   "mascot_say_costume1"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Ой! Мне снился сон!",
+  "say": "Ой! Мне снился сон!",
+  "sources": [
+   "mascot_say_wake"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Ой, какая прелесть!",
+  "say": "Ой, какая прелесть!",
+  "sources": [
+   "mascot_say_costume2"
   ]
  },
  {
@@ -34670,6 +35660,36 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Привет! Поиграем вместе?",
+  "say": "Привет! Поиграем вместе?",
+  "sources": [
+   "mascot_say_hello1"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Привет! Чем займёмся сегодня?",
+  "say": "Привет! Чем займёмся сегодня?",
+  "sources": [
+   "mascot_say_hello3"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Псс! Поиграем?",
+  "say": "Псс! Поиграем?",
+  "sources": [
+   "mascot_say_bored"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Разбей лёд!",
   "say": "Разбей лёд!",
   "sources": [
@@ -34780,6 +35800,16 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Смотри! Новый костюм!",
+  "say": "Смотри! Новый костюм!",
+  "sources": [
+   "mascot_say_costume_new"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Сначала самое большое!",
   "say": "Сначала самое большое!",
   "sources": [
@@ -34880,10 +35910,80 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Твоя музыка зовёт танцевать!",
+  "say": "Твоя музыка зовёт танцевать!",
+  "sources": [
+   "mascot_say_dance1"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Три звезды! Просто чудесно!",
+  "say": "Три звезды! Просто чудесно!",
+  "sources": [
+   "mascot_say_three2"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Ты мне очень нравишься!",
+  "say": "Ты мне очень нравишься!",
+  "sources": [
+   "mascot_say_touch3"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Ты так хорошо играешь! Мне нравится!",
+  "say": "Ты так хорошо играешь! Мне нравится!",
+  "sources": [
+   "mascot_say_song2"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Убери мёд!",
   "say": "Убери мёд!",
   "sources": [
    "jelly_say_honey"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Уже одна звезда! Заработаем ещё?",
+  "say": "Уже одна звезда! Заработаем ещё?",
+  "sources": [
+   "mascot_say_one2"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Ура! Вот это голова!",
+  "say": "Ура! Вот это голова!",
+  "sources": [
+   "mascot_say_three1"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Хи-хи, щекотно!",
+  "say": "Хи-хи, щекотно!",
+  "sources": [
+   "mascot_say_touch1"
   ]
  }
 ]

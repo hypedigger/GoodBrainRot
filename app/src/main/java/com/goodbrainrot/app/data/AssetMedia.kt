@@ -125,6 +125,9 @@ object AnimalSoundPlayer {
         onDone?.invoke()
     }
 
+    /** Un cri est-il en train de se jouer ? */
+    val isPlaying: Boolean get() = current != null
+
     fun stop() {
         stopJob?.cancel()
         stopJob = null

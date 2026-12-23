@@ -74,6 +74,9 @@ import com.goodbrainrot.app.audio.SoundEngine
 import com.goodbrainrot.app.audio.Tts
 import com.goodbrainrot.app.data.AnimalSoundPlayer
 import com.goodbrainrot.app.data.Rewards
+import com.goodbrainrot.app.ui.mascot.CheerMascot
+import com.goodbrainrot.app.ui.mascot.Mascot
+import com.goodbrainrot.app.ui.mascot.MascotLines
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlin.math.PI
@@ -172,11 +175,26 @@ internal fun QuizEndScreen(type: QuizType, answers: List<QuizAnswer>, stars: Int
             )
         }
 
+        // la mascotte fête la série à côté des étoiles
+        val mascot: @Composable (Dp) -> Unit = { s ->
+            CheerMascot(
+                s, when (stars) { 3 -> Mascot.Act.CHEER; 2 -> Mascot.Act.CLAP; else -> Mascot.Act.WAVE },
+                when (stars) { 3 -> MascotLines.STARS_3; 2 -> MascotLines.STARS_2; else -> MascotLines.STARS_1 },
+                at = T_STARS + STAR_EVERY * stars, sayAt = T_STARS + STAR_EVERY * stars + (if (stars == 3) 1700L else 1000L)
+            )
+        }
+
         if (land) {
             Row(Modifier.fillMaxSize().padding(horizontal = 14.dp, vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(14.dp)) {
                 Column(Modifier.weight(0.42f).fillMaxHeight(), horizontalAlignment = Alignment.CenterHorizontally) {
                     PaperTitle(title, Modifier.fillMaxWidth().weight(0.26f).padding(start = 46.dp))
-                    BigStars(stars, landed, Modifier.fillMaxWidth().weight(0.50f))
+                    BoxWithConstraints(Modifier.fillMaxWidth().weight(0.50f)) {
+                        val s = minOf(maxHeight * 0.96f, maxWidth * 0.32f)
+                        Row(Modifier.fillMaxSize(), verticalAlignment = Alignment.CenterVertically) {
+                            mascot(s)
+                            BigStars(stars, landed, Modifier.weight(1f).fillMaxHeight())
+                        }
+                    }
                     Box(Modifier.weight(0.24f), contentAlignment = Alignment.Center) { summary() }
                 }
                 Column(Modifier.weight(0.58f).fillMaxHeight(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -191,7 +209,10 @@ internal fun QuizEndScreen(type: QuizType, answers: List<QuizAnswer>, stars: Int
                 horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(10.dp)
             ) {
                 PaperTitle(title, Modifier.fillMaxWidth().height(unit * 1.05f))
-                BigStars(stars, landed, Modifier.fillMaxWidth().height(unit * 1.75f))
+                Row(Modifier.widthIn(max = 700.dp).fillMaxWidth().height(unit * 1.75f), verticalAlignment = Alignment.CenterVertically) {
+                    mascot(unit * 1.65f)
+                    BigStars(stars, landed, Modifier.weight(1f).fillMaxHeight())
+                }
                 summary()
                 rewards(Modifier.widthIn(max = 700.dp).fillMaxWidth())
                 Album(album, type, Modifier.weight(1f).widthIn(max = 700.dp).fillMaxWidth(), ::hear)

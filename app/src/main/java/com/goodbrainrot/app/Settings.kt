@@ -71,6 +71,8 @@ object Settings {
     val pianoClassicKeyboard = PianoKeyboard("piano_classic_kb", realByDefault = true)
     fun pianoKeyboard(classic: Boolean): PianoKeyboard = if (classic) pianoClassicKeyboard else pianoRainbowKeyboard
     val sayAnimalName = mutableStateOf(true)
+    /** La mascotte parle aussi en mode bébé ; coupé par un parent, elle y reste muette (elle bouge toujours). */
+    val mascotTalksToBaby = mutableStateOf(true)
     // Affichage des animaux/contenus : true = photo, false = emoji/dessin
     val useContentPhotos = mutableStateOf(true)
     // Son de la guitare : true = échantillons réalistes (si présents), false = synthèse
@@ -173,6 +175,7 @@ object Settings {
         pianoRainbowKeyboard.load()
         pianoClassicKeyboard.load()
         sayAnimalName.value = sp.getBoolean("say_animal_name", true)
+        mascotTalksToBaby.value = sp.getBoolean("mascot_talks_baby", true)
         useContentPhotos.value = sp.getBoolean("use_content_photos", true)
         realisticInstruments.value = sp.getBoolean("realistic_instruments", true)
         xylophoneReal.value = sp.getBoolean("xylophone_real", realisticInstruments.value)
@@ -338,6 +341,11 @@ object Settings {
     fun setSayAnimalName(value: Boolean) {
         sayAnimalName.value = value
         sp.edit().putBoolean("say_animal_name", value).apply()
+    }
+
+    fun setMascotTalksToBaby(value: Boolean) {
+        mascotTalksToBaby.value = value
+        sp.edit().putBoolean("mascot_talks_baby", value).apply()
     }
 
     fun setUseContentPhotos(value: Boolean) {

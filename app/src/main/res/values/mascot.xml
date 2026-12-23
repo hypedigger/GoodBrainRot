@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- BrainRot, the mascot. Every mascot_say_* line is spoken aloud (soft voice): see scripts/make_voice_list.py -->
+<resources>
+    <string name="mascot_name">BrainRot, the mascot</string>
+    <string name="mascot_talks">The mascot talks in baby mode</string>
+    <string name="mascot_talks_hint">Switched off, it stays silent in baby mode, but it still moves.</string>
+    <string name="mascot_say_hello1">Hello! Shall we play together?</string>
+    <string name="mascot_say_hello2">There you are! What fun!</string>
+    <string name="mascot_say_hello3">Hi! What shall we do today?</string>
+    <string name="mascot_say_touch1">Hee hee, that tickles!</string>
+    <string name="mascot_say_touch2">Again, again!</string>
+    <string name="mascot_say_touch3">I like you a lot!</string>
+    <string name="mascot_say_three1">Hooray! What a super brain!</string>
+    <string name="mascot_say_three2">Three stars! That is wonderful!</string>
+    <string name="mascot_say_two1">Good job! You are learning so fast!</string>
+    <string name="mascot_say_two2">Two stars, that is great!</string>
+    <string name="mascot_say_one1">We are learning together. Shall we try again?</string>
+    <string name="mascot_say_one2">One star already! Let us win another one!</string>
+    <string name="mascot_say_song1">What beautiful music!</string>
+    <string name="mascot_say_song2">You play so well! I love it!</string>
+    <string name="wardrobe_title">BrainRot\'s costumes</string>
+    <string name="wardrobe_open">Costumes</string>
+    <string name="costume_none">Just me!</string>
+    <string name="costume_none_how">Touch a costume to try it on.</string>
+    <string name="costume_worn">It suits me, doesn\'t it?</string>
+    <string name="costume_sunglasses">Sunglasses</string>
+    <string name="costume_rain">Raincoat</string>
+    <string name="costume_headphones">Headphones</string>
+    <string name="costume_cook">Chef\'s hat</string>
+    <string name="costume_nightcap">Nightcap</string>
+    <string name="costume_explorer">Explorer\'s hat</string>
+    <string name="costume_dino">Dinosaur hood</string>
+    <string name="costume_graduate">Scholar\'s hat</string>
+    <string name="costume_astronaut">Space suit</string>
+    <string name="costume_crown">Golden crown</string>
+    <string name="costume_how_colors">Learn 4 colours</string>
+    <string name="costume_how_flowers">Learn 4 flowers</string>
+    <string name="costume_how_songs">Play 2 songs to the end</string>
+    <string name="costume_how_jobs">Learn 4 jobs</string>
+    <string name="costume_how_numbers">Learn 5 numbers</string>
+    <string name="costume_how_animals">Learn 6 animals</string>
+    <string name="costume_how_dinos">Learn 5 dinosaurs</string>
+    <string name="costume_how_letters">Learn 8 letters</string>
+    <string name="costume_how_all">Learn 50 things in all the quizzes</string>
+    <string name="costume_how_crown">Win all the other costumes</string>
+    <string name="mascot_say_evening1">Good evening! I am a little sleepy.</string>
+    <string name="mascot_say_wake">Oh! I was dreaming!</string>
+    <string name="mascot_say_bored">Psst! Shall we play?</string>
+    <string name="mascot_say_costume_new">Look! A new costume!</string>
+    <string name="mascot_say_costume1">How do I look?</string>
+    <string name="mascot_say_costume2">Ooh, I love it!</string>
+    <string name="mascot_say_dance1">Your music makes me dance!</string>
+    <string name="mascot_say_dance2">Again! I want to dance!</string>
+</resources>
