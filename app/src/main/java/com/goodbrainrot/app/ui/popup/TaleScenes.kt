@@ -77,19 +77,20 @@ private fun NodeMaker.steam(x: Float, y: Float) { for (i in 0..1) part(x - 0.02f
 private fun room(h: TaleHero, me: Hero) = spread(Looks.SUNSET) {
     paint(roomFloor(h)); val lamp = poke()
     stand(0f, -0.40f, spine = true) { roomWall(h, false, null) }
-    stand(0.46f, -0.06f, delay = 0.2f) { bed(h.color, if (h == TaleHero.CHILD) ({ taleHero(h, me, 0.46f) }) else null) }
-    if (h != TaleHero.CHILD) stand(-0.12f, 0.16f, delay = 0.3f) { taleHero(h, me, 0.46f, 10f) }
+    stand(0.46f, -0.06f, delay = 0.2f) { bed(h.color, null) }
+    stand(-0.12f, 0.16f, delay = 0.3f) { taleHero(h, me, 0.46f, 10f) }
     stand(-0.58f, 0.10f, delay = 0.35f) { if (h == TaleHero.CHILD) art { for (i in 0..2) box(-0.12f + i * 0.012f, 0.12f - i * 0.018f, i * 0.035f, (i + 1) * 0.035f, -0.08f, 0.08f, intArrayOf(0xE2607A, 0x5FB3A8, 0xF2B441)[i], intArrayOf(0xFF9FB0, 0x9FE0D4, 0xFFE09A)[i]) } else pastime(h) }
     stand(0.84f, 0.06f, delay = 0.4f) { bedsideLamp(lamp) }
 }.withLamp(0.84f, 0.30f, 0.12f, 1.1f)
 private fun NodeMaker.bedsideLamp(k: Int) { art { smallTable() }; part(0f, 0.16f, 0f, anim = { c -> rz = c[k] * 9f }) { art { prism(0f, 0f, 0.035f, 0.02f, 0f, 0.02f, 14, 0xD9A94A, 0xFFE9A8); prism(0f, 0f, 0.009f, 0.009f, 0.02f, 0.08f, 8, 0xD9A94A); lit(0.9f) { prism(0f, 0f, 0.075f, 0.045f, 0.075f, 0.16f, 18, 0xFFC97A, 0xFFF0C4, soft = true) } }; touch(k, 0f, 0.09f, 0.09f, 0.11f, 0.07f, sound = Snd.SOFT, fx = Fx.STARS) } }
 
-private fun asleepInBed(h: TaleHero, t: TaleThing, me: Hero) = spread(Looks.NIGHT) {
+/** Rentré. Les animaux s'endorment ; l'enfant, lui, est debout chez lui : l'heure du coucher appartient aux parents. */
+private fun backHome(h: TaleHero, t: TaleThing, me: Hero) = spread(Looks.NIGHT) {
     paint(roomFloor(h)); val lamp = poke()
     stand(0f, -0.40f, spine = true) { roomWall(h, true, t) }
-    stand(0.40f, 0.0f, delay = 0.2f) { part(s = 1.22f) { bed(h.color, { taleHero(h, me, 0.46f, asleep = true) }) } }
+    stand(0.40f, 0.0f, delay = 0.2f) { part(s = 1.22f) { bed(h.color, if (h == TaleHero.CHILD) null else ({ taleHero(h, me, 0.46f, asleep = true) })) } }
     stand(-0.24f, 0.10f, delay = 0.35f) { part(s = 1.1f) { bedsideLamp(lamp) } }
-    stand(-0.66f, 0.12f, delay = 0.3f) { art { for (q in intArrayOf(-1, 1)) dome(q * 0.05f, 0.03f, 0.042f, 0.032f, 0f, 0.06f, h.color, tint(h.color, 0xFFFFFF, 0.3f)) } }
+    if (h == TaleHero.CHILD) stand(-0.62f, 0.14f, delay = 0.3f) { taleHero(h, me, 0.50f, 16f) } else stand(-0.66f, 0.12f, delay = 0.3f) { art { for (q in intArrayOf(-1, 1)) dome(q * 0.05f, 0.03f, 0.042f, 0.032f, 0f, 0.06f, h.color, tint(h.color, 0xFFFFFF, 0.3f)) } }
 }.withLamp(-0.24f, 0.32f, 0.20f, 1.0f)
 
 // ---------------------------------------------------------------------------- le chemin
@@ -183,4 +184,4 @@ private fun hush(h: TaleHero, p: TalePlace, me: Hero) = spread(Looks.NIGHT) {
 }
 
 /** Double page [page] (0..6) de l'histoire du soir. */
-internal fun taleScene(page: Int, h: TaleHero, p: TalePlace, t: TaleThing, me: Hero): Spread = when (page) { 0 -> room(h, me); 1 -> path(h, t, me); 2 -> arrive(h, p, t, me); 3 -> trouble(h, p, t, me); 4 -> help(h, p, t, me); 5 -> hush(h, p, me); else -> asleepInBed(h, t, me) }
+internal fun taleScene(page: Int, h: TaleHero, p: TalePlace, t: TaleThing, me: Hero): Spread = when (page) { 0 -> room(h, me); 1 -> path(h, t, me); 2 -> arrive(h, p, t, me); 3 -> trouble(h, p, t, me); 4 -> help(h, p, t, me); 5 -> hush(h, p, me); else -> backHome(h, t, me) }

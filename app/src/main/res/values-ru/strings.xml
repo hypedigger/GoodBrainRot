@@ -634,7 +634,7 @@
     <string name="learn_level_hard">Сложный</string>
     <!-- Pop-up books and evening story -->
     <string name="stories_title">Книжки-раскладушки</string>
-    <string name="bedtime_title">Сказка на ночь</string>
+    <string name="bedtime_title">Вечерняя сказка</string>
     <string name="story_you">Герой — это ты!</string>
     <string name="story_again">Ещё раз</string>
     <string name="story_other">Другая книга</string>

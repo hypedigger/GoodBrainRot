@@ -108,6 +108,17 @@ class StoryTextTest {
         for ((l, r) in bad) for ((k, s) in lines(l)) if (k.startsWith("/evening/hero/child") || k.startsWith("/evening/find/child") || k.startsWith("/evening/arrive/child")) assertFalse("$l $k: $s", r.containsMatchIn(things.fold(s) { a, b -> a.replace(b, "") }))
     }
 
+    /** L'heure du coucher appartient aux parents : aucune phrase n'envoie l'enfant au lit, ni le héros « tu », ni la fin, ni un ordre. */
+    @Test fun nothingTellsTheChildToSleep() {
+        val you = mapOf("fr" to "dor[ms]|sommeil|endor|\\blit\\b|couch|paupi|bonne nuit|ferme|oreiller|rêve", "en" to "sleep|\\bbed\\b|eyelid|good ?night|close your|pillow|dream", "it" to "dorm|sonno|\\bletto\\b|palpebr|buonanotte|chiudi|cuscino|sogn",
+            "es" to "duerm|dorm|sueño|\\bcama\\b|párpad|buenas noches|cierra|almohada|soñ", "ru" to "(^|[^а-яё])(спи|спать|сон|сны|снов|усни|засып)|кроват|веки|спокойной ночи|закрывай|закрываешь|подуш")
+        val order = Regex("il est temps|c'est l'heure|it is time|è ora di|es hora de|(^|[^а-яё])пора([^а-яё]|$)", RegexOption.IGNORE_CASE)
+        for ((l, r) in you) for ((k, s) in lines(l)) {
+            assertFalse("$l $k: $s", order.containsMatchIn(s))
+            if (k.startsWith("/evening/hero/child") || k.startsWith("/evening/night")) assertFalse("$l $k: $s", Regex(r, RegexOption.IGNORE_CASE).containsMatchIn(s))
+        }
+    }
+
     /** Deux à trois minutes, quelle que soit l'histoire ; et de plus en plus lentement. */
     @Test fun theStoryLastsTwoToThreeMinutes() {
         var lo = 1e9f; var hi = 0f

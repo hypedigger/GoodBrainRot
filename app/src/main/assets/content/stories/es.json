@@ -32,34 +32,34 @@
 "evening": {
  "hero": {
   "child": {
-   "open": ["Estás en tu cama, bajo tu manta suave. Cierras los ojos, y empieza un pequeño paseo.", "La casa está tranquila, y tu almohada es suave. Cierras los ojos, y la noche se abre como un libro."],
+   "open": ["Estás en casa, al calorcito. Fuera, el cielo se vuelve azul, y empieza un pequeño paseo.", "La casa está tranquila. Detrás de la ventana, la noche se abre como un libro."],
    "mood": ["Respiras despacio. La noche huele a hierba y a pan caliente.", "No hay prisa. Esta noche, todo va despacito."],
    "care": ["Te sientas muy cerca, sin decir nada. A veces, con eso basta.", "Susurras: «No te preocupes, estoy aquí.»"],
-   "home": ["Es hora de volver a casa. Tus pasos van más lentos, y tus párpados pesan.", "El camino te lleva, él solito, hasta tu cama."],
-   "bed": ["Tu cabeza se hunde en la almohada. Tus brazos pesan, tus piernas pesan, y todo está bien.", "Subes la manta hasta la barbilla. Hace calorcito, y todo está en calma a tu alrededor."]},
+   "home": ["El paseo se termina. Tus pasos van más lentos, y la noche camina a tu lado.", "El camino te lleva, él solito, hasta tu casa."],
+   "bed": ["Ya estás en casa. Detrás de la ventana, las estrellas brillan con suavidad, y todo está bien.", "La lamparita está encendida. Hace calorcito, y todo está en calma a tu alrededor."]},
   "bear": {
    "open": ["El osito se ha terminado la sopa. Fuera, el cielo se pone rosa, y luego azul.", "El osito cierra la puerta de su casa. La primera estrella acaba de encenderse."],
    "mood": ["Todavía no tiene mucho sueño. Tiene ganas de dar unos pasos, muy despacito.", "Respira despacio. La noche huele a hierba y a miel."],
    "care": ["El osito se sienta muy cerca, sin decir nada. A veces, con eso basta.", "El osito susurra: «No te preocupes, estoy aquí.»"],
-   "home": ["Es hora de volver a casa. El osito camina despacio, y sus párpados pesan.", "El camino lleva al osito, él solito, hasta su cama."],
+   "home": ["El paseo se termina. El osito camina despacio, y sus párpados pesan.", "El camino lleva al osito, él solito, hasta su cama."],
    "bed": ["El osito se acuesta. Sus patas pesan, sus orejas pesan, y todo está bien.", "El osito sube la manta hasta la nariz. Está calentito, y todo está en calma a su alrededor."]},
   "fox": {
    "open": ["La zorrita ha recogido sus juguetes. Fuera, el cielo se pone rosa, y luego azul.", "La zorrita se cepilla su larga cola. En la ventana, el día le da las buenas noches."],
    "mood": ["Todavía no tiene mucho sueño. Tiene ganas de dar unos pasos, muy despacito.", "Respira despacio. La noche huele a hierba y a manzana."],
    "care": ["La zorrita se sienta muy cerca, sin decir nada. A veces, con eso basta.", "La zorrita susurra: «No te preocupes, estoy aquí.»"],
-   "home": ["Es hora de volver a casa. La zorrita camina despacio, y sus párpados pesan.", "El camino lleva a la zorrita, él solito, hasta su cama."],
+   "home": ["El paseo se termina. La zorrita camina despacio, y sus párpados pesan.", "El camino lleva a la zorrita, él solito, hasta su cama."],
    "bed": ["La zorrita se acuesta. Sus patas pesan, su cola pesa, y todo está bien.", "La zorrita sube la manta hasta la nariz. Está calentita, y todo está en calma a su alrededor."]},
   "rabbit": {
    "open": ["El conejito ha regado sus zanahorias por última vez. El sol se desliza despacio detrás de la colina.", "El conejito dobla sus largas orejas para que no se enfríen. El día ha sido largo y bonito."],
    "mood": ["Todavía no tiene mucho sueño. Tiene ganas de dar unos pasos, muy despacito.", "Respira despacio. La noche huele a hierba y a trébol."],
    "care": ["El conejito se sienta muy cerca, sin decir nada. A veces, con eso basta.", "El conejito susurra: «No te preocupes, estoy aquí.»"],
-   "home": ["Es hora de volver a casa. El conejito camina despacio, y sus párpados pesan.", "El camino lleva al conejito, él solito, hasta su cama."],
+   "home": ["El paseo se termina. El conejito camina despacio, y sus párpados pesan.", "El camino lleva al conejito, él solito, hasta su cama."],
    "bed": ["El conejito se acuesta. Sus patas pesan, sus orejas pesan, y todo está bien.", "El conejito sube la manta hasta la nariz. Está calentito, y todo está en calma a su alrededor."]},
   "mouse": {
    "open": ["La ratoncita ha barrido su cocina diminuta. El sol se desliza despacio detrás de la colina.", "La ratoncita se bebe su leche tibia. El día ha sido largo y bonito."],
    "mood": ["Todavía no tiene mucho sueño. Tiene ganas de dar unos pasos, muy despacito.", "Respira despacio. La noche huele a hierba y a pan caliente."],
    "care": ["La ratoncita se sienta muy cerca, sin decir nada. A veces, con eso basta.", "La ratoncita susurra: «No te preocupes, estoy aquí.»"],
-   "home": ["Es hora de volver a casa. La ratoncita camina despacio, y sus párpados pesan.", "El camino lleva a la ratoncita, él solito, hasta su cama."],
+   "home": ["El paseo se termina. La ratoncita camina despacio, y sus párpados pesan.", "El camino lleva a la ratoncita, él solito, hasta su cama."],
    "bed": ["La ratoncita se acuesta. Sus patas pesan, sus orejas pesan, y todo está bien.", "La ratoncita sube la manta hasta la nariz. Está calentita, y todo está en calma a su alrededor."]}
  },
  "find": {
@@ -170,6 +170,6 @@
   "clouds.musicbox": "La cajita de música toca sus tres notas. El corderito escucha, y apoya la cabeza en la nube.",
   "clouds.feather": "La pluma roza la frente del corderito. La pequeña preocupación se va volando, entre las estrellas."
  },
- "night": ["Buenas noches. Que duermas bien.", "Ahora el cuento duerme. Buenas noches.", "Cierra los ojos. La noche vela por ti. Buenas noches."]
+ "night": ["El cuento termina aquí. La noche es suave.", "Y así acaba el cuento. Todo está en calma.", "Esta era la última página. Fuera, las estrellas brillan."]
 }
 }

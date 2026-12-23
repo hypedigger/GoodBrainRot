@@ -32,34 +32,34 @@
 "evening": {
  "hero": {
   "child": {
-   "open": ["Sei nel tuo letto, al calduccio. Chiudi gli occhi, e una piccola passeggiata comincia.", "La casa è tranquilla, e il tuo cuscino è morbido. Chiudi gli occhi, e la notte si apre come un libro."],
+   "open": ["Sei a casa, al calduccio. Fuori, il cielo diventa blu, e una piccola passeggiata comincia.", "La casa è tranquilla. Dietro la finestra, la notte si apre come un libro."],
    "mood": ["Respiri piano. La sera profuma di erba e di pane caldo.", "Non c'è fretta. Stasera, tutto va piano piano."],
    "care": ["Ti siedi lì vicino, senza dire niente. A volte, basta così.", "Sussurri: «Non preoccuparti, ci sono io.»"],
-   "home": ["È ora di tornare a casa. I tuoi passi rallentano, e le tue palpebre si fanno pesanti.", "Il sentiero ti riporta, da solo, fino al tuo letto."],
-   "bed": ["La tua testa affonda nel cuscino. Le braccia sono pesanti, le gambe sono pesanti, e tutto va bene.", "Tiri su la coperta fino al mento. Fa caldo, e tutto è tranquillo intorno a te."]},
+   "home": ["La passeggiata sta per finire. I tuoi passi rallentano, e la notte cammina accanto a te.", "Il sentiero ti riporta, da solo, fino a casa tua."],
+   "bed": ["Eccoti a casa. Dietro la finestra, le stelle brillano piano, e tutto va bene.", "La piccola lampada è accesa. Fa caldo, e tutto è tranquillo intorno a te."]},
   "bear": {
    "open": ["L'orsetto ha finito la sua zuppa. Fuori, il cielo diventa rosa, e poi blu.", "L'orsetto chiude la porta di casa. La prima stella si è appena accesa."],
    "mood": ["Non ha ancora proprio sonno. Ha voglia di fare due passi, piano piano.", "Respira piano. La sera profuma di erba e di miele."],
    "care": ["L'orsetto si siede lì vicino, senza dire niente. A volte, basta così.", "L'orsetto sussurra: «Non preoccuparti, ci sono io.»"],
-   "home": ["È ora di tornare a casa. L'orsetto cammina piano, e le sue palpebre si fanno pesanti.", "Il sentiero riporta l'orsetto, da solo, fino al suo letto."],
+   "home": ["La passeggiata sta per finire. L'orsetto cammina piano, e le sue palpebre si fanno pesanti.", "Il sentiero riporta l'orsetto, da solo, fino al suo letto."],
    "bed": ["L'orsetto si mette a letto. Le zampe sono pesanti, le orecchie sono pesanti, e tutto va bene.", "L'orsetto tira su la coperta fino al naso. Ha caldo, e tutto è tranquillo intorno a lui."]},
   "fox": {
    "open": ["La volpina ha messo a posto i giochi. Fuori, il cielo diventa rosa, e poi blu.", "La volpina si spazzola la lunga coda. Dalla finestra, il giorno le dà la buonanotte."],
    "mood": ["Non ha ancora proprio sonno. Ha voglia di fare due passi, piano piano.", "Respira piano. La sera profuma di erba e di mele."],
    "care": ["La volpina si siede lì vicino, senza dire niente. A volte, basta così.", "La volpina sussurra: «Non preoccuparti, ci sono io.»"],
-   "home": ["È ora di tornare a casa. La volpina cammina piano, e le sue palpebre si fanno pesanti.", "Il sentiero riporta la volpina, da solo, fino al suo letto."],
+   "home": ["La passeggiata sta per finire. La volpina cammina piano, e le sue palpebre si fanno pesanti.", "Il sentiero riporta la volpina, da solo, fino al suo letto."],
    "bed": ["La volpina si mette a letto. Le zampe sono pesanti, la coda è pesante, e tutto va bene.", "La volpina tira su la coperta fino al naso. Ha caldo, e tutto è tranquillo intorno a lei."]},
   "rabbit": {
    "open": ["Il coniglietto ha annaffiato le sue carote un'ultima volta. Il sole scivola piano dietro la collina.", "Il coniglietto piega le lunghe orecchie per tenerle al caldo. La giornata è stata lunga e bella."],
    "mood": ["Non ha ancora proprio sonno. Ha voglia di fare due passi, piano piano.", "Respira piano. La sera profuma di erba e di trifoglio."],
    "care": ["Il coniglietto si siede lì vicino, senza dire niente. A volte, basta così.", "Il coniglietto sussurra: «Non preoccuparti, ci sono io.»"],
-   "home": ["È ora di tornare a casa. Il coniglietto cammina piano, e le sue palpebre si fanno pesanti.", "Il sentiero riporta il coniglietto, da solo, fino al suo letto."],
+   "home": ["La passeggiata sta per finire. Il coniglietto cammina piano, e le sue palpebre si fanno pesanti.", "Il sentiero riporta il coniglietto, da solo, fino al suo letto."],
    "bed": ["Il coniglietto si mette a letto. Le zampe sono pesanti, le orecchie sono pesanti, e tutto va bene.", "Il coniglietto tira su la coperta fino al naso. Ha caldo, e tutto è tranquillo intorno a lui."]},
   "mouse": {
    "open": ["La topolina ha spazzato la sua minuscola cucina. Il sole scivola piano dietro la collina.", "La topolina beve il suo latte tiepido. La giornata è stata lunga e bella."],
    "mood": ["Non ha ancora proprio sonno. Ha voglia di fare due passi, piano piano.", "Respira piano. La sera profuma di erba e di pane caldo."],
    "care": ["La topolina si siede lì vicino, senza dire niente. A volte, basta così.", "La topolina sussurra: «Non preoccuparti, ci sono io.»"],
-   "home": ["È ora di tornare a casa. La topolina cammina piano, e le sue palpebre si fanno pesanti.", "Il sentiero riporta la topolina, da solo, fino al suo letto."],
+   "home": ["La passeggiata sta per finire. La topolina cammina piano, e le sue palpebre si fanno pesanti.", "Il sentiero riporta la topolina, da solo, fino al suo letto."],
    "bed": ["La topolina si mette a letto. Le zampe sono pesanti, le orecchie sono pesanti, e tutto va bene.", "La topolina tira su la coperta fino al naso. Ha caldo, e tutto è tranquillo intorno a lei."]}
  },
  "find": {
@@ -170,6 +170,6 @@
   "clouds.musicbox": "Il carillon suona le sue tre note. L'agnellino ascolta, e posa la testa sulla nuvola.",
   "clouds.feather": "La piuma sfiora la fronte dell'agnellino. Il piccolo pensiero vola via, in mezzo alle stelle."
  },
- "night": ["Buonanotte. Dormi bene.", "Adesso la storia dorme. Buonanotte.", "Chiudi gli occhi. La notte veglia su di te. Buonanotte."]
+ "night": ["La storia finisce qui. La notte è dolce.", "Ecco, la storia è finita. Tutto è calmo.", "L'ultima pagina è girata. Fuori, le stelle brillano."]
 }
 }
