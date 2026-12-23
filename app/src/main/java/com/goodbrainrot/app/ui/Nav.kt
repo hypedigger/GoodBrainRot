@@ -40,6 +40,10 @@ object Routes {
     const val LEARN_LESSON = "learn_lesson/{inst}/{song}"
     fun learnList(inst: String) = "learn_list/$inst"
     fun learnLesson(inst: String, song: String) = "learn_lesson/$inst/$song"
+    // Musique › Le concert : les affiches → la scène
+    const val CONCERT = "concert"
+    const val CONCERT_PLAY = "concert/{inst}/{song}"
+    fun concert(inst: String, song: String) = "concert/$inst/$song"
 
     // Écoute
     const val ANIMAL_SOUNDS = "animal_sounds"
@@ -113,7 +117,7 @@ private const val NAV_DEBOUNCE_MS = 400L
 /** Menus calmes : la cadence d'image y baisse vite quand on ne touche à rien (voir [FramePacer]). */
 private val CALM_ROUTES = setOf(
     Routes.WARNING, Routes.HOME, Routes.HUB_MUSIC, Routes.HUB_GUESS, Routes.HUB_DEVINE, Routes.HUB_LISTEN, Routes.HUB_CREATE, Routes.HUB_LITTLE,
-    Routes.LEARN, Routes.LEARN_LIST, Routes.ANIMAL_SOUNDS, Routes.VEHICLES, Routes.TROPHIES, Routes.ALBUM, Routes.WARDROBE, Routes.PARENTS, Routes.OPTIONS
+    Routes.LEARN, Routes.LEARN_LIST, Routes.CONCERT, Routes.ANIMAL_SOUNDS, Routes.VEHICLES, Routes.TROPHIES, Routes.ALBUM, Routes.WARDROBE, Routes.PARENTS, Routes.OPTIONS
 )
 
 @Composable
@@ -212,7 +216,23 @@ fun AppNavHost() {
         ) { e ->
             val inst = LearnInstrument.of(e.arguments?.getString("inst"))
             val song = learnSongs(inst).firstOrNull { it.id == e.arguments?.getString("song") } ?: learnSongs(inst).first()
-            LearnLessonScreen(inst, song, onBack = back, onOpenReward = openReward)
+            LearnLessonScreen(inst, song, onBack = back, onOpenReward = openReward, onStage = { openReward(Routes.concert(inst.key, song.id)) })
+        }
+        composable(Routes.CONCERT) {
+            com.goodbrainrot.app.ui.concert.ConcertListScreen(
+                onPlay = { i, s -> openActivity(Routes.concert(i.key, s)) }, onLearn = { i, s -> openActivity(Routes.learnLesson(i.key, s)) }, onBack = back
+            )
+        }
+        composable(
+            Routes.CONCERT_PLAY,
+            arguments = listOf(navArgument("inst") { type = NavType.StringType }, navArgument("song") { type = NavType.StringType })
+        ) { e ->
+            val inst = LearnInstrument.of(e.arguments?.getString("inst"))
+            val song = learnSongs(inst).firstOrNull { it.id == e.arguments?.getString("song") } ?: learnSongs(inst).first()
+            // (« un autre morceau » : les affiches, déjà ouvertes juste derrière ou non)
+            com.goodbrainrot.app.ui.concert.ConcertScreen(inst, song, onBack = back, onOtherSong = {
+                if (navAllowed() && !navController.popBackStack(Routes.CONCERT, inclusive = false)) navController.navigate(Routes.CONCERT) { popUpTo(Routes.CONCERT_PLAY) { inclusive = true } }
+            }, onOpenReward = openReward)
         }
 
         // Écoute
