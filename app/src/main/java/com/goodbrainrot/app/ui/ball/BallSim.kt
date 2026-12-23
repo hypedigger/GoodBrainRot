@@ -53,6 +53,7 @@ internal class BallSim(val town: BallTown, private val questMax: Int = 5, seed: 
         const val PACE_T = 105f
         const val CELL = 4f; const val GRID = 40
         const val STICK_T = 0.34f
+        private const val CLEAR = 1e9f
         fun speed(r: Float) = 0.75f + 3.7f * r.pow(0.80f)
     }
     val o = town.objects()
@@ -75,7 +76,7 @@ internal class BallSim(val town: BallTown, private val questMax: Int = 5, seed: 
     var beacon = false; private var beaconT = 0f
     var finalIndex = -1
     /** Objet à aller chercher quand l'enfant hésite (-1 : rien à montrer). */
-    var hint = -1; private var lastPick = 0f
+    var hint = -1; private var hintT = 0f; private var lastPick = 0f
     val found = LinkedHashMap<Int, Int>()
     var biggest = -1
     private val events = ArrayDeque<BallEvent>()
@@ -133,7 +134,7 @@ internal class BallSim(val town: BallTown, private val questMax: Int = 5, seed: 
         if (!beacon && finalIndex >= 0 && r >= need(finalIndex)) { beacon = true; beaconT = 0f; emit(BallEvent(BallEvent.BEACON, o.kind[finalIndex])); o.hop[finalIndex] = 1f }
         if (beacon && doneIn < 0f) { beaconT += dt; if (beaconT > 40f) doneIn = 0.2f }     // (la boule est énorme : la fête arrive quand même)
         if (doneIn >= 0f && !done) { doneIn -= dt; if (doneIn <= 0f) { done = true; emit(BallEvent(BallEvent.FINISH)) } }
-        if (time - lastPick > 4.5f && sp > 0.05f || time - lastPick > 9f) { if (hint < 0 || o.state[hint] != BallObjects.WORLD) hint = nearestWanted() } else hint = -1
+        if (time - lastPick > 4.5f && sp > 0.05f || time - lastPick > 9f) point(dt) else hint = -1
     }
 
     private fun edge() {
@@ -313,16 +314,72 @@ internal class BallSim(val town: BallTown, private val questMax: Int = 5, seed: 
         emit(BallEvent(BallEvent.QUEST, best, questN))
     }
 
-    /** Le meilleur objet à montrer : assez gros pour compter, le plus près possible. */
+    /** Ce que montre la main : on n'en change que s'il est ramassé, ou caché par un mur (et alors sans hésiter sans fin). */
+    private fun point(dt: Float) {
+        hintT -= dt
+        if (hint < 0 || o.state[hint] != BallObjects.WORLD) { hint = nearestWanted(); hintT = 2.5f; return }
+        findWalls(grip()); if (run(hint, 0.55f) == CLEAR) return
+        val n = nearestWanted(); if (n >= 0 && (hintT <= 0f || run(n, 0.97f) == CLEAR)) { hint = n; hintT = 2.5f }
+    }
+    /** Ce qui arrête la boule (maison, chapiteau, camion) : trop grand pour coller ou pour reculer. [g] : ce qu'elle sait ramasser (voir [grip]). */
+    private val walls = IntArray(o.n); private var nWalls = 0
+    private fun findWalls(g: Float) {
+        nWalls = 0
+        for (i in 0 until o.n) if (o.state[i] == BallObjects.WORLD) { val nd = need(i); if (nd > g && (BallKinds.ALL[o.kind[i]].boxy || o.lapR[i] > 0f || nd >= 1.6f * r)) walls[nWalls++] = i }
+    }
+    /**
+     * Distance que la boule peut rouler tout droit vers l'objet [t] avant un mur (voir [findWalls]) ; [CLEAR] : rien ne la
+     * gêne. Un tout-petit pousse vers ce que montre la main sans contourner : derrière une maison, il resterait contre le mur.
+     * [room] : largeur libre demandée, en rayons de boule ; toute la boule pour choisir un objet, moins pour garder celui
+     * qu'on montre déjà (sinon la main hésiterait sans fin entre deux objets).
+     */
+    private fun run(t: Int, room: Float): Float {
+        val dx = o.x[t] - x; val dz = o.z[t] - z; val d = sqrt(dx * dx + dz * dz)
+        val len = d - r - BallKinds.ALL[o.kind[t]].foot * o.scale[t]; if (len <= 0f) return CLEAR      // (on le touche déjà)
+        val ux = dx / d; val uz = dz / d; var best = CLEAR
+        for (w in 0 until nWalls) {
+            val i = walls[w]; if (i == t) continue
+            val k = BallKinds.ALL[o.kind[i]]; val s = o.scale[i]
+            val low = max(0f, r - k.h * s); val wide = room * sqrt(max(0f, r * r - low * low)); if (wide <= 0f) continue
+            val px = x - o.x[i]; val pz = z - o.z[i]; val far = k.reach * s + r
+            val near = (-(px * ux + pz * uz)).coerceIn(0f, len); val nx = px + ux * near; val nz = pz + uz * near
+            if (nx * nx + nz * nz > far * far) continue
+            if (!k.boxy) { best = min(best, disc(px, pz, ux, uz, len, k.foot * s + wide)); continue }
+            // dans le repère de la maison, son pied élargi de [wide] : deux rectangles, et un rond à chaque coin
+            val c = cos(o.yaw[i]); val e = sin(o.yaw[i]); val lx = px * c - pz * e; val lz = px * e + pz * c; val vx = ux * c - uz * e; val vz = ux * e + uz * c
+            val hx = k.hx * s * 0.93f; val hz = k.hz * s * 0.93f
+            best = min(best, min(rect(lx, lz, vx, vz, len, hx + wide, hz), rect(lx, lz, vx, vz, len, hx, hz + wide)))
+            for (j in 0..3) best = min(best, disc(lx - (if (j and 1 == 0) hx else -hx), lz - (if (j < 2) hz else -hz), vx, vz, len, wide))
+        }
+        return best
+    }
+    /** Où le trajet parti de (px, pz) vers (ux, uz), long de [len], entre dans le rectangle centré de demi-côtés [hx], [hz]. */
+    private fun rect(px: Float, pz: Float, ux: Float, uz: Float, len: Float, hx: Float, hz: Float): Float {
+        var a = 0f; var b = len
+        if (abs(ux) < 1e-6f) { if (abs(px) > hx) return CLEAR } else { val i = (-hx - px) / ux; val j = (hx - px) / ux; a = max(a, min(i, j)); b = min(b, max(i, j)) }
+        if (abs(uz) < 1e-6f) { if (abs(pz) > hz) return CLEAR } else { val i = (-hz - pz) / uz; val j = (hz - pz) / uz; a = max(a, min(i, j)); b = min(b, max(i, j)) }
+        return if (a < b) a else CLEAR
+    }
+    /** Pareil pour un rond de rayon [e] ; le bord ne compte que si l'on s'en approche. */
+    private fun disc(px: Float, pz: Float, ux: Float, uz: Float, len: Float, e: Float): Float {
+        val b = -(px * ux + pz * uz); val h = e * e - (px * px + pz * pz - b * b); if (b <= 0f || h <= 0f) return CLEAR
+        val a = max(0f, b - sqrt(h)); return if (a < len) a else CLEAR
+    }
+
+    /**
+     * Le meilleur objet à montrer : assez gros pour compter, le plus près possible parmi ceux qu'on atteint tout droit. Si des
+     * murs les cachent tous (une ruelle), celui vers lequel on roule le plus loin : il mène dehors.
+     */
     fun nearestWanted(): Int {
         if (beacon) return finalIndex
-        var best = -1; var bd = 1e9f; val g = grip()
+        var best = -1; var bd = 1e9f; var out = -1; var od = -1f; val g = grip(); findWalls(g)
         for (i in 0 until o.n) if (o.state[i] == BallObjects.WORLD) {
             val s = size(i); if (need(i) > g || s < 0.22f * r) continue
             val ex = o.x[i] - x; val ez = o.z[i] - z; val d = sqrt(ex * ex + ez * ez) / (0.4f + s / r) * (if (o.kind[i] == quest) 0.45f else 1f)
-            if (d < bd) { bd = d; best = i }
+            if (d >= bd) continue
+            val a = run(i, 0.97f); if (a == CLEAR) { bd = d; best = i } else if (a > od) { od = a; out = i }
         }
-        return best
+        return if (best >= 0) best else out
     }
 
     // ------------------------------------------------------------------ petits outils de rotation (quaternions x, y, z, w)
