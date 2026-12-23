@@ -193,8 +193,8 @@ void main() {
     // ménisque clair au bord, écume dans les remous
     float rim = smoothstep(0.0, 0.006, d) * (1.0 - smoothstep(0.006, 0.026, d)); c += vec3(0.20, 0.27, 0.28) * rim * (0.4 + 0.6 * S.r) * (1.0 - ice);
     float fo = D.a; if (fo > 0.01) {
-        float b = mix(texture(uN, a0 * 2.4).b, texture(uN, a1 * 2.4).b, w0); float k = smoothstep(0.62 - 0.62 * fo, 0.98 - 0.55 * fo, b + 0.22 * fo) * smoothstep(0.0, 0.25, fo);
-        c = mix(c, vec3(0.92, 0.98, 1.0) * (0.55 + 0.6 * S.r), k * 0.85 * (1.0 - ice));
+        float b = mix(texture(uN, a0 * 2.4).b, texture(uN, a1 * 2.4).b, w0); float k = smoothstep(0.62 - 0.34 * fo, 0.98 - 0.36 * fo, b + 0.08 * fo) * smoothstep(0.0, 0.25, fo);
+        c = mix(c, vec3(0.94, 0.99, 1.0) * (0.95 + 1.05 * S.r), k * 0.80 * (1.0 - ice));
     }
     // --- glace : pâle, fêlée, un peu creusée de bulles, givrée par-dessus
     if (ice > 0.0) {

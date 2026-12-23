@@ -416,7 +416,7 @@ internal class MatterSim(val nx: Int, val nz: Int) {
                 val q = 1f / max(w, 0.02f)
                 vx[i] = a * q; vz[i] = b * q
                 val v = vx[i] * vx[i] + vz[i] * vz[i]
-                foam[i] = min(1f, foam[i] * 0.955f + (if (v > 0.10f) (v - 0.10f) * 0.22f else 0f))
+                foam[i] = min(1f, foam[i] * 0.955f + (if (v > 0.16f) (v - 0.16f) * 0.18f else 0f))
             } else { vx[i] = 0f; vz[i] = 0f; foam[i] = 0f }
 
             // gel et dégel
