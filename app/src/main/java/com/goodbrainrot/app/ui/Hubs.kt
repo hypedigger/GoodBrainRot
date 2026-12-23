@@ -118,7 +118,21 @@ fun hubChildren(hubRoute: String): List<MenuEntry> = when (hubRoute) {
         MenuEntry(Routes.QUIZ_NUMBER, "🔢", R.string.album_numbers, iconRes = R.drawable.ic_numbers),
         MenuEntry(Routes.QUIZ_COLOR, "🎨", R.string.activity_color, iconRes = R.drawable.ic_palette),
         MenuEntry(Routes.QUIZ_SHAPE, "🔷", R.string.activity_shape, iconRes = R.drawable.ic_shape),
-        MenuEntry(Routes.QUIZ_COUNT, "🧮", R.string.activity_count, iconRes = R.drawable.ic_abacus)
+        MenuEntry(Routes.QUIZ_COUNT, "🧮", R.string.activity_count, iconRes = R.drawable.ic_abacus),
+        MenuEntry(Routes.HUB_LETTERS, "", R.string.hub_letters, iconRes = R.drawable.school_letters),
+        MenuEntry(Routes.HUB_MATHS, "", R.string.hub_maths, iconRes = R.drawable.school_maths)
+    )
+    Routes.HUB_LETTERS -> listOf(
+        MenuEntry(Routes.TRACE, "", R.string.activity_trace, iconRes = R.drawable.school_trace),
+        MenuEntry(Routes.FIRST_SOUND, "", R.string.activity_first_sound, iconRes = R.drawable.school_sound),
+        MenuEntry(Routes.FIRST_WORDS, "", R.string.activity_words, iconRes = R.drawable.school_words)
+    )
+    Routes.HUB_MATHS -> listOf(
+        MenuEntry(Routes.COUNT_FAR, "", R.string.activity_count_far, iconRes = R.drawable.school_count),
+        MenuEntry(Routes.COMPARE, "", R.string.activity_compare, iconRes = R.drawable.school_compare),
+        MenuEntry(Routes.SUMS, "", R.string.activity_sums, iconRes = R.drawable.school_sums),
+        MenuEntry(Routes.CLOCK, "", R.string.activity_clock, iconRes = R.drawable.school_clock),
+        MenuEntry(Routes.SHOP, "", R.string.activity_shop, iconRes = R.drawable.school_shop)
     )
     Routes.HUB_LISTEN -> listOf(
         MenuEntry(Routes.ANIMAL_SOUNDS, "🐮", R.string.activity_animal_sounds, iconRes = R.drawable.ic_cow),
@@ -151,6 +165,8 @@ fun hubChildren(hubRoute: String): List<MenuEntry> = when (hubRoute) {
 }
 
 fun hubTitleRes(hubRoute: String): Int = if (hubRoute == Routes.LEARN) R.string.activity_learn
+    else if (hubRoute == Routes.HUB_LETTERS) R.string.hub_letters
+    else if (hubRoute == Routes.HUB_MATHS) R.string.hub_maths
     else TOP_HUBS.firstOrNull { it.route == hubRoute }?.labelRes ?: R.string.app_name
 
 /** Sous-menu d'un hub : titre, flèche retour, grille des activités. */

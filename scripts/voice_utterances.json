@@ -63,10 +63,21 @@
   "lang": "en",
   "voice": "soft",
   "kind": "digit",
+  "text": "100",
+  "say": "One hundred.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "digit",
   "text": "11",
   "say": "Eleven.",
   "sources": [
-   "count"
+   "count",
+   "number"
   ]
  },
  {
@@ -76,7 +87,8 @@
   "text": "12",
   "say": "Twelve.",
   "sources": [
-   "count"
+   "count",
+   "number"
   ]
  },
  {
@@ -86,7 +98,8 @@
   "text": "13",
   "say": "Thirteen.",
   "sources": [
-   "count"
+   "count",
+   "number"
   ]
  },
  {
@@ -96,7 +109,8 @@
   "text": "14",
   "say": "Fourteen.",
   "sources": [
-   "count"
+   "count",
+   "number"
   ]
  },
  {
@@ -106,7 +120,8 @@
   "text": "15",
   "say": "Fifteen.",
   "sources": [
-   "count"
+   "count",
+   "number"
   ]
  },
  {
@@ -116,7 +131,8 @@
   "text": "16",
   "say": "Sixteen.",
   "sources": [
-   "count"
+   "count",
+   "number"
   ]
  },
  {
@@ -126,7 +142,8 @@
   "text": "17",
   "say": "Seventeen.",
   "sources": [
-   "count"
+   "count",
+   "number"
   ]
  },
  {
@@ -136,7 +153,8 @@
   "text": "18",
   "say": "Eighteen.",
   "sources": [
-   "count"
+   "count",
+   "number"
   ]
  },
  {
@@ -146,7 +164,8 @@
   "text": "19",
   "say": "Nineteen.",
   "sources": [
-   "count"
+   "count",
+   "number"
   ]
  },
  {
@@ -166,7 +185,8 @@
   "text": "20",
   "say": "Twenty.",
   "sources": [
-   "count"
+   "count",
+   "number"
   ]
  },
  {
@@ -176,7 +196,8 @@
   "text": "21",
   "say": "Twenty-one.",
   "sources": [
-   "count"
+   "count",
+   "number"
   ]
  },
  {
@@ -186,7 +207,8 @@
   "text": "22",
   "say": "Twenty-two.",
   "sources": [
-   "count"
+   "count",
+   "number"
   ]
  },
  {
@@ -196,7 +218,8 @@
   "text": "23",
   "say": "Twenty-three.",
   "sources": [
-   "count"
+   "count",
+   "number"
   ]
  },
  {
@@ -206,7 +229,8 @@
   "text": "24",
   "say": "Twenty-four.",
   "sources": [
-   "count"
+   "count",
+   "number"
   ]
  },
  {
@@ -216,7 +240,8 @@
   "text": "25",
   "say": "Twenty-five.",
   "sources": [
-   "count"
+   "count",
+   "number"
   ]
  },
  {
@@ -226,7 +251,8 @@
   "text": "26",
   "say": "Twenty-six.",
   "sources": [
-   "count"
+   "count",
+   "number"
   ]
  },
  {
@@ -236,7 +262,8 @@
   "text": "27",
   "say": "Twenty-seven.",
   "sources": [
-   "count"
+   "count",
+   "number"
   ]
  },
  {
@@ -246,7 +273,8 @@
   "text": "28",
   "say": "Twenty-eight.",
   "sources": [
-   "count"
+   "count",
+   "number"
   ]
  },
  {
@@ -256,7 +284,8 @@
   "text": "29",
   "say": "Twenty-nine.",
   "sources": [
-   "count"
+   "count",
+   "number"
   ]
  },
  {
@@ -276,7 +305,8 @@
   "text": "30",
   "say": "Thirty.",
   "sources": [
-   "count"
+   "count",
+   "number"
   ]
  },
  {
@@ -286,7 +316,8 @@
   "text": "31",
   "say": "Thirty-one.",
   "sources": [
-   "count"
+   "count",
+   "number"
   ]
  },
  {
@@ -296,7 +327,78 @@
   "text": "32",
   "say": "Thirty-two.",
   "sources": [
-   "count"
+   "count",
+   "number"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "33",
+  "say": "Thirty-three.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "34",
+  "say": "Thirty-four.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "35",
+  "say": "Thirty-five.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "36",
+  "say": "Thirty-six.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "37",
+  "say": "Thirty-seven.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "38",
+  "say": "Thirty-eight.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "39",
+  "say": "Thirty-nine.",
+  "sources": [
+   "number"
   ]
  },
  {
@@ -313,10 +415,210 @@
   "lang": "en",
   "voice": "soft",
   "kind": "digit",
+  "text": "40",
+  "say": "Forty.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "41",
+  "say": "Forty-one.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "42",
+  "say": "Forty-two.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "43",
+  "say": "Forty-three.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "44",
+  "say": "Forty-four.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "45",
+  "say": "Forty-five.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "46",
+  "say": "Forty-six.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "47",
+  "say": "Forty-seven.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "48",
+  "say": "Forty-eight.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "49",
+  "say": "Forty-nine.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "digit",
   "text": "5",
   "say": "Five.",
   "sources": [
    "digit"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "50",
+  "say": "Fifty.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "51",
+  "say": "Fifty-one.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "52",
+  "say": "Fifty-two.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "53",
+  "say": "Fifty-three.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "54",
+  "say": "Fifty-four.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "55",
+  "say": "Fifty-five.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "56",
+  "say": "Fifty-six.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "57",
+  "say": "Fifty-seven.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "58",
+  "say": "Fifty-eight.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "59",
+  "say": "Fifty-nine.",
+  "sources": [
+   "number"
   ]
  },
  {
@@ -333,10 +635,210 @@
   "lang": "en",
   "voice": "soft",
   "kind": "digit",
+  "text": "60",
+  "say": "Sixty.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "61",
+  "say": "Sixty-one.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "62",
+  "say": "Sixty-two.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "63",
+  "say": "Sixty-three.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "64",
+  "say": "Sixty-four.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "65",
+  "say": "Sixty-five.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "66",
+  "say": "Sixty-six.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "67",
+  "say": "Sixty-seven.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "68",
+  "say": "Sixty-eight.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "69",
+  "say": "Sixty-nine.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "digit",
   "text": "7",
   "say": "Seven.",
   "sources": [
    "digit"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "70",
+  "say": "Seventy.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "71",
+  "say": "Seventy-one.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "72",
+  "say": "Seventy-two.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "73",
+  "say": "Seventy-three.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "74",
+  "say": "Seventy-four.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "75",
+  "say": "Seventy-five.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "76",
+  "say": "Seventy-six.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "77",
+  "say": "Seventy-seven.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "78",
+  "say": "Seventy-eight.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "79",
+  "say": "Seventy-nine.",
+  "sources": [
+   "number"
   ]
  },
  {
@@ -353,10 +855,210 @@
   "lang": "en",
   "voice": "soft",
   "kind": "digit",
+  "text": "80",
+  "say": "Eighty.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "81",
+  "say": "Eighty-one.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "82",
+  "say": "Eighty-two.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "83",
+  "say": "Eighty-three.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "84",
+  "say": "Eighty-four.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "85",
+  "say": "Eighty-five.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "86",
+  "say": "Eighty-six.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "87",
+  "say": "Eighty-seven.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "88",
+  "say": "Eighty-eight.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "89",
+  "say": "Eighty-nine.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "digit",
   "text": "9",
   "say": "Nine.",
   "sources": [
    "digit"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "90",
+  "say": "Ninety.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "91",
+  "say": "Ninety-one.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "92",
+  "say": "Ninety-two.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "93",
+  "say": "Ninety-three.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "94",
+  "say": "Ninety-four.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "95",
+  "say": "Ninety-five.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "96",
+  "say": "Ninety-six.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "97",
+  "say": "Ninety-seven.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "98",
+  "say": "Ninety-eight.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "99",
+  "say": "Ninety-nine.",
+  "sources": [
+   "number"
   ]
  },
  {
@@ -6793,10 +7495,50 @@
   "lang": "en",
   "voice": "soft",
   "kind": "prompt",
+  "text": "How many altogether?",
+  "say": "How many altogether?",
+  "sources": [
+   "maths_how_many_together"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "How many apples?",
   "say": "How many apples?",
   "sources": [
    "count_how_many_apples"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "How many are left?",
+  "say": "How many are left?",
+  "sources": [
+   "maths_how_many_left"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "How many are missing?",
+  "say": "How many are missing?",
+  "sources": [
+   "maths_how_many_missing"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "How many are there?",
+  "say": "How many are there?",
+  "sources": [
+   "maths_how_many"
   ]
  },
  {
@@ -7023,6 +7765,26 @@
   "lang": "en",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Pay for both together",
+  "say": "Pay for both together.",
+  "sources": [
+   "maths_pay_both"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Pay the exact price",
+  "say": "Pay the exact price.",
+  "sources": [
+   "maths_pay"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Pop the balloons!",
   "say": "Pop the balloons!",
   "sources": [
@@ -7067,6 +7829,26 @@
   "say": "Tap the shining friend!",
   "sources": [
    "jelly_tap_power"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "That is not enough yet",
+  "say": "That is not enough yet.",
+  "sources": [
+   "maths_not_enough"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "That is too much",
+  "say": "That is too much.",
+  "sources": [
+   "maths_too_much"
   ]
  },
  {
@@ -7253,6 +8035,46 @@
   "lang": "en",
   "voice": "soft",
   "kind": "prompt",
+  "text": "What time is it?",
+  "say": "What time is it?",
+  "sources": [
+   "maths_what_time"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Where are there fewer?",
+  "say": "Where are there fewer?",
+  "sources": [
+   "maths_where_less"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Where are there more?",
+  "say": "Where are there more?",
+  "sources": [
+   "maths_where_more"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Which sign goes in the middle?",
+  "say": "Which sign goes in the middle?",
+  "sources": [
+   "maths_which_sign"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Who sleeps where?",
   "say": "Who sleeps where?",
   "sources": [
@@ -7277,6 +8099,486 @@
   "say": "Your music makes me dance!",
   "sources": [
    "mascot_say_dance1"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "eight o’clock",
+  "say": "Eight o’clock.",
+  "sources": [
+   "maths_times:28"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "eleven o’clock",
+  "say": "Eleven o’clock.",
+  "sources": [
+   "maths_times:40"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "five o’clock",
+  "say": "Five o’clock.",
+  "sources": [
+   "maths_times:16"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "four o’clock",
+  "say": "Four o’clock.",
+  "sources": [
+   "maths_times:12"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "half past eight",
+  "say": "Half past eight.",
+  "sources": [
+   "maths_times:30"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "half past eleven",
+  "say": "Half past eleven.",
+  "sources": [
+   "maths_times:42"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "half past five",
+  "say": "Half past five.",
+  "sources": [
+   "maths_times:18"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "half past four",
+  "say": "Half past four.",
+  "sources": [
+   "maths_times:14"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "half past nine",
+  "say": "Half past nine.",
+  "sources": [
+   "maths_times:34"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "half past one",
+  "say": "Half past one.",
+  "sources": [
+   "maths_times:2"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "half past seven",
+  "say": "Half past seven.",
+  "sources": [
+   "maths_times:26"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "half past six",
+  "say": "Half past six.",
+  "sources": [
+   "maths_times:22"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "half past ten",
+  "say": "Half past ten.",
+  "sources": [
+   "maths_times:38"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "half past three",
+  "say": "Half past three.",
+  "sources": [
+   "maths_times:10"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "half past twelve",
+  "say": "Half past twelve.",
+  "sources": [
+   "maths_times:46"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "half past two",
+  "say": "Half past two.",
+  "sources": [
+   "maths_times:6"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "nine o’clock",
+  "say": "Nine o’clock.",
+  "sources": [
+   "maths_times:32"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "one o’clock",
+  "say": "One o’clock.",
+  "sources": [
+   "maths_times:0"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "quarter past eight",
+  "say": "Quarter past eight.",
+  "sources": [
+   "maths_times:29"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "quarter past eleven",
+  "say": "Quarter past eleven.",
+  "sources": [
+   "maths_times:41"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "quarter past five",
+  "say": "Quarter past five.",
+  "sources": [
+   "maths_times:17"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "quarter past four",
+  "say": "Quarter past four.",
+  "sources": [
+   "maths_times:13"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "quarter past nine",
+  "say": "Quarter past nine.",
+  "sources": [
+   "maths_times:33"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "quarter past one",
+  "say": "Quarter past one.",
+  "sources": [
+   "maths_times:1"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "quarter past seven",
+  "say": "Quarter past seven.",
+  "sources": [
+   "maths_times:25"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "quarter past six",
+  "say": "Quarter past six.",
+  "sources": [
+   "maths_times:21"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "quarter past ten",
+  "say": "Quarter past ten.",
+  "sources": [
+   "maths_times:37"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "quarter past three",
+  "say": "Quarter past three.",
+  "sources": [
+   "maths_times:9"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "quarter past twelve",
+  "say": "Quarter past twelve.",
+  "sources": [
+   "maths_times:45"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "quarter past two",
+  "say": "Quarter past two.",
+  "sources": [
+   "maths_times:5"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "quarter to eight",
+  "say": "Quarter to eight.",
+  "sources": [
+   "maths_times:27"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "quarter to eleven",
+  "say": "Quarter to eleven.",
+  "sources": [
+   "maths_times:39"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "quarter to five",
+  "say": "Quarter to five.",
+  "sources": [
+   "maths_times:15"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "quarter to four",
+  "say": "Quarter to four.",
+  "sources": [
+   "maths_times:11"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "quarter to nine",
+  "say": "Quarter to nine.",
+  "sources": [
+   "maths_times:31"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "quarter to one",
+  "say": "Quarter to one.",
+  "sources": [
+   "maths_times:47"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "quarter to seven",
+  "say": "Quarter to seven.",
+  "sources": [
+   "maths_times:23"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "quarter to six",
+  "say": "Quarter to six.",
+  "sources": [
+   "maths_times:19"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "quarter to ten",
+  "say": "Quarter to ten.",
+  "sources": [
+   "maths_times:35"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "quarter to three",
+  "say": "Quarter to three.",
+  "sources": [
+   "maths_times:7"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "quarter to twelve",
+  "say": "Quarter to twelve.",
+  "sources": [
+   "maths_times:43"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "quarter to two",
+  "say": "Quarter to two.",
+  "sources": [
+   "maths_times:3"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "seven o’clock",
+  "say": "Seven o’clock.",
+  "sources": [
+   "maths_times:24"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "six o’clock",
+  "say": "Six o’clock.",
+  "sources": [
+   "maths_times:20"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "ten o’clock",
+  "say": "Ten o’clock.",
+  "sources": [
+   "maths_times:36"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "three o’clock",
+  "say": "Three o’clock.",
+  "sources": [
+   "maths_times:8"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "twelve o’clock",
+  "say": "Twelve o’clock.",
+  "sources": [
+   "maths_times:44"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "two o’clock",
+  "say": "Two o’clock.",
+  "sources": [
+   "maths_times:4"
   ]
  },
  {
@@ -7343,10 +8645,21 @@
   "lang": "es",
   "voice": "soft",
   "kind": "digit",
+  "text": "100",
+  "say": "Cien.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "digit",
   "text": "11",
   "say": "Once.",
   "sources": [
-   "count"
+   "count",
+   "number"
   ]
  },
  {
@@ -7356,7 +8669,8 @@
   "text": "12",
   "say": "Doce.",
   "sources": [
-   "count"
+   "count",
+   "number"
   ]
  },
  {
@@ -7366,7 +8680,8 @@
   "text": "13",
   "say": "Trece.",
   "sources": [
-   "count"
+   "count",
+   "number"
   ]
  },
  {
@@ -7376,7 +8691,8 @@
   "text": "14",
   "say": "Catorce.",
   "sources": [
-   "count"
+   "count",
+   "number"
   ]
  },
  {
@@ -7386,7 +8702,8 @@
   "text": "15",
   "say": "Quince.",
   "sources": [
-   "count"
+   "count",
+   "number"
   ]
  },
  {
@@ -7396,7 +8713,8 @@
   "text": "16",
   "say": "Dieciséis.",
   "sources": [
-   "count"
+   "count",
+   "number"
   ]
  },
  {
@@ -7406,7 +8724,8 @@
   "text": "17",
   "say": "Diecisiete.",
   "sources": [
-   "count"
+   "count",
+   "number"
   ]
  },
  {
@@ -7416,7 +8735,8 @@
   "text": "18",
   "say": "Dieciocho.",
   "sources": [
-   "count"
+   "count",
+   "number"
   ]
  },
  {
@@ -7426,7 +8746,8 @@
   "text": "19",
   "say": "Diecinueve.",
   "sources": [
-   "count"
+   "count",
+   "number"
   ]
  },
  {
@@ -7446,7 +8767,8 @@
   "text": "20",
   "say": "Veinte.",
   "sources": [
-   "count"
+   "count",
+   "number"
   ]
  },
  {
@@ -7456,7 +8778,8 @@
   "text": "21",
   "say": "Veintiuno.",
   "sources": [
-   "count"
+   "count",
+   "number"
   ]
  },
  {
@@ -7466,7 +8789,8 @@
   "text": "22",
   "say": "Veintidós.",
   "sources": [
-   "count"
+   "count",
+   "number"
   ]
  },
  {
@@ -7476,7 +8800,8 @@
   "text": "23",
   "say": "Veintitrés.",
   "sources": [
-   "count"
+   "count",
+   "number"
   ]
  },
  {
@@ -7486,7 +8811,8 @@
   "text": "24",
   "say": "Veinticuatro.",
   "sources": [
-   "count"
+   "count",
+   "number"
   ]
  },
  {
@@ -7496,7 +8822,8 @@
   "text": "25",
   "say": "Veinticinco.",
   "sources": [
-   "count"
+   "count",
+   "number"
   ]
  },
  {
@@ -7506,7 +8833,8 @@
   "text": "26",
   "say": "Veintiséis.",
   "sources": [
-   "count"
+   "count",
+   "number"
   ]
  },
  {
@@ -7516,7 +8844,8 @@
   "text": "27",
   "say": "Veintisiete.",
   "sources": [
-   "count"
+   "count",
+   "number"
   ]
  },
  {
@@ -7526,7 +8855,8 @@
   "text": "28",
   "say": "Veintiocho.",
   "sources": [
-   "count"
+   "count",
+   "number"
   ]
  },
  {
@@ -7536,7 +8866,8 @@
   "text": "29",
   "say": "Veintinueve.",
   "sources": [
-   "count"
+   "count",
+   "number"
   ]
  },
  {
@@ -7556,7 +8887,8 @@
   "text": "30",
   "say": "Treinta.",
   "sources": [
-   "count"
+   "count",
+   "number"
   ]
  },
  {
@@ -7566,7 +8898,8 @@
   "text": "31",
   "say": "Treinta y uno.",
   "sources": [
-   "count"
+   "count",
+   "number"
   ]
  },
  {
@@ -7576,7 +8909,78 @@
   "text": "32",
   "say": "Treinta y dos.",
   "sources": [
-   "count"
+   "count",
+   "number"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "33",
+  "say": "Treinta y tres.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "34",
+  "say": "Treinta y cuatro.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "35",
+  "say": "Treinta y cinco.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "36",
+  "say": "Treinta y seis.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "37",
+  "say": "Treinta y siete.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "38",
+  "say": "Treinta y ocho.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "39",
+  "say": "Treinta y nueve.",
+  "sources": [
+   "number"
   ]
  },
  {
@@ -7593,10 +8997,210 @@
   "lang": "es",
   "voice": "soft",
   "kind": "digit",
+  "text": "40",
+  "say": "Cuarenta.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "41",
+  "say": "Cuarenta y uno.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "42",
+  "say": "Cuarenta y dos.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "43",
+  "say": "Cuarenta y tres.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "44",
+  "say": "Cuarenta y cuatro.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "45",
+  "say": "Cuarenta y cinco.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "46",
+  "say": "Cuarenta y seis.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "47",
+  "say": "Cuarenta y siete.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "48",
+  "say": "Cuarenta y ocho.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "49",
+  "say": "Cuarenta y nueve.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "digit",
   "text": "5",
   "say": "Cinco.",
   "sources": [
    "digit"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "50",
+  "say": "Cincuenta.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "51",
+  "say": "Cincuenta y uno.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "52",
+  "say": "Cincuenta y dos.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "53",
+  "say": "Cincuenta y tres.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "54",
+  "say": "Cincuenta y cuatro.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "55",
+  "say": "Cincuenta y cinco.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "56",
+  "say": "Cincuenta y seis.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "57",
+  "say": "Cincuenta y siete.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "58",
+  "say": "Cincuenta y ocho.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "59",
+  "say": "Cincuenta y nueve.",
+  "sources": [
+   "number"
   ]
  },
  {
@@ -7613,10 +9217,210 @@
   "lang": "es",
   "voice": "soft",
   "kind": "digit",
+  "text": "60",
+  "say": "Sesenta.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "61",
+  "say": "Sesenta y uno.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "62",
+  "say": "Sesenta y dos.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "63",
+  "say": "Sesenta y tres.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "64",
+  "say": "Sesenta y cuatro.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "65",
+  "say": "Sesenta y cinco.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "66",
+  "say": "Sesenta y seis.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "67",
+  "say": "Sesenta y siete.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "68",
+  "say": "Sesenta y ocho.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "69",
+  "say": "Sesenta y nueve.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "digit",
   "text": "7",
   "say": "Siete.",
   "sources": [
    "digit"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "70",
+  "say": "Setenta.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "71",
+  "say": "Setenta y uno.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "72",
+  "say": "Setenta y dos.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "73",
+  "say": "Setenta y tres.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "74",
+  "say": "Setenta y cuatro.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "75",
+  "say": "Setenta y cinco.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "76",
+  "say": "Setenta y seis.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "77",
+  "say": "Setenta y siete.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "78",
+  "say": "Setenta y ocho.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "79",
+  "say": "Setenta y nueve.",
+  "sources": [
+   "number"
   ]
  },
  {
@@ -7633,10 +9437,210 @@
   "lang": "es",
   "voice": "soft",
   "kind": "digit",
+  "text": "80",
+  "say": "Ochenta.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "81",
+  "say": "Ochenta y uno.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "82",
+  "say": "Ochenta y dos.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "83",
+  "say": "Ochenta y tres.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "84",
+  "say": "Ochenta y cuatro.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "85",
+  "say": "Ochenta y cinco.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "86",
+  "say": "Ochenta y seis.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "87",
+  "say": "Ochenta y siete.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "88",
+  "say": "Ochenta y ocho.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "89",
+  "say": "Ochenta y nueve.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "digit",
   "text": "9",
   "say": "Nueve.",
   "sources": [
    "digit"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "90",
+  "say": "Noventa.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "91",
+  "say": "Noventa y uno.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "92",
+  "say": "Noventa y dos.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "93",
+  "say": "Noventa y tres.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "94",
+  "say": "Noventa y cuatro.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "95",
+  "say": "Noventa y cinco.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "96",
+  "say": "Noventa y seis.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "97",
+  "say": "Noventa y siete.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "98",
+  "say": "Noventa y ocho.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "99",
+  "say": "Noventa y nueve.",
+  "sources": [
+   "number"
   ]
  },
  {
@@ -13942,6 +15946,16 @@
   "lang": "es",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Es demasiado",
+  "say": "Es demasiado.",
+  "sources": [
+   "maths_too_much"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "La mamá del cabrito",
   "say": "La mamá del cabrito.",
   "sources": [
@@ -14056,6 +16070,516 @@
   "say": "La mamá del ternero.",
   "sources": [
    "find_mama_named:baby_cow"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Paga el precio justo",
+  "say": "Paga el precio justo.",
+  "sources": [
+   "maths_pay"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Paga los dos juntos",
+  "say": "Paga los dos juntos.",
+  "sources": [
+   "maths_pay_both"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Todavía no es suficiente",
+  "say": "Todavía no es suficiente.",
+  "sources": [
+   "maths_not_enough"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "la una",
+  "say": "La una.",
+  "sources": [
+   "maths_times:0"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "la una menos cuarto",
+  "say": "La una menos cuarto.",
+  "sources": [
+   "maths_times:47"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "la una y cuarto",
+  "say": "La una y cuarto.",
+  "sources": [
+   "maths_times:1"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "la una y media",
+  "say": "La una y media.",
+  "sources": [
+   "maths_times:2"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "las cinco",
+  "say": "Las cinco.",
+  "sources": [
+   "maths_times:16"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "las cinco menos cuarto",
+  "say": "Las cinco menos cuarto.",
+  "sources": [
+   "maths_times:15"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "las cinco y cuarto",
+  "say": "Las cinco y cuarto.",
+  "sources": [
+   "maths_times:17"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "las cinco y media",
+  "say": "Las cinco y media.",
+  "sources": [
+   "maths_times:18"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "las cuatro",
+  "say": "Las cuatro.",
+  "sources": [
+   "maths_times:12"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "las cuatro menos cuarto",
+  "say": "Las cuatro menos cuarto.",
+  "sources": [
+   "maths_times:11"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "las cuatro y cuarto",
+  "say": "Las cuatro y cuarto.",
+  "sources": [
+   "maths_times:13"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "las cuatro y media",
+  "say": "Las cuatro y media.",
+  "sources": [
+   "maths_times:14"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "las diez",
+  "say": "Las diez.",
+  "sources": [
+   "maths_times:36"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "las diez menos cuarto",
+  "say": "Las diez menos cuarto.",
+  "sources": [
+   "maths_times:35"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "las diez y cuarto",
+  "say": "Las diez y cuarto.",
+  "sources": [
+   "maths_times:37"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "las diez y media",
+  "say": "Las diez y media.",
+  "sources": [
+   "maths_times:38"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "las doce",
+  "say": "Las doce.",
+  "sources": [
+   "maths_times:44"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "las doce menos cuarto",
+  "say": "Las doce menos cuarto.",
+  "sources": [
+   "maths_times:43"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "las doce y cuarto",
+  "say": "Las doce y cuarto.",
+  "sources": [
+   "maths_times:45"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "las doce y media",
+  "say": "Las doce y media.",
+  "sources": [
+   "maths_times:46"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "las dos",
+  "say": "Las dos.",
+  "sources": [
+   "maths_times:4"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "las dos menos cuarto",
+  "say": "Las dos menos cuarto.",
+  "sources": [
+   "maths_times:3"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "las dos y cuarto",
+  "say": "Las dos y cuarto.",
+  "sources": [
+   "maths_times:5"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "las dos y media",
+  "say": "Las dos y media.",
+  "sources": [
+   "maths_times:6"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "las nueve",
+  "say": "Las nueve.",
+  "sources": [
+   "maths_times:32"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "las nueve menos cuarto",
+  "say": "Las nueve menos cuarto.",
+  "sources": [
+   "maths_times:31"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "las nueve y cuarto",
+  "say": "Las nueve y cuarto.",
+  "sources": [
+   "maths_times:33"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "las nueve y media",
+  "say": "Las nueve y media.",
+  "sources": [
+   "maths_times:34"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "las ocho",
+  "say": "Las ocho.",
+  "sources": [
+   "maths_times:28"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "las ocho menos cuarto",
+  "say": "Las ocho menos cuarto.",
+  "sources": [
+   "maths_times:27"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "las ocho y cuarto",
+  "say": "Las ocho y cuarto.",
+  "sources": [
+   "maths_times:29"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "las ocho y media",
+  "say": "Las ocho y media.",
+  "sources": [
+   "maths_times:30"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "las once",
+  "say": "Las once.",
+  "sources": [
+   "maths_times:40"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "las once menos cuarto",
+  "say": "Las once menos cuarto.",
+  "sources": [
+   "maths_times:39"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "las once y cuarto",
+  "say": "Las once y cuarto.",
+  "sources": [
+   "maths_times:41"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "las once y media",
+  "say": "Las once y media.",
+  "sources": [
+   "maths_times:42"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "las seis",
+  "say": "Las seis.",
+  "sources": [
+   "maths_times:20"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "las seis menos cuarto",
+  "say": "Las seis menos cuarto.",
+  "sources": [
+   "maths_times:19"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "las seis y cuarto",
+  "say": "Las seis y cuarto.",
+  "sources": [
+   "maths_times:21"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "las seis y media",
+  "say": "Las seis y media.",
+  "sources": [
+   "maths_times:22"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "las siete",
+  "say": "Las siete.",
+  "sources": [
+   "maths_times:24"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "las siete menos cuarto",
+  "say": "Las siete menos cuarto.",
+  "sources": [
+   "maths_times:23"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "las siete y cuarto",
+  "say": "Las siete y cuarto.",
+  "sources": [
+   "maths_times:25"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "las siete y media",
+  "say": "Las siete y media.",
+  "sources": [
+   "maths_times:26"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "las tres",
+  "say": "Las tres.",
+  "sources": [
+   "maths_times:8"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "las tres menos cuarto",
+  "say": "Las tres menos cuarto.",
+  "sources": [
+   "maths_times:7"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "las tres y cuarto",
+  "say": "Las tres y cuarto.",
+  "sources": [
+   "maths_times:9"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "las tres y media",
+  "say": "Las tres y media.",
+  "sources": [
+   "maths_times:10"
   ]
  },
  {
@@ -14532,10 +17056,40 @@
   "lang": "es",
   "voice": "soft",
   "kind": "prompt",
+  "text": "¿Cuántos en total?",
+  "say": "¿Cuántos en total?",
+  "sources": [
+   "maths_how_many_together"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "¿Cuántos faltan?",
+  "say": "¿Cuántos faltan?",
+  "sources": [
+   "maths_how_many_missing"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "¿Cuántos gatos?",
   "say": "¿Cuántos gatos?",
   "sources": [
    "count_how_many_cats"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "¿Cuántos hay?",
+  "say": "¿Cuántos hay?",
+  "sources": [
+   "maths_how_many"
   ]
  },
  {
@@ -14562,10 +17116,60 @@
   "lang": "es",
   "voice": "soft",
   "kind": "prompt",
+  "text": "¿Cuántos quedan?",
+  "say": "¿Cuántos quedan?",
+  "sources": [
+   "maths_how_many_left"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "¿Dónde hay menos?",
+  "say": "¿Dónde hay menos?",
+  "sources": [
+   "maths_where_less"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "¿Dónde hay más?",
+  "say": "¿Dónde hay más?",
+  "sources": [
+   "maths_where_more"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "¿Quién duerme dónde?",
   "say": "¿Quién duerme dónde?",
   "sources": [
    "little_say_cushions"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "¿Qué hora es?",
+  "say": "¿Qué hora es?",
+  "sources": [
+   "maths_what_time"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "¿Qué signo va en medio?",
+  "say": "¿Qué signo va en medio?",
+  "sources": [
+   "maths_which_sign"
   ]
  },
  {
@@ -14642,10 +17246,21 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "digit",
+  "text": "100",
+  "say": "Cent.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "digit",
   "text": "11",
   "say": "Onze.",
   "sources": [
-   "count"
+   "count",
+   "number"
   ]
  },
  {
@@ -14655,7 +17270,8 @@
   "text": "12",
   "say": "Douze.",
   "sources": [
-   "count"
+   "count",
+   "number"
   ]
  },
  {
@@ -14665,7 +17281,8 @@
   "text": "13",
   "say": "Treize.",
   "sources": [
-   "count"
+   "count",
+   "number"
   ]
  },
  {
@@ -14675,7 +17292,8 @@
   "text": "14",
   "say": "Quatorze.",
   "sources": [
-   "count"
+   "count",
+   "number"
   ]
  },
  {
@@ -14685,7 +17303,8 @@
   "text": "15",
   "say": "Quinze.",
   "sources": [
-   "count"
+   "count",
+   "number"
   ]
  },
  {
@@ -14695,7 +17314,8 @@
   "text": "16",
   "say": "Seize.",
   "sources": [
-   "count"
+   "count",
+   "number"
   ]
  },
  {
@@ -14705,7 +17325,8 @@
   "text": "17",
   "say": "Dix-sept.",
   "sources": [
-   "count"
+   "count",
+   "number"
   ]
  },
  {
@@ -14715,7 +17336,8 @@
   "text": "18",
   "say": "Dix-huit.",
   "sources": [
-   "count"
+   "count",
+   "number"
   ]
  },
  {
@@ -14725,7 +17347,8 @@
   "text": "19",
   "say": "Dix-neuf.",
   "sources": [
-   "count"
+   "count",
+   "number"
   ]
  },
  {
@@ -14745,7 +17368,8 @@
   "text": "20",
   "say": "Vingt.",
   "sources": [
-   "count"
+   "count",
+   "number"
   ]
  },
  {
@@ -14755,7 +17379,8 @@
   "text": "21",
   "say": "Vingt et un.",
   "sources": [
-   "count"
+   "count",
+   "number"
   ]
  },
  {
@@ -14765,7 +17390,8 @@
   "text": "22",
   "say": "Vingt-deux.",
   "sources": [
-   "count"
+   "count",
+   "number"
   ]
  },
  {
@@ -14775,7 +17401,8 @@
   "text": "23",
   "say": "Vingt-trois.",
   "sources": [
-   "count"
+   "count",
+   "number"
   ]
  },
  {
@@ -14785,7 +17412,8 @@
   "text": "24",
   "say": "Vingt-quatre.",
   "sources": [
-   "count"
+   "count",
+   "number"
   ]
  },
  {
@@ -14795,7 +17423,8 @@
   "text": "25",
   "say": "Vingt-cinq.",
   "sources": [
-   "count"
+   "count",
+   "number"
   ]
  },
  {
@@ -14805,7 +17434,8 @@
   "text": "26",
   "say": "Vingt-six.",
   "sources": [
-   "count"
+   "count",
+   "number"
   ]
  },
  {
@@ -14815,7 +17445,8 @@
   "text": "27",
   "say": "Vingt-sept.",
   "sources": [
-   "count"
+   "count",
+   "number"
   ]
  },
  {
@@ -14825,7 +17456,8 @@
   "text": "28",
   "say": "Vingt-huit.",
   "sources": [
-   "count"
+   "count",
+   "number"
   ]
  },
  {
@@ -14835,7 +17467,8 @@
   "text": "29",
   "say": "Vingt-neuf.",
   "sources": [
-   "count"
+   "count",
+   "number"
   ]
  },
  {
@@ -14855,7 +17488,8 @@
   "text": "30",
   "say": "Trente.",
   "sources": [
-   "count"
+   "count",
+   "number"
   ]
  },
  {
@@ -14865,7 +17499,8 @@
   "text": "31",
   "say": "Trente et un.",
   "sources": [
-   "count"
+   "count",
+   "number"
   ]
  },
  {
@@ -14875,7 +17510,78 @@
   "text": "32",
   "say": "Trente-deux.",
   "sources": [
-   "count"
+   "count",
+   "number"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "33",
+  "say": "Trente-trois.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "34",
+  "say": "Trente-quatre.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "35",
+  "say": "Trente-cinq.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "36",
+  "say": "Trente-six.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "37",
+  "say": "Trente-sept.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "38",
+  "say": "Trente-huit.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "39",
+  "say": "Trente-neuf.",
+  "sources": [
+   "number"
   ]
  },
  {
@@ -14892,10 +17598,210 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "digit",
+  "text": "40",
+  "say": "Quarante.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "41",
+  "say": "Quarante et un.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "42",
+  "say": "Quarante-deux.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "43",
+  "say": "Quarante-trois.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "44",
+  "say": "Quarante-quatre.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "45",
+  "say": "Quarante-cinq.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "46",
+  "say": "Quarante-six.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "47",
+  "say": "Quarante-sept.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "48",
+  "say": "Quarante-huit.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "49",
+  "say": "Quarante-neuf.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "digit",
   "text": "5",
   "say": "Cinq.",
   "sources": [
    "digit"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "50",
+  "say": "Cinquante.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "51",
+  "say": "Cinquante et un.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "52",
+  "say": "Cinquante-deux.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "53",
+  "say": "Cinquante-trois.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "54",
+  "say": "Cinquante-quatre.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "55",
+  "say": "Cinquante-cinq.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "56",
+  "say": "Cinquante-six.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "57",
+  "say": "Cinquante-sept.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "58",
+  "say": "Cinquante-huit.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "59",
+  "say": "Cinquante-neuf.",
+  "sources": [
+   "number"
   ]
  },
  {
@@ -14912,10 +17818,210 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "digit",
+  "text": "60",
+  "say": "Soixante.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "61",
+  "say": "Soixante et un.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "62",
+  "say": "Soixante-deux.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "63",
+  "say": "Soixante-trois.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "64",
+  "say": "Soixante-quatre.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "65",
+  "say": "Soixante-cinq.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "66",
+  "say": "Soixante-six.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "67",
+  "say": "Soixante-sept.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "68",
+  "say": "Soixante-huit.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "69",
+  "say": "Soixante-neuf.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "digit",
   "text": "7",
   "say": "Sept.",
   "sources": [
    "digit"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "70",
+  "say": "Soixante-dix.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "71",
+  "say": "Soixante et onze.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "72",
+  "say": "Soixante-douze.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "73",
+  "say": "Soixante-treize.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "74",
+  "say": "Soixante-quatorze.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "75",
+  "say": "Soixante-quinze.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "76",
+  "say": "Soixante-seize.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "77",
+  "say": "Soixante-dix-sept.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "78",
+  "say": "Soixante-dix-huit.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "79",
+  "say": "Soixante-dix-neuf.",
+  "sources": [
+   "number"
   ]
  },
  {
@@ -14932,10 +18038,210 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "digit",
+  "text": "80",
+  "say": "Quatre-vingts.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "81",
+  "say": "Quatre-vingt-un.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "82",
+  "say": "Quatre-vingt-deux.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "83",
+  "say": "Quatre-vingt-trois.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "84",
+  "say": "Quatre-vingt-quatre.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "85",
+  "say": "Quatre-vingt-cinq.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "86",
+  "say": "Quatre-vingt-six.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "87",
+  "say": "Quatre-vingt-sept.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "88",
+  "say": "Quatre-vingt-huit.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "89",
+  "say": "Quatre-vingt-neuf.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "digit",
   "text": "9",
   "say": "Neuf.",
   "sources": [
    "digit"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "90",
+  "say": "Quatre-vingt-dix.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "91",
+  "say": "Quatre-vingt-onze.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "92",
+  "say": "Quatre-vingt-douze.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "93",
+  "say": "Quatre-vingt-treize.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "94",
+  "say": "Quatre-vingt-quatorze.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "95",
+  "say": "Quatre-vingt-quinze.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "96",
+  "say": "Quatre-vingt-seize.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "97",
+  "say": "Quatre-vingt-dix-sept.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "98",
+  "say": "Quatre-vingt-dix-huit.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "99",
+  "say": "Quatre-vingt-dix-neuf.",
+  "sources": [
+   "number"
   ]
  },
  {
@@ -21352,6 +24658,46 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Combien en manque-t-il ?",
+  "say": "Combien en manque-t-il ?",
+  "sources": [
+   "maths_how_many_missing"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Combien en reste-t-il ?",
+  "say": "Combien en reste-t-il ?",
+  "sources": [
+   "maths_how_many_left"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Combien en tout ?",
+  "say": "Combien en tout ?",
+  "sources": [
+   "maths_how_many_together"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Combien y en a-t-il ?",
+  "say": "Combien y en a-t-il ?",
+  "sources": [
+   "maths_how_many"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Compte les bus",
   "say": "Compte les bus.",
   "sources": [
@@ -21462,6 +24808,16 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "prompt",
+  "text": "C’est trop",
+  "say": "C’est trop.",
+  "sources": [
+   "maths_too_much"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Deux étoiles, c'est super !",
   "say": "Deux étoiles, c'est super !",
   "sources": [
@@ -21516,6 +24872,16 @@
   "say": "Hi hi, ça chatouille !",
   "sources": [
    "mascot_say_touch1"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Il n’y a pas encore assez",
+  "say": "Il n’y a pas encore assez.",
+  "sources": [
+   "maths_not_enough"
   ]
  },
  {
@@ -21582,6 +24948,46 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Où y en a-t-il le moins ?",
+  "say": "Où y en a-t-il le moins ?",
+  "sources": [
+   "maths_where_less"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Où y en a-t-il le plus ?",
+  "say": "Où y en a-t-il le plus ?",
+  "sources": [
+   "maths_where_more"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Paie le juste prix",
+  "say": "Paie le juste prix.",
+  "sources": [
+   "maths_pay"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Paie les deux ensemble",
+  "say": "Paie les deux ensemble.",
+  "sources": [
+   "maths_pay_both"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Psst ! On joue ?",
   "say": "Psst ! On joue ?",
   "sources": [
@@ -21592,10 +24998,30 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Quel signe va au milieu ?",
+  "say": "Quel signe va au milieu ?",
+  "sources": [
+   "maths_which_sign"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Quelle belle musique !",
   "say": "Quelle belle musique !",
   "sources": [
    "mascot_say_song1"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Quelle heure est-il ?",
+  "say": "Quelle heure est-il ?",
+  "sources": [
+   "maths_what_time"
   ]
  },
  {
@@ -21852,6 +25278,486 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "prompt",
+  "text": "cinq heures",
+  "say": "Cinq heures.",
+  "sources": [
+   "maths_times:16"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "cinq heures et demie",
+  "say": "Cinq heures et demie.",
+  "sources": [
+   "maths_times:18"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "cinq heures et quart",
+  "say": "Cinq heures et quart.",
+  "sources": [
+   "maths_times:17"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "cinq heures moins le quart",
+  "say": "Cinq heures moins le quart.",
+  "sources": [
+   "maths_times:15"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "deux heures",
+  "say": "Deux heures.",
+  "sources": [
+   "maths_times:4"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "deux heures et demie",
+  "say": "Deux heures et demie.",
+  "sources": [
+   "maths_times:6"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "deux heures et quart",
+  "say": "Deux heures et quart.",
+  "sources": [
+   "maths_times:5"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "deux heures moins le quart",
+  "say": "Deux heures moins le quart.",
+  "sources": [
+   "maths_times:3"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "dix heures",
+  "say": "Dix heures.",
+  "sources": [
+   "maths_times:36"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "dix heures et demie",
+  "say": "Dix heures et demie.",
+  "sources": [
+   "maths_times:38"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "dix heures et quart",
+  "say": "Dix heures et quart.",
+  "sources": [
+   "maths_times:37"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "dix heures moins le quart",
+  "say": "Dix heures moins le quart.",
+  "sources": [
+   "maths_times:35"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "douze heures",
+  "say": "Douze heures.",
+  "sources": [
+   "maths_times:44"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "douze heures et demie",
+  "say": "Douze heures et demie.",
+  "sources": [
+   "maths_times:46"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "douze heures et quart",
+  "say": "Douze heures et quart.",
+  "sources": [
+   "maths_times:45"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "douze heures moins le quart",
+  "say": "Douze heures moins le quart.",
+  "sources": [
+   "maths_times:43"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "huit heures",
+  "say": "Huit heures.",
+  "sources": [
+   "maths_times:28"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "huit heures et demie",
+  "say": "Huit heures et demie.",
+  "sources": [
+   "maths_times:30"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "huit heures et quart",
+  "say": "Huit heures et quart.",
+  "sources": [
+   "maths_times:29"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "huit heures moins le quart",
+  "say": "Huit heures moins le quart.",
+  "sources": [
+   "maths_times:27"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "neuf heures",
+  "say": "Neuf heures.",
+  "sources": [
+   "maths_times:32"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "neuf heures et demie",
+  "say": "Neuf heures et demie.",
+  "sources": [
+   "maths_times:34"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "neuf heures et quart",
+  "say": "Neuf heures et quart.",
+  "sources": [
+   "maths_times:33"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "neuf heures moins le quart",
+  "say": "Neuf heures moins le quart.",
+  "sources": [
+   "maths_times:31"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "onze heures",
+  "say": "Onze heures.",
+  "sources": [
+   "maths_times:40"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "onze heures et demie",
+  "say": "Onze heures et demie.",
+  "sources": [
+   "maths_times:42"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "onze heures et quart",
+  "say": "Onze heures et quart.",
+  "sources": [
+   "maths_times:41"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "onze heures moins le quart",
+  "say": "Onze heures moins le quart.",
+  "sources": [
+   "maths_times:39"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "quatre heures",
+  "say": "Quatre heures.",
+  "sources": [
+   "maths_times:12"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "quatre heures et demie",
+  "say": "Quatre heures et demie.",
+  "sources": [
+   "maths_times:14"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "quatre heures et quart",
+  "say": "Quatre heures et quart.",
+  "sources": [
+   "maths_times:13"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "quatre heures moins le quart",
+  "say": "Quatre heures moins le quart.",
+  "sources": [
+   "maths_times:11"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "sept heures",
+  "say": "Sept heures.",
+  "sources": [
+   "maths_times:24"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "sept heures et demie",
+  "say": "Sept heures et demie.",
+  "sources": [
+   "maths_times:26"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "sept heures et quart",
+  "say": "Sept heures et quart.",
+  "sources": [
+   "maths_times:25"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "sept heures moins le quart",
+  "say": "Sept heures moins le quart.",
+  "sources": [
+   "maths_times:23"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "six heures",
+  "say": "Six heures.",
+  "sources": [
+   "maths_times:20"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "six heures et demie",
+  "say": "Six heures et demie.",
+  "sources": [
+   "maths_times:22"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "six heures et quart",
+  "say": "Six heures et quart.",
+  "sources": [
+   "maths_times:21"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "six heures moins le quart",
+  "say": "Six heures moins le quart.",
+  "sources": [
+   "maths_times:19"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "trois heures",
+  "say": "Trois heures.",
+  "sources": [
+   "maths_times:8"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "trois heures et demie",
+  "say": "Trois heures et demie.",
+  "sources": [
+   "maths_times:10"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "trois heures et quart",
+  "say": "Trois heures et quart.",
+  "sources": [
+   "maths_times:9"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "trois heures moins le quart",
+  "say": "Trois heures moins le quart.",
+  "sources": [
+   "maths_times:7"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "une heure",
+  "say": "Une heure.",
+  "sources": [
+   "maths_times:0"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "une heure et demie",
+  "say": "Une heure et demie.",
+  "sources": [
+   "maths_times:2"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "une heure et quart",
+  "say": "Une heure et quart.",
+  "sources": [
+   "maths_times:1"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "une heure moins le quart",
+  "say": "Une heure moins le quart.",
+  "sources": [
+   "maths_times:47"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Éclate les ballons !",
   "say": "Éclate les ballons !",
   "sources": [
@@ -21922,10 +25828,21 @@
   "lang": "it",
   "voice": "soft",
   "kind": "digit",
+  "text": "100",
+  "say": "Cento.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "digit",
   "text": "11",
   "say": "Undici.",
   "sources": [
-   "count"
+   "count",
+   "number"
   ]
  },
  {
@@ -21935,7 +25852,8 @@
   "text": "12",
   "say": "Dodici.",
   "sources": [
-   "count"
+   "count",
+   "number"
   ]
  },
  {
@@ -21945,7 +25863,8 @@
   "text": "13",
   "say": "Tredici.",
   "sources": [
-   "count"
+   "count",
+   "number"
   ]
  },
  {
@@ -21955,7 +25874,8 @@
   "text": "14",
   "say": "Quattordici.",
   "sources": [
-   "count"
+   "count",
+   "number"
   ]
  },
  {
@@ -21965,7 +25885,8 @@
   "text": "15",
   "say": "Quindici.",
   "sources": [
-   "count"
+   "count",
+   "number"
   ]
  },
  {
@@ -21975,7 +25896,8 @@
   "text": "16",
   "say": "Sedici.",
   "sources": [
-   "count"
+   "count",
+   "number"
   ]
  },
  {
@@ -21985,7 +25907,8 @@
   "text": "17",
   "say": "Diciassette.",
   "sources": [
-   "count"
+   "count",
+   "number"
   ]
  },
  {
@@ -21995,7 +25918,8 @@
   "text": "18",
   "say": "Diciotto.",
   "sources": [
-   "count"
+   "count",
+   "number"
   ]
  },
  {
@@ -22005,7 +25929,8 @@
   "text": "19",
   "say": "Diciannove.",
   "sources": [
-   "count"
+   "count",
+   "number"
   ]
  },
  {
@@ -22025,7 +25950,8 @@
   "text": "20",
   "say": "Venti.",
   "sources": [
-   "count"
+   "count",
+   "number"
   ]
  },
  {
@@ -22035,7 +25961,8 @@
   "text": "21",
   "say": "Ventuno.",
   "sources": [
-   "count"
+   "count",
+   "number"
   ]
  },
  {
@@ -22045,7 +25972,8 @@
   "text": "22",
   "say": "Ventidue.",
   "sources": [
-   "count"
+   "count",
+   "number"
   ]
  },
  {
@@ -22055,7 +25983,8 @@
   "text": "23",
   "say": "Ventitré.",
   "sources": [
-   "count"
+   "count",
+   "number"
   ]
  },
  {
@@ -22065,7 +25994,8 @@
   "text": "24",
   "say": "Ventiquattro.",
   "sources": [
-   "count"
+   "count",
+   "number"
   ]
  },
  {
@@ -22075,7 +26005,8 @@
   "text": "25",
   "say": "Venticinque.",
   "sources": [
-   "count"
+   "count",
+   "number"
   ]
  },
  {
@@ -22085,7 +26016,8 @@
   "text": "26",
   "say": "Ventisei.",
   "sources": [
-   "count"
+   "count",
+   "number"
   ]
  },
  {
@@ -22095,7 +26027,8 @@
   "text": "27",
   "say": "Ventisette.",
   "sources": [
-   "count"
+   "count",
+   "number"
   ]
  },
  {
@@ -22105,7 +26038,8 @@
   "text": "28",
   "say": "Ventotto.",
   "sources": [
-   "count"
+   "count",
+   "number"
   ]
  },
  {
@@ -22115,7 +26049,8 @@
   "text": "29",
   "say": "Ventinove.",
   "sources": [
-   "count"
+   "count",
+   "number"
   ]
  },
  {
@@ -22135,7 +26070,8 @@
   "text": "30",
   "say": "Trenta.",
   "sources": [
-   "count"
+   "count",
+   "number"
   ]
  },
  {
@@ -22145,7 +26081,8 @@
   "text": "31",
   "say": "Trentuno.",
   "sources": [
-   "count"
+   "count",
+   "number"
   ]
  },
  {
@@ -22155,7 +26092,78 @@
   "text": "32",
   "say": "Trentadue.",
   "sources": [
-   "count"
+   "count",
+   "number"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "33",
+  "say": "Trentatré.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "34",
+  "say": "Trentaquattro.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "35",
+  "say": "Trentacinque.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "36",
+  "say": "Trentasei.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "37",
+  "say": "Trentasette.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "38",
+  "say": "Trentotto.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "39",
+  "say": "Trentanove.",
+  "sources": [
+   "number"
   ]
  },
  {
@@ -22172,10 +26180,210 @@
   "lang": "it",
   "voice": "soft",
   "kind": "digit",
+  "text": "40",
+  "say": "Quaranta.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "41",
+  "say": "Quarantuno.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "42",
+  "say": "Quarantadue.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "43",
+  "say": "Quarantatré.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "44",
+  "say": "Quarantaquattro.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "45",
+  "say": "Quarantacinque.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "46",
+  "say": "Quarantasei.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "47",
+  "say": "Quarantasette.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "48",
+  "say": "Quarantotto.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "49",
+  "say": "Quarantanove.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "digit",
   "text": "5",
   "say": "Cinque.",
   "sources": [
    "digit"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "50",
+  "say": "Cinquanta.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "51",
+  "say": "Cinquantuno.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "52",
+  "say": "Cinquantadue.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "53",
+  "say": "Cinquantatré.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "54",
+  "say": "Cinquantaquattro.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "55",
+  "say": "Cinquantacinque.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "56",
+  "say": "Cinquantasei.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "57",
+  "say": "Cinquantasette.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "58",
+  "say": "Cinquantotto.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "59",
+  "say": "Cinquantanove.",
+  "sources": [
+   "number"
   ]
  },
  {
@@ -22192,10 +26400,210 @@
   "lang": "it",
   "voice": "soft",
   "kind": "digit",
+  "text": "60",
+  "say": "Sessanta.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "61",
+  "say": "Sessantuno.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "62",
+  "say": "Sessantadue.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "63",
+  "say": "Sessantatré.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "64",
+  "say": "Sessantaquattro.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "65",
+  "say": "Sessantacinque.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "66",
+  "say": "Sessantasei.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "67",
+  "say": "Sessantasette.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "68",
+  "say": "Sessantotto.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "69",
+  "say": "Sessantanove.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "digit",
   "text": "7",
   "say": "Sette.",
   "sources": [
    "digit"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "70",
+  "say": "Settanta.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "71",
+  "say": "Settantuno.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "72",
+  "say": "Settantadue.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "73",
+  "say": "Settantatré.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "74",
+  "say": "Settantaquattro.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "75",
+  "say": "Settantacinque.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "76",
+  "say": "Settantasei.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "77",
+  "say": "Settantasette.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "78",
+  "say": "Settantotto.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "79",
+  "say": "Settantanove.",
+  "sources": [
+   "number"
   ]
  },
  {
@@ -22212,10 +26620,210 @@
   "lang": "it",
   "voice": "soft",
   "kind": "digit",
+  "text": "80",
+  "say": "Ottanta.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "81",
+  "say": "Ottantuno.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "82",
+  "say": "Ottantadue.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "83",
+  "say": "Ottantatré.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "84",
+  "say": "Ottantaquattro.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "85",
+  "say": "Ottantacinque.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "86",
+  "say": "Ottantasei.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "87",
+  "say": "Ottantasette.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "88",
+  "say": "Ottantotto.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "89",
+  "say": "Ottantanove.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "digit",
   "text": "9",
   "say": "Nove.",
   "sources": [
    "digit"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "90",
+  "say": "Novanta.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "91",
+  "say": "Novantuno.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "92",
+  "say": "Novantadue.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "93",
+  "say": "Novantatré.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "94",
+  "say": "Novantaquattro.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "95",
+  "say": "Novantacinque.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "96",
+  "say": "Novantasei.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "97",
+  "say": "Novantasette.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "98",
+  "say": "Novantotto.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "99",
+  "say": "Novantanove.",
+  "sources": [
+   "number"
   ]
  },
  {
@@ -28472,6 +33080,16 @@
   "lang": "it",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Che ore sono?",
+  "say": "Che ore sono?",
+  "sources": [
+   "maths_what_time"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Chi dorme dove?",
   "say": "Chi dorme dove?",
   "sources": [
@@ -28602,6 +33220,26 @@
   "lang": "it",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Dove ce ne sono di meno?",
+  "say": "Dove ce ne sono di meno?",
+  "sources": [
+   "maths_where_less"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Dove ce ne sono di più?",
+  "say": "Dove ce ne sono di più?",
+  "sources": [
+   "maths_where_more"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Due stelle, che bello!",
   "say": "Due stelle, che bello!",
   "sources": [
@@ -28722,6 +33360,16 @@
   "lang": "it",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Non basta ancora",
+  "say": "Non basta ancora.",
+  "sources": [
+   "maths_not_enough"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Ogni colore nel suo cestino!",
   "say": "Ogni colore nel suo cestino!",
   "sources": [
@@ -28762,6 +33410,26 @@
   "lang": "it",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Paga il prezzo giusto",
+  "say": "Paga il prezzo giusto.",
+  "sources": [
+   "maths_pay"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Paga tutti e due insieme",
+  "say": "Paga tutti e due insieme.",
+  "sources": [
+   "maths_pay_both"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Prima il più grande!",
   "say": "Prima il più grande!",
   "sources": [
@@ -28786,6 +33454,16 @@
   "say": "Pulisci il miele!",
   "sources": [
    "jelly_say_honey"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Quale segno va in mezzo?",
+  "say": "Quale segno va in mezzo?",
+  "sources": [
+   "maths_which_sign"
   ]
  },
  {
@@ -28872,6 +33550,36 @@
   "lang": "it",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Quanti in tutto?",
+  "say": "Quanti in tutto?",
+  "sources": [
+   "maths_how_many_together"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Quanti ne mancano?",
+  "say": "Quanti ne mancano?",
+  "sources": [
+   "maths_how_many_missing"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Quanti ne restano?",
+  "say": "Quanti ne restano?",
+  "sources": [
+   "maths_how_many_left"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Quanti pulcini?",
   "say": "Quanti pulcini?",
   "sources": [
@@ -28886,6 +33594,16 @@
   "say": "Quanti razzi?",
   "sources": [
    "count_how_many_rockets"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Quanti sono?",
+  "say": "Quanti sono?",
+  "sources": [
+   "maths_how_many"
   ]
  },
  {
@@ -29089,6 +33807,496 @@
   ]
  },
  {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "le cinque",
+  "say": "Le cinque.",
+  "sources": [
+   "maths_times:16"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "le cinque e mezza",
+  "say": "Le cinque e mezza.",
+  "sources": [
+   "maths_times:18"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "le cinque e un quarto",
+  "say": "Le cinque e un quarto.",
+  "sources": [
+   "maths_times:17"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "le cinque meno un quarto",
+  "say": "Le cinque meno un quarto.",
+  "sources": [
+   "maths_times:15"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "le dieci",
+  "say": "Le dieci.",
+  "sources": [
+   "maths_times:36"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "le dieci e mezza",
+  "say": "Le dieci e mezza.",
+  "sources": [
+   "maths_times:38"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "le dieci e un quarto",
+  "say": "Le dieci e un quarto.",
+  "sources": [
+   "maths_times:37"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "le dieci meno un quarto",
+  "say": "Le dieci meno un quarto.",
+  "sources": [
+   "maths_times:35"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "le dodici",
+  "say": "Le dodici.",
+  "sources": [
+   "maths_times:44"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "le dodici e mezza",
+  "say": "Le dodici e mezza.",
+  "sources": [
+   "maths_times:46"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "le dodici e un quarto",
+  "say": "Le dodici e un quarto.",
+  "sources": [
+   "maths_times:45"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "le dodici meno un quarto",
+  "say": "Le dodici meno un quarto.",
+  "sources": [
+   "maths_times:43"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "le due",
+  "say": "Le due.",
+  "sources": [
+   "maths_times:4"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "le due e mezza",
+  "say": "Le due e mezza.",
+  "sources": [
+   "maths_times:6"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "le due e un quarto",
+  "say": "Le due e un quarto.",
+  "sources": [
+   "maths_times:5"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "le due meno un quarto",
+  "say": "Le due meno un quarto.",
+  "sources": [
+   "maths_times:3"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "le nove",
+  "say": "Le nove.",
+  "sources": [
+   "maths_times:32"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "le nove e mezza",
+  "say": "Le nove e mezza.",
+  "sources": [
+   "maths_times:34"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "le nove e un quarto",
+  "say": "Le nove e un quarto.",
+  "sources": [
+   "maths_times:33"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "le nove meno un quarto",
+  "say": "Le nove meno un quarto.",
+  "sources": [
+   "maths_times:31"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "le otto",
+  "say": "Le otto.",
+  "sources": [
+   "maths_times:28"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "le otto e mezza",
+  "say": "Le otto e mezza.",
+  "sources": [
+   "maths_times:30"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "le otto e un quarto",
+  "say": "Le otto e un quarto.",
+  "sources": [
+   "maths_times:29"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "le otto meno un quarto",
+  "say": "Le otto meno un quarto.",
+  "sources": [
+   "maths_times:27"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "le quattro",
+  "say": "Le quattro.",
+  "sources": [
+   "maths_times:12"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "le quattro e mezza",
+  "say": "Le quattro e mezza.",
+  "sources": [
+   "maths_times:14"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "le quattro e un quarto",
+  "say": "Le quattro e un quarto.",
+  "sources": [
+   "maths_times:13"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "le quattro meno un quarto",
+  "say": "Le quattro meno un quarto.",
+  "sources": [
+   "maths_times:11"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "le sei",
+  "say": "Le sei.",
+  "sources": [
+   "maths_times:20"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "le sei e mezza",
+  "say": "Le sei e mezza.",
+  "sources": [
+   "maths_times:22"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "le sei e un quarto",
+  "say": "Le sei e un quarto.",
+  "sources": [
+   "maths_times:21"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "le sei meno un quarto",
+  "say": "Le sei meno un quarto.",
+  "sources": [
+   "maths_times:19"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "le sette",
+  "say": "Le sette.",
+  "sources": [
+   "maths_times:24"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "le sette e mezza",
+  "say": "Le sette e mezza.",
+  "sources": [
+   "maths_times:26"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "le sette e un quarto",
+  "say": "Le sette e un quarto.",
+  "sources": [
+   "maths_times:25"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "le sette meno un quarto",
+  "say": "Le sette meno un quarto.",
+  "sources": [
+   "maths_times:23"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "le tre",
+  "say": "Le tre.",
+  "sources": [
+   "maths_times:8"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "le tre e mezza",
+  "say": "Le tre e mezza.",
+  "sources": [
+   "maths_times:10"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "le tre e un quarto",
+  "say": "Le tre e un quarto.",
+  "sources": [
+   "maths_times:9"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "le tre meno un quarto",
+  "say": "Le tre meno un quarto.",
+  "sources": [
+   "maths_times:7"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "le undici",
+  "say": "Le undici.",
+  "sources": [
+   "maths_times:40"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "le undici e mezza",
+  "say": "Le undici e mezza.",
+  "sources": [
+   "maths_times:42"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "le undici e un quarto",
+  "say": "Le undici e un quarto.",
+  "sources": [
+   "maths_times:41"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "le undici meno un quarto",
+  "say": "Le undici meno un quarto.",
+  "sources": [
+   "maths_times:39"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "l’una",
+  "say": "L’una.",
+  "sources": [
+   "maths_times:0"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "l’una e mezza",
+  "say": "L’una e mezza.",
+  "sources": [
+   "maths_times:2"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "l’una e un quarto",
+  "say": "L’una e un quarto.",
+  "sources": [
+   "maths_times:1"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "l’una meno un quarto",
+  "say": "L’una meno un quarto.",
+  "sources": [
+   "maths_times:47"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "È troppo",
+  "say": "È troppo.",
+  "sources": [
+   "maths_too_much"
+  ]
+ },
+ {
   "lang": "ru",
   "voice": "arcade",
   "kind": "cheer",
@@ -29152,10 +34360,21 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "digit",
+  "text": "100",
+  "say": "Сто.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "digit",
   "text": "11",
   "say": "Одиннадцать.",
   "sources": [
-   "count"
+   "count",
+   "number"
   ]
  },
  {
@@ -29165,7 +34384,8 @@
   "text": "12",
   "say": "Двенадцать.",
   "sources": [
-   "count"
+   "count",
+   "number"
   ]
  },
  {
@@ -29175,7 +34395,8 @@
   "text": "13",
   "say": "Тринадцать.",
   "sources": [
-   "count"
+   "count",
+   "number"
   ]
  },
  {
@@ -29185,7 +34406,8 @@
   "text": "14",
   "say": "Четырнадцать.",
   "sources": [
-   "count"
+   "count",
+   "number"
   ]
  },
  {
@@ -29195,7 +34417,8 @@
   "text": "15",
   "say": "Пятнадцать.",
   "sources": [
-   "count"
+   "count",
+   "number"
   ]
  },
  {
@@ -29205,7 +34428,8 @@
   "text": "16",
   "say": "Шестнадцать.",
   "sources": [
-   "count"
+   "count",
+   "number"
   ]
  },
  {
@@ -29215,7 +34439,8 @@
   "text": "17",
   "say": "Семнадцать.",
   "sources": [
-   "count"
+   "count",
+   "number"
   ]
  },
  {
@@ -29225,7 +34450,8 @@
   "text": "18",
   "say": "Восемнадцать.",
   "sources": [
-   "count"
+   "count",
+   "number"
   ]
  },
  {
@@ -29235,7 +34461,8 @@
   "text": "19",
   "say": "Девятнадцать.",
   "sources": [
-   "count"
+   "count",
+   "number"
   ]
  },
  {
@@ -29255,7 +34482,8 @@
   "text": "20",
   "say": "Двадцать.",
   "sources": [
-   "count"
+   "count",
+   "number"
   ]
  },
  {
@@ -29265,7 +34493,8 @@
   "text": "21",
   "say": "Двадцать один.",
   "sources": [
-   "count"
+   "count",
+   "number"
   ]
  },
  {
@@ -29275,7 +34504,8 @@
   "text": "22",
   "say": "Двадцать два.",
   "sources": [
-   "count"
+   "count",
+   "number"
   ]
  },
  {
@@ -29285,7 +34515,8 @@
   "text": "23",
   "say": "Двадцать три.",
   "sources": [
-   "count"
+   "count",
+   "number"
   ]
  },
  {
@@ -29295,7 +34526,8 @@
   "text": "24",
   "say": "Двадцать четыре.",
   "sources": [
-   "count"
+   "count",
+   "number"
   ]
  },
  {
@@ -29305,7 +34537,8 @@
   "text": "25",
   "say": "Двадцать пять.",
   "sources": [
-   "count"
+   "count",
+   "number"
   ]
  },
  {
@@ -29315,7 +34548,8 @@
   "text": "26",
   "say": "Двадцать шесть.",
   "sources": [
-   "count"
+   "count",
+   "number"
   ]
  },
  {
@@ -29325,7 +34559,8 @@
   "text": "27",
   "say": "Двадцать семь.",
   "sources": [
-   "count"
+   "count",
+   "number"
   ]
  },
  {
@@ -29335,7 +34570,8 @@
   "text": "28",
   "say": "Двадцать восемь.",
   "sources": [
-   "count"
+   "count",
+   "number"
   ]
  },
  {
@@ -29345,7 +34581,8 @@
   "text": "29",
   "say": "Двадцать девять.",
   "sources": [
-   "count"
+   "count",
+   "number"
   ]
  },
  {
@@ -29365,7 +34602,8 @@
   "text": "30",
   "say": "Тридцать.",
   "sources": [
-   "count"
+   "count",
+   "number"
   ]
  },
  {
@@ -29375,7 +34613,8 @@
   "text": "31",
   "say": "Тридцать один.",
   "sources": [
-   "count"
+   "count",
+   "number"
   ]
  },
  {
@@ -29385,7 +34624,78 @@
   "text": "32",
   "say": "Тридцать два.",
   "sources": [
-   "count"
+   "count",
+   "number"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "33",
+  "say": "Тридцать три.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "34",
+  "say": "Тридцать четыре.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "35",
+  "say": "Тридцать пять.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "36",
+  "say": "Тридцать шесть.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "37",
+  "say": "Тридцать семь.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "38",
+  "say": "Тридцать восемь.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "39",
+  "say": "Тридцать девять.",
+  "sources": [
+   "number"
   ]
  },
  {
@@ -29402,10 +34712,210 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "digit",
+  "text": "40",
+  "say": "Сорок.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "41",
+  "say": "Сорок один.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "42",
+  "say": "Сорок два.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "43",
+  "say": "Сорок три.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "44",
+  "say": "Сорок четыре.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "45",
+  "say": "Сорок пять.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "46",
+  "say": "Сорок шесть.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "47",
+  "say": "Сорок семь.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "48",
+  "say": "Сорок восемь.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "49",
+  "say": "Сорок девять.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "digit",
   "text": "5",
   "say": "Пять.",
   "sources": [
    "digit"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "50",
+  "say": "Пятьдесят.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "51",
+  "say": "Пятьдесят один.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "52",
+  "say": "Пятьдесят два.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "53",
+  "say": "Пятьдесят три.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "54",
+  "say": "Пятьдесят четыре.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "55",
+  "say": "Пятьдесят пять.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "56",
+  "say": "Пятьдесят шесть.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "57",
+  "say": "Пятьдесят семь.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "58",
+  "say": "Пятьдесят восемь.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "59",
+  "say": "Пятьдесят девять.",
+  "sources": [
+   "number"
   ]
  },
  {
@@ -29422,10 +34932,210 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "digit",
+  "text": "60",
+  "say": "Шестьдесят.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "61",
+  "say": "Шестьдесят один.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "62",
+  "say": "Шестьдесят два.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "63",
+  "say": "Шестьдесят три.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "64",
+  "say": "Шестьдесят четыре.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "65",
+  "say": "Шестьдесят пять.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "66",
+  "say": "Шестьдесят шесть.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "67",
+  "say": "Шестьдесят семь.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "68",
+  "say": "Шестьдесят восемь.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "69",
+  "say": "Шестьдесят девять.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "digit",
   "text": "7",
   "say": "Семь.",
   "sources": [
    "digit"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "70",
+  "say": "Семьдесят.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "71",
+  "say": "Семьдесят один.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "72",
+  "say": "Семьдесят два.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "73",
+  "say": "Семьдесят три.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "74",
+  "say": "Семьдесят четыре.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "75",
+  "say": "Семьдесят пять.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "76",
+  "say": "Семьдесят шесть.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "77",
+  "say": "Семьдесят семь.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "78",
+  "say": "Семьдесят восемь.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "79",
+  "say": "Семьдесят девять.",
+  "sources": [
+   "number"
   ]
  },
  {
@@ -29442,10 +35152,210 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "digit",
+  "text": "80",
+  "say": "Восемьдесят.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "81",
+  "say": "Восемьдесят один.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "82",
+  "say": "Восемьдесят два.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "83",
+  "say": "Восемьдесят три.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "84",
+  "say": "Восемьдесят четыре.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "85",
+  "say": "Восемьдесят пять.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "86",
+  "say": "Восемьдесят шесть.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "87",
+  "say": "Восемьдесят семь.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "88",
+  "say": "Восемьдесят восемь.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "89",
+  "say": "Восемьдесят девять.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "digit",
   "text": "9",
   "say": "Девять.",
   "sources": [
    "digit"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "90",
+  "say": "Девяносто.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "91",
+  "say": "Девяносто один.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "92",
+  "say": "Девяносто два.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "93",
+  "say": "Девяносто три.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "94",
+  "say": "Девяносто четыре.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "95",
+  "say": "Девяносто пять.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "96",
+  "say": "Девяносто шесть.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "97",
+  "say": "Девяносто семь.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "98",
+  "say": "Девяносто восемь.",
+  "sources": [
+   "number"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "digit",
+  "text": "99",
+  "say": "Девяносто девять.",
+  "sources": [
+   "number"
   ]
  },
  {
@@ -35700,6 +41610,26 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Где больше?",
+  "say": "Где больше?",
+  "sources": [
+   "maths_where_more"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Где меньше?",
+  "say": "Где меньше?",
+  "sources": [
+   "maths_where_less"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Две звезды, отлично!",
   "say": "Две звезды, отлично!",
   "sources": [
@@ -35740,6 +41670,26 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Заплати за оба сразу",
+  "say": "Заплати за оба сразу.",
+  "sources": [
+   "maths_pay_both"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Заплати точную цену",
+  "say": "Заплати точную цену.",
+  "sources": [
+   "maths_pay"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Каждую фигуру — в свою корзинку!",
   "say": "Каждую фигуру — в свою корзинку!",
   "sources": [
@@ -35764,6 +41714,26 @@
   "say": "Какая красивая музыка!",
   "sources": [
    "mascot_say_song1"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Какой знак посередине?",
+  "say": "Какой знак посередине?",
+  "sources": [
+   "maths_which_sign"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Который час?",
+  "say": "Который час?",
+  "sources": [
+   "maths_what_time"
   ]
  },
  {
@@ -36000,6 +41970,16 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Пока не хватает",
+  "say": "Пока не хватает.",
+  "sources": [
+   "maths_not_enough"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Положи каждого в нужную корзинку!",
   "say": "Положи каждого в нужную корзинку!",
   "sources": [
@@ -36160,6 +42140,16 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Сколько всего?",
+  "say": "Сколько всего?",
+  "sources": [
+   "maths_how_many_together"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Сколько дельфинов?",
   "say": "Сколько дельфинов?",
   "sources": [
@@ -36174,6 +42164,16 @@
   "say": "Сколько звёзд?",
   "sources": [
    "count_how_many_stars"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Сколько здесь?",
+  "say": "Сколько здесь?",
+  "sources": [
+   "maths_how_many"
   ]
  },
  {
@@ -36204,6 +42204,26 @@
   "say": "Сколько машин?",
   "sources": [
    "count_how_many_cars"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Сколько не хватает?",
+  "say": "Сколько не хватает?",
+  "sources": [
+   "maths_how_many_missing"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Сколько осталось?",
+  "say": "Сколько осталось?",
+  "sources": [
+   "maths_how_many_left"
   ]
  },
  {
@@ -36434,6 +42454,496 @@
   "say": "Хи-хи, щекотно!",
   "sources": [
    "mascot_say_touch1"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Это слишком много",
+  "say": "Это слишком много.",
+  "sources": [
+   "maths_too_much"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "без четверти восемь",
+  "say": "Без четверти восемь.",
+  "sources": [
+   "maths_times:27"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "без четверти два",
+  "say": "Без четверти два.",
+  "sources": [
+   "maths_times:3"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "без четверти двенадцать",
+  "say": "Без четверти двенадцать.",
+  "sources": [
+   "maths_times:43"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "без четверти девять",
+  "say": "Без четверти девять.",
+  "sources": [
+   "maths_times:31"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "без четверти десять",
+  "say": "Без четверти десять.",
+  "sources": [
+   "maths_times:35"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "без четверти одиннадцать",
+  "say": "Без четверти одиннадцать.",
+  "sources": [
+   "maths_times:39"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "без четверти пять",
+  "say": "Без четверти пять.",
+  "sources": [
+   "maths_times:15"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "без четверти семь",
+  "say": "Без четверти семь.",
+  "sources": [
+   "maths_times:23"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "без четверти три",
+  "say": "Без четверти три.",
+  "sources": [
+   "maths_times:7"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "без четверти час",
+  "say": "Без четверти час.",
+  "sources": [
+   "maths_times:47"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "без четверти четыре",
+  "say": "Без четверти четыре.",
+  "sources": [
+   "maths_times:11"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "без четверти шесть",
+  "say": "Без четверти шесть.",
+  "sources": [
+   "maths_times:19"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "восемь часов",
+  "say": "Восемь часов.",
+  "sources": [
+   "maths_times:28"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "два часа",
+  "say": "Два часа.",
+  "sources": [
+   "maths_times:4"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "двенадцать часов",
+  "say": "Двенадцать часов.",
+  "sources": [
+   "maths_times:44"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "девять часов",
+  "say": "Девять часов.",
+  "sources": [
+   "maths_times:32"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "десять часов",
+  "say": "Десять часов.",
+  "sources": [
+   "maths_times:36"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "одиннадцать часов",
+  "say": "Одиннадцать часов.",
+  "sources": [
+   "maths_times:40"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "половина восьмого",
+  "say": "Половина восьмого.",
+  "sources": [
+   "maths_times:26"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "половина второго",
+  "say": "Половина второго.",
+  "sources": [
+   "maths_times:2"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "половина двенадцатого",
+  "say": "Половина двенадцатого.",
+  "sources": [
+   "maths_times:42"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "половина девятого",
+  "say": "Половина девятого.",
+  "sources": [
+   "maths_times:30"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "половина десятого",
+  "say": "Половина десятого.",
+  "sources": [
+   "maths_times:34"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "половина одиннадцатого",
+  "say": "Половина одиннадцатого.",
+  "sources": [
+   "maths_times:38"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "половина первого",
+  "say": "Половина первого.",
+  "sources": [
+   "maths_times:46"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "половина пятого",
+  "say": "Половина пятого.",
+  "sources": [
+   "maths_times:14"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "половина седьмого",
+  "say": "Половина седьмого.",
+  "sources": [
+   "maths_times:22"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "половина третьего",
+  "say": "Половина третьего.",
+  "sources": [
+   "maths_times:6"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "половина четвёртого",
+  "say": "Половина четвёртого.",
+  "sources": [
+   "maths_times:10"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "половина шестого",
+  "say": "Половина шестого.",
+  "sources": [
+   "maths_times:18"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "пять часов",
+  "say": "Пять часов.",
+  "sources": [
+   "maths_times:16"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "семь часов",
+  "say": "Семь часов.",
+  "sources": [
+   "maths_times:24"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "три часа",
+  "say": "Три часа.",
+  "sources": [
+   "maths_times:8"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "час",
+  "say": "Час.",
+  "sources": [
+   "maths_times:0"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "четверть восьмого",
+  "say": "Четверть восьмого.",
+  "sources": [
+   "maths_times:25"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "четверть второго",
+  "say": "Четверть второго.",
+  "sources": [
+   "maths_times:1"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "четверть двенадцатого",
+  "say": "Четверть двенадцатого.",
+  "sources": [
+   "maths_times:41"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "четверть девятого",
+  "say": "Четверть девятого.",
+  "sources": [
+   "maths_times:29"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "четверть десятого",
+  "say": "Четверть десятого.",
+  "sources": [
+   "maths_times:33"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "четверть одиннадцатого",
+  "say": "Четверть одиннадцатого.",
+  "sources": [
+   "maths_times:37"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "четверть первого",
+  "say": "Четверть первого.",
+  "sources": [
+   "maths_times:45"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "четверть пятого",
+  "say": "Четверть пятого.",
+  "sources": [
+   "maths_times:13"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "четверть седьмого",
+  "say": "Четверть седьмого.",
+  "sources": [
+   "maths_times:21"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "четверть третьего",
+  "say": "Четверть третьего.",
+  "sources": [
+   "maths_times:5"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "четверть четвёртого",
+  "say": "Четверть четвёртого.",
+  "sources": [
+   "maths_times:9"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "четверть шестого",
+  "say": "Четверть шестого.",
+  "sources": [
+   "maths_times:17"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "четыре часа",
+  "say": "Четыре часа.",
+  "sources": [
+   "maths_times:12"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "шесть часов",
+  "say": "Шесть часов.",
+  "sources": [
+   "maths_times:20"
   ]
  }
 ]
