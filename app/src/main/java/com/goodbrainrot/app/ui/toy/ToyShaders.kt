@@ -193,9 +193,10 @@ void main() {
     float a = n2(q * 1.5 + t * 0.10), b = n2(q * 1.5 + vec2(0.05, 0.0) + t * 0.10), c0 = n2(q * 1.5 + vec2(0.0, 0.05) + t * 0.10);
     vec3 n = normalize(vec3((a - b) * 2.6, 1.0, (a - c0) * 2.6));
     vec3 v = normalize(uEye - vWp);
-    vec3 col = mix(uShallow, uDeep, smoothstep(0.0, 1.9, d));
+    vec3 col = mix(uShallow, uDeep, smoothstep(-0.05, 1.25, d));
     // filets clairs qui serpentent, comme dans une résine coulée
-    float vein = abs(n2(q * 0.75 + 7.0) - 0.5); col = mix(col, uShallow * 1.1, 0.40 * (1.0 - smoothstep(0.0, 0.045, vein)));
+    float vein = abs(n2(q * vec2(0.55, 0.95) + 7.0) - 0.5); col = mix(col, uShallow, 0.30 * (1.0 - smoothstep(0.0, 0.07, vein)));
+    float vein2 = abs(n2(q * vec2(0.9, 1.5) + 31.0) - 0.5); col = mix(col, uDeep * 0.72, 0.45 * (1.0 - smoothstep(0.0, 0.10, vein2)));
     col *= col;
     float sh = shadowAt(vSh);
     vec3 c = col * (uKeyCol * max(dot(n, uKeyDir), 0.0) * (0.35 + 0.65 * sh) + mix(uGround, uSky, 0.8));
@@ -204,9 +205,10 @@ void main() {
     float sp = pow(max(dot(n, normalize(uKeyDir + v)), 0.0), 260.0) * sh;
     c += uKeyCol * sp * 1.6;
     // liserés d'écume qui viennent lécher la rive
-    float w1 = smoothstep(0.10, 0.03, abs(d - 0.09)), w2 = smoothstep(0.045, 0.01, abs(d - 0.36 - 0.10 * sin(t * 0.8))), w3 = smoothstep(0.03, 0.005, abs(d - 0.66 - 0.12 * sin(t * 0.8 + 1.0)));
-    float foam = max(w1 * 0.95, max(w2 * 0.6, w3 * 0.35));
-    c = mix(c, vec3(1.0) * (uKeyCol * 0.75 * (0.4 + 0.6 * sh) + uSky * 0.5), foam);
+    float lace = smoothstep(0.30, 0.55, n2(p * 6.0 + t * 0.3));
+    float w1 = smoothstep(0.085, 0.03, abs(d - 0.05)) * (0.55 + 0.45 * lace), w2 = smoothstep(0.035, 0.008, abs(d - 0.24 - 0.06 * sin(t * 0.8))) * lace, w3 = smoothstep(0.022, 0.004, abs(d - 0.46 - 0.08 * sin(t * 0.8 + 1.0))) * lace;
+    float foam = max(w1 * 0.95, max(w2 * 0.62, w3 * 0.34));
+    c = mix(c, vec3(1.0) * (uKeyCol * 1.05 * (0.4 + 0.6 * sh) + uSky * 0.7), foam);
     c = fogged(c, vWp);
     frag = vec4(sqrt(aces(c)), clamp(sp * 0.7, 0.0, 1.0));
 }

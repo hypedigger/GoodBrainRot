@@ -46,6 +46,8 @@ class ConcertBand(val score: ConcertScore, private val snd: ConcertSounds, rate:
     private var rnd = 987654321
     /** Volume du groupe : il s'efface un peu quand l'enfant cherche, pour lui laisser la place. */
     private var lead = 1f
+    /** Une lame de xylophone s'éteint vite : derrière elle, l'orchestre joue un peu moins fort que derrière le piano. */
+    private val room = if (xylophone) 0.78f else 1f
 
     val next: Int get() = clock.next
     val tempo: Double get() = clock.bps
@@ -77,7 +79,7 @@ class ConcertBand(val score: ConcertScore, private val snd: ConcertSounds, rate:
             if (counting == 4) { countIn -= dt; if (countIn <= 0.0) counting = -1 }
             else clock.advance(dt, ::cue)
         }
-        lead += ((if (clock.waited > 1.0) 0.75f else 1f) - lead) * min(1f, (dt * 3).toFloat())
+        lead += ((if (clock.waited > 1.0) 0.75f else 1f) * room - lead) * min(1f, (dt * 3).toFloat())
         pulse.beat = (clock.pos + clock.waited).toFloat(); pulse.tempo = clock.bps.toFloat(); pulse.waiting = clock.waiting
         pulse.level = score.levelOf(score.phraseOf(min(max(0, clock.next - 1), score.notes.size - 1)))
         pulse.ended = clock.allPlayed; pulse.finished = clock.finished

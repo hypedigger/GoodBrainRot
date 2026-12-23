@@ -82,12 +82,17 @@ class ConcertBandTest {
         for (w in want) {
             val (i, id) = w.split(':'); val x = i == "xylophone"
             val score = ConcertScore((if (x) XYLOPHONE_SONGS else PIANO_SONGS).first { it.id == id })
-            val band = ConcertBand(score, ConcertSounds(if (x) xylo else piano, piano, inst("bass"), inst("nylon"), drums, pcm(File(dir, "applause.raw"))), rate, x)
-            val r = perform(band, score, 3)
-            val bb = ByteBuffer.allocate(44 + r.size * 2).order(ByteOrder.LITTLE_ENDIAN)
-            bb.put("RIFF".toByteArray()).putInt(36 + r.size * 2).put("WAVEfmt ".toByteArray()).putInt(16).putShort(1).putShort(2).putInt(rate).putInt(rate * 4).putShort(4).putShort(16).put("data".toByteArray()).putInt(r.size * 2)
-            for (v in r) bb.putShort((v * 32767).toInt().toShort())
-            File(dir, "${i}_$id.wav").writeBytes(bb.array())
+            fun wav(name: String, sounds: ConcertSounds) {
+                val r = perform(ConcertBand(score, sounds, rate, x), score, 3)
+                val bb = ByteBuffer.allocate(44 + r.size * 2).order(ByteOrder.LITTLE_ENDIAN)
+                bb.put("RIFF".toByteArray()).putInt(36 + r.size * 2).put("WAVEfmt ".toByteArray()).putInt(16).putShort(1).putShort(2).putInt(rate).putInt(rate * 4).putShort(4).putShort(16).put("data".toByteArray()).putInt(r.size * 2)
+                for (v in r) bb.putShort((v * 32767).toInt().toShort())
+                File(dir, "$name.wav").writeBytes(bb.array())
+            }
+            val lead = if (x) xylo else piano
+            wav("${i}_$id", ConcertSounds(lead, piano, inst("bass"), inst("nylon"), drums, pcm(File(dir, "applause.raw"))))
+            // la mélodie seule : pour mesurer si elle reste devant l'orchestre
+            if (System.getenv("GBR_CONCERT_STEM") == "1") wav("${i}_${id}_melody", ConcertSounds(lead, piano, emptyMap(), emptyMap(), emptyMap(), null))
         }
     }
 }

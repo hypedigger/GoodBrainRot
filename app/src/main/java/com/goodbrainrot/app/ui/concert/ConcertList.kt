@@ -71,6 +71,8 @@ private class Bill(val inst: LearnInstrument, val song: LearnSong, val known: Bo
 @Composable
 fun ConcertListScreen(onPlay: (LearnInstrument, String) -> Unit, onLearn: (LearnInstrument, String) -> Unit, onBack: () -> Unit) {
     val version by Profiles.version
+    val context = androidx.compose.ui.platform.LocalContext.current
+    LaunchedEffect(Unit) { ConcertAudio.warm(context) }
     val learned = Settings.learnedSongs()
     val bills = remember(version, learned) {
         val top = Profiles.current().let { AgeRules.maxSongLevel(it.age, it.allowed) }

@@ -244,7 +244,7 @@ private fun Card(j: Journey, modifier: Modifier, onGo: () -> Unit) {
 private fun Medal(j: Journey, i: Int, scene: AdventureScene, tick: () -> Int, time: () -> Float, nudged: Boolean, flat: Boolean, w: Float, h: Float, onNudged: () -> Unit, onClick: () -> Unit) {
     val s = j.spots[i]; val gift = s.step < 0; val now = i == j.here && !j.over
     val done = if (gift) s.leg in j.gifts else j.done[s.step]
-    if (gift && done) return                                                  // l'ami sorti de la boîte suffit
+    if (gift && done || now && !gift) return                                                  // l'ami sorti de la boîte suffit ; et sur l'île de l'enfant, la carte du bas dit tout
     val face = if (gift) null else faceOf(j.steps[s.step]); val ink = INK.getValue(s.world)
     val shake = remember { Animatable(0f) }
     LaunchedEffect(nudged) { if (nudged) { shake.snapTo(1f); shake.animateTo(0f, spring(dampingRatio = 0.18f, stiffness = 420f)); onNudged() } }
@@ -254,7 +254,7 @@ private fun Medal(j: Journey, i: Int, scene: AdventureScene, tick: () -> Int, ti
             tick(); val l = scene.labels; val k = if (flat) 1f else l[i * 3 + 2]
             if (k <= 0f) { alpha = 0f; translationX = -9999f; return@graphicsLayer }
             val px = if (flat) 0.5f + 0.28f * sin(i * 1.2f) else l[i * 3]; val py = if (flat) 0.62f - 0.16f * (i - j.here) else l[i * 3 + 1]
-            val bob = if (now) 5.dp.toPx() * sin(time() * 3.4f) else 1.5.dp.toPx() * sin(time() * 1.6f + i)
+            val bob = if (now) 5.dp.toPx() * sin(time() * 3.4f) else 2.dp.toPx() * sin(time() * 1.6f + i)
             translationX = px * w - size.width / 2f; translationY = py * h - size.height + bob
             val z = k * (if (now) 1.12f else if (done) 0.80f else 0.92f); scaleX = z; scaleY = z; rotationZ = shake.value * 16f; alpha = 1f
         }.semantics { contentDescription = name }.clip(CircleShape).clickable(role = Role.Button, onClick = onClick),
