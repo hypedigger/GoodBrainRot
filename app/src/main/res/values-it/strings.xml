@@ -732,4 +732,10 @@
     <string name="sling_letters">ABCE</string>
     <string name="sling_tower">Torre di %1$d cubi</string>
     <string name="sling_no_3d">Il gioco in 3D non può partire su questo telefono.</string>
+    <string name="vroum_3d">Corsa 3D</string>
+    <string name="vroum_3d_hint">Corri su un arcobaleno nel cielo e lancia sorprese!</string>
+    <string name="vroum_3d_last_lap">Ultimo giro!</string>
+    <string name="vroum_3d_rainbow">L\'isola arcobaleno</string>
+    <string name="vroum_3d_night">La notte delle lanterne</string>
+    <string name="vroum_3d_sunset">Le cime del tramonto</string>
 </resources>

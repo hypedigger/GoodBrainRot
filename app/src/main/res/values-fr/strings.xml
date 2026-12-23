@@ -732,4 +732,10 @@
     <string name="sling_letters">ABCE</string>
     <string name="sling_tower">Tour de %1$d cubes</string>
     <string name="sling_no_3d">Le jeu en 3D ne peut pas démarrer sur ce téléphone.</string>
+    <string name="vroum_3d">Course 3D</string>
+    <string name="vroum_3d_hint">Fonce sur un arc-en-ciel dans le ciel et lance des surprises !</string>
+    <string name="vroum_3d_last_lap">Dernier tour !</string>
+    <string name="vroum_3d_rainbow">L\'île arc-en-ciel</string>
+    <string name="vroum_3d_night">La nuit des lanternes</string>
+    <string name="vroum_3d_sunset">Les pics du couchant</string>
 </resources>

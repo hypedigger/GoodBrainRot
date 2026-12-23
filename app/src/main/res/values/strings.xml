@@ -741,4 +741,10 @@
     <string name="sling_letters">ABCE</string>
     <string name="sling_tower">Tower of %1$d blocks</string>
     <string name="sling_no_3d">The 3D game cannot start on this phone.</string>
+    <string name="vroum_3d">3D race</string>
+    <string name="vroum_3d_hint">Race on a rainbow in the sky and throw surprises!</string>
+    <string name="vroum_3d_last_lap">Last lap!</string>
+    <string name="vroum_3d_rainbow">Rainbow Island</string>
+    <string name="vroum_3d_night">Lantern Night</string>
+    <string name="vroum_3d_sunset">Sunset Peaks</string>
 </resources>
