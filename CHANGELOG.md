@@ -1,5 +1,10 @@
 # Nouveautés — GoodBrainRot
 
+## 5.7 — 2026-12-23
+- **Un vrai atelier de dessin.** Crayon gras, feutre, peinture et paillettes, chacun avec sa matière ; 30 couleurs, gomme, annuler, rétablir et pot de peinture.
+- **18 coloriages** : animaux, dinosaures, château, fleurs, fusée… La couleur ne déborde jamais. **49 tampons** à poser, agrandir et tourner avec deux doigts.
+- **Chaque enfant a sa galerie** : les dessins se gardent tout seuls, on les reprend quand on veut. Pour en jeter un, il faut appuyer 3 secondes.
+
 ## 5.6 — 2026-12-23
 - **Le décor va jusqu'aux bords de l'écran**, partout : plus de bandes claires autour des menus, des instruments et des jeux.
 - **Tablettes** : des menus bien plus grands, et les commandes du bateau à portée des pouces.

@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Drawing studio -->
+    <string name="draw_gallery">Мои рисунки</string>
+    <string name="draw_new">Рисовать</string>
+    <string name="draw_colour">Раскрасить</string>
+    <string name="draw_choose">Выбери картинку</string>
+    <string name="draw_empty">Твои рисунки сами сохранятся здесь.</string>
+    <string name="draw_open">Рисунок, %1$s</string>
+    <string name="draw_delete_hint">Чтобы выбросить рисунок, удерживай корзину 3 секунды</string>
+    <string name="draw_keep">Оставить рисунок</string>
+    <string name="draw_erase">Стереть</string>
+    <string name="draw_full">Память устройства заполнена: рисунок не сохранить. Попроси взрослых освободить место.</string>
+    <string name="draw_undo">Отменить</string>
+    <string name="draw_redo">Вернуть</string>
+    <string name="draw_tool_crayon">Восковой мелок</string>
+    <string name="draw_tool_felt">Фломастер</string>
+    <string name="draw_tool_paint">Кисть</string>
+    <string name="draw_tool_glitter">Блёстки</string>
+    <string name="draw_tool_fill">Ведёрко с краской</string>
+    <string name="draw_tool_stamp">Штампы</string>
+    <string name="draw_tool_eraser">Ластик</string>
+    <string name="draw_inside">Не выходить за контур</string>
+    <string name="draw_size_cd">Размер %1$d</string>
+    <string name="draw_colour_cd">Цвет %1$d</string>
+    <string name="draw_stamp_cd">Штамп %1$d</string>
+    <string name="draw_page_cd">Раскраска %1$d</string>
+</resources>

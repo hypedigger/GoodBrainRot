@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Drawing studio -->
+    <string name="draw_gallery">I miei disegni</string>
+    <string name="draw_new">Disegna</string>
+    <string name="draw_colour">Colora</string>
+    <string name="draw_choose">Scegli un’immagine</string>
+    <string name="draw_empty">I tuoi disegni saranno conservati qui, da soli.</string>
+    <string name="draw_open">Disegno del %1$s</string>
+    <string name="draw_delete_hint">Per buttare questo disegno, tieni premuto il cestino per 3 secondi</string>
+    <string name="draw_keep">Tieni il mio disegno</string>
+    <string name="draw_erase">Cancella</string>
+    <string name="draw_full">Il dispositivo è pieno: il disegno non può essere salvato. Un genitore può fare spazio.</string>
+    <string name="draw_undo">Annulla</string>
+    <string name="draw_redo">Ripeti</string>
+    <string name="draw_tool_crayon">Pastello a cera</string>
+    <string name="draw_tool_felt">Pennarello</string>
+    <string name="draw_tool_paint">Pennello</string>
+    <string name="draw_tool_glitter">Brillantini</string>
+    <string name="draw_tool_fill">Secchiello di colore</string>
+    <string name="draw_tool_stamp">Timbri</string>
+    <string name="draw_tool_eraser">Gomma</string>
+    <string name="draw_inside">Resta dentro i bordi</string>
+    <string name="draw_size_cd">Misura %1$d</string>
+    <string name="draw_colour_cd">Colore %1$d</string>
+    <string name="draw_stamp_cd">Timbro %1$d</string>
+    <string name="draw_page_cd">Disegno da colorare %1$d</string>
+</resources>
