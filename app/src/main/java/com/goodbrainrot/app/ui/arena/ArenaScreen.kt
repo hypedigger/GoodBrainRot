@@ -359,7 +359,7 @@ private fun End(d: Done, l: Learning, wide: Boolean, onAgain: () -> Unit, onHome
             if (d.gift) Row(Modifier.quizPaper(103, 18.dp, color = Color(0xFFFFE3EC), lift = 4.dp).clickable(remember { TAPS }, null, onClick = onHome).padding(horizontal = 14.dp, vertical = 5.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(9.dp)) { Canvas(Modifier.size(28.dp)) { gift() }; QuizText(stringResource(R.string.arena_new_gift), maxSp = 17f, color = ArenaInk) }
             else if (next != null && !low) NextPower(l, next, Modifier.fillMaxWidth()) { onQuiz(next.route) }
             RewardStrip(prize, Modifier.fillMaxWidth(), if (low) 50.dp else 58.dp, onGoal = { onOpenReward(it.route) }, onAlbum = { onOpenReward(Routes.album()) })
-            Row(Modifier.fillMaxWidth().height(if (low) 52.dp else 62.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) { EndButton(stringResource(R.string.back), false, 500, Modifier.weight(0.8f).fillMaxHeight(), onHome); EndButton(stringResource(R.string.arena_next_match), true, 300, Modifier.weight(1.3f).fillMaxHeight(), onAgain) }
+            Row(Modifier.fillMaxWidth().height(if (low) 52.dp else 62.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) { EndButton(stringResource(R.string.back), false, 500, Modifier.weight(0.8f).fillMaxHeight(), onClick = onHome); EndButton(stringResource(R.string.arena_next_match), true, 300, Modifier.weight(1.3f).fillMaxHeight(), com.goodbrainrot.app.ui.EndIcon.NEXT, onAgain) }
         }
     }
 }
