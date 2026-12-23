@@ -10,7 +10,7 @@ import kotlin.math.sin
  * Maillage d'un jouet : position, normale, couleur et ombre des creux, matière, quatre os par sommet.
  * Construit hors du fil OpenGL ; [upload] l'envoie une fois par surface.
  */
-internal class ToyMesh(private val vb: ByteBuffer, private val ib: ByteBuffer, val count: Int) {
+internal class ToyMesh(internal val vb: ByteBuffer, internal val ib: ByteBuffer, val count: Int) {
     private var vao = 0
 
     fun upload() {
@@ -95,6 +95,39 @@ internal class ToyMesh(private val vb: ByteBuffer, private val ib: ByteBuffer, v
         }
 
         private fun ub(v: Float) = (v.coerceIn(0f, 1f) * 255f + 0.5f).toInt().toByte()
+    }
+}
+
+/**
+ * Les maillages d'un jeu gardés sur l'appareil d'une visite à l'autre : on ne sculpte qu'une fois par version de l'appli.
+ * Un fichier absent, abîmé ou d'une autre version est ignoré, puis remplacé.
+ */
+internal class ToyCache(private val file: java.io.File, private val stamp: Long) {
+    fun read(n: Int): List<ToyMesh>? = try {
+        if (!file.exists()) null else java.io.DataInputStream(file.inputStream().buffered(1 shl 16)).use { s ->
+            if (s.readLong() != stamp || s.readInt() != n) null else List(n) {
+                val v = s.readInt(); val i = s.readInt(); val c = s.readInt(); check(v in 0..MAX && i in 0..MAX && c * 4 == i && v % ToyMesh.STRIDE == 0)
+                fun take(size: Int): ByteBuffer { val b = ByteArray(size); s.readFully(b); return ByteBuffer.allocateDirect(size).order(ByteOrder.nativeOrder()).put(b) }
+                ToyMesh(take(v), take(i), c)
+            }
+        }
+    } catch (_: Exception) { null }
+
+    fun write(all: List<ToyMesh>) = try {
+        val tmp = java.io.File(file.path + ".new")
+        java.io.DataOutputStream(tmp.outputStream().buffered(1 shl 16)).use { s ->
+            s.writeLong(stamp); s.writeInt(all.size)
+            for (m in all) { s.writeInt(m.vb.capacity()); s.writeInt(m.ib.capacity()); s.writeInt(m.count)
+                // (copie de la vue : le fil OpenGL lit les mêmes tampons au même moment)
+                for (b in listOf(m.vb.duplicate(), m.ib.duplicate())) { b.clear(); val a = ByteArray(b.capacity()); b.get(a); s.write(a) } }
+        }
+        java.nio.file.Files.move(tmp.toPath(), file.toPath(), java.nio.file.StandardCopyOption.REPLACE_EXISTING); true
+    } catch (_: Exception) { false }
+
+    companion object {
+        private const val MAX = 40_000_000
+        fun of(context: android.content.Context, name: String): ToyCache =
+            ToyCache(java.io.File(context.cacheDir, "toys_$name.bin"), context.packageManager.getPackageInfo(context.packageName, 0).lastUpdateTime)
     }
 }
 

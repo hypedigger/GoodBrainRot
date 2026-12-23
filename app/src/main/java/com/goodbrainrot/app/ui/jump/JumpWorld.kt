@@ -21,6 +21,8 @@ internal class Cloud(val step: Int, val number: Int, val x0: Float, val y: Float
     /** Secondes depuis le dernier rebond (pour le tassement) et depuis la disparition ; négatif = jamais. */
     var hit = -1f; var gone = -1f
     var visited = false
+    /** Pour le dessin : recul du nuage quand la grenouille le traverse par-dessous, de 0 à 1. */
+    var back = 0f
     val solid: Boolean get() = gone < 0f
 }
 

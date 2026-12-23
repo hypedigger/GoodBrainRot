@@ -9,10 +9,10 @@ internal object ToyParts {
     /** Chiffre en ballon, haut de 1,6 et large de 1 environ, centré ; blanc : la couleur vient de la teinte au dessin. */
     fun digit(d: Int): Sculpt {
         val s = Sculpt(); val l = Look.of(0xFFFFFF, gloss = 0.86f, sss = 0.35f); val r = 0.165f
-        fun line(vararg p: Float) { for (i in 0 until p.size / 2 - 1) s.limb(p[i * 2], p[i * 2 + 1], 0f, p[i * 2 + 2], p[i * 2 + 3], 0f, r, r, l, 0.03f) }
+        fun line(vararg p: Float) { for (i in 0 until p.size / 2 - 1) s.limb(p[i * 2], p[i * 2 + 1], 0f, p[i * 2 + 2], p[i * 2 + 3], 0f, r, r, l, 0.004f) }
         /** Arc de [a0] à [a1] degrés (0 = droite, 90 = haut). */
         fun arc(cx: Float, cy: Float, rx: Float, ry: Float, a0: Float, a1: Float) {
-            val n = 12; val q = FloatArray(n * 2 + 2)
+            val n = 20; val q = FloatArray(n * 2 + 2)
             for (i in 0..n) { val a = (a0 + (a1 - a0) * i / n) * PI.toFloat() / 180f; q[i * 2] = cx + rx * cos(a); q[i * 2 + 1] = cy + ry * sin(a) }
             line(*q)
         }
@@ -33,13 +33,13 @@ internal object ToyParts {
 
     /** Nuage-jouet : une couronne de boules dodues autour d'un coussin ; le dessus est à y = 0, demi-largeur 1,3. */
     fun cloud(seed: Int, rgb: Int = 0xFBFAFF): Sculpt {
-        val s = Sculpt(sharp = 0.05f); val l = Look.of(rgb, gloss = 0.22f, sss = 0.9f); val rnd = java.util.Random(seed.toLong())
+        val s = Sculpt(sharp = 0.05f); val l = Look.of(rgb, gloss = 0.22f, emis = 0.07f, sss = 0.9f); val rnd = java.util.Random(seed.toLong())
         s.egg(0f, -0.36f, 0f, 1.0f, 0.38f, 0.62f, l, 0.05f)
         val n = 9
         for (i in 0 until n) {
             val a = 2f * PI.toFloat() * i / n + 0.2f * rnd.nextFloat()
             val side = kotlin.math.abs(cos(a)); val r = 0.40f + 0.09f * rnd.nextFloat() - 0.10f * side
-            s.ball(cos(a) * 0.98f, -0.44f + 0.05f * rnd.nextFloat(), sin(a) * 0.56f, r, l, 0.035f)
+            s.ball(cos(a) * 0.98f, -0.44f + 0.05f * rnd.nextFloat(), sin(a) * 0.56f, r, l, 0.075f)
         }
         s.ball(-0.42f, -0.40f, 0.1f, 0.42f, l, 0.05f); s.ball(0.40f, -0.42f, 0.02f, 0.44f, l, 0.05f)
         return s
@@ -51,7 +51,7 @@ internal object ToyParts {
         s.egg(0f, 4.0f, 0f, 1.5f, 1.55f, 1.5f, skin, 0.1f); s.limb(0f, 3.0f, 0f, 0f, 2.45f, 0f, 0.95f, 0.42f, skin, 0.35f)
         s.ring(0f, 2.18f, 0f, 0.36f, 0.075f, rim)
         s.box(0f, 0.32f, 0f, 0.72f, 0.36f, 0.5f, 0.14f, wood); s.carve(0f, 0.62f, 0f, 0.6f, 0.42f, 0.38f, 0.04f, Look.of(0x8A5630, 0.2f))
-        for (a in intArrayOf(-1, 1)) for (b in intArrayOf(-1, 1)) s.limb(a * 0.64f, 0.66f, b * 0.42f, a * 0.30f, 2.2f, b * 0.24f, 0.03f, 0.03f, rope, 0.01f)
+        for (a in intArrayOf(-1, 1)) for (b in intArrayOf(-1, 1)) s.limb(a * 0.64f, 0.66f, b * 0.42f, a * 0.30f, 2.2f, b * 0.24f, 0.055f, 0.055f, rope, 0.01f)
         s.limb(-0.62f, 0.68f, 0.44f, 0.62f, 0.68f, 0.44f, 0.065f, 0.065f, rim, 0.02f); s.limb(-0.62f, 0.68f, -0.44f, 0.62f, 0.68f, -0.44f, 0.065f, 0.065f, rim, 0.02f)
         s.limb(-0.68f, 0.68f, -0.4f, -0.68f, 0.68f, 0.4f, 0.065f, 0.065f, rim, 0.02f); s.limb(0.68f, 0.68f, -0.4f, 0.68f, 0.68f, 0.4f, 0.065f, 0.065f, rim, 0.02f)
         return s
