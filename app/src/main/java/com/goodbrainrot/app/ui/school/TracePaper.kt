@@ -17,6 +17,7 @@ import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.PointMode
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
@@ -76,8 +77,10 @@ internal fun DrawScope.flatGlyph(g: Glyphs.Glyph, area: Rect, done: Boolean, ink
     val p = place(g, area, margin)
     if (done) { inkGlyph(g, p, area, ink = ink); return }
     lineGlyph(g, p, Color(0x2E3A1D5C), 16f)
-    val path = Path().apply { for (s in g.strokes) if (!s.dot) addStroke(s, s.len, p, null) }
-    drawPath(path, Color(0xFF8F84A8), style = Stroke(3.2f * p.k, cap = StrokeCap.Round, join = StrokeJoin.Round, pathEffect = PathEffect.dashPathEffect(floatArrayOf(0.1f, 8f * p.k))))
+    // de vrais points : un trait en pointillé coûte cher à dessiner quand tout l'alphabet est affiché
+    val dots = ArrayList<Offset>(80)
+    for (s in g.strokes) if (!s.dot) { var d = 0f; while (d <= s.len) { dots.add(Offset(p.ox + s.xAt(d) * p.k, p.oy + s.yAt(d) * p.k)); d += 8f } }
+    drawPoints(dots, PointMode.Points, Color(0xFF8F84A8), 3.2f * p.k, StrokeCap.Round)
 }
 
 /** D'une seule couleur, d'un trait large de [weight]. */
