@@ -58,6 +58,8 @@ object Rewards {
     /** Un morceau de difficulté [level] (1 à 3) joué en entier ; [first] : l'enfant ne le savait pas encore. */
     fun song(level: Int, first: Boolean): Int = SONG[(level - 1).coerceIn(0, 2)] + (if (first) NEW_SONG else 0)
     fun concert(level: Int): Int = CONCERT[(level - 1).coerceIn(0, 2)]
+    /** La surprise au bout d'un monde de l'aventure ; chacune ne s'ouvre qu'une fois. */
+    const val ADVENTURE_GIFT = 150
 
     /**
      * Un niveau d'Animaux en gelée fini : [first] fois davantage, puis pour chaque étoile de plus qu'avant ([newStars]).

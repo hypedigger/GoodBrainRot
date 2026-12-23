@@ -27,11 +27,18 @@ internal enum class World { MEADOW, BEACH, FOREST, VOLCANO, CASTLE }
 
 internal class Leg(val world: World, val steps: List<Step>)
 
-/** Ce que l'enfant sait : mots acquis par catégorie de quiz, morceaux appris. */
-internal class Known(val learned: Map<String, Int>, val songs: Set<String>) {
-    fun has(s: Step): Boolean = if (s.type != null) (learned[categoryKey(s.type)] ?: 0) >= s.need else s.song in songs
-    /** Avancement de l'étape, de 0 à 1. */
-    fun share(s: Step): Float = if (s.type != null) ((learned[categoryKey(s.type)] ?: 0).toFloat() / s.need).coerceIn(0f, 1f) else if (s.song in songs) 1f else 0f
+/**
+ * Ce que l'enfant sait : mots acquis par catégorie de quiz, morceaux appris. [begun] : mots trouvés une fois, pas encore
+ * acquis. [crossed] : étapes franchies un jour ; elles le restent, même si l'âge du profil ou les images changent.
+ */
+internal class Known(val learned: Map<String, Int>, val songs: Set<String>, val begun: Map<String, Int> = emptyMap(), val crossed: Set<String> = emptySet()) {
+    fun has(s: Step): Boolean = s.id in crossed || (if (s.type != null) (learned[categoryKey(s.type)] ?: 0) >= s.need else s.song in songs)
+    /** Avancement de l'étape, de 0 à 1 : un mot trouvé une première fois compte déjà pour moitié. */
+    fun share(s: Step): Float = when {
+        has(s) -> 1f
+        s.type == null -> 0f
+        else -> categoryKey(s.type).let { k -> (((learned[k] ?: 0) + 0.5f * (begun[k] ?: 0)) / s.need).coerceIn(0f, 0.95f) }
+    }
 }
 
 /** Où en est l'enfant. [at] : l'étape en cours (rang dans tout le chemin), ou le nombre d'étapes quand tout est franchi. */
@@ -105,6 +112,21 @@ internal object AdventurePath {
 
     /** Rang de la première étape du monde [w] dans tout le chemin. */
     fun startOf(legs: List<Leg>, w: Int): Int = legs.take(w).sumOf { it.steps.size }
+    /**
+     * L'île où se tient l'enfant, dans la liste des îles (les étapes de chaque monde, puis son cadeau). Au bout d'un
+     * monde il s'arrête devant le cadeau ; celui-ci ouvert ([gifts], par rang de monde), il repart.
+     */
+    fun standing(legs: List<Leg>, at: Int, gifts: Set<Int>): Int {
+        var step = 0; var isle = 0
+        for ((w, l) in legs.withIndex()) {
+            val end = step + l.steps.size
+            if (at < end) return isle + (at - step)
+            isle += l.steps.size
+            if (at == end && w !in gifts || w == legs.lastIndex) return isle
+            step = end; isle++
+        }
+        return 0
+    }
     /** Le monde [w] est-il traversé ? */
     fun crossed(legs: List<Leg>, w: Int, at: Int): Boolean = at >= startOf(legs, w) + legs[w].steps.size
 }
