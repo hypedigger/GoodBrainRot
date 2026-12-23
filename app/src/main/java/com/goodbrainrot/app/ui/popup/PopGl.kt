@@ -81,9 +81,9 @@ internal interface PopEvents {
 /**
  * Un livre de [spreads] doubles pages. Position [page] : 0 fermé (couverture), 1..spreads, spreads + 1 fermé (dos).
  */
-internal class PopBook(val spreads: Int, private val coverColor: Int, private val front: PageTex, private val backTex: PageTex, private val events: PopEvents) : GLSurfaceView.Renderer {
+internal class PopBook(val spreads: Int, private val coverColor: Int, private val front: PageTex, private val backTex: PageTex, private val events: PopEvents, startAt: Int = 0) : GLSurfaceView.Renderer {
     // ------------------------------------------------------------------ ce que l'écran lit
-    @Volatile var page = 0; private set
+    @Volatile var page = startAt; private set
     @Volatile var turning = false; private set
     @Volatile var failed = false; private set
     @Volatile var ready = false; private set
@@ -94,7 +94,12 @@ internal class PopBook(val spreads: Int, private val coverColor: Int, private va
     @Volatile var dusk = 0f
     /** Voile noir par-dessus tout (0..1). */
     @Volatile var dark = 0f
+    /** Le livre ne se touche plus. */
     @Volatile var locked = false
+    /** Pages collées : on touche la scène, mais rien ne se tourne. */
+    @Volatile var still = false
+    /** Cadre : 1 = tout le livre, moins = de plus près. */
+    @Volatile var frame = 1f
     @Volatile var pace = 1f
 
     private val shown = arrayOfNulls<Spread>(spreads + 2)
@@ -106,6 +111,9 @@ internal class PopBook(val spreads: Int, private val coverColor: Int, private va
     fun has(i: Int): Boolean = i == 0 || i == spreads + 1 || (i in shown.indices && shown[i]?.pages != null)
     /** Tourne une page toute seule. */
     fun turn(forward: Boolean) = post { startAuto(forward) }
+
+    /** Revient d'un coup au livre fermé, première de couverture dessus. */
+    fun rewind() = post { if (!turner.active) { shown[page]?.shut(); page = 0; camOpen = 0f } }
 
     // ------------------------------------------------------------------ état du livre
     private val levels = BookLevels(spreads + 1)
@@ -119,7 +127,7 @@ internal class PopBook(val spreads: Int, private val coverColor: Int, private va
 
     private fun pos(): Float = if (turner.active) from + turner.t else page.toFloat()
 
-    private fun canLeaf(i: Int) = i in 0..spreads && has(i) && has(i + 1)
+    private fun canLeaf(i: Int) = !still && i in 0..spreads && has(i) && has(i + 1)
     private fun startAuto(forward: Boolean) {
         if (turner.active) { if (!turner.held) turner.auto(if (forward) 1 else 0); return }
         val f = if (forward) page else page - 1; if (!canLeaf(f)) return
@@ -170,7 +178,7 @@ internal class PopBook(val spreads: Int, private val coverColor: Int, private va
 
     private fun camera(dt: Float) {
         val i = pos(); val shutF = clamp01(1f - i); val shutB = clamp01(i - spreads)
-        val x0 = lerp(-1.05f, 0f, smooth(0f, 1f, shutF)); val x1 = lerp(1.05f, 0f, smooth(0f, 1f, shutB))
+        val x0 = lerp(-1.05f, 0f, smooth(0f, 1f, shutF)) * frame; val x1 = lerp(1.05f, 0f, smooth(0f, 1f, shutB)) * frame
         val shut = max(shutF, shutB); val top = lerp(0.98f, 0.12f, smooth(0f, 1f, shut))
         val w = touchW; val h = touchH; val tall = clamp01((h / w - 0.7f) / 0.9f)
         val pitch = (lerp(33f, 41f, tall) + shut * 14f + pitchUp + sin(time * 0.31f) * 0.5f).coerceIn(14f, 74f) * PIF / 180f; val yw = (yaw + sin(time * 0.23f) * 0.9f * (1f - calm)) * PIF / 180f
@@ -180,10 +188,10 @@ internal class PopBook(val spreads: Int, private val coverColor: Int, private va
         fun aim(d: Float) { ex = cx + sin(yw) * cos(pitch) * d; ey = cy + sin(pitch) * d; ez = cz + cos(yw) * cos(pitch) * d
             M4.perspective(proj, fov, w / h, 0.1f, 30f); M4.lookAt(view, ex, ey, ez, cx, cy, cz); M4.mul(vp, proj, view) }
         // la distance qui fait tenir le livre et son décor dans la place libre (sans tenir compte du balancement de la caméra)
-        val key = ((x0 * 500).toLong() shl 40) xor ((x1 * 500).toLong() shl 28) xor (w.toLong() shl 14) xor h.toLong() xor (((ty + by * 3) * 7 + rx * 5 + fx).toLong() shl 3) xor ((pitchUp + yaw * 3f) * 4).toLong()
+        val key = ((x0 * 500).toLong() shl 40) xor ((x1 * 500).toLong() shl 28) xor (w.toLong() shl 14) xor h.toLong() xor (((ty + by * 3) * 7 + rx * 5 + fx).toLong() shl 3) xor ((pitchUp + yaw * 3f) * 4).toLong() xor ((frame * 100).toLong() shl 50)
         if (key != fitKey) {
             fitKey = key; var a = 1.5f; var b = 16f
-            val pts = floatArrayOf(x0, 0f, PAGE_Z + 0.05f, x1, 0f, PAGE_Z + 0.05f, x0, 0f, -PAGE_Z - 0.03f, x1, 0f, -PAGE_Z - 0.03f, x0 * 0.62f + cx * 0.38f, top, -0.32f, x1 * 0.62f + cx * 0.38f, top, -0.32f, x0 * 0.9f, top * 0.5f, 0f, x1 * 0.9f, top * 0.5f, 0f)
+            val zf = (PAGE_Z + 0.05f) * lerp(0.75f, 1f, clamp01(frame * 2f - 1f)); val pts = floatArrayOf(x0, 0f, zf, x1, 0f, zf, x0, 0f, -PAGE_Z * frame - 0.03f, x1, 0f, -PAGE_Z * frame - 0.03f, x0 * 0.62f + cx * 0.38f, top, -0.32f, x1 * 0.62f + cx * 0.38f, top, -0.32f, x0 * 0.9f, top * 0.5f, 0f, x1 * 0.9f, top * 0.5f, 0f)
             var mx = 0f; var my = 0f
             repeat(18) { val d = (a + b) / 2f; aim(d); var l = 9f; var r = -9f; var lo = 9f; var hi = -9f
                 for (k in 0 until pts.size / 3) { project(pts[k * 3], pts[k * 3 + 1], pts[k * 3 + 2]); l = min(l, tmp[0]); r = max(r, tmp[0]); lo = min(lo, tmp[1]); hi = max(hi, tmp[1]) }
@@ -624,5 +632,42 @@ internal class PopBook(val spreads: Int, private val coverColor: Int, private va
         val ATTR = listOf(Triple(0, 3, 0), Triple(1, 3, 3), Triple(2, 2, 6), Triple(3, 4, 8))
         val CONF = intArrayOf(0xFF6F8E, 0xFFC94A, 0x6CC6F0, 0x7FD27A, 0xB48CF0, 0xFF9A55)
         val Q = intArrayOf(0, 1, 3, 0, 3, 2)
+    }
+}
+
+/** Photo d'une figure seule, fond transparent, dans le contexte OpenGL courant (voir PopSnap). */
+internal object PopPhoto {
+    fun shoot(page: Spread, s: PopSnap.Shot, size: Int): IntArray? {
+        val gl = PopShaders.build(6) ?: return null
+        val c = page.ctx; c.open = 1f; c.age = 9f; c.time = 0.6f; page.update(0f)
+        val id = FloatArray(16).also { M4.identity(it) }; val root = page.stands[0].root; root.update(id, c)
+        val pr = FloatArray(16); val vw = FloatArray(16); val vp = FloatArray(16)
+        val a = s.turn * PIF / 180f; val d = s.half / kotlin.math.tan(11f * PIF / 180f); val ex = sin(a) * d; val ey = s.cy + s.half * 0.75f; val ez = cos(a) * d
+        M4.perspective(pr, 22f, 1f, d * 0.2f, d * 3f); M4.lookAt(vw, ex, ey, ez, 0f, s.cy, 0f); M4.mul(vp, pr, vw)
+        // pas d'ombre portée : une carte d'ombre d'un point, toujours éclairée
+        val t = IntArray(1); GLES30.glGenTextures(1, t, 0); GLES30.glActiveTexture(GLES30.GL_TEXTURE1); GLES30.glBindTexture(GLES30.GL_TEXTURE_2D, t[0])
+        val one = ByteBuffer.allocateDirect(4).order(ByteOrder.nativeOrder()); one.asIntBuffer().put(-1)
+        GLES30.glTexImage2D(GLES30.GL_TEXTURE_2D, 0, GLES30.GL_DEPTH_COMPONENT24, 1, 1, 0, GLES30.GL_DEPTH_COMPONENT, GLES30.GL_UNSIGNED_INT, one)
+        for ((k, v) in listOf(GLES30.GL_TEXTURE_MIN_FILTER to GLES30.GL_NEAREST, GLES30.GL_TEXTURE_MAG_FILTER to GLES30.GL_NEAREST, GLES30.GL_TEXTURE_COMPARE_MODE to GLES30.GL_COMPARE_REF_TO_TEXTURE, GLES30.GL_TEXTURE_COMPARE_FUNC to GLES30.GL_LEQUAL)) GLES30.glTexParameteri(GLES30.GL_TEXTURE_2D, k, v)
+        GLES30.glViewport(0, 0, size, size); GLES30.glClearColor(0f, 0f, 0f, 0f); GLES30.glClear(GLES30.GL_COLOR_BUFFER_BIT or GLES30.GL_DEPTH_BUFFER_BIT); GLES30.glEnable(GLES30.GL_DEPTH_TEST); GLES30.glDisable(GLES30.GL_CULL_FACE)
+        val p = gl.paper; p.use(); fun m(n: String, x: FloatArray) = GLES30.glUniformMatrix4fv(p.u(n), 1, false, x, 0)
+        fun rgb(n: String, col: Int, k: Float) { fun q(sh: Int): Float { val z = ((col shr sh) and 255) / 255f; return z * z * k }; GLES30.glUniform3f(p.u(n), q(16), q(8), q(0)) }
+        m("uVP", vp); m("uL", id); m("uR", id); m("uShadowVP", id); val i3 = floatArrayOf(1f, 0f, 0f, 0f, 1f, 0f, 0f, 0f, 1f); GLES30.glUniformMatrix3fv(p.u("uNL"), 1, false, i3, 0); GLES30.glUniformMatrix3fv(p.u("uNR"), 1, false, i3, 0)
+        GLES30.glUniform3f(p.u("uEye"), ex, ey, ez); val l = sqrt(0.52f * 0.52f + 0.8f * 0.8f + 0.9f * 0.9f); GLES30.glUniform3f(p.u("uKeyDir"), -0.52f / l, 0.8f / l, 0.9f / l)
+        rgb("uKey", s.look.key, s.look.keyK * 0.92f); rgb("uSky", s.look.sky, s.look.ambK); rgb("uGnd", s.look.ground, s.look.ambK * 0.7f); rgb("uFill", s.look.sky, 0.14f); rgb("uLamp", s.look.lampC, 0f); GLES30.glUniform3f(p.u("uLampPos"), 0f, 1f, 1f)
+        GLES30.glUniform1f(p.u("uExpo"), 1.05f); GLES30.glUniform1f(p.u("uTexel"), 0f); GLES30.glUniform1i(p.u("uShadow"), 1); GLES30.glUniform1f(p.u("uFlash"), 0f)
+        fun draw(n: Node) {
+            if (n.hidden) return
+            n.mesh?.let { q ->
+                val b = IntArray(2); GLES30.glGenBuffers(2, b, 0); val fb = ByteBuffer.allocateDirect(q.v.size * 4).order(ByteOrder.nativeOrder()).asFloatBuffer(); fb.put(q.v).position(0); val sb = ByteBuffer.allocateDirect(q.ix.size * 2).order(ByteOrder.nativeOrder()).asShortBuffer(); sb.put(q.ix).position(0)
+                GLES30.glBindBuffer(GLES30.GL_ARRAY_BUFFER, b[0]); GLES30.glBufferData(GLES30.GL_ARRAY_BUFFER, q.v.size * 4, fb, GLES30.GL_STATIC_DRAW); GLES30.glBindBuffer(GLES30.GL_ELEMENT_ARRAY_BUFFER, b[1]); GLES30.glBufferData(GLES30.GL_ELEMENT_ARRAY_BUFFER, q.ix.size * 2, sb, GLES30.GL_STATIC_DRAW)
+                for ((k, sz, o) in listOf(Triple(0, 3, 0), Triple(1, 3, 3), Triple(2, 2, 6), Triple(3, 4, 8))) { GLES30.glEnableVertexAttribArray(k); GLES30.glVertexAttribPointer(k, sz, GLES30.GL_FLOAT, false, PV * 4, o * 4) }
+                m("uM", n.world); GLES30.glUniform1f(p.u("uGlow"), n.glow * lerp(0.35f, 1.6f, s.look.night)); GLES30.glDrawElements(GLES30.GL_TRIANGLES, q.ix.size, GLES30.GL_UNSIGNED_SHORT, 0); GLES30.glDeleteBuffers(2, b, 0)
+            }
+            n.kids.forEach(::draw)
+        }
+        draw(root)
+        val out = ByteBuffer.allocateDirect(size * size * 4).order(ByteOrder.nativeOrder()); GLES30.glPixelStorei(GLES30.GL_PACK_ALIGNMENT, 1); GLES30.glReadPixels(0, 0, size, size, GLES30.GL_RGBA, GLES30.GL_UNSIGNED_BYTE, out)
+        val px = IntArray(size * size); out.asIntBuffer().get(px); return px
     }
 }

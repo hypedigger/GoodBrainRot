@@ -2,30 +2,30 @@
 "books": {
  "castle": {"title": "Le château sans clé", "pages": [
   [["Il fait beau, et tu montes sur la colline verte.", "Au loin, tout en haut, un château bleu t'attend."]],
-  [["Tu frappes à la grande porte. Toc, toc, toc !", "Personne ne répond, et la porte est fermée à clé."]],
-  [["Dans le jardin, une taupe sort de terre.", "« La clé ? Demande à la grenouille. Elle voit tout ! »"]],
-  [["La grenouille tourne, tourne sur son nénuphar.", "« Un hibou l'a emportée dans la tour. Ou bien une souris, à la cave ? »"]],
-  [["Deux petites portes. L'une monte, l'autre descend.", "Laquelle vas-tu ouvrir ?"]],
-  [["Tu montes cent marches, jusque tout en haut.", "Avec la clé, le hibou berçait son nid !"], ["Tu descends, marche après marche, dans la cave fraîche.", "Avec la clé, la souris coupait son fromage !"]],
-  [["Clic ! La grande porte s'ouvre enfin.", "Dedans, le gâteau est prêt, et tout le monde t'attendait."]],
+  [["Tu frappes à la grande porte. Toc, toc, toc !", "Personne ne répond, et la porte est fermée à clé."]],
+  [["Dans le jardin, une taupe sort de terre.", "« La clé ? Demande à la grenouille. Elle voit tout ! »"]],
+  [["La grenouille tourne, tourne sur son nénuphar.", "« Un hibou l'a emportée dans la tour. Ou bien une souris, à la cave ? »"]],
+  [["Deux petites portes. L'une monte, l'autre descend.", "Laquelle vas-tu ouvrir ?"]],
+  [["Tu montes cent marches, jusque tout en haut.", "Avec la clé, le hibou berçait son nid !"], ["Tu descends, marche après marche, dans la cave fraîche.", "Avec la clé, la souris coupait son fromage !"]],
+  [["Clic ! La grande porte s'ouvre enfin.", "Dedans, le gâteau est prêt, et tout le monde t'attendait."]],
   [["Le soir, le château s'allume, fenêtre après fenêtre.", "Maintenant, tu as une clé, et des amis pour toujours."]]
  ]},
  "sea": {"title": "Le colis du bout de la mer", "pages": [
-  [["Ce matin, un colis attend sur le quai.", "Il est pour quelqu'un qui habite au bout de la mer. En route !"]],
-  [["Ton bateau rouge grimpe sur les vagues, et redescend.", "En haut, en bas, en haut, en bas ! Les poissons sautent avec toi."]],
-  [["Une grande baleine monte te dire bonjour.", "Pchhh ! Elle te douche de la tête aux pieds."]],
-  [["Deux îles ! L'une est toute chaude, l'autre toute blanche.", "Où vas-tu demander ton chemin ?"]],
-  [["Sur l'île chaude, un chat fait la sieste sous un palmier.", "« Le bout de la mer ? Tout droit, après le gros nuage ! »"], ["Sur l'île blanche, un pingouin fait un bonhomme de neige.", "« Le bout de la mer ? Tout droit, après le gros nuage ! »"]],
+  [["Ce matin, un colis attend sur le quai.", "Il est pour quelqu'un qui habite au bout de la mer. En route !"]],
+  [["Ton bateau rouge grimpe sur les vagues, et redescend.", "En haut, en bas, en haut, en bas ! Les poissons sautent avec toi."]],
+  [["Une grande baleine monte te dire bonjour.", "Pchhh ! Elle te douche de la tête aux pieds."]],
+  [["Deux îles ! L'une est toute chaude, l'autre toute blanche.", "Où vas-tu demander ton chemin ?"]],
+  [["Sur l'île chaude, un chat fait la sieste sous un palmier.", "« Le bout de la mer ? Tout droit, après le gros nuage ! »"], ["Sur l'île blanche, un pingouin fait un bonhomme de neige.", "« Le bout de la mer ? Tout droit, après le gros nuage ! »"]],
   [["Le gros nuage gronde, et la pluie se met à tomber.", "Mais le phare tourne sa lumière, et te montre la route."]],
-  [["Au bout de la mer, un petit ours ouvre le colis.", "C'est une longue écharpe rouge, assez longue pour deux !"]]
+  [["Au bout de la mer, un petit ours ouvre le colis.", "C'est une longue écharpe rouge, assez longue pour deux !"]]
  ]},
  "star": {"title": "L'étoile du jardin", "pages": [
-  [["Une nuit, quelque chose tombe dans le jardin. Ploc !", "C'est une toute petite étoile, et elle a un peu froid."]],
+  [["Une nuit, quelque chose tombe dans le jardin. Ploc !", "C'est une toute petite étoile, et elle a un peu froid."]],
   [["Tu lui fais un nid de feuilles, bien doux, bien chaud.", "Mais l'étoile voudrait rentrer chez elle, tout là-haut."]],
-  [["Le ciel est très haut. Comment monter si loin ?", "Avec un gros ballon, ou avec tous tes amis ?"]],
-  [["Le ballon gonfle, rond comme une orange, et t'emporte.", "En bas, ta maison n'est pas plus grosse qu'un bouton."], ["L'ours porte le renard, le renard porte le lapin, et le lapin te porte !", "Tu tends le bras, plus haut, encore plus haut, et tu touches les nuages."]],
-  [["Au-dessus des nuages, les moutons dorment.", "Chut ! Tu passes sur la pointe des pieds, sans un bruit."]],
-  [["La lune a déroulé une longue échelle d'argent.", "Un barreau, deux barreaux, trois barreaux : tu y es presque."]],
+  [["Le ciel est très haut. Comment monter si loin ?", "Avec un gros ballon, ou avec tous tes amis ?"]],
+  [["Le ballon gonfle, rond comme une orange, et t'emporte.", "En bas, ta maison n'est pas plus grosse qu'un bouton."], ["L'ours porte le renard, le renard porte le lapin, et le lapin te porte !", "Tu tends le bras, plus haut, encore plus haut, et tu touches les nuages."]],
+  [["Au-dessus des nuages, les moutons dorment.", "Chut ! Tu passes sur la pointe des pieds, sans un bruit."]],
+  [["La lune a déroulé une longue échelle d'argent.", "Un barreau, deux barreaux, trois barreaux : tu y es presque."]],
   [["Tu remets l'étoile à sa place, et elle brille plus fort que jamais.", "Chaque nuit, elle scintille pour toi, juste au-dessus du toit."]]
  ]}
 },
@@ -34,31 +34,31 @@
   "child": {
    "open": ["Tu es dans ton lit, bien au chaud. Tu fermes les yeux, et une petite promenade commence.", "La maison est calme, et ton oreiller est doux. Tu fermes les yeux, et la nuit s'ouvre comme un livre."],
    "mood": ["Tu respires lentement. Le soir sent l'herbe et le pain chaud.", "Rien ne presse. Ce soir, tout va doucement."],
-   "care": ["Tu t'assois tout près, sans rien dire. Parfois, cela suffit.", "Tu murmures : « Ne t'inquiète pas, je suis là. »"],
+   "care": ["Tu t'assois tout près, sans rien dire. Parfois, cela suffit.", "Tu murmures : « Ne t'inquiète pas, je suis là. »"],
    "home": ["Il est temps de rentrer. Tes pas ralentissent, et tes paupières deviennent lourdes.", "Le chemin te ramène, tout seul, jusqu'à ton lit."],
    "bed": ["Ta tête s'enfonce dans l'oreiller. Tes bras sont lourds, tes jambes sont lourdes, et tout va bien.", "Tu remontes la couverture jusqu'au menton. Il fait chaud, et rien ne peut t'arriver."]},
   "bear": {
    "open": ["Le petit ours a fini sa soupe. Dehors, le ciel devient rose, puis bleu.", "Le petit ours ferme la porte de sa maison. La première étoile vient de s'allumer."],
    "mood": ["Il n'a pas encore tout à fait sommeil. Il a envie de faire quelques pas, tout doucement.", "Il respire lentement. Le soir sent l'herbe et le miel."],
-   "care": ["Le petit ours s'assoit tout près, sans rien dire. Parfois, cela suffit.", "Le petit ours murmure : « Ne t'inquiète pas, je suis là. »"],
+   "care": ["Le petit ours s'assoit tout près, sans rien dire. Parfois, cela suffit.", "Le petit ours murmure : « Ne t'inquiète pas, je suis là. »"],
    "home": ["Il est temps de rentrer. Le petit ours marche lentement, et ses paupières deviennent lourdes.", "Le chemin ramène le petit ours, tout seul, jusqu'à son lit."],
    "bed": ["Le petit ours se couche. Ses pattes sont lourdes, ses oreilles sont lourdes, et tout va bien.", "Le petit ours remonte la couverture jusqu'à son nez. Il a chaud, et rien ne peut lui arriver."]},
   "fox": {
    "open": ["La petite renarde a rangé ses jouets. Dehors, le ciel devient rose, puis bleu.", "La petite renarde brosse sa longue queue. À la fenêtre, le jour lui dit bonsoir."],
    "mood": ["Elle n'a pas encore tout à fait sommeil. Elle a envie de faire quelques pas, tout doucement.", "Elle respire lentement. Le soir sent l'herbe et la pomme."],
-   "care": ["La petite renarde s'assoit tout près, sans rien dire. Parfois, cela suffit.", "La petite renarde murmure : « Ne t'inquiète pas, je suis là. »"],
+   "care": ["La petite renarde s'assoit tout près, sans rien dire. Parfois, cela suffit.", "La petite renarde murmure : « Ne t'inquiète pas, je suis là. »"],
    "home": ["Il est temps de rentrer. La petite renarde marche lentement, et ses paupières deviennent lourdes.", "Le chemin ramène la petite renarde, tout seul, jusqu'à son lit."],
    "bed": ["La petite renarde se couche. Ses pattes sont lourdes, sa queue est lourde, et tout va bien.", "La petite renarde remonte la couverture jusqu'à son nez. Elle a chaud, et rien ne peut lui arriver."]},
   "rabbit": {
    "open": ["Le petit lapin a arrosé ses carottes une dernière fois. Le soleil glisse lentement derrière la colline.", "Le petit lapin plie ses longues oreilles pour les garder au chaud. La journée a été longue et belle."],
    "mood": ["Il n'a pas encore tout à fait sommeil. Il a envie de faire quelques pas, tout doucement.", "Il respire lentement. Le soir sent l'herbe et le trèfle."],
-   "care": ["Le petit lapin s'assoit tout près, sans rien dire. Parfois, cela suffit.", "Le petit lapin murmure : « Ne t'inquiète pas, je suis là. »"],
+   "care": ["Le petit lapin s'assoit tout près, sans rien dire. Parfois, cela suffit.", "Le petit lapin murmure : « Ne t'inquiète pas, je suis là. »"],
    "home": ["Il est temps de rentrer. Le petit lapin marche lentement, et ses paupières deviennent lourdes.", "Le chemin ramène le petit lapin, tout seul, jusqu'à son lit."],
    "bed": ["Le petit lapin se couche. Ses pattes sont lourdes, ses oreilles sont lourdes, et tout va bien.", "Le petit lapin remonte la couverture jusqu'à son nez. Il a chaud, et rien ne peut lui arriver."]},
   "mouse": {
    "open": ["La petite souris a balayé sa toute petite cuisine. Le soleil glisse lentement derrière la colline.", "La petite souris boit son lait tiède. La journée a été longue et belle."],
    "mood": ["Elle n'a pas encore tout à fait sommeil. Elle a envie de faire quelques pas, tout doucement.", "Elle respire lentement. Le soir sent l'herbe et le pain chaud."],
-   "care": ["La petite souris s'assoit tout près, sans rien dire. Parfois, cela suffit.", "La petite souris murmure : « Ne t'inquiète pas, je suis là. »"],
+   "care": ["La petite souris s'assoit tout près, sans rien dire. Parfois, cela suffit.", "La petite souris murmure : « Ne t'inquiète pas, je suis là. »"],
    "home": ["Il est temps de rentrer. La petite souris marche lentement, et ses paupières deviennent lourdes.", "Le chemin ramène la petite souris, tout seul, jusqu'à son lit."],
    "bed": ["La petite souris se couche. Ses pattes sont lourdes, ses oreilles sont lourdes, et tout va bien.", "La petite souris remonte la couverture jusqu'à son nez. Elle a chaud, et rien ne peut lui arriver."]}
  },
@@ -115,7 +115,7 @@
  "place": {
   "forest": {
    "look": ["Les feuilles se parlent tout bas. Entre les branches, la lune verse un peu d'argent.", "Les champignons dorment sous leur chapeau. La mousse est douce comme un tapis."],
-   "hear": ["Au loin, une chouette dit : hou, hou.", "Le ruisseau fredonne sa chanson, de plus en plus bas."],
+   "hear": ["Au loin, une chouette dit : hou, hou.", "Le ruisseau fredonne sa chanson, de plus en plus bas."],
    "settle": ["Un bâillement, puis un autre. Le hérisson dort.", "Écoute. Le hérisson respire lentement, maintenant."],
    "hush": ["Dans toute la forêt, plus rien ne bouge. Même les feuilles rêvent.", "La lune passe derrière un nuage, et la forêt s'endort."]},
   "shore": {
