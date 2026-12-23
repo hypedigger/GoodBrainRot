@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """
-Icônes de menu des activités « Les lettres » (school_*.webp).
+Icônes de menu des activités « Les lettres » et « Les nombres » (school_*.webp).
 
 Assemblées à partir des autocollants de l'appli (let_*, ic_bus…) et de dessins faits ici (crayon, haut-parleur, étiquettes),
 avec le même contour violet nuit et le même liseré blanc. Aucune image extérieure.
@@ -8,6 +8,7 @@ avec le même contour violet nuit et le même liseré blanc. Aucune image extér
 Usage (depuis la racine du dépôt) : python scripts/make_school_icons.py
 """
 from pathlib import Path
+import math
 
 from PIL import Image, ImageChops, ImageDraw, ImageFilter
 
@@ -119,5 +120,89 @@ def words():
     save(im, "school_words")
 
 
+# ---- « Les nombres »
+
+def disc(cx, cy, r, fill, w=5):
+    return lambda g: (g.ellipse(k(cx - r, cy - r, cx + r, cy + r), fill=INK), g.ellipse(k(cx - r + w, cy - r + w, cx + r - w, cy + r - w), fill=fill))
+
+
+def stroke(g, pts, w, c):
+    """Trait épais aux bouts ronds."""
+    r = w * K / 2
+    for (x0, y0), (x1, y1) in zip(pts, pts[1:]):
+        n = max(1, int(math.hypot(x1 - x0, y1 - y0) * K / (r * 0.25)))
+        for i in range(n + 1):
+            x = (x0 + (x1 - x0) * i / n) * K; y = (y0 + (y1 - y0) * i / n) * K
+            g.ellipse((x - r, y - r, x + r, y + r), fill=c)
+
+
+def maths():
+    im = canvas()
+    put(im, art("num_1", 92, 10), 52, 84); put(im, art("num_3", 92, -10), 170, 84); put(im, art("num_2", 124), 112, 134)
+    save(im, "school_maths")
+
+
+def count():
+    im = canvas()
+    def box(g):
+        g.rounded_rectangle(k(16, 92, 204, 184), 16 * K, fill=(255, 253, 246, 255), outline=INK, width=5 * K)
+    im.alpha_composite(sticker(shape(box)))
+    for i in range(10):
+        put(im, art("quiz_apple", 33), 40 + 35 * (i % 5), 119 + 38 * (i // 5))
+    put(im, art("num_1", 78), 84, 52); put(im, art("num_0", 78), 136, 52)
+    save(im, "school_count")
+
+
+def compare():
+    im = canvas()
+    for x, n in ((34, 1), (164, 3)):
+        for i in range(n):
+            put(im, art("quiz_star", 54), x + (0 if n == 1 or i == 0 else (-24 if i == 1 else 24)), 110 if n == 1 else (78 if i == 0 else 130))
+    def sign(g):
+        pts = [(124, 74), (84, 110), (124, 146)]
+        stroke(g, pts, 25, INK); stroke(g, pts, 15, (255, 201, 61, 255))
+    im.alpha_composite(sticker(shape(sign)))
+    save(im, "school_compare")
+
+
+def sums():
+    im = canvas()
+    def signs(g):
+        for pts in ([(74, 40), (74, 124)], [(32, 82), (116, 82)]):
+            stroke(g, pts, 39, INK)
+        for pts in ([(74, 40), (74, 124)], [(32, 82), (116, 82)]):
+            stroke(g, pts, 28, (126, 226, 160, 255))
+        stroke(g, [(116, 160), (190, 160)], 39, INK); stroke(g, [(116, 160), (190, 160)], 28, (255, 143, 168, 255))
+    im.alpha_composite(sticker(shape(signs)))
+    put(im, art("quiz_apple", 62), 170, 70); put(im, art("quiz_apple", 54), 58, 170)
+    save(im, "school_sums")
+
+
+def clock():
+    def face(g):
+        disc(110, 110, 88, (255, 190, 84, 255))(g); disc(110, 110, 72, (255, 253, 246, 255))(g)
+        for h in range(12):
+            a = math.radians(h * 30); r0 = 56 if h % 3 else 51
+            stroke(g, [(110 + r0 * math.sin(a), 110 - r0 * math.cos(a)), (110 + 60 * math.sin(a), 110 - 60 * math.cos(a))], 5 if h % 3 else 8, INK)
+        stroke(g, [(110, 110), (110, 66)], 15, INK); stroke(g, [(110, 110), (138, 126)], 17, INK)
+        stroke(g, [(110, 110), (110, 66)], 7, (47, 127, 224, 255)); stroke(g, [(110, 110), (138, 126)], 9, (239, 79, 107, 255))
+        disc(110, 110, 12, (255, 210, 77, 255), 4)(g)
+    save(sticker(shape(face)), "school_clock")
+
+
+def shop():
+    im = canvas()
+    def coins(g):
+        for x, y, r, light, deep in ((64, 142, 44, (189, 240, 207, 255), (53, 169, 106, 255)), (150, 160, 38, (255, 230, 140, 255), (242, 168, 29, 255))):
+            disc(x, y, r, deep)(g); g.ellipse(k(x - r + 10, y - r + 10, x + r - 10, y + r - 10), fill=light)
+    def tag(g):
+        pts = [(84, 62), (112, 30), (200, 30), (200, 94), (112, 94), (84, 62)]
+        g.polygon(k(*[v for p in pts for v in p]), fill=(255, 226, 122, 255)); stroke(g, pts, 5, INK); g.ellipse(k(101, 56, 113, 68), fill=INK)
+    im.alpha_composite(sticker(shape(coins))); im.alpha_composite(sticker(shape(tag)))
+    put(im, art("num_1", 34), 52, 142); put(im, art("num_0", 34), 76, 142); put(im, art("num_5", 38), 150, 160); put(im, art("num_7", 48), 157, 62)
+    save(im, "school_shop")
+
+
 if __name__ == "__main__":
     letters(); trace(); sound(); words()
+    maths(); count(); compare(); sums(); clock(); shop()

@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- « Les nombres » : compter loin, comparer, plus et moins, l'heure, la marchande (ui/school). -->
+    <string name="hub_maths">Los números</string>
+    <string name="activity_count_far">Cuenta más</string>
+    <string name="activity_compare">Compara</string>
+    <string name="activity_sums">Más y menos</string>
+    <string name="activity_clock">La hora</string>
+    <string name="activity_shop">La tienda</string>
+    <string name="album_how_maths">Termina una serie con dos estrellas</string>
+
+    <!-- Consignes : affichées et dites -->
+    <string name="maths_how_many">¿Cuántos hay?</string>
+    <string name="maths_where_more">¿Dónde hay más?</string>
+    <string name="maths_where_less">¿Dónde hay menos?</string>
+    <string name="maths_which_sign">¿Qué signo va en medio?</string>
+    <string name="maths_how_many_together">¿Cuántos en total?</string>
+    <string name="maths_how_many_left">¿Cuántos quedan?</string>
+    <string name="maths_how_many_missing">¿Cuántos faltan?</string>
+    <string name="maths_what_time">¿Qué hora es?</string>
+    <string name="maths_pay">Paga el precio justo</string>
+    <string name="maths_pay_both">Paga los dos juntos</string>
+    <string name="maths_too_much">Es demasiado</string>
+    <string name="maths_not_enough">Todavía no es suficiente</string>
+
+    <!-- Seulement affichés -->
+    <string name="maths_set_clock">Pon el reloj en hora</string>
+    <string name="maths_is_less">%1$d es menor que %2$d</string>
+    <string name="maths_is_more">%1$d es mayor que %2$d</string>
+    <string name="maths_is_same">%1$d y %2$d son iguales</string>
+    <string name="maths_time_full">%1$d:00</string>
+    <string name="maths_time">%1$d:%2$02d</string>
+    <string name="maths_ready">¡Listo!</string>
+    <string name="maths_pay_button">Pagar</string>
+
+    <!-- Les heures (dites et affichées), dans l'ordre : une heure pile, et quart, et demie, moins le quart, puis deux heures… -->
+    <string-array name="maths_times">
+        <item>la una</item>
+        <item>la una y cuarto</item>
+        <item>la una y media</item>
+        <item>las dos menos cuarto</item>
+        <item>las dos</item>
+        <item>las dos y cuarto</item>
+        <item>las dos y media</item>
+        <item>las tres menos cuarto</item>
+        <item>las tres</item>
+        <item>las tres y cuarto</item>
+        <item>las tres y media</item>
+        <item>las cuatro menos cuarto</item>
+        <item>las cuatro</item>
+        <item>las cuatro y cuarto</item>
+        <item>las cuatro y media</item>
+        <item>las cinco menos cuarto</item>
+        <item>las cinco</item>
+        <item>las cinco y cuarto</item>
+        <item>las cinco y media</item>
+        <item>las seis menos cuarto</item>
+        <item>las seis</item>
+        <item>las seis y cuarto</item>
+        <item>las seis y media</item>
+        <item>las siete menos cuarto</item>
+        <item>las siete</item>
+        <item>las siete y cuarto</item>
+        <item>las siete y media</item>
+        <item>las ocho menos cuarto</item>
+        <item>las ocho</item>
+        <item>las ocho y cuarto</item>
+        <item>las ocho y media</item>
+        <item>las nueve menos cuarto</item>
+        <item>las nueve</item>
+        <item>las nueve y cuarto</item>
+        <item>las nueve y media</item>
+        <item>las diez menos cuarto</item>
+        <item>las diez</item>
+        <item>las diez y cuarto</item>
+        <item>las diez y media</item>
+        <item>las once menos cuarto</item>
+        <item>las once</item>
+        <item>las once y cuarto</item>
+        <item>las once y media</item>
+        <item>las doce menos cuarto</item>
+        <item>las doce</item>
+        <item>las doce y cuarto</item>
+        <item>las doce y media</item>
+        <item>la una menos cuarto</item>
+    </string-array>
+</resources>

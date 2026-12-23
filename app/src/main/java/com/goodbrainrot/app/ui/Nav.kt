@@ -58,6 +58,13 @@ object Routes {
     const val TRACE = "trace"
     const val FIRST_SOUND = "first_sound"
     const val FIRST_WORDS = "first_words"
+    // Devine › Les nombres (ui/school)
+    const val HUB_MATHS = "hub_maths"
+    const val COUNT_FAR = "count_far"
+    const val COMPARE = "compare"
+    const val SUMS = "sums"
+    const val CLOCK = "clock"
+    const val SHOP = "shop"
 
     // Reconnais (images)
     const val QUIZ_IMG_ANIMAL = "quiz_img_animal"
@@ -118,7 +125,7 @@ private const val NAV_DEBOUNCE_MS = 400L
 
 /** Menus calmes : la cadence d'image y baisse vite quand on ne touche à rien (voir [FramePacer]). */
 private val CALM_ROUTES = setOf(
-    Routes.WARNING, Routes.HOME, Routes.HUB_MUSIC, Routes.HUB_GUESS, Routes.HUB_DEVINE, Routes.HUB_LISTEN, Routes.HUB_CREATE, Routes.HUB_LITTLE, Routes.HUB_LETTERS,
+    Routes.WARNING, Routes.HOME, Routes.HUB_MUSIC, Routes.HUB_GUESS, Routes.HUB_DEVINE, Routes.HUB_LISTEN, Routes.HUB_CREATE, Routes.HUB_LITTLE, Routes.HUB_LETTERS, Routes.HUB_MATHS,
     Routes.LEARN, Routes.LEARN_LIST, Routes.ANIMAL_SOUNDS, Routes.VEHICLES, Routes.TROPHIES, Routes.ALBUM, Routes.WARDROBE, Routes.PARENTS, Routes.OPTIONS
 )
 
@@ -237,6 +244,13 @@ fun AppNavHost() {
         composable(Routes.TRACE) { com.goodbrainrot.app.ui.school.TraceScreen(onBack = back) }
         composable(Routes.FIRST_SOUND) { com.goodbrainrot.app.ui.school.FirstSoundScreen(onBack = back, onOpenReward = openReward) }
         composable(Routes.FIRST_WORDS) { com.goodbrainrot.app.ui.school.FirstWordsScreen(onBack = back, onOpenReward = openReward) }
+
+        composable(Routes.HUB_MATHS) { HubScreen(Routes.HUB_MATHS, openActivity, back) }
+        composable(Routes.COUNT_FAR) { com.goodbrainrot.app.ui.school.CountFarScreen(onBack = back, onOpenReward = openReward) }
+        composable(Routes.COMPARE) { com.goodbrainrot.app.ui.school.CompareScreen(onBack = back, onOpenReward = openReward) }
+        composable(Routes.SUMS) { com.goodbrainrot.app.ui.school.SumsScreen(onBack = back, onOpenReward = openReward) }
+        composable(Routes.CLOCK) { com.goodbrainrot.app.ui.school.ClockScreen(onBack = back, onOpenReward = openReward) }
+        composable(Routes.SHOP) { com.goodbrainrot.app.ui.school.ShopScreen(onBack = back, onOpenReward = openReward) }
 
         // Reconnais (images)
         composable(Routes.QUIZ_IMG_ANIMAL) { QuizScreen(type = QuizType.IMG_ANIMAL, onBack = back, onOpenReward = openReward) }
