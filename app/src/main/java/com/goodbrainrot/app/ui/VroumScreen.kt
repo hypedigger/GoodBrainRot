@@ -555,7 +555,7 @@ fun VroumScreen(onBack: () -> Unit, garage: String? = null) {
             else RaceSetupScreen(spr, vehicle, themeIdx, diff, endless, duelMode, onDiff = { SoundEngine.playVvUiToggle(); diff = it; Settings.chooseVroumDifficulty(it) },
                 onEndless = { }, onDuel = { }, onBack = { SoundEngine.playVvUiBack(); garageStep = if (duelMode) 2 else 1; phase = VPhase.SELECT },
                 onPlay = { t -> SoundEngine.playVvUiConfirm(); themeIdx = t; phase = if (duelMode) VPhase.DUEL else VPhase.PLAYING; runToken++ })
-            VPhase.KART -> com.goodbrainrot.app.ui.kart.KartRaceScreen(spr, vehicle, kartTrack, diff, runToken, onBack = { SoundEngine.playVvUiBack(); GameMusic.stop(); phase = VPhase.LEVEL }, onHorn = { hornFor(vehicle) }, onDone = { finishKart(it) })
+            VPhase.KART -> com.goodbrainrot.app.ui.kart.KartRaceScreen(spr, vehicle, kartTrack, diff, runToken, onBack = { SoundEngine.playVvUiBack(); GameMusic.stop(); phase = VPhase.LEVEL }, onHorn = { hornFor(vehicle) }, onRestart = { SoundEngine.playVvUiConfirm(); runToken++ }, onDone = { finishKart(it) })
             VPhase.DUEL -> DuelScreen(themeIdx, vehicle, vehicle2, spr, applyLabels, onBack = { phase = VPhase.LEVEL })
             VPhase.CUP_END -> VroumCupEnd(spr, cupIdx, cupStars, cupScores, cupRows.map { VStandRow(it.veh, it.me, 0, it.total, it.rival) },
                 onAgain = { SoundEngine.playVvUiConfirm(); cupRace = 0; cupStars.fill(0); cupScores.fill(0); startCupField(); themeIdx = cupThemeIdx(CUPS[cupIdx], 0); phase = VPhase.PLAYING; runToken++ },

@@ -60,6 +60,8 @@ import com.goodbrainrot.app.data.HighScores
 import com.goodbrainrot.app.data.Profiles
 import com.goodbrainrot.app.data.Rewards
 import com.goodbrainrot.app.ui.BackButton
+import com.goodbrainrot.app.ui.GamePauseMenu
+import com.goodbrainrot.app.ui.rememberGamePause
 import com.goodbrainrot.app.ui.DarkEdges
 import com.goodbrainrot.app.ui.KeepFullFrameRate
 import com.goodbrainrot.app.ui.QuizInk
@@ -118,7 +120,9 @@ fun JumpScreen(onBack: () -> Unit, onOpenReward: (String) -> Unit) {
         val record = HighScores.record(HighScores.Games.JUMP, c); val coins = Rewards.jump(c, s); Settings.addCoins(coins)
         result = Result(c, s, record && old > 0, maxOf(old, c), coins, moon, count)
     }
-    BackHandler(enabled = playing || over) { menu() }
+    BackHandler(enabled = over) { menu() }
+    val pause = rememberGamePause(playing)
+    LaunchedEffect(pause.open) { scene.held = false; if (pause.open) ToyVoice.hush() }
 
     // ce que les règles racontent : sons, voix, compteurs
     LaunchedEffect(scene) {
@@ -151,7 +155,7 @@ fun JumpScreen(onBack: () -> Unit, onOpenReward: (String) -> Unit) {
             AnimatedVisibility(ready, enter = fadeIn(), exit = fadeOut()) { Menu(land, unit, rules, count, onCount = { count = it; scene.load(fresh(), now = false); SoundEngine.playChime() }) { begin(false) } }
             BackButton(onBack = onBack, modifier = Modifier.align(Alignment.TopStart).padding(start = 4.dp))
         } else if (result == null) {
-            BackButton(onBack = { menu() }, modifier = Modifier.align(Alignment.TopStart).padding(start = 4.dp))
+            BackButton(onBack = { if (playing) pause.show() else menu() }, modifier = Modifier.align(Alignment.TopStart).padding(start = 4.dp))
             val h = 46.dp * unit
             GlassChip(Modifier.align(if (land) Alignment.TopStart else Alignment.TopCenter).padding(top = 7.dp, start = if (land) 70.dp else 0.dp).graphicsLayer { scaleX = pop.value; scaleY = pop.value }, h * 1.12f) {
                 Canvas(Modifier.size(h * 0.82f, h * 0.56f)) { cloudIcon(Color(0xFF8DB4F5)) }
@@ -169,6 +173,7 @@ fun JumpScreen(onBack: () -> Unit, onOpenReward: (String) -> Unit) {
     result?.let { r ->
         ToyEnd(stringResource(if (r.record) R.string.champion else R.string.end_well_done), r.earned, onBack = onBack, onReplay = { begin(true) }, onOpenReward = onOpenReward) { m, u -> ResultCard(r, m, u) }
     }
+    GamePauseMenu(pause, Color(0xFF5A4590), onRestart = { begin(true) }, onQuit = { menu() })
 }
 
 @Composable
