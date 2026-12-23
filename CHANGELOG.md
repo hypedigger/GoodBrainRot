@@ -1,5 +1,11 @@
 # Nouveautés — GoodBrainRot
 
+## 6.1 — 2026-12-23
+- **Vroum : un affichage de course bien plus calme.** La progression est une jauge debout, contre le bord droit : le repère descend vers le damier, à la hauteur de la voiture. Les concurrents et le fantôme y sont de petits points, et les derniers mètres s'affichent à côté.
+- **En haut, il ne reste que la place et le score.** La série (×2 à ×5) est une médaille accrochée au score, dont l'anneau se vide avec le temps qu'il reste.
+- **Un seul message à la fois**, qui ne passe plus sur rien. Les gros coups claquent dans une pastille orange, les petites réussites s'écrivent sans fond.
+- Le géant et le canon colorent doucement les bords de l'écran, au lieu de l'encadrer.
+
 ## 6.0 — 2026-12-23
 - **BrainRot, la mascotte, arrive !** Un petit cerveau rose en 3D qui dit bonjour, suit le doigt des yeux, rit quand on le chatouille et félicite l'enfant. Ses lèvres bougent quand il parle.
 - **Il a ses humeurs et dix costumes**, qui se gagnent seulement en apprenant. Il danse aussi sur ce que l'enfant joue au piano, au xylophone et aux pads. On peut couper sa voix en mode bébé.
