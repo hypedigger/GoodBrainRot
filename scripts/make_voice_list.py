@@ -294,6 +294,8 @@ def build():
             add(lang, "soft", "prompt", s[r], source=r)
         for n, word in enumerate(TEENS[lang], 11):
             add(lang, "soft", "digit", str(n), say=word.capitalize() + ".", source="jelly:count")
+        for r in sorted(k for k in s if k.startswith("ball_w_")):        # « Roulacolle » : le nom de chaque objet ramassé
+            add(lang, "soft", "name", s[r], source=r)
         for r in sorted(k for k in s if k.startswith("mascot_say_")):   # BrainRot, la mascotte (res/values*/mascot.xml)
             add(lang, "soft", "prompt", s[r], say=normalize(s[r]), source=r)
         for d in range(11):                                    # 10 : quiz « Compte ! »
