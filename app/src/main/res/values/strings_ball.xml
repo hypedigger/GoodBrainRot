@@ -11,7 +11,7 @@
     <string name="ball_best">Record: %1$d</string>
     <string name="ball_new_best">New record!</string>
     <string name="ball_tap_to_hear">Tap to hear the names</string>
-    <string name="ball_next">Next town</string>
+    <string name="ball_towns">Towns</string>
     <string name="ball_choose">Where shall we roll?</string>
     <string name="ball_unsupported">This phone cannot show this game.</string>
     <string name="ball_w_marble">Marble</string>

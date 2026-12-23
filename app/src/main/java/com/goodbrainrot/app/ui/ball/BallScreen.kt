@@ -119,7 +119,7 @@ fun BallScreen(onBack: () -> Unit, onOpenReward: (String) -> Unit) {
 
     LaunchedEffect(phase, round) { if (phase == BallPhase.PLAY) follow(context, stage, hud, renderer) { r -> result = r; phase = BallPhase.END } }
 
-    DarkEdges(town == 2 || phase == BallPhase.END)
+    DarkEdges(town == 2 || (town == 0 && phase == BallPhase.END))
     Box(Modifier.bleed().fillMaxSize().background(Color(0xFF9FD6F7))) {
         AndroidView(factory = { view }, modifier = Modifier.fillMaxSize())
         if (phase == BallPhase.PLAY) Box(Modifier.fillMaxSize().pointerInput(round) {
@@ -136,7 +136,7 @@ fun BallScreen(onBack: () -> Unit, onOpenReward: (String) -> Unit) {
                 failed -> Box(Modifier.align(Alignment.Center).padding(24.dp).menuGlass(20.dp).padding(18.dp)) { QuizText(stringResource(R.string.ball_unsupported), maxSp = 20f, maxLines = 4) }
                 phase == BallPhase.MENU -> BallMenu(icons, renderer::wantIcon, ::play)
                 phase == BallPhase.PLAY -> BallHudLayer(hud, stage, town, icons, renderer::wantIcon)
-                else -> result?.let { r -> BallEnd(r, icons, renderer::wantIcon, onReplay = { play(r.town) }, onNext = { play((r.town + 1) % BallTown.COUNT) }, onOpenReward = onOpenReward) }
+                else -> result?.let { r -> BallEnd(r, icons, renderer::wantIcon, onReplay = { play(r.town) }, onTowns = { menu() }, onOpenReward = onOpenReward) }
             }
             BackButton(onBack = { if (phase == BallPhase.MENU) onBack() else menu() })
         }

@@ -11,7 +11,7 @@
     <string name="ball_best">Record : %1$d</string>
     <string name="ball_new_best">Nouveau record !</string>
     <string name="ball_tap_to_hear">Touche pour écouter les noms</string>
-    <string name="ball_next">Autre ville</string>
+    <string name="ball_towns">Les villes</string>
     <string name="ball_choose">Où va-t-on rouler ?</string>
     <string name="ball_unsupported">Ce téléphone ne peut pas afficher ce jeu.</string>
     <string name="ball_w_marble">Bille</string>

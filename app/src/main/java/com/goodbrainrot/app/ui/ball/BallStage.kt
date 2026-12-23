@@ -87,6 +87,8 @@ internal class BallStage {
     /** Feu d'artifice : temps depuis l'éclatement, les objets collés s'envolent (< 0 : pas encore). */
     var burst = -1f
     var focusK = 1f
+    /** Pendant les fins, ce qui est très gros rapetisse un peu : on voit la planète, ou le bonhomme, dessous. */
+    var tidy = 0f
 
     private var camR = 0.3f; private var camYaw = 0f; private var dustT = 0f; private var showYaw = 0f; private var hintT = 0f; private var last = 0f; private var landed = 0; private var shellT = 0f; private var goal = -1; private var goalT = 0f
     private val p0 = FloatArray(3); private val e0 = FloatArray(3)
@@ -97,7 +99,7 @@ internal class BallStage {
         Thread({
             try {
                 val t0 = System.nanoTime(); val tw = BallTown.of(town); val sim = BallSim(tw, questMax, if (show) (System.nanoTime() % 1000).toInt() else 7)
-                if (show) { sim.r = 1.55f; sim.rv = 1.55f; sim.x = tw.showX; sim.z = tw.showZ; while (sim.step < tw.steps.size && sim.r >= BallKinds.ALL[tw.steps[sim.step]].need) sim.step++ }
+                if (show) { sim.r = 2.4f; sim.rv = 2.4f; sim.x = tw.showX; sim.z = tw.showZ; while (sim.step < tw.steps.size && sim.r >= BallKinds.ALL[tw.steps[sim.step]].need) sim.step++ }
                 val s = BallScene(sim, show); if (token == ticket) pending = s
                 Log.i("Ball", "town $town ready in ${(System.nanoTime() - t0) / 1_000_000} ms, ${sim.o.n} objects")
             } catch (e: Throwable) { Log.e("Ball", "town", e); broken = true }
@@ -107,7 +109,7 @@ internal class BallStage {
 
     fun adopt(): Boolean {
         val s = pending ?: return false; pending = null; scene = s; mode = if (s.show) Mode.SHOW else Mode.INTRO; t = 0f; fx.clear(); props.clear(); extras = 0; hurry = false; fx0 = -1f
-        planet = 0f; snow = 0f; space = 0f; white = 0f; showTown = true; showBall = true; burst = -1f; landed = 0; goal = -1
+        planet = 0f; snow = 0f; space = 0f; white = 0f; showTown = true; showBall = true; burst = -1f; tidy = 0f; landed = 0; goal = -1
         camR = s.sim.rv; camYaw = s.sim.yaw; focusK = 1f
         return true
     }
@@ -117,7 +119,7 @@ internal class BallStage {
         val dt = if (paused) 0f else dt0
         clock += dt; t += dt
         when (mode) {
-            Mode.SHOW -> { pilot(sim, dt); run(sim, dt); if ((sim.done || sim.r > 6.5f || t > 70f) && pending == null && last != -7f) { last = -7f; open(s.town.index, true) } else if (last == -7f && t < 1f) last = 0f }
+            Mode.SHOW -> { pilot(sim, dt); run(sim, dt); if ((sim.done || sim.r > 7f || t > 70f) && pending == null && last != -7f) { last = -7f; open(s.town.index, true) } else if (last == -7f && t < 1f) last = 0f }
             Mode.INTRO -> { sim.inX = 0f; sim.inY = 0f; if (hurry) t += dt * 3f; if (t >= INTRO_T) { mode = Mode.PLAY; t = 0f } }
             Mode.PLAY -> { steer(sim); run(sim, dt); if (sim.done) begin(sim) }
             Mode.FINALE -> finale(s, dt)
@@ -163,10 +165,10 @@ internal class BallStage {
         fov = if (tall) 60f else 42f
         camR += (sim.rv - camR) * (1f - exp(-dt * 1.7f)); camYaw += (sim.yaw - camYaw) * (1f - exp(-dt * 7f))
         val pitch: Float; val dist: Float; val yaw: Float
-        if (mode == Mode.SHOW) { showYaw += dt * 0.10f; yaw = showYaw; pitch = 0.40f; dist = camR * reach(if (tall) 3.4f else 3.0f) } else { yaw = camYaw; pitch = if (tall) 0.50f else 0.34f; dist = camR * reach(if (tall) 2.75f else 2.65f) }
+        if (mode == Mode.SHOW) { showYaw += dt * 0.10f; yaw = showYaw; pitch = 0.40f; dist = camR * reach(if (tall) 3.1f else 3.5f) } else { yaw = camYaw; pitch = if (tall) 0.50f else 0.34f; dist = camR * reach(if (tall) 2.75f else 2.95f) }
         val fx = sin(yaw); val fz = -cos(yaw)
         // en hauteur, on voit loin devant ; la boule reste dans le bas de l'image
-        val ahead = camR * (if (mode == Mode.SHOW) 0f else if (tall) 2.0f else 0.9f); val up = camR * (if (mode == Mode.SHOW) (if (tall) -1.6f else -0.75f) else 0.9f)
+        val ahead = camR * (if (mode == Mode.SHOW) 0f else if (tall) 2.0f else 0.9f); val up = camR * (if (mode == Mode.SHOW) (if (tall) -1.5f else -0.5f) else 0.9f)
         look[0] = sim.x + fx * ahead; look[1] = max(0f, sim.y - sim.rv) + camR * 0.4f + up; look[2] = sim.z + fz * ahead
         eye[0] = look[0] - fx * cos(pitch) * dist; eye[1] = look[1] + sin(pitch) * dist; eye[2] = look[2] - fz * cos(pitch) * dist
         focusK = 1f
@@ -197,15 +199,18 @@ internal class BallStage {
 
     private fun finale(sc: BallScene, dt: Float) {
         val r = sc.sim.r; rad = r; val tall = h > w; fov = if (tall) 60f else 42f; val yaw = camYaw; val fx1 = sin(yaw); val fz1 = -cos(yaw); val soft = 1f - exp(-dt * 3.2f); squash = 0f
+        // la place du bilan : le sujet monte (téléphone debout) ou se range à gauche (couché) avant que la carte n'arrive
+        fun halfH(d: Float) = d * tan(fov * PI_F / 360f)
+        fun aside(d: Float, from: Float): Float = if (tall) 0f else 0.46f * halfH(d) * w / h * s(from, from + 1.1f)
         when (sc.town.finale) {
             BallFinale.PLANET -> {
                 squash = -0.12f * s(0f, 0.7f) * (1f - s(0.75f, 0.95f)) + 0.10f * s(0.8f, 1.0f) * (1f - s(1.0f, 1.9f))
                 val up = max(0f, t - 0.85f); val y = 46f * up * up / (1f + 0.12f * up); val top = 520f; at[0] = p0[0]; at[2] = p0[2]; at[1] = p0[1] + min(y, top - (top * 0.12f) * exp(-(up - 3f) * 0.8f))
-                space = s(1.6f, 3.6f); planet = s(2.2f, 4.6f); showTown = t < 3.7f
+                tidy = 0.42f * s(1.8f, 4f); space = s(1.6f, 3.6f); planet = s(2.2f, 4.6f); showTown = t < 3.7f
                 spin(0.25f, 0.95f, 0.1f, dt * (0.9f * s(0.6f, 1.6f) * (1f - 0.62f * s(3f, 5f))))
                 if (t < 3f && t > 0.8f) for (i in 0..3) fx.add(if (i % 2 == 0) BallFx.SPARK else BallFx.GLOW, at[0] + (fx.rnd.nextFloat() - 0.5f) * r, at[1] - r, at[2] + (fx.rnd.nextFloat() - 0.5f) * r, 0f, -r * 2f, 0f, 0.8f, r * 0.3f, r * 0.05f, BallFx.BRIGHT[fx.rnd.nextInt(6)], 1f, 0f, 0.5f)
-                val d = r * reach(if (tall) 1.75f else 2.1f); val k = s(0.6f, 3.4f)
-                ease(look, at[0], at[1] + r * (if (tall) -0.75f else 0f) * k, at[2], if (t < 1.2f) soft else 1f - exp(-dt * 14f))
+                val d = r * reach(if (tall) 2.0f else 2.25f); val k = s(0.6f, 3.4f); val side = aside(d, 4.5f)
+                ease(look, at[0] + cos(yaw) * side, at[1] + halfH(d) * (if (tall) -0.36f else 0.10f) * k, at[2] + sin(yaw) * side, if (t < 1.2f) soft else 1f - exp(-dt * 14f))
                 val pit = 0.30f - 0.18f * k; ease(eye, look[0] - fx1 * cos(pit) * d, look[1] + sin(pit) * d, look[2] - fz1 * cos(pit) * d, if (t < 1.2f) soft else 1f - exp(-dt * 9f))
                 props[0].let { m -> val a = clock * 0.45f; m.s = r * 0.27f * pop((t - 4f) / 0.8f).coerceAtLeast(0f) * (if (t > 4f) 1f else 0f); m.p[0] = at[0] + cos(a) * r * 1.95f; m.p[1] = at[1] + r * (0.45f + 0.35f * sin(a)); m.p[2] = at[2] + sin(a) * r * 1.95f }
                 for (i in 1 until props.size) { val c = props[i]; val a = i * 2.4f + clock * 0.16f; val e = sin(i * 1.7f) * 0.75f; val dx = cos(a) * cos(e); val dy = sin(e); val dz = sin(a) * cos(e); c.s = r * 0.13f * (if (t > 3.2f + i * 0.12f) pop((t - 3.2f - i * 0.12f) / 0.6f) else 0f); c.p[0] = at[0] + dx * r * 1.42f; c.p[1] = at[1] + dy * r * 1.42f; c.p[2] = at[2] + dz * r * 1.42f; upTo(dx, dy, dz, c.q) }
@@ -213,7 +218,7 @@ internal class BallStage {
                 if (t > 4.4f) { shellT -= dt; if (shellT <= 0f) { shellT = 0.35f; val a = fx.rnd.nextFloat() * TWO_PI; fx.add(BallFx.SPARK, at[0] + cos(a) * r * 1.9f, at[1] + (fx.rnd.nextFloat() - 0.5f) * r * 3f, at[2] + sin(a) * r * 1.9f, 0f, 0f, 0f, 0.9f, r * 0.05f, r * 0.24f, 0xFFF1B0, 1f, 0f, 0f) } }
             }
             BallFinale.SNOWMAN -> {
-                at[0] = p0[0]; at[1] = r + (p0[1] - r) * (1f - s(0f, 0.6f)); at[2] = p0[2]; snow = s(0.1f, 1.7f); spin(0f, 1f, 0f, dt * 2.6f * (1f - s(0.6f, 1.7f)))
+                at[0] = p0[0]; at[1] = r + (p0[1] - r) * (1f - s(0f, 0.6f)); at[2] = p0[2]; snow = s(0.1f, 1.7f); tidy = 0.55f * s(0.3f, 1.6f); spin(0f, 1f, 0f, dt * 2.6f * (1f - s(0.6f, 1.7f)))
                 val r1 = r * 0.72f; val r2 = r * 0.52f; val y1 = r * 1.78f; val y2 = y1 + r1 * 0.80f + r2 * 0.80f
                 fun fall(t0: Float, y: Float): Float { val u = ((t - t0) / 0.55f).coerceIn(0f, 1f); return y + (1f - u * u) * r * 7f }
                 fun jelly(t0: Float): Float { val u = t - t0 - 0.55f; return if (u < 0f) 0f else -0.17f * exp(-u * 5f) * cos(u * 17f) }
@@ -229,7 +234,7 @@ internal class BallStage {
                 set(props[6], 3.2f, 0f, extra[1] + r1 * 0.86f, 0f, r2 * 0.80f); set(props[7], 3.7f, 0f, hy + r2 * 0.80f + max(0f, 4.05f - t) * r * 3f, 0f, r2 * 0.70f)
                 if (t > 3.7f) props[7].s = r2 * 0.70f
                 shellT -= dt; if (shellT <= 0f) { shellT = 0.12f; fx.snow(look[0], look[1], look[2], r * 1.5f, 5) }
-                val d = r * reach(if (tall) 2.9f else 3.1f); val pit = 0.16f; ease(look, at[0], r * (if (tall) 1.05f else 2.0f), at[2], soft); ease(eye, look[0] - fx1 * cos(pit) * d, look[1] + sin(pit) * d + r * 0.6f, look[2] - fz1 * cos(pit) * d, soft)
+                val d = r * reach(if (tall) 2.7f else 2.9f); val pit = 0.16f; val side = aside(d, 3.8f); ease(look, at[0] + cos(yaw) * side, r * 2f - halfH(d) * (if (tall) 0.34f else -0.10f), at[2] + sin(yaw) * side, soft); ease(eye, look[0] - fx1 * cos(pit) * d, look[1] + sin(pit) * d + r * 0.6f, look[2] - fz1 * cos(pit) * d, soft)
             }
             BallFinale.FIREWORKS -> {
                 squash = -0.16f * s(0f, 0.75f) * (1f - s(0.8f, 0.95f)) + 0.14f * s(0.85f, 1f)
@@ -237,9 +242,9 @@ internal class BallStage {
                 if (up > 0f && burst < 0f) for (i in 0..4) fx.add(if (i % 2 == 0) BallFx.GLOW else BallFx.SPARK, at[0] + (fx.rnd.nextFloat() - 0.5f) * r, at[1] - r * 0.8f, at[2] + (fx.rnd.nextFloat() - 0.5f) * r, (fx.rnd.nextFloat() - 0.5f) * r, -r * 3f, (fx.rnd.nextFloat() - 0.5f) * r, 0.9f, r * 0.35f, r * 0.06f, BallFx.BRIGHT[fx.rnd.nextInt(6)], 1f, r, 0.5f)
                 val rx = cos(yaw); val rz = sin(yaw)
                 if (burst >= 0f) burst += dt
-                if (up > 1.4f && burst < 0f) { burst = 0f; showBall = false; white = 0.85f; for (i in 0..2) fx.shell(at[0], at[1], at[2], r * (1.2f + 0.7f * i), 0, BallFx.BRIGHT[i], rx, rz); shellT = 0.7f }
-                if (burst > 0f) { shellT -= dt; if (shellT <= 0f) { shellT = 0.5f; landed++; val a = (fx.rnd.nextFloat() - 0.5f); val b = (fx.rnd.nextFloat() - 0.5f); fx.shell(at[0] + rx * a * r * (if (tall) 5f else 13f), top + b * r * 5f, at[2] + rz * a * r * (if (tall) 5f else 13f), r * (0.75f + 0.5f * fx.rnd.nextFloat()), landed % 3, BallFx.BRIGHT[landed % 6], rx, rz) } }
-                val d = r * reach(if (tall) 3.4f else 3.4f); ease(look, at[0], min(at[1], top) - r * (if (tall) 2.6f else 1.6f) * s(1f, 2.4f), at[2], 1f - exp(-dt * 5f)); ease(eye, look[0] - fx1 * d, max(r * 1.2f, look[1] - r * 3.0f * s(1f, 2.4f)), look[2] - fz1 * d, 1f - exp(-dt * 4f))
+                if (up > 1.4f && burst < 0f) { burst = 0f; showBall = false; white = 0.85f; for (i in 0..2) fx.shell(at[0], at[1], at[2], r * (1.5f + 0.8f * i), 0, BallFx.SHELL[i], rx, rz); shellT = 0.7f }
+                if (burst > 0f) { shellT -= dt; if (shellT <= 0f) { shellT = 0.36f; landed++; val a = (fx.rnd.nextFloat() - 0.5f); val b = (fx.rnd.nextFloat() - 0.5f); fx.shell(at[0] + rx * a * r * (if (tall) 4.6f else 9f), top + b * r * 4.4f, at[2] + rz * a * r * (if (tall) 4.6f else 9f), r * (1.05f + 0.75f * fx.rnd.nextFloat()), landed % 3, BallFx.SHELL[landed % 6], rx, rz) } }
+                val d = r * reach(3.4f); val side = aside(d, 3.6f); ease(look, at[0] + rx * side, min(at[1], top) - r * (if (tall) 2.9f else 1.2f) * s(1f, 2.4f), at[2] + rz * side, 1f - exp(-dt * 5f)); ease(eye, look[0] - fx1 * d, max(r * 1.2f, look[1] - r * 3.0f * s(1f, 2.4f)), look[2] - fz1 * d, 1f - exp(-dt * 4f))
             }
         }
         white = max(0f, white - dt * 1.6f)
