@@ -98,6 +98,8 @@ internal class PopBook(val spreads: Int, private val coverColor: Int, private va
     @Volatile var locked = false
     /** Pages collées : on touche la scène, mais rien ne se tourne. */
     @Volatile var still = false
+    /** Feuilles que l'on peut tourner (0 : la couverture, [spreads] : le dos). */
+    @Volatile var leaves = 0..spreads
     /** Cadre : 1 = tout le livre, moins = de plus près. */
     @Volatile var frame = 1f
     @Volatile var pace = 1f
@@ -127,7 +129,7 @@ internal class PopBook(val spreads: Int, private val coverColor: Int, private va
 
     private fun pos(): Float = if (turner.active) from + turner.t else page.toFloat()
 
-    private fun canLeaf(i: Int) = !still && i in 0..spreads && has(i) && has(i + 1)
+    private fun canLeaf(i: Int) = !still && i in leaves && has(i) && has(i + 1)
     private fun startAuto(forward: Boolean) {
         if (turner.active) { if (!turner.held) turner.auto(if (forward) 1 else 0); return }
         val f = if (forward) page else page - 1; if (!canLeaf(f)) return
