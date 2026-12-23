@@ -339,7 +339,7 @@ private fun SumScene(q: MathRules.Sum, picture: Trimmed, round: Int, solved: Boo
                 }
                 q.plus -> {
                     val from = Offset(size.width + cell, o.y)
-                    drawCircle(Color(0xFF7FB3FF), cell * 0.45f, Offset(from.x + (o.x - from.x) * u, o.y - sin(u * 3f * PI.toFloat()).let { abs(it) } * cell * 0.25f), 0.35f)
+                    if (!lit) drawCircle(Color(0xFF7FB3FF), cell * 0.45f, Offset(from.x + (o.x - from.x) * u, o.y - sin(u * 3f * PI.toFloat()).let { abs(it) } * cell * 0.25f), 0.35f)
                     picture(picture, Offset(from.x + (o.x - from.x) * u, o.y - abs(sin(u * 3f * PI.toFloat())) * cell * 0.25f), cell * 0.86f)
                 }
                 else -> {
@@ -379,7 +379,7 @@ internal fun ClockScreen(onBack: () -> Unit, onOpenReward: (String) -> Unit) {
         Box(md, contentAlignment = Alignment.Center) {
             BoxWithConstraints(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                 val side = minOf(maxWidth, maxHeight, 460.dp)
-                ClockView(if (set) mine else t, if (set) phrases[mine.phrase] else ask, Modifier.size(side), onDrag = if (!set) null else ({ minute, a ->
+                ClockView(if (set) mine else t, if (set) phrases[mine.phrase] else ask, Modifier.size(side), hint = if (set && s.open && s.tried.size >= 2) t else null, onDrag = if (!set) null else ({ minute, a ->
                     if (s.open) {
                         val next = MathRules.drag(mine, minute, a, step)
                         if (next != mine) { mine = next; Haptics.tap(context); SoundEngine.playTick() }
@@ -478,7 +478,7 @@ private fun Toy(toy: Trimmed, price: Int, sold: Boolean, key: Int, modifier: Mod
         picture(toy, c, side)
         // l'étiquette, attachée en bas à droite
         val w = side * 0.62f; val h = side * 0.36f
-        val l = (center.x + side * 0.12f).coerceAtMost(size.width - w); val t = size.height - h - 1f
+        val l = (center.x + side * 0.12f).coerceAtMost(size.width - w); val t = size.height - h * 1.2f
         val tag = Path().apply { moveTo(l, t + h / 2f); lineTo(l + h * 0.42f, t); lineTo(l + w, t); lineTo(l + w, t + h); lineTo(l + h * 0.42f, t + h); close() }
         drawPath(tag, Color(0xFF3A1D5C), style = Stroke(h * 0.16f, join = StrokeJoin.Round)); drawPath(tag, Color(0xFFFFE27A)); drawCircle(Color(0xFF3A1D5C), h * 0.07f, Offset(l + h * 0.34f, t + h / 2f))
         thinNumbers("$price", Rect(l + h * 0.55f, t + h * 0.16f, l + w - h * 0.12f, t + h * 0.84f), Color(0xFF3A1D5C), 17f)
