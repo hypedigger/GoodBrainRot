@@ -45,6 +45,8 @@ import com.goodbrainrot.app.R
 import com.goodbrainrot.app.audio.Haptics
 import com.goodbrainrot.app.audio.MenuSfx
 import com.goodbrainrot.app.ui.fx.DeepScenery
+import com.goodbrainrot.app.ui.fx.SeasonField
+import com.goodbrainrot.app.ui.fx.Seasons
 import com.goodbrainrot.app.ui.fx.Tilt
 import kotlin.math.PI
 import kotlin.math.abs
@@ -80,7 +82,7 @@ enum class MenuTheme(val portrait: Int, val landscape: Int, internal val kind: I
 fun menuThemeFor(hubRoute: String): MenuTheme = when (hubRoute) {
     Routes.HUB_MUSIC, Routes.LEARN -> MenuTheme.MUSIC
     Routes.HUB_GUESS -> MenuTheme.RECOGNIZE
-    Routes.HUB_DEVINE, Routes.HUB_LITTLE -> MenuTheme.DEVINE
+    Routes.HUB_DEVINE, Routes.HUB_LITTLE, Routes.HUB_LETTERS, Routes.HUB_MATHS -> MenuTheme.DEVINE
     Routes.HUB_LISTEN -> MenuTheme.LISTEN
     Routes.HUB_GAMES -> MenuTheme.GAMES
     Routes.HUB_CREATE -> MenuTheme.CREATE
@@ -98,13 +100,16 @@ fun menuThemeFor(hubRoute: String): MenuTheme = when (hubRoute) {
 fun MenuBackdrop(theme: MenuTheme, modifier: Modifier = Modifier, content: @Composable BoxScope.() -> Unit) {
     val dp = LocalDensity.current.density
     val field = remember(theme) { FloatField(theme.kind, theme.sfx) }
+    // la saison et les petites fêtes, d'après la date du téléphone (voir Seasons)
+    val look = Seasons.look.value
+    val season = remember(theme, look) { if (look.plain) null else SeasonField(look, theme.ordinal, Seasons.today().toEpochDay()) }
     var tick by remember { mutableLongStateOf(0L) }
-    LaunchedEffect(field) {
+    LaunchedEffect(field, season) {
         var last = 0L
         while (true) withFrameNanos { t ->
             val dt = if (last == 0L) 0f else ((t - last) / 1e9f).coerceIn(0f, 0.05f)
             last = t
-            field.step(dt)
+            field.step(dt); season?.step(dt)
             tick = t
         }
     }
@@ -114,7 +119,7 @@ fun MenuBackdrop(theme: MenuTheme, modifier: Modifier = Modifier, content: @Comp
             .fillMaxSize()
             .clipToBounds()
             // (les tuiles et les boutons consomment leur appui : seuls les touchers « dans le décor » arrivent ici)
-            .pointerInput(field) { detectTapGestures(onTap = { field.tap(it.x, it.y) }) }
+            .pointerInput(field, season) { detectTapGestures(onTap = { if (season?.tap(it.x, it.y) == true) { MenuSfx.tap(theme.sfx); Haptics.tap(0f) } else field.tap(it.x, it.y) }) }
     ) {
         // secousse de l'écran quand un objet explose : le décor et les objets bougent, pas les tuiles du menu
         val shake = Modifier.fillMaxSize().graphicsLayer {
@@ -124,9 +129,11 @@ fun MenuBackdrop(theme: MenuTheme, modifier: Modifier = Modifier, content: @Comp
             scaleX = zoom; scaleY = zoom
         }
         DeepScenery(if (maxWidth > maxHeight) theme.landscape else theme.portrait, shake)   // (en relief quand on penche le téléphone)
+        if (theme == MenuTheme.HOME) { val wide = maxWidth > maxHeight; com.goodbrainrot.app.ui.fx.WarmSeasons(remember(wide) { MenuTheme.entries.map { if (wide) it.landscape else it.portrait } }) }
         Canvas(shake) {
             tick   // (lu ici : seule la phase de dessin est rejouée à chaque image, pas la composition)
             field.layout(size.width, size.height, dp)
+            season?.let { it.layout(size.width, size.height, dp); it.draw(this, Tilt.x.floatValue, Tilt.y.floatValue) }
             field.tilt(Tilt.x.floatValue, Tilt.y.floatValue)
             field.draw(this)
         }

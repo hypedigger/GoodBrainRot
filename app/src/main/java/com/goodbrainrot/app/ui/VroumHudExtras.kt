@@ -85,12 +85,15 @@ internal fun DrawScope.drawReadyBurst(p: Float, c: Offset, r: Float, main: Color
 }
 
 /** Mémoire des animations du bouton BOOST : instants (horloge murale) du dernier plein, de chaque niveau gagné, du dernier cran débloqué. */
+/** Une jauge de boost à crans : le bouton BOOST la dessine sans savoir quel jeu la remplit. */
+internal interface VGauge { val boost: Float; val boostSeg: Int; val boosting: Boolean }
+
 private class BoostFx {
     val clock = HudClock()
     private var seen = false; private var full = false; private var lvl = 0; private var seg = 1
     var fullAt = -9f; var segAt = -9f; var segIdx = -1
     val lvlAt = FloatArray(VroumGame.MAX_SEG) { -9f }
-    fun update(g: VroumGame): Float {
+    fun update(g: VGauge): Float {
         val now = clock.now
         val f = g.boost >= g.boostSeg - 0.01f
         val l = (g.boost + 0.01f).toInt().coerceIn(0, g.boostSeg)
@@ -113,7 +116,7 @@ private const val GAUGE_SWEEP = 270f          // … et fait les trois quarts du
  * ils sont pleins. Jauge pleine : éclat, rebond du bouton, puis un reflet qui court le long de la jauge.
  */
 @Composable
-internal fun BoostButton(g: VroumGame, frame: Int, modifier: Modifier = Modifier, onTap: () -> Unit) {
+internal fun BoostButton(g: VGauge, frame: Int, modifier: Modifier = Modifier, onTap: () -> Unit) {
     @Suppress("UNUSED_EXPRESSION") frame
     val fx = remember(g) { BoostFx() }
     val now = fx.update(g)

@@ -153,6 +153,8 @@ object Sfx {
         "gz_tick" to R.raw.sfx_gz_tick,
         "gz_coin" to R.raw.sfx_gz_coin,
         "gz_buy" to R.raw.sfx_gz_buy,
+        // Boîte à matières : l'eau qui coule (la gerbe de Turbo Glisse, en boucle)
+        "bt_spray" to R.raw.sfx_bt_spray,
     )
 
     fun init(context: Context) {

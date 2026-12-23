@@ -164,6 +164,6 @@ internal fun TiltHost() {
 }
 
 /** Économie d'énergie, ou animations coupées dans les réglages du téléphone. */
-private fun resting(c: Context): Boolean =
+internal fun resting(c: Context): Boolean =
     (c.getSystemService(Context.POWER_SERVICE) as PowerManager).isPowerSaveMode ||
         Settings.Global.getFloat(c.contentResolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f) == 0f
