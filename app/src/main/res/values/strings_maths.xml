@@ -2,7 +2,7 @@
 <resources>
     <!-- « Les nombres » : compter loin, comparer, plus et moins, l'heure, la marchande (ui/school). -->
     <string name="hub_maths">Numbers</string>
-    <string name="activity_count_far">Count far</string>
+    <string name="activity_count_far">Count higher</string>
     <string name="activity_compare">Compare</string>
     <string name="activity_sums">Plus and minus</string>
     <string name="activity_clock">Tell the time</string>
