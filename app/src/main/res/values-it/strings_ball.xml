@@ -11,7 +11,7 @@
     <string name="ball_best">Record: %1$d</string>
     <string name="ball_new_best">Nuovo record!</string>
     <string name="ball_tap_to_hear">Tocca per sentire i nomi</string>
-    <string name="ball_next">Altra città</string>
+    <string name="ball_towns">Le città</string>
     <string name="ball_choose">Dove si rotola?</string>
     <string name="ball_unsupported">Questo telefono non può mostrare questo gioco.</string>
     <string name="ball_w_marble">Biglia</string>

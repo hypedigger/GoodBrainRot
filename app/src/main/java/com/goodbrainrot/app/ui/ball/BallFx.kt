@@ -15,6 +15,7 @@ internal class BallFx {
         const val PUFF = 0; const val SPARK = 1; const val RING = 2; const val CONFETTI = 3; const val FLAKE = 4; const val GLOW = 5
         val PARTY = intArrayOf(0xFF4D5E, 0xFFC92E, 0x2FB8FF, 0x41CF6B, 0xFF7AB8, 0xA66BFF)
         val BRIGHT = intArrayOf(0xFF6A7A, 0xFFD65A, 0x63D0FF, 0x7CF09A, 0xFF9AD0, 0xC39BFF)
+        val SHELL = intArrayOf(0xFF3355, 0xFFB020, 0x2FA6FF, 0x35E072, 0xFF4FB4, 0x9A58FF)
     }
     private val x = FloatArray(N); private val y = FloatArray(N); private val z = FloatArray(N)
     private val vx = FloatArray(N); private val vy = FloatArray(N); private val vz = FloatArray(N)
@@ -78,16 +79,16 @@ internal class BallFx {
 
     /** Une fusée qui éclate : sphère, cœur ou étoile d'étincelles, face à la caméra ([rx, rz] : sa droite). */
     fun shell(px: Float, py: Float, pz: Float, r: Float, shape: Int, c: Int, rx: Float, rz: Float) {
-        val c2 = BRIGHT[rnd.nextInt(6)]; val n = 96
+        val c2 = SHELL[rnd.nextInt(6)]; val n = 96
         add(GLOW, px, py, pz, 0f, 0f, 0f, 0.55f, r * 1.6f, r * 0.4f, 0xFFFFFF, 0.9f, 0f, 0f)
         for (i in 0 until n) {
             val a = i * TWO_PI / n; val v = r * 2.7f
-            if (shape == 0) { val t = 1f - 2f * (i + 0.5f) / n; val q = sqrt(1f - t * t); val b = i * 2.4f; val w = v * (0.9f + 0.15f * f()); add(GLOW, px, py, pz, cos(b) * q * w, t * w, sin(b) * q * w, 1.3f + 0.6f * f(), r * 0.13f, r * 0.05f, if (i % 3 == 0) c2 else c, 1f, r * 0.9f, 2.0f) }
+            if (shape == 0) { val t = 1f - 2f * (i + 0.5f) / n; val q = sqrt(1f - t * t); val b = i * 2.4f; val w = v * (0.9f + 0.15f * f()); add(GLOW, px, py, pz, cos(b) * q * w, t * w, sin(b) * q * w, 1.5f + 0.7f * f(), r * 0.21f, r * 0.08f, if (i % 3 == 0) c2 else c, 1f, r * 0.7f, 2.0f); if (i % 2 == 0) add(GLOW, px, py, pz, cos(b) * q * w * 0.62f, t * w * 0.62f, sin(b) * q * w * 0.62f, 1.1f + 0.5f * f(), r * 0.15f, r * 0.05f, c2, 0.9f, r * 0.7f, 2.0f) }
             else {
                 var hx: Float; var hy: Float
                 if (shape == 1) { val s = sin(a); hx = s * s * s; hy = (13f * cos(a) - 5f * cos(2 * a) - 2f * cos(3 * a) - cos(4 * a)) / 16f }
                 else { val p = a / TWO_PI * 5f; val k = p - p.toInt(); val i0 = p.toInt(); val a0 = i0 * TWO_PI / 5f; val m = if (k < 0.5f) k * 2f else 2f - k * 2f; val a1 = if (k < 0.5f) a0 else a0 + TWO_PI / 5f; val am = a0 + TWO_PI / 10f; hx = sin(a1) * (1f - m) + sin(am) * 0.45f * m; hy = cos(a1) * (1f - m) + cos(am) * 0.45f * m }
-                add(GLOW, px, py, pz, hx * v * rx, hy * v, hx * v * rz, 1.5f + 0.3f * f(), r * 0.14f, r * 0.05f, if (i % 4 == 0) 0xFFFFFF else c, 1f, r * 0.7f, 2.0f)
+                add(GLOW, px, py, pz, hx * v * rx, hy * v, hx * v * rz, 1.7f + 0.3f * f(), r * 0.21f, r * 0.08f, if (i % 6 == 0) 0xFFFFFF else c, 1f, r * 0.55f, 2.0f); if (i % 2 == 0) add(GLOW, px, py, pz, hx * v * rx * 0.72f, hy * v * 0.72f, hx * v * rz * 0.72f, 1.3f + 0.4f * f(), r * 0.14f, r * 0.04f, c2, 0.8f, r * 0.55f, 2.0f)
             }
         }
     }

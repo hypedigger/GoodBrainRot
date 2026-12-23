@@ -324,7 +324,7 @@ internal class BallRenderer(private val stage: BallStage) : GLSurfaceView.Render
             val k = BallKinds.ALL[o.kind[i]]; var sc = o.scale[i]; val size = k.size * sc
             if (st == BallObjects.STUCK) {
                 if (!stage.showBall && stage.burst < 0f) continue
-                val rel = size / r; val fade = ((rel - 0.022f) / 0.02f).coerceIn(0f, 1f); if (fade <= 0f) continue
+                val rel = size / r; val fade = ((rel - 0.022f) / 0.02f).coerceIn(0f, 1f); if (fade <= 0f) continue; sc *= 1f - stage.tidy * ((rel - 0.18f) / 0.35f).coerceIn(0f, 1f)
                 val t = o.t[i]; val q4 = i * 4
                 rot(bq, o.dx[i], o.dy[i], o.dz[i], tv); val sq = if (o.off[i] > 0f) 0f else stage.squash
                 var ox = tv[0] * (r + o.off[i]); var oy = tv[1] * (r + o.off[i]) * (1f + sq); var oz = tv[2] * (r + o.off[i]); val dx = tv[0]; val dy = tv[1]; val dz = tv[2]

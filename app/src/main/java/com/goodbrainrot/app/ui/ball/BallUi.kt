@@ -103,17 +103,17 @@ internal fun BallMenu(icons: Map<Int, ImageBitmap>, want: (Int) -> Unit, onPlay:
     BoxWithConstraints(Modifier.fillMaxSize()) {
         val land = maxWidth > maxHeight; val big = minOf(maxWidth, maxHeight) >= 560.dp
         val title = stringResource(R.string.activity_ball); val row = (maxHeight * 0.125f).coerceIn(74.dp, 140.dp)
-        PaperTitle(title, Modifier.align(Alignment.TopCenter).padding(horizontal = 62.dp).padding(top = if (land) 2.dp else 6.dp).fillMaxWidth().height(if (land) 56.dp else if (big) 110.dp else 76.dp))
+        PaperTitle(title, Modifier.align(Alignment.TopCenter).padding(horizontal = 62.dp).padding(top = if (land) 2.dp else 6.dp).fillMaxWidth().height(if (land) (if (big) 92.dp else 54.dp) else if (big) 116.dp else 76.dp))
         if (land) Row(Modifier.align(Alignment.BottomCenter).padding(horizontal = 16.dp, vertical = 12.dp).widthIn(max = 900.dp).fillMaxWidth().height((maxHeight * 0.36f).coerceIn(104.dp, 190.dp)), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            for (i in 0..2) TownCard(i, finals[i], icons, want, Modifier.weight(1f).fillMaxHeight()) { onPlay(i) }
+            for (i in 0..2) TownCard(i, finals[i], big, icons, want, Modifier.weight(1f).fillMaxHeight()) { onPlay(i) }
         } else Column(Modifier.align(Alignment.BottomCenter).padding(horizontal = 18.dp, vertical = 16.dp).widthIn(max = 620.dp).fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(11.dp)) {
-            for (i in 0..2) TownCard(i, finals[i], icons, want, Modifier.fillMaxWidth().height(row)) { onPlay(i) }
+            for (i in 0..2) TownCard(i, finals[i], big, icons, want, Modifier.fillMaxWidth().height(row)) { onPlay(i) }
         }
     }
 }
 
 @Composable
-private fun TownCard(i: Int, art: Int, icons: Map<Int, ImageBitmap>, want: (Int) -> Unit, modifier: Modifier, onClick: () -> Unit) {
+private fun TownCard(i: Int, art: Int, big: Boolean, icons: Map<Int, ImageBitmap>, want: (Int) -> Unit, modifier: Modifier, onClick: () -> Unit) {
     val context = LocalContext.current; val name = stringResource(TOWN_NAMES[i])
     @Suppress("UNUSED_EXPRESSION") HighScores.version.value
     val best = remember(HighScores.version.value) { HighScores.best(HighScores.Games.BALL + TOWN_KEYS[i]) }
@@ -129,8 +129,8 @@ private fun TownCard(i: Int, art: Int, icons: Map<Int, ImageBitmap>, want: (Int)
     ) {
         BoxWithConstraints(Modifier.weight(0.34f).fillMaxHeight(), contentAlignment = Alignment.Center) { BallIcon(art, icons, want, Modifier.size(minOf(maxWidth, maxHeight))) }
         Column(Modifier.weight(0.66f), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(3.dp)) {
-            QuizText(name, maxSp = 24f, minSp = 12f, maxLines = 2)
-            if (best > 0) Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) { Canvas(Modifier.size(17.dp)) { quizStar(center, size.minDimension * 0.44f, true) }; QuizText(stringResource(R.string.ball_best, best), maxSp = 16f, weight = FontWeight.Bold, modifier = Modifier.weight(1f, fill = false)) }
+            QuizText(name, maxSp = if (big) 36f else 24f, minSp = 12f, maxLines = 2)
+            if (best > 0) Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) { Canvas(Modifier.size(17.dp)) { quizStar(center, size.minDimension * 0.44f, true) }; QuizText(stringResource(R.string.ball_best, best), maxSp = if (big) 22f else 16f, weight = FontWeight.Bold, modifier = Modifier.weight(1f, fill = false)) }
         }
     }
 }
@@ -240,7 +240,7 @@ private fun DrawScope.finger(tip: Offset, s: Float, a: Float) = rotate(-18f, tip
 
 // ------------------------------------------------------------------ la fin
 @Composable
-internal fun BallEnd(r: BallResult, icons: Map<Int, ImageBitmap>, want: (Int) -> Unit, onReplay: () -> Unit, onNext: () -> Unit, onOpenReward: (String) -> Unit) {
+internal fun BallEnd(r: BallResult, icons: Map<Int, ImageBitmap>, want: (Int) -> Unit, onReplay: () -> Unit, onTowns: () -> Unit, onOpenReward: (String) -> Unit) {
     val title = stringResource(when (r.finale) { BallFinale.PLANET -> R.string.ball_end_planet; BallFinale.SNOWMAN -> R.string.ball_end_snowman; BallFinale.FIREWORKS -> R.string.ball_end_fireworks })
     val goal = remember { Settings.coins.intValue.let { now -> Rewards.justWithinReach(shopGoals(), now - r.earned, now) } }
     BoxWithConstraints(Modifier.fillMaxSize()) {
@@ -251,14 +251,14 @@ internal fun BallEnd(r: BallResult, icons: Map<Int, ImageBitmap>, want: (Int) ->
                 Found(r, icons, want, unit)
                 RewardStrip(r.earned, goal, emptyList(), startAt = 1100L, modifier = Modifier.fillMaxWidth(), height = (unit * 0.82f).coerceIn(50.dp, 80.dp), onGoal = { onOpenReward(it.route) }, onAlbum = { onOpenReward(Routes.album()) })
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
-                    EndButton(stringResource(R.string.ball_next), primary = false, appearAt = 1100L, modifier = Modifier.weight(0.46f).height(unit * 0.84f), onClick = onNext)
+                    EndButton(stringResource(R.string.ball_towns), primary = false, appearAt = 1100L, modifier = Modifier.weight(0.46f).height(unit * 0.84f), onClick = onTowns)
                     EndButton(stringResource(R.string.replay), primary = true, appearAt = 950L, modifier = Modifier.weight(0.54f).height(unit * 0.92f), onClick = onReplay)
                 }
             }
         }
         if (land) {
-            PaperTitle(title, Modifier.align(Alignment.TopStart).padding(start = 60.dp, top = 4.dp).fillMaxWidth(0.44f).height(unit * 0.95f))
-            card(Modifier.align(Alignment.CenterEnd).padding(end = 14.dp, top = 6.dp, bottom = 6.dp).widthIn(max = 560.dp).fillMaxWidth(0.48f))
+            PaperTitle(title, Modifier.align(Alignment.TopStart).padding(start = 60.dp, top = 4.dp).width(maxWidth * 0.40f).height(unit * 0.95f))
+            card(Modifier.align(Alignment.CenterEnd).padding(end = 14.dp, top = 6.dp, bottom = 6.dp).width(minOf(maxWidth * 0.48f, 600.dp)))
         } else {
             PaperTitle(title, Modifier.align(Alignment.TopCenter).padding(start = 14.dp, end = 14.dp, top = 50.dp).fillMaxWidth().height(unit * 1.05f))
             card(Modifier.align(Alignment.BottomCenter).padding(horizontal = 14.dp, vertical = 14.dp).widthIn(max = 640.dp).fillMaxWidth())
@@ -269,22 +269,22 @@ internal fun BallEnd(r: BallResult, icons: Map<Int, ImageBitmap>, want: (Int) ->
 /** Du plus petit au plus grand, le compte, et les trouvailles à toucher pour les réentendre. */
 @Composable
 private fun Found(r: BallResult, icons: Map<Int, ImageBitmap>, want: (Int) -> Unit, unit: Dp) {
-    val context = LocalContext.current
+    val context = LocalContext.current; val k = unit / 72.dp
     Column(Modifier.fillMaxWidth().quizPaper(33, 26.dp, color = Color(0xF7FFFDF6), lift = 6.dp).padding(horizontal = 12.dp, vertical = 8.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(3.dp)) {
         val shown = remember { mutableFloatStateOf(0f) }
         LaunchedEffect(Unit) { delay(700); val t0 = withFrameNanos { it }; var last = 0; while (shown.floatValue < 1f) { withFrameNanos { shown.floatValue = ((it - t0) / 1.1e9f).coerceIn(0f, 1f) }; val n = (shown.floatValue * 9).toInt(); if (n != last) { last = n; SoundEngine.playTick() } } }
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            QuizText(stringResource(R.string.ball_things, (r.things * shown.floatValue).toInt()), maxSp = 20f, modifier = Modifier.weight(1f, fill = false))
+            QuizText(stringResource(R.string.ball_things, (r.things * shown.floatValue).toInt()), maxSp = 20f * k, modifier = Modifier.weight(1f, fill = false))
             if (r.record) Row(Modifier.clip(RoundedCornerShape(50)).background(Color(0xFFFFF0B8)).padding(horizontal = 9.dp, vertical = 2.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) { Canvas(Modifier.size(17.dp)) { quizStar(center, size.minDimension * 0.44f, true) }; QuizText(stringResource(R.string.ball_new_best), maxSp = 14f, color = Color(0xFF9A5A00)) }
         }
         Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(5.dp), verticalAlignment = Alignment.CenterVertically) {
-            for ((k, n) in r.found) {
+            val u = k; for ((k, n) in r.found) {
                 val label = BallWords.of(context, k)
                 Column(Modifier.width(unit * 0.86f).clickable(remember { MutableInteractionSource() }, null, role = Role.Button, onClickLabel = label) { Haptics.tap(context); Tts.speak(label) }, horizontalAlignment = Alignment.CenterHorizontally) {
-                    BallIcon(k, icons, want, Modifier.size(unit * 0.70f)); QuizText("× $n", maxSp = 15f, weight = FontWeight.Bold)
+                    BallIcon(k, icons, want, Modifier.size(unit * 0.70f)); QuizText("× $n", maxSp = 15f * u, weight = FontWeight.Bold)
                 }
             }
         }
-        QuizText(stringResource(R.string.ball_tap_to_hear), maxSp = 13f, minSp = 9f, weight = FontWeight.Medium, color = Color(0xFF6B6380))
+        QuizText(stringResource(R.string.ball_tap_to_hear), maxSp = 13f * k, minSp = 9f, weight = FontWeight.Medium, color = Color(0xFF6B6380))
     }
 }

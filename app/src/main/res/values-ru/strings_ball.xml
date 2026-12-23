@@ -11,7 +11,7 @@
     <string name="ball_best">Рекорд: %1$d</string>
     <string name="ball_new_best">Новый рекорд!</string>
     <string name="ball_tap_to_hear">Нажми, чтобы услышать</string>
-    <string name="ball_next">Другой город</string>
+    <string name="ball_towns">Города</string>
     <string name="ball_choose">Где покатаемся?</string>
     <string name="ball_unsupported">Этот телефон не может показать эту игру.</string>
     <string name="ball_w_marble">Шарик</string>
