@@ -61,6 +61,7 @@ import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.goodbrainrot.app.R
+import com.goodbrainrot.app.data.AgeBand
 import com.goodbrainrot.app.data.Profiles
 import com.goodbrainrot.app.data.shows
 import com.goodbrainrot.app.ui.theme.InkColor
@@ -76,8 +77,12 @@ val TOP_HUBS = listOf(
     MenuEntry(Routes.HUB_DEVINE, "🔤", R.string.hub_devine, iconRes = R.drawable.ic_hub_guess),
     MenuEntry(Routes.HUB_LISTEN, "🔊", R.string.hub_listen, iconRes = R.drawable.ic_hub_listen),
     MenuEntry(Routes.HUB_GAMES, "🎮", R.string.hub_games, iconRes = R.drawable.ic_hub_games),
-    MenuEntry(Routes.HUB_CREATE, "🖍️", R.string.hub_create, iconRes = R.drawable.ic_hub_create)
+    MenuEntry(Routes.HUB_CREATE, "🖍️", R.string.hub_create, iconRes = R.drawable.ic_hub_create),
+    MenuEntry(Routes.HUB_LITTLE, "", R.string.hub_little, iconRes = R.drawable.ic_hub_little)
 )
+
+/** L'accueil : les « Petites mains » passent en premier chez les 3-4 ans. */
+fun homeHubs(age: AgeBand): List<MenuEntry> = if (age == AgeBand.AGE_3_4) TOP_HUBS.sortedBy { it.route != Routes.HUB_LITTLE } else TOP_HUBS
 
 /** Contenu de chaque hub. */
 fun hubChildren(hubRoute: String): List<MenuEntry> = when (hubRoute) {
@@ -128,6 +133,12 @@ fun hubChildren(hubRoute: String): List<MenuEntry> = when (hubRoute) {
     )
     Routes.HUB_CREATE -> listOf(
         MenuEntry(Routes.DRAWING, "🖍️", R.string.activity_drawing, iconRes = R.drawable.ic_hub_create)
+    )
+    Routes.HUB_LITTLE -> listOf(
+        MenuEntry(Routes.LITTLE_PAIRS, "", R.string.activity_little_pairs, iconRes = R.drawable.ic_little_pairs),
+        MenuEntry(Routes.LITTLE_BASKETS, "", R.string.activity_little_baskets, iconRes = R.drawable.ic_little_baskets),
+        MenuEntry(Routes.LITTLE_SIZES, "", R.string.activity_little_sizes, iconRes = R.drawable.ic_little_sizes),
+        MenuEntry(Routes.LITTLE_PUZZLE, "", R.string.activity_little_puzzle, iconRes = R.drawable.ic_little_puzzle)
     )
     else -> emptyList()
 }

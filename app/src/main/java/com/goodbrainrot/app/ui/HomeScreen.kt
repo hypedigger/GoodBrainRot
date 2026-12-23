@@ -39,6 +39,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.goodbrainrot.app.MainActivity
 import com.goodbrainrot.app.R
+import com.goodbrainrot.app.data.Profiles
 import com.goodbrainrot.app.Settings
 import com.goodbrainrot.app.applyBabyMode
 import com.goodbrainrot.app.audio.BrainRotSfx
@@ -54,6 +55,8 @@ fun HomeScreen(onOpenActivity: (String) -> Unit, onOpenOptions: () -> Unit) {
     val babyMode by Settings.babyMode
     val activity = LocalContext.current.findActivity()
     var showProfile by remember { mutableStateOf(false) }
+    val profileVersion by Profiles.version
+    val hubs = remember(profileVersion) { homeHubs(Profiles.current().age) }
 
     if (showProfile) ProfileDialog(onDismiss = { showProfile = false })
 
@@ -166,7 +169,7 @@ fun HomeScreen(onOpenActivity: (String) -> Unit, onOpenOptions: () -> Unit) {
                     parents()
                 }
                 MenuGrid(
-                    entries = TOP_HUBS,
+                    entries = hubs, centerLastRow = true,
                     modifier = Modifier.fillMaxWidth().weight(1f),
                     centerVertically = true,
                     onOpen = onOpenActivity
@@ -198,7 +201,7 @@ fun HomeScreen(onOpenActivity: (String) -> Unit, onOpenOptions: () -> Unit) {
             // Les six tuiles tiennent toujours au-dessus de la barre du bas : elles rétrécissent
             // au lieu de défiler quand la hauteur manque (petit écran, grande police).
             MenuGrid(
-                entries = TOP_HUBS,
+                entries = hubs, centerLastRow = true,
                 modifier = Modifier
                     .fillMaxWidth()
                     .weight(1f),

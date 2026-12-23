@@ -26,6 +26,7 @@ object Routes {
     const val HUB_LISTEN = "hub_listen"
     const val HUB_GAMES = "hub_games"
     const val HUB_CREATE = "hub_create"
+    const val HUB_LITTLE = "hub_little"
 
     // Musique
     const val PIANO = "piano"
@@ -62,6 +63,12 @@ object Routes {
     const val QUIZ_FLAG = "quiz_flag"
     const val QUIZ_JOB = "quiz_job"
     const val QUIZ_INSTRUMENT = "quiz_instrument"
+
+    // Petites mains
+    const val LITTLE_PAIRS = "little_pairs"
+    const val LITTLE_BASKETS = "little_baskets"
+    const val LITTLE_SIZES = "little_sizes"
+    const val LITTLE_PUZZLE = "little_puzzle"
 
     // Jeux & créer
     const val BUBBLES = "bubbles"
@@ -100,7 +107,7 @@ private const val NAV_DEBOUNCE_MS = 400L
 
 /** Menus calmes : la cadence d'image y baisse vite quand on ne touche à rien (voir [FramePacer]). */
 private val CALM_ROUTES = setOf(
-    Routes.WARNING, Routes.HOME, Routes.HUB_MUSIC, Routes.HUB_GUESS, Routes.HUB_DEVINE, Routes.HUB_LISTEN, Routes.HUB_CREATE,
+    Routes.WARNING, Routes.HOME, Routes.HUB_MUSIC, Routes.HUB_GUESS, Routes.HUB_DEVINE, Routes.HUB_LISTEN, Routes.HUB_CREATE, Routes.HUB_LITTLE,
     Routes.LEARN, Routes.LEARN_LIST, Routes.ANIMAL_SOUNDS, Routes.VEHICLES, Routes.TROPHIES, Routes.ALBUM, Routes.PARENTS, Routes.OPTIONS
 )
 
@@ -177,6 +184,9 @@ fun AppNavHost() {
         composable(Routes.HUB_LISTEN) { HubScreen(Routes.HUB_LISTEN, openActivity, back) }
         composable(Routes.HUB_GAMES) { GamesIslandScreen(openActivity, back) }
         composable(Routes.HUB_CREATE) { HubScreen(Routes.HUB_CREATE, openActivity, back) }
+        composable(Routes.HUB_LITTLE) { HubScreen(Routes.HUB_LITTLE, openActivity, back) }
+        for (k in com.goodbrainrot.app.ui.little.LittleKind.entries)
+            composable(k.route) { com.goodbrainrot.app.ui.little.LittleScreen(k, onBack = back, onOpenReward = openReward) }
 
         // Musique
         composable(Routes.PIANO) {

@@ -689,6 +689,16 @@
   "lang": "en",
   "voice": "soft",
   "kind": "name",
+  "text": "Big",
+  "say": "Big.",
+  "sources": [
+   "little_size_big"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
   "text": "Bird",
   "say": "Bird.",
   "sources": [
@@ -1307,6 +1317,16 @@
   "sources": [
    "animal_duck",
    "animals:duck"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Duckling",
+  "say": "Duckling.",
+  "sources": [
+   "little:duckling"
   ]
  },
  {
@@ -2250,6 +2270,16 @@
   "lang": "en",
   "voice": "soft",
   "kind": "name",
+  "text": "Medium",
+  "say": "Medium.",
+  "sources": [
+   "little_size_medium"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
   "text": "Mexico",
   "say": "Mexico.",
   "sources": [
@@ -3137,6 +3167,16 @@
   "lang": "en",
   "voice": "soft",
   "kind": "name",
+  "text": "Small",
+  "say": "Small.",
+  "sources": [
+   "little_size_small"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
   "text": "Snake",
   "say": "Snake.",
   "sources": [
@@ -3572,6 +3612,16 @@
   "sources": [
    "flag_ua",
    "flag:ua"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Unicorn",
+  "say": "Unicorn.",
+  "sources": [
+   "little_name_unicorn"
   ]
  },
  {
@@ -6363,10 +6413,40 @@
   "lang": "en",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Each color in its basket!",
+  "say": "Each color in its basket!",
+  "sources": [
+   "little_say_colors"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Each shape in its basket!",
+  "say": "Each shape in its basket!",
+  "sources": [
+   "little_say_shapes"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Find the mommy!",
   "say": "Find the mommy!",
   "sources": [
    "find_mama"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Find the pairs!",
+  "say": "Find the pairs!",
+  "sources": [
+   "little_say_pairs"
   ]
  },
  {
@@ -6473,6 +6553,26 @@
   "lang": "en",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Put each one in the right basket!",
+  "say": "Put each one in the right basket!",
+  "sources": [
+   "little_say_family"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Put the picture back together!",
+  "say": "Put the picture back together!",
+  "sources": [
+   "little_say_puzzle"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "The baby elephant's mommy",
   "say": "The baby elephant's mommy.",
   "sources": [
@@ -6497,6 +6597,16 @@
   "say": "The bear cub's mommy.",
   "sources": [
    "find_mama_named:baby_bear"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "The biggest one first!",
+  "say": "The biggest one first!",
+  "sources": [
+   "little_say_tower"
   ]
  },
  {
@@ -6587,6 +6697,16 @@
   "say": "The tadpole's mommy.",
   "sources": [
    "find_mama_named:baby_frog"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Who sleeps where?",
+  "say": "Who sleeps where?",
+  "sources": [
+   "little_say_cushions"
   ]
  },
  {
@@ -8447,6 +8567,16 @@
   "lang": "es",
   "voice": "soft",
   "kind": "name",
+  "text": "Grande",
+  "say": "Grande.",
+  "sources": [
+   "little_size_big"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
   "text": "Granjero",
   "say": "Granjero.",
   "sources": [
@@ -9106,6 +9236,16 @@
   "lang": "es",
   "voice": "soft",
   "kind": "name",
+  "text": "Mediano",
+  "say": "Mediano.",
+  "sources": [
+   "little_size_medium"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
   "text": "Micronesia",
   "say": "Micronesia.",
   "sources": [
@@ -9471,6 +9611,16 @@
   "lang": "es",
   "voice": "soft",
   "kind": "name",
+  "text": "Patito",
+  "say": "Patito.",
+  "sources": [
+   "little:duckling"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
   "text": "Pato",
   "say": "Pato.",
   "sources": [
@@ -9529,6 +9679,16 @@
   "say": "Peluquero.",
   "sources": [
    "job_hairdresser"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Pequeño",
+  "say": "Pequeño.",
+  "sources": [
+   "little_size_small"
   ]
  },
  {
@@ -10195,6 +10355,16 @@
   "say": "Uganda.",
   "sources": [
    "flag:ug"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Unicornio",
+  "say": "Unicornio.",
+  "sources": [
+   "little_name_unicorn"
   ]
  },
  {
@@ -13092,10 +13262,70 @@
   "lang": "es",
   "voice": "soft",
   "kind": "prompt",
+  "text": "¡Cada color en su cesta!",
+  "say": "¡Cada color en su cesta!",
+  "sources": [
+   "little_say_colors"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "¡Cada forma en su cesta!",
+  "say": "¡Cada forma en su cesta!",
+  "sources": [
+   "little_say_shapes"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "¡Completa la imagen!",
+  "say": "¡Completa la imagen!",
+  "sources": [
+   "little_say_puzzle"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "¡Encuentra a la mamá!",
   "say": "¡Encuentra a la mamá!",
   "sources": [
    "find_mama"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "¡Encuentra las parejas!",
+  "say": "¡Encuentra las parejas!",
+  "sources": [
+   "little_say_pairs"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "¡Pon cada uno en la cesta correcta!",
+  "say": "¡Pon cada uno en la cesta correcta!",
+  "sources": [
+   "little_say_family"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "¡Primero el más grande!",
+  "say": "¡Primero el más grande!",
+  "sources": [
+   "little_say_tower"
   ]
  },
  {
@@ -13196,6 +13426,16 @@
   "say": "¿Cuántos pollitos?",
   "sources": [
    "count_how_many_chicks"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "¿Quién duerme dónde?",
+  "say": "¿Quién duerme dónde?",
+  "sources": [
+   "little_say_cushions"
   ]
  },
  {
@@ -14174,6 +14414,16 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "name",
+  "text": "Caneton",
+  "say": "Caneton.",
+  "sources": [
+   "little:duckling"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
   "text": "Cap-Vert",
   "say": "Cap-Vert.",
   "sources": [
@@ -14758,6 +15008,16 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "name",
+  "text": "Grand",
+  "say": "Grand.",
+  "sources": [
+   "little_size_big"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
   "text": "Grenade",
   "say": "Grenade.",
   "sources": [
@@ -15238,6 +15498,16 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "name",
+  "text": "Licorne",
+  "say": "Licorne.",
+  "sources": [
+   "little_name_unicorn"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
   "text": "Liechtenstein",
   "say": "Liechtenstein.",
   "sources": [
@@ -15562,6 +15832,16 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "name",
+  "text": "Moyen",
+  "say": "Moyen.",
+  "sources": [
+   "little_size_medium"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
   "text": "Mozambique",
   "say": "Mozambique.",
   "sources": [
@@ -15852,6 +16132,16 @@
   "say": "Peintre.",
   "sources": [
    "job_painter"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Petit",
+  "say": "Petit.",
+  "sources": [
+   "little_size_small"
   ]
  },
  {
@@ -19462,6 +19752,26 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Chaque couleur dans son panier !",
+  "say": "Chaque couleur dans son panier !",
+  "sources": [
+   "little_say_colors"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Chaque forme dans son panier !",
+  "say": "Chaque forme dans son panier !",
+  "sources": [
+   "little_say_shapes"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Combien d'étoiles ?",
   "say": "Combien d'étoiles ?",
   "sources": [
@@ -19656,6 +19966,56 @@
   "say": "Compte les étoiles.",
   "sources": [
    "count_the_stars"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Le plus grand d’abord !",
+  "say": "Le plus grand d’abord !",
+  "sources": [
+   "little_say_tower"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Qui dort où ?",
+  "say": "Qui dort où ?",
+  "sources": [
+   "little_say_cushions"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Range chacun dans le bon panier !",
+  "say": "Range chacun dans le bon panier !",
+  "sources": [
+   "little_say_family"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Reconstitue l’image !",
+  "say": "Reconstitue l’image !",
+  "sources": [
+   "little_say_puzzle"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Retrouve les paires !",
+  "say": "Retrouve les paires !",
+  "sources": [
+   "little_say_pairs"
   ]
  },
  {
@@ -20209,6 +20569,16 @@
   "sources": [
    "animal_duck",
    "animals:duck"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Anatroccolo",
+  "say": "Anatroccolo.",
+  "sources": [
+   "little:duckling"
   ]
  },
  {
@@ -21504,6 +21874,16 @@
   "lang": "it",
   "voice": "soft",
   "kind": "name",
+  "text": "Grande",
+  "say": "Grande.",
+  "sources": [
+   "little_size_big"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
   "text": "Grecia",
   "say": "Grecia.",
   "sources": [
@@ -22133,6 +22513,16 @@
   "lang": "it",
   "voice": "soft",
   "kind": "name",
+  "text": "Medio",
+  "say": "Medio.",
+  "sources": [
+   "little_size_medium"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
   "text": "Messico",
   "say": "Messico.",
   "sources": [
@@ -22575,6 +22965,16 @@
   "sources": [
    "animal_pigeon",
    "animals:pigeon"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Piccolo",
+  "say": "Piccolo.",
+  "sources": [
+   "little_size_small"
   ]
  },
  {
@@ -23365,6 +23765,16 @@
   "say": "Ungheria.",
   "sources": [
    "flag:hu"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Unicorno",
+  "say": "Unicorno.",
+  "sources": [
+   "little_name_unicorn"
   ]
  },
  {
@@ -26002,6 +26412,16 @@
   "lang": "it",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Chi dorme dove?",
+  "say": "Chi dorme dove?",
+  "sources": [
+   "little_say_cushions"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Conta gli autobus",
   "say": "Conta gli autobus.",
   "sources": [
@@ -26096,6 +26516,46 @@
   "say": "Conta le stelle.",
   "sources": [
    "count_the_stars"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Metti ognuno nel cestino giusto!",
+  "say": "Metti ognuno nel cestino giusto!",
+  "sources": [
+   "little_say_family"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Ogni colore nel suo cestino!",
+  "say": "Ogni colore nel suo cestino!",
+  "sources": [
+   "little_say_colors"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Ogni forma nel suo cestino!",
+  "say": "Ogni forma nel suo cestino!",
+  "sources": [
+   "little_say_shapes"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Prima il più grande!",
+  "say": "Prima il più grande!",
+  "sources": [
+   "little_say_tower"
   ]
  },
  {
@@ -26202,10 +26662,30 @@
   "lang": "it",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Ricomponi l’immagine!",
+  "say": "Ricomponi l’immagine!",
+  "sources": [
+   "little_say_puzzle"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Trova la mamma!",
   "say": "Trova la mamma!",
   "sources": [
    "find_mama"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Trova le coppie!",
+  "say": "Trova le coppie!",
+  "sources": [
+   "little_say_pairs"
   ]
  },
  {
@@ -27065,6 +27545,16 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "name",
+  "text": "Большой",
+  "say": "Большой.",
+  "sources": [
+   "little_size_big"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
   "text": "Босния и Герцеговина",
   "say": "Босния и Герцеговина.",
   "sources": [
@@ -27560,6 +28050,16 @@
   "say": "Египет.",
   "sources": [
    "flag:eg"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Единорог",
+  "say": "Единорог.",
+  "sources": [
+   "little_name_unicorn"
   ]
  },
  {
@@ -28317,6 +28817,16 @@
   "say": "Малайзия.",
   "sources": [
    "flag:my"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Маленький",
+  "say": "Маленький.",
+  "sources": [
+   "little_size_small"
   ]
  },
  {
@@ -29459,6 +29969,16 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "name",
+  "text": "Средний",
+  "say": "Средний.",
+  "sources": [
+   "little_size_medium"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
   "text": "Стегозавр",
   "say": "Стегозавр.",
   "sources": [
@@ -29748,6 +30268,16 @@
   "sources": [
    "animal_duck",
    "animals:duck"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Утёнок",
+  "say": "Утёнок.",
+  "sources": [
+   "little:duckling"
   ]
  },
  {
@@ -32660,6 +33190,36 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Каждую фигуру — в свою корзинку!",
+  "say": "Каждую фигуру — в свою корзинку!",
+  "sources": [
+   "little_say_shapes"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Каждый цвет — в свою корзинку!",
+  "say": "Каждый цвет — в свою корзинку!",
+  "sources": [
+   "little_say_colors"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Кто где спит?",
+  "say": "Кто где спит?",
+  "sources": [
+   "little_say_cushions"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Мама малыша: головастик",
   "say": "Мама малыша: головастик.",
   "sources": [
@@ -32784,6 +33344,26 @@
   "say": "Найди маму!",
   "sources": [
    "find_mama"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Найди пары!",
+  "say": "Найди пары!",
+  "sources": [
+   "little_say_pairs"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Положи каждого в нужную корзинку!",
+  "say": "Положи каждого в нужную корзинку!",
+  "sources": [
+   "little_say_family"
   ]
  },
  {
@@ -32984,6 +33564,26 @@
   "say": "Сколько яблок?",
   "sources": [
    "count_how_many_apples"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Сначала самое большое!",
+  "say": "Сначала самое большое!",
+  "sources": [
+   "little_say_tower"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Собери картинку!",
+  "say": "Собери картинку!",
+  "sources": [
+   "little_say_puzzle"
   ]
  }
 ]

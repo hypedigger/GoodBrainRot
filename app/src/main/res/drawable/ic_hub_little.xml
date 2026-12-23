@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="120dp" android:height="120dp"
+    android:viewportWidth="120" android:viewportHeight="120">
+    <!-- Petites mains : une main de peinture, un doigt de chaque couleur -->
+    <path android:fillColor="#00000000" android:strokeColor="#FFFFFF" android:strokeWidth="28" android:strokeLineCap="round" android:strokeLineJoin="round"
+        android:pathData="M38,62 L25,34" />
+    <path android:fillColor="#00000000" android:strokeColor="#FFFFFF" android:strokeWidth="28" android:strokeLineCap="round" android:strokeLineJoin="round"
+        android:pathData="M52,56 L47,20" />
+    <path android:fillColor="#00000000" android:strokeColor="#FFFFFF" android:strokeWidth="28" android:strokeLineCap="round" android:strokeLineJoin="round"
+        android:pathData="M67,56 L71,19" />
+    <path android:fillColor="#00000000" android:strokeColor="#FFFFFF" android:strokeWidth="27" android:strokeLineCap="round" android:strokeLineJoin="round"
+        android:pathData="M81,62 L93,33" />
+    <path android:fillColor="#00000000" android:strokeColor="#FFFFFF" android:strokeWidth="29" android:strokeLineCap="round" android:strokeLineJoin="round"
+        android:pathData="M36,84 L16,68" />
+    <path android:fillColor="#FFFFFF" android:strokeColor="#FFFFFF" android:strokeWidth="13" android:strokeLineCap="round" android:strokeLineJoin="round"
+        android:pathData="M31,80 a29,29 0 1 0 58,0 a29,29 0 1 0 -58,0 Z" />
+    <path android:fillColor="#00000000" android:strokeColor="#3A2F5B" android:strokeWidth="21" android:strokeLineCap="round" android:strokeLineJoin="round"
+        android:pathData="M38,62 L25,34" />
+    <path android:fillColor="#00000000" android:strokeColor="#3A2F5B" android:strokeWidth="21" android:strokeLineCap="round" android:strokeLineJoin="round"
+        android:pathData="M52,56 L47,20" />
+    <path android:fillColor="#00000000" android:strokeColor="#3A2F5B" android:strokeWidth="21" android:strokeLineCap="round" android:strokeLineJoin="round"
+        android:pathData="M67,56 L71,19" />
+    <path android:fillColor="#00000000" android:strokeColor="#3A2F5B" android:strokeWidth="20" android:strokeLineCap="round" android:strokeLineJoin="round"
+        android:pathData="M81,62 L93,33" />
+    <path android:fillColor="#00000000" android:strokeColor="#3A2F5B" android:strokeWidth="22" android:strokeLineCap="round" android:strokeLineJoin="round"
+        android:pathData="M36,84 L16,68" />
+    <path android:fillColor="#3A2F5B" android:strokeColor="#3A2F5B" android:strokeWidth="6" android:strokeLineCap="round" android:strokeLineJoin="round"
+        android:pathData="M31,80 a29,29 0 1 0 58,0 a29,29 0 1 0 -58,0 Z" />
+    <path android:fillColor="#FF8FA8"
+        android:pathData="M31,80 a29,29 0 1 0 58,0 a29,29 0 1 0 -58,0 Z" />
+    <path android:fillColor="#00000000" android:strokeColor="#FFB27A" android:strokeWidth="15" android:strokeLineCap="round" android:strokeLineJoin="round"
+        android:pathData="M38,62 L25,34" />
+    <path android:fillColor="#00000000" android:strokeColor="#FFD94F" android:strokeWidth="15" android:strokeLineCap="round" android:strokeLineJoin="round"
+        android:pathData="M52,56 L47,20" />
+    <path android:fillColor="#00000000" android:strokeColor="#6FDB9C" android:strokeWidth="15" android:strokeLineCap="round" android:strokeLineJoin="round"
+        android:pathData="M67,56 L71,19" />
+    <path android:fillColor="#00000000" android:strokeColor="#7FB3FF" android:strokeWidth="14" android:strokeLineCap="round" android:strokeLineJoin="round"
+        android:pathData="M81,62 L93,33" />
+    <path android:fillColor="#00000000" android:strokeColor="#FF8FA8" android:strokeWidth="16" android:strokeLineCap="round" android:strokeLineJoin="round"
+        android:pathData="M36,84 L16,68" />
+    <path android:fillColor="#FF8FA8"
+        android:pathData="M36,82 a24,24 0 1 0 48,0 a24,24 0 1 0 -48,0 Z" />
+    <path android:fillColor="#FFFFFF"
+        android:pathData="M60,94.4 C41.4,81.2 50.4,67.1 60,78.2 C69.6,67.1 78.6,81.2 60,94.4 Z" />
+</vector>

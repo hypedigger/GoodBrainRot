@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="hub_little">Ладошки</string>
+    <string name="activity_little_pairs">Пары</string>
+    <string name="activity_little_baskets">Корзинки</string>
+    <string name="activity_little_sizes">Малый и большой</string>
+    <string name="activity_little_puzzle">Пазлы</string>
+    <string name="little_say_pairs">Найди пары!</string>
+    <string name="little_say_colors">Каждый цвет — в свою корзинку!</string>
+    <string name="little_say_family">Положи каждого в нужную корзинку!</string>
+    <string name="little_say_shapes">Каждую фигуру — в свою корзинку!</string>
+    <string name="little_say_cushions">Кто где спит?</string>
+    <string name="little_say_tower">Сначала самое большое!</string>
+    <string name="little_say_puzzle">Собери картинку!</string>
+    <string name="little_size_small">Маленький</string>
+    <string name="little_size_medium">Средний</string>
+    <string name="little_size_big">Большой</string>
+    <string name="little_pieces_cd">Деталей: %1$d</string>
+    <string name="little_name_unicorn">Единорог</string>
+    <string name="album_friends">Мои друзья</string>
+    <string name="album_friends_how">Пройди игру из «Ладошек»</string>
+    <string name="album_puzzles">Мои пазлы</string>
+    <string name="album_puzzles_how">Собери пазл с каждой фотографией</string>
+    <string name="little_end_title">Молодец!</string>
+</resources>

@@ -208,7 +208,7 @@ internal fun QuizEndScreen(type: QuizType, answers: List<QuizAnswer>, stars: Int
 
 /** Titre en lettres de papier découpé, chacune de sa couleur : elles tombent une à une, puis se balancent à peine. */
 @Composable
-private fun PaperTitle(text: String, modifier: Modifier) {
+internal fun PaperTitle(text: String, modifier: Modifier) {
     val t by rememberClock()
     BoxWithConstraints(modifier.clearAndSetSemantics { contentDescription = text }, contentAlignment = Alignment.Center) {
         val density = LocalDensity.current
@@ -381,7 +381,7 @@ private fun AlbumPicture(answer: QuizAnswer, index: Int, type: QuizType, modifie
 
 /** Bouton de papier : Rejouer, vert et brillant ; Retour, en papier blanc. */
 @Composable
-private fun EndButton(label: String, primary: Boolean, appearAt: Long, modifier: Modifier, onClick: () -> Unit) {
+internal fun EndButton(label: String, primary: Boolean, appearAt: Long, modifier: Modifier, onClick: () -> Unit) {
     val interaction = remember { MutableInteractionSource() }
     val pressed by interaction.collectIsPressedAsState()
     val press by animateFloatAsState(if (pressed) 0.92f else 1f, spring(dampingRatio = 0.42f, stiffness = 520f), label = "endPress")
@@ -426,7 +426,7 @@ private class Slip(val x: Float, val delay: Float, val speed: Float, val size: F
 
 /** Trois étoiles : une pluie de petits papiers derrière l'album, qui s'arrête d'elle-même. */
 @Composable
-private fun PaperRain(modifier: Modifier) {
+internal fun PaperRain(modifier: Modifier) {
     val slips = remember {
         val rnd = Random(77)
         List(70) {

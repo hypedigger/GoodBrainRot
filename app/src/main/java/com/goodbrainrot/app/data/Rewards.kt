@@ -44,6 +44,15 @@ object Rewards {
 
     fun phrase(band: AgeBand): Int = of(band).phrase
 
+    /**
+     * Petites mains : une manche réussie sur [rounds], quel que soit le nombre d'essais (on ne perd jamais). Une série
+     * vaut à peu près une série de quiz pour les petits ; les grands, qui vont plus vite, y gagnent un peu moins.
+     */
+    fun little(band: AgeBand, rounds: Int, last: Boolean): Int {
+        val whole = when (band) { AgeBand.AGE_3_4 -> 170; AgeBand.AGE_7_PLUS -> 130; else -> 150 }
+        return whole / rounds + (if (last) 12 else 0)
+    }
+
     /** Un morceau de difficulté [level] (1 à 3) joué en entier ; [first] : l'enfant ne le savait pas encore. */
     fun song(level: Int, first: Boolean): Int = SONG[(level - 1).coerceIn(0, 2)] + (if (first) NEW_SONG else 0)
 
