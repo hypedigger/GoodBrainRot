@@ -60,6 +60,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.Lifecycle
@@ -70,6 +71,9 @@ import com.goodbrainrot.app.Settings
 import com.goodbrainrot.app.audio.SoundEngine
 import com.goodbrainrot.app.data.Profiles
 import com.goodbrainrot.app.data.Rewards
+import com.goodbrainrot.app.ui.mascot.CheerMascot
+import com.goodbrainrot.app.ui.mascot.Mascot
+import com.goodbrainrot.app.ui.mascot.MascotLines
 import com.goodbrainrot.app.ui.theme.InkColor
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.delay
@@ -730,13 +734,11 @@ private fun LessonEndOverlay(
         contentAlignment = Alignment.Center
     ) {
         val small = maxHeight < 440.dp
+        val room = maxHeight
         LessonConfetti(Modifier.fillMaxSize())
-        Column(
+        val card: @Composable (Modifier) -> Unit = { m -> Column(
             horizontalAlignment = Alignment.CenterHorizontally,
-            modifier = Modifier
-                .widthIn(max = 460.dp)
-                .fillMaxWidth()
-                .padding(horizontal = 20.dp, vertical = 8.dp)
+            modifier = m
                 .clip(RoundedCornerShape(30.dp))
                 .background(Brush.verticalGradient(listOf(Color(0xFF453A6E), Color(0xFF2B2348))))
                 .padding(horizontal = 18.dp, vertical = if (small) 10.dp else 18.dp)
@@ -796,6 +798,15 @@ private fun LessonEndOverlay(
                     fontWeight = FontWeight.ExtraBold, color = Color.White, maxLines = 1
                 )
             }
+        } }
+        // la mascotte, debout sur le bord du panneau ; à sa gauche quand la hauteur manque
+        val mascot: @Composable (Dp) -> Unit = { s -> CheerMascot(s, Mascot.Act.CHEER, MascotLines.SONG, at = 500L, sayAt = 1900L) }
+        if (maxWidth > maxHeight) Row(Modifier.padding(horizontal = 14.dp, vertical = 8.dp), verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            mascot(if (small) 128.dp else 190.dp)
+            card(Modifier.widthIn(max = 460.dp).weight(1f, fill = false).fillMaxWidth())
+        } else Column(Modifier.padding(horizontal = 20.dp, vertical = 8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+            mascot(if (room < 700.dp) 104.dp else 148.dp)
+            card(Modifier.widthIn(max = 460.dp).fillMaxWidth())
         }
         BackButton(onBack = onBack, modifier = Modifier.align(Alignment.TopStart).padding(start = 4.dp))
     }

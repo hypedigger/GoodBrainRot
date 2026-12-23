@@ -89,6 +89,9 @@ object Routes {
     const val GARDEN_WORKSHOP = "garden?tool={tool}"
     fun workshop(tool: Int) = "garden?tool=$tool"
 
+    /** Les costumes de la mascotte. */
+    const val WARDROBE = "wardrobe"
+
     const val PARENTS = "parents"
 
     const val CREDITS = "credits"
@@ -109,7 +112,7 @@ private const val NAV_DEBOUNCE_MS = 400L
 /** Menus calmes : la cadence d'image y baisse vite quand on ne touche à rien (voir [FramePacer]). */
 private val CALM_ROUTES = setOf(
     Routes.WARNING, Routes.HOME, Routes.HUB_MUSIC, Routes.HUB_GUESS, Routes.HUB_DEVINE, Routes.HUB_LISTEN, Routes.HUB_CREATE, Routes.HUB_LITTLE,
-    Routes.LEARN, Routes.LEARN_LIST, Routes.ANIMAL_SOUNDS, Routes.VEHICLES, Routes.TROPHIES, Routes.ALBUM, Routes.PARENTS, Routes.OPTIONS
+    Routes.LEARN, Routes.LEARN_LIST, Routes.ANIMAL_SOUNDS, Routes.VEHICLES, Routes.TROPHIES, Routes.ALBUM, Routes.WARDROBE, Routes.PARENTS, Routes.OPTIONS
 )
 
 @Composable
@@ -159,7 +162,7 @@ fun AppNavHost() {
         }
         composable(Routes.WARNING) {
             // l'île aux jeux en 3D se prépare en arrière-plan pendant qu'on lit : elle s'ouvre sans attente
-            androidx.compose.runtime.LaunchedEffect(Unit) { com.goodbrainrot.app.ui.island.IslandModel.prewarm() }
+            androidx.compose.runtime.LaunchedEffect(Unit) { com.goodbrainrot.app.ui.mascot.MascotMeshes.prewarm(); com.goodbrainrot.app.ui.island.IslandModel.prewarm() }
             WarningScreen(onContinue = {
                 com.goodbrainrot.app.Settings.healthNoticeSeen()
                 // launchSingleTop : un double tap sur le bouton n'empile pas deux fois l'accueil
@@ -171,7 +174,7 @@ fun AppNavHost() {
         }
         composable(Routes.HOME) {
             // (déjà lancé depuis l'avertissement, sauf si l'appli rouvre directement sur l'accueil ; sans effet si c'est prêt)
-            androidx.compose.runtime.LaunchedEffect(Unit) { com.goodbrainrot.app.ui.island.IslandModel.prewarm() }
+            androidx.compose.runtime.LaunchedEffect(Unit) { com.goodbrainrot.app.ui.mascot.MascotMeshes.prewarm(); com.goodbrainrot.app.ui.island.IslandModel.prewarm() }
             HomeScreen(
                 onOpenActivity = openActivity,
                 onOpenOptions = { openActivity(Routes.options()) }
@@ -250,6 +253,7 @@ fun AppNavHost() {
         composable(Routes.ALBUM, arguments = listOf(navArgument("page") { type = NavType.StringType; defaultValue = "" })) { e ->
             StickerAlbumScreen(page = e.arguments?.getString("page") ?: "", onOpenActivity = openActivity, onBack = back)
         }
+        composable(Routes.WARDROBE) { com.goodbrainrot.app.ui.mascot.WardrobeScreen(onOpenActivity = openActivity, onBack = back) }
         composable(Routes.DRAWING) { DrawingScreen(onBack = back) }
         composable(Routes.PARENTS) { ParentScreen(onBack = back, onOpenActivity = openActivity) }
         composable(Routes.CREDITS) { CreditsScreen(onBack = back) }

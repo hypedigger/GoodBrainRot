@@ -1,0 +1,168 @@
+package com.goodbrainrot.app.ui.mascot
+
+import android.content.Context
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableLongStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
+import com.goodbrainrot.app.R
+import com.goodbrainrot.app.audio.BrainRotSfx
+import com.goodbrainrot.app.audio.Tts
+import com.goodbrainrot.app.data.Profiles
+import com.goodbrainrot.app.data.Stats
+import com.goodbrainrot.app.ui.QuizInk
+import com.goodbrainrot.app.ui.QuizText
+import com.goodbrainrot.app.ui.menuGlass
+import kotlinx.coroutines.delay
+import java.util.Calendar
+import kotlin.random.Random
+
+/** Bonjour déjà dit depuis l'ouverture de l'appli : ensuite, elle se contente d'un signe. */
+private var greeted = false
+
+/** Le soir (de 20 h à 6 h), elle a sommeil. */
+internal object MascotClock {
+    fun evening(hour: Int): Boolean = hour >= 20 || hour < 6
+    fun evening(): Boolean = evening(Calendar.getInstance().get(Calendar.HOUR_OF_DAY))
+
+    /** Son humeur quand personne ne l'a touchée depuis [idleMs]. */
+    fun mood(evening: Boolean, idleMs: Long): Mascot.Mood = when {
+        evening && idleMs > 30_000L || idleMs > 150_000L -> Mascot.Mood.ASLEEP
+        evening -> Mascot.Mood.SLEEPY
+        idleMs > 40_000L -> Mascot.Mood.BORED
+        else -> Mascot.Mood.HAPPY
+    }
+}
+
+/** Dit une de ces phrases dès que la voix est libre, pendant [patience] ms au plus ; faux si elle a dû se taire. */
+internal suspend fun Mascot.sayWhenQuiet(context: Context, lines: IntArray, patience: Long = 2500L): Boolean {
+    var left = patience
+    while (true) {
+        if (say(context, lines)) return true
+        if (left <= 0) return false
+        delay(250); left -= 250
+    }
+}
+
+/**
+ * Sa vie quand on ne s'occupe pas d'elle : de petits gestes, l'ennui, le sommeil ; un toucher n'importe où la ranime.
+ * [talks] : elle peut appeler l'enfant, une seule fois par visite, quand elle s'ennuie.
+ */
+@Composable
+internal fun MascotMoods(m: Mascot, talks: Boolean) {
+    val context = LocalContext.current
+    LaunchedEffect(m) {
+        val since = android.os.SystemClock.uptimeMillis()
+        var next = 8_000L; var called = false
+        while (true) {
+            delay(500)
+            val idle = minOf(MascotFinger.idle(), android.os.SystemClock.uptimeMillis() - since)
+            val before = m.mood; val now = MascotClock.mood(MascotClock.evening(), idle)
+            if (before != now) {
+                m.mood = now
+                if (before == Mascot.Mood.ASLEEP) { m.act(Mascot.Act.STRETCH); if (talks) m.say(context, MascotLines.WAKE) }
+                else if (now == Mascot.Mood.ASLEEP) m.act(Mascot.Act.YAWN)
+                else if (now == Mascot.Mood.BORED && talks && !called) called = m.say(context, MascotLines.BORED)
+            }
+            next -= 500
+            if (next <= 0) {
+                next = Random.nextLong(9_000, 17_000)
+                when (now) {
+                    Mascot.Mood.ASLEEP -> Unit
+                    Mascot.Mood.SLEEPY -> m.act(if (Random.nextBoolean()) Mascot.Act.YAWN else Mascot.Act.STRETCH)
+                    Mascot.Mood.BORED -> m.act(listOf(Mascot.Act.LOOK_AROUND, Mascot.Act.TAP_FOOT).random())
+                    else -> m.act(listOf(Mascot.Act.LOOK_AROUND, Mascot.Act.HOP, Mascot.Act.TAP_FOOT, Mascot.Act.THINK, Mascot.Act.STRETCH).random())
+                }
+            }
+        }
+    }
+}
+
+/**
+ * La mascotte de l'accueil : elle accueille l'enfant d'un signe (et d'un mot à l'ouverture de l'appli), suit son doigt,
+ * réagit quand on la touche, et s'occupe toute seule le reste du temps. [quiet] : une fenêtre est ouverte, elle attend.
+ */
+@Composable
+internal fun HomeMascot(size: Dp, quiet: Boolean, modifier: Modifier = Modifier) {
+    val context = LocalContext.current
+    val m = rememberMascot(if (MascotClock.evening()) Mascot.Mood.SLEEPY else Mascot.Mood.HAPPY)
+    var spoke by remember { mutableLongStateOf(0L) }
+    val profile by Profiles.version; val stats = Stats.version.intValue; val change = Wardrobe.version.intValue
+    LaunchedEffect(profile, stats, change) { m.costume = Wardrobe.worn }
+    LaunchedEffect(quiet) {
+        if (quiet) return@LaunchedEffect
+        delay(700)
+        m.act(Mascot.Act.WAVE)
+        // (la voix du téléphone met parfois quelques secondes à se réveiller)
+        if (!greeted) greeted = m.sayWhenQuiet(context, if (MascotClock.evening()) MascotLines.EVENING else MascotLines.HELLO, patience = 8_000L)
+    }
+    if (!quiet) MascotMoods(m, talks = true)
+    MascotStage(m, size, modifier) { tickled ->
+        val now = System.currentTimeMillis()
+        // un mot de temps en temps ; entre deux, le petit bruit de cerveau pressé
+        if (now - spoke > (if (tickled) 5_000L else 9_000L) && m.say(context, MascotLines.TOUCH)) spoke = now
+        else if (!tickled && !Tts.isSpeaking) BrainRotSfx.squeeze(1)
+    }
+}
+
+/** Le bouton de la garde-robe, avec une pastille quand un costume gagné attend. */
+@Composable
+internal fun WardrobeButton(modifier: Modifier = Modifier, onClick: () -> Unit) {
+    val profile by Profiles.version; val stats = Stats.version.intValue; val change = Wardrobe.version.intValue
+    val fresh = remember(profile, stats, change) { Wardrobe.fresh().isNotEmpty() }
+    Box(modifier) {
+        Row(
+            Modifier.menuGlass(20.dp).clickable(remember { MutableInteractionSource() }, null, role = Role.Button, onClick = onClick).height(44.dp).padding(horizontal = 14.dp),
+            verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(7.dp)
+        ) {
+            Canvas(Modifier.size(26.dp)) { hanger(QuizInk) }
+            QuizText(stringResource(R.string.wardrobe_open), maxSp = 16f, weight = FontWeight.Bold)
+        }
+        if (fresh) Canvas(Modifier.align(Alignment.TopEnd).offset(3.dp, (-3).dp).size(17.dp)) { newDot() }
+    }
+}
+
+/**
+ * La mascotte d'un écran de fin (quiz, leçon) : elle surgit, fait son geste au bout de [at] ms, puis félicite avec l'une
+ * de ces phrases dès que la musique de fin est passée ([sayAt]). Un doigt sur une image la fait taire : le nom passe avant.
+ * Si l'enfant vient de gagner un costume, elle l'enfile sous ses yeux.
+ */
+@Composable
+internal fun CheerMascot(size: Dp, act: Mascot.Act, lines: IntArray, at: Long, sayAt: Long, modifier: Modifier = Modifier) {
+    val context = LocalContext.current
+    val m = rememberMascot()
+    LaunchedEffect(Unit) {
+        m.costume = Wardrobe.worn
+        delay(at); m.act(act)
+        delay((sayAt - at).coerceAtLeast(0L))
+        val won = Wardrobe.fresh()
+        if (won.isEmpty()) m.sayWhenQuiet(context, lines)
+        else {
+            val c = won.last(); Wardrobe.markSeen(listOf(c)); Wardrobe.worn = c
+            m.costume = c; m.act(Mascot.Act.SHOW_OFF)
+            m.sayWhenQuiet(context, MascotLines.COSTUME_NEW)
+        }
+        while (true) { delay(Random.nextLong(6_000, 11_000)); m.act(listOf(Mascot.Act.HOP, Mascot.Act.CLAP, Mascot.Act.LOOK_AROUND, Mascot.Act.WAVE).random()) }
+    }
+    MascotStage(m, size, modifier) { tickled -> if (!tickled && !Tts.isSpeaking) BrainRotSfx.squeeze(1) }
+}
