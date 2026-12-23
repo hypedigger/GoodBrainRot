@@ -181,8 +181,8 @@ internal class SpaceScene : ToyScene("Space") {
         val at = going
         if (at == null) {
             val twin = if (demo == Orb.MERCURY && stop == Stop.MERCURY) show else 0.0
-            var l = SpaceTrip.look(stop, tanW, tanH, yaw, pitch, 1.0 + 1.75 * twin, pan)
-            if (twin > 0) l = Look(l.pos + l.r * (0.92 * SpaceTrip.R * twin), l.f, l.u)
+            var l = SpaceTrip.look(stop, tanW, tanH, yaw, pitch, 1.0 + 1.95 * twin, pan)
+            if (twin > 0) l = Look(l.pos + l.r * (1.14 * SpaceTrip.R * twin), l.f, l.u)
             cam = l
         } else {
             val b = SpaceTrip.look(at, tanW, tanH); val a = from!!
@@ -223,7 +223,7 @@ internal class SpaceScene : ToyScene("Space") {
         val pad = V3(SpaceGarden.PAD_X.toDouble(), SpaceGarden.PAD_Y.toDouble(), SpaceGarden.PAD_Z.toDouble())
         val home = g == null && stop == Stop.GARDEN
         val fly = anchor(0.0, if (wide) -0.42 else -0.40, 10.5) + cam.r * (0.10 * sin(t * 1.7)) + cam.u * (0.10 * sin(t * 2.3))
-        val park = if (wide) anchor(0.80, 0.62, 24.0) else anchor(0.74, 0.52, 36.0) + cam.u * (0.25 * sin(t * 0.9))
+        val park = if (wide) anchor(0.80, 0.62, 24.0) else anchor(0.74, 0.42, 36.0) + cam.u * (0.25 * sin(t * 0.9))
         var at: V3; var n: V3; fire = 0.0
         val steer = if (g != null) ((SpaceTrip.look(g, tanW, tanH).pos) - (from!!.pos)).unit() else UP
         val cruise = (steer * 0.75 + cam.u * 0.70 - cam.f * 0.12).unit()
