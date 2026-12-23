@@ -1,5 +1,10 @@
 # Nouveautés — GoodBrainRot
 
+## 5.9 — 2026-12-23
+- **Bulles : cinq mondes.** Lagon, coucher de soleil, nuit polaire, ciel de bonbons et espace, chacun avec son décor et sa bulle surprise. Les deux derniers se gagnent avec des pièces ou des autocollants.
+- **Bulles : le décor s'enrichit** à mesure que l'enfant éclate des bulles : coraux, poissons, montgolfières, arc-en-ciel, aurore. Rien n'est jamais retiré.
+- **Bulles à deux**, sur le même écran : face à face avec le téléphone à plat, ou côte à côte. À la fin, les deux bulles n'en font plus qu'une, et personne ne perd.
+
 ## 5.8 — 2026-12-23
 - **« Petites mains », pour les 3-4 ans.** Quatre activités sans lire et sans perdre : retrouver les paires de chaussettes et de moufles, ranger dans les paniers, du plus petit au plus grand, et des puzzles.
 - **18 puzzles photo** de 4, 6, 9 ou 12 pièces selon l'âge ; un bouton change le nombre.

@@ -71,17 +71,50 @@ internal class PopFx {
     var tapX = 0f; var tapY = 0f   // point touché, en unités de rayon (y vers le haut)
 }
 
+/** Un visiteur du décor (poisson, oiseau, lanterne…) : dessiné dans le décor, donc vu aussi à travers les bulles. */
+internal class Guest {
+    var active = false
+    var kind = 0
+    var x = 0f; var y = 0f
+    var s = 0f                       // demi-taille
+    var vx = 0f; var vy = 0f
+    var bob = 0f                     // amplitude du balancement (px)
+    var t = 0f; var phase = 0f
+    var hue = 0f
+    var rot = 0f                     // radians, y vers le bas
+    var alpha = 1f
+    var delay = 0f
+}
+
 internal class BubblesWorld(val dp: Float) {
     companion object {
+        // ---- émerveillement : des bulles éclatées à la suite embellissent le décor (voir [credit])
+        const val WONDER_MAX = 5
+        /** Bulles à éclater pour chaque palier (une grosse bulle compte pour 3, la bulle surprise pour 6). */
+        val WONDER_AT = intArrayOf(5, 13, 24, 38, 55)
+        /** Après le dernier palier : une petite parade de temps en temps, sans fin. */
+        const val WONDER_AGAIN = 30
+        const val MAX_GUESTS = 14
+        const val G_FISH = 0; const val G_TURTLE = 1; const val G_BIRD = 2; const val G_BALLOON = 3; const val G_LANTERN = 4
+        const val G_HEART = 5; const val G_COMET = 6; const val G_SAUCER = 7
+        /** Décors de jeu, puis celui du fond du menu. */
+        const val SCENES = 5; const val SCENE_MENU = 5
+        /** Fenêtres du menu : les trois niveaux, puis une bulle par monde. */
+        const val CARDS = 3 + SCENES
+        /** Deux éclatements séparés de moins que cela s'enchaînent (s). */
+        private const val RUN_GAP = 1.6f
+
         const val SLOTS = 7
         const val FAR = 14
+        /** Bulles à la fois sur une moitié d'écran de téléphone. */
+        const val HALF_SLOTS = 5
         const val SHOW = 5
         const val MAX_BUBBLES = SLOTS + FAR + SHOW
         const val MAX_POPS = 24
         const val MAX_PARTS = 1024
         /** Perles du jackpot : au plus 15 (canard) + 7 bulles × 5 points. */
         const val MAX_ORBS = 64
-        const val MAX_AMB = 44
+        const val MAX_AMB = 84
 
         const val MODE_MENU = 0; const val MODE_PLAY = 1; const val MODE_OVER = 2
         const val K_GLOW = 0f; const val K_DROP = 1f; const val K_RING = 2f; const val K_STAR = 3f
@@ -126,7 +159,7 @@ internal class BubblesWorld(val dp: Float) {
     var w = 0f; private set
     var h = 0f; private set
     var mode = MODE_MENU; private set
-    /** Décor affiché en jeu : 0 lagon (Bébé), 1 ciel du soir (Enfant), 2 nuit polaire (Expert). */
+    /** Décor affiché en jeu : 0 lagon, 1 ciel du soir, 2 nuit polaire, 3 ciel de bonbons, 4 espace. */
     var scene = 0; private set
     @Volatile var paused = false
     /** Dernières secondes de la partie : le décor rosit en rythme (remplace l'ancien voile clignotant). */
@@ -140,8 +173,13 @@ internal class BubblesWorld(val dp: Float) {
     var trans = 1f; private set          // 0 → 1 : la carte du niveau choisi s'ouvre en plein écran
     var transCard = -1; private set
     var menuFade = 0f; private set       // apparition des cartes du menu
-    /** Cartes du menu (gauche, haut, droite, bas en px) × 3 ; largeur nulle = inconnue. */
-    val cards = FloatArray(12)
+    /** Fenêtres du menu (gauche, haut, droite, bas en px) × [CARDS] ; largeur nulle = inconnue. */
+    val cards = FloatArray(CARDS * 4)
+    /** Décor et embellissement montrés par chaque fenêtre. */
+    val cardScene = IntArray(CARDS) { if (it < 3) it else it - 3 }
+    val cardWonder = FloatArray(CARDS)
+    /** Habillage des bulles : celui du décor en jeu, celui du monde choisi au menu. */
+    var skin = 0; private set
 
     val bubbles = Array(MAX_BUBBLES) { Bubble() }
     val pops = Array(MAX_POPS) { PopFx() }
@@ -165,6 +203,9 @@ internal class BubblesWorld(val dp: Float) {
     var ambG = 1f; private set
     var ambB = 1f; private set
     private var ambScene = -1
+    /** Poussières montrées : de plus en plus avec l'émerveillement. */
+    val ambShown: Int get() = min(aN, (ambBase + (aN - ambBase) * wonder / WONDER_MAX).toInt())
+    private var ambBase = 0
 
     /** Touchers encaissés par la dernière grosse bulle touchée (1 à GIANT_HITS - 1), pour le son. */
     var lastHits = 0; private set
@@ -259,6 +300,21 @@ internal class BubblesWorld(val dp: Float) {
     private val oT0 = FloatArray(MAX_ORBS); private val oLaunch = FloatArray(MAX_ORBS); private val oBend = FloatArray(MAX_ORBS)
     private val oEmit = FloatArray(MAX_ORBS)
 
+    // ---- émerveillement. Rien ne se perd jamais : un toucher à côté ou une pause ne font rien redescendre.
+    private var wonderPts = 0
+    private var wonderNext = WONDER_AT[0]
+    /** Palier atteint, 0 à [WONDER_MAX]. */
+    var wonderLevel = 0; private set
+    /** Le même, en douceur (lu par les décors). */
+    var wonder = 0f; private set
+    /** Compte les paliers et les parades : l'écran le compare à ce qu'il a déjà vu (son, vibration). */
+    var milestoneSeq = 0; private set
+    /** Éclatements enchaînés (1 = tout seul). */
+    var run = 0; private set
+    private var runT = 0f
+    val guests = Array(MAX_GUESTS) { Guest() }
+    private var gNext = 6f
+
     private var celebrateLeft = 0
     private var celebrateT = 0f
     private var hr = 0f; private var hg = 0f; private var hb = 0f   // sortie de hsv()
@@ -286,21 +342,184 @@ internal class BubblesWorld(val dp: Float) {
 
     fun toMenu() {
         mode = MODE_MENU
-        urgent = false
+        urgent = false; veilUp = false
         trans = 1f; transCard = -1
         for (i in 0 until SLOTS) bubbles[i].active = false
         tState = T_OFF; tb.active = false; duck = DUCK_NONE; duckRays = 0f; fFire = 0
         jpReset()
         for (i in SLOTS + FAR until MAX_BUBBLES) { val b = bubbles[i]; if (!b.active || b.fade < 1f) spawnShow(b, scatter = true) }
         stageClear()
+        wonderReset()
         initAmbient()
     }
 
-    /** Lance une partie : [level] 0-2 choisit le décor, [speedFactor] est la vitesse du niveau (inchangée). */
-    fun startGame(level: Int, speedFactor: Float) {
-        scene = level.coerceIn(0, 2)
+    private fun wonderReset() {
+        wonderPts = 0; wonderNext = WONDER_AT[0]; wonderLevel = 0; run = 0; runT = 0f
+        gNext = 5f
+        for (g in guests) g.active = false
+    }
+
+    /**
+     * Une bulle vient d'éclater en (x, y) : le décor s'embellit. Enchaînées, les bulles sèment de plus en plus
+     * d'étoiles ; à chaque palier le décor gagne quelque chose (voir uWon dans les shaders) et une parade passe.
+     */
+    private fun credit(x: Float, y: Float, r: Float, worth: Int) {
+        run = if (runT > 0f) run + 1 else 1
+        runT = RUN_GAP
+        if (run >= 3) {
+            val n = min(9, run - 1)
+            for (k in 0 until n) {
+                val a = (k + rnd.nextFloat()) / n * 6.2832f
+                val sp = max(90f * dp, r * (1.1f + 1.3f * rnd.nextFloat()))
+                hsv(run * 0.09f + k * 0.05f, 0.42f, 1f)
+                emit(K_STAR, x + cos(a) * r * 0.5f, y + sin(a) * r * 0.5f, cos(a) * sp, sin(a) * sp - 60f * dp,
+                    (5f + 6f * rnd.nextFloat()) * dp, 0.55f + 0.4f * rnd.nextFloat(), hr, hg, hb, 1f, 240f * dp, 2f, 0f, rnd.nextFloat())
+            }
+            hsv(run * 0.09f, 0.45f, 1f)
+            emit(K_RING, x, y, 0f, 0f, r * 0.6f, 0.45f, hr, hg, hb, 0.55f, 0f, 0f, r * (2.2f + 0.2f * n), 0.07f)
+        }
+        wonderPts += worth
+        while (wonderPts >= wonderNext) {
+            if (wonderLevel < WONDER_MAX) wonderLevel++
+            wonderNext = if (wonderLevel < WONDER_MAX) WONDER_AT[wonderLevel] else wonderNext + WONDER_AGAIN
+            milestone()
+        }
+    }
+
+    /** Un palier : une vague d'étoiles monte du bas du décor, et la parade du monde passe. */
+    private fun milestone() {
+        milestoneSeq++
+        flash = max(flash, 0.28f)
+        for (k in 0 until 26) {
+            hsv(k / 26f, 0.40f, 1f)
+            emit(K_STAR, w * (k + rnd.nextFloat()) / 26f, h + 10f * dp, (rnd.nextFloat() - 0.5f) * 40f * dp, -h * (0.45f + 0.55f * rnd.nextFloat()),
+                (7f + 8f * rnd.nextFloat()) * dp, 1.1f + 0.7f * rnd.nextFloat(), hr, hg, hb, 1f, h * 0.16f, 0.5f, 0f, rnd.nextFloat())
+        }
+        parade()
+    }
+
+    private fun guest(): Guest? { for (g in guests) if (!g.active) return g; return null }
+
+    /** Fait entrer un visiteur ; [dir] : sens de la traversée ; [y] : hauteur (0 en haut, 1 en bas) ; [k] : place dans le groupe. */
+    private fun enter(kind: Int, dir: Float, y: Float, sizeDp: Float, hue: Float, delay: Float, speedK: Float = 1f): Guest? {
+        val g = guest() ?: return null
+        val unit = min(dp, min(w, h) / 360f)
+        g.active = true; g.kind = kind; g.t = 0f; g.phase = rnd.nextFloat() * 6.28f
+        g.hue = hue; g.alpha = 1f; g.delay = delay; g.s = sizeDp * unit; g.rot = 0f
+        if (kind == G_BALLOON || kind == G_LANTERN || kind == G_HEART) {
+            // ceux-là montent, en se balançant
+            g.x = w * y; g.y = h + g.s * 1.2f
+            g.vx = (rnd.nextFloat() - 0.5f) * 10f * dp; g.vy = -h / 11f * speedK
+            g.bob = 10f * unit
+        } else if (kind == G_COMET) {
+            // elle file en travers du ciel, un peu vers le bas
+            g.x = if (dir > 0f) -g.s * 1.2f else w + g.s * 1.2f; g.y = h * y
+            g.vx = dir * max(w, h * 0.6f) / 1.9f * speedK; g.vy = kotlin.math.abs(g.vx) * 0.42f
+            g.rot = dir * 0.398f; g.bob = 0f
+        } else {
+            g.x = if (dir > 0f) -g.s * 1.2f else w + g.s * 1.2f; g.y = h * y
+            g.vx = dir * (max(w, 300f * dp) / 6.5f) * speedK; g.vy = 0f
+            g.bob = 7f * unit
+        }
+        return g
+    }
+
+    /** La parade du monde, à chaque palier (une autre chaque fois). */
+    private fun parade() {
+        val dir = if (rnd.nextBoolean()) 1f else -1f
+        val y = 0.26f + 0.30f * rnd.nextFloat()
+        val big = wonderLevel % 2 == 0
+        when (scene) {
+            0 -> {
+                if (big) enter(G_TURTLE, dir, y + 0.10f, 62f, 0.4f, 0f, 0.62f)
+                for (k in 0 until 7) enter(G_FISH, dir, y + 0.035f * ((k + 1) / 2) * (if (k % 2 == 0) 1f else -1f), 26f + 6f * rnd.nextFloat(),
+                    wonderLevel * 0.17f + 0.04f * k, 0.30f * ((k + 1) / 2) + 0.1f * rnd.nextFloat())
+            }
+            1 -> if (big) for (k in 0 until 4) enter(G_BALLOON, dir, 0.14f + 0.24f * k, 44f + 16f * rnd.nextFloat(), 0.08f + 0.21f * k, 0.7f * ((k * 2) % 3), 0.9f + 0.2f * rnd.nextFloat())
+                else for (k in 0 until 7) enter(G_BIRD, dir, y - 0.06f + 0.030f * ((k + 1) / 2) * (if (k % 2 == 0) 1f else -1f), 22f, 0f, 0.32f * ((k + 1) / 2), 0.95f)
+            3 -> if (big) for (k in 0 until 4) enter(G_BALLOON, dir, 0.14f + 0.24f * k, 42f + 14f * rnd.nextFloat(), 0.92f + 0.17f * k, 0.7f * ((k * 2) % 3), 0.9f + 0.2f * rnd.nextFloat())
+                else for (k in 0 until 9) enter(G_HEART, dir, 0.07f + 0.105f * k + 0.03f * rnd.nextFloat(), 27f + 12f * rnd.nextFloat(), k * 0.13f, 1.8f * rnd.nextFloat(), 1f + 0.5f * rnd.nextFloat())
+            4 -> {
+                if (big) enter(G_SAUCER, dir, y, 46f, 0.45f, 0.9f, 0.70f)
+                for (k in 0 until 6) enter(G_COMET, dir, -0.10f + 0.10f * k, 74f + 26f * rnd.nextFloat(), k * 0.17f, 0.42f * k + 0.2f * rnd.nextFloat(), 0.9f + 0.3f * rnd.nextFloat())
+            }
+            else -> for (k in 0 until 9) enter(G_LANTERN, dir, 0.07f + 0.105f * k + 0.04f * rnd.nextFloat(), 20f + 13f * rnd.nextFloat(), 0.06f, 2.2f * rnd.nextFloat(), 0.8f + 0.5f * rnd.nextFloat())
+        }
+    }
+
+    /** Entre deux paliers, un visiteur isolé passe de temps en temps, de plus en plus souvent. */
+    private fun lone() {
+        val dir = if (rnd.nextBoolean()) 1f else -1f
+        val y = 0.18f + 0.50f * rnd.nextFloat()
+        when (scene) {
+            0 -> { val hue = rnd.nextFloat(); for (k in 0 until 2) enter(G_FISH, dir, y + 0.03f * k, 17f + 9f * rnd.nextFloat(), hue, 0.4f * k, 0.8f) }
+            1 -> if (rnd.nextFloat() < 0.4f) enter(G_BALLOON, dir, 0.12f + 0.76f * rnd.nextFloat(), 34f + 12f * rnd.nextFloat(), rnd.nextFloat(), 0f, 0.8f)
+                else for (k in 0 until 3) enter(G_BIRD, dir, y * 0.8f + 0.02f * k, 17f, 0f, 0.3f * k, 0.9f)
+            3 -> for (k in 0 until 2) enter(G_HEART, dir, 0.1f + 0.8f * rnd.nextFloat(), 22f + 10f * rnd.nextFloat(), rnd.nextFloat(), 0.7f * k, 0.9f)
+            4 -> if (rnd.nextFloat() < 0.3f) enter(G_SAUCER, dir, y * 0.8f, 30f, 0.45f, 0f, 0.6f)
+                else enter(G_COMET, dir, 0.35f * rnd.nextFloat(), 66f, rnd.nextFloat(), 0f)
+            else -> for (k in 0 until 2) enter(G_LANTERN, dir, 0.1f + 0.8f * rnd.nextFloat(), 17f + 10f * rnd.nextFloat(), 0.06f, 0.8f * k, 0.8f)
+        }
+    }
+
+    private fun updateWonder(dt: Float) {
+        wonder += (wonderLevel - wonder) * min(1f, dt * 1.1f)
+        runT = max(0f, runT - dt)
+        if (wonderLevel > 0 && mode != MODE_MENU) {
+            gNext -= dt
+            if (gNext <= 0f) { gNext = 9.5f - 1.1f * wonderLevel + 3f * rnd.nextFloat(); lone() }
+        }
+        for (g in guests) {
+            if (!g.active) continue
+            if (g.delay > 0f) { g.delay -= dt; continue }
+            g.t += dt
+            g.x += g.vx * dt; g.y += g.vy * dt
+            val m = g.s * 1.3f
+            if (g.vy < 0f) { if (g.y < -m) g.active = false } else if ((g.vx > 0f && g.x > w + m) || (g.vx < 0f && g.x < -m)) g.active = false
+        }
+    }
+
+    /** Au menu : le monde que montrent les trois cartes ([sc] < 0 : un par niveau), de plus en plus beau d'une carte à l'autre. */
+    fun showWorld(sc: Int) {
+        for (i in 0 until 3) { cardScene[i] = if (sc < 0) i else sc; cardWonder[i] = if (sc < 0) 0f else i * 2f }
+        skin = max(0, sc)
+        menuFade = 0.25f * menuFade
+    }
+
+    /** Voile de lumière (0..1) qui cache le passage d'un écran à l'autre (à deux) ; il se lève tout seul. */
+    var veil = 0f; private set
+    private var veilUp = false
+    fun veilOn() { veilUp = true }
+
+    /** Un côté d'une partie à deux : moins de bulles à la fois, une bulle surprise plus petite, et un voile qui se lève. */
+    var half = false; private set
+    private var slots = SLOTS
+    fun startHalf(level: Int, speedFactor: Float, sc: Int) {
+        half = true
+        slots = if (min(w, h) > 520f * dp) SLOTS else HALF_SLOTS
+        startGame(level, speedFactor, sc)
+        veil = 1f; veilUp = false
+        tNext = 4f + 4f * rnd.nextFloat()
+    }
+
+    /** Fin d'une partie à deux : ce monde-ci prend tout l'écran, aussi beau que le plus beau des deux côtés. */
+    fun openEnd(sc: Int, reached: Int) {
+        for (b in bubbles) if (b.kind != Bubble.KIND_FAR) b.active = false
+        tState = T_OFF; tb.active = false; duck = DUCK_NONE; duckRays = 0f
+        jpReset(); stageClear(); wonderReset()
+        scene = sc.coerceIn(0, SCENES - 1); skin = 0      // bulles nues : on y lit des chiffres
+        wonderLevel = reached.coerceIn(0, WONDER_MAX); wonder = wonderLevel.toFloat(); gNext = 2f
+        mode = MODE_OVER; urgent = false
+        trans = 1f; transCard = -1
+        veil = 1f; veilUp = false
+        initAmbient()
+    }
+
+    /** Lance une partie : [level] 0-2, [speedFactor] est la vitesse du niveau (inchangée), [sc] le décor. */
+    fun startGame(level: Int, speedFactor: Float, sc: Int = level) {
+        scene = sc.coerceIn(0, SCENES - 1); skin = scene
         speed = speedFactor
-        transCard = if (mode == MODE_MENU && cardKnown(scene)) scene else -1
+        transCard = if (mode == MODE_MENU && cardKnown(level)) level else -1
         trans = if (transCard >= 0) 0f else 1f
         mode = MODE_PLAY
         urgent = false; celebrateLeft = 0
@@ -308,11 +527,12 @@ internal class BubblesWorld(val dp: Float) {
         // la première bulle surprise arrive tôt, à chaque partie : même une partie de 10 s la voit passer
         tState = T_OFF; tb.active = false; duck = DUCK_NONE; duckRays = 0f; fFire = 0
         jpReset()
+        wonderReset()
         tNext = 3.2f
         for (i in 0 until SLOTS) {
             val b = bubbles[i]
-            b.active = true; b.delayMs = i * 350f; b.progress = 0f; b.r = 0f; b.fade = 1f
-            if (b.delayMs <= 0f) spawnGame(b)
+            b.active = i < slots; b.delayMs = i * 350f; b.progress = 0f; b.r = 0f; b.fade = 1f
+            if (b.active && b.delayMs <= 0f) spawnGame(b)
         }
         initAmbient()
     }
@@ -525,6 +745,7 @@ internal class BubblesWorld(val dp: Float) {
             if (d <= br * 1.15f + 8f * dp && d / br < bestD) {
                 if (tb.hits < TREASURE_HITS - 1) { hitTreasure(tx, ty); lastHits = tb.hits; return HIT_TREASURE_TAP }
                 startJackpot(tx, ty)
+                credit(tb.x, tb.y, tb.r * 0.6f, 6)
                 return HIT_TREASURE
             }
         }
@@ -541,6 +762,7 @@ internal class BubblesWorld(val dp: Float) {
             return HIT_GIANT_TAP
         }
         burst(b, tx, ty, light = false)
+        credit(b.x, b.y, b.drawR(), if (giant) 3 else 1)
         spawnGame(b)   // la bulle suivante repart aussitôt du bas, comme avant
         return if (giant) HIT_GIANT else HIT_NORMAL
     }
@@ -553,6 +775,7 @@ internal class BubblesWorld(val dp: Float) {
         time += dt
         if (time > 7200f) time -= 7200f
         flash = max(0f, flash - dt * 3.2f)
+        veil = if (veilUp) min(1f, veil + dt / 0.22f) else max(0f, veil - dt / 0.55f)
         urgentAmt += ((if (urgent && mode == MODE_PLAY) 1f else 0f) - urgentAmt) * min(1f, dt * 8f)
         dim += ((if (mode == MODE_OVER) 0.72f else 0f) - dim) * min(1f, dt * 4f)
         if (trans < 1f) trans = min(1f, trans + dt / 0.5f)
@@ -604,6 +827,7 @@ internal class BubblesWorld(val dp: Float) {
         updateTreasure(dt)
         updateJackpot(dt)
         updateStage(dt)
+        updateWonder(dt)
 
         for (i in 0 until MAX_POPS) {
             val p = pops[i]
@@ -711,7 +935,7 @@ internal class BubblesWorld(val dp: Float) {
     // ------------------------------------------------------------------ bulle surprise
 
     /** Rayon de la bulle surprise : ~225 dp de diamètre (plus que la plus grosse des bulles à étoile), moins sur un petit écran. */
-    private fun treasureR(): Float = min(112f * dp, min(w, h) * 0.30f)
+    private fun treasureR(): Float = min(112f * dp, min(w, h) * (if (half) 0.24f else 0.30f))
 
     private fun spawnTreasure() {
         val b = tb
@@ -1157,6 +1381,7 @@ internal class BubblesWorld(val dp: Float) {
                 (6f + 5f * rnd.nextFloat()) * dp, 0.5f + 0.3f * rnd.nextFloat(), 0.6f + 0.4f * hr, 0.6f + 0.4f * hg, 0.6f + 0.4f * hb, 1f, 200f * dp, 2f, 0f, rnd.nextFloat())
         }
         jpPoppedSeq++; jpCount++; jpValue += v
+        credit(b.x, b.y, r, 1)
         if (jpOrbs) spawnOrbs(b.x, b.y, r, v, b.hue, if (b.giant) 1f else 0f)
         // le lagon se vide un instant, puis les bulles reviennent du bas, l'une après l'autre
         b.r = 0f
@@ -1329,6 +1554,18 @@ internal class BubblesWorld(val dp: Float) {
             emit(K_GLOW, cx + cos(a) * r * 0.8f, cy + sin(a) * r * 0.8f, cos(a) * sp, sin(a) * sp, (1.2f + rnd.nextFloat()) * dp,
                 0.22f + 0.12f * rnd.nextFloat(), 1f, 1f, 1f, 0.8f, 0f, 5f, 0f, 0f)
         }
+        // (chaque monde y met du sien : grains d'or, neige, vermicelles, petites étoiles)
+        if (!light && mode == MODE_PLAY && scene > 0) for (k in 0 until 6) {
+            val a = rnd.nextFloat() * 6.2832f
+            val sp = max(80f * dp, r * (0.8f + 1.4f * rnd.nextFloat()))
+            val x = cx + cos(a) * r * 0.6f; val y = cy + sin(a) * r * 0.6f; val vx = cos(a) * sp; val vy = sin(a) * sp
+            when (scene) {
+                1 -> emit(K_GLOW, x, y, vx * 0.7f, vy * 0.7f - 40f * dp, (3f + 3f * rnd.nextFloat()) * dp, 0.7f + 0.5f * rnd.nextFloat(), 1f, 0.78f, 0.35f, 1f, -40f * dp, 2f, 0f, 0f)
+                2 -> emit(K_STAR, x, y, vx * 0.7f, vy * 0.7f, (4f + 3f * rnd.nextFloat()) * dp, 0.8f + 0.5f * rnd.nextFloat(), 0.85f, 0.96f, 1f, 0.9f, 90f * dp, 2.4f, 0f, rnd.nextFloat())
+                3 -> { hsv(rnd.nextFloat(), 0.55f, 1f); emit(K_CONF, x, y, vx, vy - 90f * dp, (3.2f + 1.8f * rnd.nextFloat()) * dp, 0.8f + 0.5f * rnd.nextFloat(), hr, hg, hb, 1f, 560f * dp, 1.6f, 0f, rnd.nextFloat()) }
+                else -> { hsv(b.hue + 0.2f * rnd.nextFloat(), 0.35f, 1f); emit(K_STAR, x, y, vx, vy, (5f + 4f * rnd.nextFloat()) * dp, 0.6f + 0.4f * rnd.nextFloat(), hr, hg, hb, 1f, 0f, 2.6f, 0f, rnd.nextFloat()) }
+            }
+        }
         // 5) grosse bulle : seconde onde colorée, pluie d'étoiles arc-en-ciel, éclair sur tout le décor
         if (b.giant && !light) {
             emit(K_RING, cx, cy, 0f, 0f, r * 0.7f, 0.55f, 1f, 0.80f, 0.95f, 0.55f, 0f, 0f, r * 2.6f, 0.06f)
@@ -1387,14 +1624,17 @@ internal class BubblesWorld(val dp: Float) {
 
     private fun initAmbient() {
         if (w == 0f) return
-        val s = if (mode == MODE_MENU) 3 else scene
+        val s = if (mode == MODE_MENU) SCENE_MENU else scene
         if (s == ambScene && aN > 0) return
         ambScene = s
-        aN = when (s) { 0 -> 40; 1 -> 30; 2 -> 22; else -> 26 }
+        ambBase = when (s) { 0 -> 40; 1 -> 30; 2 -> 22; 3 -> 30; 4 -> 24; else -> 26 }
+        aN = MAX_AMB
         when (s) {
             0 -> { ambR = 0.80f; ambG = 1.00f; ambB = 0.95f }     // plancton
             1 -> { ambR = 1.00f; ambG = 0.86f; ambB = 0.60f }     // pollen doré
             2 -> { ambR = 0.75f; ambG = 0.95f; ambB = 1.00f }     // poudre d'étoiles
+            3 -> { ambR = 1.00f; ambG = 0.95f; ambB = 0.98f }     // sucre glace
+            4 -> { ambR = 0.90f; ambG = 0.82f; ambB = 1.00f }     // poussière d'étoiles
             else -> { ambR = 0.85f; ambG = 0.90f; ambB = 1.00f }
         }
         for (k in 0 until aN) {
@@ -1407,6 +1647,8 @@ internal class BubblesWorld(val dp: Float) {
                 0 -> { avx[k] = (-4f + 8f * rnd.nextFloat()) * dp; avy[k] = (-9f + 5f * rnd.nextFloat()) * dp }
                 1 -> { avx[k] = (5f + 9f * rnd.nextFloat()) * dp; avy[k] = (-5f + 6f * rnd.nextFloat()) * dp }
                 2 -> { avx[k] = (-2f + 4f * rnd.nextFloat()) * dp; avy[k] = (2f + 5f * rnd.nextFloat()) * dp }
+                3 -> { avx[k] = (-4f + 8f * rnd.nextFloat()) * dp; avy[k] = (5f + 9f * rnd.nextFloat()) * dp }
+                4 -> { avx[k] = (-8f + 5f * rnd.nextFloat()) * dp; avy[k] = (-2f + 4f * rnd.nextFloat()) * dp }
                 else -> { avx[k] = (-3f + 6f * rnd.nextFloat()) * dp; avy[k] = (-7f + 4f * rnd.nextFloat()) * dp }
             }
         }

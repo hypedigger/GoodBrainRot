@@ -131,6 +131,9 @@ object Settings {
     // Vroum : cumul des pièces gagnées en course (rang de pilote), achats du garage, apparence choisie
     val vroumCoinsTotal = mutableIntStateOf(0)
     val vroumOwned = mutableStateOf<Set<String>>(emptySet())
+    /** Mondes des Bulles ouverts par l'enfant (achetés, ou offerts par son album), et celui qu'il a choisi ("" : un par niveau). */
+    val bubbleWorlds = mutableStateOf<Set<String>>(emptySet())
+    val bubbleWorld = mutableStateOf("")
     val vroumLook = mutableStateOf<Map<String, String>>(emptyMap())      // "paint_<bolide>" -> peinture, "trail" -> traînée
     val vroumMissions = mutableStateOf<Set<String>>(emptySet())          // missions réussies : "<circuit>_<n>"
     val vroumStickers = mutableStateOf<Set<String>>(emptySet())          // album : "c_<circuit>", "t_<coupe>", "s_<image>"
@@ -225,6 +228,8 @@ object Settings {
         vroumCoinsTotal.intValue = ChildData.int("vroum_coins_total", 0)
         vroumOwned.value = ChildData.set("vroum_owned")
         vroumMissions.value = ChildData.set("vroum_missions")
+        bubbleWorlds.value = ChildData.set("bubbles_worlds")
+        bubbleWorld.value = ChildData.text("bubbles_world") ?: ""
         vroumStickers.value = ChildData.set("vroum_stickers")
         vroumLook.value = ChildData.map("vroum_look")
         gardenPrecision.value = ChildData.map("garden_prec")
@@ -388,6 +393,17 @@ object Settings {
         ChildData.put("coins" to coins.intValue, "vroum_owned" to vroumOwned.value)
         return true
     }
+    /** Achat d'un monde des Bulles ; false s'il manque des pièces. */
+    fun buyBubbleWorld(key: String, price: Int): Boolean {
+        if (key in bubbleWorlds.value) return true
+        if (coins.intValue < price) return false
+        coins.intValue -= price; bubbleWorlds.value = bubbleWorlds.value + key
+        ChildData.put("coins" to coins.intValue, "bubbles_worlds" to bubbleWorlds.value)
+        return true
+    }
+    /** Un monde offert par l'album d'autocollants : il reste ouvert pour de bon. */
+    fun giveBubbleWorld(key: String) { bubbleWorlds.value = bubbleWorlds.value + key; ChildData.put("bubbles_worlds" to bubbleWorlds.value) }
+    fun chooseBubbleWorld(key: String) { if (bubbleWorld.value != key) { bubbleWorld.value = key; ChildData.put("bubbles_world" to key) } }
     fun setVroumLook(k: String, v: String) {
         val m = vroumLook.value.toMutableMap(); m[k] = v; vroumLook.value = m
         ChildData.put("vroum_look" to m)
