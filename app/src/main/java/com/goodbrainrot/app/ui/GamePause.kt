@@ -58,7 +58,9 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.LifecycleOwner
 import com.goodbrainrot.app.R
+import com.goodbrainrot.app.data.AnimalSoundPlayer
 import com.goodbrainrot.app.audio.AudioGuard
+import com.goodbrainrot.app.audio.Tts
 import com.goodbrainrot.app.findActivity
 import com.goodbrainrot.app.ui.theme.InkColor
 
@@ -97,6 +99,7 @@ internal class GamePause {
         if (!playing || open || leaving) return
         open = true
         FramePacer.holdTime(true); AudioGuard.gamePaused = true
+        Tts.stop(); AnimalSoundPlayer.stop()      // (une phrase ou un cri en cours se taisent aussi)
     }
 
     /** Referme : le temps et le son repartent tout de suite (avant ce que fait le bouton touché). */

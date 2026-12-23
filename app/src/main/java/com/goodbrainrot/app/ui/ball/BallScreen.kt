@@ -2,7 +2,6 @@ package com.goodbrainrot.app.ui.ball
 
 import android.os.Handler
 import android.os.Looper
-import android.os.SystemClock
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -42,6 +41,9 @@ import com.goodbrainrot.app.data.HighScores
 import com.goodbrainrot.app.data.Profiles
 import com.goodbrainrot.app.data.Rewards
 import com.goodbrainrot.app.ui.BackButton
+import com.goodbrainrot.app.ui.FramePacer
+import com.goodbrainrot.app.ui.GamePauseMenu
+import com.goodbrainrot.app.ui.rememberGamePause
 import com.goodbrainrot.app.ui.DarkEdges
 import com.goodbrainrot.app.ui.KeepFullFrameRate
 import com.goodbrainrot.app.ui.QuizText
@@ -113,7 +115,9 @@ fun BallScreen(onBack: () -> Unit, onOpenReward: (String) -> Unit) {
         GameMusic.playRes(context, MUSIC[i])
     }
     fun menu() { stage.release(); Tts.stop(); AnimalSoundPlayer.stop(); GameMusic.stop(); result = null; phase = BallPhase.MENU; round++; stage.open(town, true) }
-    BackHandler(enabled = phase != BallPhase.MENU) { menu() }
+    BackHandler(enabled = phase == BallPhase.END) { menu() }
+    val pause = rememberGamePause(phase == BallPhase.PLAY && !failed)
+    LaunchedEffect(pause.open) { stage.release() }
     // une démonstration, une plongée, une fin se regardent sans toucher l'écran
     KeepFullFrameRate(phase == BallPhase.END)
 
@@ -138,24 +142,29 @@ fun BallScreen(onBack: () -> Unit, onOpenReward: (String) -> Unit) {
                 phase == BallPhase.PLAY -> BallHudLayer(hud, stage, town, icons, renderer::wantIcon)
                 else -> result?.let { r -> BallEnd(r, icons, renderer::wantIcon, onReplay = { play(r.town) }, onTowns = { menu() }, onOpenReward = onOpenReward) }
             }
-            BackButton(onBack = { if (phase == BallPhase.MENU) onBack() else menu() })
+            BackButton(onBack = { if (phase == BallPhase.MENU) onBack() else if (phase == BallPhase.PLAY && !failed) pause.show() else menu() })
         }
+        GamePauseMenu(pause, Color(0xFFB8480F), onRestart = { stage.release(); play(town) }, onQuit = { menu() })
     }
 }
+
+/** Heure de jeu (ms) : elle s'arrête pendant la pause. */
+private fun playMs() = FramePacer.playTime() / 1_000_000L
 
 /** Une partie, vue de l'écran : sons, voix, vibrations, repères, puis le bilan. */
 private suspend fun follow(context: android.content.Context, stage: BallStage, hud: BallHud, renderer: BallRenderer, done: (BallResult) -> Unit) {
     // la ville se prépare : la démonstration tourne encore dessous
-    while (stage.scene.let { it == null || it.show } || stage.pending != null) withFrameNanos { }
+    // (« recommencer » : l'ancienne ville est encore là, on attend la neuve)
+    while (stage.scene.let { it == null || it.show } || !stage.fresh) withFrameNanos { }
     val scene = stage.scene!!; val sim = scene.sim; val steps = scene.town.steps
     for (k in steps) renderer.wantIcon(k)
-    var combo = 0; var lastPick = 0L; var lastSound = 0L; var lastVoice = 0L; var lastCry = 0L; var want = -1; var wantAt = 0L; var wantSize = 0f; var wonAt = 0L; var over = false; var lastTouch = SystemClock.uptimeMillis()
-    fun say(text: String) { Tts.speak(text); lastVoice = SystemClock.uptimeMillis() }
+    var combo = 0; var lastPick = 0L; var lastSound = 0L; var lastVoice = 0L; var lastCry = 0L; var want = -1; var wantAt = 0L; var wantSize = 0f; var wonAt = 0L; var over = false; var lastTouch = playMs()
+    fun say(text: String) { Tts.speak(text); lastVoice = playMs() }
     fun show(kind: Int) { renderer.wantIcon(kind); hud.word = kind; hud.wordToken++ }
     while (true) {
         withFrameNanos { }
         if (stage.scene !== scene) return
-        val now = SystemClock.uptimeMillis()
+        val now = playMs()
         while (true) {
             val e = sim.poll() ?: break
             when (e.type) {

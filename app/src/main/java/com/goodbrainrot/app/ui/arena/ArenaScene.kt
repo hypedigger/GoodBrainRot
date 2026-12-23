@@ -187,7 +187,7 @@ internal class ArenaScene(first: Buddy, growth: Int) : ToyScene("Arena") {
     fun roar(k: Float) { cheer = min(1.6f, cheer + k) }
 
     override fun frame(dt: Float) {
-        val now = System.nanoTime(); if (beat != 0L) pace += ((now - beat) / 1e6f - pace) * 0.03f; beat = now
+        val now = System.nanoTime(); if (beat != 0L) pace += (min(100f, (now - beat) / 1e6f) - pace) * 0.03f; beat = now     // (une longue pause n'est pas une image lente)
         nextMe?.let { meToon = it; nextMe = null; if (phase == Phase.PET) { meRig.bump(-7f); trick = 1; trickT = 0f; puffs(0f, 0.1f, 0.2f, 8, 0.5f) } }
         nextFight?.let { nextFight = null; sim = it.sim; foeToon = it.foe; phase = Phase.INTRO; intro = 0f; party = 0f; bounce = 0; landed = false; landedFoe = false; shouts.clear(); carry = 0f; stop = 0f; slowLeft = 0f; show.reset(); laughMe = 0f; laughFoe = 0f; energy = 0f; foeEnergy = 0f; ring = -1f; danger = -1f }
         while (true) command(inbox.poll() ?: break)
