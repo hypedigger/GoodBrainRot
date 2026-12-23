@@ -78,7 +78,7 @@ private fun howHigh(h: Hero) = spread(Looks.NIGHT) {
     val a = poke(); val b = poke(); val s = poke(); val moon = poke()
     paint(nightGrass()); stars(-1, 16, 2f)
     stand(0f, -0.50f, spine = true) { part(0f, 0.70f, 0f, anim = { c -> rz = -14f + c.wave(0.6f) * 3f + c[moon] * 20f }) { art { moonCut(0f, 0f, 0f, 0.10f) }; touch(moon, 0f, 0f, 0.12f, 0.12f, sound = Snd.CHIME, fx = Fx.STARS) }; art { hill(-0.95f, 0.95f, 0.16f, 0.02f, 0x4A8088, 9, 1.6f) } }
-    stand(-0.52f, -0.10f, delay = 0.15f) { part(anim = { c -> y = 0.03f + 0.014f * c.wave(1.2f) + c[a] * 0.04f; val q = 1f + 0.05f * c[a]; sx = q; sy = q }) { balloon(0.54f, newPoke()) { }; touch(a, 0f, 0.36f, 0.24f, 0.36f, 0.12f, sound = Snd.CHIME, fx = Fx.STARS, choice = 0) }; ring(0, 0.79f) }
+    stand(-0.52f, -0.10f, delay = 0.15f) { part(anim = { c -> y = 0.03f + 0.014f * c.wave(1.2f) + c[a] * 0.04f; val q = 1f + 0.05f * c[a]; sx = q; sy = q }) { balloon(0.54f, newPoke()) { }; touch(a, 0f, 0.36f, 0.24f, 0.36f, 0.12f, sound = Snd.CHIME, fx = Fx.STARS, choice = 0) }; ring(0, 0.85f) }
     stand(0.54f, -0.06f, delay = 0.25f) { part(anim = { c -> val q = 1f + 0.05f * c[b]; sx = q; sy = q }) { critter(Kind.FOX, -0.19f, 0f, 0.0f, 0.38f); critter(Kind.BEAR, 0f, 0f, -0.05f, 0.54f, scarf = 0xE2473F); critter(Kind.RABBIT, 0.20f, 0f, 0.02f, 0.36f, wave = true); touch(b, 0f, 0.27f, 0.30f, 0.28f, 0.10f, sound = Snd.CHIME, fx = Fx.HEARTS, choice = 1) }; ring(1, 0.68f) }
     stand(0f, 0.22f, spine = true, back = true, delay = 0.35f) { child(h, 0f, 0f, 0f, 0.42f, pyjama = true) { part(0f, 0.05f, 0.03f) { littleStar(0.07f, s) } } }
 }.withLamp(0f, 0.24f, 0.36f, 1.0f)

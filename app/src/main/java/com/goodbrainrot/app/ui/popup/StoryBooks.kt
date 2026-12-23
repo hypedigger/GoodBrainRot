@@ -72,7 +72,7 @@ internal object StoryBooks {
         return out
     }
     fun back(b: BookDef): Bitmap { val out = Bitmap.createBitmap(COVER_W / 2, COVER_H / 2, Bitmap.Config.ARGB_8888); val c = Canvas(out); cloth(c, b.cloth, out.width.toFloat(), out.height.toFloat())
-        val p = Paint(Paint.ANTI_ALIAS_FLAG); p.color = argb(tint(b.cloth, 0xFFF0C0, 0.7f)); val s = Cut.star(out.width / 2f, -out.height / 2f, out.width * 0.13f); c.drawPath(Path().apply { moveTo(s[0], -s[1]); for (i in 1 until s.size / 2) lineTo(s[i * 2], -s[i * 2 + 1]); close() }, p); return out }
+        val p = Paint(Paint.ANTI_ALIAS_FLAG); p.color = argb(0xFFCB57); val s = Cut.star(out.width / 2f, -out.height / 2f, out.width * 0.13f); c.drawPath(Path().apply { moveTo(s[0], -s[1]); for (i in 1 until s.size / 2) lineTo(s[i * 2], -s[i * 2 + 1]); close() }, p); return out }
     private fun cloth(c: Canvas, col: Int, w: Float, h: Float) {
         val p = Paint(Paint.ANTI_ALIAS_FLAG or Paint.DITHER_FLAG)
         p.shader = LinearGradient(0f, 0f, w * 0.3f, h, argb(tint(col, 0xFFFFFF, 0.14f)), argb(tint(col, 0x1A1040, 0.10f)), Shader.TileMode.CLAMP); c.drawRect(0f, 0f, w, h, p); p.shader = null

@@ -286,9 +286,9 @@ private const val AFTER_CHOICE = 1.6f
                 if (page <= n) Column(Modifier.align(Alignment.BottomCenter).fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp).onGloballyPositioned { book.freeBottom = it.positionInRoot().y; book.freeTop = 0f }, horizontalAlignment = Alignment.CenterHorizontally) {
                     val again = { if (!turning) teller.read(lines, 0f) }
                     if (wide) Row(Modifier.widthIn(max = 980.dp).fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                        left(); Narrator(if (big) 110.dp else 76.dp); WordCard(lines, teller.line, teller.word, Modifier.weight(1f).height(if (big) 120.dp else (this@BoxWithConstraints.maxHeight * 0.24f).coerceIn(74.dp, 104.dp)), maxSp = if (big) 32f else 22f, onClick = again); right()
+                        left(); Narrator(if (big) 110.dp else 76.dp); WordCard(lines, teller.line, teller.word, Modifier.weight(1f).height(if (big) 120.dp else (this@BoxWithConstraints.maxHeight * 0.26f).coerceIn(78.dp, 112.dp)), maxSp = if (big) 32f else 22f, onClick = again); right()
                     } else {
-                        Row(verticalAlignment = Alignment.CenterVertically) { Narrator(84.dp); WordCard(lines, teller.line, teller.word, Modifier.weight(1f, fill = false).widthIn(max = 720.dp).fillMaxWidth().height((this@BoxWithConstraints.maxHeight * 0.225f).coerceIn(128.dp, 230.dp)), maxSp = if (big) 36f else 26f, onClick = again) }
+                        Row(verticalAlignment = Alignment.CenterVertically) { Narrator(84.dp); WordCard(lines, teller.line, teller.word, Modifier.weight(1f, fill = false).widthIn(max = 720.dp).fillMaxWidth().height((this@BoxWithConstraints.maxHeight * 0.24f).coerceIn(128.dp, 260.dp)), maxSp = if (big) 38f else 28f, onClick = again) }
                         Row(Modifier.widthIn(max = 720.dp).fillMaxWidth().padding(top = 8.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) { left(); Steps(n, page); right() }
                     }
                 } else TheEnd(earned.coerceAtLeast(0), Modifier.align(Alignment.BottomCenter).onGloballyPositioned { book.freeBottom = it.positionInRoot().y }, wide, { choice = -1; heard.clear(); earned = -1; book.post { }; book.rewind() }, onBack, onAlbum, onGoal)
