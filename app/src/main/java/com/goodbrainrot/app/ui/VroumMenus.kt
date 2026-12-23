@@ -16,6 +16,8 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -424,14 +426,14 @@ private fun StarRow(stars: Int, size: TextUnit, dim: Color = Color.White.copy(al
 
 /** Bouton de difficulté : 1, 2 ou 3 barres allumées (langage universel des jeux), le nom, les étoiles déjà gagnées ici. */
 @Composable
-private fun DiffButton(level: Int, label: String, selected: Boolean, stars: Int, enabled: Boolean, modifier: Modifier, onClick: () -> Unit) {
+private fun DiffButton(level: Int, label: String, selected: Boolean, stars: Int, enabled: Boolean, modifier: Modifier, compact: Boolean = false, onClick: () -> Unit) {
     val (c1, c2) = DIFF_COLORS[level]
     val sc by animateFloatAsState(if (selected) 1.04f else 0.96f, spring(dampingRatio = 0.6f), label = "diff")
     val shape = RoundedCornerShape(20.dp)
     Column(modifier.scale(sc).alpha(if (enabled) 1f else 0.3f).clip(shape)
         .background(if (selected) Brush.verticalGradient(listOf(c1, c2)) else Brush.verticalGradient(listOf(M_GLASS, Color(0x1AFFFFFF))))
         .border(if (selected) 2.5.dp else 1.dp, if (selected) Color.White else Color.White.copy(alpha = 0.22f), shape)
-        .clickableNoRipple { if (enabled) onClick() else SoundEngine.playVvUiLocked() }.padding(vertical = 9.dp, horizontal = 4.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+        .clickableNoRipple { if (enabled) onClick() else SoundEngine.playVvUiLocked() }.padding(vertical = if (compact) 5.dp else 9.dp, horizontal = 4.dp), horizontalAlignment = Alignment.CenterHorizontally) {
         Canvas(Modifier.size(width = 30.dp, height = 20.dp)) {
             val bw = size.width / 4.2f
             for (i in 0..2) {
@@ -441,7 +443,7 @@ private fun DiffButton(level: Int, label: String, selected: Boolean, stars: Int,
             }
         }
         Text(label, color = Color.White, fontWeight = FontWeight.Black, fontSize = 14.sp, maxLines = 1, modifier = Modifier.padding(top = 3.dp))
-        if (stars >= 0) StarRow(stars, 12.sp) else Text(" ", fontSize = 12.sp)
+        if (stars >= 0) StarRow(stars, 12.sp) else if (!compact) Text(" ", fontSize = 12.sp)
     }
 }
 
@@ -496,7 +498,7 @@ private fun CircuitPager(spr: VSprites, pager: PagerState, endless: Boolean, due
 
 @Composable
 private fun RaceOptions(diff: Int, endless: Boolean, duel: Boolean, themeKey: String, themeIdx: Int, starsMap: Map<String, Int>, unlocked: Boolean,
-                        onDiff: (Int) -> Unit, onEndless: (Boolean) -> Unit, onDuel: (Boolean) -> Unit, modifier: Modifier) {
+                        onDiff: (Int) -> Unit, onEndless: (Boolean) -> Unit, onDuel: (Boolean) -> Unit, modifier: Modifier, compact: Boolean = false) {
     Column(modifier) {
         // une phrase qui dit ce qu'on va faire (hauteur fixe : rien ne saute quand on change de mode)
         // Course : les trois MISSIONS du circuit (cochées quand elles sont réussies) ; sinon la phrase du mode
@@ -514,10 +516,10 @@ private fun RaceOptions(diff: Int, endless: Boolean, duel: Boolean, themeKey: St
         val labels = listOf(R.string.vroum_diff_easy, R.string.vroum_diff_medium, R.string.vroum_diff_hard)
         val descs = listOf(R.string.vroum_diff_easy_desc, R.string.vroum_diff_medium_desc, R.string.vroum_diff_hard_desc)
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            for (i in 0..2) DiffButton(i, stringResource(labels[i]), i == diff && !duel, if (duel) -1 else (starsMap["${themeKey}_${if (endless) "a" else if (VroumOpts.trial) "t" else "c"}$i"] ?: -1), !duel, Modifier.weight(1f)) { onDiff(i) }
+            for (i in 0..2) DiffButton(i, stringResource(labels[i]), i == diff && !duel, if (duel) -1 else (starsMap["${themeKey}_${if (endless) "a" else if (VroumOpts.trial) "t" else "c"}$i"] ?: -1), !duel, Modifier.weight(1f), compact) { onDiff(i) }
         }
-        if (!duel) RaceMods(showTrial = !endless, modifier = Modifier.fillMaxWidth().padding(top = 8.dp))
-        Text(if (duel) " " else stringResource(descs[diff]), color = Color.White.copy(alpha = 0.85f), fontWeight = FontWeight.Medium, fontSize = 12.sp, textAlign = TextAlign.Center, maxLines = 1,
+        if (!duel) RaceMods(showTrial = !endless, showHint = !compact, modifier = Modifier.fillMaxWidth().padding(top = 8.dp))
+        if (!compact) Text(if (duel) " " else stringResource(descs[diff]), color = Color.White.copy(alpha = 0.85f), fontWeight = FontWeight.Medium, fontSize = 12.sp, textAlign = TextAlign.Center, maxLines = 1,
             modifier = Modifier.fillMaxWidth().padding(top = 5.dp))
     }
 }
@@ -546,17 +548,20 @@ internal fun RaceSetupScreen(spr: VSprites, vehicle: Int, themeIdx: Int, diff: I
                     }
                 }
             }
-            val go: @Composable (Modifier) -> Unit = { m ->
-                ChunkyButton(stringResource(R.string.vroum_go), V_PINK, V_ORANGE, m.graphicsLayer { scaleX = pulse.value; scaleY = pulse.value }, height = 72.dp, fontSize = 32.sp) { onPlay(cur) }
+            val tight = landscape && maxHeight < 480.dp
+            val go: @Composable (Modifier, Dp) -> Unit = { m, high ->
+                ChunkyButton(stringResource(R.string.vroum_go), V_PINK, V_ORANGE, m.graphicsLayer { scaleX = pulse.value; scaleY = pulse.value }, height = high, fontSize = if (high < 60.dp) 26.sp else 32.sp) { onPlay(cur) }
             }
             if (landscape) Column(Modifier.fillMaxSize()) {
                 header()
                 Row(Modifier.fillMaxSize().padding(start = 12.dp, end = 20.dp, bottom = 14.dp), horizontalArrangement = Arrangement.spacedBy(14.dp)) {
                     CircuitPager(spr, pager, endless, duel, diff, starsMap, Modifier.weight(1.15f).fillMaxHeight())
+                    // le bouton du départ reste toujours à l'écran ; ce sont les options qui défilent si la hauteur manque
                     Column(Modifier.weight(1f).fillMaxHeight(), verticalArrangement = Arrangement.Center) {
-                        RaceOptions(diff, endless, duel, THEMES[cur].key, cur, starsMap, unlocked, onDiff, onEndless, onDuel, Modifier.fillMaxWidth())
-                        Spacer(Modifier.height(12.dp))
-                        go(Modifier.fillMaxWidth())
+                        RaceOptions(diff, endless, duel, THEMES[cur].key, cur, starsMap, unlocked, onDiff, onEndless, onDuel,
+                            Modifier.fillMaxWidth().weight(1f, fill = false).verticalScroll(rememberScrollState()), compact = tight)
+                        Spacer(Modifier.height(if (tight) 8.dp else 12.dp))
+                        go(Modifier.fillMaxWidth(), if (tight) 54.dp else 72.dp)
                     }
                 }
             } else Column(Modifier.fillMaxSize()) {
@@ -564,7 +569,7 @@ internal fun RaceSetupScreen(spr: VSprites, vehicle: Int, themeIdx: Int, diff: I
                 Spacer(Modifier.height(10.dp))
                 CircuitPager(spr, pager, endless, duel, diff, starsMap, Modifier.fillMaxWidth().weight(1f))
                 RaceOptions(diff, endless, duel, THEMES[cur].key, cur, starsMap, unlocked, onDiff, onEndless, onDuel, Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 12.dp))
-                go(Modifier.fillMaxWidth().padding(start = 22.dp, end = 22.dp, top = 12.dp, bottom = 18.dp))
+                go(Modifier.fillMaxWidth().padding(start = 22.dp, end = 22.dp, top = 12.dp, bottom = 18.dp), 72.dp)
             }
         }
     }
@@ -910,16 +915,19 @@ internal fun CupSelectScreen(spr: VSprites, vehicle: Int, cupIdx: Int, diff: Int
                     }
                 }
             }
+            val tight = landscape && maxHeight < 480.dp
             val options: @Composable (Modifier) -> Unit = { m ->
                 Column(m) {
+                    Column(if (landscape) Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()) else Modifier) {
                     val labels = listOf(R.string.vroum_diff_easy, R.string.vroum_diff_medium, R.string.vroum_diff_hard)
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        for (i in 0..2) DiffButton(i, stringResource(labels[i]), i == diff, starsMap["cup_${CUPS[cur].key}_$i"] ?: -1, true, Modifier.weight(1f)) { onDiff(i) }
+                        for (i in 0..2) DiffButton(i, stringResource(labels[i]), i == diff, starsMap["cup_${CUPS[cur].key}_$i"] ?: -1, true, Modifier.weight(1f), tight) { onDiff(i) }
                     }
-                    RaceMods(showTrial = false, modifier = Modifier.fillMaxWidth().padding(top = 8.dp))
+                    RaceMods(showTrial = false, showHint = !tight, modifier = Modifier.fillMaxWidth().padding(top = 8.dp))
                     Text(stringResource(R.string.vroum_cup_hint), color = Color.White.copy(alpha = 0.85f), fontWeight = FontWeight.Medium, fontSize = 12.sp, textAlign = TextAlign.Center, maxLines = 1,
                         overflow = TextOverflow.Ellipsis, modifier = Modifier.fillMaxWidth().padding(top = 5.dp))
-                    ChunkyButton(stringResource(R.string.vroum_go), V_PINK, V_ORANGE, Modifier.fillMaxWidth().padding(top = 10.dp).graphicsLayer { scaleX = pulse.value; scaleY = pulse.value }, height = 72.dp, fontSize = 32.sp) { onPlay(cur) }
+                    }
+                    ChunkyButton(stringResource(R.string.vroum_go), V_PINK, V_ORANGE, Modifier.fillMaxWidth().padding(top = 10.dp).graphicsLayer { scaleX = pulse.value; scaleY = pulse.value }, height = if (tight) 54.dp else 72.dp, fontSize = if (tight) 26.sp else 32.sp) { onPlay(cur) }
                 }
             }
             if (landscape) Column(Modifier.fillMaxSize()) {

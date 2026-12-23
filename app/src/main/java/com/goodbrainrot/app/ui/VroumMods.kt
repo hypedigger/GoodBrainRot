@@ -64,7 +64,7 @@ private fun ModChip(icon: VIc, label: String, on: Boolean, unlocked: Boolean, mo
 
 /** Rangée des variantes ; [showTrial] : le contre-la-montre n'existe qu'en Course simple. */
 @Composable
-internal fun RaceMods(showTrial: Boolean, modifier: Modifier = Modifier) {
+internal fun RaceMods(showTrial: Boolean, modifier: Modifier = Modifier, showHint: Boolean = true) {
     val stars by Settings.vroumStars
     val gold = vroumGoldCups(stars)
     Column(modifier) {
@@ -73,7 +73,7 @@ internal fun RaceMods(showTrial: Boolean, modifier: Modifier = Modifier) {
             ModChip(VIc.MIRROR, stringResource(R.string.vroum_mod_mirror), VroumOpts.mirror, gold >= 1, Modifier.weight(1f)) { VroumOpts.mirror = !VroumOpts.mirror }
             ModChip(VIc.BOLT, stringResource(R.string.vroum_mod_turbo), VroumOpts.turbo, gold >= 3, Modifier.weight(1f)) { VroumOpts.turbo = !VroumOpts.turbo }
         }
-        if (gold < 3) Text(stringResource(R.string.vroum_mod_hint), color = Color.White.copy(alpha = 0.7f), fontWeight = FontWeight.Medium, fontSize = 11.sp, textAlign = TextAlign.Center, maxLines = 1,
+        if (showHint && gold < 3) Text(stringResource(R.string.vroum_mod_hint), color = Color.White.copy(alpha = 0.7f), fontWeight = FontWeight.Medium, fontSize = 11.sp, textAlign = TextAlign.Center, maxLines = 1,
             modifier = Modifier.fillMaxWidth().padding(top = 3.dp), style = TextStyle(fontFamily = VROUM_FONT))
     }
 }

@@ -380,23 +380,25 @@ internal fun QuizReviewChip(on: Boolean, count: Int, modifier: Modifier = Modifi
 
 /**
  * La question : haut-parleur et texte sur une feuille de papier. [byEar] : la question est un son, le haut-parleur
- * est alors le gros objet de la carte et le texte une légende. [cue] : ce qu'il faut VOIR quand le son est coupé.
+ * est alors le gros objet de la carte et le texte une légende. [tall] : carte étroite et haute (écran couché), le
+ * haut-parleur au-dessus du mot. [cue] : ce qu'il faut VOIR quand le son est coupé.
  */
 @Composable
 internal fun QuizQuestionCard(
-    text: String, byEar: Boolean, pulse: Int, unit: Dp, stacked: Boolean, modifier: Modifier = Modifier,
+    text: String, byEar: Boolean, pulse: Int, unit: Dp, stacked: Boolean, modifier: Modifier = Modifier, tall: Boolean = false,
     cue: (@Composable (Modifier) -> Unit)? = null, onSpeak: () -> Unit
 ) {
-    if (byEar && stacked) {
+    if (tall || byEar && stacked) {
         androidx.compose.foundation.layout.Column(
             horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(unit * 0.10f),
-            modifier = modifier.quizPaper(5, 30.dp).padding(horizontal = 18.dp, vertical = unit * 0.16f)
+            modifier = modifier.quizPaper(5, 30.dp).padding(horizontal = if (tall) 12.dp else 18.dp, vertical = unit * 0.16f)
         ) {
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-                QuizSpeaker(unit * 1.25f, pulse, onClick = onSpeak)
-                cue?.invoke(Modifier.size(unit * 1.25f))
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(if (tall) 8.dp else 16.dp)) {
+                val big = if (tall) unit * 1.05f else unit * 1.25f
+                QuizSpeaker(big, pulse, onClick = onSpeak)
+                cue?.invoke(Modifier.size(big))
             }
-            QuizText(text, maxSp = 22f, maxLines = 2, weight = FontWeight.Bold, modifier = Modifier.fillMaxWidth())
+            QuizText(text, maxSp = if (tall) 20f else 22f, maxLines = 2, weight = FontWeight.Bold, modifier = Modifier.fillMaxWidth())
         }
     } else {
         Row(

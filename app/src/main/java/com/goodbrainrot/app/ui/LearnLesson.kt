@@ -323,7 +323,7 @@ fun LearnLessonScreen(inst: LearnInstrument, song: LearnSong, onBack: () -> Unit
                         fontWeight = FontWeight.ExtraBold, color = InkColor, maxLines = 2, textAlign = TextAlign.Center
                     )
                 }
-                if (landscape) status(Modifier.weight(1f).padding(horizontal = 10.dp))
+                if (landscape) status(Modifier.weight(1f).padding(horizontal = 10.dp, vertical = 6.dp))
                 val replayLabel = stringResource(R.string.learn_replay)
                 GlassButton(
                     modifier = Modifier
