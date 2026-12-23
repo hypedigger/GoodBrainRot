@@ -1,6 +1,7 @@
 package com.goodbrainrot.app.ui.school
 
 import android.content.Context
+import android.util.Log
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.RepeatMode
@@ -269,14 +270,16 @@ internal fun SeriesScreen(
         }
         var scoreAt by remember { mutableStateOf(Offset.Zero) }
         BoxWithConstraints(Modifier.fillMaxSize()) {
-            val land = maxWidth > maxHeight; val sideWidth = maxWidth * side
+            val land = maxWidth > maxHeight; val sideWidth = (maxWidth * side).coerceAtLeast(196.dp)
             val unit = (72.dp * (minOf(maxWidth, maxHeight) / 400.dp)).coerceIn(58.dp, 112.dp)
             val trail = List(s.total) { i -> s.answers.getOrNull(i)?.let { if (it.firstTry) TRAIL_FIRST else TRAIL_LATER } ?: TRAIL_TODO }
             val pill: @Composable () -> Unit = {
                 QuizScorePill(s.score, Modifier.onGloballyPositioned { val b = it.boundsInRoot(); scoreAt = Offset(b.left + b.height * 0.55f, b.center.y) })
             }
+            // couché et sans scène : une carte haute, où une longue question tient toujours
+            val tall = land && stage == null
             val question: @Composable (Modifier) -> Unit = { m ->
-                QuizQuestionCard(text = text, byEar = true, pulse = s.asks, unit = unit * 0.92f, stacked = false, modifier = m, onSpeak = { if (s.open) s.ask() })
+                QuizQuestionCard(text = text, byEar = true, pulse = s.asks, unit = unit * 0.92f, stacked = tall, tall = tall, modifier = m, onSpeak = { if (s.open) s.ask() })
             }
             if (land) {
                 Row(Modifier.fillMaxSize().padding(horizontal = 8.dp, vertical = 6.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -286,7 +289,9 @@ internal fun SeriesScreen(
                             QuizTrail(trail, s.index, Modifier.weight(1f).height(22.dp))
                             pill()
                         }
+                        if (tall) Spacer(Modifier.weight(1f))
                         question(Modifier.fillMaxWidth().padding(top = 4.dp))
+                        if (tall) Spacer(Modifier.weight(1f))
                         if (stage != null) stage(Modifier.weight(1f).fillMaxWidth().padding(top = 8.dp, bottom = 4.dp))
                     }
                     answers(Modifier.weight(1f).fillMaxHeight())
@@ -327,6 +332,8 @@ internal fun <T> Choices(
     s: Series, items: List<T>, keyOf: (T) -> String, target: String, modifier: Modifier, aspect: Float = 1f, maxTile: Dp = 220.dp, minCols: Int = 2,
     onTap: (T) -> Unit, content: @Composable BoxScope.(T) -> Unit
 ) {
+    // la réponse dans le journal (tests automatisés) : adb shell setprop log.tag.SchoolRound DEBUG
+    LaunchedEffect(s.round) { if (Log.isLoggable("SchoolRound", Log.DEBUG)) Log.d("SchoolRound", "${s.round} $target") }
     LaunchedEffect(s.round, s.tried.size >= HELP_AFTER) {
         if (s.tried.size < HELP_AFTER) return@LaunchedEffect
         while (true) {
