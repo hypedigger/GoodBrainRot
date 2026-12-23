@@ -85,6 +85,7 @@ import com.goodbrainrot.app.ui.whiteIndexToMidi
 import kotlinx.coroutines.delay
 import kotlin.math.PI
 import kotlin.math.max
+import kotlin.math.min
 import kotlin.math.sin
 
 private enum class Act { LOADING, OPENING, PLAY, BOW, END }
@@ -204,9 +205,9 @@ fun ConcertScreen(inst: LearnInstrument, song: LearnSong, onBack: () -> Unit, on
         Row(Modifier.fillMaxWidth().padding(end = 12.dp), verticalAlignment = Alignment.CenterVertically) {
             BackButton(onBack = { audio?.stop(); onBack() })
             val done = if (act == Act.BOW || act == Act.END) score.notes.size else at
-            // couché, le titre se serre dans le coin pour ne cacher aucun musicien
-            if (landscape) Column(Modifier.widthIn(max = 170.dp).heightIn(min = 40.dp).menuGlass(14.dp).padding(horizontal = 10.dp, vertical = 3.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                QuizText(stringResource(song.titleRes), maxSp = 14f, minSp = 9f); Progress(score, done)
+            // couché, le titre tient dans le coin, sur deux lignes au besoin : le renard garde ses oreilles
+            if (landscape) Column(Modifier.widthIn(max = if (LocalConfiguration.current.screenWidthDp < 720) 90.dp else 124.dp).heightIn(min = 40.dp).menuGlass(14.dp).padding(horizontal = 8.dp, vertical = 4.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                QuizText(stringResource(song.titleRes), maxSp = 13f, minSp = 9f, maxLines = 2); Progress(score, done, room = 74f)
             }
             else Row(
                 Modifier.weight(1f, fill = false).widthIn(max = 460.dp).height(40.dp).menuGlass(14.dp).padding(horizontal = 14.dp),
@@ -223,11 +224,12 @@ fun ConcertScreen(inst: LearnInstrument, song: LearnSong, onBack: () -> Unit, on
 
 /** Une ampoule par phrase : elle s'emplit à mesure qu'on la joue. */
 @Composable
-private fun Progress(score: ConcertScore, at: Int) {
+private fun Progress(score: ConcertScore, at: Int, room: Float = 200f) {
     val n = score.phrases
     val ends = remember(score) { IntArray(n) { p -> score.notes.indices.last { score.phraseOf(it) == p } + 1 } }
-    Canvas(Modifier.size(width = (13 * n).dp, height = 14.dp)) {
-        val r = 5.dp.toPx(); val step = size.width / n
+    val gap = min(13f, room / n)
+    Canvas(Modifier.size(width = (gap * n).dp, height = 14.dp)) {
+        val r = (gap * 0.385f).dp.toPx(); val step = size.width / n
         for (p in 0 until n) {
             val s = if (p == 0) 0 else ends[p - 1]; val k = ((at - s).toFloat() / (ends[p] - s)).coerceIn(0f, 1f); val c = Offset(step * (p + 0.5f), size.height / 2f)
             drawCircle(Color(0x33402A5C), r, c)
