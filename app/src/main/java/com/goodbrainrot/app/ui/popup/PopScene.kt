@@ -26,9 +26,9 @@ internal object Looks {
     val SEA = Look(0x7FC4E6, 0xE4F1E4, 0x5E8FB8, 0x86B7CE, 0xFFF4DD, 2.4f, 0xC4E6FF, 0x8FA9B8, 0.66f, 0.12f)
     val SUNSET = Look(0x7A6BB0, 0xF6A77C, 0x9A5F86, 0xC67F86, 0xFFC890, 2.2f, 0xB9A6E6, 0xC07A72, 0.52f, 0.45f)
     val DUSK = Look(0x3B3F7E, 0xA9718F, 0x54497F, 0x75608F, 0xD9B8FF, 1.35f, 0x7F86D0, 0x5E4A70, 0.52f, 0.8f)
-    val NIGHT = Look(0x141A48, 0x3C3B7A, 0x2C2E66, 0x413D7C, 0xA9BEFF, 1.05f, 0x5A68BE, 0x3A3468, 0.55f, 1f)
+    val NIGHT = Look(0x141A48, 0x3C3B7A, 0x4A4672, 0x635A86, 0xC4CCF4, 1.0f, 0x6E76B4, 0x4A4068, 0.55f, 1f)
     val STORM = Look(0x37485F, 0x74879A, 0x3E5268, 0x56697D, 0xD0E2FF, 1.4f, 0x8CA3BE, 0x4E5B6B, 0.6f, 0.7f)
-    val SPACE = Look(0x120F3A, 0x35246B, 0x2A2258, 0x3D2F70, 0xC9C2FF, 1.15f, 0x6A62C8, 0x43306E, 0.58f, 1f)
+    val SPACE = Look(0x120F3A, 0x35246B, 0x443A74, 0x5A4C88, 0xD2CCFA, 1.1f, 0x7068B8, 0x4A3A70, 0.58f, 1f)
 }
 
 /** Ce que les morceaux savent du moment présent. */
@@ -183,6 +183,16 @@ internal object Folding {
         n[6] = xy * dz - 0f * dy; n[7] = 0f * dx - xx * dz; n[8] = xx * dy - xy * dx
     }
 
+    /**
+     * Angle sous lequel une pièce plate tient contre une feuille courbée sans la traverser : la corde la plus haute de la feuille
+     * quand elle porte la pièce à droite ([under] vrai), la plus basse quand elle la porte à gauche.
+     */
+    private fun lean(s: Sheet, z: Float, under: Boolean): Float {
+        val flat = s.angle(0.35f, z); val w = min(1f, abs(s.lead) * 4f); if (w < 0.01f || s.stiff) return flat
+        s.point(if ((s.lead > 0f) == under) 0.9f else 0.25f, z, pt)
+        return lerp(flat, kotlin.math.atan2(pt[1] - s.y0, pt[0]), w)
+    }
+
     /** Place [s] ; [right] et [left] : les feuilles qui portent la double page ; [open] : leur angle d'ouverture. */
     fun place(s: Stand, right: Sheet, left: Sheet, open: Float, dt: Float, calm: Float) {
         val goal = if (s.flat) 1f else if (s.side == 0) smooth(0.05f, 0.95f, open / PIF) else standRise(open, s.delay)
@@ -192,7 +202,7 @@ internal object Folding {
         val c = s.z
         if (s.side == 0) {
             // moyenne des angles sur la partie collée
-            val a = right.angle(0.35f, c); val b = left.angle(0.35f, c)
+            val a = lean(right, c, true); val b = max(a, lean(left, c, false))
             val mid = (a + b) / 2f
             val tilt = (vFoldTilt(b - a, 1.12f) + (goal - s.rise) * 0.9f) * s.fall
             val ct = cos(tilt); val st = sin(tilt); val dx = cos(mid) * ct; val dy = sin(mid) * ct
@@ -216,5 +226,7 @@ internal object Folding {
             }
             s.fr.copyInto(s.fl); s.nr.copyInto(s.nl)
         }
+        // pages presque refermées : la pièce se tasse vers son point de colle, elle ne perce jamais la feuille courbée
+        val q = smooth(0.03f, 0.14f, open / PIF); if (!s.flat && q < 1f) for (i in 0..10) { s.fr[i] *= q; s.fl[i] *= q }
     }
 }

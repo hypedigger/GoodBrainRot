@@ -242,7 +242,7 @@ fun AppNavHost() {
         composable(Routes.ALBUM, arguments = listOf(navArgument("page") { type = NavType.StringType; defaultValue = "" })) { e ->
             StickerAlbumScreen(page = e.arguments?.getString("page") ?: "", onOpenActivity = openActivity, onBack = back)
         }
-        composable(Routes.STORIES) { com.goodbrainrot.app.ui.popup.StoriesScreen(onBack = back, onAlbum = { openActivity(Routes.ALBUM) }, onGoal = openActivity) }
+        composable(Routes.STORIES) { com.goodbrainrot.app.ui.popup.StoriesScreen(onBack = back, onAlbum = { openActivity(Routes.album()) }, onGoal = openActivity) }
         composable(Routes.BEDTIME) { com.goodbrainrot.app.ui.popup.BedtimeScreen(onBack = back) }
         composable(Routes.DRAWING) { DrawingScreen(onBack = back) }
         composable(Routes.PARENTS) { ParentScreen(onBack = back, onOpenActivity = openActivity) }

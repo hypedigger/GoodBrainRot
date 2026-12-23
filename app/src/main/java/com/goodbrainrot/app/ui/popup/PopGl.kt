@@ -183,7 +183,7 @@ internal class PopBook(val spreads: Int, private val coverColor: Int, private va
         val x0 = lerp(-1.05f, 0f, smooth(0f, 1f, shutF)) * frame; val x1 = lerp(1.05f, 0f, smooth(0f, 1f, shutB)) * frame
         val shut = max(shutF, shutB); val top = lerp(0.98f, 0.12f, smooth(0f, 1f, shut))
         val w = touchW; val h = touchH; val tall = clamp01((h / w - 0.7f) / 0.9f)
-        val pitch = (lerp(33f, 41f, tall) + shut * 14f + pitchUp + sin(time * 0.31f) * 0.5f).coerceIn(14f, 74f) * PIF / 180f; val yw = (yaw + sin(time * 0.23f) * 0.9f * (1f - calm)) * PIF / 180f
+        val pitch = (lerp(33f, 45f, tall) + shut * 14f + pitchUp + sin(time * 0.31f) * 0.5f).coerceIn(14f, 74f) * PIF / 180f; val yw = (yaw + sin(time * 0.23f) * 0.9f * (1f - calm)) * PIF / 180f
         val cx = (x0 + x1) / 2f; val cy = top * 0.36f; val cz = 0.02f; val fov = 27f
         val fx = freeLeft; val rx = if (freeRight > 0f) freeRight else w; val ty = freeTop; val by = if (freeBottom > 0f) freeBottom else h
         val ndcW = (rx - fx) / w * 2f; val ndcH = (by - ty) / h * 2f
@@ -193,7 +193,7 @@ internal class PopBook(val spreads: Int, private val coverColor: Int, private va
         val key = ((x0 * 500).toLong() shl 40) xor ((x1 * 500).toLong() shl 28) xor (w.toLong() shl 14) xor h.toLong() xor (((ty + by * 3) * 7 + rx * 5 + fx).toLong() shl 3) xor ((pitchUp + yaw * 3f) * 4).toLong() xor ((frame * 100).toLong() shl 50)
         if (key != fitKey) {
             fitKey = key; var a = 1.5f; var b = 16f
-            val zf = (PAGE_Z + 0.05f) * lerp(0.75f, 1f, clamp01(frame * 2f - 1f)); val pts = floatArrayOf(x0, 0f, zf, x1, 0f, zf, x0, 0f, -PAGE_Z * frame - 0.03f, x1, 0f, -PAGE_Z * frame - 0.03f, x0 * 0.62f + cx * 0.38f, top, -0.32f, x1 * 0.62f + cx * 0.38f, top, -0.32f, x0 * 0.9f, top * 0.5f, 0f, x1 * 0.9f, top * 0.5f, 0f)
+            val zf = (PAGE_Z + 0.05f) * lerp(0.75f, 1f, clamp01(frame * 2f - 1f)); val pts = floatArrayOf(x0, 0f, zf, x1, 0f, zf, x0, 0f, -PAGE_Z * frame - 0.03f, x1, 0f, -PAGE_Z * frame - 0.03f, x0 * 0.62f + cx * 0.38f, top, -0.32f, x1 * 0.62f + cx * 0.38f, top, -0.32f, x0 * 0.9f, top * 0.5f, 0f, x1 * 0.9f, top * 0.5f, 0f, x0, 0.15f * shut, -PAGE_Z * frame - 0.04f, x1, 0.15f * shut, -PAGE_Z * frame - 0.04f)
             var mx = 0f; var my = 0f
             repeat(18) { val d = (a + b) / 2f; aim(d); var l = 9f; var r = -9f; var lo = 9f; var hi = -9f
                 for (k in 0 until pts.size / 3) { project(pts[k * 3], pts[k * 3 + 1], pts[k * 3 + 2]); l = min(l, tmp[0]); r = max(r, tmp[0]); lo = min(lo, tmp[1]); hi = max(hi, tmp[1]) }
@@ -454,7 +454,7 @@ internal class PopBook(val spreads: Int, private val coverColor: Int, private va
         vec3(p, "uKey", 12); vec3(p, "uSky", 15); vec3(p, "uGnd", 22)
         val flick = 1f + 0.05f * sin(time * 7f) + 0.04f * sin(time * 11.3f)
         GLES30.glUniform3f(p.u("uLampPos"), mix[25], mix[26], mix[27]); vec3(p, "uLamp", 18, mix[28] * flick); GLES30.glUniform3f(p.u("uFill"), mix[15] * 0.18f, mix[16] * 0.18f, mix[17] * 0.18f)
-        GLES30.glUniform1f(p.u("uExpo"), 1.02f); mat(p, "uShadowVP", shVP); GLES30.glUniform1f(p.u("uTexel"), 1f / shadowN)
+        GLES30.glUniform1f(p.u("uExpo"), lerp(0.52f, 0.95f, mix[21])); mat(p, "uShadowVP", shVP); GLES30.glUniform1f(p.u("uTexel"), 1f / shadowN)
         // (au loin, la courtepointe prend la couleur du bas du fond)
         GLES30.glUniform4f(p.u("uBgMix"), mix[3], mix[4], mix[5], 1f)
         GLES30.glActiveTexture(GLES30.GL_TEXTURE1); GLES30.glBindTexture(GLES30.GL_TEXTURE_2D, shadowTex); GLES30.glUniform1i(p.u("uShadow"), 1); GLES30.glActiveTexture(GLES30.GL_TEXTURE0)
@@ -542,7 +542,7 @@ internal class PopBook(val spreads: Int, private val coverColor: Int, private va
     /** Pile de pages sous la feuille en place : côtés, du dessus jusqu'à la couverture. */
     private fun stack(hz: Float) {
         val bot = COVER_T * 0.9f
-        fun t(k: Int) = max(bot, gy[k] - 0.0005f)
+        fun t(k: Int) = max(bot, gy[k])
         for (q in 0..1) { val r = if (q == 0) 0 else NZ * (NS + 1); val z = if (q == 0) -hz else hz; val nz = if (q == 0) -1f else 1f
             for (i in 0 until NS) { val a = r + i; val b = a + 1; v(gx[a], bot, z, 0f, 0f, nz, 0f, bot); v(gx[b], bot, z, 0f, 0f, nz, 0f, bot); v(gx[b], t(b), z, 0f, 0f, nz, 0f, t(b)); v(gx[a], bot, z, 0f, 0f, nz, 0f, bot); v(gx[b], t(b), z, 0f, 0f, nz, 0f, t(b)); v(gx[a], t(a), z, 0f, 0f, nz, 0f, t(a)) } }
         val k = NS; val x = gx[k]; val n = if (x > 0f) 1f else -1f; val y = t(k)
@@ -657,7 +657,7 @@ internal object PopPhoto {
         m("uVP", vp); m("uL", id); m("uR", id); m("uShadowVP", id); val i3 = floatArrayOf(1f, 0f, 0f, 0f, 1f, 0f, 0f, 0f, 1f); GLES30.glUniformMatrix3fv(p.u("uNL"), 1, false, i3, 0); GLES30.glUniformMatrix3fv(p.u("uNR"), 1, false, i3, 0)
         GLES30.glUniform3f(p.u("uEye"), ex, ey, ez); val l = sqrt(0.52f * 0.52f + 0.8f * 0.8f + 0.9f * 0.9f); GLES30.glUniform3f(p.u("uKeyDir"), -0.52f / l, 0.8f / l, 0.9f / l)
         rgb("uKey", s.look.key, s.look.keyK * 0.92f); rgb("uSky", s.look.sky, s.look.ambK); rgb("uGnd", s.look.ground, s.look.ambK * 0.7f); rgb("uFill", s.look.sky, 0.14f); rgb("uLamp", s.look.lampC, 0f); GLES30.glUniform3f(p.u("uLampPos"), 0f, 1f, 1f)
-        GLES30.glUniform1f(p.u("uExpo"), 1.05f); GLES30.glUniform1f(p.u("uTexel"), 0f); GLES30.glUniform1i(p.u("uShadow"), 1); GLES30.glUniform1f(p.u("uFlash"), 0f)
+        GLES30.glUniform1f(p.u("uExpo"), lerp(0.60f, 0.98f, s.look.night)); GLES30.glUniform1f(p.u("uTexel"), 0f); GLES30.glUniform1i(p.u("uShadow"), 1); GLES30.glUniform1f(p.u("uFlash"), 0f)
         fun draw(n: Node) {
             if (n.hidden) return
             n.mesh?.let { q ->

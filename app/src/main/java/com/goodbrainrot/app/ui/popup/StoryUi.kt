@@ -94,20 +94,20 @@ internal val StoryInk = Color(0xFF3B2A4A)
 @Composable internal fun WordCard(lines: List<String>, line: Int, word: Int, modifier: Modifier = Modifier, maxSp: Float = 25f, night: Float = 0f, onClick: (() -> Unit)? = null) {
     val paper = androidx.compose.ui.graphics.lerp(Color(0xFFFFFDF6), Color(0xFF2B2650), night); val ink = androidx.compose.ui.graphics.lerp(StoryInk, Color(0xFFD9CFF2), night); val gold = androidx.compose.ui.graphics.lerp(Color(0xFFFFD65C), Color(0xFF6B5AA8), night)
     val text = lines.joinToString("\n"); val clocks = remember(text) { lines.map { WordClock(it) } }
-    BoxWithConstraints(modifier.quizPaper(41, 22.dp, color = paper, lift = (6 * (1f - night)).dp).then(if (onClick != null) Modifier.clickableNoRipple(onClick) else Modifier).padding(horizontal = 16.dp, vertical = 10.dp), contentAlignment = Alignment.Center) {
+    BoxWithConstraints(modifier.quizPaper(41, 22.dp, color = paper, lift = (6 * (1f - night)).dp).then(if (onClick != null) Modifier.clickableNoRipple(onClick) else Modifier).padding(horizontal = 16.dp, vertical = 6.dp), contentAlignment = Alignment.Center) {
         val m = rememberTextMeasurer(); val den = LocalDensity.current
         val w = constraints.maxWidth; val h = constraints.maxHeight
-        fun style(sp: Float) = TextStyle(fontFamily = QuizFont, fontWeight = FontWeight.Bold, fontSize = sp.sp, lineHeight = (sp * 1.24f).sp, textAlign = TextAlign.Center)
+        fun style(sp: Float) = TextStyle(fontFamily = QuizFont, fontWeight = FontWeight.Bold, fontSize = sp.sp, lineHeight = (sp * 1.24f).sp, textAlign = TextAlign.Center, lineBreak = androidx.compose.ui.text.style.LineBreak.Heading)
         val sp = remember(text, w, h, den) { var s = maxSp
             while (s > 11f) { val l = m.measure(text, style(s), constraints = Constraints(maxWidth = w)); val broken = (0 until l.lineCount - 1).any { val e = l.getLineEnd(it); e in 1 until text.length && text[e - 1].isLetterOrDigit() && text[e].isLetterOrDigit() }
                 if (l.size.height <= h && !l.didOverflowWidth && !broken) break; s *= 0.95f }; s }
         var lay by remember(text, sp) { mutableStateOf<TextLayoutResult?>(null) }
-        // l'éclairage glisse d'un mot au suivant
+        // l'éclairage passe d'un mot au suivant
         val target = remember(line, word, lay) { val l = lay; val c = clocks.getOrNull(line); if (l == null || c == null || word < 0 || word >= c.count) null else { val at = (0 until line).sumOf { lines[it].length + 1 }; val a = at + c.starts[word]; val b = at + c.ends[word] - 1
             if (b >= l.layoutInput.text.length) null else { val r1 = l.getBoundingBox(a); val r2 = l.getBoundingBox(b); if (r1.top == r2.top) androidx.compose.ui.geometry.Rect(minOf(r1.left, r2.left), r1.top, maxOf(r1.right, r2.right), r1.bottom) else r1 } } }
         val pop by animateFloatAsState(if (target != null) 1f else 0f, spring(0.7f, 500f), label = "lit")
         var kept by remember { mutableStateOf(androidx.compose.ui.geometry.Rect.Zero) }; if (target != null) kept = target
-        val x by animateFloatAsState(kept.left, spring(0.82f, 900f), label = "x"); val y by animateFloatAsState(kept.top, spring(1f, 6000f), label = "y"); val ww by animateFloatAsState(kept.width, spring(0.82f, 900f), label = "w")
+        val x = kept.left; val y = kept.top; val ww = kept.width
         Text(text, style = style(sp), color = ink, onTextLayout = { lay = it }, modifier = Modifier.drawBehind {
             if (pop > 0.02f && kept.width > 0f) { val px = 5.dp.toPx(); val hh = kept.height; drawRoundRect(gold.copy(alpha = pop.coerceIn(0f, 1f)), Offset(x - px, y + hh * 0.02f), Size(ww + px * 2, hh * 0.96f), CornerRadius(hh * 0.3f)) }
         })

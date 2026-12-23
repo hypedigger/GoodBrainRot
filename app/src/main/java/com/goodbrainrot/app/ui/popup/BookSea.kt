@@ -193,7 +193,7 @@ private fun storm(h: Hero) = spread(Looks.STORM) {
     waves(-0.20f, 0.16f, 0x4A7FA4, 2.5f, 1.8f, delay = 0.1f, phase = 0.4f)
     // le phare et son rayon
     stand(0.64f, -0.16f, delay = 0.15f) { art { rock(-0.10f, 0.02f, 0.17f, 0x6D7A92); rock(0.12f, 0.0f, 0.15f, 0x5F6C86); at(0f, 0.07f, 0f) { lighthouse(0.62f) } }
-        part(0f, 0.07f + 0.62f * 0.84f, 0f, anim = { c -> ry = c[light] * 360f + c.time * 16f }) { art { for (q in intArrayOf(0, 1)) at(0f, 0f, 0f, ry = q * 180f) { lit(1.5f) { cut(Cut.poly(0.045f, -0.012f, 0.42f, -0.075f, 0.42f, 0.075f, 0.045f, 0.012f), -0.002f, 0xFFE9A8, 0xFFF6CF, th = 0.004f, back = true, bevel = 0f) } } } } }
+        part(0f, 0.07f + 0.62f * 0.84f, 0f, anim = { c -> ry = c[light] * 360f + c.time * 16f }) { art { for (q in intArrayOf(0, 1)) at(0f, 0f, 0f, ry = q * 180f) { at(0f, 0f, 0f, rx = -90f) { lit(1.5f) { cut(Cut.poly(0.05f, -0.014f, 0.46f, -0.095f, 0.46f, 0.095f, 0.05f, 0.014f), 0f, 0xFFE9A8, 0xFFF6CF, th = 0.004f, back = true, bevel = 0f) } } } } } }
     wheelOn(light, 0.76f, 0.44f, 0.12f, 0xFFC94A, Snd.CHIME)
     stand(0f, 0.02f, spine = true, y = 0.05f, delay = 0.2f) { part(-0.24f, 0f, 0f) { redBoat(h, 0.60f, 11f, 2f, bell = bell) } }
     waves(0.14f, 0.13f, 0x3F739A, 2.7f, 2f, delay = 0.15f, phase = 0.7f); waves(0.36f, 0.09f, 0x35658C, 3.2f, 2.2f, delay = 0.2f)
