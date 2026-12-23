@@ -73,6 +73,7 @@ import com.goodbrainrot.app.audio.Sfx
 import com.goodbrainrot.app.audio.SoundEngine
 import com.goodbrainrot.app.data.Rewards
 import com.goodbrainrot.app.ui.BackButton
+import com.goodbrainrot.app.ui.DrawingStore
 import com.goodbrainrot.app.ui.LearnInstrument
 import com.goodbrainrot.app.ui.QUIZ_PAGES
 import com.goodbrainrot.app.ui.QuizText
@@ -80,6 +81,7 @@ import com.goodbrainrot.app.ui.RewardStrip
 import com.goodbrainrot.app.ui.Routes
 import com.goodbrainrot.app.ui.bleed
 import com.goodbrainrot.app.ui.learnSongs
+import com.goodbrainrot.app.ui.little.LittleKind
 import com.goodbrainrot.app.ui.menuGlass
 import com.goodbrainrot.app.ui.quizPaper
 import com.goodbrainrot.app.ui.shopGoals
@@ -100,6 +102,8 @@ private fun faceOf(s: Step): Face {
         val icon = when (s.type) { QuizType.IMG_FLOWER -> R.drawable.ic_flower; QuizType.COUNT -> R.drawable.ic_abacus; QuizType.SHAPE -> R.drawable.ic_shape; QuizType.JOB -> R.drawable.ic_jobs; QuizType.FLAG -> R.drawable.ic_flags; else -> d.iconRes }
         return Face(d.titleRes, icon)
     }
+    if (s.made == DRAWINGS) return Face(R.string.activity_drawing, R.drawable.ic_hub_create)
+    LittleKind.entries.firstOrNull { it.key == s.made }?.let { return Face(it.titleRes, when (it) { LittleKind.PAIRS -> R.drawable.ic_little_pairs; LittleKind.BASKETS -> R.drawable.ic_little_baskets; LittleKind.SIZES -> R.drawable.ic_little_sizes; LittleKind.PUZZLE -> R.drawable.ic_little_puzzle }) }
     val (i, id) = s.song!!.split(":"); val inst = LearnInstrument.entries.first { it.key == i }
     return Face(learnSongs(inst).first { it.id == id }.titleRes, inst.iconRes)
 }
@@ -124,11 +128,13 @@ fun AdventureScreen(onOpen: (String) -> Unit, onBack: () -> Unit) {
         val obs = LifecycleEventObserver { _, e -> if (e == Lifecycle.Event.ON_RESUME) visit++ }
         owner.lifecycle.addObserver(obs); onDispose { owner.lifecycle.removeObserver(obs) }
     }
-    LaunchedEffect(visit) { journey = withContext(Dispatchers.Default) { AdventureLog.journey(context) } }
+    // (un dessin s'enregistre en tâche de fond : il peut arriver juste après le retour)
+    val drawn = DrawingStore.version.intValue
+    LaunchedEffect(visit, drawn) { journey = withContext(Dispatchers.Default) { AdventureLog.journey(context) } }
     Box(Modifier.fillMaxSize()) {
         Box(Modifier.bleed().fillMaxSize().background(Color(0xFF6CCFDC)))
         val j = journey
-        if (j != null && j.spots.isNotEmpty()) Voyage(j, onOpen) { journey = j.let { AdventureLog.journey(context) } }
+        if (j != null && j.spots.isNotEmpty()) Voyage(j, onOpen) { visit++ }
         BackButton(onBack = onBack)
     }
 }
@@ -162,6 +168,7 @@ private fun BoxScope.Voyage(j: Journey, onOpen: (String) -> Unit, refresh: () ->
             val p = scene.planks; if (p != planks) { planks = p; val f = 261.63 * 2.0.pow(SCALE[(p - 1).mod(SCALE.size)] / 12.0); if (!Instruments.xylophone.play(f, 0.6f)) SoundEngine.playXylo(f, 350, 0.6f) }
         }
     }
+    val big = (min(LocalConfiguration.current.screenWidthDp, LocalConfiguration.current.screenHeightDp) / 420f).coerceIn(1f, 1.5f)   // tablette : pastilles et carte plus grandes
     val owner = LocalLifecycleOwner.current
     DisposableEffect(owner, view) {
         val obs = LifecycleEventObserver { _, e -> if (e == Lifecycle.Event.ON_PAUSE) view.onPause(); if (e == Lifecycle.Event.ON_RESUME) view.onResume() }
@@ -189,7 +196,7 @@ private fun BoxScope.Voyage(j: Journey, onOpen: (String) -> Unit, refresh: () ->
         val pull = rememberDraggableState { d -> scene.drag += (if (w > h * 1.15f) -d else d) / isle }
         Box(Modifier.fillMaxSize().draggable(pull, if (w > h * 1.15f) Orientation.Horizontal else Orientation.Vertical, onDragStarted = { scene.held = true }, onDragStopped = { scene.held = false })) {
             if (!flat) key(view) { AndroidView(factory = { view.also { it.onResume() } }, modifier = Modifier.fillMaxSize()) }
-            for (i in j.spots.indices) key(i) { Medal(j, i, scene, { tick }, { time }, i == nudge, won > 0 && i == j.here, flat, w, h, onNudged = { nudge = -1 }) { touch(i) } }
+            for (i in j.spots.indices) key(i) { Medal(j, i, scene, { tick }, { time }, i == nudge, won > 0 && i == j.here, big, flat, w, h, onNudged = { nudge = -1 }) { touch(i) } }
         }
     }
 
@@ -208,15 +215,15 @@ private fun BoxScope.Voyage(j: Journey, onOpen: (String) -> Unit, refresh: () ->
     if (away) FindMe(Modifier.align(if (land) Alignment.TopEnd else Alignment.CenterEnd).padding(12.dp)) { scene.drag = 0f }
 
     // ---- en bas : ce qui attend l'enfant, et le grand bouton
-    val foot = Modifier.align(if (land) Alignment.BottomEnd else Alignment.BottomCenter).padding(12.dp).widthIn(max = if (land) 330.dp else 460.dp).fillMaxWidth()
+    val foot = Modifier.align(if (land) Alignment.BottomEnd else Alignment.BottomCenter).padding(12.dp).widthIn(max = (if (land) 330.dp else 460.dp) * big).fillMaxWidth()
     if (won > 0) Box(foot, contentAlignment = Alignment.Center) { val goal = remember(won) { Settings.coins.intValue.let { now -> Rewards.justWithinReach(shopGoals(), now - won, now) } }; RewardStrip(won, goal, emptyList(), startAt = 700L, modifier = Modifier.fillMaxWidth(), onGoal = { onOpen(it.route) }, onAlbum = { onOpen(Routes.ALBUM) }) }
-    else if (!walking) key(j.here, j.over) { Card(j, foot) { if (here.step < 0 && !j.over) gift(here.leg) else onOpen((if (j.over) j.steps[(System.nanoTime() / 1000 % j.steps.size).toInt()] else j.steps[here.step]).route) } }
+    else if (!walking) key(j.here, j.over) { Card(j, big, foot) { if (here.step < 0 && !j.over) gift(here.leg) else onOpen((if (j.over) j.steps[(System.nanoTime() / 1000 % j.steps.size).toInt()] else j.steps[here.step]).route) } }
 }
 private val SCALE = intArrayOf(0, 2, 4, 5, 7, 9, 11, 12, 14, 16, 17)
 
 /** La carte de papier : l'étape en cours, son avancement en couronne, et « Jouer ». */
 @Composable
-private fun Card(j: Journey, modifier: Modifier, onGo: () -> Unit) {
+private fun Card(j: Journey, big: Float, modifier: Modifier, onGo: () -> Unit) {
     val spot = j.spots[j.here]; val gift = spot.step < 0; val ink = INK.getValue(spot.world)
     val pop = remember { Animatable(0f) }
     LaunchedEffect(Unit) { pop.animateTo(1f, spring(dampingRatio = 0.55f, stiffness = 260f)) }
@@ -225,23 +232,23 @@ private fun Card(j: Journey, modifier: Modifier, onGo: () -> Unit) {
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         val face = if (gift) null else faceOf(j.steps[spot.step]); val share = if (gift) 1f else j.known.share(j.steps[spot.step])
-        Box(Modifier.size(70.dp), contentAlignment = Alignment.Center) {
+        Box(Modifier.size(70.dp * big), contentAlignment = Alignment.Center) {
             Canvas(Modifier.fillMaxSize()) { drawCircle(Color(0xFFFFF6DE)); crown(share, ink, 6.dp.toPx()); if (gift) giftSign(center, size.minDimension * 0.30f, j.over) }
-            if (face != null && face.iconRes != 0) Image(painterResource(face.iconRes), null, Modifier.size(44.dp))
+            if (face != null && face.iconRes != 0) Image(painterResource(face.iconRes), null, Modifier.size(44.dp * big))
         }
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-            QuizText(if (face != null) stringResource(face.titleRes) else stringResource(if (j.over) R.string.adventure_done else worldName(spot.world)), maxSp = 20f, minSp = 10f, maxLines = 2, modifier = Modifier.fillMaxWidth())
+            QuizText(if (face != null) stringResource(face.titleRes) else stringResource(if (j.over) R.string.adventure_done else worldName(spot.world)), maxSp = 20f * big, minSp = 10f, maxLines = 2, modifier = Modifier.fillMaxWidth())
             Box(
-                Modifier.fillMaxWidth().height(50.dp).clip(RoundedCornerShape(50)).background(Brush.verticalGradient(listOf(lerp(ink, Color.White, 0.18f), ink))).clickable(role = Role.Button, onClick = onGo).padding(horizontal = 14.dp),
+                Modifier.fillMaxWidth().height(50.dp * big).clip(RoundedCornerShape(50)).background(Brush.verticalGradient(listOf(lerp(ink, Color.White, 0.18f), ink))).clickable(role = Role.Button, onClick = onGo).padding(horizontal = 14.dp),
                 contentAlignment = Alignment.Center
-            ) { QuizText(stringResource(if (gift && !j.over) R.string.adventure_open_gift else R.string.island_play), maxSp = 22f, minSp = 9f, color = Color.White) }
+            ) { QuizText(stringResource(if (gift && !j.over) R.string.adventure_open_gift else R.string.island_play), maxSp = 22f * big, minSp = 9f, color = Color.White) }
         }
     }
 }
 
 /** La pastille d'une île : elle flotte au-dessus, à la taille que lui donne la distance. */
 @Composable
-private fun Medal(j: Journey, i: Int, scene: AdventureScene, tick: () -> Int, time: () -> Float, nudged: Boolean, opened: Boolean, flat: Boolean, w: Float, h: Float, onNudged: () -> Unit, onClick: () -> Unit) {
+private fun Medal(j: Journey, i: Int, scene: AdventureScene, tick: () -> Int, time: () -> Float, nudged: Boolean, opened: Boolean, big: Float, flat: Boolean, w: Float, h: Float, onNudged: () -> Unit, onClick: () -> Unit) {
     val s = j.spots[i]; val gift = s.step < 0; val now = i == j.here && !j.over
     val done = if (gift) s.leg in j.gifts || opened else j.done[s.step]
     if (gift && done || now && !gift) return                                                  // l'ami sorti de la boîte suffit ; et sur l'île de l'enfant, la carte du bas dit tout
@@ -256,7 +263,7 @@ private fun Medal(j: Journey, i: Int, scene: AdventureScene, tick: () -> Int, ti
             val px = if (flat) 0.5f + 0.28f * sin(i * 1.2f) else l[i * 3]; val py = if (flat) 0.62f - 0.16f * (i - j.here) else l[i * 3 + 1]
             val bob = if (now) 5.dp.toPx() * sin(time() * 3.4f) else 2.dp.toPx() * sin(time() * 1.6f + i)
             translationX = px * w - size.width / 2f; translationY = py * h - size.height + bob
-            val z = k * (if (now) 1.12f else if (done) 0.80f else 0.92f); scaleX = z; scaleY = z; rotationZ = shake.value * 16f; alpha = 1f
+            val z = big * k * (if (now) 1.12f else if (done) 0.80f else 0.92f); scaleX = z; scaleY = z; rotationZ = shake.value * 16f; alpha = 1f
         }.semantics { contentDescription = name }.clip(CircleShape).clickable(role = Role.Button, onClick = onClick),
         contentAlignment = Alignment.Center
     ) {

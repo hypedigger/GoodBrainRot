@@ -8,6 +8,7 @@ import com.goodbrainrot.app.ui.PIANO_SONGS
 import com.goodbrainrot.app.ui.Routes
 import com.goodbrainrot.app.ui.XYLOPHONE_SONGS
 import com.goodbrainrot.app.ui.categoryKey
+import com.goodbrainrot.app.ui.little.LittleKind
 
 /**
  * Le chemin de l'aventure : l'ordre des activités pour chaque âge, et ce que l'enfant sait déjà. Du calcul pur
@@ -17,10 +18,15 @@ import com.goodbrainrot.app.ui.categoryKey
  * Le chemin commence donc là où il en est, et rien ne se perd. Aucune activité n'est fermée ailleurs dans l'appli.
  */
 
-/** Une étape : une activité ([route]) et combien de mots y savoir en tout ([need]), ou un morceau de musique ([song]). */
-internal class Step(val route: String, val type: QuizType?, val need: Int, val song: String? = null) {
-    val id: String get() = song ?: "${type!!.name}:$need"
+/**
+ * Une étape : une activité ([route]) et ce qu'il y faut en tout : [need] mots d'un quiz ([type]), un morceau de musique
+ * ([song]), ou [need] fois une chose faite de ses mains ([made] : un jeu des « Petites mains », ou [DRAWINGS]).
+ */
+internal class Step(val route: String, val type: QuizType?, val need: Int, val song: String? = null, val made: String? = null) {
+    val id: String get() = song ?: "${made ?: type!!.name}:$need"
 }
+/** Clé des dessins gardés, parmi les choses faites de ses mains. */
+internal const val DRAWINGS = "drawings"
 
 /** Une île du voyage ; au bout, une surprise. L'ordre des valeurs est enregistré : ne jamais les renommer. */
 internal enum class World { MEADOW, BEACH, FOREST, VOLCANO, CASTLE }
@@ -29,13 +35,14 @@ internal class Leg(val world: World, val steps: List<Step>)
 
 /**
  * Ce que l'enfant sait : mots acquis par catégorie de quiz, morceaux appris. [begun] : mots trouvés une fois, pas encore
- * acquis. [crossed] : étapes franchies un jour ; elles le restent, même si l'âge du profil ou les images changent.
+ * acquis. [made] : puzzles et dessins faits, petits jeux terminés. [crossed] : étapes franchies un jour ; elles le restent, même si l'âge du profil ou les images changent.
  */
-internal class Known(val learned: Map<String, Int>, val songs: Set<String>, val begun: Map<String, Int> = emptyMap(), val crossed: Set<String> = emptySet()) {
-    fun has(s: Step): Boolean = s.id in crossed || (if (s.type != null) (learned[categoryKey(s.type)] ?: 0) >= s.need else s.song in songs)
+internal class Known(val learned: Map<String, Int>, val songs: Set<String>, val begun: Map<String, Int> = emptyMap(), val crossed: Set<String> = emptySet(), val made: Map<String, Int> = emptyMap()) {
+    fun has(s: Step): Boolean = s.id in crossed || when { s.made != null -> (made[s.made] ?: 0) >= s.need; s.type != null -> (learned[categoryKey(s.type)] ?: 0) >= s.need; else -> s.song in songs }
     /** Avancement de l'étape, de 0 à 1 : un mot trouvé une première fois compte déjà pour moitié. */
     fun share(s: Step): Float = when {
         has(s) -> 1f
+        s.made != null -> (made[s.made] ?: 0).toFloat() / s.need
         s.type == null -> 0f
         else -> categoryKey(s.type).let { k -> (((learned[k] ?: 0) + 0.5f * (begun[k] ?: 0)) / s.need).coerceIn(0f, 0.95f) }
     }
@@ -53,30 +60,32 @@ internal object AdventurePath {
     )
     private fun q(t: QuizType, n: Int) = Step(ROUTE.getValue(t), t, n)
     private fun m(i: LearnInstrument, id: String) = Step(Routes.learnLesson(i.key, id), null, 0, "${i.key}:$id")
+    private fun l(k: LittleKind, n: Int = 1) = Step(k.route, null, n, made = k.key)
+    private val draw = Step(Routes.DRAWING, null, 1, made = DRAWINGS)
     private val X = LearnInstrument.XYLOPHONE
     private val P = LearnInstrument.PIANO
 
-    /** 3-4 ans : ce qu'on voit et ce qu'on entend d'abord, puis couleurs et formes, compter jusqu'à cinq, premières lettres. */
+    /** 3-4 ans : ce qu'on voit, ce qu'on entend, ce qu'on attrape ; puis formes, compter jusqu'à cinq, premières lettres. */
     private val LITTLE = listOf(
-        Leg(World.MEADOW, listOf(q(QuizType.IMG_ANIMAL, 3), q(QuizType.COLOR, 3), q(QuizType.SOUND, 3), q(QuizType.SHAPE, 2))),
-        Leg(World.BEACH, listOf(q(QuizType.IMG_VEHICLE, 3), q(QuizType.COUNT, 3), q(QuizType.IMG_ANIMAL, 6), m(X, "au_clair"))),
-        Leg(World.FOREST, listOf(q(QuizType.MAMA, 3), q(QuizType.SHAPE, 4), q(QuizType.NUMBER, 3), q(QuizType.IMG_FLOWER, 3))),
-        Leg(World.VOLCANO, listOf(q(QuizType.IMG_DINO, 3), q(QuizType.COUNT, 5), q(QuizType.LETTER, 3), q(QuizType.INSTRUMENT, 3))),
+        Leg(World.MEADOW, listOf(q(QuizType.IMG_ANIMAL, 3), l(LittleKind.PAIRS), q(QuizType.COLOR, 3), q(QuizType.SOUND, 3), draw)),
+        Leg(World.BEACH, listOf(q(QuizType.IMG_VEHICLE, 3), l(LittleKind.BASKETS), q(QuizType.COUNT, 3), q(QuizType.IMG_ANIMAL, 6), m(X, "au_clair"))),
+        Leg(World.FOREST, listOf(q(QuizType.MAMA, 3), l(LittleKind.SIZES), q(QuizType.SHAPE, 3), q(QuizType.NUMBER, 3), q(QuizType.IMG_FLOWER, 3))),
+        Leg(World.VOLCANO, listOf(q(QuizType.IMG_DINO, 3), l(LittleKind.PUZZLE, 3), q(QuizType.COUNT, 5), q(QuizType.LETTER, 3), q(QuizType.INSTRUMENT, 3))),
         Leg(World.CASTLE, listOf(q(QuizType.JOB, 3), q(QuizType.COLOR, 6), q(QuizType.NUMBER, 6), q(QuizType.LETTER, 6)))
     )
     /** 5-6 ans (et âge non précisé) : lettres et nombres dès le début, en alternance avec les images et la musique. */
     private val MIDDLE = listOf(
-        Leg(World.MEADOW, listOf(q(QuizType.IMG_ANIMAL, 4), q(QuizType.LETTER, 4), q(QuizType.COUNT, 4), q(QuizType.COLOR, 5))),
+        Leg(World.MEADOW, listOf(q(QuizType.IMG_ANIMAL, 4), q(QuizType.LETTER, 4), q(QuizType.COUNT, 4), draw, q(QuizType.COLOR, 5))),
         Leg(World.BEACH, listOf(q(QuizType.IMG_VEHICLE, 4), q(QuizType.NUMBER, 5), q(QuizType.SHAPE, 5), m(X, "au_clair"), q(QuizType.LETTER, 8))),
         Leg(World.FOREST, listOf(q(QuizType.MAMA, 5), q(QuizType.IMG_FLOWER, 4), q(QuizType.SOUND, 6), q(QuizType.LETTER, 13), q(QuizType.COUNT, 8))),
         Leg(World.VOLCANO, listOf(q(QuizType.IMG_DINO, 5), q(QuizType.NUMBER, 9), q(QuizType.INSTRUMENT, 5), m(P, "twinkle"), q(QuizType.LETTER, 19))),
-        Leg(World.CASTLE, listOf(q(QuizType.JOB, 6), q(QuizType.IMG_ANIMAL, 14), q(QuizType.FLAG, 4), q(QuizType.LETTER, 26)))
+        Leg(World.CASTLE, listOf(q(QuizType.JOB, 6), l(LittleKind.PUZZLE, 3), q(QuizType.IMG_ANIMAL, 14), q(QuizType.FLAG, 4), q(QuizType.LETTER, 26)))
     )
     /** 7 ans et plus : l'alphabet et les nombres se confirment vite, puis le vaste monde. */
     private val BIG = listOf(
-        Leg(World.MEADOW, listOf(q(QuizType.IMG_ANIMAL, 8), q(QuizType.LETTER, 13), q(QuizType.NUMBER, 8), q(QuizType.SHAPE, 6))),
+        Leg(World.MEADOW, listOf(q(QuizType.IMG_ANIMAL, 8), q(QuizType.LETTER, 13), q(QuizType.NUMBER, 8), draw, q(QuizType.SHAPE, 6))),
         Leg(World.BEACH, listOf(q(QuizType.IMG_VEHICLE, 8), q(QuizType.COUNT, 9), q(QuizType.FLAG, 5), m(X, "jingle"), q(QuizType.LETTER, 26))),
-        Leg(World.FOREST, listOf(q(QuizType.IMG_FLOWER, 6), q(QuizType.MAMA, 8), q(QuizType.SOUND, 10), q(QuizType.FLAG, 12))),
+        Leg(World.FOREST, listOf(q(QuizType.IMG_FLOWER, 6), q(QuizType.MAMA, 8), l(LittleKind.PUZZLE, 6), q(QuizType.SOUND, 10), q(QuizType.FLAG, 12))),
         Leg(World.VOLCANO, listOf(q(QuizType.IMG_DINO, 8), q(QuizType.INSTRUMENT, 8), m(P, "ode"), q(QuizType.JOB, 10), q(QuizType.FLAG, 20))),
         Leg(World.CASTLE, listOf(q(QuizType.IMG_ANIMAL, 24), q(QuizType.IMG_DINO, 14), q(QuizType.FLAG, 32), m(P, "elise")))
     )
@@ -91,7 +100,8 @@ internal object AdventurePath {
         val seen = HashSet<String>()
         return legs.mapNotNull { l ->
             val s = l.steps.mapNotNull { s ->
-                if (s.type == null) s.takeIf { level(it.song!!) <= top }
+                if (s.made != null) s.takeIf { AgeRules.isShown(age, allowed, it.route) }
+                else if (s.type == null) s.takeIf { level(it.song!!) <= top }
                 else { val n = minOf(s.need, pool(s.type)); if (n <= 0 || !AgeRules.isShown(age, allowed, s.route)) null else Step(s.route, s.type, n) }
             }.filter { seen.add(it.id) }
             if (s.isEmpty()) null else Leg(l.world, s)

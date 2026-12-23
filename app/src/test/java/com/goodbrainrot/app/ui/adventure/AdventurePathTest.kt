@@ -5,6 +5,7 @@ import com.goodbrainrot.app.data.AgeBand
 import com.goodbrainrot.app.data.AgeRules
 import com.goodbrainrot.app.ui.Routes
 import com.goodbrainrot.app.ui.categoryKey
+import com.goodbrainrot.app.ui.little.LittleKind
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -65,11 +66,11 @@ class AdventurePathTest {
         val r = java.util.Random(3)
         for (a in AgeBand.entries) {
             val p = path(a); val all = p.flatMap { it.steps }
-            val learned = HashMap<String, Int>(); val songs = HashSet<String>(); var at = 0
+            val learned = HashMap<String, Int>(); val songs = HashSet<String>(); val made = HashMap<String, Int>(); var at = 0
             repeat(900) {
                 val s = all[r.nextInt(all.size)]
-                if (s.type != null) learned.merge(categoryKey(s.type), 1, Int::plus) else songs.add(s.song!!)
-                val now = AdventurePath.progress(p, Known(learned, songs)).at
+                if (s.type != null) learned.merge(categoryKey(s.type), 1, Int::plus) else if (s.made != null) made.merge(s.made, 1, Int::plus) else songs.add(s.song!!)
+                val now = AdventurePath.progress(p, Known(learned, songs, made = made)).at
                 assertTrue(now >= at); at = now
             }
             assertEquals("$a", all.size, at)
@@ -103,5 +104,16 @@ class AdventurePathTest {
         assertEquals(n + 2, AdventurePath.standing(p, n + 1, emptySet()))
         assertEquals(spots.lastIndex, AdventurePath.standing(p, all, setOf(0, 1, 2, 3, 4)))
         for (at in 0 until all) assertEquals(at, spots[AdventurePath.standing(p, at, setOf(0, 1, 2, 3, 4))].step)
+    }
+
+    /** Les « Petites mains » sont toutes sur le chemin des petits ; un puzzle et un dessin pour chacun. */
+    @Test
+    fun hands_on_activities_fit_the_age() {
+        fun made(a: AgeBand) = path(a).flatMap { it.steps }.mapNotNull { it.made }
+        assertEquals(LittleKind.entries.map { it.key }.toSet() + DRAWINGS, made(AgeBand.AGE_3_4).toSet())
+        for (a in AgeBand.entries) assertTrue("$a", LittleKind.PUZZLE.key in made(a) && DRAWINGS in made(a))
+        val s = path(AgeBand.AGE_7_PLUS).flatMap { it.steps }.first { it.made == LittleKind.PUZZLE.key }
+        assertEquals(0.5f, Known(emptyMap(), emptySet(), made = mapOf(s.made!! to s.need / 2)).share(s))
+        assertTrue(Known(emptyMap(), emptySet(), made = mapOf(s.made!! to s.need)).has(s))
     }
 }
