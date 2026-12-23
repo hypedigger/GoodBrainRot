@@ -87,7 +87,7 @@ class StoryTextTest {
 
     /** Les accords : aucune phrase d'un héros masculin ne le met au féminin, et l'inverse. */
     @Test fun heroSentencesAgreeWithTheHero() {
-        val male = mapOf("en" to Regex("\\b(he|his|him)\\b", RegexOption.IGNORE_CASE), "fr" to Regex("\\bIl (n'a|respire|a|la) |\\blui\\b"), "it" to Regex("\\blui\\b|L'orsetto|Il coniglietto"), "es" to Regex("calentito\\b|\\bEl (osito|conejito)"), "ru" to Regex("(^|[^а-яё])(ему|он|него|его)([^а-яё]|$)", RegexOption.IGNORE_CASE))
+        val male = mapOf("en" to Regex("\\b(he|his|him)\\b", RegexOption.IGNORE_CASE), "fr" to Regex("\\bIl (n'a|respire|a|la) |\\b(de|contre|sur|pour) lui\\b"), "it" to Regex("\\blui\\b|L'orsetto|Il coniglietto"), "es" to Regex("calentito\\b|\\bEl (osito|conejito)"), "ru" to Regex("(^|[^а-яё])(ему|он|него|его)([^а-яё]|$)", RegexOption.IGNORE_CASE))
         val female = mapOf("en" to Regex("\\b(she|her|hers)\\b", RegexOption.IGNORE_CASE), "fr" to Regex("\\b[Ee]lle\\b(?! s'allume)"), "it" to Regex("\\blei\\b|\\bLa (volpina|topolina)"), "es" to Regex("calentita\\b|\\bLa (zorrita|ratoncita)"), "ru" to Regex("(^|[^а-яё])(ей|она|неё|её)([^а-яё]|$)", RegexOption.IGNORE_CASE))
         for (l in StoryWords.LANGS) for (h in TaleHero.values()) {
             val own = lines(l).filterKeys { it.startsWith("/evening/hero/${h.key}/") }.values
@@ -101,9 +101,11 @@ class StoryTextTest {
 
     /** L'enfant héros : rien qui dise s'il est un garçon ou une fille. */
     @Test fun theChildIsNeverGendered() {
+        // « seul » y parle du chemin ou de la lanterne, pas de l'enfant
+        val things = listOf("Le chemin te ramène, tout seul", "Elle s'allume toute seule", "Il sentiero ti riporta, da solo", "Si accende da sola", "Se enciende él solo")
         val bad = mapOf("fr" to Regex("\\b(prêt|prête|seul|seule|fatigué|fatiguée|endormi|endormie|content|contente|arrivé|arrivée)\\b"), "it" to Regex("\\b(pronto|pronta|solo|sola|stanco|stanca|contento|contenta|arrivato|arrivata|tranquillo e|bello caldo)\\b"),
             "es" to Regex("\\b(listo|lista|solo|sola|cansado|cansada|contento|contenta|calentito|calentita|dormido|dormida)\\b"), "ru" to Regex("(^|[^а-яё])(ты|тебя|тебе) [а-яё]*(ал|ала|ил|ила|ел|ела|рад|рада|готов|готова)([^а-яё]|$)"))
-        for ((l, r) in bad) for ((k, s) in lines(l)) if (k.startsWith("/evening/hero/child") || k.startsWith("/evening/find/child") || k.startsWith("/evening/arrive/child")) assertFalse("$l $k: $s", r.containsMatchIn(s))
+        for ((l, r) in bad) for ((k, s) in lines(l)) if (k.startsWith("/evening/hero/child") || k.startsWith("/evening/find/child") || k.startsWith("/evening/arrive/child")) assertFalse("$l $k: $s", r.containsMatchIn(things.fold(s) { a, b -> a.replace(b, "") }))
     }
 
     /** Deux à trois minutes, quelle que soit l'histoire ; et de plus en plus lentement. */

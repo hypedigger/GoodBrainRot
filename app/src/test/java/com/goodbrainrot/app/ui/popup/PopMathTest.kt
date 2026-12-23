@@ -38,13 +38,13 @@ class PopMathTest {
     }
 
     @Test fun `nothing jumps whatever the finger does`() {
-        val r = Random(4); val s = Sheet(); val t = Turner(); val o = FloatArray(3); var px = 0f; var py = 0f; var has = false
+        val r = Random(4); val s = Sheet(); val t = Turner(); val o = FloatArray(3); var px = 0f; var py = 0f; var has = false; var finger = 0f
         repeat(20000) {
             when (r.nextInt(40)) { 0 -> if (!t.held) t.grab(if (t.t > 0.5f) 1 else 0, r.nextFloat() * 2 - 1); 1 -> t.release(r.nextFloat() * 6 - 3); 2 -> if (!t.held) t.auto(if (t.t > 0.5f) 0 else 1) }
-            if (t.held && r.nextInt(6) == 0) t.pull(r.nextFloat())
+            if (t.held) { finger = (finger + (r.nextFloat() - 0.5f) * 0.3f).coerceIn(0f, 1f); t.pull(finger) } else finger = t.t
             val wasActive = t.active; t.step(1 / 60f)
             s.t = t.t; s.lead = t.lead; s.twist = t.twist; s.point(1f, 0f, o)
-            if (has && wasActive && t.active) assertTrue("jump ${hypot(o[0] - px, o[1] - py)}", hypot(o[0] - px, o[1] - py) < 0.75f)
+            if (has && wasActive && t.active) assertTrue("jump ${hypot(o[0] - px, o[1] - py)}", hypot(o[0] - px, o[1] - py) < 0.45f)
             px = o[0]; py = o[1]; has = t.active
             assertTrue(t.t in 0f..1f && abs(t.lead) <= 1.01f)
         }

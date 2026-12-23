@@ -73,7 +73,6 @@ private fun harbour(h: Hero) = spread(Looks.SEA) {
     // le bateau arrive au quai quand on tire
     stand(0.42f, 0.0f, delay = 0.3f) { part(anim = { c -> x = 0.26f - 0.42f * c[go] }) { part(anim = { c -> rz = c.wave(1.3f) * 4f + c[bell] * 9f; y = 0.01f * c.wave(1.6f) }) { art { boat(0.56f, HULL, 0xFFF3DC, true) }; touch(bell, 0f, 0.2f, 0.22f, 0.26f, 0.04f, sound = Snd.BELL, fx = Fx.DROPS) } } }
     pullTab(go, 0.52f, 0.46f, 0.18f, -1f, 0f, 0xFF7F6B, Snd.WATER)
-    waves(0.10f, 0.07f, SEA1, 3.6f, 1.4f, delay = 0.1f, w = 0.0f + 0.02f)
     stand(0.56f, 0.20f, delay = 0.2f) { part(anim = { c -> x = 0.03f * c.wave(1.4f, 2f) }) { art { wave(-0.42f, 0.40f, 0.075f, 0f, SEA1, 3.6f, 0.4f) } } }
     // mouette
     stand(0.40f, -0.40f, delay = 0.5f) { part(0f, 0.62f, 0f, anim = { c -> x = 0.10f * c.wave(0.6f); y += 0.03f * c.wave(1.1f) + max(0f, c[gull]) * 0.1f }) { gull(0.20f); touch(gull, 0f, 0f, 0.14f, 0.1f, sound = Snd.POP, fx = Fx.LEAVES) } }
@@ -193,7 +192,7 @@ private fun storm(h: Hero) = spread(Looks.STORM) {
     waves(-0.20f, 0.16f, 0x4A7FA4, 2.5f, 1.8f, delay = 0.1f, phase = 0.4f)
     // le phare et son rayon
     stand(0.64f, -0.16f, delay = 0.15f) { art { rock(-0.10f, 0.02f, 0.17f, 0x6D7A92); rock(0.12f, 0.0f, 0.15f, 0x5F6C86); at(0f, 0.07f, 0f) { lighthouse(0.62f) } }
-        part(0f, 0.07f + 0.62f * 0.84f, 0f, anim = { c -> ry = c[light] * 360f + c.time * 16f }) { art { for (q in intArrayOf(0, 1)) at(0f, 0f, 0f, ry = q * 180f) { at(0f, 0f, 0f, rx = -90f) { lit(1.5f) { cut(Cut.poly(0.05f, -0.014f, 0.46f, -0.095f, 0.46f, 0.095f, 0.05f, 0.014f), 0f, 0xFFE9A8, 0xFFF6CF, th = 0.004f, back = true, bevel = 0f) } } } } } }
+        part(0f, 0.07f + 0.62f * 0.84f, 0f, anim = { c -> ry = c[light] * 360f + c.time * 16f }) { art { for (q in intArrayOf(0, 1)) at(0f, 0f, 0f, ry = q * 180f) { at(0f, 0f, 0f, rx = -90f) { lit(0.7f) { cut(Cut.round(floatArrayOf(0.05f, -0.012f, 0.40f, -0.055f, 0.40f, 0.055f, 0.05f, 0.012f), 0.12f), 0f, 0xFFD25A, 0xFFE28A, th = 0.004f, back = true, bevel = 0f) } } } } } }
     wheelOn(light, 0.76f, 0.44f, 0.12f, 0xFFC94A, Snd.CHIME)
     stand(0f, 0.02f, spine = true, y = 0.05f, delay = 0.2f) { part(-0.24f, 0f, 0f) { redBoat(h, 0.60f, 11f, 2f, bell = bell) } }
     waves(0.14f, 0.13f, 0x3F739A, 2.7f, 2f, delay = 0.15f, phase = 0.7f); waves(0.36f, 0.09f, 0x35658C, 3.2f, 2.2f, delay = 0.2f)
