@@ -75,6 +75,9 @@ import com.goodbrainrot.app.audio.SoundEngine
 import com.goodbrainrot.app.audio.Tts
 import com.goodbrainrot.app.data.ChildData
 import com.goodbrainrot.app.data.Rewards
+import com.goodbrainrot.app.ui.fx.Party
+import com.goodbrainrot.app.ui.RunRewardParty
+import com.goodbrainrot.app.ui.RewardParty
 import com.goodbrainrot.app.ui.BackButton
 import com.goodbrainrot.app.ui.DarkEdges
 import com.goodbrainrot.app.ui.QuizText
@@ -214,9 +217,10 @@ fun SpaceScreen(onOpen: (String) -> Unit, onBack: () -> Unit) {
         if (shown && !starting) {
             val next = stop.next
             if (won > 0) Box(Modifier.align(Alignment.BottomCenter).padding(12.dp).widthIn(max = 460.dp), contentAlignment = Alignment.Center) {
-                val goal = remember(won) { Settings.coins.intValue.let { now -> Rewards.justWithinReach(shopGoals(), now - won, now) } }
-                RewardStrip(won, goal, emptyList(), startAt = 300L, modifier = Modifier.fillMaxWidth(), onGoal = { onOpen(it.route) }, onAlbum = { onOpen(Routes.ALBUM) })
-                LaunchedEffect(Unit) { delay(7000); won = 0 }
+                val party = remember(won) { RewardParty(won, Settings.coins.intValue.let { now -> Rewards.justWithinReach(shopGoals(), now - won, now) }, emptyList(), Party.BIG) }
+                RunRewardParty(party, 300L)
+                RewardStrip(party, modifier = Modifier.fillMaxWidth(), onGoal = { onOpen(it.route) }, onAlbum = { onOpen(Routes.ALBUM) })
+                LaunchedEffect(party.done) { if (party.done) { delay(6000); won = 0 } }
             }
             else if (stop == Stop.GARDEN && going == null) Launch(Modifier.align(Alignment.BottomCenter).padding(16.dp), if (tablet) 1.3f else 1f, idle) { travel(Stop.EARTH) }
             else {

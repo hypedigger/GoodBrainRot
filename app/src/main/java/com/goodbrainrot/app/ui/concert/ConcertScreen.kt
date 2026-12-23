@@ -58,6 +58,10 @@ import com.goodbrainrot.app.Settings
 import com.goodbrainrot.app.data.AgeBand
 import com.goodbrainrot.app.data.Profiles
 import com.goodbrainrot.app.data.Rewards
+import com.goodbrainrot.app.ui.fx.Party
+import com.goodbrainrot.app.ui.fx.partyKeep
+import com.goodbrainrot.app.ui.RunRewardParty
+import com.goodbrainrot.app.ui.RewardParty
 import com.goodbrainrot.app.ui.BackButton
 import com.goodbrainrot.app.ui.DarkEdges
 import com.goodbrainrot.app.Haptics
@@ -259,7 +263,8 @@ private fun Waiting() {
 /** Le concert est fini : les pièces, et l'envie de recommencer. La scène reste visible : les musiciens font la fête. */
 @Composable
 private fun ConcertEnd(song: LearnSong, inst: LearnInstrument, earned: Int, onAgain: () -> Unit, onOther: () -> Unit, onOpenReward: (String) -> Unit) {
-    val goal = remember { Settings.coins.intValue.let { now -> Rewards.justWithinReach(shopGoals(), now - earned, now) } }
+    val party = remember { RewardParty(earned, Settings.coins.intValue.let { now -> Rewards.justWithinReach(shopGoals(), now - earned, now) }, emptyList(), Party.MEDIUM) }
+    RunRewardParty(party, 500L)
     val pop = remember { Animatable(0f) }
     LaunchedEffect(Unit) { pop.animateTo(1f, spring(dampingRatio = 0.6f, stiffness = 260f)) }
     BoxWithConstraints(Modifier.fillMaxSize().graphicsLayer { alpha = pop.value.coerceIn(0f, 1f); translationY = (1f - pop.value) * 60.dp.toPx() }.padding(horizontal = 16.dp, vertical = 10.dp), contentAlignment = Alignment.Center) {
@@ -267,7 +272,7 @@ private fun ConcertEnd(song: LearnSong, inst: LearnInstrument, earned: Int, onAg
         val big = LocalConfiguration.current.smallestScreenWidthDp >= 600 && maxHeight > 260.dp
         val key = if (big) 78.dp else if (low) 48.dp else if (tight) 52.dp else 62.dp; val keySp = if (big) 28f else 21f
         val strip: @Composable (Modifier) -> Unit = { m ->
-            RewardStrip(earned, goal, emptyList(), startAt = 500L, modifier = m, height = if (big) 74.dp else if (tight) 54.dp else 62.dp, onGoal = { onOpenReward(it.route) }, onAlbum = { onOpenReward(Routes.album(albumPageOf(inst))) })
+            RewardStrip(party, modifier = m, height = if (big) 74.dp else if (tight) 54.dp else 62.dp, onGoal = { onOpenReward(it.route) }, onAlbum = { onOpenReward(Routes.album(albumPageOf(inst))) })
         }
         Column(Modifier.widthIn(max = if (low) 760.dp else if (big) 640.dp else 460.dp).fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(if (tight) 8.dp else 14.dp)) {
             val title = stringResource(R.string.concert_bravo)
@@ -276,7 +281,7 @@ private fun ConcertEnd(song: LearnSong, inst: LearnInstrument, earned: Int, onAg
                     QuizText(title, maxSp = 24f, color = Color(0xFFFFE7A6), modifier = Modifier.weight(1f)); strip(Modifier.weight(1.9f))
                 }
             } else { QuizText(title, maxSp = if (big) 40f else if (tight) 26f else 30f, color = Color(0xFFFFE7A6)); strip(Modifier.fillMaxWidth()) }
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            Row(Modifier.fillMaxWidth().partyKeep(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 BigButton(stringResource(R.string.replay), Color(0xFF43A047), key, keySp, onAgain)
                 BigButton(stringResource(R.string.concert_other), Color(0xFF4C7BE0), key, keySp, onOther)
             }

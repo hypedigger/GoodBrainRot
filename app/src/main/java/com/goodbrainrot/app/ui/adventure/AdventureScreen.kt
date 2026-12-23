@@ -72,6 +72,9 @@ import com.goodbrainrot.app.audio.Instruments
 import com.goodbrainrot.app.audio.Sfx
 import com.goodbrainrot.app.audio.SoundEngine
 import com.goodbrainrot.app.data.Rewards
+import com.goodbrainrot.app.ui.fx.Party
+import com.goodbrainrot.app.ui.RunRewardParty
+import com.goodbrainrot.app.ui.RewardParty
 import com.goodbrainrot.app.ui.BackButton
 import com.goodbrainrot.app.ui.DrawingStore
 import com.goodbrainrot.app.ui.LearnInstrument
@@ -179,7 +182,6 @@ private fun BoxScope.Voyage(j: Journey, onOpen: (String) -> Unit, refresh: () ->
         if (w in j.gifts || !j.crossed(w)) return
         won = AdventureLog.openGift(j.legs[w].world); scene.openGift(w); Sfx.play("vv_success", 0.7f); Haptics.tap(context)
     }
-    LaunchedEffect(won) { if (won > 0) { delay(5200); won = 0; refresh() } }
     fun touch(i: Int) {
         val s = j.spots[i]
         when {
@@ -216,7 +218,8 @@ private fun BoxScope.Voyage(j: Journey, onOpen: (String) -> Unit, refresh: () ->
 
     // ---- en bas : ce qui attend l'enfant, et le grand bouton
     val foot = Modifier.align(if (land) Alignment.BottomEnd else Alignment.BottomCenter).padding(12.dp).widthIn(max = (if (land) 330.dp else 460.dp) * big).fillMaxWidth()
-    if (won > 0) Box(foot, contentAlignment = Alignment.Center) { val goal = remember(won) { Settings.coins.intValue.let { now -> Rewards.justWithinReach(shopGoals(), now - won, now) } }; RewardStrip(won, goal, emptyList(), startAt = 700L, modifier = Modifier.fillMaxWidth(), onGoal = { onOpen(it.route) }, onAlbum = { onOpen(Routes.ALBUM) }) }
+    if (won > 0) Box(foot, contentAlignment = Alignment.Center) { val party = remember(won) { RewardParty(won, Settings.coins.intValue.let { now -> Rewards.justWithinReach(shopGoals(), now - won, now) }, emptyList(), Party.MEDIUM) }; RunRewardParty(party, 700L); LaunchedEffect(party.done) { if (party.done) { delay(4500); won = 0; refresh() } }
+        RewardStrip(party, modifier = Modifier.fillMaxWidth(), onGoal = { onOpen(it.route) }, onAlbum = { onOpen(Routes.ALBUM) }) }
     else if (!walking) key(j.here, j.over) { Card(j, big, foot) { if (here.step < 0 && !j.over) gift(here.leg) else onOpen((if (j.over) j.steps[(System.nanoTime() / 1000 % j.steps.size).toInt()] else j.steps[here.step]).route) } }
 }
 private val SCALE = intArrayOf(0, 2, 4, 5, 7, 9, 11, 12, 14, 16, 17)
