@@ -268,11 +268,11 @@ internal fun TracePaper(tracer: Tracer, living: Living?, settle: () -> Float, mo
             if (!s.dot && (idle > 1.1f || m.hint > 0f)) {
                 val left = s.len - tracer.done; val lap = left + 55f
                 val head = ((idle - 1.1f).coerceAtLeast(0f) * 62f) % lap
-                for (j in 0..11) {
-                    val d = head - j * 3.4f
+                for (j in 0..17) {
+                    val d = head - j * 2.1f
                     if (d < 0f || d > left) continue
-                    val f = 1f - j / 12f
-                    drawCircle(Color(0xFFFFF0B8), (5.2f * f + 0.6f) * p.k, p.at(s, tracer.done + d), 0.30f * f * f, blendMode = BlendMode.Plus)
+                    val f = 1f - j / 18f
+                    drawCircle(Color(0xFFFFF0B8), (5.2f * f + 0.6f) * p.k, p.at(s, tracer.done + d), 0.17f * f, blendMode = BlendMode.Plus)
                 }
             }
             // la lumière au bout du trait

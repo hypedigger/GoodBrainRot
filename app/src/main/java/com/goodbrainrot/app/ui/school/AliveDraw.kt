@@ -123,7 +123,8 @@ internal fun DrawScope.film(f: Film, t: Float, p: Placing, lit: Brush, sparks: S
     val show = if (f.native) smooth(t / MORPH_S) else smooth(hello / 0.30f)
     if (f.line) {
         val crawl = f.crawl!!
-        val at = Array(crawl.size) { i -> crawl.at(i, crawl.total * (go * go * 0.35f + go * 0.65f)).let { Offset(p.ox + it.x * p.k, p.oy + it.y * p.k) } }
+        val away = crawl.leaves((w - p.ox) / p.k + 26f)
+        val at = Array(crawl.size) { i -> crawl.at(i, away * (go * go * 0.35f + go * 0.65f)).let { Offset(p.ox + it.x * p.k, p.oy + it.y * p.k) } }
         if (b.key == "snake") snake(at, body * 1.05f, show, hello.coerceAtLeast(0f)) else caterpillar(at, body * 1.15f, show, hello)
         return if (f.native) 1f - show else 0f
     }

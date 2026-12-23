@@ -199,6 +199,12 @@ internal class Crawl(private val sx: FloatArray, private val sy: FloatArray, rea
         total = n * step
     }
     val size get() = body
+    /** Chemin à faire pour que tout le corps ait passé l'abscisse [edge]. */
+    fun leaves(edge: Float): Float {
+        var i = px.size - body
+        while (i > 0 && px[i] < edge) i--
+        return ((px.size - body - i + body) * step).coerceAtMost(total)
+    }
     /** Point [i] du corps (0 = la tête) quand elle a avancé de [gone]. */
     fun at(i: Int, gone: Float): Offset {
         val f = (px.size - body - gone / step + i).coerceIn(0f, px.size - 1f); val k = min(f.toInt(), px.size - 2); val u = f - k
