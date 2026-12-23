@@ -1,0 +1,30 @@
+# Builds both apps and runs their unit tests on every push (no signing key, no release).
+name: Checks
+on:
+  push:
+    branches: [master]
+  pull_request:
+concurrency:
+  group: checks-${{ github.ref }}
+  cancel-in-progress: true
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 17 }
+      - uses: gradle/actions/setup-gradle@v4
+      - run: chmod +x gradlew
+      - name: Unit tests
+        run: ./gradlew :app:testDebugUnitTest :updater:testDebugUnitTest --stacktrace
+      - name: Debug builds
+        run: ./gradlew :app:assembleDebug :updater:assembleDebug
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: test-reports
+          path: "**/build/reports/tests"
