@@ -632,4 +632,36 @@
     <string name="learn_level_easy">Лёгкий</string>
     <string name="learn_level_medium">Средний</string>
     <string name="learn_level_hard">Сложный</string>
+    <!-- Pop-up books and evening story -->
+    <string name="stories_title">Книжки-раскладушки</string>
+    <string name="bedtime_title">Сказка на ночь</string>
+    <string name="story_you">Герой — это ты!</string>
+    <string name="story_again">Ещё раз</string>
+    <string name="story_other">Другая книга</string>
+    <string name="story_end">Конец</string>
+    <string name="story_next">Следующая страница</string>
+    <string name="story_prev">Предыдущая страница</string>
+    <string name="story_skin">Кожа</string>
+    <string name="story_hair">Волосы</string>
+    <string name="story_hair_color">Цвет волос</string>
+    <string name="story_wear">Одежда</string>
+    <string name="story_glasses">Очки</string>
+    <string name="story_tell">Расскажи</string>
+    <string name="story_who">Кто?</string>
+    <string name="story_where">Где?</string>
+    <string name="story_what">С чем?</string>
+    <string name="tale_hero_child">Ты</string>
+    <string name="tale_hero_bear">Медвежонок</string>
+    <string name="tale_hero_fox">Лисичка</string>
+    <string name="tale_hero_rabbit">Зайчик</string>
+    <string name="tale_hero_mouse">Мышка</string>
+    <string name="tale_place_forest">Лес</string>
+    <string name="tale_place_shore">Море</string>
+    <string name="tale_place_mountain">Горы</string>
+    <string name="tale_place_clouds">Облака</string>
+    <string name="tale_thing_lantern">Фонарик</string>
+    <string name="tale_thing_blanket">Одеяло</string>
+    <string name="tale_thing_musicbox">Шкатулка</string>
+    <string name="tale_thing_feather">Пёрышко</string>
+    <string name="story_surprise">Сюрприз</string>
 </resources>

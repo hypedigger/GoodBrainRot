@@ -107,4 +107,6 @@ private fun garden(h: Hero) = spread(Looks.GARDEN) {
     clouds(0.20f, 0.66f, -0.44f, 0.13f)
 }
 
-internal val castleTest: List<(Hero) -> Spread> = listOf(::hill, ::gate, ::garden)
+internal val castleBook = BookDef("castle", 0x5566C8, 0x9FD4EE, 0xF6DDB4, listOf(listOf(::hill), listOf(::gate), listOf(::garden)), PopSnap.Shot(0.40f, 0.56f, turn = -12f, px = 640) { castle(-1, -1) })
+internal val seaBook get() = castleBook
+internal val starBook get() = castleBook

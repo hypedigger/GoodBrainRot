@@ -1,6 +1,5 @@
 package com.goodbrainrot.app.ui.popup
 
-import android.graphics.Canvas
 import kotlin.math.abs
 import kotlin.math.cos
 import kotlin.math.exp
@@ -156,6 +155,7 @@ internal class Spread(val look: Look, val stands: List<Stand>, val handles: List
     fun anim(a: Node.(Ctx) -> Unit) { node.anim = a }
     /** Zone à toucher. */
     fun touch(param: Int, hx: Float, hy: Float, hw: Float, hh: Float, hz: Float = 0.02f, dx: Float = 0f, dy: Float = 0f, dz: Float = 0f, sound: Int = Snd.POP, fx: Int = Fx.STARS, choice: Int = -1) {
+        if (param < 0) return            // (une porte qui ne s'ouvre pas)
         sm.handles.add(Handle(sm.params[param].pull, param, stand, node, hx, hy, hz, hw, hh, dx, dy, dz, sound, fx, choice))
     }
     internal fun done() { if (!art.empty) node.mesh = art.build() }

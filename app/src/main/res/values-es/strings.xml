@@ -631,4 +631,36 @@
     <string name="learn_level_easy">Fácil</string>
     <string name="learn_level_medium">Medio</string>
     <string name="learn_level_hard">Difícil</string>
+    <!-- Pop-up books and evening story -->
+    <string name="stories_title">Libros animados</string>
+    <string name="bedtime_title">Cuento de buenas noches</string>
+    <string name="story_you">¡El héroe eres tú!</string>
+    <string name="story_again">Leer otra vez</string>
+    <string name="story_other">Otro libro</string>
+    <string name="story_end">Fin</string>
+    <string name="story_next">Página siguiente</string>
+    <string name="story_prev">Página anterior</string>
+    <string name="story_skin">Piel</string>
+    <string name="story_hair">Pelo</string>
+    <string name="story_hair_color">Color del pelo</string>
+    <string name="story_wear">Ropa</string>
+    <string name="story_glasses">Gafas</string>
+    <string name="story_tell">Cuéntame</string>
+    <string name="story_who">¿Quién?</string>
+    <string name="story_where">¿Dónde?</string>
+    <string name="story_what">¿Con qué?</string>
+    <string name="tale_hero_child">Tú</string>
+    <string name="tale_hero_bear">Osito</string>
+    <string name="tale_hero_fox">Zorrita</string>
+    <string name="tale_hero_rabbit">Conejito</string>
+    <string name="tale_hero_mouse">Ratoncita</string>
+    <string name="tale_place_forest">Bosque</string>
+    <string name="tale_place_shore">Mar</string>
+    <string name="tale_place_mountain">Montaña</string>
+    <string name="tale_place_clouds">Nubes</string>
+    <string name="tale_thing_lantern">Farolillo</string>
+    <string name="tale_thing_blanket">Manta</string>
+    <string name="tale_thing_musicbox">Cajita de música</string>
+    <string name="tale_thing_feather">Pluma</string>
+    <string name="story_surprise">Sorpresa</string>
 </resources>
