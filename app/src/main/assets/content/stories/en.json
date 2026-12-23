@@ -32,34 +32,34 @@
 "evening": {
  "hero": {
   "child": {
-   "open": ["You are in your bed, nice and warm. You close your eyes, and a little walk begins.", "The house is quiet, and your pillow is soft. You close your eyes, and the night opens like a book."],
+   "open": ["You are at home, nice and warm. Outside, the sky turns blue, and a little walk begins.", "The house is quiet. Behind the window, the night opens like a book."],
    "mood": ["You breathe in slowly. The evening smells of grass and warm bread.", "You are in no hurry. Tonight, everything goes slowly."],
    "care": ["You sit down close by, without a word. Sometimes, that is all it takes.", "You whisper: “Don't worry, I am here.”"],
-   "home": ["It is time to go home. Your steps grow slow, and your eyelids grow heavy.", "The path brings you back, all by itself, to your bed."],
-   "bed": ["Your head sinks into the pillow. Your arms are heavy, your legs are heavy, and all is well.", "You pull the covers up to your chin. You are warm, and you are safe."]},
+   "home": ["The walk is coming to an end. Your steps grow slow, and the night walks beside you.", "The path brings you back, all by itself, to your house."],
+   "bed": ["You are home again. Behind the window, the stars shine softly, and all is well.", "The little lamp is lit. The room is warm, and everything is quiet around you."]},
   "bear": {
    "open": ["The little bear has finished his soup. Outside, the sky turns pink, and then blue.", "The little bear closes the door of his house. The first star has just come out."],
    "mood": ["He is not quite sleepy yet. He would like to take a few steps, very slowly.", "He breathes in slowly. The evening smells of grass and honey."],
    "care": ["The little bear sits down close by, without a word. Sometimes, that is all it takes.", "The little bear whispers: “Don't worry, I am here.”"],
-   "home": ["It is time to go home. The little bear walks slowly, and his eyelids grow heavy.", "The path brings the little bear back, all by itself, to his bed."],
+   "home": ["The walk is coming to an end. The little bear walks slowly, and his eyelids grow heavy.", "The path brings the little bear back, all by itself, to his bed."],
    "bed": ["The little bear lies down. His paws are heavy, his ears are heavy, and all is well.", "The little bear pulls the covers up to his nose. He is warm, and he is safe."]},
   "fox": {
    "open": ["The little fox has put away her toys. Outside, the sky turns pink, and then blue.", "The little fox is brushing her long tail. At the window, the day says goodnight."],
    "mood": ["She is not quite sleepy yet. She would like to take a few steps, very slowly.", "She breathes in slowly. The evening smells of grass and apples."],
    "care": ["The little fox sits down close by, without a word. Sometimes, that is all it takes.", "The little fox whispers: “Don't worry, I am here.”"],
-   "home": ["It is time to go home. The little fox walks slowly, and her eyelids grow heavy.", "The path brings the little fox back, all by itself, to her bed."],
+   "home": ["The walk is coming to an end. The little fox walks slowly, and her eyelids grow heavy.", "The path brings the little fox back, all by itself, to her bed."],
    "bed": ["The little fox lies down. Her paws are heavy, her tail is heavy, and all is well.", "The little fox pulls the covers up to her nose. She is warm, and she is safe."]},
   "rabbit": {
    "open": ["The little rabbit has watered his carrots one last time. The sun slips slowly behind the hill.", "The little rabbit is folding his long ears to keep them warm. The day has been long and happy."],
    "mood": ["He is not quite sleepy yet. He would like to take a few steps, very slowly.", "He breathes in slowly. The evening smells of grass and clover."],
    "care": ["The little rabbit sits down close by, without a word. Sometimes, that is all it takes.", "The little rabbit whispers: “Don't worry, I am here.”"],
-   "home": ["It is time to go home. The little rabbit walks slowly, and his eyelids grow heavy.", "The path brings the little rabbit back, all by itself, to his bed."],
+   "home": ["The walk is coming to an end. The little rabbit walks slowly, and his eyelids grow heavy.", "The path brings the little rabbit back, all by itself, to his bed."],
    "bed": ["The little rabbit lies down. His paws are heavy, his ears are heavy, and all is well.", "The little rabbit pulls the covers up to his nose. He is warm, and he is safe."]},
   "mouse": {
    "open": ["The little mouse has swept her tiny kitchen. The sun slips slowly behind the hill.", "The little mouse is sipping her warm milk. The day has been long and happy."],
    "mood": ["She is not quite sleepy yet. She would like to take a few steps, very slowly.", "She breathes in slowly. The evening smells of grass and warm bread."],
    "care": ["The little mouse sits down close by, without a word. Sometimes, that is all it takes.", "The little mouse whispers: “Don't worry, I am here.”"],
-   "home": ["It is time to go home. The little mouse walks slowly, and her eyelids grow heavy.", "The path brings the little mouse back, all by itself, to her bed."],
+   "home": ["The walk is coming to an end. The little mouse walks slowly, and her eyelids grow heavy.", "The path brings the little mouse back, all by itself, to her bed."],
    "bed": ["The little mouse lies down. Her paws are heavy, her ears are heavy, and all is well.", "The little mouse pulls the covers up to her nose. She is warm, and she is safe."]}
  },
  "find": {
@@ -170,6 +170,6 @@
   "clouds.musicbox": "The music box plays its three notes. The lamb listens, and lays his head on the cloud.",
   "clouds.feather": "The feather brushes the lamb's forehead. The small worry flies away, among the stars."
  },
- "night": ["Goodnight. Sleep well.", "The story is asleep now. Goodnight.", "Close your eyes. The night is watching over you. Goodnight."]
+ "night": ["The story ends here. The night is soft.", "And that is the end of the story. All is quiet.", "The last page has been turned. Outside, the stars are shining."]
 }
 }
