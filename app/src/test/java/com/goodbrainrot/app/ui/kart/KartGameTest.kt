@@ -81,8 +81,8 @@ class KartGameTest {
     }
 
     @Test fun camera_never_whirls() {
-        for (t in tracks) for (wide in listOf(false, true)) {
-            val cam = KartCam(t); var p: FloatArray? = null; var worst = 0f; var roll = 0f; var at = 0f; var n = 0; var close = 99f
+        for (t in tracks) for (shape in 0..2) {   // téléphone debout, couché, petit écran court
+            val wide = shape == 1; val cam = KartCam(t); if (shape == 2) cam.lowest = 0.24f; var p: FloatArray? = null; var worst = 0f; var roll = 0f; var at = 0f; var n = 0; var close = 99f
             play(t, 2, 2, 3) { g ->
                 cam.update(g.me, 1f / 60f, wide, 0f, 0f); n++
                 var x = cam.lx - cam.ex; var y = cam.ly - cam.ey; var z = cam.lz - cam.ez; val l = sqrt(x * x + y * y + z * z); x /= l; y /= l; z /= l
@@ -95,7 +95,7 @@ class KartGameTest {
                 }
                 p = q
             }
-            println("${t.layout.key} wide=$wide: camera turns at most $worst deg/s (at ${at % t.length} m), up vector $roll deg/s, look distance $close")
+            println("${t.layout.key} shape $shape: camera turns at most $worst deg/s (at ${at % t.length} m), up vector $roll deg/s, look distance $close")
             assertTrue("camera whirls: $worst deg/s", worst < 135f); assertTrue(roll < 150f)
         }
     }
