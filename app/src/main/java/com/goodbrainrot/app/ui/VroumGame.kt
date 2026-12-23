@@ -264,7 +264,7 @@ internal object VPatterns {
  */
 internal class VroumGame(val endless: Boolean, val vehicle: Int, val diff: Int, val theme: VTheme, val trickLabel: String, val cannonLabel: String,
                          val duel: Boolean = false, seed: Long = Random.nextLong(), val cast: IntArray? = null, val rivalBoost: Float = 1f,
-                         val trial: Boolean = false, val mirror: Boolean = false, val turbo: Boolean = false, val boss: Boolean = false) {
+                         val trial: Boolean = false, val mirror: Boolean = false, val turbo: Boolean = false, val boss: Boolean = false) : VGauge {
     companion object {
         const val FLIP_DUR = 0.5f
         const val LANE_M = 3.2f
@@ -472,8 +472,8 @@ internal class VroumGame(val endless: Boolean, val vehicle: Int, val diff: Int, 
 
     // ---- BOOST (façon Burnout) : jauge en segments. On la remplit en prenant des risques, on la brûle en tenant le bouton.
     //      Deux takedowns ajoutent un segment (jusqu'à 4) ; un accident en retire un.
-    var boost = 0.5f                // contenu, en segments
-    var boostSeg = 1                // capacité : 1..4 segments
+    override var boost = 0.5f                // contenu, en segments
+    override var boostSeg = 1                // capacité : 1..4 segments
     private var segProgress = 0     // takedowns depuis le dernier segment gagné
     // UNE TAPE = UN SEGMENT : chaque tape sur BOOST brûle un segment de jauge (ou ce qu'il en reste), sans rien tenir.
     @Volatile private var boostTaps = 0                          // tapes reçues de l'écran (fil UI)
@@ -483,7 +483,7 @@ internal class VroumGame(val endless: Boolean, val vehicle: Int, val diff: Int, 
     private var startPress = -1f                                 // départ canon : instant (introT) de la dernière tape
     private var rocketLateT = 0f                                // … et délai de grâce après le GO
     var rocketStart = false; var rocketLabel = "DÉPART CANON !"
-    var boosting = false
+    override var boosting = false
     private val boostMul: Float get() = if (superT > 0f) 1.7f else if (boosting) 1.45f else if (turboT > 0f) 1.35f else if (giant > 0) 1.3f else if (draftT > 0f) 1.26f else 1f
     /** en boost (ou turbo) on défonce aussi les camions et les bus */
     private val powered: Boolean get() = boosting || turboT > 0f

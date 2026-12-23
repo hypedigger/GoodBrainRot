@@ -365,6 +365,16 @@ def build():
             add(lang, "soft", "name", s[r], source=r)
         for r in sorted(k for k in s if k.startswith("house_w_")):       # la maison de BrainRot : le nom de chaque meuble
             add(lang, "soft", "name", s[r], source=r)
+        # « Les Copains Boing » : le titre, les mots du match, et chaque pouvoir gagné ou renforcé
+        for r in ("activity_arena", "arena_hop", "arena_go", "arena_won", "arena_lost", "arena_grown"):
+            add(lang, "soft", "prompt", s[r], source=r)
+        for r in sorted(k for k in s if k.startswith("arena_p_")):
+            for t in ("arena_new_power", "arena_stronger"):
+                add(lang, "soft", "prompt", f"{s[t]} {s[r]}", say=with_stop(f"{s[t]} {s[r]}"), source=f"{t}:{r}")
+        # « La boîte à matières » : les matières, les expériences proposées et leur explication
+        shown = {"matter_undo", "matter_empty", "matter_no_gl"}
+        for r in sorted(k for k in s if k.startswith(("matter_", "wonder_", "fact_")) and k not in shown):
+            add(lang, "soft", "prompt" if r.startswith(("wonder_", "fact_")) or r == "matter_empty_how" else "name", s[r], source=r)
         for r in sorted(k for k in s if k.startswith("mascot_say_")):   # BrainRot, la mascotte (res/values*/mascot.xml)
             add(lang, "soft", "prompt", s[r], say=normalize(s[r]), source=r)
         for d in range(11):                                    # 10 : quiz « Compte ! »

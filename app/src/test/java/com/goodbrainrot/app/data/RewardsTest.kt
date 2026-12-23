@@ -58,6 +58,14 @@ class RewardsTest {
     }
 
     @Test
+    fun arena_matches_pay_like_a_short_game() {
+        assertTrue(Rewards.arena(false, 0) >= 15)                                             // perdre rapporte aussi
+        for (b in 0..400 step 10) assertTrue(Rewards.arena(true, b) in 20..45 && Rewards.arena(true, b) > Rewards.arena(false, b))
+        // trois matchs durent à peu près une série de quiz et rapportent nettement moins
+        for (b in bands) assertTrue(usualRound(b) > 1.3 * 3 * Rewards.arena(true, 400))
+    }
+
+    @Test
     fun trying_always_pays_and_first_try_pays_more() {
         for (b in bands) {
             assertTrue(Rewards.answer(b, firstTry = false, newItem = false) > 0)

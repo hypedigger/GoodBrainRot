@@ -1,0 +1,175 @@
+{
+"books": {
+ "castle": {"title": "Il castello senza chiave", "pages": [
+  [["C'è il sole, e tu sali sulla collina verde.", "Lontano, proprio in cima, un castello blu ti aspetta."]],
+  [["Bussi al grande portone. Toc, toc, toc!", "Nessuno risponde, e il portone è chiuso a chiave."]],
+  [["Nel giardino, una talpa sbuca dalla terra.", "«La chiave? Chiedi alla rana. Lei vede tutto!»"]],
+  [["La rana gira, gira sulla sua ninfea.", "«Un gufo l'ha portata sulla torre. O forse un topo, giù in cantina?»"]],
+  [["Due porticine. Una sale, l'altra scende.", "Quale vuoi aprire?"]],
+  [["Sali cento gradini, fino in cima.", "Con la chiave, il gufo dondolava il suo nido!"], ["Scendi, gradino dopo gradino, nella cantina fresca.", "Con la chiave, il topo tagliava il formaggio!"]],
+  [["Clic! Il grande portone si apre, finalmente.", "Dentro, la torta è pronta, e tutti aspettavano te."]],
+  [["La sera, il castello si illumina, una finestra dopo l'altra.", "Adesso hai una chiave, e degli amici per sempre."]]
+ ]},
+ "sea": {"title": "Il pacco oltre il mare", "pages": [
+  [["Stamattina, un pacco aspetta sul molo.", "È per qualcuno che abita dove finisce il mare. Si parte!"]],
+  [["La tua barca rossa sale sulle onde, e poi scende.", "Su, giù, su, giù! I pesci saltano insieme a te."]],
+  [["Una grande balena sale a salutarti.", "Pssss! Ti fa la doccia dalla testa ai piedi."]],
+  [["Due isole! Una è calda calda, l'altra è tutta bianca.", "Dove vuoi chiedere la strada?"]],
+  [["Sull'isola calda, un gatto dorme sotto una palma.", "«Dove finisce il mare? Sempre dritto, dopo il nuvolone!»"], ["Sull'isola bianca, un pinguino fa un pupazzo di neve.", "«Dove finisce il mare? Sempre dritto, dopo il nuvolone!»"]],
+  [["Il nuvolone brontola, e comincia a piovere.", "Ma il faro fa girare la sua luce, e ti mostra la strada."]],
+  [["Dove finisce il mare, un orsetto apre il pacco.", "È una lunga sciarpa rossa, abbastanza lunga per due!"]]
+ ]},
+ "star": {"title": "La stella nel giardino", "pages": [
+  [["Una notte, qualcosa cade nel giardino. Plin!", "È una stella piccola piccola, e ha un po' freddo."]],
+  [["Le fai un nido di foglie, morbido e caldo.", "Ma la stella vorrebbe tornare a casa, lassù."]],
+  [["Il cielo è molto alto. Come si fa a salire così lontano?", "Con una grande mongolfiera, o con tutti i tuoi amici?"]],
+  [["La mongolfiera si gonfia, tonda come un'arancia, e ti porta via.", "Laggiù, la tua casa è piccola come un bottone."], ["L'orso porta la volpe, la volpe porta il coniglio, e il coniglio porta te!", "Allunghi il braccio, più in alto, ancora più in alto, e tocchi le nuvole."]],
+  [["Sopra le nuvole, le pecore dormono.", "Sst! Tu passi in punta di piedi, senza far rumore."]],
+  [["La luna ha srotolato una lunga scala d'argento.", "Un piolo, due pioli, tre pioli: ci sei quasi."]],
+  [["Rimetti la stella al suo posto, e lei brilla più di prima.", "Ogni notte, luccica per te, proprio sopra il tetto."]]
+ ]}
+},
+"evening": {
+ "hero": {
+  "child": {
+   "open": ["Sei a casa, al calduccio. Fuori, il cielo diventa blu, e una piccola passeggiata comincia.", "La casa è tranquilla. Dietro la finestra, la notte si apre come un libro."],
+   "mood": ["Respiri piano. La sera profuma di erba e di pane caldo.", "Non c'è fretta. Stasera, tutto va piano piano."],
+   "care": ["Ti siedi lì vicino, senza dire niente. A volte, basta così.", "Sussurri: «Non preoccuparti, ci sono io.»"],
+   "home": ["La passeggiata sta per finire. I tuoi passi rallentano, e la notte cammina accanto a te.", "Il sentiero ti riporta, da solo, fino a casa tua."],
+   "bed": ["Eccoti a casa. Dietro la finestra, le stelle brillano piano, e tutto va bene.", "La piccola lampada è accesa. Fa caldo, e tutto è tranquillo intorno a te."]},
+  "bear": {
+   "open": ["L'orsetto ha finito la sua zuppa. Fuori, il cielo diventa rosa, e poi blu.", "L'orsetto chiude la porta di casa. La prima stella si è appena accesa."],
+   "mood": ["Non ha ancora proprio sonno. Ha voglia di fare due passi, piano piano.", "Respira piano. La sera profuma di erba e di miele."],
+   "care": ["L'orsetto si siede lì vicino, senza dire niente. A volte, basta così.", "L'orsetto sussurra: «Non preoccuparti, ci sono io.»"],
+   "home": ["La passeggiata sta per finire. L'orsetto cammina piano, e le sue palpebre si fanno pesanti.", "Il sentiero riporta l'orsetto, da solo, fino al suo letto."],
+   "bed": ["L'orsetto si mette a letto. Le zampe sono pesanti, le orecchie sono pesanti, e tutto va bene.", "L'orsetto tira su la coperta fino al naso. Ha caldo, e tutto è tranquillo intorno a lui."]},
+  "fox": {
+   "open": ["La volpina ha messo a posto i giochi. Fuori, il cielo diventa rosa, e poi blu.", "La volpina si spazzola la lunga coda. Dalla finestra, il giorno le dà la buonanotte."],
+   "mood": ["Non ha ancora proprio sonno. Ha voglia di fare due passi, piano piano.", "Respira piano. La sera profuma di erba e di mele."],
+   "care": ["La volpina si siede lì vicino, senza dire niente. A volte, basta così.", "La volpina sussurra: «Non preoccuparti, ci sono io.»"],
+   "home": ["La passeggiata sta per finire. La volpina cammina piano, e le sue palpebre si fanno pesanti.", "Il sentiero riporta la volpina, da solo, fino al suo letto."],
+   "bed": ["La volpina si mette a letto. Le zampe sono pesanti, la coda è pesante, e tutto va bene.", "La volpina tira su la coperta fino al naso. Ha caldo, e tutto è tranquillo intorno a lei."]},
+  "rabbit": {
+   "open": ["Il coniglietto ha annaffiato le sue carote un'ultima volta. Il sole scivola piano dietro la collina.", "Il coniglietto piega le lunghe orecchie per tenerle al caldo. La giornata è stata lunga e bella."],
+   "mood": ["Non ha ancora proprio sonno. Ha voglia di fare due passi, piano piano.", "Respira piano. La sera profuma di erba e di trifoglio."],
+   "care": ["Il coniglietto si siede lì vicino, senza dire niente. A volte, basta così.", "Il coniglietto sussurra: «Non preoccuparti, ci sono io.»"],
+   "home": ["La passeggiata sta per finire. Il coniglietto cammina piano, e le sue palpebre si fanno pesanti.", "Il sentiero riporta il coniglietto, da solo, fino al suo letto."],
+   "bed": ["Il coniglietto si mette a letto. Le zampe sono pesanti, le orecchie sono pesanti, e tutto va bene.", "Il coniglietto tira su la coperta fino al naso. Ha caldo, e tutto è tranquillo intorno a lui."]},
+  "mouse": {
+   "open": ["La topolina ha spazzato la sua minuscola cucina. Il sole scivola piano dietro la collina.", "La topolina beve il suo latte tiepido. La giornata è stata lunga e bella."],
+   "mood": ["Non ha ancora proprio sonno. Ha voglia di fare due passi, piano piano.", "Respira piano. La sera profuma di erba e di pane caldo."],
+   "care": ["La topolina si siede lì vicino, senza dire niente. A volte, basta così.", "La topolina sussurra: «Non preoccuparti, ci sono io.»"],
+   "home": ["La passeggiata sta per finire. La topolina cammina piano, e le sue palpebre si fanno pesanti.", "Il sentiero riporta la topolina, da solo, fino al suo letto."],
+   "bed": ["La topolina si mette a letto. Le zampe sono pesanti, le orecchie sono pesanti, e tutto va bene.", "La topolina tira su la coperta fino al naso. Ha caldo, e tutto è tranquillo intorno a lei."]}
+ },
+ "find": {
+  "child.lantern": "Sul sentiero, trovi una piccola lanterna. Si accende da sola nella tua mano.",
+  "child.blanket": "Su un ramo basso, trovi una coperta, leggera come una nuvola. Te la metti sulla spalla.",
+  "child.musicbox": "Sotto una grande foglia, trovi un piccolo carillon. Lo tieni stretto a te.",
+  "child.feather": "Una piuma bianca scende girando, lentamente. Si posa nella tua mano.",
+  "bear.lantern": "Sul sentiero, l'orsetto trova una lanterna. Si accende da sola nella sua zampa.",
+  "bear.blanket": "Su un ramo basso, l'orsetto trova una coperta, leggera come una nuvola. Se la mette sulla spalla.",
+  "bear.musicbox": "Sotto una grande foglia, l'orsetto trova un piccolo carillon. Lo tiene stretto a sé.",
+  "bear.feather": "Una piuma bianca scende girando, lentamente. Si posa sul naso dell'orsetto.",
+  "fox.lantern": "Sul sentiero, la volpina trova una lanterna. Si accende da sola nella sua zampa.",
+  "fox.blanket": "Su un ramo basso, la volpina trova una coperta, leggera come una nuvola. Se la mette sulla spalla.",
+  "fox.musicbox": "Sotto una grande foglia, la volpina trova un piccolo carillon. Lo tiene stretto a sé.",
+  "fox.feather": "Una piuma bianca scende girando, lentamente. Si posa sul naso della volpina.",
+  "rabbit.lantern": "Sul sentiero, il coniglietto trova una lanterna. Si accende da sola nella sua zampa.",
+  "rabbit.blanket": "Su un ramo basso, il coniglietto trova una coperta, leggera come una nuvola. Se la mette sulla spalla.",
+  "rabbit.musicbox": "Sotto una grande foglia, il coniglietto trova un piccolo carillon. Lo tiene stretto a sé.",
+  "rabbit.feather": "Una piuma bianca scende girando, lentamente. Si posa tra le orecchie del coniglietto.",
+  "mouse.lantern": "Sul sentiero, la topolina trova una lanterna. Si accende da sola nella sua zampa.",
+  "mouse.blanket": "Su un ramo basso, la topolina trova una coperta, leggera come una nuvola. Se la mette sulla spalla.",
+  "mouse.musicbox": "Sotto una grande foglia, la topolina trova un piccolo carillon. Lo tiene stretto a sé.",
+  "mouse.feather": "Una piuma bianca scende girando, lentamente. Si posa tra le orecchie della topolina."
+ },
+ "thing": {
+  "lantern": {"look": ["La sua luce è dorata e dolce, come un cucchiaio di miele.", "La sua luce non abbaglia. Fa compagnia, e basta."], "rest": ["Lontano, la piccola lanterna brilla ancora, per chi ne ha bisogno.", "Lontano, la lanterna abbassa la sua luce, a poco a poco."]},
+  "blanket": {"look": ["È tiepida, come se il sole ci avesse dormito dentro.", "Profuma di bucato e d'estate."], "rest": ["Lontano, qualcuno dorme profondamente, avvolto in una coperta morbida.", "Lontano, la coperta morbida si alza e si abbassa, a ogni piccolo respiro."]},
+  "musicbox": {"look": ["Quando il coperchio si apre, suona tre note, leggere come gocce d'acqua.", "La sua piccola canzone rallenta, rallenta sempre."], "rest": ["Lontano, il carillon suona un'ultima nota, e poi si ferma.", "Lontano, la piccola canzone rallenta, rallenta, rallenta ancora."]},
+  "feather": {"look": ["È così leggera che basta un soffio per portarla.", "Quando sfiora una guancia, i pensieri volano via."], "rest": ["Lontano, la piuma bianca danza ancora, leggera come un sogno.", "Lontano, la piuma si posa, e non si muove più."]}
+ },
+ "arrive": {
+  "child.forest": "Il sentiero ti porta nel bosco, sotto i grandi alberi addormentati.",
+  "child.shore": "Il sentiero ti porta in riva al mare. La sabbia è ancora tiepida sotto i tuoi piedi.",
+  "child.mountain": "Il sentiero sale sulla montagna. I tuoi passi fanno cric, croc nella neve.",
+  "child.clouds": "Il sentiero sale, sale, ed eccoti sulle nuvole. Sono più morbide di un materasso.",
+  "bear.forest": "Il sentiero porta l'orsetto nel bosco, sotto i grandi alberi addormentati.",
+  "bear.shore": "Il sentiero porta l'orsetto in riva al mare. La sabbia è ancora tiepida sotto le sue zampe.",
+  "bear.mountain": "Il sentiero sale sulla montagna. I passi dell'orsetto fanno cric, croc nella neve.",
+  "bear.clouds": "Il sentiero sale, sale, ed ecco l'orsetto sulle nuvole. Sono più morbide di un materasso.",
+  "fox.forest": "Il sentiero porta la volpina nel bosco, sotto i grandi alberi addormentati.",
+  "fox.shore": "Il sentiero porta la volpina in riva al mare. La sabbia è ancora tiepida sotto le sue zampe.",
+  "fox.mountain": "Il sentiero sale sulla montagna. I passi della volpina fanno cric, croc nella neve.",
+  "fox.clouds": "Il sentiero sale, sale, ed ecco la volpina sulle nuvole. Sono più morbide di un materasso.",
+  "rabbit.forest": "Il sentiero porta il coniglietto nel bosco, sotto i grandi alberi addormentati.",
+  "rabbit.shore": "Il sentiero porta il coniglietto in riva al mare. La sabbia è ancora tiepida sotto le sue zampe.",
+  "rabbit.mountain": "Il sentiero sale sulla montagna. I passi del coniglietto fanno cric, croc nella neve.",
+  "rabbit.clouds": "Il sentiero sale, sale, ed ecco il coniglietto sulle nuvole. Sono più morbide di un materasso.",
+  "mouse.forest": "Il sentiero porta la topolina nel bosco, sotto i grandi alberi addormentati.",
+  "mouse.shore": "Il sentiero porta la topolina in riva al mare. La sabbia è ancora tiepida sotto le sue zampe.",
+  "mouse.mountain": "Il sentiero sale sulla montagna. I passi della topolina fanno cric, croc nella neve.",
+  "mouse.clouds": "Il sentiero sale, sale, ed ecco la topolina sulle nuvole. Sono più morbide di un materasso."
+ },
+ "place": {
+  "forest": {
+   "look": ["Le foglie si parlano sottovoce. Tra i rami, la luna versa un po' d'argento.", "I funghi dormono sotto il loro cappello. Il muschio è morbido come un tappeto."],
+   "hear": ["Lontano, un gufo dice: uh, uh.", "Il ruscello canticchia la sua canzone, sempre più piano."],
+   "settle": ["Uno sbadiglio, poi un altro. Il riccio dorme.", "Ascolta. Adesso il riccio respira piano."],
+   "hush": ["In tutto il bosco, non si muove più niente. Anche le foglie sognano.", "La luna passa dietro una nuvola, e il bosco si addormenta."]},
+  "shore": {
+   "look": ["Le onde arrivano, e poi se ne vanno. Hanno tutto il tempo del mondo.", "Le barche si dondolano una accanto all'altra. La luna disegna un sentiero sull'acqua."],
+   "hear": ["Shhh, dice l'onda. Shhh, risponde la sabbia.", "Una conchiglia canticchia piano piano, tutta sola."],
+   "settle": ["Uno sbadiglio, poi un altro. L'anatroccolo dorme.", "Ascolta. Adesso l'anatroccolo respira piano."],
+   "hush": ["Il mare diventa liscio come un lenzuolo. Le barche non si dondolano più.", "La luna passa dietro una nuvola, e il mare si addormenta."]},
+  "mountain": {
+   "look": ["La neve è azzurra nella luce della sera. Gli abeti hanno messo il berretto bianco.", "Giù nella valle, le luci si spengono una a una."],
+   "hear": ["Qui c'è tanta calma che si sentono i fiocchi posarsi.", "Il vento passa in punta di piedi."],
+   "settle": ["Uno sbadiglio, poi un altro. La marmotta dorme.", "Ascolta. Adesso la marmotta respira piano."],
+   "hush": ["Sulla montagna, non si muove più niente. La neve copre tutti i rumori.", "La luna passa dietro la cima, e la montagna si addormenta."]},
+  "clouds": {
+   "look": ["Le stelle sono così vicine che si possono contare sulle dita.", "Le nuvole passano, una dopo l'altra, senza fretta."],
+   "hear": ["Lassù, si sente il vento respirare nel sonno.", "Un campanellino suona, lontano lontano, e poi tace."],
+   "settle": ["Uno sbadiglio, poi un altro. L'agnellino dorme.", "Ascolta. Adesso l'agnellino respira piano."],
+   "hush": ["Le stelle abbassano la loro luce, una dopo l'altra.", "Le nuvole si stringono vicine vicine, e il cielo si addormenta."]}
+ },
+ "trouble": {
+  "forest.lantern": "Ai piedi di una quercia, un riccio non riesce a dormire. Per lui è un po' troppo buio.",
+  "forest.blanket": "Ai piedi di una quercia, un riccio non riesce a dormire. Ha un po' freddo.",
+  "forest.musicbox": "Ai piedi di una quercia, un riccio non riesce a dormire. Per lui c'è un po' troppo silenzio.",
+  "forest.feather": "Ai piedi di una quercia, un riccio non riesce a dormire. Un piccolo pensiero gli gira, gira nella testa.",
+  "shore.lantern": "Tra le canne, un anatroccolo non riesce a dormire. Per lui è un po' troppo buio.",
+  "shore.blanket": "Tra le canne, un anatroccolo non riesce a dormire. Ha un po' freddo.",
+  "shore.musicbox": "Tra le canne, un anatroccolo non riesce a dormire. Per lui c'è un po' troppo silenzio.",
+  "shore.feather": "Tra le canne, un anatroccolo non riesce a dormire. Un piccolo pensiero gli gira, gira nella testa.",
+  "mountain.lantern": "Davanti alla sua tana, una marmotta non riesce a dormire. Per lei è un po' troppo buio.",
+  "mountain.blanket": "Davanti alla sua tana, una marmotta non riesce a dormire. Ha un po' freddo.",
+  "mountain.musicbox": "Davanti alla sua tana, una marmotta non riesce a dormire. Per lei c'è un po' troppo silenzio.",
+  "mountain.feather": "Davanti alla sua tana, una marmotta non riesce a dormire. Un piccolo pensiero le gira, gira nella testa.",
+  "clouds.lantern": "Sulla nuvola più piccola, un agnellino non riesce a dormire. Per lui è un po' troppo buio.",
+  "clouds.blanket": "Sulla nuvola più piccola, un agnellino non riesce a dormire. Ha un po' freddo.",
+  "clouds.musicbox": "Sulla nuvola più piccola, un agnellino non riesce a dormire. Per lui c'è un po' troppo silenzio.",
+  "clouds.feather": "Sulla nuvola più piccola, un agnellino non riesce a dormire. Un piccolo pensiero gli gira, gira nella testa."
+ },
+ "help": {
+  "forest.lantern": "Adesso la lanterna brilla ai piedi della quercia. Il riccio guarda la luce dorata, e i suoi occhi si chiudono.",
+  "forest.blanket": "Adesso la coperta avvolge il riccio. Si vede solo la punta del suo naso.",
+  "forest.musicbox": "Il carillon suona le sue tre note. Il riccio ascolta, e si raggomitola tutto.",
+  "forest.feather": "La piuma sfiora la fronte del riccio. Il piccolo pensiero vola via, sopra gli alberi.",
+  "shore.lantern": "Adesso la lanterna brilla tra le canne. L'anatroccolo guarda la luce dorata, e i suoi occhi si chiudono.",
+  "shore.blanket": "Adesso la coperta avvolge l'anatroccolo. Si vede solo la punta del suo becco.",
+  "shore.musicbox": "Il carillon suona le sue tre note. L'anatroccolo ascolta, e infila la testa sotto l'ala.",
+  "shore.feather": "La piuma sfiora la fronte dell'anatroccolo. Il piccolo pensiero vola via, sopra le onde.",
+  "mountain.lantern": "Adesso la lanterna brilla sulla neve. La marmotta guarda la luce dorata, e i suoi occhi si chiudono.",
+  "mountain.blanket": "Adesso la coperta avvolge la marmotta. Si vede solo la punta del suo naso.",
+  "mountain.musicbox": "Il carillon suona le sue tre note. La marmotta ascolta, e si raggomitola tutta.",
+  "mountain.feather": "La piuma sfiora la fronte della marmotta. Il piccolo pensiero vola via, sopra le cime.",
+  "clouds.lantern": "Adesso la lanterna brilla sul bordo della nuvola. L'agnellino guarda la luce dorata, e i suoi occhi si chiudono.",
+  "clouds.blanket": "Adesso la coperta avvolge l'agnellino. Si vede solo la punta delle sue orecchie.",
+  "clouds.musicbox": "Il carillon suona le sue tre note. L'agnellino ascolta, e posa la testa sulla nuvola.",
+  "clouds.feather": "La piuma sfiora la fronte dell'agnellino. Il piccolo pensiero vola via, in mezzo alle stelle."
+ },
+ "night": ["La storia finisce qui. La notte è dolce.", "Ecco, la storia è finita. Tutto è calmo.", "L'ultima pagina è girata. Fuori, le stelle brillano."]
+}
+}
