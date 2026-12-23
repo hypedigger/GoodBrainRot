@@ -165,10 +165,10 @@ internal class BallStage {
         fov = if (tall) 60f else 42f
         camR += (sim.rv - camR) * (1f - exp(-dt * 1.7f)); camYaw += (sim.yaw - camYaw) * (1f - exp(-dt * 7f))
         val pitch: Float; val dist: Float; val yaw: Float
-        if (mode == Mode.SHOW) { showYaw += dt * 0.10f; yaw = showYaw; pitch = 0.40f; dist = camR * reach(if (tall) 3.1f else 3.5f) } else { yaw = camYaw; pitch = if (tall) 0.50f else 0.34f; dist = camR * reach(if (tall) 2.75f else 2.95f) }
+        if (mode == Mode.SHOW) { showYaw += dt * 0.10f; yaw = showYaw; pitch = 0.40f; dist = camR * reach(if (tall) 3.1f else 4.0f) } else { yaw = camYaw; pitch = if (tall) 0.50f else 0.34f; dist = camR * reach(if (tall) 2.75f else 2.95f) }
         val fx = sin(yaw); val fz = -cos(yaw)
         // en hauteur, on voit loin devant ; la boule reste dans le bas de l'image
-        val ahead = camR * (if (mode == Mode.SHOW) 0f else if (tall) 2.0f else 0.9f); val up = camR * (if (mode == Mode.SHOW) (if (tall) -1.5f else -0.5f) else 0.9f)
+        val ahead = camR * (if (mode == Mode.SHOW) 0f else if (tall) 2.0f else 0.9f); val up = camR * (if (mode == Mode.SHOW) (if (tall) -1.5f else -0.25f) else 0.9f)
         look[0] = sim.x + fx * ahead; look[1] = max(0f, sim.y - sim.rv) + camR * 0.4f + up; look[2] = sim.z + fz * ahead
         eye[0] = look[0] - fx * cos(pitch) * dist; eye[1] = look[1] + sin(pitch) * dist; eye[2] = look[2] - fz * cos(pitch) * dist
         focusK = 1f
@@ -187,7 +187,7 @@ internal class BallStage {
     private fun begin(sim: BallSim) {
         mode = Mode.FINALE; t = 0f; landed = 0; shellT = 0f; for (i in 0..2) { p0[i] = at[i]; e0[i] = eye[i] }; props.clear()
         val f = sim.town.finale
-        if (f == BallFinale.SNOWMAN) for (id in listOf("carrot", "coal", "coal", "coal", "coal", "coal", "scarf", "tophat")) props.add(Prop(BallKinds[id]))
+        if (f == BallFinale.SNOWMAN) for (id in listOf("carrot", "coal", "coal", "coal", "coal", "coal", "scarf", "tophat", "coal", "coal", "coal", "coal", "coal")) props.add(Prop(BallKinds[id]))
         if (f == BallFinale.PLANET) { props.add(Prop(BallKinds["moonlet"])); for (i in 0..8) props.add(Prop(BallKinds["cloud"])) }
         for (i in 0 until sim.o.n) if (sim.o.state[i] == BallObjects.STUCK) sim.o.t[i] = 1f
         sim.vx = 0f; sim.vz = 0f; sim.inX = 0f; sim.inY = 0f
@@ -210,8 +210,8 @@ internal class BallStage {
                 spin(0.25f, 0.95f, 0.1f, dt * (0.9f * s(0.6f, 1.6f) * (1f - 0.62f * s(3f, 5f))))
                 if (t < 3f && t > 0.8f) for (i in 0..3) fx.add(if (i % 2 == 0) BallFx.SPARK else BallFx.GLOW, at[0] + (fx.rnd.nextFloat() - 0.5f) * r, at[1] - r, at[2] + (fx.rnd.nextFloat() - 0.5f) * r, 0f, -r * 2f, 0f, 0.8f, r * 0.3f, r * 0.05f, BallFx.BRIGHT[fx.rnd.nextInt(6)], 1f, 0f, 0.5f)
                 val d = r * reach(if (tall) 2.0f else 2.25f); val k = s(0.6f, 3.4f); val side = aside(d, 4.5f)
-                ease(look, at[0] + cos(yaw) * side, at[1] + halfH(d) * (if (tall) -0.36f else 0.10f) * k, at[2] + sin(yaw) * side, if (t < 1.2f) soft else 1f - exp(-dt * 14f))
-                val pit = 0.30f - 0.18f * k; ease(eye, look[0] - fx1 * cos(pit) * d, look[1] + sin(pit) * d, look[2] - fz1 * cos(pit) * d, if (t < 1.2f) soft else 1f - exp(-dt * 9f))
+                ease(look, at[0] + cos(yaw) * side, at[1] + halfH(d) * (if (tall) -0.36f else 0.10f) * k, at[2] + sin(yaw) * side, if (t < 1.2f) soft else 1f - exp(-dt * (14f + 22f * (1f - s(2.6f, 4f)))))
+                val pit = 0.30f - 0.18f * k; ease(eye, look[0] - fx1 * cos(pit) * d, look[1] + sin(pit) * d, look[2] - fz1 * cos(pit) * d, if (t < 1.2f) soft else 1f - exp(-dt * (9f + 22f * (1f - s(2.6f, 4f)))))
                 props[0].let { m -> val a = clock * 0.45f; m.s = r * 0.27f * pop((t - 4f) / 0.8f).coerceAtLeast(0f) * (if (t > 4f) 1f else 0f); m.p[0] = at[0] + cos(a) * r * 1.95f; m.p[1] = at[1] + r * (0.45f + 0.35f * sin(a)); m.p[2] = at[2] + sin(a) * r * 1.95f }
                 for (i in 1 until props.size) { val c = props[i]; val a = i * 2.4f + clock * 0.16f; val e = sin(i * 1.7f) * 0.75f; val dx = cos(a) * cos(e); val dy = sin(e); val dz = sin(a) * cos(e); c.s = r * 0.13f * (if (t > 3.2f + i * 0.12f) pop((t - 3.2f - i * 0.12f) / 0.6f) else 0f); c.p[0] = at[0] + dx * r * 1.42f; c.p[1] = at[1] + dy * r * 1.42f; c.p[2] = at[2] + dz * r * 1.42f; upTo(dx, dy, dz, c.q) }
                 if (t > 4.4f && landed == 0) { landed = 1; white = 0.35f; fx.confetti(look[0], look[1] + r * 2f, look[2], r, 90) }
@@ -232,9 +232,10 @@ internal class BallStage {
                 set(props[0], 3.1f, 0f, hy - r2 * 0.05f, r2 * 0.92f, r2 * 0.95f); set(props[1], 3.3f, r2 * 0.36f, hy + r2 * 0.30f, r2 * 0.84f, r2 * 0.115f); set(props[2], 3.35f, -r2 * 0.36f, hy + r2 * 0.30f, r2 * 0.84f, r2 * 0.115f)
                 for (i in 0..2) { val e = 0.45f - i * 0.38f; set(props[3 + i], 3.45f + i * 0.1f, 0f, extra[1] + r1 * sin(e), r1 * cos(e) * 0.99f, r1 * 0.10f) }
                 set(props[6], 3.2f, 0f, extra[1] + r1 * 0.86f, 0f, r2 * 0.80f); set(props[7], 3.7f, 0f, hy + r2 * 0.80f + max(0f, 4.05f - t) * r * 3f, 0f, r2 * 0.70f)
+                for (i in 0..4) { val a = (i - 2) * 0.33f; set(props[8 + i], 3.5f + 0.06f * i, r2 * 0.42f * sin(a) * 1.25f, hy - r2 * (0.42f - 0.20f * (1f - cos(a)) * 3f), r2 * (0.86f - 0.05f * kotlin.math.abs(i - 2)), r2 * 0.062f) }
                 if (t > 3.7f) props[7].s = r2 * 0.70f
                 shellT -= dt; if (shellT <= 0f) { shellT = 0.12f; fx.snow(look[0], look[1], look[2], r * 1.5f, 5) }
-                val d = r * reach(if (tall) 2.7f else 2.9f); val pit = 0.16f; val side = aside(d, 3.8f); ease(look, at[0] + cos(yaw) * side, r * 2f - halfH(d) * (if (tall) 0.34f else -0.10f), at[2] + sin(yaw) * side, soft); ease(eye, look[0] - fx1 * cos(pit) * d, look[1] + sin(pit) * d + r * 0.6f, look[2] - fz1 * cos(pit) * d, soft)
+                val d = r * reach(if (tall) 2.85f else 3.0f); val pit = 0.16f; val side = aside(d, 3.8f); ease(look, at[0] + cos(yaw) * side, r * 2f - halfH(d) * (if (tall) 0.27f else -0.13f), at[2] + sin(yaw) * side, soft); ease(eye, look[0] - fx1 * cos(pit) * d, look[1] + sin(pit) * d + r * 0.6f, look[2] - fz1 * cos(pit) * d, soft)
             }
             BallFinale.FIREWORKS -> {
                 squash = -0.16f * s(0f, 0.75f) * (1f - s(0.8f, 0.95f)) + 0.14f * s(0.85f, 1f)

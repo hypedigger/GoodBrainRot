@@ -129,7 +129,7 @@ private fun TownCard(i: Int, art: Int, big: Boolean, icons: Map<Int, ImageBitmap
     ) {
         BoxWithConstraints(Modifier.weight(0.34f).fillMaxHeight(), contentAlignment = Alignment.Center) { BallIcon(art, icons, want, Modifier.size(minOf(maxWidth, maxHeight))) }
         Column(Modifier.weight(0.66f), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(3.dp)) {
-            QuizText(name, maxSp = if (big) 36f else 24f, minSp = 12f, maxLines = 2)
+            QuizText(name, maxSp = if (big) 36f else 24f, minSp = 11f, maxLines = 2, modifier = Modifier.weight(1f, fill = false))
             if (best > 0) Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) { Canvas(Modifier.size(17.dp)) { quizStar(center, size.minDimension * 0.44f, true) }; QuizText(stringResource(R.string.ball_best, best), maxSp = if (big) 22f else 16f, weight = FontWeight.Bold, modifier = Modifier.weight(1f, fill = false)) }
         }
     }
@@ -139,7 +139,9 @@ private fun TownCard(i: Int, art: Int, big: Boolean, icons: Map<Int, ImageBitmap
 @Composable
 internal fun BallHudLayer(hud: BallHud, stage: BallStage, town: Int, icons: Map<Int, ImageBitmap>, want: (Int) -> Unit) {
     val steps = remember(town) { stepsOf(town) }
-    BoxWithConstraints(Modifier.fillMaxSize()) {
+    // la fête commence : les repères s'effacent
+    val shown by animateFloatAsState(if (hud.over) 0f else 1f, tween(350), label = "hud")
+    if (shown > 0.01f) BoxWithConstraints(Modifier.fillMaxSize().graphicsLayer { alpha = shown }) {
         val land = maxWidth > maxHeight; val u = (minOf(maxWidth, maxHeight) / 384.dp).coerceIn(0.86f, 1.6f)
         Column(Modifier.align(Alignment.TopCenter).padding(start = 60.dp, end = 12.dp, top = 9.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Ladder(hud, steps, icons, want, Modifier.widthIn(max = 420.dp * u).fillMaxWidth().height(43.dp * u))
@@ -153,7 +155,7 @@ internal fun BallHudLayer(hud: BallHud, stage: BallStage, town: Int, icons: Map<
             Text("${hud.count}", fontSize = (22f * u).sp, lineHeight = (25f * u).sp, fontWeight = FontWeight.Black, fontFamily = QuizFont, color = QuizInk, maxLines = 1)      // (jamais remesuré : il change trop vite)
         }
     }
-    if (hud.hand) Hand(stage)
+    if (hud.hand && !hud.over) Hand(stage)
 }
 
 internal fun stepsOf(town: Int): List<Int> = (when (town) { 0 -> listOf("apple", "hen", "sheep", "car", "tree", "house", "tower"); 1 -> listOf("bauble", "penguin", "reindeer", "sled", "fir", "chalet", "bigfir"); else -> listOf("popcorn", "gift", "balloons", "clown", "car", "tent", "wheel") }).map { BallKinds[it].index }
