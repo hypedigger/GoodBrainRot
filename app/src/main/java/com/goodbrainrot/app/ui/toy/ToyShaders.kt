@@ -146,12 +146,15 @@ void main() {
         float nv = abs(dot(n, normalize(uEye - vWp)));
         base *= 0.75 + 0.9 * pow(1.0 - nv, 2.0);
     }
-    float sh = shadowAt(vSh);
+    float glass = uKind > 3.5 && uKind < 4.5 ? 1.0 : 0.0;
+    float sh = glass > 0.5 ? 1.0 : shadowAt(vSh);
     float shine;
     vec3 c = light(base, n, vWp, vCol.a, gloss, uMat.z, sh, shine);
     float em = vUV.y + uMat.y;
     c += vCol.rgb * vCol.rgb * uTint.rgb * uTint.rgb * em * 2.2;
     c = fogged(c, vWp);
+    // verre : presque rien de face, un bord clair, des reflets francs
+    if (glass > 0.5) { float nv = abs(dot(n, normalize(uEye - vWp))); alpha = clamp(uTint.a + 0.62 * pow(1.0 - nv, 2.6) + shine + 0.35 * smoothstep(0.62, 0.66, reflect(normalize(vWp - uEye), n).y) * smoothstep(0.92, 0.80, reflect(normalize(vWp - uEye), n).y) * step(0.0, n.x), 0.0, 0.95); }
     frag = vec4(sqrt(aces(c)), 0.0);
     if (uTint.a < 0.999 || uKind == 1.0) frag.a = alpha;
     else frag.a = clamp(max(shine, em * 0.55), 0.0, 1.0);
