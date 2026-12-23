@@ -30,6 +30,8 @@ internal abstract class BallTown(
     /** L'échelle des tailles montrée à l'enfant : du plus petit au monument. */
     val steps: IntArray = stepIds.map { BallKinds[it].index }.toIntArray()
     var startX = 0f; var startZ = 0f; var startYaw = 0f
+    /** Où commence la démonstration, derrière le menu. */
+    var showX = 0f; var showZ = 0f
 
     /** Distance au bord de la rue (négative dans la rue). */
     abstract fun road(x: Float, z: Float): Float
@@ -118,7 +120,7 @@ internal class SunnyTown : BallTown(
         0x7CC850, 0x5FB445, 0xF2CFA4, 0xE3B384, 0x707684, 0xFFF6E0, 0xF6EBDD, 0xF6DFA2, 0xE7C67F, 1.0f, 0f, 0f, 0x74C04E, 0xFF5A4F, 0xFFA25C
     ), listOf("apple", "hen", "sheep", "car", "tree", "house", "tower")
 ) {
-    init { startX = 0f; startZ = 37f; startYaw = 0f }
+    init { startX = 0f; startZ = 37f; startYaw = 0f; showX = 0f; showZ = 18.5f }
     override fun road(x: Float, z: Float): Float {
         val r = sqrt(x * x + z * z); var d = min(abs(r - 18.5f), abs(r - 49f)) - 3f
         if (r in 16f..52f) d = min(d, min(abs(x - z), abs(x + z)) * 0.7071f - 2.7f)
@@ -175,7 +177,7 @@ internal class SnowTown : BallTown(
         0xF4F8FF, 0xDCE8FC, 0xD9CFC9, 0xC2B4B4, 0xC4D3EE, 0xFFFFFF, 0xFFFFFF, 0xAFE3F7, 0x8CCDF0, 1.0f, 0.35f, 1f, 0xEEF4FF, 0x3E9BF0, 0xF3FAFF, snow = true
     ), listOf("bauble", "penguin", "reindeer", "sled", "fir", "chalet", "bigfir")
 ) {
-    init { startX = -30f; startZ = 22f; startYaw = 0.93f }
+    init { startX = -30f; startZ = 22f; startYaw = 0.93f; showX = 45f; showZ = 0f }
     private fun way(x: Float) = 12f * sin(x * 0.075f)                                         // la grand-rue serpente
     override fun road(x: Float, z: Float): Float {
         val r = sqrt(x * x + z * z); val slope = 0.9f * cos(x * 0.075f)
@@ -218,7 +220,7 @@ internal class FairTown : BallTown(
         0x3E8A6A, 0x2F7560, 0xC98BA0, 0xA86E92, 0x5C5078, 0xFFE3A0, 0xF3C9D8, 0xE9B96A, 0xD79C58, 1.15f, 1f, 0f, 0x2E6E66, 0x7A5CFF, 0x35D6E8
     ), listOf("popcorn", "gift", "balloons", "clown", "car", "tent", "wheel")
 ) {
-    init { startX = 0f; startZ = 40f; startYaw = 0f }
+    init { startX = 0f; startZ = 40f; startYaw = 0f; showX = 0f; showZ = 24f }
     override fun road(x: Float, z: Float): Float { val r = sqrt(x * x + z * z); return abs(r - 50.5f) - 2f }
     override fun pave(x: Float, z: Float): Float {
         var p = max(disc(x, z, 0f, 40f, 7f), disc(x, z, 0f, 8f, 11f)); p = max(p, strip(x, z, 0f, 48f, 0f, -14f, 3f)); p = max(p, strip(x, z, -38f, 8f, 38f, 8f, 2.6f)); p = max(p, disc(x, z, 0f, -20f, 9f))
