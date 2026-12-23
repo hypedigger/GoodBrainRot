@@ -11,6 +11,7 @@
     <string name="draw_keep">Оставить рисунок</string>
     <string name="draw_erase">Стереть</string>
     <string name="draw_full">Память устройства заполнена: рисунок не сохранить. Попроси взрослых освободить место.</string>
+    <string name="activity_scribble">Каракули</string>
     <string name="draw_undo">Отменить</string>
     <string name="draw_redo">Вернуть</string>
     <string name="draw_tool_crayon">Восковой мелок</string>

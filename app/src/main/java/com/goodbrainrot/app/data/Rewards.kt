@@ -58,9 +58,26 @@ object Rewards {
      * plafond. À durée égale, un quiz rapporte toujours nettement plus.
      */
     fun arena(won: Boolean, bravos: Int): Int = 18 + (bravos / 8).coerceIn(0, 18) + (if (won) 8 else 0)
+    /** Une boule finie : [things] objets collés, [counted] défis « compte avec moi » réussis (autant qu'une course de Vroum). */
+    fun ball(things: Int, counted: Int): Int = 40 + (things / 10).coerceAtMost(40) + 8 * counted.coerceAtMost(6)
+    /** Boîte à matières : une réaction découverte, payée une seule fois par enfant. Le reste du jeu ne rapporte rien. */
+    const val WONDER = 20
 
     /** Un morceau de difficulté [level] (1 à 3) joué en entier ; [first] : l'enfant ne le savait pas encore. */
     fun song(level: Int, first: Boolean): Int = SONG[(level - 1).coerceIn(0, 2)] + (if (first) NEW_SONG else 0)
+
+    /**
+     * Un niveau d'Animaux en gelée fini : [first] fois davantage, puis pour chaque étoile de plus qu'avant ([newStars]).
+     * Le mode calme paie un peu selon le score, avec un plafond : on y reste pour le plaisir.
+     */
+    fun jellyLevel(first: Boolean, newStars: Int): Int = (if (first) 35 else 15) + 10 * newStars.coerceIn(0, 3)
+    fun jellyCalm(score: Int): Int = (score / 250).coerceIn(0, 50)
+
+    /**
+     * Une tour renversée au lance-pierre avec [stars] étoiles (1 à 3) ; chaque étoile gagnée pour la première fois compte
+     * en plus ([before] : les étoiles déjà obtenues sur cette tour). Trois étoiles d'un coup : autant qu'une course.
+     */
+    fun tower(stars: Int, before: Int): Int = 10 + 12 * stars + 25 * (stars - before).coerceAtLeast(0)
 
     /**
      * Première ouverture de la bourse commune : les pièces de Vroum et celles du jardin s'additionnent. Un enfant qui
