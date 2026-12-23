@@ -83,10 +83,10 @@ val TOP_HUBS = listOf(
 fun hubChildren(hubRoute: String): List<MenuEntry> = when (hubRoute) {
     Routes.HUB_MUSIC -> listOf(
         MenuEntry(Routes.PIANO, "🎹", R.string.activity_piano, iconRes = R.drawable.ic_piano),
-        MenuEntry(Routes.XYLOPHONE, "🎶", R.string.activity_xylophone, iconRes = R.drawable.ic_notes),
+        MenuEntry(Routes.XYLOPHONE, "🎶", R.string.activity_xylophone, iconRes = R.drawable.ic_xylophone),
         MenuEntry(Routes.GUITAR, "🎸", R.string.activity_guitar, iconRes = R.drawable.ic_guitar),
-        MenuEntry(Routes.MPC_HIPHOP, "🎛️", R.string.activity_mpc_hiphop, iconRes = R.drawable.ic_mpc),
-        MenuEntry(Routes.MPC_ELECTRO, "🎚️", R.string.activity_mpc_electro, iconRes = R.drawable.ic_mpc),
+        MenuEntry(Routes.MPC_HIPHOP, "🎛️", R.string.activity_mpc_hiphop, iconRes = R.drawable.ic_pad_vinyl),
+        MenuEntry(Routes.MPC_ELECTRO, "🎚️", R.string.activity_mpc_electro, iconRes = R.drawable.ic_pad_synth),
         MenuEntry(Routes.LEARN, "", R.string.activity_learn, iconRes = R.drawable.ic_learn)
     )
     // Musique › Apprentissage : on choisit l'instrument sur lequel apprendre
@@ -95,10 +95,10 @@ fun hubChildren(hubRoute: String): List<MenuEntry> = when (hubRoute) {
         MenuEntry(Routes.learnList(LearnInstrument.XYLOPHONE.key), "", R.string.activity_xylophone, iconRes = R.drawable.ic_xylophone)
     )
     Routes.HUB_GUESS -> listOf(
-        MenuEntry(Routes.QUIZ_IMG_ANIMAL, "🦁", R.string.activity_guess_animal, iconRes = R.drawable.ic_lion),
-        MenuEntry(Routes.QUIZ_IMG_VEHICLE, "🚗", R.string.activity_guess_vehicle, iconRes = R.drawable.ic_car),
-        MenuEntry(Routes.QUIZ_IMG_DINO, "🦖", R.string.activity_guess_dino, iconRes = R.drawable.ic_dino),
-        MenuEntry(Routes.QUIZ_IMG_FLOWER, "🌷", R.string.activity_guess_flower, iconRes = R.drawable.ic_flower),
+        MenuEntry(Routes.QUIZ_IMG_ANIMAL, "🦁", R.string.album_animals, iconRes = R.drawable.ic_lion),
+        MenuEntry(Routes.QUIZ_IMG_VEHICLE, "🚗", R.string.activity_vehicles, iconRes = R.drawable.ic_car),
+        MenuEntry(Routes.QUIZ_IMG_DINO, "🦖", R.string.album_dinos, iconRes = R.drawable.ic_dino),
+        MenuEntry(Routes.QUIZ_IMG_FLOWER, "🌷", R.string.album_flowers, iconRes = R.drawable.ic_flower),
         MenuEntry(Routes.QUIZ_SOUND, "🔊", R.string.activity_sound_quiz, iconRes = R.drawable.ic_hub_listen),
         MenuEntry(Routes.QUIZ_INSTRUMENT, "🥁", R.string.activity_instruments, iconRes = R.drawable.ic_drum),
         MenuEntry(Routes.QUIZ_IMG_MIXED, "🎲", R.string.activity_guess_mixed, iconRes = R.drawable.ic_dice),
@@ -107,8 +107,8 @@ fun hubChildren(hubRoute: String): List<MenuEntry> = when (hubRoute) {
         MenuEntry(Routes.QUIZ_JOB, "👩‍🚒", R.string.activity_jobs, iconRes = R.drawable.ic_jobs)
     )
     Routes.HUB_DEVINE -> listOf(
-        MenuEntry(Routes.QUIZ_LETTER, "🔤", R.string.activity_guess_letter, iconRes = R.drawable.ic_hub_guess),
-        MenuEntry(Routes.QUIZ_NUMBER, "🔢", R.string.activity_guess_number, iconRes = R.drawable.ic_numbers),
+        MenuEntry(Routes.QUIZ_LETTER, "🔤", R.string.album_letters, iconRes = R.drawable.ic_hub_guess),
+        MenuEntry(Routes.QUIZ_NUMBER, "🔢", R.string.album_numbers, iconRes = R.drawable.ic_numbers),
         MenuEntry(Routes.QUIZ_COLOR, "🎨", R.string.activity_color, iconRes = R.drawable.ic_palette),
         MenuEntry(Routes.QUIZ_SHAPE, "🔷", R.string.activity_shape, iconRes = R.drawable.ic_shape),
         MenuEntry(Routes.QUIZ_COUNT, "🧮", R.string.activity_count, iconRes = R.drawable.ic_abacus)
@@ -174,6 +174,8 @@ fun HubScreen(hubRoute: String, onOpenActivity: (String) -> Unit, onBack: () -> 
 
 /** Largeur mini d'une tuile dans la disposition normale, écart entre tuiles, rapport largeur / hauteur. */
 private val MENU_TILE_MIN = 150.dp
+/** Largeur maxi d'une tuile sur un grand écran. */
+private val MENU_TILE_BIG = 270.dp
 private val MENU_TILE_GAP = 12.dp
 private const val MENU_TILE_ASPECT = 1.05f
 /** En dessous de cette largeur, une tuile est illisible : on préfère revenir à une grille défilante. */
@@ -203,7 +205,9 @@ fun MenuGrid(
         val availH = maxHeight
         // Disposition normale : colonnes adaptatives, tuiles sur toute la largeur.
         val baseCols = ((availW + gap) / (MENU_TILE_MIN + gap)).toInt().coerceAtLeast(1)
-        val baseW = (availW - gap * (baseCols - 1)) / baseCols
+        // grand écran (tablette) : les tuiles grandissent avec lui au lieu de rester à la taille d'un téléphone
+        val big = availW >= 600.dp && availH >= 360.dp
+        val baseW = if (big) MENU_TILE_BIG else (availW - gap * (baseCols - 1)) / baseCols
         // Plus grande largeur de tuile possible avec c colonnes (jamais plus que la taille normale).
         fun fittingWidth(c: Int): Dp {
             val rows = (n + c - 1) / c
@@ -213,11 +217,11 @@ fun MenuGrid(
         }
         var cols = baseCols.coerceAtMost(n.coerceAtLeast(1))
         var tileW = baseW
-        if (n > 0 && fittingWidth(cols) < baseW) {
+        if (n > 0 && (big || fittingWidth(cols) < baseW)) {
             // Ça ne rentre pas en hauteur : on garde le nombre de colonnes qui donne les plus grandes tuiles.
             // à taille presque égale, on préfère des rangées pleines (3 + 3 plutôt que 4 + 2)
             fun rank(c: Int) = fittingWidth(c) * (if (n % c == 0) 1f else 0.9f)
-            cols = (1..n).maxBy { rank(it).value }
+            cols = (n downTo 1).maxBy { rank(it).value }     // (à égalité : côte à côte plutôt qu'empilées)
             tileW = fittingWidth(cols)
         }
 
@@ -238,7 +242,7 @@ fun MenuGrid(
         } else {
             val tileH = tileW / MENU_TILE_ASPECT
             // Contenu (icône + libellé) à l'échelle de la tuile quand elle est plus petite que la normale.
-            val scale = (tileH / (MENU_TILE_MIN / MENU_TILE_ASPECT)).coerceIn(0.5f, 1f)
+            val scale = (tileH / (MENU_TILE_MIN / MENU_TILE_ASPECT)).coerceIn(0.5f, 1.8f)
             Column(
                 verticalArrangement = Arrangement.spacedBy(gap),
                 horizontalAlignment = if (centerLastRow) Alignment.CenterHorizontally else Alignment.Start
@@ -341,18 +345,20 @@ fun MenuCard(
         // étiquette du nom, à cheval sur le bas de la découpe ; elle rétrécit plutôt que de couper un mot en deux
         val label = stringResource(entry.labelRes)
         var labelSp by remember(label, labelSize) { mutableStateOf(labelSize.value * 0.92f) }
+        var lines by remember(label, labelSize) { mutableStateOf(1) }     // une ligne si possible : deux cachent le dessin
         Text(
             text = label,
             fontSize = labelSp.sp,
             onTextLayout = { l ->
                 val broken = (0 until l.lineCount - 1).any { i -> val e = l.getLineEnd(i); e in 1 until label.length && label[e - 1].isLetterOrDigit() && label[e].isLetterOrDigit() }
-                if ((broken || l.hasVisualOverflow) && labelSp > 7f) labelSp *= 0.93f
+                if (lines == 1 && l.hasVisualOverflow && labelSp < labelSize.value * 0.76f) { lines = 2; labelSp = labelSize.value * 0.92f }
+                else if ((broken || l.hasVisualOverflow) && labelSp > 7f) labelSp *= 0.95f
             },
             lineHeight = labelSize * 1.12f,
             fontWeight = FontWeight.Bold,
             color = Color.White,
             textAlign = TextAlign.Center,
-            maxLines = 2,
+            maxLines = lines, softWrap = lines > 1,
             modifier = Modifier
                 .align(Alignment.BottomCenter)
                 .padding(horizontal = 4.dp)

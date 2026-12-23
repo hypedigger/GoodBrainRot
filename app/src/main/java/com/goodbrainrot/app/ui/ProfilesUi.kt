@@ -1,5 +1,9 @@
 package com.goodbrainrot.app.ui
 
+import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
@@ -98,15 +102,14 @@ fun ProfileDialog(onDismiss: () -> Unit) {
     // id du profil dont la suppression attend une confirmation ("" = aucune)
     var pendingDelete by remember { mutableStateOf("") }
 
-    Dialog(onDismissRequest = onDismiss) {
-        Card(modifier = Modifier.fillMaxWidth()) {
-            // défilement : avec beaucoup de profils (ou le clavier ouvert) la carte dépasse l'écran
-            Column(modifier = Modifier.verticalScroll(rememberScrollState()).padding(20.dp)) {
-                Text(
-                    stringResource(R.string.profile_who_plays),
-                    fontSize = 20.sp, fontWeight = FontWeight.Bold, color = InkColor
-                )
-                Box(modifier = Modifier.size(12.dp))
+    // (la fenêtre du dialogue commence après les barres du téléphone, mais se croit aussi grande que l'écran : on lui retire leur taille)
+    val bars = WindowInsets.safeDrawing.asPaddingValues(); val dir = androidx.compose.ui.platform.LocalLayoutDirection.current
+    val overX = bars.calculateLeftPadding(dir) + bars.calculateRightPadding(dir); val overY = bars.calculateTopPadding() + bars.calculateBottomPadding()
+    Dialog(onDismissRequest = onDismiss, properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false)) {
+        androidx.compose.foundation.layout.BoxWithConstraints(Modifier.padding(end = overX, bottom = overY).padding(horizontal = 16.dp, vertical = 8.dp), contentAlignment = Alignment.Center) {
+        // téléphone couché, tablette : les enfants à gauche, l'âge et l'ajout à droite
+        val two = maxWidth >= 560.dp && !babyMode
+        val list: @Composable () -> Unit = {
                 children.forEach { child ->
                     val sel = child.id == Profiles.currentId.value
                     Row(
@@ -152,19 +155,15 @@ fun ProfileDialog(onDismiss: () -> Unit) {
                         }
                     }
                 }
-
-                if (babyMode) {
-                    Text(
-                        stringResource(R.string.profile_locked_baby_mode),
-                        fontSize = 13.sp, color = InkColor.copy(alpha = 0.7f),
-                        modifier = Modifier.padding(top = 12.dp)
-                    )
-                } else {
+        }
+        val age: @Composable () -> Unit = {
                     val current = children.firstOrNull { it.id == Profiles.currentId.value }
                     if (current != null && current.age == AgeBand.UNSET && !current.ageAsked) {
                         AgeCard(current, offer = true, onEdit = { ageOf = current.id }, modifier = Modifier.padding(top = 12.dp))
                     }
-                    Box(modifier = Modifier.size(16.dp))
+        }
+        val add: @Composable () -> Unit = {
+            Column {
                     Text(stringResource(R.string.profile_add), fontWeight = FontWeight.Bold, color = InkColor)
                     OutlinedTextField(
                         value = newName,
@@ -205,7 +204,7 @@ fun ProfileDialog(onDismiss: () -> Unit) {
                         if (newName.isBlank() || newAge == AgeBand.UNSET) missing = true
                         else if (!Settings.babyMode.value) { Profiles.add(newName.trim(), newAvatar, age = newAge); onDismiss() }
                     }
-                    val addLook = Modifier.clip(RoundedCornerShape(16.dp)).background(Color(0xFF9BD3A0))
+                    val addLook = Modifier.clip(RoundedCornerShape(16.dp)).background(GoGreen)
                     val addPad = Modifier.padding(horizontal = 24.dp, vertical = 12.dp)
                     val addContent: @Composable () -> Unit = {
                         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -224,8 +223,25 @@ fun ProfileDialog(onDismiss: () -> Unit) {
                         requireHold = true, hint = stringResource(R.string.age_hold_hint), onActivate = create, modifier = addLook.then(addPad)
                     ) { addContent() }
                     else Box(modifier = addLook.clickable { create() }.then(addPad)) { addContent() }
-                }
             }
+        }
+        Card(modifier = Modifier.widthIn(max = if (two) 760.dp else 420.dp).fillMaxWidth()) {
+            Text(
+                stringResource(R.string.profile_who_plays), fontSize = 20.sp, fontWeight = FontWeight.Bold, color = InkColor,
+                modifier = Modifier.padding(start = 20.dp, top = 16.dp, bottom = 10.dp)
+            )
+            // (chaque colonne défile : avec beaucoup de profils, ou le clavier ouvert, la carte dépasse l'écran)
+            if (two) Row(Modifier.padding(start = 20.dp, end = 20.dp), horizontalArrangement = Arrangement.spacedBy(20.dp)) {
+                Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(bottom = 18.dp)) { list(); age() }
+                Column(Modifier.weight(1.1f).verticalScroll(rememberScrollState()).padding(bottom = 18.dp)) { add() }
+            } else Column(Modifier.verticalScroll(rememberScrollState()).padding(start = 20.dp, end = 20.dp, bottom = 20.dp)) {
+                list()
+                if (babyMode) Text(
+                    stringResource(R.string.profile_locked_baby_mode), fontSize = 13.sp, color = InkColor.copy(alpha = 0.8f),
+                    modifier = Modifier.padding(top = 12.dp)
+                ) else { age(); Box(modifier = Modifier.size(16.dp)); add() }
+            }
+        }
         }
     }
 

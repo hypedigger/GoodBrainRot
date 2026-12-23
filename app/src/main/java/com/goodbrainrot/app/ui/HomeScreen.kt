@@ -146,6 +146,7 @@ fun HomeScreen(onOpenActivity: (String) -> Unit, onOpenOptions: () -> Unit) {
 
     // Décor du matin au crayon + ballons qui montent (on peut les éclater) : voir MenuBackdrop.
     MenuBackdrop(MenuTheme.HOME) { BoxWithConstraints(Modifier.fillMaxSize()) {
+        val large = maxWidth >= 600.dp      // tablette : les tuiles au milieu de l'écran
         if (maxWidth > maxHeight && maxHeight < 500.dp) {
             // Téléphone tenu en paysage : tout l'en-tête sur UNE ligne (réglages, titre, profil, mode bébé, parents),
             // pour laisser la hauteur aux six tuiles (empilé comme en portrait, il n'en restait que des bandes).
@@ -201,7 +202,7 @@ fun HomeScreen(onOpenActivity: (String) -> Unit, onOpenOptions: () -> Unit) {
                 modifier = Modifier
                     .fillMaxWidth()
                     .weight(1f),
-                centerVertically = false,
+                centerVertically = large,
                 onOpen = onOpenActivity
             )
 

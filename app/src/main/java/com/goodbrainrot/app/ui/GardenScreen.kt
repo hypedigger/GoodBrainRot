@@ -264,7 +264,8 @@ fun GardenScreen(onBack: () -> Unit, workshopTool: Int = -1) {
         } finally { Sfx.stopStream(motor); Sfx.stopStream(fading) }
     }
 
-    Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color(0xFFCDEBC7), Color(0xFF8CC7A1))))) {
+    Box(Modifier.fillMaxSize()) {
+        Box(Modifier.bleed().fillMaxSize().background(Brush.verticalGradient(listOf(Color(0xFFCDEBC7), Color(0xFF8CC7A1)))))
         when (phase) {
             GPhase.MENU -> GardenMenu(onBack = onBack, onWorkshop = { Sfx.play("gz_tick"); phase = GPhase.WORKSHOP },
                 onPlay = { m, easy -> Sfx.play("gz_tick"); mode = m; sliceEasy = easy; phase = GPhase.PLAY; runToken++ })
@@ -274,7 +275,7 @@ fun GardenScreen(onBack: () -> Unit, workshopTool: Int = -1) {
                 val g = game
                 if (g != null && glView != null) {
                     // (clé : « Rejouer » crée une nouvelle vue 3D, la précédente doit quitter l'écran)
-                    androidx.compose.runtime.key(glView) { AndroidView(factory = { glView.also { it.onResume() } }, modifier = Modifier.fillMaxSize()) }
+                    androidx.compose.runtime.key(glView) { AndroidView(factory = { glView.also { it.onResume() } }, modifier = Modifier.bleed().fillMaxSize()) }
                     if (phase == GPhase.PLAY) {
                         SwipeLayer(g, glView, tick)
                         // le Rush et la Tranche ont leur interface à eux : HUD dessiné (GardenRushUi.kt, GardenSliceUi.kt)
@@ -301,7 +302,7 @@ fun GardenScreen(onBack: () -> Unit, workshopTool: Int = -1) {
 private fun FloatingTexts(g: GardenGame, frame: Int) {
     @Suppress("UNUSED_EXPRESSION") frame
     val density = LocalDensity.current
-    Box(Modifier.fillMaxSize()) {
+    Box(Modifier.bleed().fillMaxSize()) {
         for (t in g.textSnap) {
             if (t.sx < -500f) continue
             val a = (t.life / 0.5f).coerceIn(0f, 1f)
@@ -317,7 +318,7 @@ private fun FloatingTexts(g: GardenGame, frame: Int) {
 private fun SwipeLayer(g: GardenGame, glView: GardenGlView, tick: Int) {
     val pts = remember { ArrayList<Offset>() }
     var ver by remember { mutableIntStateOf(0) }
-    Box(Modifier.fillMaxSize().pointerInput(g) {
+    Box(Modifier.bleed().fillMaxSize().pointerInput(g) {
         // doigt simplement posé (sans glisser) : sert à l'arrosoir de la Topiaire
         detectTapGestures(onPress = { g.holding = true; try { tryAwaitRelease() } finally { g.holding = false } })
     }.pointerInput(g) {

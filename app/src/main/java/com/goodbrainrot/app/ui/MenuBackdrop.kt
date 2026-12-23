@@ -12,6 +12,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.fillMaxSize
@@ -111,8 +112,9 @@ fun MenuBackdrop(theme: MenuTheme, modifier: Modifier = Modifier, content: @Comp
     }
     BoxWithConstraints(
         modifier = modifier
+            .bleed()          // le décor va jusqu'aux bords du téléphone
             .fillMaxSize()
-            .clipToBounds()   // (un ballon qui sort par le haut ne doit pas passer sur la barre d'état)
+            .clipToBounds()
             // (les tuiles et les boutons consomment leur appui : seuls les touchers « dans le décor » arrivent ici)
             .pointerInput(field) { detectTapGestures(onTap = { field.tap(it.x, it.y) }) }
     ) {
@@ -135,8 +137,9 @@ fun MenuBackdrop(theme: MenuTheme, modifier: Modifier = Modifier, content: @Comp
             field.layout(size.width, size.height, dp)
             field.draw(this)
         }
-        content()
+        Box(Modifier.fillMaxSize().unbleed(), content = content)
     }
+    DarkEdges(theme == MenuTheme.GAMES)
 }
 
 /** Pastille de verre dépoli (même famille que le bouton retour) : garde les textes lisibles sur un décor. */

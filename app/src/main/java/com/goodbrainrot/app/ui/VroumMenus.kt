@@ -1,5 +1,6 @@
 package com.goodbrainrot.app.ui
 
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.animation.Crossfade
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.LinearEasing
@@ -117,7 +118,7 @@ internal fun MenuBackdrop(art: ImageBitmap?, glow: Color) {
     // (l'illustration suivante se décode encore : on garde celle d'avant, pas de trou)
     val shown = remember { mutableStateOf(art) }
     if (art != null && shown.value !== art) shown.value = art
-    Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color(0xFF1A1247), Color(0xFF2E1A66))))) {
+    Box(Modifier.bleed().fillMaxSize().background(Brush.verticalGradient(listOf(Color(0xFF1A1247), Color(0xFF2E1A66))))) {
         Crossfade(targetState = shown.value, animationSpec = tween(400), label = "bg") { a ->
             if (a != null) Image(BitmapPainter(a), null, Modifier.fillMaxSize().blur(22.dp), contentScale = ContentScale.Crop, alpha = 0.6f)
         }
@@ -613,7 +614,7 @@ private val GRAY = ColorFilter.colorMatrix(ColorMatrix().apply { setToSaturation
 private fun CineScrim(glow: Color) {
     val g by androidx.compose.animation.animateColorAsState(glow, tween(450), label = "glow")
     val tS = rememberInfiniteTransition(label = "scrim").animateFloat(0f, 1f, infiniteRepeatable(tween(9000, easing = LinearEasing)), label = "t")
-    Canvas(Modifier.fillMaxSize()) {
+    Canvas(Modifier.bleed().fillMaxSize().clipToBounds()) {
         val w = size.width; val h = size.height; val t = tS.value
         drawRect(Brush.verticalGradient(0f to Color(0xF0120C2E), 0.18f to Color(0xB8120C2E), 0.55f to Color(0x8C120C2E), 1f to Color(0xF20A0620)))
         drawRect(Brush.radialGradient(listOf(g.copy(alpha = 0.30f), Color.Transparent), center = Offset(w * 0.5f, h * 0.45f), radius = maxOf(w, h) * 0.65f))

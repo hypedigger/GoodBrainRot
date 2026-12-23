@@ -177,7 +177,7 @@ internal fun GardenMenu(onBack: () -> Unit, onWorkshop: () -> Unit, onPlay: (GMo
     Box(Modifier.fillMaxSize()) {
         AndroidView(factory = { preview.view.also { it.onResume() } }, modifier = Modifier.fillMaxSize().onGloballyPositioned { glOrigin = it.positionInRoot() })
         // tout le menu dans un calque à part : les cartes y EFFACENT le sable à l'endroit de leur fenêtre (la 3D apparaît dessous)
-        BoxWithConstraints(Modifier.fillMaxSize().graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }.sandBackdrop(clock, ink)) {
+        BoxWithConstraints(Modifier.bleed().fillMaxSize().graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }.sandBackdrop(clock, ink)) {
             val land = maxWidth > maxHeight
             val header: @Composable (Modifier) -> Unit = { mod ->
                 Row(mod.graphicsLayer {
@@ -204,14 +204,14 @@ internal fun GardenMenu(onBack: () -> Unit, onWorkshop: () -> Unit, onPlay: (GMo
                 }
             }
             if (land) {
-                Column(Modifier.fillMaxSize()) {
+                Column(Modifier.fillMaxSize().unbleed()) {
                     header(Modifier.fillMaxWidth().height(58.dp))
                     Row(Modifier.fillMaxWidth().weight(1f).padding(start = 12.dp, end = 12.dp, bottom = 10.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                         card(0, Modifier.weight(1f).fillMaxHeight()); card(1, Modifier.weight(1f).fillMaxHeight()); card(2, Modifier.weight(1.14f).fillMaxHeight())
                     }
                 }
             } else {
-                Column(Modifier.fillMaxSize()) {
+                Column(Modifier.fillMaxSize().unbleed()) {
                     header(Modifier.fillMaxWidth().height(60.dp))
                     Box(Modifier.fillMaxWidth().height(50.dp).graphicsLayer {
                         val e = easeOutBack((clock.t.floatValue - 0.05f) / 0.5f)
@@ -425,8 +425,9 @@ private fun ModeCard(
                         Text(duration, color = Color.White, fontFamily = GM_FONT, fontWeight = FontWeight.Bold, fontSize = 13.sp, maxLines = 1)
                     }
                 }
-                Text(desc, color = Color.White.copy(alpha = 0.94f), fontFamily = GM_FONT, fontWeight = FontWeight.Medium, fontSize = if (land) 12.5.sp else 13.5.sp,
-                    lineHeight = if (land) 15.5.sp else 17.sp, maxLines = 3, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 2.dp, end = 4.dp),
+                var dk by remember(desc, land) { mutableFloatStateOf(1f) }      // (rétrécit au lieu d'être coupée)
+                Text(desc, color = Color.White.copy(alpha = 0.94f), fontFamily = GM_FONT, fontWeight = FontWeight.Medium, fontSize = (if (land) 12.5.sp else 13.5.sp) * dk,
+                    lineHeight = (if (land) 15.5.sp else 17.sp) * dk, maxLines = 3, overflow = TextOverflow.Ellipsis, onTextLayout = { if ((it.hasVisualOverflow || !land && it.lineCount > 2) && dk > 0.62f) dk *= 0.94f }, modifier = Modifier.padding(top = 2.dp, end = if (!land && onClassic == null) 62.dp else 4.dp),   // (portrait : le bouton Jouer est à droite)
                     style = TextStyle(shadow = Shadow(Color(0x99000000), Offset(0f, 1.5f * dens), 3f * dens)))
             }
             // en bas : gros bouton Jouer à droite, ou les deux façons de jouer la Tranche
@@ -493,7 +494,9 @@ private fun ChoiceButton(i: Int, k: Int, clock: GmClock, ink: GmInk, label: Stri
     val bot = if (k == 0) Color(0xFF2E9E4A) else Color(0xFFD9432D)
     val dark = if (k == 0) Color(0xFF1E6B33) else Color(0xFF8E2617)
     val fill = remember(k) { Brush.verticalGradient(listOf(top, bot)) }
-    Row(modifier.height(if (land) 42.dp else 44.dp)
+    BoxWithConstraints(modifier) {
+    val roomy = maxWidth >= 104.dp          // (bouton étroit : le mot en entier plutôt que le dessin)
+    Row(Modifier.fillMaxWidth().height(if (land) 42.dp else 44.dp)
         .semantics { role = Role.Button }
         .graphicsLayer {
             val t = clock.t.floatValue
@@ -514,12 +517,13 @@ private fun ChoiceButton(i: Int, k: Int, clock: GmClock, ink: GmInk, label: Stri
                 onTap = { onClick() })
         }
         .padding(start = 8.dp, end = 10.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center) {
-        Box(Modifier.size(26.dp).drawBehind {
+        if (roomy) Box(Modifier.size(26.dp).drawBehind {
             val c = size.width / 2f
             if (k == 0) smiley(ink, c, c, size.width * 0.46f) else heart3(ink, c, c + 1f * density, size.width * 0.95f)
         })
-        Spacer(Modifier.width(6.dp))
+        if (roomy) Spacer(Modifier.width(6.dp))
         OutlinedSmall(label, if (land) 15.sp else 16.sp, fit)
+    }
     }
 }
 

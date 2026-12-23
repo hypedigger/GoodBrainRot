@@ -236,7 +236,7 @@ internal class VroumRenderer(private val ctx: Context, private val game: VroumGa
         // astre : soleil dégradé (rayé synthwave) ou lune/disque pâle
         val sunX = -cv * 0.25f; val sunR = th.sunR; val sunY = hz + sunR * (if (th.stripes) 0.30f else 1.1f)
         begin()
-        val n = 40
+        val n = 128        // (assez de côtés pour un disque bien rond, même en grand)
         for (i in 0 until n) {
             val a0 = i * 2f * Math.PI.toFloat() / n; val a1 = (i + 1) * 2f * Math.PI.toFloat() / n
             val y0 = sunY + sin(a0) * sunR; val y1 = sunY + sin(a1) * sunR

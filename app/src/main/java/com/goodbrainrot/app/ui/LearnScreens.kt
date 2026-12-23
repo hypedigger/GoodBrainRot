@@ -1,5 +1,6 @@
 package com.goodbrainrot.app.ui
 
+import androidx.compose.ui.platform.LocalConfiguration
 import android.content.Context
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.Animatable
@@ -173,7 +174,7 @@ fun LearnListScreen(inst: LearnInstrument, onOpenLesson: (String) -> Unit, onBac
                 }
             }
             LazyVerticalGrid(
-                columns = GridCells.Adaptive(minSize = 320.dp),
+                columns = GridCells.Adaptive(minSize = if (LocalConfiguration.current.orientation == android.content.res.Configuration.ORIENTATION_LANDSCAPE) 252.dp else 320.dp),
                 modifier = Modifier.fillMaxSize().padding(top = 10.dp),
                 contentPadding = PaddingValues(bottom = 20.dp, top = 4.dp),
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
@@ -254,8 +255,10 @@ private fun SongRow(
             }
             Column(modifier = Modifier.weight(1f).padding(horizontal = 10.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
+                    var k by remember(song.id) { mutableStateOf(1f) }        // (un long titre rétrécit au lieu d'être coupé)
                     Text(
-                        text = stringResource(song.titleRes), fontSize = 17.sp, lineHeight = 19.sp,
+                        text = stringResource(song.titleRes), fontSize = 17.sp * k, lineHeight = 19.sp * k,
+                        onTextLayout = { if (it.hasVisualOverflow && k > 0.65f) k *= 0.93f },
                         fontWeight = FontWeight.Bold, color = InkColor, maxLines = 2,
                         modifier = Modifier.weight(1f, fill = false)
                     )

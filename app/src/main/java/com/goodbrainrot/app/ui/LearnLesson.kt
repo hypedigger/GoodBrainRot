@@ -299,8 +299,10 @@ fun LearnLessonScreen(inst: LearnInstrument, song: LearnSong, onBack: () -> Unit
     }
 
     val landscape = LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE
-    Box(modifier = Modifier.fillMaxSize().clipToBounds()) {
-        if (inst == LearnInstrument.XYLOPHONE) XyloBackdrop(xfx, real, Modifier.fillMaxSize())
+    DarkEdges(inst == LearnInstrument.XYLOPHONE)
+    Box(modifier = Modifier.fillMaxSize()) {
+        if (inst == LearnInstrument.XYLOPHONE) XyloBackdrop(xfx, real, Modifier.bleed().fillMaxSize().clipToBounds())
+        else PaperScenery(MenuTheme.MUSIC) {}
         Column(modifier = Modifier.fillMaxSize()) {
             val status: @Composable (Modifier) -> Unit = { m ->
                 LessonStatus(phase, song, stepLen, played, previewNote, m, phraseCoins = Rewards.phrase(age), onGroup = { previewGroup(it) }, onReplayAll = { replay() })

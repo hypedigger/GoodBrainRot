@@ -1,5 +1,6 @@
 package com.goodbrainrot.app.ui.boat
 
+import com.goodbrainrot.app.ui.bleed
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -218,8 +219,11 @@ private fun BoatGame(world: BoatWorld, onBack: () -> Unit) {
     }
     androidx.activity.compose.BackHandler(enabled = panel) { panel = false }
 
-    BoxWithConstraints(modifier = Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color(0xFF8ED6F5), Color(0xFF1B8FB0))))) {
+    Box(Modifier.bleed().fillMaxSize().background(Brush.verticalGradient(listOf(Color(0xFF8ED6F5), Color(0xFF1B8FB0)))))
+    BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
         val landscape = maxWidth > maxHeight
+        // tablette : la croix, le bouton Glisser et la carte grandissent avec l'écran, à portée des pouces
+        val big = (minOf(maxWidth, maxHeight) / 420.dp).coerceIn(1f, 1.7f)
         val panelW = if (maxWidth < 620.dp) maxWidth * 0.5f else 300.dp
         // (portrait : le panneau laisse au moins [FREE_MIN_PORTRAIT] au jeu, pour l'affichage du haut, le bateau et la jauge)
         val panelH = minOf(maxHeight * 0.5f, maxHeight - FREE_MIN_PORTRAIT).coerceAtLeast(maxHeight * 0.38f)
@@ -237,7 +241,7 @@ private fun BoatGame(world: BoatWorld, onBack: () -> Unit) {
         // le bateau reste au milieu de la zone libre quand le panneau est ouvert. En portrait, il remonte assez pour
         // que la jauge de turbo, posée au bas de la zone libre, passe sous sa coque au lieu de la couvrir
         // (sans panneau, la caméra de poursuite garde le bas du bateau vers [BOAT_BOTTOM] de la hauteur de l'écran).
-        val gaugeTop = gaugePad + GAUGE_H + 10.dp
+        val gaugeTop = (gaugePad + GAUGE_H + 10.dp) * big
         SideEffect {
             renderer.shiftX = -(freeEnd / maxWidth)
             renderer.shiftY = if (freeBottom > 0.dp) maxOf(
@@ -247,14 +251,14 @@ private fun BoatGame(world: BoatWorld, onBack: () -> Unit) {
         }
 
         Box(
-            modifier = Modifier.fillMaxSize().pointerInput(freeW, freeH, panelX, panelY, scheme) {
+            modifier = Modifier.fillMaxSize().pointerInput(freeW, freeH, panelX, panelY, scheme, big) {
                 // Manette : chaque doigt reçoit un rôle à l'appui (croix, Glisser, rien) et le garde jusqu'au
                 // lever — on peut tenir Glisser d'un pouce et diriger de l'autre, et faire rouler le pouce d'une flèche
                 // à l'autre sans le lever (le côté suit le doigt, avec un peu d'hystérésis au milieu).
                 // Autres schémas : moitié gauche / moitié droite de la zone libre, le dernier doigt posé commande ;
                 // double tape = un nouvel appui sur un côté moins de [BoatTuning.dtapWin] après le dernier lever de
                 // doigt de ce même côté — ce doigt-là demande la glissade.
-                val g = ControlGeom(this, freeW, freeH)
+                val g = ControlGeom(androidx.compose.ui.unit.Density(this.density * big, fontScale), freeW, freeH)
                 awaitPointerEventScope {
                     val ids = LongArray(10); val roles = IntArray(10); val sides = IntArray(10); val drifts = BooleanArray(10); var n = 0
                     val lastUp = LongArray(2) { Long.MIN_VALUE / 2 }      // [0] gauche, [1] droite (ms, horloge des évènements)
@@ -317,10 +321,11 @@ private fun BoatGame(world: BoatWorld, onBack: () -> Unit) {
                 }
             }
         ) {
-            AndroidView(factory = { glView.also { it.onResume() } }, modifier = Modifier.fillMaxSize())
+            AndroidView(factory = { glView.also { it.onResume() } }, modifier = Modifier.bleed().fillMaxSize())
 
             // --- zone de jeu libre : jauge, commandes, repères du début, temps du tour bouclé
-            Box(modifier = Modifier.fillMaxSize().padding(end = freeEnd, bottom = freeBottom)) {
+            androidx.compose.runtime.CompositionLocalProvider(LocalDensity provides androidx.compose.ui.unit.Density(density.density * big, density.fontScale)) {
+            Box(modifier = Modifier.fillMaxSize().padding(end = freeEnd / big, bottom = freeBottom / big)) {
                 if (hint && !pad) SideHints(pulse)
                 ChargeGauge(charge, boost, Modifier.align(Alignment.BottomCenter).padding(bottom = gaugePad))
                 if (minimap) MiniMap(world, pulse, Modifier.align(Alignment.TopEnd).padding(top = 64.dp, end = 10.dp).size(if (landscape) 100.dp else MINIMAP_PORTRAIT))
@@ -346,6 +351,7 @@ private fun BoatGame(world: BoatWorld, onBack: () -> Unit) {
                         Modifier.align(Alignment.BottomStart).padding(start = BTN_START - LABEL_EXTRA, bottom = DRIFT_BOTTOM - LABEL_H)
                     )
                 }
+            }
             }
 
             BackButton(onBack = onBack, modifier = Modifier.align(Alignment.TopStart))

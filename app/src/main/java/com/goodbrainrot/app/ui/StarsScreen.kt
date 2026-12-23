@@ -1,5 +1,8 @@
 package com.goodbrainrot.app.ui
 
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.spring
@@ -96,7 +99,7 @@ private val SWEEP_NOTES = doubleArrayOf(1046.5, 1174.7, 1318.5, 1568.0, 1760.0, 
 // ---------------------------------------------------------------------------
 
 /** Où l'observatoire est posé (px), et l'angle de sa lunette. */
-internal class StarScene(val w: Float, val h: Float) {
+internal class StarScene(val w: Float, val h: Float, right: Float = 0f) {
     val land = w > h
     val obsW = if (land) min(w * 0.165f, h * 0.36f) else min(w * 0.28f, h * 0.17f)
     val obsCx: Float
@@ -106,7 +109,7 @@ internal class StarScene(val w: Float, val h: Float) {
         // le décor est cadré « Crop » (voir [StarsBackdrop]) : on retrouve la crête de la colline à l'écran
         val iw = if (land) 2304f else 1024f; val ih = if (land) 1024f else 2304f
         val s = max(w / iw, h / ih)
-        obsCx = w * (if (land) 0.905f else 0.80f)
+        obsCx = w * (if (land) 0.905f else 0.80f) - right * 0.8f
         val ix = (obsCx - (w - iw * s) / 2f) / (iw * s)
         // hauteur de la crête (fraction de l'image) autour de l'observatoire
         val crest = if (land) 0.812f + (ix - 0.85f) * 0.18f else 0.703f - (ix - 0.77f) * 0.10f
@@ -267,14 +270,18 @@ fun StarsScreen(onBack: () -> Unit) {
     val art = remember(density) { StarArt(density) }
     LaunchedEffect(art) { withContext(Dispatchers.Default) { art.bake(crayonKit(context, density)) } }
 
-    // (clipToBounds : les étoiles qui entrent par le haut ne passent pas sur la barre d'état)
-    BoxWithConstraints(Modifier.fillMaxSize().background(Color(0xFF2C3FB4)).clipToBounds()) {
+    DarkEdges()
+    // le ciel et les étoiles vont jusqu'aux bords du téléphone ; les boutons restent à l'écart des barres
+    val safe = WindowInsets.safeDrawing
+    val dens = LocalDensity.current; val dir = LocalLayoutDirection.current
+    BoxWithConstraints(Modifier.bleed().fillMaxSize().background(Color(0xFF2C3FB4)).clipToBounds()) {
         val w = constraints.maxWidth.toFloat(); val h = constraints.maxHeight.toFloat()
-        val scene = remember(w, h) { StarScene(w, h) }
-        val menu = rememberStarsMenuArt(w, h, scene)
+        val right = safe.getRight(dens, dir).toFloat()
+        val scene = remember(w, h, right) { StarScene(w, h, right) }
+        val menu = rememberStarsMenuArt(w - safe.getLeft(dens, dir) - right, h - safe.getTop(dens) - safe.getBottom(dens), scene)
         StarsBackdrop(scene, menu.obsBase, menu.obsScope, controller.phase == ArcadePhase.GAME_OVER)
         when (controller.phase) {
-            ArcadePhase.LEVEL_SELECT -> StarsMenu(controller, art, menu, scene, onBack)
+            ArcadePhase.LEVEL_SELECT -> Box(Modifier.fillMaxSize().unbleed()) { StarsMenu(controller, art, menu, scene, onBack) }
             ArcadePhase.NAME_ENTRY -> controller.phase = ArcadePhase.GAME_OVER   // (plus de saisie de nom)
             ArcadePhase.PLAYING, ArcadePhase.GAME_OVER -> StarsPlay(controller, art, scene, onBack)
         }
@@ -390,13 +397,13 @@ private fun StarsPlay(controller: ArcadeController, art: StarArt, scene: StarSce
         ArcadeTimer(controller)
         if (controller.scored) {
             LastSecondsGlow(controller)
-            StarsHud(controller, art)
+            Box(Modifier.fillMaxSize().unbleed()) { StarsHud(controller, art) }
         }
         // en pleine partie, « retour » ramène au choix du niveau (pas à l'île des jeux)
         val toLevels: () -> Unit = { controller.phase = ArcadePhase.LEVEL_SELECT }
         androidx.activity.compose.BackHandler(onBack = toLevels)
-        BackButton(onBack = toLevels)
-    } else {
+        Box(Modifier.fillMaxSize().unbleed()) { BackButton(onBack = toLevels) }
+    } else Box(Modifier.fillMaxSize().unbleed()) {
         // les étoiles attrapées retombent et se versent dans la grande étoile du score
         StarsGameOver(controller, art.minis, onReplay = { controller.phase = ArcadePhase.LEVEL_SELECT }, onBack = onBack)
     }

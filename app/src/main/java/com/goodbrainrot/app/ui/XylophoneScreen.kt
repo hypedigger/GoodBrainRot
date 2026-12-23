@@ -108,9 +108,9 @@ fun XylophoneScreen(onBack: () -> Unit) {
         }
     }
 
-    // (clipToBounds : anneaux et étincelles ne débordent pas sur les barres du système)
-    Box(modifier = Modifier.fillMaxSize().clipToBounds()) {
-        XyloBackdrop(fx, real, Modifier.fillMaxSize())
+    DarkEdges()
+    Box(modifier = Modifier.fillMaxSize()) {
+        XyloBackdrop(fx, real, Modifier.bleed().fillMaxSize().clipToBounds())
         Column(modifier = Modifier.fillMaxSize()) {
             Row(
                 modifier = Modifier.fillMaxWidth().padding(end = 6.dp),

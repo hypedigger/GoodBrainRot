@@ -18,6 +18,7 @@ Instruments, picture quizzes, mini-games and drawing, wrapped in a colorful hub 
 - 👨‍👩‍👧 **Parent corner** (behind a 3-second gate): screen-time view, per-category mastery, "classic → exotic" spaced introduction of new items.
 - 👶 **Baby mode** pins the screen so random taps can't leave the app.
 - Multiple child profiles, all local.
+- Made for phones and tablets, upright or lying down, with scenery that reaches the screen edges.
 
 ## Building
 

@@ -143,7 +143,7 @@ fun AppNavHost() {
     NavHost(navController = navController, startDestination = Routes.SPLASH) {
         composable(Routes.SPLASH) {
             SplashScreen(onDone = {
-                navController.navigate(Routes.WARNING) {
+                navController.navigate(if (com.goodbrainrot.app.Settings.healthNoticeDue()) Routes.WARNING else Routes.HOME) {
                     popUpTo(Routes.SPLASH) { inclusive = true }
                     launchSingleTop = true
                 }
@@ -153,6 +153,7 @@ fun AppNavHost() {
             // l'île aux jeux en 3D se prépare en arrière-plan pendant qu'on lit : elle s'ouvre sans attente
             androidx.compose.runtime.LaunchedEffect(Unit) { com.goodbrainrot.app.ui.island.IslandModel.prewarm() }
             WarningScreen(onContinue = {
+                com.goodbrainrot.app.Settings.healthNoticeSeen()
                 // launchSingleTop : un double tap sur le bouton n'empile pas deux fois l'accueil
                 navController.navigate(Routes.HOME) {
                     popUpTo(Routes.WARNING) { inclusive = true }

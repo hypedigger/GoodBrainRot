@@ -73,6 +73,10 @@ class MainActivity : AppCompatActivity() {
         Sfx.init(this)
         // Toute l'interface suit l'horloge d'image de FramePacer : 60 images/s au plus, 30 quand rien ne se passe.
         FramePacer.attach(this)
+        // barres du système transparentes : le décor de chaque écran passe dessous (voir Edges.kt)
+        @Suppress("DEPRECATION")
+        window.run { statusBarColor = 0; navigationBarColor = 0 }
+        if (android.os.Build.VERSION.SDK_INT >= 29) window.isNavigationBarContrastEnforced = false
         setContent(parent = window.decorView.createLifecycleAwareWindowRecomposer(FramePacer.ComposeClock, lifecycle)) {
             GoodBrainRotTheme {
                 // safeDrawingPadding : le contenu ne chevauche jamais les barres

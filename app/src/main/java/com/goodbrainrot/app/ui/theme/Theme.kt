@@ -36,7 +36,7 @@ val InkColor = Color(0xFF5D4E6D)
 val BackgroundColor = Color(0xFFF8F4FB)
 
 private val PastelColorScheme = lightColorScheme(
-    primary = Color(0xFFE8A0C0),
+    primary = Color(0xFFB93A73),
     onPrimary = Color.White,
     secondary = Color(0xFFB3D9FF),
     background = BackgroundColor,
