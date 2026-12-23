@@ -71,7 +71,7 @@ internal class AdventureScene(private val spots: List<Spot>) : ToyScene("Adventu
     private var at = 0f; private var cam = 0f; private var hopH = 0f
 
     private lateinit var isles: List<SMesh>; private lateinit var decor: List<List<SMesh>>; private lateinit var seaM: SMesh
-    private lateinit var plankM: SMesh; private lateinit var buoyM: SMesh; private lateinit var boxM: SMesh; private lateinit var lidM: SMesh; private lateinit var ringM: SMesh; private lateinit var flagM: SMesh; private lateinit var cloudM: SMesh
+    private lateinit var plankM: SMesh; private lateinit var buoyM: SMesh; private lateinit var boxM: SMesh; private lateinit var lidM: SMesh; private lateinit var ringM: SMesh; private lateinit var flagM: SMesh; private lateinit var cloudM: SMesh; private lateinit var boatM: SMesh; private lateinit var sailM: SMesh
     private lateinit var hero: ToyAnimal; private lateinit var friends: List<ToyAnimal>
     private val pose = Pose(); private val pals = List(World.entries.size) { Pose() }
 
@@ -90,7 +90,7 @@ internal class AdventureScene(private val spots: List<Spot>) : ToyScene("Adventu
             ToyAnimal(AnimalLook(0xF7F3EE, 0xFFFFFF, Ears.ROUND, Mark.PATCHES, shirt = 0x57B894)), ToyAnimal(AnimalLook(0x9FB4C9, 0xFFFFFF, Ears.SMALL, shirt = 0xF05D5E))
         )
         isles = World.entries.map { w -> take { isle(w) } }
-        decor = World.entries.map { w -> List(5) { k -> take { props(w, k) } } + take { landmark(w) } }
+        decor = World.entries.map { w -> List(5) { k -> take { props(w, k) } } + take { trim(w, 7, true); landmark(w) } }
         seaM = take { val n = 48; val s = 26f; b.mat(0f) { for (i in 0..n) for (j in 0..n) b.vtx((j * 2f / n - 1f) * s, 0f, (i * 2f / n - 1f) * s, 0f, 1f, 0f, 0f, 0f) }; for (i in 0 until n) for (j in 0 until n) { val a = i * (n + 1) + j; b.tri(a, a + 1, a + n + 2); b.tri(a, a + n + 2, a + n + 1) } }
         plankM = take { b.mat(0.5f) { b.paint(wood); b.brick(0f, 0f, 0f, 0.30f, 0.028f, 0.078f, 0.018f) } }
         buoyM = take { b.mat(0.9f) { b.paint(floatArrayOf(1f, 1f, 1f)); b.pebble(0f, 0.02f, 0f, 0.10f, 0.085f, 0.10f, 14, 20); b.paint(rgb(0xFF6B6B)); b.drum(0f, 0.005f, 0f, 0.104f, 0.035f, 0.012f, 24) } }
@@ -98,6 +98,10 @@ internal class AdventureScene(private val spots: List<Spot>) : ToyScene("Adventu
         lidM = take { b.mat(0.8f) { b.paint(rgb(0xFF8FA8)); b.brick(0f, 0.05f, 0f, 0.335f, 0.055f, 0.335f, 0.03f); b.paint(rgb(0xFFE27A)); b.brick(0f, 0.052f, 0f, 0.067f, 0.058f, 0.34f, 0.012f); b.brick(0f, 0.052f, 0f, 0.34f, 0.058f, 0.067f, 0.012f)
             for (s in intArrayOf(-1, 1)) { b.push(); b.translate(s * 0.10f, 0.17f, 0f); b.rotate(s * 32f, 0f, 0f, 1f); b.pebble(0f, 0f, 0f, 0.115f, 0.062f, 0.06f, 12, 18); b.pop() }; b.pebble(0f, 0.135f, 0f, 0.045f, 0.045f, 0.05f, 10, 14) } }
         ringM = take { b.mat(0.6f, 0.9f) { b.paint(rgb(0xFFE27A)); b.turned(floatArrayOf(0f, 0.012f, 0.02f, 0.012f, 0f), floatArrayOf(0.50f, 0.49f, 0.455f, 0.42f, 0.41f), 56, 12) } }
+        boatM = take { b.mat(0.9f) { b.paint(rgb(0xF2504B)); b.pebble(0f, 0.05f, 0f, 0.30f, 0.12f, 0.15f, 14, 24, 2.4f); b.paint(cream); b.brick(0f, 0.135f, 0f, 0.20f, 0.02f, 0.09f, 0.015f); b.paint(rgb(0xC98B52)); b.tube(0f, 0.13f, 0f, 0f, 0.72f, 0f, 0.016f, 0.012f, 8) } }
+        sailM = take { b.mat(0.4f) { val n = 10; for (s in intArrayOf(-1, 1)) { b.paint(if (s < 0) floatArrayOf(1f, 1f, 1f) else rgb(0xFFD25E)); val o = IntArray(1); val base = (if (s < 0) 0 else (n + 1) * 2); o[0] = base
+            for (i in 0..n) { val v = i.toFloat() / n; val y = 0.20f + 0.48f * v; val x = (if (s < 0) 0.27f else 0.19f) * (1f - v); b.vtx(s * 0.02f, y, 0f, 0f, 0f, 1f, 0f, 0f); b.vtx(s * (0.02f + x), y, 0.07f * sin(v * 2.6f + 0.3f), 0f, 0f, 1f, 0f, 0f) }
+            for (i in 0 until n) { val a = base + i * 2; b.tri(a, a + 1, a + 3); b.tri(a, a + 3, a + 2) } } } }
         flagM = take { val n = 14; b.mat(0.35f) { b.paint(floatArrayOf(1f, 1f, 1f)); for (i in 0..n) { val x = 0.42f * i / n; b.ca = i.toFloat() / n; val h = 0.13f * (1f - 0.35f * i / n); b.vtx(x, h, 0f, 0f, 0f, 1f, 0f, 0f); b.vtx(x, -h, 0f, 0f, 0f, 1f, 0f, 0f) } }; for (i in 0 until n) { val a = i * 2; b.tri(a, a + 1, a + 3); b.tri(a, a + 3, a + 2) } }
         cloudM = take { b.mat(0.12f) { b.paint(floatArrayOf(1f, 1f, 1f)); for ((x, y, r) in listOf(Triple(-0.52f, 0f, 0.30f), Triple(-0.15f, 0.13f, 0.42f), Triple(0.30f, 0.07f, 0.36f), Triple(0.64f, -0.02f, 0.24f))) b.pebble(x, y, 0f, r, r * 0.80f, r * 0.8f, 16, 22) } }
     }
@@ -127,8 +131,23 @@ internal class AdventureScene(private val spots: List<Spot>) : ToyScene("Adventu
     private fun tower(r: Float, h: Float, roof: Long) { b.mat(0.4f) { b.paint(rgb(0xF7EBDD)); b.drum(0f, 0f, 0f, r, h, 0.02f, 28); b.paint(rgb(0xE7D3C2)); b.drum(0f, h - 0.02f, 0f, r * 1.14f, 0.07f, 0.02f, 28); b.paint(rgb(0x6A5A8C)); b.pebble(0f, h * 0.62f, r * 0.97f, r * 0.26f, r * 0.40f, 0.02f, 8, 14) }
         b.mat(0.65f) { b.push(); b.translate(0f, h + 0.05f, 0f); b.turned(floatArrayOf(0f, 0.02f, r * 1.1f, r * 2.1f), floatArrayOf(r * 1.22f, r * 1.24f, r * 0.56f, 0f), 28, 18) { _, v -> b.paint(rgb(roof), 0.85f + 0.2f * v) }; b.paint(gold); b.pebble(0f, r * 2.12f, 0f, 0.028f, 0.028f, 0.028f, 6, 10); b.pop() } }
 
+    /** Le bord vivant de chaque île : touffes d'herbe, buissons, galets, un jouet oublié. Rien devant ni au milieu. */
+    private fun trim(w: World, k: Int, front: Boolean) {
+        val g = top(w); val r = java.util.Random(31L * w.ordinal + k); fun f(a: Float, z: Float) = a + (z - a) * r.nextFloat()
+        val dry = w == World.BEACH || w == World.VOLCANO
+        for (q in 0 until 26) { val a = q * 0.2417f + f(-0.08f, 0.08f); val d = f(0.74f, 0.93f); val h = f(0.05f, 0.10f)
+            at(cos(a) * d, sin(a) * d, f(0f, 360f)) { b.mat(0.2f) { b.paint(if (dry) rgb(0x8DBB55) else g, f(0.78f, 1.12f)); for (s in -1..1) b.tube(s * 0.014f, -0.01f, 0f, s * 0.040f, h * (1f - 0.25f * abs(s)), 0.01f * s, 0.011f, 0.002f, 5) } } }
+        for (q in 0 until 4) { val a = 3.5f + q * 0.82f + f(-0.2f, 0.2f); val d = f(0.70f, 0.80f); val s = f(0.09f, 0.15f); val c = if (dry) rgb(0x9CC25E) else rgb(longArrayOf(0x4FAF57, 0x72C24E, 0x3E9E68)[q % 3])
+            at(cos(a) * d, sin(a) * d) { b.mat(0.3f) { b.pebble(0f, s * 0.55f, 0f, s, s * 0.85f, s, 12, 16, 2.1f) { _, y, _ -> b.paint(c, 0.74f + 0.32f * (y * 0.5f + 0.5f)) }; b.pebble(s * 0.8f, s * 0.35f, s * 0.2f, s * 0.6f, s * 0.55f, s * 0.6f, 10, 14) { _, y, _ -> b.paint(c, 0.80f + 0.30f * (y * 0.5f + 0.5f)) } } } }
+        for (q in 0 until 5) { val a = f(0f, 6.28f); at(cos(a) * 0.90f, sin(a) * 0.90f) { rock(f(0.03f, 0.06f), 0xC9C3B8) } }
+        val toys = longArrayOf(0xF2504B, 0x4C8FE8, 0xFFC23D, 0x9B6BE0, 0x35B58A)
+        for (q in 0 until 3) { val a = if (front) f(2.4f, 3.0f) + q * 0.16f else (if (q == 1) f(0.15f, 0.5f) else f(2.5f, 3.0f) + 0.14f * q); val s = f(0.055f, 0.085f)
+            at(cos(a) * 0.72f, sin(a) * 0.72f) { b.mat(1f) { b.paint(rgb(toys[(k + q + w.ordinal) % 5])); b.pebble(0f, s, 0f, s, s, s, 12, 16) } } }
+    }
+
     /** Petit décor d'une étape : tout au bord, le milieu reste libre pour le lapin et la pastille. */
     private fun props(w: World, k: Int) {
+        trim(w, k, false)
         b.push(); b.rotate(k * 37f, 0f, 1f, 0f)
         when (w) {
             World.MEADOW -> { at(-0.52f, -0.50f, 20f * k, 0.95f) { roundTree(if (k % 2 == 0) leaf else rgb(0x8BCB4C)) }; if (k != 1) at(0.62f, -0.36f, 50f, 0.68f) { roundTree(rgb(0xF29AB2)) }
@@ -192,7 +211,7 @@ internal class AdventureScene(private val spots: List<Spot>) : ToyScene("Adventu
         labels.fill(0f)
         for (i in lo..hi) spot(i)
         for (i in lo..min(hi, spots.size - 2)) bridge(i)
-        bunny(dt); clouds(c); step(dt)
+        bunny(dt); boats(c); clouds(c); step(dt)
     }
 
     private fun laid(k: Float): Int = if (k <= 0f) 0 else (0 until PLANKS).count { k * 1.35f - (it + 0.5f) / PLANKS > 0.17f }
@@ -213,8 +232,8 @@ internal class AdventureScene(private val spots: List<Spot>) : ToyScene("Adventu
     }
     private fun lighting() {
         val l = light
-        l.set(l.keyDir, -0.50f, 0.80f, 0.34f); l.set(l.keyCol, 2.15f, 1.98f, 1.66f); l.set(l.sky, 0.46f, 0.60f, 0.80f); l.set(l.ground, 0.26f, 0.32f, 0.32f); l.set(l.rim, 0.20f, 0.24f, 0.30f)
-        l.set(l.fog, 0.42f, 0.74f, 0.88f); l.fogK = 0.030f; l.fogStart = 13f; l.expo = 0.62f
+        l.set(l.keyDir, -0.50f, 0.80f, 0.34f); l.set(l.keyCol, 2.05f, 1.84f, 1.50f); l.set(l.sky, 0.38f, 0.48f, 0.64f); l.set(l.ground, 0.26f, 0.32f, 0.32f); l.set(l.rim, 0.20f, 0.24f, 0.30f)
+        l.set(l.fog, 0.36f, 0.66f, 0.82f); l.fogK = 0.022f; l.fogStart = 14f; l.expo = 0.62f
         l.grade[0] = 0.8f; l.grade[1] = 0.20f; l.grade[2] = 1.16f; l.grade[3] = 0f; l.set(l.fade, 0.36f, 0.76f, 0.84f); l.balls.fill(0f)
         shadowBox(eye[0], 0f, eye[2] - 8f, 6.6f)
     }
@@ -225,7 +244,7 @@ internal class AdventureScene(private val spots: List<Spot>) : ToyScene("Adventu
         for (i in max(0, (c - REACH - 1f).toInt())..min(spots.size - 1, (c + REACH + 1f).toInt())) { if (n >= 24) break; isle[n * 4] = px[i]; isle[n * 4 + 1] = pz[i]; isle[n * 4 + 2] = 1.22f; isle[n * 4 + 3] = 1f; n++ }
     }
     override fun water(p: ToyProg) {
-        GLES20.glUniform4fv(p.u("uIsle"), 24, isle, 0); GLES20.glUniform3f(p.u("uDeep"), 0.10f, 0.62f, 0.76f); GLES20.glUniform3f(p.u("uShallow"), 0.52f, 0.92f, 0.90f)
+        GLES20.glUniform4fv(p.u("uIsle"), 24, isle, 0); GLES20.glUniform3f(p.u("uDeep"), 0.13f, 0.52f, 0.72f); GLES20.glUniform3f(p.u("uShallow"), 0.44f, 0.84f, 0.88f)
     }
 
     private fun spot(i: Int) {
@@ -235,7 +254,7 @@ internal class AdventureScene(private val spots: List<Spot>) : ToyScene("Adventu
         if (s.step < 0) gift(i, s.leg) else if (i == goal) { // l'étape en cours : un anneau de lumière respire autour du lapin
             System.arraycopy(m, 0, t, 0, 16); Matrix.translateM(t, 0, 0f, H + 0.01f, 0.18f); val k = 1f + 0.06f * sin(clock * 3.4f); Matrix.scaleM(t, 0, k, 1f, k); put(ringM, t, 0f, false).glow = 0.5f + 0.5f * sin(clock * 3.4f) }
         if (s.world == World.CASTLE || s.step < 0) { val hh = if (s.step < 0) floatArrayOf(1.95f, 1.62f, 1.45f, 0f, 1.62f)[w] else 0f; if (hh > 0f) flag(px[i] + (if (s.world == World.BEACH) -0.05f else 0f), H + hh, pz[i] - 0.44f, w) }
-        if (project(vp, px[i], H + (if (s.step < 0) 1.15f else 1.32f), pz[i], o)) {
+        if (project(vp, px[i], H + (if (s.step < 0) 0.95f else 0.10f), pz[i] + (if (s.step < 0) GZ else 0.30f), o)) {
             val sc = labelScale(px[i], pz[i]); labels[i * 3] = o[0]; labels[i * 3 + 1] = o[1]; labels[i * 3 + 2] = if (o[0] in -0.15f..1.15f && o[1] in -0.15f..1.15f) sc else 0f
         }
     }
@@ -291,9 +310,17 @@ internal class AdventureScene(private val spots: List<Spot>) : ToyScene("Adventu
         p.solve(hero); hands(p, if (go) 0.45f else 0f, 0f); p.draw(this, hero, light.balls, 0)
     }
 
+    /** Petits voiliers de bois : ils croisent au large du chemin, sans jamais passer sous un pont. */
+    private fun boats(c: Float) {
+        for (k in max(0, (c - REACH).toInt())..min(spots.size - 1, (c + REACH).toInt())) { if (k % 2 == 1) continue
+            val sd = if (sin(k * 1.18f + 0.4f) > 0f) -1f else 1f; val q = clock * 0.22f + k * 2.1f; val x = px[k] + (if (wide) 0.9f * cos(q) else sd * (2.25f + 0.25f * cos(q))); val z = pz[k] + (if (wide) sd * (2.0f + 0.2f * sin(q)) else 0.7f * sin(q))
+            val dir = if (wide) atan2(-0.2f * sd * cos(q), -0.9f * sin(q)) else atan2(-0.7f * cos(q), -0.25f * sd * sin(q))
+            Matrix.setIdentityM(m, 0); Matrix.translateM(m, 0, x, 0.02f + 0.02f * sin(clock * 1.9f + k), z); Matrix.rotateM(m, 0, dir * 57.29578f, 0f, 1f, 0f); Matrix.rotateM(m, 0, 5f * sin(clock * 1.5f + k), 1f, 0f, 0f); Matrix.scaleM(m, 0, 0.95f, 0.95f, 0.95f)
+            put(boatM, m, 0.4f); put(sailM, m, 0.5f).twoSided = true }
+    }
     private fun clouds(c: Float) {
         for (k in 0 until 4) { val f = c + (k - 1.5f) * 1.9f + 0.3f * sin(clock * 0.05f + k); along(f.coerceIn(0f, spots.size - 1f), o); val sd = if (k % 2 == 0) -1f else 1f
-            Matrix.setIdentityM(m, 0); if (wide) Matrix.translateM(m, 0, o[0], 1.2f, sd * 3.1f) else Matrix.translateM(m, 0, sd * 3.0f + 0.3f * sin(clock * 0.1f + k), 1.2f, o[2]); Matrix.scaleM(m, 0, 0.85f, 0.7f, 0.85f); put(cloudM, m, 0.9f, true, false) }
+            Matrix.setIdentityM(m, 0); if (wide) Matrix.translateM(m, 0, o[0], 1.2f, sd * 3.1f) else Matrix.translateM(m, 0, sd * 3.0f + 0.3f * sin(clock * 0.1f + k), 1.2f, o[2]); Matrix.scaleM(m, 0, 0.85f, 0.7f, 0.85f); put(cloudM, m, 0.9f, false, false) }
     }
 
     private fun burst(w: Int) {

@@ -17,14 +17,10 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.WindowInsetsSides
-import androidx.compose.foundation.layout.only
-import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -82,6 +78,7 @@ import com.goodbrainrot.app.ui.pianoWhiteRange
 import com.goodbrainrot.app.ui.quizPaper
 import com.goodbrainrot.app.ui.rainbowNoteColor
 import com.goodbrainrot.app.ui.shopGoals
+import com.goodbrainrot.app.ui.unbleed
 import com.goodbrainrot.app.ui.toy.ToyView
 import com.goodbrainrot.app.ui.whiteIndex
 import com.goodbrainrot.app.ui.whiteIndexToMidi
@@ -182,12 +179,11 @@ fun ConcertScreen(inst: LearnInstrument, song: LearnSong, onBack: () -> Unit, on
         }
     }
     // les touches restent à l'écart des boutons du téléphone : un doigt trop bas ne doit pas quitter le concert
-    val clear = WindowInsets.safeDrawing.only(WindowInsetsSides.Bottom + WindowInsetsSides.Horizontal)
     val hands: @Composable (Modifier) -> Unit = { m ->
         Box(m.background(Brush.verticalGradient(listOf(Color(0xFF3A2358), Color(0xFF1F1438))))) {
             // le bord de scène : un liseré doré
             Box(Modifier.fillMaxWidth().height(4.dp).background(Brush.verticalGradient(listOf(Color(0xFFFFD978), Color(0xFFC98A2B)))))
-            Box(Modifier.fillMaxSize().windowInsetsPadding(clear)) { if (act == Act.END) ConcertEnd(song, inst, earned, onAgain = { audio?.stop(); audio = null; run++ }, onOther = onOtherSong, onOpenReward = onOpenReward)
+            Box(Modifier.unbleed(top = false).fillMaxSize()) { if (act == Act.END) ConcertEnd(song, inst, earned, onAgain = { audio?.stop(); audio = null; run++ }, onOther = onOtherSong, onOpenReward = onOpenReward)
             else {
                 val h = if (hint && act == Act.PLAY) score.notes.getOrElse(at) { -1 } else -1
                 val dim by androidx.compose.animation.core.animateFloatAsState(if (act == Act.PLAY) 1f else 0.45f, tween(350), label = "dim")
@@ -205,12 +201,17 @@ fun ConcertScreen(inst: LearnInstrument, song: LearnSong, onBack: () -> Unit, on
         }
         Row(Modifier.fillMaxWidth().padding(end = 12.dp), verticalAlignment = Alignment.CenterVertically) {
             BackButton(onBack = { audio?.stop(); onBack() })
-            Row(
+            val done = if (act == Act.BOW || act == Act.END) score.notes.size else at
+            // couché, le titre se serre dans le coin pour ne cacher aucun musicien
+            if (landscape) Column(Modifier.widthIn(max = 170.dp).heightIn(min = 40.dp).menuGlass(14.dp).padding(horizontal = 10.dp, vertical = 3.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                QuizText(stringResource(song.titleRes), maxSp = 14f, minSp = 9f); Progress(score, done)
+            }
+            else Row(
                 Modifier.weight(1f, fill = false).widthIn(max = 460.dp).height(40.dp).menuGlass(14.dp).padding(horizontal = 14.dp),
                 verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)
             ) {
                 QuizText(stringResource(song.titleRes), maxSp = 17f, modifier = Modifier.weight(1f, fill = false))
-                Progress(score, if (act == Act.BOW || act == Act.END) score.notes.size else at)
+                Progress(score, done)
             }
         }
         if (act == Act.PLAY && at == 0) Turn(Modifier.align(if (landscape) Alignment.TopEnd else Alignment.TopCenter).padding(top = if (landscape) 8.dp else 66.dp, end = if (landscape) 16.dp else 0.dp))

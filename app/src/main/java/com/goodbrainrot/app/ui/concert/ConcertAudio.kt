@@ -78,7 +78,12 @@ class ConcertAudio(val band: ConcertBand, private val rate: Int) {
     companion object {
         private const val BLOCK = 192
         /** Durée gardée de chaque son : au-delà, une corde pincée ne s'entend plus sous la musique. */
-        private const val NOTE_S = 4.5f; private const val DRUM_S = 3f
+        private const val NOTE_S = 3.6f; private const val DRUM_S = 2.2f
+        /** Sons déjà décodés, tant que la mémoire le permet : rejouer ou changer de morceau ne fait plus attendre. */
+        private val kept = java.util.concurrent.ConcurrentHashMap<String, java.lang.ref.SoftReference<Pcm>>()
+
+        /** Prépare la batterie, commune à tous les morceaux, pendant que l'enfant choisit son affiche. */
+        suspend fun warm(ctx: Context) = withContext(Dispatchers.Default) { for (f in ConcertBand.DRUM_FILES.values) runCatching { pcm(ctx, f, DRUM_S) } }
 
         /** Charge les sons du morceau (hors du fil principal, plusieurs à la fois). */
         suspend fun load(ctx: Context, inst: LearnInstrument, song: LearnSong): ConcertAudio = withContext(Dispatchers.Default) {
@@ -96,8 +101,8 @@ class ConcertAudio(val band: ConcertBand, private val rate: Int) {
                 }
                 val notes = score.notes.toSet()
                 // la main de l'enfant : toutes les touches utiles, plus la doublure à l'octave
-                val melody = async { set(if (xylo) "xylophone" else "piano", notes.map { it + if (xylo) 12 else 0 }) }
-                val double = async { set("piano", notes.map { it + if (xylo) 0 else 12 }) }
+                val double = async { set("piano", if (xylo) notes else notes + notes.map { it + 12 }) }
+                val melody = if (xylo) async { set("xylophone", notes.map { it + 12 }) } else double
                 val bass = async { set("bass", part(Part.BASS)) }
                 // (l'attente fait sonner des notes d'accord entre sol2 et sol#4)
                 val guitar = async { set("nylon", part(Part.GUITAR) + (43..68 step 3)) }
@@ -108,6 +113,6 @@ class ConcertAudio(val band: ConcertBand, private val rate: Int) {
                 ConcertAudio(ConcertBand(score, sounds, rate, xylo), rate)
             }
         }
-        private fun pcm(ctx: Context, asset: String, max: Float): Pcm = PcmDecoder.decode(ctx, asset, max).mono().let { Pcm(it.data, it.sr) }
+        private fun pcm(ctx: Context, asset: String, max: Float): Pcm = kept[asset]?.get() ?: PcmDecoder.decode(ctx, asset, max).mono().let { Pcm(it.data, it.sr) }.also { kept[asset] = java.lang.ref.SoftReference(it) }
     }
 }

@@ -321,7 +321,7 @@ internal class ConcertScene(private val whites: IntRange, private val xylophone:
         // le cadre tient toujours les quatre musiciens ; très large, il se resserre en hauteur
         val wide = sstep(1.1f, 2.4f, asp)
         val half = max(1.66f - 0.10f * wide, 2.18f / asp)
-        val sway = sin(clock * 0.23f) * 0.22f; val push = 0.14f * ease(over / 4f)
+        val sway = sin(clock * 0.23f) * 0.22f; val push = (if (viewW > viewH) 0.14f else 0.05f) * ease(over / 4f)
         val ty = 1.14f + 0.20f * (half - 1.6f).coerceIn(0f, 1.6f)
         camera(sway, 2.15f + 0.08f * sin(clock * 0.17f), d - 0.3f, sway * 0.25f, ty, 0f, 2f * atan(half * (1f - push) / d) * 57.29578f, 0.4f, 40f)
         val h = half * (1f - push); val ez = d - 0.3f; val dz = ez - FANZ
@@ -510,11 +510,12 @@ internal class ConcertScene(private val whites: IntRange, private val xylophone:
     }
 
     private fun crowd(over: Float) {
+        val wide = viewW > viewH * 1.6f          // écran couché : la salle s'écarte devant le soliste
         val span = fanSpan + 0.12f; val n = ((span * 2f / 0.60f).toInt() + 1).coerceIn(4, 13)
         val clap = att[Drum.CLAP.ordinal]; val cheer = if (over > 0.8f) 1f else 0f
         for (k in 0 until n) {
             val p = pFans[k]; val an = fans[(k * 5 + 1) % fans.size]; val ph = (k * 0.618f) % 1f
-            bob(p, ph * 0.12f, 0.55f + 0.2f * level); p.x = (k - (n - 1) / 2f) * (2f * span / (n - 1)) + 0.08f * sin(k * 3f); p.z = FANZ - 0.16f * (k % 2); p.y = fanTop - 0.60f + 0.05f * sin(k * 2.3f); p.yaw = 180f - p.x * 6f; p.size = 0.62f; p.legs = false
+            bob(p, ph * 0.12f, 0.55f + 0.2f * level); p.x = ((k - (n - 1) / 2f) * (2f * span / (n - 1)) + 0.08f * sin(k * 3f)).let { x -> if (wide) (if (x < 0f) -1f else 1f) * (0.92f + abs(x) * (span - 0.92f) / span) else x }; p.z = FANZ - 0.16f * (k % 2); p.y = fanTop - (if (wide) 0.68f else 0.60f) + 0.05f * sin(k * 2.3f); p.yaw = 180f - p.x * 6f; p.size = 0.62f; p.legs = false
             p.blink = lid(4 + k); p.hop = cheer * 0.14f * abs(sin(clock * 6f + ph * 6f)) + 0.02f * level * abs(sin(beat * 3.1416f))
             p.solve(an)
             val e = if (cheer > 0f) 0.5f + 0.5f * sin(clock * 17f + ph * 6f) else ease(min(1f, clap * 1.5f)); val hi = if (cheer > 0f || level > 0.9f) 1f else 0f; handsUp += (hi - handsUp) * 0.004f
