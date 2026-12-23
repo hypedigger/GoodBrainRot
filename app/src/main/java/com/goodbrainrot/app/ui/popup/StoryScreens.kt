@@ -193,7 +193,7 @@ private fun androidx.compose.ui.graphics.drawscope.DrawScope.pencil() { val w = 
             val wide = maxWidth > maxHeight; val dot = if (minOf(maxWidth, maxHeight) > 560.dp) 58.dp else if (maxHeight < 360.dp) 40.dp else 48.dp
             fun pick(n: Hero) { h = n; Haptics.tap(ctx); StorySounds.play(Snd.POP, 1f, 1f) }
             Column((if (wide) Modifier.align(Alignment.CenterEnd).width(minOf(maxWidth * 0.5f, dot * 6 + 70.dp)).heightIn(max = maxHeight).padding(10.dp) else Modifier.align(Alignment.BottomCenter).widthIn(max = 560.dp).fillMaxWidth().padding(10.dp))
-                .onGloballyPositioned { val p = it.positionInRoot(); if (wide) { book.freeRight = p.x; book.freeTop = 0f } else { book.freeBottom = p.y; book.freeTop = 0f } }.quizPaper(31, 24.dp).verticalScroll(rememberScrollState()).padding(horizontal = 12.dp, vertical = 10.dp),
+                .onGloballyPositioned { val p = it.positionInRoot(); book.freeTop = 0f; book.freeRight = if (wide) p.x else 0f; book.freeBottom = if (wide) 0f else p.y }.quizPaper(31, 24.dp).verticalScroll(rememberScrollState()).padding(horizontal = 12.dp, vertical = 10.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                 val skin = stringResource(R.string.story_skin); val hair = stringResource(R.string.story_hair); val color = stringResource(R.string.story_hair_color); val wear = stringResource(R.string.story_wear); val gl = stringResource(R.string.story_glasses)
                 Picks(6, h.skin, dot, skin, { pick(h.with(skin = it)) }) { i -> swatch(Hero.SKINS[i]) }

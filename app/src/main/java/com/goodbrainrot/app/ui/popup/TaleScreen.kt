@@ -91,7 +91,7 @@ internal fun taleShot(p: TalePlace) = PopSnap.Shot(0.27f, 0.36f, turn = -10f, lo
     TalePlace.FOREST -> { hill(-0.42f, 0.42f, 0.10f, -0.06f, 0x5F9F84, 3); fir(-0.22f, -0.02f, 0.44f, 0x3F8A78); tree(0.14f, 0f, 0.52f, 0x5DAE6B); mushroom(-0.06f, 0.10f, 0.13f, 0xE2607A) }
     TalePlace.SHORE -> { wave(-0.40f, 0.40f, 0.16f, -0.06f, 0x3C7FB8, 2.2f, 0.3f); at(0f, 0.04f, 0f) { boat(0.52f, 0xE2473F, 0xFFF3DC) }; wave(-0.40f, 0.40f, 0.13f, 0.10f, 0x5AB0DC, 2.5f) }
     TalePlace.MOUNTAIN -> { mountain(-0.14f, 0.52f, 0.50f, -0.08f, 0x7F93D0); mountain(0.18f, 0.44f, 0.36f, -0.02f, 0x93A6DE); fir(-0.24f, 0.08f, 0.24f, 0x3F8A88, true) }
-    TalePlace.CLOUDS -> { moonCut(0.16f, 0.42f, -0.06f, 0.13f); starCut(-0.24f, 0.46f, -0.06f, 0.04f); starCut(-0.08f, 0.56f, -0.06f, 0.025f); cloudCut(-0.04f, 0.18f, 0f, 0.68f, 0.32f, 0xDADCFF, 4); cloudCut(0.08f, 0.08f, 0.06f, 0.52f, 0.20f, 0xFFFFFF, 7) }
+    TalePlace.CLOUDS -> { moonCut(0.16f, 0.42f, -0.06f, 0.13f); starCut(-0.24f, 0.46f, -0.06f, 0.04f); starCut(-0.08f, 0.56f, -0.06f, 0.025f); cloudCut(-0.03f, 0.16f, 0f, 0.54f, 0.26f, 0xC3C8FA, 4); cloudCut(0.07f, 0.08f, 0.06f, 0.42f, 0.17f, 0xFFFFFF, 7) }
 } } }
 
 // ------------------------------------------------------------------------------------------ choisir
@@ -180,7 +180,7 @@ private const val PAGES = 7
                 val lines = if (page in 1..PAGES) tale[page - 1] else listOf(title)
                 Row(Modifier.align(Alignment.BottomCenter).widthIn(max = if (wide) 940.dp else 720.dp).fillMaxWidth().padding(horizontal = 12.dp, vertical = 10.dp).onGloballyPositioned { book.freeBottom = it.positionInRoot().y }.graphicsLayer { alpha = seen }, verticalAlignment = Alignment.CenterVertically) {
                     StoryNarrator.view?.invoke(if (big) 110.dp else 80.dp, asleep > 0f)
-                    WordCard(lines, teller.line, teller.word, Modifier.weight(1f).height(if (wide) (if (big) 130.dp else (this@BoxWithConstraints.maxHeight * 0.26f).coerceIn(80.dp, 112.dp)) else (this@BoxWithConstraints.maxHeight * 0.25f).coerceIn(140.dp, 250.dp)), maxSp = if (big) 34f else if (wide) 22f else 25f, night = 0.35f + 0.65f * night)
+                    WordCard(lines, teller.line, teller.word, Modifier.weight(1f).height(if (wide) (if (big) 130.dp else (this@BoxWithConstraints.maxHeight * 0.26f).coerceIn(80.dp, 112.dp)) else (this@BoxWithConstraints.maxHeight * 0.25f).coerceIn(140.dp, 250.dp)), maxSp = if (big) 34f else if (wide) 22f else 25f, night = 0.01f + 0.99f * night)
                 }
             }
         }

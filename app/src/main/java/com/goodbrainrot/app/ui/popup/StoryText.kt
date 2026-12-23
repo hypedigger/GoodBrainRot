@@ -73,9 +73,9 @@ internal object EveningTale {
     }
 
     /** Vitesse, volume et silence après la phrase, selon l'avancée dans l'histoire (0 au début, 1 à la fin). */
-    fun rate(f: Float) = lerp(0.94f, 0.72f, f)
+    fun rate(f: Float) = lerp(1.02f, 0.84f, f)
     fun volume(f: Float) = lerp(1f, 0.5f, f)
-    fun rest(f: Float) = lerp(1.1f, 3.4f, f)
+    fun rest(f: Float) = lerp(1.0f, 2.7f, f)
     /** Lumière qui baisse. */
     fun dusk(f: Float) = smooth(0.1f, 1f, f)
 }
