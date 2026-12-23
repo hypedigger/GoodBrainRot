@@ -37,6 +37,15 @@ class RewardsTest {
         for (b in bands) assertTrue("$b", usualRound(b) > 1.4 * race)
     }
 
+    /** La boule rapporte autant qu'une course de Vroum, et ne se bourre pas : ni en ramassant sans fin, ni en comptant sans fin. */
+    @Test
+    fun a_ball_pays_like_a_race() {
+        val race = vroumRaceCoins(80, place = 1, endless = false, dist = 0)
+        assertTrue("${Rewards.ball(260, 4)} $race", Rewards.ball(260, 4) in race * 3 / 4..race * 5 / 4)
+        assertTrue(Rewards.ball(0, 0) > 0)
+        for (b in bands) assertTrue("$b", Rewards.ball(9999, 99) < usualRound(b))
+    }
+
     @Test
     fun trying_always_pays_and_first_try_pays_more() {
         for (b in bands) {
