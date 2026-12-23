@@ -578,6 +578,13 @@
     <string name="place_lagoon">Laguna</string>
     <string name="place_port">Puerto</string>
     <string name="place_lighthouse">Faro</string>
+    <string name="island_title_2">La isla de las sorpresas</string>
+    <string name="place_snow">Monte de nieve</string>
+    <string name="place_star_tower">Torre de estrellas</string>
+    <string name="place_arena">Arena</string>
+    <string name="place_toy_town">Pueblo</string>
+    <string name="place_meadow">Pradera</string>
+    <string name="place_floating">Isla flotante</string>
     <!-- Jardinier Zen : Atelier (descriptions des outils, caractéristiques) -->
     <string name="gz_ws_d0">Diminuto, pero lo hace lo mejor que puede.</string>
     <string name="gz_ws_d1">Prestadas de la cocina… ¡chis!</string>
