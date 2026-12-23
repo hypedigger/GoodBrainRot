@@ -57,6 +57,41 @@ class LetterWordsTest {
         }
     }
 
+    /** Toutes les lettres ne donnent pas la vie, mais presque ; la liste de celles qui restent est voulue. */
+    @Test
+    fun almost_every_letter_comes_alive_in_every_language() {
+        val none = mapOf("en" to "QV", "fr" to "WX", "it" to "", "es" to "QUWX", "ru" to "ЙШЭЮ")
+        for (l in langs) {
+            val missing = Alphabets.forLanguage(l).filter { letter -> Alive.of(l, letter) { name(it, l) }.isEmpty() }
+            assertEquals(l, none[l], missing.joinToString(""))
+            for (letter in Alphabets.forLanguage(l)) for (b in Alive.of(l, letter) { name(it, l) }) assertTrue("$l $letter ${b.key}", LetterWords.indexIn(name(b.key, l), letter) >= 0)
+        }
+        assertEquals(listOf("snake"), Alive.of("fr", "S") { name(it, "fr") }.map { it.key })
+        assertEquals(listOf("snake"), Alive.of("ru", "З") { name(it, "ru") }.map { it.key })
+        for (b in Alive.ALL) if (b.art.isNotEmpty()) assertTrue(b.art, File(main, "res/drawable-nodpi/${b.art}.webp").exists())
+    }
+
+    @Test
+    fun the_outline_goes_once_around_the_shape() {
+        // un disque et une petite tache à ignorer
+        val (x, y) = Contours.trace(120) { a, b -> (a - 60) * (a - 60) + (b - 60) * (b - 60) < 40 * 40 || a in 2..6 && b in 2..6 }!!
+        assertEquals(Contours.POINTS, x.size)
+        for (i in x.indices) assertEquals(40f / 120f, kotlin.math.hypot(x[i], y[i]), 0.03f)
+        var turn = 0.0
+        for (i in x.indices) { val j = (i + 1) % x.size; turn += kotlin.math.atan2((x[i] * y[j] - y[i] * x[j]).toDouble(), (x[i] * x[j] + y[i] * y[j]).toDouble()) }
+        assertEquals(2 * Math.PI, kotlin.math.abs(turn), 0.2)
+    }
+
+    @Test
+    fun the_snake_starts_on_the_letter_and_leaves_by_the_right() {
+        val s = Glyphs.of("S")!!.strokes[0]
+        val c = Crawl(s.x, s.y, 330f)
+        for (i in 0 until c.size step 10) { assertEquals(s.x[i], c.at(i, 0f).x, 0.6f); assertEquals(s.y[i], c.at(i, 0f).y, 0.6f) }
+        for (i in 0 until c.size) assertTrue(c.at(i, c.total).x > s.x.max() + 20f)
+        // le corps ne s'étire pas en route
+        for (k in 0..20) for (i in 1 until c.size) assertTrue((c.at(i, c.total * k / 20f) - c.at(i - 1, c.total * k / 20f)).getDistance() < 3.2f)
+    }
+
     @Test
     fun words_to_spell_use_known_letters_and_get_longer() {
         for (l in langs) {

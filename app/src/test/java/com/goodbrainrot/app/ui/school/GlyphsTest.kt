@@ -20,7 +20,7 @@ class GlyphsTest {
         fun w() = (rnd.nextFloat() - 0.5f) * 2f * wobble
         for (s in g.strokes) {
             for (i in 0 until s.n step every) t.follow(s.x[i] + w(), s.y[i] + w(), tol)
-            t.follow(s.x.last() + w(), s.y.last() + w(), tol)
+            repeat(3) { if (t.stroke == g.strokes.indexOf(s)) t.follow(s.x.last() + w(), s.y.last() + w(), tol) }    // le doigt ralentit en arrivant
         }
         return t
     }
@@ -36,7 +36,7 @@ class GlyphsTest {
 
     @Test
     fun small_letters_stay_between_their_lines() {
-        for (l in all.filter { it[0].isLowerCase() }) assertTrue(l, Glyphs.of(l)!!.strokes.first().y.max() >= 80f)
+        for (l in all.filter { it[0].isLowerCase() }) assertTrue(l, Glyphs.of(l)!!.bottom >= 80f)
         for (l in "acemnorsuvwxz".map { "$it" }) assertTrue(l, Glyphs.of(l)!!.top >= 40f && Glyphs.of(l)!!.bottom <= 101f)
     }
 

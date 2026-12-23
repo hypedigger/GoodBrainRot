@@ -92,7 +92,7 @@ internal fun DrawScope.flatGlyph(g: Glyphs.Glyph, area: Rect, done: Boolean, ink
 }
 
 /** Les étincelles : elles naissent sous le doigt, flottent, retombent et s'éteignent. */
-private class Sparks {
+internal class Sparks {
     private val n = 220
     private val x = FloatArray(n); private val y = FloatArray(n); private val vx = FloatArray(n); private val vy = FloatArray(n)
     private val life = FloatArray(n); private val full = FloatArray(n) { 1f }; private val big = FloatArray(n); private val tint = IntArray(n)
@@ -121,19 +121,17 @@ private class Sparks {
     }
 }
 
-/** Durée de la danse. */
-private const val DANCE_S = 1.5f
-
 /**
  * [settle] (0 à 1) : la lettre finie laisse la moitié de la feuille à son image (en bas, ou à droite sur une feuille large).
- * [onDone] : le dernier trait vient d'être fini.
+ * [living] : qui sort de la lettre une fois finie (personne : elle danse, c'est tout). [onDone] : le dernier trait vient d'être fini.
  */
 @OptIn(androidx.compose.ui.ExperimentalComposeUiApi::class)
 @Composable
-internal fun TracePaper(tracer: Tracer, settle: () -> Float, modifier: Modifier, onDone: () -> Unit) {
+internal fun TracePaper(tracer: Tracer, living: Living?, settle: () -> Float, modifier: Modifier, onDone: () -> Unit) {
     val context = LocalContext.current
     val glyph = tracer.glyph
     val tell by rememberUpdatedState(onDone)
+    val guest by rememberUpdatedState(living)
     val sparks = remember(tracer) { Sparks() }
     val clock = remember(tracer) { mutableFloatStateOf(0f) }
     // tout ce qui bouge est lu pendant le dessin, relancé à chaque image par l'horloge
@@ -188,7 +186,7 @@ internal fun TracePaper(tracer: Tracer, settle: () -> Float, modifier: Modifier,
                                         SoundEngine.playXylo(1046.5 * (if (on % 2 == 0) 1.0 else 1.25), 700, 0.6f)
                                         m.endedAt[on] = clock.floatValue
                                         if (tracer.finished) {
-                                            m.danceAt = clock.floatValue
+                                            m.danceAt = clock.floatValue; m.film = guest?.let { Film(it, glyph) }
                                             for (st in glyph.strokes) for (j in 0 until st.n step 5) sparks.add(p.ox + st.x[j] * p.k, p.oy + st.y[j] * p.k, p.k, 2f)
                                             tell()
                                         }
@@ -231,21 +229,23 @@ internal fun TracePaper(tracer: Tracer, settle: () -> Float, modifier: Modifier,
             if (s.dot) dots.add((warp?.invoke(s.x[0], s.y[0]) ?: Offset(s.x[0], s.y[0])).let { Offset(p.ox + it.x * p.k, p.oy + it.y * p.k) })
             else lit.addStroke(s, if (i < tracer.stroke) s.len else tracer.done, p, warp)
         }
-        if (!lit.isEmpty || dots.isNotEmpty()) {
-            // l'arc-en-ciel glisse lentement le long de la lettre
-            val span = 150f * p.k; val slide = (t * 0.22f % 1f) * span
-            val brush = Brush.linearGradient(Rainbow, Offset(p.ox + slide, p.oy + slide), Offset(p.ox + slide + span * 0.7f, p.oy + slide + span * 0.7f), androidx.compose.ui.graphics.TileMode.Repeated)
+        val brush = rainbow(t, p)
+        // la lettre partie en promenade : le film prend sa place, puis elle se rallume
+        val film = m.film
+        val glowing = if (film == null || dance < DANCE_S || q > 0f) 1f else film(film, dance - DANCE_S, p, brush, sparks)
+        if (glowing > 0f && (!lit.isEmpty || dots.isNotEmpty())) {
             val flash = if (dance in 0f..0.5f) 1f - dance * 2f else 0f
             val beat = 1f + 0.06f * sin(t * 5f) + 0.5f * flash
-            fun glow(width: Float, alpha: Float, mode: BlendMode = BlendMode.SrcOver) {
+            fun glow(width: Float, a: Float, mode: BlendMode = BlendMode.SrcOver) {
+                val alpha = a * glowing
                 drawPath(lit, brush, alpha, Stroke(width, cap = StrokeCap.Round, join = StrokeJoin.Round), blendMode = mode)
                 for (d in dots) drawCircle(brush, width * 0.6f, d, alpha, blendMode = mode)
             }
             // un halo doux : des traits de plus en plus fins, presque transparents, qui s'additionnent
             for (j in 0..6) glow(body * (3.0f - 0.29f * j) * beat, 0.035f + 0.012f * j, BlendMode.Plus)
             glow(body, 1f)
-            drawPath(lit, Color.White, 0.72f, Stroke(body * 0.24f, cap = StrokeCap.Round, join = StrokeJoin.Round))
-            for (d in dots) drawCircle(Color.White, body * 0.20f, d, 0.85f)
+            drawPath(lit, Color.White, 0.72f * glowing, Stroke(body * 0.24f, cap = StrokeCap.Round, join = StrokeJoin.Round))
+            for (d in dots) drawCircle(Color.White, body * 0.20f, d, 0.85f * glowing)
             if (flash > 0f) drawPath(lit, Color.White, flash * 0.8f, Stroke(body * 1.1f, cap = StrokeCap.Round, join = StrokeJoin.Round))
         }
 
@@ -286,7 +286,14 @@ internal fun TracePaper(tracer: Tracer, settle: () -> Float, modifier: Modifier,
     }
 }
 
+/** L'arc-en-ciel glisse lentement le long de la lettre. */
+private fun rainbow(t: Float, p: Placing): Brush {
+    val span = 150f * p.k; val slide = (t * 0.22f % 1f) * span
+    return Brush.linearGradient(Rainbow, Offset(p.ox + slide, p.oy + slide), Offset(p.ox + slide + span * 0.7f, p.oy + slide + span * 0.7f), androidx.compose.ui.graphics.TileMode.Repeated)
+}
+
 private class TraceMoves {
+    var film: Film? = null
     var unit = 1f; var hint = 0f; var touched = 0f; var moved = 0f; var note = 0; var danceAt = -1f
     val endedAt = HashMap<Int, Float>()
 }

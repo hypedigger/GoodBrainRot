@@ -209,9 +209,18 @@ private fun Tracing(text: String, onBack: () -> Unit, onNext: () -> Unit, onCase
     val scope = rememberCoroutineScope()
     val glyph = remember { Glyphs.of(text) } ?: run { LaunchedEffect(Unit) { onNext() }; return }
     val digit = text[0].isDigit()
-    val word = remember { if (digit) null else LetterWords.forLetter(context, Tts.currentLocale().language, text.uppercase()).randomOrNull() }
-    val subject = remember { COUNT_SUBJECTS.random() }
+    // qui sortira de la lettre : un être au hasard parmi ceux de cette lettre, prêt avant que le doigt ait fini
+    var living by remember { mutableStateOf<Living?>(null) }
+    val lang = Tts.currentLocale().language
+    var word by remember { mutableStateOf(if (digit) null else LetterWords.forLetter(context, lang, text.uppercase()).randomOrNull()) }
     var turn by remember { mutableIntStateOf(0) }
+    LaunchedEffect(turn) {
+        if (digit) return@LaunchedEffect
+        val all = Alive.of(lang, text.uppercase()) { LetterWords.item(context, it)?.spoken }
+        val next = (all.filter { it.key != living?.being?.key }.ifEmpty { all }).randomOrNull() ?: return@LaunchedEffect
+        LetterWords.item(context, next.key)?.let { w -> Contours.load(context, next, w) }?.let { living = it; word = it.word }
+    }
+    val subject = remember { COUNT_SUBJECTS.random() }
     val tracer = remember(turn) { Tracer(glyph) }
     var finished by remember(turn) { mutableStateOf(false) }
     var shown by remember(turn) { mutableStateOf(false) }       // le mot, ou les objets à compter, sont là
@@ -223,11 +232,12 @@ private fun Tracing(text: String, onBack: () -> Unit, onNext: () -> Unit, onCase
     val party = remember { arrayOfNulls<Job>(1) }
     val beside = word != null || digit && text != "0"
 
+    DisposableEffect(Unit) { onDispose { Alive.hush() } }
     fun sayAll() {
         party[0]?.cancel(); pulse++
         party[0] = scope.launch {
             Tts.speak(text)
-            if (finished && word != null) { awaitVoice(500, 1800); delay(120); Tts.speak(word.spoken) }
+            word?.let { w -> if (finished) { awaitVoice(500, 1800); delay(120); Tts.speak(w.spoken) } }
         }
     }
     LaunchedEffect(turn) { delay(450); if (!finished) { pulse++; Tts.speak(text) } }
@@ -245,13 +255,22 @@ private fun Tracing(text: String, onBack: () -> Unit, onNext: () -> Unit, onCase
         Haptics.success(context); SoundEngine.playMagic()
         party[0]?.cancel()
         party[0] = scope.launch {
-            delay(420); pulse++; Tts.speak(text)
-            delay(1180); awaitVoice(0, 1500)
+            val guest = living
+            delay(300); pulse++; Tts.speak(text)
+            delay((DANCE_S * 1000).toLong() - 300)
+            if (guest != null) {
+                SoundEngine.playSweep(420.0, 1300.0, 700, 0.22f)
+                delay((MORPH_S * 1000).toLong())
+                Tts.speak(guest.word.spoken); awaitVoice((HELLO_S * 1000).toLong(), (HELLO_S * 1000).toLong())
+                Alive.voice(context, guest.being)
+                delay(((guest.being.gait.seconds + BACK_S) * 1000).toLong())
+            } else awaitVoice(400, 1500)
             if (!beside) return@launch
             launch { settle.animateTo(1f, tween(520, easing = FastOutSlowInEasing)) }
             delay(260); shown = true
             delay(380)
-            if (word != null) Tts.speak(word.spoken)
+            val w = word
+            if (w != null) { Alive.hush(); Tts.speak(w.spoken) }
             else for (k in 1..text.toInt()) { counted = k; Tts.speak("$k"); awaitVoice(380, 1200) }
         }
     }
@@ -261,14 +280,15 @@ private fun Tracing(text: String, onBack: () -> Unit, onNext: () -> Unit, onCase
         val unit = (72.dp * (minOf(maxWidth, maxHeight) / 400.dp)).coerceIn(54.dp, 104.dp)
         val sheet: @Composable (Modifier) -> Unit = { m ->
             BoxWithConstraints(m) {
-                TracePaper(tracer, { settle.value }, Modifier.fillMaxSize(), onDone = ::done)
+                TracePaper(tracer, living, { settle.value }, Modifier.fillMaxSize(), onDone = ::done)
                 val wide = maxWidth > maxHeight
                 if (shown) Box(
                     Modifier.align(if (wide) Alignment.CenterEnd else Alignment.BottomCenter).padding(12.dp)
                         .then(if (wide) Modifier.fillMaxHeight().width(maxWidth * 0.50f) else Modifier.fillMaxWidth().height(maxHeight * 0.50f)),
                     contentAlignment = Alignment.Center
                 ) {
-                    if (word != null) WordCard(word, text, Modifier.fillMaxSize()) { sayAll() }
+                    val w = word
+                    if (w != null) WordCard(w, text, Modifier.fillMaxSize()) { sayAll() }
                     else CountStage(subject, text.toInt(), emptyMap(), counted, Modifier.fillMaxSize()) { counted = it + 1; Tts.speak("${it + 1}") }
                 }
                 if (finished) GainPill(gain, sticker, Modifier.align(Alignment.TopStart).padding(12.dp))
@@ -276,7 +296,7 @@ private fun Tracing(text: String, onBack: () -> Unit, onNext: () -> Unit, onCase
         }
         val case: @Composable () -> Unit = { if (onCase != null) CaseChip(text, onCase) }
         val again = stringResource(R.string.trace_again); val next = stringResource(R.string.trace_next)
-        val restart = { party[0]?.cancel(); Tts.stop(); gain = 0; sticker = null; turn++; Unit }
+        val restart = { party[0]?.cancel(); Tts.stop(); Alive.hush(); gain = 0; sticker = null; turn++; Unit }
         if (land) Row(Modifier.fillMaxSize().padding(start = 4.dp, end = 12.dp, top = 6.dp, bottom = 8.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             Column(Modifier.width(unit * 1.9f).fillMaxHeight(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.SpaceBetween) {
                 BackButton(onBack = onBack, modifier = Modifier.align(Alignment.Start))
