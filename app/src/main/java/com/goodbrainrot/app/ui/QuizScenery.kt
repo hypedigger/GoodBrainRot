@@ -134,6 +134,7 @@ private fun PaperScenery(portrait: Int, landscape: Int, deep: Boolean, content: 
             modifier = Modifier.fillMaxSize()
         )
         Box(Modifier.fillMaxSize().background(Brush.verticalGradient(0f to Color(0x4DFFFFFF), 0.7f to Color(0x33FFFFFF), 1f to Color(0x0DFFFFFF))))
+        com.goodbrainrot.app.ui.party.PartyDecor()
         Box(Modifier.fillMaxSize().unbleed(), content = content)
     }
 }

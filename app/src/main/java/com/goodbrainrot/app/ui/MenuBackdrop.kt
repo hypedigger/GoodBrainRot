@@ -136,6 +136,7 @@ fun MenuBackdrop(theme: MenuTheme, modifier: Modifier = Modifier, content: @Comp
             field.tilt(Tilt.x.floatValue, Tilt.y.floatValue)
             field.draw(this)
         }
+        com.goodbrainrot.app.ui.party.PartyDecor()
         Box(Modifier.fillMaxSize().unbleed(), content = content)
     }
     DarkEdges(theme == MenuTheme.GAMES)

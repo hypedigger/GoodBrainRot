@@ -116,6 +116,7 @@ object Routes {
 
     /** Les costumes de la mascotte. */
     const val WARDROBE = "wardrobe"
+    const val PARTY = "party"
 
     const val PARENTS = "parents"
 
@@ -300,6 +301,7 @@ fun AppNavHost() {
             StickerAlbumScreen(page = e.arguments?.getString("page") ?: "", onOpenActivity = openActivity, onBack = back)
         }
         composable(Routes.WARDROBE) { com.goodbrainrot.app.ui.mascot.WardrobeScreen(onOpenActivity = openActivity, onBack = back) }
+        composable(Routes.PARTY) { com.goodbrainrot.app.ui.party.PartyScreen(onBack = back) }
         composable(Routes.DRAWING) { DrawingScreen(onBack = back) }
         composable(Routes.SCRIBBLE) { ScribbleScreen(onBack = back) }
         composable(Routes.PARENTS) { ParentScreen(onBack = back, onOpenActivity = openActivity) }
