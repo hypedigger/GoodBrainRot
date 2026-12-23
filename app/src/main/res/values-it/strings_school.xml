@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- « Les lettres » : tracer, premier son, premiers mots (ui/school). Affichés, jamais dits. -->
-    <string name="hub_letters">Le lettere</string>
+    <string name="hub_letters">Leggo e scrivo</string>
     <string name="activity_trace">Traccia!</string>
     <string name="activity_first_sound">Primo suono</string>
     <string name="activity_words">Prime parole</string>

@@ -46,7 +46,10 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.graphics.CompositingStrategy
+import androidx.compose.ui.graphics.drawOutline
+import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
@@ -86,6 +89,8 @@ import com.goodbrainrot.app.ui.QuizTileContent
 import com.goodbrainrot.app.ui.goldCoin
 import com.goodbrainrot.app.ui.menuGlass
 import com.goodbrainrot.app.ui.quizPaper
+import com.goodbrainrot.app.ui.CutPaper
+import com.goodbrainrot.app.ui.QuizPaper
 import com.goodbrainrot.app.ui.quizStar
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -166,9 +171,10 @@ private fun Board(pages: List<List<String>>, tab: Int, onTab: (Int) -> Unit, onO
         BoxWithConstraints(Modifier.weight(1f).fillMaxWidth().padding(start = 8.dp, top = 10.dp), contentAlignment = Alignment.Center) {
             val page = pages[tab]
             val gap = if (page.size > 12) 7.dp else 12.dp
-            val (cols, w, h) = remember(page.size, maxWidth, maxHeight) { bestGrid(page.size, maxWidth.value, maxHeight.value, gap.value, 0.92f, 150f, 3) }
+            val (cols, w, h) = remember(page.size, maxWidth, maxHeight) { bestGrid(page.size, maxWidth.value - 2 * EDGE.value, maxHeight.value - 2 * EDGE.value, gap.value, 0.92f, 150f, 3) }
             key(tab) {
-                Column(verticalArrangement = Arrangement.spacedBy(gap), horizontalAlignment = Alignment.CenterHorizontally) {
+                // une fois posé, le tableau est gardé comme une image : il ne coûte plus rien pendant que le décor bouge
+                Column(Modifier.graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }.padding(EDGE), verticalArrangement = Arrangement.spacedBy(gap), horizontalAlignment = Alignment.CenterHorizontally) {
                     page.chunked(cols).forEachIndexed { r, row ->
                         Row(horizontalArrangement = Arrangement.spacedBy(gap)) {
                             row.forEachIndexed { c, g -> Cell(g, r * cols + c, g in done, Modifier.size(w.dp, h.dp)) { onOpen(g) } }
@@ -176,6 +182,23 @@ private fun Board(pages: List<List<String>>, tab: Int, onTab: (Int) -> Unit, onO
                     }
                 }
             }
+        }
+    }
+}
+
+/** La place des coins penchés et des ombres autour du tableau. */
+private val EDGE = 5.dp
+
+/** Papier découpé à l'ombre nette, bien moins coûteuse qu'une ombre floue : tout l'alphabet est affiché à la fois. */
+@Composable
+private fun Modifier.flatPaper(seed: Int, radius: Dp): Modifier {
+    val shape = remember(seed, radius) { CutPaper(seed, radius) }
+    return drawWithCache {
+        val o = shape.createOutline(size, layoutDirection, this); val d = 1.dp.toPx()
+        onDrawBehind {
+            translate(0f, 2.6f * d) { drawOutline(o, Color(0x1F3C2814)) }
+            translate(0f, 1.2f * d) { drawOutline(o, Color(0x263C2814)) }
+            drawOutline(o, QuizPaper)
         }
     }
 }
@@ -191,10 +214,9 @@ private fun Cell(g: String, index: Int, done: Boolean, modifier: Modifier, onCli
     Box(
         modifier.graphicsLayer { val s = press * (0.5f + 0.5f * appear.value); scaleX = s; scaleY = s; alpha = appear.value.coerceIn(0f, 1f); rotationZ = if (index % 2 == 0) -1.2f else 1.2f }
             .clickable(interaction, null, role = Role.Button, onClick = onClick).semantics { contentDescription = g }
-            .quizPaper(index * 5 + 2, 15.dp, lift = 3.dp).padding(4.dp).clip(RoundedCornerShape(11.dp)).background(if (done) ChoiceTints[index % ChoiceTints.size] else Color.Transparent)
+            .flatPaper(index * 5 + 2, 15.dp).padding(4.dp).clip(RoundedCornerShape(11.dp)).background(if (done) ChoiceTints[index % ChoiceTints.size] else Color.Transparent)
     ) {
-        // gardée comme une image : vingt-six lettres ne se redessinent pas pendant que le décor bouge
-        Canvas(Modifier.fillMaxSize().graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }) {
+        Canvas(Modifier.fillMaxSize()) {
             flatGlyph(glyph, Rect(Offset.Zero, size), done, margin = 14f)
             if (done) quizStar(Offset(size.width * 0.87f, size.height * 0.13f), size.minDimension * 0.12f, true)
         }
