@@ -175,7 +175,8 @@ internal class BoatRenderer(private val world: BoatWorld) : GLSurfaceView.Render
         }
 
         /** Prépare la géométrie sur un fil à part dès l'ouverture de l'écran (le fil de rendu compile les shaders pendant ce temps). */
-        fun prewarm() { Thread({ detailPixels.size; groundPixels.size; scenery.n; boatData.size; starData.size; boltData.size; sphereData.size; BoatPickups.ensure(); seaData.size; whaleData.size }, "boat-prewarm").apply { priority = Thread.NORM_PRIORITY - 1 }.start() }
+        @Volatile private var warm = false
+        fun prewarm() { Thread({ detailPixels.size; groundPixels.size; scenery.n; boatData.size; starData.size; boltData.size; sphereData.size; BoatPickups.ensure(); seaData.size; whaleData.size; warm = true }, "boat-prewarm").apply { priority = Thread.NORM_PRIORITY - 1 }.start() }
         val SUN = floatArrayOf(0.58f, 0.62f, 0.52f).also { val l = sqrt(it[0] * it[0] + it[1] * it[1] + it[2] * it[2]); it[0] /= l; it[1] /= l; it[2] /= l }
     }
 
@@ -224,31 +225,32 @@ internal class BoatRenderer(private val world: BoatWorld) : GLSurfaceView.Render
     // ------------------------------------------------------------------ création
     override fun onSurfaceCreated(gl: GL10?, config: EGLConfig?) {
         failed = false; foamInit = false; sceneFbo = 0; lastNs = 0L
-        try {
-            val ext = GLES20.glGetString(GLES20.GL_EXTENSIONS) ?: ""
-            depth24 = ext.contains("GL_OES_depth24")
-            val t0 = System.nanoTime()
-            programs()
-            val t1 = System.nanoTime()
-            detailTex = buildDetail()
-            val t2 = System.nanoTime()
-            groundTex = buildGround()
-            buildWater()
-            val t3 = System.nanoTime()
-            sceneryVbo = packedVbo(scenery.data); sceneryCount = scenery.vertices
-            boatVbo = packedVbo(BoatMeshBuilder.packed(boatData)); boatCount = boatData.size / BoatMeshBuilder.STRIDE
-            starVbo = packedVbo(BoatMeshBuilder.packed(starData)); starCount = starData.size / BoatMeshBuilder.STRIDE
-            boltVbo = packedVbo(BoatMeshBuilder.packed(boltData)); boltCount = boltData.size / BoatMeshBuilder.STRIDE
-            sphereVbo = packedVbo(BoatMeshBuilder.packed(sphereData)); sphereCount = sphereData.size / BoatMeshBuilder.STRIDE
-            seaVbo = staticVbo(seaData); seaCount = seaData.size / BoatSeaLife.STRIDE
-            whaleVbo = staticVbo(whaleData); whaleCount = whaleData.size / BoatSeaLife.STRIDE
-            val t4 = System.nanoTime()
-            Log.i(TAG, "init: shaders ${(t1 - t0) / 1000000} ms, detail ${(t2 - t1) / 1000000} ms, ground+water ${(t3 - t2) / 1000000} ms, meshes ${(t4 - t3) / 1000000} ms ($sceneryCount + $boatCount vertices)")
-            quadVbo = staticVbo(floatArrayOf(-1f, -1f, 1f, -1f, -1f, 1f, 1f, -1f, 1f, 1f, -1f, 1f))
-            buildFoam()
-        } catch (e: Throwable) {
-            Log.e(TAG, "init", e); failed = true
-        }
+        depth24 = (GLES20.glGetString(GLES20.GL_EXTENSIONS) ?: "").contains("GL_OES_depth24")
+        loader.clear(); programs(); shapesAsked = false
+    }
+    /** Tout se prépare un petit pas par image (voir GlLoader) ; la course attend. */
+    private val loader = com.goodbrainrot.app.ui.GlLoader(TAG)
+    private var shapesAsked = false
+    /** Images et maillages, une fois calculés par [prewarm] : les attendre ici figerait l'appli si l'enfant repart. Vrai quand tout est demandé. */
+    private fun shapes(): Boolean {
+        if (shapesAsked) return true
+        if (!warm) return false
+        shapesAsked = true
+        loader.add { detailTex = buildDetail() }
+        loader.add { groundTex = buildGround() }
+        loader.add { buildWater() }
+        // (le décor est gros : par morceaux)
+        val all = scenery.data.capacity(); val part = 2 shl 20
+        loader.add { sceneryVbo = emptyVbo(all); sceneryCount = scenery.vertices }
+        for (at in 0 until all step part) loader.add { fill(sceneryVbo, scenery.data, at, min(part, all - at)) }
+        loader.add { boatVbo = packedVbo(BoatMeshBuilder.packed(boatData)); boatCount = boatData.size / BoatMeshBuilder.STRIDE }
+        loader.add { starVbo = packedVbo(BoatMeshBuilder.packed(starData)); starCount = starData.size / BoatMeshBuilder.STRIDE }
+        loader.add { boltVbo = packedVbo(BoatMeshBuilder.packed(boltData)); boltCount = boltData.size / BoatMeshBuilder.STRIDE }
+        loader.add { sphereVbo = packedVbo(BoatMeshBuilder.packed(sphereData)); sphereCount = sphereData.size / BoatMeshBuilder.STRIDE }
+        loader.add { seaVbo = staticVbo(seaData); seaCount = seaData.size / BoatSeaLife.STRIDE }
+        loader.add { whaleVbo = staticVbo(whaleData); whaleCount = whaleData.size / BoatSeaLife.STRIDE }
+        loader.add { quadVbo = staticVbo(floatArrayOf(-1f, -1f, 1f, -1f, -1f, 1f, 1f, -1f, 1f, 1f, -1f, 1f)); buildFoam() }
+        return false
     }
 
     private fun compile(type: Int, src: String): Int {
@@ -272,29 +274,47 @@ internal class BoatRenderer(private val world: BoatWorld) : GLSurfaceView.Render
     private fun a(p: Int, n: String) = GLES20.glGetAttribLocation(p, n)
 
     private fun programs() {
-        pWater = link(BoatShaders.waterVs(), BoatShaders.WATER_FS)
-        wPos = a(pWater, "aLocal"); wVP = u(pWater, "uVP"); wCamXZ = u(pWater, "uCamXZ"); wRight = u(pWater, "uRight"); wFwd = u(pWater, "uFwd")
-        wTime = u(pWater, "uTime"); wDetail = u(pWater, "uDetail"); wGround = u(pWater, "uGround"); wFoam = u(pWater, "uFoam"); wCam = u(pWater, "uCam")
-        wSun = u(pWater, "uSun"); wGMap = u(pWater, "uGMap"); wFMap = u(pWater, "uFMap"); wBoat = u(pWater, "uBoat")
-        pSky = link(BoatShaders.SKY_VS, BoatShaders.SKY_FS)
-        sPos = a(pSky, "aPos"); sRight = u(pSky, "uRightV"); sUp = u(pSky, "uUpV"); sFwd = u(pSky, "uFwdV"); sTan = u(pSky, "uTan")
-        sDetail = u(pSky, "uDetail"); sTime = u(pSky, "uTime"); sSun = u(pSky, "uSun"); sShift = u(pSky, "uShift")
-        pLit = link(BoatShaders.litVs(), BoatShaders.LIT_FS)
-        lPos = a(pLit, "aPos"); lNrm = a(pLit, "aNrm"); lCol = a(pLit, "aCol"); lAnc = a(pLit, "aAnc"); lVP = u(pLit, "uVP")
-        lModel = u(pLit, "uModel"); lTime = u(pLit, "uTime"); lSun = u(pLit, "uSun"); lCam = u(pLit, "uCam"); lMat = u(pLit, "uMat"); lGlow = u(pLit, "uGlow")
-        pBub = link(BoatShaders.BUBBLE_VS, BoatShaders.BUBBLE_FS)
-        buPos = a(pBub, "aPos"); buVP = u(pBub, "uVP"); buBub = u(pBub, "uBub"); buCam = u(pBub, "uCam"); buSun = u(pBub, "uSun"); buTime = u(pBub, "uTime"); buFade = u(pBub, "uFade")
-        pPart = link(BoatShaders.PART_VS, BoatShaders.PART_FS)
-        ptPos = a(pPart, "aPos"); ptSize = a(pPart, "aSize"); ptCol = a(pPart, "aCol"); ptVP = u(pPart, "uVP"); ptPx = u(pPart, "uPx"); ptKs = a(pPart, "aKs"); ptDetail = u(pPart, "uDetail")
-        pFade = link(BoatShaders.QUAD_VS, BoatShaders.FOAM_FADE_FS)
-        fPos = a(pFade, "aPos"); fTex = u(pFade, "uTex"); fShift = u(pFade, "uShift"); fPar = u(pFade, "uPar"); fTexel = u(pFade, "uTexel")
-        pStamp = link(BoatShaders.STAMP_VS, BoatShaders.STAMP_FS)
-        stPos = a(pStamp, "aPos"); stUv = a(pStamp, "aUv"); stPar = a(pStamp, "aPar")
-        pSea = link(BoatShaders.SEA_VS, BoatShaders.SEA_FS)
-        sePos = a(pSea, "aPos"); seNrm = a(pSea, "aNrm"); seCol = a(pSea, "aCol"); seOrb = a(pSea, "aOrb"); seMov = a(pSea, "aMov")
-        seVP = u(pSea, "uVP"); seWhale = u(pSea, "uWhale"); seTime = u(pSea, "uTime"); seSun = u(pSea, "uSun"); seCam = u(pSea, "uCam"); seUnder = u(pSea, "uUnder"); seDetail = u(pSea, "uDetail")
-        pBlit = link(BoatShaders.QUAD_VS, BoatShaders.BLIT_FS)
-        bPos = a(pBlit, "aPos"); bTex = u(pBlit, "uTex"); bDetail = u(pBlit, "uDetail"); bFx = u(pBlit, "uFx"); bTint = u(pBlit, "uTint"); bAspect = u(pBlit, "uAspect"); bCenter = u(pBlit, "uCenter")
+        loader.add {
+            pWater = link(BoatShaders.waterVs(), BoatShaders.WATER_FS)
+            wPos = a(pWater, "aLocal"); wVP = u(pWater, "uVP"); wCamXZ = u(pWater, "uCamXZ"); wRight = u(pWater, "uRight"); wFwd = u(pWater, "uFwd")
+            wTime = u(pWater, "uTime"); wDetail = u(pWater, "uDetail"); wGround = u(pWater, "uGround"); wFoam = u(pWater, "uFoam"); wCam = u(pWater, "uCam")
+            wSun = u(pWater, "uSun"); wGMap = u(pWater, "uGMap"); wFMap = u(pWater, "uFMap"); wBoat = u(pWater, "uBoat")
+        }
+        loader.add {
+            pSky = link(BoatShaders.SKY_VS, BoatShaders.SKY_FS)
+            sPos = a(pSky, "aPos"); sRight = u(pSky, "uRightV"); sUp = u(pSky, "uUpV"); sFwd = u(pSky, "uFwdV"); sTan = u(pSky, "uTan")
+            sDetail = u(pSky, "uDetail"); sTime = u(pSky, "uTime"); sSun = u(pSky, "uSun"); sShift = u(pSky, "uShift")
+        }
+        loader.add {
+            pLit = link(BoatShaders.litVs(), BoatShaders.LIT_FS)
+            lPos = a(pLit, "aPos"); lNrm = a(pLit, "aNrm"); lCol = a(pLit, "aCol"); lAnc = a(pLit, "aAnc"); lVP = u(pLit, "uVP")
+            lModel = u(pLit, "uModel"); lTime = u(pLit, "uTime"); lSun = u(pLit, "uSun"); lCam = u(pLit, "uCam"); lMat = u(pLit, "uMat"); lGlow = u(pLit, "uGlow")
+        }
+        loader.add {
+            pBub = link(BoatShaders.BUBBLE_VS, BoatShaders.BUBBLE_FS)
+            buPos = a(pBub, "aPos"); buVP = u(pBub, "uVP"); buBub = u(pBub, "uBub"); buCam = u(pBub, "uCam"); buSun = u(pBub, "uSun"); buTime = u(pBub, "uTime"); buFade = u(pBub, "uFade")
+        }
+        loader.add {
+            pPart = link(BoatShaders.PART_VS, BoatShaders.PART_FS)
+            ptPos = a(pPart, "aPos"); ptSize = a(pPart, "aSize"); ptCol = a(pPart, "aCol"); ptVP = u(pPart, "uVP"); ptPx = u(pPart, "uPx"); ptKs = a(pPart, "aKs"); ptDetail = u(pPart, "uDetail")
+        }
+        loader.add {
+            pFade = link(BoatShaders.QUAD_VS, BoatShaders.FOAM_FADE_FS)
+            fPos = a(pFade, "aPos"); fTex = u(pFade, "uTex"); fShift = u(pFade, "uShift"); fPar = u(pFade, "uPar"); fTexel = u(pFade, "uTexel")
+        }
+        loader.add {
+            pStamp = link(BoatShaders.STAMP_VS, BoatShaders.STAMP_FS)
+            stPos = a(pStamp, "aPos"); stUv = a(pStamp, "aUv"); stPar = a(pStamp, "aPar")
+        }
+        loader.add {
+            pSea = link(BoatShaders.SEA_VS, BoatShaders.SEA_FS)
+            sePos = a(pSea, "aPos"); seNrm = a(pSea, "aNrm"); seCol = a(pSea, "aCol"); seOrb = a(pSea, "aOrb"); seMov = a(pSea, "aMov")
+            seVP = u(pSea, "uVP"); seWhale = u(pSea, "uWhale"); seTime = u(pSea, "uTime"); seSun = u(pSea, "uSun"); seCam = u(pSea, "uCam"); seUnder = u(pSea, "uUnder"); seDetail = u(pSea, "uDetail")
+        }
+        loader.add {
+            pBlit = link(BoatShaders.QUAD_VS, BoatShaders.BLIT_FS)
+            bPos = a(pBlit, "aPos"); bTex = u(pBlit, "uTex"); bDetail = u(pBlit, "uDetail"); bFx = u(pBlit, "uFx"); bTint = u(pBlit, "uTint"); bAspect = u(pBlit, "uAspect"); bCenter = u(pBlit, "uCenter")
+        }
     }
 
     private fun staticVbo(data: FloatArray): Int {
@@ -314,6 +334,15 @@ internal class BoatRenderer(private val world: BoatWorld) : GLSurfaceView.Render
         GLES20.glBufferData(GLES20.GL_ARRAY_BUFFER, data.capacity(), data, GLES20.GL_STATIC_DRAW)
         GLES20.glBindBuffer(GLES20.GL_ARRAY_BUFFER, 0)
         return id[0]
+    }
+
+    private fun emptyVbo(size: Int): Int {
+        val id = IntArray(1); GLES20.glGenBuffers(1, id, 0)
+        GLES20.glBindBuffer(GLES20.GL_ARRAY_BUFFER, id[0]); GLES20.glBufferData(GLES20.GL_ARRAY_BUFFER, size, null, GLES20.GL_STATIC_DRAW); GLES20.glBindBuffer(GLES20.GL_ARRAY_BUFFER, 0)
+        return id[0]
+    }
+    private fun fill(vbo: Int, data: ByteBuffer, at: Int, size: Int) {
+        data.position(at); GLES20.glBindBuffer(GLES20.GL_ARRAY_BUFFER, vbo); GLES20.glBufferSubData(GLES20.GL_ARRAY_BUFFER, at, size, data); GLES20.glBindBuffer(GLES20.GL_ARRAY_BUFFER, 0); data.position(0)
     }
 
     /** Attributs du programme éclairé, pour le tampon lié (sommets compacts de BoatMeshBuilder.pack). */
@@ -431,6 +460,9 @@ internal class BoatRenderer(private val world: BoatWorld) : GLSurfaceView.Render
 
     // ------------------------------------------------------------------ une image
     override fun onDrawFrame(gl: GL10?) {
+        if (!failed) try {
+            if (loader.step() || !shapes()) { lastNs = 0L; GLES20.glClearColor(0.76f, 0.91f, 0.98f, 1f); GLES20.glClear(GLES20.GL_COLOR_BUFFER_BIT); return }
+        } catch (e: Throwable) { Log.e(TAG, "init", e); failed = true }
         val now = System.nanoTime()
         val dt = if (lastNs == 0L) 0.016f else ((now - lastNs) / 1e9f).coerceIn(0.001f, 0.1f)
         lastNs = now
