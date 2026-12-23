@@ -72,6 +72,8 @@ import com.goodbrainrot.app.audio.Tts
 import com.goodbrainrot.app.data.AnimalSoundPlayer
 import com.goodbrainrot.app.data.Profiles
 import com.goodbrainrot.app.data.Stats
+import com.goodbrainrot.app.ui.fx.Tilt
+import com.goodbrainrot.app.ui.fx.hologram
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -114,7 +116,7 @@ internal fun StickerAlbumScreen(page: String, onOpenActivity: (String) -> Unit, 
         }
     }
 
-    PaperScenery(MenuTheme.CREATE) {
+    PaperScenery(MenuTheme.CREATE, deep = true) {
         BoxWithConstraints(Modifier.fillMaxSize()) {
             // téléphone en paysage : les onglets rejoignent l'en-tête, toute la hauteur est pour la page
             val low = maxHeight < 500.dp
@@ -311,7 +313,10 @@ private fun StickerSlot(s: Sticker, index: Int, side: Dp, onTap: () -> Unit) {
         contentAlignment = Alignment.Center
     ) {
         if (s.owned) Box(
-            Modifier.fillMaxSize().quizPaper(index * 5 + 2, corner, color = Color.White, lift = 3.dp).padding(side * 0.055f).clip(RoundedCornerShape(corner * 0.75f))
+            Modifier.fillMaxSize().graphicsLayer {
+                // en relief : l'autocollant pivote sur place (sa zone de toucher, elle, ne bouge pas)
+                rotationY = Tilt.x.floatValue * 17f; rotationX = -Tilt.y.floatValue * 14f; cameraDistance = 10f * density
+            }.quizPaper(index * 5 + 2, corner, color = Color.White, lift = 3.dp).padding(side * 0.055f).clip(RoundedCornerShape(corner * 0.75f)).hologram(index)
         ) {
             if (s.drawable != null) DrawableSticker(s.drawable, Modifier.fillMaxSize().padding(if (s.crop) 0.dp else side * 0.05f), crop = s.crop)
             else if (s.item != null) {

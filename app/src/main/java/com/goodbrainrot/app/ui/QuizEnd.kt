@@ -74,6 +74,12 @@ import com.goodbrainrot.app.audio.SoundEngine
 import com.goodbrainrot.app.audio.Tts
 import com.goodbrainrot.app.data.AnimalSoundPlayer
 import com.goodbrainrot.app.data.Rewards
+import com.goodbrainrot.app.ui.fx.Party
+import com.goodbrainrot.app.ui.fx.partyKeep
+import com.goodbrainrot.app.ui.fx.partyStage
+import com.goodbrainrot.app.ui.mascot.CheerMascot
+import com.goodbrainrot.app.ui.mascot.Mascot
+import com.goodbrainrot.app.ui.mascot.MascotLines
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlin.math.PI
@@ -114,6 +120,8 @@ internal fun QuizEndScreen(type: QuizType, answers: List<QuizAnswer>, stars: Int
         val won = withSticker(context, type, album.filter { it.newlyLearned }.map { it.item.id })
         album.map { it.item }.filter { it.id in won }
     }
+    val party = remember { RewardParty(earned, goal, fresh, when (stars) { 3 -> Party.BIG; 2 -> Party.MEDIUM; else -> Party.SMALL }) }
+    RunRewardParty(party, T_STARS + STAR_EVERY * stars + 250L)
     var landed by remember { mutableIntStateOf(0) }           // étoiles déjà posées
     LaunchedEffect(Unit) {
         delay(T_STARS)
@@ -138,6 +146,7 @@ internal fun QuizEndScreen(type: QuizType, answers: List<QuizAnswer>, stars: Int
 
     BoxWithConstraints(Modifier.fillMaxSize()) {
         val land = maxWidth > maxHeight
+        val short = maxHeight < 640.dp     // petit téléphone : les étoiles laissent de la place aux images
         val unit = (72.dp * (minOf(maxWidth, maxHeight) / 400.dp)).coerceIn(56.dp, 112.dp)
         if (stars == 3) PaperRain(Modifier.fillMaxSize())
 
@@ -167,8 +176,17 @@ internal fun QuizEndScreen(type: QuizType, answers: List<QuizAnswer>, stars: Int
 
         val rewards: @Composable (Modifier) -> Unit = { m ->
             RewardStrip(
-                earned, goal, fresh, startAt = T_STARS + STAR_EVERY * stars + 250L, modifier = m, height = (unit * 0.88f).coerceIn(52.dp, 84.dp),
+                party, modifier = m, height = (unit * 0.88f).coerceIn(52.dp, 84.dp),
                 onGoal = { onOpenReward(it.route) }, onAlbum = { onOpenReward(Routes.album(albumPageOf(type))) }
+            )
+        }
+
+        // la mascotte fête la série à côté des étoiles
+        val mascot: @Composable (Dp) -> Unit = { s ->
+            CheerMascot(
+                s, when (stars) { 3 -> Mascot.Act.CHEER; 2 -> Mascot.Act.CLAP; else -> Mascot.Act.WAVE },
+                when (stars) { 3 -> MascotLines.STARS_3; 2 -> MascotLines.STARS_2; else -> MascotLines.STARS_1 },
+                at = T_STARS + STAR_EVERY * stars, sayAt = T_STARS + STAR_EVERY * stars + (if (stars == 3) 1700L else 1000L)
             )
         }
 
@@ -176,25 +194,34 @@ internal fun QuizEndScreen(type: QuizType, answers: List<QuizAnswer>, stars: Int
             Row(Modifier.fillMaxSize().padding(horizontal = 14.dp, vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(14.dp)) {
                 Column(Modifier.weight(0.42f).fillMaxHeight(), horizontalAlignment = Alignment.CenterHorizontally) {
                     PaperTitle(title, Modifier.fillMaxWidth().weight(0.26f).padding(start = 46.dp))
-                    BigStars(stars, landed, Modifier.fillMaxWidth().weight(0.50f))
+                    BoxWithConstraints(Modifier.fillMaxWidth().weight(0.50f)) {
+                        val s = minOf(maxHeight * 0.96f, maxWidth * 0.32f)
+                        Row(Modifier.fillMaxSize(), verticalAlignment = Alignment.CenterVertically) {
+                            mascot(s)
+                            BigStars(stars, landed, Modifier.weight(1f).fillMaxHeight())
+                        }
+                    }
                     Box(Modifier.weight(0.24f), contentAlignment = Alignment.Center) { summary() }
                 }
                 Column(Modifier.weight(0.58f).fillMaxHeight(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Album(album, type, Modifier.weight(1f).fillMaxWidth(), ::hear)
+                    Album(album, type, party.done, Modifier.weight(1f).fillMaxWidth().partyStage(), ::hear)
                     rewards(Modifier.fillMaxWidth())
                     buttons(Modifier.fillMaxWidth())
                 }
             }
         } else {
             Column(
-                Modifier.fillMaxSize().padding(horizontal = 14.dp).padding(top = 44.dp, bottom = 14.dp),
-                horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(10.dp)
+                Modifier.fillMaxSize().padding(horizontal = 14.dp).padding(top = if (short) 34.dp else 44.dp, bottom = if (short) 8.dp else 14.dp),
+                horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(if (short) 6.dp else 10.dp)
             ) {
-                PaperTitle(title, Modifier.fillMaxWidth().height(unit * 1.05f))
-                BigStars(stars, landed, Modifier.fillMaxWidth().height(unit * 1.75f))
+                PaperTitle(title, Modifier.fillMaxWidth().height(unit * (if (short) 0.9f else 1.05f)))
+                Row(Modifier.widthIn(max = 700.dp).fillMaxWidth().height(unit * (if (short) 1.3f else 1.75f)), verticalAlignment = Alignment.CenterVertically) {
+                    mascot(unit * (if (short) 1.25f else 1.65f))
+                    BigStars(stars, landed, Modifier.weight(1f).fillMaxHeight())
+                }
                 summary()
                 rewards(Modifier.widthIn(max = 700.dp).fillMaxWidth())
-                Album(album, type, Modifier.weight(1f).widthIn(max = 700.dp).fillMaxWidth(), ::hear)
+                Album(album, type, party.done, Modifier.weight(1f).widthIn(max = 700.dp).fillMaxWidth().partyStage(), ::hear)
                 buttons(Modifier.widthIn(max = 560.dp).fillMaxWidth())
             }
         }
@@ -250,14 +277,15 @@ private fun rememberClock(): androidx.compose.runtime.MutableFloatState {
 
 /** Trois grandes étoiles en arc : les gagnées se posent en rebondissant, les autres restent des places à prendre. */
 @Composable
-private fun BigStars(stars: Int, landed: Int, modifier: Modifier) {
+internal fun BigStars(stars: Int, landed: Int, modifier: Modifier) {
     // (déjà posées quand on tourne le téléphone : elles restent là)
     val pops = remember { List(3) { Animatable(if (it < landed - 1) 1f else 0f) } }
     val rings = remember { List(3) { Animatable(1f) } }
-    LaunchedEffect(landed) {
-        if (landed < 1) return@LaunchedEffect
-        launch { rings[landed - 1].snapTo(0f); rings[landed - 1].animateTo(1f, tween(620, easing = FastOutSlowInEasing)) }
-        pops[landed - 1].animateTo(1f, spring(dampingRatio = 0.38f, stiffness = 260f))
+    // (une animation par étoile : la suivante ne coupe jamais celle d'avant)
+    for (k in 0 until 3) LaunchedEffect(landed > k) {
+        if (landed <= k || pops[k].value >= 1f) return@LaunchedEffect
+        launch { rings[k].snapTo(0f); rings[k].animateTo(1f, tween(620, easing = FastOutSlowInEasing)) }
+        pops[k].animateTo(1f, spring(dampingRatio = 0.38f, stiffness = 260f))
     }
     val t by rememberClock()
     val label = "$stars / 3"
@@ -308,7 +336,7 @@ private fun DrawScope.goldenStar(c: Offset, r: Float) {
 // ---------------------------------------------------------------------------
 
 @Composable
-private fun Album(album: List<QuizAnswer>, type: QuizType, modifier: Modifier, onHear: (QuizItem) -> Unit) {
+private fun Album(album: List<QuizAnswer>, type: QuizType, on: Boolean, modifier: Modifier, onHear: (QuizItem) -> Unit) {
     Column(
         modifier.quizPaper(21, 28.dp, color = Color(0xF2FFFDF6)).padding(horizontal = 12.dp, vertical = 9.dp),
         horizontalAlignment = Alignment.CenterHorizontally
@@ -328,7 +356,7 @@ private fun Album(album: List<QuizAnswer>, type: QuizType, modifier: Modifier, o
             Column(verticalArrangement = Arrangement.spacedBy(gap), horizontalAlignment = Alignment.CenterHorizontally) {
                 album.take(n).chunked(fit.cols).forEachIndexed { r, row ->
                     Row(horizontalArrangement = Arrangement.spacedBy(gap)) {
-                        row.forEachIndexed { c, a -> AlbumPicture(a, r * fit.cols + c, type, Modifier.size(fit.w.dp, fit.h.dp)) { onHear(a.item) } }
+                        row.forEachIndexed { c, a -> AlbumPicture(a, r * fit.cols + c, type, on, Modifier.size(fit.w.dp, fit.h.dp)) { onHear(a.item) } }
                     }
                 }
             }
@@ -337,12 +365,13 @@ private fun Album(album: List<QuizAnswer>, type: QuizType, modifier: Modifier, o
 }
 
 @Composable
-private fun AlbumPicture(answer: QuizAnswer, index: Int, type: QuizType, modifier: Modifier, onHear: () -> Unit) {
+private fun AlbumPicture(answer: QuizAnswer, index: Int, type: QuizType, on: Boolean, modifier: Modifier, onHear: () -> Unit) {
     val scope = rememberCoroutineScope()
     val hop = remember { Animatable(0f) }
     val appear = remember { Animatable(0f) }
     var poke by remember { mutableIntStateOf(0) }
-    LaunchedEffect(Unit) { delay(500L + 80L * index); appear.animateTo(1f, spring(dampingRatio = 0.55f, stiffness = 300f)) }
+    // (les images prennent la place du coffre, une fois les pièces dans la bourse)
+    LaunchedEffect(on) { if (on) { delay(55L * index); appear.animateTo(1f, spring(dampingRatio = 0.55f, stiffness = 300f)) } }
     Column(
         modifier
             .graphicsLayer {
@@ -390,6 +419,7 @@ internal fun EndButton(label: String, primary: Boolean, appearAt: Long, modifier
     val pill = RoundedCornerShape(50)
     BoxWithConstraints(
         modifier
+            .partyKeep()
             .graphicsLayer { val s = press * appear.value; scaleX = s; scaleY = s; alpha = appear.value.coerceIn(0f, 1f) }
             .shadow(6.dp, pill, clip = false, ambientColor = Color(0x553C2814), spotColor = Color(0x663C2814))
             .clip(pill)

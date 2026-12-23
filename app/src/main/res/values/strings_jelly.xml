@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="activity_jelly">The Wobblings</string>
+    <string name="place_jelly">Wobblings</string>
+    <string name="jelly_level">Level %1$d</string>
+    <string name="jelly_calm">Calm mode</string>
+    <string name="jelly_next">Next</string>
+    <string name="jelly_path">The path</string>
+    <string name="jelly_chain">Longest chain: %1$d</string>
+    <string name="jelly_pause">Finish</string>
+    <string name="jelly_tap_power">Tap the shining friend!</string>
+    <string name="jelly_repeat">Hear it again</string>
+    <string name="jelly_say_duck">Line up the ducks!</string>
+    <string name="jelly_say_frog">Line up the frogs!</string>
+    <string name="jelly_say_elephant">Line up the elephants!</string>
+    <string name="jelly_say_pig">Line up the pigs!</string>
+    <string name="jelly_say_lion">Line up the lions!</string>
+    <string name="jelly_say_owl">Line up the owls!</string>
+    <string name="jelly_say_bear">Line up the bears!</string>
+    <string name="jelly_say_ice">Break the ice!</string>
+    <string name="jelly_say_honey">Clean up the honey!</string>
+    <string name="jelly_say_balloon">Pop the balloons!</string>
+    <string name="jelly_say_egg">Bring the eggs down to the baskets!</string>
+    <string name="jelly_say_power">Line up four friends!</string>
+    <string name="jelly_world_1">Rainbow room</string>
+    <string name="jelly_world_2">Ice land</string>
+    <string name="jelly_world_3">The beehive</string>
+    <string name="jelly_world_4">Balloon sky</string>
+    <string name="jelly_world_5">The hen house</string>
+    <string name="jelly_world_6">The big party</string>
+</resources>

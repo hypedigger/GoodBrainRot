@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- BrainRot, the mascot. Every mascot_say_* line is spoken aloud (soft voice): see scripts/make_voice_list.py -->
+<resources>
+    <string name="mascot_name">BrainRot, наш друг</string>
+    <string name="mascot_talks">BrainRot говорит в режиме малыша</string>
+    <string name="mascot_talks_hint">Если выключить, в режиме малыша он молчит, но всё равно двигается.</string>
+    <string name="mascot_say_hello1">Привет! Поиграем вместе?</string>
+    <string name="mascot_say_hello2">А вот и ты! Как здорово!</string>
+    <string name="mascot_say_hello3">Привет! Чем займёмся сегодня?</string>
+    <string name="mascot_say_touch1">Хи-хи, щекотно!</string>
+    <string name="mascot_say_touch2">Ещё, ещё!</string>
+    <string name="mascot_say_touch3">Ты мне очень нравишься!</string>
+    <string name="mascot_say_three1">Ура! Вот это голова!</string>
+    <string name="mascot_say_three2">Три звезды! Просто чудесно!</string>
+    <string name="mascot_say_two1">Молодец! Ты быстро учишься!</string>
+    <string name="mascot_say_two2">Две звезды, отлично!</string>
+    <string name="mascot_say_one1">Мы учимся вместе. Попробуем ещё раз?</string>
+    <string name="mascot_say_one2">Уже одна звезда! Заработаем ещё?</string>
+    <string name="mascot_say_song1">Какая красивая музыка!</string>
+    <string name="mascot_say_song2">Ты так хорошо играешь! Мне нравится!</string>
+    <string name="wardrobe_title">Костюмы BrainRot</string>
+    <string name="wardrobe_open">Костюмы</string>
+    <string name="costume_none">Просто я!</string>
+    <string name="costume_none_how">Коснись костюма, чтобы примерить.</string>
+    <string name="costume_worn">Мне идёт, правда?</string>
+    <string name="costume_sunglasses">Солнечные очки</string>
+    <string name="costume_rain">Дождевик</string>
+    <string name="costume_headphones">Наушники</string>
+    <string name="costume_cook">Колпак повара</string>
+    <string name="costume_nightcap">Ночной колпак</string>
+    <string name="costume_explorer">Шляпа путешественника</string>
+    <string name="costume_dino">Капюшон динозавра</string>
+    <string name="costume_graduate">Шапочка учёного</string>
+    <string name="costume_astronaut">Скафандр</string>
+    <string name="costume_crown">Золотая корона</string>
+    <string name="costume_how_colors">Выучи 4 цвета</string>
+    <string name="costume_how_flowers">Выучи 4 цветка</string>
+    <string name="costume_how_songs">Сыграй 2 мелодии до конца</string>
+    <string name="costume_how_jobs">Выучи 4 профессии</string>
+    <string name="costume_how_numbers">Выучи 5 цифр</string>
+    <string name="costume_how_animals">Выучи 6 животных</string>
+    <string name="costume_how_dinos">Выучи 5 динозавров</string>
+    <string name="costume_how_letters">Выучи 8 букв</string>
+    <string name="costume_how_all">Выучи 50 слов во всех викторинах</string>
+    <string name="costume_how_crown">Получи все остальные костюмы</string>
+    <string name="mascot_say_evening1">Добрый вечер! Мне хочется спать.</string>
+    <string name="mascot_say_wake">Ой! Мне снился сон!</string>
+    <string name="mascot_say_bored">Псс! Поиграем?</string>
+    <string name="mascot_say_costume_new">Смотри! Новый костюм!</string>
+    <string name="mascot_say_costume1">Ну как я выгляжу?</string>
+    <string name="mascot_say_costume2">Ой, какая прелесть!</string>
+    <string name="mascot_say_dance1">Твоя музыка зовёт танцевать!</string>
+    <string name="mascot_say_dance2">Ещё! Хочу танцевать!</string>
+</resources>
