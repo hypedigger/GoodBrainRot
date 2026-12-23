@@ -731,8 +731,9 @@ private fun ModeCard(kind: Int, spr: VSprites, title: String, desc: String, sele
             badge()
             // le texte laisse la droite à l'illustration (ni le trophée ni le bolide ne passent sous les mots)
             Column(Modifier.weight(1f).padding(start = if (small) 9.dp else 12.dp, end = if (small) 60.dp else if (kind == 3) 104.dp else 78.dp)) {
-                FitText(title.uppercase(), if (small) 20f else 27f, weight = FontWeight.Black, italic = true, spacing = 0.5f, shadow = TITLE_SHADOW)
-                CardHint(desc, small)
+                // petit écran : le nom seul, sauf pour dire comment ouvrir une carte fermée
+                FitText(title.uppercase(), if (!small) 27f else if (locked) 17f else 20f, weight = FontWeight.Black, italic = true, spacing = 0.5f, shadow = TITLE_SHADOW)
+                if (!small || locked) CardHint(desc, small)
             }
         }
         // pastille « choisi » (coche dessinée) dans le coin
