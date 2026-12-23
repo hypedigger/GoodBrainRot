@@ -85,6 +85,8 @@ object HighScores {
         const val GARDEN_ZEN = "garden_zen"
         const val GARDEN_RUSH = "garden_rush"
         const val GARDEN_SLICE = "garden_slice"
+        /** La boule qui ramasse tout : le plus d'objets collés, une clé par ville (« ball_sunny »…). */
+        const val BALL = "ball_"
         val ALL = listOf(BUBBLES, STARS, SHMUP, SHMUP_HARD, SHMUP_TIMED, SHMUP_BOSSRUSH, VROUM, VROUM_ENDLESS, GARDEN_ZEN, GARDEN_RUSH, GARDEN_SLICE)
     }
 }
