@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- « Les nombres » : compter loin, comparer, plus et moins, l'heure, la marchande (ui/school). -->
+    <string name="hub_maths">Les nombres</string>
+    <string name="activity_count_far">Compter loin</string>
+    <string name="activity_compare">Comparer</string>
+    <string name="activity_sums">Plus et moins</string>
+    <string name="activity_clock">Lire l’heure</string>
+    <string name="activity_shop">La marchande</string>
+    <string name="album_how_maths">Finis une série avec deux étoiles</string>
+
+    <!-- Consignes : affichées et dites -->
+    <string name="maths_how_many">Combien y en a-t-il ?</string>
+    <string name="maths_where_more">Où y en a-t-il le plus ?</string>
+    <string name="maths_where_less">Où y en a-t-il le moins ?</string>
+    <string name="maths_which_sign">Quel signe va au milieu ?</string>
+    <string name="maths_how_many_together">Combien en tout ?</string>
+    <string name="maths_how_many_left">Combien en reste-t-il ?</string>
+    <string name="maths_how_many_missing">Combien en manque-t-il ?</string>
+    <string name="maths_what_time">Quelle heure est-il ?</string>
+    <string name="maths_pay">Paie le juste prix</string>
+    <string name="maths_pay_both">Paie les deux ensemble</string>
+    <string name="maths_too_much">C’est trop</string>
+    <string name="maths_not_enough">Il n’y a pas encore assez</string>
+
+    <!-- Seulement affichés -->
+    <string name="maths_set_clock">Mets l’horloge à l’heure</string>
+    <string name="maths_is_less">%1$d est plus petit que %2$d</string>
+    <string name="maths_is_more">%1$d est plus grand que %2$d</string>
+    <string name="maths_is_same">%1$d et %2$d sont égaux</string>
+    <string name="maths_time_full">%1$d h</string>
+    <string name="maths_time">%1$d h %2$02d</string>
+    <string name="maths_ready">C’est prêt !</string>
+    <string name="maths_pay_button">Payer</string>
+
+    <!-- Les heures (dites et affichées), dans l'ordre : une heure pile, et quart, et demie, moins le quart, puis deux heures… -->
+    <string-array name="maths_times">
+        <item>une heure</item>
+        <item>une heure et quart</item>
+        <item>une heure et demie</item>
+        <item>deux heures moins le quart</item>
+        <item>deux heures</item>
+        <item>deux heures et quart</item>
+        <item>deux heures et demie</item>
+        <item>trois heures moins le quart</item>
+        <item>trois heures</item>
+        <item>trois heures et quart</item>
+        <item>trois heures et demie</item>
+        <item>quatre heures moins le quart</item>
+        <item>quatre heures</item>
+        <item>quatre heures et quart</item>
+        <item>quatre heures et demie</item>
+        <item>cinq heures moins le quart</item>
+        <item>cinq heures</item>
+        <item>cinq heures et quart</item>
+        <item>cinq heures et demie</item>
+        <item>six heures moins le quart</item>
+        <item>six heures</item>
+        <item>six heures et quart</item>
+        <item>six heures et demie</item>
+        <item>sept heures moins le quart</item>
+        <item>sept heures</item>
+        <item>sept heures et quart</item>
+        <item>sept heures et demie</item>
+        <item>huit heures moins le quart</item>
+        <item>huit heures</item>
+        <item>huit heures et quart</item>
+        <item>huit heures et demie</item>
+        <item>neuf heures moins le quart</item>
+        <item>neuf heures</item>
+        <item>neuf heures et quart</item>
+        <item>neuf heures et demie</item>
+        <item>dix heures moins le quart</item>
+        <item>dix heures</item>
+        <item>dix heures et quart</item>
+        <item>dix heures et demie</item>
+        <item>onze heures moins le quart</item>
+        <item>onze heures</item>
+        <item>onze heures et quart</item>
+        <item>onze heures et demie</item>
+        <item>douze heures moins le quart</item>
+        <item>douze heures</item>
+        <item>douze heures et quart</item>
+        <item>douze heures et demie</item>
+        <item>une heure moins le quart</item>
+    </string-array>
+</resources>

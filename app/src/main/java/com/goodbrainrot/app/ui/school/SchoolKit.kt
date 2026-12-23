@@ -130,6 +130,8 @@ internal class Series(private val context: Context, private val scope: Coroutine
     /** Change à chaque question, même quand la série recommence. */
     var round by mutableIntStateOf(0); private set
     var index by mutableIntStateOf(0); private set
+    /** Numéro de la série : change quand on rejoue. */
+    var serial by mutableIntStateOf(0); private set
     val answers = mutableStateListOf<QuizAnswer>()
     val tried = mutableStateListOf<String>()
     val faded = mutableStateListOf<String>()
@@ -147,6 +149,9 @@ internal class Series(private val context: Context, private val scope: Coroutine
     var target by mutableStateOf(Rect.Zero)
     val open get() = !busy && !solved && !over
     val stars get() = QuizRules.stars(Profiles.current().age, answers.count { it.firstTry }, answers.size, choices)
+
+    /** Fin de série, avec ses étoiles : l'autocollant qu'elle gagne, s'il y en a un. */
+    var finish: (Int) -> QuizItem? = { null }
 
     /** Pose la question ; fourni par l'activité. */
     var say: () -> Unit = {}
@@ -177,7 +182,7 @@ internal class Series(private val context: Context, private val scope: Coroutine
         val last = index >= total - 1
         var coins = Rewards.answer(age, firstTry = mistakes == 0, newItem = learned || sticker != null)
         var up = gainXp(QuizRules.xp(mistakes, points))
-        if (last) { coins += Rewards.finish(age, total); up = max(up, gainXp(QuizRules.bonusXp(stars, points))) }
+        if (last) { finish(stars)?.let { won.add(it) }; coins += Rewards.finish(age, total); up = max(up, gainXp(QuizRules.bonusXp(stars, points))) }
         Settings.addCoins(coins); earned += coins
         party++
         Haptics.success(context)
@@ -216,7 +221,7 @@ internal class Series(private val context: Context, private val scope: Coroutine
     }
 
     private fun next() { tried.clear(); faded.clear(); solved = false; busy = true; round++ }
-    fun restart() { Tts.stop(); answers.clear(); won.clear(); score = 0; earned = 0; index = 0; levelUp = 0; QuizPhotos.forget(); next(); over = false }
+    fun restart() { Tts.stop(); answers.clear(); won.clear(); score = 0; earned = 0; index = 0; levelUp = 0; serial++; QuizPhotos.forget(); next(); over = false }
 }
 
 @Composable

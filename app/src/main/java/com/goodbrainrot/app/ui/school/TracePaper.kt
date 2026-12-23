@@ -74,21 +74,32 @@ private fun Path.addStroke(s: Glyphs.Stroke, d: Float, p: Placing, warp: ((Float
 /** Lettre posée à plat (tableau des lettres, autocollants) : en arc-en-ciel si elle est [done], sinon en pointillé pâle. */
 internal fun DrawScope.flatGlyph(g: Glyphs.Glyph, area: Rect, done: Boolean, ink: Color = Color(0xFF3A1D5C), margin: Float = 12f) {
     val p = place(g, area, margin)
+    if (done) { inkGlyph(g, p, area, ink = ink); return }
+    lineGlyph(g, p, Color(0x2E3A1D5C), 16f)
+    val path = Path().apply { for (s in g.strokes) if (!s.dot) addStroke(s, s.len, p, null) }
+    drawPath(path, Color(0xFF8F84A8), style = Stroke(3.2f * p.k, cap = StrokeCap.Round, join = StrokeJoin.Round, pathEffect = PathEffect.dashPathEffect(floatArrayOf(0.1f, 8f * p.k))))
+}
+
+/** D'une seule couleur, d'un trait large de [weight]. */
+internal fun DrawScope.lineGlyph(g: Glyphs.Glyph, p: Placing, color: Color, weight: Float) {
+    val path = Path().apply { for (s in g.strokes) if (!s.dot) addStroke(s, s.len, p, null) }
+    drawPath(path, color, style = Stroke(weight * p.k, cap = StrokeCap.Round, join = StrokeJoin.Round))
+    for (s in g.strokes) if (s.dot) drawCircle(color, weight * p.k * 0.55f, Offset(p.ox + s.x[0] * p.k, p.oy + s.y[0] * p.k))
+}
+
+/** En autocollant arc-en-ciel : liseré blanc, contour violet nuit. [plain] : un signe, d'une couleur unie. */
+internal fun DrawScope.inkGlyph(g: Glyphs.Glyph, p: Placing, area: Rect, plain: Boolean = false, ink: Color = Color(0xFF3A1D5C)) {
     val path = Path().apply { for (s in g.strokes) if (!s.dot) addStroke(s, s.len, p, null) }
     val dots = g.strokes.filter { it.dot }.map { Offset(p.ox + it.x[0] * p.k, p.oy + it.y[0] * p.k) }
     fun ink(width: Float, color: Color) {
         drawPath(path, color, style = Stroke(width * p.k, cap = StrokeCap.Round, join = StrokeJoin.Round))
         for (d in dots) drawCircle(color, width * p.k * 0.55f, d)
     }
-    if (done) {
-        val brush = Brush.linearGradient(Rainbow, Offset(area.right, area.top), Offset(area.left, area.bottom))
-        ink(26f, Color.White); ink(21f, ink)
-        drawPath(path, brush, style = Stroke(14f * p.k, cap = StrokeCap.Round, join = StrokeJoin.Round))
-        for (d in dots) drawCircle(brush, 7.7f * p.k, d)
-    } else {
-        ink(16f, Color(0x2E3A1D5C))
-        drawPath(path, Color(0xFF8F84A8), style = Stroke(3.2f * p.k, cap = StrokeCap.Round, join = StrokeJoin.Round, pathEffect = PathEffect.dashPathEffect(floatArrayOf(0.1f, 8f * p.k))))
-    }
+    ink(26f, Color.White); ink(21f, ink)
+    if (plain) { ink(14f, Color(0xFFFFD45E)); return }
+    val brush = Brush.linearGradient(Rainbow, Offset(area.right, area.top), Offset(area.left, area.bottom))
+    drawPath(path, brush, style = Stroke(14f * p.k, cap = StrokeCap.Round, join = StrokeJoin.Round))
+    for (d in dots) drawCircle(brush, 7.7f * p.k, d)
 }
 
 /** Les étincelles : elles naissent sous le doigt, flottent, retombent et s'éteignent. */

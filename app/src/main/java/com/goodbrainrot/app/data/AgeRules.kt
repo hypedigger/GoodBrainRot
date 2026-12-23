@@ -84,7 +84,7 @@ object AgeRules {
                 QuizType.JOB to Window(8, 1),
                 QuizType.SOUND to Window(10, 1)
             ),
-            hidden = listOf(Routes.SHMUP, Routes.QUIZ_FLAG, Routes.HUB_LETTERS, HARD_SONGS),
+            hidden = listOf(Routes.SHMUP, Routes.QUIZ_FLAG, Routes.HUB_LETTERS, Routes.HUB_MATHS, HARD_SONGS),
             vroumDifficulty = 0,
             arcadeSeconds = 60,                      // deux fois plus long : les étoiles accélèrent deux fois moins vite
             stars = 0.5f to 0.7f,                    // plus doux : trois étoiles dès 7 sur 10
@@ -94,7 +94,7 @@ object AgeRules {
             answers = LEGACY.answers,
             flagAnswers = LEGACY.flagAnswers,
             windows = LEGACY.windows,
-            hidden = listOf(Routes.SHMUP),
+            hidden = listOf(Routes.SHMUP, Routes.HUB_MATHS),
             vroumDifficulty = 0,
             arcadeSeconds = 30
         ),
