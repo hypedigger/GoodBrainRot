@@ -56,7 +56,7 @@ internal fun MB.rope(p: FloatArray, r0: Float, r1: Float = r0, seg: Int = 12, su
 internal fun MB.puffy(thick: Float, seg: Int = 48, rings: Int = 7, edge: (Float) -> Pair<Float, Float>) {
     val rows = rings * 2 + 1; val cols = seg + 1
     val v = FloatArray(rows * cols * 3); val ref = FloatArray(v.size); val uv = FloatArray(rows * cols * 2)
-    for (i in 0 until rows) { val a = PI.toFloat() * i / (rows - 1); val r = sin(a).pow(0.55f); val z = cos(a) * thick
+    for (i in 0 until rows) { val a = PI.toFloat() * i / (rows - 1); val r = max(0f, sin(a)).pow(0.55f); val z = cos(a) * thick
         for (j in 0 until cols) { val (x, y) = edge(j.toFloat() / seg % 1f); val o = (i * cols + j) * 3; v[o] = x * r; v[o + 1] = y * r; v[o + 2] = z; ref[o] = x * r; ref[o + 1] = y * r; ref[o + 2] = z * 4f } }
     grid(rows, cols, v, uv, ref, null, true)
 }
@@ -121,13 +121,13 @@ internal class Toon(val look: Buddy, val growth: Int, detail: Float = 1f) {
             b.mat(gloss) { b.pebble(0f, 0f, 0f, rx, ry, rz, n(52), n(66), e, taper) { x, y, z ->
                 var t = 0f; var col = pale
                 when (kind) {
-                    Kind.TUFT, Kind.FLOP -> t = 1f - sstep(0.40f, 0.47f, dist(x * 0.82f, y, z, 0f, -0.42f, 0.86f))
-                    Kind.PRANCE -> { t = 1f - sstep(0.36f, 0.42f, dist(x * 0.8f, y, z, 0f, -0.44f, 0.86f)); if (t < 0.5f && y > 0.35f && z > -0.4f) { val s = sstep(0.45f, 0.75f, cos(x * 13f)); if (s > 0f) { t = s; col = pop } } }
-                    Kind.PLATES -> t = sstep(0.0f, 0.06f, -y - 0.22f) * sstep(0f, 0.2f, z)
-                    Kind.CREST -> { val k = min(dist(abs(x), y, z, 0.36f, 0.08f, 0.88f), dist(x, y, z, 0f, -0.3f, 0.95f)); t = 1f - sstep(0.42f, 0.48f, k) }
-                    Kind.CYCLO -> { val k = listOf(floatArrayOf(-0.72f, 0.45f, 0.5f), floatArrayOf(0.8f, 0.05f, 0.55f), floatArrayOf(0.45f, 0.82f, 0.2f), floatArrayOf(-0.85f, -0.2f, 0.2f)).minOf { dist(x, y, z, it[0], it[1], it[2]) }; t = 1f - sstep(0.15f, 0.19f, k); col = pop }
+                    Kind.TUFT, Kind.FLOP -> t = 1f - sstep(0.38f, 0.50f, dist(x * 0.82f, y, z, 0f, -0.42f, 0.86f))
+                    Kind.PRANCE -> { t = 1f - sstep(0.33f, 0.45f, dist(x * 0.8f, y, z, 0f, -0.44f, 0.86f)); if (t < 0.5f && y > 0.35f && z > -0.4f) { val s = sstep(0.45f, 0.75f, cos(x * 13f)); if (s > 0f) { t = s; col = pop } } }
+                    Kind.PLATES -> t = sstep(-0.03f, 0.09f, -y - 0.22f) * sstep(0f, 0.2f, z)
+                    Kind.CREST -> { val k = min(dist(abs(x), y, z, 0.36f, 0.08f, 0.88f), dist(x, y, z, 0f, -0.3f, 0.95f)); t = 1f - sstep(0.39f, 0.51f, k) }
+                    Kind.CYCLO -> { val k = listOf(floatArrayOf(-0.72f, 0.45f, 0.5f), floatArrayOf(0.8f, 0.05f, 0.55f), floatArrayOf(0.45f, 0.82f, 0.2f), floatArrayOf(-0.85f, -0.2f, 0.2f)).minOf { dist(x, y, z, it[0], it[1], it[2]) }; t = 1f - sstep(0.11f, 0.22f, k); col = pop }
                     Kind.DROP -> { t = sstep(0.35f, 0.9f, y) * 0.55f }
-                    Kind.ASTRO -> t = 1f - sstep(0.62f, 0.68f, dist(x * 0.78f, y * 1.0f, z, 0f, -0.08f, 0.94f))
+                    Kind.ASTRO -> t = 1f - sstep(0.59f, 0.71f, dist(x * 0.78f, y * 1.0f, z, 0f, -0.08f, 0.94f))
                     else -> {}
                 }
                 b.paintMix(main, col, t, 1f - 0.32f * sstep(0.55f, 1f, -y))

@@ -53,6 +53,8 @@ internal class ArenaScene(first: Buddy, growth: Int) : ToyScene("Arena") {
     @Volatile var fightY = 0f
     /** Pour les captures : fige le rythme. */
     @Volatile var tempo = 1f
+    /** Durée moyenne d'une image (ms), pour alléger le dessin sur un téléphone modeste. */
+    @Volatile var pace = 16f; private var beat = 0L
 
     private enum class Cmd { HOP, POWER, ACT, POKE, PET, TWIRL }
     private val inbox = ConcurrentLinkedQueue<Cmd>()
@@ -157,7 +159,7 @@ internal class ArenaScene(first: Buddy, growth: Int) : ToyScene("Arena") {
         val beans = listOf(0xF05D5E, 0xFFB52E, 0x43BFA0, 0x4C8BF5, 0xA66BEF, 0xFF7FB5, 0x74CC4B, 0xFF8648).map { rgb(it.toLong()) }; val rnd = Random(21)
         class Seat(val a: Float, val r: Float, val y: Float); val seats = ArrayList<Seat>()
         for (i in 0..4) { val r = R0 + i * DR + 0.42f; val step = 0.60f / r; var a = pi - 1.42f + rnd.nextFloat() * step; while (a < pi + 1.42f) { if (rnd.nextFloat() > 0.08f) seats.add(Seat(a + (rnd.nextFloat() - 0.5f) * 0.12f / r, r, Y0 + i * DY)); a += step } }
-        crowdM = List(4) { g -> take(b) { for ((k, s) in seats.withIndex()) if ((k * 7 + k / 5) % 4 == g) { b.push(); b.translate(sin(s.a) * s.r, s.y, cos(s.a) * s.r); b.rotate(Math.toDegrees(s.a.toDouble()).toFloat() + 180f, 0f, 1f, 0f); bean(b, beans[rnd.nextInt(8)], 0.85f + 0.3f * rnd.nextFloat(), rnd.nextInt(3), 1f); b.pop() } } }
+        crowdM = List(4) { g -> take(b) { for ((k, s) in seats.withIndex()) if ((k * 7 + k / 5) % 4 == g) { b.push(); b.translate(sin(s.a) * s.r, s.y, cos(s.a) * s.r); b.rotate(Math.toDegrees(s.a.toDouble()).toFloat() + 180f, 0f, 1f, 0f); bean(b, beans[rnd.nextInt(8)], 0.85f + 0.3f * rnd.nextFloat(), rnd.nextInt(3), if (s.r < R0 + 1.5f * DR) 1.7f else if (s.r < R0 + 2.5f * DR) 1.3f else 1f); b.pop() } } }
         fanM = List(5) { g -> take(b) { bean(b, beans[(g * 3 + 1) % 8], 1f, g % 3, 2.2f) } }
     }
     private fun arch(u: Float, w: Float, h: Float): Pair<Float, Float> { val a = u * TAU; val x = cos(a); val y = sin(a); return if (y >= 0f) x * w to y * w + (h - w) else (x * 1.35f).coerceIn(-1f, 1f) * w to -h * min(1f, abs(y) * 1.6f) }
@@ -185,6 +187,7 @@ internal class ArenaScene(first: Buddy, growth: Int) : ToyScene("Arena") {
     fun roar(k: Float) { cheer = min(1.6f, cheer + k) }
 
     override fun frame(dt: Float) {
+        val now = System.nanoTime(); if (beat != 0L) pace += ((now - beat) / 1e6f - pace) * 0.03f; beat = now
         nextMe?.let { meToon = it; nextMe = null; if (phase == Phase.PET) { meRig.bump(-7f); trick = 1; trickT = 0f; puffs(0f, 0.1f, 0.2f, 8, 0.5f) } }
         nextFight?.let { nextFight = null; sim = it.sim; foeToon = it.foe; phase = Phase.INTRO; intro = 0f; party = 0f; bounce = 0; landed = false; landedFoe = false; shouts.clear(); carry = 0f; stop = 0f; slowLeft = 0f; show.reset(); laughMe = 0f; laughFoe = 0f; energy = 0f; foeEnergy = 0f; ring = -1f; danger = -1f }
         while (true) command(inbox.poll() ?: break)
@@ -336,10 +339,10 @@ internal class ArenaScene(first: Buddy, growth: Int) : ToyScene("Arena") {
         val fov = 36f; val th = tan(Math.toRadians(fov / 2.0)).toFloat()
         // match : les deux tiennent dans la largeur, on suit l'action de près
         val s = sim; var fx = 0f; var fy = 0.86f; var z = 1f
-        if (s != null) { fx = (meRig.x + foeRig.x) * 0.5f * 0.6f; val hi = max(meRig.y, foeRig.y).coerceAtMost(2f); fy += hi * 0.16f; if (phase == Phase.PARTY) { val w = if (s.won) meRig else foeRig; val q = sstep(0.9f, 2.0f, party); fx = w.x * 0.7f * q; z = 1f - 0.12f * q; fy = 1.0f } else { val gap = abs(meRig.x - foeRig.x); z = 0.93f + 0.07f * sstep(0.9f, 1.4f, gap) + 0.22f * sstep(1.45f, 2.1f, max(meRig.size, foeRig.size)); if (phase == Phase.INTRO) z = 1.12f - 0.12f * sstep(0f, 2.2f, intro) } }
+        if (s != null) { fx = (meRig.x + foeRig.x) * 0.5f * 0.6f; val hi = max(meRig.y, foeRig.y).coerceAtMost(2f); fy += hi * (if (asp > 1f) 0.30f else 0.16f); if (phase == Phase.PARTY) { val w = if (s.won) meRig else foeRig; val q = sstep(0.9f, 2.0f, party); val l = if (s.won) foeRig else meRig; fx = (w.x + (l.x - w.x) * 0.36f) * q; z = 1.02f; fy = 1.02f } else { val gap = abs(meRig.x - foeRig.x); z = 0.93f + 0.07f * sstep(0.9f, 1.4f, gap) + 0.22f * sstep(1.45f, 2.1f, max(meRig.size, foeRig.size)); if (phase == Phase.INTRO) z = 1.12f - 0.12f * sstep(0f, 2.2f, intro) } }
         z *= show.wide
         focusX += (fx - focusX) * (1f - exp(-dt * 4f)); focusY += (fy - focusY) * (1f - exp(-dt * 4f)); zoom += (z - zoom) * (1f - exp(-dt * 5f))
-        val dF = max(1.42f / (th * asp), 1.40f / th) * zoom
+        val dF = max(1.60f / (th * asp), 1.58f / th) * zoom
         val dP = max(0.98f / (th * asp), 1.05f / th) * petZoom
         val d = dP + (dF - dP) * k; camD = d
         val a = (0.05f * sin(clock * 0.23f)) * k - 0.16f * k + 0.10f * sin(clock * 0.31f) * (1f - k) + (if (phase == Phase.INTRO) -0.5f * (1f - sstep(0f, 2.4f, intro)) else 0f); camA = a
