@@ -1,0 +1,80 @@
+package com.goodbrainrot.app.ui.toss
+
+import com.goodbrainrot.app.data.AgeBand
+import com.goodbrainrot.app.data.AgeRules
+import com.goodbrainrot.app.data.Rewards
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import kotlin.math.abs
+
+/** Le grand lancer : mieux on vise l'instant, plus la boule va loin ; un petit ne rate jamais ; rien ne dure trop. */
+class TossWorldTest {
+    private fun rules(b: AgeBand) = AgeRules.of(b).toss
+    private fun drain(w: TossWorld, out: MutableList<TossEvent>) { while (w.events.isNotEmpty()) out.add(w.events.removeFirst()) }
+
+    /** Un lancer, touché [late] secondes après le bon moment ; [puff] : souffle dès que possible. */
+    private fun throwOnce(w: TossWorld, late: Float, puff: Boolean = false, out: MutableList<TossEvent> = ArrayList()): Int {
+        w.start(); var t = 0f; val n = w.throws.size; var tapped = false
+        while (w.throws.size == n && t < 40f) {
+            if (!tapped && w.phase == TossPhase.WIND && w.t >= w.sweet + late) { w.tap(); tapped = true }
+            if (puff && w.phase == TossPhase.FLY && w.t > 0.8f) w.tap()
+            w.step(1f / 60f); t += 1f / 60f; drain(w, out)
+        }
+        assertTrue("too long", t < 40f); return w.throws.last()
+    }
+
+    @Test fun better_timing_goes_farther() {
+        for (b in AgeBand.entries) { val r = rules(b)
+            // piste sans obstacles : seul le geste compte
+            fun at(e: Float) = TossWorld(r, 3).let { it.spots.clear(); throwOnce(it, e * r.window) }
+            val perfect = at(0f); assertTrue("$b $perfect", perfect > at(0.5f) && at(0.5f) > at(0.9f)); assertTrue("$b", at(-0.5f) < perfect)
+        }
+    }
+
+    @Test fun distances_suit_each_age() {
+        for (seed in 1L..30L) {
+            val small = throwOnce(TossWorld(rules(AgeBand.AGE_3_4), seed), 0f); assertTrue("$seed $small", small in 6..25)
+            val big = throwOnce(TossWorld(rules(AgeBand.AGE_7_PLUS), seed), 0f); assertTrue("$seed $big", big in 30..260)
+        }
+    }
+
+    @Test fun youngest_never_misses() {
+        for (k in 1..20) { val w = TossWorld(rules(AgeBand.AGE_3_4), k.toLong()); val out = ArrayList<TossEvent>()
+            throwOnce(w, -w.sweet * k / 21f, out = out); assertTrue(out.none { it === TossEvent.Whiff }); assertTrue(out.any { it is TossEvent.Hit && it.quality >= rules(AgeBand.AGE_3_4).floor }) }
+    }
+
+    @Test fun a_miss_costs_nothing_and_waiting_is_fine() {
+        val w = TossWorld(rules(AgeBand.AGE_7_PLUS), 2); w.start(); repeat(30) { w.step(1f / 60f) }; w.tap(); val out = ArrayList<TossEvent>(); drain(w, out)
+        assertTrue(out.any { it === TossEvent.Whiff }); repeat(60 * 30) { w.step(1f / 60f) }
+        assertEquals(TossPhase.WIND, w.phase); assertTrue(w.throws.isEmpty())
+    }
+
+    @Test fun the_ball_meets_the_club_at_the_sweet_moment() {
+        for (b in AgeBand.entries) { val w = TossWorld(rules(b)); assertEquals(TossWorld.HIT_Y, w.airY(w.sweet), 0.001f); assertTrue(w.airY(w.sweet - 0.1f) > TossWorld.HIT_Y); assertTrue(w.airY(w.sweet + 0.1f) < TossWorld.HIT_Y) }
+    }
+
+    @Test fun puffs_help_and_are_counted() {
+        val r = rules(AgeBand.AGE_7_PLUS); fun go(p: Boolean, out: MutableList<TossEvent>) = TossWorld(r, 5).let { it.spots.clear(); throwOnce(it, 0f, p, out) }
+        val a = ArrayList<TossEvent>(); val b = ArrayList<TossEvent>(); assertTrue(go(true, a) > go(false, b)); assertEquals(r.puffs, a.count { it === TossEvent.Puff }); assertEquals(0, b.count { it === TossEvent.Puff })
+    }
+
+    @Test fun posts_are_called_in_order_up_to_the_distance() {
+        val w = TossWorld(rules(AgeBand.AGE_3_4), 8); val out = ArrayList<TossEvent>(); val n = throwOnce(w, 0f, out = out)
+        assertEquals((1..n).toList(), out.filterIsInstance<TossEvent.Post>().map { it.number })
+    }
+
+    @Test fun three_throws_then_the_question() {
+        val w = TossWorld(rules(AgeBand.AGE_5_6), 4); val out = ArrayList<TossEvent>()
+        for (e in listOf(0.2f, 0f, -0.1f)) { throwOnce(w, e * w.rules.window, out = out); repeat(200) { w.step(1f / 60f) }; drain(w, out) }
+        assertEquals(TossPhase.DONE, w.phase); assertEquals(3, w.throws.size); assertEquals(1, out.count { it === TossEvent.Done })
+        val f = w.farthest(); if (f >= 0) assertEquals(w.throws.max(), w.throws[f])
+    }
+
+    @Test fun the_track_repeats_without_a_step_and_is_flat_at_the_start() {
+        assertEquals(TossWorld.ground(0f), TossWorld.ground(TossWorld.PERIOD_X), 0.001f); assertTrue(abs(TossWorld.ground(TossWorld.START_X)) < 0.15f)
+        assertEquals(TossWorld.ground(7f), TossArt.height(7f, -0.5f), 0.001f)
+    }
+
+    @Test fun pay_is_like_a_race_and_a_right_answer_adds_a_little() { assertTrue(Rewards.toss(3, true) > Rewards.toss(3, false)); assertTrue(Rewards.toss(3, true) in 60..110); assertEquals(0, Rewards.toss(0, false)) }
+}

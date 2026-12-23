@@ -65,6 +65,9 @@ object Rewards {
     /** Boîte à matières : une réaction découverte, payée une seule fois par enfant. Le reste du jeu ne rapporte rien. */
     const val WONDER = 20
 
+    /** Le grand lancer : [throws] lancers, et un petit plus pour avoir trouvé le plus long du premier coup. */
+    fun toss(throws: Int, right: Boolean): Int = throws * 22 + (if (right) 18 else 0)
+
     /** Un morceau de difficulté [level] (1 à 3) joué en entier ; [first] : l'enfant ne le savait pas encore. */
     fun song(level: Int, first: Boolean): Int = SONG[(level - 1).coerceIn(0, 2)] + (if (first) NEW_SONG else 0)
 

@@ -33,6 +33,12 @@
     <string name="activity_stars">Star rain</string>
     <string name="activity_jump">Jump to the Stars</string>
     <string name="jump_result">Cloud reached: %1$d. Stars caught: %2$d.</string>
+    <string name="activity_toss">The Big Throw</string>
+    <string name="toss_which">Which went farthest?</string>
+    <plurals name="toss_metres">
+        <item quantity="one">%d metre</item>
+        <item quantity="other">%d metres</item>
+    </plurals>
     <string name="activity_shmup">Crimson Sky</string>
     <string name="activity_vroum">Vroum Vrouuuuuuum</string>
     <string name="activity_garden">Zen Gardener</string>
