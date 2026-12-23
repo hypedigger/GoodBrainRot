@@ -197,14 +197,16 @@ internal class JumpScene(first: JumpWorld) : ToyScene {
     }
     private fun clouds(g: ToyGfx, shadow: Boolean) {
         for (c in w.clouds) {
-            if (abs(c.y - camY) > 11f) continue
+            // l'ombre ne couvre que les abords de la grenouille ; la scène, que ce qui se voit
+            if (if (shadow) abs(c.y - w.y) > SHADE else !g.seesY(c.y, 0f, 1.5f)) continue
             if (c.kind == CloudKind.MOON) { Matrix.setIdentityM(a, 0); Matrix.translateM(a, 0, c.x, c.y + 0.02f, MOON_Z - 1.6f * c.back); Matrix.scaleM(a, 0, 0.6f, 0.6f, 0.6f); g.draw(m[Mesh.MOON], a); if (!shadow) number(g, c, 0.62f, -1.45f, MOON_Z + 1.55f - 1.6f * c.back); continue }
             if (!cloudAt(c)) continue
             if (!shadow) when (c.kind) {
                 CloudKind.MELTING -> g.tint(0xB9CDF7); CloudKind.SPRING -> g.tint(0xFFE0EF); CloudKind.MOVING -> g.tint(0xE6F4FF); CloudKind.WIDE -> g.tint(0xFFF3E6)
                 else -> if (c.step % 3 == 1) g.tint(0xF3EEFF) else if (c.step % 3 == 2) g.tint(0xFFF1F6)
             }
-            g.draw(m[Mesh.CLOUD + c.step % 2], a)
+            g.draw(m[(if (shadow) Mesh.FAR_CLOUD else Mesh.CLOUD) + c.step % 2], a)
+            if (shadow && c.kind != CloudKind.SPRING) continue
             if (c.kind == CloudKind.SPRING) { val e = if (c.hit in 0f..1f) sin(c.hit * 24f) * exp(-c.hit * 5f) else 0.04f * sin(wind * 5f); Matrix.scaleM(b, 0, a, 0, 1f + 0.12f * e, 1f - 0.5f * e, 1f); g.draw(m[Mesh.JELLY], b) }
             if (shadow) continue
             if (c.kind == CloudKind.MOVING) for (s in intArrayOf(1, -1)) { Matrix.translateM(b, 0, a, 0, s * 1.42f, -0.35f, 0.1f); Matrix.rotateM(b, 0, s * 62f, 0f, 1f, 0f); Matrix.rotateM(b, 0, (wind * 620f) % 360f, 0f, 0f, 1f); g.draw(m[Mesh.PROP], b) }
@@ -240,7 +242,7 @@ internal class JumpScene(first: JumpWorld) : ToyScene {
         frog(g, false); clouds(g, false)
         if (balloonAt()) g.draw(m[Mesh.BALLOON], a)
         for (s in w.stars) {
-            if (s.taken >= 0f || abs(s.y - camY) > 8f) continue
+            if (s.taken >= 0f || !g.seesY(s.y, 0f, 0.6f)) continue
             val p = (1f + 0.08f * sin(wind * 4f + s.y)) * ((ceiling - s.y) / 0.8f).coerceIn(0f, 1f); if (p < 0.05f) continue; Matrix.setIdentityM(a, 0); Matrix.translateM(a, 0, s.x, s.y + 0.08f * sin(wind * 2f + s.x), 0f); Matrix.rotateM(a, 0, 28f * sin(wind * 1.8f + s.y), 0f, 1f, 0f); Matrix.scaleM(a, 0, 0.34f * p, 0.34f * p, 0.34f * p)
             g.draw(m[Mesh.STAR], a); g.sprite(s.x, s.y, -0.2f, 0.95f, 0, 1f, 0.78f, 0.35f, 0.30f)
         }
@@ -262,22 +264,21 @@ internal class JumpScene(first: JumpWorld) : ToyScene {
         val top = 26f; val c = g.cam
         for (s in intArrayOf(-1, 1)) {
             val off = if (s < 0) 0f else 1.6f; val z = -9f; val x = c.at[0] + s * min(7.2f, (c.eye[2] - z) * c.tanV * c.aspect * 0.97f)
-            for (k in -4..(top / 3.4f).toInt()) { val y = k * 4f + off; val dy = y - (camY - par); if (abs(dy) > 14f || y > top + off) continue
+            for (k in -4..(top / 3.4f).toInt()) { val y = k * 4f + off; val dy = y - (camY - par); if (y > top + off || !g.seesY(camY + dy, z, 2.6f)) continue
                 Matrix.setIdentityM(a, 0); Matrix.translateM(a, 0, x, camY + dy, z); Matrix.rotateM(a, 0, -s * 16f, 0f, 1f, 0f); g.tint(0xE6CDEE); g.draw(m[Mesh.TOWER], a) }
-            for (k in 0..2) { val y = off + (if (s < 0) 10.4f else 5.2f) + k * 11.5f - (if (k == 2) 1f else 0f); val dy = y - (camY - par); if (abs(dy) > 15f) continue
+            for (k in 0..2) { val y = off + (if (s < 0) 10.4f else 5.2f) + k * 11.5f - (if (k == 2) 1f else 0f); val dy = y - (camY - par); if (!g.seesY(camY + dy, z, 1.8f)) continue
                 Matrix.setIdentityM(a, 0); Matrix.translateM(a, 0, x, camY + dy, z + 0.4f); Matrix.rotateM(a, 0, wind * 8f, 0f, 1f, 0f); g.draw(m[Mesh.LANTERN], a) }
         }
         // grands nuages roses : une mer au départ, puis quelques-uns qui flottent
         for (i in 0 until 22) {
             val sea = i < 14; val z = -5f - (i * 5 % 9); val x = (frac(i * 0.618f) * 2f - 1f) * (if (sea) 11f else 9f) + 0.4f * sin(wind * 0.2f + i)
-            val y0 = if (sea) -5.6f + (i % 3) * 0.7f - z * -0.10f else 6f + (i - 14) * 7.5f; val dy = y0 - camY * 0.55f; if (abs(dy) > 16f) continue
-            val sc = (if (sea) 2.6f else 1.5f) + 0.8f * frac(i * 0.37f)
+            val y0 = if (sea) -5.6f + (i % 3) * 0.7f - z * -0.10f else 6f + (i - 14) * 7.5f; val dy = y0 - camY * 0.55f; val sc = (if (sea) 2.6f else 1.5f) + 0.8f * frac(i * 0.37f); if (!g.seesY(camY + dy, z, sc) || !g.seesX(x, z, sc * 1.6f)) continue
             Matrix.setIdentityM(a, 0); Matrix.translateM(a, 0, x, camY + dy, z); Matrix.scaleM(a, 0, sc, sc, sc); g.tint(PUFF[i % PUFF.size]); g.draw(m[Mesh.FAR_CLOUD], a)
         }
         // planètes, anneaux et montgolfières, à des hauteurs différentes
         for (i in 0 until 18) {
-            val s = if (i % 2 == 0) -1f else 1f; val y0 = 1.5f + i * 4.6f; val dy = y0 - camY * (0.42f + 0.05f * (i % 3)); if (abs(dy) > 13f) continue
-            val x = s * (3.4f + 2.6f * frac(i * 0.43f)); val z = -7f - (i % 4) * 1.6f; val y = camY + dy + 0.25f * sin(wind * 0.6f + i)
+            val s = if (i % 2 == 0) -1f else 1f; val y0 = 1.5f + i * 4.6f; val dy = y0 - camY * (0.42f + 0.05f * (i % 3)); val x = s * (3.4f + 2.6f * frac(i * 0.43f)); val z = -7f - (i % 4) * 1.6f; if (!g.seesY(camY + dy, z, 1.6f) || !g.seesX(x, z, 1.6f)) continue
+            val y = camY + dy + 0.25f * sin(wind * 0.6f + i)
             Matrix.setIdentityM(a, 0); Matrix.translateM(a, 0, x, y, z)
             when { i % 5 == 1 -> { val q = 0.42f; Matrix.scaleM(a, 0, q, q, q); g.draw(m[Mesh.BALLOON], a) }
                 i % 5 == 3 -> { Matrix.rotateM(a, 0, 24f, 0f, 0f, 1f); Matrix.rotateM(a, 0, 18f, 1f, 0f, 0f); val q = 0.75f + 0.3f * frac(i * 0.7f); Matrix.scaleM(a, 0, q, q, q); g.tint(TONES[i % TONES.size]); g.draw(m[Mesh.SATURN], a) }
@@ -288,6 +289,8 @@ internal class JumpScene(first: JumpWorld) : ToyScene {
 
     private companion object {
         const val FOV = 36f; const val LEAD = 1.5f; const val MOON_Z = -1.3f
+        /** Au-dessus ou au-dessous de la grenouille, distance où un nuage peut encore ombrer ce qu'on voit près d'elle. */
+        const val SHADE = 5.2f
         val INKS = intArrayOf(0xFF5C86, 0xFF8A2E, 0x18B08A, 0x2F8DF5, 0x8A5CF0)
         val PUFF = intArrayOf(0xF7B6D2, 0xC7B4F2, 0xF9C9D8, 0xB4B9F4); val TONES = intArrayOf(0xF2A65A, 0x5CC7E6, 0xF283A8, 0x9C86F0, 0x7ED9A8, 0xFFE08A)
         // hauteur, puis haut, milieu et bas du ciel, puis voiles de couleur
