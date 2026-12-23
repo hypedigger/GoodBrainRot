@@ -28,6 +28,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -57,6 +58,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.goodbrainrot.app.Haptics
 import com.goodbrainrot.app.R
 import com.goodbrainrot.app.Settings
@@ -66,6 +68,7 @@ import com.goodbrainrot.app.data.HighScores
 import com.goodbrainrot.app.data.Rewards
 import com.goodbrainrot.app.ui.EndButton
 import com.goodbrainrot.app.ui.PaperTitle
+import com.goodbrainrot.app.ui.QuizFont
 import com.goodbrainrot.app.ui.QuizInk
 import com.goodbrainrot.app.ui.QuizText
 import com.goodbrainrot.app.ui.RewardStrip
@@ -147,7 +150,7 @@ internal fun BallHudLayer(hud: BallHud, stage: BallStage, town: Int, icons: Map<
         val hop = remember { Animatable(1f) }; LaunchedEffect(hud.count) { if (hud.count > 0) { hop.snapTo(1.14f); hop.animateTo(1f, spring(dampingRatio = 0.5f, stiffness = 500f)) } }
         Row(Modifier.align(Alignment.BottomStart).padding(14.dp).graphicsLayer { scaleX = hop.value; scaleY = hop.value }.menuGlass(18.dp).padding(horizontal = 11.dp, vertical = 5.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(7.dp)) {
             Canvas(Modifier.size(25.dp * u)) { miniBall(town) }
-            QuizText("${hud.count}", maxSp = 22f * u)
+            Text("${hud.count}", fontSize = (22f * u).sp, lineHeight = (25f * u).sp, fontWeight = FontWeight.Black, fontFamily = QuizFont, color = QuizInk, maxLines = 1)      // (jamais remesuré : il change trop vite)
         }
     }
     if (hud.hand) Hand(stage)

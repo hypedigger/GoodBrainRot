@@ -17,7 +17,7 @@ import kotlin.math.tan
 //
 // Chaque objet du jeu est modelé ici avec quelques formes rondes (boule, boîte aux bords doux, tour de potier, boudin,
 // découpe épaisse), aux normales exactes : les reflets glissent bien. [q] règle la finesse : le même modelage donne la
-// version de près (1) et la version de loin (0,5).
+// version de près (1), la version de loin (0,5) et, fondue par [melt], la version minuscule (aussi celle des ombres).
 //
 // Sommet envoyé à la carte graphique : 24 octets = position (3 flottants), normale + brillance (4 octets signés),
 // couleur + occlusion (4 octets), teinte / lumière propre / vernis / libre (4 octets).
@@ -276,6 +276,55 @@ internal class Clay(val q: Float = 1f) {
 
     /** Toit à deux pentes : largeur [hx], hauteur [h], profondeur [hz], posé en [y] ; faîte le long de z. */
     fun gable(y: Float, hx: Float, h: Float, hz: Float, bev: Float = 0.12f) { push(); move(0f, y + h / 3f, 0f); cut(floatArrayOf(-hx, -h / 3f, hx, -h / 3f, 0f, h * 2f / 3f), hz, bev); pop() }
+
+    // ------------------------------------------------------------------ fonte
+    /**
+     * Version à peu de triangles, pour ce qui est petit à l'écran et pour les ombres : les morceaux plus petits que [cut] fois
+     * l'objet disparaissent, les morceaux tout simples ou en fil (pieds, tiges) restent, le reste fond sur une grille de
+     * [cells] cases (les points d'une même case se rejoignent ; couleurs et arêtes franches restent séparées).
+     */
+    fun melt(cells: Int, cut: Float): Clay {
+        if (nv == 0) return this
+        val root = IntArray(nv) { it }
+        fun find(a: Int): Int { var i = a; while (root[i] != i) { root[i] = root[root[i]]; i = root[i] }; return i }
+        // (les coutures d'une même forme ont les mêmes points : on les recolle d'abord)
+        val same = HashMap<Long, Int>(nv * 2); val lo = floatArrayOf(1e9f, 1e9f, 1e9f); val hi = floatArrayOf(-1e9f, -1e9f, -1e9f)
+        for (i in 0 until nv) for (k in 0..2) { lo[k] = min(lo[k], v[i * V + k]); hi[k] = max(hi[k], v[i * V + k]) }
+        val big = max(hi[0] - lo[0], max(hi[1] - lo[1], hi[2] - lo[2])); val cell = big / cells
+        fun key(i: Int, step: Float): Long { var h = 0L; for (k in 0..2) h = h * 2097152L + ((v[i * V + k] - lo[k]) / step + 0.5f).toLong(); return h }
+        for (i in 0 until nv) { val o = same.putIfAbsent(key(i, big * 1e-4f), i); if (o != null) root[find(i)] = find(o) }
+        fun at(i: Int) = ix[i].toInt() and 0xFFFF
+        for (t in 0 until ni step 3) { val a = find(at(t)); root[find(at(t + 1))] = a; root[find(at(t + 2))] = a }
+        val bl = FloatArray(nv * 3) { 1e9f }; val bh = FloatArray(nv * 3) { -1e9f }; val tris = IntArray(nv)
+        for (i in 0 until nv) { val c = find(i); for (k in 0..2) { bl[c * 3 + k] = min(bl[c * 3 + k], v[i * V + k]); bh[c * 3 + k] = max(bh[c * 3 + k], v[i * V + k]) } }
+        for (t in 0 until ni step 3) tris[find(at(t))]++
+        val mode = IntArray(nv); val e = FloatArray(3)                                  // 0 oublié, 1 gardé, 2 fondu
+        for (c in 0 until nv) if (tris[c] > 0) { for (k in 0..2) e[k] = bh[c * 3 + k] - bl[c * 3 + k]; e.sort(); mode[c] = if (e[2] < cut * big) 0 else if (tris[c] <= 24 || (e[1] < 2.2f * cell && e[2] > 2.5f * e[1])) 1 else 2 }
+        val out = Clay(q); val where = HashMap<Long, FloatArray>(); val merged = HashMap<Long, Int>(); val to = IntArray(nv) { -1 }; val cellOf = ArrayList<Long>(); val sum = ArrayList<FloatArray>()
+        for (i in 0 until nv) {
+            val m0 = mode[find(i)]; if (m0 == 0) continue; val o = i * V
+            if (m0 == 1) { to[i] = sum.size; sum.add(v.copyOfRange(o, o + V)); cellOf.add(-1L); continue }
+            val g = key(i, cell); where.getOrPut(g) { FloatArray(4) }.let { w -> for (k in 0..2) w[k] += v[o + k]; w[3] += 1f }
+            var ax = 3; for (k in 4..5) if (abs(v[o + k]) > abs(v[o + ax])) ax = k
+            var mat = (ax - 3) * 2 + (if (v[o + ax] > 0f) 1 else 0); for (k in 6..8) mat = mat * 6 + (v[o + k] * 5f + 0.5f).toInt(); mat = mat * 2 + (if (v[o + 11] > 0f) 1 else 0)
+            val n = merged.getOrPut(g * 4001L + mat) { sum.add(FloatArray(V)); cellOf.add(g); sum.size - 1 }
+            val s = sum[n]; for (k in 0 until V) s[k] += v[o + k]; s[9] += 1f - v[o + 9]; s[0] += 1f - v[o]; to[i] = n                       // (case 0 : combien de points)
+        }
+        out.v = FloatArray(max(1, sum.size) * V); out.nv = sum.size
+        for (n in sum.indices) {
+            val s = sum[n]; val o = n * V; System.arraycopy(s, 0, out.v, o, V); if (cellOf[n] < 0L) continue
+            val k0 = 1f / s[0]; val w = where[cellOf[n]]!!; for (k in 0..2) out.v[o + k] = w[k] / w[3]
+            val l = 1f / sqrt(s[3] * s[3] + s[4] * s[4] + s[5] * s[5]).coerceAtLeast(1e-6f); for (k in 3..5) out.v[o + k] = s[k] * l
+            for (k in 6..12) out.v[o + k] = s[k] * k0; out.v[o + 9] = 1f; out.v[o + 11] = if (s[11] > 0f) s[11] * k0 else 0f
+        }
+        val seen = HashSet<Long>()
+        for (t in 0 until ni step 3) {
+            val a = to[at(t)]; val b = to[at(t + 1)]; val c = to[at(t + 2)]; if (a < 0 || b < 0 || c < 0 || a == b || b == c || a == c) continue
+            if (cellOf[a] >= 0L && (cellOf[a] == cellOf[b] || cellOf[b] == cellOf[c] || cellOf[a] == cellOf[c])) continue
+            val x = min(a, min(b, c)); val z = max(a, max(b, c)); if (seen.add((x.toLong() * 65536L + (a + b + c - x - z)) * 65536L + z)) out.tri(a, b, c)
+        }
+        return out
+    }
 
     // ------------------------------------------------------------------ cuisson
     /** Assombrit doucement le pied de l'objet (il touche le sol, ou la boule). */

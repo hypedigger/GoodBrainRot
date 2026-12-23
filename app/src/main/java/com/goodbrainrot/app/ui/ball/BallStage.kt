@@ -166,7 +166,7 @@ internal class BallStage {
         if (mode == Mode.SHOW) { showYaw += dt * 0.10f; yaw = showYaw; pitch = 0.40f; dist = camR * reach(if (tall) 3.4f else 3.0f) } else { yaw = camYaw; pitch = if (tall) 0.50f else 0.34f; dist = camR * reach(if (tall) 2.75f else 2.65f) }
         val fx = sin(yaw); val fz = -cos(yaw)
         // en hauteur, on voit loin devant ; la boule reste dans le bas de l'image
-        val ahead = camR * (if (mode == Mode.SHOW) 0f else if (tall) 2.0f else 0.9f); val up = camR * (if (mode == Mode.SHOW) (if (tall) -1.6f else 0.3f) else 0.9f)
+        val ahead = camR * (if (mode == Mode.SHOW) 0f else if (tall) 2.0f else 0.9f); val up = camR * (if (mode == Mode.SHOW) (if (tall) -1.6f else -0.75f) else 0.9f)
         look[0] = sim.x + fx * ahead; look[1] = max(0f, sim.y - sim.rv) + camR * 0.4f + up; look[2] = sim.z + fz * ahead
         eye[0] = look[0] - fx * cos(pitch) * dist; eye[1] = look[1] + sin(pitch) * dist; eye[2] = look[2] - fz * cos(pitch) * dist
         focusK = 1f
