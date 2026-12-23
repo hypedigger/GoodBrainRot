@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- « Les lettres » : tracer, premier son, premiers mots (ui/school). Affichés, jamais dits. -->
+    <string name="hub_letters">Le lettere</string>
+    <string name="activity_trace">Traccia!</string>
+    <string name="activity_first_sound">Primo suono</string>
+    <string name="activity_words">Prime parole</string>
+    <string name="trace_again">Ancora</string>
+    <string name="trace_next">Avanti</string>
+    <string name="trace_case">Lettera grande o piccola</string>
+    <string name="sound_question">Con quale lettera comincia?</string>
+    <string name="words_question">Scrivi la parola</string>
+    <string name="album_traced">Lettere tracciate</string>
+    <string name="album_traced_numbers">Numeri tracciati</string>
+    <string name="album_how_traced">Traccia la lettera grande e quella piccola</string>
+    <string name="album_how_traced_numbers">Traccia il numero</string>
+    <string name="album_how_words">Scrivi la parola con le sue lettere</string>
+</resources>

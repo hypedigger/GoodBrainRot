@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- « Les lettres » : tracer, premier son, premiers mots (ui/school). Affichés, jamais dits. -->
+    <string name="hub_letters">Letters</string>
+    <string name="activity_trace">Trace</string>
+    <string name="activity_first_sound">First sound</string>
+    <string name="activity_words">First words</string>
+    <string name="trace_again">Again</string>
+    <string name="trace_next">Next</string>
+    <string name="trace_case">Capital or small letter</string>
+    <string name="sound_question">Which letter does it start with?</string>
+    <string name="words_question">Write the word</string>
+    <string name="album_traced">Traced letters</string>
+    <string name="album_traced_numbers">Traced numbers</string>
+    <string name="album_how_traced">Trace the capital and the small letter</string>
+    <string name="album_how_traced_numbers">Trace the number</string>
+    <string name="album_how_words">Write the word with its letters</string>
+</resources>

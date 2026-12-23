@@ -413,6 +413,7 @@ description (Qwen3-TTS VoiceDesign), then used as the reference of the spoken cl
 | `cs_*.ogg`, `vv_*.ogg`, `gz_lofi.ogg` (music of the games) | [MusicGen large](https://huggingface.co/facebook/musicgen-large) | Meta | Model weights: CC BY-NC 4.0 |
 | `jobs/*.jpg` (the 52 pictures of the jobs quiz) | [Z-Image Turbo](https://huggingface.co/Tongyi-MAI/Z-Image-Turbo) | Tongyi-MAI | Model: Apache 2.0 |
 | `ic_*.webp`, `quiz_*.webp`, `let_*.webp`, `num_*.webp`, `menu_*.webp`, `games_island.webp`, `stars_bg_*.webp`, `gz_*.webp`, `vr_*.webp`, `vf_*.webp`, `vv_*.webp`, `cs_*.webp`, `ship_*.webp`, `boss_s*.webp`, `miniboss_s.webp` (icons, letters, menus, scenery, vehicles, ships and bosses of the games; `ic_jelly.webp` is not one of them: it is a picture of the game itself, drawn by our own 3D code) | [Z-Image Turbo](https://huggingface.co/Tongyi-MAI/Z-Image-Turbo) | Tongyi-MAI | Model: Apache 2.0 |
+| `school_*.webp` (menu icons of the letters and numbers activities, assembled by a script of this repository from the stickers above and shapes drawn by the script) | [Z-Image Turbo](https://huggingface.co/Tongyi-MAI/Z-Image-Turbo) | Tongyi-MAI | Model: Apache 2.0 |
 
 ## Pictures computed for the app
 

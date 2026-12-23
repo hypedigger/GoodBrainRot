@@ -107,7 +107,10 @@ internal fun albumOf(answers: List<QuizAnswer>): List<QuizAnswer> =
         .sortedBy { when { it.newlyLearned -> 0; it.firstTry -> 1; else -> 2 } }
 
 @Composable
-internal fun QuizEndScreen(type: QuizType, answers: List<QuizAnswer>, stars: Int, score: Int, earned: Int, onRestart: () -> Unit, onBack: () -> Unit, onOpenReward: (String) -> Unit) {
+internal fun QuizEndScreen(
+    type: QuizType, answers: List<QuizAnswer>, stars: Int, score: Int, earned: Int, onRestart: () -> Unit, onBack: () -> Unit, onOpenReward: (String) -> Unit,
+    albumPage: String = albumPageOf(type), won: List<QuizItem>? = null    // activités qui tiennent leurs propres autocollants (lettres, nombres)
+) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val album = remember { albumOf(answers) }
@@ -116,7 +119,7 @@ internal fun QuizEndScreen(type: QuizType, answers: List<QuizAnswer>, stars: Int
     val caption = stringResource(R.string.quiz_end_first_try, first, answers.size)
     // ce que ces pièces viennent de rendre possible, et les autocollants gagnés pendant la série
     val goal = remember { Settings.coins.intValue.let { now -> Rewards.justWithinReach(shopGoals(), now - earned, now) } }
-    val fresh = remember {
+    val fresh = won ?: remember {
         val won = withSticker(context, type, album.filter { it.newlyLearned }.map { it.item.id })
         album.map { it.item }.filter { it.id in won }
     }
@@ -177,7 +180,7 @@ internal fun QuizEndScreen(type: QuizType, answers: List<QuizAnswer>, stars: Int
         val rewards: @Composable (Modifier) -> Unit = { m ->
             RewardStrip(
                 party, modifier = m, height = (unit * 0.88f).coerceIn(52.dp, 84.dp),
-                onGoal = { onOpenReward(it.route) }, onAlbum = { onOpenReward(Routes.album(albumPageOf(type))) }
+                onGoal = { onOpenReward(it.route) }, onAlbum = { onOpenReward(Routes.album(albumPage)) }
             )
         }
 

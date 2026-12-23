@@ -53,6 +53,12 @@ object Routes {
     const val QUIZ_SHAPE = "quiz_shape"
     const val QUIZ_COUNT = "quiz_count"
 
+    // Devine › Les lettres : tracer, entendre, écrire (ui/school)
+    const val HUB_LETTERS = "hub_letters"
+    const val TRACE = "trace"
+    const val FIRST_SOUND = "first_sound"
+    const val FIRST_WORDS = "first_words"
+
     // Reconnais (images)
     const val QUIZ_IMG_ANIMAL = "quiz_img_animal"
     const val QUIZ_IMG_VEHICLE = "quiz_img_vehicle"
@@ -112,7 +118,7 @@ private const val NAV_DEBOUNCE_MS = 400L
 
 /** Menus calmes : la cadence d'image y baisse vite quand on ne touche à rien (voir [FramePacer]). */
 private val CALM_ROUTES = setOf(
-    Routes.WARNING, Routes.HOME, Routes.HUB_MUSIC, Routes.HUB_GUESS, Routes.HUB_DEVINE, Routes.HUB_LISTEN, Routes.HUB_CREATE, Routes.HUB_LITTLE,
+    Routes.WARNING, Routes.HOME, Routes.HUB_MUSIC, Routes.HUB_GUESS, Routes.HUB_DEVINE, Routes.HUB_LISTEN, Routes.HUB_CREATE, Routes.HUB_LITTLE, Routes.HUB_LETTERS,
     Routes.LEARN, Routes.LEARN_LIST, Routes.ANIMAL_SOUNDS, Routes.VEHICLES, Routes.TROPHIES, Routes.ALBUM, Routes.WARDROBE, Routes.PARENTS, Routes.OPTIONS
 )
 
@@ -226,6 +232,11 @@ fun AppNavHost() {
         composable(Routes.QUIZ_COLOR) { QuizScreen(type = QuizType.COLOR, onBack = back, onOpenReward = openReward) }
         composable(Routes.QUIZ_SHAPE) { QuizScreen(type = QuizType.SHAPE, onBack = back, onOpenReward = openReward) }
         composable(Routes.QUIZ_COUNT) { QuizScreen(type = QuizType.COUNT, onBack = back, onOpenReward = openReward) }
+
+        composable(Routes.HUB_LETTERS) { HubScreen(Routes.HUB_LETTERS, openActivity, back) }
+        composable(Routes.TRACE) { com.goodbrainrot.app.ui.school.TraceScreen(onBack = back) }
+        composable(Routes.FIRST_SOUND) { com.goodbrainrot.app.ui.school.FirstSoundScreen(onBack = back, onOpenReward = openReward) }
+        composable(Routes.FIRST_WORDS) { com.goodbrainrot.app.ui.school.FirstWordsScreen(onBack = back, onOpenReward = openReward) }
 
         // Reconnais (images)
         composable(Routes.QUIZ_IMG_ANIMAL) { QuizScreen(type = QuizType.IMG_ANIMAL, onBack = back, onOpenReward = openReward) }

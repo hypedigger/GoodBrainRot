@@ -80,7 +80,7 @@ enum class MenuTheme(val portrait: Int, val landscape: Int, internal val kind: I
 fun menuThemeFor(hubRoute: String): MenuTheme = when (hubRoute) {
     Routes.HUB_MUSIC, Routes.LEARN -> MenuTheme.MUSIC
     Routes.HUB_GUESS -> MenuTheme.RECOGNIZE
-    Routes.HUB_DEVINE, Routes.HUB_LITTLE -> MenuTheme.DEVINE
+    Routes.HUB_DEVINE, Routes.HUB_LITTLE, Routes.HUB_LETTERS -> MenuTheme.DEVINE
     Routes.HUB_LISTEN -> MenuTheme.LISTEN
     Routes.HUB_GAMES -> MenuTheme.GAMES
     Routes.HUB_CREATE -> MenuTheme.CREATE
