@@ -1,0 +1,175 @@
+{
+"books": {
+ "castle": {"title": "Le château sans clé", "pages": [
+  [["Il fait beau, et tu montes sur la colline verte.", "Au loin, tout en haut, un château bleu t'attend."]],
+  [["Tu frappes à la grande porte. Toc, toc, toc !", "Personne ne répond, et la porte est fermée à clé."]],
+  [["Dans le jardin, une taupe sort de terre.", "« La clé ? Demande à la grenouille. Elle voit tout ! »"]],
+  [["La grenouille tourne, tourne sur son nénuphar.", "« Un hibou l'a emportée dans la tour. Ou bien une souris, à la cave ? »"]],
+  [["Deux petites portes. L'une monte, l'autre descend.", "Laquelle vas-tu ouvrir ?"]],
+  [["Tu montes cent marches, jusque tout en haut.", "Avec la clé, le hibou berçait son nid !"], ["Tu descends, marche après marche, dans la cave fraîche.", "Avec la clé, la souris coupait son fromage !"]],
+  [["Clic ! La grande porte s'ouvre enfin.", "Dedans, le gâteau est prêt, et tout le monde t'attendait."]],
+  [["Le soir, le château s'allume, fenêtre après fenêtre.", "Maintenant, tu as une clé, et des amis pour toujours."]]
+ ]},
+ "sea": {"title": "Le colis du bout de la mer", "pages": [
+  [["Ce matin, un colis attend sur le quai.", "Il est pour quelqu'un qui habite au bout de la mer. En route !"]],
+  [["Ton bateau rouge grimpe sur les vagues, et redescend.", "En haut, en bas, en haut, en bas ! Les poissons sautent avec toi."]],
+  [["Une grande baleine monte te dire bonjour.", "Pchhh ! Elle te douche de la tête aux pieds."]],
+  [["Deux îles ! L'une est toute chaude, l'autre toute blanche.", "Où vas-tu demander ton chemin ?"]],
+  [["Sur l'île chaude, un chat fait la sieste sous un palmier.", "« Le bout de la mer ? Tout droit, après le gros nuage ! »"], ["Sur l'île blanche, un pingouin fait un bonhomme de neige.", "« Le bout de la mer ? Tout droit, après le gros nuage ! »"]],
+  [["Le gros nuage gronde, et la pluie se met à tomber.", "Mais le phare tourne sa lumière, et te montre la route."]],
+  [["Au bout de la mer, un petit ours ouvre le colis.", "C'est une longue écharpe rouge, assez longue pour deux !"]]
+ ]},
+ "star": {"title": "L'étoile du jardin", "pages": [
+  [["Une nuit, quelque chose tombe dans le jardin. Ploc !", "C'est une toute petite étoile, et elle a un peu froid."]],
+  [["Tu lui fais un nid de feuilles, bien doux, bien chaud.", "Mais l'étoile voudrait rentrer chez elle, tout là-haut."]],
+  [["Le ciel est très haut. Comment monter si loin ?", "Avec un gros ballon, ou avec tous tes amis ?"]],
+  [["Le ballon gonfle, rond comme une orange, et t'emporte.", "En bas, ta maison n'est pas plus grosse qu'un bouton."], ["L'ours porte le renard, le renard porte le lapin, et le lapin te porte !", "Tu tends le bras, plus haut, encore plus haut, et tu touches les nuages."]],
+  [["Au-dessus des nuages, les moutons dorment.", "Chut ! Tu passes sur la pointe des pieds, sans un bruit."]],
+  [["La lune a déroulé une longue échelle d'argent.", "Un barreau, deux barreaux, trois barreaux : tu y es presque."]],
+  [["Tu remets l'étoile à sa place, et elle brille plus fort que jamais.", "Chaque nuit, elle scintille pour toi, juste au-dessus du toit."]]
+ ]}
+},
+"evening": {
+ "hero": {
+  "child": {
+   "open": ["Tu es dans ton lit, bien au chaud. Tu fermes les yeux, et une petite promenade commence.", "La maison est calme, et ton oreiller est doux. Tu fermes les yeux, et la nuit s'ouvre comme un livre."],
+   "mood": ["Tu respires lentement. Le soir sent l'herbe et le pain chaud.", "Rien ne presse. Ce soir, tout va doucement."],
+   "care": ["Tu t'assois tout près, sans rien dire. Parfois, cela suffit.", "Tu murmures : « Ne t'inquiète pas, je suis là. »"],
+   "home": ["Il est temps de rentrer. Tes pas ralentissent, et tes paupières deviennent lourdes.", "Le chemin te ramène, tout seul, jusqu'à ton lit."],
+   "bed": ["Ta tête s'enfonce dans l'oreiller. Tes bras sont lourds, tes jambes sont lourdes, et tout va bien.", "Tu remontes la couverture jusqu'au menton. Il fait chaud, et rien ne peut t'arriver."]},
+  "bear": {
+   "open": ["Le petit ours a fini sa soupe. Dehors, le ciel devient rose, puis bleu.", "Le petit ours ferme la porte de sa maison. La première étoile vient de s'allumer."],
+   "mood": ["Il n'a pas encore tout à fait sommeil. Il a envie de faire quelques pas, tout doucement.", "Il respire lentement. Le soir sent l'herbe et le miel."],
+   "care": ["Le petit ours s'assoit tout près, sans rien dire. Parfois, cela suffit.", "Le petit ours murmure : « Ne t'inquiète pas, je suis là. »"],
+   "home": ["Il est temps de rentrer. Le petit ours marche lentement, et ses paupières deviennent lourdes.", "Le chemin ramène le petit ours, tout seul, jusqu'à son lit."],
+   "bed": ["Le petit ours se couche. Ses pattes sont lourdes, ses oreilles sont lourdes, et tout va bien.", "Le petit ours remonte la couverture jusqu'à son nez. Il a chaud, et rien ne peut lui arriver."]},
+  "fox": {
+   "open": ["La petite renarde a rangé ses jouets. Dehors, le ciel devient rose, puis bleu.", "La petite renarde brosse sa longue queue. À la fenêtre, le jour lui dit bonsoir."],
+   "mood": ["Elle n'a pas encore tout à fait sommeil. Elle a envie de faire quelques pas, tout doucement.", "Elle respire lentement. Le soir sent l'herbe et la pomme."],
+   "care": ["La petite renarde s'assoit tout près, sans rien dire. Parfois, cela suffit.", "La petite renarde murmure : « Ne t'inquiète pas, je suis là. »"],
+   "home": ["Il est temps de rentrer. La petite renarde marche lentement, et ses paupières deviennent lourdes.", "Le chemin ramène la petite renarde, tout seul, jusqu'à son lit."],
+   "bed": ["La petite renarde se couche. Ses pattes sont lourdes, sa queue est lourde, et tout va bien.", "La petite renarde remonte la couverture jusqu'à son nez. Elle a chaud, et rien ne peut lui arriver."]},
+  "rabbit": {
+   "open": ["Le petit lapin a arrosé ses carottes une dernière fois. Le soleil glisse lentement derrière la colline.", "Le petit lapin plie ses longues oreilles pour les garder au chaud. La journée a été longue et belle."],
+   "mood": ["Il n'a pas encore tout à fait sommeil. Il a envie de faire quelques pas, tout doucement.", "Il respire lentement. Le soir sent l'herbe et le trèfle."],
+   "care": ["Le petit lapin s'assoit tout près, sans rien dire. Parfois, cela suffit.", "Le petit lapin murmure : « Ne t'inquiète pas, je suis là. »"],
+   "home": ["Il est temps de rentrer. Le petit lapin marche lentement, et ses paupières deviennent lourdes.", "Le chemin ramène le petit lapin, tout seul, jusqu'à son lit."],
+   "bed": ["Le petit lapin se couche. Ses pattes sont lourdes, ses oreilles sont lourdes, et tout va bien.", "Le petit lapin remonte la couverture jusqu'à son nez. Il a chaud, et rien ne peut lui arriver."]},
+  "mouse": {
+   "open": ["La petite souris a balayé sa toute petite cuisine. Le soleil glisse lentement derrière la colline.", "La petite souris boit son lait tiède. La journée a été longue et belle."],
+   "mood": ["Elle n'a pas encore tout à fait sommeil. Elle a envie de faire quelques pas, tout doucement.", "Elle respire lentement. Le soir sent l'herbe et le pain chaud."],
+   "care": ["La petite souris s'assoit tout près, sans rien dire. Parfois, cela suffit.", "La petite souris murmure : « Ne t'inquiète pas, je suis là. »"],
+   "home": ["Il est temps de rentrer. La petite souris marche lentement, et ses paupières deviennent lourdes.", "Le chemin ramène la petite souris, tout seul, jusqu'à son lit."],
+   "bed": ["La petite souris se couche. Ses pattes sont lourdes, ses oreilles sont lourdes, et tout va bien.", "La petite souris remonte la couverture jusqu'à son nez. Elle a chaud, et rien ne peut lui arriver."]}
+ },
+ "find": {
+  "child.lantern": "Sur le chemin, tu trouves une petite lanterne. Elle s'allume toute seule dans ta main.",
+  "child.blanket": "Sur une branche basse, tu trouves une couverture, légère comme un nuage. Tu la poses sur ton épaule.",
+  "child.musicbox": "Sous une grande feuille, tu trouves une petite boîte à musique. Tu la serres contre toi.",
+  "child.feather": "Une plume blanche descend en tournant, lentement. Elle se pose dans ta main.",
+  "bear.lantern": "Sur le chemin, le petit ours trouve une lanterne. Elle s'allume toute seule dans sa patte.",
+  "bear.blanket": "Sur une branche basse, le petit ours trouve une couverture, légère comme un nuage. Il la pose sur son épaule.",
+  "bear.musicbox": "Sous une grande feuille, le petit ours trouve une boîte à musique. Il la serre contre lui.",
+  "bear.feather": "Une plume blanche descend en tournant, lentement. Elle se pose sur le nez du petit ours.",
+  "fox.lantern": "Sur le chemin, la petite renarde trouve une lanterne. Elle s'allume toute seule dans sa patte.",
+  "fox.blanket": "Sur une branche basse, la petite renarde trouve une couverture, légère comme un nuage. Elle la pose sur son épaule.",
+  "fox.musicbox": "Sous une grande feuille, la petite renarde trouve une boîte à musique. Elle la serre contre elle.",
+  "fox.feather": "Une plume blanche descend en tournant, lentement. Elle se pose sur le nez de la petite renarde.",
+  "rabbit.lantern": "Sur le chemin, le petit lapin trouve une lanterne. Elle s'allume toute seule dans sa patte.",
+  "rabbit.blanket": "Sur une branche basse, le petit lapin trouve une couverture, légère comme un nuage. Il la pose sur son épaule.",
+  "rabbit.musicbox": "Sous une grande feuille, le petit lapin trouve une boîte à musique. Il la serre contre lui.",
+  "rabbit.feather": "Une plume blanche descend en tournant, lentement. Elle se pose entre les oreilles du petit lapin.",
+  "mouse.lantern": "Sur le chemin, la petite souris trouve une lanterne. Elle s'allume toute seule dans sa patte.",
+  "mouse.blanket": "Sur une branche basse, la petite souris trouve une couverture, légère comme un nuage. Elle la pose sur son épaule.",
+  "mouse.musicbox": "Sous une grande feuille, la petite souris trouve une boîte à musique. Elle la serre contre elle.",
+  "mouse.feather": "Une plume blanche descend en tournant, lentement. Elle se pose entre les oreilles de la petite souris."
+ },
+ "thing": {
+  "lantern": {"look": ["Sa lumière est dorée et douce, comme une cuillerée de miel.", "Sa lumière n'éblouit pas. Elle tient compagnie, c'est tout."], "rest": ["Au loin, la petite lanterne brille encore, pour ceux qui en ont besoin.", "Au loin, la lanterne baisse sa lumière, petit à petit."]},
+  "blanket": {"look": ["Elle est tiède, comme si le soleil avait dormi dedans.", "Elle sent le linge propre et l'été."], "rest": ["Au loin, quelqu'un dort à poings fermés, bien enveloppé dans une couverture douce.", "Au loin, la couverture douce se soulève et retombe, à chaque petit souffle."]},
+  "musicbox": {"look": ["Quand le couvercle s'ouvre, elle joue trois notes, légères comme des gouttes d'eau.", "Sa petite chanson ralentit, ralentit toujours."], "rest": ["Au loin, la boîte à musique joue une dernière note, puis s'arrête.", "Au loin, la petite chanson ralentit, ralentit, ralentit encore."]},
+  "feather": {"look": ["Elle est si légère qu'un souffle suffit à la porter.", "Quand elle effleure une joue, les soucis s'envolent."], "rest": ["Au loin, la plume blanche danse encore, légère comme un rêve.", "Au loin, la plume se pose, et ne bouge plus."]}
+ },
+ "arrive": {
+  "child.forest": "Le chemin te mène dans la forêt, sous les grands arbres endormis.",
+  "child.shore": "Le chemin te mène au bord de la mer. Le sable est encore tiède sous tes pieds.",
+  "child.mountain": "Le chemin grimpe dans la montagne. Tes pas font crouch, crouch dans la neige.",
+  "child.clouds": "Le chemin monte, monte, et te voilà sur les nuages. Ils sont plus moelleux qu'un matelas.",
+  "bear.forest": "Le chemin mène le petit ours dans la forêt, sous les grands arbres endormis.",
+  "bear.shore": "Le chemin mène le petit ours au bord de la mer. Le sable est encore tiède sous ses pattes.",
+  "bear.mountain": "Le chemin grimpe dans la montagne. Les pas du petit ours font crouch, crouch dans la neige.",
+  "bear.clouds": "Le chemin monte, monte, et voilà le petit ours sur les nuages. Ils sont plus moelleux qu'un matelas.",
+  "fox.forest": "Le chemin mène la petite renarde dans la forêt, sous les grands arbres endormis.",
+  "fox.shore": "Le chemin mène la petite renarde au bord de la mer. Le sable est encore tiède sous ses pattes.",
+  "fox.mountain": "Le chemin grimpe dans la montagne. Les pas de la petite renarde font crouch, crouch dans la neige.",
+  "fox.clouds": "Le chemin monte, monte, et voilà la petite renarde sur les nuages. Ils sont plus moelleux qu'un matelas.",
+  "rabbit.forest": "Le chemin mène le petit lapin dans la forêt, sous les grands arbres endormis.",
+  "rabbit.shore": "Le chemin mène le petit lapin au bord de la mer. Le sable est encore tiède sous ses pattes.",
+  "rabbit.mountain": "Le chemin grimpe dans la montagne. Les pas du petit lapin font crouch, crouch dans la neige.",
+  "rabbit.clouds": "Le chemin monte, monte, et voilà le petit lapin sur les nuages. Ils sont plus moelleux qu'un matelas.",
+  "mouse.forest": "Le chemin mène la petite souris dans la forêt, sous les grands arbres endormis.",
+  "mouse.shore": "Le chemin mène la petite souris au bord de la mer. Le sable est encore tiède sous ses pattes.",
+  "mouse.mountain": "Le chemin grimpe dans la montagne. Les pas de la petite souris font crouch, crouch dans la neige.",
+  "mouse.clouds": "Le chemin monte, monte, et voilà la petite souris sur les nuages. Ils sont plus moelleux qu'un matelas."
+ },
+ "place": {
+  "forest": {
+   "look": ["Les feuilles se parlent tout bas. Entre les branches, la lune verse un peu d'argent.", "Les champignons dorment sous leur chapeau. La mousse est douce comme un tapis."],
+   "hear": ["Au loin, une chouette dit : hou, hou.", "Le ruisseau fredonne sa chanson, de plus en plus bas."],
+   "settle": ["Un bâillement, puis un autre. Le hérisson dort.", "Écoute. Le hérisson respire lentement, maintenant."],
+   "hush": ["Dans toute la forêt, plus rien ne bouge. Même les feuilles rêvent.", "La lune passe derrière un nuage, et la forêt s'endort."]},
+  "shore": {
+   "look": ["Les vagues arrivent, puis repartent. Elles ont tout leur temps.", "Les bateaux se balancent côte à côte. La lune dessine un chemin sur l'eau."],
+   "hear": ["Chhh, dit la vague. Chhh, répond le sable.", "Un coquillage fredonne tout bas, pour lui tout seul."],
+   "settle": ["Un bâillement, puis un autre. Le caneton dort.", "Écoute. Le caneton respire lentement, maintenant."],
+   "hush": ["La mer devient lisse comme un drap. Les bateaux ne se balancent plus.", "La lune passe derrière un nuage, et la mer s'endort."]},
+  "mountain": {
+   "look": ["La neige est bleue dans la lumière du soir. Les sapins ont mis leur bonnet blanc.", "En bas, dans la vallée, les lumières s'éteignent une à une."],
+   "hear": ["Ici, tout est si calme qu'on entend les flocons se poser.", "Le vent passe sur la pointe des pieds."],
+   "settle": ["Un bâillement, puis un autre. La marmotte dort.", "Écoute. La marmotte respire lentement, maintenant."],
+   "hush": ["Sur la montagne, plus rien ne bouge. La neige recouvre tous les bruits.", "La lune passe derrière le sommet, et la montagne s'endort."]},
+  "clouds": {
+   "look": ["Les étoiles sont si proches qu'on pourrait les compter sur ses doigts.", "Les nuages passent, l'un après l'autre, sans se presser."],
+   "hear": ["Là-haut, on entend le vent respirer dans son sommeil.", "Une clochette tinte, très loin, puis se tait."],
+   "settle": ["Un bâillement, puis un autre. L'agneau dort.", "Écoute. L'agneau respire lentement, maintenant."],
+   "hush": ["Les étoiles baissent leur lumière, l'une après l'autre.", "Les nuages se serrent les uns contre les autres, et le ciel s'endort."]}
+ },
+ "trouble": {
+  "forest.lantern": "Au pied d'un chêne, un hérisson n'arrive pas à dormir. Il fait un peu trop noir pour lui.",
+  "forest.blanket": "Au pied d'un chêne, un hérisson n'arrive pas à dormir. Il a un peu froid.",
+  "forest.musicbox": "Au pied d'un chêne, un hérisson n'arrive pas à dormir. Le silence est un peu trop grand pour lui.",
+  "forest.feather": "Au pied d'un chêne, un hérisson n'arrive pas à dormir. Un petit souci tourne, tourne dans sa tête.",
+  "shore.lantern": "Dans les roseaux, un caneton n'arrive pas à dormir. Il fait un peu trop noir pour lui.",
+  "shore.blanket": "Dans les roseaux, un caneton n'arrive pas à dormir. Il a un peu froid.",
+  "shore.musicbox": "Dans les roseaux, un caneton n'arrive pas à dormir. Le silence est un peu trop grand pour lui.",
+  "shore.feather": "Dans les roseaux, un caneton n'arrive pas à dormir. Un petit souci tourne, tourne dans sa tête.",
+  "mountain.lantern": "Devant son terrier, une marmotte n'arrive pas à dormir. Il fait un peu trop noir pour elle.",
+  "mountain.blanket": "Devant son terrier, une marmotte n'arrive pas à dormir. Elle a un peu froid.",
+  "mountain.musicbox": "Devant son terrier, une marmotte n'arrive pas à dormir. Le silence est un peu trop grand pour elle.",
+  "mountain.feather": "Devant son terrier, une marmotte n'arrive pas à dormir. Un petit souci tourne, tourne dans sa tête.",
+  "clouds.lantern": "Sur le plus petit nuage, un agneau n'arrive pas à dormir. Il fait un peu trop noir pour lui.",
+  "clouds.blanket": "Sur le plus petit nuage, un agneau n'arrive pas à dormir. Il a un peu froid.",
+  "clouds.musicbox": "Sur le plus petit nuage, un agneau n'arrive pas à dormir. Le silence est un peu trop grand pour lui.",
+  "clouds.feather": "Sur le plus petit nuage, un agneau n'arrive pas à dormir. Un petit souci tourne, tourne dans sa tête."
+ },
+ "help": {
+  "forest.lantern": "La lanterne brille maintenant au pied du chêne. Le hérisson regarde la lumière dorée, et ses yeux se ferment.",
+  "forest.blanket": "La couverture enveloppe maintenant le hérisson. On ne voit plus que le bout de son nez.",
+  "forest.musicbox": "La boîte à musique joue ses trois notes. Le hérisson écoute, et se roule en boule.",
+  "forest.feather": "La plume effleure le front du hérisson. Le petit souci s'envole, par-dessus les arbres.",
+  "shore.lantern": "La lanterne brille maintenant dans les roseaux. Le caneton regarde la lumière dorée, et ses yeux se ferment.",
+  "shore.blanket": "La couverture enveloppe maintenant le caneton. On ne voit plus que le bout de son bec.",
+  "shore.musicbox": "La boîte à musique joue ses trois notes. Le caneton écoute, et glisse sa tête sous son aile.",
+  "shore.feather": "La plume effleure le front du caneton. Le petit souci s'envole, par-dessus les vagues.",
+  "mountain.lantern": "La lanterne brille maintenant sur la neige. La marmotte regarde la lumière dorée, et ses yeux se ferment.",
+  "mountain.blanket": "La couverture enveloppe maintenant la marmotte. On ne voit plus que le bout de son nez.",
+  "mountain.musicbox": "La boîte à musique joue ses trois notes. La marmotte écoute, et se roule en boule.",
+  "mountain.feather": "La plume effleure le front de la marmotte. Le petit souci s'envole, par-dessus les sommets.",
+  "clouds.lantern": "La lanterne brille maintenant au bord du nuage. L'agneau regarde la lumière dorée, et ses yeux se ferment.",
+  "clouds.blanket": "La couverture enveloppe maintenant l'agneau. On ne voit plus que le bout de ses oreilles.",
+  "clouds.musicbox": "La boîte à musique joue ses trois notes. L'agneau écoute, et pose sa tête sur le nuage.",
+  "clouds.feather": "La plume effleure le front de l'agneau. Le petit souci s'envole, au milieu des étoiles."
+ },
+ "night": ["Bonne nuit. Dors bien.", "L'histoire dort, maintenant. Bonne nuit.", "Ferme les yeux. La nuit veille sur toi. Bonne nuit."]
+}
+}
