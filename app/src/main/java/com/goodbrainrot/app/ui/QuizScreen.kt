@@ -368,7 +368,7 @@ fun QuizScreen(type: QuizType, onBack: () -> Unit, onOpenReward: (String) -> Uni
                 val cue: (@Composable (Modifier) -> Unit)? =
                     if (!audible && (type == QuizType.LETTER || type == QuizType.NUMBER)) { cm -> QuizTileContent(round.target, cm) } else null
                 QuizQuestionCard(
-                    text = text, byEar = asksByEar(type), pulse = asked, unit = unit, stacked = stacked, modifier = m, cue = cue,
+                    text = text, byEar = asksByEar(type), pulse = asked, unit = unit, stacked = stacked, tall = land && stacked, modifier = m, cue = cue,
                     onSpeak = { if (!solved && !busy) ask() }
                 )
             }
@@ -393,24 +393,33 @@ fun QuizScreen(type: QuizType, onBack: () -> Unit, onOpenReward: (String) -> Uni
             }
 
             if (land) {
-                Column(Modifier.fillMaxSize().padding(horizontal = 6.dp)) {
-                    Row(Modifier.fillMaxWidth().height(56.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        BackButton(onBack = onBack)
-                        QuizTrail(trail, questionNumber - 1, Modifier.weight(1f).height(26.dp))
-                        if (showReview) QuizReviewChip(review, reviewIds.size, Modifier.widthIn(max = 190.dp)) { restart(!review) }
-                        scorePill()
-                        Spacer(Modifier.width(2.dp))
-                    }
-                    Row(Modifier.weight(1f).fillMaxWidth().padding(start = 8.dp, end = 8.dp, bottom = 8.dp), horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+                // Couché, c'est la hauteur qui manque : pas de barre en haut. Une colonne étroite (retour, question,
+                // avancement), et les réponses prennent toute la hauteur de l'écran.
+                val side = when {
+                    counting -> maxWidth * 0.44f
+                    stage != null -> maxWidth * 0.36f
+                    else -> (maxWidth * 0.24f).coerceIn(156.dp, 320.dp)
+                }
+                Row(Modifier.fillMaxSize().padding(horizontal = 8.dp, vertical = 6.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Column(Modifier.width(side).fillMaxHeight(), horizontalAlignment = Alignment.CenterHorizontally) {
+                        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            BackButton(onBack = onBack)
+                            Box(Modifier.weight(1f), contentAlignment = Alignment.Center) {
+                                if (showReview && stage != null) QuizReviewChip(review, reviewIds.size) { restart(!review) }
+                            }
+                            scorePill()
+                        }
                         Column(
-                            Modifier.weight(if (counting) 0.54f else 0.42f).fillMaxHeight(),
+                            Modifier.weight(1f).fillMaxWidth().padding(vertical = 8.dp),
                             verticalArrangement = Arrangement.spacedBy(10.dp, Alignment.CenterVertically), horizontalAlignment = Alignment.CenterHorizontally
                         ) {
-                            question(Modifier.widthIn(max = 560.dp).fillMaxWidth(), stage == null)
+                            question(Modifier.fillMaxWidth(), stage == null)
                             stage?.invoke(Modifier.weight(1f).fillMaxWidth())
+                            if (showReview && stage == null) QuizReviewChip(review, reviewIds.size) { restart(!review) }
                         }
-                        grid(Modifier.weight(if (counting) 0.46f else 0.58f).fillMaxHeight())
+                        QuizTrail(trail, questionNumber - 1, Modifier.fillMaxWidth().height(22.dp))
                     }
+                    grid(Modifier.weight(1f).fillMaxHeight())
                 }
             } else {
                 Column(Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally) {
@@ -493,7 +502,7 @@ private fun AnswerGrid(
         val aspect = if (type == QuizType.FLAG) 1.35f else 1f   // largeur / hauteur d'une case
         // au moins 2 colonnes : une seule ressemble à une liste, pas à un jeu ; drapeaux à 9+ réponses : 3 en portrait
         val minCols = if (type == QuizType.FLAG && n >= 9 && maxHeight > maxWidth) 3 else 2
-        val fit = remember(n, maxWidth, maxHeight, type) { fitGrid(n, maxWidth.value, maxHeight.value, gap.value, aspect, 300f, minCols) }
+        val fit = remember(n, maxWidth, maxHeight, type) { fitGrid(n, maxWidth.value, maxHeight.value, gap.value, aspect, if (maxWidth > maxHeight) 400f else 300f, minCols) }
         Column(verticalArrangement = Arrangement.spacedBy(gap), horizontalAlignment = Alignment.CenterHorizontally) {
             round.choices.chunked(fit.cols).forEachIndexed { r, rowItems ->
                 Row(

@@ -149,15 +149,17 @@ fun HomeScreen(onOpenActivity: (String) -> Unit, onOpenOptions: () -> Unit) {
         if (maxWidth > maxHeight && maxHeight < 500.dp) {
             // Téléphone tenu en paysage : tout l'en-tête sur UNE ligne (réglages, titre, profil, mode bébé, parents),
             // pour laisser la hauteur aux six tuiles (empilé comme en portrait, il n'en restait que des bandes).
-            val roomy = maxWidth >= 720.dp
+            // Le prénom de l'enfant garde toujours sa place : « Mode bébé » se réduit d'abord à son dessin, puis le titre au logo.
+            val showTitle = maxWidth >= 690.dp
+            val showLabel = maxWidth >= 860.dp
             Column(modifier = Modifier.fillMaxSize().padding(horizontal = 16.dp, vertical = 8.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp).menuGlass(20.dp).padding(horizontal = 6.dp, vertical = 2.dp)) {
                     gear()
-                    BrainHeader(modifier = Modifier.padding(start = 4.dp), showTitle = roomy)
+                    BrainHeader(modifier = Modifier.padding(start = 4.dp), showTitle = showTitle)
                     ProfileBar(onClick = { showProfile = true }, modifier = Modifier.weight(1f).padding(start = 12.dp))
                     PurseChip(Modifier.padding(horizontal = 10.dp)) { onOpenActivity(Routes.album()) }
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                        babySwitch(Modifier, roomy)
+                        babySwitch(Modifier, showLabel)
                         version(Modifier)
                     }
                     parents()

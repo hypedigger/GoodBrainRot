@@ -17,6 +17,8 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -213,12 +215,10 @@ fun MenuGrid(
         var tileW = baseW
         if (n > 0 && fittingWidth(cols) < baseW) {
             // Ça ne rentre pas en hauteur : on garde le nombre de colonnes qui donne les plus grandes tuiles.
-            var bestW = fittingWidth(cols)
-            for (c in 1..n) {
-                val w = fittingWidth(c)
-                if (w > bestW + 0.5.dp) { bestW = w; cols = c }
-            }
-            tileW = bestW
+            // à taille presque égale, on préfère des rangées pleines (3 + 3 plutôt que 4 + 2)
+            fun rank(c: Int) = fittingWidth(c) * (if (n % c == 0) 1f else 0.9f)
+            cols = (1..n).maxBy { rank(it).value }
+            tileW = fittingWidth(cols)
         }
 
         if (n == 0) {
@@ -338,10 +338,16 @@ fun MenuCard(
                 Text(text = entry.emoji, fontSize = if (entry.emoji.length > 3) 34.sp else 52.sp, modifier = Modifier.align(Alignment.Center))
             }
         }
-        // étiquette du nom, à cheval sur le bas de la découpe
+        // étiquette du nom, à cheval sur le bas de la découpe ; elle rétrécit plutôt que de couper un mot en deux
+        val label = stringResource(entry.labelRes)
+        var labelSp by remember(label, labelSize) { mutableStateOf(labelSize.value * 0.92f) }
         Text(
-            text = stringResource(entry.labelRes),
-            fontSize = labelSize * 0.92f,
+            text = label,
+            fontSize = labelSp.sp,
+            onTextLayout = { l ->
+                val broken = (0 until l.lineCount - 1).any { i -> val e = l.getLineEnd(i); e in 1 until label.length && label[e - 1].isLetterOrDigit() && label[e].isLetterOrDigit() }
+                if ((broken || l.hasVisualOverflow) && labelSp > 7f) labelSp *= 0.93f
+            },
             lineHeight = labelSize * 1.12f,
             fontWeight = FontWeight.Bold,
             color = Color.White,

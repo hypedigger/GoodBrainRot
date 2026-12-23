@@ -1,5 +1,11 @@
 # Nouveautés — GoodBrainRot
 
+## 5.4 — 2026-12-23
+- **Téléphone couché : l'accueil est réparé.** La bourse écrasait le prénom de l'enfant et étirait tout le bandeau.
+- **Questionnaires en paysage : des images bien plus grandes.** La question tient dans une colonne étroite à gauche, haut-parleur au-dessus du mot, et les réponses prennent toute la hauteur.
+- **Vroum en paysage : le bouton « C'est parti ! » est toujours visible.** Il sortait de l'écran, et on ne pouvait pas lancer de course.
+- **Menus mieux rangés** : des rangées pleines, et plus de mot coupé en deux dans les étiquettes.
+
 ## 5.3 — 2026-12-22
 - **Chaque questionnaire a son décor**, dessiné aux crayons comme les menus : la savane pour les animaux, le volcan pour les dinosaures, la ville pour les métiers, le verger pour compter… Le décor ne montre jamais une réponse.
 

@@ -65,7 +65,7 @@ fun ProfileBar(onClick: () -> Unit, modifier: Modifier = Modifier) {
                 p.name, fontWeight = FontWeight.Bold, color = InkColor, fontSize = 15.sp,
                 maxLines = 1, overflow = TextOverflow.Ellipsis
             )
-            Text(stringResource(R.string.profile_level_short) + " $lvl", color = InkColor, fontSize = 12.sp)
+            Text(stringResource(R.string.profile_level_short) + " $lvl", color = InkColor, fontSize = 12.sp, maxLines = 1, softWrap = false)
             LinearProgressIndicator(
                 progress = { frac.coerceIn(0f, 1f) },
                 modifier = Modifier.fillMaxWidth().padding(top = 3.dp),
