@@ -53,6 +53,9 @@ object Rewards {
         return whole / rounds + (if (last) 12 else 0)
     }
 
+    /** Saut vers les étoiles : [clouds] nuages gravis et [stars] étoiles attrapées ; une belle ascension vaut une course de Vroum. */
+    fun jump(clouds: Int, stars: Int): Int = if (clouds <= 0) 0 else (10 + clouds * 3 + stars * 2).coerceAtMost(180)
+
     /** Un morceau de difficulté [level] (1 à 3) joué en entier ; [first] : l'enfant ne le savait pas encore. */
     fun song(level: Int, first: Boolean): Int = SONG[(level - 1).coerceIn(0, 2)] + (if (first) NEW_SONG else 0)
 

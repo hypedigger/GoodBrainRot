@@ -36,6 +36,7 @@ object AgeRules {
      * [windows] : quiz dont le contenu démarre réduit (les autres montrent tout).
      * [hidden] : activités masquées (routes, ou [HARD_SONGS]), qu'un parent peut réafficher.
      * [vroumDifficulty] : 0 facile, 1 moyen, 2 difficile. [arcadeSeconds] : durée d'une partie (Bulles, Pluie d'étoiles).
+     * [jump] : Saut vers les étoiles, voir [Jump].
      * [stars] : part de bonnes réponses du premier coup pour deux, puis trois étoiles (voir [QuizRules.starTargets]).
      */
     class Rules(
@@ -45,7 +46,19 @@ object AgeRules {
         val hidden: List<String>,
         val vroumDifficulty: Int,
         val arcadeSeconds: Int,
-        val stars: Pair<Float, Float> = 0.5f to 0.8f
+        val stars: Pair<Float, Float> = 0.5f to 0.8f,
+        val jump: Jump = Jump()
+    )
+
+    /**
+     * Saut vers les étoiles. [saves] : rattrapages par la montgolfière avant la fin (-1 : toujours). [goal] : nuage où
+     * l'ascension s'achève sur la lune (0 : sans fin). [magnet] : aide à viser le nuage suivant (0 à 1). [half] :
+     * demi-largeur où l'on se pose. [forks] : deux nuages côte à côte, un seul porte le bon nombre. [tricks] : nuages
+     * qui voyagent ou qui fondent. [counts] : de combien en combien on compte, une ascension après l'autre.
+     */
+    class Jump(
+        val saves: Int = 3, val goal: Int = 0, val magnet: Float = 0.5f, val half: Float = 1.15f, val gap: Float = 2.2f,
+        val forks: Boolean = true, val tricks: Boolean = false, val counts: List<Int> = listOf(1)
     )
 
     private const val MAX = Int.MAX_VALUE
@@ -80,7 +93,8 @@ object AgeRules {
             hidden = listOf(Routes.SHMUP, Routes.QUIZ_FLAG, HARD_SONGS),
             vroumDifficulty = 0,
             arcadeSeconds = 60,                      // deux fois plus long : les étoiles accélèrent deux fois moins vite
-            stars = 0.5f to 0.7f                     // plus doux : trois étoiles dès 7 sur 10
+            stars = 0.5f to 0.7f,                    // plus doux : trois étoiles dès 7 sur 10
+            jump = Jump(saves = -1, goal = 20, magnet = 1f, half = 1.35f, gap = 2.0f, forks = false)
         ),
         AgeBand.AGE_5_6 to Rules(
             answers = LEGACY.answers,
@@ -97,7 +111,8 @@ object AgeRules {
             hidden = emptyList(),
             vroumDifficulty = 1,
             arcadeSeconds = 30,
-            stars = 0.6f to 0.9f
+            stars = 0.6f to 0.9f,
+            jump = Jump(saves = 2, magnet = 0.2f, half = 1.05f, gap = 2.4f, tricks = true, counts = listOf(1, 2, 5, 10))
         )
     )
 

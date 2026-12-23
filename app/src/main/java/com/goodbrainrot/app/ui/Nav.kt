@@ -74,6 +74,7 @@ object Routes {
     const val BUBBLES = "bubbles"
     const val BOAT = "boat"
     const val STARS = "stars"
+    const val JUMP = "jump"
     const val SHMUP = "shmup"
     const val VROUM = "vroum"
     const val GARDEN = "garden"
@@ -237,6 +238,7 @@ fun AppNavHost() {
         composable(Routes.BUBBLES) { BubblesScreen(onBack = back) }
         composable(Routes.BOAT) { com.goodbrainrot.app.ui.boat.BoatScreen(onBack = back) }
         composable(Routes.STARS) { StarsScreen(onBack = back) }
+        composable(Routes.JUMP) { com.goodbrainrot.app.ui.jump.JumpScreen(onBack = back, onOpenReward = openReward) }
         composable(Routes.SHMUP) { com.goodbrainrot.app.ui.shmup.ShmupScreen(onBack = back) }
         composable(Routes.VROUM_GARAGE, arguments = listOf(navArgument("garage") { type = NavType.StringType; defaultValue = "" })) { e ->
             VroumScreen(onBack = back, garage = e.arguments?.getString("garage"))
