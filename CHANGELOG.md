@@ -4,6 +4,7 @@
 - **Nouveau : « Gribouillis », le dessin des tout-petits.** On pose le doigt, ça dessine ; on relève, on rappuie, la couleur change. Deux gros boutons seulement : revenir en arrière et revenir en avant (tenus appuyés, ils défilent). Il est dans « Petites mains » et dans « Créer », à côté de l'atelier de dessin.
 - **Nouveau jeu : « Roulacolle ».** Une boule qui roule et attrape tout ce qu'elle touche, du bouton jusqu'à la maison. Chaque objet est nommé, dans les cinq langues.
 - **Nouveau jeu : « Badaboum Pastèque ».** On tire, on lâche, et la tour de cubes s'écroule. 32 tours, et les cubes tombés se comptent à voix haute.
+- **Nouveau : « La boîte à matières »**, dans « Créer ». Du sable, de l'eau, de la neige, des graines, de la lave… tout coule, se mélange et réagit sous le doigt. Six matières simples pour les 3-4 ans, onze pour les plus grands, et neuf expériences à découvrir.
 - **Une deuxième île, « L'île aux surprises »**, au bout d'un pont, pour les nouveaux jeux. On y va par la flèche en bois, en glissant le doigt ou en touchant le pont.
 - **Les saisons** : les menus et les îles suivent la date du téléphone, avec la neige, les fleurs ou les feuilles d'automne, et de petites fêtes. Deux réglages dans l'espace parents.
 - **« Lire et écrire »** (dès 5 ans) : tracer les lettres et les chiffres, qui prennent vie ensuite, trouver le premier son, écrire ses premiers mots.
