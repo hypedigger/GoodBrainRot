@@ -5,7 +5,7 @@ import com.goodbrainrot.app.audio.Tts
 import kotlin.random.Random
 
 // ===========================================================================
-// Les textes des histoires (assets/stories/<langue>.json), et la composition de l'histoire du soir. Aucune phrase n'est
+// Les textes des histoires (assets/content/stories/<langue>.json), et la composition de l'histoire du soir. Aucune phrase n'est
 // fabriquée à partir de morceaux de mots : chaque phrase du fichier est entière, écrite pour son héros, son lieu et son objet.
 // Tout est vérifié par StoryTextTest, pour toutes les combinaisons et toutes les langues.
 // ===========================================================================
@@ -42,7 +42,7 @@ internal class StoryWords(private val root: Map<String, Any>) {
         /** Textes dans la langue de l'appli ; l'anglais pour les langues non traduites, comme partout ailleurs. */
         @Synchronized fun get(ctx: Context): StoryWords {
             val l = Tts.currentLocale().language.takeIf { it in LANGS } ?: "en"; kept?.let { if (l == lang) return it }
-            return parse(ctx.assets.open("stories/$l.json").bufferedReader().use { it.readText() }).also { kept = it; lang = l }
+            return parse(ctx.assets.open("content/stories/$l.json").bufferedReader().use { it.readText() }).also { kept = it; lang = l }
         }
     }
 }

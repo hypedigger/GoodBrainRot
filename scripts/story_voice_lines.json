@@ -222,7 +222,20 @@
   "The feather brushes the lamb's forehead. The small worry flies away, among the stars.",
   "Goodnight. Sleep well.",
   "The story is asleep now. Goodnight.",
-  "Close your eyes. The night is watching over you. Goodnight."
+  "Close your eyes. The night is watching over you. Goodnight.",
+  "You",
+  "Little bear",
+  "Little fox",
+  "Little rabbit",
+  "Little mouse",
+  "Forest",
+  "Seaside",
+  "Mountain",
+  "Clouds",
+  "Lantern",
+  "Blanket",
+  "Music box",
+  "Feather"
  ],
  "fr": [
   "Le château sans clé",
@@ -447,7 +460,20 @@
   "La plume effleure le front de l'agneau. Le petit souci s'envole, au milieu des étoiles.",
   "Bonne nuit. Dors bien.",
   "L'histoire dort, maintenant. Bonne nuit.",
-  "Ferme les yeux. La nuit veille sur toi. Bonne nuit."
+  "Ferme les yeux. La nuit veille sur toi. Bonne nuit.",
+  "Toi",
+  "Petit ours",
+  "Petite renarde",
+  "Petit lapin",
+  "Petite souris",
+  "Forêt",
+  "Mer",
+  "Montagne",
+  "Nuages",
+  "Lanterne",
+  "Couverture",
+  "Boîte à musique",
+  "Plume"
  ],
  "it": [
   "Il castello senza chiave",
@@ -671,7 +697,20 @@
   "La piuma sfiora la fronte dell'agnellino. Il piccolo pensiero vola via, in mezzo alle stelle.",
   "Buonanotte. Dormi bene.",
   "Adesso la storia dorme. Buonanotte.",
-  "Chiudi gli occhi. La notte veglia su di te. Buonanotte."
+  "Chiudi gli occhi. La notte veglia su di te. Buonanotte.",
+  "Tu",
+  "Orsetto",
+  "Volpina",
+  "Coniglietto",
+  "Topolina",
+  "Bosco",
+  "Mare",
+  "Montagna",
+  "Nuvole",
+  "Lanterna",
+  "Coperta",
+  "Carillon",
+  "Piuma"
  ],
  "es": [
   "El castillo sin llave",
@@ -895,7 +934,20 @@
   "La pluma roza la frente del corderito. La pequeña preocupación se va volando, entre las estrellas.",
   "Buenas noches. Que duermas bien.",
   "Ahora el cuento duerme. Buenas noches.",
-  "Cierra los ojos. La noche vela por ti. Buenas noches."
+  "Cierra los ojos. La noche vela por ti. Buenas noches.",
+  "Tú",
+  "Osito",
+  "Zorrita",
+  "Conejito",
+  "Ratoncita",
+  "Bosque",
+  "Mar",
+  "Montaña",
+  "Nubes",
+  "Farolillo",
+  "Manta",
+  "Cajita de música",
+  "Pluma"
  ],
  "ru": [
   "Замок без ключа",
@@ -1120,6 +1172,19 @@
   "Пёрышко касается барашка. Маленькая тревога улетает прочь, среди звёзд.",
   "Спокойной ночи. Сладких снов.",
   "Теперь сказка спит. Спокойной ночи.",
-  "Закрывай глаза. Ночь бережёт твой сон. Спокойной ночи."
+  "Закрывай глаза. Ночь бережёт твой сон. Спокойной ночи.",
+  "Ты",
+  "Медвежонок",
+  "Лисичка",
+  "Зайчик",
+  "Мышка",
+  "Лес",
+  "Море",
+  "Горы",
+  "Облака",
+  "Фонарик",
+  "Одеяло",
+  "Шкатулка",
+  "Пёрышко"
  ]
 }

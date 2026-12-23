@@ -63,7 +63,7 @@ import com.goodbrainrot.app.R
 import com.goodbrainrot.app.Settings
 import com.goodbrainrot.app.data.Rewards
 import com.goodbrainrot.app.ui.BackButton
-import com.goodbrainrot.app.ui.Haptics
+import com.goodbrainrot.app.Haptics
 import com.goodbrainrot.app.ui.KeepFullFrameRate
 import com.goodbrainrot.app.ui.QuizText
 import com.goodbrainrot.app.ui.RewardStrip

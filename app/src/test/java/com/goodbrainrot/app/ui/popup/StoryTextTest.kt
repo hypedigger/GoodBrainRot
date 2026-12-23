@@ -10,7 +10,7 @@ import org.junit.Test
 
 /** Les textes des livres et de l'histoire du soir : complets, sans trou, dans les cinq langues, pour toutes les combinaisons. */
 class StoryTextTest {
-    private val dir = listOf(File("src/main/assets/stories"), File("app/src/main/assets/stories")).first { it.isDirectory }
+    private val dir = listOf(File("src/main/assets/content/stories"), File("app/src/main/assets/content/stories")).first { it.isDirectory }
     private val raw = StoryWords.LANGS.associateWith { StoryJson(File(dir, "$it.json").readText()).read() }
     private val words = StoryWords.LANGS.associateWith { StoryWords.parse(File(dir, "$it.json").readText()) }
 
@@ -128,7 +128,8 @@ class StoryTextTest {
     @Test fun theVoiceListIsComplete() {
         val f = listOf(File("../scripts/story_voice_lines.json"), File("scripts/story_voice_lines.json")).first { it.isFile }
         @Suppress("UNCHECKED_CAST") val list = StoryJson(f.readText()).read() as Map<String, List<String>>
-        for (l in StoryWords.LANGS) { val said = lines(l).values.map { it.replace('\u00a0', ' ') }.toSet(); assertEquals("run scripts/make_story_voice_list.py ($l)", said, list.getValue(l).toSet()) }
+        for (l in StoryWords.LANGS) { val said = lines(l).values.map { it.replace('\u00a0', ' ') }.toSet(); val all = list.getValue(l).toSet()
+            assertEquals("run scripts/make_story_voice_list.py ($l)", emptySet<String>(), said - all); assertTrue("$l: only the names to choose come on top", (all - said).size <= 13) }
     }
 
     @Test fun wordsAreLitInOrder() {

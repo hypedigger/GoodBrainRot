@@ -108,11 +108,13 @@ internal class Param(@JvmField val pull: Pull, @JvmField val start: Float) { @Jv
 internal object Fx { const val NONE = 0; const val STARS = 1; const val CONFETTI = 2; const val DROPS = 3; const val HEARTS = 4; const val LEAVES = 5; const val SNOW = 6 }
 
 /** Une double page prête à être montrée. [paint] dessine le fond des deux pages (x de -1 à 1, z de -PAGE_Z à PAGE_Z). */
-internal class Spread(val look: Look, val stands: List<Stand>, val handles: List<Handle>, val params: List<Param>, val paint: Paper.() -> Unit, val ambient: Int) {
+internal class Spread(var look: Look, val stands: List<Stand>, val handles: List<Handle>, val params: List<Param>, val paint: Paper.() -> Unit, val ambient: Int) {
     val ctx = Ctx().also { it.p = FloatArray(params.size) }
     /** Images du fond : gauche, droite (préparées hors du fil de rendu). */
     @Volatile var pages: Array<PageTex>? = null
     var choice = -1
+    /** Pose la lampe de la page (point chaud qui éclaire autour de lui). */
+    fun withLamp(x: Float, y: Float, z: Float, k: Float): Spread { look = Look(look.bgTop, look.bgLow, look.table, look.table2, look.key, look.keyK, look.sky, look.ground, look.ambK, look.night, look.lampC, floatArrayOf(x, y, z, k)); return this }
     fun update(dt: Float) { for (i in params.indices) { params[i].step(dt); ctx.p[i] = params[i].v } }
     fun shut() { for (p in params) p.reset(); for (s in stands) { s.rise = 0f; s.vel = 0f }; ctx.age = 0f }
 }
