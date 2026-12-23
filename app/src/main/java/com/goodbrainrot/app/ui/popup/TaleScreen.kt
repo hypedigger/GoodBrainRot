@@ -91,7 +91,7 @@ internal fun taleShot(p: TalePlace) = PopSnap.Shot(0.27f, 0.36f, turn = -10f, lo
     TalePlace.FOREST -> { hill(-0.42f, 0.42f, 0.10f, -0.06f, 0x5F9F84, 3); fir(-0.22f, -0.02f, 0.44f, 0x3F8A78); tree(0.14f, 0f, 0.52f, 0x5DAE6B); mushroom(-0.06f, 0.10f, 0.13f, 0xE2607A) }
     TalePlace.SHORE -> { wave(-0.40f, 0.40f, 0.16f, -0.06f, 0x3C7FB8, 2.2f, 0.3f); at(0f, 0.04f, 0f) { boat(0.52f, 0xE2473F, 0xFFF3DC) }; wave(-0.40f, 0.40f, 0.13f, 0.10f, 0x5AB0DC, 2.5f) }
     TalePlace.MOUNTAIN -> { mountain(-0.14f, 0.52f, 0.50f, -0.08f, 0x7F93D0); mountain(0.18f, 0.44f, 0.36f, -0.02f, 0x93A6DE); fir(-0.24f, 0.08f, 0.24f, 0x3F8A88, true) }
-    TalePlace.CLOUDS -> { moonCut(0.16f, 0.42f, -0.06f, 0.13f); starCut(-0.24f, 0.46f, -0.06f, 0.04f); starCut(-0.08f, 0.56f, -0.06f, 0.025f); cloudCut(-0.03f, 0.16f, 0f, 0.54f, 0.26f, 0xC3C8FA, 4); cloudCut(0.07f, 0.08f, 0.06f, 0.42f, 0.17f, 0xFFFFFF, 7) }
+    TalePlace.CLOUDS -> { moonCut(0.16f, 0.42f, -0.06f, 0.13f); starCut(-0.24f, 0.46f, -0.06f, 0.04f); starCut(-0.08f, 0.56f, -0.06f, 0.025f); cloudCut(-0.05f, 0.15f, 0f, 0.26f, 0.17f, 0xC3C8FA, 4); cloudCut(0.06f, 0.05f, 0.06f, 0.24f, 0.13f, 0xFFFFFF, 7) }
 } } }
 
 // ------------------------------------------------------------------------------------------ choisir
@@ -128,14 +128,15 @@ private fun thingName(t: TaleThing) = when (t) { TaleThing.LANTERN -> R.string.t
 /** Une question et ses images, sur [rows] rangs. */
 @Composable private fun <T> TaleRow(title: String, all: List<T>, rows: Int, modifier: Modifier, name: @Composable (T) -> String, picture: @Composable (T) -> androidx.compose.ui.graphics.ImageBitmap?, sel: T, onPick: (T, String) -> Unit) {
     Column(modifier.quizPaper(title.length + 3, 22.dp, color = Color(0xFFF6EEDC)).padding(horizontal = 8.dp, vertical = 6.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        QuizText(title, maxSp = 19f, modifier = Modifier.height(24.dp))
+        val large = androidx.compose.ui.platform.LocalConfiguration.current.smallestScreenWidthDp >= 600
+        QuizText(title, maxSp = if (large) 27f else 19f, modifier = Modifier.height(if (large) 36.dp else 24.dp))
         val per = (all.size + rows - 1) / rows
         for (r in 0 until rows) Row(Modifier.weight(1f).fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(5.dp, Alignment.CenterHorizontally)) {
             for (v in all.drop(r * per).take(per)) { val on = v == sel; val label = name(v); val s by animateFloatAsState(if (on) 1.05f else 0.95f, spring(0.45f, 420f), label = "tile")
                 Column(Modifier.weight(1f, fill = true).widthIn(max = 190.dp).graphicsLayer { scaleX = s; scaleY = s }.drawBehind { val c = CornerRadius(16.dp.toPx()); if (on) { drawRoundRect(Color(0xFFFFC145), cornerRadius = c); val b = 3.dp.toPx(); drawRoundRect(Color(0xFFFFFBEF), Offset(b, b), Size(size.width - 2 * b, size.height - 2 * b), CornerRadius(13.dp.toPx())) } else drawRoundRect(Color(0x14402A60), cornerRadius = c) }
                     .clickable(remember { MutableInteractionSource() }, null, role = Role.Button) { onPick(v, label) }.semantics { contentDescription = label; selected = on }.padding(horizontal = 4.dp, vertical = 4.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                     Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) { picture(v)?.let { Image(it, null, Modifier.fillMaxSize(), contentScale = ContentScale.Fit) } }
-                    QuizText(label, maxSp = 15f, maxLines = 2, modifier = Modifier.fillMaxWidth().height(if (label.length > 12) 32.dp else 22.dp)) } }
+                    QuizText(label, maxSp = if (large) 22f else 15f, maxLines = 2, modifier = Modifier.fillMaxWidth().height((if (label.length > 12) 32.dp else 22.dp) * (if (large) 1.5f else 1f))) } }
         }
     }
 }
@@ -180,7 +181,7 @@ private const val PAGES = 7
                 val lines = if (page in 1..PAGES) tale[page - 1] else listOf(title)
                 Row(Modifier.align(Alignment.BottomCenter).widthIn(max = if (wide) 940.dp else 720.dp).fillMaxWidth().padding(horizontal = 12.dp, vertical = 10.dp).onGloballyPositioned { book.freeBottom = it.positionInRoot().y }.graphicsLayer { alpha = seen }, verticalAlignment = Alignment.CenterVertically) {
                     StoryNarrator.view?.invoke(if (big) 110.dp else 80.dp, asleep > 0f)
-                    WordCard(lines, teller.line, teller.word, Modifier.weight(1f).height(if (wide) (if (big) 130.dp else (this@BoxWithConstraints.maxHeight * 0.26f).coerceIn(80.dp, 112.dp)) else (this@BoxWithConstraints.maxHeight * 0.25f).coerceIn(140.dp, 250.dp)), maxSp = if (big) 34f else if (wide) 22f else 25f, night = 0.01f + 0.99f * night)
+                    WordCard(lines, teller.line, teller.word, Modifier.weight(1f).height(if (wide) (if (big) 130.dp else (this@BoxWithConstraints.maxHeight * 0.26f).coerceIn(80.dp, 112.dp)) else (this@BoxWithConstraints.maxHeight * 0.30f).coerceIn(150.dp, 300.dp)), maxSp = if (big) 34f else if (wide) 22f else 25f, night = 0.01f + 0.99f * night)
                 }
             }
         }

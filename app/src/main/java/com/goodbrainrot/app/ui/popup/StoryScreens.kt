@@ -168,9 +168,9 @@ internal fun heroShot(h: Hero) = PopSnap.Shot(0.52f, 0.62f, turn = -14f, px = 42
 @Composable private fun HeroCard(h: Hero, modifier: Modifier, tall: Boolean, onClick: () -> Unit) {
     val pic = rememberFigure("hero/${h.encode()}") { heroShot(h) }; val label = stringResource(R.string.story_you)
     val art: @Composable (Modifier) -> Unit = { m -> Box(m, contentAlignment = Alignment.BottomCenter) { pic?.let { Image(it, null, Modifier.fillMaxSize(), contentScale = ContentScale.Fit) } } }
-    val brush: @Composable () -> Unit = { Canvas(Modifier.size(46.dp).shadow(4.dp, CircleShape).background(Color(0xFFFFC145), CircleShape)) { pencil() } }
+    val brush: @Composable () -> Unit = { Canvas(Modifier.size(if (tall) 38.dp else 46.dp).shadow(4.dp, CircleShape).background(Color(0xFFFFC145), CircleShape)) { pencil() } }
     Box(modifier.quizPaper(29, 24.dp, color = Color(0xFFFFF7E4)).clickable(remember { MutableInteractionSource() }, null, role = Role.Button, onClick = onClick)) {
-        if (tall) Column(Modifier.fillMaxSize().padding(10.dp), horizontalAlignment = Alignment.CenterHorizontally) { art(Modifier.weight(1f).fillMaxWidth()); Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) { QuizText(label, maxSp = 22f, modifier = Modifier.weight(1f), maxLines = 2); brush() } }
+        if (tall) Column(Modifier.fillMaxSize().padding(10.dp), horizontalAlignment = Alignment.CenterHorizontally) { Box(Modifier.weight(1f).fillMaxWidth()) { art(Modifier.fillMaxSize()); Box(Modifier.align(Alignment.TopEnd)) { brush() } }; QuizText(label, maxSp = 22f, modifier = Modifier.fillMaxWidth(), maxLines = 2) }
         else Row(Modifier.fillMaxSize().padding(horizontal = 14.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) { art(Modifier.fillMaxHeight().width(100.dp)); QuizText(label, maxSp = 26f, modifier = Modifier.weight(1f), maxLines = 2); brush() }
     }
 }
