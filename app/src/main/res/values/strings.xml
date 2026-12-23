@@ -649,4 +649,35 @@
     <string name="bubbles_duo_flat">Lay the screen flat between you: one side each</string>
     <string name="bubbles_duo_side">Side by side: half the screen each</string>
     <string name="bubbles_duo_together">Together!</string>
+    <!-- Fruit slingshot -->
+    <string name="activity_sling">Watermelon Wallop</string>
+    <string name="sling_world_0">Meadow</string>
+    <string name="sling_world_1">Beach</string>
+    <string name="sling_world_2">Snow</string>
+    <string name="sling_world_3">Clouds</string>
+    <string name="sling_fruit_0">Watermelon</string>
+    <string name="sling_fruit_1">Melon</string>
+    <string name="sling_fruit_2">Grapes</string>
+    <string name="sling_fruit_3">Pineapple</string>
+    <string name="sling_fruit_4">Coconut</string>
+    <string name="sling_fruit_5">Banana</string>
+    <string name="sling_power_0">The watermelon smashes everything!</string>
+    <string name="sling_power_1">The melon bursts!</string>
+    <string name="sling_power_2">The grapes scatter!</string>
+    <string name="sling_power_3">The pineapple drills through!</string>
+    <string name="sling_power_4">The coconut bounces and bounces!</string>
+    <string name="sling_power_5">The banana comes back from behind!</string>
+    <string name="sling_hint">Pull, aim, let go!</string>
+    <string name="sling_blocks">Blocks on the ground: %1$d out of %2$d</string>
+    <string name="sling_best">Best throw: %1$d blocks</string>
+    <string name="sling_record">New record!</string>
+    <string name="sling_next">Next tower</string>
+    <string name="sling_stars">Stars won</string>
+    <string name="sling_best_label">Best throw</string>
+    <string name="sling_number">Number %1$s</string>
+    <string name="sling_letter">Letter %1$s</string>
+    <!-- The four letter towers, in this order; Russian uses its own look-alike letters -->
+    <string name="sling_letters">ABCE</string>
+    <string name="sling_tower">Tower of %1$d blocks</string>
+    <string name="sling_no_3d">The 3D game cannot start on this phone.</string>
 </resources>
