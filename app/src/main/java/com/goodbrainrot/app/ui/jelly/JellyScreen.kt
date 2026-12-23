@@ -79,7 +79,11 @@ import com.goodbrainrot.app.ui.PaperTitle
 import com.goodbrainrot.app.ui.PurseChip
 import com.goodbrainrot.app.ui.QuizSpeaker
 import com.goodbrainrot.app.ui.QuizText
+import com.goodbrainrot.app.ui.RewardParty
 import com.goodbrainrot.app.ui.RewardStrip
+import com.goodbrainrot.app.ui.RunRewardParty
+import com.goodbrainrot.app.ui.fx.Party
+import com.goodbrainrot.app.ui.fx.partyStage
 import com.goodbrainrot.app.ui.Routes
 import com.goodbrainrot.app.ui.bleed
 import com.goodbrainrot.app.ui.menuGlass
@@ -412,6 +416,8 @@ private fun JellyEnd(r: JellyResult, land: Boolean, big: Float, onNext: () -> Un
         }
     }
     val goal = remember(r) { Settings.coins.intValue.let { now -> Rewards.justWithinReach(shopGoals(), r.before, now) } }
+    val party = remember(r) { RewardParty(r.earned, goal, emptyList(), when { calm || r.stars < 2 -> Party.SMALL; r.stars == 2 -> Party.MEDIUM; else -> Party.BIG }) }
+    if (r.earned > 0) RunRewardParty(party, 900L + 380L * r.stars)
     val unit = (72.dp * big).coerceIn(56.dp, 104.dp)
     val medal: @Composable (Modifier) -> Unit = { m ->
         if (calm) Column(m, horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
@@ -422,7 +428,7 @@ private fun JellyEnd(r: JellyResult, land: Boolean, big: Float, onNext: () -> Un
             }
         } else BigStars(r.stars, landed, m)
     }
-    val strip: @Composable (Modifier) -> Unit = { m -> if (r.earned > 0) RewardStrip(r.earned, goal, emptyList(), startAt = 900L + 380L * r.stars, modifier = m, height = (unit * 0.86f).coerceIn(52.dp, 84.dp), onGoal = { onOpenReward(it.route) }, onAlbum = { onOpenReward(Routes.album()) }) }
+    val strip: @Composable (Modifier) -> Unit = { m -> if (r.earned > 0) RewardStrip(party, modifier = m, height = (unit * 0.86f).coerceIn(52.dp, 84.dp), onGoal = { onOpenReward(it.route) }, onAlbum = { onOpenReward(Routes.album()) }) }
     val buttons: @Composable (Modifier) -> Unit = { m ->
         Column(m, verticalArrangement = Arrangement.spacedBy(9.dp), horizontalAlignment = Alignment.CenterHorizontally) {
             JellyButton(stringResource(if (calm) R.string.replay else R.string.jelly_next), if (calm) JellyIcon.REPLAY else JellyIcon.PLAY, primary = true, Modifier.fillMaxWidth().height(unit * 0.94f), maxSp = 25f * big, appearAt = 900L, onClick = if (calm) onReplay else onNext)
@@ -433,13 +439,13 @@ private fun JellyEnd(r: JellyResult, land: Boolean, big: Float, onNext: () -> Un
         }
     }
     if (land) Row(Modifier.fillMaxSize().padding(horizontal = 12.dp, vertical = 8.dp)) {
-        Box(Modifier.weight(0.54f).fillMaxHeight()) { PaperTitle(title, Modifier.fillMaxWidth().height(unit * 0.95f).padding(start = 48.dp)) }
+        Box(Modifier.weight(0.54f).fillMaxHeight().partyStage()) { PaperTitle(title, Modifier.fillMaxWidth().height(unit * 0.95f).padding(start = 48.dp)) }
         Column(Modifier.weight(0.46f).fillMaxHeight(), verticalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterVertically), horizontalAlignment = Alignment.CenterHorizontally) {
             medal(Modifier.fillMaxWidth().weight(1f, fill = false).height(unit * 1.7f)); strip(Modifier.widthIn(max = 560.dp).fillMaxWidth()); buttons(Modifier.widthIn(max = 560.dp).fillMaxWidth())
         }
     } else Column(Modifier.fillMaxSize().padding(horizontal = 16.dp).padding(top = 48.dp, bottom = 16.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(10.dp)) {
         PaperTitle(title, Modifier.fillMaxWidth().height(unit * 1.05f))
-        Spacer(Modifier.weight(1f))
+        Spacer(Modifier.weight(1f).fillMaxWidth().partyStage())
         medal(Modifier.fillMaxWidth().height(unit * 1.55f)); strip(Modifier.widthIn(max = 640.dp).fillMaxWidth()); buttons(Modifier.widthIn(max = 520.dp).fillMaxWidth())
     }
 }
