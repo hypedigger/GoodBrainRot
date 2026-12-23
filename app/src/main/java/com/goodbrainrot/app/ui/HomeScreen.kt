@@ -4,11 +4,13 @@ import android.widget.Toast
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
@@ -37,8 +39,10 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.zIndex
 import com.goodbrainrot.app.MainActivity
 import com.goodbrainrot.app.R
+import com.goodbrainrot.app.data.Profiles
 import com.goodbrainrot.app.Settings
 import com.goodbrainrot.app.applyBabyMode
 import com.goodbrainrot.app.audio.BrainRotSfx
@@ -46,6 +50,8 @@ import com.goodbrainrot.app.findActivity
 import com.goodbrainrot.app.ui.theme.CreepsterFamily
 import com.goodbrainrot.app.ui.theme.DeepRainbow
 import kotlinx.coroutines.TimeoutCancellationException
+import com.goodbrainrot.app.ui.mascot.HomeMascot
+import com.goodbrainrot.app.ui.mascot.WardrobeButton
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withTimeout
 
@@ -54,6 +60,8 @@ fun HomeScreen(onOpenActivity: (String) -> Unit, onOpenOptions: () -> Unit) {
     val babyMode by Settings.babyMode
     val activity = LocalContext.current.findActivity()
     var showProfile by remember { mutableStateOf(false) }
+    val profileVersion by Profiles.version
+    val hubs = remember(profileVersion) { homeHubs(Profiles.current().age) }
 
     if (showProfile) ProfileDialog(onDismiss = { showProfile = false })
 
@@ -63,6 +71,7 @@ fun HomeScreen(onOpenActivity: (String) -> Unit, onOpenOptions: () -> Unit) {
     LaunchedEffect(supportDue, babyMode, showProfile) {
         if (supportDue && !babyMode && !showProfile) { delay(900); showSupport = true }
     }
+    val quiet = showProfile || showSupport          // une fenêtre par-dessus : la mascotte se tait
     if (showSupport) SupportDialog(onClose = { optOut -> showSupport = false; Settings.dismissSupportPrompt(optOut) })
 
     // Morceaux communs aux deux dispositions (portrait / téléphone en paysage)
@@ -146,6 +155,8 @@ fun HomeScreen(onOpenActivity: (String) -> Unit, onOpenOptions: () -> Unit) {
 
     // Décor du matin au crayon + ballons qui montent (on peut les éclater) : voir MenuBackdrop.
     MenuBackdrop(MenuTheme.HOME) { BoxWithConstraints(Modifier.fillMaxSize()) {
+        val compact = minOf(maxWidth, maxHeight) < 370.dp   // petit téléphone
+        val wide = maxWidth > maxHeight && maxWidth >= 900.dp   // tablette couchée : la mascotte dans la marge, à gauche des tuiles
         val large = maxWidth >= 600.dp      // tablette : les tuiles au milieu de l'écran
         if (maxWidth > maxHeight && maxHeight < 500.dp) {
             // Téléphone tenu en paysage : tout l'en-tête sur UNE ligne (réglages, titre, profil, mode bébé, parents),
@@ -165,12 +176,18 @@ fun HomeScreen(onOpenActivity: (String) -> Unit, onOpenOptions: () -> Unit) {
                     }
                     parents()
                 }
-                MenuGrid(
-                    entries = TOP_HUBS,
-                    modifier = Modifier.fillMaxWidth().weight(1f),
-                    centerVertically = true,
-                    onOpen = onOpenActivity
-                )
+                Row(Modifier.fillMaxWidth().weight(1f), verticalAlignment = Alignment.Bottom) {
+                    Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.padding(end = 10.dp)) {
+                        WardrobeButton(Modifier.zIndex(1f).padding(bottom = if (compact) 6.dp else 16.dp)) { onOpenActivity(Routes.WARDROBE) }
+                        HomeMascot(size = if (compact) 92.dp else 112.dp, quiet = quiet)
+                    }
+                    MenuGrid(
+                        entries = hubs, centerLastRow = true,
+                        modifier = Modifier.weight(1f).fillMaxHeight(),
+                        centerVertically = true,
+                        onOpen = onOpenActivity
+                    )
+                }
             }
         } else Column(
             modifier = Modifier
@@ -198,7 +215,7 @@ fun HomeScreen(onOpenActivity: (String) -> Unit, onOpenOptions: () -> Unit) {
             // Les six tuiles tiennent toujours au-dessus de la barre du bas : elles rétrécissent
             // au lieu de défiler quand la hauteur manque (petit écran, grande police).
             MenuGrid(
-                entries = TOP_HUBS,
+                entries = hubs, centerLastRow = true,
                 modifier = Modifier
                     .fillMaxWidth()
                     .weight(1f),
@@ -206,13 +223,21 @@ fun HomeScreen(onOpenActivity: (String) -> Unit, onOpenOptions: () -> Unit) {
                 onOpen = onOpenActivity
             )
 
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                modifier = Modifier.align(Alignment.CenterHorizontally).padding(top = 8.dp).menuGlass(24.dp).padding(horizontal = 14.dp)
-            ) {
-                babySwitch(Modifier, true)
-                version(Modifier.padding(start = 10.dp))
+            // la mascotte, debout à côté de la barre du bas (elle ne couvre rien)
+            Row(verticalAlignment = Alignment.Bottom, modifier = Modifier.align(Alignment.CenterHorizontally).padding(top = 6.dp)) {
+                if (!wide) HomeMascot(size = if (large) 150.dp else if (compact) 88.dp else 104.dp, quiet = quiet, modifier = Modifier.padding(end = 12.dp))
+                Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(5.dp), modifier = Modifier.zIndex(1f)) {
+                    if (!wide) WardrobeButton { onOpenActivity(Routes.WARDROBE) }
+                    Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.menuGlass(24.dp).padding(horizontal = 14.dp).padding(bottom = 5.dp)) {
+                        babySwitch(Modifier, true)
+                        version(Modifier)
+                    }
+                }
             }
+        }
+        if (wide && maxHeight >= 500.dp) Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.align(Alignment.BottomStart).padding(start = 30.dp, bottom = 12.dp)) {
+            WardrobeButton(Modifier.zIndex(1f).padding(bottom = 26.dp)) { onOpenActivity(Routes.WARDROBE) }
+            HomeMascot(size = 190.dp, quiet = quiet)
         }
     } }
 }

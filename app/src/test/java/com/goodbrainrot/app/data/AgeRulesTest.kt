@@ -105,8 +105,8 @@ class AgeRulesTest {
 
     @Test
     fun hidden_activities_by_age_and_parent_override() {
-        assertEquals(setOf(Routes.SHMUP, Routes.QUIZ_FLAG), everyRoute.filter { !AgeRules.isShown(AgeBand.AGE_3_4, emptySet(), it) }.toSet())
-        assertEquals(setOf(Routes.SHMUP), everyRoute.filter { !AgeRules.isShown(AgeBand.AGE_5_6, emptySet(), it) }.toSet())
+        assertEquals(setOf(Routes.SHMUP, Routes.QUIZ_FLAG, Routes.HUB_LETTERS, Routes.HUB_MATHS), everyRoute.filter { !AgeRules.isShown(AgeBand.AGE_3_4, emptySet(), it) }.toSet())
+        assertEquals(setOf(Routes.SHMUP, Routes.HUB_MATHS), everyRoute.filter { !AgeRules.isShown(AgeBand.AGE_5_6, emptySet(), it) }.toSet())
         assertTrue(everyRoute.all { AgeRules.isShown(AgeBand.AGE_7_PLUS, emptySet(), it) })
         assertTrue(AgeRules.isShown(AgeBand.AGE_3_4, setOf(Routes.SHMUP), Routes.SHMUP))
         assertFalse(AgeRules.isShown(AgeBand.AGE_3_4, setOf(Routes.SHMUP), Routes.QUIZ_FLAG))

@@ -285,6 +285,7 @@ internal class VroumGame(val endless: Boolean, val vehicle: Int, val diff: Int, 
         /** écart de temps entre deux concurrents successifs */
         val PAR_STEP = floatArrayOf(0.030f, 0.028f, 0.025f)
         const val RUBBER = 0.08f           // élastique : un concurrent loin devant lève un peu le pied, loin derrière il pousse
+        const val CREST_DUR = 0.46f        // secondes en l'air après une bosse
         const val STRETCH = 320f           // longueur de la dernière ligne droite (m)
     }
     val tune = VTUNES[diff.coerceIn(0, 2)]
@@ -339,7 +340,32 @@ internal class VroumGame(val endless: Boolean, val vehicle: Int, val diff: Int, 
     var draft = 0f; var draftT = 0f; var draftLabel = "ASPIRATION !"
     // ---- DERNIÈRE LIGNE DROITE : les 300 derniers mètres (musique accélérée, public déchaîné)
     var finalStretch = false; var stretchLabel = "DERNIÈRE LIGNE DROITE !"
-    fun groundY(zw: Float): Float = 1.6f * sin(zw * 0.030f) + 0.8f * sin(zw * 0.071f + 1f)
+    /** tunnels, ponts et bosses du circuit (voir VroumRoad.kt) */
+    val road = VRoad(theme.key, endless)
+    fun groundY(zw: Float): Float = 1.6f * sin(zw * 0.030f) + 0.8f * sin(zw * 0.071f + 1f) + road.bump(zw)
+    // ---- BOSSE : passé le sommet, le bolide décolle un instant tout seul (on n'est pas « en saut » : on dirige, on ramasse et
+    //      on saute comme d'habitude ; seuls les trous et les flaques passent sous les roues tant qu'elles sont en l'air)
+    private var crestT = -1f; private var crestH = 0f
+    /** hauteur (m) du bolide au-dessus de la route juste après une bosse */
+    val crestLift: Float get() = if (crestT < 0f) 0f else { val u = crestT / CREST_DUR; crestH * 4f * u * (1f - u) }
+    /** hauteur totale du bolide au-dessus de la route : saut ou bosse */
+    val lift: Float get() = max(jumpFrac * jumpH, crestLift)
+    private fun updateCrest(dt: Float, z0: Float, z1: Float) {
+        if (crestT >= 0f) {
+            crestT += dt
+            if (crestT >= CREST_DUR) {
+                crestT = -1f
+                if (!jumping) {
+                    landedT = 0.22f
+                    if (parts.size < 150) repeat(8) { val sd = if (it % 2 == 0) -1f else 1f
+                        parts.add(VPart(lx * LANE_M + sd * 0.8f, groundY(z1) + 0.15f, PLAYER_Z - 0.6f, sd * (1.5f + Random.nextFloat() * 2.5f), 0.8f + Random.nextFloat(), 0.45f, 0.6f, 0.75f, 0.68f, 0.56f, 0.24f + Random.nextFloat() * 0.2f)) }
+                }
+            }
+        } else if (!jumping && !inIntro && !cleared && mps > 9f) {
+            val k = road.crestPassed(z0, z1)
+            if (k > 0f) { crestT = 0f; crestH = (0.35f + mps / 32f).coerceAtMost(1.5f) * k * trait.jumpMul }
+        }
+    }
     fun xCenter(z: Float): Float = curve * z * z * 0.0012f
     var curve = 0f; private var curveTarget = 0f; private var nextCurveAt = 120f
 
@@ -494,6 +520,9 @@ internal class VroumGame(val endless: Boolean, val vehicle: Int, val diff: Int, 
 
     // ---- CHEF D'ORCHESTRE : pose les motifs devant le joueur (planD = mètres de route déjà composés)
     private val rng = Random(seed)
+    /** Hasards de la partie qui pèsent sur la course (objet des boîtes, glissade, vent, virages) : rejouables avec la même
+     *  graine. En duel chacun garde sa propre chance sur une route identique. Les particules, elles, n'ont pas de graine. */
+    private val luck: Random = if (duel) Random(Random.nextLong()) else Random(seed xor 0x2545F4914F6CDD1DL)
     // (le décompte fait parcourir ~2,3 s de route à vitesse plancher : le premier motif est posé au-delà, on ne
     //  passe donc jamais à côté d'un objet qu'on ne pouvait pas encore attraper)
     private var planD = tune.floor * INTRO_DUR * 0.75f + 14f
@@ -689,7 +718,7 @@ internal class VroumGame(val endless: Boolean, val vehicle: Int, val diff: Int, 
         spd += (target - spd) * min(1f, dt * (if (cleared) 6f else if (target > spd) 3.4f else 1.5f))
         val sp = mps
         val dz = sp * dt
-        if (!over && sputter < 0f) dist += dz
+        if (!over && sputter < 0f) { dist += dz; updateCrest(dt, dist - dz + PLAYER_Z, dist + PLAYER_Z) }
         updateRacers(dt)
         if (placePop > 0f) placePop = max(0f, placePop - dtRaw * 2.2f)
         if (racers.isNotEmpty() && !cleared && !over) {
@@ -703,8 +732,8 @@ internal class VroumGame(val endless: Boolean, val vehicle: Int, val diff: Int, 
         }
 
         if (dist > nextCurveAt) {
-            nextCurveAt = dist + 220f + Random.nextFloat() * 260f
-            curveTarget = if (Random.nextFloat() < 0.35f) 0f else (Random.nextFloat() * 1.6f - 0.8f)
+            nextCurveAt = dist + 220f + luck.nextFloat() * 260f
+            curveTarget = if (luck.nextFloat() < 0.35f) 0f else (luck.nextFloat() * 1.6f - 0.8f)
         }
         curve += (curveTarget - curve) * min(1f, dt * 0.5f)
 
@@ -802,7 +831,7 @@ internal class VroumGame(val endless: Boolean, val vehicle: Int, val diff: Int, 
             // rafales de vent (royaume des nuages) : annoncées 1,3 s avant, puis elles poussent d'une voie
             if (trait.wind) {
                 if (windT > 0f) { windT -= dt; if (windT <= 0f) { windT = -1f; if (!jumping && giant == 0) { val n = (lane + windDir).coerceIn(laneLo, laneHi); if (n != lane) { lane = n; slideT = 0.5f; slideDir = windDir; ev("wind") } } } }
-                else if (raceT > nextWindAt) { nextWindAt = raceT + 9f + Random.nextFloat() * 7f; windT = 1.3f; windDir = if (Random.nextBoolean()) 1 else -1
+                else if (raceT > nextWindAt) { nextWindAt = raceT + 9f + luck.nextFloat() * 7f; windT = 1.3f; windDir = if (luck.nextBoolean()) 1 else -1
                     texts.add(VText(0f, 5f, 34f, (if (windDir < 0) "« " else "") + windLabel + (if (windDir > 0) " »" else ""), 1.3f, V_CYAN, big = true).also { it.kind = VText.WARNING }); ev("windWarn") }
             }
         }
@@ -873,7 +902,7 @@ internal class VroumGame(val endless: Boolean, val vehicle: Int, val diff: Int, 
             // rivaux : il en arrive un par derrière de temps en temps, jusqu'au nombre voulu
             rivalCd -= dt
             if (rivalCd <= 0f && !duel && racers.isEmpty() && !trial) {
-                rivalCd = 5f + Random.nextFloat() * 5f
+                rivalCd = 5f + luck.nextFloat() * 5f
                 if (enemies.count { it.rival && it.alive } < tune.rivals + trait.rivalsExtra && (endless || dist < LEVEL_LEN - 250f)) spawnRival()
             }
         }
@@ -908,6 +937,7 @@ internal class VroumGame(val endless: Boolean, val vehicle: Int, val diff: Int, 
             if (p.z > PLAYER_Z - 1.4f && p.z < PLAYER_Z + 1.6f && (p.lane in coveredLanes() || p.magnet)) {
                 val ground = p.type == VItem.PUDDLE || p.type == VItem.TURBO || p.type == VItem.RAMP
                 if (ground && airborne) continue
+                if ((p.type == VItem.HOLE || p.type == VItem.PUDDLE) && crestLift > 0.45f) continue   // bosse : il passe sous les roues
                 if (p.type == VItem.RAMP) { if (!p.used) { p.used = true; p.t = 0f; collect(p) }; continue }   // le ressort reste et oscille
                 collect(p); pit.remove()
             }
@@ -967,13 +997,19 @@ internal class VroumGame(val endless: Boolean, val vehicle: Int, val diff: Int, 
         return th
     }
 
+    private val dayDef = VROUM_DAYS[theme.key]
     private fun ambient(dt: Float) {
         ambientCd -= dt
-        if (ambientCd > 0f || parts.size >= 150 || theme.ambient == 0) return
-        ambientCd = if (theme.ambient == 4) 0.03f else 0.08f
+        if (ambientCd > 0f || parts.size >= 150) return
+        // le temps passe : les particules de l'arrivée remplacent peu à peu celles du départ (la pluie s'arrête, les lucioles sortent…)
+        val day = dayDef; val dk = VDayNow.progress(dist, endless)
+        val kind = if (day != null && Random.nextFloat() < VDayNow.smooth((dk - 0.22f) / 0.5f)) day.air else theme.ambient
+        ambientCd = (if (kind == 4) 0.03f else 0.08f) / (if (day != null) 1f + (day.airMul - 1f) * dk else 1f)
+        if (kind == 0) return
         val ax = (Random.nextFloat() - 0.5f) * 30f; val az = 10f + Random.nextFloat() * 90f
+        if (kind != 2 && kind != 6 && road.over(VKind.TUNNEL, dist + az)) return      // ni pluie ni pétales sous une voûte
         val gy = groundY(dist + az)
-        when (theme.ambient) {
+        when (kind) {
             1 -> parts.add(VPart(ax, gy + 0.4f + Random.nextFloat() * 2f, az, (Random.nextFloat() - 0.5f) * 0.6f, (Random.nextFloat() - 0.3f) * 0.5f, 2.5f + Random.nextFloat() * 2f, 4f, 1f, 0.95f, 0.45f, 0.14f, floaty = true))
             2 -> parts.add(VPart(ax, gy + Random.nextFloat() * 1.5f, az, (Random.nextFloat() - 0.5f) * 0.8f, 1.2f + Random.nextFloat() * 1.5f, 1.8f + Random.nextFloat() * 1.5f, 3f, 1f, 0.55f + 0.3f * Random.nextFloat(), 0.15f, 0.12f, floaty = true))
             3 -> parts.add(VPart(ax, gy + 5f + Random.nextFloat() * 4f, az, 1.2f + Random.nextFloat(), -0.8f - Random.nextFloat() * 0.6f, 4f, 4f, 1f, 0.72f, 0.82f, 0.22f, floaty = true))
@@ -983,6 +1019,7 @@ internal class VroumGame(val endless: Boolean, val vehicle: Int, val diff: Int, 
             5 -> {
                 repeat(4) {
                     val rz = 12f + Random.nextFloat() * 40f
+                    if (road.over(VKind.TUNNEL, dist + rz)) return@repeat
                     parts.add(VPart((Random.nextFloat() - 0.5f) * 16f, groundY(dist + rz) + 2f + Random.nextFloat() * 6f, rz, 1.2f, -16f, 0.6f, 0.6f, 0.75f, 0.85f, 1f, 0.04f, floaty = true, streak = 16f))
                 }
                 if (Random.nextFloat() < 0.25f) parts.add(VPart(ax, gy + 0.4f + Random.nextFloat() * 2f, az, (Random.nextFloat() - 0.5f) * 0.6f, (Random.nextFloat() - 0.3f) * 0.5f, 2.5f + Random.nextFloat() * 2f, 4f, 1f, 0.95f, 0.45f, 0.14f, floaty = true))
@@ -993,6 +1030,8 @@ internal class VroumGame(val endless: Boolean, val vehicle: Int, val diff: Int, 
             7 -> repeat(if (storm > 0.3f) 3 else 1) { parts.add(VPart(-16f + Random.nextFloat() * 6f, gy + 0.3f + Random.nextFloat() * 3f, 10f + Random.nextFloat() * 70f, 14f + Random.nextFloat() * 8f, 0f, 1.6f, 1.6f, 0.95f, 0.8f, 0.5f, 0.10f, floaty = true, streak = 5f)) }
             // étoiles filantes / poussière d'étoiles (espace, cyber)
             8 -> parts.add(VPart(ax, gy + 2f + Random.nextFloat() * 8f, az, (Random.nextFloat() - 0.5f) * 1.5f, (Random.nextFloat() - 0.5f) * 0.6f, 2.5f, 2.5f, 0.7f + 0.3f * Random.nextFloat(), 0.85f, 1f, 0.12f, floaty = true))
+            // poussière dorée dans la lumière rasante : elle flotte et scintille à peine
+            10 -> parts.add(VPart(ax, gy + 0.6f + Random.nextFloat() * 4f, az, (Random.nextFloat() - 0.5f) * 0.9f, 0.15f + Random.nextFloat() * 0.35f, 3.2f, 3.2f, 1f, 0.86f, 0.52f, 0.09f + Random.nextFloat() * 0.07f, floaty = true))
             // confettis de sucre (bonbons) / feuilles (ferme, jungle)
             9 -> { val (cr, cg, cb) = rainbow(Random.nextFloat()); parts.add(VPart(ax, gy + 5f + Random.nextFloat() * 4f, az, 0.8f * (Random.nextFloat() - 0.5f), -1.1f - Random.nextFloat(), 4f, 4f, cr, cg, cb, 0.16f, floaty = true)) }
         }
@@ -1359,7 +1398,7 @@ internal class VroumGame(val endless: Boolean, val vehicle: Int, val diff: Int, 
         if (giant == 0) pool.add(VWeapon.STAR)
         if (superT <= 0f) pool.add(VWeapon.SUPER)
         pool.remove(weapon)
-        rouletteItem = pool[Random.nextInt(pool.size)]
+        rouletteItem = pool[luck.nextInt(pool.size)]
         ev("roulette")
     }
 
@@ -1640,12 +1679,12 @@ internal class VroumGame(val endless: Boolean, val vehicle: Int, val diff: Int, 
                     breakChain(); loseFlow(keepV)
                     if (diff != 0 && boostSeg > 1) { boostSeg--; segProgress = 0 }
                     boost = min(boost, boostSeg.toFloat()) * (if (diff == 0) 1f else 0.5f)
-                    invuln = 1.2f; shake = max(shake, 14f); slideT = 0.5f; slideDir = if (Random.nextBoolean()) 1 else -1
+                    invuln = 1.2f; shake = max(shake, 14f); slideT = 0.5f; slideDir = if (luck.nextBoolean()) 1 else -1
                     burst(x, z, 0.5f, 0.4f, 0.3f, 14); ev("bump")
                 }
             }
             VItem.PUDDLE -> if (giant == 0 && superT <= 0f) {
-                slideT = 0.7f; slideDir = if (lane <= laneLo) 1 else if (lane >= laneHi) -1 else (if (Random.nextBoolean()) 1 else -1)
+                slideT = 0.7f; slideDir = if (lane <= laneLo) 1 else if (lane >= laneHi) -1 else (if (luck.nextBoolean()) 1 else -1)
                 lane = (lane + slideDir).coerceIn(laneLo, laneHi)
                 flow = max(0f, flow - 0.10f)
                 ev("splash"); burst(x, z, 0.55f, 0.35f, 0.17f, 10)

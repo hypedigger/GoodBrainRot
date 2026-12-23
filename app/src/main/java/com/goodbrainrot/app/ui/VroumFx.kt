@@ -48,7 +48,8 @@ internal class VroumFx(ctx: Context) {
     private val stroke = Paint().apply { isAntiAlias = true; textAlign = Paint.Align.CENTER; typeface = face; style = Paint.Style.STROKE; strokeJoin = Paint.Join.ROUND; color = INK }
     private val fill = Paint().apply { isAntiAlias = true; textAlign = Paint.Align.CENTER; typeface = face; style = Paint.Style.FILL }
     private val shape = Paint().apply { isAntiAlias = true }
-    private val burst = android.graphics.Path()
+    /** dégradé des pastilles d'impact (hauteur 1, mis à l'échelle à l'emploi) */
+    private val HOT = LinearGradient(0f, 0f, 0f, 1f, intArrayOf(0xFFFFB03A.toInt(), 0xFFFF7A1F.toInt(), 0xFFEF4A22.toInt()), floatArrayOf(0f, 0.55f, 1f), Shader.TileMode.CLAMP)
     private val pick = arrayOfNulls<VText>(2)
     private val mtx = Matrix()
     // dégradés verticaux (clair en haut → couleur en bas), un par couleur de message, de hauteur 1 puis mis à l'échelle
@@ -134,23 +135,16 @@ internal class VroumFx(ctx: Context) {
         val gap = target - shown
         shown = if (gap < 1.5f) target else shown + gap * min(1f, dt * 9f)
         punch = max(0f, punch - dt * 2.6f); glow = max(0f, glow - dt * 1.8f)
-        // éclat autour de la carte de score quand une comète arrive
-        if (scoreAt != null && glow > 0.02f) {
-            val r0 = u * (5f + 5f * (1f - glow)); val r1 = r0 + u * 3.2f * glow
-            for (k in 0 until 10) { val a = k * 0.6283f + 0.3f
-                drawLine(V_GOLD.copy(alpha = glow), Offset(scoreAt.x + cos(a) * r0 * 1.5f, scoreAt.y + sin(a) * r0), Offset(scoreAt.x + cos(a) * r1 * 1.5f, scoreAt.y + sin(a) * r1), strokeWidth = u * 0.5f) }
-        }
-
         // ---- BANDEAU DES MESSAGES (takedown, rebond, aspiration, frôlé, annonces…) : de petites pastilles posées dans le
-        //      ciel, sous le HUD, au-dessus de l'horizon — JAMAIS sur la route où arrivent les dangers. Deux au plus (la plus
-        //      récente en grand, la précédente en petit dessous), un même message ne s'empile pas (son compteur « ×n » monte
+        //      ciel, sous le HUD, au-dessus de l'horizon — JAMAIS sur la route où arrivent les dangers. UN SEUL à la fois
+        //      (le plus récent), un même message ne s'empile pas (son compteur « ×n » monte
         //      sur place), une alerte passe toujours devant. Danger imminent ([VroumGame.threat]) : les récompenses pâlissent
         //      et rapetissent ; une pastille qui recouvre un danger à l'écran ([VroumGame.hazardBoxes]) devient presque invisible.
         if (snap.isEmpty() || lane == null) return@with
         // choix : une alerte d'abord, puis une annonce (embranchement, 500 m…), puis les messages du plus frais au plus ancien (âge = durée de vie max − vie restante :
         // un compteur « TAKEDOWN ×3 » relancé redevient le plus frais), sans doublon d'un même message
         var n = 0
-        while (n < 2) {
+        while (n < 1) {
             var best: VText? = null; var bestKey = Float.MAX_VALUE
             for (t in snap) {
                 if (t.gain > 0 || t.life <= 0f || (n == 1 && (t === pick[0] || t.text.substringBefore(" ×") == pick[0]!!.text.substringBefore(" ×")))) continue
@@ -172,16 +166,15 @@ internal class VroumFx(ctx: Context) {
                 val impact = t.style == 1
                 val warn = t.kind == VText.WARNING
                 val calm = t.kind == VText.FEEDBACK || t.kind == VText.OUCH
-                var ts = dp * (if (slot == 1) 18f else if (impact) 29f else 26f)
+                var ts = dp * (if (impact) 29f else if (calm) 24f else 26f)
                 fill.textSize = ts
                 var hw = fill.measureText(t.text) / 2f
                 val padH = ts * 0.55f; val padV = ts * 0.22f
                 if (hw * 2f + padH * 2f > lane.maxW) { val k = lane.maxW / (hw * 2f + padH * 2f); ts *= k; fill.textSize = ts; hw *= k }
                 val pillH = ts * 1.08f + padV * 2f
-                if (y + pillH > bottom && slot > 0) break                    // pas la place sous la première : on s'arrête là
                 val base = y + padV + ts * 0.86f                              // ligne de base du texte
                 val cy = y + pillH / 2f
-                var a = (t.life / 0.2f).coerceIn(0f, 1f) * (if (slot == 1) 0.8f else 1f)
+                var a = (t.life / 0.2f).coerceIn(0f, 1f)
                 var sc = 1f + 0.22f * t.pop * t.pop
                 if (calm) { a *= 1f - 0.65f * threat; sc *= 1f - 0.15f * threat; if (threat > 0.3f) sc = min(sc, 1f) }
                 val x0 = lane.cx - hw - padH; val x1 = lane.cx + hw + padH
@@ -200,23 +193,28 @@ internal class VroumFx(ctx: Context) {
                 nc.save()
                 if (impact) nc.rotate(-4f, lane.cx, cy)
                 nc.scale(sc, sc, lane.cx, cy)
-                if (impact) {                                              // petit éclat « BD » derrière la pastille
-                    val rx = (hw + padH) * 1.10f; val ry = pillH * 0.92f
-                    burst.rewind()
-                    val nb = 18; val spin = g.elapsed * 0.6f
-                    for (q in 0 until nb) { val ang = q * 6.2832f / nb + spin; val r = if (q % 2 == 0) 1f else 0.80f
-                        val px = lane.cx + cos(ang) * rx * r; val py = cy + sin(ang) * ry * r
-                        if (q == 0) burst.moveTo(px, py) else burst.lineTo(px, py) }
-                    burst.close()
-                    shape.style = Paint.Style.FILL; shape.color = 0xFFFFE27A.toInt(); shape.alpha = (alpha * 0.92f).toInt(); nc.drawPath(burst, shape)
+                if (impact && t.pop > 0.02f) {                             // il claque : une couronne de traits qui s'ouvre et disparaît
+                    val o = 1f - t.pop; val rx = hw + padH; val ry = pillH * 0.5f
+                    shape.style = Paint.Style.STROKE; shape.strokeCap = Paint.Cap.ROUND; shape.strokeWidth = 4f * dp * (0.4f + 0.6f * t.pop)
+                    shape.color = 0xFFFFD45E.toInt(); shape.alpha = (alpha * min(1f, t.pop * 1.6f)).toInt()
+                    for (q in 0 until 16) { val ang = (q + 0.5f) * 6.2832f / 16f; val k0 = 1.10f + 0.28f * o; val r0 = 6f * dp + 14f * dp * o; val r1 = r0 + (if (q % 2 == 0) 15f else 9f) * dp * (0.35f + 0.65f * t.pop)
+                        val ex = lane.cx + cos(ang) * rx * k0; val ey = cy + sin(ang) * ry * k0
+                        nc.drawLine(ex + cos(ang) * r0, ey + sin(ang) * r0, ex + cos(ang) * r1, ey + sin(ang) * r1, shape) }
+                    shape.strokeCap = Paint.Cap.BUTT
                 }
-                // la pastille : sombre et translucide (rouge pour une alerte), liseré de la couleur du message
-                val col = (if (impact) Color(0xFFFF7A1A) else if (warn) Color.White else t.color).toArgb()
-                shape.style = Paint.Style.FILL; shape.color = if (warn) 0xFFD32F2F.toInt() else INK; shape.alpha = (alpha * (if (warn) 0.92f else 0.66f)).toInt()
-                nc.drawRoundRect(x0, y - pillH - 5f * dp, x1, y - 5f * dp, pillH / 2f, pillH / 2f, shape)
-                shape.style = Paint.Style.STROKE; shape.strokeWidth = 2f * dp; shape.color = if (warn) Color.White.toArgb() else col; shape.alpha = (alpha * 0.85f).toInt()
-                nc.drawRoundRect(x0, y - pillH - 5f * dp, x1, y - 5f * dp, pillH / 2f, pillH / 2f, shape)
-                stroke.textSize = ts; stroke.strokeWidth = ts * 0.18f; stroke.alpha = alpha
+                // un gros coup : pastille orange pleine, écrite en blanc ; une alerte : pastille rouge ; une annonce : pastille
+                // nuit ; les petites réussites : le mot seul, cerné, sans fond (le ciel reste visible)
+                val col = (if (impact || warn) Color.White else t.color).toArgb()
+                val yb = y - 5f * dp; val ya = yb - pillH
+                if (impact || !calm) {
+                    shape.style = Paint.Style.FILL
+                    if (impact) { mtx.reset(); mtx.setScale(1f, pillH); mtx.postTranslate(0f, ya); HOT.setLocalMatrix(mtx); shape.shader = HOT; shape.alpha = alpha }
+                    else { shape.color = if (warn) 0xFFD32F2F.toInt() else INK; shape.alpha = (alpha * (if (warn) 0.94f else 0.78f)).toInt() }
+                    nc.drawRoundRect(x0, ya, x1, yb, pillH / 2f, pillH / 2f, shape); shape.shader = null
+                    shape.style = Paint.Style.STROKE; shape.strokeWidth = 2.5f * dp; shape.color = if (impact || warn) 0xFFFFFFFF.toInt() else col; shape.alpha = (alpha * 0.9f).toInt()
+                    nc.drawRoundRect(x0, ya, x1, yb, pillH / 2f, pillH / 2f, shape)
+                }
+                stroke.textSize = ts; stroke.strokeWidth = ts * (if (calm && !impact) 0.26f else 0.16f); stroke.alpha = alpha
                 nc.drawText(t.text, lane.cx, base, stroke)
                 val sh = gradFor(col)
                 mtx.reset(); mtx.setScale(1f, ts * 0.86f); mtx.postTranslate(0f, base - ts * 0.80f); sh.setLocalMatrix(mtx)

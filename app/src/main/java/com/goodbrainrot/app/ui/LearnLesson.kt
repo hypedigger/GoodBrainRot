@@ -60,6 +60,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.Lifecycle
@@ -70,6 +71,12 @@ import com.goodbrainrot.app.Settings
 import com.goodbrainrot.app.audio.SoundEngine
 import com.goodbrainrot.app.data.Profiles
 import com.goodbrainrot.app.data.Rewards
+import com.goodbrainrot.app.ui.fx.Party
+import com.goodbrainrot.app.ui.fx.partyKeep
+import com.goodbrainrot.app.ui.fx.partyStage
+import com.goodbrainrot.app.ui.mascot.CheerMascot
+import com.goodbrainrot.app.ui.mascot.Mascot
+import com.goodbrainrot.app.ui.mascot.MascotLines
 import com.goodbrainrot.app.ui.theme.InkColor
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.delay
@@ -718,9 +725,12 @@ private fun LessonEndOverlay(
 ) {
     val title = stringResource(song.titleRes)
     val goal = remember { Settings.coins.intValue.let { now -> Rewards.justWithinReach(shopGoals(), now - earned, now) } }
+    val party = remember { RewardParty(earned, goal, if (newSong) listOf(songSticker(song)) else emptyList(), Party.BIG) }
+    RunRewardParty(party, 450L)
+    // le coffre s'ouvre à la place des étoiles et du titre, qui bondissent quand il s'en va
     val scale = remember { Animatable(0f) }
-    LaunchedEffect(Unit) {
-        scale.animateTo(1f, spring(dampingRatio = Spring.DampingRatioMediumBouncy, stiffness = Spring.StiffnessLow))
+    LaunchedEffect(party.done) {
+        if (party.done) scale.animateTo(1f, spring(dampingRatio = Spring.DampingRatioMediumBouncy, stiffness = Spring.StiffnessMediumLow))
     }
     BoxWithConstraints(
         modifier = Modifier
@@ -730,17 +740,16 @@ private fun LessonEndOverlay(
         contentAlignment = Alignment.Center
     ) {
         val small = maxHeight < 440.dp
+        val room = maxHeight
         LessonConfetti(Modifier.fillMaxSize())
-        Column(
+        val card: @Composable (Modifier) -> Unit = { m -> Column(
             horizontalAlignment = Alignment.CenterHorizontally,
-            modifier = Modifier
-                .widthIn(max = 460.dp)
-                .fillMaxWidth()
-                .padding(horizontal = 20.dp, vertical = 8.dp)
+            modifier = m
                 .clip(RoundedCornerShape(30.dp))
                 .background(Brush.verticalGradient(listOf(Color(0xFF453A6E), Color(0xFF2B2348))))
                 .padding(horizontal = 18.dp, vertical = if (small) 10.dp else 18.dp)
         ) {
+            Column(Modifier.fillMaxWidth().partyStage(), horizontalAlignment = Alignment.CenterHorizontally) {
             Row(
                 horizontalArrangement = Arrangement.spacedBy(6.dp),
                 verticalAlignment = Alignment.Bottom,
@@ -762,6 +771,7 @@ private fun LessonEndOverlay(
                 modifier = Modifier
                     .padding(top = if (small) 6.dp else 18.dp)
                     .fillMaxWidth()
+                    .graphicsLayer { val k = 0.7f + 0.3f * scale.value; scaleX = k; scaleY = k; alpha = scale.value.coerceIn(0f, 1f) }
                     .clip(RoundedCornerShape(22.dp))
                     .background(Color.White)
                     .padding(horizontal = 18.dp, vertical = if (small) 5.dp else 12.dp)
@@ -776,8 +786,9 @@ private fun LessonEndOverlay(
                     modifier = Modifier.padding(top = 4.dp)
                 )
             }
+            }
             RewardStrip(
-                earned, goal, if (newSong) listOf(songSticker(song)) else emptyList(), startAt = 900L,
+                party,
                 modifier = Modifier.padding(top = if (small) 7.dp else 16.dp).fillMaxWidth(), height = if (small) 52.dp else 64.dp,
                 onGoal = { onOpenReward(it.route) }, onAlbum = { onOpenReward(Routes.album(albumPageOf(inst))) }
             )
@@ -785,6 +796,7 @@ private fun LessonEndOverlay(
                 modifier = Modifier
                     .padding(top = if (small) 7.dp else 16.dp)
                     .fillMaxWidth()
+                    .partyKeep()
                     .height(if (small) 48.dp else 64.dp)
                     .clip(RoundedCornerShape(32.dp))
                     .background(LearnDoneGreen)
@@ -796,6 +808,15 @@ private fun LessonEndOverlay(
                     fontWeight = FontWeight.ExtraBold, color = Color.White, maxLines = 1
                 )
             }
+        } }
+        // la mascotte, debout sur le bord du panneau ; à sa gauche quand la hauteur manque
+        val mascot: @Composable (Dp) -> Unit = { s -> CheerMascot(s, Mascot.Act.CHEER, MascotLines.SONG, at = 500L, sayAt = 1900L) }
+        if (maxWidth > maxHeight) Row(Modifier.padding(horizontal = 14.dp, vertical = 8.dp), verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            mascot(if (small) 128.dp else 190.dp)
+            card(Modifier.widthIn(max = 460.dp).weight(1f, fill = false).fillMaxWidth())
+        } else Column(Modifier.padding(horizontal = 20.dp, vertical = 8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+            mascot(if (room < 700.dp) 104.dp else 148.dp)
+            card(Modifier.widthIn(max = 460.dp).fillMaxWidth())
         }
         BackButton(onBack = onBack, modifier = Modifier.align(Alignment.TopStart).padding(start = 4.dp))
     }

@@ -11,6 +11,7 @@
     <string name="draw_keep">Garder mon dessin</string>
     <string name="draw_erase">Effacer</string>
     <string name="draw_full">L’appareil est plein : le dessin ne peut pas être enregistré. Un parent peut faire de la place.</string>
+    <string name="activity_scribble">Gribouillis</string>
     <string name="draw_undo">Annuler</string>
     <string name="draw_redo">Refaire</string>
     <string name="draw_tool_crayon">Crayon gras</string>

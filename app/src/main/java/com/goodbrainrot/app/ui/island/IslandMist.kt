@@ -32,8 +32,10 @@ private val LOBES = floatArrayOf(-0.62f, 0.10f, 0.36f, -0.24f, -0.12f, 0.50f, 0.
  * rythme de l'entrée de la caméra ([reveal], 0..1). [time] en secondes. Tout est lu au dessin : pas de recomposition.
  */
 @Composable
-internal fun IslandMist(reveal: () -> Float, time: () -> Float) {
+internal fun IslandMist(reveal: () -> Float, time: () -> Float, tint: Color = Color.White) {
     Spacer(Modifier.fillMaxSize().drawWithCache {
+        // (le soir et la nuit, les nuages prennent la couleur du ciel)
+        val hue = if (tint == Color.White) null else androidx.compose.ui.graphics.ColorFilter.tint(tint, androidx.compose.ui.graphics.BlendMode.Modulate)
         val short = min(size.width, size.height); val long = max(size.width, size.height)
         // pinceaux pour une boule de rayon 1 : cœur blanc, bord qui se perd ; et son ombre bleutée, un peu plus bas
         val white = Brush.radialGradient(0f to Color.White, 0.62f to Color(0xFAFFFFFF), 0.82f to Color(0x8CF8FDFF), 1f to Color(0x00F2FCFF), center = Offset.Zero, radius = 1f)
@@ -43,7 +45,7 @@ internal fun IslandMist(reveal: () -> Float, time: () -> Float) {
             val p = reveal().coerceIn(0f, 1f); val t = time()
             if (p >= 1f) return@onDrawBehind
             val go = p * p * (3f - 2f * p)
-            drawRect(haze, alpha = 1f - go)
+            drawRect(haze, alpha = 1f - go, colorFilter = hue)
             for (c in PUFFS) for (pass in 0..1) {
                 val half = c.w * (short * 0.72f + long * 0.10f) * 0.5f * (1f + 0.02f * sin(t * 0.9f + c.beat * 2f) + 0.35f * go)
                 val cx = c.x * size.width + sin(t * 0.42f + c.beat) * short * 0.022f + c.side * go * (size.width * 0.75f + half)
@@ -54,7 +56,7 @@ internal fun IslandMist(reveal: () -> Float, time: () -> Float) {
                     withTransform({
                         translate(cx + LOBES[k * 3] * half, cy + LOBES[k * 3 + 1] * half * 0.62f + (if (pass == 0) half * 0.16f else 0f))
                         scale(r, r, Offset.Zero)
-                    }) { drawCircle(if (pass == 0) shade else white, 1f, Offset.Zero, alpha = a) }
+                    }) { drawCircle(if (pass == 0) shade else white, 1f, Offset.Zero, alpha = a, colorFilter = hue) }
                 }
             }
         }

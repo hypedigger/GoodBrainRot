@@ -39,6 +39,8 @@ object Tts {
 
     private var tts: TextToSpeech? = null
     private var ready = false
+    @Volatile private var utterance = ""
+    private var said = 0
     private var appContext: Context? = null
     private var lifecycleHooked = false
 
@@ -69,8 +71,20 @@ object Tts {
         if (tts != null) return
         tts = TextToSpeech(app) { status ->
             ready = status == TextToSpeech.SUCCESS
+            if (ready) tts?.setOnUtteranceProgressListener(meter)
             applyLocale()
         }
+    }
+
+    /** La voix du téléphone, écoutée pendant qu'elle se fabrique : c'est elle qui bouge les lèvres de la mascotte. */
+    private val meter = object : UtteranceProgressListener() {
+        override fun onBeginSynthesis(id: String?, rate: Int, format: Int, channels: Int) { if (id == utterance) VoiceMeter.synthBegins(rate, format, channels) }
+        override fun onAudioAvailable(id: String?, audio: ByteArray?) { if (audio != null && id == utterance) VoiceMeter.synthAudio(audio) }
+        override fun onStart(id: String?) { if (id == utterance) VoiceMeter.synthStarted() }
+        override fun onRangeStart(id: String?, start: Int, end: Int, frame: Int) { if (id == utterance) VoiceMeter.synthWord(end - start) }
+        override fun onDone(id: String?) { if (id == utterance) VoiceMeter.synthDone() }
+        override fun onStop(id: String?, interrupted: Boolean) { if (id == utterance) VoiceMeter.synthDone() }
+        @Deprecated("Deprecated in Java") override fun onError(id: String?) { if (id == utterance) VoiceMeter.synthDone() }
     }
 
     fun currentLocale(): Locale {
@@ -156,6 +170,7 @@ object Tts {
 
     private fun releasePlayer(mp: MediaPlayer?) {
         if (mp == null) return
+        VoiceMeter.finished(mp)
         synchronized(this) { if (player === mp) player = null }
         try { mp.setOnCompletionListener(null); mp.setOnPreparedListener(null); mp.setOnErrorListener(null) } catch (_: Exception) { }
         try { mp.release() } catch (_: Exception) { }
@@ -187,11 +202,12 @@ object Tts {
             val current = mp
             mp.setOnPreparedListener { p ->
                 // arrêté ou remplacé entre-temps : on ne dit rien
-                if (synchronized(this) { player === p }) { try { p.start(); story?.begins(p) } catch (_: Exception) { releasePlayer(p); story?.done = true } }
+                if (synchronized(this) { player === p }) { try { p.start(); VoiceMeter.started(p); story?.begins(p) } catch (_: Exception) { releasePlayer(p); story?.done = true } }
             }
             mp.setOnCompletionListener { story?.done = true; releasePlayer(it) }
             mp.setOnErrorListener { p, _, _ -> story?.done = true; releasePlayer(p); true }
             synchronized(this) { player = current }
+            VoiceMeter.prepare(ctx, "$CLIP_ROOT/$lang/$name.ogg", current)
             mp.prepareAsync()   // pas d'attente sur le fil de l'interface (les acclamations partent en pleine course)
             true
         } catch (_: Exception) {
@@ -214,7 +230,9 @@ object Tts {
         if (!applyLocale()) return false
         val engine = tts ?: return false
         engine.setSpeechRate(0.85f)
-        return engine.speak(text, TextToSpeech.QUEUE_FLUSH, null, "goodbrainrot") == TextToSpeech.SUCCESS
+        engine.setOnUtteranceProgressListener(meter)      // (une histoire a pu prendre la place)
+        utterance = "goodbrainrot${++said}"      // (un nom par phrase : la fin de la précédente ne ferme pas la bouche de celle-ci)
+        return engine.speak(text, TextToSpeech.QUEUE_FLUSH, null, utterance) == TextToSpeech.SUCCESS
     }
 
     // ---------------------------------------------------------------------------------------------

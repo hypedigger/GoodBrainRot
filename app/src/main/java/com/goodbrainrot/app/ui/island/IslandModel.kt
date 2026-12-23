@@ -30,7 +30,8 @@ import kotlin.random.Random
 // lutins). Ombres et occlusion cuites sur les sommets.
 // ===========================================================================
 
-internal class IslandModel private constructor() {
+/** [land] : hauteur du sol sous les objets (l'île d'à côté, [EastModel], se sert de la même boîte à outils sur son propre sol). */
+internal class IslandModel(private val land: (Float, Float) -> Float = IslandWorld::height) {
     lateinit var ground: IMesh
     lateinit var lagoonGround: IMesh
     lateinit var zen: IMesh
@@ -64,6 +65,8 @@ internal class IslandModel private constructor() {
     lateinit var crabClaw: IMesh
     lateinit var dolphin: IMesh
     lateinit var leaf: IMesh
+    /** Petites fêtes : citrouille et œuf (posés sur y = 0), ampoule de guirlande. */
+    lateinit var pumpkin: IMesh; lateinit var egg: IMesh; lateinit var bead: IMesh
     /** Montgolfière (posée à l'écran, dessinée par-dessus la scène). */
     lateinit var balloon: IMesh
     lateinit var noise: ByteBuffer
@@ -102,6 +105,21 @@ internal class IslandModel private constructor() {
         /** Brûleur de la montgolfière (repère du maillage). */
         const val BURNER_Y = -0.4f
 
+        /** Peinture d'une vitre : elle s'éclaire de l'intérieur à la nuit tombée (voir LIT_FS). */
+        const val GLASS = -1f
+        /** Lanternes du ponton (x, hauteur, z), et bout de chaque ponton (là où la lumière tombe). */
+        val CAPS = arrayOf(
+            floatArrayOf(-2.29f, 0.55f, 6.1f), floatArrayOf(-1.92f, 0.55f, 6.3f), floatArrayOf(-1.935f, 0.55f, 5.455f),
+            floatArrayOf(0.43f, 0.55f, 6.42f), floatArrayOf(0.7f, 0.55f, 6.05f), floatArrayOf(-0.05f, 0.55f, 5.85f), floatArrayOf(-0.33f, 0.55f, 5.47f))
+        val PIER_L = floatArrayOf(-2.05f, 6.1f, 0.42f, 6.1f)
+        /** Fenêtres du phare : direction, distance à l'axe, hauteurs ; et leurs centres dans la scène. */
+        private const val LH_WIN_DEG = -62f
+        private val LH_WIN_R = floatArrayOf(0.35f, 0.305f); private val LH_WIN_Y = floatArrayOf(0.79f, 1.71f)
+        val LH_WIN = Array(2) { k ->
+            val a = Math.toRadians(LH_WIN_DEG.toDouble()); val r = LH_WIN_R[k] + 0.05f
+            floatArrayOf(IslandWorld.LH_X + (cos(a) * r).toFloat(), IslandWorld.ISLETS[0].h - 0.02f + LH_WIN_Y[k], IslandWorld.LH_Z - (sin(a) * r).toFloat())
+        }
+
         /** Netteté des ombres cuites. */
         private const val SHADOW_K = 3.4f
         /** Cuisson : sommets par tâche, et par groupe de voisins. */
@@ -127,7 +145,7 @@ internal class IslandModel private constructor() {
         }
     }
 
-    private val occ = Occluders()
+    internal val occ = Occluders()
 
     /** Petite équipe de fils pour la construction (l'interface et le son gardent les autres cœurs). */
     private class Crew {
@@ -138,6 +156,20 @@ internal class IslandModel private constructor() {
         fun all(vararg jobs: () -> Unit) { jobs.map { go(it) }.forEach { wait(it) } }
         fun close() { pool.shutdownNow() }
     }
+
+    /** Boîte à outils prêtée à une autre île : ni colline ni lagon ici. */
+    private var guest = false
+    private var help: Crew? = null
+    private fun helpers(): Crew { guest = true; return help ?: Crew().also { help = it } }
+    /** Une tâche sur l'équipe de fils ; [bakeAll] renvoie l'équipe à la maison. */
+    internal fun job(work: () -> Unit): java.util.concurrent.Future<*> = helpers().go(work)
+    /** Cuit les ombres de tous ces maillages. */
+    internal fun bakeAll(all: List<IB>) {
+        val jobs = ArrayList<() -> Unit>()
+        for (b in all) for (from in 0 until b.nv step BAKE_SLICE) jobs.add { bake(b, from, min(b.nv, from + BAKE_SLICE)) }
+        helpers().all(*jobs.toTypedArray())
+    }
+    internal fun dismiss() { help?.close(); help = null }
 
     private fun build() {
         val t0 = System.nanoTime(); val tGeo: Long; val tBake: Long
@@ -191,6 +223,17 @@ internal class IslandModel private constructor() {
     private fun buildMovers() {
         coconut = IB().run { hex(0x7A4A2E); mat(fuzz = 0.6f); blob(0f, 0f, 0f, COCO_R, COCO_R * 0.92f, COCO_R, 5, 0.06f, 8, 12); build() }
         leaf = IB().run { paint = 1f; hex(0xFFFFFF); blob(0f, 0f, 0f, 0.075f, 0.012f, 0.04f, 0, 0f, 4, 10); build() }
+        pumpkin = IB().run {
+            mat(fuzz = 0.12f)
+            for (k in 0 until 9) { val a = k * TAU / 9f; push(); translate(cos(a) * 0.082f, 0.105f, sin(a) * 0.082f); hex(if (k % 2 == 0) 0xF28A2E else 0xF79A3C); blob(0f, 0f, 0f, 0.082f, 0.112f, 0.082f, 0, 0f, 10, 12); pop() }
+            hex(0x6E8F3C); tube(0f, 0.19f, 0f, 0.025f, 0.275f, 0.01f, 0.03f, 0.02f, 8); build()
+        }
+        egg = IB().run {
+            mat(paint = 1f)
+            blob(0f, 0.125f, 0f, 0.092f, 0.125f, 0.092f, 0, 0f, 22, 18) { _, ny, _, _ -> val s = abs(ny) < 0.34f && abs(ny) > 0.2f; val k = if (s) 1.5f else if (abs(ny) <= 0.2f) 0.8f else 1f; cr = k; cg = k; cb = k; ao = 1f }
+            build()
+        }
+        bead = IB().run { mat(paint = 1f); hex(0xFFFFFF); sphere(0f, 0f, 0f, 1f, 6, 8); build() }
         crab = buildCrab(); crabClaw = buildCrabClaw(); dolphin = buildDolphin(); balloon = buildBalloon()
         car = buildCar(); plane = buildPlane(); prop = buildProp(); sock = buildSock(); dome = buildDome(); scope = buildScope()
         boat = buildBoat(); lamp = IB().run { mat(); hex(0xFFE7A0); sphere(0f, 0f, 0f, 1f, 8, 12); build() }
@@ -246,11 +289,11 @@ internal class IslandModel private constructor() {
             var sh = 1f
             if (nx * LX + ny * LY + nz * LZ > -0.3f) {
                 sh = occ.shadow(px + nx * 0.02f, py + ny * 0.02f, pz + nz * 0.02f, LX, LY, LZ, own, SHADOW_K, near)
-                if (sh > 0f) sh = min(sh, terrainShadow(px, py + 0.012f, pz))
+                if (sh > 0f && !guest) sh = min(sh, terrainShadow(px, py + 0.012f, pz))
             }
             var ao = occ.ao(px, py, pz, nx, ny, nz, own, near)
             if (b.cont[i]) {
-                val gh = IslandWorld.height(px, pz)
+                val gh = land(px, pz)
                 ao *= mixf(0.5f, 1f, sstep(-0.03f, 0.3f, py - gh))
             }
             v[o + 9] *= ao; v[o + 12] = sh
@@ -415,10 +458,10 @@ internal class IslandModel private constructor() {
         b.grid(rows, cols, p, ref, at, true)
     }
 
-    private fun bush(b: IB, x: Float, z: Float, r: Float, color: Int, seed: Int, squash: Float = 0.92f, fuzz: Float = 1.6f, y: Float = Float.NaN, sway: Float = 0.12f) {
+    internal fun bush(b: IB, x: Float, z: Float, r: Float, color: Int, seed: Int, squash: Float = 0.92f, fuzz: Float = 1.6f, y: Float = Float.NaN, sway: Float = 0.12f) {
         val id = occ.newId()
         b.owner = id; b.contact = true
-        val gy = if (y.isNaN()) IslandWorld.height(x, z) else y
+        val gy = if (y.isNaN()) land(x, z) else y
         val cy = gy + r * squash * 0.86f
         b.mat(fuzz = fuzz)
         val base = rgb(color)
@@ -442,21 +485,39 @@ internal class IslandModel private constructor() {
             val a = 1.9f + k * 0.75f
             rock(b, ne.x + cos(a) * 0.72f, ne.z + sin(a) * 0.62f, 0.2f + 0.04f * k, 0xF2C79A, 80 + k)
         }
-        // sud-ouest (premier plan) : grosses buttes vertes (chacune la sienne : elles tremblent comme de la gelée au toucher)
-        val mc = intArrayOf(0x86C957, 0x7DC150, 0x8ACB59)
+        // sud-ouest (premier plan) : l'îlot des Tremblotins, trois grosses gelées (chacune la sienne : elles tremblent au toucher)
+        val mc = intArrayOf(0xFFA928, 0x4CCB57, 0x3F9DF0)
         for (k in IslandFun.MOUNDS.indices) {
             val q = IslandFun.MOUNDS[k]
-            bush(moundB[k], q[0], q[1], q[2], mc[k], 73 + k, 0.8f, 1.1f)
+            bush(moundB[k], q[0], q[1], q[2], mc[k], 73 + k, 0.95f, 0f, sway = 0f)
+            jellyFace(moundB[k], q[0], q[1], q[2])
         }
         // nord-ouest
         val nw = isl[3]
         bush(b, nw.x + 0.2f, nw.z, 0.6f, 0x8ACB59, 76, 0.8f, 1.1f)
     }
 
-    private fun rock(b: IB, x: Float, z: Float, r: Float, color: Int, seed: Int, sy: Float = 0.7f, y: Float = Float.NaN) {
+    /** Yeux (et leur reflet) et joues roses d'une gelée, tournés vers la vue de départ (sud, d'en haut). */
+    private fun jellyFace(b: IB, x: Float, z: Float, r: Float) {
+        val cy = IslandWorld.height(x, z) + r * 0.95f * 0.86f
+        fun dot(dx: Float, dy: Float, dz: Float, s: Float, flat: Float, c: Int) {
+            val n = sqrt(dx * dx + dy * dy + dz * dz); val col = rgb(c)
+            b.blob(x + dx / n * r, cy + dy / n * r * 0.95f, z + dz / n * r, r * s, r * s, r * s * flat, 5, 0f, 8, 12) { _, _, _, _ ->
+                b.cr = col[0]; b.cg = col[1]; b.cb = col[2]; b.ao = 1f; b.sway = 0f
+            }
+        }
+        b.mat()
+        for (s in intArrayOf(-1, 1)) {
+            dot(0.33f * s, 0.62f, 0.75f, 0.15f, 0.7f, 0x2B1E33)
+            dot(0.33f * s - 0.06f, 0.80f, 0.80f, 0.05f, 0.9f, 0xFFFFFF)
+            dot(0.60f * s, 0.36f, 0.80f, 0.13f, 0.4f, 0xFF8FA6)
+        }
+    }
+
+    internal fun rock(b: IB, x: Float, z: Float, r: Float, color: Int, seed: Int, sy: Float = 0.7f, y: Float = Float.NaN) {
         val id = occ.newId()
         b.owner = id; b.contact = true; b.mat(fuzz = 0.15f)
-        val gy = if (y.isNaN()) IslandWorld.height(x, z) else y
+        val gy = if (y.isNaN()) land(x, z) else y
         val c = rgb(color)
         b.blob(x, gy + r * sy * 0.55f, z, r, r * sy, r * 0.95f, seed, 0.07f, 9, 14, flatBottom = -0.6f) { _, ny, _, nz ->
             val k = 0.9f + 0.14f * nz + 0.06f * ny
@@ -467,10 +528,10 @@ internal class IslandModel private constructor() {
     }
 
     /** Galet de pâte à modeler brillant posé au sol (sphère un peu écrasée). */
-    private fun pebble(b: IB, x: Float, z: Float, r: Float, color: Int, flat: Float = 0.8f, y: Float = Float.NaN) {
+    internal fun pebble(b: IB, x: Float, z: Float, r: Float, color: Int, flat: Float = 0.8f, y: Float = Float.NaN) {
         val id = occ.newId()
         b.owner = id; b.contact = true; b.mat()
-        val gy = if (y.isNaN()) IslandWorld.height(x, z) else y
+        val gy = if (y.isNaN()) land(x, z) else y
         b.hex(color); b.ao = 1f
         b.blob(x, gy + r * flat * 0.8f, z, r, r * flat, r, 0, 0f, 8, 12)
         occ.sphere(x, gy + r * flat * 0.8f, z, r * 0.9f, id, 0.7f)
@@ -522,8 +583,10 @@ internal class IslandModel private constructor() {
                 yy in 1.30f..1.53f -> b.hex(0x3A7896)
                 else -> b.hex(0xF6F5F1)
             }
+            b.paint = if (yy in 1.30f..1.53f) GLASS else 0f
             b.ao = 1f
         }
+        b.paint = 0f
         b.hex(0xF6F5F1)
         for (k in 0 until 8) {
             val a = k / 8f * TAU
@@ -625,7 +688,7 @@ internal class IslandModel private constructor() {
             b.hex(0xE4E8EE); b.scale(0.35f, 1f, 1f); b.sphere(0f, 0f, 0f, 0.085f, 6, 12)
             b.pop()
             b.push(); b.rotate(alignDeg(cos(a), sin(a)), 0f, 1f, 0f); b.translate(0.53f, 0.2f, 0f)
-            b.hex(0x3E93D6); b.scale(0.3f, 1f, 1f); b.sphere(0f, 0f, 0f, 0.06f, 6, 12)
+            b.hex(0x3E93D6); b.scale(0.3f, 1f, 1f); b.paint = GLASS; b.sphere(0f, 0f, 0f, 0.06f, 6, 12); b.paint = 0f
             b.pop()
         }
         // porte arrondie côté caméra
@@ -680,7 +743,8 @@ internal class IslandModel private constructor() {
 
     private fun post(b: IB, x: Float, z: Float, top: Float) {
         b.hex(0xA8693F); b.tube(x, -0.45f, z, x, top, z, 0.055f, 0.055f, 10, false)
-        b.hex(0xF6F4EE); b.push(); b.translate(x, top, z); b.lathe(floatArrayOf(-0.01f, 0.03f, 0.06f, 0.075f), floatArrayOf(0.06f, 0.062f, 0.045f, 0f), 10); b.pop()
+        // (le capuchon blanc est une petite lanterne : il s'allume le soir)
+        b.hex(0xF6F4EE); b.paint = GLASS; b.push(); b.translate(x, top, z); b.lathe(floatArrayOf(-0.01f, 0.03f, 0.06f, 0.075f), floatArrayOf(0.06f, 0.062f, 0.045f, 0f), 10); b.pop(); b.paint = 0f
     }
 
     private fun buildPort(b: IB) {
@@ -691,8 +755,7 @@ internal class IslandModel private constructor() {
         pierSeg(b, ax, az, bx, bz, 0.22f, y, 3)
         pierSeg(b, cx, cz, dx, dz, 0.24f, y, 5)
         b.mat()
-        for ((px, pz) in arrayOf(bx - 0.17f to bz - 0.1f, bx + 0.2f to bz + 0.1f, (ax + bx) / 2f - 0.2f to (az + bz) / 2f - 0.12f,
-            dx - 0.12f to dz + 0.17f, dx + 0.15f to dz - 0.2f, (cx + dx) / 2f + 0.15f to (cz + dz) / 2f + 0.2f, (cx + dx) / 2f - 0.13f to (cz + dz) / 2f - 0.18f)) {
+        for ((px, _, pz) in CAPS) {
             post(b, px, pz, y + 0.1f)
             occ.capsule(px, 0f, pz, px, y + 0.15f, pz, 0.06f, id)
         }
@@ -730,6 +793,13 @@ internal class IslandModel private constructor() {
         // porte
         b.push(); b.rotate(alignDeg(-0.3f, 0.95f), 0f, 1f, 0f); b.translate(0.405f, 0.24f, 0f); b.rotate(-4f, 0f, 0f, 1f)
         b.hex(0x5C3A2E); b.rbox(0.04f, 0.16f, 0.1f, 0.04f, 2); b.pop()
+        // deux petites fenêtres au cadre blanc, l'une au-dessus de l'autre, dans les bandes rouges
+        for (k in 0..1) {
+            b.push(); b.rotate(LH_WIN_DEG, 0f, 1f, 0f); b.translate(LH_WIN_R[k], LH_WIN_Y[k], 0f); b.rotate(-3f, 0f, 0f, 1f)
+            b.hex(0xDCE1E6); b.rbox(0.02f, 0.1f, 0.066f, 0.02f, 2)
+            b.translate(0.012f, 0f, 0f); b.hex(0x4C7F9C); b.paint = GLASS; b.rbox(0.02f, 0.078f, 0.046f, 0.02f, 2); b.paint = 0f
+            b.pop()
+        }
         // balcon, garde-corps, lanterne, toit
         b.push(); b.translate(0f, h, 0f)
         b.hex(0xB83A33); b.lathe(floatArrayOf(-0.04f, 0f, 0.035f, 0.05f), floatArrayOf(0.3f, 0.46f, 0.46f, 0f), 28)
@@ -774,9 +844,9 @@ internal class IslandModel private constructor() {
     }
 
     // ------------------------------------------------------------------ décor
-    private fun palm(b: IB, x: Float, z: Float, h: Float, leanX: Float, leanZ: Float, seed: Int) {
+    internal fun palm(b: IB, x: Float, z: Float, h: Float, leanX: Float, leanZ: Float, seed: Int) {
         val tid = occ.newId(); b.owner = tid; b.contact = true
-        val gy = IslandWorld.height(x, z) - 0.02f
+        val gy = land(x, z) - 0.02f
         val segs = 8
         val rnd = Random(seed)
         fun cxAt(t: Float) = x + leanX * t * t * h
@@ -849,9 +919,9 @@ internal class IslandModel private constructor() {
         b.grid(rows, cols, p, ref, at, false)
     }
 
-    private fun roundTree(b: IB, x: Float, z: Float, r: Float, color: Int, seed: Int) {
+    internal fun roundTree(b: IB, x: Float, z: Float, r: Float, color: Int, seed: Int) {
         val tid = occ.newId(); b.owner = tid; b.contact = true
-        val gy = IslandWorld.height(x, z)
+        val gy = land(x, z)
         b.hex(0x9A6440); b.tube(x, gy - 0.02f, z, x, gy + r * 0.9f, z, 0.08f, 0.06f, 10, false)
         occ.capsule(x, gy, z, x, gy + r, z, 0.08f, tid)
         bush(b, x, z, r, color, seed, 0.95f, 1.3f, gy + r * 0.55f, 0.2f)
@@ -1053,7 +1123,7 @@ internal class IslandModel private constructor() {
                 ref[q * 3] = cos(el); ref[q * 3 + 1] = sin(el)
             }
         }
-        b.hex(0x38404E); b.grid(rows, cols, p, ref, null, false)
+        b.hex(0x38404E); b.paint = GLASS; b.grid(rows, cols, p, ref, null, false); b.paint = 0f
         b.hex(0xF8F8F6); b.sphere(0f, 0.02f + r + 0.01f, 0f, 0.05f, 6, 10)
         return b.build()
     }

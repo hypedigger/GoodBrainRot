@@ -83,6 +83,9 @@ import kotlin.math.cos
 import kotlin.math.exp
 import kotlin.math.min
 import kotlin.math.sin
+import com.goodbrainrot.app.ui.fx.Celebration
+import com.goodbrainrot.app.ui.fx.Party
+import com.goodbrainrot.app.ui.fx.partyKeep
 
 // =====================================================================================================================
 // Jardinier Zen — ÉCRAN DE FIN. Le jardin 3D de la partie continue de vivre derrière (cerisiers de la Topiaire, jardin
@@ -189,7 +192,7 @@ internal fun GardenResult(g: GardenGame?, mode: GMode, score: Int, earned: Int, 
     LaunchedEffect(Unit) {
         delay((T_COUNT * 1000).toLong())
         if (score > 0) for (i in 0 until 12) { Sfx.play("gz_tick", 0.28f, 0.9f + i * 0.05f); delay(100) } else delay(1200)
-        if (record) SoundEngine.playNewHighScore()
+        if (record) { SoundEngine.playNewHighScore(); Celebration.burst(Party.BIG) }
         delay(360)
         if (earned > 0) for (i in 0 until min(earned, 7)) { Sfx.play("gz_coin", 0.42f, 1f + i * 0.04f); delay(120) }
     }
@@ -836,7 +839,7 @@ private fun ShopCard(st: GrStage, onWorkshop: () -> Unit, compact: Boolean = fal
 private fun GrChip(label: String, top: Color, bottom: Color, modifier: Modifier = Modifier, price: Int = -1, enabled: Boolean = true, height: Dp = 44.dp, onClick: () -> Unit) {
     var down by remember { mutableStateOf(0L) }
     val brush = remember(top, bottom) { Brush.verticalGradient(listOf(top, bottom)) }
-    Row(modifier.height(height).graphicsLayer { val k = if (down != 0L) 0.95f else 1f; scaleX = k; scaleY = k }
+    Row(modifier.height(height).partyKeep().graphicsLayer { val k = if (down != 0L) 0.95f else 1f; scaleX = k; scaleY = k }
         .drawBehind {
             val r = CornerRadius(size.height / 2f, size.height / 2f); val dp = density
             drawRoundRect(Color(0x66000000), Offset(0f, 3f * dp), Size(size.width, size.height - 1f * dp), r)
@@ -899,7 +902,7 @@ private fun GrButton(label: String, top: Color, bottom: Color, lip: Color, heigh
     var down by remember { mutableStateOf(0L) }
     val brush = remember(top, bottom) { Brush.verticalGradient(listOf(top, bottom)) }
     val path = remember { Path() }
-    Row(Modifier.fillMaxWidth().height(height)
+    Row(Modifier.fillMaxWidth().height(height).partyKeep()
         .graphicsLayer { val k = (if (down != 0L) 0.95f else 1f) * (if (pulse) 1f + 0.022f * sin(clock.floatValue * 4.2f) else 1f); scaleX = k; scaleY = k }
         .drawBehind {
             val dp = density; val r = CornerRadius(size.height / 2f, size.height / 2f); val l = if (pulse) 5f * dp else 0f
