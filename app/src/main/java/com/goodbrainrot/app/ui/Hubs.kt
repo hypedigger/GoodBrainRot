@@ -84,7 +84,8 @@ val TOP_HUBS = listOf(
 )
 
 /** L'accueil : les « Petites mains » passent en premier chez les 3-4 ans. */
-fun homeHubs(age: AgeBand): List<MenuEntry> = if (age == AgeBand.AGE_3_4) TOP_HUBS.sortedBy { it.route != Routes.HUB_LITTLE } else TOP_HUBS
+fun homeHubs(age: AgeBand): List<MenuEntry> = (if (age == AgeBand.AGE_3_4) TOP_HUBS.sortedBy { it.route != Routes.HUB_LITTLE } else TOP_HUBS) +
+    MenuEntry(Routes.HOUSE, "", R.string.house_open, iconRes = R.drawable.ic_house)
 
 /** Contenu de chaque hub. */
 fun hubChildren(hubRoute: String): List<MenuEntry> = when (hubRoute) {
@@ -214,7 +215,7 @@ private val MENU_TILE_BIG = 270.dp
 private val MENU_TILE_GAP = 12.dp
 private const val MENU_TILE_ASPECT = 1.05f
 /** En dessous de cette largeur, une tuile est illisible : on préfère revenir à une grille défilante. */
-private val MENU_TILE_FLOOR = 72.dp
+private val MENU_TILE_FLOOR = 64.dp
 
 /**
  * Grille de tuiles qui TIENT dans l'espace disponible, sans défilement. Quand tout rentre, la disposition

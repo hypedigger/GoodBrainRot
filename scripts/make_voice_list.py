@@ -363,6 +363,8 @@ def build():
             add(lang, "soft", "digit", str(n), say=word.capitalize() + ".", source="count")
         for r in sorted(k for k in s if k.startswith("ball_w_")):        # « Roulacolle » : le nom de chaque objet ramassé
             add(lang, "soft", "name", s[r], source=r)
+        for r in sorted(k for k in s if k.startswith("house_w_")):       # la maison de BrainRot : le nom de chaque meuble
+            add(lang, "soft", "name", s[r], source=r)
         for r in sorted(k for k in s if k.startswith("mascot_say_")):   # BrainRot, la mascotte (res/values*/mascot.xml)
             add(lang, "soft", "prompt", s[r], say=normalize(s[r]), source=r)
         for d in range(11):                                    # 10 : quiz « Compte ! »
