@@ -204,7 +204,8 @@ void main() {
     vec2 w = vP.xz; float t = uTime; float a = sin(w.x * 3.3 + t * 1.3 + 1.7 * sin(w.y * 2.1 + t * 0.7)); float b = sin(w.y * 3.9 - t * 1.1 + 1.9 * sin(w.x * 1.7 - t * 0.9));
     n = normalize(n + vec3(a, 0.0, b) * 0.075); float net = pow(1.0 - abs(a * b), 6.0); c += vec3(0.30, 0.50, 0.45) * net * 0.30;
     // un liseré d'écume contre les bords, des bulles au pied des cascades
-    float wall = texture(uAir, airAt(vec3(vP.x, vP.y - 0.35, vP.z))).r; foam = smoothstep(0.34 + 0.05 * a, 0.50, wall) * 0.85;
+    float base = floor(vP.y + 0.06); float wall = texture(uAir, airAt(vec3(vP.x, base + 0.5, vP.z))).r; foam = smoothstep(0.34 + 0.05 * a, 0.50, wall) * 0.85;
+    foam = max(foam, (1.0 - smoothstep(0.02, 0.10 + 0.03 * b, vP.y - base)) * 0.7);          // (l'eau qui s'étale finit en un mince liseré)
     float d = 0.5 + 0.5 * sin(length(fract(w + 0.5) - 0.5) * 24.0 - t * 7.0 + a); foam = max(foam, smoothstep(0.25, 0.95, vD.z * (0.55 + 0.55 * d)));
   }
   float nv = clamp(dot(n, v), 0.0, 1.0); float f = 0.03 + 0.97 * pow(1.0 - nv, 5.0); float sh = shade(vS); vec3 h = normalize(uSun + v);

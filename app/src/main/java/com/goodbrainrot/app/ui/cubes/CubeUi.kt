@@ -42,6 +42,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
@@ -97,6 +98,9 @@ import kotlin.math.sin
 // ===========================================================================
 
 private val CARD = listOf(Color(0xFFE3F6C9), Color(0xFFFFEDB8), Color(0xFFDDEBFF), Color(0xFFFFDDE8))
+
+/** Voile sur tout l'écran, même derrière les barres du système. */
+private fun Modifier.veil(c: Color) = drawBehind { drawRect(c, Offset(-size.width, -size.height), size * 3f) }
 
 /** Bouton qui s'enfonce sous le doigt. */
 @Composable
@@ -154,7 +158,7 @@ private fun PlansCard(plans: List<CubePlan>, big: Boolean, modifier: Modifier, o
 
 @Composable
 private fun Confirm(photo: ImageBitmap?, onNo: () -> Unit, onYes: () -> Unit) {
-    Box(Modifier.fillMaxSize().background(Color(0x66203050)).clickable(remember { MutableInteractionSource() }, null) { onNo() }, contentAlignment = Alignment.Center) {
+    Box(Modifier.fillMaxSize().veil(Color(0x66203050)).clickable(remember { MutableInteractionSource() }, null) { onNo() }, contentAlignment = Alignment.Center) {
         Column(Modifier.padding(20.dp).widthIn(max = 380.dp).quizPaper(83, 26.dp, lift = 9.dp).padding(16.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
             if (photo != null) Image(photo, null, Modifier.height(88.dp).width(118.dp).clip(RoundedCornerShape(14.dp)), contentScale = ContentScale.Crop)
             QuizText(stringResource(R.string.cube_restart_ask), maxSp = 20f, maxLines = 3)
@@ -194,7 +198,7 @@ internal fun DrawScope.isoCubes(p: CubePlan, k: Float, lit: Set<Int>? = null) {
 @Composable
 internal fun CubePlanList(plans: List<CubePlan>, onPick: (CubePlan) -> Unit) {
     val done = remember { CubeStore.plans }
-    BoxWithConstraints(Modifier.fillMaxSize().background(Color(0x3D2C5E96))) {
+    BoxWithConstraints(Modifier.fillMaxSize().veil(Color(0x3D2C5E96))) {
         val land = maxWidth > maxHeight; val big = minOf(maxWidth, maxHeight) >= 560.dp; val side = if (big) 190.dp else 116.dp
         Column(Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally) {
             PaperTitle(stringResource(R.string.cube_plans), Modifier.padding(start = 62.dp, end = 62.dp, top = 4.dp).fillMaxWidth().height(if (big) 100.dp else if (land) 54.dp else 72.dp))
