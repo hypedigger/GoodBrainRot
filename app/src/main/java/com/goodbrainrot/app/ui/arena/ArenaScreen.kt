@@ -344,6 +344,8 @@ private fun PowerCard(l: Learning, p: Power, on: Boolean, onClick: () -> Unit) {
 private fun End(d: Done, l: Learning, wide: Boolean, onAgain: () -> Unit, onHome: () -> Unit, onOpenReward: (String) -> Unit, onQuiz: (String) -> Unit) {
     val title = stringResource(if (d.won) R.string.arena_won else R.string.arena_lost); val next = remember(l) { l.nearest { ArenaProgress.shown(it) } }
     val goal = remember { Settings.coins.intValue.let { now -> Rewards.justWithinReach(shopGoals(), now - d.coins, now) } }
+    val prize = remember(d) { com.goodbrainrot.app.ui.RewardParty(d.coins, goal, emptyList(), if (d.won) com.goodbrainrot.app.ui.fx.Party.MEDIUM else com.goodbrainrot.app.ui.fx.Party.SMALL) }
+    com.goodbrainrot.app.ui.RunRewardParty(prize, 1100L)
     LaunchedEffect(Unit) { Sfx.play(if (d.won) "vv_victory" else "vv_success", 0.8f); delay(500); Tts.speak(title) }
     if (d.won) PaperRain(Modifier.bleed().fillMaxSize())
     BoxWithConstraints(Modifier.fillMaxSize().padding(12.dp), contentAlignment = if (wide) Alignment.CenterEnd else Alignment.BottomCenter) {
@@ -356,7 +358,7 @@ private fun End(d: Done, l: Learning, wide: Boolean, onAgain: () -> Unit, onHome
             }
             if (d.gift) Row(Modifier.quizPaper(103, 18.dp, color = Color(0xFFFFE3EC), lift = 4.dp).clickable(remember { TAPS }, null, onClick = onHome).padding(horizontal = 14.dp, vertical = 5.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(9.dp)) { Canvas(Modifier.size(28.dp)) { gift() }; QuizText(stringResource(R.string.arena_new_gift), maxSp = 17f, color = ArenaInk) }
             else if (next != null && !low) NextPower(l, next, Modifier.fillMaxWidth()) { onQuiz(next.route) }
-            RewardStrip(d.coins, goal, emptyList(), 700L, Modifier.fillMaxWidth(), if (low) 50.dp else 58.dp, onGoal = { onOpenReward(it.route) }, onAlbum = { onOpenReward(Routes.album()) })
+            RewardStrip(prize, Modifier.fillMaxWidth(), if (low) 50.dp else 58.dp, onGoal = { onOpenReward(it.route) }, onAlbum = { onOpenReward(Routes.album()) })
             Row(Modifier.fillMaxWidth().height(if (low) 52.dp else 62.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) { EndButton(stringResource(R.string.back), false, 500, Modifier.weight(0.8f).fillMaxHeight(), onHome); EndButton(stringResource(R.string.arena_next_match), true, 300, Modifier.weight(1.3f).fillMaxHeight(), onAgain) }
         }
     }
