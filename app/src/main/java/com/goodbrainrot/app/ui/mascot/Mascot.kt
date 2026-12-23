@@ -18,7 +18,9 @@ import kotlin.math.sin
  *  - [mood]    : son humeur, qui change sa pose, son visage et ses gestes ;
  *  - [costume] : ce qu'il porte ;
  *  - [dance]   : une note jouée = un pas de danse ;
- *  - [act], [poke], [tickle] : un geste, une caresse, une chatouille.
+ *  - [act], [poke], [tickle] : un geste, une caresse, une chatouille ;
+ *  - [listen]  : tendre l'oreille à l'enfant qui parle ;
+ *  - [disguise] : une peau et des accessoires d'emprunt, le temps d'un jeu.
  *
  * [update] fait avancer le temps ; [MascotDraw] le dessine dans n'importe quelle scène OpenGL, [MascotStage] le pose dans
  * un écran Compose. Tout mouvement passe par des ressorts : rien ne saute d'une pose à l'autre, tout rebondit un peu.
@@ -28,7 +30,9 @@ import kotlin.math.sin
 class Mascot(seed: Long = System.nanoTime()) {
     enum class Mood { HAPPY, CALM, PROUD, SURPRISED, LAUGHING, BORED, SLEEPY, ASLEEP, SAD }
     enum class Act(internal val seconds: Float) {
-        WAVE(2.3f), CHEER(2.2f), CLAP(1.9f), HOP(0.9f), YAWN(2.8f), THINK(2.4f), STRETCH(2.4f), SPIN(1.0f), LOOK_AROUND(3.0f), TAP_FOOT(2.6f), SHOW_OFF(2.4f), BOW(1.7f)
+        WAVE(2.3f), CHEER(2.2f), CLAP(1.9f), HOP(0.9f), YAWN(2.8f), THINK(2.4f), STRETCH(2.4f), SPIN(1.0f), LOOK_AROUND(3.0f), TAP_FOOT(2.6f), SHOW_OFF(2.4f), BOW(1.7f),
+        /** Grimaces : la langue tirée en louchant, les joues gonflées, un clin d'œil. */
+        TONGUE(1.9f), PUFF(1.8f), WINK(1.4f)
     }
 
     /** Ce que la voix fait en ce moment : [open] 0..1, [wide] de -1 (« ou ») à 1 (« i »). */
@@ -46,6 +50,13 @@ class Mascot(seed: Long = System.nanoTime()) {
         set(v) { synchronized(this) { if (field != v) { field = v; moodTime = 0f } } }
     @Volatile var costume: Costume = Costume.NONE
         set(v) { if (field != v) { field = v; synchronized(this) { vel[SQUASH] -= 3.2f } } }
+
+    /** Déguisement d'un jeu (jamais enregistré, contrairement au [costume]) : la peau change de couleur en fondu. */
+    @Volatile internal var disguise: Disguise? = null
+        set(v) { if (field !== v) { field = v; synchronized(this) { vel[SQUASH] -= 2.6f } } }
+
+    /** Elle écoute : la force de ce qu'elle entend, 0..1 ; négatif : elle n'écoute plus. [toward] : le côté d'où vient la voix. */
+    @Synchronized fun listen(level: Float, toward: Float = -1f) { hear = level; hearSide = if (toward < 0f) -1 else 1 }
 
     /** Dit [text] en bougeant les lèvres ; faux si elle doit se taire. */
     fun say(text: String): Boolean = voice?.say(text) == true
@@ -99,6 +110,11 @@ class Mascot(seed: Long = System.nanoTime()) {
     private var laugh = 0f
     private val mouth = Mouth(); private var talk = 0f; private var talkSide = 1f; private var talkBeat = 0f; private var loudSlow = 0f
     private val dancer = Dancer()
+    private var hear = -1f; private var hearSide = -1; private var ear = 0f; private var hearSlow = 0f
+    /** La peau d'emprunt : rouge, vert, bleu, force, métal. */
+    internal val coat = floatArrayOf(1f, 1f, 1f, 0f, 0f)
+    internal var hover = 0f; private set
+    internal var puff = 0f; private set
 
     init {
         rest(); System.arraycopy(tgt, 0, cur, 0, COUNT)
@@ -139,8 +155,10 @@ class Mascot(seed: Long = System.nanoTime()) {
         idle(m, t)
         moodPose(m, t)
         actPose(dt)
+        attend(dt)
         speak(dt)
         dancer.pose(dt)
+        wear(dt)
         eyes(m, dt)
         fly(dt)
         springs(dt)
@@ -275,12 +293,55 @@ class Mascot(seed: Long = System.nanoTime()) {
                 arm(1, 1.12f, -0.36f, 0.52f, -0.85f, -0.25f, 0.45f, p); arm(-1, 1.34f, 0.42f, 0.24f, 0.50f, 0.85f, 0.10f, p)
                 mix(M_OPEN, 0.6f, p); mix(M_WIDE, 0.19f, p); mix(LOW, 0.6f, p); mix(LEAN, 0.14f, p); mix(ROLL, 0.08f, p)
             }
+            Act.TONGUE, Act.PUFF, Act.WINK -> Unit
             Act.BOW -> { val o = sin(MascotGeo.smooth(t / n) * PI.toFloat()); mix(PITCH, 0.48f, o); mix(SQUASH, 0.93f, o); arm(1, 0.75f, -0.30f, 0.95f, -0.90f, 0.10f, 0.20f, w); arm(-1, 1.35f, -0.25f, -0.10f, 0.80f, -0.35f, -0.40f, w) }
+        }
+        // (les grimaces : à la suite du reste, elles ne bougent que le visage et les mains)
+        if (a == Act.TONGUE) {
+            val s = sin(t * 9f)
+            mix(TONGUE, 1f + 0.15f * s, w); mix(CROSS, 1f, w); mix(M_OPEN, 0.42f, w); mix(M_WIDE, 0.185f, w); mix(M_ROUND, 0f, w); mix(EYE_L, 1.12f, w); mix(EYE_R, 1.12f, w)
+            mix(GAZE_X, 0f, w); mix(GAZE_Y, -0.35f, w); mix(ROLL, 0.12f * sin(t * 4.5f), w); mix(CHEEK, 0.9f, w)
+            for (k in SIDES) arm(k, 1.40f, 0.14f, 0.30f, 0.45f + 0.35f * s, 0.88f, 0.10f, w)
+        }
+        if (a == Act.PUFF) {
+            val s = sin(t * 26f) * MascotGeo.smooth((t - 0.5f) / 0.5f)
+            mix(CHEEK, 1f, w); mix(M_OPEN, 0f, w); mix(M_WIDE, 0.045f, w); mix(M_SMILE, -0.3f, w); mix(EYE_L, 1.13f, w); mix(EYE_R, 1.13f, w); mix(PUPIL, 0.85f, w)
+            mix(SQUASH, 0.90f + 0.012f * s, w); mix(BROW_L, 0.10f, w); mix(BROW_R, 0.10f, w); mix(CROSS, 0.35f, w)
+            for (k in SIDES) arm(k, 0.98f, -0.20f, 0.92f, -0.55f, 0.80f, 0.10f, w)
+        }
+        if (a == Act.WINK) {
+            mix(EYE_L, 0f, w); mix(LID, 1f, w); mix(M_OPEN, 0.5f, w); mix(M_WIDE, 0.19f, w); mix(ROLL, 0.12f, w); mix(BROW_R, 0.09f, w); mix(CHEEK, 0.9f, w)
+            arm(1, 1.24f, 0.02f, 0.72f, 0.15f, 0.92f, 0.35f, w)
         }
         if (a != Act.SPIN && a != Act.SHOW_OFF) spin = 0f
     }
     /** Tour complet en cours (radians). */
     internal var spin = 0f; private set
+
+    /** Elle tend l'oreille : la main derrière le casque, les yeux qui s'ouvrent avec la voix, la tête penchée vers l'enfant. */
+    private fun attend(dt: Float) {
+        val on = hear >= 0f && laugh < 0.25f
+        ear += ((if (on) 1f else 0f) - ear) * (1f - exp(-dt * 7f))
+        hearSlow += (max(0f, hear) - hearSlow) * (1f - exp(-dt * (if (hear > hearSlow) 22f else 6f)))
+        if (ear < 0.01f) return
+        val k = hearSlow; val s = hearSide.toFloat(); val w = ear * (if (act == null) 1f else 0.25f)
+        mix(M_OPEN, 0.10f + 0.34f * k, w); mix(M_ROUND, 0.35f + 0.65f * k, w); mix(M_WIDE, 0.115f, w); mix(M_SMILE, 0.7f - 0.6f * k, w)
+        tgt[EYE_L] += 0.15f * k * w; tgt[EYE_R] += 0.15f * k * w; tgt[PUPIL] += 0.10f * k * w
+        tgt[BROW_L] += (0.03f + 0.09f * k) * w; tgt[BROW_R] += (0.03f + 0.09f * k) * w
+        tgt[LEAN] += (0.05f + 0.20f * k) * s * w; tgt[ROLL] += (0.03f + 0.07f * k) * s * w; tgt[YAW] += 0.14f * s * w
+        val up = w * MascotGeo.smooth(k * 2.2f)
+        arm(hearSide, 1.36f, 0.06f, 0.44f, -0.12f, 0.95f, 0.18f, up)
+    }
+
+    /** La couleur de la peau d'emprunt, le flottement et le gonflement avancent en douceur. */
+    private fun wear(dt: Float) {
+        val d = disguise; val k = 1f - exp(-dt * 7f); val fresh = coat[3] < 0.02f
+        if (d?.skin != null) for (i in 0..2) coat[i] += (d.skin[i] - coat[i]) * (if (fresh) 1f else k)
+        coat[3] += ((if (d?.skin != null) 1f else 0f) - coat[3]) * k; coat[4] += ((d?.metal ?: 0f) - coat[4]) * k
+        val h = d?.hover ?: 0f
+        hover += (h * (1f + 0.25f * sin(time * 1.7f)) - hover) * (1f - exp(-dt * 3f)); puff += ((d?.puff ?: 0f) - puff) * k
+        if (hover > 0.05f) { val g = min(1f, hover * 5f); for (s in SIDES) foot(s, 0.34f + 0.03f * sin(time * 2.3f + s), 0f, -0.03f + 0.07f * sin(time * 2.1f + 1.6f * s), 0.38f, g) }
+    }
 
     /** Les lèvres, et tout ce qui accompagne la parole : sourcils, mains, petits hochements. */
     private fun speak(dt: Float) {
@@ -443,7 +504,8 @@ class Mascot(seed: Long = System.nanoTime()) {
         internal const val GAZE_X = 32; internal const val GAZE_Y = 33; internal const val PUPIL = 34
         internal const val BROW_L = 35; internal const val BROW_R = 36; internal const val BROW_TL = 37; internal const val BROW_TR = 38
         internal const val M_OPEN = 39; internal const val M_WIDE = 40; internal const val M_SMILE = 41; internal const val M_ROUND = 42; internal const val CHEEK = 43
-        internal const val COUNT = 44
+        internal const val TONGUE = 44; internal const val CROSS = 45
+        internal const val COUNT = 46
         private const val MOVES = 6
         private val SIDES = intArrayOf(-1, 1)
 

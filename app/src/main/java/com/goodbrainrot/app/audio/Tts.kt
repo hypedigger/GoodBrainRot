@@ -176,6 +176,12 @@ object Tts {
         try { mp.release() } catch (_: Exception) { }
     }
 
+    /** Le fichier (dans assets/) où [text] est dit par la voix douce, dans la langue de l'appli ; null s'il n'existe pas. */
+    internal fun softClip(text: String): String? {
+        val lang = clipLang(); val name = "${Voice.SOFT.prefix}_${clipKey(text)}"
+        return if (name in clips(lang)) "$CLIP_ROOT/$lang/$name.ogg" else null
+    }
+
     /** Joue l'enregistrement de [text] s'il existe ; renvoie false sinon (ou si la lecture ne démarre pas). */
     private fun playClip(text: String, voice: Voice?): Boolean {
         val ctx = appContext ?: return false

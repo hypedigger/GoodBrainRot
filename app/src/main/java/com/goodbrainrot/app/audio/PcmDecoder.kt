@@ -1,6 +1,7 @@
 package com.goodbrainrot.app.audio
 
 import android.content.Context
+import android.content.res.AssetFileDescriptor
 import android.media.MediaCodec
 import android.media.MediaExtractor
 import android.media.MediaFormat
@@ -28,8 +29,11 @@ internal object PcmDecoder {
         }
     }
 
-    fun decode(ctx: Context, resId: Int): Pcm {
-        val afd = ctx.resources.openRawResourceFd(resId)
+    fun decode(ctx: Context, resId: Int): Pcm = decode(ctx.resources.openRawResourceFd(resId))
+    /** Un fichier de assets/. */
+    fun decodeAsset(ctx: Context, path: String): Pcm = decode(ctx.assets.openFd(path))
+
+    private fun decode(afd: AssetFileDescriptor): Pcm {
         val ex = MediaExtractor()
         ex.setDataSource(afd.fileDescriptor, afd.startOffset, afd.length)
         afd.close()
