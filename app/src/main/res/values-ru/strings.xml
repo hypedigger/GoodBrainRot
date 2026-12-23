@@ -640,7 +640,7 @@
     <string name="learn_level_medium">Средний</string>
     <string name="learn_level_hard">Сложный</string>
     <!-- arena -->
-    <string name="activity_arena">Друзья Боинг</string>
+    <string name="activity_arena">Друзья-Попрыгуны</string>
     <string name="arena_fight">На арену!</string>
     <string name="arena_next_match">Ещё матч</string>
     <string name="arena_big_match">Большой матч!</string>
@@ -653,7 +653,7 @@
     <string name="arena_new_power">Новая суперсила!</string>
     <string name="arena_stronger">Ещё сильнее!</string>
     <string name="arena_grown">Он подрос!</string>
-    <string name="arena_learnt_with">Ты научился здесь:</string>
+    <string name="arena_learnt_with">Ты умеешь это благодаря:</string>
     <string name="arena_since_ever">С самого начала</string>
     <string name="arena_won">Победа!</string>
     <string name="arena_lost">Вот смеху-то!</string>

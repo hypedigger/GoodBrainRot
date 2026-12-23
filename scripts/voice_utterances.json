@@ -7835,10 +7835,30 @@
   "lang": "en",
   "voice": "soft",
   "kind": "prompt",
+  "text": "All grown up!",
+  "say": "All grown up!",
+  "sources": [
+   "arena_grown"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Blue and yellow make green!",
   "say": "Blue and yellow make green!",
   "sources": [
    "fact_green"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Boing Buddies",
+  "say": "Boing Buddies.",
+  "sources": [
+   "activity_arena"
   ]
  },
  {
@@ -8275,6 +8295,16 @@
   "lang": "en",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Jump!",
+  "say": "Jump!",
+  "sources": [
+   "arena_hop"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Keep pressing to empty the box",
   "say": "Keep pressing to empty the box.",
   "sources": [
@@ -8415,6 +8445,176 @@
   "lang": "en",
   "voice": "soft",
   "kind": "prompt",
+  "text": "New power! Alphabet shout",
+  "say": "New power! Alphabet shout.",
+  "sources": [
+   "arena_new_power:arena_p_letters"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "New power! Big cuddle",
+  "say": "New power! Big cuddle.",
+  "sources": [
+   "arena_new_power:arena_p_hug"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "New power! Bumper car",
+  "say": "New power! Bumper car.",
+  "sources": [
+   "arena_new_power:arena_p_bumper"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "New power! Dino lick",
+  "say": "New power! Dino lick.",
+  "sources": [
+   "arena_new_power:arena_p_dino"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "New power! Disco fever",
+  "say": "New power! Disco fever.",
+  "sources": [
+   "arena_new_power:arena_p_dance"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "New power! Firefighter foam",
+  "say": "New power! Firefighter foam.",
+  "sources": [
+   "arena_new_power:arena_p_foam"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "New power! Giant tummy",
+  "say": "New power! Giant tummy.",
+  "sources": [
+   "arena_new_power:arena_p_giant"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "New power! Lullaby",
+  "say": "New power! Lullaby.",
+  "sources": [
+   "arena_new_power:arena_p_lullaby"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "New power! Mega roar",
+  "say": "New power! Mega roar.",
+  "sources": [
+   "arena_new_power:arena_p_shout"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "New power! Number rain",
+  "say": "New power! Number rain.",
+  "sources": [
+   "arena_new_power:arena_p_numbers"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "New power! One, two, three me",
+  "say": "New power! One, two, three me.",
+  "sources": [
+   "arena_new_power:arena_p_twins"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "New power! Rainbow slide",
+  "say": "New power! Rainbow slide.",
+  "sources": [
+   "arena_new_power:arena_p_rainbow"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "New power! Shape hoops",
+  "say": "New power! Shape hoops.",
+  "sources": [
+   "arena_new_power:arena_p_shapes"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "New power! Sneezy flower",
+  "say": "New power! Sneezy flower.",
+  "sources": [
+   "arena_new_power:arena_p_flower"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "New power! Spinning top",
+  "say": "New power! Spinning top.",
+  "sources": [
+   "arena_new_power:arena_p_spin"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "New power! World bowling",
+  "say": "New power! World bowling.",
+  "sources": [
+   "arena_new_power:arena_p_globe"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Now!",
+  "say": "Now!",
+  "sources": [
+   "arena_go"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Oh! I was dreaming!",
   "say": "Oh! I was dreaming!",
   "sources": [
@@ -8499,6 +8699,166 @@
   "say": "Put the picture back together!",
   "sources": [
    "little_say_puzzle"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Stronger! Alphabet shout",
+  "say": "Stronger! Alphabet shout.",
+  "sources": [
+   "arena_stronger:arena_p_letters"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Stronger! Big cuddle",
+  "say": "Stronger! Big cuddle.",
+  "sources": [
+   "arena_stronger:arena_p_hug"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Stronger! Bumper car",
+  "say": "Stronger! Bumper car.",
+  "sources": [
+   "arena_stronger:arena_p_bumper"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Stronger! Dino lick",
+  "say": "Stronger! Dino lick.",
+  "sources": [
+   "arena_stronger:arena_p_dino"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Stronger! Disco fever",
+  "say": "Stronger! Disco fever.",
+  "sources": [
+   "arena_stronger:arena_p_dance"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Stronger! Firefighter foam",
+  "say": "Stronger! Firefighter foam.",
+  "sources": [
+   "arena_stronger:arena_p_foam"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Stronger! Giant tummy",
+  "say": "Stronger! Giant tummy.",
+  "sources": [
+   "arena_stronger:arena_p_giant"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Stronger! Lullaby",
+  "say": "Stronger! Lullaby.",
+  "sources": [
+   "arena_stronger:arena_p_lullaby"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Stronger! Mega roar",
+  "say": "Stronger! Mega roar.",
+  "sources": [
+   "arena_stronger:arena_p_shout"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Stronger! Number rain",
+  "say": "Stronger! Number rain.",
+  "sources": [
+   "arena_stronger:arena_p_numbers"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Stronger! One, two, three me",
+  "say": "Stronger! One, two, three me.",
+  "sources": [
+   "arena_stronger:arena_p_twins"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Stronger! Rainbow slide",
+  "say": "Stronger! Rainbow slide.",
+  "sources": [
+   "arena_stronger:arena_p_rainbow"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Stronger! Shape hoops",
+  "say": "Stronger! Shape hoops.",
+  "sources": [
+   "arena_stronger:arena_p_shapes"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Stronger! Sneezy flower",
+  "say": "Stronger! Sneezy flower.",
+  "sources": [
+   "arena_stronger:arena_p_flower"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Stronger! Spinning top",
+  "say": "Stronger! Spinning top.",
+  "sources": [
+   "arena_stronger:arena_p_spin"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Stronger! World bowling",
+  "say": "Stronger! World bowling.",
+  "sources": [
+   "arena_stronger:arena_p_globe"
   ]
  },
  {
@@ -8785,6 +9145,16 @@
   "lang": "en",
   "voice": "soft",
   "kind": "prompt",
+  "text": "What a laugh!",
+  "say": "What a laugh!",
+  "sources": [
+   "arena_lost"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "What beautiful music!",
   "say": "What beautiful music!",
   "sources": [
@@ -8849,6 +9219,16 @@
   "say": "You play so well! I love it!",
   "sources": [
    "mascot_say_song2"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "You win!",
+  "say": "You win!",
+  "sources": [
+   "arena_won"
   ]
  },
  {
@@ -17427,6 +17807,16 @@
   "lang": "es",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Los Amigos Boing",
+  "say": "Los Amigos Boing.",
+  "sources": [
+   "activity_arena"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Mantén pulsado para vaciar la caja",
   "say": "Mantén pulsado para vaciar la caja.",
   "sources": [
@@ -18097,6 +18487,16 @@
   "lang": "es",
   "voice": "soft",
   "kind": "prompt",
+  "text": "¡Dale!",
+  "say": "¡Dale!",
+  "sources": [
+   "arena_go"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "¡Dos estrellas, qué bien!",
   "say": "¡Dos estrellas, qué bien!",
   "sources": [
@@ -18181,6 +18581,26 @@
   "say": "¡Explota los globos!",
   "sources": [
    "jelly_say_balloon"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "¡Ganaste!",
+  "say": "¡Ganaste!",
+  "sources": [
+   "arena_won"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "¡Ha crecido!",
+  "say": "¡Ha crecido!",
+  "sources": [
+   "arena_grown"
   ]
  },
  {
@@ -18337,6 +18757,326 @@
   "lang": "es",
   "voice": "soft",
   "kind": "prompt",
+  "text": "¡Más fuerte! Aros de formas",
+  "say": "¡Más fuerte! Aros de formas.",
+  "sources": [
+   "arena_stronger:arena_p_shapes"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "¡Más fuerte! Auto de choque",
+  "say": "¡Más fuerte! Auto de choque.",
+  "sources": [
+   "arena_stronger:arena_p_bumper"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "¡Más fuerte! Barriga gigante",
+  "say": "¡Más fuerte! Barriga gigante.",
+  "sources": [
+   "arena_stronger:arena_p_giant"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "¡Más fuerte! Canción de cuna",
+  "say": "¡Más fuerte! Canción de cuna.",
+  "sources": [
+   "arena_stronger:arena_p_lullaby"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "¡Más fuerte! Espuma de bombero",
+  "say": "¡Más fuerte! Espuma de bombero.",
+  "sources": [
+   "arena_stronger:arena_p_foam"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "¡Más fuerte! Fiebre disco",
+  "say": "¡Más fuerte! Fiebre disco.",
+  "sources": [
+   "arena_stronger:arena_p_dance"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "¡Más fuerte! Flor achís",
+  "say": "¡Más fuerte! Flor achís.",
+  "sources": [
+   "arena_stronger:arena_p_flower"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "¡Más fuerte! Grito del alfabeto",
+  "say": "¡Más fuerte! Grito del alfabeto.",
+  "sources": [
+   "arena_stronger:arena_p_letters"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "¡Más fuerte! Lametón de dino",
+  "say": "¡Más fuerte! Lametón de dino.",
+  "sources": [
+   "arena_stronger:arena_p_dino"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "¡Más fuerte! Lluvia de números",
+  "say": "¡Más fuerte! Lluvia de números.",
+  "sources": [
+   "arena_stronger:arena_p_numbers"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "¡Más fuerte! Megarrugido",
+  "say": "¡Más fuerte! Megarrugido.",
+  "sources": [
+   "arena_stronger:arena_p_shout"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "¡Más fuerte! Mundo rodante",
+  "say": "¡Más fuerte! Mundo rodante.",
+  "sources": [
+   "arena_stronger:arena_p_globe"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "¡Más fuerte! Peonza loca",
+  "say": "¡Más fuerte! Peonza loca.",
+  "sources": [
+   "arena_stronger:arena_p_spin"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "¡Más fuerte! Superabrazo",
+  "say": "¡Más fuerte! Superabrazo.",
+  "sources": [
+   "arena_stronger:arena_p_hug"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "¡Más fuerte! Tobogán arcoíris",
+  "say": "¡Más fuerte! Tobogán arcoíris.",
+  "sources": [
+   "arena_stronger:arena_p_rainbow"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "¡Más fuerte! Uno, dos, tres yo",
+  "say": "¡Más fuerte! Uno, dos, tres yo.",
+  "sources": [
+   "arena_stronger:arena_p_twins"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "¡Nuevo poder! Aros de formas",
+  "say": "¡Nuevo poder! Aros de formas.",
+  "sources": [
+   "arena_new_power:arena_p_shapes"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "¡Nuevo poder! Auto de choque",
+  "say": "¡Nuevo poder! Auto de choque.",
+  "sources": [
+   "arena_new_power:arena_p_bumper"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "¡Nuevo poder! Barriga gigante",
+  "say": "¡Nuevo poder! Barriga gigante.",
+  "sources": [
+   "arena_new_power:arena_p_giant"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "¡Nuevo poder! Canción de cuna",
+  "say": "¡Nuevo poder! Canción de cuna.",
+  "sources": [
+   "arena_new_power:arena_p_lullaby"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "¡Nuevo poder! Espuma de bombero",
+  "say": "¡Nuevo poder! Espuma de bombero.",
+  "sources": [
+   "arena_new_power:arena_p_foam"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "¡Nuevo poder! Fiebre disco",
+  "say": "¡Nuevo poder! Fiebre disco.",
+  "sources": [
+   "arena_new_power:arena_p_dance"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "¡Nuevo poder! Flor achís",
+  "say": "¡Nuevo poder! Flor achís.",
+  "sources": [
+   "arena_new_power:arena_p_flower"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "¡Nuevo poder! Grito del alfabeto",
+  "say": "¡Nuevo poder! Grito del alfabeto.",
+  "sources": [
+   "arena_new_power:arena_p_letters"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "¡Nuevo poder! Lametón de dino",
+  "say": "¡Nuevo poder! Lametón de dino.",
+  "sources": [
+   "arena_new_power:arena_p_dino"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "¡Nuevo poder! Lluvia de números",
+  "say": "¡Nuevo poder! Lluvia de números.",
+  "sources": [
+   "arena_new_power:arena_p_numbers"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "¡Nuevo poder! Megarrugido",
+  "say": "¡Nuevo poder! Megarrugido.",
+  "sources": [
+   "arena_new_power:arena_p_shout"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "¡Nuevo poder! Mundo rodante",
+  "say": "¡Nuevo poder! Mundo rodante.",
+  "sources": [
+   "arena_new_power:arena_p_globe"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "¡Nuevo poder! Peonza loca",
+  "say": "¡Nuevo poder! Peonza loca.",
+  "sources": [
+   "arena_new_power:arena_p_spin"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "¡Nuevo poder! Superabrazo",
+  "say": "¡Nuevo poder! Superabrazo.",
+  "sources": [
+   "arena_new_power:arena_p_hug"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "¡Nuevo poder! Tobogán arcoíris",
+  "say": "¡Nuevo poder! Tobogán arcoíris.",
+  "sources": [
+   "arena_new_power:arena_p_rainbow"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "¡Nuevo poder! Uno, dos, tres yo",
+  "say": "¡Nuevo poder! Uno, dos, tres yo.",
+  "sources": [
+   "arena_new_power:arena_p_twins"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "¡Oh! ¡Estaba soñando!",
   "say": "¡Oh! ¡Estaba soñando!",
   "sources": [
@@ -18417,10 +19157,30 @@
   "lang": "es",
   "voice": "soft",
   "kind": "prompt",
+  "text": "¡Qué risa!",
+  "say": "¡Qué risa!",
+  "sources": [
+   "arena_lost"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "¡Rompe el hielo!",
   "say": "¡Rompe el hielo!",
   "sources": [
    "jelly_say_ice"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "¡Salta!",
+  "say": "¡Salta!",
+  "sources": [
+   "arena_hop"
   ]
  },
  {
@@ -27029,10 +27789,30 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Gagné !",
+  "say": "Gagné !",
+  "sources": [
+   "arena_won"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Hi hi, ça chatouille !",
   "say": "Hi hi, ça chatouille !",
   "sources": [
    "mascot_say_touch1"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Il a grandi !",
+  "say": "Il a grandi !",
+  "sources": [
+   "arena_grown"
   ]
  },
  {
@@ -27159,10 +27939,180 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Les Copains Boing",
+  "say": "Les Copains Boing.",
+  "sources": [
+   "activity_arena"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Nettoie le miel !",
   "say": "Nettoie le miel !",
   "sources": [
    "jelly_say_honey"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Nouveau pouvoir ! Anneaux de formes",
+  "say": "Nouveau pouvoir ! Anneaux de formes.",
+  "sources": [
+   "arena_new_power:arena_p_shapes"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Nouveau pouvoir ! Auto tamponneuse",
+  "say": "Nouveau pouvoir ! Auto tamponneuse.",
+  "sources": [
+   "arena_new_power:arena_p_bumper"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Nouveau pouvoir ! Berceuse",
+  "say": "Nouveau pouvoir ! Berceuse.",
+  "sources": [
+   "arena_new_power:arena_p_lullaby"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Nouveau pouvoir ! Cri de l'alphabet",
+  "say": "Nouveau pouvoir ! Cri de l'alphabet.",
+  "sources": [
+   "arena_new_power:arena_p_letters"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Nouveau pouvoir ! Fièvre disco",
+  "say": "Nouveau pouvoir ! Fièvre disco.",
+  "sources": [
+   "arena_new_power:arena_p_dance"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Nouveau pouvoir ! Fleur atchoum",
+  "say": "Nouveau pouvoir ! Fleur atchoum.",
+  "sources": [
+   "arena_new_power:arena_p_flower"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Nouveau pouvoir ! Globe rouleur",
+  "say": "Nouveau pouvoir ! Globe rouleur.",
+  "sources": [
+   "arena_new_power:arena_p_globe"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Nouveau pouvoir ! Gros câlin",
+  "say": "Nouveau pouvoir ! Gros câlin.",
+  "sources": [
+   "arena_new_power:arena_p_hug"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Nouveau pouvoir ! Léchouille de dino",
+  "say": "Nouveau pouvoir ! Léchouille de dino.",
+  "sources": [
+   "arena_new_power:arena_p_dino"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Nouveau pouvoir ! Mousse de pompier",
+  "say": "Nouveau pouvoir ! Mousse de pompier.",
+  "sources": [
+   "arena_new_power:arena_p_foam"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Nouveau pouvoir ! Méga cri",
+  "say": "Nouveau pouvoir ! Méga cri.",
+  "sources": [
+   "arena_new_power:arena_p_shout"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Nouveau pouvoir ! Pluie de chiffres",
+  "say": "Nouveau pouvoir ! Pluie de chiffres.",
+  "sources": [
+   "arena_new_power:arena_p_numbers"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Nouveau pouvoir ! Toboggan arc-en-ciel",
+  "say": "Nouveau pouvoir ! Toboggan arc-en-ciel.",
+  "sources": [
+   "arena_new_power:arena_p_rainbow"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Nouveau pouvoir ! Toupie folle",
+  "say": "Nouveau pouvoir ! Toupie folle.",
+  "sources": [
+   "arena_new_power:arena_p_spin"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Nouveau pouvoir ! Un, deux, trois moi",
+  "say": "Nouveau pouvoir ! Un, deux, trois moi.",
+  "sources": [
+   "arena_new_power:arena_p_twins"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Nouveau pouvoir ! Ventre géant",
+  "say": "Nouveau pouvoir ! Ventre géant.",
+  "sources": [
+   "arena_new_power:arena_p_giant"
   ]
  },
  {
@@ -27239,6 +28189,166 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Plus fort ! Anneaux de formes",
+  "say": "Plus fort ! Anneaux de formes.",
+  "sources": [
+   "arena_stronger:arena_p_shapes"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Plus fort ! Auto tamponneuse",
+  "say": "Plus fort ! Auto tamponneuse.",
+  "sources": [
+   "arena_stronger:arena_p_bumper"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Plus fort ! Berceuse",
+  "say": "Plus fort ! Berceuse.",
+  "sources": [
+   "arena_stronger:arena_p_lullaby"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Plus fort ! Cri de l'alphabet",
+  "say": "Plus fort ! Cri de l'alphabet.",
+  "sources": [
+   "arena_stronger:arena_p_letters"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Plus fort ! Fièvre disco",
+  "say": "Plus fort ! Fièvre disco.",
+  "sources": [
+   "arena_stronger:arena_p_dance"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Plus fort ! Fleur atchoum",
+  "say": "Plus fort ! Fleur atchoum.",
+  "sources": [
+   "arena_stronger:arena_p_flower"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Plus fort ! Globe rouleur",
+  "say": "Plus fort ! Globe rouleur.",
+  "sources": [
+   "arena_stronger:arena_p_globe"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Plus fort ! Gros câlin",
+  "say": "Plus fort ! Gros câlin.",
+  "sources": [
+   "arena_stronger:arena_p_hug"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Plus fort ! Léchouille de dino",
+  "say": "Plus fort ! Léchouille de dino.",
+  "sources": [
+   "arena_stronger:arena_p_dino"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Plus fort ! Mousse de pompier",
+  "say": "Plus fort ! Mousse de pompier.",
+  "sources": [
+   "arena_stronger:arena_p_foam"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Plus fort ! Méga cri",
+  "say": "Plus fort ! Méga cri.",
+  "sources": [
+   "arena_stronger:arena_p_shout"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Plus fort ! Pluie de chiffres",
+  "say": "Plus fort ! Pluie de chiffres.",
+  "sources": [
+   "arena_stronger:arena_p_numbers"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Plus fort ! Toboggan arc-en-ciel",
+  "say": "Plus fort ! Toboggan arc-en-ciel.",
+  "sources": [
+   "arena_stronger:arena_p_rainbow"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Plus fort ! Toupie folle",
+  "say": "Plus fort ! Toupie folle.",
+  "sources": [
+   "arena_stronger:arena_p_spin"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Plus fort ! Un, deux, trois moi",
+  "say": "Plus fort ! Un, deux, trois moi.",
+  "sources": [
+   "arena_stronger:arena_p_twins"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Plus fort ! Ventre géant",
+  "say": "Plus fort ! Ventre géant.",
+  "sources": [
+   "arena_stronger:arena_p_giant"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Psst ! On joue ?",
   "say": "Psst ! On joue ?",
   "sources": [
@@ -27273,6 +28383,16 @@
   "say": "Quelle heure est-il ?",
   "sources": [
    "maths_what_time"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Quelle rigolade !",
+  "say": "Quelle rigolade !",
+  "sources": [
+   "arena_lost"
   ]
  },
  {
@@ -27353,6 +28473,16 @@
   "say": "Salut ! On fait quoi aujourd'hui ?",
   "sources": [
    "mascot_say_hello3"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Saute !",
+  "say": "Saute !",
+  "sources": [
+   "arena_hop"
   ]
  },
  {
@@ -27543,6 +28673,16 @@
   "say": "Un éléphanteau cherche sa maman.",
   "sources": [
    "find_mama_named:baby_elephant"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Vas-y !",
+  "say": "Vas-y !",
+  "sources": [
+   "arena_go"
   ]
  },
  {
@@ -35931,6 +37071,16 @@
   "lang": "it",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Che risate!",
+  "say": "Che risate!",
+  "sources": [
+   "arena_lost"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Chi dorme dove?",
   "say": "Chi dorme dove?",
   "sources": [
@@ -36201,10 +37351,30 @@
   "lang": "it",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Gli Amici Boing",
+  "say": "Gli Amici Boing.",
+  "sources": [
+   "activity_arena"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Guarda! Un nuovo costume!",
   "say": "Guarda! Un nuovo costume!",
   "sources": [
    "mascot_say_costume_new"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Hai vinto!",
+  "say": "Hai vinto!",
+  "sources": [
+   "arena_won"
   ]
  },
  {
@@ -36361,6 +37531,166 @@
   "lang": "it",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Nuovo potere! Anelli di forme",
+  "say": "Nuovo potere! Anelli di forme.",
+  "sources": [
+   "arena_new_power:arena_p_shapes"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Nuovo potere! Autoscontro",
+  "say": "Nuovo potere! Autoscontro.",
+  "sources": [
+   "arena_new_power:arena_p_bumper"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Nuovo potere! Febbre disco",
+  "say": "Nuovo potere! Febbre disco.",
+  "sources": [
+   "arena_new_power:arena_p_dance"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Nuovo potere! Fiore etciù",
+  "say": "Nuovo potere! Fiore etciù.",
+  "sources": [
+   "arena_new_power:arena_p_flower"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Nuovo potere! Leccata di dino",
+  "say": "Nuovo potere! Leccata di dino.",
+  "sources": [
+   "arena_new_power:arena_p_dino"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Nuovo potere! Mega ruggito",
+  "say": "Nuovo potere! Mega ruggito.",
+  "sources": [
+   "arena_new_power:arena_p_shout"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Nuovo potere! Mondo bowling",
+  "say": "Nuovo potere! Mondo bowling.",
+  "sources": [
+   "arena_new_power:arena_p_globe"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Nuovo potere! Ninna nanna",
+  "say": "Nuovo potere! Ninna nanna.",
+  "sources": [
+   "arena_new_power:arena_p_lullaby"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Nuovo potere! Pancione gigante",
+  "say": "Nuovo potere! Pancione gigante.",
+  "sources": [
+   "arena_new_power:arena_p_giant"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Nuovo potere! Pioggia di numeri",
+  "say": "Nuovo potere! Pioggia di numeri.",
+  "sources": [
+   "arena_new_power:arena_p_numbers"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Nuovo potere! Schiuma da pompiere",
+  "say": "Nuovo potere! Schiuma da pompiere.",
+  "sources": [
+   "arena_new_power:arena_p_foam"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Nuovo potere! Scivolo arcobaleno",
+  "say": "Nuovo potere! Scivolo arcobaleno.",
+  "sources": [
+   "arena_new_power:arena_p_rainbow"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Nuovo potere! Super abbraccio",
+  "say": "Nuovo potere! Super abbraccio.",
+  "sources": [
+   "arena_new_power:arena_p_hug"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Nuovo potere! Trottola matta",
+  "say": "Nuovo potere! Trottola matta.",
+  "sources": [
+   "arena_new_power:arena_p_spin"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Nuovo potere! Uno, due, tre me",
+  "say": "Nuovo potere! Uno, due, tre me.",
+  "sources": [
+   "arena_new_power:arena_p_twins"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Nuovo potere! Urlo dell'alfabeto",
+  "say": "Nuovo potere! Urlo dell'alfabeto.",
+  "sources": [
+   "arena_new_power:arena_p_letters"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Ogni colore nel suo cestino!",
   "say": "Ogni colore nel suo cestino!",
   "sources": [
@@ -36415,6 +37745,166 @@
   "say": "Paga tutti e due insieme.",
   "sources": [
    "maths_pay_both"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Più forte! Anelli di forme",
+  "say": "Più forte! Anelli di forme.",
+  "sources": [
+   "arena_stronger:arena_p_shapes"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Più forte! Autoscontro",
+  "say": "Più forte! Autoscontro.",
+  "sources": [
+   "arena_stronger:arena_p_bumper"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Più forte! Febbre disco",
+  "say": "Più forte! Febbre disco.",
+  "sources": [
+   "arena_stronger:arena_p_dance"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Più forte! Fiore etciù",
+  "say": "Più forte! Fiore etciù.",
+  "sources": [
+   "arena_stronger:arena_p_flower"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Più forte! Leccata di dino",
+  "say": "Più forte! Leccata di dino.",
+  "sources": [
+   "arena_stronger:arena_p_dino"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Più forte! Mega ruggito",
+  "say": "Più forte! Mega ruggito.",
+  "sources": [
+   "arena_stronger:arena_p_shout"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Più forte! Mondo bowling",
+  "say": "Più forte! Mondo bowling.",
+  "sources": [
+   "arena_stronger:arena_p_globe"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Più forte! Ninna nanna",
+  "say": "Più forte! Ninna nanna.",
+  "sources": [
+   "arena_stronger:arena_p_lullaby"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Più forte! Pancione gigante",
+  "say": "Più forte! Pancione gigante.",
+  "sources": [
+   "arena_stronger:arena_p_giant"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Più forte! Pioggia di numeri",
+  "say": "Più forte! Pioggia di numeri.",
+  "sources": [
+   "arena_stronger:arena_p_numbers"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Più forte! Schiuma da pompiere",
+  "say": "Più forte! Schiuma da pompiere.",
+  "sources": [
+   "arena_stronger:arena_p_foam"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Più forte! Scivolo arcobaleno",
+  "say": "Più forte! Scivolo arcobaleno.",
+  "sources": [
+   "arena_stronger:arena_p_rainbow"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Più forte! Super abbraccio",
+  "say": "Più forte! Super abbraccio.",
+  "sources": [
+   "arena_stronger:arena_p_hug"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Più forte! Trottola matta",
+  "say": "Più forte! Trottola matta.",
+  "sources": [
+   "arena_stronger:arena_p_spin"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Più forte! Uno, due, tre me",
+  "say": "Più forte! Uno, due, tre me.",
+  "sources": [
+   "arena_stronger:arena_p_twins"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Più forte! Urlo dell'alfabeto",
+  "say": "Più forte! Urlo dell'alfabeto.",
+  "sources": [
+   "arena_stronger:arena_p_letters"
   ]
  },
  {
@@ -36631,6 +38121,16 @@
   "lang": "it",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Salta!",
+  "say": "Salta!",
+  "sources": [
+   "arena_hop"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Scoppia i palloncini!",
   "say": "Scoppia i palloncini!",
   "sources": [
@@ -36835,6 +38335,16 @@
   "say": "Un vitello cerca la mamma.",
   "sources": [
    "find_mama_named:baby_cow"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Vai!",
+  "say": "Vai!",
+  "sources": [
+   "arena_go"
   ]
  },
  {
@@ -37315,6 +38825,16 @@
   "say": "L’una meno un quarto.",
   "sources": [
    "maths_times:47"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "È cresciuto!",
+  "say": "È cresciuto!",
+  "sources": [
+   "arena_grown"
   ]
  },
  {
@@ -45222,6 +46742,16 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Вот смеху-то!",
+  "say": "Вот смеху-то!",
+  "sources": [
+   "arena_lost"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Вызови дождь!",
   "say": "Вызови дождь!",
   "sources": [
@@ -45282,6 +46812,16 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Давай!",
+  "say": "Давай!",
+  "sources": [
+   "arena_go"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Две звезды, отлично!",
   "say": "Две звезды, отлично!",
   "sources": [
@@ -45306,6 +46846,176 @@
   "say": "Добрый вечер! Мне хочется спать.",
   "sources": [
    "mascot_say_evening1"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Друзья-Попрыгуны",
+  "say": "Друзья-Попрыгуны.",
+  "sources": [
+   "activity_arena"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Ещё сильнее! Великанский животик",
+  "say": "Ещё сильнее! Великанский животик.",
+  "sources": [
+   "arena_stronger:arena_p_giant"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Ещё сильнее! Весёлый волчок",
+  "say": "Ещё сильнее! Весёлый волчок.",
+  "sources": [
+   "arena_stronger:arena_p_spin"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Ещё сильнее! Горка-радуга",
+  "say": "Ещё сильнее! Горка-радуга.",
+  "sources": [
+   "arena_stronger:arena_p_rainbow"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Ещё сильнее! Дино-лизун",
+  "say": "Ещё сильнее! Дино-лизун.",
+  "sources": [
+   "arena_stronger:arena_p_dino"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Ещё сильнее! Дискотека",
+  "say": "Ещё сильнее! Дискотека.",
+  "sources": [
+   "arena_stronger:arena_p_dance"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Ещё сильнее! Дождь из цифр",
+  "say": "Ещё сильнее! Дождь из цифр.",
+  "sources": [
+   "arena_stronger:arena_p_numbers"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Ещё сильнее! Земной шар",
+  "say": "Ещё сильнее! Земной шар.",
+  "sources": [
+   "arena_stronger:arena_p_globe"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Ещё сильнее! Колыбельная",
+  "say": "Ещё сильнее! Колыбельная.",
+  "sources": [
+   "arena_stronger:arena_p_lullaby"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Ещё сильнее! Кольца-фигуры",
+  "say": "Ещё сильнее! Кольца-фигуры.",
+  "sources": [
+   "arena_stronger:arena_p_shapes"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Ещё сильнее! Крик алфавита",
+  "say": "Ещё сильнее! Крик алфавита.",
+  "sources": [
+   "arena_stronger:arena_p_letters"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Ещё сильнее! Машинка-бум",
+  "say": "Ещё сильнее! Машинка-бум.",
+  "sources": [
+   "arena_stronger:arena_p_bumper"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Ещё сильнее! Мегарык",
+  "say": "Ещё сильнее! Мегарык.",
+  "sources": [
+   "arena_stronger:arena_p_shout"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Ещё сильнее! Обнимашки",
+  "say": "Ещё сильнее! Обнимашки.",
+  "sources": [
+   "arena_stronger:arena_p_hug"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Ещё сильнее! Пена пожарного",
+  "say": "Ещё сильнее! Пена пожарного.",
+  "sources": [
+   "arena_stronger:arena_p_foam"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Ещё сильнее! Раз, два, три меня",
+  "say": "Ещё сильнее! Раз, два, три меня.",
+  "sources": [
+   "arena_stronger:arena_p_twins"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Ещё сильнее! Цветок-апчхи",
+  "say": "Ещё сильнее! Цветок-апчхи.",
+  "sources": [
+   "arena_stronger:arena_p_flower"
   ]
  },
  {
@@ -45622,6 +47332,166 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Новая суперсила! Великанский животик",
+  "say": "Новая суперсила! Великанский животик.",
+  "sources": [
+   "arena_new_power:arena_p_giant"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Новая суперсила! Весёлый волчок",
+  "say": "Новая суперсила! Весёлый волчок.",
+  "sources": [
+   "arena_new_power:arena_p_spin"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Новая суперсила! Горка-радуга",
+  "say": "Новая суперсила! Горка-радуга.",
+  "sources": [
+   "arena_new_power:arena_p_rainbow"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Новая суперсила! Дино-лизун",
+  "say": "Новая суперсила! Дино-лизун.",
+  "sources": [
+   "arena_new_power:arena_p_dino"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Новая суперсила! Дискотека",
+  "say": "Новая суперсила! Дискотека.",
+  "sources": [
+   "arena_new_power:arena_p_dance"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Новая суперсила! Дождь из цифр",
+  "say": "Новая суперсила! Дождь из цифр.",
+  "sources": [
+   "arena_new_power:arena_p_numbers"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Новая суперсила! Земной шар",
+  "say": "Новая суперсила! Земной шар.",
+  "sources": [
+   "arena_new_power:arena_p_globe"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Новая суперсила! Колыбельная",
+  "say": "Новая суперсила! Колыбельная.",
+  "sources": [
+   "arena_new_power:arena_p_lullaby"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Новая суперсила! Кольца-фигуры",
+  "say": "Новая суперсила! Кольца-фигуры.",
+  "sources": [
+   "arena_new_power:arena_p_shapes"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Новая суперсила! Крик алфавита",
+  "say": "Новая суперсила! Крик алфавита.",
+  "sources": [
+   "arena_new_power:arena_p_letters"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Новая суперсила! Машинка-бум",
+  "say": "Новая суперсила! Машинка-бум.",
+  "sources": [
+   "arena_new_power:arena_p_bumper"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Новая суперсила! Мегарык",
+  "say": "Новая суперсила! Мегарык.",
+  "sources": [
+   "arena_new_power:arena_p_shout"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Новая суперсила! Обнимашки",
+  "say": "Новая суперсила! Обнимашки.",
+  "sources": [
+   "arena_new_power:arena_p_hug"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Новая суперсила! Пена пожарного",
+  "say": "Новая суперсила! Пена пожарного.",
+  "sources": [
+   "arena_new_power:arena_p_foam"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Новая суперсила! Раз, два, три меня",
+  "say": "Новая суперсила! Раз, два, три меня.",
+  "sources": [
+   "arena_new_power:arena_p_twins"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Новая суперсила! Цветок-апчхи",
+  "say": "Новая суперсила! Цветок-апчхи.",
+  "sources": [
+   "arena_new_power:arena_p_flower"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Ну как я выгляжу?",
   "say": "Ну как я выгляжу?",
   "sources": [
@@ -45652,6 +47522,16 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Он подрос!",
+  "say": "Он подрос!",
+  "sources": [
+   "arena_grown"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Опусти яйца в корзинки!",
   "say": "Опусти яйца в корзинки!",
   "sources": [
@@ -45676,6 +47556,16 @@
   "say": "Очень-очень горячий песок плавится и становится стеклом!",
   "sources": [
    "fact_glass"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Победа!",
+  "say": "Победа!",
+  "sources": [
+   "arena_won"
   ]
  },
  {
@@ -45836,6 +47726,16 @@
   "say": "Привет! Чем займёмся сегодня?",
   "sources": [
    "mascot_say_hello3"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Прыгай!",
+  "say": "Прыгай!",
+  "sources": [
+   "arena_hop"
   ]
  },
  {
