@@ -88,12 +88,12 @@ internal fun BoxScopeHud(scene: ArenaScene, mine: Buddy, foe: Buddy, oneButton: 
     LaunchedEffect(bannerId) { if (banner != null) { delay(if (banner?.dodge == true) 900 else 1900); banner = null } }
     val key: Dp = if (wide) minOf(112.dp, room * 0.30f) else if (room < 380.dp) 104.dp else if (room > 700.dp) 150.dp else 122.dp
     Box(Modifier.fillMaxSize()) {
-        // les jauges, sous la barre du haut
-        Row(Modifier.align(Alignment.TopCenter).padding(top = if (wide) 6.dp else 62.dp, start = if (wide) 70.dp else 12.dp, end = 12.dp).widthIn(max = 640.dp).fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(if (wide) 40.dp else 12.dp)) {
+        // les jauges, sous la barre du haut ; elles laissent la place à la fête
+        if (phase != Phase.PARTY) Row(Modifier.align(Alignment.TopCenter).padding(top = if (wide) 6.dp else 62.dp, start = if (wide) 70.dp else 12.dp, end = 12.dp).widthIn(max = if (wide) 720.dp else 640.dp).fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(if (wide) 90.dp else 12.dp)) {
             Giggle(mine, tick, { scene.laughMe }, { scene.energy }, false, Modifier.weight(1f)); Giggle(foe, tick, { scene.laughFoe }, { scene.foeEnergy }, true, Modifier.weight(1f))
         }
         // l'annonce : de quel pouvoir il s'agit, et d'où il vient
-        banner?.let { b -> key(bannerId) { Banner(b, Modifier.align(Alignment.TopCenter).padding(top = if (wide) 62.dp else 128.dp, start = 14.dp, end = 14.dp)) } }
+        banner?.let { b -> key(bannerId) { Banner(b, if (wide) Modifier.align(Alignment.BottomCenter).padding(bottom = 14.dp, start = key * 1.3f, end = key * 1.3f) else Modifier.align(Alignment.TopCenter).padding(top = 128.dp, start = 14.dp, end = 14.dp)) } }
         if (phase == Phase.INTRO) Intro(mine, foe, tick, Modifier.align(Alignment.Center))
         if (phase == Phase.FIGHT) {
             val pad = if (wide) 10.dp else 14.dp
@@ -150,10 +150,11 @@ private fun ActKey(scene: ArenaScene, tick: State<Long>, power: Power, hops: Boo
                 drawCircle(Brush.verticalGradient(listOf(lerp(hue, Color.White, 0.38f), hue), startY = c.y - r, endY = c.y + r), r * 0.97f, c, alpha = if (on || hop) 1f else 0.72f)
                 drawOval(Color(0x59FFFFFF), Offset(c.x - r * 0.62f, c.y - r * 0.86f), Size(r * 1.24f, r * 0.56f))
                 if (hop) springShoe(c, r)
+                if (casts && !hop) drawCircle(Color.White, r * 0.70f, c, alpha = if (on) 0.96f else 0.70f)
                 // l'énergie fait le tour du bouton
                 if (casts && !hop) { val e = scene.energy.coerceIn(0f, 1f); val w = r * 0.15f; drawArc(Color(0x55FFFFFF), -90f, 360f, false, Offset(c.x - r * 0.88f, c.y - r * 0.88f), Size(r * 1.76f, r * 1.76f), style = Stroke(w)); drawArc(GOLD, -90f, 360f * e, false, Offset(c.x - r * 0.88f, c.y - r * 0.88f), Size(r * 1.76f, r * 1.76f), style = Stroke(w, cap = StrokeCap.Round)) }
             }
-            if (casts && !(hops && (state == 1 || (state == 0 && scene.energy < 1f)))) Image(painterResource(power.icon), null, Modifier.size(d * 0.40f).graphicsLayer { alpha = if (state == 2) 1f else 0.62f; val s = 1f - 0.12f * press.floatValue; scaleX = s; scaleY = s })
+            if (casts && !(hops && (state == 1 || (state == 0 && scene.energy < 1f)))) Image(painterResource(power.icon), null, Modifier.size(d * 0.40f).graphicsLayer { alpha = if (state == 2) 1f else 0.72f; val s = 1f - 0.12f * press.floatValue; scaleX = s; scaleY = s })
         }
         Box(Modifier.width(d * 1.12f).menuGlass(12.dp).padding(horizontal = 7.dp, vertical = 3.dp), contentAlignment = Alignment.Center) { QuizText(label, maxSp = if (d > 130.dp) 19f else 15f, minSp = 9f, maxLines = if (casts) 2 else 1, color = ArenaInk) }
     }
