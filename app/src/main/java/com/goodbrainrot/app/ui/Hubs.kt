@@ -94,7 +94,7 @@ fun hubChildren(hubRoute: String): List<MenuEntry> = when (hubRoute) {
         MenuEntry(Routes.MPC_HIPHOP, "🎛️", R.string.activity_mpc_hiphop, iconRes = R.drawable.ic_pad_vinyl),
         MenuEntry(Routes.MPC_ELECTRO, "🎚️", R.string.activity_mpc_electro, iconRes = R.drawable.ic_pad_synth),
         MenuEntry(Routes.LEARN, "", R.string.activity_learn, iconRes = R.drawable.ic_learn),
-        MenuEntry(Routes.CONCERT, "", R.string.activity_concert, iconRes = R.drawable.ic_mic)
+        MenuEntry(Routes.CONCERT, "", R.string.activity_concert, iconRes = R.drawable.ic_concert)
     )
     // Musique › Apprentissage : on choisit l'instrument sur lequel apprendre
     Routes.LEARN -> listOf(
@@ -114,7 +114,7 @@ fun hubChildren(hubRoute: String): List<MenuEntry> = when (hubRoute) {
         MenuEntry(Routes.QUIZ_JOB, "👩‍🚒", R.string.activity_jobs, iconRes = R.drawable.ic_jobs)
     )
     Routes.HUB_DEVINE -> listOf(
-        MenuEntry(Routes.ADVENTURE, "", R.string.activity_adventure, iconRes = R.drawable.ic_star),
+        MenuEntry(Routes.ADVENTURE, "", R.string.activity_adventure, iconRes = R.drawable.ic_adventure),
         MenuEntry(Routes.QUIZ_LETTER, "🔤", R.string.album_letters, iconRes = R.drawable.ic_hub_guess),
         MenuEntry(Routes.QUIZ_NUMBER, "🔢", R.string.album_numbers, iconRes = R.drawable.ic_numbers),
         MenuEntry(Routes.QUIZ_COLOR, "🎨", R.string.activity_color, iconRes = R.drawable.ic_palette),

@@ -109,7 +109,7 @@ class ConcertAudio(val band: ConcertBand, private val rate: Int) {
                 val drums = ConcertBand.DRUM_FILES.map { (d, f) -> async { d to pcm(ctx, f, DRUM_S) } }
                 val applause = async { runCatching { PcmDecoder.decode(ctx, R.raw.sfx_vv_applause).mono().let { Pcm(it.data, it.sr) } }.getOrNull() }
                 val sounds = ConcertSounds(melody.await(), double.await(), bass.await(), guitar.await(), drums.awaitAll().toMap(), applause.await())
-                Log.i("Concert", "${song.id}: sounds in ${(System.nanoTime() - t0) / 1_000_000} ms at $rate Hz")
+                Log.i("Concert", "${song.id}: sounds in ${(System.nanoTime() - t0) / 1_000_000} ms (${kept.size} files kept) at $rate Hz")
                 ConcertAudio(ConcertBand(score, sounds, rate, xylo), rate)
             }
         }

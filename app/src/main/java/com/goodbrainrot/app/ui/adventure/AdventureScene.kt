@@ -58,11 +58,13 @@ internal class AdventureScene(private val spots: List<Spot>) : ToyScene("Adventu
     /** Ouvre le cadeau du monde [w] : le couvercle saute, un ami en sort. */
     fun openGift(w: Int) { inbox.add(w) }
     /** Pose le lapin sur l'île [i] sans marcher (à l'ouverture de la carte). */
-    fun place(i: Int) { goal = i; at = i.toFloat(); cam = i.toFloat() }
+    fun place(i: Int) { goal = i; isle = i; at = i.toFloat(); cam = i.toFloat() }
 
     // ---- lu par l'écran, à chaque image : place de chaque île (x, y en fraction, échelle ; échelle 0 = hors du cadre)
     val labels = FloatArray(spots.size * 3)
     @Volatile var walking = false; private set
+    /** L'île où il est arrivé (rang dans [spots]). */
+    @Volatile var isle = 0; private set
     /** Planches posées depuis l'ouverture de la carte : l'écran fait sonner chacune. */
     @Volatile var planks = 0; private set
     /** Écart entre la caméra et le lapin, en îles : au-delà, l'écran propose d'y revenir. */
@@ -106,8 +108,8 @@ internal class AdventureScene(private val spots: List<Spot>) : ToyScene("Adventu
         cloudM = take { b.mat(0.12f) { b.paint(floatArrayOf(1f, 1f, 1f)); for ((x, y, r) in listOf(Triple(-0.52f, 0f, 0.30f), Triple(-0.15f, 0.13f, 0.42f), Triple(0.30f, 0.07f, 0.36f), Triple(0.64f, -0.02f, 0.24f))) b.pebble(x, y, 0f, r, r * 0.80f, r * 0.8f, 16, 22) } }
     }
 
-    private fun top(w: World) = when (w) { World.MEADOW -> rgb(0x7CCB57); World.BEACH -> rgb(0xF7DC9B); World.FOREST -> rgb(0x4FA768); World.VOLCANO -> rgb(0xA8705A); World.CASTLE -> rgb(0x9CC8F0) }
-    private fun shore(w: World) = when (w) { World.VOLCANO -> rgb(0x6B4A4A); World.CASTLE -> rgb(0xE9E2F5); World.BEACH -> rgb(0xF0C878); else -> rgb(0xF6D592) }
+    private fun top(w: World) = when (w) { World.MEADOW -> rgb(0x7CCB57); World.BEACH -> rgb(0xF7DC9B); World.FOREST -> rgb(0x4FA768); World.VOLCANO -> rgb(0xA6C653); World.CASTLE -> rgb(0xC9A2F0) }
+    private fun shore(w: World) = when (w) { World.VOLCANO -> rgb(0xD9B98C); World.CASTLE -> rgb(0xF6E3C8); World.BEACH -> rgb(0xF0C878); else -> rgb(0xF6D592) }
 
     /** Socle : plage arrondie qui plonge dans l'eau, puis un coussin d'herbe (ou de sable, de roche, de dalles). */
     private fun isle(w: World) {
@@ -134,7 +136,7 @@ internal class AdventureScene(private val spots: List<Spot>) : ToyScene("Adventu
     /** Le bord vivant de chaque île : touffes d'herbe, buissons, galets, un jouet oublié. Rien devant ni au milieu. */
     private fun trim(w: World, k: Int, front: Boolean) {
         val g = top(w); val r = java.util.Random(31L * w.ordinal + k); fun f(a: Float, z: Float) = a + (z - a) * r.nextFloat()
-        val dry = w == World.BEACH || w == World.VOLCANO
+        val dry = w == World.BEACH
         for (q in 0 until 26) { val a = q * 0.2417f + f(-0.08f, 0.08f); val d = f(0.74f, 0.93f); val h = f(0.05f, 0.10f)
             at(cos(a) * d, sin(a) * d, f(0f, 360f)) { b.mat(0.2f) { b.paint(if (dry) rgb(0x8DBB55) else g, f(0.78f, 1.12f)); for (s in -1..1) b.tube(s * 0.014f, -0.01f, 0f, s * 0.040f, h * (1f - 0.25f * abs(s)), 0.01f * s, 0.011f, 0.002f, 5) } } }
         for (q in 0 until 4) { val a = 3.5f + q * 0.82f + f(-0.2f, 0.2f); val d = f(0.70f, 0.80f); val s = f(0.09f, 0.15f); val c = if (dry) rgb(0x9CC25E) else rgb(longArrayOf(0x4FAF57, 0x72C24E, 0x3E9E68)[q % 3])
@@ -148,7 +150,7 @@ internal class AdventureScene(private val spots: List<Spot>) : ToyScene("Adventu
     /** Petit décor d'une étape : tout au bord, le milieu reste libre pour le lapin et la pastille. */
     private fun props(w: World, k: Int) {
         trim(w, k, false)
-        b.push(); b.rotate(k * 37f, 0f, 1f, 0f)
+        b.push(); b.rotate((k % 3 - 1) * 13f, 0f, 1f, 0f)
         when (w) {
             World.MEADOW -> { at(-0.52f, -0.50f, 20f * k, 0.95f) { roundTree(if (k % 2 == 0) leaf else rgb(0x8BCB4C)) }; if (k != 1) at(0.62f, -0.36f, 50f, 0.68f) { roundTree(rgb(0xF29AB2)) }
                 for (q in 0 until 5) at(cos(q * 1.4f + k) * 0.74f, 0.25f + 0.40f * abs(sin(q * 1.4f + k)), q * 40f, 0.9f) { flower(longArrayOf(0xFF7F9E, 0xFFFFFF, 0xFFC547, 0xA98BEF, 0xFF9B5E)[q]) } }
@@ -158,8 +160,8 @@ internal class AdventureScene(private val spots: List<Spot>) : ToyScene("Adventu
                 at(0.66f, 0.42f, 30f) { b.mat(0.4f) { b.paint(rgb(0xFF9E7A)); for (q in 0 until 5) { val a = q * 1.2566f; b.pebble(cos(a) * 0.055f, 0.022f, sin(a) * 0.055f, 0.055f, 0.022f, 0.035f, 6, 10) } } } }
             World.FOREST -> { at(-0.54f, -0.48f, 0f, 1.05f) { pine(rgb(0x2F8F5B)) }; at(0.55f, -0.50f, 40f, 0.85f) { pine(rgb(0x3FA66A)) }; if (k % 2 == 1) at(-0.80f, -0.02f, 0f, 0.6f) { pine(rgb(0x57B87A)) }
                 at(0.70f, 0.22f, 0f, 1f) { shroom(if (k % 2 == 0) 0xE94F4F else 0xF2963C) }; at(0.52f, 0.52f, 0f, 0.6f) { shroom(0xE94F4F) }; at(-0.66f, 0.40f, 0f, 1f) { rock(0.12f, 0x9AA5A0) } }
-            World.VOLCANO -> { at(-0.56f, -0.46f, 30f * k) { rock(0.27f, 0x7C5650) }; at(-0.70f, -0.12f) { rock(0.15f, 0x8F6459) }; at(0.58f, -0.40f, 20f) { b.push(); b.rotate(12f, 0f, 0f, 1f); crystal(0x5ED3E8, 0.44f); b.pop(); b.push(); b.translate(0.14f, 0f, 0.08f); b.rotate(-18f, 0f, 0f, 1f); crystal(0xB48CFF, 0.30f); b.pop() }
-                if (k % 2 == 0) at(0.62f, 0.38f) { b.mat(0.6f) { b.pebble(0f, 0.13f, 0f, 0.105f, 0.14f, 0.105f, 16, 20, 2f, 0.15f) { x, y, z -> b.paint(if (sin(x * 11f + 1f) * sin(y * 9f) * cos(z * 10f) > 0.28f) rgb(0x7CC65A) else cream) } } } else at(0.66f, 0.34f, 0f, 0.8f) { rock(0.14f, 0x6B4A4A) } }
+            World.VOLCANO -> { at(-0.56f, -0.46f, 30f * k) { rock(0.27f, 0x9A93A6) }; at(-0.70f, -0.12f) { rock(0.15f, 0xB4ACBE) }; at(0.58f, -0.40f, 20f) { b.push(); b.rotate(12f, 0f, 0f, 1f); crystal(0x5ED3E8, 0.44f); b.pop(); b.push(); b.translate(0.14f, 0f, 0.08f); b.rotate(-18f, 0f, 0f, 1f); crystal(0xB48CFF, 0.30f); b.pop() }
+                if (k % 2 == 0) at(0.62f, 0.38f) { b.mat(0.6f) { b.pebble(0f, 0.13f, 0f, 0.105f, 0.14f, 0.105f, 16, 20, 2f, 0.15f) { x, y, z -> b.paint(if (sin(x * 11f + 1f) * sin(y * 9f) * cos(z * 10f) > 0.28f) rgb(0x7CC65A) else cream) } } } else at(0.66f, 0.34f, 0f, 0.8f) { rock(0.14f, 0x8C8599) } }
             World.CASTLE -> { at(-0.56f, -0.46f) { tower(0.17f, 0.52f, if (k % 2 == 0) 0xE8556D else 0x5B7FE0) }; if (k % 2 == 0) at(0.58f, -0.44f) { tower(0.13f, 0.34f, 0xF2A93B) } else at(0.58f, -0.44f, 0f, 0.8f) { roundTree(rgb(0xC79BF2)) }; at(0.70f, 0.30f, 0f, 0.9f) { flower(0xFFFFFF) }; at(-0.72f, 0.28f, 0f, 0.9f) { flower(0xFF7F9E) } }
         }
         b.pop()
@@ -167,10 +169,13 @@ internal class AdventureScene(private val spots: List<Spot>) : ToyScene("Adventu
 
     /** Grand décor de l'île au cadeau. */
     private fun landmark(w: World) = when (w) {
-        World.MEADOW -> { at(0f, -0.42f, 0f, 1.9f) { roundTree(rgb(0x6CC04F)) }; for (q in 0 until 9) at(cos(q * 0.7f) * 0.82f, sin(q * 0.7f) * 0.5f + 0.12f, 0f, 1f) { flower(longArrayOf(0xFF7F9E, 0xFFFFFF, 0xFFC547)[q % 3]) } }
+        World.MEADOW -> { at(0f, -0.42f, 0f, 1.9f) { roundTree(rgb(0x6CC04F)); b.mat(1f) { b.paint(rgb(0xF2504B)); for (q in 0 until 9) { val a = q * 2.4f; val y = -0.55f + 0.16f * q; val s = sqrt(1f - y * y); b.pebble(cos(a) * 0.285f * s, 0.66f + 0.29f * y, sin(a) * 0.285f * s, 0.042f, 0.042f, 0.042f, 8, 12) } } }; for (q in 0 until 9) at(cos(q * 0.7f) * 0.82f, sin(q * 0.7f) * 0.5f + 0.12f, 0f, 1f) { flower(longArrayOf(0xFF7F9E, 0xFFFFFF, 0xFFC547)[q % 3]) } }
         World.BEACH -> at(-0.05f, -0.45f) { b.mat(0.6f) { for (k in 0..4) { val y = 0.24f * k; val r = 0.27f - 0.028f * k; b.paint(if (k % 2 == 0) rgb(0xF25F5C) else cream); b.lathe(floatArrayOf(y, y + 0.24f), floatArrayOf(r, r - 0.028f), 32) }; b.paint(rgb(0x4A4466)); b.drum(0f, 1.20f, 0f, 0.20f, 0.04f, 0.015f, 32); b.paint(rgb(0xF25F5C)); b.push(); b.translate(0f, 1.42f, 0f); b.turned(floatArrayOf(0f, 0.02f, 0.12f, 0.17f), floatArrayOf(0.17f, 0.175f, 0.08f, 0f), 28, 14); b.pop() }; b.mat(1f, 1.4f) { b.paint(rgb(0xFFE48A)); b.drum(0f, 1.24f, 0f, 0.115f, 0.18f, 0.02f, 24) } }
         World.FOREST -> { at(0f, -0.42f, 0f, 3.6f) { shroom(0xE94F4F) }; at(0f, -0.42f) { b.mat(0.5f) { b.paint(rgb(0x8A5732)); b.pebble(0f, 0.17f, 0.275f, 0.10f, 0.17f, 0.03f, 10, 16, 2.6f); b.paint(gold); b.pebble(0.055f, 0.17f, 0.305f, 0.014f, 0.014f, 0.014f, 6, 8) } }; at(-0.76f, -0.12f, 0f, 0.9f) { pine(rgb(0x2F8F5B)) }; at(0.76f, -0.16f, 0f, 0.8f) { pine(rgb(0x3FA66A)) } }
-        World.VOLCANO -> at(0f, -0.38f) { b.mat(0.25f) { b.turned(floatArrayOf(0f, 0.12f, 0.45f, 0.86f, 0.98f, 0.94f, 0.84f), floatArrayOf(0.66f, 0.60f, 0.38f, 0.215f, 0.19f, 0.14f, 0f), 40, 34) { u, v -> val run = sstep(0.55f, 0.75f, sin(u * 6.2831853f * 4f + 1.6f)) * sstep(0.42f, 0.62f, v); if (run > 0.5f || v > 0.90f) b.paint(rgb(0xFF7A2E)) else b.paint(rgb(0x8A5B52), 0.85f + 0.25f * v) } }; b.mat(0.5f, 1.6f) { b.paint(rgb(0xFF8A30)); b.pebble(0f, 0.90f, 0f, 0.13f, 0.05f, 0.13f, 8, 18) } }
+        World.VOLCANO -> at(0f, -0.38f) { b.mat(0.25f) { b.turned(floatArrayOf(0f, 0.12f, 0.45f, 0.86f, 0.98f, 0.94f, 0.84f), floatArrayOf(0.66f, 0.60f, 0.38f, 0.215f, 0.19f, 0.14f, 0f), 40, 34) { u, v -> val run = sstep(0.55f, 0.75f, sin(u * 6.2831853f * 4f + 1.6f)) * sstep(0.42f, 0.62f, v); if (run > 0.5f || v > 0.80f) b.paint(rgb(0xFF5A2A)) else b.paint(rgb(0x9088A0), 0.80f + 0.30f * v) } }
+            // la lave déborde : trois langues brillantes et le bourrelet du cratère
+            b.mat(1f, 0.35f) { b.paint(rgb(0xFF5A2A)); b.push(); b.translate(0f, 0.93f, 0f); b.turned(floatArrayOf(-0.07f, 0f, 0.07f, 0.05f), floatArrayOf(0.20f, 0.265f, 0.20f, 0.10f), 36, 14); b.pop()
+                for ((a, y) in listOf(1.35f to 0.40f, 2.15f to 0.58f, 0.55f to 0.55f, 3.4f to 0.5f)) { val r0 = 0.225f; val r1 = 0.20f + (0.93f - y) * 0.42f; b.tube(cos(a) * r0, 0.92f, sin(a) * r0, cos(a) * r1, y, sin(a) * r1, 0.075f, 0.065f, 14); b.pebble(cos(a) * r1, y, sin(a) * r1, 0.078f, 0.10f, 0.078f, 12, 16) } }; b.mat(0.5f, 1.6f) { b.paint(rgb(0xFF8A30)); b.pebble(0f, 0.90f, 0f, 0.13f, 0.05f, 0.13f, 8, 18) } }
         World.CASTLE -> { at(0f, -0.46f) { tower(0.24f, 0.98f, 0xE8556D) }; at(-0.46f, -0.32f) { tower(0.17f, 0.62f, 0x5B7FE0) }; at(0.46f, -0.32f) { tower(0.17f, 0.62f, 0x5B7FE0) }; at(0f, -0.24f) { b.mat(0.4f) { b.paint(rgb(0xF7EBDD)); b.brick(0f, 0.20f, 0f, 0.42f, 0.20f, 0.10f, 0.03f); b.paint(rgb(0x8A5732)); b.pebble(0f, 0.13f, 0.10f, 0.12f, 0.17f, 0.02f, 10, 18, 2.6f) } } }
     }
 
@@ -178,7 +183,7 @@ internal class AdventureScene(private val spots: List<Spot>) : ToyScene("Adventu
     private val built = FloatArray(max(1, spots.size)) { -1f }        // chantier de chaque pont : 0 rien … 1 fini
     private val px = FloatArray(spots.size); private val pz = FloatArray(spots.size)
     private val lid = FloatArray(World.entries.size) { -1f }          // secondes depuis l'ouverture du cadeau
-    private val m = FloatArray(16); private val t = FloatArray(16); private val o = FloatArray(3); private val isle = FloatArray(96)
+    private val m = FloatArray(16); private val t = FloatArray(16); private val o = FloatArray(3); private val shores = FloatArray(96)
     private val rnd = java.util.Random(4)
     private class Bit(var x: Float, var y: Float, var z: Float, var vx: Float, var vy: Float, var vz: Float, val c: FloatArray, var life: Float, val s: Float, val kind: Int, var a: Float)
     private val bits = ArrayList<Bit>()
@@ -201,6 +206,7 @@ internal class AdventureScene(private val spots: List<Spot>) : ToyScene("Adventu
         walking = at < next - 1e-3f
         if (walking) { val fast = 1f + 0.8f * max(0f, next - at - 2f); if (built[here] < 1f) { val was = laid(built[here]); built[here] = min(1f, built[here] + dt * 0.95f * fast); planks += laid(built[here]) - was } else at = min(next.toFloat(), at + dt * 0.52f * fast) }
         else if (at > next) at = next.toFloat()
+        isle = at.toInt()
         hopH = if (walking && built[here] >= 1f) 0.20f * abs(sin(clock * 9f)) else 0f
         // ---- caméra : suit le lapin, ou le doigt
         if (!held) drag *= exp(-dt * (if (walking) 5f else 0.0f))
@@ -240,11 +246,11 @@ internal class AdventureScene(private val spots: List<Spot>) : ToyScene("Adventu
 
     private fun sea(c: Float) {
         Matrix.setIdentityM(m, 0); Matrix.translateM(m, 0, eye[0], 0f, eye[2] - 9f); put(seaM, m, 0f, false, false).kind = WATER
-        isle.fill(0f); var n = 0
-        for (i in max(0, (c - REACH - 1f).toInt())..min(spots.size - 1, (c + REACH + 1f).toInt())) { if (n >= 24) break; isle[n * 4] = px[i]; isle[n * 4 + 1] = pz[i]; isle[n * 4 + 2] = 1.22f; isle[n * 4 + 3] = 1f; n++ }
+        shores.fill(0f); var n = 0
+        for (i in max(0, (c - REACH - 1f).toInt())..min(spots.size - 1, (c + REACH + 1f).toInt())) { if (n >= 24) break; shores[n * 4] = px[i]; shores[n * 4 + 1] = pz[i]; shores[n * 4 + 2] = 1.22f; shores[n * 4 + 3] = 1f; n++ }
     }
     override fun water(p: ToyProg) {
-        GLES20.glUniform4fv(p.u("uIsle"), 24, isle, 0); GLES20.glUniform3f(p.u("uDeep"), 0.13f, 0.52f, 0.72f); GLES20.glUniform3f(p.u("uShallow"), 0.44f, 0.84f, 0.88f)
+        GLES20.glUniform4fv(p.u("uIsle"), 24, shores, 0); GLES20.glUniform3f(p.u("uDeep"), 0.13f, 0.52f, 0.72f); GLES20.glUniform3f(p.u("uShallow"), 0.44f, 0.84f, 0.88f)
     }
 
     private fun spot(i: Int) {
@@ -254,7 +260,7 @@ internal class AdventureScene(private val spots: List<Spot>) : ToyScene("Adventu
         if (s.step < 0) gift(i, s.leg) else if (i == goal) { // l'étape en cours : un anneau de lumière respire autour du lapin
             System.arraycopy(m, 0, t, 0, 16); Matrix.translateM(t, 0, 0f, H + 0.01f, 0.18f); val k = 1f + 0.06f * sin(clock * 3.4f); Matrix.scaleM(t, 0, k, 1f, k); put(ringM, t, 0f, false).glow = 0.5f + 0.5f * sin(clock * 3.4f) }
         if (s.world == World.CASTLE || s.step < 0) { val hh = if (s.step < 0) floatArrayOf(1.95f, 1.62f, 1.45f, 0f, 1.62f)[w] else 0f; if (hh > 0f) flag(px[i] + (if (s.world == World.BEACH) -0.05f else 0f), H + hh, pz[i] - 0.44f, w) }
-        if (project(vp, px[i], H + (if (s.step < 0) 0.95f else 0.10f), pz[i] + (if (s.step < 0) GZ else 0.30f), o)) {
+        if (project(vp, px[i] + (if (s.step < 0) GX else 0f), H + (if (s.step < 0) 0.80f else 0.10f), pz[i] + (if (s.step < 0) GZ else 0.30f), o)) {
             val sc = labelScale(px[i], pz[i]); labels[i * 3] = o[0]; labels[i * 3 + 1] = o[1]; labels[i * 3 + 2] = if (o[0] in -0.15f..1.15f && o[1] in -0.15f..1.15f) sc else 0f
         }
     }
