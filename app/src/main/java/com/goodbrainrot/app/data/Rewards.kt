@@ -86,6 +86,9 @@ object Rewards {
     fun openingPurse(vroum: Int?, garden: Int?, vroumStars: Int): Int = (vroum ?: garageGift(vroumStars)) + (garden ?: 0)
     fun garageGift(vroumStars: Int): Int = WELCOME + 20 * vroumStars
 
+    /** Un livre animé refermé : [pages] doubles pages écoutées jusqu'au bout. L'histoire du soir, elle, ne rapporte rien. */
+    fun story(pages: Int): Int = 8 * pages.coerceIn(0, 8)
+
     /** Quelque chose à acheter : [id] dans sa boutique, et son prix. */
     open class Item(val id: String, val price: Int)
 
