@@ -2,7 +2,7 @@
 
 **An offline Android play-and-learn app for toddlers and young kids — in 5 languages.**
 
-Instruments, picture quizzes, mini-games and drawing, wrapped in a colorful hub UI. Everything runs on the device: **no ads, no tracking, no account, no network** (the only permission is `VIBRATE`). Built in Kotlin + Jetpack Compose.
+Instruments, picture quizzes, mini-games and drawing, wrapped in a colorful hub UI. Everything runs on the device: **no ads, no tracking, no account, no network** (the only permissions are `VIBRATE`, and `CAMERA`, asked for only when opening the game "A dinosaur at home", which also works without it: no picture leaves the device). Built in Kotlin + Jetpack Compose.
 
 *(Yes, the name is a joke — this is the good kind of brain rot.)*
 
