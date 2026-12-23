@@ -1,5 +1,8 @@
 # Nouveautés — GoodBrainRot
 
+## 5.5 — 2026-12-23
+- **Crimson Sky en paysage : on peut de nouveau lancer la partie.** Le bouton de départ sortait de l'écran ; les vaisseaux sont maintenant à gauche, la démo et le bouton à droite.
+
 ## 5.4 — 2026-12-23
 - **Téléphone couché : l'accueil est réparé.** La bourse écrasait le prénom de l'enfant et étirait tout le bandeau.
 - **Questionnaires en paysage : des images bien plus grandes.** La question tient dans une colonne étroite à gauche, haut-parleur au-dessus du mot, et les réponses prennent toute la hauteur.

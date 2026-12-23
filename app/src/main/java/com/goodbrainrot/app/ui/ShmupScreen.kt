@@ -16,7 +16,9 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -5865,13 +5867,10 @@ private fun ShipSelect(startLevel: Int, onLevel: (Int) -> Unit, sprites: ShSprit
     var selected by remember { mutableStateOf(ShShip.values().first()) }
     Box(modifier = Modifier.fillMaxSize().background(Color(0xFF07060F))) {
         MenuBackdrop()
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(horizontal = 14.dp),
-            horizontalAlignment = Alignment.CenterHorizontally
-        ) {
-            Spacer(Modifier.height(30.dp))
+        val conf = LocalConfiguration.current
+        val wide = conf.screenWidthDp > conf.screenHeightDp
+        val head: @Composable ColumnScope.() -> Unit = {
+            Spacer(Modifier.height(if (wide) 14.dp else 30.dp))
             Text(stringResource(R.string.shmup_choose_ship), color = CRIM, fontFamily = PixelHud,
                 fontWeight = FontWeight.ExtraBold, fontSize = 20.sp, textAlign = TextAlign.Center, maxLines = 1,
                 // (décalé : le bouton retour occupe le coin gauche)
@@ -5913,10 +5912,14 @@ private fun ShipSelect(startLevel: Int, onLevel: (Int) -> Unit, sprites: ShSprit
                     Text("★", color = if (secOn) Color(0xFFFF6A8A) else Color(0x99FF6A8A), fontSize = 17.sp)
                 }
             }
-            // Vaisseaux : liste verticale compacte (affichage d'avant, tailles réduites -> tient sans scroll)
+        }
+        // Vaisseaux : liste verticale compacte (en portrait, elle tient sans défiler)
+        val ships: @Composable ColumnScope.() -> Unit = {
             ShShip.values().forEach { sh ->
                 ShipButton(sh, selected == sh) { SoundEngine.playUi(); selected = sh }
             }
+        }
+        val demoAndGo: @Composable ColumnScope.() -> Unit = {
             val s = selected
             Spacer(Modifier.height(10.dp))
             // Vraie démo du jeu avec le vaisseau choisi (vrais projectiles), remplit le bas de l'écran.
@@ -5945,6 +5948,16 @@ private fun ShipSelect(startLevel: Int, onLevel: (Int) -> Unit, sprites: ShSprit
             Spacer(Modifier.height(12.dp))
             ModeSmallButton(stringResource(R.string.shmup_select) + "  ▶", s.accent) { onPick(s) }
             Spacer(Modifier.height(16.dp))
+        }
+        // écran couché : les vaisseaux à gauche (ils défilent au besoin), la démo et le départ toujours visibles à droite
+        if (wide) Column(Modifier.fillMaxSize().padding(horizontal = 14.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+            head()
+            Row(Modifier.weight(1f).fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+                Column(Modifier.weight(1f).fillMaxHeight().verticalScroll(rememberScrollState()), horizontalAlignment = Alignment.CenterHorizontally, content = ships)
+                Column(Modifier.weight(1f).fillMaxHeight(), horizontalAlignment = Alignment.CenterHorizontally, content = demoAndGo)
+            }
+        } else Column(Modifier.fillMaxSize().padding(horizontal = 14.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+            head(); ships(); demoAndGo()
         }
         ShBackButton(onBack = onBack)
     }
