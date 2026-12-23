@@ -77,6 +77,7 @@ object Routes {
     const val SHMUP = "shmup"
     const val VROUM = "vroum"
     const val GARDEN = "garden"
+    const val ARENA = "arena"
     const val TROPHIES = "trophies"
     const val DRAWING = "drawing"
     /** L'album d'autocollants, ouvert à la page [page] (« » : la première qui n'est pas vide). */
@@ -236,6 +237,7 @@ fun AppNavHost() {
         // Jeux & créer
         composable(Routes.BUBBLES) { BubblesScreen(onBack = back) }
         composable(Routes.BOAT) { com.goodbrainrot.app.ui.boat.BoatScreen(onBack = back) }
+        composable(Routes.ARENA) { com.goodbrainrot.app.ui.arena.ArenaScreen(onBack = back, onOpenActivity = openActivity, onOpenReward = openReward) }
         composable(Routes.STARS) { StarsScreen(onBack = back) }
         composable(Routes.SHMUP) { com.goodbrainrot.app.ui.shmup.ShmupScreen(onBack = back) }
         composable(Routes.VROUM_GARAGE, arguments = listOf(navArgument("garage") { type = NavType.StringType; defaultValue = "" })) { e ->

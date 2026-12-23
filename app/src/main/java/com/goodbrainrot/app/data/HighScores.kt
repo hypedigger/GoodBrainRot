@@ -85,6 +85,7 @@ object HighScores {
         const val GARDEN_ZEN = "garden_zen"
         const val GARDEN_RUSH = "garden_rush"
         const val GARDEN_SLICE = "garden_slice"
-        val ALL = listOf(BUBBLES, STARS, SHMUP, SHMUP_HARD, SHMUP_TIMED, SHMUP_BOSSRUSH, VROUM, VROUM_ENDLESS, GARDEN_ZEN, GARDEN_RUSH, GARDEN_SLICE)
+        const val ARENA = "arena" // Les Copains Boing : bravos du public en un match
+        val ALL = listOf(BUBBLES, STARS, SHMUP, SHMUP_HARD, SHMUP_TIMED, SHMUP_BOSSRUSH, VROUM, VROUM_ENDLESS, GARDEN_ZEN, GARDEN_RUSH, GARDEN_SLICE, ARENA)
     }
 }
