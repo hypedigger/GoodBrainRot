@@ -260,7 +260,7 @@ internal fun BallEnd(r: BallResult, icons: Map<Int, ImageBitmap>, want: (Int) ->
         }
         if (land) {
             PaperTitle(title, Modifier.align(Alignment.TopStart).padding(start = 60.dp, top = 4.dp).width(maxWidth * 0.40f).height(unit * 0.95f))
-            card(Modifier.align(Alignment.CenterEnd).padding(end = 14.dp, top = 6.dp, bottom = 6.dp).width(minOf(maxWidth * 0.48f, 600.dp)))
+            card(Modifier.align(Alignment.CenterEnd).padding(end = 14.dp, top = 6.dp, bottom = 6.dp).width(minOf(maxWidth * 0.53f, 600.dp)))
         } else {
             PaperTitle(title, Modifier.align(Alignment.TopCenter).padding(start = 14.dp, end = 14.dp, top = 50.dp).fillMaxWidth().height(unit * 1.05f))
             card(Modifier.align(Alignment.BottomCenter).padding(horizontal = 14.dp, vertical = 14.dp).widthIn(max = 640.dp).fillMaxWidth())
