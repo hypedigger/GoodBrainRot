@@ -102,6 +102,25 @@ object FramePacer {
     internal fun hold() { holds.incrementAndGet(); ComposeClock.hurry(); GlDriver.hurry() }
     internal fun release() { holds.decrementAndGet(); lastTouch = SystemClock.uptimeMillis() }
 
+    // ------------------------------------------------------------------ temps de jeu (menu pause)
+    @Volatile private var heldAt = 0L        // 0 = le temps passe
+    @Volatile private var lost = 0L          // temps passé en pause depuis le lancement
+
+    /**
+     * Menu pause ([GamePause]) : le temps donné aux animations et aux jeux s'arrête, puis repart d'où il était. L'interface
+     * répond toujours (elle reçoit des images à l'heure figée) ; les vues 3D gardent leur dernière image.
+     */
+    @Synchronized
+    internal fun holdTime(on: Boolean) {
+        val n = System.nanoTime()
+        if (on) { if (heldAt == 0L) heldAt = n }
+        else if (heldAt != 0L) { lost += n - heldAt; heldAt = 0L; wake() }
+    }
+
+    /** Heure [t] (System.nanoTime) moins le temps passé en pause : pour tout ce qui se dessine avec sa propre horloge. */
+    @Synchronized
+    fun playTime(t: Long = System.nanoTime()): Long { val h = heldAt; return (if (h != 0L && t > h) h else t) - lost }
+
     // ------------------------------------------------------------------ quelle synchro verticale donne une image
     /** Nombre de synchros verticales par image. */
     private fun step(): Int = max(1, (1e9 / periodNs / (if (calm) 30.0 else 60.0) + 0.1).toInt())
@@ -112,7 +131,7 @@ object FramePacer {
      * Heure (System.nanoTime) de l'image en cours pour un rendu 3D : celle de la synchro verticale, donc des pas de temps
      * réguliers même quand le fil de rendu se réveille un peu tard. Sans synchro récente : l'heure tout court.
      */
-    fun glTime(): Long { val g = granted; val n = System.nanoTime(); return if (n - g in 0L..60_000_000L) g else n }
+    fun glTime(): Long { val g = granted; val n = System.nanoTime(); return playTime(if (n - g in 0L..60_000_000L) g else n) }
 
     /**
      * La synchro [t] donne-t-elle une image ? Décision commune à l'interface et à la 3D : elles avancent ensemble (les
@@ -145,6 +164,7 @@ object FramePacer {
         private var waiting = ArrayList<Awaiter<*>>()
         private var running = ArrayList<Awaiter<*>>()
         private var posted = false
+        private var last = 0L
         private val choreographer: Choreographer by lazy(LazyThreadSafetyMode.NONE) { Choreographer.getInstance() }   // (fil principal)
 
         override suspend fun <R> withFrameNanos(onFrame: (Long) -> R): R = suspendCancellableCoroutine { co ->
@@ -163,7 +183,9 @@ object FramePacer {
                 posted = false
                 val w = waiting; waiting = running; running = w
             }
-            for (i in running.indices) running[i].run(t)
+            // (au sortir d'une pause, la synchro peut dater d'un peu avant la reprise : jamais de retour en arrière)
+            last = max(last, playTime(t))
+            for (i in running.indices) running[i].run(last)
             running.clear()
         }
 
@@ -197,7 +219,7 @@ object FramePacer {
         override fun doFrame(t: Long) {
             posted = views.isNotEmpty()
             if (!posted) return
-            if (due(t)) for (v in views) v.requestRender()
+            if (due(t) && heldAt == 0L) for (v in views) v.requestRender()
             choreographer?.postFrameCallbackDelayed(this, nap())
         }
     }
