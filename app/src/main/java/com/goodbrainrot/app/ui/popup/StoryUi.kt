@@ -92,7 +92,9 @@ internal val StoryInk = Color(0xFF3B2A4A)
 
 /** Bande de papier où s'écrit la page ; le mot prononcé s'éclaire. La taille du texte s'ajuste à la place. */
 @Composable internal fun WordCard(lines: List<String>, line: Int, word: Int, modifier: Modifier = Modifier, maxSp: Float = 25f, night: Float = 0f, onClick: (() -> Unit)? = null) {
-    val paper = androidx.compose.ui.graphics.lerp(Color(0xFFFFFDF6), Color(0xFF2B2650), night); val ink = androidx.compose.ui.graphics.lerp(StoryInk, Color(0xFFD9CFF2), night); val gold = androidx.compose.ui.graphics.lerp(Color(0xFFFFD65C), Color(0xFF6B5AA8), night)
+    // le soir ([night] > 0) : papier nuit et encre claire dès le début, qui baissent ensemble (jamais de gris sur gris)
+    val eve = night > 0f; fun mix(a: Long, b: Long) = androidx.compose.ui.graphics.lerp(Color(a), Color(b), night)
+    val paper = if (eve) mix(0xFF3D3672, 0xFF1F1B3E) else Color(0xFFFFFDF6); val ink = if (eve) mix(0xFFFFF4DE, 0xFFC4B9E2) else StoryInk; val gold = if (eve) mix(0xFF7558BE, 0xFF4B4088) else Color(0xFFFFD65C)
     val text = lines.joinToString("\n"); val clocks = remember(text) { lines.map { WordClock(it) } }
     BoxWithConstraints(modifier.quizPaper(41, 22.dp, color = paper, lift = (6 * (1f - night)).dp).then(if (onClick != null) Modifier.clickableNoRipple(onClick) else Modifier).padding(horizontal = 16.dp, vertical = 6.dp), contentAlignment = Alignment.Center) {
         val m = rememberTextMeasurer(); val den = LocalDensity.current
