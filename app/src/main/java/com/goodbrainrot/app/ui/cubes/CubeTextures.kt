@@ -79,9 +79,9 @@ internal object CubeTextures {
                 p.c(0xFFFFFF); p.h = 0.6f - 0.16f * m * m * m - 0.10f * sm(0.055f, 0f, abs(m - 0.70f)); p.mul(1f - 0.07f * sm(0.05f, 0f, abs(m - 0.70f))); p.gloss = 0.86f; p.coat = 0.85f
             }
             GRASS -> {
-                val n = cloud(u, v, 4, 4, 11) * 0.5f + cloud(u, v, 9, 9, 12) * 0.3f + cloud(u, v, 21, 21, 13) * 0.2f; p.c(0x8FD850); p.mix(0x6FC43E, sm(0.3f, 0.7f, n)); p.h = n * 0.55f + 0.18f * cloud(u, v, 30, 30, 14); p.gloss = 0.42f; p.coat = 0.22f
+                val n = cloud(u, v, 4, 4, 11) * 0.5f + cloud(u, v, 9, 9, 12) * 0.3f + cloud(u, v, 21, 21, 13) * 0.2f; p.c(0x9CD468); p.mix(0x7FBE50, sm(0.3f, 0.7f, n)); p.h = n * 0.55f + 0.18f * cloud(u, v, 30, 30, 14); p.gloss = 0.42f; p.coat = 0.22f
             }
-            GRASS_SIDE -> { earth(p, u, v, false); val n = cloud(u, v, 9, 9, 12); if (drip(p, u, v, 0x8AD44C, 0x58AE36, 7)) { p.mul(0.96f + 0.08f * n); p.h += 0.05f * n } }
+            GRASS_SIDE -> { earth(p, u, v, false); val n = cloud(u, v, 9, 9, 12); if (drip(p, u, v, 0x98D062, 0x66A844, 7)) { p.mul(0.96f + 0.08f * n); p.h += 0.05f * n } }
             EARTH -> earth(p, u, v, false)
             ROCK -> { cells(u, v, 2, 71, p.t); val n = cloud(u, v, 5, 5, 72); val s = sm(0f, 0.26f, p.t[0]); p.c(0xC98C60); p.mix(0xAD7049, p.t[1] * 0.7f + 0.3f * n); p.mul(0.72f + 0.28f * s); p.h = 0.85f * s + 0.12f * n; p.gloss = 0.40f; p.coat = 0.25f }
             STONE -> { cells(u, v, 3, 41, p.t); val s = sm(0.03f, 0.24f, p.t[0]); val n = cloud(u, v, 8, 8, 42); val id = p.t[1]; p.c(if (id < 0.34f) 0xC9CEDA else if (id < 0.67f) 0xB4BCCD else 0xD8D6D2); p.mul(0.95f + 0.1f * n); p.mix(0x7E8599, 1f - sm(0.0f, 0.10f, p.t[0])); p.h = s * 0.9f + 0.06f * n; p.gloss = 0.60f; p.coat = 0.42f }

@@ -97,7 +97,7 @@ internal class CubeRenderer(private val stage: CubeStage, private val avatar: St
     private val slot = IntArray(MAXI); private var nVis = 0; private val cnt = IntArray(CubeModels.COUNT * 3); private val start = IntArray(CubeModels.COUNT * 3); private val fillAt = IntArray(CubeModels.COUNT * 3)
     private val spots = FloatArray(400 * INST); private var nDark = 0; private val fxArr = FloatArray((BallFx.N + 60) * INST); private var nFx = 0; private val marks = FloatArray(400 * INST); private var nMark = 0
     private val sh = FloatArray(16); private val vpI = FloatArray(16); private val prI = FloatArray(16); private val viI = FloatArray(16); private val tq = FloatArray(4); private var shBias = 0.01f; private val still = CubeFaces()
-    private var lastNs = 0L; private var frameNo = 0; private var slow = 0; private var quick = 0; private var ups = 0
+    private var lastNs = 0L; private var frameNo = 0; private var slow = 0; private var quick = 0; private var ups = 0; private var sampled = 0
     @Volatile var workMs = 0f; private set
     val level get() = tier
 
@@ -210,7 +210,7 @@ internal class CubeRenderer(private val stage: CubeStage, private val avatar: St
     }
     private fun blank() { GLES30.glBindFramebuffer(GLES30.GL_FRAMEBUFFER, 0); GLES30.glViewport(0, 0, viewW, viewH); GLES30.glColorMask(true, true, true, true); GLES30.glClearColor(0.62f, 0.84f, 0.97f, 1f); GLES30.glClear(GLES30.GL_COLOR_BUFFER_BIT) }
     private fun adapt(ms: Float) {
-        workMs = if (workMs == 0f) ms else workMs * 0.8f + ms * 0.2f
+        workMs = if (workMs == 0f) ms else workMs * 0.8f + ms * 0.2f; if (++sampled % 10 == 0) Log.d(TAG, "level $tier, ${fbW}x$fbH, ${workMs} ms")
         if (ms > 13.5f) { slow++; quick = 0 } else if (ms < 6.5f) { quick++; slow = 0 } else { slow = max(0, slow - 1); quick = 0 }
         val to = if (slow >= 5 && tier > 0) tier - 1 else if (quick >= 10 && tier < 3 && ups < 2) { ups++; tier + 1 } else return
         slow = 0; quick = 0; val was = tier; tier = to; goodTier = to; Log.i(TAG, "quality $was -> $to (${ms} ms)"); if ((was >= 1) != (to >= 1)) soften(to >= 1); targets()
@@ -229,7 +229,7 @@ internal class CubeRenderer(private val stage: CubeStage, private val avatar: St
     private fun mixTo(o: FloatArray, a: Int, ka: Float, b: Int, kb: Float, t: Float) { for (i in 0..2) { val p = ((a shr (16 - 8 * i)) and 255) / 255f; val q = ((b shr (16 - 8 * i)) and 255) / 255f; o[i] = p * p * ka * (1f - t) + q * q * kb * t } }
     private fun mood(t: Float) {
         nightK = t; val a = 0.62f + 0.35f * t; val e = 0.82f - 0.10f * t; sun[0] = -sin(a) * cos(e); sun[1] = sin(e); sun[2] = cos(a) * cos(e)
-        mixTo(cSun, 0xFFF0D2, 2.45f, 0x8FA8FF, 0.62f, t); mixTo(cSky, 0xBFE0FF, 0.86f, 0x6070D8, 0.62f, t); mixTo(cGnd, 0xE8C9A0, 0.52f, 0x4A3E78, 0.45f, t); mixTo(cZen, 0x3E9DF2, 1f, 0x161B4E, 1f, t); mixTo(cHor, 0xC9EAFB, 1f, 0x4B4A96, 1f, t); mixTo(cLamp, 0xFFC873, 0.55f, 0xFFB454, 3.6f, t); mixTo(cGlow, 0xFFF0C8, 1f, 0xBFCBFF, 0.7f, t); expo = 1.02f
+        mixTo(cSun, 0xFFF0D2, 2.45f, 0x9FB4FF, 0.95f, t); mixTo(cSky, 0xBFE0FF, 0.86f, 0x7484E8, 0.98f, t); mixTo(cGnd, 0xE8C9A0, 0.52f, 0x5A4E90, 0.70f, t); mixTo(cZen, 0x3E9DF2, 1f, 0x161B4E, 1f, t); mixTo(cHor, 0xA9DCF8, 1f, 0x4B4A96, 1f, t); mixTo(cLamp, 0xFFC873, 0.55f, 0xFFBE72, 2.5f, t); mixTo(cGlow, 0xFFF0C8, 1f, 0xBFCBFF, 0.7f, t); expo = 1.02f
     }
     private fun lights(p: Prog, vp: FloatArray, eye: FloatArray, sight: Float, air: Int) {
         p.use(); p.f3("uSun", sun); p.f3("uSunC", cSun); p.f3("uSky", cSky); p.f3("uGnd", cGnd); p.f3("uZen", cZen); p.f3("uHor", cHor); p.f3("uEye", eye); p.f4("uFog", cHor[0], cHor[1], cHor[2], 150f); p.f4("uFocus", sight + 9f, sight + 62f, 0.62f, sight * 0.22f)
@@ -378,7 +378,7 @@ internal class CubeRenderer(private val stage: CubeStage, private val avatar: St
             nFx = stage.fx.fill(fxArr, nFx, BallFx.N + 55)
         }
         // le lointain : nuages qui passent, petites îles
-        val cloud = CubeModels.of(CubeModels.CLOUD); val col = if (nightK > 0.5f) 0x8C90D0 else 0xFFFFFF
+        val cloud = CubeModels.of(CubeModels.CLOUD); val col = if (nightK > 0.5f) 0x5C60A8 else 0xFFFFFF
         for (i in 0..8) { val a = i * 0.698f + clock * 0.006f * (1f + 0.3f * (i % 3)); val r = 34f + 11f * (i % 3); val y = floatArrayOf(-9f, 13f, -14f, 5f, -7f, 17f, -11f, 9f, -5f)[i]; put(cloud, cos(a) * r, y + 0.5f * sin(clock * 0.3f + i), sin(a) * r, 2.1f + 0.7f * (i % 3), yaw(-a + PI_F / 2f), col, 0f, 0f) }
         val isle = CubeModels.of(CubeModels.ISLET); for (i in 0..3) { val a = i * 1.571f + 0.95f; val r = 38f + 7f * (i % 2); put(isle, cos(a) * r, -3f + 5f * (i % 3) + 0.4f * sin(clock * 0.5f + i * 2f), sin(a) * r, 1.6f + 0.5f * (i % 2), yaw(i * 1.3f), 0xFFFFFF, 0f, 0f) }
         var a = 0; for (k in cnt.indices) { start[k] = a; fillAt[k] = a; a += cnt[k] }

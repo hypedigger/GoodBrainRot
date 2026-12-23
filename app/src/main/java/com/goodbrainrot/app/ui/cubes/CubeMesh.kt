@@ -113,7 +113,7 @@ internal object CubeRoof {
     fun build(w: CubeWorld, skip: Set<Int>): BallMesh? {
         val cells = ArrayList<Int>(); for (i in 0 until CubeWorld.CELLS) if (w.c[i].toInt() == Cube.ROOF.code && i !in skip && !w.roofFull(CubeWorld.x(i), CubeWorld.y(i), CubeWorld.z(i))) cells.add(i)
         if (cells.isEmpty()) return null
-        val n = if (cells.size < 90) 14 else if (cells.size < 220) 9 else if (cells.size < 700) 5 else 3
+        val n = if (cells.size < 60) 18 else if (cells.size < 220) 9 else if (cells.size < 700) 5 else 3
         val c = Clay(1f); for (i in cells) { if (c.nv > 62000) break; one(c, w, CubeWorld.x(i), CubeWorld.y(i), CubeWorld.z(i), n) }
         return c.bake()
     }
@@ -122,20 +122,20 @@ internal object CubeRoof {
         val lx = !w.roofOn(x - 1, y, z); val hx = !w.roofOn(x + 1, y, z); val lz = !w.roofOn(x, y, z - 1); val hz = !w.roofOn(x, y, z + 1); val spire = lx && hx && lz && hz
         fun raw(a: Float, b: Float) = w.roofHeight(x, y, z, a.coerceIn(0f, 1f), b.coerceIn(0f, 1f)) + min(0f, min(a, min(b, min(1f - a, 1f - b))))
         // tuiles rondes en rangs, chaque rang posé sur le précédent
-        fun rowAt(h: Float) = floor(h * 3.2f + 0.6f)
+        fun rowAt(h: Float) = floor(h * 2.5f + 0.6f)
         fun high(a: Float, b: Float): Float {
             val h = raw(a, b); if (h > 0.985f && !spire) return h
             val ex = min(if (lx) a else 9f, if (hx) 1f - a else 9f); val ez = min(if (lz) b else 9f, if (hz) 1f - b else 9f); val along = if (ex < ez) z + b else x + a
-            val lobe = cos(along * 3f * 6.2832f); val t0 = h * 3.2f + 0.6f + 0.10f * lobe; val t = t0 - floor(t0); val rise = min(1f, t / 0.22f)
-            return h + 0.075f * rise * (1f - 0.8f * t) + 0.012f * lobe
+            val lobe = cos(along * 2f * 6.2832f); val t0 = h * 2.5f + 0.6f + 0.13f * lobe; val t = t0 - floor(t0); val r0 = min(1f, t / 0.34f); val rise = r0 * r0 * (3f - 2f * r0)
+            return h + 0.085f * rise * (1f - 0.75f * t) + 0.022f * lobe
         }
         val base = c.nv; val ox = CubeWorld.OX + x; val oy = CubeWorld.OY + y; val oz = CubeWorld.OX + z; val o = 0.11f
         fun edge(i: Int, low: Boolean, up: Boolean) = if (i == 0 && low) -o else if (i == n && up) 1f + o else i.toFloat() / n
         for (j in 0..n) for (i in 0..n) {
             val a = edge(i, lx, hx); val b = edge(j, lz, hz); val h = high(a, b); val e = 0.035f
             val dx = (high(a + e, b) - high(a - e, b)) / (2f * e); val dz = (high(a, b + e) - high(a, b - e)) / (2f * e)
-            val r = raw(a, b); val ex = min(if (lx) a else 9f, if (hx) 1f - a else 9f); val ez = min(if (lz) b else 9f, if (hz) 1f - b else 9f); val row = rowAt(r).toInt(); val col = floor((if (ex < ez) z + b else x + a) * 3f + 0.5f * (row and 1)).toInt()
-            val t = (r * 3.2f + 0.6f) - rowAt(r); c.c(tile(col, row, if (ex < ez) 3 else 5), 0.80f + 0.20f * min(1f, t / 0.3f)); c.mat(0.82f, 0.70f); c.ao = 1f
+            val r = raw(a, b); val ex = min(if (lx) a else 9f, if (hx) 1f - a else 9f); val ez = min(if (lz) b else 9f, if (hz) 1f - b else 9f); val row = rowAt(r).toInt(); val col = floor((if (ex < ez) z + b else x + a) * 2f + 0.5f).toInt()
+            val t = (r * 2.5f + 0.6f) - rowAt(r); c.c(tile(col, row, if (ex < ez) 3 else 5), 0.80f + 0.20f * min(1f, t / 0.35f)); c.mat(0.62f, 0.50f); c.ao = 1f
             c.vtx(ox + a, oy + h, oz + b, -dx.coerceIn(-2.2f, 2.2f), 1f, -dz.coerceIn(-2.2f, 2.2f))
         }
         for (j in 0 until n) for (i in 0 until n) { val p = base + j * (n + 1) + i; c.tri(p, p + 1, p + n + 2); c.tri(p, p + n + 2, p + n + 1) }
@@ -174,17 +174,19 @@ internal class CubeWaterMesh {
         /** Hauteur et écume au coin (cx, cz) d'une nappe de la couche y. */
         val hf = FloatArray(2)
         fun corner(cx: Int, y: Int, cz: Int) {
-            var s = 0f; var k = 0; var foam = 0f; var tall = false
+            var s = 0f; var k = 0; var foam = 0f; var tall = false; var pour = false; var edge = false
             for (a in -1..0) for (b in -1..0) { val x = cx + a; val z = cz + b
-                if (wet(x, y, z)) { val i = CubeWorld.ix(x, y, z); if (wet(x, y + 1, z)) { tall = true; foam = 1f; s += 0.86f; k++ } else if (q.fall[i]) { s += 0.62f; k++ } else { val out = !w.at(x, y - 1, z).solid && !wet(x, y - 1, z); s += if (out) 0.7f else q.depth[i]; k++ } }
-                else if (!w.at(x, y, z).solid) { s += 0.03f; k++ } }
+                if (wet(x, y, z)) { if (!q.fall[CubeWorld.ix(x, y, z)] && !wet(x, y + 1, z) && wet(x, y - 1, z)) pour = true; val i = CubeWorld.ix(x, y, z); if (wet(x, y + 1, z)) { tall = true; foam = 1f; s += 0.86f; k++ } else if (q.fall[i]) { s += 0.62f; k++ } else { val out = !w.at(x, y - 1, z).solid && !wet(x, y - 1, z); s += if (out) 0.7f else q.depth[i]; k++ } }
+                else if (!w.at(x, y, z).solid) { s += 0.03f; k++; edge = true } }
             hf[0] = if (k == 0) 0.8f else s / k; hf[1] = foam; if (tall) hf[0] = max(hf[0], 0.55f)
+            if (pour && edge) hf[0] = 0f                        // (elle passe le bord : la nappe rejoint le haut de la cascade)
         }
         val ch = FloatArray(4); val cf = FloatArray(4)
         for (i in 0 until CubeWorld.CELLS) {
             if (q.depth[i] <= 0f || nv > 60000) continue
             val x = CubeWorld.x(i); val y = CubeWorld.y(i); val z = CubeWorld.z(i); val ox = (CubeWorld.OX + x).toFloat(); val oy = (CubeWorld.OY + y).toFloat(); val oz = (CubeWorld.OX + z).toFloat(); val st = born[i]; val above = wet(x, y + 1, z)
-            if (!above) {
+            // (au pied d'une cascade, la nappe continue sous elle)
+            if (!above || w.at(x, y - 1, z).solid) {
                 for (k in 0..3) { corner(x + (k and 1), y, z + (k shr 1)); ch[k] = hf[0]; cf[k] = hf[1] }
                 val g = 4; val base = nv
                 fun hgt(a: Float, b: Float): Float { val sa = a * a * (3f - 2f * a); val sb = b * b * (3f - 2f * b); return (ch[0] * (1f - sa) + ch[1] * sa) * (1f - sb) + (ch[2] * (1f - sa) + ch[3] * sa) * sb }
@@ -215,7 +217,7 @@ internal class CubeWaterMesh {
         val u = CubeFaces.U[f]; val nx = CubeWorld.DX[f].toFloat(); val nz = CubeWorld.DZ[f].toFloat(); val base = nv; val cols = 5; val rows = 2
         for (j in 0..rows) for (i in 0..cols) {
             val t = i.toFloat() / cols; val s0 = if (left) -0.5f else -0.42f; val s1 = if (right) 0.5f else 0.42f; val s = s0 + (s1 - s0) * t; val bl = if (left) 0f else max(0f, 1f - t * 2.6f); val br = if (right) 0f else max(0f, 1f - (1f - t) * 2.6f); val bend = bl * bl + br * br
-            val out = 0.44f - 0.20f * bend; val turn = (br - bl) * 0.95f; val h = lo + (hi - lo) * j / rows
+            val out = 0.475f - 0.20f * bend; val turn = (br - bl) * 0.95f; val h = lo + (hi - lo) * j / rows
             vtx(ox + 0.5f + nx * out + u[0] * s, oy + h, oz + 0.5f + nz * out + u[2] * s, nx + u[0] * turn, 0.12f, nz + u[2] * turn, 1f, st, if (foam > 0f && j == 0) 1f else 0f)
         }
         for (j in 0 until rows) for (i in 0 until cols) { val p = base + j * (cols + 1) + i; tri(p, p + 1, p + cols + 2); tri(p, p + cols + 2, p + cols + 1) }
