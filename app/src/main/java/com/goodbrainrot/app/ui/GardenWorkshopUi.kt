@@ -239,7 +239,8 @@ internal fun WorkshopScreen(onBack: () -> Unit, show: Int = -1) {
         com.goodbrainrot.app.audio.GardenSfx.preview(t.id)
     }
 
-    Box(Modifier.fillMaxSize().shedBackdrop(fx).onGloballyPositioned { fx.origin = it.positionInRoot() }) {
+    Box(Modifier.bleed().fillMaxSize().shedBackdrop(fx))
+    Box(Modifier.fillMaxSize().onGloballyPositioned { fx.origin = it.positionInRoot() }) {
         BoxWithConstraints(Modifier.fillMaxSize()) {
             val land = maxWidth > maxHeight
             val ph = (maxHeight * 0.30f).coerceIn(206.dp, 262.dp)
@@ -629,7 +630,7 @@ private fun ActionButton(t: GTool, st: Int, coins: Int, fx: WsFx, onBuy: (GTool)
             else -> {
                 Box(Modifier.size(20.dp).drawBehind { padlock(size.width / 2f, size.height / 2f, size.width) })
                 Spacer(Modifier.width(7.dp))
-                FitText(stringResource(R.string.gz_ws_first, prev?.let { stringResource(it.nameRes) } ?: ""), 14.sp, Color.White, FontWeight.Bold, Modifier.weight(1f, fill = false), outline = Color(0x66000000))
+                WrapFitText(stringResource(R.string.gz_ws_first, prev?.let { stringResource(it.nameRes) } ?: ""), 14.sp, Color.White, FontWeight.Bold, 2, Modifier.weight(1f, fill = false))
             }
         }
     }

@@ -21,6 +21,8 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import android.content.res.Configuration
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -141,12 +143,11 @@ fun MpcScreen(kit: String, onBack: () -> Unit) {
 
     StopInstrumentSoundsOnLeave()
 
-    Column(
-        modifier = Modifier.fillMaxSize().background(
-            Brush.verticalGradient(listOf(Color(0xFF17152B), Color(0xFF0C0B17)))
-        )
-    ) {
-        Box(modifier = Modifier.fillMaxWidth()) {
+    DarkEdges()
+    // couché, le bouton retour passe à gauche des pads : ils prennent toute la hauteur
+    val lying = LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE
+    val head: @Composable (Modifier) -> Unit = { m ->
+        Box(modifier = m) {
             BackButton(onBack = { SoundEngine.stopAll(); onBack() })
             if (loading) {
                 // court état de chargement du kit (pads estompés et inactifs en attendant)
@@ -156,6 +157,8 @@ fun MpcScreen(kit: String, onBack: () -> Unit) {
                 )
             }
         }
+    }
+    val board: @Composable () -> Unit = {
         // Un pad sous chaque doigt : nombre de doigts posés sur chaque pad (allume le pad)
         val held = remember(kit) { mutableStateListOf<Int>().apply { repeat(pads.size) { add(0) } } }
         // nombre de coups par pad : relance l'animation de frappe du pad
@@ -259,6 +262,11 @@ fun MpcScreen(kit: String, onBack: () -> Unit) {
             PadFxLayer(fx, gapPx, insetPx)
         }
         }
+    }
+    Box(Modifier.fillMaxSize()) {
+        Box(Modifier.bleed().fillMaxSize().background(Brush.verticalGradient(listOf(Color(0xFF17152B), Color(0xFF0C0B17)))))
+        if (lying) Row(Modifier.fillMaxSize()) { head(Modifier); Box(Modifier.weight(1f)) { board() } }
+        else Column(Modifier.fillMaxSize()) { head(Modifier.fillMaxWidth()); Box(Modifier.weight(1f)) { board() } }
     }
 }
 

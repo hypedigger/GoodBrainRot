@@ -82,7 +82,7 @@ fun AnimalSoundsScreen(onBack: () -> Unit) {
         }
     }
 
-    Column(modifier = Modifier.fillMaxSize()) {
+    PaperScenery(MenuTheme.LISTEN) { Column(modifier = Modifier.fillMaxSize()) {
         Box(modifier = Modifier.fillMaxWidth()) {
             BackButton(onBack = onBack)
             // dire ou non le nom après le son : réglable ici, sans passer par les options
@@ -116,6 +116,6 @@ fun AnimalSoundsScreen(onBack: () -> Unit) {
                 AnimalVisual(animal = animal, modifier = m, emojiSize = 44)
             }
         }
-    }
+    } }
 }
 

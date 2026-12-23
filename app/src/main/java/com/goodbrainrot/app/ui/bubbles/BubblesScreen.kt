@@ -1,5 +1,8 @@
 package com.goodbrainrot.app.ui.bubbles
 
+import com.goodbrainrot.app.ui.DarkEdges
+import com.goodbrainrot.app.ui.unbleed
+import com.goodbrainrot.app.ui.bleed
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.Spring
@@ -244,11 +247,13 @@ fun BubblesGame(onBack: () -> Unit) {
     }
     androidx.activity.compose.BackHandler(enabled = controller.phase != ArcadePhase.LEVEL_SELECT) { toLevels() }
 
-    Box(modifier = Modifier.fillMaxSize().background(Color(0xFF0E2A55)).onGloballyPositioned { rootCoords = it }) {
+    DarkEdges()
+    // l'eau et les bulles vont jusqu'aux bords du téléphone ; les boutons restent à l'écart des barres
+    Box(modifier = Modifier.bleed().fillMaxSize().background(Color(0xFF0E2A55)).onGloballyPositioned { rootCoords = it }) {
         AndroidView(factory = { glView.also { it.onResume() } }, modifier = Modifier.fillMaxSize())
         if (glFailed) FallbackLayer(world)
         when (controller.phase) {
-            ArcadePhase.LEVEL_SELECT -> BubblesLevelSelect(
+            ArcadePhase.LEVEL_SELECT -> Box(Modifier.fillMaxSize().unbleed()) { BubblesLevelSelect(
                 controller = controller, glFailed = glFailed,
                 onCard = { i, coords ->
                     val root = rootCoords
@@ -262,7 +267,7 @@ fun BubblesGame(onBack: () -> Unit) {
                     synchronized(world) { world.startGame(lvl.ordinal, controller.speedFactor()) }
                 },
                 onBack = onBack
-            )
+            ) }
             ArcadePhase.PLAYING -> {
                 val onTap by rememberUpdatedState<(Offset) -> Unit>({ pos ->
                     // (les points du jackpot voyagent en perles seulement s'il reste le temps de les voir arriver)
@@ -311,6 +316,7 @@ fun BubblesGame(onBack: () -> Unit) {
                 })
                 ArcadeTimer(controller)
                 JackpotTally(jackpot)
+                Box(Modifier.fillMaxSize().unbleed()) {
                 BubblesHud(controller, jackpot.finaleToken) { coords ->
                     val root = rootCoords
                     if (root != null && root.isAttached && coords.isAttached) {
@@ -320,9 +326,10 @@ fun BubblesGame(onBack: () -> Unit) {
                     }
                 }
                 BubbleBackButton(onBack = toLevels, modifier = Modifier.align(Alignment.TopStart))
+                }
             }
             ArcadePhase.NAME_ENTRY -> {}
-            ArcadePhase.GAME_OVER -> BubblesGameOver(
+            ArcadePhase.GAME_OVER -> Box(Modifier.fillMaxSize().unbleed()) { BubblesGameOver(
                 controller = controller, world = world,
                 // Rejouer relance le même niveau ; Retour ramène au choix des bulles
                 onReplay = {
@@ -331,7 +338,7 @@ fun BubblesGame(onBack: () -> Unit) {
                     synchronized(world) { world.startGame(lvl.ordinal, controller.speedFactor()) }
                 },
                 onBack = toLevels
-            )
+            ) }
         }
     }
 }
@@ -508,10 +515,13 @@ private fun LevelCard(
                     modifier = Modifier.padding(start = 5.dp))
             }
         }
+        // (petite carte : le nom rétrécit au lieu de déborder)
+        var k by remember(label) { mutableStateOf(1f) }
         Text(
             text = label, color = Color.White, fontFamily = BubbleFont, fontWeight = FontWeight.Bold,
-            fontSize = 20.sp, lineHeight = 24.sp, style = TextStyle(shadow = SoftShadow),
-            modifier = Modifier.align(Alignment.BottomStart).padding(start = 18.dp, end = 18.dp, bottom = 14.dp)
+            fontSize = 20.sp * k, lineHeight = 24.sp * k, style = TextStyle(shadow = SoftShadow),
+            onTextLayout = { if ((it.hasVisualOverflow || it.lineCount > 3) && k > 0.6f) k *= 0.92f },
+            modifier = Modifier.align(Alignment.BottomStart).padding(start = 14.dp, end = 14.dp, top = 12.dp, bottom = 12.dp)
         )
     }
 }

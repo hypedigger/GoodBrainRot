@@ -199,9 +199,9 @@ internal fun GardenResult(g: GardenGame?, mode: GMode, score: Int, earned: Int, 
     val stat = if (g != null && mode == GMode.ZEN) stringResource(R.string.gz_bushes) + " ${g.bushesDone}  ·  " + stringResource(R.string.gz_precision) + " ${g.avgPrecision} %" else null
     val fontScale = LocalDensity.current.fontScale
 
-    Box(Modifier.fillMaxSize().clipToBounds()) {
+    Box(Modifier.fillMaxSize()) {
         // voile sur le jardin + ce qui tombe du ciel (pétales, feuilles) ; record : rayons et pluie d'or
-        Canvas(Modifier.fillMaxSize()) {
+        Canvas(Modifier.bleed().fillMaxSize().clipToBounds()) {
             val t = clock.floatValue
             if (st.veil == null || st.veilH != size.height) { st.veilH = size.height; st.veil = Brush.verticalGradient(0f to look.veilTop, 0.20f to look.veilTop, 0.46f to look.veilBottom, 1f to look.veilBottom, startY = 0f, endY = size.height) }
             drawRect(st.veil!!, alpha = (t / 0.45f).coerceIn(0f, 1f))

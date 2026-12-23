@@ -257,6 +257,10 @@ object Settings {
         supportPromptDue.value = shouldShowSupportPrompt(count, sp.getBoolean("support_optout", false))
     }
 
+    /** L'avis de santé (écrans et jeunes enfants) : au premier lancement, puis une fois par mois. Il reste lisible dans l'espace parents. */
+    fun healthNoticeDue(): Boolean = System.currentTimeMillis() - sp.getLong("health_notice_at", 0L) !in 0L..30L * 24 * 3600 * 1000
+    fun healthNoticeSeen() = sp.edit().putLong("health_notice_at", System.currentTimeMillis()).apply()
+
     /** Ferme le rappel de soutien ; [optOut] = case « Ne plus me le demander » cochée. */
     fun dismissSupportPrompt(optOut: Boolean) {
         supportPromptDue.value = false

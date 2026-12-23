@@ -1,5 +1,7 @@
 package com.goodbrainrot.app.ui
 
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
@@ -150,7 +152,7 @@ internal fun StickerAlbumScreen(page: String, onOpenActivity: (String) -> Unit, 
                     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                         AlbumSheet(
                             p, i,
-                            Modifier.widthIn(max = 860.dp).fillMaxSize().padding(start = 12.dp, end = 12.dp, top = 4.dp, bottom = 10.dp)
+                            Modifier.widthIn(max = if (low) 1000.dp else 860.dp).fillMaxSize().padding(start = 12.dp, end = 12.dp, top = 4.dp, bottom = 10.dp)
                                 .graphicsLayer {
                                     // la page tourne autour de sa reliure
                                     val off = ((pager.currentPage - i) + pager.currentPageOffsetFraction).coerceIn(0f, 1f)
@@ -205,28 +207,19 @@ private fun AlbumSheet(p: AlbumPage, index: Int, modifier: Modifier, onPlay: () 
         val low = maxHeight < 330.dp
         val narrow = maxWidth / LocalDensity.current.fontScale < 340.dp
         val edge = if (low) 7.dp else 12.dp
-        Column(
-            Modifier.fillMaxSize().padding(start = 12.dp).quizPaper(40 + index, 26.dp, color = lerp(p.tint, QuizPaper, 0.5f), lift = 7.dp)
-                .padding(start = 26.dp, end = 14.dp, top = edge, bottom = edge),
-            horizontalAlignment = Alignment.CenterHorizontally
-        ) {
-            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(9.dp)) {
-                if (!low) PageIcon(p, Modifier.size(44.dp))
-                Column(Modifier.weight(1f)) {
-                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        QuizText(stringResource(p.titleRes), maxSp = if (low) 18f else 23f, modifier = Modifier.weight(1f, fill = false))
-                        QuizText("${p.owned} / ${p.stickers.size}", maxSp = if (low) 14f else 16f, weight = FontWeight.Bold, color = CoinInk)
-                    }
-                    if (!done) QuizText(
-                        stringResource(p.howRes), maxSp = 13f, minSp = 7f, maxLines = if (low) 1 else 2, weight = FontWeight.Medium,
-                        color = QuizInk.copy(alpha = 0.75f), align = TextAlign.Start
-                    )
-                }
-                if (done) Canvas(Modifier.size(34.dp)) { quizStar(center, size.width * 0.44f, true) } else PlayPill(named = !narrow, onPlay)
-            }
-            BoxWithConstraints(Modifier.weight(1f).fillMaxWidth().padding(top = 8.dp), contentAlignment = Alignment.Center) {
-                val gap = if (p.stickers.size > 20) 6.dp else 10.dp
-                val fit = remember(p.stickers.size, maxWidth, maxHeight) { fitGrid(p.stickers.size, maxWidth.value, maxHeight.value, gap.value, 1f, 176f, 2) }
+        val howTo: @Composable () -> Unit = {
+            if (!done) QuizText(
+                stringResource(p.howRes), maxSp = 13f, minSp = 7f, maxLines = if (low) 3 else 2, weight = FontWeight.Medium,
+                color = QuizInk.copy(alpha = 0.75f), align = TextAlign.Start
+            )
+        }
+        val go: @Composable () -> Unit = {
+            if (done) Canvas(Modifier.size(34.dp)) { quizStar(center, size.width * 0.44f, true) } else PlayPill(named = !narrow, onPlay)
+        }
+        val slots: @Composable (Modifier) -> Unit = { m ->
+            BoxWithConstraints(m, contentAlignment = Alignment.Center) {
+                val gap = if (p.stickers.size > 20 || low) 6.dp else 10.dp
+                val fit = remember(p.stickers.size, maxWidth, maxHeight) { fitGrid(p.stickers.size, maxWidth.value, maxHeight.value, gap.value, 1f, 200f, 2) }
                 Column(verticalArrangement = Arrangement.spacedBy(gap), horizontalAlignment = Alignment.CenterHorizontally) {
                     p.stickers.chunked(fit.cols).forEachIndexed { r, row ->
                         Row(horizontalArrangement = Arrangement.spacedBy(gap)) {
@@ -235,6 +228,32 @@ private fun AlbumSheet(p: AlbumPage, index: Int, modifier: Modifier, onPlay: () 
                     }
                 }
             }
+        }
+        val sheet = Modifier.fillMaxSize().padding(start = 12.dp).quizPaper(40 + index, 26.dp, color = lerp(p.tint, QuizPaper, 0.5f), lift = 7.dp)
+            .padding(start = 26.dp, end = 14.dp, top = edge, bottom = edge)
+        // téléphone couché : le titre et « Jouer » à gauche, les autocollants sur toute la hauteur de la page
+        if (low) Row(sheet, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            Column(Modifier.width(128.dp), verticalArrangement = Arrangement.spacedBy(6.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                PageIcon(p, Modifier.size(48.dp))
+                QuizText(stringResource(p.titleRes), maxSp = 18f, maxLines = 2)
+                QuizText("${p.owned} / ${p.stickers.size}", maxSp = 15f, weight = FontWeight.Bold, color = CoinInk)
+                howTo()
+                go()
+            }
+            slots(Modifier.weight(1f).fillMaxHeight())
+        } else Column(sheet, horizontalAlignment = Alignment.CenterHorizontally) {
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(9.dp)) {
+                PageIcon(p, Modifier.size(44.dp))
+                Column(Modifier.weight(1f)) {
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        QuizText(stringResource(p.titleRes), maxSp = 23f, modifier = Modifier.weight(1f, fill = false))
+                        QuizText("${p.owned} / ${p.stickers.size}", maxSp = 16f, weight = FontWeight.Bold, color = CoinInk)
+                    }
+                    howTo()
+                }
+                go()
+            }
+            slots(Modifier.weight(1f).fillMaxWidth().padding(top = 8.dp))
         }
         // la reliure : des anneaux de métal qui entrent dans la feuille
         Canvas(Modifier.fillMaxSize()) {

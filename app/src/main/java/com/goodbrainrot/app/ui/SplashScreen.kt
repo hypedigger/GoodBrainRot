@@ -85,12 +85,10 @@ fun SplashScreen(onDone: () -> Unit) {
         InfiniteRepeatableSpec(tween(1500, easing = LinearEasing), RepeatMode.Reverse), label = "wiggle"
     )
 
+    Box(Modifier.bleed().fillMaxSize().background(Brush.verticalGradient(listOf(Color(0xFFFFF6FC), Color(0xFFEFF4FF), Color(0xFFF6EEFF)))))
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(
-                Brush.verticalGradient(listOf(Color(0xFFFFF6FC), Color(0xFFEFF4FF), Color(0xFFF6EEFF)))
-            )
             // un tap n'importe où passe l'animation d'ouverture
             .clickableNoRipple { finish() },
         contentAlignment = Alignment.Center

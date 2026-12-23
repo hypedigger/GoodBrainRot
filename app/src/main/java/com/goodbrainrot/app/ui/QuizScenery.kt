@@ -123,7 +123,7 @@ internal fun PaperScenery(theme: MenuTheme, content: @Composable BoxScope.() -> 
 
 @Composable
 private fun PaperScenery(portrait: Int, landscape: Int, content: @Composable BoxScope.() -> Unit) {
-    BoxWithConstraints(Modifier.fillMaxSize().clipToBounds()) {
+    BoxWithConstraints(Modifier.bleed().fillMaxSize().clipToBounds()) {
         Image(
             painter = painterResource(if (maxWidth > maxHeight) landscape else portrait),
             contentDescription = null,
@@ -132,7 +132,7 @@ private fun PaperScenery(portrait: Int, landscape: Int, content: @Composable Box
             modifier = Modifier.fillMaxSize()
         )
         Box(Modifier.fillMaxSize().background(Brush.verticalGradient(0f to Color(0x4DFFFFFF), 0.7f to Color(0x33FFFFFF), 1f to Color(0x0DFFFFFF))))
-        content()
+        Box(Modifier.fillMaxSize().unbleed(), content = content)
     }
 }
 

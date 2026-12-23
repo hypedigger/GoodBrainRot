@@ -1,5 +1,7 @@
 package com.goodbrainrot.app.ui
 
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.background
 import android.graphics.Paint
 import android.graphics.Typeface
 import androidx.compose.foundation.Canvas
@@ -345,9 +347,10 @@ internal fun TopiaryOverlay(g: GardenGame) {
         // ---- consigne du début (texte long : il passe à la ligne tout seul)
         val hintStyle = TextStyle(fontFamily = TP_FONT, fontWeight = FontWeight.Bold, fontSize = 16.sp, lineHeight = 21.sp, textAlign = TextAlign.Center, color = Color.White,
             shadow = Shadow(Color(0xE0201A30), Offset(0f, 2f), 8f))
-        Text(stringResource(R.string.gz_target_hint), style = hintStyle, modifier = Modifier.align(Alignment.TopCenter).fillMaxWidth().padding(top = 70.dp, start = 28.dp, end = 28.dp)
+        Text(stringResource(R.string.gz_target_hint), style = hintStyle, modifier = Modifier.align(Alignment.TopCenter).padding(top = 66.dp, start = 20.dp, end = 20.dp)
             .graphicsLayer { @Suppress("UNUSED_VARIABLE") val f = ui.frame.intValue; val e = g.elapsed
-                alpha = if (g.over || g.topiary?.ready != true || ui.bAge >= 0f || ui.nAge >= 0f) 0f else min(((e - 1.8f) / 0.4f).coerceIn(0f, 1f), ((6.3f - e) / 0.5f).coerceIn(0f, 1f)) })
+                alpha = if (g.over || g.topiary?.ready != true || ui.bAge >= 0f || ui.nAge >= 0f) 0f else min(((e - 1.8f) / 0.4f).coerceIn(0f, 1f), ((6.3f - e) / 0.5f).coerceIn(0f, 1f)) }
+            .background(Color(0xB8201A30), RoundedCornerShape(18.dp)).padding(horizontal = 18.dp, vertical = 8.dp))
     }
 }
 

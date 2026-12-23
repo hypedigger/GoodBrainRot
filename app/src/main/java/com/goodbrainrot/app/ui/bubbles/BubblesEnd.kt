@@ -1,5 +1,8 @@
 package com.goodbrainrot.app.ui.bubbles
 
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.spring
@@ -211,6 +214,9 @@ internal fun BubblesGameOver(controller: ArcadeController, world: BubblesWorld, 
     val titleText = stringResource(if (record) R.string.champion else if (score <= 0) R.string.end_try_again else R.string.end_well_done).uppercase()
 
     val originY = remember { FloatArray(1) }
+    // le monde des bulles va jusqu'aux bords du téléphone, cet écran s'arrête aux barres : décalage entre les deux repères
+    val safe = WindowInsets.safeDrawing
+    val ox = safe.getLeft(density, LocalLayoutDirection.current).toFloat(); val oy = safe.getTop(density).toFloat()
     BoxWithConstraints(modifier = Modifier.fillMaxSize().onGloballyPositioned { originY[0] = it.positionInRoot().y }) {
         val wPx = constraints.maxWidth.toFloat(); val hPx = constraints.maxHeight.toFloat()
         val lay = remember(wPx, hPx, density.density) { BubLayout(wPx, hPx, density.density) }
@@ -230,17 +236,17 @@ internal fun BubblesGameOver(controller: ArcadeController, world: BubblesWorld, 
                 val lay = anim.lay                     // (la mise en page du moment : elle change si l'écran tourne)
                 val duckS = lay.bigR * (if (lay.land) DUCK_K_LAND else DUCK_K_PORTRAIT)
                 synchronized(world) {
-                    world.stagePlace(0, anim.bigX(t), anim.bigY(t), lay.bigR * anim.bigScale(t), 0.58f, if (record) 2f else 0f)
+                    world.stagePlace(0, anim.bigX(t) + ox, anim.bigY(t) + oy, lay.bigR * anim.bigScale(t), 0.58f, if (record) 2f else 0f)
                     for (i in 0 until BEST) {
                         if (i < anim.nBest && anim.bestA(i, t) > 0f)
-                            world.stagePlace(i + 1, anim.bestX(i, t), anim.bestY(i, t), anim.bestR(i, t), (i * 2 % 6) / 6f, if (i == mine) 2f else 0f)
+                            world.stagePlace(i + 1, anim.bestX(i, t) + ox, anim.bestY(i, t) + oy, anim.bestR(i, t), (i * 2 % 6) / 6f, if (i == mine) 2f else 0f)
                         else world.stagePlace(i + 1, 0f, 0f, 0f, 0f, 0f)
                     }
                     // le canard suit la grosse bulle : perché dessus (record) ou venu se poser à côté (zéro point)
                     // (plafond : le bas du titre mesuré + une marge — la vue GL est sous les textes, le canard ne doit pas y passer)
-                    val ceil = if (anim.titleRowBottomInRoot > 0f) anim.titleRowBottomInRoot - anim.originYInRoot + 6f * lay.dp else -1f
-                    if (anim.stamped && record) world.stageDuck(1, anim.bigX(t), anim.bigY(t) - lay.bigR - duckS * 0.62f, duckS, ceil)
-                    else if (anim.zero && t > T_COUNT) world.stageDuck(2, anim.bigX(t) + lay.bigR * 0.98f, anim.bigY(t) + lay.bigR * 0.12f, duckS * 1.1f, ceil)
+                    val ceil = if (anim.titleRowBottomInRoot > 0f) anim.titleRowBottomInRoot - anim.originYInRoot + 6f * lay.dp + oy else -1f
+                    if (anim.stamped && record) world.stageDuck(1, anim.bigX(t) + ox, anim.bigY(t) + oy - lay.bigR - duckS * 0.62f, duckS, ceil)
+                    else if (anim.zero && t > T_COUNT) world.stageDuck(2, anim.bigX(t) + ox + lay.bigR * 0.98f, anim.bigY(t) + oy + lay.bigR * 0.12f, duckS * 1.1f, ceil)
                 }
                 // le compteur monte : la bulle fait « bloup », un ton plus haut à chaque fois
                 val frac = anim.countFrac(t)
@@ -289,7 +295,7 @@ internal fun BubblesGameOver(controller: ArcadeController, world: BubblesWorld, 
                 while (true) {
                     val ev = awaitPointerEvent()
                     for (c in ev.changes) if (c.changedToDown()) {
-                        val hit = synchronized(world) { world.stageTap(c.position.x, c.position.y) }
+                        val hit = synchronized(world) { world.stageTap(c.position.x + ox, c.position.y + oy) }
                         if (hit >= 0) { Haptics.tap(context); SoundEngine.playBubbleHit(if (hit == 0) 2 else 3 + hit) }
                     }
                 }

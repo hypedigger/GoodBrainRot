@@ -72,59 +72,26 @@ fun OptionsScreen(initialTab: String, onOpenCredits: () -> Unit, onBack: () -> U
         mutableIntStateOf(TABS.indexOfFirst { it.key == initialTab }.coerceAtLeast(0))
     }
 
-    Column(modifier = Modifier.fillMaxSize()) {
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 4.dp)
-        ) {
-            BackButton(onBack = onBack)
-            Text(
-                text = stringResource(R.string.options),
-                fontSize = 22.sp,
-                fontWeight = FontWeight.Bold
-            )
+    val tab = TABS[selectedTab].key
+    SettingsPage(
+        title = stringResource(R.string.options), onBack = onBack, iconRes = R.drawable.ic_gear, scrollKey = tab, left = 1,
+        header = { SettingsTabs(TABS.map { stringResource(it.labelRes) }, selectedTab) { selectedTab = it } },
+        cards = when (tab) {
+            OptionsTab.GENERAL -> listOf({ LanguageSheet() }, { BabySheet() }, { AboutSheet(onOpenCredits) })
+            OptionsTab.QUIZ -> listOf({ QuizLevelSheet() }, { QuizDisplaySheet() }, { QuizCountSheet() })
+            else -> listOf({ SheetTitle(stringResource(R.string.trophies_title), R.drawable.ic_trophy); GameRecords() }, { ResetSheet() })
         }
-
-        ScrollableTabRow(selectedTabIndex = selectedTab, edgePadding = 8.dp) {
-            TABS.forEachIndexed { index, tab ->
-                Tab(
-                    selected = selectedTab == index,
-                    onClick = { selectedTab = index },
-                    text = { Text(stringResource(tab.labelRes)) }
-                )
-            }
-        }
-
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .verticalScroll(rememberScrollState())
-                .padding(20.dp)
-        ) {
-            when (TABS[selectedTab].key) {
-                OptionsTab.GENERAL -> GeneralTab(onOpenCredits)
-                OptionsTab.QUIZ -> QuizTab()
-                OptionsTab.ARCADE -> ArcadeTab()
-            }
-        }
-    }
+    )
 }
 
 @Composable
-private fun GeneralTab(onOpenCredits: () -> Unit) {
+private fun LanguageSheet() {
     val currentLang = remember {
         val locales = AppCompatDelegate.getApplicationLocales()
         (if (!locales.isEmpty) locales[0]?.language else null)
             ?: Locale.getDefault().language
     }
-
-    Text(
-        text = stringResource(R.string.language_label),
-        fontSize = 18.sp,
-        fontWeight = FontWeight.Bold
-    )
+    SheetTitle(stringResource(R.string.language_label))
     LANGUAGES.forEach { (tag, labelRes) ->
         Row(
             verticalAlignment = Alignment.CenterVertically,
@@ -154,27 +121,19 @@ private fun GeneralTab(onOpenCredits: () -> Unit) {
         }
     }
 
-    Spacer(modifier = Modifier.height(24.dp))
-    HorizontalDivider()
-    Spacer(modifier = Modifier.height(24.dp))
+}
 
-    // Rappel du fonctionnement du baby mode (l'interrupteur est sur l'accueil)
-    IconHeader(R.drawable.ic_baby, stringResource(R.string.baby_mode_label))
-    Text(
-        text = stringResource(R.string.baby_mode_desc),
-        fontSize = 14.sp,
-        lineHeight = 20.sp,
-        modifier = Modifier.padding(top = 4.dp)
-    )
+/** Rappel du fonctionnement du baby mode (l'interrupteur est sur l'accueil). */
+@Composable
+private fun BabySheet() {
+    SheetTitle(stringResource(R.string.baby_mode_label), R.drawable.ic_baby)
+    Text(text = stringResource(R.string.baby_mode_desc), fontSize = 15.sp, lineHeight = 21.sp, color = InkColor)
+}
 
-    Spacer(modifier = Modifier.height(24.dp))
-    HorizontalDivider()
-    Spacer(modifier = Modifier.height(24.dp))
-
-    // Soutenir le créateur : ouvre la page Ko-fi dans le navigateur
+/** Soutien (Ko-fi), auteurs et licences, version. */
+@Composable
+private fun AboutSheet(onOpenCredits: () -> Unit) {
     SupportButton()
-
-    // Auteurs, licences et sources de tout ce que contient l'appli
     Column(
         modifier = Modifier
             .padding(top = 16.dp)
@@ -187,24 +146,46 @@ private fun GeneralTab(onOpenCredits: () -> Unit) {
         Text(stringResource(R.string.credits_options_hint), color = InkColor, fontSize = 13.sp, lineHeight = 17.sp)
     }
 
-    // Numéro de version en bas de l'onglet Général
     val ctx = LocalContext.current
     val versionName = remember {
         try { ctx.packageManager.getPackageInfo(ctx.packageName, 0).versionName } catch (_: Exception) { "" }
     }
-    Spacer(modifier = Modifier.height(28.dp))
     Text(
         text = "GoodBrainRot — " + stringResource(R.string.options_version, versionName.orEmpty(), com.goodbrainrot.app.BuildConfig.BUILD_TIME),
         fontSize = 13.sp,
-        color = androidx.compose.ui.graphics.Color(0xFF9E8FB0),
-        modifier = Modifier.fillMaxWidth(),
+        color = androidx.compose.ui.graphics.Color(0xFF75668A),
+        modifier = Modifier.fillMaxWidth().padding(top = 14.dp),
         textAlign = androidx.compose.ui.text.style.TextAlign.Center
     )
 }
 
-/** Réglages communs à tous les quiz : affichage, choix, longueur de série, points. */
+/** Réglages communs à tous les quiz : nombre de propositions, affichage, longueur de série, points. */
 @Composable
-private fun QuizTab() {
+private fun QuizLevelSheet() {
+    // Nombre de propositions : auto (suit le niveau de l'enfant) ou Facile 4 / Moyen 6 / Difficile 8
+    // (drapeaux : 4 / 8 / 12). Tout tient toujours à l'écran, sans défilement.
+    val autoDiff by Settings.quizAutoDifficulty
+    val tier = quizTierOf(Settings.quizChoices.intValue)
+    SheetTitle(stringResource(R.string.quiz_level_title))
+    val levelOptions = listOf(0 to R.string.quiz_level_auto, 1 to R.string.quiz_level_easy, 2 to R.string.quiz_level_medium, 3 to R.string.quiz_level_hard)
+    for ((t, labelRes) in levelOptions) {
+        val selected = if (t == 0) autoDiff else !autoDiff && tier == t
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            modifier = Modifier.fillMaxWidth().clickable {
+                if (t == 0) Settings.setQuizAutoDifficulty(true)
+                else { Settings.setQuizAutoDifficulty(false); Settings.setQuizChoices(QUIZ_TIER_CHOICES[t - 1]) }
+            }.padding(vertical = 2.dp)
+        ) {
+            androidx.compose.material3.RadioButton(selected = selected, onClick = null)
+            Text(stringResource(labelRes), fontSize = 17.sp, modifier = Modifier.padding(start = 8.dp))
+        }
+    }
+    Text(stringResource(R.string.quiz_level_flags_hint), fontSize = 13.sp, modifier = Modifier.padding(start = 4.dp, bottom = 6.dp))
+}
+
+@Composable
+private fun QuizDisplaySheet() {
     // Photo vs emoji/dessin pour les animaux/véhicules/dinos
     val usePhotos by Settings.useContentPhotos
     Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
@@ -222,29 +203,10 @@ private fun QuizTab() {
         fontSize = 13.sp,
         modifier = Modifier.padding(start = 4.dp, bottom = 8.dp)
     )
-    HorizontalDivider()
-    Spacer(modifier = Modifier.height(8.dp))
+}
 
-    // Nombre de propositions : auto (suit le niveau de l'enfant) ou Facile 4 / Moyen 6 / Difficile 8
-    // (drapeaux : 4 / 8 / 12). Tout tient toujours à l'écran, sans défilement.
-    val autoDiff by Settings.quizAutoDifficulty
-    val tier = quizTierOf(Settings.quizChoices.intValue)
-    Text(stringResource(R.string.quiz_level_title), fontSize = 18.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 4.dp))
-    val levelOptions = listOf(0 to R.string.quiz_level_auto, 1 to R.string.quiz_level_easy, 2 to R.string.quiz_level_medium, 3 to R.string.quiz_level_hard)
-    for ((t, labelRes) in levelOptions) {
-        val selected = if (t == 0) autoDiff else !autoDiff && tier == t
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            modifier = Modifier.fillMaxWidth().clickable {
-                if (t == 0) Settings.setQuizAutoDifficulty(true)
-                else { Settings.setQuizAutoDifficulty(false); Settings.setQuizChoices(QUIZ_TIER_CHOICES[t - 1]) }
-            }.padding(vertical = 2.dp)
-        ) {
-            androidx.compose.material3.RadioButton(selected = selected, onClick = null)
-            Text(stringResource(labelRes), fontSize = 17.sp, modifier = Modifier.padding(start = 8.dp))
-        }
-    }
-    Text(stringResource(R.string.quiz_level_flags_hint), fontSize = 13.sp, modifier = Modifier.padding(start = 4.dp, bottom = 6.dp))
+@Composable
+private fun QuizCountSheet() {
     Stepper(
         label = stringResource(R.string.quiz_questions_label),
         value = Settings.quizQuestions.intValue,
@@ -267,7 +229,7 @@ private fun QuizTab() {
 
 /** Jeux d'arcade : remise à zéro des scores (la durée des parties se règle dans chaque jeu, au choix du niveau). */
 @Composable
-private fun ArcadeTab() {
+private fun ResetSheet() {
     @Suppress("UNUSED_VARIABLE") val v = HighScores.version.value // recomposition après reset
     val profileVersion by com.goodbrainrot.app.data.Profiles.version
     val child = remember(profileVersion) { com.goodbrainrot.app.data.Profiles.current().name }
@@ -288,46 +250,7 @@ private fun ArcadeTab() {
             }
         )
     }
-    Box(
-        modifier = Modifier
-            .clip(RoundedCornerShape(16.dp))
-            .background(Color(0xFFE89AA0))
-            .clickableNoRipple { confirmReset = true }
-            .padding(horizontal = 24.dp, vertical = 14.dp)
-    ) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            androidx.compose.foundation.Image(
-                painter = androidx.compose.ui.res.painterResource(R.drawable.ic_trash),
-                contentDescription = null,
-                modifier = Modifier.padding(end = 6.dp).size(18.dp)
-            )
-            Text(
-                text = stringResource(R.string.reset_scores, child),
-                color = Color.White,
-                fontWeight = FontWeight.Bold,
-                fontSize = 16.sp
-            )
-        }
-    }
-    Text(
-        text = stringResource(R.string.best, HighScores.best(HighScores.Games.BUBBLES)) +
-            "  ·  " + stringResource(R.string.best, HighScores.best(HighScores.Games.STARS)),
-        fontSize = 13.sp,
-        modifier = Modifier.padding(top = 8.dp)
-    )
-}
-
-/** En-tête de section avec icône IA (remplace les anciens emoji). */
-@Composable
-private fun IconHeader(iconRes: Int, text: String) {
-    Row(verticalAlignment = Alignment.CenterVertically) {
-        androidx.compose.foundation.Image(
-            painter = androidx.compose.ui.res.painterResource(iconRes),
-            contentDescription = null,
-            modifier = Modifier.padding(end = 8.dp).size(24.dp)
-        )
-        Text(text = text, fontSize = 18.sp, fontWeight = FontWeight.Bold)
-    }
+    SolidButton(stringResource(R.string.reset_scores, child), DangerRed, iconRes = R.drawable.ic_trash) { confirmReset = true }
 }
 
 /** Petit drapeau pastel dessiné pour chaque langue. */

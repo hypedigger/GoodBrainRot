@@ -976,7 +976,12 @@ private fun GamesIsland3D(onOpenActivity: (String) -> Unit, onBack: () -> Unit, 
                     .padding(start = with(density) { leftI.toDp() } + 6.dp, end = with(density) { rightI.toDp() } + 12.dp, top = with(density) { topI.toDp() } + 4.dp)
             ) {
                 BackButton(onBack = onBack)
-                IslandTitle(bob, Modifier.weight(1f, fill = false))
+                // petit téléphone couché : une enseigne plus petite, pour ne pas cacher l'étiquette de l'observatoire
+                val conf = androidx.compose.ui.platform.LocalConfiguration.current; val dn = LocalDensity.current
+                val k = if (conf.screenWidthDp > conf.screenHeightDp && conf.screenWidthDp < 720) 0.76f else 1f
+                androidx.compose.runtime.CompositionLocalProvider(LocalDensity provides androidx.compose.ui.unit.Density(dn.density * k, dn.fontScale)) {
+                    IslandTitle(bob, Modifier.weight(1f, fill = false))
+                }
             }
         }
     }

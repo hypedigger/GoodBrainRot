@@ -170,8 +170,10 @@ fun GuitarScreen(onBack: () -> Unit) {
     // la barre du haut prolonge le décor de la scène (même teinte que le haut du dégradé)
     val barColor = lerp(look.bg1, Color.Black, 0.25f)
 
+    DarkEdges()
     Box(modifier = Modifier.fillMaxSize()) {
-        Column(modifier = Modifier.fillMaxSize().background(barColor)) {
+        Box(Modifier.bleed().fillMaxSize().background(Brush.verticalGradient(listOf(barColor, look.bg1))))
+        Column(modifier = Modifier.fillMaxSize()) {
             Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 BackButton(onBack = { SoundEngine.stopAll(); onBack() })
                 // Rangée de styles défilante : pastilles de 48 dp de haut (cible tactile), libellés

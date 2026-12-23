@@ -141,7 +141,7 @@ fun PianoScreen(onBack: () -> Unit) {
         if (!slide) Haptics.tap(context)
     }
 
-    Box(Modifier.fillMaxSize()) {
+    PaperScenery(MenuTheme.MUSIC) {
         Column(modifier = Modifier.fillMaxSize()) {
             Row(
                 modifier = Modifier

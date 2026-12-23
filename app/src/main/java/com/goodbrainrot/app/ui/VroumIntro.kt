@@ -110,7 +110,7 @@ internal fun VroumIntroOverlay(view: VroumCineView, onReady: () -> Unit, onSkip:
     val speedPath = remember { Path() }
     BoxWithConstraints(Modifier.fillMaxSize().pointerInput(Unit) { detectTapGestures(onPress = { onSkip() }) }) {
         val landscape = maxWidth > maxHeight
-        Canvas(Modifier.fillMaxSize()) {
+        Canvas(Modifier.bleed().fillMaxSize()) {
             val t = clock.floatValue; val sp = speed.floatValue
             val w = size.width; val h = size.height
             // lignes de vitesse : pointes claires qui fuient du centre (comme en course)
@@ -270,7 +270,7 @@ internal fun VroumTitleScreen(spr: VSprites, hero: Int, logoSince: Float, onPlay
     BoxWithConstraints(Modifier.fillMaxSize().pointerInput(Unit) { detectTapGestures(onTap = { onPlay() }) }) {
         val landscape = maxWidth > maxHeight
         // voile : la 3D reste lisible au milieu, le haut et le bas s'assombrissent pour le logo et l'invitation
-        Canvas(Modifier.fillMaxSize()) {
+        Canvas(Modifier.bleed().fillMaxSize()) {
             drawRect(Brush.verticalGradient(0f to Color(0xB0120A2A), 0.32f to Color(0x30120A2A), 0.62f to Color(0x40120A2A), 1f to Color(0xE0120A2A)))
             drawRect(Brush.radialGradient(listOf(Color.Transparent, Color(0x99000000)), center = Offset(size.width / 2f, size.height * 0.55f), radius = hypot(size.width, size.height) * 0.6f))
             // fondu d'entrée depuis le générique

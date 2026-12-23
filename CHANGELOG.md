@@ -1,5 +1,15 @@
 # Nouveautés — GoodBrainRot
 
+## 5.6 — 2026-12-23
+- **Le décor va jusqu'aux bords de l'écran**, partout : plus de bandes claires autour des menus, des instruments et des jeux.
+- **Tablettes** : des menus bien plus grands, et les commandes du bateau à portée des pouces.
+- **Options et espace parents refaits** : des feuilles de papier sur le décor, deux colonnes quand on tient l'appareil couché, des onglets et des boutons bien lisibles.
+- **Vroum** : la bulle d'aide ne cache plus la voiture, sa flèche vise le bon bouton, moins de compteurs, un soleil bien rond.
+- **Album** : autocollants plus grands en paysage. **Pads** : ils prennent toute la hauteur.
+- **« Qui joue ? »** : deux colonnes en paysage. **Menus** : des noms courts qui ne cachent plus les dessins, de nouvelles icônes pour le xylophone et les pads.
+- **L'avis de santé** s'affiche au premier lancement puis une fois par mois ; il reste lisible dans l'espace parents.
+- Plus de textes coupés sur petit téléphone, ni d'émojis dans l'interface.
+
 ## 5.5 — 2026-12-23
 - **Crimson Sky en paysage : on peut de nouveau lancer la partie.** Le bouton de départ sortait de l'écran ; les vaisseaux sont maintenant à gauche, la démo et le bouton à droite.
 

@@ -176,7 +176,7 @@ private fun ShrinkToFit(modifier: Modifier, content: @Composable () -> Unit) {
 /** Fond : l'illustration du circuit assombrie, deux projecteurs de stade qui balaient le ciel, vignette. */
 @Composable
 private fun EndBackdrop(art: ImageBitmap?, clock: MutableFloatState, glow: Color) {
-    Box(Modifier.fillMaxSize().background(END_NIGHT)) {
+    Box(Modifier.bleed().fillMaxSize().background(END_NIGHT)) {
         ArtImage(art, Modifier.fillMaxSize().alpha(0.55f))
         Spacer(Modifier.fillMaxSize().drawWithCache {
             val shade = Brush.verticalGradient(listOf(END_NIGHT.copy(alpha = 0.82f), END_NIGHT.copy(alpha = 0.45f), END_NIGHT.copy(alpha = 0.94f)))

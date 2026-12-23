@@ -68,7 +68,8 @@ object Profiles {
         load()
         if (list.isEmpty()) {
             // Profil par défaut au premier lancement
-            add(name = defaultBabyName, avatar = "🐣", ageMonths = 0)
+            // (« Enfant » : « Bébé » se confondait avec le mode bébé)
+            add(name = defaultChildName, avatar = "🐣", ageMonths = 0)
         }
     }
 

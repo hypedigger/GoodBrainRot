@@ -124,29 +124,29 @@ fun ParentScreen(onBack: () -> Unit, onOpenActivity: (String) -> Unit) {
     val todaySec = last7.lastOrNull()?.second ?: 0L
     val progress14 = remember(v) { Stats.learnedTotalLastDays(14) }
 
-    Column(modifier = Modifier.fillMaxSize()) {
-        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
-            BackButton(onBack = onBack)
-            androidx.compose.foundation.Image(
-                painter = androidx.compose.ui.res.painterResource(R.drawable.ic_chart),
-                contentDescription = null,
-                modifier = Modifier.padding(start = 4.dp).size(30.dp)
-            )
-            Text(
-                text = stringResource(R.string.parents_title),
-                fontSize = 22.sp, fontWeight = FontWeight.ExtraBold, color = InkColor,
-                modifier = Modifier.padding(start = 6.dp)
-            )
-        }
+    // Rapport de plantage local (s'il y en a eu un) : visible seulement ici, partageable.
+    var crash by remember { mutableStateOf(com.goodbrainrot.app.CrashLog.read(context)) }
+    val pv = Profiles.version.value
+    @Suppress("UNUSED_EXPRESSION") pv
+    val child = remember(pv) { Profiles.current() }
+    val summaries = PARENT_CATS.mapIndexed { i, cat ->
+        val learned = Stats.learnedCount(cat.key)
+        CatSummary(
+            labelRes = cat.labelRes,
+            colorIndex = i,
+            route = cat.route,
+            learned = learned,
+            // jamais « 9 / 6 » : d'anciens items appris peuvent ne plus être dans la série actuelle
+            total = remember(cat.key) { cat.total(context) }.coerceAtLeast(learned),
+            correct = Stats.correctCount(cat.key),
+            wrong = Stats.wrongCount(cat.key)
+        )
+    }
 
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .verticalScroll(rememberScrollState())
-                .padding(20.dp)
-        ) {
+
+    val sheets = ArrayList<@Composable androidx.compose.foundation.layout.ColumnScope.() -> Unit>()
+    if (crash != null) sheets.add {
             // Rapport de plantage local (s'il y en a eu un) : visible seulement ici, partageable.
-            var crash by remember { mutableStateOf(com.goodbrainrot.app.CrashLog.read(context)) }
             crash?.let { report ->
                 Column(
                     Modifier.fillMaxWidth().padding(bottom = 14.dp)
@@ -173,9 +173,10 @@ fun ParentScreen(onBack: () -> Unit, onOpenActivity: (String) -> Unit) {
                     }
                 }
             }
-            val pv = Profiles.version.value
-            @Suppress("UNUSED_EXPRESSION") pv
-            val child = remember(pv) { Profiles.current() }
+    }
+    val left = sheets.size + 4
+    sheets.addAll(listOf(
+        {
             Row(
                 verticalAlignment = Alignment.CenterVertically,
                 modifier = Modifier.fillMaxWidth().padding(bottom = 14.dp)
@@ -200,9 +201,8 @@ fun ParentScreen(onBack: () -> Unit, onOpenActivity: (String) -> Unit) {
             var editAge by remember { mutableStateOf(false) }
             if (editAge) AgeSettingsDialog(child.id) { editAge = false }
             AgeCard(child, offer = false, onEdit = { editAge = true }, modifier = Modifier.padding(bottom = 14.dp))
-            HorizontalDivider()
-            Spacer(modifier = Modifier.height(12.dp))
-
+        },
+        {
             Text(stringResource(R.string.parents_screen_time), fontSize = 18.sp, fontWeight = FontWeight.Bold)
             Text(
                 text = stringResource(R.string.parents_today_value, fmtDuration(context, todaySec)) +
@@ -216,12 +216,9 @@ fun ParentScreen(onBack: () -> Unit, onOpenActivity: (String) -> Unit) {
                 fontSize = 12.sp, color = InkColor
             )
             WeekBars(last7)
-
-            Spacer(modifier = Modifier.height(20.dp))
-            HorizontalDivider()
-            Spacer(modifier = Modifier.height(12.dp))
-
-            // ---- Courbe de progression d'apprentissage (14 jours) ----
+            Text(stringResource(R.string.warning_text), fontSize = 13.sp, lineHeight = 18.sp, color = InkColor, modifier = Modifier.padding(top = 10.dp))
+        },
+        {
             val learnedNow = progress14.lastOrNull()?.second ?: 0
             Text(stringResource(R.string.parents_progress_curve), fontSize = 18.sp, fontWeight = FontWeight.Bold)
             Text(
@@ -229,32 +226,11 @@ fun ParentScreen(onBack: () -> Unit, onOpenActivity: (String) -> Unit) {
                 fontSize = 15.sp, modifier = Modifier.padding(top = 4.dp, bottom = 8.dp)
             )
             ProgressCurve(progress14.map { it.second })
-
-            Spacer(modifier = Modifier.height(20.dp))
-            HorizontalDivider()
-            Spacer(modifier = Modifier.height(12.dp))
-
-            // ---- Détail par catégorie + synthèse forts / à retravailler ----
-            val summaries = PARENT_CATS.mapIndexed { i, cat ->
-                val learned = Stats.learnedCount(cat.key)
-                CatSummary(
-                    labelRes = cat.labelRes,
-                    colorIndex = i,
-                    route = cat.route,
-                    learned = learned,
-                    // jamais « 9 / 6 » : d'anciens items appris peuvent ne plus être dans la série actuelle
-                    total = remember(cat.key) { cat.total(context) }.coerceAtLeast(learned),
-                    correct = Stats.correctCount(cat.key),
-                    wrong = Stats.wrongCount(cat.key)
-                )
-            }
-
+        },
+        {
             Synthesis(summaries)
-
-            Spacer(modifier = Modifier.height(16.dp))
-            HorizontalDivider()
-            Spacer(modifier = Modifier.height(12.dp))
-
+        },
+        {
             Text(stringResource(R.string.parents_progress), fontSize = 18.sp, fontWeight = FontWeight.Bold)
             Text(
                 text = stringResource(R.string.parents_tap_hint),
@@ -290,11 +266,8 @@ fun ParentScreen(onBack: () -> Unit, onOpenActivity: (String) -> Unit) {
                     if (open) PlayGlyph(Modifier.padding(start = 6.dp)) else Spacer(Modifier.size(width = 16.dp, height = 10.dp))
                 }
             }
-
-            // ---- Jeux : étoiles des circuits, précision moyenne de Topiaire, records datés ----
-            Spacer(modifier = Modifier.height(16.dp))
-            HorizontalDivider()
-            Spacer(modifier = Modifier.height(12.dp))
+        },
+        {
             Text(stringResource(R.string.parents_games), fontSize = 18.sp, fontWeight = FontWeight.Bold)
             val starsMap by com.goodbrainrot.app.Settings.vroumStars
             val precMap by com.goodbrainrot.app.Settings.gardenPrecision
@@ -323,8 +296,8 @@ fun ParentScreen(onBack: () -> Unit, onOpenActivity: (String) -> Unit) {
                     PlayGlyph(Modifier.padding(start = 8.dp))
                 }
             }
-
-            Spacer(modifier = Modifier.height(20.dp))
+        },
+        {
             // Remise à zéro : irréversible, donc jamais sur un simple tap.
             var confirmReset by remember { mutableStateOf(false) }
             if (confirmReset) {
@@ -342,27 +315,10 @@ fun ParentScreen(onBack: () -> Unit, onOpenActivity: (String) -> Unit) {
                     }
                 )
             }
-            Box(
-                modifier = Modifier
-                    .clip(RoundedCornerShape(16.dp))
-                    .background(Color(0xFFE89AA0))
-                    .clickable { confirmReset = true }
-                    .padding(horizontal = 24.dp, vertical = 12.dp)
-            ) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    androidx.compose.foundation.Image(
-                        painter = androidx.compose.ui.res.painterResource(R.drawable.ic_trash),
-                        contentDescription = null,
-                        modifier = Modifier.padding(end = 6.dp).size(18.dp)
-                    )
-                    Text(
-                        text = stringResource(R.string.parents_reset, child.name),
-                        color = Color.White, fontWeight = FontWeight.Bold, fontSize = 15.sp
-                    )
-                }
-            }
+            SolidButton(stringResource(R.string.parents_reset, child.name), DangerRed, iconRes = R.drawable.ic_trash) { confirmReset = true }
         }
-    }
+    ))
+    SettingsPage(title = stringResource(R.string.parents_title), onBack = onBack, iconRes = R.drawable.ic_chart, left = left, cards = sheets)
 }
 
 /** Petit triangle « ouvrir », dessiné. */

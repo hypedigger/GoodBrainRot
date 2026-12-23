@@ -132,7 +132,7 @@ fun CreditsScreen(onBack: () -> Unit) {
     var open by rememberSaveable { mutableStateOf("|") }
     val toggle: (String) -> Unit = { k -> open = if ("|$k|" in open) open.replace("|$k|", "|") else "$open$k|" }
 
-    Column(modifier = Modifier.fillMaxSize()) {
+    PaperScenery(MenuTheme.HOME) { Column(modifier = Modifier.fillMaxSize().background(Color(0xE6FFFDF6))) {
         BoxWithConstraints(Modifier.fillMaxWidth()) {
             val oneLine = maxWidth >= 600.dp   // paysage : la recherche tient à côté du titre
             Column {
@@ -182,7 +182,7 @@ fun CreditsScreen(onBack: () -> Unit) {
                 if (words.isEmpty()) licenseItems(licenses, loaded.second, open, toggle)
             }
         }
-    }
+    } }
 }
 
 private fun LazyListScope.creditItems(group: String, list: List<Credit>) {

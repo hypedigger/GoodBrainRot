@@ -102,7 +102,7 @@ fun SupportButton(modifier: Modifier = Modifier) {
     Box(
         modifier = modifier
             .clip(RoundedCornerShape(16.dp))
-            .background(Color(0xFFE8A0C0))
+            .background(AccentPink)
             .clickableNoRipple { openKofi(context) }
             .padding(horizontal = 24.dp, vertical = 14.dp)
     ) {
