@@ -31,6 +31,13 @@
     <string name="activity_stars">Pioggia di stelle</string>
     <string name="activity_jump">Salto verso le stelle</string>
     <string name="jump_result">Nuvola raggiunta: %1$d. Stelle prese: %2$d.</string>
+    <string name="activity_toss">Il grande lancio</string>
+    <string name="toss_which">Quale è andata più lontano?</string>
+    <plurals name="toss_metres">
+        <item quantity="one">%d metro</item>
+        <item quantity="many">%d metri</item>
+        <item quantity="other">%d metri</item>
+    </plurals>
     <string name="activity_shmup">Crimson Sky</string>
     <string name="activity_vroum">Vroum Vrouuuuuuum</string>
     <string name="activity_garden">Giardiniere Zen</string>

@@ -77,6 +77,9 @@ object HighScores {
         const val BUBBLES = "bubbles"
         const val STARS = "stars"
         const val JUMP = "jump"
+        const val TOSS = "toss"
+        /** Le grand lancer des petits : compté en panneaux, pas en mètres. */
+        const val TOSS_SMALL = "toss_small"
         const val SHMUP = "shmup"
         const val SHMUP_HARD = "shmup_hard" // Crimson Sky en difficile : tableau séparé du mode normal
         const val SHMUP_TIMED = "shmup_timed"
@@ -90,6 +93,6 @@ object HighScores {
         /** La boule qui ramasse tout : le plus d'objets collés, une clé par ville (« ball_sunny »…). */
         const val BALL = "ball_"
         const val JELLY_CALM = "jelly_calm"
-        val ALL = listOf(BUBBLES, STARS, JUMP, SHMUP, SHMUP_HARD, SHMUP_TIMED, SHMUP_BOSSRUSH, VROUM, VROUM_ENDLESS, GARDEN_ZEN, GARDEN_RUSH, GARDEN_SLICE, JELLY_CALM, ARENA)
+        val ALL = listOf(BUBBLES, STARS, JUMP, TOSS, TOSS_SMALL, SHMUP, SHMUP_HARD, SHMUP_TIMED, SHMUP_BOSSRUSH, VROUM, VROUM_ENDLESS, GARDEN_ZEN, GARDEN_RUSH, GARDEN_SLICE, JELLY_CALM, ARENA)
     }
 }

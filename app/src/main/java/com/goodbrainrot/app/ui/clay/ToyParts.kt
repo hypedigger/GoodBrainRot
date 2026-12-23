@@ -1,4 +1,4 @@
-package com.goodbrainrot.app.ui.toybox
+package com.goodbrainrot.app.ui.clay
 
 import kotlin.math.PI
 import kotlin.math.cos

@@ -1,4 +1,4 @@
-package com.goodbrainrot.app.ui.toybox
+package com.goodbrainrot.app.ui.clay
 
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.animateFloatAsState
@@ -63,7 +63,11 @@ import com.goodbrainrot.app.ui.EndButton
 import com.goodbrainrot.app.ui.PaperRain
 import com.goodbrainrot.app.ui.PaperTitle
 import com.goodbrainrot.app.ui.QuizText
+import com.goodbrainrot.app.ui.RewardParty
 import com.goodbrainrot.app.ui.RewardStrip
+import com.goodbrainrot.app.ui.RunRewardParty
+import com.goodbrainrot.app.ui.fx.Party
+import com.goodbrainrot.app.ui.fx.partyStage
 import com.goodbrainrot.app.ui.Routes
 import com.goodbrainrot.app.ui.bleed
 import com.goodbrainrot.app.ui.shopGoals
@@ -173,8 +177,10 @@ internal fun PlayButton(side: Dp, modifier: Modifier = Modifier, onClick: () -> 
  * posée sur la scène 3D assombrie.
  */
 @Composable
-internal fun ToyEnd(title: String, earned: Int, onBack: () -> Unit, onReplay: () -> Unit, onOpenReward: (String) -> Unit, result: @Composable (Modifier, Dp) -> Unit) {
+internal fun ToyEnd(title: String, earned: Int, record: Boolean, onBack: () -> Unit, onReplay: () -> Unit, onOpenReward: (String) -> Unit, result: @Composable (Modifier, Dp) -> Unit) {
     val goal = remember { Settings.coins.intValue.let { now -> Rewards.justWithinReach(shopGoals(), now - earned, now) } }
+    val party = remember { RewardParty(earned, goal, emptyList(), if (record) Party.BIG else Party.MEDIUM) }
+    if (earned > 0) RunRewardParty(party, 1100L)
     val show = remember { Animatable(0f) }
     LaunchedEffect(Unit) { SoundEngine.playFanfare(); show.animateTo(1f, tween(350)) }
     Box(Modifier.bleed().fillMaxSize().alpha(show.value * 0.62f).background(Brush.verticalGradient(listOf(Color(0xFF241B4D), Color(0xFF4A2F73)))).pointerInput(Unit) { awaitEachGesture { awaitFirstDown().consume() } })
@@ -182,7 +188,7 @@ internal fun ToyEnd(title: String, earned: Int, onBack: () -> Unit, onReplay: ()
         val land = maxWidth > maxHeight; val unit = (72.dp * (minOf(maxWidth, maxHeight) / 400.dp)).coerceIn(56.dp, 112.dp)
         PaperRain(Modifier.fillMaxSize())
         val head: @Composable (Modifier) -> Unit = { PaperTitle(title, it) }
-        val coins: @Composable (Modifier) -> Unit = { m -> if (earned > 0) RewardStrip(earned, goal, emptyList(), startAt = 900L, modifier = m, height = (unit * 0.88f).coerceIn(52.dp, 84.dp), onGoal = { onOpenReward(it.route) }, onAlbum = { onOpenReward(Routes.TROPHIES) }) }
+        val coins: @Composable (Modifier) -> Unit = { m -> if (earned > 0) RewardStrip(party, modifier = m, height = (unit * 0.88f).coerceIn(52.dp, 84.dp), onGoal = { onOpenReward(it.route) }, onAlbum = { onOpenReward(Routes.album()) }) }
         val buttons: @Composable (Modifier) -> Unit = { m ->
             Row(m, horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
                 EndButton(stringResource(R.string.back), primary = false, appearAt = 1000L, modifier = Modifier.weight(0.40f).height(unit * 0.86f), onClick = onBack)
@@ -190,13 +196,13 @@ internal fun ToyEnd(title: String, earned: Int, onBack: () -> Unit, onReplay: ()
             }
         }
         if (land) Row(Modifier.fillMaxSize().padding(horizontal = 14.dp, vertical = 10.dp), horizontalArrangement = Arrangement.spacedBy(16.dp), verticalAlignment = Alignment.CenterVertically) {
-            Box(Modifier.weight(0.46f).padding(start = 46.dp), contentAlignment = Alignment.Center) { result(Modifier.fillMaxWidth(), unit) }
+            Box(Modifier.weight(0.46f).padding(start = 46.dp).partyStage(), contentAlignment = Alignment.Center) { result(Modifier.fillMaxWidth(), unit) }
             Column(Modifier.weight(0.54f), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 head(Modifier.widthIn(max = 620.dp).fillMaxWidth().height(unit * 1.2f)); coins(Modifier.widthIn(max = 620.dp).fillMaxWidth()); buttons(Modifier.widthIn(max = 560.dp).fillMaxWidth())
             }
         } else Column(Modifier.fillMaxSize().padding(horizontal = 14.dp).padding(top = 52.dp, bottom = 16.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
             head(Modifier.fillMaxWidth().height(unit * 1.2f))
-            Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) { result(Modifier.widthIn(max = unit * 6.4f).fillMaxWidth(), unit) }
+            Box(Modifier.weight(1f).fillMaxWidth().partyStage(), contentAlignment = Alignment.Center) { result(Modifier.widthIn(max = unit * 6.4f).fillMaxWidth(), unit) }
             coins(Modifier.widthIn(max = 700.dp).fillMaxWidth()); buttons(Modifier.widthIn(max = 560.dp).fillMaxWidth())
         }
         BackButton(onBack = onBack, modifier = Modifier.align(Alignment.TopStart).padding(start = 4.dp))
