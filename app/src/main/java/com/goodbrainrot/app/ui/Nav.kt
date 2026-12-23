@@ -103,10 +103,15 @@ object Routes {
     const val SHMUP = "shmup"
     const val VROUM = "vroum"
     const val GARDEN = "garden"
+    const val ARENA = "arena"
     const val JELLY = "jelly"
     const val TROPHIES = "trophies"
     const val DRAWING = "drawing"
+    /** Les livres animés, et l'histoire du soir. */
+    const val STORIES = "stories"
+    const val BEDTIME = "bedtime"
     const val SCRIBBLE = "scribble"
+    const val MATTER = "matter"
     /** L'album d'autocollants, ouvert à la page [page] (« » : la première qui n'est pas vide). */
     const val ALBUM = "album?page={page}"
     fun album(page: String = "") = "album?page=$page"
@@ -141,7 +146,8 @@ private const val FADE_MS = 160
 /** Menus calmes : la cadence d'image y baisse vite quand on ne touche à rien (voir [FramePacer]). */
 private val CALM_ROUTES = setOf(
     Routes.WARNING, Routes.HOME, Routes.HUB_MUSIC, Routes.HUB_GUESS, Routes.HUB_DEVINE, Routes.HUB_LISTEN, Routes.HUB_CREATE, Routes.HUB_LITTLE, Routes.HUB_LETTERS, Routes.HUB_MATHS,
-    Routes.LEARN, Routes.LEARN_LIST, Routes.ANIMAL_SOUNDS, Routes.VEHICLES, Routes.TROPHIES, Routes.ALBUM, Routes.WARDROBE, Routes.PARENTS, Routes.OPTIONS
+    Routes.LEARN, Routes.LEARN_LIST, Routes.ANIMAL_SOUNDS, Routes.VEHICLES, Routes.TROPHIES, Routes.ALBUM, Routes.WARDROBE, Routes.PARENTS, Routes.OPTIONS,
+    Routes.STORIES, Routes.BEDTIME
 )
 
 @Composable
@@ -183,8 +189,9 @@ fun AppNavHost() {
     // l'écran suivant est là tout de suite ; par-dessus, l'ancien se replie comme du papier (voir PaperFold), sinon un fondu très court
     NavHost(
         navController = navController, startDestination = Routes.SPLASH,
-        enterTransition = { if (PaperFold.now != null || PaperFold.calm) EnterTransition.None else fadeIn(tween(FADE_MS)) },
-        exitTransition = { if (PaperFold.now != null || PaperFold.calm) ExitTransition.None else fadeOut(tween(FADE_MS)) }
+        enterTransition = { if (PaperFold.now != null || PaperFold.calm || initialState.destination.route == Routes.HOME) EnterTransition.None else fadeIn(tween(FADE_MS)) },
+        // (la mascotte de l'accueil a sa propre surface : elle ne sait pas s'effacer en fondu, l'accueil part donc d'un coup)
+        exitTransition = { if (PaperFold.now != null || PaperFold.calm || initialState.destination.route == Routes.HOME) ExitTransition.None else fadeOut(tween(FADE_MS)) }
     ) {
         composable(Routes.SPLASH) {
             SplashScreen(onDone = {
@@ -287,6 +294,7 @@ fun AppNavHost() {
         // Jeux & créer
         composable(Routes.BUBBLES) { BubblesScreen(onBack = back) }
         composable(Routes.BOAT) { com.goodbrainrot.app.ui.boat.BoatScreen(onBack = back) }
+        composable(Routes.ARENA) { com.goodbrainrot.app.ui.arena.ArenaScreen(onBack = back, onOpenActivity = openActivity, onOpenReward = openReward) }
         composable(Routes.STARS) { StarsScreen(onBack = back) }
         composable(Routes.BALL) { com.goodbrainrot.app.ui.ball.BallScreen(onBack = back, onOpenReward = openReward) }
         composable(Routes.JELLY) { com.goodbrainrot.app.ui.jelly.JellyScreen(onBack = back, onOpenReward = openReward) }
@@ -302,9 +310,12 @@ fun AppNavHost() {
         composable(Routes.ALBUM, arguments = listOf(navArgument("page") { type = NavType.StringType; defaultValue = "" })) { e ->
             StickerAlbumScreen(page = e.arguments?.getString("page") ?: "", onOpenActivity = openActivity, onBack = back)
         }
+        composable(Routes.STORIES) { com.goodbrainrot.app.ui.popup.StoriesScreen(onBack = back, onAlbum = { openActivity(Routes.album()) }, onGoal = openActivity) }
+        composable(Routes.BEDTIME) { com.goodbrainrot.app.ui.popup.BedtimeScreen(onBack = back) }
         composable(Routes.WARDROBE) { com.goodbrainrot.app.ui.mascot.WardrobeScreen(onOpenActivity = openActivity, onBack = back) }
         composable(Routes.DRAWING) { DrawingScreen(onBack = back) }
         composable(Routes.SCRIBBLE) { ScribbleScreen(onBack = back) }
+        composable(Routes.MATTER) { com.goodbrainrot.app.ui.matter.MatterScreen(onBack = back) }
         composable(Routes.PARENTS) { ParentScreen(onBack = back, onOpenActivity = openActivity) }
         composable(Routes.CREDITS) { CreditsScreen(onBack = back) }
 

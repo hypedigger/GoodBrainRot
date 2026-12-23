@@ -129,6 +129,7 @@ fun MenuBackdrop(theme: MenuTheme, modifier: Modifier = Modifier, content: @Comp
             scaleX = zoom; scaleY = zoom
         }
         DeepScenery(if (maxWidth > maxHeight) theme.landscape else theme.portrait, shake)   // (en relief quand on penche le téléphone)
+        if (theme == MenuTheme.HOME) { val wide = maxWidth > maxHeight; com.goodbrainrot.app.ui.fx.WarmSeasons(remember(wide) { MenuTheme.entries.map { if (wide) it.landscape else it.portrait } }) }
         Canvas(shake) {
             tick   // (lu ici : seule la phase de dessin est rejouée à chaque image, pas la composition)
             field.layout(size.width, size.height, dp)

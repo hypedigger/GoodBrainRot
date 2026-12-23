@@ -143,7 +143,14 @@ internal class VroumRenderer(private val ctx: Context, private val game: VroumGa
         Matrix.scaleM(proj, 0, if (game.mirror) 1f else -1f, 1f, 1f)
     }
 
+    // Dans un tunnel, une image sur quinze est chronométrée en entier (carte graphique comprise) ; si presque toutes dépassent
+    // 9 ms, le tunnel s'allège pour de bon. Rien d'autre ne change.
+    private var slowN = 0; private var seenN = 0
+    private fun adapt(t0: Long) { GLES20.glFinish(); seenN++; if (System.nanoTime() - t0 > 9_000_000L) slowN++
+        if (seenN >= 6) { if (slowN >= 5) scape.lite = true; seenN = 0; slowN = 0 } }
+
     override fun onDrawFrame(gl: GL10?) {
+        val now0 = System.nanoTime()
         val now = FramePacer.glTime()
         val dt = if (lastNs == 0L) 0f else ((now - lastNs) / 1_000_000_000f).coerceIn(0f, 0.05f)
         lastNs = now
@@ -228,6 +235,7 @@ internal class VroumRenderer(private val ctx: Context, private val game: VroumGa
         GLES20.glDepthMask(true)
 
         projectTexts()
+        if (inside && !scape.lite && game.frame % 15 == 0) adapt(now0)
         game.frame++
     }
 
