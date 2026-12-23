@@ -147,6 +147,7 @@ internal class MascotDraw {
         private val learned = java.util.concurrent.ConcurrentHashMap<String, () -> MascotMesh>()
         /** Apprend une forme de plus (les accessoires d'un jeu) ; elle n'est sculptée que si on la demande. */
         fun learn(name: String, make: () -> MascotMesh) { learned[name] = make }
+        fun isProp(name: String) = learned.containsKey(name)
 
         /** Le maillage [name], calculé (lent : hors du fil de l'interface). */
         fun build(name: String): MascotMesh = when {

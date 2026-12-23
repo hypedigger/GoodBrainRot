@@ -7,6 +7,7 @@ import android.opengl.GLSurfaceView
 import android.util.Log
 import com.goodbrainrot.app.ui.FramePacer
 import com.goodbrainrot.app.ui.PacedGlView
+import java.io.File
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
 import java.util.concurrent.ConcurrentHashMap
@@ -25,13 +26,32 @@ internal object MascotMeshes {
     private val asked = ConcurrentHashMap.newKeySet<String>()
     private val worker = Executors.newSingleThreadExecutor { r -> Thread(r, "mascot-mesh").apply { priority = Thread.NORM_PRIORITY - 1; isDaemon = true } }
 
+    /** Les accessoires des jeux sont sculptés à part, à deux, pour ne pas faire attendre la mascotte. */
+    private val helpers = Executors.newFixedThreadPool(2) { r -> Thread(r, "mascot-props").apply { priority = Thread.NORM_PRIORITY - 1; isDaemon = true } }
+    /** Où garder les accessoires déjà sculptés d'une visite à l'autre (le cache de l'appli) ; null : on ne garde rien. */
+    @Volatile var store: File? = null
+
     /** Le maillage s'il est prêt ; sinon le met en route et renvoie null. */
     fun get(name: String): MascotMesh? {
         ready[name]?.let { return it }
-        if (asked.add(name)) worker.execute {
-            try { ready[name] = MascotDraw.build(name) } catch (e: Throwable) { Log.w("Mascot", "mesh $name", e) }
-        }
+        if (asked.add(name)) { val prop = MascotDraw.isProp(name); (if (prop) helpers else worker).execute {
+            try { ready[name] = if (prop) kept(name) else MascotDraw.build(name) } catch (e: Throwable) { Log.w("Mascot", "mesh $name", e) }
+        } }
         return null
+    }
+
+    private fun kept(name: String): MascotMesh {
+        val f = store?.let { File(it, "$name.mesh") } ?: return MascotDraw.build(name)
+        try { if (f.length() > 8) return read(ByteBuffer.wrap(f.readBytes())) } catch (e: Exception) { Log.w("Mascot", "kept $name", e) }
+        return MascotDraw.build(name).also { m -> try { f.parentFile?.mkdirs(); val t = File(f.path + "." + Thread.currentThread().id); t.writeBytes(write(m)); t.renameTo(f) } catch (_: Exception) { } }
+    }
+    internal fun write(m: MascotMesh): ByteArray {
+        val b = ByteBuffer.allocate(8 + m.v.size * 4 + m.idx.size * 2); b.putInt(m.v.size).putInt(m.idx.size)
+        for (x in m.v) b.putFloat(x); for (x in m.idx) b.putShort(x); return b.array()
+    }
+    internal fun read(b: ByteBuffer): MascotMesh {
+        val n = b.getInt(); val k = b.getInt(); require(n >= 0 && k >= 0 && b.remaining().toLong() == n * 4L + k * 2L)
+        return MascotMesh(FloatArray(n) { b.getFloat() }, ShortArray(k) { b.getShort() })
     }
 
     /** À appeler tôt (écran d'avertissement, accueil) : la mascotte est là dès le premier écran qui la montre. */

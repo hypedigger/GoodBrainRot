@@ -8,6 +8,7 @@ import android.util.Log
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import com.goodbrainrot.app.BuildConfig
 import com.goodbrainrot.app.Settings
 import com.goodbrainrot.app.audio.FunPlayer
 import com.goodbrainrot.app.audio.FunVoice
@@ -19,6 +20,8 @@ import com.goodbrainrot.app.data.Animal
 import com.goodbrainrot.app.data.AnimalSoundPlayer
 import com.goodbrainrot.app.ui.mascot.Mascot
 import com.goodbrainrot.app.ui.mascot.MascotLines
+import com.goodbrainrot.app.ui.mascot.MascotMeshes
+import java.io.File
 import java.util.concurrent.Executors
 import kotlin.math.max
 import kotlin.math.min
@@ -31,6 +34,7 @@ internal class ParrotBrain(context: Context) {
     private class Phrase(val x: FloatArray, val rate: Int, val mine: Boolean)
 
     private val app = context.applicationContext
+    init { MascotMeshes.store = File(app.cacheDir, "mascot_${BuildConfig.VERSION_NAME}_3") }
     private val main = Handler(Looper.getMainLooper())
     private val worker = Executors.newSingleThreadExecutor { r -> Thread(r, "parrot-fx").apply { isDaemon = true } }
     @Volatile private var turn = 0
