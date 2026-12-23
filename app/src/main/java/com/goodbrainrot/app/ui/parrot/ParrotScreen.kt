@@ -204,7 +204,7 @@ internal fun ParrotScreen(onBack: () -> Unit) {
     Box(Modifier.bleed().fillMaxSize()) {
         AndroidView(factory = { view }, modifier = Modifier.fillMaxSize().onGloballyPositioned { whole = it.boundsInWindow() })
         BoxWithConstraints(Modifier.fillMaxSize().unbleed()) {
-            val land = maxWidth > maxHeight; val low = maxHeight < 480.dp || maxWidth < 380.dp && maxHeight < 680.dp
+            val land = maxWidth > maxHeight; val wide = maxWidth; val high = maxHeight; val low = maxHeight < 480.dp || maxWidth < 380.dp && maxHeight < 680.dp
             val keys: @Composable (Modifier) -> Unit = { mod ->
                 Column(mod.menuGlass(28.dp).padding(if (low) 8.dp else 12.dp), verticalArrangement = Arrangement.spacedBy(if (low) 8.dp else 10.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                     BoxWithConstraints(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
@@ -247,10 +247,10 @@ internal fun ParrotScreen(onBack: () -> Unit) {
             }
             if (land) Row(Modifier.fillMaxSize()) {
                 scene(Modifier.weight(1f).fillMaxHeight())
-                keys(Modifier.width(minOf(maxWidth * 0.44f, 520.dp)).fillMaxHeight().padding(end = 10.dp, top = 10.dp, bottom = 10.dp))
+                keys(Modifier.width(minOf(wide * 0.44f, 520.dp)).fillMaxHeight().padding(end = 10.dp, top = 10.dp, bottom = 10.dp))
             } else Column(Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally) {
                 scene(Modifier.weight(1f).fillMaxWidth())
-                keys(Modifier.widthIn(max = 720.dp).fillMaxWidth().height(minOf(maxHeight * 0.44f, maxWidth * 0.86f, 560.dp)).padding(start = 10.dp, end = 10.dp, bottom = 10.dp))
+                keys(Modifier.widthIn(max = 720.dp).fillMaxWidth().height(minOf(high * 0.44f, wide * 0.86f, 560.dp)).padding(start = 10.dp, end = 10.dp, bottom = 10.dp))
             }
             BackButton(onBack = onBack)
             if (hasMic) MicKey(listening, Modifier.align(if (land) Alignment.TopStart else Alignment.TopEnd).padding(start = if (land) 58.dp else 0.dp)) {
