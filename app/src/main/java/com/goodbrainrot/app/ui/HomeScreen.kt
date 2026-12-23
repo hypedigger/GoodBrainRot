@@ -132,8 +132,8 @@ fun HomeScreen(onOpenActivity: (String) -> Unit, onOpenOptions: () -> Unit) {
                     modifier = Modifier.padding(end = 6.dp).size(26.dp)
                 )
                 if (showLabel) Text(
-                    text = stringResource(R.string.baby_mode_label),
-                    fontSize = 18.sp
+                    text = stringResource(R.string.baby_mode_label), maxLines = 1,
+                    fontSize = if (androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp < 370) 14.sp else 18.sp     // petit téléphone : le russe est long
                 )
                 Switch(
                     checked = babyMode,
