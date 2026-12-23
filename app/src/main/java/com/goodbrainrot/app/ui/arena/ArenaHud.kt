@@ -60,6 +60,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.goodbrainrot.app.R
+import com.goodbrainrot.app.audio.Tts
 import com.goodbrainrot.app.ui.QuizText
 import com.goodbrainrot.app.ui.menuGlass
 import com.goodbrainrot.app.ui.quizPaper
@@ -74,9 +75,9 @@ import kotlin.math.sin
 internal val ArenaInk = Color(0xFF3D3550)
 private val GOLD = Color(0xFFFFC42E)
 
-/** Tout ce qui se joue au-dessus de la scène ; [oneButton] : un seul bouton qui fait ce qu'il faut (petits). */
+/** Tout ce qui se joue au-dessus de la scène ; [oneButton] : un seul bouton qui fait ce qu'il faut (petits) ; [teach] : premiers matchs, la voix dit quoi faire. */
 @Composable
-internal fun BoxScopeHud(scene: ArenaScene, mine: Buddy, foe: Buddy, oneButton: Boolean, wide: Boolean, room: Dp) {
+internal fun ArenaHud(scene: ArenaScene, mine: Buddy, foe: Buddy, oneButton: Boolean, teach: Boolean, wide: Boolean, room: Dp) {
     val tick = remember { mutableLongStateOf(0L) }
     var banner by remember { mutableStateOf<Shout?>(null) }; var bannerId by remember { mutableIntStateOf(0) }
     var power by remember { mutableStateOf(Power.START) }; var phase by remember { mutableStateOf(Phase.INTRO) }
@@ -85,6 +86,9 @@ internal fun BoxScopeHud(scene: ArenaScene, mine: Buddy, foe: Buddy, oneButton: 
         scene.sim?.let { power = it.me.power }
         while (true) { val s = scene.shouts.poll() ?: break; banner = s; bannerId++ }
     } }
+    val hopWord = stringResource(R.string.arena_hop); val goWord = stringResource(R.string.arena_go)
+    LaunchedEffect(scene, teach) { if (teach) { var hops = 0; var casts = 0; while (hops < 2 || casts < 1) { delay(40)
+        if (hops < 2 && scene.danger in 0.45f..0.95f) { hops++; Tts.speak(hopWord); delay(2500) } else if (casts < 1 && scene.ring in 0f..0.30f) { casts++; Tts.speak(goWord); delay(1500) } } } }
     LaunchedEffect(bannerId) { if (banner != null) { delay(if (banner?.dodge == true) 900 else 1900); banner = null } }
     val key: Dp = if (wide) minOf(112.dp, room * 0.30f) else if (room < 380.dp) 104.dp else if (room > 700.dp) 150.dp else 122.dp
     Box(Modifier.fillMaxSize()) {
@@ -195,6 +199,6 @@ private fun Intro(mine: Buddy, foe: Buddy, tick: State<Long>, modifier: Modifier
             for ((i, b) in listOf(mine, foe).withIndex()) Box(Modifier.weight(1f, fill = false).widthIn(max = 220.dp).graphicsLayer { val a = ((age() - 0.45f - i * 0.6f) / 0.4f).coerceIn(0f, 1f); val u = a - 1f; val e = 1f + 2.7f * u * u * u + 1.7f * u * u; val out = ((age() - 2.35f) / 0.35f).coerceIn(0f, 1f); translationX = (if (i == 0) -1f else 1f) * ((1f - e) + out) * 260.dp.toPx(); rotationZ = if (i == 0) -4f else 4f }
                 .quizPaper(41 + i, 20.dp, color = lerp(Color(COATS[b.coat].main or 0xFF000000), Color.White, 0.55f), lift = 6.dp).padding(horizontal = 18.dp, vertical = 8.dp)) { QuizText(stringResource(b.kind.label), maxSp = 25f, color = ArenaInk) }
         }
-        Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { Box(Modifier.graphicsLayer { val a = ((age() - 2.35f) / 0.25f).coerceIn(0f, 1f); alpha = a; val s = 1.9f - 0.9f * a; scaleX = s; scaleY = s; rotationZ = -5f }.quizPaper(53, 26.dp, color = Color(0xFFFFE27A), lift = 8.dp).padding(horizontal = 28.dp, vertical = 10.dp)) { QuizText(stringResource(R.string.arena_go), maxSp = 40f, color = Color(0xFFD9541E)) } }
+        Box(Modifier.fillMaxSize().padding(bottom = maxHeight * (if (maxWidth > maxHeight) 0.03f else 0.20f)), contentAlignment = Alignment.BottomCenter) { Box(Modifier.graphicsLayer { val a = ((age() - 2.35f) / 0.25f).coerceIn(0f, 1f); alpha = a; val s = 1.9f - 0.9f * a; scaleX = s; scaleY = s; rotationZ = -5f }.quizPaper(53, 26.dp, color = Color(0xFFFFE27A), lift = 8.dp).padding(horizontal = 28.dp, vertical = 10.dp)) { QuizText(stringResource(R.string.arena_go), maxSp = 40f, color = Color(0xFFD9541E)) } }
     }
 }
