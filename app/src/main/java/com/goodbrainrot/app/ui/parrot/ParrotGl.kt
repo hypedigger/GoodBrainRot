@@ -75,7 +75,7 @@ internal class ParrotGlView(ctx: Context, private val stage: ParrotStage) : Pace
         private var ex = 0f; private var ey = 0f; private var ez = 1f; private var tall = 4f; private var seen: FloatArray? = null
         private var wall = 0; private var bars = 0; private val buf = IntArray(2)
         private val amp = FloatArray(BARS); private val wave = FloatArray(HISTORY); private var tick = 0f
-        private var scale = 1f; private var scaleV = 0f; private var loud = 0f; private var village = 0f; private var micIn = 0f; private var boxIn = 0f
+        private var scale = 1f; private var scaleV = 0f; private var loud = 0f; private var village = 0f; private var micIn = 0f; private var boxIn = 0f; private var tower = 0f
         private var shown: FunVoice? = null; private var swapAt = -1f; private var glow = 0f
         private val phones = ParrotProps.phones(); private val mic = ParrotProps.mic(); private val small = Array(2) { ParrotProps.phones() }
         private val looks = FunVoice.entries.associateWith { ParrotProps.look(it, phones) }
@@ -129,9 +129,10 @@ internal class ParrotGlView(ctx: Context, private val stage: ParrotStage) : Pace
             // ---- les ombres des objets, avant tout le reste
             gl.shadow(MIC_X + 0.06f, MIC_Z + 0.03f, 0.72f * micIn, 0.52f * micIn, 0.46f * micIn, vp)
             for (s in SIDES) gl.shadow(s * BOX_X, BOX_Z + 0.02f, 0.72f * boxIn, 0.55f * boxIn, 0.42f * boxIn, vp)
-            // ---- les enceintes vibrent avec la voix
+            // ---- les enceintes vibrent avec la voix ; pour l'écho, une seconde pousse sous les deux petites, qui dépassent alors de tout
+            if (tower > 0.02f) for (s in SIDES) { place(s * BOX_X, BOX_Z, -s * 0.30f, boxIn * (1f + 0.035f * loud * sin(time * 55f + 1.5f))); for (i in 4..7) m[i] *= tower; m[13] = BOX_H; gl.prop(ParrotProps.SPEAKER, m, ParrotProps.SPEAKER_COLORS, vp, ex, ey, ez) }
             for (s in SIDES) { place(s * BOX_X, BOX_Z, -s * 0.30f, boxIn * (1f + 0.035f * loud * sin(time * 55f))); gl.prop(ParrotProps.SPEAKER, m, ParrotProps.SPEAKER_COLORS, vp, ex, ey, ez) }
-            for (i in 0..1) { val e = stage.echoes[i]; if (e.presence > 0.02f) { val s = if (i == 0) 1f else -1f; val k = 0.42f; at(s * BOX_X, 1.07f, BOX_Z, k); gl.draw(e, own, see[0], see[1], see[2], px / k * 1.15f, false) } }
+            for (i in 0..1) { val e = stage.echoes[i]; if (e.presence > 0.02f) { val s = if (i == 0) 1f else -1f; val k = 0.42f; at(s * BOX_X, BOX_H * (1f + tower), BOX_Z, k); gl.draw(e, own, see[0], see[1], see[2], px / k * 1.15f, false) } }
             // ---- la mascotte
             at(body, 0f, 0f, scale); gl.draw(stage.mascot, own, see[0], see[1], see[2], px / scale, h > 700)
             if (village > 0.02f) { place(body - 0.18f, 0f, 0f, 1f); for (i in 4..7) m[i] *= village; gl.prop(ParrotProps.VILLAGE, m, ParrotProps.VILLAGE_COLORS, vp, ex, ey, ez) }
@@ -148,6 +149,7 @@ internal class ParrotGlView(ctx: Context, private val stage: ParrotStage) : Pace
             val s = shown ?: v; val want = looks.getValue(s).scale
             scaleV += ((want - scale) * 90f - scaleV * 9f) * dt; scale += scaleV * dt
             village += ((if (s == FunVoice.GIANT) 1f else 0f) - village) * (1f - exp(-dt * 6f))
+            tower += ((if (s == FunVoice.ECHO) 1f else 0f) - tower) * (1f - exp(-dt * 7f))
             // ---- écouter, regarder
             c.listen(if (ear < 0f || talks) -1f else if (stage.hearing()) max(0.25f, ear) else ear * 0.35f)
             if (MascotFinger.recent()) {
@@ -237,7 +239,7 @@ internal class ParrotGlView(ctx: Context, private val stage: ParrotStage) : Pace
 
     private companion object {
         const val BARS = 31; const val HISTORY = 22; const val STEP = 0.045f
-        const val MIC_X = -1.34f; const val MIC_Z = 0.62f; const val BOX_X = 1.72f; const val BOX_Z = -1.25f
+        const val MIC_X = -1.34f; const val MIC_Z = 0.62f; const val BOX_X = 1.68f; const val BOX_H = 1.07f; const val BOX_Z = -1.25f
         val SIDES = floatArrayOf(-1f, 1f)
 
         const val WALL_V = """
