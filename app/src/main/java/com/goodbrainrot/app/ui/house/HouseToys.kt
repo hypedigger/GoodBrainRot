@@ -1,9 +1,9 @@
 package com.goodbrainrot.app.ui.house
 
-import com.goodbrainrot.app.ui.toy.Toy
-import com.goodbrainrot.app.ui.toy.clay
-import com.goodbrainrot.app.ui.toy.glow
-import com.goodbrainrot.app.ui.toy.palette
+import com.goodbrainrot.app.ui.clay.Toy
+import com.goodbrainrot.app.ui.clay.clay
+import com.goodbrainrot.app.ui.clay.glow
+import com.goodbrainrot.app.ui.clay.palette
 import kotlin.math.PI
 import kotlin.math.abs
 import kotlin.math.atan2
@@ -59,7 +59,7 @@ internal object HouseToys {
     val COIN = Toy("h_coin") { clay(0.014f) { disc(0, 0f, 0f, 0f, 0.13f, 0.028f, r = 0.018f); ring(1, 0f, 0f, 0.022f, 0.098f, 0.013f, flat = false); ring(1, 0f, 0f, -0.022f, 0.098f, 0.013f, flat = false); star(1, 0f, 0f, 0f, 0.062f, 0.038f) } }
 
     /** Une étoile dodue, face à l'enfant. */
-    private fun com.goodbrainrot.app.ui.toy.Clay.star(mat: Int, x: Float, y: Float, z: Float, r: Float, half: Float, blend: Float = 0f) =
+    private fun com.goodbrainrot.app.ui.clay.Clay.star(mat: Int, x: Float, y: Float, z: Float, r: Float, half: Float, blend: Float = 0f) =
         form(mat, x, y, z, r * 1.1f, r * 1.1f, half, blend = blend) { a, b, c ->
             val t = atan2(a, b); val k = 2f * PIF / 5f; val q = abs(t - k * Math.round(t / k)); val l = sqrt(a * a + b * b); val px = l * sin(q); val py = l * cos(q)
             // bord droit de la pointe (0, r) au creux

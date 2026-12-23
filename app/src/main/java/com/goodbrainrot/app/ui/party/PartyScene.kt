@@ -4,10 +4,10 @@ import com.goodbrainrot.app.ui.mascot.Mascot
 import com.goodbrainrot.app.ui.mascot.MascotDraw
 import com.goodbrainrot.app.ui.mascot.MascotGeo.smooth
 import com.goodbrainrot.app.ui.mascot.MascotSink
-import com.goodbrainrot.app.ui.toy.ToyDraw
-import com.goodbrainrot.app.ui.toy.ToyScene
-import com.goodbrainrot.app.ui.toy.ToySink
-import com.goodbrainrot.app.ui.toy.ToySprites
+import com.goodbrainrot.app.ui.clay.ToyDraw
+import com.goodbrainrot.app.ui.clay.ToyScene
+import com.goodbrainrot.app.ui.clay.ToySink
+import com.goodbrainrot.app.ui.clay.ToySprites
 import kotlin.math.PI
 import kotlin.math.abs
 import kotlin.math.cos

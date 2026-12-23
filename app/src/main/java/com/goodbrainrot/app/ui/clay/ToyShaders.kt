@@ -1,4 +1,4 @@
-package com.goodbrainrot.app.ui.toy
+package com.goodbrainrot.app.ui.clay
 
 /**
  * Les programmes des scènes de jouets (OpenGL ES 2.0) : même matière brillante et mêmes lumières de studio que la
