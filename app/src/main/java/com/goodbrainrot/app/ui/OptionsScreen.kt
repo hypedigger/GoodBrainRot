@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.HorizontalDivider
@@ -128,6 +129,16 @@ private fun LanguageSheet() {
 private fun BabySheet() {
     SheetTitle(stringResource(R.string.baby_mode_label), R.drawable.ic_baby)
     Text(text = stringResource(R.string.baby_mode_desc), fontSize = 15.sp, lineHeight = 21.sp, color = InkColor)
+    val talks by Settings.mascotTalksToBaby
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = Modifier.fillMaxWidth().padding(top = 12.dp)
+            .toggleable(value = talks, role = androidx.compose.ui.semantics.Role.Switch, onValueChange = { Settings.setMascotTalksToBaby(it) })
+    ) {
+        Switch(checked = talks, onCheckedChange = null)
+        Text(stringResource(R.string.mascot_talks), fontSize = 17.sp, lineHeight = 21.sp, modifier = Modifier.padding(start = 12.dp))
+    }
+    Text(stringResource(R.string.mascot_talks_hint), fontSize = 13.sp, lineHeight = 17.sp, modifier = Modifier.padding(start = 4.dp, top = 4.dp))
 }
 
 /** Soutien (Ko-fi), auteurs et licences, version. */

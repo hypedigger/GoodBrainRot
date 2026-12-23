@@ -64,6 +64,9 @@ import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.roundToInt
 import kotlin.math.sin
+import com.goodbrainrot.app.ui.fx.Celebration
+import com.goodbrainrot.app.ui.fx.Party
+import com.goodbrainrot.app.ui.fx.partyKeep
 
 // ===========================================================================
 // « Pluie d'étoiles » — écran de fin. Tout est dessiné au crayon gras, comme le décor de la nuit :
@@ -330,7 +333,7 @@ fun StarsGameOver(
                 }
                 if (!anim.stamped && t >= anim.tEnd) {
                     anim.stamped = true
-                    if (record) { SoundEngine.playFanfare(); Haptics.success(context) }
+                    if (record) { SoundEngine.playFanfare(); Celebration.burst(Party.BIG) }
                     else if (!anim.zero) { SoundEngine.playChime(); Haptics.tap(context) }
                 }
                 anim.time.floatValue = t
@@ -395,6 +398,7 @@ private fun CrayonButton(
         modifier = Modifier
             .offset { IntOffset((cx - wPx / 2f).roundToInt(), (cy - hPx / 2f).roundToInt()) }
             .size((wPx / dens).dp, (hPx / dens).dp)
+            .partyKeep()
             .graphicsLayer {
                 val t = anim.time.floatValue
                 val a = ((t - appearAt) / 0.32f).coerceIn(0f, 1f)

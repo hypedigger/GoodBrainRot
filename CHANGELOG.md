@@ -1,5 +1,23 @@
 # Nouveautés — GoodBrainRot
 
+## 6.0 — 2026-12-23
+- **BrainRot, la mascotte, arrive !** Un petit cerveau rose en 3D qui dit bonjour, suit le doigt des yeux, rit quand on le chatouille et félicite l'enfant. Ses lèvres bougent quand il parle.
+- **Il a ses humeurs et dix costumes**, qui se gagnent seulement en apprenant. Il danse aussi sur ce que l'enfant joue au piano, au xylophone et aux pads. On peut couper sa voix en mode bébé.
+- **Des récompenses qui explosent** : un coffre au trésor s'ouvre en fin de partie, avec les pièces et les nouveaux autocollants.
+- **L'île vit au rythme de la journée** : brume du matin, coucher de soleil, lanternes, lune et lucioles, à l'heure du téléphone.
+- **Des écrans en relief** : les décors bougent quand on penche le téléphone.
+- Questionnaires : une étoile gagnée ne reste plus vide à la fin.
+- **Nouveau jeu : « Les Tremblotins ».** Des petits animaux en gelée à aligner par trois ou plus. 72 niveaux dans six mondes, avec de la glace, du miel, des ballons et des œufs, et un mode calme sans objectif. On ne reste jamais bloqué.
+- **L'île aux jeux** a son îlot des Tremblotins : trois grosses gelées qui tremblent quand on les touche.
+- **Vroum : une carte du monde** pour choisir sa coupe. Chaque coupe est une île, la voiture roule de l'une à l'autre et la route s'allume avec les étoiles gagnées.
+- **Vroum : tunnels, ponts et bosses** sur les 20 circuits. La voiture décolle sur les bosses, et l'Océan a un tunnel de verre.
+- **Vroum : le temps passe pendant la course** : on part au matin, on arrive au coucher du soleil ou sous les étoiles.
+
+## 5.9 — 2026-12-23
+- **Bulles : cinq mondes.** Lagon, coucher de soleil, nuit polaire, ciel de bonbons et espace, chacun avec son décor et sa bulle surprise. Les deux derniers se gagnent avec des pièces ou des autocollants.
+- **Bulles : le décor s'enrichit** à mesure que l'enfant éclate des bulles : coraux, poissons, montgolfières, arc-en-ciel, aurore. Rien n'est jamais retiré.
+- **Bulles à deux**, sur le même écran : face à face avec le téléphone à plat, ou côte à côte. À la fin, les deux bulles n'en font plus qu'une, et personne ne perd.
+
 ## 5.8 — 2026-12-23
 - **« Petites mains », pour les 3-4 ans.** Quatre activités sans lire et sans perdre : retrouver les paires de chaussettes et de moufles, ranger dans les paniers, du plus petit au plus grand, et des puzzles.
 - **18 puzzles photo** de 4, 6, 9 ou 12 pièces selon l'âge ; un bouton change le nombre.

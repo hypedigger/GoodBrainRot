@@ -71,7 +71,11 @@ import com.goodbrainrot.app.ui.PaperTitle
 import com.goodbrainrot.app.ui.QuizFont
 import com.goodbrainrot.app.ui.QuizInk
 import com.goodbrainrot.app.ui.QuizText
+import com.goodbrainrot.app.ui.RewardParty
 import com.goodbrainrot.app.ui.RewardStrip
+import com.goodbrainrot.app.ui.RunRewardParty
+import com.goodbrainrot.app.ui.fx.Party
+import com.goodbrainrot.app.ui.fx.partyStage
 import com.goodbrainrot.app.ui.Routes
 import com.goodbrainrot.app.ui.menuGlass
 import com.goodbrainrot.app.ui.quizPaper
@@ -103,7 +107,8 @@ internal fun BallMenu(icons: Map<Int, ImageBitmap>, want: (Int) -> Unit, onPlay:
     BoxWithConstraints(Modifier.fillMaxSize()) {
         val land = maxWidth > maxHeight; val big = minOf(maxWidth, maxHeight) >= 560.dp
         val title = stringResource(R.string.activity_ball); val row = (maxHeight * 0.125f).coerceIn(74.dp, 140.dp)
-        PaperTitle(title, Modifier.align(Alignment.TopCenter).padding(horizontal = 62.dp).padding(top = if (land) 2.dp else 6.dp).fillMaxWidth().height(if (land) (if (big) 92.dp else 54.dp) else if (big) 116.dp else 76.dp))
+        if (land) PaperTitle(title, Modifier.align(Alignment.TopStart).padding(start = 62.dp, top = 2.dp).width(maxWidth * 0.44f).height(if (big) 104.dp else 60.dp))
+        else PaperTitle(title, Modifier.align(Alignment.TopCenter).padding(horizontal = 62.dp).padding(top = 6.dp).fillMaxWidth().height(if (big) 116.dp else 76.dp))
         if (land) Row(Modifier.align(Alignment.BottomCenter).padding(horizontal = 16.dp, vertical = 12.dp).widthIn(max = 900.dp).fillMaxWidth().height((maxHeight * 0.36f).coerceIn(104.dp, 190.dp)), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             for (i in 0..2) TownCard(i, finals[i], big, icons, want, Modifier.weight(1f).fillMaxHeight()) { onPlay(i) }
         } else Column(Modifier.align(Alignment.BottomCenter).padding(horizontal = 18.dp, vertical = 16.dp).widthIn(max = 620.dp).fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(11.dp)) {
@@ -245,13 +250,16 @@ private fun DrawScope.finger(tip: Offset, s: Float, a: Float) = rotate(-18f, tip
 internal fun BallEnd(r: BallResult, icons: Map<Int, ImageBitmap>, want: (Int) -> Unit, onReplay: () -> Unit, onTowns: () -> Unit, onOpenReward: (String) -> Unit) {
     val title = stringResource(when (r.finale) { BallFinale.PLANET -> R.string.ball_end_planet; BallFinale.SNOWMAN -> R.string.ball_end_snowman; BallFinale.FIREWORKS -> R.string.ball_end_fireworks })
     val goal = remember { Settings.coins.intValue.let { now -> Rewards.justWithinReach(shopGoals(), now - r.earned, now) } }
+    // (on regarde d'abord ce que la boule est devenue, puis le coffre s'ouvre)
+    val party = remember(r) { RewardParty(r.earned, goal, emptyList(), if (r.record) Party.BIG else Party.MEDIUM) }
+    RunRewardParty(party, 2100L)
     BoxWithConstraints(Modifier.fillMaxSize()) {
         val land = maxWidth > maxHeight; val unit = (72.dp * (minOf(maxWidth, maxHeight) / 400.dp)).coerceIn(56.dp, 104.dp)
         val rise = remember { Animatable(0f) }; LaunchedEffect(Unit) { delay(450); rise.animateTo(1f, spring(dampingRatio = 0.75f, stiffness = 200f)) }
         val card: @Composable (Modifier) -> Unit = { m ->
             Column(m.graphicsLayer { translationY = (1f - rise.value) * size.height * 0.6f; alpha = rise.value.coerceIn(0f, 1f) }, verticalArrangement = Arrangement.spacedBy(if (land) 7.dp else 9.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                 Found(r, icons, want, unit)
-                RewardStrip(r.earned, goal, emptyList(), startAt = 1100L, modifier = Modifier.fillMaxWidth(), height = (unit * 0.82f).coerceIn(50.dp, 80.dp), onGoal = { onOpenReward(it.route) }, onAlbum = { onOpenReward(Routes.album()) })
+                RewardStrip(party, modifier = Modifier.fillMaxWidth(), height = (unit * 0.82f).coerceIn(50.dp, 80.dp), onGoal = { onOpenReward(it.route) }, onAlbum = { onOpenReward(Routes.album()) })
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
                     EndButton(stringResource(R.string.ball_towns), primary = false, appearAt = 1100L, modifier = Modifier.weight(0.46f).height(unit * 0.84f), onClick = onTowns)
                     EndButton(stringResource(R.string.replay), primary = true, appearAt = 950L, modifier = Modifier.weight(0.54f).height(unit * 0.92f), onClick = onReplay)
@@ -259,11 +267,16 @@ internal fun BallEnd(r: BallResult, icons: Map<Int, ImageBitmap>, want: (Int) ->
             }
         }
         if (land) {
+            val wide = minOf(maxWidth * 0.53f, 600.dp)
+            Spacer(Modifier.align(Alignment.BottomStart).width(maxWidth - wide - 22.dp).height(maxHeight - unit * 0.95f - 8.dp).partyStage())
             PaperTitle(title, Modifier.align(Alignment.TopStart).padding(start = 60.dp, top = 4.dp).width(maxWidth * 0.40f).height(unit * 0.95f))
-            card(Modifier.align(Alignment.CenterEnd).padding(end = 14.dp, top = 6.dp, bottom = 6.dp).width(minOf(maxWidth * 0.53f, 600.dp)))
+            card(Modifier.align(Alignment.CenterEnd).padding(end = 14.dp, top = 6.dp, bottom = 6.dp).width(wide))
         } else {
-            PaperTitle(title, Modifier.align(Alignment.TopCenter).padding(start = 14.dp, end = 14.dp, top = 50.dp).fillMaxWidth().height(unit * 1.05f))
-            card(Modifier.align(Alignment.BottomCenter).padding(horizontal = 14.dp, vertical = 14.dp).widthIn(max = 640.dp).fillMaxWidth())
+            Column(Modifier.fillMaxSize().padding(start = 14.dp, end = 14.dp, top = 50.dp, bottom = 14.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                PaperTitle(title, Modifier.fillMaxWidth().height(unit * 1.05f))
+                Spacer(Modifier.weight(1f).fillMaxWidth().partyStage())
+                card(Modifier.widthIn(max = 640.dp).fillMaxWidth())
+            }
         }
     }
 }

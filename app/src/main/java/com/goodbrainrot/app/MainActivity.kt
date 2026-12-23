@@ -62,6 +62,8 @@ class MainActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         CrashLog.install(this)
+        // essais seulement : « --ef hour 21.5 » impose l'heure de l'île aux jeux, « --ef hour_speed 0.5 » la fait défiler
+        if (BuildConfig.DEBUG) com.goodbrainrot.app.ui.island.IslandDay.run { forced = intent?.getFloatExtra("hour", -1f) ?: -1f; speed = intent?.getFloatExtra("hour_speed", 0f) ?: 0f }
         Settings.init(this)
         // Un lancement = une création « à neuf » de l'activité (pas une recréation : changement de langue, retour après arrêt du process).
         if (savedInstanceState == null) Settings.countLaunch()
@@ -88,7 +90,8 @@ class MainActivity : AppCompatActivity() {
                         .background(MaterialTheme.colorScheme.background)
                         .safeDrawingPadding()
                 ) {
-                    AppNavHost()
+                    com.goodbrainrot.app.ui.fx.TiltHost()
+                    com.goodbrainrot.app.ui.fx.CelebrationHost { AppNavHost() }
                 }
             }
         }
@@ -133,6 +136,7 @@ class MainActivity : AppCompatActivity() {
 
     override fun dispatchTouchEvent(ev: android.view.MotionEvent): Boolean {
         FramePacer.onTouch(ev)
+        com.goodbrainrot.app.ui.mascot.MascotFinger.onTouch(ev)
         return super.dispatchTouchEvent(ev)
     }
 

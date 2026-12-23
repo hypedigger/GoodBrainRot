@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- BrainRot, the mascot. Every mascot_say_* line is spoken aloud (soft voice): see scripts/make_voice_list.py -->
+<resources>
+    <string name="mascot_name">BrainRot, la mascotte</string>
+    <string name="mascot_talks">La mascotte parla in modalità bebè</string>
+    <string name="mascot_talks_hint">Se disattivi, resta in silenzio in modalità bebè, ma si muove ancora.</string>
+    <string name="mascot_say_hello1">Ciao! Giochiamo insieme?</string>
+    <string name="mascot_say_hello2">Eccoti qui! Che gioia!</string>
+    <string name="mascot_say_hello3">Ehi! Cosa facciamo oggi?</string>
+    <string name="mascot_say_touch1">Hi hi, mi fai il solletico!</string>
+    <string name="mascot_say_touch2">Ancora, ancora!</string>
+    <string name="mascot_say_touch3">Mi piaci tanto!</string>
+    <string name="mascot_say_three1">Evviva! Che super cervello!</string>
+    <string name="mascot_say_three2">Tre stelle! È meraviglioso!</string>
+    <string name="mascot_say_two1">Ben fatto! Impari in fretta!</string>
+    <string name="mascot_say_two2">Due stelle, che bello!</string>
+    <string name="mascot_say_one1">Impariamo insieme. Riproviamo?</string>
+    <string name="mascot_say_one2">Già una stella! Ne vinciamo un\'altra?</string>
+    <string name="mascot_say_song1">Che bella musica!</string>
+    <string name="mascot_say_song2">Suoni benissimo! La adoro!</string>
+    <string name="wardrobe_title">I costumi di BrainRot</string>
+    <string name="wardrobe_open">Costumi</string>
+    <string name="costume_none">Al naturale!</string>
+    <string name="costume_none_how">Tocca un costume per provarlo.</string>
+    <string name="costume_worn">Mi sta bene, vero?</string>
+    <string name="costume_sunglasses">Occhiali da sole</string>
+    <string name="costume_rain">Impermeabile</string>
+    <string name="costume_headphones">Cuffie</string>
+    <string name="costume_cook">Cappello da cuoco</string>
+    <string name="costume_nightcap">Berretto da notte</string>
+    <string name="costume_explorer">Cappello da esploratore</string>
+    <string name="costume_dino">Cappuccio da dinosauro</string>
+    <string name="costume_graduate">Cappello da sapiente</string>
+    <string name="costume_astronaut">Tuta spaziale</string>
+    <string name="costume_crown">Corona d\'oro</string>
+    <string name="costume_how_colors">Impara 4 colori</string>
+    <string name="costume_how_flowers">Impara 4 fiori</string>
+    <string name="costume_how_songs">Suona 2 brani fino in fondo</string>
+    <string name="costume_how_jobs">Impara 4 mestieri</string>
+    <string name="costume_how_numbers">Impara 5 numeri</string>
+    <string name="costume_how_animals">Impara 6 animali</string>
+    <string name="costume_how_dinos">Impara 5 dinosauri</string>
+    <string name="costume_how_letters">Impara 8 lettere</string>
+    <string name="costume_how_all">Impara 50 cose in tutti i quiz</string>
+    <string name="costume_how_crown">Vinci tutti gli altri costumi</string>
+    <string name="mascot_say_evening1">Buonasera! Ho un po\' di sonno.</string>
+    <string name="mascot_say_wake">Oh! Stavo sognando!</string>
+    <string name="mascot_say_bored">Psst! Giochiamo?</string>
+    <string name="mascot_say_costume_new">Guarda! Un nuovo costume!</string>
+    <string name="mascot_say_costume1">Come sto?</string>
+    <string name="mascot_say_costume2">Oh, che bello!</string>
+    <string name="mascot_say_dance1">La tua musica mi fa ballare!</string>
+    <string name="mascot_say_dance2">Ancora! Voglio ballare!</string>
+</resources>

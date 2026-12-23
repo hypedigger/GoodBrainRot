@@ -13,7 +13,7 @@ package com.goodbrainrot.app.ui.bubbles
 
 internal object BubblesShaders {
 
-    private const val PRECISION = """
+    const val PRECISION = """
 #ifdef GL_FRAGMENT_PRECISION_HIGH
 precision highp float;
 #else
@@ -25,19 +25,21 @@ precision mediump float;
     const val SCENE_VS = """
 attribute vec2 aPos;
 uniform vec2 uInset;
+uniform float uFlip;
 varying vec2 vUv;
 void main() {
     vec2 uv = aPos * 0.5 + 0.5;
     vUv = (uv - uInset) / (1.0 - 2.0 * uInset);
-    gl_Position = vec4(aPos, 0.0, 1.0);
+    gl_Position = vec4(aPos * uFlip, 0.0, 1.0);
 }
 """
 
-    private const val SCENE_HEAD = PRECISION + """
+    const val SCENE_HEAD = PRECISION + """
 uniform sampler2D uNoise;
 uniform float uTime;
 uniform vec2 uSize;
 uniform vec3 uCard;
+uniform float uWon;
 varying vec2 vUv;
 
 float nR(vec2 p) { return texture2D(uNoise, p).r; }
@@ -49,6 +51,15 @@ float fbm(vec2 p) {
     s += 0.0625 * nG(p * 8.11 + vec2(0.11, 0.87));
     return s * 1.0667;
 }
+// émerveillement : 0 → 1 quand le palier k (1 à 5) est atteint
+float wk(float k) { return smoothstep(k - 1.0, k, uWon); }
+vec3 bowHue(float x) { return clamp(0.55 + 0.55 * cos(6.2832 * (x * 0.80 + vec3(0.0, 0.33, 0.67))), 0.0, 1.0); }
+// arc-en-ciel : anneau de centre c, de rayon r et d'épaisseur w ; rend la couleur et la force
+vec4 bow(vec2 p, vec2 c, float r, float w) {
+    float x = (length(p - c) - r) / w;
+    float m = smoothstep(0.0, 0.22, x) * smoothstep(1.0, 0.78, x);
+    return vec4(bowHue(1.0 - x), m);
+}
 // coins arrondis + ombre portée (cartes du menu) ; en plein écran : rayon 0, opacité 1
 vec4 finish(vec3 col) {
     vec2 q = abs(vUv - 0.5) * uSize - (0.5 * uSize - vec2(uCard.x));
@@ -56,6 +67,20 @@ vec4 finish(vec3 col) {
     float inside = clamp(0.5 - d, 0.0, 1.0);
     float sh = 0.40 * exp(-max(d, 0.0) / max(uCard.y, 1.0)) * (1.0 - inside) * step(0.5, uCard.y);
     return vec4(col * inside, inside + sh) * uCard.z;
+}
+"""
+
+    /** Étoiles qui scintillent : une par case d'une grille de n cases, si le tirage dépasse thr ; rad = rayon. */
+    const val STARS = """
+float starLayer(vec2 p, float n, float thr, float rad) {
+    vec2 g = p * n;
+    vec2 id = floor(g);
+    vec2 f = g - id;
+    vec4 h = texture2D(uNoise, (id + 0.5) / 256.0);
+    vec4 h2 = texture2D(uNoise, (id + vec2(37.5, 101.5)) / 256.0);
+    vec2 c = 0.2 + 0.6 * vec2(h.b, h.a);
+    float tw = 0.65 + 0.35 * sin(uTime * (1.0 + 3.0 * h2.a) + h2.a * 40.0);
+    return step(thr, h2.b) * tw * smoothstep(rad, 0.0, length(f - c)) * (0.45 + 0.55 * h2.a);
 }
 """
 
@@ -80,7 +105,10 @@ void main() {
     float r2 = nG(vec2(a * 0.71 - t * 0.0050, 0.61 + t * 0.004));
     float rays = smoothstep(0.42, 0.80, r1) * 0.65 + smoothstep(0.50, 0.85, r2) * 0.40;
     rays *= smoothstep(0.02, 0.90, y) * (0.55 + 0.45 * y);
-    col += vec3(0.40, 0.80, 0.70) * rays * 0.45;
+    vec3 rayC = mix(vec3(0.40, 0.80, 0.70), bowHue(fract(a * 0.9 + t * 0.01)) * 0.95, 0.75 * wk(4.0));
+    col += rayC * rays * (0.45 + 0.30 * wk(1.0) + 0.15 * wk(4.0));
+    // cinquième palier : la surface devient rose et or
+    col = mix(col, vec3(1.00, 0.72, 0.62), wk(5.0) * smoothstep(0.55, 1.05, y) * 0.55);
 
     vec2 cp = vec2(p.x, y * 3.2);
     float c1 = nR(cp * 0.55 + vec2(t * 0.010, t * 0.007));
@@ -105,6 +133,25 @@ void main() {
     }
     col = mix(col, mix(vec3(0.03, 0.30, 0.44), col, 0.35), weedB);
 
+    // deuxième palier : des coraux de toutes les couleurs poussent au pied du récif
+    float grow = wk(2.0);
+    if (grow > 0.0) for (int i = 0; i < 7; i++) {
+        float fi = float(i);
+        vec2 cc = vec2((fi + 0.5 + 0.6 * sin(fi * 7.3)) / 7.0 * asp, 0.085 + 0.02 * sin(fi * 3.7));
+        vec2 q = p - cc;
+        float R = (0.075 + 0.045 * fract(fi * 0.618 + 0.3)) * grow * min(1.0, 0.55 + 0.45 * asp);
+        float an = atan(q.x, q.y + 0.004);
+        float r = length(q);
+        float edge = R * (0.86 + 0.10 * cos(an * 9.0 + fi) + 0.05 * sin(t * 0.8 + an * 3.0 + fi));
+        float fan = 0.55 + 0.45 * smoothstep(-0.2, 0.7, cos(an * 26.0 + sin(r * 60.0) * 0.8));
+        float m = smoothstep(edge, edge - 0.006, r) * step(-0.05, q.y);
+        vec3 cor = mix(vec3(1.00, 0.36, 0.48), vec3(1.00, 0.66, 0.26), fract(fi * 0.41));
+        cor = mix(cor, vec3(0.74, 0.42, 1.00), step(0.66, fract(fi * 0.29 + 0.2)));
+        cor *= 0.50 + 0.60 * r / max(R, 0.001);
+        cor += vec3(1.00, 0.85, 0.70) * smoothstep(edge - 0.018, edge - 0.004, r) * (0.25 + 0.35 * wk(3.0));
+        col = mix(col, mix(col, cor, 0.55 + 0.45 * fan), m * 0.95);
+    }
+
     float fl = 0.080 + 0.06 * nR(vec2(p.x * 0.17 + 0.11, 0.57)) + 0.010 * sin(p.x * 9.0 + 0.7);
     float flM = smoothstep(fl + 0.004, fl - 0.004, y);
     vec3 sand = mix(vec3(0.16, 0.42, 0.56), vec3(0.50, 0.76, 0.70), smoothstep(fl - 0.11, fl, y));
@@ -123,6 +170,8 @@ void main() {
         weed = max(weed, m);
     }
     vec3 weedC = mix(vec3(0.01, 0.20, 0.30), vec3(0.06, 0.48, 0.42), smoothstep(0.04, 0.30, y));
+    // troisième palier : les algues s'illuminent de proche en proche
+    weedC += vec3(0.25, 0.95, 0.70) * wk(3.0) * smoothstep(0.05, 0.28, y) * (0.40 + 0.35 * sin(t * 1.6 + p.x * 9.0));
     col = mix(col, weedC, weed * 0.94);
 
     float sy = 0.962 + 0.010 * sin(p.x * 11.0 + t * 0.8) + 0.007 * sin(p.x * 23.0 - t * 1.3);
@@ -136,7 +185,7 @@ void main() {
 """
 
     /** Niveau Enfant — ciel du soir : soleil bas, nuages éclairés par en dessous, collines en plans successifs. */
-    const val SUNSET_FS = SCENE_HEAD + """
+    const val SUNSET_FS = SCENE_HEAD + STARS + """
 void main() {
     float asp = uSize.x / uSize.y;
     float y = vUv.y;
@@ -151,6 +200,11 @@ void main() {
     float sd = length(p - sun);
     col += vec3(1.00, 0.62, 0.30) * exp(-sd * 5.5) * 0.55;
     col += vec3(1.00, 0.85, 0.55) * exp(-sd * 16.0) * 0.60;
+    // quatrième palier : les premières étoiles ; cinquième : le soleil lance de longs rayons
+    if (uWon > 3.0) col += vec3(1.0, 0.95, 0.85) * smoothstep(0.50, 0.80, y) * wk(4.0) * (starLayer(p, 26.0, 0.45, 0.075) + starLayer(p + 3.7, 10.0, 0.55, 0.080) * 1.2);
+    float sa = atan(p.y - sun.y, p.x - sun.x);
+    col += vec3(1.00, 0.72, 0.38) * wk(5.0) * smoothstep(0.1, 0.9, 0.5 + 0.5 * sin(sa * 16.0 + t * 0.25)) * exp(-sd * 1.7) * 0.34;
+    col += vec3(1.00, 0.45, 0.42) * wk(1.0) * exp(-sd * 2.4) * 0.22;
     col = mix(col, vec3(1.00, 0.97, 0.84), smoothstep(0.062, 0.056, sd));
 
     vec2 cp = vec2(p.x * 0.24 + t * 0.0040, y * 0.50 + 0.3);
@@ -171,6 +225,12 @@ void main() {
     float sm = smoothstep(0.50, 0.68, st) * smoothstep(0.20, 0.30, y) * smoothstep(0.50, 0.36, y);
     col = mix(col, vec3(1.00, 0.72, 0.54), sm * 0.55);
 
+    // troisième palier : un arc-en-ciel enjambe les collines
+    if (uWon > 2.0) {
+        vec4 rb = bow(p, vec2(asp * 0.40, 0.10), 0.36 + 0.16 * min(asp, 1.2), 0.085);
+        col = mix(col, mix(col, vec3(1.0), 0.15) * 0.55 + rb.rgb * 0.62, rb.a * 0.62 * wk(3.0));
+    }
+
     float h1 = 0.200 + 0.080 * nR(vec2(p.x * 0.24 + 0.21, 0.13)) + 0.020 * nG(vec2(p.x * 0.70, 0.40));
     vec3 hc1 = mix(vec3(0.74, 0.38, 0.50), vec3(0.95, 0.56, 0.48), smoothstep(h1 - 0.05, h1, y));
     col = mix(col, hc1, smoothstep(h1 + 0.003, h1 - 0.003, y));
@@ -180,23 +240,16 @@ void main() {
     float h3 = 0.055 + 0.085 * nR(vec2(p.x * 0.27 + 0.83, 0.37)) + 0.010 * nG(vec2(p.x * 1.6, 0.61));
     vec3 hc3 = mix(vec3(0.20, 0.09, 0.27), vec3(0.34, 0.15, 0.34), smoothstep(h3 - 0.05, h3, y));
     col = mix(col, hc3, smoothstep(h3 + 0.003, h3 - 0.003, y));
+    // deuxième palier : des lucioles s'allument dans les collines
+    if (uWon > 1.0) col += vec3(1.00, 0.80, 0.35) * wk(2.0) * smoothstep(h2 + 0.02, h2 - 0.02, y)
+        * (starLayer(p + 1.3, 22.0, 0.55, 0.20) * 0.75 + starLayer(p + vec2(0.4 + 0.004 * sin(t), 5.0), 9.0, 0.45, 0.13) * 1.1);
 
     gl_FragColor = finish(col);
 }
 """
 
     /** Niveau Expert — nuit polaire : étoiles qui scintillent, lune, aurores, montagnes enneigées, lac miroir. */
-    const val AURORA_FS = SCENE_HEAD + """
-float starLayer(vec2 p, float n, float thr, float rad) {
-    vec2 g = p * n;
-    vec2 id = floor(g);
-    vec2 f = g - id;
-    vec4 h = texture2D(uNoise, (id + 0.5) / 256.0);
-    vec4 h2 = texture2D(uNoise, (id + vec2(37.5, 101.5)) / 256.0);
-    vec2 c = 0.2 + 0.6 * vec2(h.b, h.a);
-    float tw = 0.65 + 0.35 * sin(uTime * (1.0 + 3.0 * h2.a) + h2.a * 40.0);
-    return step(thr, h2.b) * tw * smoothstep(rad, 0.0, length(f - c)) * (0.45 + 0.55 * h2.a);
-}
+    const val AURORA_FS = SCENE_HEAD + STARS + """
 float ridge(float n) { return 1.0 - abs(2.0 * n - 1.0); }
 void main() {
     float asp = uSize.x / uSize.y;
@@ -212,6 +265,14 @@ void main() {
 
     vec3 col = mix(vec3(0.05, 0.15, 0.29), vec3(0.015, 0.03, 0.11), smoothstep(0.15, 0.85, y));
 
+    // quatrième palier : la Voie lactée traverse le ciel
+    if (uWon > 3.0) {
+        float mw = p.x * 0.55 + (y - 0.80);
+        float mb = exp(-(mw - 0.12 * asp) * (mw - 0.12 * asp) * 26.0) * smoothstep(0.30, 0.60, y);
+        vec2 mq = vec2(p.x * 0.80 + p.y * 0.60, p.y * 0.80 - p.x * 0.60) * vec2(0.30, 0.52);
+        float mn = fbm(mq + 0.05 * (nG(mq * 1.7) - 0.5));
+        col += (vec3(0.34, 0.36, 0.66) * smoothstep(0.34, 0.66, mn) + vec3(0.42, 0.24, 0.40) * smoothstep(0.52, 0.76, mn)) * mb * wk(4.0);
+    }
     float sf = smoothstep(0.26, 0.55, y);
     col += vec3(0.85, 0.92, 1.00) * sf * (starLayer(p, 36.0, 0.50, 0.060) * 0.8 + starLayer(p + 3.7, 13.0, 0.62, 0.075) * 1.2);
 
@@ -234,8 +295,13 @@ void main() {
         float ray = 0.30 + 0.70 * nG(vec2(p.x * 1.7 + fi * 0.5 + 0.15 * sin(t * 0.07 + fi), t * 0.012 + fi * 0.3));
         float inten = smoothstep(-0.05, 0.01, hh) * exp(-max(hh, 0.0) * (3.3 + 1.2 * fi)) * ray;
         inten *= smoothstep(0.28, 0.66, nR(vec2(xw * 1.7 - t * 0.003, 0.80 - fi * 0.3)));
-        aur += mix(vec3(0.12, 1.00, 0.55), vec3(0.60, 0.28, 1.00), smoothstep(0.02, 0.24, hh)) * inten;
+        // troisième palier : l'aurore prend toutes les couleurs
+        vec3 ac = mix(vec3(0.12, 1.00, 0.55), vec3(0.60, 0.28, 1.00), smoothstep(0.02, 0.24, hh));
+        ac = mix(ac, bowHue(abs(fract(p.x * 0.28 + hh * 0.75 + fi * 0.11 + t * 0.01) * 2.0 - 1.0)) * 1.15, 0.75 * wk(3.0));
+        aur += ac * inten;
     }
+    aur *= 1.0 + 0.45 * wk(1.0) + 0.30 * wk(5.0);
+    aur /= 1.0 + 0.50 * wk(1.0) * max(aur.r, max(aur.g, aur.b));     // garde ses couleurs au lieu de blanchir
     col += aur * 1.05;
 
     vec2 mp = vec2(asp * 0.76, 0.80);
@@ -249,13 +315,15 @@ void main() {
     float snowLine = 0.275 + 0.045 * nG(vec2(p.x * 1.9, 0.35)) + 0.014 * nR(vec2(p.x * 6.0, 0.62)) + 0.35 * (m1 - y) * nG(vec2(p.x * 3.1, 0.9));
     float snow = smoothstep(snowLine - 0.004, snowLine + 0.004, y);
     vec3 rock = mix(vec3(0.03, 0.07, 0.17), vec3(0.09, 0.15, 0.30), smoothstep(0.15, m1, y));
-    vec3 snowC = vec3(0.55, 0.68, 0.82) * (0.80 + 0.22 * nR(vec2(p.x * 1.3, y * 2.0))) + aur * 0.12;
+    vec3 snowC = vec3(0.55, 0.68, 0.82) * (0.80 + 0.22 * nR(vec2(p.x * 1.3, y * 2.0))) + aur * (0.12 + 0.55 * wk(2.0));
     col = mix(col, mix(rock, snowC, snow), smoothstep(m1 + 0.003, m1 - 0.003, y));
     float m2 = 0.15 + 0.085 * ridge(nG(vec2(p.x * 0.30 + 0.90, 0.19))) + 0.03 * ridge(nR(vec2(p.x * 1.0 + 0.3, 0.83)));
     vec3 mc2 = mix(vec3(0.02, 0.05, 0.12), vec3(0.06, 0.13, 0.25), smoothstep(m2 - 0.08, m2, y));
     col = mix(col, mc2, smoothstep(m2 + 0.003, m2 - 0.003, y));
 
-    col = mix(col, col * 0.72 + vec3(0.0, 0.014, 0.035), refl);
+    col = mix(col, col * (0.72 + 0.26 * wk(2.0)) + vec3(0.0, 0.014, 0.035), refl);
+    // cinquième palier : la neige se met à briller
+    if (uWon > 4.0) col += vec3(0.80, 0.95, 1.00) * wk(5.0) * smoothstep(0.40, 0.28, y) * (1.0 - refl) * starLayer(p + 2.1, 40.0, 0.50, 0.16);
     col += vec3(0.20, 0.32, 0.42) * smoothstep(0.010, 0.0, abs(sy - lakeY)) * 0.5;
 
     gl_FragColor = finish(col);
@@ -280,26 +348,36 @@ void main() {
 
     const val BLIT_VS = """
 attribute vec2 aPos;
+uniform vec4 uUv;
 varying vec2 vUv;
+varying vec2 vTex;
 void main() {
     vUv = aPos * 0.5 + 0.5;
+    vTex = uUv.xy + uUv.zw * vUv;
     gl_Position = vec4(aPos, 0.0, 1.0);
 }
 """
 
-    /** Recopie du décor à l'écran : éclair, rosissement des dernières secondes, vignettage, tramage. */
+    /** Recopie du décor à l'écran : éclair, rosissement des dernières secondes, couleur du joueur, voile, vignettage, tramage. */
     const val BLIT_FS = PRECISION + """
 uniform sampler2D uTex;
 uniform sampler2D uNoise;
 uniform vec4 uFx;
+uniform vec4 uSide;
 varying vec2 vUv;
+varying vec2 vTex;
 void main() {
-    vec3 c = texture2D(uTex, vUv).rgb;
+    vec3 c = texture2D(uTex, vTex).rgb;
     float v = distance(vUv, vec2(0.5));
     c *= 1.0 - 0.16 * smoothstep(0.35, 0.85, v);
     c += uFx.x * vec3(0.26, 0.22, 0.30);
     c = mix(c, vec3(1.00, 0.36, 0.52), uFx.y * (0.10 + 0.50 * smoothstep(0.30, 0.80, v)));
     c *= 1.0 - 0.42 * uFx.z;
+    // à deux : le bord du côté prend la couleur du joueur
+    vec2 e = abs(vUv - 0.5) * 2.0;
+    c = mix(c, uSide.rgb, uSide.a * (0.42 * smoothstep(0.80, 1.0, max(e.x, e.y)) + 0.05));
+    // voile de lumière : passage d'un écran à l'autre
+    c = mix(c, vec3(0.45, 0.66, 0.90), uFx.w);     // voile bleu ciel, doux pour les yeux même la nuit
     c += (texture2D(uNoise, gl_FragCoord.xy / 256.0).a - 0.5) / 128.0;
     gl_FragColor = vec4(c, 1.0);
 }
@@ -313,6 +391,7 @@ attribute vec4 aPar;
 attribute vec4 aFx;
 attribute vec4 aTap;
 uniform vec2 uResV;
+uniform float uFlip;
 varying vec2 vP;
 varying vec4 vPar;
 varying vec4 vFx;
@@ -323,7 +402,7 @@ void main() {
     vPar = aPar;
     vFx = aFx;
     vTap = aTap;
-    gl_Position = vec4(pos.x / uResV.x * 2.0 - 1.0, 1.0 - pos.y / uResV.y * 2.0, 0.0, 1.0);
+    gl_Position = vec4(vec2(pos.x / uResV.x * 2.0 - 1.0, 1.0 - pos.y / uResV.y * 2.0) * uFlip, 0.0, 1.0);
 }
 """
 
@@ -334,6 +413,7 @@ void main() {
      * légère dispersion des couleurs, reflet de fenêtre + contre-reflet, tremblement du contour.
      * vPar = rayon px, graine, teinte, opacité ; vFx = tremblement, flou, déchirure (-1 = non), genre (1 = grosse
      * bulle à étoile, 2 = bulle surprise) ; vTap = point touché (xy), décalage de phase, éclair.
+     * uBgR : centre et demi-taille du décor dans la texture (demi-taille négative : côté retourné) ; uTint : couleur du joueur.
      * Bulle surprise entière : vTap.xy = (avancement 0..1, sursaut de la dernière fissure).
      */
     const val BUBBLE_FS = PRECISION + """
@@ -341,6 +421,8 @@ uniform sampler2D uBg;
 uniform sampler2D uNoise;
 uniform vec2 uInvRes;
 uniform float uTimeF;
+uniform vec4 uBgR;
+uniform vec4 uTint;
 varying vec2 vP;
 varying vec4 vPar;
 varying vec4 vFx;
@@ -377,7 +459,7 @@ void main() {
 
     // réfraction : le décor est replié vers le centre près du bord, rouge et bleu légèrement décalés
     float bend = d * d * d * d * d;
-    vec2 off = -pn * bend * R * uInvRes * 1.15;
+    vec2 off = -pn * bend * R * uInvRes * 1.15 * sign(uBgR.w);
     vec3 refr;
     refr.r = texture2D(uBg, suv + off * 0.90).r;
     refr.g = texture2D(uBg, suv + off).g;
@@ -386,7 +468,7 @@ void main() {
 
     // reflets du décor : mini-panorama à l'endroit (face avant) et à l'envers (face arrière)
     vec2 rxy = 2.0 * z * pn;
-    vec3 env = texture2D(uBg, vec2(0.5) + rxy * 0.46).rgb * 0.62 + texture2D(uBg, vec2(0.5) - rxy * 0.40).rgb * 0.38;
+    vec3 env = texture2D(uBg, uBgR.xy + rxy * 0.92 * uBgR.zw).rgb * 0.62 + texture2D(uBg, uBgR.xy - rxy * 0.80 * uBgR.zw).rgb * 0.38;
 
     // irisation : épaisseur du film = volutes lentes qui coulent + film plus épais en bas
     vec2 q = pn * 0.042 + vec2(seed * 3.1, seed * 7.7);
@@ -412,6 +494,11 @@ void main() {
     vec3 tint = 0.5 + 0.5 * cos(6.2832 * (vPar.z + vec3(0.0, 0.33, 0.67)));
     col += mix(vec3(1.0), tint, 0.6) * (0.015 + 0.05 * d * d);
     alpha += 0.02 + 0.10 * smoothstep(0.72, 1.0, d);
+
+    // à deux : chacun ses bulles, au bord de sa couleur
+    float own = uTint.a * smoothstep(0.55, 0.98, d);
+    col = mix(col, uTint.rgb, own * 0.62);
+    alpha = mix(alpha, 1.0, own * 0.55);
 
     // reflets nets : croissant en haut à gauche, point chaud, contre-reflet en bas à droite, liseré
     float soft = 0.010 + blur * 0.22;
@@ -479,6 +566,65 @@ void main() {
         alpha += core * 0.55 + halo * 0.40;
     }
 
+    // la bulle prend les couleurs de son monde (SKIN est défini à la compilation, voir BubblesRenderer.bubbleProgram)
+    if (vFx.w < 1.5 && blur < 0.28) {
+        float mid = vFx.w > 0.5 ? smoothstep(0.52, 0.74, d) : 1.0;     // (l'étoile d'une grosse bulle reste bien visible)
+#if SKIN == 1
+        // ciel du soir : une lueur de lampion au creux de la bulle, et des grains d'or qui tournent
+        float lamp = exp(-length((pn - vec2(0.0, -0.40)) * vec2(1.0, 1.25)) * 2.6) * (0.90 + 0.10 * sin(uTimeF * 3.0 + seed * 30.0));
+        col += vec3(1.00, 0.60, 0.24) * lamp * 0.40;
+        alpha += lamp * 0.14;
+        float ga = ang + uTimeF * 0.25 + seed * 6.0;
+        float gs = floor(ga * 1.4324);
+        vec2 gc = vec2(fract(ga * 1.4324) - 0.5, (d - 0.42 - 0.26 * fract(seed * 7.0 + gs * 0.37)) * 2.0);
+        float grain = smoothstep(0.13, 0.0, length(gc)) * (0.55 + 0.45 * sin(uTimeF * 4.0 + gs * 2.4)) * smoothstep(0.96, 0.80, d);
+        col += vec3(1.00, 0.86, 0.45) * grain * 0.95;
+        alpha += grain * 0.35;
+#elif SKIN == 2
+        // nuit polaire : un cristal de neige pris dans la bulle, le bord givré
+        float sa = ang + uTimeF * 0.12 * (seed - 0.5) + seed * 6.0;
+        sa = abs(mod(sa, 1.0472) - 0.5236);
+        vec2 sq = d * vec2(cos(0.5236 - sa), sin(0.5236 - sa));
+        float bx = fract(sq.x * 6.0) / 6.0;
+        float w1 = 2.0 / R + 0.012;
+        float arm = 1.0 - smoothstep(w1 * 0.5, w1 * 1.5, abs(sq.y));
+        float brn = (1.0 - smoothstep(w1 * 0.4, w1 * 1.4, abs(sq.y - bx * 1.05) * 0.70)) * step(sq.y, 0.135) * step(0.17, sq.x);
+        float flake = max(arm, brn) * smoothstep(0.72, 0.62, d) * mid;
+        col += vec3(0.80, 0.95, 1.00) * flake * 0.52;
+        alpha += flake * 0.34;
+        float fro = texture2D(uNoise, pn * 0.23 + seed).g * 0.6 + texture2D(uNoise, pn * 0.61 + seed).r * 0.4;
+        float ice = smoothstep(0.62, 1.0, d + (fro - 0.5) * 0.55) * smoothstep(0.34, 0.62, fro);
+        col += vec3(0.74, 0.92, 1.00) * ice * 0.46;
+        alpha += ice * 0.34;
+#elif SKIN == 3
+        // ciel de bonbons : un berlingot de verre, rayures sucrées qui tournent sur le pourtour
+        float sw = sin(ang * 6.0 + d * 5.5 - uTimeF * 0.7 + seed * 20.0);
+        float cut = 0.06 + 6.0 / R;
+        float stripe = smoothstep(-cut, cut, sw);
+        float zone = smoothstep(0.34, 0.88, d);
+        vec3 sug = mix(vec3(1.0, 0.97, 0.98), clamp(tint * 0.72 + vec3(0.36, 0.20, 0.30), 0.0, 1.0), stripe);
+        float sk = zone * (0.40 + 0.20 * stripe);
+        col = mix(col, sug, sk);
+        alpha = mix(alpha, 1.0, sk);
+#elif SKIN == 4
+        // espace : une petite nébuleuse étoilée enfermée dans la bulle
+        float neb = smoothstep(0.38, 0.78, s1) ;
+        vec3 deep = mix(vec3(0.10, 0.10, 0.36), mix(tint, vec3(0.75, 0.30, 0.95), 0.35), neb * 0.85);
+        float inn = smoothstep(1.0, 0.72, d) * 0.46 * mid;
+        col = mix(col, deep, inn);
+        alpha = mix(alpha, 0.92, inn);
+        vec2 sg = pn * (1.0 + 0.25 * d * d) * 5.0 + seed * 40.0 + vec2(uTimeF * 0.05, 0.0);
+        vec4 sh = texture2D(uNoise, (floor(sg) + 0.5) / 256.0);
+        float st = smoothstep(0.20, 0.0, length(fract(sg) - 0.3 - 0.4 * vec2(sh.b, sh.a))) * step(0.42, sh.a) * smoothstep(0.92, 0.70, d);
+        col += vec3(1.0, 0.97, 0.88) * st * (0.65 + 0.35 * sin(uTimeF * 3.0 + sh.b * 40.0));
+        alpha += st * 0.4;
+        float orb = abs(length(vec2(pn.x * 0.94 + pn.y * 0.34, (pn.y * 0.94 - pn.x * 0.34) * 3.4)) - 0.92);
+        float orbit = smoothstep(0.075, 0.0, orb) * smoothstep(1.0, 0.9, d) * 0.55;
+        col += mix(tint, vec3(1.0), 0.5) * orbit;
+        alpha += orbit * 0.35;
+#endif
+    }
+
     // éclatement : le film se retire à partir du point touché, avec un bourrelet brillant
     float pt = vFx.z;
     if (pt >= 0.0) {
@@ -503,6 +649,7 @@ attribute vec2 aQ;
 attribute vec4 aCol;
 attribute vec2 aKp;
 uniform vec2 uResP;
+uniform float uFlip;
 varying vec2 vQ;
 varying vec4 vCol;
 varying vec2 vKp;
@@ -510,7 +657,7 @@ void main() {
     vQ = aQ;
     vCol = aCol;
     vKp = aKp;
-    gl_Position = vec4(aPosP.x / uResP.x * 2.0 - 1.0, 1.0 - aPosP.y / uResP.y * 2.0, 0.0, 1.0);
+    gl_Position = vec4(vec2(aPosP.x / uResP.x * 2.0 - 1.0, 1.0 - aPosP.y / uResP.y * 2.0) * uFlip, 0.0, 1.0);
 }
 """
 
@@ -595,11 +742,12 @@ attribute vec2 aPos;
 uniform vec2 uResD;
 uniform vec2 uCtr;
 uniform vec4 uAx;
+uniform float uFlip;
 varying vec2 vQ;
 void main() {
     vQ = aPos;
     vec2 pos = uCtr + uAx.xy * aPos.x + uAx.zw * aPos.y;
-    gl_Position = vec4(pos.x / uResD.x * 2.0 - 1.0, 1.0 - pos.y / uResD.y * 2.0, 0.0, 1.0);
+    gl_Position = vec4(vec2(pos.x / uResD.x * 2.0 - 1.0, 1.0 - pos.y / uResD.y * 2.0) * uFlip, 0.0, 1.0);
 }
 """
 

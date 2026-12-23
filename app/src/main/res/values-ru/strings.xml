@@ -632,4 +632,14 @@
     <string name="learn_level_easy">Лёгкий</string>
     <string name="learn_level_medium">Средний</string>
     <string name="learn_level_hard">Сложный</string>
+    <string name="bubbles_world_each">Свой мир на каждом уровне</string>
+    <string name="bubbles_world_lagoon">Лагуна</string>
+    <string name="bubbles_world_sunset">Вечернее небо</string>
+    <string name="bubbles_world_polar">Полярная ночь</string>
+    <string name="bubbles_world_candy">Конфетное небо</string>
+    <string name="bubbles_world_space">Космос</string>
+    <string name="bubbles_world_stickers">или %1$d / %2$d наклеек</string>
+    <string name="bubbles_duo_flat">Положите экран между вами: у каждого своя сторона</string>
+    <string name="bubbles_duo_side">Рядом: у каждого половина экрана</string>
+    <string name="bubbles_duo_together">Вместе!</string>
 </resources>

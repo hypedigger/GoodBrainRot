@@ -60,6 +60,13 @@ object Rewards {
     fun song(level: Int, first: Boolean): Int = SONG[(level - 1).coerceIn(0, 2)] + (if (first) NEW_SONG else 0)
 
     /**
+     * Un niveau d'Animaux en gelée fini : [first] fois davantage, puis pour chaque étoile de plus qu'avant ([newStars]).
+     * Le mode calme paie un peu selon le score, avec un plafond : on y reste pour le plaisir.
+     */
+    fun jellyLevel(first: Boolean, newStars: Int): Int = (if (first) 35 else 15) + 10 * newStars.coerceIn(0, 3)
+    fun jellyCalm(score: Int): Int = (score / 250).coerceIn(0, 50)
+
+    /**
      * Première ouverture de la bourse commune : les pièces de Vroum et celles du jardin s'additionnent. Un enfant qui
      * n'avait jamais ouvert Vroum reçoit le cadeau du garage (plus 20 pièces par étoile de circuit).
      */

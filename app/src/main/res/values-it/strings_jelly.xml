@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="activity_jelly">I Tremolini</string>
+    <string name="place_jelly">Tremolini</string>
+    <string name="jelly_level">Livello %1$d</string>
+    <string name="jelly_calm">Modalità calma</string>
+    <string name="jelly_next">Avanti</string>
+    <string name="jelly_path">Il sentiero</string>
+    <string name="jelly_chain">Catena più lunga: %1$d</string>
+    <string name="jelly_pause">Fine</string>
+    <string name="jelly_tap_power">Tocca l’amico che brilla!</string>
+    <string name="jelly_repeat">Riascolta</string>
+    <string name="jelly_say_duck">Allinea le anatre!</string>
+    <string name="jelly_say_frog">Allinea le rane!</string>
+    <string name="jelly_say_elephant">Allinea gli elefanti!</string>
+    <string name="jelly_say_pig">Allinea i maiali!</string>
+    <string name="jelly_say_lion">Allinea i leoni!</string>
+    <string name="jelly_say_owl">Allinea i gufi!</string>
+    <string name="jelly_say_bear">Allinea gli orsi!</string>
+    <string name="jelly_say_ice">Rompi il ghiaccio!</string>
+    <string name="jelly_say_honey">Pulisci il miele!</string>
+    <string name="jelly_say_balloon">Scoppia i palloncini!</string>
+    <string name="jelly_say_egg">Fai scendere le uova nei cestini!</string>
+    <string name="jelly_say_power">Allinea quattro amici!</string>
+    <string name="jelly_world_1">La stanza arcobaleno</string>
+    <string name="jelly_world_2">Il paese di ghiaccio</string>
+    <string name="jelly_world_3">L’alveare</string>
+    <string name="jelly_world_4">Il cielo dei palloncini</string>
+    <string name="jelly_world_5">Il pollaio</string>
+    <string name="jelly_world_6">La grande festa</string>
+</resources>
