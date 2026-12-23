@@ -47,6 +47,8 @@ internal class MatterSim(val nx: Int, val nz: Int) {
     val vx = FloatArray(n); val vz = FloatArray(n)
     private val base = FloatArray(n); private val keep = FloatArray(n); private val tmp = FloatArray(n)
     private val hold = FloatArray(n) { DRY }
+    /** Chaque endroit tient un peu plus ou un peu moins : les tas n'ont pas d'arêtes. */
+    private val rough = FloatArray(n) { val h = it * -1640531535; 2f - ROUGHEST + 2f * (ROUGHEST - 1f) * ((h xor (h ushr 13)) * 1274126177 ushr 16) / 65535f }
 
     // --- couches du sable le long des parois (le dessin qu'on voit à travers la vitre)
     val rim = 2 * (nx + nz)
@@ -221,7 +223,9 @@ internal class MatterSim(val nx: Int, val nz: Int) {
         slide()
         if (anySnow) slideSnow()
         for (i in 0 until n) { base[i] = rock[i] + sand[i] + lava[i]; stir[i] *= 0.93f }
-        if (anyLava) { creep(); for (i in 0 until n) base[i] = rock[i] + sand[i] + lava[i] }
+        if (anyLava) creep()
+        // la glace flotte : elle pèse sur l'eau, dont le dessus reste plat en gelant
+        for (i in 0 until n) base[i] = rock[i] + sand[i] + lava[i] + ice[i]
         if (anyWater || ticks % 8L == 0L) {
             // pas assez court pour que la vague la plus rapide ne saute jamais une colonne
             val sub = if (dx > 0.034f) 1 else 2
@@ -267,19 +271,22 @@ internal class MatterSim(val nx: Int, val nz: Int) {
     }
 
     private fun slideSnow() {
-        val a = if (ticks % 2L == 0L) 1 else nx
+        // quatre directions à tour de rôle : le tas reste rond
+        val turn = (ticks % 4L).toInt()
+        val ox = if (turn == 1) 0 else if (turn == 3) -1 else 1; val oz = if (turn == 0) 0 else 1
+        val o = oz * nx + ox; val lim = SNOW_HOLD * dx * (if (turn < 2) 1f else SQRT2)
         val snow = snow
         var some = false
-        for (k in 0 until nz - (if (a == nx) 1 else 0)) for (i0 in 0 until nx - (if (a == 1) 1 else 0)) {
-            val i = k * nx + i0; val j = i + a
+        for (k in 0 until nz - oz) for (i0 in (if (ox < 0) 1 else 0) until nx - (if (ox > 0) 1 else 0)) {
+            val i = k * nx + i0; val j = i + o
             if (snow[i] <= 0f && snow[j] <= 0f) continue
             some = true
             val d = base[i] + water[i] + ice[i] + snow[i] - base[j] - water[j] - ice[j] - snow[j]
-            val over = abs(d) - SNOW_HOLD * dx
+            val over = abs(d) - lim * rough[i]
             if (over <= 0f) continue
-            if (d > 0f) { val m = min(snow[i], over * 0.2f); snow[i] -= m; snow[j] += m } else { val m = min(snow[j], over * 0.2f); snow[j] -= m; snow[i] += m }
+            if (d > 0f) { val m = min(snow[i], over * 0.24f); snow[i] -= m; snow[j] += m } else { val m = min(snow[j], over * 0.24f); snow[j] -= m; snow[i] += m }
         }
-        if (!some && ticks % 2L == 0L) anySnow = false
+        if (!some && turn < 2) anySnow = false
     }
 
     // --- lave : épaisse, elle ne coule que tant qu'elle est chaude
@@ -479,7 +486,7 @@ internal class MatterSim(val nx: Int, val nz: Int) {
                 dc[i] = 0f; dm[i] = 0f; dy[i] = 0f
             }
             water[i] = w
-            hold[i] = if (stone[i] + glass[i] > 0.4f) 9f else if (w > 0.015f) SUNK else { val q = wet[i]; DRY + (DAMP - DRY) * q * q * (3f - 2f * q) }
+            hold[i] = if (stone[i] + glass[i] > 0.4f) 9f else if (w > 0.015f) SUNK else { val q = wet[i]; rough[i] * (DRY + (DAMP - DRY) * q * q * (3f - 2f * q)) }
         }
     }
 
@@ -523,7 +530,7 @@ internal class MatterSim(val nx: Int, val nz: Int) {
     /** À rappeler quand les couches ont été remplies directement (boîte relue, annulation). */
     fun wake() {
         anyWater = true; anyLava = true; anyHeat = true; anyDye = true; anySnow = true
-        for (i in 0 until n) { fx[i] = 0f; fz[i] = 0f; hold[i] = if (stone[i] + glass[i] > 0.4f) 9f else if (water[i] > 0.015f) SUNK else { val q = wet[i]; DRY + (DAMP - DRY) * q * q * (3f - 2f * q) } }
+        for (i in 0 until n) { fx[i] = 0f; fz[i] = 0f; hold[i] = if (stone[i] + glass[i] > 0.4f) 9f else if (water[i] > 0.015f) SUNK else { val q = wet[i]; rough[i] * (DRY + (DAMP - DRY) * q * q * (3f - 2f * q)) } }
     }
 
     /** Vagues de fond : une poussée de l'eau autour de (x, z). */
@@ -543,6 +550,8 @@ internal class MatterSim(val nx: Int, val nz: Int) {
     companion object {
         const val STEP = 1f / 60f
         /** Pentes tenues par le sable sec, mouillé, sous l'eau ; par la neige. */
+        /** Écart de tenue d'un endroit à l'autre : de 0,8 à 1,2 fois la pente ordinaire. */
+        const val ROUGHEST = 1.2f
         const val DRY = 0.60f; const val DAMP = 1.7f; const val SUNK = 0.42f; const val SNOW_HOLD = 1.0f
         const val SKIN = 0.012f
         const val GRAVITY = 5f

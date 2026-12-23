@@ -30,7 +30,7 @@ class MatterTest {
         b.run(4f)
         assertTrue(s.ground(s.at(1.5f, 2f)) > BED + 0.15f)
         assertEquals(before + 0.05f * (3f - MatterBox.FALL), s.total { s.sand[it] }, 0.004f)
-        for (i in 0 until s.n) if (i % s.nx < s.nx - 1) assertTrue(abs(s.ground(i) - s.ground(i + 1)) <= MatterSim.DRY * s.dx * 1.15f)
+        for (i in 0 until s.n) if (i % s.nx < s.nx - 1) assertTrue(abs(s.ground(i) - s.ground(i + 1)) <= MatterSim.DRY * MatterSim.ROUGHEST * s.dx * 1.15f)
     }
 
     @Test fun wet_sand_holds_steeper_than_dry_sand() {
@@ -136,6 +136,15 @@ class MatterTest {
         assertTrue(dry.done(Wonder.GLASS))
         val wet = bowl(); wet.pour(Matter.WATER, 1.5f, 2f, 5f); wet.light(1.5f, 2f); wet.run(16f)
         assertFalse(wet.done(Wonder.GLASS)); assertTrue(wet.flames.isEmpty())
+    }
+
+    @Test fun a_short_tap_still_drops_a_pinch() {
+        val b = box(); val before = b.sim.total { b.sim.sand[it] }
+        b.press(0, Matter.SAND, 1.5f, 2f); b.release(0); b.run(2f)
+        assertTrue(b.sim.total { b.sim.sand[it] } > before + 0.003f)
+        assertFalse(b.pours[0].on)
+        b.press(0, Matter.FIRE, 1.5f, 2f); b.release(0); b.run(1f)
+        assertEquals(1, b.flames.size)
     }
 
     @Test fun water_puts_out_the_fire() {

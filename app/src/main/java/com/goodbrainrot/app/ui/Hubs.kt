@@ -132,7 +132,8 @@ fun hubChildren(hubRoute: String): List<MenuEntry> = when (hubRoute) {
         MenuEntry(Routes.TROPHIES, "🏆", R.string.trophies_title, iconRes = R.drawable.ic_trophy)
     )
     Routes.HUB_CREATE -> listOf(
-        MenuEntry(Routes.DRAWING, "🖍️", R.string.activity_drawing, iconRes = R.drawable.ic_hub_create)
+        MenuEntry(Routes.DRAWING, "🖍️", R.string.activity_drawing, iconRes = R.drawable.ic_hub_create),
+        MenuEntry(Routes.MATTER, "", R.string.activity_matter, iconRes = R.drawable.ic_matter)
     )
     Routes.HUB_LITTLE -> listOf(
         MenuEntry(Routes.LITTLE_PAIRS, "", R.string.activity_little_pairs, iconRes = R.drawable.ic_little_pairs),

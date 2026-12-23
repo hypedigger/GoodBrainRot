@@ -32,6 +32,8 @@ internal class Pour {
     var on = false; var tool = Matter.SAND; var x = 0f; var z = 0f; var px = 0f; var pz = 0f; var age = 0f; var next = 0f
     /** Jouet tenu, ou -1. */
     var toy = -1
+    /** Le doigt est déjà levé, mais un petit coup laisse quand même tomber une pincée. */
+    var ending = false
     /** Couleur du colorant de ce doigt. */
     var ink = 0
 }
@@ -96,7 +98,7 @@ internal class MatterBox(nx: Int, nz: Int) {
         if (drain > 0f || goal != null) return
         val near = toys.filter { !it.held && hyp(it.x - x, it.z - z) < TOY_GRIP }.minByOrNull { hyp(it.x - x, it.z - z) }
         if (pours.none { it.on }) remember()
-        p.on = true; p.tool = tool; p.x = x; p.z = z; p.px = x; p.pz = z; p.age = 0f; p.next = 0f
+        p.on = true; p.ending = false; p.tool = tool; p.x = x; p.z = z; p.px = x; p.pz = z; p.age = 0f; p.next = 0f
         p.toy = near?.kind ?: -1
         near?.let { it.held = true; sim.event(MatterSim.HOP, it.x, it.z) }
         if (near == null && tool == Matter.DYE) { p.ink = ink; ink = (ink + 1) % INKS.size }
@@ -104,12 +106,14 @@ internal class MatterBox(nx: Int, nz: Int) {
     fun drag(id: Int, x: Float, z: Float) { val p = pours[id]; if (p.on) { p.x = x.coerceIn(0.02f, BOX_W - 0.02f); p.z = z.coerceIn(0.02f, BOX_D - 0.02f) } }
     fun release(id: Int) {
         val p = pours[id]
+        if (p.on && p.toy < 0 && p.age < PINCH) { p.ending = true; return }
         if (p.on && p.toy >= 0) toys[p.toy].let { it.held = false; it.vy = 0f }
         p.on = false; p.toy = -1; p.age = 0f
     }
 
     private fun pour(p: Pour, dt: Float) {
         p.age += dt
+        if (p.ending && p.age > PINCH) { p.on = false; p.age = 0f; return }
         if (p.toy >= 0) {
             val t = toys[p.toy]
             t.vx = (p.x - t.x) * 9f; t.vz = (p.z - t.z) * 9f
@@ -284,7 +288,7 @@ internal class MatterBox(nx: Int, nz: Int) {
         for (t in toys) {
             val c = s.at(t.x, t.z)
             val w = s.water[c]; val icy = s.ice[c] > 0.01f
-            val solid = s.sample(t.x, t.z) { i -> s.rock[i] + s.sand[i] + s.lava[i] + (if (s.ice[i] > 0.01f) s.water[i] + s.ice[i] else 0f) + s.snow[i] * 0.6f }
+            val solid = s.sample(t.x, t.z) { i -> s.rock[i] + s.sand[i] + s.lava[i] + (if (s.ice[i] > 0.01f) s.water[i] + s.ice[i] else 0f) + s.snow[i] * 0.9f }
             t.rest = solid
             t.squash *= 0.86f
             // la neige qui tombe dessus lui fait un bonnet
@@ -402,7 +406,7 @@ internal class MatterBox(nx: Int, nz: Int) {
     fun done(w: Wonder): Boolean = when (w) {
         Wonder.FLOWER -> plants.any { it.kind != LILY && it.grow >= 1f }
         Wonder.LILY -> plants.any { it.kind == LILY && it.grow >= 1f }
-        Wonder.POOL -> sim.share { sim.water[it] + sim.ice[it] > 0.02f } > 0.42f
+        Wonder.POOL -> sim.share { sim.water[it] + sim.ice[it] > 0.02f } > 0.55f
         Wonder.FLOAT -> toys.any { it.afloat && !it.held }
         Wonder.ICE -> sim.share { sim.ice[it] > 0.012f } > 0.02f
         Wonder.GREEN -> sim.share { green(it) } > 0.012f
@@ -458,6 +462,8 @@ internal class MatterBox(nx: Int, nz: Int) {
     }
 
     companion object {
+        /** Durée du plus court versement, en secondes. */
+        const val PINCH = 0.42f
         const val FINGERS = 6
         const val FALL = 0.20f
         const val MAX_PLANTS = 90; const val MAX_PEBBLES = 60; const val MAX_FLAMES = 10
@@ -467,7 +473,7 @@ internal class MatterBox(nx: Int, nz: Int) {
         const val TOY_GRIP = 0.20f
         const val LILY = 4
         const val UNDO = 8
-        const val GOLD = 0xF0A95C; const val PINK = 0xF27DB8; const val BLUE = 0x3FA9DE
+        const val GOLD = 0xF0A95C; const val PINK = 0xF27DB8; const val BLUE = 0x8C8CF0
         const val SAND_R = 0xF0 / 255f; const val SAND_G = 0xA9 / 255f; const val SAND_B = 0x5C / 255f
         /** Bleu, jaune, rose : ce qu'ils retirent de rouge, de vert et de bleu à la lumière. */
         val INKS = arrayOf(floatArrayOf(1f, 0.28f, 0f), floatArrayOf(0f, 0.08f, 1f), floatArrayOf(0.02f, 1f, 0.25f))
