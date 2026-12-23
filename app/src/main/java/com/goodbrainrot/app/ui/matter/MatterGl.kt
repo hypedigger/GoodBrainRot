@@ -223,10 +223,12 @@ internal class MatterRenderer(private val link: MatterLink, private val lowEnd: 
     private fun rnd() = Random.nextFloat()
     private fun floorOf(s: MatterSim, x: Float, z: Float): Float = if (x in 0f..BOX_W && z in 0f..BOX_D) s.top(s.at(x, z)) else 0f
 
+    private var steam = 0f
     private fun effects(box: MatterBox, dt: Float) {
         val s = box.sim
         if (box.drain > 0f) drainSwirl += (3.4f * sin(box.drain * PI.toFloat()) - drainSwirl) * 0.08f else drainSwirl *= 0.85f
         if (drainSwirl < 0.01f) drainSwirl = 0f
+        steam = min(8f, steam + dt * 13f)
         box.takeEvents { k, x, z ->
             val y = floorOf(s, x, z)
             when (k) {
@@ -234,7 +236,7 @@ internal class MatterRenderer(private val link: MatterLink, private val lowEnd: 
                     bits.add(Bit.RING, x, y + 0.012f, z, 0f, 0f, 0f, 0.6f, 0.06f, 0.9f, 1f, 1f, 0.55f, 0f, 0.55f)
                     bits.burst(if (k == MatterSim.SPLASH) 14 else 5) { a, b, c -> bits.add(Bit.DROP, x + a * 0.05f, y, z + b * 0.05f, a * 0.7f, 1.0f + c * 1.3f, b * 0.7f, 0.9f, 0.012f + 0.014f * c, 0.55f, 0.93f, 0.97f, 0.95f, 6f) }
                 } else if (k == MatterSim.PLOP) bits.burst(9) { a, b, c -> bits.add(Bit.GRAIN, x + a * 0.07f, y + 0.02f, z + b * 0.07f, a * 0.7f, 0.5f + c * 0.8f, b * 0.7f, 0.7f, 0.009f, s.cr[s.at(x, z)], s.cg[s.at(x, z)], s.cb[s.at(x, z)], 1f, 6f) }
-                MatterSim.STEAM, MatterSim.HISS -> { puff(x, y + 0.03f, z, 0.10f, 0.42f); if (k == MatterSim.HISS && rnd() < 0.4f) bits.add(Bit.DROP, x, y, z, (rnd() - 0.5f) * 0.8f, 1.4f, (rnd() - 0.5f) * 0.8f, 0.6f, 0.014f, 0.7f, 0.95f, 1f, 1f, 6f) }
+                MatterSim.STEAM, MatterSim.HISS -> { puff(x, y + 0.03f, z, 0.13f, 0.34f); if (k == MatterSim.HISS && rnd() < 0.15f) bits.add(Bit.DROP, x, y, z, (rnd() - 0.5f) * 0.8f, 1.4f, (rnd() - 0.5f) * 0.8f, 0.6f, 0.014f, 0.7f, 0.95f, 1f, 1f, 6f) }
                 MatterSim.DOUSE -> repeat(7) { puff(x + (rnd() - 0.5f) * 0.16f, y + 0.05f, z + (rnd() - 0.5f) * 0.16f, 0.12f, 0.55f) }
                 MatterSim.CRACK -> bits.burst(5) { a, b, c -> bits.add(Bit.DROP, x + a * 0.05f, y + 0.02f, z + b * 0.05f, a, 0.8f + c, b, 0.7f, 0.016f + 0.012f * c, 0.88f, 0.97f, 1f, 1f, 6f) }
                 MatterSim.BLOOM, MatterSim.LILY -> joy(x, y + 0.24f, z, 12, 0.7f)
@@ -270,13 +272,17 @@ internal class MatterRenderer(private val link: MatterLink, private val lowEnd: 
         if (box.raining) repeat(3) {
             val x = box.cloudX + (rnd() - 0.5f) * 1.05f; val z = box.cloudZ + (rnd() - 0.5f) * 1.05f; val y = floorOf(s, x, z)
             bits.add(Bit.RAIN, x, CLOUD_Y - 0.1f, z, 0f, -3.4f, 0f, (CLOUD_Y - y) / 3.4f, 0.075f, 0.8f, 0.95f, 1f, 0.75f)
-            if (rnd() < 0.5f) bits.add(Bit.RING, x, y + 0.01f, z, 0f, 0f, 0f, 0.5f, 0.015f, 0.9f, 1f, 1f, 0.6f, 0f, 0.22f)
+            if (rnd() < 0.5f) bits.add(Bit.RING, x, y + 0.01f, z, 0f, 0f, 0f, 0.5f, 0.012f, 0.9f, 1f, 1f, 0.42f, 0f, 0.15f)
         }
         bits.step(dt) { x, z -> floorOf(s, x, z) }
     }
 
-    private fun puff(x: Float, y: Float, z: Float, size: Float, alpha: Float) =
+    /** La vapeur arrive de cent colonnes à la fois : on n'en montre que quelques bouffées, sinon elle cache tout. */
+    private fun puff(x: Float, y: Float, z: Float, size: Float, alpha: Float) {
+        if (steam < 1f) return
+        steam -= 1f
         bits.add(Bit.STEAM, x, y, z, (rnd() - 0.5f) * 0.16f, 0.38f + rnd() * 0.25f, (rnd() - 0.5f) * 0.16f, 1.5f + rnd() * 0.7f, size * (0.5f + 0.4f * rnd()), 0.97f, 0.96f, 1f, alpha, -0.05f, size * 0.9f, 0.4f)
+    }
     private fun joy(x: Float, y: Float, z: Float, n: Int, speed: Float) = bits.burst(n) { a, b, c -> val q = JOY[Random.nextInt(JOY.size)]; bits.add(Bit.JOY, x + a * 0.05f, y, z + b * 0.05f, a * speed, 0.35f + c * speed, b * speed, 0.8f + 0.5f * c, 0.045f + 0.04f * c, q[0], q[1], q[2], 1f, 0.7f, 0f, 1.2f) }
     /** Un défi réussi : la boîte pétille. */
     private fun cheer() { repeat(9) { joy(0.3f + rnd() * 2.4f, 0.4f + rnd() * 0.4f, 0.3f + rnd() * 3.4f, 9, 1.1f) } }

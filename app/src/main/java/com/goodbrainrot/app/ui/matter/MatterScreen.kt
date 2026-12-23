@@ -207,9 +207,9 @@ private fun MatterTable(lowEnd: Boolean, onBack: () -> Unit, onBroken: () -> Uni
         val t = with(density) { safe.getTop(this).toDp() }; val b = with(density) { safe.getBottom(this).toDp() }
         val w = maxWidth - l - r; val h = maxHeight - t - b
         // les matières : en bas quand l'écran est debout, à droite quand il est couché
-        val lines = if (land) ceil(tools.size * 62f / (h.value - 16f)).toInt().coerceIn(1, 3) else if (tools.size * 62f <= w.value - 16f || tools.size <= 6) 1 else 2
+        val lines = if (land) ceil(tools.size * 62f / (h.value - 16f)).toInt().coerceIn(1, 3) else if (tools.size <= 6) (if (h > 700.dp && w < 560.dp) 2 else 1) else if (tools.size * 62f <= w.value - 16f) 1 else 2
         val per = ceil(tools.size / lines.toFloat()).toInt()
-        val cell = min(88f, ((if (land) h.value else w.value) - 20f) / per).dp
+        val cell = min(if (land && lines == 3) 62f else 88f, ((if (land) h.value else w.value) - 20f) / per).dp
         val palette = cell * lines + 12.dp
         val left = if (land) 74.dp else 0.dp
         SideEffect {
@@ -230,14 +230,14 @@ private fun MatterTable(lowEnd: Boolean, onBack: () -> Unit, onBroken: () -> Uni
             val undo = @Composable { RoundButton(stringResource(R.string.matter_undo), undos > 0 && !draining, { MenuSfx.tap("create"); SoundEngine.playUndo(); link.orders.add(MatterLink.UNDO) }) { turnIcon(true, QuizInk) } }
             val how = stringResource(R.string.matter_empty_how)
             val empty = @Composable { EmptyButton(!draining, { note = Note(how, null, 0); noteUntil = SystemClock.uptimeMillis() + 2600 }) { note = null; sfx.drain(); link.orders.add(MatterLink.EMPTY) } }
-            val card = @Composable { v: Boolean -> GoalCard(goal, goal in MatterHome.done, v) { goal = wonders[(wonders.indexOf(goal) + 1) % wonders.size]; MenuSfx.tap("create"); speakGoal(context, goal) } }
+            val card = @Composable { v: Boolean, tight: Boolean -> GoalCard(goal, goal in MatterHome.done, v, tight) { goal = wonders[(wonders.indexOf(goal) + 1) % wonders.size]; MenuSfx.tap("create"); speakGoal(context, goal) } }
             if (land) {
                 Column(Modifier.align(Alignment.BottomStart).padding(start = 8.dp, bottom = 8.dp), Arrangement.spacedBy(8.dp), Alignment.CenterHorizontally) {
-                    if (h >= 340.dp) card(true)
+                    if (h >= 296.dp) card(true, h < 322.dp)
                     undo(); empty()
                 }
             } else {
-                Box(Modifier.align(Alignment.TopCenter).padding(top = 6.dp, start = 60.dp, end = 112.dp)) { card(false) }
+                Box(Modifier.align(Alignment.TopCenter).padding(top = 6.dp, start = 60.dp, end = 112.dp)) { card(false, false) }
                 Row(Modifier.align(Alignment.TopEnd).padding(top = 6.dp, end = 8.dp), Arrangement.spacedBy(6.dp)) { undo(); empty() }
             }
             val choose = { m: Matter -> if (m != MatterHome.tool) MatterHome.choose(m); MenuSfx.tap("create"); Tts.speak(context.getString(m.nameRes)); Unit }
@@ -322,10 +322,10 @@ private const val HOLD_MS = 900
 
 /** Le défi du moment, en dessins. Le toucher en montre un autre. */
 @Composable
-private fun GoalCard(w: Wonder, done: Boolean, upright: Boolean, onNext: () -> Unit) {
+private fun GoalCard(w: Wonder, done: Boolean, upright: Boolean, tight: Boolean, onNext: () -> Unit) {
     val q = RECIPES.getValue(w); val label = stringResource(q.goal)
     val base = Modifier.quizPaper(w.ordinal + 3, 14.dp).clickableNoRipple(onNext).semantics { contentDescription = label; role = Role.Button }
-    val small = 26.dp; val big = 34.dp
+    val small = if (tight) 22.dp else 26.dp; val big = if (tight) 28.dp else 34.dp
     val items: @Composable () -> Unit = {
         Canvas(Modifier.size(small)) { any(q.a) }
         Canvas(Modifier.size(11.dp)) { val s = Stroke(size.width * 0.24f, cap = StrokeCap.Round).width; drawLine(QuizInk, Offset(size.width / 2, s), Offset(size.width / 2, size.height - s), s, StrokeCap.Round); drawLine(QuizInk, Offset(s, size.height / 2), Offset(size.width - s, size.height / 2), s, StrokeCap.Round) }
@@ -337,7 +337,7 @@ private fun GoalCard(w: Wonder, done: Boolean, upright: Boolean, onNext: () -> U
         }
         Box { Canvas(Modifier.size(big)) { pic(q.makes) }; if (done) Canvas(Modifier.size(17.dp).align(Alignment.BottomEnd)) { quizStar(center, size.width * 0.44f, true) } }
     }
-    if (upright) Column(base.width(50.dp).padding(vertical = 8.dp), Arrangement.spacedBy(4.dp), Alignment.CenterHorizontally) { items() }
+    if (upright) Column(base.width(50.dp).padding(vertical = if (tight) 6.dp else 8.dp), Arrangement.spacedBy(if (tight) 2.dp else 4.dp), Alignment.CenterHorizontally) { items() }
     else Row(base.height(48.dp).padding(horizontal = 10.dp), Arrangement.spacedBy(5.dp), Alignment.CenterVertically) { items() }
 }
 
