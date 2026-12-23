@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="activity_matter">Wonder box</string>
+    <string name="matter_sand">Sand</string>
+    <string name="matter_rainbow">Rainbow sand</string>
+    <string name="matter_water">Water</string>
+    <string name="matter_seeds">Seeds</string>
+    <string name="matter_snow">Snow</string>
+    <string name="matter_stones">Pebbles</string>
+    <string name="matter_dye">Colors</string>
+    <string name="matter_fire">Fire</string>
+    <string name="matter_frost">Icy wind</string>
+    <string name="matter_lava">Lava</string>
+    <string name="matter_spoon">Spoon</string>
+    <string name="matter_undo">Undo</string>
+    <string name="matter_empty">Empty the box</string>
+    <string name="matter_empty_how">Keep pressing to empty the box</string>
+    <string name="matter_no_gl">This phone cannot show the wonder box.</string>
+    <string name="wonder_flower">Grow a flower!</string>
+    <string name="wonder_pool">Fill the box with water!</string>
+    <string name="wonder_float">Make a toy float!</string>
+    <string name="wonder_lily">Grow a water lily!</string>
+    <string name="wonder_ice">Make some ice!</string>
+    <string name="wonder_green">Make the water green!</string>
+    <string name="wonder_rain">Make it rain!</string>
+    <string name="wonder_stone">Turn lava into stone!</string>
+    <string name="wonder_glass">Turn sand into glass!</string>
+    <string name="fact_flower">A seed drinks water, and a flower grows!</string>
+    <string name="fact_pool">Water always spreads out flat!</string>
+    <string name="fact_float">The toy is light, so it floats!</string>
+    <string name="fact_lily">Water lilies live on the water!</string>
+    <string name="fact_ice">Very cold water turns into ice!</string>
+    <string name="fact_green">Blue and yellow make green!</string>
+    <string name="fact_rain">Hot water rises as steam and falls back as rain!</string>
+    <string name="fact_stone">Water cools the lava, and it turns into stone!</string>
+    <string name="fact_glass">Very, very hot sand melts and turns into glass!</string>
+</resources>

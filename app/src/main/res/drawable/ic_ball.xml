@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Roulacolle : la boule berlingot et ce qui s'y est collé (dessin original). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="96dp" android:height="96dp" android:viewportWidth="96" android:viewportHeight="96">
+    <path android:fillColor="#33203050" android:pathData="M16,84 a32,6 0 1,0 64,0 a32,6 0 1,0 -64,0z" />
+    <!-- maison, sapin, crayon, étoile, plantés tout autour -->
+    <path android:fillColor="#FFE2B0" android:pathData="M37,14 h20 v16 h-20z" />
+    <path android:fillColor="#E8604A" android:pathData="M32,16 L47,3 L62,16 z" />
+    <path android:fillColor="#3E8FC4" android:pathData="M44,20 h7 v10 h-7z" />
+    <path android:fillColor="#9A6238" android:pathData="M72,29 l4,3 l-4,5 l-4,-3z" />
+    <path android:fillColor="#2E9E6B" android:pathData="M69,33 L78,14 L86,38 z" />
+    <path android:fillColor="#FFB01F" android:pathData="M22,35 L8,22 L13,17 L27,30 z" />
+    <path android:fillColor="#F3CFA0" android:pathData="M8,22 L4,13 L13,17 z" />
+    <path android:fillColor="#3A3542" android:pathData="M5.6,16.6 L4,13 L7.6,14.6 z" />
+    <path android:fillColor="#FFC921" android:pathData="M88,52 l2.6,5.6 l6,0.7 l-4.5,4.1 l1.2,6 l-5.3,-3 l-5.3,3 l1.2,-6 l-4.5,-4.1 l6,-0.7z" android:strokeColor="#E09A12" android:strokeWidth="1" />
+    <path android:pathData="M17,55 a31,31 0 1,0 62,0 a31,31 0 1,0 -62,0z">
+        <aapt:attr name="android:fillColor">
+            <gradient android:type="radial" android:centerX="38" android:centerY="40" android:gradientRadius="52">
+                <item android:offset="0" android:color="#FFFF9A86" /><item android:offset="0.55" android:color="#FFFF5A4F" /><item android:offset="1" android:color="#FFC72F3C" />
+            </gradient>
+        </aapt:attr>
+    </path>
+    <!-- la spirale du berlingot -->
+    <path android:fillColor="#FFB566" android:pathData="M30,30 C44,40 48,60 40,85 C46,86.4 53,86 58,84.4 C64,62 58,38 45,24.2 C39.6,24.8 34.4,26.8 30,30z" />
+    <path android:fillColor="#FFB566" android:pathData="M64,28.4 C74,42 76,58 71.4,75.6 C81.6,63 81.6,43 64,28.4z" />
+    <path android:strokeColor="#E6FFFFFF" android:strokeWidth="4.5" android:strokeLineCap="round" android:pathData="M25,47 C27,41 30.5,37 35.5,34.4" />
+    <!-- un bouton et une bille posés dessus -->
+    <path android:fillColor="#2FB8FF" android:pathData="M23,66 a7.5,7.5 0 1,0 15,0 a7.5,7.5 0 1,0 -15,0z" />
+    <path android:fillColor="#1A6FB0" android:pathData="M27,64 a1.5,1.5 0 1,0 3,0 a1.5,1.5 0 1,0 -3,0z M31.5,64 a1.5,1.5 0 1,0 3,0 a1.5,1.5 0 1,0 -3,0z M27,68.4 a1.5,1.5 0 1,0 3,0 a1.5,1.5 0 1,0 -3,0z M31.5,68.4 a1.5,1.5 0 1,0 3,0 a1.5,1.5 0 1,0 -3,0z" />
+    <path android:fillColor="#41CF6B" android:pathData="M58,64 a7,7 0 1,0 14,0 a7,7 0 1,0 -14,0z" />
+    <path android:fillColor="#CCFFFFFF" android:pathData="M61,60.5 a2,2 0 1,0 4,0 a2,2 0 1,0 -4,0z" />
+</vector>

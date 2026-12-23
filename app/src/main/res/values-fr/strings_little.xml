@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="hub_little">Petites mains</string>
+    <string name="activity_little_pairs">Les paires</string>
+    <string name="activity_little_baskets">Les paniers</string>
+    <string name="activity_little_sizes">Petit et grand</string>
+    <string name="activity_little_puzzle">Puzzles</string>
+    <string name="little_say_pairs">Retrouve les paires !</string>
+    <string name="little_say_colors">Chaque couleur dans son panier !</string>
+    <string name="little_say_family">Range chacun dans le bon panier !</string>
+    <string name="little_say_shapes">Chaque forme dans son panier !</string>
+    <string name="little_say_cushions">Qui dort où ?</string>
+    <string name="little_say_tower">Le plus grand d’abord !</string>
+    <string name="little_say_puzzle">Reconstitue l’image !</string>
+    <string name="little_size_small">Petit</string>
+    <string name="little_size_medium">Moyen</string>
+    <string name="little_size_big">Grand</string>
+    <string name="little_pieces_cd">%1$d pièces</string>
+    <string name="little_name_unicorn">Licorne</string>
+    <string name="album_friends">Mes copains</string>
+    <string name="album_friends_how">Termine un jeu des Petites mains</string>
+    <string name="album_puzzles">Mes puzzles</string>
+    <string name="album_puzzles_how">Termine le puzzle de chaque photo</string>
+    <string name="little_end_title">Bravo !</string>
+</resources>

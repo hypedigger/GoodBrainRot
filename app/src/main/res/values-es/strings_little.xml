@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="hub_little">Manitas</string>
+    <string name="activity_little_pairs">Las parejas</string>
+    <string name="activity_little_baskets">Las cestas</string>
+    <string name="activity_little_sizes">Pequeño y grande</string>
+    <string name="activity_little_puzzle">Puzles</string>
+    <string name="little_say_pairs">¡Encuentra las parejas!</string>
+    <string name="little_say_colors">¡Cada color en su cesta!</string>
+    <string name="little_say_family">¡Pon cada uno en la cesta correcta!</string>
+    <string name="little_say_shapes">¡Cada forma en su cesta!</string>
+    <string name="little_say_cushions">¿Quién duerme dónde?</string>
+    <string name="little_say_tower">¡Primero el más grande!</string>
+    <string name="little_say_puzzle">¡Completa la imagen!</string>
+    <string name="little_size_small">Pequeño</string>
+    <string name="little_size_medium">Mediano</string>
+    <string name="little_size_big">Grande</string>
+    <string name="little_pieces_cd">%1$d piezas</string>
+    <string name="little_name_unicorn">Unicornio</string>
+    <string name="album_friends">Mis amigos</string>
+    <string name="album_friends_how">Termina un juego de Manitas</string>
+    <string name="album_puzzles">Mis puzles</string>
+    <string name="album_puzzles_how">Termina el puzle de cada foto</string>
+    <string name="little_end_title">¡Muy bien!</string>
+</resources>

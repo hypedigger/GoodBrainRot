@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="hub_little">Manine</string>
+    <string name="activity_little_pairs">Le coppie</string>
+    <string name="activity_little_baskets">I cestini</string>
+    <string name="activity_little_sizes">Piccolo e grande</string>
+    <string name="activity_little_puzzle">Puzzle</string>
+    <string name="little_say_pairs">Trova le coppie!</string>
+    <string name="little_say_colors">Ogni colore nel suo cestino!</string>
+    <string name="little_say_family">Metti ognuno nel cestino giusto!</string>
+    <string name="little_say_shapes">Ogni forma nel suo cestino!</string>
+    <string name="little_say_cushions">Chi dorme dove?</string>
+    <string name="little_say_tower">Prima il più grande!</string>
+    <string name="little_say_puzzle">Ricomponi l’immagine!</string>
+    <string name="little_size_small">Piccolo</string>
+    <string name="little_size_medium">Medio</string>
+    <string name="little_size_big">Grande</string>
+    <string name="little_pieces_cd">%1$d pezzi</string>
+    <string name="little_name_unicorn">Unicorno</string>
+    <string name="album_friends">I miei amici</string>
+    <string name="album_friends_how">Finisci un gioco di Manine</string>
+    <string name="album_puzzles">I miei puzzle</string>
+    <string name="album_puzzles_how">Finisci il puzzle di ogni foto</string>
+    <string name="little_end_title">Bravo!</string>
+</resources>

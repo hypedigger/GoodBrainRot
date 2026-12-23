@@ -82,7 +82,7 @@ private fun ring(c: Offset, count: Int, radiusAt: (Int) -> Float): List<Offset> 
 }
 
 /** Contour de la forme, centré sur [c], dans un carré de côté [w]. */
-private fun shapePath(kind: ShapeKind, c: Offset, w: Float): Path = when (kind) {
+internal fun shapePath(kind: ShapeKind, c: Offset, w: Float): Path = when (kind) {
     ShapeKind.CIRCLE -> Path().apply { addOval(Rect(c, w * 0.40f)) }
     ShapeKind.SQUARE -> {
         val h = w * 0.35f

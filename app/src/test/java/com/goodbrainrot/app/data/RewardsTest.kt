@@ -5,6 +5,7 @@ import com.goodbrainrot.app.ui.VPAINTS
 import com.goodbrainrot.app.ui.VROUM_VEHICLE_PRICE
 import com.goodbrainrot.app.ui.VTRAILS
 import com.goodbrainrot.app.ui.XYLOPHONE_SONGS
+import com.goodbrainrot.app.ui.bubbles.BUBBLE_WORLDS
 import com.goodbrainrot.app.ui.garden.TOOLS
 import com.goodbrainrot.app.ui.vroumRaceCoins
 import org.junit.Assert.assertEquals
@@ -37,6 +38,25 @@ class RewardsTest {
         for (b in bands) assertTrue("$b", usualRound(b) > 1.4 * race)
     }
 
+    /** La boule rapporte autant qu'une course de Vroum, et ne se bourre pas : ni en ramassant sans fin, ni en comptant sans fin. */
+    @Test
+    fun a_ball_pays_like_a_race() {
+        val race = vroumRaceCoins(80, place = 1, endless = false, dist = 0)
+        assertTrue("${Rewards.ball(260, 4)} $race", Rewards.ball(260, 4) in race * 3 / 4..race * 5 / 4)
+        assertTrue(Rewards.ball(0, 0) > 0)
+        for (b in bands) assertTrue("$b", Rewards.ball(9999, 99) < usualRound(b))
+    }
+
+    @Test
+    fun a_tower_pays_its_new_stars_once() {
+        // trois étoiles d'un coup, puis la même tour refaite : on gagne toujours, mais moins
+        assertEquals(121, Rewards.tower(3, 0))
+        assertEquals(46, Rewards.tower(3, 3))
+        assertEquals(22, Rewards.tower(1, 3))
+        // les étoiles gagnées en plusieurs fois rapportent autant, plus les parties jouées
+        assertTrue(Rewards.tower(1, 0) + Rewards.tower(3, 1) > Rewards.tower(3, 0))
+    }
+
     @Test
     fun trying_always_pays_and_first_try_pays_more() {
         for (b in bands) {
@@ -62,7 +82,8 @@ class RewardsTest {
     fun every_price_is_within_reach() {
         val round = usualRound(AgeBand.AGE_5_6)
         val prices = VROUM_VEHICLE_PRICE.map { "bolide ${it.key}" to it.value } + VPAINTS.map { "peinture ${it.key}" to it.price } +
-            VTRAILS.map { "traînée ${it.key}" to it.price } + TOOLS.map { "outil ${it.id}" to it.cost }
+            VTRAILS.map { "traînée ${it.key}" to it.price } + TOOLS.map { "outil ${it.id}" to it.cost } +
+            BUBBLE_WORLDS.map { "bulles ${it.key}" to it.price }
         val paid = prices.filter { it.second > 0 }.sortedBy { it.second }
         java.io.File("build/rewards.txt").writeText(
             "série de dix questions : " + bands.joinToString { "$it ${usualRound(it)}" } + "\n" +
@@ -91,5 +112,14 @@ class RewardsTest {
         assertEquals("b", Rewards.justWithinReach(shop, 100, 150)?.id)       // pile le compte
         assertNull(Rewards.justWithinReach(shop, 260, 440))                  // déjà possible avant : on n'insiste pas
         assertNull(Rewards.justWithinReach(emptyList(), 0, 5000))
+    }
+
+    @Test
+    fun a_jelly_level_pays_most_the_first_time() {
+        assertEquals(35 + 30, Rewards.jellyLevel(first = true, newStars = 3))
+        assertEquals(15 + 10, Rewards.jellyLevel(first = false, newStars = 1))
+        assertEquals(15, Rewards.jellyLevel(first = false, newStars = 0))    // refait pour le plaisir
+        assertEquals(50, Rewards.jellyCalm(1_000_000))                       // le mode calme ne s'exploite pas
+        assertEquals(0, Rewards.jellyCalm(0))
     }
 }

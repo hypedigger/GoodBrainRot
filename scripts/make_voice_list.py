@@ -103,6 +103,19 @@ def load_strings():
     return {lang: {**base, **per[lang]} for lang in LANGS}
 
 
+def load_array(name):
+    """{langue: [textes]} d'un <string-array>."""
+    out = {}
+    for lang in LANGS:
+        folder = RES / ("values" if lang == "en" else f"values-{lang}")
+        for f in sorted(folder.glob("*.xml")):
+            for el in ET.parse(f).getroot().iter("string-array"):
+                if el.get("name") == name:
+                    out[lang] = [_unescape("".join(i.itertext())) for i in el.iter("item")]
+    assert set(out) == set(LANGS) and len({len(v) for v in out.values()}) == 1, name
+    return out
+
+
 def fmt(template, arg):
     """getString(res, arg) pour un gabarit à un seul argument."""
     return template.replace("%1$s", arg).replace("%s", arg)
@@ -159,6 +172,67 @@ DIGITS = {
     "es": ["cero", "uno", "dos", "tres", "cuatro", "cinco", "seis", "siete", "ocho", "nueve", "diez"],
     "ru": ["ноль", "один", "два", "три", "четыре", "пять", "шесть", "семь", "восемь", "девять", "десять"],
 }
+
+# De 11 à 23 : « Les Tremblotins » compte les animaux alignés jusqu'au but.
+TEENS = {
+    "en": ["eleven", "twelve", "thirteen", "fourteen", "fifteen", "sixteen", "seventeen", "eighteen", "nineteen", "twenty",
+           "twenty-one", "twenty-two", "twenty-three",
+           "twenty-four", "twenty-five", "twenty-six", "twenty-seven", "twenty-eight", "twenty-nine", "thirty", "thirty-one", "thirty-two"],
+    "fr": ["onze", "douze", "treize", "quatorze", "quinze", "seize", "dix-sept", "dix-huit", "dix-neuf", "vingt",
+           "vingt et un", "vingt-deux", "vingt-trois",
+           "vingt-quatre", "vingt-cinq", "vingt-six", "vingt-sept", "vingt-huit", "vingt-neuf", "trente", "trente et un", "trente-deux"],
+    "it": ["undici", "dodici", "tredici", "quattordici", "quindici", "sedici", "diciassette", "diciotto", "diciannove", "venti",
+           "ventuno", "ventidue", "ventitré",
+           "ventiquattro", "venticinque", "ventisei", "ventisette", "ventotto", "ventinove", "trenta", "trentuno", "trentadue"],
+    "es": ["once", "doce", "trece", "catorce", "quince", "dieciséis", "diecisiete", "dieciocho", "diecinueve", "veinte",
+           "veintiuno", "veintidós", "veintitrés",
+           "veinticuatro", "veinticinco", "veintiséis", "veintisiete", "veintiocho", "veintinueve", "treinta", "treinta y uno", "treinta y dos"],
+    "ru": ["одиннадцать", "двенадцать", "тринадцать", "четырнадцать", "пятнадцать", "шестнадцать", "семнадцать", "восемнадцать",
+           "девятнадцать", "двадцать", "двадцать один", "двадцать два", "двадцать три",
+           "двадцать четыре", "двадцать пять", "двадцать шесть", "двадцать семь", "двадцать восемь", "двадцать девять", "тридцать", "тридцать один", "тридцать два"],
+}
+
+
+def number_word(lang, n):
+    """Un nombre de 0 à 100 en toutes lettres (« Les nombres » compte jusqu'à cent)."""
+    if n <= 10:
+        return DIGITS[lang][n]
+    if n == 100:
+        return {"en": "one hundred", "fr": "cent", "it": "cento", "es": "cien", "ru": "сто"}[lang]
+    t, u = divmod(n, 10)
+    unit = DIGITS[lang][u]
+    if n < 20:
+        return {
+            "en": "eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen",
+            "fr": "onze douze treize quatorze quinze seize dix-sept dix-huit dix-neuf",
+            "it": "undici dodici tredici quattordici quindici sedici diciassette diciotto diciannove",
+            "es": "once doce trece catorce quince dieciséis diecisiete dieciocho diecinueve",
+            "ru": "одиннадцать двенадцать тринадцать четырнадцать пятнадцать шестнадцать семнадцать восемнадцать девятнадцать",
+        }[lang].split()[u - 1]
+    if lang == "fr":
+        if t in (7, 9):                                        # soixante et onze, quatre-vingt-onze
+            return ("soixante" if t == 7 else "quatre-vingt") + (" et " if n == 71 else "-") + (number_word("fr", 10 + u))
+        if t == 8:
+            return "quatre-vingts" if u == 0 else "quatre-vingt-" + unit
+    ten = {
+        "en": "twenty thirty forty fifty sixty seventy eighty ninety",
+        "fr": "vingt trente quarante cinquante soixante",
+        "it": "venti trenta quaranta cinquanta sessanta settanta ottanta novanta",
+        "es": "veinte treinta cuarenta cincuenta sesenta setenta ochenta noventa",
+        "ru": "двадцать тридцать сорок пятьдесят шестьдесят семьдесят восемьдесят девяносто",
+    }[lang].split()[t - 2]
+    if u == 0:
+        return ten
+    if lang == "en":
+        return f"{ten}-{unit}"
+    if lang == "fr":
+        return f"{ten} et un" if u == 1 else f"{ten}-{unit}"
+    if lang == "it":
+        return (ten[:-1] if u in (1, 8) else ten) + ("tré" if u == 3 else unit)
+    if lang == "es":
+        return "veinti" + {2: "dós", 3: "trés", 6: "séis"}.get(u, unit) if t == 2 else f"{ten} y {unit}"
+    return f"{ten} {unit}"
+
 
 # Nom de chaque lettre, écrit comme il se prononce dans la langue (un « B. » isolé est trop ambigu pour le moteur).
 LETTERS = {
@@ -229,6 +303,13 @@ def build():
     flags = json.loads((ASSETS / "content" / "flags.json").read_text(encoding="utf-8"))
     letters = alphabets()
 
+    # « Les nombres » : les consignes dites (celles du premier bloc de strings_maths.xml) et les heures
+    maths_res = res_names((SRC / "ui" / "school" / "MathScreens.kt").read_text(encoding="utf-8"), "maths_")
+    maths_shown = {"maths_set_clock", "maths_is_less", "maths_is_more", "maths_is_same", "maths_time_full", "maths_time", "maths_ready", "maths_pay_button"}
+    maths_res = sorted(set(maths_res) - maths_shown)
+    assert len(maths_res) == 12, maths_res
+    times = load_array("maths_times")
+
     entries = {}
 
     def add(lang, voice, kind, text, say=None, source=""):
@@ -271,8 +352,31 @@ def build():
         add(lang, "soft", "prompt", s["find_mama"], source="find_mama")
         for r in baby_res:
             add(lang, "soft", "prompt", fmt(s["find_mama_named"], s[r]), source=f"find_mama_named:{r}")
+        for r in sorted(k for k in s if k.startswith("little_say_")):       # « Petites mains » : consignes, tailles
+            add(lang, "soft", "prompt", s[r], source=r)
+        for r in ("little_size_small", "little_size_medium", "little_size_big", "little_name_unicorn"):
+            add(lang, "soft", "name", s[r], source=r)
+        add(lang, "soft", "name", s["baby_duck"][0].upper() + s["baby_duck"][1:], source="little:duckling")
+        for r in sorted(k for k in s if k.startswith("jelly_say_")) + ["jelly_tap_power"]:   # « Les Tremblotins » : buts
+            add(lang, "soft", "prompt", s[r], source=r)
+        for n, word in enumerate(TEENS[lang], 11):
+            add(lang, "soft", "digit", str(n), say=word.capitalize() + ".", source="count")
+        for r in sorted(k for k in s if k.startswith("ball_w_")):        # « Roulacolle » : le nom de chaque objet ramassé
+            add(lang, "soft", "name", s[r], source=r)
+        # « La boîte à matières » : les matières, les expériences proposées et leur explication
+        shown = {"matter_undo", "matter_empty", "matter_no_gl"}
+        for r in sorted(k for k in s if k.startswith(("matter_", "wonder_", "fact_")) and k not in shown):
+            add(lang, "soft", "prompt" if r.startswith(("wonder_", "fact_")) or r == "matter_empty_how" else "name", s[r], source=r)
+        for r in sorted(k for k in s if k.startswith("mascot_say_")):   # BrainRot, la mascotte (res/values*/mascot.xml)
+            add(lang, "soft", "prompt", s[r], say=normalize(s[r]), source=r)
         for d in range(11):                                    # 10 : quiz « Compte ! »
             add(lang, "soft", "digit", str(d), say=DIGITS[lang][d].capitalize() + ".", source="digit")
+        for d in range(11, 101):                               # « Les nombres » : compter loin, comparer, payer
+            add(lang, "soft", "digit", str(d), say=number_word(lang, d).capitalize() + ".", source="number")
+        for r in maths_res:
+            add(lang, "soft", "prompt", s[r], source=r)
+        for i, t in enumerate(times[lang]):                    # l'heure : pile, et quart, et demie, moins le quart
+            add(lang, "soft", "prompt", t, say=t[0].upper() + t[1:] + ".", source=f"maths_times:{i}")
         for letter in letters[lang]:
             spoken = LETTERS[lang][letter]
             add(lang, "soft", "letter", letter, say=spoken[0].upper() + spoken[1:] + ".", source="letter")

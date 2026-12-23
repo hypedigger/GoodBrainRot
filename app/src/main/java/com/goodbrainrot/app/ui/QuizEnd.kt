@@ -74,6 +74,12 @@ import com.goodbrainrot.app.audio.SoundEngine
 import com.goodbrainrot.app.audio.Tts
 import com.goodbrainrot.app.data.AnimalSoundPlayer
 import com.goodbrainrot.app.data.Rewards
+import com.goodbrainrot.app.ui.fx.Party
+import com.goodbrainrot.app.ui.fx.partyKeep
+import com.goodbrainrot.app.ui.fx.partyStage
+import com.goodbrainrot.app.ui.mascot.CheerMascot
+import com.goodbrainrot.app.ui.mascot.Mascot
+import com.goodbrainrot.app.ui.mascot.MascotLines
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlin.math.PI
@@ -101,7 +107,10 @@ internal fun albumOf(answers: List<QuizAnswer>): List<QuizAnswer> =
         .sortedBy { when { it.newlyLearned -> 0; it.firstTry -> 1; else -> 2 } }
 
 @Composable
-internal fun QuizEndScreen(type: QuizType, answers: List<QuizAnswer>, stars: Int, score: Int, earned: Int, onRestart: () -> Unit, onBack: () -> Unit, onOpenReward: (String) -> Unit) {
+internal fun QuizEndScreen(
+    type: QuizType, answers: List<QuizAnswer>, stars: Int, score: Int, earned: Int, onRestart: () -> Unit, onBack: () -> Unit, onOpenReward: (String) -> Unit,
+    albumPage: String = albumPageOf(type), won: List<QuizItem>? = null    // activités qui tiennent leurs propres autocollants (lettres, nombres)
+) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val album = remember { albumOf(answers) }
@@ -110,10 +119,12 @@ internal fun QuizEndScreen(type: QuizType, answers: List<QuizAnswer>, stars: Int
     val caption = stringResource(R.string.quiz_end_first_try, first, answers.size)
     // ce que ces pièces viennent de rendre possible, et les autocollants gagnés pendant la série
     val goal = remember { Settings.coins.intValue.let { now -> Rewards.justWithinReach(shopGoals(), now - earned, now) } }
-    val fresh = remember {
+    val fresh = won ?: remember {
         val won = withSticker(context, type, album.filter { it.newlyLearned }.map { it.item.id })
         album.map { it.item }.filter { it.id in won }
     }
+    val party = remember { RewardParty(earned, goal, fresh, when (stars) { 3 -> Party.BIG; 2 -> Party.MEDIUM; else -> Party.SMALL }) }
+    RunRewardParty(party, T_STARS + STAR_EVERY * stars + 250L)
     var landed by remember { mutableIntStateOf(0) }           // étoiles déjà posées
     LaunchedEffect(Unit) {
         delay(T_STARS)
@@ -138,6 +149,7 @@ internal fun QuizEndScreen(type: QuizType, answers: List<QuizAnswer>, stars: Int
 
     BoxWithConstraints(Modifier.fillMaxSize()) {
         val land = maxWidth > maxHeight
+        val short = maxHeight < 640.dp     // petit téléphone : les étoiles laissent de la place aux images
         val unit = (72.dp * (minOf(maxWidth, maxHeight) / 400.dp)).coerceIn(56.dp, 112.dp)
         if (stars == 3) PaperRain(Modifier.fillMaxSize())
 
@@ -167,8 +179,17 @@ internal fun QuizEndScreen(type: QuizType, answers: List<QuizAnswer>, stars: Int
 
         val rewards: @Composable (Modifier) -> Unit = { m ->
             RewardStrip(
-                earned, goal, fresh, startAt = T_STARS + STAR_EVERY * stars + 250L, modifier = m, height = (unit * 0.88f).coerceIn(52.dp, 84.dp),
-                onGoal = { onOpenReward(it.route) }, onAlbum = { onOpenReward(Routes.album(albumPageOf(type))) }
+                party, modifier = m, height = (unit * 0.88f).coerceIn(52.dp, 84.dp),
+                onGoal = { onOpenReward(it.route) }, onAlbum = { onOpenReward(Routes.album(albumPage)) }
+            )
+        }
+
+        // la mascotte fête la série à côté des étoiles
+        val mascot: @Composable (Dp) -> Unit = { s ->
+            CheerMascot(
+                s, when (stars) { 3 -> Mascot.Act.CHEER; 2 -> Mascot.Act.CLAP; else -> Mascot.Act.WAVE },
+                when (stars) { 3 -> MascotLines.STARS_3; 2 -> MascotLines.STARS_2; else -> MascotLines.STARS_1 },
+                at = T_STARS + STAR_EVERY * stars, sayAt = T_STARS + STAR_EVERY * stars + (if (stars == 3) 1700L else 1000L)
             )
         }
 
@@ -176,25 +197,34 @@ internal fun QuizEndScreen(type: QuizType, answers: List<QuizAnswer>, stars: Int
             Row(Modifier.fillMaxSize().padding(horizontal = 14.dp, vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(14.dp)) {
                 Column(Modifier.weight(0.42f).fillMaxHeight(), horizontalAlignment = Alignment.CenterHorizontally) {
                     PaperTitle(title, Modifier.fillMaxWidth().weight(0.26f).padding(start = 46.dp))
-                    BigStars(stars, landed, Modifier.fillMaxWidth().weight(0.50f))
+                    BoxWithConstraints(Modifier.fillMaxWidth().weight(0.50f)) {
+                        val s = minOf(maxHeight * 0.96f, maxWidth * 0.32f)
+                        Row(Modifier.fillMaxSize(), verticalAlignment = Alignment.CenterVertically) {
+                            mascot(s)
+                            BigStars(stars, landed, Modifier.weight(1f).fillMaxHeight())
+                        }
+                    }
                     Box(Modifier.weight(0.24f), contentAlignment = Alignment.Center) { summary() }
                 }
                 Column(Modifier.weight(0.58f).fillMaxHeight(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Album(album, type, Modifier.weight(1f).fillMaxWidth(), ::hear)
+                    Album(album, type, party.done, Modifier.weight(1f).fillMaxWidth().partyStage(), ::hear)
                     rewards(Modifier.fillMaxWidth())
                     buttons(Modifier.fillMaxWidth())
                 }
             }
         } else {
             Column(
-                Modifier.fillMaxSize().padding(horizontal = 14.dp).padding(top = 44.dp, bottom = 14.dp),
-                horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(10.dp)
+                Modifier.fillMaxSize().padding(horizontal = 14.dp).padding(top = if (short) 34.dp else 44.dp, bottom = if (short) 8.dp else 14.dp),
+                horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(if (short) 6.dp else 10.dp)
             ) {
-                PaperTitle(title, Modifier.fillMaxWidth().height(unit * 1.05f))
-                BigStars(stars, landed, Modifier.fillMaxWidth().height(unit * 1.75f))
+                PaperTitle(title, Modifier.fillMaxWidth().height(unit * (if (short) 0.9f else 1.05f)))
+                Row(Modifier.widthIn(max = 700.dp).fillMaxWidth().height(unit * (if (short) 1.3f else 1.75f)), verticalAlignment = Alignment.CenterVertically) {
+                    mascot(unit * (if (short) 1.25f else 1.65f))
+                    BigStars(stars, landed, Modifier.weight(1f).fillMaxHeight())
+                }
                 summary()
                 rewards(Modifier.widthIn(max = 700.dp).fillMaxWidth())
-                Album(album, type, Modifier.weight(1f).widthIn(max = 700.dp).fillMaxWidth(), ::hear)
+                Album(album, type, party.done, Modifier.weight(1f).widthIn(max = 700.dp).fillMaxWidth().partyStage(), ::hear)
                 buttons(Modifier.widthIn(max = 560.dp).fillMaxWidth())
             }
         }
@@ -208,7 +238,7 @@ internal fun QuizEndScreen(type: QuizType, answers: List<QuizAnswer>, stars: Int
 
 /** Titre en lettres de papier découpé, chacune de sa couleur : elles tombent une à une, puis se balancent à peine. */
 @Composable
-private fun PaperTitle(text: String, modifier: Modifier) {
+internal fun PaperTitle(text: String, modifier: Modifier) {
     val t by rememberClock()
     BoxWithConstraints(modifier.clearAndSetSemantics { contentDescription = text }, contentAlignment = Alignment.Center) {
         val density = LocalDensity.current
@@ -250,14 +280,15 @@ private fun rememberClock(): androidx.compose.runtime.MutableFloatState {
 
 /** Trois grandes étoiles en arc : les gagnées se posent en rebondissant, les autres restent des places à prendre. */
 @Composable
-private fun BigStars(stars: Int, landed: Int, modifier: Modifier) {
+internal fun BigStars(stars: Int, landed: Int, modifier: Modifier) {
     // (déjà posées quand on tourne le téléphone : elles restent là)
     val pops = remember { List(3) { Animatable(if (it < landed - 1) 1f else 0f) } }
     val rings = remember { List(3) { Animatable(1f) } }
-    LaunchedEffect(landed) {
-        if (landed < 1) return@LaunchedEffect
-        launch { rings[landed - 1].snapTo(0f); rings[landed - 1].animateTo(1f, tween(620, easing = FastOutSlowInEasing)) }
-        pops[landed - 1].animateTo(1f, spring(dampingRatio = 0.38f, stiffness = 260f))
+    // (une animation par étoile : la suivante ne coupe jamais celle d'avant)
+    for (k in 0 until 3) LaunchedEffect(landed > k) {
+        if (landed <= k || pops[k].value >= 1f) return@LaunchedEffect
+        launch { rings[k].snapTo(0f); rings[k].animateTo(1f, tween(620, easing = FastOutSlowInEasing)) }
+        pops[k].animateTo(1f, spring(dampingRatio = 0.38f, stiffness = 260f))
     }
     val t by rememberClock()
     val label = "$stars / 3"
@@ -308,7 +339,7 @@ private fun DrawScope.goldenStar(c: Offset, r: Float) {
 // ---------------------------------------------------------------------------
 
 @Composable
-private fun Album(album: List<QuizAnswer>, type: QuizType, modifier: Modifier, onHear: (QuizItem) -> Unit) {
+private fun Album(album: List<QuizAnswer>, type: QuizType, on: Boolean, modifier: Modifier, onHear: (QuizItem) -> Unit) {
     Column(
         modifier.quizPaper(21, 28.dp, color = Color(0xF2FFFDF6)).padding(horizontal = 12.dp, vertical = 9.dp),
         horizontalAlignment = Alignment.CenterHorizontally
@@ -328,7 +359,7 @@ private fun Album(album: List<QuizAnswer>, type: QuizType, modifier: Modifier, o
             Column(verticalArrangement = Arrangement.spacedBy(gap), horizontalAlignment = Alignment.CenterHorizontally) {
                 album.take(n).chunked(fit.cols).forEachIndexed { r, row ->
                     Row(horizontalArrangement = Arrangement.spacedBy(gap)) {
-                        row.forEachIndexed { c, a -> AlbumPicture(a, r * fit.cols + c, type, Modifier.size(fit.w.dp, fit.h.dp)) { onHear(a.item) } }
+                        row.forEachIndexed { c, a -> AlbumPicture(a, r * fit.cols + c, type, on, Modifier.size(fit.w.dp, fit.h.dp)) { onHear(a.item) } }
                     }
                 }
             }
@@ -337,12 +368,13 @@ private fun Album(album: List<QuizAnswer>, type: QuizType, modifier: Modifier, o
 }
 
 @Composable
-private fun AlbumPicture(answer: QuizAnswer, index: Int, type: QuizType, modifier: Modifier, onHear: () -> Unit) {
+private fun AlbumPicture(answer: QuizAnswer, index: Int, type: QuizType, on: Boolean, modifier: Modifier, onHear: () -> Unit) {
     val scope = rememberCoroutineScope()
     val hop = remember { Animatable(0f) }
     val appear = remember { Animatable(0f) }
     var poke by remember { mutableIntStateOf(0) }
-    LaunchedEffect(Unit) { delay(500L + 80L * index); appear.animateTo(1f, spring(dampingRatio = 0.55f, stiffness = 300f)) }
+    // (les images prennent la place du coffre, une fois les pièces dans la bourse)
+    LaunchedEffect(on) { if (on) { delay(55L * index); appear.animateTo(1f, spring(dampingRatio = 0.55f, stiffness = 300f)) } }
     Column(
         modifier
             .graphicsLayer {
@@ -379,9 +411,11 @@ private fun AlbumPicture(answer: QuizAnswer, index: Int, type: QuizType, modifie
 // Boutons et confettis
 // ---------------------------------------------------------------------------
 
-/** Bouton de papier : Rejouer, vert et brillant ; Retour, en papier blanc. */
+internal enum class EndIcon { BACK, REPLAY, NEXT }
+
+/** Bouton de papier : le choix principal, vert et brillant ; l'autre, en papier blanc. */
 @Composable
-private fun EndButton(label: String, primary: Boolean, appearAt: Long, modifier: Modifier, onClick: () -> Unit) {
+internal fun EndButton(label: String, primary: Boolean, appearAt: Long, modifier: Modifier, sign: EndIcon = if (primary) EndIcon.REPLAY else EndIcon.BACK, onClick: () -> Unit) {
     val interaction = remember { MutableInteractionSource() }
     val pressed by interaction.collectIsPressedAsState()
     val press by animateFloatAsState(if (pressed) 0.92f else 1f, spring(dampingRatio = 0.42f, stiffness = 520f), label = "endPress")
@@ -390,6 +424,7 @@ private fun EndButton(label: String, primary: Boolean, appearAt: Long, modifier:
     val pill = RoundedCornerShape(50)
     BoxWithConstraints(
         modifier
+            .partyKeep()
             .graphicsLayer { val s = press * appear.value; scaleX = s; scaleY = s; alpha = appear.value.coerceIn(0f, 1f) }
             .shadow(6.dp, pill, clip = false, ambientColor = Color(0x553C2814), spotColor = Color(0x663C2814))
             .clip(pill)
@@ -399,10 +434,11 @@ private fun EndButton(label: String, primary: Boolean, appearAt: Long, modifier:
         contentAlignment = Alignment.Center
     ) {
         val ink = if (primary) Color.White else QuizInk
-        val icon: Dp = maxHeight * 0.38f
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(9.dp), modifier = Modifier.padding(horizontal = 16.dp)) {
-            Canvas(Modifier.size(icon)) { if (primary) replayArrow(ink) else backArrow(ink) }
-            QuizText(label, maxSp = if (primary) 23f else 19f, color = ink, modifier = Modifier.weight(1f, fill = false))
+        val tight = maxWidth < 180.dp     // (bouton étroit : la place va au texte, qui ne doit jamais être coupé)
+        val icon: Dp = maxHeight * (if (tight) 0.34f else 0.38f)
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(if (tight) 6.dp else 9.dp), modifier = Modifier.padding(horizontal = if (tight) 11.dp else 16.dp)) {
+            Canvas(Modifier.size(icon)) { when (sign) { EndIcon.REPLAY -> replayArrow(ink); EndIcon.BACK -> backArrow(ink); EndIcon.NEXT -> scale(-1f, 1f, center) { backArrow(ink) } } }
+            QuizText(label, maxSp = if (primary) 23f else 19f, minSp = if (tight) 8f else 10f, color = ink, modifier = Modifier.weight(1f, fill = false))
         }
     }
 }
@@ -426,7 +462,7 @@ private class Slip(val x: Float, val delay: Float, val speed: Float, val size: F
 
 /** Trois étoiles : une pluie de petits papiers derrière l'album, qui s'arrête d'elle-même. */
 @Composable
-private fun PaperRain(modifier: Modifier) {
+internal fun PaperRain(modifier: Modifier) {
     val slips = remember {
         val rnd = Random(77)
         List(70) {
