@@ -101,7 +101,9 @@ fun TrophiesScreen(onOpenActivity: (String) -> Unit, onBack: () -> Unit) {
         Triple(Routes.VROUM, R.string.activity_vroum, R.drawable.ic_vroum) to (circuits.isEmpty() && Routes.VROUM !in records),
         Triple(Routes.GARDEN, R.string.activity_garden, R.drawable.ic_garden) to (precision.isEmpty() && Routes.GARDEN !in records),
         Triple(Routes.BUBBLES, R.string.activity_bubbles, 0) to (Routes.BUBBLES !in records),
+        Triple(Routes.ARENA, R.string.activity_arena, R.drawable.ic_arena) to (Routes.ARENA !in records),
         Triple(Routes.STARS, R.string.activity_stars, 0) to (Routes.STARS !in records),
+        Triple(Routes.BALL, R.string.activity_ball, R.drawable.ic_ball) to (Routes.BALL !in records),
         Triple(Routes.JELLY, R.string.activity_jelly, R.drawable.ic_jelly) to (jelly == 0 && Routes.JELLY !in records),
         Triple(Routes.BOAT, R.string.activity_boat, R.drawable.ic_motorboat) to (boat.first == 0),
         Triple(Routes.SLING, R.string.activity_sling, R.drawable.ic_sling) to (sling.first == 0),
@@ -152,11 +154,14 @@ fun TrophiesScreen(onOpenActivity: (String) -> Unit, onBack: () -> Unit) {
                         for (r in records[Routes.GARDEN].orEmpty()) RecordRow(r)
                     }
                 }
-                for ((route, name) in listOf(Routes.BUBBLES to R.string.activity_bubbles, Routes.STARS to R.string.activity_stars, Routes.SHMUP to R.string.activity_shmup)) {
+                for ((route, name) in listOf(Routes.BUBBLES to R.string.activity_bubbles, Routes.STARS to R.string.activity_stars, Routes.BALL to R.string.activity_ball, Routes.SHMUP to R.string.activity_shmup)) {
                     val list = records[route] ?: continue
                     item(key = route) {
                         Shelf(route.length * 3, stringResource(name), { GameIcon(route, 34) }, onPlay = { onOpenActivity(route) }) { for (r in list) RecordRow(r) }
                     }
+                }
+                if (Routes.ARENA in records) item {
+                    Shelf(29, stringResource(R.string.activity_arena), { TrophyIcon(R.drawable.ic_arena) }, onPlay = { onOpenActivity(Routes.ARENA) }) { for (r in records[Routes.ARENA].orEmpty()) RecordRow(r) }
                 }
                 if (jelly > 0 || Routes.JELLY in records) item {
                     Shelf(23, stringResource(R.string.activity_jelly), { TrophyIcon(R.drawable.ic_jelly) }, onPlay = { onOpenActivity(Routes.JELLY) }) {
@@ -405,7 +410,7 @@ private fun GameIcon(route: String, side: Int, icon: Int = R.drawable.ic_shmup) 
         quizStar(Offset(size.width * 0.42f, size.height * 0.56f), size.width * 0.34f, true)
         quizStar(Offset(size.width * 0.80f, size.height * 0.26f), size.width * 0.16f, true)
     }
-    else -> Image(painterResource(icon), null, Modifier.size(side.dp))
+    else -> Image(painterResource(if (route == Routes.BALL) R.drawable.ic_ball else icon), null, Modifier.size(side.dp))
 }
 
 /** Ce qui reste à essayer : des tuiles qui invitent, jamais une liste de cases vides. */
@@ -464,13 +469,16 @@ private fun gameRecords(all: Boolean): List<GameRecord> {
         Board(HighScores.Games.GARDEN_ZEN, Routes.GARDEN, garden + " · " + stringResource(R.string.gz_mode_zen), R.drawable.ic_garden),
         Board(HighScores.Games.GARDEN_RUSH, Routes.GARDEN, garden + " · " + stringResource(R.string.gz_mode_rush), R.drawable.ic_garden),
         Board(HighScores.Games.GARDEN_SLICE, Routes.GARDEN, garden + " · " + stringResource(R.string.gz_mode_slice), R.drawable.ic_garden),
+        Board(HighScores.Games.ARENA, Routes.ARENA, stringResource(R.string.activity_arena) + " · " + stringResource(R.string.arena_bravos), R.drawable.ic_arena),
         Board(HighScores.Games.JELLY_CALM, Routes.JELLY, stringResource(R.string.activity_jelly) + " · " + stringResource(R.string.jelly_calm), R.drawable.ic_jelly),
         // bulles / étoiles : un tableau par niveau (clé historique = niveau enfant, durée par défaut)
         Board(HighScores.Games.BUBBLES, Routes.BUBBLES, bubbles, R.drawable.ic_bubbles),
         Board(arcadeScoreKey(HighScores.Games.BUBBLES, ArcadeLevel.EXPERT, ARCADE_DEFAULT_DURATION), Routes.BUBBLES, "$bubbles · $expert", R.drawable.ic_bubbles),
         Board(HighScores.Games.STARS, Routes.STARS, starRain, R.drawable.ic_star),
         Board(arcadeScoreKey(HighScores.Games.STARS, ArcadeLevel.EXPERT, ARCADE_DEFAULT_DURATION), Routes.STARS, "$starRain · $starStorm", R.drawable.ic_star)
-    ) + timed
+    ) + timed + com.goodbrainrot.app.ui.ball.TOWN_KEYS.mapIndexed { i, k ->
+        Board(HighScores.Games.BALL + k, Routes.BALL, stringResource(R.string.activity_ball) + " · " + stringResource(com.goodbrainrot.app.ui.ball.TOWN_NAMES[i]), R.drawable.ic_ball)
+    }
     return boards.filter { all || child.shows(it.route) }
         .mapNotNull { b -> HighScores.top(b.key).firstOrNull()?.takeIf { it.score > 0 }?.let { GameRecord(b.route, b.name, b.icon, it) } }
 }

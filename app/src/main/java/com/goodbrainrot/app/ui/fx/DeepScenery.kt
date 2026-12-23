@@ -3,10 +3,17 @@ package com.goodbrainrot.app.ui.fx
 import android.graphics.Bitmap
 import android.graphics.Paint
 import androidx.annotation.DrawableRes
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.drawWithContent
@@ -21,6 +28,9 @@ import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.imageResource
 import com.goodbrainrot.app.R
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.withContext
 import kotlin.math.abs
 import kotlin.math.max
 import kotlin.math.min
@@ -74,7 +84,8 @@ private class DeepPicture(private val image: Bitmap, depth: Depth) {
     private val paint = Paint(Paint.FILTER_BITMAP_FLAG or Paint.DITHER_FLAG)
 
     /** [far] : course des lointains (px). Cadrage : l'écran est rempli, les collines du bas restent visibles. */
-    fun draw(c: android.graphics.Canvas, w: Float, h: Float, far: Float, tx: Float, ty: Float) {
+    fun draw(c: android.graphics.Canvas, w: Float, h: Float, far: Float, tx: Float, ty: Float, alpha: Float = 1f, rise: Float = 1f) {
+        paint.alpha = (alpha * 255f).toInt()
         val s = max((w + 2f * far) / image.width, (h + 2f * far) / image.height)
         val iw = image.width * s; val ih = image.height * s
         val left = (w - iw) / 2f; val top = -far + (h + 2f * far - ih) * 0.85f
@@ -82,21 +93,63 @@ private class DeepPicture(private val image: Bitmap, depth: Depth) {
         for (j in 0..ny) for (k in 0..nx) {
             val d = near[i]; val go = far * (1f - 1.85f * d)          // le ciel suit l'inclinaison, les collines vont à l'opposé
             at[2 * i] = left + iw * k / nx + tx * go; at[2 * i + 1] = top + ih * j / ny + ty * go * 0.8f
+            if (rise != 1f) {      // le décor se déploie : collines et arbres montent, nuages et fanions descendent
+                val y = at[2 * i + 1] + (1f - rise) * d * (if (j > ny * 0.42f) 0.2f else -0.12f) * h
+                at[2 * i + 1] = if (j == ny) max(y, h) else if (j == 0) min(y, 0f) else y      // (le rebond ne découvre jamais un bord)
+            }
             i++
         }
         c.drawBitmapMesh(image, nx, ny, at, 0, null, 0, paint)
     }
 }
 
+private fun nightly(id: Int) = id == R.drawable.menu_games_p || id == R.drawable.menu_games_l
+
+/** Depuis l'accueil, au calme : repeint d'avance les décors des autres menus, un par un, pour qu'ils s'ouvrent à la bonne saison. */
+@Composable
+internal fun WarmSeasons(ids: List<Int>) {
+    val ctx = LocalContext.current.applicationContext; val res = LocalContext.current.resources
+    val season = Seasons.look.value.season
+    LaunchedEffect(ids, season) {
+        if (season == null || season == Season.SUMMER) return@LaunchedEffect
+        delay(900)
+        withContext(Dispatchers.Default) {
+            for (id in ids) if (!SeasonPaint.kept(ctx, id, season)) try {
+                val src = ImageBitmap.imageResource(res, id).asAndroidBitmap()
+                SeasonPaint.paint(id, src, season, depthOf(id).land, nightly(id), quiet = true)?.let { SeasonPaint.keep(ctx, id, season, it) }
+            } catch (_: OutOfMemoryError) { return@withContext }
+        }
+    }
+}
+
 /** Le décor d'un menu, en relief quand on penche le téléphone. */
 @Composable
 internal fun DeepScenery(@DrawableRes id: Int, modifier: Modifier = Modifier) {
-    val res = LocalContext.current.resources
-    val picture = remember(id) { DeepPicture(ImageBitmap.imageResource(res, id).asAndroidBitmap(), depthOf(id)) }
+    val ctx = LocalContext.current.applicationContext; val res = LocalContext.current.resources
+    // (lu seulement s'il se voit : le plus souvent, le décor de la saison est déjà prêt)
+    val image = remember(id) { lazy { ImageBitmap.imageResource(res, id).asAndroidBitmap() } }
+    val picture = remember(id) { lazy { DeepPicture(image.value, depthOf(id)) } }
+    // aux couleurs de la saison : repeint à côté, puis fondu par-dessus le dessin d'origine
+    val season = Seasons.look.value.season
+    var painted by remember(id, season) { mutableStateOf(season?.let { SeasonPaint.ready(ctx, id, it) }?.let { DeepPicture(it, depthOf(id)) }) }
+    val shown = remember(id, season) { Animatable(if (painted != null) 1f else 0f) }
+    LaunchedEffect(id, season) {
+        if (season != null && painted == null) SeasonPaint.paint(id, image.value, season, depthOf(id).land, nightly(id))?.let {
+            painted = DeepPicture(it, depthOf(id)); shown.animateTo(1f, tween(320))
+            withContext(Dispatchers.IO) { SeasonPaint.keep(ctx, id, season, it) }
+        }
+    }
+    // on vient de changer d'écran : le décor se dresse, comme dans un livre animé
+    val rise = remember(id) { Animatable(if (PaperFold.justTurned()) 0f else 1f) }
+    LaunchedEffect(id) { if (rise.value < 1f) rise.animateTo(1f, spring(dampingRatio = 0.55f, stiffness = 170f)) }
     UseTilt()
     Spacer(modifier.fillMaxSize().drawBehind {
         val far = if (Tilt.able) 16f * density * (min(size.width, size.height) / density / 400f).coerceIn(0.9f, 1.7f) else 0f
-        drawIntoCanvas { picture.draw(it.nativeCanvas, size.width, size.height, far, Tilt.x.floatValue, Tilt.y.floatValue) }
+        val over = painted; val k = if (over == null) 0f else shown.value
+        drawIntoCanvas {
+            if (k < 1f) picture.value.draw(it.nativeCanvas, size.width, size.height, far, Tilt.x.floatValue, Tilt.y.floatValue, 1f, rise.value)
+            if (k > 0f) over?.draw(it.nativeCanvas, size.width, size.height, far, Tilt.x.floatValue, Tilt.y.floatValue, k, rise.value)
+        }
     })
 }
 

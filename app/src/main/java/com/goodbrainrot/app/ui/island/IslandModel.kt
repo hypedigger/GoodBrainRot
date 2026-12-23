@@ -30,7 +30,8 @@ import kotlin.random.Random
 // lutins). Ombres et occlusion cuites sur les sommets.
 // ===========================================================================
 
-internal class IslandModel private constructor() {
+/** [land] : hauteur du sol sous les objets (l'île d'à côté, [EastModel], se sert de la même boîte à outils sur son propre sol). */
+internal class IslandModel(private val land: (Float, Float) -> Float = IslandWorld::height) {
     lateinit var ground: IMesh
     lateinit var lagoonGround: IMesh
     lateinit var zen: IMesh
@@ -64,6 +65,8 @@ internal class IslandModel private constructor() {
     lateinit var crabClaw: IMesh
     lateinit var dolphin: IMesh
     lateinit var leaf: IMesh
+    /** Petites fêtes : citrouille et œuf (posés sur y = 0), ampoule de guirlande. */
+    lateinit var pumpkin: IMesh; lateinit var egg: IMesh; lateinit var bead: IMesh
     /** Montgolfière (posée à l'écran, dessinée par-dessus la scène). */
     lateinit var balloon: IMesh
     lateinit var noise: ByteBuffer
@@ -142,7 +145,7 @@ internal class IslandModel private constructor() {
         }
     }
 
-    private val occ = Occluders()
+    internal val occ = Occluders()
 
     /** Petite équipe de fils pour la construction (l'interface et le son gardent les autres cœurs). */
     private class Crew {
@@ -153,6 +156,20 @@ internal class IslandModel private constructor() {
         fun all(vararg jobs: () -> Unit) { jobs.map { go(it) }.forEach { wait(it) } }
         fun close() { pool.shutdownNow() }
     }
+
+    /** Boîte à outils prêtée à une autre île : ni colline ni lagon ici. */
+    private var guest = false
+    private var help: Crew? = null
+    private fun helpers(): Crew { guest = true; return help ?: Crew().also { help = it } }
+    /** Une tâche sur l'équipe de fils ; [bakeAll] renvoie l'équipe à la maison. */
+    internal fun job(work: () -> Unit): java.util.concurrent.Future<*> = helpers().go(work)
+    /** Cuit les ombres de tous ces maillages. */
+    internal fun bakeAll(all: List<IB>) {
+        val jobs = ArrayList<() -> Unit>()
+        for (b in all) for (from in 0 until b.nv step BAKE_SLICE) jobs.add { bake(b, from, min(b.nv, from + BAKE_SLICE)) }
+        helpers().all(*jobs.toTypedArray())
+    }
+    internal fun dismiss() { help?.close(); help = null }
 
     private fun build() {
         val t0 = System.nanoTime(); val tGeo: Long; val tBake: Long
@@ -206,6 +223,17 @@ internal class IslandModel private constructor() {
     private fun buildMovers() {
         coconut = IB().run { hex(0x7A4A2E); mat(fuzz = 0.6f); blob(0f, 0f, 0f, COCO_R, COCO_R * 0.92f, COCO_R, 5, 0.06f, 8, 12); build() }
         leaf = IB().run { paint = 1f; hex(0xFFFFFF); blob(0f, 0f, 0f, 0.075f, 0.012f, 0.04f, 0, 0f, 4, 10); build() }
+        pumpkin = IB().run {
+            mat(fuzz = 0.12f)
+            for (k in 0 until 9) { val a = k * TAU / 9f; push(); translate(cos(a) * 0.082f, 0.105f, sin(a) * 0.082f); hex(if (k % 2 == 0) 0xF28A2E else 0xF79A3C); blob(0f, 0f, 0f, 0.082f, 0.112f, 0.082f, 0, 0f, 10, 12); pop() }
+            hex(0x6E8F3C); tube(0f, 0.19f, 0f, 0.025f, 0.275f, 0.01f, 0.03f, 0.02f, 8); build()
+        }
+        egg = IB().run {
+            mat(paint = 1f)
+            blob(0f, 0.125f, 0f, 0.092f, 0.125f, 0.092f, 0, 0f, 22, 18) { _, ny, _, _ -> val s = abs(ny) < 0.34f && abs(ny) > 0.2f; val k = if (s) 1.5f else if (abs(ny) <= 0.2f) 0.8f else 1f; cr = k; cg = k; cb = k; ao = 1f }
+            build()
+        }
+        bead = IB().run { mat(paint = 1f); hex(0xFFFFFF); sphere(0f, 0f, 0f, 1f, 6, 8); build() }
         crab = buildCrab(); crabClaw = buildCrabClaw(); dolphin = buildDolphin(); balloon = buildBalloon()
         car = buildCar(); plane = buildPlane(); prop = buildProp(); sock = buildSock(); dome = buildDome(); scope = buildScope()
         boat = buildBoat(); lamp = IB().run { mat(); hex(0xFFE7A0); sphere(0f, 0f, 0f, 1f, 8, 12); build() }
@@ -261,11 +289,11 @@ internal class IslandModel private constructor() {
             var sh = 1f
             if (nx * LX + ny * LY + nz * LZ > -0.3f) {
                 sh = occ.shadow(px + nx * 0.02f, py + ny * 0.02f, pz + nz * 0.02f, LX, LY, LZ, own, SHADOW_K, near)
-                if (sh > 0f) sh = min(sh, terrainShadow(px, py + 0.012f, pz))
+                if (sh > 0f && !guest) sh = min(sh, terrainShadow(px, py + 0.012f, pz))
             }
             var ao = occ.ao(px, py, pz, nx, ny, nz, own, near)
             if (b.cont[i]) {
-                val gh = IslandWorld.height(px, pz)
+                val gh = land(px, pz)
                 ao *= mixf(0.5f, 1f, sstep(-0.03f, 0.3f, py - gh))
             }
             v[o + 9] *= ao; v[o + 12] = sh
@@ -430,10 +458,10 @@ internal class IslandModel private constructor() {
         b.grid(rows, cols, p, ref, at, true)
     }
 
-    private fun bush(b: IB, x: Float, z: Float, r: Float, color: Int, seed: Int, squash: Float = 0.92f, fuzz: Float = 1.6f, y: Float = Float.NaN, sway: Float = 0.12f) {
+    internal fun bush(b: IB, x: Float, z: Float, r: Float, color: Int, seed: Int, squash: Float = 0.92f, fuzz: Float = 1.6f, y: Float = Float.NaN, sway: Float = 0.12f) {
         val id = occ.newId()
         b.owner = id; b.contact = true
-        val gy = if (y.isNaN()) IslandWorld.height(x, z) else y
+        val gy = if (y.isNaN()) land(x, z) else y
         val cy = gy + r * squash * 0.86f
         b.mat(fuzz = fuzz)
         val base = rgb(color)
@@ -486,10 +514,10 @@ internal class IslandModel private constructor() {
         }
     }
 
-    private fun rock(b: IB, x: Float, z: Float, r: Float, color: Int, seed: Int, sy: Float = 0.7f, y: Float = Float.NaN) {
+    internal fun rock(b: IB, x: Float, z: Float, r: Float, color: Int, seed: Int, sy: Float = 0.7f, y: Float = Float.NaN) {
         val id = occ.newId()
         b.owner = id; b.contact = true; b.mat(fuzz = 0.15f)
-        val gy = if (y.isNaN()) IslandWorld.height(x, z) else y
+        val gy = if (y.isNaN()) land(x, z) else y
         val c = rgb(color)
         b.blob(x, gy + r * sy * 0.55f, z, r, r * sy, r * 0.95f, seed, 0.07f, 9, 14, flatBottom = -0.6f) { _, ny, _, nz ->
             val k = 0.9f + 0.14f * nz + 0.06f * ny
@@ -500,10 +528,10 @@ internal class IslandModel private constructor() {
     }
 
     /** Galet de pâte à modeler brillant posé au sol (sphère un peu écrasée). */
-    private fun pebble(b: IB, x: Float, z: Float, r: Float, color: Int, flat: Float = 0.8f, y: Float = Float.NaN) {
+    internal fun pebble(b: IB, x: Float, z: Float, r: Float, color: Int, flat: Float = 0.8f, y: Float = Float.NaN) {
         val id = occ.newId()
         b.owner = id; b.contact = true; b.mat()
-        val gy = if (y.isNaN()) IslandWorld.height(x, z) else y
+        val gy = if (y.isNaN()) land(x, z) else y
         b.hex(color); b.ao = 1f
         b.blob(x, gy + r * flat * 0.8f, z, r, r * flat, r, 0, 0f, 8, 12)
         occ.sphere(x, gy + r * flat * 0.8f, z, r * 0.9f, id, 0.7f)
@@ -816,9 +844,9 @@ internal class IslandModel private constructor() {
     }
 
     // ------------------------------------------------------------------ décor
-    private fun palm(b: IB, x: Float, z: Float, h: Float, leanX: Float, leanZ: Float, seed: Int) {
+    internal fun palm(b: IB, x: Float, z: Float, h: Float, leanX: Float, leanZ: Float, seed: Int) {
         val tid = occ.newId(); b.owner = tid; b.contact = true
-        val gy = IslandWorld.height(x, z) - 0.02f
+        val gy = land(x, z) - 0.02f
         val segs = 8
         val rnd = Random(seed)
         fun cxAt(t: Float) = x + leanX * t * t * h
@@ -891,9 +919,9 @@ internal class IslandModel private constructor() {
         b.grid(rows, cols, p, ref, at, false)
     }
 
-    private fun roundTree(b: IB, x: Float, z: Float, r: Float, color: Int, seed: Int) {
+    internal fun roundTree(b: IB, x: Float, z: Float, r: Float, color: Int, seed: Int) {
         val tid = occ.newId(); b.owner = tid; b.contact = true
-        val gy = IslandWorld.height(x, z)
+        val gy = land(x, z)
         b.hex(0x9A6440); b.tube(x, gy - 0.02f, z, x, gy + r * 0.9f, z, 0.08f, 0.06f, 10, false)
         occ.capsule(x, gy, z, x, gy + r, z, 0.08f, tid)
         bush(b, x, z, r, color, seed, 0.95f, 1.3f, gy + r * 0.55f, 0.2f)

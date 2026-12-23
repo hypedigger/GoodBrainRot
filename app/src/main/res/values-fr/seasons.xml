@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="seasons_title">Saisons et fêtes</string>
+    <string name="seasons_desc">Les décors suivent la date de ce téléphone : fleurs, été, feuilles d\'automne, neige. Il n\'y a rien à gagner et rien à rater.</string>
+    <string name="seasons_switch">Les saisons dans les décors</string>
+    <string name="parties_switch">Les petites fêtes</string>
+    <string name="parties_desc">Lumières d\'hiver, nouvelle année, œufs cachés au printemps et citrouilles en automne.</string>
+</resources>

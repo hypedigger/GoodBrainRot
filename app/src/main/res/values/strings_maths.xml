@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- « Les nombres » : compter loin, comparer, plus et moins, l'heure, la marchande (ui/school). -->
+    <string name="hub_maths">Maths</string>
+    <string name="activity_count_far">Count higher</string>
+    <string name="activity_compare">Compare</string>
+    <string name="activity_sums">Plus and minus</string>
+    <string name="activity_clock">Tell the time</string>
+    <string name="activity_shop">The shop</string>
+    <string name="album_how_maths">Finish a series with two stars</string>
+
+    <!-- Consignes : affichées et dites -->
+    <string name="maths_how_many">How many are there?</string>
+    <string name="maths_where_more">Where are there more?</string>
+    <string name="maths_where_less">Where are there fewer?</string>
+    <string name="maths_which_sign">Which sign goes in the middle?</string>
+    <string name="maths_how_many_together">How many altogether?</string>
+    <string name="maths_how_many_left">How many are left?</string>
+    <string name="maths_how_many_missing">How many are missing?</string>
+    <string name="maths_what_time">What time is it?</string>
+    <string name="maths_pay">Pay the exact price</string>
+    <string name="maths_pay_both">Pay for both together</string>
+    <string name="maths_too_much">That is too much</string>
+    <string name="maths_not_enough">That is not enough yet</string>
+
+    <!-- Seulement affichés -->
+    <string name="maths_set_clock">Set the clock</string>
+    <string name="maths_is_less">%1$d is less than %2$d</string>
+    <string name="maths_is_more">%1$d is more than %2$d</string>
+    <string name="maths_is_same">%1$d and %2$d are equal</string>
+    <string name="maths_time_full">%1$d:00</string>
+    <string name="maths_time">%1$d:%2$02d</string>
+    <string name="maths_ready">Ready!</string>
+    <string name="maths_pay_button">Pay</string>
+
+    <!-- Les heures (dites et affichées), dans l'ordre : une heure pile, et quart, et demie, moins le quart, puis deux heures… -->
+    <string-array name="maths_times">
+        <item>one o’clock</item>
+        <item>quarter past one</item>
+        <item>half past one</item>
+        <item>quarter to two</item>
+        <item>two o’clock</item>
+        <item>quarter past two</item>
+        <item>half past two</item>
+        <item>quarter to three</item>
+        <item>three o’clock</item>
+        <item>quarter past three</item>
+        <item>half past three</item>
+        <item>quarter to four</item>
+        <item>four o’clock</item>
+        <item>quarter past four</item>
+        <item>half past four</item>
+        <item>quarter to five</item>
+        <item>five o’clock</item>
+        <item>quarter past five</item>
+        <item>half past five</item>
+        <item>quarter to six</item>
+        <item>six o’clock</item>
+        <item>quarter past six</item>
+        <item>half past six</item>
+        <item>quarter to seven</item>
+        <item>seven o’clock</item>
+        <item>quarter past seven</item>
+        <item>half past seven</item>
+        <item>quarter to eight</item>
+        <item>eight o’clock</item>
+        <item>quarter past eight</item>
+        <item>half past eight</item>
+        <item>quarter to nine</item>
+        <item>nine o’clock</item>
+        <item>quarter past nine</item>
+        <item>half past nine</item>
+        <item>quarter to ten</item>
+        <item>ten o’clock</item>
+        <item>quarter past ten</item>
+        <item>half past ten</item>
+        <item>quarter to eleven</item>
+        <item>eleven o’clock</item>
+        <item>quarter past eleven</item>
+        <item>half past eleven</item>
+        <item>quarter to twelve</item>
+        <item>twelve o’clock</item>
+        <item>quarter past twelve</item>
+        <item>half past twelve</item>
+        <item>quarter to one</item>
+    </string-array>
+</resources>

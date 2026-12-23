@@ -318,6 +318,12 @@ internal class IslandSync {
     /** Zone écran (pixels de la vue) où cadrer l'île : gauche, haut, droite, bas ; et le mode paysage. */
     @Volatile var region = floatArrayOf(0f, 0f, 1f, 1f)
     @Volatile var landscape = false
+    /** Voyage entre les deux îles : 0 = l'île aux jeux, 1 = l'île d'à côté (voir EastWorld). */
+    @Volatile var trip = 0f
+    /** Emplacements de l'île d'à côté à montrer (bits de EastWorld.Slot) ; 0 : elle n'existe pas. [eastReady] : elle est dessinée. */
+    @Volatile var eastMask = 0
+    @Volatile var eastReady = false
+    @Volatile var eastTap = -1; @Volatile var eastTapAt = 0L
     /** Lieu touché et quand (rebond + étincelles). */
     @Volatile var tapPlace = -1
     @Volatile var tapAt = 0L
@@ -381,13 +387,23 @@ internal class IslandCam {
     val right = FloatArray(3); val up = FloatArray(3)
     private val view = FloatArray(16); private val proj = FloatArray(16); private val tmp = FloatArray(16); private val shift = FloatArray(16)
     var ex = 0f; var ey = 0f; var ez = 0f; private set
-    private var fitW = -1f; private var fitH = -1f; private var fitL = false
-    private var fitYaw = Float.NaN; private var fitPitch = Float.NaN; private var fitPad = -1f; private var fitRes = -1f
-    private val fitR = FloatArray(4)
+    /** Une île à cadrer : point visé, boîtes utiles, lieux ([framed] premiers comptent), contour, étiquette du milieu en paysage. */
+    private class Site(val x: Float, val z: Float, val portrait: FloatArray, val wide: FloatArray, val places: Array<IslandWorld.Place>, val framed: Int, val outline: () -> FloatArray, val middle: Int) {
+        val key = FloatArray(11) { Float.NaN }; val goal = FloatArray(3)
+    }
+    private val sites = arrayOf(
+        Site(TX, TZ, IslandWorld.FIT_PORTRAIT, IslandWorld.FIT_LANDSCAPE, IslandWorld.PLACES, IslandWorld.FRAMED, { OUTLINE }, 2),
+        Site(EastWorld.X, EastWorld.Z + 0.9f, EastWorld.FIT_PORTRAIT, EastWorld.FIT_LANDSCAPE, EastWorld.PLACES, EastWorld.PLACES.size, { EastWorld.OUTLINE }, -1)
+    )
+    private var site = sites[0]
+    private val key = FloatArray(11)
+    /** Point visé en ce moment. */
+    private var aimX = TX; private var aimZ = TZ
     private var dist = 30f; private var sx = 0f; private var sy = 0f
     /** Cible du cadrage (lissée vers dist, sx, sy) ; [snap] : saut direct (première image, taille de vue changée). */
     private var tDist = 30f; private var tSx = 0f; private var tSy = 0f
     private var snap = true; private var lastT = -1f
+    private var near = 0f
     private val v4 = FloatArray(4); private val o4 = FloatArray(4)
     /** Profondeur (w de clip) du dernier point projeté par [project] : trier les étiquettes de l'arrière vers l'avant. */
     var lastW = 0f; private set
@@ -418,8 +434,8 @@ internal class IslandCam {
 
     private fun setup(w: Float, h: Float, d: Float, pitchDeg: Float, yawDeg: Float, out: FloatArray) {
         val p = Math.toRadians(pitchDeg.toDouble()).toFloat(); val yw = Math.toRadians(yawDeg.toDouble()).toFloat()
-        ex = TX + d * cos(p) * sin(yw); ey = TY + d * sin(p); ez = TZ + d * cos(p) * cos(yw)
-        Matrix.setLookAtM(view, 0, ex, ey, ez, TX, TY, TZ, 0f, 1f, 0f)
+        ex = aimX + d * cos(p) * sin(yw); ey = TY + d * sin(p); ez = aimZ + d * cos(p) * cos(yw)
+        Matrix.setLookAtM(view, 0, ex, ey, ez, aimX, TY, aimZ, 0f, 1f, 0f)
         Matrix.perspectiveM(proj, 0, FOV, w / max(1f, h), max(1f, d - 30f), d + 90f)
         Matrix.multiplyMM(out, 0, proj, 0, view, 0)
     }
@@ -450,8 +466,8 @@ internal class IslandCam {
     private fun extentPlaces(w: Float, h: Float, d: Float, pitch: Float, yaw: Float, landscape: Boolean, pad: Float, res: FloatArray) {
         setup(w, h, d, pitch, yaw, tmp)
         var x0 = 9f; var x1 = -9f; var y0 = 9f; var y1 = -9f
-        val places = IslandWorld.PLACES
-        for (i in 0 until IslandWorld.FRAMED) {
+        val places = site.places
+        for (i in 0 until site.framed) {
             val pk = places[i].pick
             // en largeur, le cœur de la zone de toucher suffit (l'île remplit l'écran même vue de côté) ; en hauteur,
             // la zone plus large (la montgolfière et le titre ne doivent pas la masquer)
@@ -464,7 +480,7 @@ internal class IslandCam {
                 if (c < 4) { x0 = min(x0, pts[0]); x1 = max(x1, pts[0]) } else { y0 = min(y0, pts[1]); y1 = max(y1, pts[1]) }
             }
             // étiquettes posées sur l'île (en paysage, seul l'observatoire garde la sienne : les autres vont en légende)
-            if (!landscape || i == 2) {
+            if (!landscape || i == site.middle) {
                 val tp = places[i].tip
                 ndc(tmp, tp[0], tp[1], tp[2], pts)
                 x0 = min(x0, pts[0]); x1 = max(x1, pts[0]); y0 = min(y0, pts[1]); y1 = max(y1, pts[1] + pad)
@@ -483,7 +499,7 @@ internal class IslandCam {
     /** Étendue écran (NDC) du contour de l'île, avec la matrice laissée par le dernier [setup] dans tmp. */
     private fun extentOutline(res: FloatArray) {
         var x0 = 9f; var x1 = -9f; var y0 = 9f; var y1 = -9f
-        val o = OUTLINE
+        val o = site.outline()
         for (i in 0 until o.size / 3) {
             ndc(tmp, o[i * 3], o[i * 3 + 1], o[i * 3 + 2], pts)
             x0 = min(x0, pts[0]); x1 = max(x1, pts[0]); y0 = min(y0, pts[1]); y1 = max(y1, pts[1])
@@ -495,7 +511,7 @@ internal class IslandCam {
     /** Distance et décentrage pour que l'étendue tienne dans [rx0, rx1] × [ry0, ry1] (NDC) -> out = d, sx, sy. */
     private fun solve(w: Float, h: Float, pitch: Float, yaw: Float, places: Boolean, landscape: Boolean, pad: Float,
                       rx0: Float, rx1: Float, ry0: Float, ry1: Float, out: FloatArray) {
-        val box = if (landscape) IslandWorld.FIT_LANDSCAPE else IslandWorld.FIT_PORTRAIT
+        val box = if (landscape) site.wide else site.portrait
         var lo = 4f; var hi = 400f
         repeat(36) {
             val mid = (lo + hi) * 0.5f
@@ -516,10 +532,13 @@ internal class IslandCam {
         }
     }
 
-    private fun fit(w: Float, h: Float, region: FloatArray, landscape: Boolean, yaw: Float, pitch: Float, pad: Float, reserve: Float) {
-        if (w == fitW && h == fitH && landscape == fitL && region.contentEquals(fitR) && yaw == fitYaw && pitch == fitPitch && pad == fitPad && reserve == fitRes) return
-        if (w != fitW || h != fitH || landscape != fitL || !region.contentEquals(fitR)) snap = true
-        fitW = w; fitH = h; fitL = landscape; System.arraycopy(region, 0, fitR, 0, 4); fitYaw = yaw; fitPitch = pitch; fitPad = pad; fitRes = reserve
+    /** Cadrage voulu pour l'île [s] -> s.goal = distance, décentrages ; recalculé seulement si quelque chose a changé. */
+    private fun fit(s: Site, w: Float, h: Float, region: FloatArray, landscape: Boolean, yaw: Float, pitch: Float, pad: Float, reserve: Float) {
+        key[0] = w; key[1] = h; key[2] = if (landscape) 1f else 0f; System.arraycopy(region, 0, key, 3, 4); key[7] = yaw; key[8] = pitch; key[9] = pad; key[10] = reserve
+        if (key.contentEquals(s.key)) return
+        for (i in 0 until 7) if (key[i] != s.key[i]) { snap = true; break }
+        System.arraycopy(key, 0, s.key, 0, key.size)
+        site = s; aimX = s.x; aimZ = s.z
         val rx0 = region[0] / w * 2f - 1f; val rx1 = region[2] / w * 2f - 1f
         val ry0 = 1f - region[3] / h * 2f; val ry1 = 1f - region[1] / h * 2f
         // poids du cadrage « lieux de jeu » : 0 au point de vue d'origine, 1 dès qu'on a un peu tourné
@@ -528,18 +547,13 @@ internal class IslandCam {
         val wgt = k * k * (3f - 2f * k)
         if (wgt < 1f) solve(w, h, pitch, yaw, false, landscape, 0f, rx0, rx1, ry0, ry1, solA)
         if (wgt > 0f) solve(w, h, pitch, yaw, true, landscape, pad * 2f, rx0, rx1, ry0 + reserve * 2f, ry1, solB)
-        if (wgt <= 0f) { tDist = solA[0]; tSx = solA[1]; tSy = solA[2] }
-        else if (wgt >= 1f) { tDist = solB[0]; tSx = solB[1]; tSy = solB[2] }
-        else {
-            tDist = solA[0] + (solB[0] - solA[0]) * wgt
-            tSx = solA[1] + (solB[1] - solA[1]) * wgt; tSy = solA[2] + (solB[2] - solA[2]) * wgt
-        }
+        for (i in 0..2) s.goal[i] = if (wgt <= 0f) solA[i] else if (wgt >= 1f) solB[i] else solA[i] + (solB[i] - solA[i]) * wgt
     }
 
     /** Projette le contour de l'île : renvoie le haut (pixels) de sa partie visible, pour le voile de ciel. */
     fun islandTop(w: Float, h: Float): Float {
         var top = h
-        val o = OUTLINE
+        val o = (if (near < 0.5f) sites[0] else sites[1]).outline()
         for (i in 0 until o.size / 3) {
             v4[0] = o[i * 3]; v4[1] = o[i * 3 + 1]; v4[2] = o[i * 3 + 2]; v4[3] = 1f
             Matrix.multiplyMV(o4, 0, vp, 0, v4, 0)
@@ -556,8 +570,16 @@ internal class IslandCam {
      * [pitch]) : remplit [vp] et [inv]. [pad] : hauteur d'étiquette, [reserve] : bande du bas (fractions de [h]).
      */
     fun update(w: Float, h: Float, region: FloatArray, landscape: Boolean, t: Float, intro: Float,
-               yaw: Float = 0f, pitch: Float = PITCH, pad: Float = 0f, reserve: Float = 0f, tiltX: Float = 0f, tiltY: Float = 0f) {
-        fit(w, h, region, landscape, yaw, pitch, pad, reserve)
+               yaw: Float = 0f, pitch: Float = PITCH, pad: Float = 0f, reserve: Float = 0f, tiltX: Float = 0f, tiltY: Float = 0f, trip: Float = 0f) {
+        near = trip
+        val a0 = sites[0]; val a1 = sites[1]
+        if (trip < 1f) fit(a0, w, h, region, landscape, yaw, pitch, pad, reserve)
+        if (trip > 0f) fit(a1, w, h, region, landscape, yaw, pitch, pad, reserve)
+        val g0 = if (trip < 1f) a0.goal else a1.goal; val g1 = if (trip > 0f) a1.goal else a0.goal
+        tDist = g0[0] + (g1[0] - g0[0]) * trip; tSx = g0[1] + (g1[1] - g0[1]) * trip; tSy = g0[2] + (g1[2] - g0[2]) * trip
+        aimX = a0.x + (a1.x - a0.x) * trip; aimZ = a0.z + (a1.z - a0.z) * trip
+        // en chemin, on prend un peu de hauteur et le regard se couche le long du pont
+        val fly = sin(3.1415927f * trip.coerceIn(0f, 1f))
         // cadrage lissé : la distance et le décentrage glissent vers leur cible (aucun à-coup de zoom en tournant)
         val dt = t - lastT
         if (snap || lastT < 0f || dt < 0f || dt > 0.5f) { dist = tDist; sx = tSx; sy = tSy; snap = false }
@@ -568,8 +590,8 @@ internal class IslandCam {
         lastT = t
         val e = 1f - (1f - intro).pow(3)
         val k = 1f - e
-        val d = dist * (1f + 0.55f * k)
-        val pitchNow = pitch + 14f * k + 0.35f * sin(t * 0.48f)
+        val d = dist * (1f + 0.55f * k) * (1f + 0.12f * fly)
+        val pitchNow = pitch - 9f * fly * ((pitch - PITCH_MIN) / (PITCH - PITCH_MIN)).coerceIn(0f, 1f) + 14f * k + 0.35f * sin(t * 0.48f)
         val yawNow = yaw - 16f * k + 0.55f * sin(t * 0.37f + 1.1f)
         Matrix.setIdentityM(shift, 0)
         shift[12] = sx * e; shift[13] = sy * e
@@ -581,6 +603,16 @@ internal class IslandCam {
         up[0] = view[1]; up[1] = view[5]; up[2] = view[9]
         Matrix.multiplyMM(vp, 0, shift, 0, tmp, 0)
         Matrix.invertM(inv, 0, vp, 0)
+    }
+
+    /** Vrai si une boule posée au niveau de la mer peut se voir à l'écran (inutile de dessiner une île hors champ). */
+    fun sees(x: Float, z: Float, r: Float): Boolean {
+        for (k in 0 until 4) {
+            val s = if (k % 2 == 0) 1f else -1f; val row = k / 2
+            val a = vp[3] + s * vp[row]; val b = vp[7] + s * vp[4 + row]; val c = vp[11] + s * vp[8 + row]; val d = vp[15] + s * vp[12 + row]
+            if (a * x + c * z + d < -r * sqrt(a * a + b * b + c * c)) return false
+        }
+        return true
     }
 
     /** Projette (x, y, z) en pixels de la vue -> out[o], out[o+1] ; faux si derrière la caméra. [upright] : téléphone droit. */
