@@ -160,6 +160,20 @@ DIGITS = {
     "ru": ["ноль", "один", "два", "три", "четыре", "пять", "шесть", "семь", "восемь", "девять", "десять"],
 }
 
+# De 11 à 23 : « Les Tremblotins » compte les animaux alignés jusqu'au but.
+TEENS = {
+    "en": ["eleven", "twelve", "thirteen", "fourteen", "fifteen", "sixteen", "seventeen", "eighteen", "nineteen", "twenty",
+           "twenty-one", "twenty-two", "twenty-three"],
+    "fr": ["onze", "douze", "treize", "quatorze", "quinze", "seize", "dix-sept", "dix-huit", "dix-neuf", "vingt",
+           "vingt et un", "vingt-deux", "vingt-trois"],
+    "it": ["undici", "dodici", "tredici", "quattordici", "quindici", "sedici", "diciassette", "diciotto", "diciannove", "venti",
+           "ventuno", "ventidue", "ventitré"],
+    "es": ["once", "doce", "trece", "catorce", "quince", "dieciséis", "diecisiete", "dieciocho", "diecinueve", "veinte",
+           "veintiuno", "veintidós", "veintitrés"],
+    "ru": ["одиннадцать", "двенадцать", "тринадцать", "четырнадцать", "пятнадцать", "шестнадцать", "семнадцать", "восемнадцать",
+           "девятнадцать", "двадцать", "двадцать один", "двадцать два", "двадцать три"],
+}
+
 # Nom de chaque lettre, écrit comme il se prononce dans la langue (un « B. » isolé est trop ambigu pour le moteur).
 LETTERS = {
     "en": dict(zip("ABCDEFGHIJKLMNOPQRSTUVWXYZ", [
@@ -276,6 +290,10 @@ def build():
         for r in ("little_size_small", "little_size_medium", "little_size_big", "little_name_unicorn"):
             add(lang, "soft", "name", s[r], source=r)
         add(lang, "soft", "name", s["baby_duck"][0].upper() + s["baby_duck"][1:], source="little:duckling")
+        for r in sorted(k for k in s if k.startswith("jelly_say_")) + ["jelly_tap_power"]:   # « Les Tremblotins » : buts
+            add(lang, "soft", "prompt", s[r], source=r)
+        for n, word in enumerate(TEENS[lang], 11):
+            add(lang, "soft", "digit", str(n), say=word.capitalize() + ".", source="jelly:count")
         for d in range(11):                                    # 10 : quiz « Compte ! »
             add(lang, "soft", "digit", str(d), say=DIGITS[lang][d].capitalize() + ".", source="digit")
         for letter in letters[lang]:

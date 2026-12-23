@@ -89,6 +89,7 @@ fun TrophiesScreen(onOpenActivity: (String) -> Unit, onBack: () -> Unit) {
     val songs = Settings.learnedSongs()
     val records = gameRecords(all = false).groupBy { it.route }
     val boat = remember(scores, profile) { HighScores.boatLap to HighScores.boatStars }
+    val jelly = remember(scores, profile) { com.goodbrainrot.app.ui.jelly.JellyProgress.total() }
     // un quiz compte dès qu'un mot y est acquis ou qu'une série est finie
     val quizzes = QUIZ_PAGES.filter { child.shows(it.route) && ((quizStars[it.type.name] ?: 0) > 0 || Stats.learnedCount(categoryKey(it.type)) > 0) }
 
@@ -98,6 +99,7 @@ fun TrophiesScreen(onOpenActivity: (String) -> Unit, onBack: () -> Unit) {
         Triple(Routes.GARDEN, R.string.activity_garden, R.drawable.ic_garden) to (precision.isEmpty() && Routes.GARDEN !in records),
         Triple(Routes.BUBBLES, R.string.activity_bubbles, 0) to (Routes.BUBBLES !in records),
         Triple(Routes.STARS, R.string.activity_stars, 0) to (Routes.STARS !in records),
+        Triple(Routes.JELLY, R.string.activity_jelly, R.drawable.ic_jelly) to (jelly == 0 && Routes.JELLY !in records),
         Triple(Routes.BOAT, R.string.activity_boat, R.drawable.ic_motorboat) to (boat.first == 0),
         Triple(Routes.SHMUP, R.string.activity_shmup, R.drawable.ic_shmup) to (Routes.SHMUP !in records),
         Triple(Routes.LEARN, R.string.activity_learn, R.drawable.ic_learn) to songs.isEmpty(),
@@ -150,6 +152,12 @@ fun TrophiesScreen(onOpenActivity: (String) -> Unit, onBack: () -> Unit) {
                     val list = records[route] ?: continue
                     item(key = route) {
                         Shelf(route.length * 3, stringResource(name), { GameIcon(route, 34) }, onPlay = { onOpenActivity(route) }) { for (r in list) RecordRow(r) }
+                    }
+                }
+                if (jelly > 0 || Routes.JELLY in records) item {
+                    Shelf(23, stringResource(R.string.activity_jelly), { TrophyIcon(R.drawable.ic_jelly) }, onPlay = { onOpenActivity(Routes.JELLY) }) {
+                        if (jelly > 0) ValueRow(stringResource(R.string.jelly_path), "$jelly / ${3 * com.goodbrainrot.app.ui.jelly.JellyLevels.COUNT}") { quizStar(center, size.width * 0.42f, true) }
+                        for (r in records[Routes.JELLY].orEmpty()) RecordRow(r)
                     }
                 }
                 if (boat.first > 0) item {
@@ -446,6 +454,7 @@ private fun gameRecords(all: Boolean): List<GameRecord> {
         Board(HighScores.Games.GARDEN_ZEN, Routes.GARDEN, garden + " · " + stringResource(R.string.gz_mode_zen), R.drawable.ic_garden),
         Board(HighScores.Games.GARDEN_RUSH, Routes.GARDEN, garden + " · " + stringResource(R.string.gz_mode_rush), R.drawable.ic_garden),
         Board(HighScores.Games.GARDEN_SLICE, Routes.GARDEN, garden + " · " + stringResource(R.string.gz_mode_slice), R.drawable.ic_garden),
+        Board(HighScores.Games.JELLY_CALM, Routes.JELLY, stringResource(R.string.activity_jelly) + " · " + stringResource(R.string.jelly_calm), R.drawable.ic_jelly),
         // bulles / étoiles : un tableau par niveau (clé historique = niveau enfant, durée par défaut)
         Board(HighScores.Games.BUBBLES, Routes.BUBBLES, bubbles, R.drawable.ic_bubbles),
         Board(arcadeScoreKey(HighScores.Games.BUBBLES, ArcadeLevel.EXPERT, ARCADE_DEFAULT_DURATION), Routes.BUBBLES, "$bubbles · $expert", R.drawable.ic_bubbles),

@@ -68,6 +68,13 @@ import androidx.compose.ui.draw.scale
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.layout.boundsInRoot
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -182,7 +189,7 @@ private fun lerpColor(a: Color, b: Color, t: Float) = Color(a.red + (b.red - a.r
 private fun MenuHeader(title: String, step: Int, onBack: () -> Unit, trailing: @Composable () -> Unit = {}) {
     Row(Modifier.fillMaxWidth().padding(end = 16.dp), verticalAlignment = Alignment.CenterVertically) {
         BackButton(onBack = onBack)
-        Column(Modifier.weight(1f)) {
+        Column(Modifier.weight(1f).padding(end = 8.dp)) {
             FitText(title.uppercase(), 25f, weight = FontWeight.Black, italic = true, spacing = 1f, shadow = TITLE_SHADOW)
             // étapes : ● ○  /  ● ●
             Row(Modifier.padding(top = 3.dp), horizontalArrangement = Arrangement.spacedBy(5.dp)) {
@@ -195,8 +202,8 @@ private fun MenuHeader(title: String, step: Int, onBack: () -> Unit, trailing: @
 
 /** Flèche ronde translucide (précédent / suivant du carrousel). */
 @Composable
-private fun ArrowButton(left: Boolean, enabled: Boolean, modifier: Modifier = Modifier, onClick: () -> Unit) {
-    Box(modifier.size(46.dp).alpha(if (enabled) 1f else 0.25f).clip(CircleShape).background(M_GLASS).border(1.5.dp, Color.White.copy(alpha = 0.5f), CircleShape)
+private fun ArrowButton(left: Boolean, enabled: Boolean, modifier: Modifier = Modifier, fill: Color = M_GLASS, onClick: () -> Unit) {
+    Box(modifier.size(46.dp).alpha(if (enabled) 1f else 0.25f).clip(CircleShape).background(fill).border(1.5.dp, Color.White.copy(alpha = 0.5f), CircleShape)
         .clickableNoRipple { if (enabled) onClick() else SoundEngine.playVvUiLocked() }, contentAlignment = Alignment.Center) {
         Canvas(Modifier.size(20.dp)) {
             val w = size.width; val h = size.height
@@ -443,7 +450,7 @@ private fun DiffButton(level: Int, label: String, selected: Boolean, stars: Int,
                     Offset(i * bw * 1.6f, size.height - bh), Size(bw, bh), CornerRadius(bw * 0.3f, bw * 0.3f))
             }
         }
-        Text(label, color = Color.White, fontWeight = FontWeight.Black, fontSize = 14.sp, maxLines = 1, modifier = Modifier.padding(top = 3.dp))
+        FitText(label, 14f, weight = FontWeight.Black, modifier = Modifier.padding(top = 3.dp))
         if (stars >= 0) StarRow(stars, 12.sp) else if (!compact) Text(" ", fontSize = 12.sp)
     }
 }
@@ -516,8 +523,8 @@ private fun RaceOptions(diff: Int, endless: Boolean, duel: Boolean, themeKey: St
         Spacer(Modifier.height(6.dp))
         val labels = listOf(R.string.vroum_diff_easy, R.string.vroum_diff_medium, R.string.vroum_diff_hard)
         val descs = listOf(R.string.vroum_diff_easy_desc, R.string.vroum_diff_medium_desc, R.string.vroum_diff_hard_desc)
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            for (i in 0..2) DiffButton(i, stringResource(labels[i]), i == diff && !duel, if (duel) -1 else (starsMap["${themeKey}_${if (endless) "a" else if (VroumOpts.trial) "t" else "c"}$i"] ?: -1), !duel, Modifier.weight(1f), compact) { onDiff(i) }
+        Row(Modifier.fillMaxWidth().height(IntrinsicSize.Max), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            for (i in 0..2) DiffButton(i, stringResource(labels[i]), i == diff && !duel, if (duel) -1 else (starsMap["${themeKey}_${if (endless) "a" else if (VroumOpts.trial) "t" else "c"}$i"] ?: -1), !duel, Modifier.weight(1f).fillMaxHeight(), compact) { onDiff(i) }
         }
         if (!duel) RaceMods(showTrial = !endless, showHint = !compact, modifier = Modifier.fillMaxWidth().padding(top = 8.dp))
         if (!compact) Text(if (duel) " " else stringResource(descs[diff]), color = Color.White.copy(alpha = 0.85f), fontWeight = FontWeight.Medium, fontSize = 12.sp, textAlign = TextAlign.Center, maxLines = 1,
@@ -848,103 +855,133 @@ private fun CupRaceThumb(spr: VSprites, themeIdx: Int, n: Int, stars: Int, modif
         }
         Column(Modifier.align(Alignment.BottomStart).padding(horizontal = 7.dp, vertical = 5.dp)) {
             if (stars >= 0) StarRow(stars, 13.sp)
-            FitText(stringResource(THEMES[themeIdx].nameRes), 12f, weight = FontWeight.Black)
+            FitWords(stringResource(THEMES[themeIdx].nameRes), 12f, 2)
         }
     }
 }
 
+/**
+ * Écran 3 du Championnat — LA CARTE DU MONDE (VroumMap.kt) en fond, et par-dessus : la coupe choisie (trophée, nom, note, ses
+ * quatre courses), la difficulté, les variantes et le départ, toujours visible. On choisit en touchant une île, avec les
+ * flèches ou en glissant : le bolide y roule.
+ */
 @Composable
 internal fun CupSelectScreen(spr: VSprites, vehicle: Int, cupIdx: Int, diff: Int, onDiff: (Int) -> Unit, onBack: () -> Unit, onPlay: (Int) -> Unit) {
     val starsMap by Settings.vroumStars
-    val pager = rememberPagerState(initialPage = cupIdx.coerceIn(0, CUPS.size - 1)) { CUPS.size }
-    val scope = rememberCoroutineScope()
-    PagerTicks(pager)
-    val cur = pager.currentPage
+    val look by Settings.vroumLook
+    var cur by remember { mutableIntStateOf(cupIdx.coerceIn(0, CUPS.size - 1)) }
+    val pick: (Int) -> Unit = { i -> if (i in CUPS.indices && i != cur) { cur = i; SoundEngine.playVvUiSelect() } else if (i != cur) SoundEngine.playVvUiLocked() }
+    val noted = remember(starsMap, diff) { IntArray(CUPS.size) { starsMap["cup_${CUPS[it].key}_$diff"] ?: 0 } }
+    val best = remember(starsMap) { IntArray(CUPS.size) { c -> (0..2).maxOf { d -> starsMap["cup_${CUPS[c].key}_$d"] ?: 0 } } }
     // les vignettes de la coupe suivante, et l'illustration de la course qui va démarrer
     LaunchedEffect(cur) {
         for (c in intArrayOf(cur + 1, cur - 1, cur)) CUPS.getOrNull(c)?.let { cup -> for (r in 0..3) spr.thumbs.warm(cupThemeIdx(cup, r)) }
-        CUPS.getOrNull(cur + 1)?.let { spr.cards.warm(cupThemeIdx(it, 0)) }
+        for (c in intArrayOf(cur + 1, cur)) CUPS.getOrNull(c)?.let { spr.cards.warm(cupThemeIdx(it, 0)) }
     }
     val pulse = rememberInfiniteTransition(label = "goCup").animateFloat(1f, 1.035f, infiniteRepeatable(tween(700), RepeatMode.Reverse), label = "p")
-    val bob = rememberInfiniteTransition(label = "cupBob").animateFloat(0f, 6.2832f, infiniteRepeatable(tween(2600, easing = LinearEasing)), label = "b")
+    var focus by remember { mutableStateOf(Rect.Zero) }
     Box(Modifier.fillMaxSize()) {
-        MenuBackdrop(spr.cards.getOrNull(cupThemeIdx(CUPS[cur], 0)), CUPS[cur].color)
+        VroumWorldMap(spr, vehicle, remember(vehicle, look) { paintFilter(vroumPaintOf(vehicle, look)) }, cur, noted, best, focus, pick, Modifier.bleed())
+        // le haut de la carte s'assombrit un peu sous le titre
+        Box(Modifier.bleed().fillMaxSize()) { Box(Modifier.fillMaxWidth().height(150.dp).background(Brush.verticalGradient(listOf(Color(0xB30F1C46), Color.Transparent)))) }
         BoxWithConstraints(Modifier.fillMaxSize()) {
             val landscape = maxWidth > maxHeight
+            val tight = landscape && maxHeight < 480.dp
+            val low = !landscape && maxHeight < 680.dp
+            val big = maxHeight > 900.dp || (landscape && maxHeight > 640.dp)
             val header: @Composable () -> Unit = {
                 MenuHeader(stringResource(R.string.vroum_pick_cup), 3, onBack) {
                     spr.fronts.getOrNull(vehicle)?.let {
-                        Box(Modifier.size(50.dp).clip(CircleShape).background(M_GLASS).border(2.dp, Color.White.copy(alpha = 0.6f), CircleShape).clickableNoRipple(onBack), contentAlignment = Alignment.Center) {
-                            Image(BitmapPainter(it), null, Modifier.fillMaxSize().padding(6.dp), contentScale = ContentScale.Fit)
+                        Box(Modifier.size(50.dp).clip(CircleShape).background(Color(0x55120C2E)).border(2.dp, Color.White.copy(alpha = 0.6f), CircleShape).clickableNoRipple(onBack), contentAlignment = Alignment.Center) {
+                            Image(BitmapPainter(it), null, Modifier.fillMaxSize().padding(6.dp), contentScale = ContentScale.Fit, colorFilter = paintFilter(vroumPaintOf(vehicle, look)))
                         }
                     }
                 }
             }
-            val cups: @Composable (Modifier) -> Unit = { m ->
-                Column(m, horizontalAlignment = Alignment.CenterHorizontally) {
-                    HorizontalPager(state = pager, modifier = Modifier.fillMaxWidth().weight(1f), contentPadding = PaddingValues(horizontal = 40.dp), pageSpacing = 14.dp) { page ->
-                        val off = pager.offsetOf(page).coerceIn(0f, 1f)
-                        val cup = CUPS[page]
-                        val shape = RoundedCornerShape(30.dp)
-                        Column(Modifier.fillMaxSize().padding(vertical = 6.dp).scale(1f - 0.08f * off).alpha(1f - 0.45f * off).shadow(18.dp, shape, clip = false).clip(shape)
-                            .background(Brush.verticalGradient(listOf(lerpColor(cup.color, M_NIGHT, 0.25f), lerpColor(cup.color, M_NIGHT, 0.78f))))
-                            .border(3.dp, if (off < 0.5f) Color.White else Color.White.copy(alpha = 0.25f), shape)
-                            .clickableNoRipple { if (page != pager.currentPage) scope.launch { pager.animateScrollToPage(page) } }.padding(14.dp),
-                            horizontalAlignment = Alignment.CenterHorizontally) {
-                            // le trophée, le nom de la coupe, la note globale déjà obtenue à cette difficulté
-                            Row(Modifier.fillMaxWidth().weight(0.9f), verticalAlignment = Alignment.CenterVertically) {
-                                Box(Modifier.weight(0.8f).fillMaxHeight(), contentAlignment = Alignment.Center) {
-                                    ArtImage(spr.cups.getOrNull(page), Modifier.fillMaxSize().graphicsLayer { translationY = if (page == cur) sin(bob.value) * 4f * density else 0f }, contentScale = ContentScale.Fit)
-                                }
-                                Column(Modifier.weight(1.2f).padding(start = 8.dp)) {
-                                    Text(stringResource(cup.nameRes).uppercase(), color = Color.White, fontWeight = FontWeight.Black, fontStyle = FontStyle.Italic, fontSize = 24.sp, lineHeight = 26.sp,
-                                        maxLines = 2, style = TextStyle(fontFamily = VROUM_FONT, shadow = TITLE_SHADOW))
-                                    StarRow(starsMap["cup_${cup.key}_$diff"] ?: 0, 28.sp)
-                                }
-                            }
-                            // ses quatre courses, dans l'ordre
-                            Column(Modifier.fillMaxWidth().weight(1.5f).padding(top = 8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                                for (r in 0..1) Row(Modifier.fillMaxWidth().weight(1f), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                    for (c in 0..1) { val n = r * 2 + c; CupRaceThumb(spr, cupThemeIdx(cup, n), n + 1, -1, Modifier.weight(1f).fillMaxHeight()) }
-                                }
-                            }
-                        }
-                    }
-                    Row(Modifier.padding(top = 6.dp), horizontalArrangement = Arrangement.spacedBy(5.dp)) {
-                        for (i in CUPS.indices) Box(Modifier.size(width = if (i == cur) 20.dp else 8.dp, height = 7.dp).clip(CircleShape)
-                            .background(if (i == cur) V_GOLD else Color.White.copy(alpha = 0.35f)).clickableNoRipple { scope.launch { pager.animateScrollToPage(i) } })
-                    }
+            // la fenêtre sur la carte : c'est là que la caméra cadre l'île (le doigt passe au travers, sauf sur les flèches)
+            val window: @Composable (Modifier) -> Unit = { m ->
+                Box(m.onGloballyPositioned { focus = it.boundsInRoot() }) {
+                    ArrowButton(true, cur > 0, Modifier.align(Alignment.CenterStart).padding(start = 10.dp), Color(0x8C1B1240)) { pick(cur - 1) }
+                    ArrowButton(false, cur < CUPS.size - 1, Modifier.align(Alignment.CenterEnd).padding(end = 10.dp), Color(0x8C1B1240)) { pick(cur + 1) }
                 }
             }
-            val tight = landscape && maxHeight < 480.dp
-            val options: @Composable (Modifier) -> Unit = { m ->
-                Column(m) {
-                    Column(if (landscape) Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()) else Modifier) {
-                    val labels = listOf(R.string.vroum_diff_easy, R.string.vroum_diff_medium, R.string.vroum_diff_hard)
-                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        for (i in 0..2) DiffButton(i, stringResource(labels[i]), i == diff, starsMap["cup_${CUPS[cur].key}_$i"] ?: -1, true, Modifier.weight(1f), tight) { onDiff(i) }
-                    }
-                    RaceMods(showTrial = false, showHint = !tight, modifier = Modifier.fillMaxWidth().padding(top = 8.dp))
-                    Text(stringResource(R.string.vroum_cup_hint), color = Color.White.copy(alpha = 0.85f), fontWeight = FontWeight.Medium, fontSize = 12.sp, textAlign = TextAlign.Center, maxLines = 1,
-                        overflow = TextOverflow.Ellipsis, modifier = Modifier.fillMaxWidth().padding(top = 5.dp))
-                    }
-                    ChunkyButton(stringResource(R.string.vroum_go), V_PINK, V_ORANGE, Modifier.fillMaxWidth().padding(top = 10.dp).graphicsLayer { scaleX = pulse.value; scaleY = pulse.value }, height = if (tight) 54.dp else 72.dp, fontSize = if (tight) 26.sp else 32.sp) { onPlay(cur) }
+            val title: @Composable (Modifier) -> Unit = { m ->
+                Row(m, verticalAlignment = Alignment.CenterVertically) {
+                    ArtImage(spr.cups.getOrNull(cur), Modifier.size(if (tight) 38.dp else if (low) 42.dp else 54.dp), contentScale = ContentScale.Fit)
+                    Box(Modifier.weight(1f).padding(horizontal = if (tight) 6.dp else 10.dp)) { FitText(stringResource(CUPS[cur].nameRes).uppercase(), if (big) 28f else 23f, weight = FontWeight.Black, italic = true, shadow = TITLE_SHADOW) }
+                    StarRow(noted[cur], if (tight) 17.sp else if (low) 22.sp else 27.sp)
                 }
             }
-            if (landscape) Column(Modifier.fillMaxSize()) {
-                header()
-                Row(Modifier.fillMaxSize().padding(start = 12.dp, end = 20.dp, bottom = 14.dp), horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-                    cups(Modifier.weight(1.15f).fillMaxHeight())
-                    Box(Modifier.weight(1f).fillMaxHeight(), contentAlignment = Alignment.Center) { options(Modifier.fillMaxWidth()) }
+            // ses quatre courses, dans l'ordre
+            val races: @Composable (Modifier, Dp) -> Unit = { m, high ->
+                Row(m, horizontalArrangement = Arrangement.spacedBy(6.dp)) { for (n in 0..3) CupRaceThumb(spr, cupThemeIdx(CUPS[cur], n), n + 1, -1, Modifier.weight(1f).height(high)) }
+            }
+            val options: @Composable () -> Unit = {
+                val labels = listOf(R.string.vroum_diff_easy, R.string.vroum_diff_medium, R.string.vroum_diff_hard)
+                Row(Modifier.fillMaxWidth().padding(top = 4.dp).height(IntrinsicSize.Max), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    for (i in 0..2) DiffButton(i, stringResource(labels[i]), i == diff, starsMap["cup_${CUPS[cur].key}_$i"] ?: -1, true, Modifier.weight(1f).fillMaxHeight(), tight || low) { onDiff(i) }
                 }
-            } else Column(Modifier.fillMaxSize()) {
+                RaceMods(showTrial = false, showHint = !tight && !low, modifier = Modifier.fillMaxWidth().padding(top = 8.dp))
+                Text(stringResource(R.string.vroum_cup_hint), color = Color.White.copy(alpha = 0.85f), fontWeight = FontWeight.Medium, fontSize = 12.sp, lineHeight = 14.sp, textAlign = TextAlign.Center, maxLines = 2,
+                    modifier = Modifier.fillMaxWidth().padding(top = 5.dp))
+            }
+            val go: @Composable () -> Unit = {
+                val small = tight || low
+                ChunkyButton(stringResource(R.string.vroum_go), V_PINK, V_ORANGE, Modifier.fillMaxWidth().padding(top = if (small) 6.dp else 10.dp).graphicsLayer { scaleX = pulse.value; scaleY = pulse.value },
+                    height = if (small) 54.dp else 72.dp, fontSize = if (small) 26.sp else 32.sp) { onPlay(cur) }
+            }
+            if (landscape) Row(Modifier.fillMaxSize()) {
+                Column(Modifier.weight(1.2f).fillMaxHeight()) {
+                    header()
+                    window(Modifier.fillMaxWidth().weight(1f))
+                    Box(Modifier.fillMaxWidth().padding(start = 12.dp, end = 6.dp, bottom = 10.dp).clip(RoundedCornerShape(20.dp)).background(Color(0x8C1B1240)).padding(6.dp)) { races(Modifier.fillMaxWidth(), if (tight) 58.dp else 104.dp) }
+                }
+                Column(Modifier.weight(1f).fillMaxHeight().mapPanel(left = true).padding(start = 18.dp, end = 18.dp, top = 10.dp, bottom = 10.dp), verticalArrangement = Arrangement.Center) {
+                    title(Modifier.fillMaxWidth())
+                    Spacer(Modifier.height(if (tight) 6.dp else 18.dp))
+                    Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState())) { options() }
+                    go()
+                }
+            } else Column(Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally) {
                 header()
-                Spacer(Modifier.height(8.dp))
-                cups(Modifier.fillMaxWidth().weight(1f))
-                options(Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 18.dp))
+                window(Modifier.fillMaxWidth().weight(1f))
+                Column(Modifier.fillMaxWidth().mapPanel(left = false), horizontalAlignment = Alignment.CenterHorizontally) {
+                    Column(Modifier.widthIn(max = 640.dp).fillMaxWidth().padding(start = 14.dp, end = 14.dp, top = if (low) 8.dp else 12.dp, bottom = if (low) 8.dp else 14.dp)) {
+                        title(Modifier.fillMaxWidth())
+                        races(Modifier.fillMaxWidth().padding(top = 6.dp, bottom = if (low) 8.dp else 12.dp), if (low) 60.dp else if (big) 118.dp else 82.dp)
+                        options()
+                        go()
+                    }
+                }
             }
         }
     }
+}
+
+/** Panneau de verre sombre posé sur la carte ; son fond se prolonge derrière les barres du système. [left] : arrondi à gauche. */
+private fun Modifier.mapPanel(left: Boolean): Modifier = this.drawBehind {
+    val r = 28.dp.toPx(); val over = 400.dp.toPx()
+    val o = if (left) Offset(0f, -over) else Offset(-over, 0f); val s = if (left) Size(size.width + over, size.height + 2 * over) else Size(size.width + 2 * over, size.height + over)
+    if (left) {
+        drawRect(Brush.horizontalGradient(listOf(Color(0xD61B1240), Color(0xF0120C2E)), 0f, size.width), o, s)
+        drawRect(Color.White.copy(alpha = 0.35f), o, Size(1.5.dp.toPx(), s.height))
+    } else {
+        drawRoundRect(Brush.verticalGradient(listOf(Color(0xDB1B1240), Color(0xF5120C2E)), 0f, size.height), Offset(0f, 0f), Size(size.width, size.height + over), CornerRadius(r, r))
+        drawRoundRect(Color.White.copy(alpha = 0.35f), Offset(0f, 0f), Size(size.width, size.height + over), CornerRadius(r, r), style = Stroke(1.5.dp.toPx()))
+    }
+}
+
+/** Texte centré sur deux ou trois lignes qui rétrécit jusqu'à ce qu'aucun mot ne soit coupé en deux. */
+@Composable
+private fun FitWords(text: String, maxSp: Float, maxLines: Int, modifier: Modifier = Modifier) {
+    var sp by remember(text, maxSp) { mutableStateOf(maxSp) }
+    var fits by remember(text, maxSp) { mutableStateOf(false) }
+    Text(text, color = Color.White, fontWeight = FontWeight.Black, fontSize = sp.sp, lineHeight = (sp * 1.08f).sp, maxLines = maxLines, modifier = modifier.alpha(if (fits) 1f else 0f),
+        style = TextStyle(fontFamily = VROUM_FONT, shadow = Shadow(Color(0xCC000000), Offset(0f, 1.5f), 3f)),
+        onTextLayout = { l ->
+            val cut = (0 until l.lineCount - 1).any { i -> val e = l.getLineEnd(i); e in 1 until text.length && !text[e - 1].isWhitespace() && text[e - 1] != '-' }
+            if ((cut || l.hasVisualOverflow) && sp > maxSp * 0.55f) sp *= 0.94f else fits = true
+        })
 }
 
 /** Texte sur UNE ligne, jamais coupé : la taille part de [maxSp] et rétrécit tant que le texte déborde (« CHOISIS TON

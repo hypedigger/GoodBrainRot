@@ -130,6 +130,10 @@ internal class VSprites(ctx: android.content.Context, scope: kotlinx.coroutines.
     val thumbs = ArtList(res, scope, cardIds, keep = 20, wantPx = screenW * 33 / 100)
     /** trophées des coupes du Championnat */
     val cups = ArtList(res, scope, CUPS.map { find("vv_cup_${it.key}") })
+    /** petits décors plantés sur la carte du monde */
+    val mapMarks = ArtList(res, scope, vroumMapSprites().map(find), wantPx = screenW / 6)
+    /** îles, nuages et mer de la carte du monde */
+    val map = VMapArt(scope) { mapMarks.warmAll() }
     /** images de l'album d'autocollants */
     private val stickerNames = vroumStickerPool()
     private val stickers = ArtList(res, scope, stickerNames.map(find), wantPx = screenW / 6)
@@ -263,6 +267,7 @@ fun VroumScreen(onBack: () -> Unit, garage: String? = null) {
         onDispose { lifecycleOwner.lifecycle.removeObserver(obs) }
     }
     LaunchedEffect(phase) {
+        if (mode == VMode.CUP && phase == VPhase.SELECT) spr.map.paint(cupIdx)      // la carte du monde se peint pendant qu'on choisit son bolide
         glView?.renderer?.paused = phase != VPhase.PLAYING
         if (phase != VPhase.PLAYING) GameMusic.setSpeed(1f)
         // menus : synthwave ; course à 2 joueurs : la musique du circuit, comme en solo
@@ -599,7 +604,7 @@ fun VroumScreen(onBack: () -> Unit, garage: String? = null) {
                         }
                         val u = size.height / 100f
                         // messages « arcade » + comètes vers la carte de score (en haut à droite)
-                        fx.draw(this, g, Offset(size.width - edge.getRight(this, layoutDirection) - 58.dp.toPx(), edge.getTop(this) + 38.dp.toPx()), vroumCalloutLane(g, size.width - edge.getRight(this, layoutDirection), density))
+                        fx.draw(this, g, Offset(size.width - edge.getRight(this, layoutDirection) - 58.dp.toPx(), edge.getTop(this) + 38.dp.toPx()), vroumCalloutLane(g, size.width - edge.getRight(this, layoutDirection), density, edge.getTop(this).toFloat()))
                         if (g.giant > 0) drawRect(V_GOLD.copy(alpha = 0.25f + 0.2f * sin(g.elapsed * 10f)), size = size, style = Stroke(u * 1.6f))
                         // éclair blanc de la bombe ; voile de sable pendant la tempête ; rafale de vent annoncée
                         vroumFlash(g.flash)
@@ -721,12 +726,12 @@ private fun JumpButton(modifier: Modifier = Modifier, cooldown: Float = 0f, fram
 
 /**
  * Bandeau des messages en course (solo) : sous le HUD, au-dessus de l'horizon, jamais sur la route. En portrait il est
- * centré sous les jauges ; en paysage les jauges n'occupent que la moitié gauche : il se range à droite, sous le score.
+ * centré sous les jauges ; en paysage il se range dans le ciel, entre les jauges (à gauche) et le score (à droite).
  */
-private fun vroumCalloutLane(g: VroumGame, w: Float, density: Float): VCalloutLane {
+private fun vroumCalloutLane(g: VroumGame, w: Float, density: Float, top: Float): VCalloutLane {
     val dp = density
-    return if (g.wide) { val x0 = w * 0.47f; val x1 = w - 12f * dp; VCalloutLane((x0 + x1) / 2f, 76f * dp, x1 - x0) }
-    else VCalloutLane(w / 2f, (if (g.endless) 128f else 148f) * dp, w - 24f * dp)
+    return if (g.wide) { val x0 = w * 0.46f; val x1 = w - 128f * dp; VCalloutLane((x0 + x1) / 2f, top + 8f * dp, x1 - x0) }
+    else VCalloutLane(w / 2f, top + (if (g.endless) 128f else 148f) * dp, w - 24f * dp)
 }
 
 /** Éclair de la bombe : il illumine les BORDS de l'écran, le centre (la route devant nous) reste lisible. */
@@ -744,7 +749,7 @@ private fun BoostOverlay(g: VroumGame, frame: Int) {
     @Suppress("UNUSED_EXPRESSION") frame
     val lvl = g.boostLevel
     if (lvl == 0) return
-    Canvas(Modifier.fillMaxSize()) {
+    Canvas(Modifier.bleed().fillMaxSize()) {
         val w = size.width; val h = size.height; val cx = w / 2f; val cy = h * 0.42f
         val t = g.elapsed
         val n = if (lvl == 2) 34 else if (g.boosting) 32 else 20
@@ -792,7 +797,7 @@ private fun Chevron(left: Boolean) {
 private fun CountdownOverlay(count: Int, hint: Boolean = false, rocket: Boolean = false, goTop: androidx.compose.ui.unit.Dp = 148.dp, goRight: Boolean = false) {
     // (un départ canon réussi remplace le « GO! » par son message, qui « saute » à son tour)
     val boosted = rocket && count == 0
-    val scale = remember(count, boosted) { Animatable(1.6f) }
+    val scale = remember(count, boosted) { Animatable(if (count > 0) 1.6f else 0.85f) }     // (« C'EST PARTI ! » plus grand que nature sortirait de l'écran)
     LaunchedEffect(count, boosted) { scale.animateTo(1f, spring(dampingRatio = 0.5f, stiffness = 400f)) }
     val label = if (count > 0) "$count" else if (boosted) stringResource(R.string.vroum_rocket) else stringResource(R.string.vroum_go)
     // 3-2-1 au centre (rien ne bouge encore) ; le « GO! » / départ canon, lui, reste affiché alors que la course a
@@ -1004,7 +1009,7 @@ private fun VroumHud(g: VroumGame, frame: Int, fx: VroumFx? = null) {
         if (!g.endless) {
             val frac = (g.dist / VroumGame.LEVEL_LEN).coerceIn(0f, 1f)
             val left = (VroumGame.LEVEL_LEN - g.dist).toInt().coerceAtLeast(0)
-            Row(Modifier.fillMaxWidth(if (g.wide) 0.36f else 1f).padding(top = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+            Row((if (g.wide) Modifier.widthIn(min = 216.dp).fillMaxWidth(0.36f) else Modifier.fillMaxWidth()).padding(top = 6.dp), verticalAlignment = Alignment.CenterVertically) {
                 Box(Modifier.weight(1f).height(14.dp)) {
                     Box(Modifier.fillMaxWidth().height(6.dp).align(Alignment.CenterStart).clip(RoundedCornerShape(3.dp)).background(Color(0x66000000)))
                     Box(Modifier.fillMaxWidth(frac).height(6.dp).align(Alignment.CenterStart).clip(RoundedCornerShape(3.dp)).background(Brush.horizontalGradient(listOf(V_GREEN, V_GOLD))))
@@ -1024,7 +1029,7 @@ private fun VroumHud(g: VroumGame, frame: Int, fx: VroumFx? = null) {
         }
         // ÉLAN : compteur de vitesse (km/h) + jauge qui se remplit quand on roule proprement et se vide sur un choc ;
         // à droite la SÉRIE (multiplicateur de points) quand elle est lancée.
-        Row(Modifier.fillMaxWidth(if (g.wide) 0.36f else 1f).padding(top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+        Row((if (g.wide) Modifier.widthIn(min = 216.dp).fillMaxWidth(0.36f) else Modifier.fillMaxWidth()).padding(top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
             val hot = g.flow >= 0.999f
             Row(Modifier.width(if (g.wide) 126.dp else 150.dp).height(30.dp).clip(RoundedCornerShape(15.dp)).background(Color(0x77000000)).padding(start = 8.dp, end = 10.dp), verticalAlignment = Alignment.CenterVertically) {
                 VIcon(VIc.BOLT, 15.dp, modifier = Modifier.padding(end = 5.dp))
@@ -1036,7 +1041,7 @@ private fun VroumHud(g: VroumGame, frame: Int, fx: VroumFx? = null) {
             }
             if (g.combo > 0) {
                 Box(Modifier.padding(start = 8.dp).clip(RoundedCornerShape(14.dp)).background(if (g.mult > 1) V_PINK else Color(0x77000000)).padding(horizontal = 10.dp, vertical = 2.dp)) {
-                    Text("x${g.mult}", color = Color.White, fontWeight = FontWeight.ExtraBold, fontSize = (15 + g.mult).sp)
+                    Text("x${g.mult}", color = Color.White, fontWeight = FontWeight.ExtraBold, fontSize = (15 + g.mult).sp, maxLines = 1, softWrap = false)
                 }
                 Box(Modifier.padding(start = 6.dp).weight(1f).height(10.dp).clip(RoundedCornerShape(5.dp)).background(Color(0x55000000))) {
                     Box(Modifier.fillMaxWidth((g.comboTimer / VroumGame.COMBO_T).coerceIn(0f, 1f)).height(10.dp).background(Brush.horizontalGradient(listOf(V_PINK, V_GOLD))))
