@@ -62,6 +62,9 @@ object Rewards {
     fun ball(things: Int, counted: Int): Int = 40 + (things / 10).coerceAtMost(40) + 8 * counted.coerceAtMost(6)
     /** Boîte à matières : une réaction découverte, payée une seule fois par enfant. Le reste du jeu ne rapporte rien. */
     const val WONDER = 20
+    /** Un dinosaure à la maison : première éclosion d'une espèce, puis chaque chose apprise ; une seule fois par enfant. */
+    const val DINO_HATCH = 30
+    const val DINO_FACT = 10
 
     /** Un morceau de difficulté [level] (1 à 3) joué en entier ; [first] : l'enfant ne le savait pas encore. */
     fun song(level: Int, first: Boolean): Int = SONG[(level - 1).coerceIn(0, 2)] + (if (first) NEW_SONG else 0)

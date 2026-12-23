@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="activity_dino">Un dinosaurio en casa</string>
+    <string name="dino_parent">Para el adulto: la cámara muestra la habitación detrás del dinosaurio. La imagen nunca sale de este dispositivo.</string>
+    <string name="dino_use_camera">Usar la cámara</string>
+    <string name="dino_room">Salón dibujado</string>
+    <string name="dino_watch">¡Mira por dónde pisas!</string>
+    <string name="dino_point">Apunta al suelo</string>
+    <string name="dino_tap">Toca para poner el huevo</string>
+    <string name="dino_knock">¡Golpea el huevo!</string>
+    <string name="dino_call">Llamar</string>
+    <string name="dino_leaf">Dar hojas</string>
+    <string name="dino_photo">Hacer una foto</string>
+    <string name="dino_photos">Mis fotos</string>
+    <string name="dino_no_photo">Tus fotos estarán aquí</string>
+    <string name="dino_new_egg">Un huevo nuevo</string>
+    <string name="dino_hold">Mantén pulsado para borrar</string>
+    <string name="dino_find">¡Está por allí!</string>
+    <string name="dino_no_gl">Este dispositivo no puede mostrar el dinosaurio.</string>
+    <string name="dino_tri">Triceratops</string>
+    <string name="dino_dip">Diplodocus</string>
+    <string name="dino_egg">Los bebés dinosaurio salían de un huevo, ¡como los pollitos!</string>
+    <string name="dino_tri_1">Triceratops quiere decir: cara con tres cuernos.</string>
+    <string name="dino_tri_2">Solo comía plantas. ¡Las cortaba con el pico!</string>
+    <string name="dino_tri_3">El gran abanico detrás de su cabeza se llama gola.</string>
+    <string name="dino_tri_4">Al principio sus cuernos eran muy pequeños. ¡Crecieron con él!</string>
+    <string name="dino_tri_5">De mayor pesaba tanto como un elefante.</string>
+    <string name="dino_tri_6">Vivía en la misma época que el tiranosaurio.</string>
+    <string name="dino_tri_7">Vivió hace 66 millones de años, mucho antes que las personas.</string>
+    <string name="dino_dip_1">El diplodocus tenía un cuello larguísimo.</string>
+    <string name="dino_dip_2">¡Se tragaba las hojas sin masticarlas!</string>
+    <string name="dino_dip_3">Su cola era todavía más larga que su cuello.</string>
+    <string name="dino_dip_4">Caminaba a cuatro patas, como un elefante.</string>
+    <string name="dino_dip_5">De mayor era tan largo como dos autobuses.</string>
+    <string name="dino_dip_6">Su cabeza era muy pequeña para un cuerpo tan grande.</string>
+    <string name="dino_dip_7">Vivió hace 150 millones de años, mucho antes que el triceratops.</string>
+</resources>

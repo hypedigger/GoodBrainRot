@@ -45,9 +45,9 @@ internal class DinoScene(@Volatile private var species: Species, private val kno
     private val todo = ConcurrentLinkedQueue<() -> Unit>()
 
     // ---- demandes de l'écran
-    @Volatile private var pose: SensorPose? = null; @Volatile private var camera: DinoCamera? = null; private var tied = -1; private var oes = 0; private var oesGen = -1
+    @Volatile private var pose: SensorPose? = null; @Volatile private var lens: DinoCamera? = null; private var tied = -1; private var oes = 0; private var oesGen = -1
     /** Passe à la caméra (ou au salon, avec null). */
-    fun source(p: SensorPose?, c: DinoCamera?) { todo.add { pose = p; camera = c; tied = -1; lost = false; real = false; restart() } }
+    fun source(p: SensorPose?, c: DinoCamera?) { todo.add { pose = p; lens = c; tied = -1; lost = false; real = false; restart() } }
     fun choose(s: Species) { if (s != species || stage == Stage.ALIVE) todo.add { species = s; restart() } }
     fun again() { todo.add { restart() } }
     fun call() { todo.add { mind?.call() } }
@@ -62,7 +62,7 @@ internal class DinoScene(@Volatile private var species: Species, private val kno
         val dx = x - tx; val dy = y - ty; tx = x; ty = y; val d = sqrt(dx * dx + dy * dy); moved += d
         when (grab) { 1 -> if (onSkin(x, y)) { mind?.pet(d * 1.1f, x - 0.5f); if (d > 0.004f) puff(x, y) }
             3 -> { leafAt[0] = x.coerceIn(0.1f, 0.9f); leafAt[1] = y.coerceIn(0.2f, 0.85f) }
-            2 -> if (pose == null) { val w = min(1.6f, viewW.toFloat() / viewH); yawV = -dx * 150f * w / 0.016f * 0.25f; yaw -= dx * 150f * w; pitch = (pitch + dy * 60f).coerceIn(5f, 52f) } }
+            2 -> if (pose == null) { val w = min(1.6f, viewW.toFloat() / viewH); yawV = -dx * 2300f * w; yaw -= dx * 150f * w; pitch = (pitch + dy * 60f).coerceIn(5f, 52f) } }
     } }
     fun up(x: Float, y: Float) { todo.add { if (moved < 0.03f) tap(x, y); grab = 0 } }
     fun pinch(k: Float) { todo.add { if (pose == null) zoom = (zoom * k).coerceIn(0.72f, 1.6f); moved = 1f } }
@@ -99,7 +99,7 @@ internal class DinoScene(@Volatile private var species: Species, private val kno
         tied = gen; c.attach(oes)
     }
     override fun background() {
-        val c = camera; if (!real || c == null) return
+        val c = lens; if (!real || c == null) return
         GLES20.glDisable(GLES20.GL_DEPTH_TEST); GLES20.glDepthMask(false)
         val f = feed!!; f.use(); GLES20.glActiveTexture(GLES20.GL_TEXTURE0); GLES20.glBindTexture(GLES11Ext.GL_TEXTURE_EXTERNAL_OES, oes); GLES20.glUniform1i(f.u("uCam"), 0)
         GLES20.glUniformMatrix4fv(f.u("uTexM"), 1, false, c.matrix, 0); GLES20.glUniform4f(f.u("uA"), c.frame[0], c.frame[1], c.frame[2], c.frame[3]); GLES20.glUniform2f(f.u("uB"), c.frame[4], c.frame[5]); fullScreen()
@@ -140,10 +140,10 @@ internal class DinoScene(@Volatile private var species: Species, private val kno
 
     /** Place la caméra. Faux : on attend sa première image. */
     private fun look(dt: Float, asp: Float): Boolean {
-        val p = pose; val c = camera; val b = mind?.body
+        val p = pose; val c = lens; val b = mind?.body
         if (p != null && c != null) {
             tie(c)
-            if (c.failed) { pose = null; camera = null; lost = true; real = false; restart() }
+            if (c.failed) { pose = null; lens = null; lost = true; real = false; restart() }
             else {
                 if (!p.update(dt, viewW, viewH)) { real = false; return false }
                 real = true; System.arraycopy(p.view, 0, vm, 0, 16); for (i in 12..14) vm[i] *= UNITS; fov = p.fov; for (i in 0..2) e3[i] = p.eye[i] * UNITS
