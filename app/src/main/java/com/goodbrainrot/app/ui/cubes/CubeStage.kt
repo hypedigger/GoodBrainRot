@@ -332,8 +332,13 @@ internal class CubeStage {
         hero = Hero(c).also { it.yaw = yaw; it.wob = -0.3f }; mode = Mode.WALK; goalCell = -1; goal[3] = 0f; distTo = if (w < h) 10.5f else 9.5f; pitch = pitch.coerceIn(0.3f, 0.9f); fx.grow(cx(c), cy(c), cz(c), 0.25f); say(CubeEvent.WALK, 1)
     }
     fun build() { if (hero == null) return; hero = null; mode = Mode.BUILD; doorTo.fill(false); goal[3] = 0f; fingerX = -1f; home(false); say(CubeEvent.WALK, 0) }
-    /** Le doigt montre où aller (x < 0 : il est levé). */
-    fun lead(x: Float, y: Float) { fingerX = x; fingerY = y; reAim = 0f }
+    /** Le doigt montre où aller. */
+    fun lead(x: Float, y: Float) { fingerX = x; fingerY = y; leaving = false; if (!led) { led = true; reAim = 0f } }
+    /** Le doigt est levé : on va jusqu'où il montrait. */
+    fun arrive() { leaving = true; led = false }
+    /** Deux doigts : on s'arrête, c'est la caméra qui bouge. */
+    fun stay() { fingerX = -1f; led = false }
+    private var led = false; private var leaving = false
     fun poke(x: Float, y: Float): Boolean { val any = aim(x, y); val p = petAt(if (any) hit.t + 0.5f else 1e9f) ?: return false; p.happy(); say(CubeEvent.CRY, p.kind); return true }
     private fun stepWalk(dt: Float, cw: CubeWorld) {
         val a = hero ?: return
@@ -341,7 +346,7 @@ internal class CubeStage {
             val i = hit.i; val f = hit.face; var gx = CubeWorld.x(i); var gy = CubeWorld.y(i) + 1; var gz = CubeWorld.z(i); val k = cw.at(i)
             if (!k.solid) gy-- else if (f != 2 && !cw.stand(gx, gy, gz)) { gx += CubeWorld.DX[f]; gy -= 1; gz += CubeWorld.DZ[f] }
             val to = if (!CubeWorld.inside(gx, gy, gz)) -1 else if (cw.stand(gx, gy, gz)) CubeWorld.ix(gx, gy, gz) else cw.drop(gx, gy, gz)
-            if (to >= 0 && to != goalCell) { goalCell = to; val p = cw.path(a.cell, to); a.go(p); val e = if (p.isEmpty()) a.cell else p.last(); goal[0] = cx(e); goal[1] = cw.floorAt(cx(e), CubeWorld.y(e), cz(e)); goal[2] = cz(e); goal[3] = 1f } } } }
+            if (to >= 0 && to != goalCell) { goalCell = to; val p = cw.path(a.cell, to); a.go(p); val e = if (p.isEmpty()) a.cell else p.last(); goal[0] = cx(e); goal[1] = cw.floorAt(cx(e), CubeWorld.y(e), cz(e)); goal[2] = cz(e); goal[3] = 1f } } }; if (leaving) { fingerX = -1f; leaving = false } }
         a.step(dt, cw); if (!a.moving) { goal[3] = max(0f, goal[3] - dt * 3f); if (fingerX < 0f) goalCell = -1 }
         if (a.swim > 0.1f && a.moving && fx.rnd.nextFloat() < dt * 12f) fx.add(BallFx.RING, a.x, a.y + 0.40f, a.z, 0f, 0f, 0f, 0.6f, 0.1f, 0.5f, 0xE8FBFF, 0.5f, 0f, 0f)
     }
