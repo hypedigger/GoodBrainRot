@@ -72,6 +72,9 @@ object Routes {
     const val GARDEN = "garden"
     const val TROPHIES = "trophies"
     const val DRAWING = "drawing"
+    /** Les livres animés, et l'histoire du soir. */
+    const val STORIES = "stories"
+    const val BEDTIME = "bedtime"
     /** L'album d'autocollants, ouvert à la page [page] (« » : la première qui n'est pas vide). */
     const val ALBUM = "album?page={page}"
     fun album(page: String = "") = "album?page=$page"
@@ -238,6 +241,7 @@ fun AppNavHost() {
         composable(Routes.ALBUM, arguments = listOf(navArgument("page") { type = NavType.StringType; defaultValue = "" })) { e ->
             StickerAlbumScreen(page = e.arguments?.getString("page") ?: "", onOpenActivity = openActivity, onBack = back)
         }
+        composable(Routes.STORIES) { com.goodbrainrot.app.ui.popup.StoriesScreen(onBack = back) }
         composable(Routes.DRAWING) { DrawingScreen(onBack = back) }
         composable(Routes.PARENTS) { ParentScreen(onBack = back, onOpenActivity = openActivity) }
         composable(Routes.CREDITS) { CreditsScreen(onBack = back) }

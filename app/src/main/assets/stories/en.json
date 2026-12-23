@@ -1,0 +1,175 @@
+{
+"books": {
+ "castle": {"title": "The Castle Without a Key", "pages": [
+  [["The sun is shining, and you climb the green hill.", "Far away, on the very top, a blue castle is waiting."]],
+  [["You knock on the big door. Knock, knock, knock!", "Nobody answers, and the door is locked."]],
+  [["In the garden, a mole pops out of the ground.", "“The key? Ask the frog. She sees everything!”"]],
+  [["The frog is spinning round and round on her lily pad.", "“An owl took it up the tower. Or was it a mouse, down in the cellar?”"]],
+  [["Two little doors. One goes up, the other goes down.", "Which one will you open?"]],
+  [["You climb a hundred steps, all the way to the top.", "The owl was using the key to rock her nest!"], ["You go down, step by step, into the cool cellar.", "The mouse was using the key to cut her cheese!"]],
+  [["Click! The big door opens at last.", "Inside, the cake is ready, and everyone was waiting for you."]],
+  [["In the evening, the castle lights up, window by window.", "Now you have a key, and friends for always."]]
+ ]},
+ "sea": {"title": "The Parcel at the End of the Sea", "pages": [
+  [["This morning, a parcel is waiting on the pier.", "It is for someone who lives at the end of the sea. Off you go!"]],
+  [["Your red boat climbs the waves, and slides down again.", "Up, down, up, down! The fish jump along with you."]],
+  [["A big whale comes up to say hello.", "Pshhh! She gives you a shower, from head to toe."]],
+  [["Two islands! One is warm, the other is white with snow.", "Where will you ask the way?"]],
+  [["On the warm island, a cat is napping under a palm tree.", "“The end of the sea? Straight on, after the big cloud!”"], ["On the white island, a penguin is building a snowman.", "“The end of the sea? Straight on, after the big cloud!”"]],
+  [["The big cloud rumbles, and the rain begins to fall.", "But the lighthouse turns its light, and shows you the way."]],
+  [["At the end of the sea, a little bear opens the parcel.", "It is a long red scarf, long enough for two!"]]
+ ]},
+ "star": {"title": "The Star in the Garden", "pages": [
+  [["One night, something falls into the garden. Plink!", "It is a tiny star, and it is a little cold."]],
+  [["You make it a nest of leaves, all soft and warm.", "But the star would like to go home, right up there."]],
+  [["The sky is very high. How can you climb so far?", "With a big balloon, or with all your friends?"]],
+  [["The balloon swells up, round as an orange, and lifts you off.", "Down below, your house is no bigger than a button."], ["The bear carries the fox, the fox carries the rabbit, and the rabbit carries you!", "You reach up, higher and higher, and touch the clouds."]],
+  [["Above the clouds, the sheep are fast asleep.", "Hush! You tiptoe past, without a sound."]],
+  [["The moon has let down a long silver ladder.", "One rung, two rungs, three rungs: you are nearly there."]],
+  [["You put the star back in its place, and it shines brighter than ever.", "Every night, it twinkles for you, just above the roof."]]
+ ]}
+},
+"evening": {
+ "hero": {
+  "child": {
+   "open": ["You are in your bed, nice and warm. You close your eyes, and a little walk begins.", "The house is quiet, and your pillow is soft. You close your eyes, and the night opens like a book."],
+   "mood": ["You breathe in slowly. The evening smells of grass and warm bread.", "You are in no hurry. Tonight, everything goes slowly."],
+   "care": ["You sit down close by, without a word. Sometimes, that is all it takes.", "You whisper: “Don't worry, I am here.”"],
+   "home": ["It is time to go home. Your steps grow slow, and your eyelids grow heavy.", "The path brings you back, all by itself, to your bed."],
+   "bed": ["Your head sinks into the pillow. Your arms are heavy, your legs are heavy, and all is well.", "You pull the covers up to your chin. You are warm, and you are safe."]},
+  "bear": {
+   "open": ["The little bear has finished his soup. Outside, the sky turns pink, and then blue.", "The little bear closes the door of his house. The first star has just come out."],
+   "mood": ["He is not quite sleepy yet. He would like to take a few steps, very slowly.", "He breathes in slowly. The evening smells of grass and honey."],
+   "care": ["The little bear sits down close by, without a word. Sometimes, that is all it takes.", "The little bear whispers: “Don't worry, I am here.”"],
+   "home": ["It is time to go home. The little bear walks slowly, and his eyelids grow heavy.", "The path brings the little bear back, all by itself, to his bed."],
+   "bed": ["The little bear lies down. His paws are heavy, his ears are heavy, and all is well.", "The little bear pulls the covers up to his nose. He is warm, and he is safe."]},
+  "fox": {
+   "open": ["The little fox has put away her toys. Outside, the sky turns pink, and then blue.", "The little fox is brushing her long tail. At the window, the day says goodnight."],
+   "mood": ["She is not quite sleepy yet. She would like to take a few steps, very slowly.", "She breathes in slowly. The evening smells of grass and apples."],
+   "care": ["The little fox sits down close by, without a word. Sometimes, that is all it takes.", "The little fox whispers: “Don't worry, I am here.”"],
+   "home": ["It is time to go home. The little fox walks slowly, and her eyelids grow heavy.", "The path brings the little fox back, all by itself, to her bed."],
+   "bed": ["The little fox lies down. Her paws are heavy, her tail is heavy, and all is well.", "The little fox pulls the covers up to her nose. She is warm, and she is safe."]},
+  "rabbit": {
+   "open": ["The little rabbit has watered his carrots one last time. The sun slips slowly behind the hill.", "The little rabbit is folding his long ears to keep them warm. The day has been long and happy."],
+   "mood": ["He is not quite sleepy yet. He would like to take a few steps, very slowly.", "He breathes in slowly. The evening smells of grass and clover."],
+   "care": ["The little rabbit sits down close by, without a word. Sometimes, that is all it takes.", "The little rabbit whispers: “Don't worry, I am here.”"],
+   "home": ["It is time to go home. The little rabbit walks slowly, and his eyelids grow heavy.", "The path brings the little rabbit back, all by itself, to his bed."],
+   "bed": ["The little rabbit lies down. His paws are heavy, his ears are heavy, and all is well.", "The little rabbit pulls the covers up to his nose. He is warm, and he is safe."]},
+  "mouse": {
+   "open": ["The little mouse has swept her tiny kitchen. The sun slips slowly behind the hill.", "The little mouse is sipping her warm milk. The day has been long and happy."],
+   "mood": ["She is not quite sleepy yet. She would like to take a few steps, very slowly.", "She breathes in slowly. The evening smells of grass and warm bread."],
+   "care": ["The little mouse sits down close by, without a word. Sometimes, that is all it takes.", "The little mouse whispers: “Don't worry, I am here.”"],
+   "home": ["It is time to go home. The little mouse walks slowly, and her eyelids grow heavy.", "The path brings the little mouse back, all by itself, to her bed."],
+   "bed": ["The little mouse lies down. Her paws are heavy, her ears are heavy, and all is well.", "The little mouse pulls the covers up to her nose. She is warm, and she is safe."]}
+ },
+ "find": {
+  "child.lantern": "On the path, you find a little lantern. It lights up all by itself in your hand.",
+  "child.blanket": "On a low branch, you find a blanket, light as a cloud. You put it over your shoulder.",
+  "child.musicbox": "Under a big leaf, you find a small music box. You hold it close to you.",
+  "child.feather": "A white feather floats down, turning slowly. It lands in your hand.",
+  "bear.lantern": "On the path, the little bear finds a lantern. It lights up all by itself in his paw.",
+  "bear.blanket": "On a low branch, the little bear finds a blanket, light as a cloud. He puts it over his shoulder.",
+  "bear.musicbox": "Under a big leaf, the little bear finds a small music box. He holds it close to him.",
+  "bear.feather": "A white feather floats down, turning slowly. It lands on the little bear's nose.",
+  "fox.lantern": "On the path, the little fox finds a lantern. It lights up all by itself in her paw.",
+  "fox.blanket": "On a low branch, the little fox finds a blanket, light as a cloud. She puts it over her shoulder.",
+  "fox.musicbox": "Under a big leaf, the little fox finds a small music box. She holds it close to her.",
+  "fox.feather": "A white feather floats down, turning slowly. It lands on the little fox's nose.",
+  "rabbit.lantern": "On the path, the little rabbit finds a lantern. It lights up all by itself in his paw.",
+  "rabbit.blanket": "On a low branch, the little rabbit finds a blanket, light as a cloud. He puts it over his shoulder.",
+  "rabbit.musicbox": "Under a big leaf, the little rabbit finds a small music box. He holds it close to him.",
+  "rabbit.feather": "A white feather floats down, turning slowly. It lands between the little rabbit's ears.",
+  "mouse.lantern": "On the path, the little mouse finds a lantern. It lights up all by itself in her paw.",
+  "mouse.blanket": "On a low branch, the little mouse finds a blanket, light as a cloud. She puts it over her shoulder.",
+  "mouse.musicbox": "Under a big leaf, the little mouse finds a small music box. She holds it close to her.",
+  "mouse.feather": "A white feather floats down, turning slowly. It lands between the little mouse's ears."
+ },
+ "thing": {
+  "lantern": {"look": ["Its light is golden and soft, like a spoonful of honey.", "Its light does not dazzle. It just keeps you company."], "rest": ["Far away, the little lantern is still shining, for anyone who needs it.", "Far away, the lantern turns down its light, little by little."]},
+  "blanket": {"look": ["It is warm, as if the sun had slept in it.", "It smells of clean sheets and summer."], "rest": ["Far away, someone is sleeping soundly, wrapped in a soft blanket.", "Far away, the soft blanket rises and falls, with each little breath."]},
+  "musicbox": {"look": ["When the lid opens, it plays three notes, quiet as drops of water.", "Its little tune always goes slower and slower."], "rest": ["Far away, the music box plays one last note, and stops.", "Far away, the little tune goes slower, and slower, and slower."]},
+  "feather": {"look": ["It is so light that a single breath can carry it.", "When it brushes a cheek, worries fly away."], "rest": ["Far away, the white feather is still dancing, light as a dream.", "Far away, the feather comes to rest, and does not move any more."]}
+ },
+ "arrive": {
+  "child.forest": "The path leads you into the forest, under the tall sleepy trees.",
+  "child.shore": "The path leads you down to the sea. The sand is still warm under your feet.",
+  "child.mountain": "The path climbs up into the mountains. Your steps go crunch, crunch in the snow.",
+  "child.clouds": "The path climbs and climbs, and now you are walking on the clouds. They are softer than a mattress.",
+  "bear.forest": "The path leads the little bear into the forest, under the tall sleepy trees.",
+  "bear.shore": "The path leads the little bear down to the sea. The sand is still warm under his paws.",
+  "bear.mountain": "The path climbs up into the mountains. The little bear's steps go crunch, crunch in the snow.",
+  "bear.clouds": "The path climbs and climbs, and now the little bear is walking on the clouds. They are softer than a mattress.",
+  "fox.forest": "The path leads the little fox into the forest, under the tall sleepy trees.",
+  "fox.shore": "The path leads the little fox down to the sea. The sand is still warm under her paws.",
+  "fox.mountain": "The path climbs up into the mountains. The little fox's steps go crunch, crunch in the snow.",
+  "fox.clouds": "The path climbs and climbs, and now the little fox is walking on the clouds. They are softer than a mattress.",
+  "rabbit.forest": "The path leads the little rabbit into the forest, under the tall sleepy trees.",
+  "rabbit.shore": "The path leads the little rabbit down to the sea. The sand is still warm under his paws.",
+  "rabbit.mountain": "The path climbs up into the mountains. The little rabbit's steps go crunch, crunch in the snow.",
+  "rabbit.clouds": "The path climbs and climbs, and now the little rabbit is walking on the clouds. They are softer than a mattress.",
+  "mouse.forest": "The path leads the little mouse into the forest, under the tall sleepy trees.",
+  "mouse.shore": "The path leads the little mouse down to the sea. The sand is still warm under her paws.",
+  "mouse.mountain": "The path climbs up into the mountains. The little mouse's steps go crunch, crunch in the snow.",
+  "mouse.clouds": "The path climbs and climbs, and now the little mouse is walking on the clouds. They are softer than a mattress."
+ },
+ "place": {
+  "forest": {
+   "look": ["The leaves are whispering to each other. Between the branches, the moon pours a little silver.", "The mushrooms are sleeping under their hats. The moss is as soft as a carpet."],
+   "hear": ["Far away, an owl says: hoo, hoo.", "The stream hums its song, lower and lower."],
+   "settle": ["One yawn, then another. The hedgehog is asleep.", "Listen. The hedgehog is breathing slowly now."],
+   "hush": ["In the whole forest, nothing moves any more. Even the leaves are dreaming.", "The moon slips behind a cloud, and the forest falls asleep."]},
+  "shore": {
+   "look": ["The waves come in, and go out again. They have all the time in the world.", "The boats are rocking, side by side. The moon draws a path on the water."],
+   "hear": ["Shhh, says the wave. Shhh, answers the sand.", "A seashell is humming, very softly, all by itself."],
+   "settle": ["One yawn, then another. The duckling is asleep.", "Listen. The duckling is breathing slowly now."],
+   "hush": ["The sea grows as smooth as a sheet. The boats have stopped rocking.", "The moon slips behind a cloud, and the sea falls asleep."]},
+  "mountain": {
+   "look": ["The snow is blue in the evening light. The fir trees are wearing their white hats.", "Down in the valley, the lights go out, one by one."],
+   "hear": ["It is so quiet here that you can hear the snowflakes land.", "The wind goes by on tiptoe."],
+   "settle": ["One yawn, then another. The marmot is asleep.", "Listen. The marmot is breathing slowly now."],
+   "hush": ["On the mountain, nothing moves any more. The snow covers every sound.", "The moon slips behind the peak, and the mountain falls asleep."]},
+  "clouds": {
+   "look": ["The stars are so close that you could count them on your fingers.", "The clouds drift by, one after the other, in no hurry at all."],
+   "hear": ["Up here, you can hear the wind breathing in its sleep.", "A little bell rings, very far away, and then it stops."],
+   "settle": ["One yawn, then another. The lamb is asleep.", "Listen. The lamb is breathing slowly now."],
+   "hush": ["The stars turn down their light, one after the other.", "The clouds snuggle close together, and the sky falls asleep."]}
+ },
+ "trouble": {
+  "forest.lantern": "At the foot of an oak tree, a hedgehog cannot sleep. It is a little too dark for him.",
+  "forest.blanket": "At the foot of an oak tree, a hedgehog cannot sleep. He is a little cold.",
+  "forest.musicbox": "At the foot of an oak tree, a hedgehog cannot sleep. It is a little too quiet for him.",
+  "forest.feather": "At the foot of an oak tree, a hedgehog cannot sleep. A small worry goes round and round in his head.",
+  "shore.lantern": "Among the reeds, a duckling cannot sleep. It is a little too dark for him.",
+  "shore.blanket": "Among the reeds, a duckling cannot sleep. He is a little cold.",
+  "shore.musicbox": "Among the reeds, a duckling cannot sleep. It is a little too quiet for him.",
+  "shore.feather": "Among the reeds, a duckling cannot sleep. A small worry goes round and round in his head.",
+  "mountain.lantern": "In front of her burrow, a marmot cannot sleep. It is a little too dark for her.",
+  "mountain.blanket": "In front of her burrow, a marmot cannot sleep. She is a little cold.",
+  "mountain.musicbox": "In front of her burrow, a marmot cannot sleep. It is a little too quiet for her.",
+  "mountain.feather": "In front of her burrow, a marmot cannot sleep. A small worry goes round and round in her head.",
+  "clouds.lantern": "On the smallest cloud, a lamb cannot sleep. It is a little too dark for him.",
+  "clouds.blanket": "On the smallest cloud, a lamb cannot sleep. He is a little cold.",
+  "clouds.musicbox": "On the smallest cloud, a lamb cannot sleep. It is a little too quiet for him.",
+  "clouds.feather": "On the smallest cloud, a lamb cannot sleep. A small worry goes round and round in his head."
+ },
+ "help": {
+  "forest.lantern": "Now the lantern is glowing at the foot of the oak. The hedgehog watches the golden light, and his eyes grow heavy.",
+  "forest.blanket": "Now the blanket is wrapped around the hedgehog. Only the tip of his nose is showing.",
+  "forest.musicbox": "The music box plays its three notes. The hedgehog listens, and curls up into a ball.",
+  "forest.feather": "The feather brushes the hedgehog's forehead. The small worry flies away, over the treetops.",
+  "shore.lantern": "Now the lantern is glowing among the reeds. The duckling watches the golden light, and his eyes grow heavy.",
+  "shore.blanket": "Now the blanket is wrapped around the duckling. Only the tip of his beak is showing.",
+  "shore.musicbox": "The music box plays its three notes. The duckling listens, and tucks his head under his wing.",
+  "shore.feather": "The feather brushes the duckling's forehead. The small worry flies away, over the waves.",
+  "mountain.lantern": "Now the lantern is glowing on the snow. The marmot watches the golden light, and her eyes grow heavy.",
+  "mountain.blanket": "Now the blanket is wrapped around the marmot. Only the tip of her nose is showing.",
+  "mountain.musicbox": "The music box plays its three notes. The marmot listens, and curls up into a ball.",
+  "mountain.feather": "The feather brushes the marmot's forehead. The small worry flies away, over the peaks.",
+  "clouds.lantern": "Now the lantern is glowing on the edge of the cloud. The lamb watches the golden light, and his eyes grow heavy.",
+  "clouds.blanket": "Now the blanket is wrapped around the lamb. Only the tips of his ears are showing.",
+  "clouds.musicbox": "The music box plays its three notes. The lamb listens, and lays his head on the cloud.",
+  "clouds.feather": "The feather brushes the lamb's forehead. The small worry flies away, among the stars."
+ },
+ "night": ["Goodnight. Sleep well.", "The story is asleep now. Goodnight.", "Close your eyes. The night is watching over you. Goodnight."]
+}
+}
