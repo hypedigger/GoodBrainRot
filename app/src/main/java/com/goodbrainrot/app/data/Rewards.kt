@@ -60,6 +60,8 @@ object Rewards {
     fun concert(level: Int): Int = CONCERT[(level - 1).coerceIn(0, 2)]
     /** La surprise au bout d'un monde de l'aventure ; chacune ne s'ouvre qu'une fois. */
     const val ADVENTURE_GIFT = 150
+    /** Tous les astres du voyage rencontrés : une seule fois. */
+    const val SPACE_TRIP = 120
 
     /**
      * Un niveau d'Animaux en gelée fini : [first] fois davantage, puis pour chaque étoile de plus qu'avant ([newStars]).
