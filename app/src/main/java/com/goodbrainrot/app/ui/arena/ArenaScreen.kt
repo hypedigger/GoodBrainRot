@@ -348,7 +348,7 @@ private fun End(d: Done, l: Learning, wide: Boolean, onAgain: () -> Unit, onHome
     if (d.won) PaperRain(Modifier.bleed().fillMaxSize())
     BoxWithConstraints(Modifier.fillMaxSize().padding(12.dp), contentAlignment = if (wide) Alignment.CenterEnd else Alignment.BottomCenter) {
         val low = maxHeight < 400.dp
-        Column((if (wide) Modifier.fillMaxWidth(if (maxWidth < 660.dp) 0.62f else 0.52f).widthIn(max = 480.dp) else Modifier.fillMaxWidth().widthIn(max = 560.dp)), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(if (low) 6.dp else 11.dp)) {
+        Column((if (wide) Modifier.fillMaxWidth(if (maxWidth < 660.dp) 0.67f else 0.52f).widthIn(max = 480.dp) else Modifier.fillMaxWidth().widthIn(max = 560.dp)), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(if (low) 6.dp else 11.dp)) {
             PaperTitle(title, Modifier.fillMaxWidth().height(if (low) 52.dp else 80.dp))
             Row(Modifier.quizPaper(101, 20.dp, lift = 5.dp).padding(horizontal = 16.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 Canvas(Modifier.size(30.dp)) { clap() }; QuizText(stringResource(R.string.arena_bravos), maxSp = 17f, color = ArenaInk, modifier = Modifier.weight(1f, fill = false)); QuizText("${d.bravos}", maxSp = 25f, color = Color(0xFFD9541E))

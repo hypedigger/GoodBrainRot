@@ -32,13 +32,15 @@ internal class ArenaShow(private val g: ArenaScene) {
     /** Recul de la caméra et pénombre demandés par le numéro. */
     var wide = 1f; private set
     var dim = 0f; private set
+    /** Hauteur à garder dans l'image pendant le numéro (0 : cadrage ordinaire) : géant, dino, fleur, lune… ne sont jamais coupés. */
+    var tall = 0f; private set
     private var pt = 0f; private var t = 0f; private var cast: Fighter? = null; private var power = Power.START; private var level = 1
     private var disco = 0f
     private val twins = arrayOf(Rig(-1), Rig(-1)); private val twinsR = arrayOf(Rig(1), Rig(1))
     private val m = FloatArray(16)
     private val rainbow = listOf(0xFF4D5E, 0xFF9A3D, 0xFFD93D, 0x4CCB6B, 0x3F9DF2, 0x9A62EA).map { rgb(it.toLong()) }
 
-    fun reset() { cast = null; wide = 1f; dim = 0f; disco = 0f }
+    fun reset() { cast = null; wide = 1f; dim = 0f; disco = 0f; tall = 0f }
     fun start(s: ArenaSim, f: Fighter) { cast = f; power = f.cast; level = f.castLevel; pt = 0f; t = 0f; @Suppress("UNUSED_EXPRESSION") s }
 
     // ================================================================== accessoires
@@ -88,7 +90,7 @@ internal class ArenaShow(private val g: ArenaScene) {
             Power.FOAM -> { make("helmet") { mat(0.9f) { paint(rgb(0xE83B34)); pebble(0f, 0.02f, -0.02f, 0.34f, 0.24f, 0.36f, 20, 30, 2.2f); pebble(0f, -0.05f, 0.02f, 0.42f, 0.03f, 0.50f, 12, 34, 2.2f); paint(rgb(0xFFC42E)); push(); translate(0f, 0.10f, 0.33f); rotate(-20f, 1f, 0f, 0f); puffy(0.03f, 40, 4, starEdge(0.10f, 0.65f)); pop() } }
                 make("nozzle") { mat(0.8f) { paint(rgb(0xFFC42E)); push(); rotate(90f, 1f, 0f, 0f); lathe(floatArrayOf(-0.02f, 0f, 0.10f, 0.26f, 0.38f, 0.40f, 0.40f), floatArrayOf(0f, 0.05f, 0.055f, 0.045f, 0.075f, 0.08f, 0.0f), 24); pop() } }
                 make("suds") { mat(0.35f) { for (k in 0 until 30) { val y = 1f - 2f * (k + 0.5f) / 30f; val r = kotlin.math.sqrt(1f - y * y); val a = k * 2.39996f; val s = 0.15f + 0.05f * SN.hash(k, 3, 1); paint(white, 0.97f + 0.03f * SN.hash(k, 1, 2)); if (sin(a) * r > 0.55f && y > 0.05f) continue; pebble(cos(a) * r * 0.44f, 0.62f + y * 0.60f, sin(a) * r * 0.42f, s, s, s, 10, 12, 2f) } } } }
-            Power.LULLABY -> { make("moon") { mat(0.7f, 0.30f) { paint(rgb(0xFFE58A)); puffy(0.11f, 60, 8) { u -> val a = u * TAU; if (u < 0.5f) { val q = a * 1.34f - 0.53f; cos(q + PIF / 2f + 0.53f - 0.53f) * 0.5f to sin(q + PIF / 2f) * 0.5f } else { val q = (1f - u) * 2f; val e = (q * PIF) * 1.0f; val z = e * 1.34f - 0.53f; cos(z + PIF / 2f) * 0.33f + 0.17f - 0.17f * abs(q - 0.5f) * 2f * 1.0f * 0.35f to sin(z + PIF / 2f) * 0.44f } } } }
+            Power.LULLABY -> { make("moon") { mat(0.7f, 0.30f) { paint(rgb(0xFFE58A)); for (s in intArrayOf(-1, 1)) rope(FloatArray(27) { i -> val a = PIF + s * (i / 3) / 8f * 2.2f; when (i % 3) { 0 -> cos(a) * 0.36f + 0.1f; 1 -> sin(a) * 0.36f; else -> 0f } }, 0.175f, 0.03f, 16, 4) } }
                 make("cap") { mat(0.25f) { paint(rgb(0x5F7BEA)); rope(floatArrayOf(0f, 0f, 0f, 0.02f, 0.16f, -0.02f, 0.14f, 0.27f, -0.06f, 0.32f, 0.20f, -0.05f, 0.38f, 0.02f, -0.02f), 0.24f, 0.03f, 24, 6); paint(white); val n = 24; rope(FloatArray((n + 1) * 3) { i -> val a = (i / 3) * TAU / n; when (i % 3) { 0 -> cos(a) * 0.24f; 1 -> -0.01f; else -> sin(a) * 0.24f } }, 0.055f, 0.055f, 10, 2); pebble(0.39f, -0.03f, -0.02f, 0.07f, 0.07f, 0.07f, 12, 14) } } }
             else -> {}
         }
@@ -111,6 +113,7 @@ internal class ArenaShow(private val g: ArenaScene) {
         val dark = (busy && (power == Power.DANCE || power == Power.LULLABY)) || arrayOf(s.me, s.foe).any { it.act == Act.HELD && (it.held == Power.DANCE || it.held == Power.LULLABY) }
         dim += ((if (dark) 1f else 0f) - dim) * min(1f, dt * 5f); disco += ((if (dark) 1f else 0f) - disco) * min(1f, dt * 4f)
         wide += ((if (busy && (power == Power.GIANT || power == Power.DINO || power == Power.RAINBOW || power == Power.FLOWER)) 1.16f else if (busy) 1.05f else 1f) - wide) * min(1f, dt * 4f)
+        tall = if (busy && f!!.t < f.cast.dur - 0.45f) when (power) { Power.GIANT -> 0.35f + 2.0f * (1.95f + 0.12f * level); Power.RAINBOW -> 4.6f; Power.DINO -> 4.1f; Power.FLOWER -> 3.6f; Power.DANCE, Power.LULLABY -> 3.5f; Power.SHAPES -> 3.2f; else -> 0f } else if (dark) 3.5f else 0f
         if (busy) { t = f!!.t; val o = s.other(f); play(f, rig(f), o, rig(o)); pt = t }
         for (x in arrayOf(s.me, s.foe)) if (x.act == Act.HELD) leftover(x, rig(x), x.t)
     }
