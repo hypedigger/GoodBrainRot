@@ -146,13 +146,13 @@ internal class KartRenderer : GLSurfaceView.Renderer {
         GLES20.glBindFramebuffer(GLES20.GL_FRAMEBUFFER, 0); if (!ok) throw RuntimeException("scene target refused"); fbo = f
     }
 
-    private var frameNo = 0; private var skip = 2; private var acc = 0f; private var cnt = 0; private var slow = 0
+    private var frameNo = 0; private var skip = 2; private var acc = 0f; private var accCpu = 0f; private var cnt = 0; private var slow = 0
     /** Une image sur quinze est chronométrée, travail de la carte graphique compris. Six mesures trop longues : un cran de moins, pour toute la partie. */
-    private fun adapt(ms: Float) {
+    private fun adapt(ms: Float, cpu: Float) {
         if (skip > 0) { skip--; return }
-        acc += ms; cnt++; if (ms > 12f) slow++
+        acc += ms; accCpu += cpu; cnt++; if (ms > 12f) slow++
         if (cnt < 6) return
-        workMs = acc / cnt; Log.i(TAG, "frame ${"%.1f".format(java.util.Locale.US, workMs)} ms, tier $tier, ${fbW}x$fbH, $drawn triangles"); val s = slow; acc = 0f; cnt = 0; slow = 0
+        workMs = acc / cnt; Log.i(TAG, "frame ${"%.1f".format(java.util.Locale.US, workMs)} ms (${"%.1f".format(java.util.Locale.US, accCpu / cnt)} to send), tier $tier, ${fbW}x$fbH, $drawn triangles"); val s = slow; acc = 0f; accCpu = 0f; cnt = 0; slow = 0
         if (s >= 5 && tier < 3) { tier++; skip = 2; target() }
     }
 
@@ -167,7 +167,7 @@ internal class KartRenderer : GLSurfaceView.Renderer {
             val sample = ++frameNo % 15 == 0; var t0 = 0L
             if (sample) { GLES20.glFinish(); t0 = System.nanoTime() }
             s.game.update(dt); frame(s, if (s.game.paused) 0f else dt)
-            if (sample) { GLES20.glFinish(); adapt((System.nanoTime() - t0) / 1e6f) }
+            if (sample) { val cpu = (System.nanoTime() - t0) / 1e6f; GLES20.glFinish(); adapt((System.nanoTime() - t0) / 1e6f, cpu) }
         } catch (e: Throwable) { Log.e(TAG, "frame", e); failed = true }
     }
     private fun clear() { GLES20.glClearColor(0.55f, 0.80f, 0.98f, 1f); GLES20.glClear(GLES20.GL_COLOR_BUFFER_BIT) }

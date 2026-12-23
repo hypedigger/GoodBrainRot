@@ -21,6 +21,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.BiasAlignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.clipToBounds
@@ -228,7 +229,7 @@ private fun KartCoins(g: KartGame, tick: IntState) { val c by remember(g) { deri
 private fun KartCount(count: Int, g: KartGame, wide: Boolean) {
     val pop = remember(count) { Animatable(if (count > 0) 1.7f else 0.7f) }
     LaunchedEffect(count) { pop.animateTo(1f, spring(0.5f, 400f)) }
-    Box(Modifier.fillMaxSize().padding(top = if (count > 0) 0.dp else 76.dp, start = 20.dp, end = 20.dp), contentAlignment = if (count > 0) Alignment.Center else Alignment.TopCenter) {
+    Box(Modifier.fillMaxSize().padding(top = if (count > 0) 0.dp else 76.dp, start = 40.dp, end = 40.dp), contentAlignment = if (count > 0) BiasAlignment(0f, -0.42f) else Alignment.TopCenter) {
         if (count > 0) Num("$count", if (wide) 104 else 124, m = Modifier.graphicsLayer { scaleX = pop.value; scaleY = pop.value })
         else Box(Modifier.graphicsLayer { scaleX = pop.value; scaleY = pop.value }) { FitText(stringResource(if (g.rocket) R.string.vroum_rocket else R.string.vroum_go), if (g.rocket) 34f else if (wide) 38f else 50f, color = V_GOLD, weight = FontWeight.Black, italic = true, shadow = HUD_SHADOW) }
         if (count == 1) Text(stringResource(R.string.vroum_rocket_hint), color = Color.White, fontWeight = FontWeight.Bold, fontSize = 15.sp, textAlign = TextAlign.Center, modifier = Modifier.offset(y = 92.dp), style = TextStyle(shadow = HUD_SHADOW))
@@ -271,7 +272,7 @@ internal fun DrawScope.kartItem(k: KItem) {
 private fun KartMessage(g: KartGame, tick: IntState, wide: Boolean, modifier: Modifier) {
     val on by remember(g) { derivedStateOf { tick.intValue; g.laps > 1 && g.me.s in (g.track.length * (g.laps - 1))..(g.track.length * (g.laps - 1) + 40f) && !g.finished } }
     val k by animateFloatAsState(if (on) 1f else 0f, spring(0.55f, 260f), label = "final")
-    if (k > 0.02f) Box(modifier.graphicsLayer { scaleX = k; scaleY = k; alpha = k.coerceIn(0f, 1f); rotationZ = -3f * k }.padding(horizontal = 20.dp)) { FitText(stringResource(R.string.vroum_3d_last_lap), if (wide) 34f else 40f, color = V_GOLD, weight = FontWeight.Black, italic = true, shadow = Shadow(Color(0xCC000000), Offset(0f, 5f), 12f)) }
+    if (k > 0.02f) Box(modifier.graphicsLayer { scaleX = k; scaleY = k; alpha = k.coerceIn(0f, 1f); rotationZ = -3f * k }.padding(horizontal = 40.dp)) { FitText(stringResource(R.string.vroum_3d_last_lap), if (wide) 34f else 40f, color = V_GOLD, weight = FontWeight.Black, italic = true, shadow = Shadow(Color(0xCC000000), Offset(0f, 5f), 12f)) }
 }
 
 // ------------------------------------------------------------------ chargement
