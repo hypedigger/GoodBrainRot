@@ -3,15 +3,18 @@ package com.goodbrainrot.app.ui.parrot
 import com.goodbrainrot.app.audio.FunVoice
 import com.goodbrainrot.app.ui.mascot.Mascot
 import com.goodbrainrot.app.ui.mascot.MascotDraw
+import com.goodbrainrot.app.ui.mascot.MascotMeshes
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.nio.ByteBuffer
 
 class ParrotPropsTest {
     @Test fun everyPropIsSculpted() {
         for (n in ParrotProps.ALL) {
-            val g = MascotDraw.build(n)
-            println("$n ${g.vertices}")
+            val t0 = System.nanoTime(); val g = MascotDraw.build(n)
+            println("$n ${g.vertices} sommets ${(System.nanoTime() - t0) / 1_000_000} ms")
+            val back = MascotMeshes.read(ByteBuffer.wrap(MascotMeshes.write(g))); assertTrue(n, back.v.contentEquals(g.v) && back.idx.contentEquals(g.idx))
             assertTrue(n, g.vertices in 200 until 65536); for (f in g.v) assertTrue(n, f.isFinite())
         }
     }

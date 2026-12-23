@@ -75,7 +75,7 @@ internal class ParrotGlView(ctx: Context, private val stage: ParrotStage) : Pace
         private var ex = 0f; private var ey = 0f; private var ez = 1f; private var tall = 4f; private var seen: FloatArray? = null
         private var wall = 0; private var bars = 0; private val buf = IntArray(2)
         private val amp = FloatArray(BARS); private val wave = FloatArray(HISTORY); private var tick = 0f
-        private var scale = 1f; private var scaleV = 0f; private var loud = 0f; private var village = 0f
+        private var scale = 1f; private var scaleV = 0f; private var loud = 0f; private var village = 0f; private var micIn = 0f; private var boxIn = 0f
         private var shown: FunVoice? = null; private var swapAt = -1f; private var glow = 0f
         private val phones = ParrotProps.phones(); private val mic = ParrotProps.mic(); private val small = Array(2) { ParrotProps.phones() }
         private val looks = FunVoice.entries.associateWith { ParrotProps.look(it, phones) }
@@ -122,18 +122,20 @@ internal class ParrotGlView(ctx: Context, private val stage: ParrotStage) : Pace
             GLES20.glDepthMask(true); GLES20.glClearColor(0.25f, 0.17f, 0.38f, 1f); GLES20.glClear(GLES20.GL_COLOR_BUFFER_BIT or GLES20.GL_DEPTH_BUFFER_BIT)
             backdrop()
             if (!gl.ready(stage.mascot, true)) return
-            for (n in ParrotProps.ALL) MascotMeshes.get(n)          // (chaque objet arrive dès qu'il est sculpté)
+            // chaque objet arrive dès qu'il est sculpté, en grandissant
+            for (n in ParrotProps.ALL) MascotMeshes.get(n)
+            micIn += ((if (MascotMeshes.get(ParrotProps.MIC) != null) 1f else 0f) - micIn) * (1f - exp(-dt * 9f)); boxIn += ((if (MascotMeshes.get(ParrotProps.SPEAKER) != null) 1f else 0f) - boxIn) * (1f - exp(-dt * 9f))
             val px = tall / ((stage.free[3] - stage.free[1]) * h) * 1.25f; val body = ParrotStage.BODY_X
             // ---- les ombres des objets, avant tout le reste
-            gl.shadow(MIC_X + 0.06f, MIC_Z + 0.03f, 0.72f, 0.52f, 0.46f, vp)
-            for (s in SIDES) gl.shadow(s * BOX_X, BOX_Z + 0.02f, 0.72f, 0.55f, 0.42f, vp)
+            gl.shadow(MIC_X + 0.06f, MIC_Z + 0.03f, 0.72f * micIn, 0.52f * micIn, 0.46f * micIn, vp)
+            for (s in SIDES) gl.shadow(s * BOX_X, BOX_Z + 0.02f, 0.72f * boxIn, 0.55f * boxIn, 0.42f * boxIn, vp)
             // ---- les enceintes vibrent avec la voix
-            for (s in SIDES) { place(s * BOX_X, BOX_Z, -s * 0.30f, 1f + 0.035f * loud * sin(time * 55f)); gl.prop(ParrotProps.SPEAKER, m, ParrotProps.SPEAKER_COLORS, vp, ex, ey, ez) }
+            for (s in SIDES) { place(s * BOX_X, BOX_Z, -s * 0.30f, boxIn * (1f + 0.035f * loud * sin(time * 55f))); gl.prop(ParrotProps.SPEAKER, m, ParrotProps.SPEAKER_COLORS, vp, ex, ey, ez) }
             for (i in 0..1) { val e = stage.echoes[i]; if (e.presence > 0.02f) { val s = if (i == 0) 1f else -1f; val k = 0.42f; at(s * BOX_X, 1.07f, BOX_Z, k); gl.draw(e, own, see[0], see[1], see[2], px / k * 1.15f, false) } }
             // ---- la mascotte
             at(body, 0f, 0f, scale); gl.draw(stage.mascot, own, see[0], see[1], see[2], px / scale, h > 700)
             if (village > 0.02f) { place(body - 0.18f, 0f, 0f, 1f); for (i in 4..7) m[i] *= village; gl.prop(ParrotProps.VILLAGE, m, ParrotProps.VILLAGE_COLORS, vp, ex, ey, ez) }
-            place(MIC_X, MIC_Z, 0.42f + 0.02f * sin(time * 0.9f), 1f - 0.16f * village); gl.prop(ParrotProps.MIC, m, mic, vp, ex, ey, ez)
+            place(MIC_X, MIC_Z, 0.42f + 0.02f * sin(time * 0.9f), micIn * (1f - 0.16f * village)); gl.prop(ParrotProps.MIC, m, mic, vp, ex, ey, ez)
         }
 
         /** Fait avancer tout ce qui bouge. */
@@ -264,7 +266,7 @@ void main() {
   wall += vec3(0.55, 0.85, 1.00) * 0.13 * spot(p, vec2(-3.05, 2.45 + 0.04 * sin(t * 1.1)), 0.27, 0.05);
   wall += vec3(1.00, 0.60, 0.80) * 0.11 * spot(p, vec2(0.15, 5.05), 0.30, 0.05);
   wall += vec3(1.00, 0.75, 0.55) * 0.12 * spot(p, vec2(-0.75, 6.2), 0.42, 0.06);
-  float down = -up;
+  float down = max(-up, 0.0);                                         // (sinon les exponentielles explosent au-dessus de l'horizon)
   vec3 floor_ = mix(vec3(0.80, 0.47, 0.63), vec3(0.58, 0.31, 0.55), smoothstep(0.0, 2.6, down));
   floor_ = mix(floor_, vec3(0.42, 0.24, 0.50), smoothstep(2.4, 6.0, down));
   vec2 q = p * vec2(0.42, 1.25); floor_ += vec3(0.20, 0.13, 0.12) * exp(-dot(q, q));

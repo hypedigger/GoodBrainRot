@@ -41,8 +41,8 @@ internal object ParrotProps {
         MascotDraw.learn(BALLOONS) { MascotGeo.mesh(Balloons, -0.98f, 0.86f, -0.52f, 0.98f, 2.12f, 0.46f, 0.024f) }
     }
 
-    /** Tous les maillages, pour les préparer d'avance. */
-    val ALL = listOf(MIC, SPEAKER, PHONES, MOUSE, WHISKERS, ROBOT, BEAR, BALLOONS, VILLAGE)
+    /** Tous les maillages, dans l'ordre où l'on en a besoin. */
+    val ALL = listOf(PHONES, MIC, MOUSE, WHISKERS, SPEAKER, ROBOT, BEAR, BALLOONS, VILLAGE)
 
     // ------------------------------------------------------------------ couleurs
     private fun pal(vararg c: Pair<Int, Float>): FloatArray {

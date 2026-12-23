@@ -242,7 +242,7 @@ internal fun ParrotScreen(onBack: () -> Unit) {
                         !listening && !touched -> R.string.parrot_hint_touch
                         else -> 0
                     }
-                    if (hint != 0) Box(Modifier.align(Alignment.TopCenter).padding(top = 10.dp, start = 62.dp, end = 62.dp).menuGlass(20.dp).height(42.dp).padding(horizontal = 16.dp), contentAlignment = Alignment.Center) { QuizText(stringResource(hint), maxSp = 19f) }
+                    if (hint != 0) Box(Modifier.align(Alignment.TopCenter).padding(top = 10.dp, start = if (land && hasMic) 122.dp else 62.dp, end = if (land) 12.dp else 62.dp).menuGlass(20.dp).height(42.dp).padding(horizontal = 16.dp), contentAlignment = Alignment.Center) { QuizText(stringResource(hint), maxSp = 19f) }
                 }
             }
             if (land) Row(Modifier.fillMaxSize()) {
@@ -250,7 +250,7 @@ internal fun ParrotScreen(onBack: () -> Unit) {
                 keys(Modifier.width(minOf(wide * 0.44f, 520.dp)).fillMaxHeight().padding(end = 10.dp, top = 10.dp, bottom = 10.dp))
             } else Column(Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally) {
                 scene(Modifier.weight(1f).fillMaxWidth())
-                keys(Modifier.widthIn(max = 720.dp).fillMaxWidth().height(minOf(high * 0.44f, wide * 0.86f, 560.dp)).padding(start = 10.dp, end = 10.dp, bottom = 10.dp))
+                keys(Modifier.widthIn(max = 720.dp).fillMaxWidth().height(minOf(high * 0.47f, wide * 0.94f, 600.dp)).padding(start = 10.dp, end = 10.dp, bottom = 10.dp))
             }
             BackButton(onBack = onBack)
             if (hasMic) MicKey(listening, Modifier.align(if (land) Alignment.TopStart else Alignment.TopEnd).padding(start = if (land) 58.dp else 0.dp)) {
@@ -275,10 +275,10 @@ private object VoicePictures {
         val dress: (Mascot) -> Unit = { it.disguise = look.disguise }
         val shot = when (v) {
             FunVoice.HELIUM -> MascotThumbs.Shot(tall = 3.95f, dress = dress)
-            FunVoice.GIANT -> MascotThumbs.Shot(tall = 3.55f, scale = 1.26f, dress = dress, around = { gl, vp, x, y, z ->
+            FunVoice.GIANT -> MascotThumbs.Shot(tall = 4.25f, scale = 1.24f, dress = dress, around = { gl, vp, x, y, z ->
                 val m = FloatArray(16); MascotDraw.id(m); gl.prop(ParrotProps.VILLAGE, m, ParrotProps.VILLAGE_COLORS, vp, x, y, z)
             })
-            FunVoice.ECHO -> MascotThumbs.Shot(tall = 3.75f, scale = 0.92f, dress = dress, around = { gl, vp, x, y, z ->
+            FunVoice.ECHO -> MascotThumbs.Shot(tall = 4.10f, scale = 0.92f, dress = dress, around = { gl, vp, x, y, z ->
                 for ((i, s) in floatArrayOf(-1f, 1f).withIndex()) {
                     val e = Mascot(8L + i); e.disguise = ParrotProps.look(v, phones).disguise; e.presence = 1f; e.enter(); repeat(150) { e.look(-s * 0.5f, 0f); e.update(1f / 60f) }
                     val k = 0.52f; val px = s * 1.28f; val py = 1.62f; val pz = -1.3f; val own = vp.copyOf(); MascotDraw.translate(own, px, py, pz); MascotDraw.scale(own, k)
@@ -404,8 +404,9 @@ private fun SheetKey(label: String, color: Color, ink: Color, onClick: () -> Uni
 private fun DrawScope.againIcon() {
     val r = size.minDimension * 0.36f; val sw = size.minDimension * 0.15f; val c = center
     drawArc(Color.White, -50f, 285f, false, Offset(c.x - r, c.y - r), Size(2 * r, 2 * r), style = Stroke(sw, cap = StrokeCap.Round))
-    val e = -50f * PI.toFloat() / 180f; val p = Offset(c.x + r * cos(e), c.y + r * sin(e)); val l = sw * 1.5f
-    drawPath(Path().apply { moveTo(p.x - l * 1.15f, p.y - l * 0.25f); lineTo(p.x + l * 0.75f, p.y - l * 0.95f); lineTo(p.x + l * 0.45f, p.y + l * 1.0f); close() }, Color.White)
+    // la pointe, posée au bout de l'arc et tournée dans son sens
+    val e = -50f * PI.toFloat() / 180f; val nx = cos(e); val ny = sin(e); val p = Offset(c.x + r * nx, c.y + r * ny); val l = sw * 1.25f
+    drawPath(Path().apply { moveTo(p.x + ny * l * 1.5f, p.y - nx * l * 1.5f); lineTo(p.x + nx * l - ny * l * 0.3f, p.y + ny * l + nx * l * 0.3f); lineTo(p.x - nx * l - ny * l * 0.3f, p.y - ny * l + nx * l * 0.3f); close() }, Color.White)
 }
 
 private fun DrawScope.paw(c: Color) {

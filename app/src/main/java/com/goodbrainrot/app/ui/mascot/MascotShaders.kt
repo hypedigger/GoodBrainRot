@@ -263,9 +263,10 @@ void main() {
   metal *= 1.0 - flat_;
   if (metal > 0.01) {
     // un studio dans le metal : le sol rose, l'horizon sombre, le mur mauve, la lumiere d'en haut
-    vec3 env = mix(vec3(0.74, 0.46, 0.60), vec3(0.42, 0.36, 0.66), smoothstep(-0.30, 0.10, r.y));
+    vec3 env = mix(vec3(0.72, 0.52, 0.66), vec3(0.46, 0.42, 0.70), smoothstep(-0.55, 0.30, r.y));
     env = mix(env, vec3(1.0, 0.97, 1.0), 0.85 * smoothstep(0.25, 0.90, r.y));
-    env *= 1.0 - 0.62 * (1.0 - smoothstep(0.02, 0.24, abs(r.y - 0.04)));
+    // (le sol s'assombrit vers le bas, l'horizon est doux : pas de ligne en travers du visage)
+    env *= mix(0.42, 1.0, smoothstep(-0.95, -0.25, r.y)) * (1.0 - 0.34 * (1.0 - smoothstep(0.0, 0.42, abs(r.y + 0.02))));
     vec3 mc = alb * (env * 1.12 + 0.16) * mix(0.42, 1.0, ao) + (vec3(1.0, 0.98, 0.96) * (0.60 * s1 + 0.18 * s1b) + vec3(0.72, 0.76, 1.0) * 0.45 * s2) * cr + alb * fr * 0.35;
     col = mix(col, mc, metal);
   }
