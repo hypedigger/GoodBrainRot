@@ -400,7 +400,7 @@ internal fun ClockScreen(onBack: () -> Unit, onOpenReward: (String) -> Unit) {
                 if (s.open) { if (mine == t) won() else s.wrong(id, "$mine", phrases[mine.phrase]) }
             }
         } else Choices(s, times, { "${it.h}:${it.m}" }, id, md, aspect = 1.7f, maxTile = 260.dp, onTap = { if (it == t) won() else s.wrong(id, "${it.h}:${it.m}", phrases[it.phrase]) }) {
-            QuizText(written(it), maxSp = if (bigScreen()) 64f else 40f, modifier = Modifier.padding(horizontal = 8.dp))
+            QuizText(written(it), maxSp = (if (bigScreen()) 64f else 40f) * (if (m.level > 1) 0.68f else 1f), modifier = Modifier.padding(horizontal = 8.dp))
         }
     }
 }
