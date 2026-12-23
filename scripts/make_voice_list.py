@@ -271,6 +271,11 @@ def build():
         add(lang, "soft", "prompt", s["find_mama"], source="find_mama")
         for r in baby_res:
             add(lang, "soft", "prompt", fmt(s["find_mama_named"], s[r]), source=f"find_mama_named:{r}")
+        for r in sorted(k for k in s if k.startswith("little_say_")):       # « Petites mains » : consignes, tailles
+            add(lang, "soft", "prompt", s[r], source=r)
+        for r in ("little_size_small", "little_size_medium", "little_size_big", "little_name_unicorn"):
+            add(lang, "soft", "name", s[r], source=r)
+        add(lang, "soft", "name", s["baby_duck"][0].upper() + s["baby_duck"][1:], source="little:duckling")
         for d in range(11):                                    # 10 : quiz « Compte ! »
             add(lang, "soft", "digit", str(d), say=DIGITS[lang][d].capitalize() + ".", source="digit")
         for letter in letters[lang]:

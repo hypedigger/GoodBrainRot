@@ -1,5 +1,11 @@
 # Nouveautés — GoodBrainRot
 
+## 5.8 — 2026-12-23
+- **« Petites mains », pour les 3-4 ans.** Quatre activités sans lire et sans perdre : retrouver les paires de chaussettes et de moufles, ranger dans les paniers, du plus petit au plus grand, et des puzzles.
+- **18 puzzles photo** de 4, 6, 9 ou 12 pièces selon l'âge ; un bouton change le nombre.
+- Les consignes sont **dites à voix haute**, une main montre le geste, et un objet mal posé revient tout seul à sa place.
+- **Deux nouvelles pages d'album** : « Mes copains » et « Mes puzzles ».
+
 ## 5.7 — 2026-12-23
 - **Un vrai atelier de dessin.** Crayon gras, feutre, peinture et paillettes, chacun avec sa matière ; 30 couleurs, gomme, annuler, rétablir et pot de peinture.
 - **18 coloriages** : animaux, dinosaures, château, fleurs, fusée… La couleur ne déborde jamais. **49 tampons** à poser, agrandir et tourner avec deux doigts.

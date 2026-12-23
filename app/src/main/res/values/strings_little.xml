@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="hub_little">Little hands</string>
+    <string name="activity_little_pairs">Pairs</string>
+    <string name="activity_little_baskets">Baskets</string>
+    <string name="activity_little_sizes">Small and big</string>
+    <string name="activity_little_puzzle">Puzzles</string>
+    <string name="little_say_pairs">Find the pairs!</string>
+    <string name="little_say_colors">Each color in its basket!</string>
+    <string name="little_say_family">Put each one in the right basket!</string>
+    <string name="little_say_shapes">Each shape in its basket!</string>
+    <string name="little_say_cushions">Who sleeps where?</string>
+    <string name="little_say_tower">The biggest one first!</string>
+    <string name="little_say_puzzle">Put the picture back together!</string>
+    <string name="little_size_small">Small</string>
+    <string name="little_size_medium">Medium</string>
+    <string name="little_size_big">Big</string>
+    <string name="little_pieces_cd">%1$d pieces</string>
+    <string name="little_name_unicorn">Unicorn</string>
+    <string name="album_friends">My friends</string>
+    <string name="album_friends_how">Finish a game in Little hands</string>
+    <string name="album_puzzles">My puzzles</string>
+    <string name="album_puzzles_how">Finish the puzzle of each photo</string>
+    <string name="little_end_title">Well done!</string>
+</resources>

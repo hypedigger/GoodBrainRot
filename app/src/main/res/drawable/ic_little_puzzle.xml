@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="120dp" android:height="120dp"
+    android:viewportWidth="120" android:viewportHeight="120">
+    <!-- Puzzles : une piece -->
+    <path android:fillColor="#FFFFFF" android:strokeColor="#FFFFFF" android:strokeWidth="10" android:strokeLineCap="round" android:strokeLineJoin="round"
+        android:pathData="M26,40 H44 C50,40 50,36 47,32 C40,20 48,12 56,12 C64,12 72,20 65,32 C62,36 62,40 68,40 H86 V58 C86,64 90,64 94,61 C106,54 114,62 114,70 C114,78 106,86 94,79 C90,76 86,76 86,82 V104 H66 C60,104 60,100 63,96 C68,86 62,82 56,82 C50,82 44,86 49,96 C52,100 52,104 46,104 H26 Z" />
+    <path android:fillColor="#6FDB9C" android:strokeColor="#3A2F5B" android:strokeWidth="3.4" android:strokeLineCap="round" android:strokeLineJoin="round"
+        android:pathData="M26,40 H44 C50,40 50,36 47,32 C40,20 48,12 56,12 C64,12 72,20 65,32 C62,36 62,40 68,40 H86 V58 C86,64 90,64 94,61 C106,54 114,62 114,70 C114,78 106,86 94,79 C90,76 86,76 86,82 V104 H66 C60,104 60,100 63,96 C68,86 62,82 56,82 C50,82 44,86 49,96 C52,100 52,104 46,104 H26 Z" />
+    <path android:fillColor="#00000000" android:strokeColor="#B3FFFFFF" android:strokeWidth="5" android:strokeLineCap="round" android:strokeLineJoin="round"
+        android:pathData="M35,50 H46" />
+    <path android:fillColor="#00000000" android:strokeColor="#B3FFFFFF" android:strokeWidth="5" android:strokeLineCap="round" android:strokeLineJoin="round"
+        android:pathData="M35,61 V66" />
+    <path android:fillColor="#FFFDF6"
+        android:pathData="M58,69.6 C45.6,60.8 51.6,51.4 58,58.8 C64.4,51.4 70.4,60.8 58,69.6 Z" />
+</vector>
