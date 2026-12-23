@@ -1,5 +1,16 @@
 # Nouveautés — GoodBrainRot
 
+## 6.2 — 2026-12-23
+- **Nouveau : « Gribouillis », le dessin des tout-petits.** On pose le doigt, ça dessine ; on relève, on rappuie, la couleur change. Deux gros boutons seulement : revenir en arrière et revenir en avant (tenus appuyés, ils défilent). Il est dans « Petites mains » et dans « Créer », à côté de l'atelier de dessin.
+- **Nouveau jeu : « Roulacolle ».** Une boule qui roule et attrape tout ce qu'elle touche, du bouton jusqu'à la maison. Chaque objet est nommé, dans les cinq langues.
+- **Nouveau jeu : « Badaboum Pastèque ».** On tire, on lâche, et la tour de cubes s'écroule. 32 tours, et les cubes tombés se comptent à voix haute.
+- **Une deuxième île, « L'île aux surprises »**, au bout d'un pont, pour les nouveaux jeux. On y va par la flèche en bois, en glissant le doigt ou en touchant le pont.
+- **Les saisons** : les menus et les îles suivent la date du téléphone, avec la neige, les fleurs ou les feuilles d'automne, et de petites fêtes. Deux réglages dans l'espace parents.
+- **« Lire et écrire »** (dès 5 ans) : tracer les lettres et les chiffres, qui prennent vie ensuite, trouver le premier son, écrire ses premiers mots.
+- **« Les maths »** (dès 7 ans) : compter jusqu'à 100, comparer, ajouter et enlever, lire l'heure, payer à la marchande. La difficulté s'adapte toute seule.
+- **Les menus se plient comme du papier** quand on passe d'un écran à l'autre.
+- Vroum : l'aide de la première course ne cache plus la voiture.
+
 ## 6.1 — 2026-12-23
 - **Vroum : un affichage de course bien plus calme.** La progression est une jauge debout, contre le bord droit : le repère descend vers le damier, à la hauteur de la voiture. Les concurrents et le fantôme y sont de petits points, et les derniers mètres s'affichent à côté.
 - **En haut, il ne reste que la place et le score.** La série (×2 à ×5) est une médaille accrochée au score, dont l'anneau se vide avec le temps qu'il reste.
