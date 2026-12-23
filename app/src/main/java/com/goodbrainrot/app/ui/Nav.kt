@@ -2,9 +2,16 @@ package com.goodbrainrot.app.ui
 
 import android.os.SystemClock
 import androidx.activity.compose.BackHandler
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.ExitTransition
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.ui.Modifier
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
@@ -13,6 +20,8 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import com.goodbrainrot.app.QuizType
 import com.goodbrainrot.app.Settings
+import com.goodbrainrot.app.ui.fx.PaperFold
+import com.goodbrainrot.app.ui.fx.PaperFoldHost
 
 object Routes {
     const val SPLASH = "splash"
@@ -108,6 +117,8 @@ object OptionsTab {
 
 /** Délai mini entre deux navigations déclenchées par des taps (anti double-tap). */
 private const val NAV_DEBOUNCE_MS = 400L
+/** Fondu entre deux écrans quand rien ne se plie. */
+private const val FADE_MS = 160
 
 /** Menus calmes : la cadence d'image y baisse vite quand on ne touche à rien (voir [FramePacer]). */
 private val CALM_ROUTES = setOf(
@@ -128,11 +139,11 @@ fun AppNavHost() {
         return true
     }
     val openActivity: (String) -> Unit = { route ->
-        if (navAllowed()) navController.navigate(route) { launchSingleTop = true }
+        if (navAllowed()) { PaperFold.turn(false); navController.navigate(route) { launchSingleTop = true } }
     }
     val back: () -> Unit = {
         // Jamais de dépilement de l'écran racine (il laisserait un écran vide).
-        if (navController.previousBackStackEntry != null && navAllowed()) navController.popBackStack()
+        if (navController.previousBackStackEntry != null && navAllowed()) { PaperFold.turn(true); navController.popBackStack() }
     }
 
     // Récompense touchée à la fin d'un quiz ou d'une leçon : l'écran terminé laisse la place (le retour ramène au menu).
@@ -148,10 +159,15 @@ fun AppNavHost() {
     val babyMode by Settings.babyMode
     val currentEntry by navController.currentBackStackEntryAsState()
     val route = currentEntry?.destination?.route
-    androidx.compose.runtime.LaunchedEffect(route) { FramePacer.onScreen(menu = route in CALM_ROUTES) }
+    androidx.compose.runtime.LaunchedEffect(route) { FramePacer.onScreen(menu = route in CALM_ROUTES); PaperFold.open = route in CALM_ROUTES || route == Routes.HUB_GAMES }
     BackHandler(enabled = babyMode && currentEntry != null && navController.previousBackStackEntry == null) { }
 
-    NavHost(navController = navController, startDestination = Routes.SPLASH) {
+    // l'écran suivant est là tout de suite ; par-dessus, l'ancien se replie comme du papier (voir PaperFold), sinon un fondu très court
+    NavHost(
+        navController = navController, startDestination = Routes.SPLASH,
+        enterTransition = { if (PaperFold.now != null || PaperFold.calm) EnterTransition.None else fadeIn(tween(FADE_MS)) },
+        exitTransition = { if (PaperFold.now != null || PaperFold.calm) ExitTransition.None else fadeOut(tween(FADE_MS)) }
+    ) {
         composable(Routes.SPLASH) {
             SplashScreen(onDone = {
                 navController.navigate(if (com.goodbrainrot.app.Settings.healthNoticeDue()) Routes.WARNING else Routes.HOME) {
@@ -272,4 +288,5 @@ fun AppNavHost() {
             )
         }
     }
+    PaperFoldHost(Modifier.bleed().fillMaxSize())
 }
