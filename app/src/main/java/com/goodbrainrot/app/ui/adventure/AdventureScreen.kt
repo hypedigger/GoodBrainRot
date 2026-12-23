@@ -146,7 +146,7 @@ private fun BoxScope.Voyage(j: Journey, onOpen: (String) -> Unit, refresh: () ->
     val view = remember(scene) { ToyView(context, scene) }
     var tick by remember { mutableIntStateOf(0) }            // une image de plus : les pastilles suivent la 3D
     var time by remember { mutableFloatStateOf(0f) }
-    var walking by remember { mutableStateOf(false) }
+    var walking by remember { mutableStateOf(true) }
     var away by remember { mutableStateOf(false) }
     var flat by remember { mutableStateOf(false) }
     var won by remember { mutableIntStateOf(0) }             // pièces du cadeau qui vient de s'ouvrir
@@ -157,7 +157,7 @@ private fun BoxScope.Voyage(j: Journey, onOpen: (String) -> Unit, refresh: () ->
     LaunchedEffect(scene) {
         var planks = scene.planks; val t0 = withFrameNanos { it }
         while (true) withFrameNanos { now ->
-            time = (now - t0) / 1e9f; tick++; walking = scene.walking || scene.goal != j.here && scene.frames < 60; away = abs(scene.away) > 0.75f; flat = scene.failed
+            time = (now - t0) / 1e9f; tick++; flat = scene.failed; walking = !flat && (scene.walking || scene.isle < j.here); away = abs(scene.away) > 0.75f
             // chaque planche posée sonne une lame du xylophone, de plus en plus haut
             val p = scene.planks; if (p != planks) { planks = p; val f = 261.63 * 2.0.pow(SCALE[(p - 1).mod(SCALE.size)] / 12.0); if (!Instruments.xylophone.play(f, 0.6f)) SoundEngine.playXylo(f, 350, 0.6f) }
         }
@@ -189,7 +189,7 @@ private fun BoxScope.Voyage(j: Journey, onOpen: (String) -> Unit, refresh: () ->
         val pull = rememberDraggableState { d -> scene.drag += (if (w > h * 1.15f) -d else d) / isle }
         Box(Modifier.fillMaxSize().draggable(pull, if (w > h * 1.15f) Orientation.Horizontal else Orientation.Vertical, onDragStarted = { scene.held = true }, onDragStopped = { scene.held = false })) {
             if (!flat) key(view) { AndroidView(factory = { view.also { it.onResume() } }, modifier = Modifier.fillMaxSize()) }
-            for (i in j.spots.indices) key(i) { Medal(j, i, scene, { tick }, { time }, i == nudge, flat, w, h, onNudged = { nudge = -1 }) { touch(i) } }
+            for (i in j.spots.indices) key(i) { Medal(j, i, scene, { tick }, { time }, i == nudge, won > 0 && i == j.here, flat, w, h, onNudged = { nudge = -1 }) { touch(i) } }
         }
     }
 
@@ -209,7 +209,7 @@ private fun BoxScope.Voyage(j: Journey, onOpen: (String) -> Unit, refresh: () ->
 
     // ---- en bas : ce qui attend l'enfant, et le grand bouton
     val foot = Modifier.align(if (land) Alignment.BottomEnd else Alignment.BottomCenter).padding(12.dp).widthIn(max = if (land) 330.dp else 460.dp).fillMaxWidth()
-    if (won > 0) Box(foot) { val goal = remember(won) { Settings.coins.intValue.let { now -> Rewards.justWithinReach(shopGoals(), now - won, now) } }; RewardStrip(won, goal, emptyList(), startAt = 700L, modifier = Modifier.fillMaxWidth(), onGoal = { onOpen(it.route) }, onAlbum = { onOpen(Routes.ALBUM) }) }
+    if (won > 0) Box(foot, contentAlignment = Alignment.Center) { val goal = remember(won) { Settings.coins.intValue.let { now -> Rewards.justWithinReach(shopGoals(), now - won, now) } }; RewardStrip(won, goal, emptyList(), startAt = 700L, modifier = Modifier.fillMaxWidth(), onGoal = { onOpen(it.route) }, onAlbum = { onOpen(Routes.ALBUM) }) }
     else if (!walking) key(j.here, j.over) { Card(j, foot) { if (here.step < 0 && !j.over) gift(here.leg) else onOpen((if (j.over) j.steps[(System.nanoTime() / 1000 % j.steps.size).toInt()] else j.steps[here.step]).route) } }
 }
 private val SCALE = intArrayOf(0, 2, 4, 5, 7, 9, 11, 12, 14, 16, 17)
@@ -241,9 +241,9 @@ private fun Card(j: Journey, modifier: Modifier, onGo: () -> Unit) {
 
 /** La pastille d'une île : elle flotte au-dessus, à la taille que lui donne la distance. */
 @Composable
-private fun Medal(j: Journey, i: Int, scene: AdventureScene, tick: () -> Int, time: () -> Float, nudged: Boolean, flat: Boolean, w: Float, h: Float, onNudged: () -> Unit, onClick: () -> Unit) {
+private fun Medal(j: Journey, i: Int, scene: AdventureScene, tick: () -> Int, time: () -> Float, nudged: Boolean, opened: Boolean, flat: Boolean, w: Float, h: Float, onNudged: () -> Unit, onClick: () -> Unit) {
     val s = j.spots[i]; val gift = s.step < 0; val now = i == j.here && !j.over
-    val done = if (gift) s.leg in j.gifts else j.done[s.step]
+    val done = if (gift) s.leg in j.gifts || opened else j.done[s.step]
     if (gift && done || now && !gift) return                                                  // l'ami sorti de la boîte suffit ; et sur l'île de l'enfant, la carte du bas dit tout
     val face = if (gift) null else faceOf(j.steps[s.step]); val ink = INK.getValue(s.world)
     val shake = remember { Animatable(0f) }

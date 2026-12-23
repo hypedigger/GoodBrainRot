@@ -175,7 +175,9 @@ fun ConcertScreen(inst: LearnInstrument, song: LearnSong, onBack: () -> Unit, on
 
     val stage: @Composable (Modifier) -> Unit = { m ->
         Box(m.clipToBounds()) {
+            // debout : juste au-dessus des touches, là où l'enfant regarde, sans cacher un musicien
             if (glFailed) FlatStage(audio?.band?.pulse) else androidx.compose.runtime.key(glView) { AndroidView(factory = { glView.also { it.onResume() } }, modifier = Modifier.fillMaxSize()) }
+            if (act == Act.PLAY && at == 0 && !landscape) Turn(Modifier.align(Alignment.BottomCenter).padding(bottom = 14.dp), 26f)
         }
     }
     // les touches restent à l'écart des boutons du téléphone : un doigt trop bas ne doit pas quitter le concert
@@ -214,7 +216,7 @@ fun ConcertScreen(inst: LearnInstrument, song: LearnSong, onBack: () -> Unit, on
                 Progress(score, done)
             }
         }
-        if (act == Act.PLAY && at == 0) Turn(Modifier.align(if (landscape) Alignment.TopEnd else Alignment.TopCenter).padding(top = if (landscape) 8.dp else 66.dp, end = if (landscape) 16.dp else 0.dp))
+        if (act == Act.PLAY && at == 0 && landscape) Turn(Modifier.align(Alignment.TopEnd).padding(top = 8.dp, end = 16.dp), 21f)
         if (act == Act.LOADING) Box(Modifier.fillMaxSize().padding(bottom = 60.dp), contentAlignment = Alignment.Center) { Waiting() }
     }
 }
@@ -236,11 +238,11 @@ private fun Progress(score: ConcertScore, at: Int) {
 
 /** « À toi ! » : le concert attend la première note. */
 @Composable
-private fun Turn(modifier: Modifier) {
+private fun Turn(modifier: Modifier, sp: Float) {
     val pop = remember { Animatable(0f) }
     LaunchedEffect(Unit) { pop.animateTo(1f, spring(dampingRatio = 0.42f, stiffness = 320f)) }
     Box(modifier.graphicsLayer { scaleX = pop.value; scaleY = pop.value; alpha = pop.value.coerceIn(0f, 1f) }.quizPaper(12, 20.dp).padding(horizontal = 22.dp, vertical = 8.dp)) {
-        QuizText(stringResource(R.string.learn_phase_turn), maxSp = 26f, color = Color(0xFFD23E78))
+        QuizText(stringResource(R.string.learn_phase_turn), maxSp = sp, color = Color(0xFFD23E78))
     }
 }
 
