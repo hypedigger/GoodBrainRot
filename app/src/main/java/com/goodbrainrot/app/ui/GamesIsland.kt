@@ -1097,7 +1097,7 @@ private fun GamesIsland3D(onOpenActivity: (String) -> Unit, onBack: () -> Unit, 
                     minX = pillMinX, maxX = pillMaxX,
                     scale = if (landscape) pillScale * 0.85f else pillScale,
                     bob = bob, onClick = { tapPlace(i) }, delayMs = if (i < HOME) 0L else -70L * HOME,
-                    lift = { anchors(); liftS[i] }, sizeOut = pillSize
+                    lift = { anchors(); liftS[i] }, sizeOut = pillSize, minY = if (landscape) 0f else topI + 72f * px
                 )
             }
 
@@ -1290,7 +1290,7 @@ private fun IslandPill(
     tip: () -> Offset, minX: Float, maxX: Float, scale: Float,
     bob: State<Float>, onClick: () -> Unit,
     side: Int = 0, edgeX: Float = 0f, labelCy: () -> Float = { 0f }, delayMs: Long = 260L,
-    lift: () -> Float = { 0f }, sizeOut: FloatArray? = null, aim: () -> Offset = tip
+    lift: () -> Float = { 0f }, minY: Float = 0f, sizeOut: FloatArray? = null, aim: () -> Offset = tip
 ) {
     val callout = side != 0
     val appear = remember { Animatable(0f) }
@@ -1402,7 +1402,7 @@ private fun IslandPill(
             val maxW = (minOf(170f * density * scale, maxX - minX)).roundToInt().coerceAtLeast(1)
             val p = measurables[0].measure(Constraints(maxWidth = maxW))
             val x = (tipX - p.width / 2f).coerceIn(minX, (maxX - p.width).coerceAtLeast(minX))
-            val y = tipY - ptrH - p.height - lift()
+            val y = (tipY - ptrH - p.height - lift()).coerceAtLeast(minY)      // (jamais derrière l'enseigne)
             if (sizeOut != null) { sizeOut[index * 2] = p.width.toFloat(); sizeOut[index * 2 + 1] = p.height.toFloat() }
             layout(constraints.maxWidth, constraints.maxHeight) { p.place(x.roundToInt(), y.roundToInt()) }
         }
