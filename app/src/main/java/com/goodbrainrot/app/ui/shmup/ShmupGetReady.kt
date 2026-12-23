@@ -1,4 +1,4 @@
-package com.goodbrainrot.app.ui
+package com.goodbrainrot.app.ui.shmup
 
 import android.graphics.Bitmap
 import android.graphics.BlurMaskFilter
