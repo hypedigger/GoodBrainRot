@@ -305,9 +305,11 @@ private const val AFTER_CHOICE = 1.6f
 
 /** Le livre est refermé : les pièces, relire, ou un autre livre. */
 @Composable private fun TheEnd(earned: Int, modifier: Modifier, wide: Boolean, onAgain: () -> Unit, onShelf: () -> Unit, onAlbum: () -> Unit, onGoal: (String) -> Unit) {
+    val party = androidx.compose.runtime.remember(earned) { com.goodbrainrot.app.ui.RewardParty(earned, null, emptyList(), com.goodbrainrot.app.ui.fx.Party.MEDIUM) }
+    if (earned > 0) com.goodbrainrot.app.ui.RunRewardParty(party, 700L)
     Column(modifier.widthIn(max = 560.dp).fillMaxWidth().padding(12.dp).quizPaper(37, 26.dp).padding(horizontal = 16.dp, vertical = if (wide) 8.dp else 14.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(if (wide) 8.dp else 12.dp)) {
         QuizText(stringResource(R.string.story_end), maxSp = if (wide) 24f else 32f)
-        if (earned > 0) RewardStrip(earned, null, emptyList(), 500L, Modifier.widthIn(max = 340.dp).fillMaxWidth(), height = if (wide) 48.dp else 62.dp, onGoal = { onGoal(it.route) }, onAlbum = onAlbum)
+        if (earned > 0) RewardStrip(party, Modifier.widthIn(max = 340.dp).fillMaxWidth(), height = if (wide) 48.dp else 62.dp, onGoal = { onGoal(it.route) }, onAlbum = onAlbum)
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) { Choice(stringResource(R.string.story_again), Color(0xFFFFE3A3), Modifier.weight(1f), onAgain); Choice(stringResource(R.string.story_other), Color(0xFFBFE6C4), Modifier.weight(1f), onShelf) }
     }
 }
