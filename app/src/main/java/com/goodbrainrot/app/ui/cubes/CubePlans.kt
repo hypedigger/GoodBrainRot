@@ -20,7 +20,7 @@ internal class CubePlan(val id: String, val level: Int, val kind: PlanKind, val 
     val all: Map<Int, Cube> get() = given + cells
 
     /** Trois réponses pour compter, dont la bonne ; toujours les mêmes pour un plan donné. */
-    val answers: List<Int> by lazy { val n = size; val off = if (id.last() % 2 == 0) listOf(-1, 0, 1) else listOf(0, 1, 2); off.map { it + n } }
+    val answers: List<Int> by lazy { val n = size; val off = if (id.last().code % 2 == 0) listOf(-1, 0, 1) else listOf(0, 1, 2); off.map { it + n } }
 
     fun world(): CubeWorld { val w = CubeWorld(Land.PLAN).start(); for ((i, k) in if (kind == PlanKind.COUNT) all else given) w.c[i] = k.code.toByte(); w.touch(); return w }
     /** Ce qui manque ou n'est pas de la bonne couleur. */

@@ -203,7 +203,7 @@ internal class CubeWaterMesh {
         }
         // au bord du monde : la cascade se perd dans la brume
         for (col in q.void) { val x = col % n; val z = col / n; val st = born[CubeWorld.ix(x, 0, z)]
-            for (d in 1..DEEP) for (f in intArrayOf(0, 1, 4, 5)) { val a = x + CubeWorld.DX[f]; val b = z + CubeWorld.DZ[f]; if (a in 0 until n && b in 0 until n && (b * n + a) in q.void) continue
+            for (d in 1..DEEP) for (f in intArrayOf(0, 1, 4, 5)) { if (nv > 64000) continue; val a = x + CubeWorld.DX[f]; val b = z + CubeWorld.DZ[f]; if (a in 0 until n && b in 0 until n && (b * n + a) in q.void) continue
                 val u = CubeFaces.U[f]; fun on(s: Int): Boolean { val p = x + u[0] * s; val r = z + u[2] * s; return p in 0 until n && r in 0 until n && (r * n + p) in q.void }
                 side((CubeWorld.OX + x).toFloat(), (CubeWorld.OY - d).toFloat(), (CubeWorld.OX + z).toFloat(), f, 0f, 1f, on(-1), on(1), st + d, 0f) } }
         if (data.capacity() < nv * F) data = ByteBuffer.allocateDirect(nv * F * 6).order(ByteOrder.nativeOrder()).asFloatBuffer(); if (index.capacity() < ni) index = ByteBuffer.allocateDirect(ni * 3).order(ByteOrder.nativeOrder()).asShortBuffer()
