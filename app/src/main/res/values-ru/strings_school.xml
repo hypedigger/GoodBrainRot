@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- « Les lettres » : tracer, premier son, premiers mots (ui/school). Affichés, jamais dits. -->
-    <string name="hub_letters">Буквы</string>
+    <string name="hub_letters">Читаю и пишу</string>
     <string name="activity_trace">Обведи!</string>
     <string name="activity_first_sound">Первый звук</string>
     <string name="activity_words">Первые слова</string>
