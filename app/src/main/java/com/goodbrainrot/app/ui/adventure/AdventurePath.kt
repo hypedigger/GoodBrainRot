@@ -20,13 +20,15 @@ import com.goodbrainrot.app.ui.little.LittleKind
 
 /**
  * Une étape : une activité ([route]) et ce qu'il y faut en tout : [need] mots d'un quiz ([type]), un morceau de musique
- * ([song]), ou [need] fois une chose faite de ses mains ([made] : un jeu des « Petites mains », ou [DRAWINGS]).
+ * ([song]), ou [need] fois une chose faite de ses mains ([made] : un jeu des « Petites mains », [DRAWINGS] ou [SCRIBBLES]).
  */
 internal class Step(val route: String, val type: QuizType?, val need: Int, val song: String? = null, val made: String? = null) {
     val id: String get() = song ?: "${made ?: type!!.name}:$need"
 }
 /** Clé des dessins gardés, parmi les choses faites de ses mains. */
 internal const val DRAWINGS = "drawings"
+/** Clé des gribouillis des tout-petits : une feuille où l'on a tracé quelques gestes. */
+internal const val SCRIBBLES = "scribbles"
 
 /** Une île du voyage ; au bout, une surprise. L'ordre des valeurs est enregistré : ne jamais les renommer. */
 internal enum class World { MEADOW, BEACH, FOREST, VOLCANO, CASTLE }
@@ -62,16 +64,17 @@ internal object AdventurePath {
     private fun m(i: LearnInstrument, id: String) = Step(Routes.learnLesson(i.key, id), null, 0, "${i.key}:$id")
     private fun l(k: LittleKind, n: Int = 1) = Step(k.route, null, n, made = k.key)
     private val draw = Step(Routes.DRAWING, null, 1, made = DRAWINGS)
+    private val scribble = Step(Routes.SCRIBBLE, null, 1, made = SCRIBBLES)
     private val X = LearnInstrument.XYLOPHONE
     private val P = LearnInstrument.PIANO
 
     /** 3-4 ans : ce qu'on voit, ce qu'on entend, ce qu'on attrape ; puis formes, compter jusqu'à cinq, premières lettres. */
     private val LITTLE = listOf(
-        Leg(World.MEADOW, listOf(q(QuizType.IMG_ANIMAL, 3), l(LittleKind.PAIRS), q(QuizType.COLOR, 3), q(QuizType.SOUND, 3), draw)),
+        Leg(World.MEADOW, listOf(q(QuizType.IMG_ANIMAL, 3), scribble, l(LittleKind.PAIRS), q(QuizType.COLOR, 3), q(QuizType.SOUND, 3))),
         Leg(World.BEACH, listOf(q(QuizType.IMG_VEHICLE, 3), l(LittleKind.BASKETS), q(QuizType.COUNT, 3), q(QuizType.IMG_ANIMAL, 6), m(X, "au_clair"))),
         Leg(World.FOREST, listOf(q(QuizType.MAMA, 3), l(LittleKind.SIZES), q(QuizType.SHAPE, 3), q(QuizType.NUMBER, 3), q(QuizType.IMG_FLOWER, 3))),
         Leg(World.VOLCANO, listOf(q(QuizType.IMG_DINO, 3), l(LittleKind.PUZZLE, 3), q(QuizType.COUNT, 5), q(QuizType.LETTER, 3), q(QuizType.INSTRUMENT, 3))),
-        Leg(World.CASTLE, listOf(q(QuizType.JOB, 3), q(QuizType.COLOR, 6), q(QuizType.NUMBER, 6), q(QuizType.LETTER, 6)))
+        Leg(World.CASTLE, listOf(q(QuizType.JOB, 3), q(QuizType.COLOR, 6), draw, q(QuizType.NUMBER, 6), q(QuizType.LETTER, 6)))
     )
     /** 5-6 ans (et âge non précisé) : lettres et nombres dès le début, en alternance avec les images et la musique. */
     private val MIDDLE = listOf(

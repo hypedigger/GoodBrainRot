@@ -33,8 +33,8 @@ internal class ToyView(ctx: Context, val scene: ToyScene) : PacedGlView(ctx) {
         setRenderer(scene)
         renderMode = RENDERMODE_CONTINUOUSLY
     }
-    override fun onAttachedToWindow() { scene.open(); super.onAttachedToWindow() }
-    override fun onDetachedFromWindow() { scene.close(); super.onDetachedFromWindow() }
+    override fun onAttachedToWindow() { scene.enter(); super.onAttachedToWindow() }
+    override fun onDetachedFromWindow() { scene.leave(); super.onDetachedFromWindow() }
     override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
         super.onSizeChanged(w, h, oldw, oldh)
         if (w <= 0 || h <= 0) return
@@ -95,8 +95,8 @@ internal abstract class ToyScene(private val tag: String) : GLSurfaceView.Render
     @Volatile var ready = false; private set
     @Volatile private var closed = false
     /** Écran quitté : le chargement en cours s'arrête à la prochaine étape. */
-    fun close() { closed = true }
-    fun open() { closed = false }
+    fun leave() { closed = true }
+    fun enter() { closed = false }
     /** Images dessinées depuis que la scène est prête (l'écran lève le voile après quelques-unes). */
     @Volatile var frames = 0; private set
     /** Génération du contexte dont les programmes sont prêts. */

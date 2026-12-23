@@ -24,6 +24,7 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
@@ -215,7 +216,7 @@ private fun rememberOpenPlaces(): BooleanArray {
     return remember(v) { Profiles.current().let { p -> BooleanArray(PLACES.size) { i -> p.shows(PLACES[i].route) } } }
 }
 
-private val PLACES = listOf(
+private val HOME_PLACES = listOf(
     IslandPlace(Routes.SHMUP, R.string.place_airport, R.string.activity_shmup, R.drawable.ic_shmup, Color(0xFFFFD5DB), 212f, 250f, 215f, 318f, 100f, -1, 200f, 325f),
     IslandPlace(Routes.VROUM, R.string.place_circuit, R.string.activity_vroum, R.drawable.ic_vroum, Color(0xFFFFE6A6), 612f, 228f, 610f, 385f, 130f, 1, 745f, 400f),
     // (au centre de l'île : son étiquette y reste, un trait vers une colonne traverserait la piste ou le circuit)
@@ -226,6 +227,23 @@ private val PLACES = listOf(
     IslandPlace(Routes.TROPHIES, R.string.place_lighthouse, R.string.trophies_title, R.drawable.ic_trophy, Color(0xFFFFEBB0), 695f, 892f, 695f, 1040f, 80f, 1, 700f, 1020f),
     IslandPlace(Routes.JELLY, R.string.place_jelly, R.string.activity_jelly, R.drawable.ic_jelly, Color(0xFFFFE0B8), 105f, 1090f, 100f, 1160f, 110f, -1, 100f, 1140f)
 )
+/** Lieux de l'île principale ; les suivants de [PLACES] sont sur l'île d'à côté. */
+private val HOME = HOME_PLACES.size
+/** Nom du lieu (pas du jeu) de chaque emplacement de l'île d'à côté, dans l'ordre de EastWorld.Slot. */
+private val EAST_NAMES = intArrayOf(R.string.place_snow, R.string.place_star_tower, R.string.place_arena, R.string.place_toy_town, R.string.place_meadow, R.string.place_floating)
+/**
+ * L'île d'à côté : un jeu y a sa place dès qu'il est dans le menu des jeux ([hubChildren]) et que sa route est celle d'un
+ * emplacement de [com.goodbrainrot.app.ui.island.EastWorld.Slot]. Rien d'autre à écrire ; un jeu absent ne laisse ni étiquette ni trou.
+ */
+private val EAST_PLACES = hubChildren(Routes.HUB_GAMES).mapNotNull { e ->
+    val s = com.goodbrainrot.app.ui.island.EastWorld.slotOf(e.route) ?: return@mapNotNull null
+    IslandPlace(e.route, EAST_NAMES[s.ordinal], e.labelRes, e.iconRes ?: R.drawable.ic_star, Color(0xFFFFE6A6), 0f, 0f, 0f, 0f, 0f, if (s.x < 0f) -1 else 1, 0f, 0f)
+}
+private val PLACES = HOME_PLACES + EAST_PLACES
+/** Emplacement (île d'à côté) du lieu [i], ou -1. */
+private val SLOTS = IntArray(PLACES.size) { i -> if (i < HOME) -1 else com.goodbrainrot.app.ui.island.EastWorld.slotOf(PLACES[i].route)!!.ordinal }
+/** Où se trouve le lieu [i] dans la scène 3D. */
+private fun spot(i: Int) = if (i < HOME) com.goodbrainrot.app.ui.island.IslandWorld.PLACES[i] else com.goodbrainrot.app.ui.island.EastWorld.PLACES[SLOTS[i]]
 
 /**
  * Géométrie de l'écran (pixels) : où l'île est posée, à quelle échelle, où vont la carte et l'en-tête.
@@ -272,6 +290,9 @@ private fun GamesIsland2D(onOpenActivity: (String) -> Unit, onBack: () -> Unit) 
     // Lieu touché : son étiquette passe en rouge le temps de lancer le jeu (aucun lieu choisi à l'ouverture).
     var selected by remember { mutableStateOf(-1) }
     val shown = rememberOpenPlaces()
+    val east = PLACES.indices.filter { it >= HOME && shown[it] }
+    var away by remember { mutableStateOf(east.any { PLACES[it].route == GamesIslandMemory.lastRoute }) }
+    if (east.isEmpty()) away = false
     val open: (Int) -> Unit = { i ->
         GamesIslandMemory.lastRoute = PLACES[i].route
         onOpenActivity(PLACES[i].route)
@@ -351,13 +372,13 @@ private fun GamesIsland2D(onOpenActivity: (String) -> Unit, onBack: () -> Unit) 
                 if (s > sOn * 1.08f) {
                     val left = (areaL + areaR) / 2f - SRC_W / 2f * s
                     val top = areaT + (areaB - areaT - (CALLOUT_BOTTOM - CALLOUT_TOP) * s) / 2f - CALLOUT_TOP * s
-                    val ys = FloatArray(PLACES.size) { top + PLACES[it].dotY * s }
+                    val ys = FloatArray(HOME) { top + PLACES[it].dotY * s }
                     val half = 17f * px * scale
                     val gap = 2f * half + 10f * px
                     // à gauche, sous l'en-tête (bouton retour et titre) ; à droite, dès le haut de la zone sûre
                     val headBottom = areaT + 58f * px
-                    stackColumn(ys, PLACES.indices.filter { shown[it] && PLACES[it].side < 0 }, gap, headBottom + half, areaB - half - 4f * px)
-                    stackColumn(ys, PLACES.indices.filter { shown[it] && PLACES[it].side > 0 }, gap, areaT + half + 6f * px, areaB - half - 4f * px)
+                    stackColumn(ys, HOME_PLACES.indices.filter { shown[it] && PLACES[it].side < 0 }, gap, headBottom + half, areaB - half - 4f * px)
+                    stackColumn(ys, HOME_PLACES.indices.filter { shown[it] && PLACES[it].side > 0 }, gap, areaT + half + 6f * px, areaB - half - 4f * px)
                     geo = IslandGeometry(
                         s, left, top, areaL + 6f * px, areaR - 6f * px, scale,
                         ys, left + CALLOUT_LEFT * s, left + CALLOUT_RIGHT * s
@@ -390,7 +411,7 @@ private fun GamesIsland2D(onOpenActivity: (String) -> Unit, onBack: () -> Unit) 
                         layout(c.maxWidth, c.maxHeight) { p.place(geo.imgLeft.roundToInt(), geo.imgTop.roundToInt()) }
                     }
                     .graphicsLayer {
-                        alpha = intro.value
+                        alpha = if (away) 0f else intro.value
                         val z = 1.05f - 0.05f * intro.value
                         scaleX = z; scaleY = z
                         // bords fondus dans la mer (pas de raccord si l'écran est plus haut / plus large que l'image)
@@ -417,8 +438,8 @@ private fun GamesIsland2D(onOpenActivity: (String) -> Unit, onBack: () -> Unit) 
             )
 
             // la nuit, chaque lieu brille d'une lumière chaude
-            if (day.lamp > 0.02f) Canvas(Modifier.fillMaxSize()) {
-                PLACES.forEachIndexed { i, pl ->
+            if (day.lamp > 0.02f && !away) Canvas(Modifier.fillMaxSize()) {
+                HOME_PLACES.forEachIndexed { i, pl ->
                     if (!shown[i]) return@forEachIndexed
                     val c = Offset(geo.x(pl.ringX), geo.y(pl.ringY)); val r = pl.ringR * geo.s * 1.15f
                     drawCircle(Brush.radialGradient(listOf(Color(1f, 0.72f, 0.34f, 0.5f * day.lamp * intro.value), Color(0x00FFB457)), c, r), r, c, blendMode = BlendMode.Plus)
@@ -435,13 +456,15 @@ private fun GamesIsland2D(onOpenActivity: (String) -> Unit, onBack: () -> Unit) 
             // ---- Toucher un repère sur l'île (pas seulement son étiquette) ----
             val geoState = rememberUpdatedState(geo)
             val tapState = rememberUpdatedState(tapPlace)
+            val awayNow by rememberUpdatedState(away)
             Box(
                 Modifier.fillMaxSize().pointerInput(Unit) {
                     detectTapGestures { pos ->
+                        if (awayNow) return@detectTapGestures
                         val g = geoState.value
                         var best = -1
                         var bestD = 1.15f
-                        PLACES.forEachIndexed { i, pl ->
+                        HOME_PLACES.forEachIndexed { i, pl ->
                             if (!shown[i]) return@forEachIndexed
                             val dx = (pos.x - g.x(pl.ringX)) / (pl.ringR * g.s)
                             val dy = (pos.y - g.y(pl.ringY)) / (pl.ringR * g.s * 0.8f)
@@ -454,7 +477,7 @@ private fun GamesIsland2D(onOpenActivity: (String) -> Unit, onBack: () -> Unit) 
             )
 
             // ---- Étiquettes ----
-            PLACES.forEachIndexed { i, pl ->
+            if (!away) HOME_PLACES.forEachIndexed { i, pl ->
                 if (!shown[i]) return@forEachIndexed
                 val ly = geo.labelY
                 if (ly != null && pl.side != 0) IslandPill(
@@ -473,6 +496,17 @@ private fun GamesIsland2D(onOpenActivity: (String) -> Unit, onBack: () -> Unit) 
                 )
             }
 
+            // ---- l'autre île : ses jeux sur de grandes pastilles ; une flèche en bois mène de l'une à l'autre ----
+            if (away) EastCards(east, selected, Modifier.fillMaxSize().padding(
+                start = with(density) { leftI.toDp() } + 16.dp, end = with(density) { rightI.toDp() } + 16.dp,
+                top = with(density) { topI.toDp() } + 72.dp, bottom = with(density) { botI.toDp() } + 66.dp), tapPlace)
+            if (east.isNotEmpty()) WoodArrow(
+                toRight = !away, icons = (if (away) HOME_PLACES.indices.filter { shown[it] } else east).take(3).map { PLACES[it].iconRes },
+                label = stringResource(if (away) R.string.island_title else R.string.island_title_2), bob = bob,
+                modifier = Modifier.align(if (away) Alignment.BottomStart else Alignment.BottomEnd)
+                    .padding(start = with(density) { leftI.toDp() } + 8.dp, end = with(density) { rightI.toDp() } + 8.dp, bottom = with(density) { botI.toDp() } + 10.dp)
+            ) { away = !away }
+
             // ---- En-tête : bouton retour, titre ----
             val dp = { v: Float -> with(density) { v.toDp() } }
             Row(
@@ -480,7 +514,7 @@ private fun GamesIsland2D(onOpenActivity: (String) -> Unit, onBack: () -> Unit) 
                 modifier = Modifier.padding(start = dp(leftI) + 6.dp, top = dp(topI) + 4.dp)
             ) {
                 BackButton(onBack = onBack)
-                IslandTitle()
+                androidx.compose.runtime.key(away) { IslandTitle(title = if (away) R.string.island_title_2 else R.string.island_title) }
             }
 
         }
@@ -493,6 +527,31 @@ private fun GamesIsland2D(onOpenActivity: (String) -> Unit, onBack: () -> Unit) 
 // étincelle, puis le jeu s'ouvre. Une montgolfière posée en bas de l'écran sert de manette : la tirer fait tourner l'île
 // autour de son centre (gauche / droite) et monter ou descendre le regard (haut / bas). Le décor réagit au doigt.
 // ---------------------------------------------------------------------------------------------------------------
+
+/** Voyage d'une île à l'autre : 0 = l'île aux jeux, 1 = l'île d'à côté. Suit le doigt, puis glisse jusqu'à la rive. */
+private class IslandTrip(start: Float) {
+    var pos = start; private set
+    var goal = start; private set
+    private var from = start; private var at = 0L; private var span = 1f
+    private var drag = false; private var dragFrom = start; private var dragTo = start
+    fun go(to: Float, now: Long) { goal = to; from = pos; at = now; span = 420f + 980f * kotlin.math.abs(to - pos); drag = false }
+    fun grab() { drag = true; dragFrom = pos; dragTo = pos }
+    fun pull(d: Float) { dragTo = (dragFrom + d).coerceIn(-0.03f, 1.03f) }
+    /** Doigt levé : on continue vers l'autre rive si on l'a assez tirée, sinon on revient. Vrai si l'on change d'île. */
+    fun release(now: Long): Boolean {
+        val home = if (dragFrom < 0.5f) 0f else 1f
+        val to = if (kotlin.math.abs(dragTo - home) > 0.1f) 1f - home else home
+        go(to, now); return to != home
+    }
+    fun step(now: Long) {
+        if (drag) { pos += (dragTo - pos) * 0.35f; return }
+        if (at == 0L) return
+        val u = ((now - at) / span).coerceIn(0f, 1f)
+        pos = from + (goal - from) * u * u * u * (u * (u * 6f - 15f) + 10f)
+        if (u >= 1f) { pos = goal; at = 0L }
+    }
+    val still get() = !drag && at == 0L
+}
 
 /** [stackColumn] sans allocation (appelée à chaque image) : [order] sert de tableau de travail ; [n] premiers de [idx]. */
 private fun stackColumnInPlace(ys: FloatArray, idx: IntArray, n: Int, order: IntArray, gap: Float, minY: Float, maxY: Float) {
@@ -640,11 +699,20 @@ private fun GamesIsland3D(onOpenActivity: (String) -> Unit, onBack: () -> Unit, 
 
     var selected by remember { mutableStateOf(-1) }
     val shown = rememberOpenPlaces()
+    // l'île d'à côté n'existe que si l'un de ses jeux convient au profil ; on y revient en sortant d'un de ses jeux
+    val eastMask = remember(shown) { var m = 0; for (i in HOME until PLACES.size) if (shown[i]) m = m or (1 shl SLOTS[i]); m }
+    val trip = remember { IslandTrip(if (PLACES.indices.any { it >= HOME && shown[it] && PLACES[it].route == GamesIslandMemory.lastRoute }) 1f else 0f).also { sync.trip = it.pos } }
+    sync.eastMask = eastMask
+    LaunchedEffect(eastMask) { if (eastMask == 0 && trip.goal != 0f) trip.go(0f, android.os.SystemClock.uptimeMillis()) }
+    /** L'île dont on voit les étiquettes : 0, 1, ou -1 pendant le voyage. */
+    var here by remember { mutableStateOf(if (trip.pos > 0.5f) 1 else 0) }
+    var eastReady by remember { mutableStateOf(false) }
+    fun seen(i: Int) = shown[i] && (i >= HOME) == (trip.pos > 0.5f)
     val scope = androidx.compose.runtime.rememberCoroutineScope()
     val tapPlace: (Int) -> Unit = { i ->
         if (selected < 0) {
             selected = i
-            sync.tapAt = android.os.SystemClock.uptimeMillis(); sync.tapPlace = i
+            if (i < HOME) { sync.tapAt = android.os.SystemClock.uptimeMillis(); sync.tapPlace = i } else { sync.eastTap = SLOTS[i]; sync.eastTapAt = android.os.SystemClock.uptimeMillis() }
             if (PLACES[i].route == Routes.JELLY) for (k in com.goodbrainrot.app.ui.island.IslandFun.MOUNDS.indices)
                 sync.decorAt[com.goodbrainrot.app.ui.island.IslandFun.FIRST_MOUND + k] = sync.tapAt
             // le lieu rebondit et étincelle, puis le jeu s'ouvre
@@ -658,6 +726,10 @@ private fun GamesIsland3D(onOpenActivity: (String) -> Unit, onBack: () -> Unit, 
         }
     }
     val tapState = rememberUpdatedState(tapPlace)
+    val sail: (Float) -> Unit = { to ->
+        if (selected < 0) { trip.go(to, android.os.SystemClock.uptimeMillis()); com.goodbrainrot.app.Haptics.tap(context); com.goodbrainrot.app.audio.Sfx.play("gz_swish", 0.35f, 0.8f) }
+    }
+    val sailNow by rememberUpdatedState(sail)
     val orbit = remember { IslandOrbit() }
     com.goodbrainrot.app.ui.fx.UseTilt()
 
@@ -692,7 +764,17 @@ private fun GamesIsland3D(onOpenActivity: (String) -> Unit, onBack: () -> Unit, 
             .fillMaxSize()
             .background(remember(hourTick) { day.color(com.goodbrainrot.app.ui.island.IslandDay.SEA) })
     ) {
-        BoxWithConstraints(Modifier.fillMaxSize()) {
+        BoxWithConstraints(Modifier.fillMaxSize().pointerInput(eastMask, eastReady) {
+            // glisser de côté, même en partant d'une étiquette ou de la flèche : on passe d'une île à l'autre
+            // (la montgolfière garde son geste à elle)
+            if (eastMask == 0 || !eastReady) return@pointerInput
+            var sum = 0f; var held = false
+            detectHorizontalDragGestures(
+                onDragStart = { sum = 0f; held = selected < 0 && sync.intro(android.os.SystemClock.uptimeMillis()) >= 1f; if (held) trip.grab() },
+                onDragEnd = { if (held && trip.release(android.os.SystemClock.uptimeMillis())) com.goodbrainrot.app.audio.Sfx.play("gz_swish", 0.35f, 0.8f) },
+                onDragCancel = { if (held) trip.release(android.os.SystemClock.uptimeMillis()) }
+            ) { c, dx -> c.consume(); sum += dx; if (held) trip.pull(-sum / size.width * 0.75f) }
+        }) {
             val w = constraints.maxWidth.toFloat()
             val h = constraints.maxHeight.toFloat()
             val topI = safe.getTop(density).toFloat()
@@ -718,7 +800,9 @@ private fun GamesIsland3D(onOpenActivity: (String) -> Unit, onBack: () -> Unit, 
                 reg[0] = areaL + colW; reg[1] = areaT + 4f * px; reg[2] = areaR - colW; reg[3] = areaB - 4f * px
                 // colonnes au plus près de l'île (cadrée sur la hauteur, plus étroite que la zone) : traits courts
                 val isl = 0.43f * (reg[3] - reg[1]); val cx = (reg[0] + reg[2]) * 0.5f
-                leftEdge = maxOf(reg[0], cx - isl - 14f * px); rightEdge = minOf(reg[2], cx + isl + 14f * px)
+                // (l'île d'à côté est cadrée un peu plus à droite, pour que l'enseigne ne cache pas le mont de neige : voir FIT_LANDSCAPE)
+                val slide = if (here == 1) com.goodbrainrot.app.ui.island.EastWorld.SLIDE * 0.0955f * (reg[3] - reg[1]) else 0f
+                leftEdge = maxOf(reg[0], cx - isl - 14f * px) + slide; rightEdge = minOf(reg[2], cx + isl + 14f * px) + slide
                 pillMinX = areaL + 6f * px; pillMaxX = areaR - 6f * px
             }
             // montgolfière : en bas au milieu (portrait), en bas à droite dans la mer libre (paysage), au-dessus de la barre de gestes
@@ -742,9 +826,12 @@ private fun GamesIsland3D(onOpenActivity: (String) -> Unit, onBack: () -> Unit, 
             val proj = remember { FloatArray(PLACES.size * 4) }
             val aims = remember { FloatArray(PLACES.size * 4) }
             val depth = remember { FloatArray(PLACES.size) }
-            val labelYs = remember { FloatArray(PLACES.size) }
-            val order = remember { IntArray(PLACES.size) }
-            val colL = remember { IntArray(PLACES.size) }; val colR = remember { IntArray(PLACES.size) }
+            // (la dernière case est pour la flèche en bois, rangée avec les étiquettes en paysage)
+            val arrow = PLACES.size
+            val labelYs = remember { FloatArray(PLACES.size + 1) }
+            val order = remember { IntArray(PLACES.size + 1) }
+            val colL = remember { IntArray(PLACES.size + 1) }; val colR = remember { IntArray(PLACES.size + 1) }
+            val shore = remember { FloatArray(2) }
             // étiquettes posées sur l'île : taille mesurée, soulèvement voulu et affiché (pour ne jamais se recouvrir)
             val pillSize = remember { FloatArray(PLACES.size * 2) }
             val liftT = remember { FloatArray(PLACES.size) }; val liftS = remember { FloatArray(PLACES.size) }
@@ -762,9 +849,9 @@ private fun GamesIsland3D(onOpenActivity: (String) -> Unit, onBack: () -> Unit, 
                 val now = tick.value
                 if (last[0] != now) {
                     last[0] = now
-                    cam.update(w, h, reg, landscape, (now - sync.t0) / 1000f, sync.intro(now), sync.yaw, sync.pitch, labelPadPx / h, reservePx / h, sync.tiltX, sync.tiltY)
+                    cam.update(w, h, reg, landscape, (now - sync.t0) / 1000f, sync.intro(now), sync.yaw, sync.pitch, labelPadPx / h, reservePx / h, sync.tiltX, sync.tiltY, sync.trip)
                     for (i in PLACES.indices) {
-                        val p = com.goodbrainrot.app.ui.island.IslandWorld.PLACES[i]
+                        val p = spot(i)
                         cam.project(p.tip[0], p.tip[1], p.tip[2], w, h, proj, i * 4, upright = true)
                         depth[i] = cam.lastW
                         cam.project(p.dot[0], p.dot[1], p.dot[2], w, h, proj, i * 4 + 2, upright = true)
@@ -775,7 +862,13 @@ private fun GamesIsland3D(onOpenActivity: (String) -> Unit, onBack: () -> Unit, 
                     if (landscape) {
                         for (i in PLACES.indices) labelYs[i] = proj[i * 4 + 3]
                         var nl = 0; var nr = 0
-                        for (i in PLACES.indices) { if (!shown[i]) continue; if (sides[i] < 0) colL[nl++] = i else if (sides[i] > 0) colR[nr++] = i }
+                        for (i in PLACES.indices) { if (!seen(i)) continue; if (sides[i] < 0) colL[nl++] = i else if (sides[i] > 0) colR[nr++] = i }
+                        if (eastMask != 0) {
+                            // la flèche se range à la hauteur du pont, du côté où l'on part
+                            val e = com.goodbrainrot.app.ui.island.EastWorld; val out = trip.pos > 0.5f
+                            cam.project(e.X + (if (out) e.BR_X1 else e.BR_X0), 0.5f, e.Z + e.BR_Z, w, h, shore, 0, upright = true)
+                            labelYs[arrow] = shore[1]; if (out) colL[nl++] = arrow else colR[nr++] = arrow
+                        }
                         stackColumnInPlace(labelYs, colL, nl, order, gap, areaT + 58f * px + half, areaB - half - 4f * px)
                         stackColumnInPlace(labelYs, colR, nr, order, gap, areaT + half + 6f * px, areaB - half - 4f * px)
                     }
@@ -788,7 +881,7 @@ private fun GamesIsland3D(onOpenActivity: (String) -> Unit, onBack: () -> Unit, 
                     for (o in PLACES.indices) {
                         val i = near[o]
                         liftT[i] = 0f
-                        if (!shown[i]) continue
+                        if (!seen(i)) continue
                         if (landscape && sides[i] != 0) continue
                         val pw = pillSize[i * 2]; val ph = pillSize[i * 2 + 1]
                         if (pw <= 0f) continue
@@ -816,11 +909,15 @@ private fun GamesIsland3D(onOpenActivity: (String) -> Unit, onBack: () -> Unit, 
 
             // horloge d'image : manette, point de vue, ordre des étiquettes, colonnes de la légende
             val sortBuf = remember { IntArray(PLACES.size) }
-            LaunchedEffect(landscape, w, h) {
+            LaunchedEffect(landscape, w, h, eastMask) {
                 // (calculé DANS l'image : les étiquettes se posent à l'instant où la scène 3D dessine)
                 while (true) androidx.compose.runtime.withFrameMillis {
                     val now = android.os.SystemClock.uptimeMillis()
-                    orbit.step(now, stickR)
+                    orbit.step(now, stickR); trip.step(now)
+                    sync.trip = if (eastMask != 0) trip.pos else 0f
+                    if (sync.eastReady != eastReady) eastReady = sync.eastReady
+                    val at = if (trip.still || kotlin.math.abs(trip.pos - trip.goal) < 0.015f) (if (trip.pos > 0.5f) 1 else 0) else -1
+                    if (at != here) here = at
                     sync.tiltX = com.goodbrainrot.app.ui.fx.Tilt.x.floatValue; sync.tiltY = com.goodbrainrot.app.ui.fx.Tilt.y.floatValue
                     sync.yaw = orbit.yaw; sync.pitch = orbit.pitch
                     // (vers le bas, le ballon ne descend que de 3 dp : la nacelle reste au-dessus de la barre de gestes)
@@ -908,16 +1005,18 @@ private fun GamesIsland3D(onOpenActivity: (String) -> Unit, onBack: () -> Unit, 
             val hit = remember { FloatArray(2) }
             val sp = remember { FloatArray(6) }
             Box(
-                Modifier.fillMaxSize().pointerInput(w, h, landscape) {
+                Modifier.fillMaxSize().pointerInput(w, h, landscape, eastMask, eastReady) {
                     detectTapGestures { pos ->
                         val now = android.os.SystemClock.uptimeMillis()
                         if (sync.readyAt == 0L) return@detectTapGestures
                         if (sync.intro(now) < 1f) { if (sync.skipAt == 0L) sync.skipAt = now; return@detectTapGestures }
+                        if (!trip.still) return@detectTapGestures
+                        val out = trip.pos > 0.5f
                         anchors()
                         var best = -1; var bestD = 1f
-                        com.goodbrainrot.app.ui.island.IslandWorld.PLACES.forEachIndexed { i, p ->
-                            if (!shown[i]) return@forEachIndexed
-                            val pk = p.pick
+                        for (i in PLACES.indices) {
+                            if (!seen(i)) continue
+                            val pk = spot(i).pick
                             if (cam.rayToPlane(pos.x, pos.y, w, h, pk[1], hit)) {
                                 val dx = hit[0] - pk[0]; val dz = hit[1] - pk[2]
                                 val d = kotlin.math.sqrt(dx * dx + dz * dz) / pk[3]
@@ -928,7 +1027,7 @@ private fun GamesIsland3D(onOpenActivity: (String) -> Unit, onBack: () -> Unit, 
                         // décor : capsule projetée de chaque élément, rayon au moins 24 dp
                         val taps = com.goodbrainrot.app.ui.island.IslandFun.TAPS
                         var bk = -1; var bs = 1f
-                        for (k in taps.indices) {
+                        if (!out) for (k in taps.indices) {
                             val tp = taps[k]
                             if (!cam.project(tp.a[0], tp.a[1], tp.a[2], w, h, sp, 0)) continue
                             if (!cam.project(tp.b[0], tp.b[1], tp.b[2], w, h, sp, 2)) continue
@@ -947,9 +1046,9 @@ private fun GamesIsland3D(onOpenActivity: (String) -> Unit, onBack: () -> Unit, 
                             return@detectTapGestures
                         }
                         // vue rasante : le lieu se dresse au-dessus de son sol (phare, observatoire…) -> capsule à l'écran
-                        com.goodbrainrot.app.ui.island.IslandWorld.PLACES.forEachIndexed { i, p ->
-                            if (!shown[i]) return@forEachIndexed
-                            val pk = p.pick
+                        for (i in PLACES.indices) {
+                            if (!seen(i)) continue
+                            val p = spot(i); val pk = p.pick
                             if (cam.project(pk[0], pk[1], pk[2], w, h, sp, 0) && cam.project(pk[0], p.tip[1] - 0.35f, pk[2], w, h, sp, 2)) {
                                 val rr = cam.right; val rw = pk[3] * 0.55f
                                 cam.project(pk[0] + rr[0] * rw, pk[1] + rr[1] * rw, pk[2] + rr[2] * rw, w, h, sp, 4)
@@ -959,8 +1058,11 @@ private fun GamesIsland3D(onOpenActivity: (String) -> Unit, onBack: () -> Unit, 
                             }
                         }
                         if (best >= 0) { tapState.value(best); return@detectTapGestures }
+                        // le pont : on le traverse
+                        val east = com.goodbrainrot.app.ui.island.EastWorld
+                        if (eastReady && cam.rayToPlane(pos.x, pos.y, w, h, 0.9f, hit) && east.onBridge(hit[0], hit[1])) { sailNow(if (out) 0f else 1f); return@detectTapGestures }
                         // la mer : un dauphin saute là où on a touché
-                        if (cam.rayToPlane(pos.x, pos.y, w, h, 0f, hit) && com.goodbrainrot.app.ui.island.IslandFun.deepSea(hit[0], hit[1]) &&
+                        if (cam.rayToPlane(pos.x, pos.y, w, h, 0f, hit) && (if (eastMask != 0 && hit[0] > east.SEAM) east.deepSea(hit[0], hit[1], eastMask) else com.goodbrainrot.app.ui.island.IslandFun.deepSea(hit[0], hit[1])) &&
                             now - sync.dolphinAt >= com.goodbrainrot.app.ui.island.IslandFun.DOLPHIN_MS) {
                             val rr = cam.right
                             val l = kotlin.math.sqrt(rr[0] * rr[0] + rr[2] * rr[2]).coerceAtLeast(1e-4f)
@@ -977,7 +1079,7 @@ private fun GamesIsland3D(onOpenActivity: (String) -> Unit, onBack: () -> Unit, 
 
             // ---- étiquettes : elles sautent une à une quand la caméra s'est posée ; les plus proches par-dessus ----
             @Suppress("UNUSED_VARIABLE") val sv = sidesVer.value
-            if (introDone) for (i in pillOrder.value) if (shown[i]) androidx.compose.runtime.key(i) {
+            if (introDone) for (i in pillOrder.value) if (shown[i] && here == (if (i < HOME) 0 else 1)) androidx.compose.runtime.key(i) {
                 val pl = PLACES[i]
                 val side = sides[i]
                 if (landscape && side != 0) IslandPill(
@@ -987,16 +1089,32 @@ private fun GamesIsland3D(onOpenActivity: (String) -> Unit, onBack: () -> Unit, 
                     minX = pillMinX, maxX = pillMaxX, scale = pillScale,
                     bob = bob, onClick = { tapPlace(i) },
                     side = side, edgeX = if (side < 0) leftEdge else rightEdge,
-                    labelCy = { anchors(); labelYs[i] }, delayMs = 0L
+                    labelCy = { anchors(); labelYs[i] }, delayMs = if (i < HOME) 0L else -70L * HOME
                 ) else IslandPill(
                     place = pl, index = i, selected = i == selected,
                     tip = { val a = anchors(); Offset(a[i * 4], a[i * 4 + 1]) },
                     aim = { anchors(); Offset(aims[i * 4], aims[i * 4 + 1]) },
                     minX = pillMinX, maxX = pillMaxX,
                     scale = if (landscape) pillScale * 0.85f else pillScale,
-                    bob = bob, onClick = { tapPlace(i) }, delayMs = 0L,
-                    lift = { anchors(); liftS[i] }, sizeOut = pillSize
+                    bob = bob, onClick = { tapPlace(i) }, delayMs = if (i < HOME) 0L else -70L * HOME,
+                    lift = { anchors(); liftS[i] }, sizeOut = pillSize, minY = if (landscape) 0f else topI + 72f * px
                 )
+            }
+
+            // ---- flèche en bois vers l'autre île : dans le coin du bas (portrait), avec les étiquettes à la hauteur du pont (paysage) ----
+            if (introDone && eastReady && eastMask != 0 && here >= 0) androidx.compose.runtime.key(here) {
+                val out = here == 1
+                val icons = remember(shown, out) { PLACES.indices.filter { shown[it] && (it >= HOME) != out }.take(3).map { PLACES[it].iconRes } }
+                WoodArrow(
+                    toRight = !out, icons = icons, label = stringResource(if (out) R.string.island_title else R.string.island_title_2), bob = bob,
+                    modifier = Modifier.layout { m, c ->
+                        val p = m.measure(Constraints())
+                        layout(c.maxWidth, c.maxHeight) {
+                            if (landscape) { anchors(); p.place((if (out) leftEdge - p.width else rightEdge).roundToInt(), (labelYs[arrow] - p.height / 2f).roundToInt()) }
+                            else p.place((if (out) leftI + 6f * px else w - rightI - 6f * px - p.width).roundToInt(), (h - botI - 14f * px - p.height).roundToInt())
+                        }
+                    }
+                ) { sail(if (out) 0f else 1f) }
             }
 
             // ---- montgolfière : zone de toucher (le ballon est dessiné par la scène 3D) ----
@@ -1063,7 +1181,8 @@ private fun GamesIsland3D(onOpenActivity: (String) -> Unit, onBack: () -> Unit, 
                 val conf = androidx.compose.ui.platform.LocalConfiguration.current; val dn = LocalDensity.current
                 val k = if (conf.screenWidthDp > conf.screenHeightDp && conf.screenWidthDp < 720) 0.76f else 1f
                 androidx.compose.runtime.CompositionLocalProvider(LocalDensity provides androidx.compose.ui.unit.Density(dn.density * k, dn.fontScale)) {
-                    IslandTitle(bob, Modifier.weight(1f, fill = false))
+                    val far = here == 1 || (here < 0 && trip.goal > 0.5f)
+                    androidx.compose.runtime.key(far) { IslandTitle(bob, Modifier.weight(1f, fill = false), if (far) R.string.island_title_2 else R.string.island_title, if (far && landscape) 16 else 21) }
                 }
             }
         }
@@ -1076,7 +1195,7 @@ private fun GamesIsland3D(onOpenActivity: (String) -> Unit, onBack: () -> Unit, 
  * chaîne traduite et rétrécit s'il le faut.
  */
 @Composable
-private fun IslandTitle(bob: State<Float>? = null, modifier: Modifier = Modifier) {
+private fun IslandTitle(bob: State<Float>? = null, modifier: Modifier = Modifier, title: Int = R.string.island_title, maxSize: Int = 21) {
     val drop = remember { Animatable(0f) }
     LaunchedEffect(Unit) { drop.animateTo(1f, spring(dampingRatio = 0.42f, stiffness = 170f)) }
     val shape = RoundedCornerShape(13.dp)
@@ -1142,8 +1261,8 @@ private fun IslandTitle(bob: State<Float>? = null, modifier: Modifier = Modifier
             .padding(start = 18.dp, end = 18.dp, top = 9.dp, bottom = 6.dp)
     ) {
         FitText(
-            text = stringResource(R.string.island_title),
-            maxSize = 21.sp, minSize = 13.sp,
+            text = stringResource(title),
+            maxSize = maxSize.sp, minSize = 13.sp,
             style = TextStyle(
                 fontFamily = ISLAND_TITLE_FONT, fontWeight = FontWeight.Black, color = Color(0xFFFFF6E2),
                 shadow = Shadow(Color(0xCC7A3B12), Offset(0f, 2.2f), 1.5f), letterSpacing = 0.3.sp
@@ -1171,7 +1290,7 @@ private fun IslandPill(
     tip: () -> Offset, minX: Float, maxX: Float, scale: Float,
     bob: State<Float>, onClick: () -> Unit,
     side: Int = 0, edgeX: Float = 0f, labelCy: () -> Float = { 0f }, delayMs: Long = 260L,
-    lift: () -> Float = { 0f }, sizeOut: FloatArray? = null, aim: () -> Offset = tip
+    lift: () -> Float = { 0f }, minY: Float = 0f, sizeOut: FloatArray? = null, aim: () -> Offset = tip
 ) {
     val callout = side != 0
     val appear = remember { Animatable(0f) }
@@ -1283,7 +1402,7 @@ private fun IslandPill(
             val maxW = (minOf(170f * density * scale, maxX - minX)).roundToInt().coerceAtLeast(1)
             val p = measurables[0].measure(Constraints(maxWidth = maxW))
             val x = (tipX - p.width / 2f).coerceIn(minX, (maxX - p.width).coerceAtLeast(minX))
-            val y = tipY - ptrH - p.height - lift()
+            val y = (tipY - ptrH - p.height - lift()).coerceAtLeast(minY)      // (jamais derrière l'enseigne)
             if (sizeOut != null) { sizeOut[index * 2] = p.width.toFloat(); sizeOut[index * 2 + 1] = p.height.toFloat() }
             layout(constraints.maxWidth, constraints.maxHeight) { p.place(x.roundToInt(), y.roundToInt()) }
         }
@@ -1322,4 +1441,83 @@ private fun FitText(
             } else ready = true
         }
     )
+}
+
+/** Flèche en bois (comme l'enseigne) qui mène à l'autre île ; elle montre les jeux qui s'y trouvent et se penche vers eux. */
+@Composable
+private fun WoodArrow(toRight: Boolean, icons: List<Int>, label: String, bob: State<Float>, modifier: Modifier = Modifier, onClick: () -> Unit) {
+    val shape = remember(toRight) {
+        androidx.compose.foundation.shape.GenericShape { s, _ ->
+            val r = s.height * 0.2f; val tip = s.height * 0.46f; val h = s.height; val w = s.width
+            fun x(v: Float) = if (toRight) v else w - v
+            moveTo(x(r), 0f); lineTo(x(w - tip - r * 0.6f), 0f); quadraticTo(x(w - tip), 0f, x(w - tip + r * 0.5f), r * 0.55f)
+            lineTo(x(w - r * 0.5f), h / 2f - r * 0.5f); quadraticTo(x(w), h / 2f, x(w - r * 0.5f), h / 2f + r * 0.5f)
+            lineTo(x(w - tip + r * 0.5f), h - r * 0.55f); quadraticTo(x(w - tip), h, x(w - tip - r * 0.6f), h)
+            lineTo(x(r), h); quadraticTo(x(0f), h, x(0f), h - r); lineTo(x(0f), r); quadraticTo(x(0f), 0f, x(r), 0f); close()
+        }
+    }
+    val appear = remember { Animatable(0f) }
+    LaunchedEffect(Unit) { kotlinx.coroutines.delay(320); appear.animateTo(1f, spring(dampingRatio = 0.5f, stiffness = 260f)) }
+    val touch = remember { MutableInteractionSource() }
+    val pressed by touch.collectIsPressedAsState()
+    val press by animateFloatAsState(if (pressed) 0.92f else 1f, spring(dampingRatio = 0.5f, stiffness = 600f), label = "arrow")
+    val dir = if (toRight) 1f else -1f
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = modifier
+            .graphicsLayer {
+                val v = appear.value
+                translationX = dir * ((1f - v) * 70f + 3f * (0.5f + 0.5f * sin(bob.value * 2f))) * density
+                alpha = v.coerceIn(0f, 1f); scaleX = press; scaleY = press; rotationZ = -dir * 2f
+            }
+            .shadow(6.dp, shape, clip = false, ambientColor = Color(0x44000000), spotColor = Color(0x66000000))
+            .clip(shape)
+            .background(Brush.verticalGradient(listOf(Color(0xFFF2B46C), Color(0xFFE39A51), Color(0xFFD7873F))))
+            .drawBehind {
+                val d = density
+                for (k in 1..2) { val y = size.height * (0.12f + 0.29f * k); drawLine(Color(0x33945224), Offset(0f, y), Offset(size.width, y + 1.5f * d * dir), 1.3f * d) }
+                drawRect(Brush.verticalGradient(0f to Color(0x66FFF3DC), 0.2f to Color(0x00FFF3DC), 0.8f to Color(0x00000000), 1f to Color(0x40683010)))
+            }
+            .border(1.5.dp, Color(0xFFA9622C), shape)
+            .clickable(interactionSource = touch, indication = null, onClick = onClick)
+            .semantics { role = Role.Button; contentDescription = label }
+            .height(48.dp)
+            .padding(start = if (toRight) 9.dp else 24.dp, end = if (toRight) 24.dp else 9.dp)
+    ) {
+        Box(contentAlignment = Alignment.CenterStart) {
+            icons.forEachIndexed { k, res ->
+                Box(
+                    contentAlignment = Alignment.Center,
+                    modifier = Modifier.padding(start = 19.dp * k).size(32.dp).shadow(2.dp, androidx.compose.foundation.shape.CircleShape).clip(androidx.compose.foundation.shape.CircleShape).background(Color(0xFFFFF8E9))
+                ) { Image(painterResource(res), null, Modifier.size(24.dp)) }
+            }
+        }
+    }
+}
+
+/** Repli en 2D : les jeux de l'île d'à côté sur de grandes pastilles, au milieu de la mer. */
+@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
+@Composable
+private fun EastCards(places: List<Int>, selected: Int, modifier: Modifier, onTap: (Int) -> Unit) {
+    Box(modifier, contentAlignment = Alignment.Center) {
+        androidx.compose.foundation.layout.FlowRow(
+            horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(14.dp, Alignment.CenterHorizontally),
+            verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(14.dp, Alignment.CenterVertically),
+            maxItemsInEachRow = if (androidx.compose.ui.platform.LocalConfiguration.current.let { it.screenWidthDp > it.screenHeightDp }) 6 else 2
+        ) {
+            for (i in places) {
+                val shape = RoundedCornerShape(26.dp); val name = stringResource(PLACES[i].placeRes); val game = stringResource(PLACES[i].gameRes)
+                androidx.compose.foundation.layout.Column(
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    modifier = Modifier.width(132.dp).shadow(7.dp, shape, clip = false, spotColor = Color(0x66000000)).clip(shape)
+                        .background(if (i == selected) PILL_RED else Color(0xF5FFFFFF)).clickable { onTap(i) }
+                        .semantics { role = Role.Button; contentDescription = "$name — $game" }.padding(horizontal = 8.dp, vertical = 12.dp)
+                ) {
+                    Image(painterResource(PLACES[i].iconRes), null, Modifier.size(66.dp))
+                    Spacer(Modifier.height(6.dp))
+                    FitText(name, 16.sp, 11.sp, TextStyle(fontWeight = FontWeight.ExtraBold, color = if (i == selected) Color.White else InkColor))
+                }
+            }
+        }
+    }
 }

@@ -110,7 +110,8 @@ class AdventurePathTest {
     @Test
     fun hands_on_activities_fit_the_age() {
         fun made(a: AgeBand) = path(a).flatMap { it.steps }.mapNotNull { it.made }
-        assertEquals(LittleKind.entries.map { it.key }.toSet() + DRAWINGS, made(AgeBand.AGE_3_4).toSet())
+        assertEquals(LittleKind.entries.map { it.key }.toSet() + DRAWINGS + SCRIBBLES, made(AgeBand.AGE_3_4).toSet())
+        assertEquals("scribbling comes early, drawing at the end", listOf(SCRIBBLES, DRAWINGS), made(AgeBand.AGE_3_4).filter { it == SCRIBBLES || it == DRAWINGS })
         for (a in AgeBand.entries) assertTrue("$a", LittleKind.PUZZLE.key in made(a) && DRAWINGS in made(a))
         val s = path(AgeBand.AGE_7_PLUS).flatMap { it.steps }.first { it.made == LittleKind.PUZZLE.key }
         assertEquals(0.5f, Known(emptyMap(), emptySet(), made = mapOf(s.made!! to s.need / 2)).share(s))

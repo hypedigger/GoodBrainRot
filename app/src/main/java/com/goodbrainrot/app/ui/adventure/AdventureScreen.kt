@@ -105,6 +105,7 @@ private fun faceOf(s: Step): Face {
         val icon = when (s.type) { QuizType.IMG_FLOWER -> R.drawable.ic_flower; QuizType.COUNT -> R.drawable.ic_abacus; QuizType.SHAPE -> R.drawable.ic_shape; QuizType.JOB -> R.drawable.ic_jobs; QuizType.FLAG -> R.drawable.ic_flags; else -> d.iconRes }
         return Face(d.titleRes, icon)
     }
+    if (s.made == SCRIBBLES) return Face(R.string.activity_scribble, R.drawable.ic_scribble)
     if (s.made == DRAWINGS) return Face(R.string.activity_drawing, R.drawable.ic_hub_create)
     LittleKind.entries.firstOrNull { it.key == s.made }?.let { return Face(it.titleRes, when (it) { LittleKind.PAIRS -> R.drawable.ic_little_pairs; LittleKind.BASKETS -> R.drawable.ic_little_baskets; LittleKind.SIZES -> R.drawable.ic_little_sizes; LittleKind.PUZZLE -> R.drawable.ic_little_puzzle }) }
     val (i, id) = s.song!!.split(":"); val inst = LearnInstrument.entries.first { it.key == i }

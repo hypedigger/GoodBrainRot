@@ -147,6 +147,7 @@ internal fun buildAlbum(context: Context): List<AlbumPage> {
         pages.add(AlbumPage(d.type.name, d.titleRes, d.iconRes, tint(), d.route, R.string.album_how_quiz, items.map { Sticker(it.id in known, art(context, d.type, it)) }, type = d.type))
     }
     pages.addAll(com.goodbrainrot.app.ui.little.littlePages(context) { k -> TINTS[(pages.size + k) % TINTS.size] })
+    pages.addAll(com.goodbrainrot.app.ui.school.schoolPages(context, child) { TINTS[(pages.size + it) % TINTS.size] })
     val songs = Settings.learnedSongs()
     val maxLevel = AgeRules.maxSongLevel(child.age, child.allowed)
     for (inst in LearnInstrument.entries) {

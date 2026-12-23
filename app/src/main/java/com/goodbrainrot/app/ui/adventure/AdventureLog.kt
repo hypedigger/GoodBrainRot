@@ -8,6 +8,7 @@ import com.goodbrainrot.app.data.Profiles
 import com.goodbrainrot.app.data.Rewards
 import com.goodbrainrot.app.data.Stats
 import com.goodbrainrot.app.ui.DrawingStore
+import com.goodbrainrot.app.ui.SCRIBBLED
 import com.goodbrainrot.app.ui.buildPool
 import com.goodbrainrot.app.ui.categoryKey
 import com.goodbrainrot.app.ui.little.LittleKind
@@ -36,7 +37,7 @@ internal object AdventureLog {
         val learned = types.associate { t -> categoryKey(t) to Stats.learnedCount(categoryKey(t)) }
         val begun = types.associate { t: QuizType -> val k = categoryKey(t); val sure = Stats.learnedKeys(k); k to Stats.metKeys(k).count { it !in sure && Stats.box(k, it) > 0 } }
         val before = ChildData.set(DONE)
-        val made = LittleKind.entries.filter { ChildData.flag(seenKey(it)) }.associate { it.key to 1 } + mapOf(LittleKind.PUZZLE.key to ChildData.set(PUZZLES_KEY).size, DRAWINGS to DrawingStore.list().size)
+        val made = LittleKind.entries.filter { ChildData.flag(seenKey(it)) }.associate { it.key to 1 } + mapOf(LittleKind.PUZZLE.key to ChildData.set(PUZZLES_KEY).size, DRAWINGS to DrawingStore.list().size, SCRIBBLES to if (ChildData.flag(SCRIBBLED)) 1 else 0)
         val known = Known(learned, Settings.learnedSongs(), begun, before, made)
         val p = AdventurePath.progress(legs, known); val all = legs.flatMap { it.steps }
         val now = before + all.filterIndexed { i, _ -> p.open[i] }.map { it.id }

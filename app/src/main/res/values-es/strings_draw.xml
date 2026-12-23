@@ -11,6 +11,7 @@
     <string name="draw_keep">Guardar mi dibujo</string>
     <string name="draw_erase">Borrar</string>
     <string name="draw_full">El dispositivo está lleno: no se puede guardar el dibujo. Un adulto puede hacer sitio.</string>
+    <string name="activity_scribble">Garabatos</string>
     <string name="draw_undo">Deshacer</string>
     <string name="draw_redo">Rehacer</string>
     <string name="draw_tool_crayon">Cera</string>

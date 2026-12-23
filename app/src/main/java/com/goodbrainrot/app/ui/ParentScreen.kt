@@ -11,9 +11,11 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
@@ -74,6 +76,10 @@ private val PARENT_CATS = listOf(
     ParentCat(R.string.activity_guess_number, "number", Routes.QUIZ_NUMBER) { 10 },
     ParentCat(R.string.activity_guess_letter, "letter", Routes.QUIZ_LETTER) {
         Alphabets.forLanguage(Tts.currentLocale().language).size
+    },
+    ParentCat(R.string.activity_first_sound, "first_sound", Routes.FIRST_SOUND) { com.goodbrainrot.app.ui.school.heardLetters(it).size },
+    ParentCat(R.string.activity_words, "words", Routes.FIRST_WORDS) {
+        com.goodbrainrot.app.ui.school.LetterWords.toSpell(it, Tts.currentLocale().language).size
     },
     ParentCat(R.string.activity_color, "color", Routes.QUIZ_COLOR) { 8 },
     ParentCat(R.string.activity_shape, "shape", Routes.QUIZ_SHAPE) { ShapeKind.values().size },
@@ -298,6 +304,15 @@ fun ParentScreen(onBack: () -> Unit, onOpenActivity: (String) -> Unit) {
             }
         },
         {
+            Text(stringResource(R.string.seasons_title), fontSize = 18.sp, fontWeight = FontWeight.Bold)
+            Text(stringResource(R.string.seasons_desc), fontSize = 13.sp, lineHeight = 18.sp, color = InkColor, modifier = Modifier.padding(top = 4.dp))
+            val seasons by com.goodbrainrot.app.Settings.seasons
+            val parties by com.goodbrainrot.app.Settings.parties
+            SwitchRow(stringResource(R.string.seasons_switch), seasons) { com.goodbrainrot.app.Settings.setSeasons(it) }
+            SwitchRow(stringResource(R.string.parties_switch), parties) { com.goodbrainrot.app.Settings.setParties(it) }
+            Text(stringResource(R.string.parties_desc), fontSize = 13.sp, lineHeight = 18.sp, color = InkColor, modifier = Modifier.padding(top = 4.dp))
+        },
+        {
             // Remise à zéro : irréversible, donc jamais sur un simple tap.
             var confirmReset by remember { mutableStateOf(false) }
             if (confirmReset) {
@@ -319,6 +334,19 @@ fun ParentScreen(onBack: () -> Unit, onOpenActivity: (String) -> Unit) {
         }
     ))
     SettingsPage(title = stringResource(R.string.parents_title), onBack = onBack, iconRes = R.drawable.ic_chart, left = left, cards = sheets)
+}
+
+/** Un réglage oui / non : toute la ligne se touche. */
+@Composable
+private fun SwitchRow(label: String, on: Boolean, onChange: (Boolean) -> Unit) {
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = Modifier.fillMaxWidth().padding(top = 6.dp).heightIn(min = 48.dp)
+            .toggleable(value = on, role = androidx.compose.ui.semantics.Role.Switch, onValueChange = onChange)
+    ) {
+        androidx.compose.material3.Switch(checked = on, onCheckedChange = null)
+        Text(label, fontSize = 16.sp, lineHeight = 20.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(start = 12.dp))
+    }
 }
 
 /** Petit triangle « ouvrir », dessiné. */

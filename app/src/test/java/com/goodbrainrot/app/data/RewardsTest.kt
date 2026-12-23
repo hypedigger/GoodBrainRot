@@ -38,6 +38,15 @@ class RewardsTest {
         for (b in bands) assertTrue("$b", usualRound(b) > 1.4 * race)
     }
 
+    /** La boule rapporte autant qu'une course de Vroum, et ne se bourre pas : ni en ramassant sans fin, ni en comptant sans fin. */
+    @Test
+    fun a_ball_pays_like_a_race() {
+        val race = vroumRaceCoins(80, place = 1, endless = false, dist = 0)
+        assertTrue("${Rewards.ball(260, 4)} $race", Rewards.ball(260, 4) in race * 3 / 4..race * 5 / 4)
+        assertTrue(Rewards.ball(0, 0) > 0)
+        for (b in bands) assertTrue("$b", Rewards.ball(9999, 99) < usualRound(b))
+    }
+
     @Test
     fun a_tower_pays_its_new_stars_once() {
         // trois étoiles d'un coup, puis la même tour refaite : on gagne toujours, mais moins
@@ -46,6 +55,14 @@ class RewardsTest {
         assertEquals(22, Rewards.tower(1, 3))
         // les étoiles gagnées en plusieurs fois rapportent autant, plus les parties jouées
         assertTrue(Rewards.tower(1, 0) + Rewards.tower(3, 1) > Rewards.tower(3, 0))
+    }
+
+    @Test
+    fun arena_matches_pay_like_a_short_game() {
+        assertTrue(Rewards.arena(false, 0) >= 15)                                             // perdre rapporte aussi
+        for (b in 0..400 step 10) assertTrue(Rewards.arena(true, b) in 20..45 && Rewards.arena(true, b) > Rewards.arena(false, b))
+        // trois matchs durent à peu près une série de quiz et rapportent nettement moins
+        for (b in bands) assertTrue(usualRound(b) > 1.3 * 3 * Rewards.arena(true, 400))
     }
 
     @Test
