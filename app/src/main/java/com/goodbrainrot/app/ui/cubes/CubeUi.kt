@@ -114,10 +114,10 @@ internal fun CubeMenu(photos: Map<Int, ImageBitmap>, plans: List<CubePlan>, onPl
         val land = maxWidth > maxHeight; val big = minOf(maxWidth, maxHeight) >= 560.dp; val title = stringResource(R.string.activity_cubes)
         if (land) PaperTitle(title, Modifier.align(Alignment.TopStart).padding(start = 62.dp, top = 2.dp).width(maxWidth * 0.40f).height(if (big) 104.dp else 58.dp))
         else PaperTitle(title, Modifier.align(Alignment.TopCenter).padding(horizontal = 62.dp).padding(top = 6.dp).fillMaxWidth().height(if (big) 116.dp else 76.dp))
-        val gap = 12.dp
+        val gap = 12.dp; val cardH = (maxHeight * 0.205f).coerceIn(118.dp, 250.dp)
         val card: @Composable (Int, Modifier) -> Unit = { i, m -> if (i < 3) WorldCard(i, photos[i], big, m, { onPlay(i) }) { ask = i } else PlansCard(plans, big, m, onPlans) }
         if (land) Row(Modifier.align(Alignment.BottomCenter).padding(horizontal = 14.dp, vertical = 10.dp).widthIn(max = 1000.dp).fillMaxWidth().height((maxHeight * 0.46f).coerceIn(140.dp, 250.dp)), horizontalArrangement = Arrangement.spacedBy(gap)) { for (i in 0..3) card(i, Modifier.weight(1f).fillMaxHeight()) }
-        else Column(Modifier.align(Alignment.BottomCenter).padding(horizontal = 14.dp, vertical = 14.dp).widthIn(max = 640.dp).fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(gap)) { val h = (maxHeight * 0.205f).coerceIn(118.dp, 250.dp); for (r in 0..1) Row(Modifier.fillMaxWidth().height(h), horizontalArrangement = Arrangement.spacedBy(gap)) { for (c in 0..1) card(r * 2 + c, Modifier.weight(1f).fillMaxHeight()) } }
+        else Column(Modifier.align(Alignment.BottomCenter).padding(horizontal = 14.dp, vertical = 14.dp).widthIn(max = 640.dp).fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(gap)) { for (r in 0..1) Row(Modifier.fillMaxWidth().height(cardH), horizontalArrangement = Arrangement.spacedBy(gap)) { for (c in 0..1) card(r * 2 + c, Modifier.weight(1f).fillMaxHeight()) } }
         if (ask >= 0) Confirm(photos[ask], onNo = { ask = -1 }) { val i = ask; ask = -1; onRestart(i) }
     }
 }
@@ -175,7 +175,8 @@ private fun tone(k: Cube) = Color(0xFF000000.toInt() or (if (k.plain) k.tint els
 internal fun DrawScope.isoCubes(p: CubePlan, k: Float, lit: Set<Int>? = null) {
     val cells = p.all.keys.sortedWith(compareBy({ CubeWorld.y(it) }, { CubeWorld.x(it) + CubeWorld.z(it) })); val ax = 0.866f; val ay = 0.40f
     // (à l'écran : x va vers la droite et le bas, z vers la gauche et le bas)
-    fun px(x: Float, z: Float) = (x - z) * ax; fun py(x: Float, y: Float, z: Float) = (x + z) * ay - y * 0.94f
+    fun px(x: Float, z: Float) = (x - z) * ax
+    fun py(x: Float, y: Float, z: Float) = (x + z) * ay - y * 0.94f
     var x0 = 1e9f; var x1 = -1e9f; var y0 = 1e9f; var y1 = -1e9f
     for (i in cells) { val x = CubeWorld.x(i).toFloat(); val y = CubeWorld.y(i).toFloat(); val z = CubeWorld.z(i).toFloat(); x0 = min(x0, px(x, z + 1)); x1 = max(x1, px(x + 1, z)); y0 = min(y0, py(x, y + 1, z)); y1 = max(y1, py(x + 1, y, z + 1)) }
     val s = min(size.width * k / (x1 - x0), size.height * k / (y1 - y0)); val ox = center.x - (x0 + x1) / 2f * s; val oy = center.y - (y0 + y1) / 2f * s
@@ -231,8 +232,8 @@ private fun DrawScope.moon() { val r = size.minDimension * 0.27f; val a = Path()
 /** Un cube qu'on enlève : le cube, et un grand moins. */
 private fun DrawScope.minusCube(on: Boolean) {
     val s = size.minDimension; val c = center + Offset(-s * 0.05f, s * 0.02f); val r = s * 0.24f; val ink = Color(0xFF8E1F33); fun p(a: Float, b: Float) = Offset(c.x + a * r, c.y + b * r)
-    fun f(col: Color, vararg q: Offset) { val h = Path().apply { moveTo(q[0].x, q[0].y); for (i in 1 until q.size) lineTo(q[i].x, q[i].y); close() }; drawPath(h, col); drawPath(h, ink, style = Stroke(s * 0.028f, join = StrokeJoin.Round)) }
-    f(Color(0xFFFFE9A8), p(0f, -1.05f), p(0.95f, -0.58f), p(0f, -0.10f), p(-0.95f, -0.58f)); f(Color(0xFFFFCB2B), p(-0.95f, -0.58f), p(0f, -0.10f), p(0f, 1f), p(-0.95f, 0.5f)); f(Color(0xFFEFA91C), p(0.95f, -0.58f), p(0f, -0.10f), p(0f, 1f), p(0.95f, 0.5f))
+    fun f(col: Color, q: List<Offset>) { val h = Path().apply { moveTo(q[0].x, q[0].y); for (i in 1 until q.size) lineTo(q[i].x, q[i].y); close() }; drawPath(h, col); drawPath(h, ink, style = Stroke(s * 0.028f, join = StrokeJoin.Round)) }
+    f(Color(0xFFFFE9A8), listOf(p(0f, -1.05f), p(0.95f, -0.58f), p(0f, -0.10f), p(-0.95f, -0.58f))); f(Color(0xFFFFCB2B), listOf(p(-0.95f, -0.58f), p(0f, -0.10f), p(0f, 1f), p(-0.95f, 0.5f))); f(Color(0xFFEFA91C), listOf(p(0.95f, -0.58f), p(0f, -0.10f), p(0f, 1f), p(0.95f, 0.5f)))
     val m = center + Offset(s * 0.17f, s * 0.19f); drawCircle(Color.White, s * 0.155f, m); drawCircle(if (on) Color(0xFFE22B45) else Color(0xFFF2434F), s * 0.130f, m); drawLine(Color.White, m - Offset(s * 0.065f, 0f), m + Offset(s * 0.065f, 0f), s * 0.045f, StrokeCap.Round)
 }
 private fun DrawScope.waterIcon() {
