@@ -1,6 +1,8 @@
 package com.goodbrainrot.app.ui.bubbles
 
 import com.goodbrainrot.app.ui.DarkEdges
+import com.goodbrainrot.app.ui.GamePauseMenu
+import com.goodbrainrot.app.ui.rememberGamePause
 import com.goodbrainrot.app.ui.unbleed
 import com.goodbrainrot.app.ui.bleed
 import androidx.compose.animation.core.Animatable
@@ -252,7 +254,9 @@ fun BubblesGame(onBack: () -> Unit) {
         renderer.sides = null
         synchronized(world) { world.toMenu() }
     }
-    androidx.activity.compose.BackHandler(enabled = controller.phase != ArcadePhase.LEVEL_SELECT) { toLevels() }
+    androidx.activity.compose.BackHandler(enabled = controller.phase == ArcadePhase.GAME_OVER) { toLevels() }
+    val pause = rememberGamePause(controller.phase == ArcadePhase.PLAYING)
+    LaunchedEffect(pause.open) { controller.held = pause.open }
 
     // le voile monte sur l'écran du moment, puis chaque côté commence sa partie
     val startDuo = { lvl: ArcadeLevel, sc: Int ->
@@ -329,7 +333,7 @@ fun BubblesGame(onBack: () -> Unit) {
                         synchronized(world) { world.anchorX = c.x; world.anchorY = c.y }
                     }
                 }
-                BubbleBackButton(onBack = toLevels, modifier = Modifier.align(Alignment.TopStart))
+                BubbleBackButton(onBack = pause::show, modifier = Modifier.align(Alignment.TopStart))
                 }
             }
             ArcadePhase.NAME_ENTRY -> {}
@@ -346,6 +350,10 @@ fun BubblesGame(onBack: () -> Unit) {
                 onBack = toLevels
             ) }
         }
+        GamePauseMenu(pause, Color(0xFF5B4BC4), onRestart = {
+            controller.startGame(controller.level)
+            synchronized(world) { world.startGame(controller.level.ordinal, controller.speedFactor()) }
+        }, onQuit = toLevels)
     }
 }
 

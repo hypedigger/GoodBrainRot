@@ -44,7 +44,10 @@ class ArcadeController(
     var startToken by mutableIntStateOf(0)
     /** Centre du score à l'écran (px, repère de la fenêtre) : cible des effets qui « volent » vers lui. */
     var scoreAnchor by mutableStateOf(androidx.compose.ui.geometry.Offset.Unspecified)
-    var paused by mutableStateOf(false)       // app en arrière-plan : chrono et objets figés
+    var away by mutableStateOf(false)         // app en arrière-plan
+    var held by mutableStateOf(false)         // menu pause ouvert (GamePause)
+    /** Chrono et objets figés. */
+    val paused: Boolean get() = away || held
 
     /** Tableau des scores de la partie en cours (par niveau et par durée pour les jeux à niveaux). */
     val scoreKey: String
@@ -117,13 +120,13 @@ fun ArcadeTimer(controller: ArcadeController) {
     DisposableEffect(lifecycleOwner, controller) {
         val obs = androidx.lifecycle.LifecycleEventObserver { _, e ->
             when (e) {
-                androidx.lifecycle.Lifecycle.Event.ON_PAUSE -> { controller.paused = true }
-                androidx.lifecycle.Lifecycle.Event.ON_RESUME -> { controller.paused = false }
+                androidx.lifecycle.Lifecycle.Event.ON_PAUSE -> { controller.away = true }
+                androidx.lifecycle.Lifecycle.Event.ON_RESUME -> { controller.away = false }
                 else -> {}
             }
         }
         lifecycleOwner.lifecycle.addObserver(obs)
-        onDispose { lifecycleOwner.lifecycle.removeObserver(obs); controller.paused = false }
+        onDispose { lifecycleOwner.lifecycle.removeObserver(obs); controller.away = false }
     }
     LaunchedEffect(controller.startToken, controller.phase) {
         if (controller.phase != ArcadePhase.PLAYING) return@LaunchedEffect
@@ -139,7 +142,8 @@ fun ArcadeTimer(controller: ArcadeController) {
             val now = android.os.SystemClock.elapsedRealtime()
             val dt = (now - last).coerceIn(0L, 250L)
             last = now
-            if (!controller.paused) left = (left - dt).coerceAtLeast(0L)
+            if (controller.paused) { kotlinx.coroutines.delay(40); continue }
+            left = (left - dt).coerceAtLeast(0L)
             controller.timeLeftMs = left
             if (left in 1..5000) {
                 if (!controller.alertPlayed) {

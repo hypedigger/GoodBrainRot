@@ -226,7 +226,7 @@ object Sfx {
     }
     fun stopStream(streamId: Int) { if (streamId != 0) try { pool?.stop(streamId) } catch (_: Exception) {} }
     /** Relance un flux mis en pause par [stopAll] (boucle moteur au retour au premier plan) ; sans effet s'il joue déjà. */
-    fun resumeStream(streamId: Int) { if (streamId != 0) try { pool?.resume(streamId) } catch (_: Exception) {} }
+    fun resumeStream(streamId: Int) { if (streamId != 0 && !SoundEngine.appPaused) try { pool?.resume(streamId) } catch (_: Exception) {} }
     fun setStreamRate(streamId: Int, rate: Float) { if (streamId != 0) try { pool?.setRate(streamId, rate.coerceIn(0.5f, 2f)) } catch (_: Exception) {} }
     fun setStreamVolume(streamId: Int, volume: Float) { if (streamId != 0) try { pool?.setVolume(streamId, volume.coerceIn(0f, 1f), volume.coerceIn(0f, 1f)) } catch (_: Exception) {} }
 
