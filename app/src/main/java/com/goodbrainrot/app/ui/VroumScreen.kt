@@ -72,6 +72,7 @@ import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.zIndex
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
 import com.goodbrainrot.app.Haptics
@@ -605,7 +606,7 @@ fun VroumScreen(onBack: () -> Unit, garage: String? = null) {
                         val u = size.height / 100f
                         // messages « arcade » + comètes vers la carte de score (en haut à droite)
                         fx.draw(this, g, Offset(size.width - edge.getRight(this, layoutDirection) - 58.dp.toPx(), edge.getTop(this) + 38.dp.toPx()), vroumCalloutLane(g, size.width - edge.getRight(this, layoutDirection), density, edge.getTop(this).toFloat()))
-                        if (g.giant > 0) drawRect(V_GOLD.copy(alpha = 0.25f + 0.2f * sin(g.elapsed * 10f)), size = size, style = Stroke(u * 1.6f))
+                        if (g.giant > 0) edgeGlow(V_GOLD, 0.34f + 0.12f * sin(g.elapsed * 7f))
                         // éclair blanc de la bombe ; voile de sable pendant la tempête ; rafale de vent annoncée
                         vroumFlash(g.flash)
             // ralenti : deux bandes de cinéma glissent en haut et en bas
@@ -614,7 +615,7 @@ fun VroumScreen(onBack: () -> Unit, garage: String? = null) {
                         if (g.windT > 0f) for (i in 0 until 9) { val yy = size.height * (0.2f + 0.07f * i); val ph = ((g.elapsed * 2.2f + i * 0.31f) % 1f)
                             val x0 = if (g.windDir > 0) size.width * (ph - 0.2f) else size.width * (1.2f - ph)
                             drawLine(Color.White.copy(alpha = 0.55f), Offset(x0, yy), Offset(x0 + g.windDir * size.width * 0.18f, yy), strokeWidth = u * 0.5f, cap = StrokeCap.Round) }
-                        if (g.cannonT > 0f) drawRect(V_CYAN.copy(alpha = 0.15f + 0.1f * sin(g.elapsed * 14f)), size = size, style = Stroke(u * 1.2f))
+                        if (g.cannonT > 0f) edgeGlow(V_CYAN, 0.26f + 0.10f * sin(g.elapsed * 9f))
                     }
                     BoostOverlay(g, tick)
                     VroumHud(g, tick, fx)
@@ -632,8 +633,7 @@ fun VroumScreen(onBack: () -> Unit, garage: String? = null) {
                         }
                     }
                     ItemSlot(g, spr.items, tick, Modifier.align(Alignment.CenterStart).padding(start = 12.dp).offset(y = if (g.wide) 14.dp else (-40).dp))
-                    TakedownChip(g, tick, Modifier.align(Alignment.CenterEnd).padding(end = 12.dp).offset(y = if (g.wide) (-66).dp else (-40).dp))
-                    if (countdown >= 0) CountdownOverlay(countdown, hint = !g.duel, rocket = g.rocketStart, goTop = if (g.wide) 76.dp else if (g.endless) 128.dp else 148.dp, goRight = g.wide)
+                    if (countdown >= 0) CountdownOverlay(countdown, hint = !g.duel, rocket = g.rocketStart, goTop = if (g.wide) 14.dp else 84.dp)
                     // tutoriel de la toute première partie (3 bulles, avance avec les gestes de l'enfant)
                     if (tutoStep >= 0 && countdown < 0) VroumTutoOverlay(tutoStep, g.wide)
                 }
@@ -725,13 +725,13 @@ private fun JumpButton(modifier: Modifier = Modifier, cooldown: Float = 0f, fram
 }
 
 /**
- * Bandeau des messages en course (solo) : sous le HUD, au-dessus de l'horizon, jamais sur la route. En portrait il est
- * centré sous les jauges ; en paysage il se range dans le ciel, entre les jauges (à gauche) et le score (à droite).
+ * Bandeau des messages en course (solo) : dans le ciel, au-dessus de l'horizon, jamais sur la route. En portrait il est
+ * centré sous la place et le score ; en paysage il se glisse entre les deux.
  */
 private fun vroumCalloutLane(g: VroumGame, w: Float, density: Float, top: Float): VCalloutLane {
     val dp = density
-    return if (g.wide) { val x0 = w * 0.46f; val x1 = w - 128f * dp; VCalloutLane((x0 + x1) / 2f, top + 8f * dp, x1 - x0) }
-    else VCalloutLane(w / 2f, top + (if (g.endless) 128f else 148f) * dp, w - 24f * dp)
+    return if (g.wide) { val x0 = 190f * dp; val x1 = w - 190f * dp; VCalloutLane(w / 2f, top + 12f * dp, x1 - x0) }
+    else VCalloutLane(w / 2f, top + 84f * dp, w - 64f * dp)
 }
 
 /** Éclair de la bombe : il illumine les BORDS de l'écran, le centre (la route devant nous) reste lisible. */
@@ -831,7 +831,7 @@ private fun VroumTutoOverlay(step: Int, wide: Boolean) {
             // (bulles 1 et 3 en haut, dans le bandeau des messages : la route devant le bolide reste dégagée)
             // (écran couché : entre les compteurs et le score, ou juste au-dessus du bouton SAUT)
             (if (wide) Modifier.align(if (step == 1) Alignment.BottomEnd else Alignment.TopEnd).padding(bottom = if (step == 1) 130.dp else 0.dp, top = if (step == 1) 0.dp else 8.dp, end = if (step == 1) 62.dp else 104.dp).widthIn(max = if (step == 1) 180.dp else 290.dp)
-            else Modifier.align(if (step == 1) Alignment.BottomCenter else Alignment.TopCenter).padding(bottom = if (step == 1) 130.dp else 0.dp, top = if (step == 1) 0.dp else 148.dp)).graphicsLayer { scaleX = pulse; scaleY = pulse },
+            else Modifier.align(if (step == 1) Alignment.BottomCenter else Alignment.TopCenter).padding(bottom = if (step == 1) 130.dp else 0.dp, top = if (step == 1) 0.dp else 84.dp)).graphicsLayer { scaleX = pulse; scaleY = pulse },
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             Box(Modifier.clip(RoundedCornerShape(22.dp)).background(Color(0xDD241A45)).border(2.dp, V_GOLD, RoundedCornerShape(22.dp)).padding(horizontal = if (wide) 14.dp else 20.dp, vertical = if (wide) 7.dp else 12.dp)) {
@@ -980,71 +980,32 @@ private fun DuelHalf(player: Int, g: VroumGame, v: VroumGlView, tick: Int, spr: 
     }
 }
 
+/** L'affichage en course : la place (ou le chrono) à gauche, la série et le score à droite, la frise d'arrivée contre le bord droit. */
 @Composable
 private fun VroumHud(g: VroumGame, frame: Int, fx: VroumFx? = null) {
     @Suppress("UNUSED_EXPRESSION") frame   // force la recomposition à chaque image
-    // Une seule rangée alignée sur le bouton retour (56 dp de haut, 10 dp de marge) : jauge d'essence
-    // explicite (pompe + %), puis score / distance dans une même carte à droite.
-    Column(Modifier.fillMaxWidth().padding(start = 64.dp, end = 12.dp, top = 10.dp)) {
-        Row(Modifier.fillMaxWidth().height(56.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+    Box(Modifier.fillMaxSize()) {
+        // frise d'arrivée : le repère descend vers le damier, à la hauteur du bolide (l'arcade n'a pas d'arrivée)
+        if (!g.endless) Box(Modifier.fillMaxSize().padding(top = 78.dp)) { VroumRail(g, frame, floating = g.wide, modifier = Modifier.align(Alignment.TopEnd).fillMaxHeight(if (g.wide) 0.62f else 0.56f)) }
+        Row(Modifier.fillMaxWidth().padding(start = 64.dp, end = 12.dp, top = 10.dp).height(56.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
             if (g.racers.isNotEmpty()) PlaceBadge(g, frame, Modifier.height(48.dp))
             else if (g.trial) TrialClock(g, frame, Modifier.height(48.dp))
             else if (g.timeLimit > 0f) {
                 val s = g.timeLeft.toInt().coerceAtLeast(0)
                 Gauge(g.timeLeft / g.timeLimit, VIc.CLOCK, "%d:%02d".format(s / 60, s % 60), V_CYAN, blink = s <= 10 && (g.elapsed * 4f).toInt() % 2 == 0, modifier = Modifier.width(150.dp).height(44.dp))
             } else FuelGauge(g.fuel, g.elapsed, modifier = Modifier.width(150.dp).height(44.dp))
-            // la carte de score ENCAISSE les gros gains : elle gonfle, s'illumine, et le compteur roule jusqu'au total
+            // le score ENCAISSE les gros gains : il gonfle, s'illumine, et roule jusqu'au total
             val punch = fx?.punch ?: 0f; val glow = fx?.glow ?: 0f
-            Box(Modifier.graphicsLayer { val k = 1f + 0.34f * punch; scaleX = k; scaleY = k; transformOrigin = androidx.compose.ui.graphics.TransformOrigin(1f, 0f) }
-                .clip(RoundedCornerShape(16.dp)).background(androidx.compose.ui.graphics.lerp(Color(0x77000000), Color(0xEEFFB300), (glow * 0.85f).coerceIn(0f, 1f)))
-                .border(2.dp, V_GOLD.copy(alpha = (0.25f + glow).coerceIn(0f, 1f)), RoundedCornerShape(16.dp)).padding(horizontal = 12.dp, vertical = 5.dp)) {
-                Column(horizontalAlignment = Alignment.End) {
-                    Text("${(fx?.shown ?: g.score.toFloat()).toInt()}", color = androidx.compose.ui.graphics.lerp(V_GOLD, Color.White, (glow * 1.2f).coerceIn(0f, 1f)), fontWeight = FontWeight.Black, fontStyle = FontStyle.Italic, fontSize = 24.sp)
-                    // (en course, la distance qui reste est déjà sur la frise)
-                    if (g.endless) Text(stringResource(R.string.vroum_distance, g.dist.toInt()), color = Color.White, fontWeight = FontWeight.Bold, fontSize = 12.sp)
-                }
-            }
-        }
-        // frise d'arrivée : départ → 🏁, le bolide avance dessus ; les 300 derniers mètres clignotent « Arrivée bientôt ! »
-        if (!g.endless) {
-            val frac = (g.dist / VroumGame.LEVEL_LEN).coerceIn(0f, 1f)
-            val left = (VroumGame.LEVEL_LEN - g.dist).toInt().coerceAtLeast(0)
-            Row((if (g.wide) Modifier.widthIn(min = 216.dp).fillMaxWidth(0.36f) else Modifier.fillMaxWidth()).padding(top = 6.dp), verticalAlignment = Alignment.CenterVertically) {
-                Box(Modifier.weight(1f).height(14.dp)) {
-                    Box(Modifier.fillMaxWidth().height(6.dp).align(Alignment.CenterStart).clip(RoundedCornerShape(3.dp)).background(Color(0x66000000)))
-                    Box(Modifier.fillMaxWidth(frac).height(6.dp).align(Alignment.CenterStart).clip(RoundedCornerShape(3.dp)).background(Brush.horizontalGradient(listOf(V_GREEN, V_GOLD))))
-                    // 4 jalons (500 m)
-                    for (k in 1..3) Box(Modifier.fillMaxWidth(k / 4f)) { Box(Modifier.align(Alignment.CenterEnd).size(4.dp, 12.dp).background(Color.White.copy(alpha = 0.7f))) }
-                    RacerDots(g, frame)
-                    // fantôme du meilleur temps : son avancée sur la même frise
-                    if (g.ghostFrac >= 0f) Box(Modifier.fillMaxWidth(g.ghostFrac.coerceAtLeast(0.02f))) { VIcon(VIc.GHOST, 13.dp, Color(0xFFBFE6FF), Modifier.align(Alignment.CenterEnd).offset(x = 6.dp, y = (-1).dp).alpha(0.9f)) }
-                    Box(Modifier.fillMaxWidth(frac.coerceAtLeast(0.02f))) { Box(Modifier.align(Alignment.CenterEnd).offset(x = 6.dp).size(13.dp).clip(RoundedCornerShape(7.dp)).background(Color.White).padding(2.5.dp).clip(RoundedCornerShape(5.dp)).background(V_PINK)) }
-                }
-                VIcon(VIc.FLAG, 16.dp, modifier = Modifier.padding(start = 5.dp))
-                Box(Modifier.padding(start = 4.dp).clip(RoundedCornerShape(10.dp)).background(Color(0x66000000)).padding(horizontal = 8.dp, vertical = 2.dp)) {
-                    Text(if (left <= 300 && (g.elapsed * 3f).toInt() % 2 == 0) stringResource(R.string.vroum_finish_soon) else stringResource(R.string.vroum_distance, left),
-                        color = if (left <= 300) V_GOLD else Color.White, fontWeight = FontWeight.ExtraBold, fontSize = 12.sp, maxLines = 1)
-                }
-            }
-        }
-        // ÉLAN : compteur de vitesse (km/h) + jauge qui se remplit quand on roule proprement et se vide sur un choc ;
-        // à droite la SÉRIE (multiplicateur de points) quand elle est lancée.
-        Row((if (g.wide) Modifier.widthIn(min = 216.dp).fillMaxWidth(0.36f) else Modifier.fillMaxWidth()).padding(top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-            val hot = g.flow >= 0.999f
-            Row(Modifier.width(if (g.wide) 126.dp else 150.dp).height(30.dp).clip(RoundedCornerShape(15.dp)).background(Color(0x77000000)).padding(start = 8.dp, end = 10.dp), verticalAlignment = Alignment.CenterVertically) {
-                VIcon(VIc.BOLT, 15.dp, modifier = Modifier.padding(end = 5.dp))
-                Box(Modifier.weight(1f).height(10.dp).clip(RoundedCornerShape(5.dp)).background(Color(0x55FFFFFF))) {
-                    Box(Modifier.fillMaxWidth(g.flow.coerceIn(0.02f, 1f)).fillMaxHeight().background(
-                        if (hot && (g.elapsed * 6f).toInt() % 2 == 0) Brush.horizontalGradient(listOf(Color.White, V_GOLD)) else Brush.horizontalGradient(listOf(V_CYAN, V_GOLD, V_ORANGE))))
-                }
-                Text("${g.kmh}", color = if (hot) V_GOLD else Color.White, fontWeight = FontWeight.ExtraBold, fontSize = 14.sp, modifier = Modifier.padding(start = 6.dp))
-            }
-            if (g.combo > 0) {
-                Box(Modifier.padding(start = 8.dp).clip(RoundedCornerShape(14.dp)).background(if (g.mult > 1) V_PINK else Color(0x77000000)).padding(horizontal = 10.dp, vertical = 2.dp)) {
-                    Text("x${g.mult}", color = Color.White, fontWeight = FontWeight.ExtraBold, fontSize = (15 + g.mult).sp, maxLines = 1, softWrap = false)
-                }
-                Box(Modifier.padding(start = 6.dp).weight(1f).height(10.dp).clip(RoundedCornerShape(5.dp)).background(Color(0x55000000))) {
-                    Box(Modifier.fillMaxWidth((g.comboTimer / VroumGame.COMBO_T).coerceIn(0f, 1f)).height(10.dp).background(Brush.horizontalGradient(listOf(V_PINK, V_GOLD))))
+            // (la médaille grossit avec lui : elle ne passe jamais sur le premier chiffre)
+            Row(Modifier.graphicsLayer { val k = 1f + 0.20f * punch; scaleX = k; scaleY = k; transformOrigin = androidx.compose.ui.graphics.TransformOrigin(1f, 0.5f) },
+                verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy((-7).dp)) {
+                ComboMedal(g, frame, Modifier.zIndex(1f))
+                val medal = g.combo > 0 && g.mult > 1
+                Column(
+                    Modifier.clip(RoundedCornerShape(16.dp)).background(androidx.compose.ui.graphics.lerp(Color(0x88150E30), Color(0xF2FFB300), (glow * 0.9f).coerceIn(0f, 1f)))
+                        .padding(start = if (medal) 16.dp else 14.dp, end = 14.dp, top = if (g.endless) 3.dp else 6.dp, bottom = if (g.endless) 4.dp else 6.dp), horizontalAlignment = Alignment.End) {
+                    Text("${(fx?.shown ?: g.score.toFloat()).toInt()}", color = androidx.compose.ui.graphics.lerp(V_GOLD, Color.White, (glow * 1.2f).coerceIn(0f, 1f)), fontWeight = FontWeight.Black, fontStyle = FontStyle.Italic, fontSize = 26.sp, lineHeight = 29.sp, maxLines = 1, softWrap = false)
+                    if (g.endless) Text(stringResource(R.string.vroum_distance, g.dist.toInt()), color = Color.White, fontWeight = FontWeight.Bold, fontSize = 12.sp, lineHeight = 15.sp, maxLines = 1)
                 }
             }
         }
