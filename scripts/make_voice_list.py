@@ -303,6 +303,10 @@ def build():
             add(lang, "soft", "name", s[r], source=r)
         for r in sorted(k for k in s if k.startswith("mascot_say_")):   # BrainRot, la mascotte (res/values*/mascot.xml)
             add(lang, "soft", "prompt", s[r], say=normalize(s[r]), source=r)
+        for r in sorted(k for k in s if k.startswith("space_say_")):        # « Le voyage dans l'espace » : un secret par astre
+            add(lang, "soft", "prompt", s[r], source=r)
+        for r in ("sun", "mercury", "venus", "earth", "moon", "mars", "jupiter", "saturn", "uranus", "neptune"):
+            add(lang, "soft", "name", s["space_" + r], source="space_" + r)
         for d in range(11):                                    # 10 : quiz « Compte ! »
             add(lang, "soft", "digit", str(d), say=DIGITS[lang][d].capitalize() + ".", source="digit")
         for letter in letters[lang]:
