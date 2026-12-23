@@ -27,9 +27,18 @@ internal class BallKind(
     var hx = 0f; var hz = 0f; var h = 0f; var foot = 0f; var size = 0f; var need = 0f; var reach = 0f
     lateinit var near: BallMesh
     lateinit var far: BallMesh
+    /** Pour ce qui est minuscule à l'écran, et pour toutes les ombres. */
+    lateinit var mini: BallMesh
+
+    /** Le modelage à la finesse [q], fondu de plus en plus fort (grilles de [cells] cases, 0 = tel quel) jusqu'à tenir en [limit] triangles. */
+    private fun light(q: Float, limit: Int, vararg cells: Int): Clay {
+        val full = Clay(q).also { it.make() }; var c = full
+        for (n in cells) { c = if (n == 0) full else full.melt(n, 0.95f / n); if (c.ni <= 3 * limit) break }
+        return c
+    }
 
     fun build() {
-        near = Clay(1f).also { it.make() }.bake(); far = Clay(0.5f).also { it.make() }.bake()
+        near = Clay(1f).also { it.make() }.bake(); far = light(0.5f, 1300, 0, 20, 14).bake(); mini = light(0.34f, 520, 11, 8, 6).bake()
         hx = max(-near.lo[0], near.hi[0]); hz = max(-near.lo[2], near.hi[2]); h = near.hi[1]
         foot = min(hx, hz) * 0.55f + max(hx, hz) * 0.35f
         val dx = 2f * hx; val dz = 2f * hz

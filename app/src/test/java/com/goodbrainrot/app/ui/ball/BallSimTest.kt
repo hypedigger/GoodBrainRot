@@ -47,8 +47,10 @@ class BallSimTest {
 
     @Test fun catalogue() {
         BallKinds.build(); var near = 0
-        for (k in BallKinds.ALL) { near += k.near.count / 3; println("%-12s need=%.3f size=%.3f foot=%.2f h=%.2f tris=%d/%d verts=%d".format(k.id, k.need, k.size, k.foot, k.h, k.near.count / 3, k.far.count / 3, k.near.verts)) }
+        for (k in BallKinds.ALL) { near += k.near.count / 3; println("%-12s need=%.3f size=%.3f foot=%.2f h=%.2f tris=%d/%d/%d verts=%d".format(k.id, k.need, k.size, k.foot, k.h, k.near.count / 3, k.far.count / 3, k.mini.count / 3, k.near.verts)) }
         println("total $near triangles")
+        // la version minuscule reste légère et garde la silhouette (elle fait aussi les ombres)
+        for (k in BallKinds.ALL) { assertTrue(k.id + " mini is heavy: ${k.mini.count / 3}", k.mini.count / 3 in 4..900); for (a in 0..2) { val full = k.near.hi[a] - k.near.lo[a]; assertTrue(k.id + " mini lost its shape", k.mini.hi[a] - k.mini.lo[a] > 0.7f * full) } }
         for (k in BallKinds.ALL) if (!k.deco) { assertTrue(k.id + " floats", abs(k.near.lo[1]) < 0.15f * maxOf(1f, k.h)); assertTrue(k.id, k.need > 0f && k.word.isNotEmpty()) }
     }
 }

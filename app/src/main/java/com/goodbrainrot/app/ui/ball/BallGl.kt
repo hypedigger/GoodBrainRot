@@ -68,6 +68,8 @@ internal class BallRenderer(private val stage: BallStage) : GLSurfaceView.Render
         const val TAG = "BallGl"; const val INST = 12; const val MAXI = 1700; const val ICON = 288
         /** Niveaux de qualité, du plus léger au plus beau : échelle, échantillons, taille des ombres. */
         private val SCALE = floatArrayOf(0.50f, 0.62f, 0.75f, 0.90f); private val MSAA = intArrayOf(0, 0, 2, 4); private val SHADOW = intArrayOf(768, 1024, 1536, 2048)
+        /** Taille à l'écran à partir de laquelle on montre le modèle fin, par niveau de qualité ; en dessous de [MINI], le minuscule. */
+        private val NEAR = floatArrayOf(0.34f, 0.17f, 0.10f, 0.075f); private const val MINI = 0.042f
         /** Niveau qui convenait à cet appareil la dernière fois. */
         @Volatile private var goodTier = 2
         private val noise: ByteBuffer by lazy { noiseBytes() }
@@ -99,7 +101,7 @@ internal class BallRenderer(private val stage: BallStage) : GLSurfaceView.Render
     private var viewW = 1; private var viewH = 1; private var tier = goodTier
     private lateinit var pObj: Prog; private lateinit var pSee: Prog; private lateinit var pSh: Prog; private lateinit var pBall: Prog; private lateinit var pGround: Prog
     private lateinit var pSpot: Prog; private lateinit var pFx: Prog; private lateinit var pSky: Prog; private lateinit var pDown: Prog; private lateinit var pBlur: Prog; private lateinit var pFinal: Prog; private lateinit var pFinalAa: Prog
-    private var near = arrayOfNulls<Gpu>(0); private var far = arrayOfNulls<Gpu>(0)
+    private var near = arrayOfNulls<Gpu>(0); private var far = arrayOfNulls<Gpu>(0); private var mini = arrayOfNulls<Gpu>(0)
     private var quad = 0; private var instVbo = 0; private var instCap = 0; private var texNoise = 0; private var texMap = 0; private var ground: Gpu? = null; private var groundOf: BallScene? = null
     private var fboMs = 0; private var rbC = 0; private var rbD = 0; private var fboScene = 0; private var texScene = 0; private var rbD1 = 0; private var fbW = 1; private var fbH = 1
     private val fboS = IntArray(4); private val texS = IntArray(4); private var fboShadow = 0; private var texShadow = 0; private var shSize = 1024
@@ -225,7 +227,7 @@ internal class BallRenderer(private val stage: BallStage) : GLSurfaceView.Render
 
     private fun frame(dt: Float) {
         if (!BallKinds.ready) { sky(null); return }
-        if (near.isEmpty()) { near = Array(BallKinds.ALL.size) { mesh(BallKinds.ALL[it].near) }; far = Array(BallKinds.ALL.size) { mesh(BallKinds.ALL[it].far) }; cnt = IntArray(near.size * 2); start = IntArray(near.size * 2); fillAt = IntArray(near.size * 2) }
+        if (near.isEmpty()) { near = Array(BallKinds.ALL.size) { mesh(BallKinds.ALL[it].near) }; far = Array(BallKinds.ALL.size) { mesh(BallKinds.ALL[it].far) }; mini = Array(BallKinds.ALL.size) { mesh(BallKinds.ALL[it].mini) }; cnt = IntArray(near.size * 3); start = IntArray(near.size * 3); fillAt = IntArray(near.size * 3) }
         stage.w = viewW.toFloat(); stage.h = viewH.toFloat()
         stage.adopt(); stage.step(dt)
         repeat(2) { iconQueue.poll()?.let { k -> if (!icons.containsKey(k)) { icon(k); onIcon?.invoke(k) } } }
@@ -303,18 +305,19 @@ internal class BallRenderer(private val stage: BallStage) : GLSurfaceView.Render
     }
 
     // ------------------------------------------------------------------ objets
-    private fun put(kind: Int, close: Boolean, x: Float, y: Float, z: Float, s: Float, q: FloatArray, tint: Int, wob: Float, flash: Float) {
+    /** [lod] : 0 de près, 1 de loin, 2 minuscule. */
+    private fun put(kind: Int, lod: Int, x: Float, y: Float, z: Float, s: Float, q: FloatArray, tint: Int, wob: Float, flash: Float) {
         if (nVis >= MAXI) return
         val o = nVis * INST; tmp[o] = x; tmp[o + 1] = y; tmp[o + 2] = z; tmp[o + 3] = s; tmp[o + 4] = q[0]; tmp[o + 5] = q[1]; tmp[o + 6] = q[2]; tmp[o + 7] = q[3]
         tmp[o + 8] = Float.fromBits(((tint shr 16) and 255) or (tint and 0xFF00) or ((tint and 255) shl 16) or (0x3F shl 24)); tmp[o + 9] = wob; tmp[o + 10] = flash; tmp[o + 11] = 0f
-        val b = kind * 2 + (if (close) 0 else 1); slot[nVis++] = b; cnt[b]++
+        val b = kind * 3 + lod; slot[nVis++] = b; cnt[b]++
     }
     private fun seen(x: Float, y: Float, z: Float, r: Float): Boolean { for (i in 0..5) if (planes[i * 4] * x + planes[i * 4 + 1] * y + planes[i * 4 + 2] * z + planes[i * 4 + 3] < -r) return false; return true }
 
     /** Choisit ce qui se voit, à quelle finesse, et range les exemplaires par sorte. */
     private fun gather(s: BallScene, r: Float, span: Float) {
         nVis = 0; nDark = 0; nGlow = 0; nFx = 0; cnt.fill(0); val sim = s.sim; val o = sim.o; val m = s.town.mood; val e = stage.eye; val at = stage.at; val bq = stage.q; val clock = stage.clock; val playing = stage.mode == BallStage.Mode.PLAY
-        val px = 2f / tan(stage.fov * PI_F / 360f); val tiny = 0.0055f
+        val px = 2f / tan(stage.fov * PI_F / 360f); val tiny = 0.0055f; val fine = NEAR[tier]
         val spotLift = 0.0035f * sqrt((at[0] - e[0]) * (at[0] - e[0]) + (at[1] - e[1]) * (at[1] - e[1]) + (at[2] - e[2]) * (at[2] - e[2]))
         for (i in 0 until o.n) {
             val st = o.state[i]; if (st == BallObjects.GONE) continue
@@ -341,7 +344,7 @@ internal class BallRenderer(private val stage: BallStage) : GLSurfaceView.Render
                 if (stage.burst < 0f && (vx * dx + vy * dy + vz * dz) / d < -0.30f - rel * 0.8f) continue             // (de l'autre côté de la boule)
                 val rr = k.reach * sc; if (!seen(x, y, z, rr)) continue
                 val scr = size / d * px; if (scr < tiny) continue
-                put(k.index, scr > 0.075f, x, y, z, sc * fade, tq, o.tint[i], wob, if (t < 0.5f) 0.35f * (1f - 2f * t) else 0f); continue
+                put(k.index, if (scr > fine) 0 else if (scr > MINI) 1 else 2, x, y, z, sc * fade, tq, o.tint[i], wob, if (t < 0.5f) 0.35f * (1f - 2f * t) else 0f); continue
             }
             if (!stage.showTown) continue
             var y = o.y[i]; val x = o.x[i]; val z = o.z[i]; val deco = st == BallObjects.DECO
@@ -355,7 +358,7 @@ internal class BallRenderer(private val stage: BallStage) : GLSurfaceView.Render
             if (playing && o.kind[i] == sim.quest) { val a = 0.5f + 0.5f * sin(clock * 5f + i); flash = 0.10f + 0.22f * a; y += size * 0.12f * a }
             if (playing && (i == sim.hint || (sim.beacon && i == sim.finalIndex))) flash = 0.12f + 0.18f * (0.5f + 0.5f * sin(clock * 6f))
             tq[0] = 0f; tq[2] = 0f; tq[1] = sin(o.yaw[i] / 2f); tq[3] = cos(o.yaw[i] / 2f)
-            put(k.index, scr > 0.075f && vis, x, y, z, sc, tq, o.tint[i], wob, flash)
+            put(k.index, if (!vis) 2 else if (scr > fine) 0 else if (scr > MINI) 1 else 2, x, y, z, sc, tq, o.tint[i], wob, flash)
             if (deco) continue
             // ombre de contact, douce, sous chaque objet
             if (vis && scr > 0.012f && nDark < 900) { val a = nDark * INST; val c = cos(o.yaw[i]); val n = sin(o.yaw[i]); val g = if (k.boxy) 1.42f else 1.25f; val lift = (o.y[i] - y) / (size + 1e-3f)
@@ -369,7 +372,7 @@ internal class BallRenderer(private val stage: BallStage) : GLSurfaceView.Render
             if (nFx < 120) { val f = nFx * INST; fxArr[f] = x; fxArr[f + 1] = k.glowY * o.scale[i]; fxArr[f + 2] = z; fxArr[f + 3] = rr * 0.42f; fxArr[f + 4] = 0f; fxArr[f + 5] = 0f; fxArr[f + 6] = 1f; fxArr[f + 7] = 0f; stage.fx.color(fxArr, f + 8, k.glow, 0.20f * m.night); nFx++ }
         }
         if (playing && sim.beacon && sim.finalIndex >= 0 && o.state[sim.finalIndex] == BallObjects.WORLD) { val i = sim.finalIndex; for (j in 0..1) { val f = nFx * INST; fxArr[f] = o.x[i]; fxArr[f + 1] = 18f; fxArr[f + 2] = o.z[i]; fxArr[f + 3] = 34f; fxArr[f + 4] = 5f; fxArr[f + 5] = 0f; fxArr[f + 6] = 0.10f + 0.10f * j; fxArr[f + 7] = 0f; stage.fx.color(fxArr, f + 8, 0xFFD65A, 0.45f + 0.15f * sin(clock * 4f)); nFx++ } }
-        for (p in stage.props) if (p.s > 0f) put(p.kind.index, true, p.p[0], p.p[1], p.p[2], p.s, p.q, p.tint, 0f, 0f)
+        for (p in stage.props) if (p.s > 0f) put(p.kind.index, 0, p.p[0], p.p[1], p.p[2], p.s, p.q, p.tint, 0f, 0f)
         nFx = stage.fx.fill(fxArr, nFx, BallFx.N + 130)
         var a = 0; for (b in cnt.indices) { start[b] = a; fillAt[b] = a; a += cnt[b] }
         for (i in 0 until nVis) { val d = fillAt[slot[i]]++; System.arraycopy(tmp, i * INST, inst, d * INST, INST) }
@@ -386,11 +389,10 @@ internal class BallRenderer(private val stage: BallStage) : GLSurfaceView.Render
     private fun objects(shadow: Boolean, tall: Boolean) {
         val limit = stage.rad * 1.6f
         for (k in BallKinds.ALL) {
-            val b = k.index * 2; val a = cnt[b]; val c = cnt[b + 1]; if (a + c == 0) continue
-            if (shadow) { if (k.id == "cloud") continue; val g = far[k.index]!!; attribs(g, start[b]); GLES30.glDrawElementsInstanced(GLES30.GL_TRIANGLES, g.count, GLES30.GL_UNSIGNED_SHORT, 0, a + c); continue }
+            val b = k.index * 3; val all = cnt[b] + cnt[b + 1] + cnt[b + 2]; if (all == 0) continue
+            if (shadow) { if (k.id == "cloud") continue; val g = mini[k.index]!!; attribs(g, start[b]); GLES30.glDrawElementsInstanced(GLES30.GL_TRIANGLES, g.count, GLES30.GL_UNSIGNED_SHORT, 0, all); continue }
             if ((k.h > limit && !k.deco) != tall) continue
-            if (a > 0) { val g = near[k.index]!!; attribs(g, start[b]); GLES30.glDrawElementsInstanced(GLES30.GL_TRIANGLES, g.count, GLES30.GL_UNSIGNED_SHORT, 0, a) }
-            if (c > 0) { val g = far[k.index]!!; attribs(g, start[b + 1]); GLES30.glDrawElementsInstanced(GLES30.GL_TRIANGLES, g.count, GLES30.GL_UNSIGNED_SHORT, 0, c) }
+            for (l in 0..2) { val n = cnt[b + l]; if (n == 0) continue; val g = (if (l == 0) near else if (l == 1) far else mini)[k.index]!!; attribs(g, start[b + l]); GLES30.glDrawElementsInstanced(GLES30.GL_TRIANGLES, g.count, GLES30.GL_UNSIGNED_SHORT, 0, n) }
         }
     }
 
