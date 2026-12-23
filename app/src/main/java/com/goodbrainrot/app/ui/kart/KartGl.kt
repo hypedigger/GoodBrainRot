@@ -182,6 +182,7 @@ internal class KartRenderer : GLSurfaceView.Renderer {
     private fun frame(s: KartScene, dt: Float) {
         val g = s.game; val w = s.world; val c = cam ?: return; val me = g.me; time += dt; dtNow = dt; drawn = 0
         val wide = fbW > fbH
+        c.lowest = if (!wide && fbH < fbW * 1.9f) 0.24f else 0.40f
         c.update(me, max(dt, 0.0001f), wide, if (g.started) 0f else (g.countT / KartGame.COUNT_S).coerceIn(0f, 1f), g.overT)
         ex = c.ex; ey = c.ey; ez = c.ez
         fw[0] = c.lx - ex; fw[1] = c.ly - ey; fw[2] = c.lz - ez; norm(fw)

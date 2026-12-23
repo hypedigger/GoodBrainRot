@@ -49,7 +49,7 @@ internal class KartCam(private val track: KartTrack) {
         val vx = lx - ex; val vy = ly - ey; val vz = lz - ez; val vl = sqrt(vx * vx + vy * vy + vz * vz).coerceAtLeast(0.01f)
         val ahead = ((px * vx + py * vy + pz * vz) / vl).coerceAtLeast(0.5f); val dot = (f.ux * vx + f.uy * vy + f.uz * vz) / vl
         val wx = f.ux - vx / vl * dot; val wy = f.uy - vy / vl * dot; val wz = f.uz - vz / vl * dot; val wl = sqrt(wx * wx + wy * wy + wz * wz).coerceAtLeast(0.01f)
-        val low = -(px * wx + py * wy + pz * wz) / wl / ahead - LOWEST * tan(fov * 0.0087266f)
+        val low = -(px * wx + py * wy + pz * wz) / wl / ahead - lowest * tan(fov * 0.0087266f)
         if (low > 0f) { val m = low * vl / wl; lx -= wx * m; ly -= wy * m; lz -= wz * m }
         // avant le départ : un quart de tour autour de la grille ; après l'arrivée : la caméra passe devant et salue le pilote
         val turn = if (over > 0f) smooth(min(1f, over / 2.4f)) else 0f
@@ -67,6 +67,7 @@ internal class KartCam(private val track: KartTrack) {
         ux += (x - ux) * kk; uy += (y - uy) * kk; uz += (z - uz) * kk
     }
     private var roll = 0.42f
-    private companion object { const val LOWEST = 0.40f }   // le milieu du kart, au plus bas : 70 % de la hauteur de l'image
+    /** Le milieu du kart, au plus bas (0 = milieu de l'image, 1 = bas) ; moins sur un écran court, où les boutons montent plus haut. */
+    var lowest = 0.40f
     private fun smooth(x: Float) = x * x * (3f - 2f * x)
 }
