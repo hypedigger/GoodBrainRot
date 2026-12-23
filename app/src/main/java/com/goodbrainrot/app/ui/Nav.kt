@@ -106,6 +106,9 @@ object Routes {
     const val JELLY = "jelly"
     const val TROPHIES = "trophies"
     const val DRAWING = "drawing"
+    /** Les livres animés, et l'histoire du soir. */
+    const val STORIES = "stories"
+    const val BEDTIME = "bedtime"
     const val SCRIBBLE = "scribble"
     const val MATTER = "matter"
     /** L'album d'autocollants, ouvert à la page [page] (« » : la première qui n'est pas vide). */
@@ -142,7 +145,8 @@ private const val FADE_MS = 160
 /** Menus calmes : la cadence d'image y baisse vite quand on ne touche à rien (voir [FramePacer]). */
 private val CALM_ROUTES = setOf(
     Routes.WARNING, Routes.HOME, Routes.HUB_MUSIC, Routes.HUB_GUESS, Routes.HUB_DEVINE, Routes.HUB_LISTEN, Routes.HUB_CREATE, Routes.HUB_LITTLE, Routes.HUB_LETTERS, Routes.HUB_MATHS,
-    Routes.LEARN, Routes.LEARN_LIST, Routes.ANIMAL_SOUNDS, Routes.VEHICLES, Routes.TROPHIES, Routes.ALBUM, Routes.WARDROBE, Routes.PARENTS, Routes.OPTIONS
+    Routes.LEARN, Routes.LEARN_LIST, Routes.ANIMAL_SOUNDS, Routes.VEHICLES, Routes.TROPHIES, Routes.ALBUM, Routes.WARDROBE, Routes.PARENTS, Routes.OPTIONS,
+    Routes.STORIES, Routes.BEDTIME
 )
 
 @Composable
@@ -305,6 +309,8 @@ fun AppNavHost() {
         composable(Routes.ALBUM, arguments = listOf(navArgument("page") { type = NavType.StringType; defaultValue = "" })) { e ->
             StickerAlbumScreen(page = e.arguments?.getString("page") ?: "", onOpenActivity = openActivity, onBack = back)
         }
+        composable(Routes.STORIES) { com.goodbrainrot.app.ui.popup.StoriesScreen(onBack = back, onAlbum = { openActivity(Routes.album()) }, onGoal = openActivity) }
+        composable(Routes.BEDTIME) { com.goodbrainrot.app.ui.popup.BedtimeScreen(onBack = back) }
         composable(Routes.WARDROBE) { com.goodbrainrot.app.ui.mascot.WardrobeScreen(onOpenActivity = openActivity, onBack = back) }
         composable(Routes.DRAWING) { DrawingScreen(onBack = back) }
         composable(Routes.SCRIBBLE) { ScribbleScreen(onBack = back) }

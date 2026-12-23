@@ -1,5 +1,12 @@
 # Nouveautés — GoodBrainRot
 
+## 6.3 — 2026-12-23
+- **Nouveau jeu : « Les Copains Boing »**, l'arène des compagnons, sur l'île aux surprises. On choisit et on habille son compagnon, puis on joue de petits matchs en mousse. Seize pouvoirs, et quinze se gagnent en apprenant dans les quiz.
+- **Vroum : une vraie course en 3D.** Trois circuits arc-en-ciel avec montées, virages penchés et loopings, huit karts conduits par des animaux, et des bonus à lancer. À choisir avec la carte « Course 3D ».
+- **Nouveau : « Livres animés »**, dans « Écoute ». On tourne la page et le décor se dresse. Trois livres, et le héros ressemble à l'enfant.
+- **Nouveau : « Histoire du soir »**. L'enfant choisit qui, où et avec quoi, et l'histoire se raconte doucement.
+- Roulacolle : quand l'enfant ne trouve plus rien, le jeu montre un objet que la boule peut vraiment atteindre.
+
 ## 6.2 — 2026-12-23
 - **Nouveau : « Gribouillis », le dessin des tout-petits.** On pose le doigt, ça dessine ; on relève, on rappuie, la couleur change. Deux gros boutons seulement : revenir en arrière et revenir en avant (tenus appuyés, ils défilent). Il est dans « Petites mains » et dans « Créer », à côté de l'atelier de dessin.
 - **Nouveau jeu : « Roulacolle ».** Une boule qui roule et attrape tout ce qu'elle touche, du bouton jusqu'à la maison. Chaque objet est nommé, dans les cinq langues.

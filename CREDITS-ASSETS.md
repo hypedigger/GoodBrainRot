@@ -395,12 +395,14 @@ All bundled images were resolved.
 Third-party sprites of the space shooter, converted to WebP (the boss images were also cleaned up), and the menu icon of
 "A dinosaur at home", rendered from the app's own 3D model. `enemy_a` and
 `enemy_b` are pixel-identical to `ship_0000.png` and `ship_0008.png` of the Kenney pack. All the other sprites and
-illustrations of the app are listed under "AI-generated content".
+illustrations of the app are listed under "AI-generated content". The two `ic_story_*` icons are drawn by a script of this
+repository, without AI.
 
 | Local file | Source | Author | License |
 |---|---|---|---|
 | `dino_home_icon.webp` | [Render of the app's own 3D triceratops](https://github.com/hypedigger/GoodBrainRot) | HypeDigger | [MIT](https://opensource.org/license/mit) |
 | `enemy_a.webp`, `enemy_b.webp` | [Pixel Shmup](https://kenney.nl/assets/pixel-shmup) | Kenney | CC0 |
+| `ic_story_popup.webp`, `ic_story_evening.webp` (menu icons of the story corner) | Original drawing (`scripts/make_story_icons.py`) | — | repository licence |
 
 ## AI-generated content
 
