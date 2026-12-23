@@ -2088,6 +2088,16 @@
   "lang": "en",
   "voice": "soft",
   "kind": "name",
+  "text": "Colors",
+  "say": "Colors.",
+  "sources": [
+   "matter_dye"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
   "text": "Comoros",
   "say": "Comoros.",
   "sources": [
@@ -2577,6 +2587,16 @@
   "lang": "en",
   "voice": "soft",
   "kind": "name",
+  "text": "Fire",
+  "say": "Fire.",
+  "sources": [
+   "matter_fire"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
   "text": "Fire hydrant",
   "say": "Fire hydrant.",
   "sources": [
@@ -2977,6 +2997,16 @@
   "lang": "en",
   "voice": "soft",
   "kind": "name",
+  "text": "Icy wind",
+  "say": "Icy wind.",
+  "sources": [
+   "matter_frost"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
   "text": "Iguanodon",
   "say": "Iguanodon.",
   "sources": [
@@ -3215,6 +3245,16 @@
   "say": "Latvia.",
   "sources": [
    "flag:lv"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Lava",
+  "say": "Lava.",
+  "sources": [
+   "matter_lava"
   ]
  },
  {
@@ -3928,6 +3968,16 @@
   "lang": "en",
   "voice": "soft",
   "kind": "name",
+  "text": "Pebbles",
+  "say": "Pebbles.",
+  "sources": [
+   "matter_stones"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
   "text": "Pencil",
   "say": "Pencil.",
   "sources": [
@@ -4154,6 +4204,16 @@
   "lang": "en",
   "voice": "soft",
   "kind": "name",
+  "text": "Rainbow sand",
+  "say": "Rainbow sand.",
+  "sources": [
+   "matter_rainbow"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
   "text": "Rectangle",
   "say": "Rectangle.",
   "sources": [
@@ -4287,6 +4347,16 @@
   "lang": "en",
   "voice": "soft",
   "kind": "name",
+  "text": "Sand",
+  "say": "Sand.",
+  "sources": [
+   "matter_sand"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
   "text": "Saudi Arabia",
   "say": "Saudi Arabia.",
   "sources": [
@@ -4322,6 +4392,16 @@
   "say": "Seamstress.",
   "sources": [
    "job_tailor"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Seeds",
+  "say": "Seeds.",
+  "sources": [
+   "matter_seeds"
   ]
  },
  {
@@ -4470,6 +4550,16 @@
   "lang": "en",
   "voice": "soft",
   "kind": "name",
+  "text": "Snow",
+  "say": "Snow.",
+  "sources": [
+   "matter_snow"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
   "text": "Snowflake",
   "say": "Snowflake.",
   "sources": [
@@ -4555,6 +4645,16 @@
   "say": "Spinosaurus.",
   "sources": [
    "dinos:spinosaurus"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Spoon",
+  "say": "Spoon.",
+  "sources": [
+   "matter_spoon"
   ]
  },
  {
@@ -5106,6 +5206,16 @@
   "say": "Waiter.",
   "sources": [
    "job_waiter"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Water",
+  "say": "Water.",
+  "sources": [
+   "matter_water"
   ]
  },
  {
@@ -7695,6 +7805,16 @@
   "lang": "en",
   "voice": "soft",
   "kind": "prompt",
+  "text": "A seed drinks water, and a flower grows!",
+  "say": "A seed drinks water, and a flower grows!",
+  "sources": [
+   "fact_flower"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Again! I want to dance!",
   "say": "Again! I want to dance!",
   "sources": [
@@ -7709,6 +7829,16 @@
   "say": "Again, again!",
   "sources": [
    "mascot_say_touch2"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Blue and yellow make green!",
+  "say": "Blue and yellow make green!",
+  "sources": [
+   "fact_green"
   ]
  },
  {
@@ -7865,6 +7995,16 @@
   "lang": "en",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Fill the box with water!",
+  "say": "Fill the box with water!",
+  "sources": [
+   "wonder_pool"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Find the mommy!",
   "say": "Find the mommy!",
   "sources": [
@@ -7905,6 +8045,26 @@
   "lang": "en",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Grow a flower!",
+  "say": "Grow a flower!",
+  "sources": [
+   "wonder_flower"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Grow a water lily!",
+  "say": "Grow a water lily!",
+  "sources": [
+   "wonder_lily"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Hee hee, that tickles!",
   "say": "Hee hee, that tickles!",
   "sources": [
@@ -7939,6 +8099,16 @@
   "say": "Hooray! What a super brain!",
   "sources": [
    "mascot_say_three1"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Hot water rises as steam and falls back as rain!",
+  "say": "Hot water rises as steam and falls back as rain!",
+  "sources": [
+   "fact_rain"
   ]
  },
  {
@@ -8105,6 +8275,16 @@
   "lang": "en",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Keep pressing to empty the box",
+  "say": "Keep pressing to empty the box.",
+  "sources": [
+   "matter_empty_how"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Line up four friends!",
   "say": "Line up four friends!",
   "sources": [
@@ -8189,6 +8369,46 @@
   "say": "Look! A new costume!",
   "sources": [
    "mascot_say_costume_new"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Make a toy float!",
+  "say": "Make a toy float!",
+  "sources": [
+   "wonder_float"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Make it rain!",
+  "say": "Make it rain!",
+  "sources": [
+   "wonder_rain"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Make some ice!",
+  "say": "Make some ice!",
+  "sources": [
+   "wonder_ice"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Make the water green!",
+  "say": "Make the water green!",
+  "sources": [
+   "wonder_green"
   ]
  },
  {
@@ -8445,6 +8665,16 @@
   "lang": "en",
   "voice": "soft",
   "kind": "prompt",
+  "text": "The toy is light, so it floats!",
+  "say": "The toy is light, so it floats!",
+  "sources": [
+   "fact_float"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "There you are! What fun!",
   "say": "There you are! What fun!",
   "sources": [
@@ -8465,10 +8695,80 @@
   "lang": "en",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Turn lava into stone!",
+  "say": "Turn lava into stone!",
+  "sources": [
+   "wonder_stone"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Turn sand into glass!",
+  "say": "Turn sand into glass!",
+  "sources": [
+   "wonder_glass"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Two stars, that is great!",
   "say": "Two stars, that is great!",
   "sources": [
    "mascot_say_two2"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Very cold water turns into ice!",
+  "say": "Very cold water turns into ice!",
+  "sources": [
+   "fact_ice"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Very, very hot sand melts and turns into glass!",
+  "say": "Very, very hot sand melts and turns into glass!",
+  "sources": [
+   "fact_glass"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Water always spreads out flat!",
+  "say": "Water always spreads out flat!",
+  "sources": [
+   "fact_pool"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Water cools the lava, and it turns into stone!",
+  "say": "Water cools the lava, and it turns into stone!",
+  "sources": [
+   "fact_stone"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Water lilies live on the water!",
+  "say": "Water lilies live on the water!",
+  "sources": [
+   "fact_lily"
   ]
  },
  {
@@ -11671,6 +11971,36 @@
   "lang": "es",
   "voice": "soft",
   "kind": "name",
+  "text": "El agua",
+  "say": "El agua.",
+  "sources": [
+   "matter_water"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
+  "text": "El fuego",
+  "say": "El fuego.",
+  "sources": [
+   "matter_fire"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
+  "text": "El viento helado",
+  "say": "El viento helado.",
+  "sources": [
+   "matter_frost"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
   "text": "Electricista",
   "say": "Electricista.",
   "sources": [
@@ -12458,10 +12788,80 @@
   "lang": "es",
   "voice": "soft",
   "kind": "name",
+  "text": "La arena",
+  "say": "La arena.",
+  "sources": [
+   "matter_sand"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
+  "text": "La arena arcoíris",
+  "say": "La arena arcoíris.",
+  "sources": [
+   "matter_rainbow"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
+  "text": "La cuchara",
+  "say": "La cuchara.",
+  "sources": [
+   "matter_spoon"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
+  "text": "La lava",
+  "say": "La lava.",
+  "sources": [
+   "matter_lava"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
+  "text": "La nieve",
+  "say": "La nieve.",
+  "sources": [
+   "matter_snow"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
   "text": "Laos",
   "say": "Laos.",
   "sources": [
    "flag:la"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Las piedras",
+  "say": "Las piedras.",
+  "sources": [
+   "matter_stones"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Las semillas",
+  "say": "Las semillas.",
+  "sources": [
+   "matter_seeds"
   ]
  },
  {
@@ -12564,6 +12964,16 @@
   "sources": [
    "animal_wolf",
    "animals:wolf"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Los colores",
+  "say": "Los colores.",
+  "sources": [
+   "matter_dye"
   ]
  },
  {
@@ -16857,6 +17267,26 @@
   "lang": "es",
   "voice": "soft",
   "kind": "prompt",
+  "text": "El agua enfría la lava y se vuelve piedra.",
+  "say": "El agua enfría la lava y se vuelve piedra.",
+  "sources": [
+   "fact_stone"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "El juguete es ligero: ¡flota!",
+  "say": "El juguete es ligero: ¡flota!",
+  "sources": [
+   "fact_float"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Es demasiado",
   "say": "Es demasiado.",
   "sources": [
@@ -16981,6 +17411,26 @@
   "say": "La mamá del ternero.",
   "sources": [
    "find_mama_named:baby_cow"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "La semilla bebe agua y la flor crece.",
+  "say": "La semilla bebe agua y la flor crece.",
+  "sources": [
+   "fact_flower"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Mantén pulsado para vaciar la caja",
+  "say": "Mantén pulsado para vaciar la caja.",
+  "sources": [
+   "matter_empty_how"
   ]
  },
  {
@@ -17627,10 +18077,80 @@
   "lang": "es",
   "voice": "soft",
   "kind": "prompt",
+  "text": "¡Convierte la arena en vidrio!",
+  "say": "¡Convierte la arena en vidrio!",
+  "sources": [
+   "wonder_glass"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "¡Convierte la lava en piedra!",
+  "say": "¡Convierte la lava en piedra!",
+  "sources": [
+   "wonder_stone"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "¡Dos estrellas, qué bien!",
   "say": "¡Dos estrellas, qué bien!",
   "sources": [
    "mascot_say_two2"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "¡El agua caliente sube como vapor y cae como lluvia!",
+  "say": "¡El agua caliente sube como vapor y cae como lluvia!",
+  "sources": [
+   "fact_rain"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "¡El agua muy fría se vuelve hielo!",
+  "say": "¡El agua muy fría se vuelve hielo!",
+  "sources": [
+   "fact_ice"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "¡El agua siempre queda bien plana!",
+  "say": "¡El agua siempre queda bien plana!",
+  "sources": [
+   "fact_pool"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "¡El azul y el amarillo hacen verde!",
+  "say": "¡El azul y el amarillo hacen verde!",
+  "sources": [
+   "fact_green"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "¡El nenúfar vive en el agua!",
+  "say": "¡El nenúfar vive en el agua!",
+  "sources": [
+   "fact_lily"
   ]
  },
  {
@@ -17667,6 +18187,66 @@
   "lang": "es",
   "voice": "soft",
   "kind": "prompt",
+  "text": "¡Haz agua verde!",
+  "say": "¡Haz agua verde!",
+  "sources": [
+   "wonder_green"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "¡Haz crecer un nenúfar!",
+  "say": "¡Haz crecer un nenúfar!",
+  "sources": [
+   "wonder_lily"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "¡Haz crecer una flor!",
+  "say": "¡Haz crecer una flor!",
+  "sources": [
+   "wonder_flower"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "¡Haz flotar un juguete!",
+  "say": "¡Haz flotar un juguete!",
+  "sources": [
+   "wonder_float"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "¡Haz hielo!",
+  "say": "¡Haz hielo!",
+  "sources": [
+   "wonder_ice"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "¡Haz que llueva!",
+  "say": "¡Haz que llueva!",
+  "sources": [
+   "wonder_rain"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "¡Hola! ¿Jugamos juntos?",
   "say": "¡Hola! ¿Jugamos juntos?",
   "sources": [
@@ -17697,10 +18277,30 @@
   "lang": "es",
   "voice": "soft",
   "kind": "prompt",
+  "text": "¡La arena muy, muy caliente se derrite y se vuelve vidrio!",
+  "say": "¡La arena muy, muy caliente se derrite y se vuelve vidrio!",
+  "sources": [
+   "fact_glass"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "¡Limpia la miel!",
   "say": "¡Limpia la miel!",
   "sources": [
    "jelly_say_honey"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "¡Llena la caja de agua!",
+  "say": "¡Llena la caja de agua!",
+  "sources": [
+   "wonder_pool"
   ]
  },
  {
@@ -21284,6 +21884,46 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "name",
+  "text": "L'eau",
+  "say": "L'eau.",
+  "sources": [
+   "matter_water"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "La cuillère",
+  "say": "La cuillère.",
+  "sources": [
+   "matter_spoon"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "La lave",
+  "say": "La lave.",
+  "sources": [
+   "matter_lava"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "La neige",
+  "say": "La neige.",
+  "sources": [
+   "matter_snow"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
   "text": "Lampadaire",
   "say": "Lampadaire.",
   "sources": [
@@ -21319,6 +21959,76 @@
   "sources": [
    "animal_rabbit",
    "animals:rabbit"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Le feu",
+  "say": "Le feu.",
+  "sources": [
+   "matter_fire"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Le sable",
+  "say": "Le sable.",
+  "sources": [
+   "matter_sand"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Le sable arc-en-ciel",
+  "say": "Le sable arc-en-ciel.",
+  "sources": [
+   "matter_rainbow"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Le vent glacé",
+  "say": "Le vent glacé.",
+  "sources": [
+   "matter_frost"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Les cailloux",
+  "say": "Les cailloux.",
+  "sources": [
+   "matter_stones"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Les couleurs",
+  "say": "Les couleurs.",
+  "sources": [
+   "matter_dye"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Les graines",
+  "say": "Les graines.",
+  "sources": [
+   "matter_seeds"
   ]
  },
  {
@@ -25909,6 +26619,26 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Change la lave en pierre !",
+  "say": "Change la lave en pierre !",
+  "sources": [
+   "wonder_stone"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Change le sable en verre !",
+  "say": "Change le sable en verre !",
+  "sources": [
+   "wonder_glass"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Chaque couleur dans son panier !",
   "say": "Chaque couleur dans son panier !",
   "sources": [
@@ -26229,10 +26959,70 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Fabrique de la glace !",
+  "say": "Fabrique de la glace !",
+  "sources": [
+   "wonder_ice"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Fais de l'eau verte !",
+  "say": "Fais de l'eau verte !",
+  "sources": [
+   "wonder_green"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Fais descendre les œufs dans les paniers !",
   "say": "Fais descendre les œufs dans les paniers !",
   "sources": [
    "jelly_say_egg"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Fais flotter un jouet !",
+  "say": "Fais flotter un jouet !",
+  "sources": [
+   "wonder_float"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Fais pousser un nénuphar !",
+  "say": "Fais pousser un nénuphar !",
+  "sources": [
+   "wonder_lily"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Fais pousser une fleur !",
+  "say": "Fais pousser une fleur !",
+  "sources": [
+   "wonder_flower"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Fais tomber la pluie !",
+  "say": "Fais tomber la pluie !",
+  "sources": [
+   "wonder_rain"
   ]
  },
  {
@@ -26269,10 +27059,100 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "prompt",
+  "text": "L'eau chaude monte en vapeur, puis retombe en pluie !",
+  "say": "L'eau chaude monte en vapeur, puis retombe en pluie !",
+  "sources": [
+   "fact_rain"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "L'eau refroidit la lave : elle devient de la pierre !",
+  "say": "L'eau refroidit la lave : elle devient de la pierre !",
+  "sources": [
+   "fact_stone"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "L'eau s'étale toujours bien à plat !",
+  "say": "L'eau s'étale toujours bien à plat !",
+  "sources": [
+   "fact_pool"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "L'eau très froide devient de la glace !",
+  "say": "L'eau très froide devient de la glace !",
+  "sources": [
+   "fact_ice"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "La graine boit de l'eau, et la fleur pousse !",
+  "say": "La graine boit de l'eau, et la fleur pousse !",
+  "sources": [
+   "fact_flower"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Le bleu et le jaune font du vert !",
+  "say": "Le bleu et le jaune font du vert !",
+  "sources": [
+   "fact_green"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Le jouet est léger : il flotte !",
+  "say": "Le jouet est léger : il flotte !",
+  "sources": [
+   "fact_float"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Le nénuphar vit sur l'eau !",
+  "say": "Le nénuphar vit sur l'eau !",
+  "sources": [
+   "fact_lily"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Le plus grand d’abord !",
   "say": "Le plus grand d’abord !",
   "sources": [
    "little_say_tower"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Le sable très, très chaud fond et devient du verre !",
+  "say": "Le sable très, très chaud fond et devient du verre !",
+  "sources": [
+   "fact_glass"
   ]
  },
  {
@@ -26433,6 +27313,26 @@
   "say": "Regarde ! Un nouveau costume !",
   "sources": [
    "mascot_say_costume_new"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Remplis la boîte d'eau !",
+  "say": "Remplis la boîte d'eau !",
+  "sources": [
+   "wonder_pool"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Reste appuyé pour vider la boîte",
+  "say": "Reste appuyé pour vider la boîte.",
+  "sources": [
+   "matter_empty_how"
   ]
  },
  {
@@ -30156,6 +31056,36 @@
   "lang": "it",
   "voice": "soft",
   "kind": "name",
+  "text": "I colori",
+  "say": "I colori.",
+  "sources": [
+   "matter_dye"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
+  "text": "I sassolini",
+  "say": "I sassolini.",
+  "sources": [
+   "matter_stones"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
+  "text": "I semi",
+  "say": "I semi.",
+  "sources": [
+   "matter_seeds"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
   "text": "Idrante",
   "say": "Idrante.",
   "sources": [
@@ -30180,6 +31110,36 @@
   "say": "Iguanodonte.",
   "sources": [
    "dinos:iguanodon"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Il cucchiaio",
+  "say": "Il cucchiaio.",
+  "sources": [
+   "matter_spoon"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Il fuoco",
+  "say": "Il fuoco.",
+  "sources": [
+   "matter_fire"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Il vento gelido",
+  "say": "Il vento gelido.",
+  "sources": [
+   "matter_frost"
   ]
  },
  {
@@ -30363,6 +31323,56 @@
   "say": "Kuwait.",
   "sources": [
    "flag:kw"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
+  "text": "L'acqua",
+  "say": "L'acqua.",
+  "sources": [
+   "matter_water"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
+  "text": "La lava",
+  "say": "La lava.",
+  "sources": [
+   "matter_lava"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
+  "text": "La neve",
+  "say": "La neve.",
+  "sources": [
+   "matter_snow"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
+  "text": "La sabbia",
+  "say": "La sabbia.",
+  "sources": [
+   "matter_sand"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
+  "text": "La sabbia arcobaleno",
+  "say": "La sabbia arcobaleno.",
+  "sources": [
+   "matter_rainbow"
   ]
  },
  {
@@ -35051,6 +36061,16 @@
   "lang": "it",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Crea il ghiaccio!",
+  "say": "Crea il ghiaccio!",
+  "sources": [
+   "wonder_ice"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Dove ce ne sono di meno?",
   "say": "Dove ce ne sono di meno?",
   "sources": [
@@ -35111,6 +36131,56 @@
   "lang": "it",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Fai cadere la pioggia!",
+  "say": "Fai cadere la pioggia!",
+  "sources": [
+   "wonder_rain"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Fai crescere un fiore!",
+  "say": "Fai crescere un fiore!",
+  "sources": [
+   "wonder_flower"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Fai crescere una ninfea!",
+  "say": "Fai crescere una ninfea!",
+  "sources": [
+   "wonder_lily"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Fai diventare verde l'acqua!",
+  "say": "Fai diventare verde l'acqua!",
+  "sources": [
+   "wonder_green"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Fai galleggiare un giocattolo!",
+  "say": "Fai galleggiare un giocattolo!",
+  "sources": [
+   "wonder_float"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Fai scendere le uova nei cestini!",
   "say": "Fai scendere le uova nei cestini!",
   "sources": [
@@ -35151,10 +36221,100 @@
   "lang": "it",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Il blu e il giallo fanno il verde!",
+  "say": "Il blu e il giallo fanno il verde!",
+  "sources": [
+   "fact_green"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Il giocattolo è leggero: galleggia!",
+  "say": "Il giocattolo è leggero: galleggia!",
+  "sources": [
+   "fact_float"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Il seme beve l'acqua e il fiore cresce!",
+  "say": "Il seme beve l'acqua e il fiore cresce!",
+  "sources": [
+   "fact_flower"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Impariamo insieme. Riproviamo?",
   "say": "Impariamo insieme. Riproviamo?",
   "sources": [
    "mascot_say_one1"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "L'acqua calda sale come vapore e ricade come pioggia!",
+  "say": "L'acqua calda sale come vapore e ricade come pioggia!",
+  "sources": [
+   "fact_rain"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "L'acqua molto fredda diventa ghiaccio!",
+  "say": "L'acqua molto fredda diventa ghiaccio!",
+  "sources": [
+   "fact_ice"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "L'acqua raffredda la lava, che diventa pietra!",
+  "say": "L'acqua raffredda la lava, che diventa pietra!",
+  "sources": [
+   "fact_stone"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "L'acqua si distende sempre piatta!",
+  "say": "L'acqua si distende sempre piatta!",
+  "sources": [
+   "fact_pool"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "La ninfea vive sull'acqua!",
+  "say": "La ninfea vive sull'acqua!",
+  "sources": [
+   "fact_lily"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "La sabbia caldissima si scioglie e diventa vetro!",
+  "say": "La sabbia caldissima si scioglie e diventa vetro!",
+  "sources": [
+   "fact_glass"
   ]
  },
  {
@@ -35451,6 +36611,16 @@
   "lang": "it",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Riempi la scatola d'acqua!",
+  "say": "Riempi la scatola d'acqua!",
+  "sources": [
+   "wonder_pool"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Rompi il ghiaccio!",
   "say": "Rompi il ghiaccio!",
   "sources": [
@@ -35481,10 +36651,40 @@
   "lang": "it",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Tieni premuto per svuotare la scatola",
+  "say": "Tieni premuto per svuotare la scatola.",
+  "sources": [
+   "matter_empty_how"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Tocca l’amico che brilla!",
   "say": "Tocca l’amico che brilla!",
   "sources": [
    "jelly_tap_power"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Trasforma la lava in pietra!",
+  "say": "Trasforma la lava in pietra!",
+  "sources": [
+   "wonder_stone"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Trasforma la sabbia in vetro!",
+  "say": "Trasforma la sabbia in vetro!",
+  "sources": [
+   "wonder_glass"
   ]
  },
  {
@@ -38040,6 +39240,16 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "name",
+  "text": "Вода",
+  "say": "Вода.",
+  "sources": [
+   "matter_water"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
   "text": "Водитель автобуса",
   "say": "Водитель автобуса.",
   "sources": [
@@ -38653,6 +39863,16 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "name",
+  "text": "Камешки",
+  "say": "Камешки.",
+  "sources": [
+   "matter_stones"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
   "text": "Канада",
   "say": "Канада.",
   "sources": [
@@ -38958,6 +40178,16 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "name",
+  "text": "Краски",
+  "say": "Краски.",
+  "sources": [
+   "matter_dye"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
   "text": "Красный",
   "say": "Красный.",
   "sources": [
@@ -39061,6 +40291,16 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "name",
+  "text": "Лава",
+  "say": "Лава.",
+  "sources": [
+   "matter_lava"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
   "text": "Лаос",
   "say": "Лаос.",
   "sources": [
@@ -39096,6 +40336,16 @@
   "sources": [
    "animal_lion",
    "animals:lion"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Ледяной ветер",
+  "say": "Ледяной ветер.",
+  "sources": [
+   "matter_frost"
   ]
  },
  {
@@ -39177,6 +40427,16 @@
   "sources": [
    "vehicle_boat",
    "vehicles:boat"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Ложка",
+  "say": "Ложка.",
+  "sources": [
+   "matter_spoon"
   ]
  },
  {
@@ -39682,6 +40942,16 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "name",
+  "text": "Огонь",
+  "say": "Огонь.",
+  "sources": [
+   "matter_fire"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
   "text": "Оман",
   "say": "Оман.",
   "sources": [
@@ -39858,6 +41128,16 @@
   "say": "Перу.",
   "sources": [
    "flag:pe"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Песок",
+  "say": "Песок.",
+  "sources": [
+   "matter_sand"
   ]
  },
  {
@@ -40111,6 +41391,16 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "name",
+  "text": "Радужный песок",
+  "say": "Радужный песок.",
+  "sources": [
+   "matter_rainbow"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
   "text": "Ракета",
   "say": "Ракета.",
   "sources": [
@@ -40327,6 +41617,16 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "name",
+  "text": "Семена",
+  "say": "Семена.",
+  "sources": [
+   "matter_seeds"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
   "text": "Сенегал",
   "say": "Сенегал.",
   "sources": [
@@ -40473,6 +41773,16 @@
   "say": "Смотритель зоопарка.",
   "sources": [
    "job_zookeeper"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Снег",
+  "say": "Снег.",
+  "sources": [
+   "matter_snow"
   ]
  },
  {
@@ -43892,6 +45202,56 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Вода всегда растекается ровно!",
+  "say": "Вода всегда растекается ровно!",
+  "sources": [
+   "fact_pool"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Вода остужает лаву, и она становится камнем!",
+  "say": "Вода остужает лаву, и она становится камнем!",
+  "sources": [
+   "fact_stone"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Вызови дождь!",
+  "say": "Вызови дождь!",
+  "sources": [
+   "wonder_rain"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Вырасти кувшинку!",
+  "say": "Вырасти кувшинку!",
+  "sources": [
+   "wonder_lily"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Вырасти цветок!",
+  "say": "Вырасти цветок!",
+  "sources": [
+   "wonder_flower"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Где больше?",
   "say": "Где больше?",
   "sources": [
@@ -43912,10 +45272,30 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Горячая вода поднимается паром и падает дождём!",
+  "say": "Горячая вода поднимается паром и падает дождём!",
+  "sources": [
+   "fact_rain"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Две звезды, отлично!",
   "say": "Две звезды, отлично!",
   "sources": [
    "mascot_say_two2"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Держи палец, чтобы опустошить коробку",
+  "say": "Держи палец, чтобы опустошить коробку.",
+  "sources": [
+   "matter_empty_how"
   ]
  },
  {
@@ -43966,6 +45346,16 @@
   "say": "Заплати точную цену.",
   "sources": [
    "maths_pay"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Игрушка лёгкая, поэтому она плавает!",
+  "say": "Игрушка лёгкая, поэтому она плавает!",
+  "sources": [
+   "fact_float"
   ]
  },
  {
@@ -44026,6 +45416,16 @@
   "say": "Кто где спит?",
   "sources": [
    "little_say_cushions"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Кувшинка живёт на воде!",
+  "say": "Кувшинка живёт на воде!",
+  "sources": [
+   "fact_lily"
   ]
  },
  {
@@ -44212,6 +45612,16 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Налей полную коробку воды!",
+  "say": "Налей полную коробку воды!",
+  "sources": [
+   "wonder_pool"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Ну как я выгляжу?",
   "say": "Ну как я выгляжу?",
   "sources": [
@@ -44246,6 +45656,26 @@
   "say": "Опусти яйца в корзинки!",
   "sources": [
    "jelly_say_egg"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Очень холодная вода превращается в лёд!",
+  "say": "Очень холодная вода превращается в лёд!",
+  "sources": [
+   "fact_ice"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Очень-очень горячий песок плавится и становится стеклом!",
+  "say": "Очень-очень горячий песок плавится и становится стеклом!",
+  "sources": [
+   "fact_glass"
   ]
  },
  {
@@ -44372,6 +45802,26 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Преврати лаву в камень!",
+  "say": "Преврати лаву в камень!",
+  "sources": [
+   "wonder_stone"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Преврати песок в стекло!",
+  "say": "Преврати песок в стекло!",
+  "sources": [
+   "wonder_glass"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Привет! Поиграем вместе?",
   "say": "Привет! Поиграем вместе?",
   "sources": [
@@ -44402,10 +45852,60 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Пусти игрушку поплавать!",
+  "say": "Пусти игрушку поплавать!",
+  "sources": [
+   "wonder_float"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Разбей лёд!",
   "say": "Разбей лёд!",
   "sources": [
    "jelly_say_ice"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Сделай воду зелёной!",
+  "say": "Сделай воду зелёной!",
+  "sources": [
+   "wonder_green"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Сделай лёд!",
+  "say": "Сделай лёд!",
+  "sources": [
+   "wonder_ice"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Семечко пьёт воду, и вырастает цветок!",
+  "say": "Семечко пьёт воду, и вырастает цветок!",
+  "sources": [
+   "fact_flower"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Синий и жёлтый вместе дают зелёный!",
+  "say": "Синий и жёлтый вместе дают зелёный!",
+  "sources": [
+   "fact_green"
   ]
  },
  {
