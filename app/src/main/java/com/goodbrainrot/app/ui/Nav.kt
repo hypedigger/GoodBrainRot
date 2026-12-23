@@ -105,6 +105,7 @@ object Routes {
     const val TROPHIES = "trophies"
     const val DRAWING = "drawing"
     const val SCRIBBLE = "scribble"
+    const val MATTER = "matter"
     /** L'album d'autocollants, ouvert à la page [page] (« » : la première qui n'est pas vide). */
     const val ALBUM = "album?page={page}"
     fun album(page: String = "") = "album?page=$page"
@@ -181,8 +182,9 @@ fun AppNavHost() {
     // l'écran suivant est là tout de suite ; par-dessus, l'ancien se replie comme du papier (voir PaperFold), sinon un fondu très court
     NavHost(
         navController = navController, startDestination = Routes.SPLASH,
-        enterTransition = { if (PaperFold.now != null || PaperFold.calm) EnterTransition.None else fadeIn(tween(FADE_MS)) },
-        exitTransition = { if (PaperFold.now != null || PaperFold.calm) ExitTransition.None else fadeOut(tween(FADE_MS)) }
+        enterTransition = { if (PaperFold.now != null || PaperFold.calm || initialState.destination.route == Routes.HOME) EnterTransition.None else fadeIn(tween(FADE_MS)) },
+        // (la mascotte de l'accueil a sa propre surface : elle ne sait pas s'effacer en fondu, l'accueil part donc d'un coup)
+        exitTransition = { if (PaperFold.now != null || PaperFold.calm || initialState.destination.route == Routes.HOME) ExitTransition.None else fadeOut(tween(FADE_MS)) }
     ) {
         composable(Routes.SPLASH) {
             SplashScreen(onDone = {
@@ -302,6 +304,7 @@ fun AppNavHost() {
         composable(Routes.WARDROBE) { com.goodbrainrot.app.ui.mascot.WardrobeScreen(onOpenActivity = openActivity, onBack = back) }
         composable(Routes.DRAWING) { DrawingScreen(onBack = back) }
         composable(Routes.SCRIBBLE) { ScribbleScreen(onBack = back) }
+        composable(Routes.MATTER) { com.goodbrainrot.app.ui.matter.MatterScreen(onBack = back) }
         composable(Routes.PARENTS) { ParentScreen(onBack = back, onOpenActivity = openActivity) }
         composable(Routes.CREDITS) { CreditsScreen(onBack = back) }
 
