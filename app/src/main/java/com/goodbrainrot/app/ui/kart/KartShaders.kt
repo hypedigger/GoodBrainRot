@@ -19,8 +19,14 @@ void main() { vec4 p = uM * vec4(aPos, 1.0); vP = p.xyz; vN = (uM * vec4(aNrm.xy
 """
     const val LIT_FS = HP + LIGHT + """
 uniform vec4 uTint; uniform float uLit;
+#ifdef FADE
+uniform float uFade;
+#endif
 varying vec3 vP; varying vec3 vN; varying vec4 vC; varying float vG;
 void main() {
+#ifdef FADE
+  if (fract(dot(gl_FragCoord.xy, vec2(0.7548777, 0.5698403))) > uFade) discard;
+#endif
   vec3 n = normalize(vN); vec3 d = uCam - vP; float dist = length(d); vec3 v = d / dist;
   vec3 alb = vC.rgb * vC.rgb; alb = mix(alb, uTint.rgb, uTint.a);
   float ao = vC.a; float nl = dot(n, uSun); float nv = max(dot(n, v), 0.0);
@@ -42,6 +48,9 @@ void main() {
   gl_FragColor = finish(c, dist);
 }
 """
+
+    /** Le même, en pointillé très fin : un kart qui passe juste devant la caméra devient transparent. */
+    const val FADE_FS = "#define FADE\n" + LIT_FS
 
     const val ROAD_VS = """
 uniform mat4 uVP;
@@ -77,7 +86,7 @@ void main() {
   // ruban arc-en-ciel : bandes satinées, ondes de lumière qui filent devant, poussière d'étoiles
   vec3 rb = bands(u); rb *= rb * 0.62 + 0.30;
   float wave = pow(0.5 + 0.5 * sin(s * 0.16 - uTime * 5.0 + sin(lat * 0.6)), 10.0); rb += wave * 0.13;
-  rb *= 0.90 + 0.10 * sin(lat * 40.0) * near;
+  rb *= 0.98 + 0.02 * sin(lat * 40.0) * near;
   rb = mix(rb, vec3(1.0), (1.0 - smoothstep(0.05 - aa, 0.05 + aa, ln)) * dash * 0.55);
   vec2 cell = floor(vec2(lat * 1.4, s * 0.7)); vec2 q = fract(vec2(lat * 1.4, s * 0.7)) - 0.5; float h = hash(cell + 7.0);
   float tw = pow(max(0.0, sin(uTime * (1.5 + h * 3.0) + h * 40.0)), 6.0); vec2 e = abs(q - (vec2(h, fract(h * 13.7)) - 0.5) * 0.6);

@@ -72,12 +72,14 @@ internal class KartRenderer : GLSurfaceView.Renderer {
         val id: Int = GLES20.glCreateProgram(); private val u = HashMap<String, Int>(); private val a = HashMap<String, Int>()
         init {
             for ((t, src) in listOf(GLES20.GL_VERTEX_SHADER to vs, GLES20.GL_FRAGMENT_SHADER to fs)) { val s = GLES20.glCreateShader(t); GLES20.glShaderSource(s, src); GLES20.glCompileShader(s); val ok = IntArray(1); GLES20.glGetShaderiv(s, GLES20.GL_COMPILE_STATUS, ok, 0); if (ok[0] == 0) throw RuntimeException("shader: " + GLES20.glGetShaderInfoLog(s)); GLES20.glAttachShader(id, s); GLES20.glDeleteShader(s) }
+            // (mêmes numéros d'attributs partout : on peut changer de programme sans tout redéclarer)
+            for ((i, n) in arrayOf("aPos", "aNrm", "aCol").withIndex()) GLES20.glBindAttribLocation(id, i, n)
             GLES20.glLinkProgram(id); val ok = IntArray(1); GLES20.glGetProgramiv(id, GLES20.GL_LINK_STATUS, ok, 0); if (ok[0] == 0) throw RuntimeException("link: " + GLES20.glGetProgramInfoLog(id))
         }
         fun u(n: String) = u.getOrPut(n) { GLES20.glGetUniformLocation(id, n) }
         fun a(n: String) = a.getOrPut(n) { GLES20.glGetAttribLocation(id, n) }
     }
-    private lateinit var pLit: Prog; private lateinit var pRoad: Prog; private lateinit var pSky: Prog; private lateinit var pFx: Prog; private lateinit var pBub: Prog; private lateinit var pDown: Prog; private lateinit var pBlur: Prog; private lateinit var pOut: Prog
+    private lateinit var pLit: Prog; private lateinit var pFade: Prog; private lateinit var lp: Prog; private lateinit var pRoad: Prog; private lateinit var pSky: Prog; private lateinit var pFx: Prog; private lateinit var pBub: Prog; private lateinit var pDown: Prog; private lateinit var pBlur: Prog; private lateinit var pOut: Prog
 
     private val proj = FloatArray(16); private val view = FloatArray(16); private val vp = FloatArray(16); private val m = FloatArray(16); private val m2 = FloatArray(16); private val km = FloatArray(16)
     private val ident = FloatArray(16).also { Matrix.setIdentityM(it, 0) }
@@ -92,7 +94,7 @@ internal class KartRenderer : GLSurfaceView.Renderer {
         gen++; fbo = 0; failed = false; ready = false; lastNs = 0L; steps.clear()
         depth24 = (GLES20.glGetString(GLES20.GL_EXTENSIONS) ?: "").contains("GL_OES_depth24")
         steps += { quad = vbo(floats(floatArrayOf(-1f, -1f, 1f, -1f, -1f, 1f, 1f, 1f)), 32); val id = IntArray(1); GLES20.glGenBuffers(1, id, 0); fxVbo = id[0]; GLES20.glBindBuffer(GLES20.GL_ARRAY_BUFFER, fxVbo); GLES20.glBufferData(GLES20.GL_ARRAY_BUFFER, MAXQ * 6 * FXV * 4, null, GLES20.GL_DYNAMIC_DRAW) }
-        steps += { pSky = Prog(KartShaders.SKY_VS, KartShaders.SKY_FS) }; steps += { pLit = Prog(KartShaders.LIT_VS, KartShaders.LIT_FS) }; steps += { pRoad = Prog(KartShaders.ROAD_VS, KartShaders.ROAD_FS) }
+        steps += { pSky = Prog(KartShaders.SKY_VS, KartShaders.SKY_FS) }; steps += { pLit = Prog(KartShaders.LIT_VS, KartShaders.LIT_FS); lp = pLit }; steps += { pFade = Prog(KartShaders.LIT_VS, KartShaders.FADE_FS) }; steps += { pRoad = Prog(KartShaders.ROAD_VS, KartShaders.ROAD_FS) }
         steps += { pFx = Prog(KartShaders.FX_VS, KartShaders.FX_FS) }; steps += { pBub = Prog(KartShaders.BUB_VS, KartShaders.BUB_FS) }; steps += { pDown = Prog(KartShaders.QUAD_VS, KartShaders.DOWN_FS) }; steps += { pBlur = Prog(KartShaders.QUAD_VS, KartShaders.BLUR_FS) }; steps += { pOut = Prog(KartShaders.QUAD_VS, KartShaders.OUT_FS) }
         (pending ?: scene)?.let { pending = it }
     }
@@ -105,7 +107,7 @@ internal class KartRenderer : GLSurfaceView.Renderer {
         steps += { send(s.world.road) }
         for (c in s.world.chunks) steps += { send(c) }
         for (f in s.world.floats) steps += { send(f.mesh) }
-        for (k in s.models) steps += { send(k.body); send(k.driver); send(k.wheel) }
+        for (k in s.models.flatMap { listOfNotNull(it, it.far) }) steps += { send(k.body); send(k.driver); send(k.wheel) }
         steps += { cam = KartCam(s.world.track); fx.clear(); flash = 0f; speedFx = 0f; if (fbo == 0) target() }
         // une première image dessinée sous l'écran de chargement : les pilotes finissent là leur travail caché
         steps += { frame(s, 0.0001f) }
@@ -115,7 +117,7 @@ internal class KartRenderer : GLSurfaceView.Renderer {
     /** Rend la mémoire de la course d'avant (sauf ce que la nouvelle partage). */
     private fun release(o: KartScene, s: KartScene) {
         fun drop(k: KMesh) { if (k.gen == gen && k.vbo != 0) { GLES20.glDeleteBuffers(2, intArrayOf(k.vbo, k.ibo), 0); k.vbo = 0; k.gen = -1 } }
-        for (k in o.models) if (s.models.none { it === k }) { drop(k.body); drop(k.driver); drop(k.wheel) }
+        for (k in o.models) if (s.models.none { it === k }) for (q in listOfNotNull(k, k.far)) { drop(q.body); drop(q.driver); drop(q.wheel) }
         if (o.world !== s.world) { for (c in o.world.chunks) drop(c); for (f in o.world.floats) drop(f.mesh); val r = o.world.road; if (r.gen == gen) { GLES20.glDeleteBuffers(2, intArrayOf(r.vbo, r.ibo), 0); r.gen = -1 } }
     }
 
@@ -233,12 +235,12 @@ internal class KartRenderer : GLSurfaceView.Renderer {
     private fun cull() { for (i in 0..5) { val r = i / 2; val s = if (i % 2 == 0) 1f else -1f; val a = vp[3] + s * vp[r]; val b = vp[7] + s * vp[4 + r]; val c = vp[11] + s * vp[8 + r]; val d = vp[15] + s * vp[12 + r]; val l = sqrt(a * a + b * b + c * c); planes[i * 4] = a / l; planes[i * 4 + 1] = b / l; planes[i * 4 + 2] = c / l; planes[i * 4 + 3] = d / l } }
     private fun visible(x: Float, y: Float, z: Float, r: Float): Boolean { for (i in 0..5) if (planes[i * 4] * x + planes[i * 4 + 1] * y + planes[i * 4 + 2] * z + planes[i * 4 + 3] < -r) return false; return true }
 
-    private fun lit(k: Float, r: Float = 0f, g: Float = 0f, b: Float = 0f, a: Float = 0f) { GLES20.glUniform1f(pLit.u("uLit"), k); GLES20.glUniform4f(pLit.u("uTint"), r, g, b, a) }
+    private fun lit(k: Float, r: Float = 0f, g: Float = 0f, b: Float = 0f, a: Float = 0f) { GLES20.glUniform1f(lp.u("uLit"), k); GLES20.glUniform4f(lp.u("uTint"), r, g, b, a) }
     /** Place le prochain maillage ; [sx]… : étirements contenus dans la matrice (pour garder des normales justes). */
-    private fun place(mm: FloatArray, sx: Float, sy: Float, sz: Float) { GLES20.glUniformMatrix4fv(pLit.u("uM"), 1, false, mm, 0); GLES20.glUniform3f(pLit.u("uNs"), 1f / (sx * sx), 1f / (sy * sy), 1f / (sz * sz)) }
+    private fun place(mm: FloatArray, sx: Float, sy: Float, sz: Float) { GLES20.glUniformMatrix4fv(lp.u("uM"), 1, false, mm, 0); GLES20.glUniform3f(lp.u("uNs"), 1f / (sx * sx), 1f / (sy * sy), 1f / (sz * sz)) }
     private fun draw(k: KMesh) {
         GLES20.glBindBuffer(GLES20.GL_ARRAY_BUFFER, k.vbo); GLES20.glBindBuffer(GLES20.GL_ELEMENT_ARRAY_BUFFER, k.ibo)
-        GLES20.glVertexAttribPointer(pLit.a("aPos"), 3, GLES20.GL_FLOAT, false, KMesh.STRIDE, 0); GLES20.glVertexAttribPointer(pLit.a("aNrm"), 4, GLES20.GL_BYTE, true, KMesh.STRIDE, 12); GLES20.glVertexAttribPointer(pLit.a("aCol"), 4, GLES20.GL_UNSIGNED_BYTE, true, KMesh.STRIDE, 16)
+        GLES20.glVertexAttribPointer(lp.a("aPos"), 3, GLES20.GL_FLOAT, false, KMesh.STRIDE, 0); GLES20.glVertexAttribPointer(lp.a("aNrm"), 4, GLES20.GL_BYTE, true, KMesh.STRIDE, 12); GLES20.glVertexAttribPointer(lp.a("aCol"), 4, GLES20.GL_UNSIGNED_BYTE, true, KMesh.STRIDE, 16)
         GLES20.glDrawElements(GLES20.GL_TRIANGLES, k.count, GLES20.GL_UNSIGNED_SHORT, 0); drawn += k.count / 3
     }
 
@@ -249,13 +251,18 @@ internal class KartRenderer : GLSurfaceView.Renderer {
 
     private val roll = FloatArray(KartGame.KARTS); private val steer = FloatArray(KartGame.KARTS); private val pitch = FloatArray(KartGame.KARTS); private val lean = FloatArray(KartGame.KARTS); private val lastV = FloatArray(KartGame.KARTS); private val emit = FloatArray(KartGame.KARTS)
     private fun kart(s: KartScene, k: Kart) {
-        val t = s.world.track; val md = s.models[k.id]; val i = k.id; val dt = dtNow; val e = { r: Float -> 1f - exp(-r * dt) }
+        val t = s.world.track; val near = s.models[k.id]; val i = k.id; val dt = dtNow; val e = { r: Float -> 1f - exp(-r * dt) }
         roll[i] = (roll[i] + k.v * dt) % 1000f
         steer[i] += ((k.latV * 0.055f).coerceIn(-0.42f, 0.42f) + k.drift * 0.16f - steer[i]) * e(12f)
         lean[i] += ((-k.latV * 0.020f).coerceIn(-0.16f, 0.16f) - k.drift * 0.05f - lean[i]) * e(8f)
         val acc = if (dt > 0.001f) ((k.v - lastV[i]) / dt).coerceIn(-25f, 25f) else 0f; lastV[i] = k.v; pitch[i] += (acc * 0.0045f + (if (k.air) (k.vh * 0.028f).coerceIn(-0.30f, 0.32f) else 0f) - pitch[i]) * e(7f)
         onRoad(t, k.s, k.lat, k.h, km)
         if (!visible(km[12], km[13] + 0.7f, km[14], 2.4f)) return
+        val cx = km[12] + km[4] * 0.8f - ex; val cy = km[13] + km[5] * 0.8f - ey; val cz = km[14] + km[6] * 0.8f - ez; val away = sqrt(cx * cx + cy * cy + cz * cz)
+        // un rival collé à la caméra devient transparent : il ne cache jamais la route
+        val show = if (k.me || s.game.overT > 0f || !s.game.started) 1f else ((away - 4.4f) / 2.2f).coerceIn(0f, 1f); if (show < 0.04f) return
+        val md = if (away > (if (tier > 0) 11f else 16f)) near.far ?: near else near
+        if (show < 1f) { lp = pFade; light(lp, s.world.mood); GLES20.glUniformMatrix4fv(lp.u("uVP"), 1, false, vp, 0); GLES20.glUniform1f(lp.u("uFade"), show) }
         val deg = 57.29578f
         val sp = if (k.spinT > 0f) { val u = 1f - k.spinT / k.spinMax; (1f - (1f - u) * (1f - u)) * 720f } else 0f
         val tr = if (k.trickOn) { val u = k.trick; u * u * (3f - 2f * u) * 360f } else 0f
@@ -269,8 +276,9 @@ internal class KartRenderer : GLSurfaceView.Renderer {
         for (w in md.wheels) { System.arraycopy(km, 0, m, 0, 16); Matrix.translateM(m, 0, w.x, w.y, w.z); if (w.steer) Matrix.rotateM(m, 0, -steer[i] * 1.7f * deg, 0f, 1f, 0f); Matrix.rotateM(m, 0, -roll[i] / w.r * deg % 360f, 1f, 0f, 0f); Matrix.scaleM(m, 0, w.w, w.r, w.r); place(m, w.w, w.r, w.r); draw(md.wheel) }
         // le pilote : il se penche dans les virages, se retourne vers ce qu'il double, lève la tête en l'air
         System.arraycopy(km, 0, m, 0, 16); Matrix.translateM(m, 0, 0f, 0.55f + md.seat, 0.20f); Matrix.rotateM(m, 0, -lean[i] * 1.9f * deg + k.drift * -7f, 0f, 0f, 1f); Matrix.rotateM(m, 0, -pitch[i] * 0.9f * deg + sin(time * 9f + i * 2f) * 1.2f, 1f, 0f, 0f); Matrix.rotateM(m, 0, -steer[i] * 0.7f * deg, 0f, 1f, 0f)
-        val b2 = 1f + 0.05f * k.squash; Matrix.scaleM(m, 0, b2, 1f / b2, b2); place(m, 1f, 1f, 1f); draw(md.driver); lit(1f)
-        trail(k, md, i, dt)
+        val b2 = 1f + 0.05f * k.squash; Matrix.scaleM(m, 0, b2, 1f / b2, b2); place(m, 1f, 1f, 1f); draw(md.driver)
+        if (show < 1f) { lp = pLit; GLES20.glUseProgram(lp.id) }
+        lit(1f); trail(k, md, i, dt)
     }
 
     private fun lightAt(w: KartWorld, s: Float, lat: Float): Float { val i = Math.floorMod(s.toInt(), w.track.n); val c = ((lat + KartTrack.HALF) / (2f * KartTrack.HALF) * 5f).toInt().coerceIn(0, 5); return 0.35f + 0.65f * (w.road.v.get((i * 6 + c) * KRoadMesh.STRIDE + 24).toInt() and 255) / 255f }
@@ -288,7 +296,7 @@ internal class KartRenderer : GLSurfaceView.Renderer {
                 if (star && rnd.nextFloat() < 0.4f) fx.spawn(2, p3, vx * 0.3f + rf(2f), vy * 0.3f + 1.5f + rf(1f), vz * 0.3f + rf(2f), 0.7f, 0.20f, 0.06f, c, 1f, -2f) }
             if (abs(k.drift) > 0.35f && !k.air) { at(s * 0.80f, 0.06f, 0.95f, p3); if (rnd.nextFloat() < 0.6f) fx.spawn(3, p3, vx * 0.55f + rf(2.2f) + fr.ux * 2f, vy * 0.55f + fr.uy * 2.4f, vz * 0.55f + rf(2.2f) + fr.uz * 2f, 0.28f, 0.12f, 0.02f, if (abs(k.drift) > 0.75f) 0xFFB030 else 0x59D0FF, 0f, -9f) }
             val dust = if (k.squash > 0.4f) 0.9f else 0.10f + abs(k.drift) * 0.25f
-            if (!k.air && k.v > 6f && dust > rnd.nextFloat()) { at(s * 0.80f, 0.12f, 1.0f, p3); fx.spawn(6, p3, vx * 0.35f + rf(0.8f), vy * 0.35f + 0.8f, vz * 0.35f + rf(0.8f), 0.55f, 0.16f, 0.62f, if (fr.sky > 0.5f) KartWorld.hsv(rnd.nextFloat() * 360f, 0.22f, 1f) else 0xF4ECE4, 0.55f, 0.5f) }
+            if (!k.air && k.v > 6f && dust > rnd.nextFloat()) { at(s * 0.80f, 0.12f, 1.0f, p3); fx.spawn(6, p3, vx * 0.35f + rf(0.8f), vy * 0.35f + 0.8f, vz * 0.35f + rf(0.8f), 0.50f, 0.14f, 0.42f, if (fr.sky > 0.5f) KartWorld.hsv(rnd.nextFloat() * 360f, 0.22f, 1f) else 0xF4ECE4, 0.42f, 0.5f) }
         }
         // toupie : quelques étoiles tournent au-dessus de la tête
         if (k.spinT > 0f) for (q in 0..2) { val a = time * 7f + q * 2.094f; at(cos(a) * 0.55f, 1.95f, sin(a) * 0.55f, p3); fx.now(2, p3, 0.19f, 0xFFD23C, 1f) }
@@ -301,7 +309,7 @@ internal class KartRenderer : GLSurfaceView.Renderer {
     private val shown = FloatArray(4 * 64); private var nBub = 0
     private fun objects(s: KartScene) {
         val g = s.game; val t = s.world.track; val p = KartProps; nBub = 0; val base = g.me.s
-        for (k in g.karts) { val d = k.s - base; if (d < -14f || d > 130f) continue; val f = 1f + k.h * 0.10f; fx.strip(t, k.s - 1.45f * f, k.s + 1.38f * f, k.lat - 1.08f * f, k.lat + 1.08f * f, 0.035f, 0, 0x181030, (0.62f / (1f + k.h * 0.5f))) }
+        for (k in g.karts) { val d = k.s - base; if (d < -4f || d > 130f) continue; val f = 1f + k.h * 0.10f; val sh = if (d < 0f) 1f + d / 4f else 1f; fx.strip(t, k.s - 1.45f * f, k.s + 1.38f * f, k.lat - 1.08f * f, k.lat + 1.08f * f, 0.035f, 0, 0x181030, 0.62f * sh / (1f + k.h * 0.5f)) }
         for (o in g.objs) {
             var d = (o.s - base) % t.n; if (d < -t.n / 2f) d += t.n; if (d > t.n / 2f) d -= t.n
             if (d < -9f || d > 150f) continue
@@ -367,7 +375,9 @@ internal class KartRenderer : GLSurfaceView.Renderer {
             var i = 0
             while (i < np) { val o = i * P; d[o + 7] += dt; if (d[o + 7] >= d[o + 8]) { np--; System.arraycopy(d, np * P, d, o, P); continue }
                 d[o + 5] += d[o + 15] * dt; d[o + 1] += d[o + 4] * dt; d[o + 2] += d[o + 5] * dt; d[o + 3] += d[o + 6] * dt
-                val u = d[o + 7] / d[o + 8]; val z = d[o + 9] + (d[o + 10] - d[o + 9]) * u; val al = (1f - u) * min(1f, u * 8f + 0.3f); val k = d[o]; val pre = if (d[o + 14] > 0f) d[o + 14] * al else al
+                val u = d[o + 7] / d[o + 8]; val z = d[o + 9] + (d[o + 10] - d[o + 9]) * u; val k = d[o]; val wx = d[o + 1] - ex; val wy = d[o + 2] - ey; val wz = d[o + 3] - ez
+                // (rien de flou collé à l'objectif)
+                val lens = ((sqrt(wx * wx + wy * wy + wz * wz) - 4.5f) / 2.5f).coerceIn(0f, 1f); val al = (1f - u) * min(1f, u * 8f + 0.3f) * lens; val pre = if (d[o + 14] > 0f) d[o + 14] * al else al
                 board(k, d[o + 1], d[o + 2], d[o + 3], z, if (k == 2f) d[o + 7] * 5f + i else if (k == 3f) kotlin.math.atan2(-(d[o + 4] * rx[0] + d[o + 5] * rx[1] + d[o + 6] * rx[2]), d[o + 4] * ux[0] + d[o + 5] * ux[1] + d[o + 6] * ux[2]) else 0f, d[o + 11] * pre, d[o + 12] * pre, d[o + 13] * pre, d[o + 14] * al, if (k == 3f) 3f else 1f); i++ }
         }
         private fun fr0(k: Kart, i: Int): Float = -m2[8 + i] * k.v * 0.85f

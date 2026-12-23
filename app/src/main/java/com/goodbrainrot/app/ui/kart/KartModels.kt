@@ -15,7 +15,8 @@ import kotlin.math.sin
 
 /** Une roue : place, rayon, demi-largeur ; [steer] : elle braque. */
 internal class KWheel(val x: Float, val y: Float, val z: Float, val r: Float, val w: Float, val steer: Boolean)
-internal class KartModel(val body: KMesh, val driver: KMesh, val wheels: List<KWheel>, val wheel: KMesh, val seat: Float, val color: Int)
+/** [far] : le même kart en formes plus simples, pour quand il est loin. */
+internal class KartModel(val body: KMesh, val driver: KMesh, val wheels: List<KWheel>, val wheel: KMesh, val seat: Float, val color: Int, val far: KartModel? = null)
 
 internal object KartModels {
     // les animaux pilotes
@@ -36,7 +37,8 @@ internal object KartModels {
 
     private const val TYRE = 0x25222E; private const val CHROME = 0xDDE3F0; private const val DARK = 0x343046; private const val BUMP = 0xFBF7F2; private const val HUB = 0xFF9A1F
 
-    fun build(veh: Int, animal: Int, color: Int): KartModel {
+    fun build(veh: Int, animal: Int, color: Int, rival: Boolean = false): KartModel {
+        if (rival) { val far = fine(0.32f) { build(veh, animal, color) }; return fine(0.8f) { build(veh, animal, color) }.let { KartModel(it.body, it.driver, it.wheels, it.wheel, it.seat, it.color, far) } }
         val c2 = SECOND[veh]; val seat = when (veh) { 1 -> 0.24f; 9 -> 0.20f; 4, 10 -> 0.10f; else -> 0f }
         val b = MB(); b.body(veh, color, c2, seat)
         val d = MB(); d.driver(animal, veh == 3, color)
@@ -79,10 +81,10 @@ internal object KartModels {
             rgb(c); if (v == 3) loft(f(-1.10f, -0.85f, -0.45f, 0f, 0.45f, 0.95f), f(0.13f, 0.20f, 0.23f, 0.34f, 0.40f, 0.30f), f(0.20f, 0.17f, 0.15f, 0.15f, 0.16f, 0.24f), f(0.62f, 0.72f, 0.58f, 0.46f, 0.50f, 0.62f), 2.6f)
             else loft(f(-1.18f, -0.98f, -0.62f, -0.15f, 0.35f, 0.80f, 1.02f), f(0.20f, 0.31f, 0.38f, 0.46f, 0.50f, 0.46f, 0.38f), f(0.18f, 0.15f, 0.13f, 0.13f, 0.14f, 0.18f, 0.24f), f(0.36f, 0.46f, 0.56f, 0.50f, 0.47f, 0.60f, 0.56f), 3f)
             // les pontons
-            if (v != 3) for (s in listOf(-1f, 1f)) { rgb(c); loft(f(-0.42f, -0.24f, 0.10f, 0.30f), f(0.12f, 0.19f, 0.20f, 0.13f), f(0.17f, 0.13f, 0.13f, 0.17f), f(0.36f, 0.45f, 0.46f, 0.38f), 3.2f, cx = s * 0.62f, seg = 16)
-                rgb(c2); loft(f(-0.30f, 0f, 0.20f), f(0.05f, 0.075f, 0.05f), f(0.41f, 0.435f, 0.42f), f(0.45f, 0.475f, 0.46f), 2.4f, cx = s * 0.62f, seg = 10) }
+            if (v != 3) for (s in listOf(-1f, 1f)) { rgb(c); loft(f(-0.42f, -0.24f, 0.10f, 0.30f), f(0.12f, 0.19f, 0.20f, 0.13f), f(0.17f, 0.13f, 0.13f, 0.17f), f(0.36f, 0.45f, 0.46f, 0.38f), 3.2f, cx = s * 0.62f, seg0 = 16)
+                rgb(c2); loft(f(-0.30f, 0f, 0.20f), f(0.05f, 0.075f, 0.05f), f(0.41f, 0.435f, 0.42f), f(0.45f, 0.475f, 0.46f), 2.4f, cx = s * 0.62f, seg0 = 10) }
             // une bande de la deuxième couleur sur le nez
-            if (v != 3) { rgb(c2); loft(f(-1.10f, -0.92f, -0.62f, -0.34f), f(0.07f, 0.10f, 0.11f, 0.08f), f(0.34f, 0.40f, 0.48f, 0.48f), f(0.425f, 0.50f, 0.580f, 0.555f), 2.6f, seg = 12) }
+            if (v != 3) { rgb(c2); loft(f(-1.10f, -0.92f, -0.62f, -0.34f), f(0.07f, 0.10f, 0.11f, 0.08f), f(0.34f, 0.40f, 0.48f, 0.48f), f(0.425f, 0.50f, 0.580f, 0.555f), 2.6f, seg0 = 12) }
         }
         gloss(0.8f) {
             // pare-chocs tout ronds, comme sur un jouet de manège
@@ -136,7 +138,7 @@ internal object KartModels {
             rgb(0xFFF3C8, 1.4f); ball(0f, 0.55f, -1.15f, 0.11f, 0.11f, 0.07f, 10, 14)
         }
         4 -> gloss(0.85f) {                                       // char : tourelle à l'arrière, canon fleuri
-            for (s in listOf(-1f, 1f)) { rgb(lo); loft(f(-1.15f, -0.9f, 0.85f, 1.05f), f(0.20f, 0.25f, 0.25f, 0.20f), f(0.44f, 0.50f, 0.50f, 0.44f), f(0.56f, 0.64f, 0.64f, 0.56f), 3f, cx = s * 0.80f, seg = 14) }
+            for (s in listOf(-1f, 1f)) { rgb(lo); loft(f(-1.15f, -0.9f, 0.85f, 1.05f), f(0.20f, 0.25f, 0.25f, 0.20f), f(0.44f, 0.50f, 0.50f, 0.44f), f(0.56f, 0.64f, 0.64f, 0.56f), 3f, cx = s * 0.80f, seg0 = 14) }
             rgb(c); push(); translate(0f, 0.74f, 0.98f); spin(f(-0.12f, 0.30f, -0.04f, 0.37f, 0.12f, 0.35f, 0.24f, 0.24f, 0.28f, 0.10f, 0.285f, 0f), 22); pop()
             rgb(lo); pill(0.62f, 0.72f, 0.4f, 0.62f, 0.78f, -0.75f, 0.075f); rgb(c); pill(0.62f, 0.78f, -0.74f, 0.62f, 0.785f, -0.92f, 0.10f)
             flower(0.62f, 0.79f, -1.06f, 0.075f, 0xFFFFFF); push(); translate(0f, 0.80f, 1.35f); rotate(180f, 0f, 1f, 0f); flower(0f, 0f, 0f, 0.07f, 0xFFFFFF); pop()
@@ -149,7 +151,7 @@ internal object KartModels {
             rgb(c2); for (k in 0 until 11) { val a = PI.toFloat() * k / 10f; ball(cos(a) * 0.40f, 0.72f + sin(a) * 0.36f, 0.66f, 0.14f, 0.14f, 0.12f, 7, 10) }
             rgb(c); path(f(0f, 0.55f, 1.05f, 0.05f, 0f, 0.62f, 1.36f, 0.048f, 0.10f, 0.92f, 1.50f, 0.045f, 0.22f, 1.22f, 1.46f, 0.04f), 10); rgb(c2); ball(0.25f, 1.32f, 1.44f, 0.12f, 0.16f, 0.12f)
         }
-        7 -> gloss(0.75f) { tail(c, 0.95f); spikes(mul(c, 0.66f)); rgb(BUMP); for (s in listOf(-1f, 1f)) for (k in 0..2) { push(); translate(s * (0.12f + k * 0.13f), 0.24f, -1.40f + k * 0.045f); rotate(-90f, 1f, 0f, 0f); spin(f(0f, 0.05f, 0.06f, 0.04f, 0.13f, 0.004f), 8); pop() } }
+        7 -> gloss(0.75f) { tail(c, 0.95f); spikes(mul(c, 0.66f)) }   // T-rex : queue et crête (pas de dents : un véhicule n'a pas de bouche)
         8 -> gloss(1f) {                                          // fusée : fuselage couché, hublots, ailerons, tuyère
             rgb(c); push(); translate(0f, 0.66f, 0.92f); rotate(90f, 1f, 0f, 0f); spin(f(-0.30f, 0.20f, -0.10f, 0.31f, 0.15f, 0.33f, 0.36f, 0.27f, 0.40f, 0.20f), 22); rgb(DARK); spin(f(0.38f, 0.20f, 0.44f, 0.17f, 0.56f, 0.25f, 0.54f, 0.22f, 0.42f, 0.12f), 20); rgb(0xFFB340, 1.7f); ball(0f, 0.44f, 0f, 0.13f, 0.03f, 0.13f, 6, 14); pop()
             for (k in 0..2) { push(); translate(0f, 0.66f, 1.02f); rotate(k * 90f - 90f, 0f, 0f, 1f); rgb(0xF0397F); rbox(0f, 0.42f, 0.10f, 0.035f, 0.20f, 0.20f, 0.035f); pop() }
@@ -162,7 +164,7 @@ internal object KartModels {
             rgb(c); rbox(0f, 0.54f, -0.72f, 0.33f, 0.16f, 0.36f, 0.09f); rgb(c2); for (k in 0..3) rbox(0f, 0.43f + k * 0.07f, -1.085f, 0.22f, 0.02f, 0.02f, 0.018f, 1)
         }
         10 -> gloss(0.9f) {                                       // pelleteuse : bras plié et godet
-            for (s in listOf(-1f, 1f)) { rgb(DARK); loft(f(-1.12f, -0.9f, 0.85f, 1.02f), f(0.18f, 0.23f, 0.23f, 0.18f), f(0.46f, 0.52f, 0.52f, 0.46f), f(0.56f, 0.63f, 0.63f, 0.56f), 3f, cx = s * 0.80f, seg = 14) }
+            for (s in listOf(-1f, 1f)) { rgb(DARK); loft(f(-1.12f, -0.9f, 0.85f, 1.02f), f(0.18f, 0.23f, 0.23f, 0.18f), f(0.46f, 0.52f, 0.52f, 0.46f), f(0.56f, 0.63f, 0.63f, 0.56f), 3f, cx = s * 0.80f, seg0 = 14) }
             rgb(c); rbox(0f, 0.68f, 0.95f, 0.46f, 0.20f, 0.22f, 0.10f)
             rgb(c); path(f(-0.60f, 0.58f, 0.62f, 0.095f, -0.62f, 1.10f, 0.52f, 0.095f, -0.62f, 1.55f, 0.12f, 0.085f, -0.62f, 1.62f, -0.18f, 0.08f), 10); path(f(-0.62f, 1.62f, -0.18f, 0.075f, -0.62f, 1.30f, -0.62f, 0.065f, -0.62f, 1.10f, -0.80f, 0.06f), 10)
             rgb(CHROME); pill(-0.62f, 0.92f, 0.36f, -0.62f, 1.38f, 0.14f, 0.032f); pill(-0.62f, 1.66f, 0.10f, -0.62f, 1.42f, -0.46f, 0.030f)
