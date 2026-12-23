@@ -243,6 +243,7 @@ internal fun QuizTileContent(item: QuizItem, modifier: Modifier = Modifier, pres
             )
             is QuizDisplay.ShapeIcon -> ShapeToy(kind = display.kind, pressed = pressed, poke = poke, modifier = Modifier.fillMaxSize(0.84f))
             is QuizDisplay.IconRow -> DigitRow(display.res)
+            is QuizDisplay.Drawn -> display.draw(Modifier.fillMaxSize(0.88f))
             is QuizDisplay.Flag -> FlagView(display.code, modifier = Modifier.fillMaxSize(0.90f))
         }
     }
