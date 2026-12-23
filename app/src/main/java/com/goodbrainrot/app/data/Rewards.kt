@@ -63,6 +63,7 @@ object Rewards {
      * Un niveau d'Animaux en gelée fini : [first] fois davantage, puis pour chaque étoile de plus qu'avant ([newStars]).
      * Le mode calme paie un peu selon le score, avec un plafond : on y reste pour le plaisir.
      */
+    fun cubePlan(level: Int, first: Boolean): Int = if (first) 25 + 5 * level.coerceIn(0, 2) else 8
     fun jellyLevel(first: Boolean, newStars: Int): Int = (if (first) 35 else 15) + 10 * newStars.coerceIn(0, 3)
     fun jellyCalm(score: Int): Int = (score / 250).coerceIn(0, 50)
 
