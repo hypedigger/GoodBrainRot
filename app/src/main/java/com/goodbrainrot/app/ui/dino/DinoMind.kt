@@ -1,0 +1,159 @@
+package com.goodbrainrot.app.ui.dino
+
+import kotlin.math.PI
+import kotlin.math.abs
+import kotlin.math.atan2
+import kotlin.math.max
+import kotlin.math.min
+import kotlin.math.sin
+import kotlin.math.sqrt
+import kotlin.random.Random
+
+internal enum class Mood { EGG, HATCH, IDLE, WALK, COME, EAT, PET, SLEEP, WAKE, JOY }
+/** Ce que l'écran fait entendre ou raconte. FACT : c'est un bon moment pour une chose vraie sur les dinosaures. */
+internal enum class Cue { KNOCK, CRACK, HATCHED, STEP, SNIFF, MUNCH, YUM, COO, HOP, YAWN, SHAKE, FACT }
+
+/**
+ * L'esprit du petit : ce qu'il a envie de faire. Il vient quand on l'appelle, mange dans la main, ferme les yeux quand on le
+ * gratte, explore un peu, et s'endort si plus rien ne se passe. Jamais triste, jamais malade : rien n'est à « entretenir ».
+ */
+internal class DinoMind(val body: DinoBody, private val rnd: Random = Random(System.nanoTime())) {
+    @Volatile var mood = Mood.EGG; private set
+    var age = 0f; private set                 // secondes depuis le début de cette humeur
+    /** L'enfant (l'œil de la caméra), en unités ; le coin de sol où le petit se promène. */
+    var childX = 0f; var childY = 2.6f; var childZ = 4f
+    var homeX = 0f; var homeZ = 0f; var roam = 2f
+    /** À quelle distance de l'enfant il s'arrête quand il vient. */
+    var close = 2.3f
+    /** Œuf : coups reçus sur coups voulus, tremblement ; éclosion 0..1 (les coquilles s'envolent). */
+    var knocks = 0; private set
+    var knocksWanted = 3
+    var wobble = 0f; private set
+    var open = 0f; private set
+    /** La branche : tendue ou non, où, combien de feuilles mangées (3 : finie). */
+    var leaf = false; private set
+    var leafX = 0f; var leafY = 1f; var leafZ = 0f; var bites = 0; private set
+    private var goalX = 0f; private var goalZ = 0f; private var quiet = 0f; private var next = 2f; private var act = 0; private var actT = 0f; private var lookAway = 0f; private var ax = 0f; private var ay = 0f; private var az = 0f
+    private var bite = 0f; private var petHeat = 0f; private var petIdle = 9f; private var side = 1f; private var cooAt = 0f; private var autoKnock = 0f
+    private val cues = ArrayDeque<Cue>()
+    private fun cue(c: Cue) { synchronized(cues) { if (cues.size < 24) cues.addLast(c) } }
+    fun poll(): Cue? = synchronized(cues) { cues.removeFirstOrNull() }
+
+    init { body.onStep = { _, _, f -> if (f > 0.25f) cue(Cue.STEP) } }
+
+    /** L'œuf est posé ici ; il regardera l'enfant en sortant. */
+    fun lay(x: Float, z: Float) { homeX = x; homeZ = z; body.size = START; body.place(x, z, toChild(x, z)); set(Mood.EGG); knocks = 0; open = 0f; wobble = 0.6f; autoKnock = 0f }
+    private fun toChild(x: Float, z: Float) = atan2(childX - x, childZ - z) / RAD
+    private fun set(m: Mood) { mood = m; age = 0f; actT = 0f; act = 0 }
+    private fun awake() { quiet = 0f; if (mood == Mood.SLEEP) { set(Mood.WAKE); cue(Cue.YAWN) } }
+
+    // ---- ce que fait l'enfant
+    fun knock() { if (mood != Mood.EGG) return; knocks++; wobble = 1f; autoKnock = 0f; if (knocks >= knocksWanted) { set(Mood.HATCH); cue(Cue.CRACK) } else cue(Cue.KNOCK) }
+    fun call() { if (mood == Mood.EGG) { knock(); return }; if (mood == Mood.HATCH) return; awake(); if (mood != Mood.WAKE) set(Mood.COME) else after = Mood.COME }
+    fun goTo(x: Float, z: Float) { if (mood == Mood.EGG || mood == Mood.HATCH || leaf) return; awake(); goalX = x; goalZ = z; if (mood != Mood.WAKE) set(Mood.WALK) else after = Mood.WALK }
+    fun offer(on: Boolean) { if (mood == Mood.EGG || mood == Mood.HATCH) return; if (on && !leaf) { leaf = true; bites = 0; awake(); if (mood != Mood.WAKE) set(Mood.EAT) else after = Mood.EAT } else if (!on && leaf) { leaf = false; if (mood == Mood.EAT) set(Mood.IDLE) } }
+    /** Le doigt frotte sa peau ; [px] : de quel côté (repère de l'écran, sert à pencher la tête). */
+    fun pet(amount: Float, px: Float) { if (mood == Mood.EGG || mood == Mood.HATCH) return; petHeat = min(1f, petHeat + amount); petIdle = 0f; side = if (px < 0f) -1f else 1f; quiet = 0f
+        if (mood != Mood.PET && mood != Mood.WAKE) { if (mood == Mood.SLEEP) { awake(); after = Mood.PET } else if (petHeat > 0.12f) set(Mood.PET) } }
+    private var after = Mood.IDLE
+
+    fun update(dt: Float) {
+        age += dt; actT += dt; quiet += dt; petIdle += dt; petHeat = max(0f, petHeat - dt * 0.35f); wobble = max(0f, wobble - dt * 1.1f)
+        val b = body; b.nod = 0f; b.tilt = 0f; b.lean = 0f; b.jaw = 0f; b.wantSpeed = 0f; b.squash = 1f; b.hop = 0f; b.shake = 0f; b.drowsy = 0f
+        var happy = 0f; var lie = 0f; var look = 1f
+        // le regard : l'enfant, sauf quand autre chose l'intéresse
+        b.lookX = childX; b.lookY = childY; b.lookZ = childZ
+        when (mood) {
+            Mood.EGG -> { look = 0f; autoKnock += dt; if (autoKnock > 3.2f) { autoKnock = 0f; wobble = max(wobble, 0.55f) } }
+            Mood.HATCH -> {
+                // la coquille saute, il pointe la tête, s'ébroue, puis grandit en faisant ses premiers pas
+                open = smooth(0f, 0.55f, age); val pop = smooth(0.05f, 0.45f, age); b.squash = if (age < 0.9f) 1f + 0.22f * sin(min(1f, age / 0.9f) * 3f * PI.toFloat()) * (1f - age / 0.9f) else 1f
+                b.hop = 0.10f * pop * (1f - smooth(1.9f, 2.4f, age)); b.shake = smooth(1.0f, 1.2f, age) * (1f - smooth(1.7f, 1.95f, age)); happy = smooth(1.9f, 2.3f, age); b.jaw = if (age in 0.5f..0.95f) 0.8f else 0f
+                if (actT >= 1.05f && act == 0) { act = 1; cue(Cue.SHAKE) }
+                b.size = START + (1f - START) * smooth(1.9f, 4.4f, age); if (age > 2.1f) { b.wantYaw = toChild(b.x, b.z); b.wantSpeed = 0.45f }
+                if (age > 4.5f) { b.size = 1f; set(Mood.JOY); cue(Cue.HATCHED) }
+            }
+            Mood.IDLE -> look = idle(dt)
+            Mood.WALK -> { val d = head(goalX, goalZ, 0.62f, 0.16f); b.lookX = goalX; b.lookY = 0.35f; b.lookZ = goalZ; look = 0.7f; if (d < 0.18f || age > 12f) { set(Mood.IDLE); act = 3; next = 1.6f; cue(Cue.SNIFF) } }
+            Mood.COME -> {
+                val dx = b.x - childX; val dz = b.z - childZ; val l = sqrt(dx * dx + dz * dz).coerceAtLeast(0.01f)
+                if (l <= close + 0.12f) { val t = toChild(b.x, b.z); b.wantYaw = t; if (abs(wrap(t - b.yaw)) < 14f || age > 6f) { homeX = b.x; homeZ = b.z; set(Mood.JOY); cue(Cue.HOP) } }
+                else { head(childX + dx / l * close, childZ + dz / l * close, 1.15f, 0.1f); happy = 0.5f }
+            }
+            Mood.EAT -> happy = eat(dt)
+            Mood.PET -> {
+                happy = smooth(0f, 0.4f, petHeat); b.drowsy = 0.55f * smooth(0.55f, 0.95f, petHeat); b.tilt = -side * 13f * happy; b.lean = side * 4.5f * happy; b.nod = 7f * happy; look = 1f - 0.5f * happy
+                cooAt -= dt; if (cooAt < 0f && happy > 0.5f) { cooAt = 2.6f + rnd.nextFloat(); cue(Cue.COO) }
+                if (petIdle > 1.6f) { set(Mood.JOY); cue(Cue.FACT) }
+            }
+            Mood.JOY -> {
+                happy = 1f; val u = age / 0.42f; val n = if (body.plan.species == Species.TRI) 3 else 2
+                if (u < n) { val s = sin(PI.toFloat() * (u - kotlin.math.floor(u))); b.hop = 0.13f * s; b.squash = 1f + 0.07f * s - 0.09f * (1f - s) * smooth(0f, 0.3f, u) }
+                b.wantYaw = toChild(b.x, b.z); if (age > 1.9f) set(Mood.IDLE)
+            }
+            Mood.SLEEP -> { lie = smooth(0f, 2.2f, age); b.drowsy = smooth(1.2f, 3f, age); look = 1f - smooth(0.5f, 2f, age) }
+            Mood.WAKE -> {
+                // il s'étire, bâille, puis s'occupe de ce qui l'a réveillé
+                lie = 1f - smooth(0.6f, 1.5f, age); b.drowsy = 1f - smooth(0f, 0.7f, age); b.jaw = sin(PI.toFloat() * ((age - 0.3f) / 1.1f).coerceIn(0f, 1f)); b.nod = -22f * b.jaw
+                if (age > 1.7f) { val a = after; after = Mood.IDLE; set(a); if (a == Mood.IDLE) act = 0 }
+            }
+        }
+        b.happy += (happy - b.happy) * ease(5f, dt); b.lie = lie; b.look += (look - b.look) * ease(4f, dt)
+        if (mood != Mood.HATCH && b.size < 1f && mood != Mood.EGG) b.size = min(1f, b.size + dt)
+        b.update(dt)
+    }
+
+    /** Marche vers ce point ; rend la distance qui reste. */
+    private fun head(x: Float, z: Float, speed: Float, stop: Float): Float {
+        val dx = x - body.x; val dz = z - body.z; val d = sqrt(dx * dx + dz * dz)
+        if (d > stop) { body.wantYaw = atan2(dx, dz) / RAD; body.wantSpeed = speed * body.plan.pace * min(1f, 0.25f + d * 1.1f) }
+        return d
+    }
+
+    /** Rien de spécial : il regarde l'enfant, penche la tête, renifle, sautille, va voir un peu plus loin. */
+    private fun idle(dt: Float): Float {
+        val b = body; next -= dt; var look = 1f
+        if (next < 0f) {
+            val r = rnd.nextFloat(); act = when { r < 0.24f -> 1; r < 0.46f -> 2; r < 0.62f -> 3; r < 0.70f -> 4; else -> 5 }; actT = 0f; next = 2.4f + rnd.nextFloat() * 3f; side = if (rnd.nextBoolean()) 1f else -1f
+            if (act == 2) { val a = (b.yaw + side * (35f + rnd.nextFloat() * 40f)) * RAD; ax = b.x + sin(a) * 3f; az = b.z + kotlin.math.cos(a) * 3f; ay = 0.3f + rnd.nextFloat() * 1.6f }
+            if (act == 3) cue(Cue.SNIFF)
+            if (act == 4) cue(Cue.HOP)
+            if (act == 5 && quiet < SLEEPY - 8f) { val a = rnd.nextFloat() * 2f * PI.toFloat(); val d = roam * sqrt(rnd.nextFloat()); set(Mood.WALK); goalX = homeX + sin(a) * d; goalZ = homeZ + kotlin.math.cos(a) * d; return look }
+        }
+        when (act) {
+            1 -> b.tilt = side * 15f * bump(actT, 1.9f)
+            2 -> if (actT < 2f) { b.lookX = ax; b.lookY = ay; b.lookZ = az }
+            3 -> if (actT < 1.8f) { val k = bump(actT, 1.8f); b.nod = 44f * k + 3f * sin(actT * 17f) * k; look = 1f - k }
+            4 -> { val u = actT / 0.4f; if (u < 1f) { val s = sin(PI.toFloat() * u); b.hop = 0.09f * s; b.squash = 1f + 0.05f * s } }
+        }
+        // il se tourne vers l'enfant quand celui-ci passe derrière lui
+        val t = toChild(b.x, b.z); if (abs(wrap(t - b.yaw)) > 62f) b.wantYaw = t
+        if (quiet > SLEEPY) set(Mood.SLEEP)
+        return look
+    }
+    private fun bump(t: Float, len: Float) = smooth(0f, 0.35f, t) * (1f - smooth(len - 0.4f, len, t))
+
+    /** Il s'approche de la branche, ouvre la bouche, croque : trois bouchées. */
+    private fun eat(dt: Float): Float {
+        val b = body; if (!leaf) { set(Mood.IDLE); return 0f }
+        quiet = 0f; b.lookX = leafX; b.lookY = leafY; b.lookZ = leafZ
+        val reach = REACH[b.plan.species.ordinal]; val dx = leafX - b.x; val dz = leafZ - b.z; val d = sqrt(dx * dx + dz * dz); val yaw = atan2(dx, dz) / RAD
+        if (d > reach + 0.10f) { b.wantYaw = yaw; b.wantSpeed = (if (d > reach + 1.2f) 1.1f else 0.55f) * b.plan.pace * min(1f, 0.2f + (d - reach) * 1.6f); bite = 0f; return 0.35f }
+        if (d < reach - 0.22f) b.wantSpeed = -0.28f
+        b.wantYaw = yaw; if (abs(wrap(yaw - b.yaw)) > 22f && bite == 0f) return 0.35f
+        // une bouchée : ouvrir, avancer le museau, fermer, mâcher
+        val was = bite; bite += dt / 1.55f
+        b.jaw = when { bite < 0.22f -> bite / 0.22f; bite < 0.32f -> 1f - (bite - 0.22f) / 0.10f; bite < 0.9f -> 0.24f * abs(sin((bite - 0.32f) * 21f)); else -> 0f }
+        b.nod = -6f * smooth(0f, 0.2f, bite) + 9f * smooth(0.24f, 0.34f, bite) * (1f - smooth(0.5f, 0.8f, bite))
+        if (was < 0.30f && bite >= 0.30f) { bites++; cue(Cue.MUNCH) }
+        if (bite >= 1f) { bite = 0f; if (bites >= 3) { leaf = false; homeX = b.x; homeZ = b.z; set(Mood.JOY); cue(Cue.YUM); cue(Cue.FACT) } }
+        return 0.5f
+    }
+
+    companion object {
+        /** Taille en sortant de l'œuf ; secondes de calme avant la sieste. */
+        const val START = 0.52f; const val SLEEPY = 42f
+        /** Du milieu du corps au bout du museau, par espèce. */
+        val REACH = floatArrayOf(1.22f, 1.26f)
+    }
+}

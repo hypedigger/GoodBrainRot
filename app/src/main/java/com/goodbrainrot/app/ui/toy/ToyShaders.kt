@@ -12,6 +12,11 @@ internal object ToyShaders {
     /** Sommet : maillage rigide, ou « tuyau » souple (bras, queue, câble) tendu le long d'une courbe de Bézier. */
     private const val VERT = """
 layout(location = 0) in vec3 aPos; layout(location = 1) in vec3 aNrm; layout(location = 2) in vec2 aUV; layout(location = 3) in vec4 aCol;
+#ifdef SKIN
+// peau souple : jusqu'à trois os par sommet ; aBw.w = matière (0 autre, 1 peau du corps, 2 peau de la tête)
+layout(location = 5) in vec4 aBi; layout(location = 6) in vec4 aBw;
+uniform float uSkin; uniform mat4 uBone[30];
+#endif
 uniform mat4 uModel; uniform float uHose; uniform vec3 uH0; uniform vec3 uH1; uniform vec3 uH2; uniform vec2 uHR; uniform vec4 uWave;
 void shape(out vec3 wp, out vec3 wn) {
     if (uHose > 0.5) {
@@ -23,22 +28,37 @@ void shape(out vec3 wp, out vec3 wn) {
         wn = normalize(b * aPos.y + n * aPos.z);
         wp = c + wn * mix(uHR.x, uHR.y, t) * aNrm.x;
     } else {
-        vec3 p = aPos;
+        vec3 p = aPos; vec3 nn = aNrm;
+#ifdef SKIN
+        if (uSkin > 0.5) {
+            mat4 b = uBone[int(aBi.x + 0.5)] * aBw.x + uBone[int(aBi.y + 0.5)] * aBw.y + uBone[int(aBi.z + 0.5)] * aBw.z;
+            p = (b * vec4(p, 1.0)).xyz; nn = mat3(b) * nn;
+        }
+#endif
         // rideau, drapeau : ondulation lente qui grandit vers le bas (ou vers le bout)
         p.z += uWave.x * sin(p.x * uWave.y + uWave.z) * aCol.a * uWave.w;
         wp = (uModel * vec4(p, 1.0)).xyz;
-        wn = mat3(uModel) * aNrm;
+        wn = mat3(uModel) * nn;
     }
 }
 """
 
+    /** Les mêmes programmes pour une scène dont un personnage a une peau souple (voir ToyScene.skinned). */
+    fun skin(src: String): String = src.replace(HEAD, HEAD + "#define SKIN\n")
+
     const val LIT_VS = HEAD + VERT + """
 uniform mat4 uVP; uniform mat4 uShadowVP;
+#ifdef SKIN
+out float vSkin;
+#endif
 out vec3 vWp; out vec3 vN; out vec2 vUV; out vec4 vCol; out vec3 vSh; out vec3 vObj;
 void main() {
     vec3 wp, wn; shape(wp, wn);
     vWp = wp; vN = wn; vUV = uHose > 0.5 ? vec2(aUV.x, aUV.y) : aUV; vCol = uHose > 0.5 ? vec4(1.0) : aCol; vObj = aPos;
     if (uWave.x != 0.0) vCol.a = 1.0;
+#ifdef SKIN
+    vSkin = uSkin > 0.5 ? aBw.w : 0.0;
+#endif
     vec4 s = uShadowVP * vec4(wp + normalize(wn) * 0.02, 1.0);
     vSh = s.xyz / s.w * 0.5 + 0.5;
     gl_Position = uVP * vec4(wp, 1.0);
@@ -120,6 +140,9 @@ vec3 fogged(vec3 c, vec3 wp) { float f = 1.0 - exp(-max(length(wp - uEye) - uFog
     const val LIT_FS = HEAD + LIGHT + """
 in vec3 vWp; in vec3 vN; in vec2 vUV; in vec4 vCol; in vec3 vSh; in vec3 vObj;
 uniform vec4 uTint; uniform vec4 uMat; uniform float uKind;
+#ifdef SKIN
+in float vSkin; uniform vec4 uSpot[14]; uniform vec3 uSpotA; uniform vec3 uSpotB; uniform vec3 uLip; uniform vec4 uMouth; uniform vec4 uMouth2;
+#endif
 out vec4 frag;
 float h2(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
 float n2(vec2 p) { vec2 i = floor(p); vec2 f = fract(p); f = f * f * (3.0 - 2.0 * f);
@@ -141,7 +164,27 @@ void main() {
         // herbe en feutrine : mouchetis doux
         float g = n2(vWp.xz * 9.0) * 0.6 + n2(vWp.xz * 31.0) * 0.4;
         base *= 0.82 + 0.36 * g;
-    } else if (uKind > 2.5 && uKind < 3.5) {
+    }
+#ifdef SKIN
+    else if (vSkin > 0.5) {
+        // peau : taches nettes (dans la pose de repos, elles suivent donc le corps), grain très fin, sourire au trait
+        vec3 q = vec3(abs(vObj.x), vObj.yz); vec3 c0 = vCol.rgb;
+        for (int i = 0; i < 14; i++) {
+            float r = uSpot[i].w; if (r == 0.0) break;
+            float d = length(q - uSpot[i].xyz); float a = abs(r); float m = 1.0 - smoothstep(a * 0.88, a, d);
+            c0 = mix(c0, r > 0.0 ? uSpotA : uSpotB, m * 0.92);
+        }
+        if (vSkin > 1.5) {
+            float my = uMouth.x + uMouth.y * pow(clamp(uMouth.z - q.z, 0.0, 1.0), 1.6) + uMouth.w * q.x * q.x - uMouth2.y * smoothstep(uMouth2.z, uMouth2.w, q.z);
+            float e = smoothstep(0.0125, 0.0060, abs(q.y - my)) * smoothstep(uMouth2.x - 0.012, uMouth2.x + 0.004, q.z);
+            c0 = mix(c0, uLip, e);
+        }
+        base = c0 * uTint.rgb; base *= base;
+        vec2 g = q.zy * 95.0 + q.x * 60.0;
+        n = normalize(n + (vec3(n2(g), n2(g + 17.0), n2(g + 41.0)) - 0.5) * 0.075);
+    }
+#endif
+    else if (uKind > 2.5 && uKind < 3.5) {
         // velours : les plis accrochent la lumière de côté
         float nv = abs(dot(n, normalize(uEye - vWp)));
         base *= 0.75 + 0.9 * pow(1.0 - nv, 2.0);
@@ -155,6 +198,27 @@ void main() {
     frag = vec4(sqrt(aces(c)), 0.0);
     if (uTint.a < 0.999 || uKind == 1.0) frag.a = alpha;
     else frag.a = clamp(max(shine, em * 0.55), 0.0, 1.0);
+}
+"""
+
+    /**
+     * Ombre posée sur un sol qui n'est pas dessiné (celui de l'image de la caméra) : l'ombre portée, très floue, et
+     * l'ombre de contact. uTint : couleur de l'ombre, force ; uMat.x : flou, en fraction de la carte d'ombre.
+     */
+    const val CATCH_FS = HEAD + LIGHT + """
+in vec3 vWp; in vec3 vN; in vec2 vUV; in vec4 vCol; in vec3 vSh; in vec3 vObj;
+uniform vec4 uTint; uniform vec4 uMat;
+out vec4 frag;
+void main() {
+    float a = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715)))) * 6.2832; float k = 0.0;
+    if (vSh.x > 0.0 && vSh.x < 1.0 && vSh.y > 0.0 && vSh.y < 1.0) {
+        for (int i = 0; i < 20; i++) { float r = sqrt((float(i) + 0.5) / 20.0) * uMat.x; float t = a + float(i) * 2.39996;
+            k += texture(uShadow, vec3(vSh.xy + vec2(cos(t), sin(t)) * r, vSh.z - 0.002)); }
+        k /= 20.0;
+    } else k = 1.0;
+    float c = contact(vWp, vec3(0.0, 1.0, 0.0));
+    float s = 1.0 - mix(1.0, k, uTint.a) * mix(1.0, c, 0.80);
+    frag = vec4(uTint.rgb, clamp(s * (1.0 - smoothstep(0.75, 1.0, length(vUV * 2.0 - 1.0))), 0.0, 1.0));
 }
 """
 
