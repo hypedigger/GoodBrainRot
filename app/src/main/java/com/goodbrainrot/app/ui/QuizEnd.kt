@@ -107,7 +107,10 @@ internal fun albumOf(answers: List<QuizAnswer>): List<QuizAnswer> =
         .sortedBy { when { it.newlyLearned -> 0; it.firstTry -> 1; else -> 2 } }
 
 @Composable
-internal fun QuizEndScreen(type: QuizType, answers: List<QuizAnswer>, stars: Int, score: Int, earned: Int, onRestart: () -> Unit, onBack: () -> Unit, onOpenReward: (String) -> Unit) {
+internal fun QuizEndScreen(
+    type: QuizType, answers: List<QuizAnswer>, stars: Int, score: Int, earned: Int, onRestart: () -> Unit, onBack: () -> Unit, onOpenReward: (String) -> Unit,
+    albumPage: String = albumPageOf(type), won: List<QuizItem>? = null    // activités qui tiennent leurs propres autocollants (lettres, nombres)
+) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val album = remember { albumOf(answers) }
@@ -116,7 +119,7 @@ internal fun QuizEndScreen(type: QuizType, answers: List<QuizAnswer>, stars: Int
     val caption = stringResource(R.string.quiz_end_first_try, first, answers.size)
     // ce que ces pièces viennent de rendre possible, et les autocollants gagnés pendant la série
     val goal = remember { Settings.coins.intValue.let { now -> Rewards.justWithinReach(shopGoals(), now - earned, now) } }
-    val fresh = remember {
+    val fresh = won ?: remember {
         val won = withSticker(context, type, album.filter { it.newlyLearned }.map { it.item.id })
         album.map { it.item }.filter { it.id in won }
     }
@@ -177,7 +180,7 @@ internal fun QuizEndScreen(type: QuizType, answers: List<QuizAnswer>, stars: Int
         val rewards: @Composable (Modifier) -> Unit = { m ->
             RewardStrip(
                 party, modifier = m, height = (unit * 0.88f).coerceIn(52.dp, 84.dp),
-                onGoal = { onOpenReward(it.route) }, onAlbum = { onOpenReward(Routes.album(albumPageOf(type))) }
+                onGoal = { onOpenReward(it.route) }, onAlbum = { onOpenReward(Routes.album(albumPage)) }
             )
         }
 
@@ -431,10 +434,11 @@ internal fun EndButton(label: String, primary: Boolean, appearAt: Long, modifier
         contentAlignment = Alignment.Center
     ) {
         val ink = if (primary) Color.White else QuizInk
-        val icon: Dp = maxHeight * 0.38f
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(9.dp), modifier = Modifier.padding(horizontal = 16.dp)) {
+        val tight = maxWidth < 180.dp     // (bouton étroit : la place va au texte, qui ne doit jamais être coupé)
+        val icon: Dp = maxHeight * (if (tight) 0.34f else 0.38f)
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(if (tight) 6.dp else 9.dp), modifier = Modifier.padding(horizontal = if (tight) 11.dp else 16.dp)) {
             Canvas(Modifier.size(icon)) { when (sign) { EndIcon.REPLAY -> replayArrow(ink); EndIcon.BACK -> backArrow(ink); EndIcon.NEXT -> scale(-1f, 1f, center) { backArrow(ink) } } }
-            QuizText(label, maxSp = if (primary) 23f else 19f, color = ink, modifier = Modifier.weight(1f, fill = false))
+            QuizText(label, maxSp = if (primary) 23f else 19f, minSp = if (tight) 8f else 10f, color = ink, modifier = Modifier.weight(1f, fill = false))
         }
     }
 }

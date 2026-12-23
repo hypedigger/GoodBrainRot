@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- « Les lettres » : tracer, premier son, premiers mots (ui/school). Affichés, jamais dits. -->
+    <string name="hub_letters">Читаю и пишу</string>
+    <string name="activity_trace">Обведи!</string>
+    <string name="activity_first_sound">Первый звук</string>
+    <string name="activity_words">Первые слова</string>
+    <string name="trace_again">Ещё раз</string>
+    <string name="trace_next">Дальше</string>
+    <string name="trace_case">Большая или маленькая буква</string>
+    <string name="sound_question">С какой буквы начинается?</string>
+    <string name="words_question">Составь слово</string>
+    <string name="album_traced">Мои буквы</string>
+    <string name="album_traced_numbers">Мои цифры</string>
+    <string name="album_how_traced">Обведи большую и маленькую букву</string>
+    <string name="album_how_traced_numbers">Обведи цифру</string>
+    <string name="album_how_words">Составь слово из букв</string>
+</resources>
