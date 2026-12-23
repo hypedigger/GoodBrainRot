@@ -54,6 +54,8 @@ object Routes {
     const val ANIMAL_SOUNDS = "animal_sounds"
     const val VEHICLES = "vehicles"
     const val QUIZ_SOUND = "quiz_sound"
+    /** Le perroquet farceur : BrainRot répète ce que dit l'enfant, avec une drôle de voix. */
+    const val PARROT = "parrot"
 
     // Devine (abstrait)
     const val QUIZ_NUMBER = "quiz_number"
@@ -249,6 +251,7 @@ fun AppNavHost() {
         // Écoute
         composable(Routes.ANIMAL_SOUNDS) { AnimalSoundsScreen(onBack = back) }
         composable(Routes.VEHICLES) { VehiclesScreen(onBack = back) }
+        composable(Routes.PARROT) { com.goodbrainrot.app.ui.parrot.ParrotScreen(onBack = back) }
         composable(Routes.QUIZ_SOUND) { QuizScreen(type = QuizType.SOUND, onBack = back, onOpenReward = openReward) }
 
         // Devine (abstrait)
