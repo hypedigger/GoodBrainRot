@@ -55,6 +55,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import com.goodbrainrot.app.ui.fx.Tilt
+import com.goodbrainrot.app.ui.fx.seasonTop
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
@@ -341,6 +342,7 @@ fun MenuCard(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(bottom = labelSize.value.dp * 0.9f)
+                .seasonTop(com.goodbrainrot.app.ui.fx.Seasons.look.value, index)   // bonnet de neige, feuilles ou fleurs
                 .shadow(5.dp, paper, clip = false, ambientColor = Color(0x553C2814), spotColor = Color(0x553C2814))
                 .background(PaperWhite, paper)
         ) {

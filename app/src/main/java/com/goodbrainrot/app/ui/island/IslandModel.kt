@@ -65,6 +65,8 @@ internal class IslandModel(private val land: (Float, Float) -> Float = IslandWor
     lateinit var crabClaw: IMesh
     lateinit var dolphin: IMesh
     lateinit var leaf: IMesh
+    /** Petites fêtes : citrouille et œuf (posés sur y = 0), ampoule de guirlande. */
+    lateinit var pumpkin: IMesh; lateinit var egg: IMesh; lateinit var bead: IMesh
     /** Montgolfière (posée à l'écran, dessinée par-dessus la scène). */
     lateinit var balloon: IMesh
     lateinit var noise: ByteBuffer
@@ -221,6 +223,17 @@ internal class IslandModel(private val land: (Float, Float) -> Float = IslandWor
     private fun buildMovers() {
         coconut = IB().run { hex(0x7A4A2E); mat(fuzz = 0.6f); blob(0f, 0f, 0f, COCO_R, COCO_R * 0.92f, COCO_R, 5, 0.06f, 8, 12); build() }
         leaf = IB().run { paint = 1f; hex(0xFFFFFF); blob(0f, 0f, 0f, 0.075f, 0.012f, 0.04f, 0, 0f, 4, 10); build() }
+        pumpkin = IB().run {
+            mat(fuzz = 0.12f)
+            for (k in 0 until 9) { val a = k * TAU / 9f; push(); translate(cos(a) * 0.082f, 0.105f, sin(a) * 0.082f); hex(if (k % 2 == 0) 0xF28A2E else 0xF79A3C); blob(0f, 0f, 0f, 0.082f, 0.112f, 0.082f, 0, 0f, 10, 12); pop() }
+            hex(0x6E8F3C); tube(0f, 0.19f, 0f, 0.025f, 0.275f, 0.01f, 0.03f, 0.02f, 8); build()
+        }
+        egg = IB().run {
+            mat(paint = 1f)
+            blob(0f, 0.125f, 0f, 0.092f, 0.125f, 0.092f, 0, 0f, 22, 18) { _, ny, _, _ -> val s = abs(ny) < 0.34f && abs(ny) > 0.2f; val k = if (s) 1.5f else if (abs(ny) <= 0.2f) 0.8f else 1f; cr = k; cg = k; cb = k; ao = 1f }
+            build()
+        }
+        bead = IB().run { mat(paint = 1f); hex(0xFFFFFF); sphere(0f, 0f, 0f, 1f, 6, 8); build() }
         crab = buildCrab(); crabClaw = buildCrabClaw(); dolphin = buildDolphin(); balloon = buildBalloon()
         car = buildCar(); plane = buildPlane(); prop = buildProp(); sock = buildSock(); dome = buildDome(); scope = buildScope()
         boat = buildBoat(); lamp = IB().run { mat(); hex(0xFFE7A0); sphere(0f, 0f, 0f, 1f, 8, 12); build() }
