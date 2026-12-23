@@ -139,6 +139,7 @@ class MainActivity : AppCompatActivity() {
 
     override fun dispatchTouchEvent(ev: android.view.MotionEvent): Boolean {
         FramePacer.onTouch(ev)
+        com.goodbrainrot.app.ui.fx.PaperFold.onTouch(this, ev)
         com.goodbrainrot.app.ui.mascot.MascotFinger.onTouch(ev)
         return super.dispatchTouchEvent(ev)
     }
