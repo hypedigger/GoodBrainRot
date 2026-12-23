@@ -828,10 +828,10 @@ private fun VroumTutoOverlay(step: Int, wide: Boolean) {
     val pulse by rememberInfiniteTransition(label = "tuto").animateFloat(0.96f, 1.05f, infiniteRepeatable(tween(500), RepeatMode.Reverse), label = "tutoP")
     Box(Modifier.fillMaxSize()) {
         Column(
-            // (bulles 1 et 3 en haut, dans le bandeau des messages : la route devant le bolide reste dégagée)
+            // (debout : toutes en haut, dans le bandeau des messages : elles ne cachent ni le bolide ni la frise)
             // (écran couché : entre les compteurs et le score, ou juste au-dessus du bouton SAUT)
             (if (wide) Modifier.align(if (step == 1) Alignment.BottomEnd else Alignment.TopEnd).padding(bottom = if (step == 1) 130.dp else 0.dp, top = if (step == 1) 0.dp else 8.dp, end = if (step == 1) 62.dp else 104.dp).widthIn(max = if (step == 1) 180.dp else 290.dp)
-            else Modifier.align(if (step == 1) Alignment.BottomCenter else Alignment.TopCenter).padding(bottom = if (step == 1) 130.dp else 0.dp, top = if (step == 1) 0.dp else 84.dp)).graphicsLayer { scaleX = pulse; scaleY = pulse },
+            else Modifier.align(Alignment.TopCenter).padding(start = 44.dp, end = 44.dp, top = 84.dp)).graphicsLayer { scaleX = pulse; scaleY = pulse },
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             Box(Modifier.clip(RoundedCornerShape(22.dp)).background(Color(0xDD241A45)).border(2.dp, V_GOLD, RoundedCornerShape(22.dp)).padding(horizontal = if (wide) 14.dp else 20.dp, vertical = if (wide) 7.dp else 12.dp)) {
@@ -846,9 +846,10 @@ private fun VroumTutoOverlay(step: Int, wide: Boolean) {
                     }
                 }
             }
-            // (la flèche vise le bouton SAUT, à droite de BOOST)
-            if (step == 1) VIcon(VIc.DOWN, 30.dp, V_GOLD, Modifier.offset(x = if (wide) 0.dp else 63.dp))
+            if (step == 1 && wide) VIcon(VIc.DOWN, 30.dp, V_GOLD)
         }
+        // (debout, la flèche reste au-dessus du bouton SAUT, à droite de BOOST)
+        if (step == 1 && !wide) VIcon(VIc.DOWN, 38.dp, V_GOLD, Modifier.align(Alignment.BottomCenter).padding(bottom = 122.dp).offset(x = 63.dp).graphicsLayer { translationY = (pulse - 1f) * 160f; scaleX = pulse; scaleY = pulse })
     }
 }
 
