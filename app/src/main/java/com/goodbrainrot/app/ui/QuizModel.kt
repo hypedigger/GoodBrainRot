@@ -37,6 +37,7 @@ internal sealed class QuizDisplay {
     data class ShapeIcon(val kind: ShapeKind) : QuizDisplay()
     data class Content(val item: ContentItem) : QuizDisplay()
     data class Flag(val code: String) : QuizDisplay()
+    class Drawn(val draw: @androidx.compose.runtime.Composable (androidx.compose.ui.Modifier) -> Unit) : QuizDisplay()   // dessiné par l'activité (lettre tracée, horloge)
     data class AssetImage(val folder: String, val key: String) : QuizDisplay()   // image d'assets (métiers)
 }
 

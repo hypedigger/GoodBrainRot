@@ -75,6 +75,10 @@ private val PARENT_CATS = listOf(
     ParentCat(R.string.activity_guess_letter, "letter", Routes.QUIZ_LETTER) {
         Alphabets.forLanguage(Tts.currentLocale().language).size
     },
+    ParentCat(R.string.activity_first_sound, "first_sound", Routes.FIRST_SOUND) { com.goodbrainrot.app.ui.school.heardLetters(it).size },
+    ParentCat(R.string.activity_words, "words", Routes.FIRST_WORDS) {
+        com.goodbrainrot.app.ui.school.LetterWords.toSpell(it, Tts.currentLocale().language).size
+    },
     ParentCat(R.string.activity_color, "color", Routes.QUIZ_COLOR) { 8 },
     ParentCat(R.string.activity_shape, "shape", Routes.QUIZ_SHAPE) { ShapeKind.values().size },
     ParentCat(R.string.activity_count, "count", Routes.QUIZ_COUNT) { 10 },
