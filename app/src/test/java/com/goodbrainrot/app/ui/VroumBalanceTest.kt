@@ -259,8 +259,8 @@ class VroumBalanceTest {
             org.junit.Assert.assertEquals("circuit ${th.key} : grand événement", 1, g.setsSeen)
         }
     }
-    private fun idleRun(trial: Boolean = false, turbo: Boolean = false, mirror: Boolean = false): VroumGame {
-        val g = VroumGame(false, 0, 1, THEMES[0], "T", "C", seed = 3L, trial = trial, turbo = turbo, mirror = mirror)
+    private fun idleRun(trial: Boolean = false, turbo: Boolean = false, mirror: Boolean = false, seed: Long = 3L): VroumGame {
+        val g = VroumGame(false, 0, 1, THEMES[0], "T", "C", seed = seed, trial = trial, turbo = turbo, mirror = mirror)
         var steps = 0
         while (!g.cleared && steps < 60 * 200) { steps++; g.update(1f / 60f); g.events.clear(); if (g.parts.size > 40) g.parts.clear() }
         return g
@@ -275,10 +275,18 @@ class VroumBalanceTest {
         org.junit.Assert.assertEquals(g.medalTimes.count { g.finishTime <= it }, g.trialMedal())
     }
 
+    /** Une graine = une partie : route, objets des boîtes, glissades. C'est ce qui rend ce banc d'essai reproductible. */
+    @Test
+    fun the_same_seed_plays_the_same_race() {
+        fun trace(theme: VTheme) = play(false, 1, bots[1], 11L, theme).let { listOf(it.time, it.score.toFloat(), it.takedowns.toFloat(), it.bumps.toFloat(), it.place.toFloat()) }
+        for (th in THEMES) { val first = trace(th); repeat(3) { org.junit.Assert.assertEquals(th.key, first, trace(th)) } }
+    }
+
+    /** Une partie isolée dépend beaucoup des boîtes à objets (un SUPER boost vaut six secondes) : on compare trente parties. */
     @Test
     fun turbo_class_is_clearly_faster() {
-        val normal = idleRun(trial = true).finishTime; val turbo = idleRun(trial = true, turbo = true).finishTime
-        org.junit.Assert.assertTrue("turbo $turbo s contre $normal s", turbo < normal * 0.9f)
+        val normal = (1L..30L).map { idleRun(trial = true, seed = it).finishTime }.average(); val turbo = (1L..30L).map { idleRun(trial = true, turbo = true, seed = it).finishTime }.average()
+        org.junit.Assert.assertTrue("turbo $turbo s contre $normal s", turbo < normal * 0.9)
     }
 
     @Test

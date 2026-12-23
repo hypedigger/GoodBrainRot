@@ -28,15 +28,20 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.PointerId
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.zIndex
 import com.goodbrainrot.app.Haptics
 import com.goodbrainrot.app.Settings
 import com.goodbrainrot.app.audio.Instruments
 import com.goodbrainrot.app.audio.SoundEngine
+import com.goodbrainrot.app.ui.mascot.DancingMascot
+import com.goodbrainrot.app.ui.mascot.danceSize
+import com.goodbrainrot.app.ui.mascot.rememberMascotDance
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
@@ -102,6 +107,7 @@ fun XylophoneScreen(onBack: () -> Unit) {
 
     StopInstrumentSoundsOnLeave()
 
+    val dance = rememberMascotDance()
     fun strike(freq: Double) {
         if (!(Settings.xylophoneReal.value && Instruments.xylophone.play(freq))) {
             SoundEngine.playXylo(freq)
@@ -113,11 +119,12 @@ fun XylophoneScreen(onBack: () -> Unit) {
         XyloBackdrop(fx, real, Modifier.bleed().fillMaxSize().clipToBounds())
         Column(modifier = Modifier.fillMaxSize()) {
             Row(
-                modifier = Modifier.fillMaxWidth().padding(end = 6.dp),
+                modifier = Modifier.fillMaxWidth().zIndex(1f).padding(end = 6.dp),
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 BackButton(onBack = { SoundEngine.stopAll(); onBack() })
+                DancingMascot(dance, danceSize(LocalConfiguration.current.screenWidthDp.dp, LocalConfiguration.current.screenHeightDp.dp))
                 // bascule jouet / vrai xylophone : l'icône montre celui qu'on obtiendra
                 val target = stringResource(if (real) R.string.inst_opt_sound_toy else R.string.inst_opt_sound_real)
                 GlassButton(
@@ -156,6 +163,7 @@ fun XylophoneScreen(onBack: () -> Unit) {
                                             pointerToBar[change.id] = b
                                             // le son d'abord, au contact ; l'image suit dans la même trame
                                             strike(frequencies[b])
+                                            dance.note(b / 7f, if (before == null) 0.7f else 0.45f)
                                             fx.strike(b, x, y, slide = before != null, finger = slot)
                                             // vibration à la frappe seulement, pas à chaque lame d'un glissando
                                             if (before == null) Haptics.tap(context)

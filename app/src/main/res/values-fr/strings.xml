@@ -578,6 +578,13 @@
     <string name="place_lagoon">Lagon</string>
     <string name="place_port">Port</string>
     <string name="place_lighthouse">Phare</string>
+    <string name="island_title_2">L’île aux surprises</string>
+    <string name="place_snow">Mont de neige</string>
+    <string name="place_star_tower">Tour des étoiles</string>
+    <string name="place_arena">Arène</string>
+    <string name="place_toy_town">Village</string>
+    <string name="place_meadow">Prairie</string>
+    <string name="place_floating">Île volante</string>
     <!-- Jardinier Zen : Atelier (descriptions des outils, caractéristiques) -->
     <string name="gz_ws_d0">Minuscule, mais il fait de son mieux.</string>
     <string name="gz_ws_d1">Empruntés en cuisine… chut !</string>
@@ -685,4 +692,44 @@
     <string name="arena_k_drop">Glouby</string>
     <string name="arena_k_astro">Astrou</string>
     <!-- /arena -->
+    <string name="bubbles_world_each">Un monde par niveau</string>
+    <string name="bubbles_world_lagoon">Lagon</string>
+    <string name="bubbles_world_sunset">Ciel du soir</string>
+    <string name="bubbles_world_polar">Nuit polaire</string>
+    <string name="bubbles_world_candy">Ciel de bonbons</string>
+    <string name="bubbles_world_space">Espace</string>
+    <string name="bubbles_world_stickers">ou %1$d / %2$d autocollants</string>
+    <string name="bubbles_duo_flat">Écran à plat entre vous, chacun son côté</string>
+    <string name="bubbles_duo_side">Côte à côte : chacun sa moitié d\'écran</string>
+    <string name="bubbles_duo_together">Ensemble !</string>
+    <!-- Fruit slingshot -->
+    <string name="activity_sling">Badaboum Pastèque</string>
+    <string name="sling_world_0">La prairie</string>
+    <string name="sling_world_1">La plage</string>
+    <string name="sling_world_2">La neige</string>
+    <string name="sling_world_3">Les nuages</string>
+    <string name="sling_fruit_0">Pastèque</string>
+    <string name="sling_fruit_1">Melon</string>
+    <string name="sling_fruit_2">Raisin</string>
+    <string name="sling_fruit_3">Ananas</string>
+    <string name="sling_fruit_4">Noix de coco</string>
+    <string name="sling_fruit_5">Banane</string>
+    <string name="sling_power_0">La pastèque écrase tout !</string>
+    <string name="sling_power_1">Le melon explose !</string>
+    <string name="sling_power_2">Le raisin s’éparpille !</string>
+    <string name="sling_power_3">L’ananas perce tout droit !</string>
+    <string name="sling_power_4">La noix de coco rebondit sans arrêt !</string>
+    <string name="sling_power_5">La banane revient par-derrière !</string>
+    <string name="sling_hint">Tire, vise, lâche !</string>
+    <string name="sling_blocks">Cubes par terre : %1$d sur %2$d</string>
+    <string name="sling_best">Meilleur tir : %1$d cubes</string>
+    <string name="sling_record">Nouveau record !</string>
+    <string name="sling_next">Tour suivante</string>
+    <string name="sling_stars">Étoiles gagnées</string>
+    <string name="sling_best_label">Plus beau tir</string>
+    <string name="sling_number">Chiffre %1$s</string>
+    <string name="sling_letter">Lettre %1$s</string>
+    <string name="sling_letters">ABCE</string>
+    <string name="sling_tower">Tour de %1$d cubes</string>
+    <string name="sling_no_3d">Le jeu en 3D ne peut pas démarrer sur ce téléphone.</string>
 </resources>

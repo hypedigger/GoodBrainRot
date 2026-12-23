@@ -2,9 +2,16 @@ package com.goodbrainrot.app.ui
 
 import android.os.SystemClock
 import androidx.activity.compose.BackHandler
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.ExitTransition
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.ui.Modifier
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
@@ -13,6 +20,8 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import com.goodbrainrot.app.QuizType
 import com.goodbrainrot.app.Settings
+import com.goodbrainrot.app.ui.fx.PaperFold
+import com.goodbrainrot.app.ui.fx.PaperFoldHost
 
 object Routes {
     const val SPLASH = "splash"
@@ -53,6 +62,19 @@ object Routes {
     const val QUIZ_SHAPE = "quiz_shape"
     const val QUIZ_COUNT = "quiz_count"
 
+    // Devine › Les lettres : tracer, entendre, écrire (ui/school)
+    const val HUB_LETTERS = "hub_letters"
+    const val TRACE = "trace"
+    const val FIRST_SOUND = "first_sound"
+    const val FIRST_WORDS = "first_words"
+    // Devine › Les nombres (ui/school)
+    const val HUB_MATHS = "hub_maths"
+    const val COUNT_FAR = "count_far"
+    const val COMPARE = "compare"
+    const val SUMS = "sums"
+    const val CLOCK = "clock"
+    const val SHOP = "shop"
+
     // Reconnais (images)
     const val QUIZ_IMG_ANIMAL = "quiz_img_animal"
     const val QUIZ_IMG_VEHICLE = "quiz_img_vehicle"
@@ -74,12 +96,17 @@ object Routes {
     const val BUBBLES = "bubbles"
     const val BOAT = "boat"
     const val STARS = "stars"
+    const val SLING = "sling"
+    const val BALL = "ball"
     const val SHMUP = "shmup"
     const val VROUM = "vroum"
     const val GARDEN = "garden"
     const val ARENA = "arena"
+    const val JELLY = "jelly"
     const val TROPHIES = "trophies"
     const val DRAWING = "drawing"
+    const val SCRIBBLE = "scribble"
+    const val MATTER = "matter"
     /** L'album d'autocollants, ouvert à la page [page] (« » : la première qui n'est pas vide). */
     const val ALBUM = "album?page={page}"
     fun album(page: String = "") = "album?page=$page"
@@ -88,6 +115,9 @@ object Routes {
     fun garage(vehicle: String) = "vroum?garage=$vehicle"
     const val GARDEN_WORKSHOP = "garden?tool={tool}"
     fun workshop(tool: Int) = "garden?tool=$tool"
+
+    /** Les costumes de la mascotte. */
+    const val WARDROBE = "wardrobe"
 
     const val PARENTS = "parents"
 
@@ -105,11 +135,13 @@ object OptionsTab {
 
 /** Délai mini entre deux navigations déclenchées par des taps (anti double-tap). */
 private const val NAV_DEBOUNCE_MS = 400L
+/** Fondu entre deux écrans quand rien ne se plie. */
+private const val FADE_MS = 160
 
 /** Menus calmes : la cadence d'image y baisse vite quand on ne touche à rien (voir [FramePacer]). */
 private val CALM_ROUTES = setOf(
-    Routes.WARNING, Routes.HOME, Routes.HUB_MUSIC, Routes.HUB_GUESS, Routes.HUB_DEVINE, Routes.HUB_LISTEN, Routes.HUB_CREATE, Routes.HUB_LITTLE,
-    Routes.LEARN, Routes.LEARN_LIST, Routes.ANIMAL_SOUNDS, Routes.VEHICLES, Routes.TROPHIES, Routes.ALBUM, Routes.PARENTS, Routes.OPTIONS
+    Routes.WARNING, Routes.HOME, Routes.HUB_MUSIC, Routes.HUB_GUESS, Routes.HUB_DEVINE, Routes.HUB_LISTEN, Routes.HUB_CREATE, Routes.HUB_LITTLE, Routes.HUB_LETTERS, Routes.HUB_MATHS,
+    Routes.LEARN, Routes.LEARN_LIST, Routes.ANIMAL_SOUNDS, Routes.VEHICLES, Routes.TROPHIES, Routes.ALBUM, Routes.WARDROBE, Routes.PARENTS, Routes.OPTIONS
 )
 
 @Composable
@@ -125,11 +157,11 @@ fun AppNavHost() {
         return true
     }
     val openActivity: (String) -> Unit = { route ->
-        if (navAllowed()) navController.navigate(route) { launchSingleTop = true }
+        if (navAllowed()) { PaperFold.turn(false); navController.navigate(route) { launchSingleTop = true } }
     }
     val back: () -> Unit = {
         // Jamais de dépilement de l'écran racine (il laisserait un écran vide).
-        if (navController.previousBackStackEntry != null && navAllowed()) navController.popBackStack()
+        if (navController.previousBackStackEntry != null && navAllowed()) { PaperFold.turn(true); navController.popBackStack() }
     }
 
     // Récompense touchée à la fin d'un quiz ou d'une leçon : l'écran terminé laisse la place (le retour ramène au menu).
@@ -145,10 +177,16 @@ fun AppNavHost() {
     val babyMode by Settings.babyMode
     val currentEntry by navController.currentBackStackEntryAsState()
     val route = currentEntry?.destination?.route
-    androidx.compose.runtime.LaunchedEffect(route) { FramePacer.onScreen(menu = route in CALM_ROUTES) }
+    androidx.compose.runtime.LaunchedEffect(route) { FramePacer.onScreen(menu = route in CALM_ROUTES); PaperFold.open = route in CALM_ROUTES || route == Routes.HUB_GAMES }
     BackHandler(enabled = babyMode && currentEntry != null && navController.previousBackStackEntry == null) { }
 
-    NavHost(navController = navController, startDestination = Routes.SPLASH) {
+    // l'écran suivant est là tout de suite ; par-dessus, l'ancien se replie comme du papier (voir PaperFold), sinon un fondu très court
+    NavHost(
+        navController = navController, startDestination = Routes.SPLASH,
+        enterTransition = { if (PaperFold.now != null || PaperFold.calm || initialState.destination.route == Routes.HOME) EnterTransition.None else fadeIn(tween(FADE_MS)) },
+        // (la mascotte de l'accueil a sa propre surface : elle ne sait pas s'effacer en fondu, l'accueil part donc d'un coup)
+        exitTransition = { if (PaperFold.now != null || PaperFold.calm || initialState.destination.route == Routes.HOME) ExitTransition.None else fadeOut(tween(FADE_MS)) }
+    ) {
         composable(Routes.SPLASH) {
             SplashScreen(onDone = {
                 navController.navigate(if (com.goodbrainrot.app.Settings.healthNoticeDue()) Routes.WARNING else Routes.HOME) {
@@ -159,7 +197,7 @@ fun AppNavHost() {
         }
         composable(Routes.WARNING) {
             // l'île aux jeux en 3D se prépare en arrière-plan pendant qu'on lit : elle s'ouvre sans attente
-            androidx.compose.runtime.LaunchedEffect(Unit) { com.goodbrainrot.app.ui.island.IslandModel.prewarm() }
+            androidx.compose.runtime.LaunchedEffect(Unit) { com.goodbrainrot.app.ui.mascot.MascotMeshes.prewarm(); com.goodbrainrot.app.ui.island.IslandModel.prewarm() }
             WarningScreen(onContinue = {
                 com.goodbrainrot.app.Settings.healthNoticeSeen()
                 // launchSingleTop : un double tap sur le bouton n'empile pas deux fois l'accueil
@@ -171,7 +209,7 @@ fun AppNavHost() {
         }
         composable(Routes.HOME) {
             // (déjà lancé depuis l'avertissement, sauf si l'appli rouvre directement sur l'accueil ; sans effet si c'est prêt)
-            androidx.compose.runtime.LaunchedEffect(Unit) { com.goodbrainrot.app.ui.island.IslandModel.prewarm() }
+            androidx.compose.runtime.LaunchedEffect(Unit) { com.goodbrainrot.app.ui.mascot.MascotMeshes.prewarm(); com.goodbrainrot.app.ui.island.IslandModel.prewarm() }
             HomeScreen(
                 onOpenActivity = openActivity,
                 onOpenOptions = { openActivity(Routes.options()) }
@@ -223,6 +261,18 @@ fun AppNavHost() {
         composable(Routes.QUIZ_SHAPE) { QuizScreen(type = QuizType.SHAPE, onBack = back, onOpenReward = openReward) }
         composable(Routes.QUIZ_COUNT) { QuizScreen(type = QuizType.COUNT, onBack = back, onOpenReward = openReward) }
 
+        composable(Routes.HUB_LETTERS) { HubScreen(Routes.HUB_LETTERS, openActivity, back) }
+        composable(Routes.TRACE) { com.goodbrainrot.app.ui.school.TraceScreen(onBack = back) }
+        composable(Routes.FIRST_SOUND) { com.goodbrainrot.app.ui.school.FirstSoundScreen(onBack = back, onOpenReward = openReward) }
+        composable(Routes.FIRST_WORDS) { com.goodbrainrot.app.ui.school.FirstWordsScreen(onBack = back, onOpenReward = openReward) }
+
+        composable(Routes.HUB_MATHS) { HubScreen(Routes.HUB_MATHS, openActivity, back) }
+        composable(Routes.COUNT_FAR) { com.goodbrainrot.app.ui.school.CountFarScreen(onBack = back, onOpenReward = openReward) }
+        composable(Routes.COMPARE) { com.goodbrainrot.app.ui.school.CompareScreen(onBack = back, onOpenReward = openReward) }
+        composable(Routes.SUMS) { com.goodbrainrot.app.ui.school.SumsScreen(onBack = back, onOpenReward = openReward) }
+        composable(Routes.CLOCK) { com.goodbrainrot.app.ui.school.ClockScreen(onBack = back, onOpenReward = openReward) }
+        composable(Routes.SHOP) { com.goodbrainrot.app.ui.school.ShopScreen(onBack = back, onOpenReward = openReward) }
+
         // Reconnais (images)
         composable(Routes.QUIZ_IMG_ANIMAL) { QuizScreen(type = QuizType.IMG_ANIMAL, onBack = back, onOpenReward = openReward) }
         composable(Routes.QUIZ_IMG_VEHICLE) { QuizScreen(type = QuizType.IMG_VEHICLE, onBack = back, onOpenReward = openReward) }
@@ -239,6 +289,9 @@ fun AppNavHost() {
         composable(Routes.BOAT) { com.goodbrainrot.app.ui.boat.BoatScreen(onBack = back) }
         composable(Routes.ARENA) { com.goodbrainrot.app.ui.arena.ArenaScreen(onBack = back, onOpenActivity = openActivity, onOpenReward = openReward) }
         composable(Routes.STARS) { StarsScreen(onBack = back) }
+        composable(Routes.BALL) { com.goodbrainrot.app.ui.ball.BallScreen(onBack = back, onOpenReward = openReward) }
+        composable(Routes.JELLY) { com.goodbrainrot.app.ui.jelly.JellyScreen(onBack = back, onOpenReward = openReward) }
+        composable(Routes.SLING) { com.goodbrainrot.app.ui.sling.SlingScreen(onBack = back, onOpenReward = openReward) }
         composable(Routes.SHMUP) { com.goodbrainrot.app.ui.shmup.ShmupScreen(onBack = back) }
         composable(Routes.VROUM_GARAGE, arguments = listOf(navArgument("garage") { type = NavType.StringType; defaultValue = "" })) { e ->
             VroumScreen(onBack = back, garage = e.arguments?.getString("garage"))
@@ -250,7 +303,10 @@ fun AppNavHost() {
         composable(Routes.ALBUM, arguments = listOf(navArgument("page") { type = NavType.StringType; defaultValue = "" })) { e ->
             StickerAlbumScreen(page = e.arguments?.getString("page") ?: "", onOpenActivity = openActivity, onBack = back)
         }
+        composable(Routes.WARDROBE) { com.goodbrainrot.app.ui.mascot.WardrobeScreen(onOpenActivity = openActivity, onBack = back) }
         composable(Routes.DRAWING) { DrawingScreen(onBack = back) }
+        composable(Routes.SCRIBBLE) { ScribbleScreen(onBack = back) }
+        composable(Routes.MATTER) { com.goodbrainrot.app.ui.matter.MatterScreen(onBack = back) }
         composable(Routes.PARENTS) { ParentScreen(onBack = back, onOpenActivity = openActivity) }
         composable(Routes.CREDITS) { CreditsScreen(onBack = back) }
 
@@ -268,4 +324,5 @@ fun AppNavHost() {
             )
         }
     }
+    PaperFoldHost(Modifier.bleed().fillMaxSize())
 }

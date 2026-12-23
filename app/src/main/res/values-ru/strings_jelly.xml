@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="activity_jelly">Дрожалики</string>
+    <string name="place_jelly">Дрожалики</string>
+    <string name="jelly_level">Уровень %1$d</string>
+    <string name="jelly_calm">Спокойный режим</string>
+    <string name="jelly_next">Дальше</string>
+    <string name="jelly_path">Дорожка</string>
+    <string name="jelly_chain">Самая длинная цепочка: %1$d</string>
+    <string name="jelly_pause">Закончить</string>
+    <string name="jelly_tap_power">Нажми на сияющего друга!</string>
+    <string name="jelly_repeat">Послушать ещё раз</string>
+    <string name="jelly_say_duck">Собери уток в ряд!</string>
+    <string name="jelly_say_frog">Собери лягушек в ряд!</string>
+    <string name="jelly_say_elephant">Собери слонов в ряд!</string>
+    <string name="jelly_say_pig">Собери свинок в ряд!</string>
+    <string name="jelly_say_lion">Собери львов в ряд!</string>
+    <string name="jelly_say_owl">Собери сов в ряд!</string>
+    <string name="jelly_say_bear">Собери медведей в ряд!</string>
+    <string name="jelly_say_ice">Разбей лёд!</string>
+    <string name="jelly_say_honey">Убери мёд!</string>
+    <string name="jelly_say_balloon">Лопни шарики!</string>
+    <string name="jelly_say_egg">Опусти яйца в корзинки!</string>
+    <string name="jelly_say_power">Собери четырёх друзей в ряд!</string>
+    <string name="jelly_world_1">Радужная комната</string>
+    <string name="jelly_world_2">Ледяная страна</string>
+    <string name="jelly_world_3">Улей</string>
+    <string name="jelly_world_4">Небо шариков</string>
+    <string name="jelly_world_5">Курятник</string>
+    <string name="jelly_world_6">Большой праздник</string>
+</resources>

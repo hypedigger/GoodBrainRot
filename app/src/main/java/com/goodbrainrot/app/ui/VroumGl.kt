@@ -47,6 +47,12 @@ internal class VroumRenderer(private val ctx: Context, private val game: VroumGa
     private var aPos = 0; private var aUV = 0; private var aCol = 0
     private var uMVP = 0; private var uTex = 0; private var uFog = 0; private var uFogColor = 0; private var uEye = 0; private var uFogA = 0; private var uFogB = 0
     private var white = 0
+    // ouvrages du circuit (tunnels, ponts) et lumière du moment de la course
+    private val day = VDayNow(game.theme)
+    private val scape = VroumScape(this, game, day)
+    private var uDay = 0; private var uTun = 0; private var uTunLit = 0; private var uDeep = 0; private var uLamp = 0
+    internal val whiteId: Int get() = white
+    internal val discId: Int get() = disc?.id ?: white
     private var disc: Tex? = null          // disque doux (ombres, particules, halos)
     private var ring: Tex? = null          // anneau doux (onde de choc d'atterrissage)
     private var checker: Tex? = null       // damier 16 × 3 (bandeau de l'arche, bande sur la route)
@@ -83,6 +89,8 @@ internal class VroumRenderer(private val ctx: Context, private val game: VroumGa
         uMVP = GLES20.glGetUniformLocation(program, "uMVP"); uTex = GLES20.glGetUniformLocation(program, "uTex")
         uFog = GLES20.glGetUniformLocation(program, "uFog"); uFogColor = GLES20.glGetUniformLocation(program, "uFogColor"); uEye = GLES20.glGetUniformLocation(program, "uEye")
         uFogA = GLES20.glGetUniformLocation(program, "uFogA"); uFogB = GLES20.glGetUniformLocation(program, "uFogB")
+        uDay = GLES20.glGetUniformLocation(program, "uDay"); uTun = GLES20.glGetUniformLocation(program, "uTun"); uTunLit = GLES20.glGetUniformLocation(program, "uTunLit")
+        uDeep = GLES20.glGetUniformLocation(program, "uDeep"); uLamp = GLES20.glGetUniformLocation(program, "uLamp")
         white = makeWhiteTexture()
         disc = Tex(makeSoftDisc(), 1f, 1f, 1f)
         ring = Tex(makeSoftRing(), 1f, 1f, 1f)
@@ -109,6 +117,7 @@ internal class VroumRenderer(private val ctx: Context, private val game: VroumGa
         crowdTex = tex["vv_fin_crowd"]; standEmpty = if (crowdTex != null) tex["vv_fin_stand_empty"] else null
         if (standEmpty == null) crowdTex = null
         standTex = tex["vv_fin_stand"]
+        scape.load()
         // peinture du garage : le bolide du joueur a sa propre texture, teinte tournée
         if (game.paintHue != 0f) { val k = VEHICLES[game.vehicle].key
             loadTexture("vr_$k", game.paintHue)?.let { tex["me"] = it }; loadTexture("vr_${k}_cannon", game.paintHue)?.let { tex["me_cannon"] = it } }
@@ -141,12 +150,15 @@ internal class VroumRenderer(private val ctx: Context, private val game: VroumGa
         if (!paused && dt > 0f) game.update(dt)
 
         val th = game.theme
-        GLES20.glClearColor(th.sky[0].r, th.sky[0].g, th.sky[0].b, 1f)
+        day.set(VDayNow.progress(game.dist, game.endless)); scape.frame(game.dist)
+        GLES20.glClearColor(day.sky[0], day.sky[1], day.sky[2], 1f)
         GLES20.glClear(GLES20.GL_COLOR_BUFFER_BIT or GLES20.GL_DEPTH_BUFFER_BIT)
         GLES20.glUseProgram(program)
         GLES20.glEnableVertexAttribArray(aPos); GLES20.glEnableVertexAttribArray(aUV); GLES20.glEnableVertexAttribArray(aCol)
         GLES20.glActiveTexture(GLES20.GL_TEXTURE0); GLES20.glUniform1i(uTex, 0)
-        GLES20.glUniform3f(uFogColor, th.fog.r, th.fog.g, th.fog.b)
+        GLES20.glUniform3f(uFogColor, day.fog[0], day.fog[1], day.fog[2])
+        light(false); GLES20.glUniform3f(uDeep, scape.b.deep.r, scape.b.deep.g, scape.b.deep.b); GLES20.glUniform3f(uLamp, scape.b.lamp.r * 0.75f, scape.b.lamp.g * 0.75f, scape.b.lamp.b * 0.75f)
+        GLES20.glUniform4f(uTun, -9000f, -8000f, 0f, 0f)
         // tempête de sable (désert) : le brouillard se rapproche par vagues
         val storm = game.storm
         GLES20.glUniform1f(uFogA, 90f - 72f * storm); GLES20.glUniform1f(uFogB, 230f - 165f * storm)
@@ -167,7 +179,8 @@ internal class VroumRenderer(private val ctx: Context, private val game: VroumGa
         val camZ = if (wide) -2f * ease else -8f * ease
         // portrait : caméra haute, regard plongeant -> le bolide est bas à l'écran (≈ 70 % de la hauteur)
         // paysage : caméra plus basse, plus proche, champ étroit -> la route remplit la largeur, le bolide reste gros
-        val camY = game.groundY(s) + (if (wide) 5.2f + 5.0f * ease else 8.5f + 16.5f * ease)
+        // (elle se baisse un peu sous une voûte, et se hausse en abordant une bosse pour voir par-dessus)
+        val camY = game.groundY(s) + (if (wide) 5.2f + 5.0f * ease else 8.5f - scape.duck() + 16.5f * ease) + game.road.cameraLift(s)
         val camX = 0f
         val lookZ = if (wide) 46f else 60f
         val lookY = game.groundY(s + lookZ) - (if (wide) 2.0f + 3.0f * ease else 4.0f + 9.5f * ease)
@@ -191,15 +204,41 @@ internal class VroumRenderer(private val ctx: Context, private val game: VroumGa
         if (flipNow) Matrix.multiplyMM(mvpGpu, 0, rot180, 0, mvp, 0)
         GLES20.glUniformMatrix4fv(uMVP, 1, false, if (flipNow) mvpGpu else mvp, 0)
         GLES20.glUniform1f(uFog, 1f)
+        // l'étendue du tunnel en vue (repère de la caméra) : dedans, la brume est sombre et la lumière vient des lampes
+        val inside = scape.tunA >= 0f
+        fun tunnel(on: Boolean) = GLES20.glUniform4f(uTun, if (on) scape.tunA - s else -9000f, if (on) scape.tunB - s else -8000f, lampPhase(s), 0f)
+        light(true); tunnel(inside)
         drawTerrain(s)
-
+        if (inside) { tunnel(false); scape.portal(); tunnel(true); scape.tube() }
+        light(false)
         GLES20.glDepthMask(false)
+        scape.glows()
         drawSprites()
+        val dz = scape.dazzle()
+        if (dz > 0.01f) {
+            // sortie du tunnel : les yeux s'habituent (voile clair, plus fort vers le ciel que sur la route)
+            GLES20.glDisable(GLES20.GL_DEPTH_TEST); GLES20.glUniform1f(uFog, 0f); GLES20.glUniformMatrix4fv(uMVP, 1, false, if (flipNow) rot180 else ident, 0)
+            val r = 0.5f + 0.5f * day.sky[9]; val gg = 0.5f + 0.5f * day.sky[10]; val b = 0.5f + 0.5f * day.sky[11]
+            begin()
+            for (k in 0..1) { val y0 = if (k == 0) -1f else 0.1f; val y1 = if (k == 0) 0.1f else 1f; val a0 = dz * (if (k == 0) 0.04f else 0.27f); val a1 = dz * (if (k == 0) 0.27f else 0.46f)
+                vert(-1f, y0, 0f, 0f, 0f, r, gg, b, a0); vert(1f, y0, 0f, 0f, 0f, r, gg, b, a0); vert(1f, y1, 0f, 0f, 0f, r, gg, b, a1)
+                vert(-1f, y0, 0f, 0f, 0f, r, gg, b, a0); vert(1f, y1, 0f, 0f, 0f, r, gg, b, a1); vert(-1f, y1, 0f, 0f, 0f, r, gg, b, a1) }
+            flush(white)
+        }
         GLES20.glDepthMask(true)
 
         projectTexts()
         game.frame++
     }
+
+    /** Lumière du tracé suivant : celle du jour et des lampes ([on]), ou neutre (sprites, lueurs : leur teinte est déjà prête). */
+    private fun light(on: Boolean) {
+        if (on) GLES20.glUniform3f(uDay, day.light[0], day.light[1], day.light[2]) else GLES20.glUniform3f(uDay, 1f, 1f, 1f)
+        GLES20.glUniform1f(uTunLit, if (on) 1f else 0f)
+    }
+    private fun lampPhase(s: Float): Float = s % VRoad.LAMP
+    internal fun depthWrite(on: Boolean) = GLES20.glDepthMask(on)
+    internal fun additive(on: Boolean) = GLES20.glBlendFunc(GLES20.GL_ONE, if (on) GLES20.GL_ONE else GLES20.GL_ONE_MINUS_SRC_ALPHA)
 
     // ------------------------------------------------------------------ ciel
     private fun drawSky() {
@@ -209,23 +248,27 @@ internal class VroumRenderer(private val ctx: Context, private val game: VroumGa
         val t = game.elapsed
         begin()
         // dégradé en 4 bandes (couleurs du thème, du haut vers l'horizon)
-        val s0 = th.sky[0]; val s1 = th.sky[1]; val s2 = th.sky[2]; val s3 = th.sky[3]
+        val c = day.sky
         val top = 1f; val h1 = hz + (1f - hz) * 0.70f; val h2 = hz + (1f - hz) * 0.38f; val h3 = hz + (1f - hz) * 0.14f
-        quadNdc(-1f, 1f, h1, top, s1.r, s1.g, s1.b, s0.r, s0.g, s0.b)
-        quadNdc(-1f, 1f, h2, h1, s2.r, s2.g, s2.b, s1.r, s1.g, s1.b)
-        quadNdc(-1f, 1f, h3, h2, (s2.r + s3.r) / 2f, (s2.g + s3.g) / 2f, (s2.b + s3.b) / 2f, s2.r, s2.g, s2.b)
-        quadNdc(-1f, 1f, hz, h3, s3.r, s3.g, s3.b, (s2.r + s3.r) / 2f, (s2.g + s3.g) / 2f, (s2.b + s3.b) / 2f)
-        quadNdc(-1f, 1f, -1f, hz, th.grass.r, th.grass.g, th.grass.b, th.grass.r, th.grass.g, th.grass.b)
+        quadNdc(-1f, 1f, h1, top, c[3], c[4], c[5], c[0], c[1], c[2])
+        quadNdc(-1f, 1f, h2, h1, c[6], c[7], c[8], c[3], c[4], c[5])
+        quadNdc(-1f, 1f, h3, h2, (c[6] + c[9]) / 2f, (c[7] + c[10]) / 2f, (c[8] + c[11]) / 2f, c[6], c[7], c[8])
+        quadNdc(-1f, 1f, hz, h3, c[9], c[10], c[11], (c[6] + c[9]) / 2f, (c[7] + c[10]) / 2f, (c[8] + c[11]) / 2f)
+        val lt = day.light
+        quadNdc(-1f, 1f, -1f, hz, th.grass.r * lt[0], th.grass.g * lt[1], th.grass.b * lt[2], th.grass.r * lt[0], th.grass.g * lt[1], th.grass.b * lt[2])
         // étoiles qui scintillent (thèmes nocturnes / synthwave)
-        if (th.stars) for (i in 0 until (if (th.night) 110 else 70)) {
+        val starA = day.stars
+        if (starA > 0.02f) for (i in 0 until (if (th.night || !th.stars) 110 else 70)) {
             val r1 = (((i + 1) * 7919) % 1000) / 1000f; val r2 = (((i + 3) * 104729) % 1000) / 1000f; val r3 = (((i + 5) * 1299709) % 1000) / 1000f
             val sx = -1f + 2f * r1 - cv * 0.03f; val sy = h2 + (1f - h2) * r2
             val tw = 0.55f + 0.45f * sin(t * (1.5f + r3 * 3f) + r3 * 20f)
             val sz = (0.003f + 0.004f * r3) * tw
-            quadNdc(sx - sz / aspectRatio, sx + sz / aspectRatio, sy - sz, sy + sz, 1f, 0.95f, 0.85f, 1f, 0.95f, 0.85f)
+            // (elles s'allument une à une quand le ciel s'assombrit, les plus hautes d'abord)
+            val a = ((starA * 1.6f - 0.6f * (1f - r2) - 0.0f) ).coerceIn(0f, 1f)
+            if (a > 0.02f) quadA(sx - sz / aspectRatio, sx + sz / aspectRatio, sy - sz, sy + sz, 1f, 0.95f, 0.85f, a)
         }
         // voiles de nuages fins (bandes translucides qui dérivent) : teinte = bande médiane éclaircie
-        val cr = min(1f, s2.r + 0.3f); val cg = min(1f, s2.g + 0.3f); val cb = min(1f, s2.b + 0.3f)
+        val cr = min(1f, c[6] * 1.12f + 0.12f); val cg = min(1f, c[7] * 1.12f + 0.12f); val cb = min(1f, c[8] * 1.12f + 0.12f)
         for (i in 0 until 5) {
             val yy = h2 + (h1 - h2) * (0.15f + 0.2f * i) ; val xx = ((t * 0.01f * (1 + i % 2) + i * 0.37f) % 2.4f) - 1.2f
             val hw = 0.35f + 0.1f * (i % 3); val hh = 0.012f + 0.006f * (i % 2)
@@ -234,28 +277,43 @@ internal class VroumRenderer(private val ctx: Context, private val game: VroumGa
         }
         flush(white)
         // astre : soleil dégradé (rayé synthwave) ou lune/disque pâle
-        val sunX = -cv * 0.25f; val sunR = th.sunR; val sunY = hz + sunR * (if (th.stripes) 0.30f else 1.1f)
+        val sunX = -cv * 0.25f; val sunR = th.sunR; val sunY = hz + sunR * day.sunUp
+        val su = day.sun
+        // halo de l'astre, et la lune qui se lève quand la nuit tombe
+        val d = disc
+        if (d != null) {
+            begin()
+            val hr = sunR * 2.6f; glowNdc(sunX, sunY, hr, su[0], su[1], su[2], 0.42f * ((day.sunUp + 1.6f) / 1.6f).coerceIn(0f, 1f))
+            val m = day.moon
+            if (m > 0f) { val mx = 0.46f - cv * 0.25f; val my = hz + 0.10f + 0.42f * m; glowNdc(mx, my, 0.34f, 0.75f, 0.85f, 1f, 0.30f * m); glowNdc(mx, my, 0.125f, 1f, 0.98f, 0.88f, m); glowNdc(mx, my, 0.118f, 1f, 0.98f, 0.88f, m) }
+            flush(d.id)
+        }
         begin()
         val n = 128        // (assez de côtés pour un disque bien rond, même en grand)
         for (i in 0 until n) {
             val a0 = i * 2f * Math.PI.toFloat() / n; val a1 = (i + 1) * 2f * Math.PI.toFloat() / n
             val y0 = sunY + sin(a0) * sunR; val y1 = sunY + sin(a1) * sunR
             val k0 = ((y0 - (sunY - sunR)) / (2 * sunR)).coerceIn(0f, 1f); val k1 = ((y1 - (sunY - sunR)) / (2 * sunR)).coerceIn(0f, 1f)
-            vertNdc(sunX, sunY, th.sun.r, th.sun.g, th.sun.b)
+            vertNdc(sunX, sunY, su[0], su[1], su[2])
             if (th.stripes) {
-                vertNdc(sunX + cos(a0) * sunR / aspectRatio, y0, th.sun.r, th.sun.g * (0.65f + 0.45f * k0), th.sun.b * (0.6f + 1f * k0))
-                vertNdc(sunX + cos(a1) * sunR / aspectRatio, y1, th.sun.r, th.sun.g * (0.65f + 0.45f * k1), th.sun.b * (0.6f + 1f * k1))
+                vertNdc(sunX + cos(a0) * sunR / aspectRatio, y0, su[0], su[1] * (0.65f + 0.45f * k0), su[2] * (0.6f + 1f * k0))
+                vertNdc(sunX + cos(a1) * sunR / aspectRatio, y1, su[0], su[1] * (0.65f + 0.45f * k1), su[2] * (0.6f + 1f * k1))
             } else {
-                vertNdc(sunX + cos(a0) * sunR / aspectRatio, y0, th.sun.r * 0.92f, th.sun.g * 0.92f, th.sun.b)
-                vertNdc(sunX + cos(a1) * sunR / aspectRatio, y1, th.sun.r * 0.92f, th.sun.g * 0.92f, th.sun.b)
+                vertNdc(sunX + cos(a0) * sunR / aspectRatio, y0, su[0] * 0.92f, su[1] * 0.92f, su[2])
+                vertNdc(sunX + cos(a1) * sunR / aspectRatio, y1, su[0] * 0.92f, su[1] * 0.92f, su[2])
             }
         }
         flush(white)
         begin()
         if (th.stripes) {
             var yy = sunY - sunR * 0.05f; var band = sunR * 0.05f
-            while (yy > sunY - sunR) { quadNdc(sunX - sunR / aspectRatio, sunX + sunR / aspectRatio, yy - band, yy, s2.r * 0.8f, s2.g * 0.8f, s2.b * 0.9f, s2.r * 0.8f, s2.g * 0.8f, s2.b * 0.9f); yy -= band * 2.3f; band *= 1.25f }
+            while (yy > sunY - sunR) { quadNdc(sunX - sunR / aspectRatio, sunX + sunR / aspectRatio, yy - band, yy, c[6] * 0.8f, c[7] * 0.8f, c[8] * 0.9f, c[6] * 0.8f, c[7] * 0.8f, c[8] * 0.9f); yy -= band * 2.3f; band *= 1.25f }
         }
+        // le relief lointain prend la lumière du moment et se fond un peu dans le ciel
+        fun far(m: C3, k: Float, i: Int): Float { val v = if (i == 0) m.r else if (i == 1) m.g else m.b; return (v * lt[i]) * (1f - 0.22f * k) + c[6 + i] * 0.22f * k }
+        val dk = day.k
+        val m1r = far(th.mount1, dk, 0); val m1g = far(th.mount1, dk, 1); val m1b = far(th.mount1, dk, 2)
+        val m2r = far(th.mount2, dk, 0); val m2g = far(th.mount2, dk, 1); val m2b = far(th.mount2, dk, 2)
         if (th.skyline) {
             // Tokyo : silhouettes de gratte-ciel avec fenêtres allumées (déterministes)
             var x = -1.1f; var i = 0
@@ -263,7 +321,7 @@ internal class VroumRenderer(private val ctx: Context, private val game: VroumGa
                 val w = 0.05f + (((i * 7919) % 100) / 100f) * 0.09f
                 val hgt = 0.06f + (((i * 104729) % 100) / 100f) * 0.30f
                 val bx = x - cv * 0.12f
-                val (r, g, b) = if (i % 2 == 0) Triple(th.mount1.r, th.mount1.g, th.mount1.b) else Triple(th.mount2.r, th.mount2.g, th.mount2.b)
+                val r = if (i % 2 == 0) m1r else m2r; val g = if (i % 2 == 0) m1g else m2g; val b = if (i % 2 == 0) m1b else m2b
                 quadNdc(bx, bx + w, hz - 0.02f, hz + hgt, r, g, b, r, g, b)
                 // fenêtres
                 var wy = hz + 0.02f; var row = 0
@@ -283,25 +341,25 @@ internal class VroumRenderer(private val ctx: Context, private val game: VroumGa
             for (layer in 0..1) {
                 val amp = if (layer == 0) 0.30f else 0.19f
                 val off = -cv * (if (layer == 0) 0.10f else 0.22f)
-                val c = if (layer == 0) th.mount1 else th.mount2
+                val r = if (layer == 0) m1r else m2r; val g = if (layer == 0) m1g else m2g; val b = if (layer == 0) m1b else m2b
                 var x = -1.05f
                 while (x < 1.05f) {
                     val x2 = x + 0.05f
                     val hh1 = hz + amp * (0.55f + 0.45f * sin((x + off) * 6.3f + layer) + 0.3f * sin((x + off) * 15f + 2f * layer))
                     val hh2 = hz + amp * (0.55f + 0.45f * sin((x2 + off) * 6.3f + layer) + 0.3f * sin((x2 + off) * 15f + 2f * layer))
-                    vertNdc(x, hz - 0.02f, c.r, c.g, c.b); vertNdc(x2, hz - 0.02f, c.r, c.g, c.b); vertNdc(x2, hh2, c.r, c.g, c.b)
-                    vertNdc(x, hz - 0.02f, c.r, c.g, c.b); vertNdc(x2, hh2, c.r, c.g, c.b); vertNdc(x, hh1, c.r, c.g, c.b)
+                    vertNdc(x, hz - 0.02f, r, g, b); vertNdc(x2, hz - 0.02f, r, g, b); vertNdc(x2, hh2, r, g, b)
+                    vertNdc(x, hz - 0.02f, r, g, b); vertNdc(x2, hh2, r, g, b); vertNdc(x, hh1, r, g, b)
                     x = x2
                 }
             }
         }
         var x = -1.05f
-        val hc = th.hills
+        val hr = th.hills.r * lt[0]; val hg = th.hills.g * lt[1]; val hb = th.hills.b * lt[2]
         while (x < 1.05f) {
             val x2 = x + 0.03f
             val hh1 = hz + 0.035f * (0.6f + 0.4f * sin(x * 50f - cv * 4f)); val hh2 = hz + 0.035f * (0.6f + 0.4f * sin(x2 * 50f - cv * 4f))
-            vertNdc(x, hz - 0.02f, hc.r, hc.g, hc.b); vertNdc(x2, hz - 0.02f, hc.r, hc.g, hc.b); vertNdc(x2, hh2, hc.r, hc.g, hc.b)
-            vertNdc(x, hz - 0.02f, hc.r, hc.g, hc.b); vertNdc(x2, hh2, hc.r, hc.g, hc.b); vertNdc(x, hh1, hc.r, hc.g, hc.b)
+            vertNdc(x, hz - 0.02f, hr, hg, hb); vertNdc(x2, hz - 0.02f, hr, hg, hb); vertNdc(x2, hh2, hr, hg, hb)
+            vertNdc(x, hz - 0.02f, hr, hg, hb); vertNdc(x2, hh2, hr, hg, hb); vertNdc(x, hh1, hr, hg, hb)
             x = x2
         }
         flush(white)
@@ -311,6 +369,8 @@ internal class VroumRenderer(private val ctx: Context, private val game: VroumGa
     private fun drawTerrain(s: Float) {
         val SEG = 5f
         val lane = VroumGame.LANE_M
+        val road = game.road
+        scape.bridges(under = true)
         begin()
         val first = floor(s / SEG).toInt()
         for (i in first - 2..first + 64) {
@@ -330,8 +390,14 @@ internal class VroumRenderer(private val ctx: Context, private val game: VroumGa
             val (gr, gg, gb) = Triple(gc.r * sh, gc.g * sh, gc.b * sh)
             // route arc-en-ciel (espace) : la teinte glisse de segment en segment
             val (rr, rg, rb) = if (th.trait.rainbow) game.rainbow(i * 0.045f).let { (a, b, c) -> Triple((0.25f + 0.6f * a) * sh, (0.25f + 0.6f * b) * sh, (0.3f + 0.6f * c) * sh) } else Triple(rc.r * sh, rc.g * sh, rc.b * sh)
+            val gap0 = road.gap(zw0); val gap1 = road.gap(zw1)
+            if (gap0 > 0f || gap1 > 0f) {
+                // pont : plus de bas-côté, la berge plonge (matière de terre) puis c'est le vide, déjà dessiné
+                if (gap0 < 1f || gap1 < 1f) { flush(white); scape.bank(zw0, zw1, cx0, cx1, half0, half1, y0, y1, gap0, gap1, gr, gg, gb); flush(scape.bankTex); begin() }
+            } else {
             quad3(cx0 - 90f, y0 + 1.2f, z0, cx0 - half0, y0, z0, cx1 - half1, y1, z1, cx1 - 90f, y1 + 1.2f, z1, gr, gg, gb)
             quad3(cx0 + half0, y0, z0, cx0 + 90f, y0 + 1.2f, z0, cx1 + 90f, y1 + 1.2f, z1, cx1 + half1, y1, z1, gr, gg, gb)
+            }
             quad3(cx0 - half0, y0, z0, cx0 + half0, y0, z0, cx1 + half1, y1, z1, cx1 - half1, y1, z1, rr, rg, rb)
             val (br, bg, bb) = if (even) Triple(0.96f, 0.94f, 0.90f) else Triple(th.edge.r, th.edge.g, th.edge.b)
             quad3(cx0 - half0, y0 + 0.03f, z0, cx0 - half0 + 0.5f, y0 + 0.03f, z0, cx1 - half1 + 0.5f, y1 + 0.03f, z1, cx1 - half1, y1 + 0.03f, z1, br, bg, bb)
@@ -345,6 +411,7 @@ internal class VroumRenderer(private val ctx: Context, private val game: VroumGa
             if (nVerts > MAX_VERTS - 200) { flush(white); begin() }
         }
         flush(white)
+        scape.bridges(under = false)
     }
 
     // --------------------------------------------------------------- sprites
@@ -358,8 +425,20 @@ internal class VroumRenderer(private val ctx: Context, private val game: VroumGa
                        // public animé : spectateur du bord de route [cheer], ou tribune ([crowd] 1 = bord de piste, 2 = fond) et sa graine
                        val cheer: VDecor? = null, val crowd: Int = 0, val seed: Float = 0f,
                        // losange vertical centré sur (x, y), de diagonale [w] (balise d'alerte des dangers)
-                       val diamond: Boolean = false)
+                       val diamond: Boolean = false,
+                       // décor : sa teinte porte déjà la lumière du moment
+                       val scenery: Boolean = false)
     private val bills = ArrayList<Bill>(400)
+    /** Décor qui n'a pas sa place là : dans la colline d'un tunnel, ou au-dessus du vide d'un pont (fixe dans le monde : rien ne surgit). */
+    private fun offRoad(d: VDecor, s: Float): Boolean {
+        val zw = s + d.z; val road = game.road
+        if (d.special != 0) return false
+        if (road.over(VKind.BRIDGE, zw, 1.5f)) return true
+        if (!road.over(VKind.TUNNEL, zw, 3f)) return false
+        // tunnel de verre : on voit les fonds marins à travers, s'ils ne touchent pas la paroi
+        if (!scape.glass || d.kind < 0 || d.cheer >= 0 || d.flag) return true
+        return abs(d.lateral) - game.theme.decor[d.kind % game.theme.decor.size].second * 1.6f < game.roadHalfAt(zw) + 2.2f
+    }
 
     private fun drawSprites() {
         bills.clear()
@@ -369,7 +448,7 @@ internal class VroumRenderer(private val ctx: Context, private val game: VroumGa
         crowd.frame()
         val standAnim = standEmpty
         for (d in g.decor) {
-            if (d.z < 1f || d.z > VroumGame.Z_FAR + 20f) continue
+            if (d.z < 1f || d.z > VroumGame.Z_FAR + 20f || offRoad(d, s)) continue
             val far = ((VroumGame.Z_FAR + 20f - d.z) / 60f).coerceIn(0f, 1f)
             val x = g.xCenter(d.z) + d.lateral
             when {
@@ -388,8 +467,10 @@ internal class VroumRenderer(private val ctx: Context, private val game: VroumGa
                 else -> { val dk = g.theme.decor[d.kind % g.theme.decor.size]; val t = tex["vr_" + dk.first]
                     // nuit : le décor non lumineux est assombri (les lampes, enseignes et lanternes restent vives)
                     val lit = dk.first.startsWith("lamp") || dk.first.startsWith("tk_") || dk.first == "owl_tree" || dk.first.startsWith("hw_") || dk.first.startsWith("cy_")
-                    val sh = if (g.theme.night && !lit) 0.5f else 1f
-                    bills.add(Bill(d.z, x, ground(d.z), dk.second * 3.2f, t, far, if (t == null) 0.19f else sh, if (t == null) 0.48f else sh, if (t == null) 0.21f else sh * 1.1f)) }
+                    // (et tout le décor prend la lumière du moment)
+                    val sp = day.sprite; val lk = if (lit) 0.35f * (1f - day.dark) else 1f; val lb = if (lit) 1f else 0f
+                    val lr = if (lit) lb + (min(1f, sp[0]) - 1f) * lk else sp[0]; val lg = if (lit) lb + (min(1f, sp[1]) - 1f) * lk else sp[1]; val lbl = if (lit) lb + (min(1f, sp[2]) - 1f) * lk else sp[2]
+                    bills.add(Bill(d.z, x, ground(d.z), dk.second * 3.2f, t, far, if (t == null) 0.19f else lr, if (t == null) 0.48f else lg, if (t == null) 0.21f else lbl, scenery = true)) }
             }
         }
         // ---- LIGNE D'ARRIVÉE (Course) : bande à damier sur la route, arche (deux piliers + bandeau), ballons ; et, au
@@ -663,7 +744,7 @@ internal class VroumRenderer(private val ctx: Context, private val game: VroumGa
             val pw = 2.15f * (cover.last - cover.first + 1) * wf
             val x = g.xCenter(z) + g.lx * VroumGame.LANE_M
             val gy = ground(z)
-            val lift = jf * g.jumpH
+            val lift = g.lift
             val vkey = VEHICLES[g.vehicle].key
             val walker = vkey in WALKER_KEYS                  // lion, t-rex, ours : foulée (jambes)
             val flyer = vkey == "dragon"                      // dragon : battement d'ailes
@@ -689,7 +770,8 @@ internal class VroumRenderer(private val ctx: Context, private val game: VroumGa
                 val vt = cannonTex ?: tex["me"] ?: tex["vr_$key"]
                 val (cr, cg, cb) = if (vt == null) VEHICLE_RGB[g.vehicle % VEHICLE_RGB.size] else Triple(1f, 1f, 1f)
                 // nuit : phares (nappe lumineuse au sol devant le bolide)
-                if (g.theme.night) bills.add(Bill(z + 5.5f, x, gy, 5.2f, disc, 0.32f, 1f, 0.95f, 0.72f, squash = 1f, stretch = 2.4f, flat = true))
+                val beam = max(day.dark, g.road.dark(s + z))
+                if (beam > 0.02f) bills.add(Bill(z + 5.5f, x, gy, 5.2f, disc, 0.32f * beam, 1f, 0.95f, 0.72f, squash = 1f, stretch = 2.4f, flat = true))
                 if (g.giant > 0) {
                     // halo doré ROND (texture disque) : sans texture c'était un carré plein visible autour du sprite
                     val pulse = 0.35f + 0.2f * sin(g.elapsed * 12f)
@@ -771,7 +853,7 @@ internal class VroumRenderer(private val ctx: Context, private val game: VroumGa
         begin()
         if (shadowTex != null) {
             for (i in 0 until g.decor.size) { val d = g.decor[i]
-                if (d.cheer >= 0 && d.z > 1f && d.z < 170f && cheerTex[d.cheer] != null) crowd.shadow(d, g.xCenter(d.z) + d.lateral, ground(d.z), d.z) }
+                if (d.cheer >= 0 && d.z > 1f && d.z < 170f && !offRoad(d, s) && cheerTex[d.cheer] != null) crowd.shadow(d, g.xCenter(d.z) + d.lateral, ground(d.z), d.z) }
             flush(shadowTex.id); begin()
         }
         var cur: Int = -1
@@ -810,11 +892,22 @@ internal class VroumRenderer(private val ctx: Context, private val game: VroumGa
         bills.add(Bill(z - 0.07f, x, cy - s * 0.24f, s * 0.12f, disc, a, 1f, 1f, 1f))
     }
 
+    /** Teinte des sprites du jeu : un soupçon de la lumière du moment, et la pénombre des tunnels (jamais au point de les cacher). */
+    private var tr = 1f; private var tg = 1f; private var tb = 1f
+    private fun tintAt(z: Float) {
+        val sp = day.sprite; val nb = if (game.theme.night) 2f else 1f       // (les circuits de nuit gardent leurs sprites vifs)
+        tr = 1f + (min(1f, sp[0] * nb) - 1f) * 0.42f; tg = 1f + (min(1f, sp[1] * nb) - 1f) * 0.42f; tb = 1f + (min(1f, sp[2] * nb) - 1f) * 0.42f
+        val zw = game.dist + z; val k = game.road.dark(zw)
+        if (k > 0f) { val l = game.road.lamp(zw); val lc = scape.b.lamp; val dim = 1f - 0.24f * k * (1f - l)
+            tr *= dim * (1f + (lc.r - 1f) * 0.10f * k); tg *= dim * (1f + (lc.g - 1f) * 0.10f * k); tb *= dim * (1f + (lc.b - 1f) * 0.10f * k) }
+    }
     private fun billboard(b: Bill) {
+        var cr = b.r; var cg = b.g; var cb = b.b
+        if (b.tex != null && b.tex !== disc && b.tex !== ring && !b.scenery) { tintAt(b.z); cr *= tr; cg *= tg; cb *= tb }
         if (b.diamond) {
             val h = b.w / 2f
-            vert(b.x, b.y - h, b.z, 0f, 0f, b.r, b.g, b.b, b.alpha); vert(b.x + h, b.y, b.z, 0f, 0f, b.r, b.g, b.b, b.alpha); vert(b.x, b.y + h, b.z, 0f, 0f, b.r, b.g, b.b, b.alpha)
-            vert(b.x, b.y - h, b.z, 0f, 0f, b.r, b.g, b.b, b.alpha); vert(b.x, b.y + h, b.z, 0f, 0f, b.r, b.g, b.b, b.alpha); vert(b.x - h, b.y, b.z, 0f, 0f, b.r, b.g, b.b, b.alpha)
+            vert(b.x, b.y - h, b.z, 0f, 0f, cr, cg, cb, b.alpha); vert(b.x + h, b.y, b.z, 0f, 0f, cr, cg, cb, b.alpha); vert(b.x, b.y + h, b.z, 0f, 0f, cr, cg, cb, b.alpha)
+            vert(b.x, b.y - h, b.z, 0f, 0f, cr, cg, cb, b.alpha); vert(b.x, b.y + h, b.z, 0f, 0f, cr, cg, cb, b.alpha); vert(b.x - h, b.y, b.z, 0f, 0f, cr, cg, cb, b.alpha)
             return
         }
         val t = b.tex
@@ -827,8 +920,8 @@ internal class VroumRenderer(private val ctx: Context, private val game: VroumGa
             val hd = (if (t == null) h * b.stretch else h) / 2f * 1.6f
             val y = b.y + 0.04f
             val z0 = b.z - hd; val z1 = b.z + hd
-            vert(x0, y, z0, 0f, vMax, b.r, b.g, b.b, b.alpha); vert(x1, y, z0, uMax, vMax, b.r, b.g, b.b, b.alpha); vert(x1, y, z1, uMax, 0f, b.r, b.g, b.b, b.alpha)
-            vert(x0, y, z0, 0f, vMax, b.r, b.g, b.b, b.alpha); vert(x1, y, z1, uMax, 0f, b.r, b.g, b.b, b.alpha); vert(x0, y, z1, 0f, 0f, b.r, b.g, b.b, b.alpha)
+            vert(x0, y, z0, 0f, vMax, cr, cg, cb, b.alpha); vert(x1, y, z0, uMax, vMax, cr, cg, cb, b.alpha); vert(x1, y, z1, uMax, 0f, cr, cg, cb, b.alpha)
+            vert(x0, y, z0, 0f, vMax, cr, cg, cb, b.alpha); vert(x1, y, z1, uMax, 0f, cr, cg, cb, b.alpha); vert(x0, y, z1, 0f, 0f, cr, cg, cb, b.alpha)
             return
         }
         val hh = if (t == null) h * b.stretch else h
@@ -847,14 +940,14 @@ internal class VroumRenderer(private val ctx: Context, private val game: VroumGa
             val brx = rxx + b.shBot; val bry = yb + b.dyR
             val trx = rxx + b.shTop; val tryy = yt + b.dyR
             val tlx = lx + b.shTop; val tly = yt + b.dyL
-            vert(rx(blx, bly), ry(blx, bly), b.z, u0, vBot, b.r, b.g, b.b, b.alpha); vert(rx(brx, bry), ry(brx, bry), b.z, u1, vBot, b.r, b.g, b.b, b.alpha); vert(rx(trx, tryy), ry(trx, tryy), b.z, u1, vTop, b.r, b.g, b.b, b.alpha)
-            vert(rx(blx, bly), ry(blx, bly), b.z, u0, vBot, b.r, b.g, b.b, b.alpha); vert(rx(trx, tryy), ry(trx, tryy), b.z, u1, vTop, b.r, b.g, b.b, b.alpha); vert(rx(tlx, tly), ry(tlx, tly), b.z, u0, vTop, b.r, b.g, b.b, b.alpha)
+            vert(rx(blx, bly), ry(blx, bly), b.z, u0, vBot, cr, cg, cb, b.alpha); vert(rx(brx, bry), ry(brx, bry), b.z, u1, vBot, cr, cg, cb, b.alpha); vert(rx(trx, tryy), ry(trx, tryy), b.z, u1, vTop, cr, cg, cb, b.alpha)
+            vert(rx(blx, bly), ry(blx, bly), b.z, u0, vBot, cr, cg, cb, b.alpha); vert(rx(trx, tryy), ry(trx, tryy), b.z, u1, vTop, cr, cg, cb, b.alpha); vert(rx(tlx, tly), ry(tlx, tly), b.z, u0, vTop, cr, cg, cb, b.alpha)
             return
         }
         val y0 = b.y; val y1 = b.y + hh
         val ua = if (b.flip) uMax else 0f; val ub = if (b.flip) 0f else uMax
-        vert(x0, y0, b.z, ua, vMax, b.r, b.g, b.b, b.alpha); vert(x1, y0, b.z, ub, vMax, b.r, b.g, b.b, b.alpha); vert(x1, y1, b.z, ub, 0f, b.r, b.g, b.b, b.alpha)
-        vert(x0, y0, b.z, ua, vMax, b.r, b.g, b.b, b.alpha); vert(x1, y1, b.z, ub, 0f, b.r, b.g, b.b, b.alpha); vert(x0, y1, b.z, ua, 0f, b.r, b.g, b.b, b.alpha)
+        vert(x0, y0, b.z, ua, vMax, cr, cg, cb, b.alpha); vert(x1, y0, b.z, ub, vMax, cr, cg, cb, b.alpha); vert(x1, y1, b.z, ub, 0f, cr, cg, cb, b.alpha)
+        vert(x0, y0, b.z, ua, vMax, cr, cg, cb, b.alpha); vert(x1, y1, b.z, ub, 0f, cr, cg, cb, b.alpha); vert(x0, y1, b.z, ua, 0f, cr, cg, cb, b.alpha)
     }
 
     // ------------------------------------------------------------ projection
@@ -919,7 +1012,8 @@ internal class VroumRenderer(private val ctx: Context, private val game: VroumGa
     }
 
     // ------------------------------------------------------------ buffer
-    private fun begin() { nVerts = 0 }
+    internal fun begin() { nVerts = 0 }
+    internal fun v(x: Float, y: Float, z: Float, u: Float, v: Float, r: Float, g: Float, b: Float, a: Float) = vert(x, y, z, u, v, r, g, b, a)
     private fun vert(x: Float, y: Float, z: Float, u: Float, v: Float, r: Float, g: Float, b: Float, a: Float) {
         if (nVerts >= MAX_VERTS) return
         val a9 = va; val i = nVerts * 9
@@ -945,7 +1039,18 @@ internal class VroumRenderer(private val ctx: Context, private val game: VroumGa
         vert(x0, y, z0, 0f, 1f, r, g, b, a); vert(x1, y, z0, 1f, 1f, r, g, b, a); vert(x1, y, z1, 1f, 0f, r, g, b, a)
         vert(x0, y, z0, 0f, 1f, r, g, b, a); vert(x1, y, z1, 1f, 0f, r, g, b, a); vert(x0, y, z1, 0f, 0f, r, g, b, a)
     }
-    private fun flush(texId: Int) {
+    /** Rectangle uni translucide en coordonnées d'écran. */
+    private fun quadA(x0: Float, x1: Float, y0: Float, y1: Float, r: Float, g: Float, b: Float, a: Float) {
+        vert(x0, y0, 0f, 0f, 0f, r, g, b, a); vert(x1, y0, 0f, 0f, 0f, r, g, b, a); vert(x1, y1, 0f, 0f, 0f, r, g, b, a)
+        vert(x0, y0, 0f, 0f, 0f, r, g, b, a); vert(x1, y1, 0f, 0f, 0f, r, g, b, a); vert(x0, y1, 0f, 0f, 0f, r, g, b, a)
+    }
+    /** Lueur ronde dans le ciel ([h] = demi-hauteur ; texture disque). */
+    private fun glowNdc(x: Float, y: Float, h: Float, r: Float, g: Float, b: Float, a: Float) {
+        val w = h / aspectRatio
+        vert(x - w, y - h, 0f, 0f, 1f, r, g, b, a); vert(x + w, y - h, 0f, 1f, 1f, r, g, b, a); vert(x + w, y + h, 0f, 1f, 0f, r, g, b, a)
+        vert(x - w, y - h, 0f, 0f, 1f, r, g, b, a); vert(x + w, y + h, 0f, 1f, 0f, r, g, b, a); vert(x - w, y + h, 0f, 0f, 0f, r, g, b, a)
+    }
+    internal fun flush(texId: Int) {
         if (nVerts == 0) return
         GLES20.glBindTexture(GLES20.GL_TEXTURE_2D, texId)
         val stride = 9 * 4
@@ -960,24 +1065,33 @@ internal class VroumRenderer(private val ctx: Context, private val game: VroumGa
     // ------------------------------------------------------------ GL utils
     private fun buildProgram(): Int {
         val vs = """
-            uniform mat4 uMVP; uniform vec3 uEye;
+            uniform mat4 uMVP; uniform vec3 uEye; uniform vec4 uTun;
             attribute vec3 aPos; attribute vec2 aUV; attribute vec4 aCol;
-            varying vec2 vUV; varying vec4 vCol; varying float vDist;
-            void main() { gl_Position = uMVP * vec4(aPos, 1.0); vUV = aUV; vCol = aCol; vDist = length(aPos - uEye); }
+            varying vec2 vUV; varying vec4 vCol; varying float vDist; varying vec2 vTun;
+            void main() {
+                gl_Position = uMVP * vec4(aPos, 1.0); vUV = aUV; vCol = aCol; vDist = length(aPos - uEye);
+                // dans le tunnel : 0 aux portails, 1 passé la zone où le jour entre ; et la position entre deux lampes
+                vTun = vec2(clamp(min(aPos.z - uTun.x, uTun.y - aPos.z) / 22.0, 0.0, 1.0), (aPos.z + uTun.z) / 20.0);
+            }
         """.trimIndent()
         val fs = """
             precision mediump float;
             uniform sampler2D uTex; uniform float uFog; uniform vec3 uFogColor; uniform float uFogA; uniform float uFogB;
-            varying vec2 vUV; varying vec4 vCol; varying float vDist;
+            uniform vec3 uDay; uniform vec3 uDeep; uniform vec3 uLamp; uniform float uTunLit;
+            varying vec2 vUV; varying vec4 vCol; varying float vDist; varying vec2 vTun;
             void main() {
                 // texture pré-multipliée x teinte (rgb*a) : sortie pré-multipliée pour le blending (1, 1-a)
                 vec4 t = texture2D(uTex, vUV);
                 float a = t.a * vCol.a;
                 if (a < 0.03) discard;
-                vec3 rgb = t.rgb * vCol.rgb * vCol.a;
+                // lumière : le jour dehors, la pénombre et les lampes dedans
+                float g = 1.0 - abs(fract(vTun.y) - 0.5) * 2.0;
+                vec3 light = mix(uDay, uDeep + uLamp * (g * g), vTun.x * uTunLit);
+                vec3 rgb = t.rgb * vCol.rgb * light * vCol.a;
                 float f = clamp((vDist - uFogA) / uFogB, 0.0, 1.0) * uFog;
                 float fade = 1.0 - 0.35 * f;
-                gl_FragColor = vec4(mix(rgb, uFogColor * a, f) * fade, a * fade);
+                vec3 fog = mix(uFogColor, uDeep * 0.34 + uLamp * 0.16, vTun.x);
+                gl_FragColor = vec4(mix(rgb, fog * a, f) * fade, a * fade);
             }
         """.trimIndent()
         val v = compile(GLES20.GL_VERTEX_SHADER, vs); val f = compile(GLES20.GL_FRAGMENT_SHADER, fs)
@@ -1045,6 +1159,19 @@ internal class VroumRenderer(private val ctx: Context, private val game: VroumGa
         GLES20.glTexParameteri(GLES20.GL_TEXTURE_2D, GLES20.GL_TEXTURE_MAG_FILTER, GLES20.GL_NEAREST)
         GLES20.glTexParameteri(GLES20.GL_TEXTURE_2D, GLES20.GL_TEXTURE_WRAP_S, GLES20.GL_CLAMP_TO_EDGE)
         GLES20.glTexParameteri(GLES20.GL_TEXTURE_2D, GLES20.GL_TEXTURE_WRAP_T, GLES20.GL_CLAMP_TO_EDGE)
+        return ids[0]
+    }
+    /** Matière carrée de [n] pixels qui se répète (voûtes, collines, eau). */
+    internal fun repeatTexture(px: IntArray, n: Int): Int {
+        val ids = IntArray(1); GLES20.glGenTextures(1, ids, 0)
+        GLES20.glBindTexture(GLES20.GL_TEXTURE_2D, ids[0])
+        val bmp = Bitmap.createBitmap(px, n, n, Bitmap.Config.ARGB_8888)
+        GLUtils.texImage2D(GLES20.GL_TEXTURE_2D, 0, bmp, 0); bmp.recycle()
+        GLES20.glGenerateMipmap(GLES20.GL_TEXTURE_2D)
+        GLES20.glTexParameteri(GLES20.GL_TEXTURE_2D, GLES20.GL_TEXTURE_MIN_FILTER, GLES20.GL_LINEAR_MIPMAP_LINEAR)
+        GLES20.glTexParameteri(GLES20.GL_TEXTURE_2D, GLES20.GL_TEXTURE_MAG_FILTER, GLES20.GL_LINEAR)
+        GLES20.glTexParameteri(GLES20.GL_TEXTURE_2D, GLES20.GL_TEXTURE_WRAP_S, GLES20.GL_REPEAT)
+        GLES20.glTexParameteri(GLES20.GL_TEXTURE_2D, GLES20.GL_TEXTURE_WRAP_T, GLES20.GL_REPEAT)
         return ids[0]
     }
     private fun makeWhiteTexture(): Int {
