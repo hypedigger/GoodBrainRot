@@ -25,7 +25,7 @@ internal class KartCam(private val track: KartTrack) {
         val fast = if (k.starT > 0f || k.boostT > 0f || k.padT > 0f) 1f else 0f
         if (first) { first = false; lat = k.lat; back = 0f; s = k.s; fov = if (wide) 50f else 66f }
         s = k.s
-        lat += (k.lat * 0.72f - lat) * e(4.2f)
+        lat += (k.lat * 0.86f - lat) * e(4.2f)
         h += (k.h * 0.45f - h) * e(5f)
         back += (fast - back) * e(2.2f)
         fov += ((if (wide) 50f else 66f) + 6f * back - fov) * e(3f)
@@ -38,9 +38,10 @@ internal class KartCam(private val track: KartTrack) {
         var x = f.ux * roll; var y = f.uy * roll + (1f - roll); var z = f.uz * roll
         val l = sqrt(x * x + y * y + z * z).coerceAtLeast(0.01f); x /= l; y /= l; z /= l
         ex = f.x + f.rx * lat + f.ux * (tall + h); ey = f.y + f.ry * lat + f.uy * (tall + h); ez = f.z + f.rz * lat + f.uz * (tall + h)
-        track.at(s + (if (wide) 7.5f else 6.5f), g)
-        val look = if (wide) 1.0f else 0.9f
-        lx = g.x + g.rx * lat * 0.9f + g.ux * (look + h * 0.7f); ly = g.y + g.ry * lat * 0.9f + g.uy * (look + h * 0.7f); lz = g.z + g.rz * lat * 0.9f + g.uz * (look + h * 0.7f)
+        // (viser tout près devant le kart : dans un virage ou un looping, il reste au milieu de l'image)
+        track.at(s + (if (wide) 3.8f else 3.4f), g)
+        val look = if (wide) 1.35f else 1.5f
+        lx = g.x + g.rx * lat + g.ux * (look + h * 0.7f); ly = g.y + g.ry * lat + g.uy * (look + h * 0.7f); lz = g.z + g.rz * lat + g.uz * (look + h * 0.7f)
         // avant le départ : un quart de tour autour de la grille ; après l'arrivée : la caméra passe devant et salue le pilote
         val turn = if (over > 0f) smooth(min(1f, over / 2.4f)) else 0f
         if (intro > 0f || turn > 0f) {

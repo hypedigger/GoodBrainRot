@@ -115,7 +115,7 @@ internal class KartWorld(val track: KartTrack) {
                     val i = m.vtx(f.px(a, d), f.py(a, d), f.pz(a, d), f.rx * nx + f.ux * ny, f.ry * nx + f.uy * ny, f.rz * nx + f.uz * ny, 0f, 0f); m.v[i * 12 + 6] = 0.7f } }
             m.quads(base, end - at + 1, seg + 1)
             // des perles lumineuses au bord du ruban
-            for (s in at until end) if (s % 9 == 4 && track.sky[s] > 0.6f) for (side in intArrayOf(-1, 1)) { track.at(s.toFloat(), f); m.rgb(hsv(s * 7f, 0.45f, 1f), 1.75f); val a = side * (h + 0.26f); m.ball(f.px(a, 0.36f), f.py(a, 0.36f), f.pz(a, 0.36f), 0.17f, lat = 6, lon = 10) }
+            for (s in at until end) if (s % 9 == 4 && track.sky[s] > 0.6f) for (side in intArrayOf(-1, 1)) { track.at(s.toFloat(), f); m.rgb(hsv(s * 7f, 0.45f, 1f), 1.75f); val a = side * (h + 0.26f); m.ball(f.px(a, 0.36f), f.py(a, 0.36f), f.pz(a, 0.36f), 0.17f, lat0 = 6, lon0 = 10) }
             chunks.add(m.pack()); at = end
         }
     }
@@ -200,7 +200,7 @@ internal class KartWorld(val track: KartTrack) {
         val crowd = Array(3) { MB() }; var q = 0
         for (side in intArrayOf(-1, 1)) for (row in 0..1) for (k in 0 until 11) { track.at(-26f + k * 4.6f + row * 2.3f, f); val o = side * (8.4f + row * 2.1f); val x = f.x + f.rx * o; val z = f.z + f.rz * o; val m = crowd[q++ % 3]
             m.push(); m.translate(x, ground(main, x, z) + 0.10f, z); m.rotate((if (side < 0) -90f else 90f) + rnd.nextFloat() * 40f - 20f, 0f, 1f, 0f); m.scale(1.35f + rnd.nextFloat() * 0.35f)
-            with(KartModels) { m.driver(rnd.nextInt(12), false, intArrayOf(0xF23A4A, 0x2FA5F5, 0xFFC814, 0x56C043, 0x8A3FF0)[rnd.nextInt(5)]) }; m.pop() }
+            val who = rnd.nextInt(12); val scarf = intArrayOf(0xF23A4A, 0x2FA5F5, 0xFFC814, 0x56C043, 0x8A3FF0)[rnd.nextInt(5)]; fine(0.5f) { with(KartModels) { m.driver(who, false, scarf) } }; m.pop() }
         for ((k, m) in crowd.withIndex()) floats.add(KFloat(m.pack(), 0f, 0f, 0f, 0.55f, 5.2f + k * 0.7f, 1f, 0f, hop = true))
         for (k in 0 until 26) { val s = rnd.nextInt(n).toFloat(); track.at(s, f); if (track.freeAt(s)) continue; val o = (if (rnd.nextBoolean()) 1f else -1f) * (7.5f + rnd.nextFloat() * 5f); val hh = 1.5f + rnd.nextFloat() * 4f; val r = 0.35f + rnd.nextFloat() * 0.7f
             if (away(f.px(o, hh), f.py(o, hh), f.pz(o, hh)) > 6.6f + r) soap.add(floatArrayOf(f.px(o, hh), f.py(o, hh), f.pz(o, hh), r)) }
@@ -240,23 +240,23 @@ internal class KartWorld(val track: KartTrack) {
             val o = (if (rnd.nextBoolean()) 1f else -1f) * (10f + rnd.nextFloat() * 20f); val y = f.y - 8f + rnd.nextFloat() * 9f; val x = f.x + f.rx * o; val z = f.z + f.rz * o; val r = 2.2f + rnd.nextFloat() * 3.2f
             if (away(x, y, z) < r * 1.9f + 6.5f) continue; cell(x, z).cloud(x, y, z, r, 7); made++ }
         // la mer de nuages, loin dessous et tout autour
-        for (k in 0 until 64) { val a = k * 2.399f; val d = 70f + 34f * sqrt(k.toFloat()); val x = 30f + cos(a) * d; val z = sin(a) * d; val r = 11f + rnd.nextFloat() * 13f; val y = -44f + rnd.nextFloat() * 14f; cell(x, z).cloud(x, y, z, r, 6) }
-        for (k in 0 until 14) { val a = k * 0.4488f + 0.2f; val d = 250f + rnd.nextFloat() * 60f; val x = 30f + cos(a) * d; val z = sin(a) * d; cell(x, z).cloud(x, 4f + rnd.nextFloat() * 46f, z, 14f + rnd.nextFloat() * 12f, 7) }
+        for (k in 0 until 64) { val a = k * 2.399f; val d = 70f + 34f * sqrt(k.toFloat()); val x = 30f + cos(a) * d; val z = sin(a) * d; val r = 11f + rnd.nextFloat() * 13f; val y = -44f + rnd.nextFloat() * 14f; cell(x, z).cloud(x, y, z, r, 5, false) }
+        for (k in 0 until 14) { val a = k * 0.4488f + 0.2f; val d = 250f + rnd.nextFloat() * 60f; val x = 30f + cos(a) * d; val z = sin(a) * d; cell(x, z).cloud(x, 4f + rnd.nextFloat() * 46f, z, 14f + rnd.nextFloat() * 12f, 6, false) }
     }
 
-    private fun MB.cloud(x: Float, y: Float, z: Float, r: Float, k: Int) {
-        val yaw = rnd.nextFloat() * 6.28f
+    private fun MB.cloud(x: Float, y: Float, z: Float, r: Float, k: Int, fin: Boolean = true) {
+        val yaw = rnd.nextFloat() * 6.28f; val pa = if (fin) 8 else 6; val pb = if (fin) 13 else 10
         for (i in 0 until k) { val t = if (k == 1) 0f else i / (k - 1f) * 2f - 1f; val w = r * (0.62f + 0.42f * (1f - t * t) + rnd.nextFloat() * 0.14f) * 0.72f; val off = t * r * 1.55f; val sd = (rnd.nextFloat() - 0.5f) * r * 0.9f; val up = (1f - t * t) * r * 0.42f + rnd.nextFloat() * r * 0.16f
             val cx = x + cos(yaw) * off - sin(yaw) * sd; val cz = z + sin(yaw) * off + cos(yaw) * sd; val base = nv
-            for (a in 0..8) { val ph = a / 8f * PI.toFloat(); for (b in 0..13) { val th = b / 13f * 2f * PI.toFloat(); val dx = sin(ph) * cos(th); val dy = -cos(ph); val dz = sin(ph) * sin(th); val yy = if (dy < 0f) dy * 0.45f else dy
+            for (a in 0..pa) { val ph = a / pa.toFloat() * PI.toFloat(); for (b in 0..pb) { val th = b / pb.toFloat() * 2f * PI.toFloat(); val dx = sin(ph) * cos(th); val dy = -cos(ph); val dz = sin(ph) * sin(th); val yy = if (dy < 0f) dy * 0.45f else dy
                 rgb(mood.cloud, 0.62f + 0.38f * ((dy + 0.7f) / 1.4f).coerceIn(0f, 1f)); vtx(cx + dx * w, y + up + yy * w, cz + dz * w, dx, dy, dz, 0f, 0f) } }
-            quads(base, 9, 14) }
+            quads(base, pa + 1, pb + 1) }
     }
 
     private fun MB.spinAt(x: Float, y: Float, z: Float, prof: FloatArray, seg: Int) { push(); translate(x, y, z); spin(prof, seg); pop() }
     /** Mât en sucre d'orge : la torsade est dans les couleurs. */
     private fun MB.twist(x: Float, y: Float, z: Float, h: Float, r: Float, a: Int, b: Int) {
-        val rows = (h * 9f).toInt(); val base = nv; val seg = 16
+        val rows = (h * 16f).toInt(); val base = nv; val seg = 24
         for (i in 0..rows) for (j in 0..seg) { val t = j / seg.toFloat(); val c = cos(t * 6.2832f); val s = sin(t * 6.2832f); val v = (i / rows.toFloat() * h / 1.6f + t) % 1f; rgb(if (v < 0.5f) a else b); vtx(x + c * r, y + i * h / rows, z + s * r, c, 0f, s, 0f, 0f) }
         quads(base, rows + 1, seg + 1)
     }
@@ -265,7 +265,7 @@ internal class KartWorld(val track: KartTrack) {
     private fun MB.lolly(k0: Float) {
         val k = max(0.45f, k0); val h = (2.6f + rnd.nextFloat() * 2.2f) * k; val R = (1.0f + rnd.nextFloat() * 0.55f) * k; val c = candy[rnd.nextInt(candy.size)]
         gloss(0.7f) { rgb(0xFFFFFF); tube(0f, -0.4f, 0f, 0f, h, 0f, 0.10f * k + 0.03f, 0.10f * k + 0.03f, 10) }
-        gloss(1f) { val base = nv; val lat = 12; val lon = 40
+        gloss(1f) { val base = nv; val lat = 9; val lon = 30
             for (i in 0..lat) { val ph = i / lat.toFloat() * PI.toFloat(); for (j in 0..lon) { val th = j / lon.toFloat() * 6.2832f; val dx = sin(ph) * cos(th); val dy = sin(ph) * sin(th); val dz = cos(ph)
                 val sw = (j / lon.toFloat() * 3f + sin(ph) * 1.15f + 9f) % 1f; if (sw < 0.5f) rgb(c) else rgb(0xFFFFFF); vtx(dx * R, h + R * 0.92f + dy * R, dz * R * 0.34f, dx, dy, dz / 0.34f, 0f, 0f) } }
             quads(base, lat + 1, lon + 1) }
@@ -274,19 +274,19 @@ internal class KartWorld(val track: KartTrack) {
         val k = max(0.5f, k0); val h = (1.5f + rnd.nextFloat() * 1.1f) * k; val g = intArrayOf(0x4FBF5B, 0x7ED957, 0x2FB38A, 0xFF9FC4, 0xFFC04A)[rnd.nextInt(5)]
         gloss(0.1f) { rgb(0x9A6A4A); tube(0f, -0.4f, 0f, 0f, h + 0.3f, 0f, 0.24f * k, 0.15f * k, 9) }
         gloss(0.22f) { for (i in 0 until 5) { val a = i * 1.2566f + rnd.nextFloat(); val top = i == 4; val r = (if (top) 1.0f else 0.80f) * k; val x = if (top) 0f else cos(a) * 0.62f * k; val z = if (top) 0f else sin(a) * 0.62f * k; val y = h + (if (top) 1.15f else 0.45f) * k; val base = nv
-            for (p in 0..8) for (q in 0..12) { val ph = p / 8f * PI.toFloat(); val th = q / 12f * 6.2832f; val dx = sin(ph) * cos(th); val dy = -cos(ph); val dz = sin(ph) * sin(th); rgb(mix(g, 0xFFFFFF, 0.14f * max(0f, dy)), 0.55f + 0.45f * (dy * 0.5f + 0.5f)); vtx(x + dx * r, y + dy * r * 0.92f, z + dz * r, dx, dy, dz, 0f, 0f) }
-            quads(base, 9, 13) } }
+            for (p in 0..6) for (q in 0..10) { val ph = p / 6f * PI.toFloat(); val th = q / 10f * 6.2832f; val dx = sin(ph) * cos(th); val dy = -cos(ph); val dz = sin(ph) * sin(th); rgb(mix(g, 0xFFFFFF, 0.14f * max(0f, dy)), 0.55f + 0.45f * (dy * 0.5f + 0.5f)); vtx(x + dx * r, y + dy * r * 0.92f, z + dz * r, dx, dy, dz, 0f, 0f) }
+            quads(base, 7, 11) } }
     }
-    private fun MB.bush(k: Float) = gloss(0.15f) { val g = intArrayOf(0x58C75A, 0x3DB38A, 0x86DB5E)[rnd.nextInt(3)]; for (i in 0..3) { val a = i * 1.7f; rgb(g, 0.85f); ball(cos(a) * 0.5f * k, 0.28f * k, sin(a) * 0.5f * k, (0.55f + 0.12f * (i % 2)) * k, 0.52f * k, 0.55f * k, 7, 11) }; rgb(candy[rnd.nextInt(6)]); for (i in 0..5) { val a = i * 1.05f; ball(cos(a) * 0.75f * k, 0.55f * k, sin(a) * 0.75f * k, 0.09f * k, lat = 5, lon = 7) } }
-    private fun MB.shroom(k: Float) { gloss(0.3f) { rgb(0xFFF3E0); spin(floatArrayOf(-0.2f, 0.30f * k, 0.3f * k, 0.24f * k, 0.85f * k, 0.20f * k), 14) }; gloss(0.9f) { rgb(0xF2404A); spin(floatArrayOf(0.72f * k, 0.20f * k, 0.70f * k, 0.68f * k, 0.86f * k, 0.76f * k, 1.12f * k, 0.62f * k, 1.32f * k, 0.34f * k, 1.38f * k, 0f), 20); rgb(0xFFFFFF); for (i in 0..5) { val a = i * 1.05f; ball(cos(a) * 0.62f * k, 1.08f * k, sin(a) * 0.62f * k, 0.11f * k, lat = 5, lon = 8) } } }
+    private fun MB.bush(k: Float) = gloss(0.15f) { val g = intArrayOf(0x58C75A, 0x3DB38A, 0x86DB5E)[rnd.nextInt(3)]; for (i in 0..3) { val a = i * 1.7f; rgb(g, 0.85f); ball(cos(a) * 0.5f * k, 0.28f * k, sin(a) * 0.5f * k, (0.55f + 0.12f * (i % 2)) * k, 0.52f * k, 0.55f * k, 7, 11) }; rgb(candy[rnd.nextInt(6)]); for (i in 0..5) { val a = i * 1.05f; ball(cos(a) * 0.75f * k, 0.55f * k, sin(a) * 0.75f * k, 0.09f * k, lat0 = 5, lon0 = 7) } }
+    private fun MB.shroom(k: Float) { gloss(0.3f) { rgb(0xFFF3E0); spin(floatArrayOf(-0.2f, 0.30f * k, 0.3f * k, 0.24f * k, 0.85f * k, 0.20f * k), 14) }; gloss(0.9f) { rgb(0xF2404A); spin(floatArrayOf(0.72f * k, 0.20f * k, 0.70f * k, 0.68f * k, 0.86f * k, 0.76f * k, 1.12f * k, 0.62f * k, 1.32f * k, 0.34f * k, 1.38f * k, 0f), 20); rgb(0xFFFFFF); for (i in 0..5) { val a = i * 1.05f; ball(cos(a) * 0.62f * k, 1.08f * k, sin(a) * 0.62f * k, 0.11f * k, lat0 = 5, lon0 = 8) } } }
     private fun MB.bigFlower(k: Float) { val h = (1.8f + rnd.nextFloat() * 1.4f) * k; val c = candy[rnd.nextInt(6)]; gloss(0.2f) { rgb(0x4DB85A); path(floatArrayOf(0f, -0.3f, 0f, 0.09f, 0.10f, h * 0.5f, 0f, 0.08f, 0f, h, 0.05f, 0.07f), 8); push(); translate(0.05f, h * 0.35f, 0f); rotate(-55f, 0f, 0f, 1f); ball(0f, 0.42f, 0f, 0.16f, 0.44f, 0.05f, 7, 10); pop() }
         push(); translate(0f, h, 0f); rotate(28f, 1f, 0f, 0f); gloss(0.45f) { rgb(c); for (i in 0..7) { push(); rotate(i * 45f, 0f, 0f, 1f); ball(0f, 0.50f, 0f, 0.20f, 0.36f, 0.09f, 7, 10); pop() }; rgb(0xFFD23C); ball(0f, 0f, 0.05f, 0.30f, 0.30f, 0.17f, 8, 14) }; pop() }
-    private fun MB.daisy(x: Float, y: Float, z: Float, r: Float, c: Int) = gloss(0.1f) { rgb(c, 1f); val m = vtx(x, y + r * 0.55f, z, 0f, 1f, 0f, 0f, 0f); val base = nv; for (j in 0..12) { val a = j / 12f * 6.2832f; val q = if (j % 2 == 0) r else r * 0.52f; rgb(c, if (j % 2 == 0) 1f else 0.7f); vtx(x + cos(a) * q, y + r * 0.72f, z + sin(a) * q, cos(a) * 0.3f, 1f, sin(a) * 0.3f, 0f, 0f) }; for (j in 0 until 12) face(m, base + j, base + j + 1); rgb(0xFFC21E); ball(x, y + r * 0.66f, z, r * 0.30f, lat = 4, lon = 7) }
+    private fun MB.daisy(x: Float, y: Float, z: Float, r: Float, c: Int) = gloss(0.1f) { rgb(c, 1f); val m = vtx(x, y + r * 0.55f, z, 0f, 1f, 0f, 0f, 0f); val base = nv; for (j in 0..12) { val a = j / 12f * 6.2832f; val q = if (j % 2 == 0) r else r * 0.52f; rgb(c, if (j % 2 == 0) 1f else 0.7f); vtx(x + cos(a) * q, y + r * 0.72f, z + sin(a) * q, cos(a) * 0.3f, 1f, sin(a) * 0.3f, 0f, 0f) }; for (j in 0 until 12) face(m, base + j, base + j + 1); rgb(0xFFC21E); ball(x, y + r * 0.66f, z, r * 0.30f, lat0 = 4, lon0 = 7) }
 
     private fun MB.lantern(k0: Float) { val k = max(0.6f, k0); val h = 3.1f * k; val c = intArrayOf(0xFFB347, 0xFF7A59, 0xFFD84A, 0xFF8FC0)[rnd.nextInt(4)]
         gloss(0.5f) { rgb(0x4A3A78); path(floatArrayOf(0f, -0.3f, 0f, 0.10f * k, 0f, h * 0.7f, 0f, 0.08f * k, 0.12f * k, h, 0f, 0.07f * k, 0.55f * k, h + 0.16f * k, 0f, 0.055f * k, 0.80f * k, h - 0.05f * k, 0f, 0.05f * k), 9) }
         push(); translate(0.80f * k, h - 0.62f * k, 0f); rgb(c, 1.55f); spin(floatArrayOf(-0.38f * k, 0.20f * k, -0.28f * k, 0.36f * k, 0f, 0.46f * k, 0.28f * k, 0.36f * k, 0.38f * k, 0.20f * k), 16); gloss(0.8f) { rgb(0xF7D26A); torus(0f, -0.38f * k, 0f, 0.20f * k, 0.05f * k, 1f, 14, 6); torus(0f, 0.38f * k, 0f, 0.20f * k, 0.05f * k, 1f, 14, 6); pill(0f, -0.42f * k, 0f, 0f, -0.72f * k, 0f, 0.035f * k, 0.05f * k, 7) }; pop() }
-    private fun MB.glowShroom(k: Float) { val c = intArrayOf(0x55E0FF, 0xC58BFF, 0x7CFFB8)[rnd.nextInt(3)]; gloss(0.3f) { rgb(0xE8DEFF); spin(floatArrayOf(-0.2f, 0.24f * k, 0.3f * k, 0.18f * k, 1.1f * k, 0.15f * k), 12) }; rgb(c, 1.35f); spin(floatArrayOf(0.96f * k, 0.15f * k, 0.94f * k, 0.60f * k, 1.10f * k, 0.70f * k, 1.36f * k, 0.52f * k, 1.52f * k, 0.24f * k, 1.56f * k, 0f), 18); rgb(0xFFFFFF, 1.7f); for (i in 0..4) { val a = i * 1.2566f; ball(cos(a) * 0.52f * k, 1.30f * k, sin(a) * 0.52f * k, 0.09f * k, lat = 4, lon = 7) } }
+    private fun MB.glowShroom(k: Float) { val c = intArrayOf(0x55E0FF, 0xC58BFF, 0x7CFFB8)[rnd.nextInt(3)]; gloss(0.3f) { rgb(0xE8DEFF); spin(floatArrayOf(-0.2f, 0.24f * k, 0.3f * k, 0.18f * k, 1.1f * k, 0.15f * k), 12) }; rgb(c, 1.35f); spin(floatArrayOf(0.96f * k, 0.15f * k, 0.94f * k, 0.60f * k, 1.10f * k, 0.70f * k, 1.36f * k, 0.52f * k, 1.52f * k, 0.24f * k, 1.56f * k, 0f), 18); rgb(0xFFFFFF, 1.7f); for (i in 0..4) { val a = i * 1.2566f; ball(cos(a) * 0.52f * k, 1.30f * k, sin(a) * 0.52f * k, 0.09f * k, lat0 = 4, lon0 = 7) } }
     /** L'arbre-lune : un grand arbre au cœur de la spirale, un croissant dans ses branches et des lanternes partout. */
     private fun moonTree(g: KIsle) { val y = ground(g, g.x, g.z); val m = MB(); m.push(); m.translate(g.x, y, g.z)
         m.gloss(0.15f) { rgb(0x6A4A8A); path(floatArrayOf(0f, -1f, 0f, 3.4f, 0.4f, 4f, 0f, 2.2f, -0.3f, 14f, 0.3f, 1.6f, 0.4f, 25f, 0f, 1.2f, 0f, 33f, 0f, 0.8f), 16)
@@ -301,7 +301,7 @@ internal class KartWorld(val track: KartTrack) {
     private fun MB.spire(k0: Float) { val k = max(0.55f, k0); val h = (4.5f + rnd.nextFloat() * 6f) * k; val n = 12; val prof = FloatArray((n + 1) * 2); for (i in 0..n) { val t = i / n.toFloat(); prof[i * 2] = -0.6f + (h + 0.6f) * t; prof[i * 2 + 1] = (1.7f - 1.0f * t + 0.16f * sin(i * 2.3f)) * k * (if (i == n) 0f else 1f) }
         val base = nv; gloss(0.12f) { spin(prof, 14) }; for (i in base until nv) { val y = v[i * 12 + 1]; val b = sin(y * 2.1f) * 0.5f + 0.5f; rgb(mix(mix(mood.rock, 0xFFC08A, b * 0.7f), 0xC85A5A, (sin(y * 0.8f) * 0.5f + 0.5f) * 0.4f)); v[i * 12 + 8] = cr; v[i * 12 + 9] = cg; v[i * 12 + 10] = cb } }
     private fun MB.palm(k0: Float) { val k = max(0.6f, k0); val h = (3.6f + rnd.nextFloat() * 1.8f) * k; gloss(0.2f) { rgb(0xB9825A); path(floatArrayOf(0f, -0.4f, 0f, 0.26f * k, 0.12f * k, h * 0.35f, 0f, 0.20f * k, 0.42f * k, h * 0.7f, 0f, 0.17f * k, 0.95f * k, h, 0f, 0.14f * k), 9) }
-        gloss(0.35f) { for (i in 0 until 7) { val a = i * 0.8976f; rgb(if (i % 2 == 0) 0x35B98A else 0x58CF7A, 0.92f); val base = nv; for (r in 0..7) { val t = r / 7f; val w = 0.42f * k * sin(t * PI.toFloat() * 0.92f + 0.12f); val d = t * 2.1f * k; val y = h + 0.25f * k + (0.75f * t - 1.55f * t * t) * k; for (q in -1..1) vtx(0.95f * k + cos(a) * d - sin(a) * w * q, y - abs(q) * 0.10f * k, sin(a) * d + cos(a) * w * q, 0f, 1f, 0f, 0f, 0f) }; quads(base, 8, 3); val b2 = nv; for (i2 in base until b2) { val o = i2 * 12; val e = vtx(0f, 0f, 0f, 0f, -1f, 0f, 0f, 0f); for (z in 0..2) v[e * 12 + z] = v[o + z] - (if (z == 1) 0.02f else 0f) }; quads(b2, 8, 3) }; rgb(0xFF9A3D); for (i in 0..2) ball(0.95f * k + cos(i * 2.1f) * 0.2f * k, h - 0.08f * k, sin(i * 2.1f) * 0.2f * k, 0.17f * k, lat = 6, lon = 9) } }
+        gloss(0.35f) { for (i in 0 until 7) { val a = i * 0.8976f; rgb(if (i % 2 == 0) 0x35B98A else 0x58CF7A, 0.92f); val base = nv; for (r in 0..7) { val t = r / 7f; val w = 0.42f * k * sin(t * PI.toFloat() * 0.92f + 0.12f); val d = t * 2.1f * k; val y = h + 0.25f * k + (0.75f * t - 1.55f * t * t) * k; for (q in -1..1) vtx(0.95f * k + cos(a) * d - sin(a) * w * q, y - abs(q) * 0.10f * k, sin(a) * d + cos(a) * w * q, 0f, 1f, 0f, 0f, 0f) }; quads(base, 8, 3); val b2 = nv; for (i2 in base until b2) { val o = i2 * 12; val e = vtx(0f, 0f, 0f, 0f, -1f, 0f, 0f, 0f); for (z in 0..2) v[e * 12 + z] = v[o + z] - (if (z == 1) 0.02f else 0f) }; quads(b2, 8, 3) }; rgb(0xFF9A3D); for (i in 0..2) ball(0.95f * k + cos(i * 2.1f) * 0.2f * k, h - 0.08f * k, sin(i * 2.1f) * 0.2f * k, 0.17f * k, lat0 = 6, lon0 = 9) } }
     private fun MB.cactus(k: Float) { gloss(0.35f) { rgb(0x3FB27A); pill(0f, -0.2f, 0f, 0f, 1.7f * k, 0f, 0.34f * k, 0.30f * k, 12); path(floatArrayOf(0.2f * k, 0.8f * k, 0f, 0.17f * k, 0.62f * k, 0.85f * k, 0f, 0.17f * k, 0.72f * k, 1.35f * k, 0f, 0.15f * k), 9); path(floatArrayOf(-0.2f * k, 0.55f * k, 0f, 0.15f * k, -0.56f * k, 0.6f * k, 0f, 0.15f * k, -0.62f * k, 1.0f * k, 0f, 0.13f * k), 9); rgb(0xFF6FA8); for (i in 0..4) { val a = i * 1.2566f; ball(cos(a) * 0.14f * k, 2.02f * k, sin(a) * 0.14f * k, 0.12f * k, 0.07f * k, 0.12f * k, 5, 8) } } }
 
     private fun MB.balloon(k: Int) {
@@ -318,5 +318,5 @@ internal class KartWorld(val track: KartTrack) {
     }
 
     // en dernier : tout ce qui précède doit déjà exister
-    init { road = ribbon(); edges(); scenery() }
+    init { road = ribbon(); edges(); fine(0.75f) { scenery() } }
 }

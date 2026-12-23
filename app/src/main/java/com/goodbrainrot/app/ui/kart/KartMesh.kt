@@ -52,9 +52,17 @@ internal fun MB.pack(): KMesh {
 internal inline fun MB.gloss(g: Float, block: MB.() -> Unit) { val a = nv; block(); for (k in a until nv) v[k * 12 + 6] = g }
 internal fun MB.rgb(c: Int, a: Float = 1f, k: Float = 1f) = col(((c shr 16) and 255) / 255f * k, ((c shr 8) and 255) / 255f * k, (c and 255) / 255f * k, a)
 
+/**
+ * Finesse des formes rondes : 1 = tout près de la caméra ; moins pour le public, le décor et les karts éloignés. Propre à chaque
+ * fil de calcul (deux décors peuvent se préparer en même temps).
+ */
+private val FINE = object : ThreadLocal<Float>() { override fun initialValue() = 1f }
+internal fun <T> fine(k: Float, block: () -> T): T { val old = FINE.get()!!; FINE.set(old * k); try { return block() } finally { FINE.set(old) } }
+private fun part(n: Int, least: Int): Int { val k = FINE.get()!!; return if (k >= 1f) n else max(min(n, least), (n * k + 0.5f).toInt()) }
+
 /** Boule (ou œuf). */
-internal fun MB.ball(x: Float, y: Float, z: Float, rx: Float, ry: Float = rx, rz: Float = rx, lat: Int = 10, lon: Int = 16) {
-    val base = nv
+internal fun MB.ball(x: Float, y: Float, z: Float, rx: Float, ry: Float = rx, rz: Float = rx, lat0: Int = 10, lon0: Int = 16) {
+    val base = nv; val lat = part(lat0, 4); val lon = part(lon0, 6)
     for (i in 0..lat) { val ph = i.toFloat() / lat * PIF
         for (j in 0..lon) { val th = j.toFloat() / lon * 2f * PIF; val dx = sin(ph) * cos(th); val dy = -cos(ph); val dz = sin(ph) * sin(th)
             vtx(x + dx * rx, y + dy * ry, z + dz * rz, dx / rx, dy / ry, dz / rz, 0f, 0f) } }
@@ -75,7 +83,8 @@ internal fun MB.face(a: Int, b: Int, c: Int) {
 }
 
 /** Boîte aux arêtes rondes : centre, demi-tailles, rayon des arêtes. */
-internal fun MB.rbox(cx: Float, cy: Float, cz: Float, hx: Float, hy: Float, hz: Float, r0: Float, n: Int = 3) {
+internal fun MB.rbox(cx: Float, cy: Float, cz: Float, hx: Float, hy: Float, hz: Float, r0: Float, n0: Int = 3) {
+    val n = part(n0, 1)
     val r = min(r0, min(hx, min(hy, hz))); val base = nv
     val lat = ArrayList<Float>(); for (k in 0..n) lat.add(-PIF / 2f + PIF / 2f * k / n); for (k in 0..n) lat.add(PIF / 2f * k / n)
     var cols = 0
@@ -95,7 +104,8 @@ internal fun MB.rbox(cx: Float, cy: Float, cz: Float, hx: Float, hy: Float, hz: 
  * Carrosserie galbée le long de z : à chaque section, demi-largeur [hw], bas [y0], haut [y1] ; coupe en « carré rond » d'exposant
  * [e] (2 = ovale, 4 = presque carré). [cx] décale en x. [paint](z 0..1, angle) règle la couleur au besoin.
  */
-internal fun MB.loft(z: FloatArray, hw: FloatArray, y0: FloatArray, y1: FloatArray, e: Float = 3f, cx: Float = 0f, seg: Int = 20, paint: ((Float, Float) -> Unit)? = null) {
+internal fun MB.loft(z: FloatArray, hw: FloatArray, y0: FloatArray, y1: FloatArray, e: Float = 3f, cx: Float = 0f, seg0: Int = 20, paint: ((Float, Float) -> Unit)? = null) {
+    val seg = part(seg0, 10)
     // deux sections de plus à chaque bout : les extrémités sont bombées
     val zs = ArrayList<FloatArray>(); val m = z.size
     fun sec(i: Int, k: Float, dz: Float) { val c = (y0[i] + y1[i]) / 2f; val h = (y1[i] - y0[i]) / 2f; zs.add(floatArrayOf(z[i] + dz, hw[i] * k, c, h * k)) }
@@ -117,11 +127,12 @@ internal fun MB.loft(z: FloatArray, hw: FloatArray, y0: FloatArray, y1: FloatArr
 
 /** Gélule de A à B. */
 internal fun MB.pill(ax: Float, ay: Float, az: Float, bx: Float, by: Float, bz: Float, r0: Float, r1: Float = r0, seg: Int = 12) {
-    tube(ax, ay, az, bx, by, bz, r0, r1, seg, 3); ball(ax, ay, az, r0, lat = 6, lon = seg); ball(bx, by, bz, r1, lat = 6, lon = seg)
+    tube(ax, ay, az, bx, by, bz, r0, r1, part(seg, 6), 3); ball(ax, ay, az, r0, lat0 = 6, lon0 = seg); ball(bx, by, bz, r1, lat0 = 6, lon0 = seg)
 }
 
 /** Tuyau le long d'un chemin (x, y, z, rayon par point), bouts ronds. */
-internal fun MB.path(pts: FloatArray, seg: Int = 10, paint: ((Float) -> Unit)? = null) {
+internal fun MB.path(pts: FloatArray, seg0: Int = 10, paint: ((Float) -> Unit)? = null) {
+    val seg = part(seg0, 5)
     val n = pts.size / 4; val base = nv; var px = 0f; var py = 0f; var pz = 0f
     for (i in 0 until n) {
         val a = max(0, i - 1) * 4; val b = min(n - 1, i + 1) * 4
@@ -135,20 +146,21 @@ internal fun MB.path(pts: FloatArray, seg: Int = 10, paint: ((Float) -> Unit)? =
             vtx(pts[i * 4] + x * r, pts[i * 4 + 1] + y * r, pts[i * 4 + 2] + z * r, x, y, z, 0f, 0f) }
     }
     quads(base, n, seg + 1)
-    paint?.invoke(0f); ball(pts[0], pts[1], pts[2], pts[3], lat = 6, lon = seg)
-    paint?.invoke(1f); val e = (n - 1) * 4; ball(pts[e], pts[e + 1], pts[e + 2], pts[e + 3], lat = 6, lon = seg)
+    paint?.invoke(0f); ball(pts[0], pts[1], pts[2], pts[3], lat0 = 6, lon0 = seg0)
+    paint?.invoke(1f); val e = (n - 1) * 4; ball(pts[e], pts[e + 1], pts[e + 2], pts[e + 3], lat0 = 6, lon0 = seg0)
 }
 
 /** Tore d'axe y : grand rayon [R], petit rayon [r] (aplati de [k] en y). */
-internal fun MB.torus(cx: Float, cy: Float, cz: Float, R: Float, r: Float, k: Float = 1f, seg: Int = 24, sec: Int = 10) {
-    val base = nv
+internal fun MB.torus(cx: Float, cy: Float, cz: Float, R: Float, r: Float, k: Float = 1f, seg0: Int = 24, sec0: Int = 10) {
+    val base = nv; val seg = part(seg0, 8); val sec = part(sec0, 4)
     for (i in 0..seg) { val a = i.toFloat() / seg * 2f * PIF; val c = cos(a); val s = sin(a)
         for (j in 0..sec) { val b = j.toFloat() / sec * 2f * PIF; val x = cos(b); val y = sin(b); vtx(cx + c * (R + r * x), cy + y * r * k, cz + s * (R + r * x), c * x, y / k, s * x, 0f, 0f) } }
     quads(base, seg + 1, sec + 1)
 }
 
 /** Révolution autour de y, centrée : [prof] = y, r, y, r… de bas en haut. */
-internal fun MB.spin(prof: FloatArray, seg: Int = 18) {
+internal fun MB.spin(prof: FloatArray, seg0: Int = 18) {
+    val seg = part(seg0, 8)
     val n = prof.size / 2; lathe(FloatArray(n) { prof[it * 2] }, FloatArray(n) { prof[it * 2 + 1] }, seg)
 }
 

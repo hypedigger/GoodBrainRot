@@ -76,7 +76,7 @@ private fun kartScene(track: Int, vehicle: Int, diff: Int, hue: Float, seed: Lon
     val g = KartGame(w.track, vehicle, diff, seed, VEHICLES.map { intArrayOf(it.speed, it.accel, it.weight) })
     val models = g.karts.map { k ->
         val base = Color(0xFF000000 or KartModels.BASE[k.veh].toLong()); val c = if (k.me && hue != 0f) hueShift(base, hue) else base
-        KartModels.build(k.veh, KartModels.driverOf(k.veh, k.id), c.toArgb() and 0xFFFFFF)
+        KartModels.build(k.veh, KartModels.driverOf(k.veh, k.id), c.toArgb() and 0xFFFFFF, rival = !k.me)
     }
     KartProps
     return KartScene(w, g, models)
@@ -225,7 +225,7 @@ private fun KartCount(count: Int, g: KartGame, wide: Boolean) {
     LaunchedEffect(count) { pop.animateTo(1f, spring(0.5f, 400f)) }
     Box(Modifier.fillMaxSize().padding(top = if (count > 0) 0.dp else 76.dp, start = 20.dp, end = 20.dp), contentAlignment = if (count > 0) Alignment.Center else Alignment.TopCenter) {
         if (count > 0) Num("$count", if (wide) 104 else 124, m = Modifier.graphicsLayer { scaleX = pop.value; scaleY = pop.value })
-        else Box(Modifier.graphicsLayer { scaleX = pop.value; scaleY = pop.value }) { FitText(stringResource(if (g.rocket) R.string.vroum_rocket else R.string.vroum_go), if (g.rocket) 34f else 50f, color = V_GOLD, weight = FontWeight.Black, italic = true, shadow = HUD_SHADOW) }
+        else Box(Modifier.graphicsLayer { scaleX = pop.value; scaleY = pop.value }) { FitText(stringResource(if (g.rocket) R.string.vroum_rocket else R.string.vroum_go), if (g.rocket) 34f else if (wide) 38f else 50f, color = V_GOLD, weight = FontWeight.Black, italic = true, shadow = HUD_SHADOW) }
         if (count == 1) Text(stringResource(R.string.vroum_rocket_hint), color = Color.White, fontWeight = FontWeight.Bold, fontSize = 15.sp, textAlign = TextAlign.Center, modifier = Modifier.offset(y = 92.dp), style = TextStyle(shadow = HUD_SHADOW))
     }
 }
