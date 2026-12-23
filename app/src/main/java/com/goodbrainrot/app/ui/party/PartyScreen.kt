@@ -90,7 +90,7 @@ import com.goodbrainrot.app.ui.mascot.rememberMascot
 import com.goodbrainrot.app.ui.mascot.sayWhenQuiet
 import com.goodbrainrot.app.ui.menuGlass
 import com.goodbrainrot.app.ui.quizPaper
-import com.goodbrainrot.app.ui.toy.ToySurface
+import com.goodbrainrot.app.ui.clay.ToySurface
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext

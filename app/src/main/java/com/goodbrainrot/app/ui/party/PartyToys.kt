@@ -2,9 +2,9 @@ package com.goodbrainrot.app.ui.party
 
 import com.goodbrainrot.app.ui.mascot.MascotGeo.len2
 import com.goodbrainrot.app.ui.mascot.MascotGeo.smooth
-import com.goodbrainrot.app.ui.toy.Toy
-import com.goodbrainrot.app.ui.toy.clay
-import com.goodbrainrot.app.ui.toy.palette
+import com.goodbrainrot.app.ui.clay.Toy
+import com.goodbrainrot.app.ui.clay.clay
+import com.goodbrainrot.app.ui.clay.palette
 import kotlin.math.PI
 import kotlin.math.abs
 import kotlin.math.cos

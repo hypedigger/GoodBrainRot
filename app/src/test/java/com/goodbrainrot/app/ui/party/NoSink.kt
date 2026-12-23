@@ -1,8 +1,8 @@
 package com.goodbrainrot.app.ui.party
 
 import com.goodbrainrot.app.ui.mascot.Mascot
-import com.goodbrainrot.app.ui.toy.Toy
-import com.goodbrainrot.app.ui.toy.ToySink
+import com.goodbrainrot.app.ui.clay.Toy
+import com.goodbrainrot.app.ui.clay.ToySink
 
 /** Un dessin qui ne dessine rien, pour essayer une scène sans écran. */
 internal object NoSink : ToySink {

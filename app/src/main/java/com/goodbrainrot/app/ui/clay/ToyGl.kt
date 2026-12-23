@@ -1,4 +1,4 @@
-package com.goodbrainrot.app.ui.toy
+package com.goodbrainrot.app.ui.clay
 
 import android.content.Context
 import android.opengl.GLES20

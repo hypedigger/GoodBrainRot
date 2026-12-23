@@ -1,4 +1,4 @@
-package com.goodbrainrot.app.ui.toy
+package com.goodbrainrot.app.ui.clay
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect

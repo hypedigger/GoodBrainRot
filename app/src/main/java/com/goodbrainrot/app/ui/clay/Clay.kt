@@ -1,4 +1,4 @@
-package com.goodbrainrot.app.ui.toy
+package com.goodbrainrot.app.ui.clay
 
 import com.goodbrainrot.app.ui.mascot.MascotGeo
 import com.goodbrainrot.app.ui.mascot.MascotGeo.len
