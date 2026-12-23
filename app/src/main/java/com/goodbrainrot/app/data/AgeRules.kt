@@ -32,11 +32,18 @@ object AgeRules {
     class Window(val base: Int, val perLearned: Int)
 
     /**
+     * Animaux en gelée : [kinds] animaux de plus ou de moins que prévu sur le plateau ([maxKinds] au plus), [goal] sur
+     * les nombres à atteindre, [hint] secondes avant qu'un geste possible se montre, [luck] part d'arrivées heureuses.
+     */
+    class Jelly(val kinds: Int, val maxKinds: Int, val goal: Float, val hint: Float, val luck: Float)
+
+    /**
      * [answers] / [flagAnswers] : réponses proposées, par niveau du profil (« jusqu'au niveau N → tant »).
      * [windows] : quiz dont le contenu démarre réduit (les autres montrent tout).
      * [hidden] : activités masquées (routes, ou [HARD_SONGS]), qu'un parent peut réafficher.
      * [vroumDifficulty] : 0 facile, 1 moyen, 2 difficile. [arcadeSeconds] : durée d'une partie (Bulles, Pluie d'étoiles).
      * [jump] : Saut vers les étoiles, voir [Jump].
+     * [matters] : richesse de la boîte à matières (1 : six matières douces, 2 : dix, 3 : toutes, voir ui.matter.Matter).
      * [stars] : part de bonnes réponses du premier coup pour deux, puis trois étoiles (voir [QuizRules.starTargets]).
      */
     class Rules(
@@ -47,6 +54,8 @@ object AgeRules {
         val vroumDifficulty: Int,
         val arcadeSeconds: Int,
         val stars: Pair<Float, Float> = 0.5f to 0.8f,
+        val jelly: Jelly = Jelly(kinds = 0, maxKinds = 5, goal = 1f, hint = 5f, luck = 0.18f),
+        val matters: Int = 3,
         val jump: Jump = Jump()
     )
 
@@ -90,19 +99,22 @@ object AgeRules {
                 QuizType.JOB to Window(8, 1),
                 QuizType.SOUND to Window(10, 1)
             ),
-            hidden = listOf(Routes.SHMUP, Routes.QUIZ_FLAG, HARD_SONGS),
+            hidden = listOf(Routes.SHMUP, Routes.QUIZ_FLAG, Routes.HUB_LETTERS, Routes.HUB_MATHS, HARD_SONGS),
             vroumDifficulty = 0,
             arcadeSeconds = 60,                      // deux fois plus long : les étoiles accélèrent deux fois moins vite
             stars = 0.5f to 0.7f,                    // plus doux : trois étoiles dès 7 sur 10
+            jelly = Jelly(kinds = -1, maxKinds = 4, goal = 0.6f, hint = 3f, luck = 0.25f),
+            matters = 1,                              // sable, eau, graines, neige, cuillère : ni feu ni lave
             jump = Jump(saves = -1, goal = 20, magnet = 1f, half = 1.35f, gap = 2.0f, forks = false)
         ),
         AgeBand.AGE_5_6 to Rules(
             answers = LEGACY.answers,
             flagAnswers = LEGACY.flagAnswers,
             windows = LEGACY.windows,
-            hidden = listOf(Routes.SHMUP),
+            hidden = listOf(Routes.SHMUP, Routes.HUB_MATHS),
             vroumDifficulty = 0,
-            arcadeSeconds = 30
+            arcadeSeconds = 30,
+            matters = 2
         ),
         AgeBand.AGE_7_PLUS to Rules(
             answers = listOf(2 to 6, MAX to 8),
@@ -112,6 +124,7 @@ object AgeRules {
             vroumDifficulty = 1,
             arcadeSeconds = 30,
             stars = 0.6f to 0.9f,
+            jelly = Jelly(kinds = 1, maxKinds = 6, goal = 1.3f, hint = 8f, luck = 0.16f),
             jump = Jump(saves = 2, magnet = 0.2f, half = 1.05f, gap = 2.4f, tricks = true, counts = listOf(1, 2, 5, 10))
         )
     )

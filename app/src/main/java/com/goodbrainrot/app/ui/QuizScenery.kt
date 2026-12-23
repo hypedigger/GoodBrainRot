@@ -57,6 +57,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import com.goodbrainrot.app.ui.fx.DeepScenery
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -114,18 +115,19 @@ private fun quizDecor(type: QuizType): Pair<Int, Int> = when (type) {
 @Composable
 internal fun QuizScenery(type: QuizType, content: @Composable BoxScope.() -> Unit) {
     val (portrait, landscape) = quizDecor(type)
-    PaperScenery(portrait, landscape, content)
+    PaperScenery(portrait, landscape, false, content)
 }
 
-/** Le décor d'un menu, fixe, pour les écrans de la même famille (album, trophées). */
+/** Le décor d'un menu, pour les écrans de la même famille (album, trophées) ; [deep] : en relief quand on penche le téléphone. */
 @Composable
-internal fun PaperScenery(theme: MenuTheme, content: @Composable BoxScope.() -> Unit) = PaperScenery(theme.portrait, theme.landscape, content)
+internal fun PaperScenery(theme: MenuTheme, deep: Boolean = false, content: @Composable BoxScope.() -> Unit) = PaperScenery(theme.portrait, theme.landscape, deep, content)
 
 @Composable
-private fun PaperScenery(portrait: Int, landscape: Int, content: @Composable BoxScope.() -> Unit) {
+private fun PaperScenery(portrait: Int, landscape: Int, deep: Boolean, content: @Composable BoxScope.() -> Unit) {
     BoxWithConstraints(Modifier.bleed().fillMaxSize().clipToBounds()) {
-        Image(
-            painter = painterResource(if (maxWidth > maxHeight) landscape else portrait),
+        val picture = if (maxWidth > maxHeight) landscape else portrait
+        if (deep) DeepScenery(picture) else Image(
+            painter = painterResource(picture),
             contentDescription = null,
             contentScale = ContentScale.Crop,
             alignment = BiasAlignment(0f, 0.7f),   // les collines du bas restent visibles

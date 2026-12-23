@@ -1,5 +1,43 @@
 # Nouveautés — GoodBrainRot
 
+## 6.3 — 2026-12-23
+- **Nouveau jeu : « Les Copains Boing »**, l'arène des compagnons, sur l'île aux surprises. On choisit et on habille son compagnon, puis on joue de petits matchs en mousse. Seize pouvoirs, et quinze se gagnent en apprenant dans les quiz.
+- **Vroum : une vraie course en 3D.** Trois circuits arc-en-ciel avec montées, virages penchés et loopings, huit karts conduits par des animaux, et des bonus à lancer. À choisir avec la carte « Course 3D ».
+- **Nouveau : « Livres animés »**, dans « Écoute ». On tourne la page et le décor se dresse. Trois livres, et le héros ressemble à l'enfant.
+- **Nouveau : « Histoire du soir »**. L'enfant choisit qui, où et avec quoi, et l'histoire se raconte doucement.
+- Roulacolle : quand l'enfant ne trouve plus rien, le jeu montre un objet que la boule peut vraiment atteindre.
+
+## 6.2 — 2026-12-23
+- **Nouveau : « Gribouillis », le dessin des tout-petits.** On pose le doigt, ça dessine ; on relève, on rappuie, la couleur change. Deux gros boutons seulement : revenir en arrière et revenir en avant (tenus appuyés, ils défilent). Il est dans « Petites mains » et dans « Créer », à côté de l'atelier de dessin.
+- **Nouveau jeu : « Roulacolle ».** Une boule qui roule et attrape tout ce qu'elle touche, du bouton jusqu'à la maison. Chaque objet est nommé, dans les cinq langues.
+- **Nouveau jeu : « Badaboum Pastèque ».** On tire, on lâche, et la tour de cubes s'écroule. 32 tours, et les cubes tombés se comptent à voix haute.
+- **Nouveau : « La boîte à matières »**, dans « Créer ». Du sable, de l'eau, de la neige, des graines, de la lave… tout coule, se mélange et réagit sous le doigt. Six matières simples pour les 3-4 ans, onze pour les plus grands, et neuf expériences à découvrir.
+- **Une deuxième île, « L'île aux surprises »**, au bout d'un pont, pour les nouveaux jeux. On y va par la flèche en bois, en glissant le doigt ou en touchant le pont.
+- **Les saisons** : les menus et les îles suivent la date du téléphone, avec la neige, les fleurs ou les feuilles d'automne, et de petites fêtes. Deux réglages dans l'espace parents.
+- **« Lire et écrire »** (dès 5 ans) : tracer les lettres et les chiffres, qui prennent vie ensuite, trouver le premier son, écrire ses premiers mots.
+- **« Les maths »** (dès 7 ans) : compter jusqu'à 100, comparer, ajouter et enlever, lire l'heure, payer à la marchande. La difficulté s'adapte toute seule.
+- **Les menus se plient comme du papier** quand on passe d'un écran à l'autre.
+- Vroum : l'aide de la première course ne cache plus la voiture.
+
+## 6.1 — 2026-12-23
+- **Vroum : un affichage de course bien plus calme.** La progression est une jauge debout, contre le bord droit : le repère descend vers le damier, à la hauteur de la voiture. Les concurrents et le fantôme y sont de petits points, et les derniers mètres s'affichent à côté.
+- **En haut, il ne reste que la place et le score.** La série (×2 à ×5) est une médaille accrochée au score, dont l'anneau se vide avec le temps qu'il reste.
+- **Un seul message à la fois**, qui ne passe plus sur rien. Les gros coups claquent dans une pastille orange, les petites réussites s'écrivent sans fond.
+- Le géant et le canon colorent doucement les bords de l'écran, au lieu de l'encadrer.
+
+## 6.0 — 2026-12-23
+- **BrainRot, la mascotte, arrive !** Un petit cerveau rose en 3D qui dit bonjour, suit le doigt des yeux, rit quand on le chatouille et félicite l'enfant. Ses lèvres bougent quand il parle.
+- **Il a ses humeurs et dix costumes**, qui se gagnent seulement en apprenant. Il danse aussi sur ce que l'enfant joue au piano, au xylophone et aux pads. On peut couper sa voix en mode bébé.
+- **Des récompenses qui explosent** : un coffre au trésor s'ouvre en fin de partie, avec les pièces et les nouveaux autocollants.
+- **L'île vit au rythme de la journée** : brume du matin, coucher de soleil, lanternes, lune et lucioles, à l'heure du téléphone.
+- **Des écrans en relief** : les décors bougent quand on penche le téléphone.
+- Questionnaires : une étoile gagnée ne reste plus vide à la fin.
+- **Nouveau jeu : « Les Tremblotins ».** Des petits animaux en gelée à aligner par trois ou plus. 72 niveaux dans six mondes, avec de la glace, du miel, des ballons et des œufs, et un mode calme sans objectif. On ne reste jamais bloqué.
+- **L'île aux jeux** a son îlot des Tremblotins : trois grosses gelées qui tremblent quand on les touche.
+- **Vroum : une carte du monde** pour choisir sa coupe. Chaque coupe est une île, la voiture roule de l'une à l'autre et la route s'allume avec les étoiles gagnées.
+- **Vroum : tunnels, ponts et bosses** sur les 20 circuits. La voiture décolle sur les bosses, et l'Océan a un tunnel de verre.
+- **Vroum : le temps passe pendant la course** : on part au matin, on arrive au coucher du soleil ou sous les étoiles.
+
 ## 5.9 — 2026-12-23
 - **Bulles : cinq mondes.** Lagon, coucher de soleil, nuit polaire, ciel de bonbons et espace, chacun avec son décor et sa bulle surprise. Les deux derniers se gagnent avec des pièces ou des autocollants.
 - **Bulles : le décor s'enrichit** à mesure que l'enfant éclate des bulles : coraux, poissons, montgolfières, arc-en-ciel, aurore. Rien n'est jamais retiré.

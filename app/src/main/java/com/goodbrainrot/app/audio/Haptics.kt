@@ -56,6 +56,19 @@ object Haptics {
     /** Explosion d'un objet flottant : gros coup suivi de deux répliques qui s'éteignent. */
     fun boom() = pattern(longArrayOf(0, 70, 45, 55, 60, 35), intArrayOf(0, 255, 0, 170, 0, 90))
 
+    /**
+     * La fête des récompenses (ui/fx) : -1 = une pièce qui touche le sol ou la bourse, 0 = le coffre se pose, puis
+     * l'ouverture, de plus en plus riche avec la taille (1 à 4).
+     */
+    fun party(level: Int) = when (level) {
+        -1 -> buzz(9, 55)
+        0 -> pattern(longArrayOf(0, 38, 90, 14, 30, 14, 30, 14), intArrayOf(0, 190, 0, 60, 0, 80, 0, 110))
+        1 -> pattern(longArrayOf(0, 30), intArrayOf(0, 130))
+        2 -> pattern(longArrayOf(0, 45, 40, 30), intArrayOf(0, 190, 0, 100))
+        3 -> pattern(longArrayOf(0, 60, 40, 40, 50, 25), intArrayOf(0, 235, 0, 150, 0, 80))
+        else -> pattern(longArrayOf(0, 85, 40, 55, 50, 40, 60, 25), intArrayOf(0, 255, 0, 190, 0, 120, 0, 70))
+    }
+
     /** Perte d'une vie : DEUX coups nets rapprochés (distinct des autres vibrations). */
     fun hit() = pattern(longArrayOf(0, 45, 55, 90), intArrayOf(0, 255, 0, 255))
 }

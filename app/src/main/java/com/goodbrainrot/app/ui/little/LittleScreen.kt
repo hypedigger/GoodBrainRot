@@ -61,6 +61,8 @@ import com.goodbrainrot.app.data.Profiles
 import com.goodbrainrot.app.data.Rewards
 import com.goodbrainrot.app.data.animalsWithSound
 import com.goodbrainrot.app.ui.BackButton
+import com.goodbrainrot.app.ui.fx.Party
+import com.goodbrainrot.app.ui.fx.partyStage
 import com.goodbrainrot.app.ui.EndButton
 import com.goodbrainrot.app.ui.PaperRain
 import com.goodbrainrot.app.ui.PaperTitle
@@ -72,7 +74,9 @@ import com.goodbrainrot.app.ui.QuizScenery
 import com.goodbrainrot.app.ui.QuizSpeaker
 import com.goodbrainrot.app.ui.QuizText
 import com.goodbrainrot.app.ui.QuizTileContent
+import com.goodbrainrot.app.ui.RewardParty
 import com.goodbrainrot.app.ui.RewardStrip
+import com.goodbrainrot.app.ui.RunRewardParty
 import com.goodbrainrot.app.ui.Routes
 import com.goodbrainrot.app.ui.menuGlass
 import com.goodbrainrot.app.ui.quizPaper
@@ -274,6 +278,8 @@ private fun LittleEnd(
 ) {
     val goal = remember { Settings.coins.intValue.let { now -> Rewards.justWithinReach(shopGoals(), now - earned, now) } }
     LaunchedEffect(Unit) { delay(350); SoundEngine.playFanfare() }
+    val party = remember { RewardParty(earned, goal, fresh, Party.MEDIUM) }
+    RunRewardParty(party, 1100L)
     val page = if (kind == LittleKind.PUZZLE) PUZZLES_PAGE else FRIENDS_PAGE
     BoxWithConstraints(Modifier.fillMaxSize()) {
         val land = maxWidth > maxHeight
@@ -282,7 +288,7 @@ private fun LittleEnd(
         val title: @Composable (Modifier) -> Unit = { PaperTitle(stringResource(R.string.little_end_title), it) }
         val rewards: @Composable (Modifier) -> Unit = { m ->
             // bande étroite : une seule vignette, pour que le texte garde sa place
-            RewardStrip(earned, goal, if ((if (land) maxWidth * 0.54f else maxWidth) < 460.dp) fresh.take(1) else fresh, startAt = 1100L, modifier = m, height = (unit * 0.88f).coerceIn(52.dp, 84.dp), onGoal = { onOpenReward(it.route) }, onAlbum = { onOpenReward(Routes.album(page)) })
+            RewardStrip(party, modifier = m, height = (unit * 0.88f).coerceIn(52.dp, 84.dp), most = if ((if (land) maxWidth * 0.54f else maxWidth) < 460.dp) 1 else Int.MAX_VALUE, onGoal = { onOpenReward(it.route) }, onAlbum = { onOpenReward(Routes.album(page)) })
         }
         val buttons: @Composable (Modifier) -> Unit = { m ->
             Row(m, horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -291,7 +297,7 @@ private fun LittleEnd(
             }
         }
         if (land) Row(Modifier.fillMaxSize().padding(horizontal = 14.dp, vertical = 10.dp), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-            Prints(shown, Modifier.weight(0.46f).fillMaxHeight().padding(start = 46.dp), onHear)
+            Prints(shown, Modifier.weight(0.46f).fillMaxHeight().padding(start = 46.dp).partyStage(), onHear)
             Column(Modifier.weight(0.54f).fillMaxHeight(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterVertically)) {
                 title(Modifier.widthIn(max = 620.dp).fillMaxWidth().height(unit * 1.2f)); rewards(Modifier.widthIn(max = 620.dp).fillMaxWidth()); buttons(Modifier.widthIn(max = 560.dp).fillMaxWidth())
             }
@@ -300,7 +306,7 @@ private fun LittleEnd(
             horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             title(Modifier.fillMaxWidth().height(unit * 1.2f))
-            Prints(shown, Modifier.weight(1f).fillMaxWidth(), onHear)
+            Prints(shown, Modifier.weight(1f).fillMaxWidth().partyStage(), onHear)
             rewards(Modifier.widthIn(max = 700.dp).fillMaxWidth()); buttons(Modifier.widthIn(max = 560.dp).fillMaxWidth())
         }
         BackButton(onBack = onBack, modifier = Modifier.align(Alignment.TopStart).padding(start = 4.dp))

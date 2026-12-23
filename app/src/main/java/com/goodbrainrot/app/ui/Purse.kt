@@ -22,17 +22,15 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableFloatStateOf
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.withFrameNanos
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
@@ -63,7 +61,12 @@ import com.goodbrainrot.app.data.Profiles
 import com.goodbrainrot.app.data.Rewards
 import com.goodbrainrot.app.data.shows
 import com.goodbrainrot.app.ui.garden.TOOLS
+import com.goodbrainrot.app.ui.fx.Celebration
+import com.goodbrainrot.app.ui.fx.Party
+import com.goodbrainrot.app.ui.fx.PartyArt
+import com.goodbrainrot.app.ui.fx.Show
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.sin
@@ -169,78 +172,81 @@ internal fun shopGoals(): List<Goal> {
 // La bande des récompenses
 // ---------------------------------------------------------------------------
 
-private const val FLY = 0.55f        // durée du vol d'une pièce (s)
-private const val FLY_EVERY = 0.09f
-private const val FLY_COINS = 9
+/** Le gain d'une fin de quiz ou de leçon, et où en est sa fête (gardé quand on tourne le téléphone). */
+internal class RewardParty(val earned: Int, val goal: Goal?, val stickers: List<QuizItem>, size: Party) {
+    val size = size.plus(goal != null || stickers.isNotEmpty())
+    var show by mutableStateOf<Show?>(null)
+    /** Part des pièces déjà dans la bourse. */
+    val landed: Float get() = show?.landed?.floatValue ?: 0f
+    /** Tout est arrivé : le reste de l'écran peut prendre sa place. */
+    val done: Boolean get() = landed >= 1f
+}
 
 /**
- * Fin d'un quiz ou d'une leçon : les pièces gagnées ([earned]) s'envolent vers la bourse, dont le total monte. À côté,
- * s'il y a lieu, ce qui vient de devenir possible ([goal]) ou les nouveaux autocollants ; un toucher y mène.
+ * Lance la fête de [party] au bout de [startAt] ms (voir ui/fx) : le coffre s'ouvre, les pièces vont dans la bourse de
+ * [RewardStrip]. Un toucher avant qu'elle commence n'y change rien ; pendant, il l'écourte.
  */
 @Composable
-internal fun RewardStrip(
-    earned: Int, goal: Goal?, stickers: List<QuizItem>, startAt: Long, modifier: Modifier = Modifier, height: Dp = 62.dp,
-    onGoal: (Goal) -> Unit, onAlbum: () -> Unit
-) {
-    val total by Settings.coins
-    val label = "+$earned. " + stringResource(R.string.purse_cd, total)
-    val clock = remember { mutableFloatStateOf(-1f) }
-    LaunchedEffect(Unit) {
+internal fun RunRewardParty(party: RewardParty, startAt: Long) {
+    val context = LocalContext.current
+    LaunchedEffect(party) {
+        if (party.show != null) return@LaunchedEffect
+        launch { PartyArt.load(context.applicationContext, chest = true) }
         delay(startAt)
-        val t0 = withFrameNanos { it }
+        val show = Celebration.chest(party.size, party.stickers)
+        party.show = show
+        // le tintement des pièces qui arrivent, de plus en plus aigu
         var rung = 0
-        val end = FLY + FLY_EVERY * FLY_COINS + 0.5f
-        while (clock.floatValue < end) withFrameNanos {
-            clock.floatValue = (it - t0) / 1e9f
-            // le tintement des pièces qui arrivent, de plus en plus aigu
-            if (rung < FLY_COINS / 2 && clock.floatValue > FLY + rung * 2 * FLY_EVERY) { Sfx.play("gz_coin", 0.5f, 0.95f + rung * 0.09f); rung++ }
+        snapshotFlow { show.landed.floatValue }.collect { q ->
+            if (q >= 1f && rung == 0) { Sfx.play("gz_coin", 0.5f, 1.1f); rung = 4 }
+            else if (rung < 4 && q > rung * 0.25f + 0.02f) { Sfx.play("gz_coin", 0.5f, 0.95f + rung * 0.09f); rung++ }
         }
     }
+    DisposableEffect(party) { onDispose { party.show?.let { Celebration.finish(it) } } }
+}
+
+/**
+ * Fin d'un quiz ou d'une leçon : les pièces gagnées arrivent dans la bourse, dont le total monte. À côté, s'il y a
+ * lieu, ce qui vient de devenir possible ou les nouveaux autocollants ; un toucher y mène.
+ */
+@Composable
+internal fun RewardStrip(party: RewardParty, modifier: Modifier = Modifier, height: Dp = 62.dp, most: Int = Int.MAX_VALUE, onGoal: (Goal) -> Unit, onAlbum: () -> Unit) {
+    val earned = party.earned; val goal = party.goal; val stickers = party.stickers.take(most)
+    val total by Settings.coins
+    val label = "+$earned. " + stringResource(R.string.purse_cd, total)
+    DisposableEffect(Unit) { onDispose { Celebration.purse = null; Celebration.card = null } }
     BoxWithConstraints(modifier.height(height)) { Row(Modifier.fillMaxSize(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
         val alone = goal == null && stickers.isEmpty()
-        CoinsCard(earned, total, clock.floatValue, label, narrow = !alone && this@BoxWithConstraints.maxWidth < 420.dp, onAlbum)
-        if (goal != null) GoalCard(goal) { onGoal(goal) }
-        else if (stickers.isNotEmpty()) StickersCard(stickers, onAlbum)
+        CoinsCard(earned, total, party.landed, label, narrow = !alone && this@BoxWithConstraints.maxWidth < 420.dp, onAlbum)
+        if (goal != null) GoalCard(goal, party.done, tight = this@BoxWithConstraints.maxWidth < 350.dp) { onGoal(goal) }
+        else if (stickers.isNotEmpty()) StickersCard(stickers, party.done, onAlbum)
     } }
 }
 
 @Composable
-private fun RowScope.CoinsCard(earned: Int, total: Int, t: Float, label: String, narrow: Boolean, onClick: () -> Unit) {
-    val landed = ((t - FLY) / (FLY_EVERY * FLY_COINS)).coerceIn(0f, 1f)
-    val shown = total - (earned * (1f - landed)).toInt()
-    var origin by remember { mutableStateOf(Offset.Zero) }
-    var from by remember { mutableStateOf(Offset.Zero) }
-    var to by remember { mutableStateOf(Offset.Zero) }
+private fun RowScope.CoinsCard(earned: Int, total: Int, landed: Float, label: String, narrow: Boolean, onClick: () -> Unit) {
+    val shown = (total - (earned * (1f - landed)).toInt()).coerceAtLeast(0)
+    // la bourse sursaute à chaque pièce qui tombe dedans
+    val hop = remember { Animatable(0f) }
+    LaunchedEffect(landed) { if (landed > 0f) { hop.snapTo(1f); hop.animateTo(0f, spring(dampingRatio = 0.35f, stiffness = 700f)) } }
     Row(
         Modifier.weight(1f).fillMaxHeight().quizPaper(23, 20.dp, color = Color(0xFFFFF3C9), lift = 4.dp)
             .clickable(remember { MutableInteractionSource() }, null, role = Role.Button, onClick = onClick)
             .clearAndSetSemantics { contentDescription = label }
-            .onGloballyPositioned { origin = it.positionInRoot() }
-            .drawWithContent {
-                drawContent()
-                if (earned > 0) for (i in 0 until FLY_COINS) {
-                    val q = (t - i * FLY_EVERY) / FLY
-                    if (q <= 0f || q >= 1f) continue
-                    val e = q * q * (3f - 2f * q)
-                    goldCoin(Offset(from.x + (to.x - from.x) * e - origin.x, from.y + (to.y - from.y) * e - origin.y - sin(q * PI.toFloat()) * (13f + 5f * (i % 3)).dp.toPx()), 7.5.dp.toPx())
-                }
-            }
             .padding(horizontal = 9.dp),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween
     ) {
         Row(
             verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(3.dp),
-            modifier = Modifier.weight(1f, fill = false).onGloballyPositioned { from = it.positionInRoot() + Offset(it.size.height * 0.4f, it.size.height * 0.5f) }
+            modifier = Modifier.weight(1f, fill = false)
         ) {
             Canvas(Modifier.size(20.dp)) { goldCoin(center, size.width * 0.48f) }
             QuizText("+$earned", maxSp = 21f, color = CoinInk)
         }
-        // la bourse sursaute à chaque pièce qui tombe dedans
-        val hop = if (landed > 0f && landed < 1f) sin(t * 30f) * 0.07f else 0f
         val purse: @Composable (Dp) -> Unit = { side ->
             Canvas(
-                Modifier.size(side).onGloballyPositioned { to = it.positionInRoot() + Offset(it.size.width * 0.5f, it.size.height * 0.3f) }
-                    .graphicsLayer { scaleX = 1f + hop; scaleY = 1f - hop }
+                Modifier.size(side).onGloballyPositioned { Celebration.purse = it.positionInRoot() + Offset(it.size.width * 0.5f, it.size.height * 0.3f) }
+                    .graphicsLayer { scaleX = 1f + 0.13f * hop.value; scaleY = 1f - 0.10f * hop.value }
             ) { drawPurse(center.copy(y = center.y + size.width * 0.02f), size.width * 0.96f) }
         }
         // carte étroite (une autre carte à côté) : le total passe sous la bourse, tout reste lisible
@@ -254,16 +260,17 @@ private fun RowScope.CoinsCard(earned: Int, total: Int, t: Float, label: String,
     }
 }
 
-/** Carte qui bondit en place, un peu après les pièces. */
+/** Carte qui bondit en place quand la fête l'a apportée ([on]). */
 @Composable
-private fun RowScope.PopCard(seed: Int, color: Color, label: String, onClick: () -> Unit, content: @Composable RowScope.() -> Unit) {
+private fun RowScope.PopCard(on: Boolean, seed: Int, color: Color, label: String, onClick: () -> Unit, content: @Composable RowScope.() -> Unit) {
     val pop = remember { Animatable(0f) }
-    LaunchedEffect(Unit) { delay(((FLY + FLY_EVERY * FLY_COINS) * 1000f).toLong()); pop.animateTo(1f, spring(dampingRatio = 0.45f, stiffness = 300f)) }
+    LaunchedEffect(on) { if (on) pop.animateTo(1f, spring(dampingRatio = 0.45f, stiffness = 300f)) }
     val interaction = remember { MutableInteractionSource() }
     val pressed by interaction.collectIsPressedAsState()
     val press by animateFloatAsState(if (pressed) 0.92f else 1f, spring(dampingRatio = 0.42f, stiffness = 520f), label = "pop")
     Row(
         Modifier.weight(1.12f).fillMaxHeight()
+            .onGloballyPositioned { Celebration.card = it.positionInRoot() + Offset(it.size.width * 0.5f, it.size.height * 0.5f) }
             .graphicsLayer { val s = pop.value * press; scaleX = s; scaleY = s; alpha = pop.value.coerceIn(0f, 1f) }
             .quizPaper(seed, 20.dp, color = color, lift = 5.dp)
             .clickable(interaction, null, role = Role.Button, onClickLabel = label, onClick = onClick)
@@ -273,17 +280,18 @@ private fun RowScope.PopCard(seed: Int, color: Color, label: String, onClick: ()
 }
 
 @Composable
-private fun RowScope.GoalCard(goal: Goal, onClick: () -> Unit) {
+private fun RowScope.GoalCard(goal: Goal, on: Boolean, tight: Boolean, onClick: () -> Unit) {
     val context = LocalContext.current
     val res = remember(goal.id) { context.resources.getIdentifier(goal.art, "drawable", context.packageName) }
     val name = stringResource(goal.nameRes)
-    PopCard(31, Color(0xFFD9F6DF), name, onClick) {
-        if (res != 0) Image(painterResource(res), null, Modifier.fillMaxHeight().padding(vertical = 5.dp).size(50.dp), contentScale = ContentScale.Fit)
+    PopCard(on, 31, Color(0xFFD9F6DF), name, onClick) {
+        if (res != 0) Image(painterResource(res), null, Modifier.fillMaxHeight().padding(vertical = 5.dp).size(if (tight) 32.dp else 50.dp), contentScale = ContentScale.Fit)
         Column(Modifier.weight(1f)) {
-            QuizText(stringResource(R.string.goal_title), maxSp = 16f, minSp = 7f, color = Color(0xFF1E7A3C), modifier = Modifier.fillMaxWidth())
-            QuizText(name, maxSp = 14f, minSp = 8f, weight = FontWeight.Bold, modifier = Modifier.fillMaxWidth())
+            // (petit écran : sur deux lignes s'il le faut, plutôt que coupé)
+            QuizText(stringResource(R.string.goal_title), maxSp = if (tight) 12f else 16f, minSp = 7f, maxLines = if (tight) 2 else 1, color = Color(0xFF1E7A3C), modifier = Modifier.fillMaxWidth())
+            QuizText(name, maxSp = if (tight) 11f else 14f, minSp = 7f, maxLines = if (tight) 2 else 1, weight = FontWeight.Bold, modifier = Modifier.fillMaxWidth())
         }
-        Canvas(Modifier.size(12.dp)) {
+        if (!tight) Canvas(Modifier.size(12.dp)) {
             drawPath(Path().apply { moveTo(size.width * 0.25f, size.height * 0.08f); lineTo(size.width * 0.75f, size.height * 0.5f); lineTo(size.width * 0.25f, size.height * 0.92f) },
                 Color(0xFF1E7A3C), style = Stroke(size.width * 0.22f, cap = StrokeCap.Round, join = StrokeJoin.Round))
         }
@@ -291,9 +299,9 @@ private fun RowScope.GoalCard(goal: Goal, onClick: () -> Unit) {
 }
 
 @Composable
-private fun RowScope.StickersCard(stickers: List<QuizItem>, onClick: () -> Unit) {
+private fun RowScope.StickersCard(stickers: List<QuizItem>, on: Boolean, onClick: () -> Unit) {
     val title = stringResource(R.string.album_new_stickers)
-    PopCard(37, Color(0xFFFFE3EC), title, onClick) {
+    PopCard(on, 37, Color(0xFFFFE3EC), title, onClick) {
         Row(horizontalArrangement = Arrangement.spacedBy((-14).dp), verticalAlignment = Alignment.CenterVertically) {
             stickers.take(3).forEachIndexed { i, s ->
                 Box(Modifier.size(42.dp).graphicsLayer { rotationZ = (i - 1) * 8f }.quizPaper(i * 5 + 2, 10.dp, lift = 2.dp).padding(4.dp)) { QuizTileContent(s, Modifier.fillMaxSize()) }

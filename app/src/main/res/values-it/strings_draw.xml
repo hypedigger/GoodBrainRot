@@ -11,6 +11,7 @@
     <string name="draw_keep">Tieni il mio disegno</string>
     <string name="draw_erase">Cancella</string>
     <string name="draw_full">Il dispositivo è pieno: il disegno non può essere salvato. Un genitore può fare spazio.</string>
+    <string name="activity_scribble">Scarabocchi</string>
     <string name="draw_undo">Annulla</string>
     <string name="draw_redo">Ripeti</string>
     <string name="draw_tool_crayon">Pastello a cera</string>

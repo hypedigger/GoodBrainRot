@@ -394,11 +394,13 @@ All bundled images were resolved.
 
 Third-party sprites of the space shooter, converted to WebP (the boss images were also cleaned up). `enemy_a` and
 `enemy_b` are pixel-identical to `ship_0000.png` and `ship_0008.png` of the Kenney pack. All the other sprites and
-illustrations of the app are listed under "AI-generated content".
+illustrations of the app are listed under "AI-generated content". The two `ic_story_*` icons are drawn by a script of this
+repository, without AI.
 
 | Local file | Source | Author | License |
 |---|---|---|---|
 | `enemy_a.webp`, `enemy_b.webp` | [Pixel Shmup](https://kenney.nl/assets/pixel-shmup) | Kenney | CC0 |
+| `ic_story_popup.webp`, `ic_story_evening.webp` (menu icons of the story corner) | Original drawing (`scripts/make_story_icons.py`) | — | repository licence |
 
 ## AI-generated content
 
@@ -412,7 +414,20 @@ description (Qwen3-TTS VoiceDesign), then used as the reference of the spoken cl
 | `voice/**` (all the spoken words, 5 languages) | [Qwen3-TTS 12Hz 1.7B (VoiceDesign and Base)](https://huggingface.co/Qwen/Qwen3-TTS-12Hz-1.7B-Base) | Qwen team | Model: Apache 2.0 |
 | `cs_*.ogg`, `vv_*.ogg`, `gz_lofi.ogg` (music of the games) | [MusicGen large](https://huggingface.co/facebook/musicgen-large) | Meta | Model weights: CC BY-NC 4.0 |
 | `jobs/*.jpg` (the 52 pictures of the jobs quiz) | [Z-Image Turbo](https://huggingface.co/Tongyi-MAI/Z-Image-Turbo) | Tongyi-MAI | Model: Apache 2.0 |
-| `ic_*.webp`, `quiz_*.webp`, `let_*.webp`, `num_*.webp`, `menu_*.webp`, `games_island.webp`, `stars_bg_*.webp`, `gz_*.webp`, `vr_*.webp`, `vf_*.webp`, `vv_*.webp`, `cs_*.webp`, `ship_*.webp`, `boss_s*.webp`, `miniboss_s.webp` (icons, letters, menus, scenery, vehicles, ships and bosses of the games) | [Z-Image Turbo](https://huggingface.co/Tongyi-MAI/Z-Image-Turbo) | Tongyi-MAI | Model: Apache 2.0 |
+| `ic_*.webp`, `quiz_*.webp`, `let_*.webp`, `num_*.webp`, `menu_*.webp`, `games_island.webp`, `stars_bg_*.webp`, `gz_*.webp`, `vr_*.webp`, `vf_*.webp`, `vv_*.webp`, `cs_*.webp`, `ship_*.webp`, `boss_s*.webp`, `miniboss_s.webp` (icons, letters, menus, scenery, vehicles, ships and bosses of the games; `ic_jelly.webp` is not one of them: it is a picture of the game itself, drawn by our own 3D code) | [Z-Image Turbo](https://huggingface.co/Tongyi-MAI/Z-Image-Turbo) | Tongyi-MAI | Model: Apache 2.0 |
+| `school_*.webp` (menu icons of the letters and numbers activities, assembled by a script of this repository from the stickers above and shapes drawn by the script) | [Z-Image Turbo](https://huggingface.co/Tongyi-MAI/Z-Image-Turbo) | Tongyi-MAI | Model: Apache 2.0 |
+| `drawn_*.webp` (animals of the letters that come alive, drawn entirely by a script of this repository) | — | — | repository licence |
+
+## Pictures computed for the app
+
+<!-- app: group=ai changes=none -->
+
+The treasure chest, the coin and the star of the reward celebration: modelled with distance functions and rendered by
+`scripts/make_celebration_art.py` (no model, no AI, nothing downloaded).
+
+| Local file | Source | Author | License |
+|---|---|---|---|
+| `fx_*.webp` | Original rendering (`scripts/make_celebration_art.py`) | — | repository licence |
 
 ## Fonts
 

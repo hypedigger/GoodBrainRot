@@ -1,158 +1,290 @@
 package com.goodbrainrot.app.ui.toy
 
-/** Shaders de l'atelier de jouets (GLSL ES 3.00). */
+// ===========================================================================
+// Jouets en 3D temps réel (concert, carte d'aventure) — les programmes OpenGL ES 3.
+// Matière « vinyle » : lumière principale avec ombres douces, jusqu'à quatre projecteurs de couleur, ciel / sol, reflet
+// d'un studio imaginaire, liseré, lumière qui traverse un peu la matière. L'alpha du rendu porte ce qui doit luire
+// (lampes, éclats) : le passage final en fait un halo, floute ce qui est loin de la mise au point, et vignette.
+// ===========================================================================
 internal object ToyShaders {
-    private const val H = "#version 300 es\nprecision highp float;\nprecision highp int;\nprecision highp sampler3D;\nprecision highp sampler2DShadow;\n"
+    private const val HEAD = "#version 300 es\nprecision highp float;\nprecision highp int;\n"
 
-    /** [skin] : sommets portés par des os ; [fur] : coques de fourrure ; [depth] : passe d'ombre. */
-    fun toyVs(skin: Boolean, fur: Boolean, depth: Boolean) = H +
-        (if (skin) "#define SKIN\n" else "") + (if (fur) "#define FUR\n" else "") + (if (depth) "#define DEPTH\n" else "") + """
-layout(location=0) in vec3 aPos; layout(location=1) in vec3 aNrm; layout(location=2) in vec4 aCol;
-layout(location=3) in vec4 aMat; layout(location=4) in vec4 aBone; layout(location=5) in vec4 aWgt;
-uniform mat4 uVP; uniform mat4 uModel;
-#ifdef SKIN
-uniform vec4 uBone[72];
-#endif
-#ifdef FUR
-uniform vec4 uShell; // x : hauteur 0..1, y : longueur, z : balancement du poil, w : gravite
-uniform vec3 uSway;
-#endif
-out vec3 vW; out vec3 vN; out vec4 vC; out vec4 vM; out vec3 vL;
-void main(){
-  vec4 p=vec4(aPos,1.); vec3 n=aNrm;
-#ifdef SKIN
-  ivec4 b=ivec4(aBone+.5)*3;
-  vec4 r0=uBone[b.x]*aWgt.x+uBone[b.y]*aWgt.y+uBone[b.z]*aWgt.z+uBone[b.w]*aWgt.w;
-  vec4 r1=uBone[b.x+1]*aWgt.x+uBone[b.y+1]*aWgt.y+uBone[b.z+1]*aWgt.z+uBone[b.w+1]*aWgt.w;
-  vec4 r2=uBone[b.x+2]*aWgt.x+uBone[b.y+2]*aWgt.y+uBone[b.z+2]*aWgt.z+uBone[b.w+2]*aWgt.w;
-  float s=1./max(.001,aWgt.x+aWgt.y+aWgt.z+aWgt.w);
-  p=vec4(dot(r0,p)*s,dot(r1,p)*s,dot(r2,p)*s,1.);
-  n=vec3(dot(cross(r1.xyz,r2.xyz),n),dot(cross(r2.xyz,r0.xyz),n),dot(cross(r0.xyz,r1.xyz),n));
-#endif
-  vec3 c0=uModel[0].xyz,c1=uModel[1].xyz,c2=uModel[2].xyz;
-  n=normalize(cross(c1,c2)*n.x+cross(c2,c0)*n.y+cross(c0,c1)*n.z);
-  vec4 w=uModel*p;
-#ifdef FUR
-  float h=uShell.x; w.xyz+=(n+(uSway-vec3(0.,uShell.w,0.))*h)*(h*uShell.y*aMat.z);
-#endif
-  vW=w.xyz; vN=n; vC=aCol; vM=aMat; vL=aPos;
-  gl_Position=uVP*w;
+    /** Sommet : maillage rigide, ou « tuyau » souple (bras, queue, câble) tendu le long d'une courbe de Bézier. */
+    private const val VERT = """
+layout(location = 0) in vec3 aPos; layout(location = 1) in vec3 aNrm; layout(location = 2) in vec2 aUV; layout(location = 3) in vec4 aCol;
+uniform mat4 uModel; uniform float uHose; uniform vec3 uH0; uniform vec3 uH1; uniform vec3 uH2; uniform vec2 uHR; uniform vec4 uWave;
+void shape(out vec3 wp, out vec3 wn) {
+    if (uHose > 0.5) {
+        float t = aPos.x;
+        vec3 c = mix(mix(uH0, uH1, t), mix(uH1, uH2, t), t);
+        vec3 d = normalize(mix(uH1 - uH0, uH2 - uH1, t) + vec3(1e-4, 0.0, 0.0));
+        vec3 r = abs(d.z) > 0.9 ? vec3(1.0, 0.0, 0.0) : vec3(0.0, 0.0, 1.0);
+        vec3 b = normalize(cross(d, r)); vec3 n = cross(b, d);
+        wn = normalize(b * aPos.y + n * aPos.z);
+        wp = c + wn * mix(uHR.x, uHR.y, t) * aNrm.x;
+    } else {
+        vec3 p = aPos;
+        // rideau, drapeau : ondulation lente qui grandit vers le bas (ou vers le bout)
+        p.z += uWave.x * sin(p.x * uWave.y + uWave.z) * aCol.a * uWave.w;
+        wp = (uModel * vec4(p, 1.0)).xyz;
+        wn = mat3(uModel) * aNrm;
+    }
 }
 """
 
-    const val DEPTH_FS = "#version 300 es\nprecision mediump float;\nvoid main(){}\n"
+    const val LIT_VS = HEAD + VERT + """
+uniform mat4 uVP; uniform mat4 uShadowVP;
+out vec3 vWp; out vec3 vN; out vec2 vUV; out vec4 vCol; out vec3 vSh; out vec3 vObj;
+void main() {
+    vec3 wp, wn; shape(wp, wn);
+    vWp = wp; vN = wn; vUV = uHose > 0.5 ? vec2(aUV.x, aUV.y) : aUV; vCol = uHose > 0.5 ? vec4(1.0) : aCol; vObj = aPos;
+    if (uWave.x != 0.0) vCol.a = 1.0;
+    vec4 s = uShadowVP * vec4(wp + normalize(wn) * 0.02, 1.0);
+    vSh = s.xyz / s.w * 0.5 + 0.5;
+    gl_Position = uVP * vec4(wp, 1.0);
+}
+"""
+    const val DEPTH_VS = HEAD + VERT + """
+uniform mat4 uVP;
+void main() { vec3 wp, wn; shape(wp, wn); gl_Position = uVP * vec4(wp, 1.0); }
+"""
+    const val DEPTH_FS = HEAD + "void main() {}\n"
 
-    /** Lumière commune : soleil doux avec ombre portée, ciel et sol, reflets de studio, liseré, brume, ton photographique. */
-    fun toyFs(fur: Boolean) = H + (if (fur) "#define FUR\n" else "") + """
-in vec3 vW; in vec3 vN; in vec4 vC; in vec4 vM; in vec3 vL;
-uniform vec3 uKey,uKeyCol,uRim,uRimCol,uSky,uGnd,uEyeP; uniform vec4 uFog; uniform float uExpo;
-uniform vec4 uTint; uniform vec2 uGlow; uniform vec4 uEye; uniform vec4 uLid; uniform vec4 uGrain;
-uniform sampler2DShadow uShadow; uniform mat4 uShadowM; uniform vec3 uShadowP; uniform sampler3D uNoise;
-#ifdef FUR
-uniform vec4 uShell; uniform float uFurScale;
-#endif
-out vec4 o;
-float shade(vec3 w,vec3 n){
-  vec3 p=(uShadowM*vec4(w+n*uShadowP.y,1.)).xyz*.5+.5;
-  vec2 e=abs(p.xy-.5)*2.; float edge=smoothstep(.98,.82,max(e.x,e.y)); if(edge<=0.||p.z>=1.) return 1.;
-  float a=0.; float r=uShadowP.x*1.7;
-  for(int i=-1;i<=1;i++) for(int j=-1;j<=1;j++) a+=texture(uShadow,vec3(p.xy+vec2(i,j)*r,p.z-.0012))*(2.-abs(float(i)))*(2.-abs(float(j)));
-  return mix(1.,mix(uShadowP.z,1.,a/16.),edge);
+    /** Lumière commune aux objets et aux particules éclairées. */
+    private const val LIGHT = """
+uniform vec3 uEye; uniform vec3 uKeyDir; uniform vec3 uKeyCol; uniform vec3 uSky; uniform vec3 uGround; uniform vec3 uRim;
+uniform vec4 uSpotPos[4]; uniform vec4 uSpotDir[4]; uniform vec3 uSpotCol[4];
+uniform vec4 uBall[10]; uniform vec3 uFog; uniform vec2 uFogK; uniform float uExpo; uniform float uTime;
+uniform highp sampler2DShadow uShadow; uniform float uShadowPx;
+vec3 aces(vec3 c) { c *= uExpo; return clamp((c * (2.51 * c + 0.03)) / (c * (2.43 * c + 0.59) + 0.14), 0.0, 1.0); }
+float shadowAt(vec3 s) {
+    if (s.x < 0.0 || s.x > 1.0 || s.y < 0.0 || s.y > 1.0 || s.z > 1.0) return 1.0;
+    float k = 0.0;
+    for (int i = -1; i <= 1; i++) for (int j = -1; j <= 1; j++)
+        k += texture(uShadow, vec3(s.xy + vec2(float(i), float(j)) * uShadowPx * 1.7, s.z - 0.0012));
+    return k / 9.0;
 }
-vec3 env(vec3 r,float rough){
-  vec3 c=mix(uGnd,uSky,smoothstep(-.6-rough,.6+rough,r.y));
-  float k=dot(r,uKey); float box=smoothstep(mix(.93,.4,rough),mix(.965,1.,rough),k);
-  float w=smoothstep(mix(.90,.3,rough),mix(.95,1.,rough),dot(r,normalize(vec3(-uKey.x,uKey.y*.6+.25,uKey.z*.8))));
-  return c+uKeyCol*box*mix(1.5,.12,rough)+uSky*w*mix(1.4,.1,rough);
+// ombre de contact : des boules (corps, têtes) qui cachent un peu du ciel
+float contact(vec3 p, vec3 n) {
+    float a = 1.0;
+    for (int i = 0; i < 10; i++) {
+        float r = uBall[i].w; if (r <= 0.0) break;
+        vec3 d = uBall[i].xyz - p; float l2 = dot(d, d);
+        if (l2 < r * r * 1.02) continue;
+        a *= 1.0 - 0.75 * clamp(dot(n, d) / sqrt(l2), 0.0, 1.0) * r * r / l2;
+    }
+    return a;
 }
-void main(){
-  vec3 N=normalize(vN); vec3 V=normalize(uEyeP-vW);
-  vec3 c=vC.rgb*uTint.rgb; float ao=vC.a; float gloss=vM.x; float emis=vM.y; float sss=vM.w;
-  if(uEye.w>0.){
-    // oeil : pupille, iris et paupiere calcules ici, nets a toute distance
-    vec3 l=normalize(vL); float d=acos(clamp(dot(l,normalize(uEye.xyz)),-1.,1.)); float f=fwidth(d);
-    c=mix(c,vec3(.055,.045,.08),smoothstep(uEye.w+f,uEye.w-f,d));
-    vec3 g=normalize(uEye.xyz+vec3(-.17,.22,.1)*(uEye.w*2.)); float s=acos(clamp(dot(l,g),-1.,1.));
-    float g2=smoothstep(uEye.w*.3+f,uEye.w*.3-f,s); c=mix(c,vec3(1.),g2);
-    float s2=acos(clamp(dot(l,normalize(uEye.xyz+vec3(.14,-.16,0.)*(uEye.w*2.))),-1.,1.)); c=mix(c,vec3(.8,.85,1.),smoothstep(uEye.w*.15+f,uEye.w*.15-f,s2));
-    float k=l.y+l.z*.12; float fk=fwidth(k); float lid=max(smoothstep(uLid.w-fk,uLid.w+fk,k),smoothstep(-uLid.w-.12+fk,-uLid.w-.12-fk,k)*step(uLid.w,.35));
-    c=mix(c,uLid.rgb,lid); gloss=mix(1.,.6,lid); emis=g2*.25*(1.-lid);
-  }
-  if(uGrain.x>0.){ vec3 q=vW*uGrain.y; float n=texture(uNoise,q).r+texture(uNoise,q*2.7).r*.5-.75; c*=1.+n*uGrain.x;
-    // paillettes de neige : quelques grains face a l'oeil
-    vec3 q2=vW*uGrain.z; float sp=texture(uNoise,q2*.31+V*.35).g; emis+=smoothstep(.80,.93,sp)*uGrain.w*max(0.,dot(N,uKey)); }
-  c=pow(c,vec3(2.2));
-#ifdef FUR
-  float h=uShell.x; vec3 q=vL*uFurScale; float n=texture(uNoise,q).b;
-  float clump=texture(uNoise,q*.17).r; float need=h*(.95+.35*(1.-clump));
-  if(vM.z<.02&&h>0.) discard; if(h>0.&&n<need) discard;
-  ao*=mix(.52,1.06,h)*mix(.86,1.08,clump); gloss*=1.-min(1.,vM.z*4.); N=normalize(N+(vec3(texture(uNoise,q*.5).rg,n)-.5)*.55*step(.02,vM.z));
-#endif
-  float ndl=dot(N,uKey); float sh=shade(vW,N);
-  float wr=.18+.5*sss; float dif=clamp((ndl+wr)/(1.+wr),0.,1.); dif*=dif*(1.6-.6*dif);
-  float lit=dif*mix(1.,sh,smoothstep(-.25,.25,ndl));
-  vec3 bleed=mix(vec3(1.),pow(c+.02,vec3(-.28)),sss*.6*(1.-dif));
-  vec3 amb=mix(uGnd,uSky,N.y*.5+.5)*mix(.35,1.,ao)*ao;
-  vec3 col=c*(uKeyCol*lit*bleed*mix(.55,1.,ao)+amb);
-  float ndv=clamp(dot(N,V),0.,1.); float rough=mix(.95,.12,gloss); float fr=.04+.96*pow(1.-ndv,5.)*gloss*.6;
-  vec3 R=reflect(-V,N); col+=env(R,rough)*fr*mix(.4,1.,ao)*mix(.4,1.4,gloss)*mix(.45,1.,sh);
-  vec3 Hh=normalize(uKey+V); float sp=pow(max(dot(N,Hh),0.),mix(6.,420.,gloss*gloss)); col+=uKeyCol*sp*mix(.02,.85,gloss*gloss)*sh*step(0.,ndl+.2);
-  float rim=pow(1.-ndv,2.6)*clamp(dot(N,uRim)*.75+.4,0.,1.); col+=uRimCol*rim*mix(.35,1.,ao)*(.35+.65*sss+.3*gloss);
-  float e=emis+uGlow.x; col=mix(col,c*(1.6+uGlow.y),clamp(e,0.,1.));
-  float fog=1.-exp(-max(0.,length(uEyeP-vW)-uFog.w*.0)*uFog.w); col=mix(col,uFog.rgb,clamp(fog,0.,1.));
-  col*=uExpo; col=clamp((col*(2.51*col+.03))/(col*(2.43*col+.59)+.14),0.,1.);
-  o=vec4(pow(col,vec3(1./2.2)),clamp(e*.9*(1.-fog),0.,1.));
+// studio imaginaire reflété par le vinyle : ciel, bande claire à l'horizon, deux boîtes à lumière
+vec3 studio(vec3 r) {
+    vec3 c = mix(uGround, uSky, smoothstep(-0.35, 0.55, r.y));
+    float box = smoothstep(0.55, 0.62, r.y) * (1.0 - smoothstep(0.86, 0.93, r.y)) * smoothstep(0.05, 0.12, abs(r.x));
+    return c + uKeyCol * box * 0.55;
+}
+vec3 light(vec3 base, vec3 n, vec3 wp, float ao, float gloss, float sss, float sh, out float shine) {
+    vec3 v = normalize(uEye - wp);
+    float nv = max(dot(n, v), 0.0);
+    ao *= contact(wp, n);
+    float nl = dot(n, uKeyDir);
+    float wrap = 0.12 + 0.35 * sss;
+    vec3 c = base * uKeyCol * max((nl + wrap) / (1.0 + wrap), 0.0) * mix(sh, 1.0, 0.10 * sss) * (0.55 + 0.45 * ao);
+    c += base * mix(uGround, uSky, n.y * 0.5 + 0.5) * ao;
+    // la lumière ressort un peu, plus chaude, là où elle rase la matière
+    c += base * base * uKeyCol * sss * 0.35 * pow(1.0 - abs(nl), 3.0) * sh;
+    float rough = mix(0.62, 0.10, gloss);
+    float a2 = rough * rough; a2 *= a2;
+    vec3 h = normalize(uKeyDir + v); float nh = max(dot(n, h), 0.0);
+    float dn = nh * nh * (a2 - 1.0) + 1.0;
+    float spec = a2 / (3.14159 * dn * dn) * (0.05 + 0.1 * gloss) * max(nl, 0.0) * sh;
+    vec3 hot = uKeyCol * min(spec, 6.0);
+    for (int i = 0; i < 4; i++) {
+        vec3 d = uSpotPos[i].xyz - wp; float dist = length(d); d /= dist;
+        float cone = smoothstep(uSpotDir[i].w, mix(uSpotDir[i].w, 1.0, 0.55), dot(-d, uSpotDir[i].xyz));
+        if (cone <= 0.0) continue;
+        vec3 lc = uSpotCol[i] * cone;
+        float k = dot(n, d);
+        c += base * lc * max((k + 0.25) / 1.25, 0.0) * (0.5 + 0.5 * ao);
+        vec3 hh = normalize(d + v); float x = max(dot(n, hh), 0.0); float e = x * x * (a2 - 1.0) + 1.0;
+        hot += lc * min(a2 / (3.14159 * e * e), 8.0) * 0.06 * max(k, 0.0);
+    }
+    float fr = pow(1.0 - nv, 5.0);
+    c += studio(reflect(-v, n)) * (0.03 + 0.55 * fr) * gloss * ao;
+    c += uRim * pow(1.0 - nv, 3.0) * (0.35 + 0.65 * clamp(n.y * 0.6 + 0.5, 0.0, 1.0)) * ao;
+    c += hot;
+    shine = clamp((max(hot.r, max(hot.g, hot.b)) - 0.7) * 0.5, 0.0, 1.0);
+    return c;
+}
+vec3 fogged(vec3 c, vec3 wp) { float f = 1.0 - exp(-max(length(wp - uEye) - uFogK.y, 0.0) * uFogK.x); return mix(c, uFog, clamp(f, 0.0, 0.92)); }
+"""
+
+    const val LIT_FS = HEAD + LIGHT + """
+in vec3 vWp; in vec3 vN; in vec2 vUV; in vec4 vCol; in vec3 vSh; in vec3 vObj;
+uniform vec4 uTint; uniform vec4 uMat; uniform float uKind;
+out vec4 frag;
+float h2(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+float n2(vec2 p) { vec2 i = floor(p); vec2 f = fract(p); f = f * f * (3.0 - 2.0 * f);
+    return mix(mix(h2(i), h2(i + vec2(1.0, 0.0)), f.x), mix(h2(i + vec2(0.0, 1.0)), h2(i + vec2(1.0, 1.0)), f.x), f.y); }
+void main() {
+    vec3 base = vCol.rgb * uTint.rgb; base *= base;
+    float gloss = clamp(vUV.x * uMat.x, 0.0, 1.0); float alpha = uTint.a;
+    vec3 n = normalize(vN); if (!gl_FrontFacing && uMat.w > 0.5) n = -n;
+    if (uKind > 0.5 && uKind < 1.5) {
+        // plancher de scène : lames vernies, veines, reflet plus fort en rasant
+        float row = floor(vWp.x * 3.2); float w = abs(fract(vWp.x * 3.2) - 0.5);
+        float z = vWp.z * 0.55 + h2(vec2(row, 3.0)) * 7.0; float cut = abs(fract(z) - 0.5);
+        float grain = n2(vec2(vWp.x * 38.0 + row * 9.0, vWp.z * 2.4)) * 0.6 + n2(vec2(vWp.x * 90.0, vWp.z * 5.0)) * 0.4;
+        base *= 0.80 + 0.22 * h2(vec2(row, floor(z))) + 0.20 * (grain - 0.5);
+        base *= 1.0 - 0.55 * max(smoothstep(0.478, 0.497, w), smoothstep(0.492, 0.499, cut));
+        float nv = max(dot(n, normalize(uEye - vWp)), 0.0);
+        alpha = 0.90 - 0.42 * pow(1.0 - nv, 2.5);
+    } else if (uKind > 1.5 && uKind < 2.5) {
+        // herbe en feutrine : mouchetis doux
+        float g = n2(vWp.xz * 9.0) * 0.6 + n2(vWp.xz * 31.0) * 0.4;
+        base *= 0.82 + 0.36 * g;
+    } else if (uKind > 2.5 && uKind < 3.5) {
+        // velours : les plis accrochent la lumière de côté
+        float nv = abs(dot(n, normalize(uEye - vWp)));
+        base *= 0.75 + 0.9 * pow(1.0 - nv, 2.0);
+    }
+    float sh = shadowAt(vSh);
+    float shine;
+    vec3 c = light(base, n, vWp, vCol.a, gloss, uMat.z, sh, shine);
+    float em = vUV.y + uMat.y;
+    c += vCol.rgb * vCol.rgb * uTint.rgb * uTint.rgb * em * 2.2;
+    c = fogged(c, vWp);
+    frag = vec4(sqrt(aces(c)), 0.0);
+    if (uTint.a < 0.999 || uKind == 1.0) frag.a = alpha;
+    else frag.a = clamp(max(shine, em * 0.55), 0.0, 1.0);
 }
 """
 
-    const val QUAD_VS = "#version 300 es\nout vec2 vUv;\nvoid main(){ vec2 p=vec2(float((gl_VertexID<<1)&2),float(gl_VertexID&2)); vUv=p; gl_Position=vec4(p*2.-1.,1.,1.); }\n"
-
-    /** Ciel : dégradé en trois tons, halo, voiles colorés de l'espace. */
-    const val SKY_FS = H + """
-in vec2 vUv; out vec4 o; uniform vec3 uR,uU,uF; uniform vec3 uTop,uMid,uLow; uniform vec4 uHalo; uniform vec4 uHaloCol; uniform vec4 uVeil; uniform float uHor; uniform sampler3D uNoise;
-void main(){
-  vec2 p=vUv*2.-1.; vec3 d=normalize(uF+uR*p.x+uU*p.y);
-  float h=d.y-uHor; vec3 c=h>0.?mix(uMid,uTop,pow(smoothstep(0.,.75,h),.75)):mix(uMid,uLow,pow(smoothstep(0.,.55,-h),.8));
-  float k=max(0.,dot(d,normalize(uHalo.xyz))); c+=uHaloCol.rgb*(pow(k,uHalo.w)*uHaloCol.a+pow(k,uHalo.w*.2)*uHaloCol.a*.35);
-  if(uVeil.a>0.){ float n=texture(uNoise,d*.55+uVeil.w*0.).r*.6+texture(uNoise,d*1.3).r*.3+texture(uNoise,d*2.9).r*.15; c+=uVeil.rgb*smoothstep(.5,.85,n)*uVeil.a; }
-  o=vec4(c,0.);
+    /** Faisceau de projecteur : cône additif, doux sur les bords, strié de fumée. */
+    const val BEAM_FS = HEAD + """
+in vec3 vWp; in vec3 vN; in vec2 vUV; in vec4 vCol; in vec3 vSh; in vec3 vObj;
+uniform vec4 uTint; uniform vec3 uEye; uniform float uTime;
+out vec4 frag;
+float h2(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+float n2(vec2 p) { vec2 i = floor(p); vec2 f = fract(p); f = f * f * (3.0 - 2.0 * f);
+    return mix(mix(h2(i), h2(i + vec2(1.0, 0.0)), f.x), mix(h2(i + vec2(0.0, 1.0)), h2(i + vec2(1.0, 1.0)), f.x), f.y); }
+void main() {
+    float e = abs(dot(normalize(vN), normalize(uEye - vWp)));
+    float t = vUV.y;
+    float smoke = 0.65 + 0.5 * n2(vec2(vWp.x * 0.9 + uTime * 0.13, vWp.y * 1.1 - uTime * 0.17) + vWp.z * 0.5) * (0.6 + 0.6 * n2(vWp.xy * 2.7 - uTime * 0.2));
+    float k = pow(e, 2.2) * smoothstep(0.0, 0.03, t) * pow(1.0 - t, 1.35) * smoke * uTint.a;
+    frag = vec4(uTint.rgb * k, k * 0.12);
 }
 """
 
-    const val SPRITE_VS = H + """
-layout(location=0) in vec3 aPos; layout(location=1) in vec3 aUv; layout(location=2) in vec4 aCol; uniform mat4 uVP; out vec3 vUv; out vec4 vC;
-void main(){ vUv=aUv; vC=aCol; gl_Position=uVP*vec4(aPos,1.); }
-"""
-    /** Lutins calculés : 0 lueur, 1 étoile à quatre branches, 2 anneau, 3 bouffée, 4 confetti, 5 ombre, 6 flocon. */
-    const val SPRITE_FS = H + """
-in vec3 vUv; in vec4 vC; out vec4 o;
-void main(){
-  vec2 p=vUv.xy; float r=length(p); float k=vUv.z; float a;
-  if(k<.5){ float g=max(0.,1.-r); a=g*g*g*.9+smoothstep(.22,.08,r)*.6; }
-  else if(k<1.5){ vec2 q=abs(p); float s=pow(q.x+.0001,.55)+pow(q.y+.0001,.55); a=smoothstep(.96,.70,s)+pow(max(0.,1.-r),3.)*.55; }
-  else if(k<2.5){ a=smoothstep(.16,.0,abs(r-.8))*.9; }
-  else if(k<3.5){ float g=smoothstep(1.,.35,r); a=g*g; o=vec4(vC.rgb*mix(.82,1.,smoothstep(.7,-.6,p.x-p.y))*a,a*vC.a); return; }
-  else if(k<4.5){ vec2 q=abs(p)-.72; a=smoothstep(.28,.2,length(max(q,0.))+min(max(q.x,q.y),0.)); }
-  else if(k<5.5){ a=exp(-r*r*3.6)*(1.-smoothstep(.8,1.,r)); }
-  else { a=smoothstep(1.,.5,r); }
-  a=clamp(a,0.,1.); o=vec4(vC.rgb*a,vC.a*a);
+    /** Mer de jouet : fond clair près des rives, ondulations, écume, reflet du ciel et du soleil. vCol.a = profondeur. */
+    const val WATER_FS = HEAD + LIGHT + """
+in vec3 vWp; in vec3 vN; in vec2 vUV; in vec4 vCol; in vec3 vSh; in vec3 vObj;
+uniform vec4 uTint; uniform vec4 uIsle[24]; uniform vec3 uDeep; uniform vec3 uShallow;
+out vec4 frag;
+float h2(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+float n2(vec2 p) { vec2 i = floor(p); vec2 f = fract(p); f = f * f * (3.0 - 2.0 * f);
+    return mix(mix(h2(i), h2(i + vec2(1.0, 0.0)), f.x), mix(h2(i + vec2(0.0, 1.0)), h2(i + vec2(1.0, 1.0)), f.x), f.y); }
+void main() {
+    vec2 p = vWp.xz; float t = uTime;
+    float d = 99.0;
+    for (int i = 0; i < 24; i++) { if (uIsle[i].z <= 0.0) break; d = min(d, length((p - uIsle[i].xy) * vec2(1.0, uIsle[i].w)) - uIsle[i].z); }
+    float wob = (n2(p * 1.7 + t * 0.25) - 0.5) * 0.34;
+    d += wob;
+    vec2 q = p + vec2(n2(p * 0.9 + t * 0.12), n2(p * 0.9 - t * 0.10)) * 1.6;
+    float a = n2(q * 1.5 + t * 0.10), b = n2(q * 1.5 + vec2(0.05, 0.0) + t * 0.10), c0 = n2(q * 1.5 + vec2(0.0, 0.05) + t * 0.10);
+    vec3 n = normalize(vec3((a - b) * 2.6, 1.0, (a - c0) * 2.6));
+    vec3 v = normalize(uEye - vWp);
+    vec3 col = mix(uShallow, uDeep, smoothstep(-0.05, 1.25, d));
+    // filets clairs qui serpentent, comme dans une résine coulée
+    float vein = abs(n2(q * vec2(0.55, 0.95) + 7.0) - 0.5); col = mix(col, uShallow, 0.30 * (1.0 - smoothstep(0.0, 0.07, vein)));
+    float vein2 = abs(n2(q * vec2(0.9, 1.5) + 31.0) - 0.5); col = mix(col, uDeep * 0.72, 0.45 * (1.0 - smoothstep(0.0, 0.10, vein2)));
+    col *= col;
+    float sh = shadowAt(vSh);
+    vec3 c = col * (uKeyCol * max(dot(n, uKeyDir), 0.0) * (0.35 + 0.65 * sh) + mix(uGround, uSky, 0.8));
+    float fr = 0.03 + 0.75 * pow(1.0 - max(dot(n, v), 0.0), 4.0);
+    c = mix(c, uSky * 1.35, fr);
+    float sp = pow(max(dot(n, normalize(uKeyDir + v)), 0.0), 260.0) * sh;
+    c += uKeyCol * sp * 1.6;
+    // liserés d'écume qui viennent lécher la rive
+    float lace = smoothstep(0.30, 0.55, n2(p * 6.0 + t * 0.3));
+    float w1 = smoothstep(0.085, 0.03, abs(d - 0.05)) * (0.55 + 0.45 * lace), w2 = smoothstep(0.035, 0.008, abs(d - 0.24 - 0.06 * sin(t * 0.8))) * lace, w3 = smoothstep(0.022, 0.004, abs(d - 0.46 - 0.08 * sin(t * 0.8 + 1.0))) * lace;
+    float foam = max(w1 * 0.95, max(w2 * 0.62, w3 * 0.34));
+    c = mix(c, vec3(1.0) * (uKeyCol * 1.05 * (0.4 + 0.6 * sh) + uSky * 0.7), foam);
+    c = fogged(c, vWp);
+    frag = vec4(sqrt(aces(c)), clamp(sp * 0.7, 0.0, 1.0));
 }
 """
-    /** Copie en réduisant ; [uKeep] = 1 garde l'image, 0 ne garde que ce qui brille (alpha). */
-    const val DOWN_FS = H + """
-in vec2 vUv; out vec4 o; uniform sampler2D uTex; uniform vec2 uPx; uniform float uKeep;
-void main(){ vec4 a=texture(uTex,vUv+uPx*vec2(-1,-1)),b=texture(uTex,vUv+uPx*vec2(1,-1)),c=texture(uTex,vUv+uPx*vec2(-1,1)),d=texture(uTex,vUv+uPx*vec2(1,1));
-  vec4 s=(a+b+c+d)*.25; vec4 g=(vec4(a.rgb*a.a,0.)+vec4(b.rgb*b.a,0.)+vec4(c.rgb*c.a,0.)+vec4(d.rgb*d.a,0.))*.25; o=mix(g,s,uKeep); }
+
+    /** Particules : position, axe, case, couleur, genre — 0 papier éclairé, 1 fumée, 2 lueur, 3 étoile, 4 pétale. */
+    const val FX_VS = HEAD + """
+layout(location = 0) in vec3 aPos; layout(location = 1) in vec3 aNrm; layout(location = 2) in vec2 aUV; layout(location = 3) in vec4 aCol; layout(location = 4) in float aKind;
+uniform mat4 uVP; out vec3 vWp; out vec3 vN; out vec2 vUV; out vec4 vCol; flat out float vKind;
+void main() { vWp = aPos; vN = aNrm; vUV = aUV; vCol = aCol; vKind = aKind; gl_Position = uVP * vec4(aPos, 1.0); }
 """
-    const val BLUR_FS = H + """
-in vec2 vUv; out vec4 o; uniform sampler2D uTex; uniform vec2 uPx;
-void main(){ o=texture(uTex,vUv)*.227027+(texture(uTex,vUv+uPx*1.3846)+texture(uTex,vUv-uPx*1.3846))*.316216+(texture(uTex,vUv+uPx*3.2308)+texture(uTex,vUv-uPx*3.2308))*.070270; }
+    const val FX_FS = HEAD + LIGHT + """
+in vec3 vWp; in vec3 vN; in vec2 vUV; in vec4 vCol; flat in float vKind; out vec4 frag;
+void main() {
+    vec2 q = vUV * 2.0 - 1.0; float r = length(q);
+    if (vKind < 0.5 || vKind > 3.5) {
+        if (vKind > 3.5) { float w = 1.0 - q.y * q.y; if (abs(q.x) > w * (0.72 + 0.2 * q.y)) discard; }
+        float s; vec3 b = vCol.rgb * vCol.rgb; vec3 n = normalize(vN); if (!gl_FrontFacing) n = -n;
+        frag = vec4(sqrt(aces(light(b, n, vWp, 1.0, 0.45, 0.4, 1.0, s))) * vCol.a, vCol.a);
+    } else if (vKind < 1.5) {
+        float a = smoothstep(1.0, 0.0, r); a = a * a * vCol.a; frag = vec4(vCol.rgb * a, a);
+    } else if (vKind < 2.5) {
+        float g = exp(-r * r * 5.0) * smoothstep(1.0, 0.7, r) * vCol.a; frag = vec4(vCol.rgb * g, 0.0);
+    } else {
+        float s = max(0.0, 1.0 - r) * (exp(-abs(q.x * q.y) * 60.0) + exp(-r * 9.0)) * vCol.a; frag = vec4(vCol.rgb * s, 0.0);
+    }
+}
 """
-    const val COPY_FS = H + "in vec2 vUv; out vec4 o; uniform sampler2D uTex; void main(){ o=texture(uTex,vUv); }\n"
-    const val FINAL_FS = H + """
-in vec2 vUv; out vec4 o; uniform sampler2D uTex,uB1,uB2; uniform vec3 uK; uniform vec4 uFlash;
-void main(){ vec3 c=texture(uTex,vUv).rgb; vec3 g=texture(uB1,vUv).rgb*uK.x+texture(uB2,vUv).rgb*uK.y; c=1.-(1.-c)*(1.-clamp(g,0.,1.));
-  vec2 q=vUv-.5; c*=1.-dot(q,q)*uK.z; float l=dot(c,vec3(.3,.59,.11)); c=mix(vec3(l),c,1.08); c=mix(c,uFlash.rgb,uFlash.a);
-  c+=(fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))))-.5)/255.; o=vec4(c,1.); }
+
+    const val POST_VS = HEAD + "layout(location = 0) in vec2 aPos; out vec2 vUV;\nvoid main() { vUV = aPos * 0.5 + 0.5; gl_Position = vec4(aPos, 0.0, 1.0); }\n"
+
+    private const val COC = """
+uniform highp sampler2D uDepth; uniform vec2 uNearFar; uniform vec4 uFocus;
+float dist(vec2 uv) { float z = texture(uDepth, uv).r * 2.0 - 1.0; return 2.0 * uNearFar.x * uNearFar.y / (uNearFar.y + uNearFar.x - z * (uNearFar.y - uNearFar.x)); }
+// flou : x = devant la zone nette, y = derrière
+vec2 coc(vec2 uv) { float d = dist(uv); return vec2(clamp((uFocus.x - d) * uFocus.y, 0.0, 1.0), clamp((d - uFocus.z) * uFocus.w, 0.0, 1.0)); }
+"""
+    /** Réduction au quart : couleur, et le flou de premier plan dans l'alpha (il doit déborder des silhouettes). */
+    const val DOWN_FS = HEAD + COC + """
+in vec2 vUV; uniform sampler2D uTex; uniform vec2 uPx; out vec4 frag;
+void main() {
+    vec3 c = vec3(0.0); float nearC = 0.0;
+    for (int i = 0; i < 4; i++) { vec2 o = vec2(float(i & 1) * 2.0 - 1.0, float(i >> 1) * 2.0 - 1.0) * uPx; c += texture(uTex, vUV + o).rgb; nearC = max(nearC, coc(vUV + o).x); }
+    frag = vec4(c * 0.25, nearC);
+}
+"""
+    const val BRIGHT_FS = HEAD + """
+in vec2 vUV; uniform sampler2D uTex; uniform vec2 uPx; out vec4 frag;
+void main() { vec3 c = vec3(0.0);
+    for (int i = -1; i <= 2; i++) for (int j = -1; j <= 2; j++) { vec4 t = texture(uTex, vUV + (vec2(float(i), float(j)) - 0.5) * uPx * 2.0); c += t.rgb * t.a; }
+    frag = vec4(c / 16.0, 1.0); }
+"""
+    const val BLUR_FS = HEAD + """
+in vec2 vUV; uniform sampler2D uTex; uniform vec2 uPx; out vec4 frag;
+void main() {
+    vec4 c = texture(uTex, vUV) * 0.1964;
+    c += (texture(uTex, vUV + uPx * 1.4118) + texture(uTex, vUV - uPx * 1.4118)) * 0.2969;
+    c += (texture(uTex, vUV + uPx * 3.2941) + texture(uTex, vUV - uPx * 3.2941)) * 0.0945;
+    c += (texture(uTex, vUV + uPx * 5.1765) + texture(uTex, vUV - uPx * 5.1765)) * 0.0104;
+    frag = c;
+}
+"""
+    const val FINAL_FS = HEAD + COC + """
+in vec2 vUV; uniform sampler2D uTex; uniform sampler2D uSoft; uniform sampler2D uGlow; uniform vec4 uGrade; uniform vec3 uFade;
+out vec4 frag;
+void main() {
+    vec3 c = texture(uTex, vUV).rgb; vec4 s = texture(uSoft, vUV);
+    vec2 k = coc(vUV);
+    float f = max(max(k.x, k.y), smoothstep(0.05, 0.55, s.a));
+    c = mix(c, s.rgb, f);
+    c += texture(uGlow, vUV).rgb * uGrade.x;
+    vec2 q = vUV - 0.5; c *= 1.0 - uGrade.y * smoothstep(0.35, 0.85, length(q * vec2(1.0, 0.95)));
+    float l = dot(c, vec3(0.3, 0.59, 0.11)); c = mix(vec3(l), c, uGrade.z);
+    c = mix(c, uFade, uGrade.w);
+    c += (fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453) - 0.5) / 255.0;
+    frag = vec4(c, 1.0);
+}
 """
 }

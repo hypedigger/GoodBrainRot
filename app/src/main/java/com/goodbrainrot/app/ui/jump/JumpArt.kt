@@ -1,10 +1,10 @@
 package com.goodbrainrot.app.ui.jump
 
-import com.goodbrainrot.app.ui.toy.Look
-import com.goodbrainrot.app.ui.toy.Sculpt
-import com.goodbrainrot.app.ui.toy.ToyMesh
-import com.goodbrainrot.app.ui.toy.ToyParts
-import com.goodbrainrot.app.ui.toy.ToyRig
+import com.goodbrainrot.app.ui.clay.Look
+import com.goodbrainrot.app.ui.clay.Sculpt
+import com.goodbrainrot.app.ui.clay.ToyMesh
+import com.goodbrainrot.app.ui.clay.ToyParts
+import com.goodbrainrot.app.ui.clay.ToyRig
 import kotlin.math.PI
 import kotlin.math.abs
 import kotlin.math.cos

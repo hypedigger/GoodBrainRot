@@ -54,6 +54,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import com.goodbrainrot.app.ui.fx.Tilt
+import com.goodbrainrot.app.ui.fx.seasonTop
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
@@ -116,26 +118,50 @@ fun hubChildren(hubRoute: String): List<MenuEntry> = when (hubRoute) {
         MenuEntry(Routes.QUIZ_NUMBER, "🔢", R.string.album_numbers, iconRes = R.drawable.ic_numbers),
         MenuEntry(Routes.QUIZ_COLOR, "🎨", R.string.activity_color, iconRes = R.drawable.ic_palette),
         MenuEntry(Routes.QUIZ_SHAPE, "🔷", R.string.activity_shape, iconRes = R.drawable.ic_shape),
-        MenuEntry(Routes.QUIZ_COUNT, "🧮", R.string.activity_count, iconRes = R.drawable.ic_abacus)
+        MenuEntry(Routes.QUIZ_COUNT, "🧮", R.string.activity_count, iconRes = R.drawable.ic_abacus),
+        MenuEntry(Routes.HUB_LETTERS, "", R.string.hub_letters, iconRes = R.drawable.school_letters),
+        MenuEntry(Routes.HUB_MATHS, "", R.string.hub_maths, iconRes = R.drawable.school_maths)
+    )
+    Routes.HUB_LETTERS -> listOf(
+        MenuEntry(Routes.TRACE, "", R.string.activity_trace, iconRes = R.drawable.school_trace),
+        MenuEntry(Routes.FIRST_SOUND, "", R.string.activity_first_sound, iconRes = R.drawable.school_sound),
+        MenuEntry(Routes.FIRST_WORDS, "", R.string.activity_words, iconRes = R.drawable.school_words)
+    )
+    Routes.HUB_MATHS -> listOf(
+        MenuEntry(Routes.COUNT_FAR, "", R.string.activity_count_far, iconRes = R.drawable.school_count),
+        MenuEntry(Routes.COMPARE, "", R.string.activity_compare, iconRes = R.drawable.school_compare),
+        MenuEntry(Routes.SUMS, "", R.string.activity_sums, iconRes = R.drawable.school_sums),
+        MenuEntry(Routes.CLOCK, "", R.string.activity_clock, iconRes = R.drawable.school_clock),
+        MenuEntry(Routes.SHOP, "", R.string.activity_shop, iconRes = R.drawable.school_shop)
     )
     Routes.HUB_LISTEN -> listOf(
         MenuEntry(Routes.ANIMAL_SOUNDS, "🐮", R.string.activity_animal_sounds, iconRes = R.drawable.ic_cow),
-        MenuEntry(Routes.VEHICLES, "🚒", R.string.activity_vehicles, iconRes = R.drawable.ic_firetruck)
+        MenuEntry(Routes.VEHICLES, "🚒", R.string.activity_vehicles, iconRes = R.drawable.ic_firetruck),
+        MenuEntry(Routes.STORIES, "", R.string.stories_title, iconRes = R.drawable.ic_story_popup),
+        MenuEntry(Routes.BEDTIME, "", R.string.bedtime_title, iconRes = R.drawable.ic_story_evening)
     )
     Routes.HUB_GAMES -> listOf(
         MenuEntry(Routes.SHMUP, "🚀", R.string.activity_shmup, iconRes = R.drawable.ic_shmup),
         MenuEntry(Routes.VROUM, "🚗", R.string.activity_vroum, iconRes = R.drawable.ic_vroum),
         MenuEntry(Routes.BOAT, "🚤", R.string.activity_boat, iconRes = R.drawable.ic_boat),
         MenuEntry(Routes.GARDEN, "✂️", R.string.activity_garden, iconRes = R.drawable.ic_garden),
+        MenuEntry(Routes.ARENA, "", R.string.activity_arena, iconRes = R.drawable.ic_arena),
         MenuEntry(Routes.BUBBLES, "💦", R.string.activity_bubbles, iconRes = R.drawable.ic_bubbles),
+        MenuEntry(Routes.BALL, "", R.string.activity_ball, iconRes = R.drawable.ic_ball),
+        MenuEntry(Routes.JELLY, "", R.string.activity_jelly, iconRes = R.drawable.ic_jelly),
         MenuEntry(Routes.STARS, "⭐", R.string.activity_stars, iconRes = R.drawable.ic_star),
         MenuEntry(Routes.JUMP, "", R.string.activity_jump, iconRes = R.drawable.ic_jump),
+        MenuEntry(Routes.SLING, "🍉", R.string.activity_sling, iconRes = R.drawable.ic_sling),
         MenuEntry(Routes.TROPHIES, "🏆", R.string.trophies_title, iconRes = R.drawable.ic_trophy)
     )
     Routes.HUB_CREATE -> listOf(
-        MenuEntry(Routes.DRAWING, "🖍️", R.string.activity_drawing, iconRes = R.drawable.ic_hub_create)
+        MenuEntry(Routes.DRAWING, "🖍️", R.string.activity_drawing, iconRes = R.drawable.ic_hub_create),
+        MenuEntry(Routes.SCRIBBLE, "", R.string.activity_scribble, iconRes = R.drawable.ic_scribble),
+        MenuEntry(Routes.MATTER, "", R.string.activity_matter, iconRes = R.drawable.ic_matter)
     )
+    // (Gribouillis est aussi dans Créer : les tout-petits le trouvent ici, leurs parents là-bas)
     Routes.HUB_LITTLE -> listOf(
+        MenuEntry(Routes.SCRIBBLE, "", R.string.activity_scribble, iconRes = R.drawable.ic_scribble),
         MenuEntry(Routes.LITTLE_PAIRS, "", R.string.activity_little_pairs, iconRes = R.drawable.ic_little_pairs),
         MenuEntry(Routes.LITTLE_BASKETS, "", R.string.activity_little_baskets, iconRes = R.drawable.ic_little_baskets),
         MenuEntry(Routes.LITTLE_SIZES, "", R.string.activity_little_sizes, iconRes = R.drawable.ic_little_sizes),
@@ -145,6 +171,8 @@ fun hubChildren(hubRoute: String): List<MenuEntry> = when (hubRoute) {
 }
 
 fun hubTitleRes(hubRoute: String): Int = if (hubRoute == Routes.LEARN) R.string.activity_learn
+    else if (hubRoute == Routes.HUB_LETTERS) R.string.hub_letters
+    else if (hubRoute == Routes.HUB_MATHS) R.string.hub_maths
     else TOP_HUBS.firstOrNull { it.route == hubRoute }?.labelRes ?: R.string.app_name
 
 /** Sous-menu d'un hub : titre, flèche retour, grille des activités. */
@@ -322,6 +350,10 @@ fun MenuCard(
             }
             .clickable(interactionSource = interaction, indication = null, role = Role.Button, onClick = onClick)
     ) {
+        // le bouton touché ne bouge jamais ; son dessin pivote à peine et son icône se détache quand on penche le téléphone
+        Box(Modifier.fillMaxSize().graphicsLayer {
+            rotationY = Tilt.x.floatValue * 10f; rotationX = -Tilt.y.floatValue * 8f; cameraDistance = 9f * density
+        }, contentAlignment = Alignment.Center) {
         // découpe de papier (forme propre à chaque bouton) + tache de couleur collée dessus, qui « frémit » comme
         // un dessin d'enfant animé image par image : 4 découpes voisines qui se succèdent par saccades
         val papers = remember(index) { Array(BOIL_FRAMES) { f -> PaperBlobShape(seed = index * 7 + 3, inset = 0f, frame = f) } }
@@ -336,6 +368,7 @@ fun MenuCard(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(bottom = labelSize.value.dp * 0.9f)
+                .seasonTop(com.goodbrainrot.app.ui.fx.Seasons.look.value, index)   // bonnet de neige, feuilles ou fleurs
                 .shadow(5.dp, paper, clip = false, ambientColor = Color(0x553C2814), spotColor = Color(0x553C2814))
                 .background(PaperWhite, paper)
         ) {
@@ -348,7 +381,10 @@ fun MenuCard(
                 androidx.compose.foundation.Image(
                     painter = androidx.compose.ui.res.painterResource(entry.iconRes),
                     contentDescription = null,
-                    modifier = Modifier.align(Alignment.Center).size(iconSize).graphicsLayer { translationY = bob * 2.5f * density }
+                    modifier = Modifier.align(Alignment.Center).size(iconSize).graphicsLayer {
+                        translationX = -Tilt.x.floatValue * 9f * density
+                        translationY = (bob * 2.5f - Tilt.y.floatValue * 7f) * density
+                    }
                 )
             } else {
                 Text(text = entry.emoji, fontSize = if (entry.emoji.length > 3) 34.sp else 52.sp, modifier = Modifier.align(Alignment.Center))
@@ -378,6 +414,7 @@ fun MenuCard(
                 .background(LabelInk, RoundedCornerShape(12.dp))
                 .padding(horizontal = 12.dp, vertical = 2.dp)
         )
+        }
     }
 }
 

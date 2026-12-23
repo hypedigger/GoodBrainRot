@@ -48,6 +48,7 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.zIndex
 import androidx.compose.ui.unit.sp
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Text
@@ -55,6 +56,9 @@ import com.goodbrainrot.app.Haptics
 import com.goodbrainrot.app.audio.DrumKind
 import com.goodbrainrot.app.audio.SampleEngine
 import com.goodbrainrot.app.audio.SoundEngine
+import com.goodbrainrot.app.ui.mascot.DancingMascot
+import com.goodbrainrot.app.ui.mascot.danceSize
+import com.goodbrainrot.app.ui.mascot.rememberMascotDance
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
@@ -142,6 +146,9 @@ fun MpcScreen(kit: String, onBack: () -> Unit) {
     val loading = !kitReady.value
 
     StopInstrumentSoundsOnLeave()
+    val dance = rememberMascotDance()
+    val room = LocalConfiguration.current
+    val danceDp = danceSize(room.screenWidthDp.dp, room.screenHeightDp.dp)
 
     DarkEdges()
     // couché, le bouton retour passe à gauche des pads : ils prennent toute la hauteur
@@ -152,7 +159,7 @@ fun MpcScreen(kit: String, onBack: () -> Unit) {
             if (loading) {
                 // court état de chargement du kit (pads estompés et inactifs en attendant)
                 CircularProgressIndicator(
-                    modifier = Modifier.align(Alignment.Center).size(28.dp),
+                    modifier = Modifier.align(if (lying) Alignment.Center else Alignment.CenterEnd).padding(end = if (lying) 0.dp else 16.dp).size(28.dp),
                     color = Color.White
                 )
             }
@@ -178,6 +185,7 @@ fun MpcScreen(kit: String, onBack: () -> Unit) {
                 if (!SampleEngine.play(folder, pads[idx].sample)) SoundEngine.playDrum(pads[idx].kind)
                 hits[idx] = hits[idx] + 1
                 val k = pads[idx].kind
+                dance.note(padPitch(k, pads[idx].level), if (k == DrumKind.KICK || k == DrumKind.BASS || k == DrumKind.CRASH) 1f else 0.7f)
                 val big = k == DrumKind.KICK || k == DrumKind.BASS || k == DrumKind.SNARE ||
                     k == DrumKind.CLAP || k == DrumKind.CRASH
                 fx.hit(idx, padColorFor(idx, pads.size), if (big) 1f else 0.65f, bass = k == DrumKind.KICK || k == DrumKind.BASS)
@@ -265,9 +273,26 @@ fun MpcScreen(kit: String, onBack: () -> Unit) {
     }
     Box(Modifier.fillMaxSize()) {
         Box(Modifier.bleed().fillMaxSize().background(Brush.verticalGradient(listOf(Color(0xFF17152B), Color(0xFF0C0B17)))))
-        if (lying) Row(Modifier.fillMaxSize()) { head(Modifier); Box(Modifier.weight(1f)) { board() } }
-        else Column(Modifier.fillMaxSize()) { head(Modifier.fillMaxWidth()); Box(Modifier.weight(1f)) { board() } }
+        if (lying) Row(Modifier.fillMaxSize()) {
+            Column(Modifier.fillMaxHeight().zIndex(1f), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.SpaceBetween) {
+                head(Modifier)
+                DancingMascot(dance, danceDp + 16.dp, Modifier.padding(start = 12.dp, end = 12.dp, bottom = 12.dp))
+            }
+            Box(Modifier.weight(1f)) { board() }
+        } else Column(Modifier.fillMaxSize()) {
+            Box(Modifier.fillMaxWidth().zIndex(1f)) { head(Modifier.fillMaxWidth()); DancingMascot(dance, danceDp, Modifier.align(Alignment.BottomCenter)) }
+            Box(Modifier.weight(1f)) { board() }
+        }
     }
+}
+
+/** Hauteur du son d'un pad, 0 (grosse caisse) .. 1 (cymbales, petits bruits) : ce que danse la mascotte. */
+private fun padPitch(k: DrumKind, level: Int): Float = when (k) {
+    DrumKind.KICK -> 0f
+    DrumKind.BASS -> 0.08f + 0.06f * level
+    DrumKind.SNARE, DrumKind.CLAP, DrumKind.RIM, DrumKind.VINYL -> 0.5f
+    DrumKind.STAB -> 0.4f + 0.1f * level
+    else -> 0.85f
 }
 
 private val PadGap = 10.dp

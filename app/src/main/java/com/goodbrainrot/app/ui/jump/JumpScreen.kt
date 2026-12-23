@@ -67,14 +67,14 @@ import com.goodbrainrot.app.ui.QuizText
 import com.goodbrainrot.app.ui.menuGlass
 import com.goodbrainrot.app.ui.quizPaper
 import com.goodbrainrot.app.ui.quizStar
-import com.goodbrainrot.app.ui.toy.GlassChip
-import com.goodbrainrot.app.ui.toy.PlayButton
-import com.goodbrainrot.app.ui.toy.ToyCache
-import com.goodbrainrot.app.ui.toy.ToyEnd
-import com.goodbrainrot.app.ui.toy.ToyRenderer
-import com.goodbrainrot.app.ui.toy.ToyStage
-import com.goodbrainrot.app.ui.toy.ToyTitle
-import com.goodbrainrot.app.ui.toy.ToyVoice
+import com.goodbrainrot.app.ui.clay.GlassChip
+import com.goodbrainrot.app.ui.clay.PlayButton
+import com.goodbrainrot.app.ui.clay.ToyCache
+import com.goodbrainrot.app.ui.clay.ToyEnd
+import com.goodbrainrot.app.ui.clay.ToyRenderer
+import com.goodbrainrot.app.ui.clay.ToyStage
+import com.goodbrainrot.app.ui.clay.ToyTitle
+import com.goodbrainrot.app.ui.clay.ToyVoice
 import kotlinx.coroutines.delay
 
 private val Dusk = listOf(Color(0xFF1C1E52), Color(0xFF5A4590), Color(0xFFD98AAE))
@@ -167,7 +167,7 @@ fun JumpScreen(onBack: () -> Unit, onOpenReward: (String) -> Unit) {
         }
     }
     result?.let { r ->
-        ToyEnd(stringResource(if (r.record) R.string.champion else R.string.end_well_done), r.earned, onBack = onBack, onReplay = { begin(true) }, onOpenReward = onOpenReward) { m, u -> ResultCard(r, m, u) }
+        ToyEnd(stringResource(if (r.record) R.string.champion else R.string.end_well_done), r.earned, r.record, onBack = onBack, onReplay = { begin(true) }, onOpenReward = onOpenReward) { m, u -> ResultCard(r, m, u) }
     }
 }
 
