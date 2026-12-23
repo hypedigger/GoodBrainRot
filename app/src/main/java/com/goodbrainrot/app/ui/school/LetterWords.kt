@@ -27,7 +27,7 @@ internal object LetterWords {
             "I:iguana J:jaguar K:kangaroo,koala L:lion,rabbit,wolf M:sheep,motorcycle,fly N:water_lily,narwhal O:orca,okapi P:hen,butterfly,panda Q:shark " +
             "R:fox,shark,rat S:monkey,snake,mouse T:tiger,turtle,train U:bus V:cow,bike,car W:wombat,elk X:lynx Y:yak Z:zebra",
         "it" to "A:bee,duck,plane B:whale,boat C:dog,horse,crocodile D:dolphin,camel E:elephant,helicopter F:butterfly,seal,ant G:cat,rooster,owl H:snail " +
-            "I:iguana,hippopotamus L:lion,wolf,slug M:cow,pig,motorcycle N:ship,narwhal O:bear,goose P:panda,penguin,sheep Q:eagle R:frog,spider,hedgehog " +
+            "I:iguana,hippopotamus L:lion,wolf,slug M:cow,pig,motorcycle N:ship,narwhal O:bear,goose P:panda,penguin,sheep Q:shark,eagle R:frog,spider,hedgehog " +
             "S:snake,shark,submarine T:tiger,mouse,train U:bird,nightingale V:fox,wasp Z:zebra,mosquito",
         "es" to "A:plane,bee,spider B:whale,donkey,boat C:horse,rabbit,car D:dolphin,camel E:elephant,hedgehog,starfish F:seal,flamingo G:cat,rooster,gorilla H:hippopotamus,ant " +
             "I:iguana J:giraffe,jaguar K:koala,kiwi_bird L:lion,wolf,parrot M:monkey,butterfly,motorcycle N:otter,narwhal Ñ:spider O:bear,sheep,caterpillar P:dog,duck,panda Q:mosquito " +
