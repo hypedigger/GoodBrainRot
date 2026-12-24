@@ -277,7 +277,7 @@ void main() {
     // ------------------------------------------------------------------ petites images
     val SPRITE_VS = HEAD + FRAME_UBO + """
 layout(location = 0) in vec2 aP; layout(location = 4) in vec4 aI; layout(location = 5) in vec4 aC; layout(location = 6) in vec4 aK; uniform vec3 uRight; uniform vec3 uTop; out vec2 vU; out vec4 vC; flat out vec4 vK; out float vD;
-void main() { float c = cos(aK.x), s = sin(aK.x); vec2 q = vec2(aP.x, aP.y * abs(aK.w)); q = vec2(c * q.x - s * q.y, s * q.x + c * q.y) * aI.w; vec3 w = aI.xyz + uRight * q.x + uTop * q.y; vU = aP; vC = aC; vK = aK; vD = distance(w, EYE); gl_Position = uVP * vec4(w, 1.0); }
+void main() { float c = cos(aK.x), s = sin(aK.x); vec2 q = vec2(aP.x, aP.y * abs(aK.w)); q = vec2(c * q.x - s * q.y, s * q.x + c * q.y) * aI.w; bool sg = abs(aK.y - 7.0) < 0.5; vec3 w = aI.xyz + (sg ? vec3(1.0, 0.0, 0.0) : uRight) * q.x + (sg ? vec3(0.0, 1.0, 0.0) : uTop) * q.y; vU = aP; vC = aC; vK = aK; vD = distance(w, EYE); gl_Position = uVP * vec4(w, 1.0); }
 """
     val SPRITE_FS = HEAD + FRAME_UBO + """
 uniform sampler2DArray uMat; uniform sampler2D uRune; in vec2 vU; in vec4 vC; flat in vec4 vK; in float vD; out vec4 o;
