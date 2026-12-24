@@ -12,7 +12,7 @@
     <string name="title_installing">Устанавливаем…</string>
     <string name="title_none">Пока нет опубликованных версий</string>
     <string name="body_none">Первая скоро появится. Загляните чуть позже!</string>
-    <string name="body_newer">Версия из этого источника старше вашей. Ничего делать не нужно.</string>
+    <string name="body_newer">Версия из этого источника более старая, чем ваша. Ничего делать не нужно.</string>
     <string name="body_rebuilt">Тот же номер версии, но более свежая сборка.</string>
     <string name="title_other_source">Эта версия из другого источника</string>
     <string name="body_other_source">У установленной GoodBrainRot и предложенной версии разные подписи, поэтому Android не может заменить одну другой.\n\nЧтобы сменить источник, пришлось бы сначала удалить GoodBrainRot: профили, звёзды и рекорды пропали бы. Ничего не изменено. Чтобы сохранить рекорды, выберите другой источник в настройках.</string>
@@ -25,7 +25,6 @@
     <string name="whats_new">Что нового</string>
     <string name="btn_install">Установить</string>
     <string name="btn_update">Обновить</string>
-    <string name="btn_current">Обновлено</string>
     <string name="btn_pause">Пауза</string>
     <string name="btn_retry">Повторить</string>
     <string name="btn_check">Проверить ещё раз</string>

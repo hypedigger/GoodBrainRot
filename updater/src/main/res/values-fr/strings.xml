@@ -25,7 +25,6 @@
     <string name="whats_new">Nouveautés</string>
     <string name="btn_install">Installer</string>
     <string name="btn_update">Mettre à jour</string>
-    <string name="btn_current">À jour</string>
     <string name="btn_pause">Pause</string>
     <string name="btn_retry">Réessayer</string>
     <string name="btn_check">Vérifier à nouveau</string>

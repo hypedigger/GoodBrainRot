@@ -38,7 +38,7 @@ internal fun rememberPartyDay(): Boolean {
         val o = LifecycleEventObserver { _, e -> if (e == Lifecycle.Event.ON_RESUME) day = LocalDate.now() }
         lifecycle.addObserver(o); onDispose { lifecycle.removeObserver(o) }
     }
-    return remember(p, v, id, day) { Birthday.today() }
+    return remember(p, v, id, day) { Birthday.today() } || Birthday.rehearsing.value
 }
 
 /**

@@ -63,6 +63,7 @@ import com.goodbrainrot.app.Haptics
 import com.goodbrainrot.app.R
 import com.goodbrainrot.app.ui.ParentSheet
 import com.goodbrainrot.app.Settings
+import com.goodbrainrot.app.findActivity
 import com.goodbrainrot.app.audio.BrainRotSfx
 import com.goodbrainrot.app.audio.Instruments
 import com.goodbrainrot.app.audio.MenuSfx
@@ -152,6 +153,8 @@ fun PartyScreen(onBack: () -> Unit) {
         } }
         onDispose { scene.onEvent = {}; main.removeCallbacksAndMessages(null) }
     }
+    // la répétition finit quand on quitte le gâteau
+    DisposableEffect(Unit) { onDispose { if (context.findActivity()?.isChangingConfigurations != true) Birthday.rehearsing.value = false } }
     LaunchedEffect(Unit) { withContext(Dispatchers.IO) { Instruments.piano.preload(context) } }
     LaunchedEffect(asking) { if (!asking) { m.enter(); scene.open = true } else scene.open = false }
     LaunchedEffect(asking) { if (!asking && !ready) { delay(1200); m.sayWhenQuiet(context, if (real) MascotLines.PARTY_DAY else MascotLines.PARTY_TRY, 6000L) } }

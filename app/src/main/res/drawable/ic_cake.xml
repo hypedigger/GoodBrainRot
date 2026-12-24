@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Le gâteau d'anniversaire : tuile « Mon gâteau ». Dessiné pour l'appli. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="96dp" android:height="96dp" android:viewportWidth="96" android:viewportHeight="96">
+    <!-- plat -->
+    <path android:fillColor="#CFE9FF" android:strokeColor="#2B2156" android:strokeWidth="3" android:strokeLineJoin="round" android:pathData="M8,82 C8,78 88,78 88,82 C88,89 74,91 48,91 C22,91 8,89 8,82 Z"/>
+    <!-- étage du bas -->
+    <path android:fillColor="#F7B37C" android:strokeColor="#2B2156" android:strokeWidth="3" android:strokeLineJoin="round" android:pathData="M14,60 C14,55 82,55 82,60 L82,80 C82,85 14,85 14,80 Z"/>
+    <path android:fillColor="#FF9CC0" android:strokeColor="#2B2156" android:strokeWidth="3" android:strokeLineJoin="round" android:pathData="M14,59 C14,51 82,51 82,59 L82,65 C82,70 75,70 75,66 C75,62 68,62 68,67 L68,70 C68,75 60,75 60,70 L60,68 C60,64 54,64 54,67 C54,71 46,71 46,67 C46,64 40,64 40,68 L40,72 C40,77 32,77 32,72 L32,67 C32,63 26,63 26,66 C26,70 14,70 14,65 Z"/>
+    <!-- étage du haut -->
+    <path android:fillColor="#FFE3A8" android:strokeColor="#2B2156" android:strokeWidth="3" android:strokeLineJoin="round" android:pathData="M27,42 C27,38 69,38 69,42 L69,55 C69,59 27,59 27,55 Z"/>
+    <path android:fillColor="#FFFDF6" android:strokeColor="#2B2156" android:strokeWidth="3" android:strokeLineJoin="round" android:pathData="M27,41 C27,34 69,34 69,41 L69,45 C69,49 62,49 62,46 C62,43 56,43 56,47 L56,48 C56,52 49,52 49,48 L49,46 C49,43 43,43 43,46 C43,50 36,50 36,46 C36,43 34,43 34,45 C34,48 27,48 27,45 Z"/>
+    <!-- bougies -->
+    <path android:fillColor="#7CC8FF" android:strokeColor="#2B2156" android:strokeWidth="2.6" android:strokeLineJoin="round" android:pathData="M33.5,22 h6 v15 h-6 Z M56.5,22 h6 v15 h-6 Z"/>
+    <path android:fillColor="#FFD23F" android:strokeColor="#2B2156" android:strokeWidth="2.6" android:strokeLineJoin="round" android:pathData="M45,19 h6 v17 h-6 Z"/>
+    <!-- flammes -->
+    <path android:fillColor="#FF9A2E" android:strokeColor="#2B2156" android:strokeWidth="2.6" android:strokeLineJoin="round" android:pathData="M36.5,8 C41,13 41.5,19 36.5,19 C31.5,19 32,13 36.5,8 Z M48,5 C52.5,10 53,16 48,16 C43,16 43.5,10 48,5 Z M59.5,8 C64,13 64.5,19 59.5,19 C54.5,19 55,13 59.5,8 Z"/>
+    <!-- petites perles de sucre -->
+    <path android:fillColor="#FFFFFF" android:pathData="M20,60 a2,2 0 1,0 4,0 a2,2 0 1,0 -4,0 M46,59 a2,2 0 1,0 4,0 a2,2 0 1,0 -4,0 M72,60 a2,2 0 1,0 4,0 a2,2 0 1,0 -4,0"/>
+    <!-- sourire -->
+    <path android:fillColor="#2B2156" android:pathData="M46,76 a2,2 0 1,0 4,0 a2,2 0 1,0 -4,0 M62,76 a2,2 0 1,0 4,0 a2,2 0 1,0 -4,0"/>
+    <path android:strokeColor="#2B2156" android:strokeWidth="2.4" android:strokeLineCap="round" android:pathData="M53,77 C54,80 58,80 59,77"/>
+</vector>

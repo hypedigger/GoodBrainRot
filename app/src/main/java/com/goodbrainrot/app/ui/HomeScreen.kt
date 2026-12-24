@@ -52,6 +52,8 @@ import com.goodbrainrot.app.ui.theme.CreepsterFamily
 import com.goodbrainrot.app.ui.theme.DeepRainbow
 import kotlinx.coroutines.TimeoutCancellationException
 import com.goodbrainrot.app.ui.mascot.HomeMascot
+import com.goodbrainrot.app.ui.party.Birthday
+import com.goodbrainrot.app.ui.party.PartyReveal
 import com.goodbrainrot.app.ui.mascot.WardrobeButton
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withTimeout
@@ -63,20 +65,25 @@ fun HomeScreen(onOpenActivity: (String) -> Unit, onOpenOptions: () -> Unit) {
     var showProfile by remember { mutableStateOf(false) }
     val profileVersion by Profiles.version
     val party = com.goodbrainrot.app.ui.party.rememberPartyDay()      // son anniversaire : le gâteau passe devant tout
-    val hubs = remember(profileVersion, party) { (if (party) listOf(MenuEntry(Routes.PARTY, "", R.string.party_open, iconRes = R.drawable.ic_party)) else emptyList()) + homeHubs(Profiles.current().age) }
+    val hubs = remember(profileVersion, party) { (if (party) listOf(MenuEntry(Routes.PARTY, "", R.string.party_open, iconRes = R.drawable.ic_cake)) else emptyList()) + homeHubs(Profiles.current().age) }
+
+    // la première fois ce jour-là, la tuile du gâteau arrive sous les yeux de l'enfant
+    var reveal by remember(party, Profiles.currentId.value) { mutableStateOf(party && Birthday.unseen()) }
+    var docked by remember(reveal) { mutableStateOf(!reveal) }
+    var place by remember { mutableStateOf<androidx.compose.ui.geometry.Rect?>(null) }
 
     if (showProfile) ProfileDialog(onDismiss = { showProfile = false })
 
     // Rappel de soutien (Ko-fi) : peu après l'affichage de l'accueil, jamais en baby mode (c'est l'enfant qui a l'écran).
     val supportDue by Settings.supportPromptDue
     var showSupport by remember { mutableStateOf(false) }
-    LaunchedEffect(supportDue, babyMode, showProfile) {
-        if (supportDue && !babyMode && !showProfile) { delay(900); showSupport = true }
+    LaunchedEffect(supportDue, babyMode, showProfile, reveal) {
+        if (supportDue && !babyMode && !showProfile && !reveal) { delay(900); showSupport = true }
     }
     // l'accueil est posé : les fichiers de l'album se lisent en tâche de fond, il s'ouvrira déjà rempli
     val context = LocalContext.current
     LaunchedEffect(Unit) { delay(3000); AlbumFiles.load(context) }
-    val quiet = showProfile || showSupport          // une fenêtre par-dessus : la mascotte se tait
+    val quiet = showProfile || showSupport || reveal          // une fenêtre par-dessus : la mascotte se tait
     if (showSupport) SupportDialog(onClose = { optOut -> showSupport = false; Settings.dismissSupportPrompt(optOut) })
 
     // Morceaux communs aux deux dispositions (portrait / téléphone en paysage)
@@ -191,6 +198,7 @@ fun HomeScreen(onOpenActivity: (String) -> Unit, onOpenOptions: () -> Unit) {
                         entries = hubs, centerLastRow = true,
                         modifier = Modifier.weight(1f).fillMaxHeight(),
                         centerVertically = true,
+                        arriving = if (docked) null else Routes.PARTY, onPlace = { place = it },
                         onOpen = onOpenActivity
                     )
                 }
@@ -227,6 +235,7 @@ fun HomeScreen(onOpenActivity: (String) -> Unit, onOpenOptions: () -> Unit) {
                     .weight(1f)
                     .padding(start = if (wide) 205.dp else 0.dp),     // tablette couchée : la mascotte garde sa marge, elle ne couvre aucune tuile
                 centerVertically = large,
+                arriving = if (docked) null else Routes.PARTY, onPlace = { place = it },
                 onOpen = onOpenActivity
             )
 
@@ -246,6 +255,7 @@ fun HomeScreen(onOpenActivity: (String) -> Unit, onOpenOptions: () -> Unit) {
             WardrobeButton(Modifier.padding(bottom = 88.dp)) { onOpenActivity(Routes.WARDROBE) }
             HomeMascot(size = 190.dp, quiet = quiet)
         }
+        if (reveal) PartyReveal(hubs.first(), { place }, onDock = { docked = true }, onDone = { Birthday.seen(); reveal = false })
     } }
 }
 

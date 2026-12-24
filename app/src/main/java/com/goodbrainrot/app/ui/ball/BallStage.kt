@@ -87,6 +87,10 @@ internal class BallStage {
     /** Feu d'artifice : temps depuis l'éclatement, les objets collés s'envolent (< 0 : pas encore). */
     var burst = -1f
     var focusK = 1f
+    /** Secondes depuis le dernier palier de taille : la boule gonfle, la caméra recule, le sol saute en vague. */
+    var grown = 9f; private set
+    @Volatile private var growing = false
+    fun grow() { growing = true }
     /** Pendant les fins, ce qui est très gros rapetisse un peu : on voit la planète, ou le bonhomme, dessous. */
     var tidy = 0f
 
@@ -112,23 +116,33 @@ internal class BallStage {
     fun adopt(): Boolean {
         val s = pending ?: return false; pending = null; scene = s; mode = if (s.show) Mode.SHOW else Mode.INTRO; t = 0f; fx.clear(); props.clear(); extras = 0; hurry = false; fx0 = -1f
         planet = 0f; snow = 0f; space = 0f; white = 0f; showTown = true; showBall = true; burst = -1f; tidy = 0f; landed = 0; goal = -1
-        camR = s.sim.rv; camYaw = s.sim.yaw; focusK = 1f
+        camR = s.sim.rv; camYaw = s.sim.yaw; focusK = 1f; grown = 9f; growing = false
         return true
     }
 
     fun step(dt0: Float) {
         val s = scene ?: return; val sim = s.sim
         val dt = if (paused) 0f else dt0
-        clock += dt; t += dt
+        clock += dt; t += dt; grown += dt
+        if (growing) { growing = false; grown = 0f; white = 0.30f; fx.grow(sim.x, sim.y, sim.z, sim.rv) }
+        if (mode == Mode.PLAY) white = max(0f, white - dt * 0.9f)
         when (mode) {
             Mode.SHOW -> { pilot(sim, dt); run(sim, dt); if ((sim.done || sim.r > 7f || t > 70f) && pending == null && last != -7f) { last = -7f; open(s.town.index, true) } else if (last == -7f && t < 1f) last = 0f }
             Mode.INTRO -> { sim.inX = 0f; sim.inY = 0f; if (hurry) t += dt * 3f; if (t >= INTRO_T) { mode = Mode.PLAY; t = 0f } }
             Mode.PLAY -> { steer(sim); run(sim, dt); if (sim.done) begin(sim) }
             Mode.FINALE -> finale(s, dt)
         }
-        if (mode != Mode.FINALE) { at[0] = sim.x; at[1] = sim.y; at[2] = sim.z; rad = sim.rv; for (i in 0..3) q[i] = sim.q[i]; squash = (sim.squash * 0.12f).coerceIn(-0.16f, 0.16f); camera(sim, dt) }
+        if (mode != Mode.FINALE) { at[0] = sim.x; at[1] = sim.y; at[2] = sim.z; rad = sim.rv; for (i in 0..3) q[i] = sim.q[i]; squash = (sim.squash * 0.12f).coerceIn(-0.16f, 0.16f); if (grown < 2f) swell(); camera(sim, dt) }
         fx.step(dt)
     }
+
+    /** Palier de taille : la boule gonfle d'un coup, puis tremble comme une gelée. */
+    private fun swell() {
+        val k = 0.20f * bell(0f, 0.55f); at[1] += rad * k; rad *= 1f + k
+        if (grown > 0.4f) { val u = grown - 0.4f; squash += -0.15f * exp(-u * 4f) * cos(u * 19f) }
+    }
+    /** 0, puis 1, puis 0, entre [a] et [b] secondes après le palier. */
+    private fun bell(a: Float, b: Float): Float { val k = (grown - a) / (b - a); return if (k <= 0f || k >= 1f) 0f else sin(k * PI_F).let { it * it } }
 
     private fun run(sim: BallSim, dt: Float) {
         var left = dt; while (left > 1e-4f) { val d = min(left, 1f / 50f); sim.step(d); left -= d }
@@ -167,7 +181,7 @@ internal class BallStage {
         fov = if (tall) 60f else 42f
         camR += (sim.rv - camR) * (1f - exp(-dt * 1.7f)); camYaw += (sim.yaw - camYaw) * (1f - exp(-dt * 7f))
         val pitch: Float; val dist: Float; val yaw: Float
-        if (mode == Mode.SHOW) { showYaw += dt * 0.10f; yaw = showYaw; pitch = 0.40f; dist = camR * reach(if (tall) 3.1f else 4.0f) } else { yaw = camYaw; pitch = if (tall) 0.50f else 0.34f; dist = camR * reach(if (tall) 2.75f else 2.95f) }
+        if (mode == Mode.SHOW) { showYaw += dt * 0.10f; yaw = showYaw; pitch = 0.40f; dist = camR * reach(if (tall) 3.1f else 4.0f) } else { yaw = camYaw; pitch = if (tall) 0.50f else 0.34f; dist = camR * reach(if (tall) 2.75f else 2.95f) * (1f - 0.12f * bell(0f, 0.5f) + 0.20f * bell(0.3f, 1.9f)) }
         val fx = sin(yaw); val fz = -cos(yaw)
         // en hauteur, on voit loin devant ; la boule reste dans le bas de l'image
         val ahead = camR * (if (mode == Mode.SHOW) 0f else if (tall) 2.0f else 0.9f); val up = camR * (if (mode == Mode.SHOW) (if (tall) -1.5f else -0.75f) else 0.9f)

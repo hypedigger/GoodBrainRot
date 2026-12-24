@@ -22,6 +22,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.boundsInRoot
+import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.runtime.produceState
 import kotlinx.coroutines.delay
@@ -236,6 +238,9 @@ private val MENU_TILE_GAP = 12.dp
 private const val MENU_TILE_ASPECT = 1.05f
 /** En dessous de cette largeur, une tuile est illisible : on préfère revenir à une grille défilante. */
 private val MENU_TILE_FLOOR = 64.dp
+/** Taille du contenu d'une tuile haute de [height] (1 : la tuile normale). */
+internal fun menuTileScale(height: Dp): Float = (height / (MENU_TILE_MIN / MENU_TILE_ASPECT)).coerceIn(0.5f, 1.8f)
+internal fun menuTileLabel(scale: Float): TextUnit = (17f * scale).coerceAtLeast(11f).sp
 
 /**
  * Grille de tuiles qui TIENT dans l'espace disponible, sans défilement. Quand tout rentre, la disposition
@@ -249,6 +254,9 @@ fun MenuGrid(
     modifier: Modifier = Modifier,
     centerVertically: Boolean = true,
     centerLastRow: Boolean = false,
+    /** Tuile dont l'arrivée est encore en train de se jouer : sa place l'attend, vide, et se fait connaître par [onPlace]. */
+    arriving: String? = null,
+    onPlace: (androidx.compose.ui.geometry.Rect) -> Unit = {},
     onOpen: (String) -> Unit
 ) {
     BoxWithConstraints(
@@ -299,7 +307,7 @@ fun MenuGrid(
         } else {
             val tileH = tileW / MENU_TILE_ASPECT
             // Contenu (icône + libellé) à l'échelle de la tuile quand elle est plus petite que la normale.
-            val scale = (tileH / (MENU_TILE_MIN / MENU_TILE_ASPECT)).coerceIn(0.5f, 1.8f)
+            val scale = menuTileScale(tileH)
             Column(
                 verticalArrangement = Arrangement.spacedBy(gap),
                 horizontalAlignment = if (centerLastRow) Alignment.CenterHorizontally else Alignment.Start
@@ -311,9 +319,9 @@ fun MenuGrid(
                             MenuCard(
                                 entry = entry,
                                 color = PastelRainbow[index % PastelRainbow.size],
-                                modifier = Modifier.size(tileW, tileH),
+                                modifier = (if (entry.route == arriving) Modifier.onGloballyPositioned { onPlace(it.boundsInRoot()) }.graphicsLayer { alpha = 0f } else Modifier).size(tileW, tileH),
                                 iconSize = 84.dp * scale,
-                                labelSize = (17f * scale).coerceAtLeast(11f).sp,
+                                labelSize = menuTileLabel(scale),
                                 index = index
                             ) { onOpen(entry.route) }
                         }

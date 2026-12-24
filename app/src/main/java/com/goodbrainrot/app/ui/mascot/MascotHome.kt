@@ -39,7 +39,7 @@ import java.util.Calendar
 import kotlin.random.Random
 
 /** Bonjour déjà dit depuis l'ouverture de l'appli : ensuite, elle se contente d'un signe. */
-private var greeted = false
+internal var greeted = false
 
 /** Le soir (de 20 h à 6 h), elle a sommeil. */
 internal object MascotClock {
