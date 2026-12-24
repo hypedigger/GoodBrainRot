@@ -185,6 +185,8 @@ internal class Rig(val hs: Int) {
             val l = len3(r, b, b + 3) * s
             for (it in 0..5) for (i in 1..4) { val o = b + i * 3; val e = o - 3; var dx = sp[o] - sp[e]; var dy = sp[o + 1] - sp[e + 1]; var dz = sp[o + 2] - sp[e + 2]; val d = sqrt(dx * dx + dy * dy + dz * dz).coerceAtLeast(1e-5f); val k = (d - l) / d; val a1 = if (i == 1) 1f else 0.5f; dx *= k; dy *= k; dz *= k
                 sp[o] -= dx * a1; sp[o + 1] -= dy * a1; sp[o + 2] -= dz * a1; if (i > 1) { sp[e] += dx * 0.5f; sp[e + 1] += dy * 0.5f; sp[e + 2] += dz * 0.5f }
+                // le tissu se soulève, mais ne passe jamais devant le visage
+                val roof = sp[b + 1] - 0.30f * l * i; if (sp[o + 1] > roof) sp[o + 1] = roof
                 M4.local(m2, sp[o], sp[o + 1], sp[o + 2], v); if (n.push(v, 0.035f)) { M4.point(m2, v[0], v[1], v[2], w); sp[o] = w[0]; sp[o + 1] = w[1]; sp[o + 2] = w[2] } }
             M4.copy(m2, m); for (i in 0..3) { val o = b + i * 3; for (q in 0..2) { sh[q] = sp[o + q]; el[q] = sp[o + 3 + q] }; stretch(m, sh, el, r[b + 12] - r[b], r[b + 13] - r[b + 1], r[b + 14] - r[b + 2]); M4.copy(m, mm); M4.move(mm, -r[o], -r[o + 1], -r[o + 2]); System.arraycopy(mm, 0, bones, (Bone.SCARF + c * 4 + i) * 16, 16) } }
     }
