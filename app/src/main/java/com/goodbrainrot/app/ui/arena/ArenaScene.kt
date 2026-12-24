@@ -185,6 +185,7 @@ internal class ArenaScene(first: Buddy, growth: Int, private val picture: (Strin
     private fun pet(dt: Float) {
         petT += dt; trickT += dt; idle += dt; val r = meRig; r.x = 0f; r.y = 0f; r.z = 0f; r.yaw = 0f
         r.gazeX = sin(petT * 0.7f) * 0.8f; r.headTurn = sin(petT * 0.7f) * 9f; r.mood = if (sin(petT * 0.5f) > 0.2f) Mood.GLAD else Mood.CALM
+        if (meBeast?.look?.kind == Kind.CLOUD) { r.hy -= 0.15f; r.oy -= 0.17f; r.hx -= 0.05f; r.ox -= 0.06f; r.hz += 0.06f; r.oz += 0.06f }      // la laine écarte les bras : l'agneau les tient plus bas
         if (idle > 5.5f) { idle = 0f; trick = 1 + rnd.nextInt(4); trickT = 0f }
         val t = trickT
         when (trick) {
