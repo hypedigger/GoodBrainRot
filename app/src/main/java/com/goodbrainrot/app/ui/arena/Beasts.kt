@@ -9,7 +9,7 @@ internal class Beasts {
     private class One { lateinit var mesh: PeltMesh; var n: Beast? = null; val bones = FloatArray(Bone.COUNT * 16); var count = 0; val tint = floatArrayOf(1f, 1f, 1f, 1f); val gaze = FloatArray(4); val lids = FloatArray(4); val jaw = FloatArray(2); val brows = FloatArray(2); val drag = FloatArray(4); var shells = 1f }
     private val list = ArrayList<One>(); private var used = 0
     /** Couches de poils : la première chose à céder quand le téléphone peine. */
-    var layers = 16
+    var layers = 14
     fun clear() { used = 0 }
     private fun next(m: PeltMesh, tint: FloatArray?, alpha: Float): One { if (used == list.size) list.add(One()); val o = list[used++]; o.mesh = m; for (k in 0..2) o.tint[k] = tint?.get(k) ?: 1f; o.tint[3] = alpha; return o }
     fun add(r: Rig, n: Beast, tint: FloatArray?, alpha: Float, share: Float = 1f) {
@@ -33,7 +33,7 @@ internal class Beasts {
             o.mesh.bind(gen); o.mesh.draw(); GLES20.glDisable(GLES20.GL_BLEND) }
         // les couches : la part de chaque poil dans le pixel choisit les échantillons, sans rien trier
         lights(shell); GLES20.glUniform1i(shell.u("uFur"), 2); GLES20.glColorMask(true, true, true, false); GLES20.glEnable(GLES20.GL_SAMPLE_ALPHA_TO_COVERAGE); GLES20.glEnable(GLES20.GL_CULL_FACE)
-        for (i in 0 until used) { val o = list[i]; val n = o.n ?: continue; val k = maxOf(1, (layers * o.shells).toInt()); bones(shell, o); GLES20.glUniform4fv(shell.u("uTint"), 1, o.tint, 0); GLES20.glUniform4fv(shell.u("uDrag"), 1, o.drag, 0); GLES20.glUniform1f(shell.u("uShells"), k.toFloat()); GLES20.glUniform1f(shell.u("uFine"), n.a.fine)
+        for (i in 0 until used) { val o = list[i]; val n = o.n ?: continue; val k = maxOf(if (o.shells < 1f) 3 else 1, (layers * o.shells).toInt()); bones(shell, o); GLES20.glUniform4fv(shell.u("uTint"), 1, o.tint, 0); GLES20.glUniform4fv(shell.u("uDrag"), 1, o.drag, 0); GLES20.glUniform1f(shell.u("uShells"), k.toFloat()); GLES20.glUniform1f(shell.u("uFine"), n.a.fine)
             brow(shell, o, n); o.mesh.bind(gen); o.mesh.shells(k) }
         GLES20.glDisable(GLES20.GL_CULL_FACE); GLES20.glDisable(GLES20.GL_SAMPLE_ALPHA_TO_COVERAGE); GLES20.glColorMask(true, true, true, true); GLES20.glDisableVertexAttribArray(5); GLES20.glDisableVertexAttribArray(6)
     }

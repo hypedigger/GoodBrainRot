@@ -132,7 +132,7 @@ internal class ArenaScene(first: Buddy, growth: Int, private val picture: (Strin
     private class Onlooker(val b: Beast, val x: Float, val y: Float, val z: Float, val size: Float) { val r = Rig(-1); var up = 0f; var hop = 9f }
     private val crowd = java.util.concurrent.CopyOnWriteArrayList<Onlooker>()
     /** Montre les curieux ; ils s'en vont les premiers sur un téléphone qui peine. */
-    @Volatile var watched = true
+    @Volatile private var watched = true
     private fun gather() { for ((i, q) in listOf(floatArrayOf(-1.32f, -0.10f, -3.45f, 0.46f), floatArrayOf(1.42f, -0.12f, -3.55f, 0.50f), floatArrayOf(1.80f, 2.42f, -4.55f, 0.52f)).withIndex()) { if (maker.isShutdown) return; val kind = arrayOf(Kind.SPROUT, Kind.CREST, Kind.CYCLO)[i]; val b = Beast(Buddy(kind, arrayOf(1, 0, 1)[i], Hat.NONE, Foam.NOODLE), -1, 0.62f); warm(listOf(b.mesh)); crowd.add(Onlooker(b, q[0], q[1], q[2], q[3])) } }
     private fun onlookers(d: Float) {
         if (!watched) return
@@ -406,13 +406,20 @@ internal class ArenaScene(first: Buddy, growth: Int, private val picture: (Strin
             sprite(x + 0.12f * sin(clock * 0.5f + s * 2f), y, z, 0.016f + 0.012f * (i % 3), 1f, 0.80f, 0.42f, a.coerceAtLeast(0f), 2f) }
     }
     private val haze = floatArrayOf(0.15f, 0.23f, 0.23f)
-    /** Graines en suspension ; moins sur un téléphone qui peine. */
-    var motes = 36
+    /** Graines en suspension. */
+    private var motes = 36
+    /** Le téléphone peine : moins de couches de poils et de graines, puis plus de curieux. Retenu pour les visites suivantes. */
+    private fun rung(k: Int) { step = k; beasts.layers = intArrayOf(14, 10, 7)[k]; motes = intArrayOf(36, 22, 12)[k]; watched = k < 2 }
+    override fun lighten(): Boolean { if (step >= 2) return false; rung(step + 1); return true }
+    override fun enrich(): Boolean { if (step <= 0) return false; rung(step - 1); return true }
+    init { rung(step) }
     /** Petite étoile qui tourne autour d'une tête étourdie. */
     fun halo(x: Float, y: Float, z: Float, s: Float, a: Float) { Matrix.setIdentityM(m, 0); Matrix.translateM(m, 0, x, y, z); Matrix.rotateM(m, 0, a * 80f, 0f, 1f, 0f); Matrix.scaleM(m, 0, s, s, s); put(starM, m, 0.4f, false, false) }
     fun time() = clock
 
     companion object {
+        /** Cran d'allègement trouvé sur ce téléphone. */
+        private var step = 0
         const val CLEARING = 0; const val GARDEN = 1; const val MARK = 0.78f; const val FACE = 56f
             const val PUFF = 1; const val STAR = 2; const val HEART = 3; const val NOTE = 4; const val PAPER = 5; const val PETAL = 6; const val GLOW = 7; const val FOAM = 8; const val ZED = 9
         val FLAGS = listOf(rgb(0xFF5F6D), rgb(0xFFC93C), rgb(0x3FBFA5), rgb(0x4C8BF5), rgb(0xB074F0))
