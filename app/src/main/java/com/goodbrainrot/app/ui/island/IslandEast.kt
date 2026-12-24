@@ -42,7 +42,8 @@ internal object EastWorld {
         BALL("ball", 2.4f, -0.2f, 1.55f, 1.55f, -1.3f, 0.6f),
         SLING("sling", -2.25f, 3.35f, 1.5f, 1.55f, 2.75f, 0.6f),
         CUBES("cubes", 2.3f, 3.55f, 1.5f, 3.2f, 3.2f, 1.65f),
-        HOLE("hole", 0f, 4.35f, 0.8f, 1.0f, 3.75f, 0.45f);
+        /** (à peine à gauche du milieu : couché, son étiquette se range à gauche, loin de la montgolfière) */
+        HOLE("hole", -0.05f, 4.35f, 0.8f, 1.0f, 3.75f, 0.45f);
         val bit get() = 1 shl ordinal
     }
     fun slotOf(route: String): Slot? = Slot.entries.firstOrNull { it.route == route }
