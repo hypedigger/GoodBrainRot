@@ -27,9 +27,9 @@ internal class BroomMode(
     companion object {
         /** Doux, normal, corsé. */
         val ALL = listOf(
-            BroomMode(0, true, 4.0f, 4.6f, 400f, 9.5f, 6.0f, 2.6f, 2.55f, 2.35f, 3.0f, 2.8f, 104f, 2, 1f, 0f, 8),
-            BroomMode(1, false, 5.0f, 8.2f, 520f, 14f, 10.5f, 2.2f, 2.10f, 1.55f, 2.3f, 1.65f, 140f, 2, 0.25f, 0.5f, 6),
-            BroomMode(2, false, 6.0f, 11.0f, 620f, 18f, 14f, 2.2f, 1.80f, 1.25f, 1.95f, 1.20f, 180f, 3, 0f, 1f, 5)
+            BroomMode(0, true, 4.0f, 4.6f, 400f, 9.5f, 6.0f, 2.6f, 2.55f, 2.35f, 3.0f, 2.8f, 101.2f, 2, 1f, 0f, 8),
+            BroomMode(1, false, 5.0f, 8.2f, 520f, 14f, 10.5f, 2.2f, 2.10f, 1.55f, 2.3f, 1.65f, 138f, 2, 0.25f, 0.5f, 6),
+            BroomMode(2, false, 6.0f, 11.0f, 620f, 18f, 14f, 2.2f, 1.80f, 1.25f, 1.95f, 1.20f, 184f, 3, 0f, 1f, 5)
         )
     }
 }
@@ -54,7 +54,7 @@ internal class BroomCourse(val seed: Int, val mode: BroomMode) {
     private fun r(s: Int) = rnd(n * 7 + seed * 131 + 17, s)
 
     /** Le lieu (0..4) et la part parcourue de ce lieu. */
-    fun place(x: Float) = Math.floorMod(kotlin.math.floor(x / mode.seg).toInt(), 5)
+    fun place(x: Float) = Math.floorMod(max(0, kotlin.math.floor(x / mode.seg).toInt()), 5)
     fun part(x: Float) = (x / mode.seg) - kotlin.math.floor(x / mode.seg)
     /** Où commence la surprise du lieu qui contient [x], et sa longueur. */
     fun surpriseAt(x: Float) = kotlin.math.floor(x / mode.seg) * mode.seg + mode.seg * 0.70f
@@ -68,12 +68,12 @@ internal class BroomCourse(val seed: Int, val mode: BroomMode) {
     private fun next() {
         val v = mode.speed(cx); val x = cx + v * mode.beat(cx); val s0 = kotlin.math.floor(x / mode.seg) * mode.seg; val t = x - s0; n++
         // le seuil d'un lieu, les arches et la surprise : la voie est libre
-        val a0 = mode.seg * 0.30f; val aN = a0 + v * 4.4f; val f0 = mode.seg * 0.70f; val f1 = f0 + surpriseLong
+        val a0 = mode.seg * 0.30f; val aN = a0 + v * (if (mode.gentle) 5.2f else 4.6f); val f0 = mode.seg * 0.70f; val f1 = f0 + surpriseLong
         if (t < GATE || t > mode.seg - GATE * 0.6f) { val e = s0 + (if (t < GATE) 0f else mode.seg) + GATE; knot(e - GATE * 0.5f, 4.6f); trail(cx, e - 1f, 5); cx = e; return }
         if (t in a0..aN) { val x1 = s0 + aN; val ax = x1 - v * 0.9f; val ys = if (mode.lanes == 2) floatArrayOf(6.5f, 2.6f) else floatArrayOf(7.4f, 4.6f, 1.8f); arches += Arches(ax, ys, if (mode.lanes == 2) 1.65f else 1.28f, arches.size); knot(cx + v * 0.8f, 4.6f); knot(x1, 4.6f); cx = x1; return }
         if (t in f0..f1) { val x1 = s0 + f1; val k = 5; for (i in 0..k) knot(cx + 2.2f + (x1 - cx - 3f) * i / k, 4.6f + (if (i == 0 || i == k) 0f else if (i % 2 == 0) 1.1f else -1.1f)); trail(cx + 3f, x1 - 1.5f, 14); cx = x1; return }
         // le passage : sa hauteur ne s'éloigne de la précédente que de ce que le balai sait faire
-        val last = ky.last(); val x0 = kx.last(); val h = mode.gap(x); val time = max(0.1f, (x - x0 - 2f * FLAT) / v); val reach = min(mode.up, mode.down) * 0.50f * max(0f, time - 0.18f); val lo = h + 0.75f; val hi = TOP - h - 0.75f
+        val last = ky.last(); val x0 = kx.last(); val h = mode.gap(x); val time = max(0.1f, (x - x0 - 2f * FLAT) / v); val reach = min(mode.up, mode.down) * 0.45f * max(0f, time - 0.20f); val lo = h + 0.75f; val hi = TOP - h - 0.75f
         var c = lo + (hi - lo) * r(1); if (abs(c - last) < 0.9f) c = if (c < 4.6f) last + 1.6f else last - 1.6f; c = c.coerceIn(last - reach, last + reach).coerceIn(lo, hi); knot(x, c)
         // un peu d'air au début, puis de plus en plus souvent un passage fermé des deux côtés
         val both = r(2) < 0.35f + 0.45f * mode.hard(x); val fromLow = if (both) true else c > 4.6f == (r(3) < 0.85f); row++

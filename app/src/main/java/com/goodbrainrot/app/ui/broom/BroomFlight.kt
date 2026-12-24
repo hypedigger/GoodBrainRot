@@ -47,7 +47,7 @@ internal class BroomFlight(val course: BroomCourse) {
     private fun gather(h: Float) { val pull = if (spell == Spell.MAGNET) 4.6f else if (mode.gentle) 1.7f else 1.15f; for (s in course.stars) { if (s.got) continue; val px = s.x + s.dx - x - 0.2f; if (px > 6f) break; val py = s.y + s.dy - mid; val d = sqrt(px * px + py * py); if (d < pull) { val k = min(1f, h * (4f + 9f * (1f - d / pull))); s.dx -= px * k; s.dy -= py * k }; if (d < 0.72f * size) { s.got = true; stars++; got++; heard(Ev.STAR, x, mid) } } }
     private fun question() {
         val q = course.arches.firstOrNull { it.x > x - 1f && it.chosen == -2 } ?: return
-        if (q.n > asked && q.x - x < speed * 4.2f) { asked = q.n; heard(Ev.ASK, q.x, y) }
+        if (q.n > asked && q.x - x < speed * ASK) { asked = q.n; heard(Ev.ASK, q.x, y) }
         if (x >= q.x) { q.chosen = -1; for (i in q.ys.indices) if (abs(mid - q.ys[i]) < q.r + 0.15f) q.chosen = i
             if (q.chosen >= 0 && q.good >= 0) if (q.chosen == q.good) { right++; val s = Spell.entries[spells++ and 3]; spell = s; left = s.secs; heard(Ev.RIGHT, x, q.ys[q.chosen]) } else heard(Ev.WRONG, x, q.ys[q.chosen]) }
     }
@@ -62,5 +62,8 @@ internal class BroomFlight(val course: BroomCourse) {
     }
     var lastLost = 0; private set
     private fun away(o: Obst) { o.leanAt = time; vy = if (o.low) max(vy, 2.6f) else min(vy, -2.6f) }
-    companion object { const val SHIELD = 2.6f; private val BODY = floatArrayOf(-0.05f, 0.25f, 0.36f, 0.10f, 0.92f, 0.24f, 0.85f, 0.08f, 0.13f) }
+    companion object { const val SHIELD = 2.6f
+        /** La question est dite [ASK] secondes avant les arches, qui apparaissent ensuite, [SEEN] secondes avant (doux, puis les autres). */
+        const val ASK = 4.9f; fun seen(gentle: Boolean) = if (gentle) 3.3f else 2.5f
+        private val BODY = floatArrayOf(-0.05f, 0.25f, 0.36f, 0.10f, 0.92f, 0.24f, 0.85f, 0.08f, 0.13f) }
 }

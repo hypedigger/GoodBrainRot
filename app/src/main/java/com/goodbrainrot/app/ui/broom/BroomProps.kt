@@ -1,5 +1,6 @@
 package com.goodbrainrot.app.ui.broom
 
+import com.goodbrainrot.app.ui.toybox.Sculpt
 import kotlin.math.abs
 import kotlin.math.max
 import kotlin.math.min
@@ -82,7 +83,7 @@ internal object Props {
     val case1 = Kind("case1", farAt = 15f) { shelves(1) }
     val case2 = Kind("case2", farAt = 15f) { shelves(2) }
     /** Le parquet : des lames de longueurs et de tons variés, entre z = -14 et z = 7, sur 8 de long. */
-    val parquet = Kind("parquet", cast = false, farAt = 999f) { var i = 0; var z = -14f; while (z < 7f) { var x = -4f - 1.6f * rnd(i, 1); while (x < 4f) { i++; val l = 1.6f + 1.4f * rnd(i, 2); val a = max(x, -4f); val b = min(x + l, 4f); if (b > a) { ink(Loom.mul(0x6B4229, 0.72f + 0.5f * rnd(i, 3)), Tex.WOOD, 1.5f, 0.52f); box((a + b) / 2f, -0.05f, z + 0.21f, (b - a) / 2f - 0.004f, 0.05f, 0.205f, 0.012f, along = 0) }; x += l }; z += 0.42f } }
+    val parquet = Kind("parquet", cast = false, farAt = 15f) { var i = 0; var z = -14f; while (z < 7f) { var x = -4f - 1.6f * rnd(i, 1); while (x < 4f) { i++; val l = 1.6f + 1.4f * rnd(i, 2); val a = max(x, -4f); val b = min(x + l, 4f); if (b > a) { ink(Loom.mul(0x6B4229, 0.72f + 0.5f * rnd(i, 3)), Tex.WOOD, 1.5f, 0.52f); box((a + b) / 2f, -0.05f, z + 0.21f, (b - a) / 2f - 0.004f, 0.05f, 0.205f, 0.012f, along = 0) }; x += l }; z += 0.42f } }
     /** Le long tapis usé, frangé, sous le vol. */
 val rug = Kind("rug", farAt = 999f) {
         // chaque bande du zigzag est une nappe taillée en biais : ses bords sont droits, quelle que soit la distance
@@ -90,7 +91,7 @@ val rug = Kind("rug", farAt = 999f) {
         for (g in intArrayOf(-1, 1)) { for (k in 0 until 6) for (b in 0..4) { ink(col[b], Tex.CLOTH, 0.55f, 0.05f); sheet(1, 4, 0.7f, 0.95f, flip = g > 0) { u, w, o -> val z = w * 0.95f; o[0] = -4f + (k + lerp(band[b], band[b + 1], u) - z * 0.7f) / 0.75f; o[1] = 0.022f; o[2] = z * g } }
             var z = 0.95f; for ((c, l) in listOf(0x1F2B45 to 0.10f, 0xB88A3E to 0.10f, 0x1F2B45 to 0.10f)) { val z0 = z; ink(c, Tex.CLOTH, 0.55f, 0.05f); sheet(8, 1, 8f, l, flip = g > 0) { u, w, o -> o[0] = (u - 0.5f) * 8f; o[1] = 0.022f; o[2] = g * (z0 + w * l) }; z += l } } }
     /** Le plafond à caissons, 8 de long : poutres sombres, une rosace dorée au milieu de chaque case. */
-    val ceiling = Kind("ceiling", cast = false, farAt = 999f) { ink(0x3B281E, Tex.WOOD, 2f, 0.2f); quad(v(-4f, 0f, -14f, 0f, -1f, 0f, 0f, 0f), v(4f, 0f, -14f, 0f, -1f, 0f, 8f, 0f), v(4f, 0f, 7f, 0f, -1f, 0f, 8f, 21f), v(-4f, 0f, 7f, 0f, -1f, 0f, 0f, 21f)); ink(OAK, Tex.WOOD, 1.7f, 0.3f); for (x in floatArrayOf(-3f, -1f, 1f, 3f)) box(x, -0.16f, -3.5f, 0.13f, 0.17f, 10.5f, 0.03f); var z = -13f; while (z < 7f) { box(0f, -0.22f, z, 4f, 0.24f, 0.18f, 0.03f); z += 2.5f }
+    val ceiling = Kind("ceiling", cast = false, farAt = 17f) { ink(0x3B281E, Tex.WOOD, 2f, 0.2f); quad(v(-4f, 0f, -14f, 0f, -1f, 0f, 0f, 0f), v(4f, 0f, -14f, 0f, -1f, 0f, 8f, 0f), v(4f, 0f, 7f, 0f, -1f, 0f, 8f, 21f), v(-4f, 0f, 7f, 0f, -1f, 0f, 0f, 21f)); ink(OAK, Tex.WOOD, 1.7f, 0.3f); for (x in floatArrayOf(-3f, -1f, 1f, 3f)) box(x, -0.16f, -3.5f, 0.13f, 0.17f, 10.5f, 0.03f); var z = -13f; while (z < 7f) { box(0f, -0.22f, z, 4f, 0.24f, 0.18f, 0.03f); z += 2.5f }
         ink(BRASS, Tex.PLASTER, 0.5f, 0.5f); for (i in 0..3) for (j in 0..7) at(-3f + 2f * i + 1f, -0.02f, -11.75f + 2.5f * j, ax = 180f) { lathe(10, 0.24f, 0f, 0.22f, 0.04f, 0.10f, 0.05f, 0.08f, 0.10f, 0f, 0.11f) } }
     /** La galerie du haut : plancher et balustres tournés, large d'une travée. */
     val gallery = Kind("gallery", farAt = 14f) {
@@ -138,10 +139,26 @@ val rug = Kind("rug", farAt = 999f) {
     }
     /** Une pile basse au premier plan, et un pupitre avec sa lampe. */
     val desk = Kind("desk", farAt = 12f) { ink(OAK, Tex.WOOD, 1.2f, 0.4f); box(0f, 1.02f, 0f, 1.1f, 0.05f, 0.55f, 0.02f); box(0f, 0.86f, 0f, 1.0f, 0.10f, 0.47f, 0.02f); for (a in intArrayOf(-1, 1)) for (b in intArrayOf(-1, 1)) at(a * 0.95f, 0f, b * 0.42f) { lathe(8, 0.05f, 0f, 0.06f, 0.08f, 0.035f, 0.14f, 0.06f, 0.45f, 0.04f, 0.70f, 0.06f, 0.78f) }; at(-0.35f, 1.07f, 0.02f, ay = 12f) { tome(0.34f, 0.25f, 0.13f, BIND[2], 3); at(0.03f, 0.13f, 0f, ay = 20f) { tome(0.28f, 0.21f, 0.10f, BIND[7], 5) } }; at(0.62f, 1.07f, -0.1f) { candle(0.07f, 0.36f, 2) } }
+    /** Quelques livres laissés par terre, dont un ouvert. */
+    val heap = Kind("heap", farAt = 11f) { var y = 0f; for (i in 0..2) { val h = 0.13f + 0.05f * rnd(i, 71); at(0.05f * i, y, 0f, ay = 40f * i - 20f) { tome(0.40f - 0.03f * i, 0.30f - 0.02f * i, h - 0.004f, BIND[(i * 5 + 1) % 12], i + 3) }; y += h }; at(0.85f, 0f, 0.25f, ay = 65f) { tome(0.34f, 0.26f, 0.12f, BIND[3], 8) }
+        at(-0.25f, 0.02f, 0.72f, ay = -25f) { for (g in intArrayOf(-1, 1)) { ink(BIND[10], Tex.PAPER, 0.5f, 0.28f); box(g * 0.24f, 0.0f, 0f, 0.24f, 0.012f, 0.31f, 0.006f); ink(0xEBD9B0, Tex.PAPER, 0.7f, 0.08f); sheet(8, 1, 0.45f, 0.58f, flip = g < 0) { u, w, o -> o[0] = g * u * 0.44f; o[1] = 0.02f + 0.075f * sn((0.10f + u * 0.9f) * PIF * 0.95f); o[2] = (0.5f - w) * 0.56f } } } }
+    /** Le chat de la bibliothèque, roulé en boule dans son panier. */
+    val cat = Kind("cat", bend = 3, farAt = 12f) { flex = { _, y, _ -> step01(0.15f, 0.5f, y) }
+        for (k in 0..2) { ink(Loom.mix(0x9A6E3C, 0x6E4A28, (k % 2) * 0.7f), Tex.WOOD, 0.35f, 0.15f); val y = 0.05f + k * 0.065f; val r = FloatArray(49 * 3); for (i in 0..48) { val a = i / 48f * 2f * PIF; val q = 0.62f + 0.035f * k + 0.014f * sn(a * 12f + k * PIF); r[i * 3] = cs(a) * q; r[i * 3 + 1] = y + 0.012f * cs(a * 12f + k * PIF); r[i * 3 + 2] = sn(a) * q }; tube(r, 6, cap = false) { 0.042f } }; ink(0x7C3A3A, Tex.CLOTH, 0.4f, 0.05f); at(0f, 0.10f, 0f) { lathe(24, 0.60f, 0f, 0.45f, 0.06f, 0f, 0.08f, wob = 0.03f) }
+        // le chat : le dos en croissant, la tête posée sur ses pattes, tournée vers nous
+        fun look(c: Int, g: Float) = com.goodbrainrot.app.ui.toybox.Look.of(c, g, sss = 0.5f)
+        val fur = look(0xB4703A, 0.10f); val pale = look(0xE8DAC4, 0.10f); val pink = look(0xB8706A, 0.2f); val c = Sculpt(sharp = 0.02f); val u = 0.7071f
+        for (i in 0..8) { val a = 1.7f + i / 8f * 3.3f; val w = sn(i / 8f * PIF); c.egg(cs(a) * 0.24f, 0.27f + 0.05f * w, sn(a) * 0.24f, 0.16f + 0.09f * w, 0.15f + 0.08f * w, 0.16f + 0.09f * w, fur, 0.10f) }
+        fun h(f: Float, e: Float, y: Float, go: (Float, Float, Float) -> Unit) = go(0.20f + (f + e) * u, 0.40f + y, 0.20f + (f - e) * u)
+        h(0f, 0f, 0f) { x, y, z -> c.egg(x, y, z, 0.205f, 0.170f, 0.205f, fur, 0.05f) }; for (g in intArrayOf(-1, 1)) { h(0.165f, g * 0.045f, -0.055f) { x, y, z -> c.ball(x, y, z, 0.068f, pale, 0.03f) }
+            val b0 = FloatArray(3); h(-0.01f, g * 0.115f, 0.115f) { x, y, z -> b0[0] = x; b0[1] = y; b0[2] = z }; h(-0.01f, g * 0.150f, 0.285f) { x, y, z -> c.limb(b0[0], b0[1], b0[2], x, y, z, 0.082f, 0.014f, fur, 0.025f) }; h(0.055f, g * 0.128f, 0.175f) { x, y, z -> c.dab(x, y, z, 0.035f, 0.055f, 0.035f, pink, 0.5f) }
+            h(0.17f, g * 0.12f, -0.19f) { x, y, z -> c.egg(x, y, z, 0.085f, 0.055f, 0.085f, pale, 0.03f) } }; h(0.228f, 0f, -0.022f) { x, y, z -> c.ball(x, y, z, 0.021f, pink, 0.008f) }
+        for (i in 0..11) { val a = 4.9f + i / 11f * 2.6f; c.ball(cs(a) * 0.47f, 0.22f, sn(a) * 0.47f, 0.068f - 0.0015f * i, if (i > 8) pale else fur, 0.03f) }; ink(0xFFFFFF, Tex.SKIN, 0.5f, 0.1f); skin(c, 0.021f, 0.12f) { x, y, z, o -> if (o[0] - o[2] > 0.25f && y > 0.2f) { val k = 0.86f + 0.24f * step01(-0.2f, 0.5f, sn(x * 26f + 9f * z) ); for (j in 0..2) o[j] *= k } }
+        ink(0x2A1712, Tex.SKIN, 1f, 0.2f); for (g in intArrayOf(-1, 1)) { val r = FloatArray(15); for (i in 0..4) { val t = i / 4f * 2f - 1f; h(0.205f - 0.012f * abs(t), g * 0.088f + 0.036f * t, 0.012f + 0.016f * t * t) { x, y, z -> r[i * 3] = x; r[i * 3 + 1] = y; r[i * 3 + 2] = z } }; tube(r, 5) { 0.008f } } }
     /** Un globe sur pied. */
     val globe = Kind("globe", farAt = 12f) { ink(BRASS, Tex.PLASTER, 0.5f, 0.6f); val r = FloatArray(63); for (i in 0..20) { val a = -PIF * 0.45f + i / 20f * PIF * 1.05f; r[i * 3] = 0.62f * cs(a); r[i * 3 + 1] = 0.62f * sn(a) + 1.65f }; tube(r, 6) { 0.028f }; lathe(14, 0.42f, 0f, 0.42f, 0.05f, 0.12f, 0.12f, 0.05f, 0.25f, 0.08f, 0.45f, 0.04f, 0.65f, 0.04f, 1.03f); dye = { x, y, z, _ -> val k = 0.5f + 0.5f * sn(x * 7f + 2f * sn(z * 6f)) * cs(y * 5f + z * 3f); if (k > 0.58f) 0xB79A5E else Loom.mix(0x2E5560, 0x3E7078, k) }; ink(0xFFFFFF, Tex.PAPER, 1f, 0.5f); val p = FloatArray(34); for (i in 0..16) { val a = -PIF / 2f + i / 16f * PIF; p[i * 2] = max(0f, 0.54f * cs(a)); p[i * 2 + 1] = 1.65f + 0.54f * sn(a) }; lathe(24, *p) }
 
-    val ALL: List<Kind> by lazy { (Hero.ALL + listOf(candle, candleBig, star, arch, banner, case1, case2, parquet, rug, ceiling, gallery, window, ladder, pile1, pile2, chandelier, bundle, flyer, desk, globe) + Halls.ALL + Wilds.ALL).also { l -> l.forEachIndexed { i, k -> k.index = i } } }
+    val ALL: List<Kind> by lazy { (Hero.ALL + listOf(candle, candleBig, star, arch, banner, case1, case2, parquet, rug, ceiling, gallery, window, ladder, pile1, pile2, chandelier, bundle, flyer, desk, globe, heap, cat) + Halls.ALL + Wilds.ALL).also { l -> l.forEachIndexed { i, k -> k.index = i } } }
     /** Tous les modèles sont calculés. */
     @Volatile var warm = false; private set
     @Synchronized fun build() {

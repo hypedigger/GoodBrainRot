@@ -54,6 +54,7 @@ object AgeRules {
      * [jump] : Saut vers les étoiles, voir [Jump].
      * [matters] : richesse de la boîte à matières (1 : six matières douces, 2 : dix, 3 : toutes, voir ui.matter.Matter).
      * [toss] : Le grand lancer, voir [Toss].
+     * [broom] : Balai volant, 0 doux (passages larges, le balai se redresse, on n'est jamais arrêté), 1 normal, 2 corsé.
      * [stars] : part de bonnes réponses du premier coup pour deux, puis trois étoiles (voir [QuizRules.starTargets]).
      */
     class Rules(
@@ -69,7 +70,8 @@ object AgeRules {
         val cubes: Cubes = Cubes(kit = 2, plans = 2, hint = 12f),
         val matters: Int = 3,
         val jump: Jump = Jump(),
-        val toss: Toss = Toss()
+        val toss: Toss = Toss(),
+        val broom: Int = 1
     )
 
     /**
@@ -132,7 +134,8 @@ object AgeRules {
             cubes = Cubes(kit = 0, plans = 0, hint = 0f),
             matters = 1,                              // sable, eau, graines, neige, cuillère : ni feu ni lave
             jump = Jump(saves = -1, goal = 20, magnet = 1f, half = 1.35f, gap = 2.0f, forks = false),
-            toss = Toss(window = 0.55f, floor = 0.6f, patient = true, period = 2.6f, metre = 5.5f, posts = 1, puffs = 2, tricks = false)
+            toss = Toss(window = 0.55f, floor = 0.6f, patient = true, period = 2.6f, metre = 5.5f, posts = 1, puffs = 2, tricks = false),
+            broom = 0
         ),
         AgeBand.AGE_5_6 to Rules(
             answers = LEGACY.answers,
@@ -155,7 +158,8 @@ object AgeRules {
             stars = 0.6f to 0.9f,
             jelly = Jelly(kinds = 1, maxKinds = 6, goal = 1.3f, hint = 8f, luck = 0.16f),
             jump = Jump(saves = 2, magnet = 0.2f, half = 1.05f, gap = 2.4f, tricks = true, counts = listOf(1, 2, 5, 10)),
-            toss = Toss(window = 0.20f, floor = 0.15f, period = 1.9f, puffs = 2, bars = false)
+            toss = Toss(window = 0.20f, floor = 0.15f, period = 1.9f, puffs = 2, bars = false),
+            broom = 2
         )
     )
 

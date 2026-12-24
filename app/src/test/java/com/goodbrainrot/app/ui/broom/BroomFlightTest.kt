@@ -45,4 +45,18 @@ class BroomFlightTest {
     }
     @Test fun `the surprise zones are free of obstacles`() { for (m in BroomMode.ALL) { val c = BroomCourse(3, m); c.grow(m.seg * 6f); for (o in c.obst) { val s = c.surpriseAt(o.x); assertFalse("${o.x}", o.x > s && o.x < s + c.surpriseLong) } } }
     @Test fun `same seed, same course`() { val a = BroomCourse(9, BroomMode.ALL[1]); val b = BroomCourse(9, BroomMode.ALL[1]); a.grow(400f); b.grow(100f); b.grow(400f); assertEquals(a.obst.map { it.x to it.tip }, b.obst.map { it.x to it.tip }) }
+    /** Place à l'écran (-1..1) d'un point de la scène, vu par la caméra du jeu. */
+    private fun see(s: Shot, asp: Float, x: Float, y: Float, z: Float): FloatArray {
+        fun unit(v: FloatArray) { val l = kotlin.math.sqrt(v[0] * v[0] + v[1] * v[1] + v[2] * v[2]); v[0] /= l; v[1] /= l; v[2] /= l }
+        val f = FloatArray(3) { s.look[it] - s.eye[it] }; unit(f); val r = floatArrayOf(-f[2], 0f, f[0]); unit(r); val u = floatArrayOf(r[1] * f[2] - r[2] * f[1], r[2] * f[0] - r[0] * f[2], r[0] * f[1] - r[1] * f[0])
+        val d = floatArrayOf(x - s.eye[0], y - s.eye[1], z - s.eye[2]); fun dot(a: FloatArray) = a[0] * d[0] + a[1] * d[1] + a[2] * d[2]
+        val k = kotlin.math.tan(s.fov * 0.5f * 0.0174533f) * dot(f); return floatArrayOf(dot(r) / (k * asp), dot(u) / k)
+    }
+    @Test fun `every arch is seen whole long before the choice, and the broom never leaves the picture`() {
+        for (asp in listOf(0.46f, 0.56f, 0.75f, 1.34f, 1.78f, 2.17f)) for (m in BroomMode.ALL) { val f = BroomFlight(BroomCourse(4, m)); f.heard = { e, _, _ -> if (e == BroomFlight.Ev.ASK) f.course.arches.first { it.chosen == -2 }.good = 0 }; val g = BroomStage(f); g.asp = asp; val s = Shot(); val first = HashMap<Int, Float>(); val need = if (m.gentle) 2.5f else 1.5f; var steps = 0
+            while (f.x < m.seg * 4f && !f.home) { pilot(f); f.step(dt); g.step(dt); if (++steps % 3 != 0) continue; g.fill(s); val h = see(s, asp, f.x, f.mid, 0f); assertTrue("broom at ${h[0]} ${h[1]} asp $asp mode ${m.id} x ${f.x}", h[0] in -0.9f..0.2f && abs(h[1]) < 0.86f)
+                val q = f.course.arches.firstOrNull { it.x > f.x } ?: continue; val whole = q.ys.all { y -> listOf(-1f, 1f).all { d -> val p = see(s, asp, q.x, y + d * q.r, 0f); abs(p[0]) < 0.97f && abs(p[1]) < 0.97f } && listOf(-1f, 1f).all { d -> val p = see(s, asp, q.x, y, d * q.r * 0.8f); abs(p[0]) < 1f } }
+                if (whole && (q.x - f.x) / f.speed < BroomFlight.seen(m.gentle)) first.getOrPut(q.n) { (q.x - f.x) / f.speed } else if (!whole && (q.x - f.x) / f.speed > 0.6f) first.remove(q.n) }
+            assertTrue(first.size >= 3); for ((n, t) in first) assertTrue("asp $asp mode ${m.id} arches $n seen $t s before", t >= need) }
+    }
 }
