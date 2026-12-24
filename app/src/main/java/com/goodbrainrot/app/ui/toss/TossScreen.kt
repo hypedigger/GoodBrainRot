@@ -22,6 +22,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -47,8 +48,10 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.goodbrainrot.app.Haptics
 import com.goodbrainrot.app.R
 import com.goodbrainrot.app.Settings
@@ -61,6 +64,7 @@ import com.goodbrainrot.app.data.Profiles
 import com.goodbrainrot.app.data.Rewards
 import com.goodbrainrot.app.ui.BackButton
 import com.goodbrainrot.app.ui.KeepFullFrameRate
+import com.goodbrainrot.app.ui.QuizFont
 import com.goodbrainrot.app.ui.QuizInk
 import com.goodbrainrot.app.ui.QuizText
 import com.goodbrainrot.app.ui.jump.hand
@@ -150,7 +154,7 @@ fun TossScreen(onBack: () -> Unit, onOpenReward: (String) -> Unit) {
             Row(Modifier.align(Alignment.TopEnd).padding(top = 9.dp, end = 10.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 for (i in 0 until rules.throws) {
                     val n = throws.getOrNull(i); val now = n == null && i == throws.size && phase == TossPhase.FLY
-                    GlassChip(Modifier, h * 0.86f) { Canvas(Modifier.size(h * 0.40f)) { snowIcon(THROW[i % 3], n != null || now) }; if (n != null || now) QuizText("${n ?: live}", maxSp = 20f * unit, color = QuizInk) }
+                    GlassChip(Modifier, h * 0.86f) { Canvas(Modifier.size(h * 0.40f)) { snowIcon(THROW[i % 3], n != null || now) }; if (n != null || now) Count(n ?: live, 18f * unit) }
                 }
             }
             if (phase == TossPhase.FLY && puffs > 0) Row(Modifier.align(Alignment.BottomCenter).padding(bottom = 18.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) { repeat(puffs) { Canvas(Modifier.size(h * 0.9f)) { gustIcon() } } }
@@ -161,6 +165,10 @@ fun TossScreen(onBack: () -> Unit, onOpenReward: (String) -> Unit) {
     result?.let { r -> ToyEnd(stringResource(if (r.record) R.string.champion else R.string.end_well_done), r.earned, r.record, onBack = onBack, onReplay = { begin(true) }, onOpenReward = onOpenReward) { m, u -> ResultCard(r, m, u) } }
 }
 
+
+/** Nombre qui défile : une taille fixe (QuizText se remesure, donc s'éteint, à chaque changement). */
+@Composable
+private fun Count(n: Int, sp: Float) = Text("$n", fontSize = sp.sp, fontFamily = QuizFont, fontWeight = FontWeight.Black, color = QuizInk, maxLines = 1, softWrap = false)
 
 @Composable
 private fun Menu(land: Boolean, unit: Float, board: String, onPlay: () -> Unit) = Box(Modifier.fillMaxSize()) {
