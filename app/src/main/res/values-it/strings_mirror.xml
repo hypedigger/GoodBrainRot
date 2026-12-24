@@ -15,6 +15,7 @@
     <string name="mirror_where">Dove sei?</string>
     <string name="mirror_why">Perché l\'animale copi le smorfie del bambino, l\'app ha bisogno della fotocamera frontale. L\'immagine diventa subito movimento, su questo telefono: non viene mai mostrata, mai salvata, mai inviata.</string>
     <string name="mirror_allow">Consenti la fotocamera</string>
+    <string name="mirror_without">Gioca senza fotocamera</string>
     <string name="mirror_blocked">La fotocamera è disattivata per questa app. Puoi consentirla nelle impostazioni del telefono.</string>
     <string name="mirror_cam_on">Fotocamera accesa</string>
     <string name="mirror_cam_off">Fotocamera spenta</string>

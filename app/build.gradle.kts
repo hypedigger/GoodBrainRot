@@ -100,7 +100,11 @@ android {
     // (tests sur le PC : android.util.Log et compagnie ne font rien au lieu de lever une exception)
     testOptions { unitTests.isReturnDefaultValues = true }
     // Bibliothèque native du miroir : comprimée dans l'APK (4 fois moins à télécharger).
-    packaging { jniLibs.useLegacyPackaging = true }
+    packaging {
+        jniLibs.useLegacyPackaging = true
+        // (x86 32 bits : aucun téléphone ; le jeu y marcherait sans caméra)
+        jniLibs.excludes += "lib/x86/libtensorflowlite_jni.so"
+    }
     buildFeatures {
         compose = true
         buildConfig = true

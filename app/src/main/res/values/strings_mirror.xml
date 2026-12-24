@@ -15,6 +15,7 @@
     <string name="mirror_where">Where are you?</string>
     <string name="mirror_why">So that the animal can copy your child\'s faces, the app needs the front camera. The picture is turned into movements on this phone, right away: it is never shown, never saved and never sent.</string>
     <string name="mirror_allow">Allow the camera</string>
+    <string name="mirror_without">Play without the camera</string>
     <string name="mirror_blocked">The camera is switched off for this app. You can allow it in the phone\'s settings.</string>
     <string name="mirror_cam_on">Camera on</string>
     <string name="mirror_cam_off">Camera off</string>

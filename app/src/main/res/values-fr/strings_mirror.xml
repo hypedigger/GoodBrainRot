@@ -15,6 +15,7 @@
     <string name="mirror_where">Où es-tu ?</string>
     <string name="mirror_why">Pour que l\'animal copie les grimaces de votre enfant, l\'appli a besoin de la caméra avant. L\'image est aussitôt changée en mouvements, sur ce téléphone : elle n\'est jamais montrée, jamais enregistrée, jamais envoyée.</string>
     <string name="mirror_allow">Autoriser la caméra</string>
+    <string name="mirror_without">Jouer sans caméra</string>
     <string name="mirror_blocked">La caméra est coupée pour cette appli. Vous pouvez l\'autoriser dans les réglages du téléphone.</string>
     <string name="mirror_cam_on">Caméra allumée</string>
     <string name="mirror_cam_off">Caméra coupée</string>
