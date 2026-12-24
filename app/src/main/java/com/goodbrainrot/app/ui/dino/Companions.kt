@@ -86,7 +86,7 @@ internal object Companions {
             front = arrayOf(v(0.125f, 0.385f, 0.185f), v(0.142f, 0.230f, 0.180f), v(0.145f, 0.085f, 0.190f)), rear = arrayOf(v(0.120f, 0.385f, -0.255f), v(0.145f, 0.235f, -0.205f), v(0.148f, 0.085f, -0.265f)),
             skin = coat, dark = deep, light = cream, ink = 0x3A201AL, brow = deep, crest = plum, crestIn = plum, crestEdge = saffron, shell = 0xD9A86CL, shellSpot = plum,
             spots = FloatArray(0), bib = FloatArray(0), chin = FloatArray(0), pace = 1.12f, tall = 0.98f,
-            rig = Rig(reach = 0.93f, mouth = 0.76f, hips = v(0f, 0.445f, -0.25f), chest = v(0f, 0.465f, 0.04f), ear = v(0.205f, 1.075f, 0.34f), trot = true, quick = 1.28f, bob = 1.7f, wag = 1.7f, flop = true, start = 0.46f, low = 0.13f),
+            rig = Rig(reach = 0.93f, mouth = 0.76f, hips = v(0f, 0.445f, -0.25f), chest = v(0f, 0.465f, 0.04f), ear = v(0.205f, 1.075f, 0.34f), trot = true, quick = 1.28f, bob = 1.7f, wag = 1.7f, flop = true, start = 0.46f, low = 0.13f, nap = floatArrayOf(84f, 8f, 18f, 0f)),
             coat = Coat(listOf(
                 bodyPart(body, 0.0205f) { x, y, z, nx, ny, nz ->
                     val ax = abs(x); paint(coat); mix(deep, 0.45f * smooth(0.55f, 1f, ny) * smooth(0.22f, 0.05f, ax))
@@ -141,7 +141,7 @@ internal object Companions {
             front = arrayOf(v(0.095f, 0.375f, 0.175f), v(0.105f, 0.225f, 0.165f), v(0.106f, 0.080f, 0.180f)), rear = arrayOf(v(0.095f, 0.375f, -0.270f), v(0.118f, 0.230f, -0.210f), v(0.118f, 0.080f, -0.275f)),
             skin = coat, dark = stripe, light = white, ink = 0x33242CL, brow = stripe, crest = coral, crestIn = coral, crestEdge = coral, shell = 0xD9A86CL, shellSpot = coral,
             spots = FloatArray(0), bib = FloatArray(0), chin = FloatArray(0), pace = 1f, tall = 0.92f,
-            rig = Rig(reach = 0.86f, mouth = 0.71f, hips = v(0f, 0.430f, -0.27f), chest = v(0f, 0.445f, 0.04f), ear = v(0.155f, 1.035f, 0.385f), quick = 1.12f, bob = 0.7f, sway = 0.6f, wag = 0.42f, start = 0.46f, low = 0.15f),
+            rig = Rig(reach = 0.86f, mouth = 0.71f, hips = v(0f, 0.430f, -0.27f), chest = v(0f, 0.445f, 0.04f), ear = v(0.155f, 1.035f, 0.385f), quick = 1.12f, bob = 0.7f, sway = 0.6f, wag = 0.42f, start = 0.46f, low = 0.15f, nap = floatArrayOf(52f, 12f, 14f, 6f)),
             coat = Coat(listOf(
                 bodyPart(body, 0.0190f) { x, y, z, _, ny, nz ->
                     val ax = abs(x); paint(coat); mix(0x6F7F96L, 0.40f * smooth(0.5f, 1f, ny)); val w = wave(x, y, z)
@@ -240,7 +240,7 @@ internal object Companions {
             front = arrayOf(v(0.130f, 0.385f, 0.205f), v(0.150f, 0.230f, 0.195f), v(0.152f, 0.085f, 0.205f)), rear = arrayOf(v(0.125f, 0.385f, -0.290f), v(0.152f, 0.235f, -0.235f), v(0.155f, 0.085f, -0.295f)),
             skin = coat, dark = stripe, light = cream, ink = 0x33191AL, brow = stripe, crest = coat, crestIn = coat, crestEdge = cream, shell = 0xD9A86CL, shellSpot = 0x5FA85AL,
             spots = FloatArray(0), bib = FloatArray(0), chin = FloatArray(0), pace = 0.98f, tall = 0.98f,
-            rig = Rig(reach = 1.00f, mouth = 0.75f, hips = v(0f, 0.445f, -0.29f), chest = v(0f, 0.465f, 0.04f), ear = v(0.190f, 1.050f, 0.41f), quick = 1.05f, bob = 0.9f, sway = 1.1f, wag = 0.50f, start = 0.46f, low = 0.15f),
+            rig = Rig(reach = 1.00f, mouth = 0.75f, hips = v(0f, 0.445f, -0.29f), chest = v(0f, 0.465f, 0.04f), ear = v(0.190f, 1.050f, 0.41f), quick = 1.05f, bob = 0.9f, sway = 1.1f, wag = 0.50f, start = 0.46f, low = 0.15f, nap = floatArrayOf(26f, 4f, 26f, 9f)),
             coat = Coat(listOf(
                 bodyPart(body, 0.0205f) { x, y, z, _, ny, nz ->
                     val ax = abs(x); val w = wave(x, y, z); paint(coat); mix(back, 0.55f * smooth(0.4f, 1f, ny))

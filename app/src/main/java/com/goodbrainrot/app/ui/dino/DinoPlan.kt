@@ -49,11 +49,13 @@ internal class Face(val eye: FloatArray, val axis: FloatArray, val eyeR: FloatAr
  * [hips], [chest], [hinge], [ear], [loose] : pivots du bassin, de la poitrine, de la mâchoire, d'une oreille, d'un bout d'écharpe
  * (null : place ordinaire, ou rien). [biped] : deux pattes et deux ailerons ; [trot] : les pattes en diagonale vont ensemble ;
  * [quick] : cadence des pas ; [bob], [sway] : le corps monte, se balance ; [wag] : vivacité de la queue ; [flop] : oreilles tombantes ;
- * [start] : taille en sortant de l'œuf ou du carton ; [low] : de combien il s'abaisse, tapi.
+ * [start] : taille en sortant de l'œuf ou du carton ; [low] : de combien il s'abaisse, tapi ;
+ * [nap] : de combien chaque morceau de la queue descend quand il dort (null : il dort comme les dinosaures).
  */
 internal class Rig(
     val reach: Float, val mouth: Float, val hips: FloatArray? = null, val chest: FloatArray? = null, val hinge: FloatArray? = null, val ear: FloatArray? = null, val loose: FloatArray? = null,
-    val biped: Boolean = false, val trot: Boolean = false, val quick: Float = 1f, val bob: Float = 1f, val sway: Float = 1f, val wag: Float = 1f, val flop: Boolean = false, val start: Float = 0.52f, val low: Float = 0.12f
+    val biped: Boolean = false, val trot: Boolean = false, val quick: Float = 1f, val bob: Float = 1f, val sway: Float = 1f, val wag: Float = 1f, val flop: Boolean = false, val start: Float = 0.52f, val low: Float = 0.12f,
+    val nap: FloatArray? = null
 )
 
 /** Tout ce qui distingue une espèce. Les couleurs sont en 0xRRGGBB. */
