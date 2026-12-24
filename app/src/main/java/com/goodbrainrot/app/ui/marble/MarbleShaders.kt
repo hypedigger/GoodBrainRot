@@ -65,15 +65,17 @@ void main() { vec4 p = uM * vec4(aP, 1.0); vP = p.xyz; vN = mat3(uM) * aN.xyz; v
 in vec3 vP; in vec3 vN; in vec2 vUv; in vec3 vC; in float vA; flat in int vMat; in vec3 vG;
 uniform sampler2DArray uTex; uniform vec4 uGlow; uniform float uAlpha;
 out vec4 o;
+/** Le fil fin s'efface avant de devenir plus petit que l'image : rien ne scintille. */
+vec4 grain(vec2 q, float l) { float px = max(length(dFdx(q)), length(dFdy(q))) * 512.0; return texture(uTex, vec3(q, l), 2.6 * smoothstep(0.35, 2.2, px)); }
 void main() {
   vec3 n = normalize(vN); vec3 v = normalize(uEye - vP); if (dot(n, v) < 0.0 && uAlpha > 1.5) n = -n; vec3 col = lin(vC); float rough = 0.6; float metal = 0.0; float relief = 0.0; vec4 t; float dist = length(uEye - vP);
-  if (vMat == 0) { t = texture(uTex, vec3(vUv * vec2(0.30, 0.62), 0.0)); col *= mix(vec3(0.62, 0.50, 0.38), vec3(1.16, 1.14, 1.08), t.r * 1.35 - 0.12); col *= 1.0 - 0.30 * t.b; rough = 0.50 + 0.2 * t.b; relief = 0.010; }
-  else if (vMat == 4) { t = texture(uTex, vec3(vUv * vec2(0.115, 0.30), 1.0)); col *= mix(vec3(0.50, 0.38, 0.27), vec3(1.18, 1.14, 1.06), t.r * 1.45 - 0.16); col *= 1.0 - 0.42 * t.b; rough = 0.58; relief = 0.016; }
-  else if (vMat == 5) { t = texture(uTex, vec3(vUv * vec2(0.095, 0.27), 2.0)); col *= mix(vec3(0.42, 0.32, 0.25), vec3(1.30, 1.22, 1.12), t.r * 1.5 - 0.15); col *= 1.0 - 0.45 * t.b; rough = 0.42; relief = 0.012; }
+  if (vMat == 0) { t = grain(vUv * vec2(0.17, 0.46), 0.0); col *= mix(vec3(0.70, 0.58, 0.46), vec3(1.14, 1.12, 1.07), t.r * 1.30 - 0.10); col *= 1.0 - 0.16 * t.b; rough = 0.52; relief = 0.0045; }
+  else if (vMat == 4) { vec2 q = vUv + vec2(0.9 * sin(vUv.y * 0.43), 0.16 * sin(vUv.x * 0.37 + 0.8) + 0.10 * sin(vUv.x * 0.83)); t = grain(q * vec2(0.072, 0.21), 1.0); col *= mix(vec3(0.60, 0.48, 0.37), vec3(1.15, 1.12, 1.06), t.r * 1.35 - 0.12); col *= 1.0 - 0.18 * t.b; rough = 0.60; relief = 0.007; }
+  else if (vMat == 5) { t = grain(vUv * vec2(0.075, 0.24), 2.0); col *= mix(vec3(0.42, 0.32, 0.25), vec3(1.30, 1.22, 1.12), t.r * 1.5 - 0.15); col *= 1.0 - 0.22 * t.b; rough = 0.44; relief = 0.006; }
   else if (vMat == 6) { t = texture(uTex, vec3(vP.xy * 0.11, 3.0)); col *= 0.90 + 0.20 * t.r; rough = 0.95; relief = 0.012; }
-  else if (vMat == 1) { t = texture(uTex, vec3(vUv * vec2(0.5, 1.1), 0.0)); col *= 0.96 + 0.10 * (t.a - 0.5) + 0.16 * (t.r - 0.45); rough = 0.70; relief = 0.0022; }
+  else if (vMat == 1) { t = grain(vUv * vec2(0.24, 0.8), 0.0); col *= 0.96 + 0.10 * (t.a - 0.5) + 0.16 * (t.r - 0.45); rough = 0.70; relief = 0.0022; }
   else if (vMat == 7) { t = texture(uTex, vec3(vUv * 1.3, 3.0)); col *= 0.80 + 0.40 * t.a; rough = 0.98; relief = 0.02; }
-  else { t = texture(uTex, vec3(vUv * vec2(0.35, 1.9), 0.0)); metal = 1.0; rough = (vMat == 3 ? 0.30 : 0.34) + 0.25 * (t.a - 0.5); relief = 0.0035; }
+  else { t = grain(vUv * vec2(0.22, 1.1), 0.0); metal = 1.0; rough = (vMat == 3 ? 0.30 : 0.34) + 0.25 * (t.a - 0.5); relief = 0.0010; }
 #ifdef BUMP
   { vec3 dx = dFdx(vP); vec3 dy = dFdy(vP); float hx = dFdx(t.a); float hy = dFdy(t.a); vec3 r1 = cross(dy, n); vec3 r2 = cross(n, dx); float det = dot(dx, r1); vec3 g = (r1 * hx + r2 * hy) * sign(det); n = normalize(abs(det) * n - g * relief * smoothstep(26.0, 6.0, dist)); }
 #endif
@@ -120,9 +122,9 @@ out vec4 o;
 vec3 rot(vec3 p) { return p + 2.0 * cross(-uQ.xyz, cross(-uQ.xyz, p) + uQ.w * p); }
 /** Les rubans pris dans le verre : (couleur, opacité) en un point de la bille. */
 vec4 swirl(vec3 p) {
-  float r = length(p.xy); float tw = p.z * uType.x; float a = atan(p.y, p.x) + tw; float k = uType.y; float pole = smoothstep(0.96, 0.55, abs(p.z)); float len = 0.80 * sqrt(max(0.0, 1.0 - p.z * p.z));
-  float w = cos(a * k); float s = smoothstep(uType.z, 1.0, w) * smoothstep(len, len - 0.10, r) * smoothstep(0.02, 0.14, r) * pole; float side = sin(a * k * 0.5 + 0.8);
-  vec4 c = vec4(mix(uA, uB, smoothstep(-0.12, 0.12, side)), s);
+  float r = length(p.xy); float a = atan(p.y, p.x) + p.z * uType.x + r * 1.1 + 0.30 * sin(p.z * 3.1 + 0.7); float k = uType.y; float pole = smoothstep(0.96, 0.55, abs(p.z)); float len = 0.80 * sqrt(max(0.0, 1.0 - p.z * p.z));
+  float w = cos(a * k); float s = smoothstep(uType.z, 1.0, w) * smoothstep(len, len - 0.10, r) * smoothstep(0.02, 0.14, r) * pole; float side = sin(a * k);
+  vec4 c = vec4(mix(uA, uB, smoothstep(-0.45, 0.45, side)), s);
   // de fins filets blancs, près de la surface
   float f = smoothstep(0.90, 0.985, cos(a * k * 3.0 + p.z * 1.4)) * smoothstep(0.07, 0.02, abs(r - 0.86 * sqrt(max(0.0, 1.0 - p.z * p.z * 0.92)))) * uType.w * pole; c = mix(c, vec4(0.95, 0.93, 0.88, 1.0), f); return c;
 }

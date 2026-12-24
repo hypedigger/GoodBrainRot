@@ -19,7 +19,7 @@ internal class Mesh(val verts: ByteBuffer, val index: ByteBuffer, val nv: Int, v
 internal class Turner {
     private var f = FloatArray(4096); private var c = IntArray(1024); private var n = 0; private var ix = IntArray(4096); private var ni = 0
     /** Couleur, matière et décalage du fil du bois des prochains sommets. */
-    var color = 0xE2BE90; var mat = Mat.BEECH; var u0 = 0f; var ao = 1f
+    var color = 0xE2BE90; var mat = Mat.BEECH; var u0 = 0f; var w0 = 0f; var ao = 1f
     /** Décalage appliqué aux prochaines formes. */
     var ox = 0f; var oy = 0f; var oz = 0f
     val empty get() = ni == 0
@@ -27,7 +27,7 @@ internal class Turner {
 
     fun v(x: Float, y: Float, z: Float, nx: Float, ny: Float, nz: Float, u: Float, w: Float, a: Float = ao): Int {
         if ((n + 1) * 9 > f.size) f = f.copyOf(f.size * 2); if ((n + 1) * 2 > c.size) c = c.copyOf(c.size * 2); val o = n * 9
-        f[o] = x + ox; f[o + 1] = y + oy; f[o + 2] = z + oz; f[o + 3] = nx; f[o + 4] = ny; f[o + 5] = nz; f[o + 6] = u + u0; f[o + 7] = w; f[o + 8] = a; c[n * 2] = color; c[n * 2 + 1] = mat.ordinal; return n++
+        f[o] = x + ox; f[o + 1] = y + oy; f[o + 2] = z + oz; f[o + 3] = nx; f[o + 4] = ny; f[o + 5] = nz; f[o + 6] = u + u0; f[o + 7] = w + w0; f[o + 8] = a; c[n * 2] = color; c[n * 2 + 1] = mat.ordinal; return n++
     }
     fun tri(a: Int, b: Int, d: Int) { if (ni + 3 > ix.size) ix = ix.copyOf(ix.size * 2); ix[ni++] = a; ix[ni++] = b; ix[ni++] = d }
     fun quad(a: Int, b: Int, d: Int, e: Int) { tri(a, b, d); tri(a, d, e) }
@@ -35,24 +35,24 @@ internal class Turner {
     /** Un point de profil : de côté, de haut, sa normale, son ombre ; [cut] : l'arête suivante commence ici. */
     class P(val s: Float, val h: Float, val ns: Float, val nh: Float, val a: Float = 1f, val rgb: Int = -1, val m: Mat? = null)
 
-    /** Balaie des bandes de profil le long d'un chemin ([r], ou une partie). Chaque bande est lisse ; entre deux bandes, une arête vive. */
-    fun sweep(r: Rail3, strips: List<List<P>>, from: Int = 0, to: Int = r.n - 1, step: Int = 1, caps: Boolean = true, squash: Float = 1f) {
+    /** Balaie des bandes de profil le long d'un chemin ([r], ou une partie). [caps] : bouts fermés (1 : le début, 2 : la fin). Chaque bande est lisse ; entre deux bandes, une arête vive. */
+    fun sweep(r: Rail3, strips: List<List<P>>, from: Int = 0, to: Int = r.n - 1, step: Int = 1, caps: Int = 3, squash: Float = 1f) {
         val ks = ArrayList<Int>(); var k = from; while (k < to) { ks += k; k += step }; ks += to; val keepC = color; val keepM = mat
         for (st in strips) {
             var prev = -1; var per = 0f
             for (k2 in ks) {
-                val i = k2 * 3; val tx = r.t[i]; val ty = r.t[i + 1]; val tz = r.t[i + 2]; val ux = r.up[i]; val uy = r.up[i + 1]; val uz = r.up[i + 2]; val sx = ty * uz - tz * uy; val sy = tz * ux - tx * uz; val sz = tx * uy - ty * ux
+                val i = k2 * 3; val tx = r.t[i]; val ty = r.t[i + 1]; val tz = r.t[i + 2]; val ux = r.up[i]; val uy = r.up[i + 1]; val uz = r.up[i + 2]; var sx = ty * uz - tz * uy; var sy = tz * ux - tx * uz; var sz = tx * uy - ty * ux; val sl = max(1e-5f, sqrt(sx * sx + sy * sy + sz * sz)); sx /= sl; sy /= sl; sz /= sl
                 val first = n; per = 0f
                 for ((j, p) in st.withIndex()) { if (j > 0) per += hypot(p.s - st[j - 1].s, p.h - st[j - 1].h); if (p.rgb >= 0) color = p.rgb; if (p.m != null) mat = p.m
                     val s = p.s * squash; v(r.p[i] + sx * s + ux * p.h, r.p[i + 1] + sy * s + uy * p.h, r.p[i + 2] + sz * s + uz * p.h, sx * p.ns + ux * p.nh, sy * p.ns + uy * p.nh, sz * p.ns + uz * p.nh, k2 * r.step, per + st[0].s, p.a) }
                 if (prev >= 0) for (j in 0 until st.size - 1) quad(prev + j, first + j, first + j + 1, prev + j + 1); prev = first
             }
         }
-        if (caps) for (e in 0..1) {
+        for (e in 0..1) { if (caps shr e and 1 == 0) continue
             val i = ks[if (e == 0) 0 else ks.size - 1] * 3; val g = if (e == 0) -1f else 1f; val tx = r.t[i]; val ty = r.t[i + 1]; val tz = r.t[i + 2]; val ux = r.up[i]; val uy = r.up[i + 1]; val uz = r.up[i + 2]; val sx = ty * uz - tz * uy; val sy = tz * ux - tx * uz; val sz = tx * uy - ty * ux
             color = keepC; mat = keepM; val all = strips.flatten(); val ring = ArrayList<Int>(); for (p in all) ring += v(r.p[i] + sx * p.s * squash + ux * p.h, r.p[i + 1] + sy * p.s * squash + uy * p.h, r.p[i + 2] + sz * p.s * squash + uz * p.h, tx * g, ty * g, tz * g, p.h * 0.5f, p.s, 0.9f)
             // le bout : un éventail depuis le milieu du dessous
-            val mid = v(r.p[i] - ux * 0.07f, r.p[i + 1] - uy * 0.07f, r.p[i + 2] - uz * 0.07f, tx * g, ty * g, tz * g, 0f, 0f, 0.9f)
+            val mid = v(r.p[i] - ux * 0.13f, r.p[i + 1] - uy * 0.13f, r.p[i + 2] - uz * 0.13f, tx * g, ty * g, tz * g, 0f, 0f, 0.9f)
             for (j in ring.indices) { val a = ring[j]; val b = ring[(j + 1) % ring.size]; if (e == 0) tri(mid, a, b) else tri(mid, b, a) }
         }
         color = keepC; mat = keepM
