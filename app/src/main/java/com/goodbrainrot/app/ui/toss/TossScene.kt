@@ -16,19 +16,21 @@ import kotlin.math.tan
 
 /** Le grand lancer — la mise en scène 3D : yéti en fourrure, boule qui vole, piste enneigée. Même contrat que [ToyScene]. */
 internal class TossScene(first: TossWorld) : ToyScene {
-    @Volatile private var pending: TossWorld? = first
-    @Volatile private var go = false
+    private val desk = TossDesk()
     private val taps = java.util.concurrent.atomic.AtomicInteger()
     /** Record à battre, en nombre affiché ; une étoile l'attend sur la piste. */
     @Volatile var record = 0
-    val heard = ConcurrentLinkedQueue<TossEvent>()
+    /** Un événement et le numéro de sa partie : l'écran n'écoute que [run]. */
+    class Heard(val run: Int, val event: TossEvent)
+    val heard = ConcurrentLinkedQueue<Heard>()
+    val run: Int get() = desk.asked
     @Volatile var phase = TossPhase.READY; private set
     @Volatile var distance = 0; private set
     @Volatile var closing = 1f; private set
     @Volatile var puffs = 0; private set
 
-    fun load(w: TossWorld, now: Boolean) { taps.set(0); go = now; pending = w }
-    fun play() { go = true }
+    fun load(w: TossWorld, now: Boolean) { taps.set(0); desk.load(w, now) }
+    fun play() = desk.play()
     fun tap() { taps.incrementAndGet() }
 
     private var w = first
@@ -47,13 +49,14 @@ internal class TossScene(first: TossWorld) : ToyScene {
     private fun mix(p: Float, q: Float, k: Float) = p + (q - p) * k.coerceIn(0f, 1f)
 
     override fun update(dt: Float, aspect: Float, g: ToyGfx) {
-        pending?.let { w = it; pending = null; fresh = true; joy = 0f }
-        if (go) { go = false; w.start(); taps.set(0) }
+        desk.take()?.let { w = it; fresh = true; joy = 0f }
+        if (desk.go && w.phase == TossPhase.READY) { w.start(); taps.set(0) }
         while (taps.get() > 0) { taps.decrementAndGet(); w.tap() }
         w.step(dt)
-        while (w.events.isNotEmpty()) { val e = w.events.removeFirst(); show(e, g); heard.add(e) }
         phase = w.phase; puffs = w.puffs; closing = if (w.phase == TossPhase.WIND && w.whiff < 0f) w.closing else 1f
         distance = if (w.phase == TossPhase.FLY || w.phase == TossPhase.STOP) w.distance() else 0
+        // (l'état d'abord, les nouvelles ensuite : l'écran qui les entend le lit à jour)
+        while (w.events.isNotEmpty()) { val e = w.events.removeFirst(); show(e, g); heard.add(Heard(desk.playing, e)) }
         time += dt; joy = max(0f, joy - dt); squash = max(0f, squash - dt * 5f)
 
         // caméra : portrait serré au menu, puis le yéti et sa boule, puis la boule qui file
