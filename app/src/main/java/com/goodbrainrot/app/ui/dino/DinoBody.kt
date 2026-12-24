@@ -56,7 +56,7 @@ internal class DinoBody(val plan: Plan, private val rnd: Random = Random(7)) {
     private val headYaw = Spring(0f, 1.5f, 0.85f); private val headPitch = Spring(0f, 1.6f, 0.9f); private val roll = Spring(0f, 2.2f, 0.7f); private val down = Spring(0f, 1.6f, 0.9f)
     private val nodS = Spring(0f, 1.8f, 0.85f); private val tiltS = Spring(0f, 1.6f, 0.6f); private val leanS = Spring(0f, 1.4f, 0.6f); private val jawS = Spring(0f, 5f, 0.8f); private val bend = Spring(0f, 1.6f, 0.8f)
     private val tailYaw = Array(4) { Spring(0f, 1.9f - it * 0.22f, 0.45f) }; private val tailPitch = Array(4) { Spring(0f, 1.8f - it * 0.2f, 0.5f) }
-    private val crouchS = Spring(0f, 2.6f, 0.9f); private val sitS = Spring(0f, 1.7f, 0.85f); private val bowS = Spring(0f, 1.5f, 0.85f); private val flapS = Spring(0f, 3f, 0.5f); private val curlS = Spring(0f, 2.2f, 0.8f)
+    private val crouchS = Spring(0f, 2.6f, 0.9f); private val sitS = Spring(0f, 1.7f, 0.85f); private val bowS = Spring(0f, 1.5f, 0.85f); private val flapS = Spring(0f, 3f, 0.5f); private val curlS = Spring(0f, 2.2f, 0.8f); private val napS = Spring(0f, 1.1f, 1f)
     private val earOut = Array(2) { Spring(0f, 3.2f, 0.32f) }; private val earAlong = Array(2) { Spring(0f, 2.6f, 0.35f) }; private val endOut = Spring(0f, 1.7f, 0.35f); private val endAlong = Spring(0f, 1.6f, 0.4f)
     private var headY = Float.NaN; private var twitchAt = 2f; private var twitch = 0f; private var twitchSide = 0; private val chance = Random(11)
     private val rig = plan.rig; private val legs = if (rig.biped) 2..3 else 0..3; private val swing = if (rig.biped) 0.40f else if (rig.trot) 0.44f else 0.36f; private val offset = if (rig.biped) PAIR else if (rig.trot) TROT else OFFSET
@@ -152,7 +152,7 @@ internal class DinoBody(val plan: Plan, private val rnd: Random = Random(7)) {
         val drop = down.to(lie, dt); val sh = if (shake > 0f) sin(t * 46f) * shake else 0f
         curlS.to(curl, dt)
         // endormi, l'animal à poil se pose pour de bon : le ventre au sol, la queue enroulée contre lui
-        val nap = if (rig.nap != null) drop * drowsy else 0f; var laidBy = 0f
+        val nap = if (rig.nap != null) napS.to(drop * drowsy, dt).coerceIn(0f, 1f) else 0f; var laidBy = 0f
         // ---- bassin : monte et descend deux fois par foulée, roule vers la patte d'appui
         M4.id(root); M4.move(root, x, hop, z); M4.ry(root, yaw); val rolled = abs(wrap(roll3)); val free = rolled > 0.01f || tip != 0f || loose > 0f; if (free) { val c0 = plan.body[0].b * size; M4.move(root, 0f, c0, 0f); M4.rx(root, tip); M4.rz(root, roll3); M4.move(root, 0f, -c0, 0f) }
         M4.size(root, size * (1f / sqrt(squash)), size * squash, size * (1f / sqrt(squash)))
