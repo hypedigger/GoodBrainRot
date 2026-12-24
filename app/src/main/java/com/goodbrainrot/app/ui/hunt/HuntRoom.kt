@@ -70,6 +70,9 @@ internal class RoomPan(private val w: Float, private val h: Float) {
     fun step(dt: Float) {
         if (!goX.isNaN()) { val k = 1f - kotlin.math.exp(-dt * 9f); put(x + (goX - x) * k, y + (goY - y) * k); if (kotlin.math.hypot(goX - x, goY - y) < 2f || x <= EDGE || x >= w - EDGE || y <= EDGE || y >= h - EDGE) goX = Float.NaN }
         aim(1f - kotlin.math.exp(-dt * 3.2f))
+        // (un doigt rapide ne sème pas l'image : le rond ne sort jamais de l'écran)
+        val mx = vw * 0.12f; val my = vh * 0.12f
+        left = left.coerceIn(x - vw + mx, x - mx).coerceIn(0f, max(0f, w - vw)); top = top.coerceIn(y - vh + my, y - my).coerceIn(0f, max(0f, h - vh))
     }
     /** Le rond, à l'écran. */
     val sx: Float get() = (x - left) * scale; val sy: Float get() = (y - top) * scale
