@@ -87,6 +87,9 @@ val TOP_HUBS = listOf(
 fun homeHubs(age: AgeBand): List<MenuEntry> = (if (age == AgeBand.AGE_3_4) TOP_HUBS.sortedBy { it.route != Routes.HUB_LITTLE } else TOP_HUBS) +
     MenuEntry(Routes.HOUSE, "", R.string.house_open, iconRes = R.drawable.ic_house)
 
+/** Le concert reste fermé tant que ses sons n'ont pas été écoutés et validés. */
+internal const val CONCERT_OPEN = false
+
 /** Contenu de chaque hub. */
 fun hubChildren(hubRoute: String): List<MenuEntry> = when (hubRoute) {
     Routes.HUB_MUSIC -> listOf(
@@ -97,7 +100,7 @@ fun hubChildren(hubRoute: String): List<MenuEntry> = when (hubRoute) {
         MenuEntry(Routes.MPC_ELECTRO, "🎚️", R.string.activity_mpc_electro, iconRes = R.drawable.ic_pad_synth),
         MenuEntry(Routes.LEARN, "", R.string.activity_learn, iconRes = R.drawable.ic_learn),
         MenuEntry(Routes.CONCERT, "", R.string.activity_concert, iconRes = R.drawable.ic_concert)
-    )
+    ).filter { CONCERT_OPEN || it.route != Routes.CONCERT }
     // Musique › Apprentissage : on choisit l'instrument sur lequel apprendre
     Routes.LEARN -> listOf(
         MenuEntry(Routes.learnList(LearnInstrument.PIANO.key), "", R.string.activity_piano, iconRes = R.drawable.ic_piano),

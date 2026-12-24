@@ -731,7 +731,7 @@ private fun LessonEndOverlay(
     val scale = remember { Animatable(0f) }
     // « Jouer sur scène » : l'orchestre s'accorde pendant que l'enfant regarde ses étoiles
     val app = LocalContext.current
-    LaunchedEffect(Unit) { com.goodbrainrot.app.ui.concert.ConcertAudio.warm(app, listOf(inst to song)) }
+    if (CONCERT_OPEN) LaunchedEffect(Unit) { com.goodbrainrot.app.ui.concert.ConcertAudio.warm(app, listOf(inst to song)) }
     LaunchedEffect(party.done) {
         if (party.done) scale.animateTo(1f, spring(dampingRatio = Spring.DampingRatioMediumBouncy, stiffness = Spring.StiffnessMediumLow))
     }
@@ -797,7 +797,7 @@ private fun LessonEndOverlay(
             )
             // le morceau su se joue sur scène, avec l'orchestre ; ou bien on refait la leçon
             Row(modifier = Modifier.padding(top = if (small) 7.dp else 16.dp).fillMaxWidth().partyKeep(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                for (stage in listOf(true, false)) Box(
+                for (stage in if (CONCERT_OPEN) listOf(true, false) else listOf(false)) Box(
                     modifier = Modifier
                         .weight(if (stage) 1.35f else 1f)
                         .height(if (small) 48.dp else 64.dp)
