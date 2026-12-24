@@ -32,9 +32,10 @@ internal class MascotDraw {
     /**
      * Dessine la mascotte debout en (0, 0, 0), haute d'environ 2,2. [vp] : projection × vue ; [eye] : la caméra ;
      * [px] : taille d'un pixel de l'écran dans la scène, à l'endroit de la mascotte ; [fine] : de près, le maillage détaillé.
+     * [lamp] : une lampe proche (place, portée, rouge, vert, bleu, force).
      * Pour la placer ailleurs ou la mettre à une autre taille, on déplace la caméra ([vp] et [eye]).
      */
-    fun draw(c: Mascot, s: MascotSink, vp: FloatArray, ex: Float, ey: Float, ez: Float, px: Float, fine: Boolean, tint: Int = 0xFFFFFF, tintForce: Float = 0f) = synchronized(c) {
+    fun draw(c: Mascot, s: MascotSink, vp: FloatArray, ex: Float, ey: Float, ez: Float, px: Float, fine: Boolean, tint: Int = 0xFFFFFF, tintForce: Float = 0f, lamp: FloatArray? = null) = synchronized(c) {
         val q = c.cur
         val look = c.costume.look
         val here = c.presence
@@ -58,6 +59,7 @@ internal class MascotDraw {
 
         s.program(MascotSink.SOLID); s.mat("uVP", vp); s.vec("uEye", ex, ey, ez); s.vec("uAlpha", 1f)
         s.vec("uTint", (tint shr 16 and 255) / 255f, (tint shr 8 and 255) / 255f, (tint and 255) / 255f, tintForce)
+        if (lamp != null) { s.vec("uLamp", lamp[0], lamp[1], lamp[2], lamp[3]); s.vec("uLampC", lamp[4], lamp[5], lamp[6], lamp[7]) } else s.vec("uLampC", 0f)
         s.vec("uSq", wide, sq, wide); s.vec("uBend", q[Mascot.LEAN], 0f, q[Mascot.TWIST])
         s.vec("uWob", c.wobble, c.time * 21f, c.breath)
 
@@ -177,9 +179,9 @@ internal class MascotDraw {
         fun mul(o: FloatArray, l: FloatArray, r: FloatArray) { for (j in 0..3) for (i in 0..3) { var s = 0f; for (k in 0..3) s += l[k * 4 + i] * r[j * 4 + k]; o[j * 4 + i] = s } }
 
         /** Caméra : [fov] vertical en radians, placée en (ex, ey, ez), qui vise (tx, ty, tz) ; écrit projection × vue. */
-        fun camera(vp: FloatArray, fov: Float, aspect: Float, ex: Float, ey: Float, ez: Float, tx: Float, ty: Float, tz: Float) {
+        fun camera(vp: FloatArray, fov: Float, aspect: Float, ex: Float, ey: Float, ez: Float, tx: Float, ty: Float, tz: Float, near: Float = 0.5f, far: Float = 40f) {
             val p = FloatArray(16); val v = FloatArray(16)
-            val f = 1f / kotlin.math.tan(fov / 2f); val n = 0.5f; val z = 40f
+            val f = 1f / kotlin.math.tan(fov / 2f); val n = near; val z = far
             p[0] = f / aspect; p[5] = f; p[10] = (z + n) / (n - z); p[11] = -1f; p[14] = 2f * z * n / (n - z)
             var fx = ex - tx; var fy = ey - ty; var fz = ez - tz; var l = 1f / len(fx, fy, fz); fx *= l; fy *= l; fz *= l
             var rx = fz; var rz = -fx; l = 1f / len(rx, 0f, rz); rx *= l; rz *= l

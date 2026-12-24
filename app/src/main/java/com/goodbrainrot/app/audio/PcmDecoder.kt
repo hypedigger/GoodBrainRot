@@ -8,6 +8,7 @@ import android.media.MediaFormat
 import java.io.ByteArrayOutputStream
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
+import kotlin.math.max
 
 /**
  * Décode un fichier audio de res/raw (OGG Vorbis…) en PCM 16 bits entrelacé, d'un bloc (MediaExtractor + MediaCodec).
@@ -33,7 +34,10 @@ internal object PcmDecoder {
     /** Un fichier de assets/. */
     fun decodeAsset(ctx: Context, path: String): Pcm = decode(ctx.assets.openFd(path))
 
-    private fun decode(afd: AssetFileDescriptor): Pcm {
+    /** Un fichier des assets, dont on ne garde que les [maxSeconds] premières secondes. */
+    fun decode(ctx: Context, asset: String, maxSeconds: Float): Pcm = decode(ctx.assets.openFd(asset), maxSeconds)
+
+    private fun decode(afd: AssetFileDescriptor, maxSeconds: Float = Float.MAX_VALUE): Pcm {
         val ex = MediaExtractor()
         ex.setDataSource(afd.fileDescriptor, afd.startOffset, afd.length)
         afd.close()
@@ -54,18 +58,18 @@ internal object PcmDecoder {
         var ch = fmt.getInteger(MediaFormat.KEY_CHANNEL_COUNT)
         var inEos = false; var outEos = false
         while (!outEos) {
-            if (!inEos) {
-                val inIdx = codec.dequeueInputBuffer(10000)
-                if (inIdx >= 0) {
-                    val ib = codec.getInputBuffer(inIdx)!!
-                    val sz = ex.readSampleData(ib, 0)
-                    if (sz < 0) {
-                        codec.queueInputBuffer(inIdx, 0, 0, 0, MediaCodec.BUFFER_FLAG_END_OF_STREAM)
-                        inEos = true
-                    } else {
-                        codec.queueInputBuffer(inIdx, 0, sz, ex.sampleTime, 0)
-                        ex.advance()
-                    }
+            // toutes les cases libres d'un coup : un paquet Vorbis est minuscule, attendre la sortie après chacun coûtait des secondes
+            while (!inEos) {
+                val inIdx = codec.dequeueInputBuffer(0)
+                if (inIdx < 0) break
+                val ib = codec.getInputBuffer(inIdx)!!
+                val sz = ex.readSampleData(ib, 0)
+                if (sz < 0) {
+                    codec.queueInputBuffer(inIdx, 0, 0, 0, MediaCodec.BUFFER_FLAG_END_OF_STREAM)
+                    inEos = true
+                } else {
+                    codec.queueInputBuffer(inIdx, 0, sz, ex.sampleTime, 0)
+                    ex.advance()
                 }
             }
             val outIdx = codec.dequeueOutputBuffer(info, 10000)
@@ -80,6 +84,7 @@ internal object PcmDecoder {
                 }
                 codec.releaseOutputBuffer(outIdx, false)
                 if (info.flags and MediaCodec.BUFFER_FLAG_END_OF_STREAM != 0) outEos = true
+                if (out.size() / 2f / max(1, ch) / sr >= maxSeconds) outEos = true
             } else if (outIdx == MediaCodec.INFO_OUTPUT_FORMAT_CHANGED) {
                 val of = codec.outputFormat
                 sr = of.getInteger(MediaFormat.KEY_SAMPLE_RATE)

@@ -82,7 +82,7 @@ internal class VroumFx(ctx: Context) {
     /** À appeler une fois par image depuis le Canvas du jeu. [scoreAt] = centre de la carte de score (null : pas de comètes) ;
      *  [lane] = bandeau où poser les messages (null : aucun message). */
     fun draw(scope: DrawScope, g: VroumGame, scoreAt: Offset?, lane: VCalloutLane?) = with(scope) {
-        val now = System.nanoTime()
+        val now = FramePacer.playTime()
         val dt = if (lastNs == 0L) 0.016f else ((now - lastNs) / 1e9f).coerceIn(0f, 0.05f)
         lastNs = now
         val u = size.height / 100f

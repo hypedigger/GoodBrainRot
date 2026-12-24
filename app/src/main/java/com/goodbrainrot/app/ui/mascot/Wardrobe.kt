@@ -46,7 +46,7 @@ internal object Wardrobe {
     val version = mutableIntStateOf(0)
 
     fun progress(r: CostumeRule): Int = CostumeRules.progress(r, { Stats.learnedCount(categoryKey(it)) }, Settings.learnedSongs().size, Stats.totalLearned())
-    fun owns(c: Costume): Boolean = c == Costume.NONE || CostumeRules.ALL.first { it.costume == c }.let { progress(it) >= it.need }
+    fun owns(c: Costume): Boolean = c == Costume.NONE || CostumeRules.ALL.firstOrNull { it.costume == c }?.let { progress(it) >= it.need } == true
     /** Gagnés, mais pas encore montrés à l'enfant. */
     fun fresh(): List<Costume> { val seen = ChildData.set(SEEN); return CostumeRules.ALL.map { it.costume }.filter { it.name !in seen && owns(it) } }
     fun markSeen(list: List<Costume>) { if (list.isNotEmpty()) { ChildData.put(SEEN to ChildData.set(SEEN) + list.map { it.name }); version.intValue++ } }

@@ -9,6 +9,17 @@ import java.util.Date
 import java.util.Locale
 
 /**
+ * Partage entre les jours une session de [seconds] qui se termine [sinceMidnight] secondes après minuit :
+ * la part d'aujourd'hui d'abord, puis celle de la veille, et ainsi de suite.
+ */
+internal fun splitByDay(seconds: Long, sinceMidnight: Long): List<Long> {
+    val parts = arrayListOf(minOf(seconds, sinceMidnight.coerceAtLeast(0L)))
+    var left = seconds - parts[0]
+    while (left > 0L) { val part = minOf(left, 86_400L); parts.add(part); left -= part }
+    return parts
+}
+
+/**
  * Statistiques & maîtrise par **profil enfant** (clé = id du profil courant),
  * persistées en **SQLite** ([Db]) :
  *  - temps passé par jour,
@@ -112,16 +123,22 @@ object Stats {
         sessionStartMs = 0L
     }
 
+    /** Ajoute le temps d'une session qui se termine maintenant ; ce qui précède minuit revient à la veille. */
     fun addTime(seconds: Long) {
         if (seconds <= 0) return
         ensureLoaded()
-        val day = today()
-        val total = (timeByDay[day] ?: 0L) + seconds
-        timeByDay[day] = total
-        db.writableDatabase.execSQL(
-            "INSERT OR REPLACE INTO ${Db.TABLE_DAY_TIME}(profile_id, day, seconds) VALUES(?, ?, ?)",
-            arrayOf<Any>(pid(), day, total)
-        )
+        val now = Calendar.getInstance()
+        val sinceMidnight = now.get(Calendar.HOUR_OF_DAY) * 3600L + now.get(Calendar.MINUTE) * 60L + now.get(Calendar.SECOND)
+        splitByDay(seconds, sinceMidnight).forEachIndexed { daysAgo, part ->
+            if (part <= 0L) return@forEachIndexed
+            val day = dateFmt.format((now.clone() as Calendar).apply { add(Calendar.DAY_OF_YEAR, -daysAgo) }.time)
+            val total = (timeByDay[day] ?: 0L) + part
+            timeByDay[day] = total
+            db.writableDatabase.execSQL(
+                "INSERT OR REPLACE INTO ${Db.TABLE_DAY_TIME}(profile_id, day, seconds) VALUES(?, ?, ?)",
+                arrayOf<Any>(pid(), day, total)
+            )
+        }
         version.intValue++
     }
 

@@ -112,14 +112,24 @@ object GameMusic {
         suspended = true
         pausedRes = if (wantRes != 0) wantRes else currentRes
         swapJob?.cancel()
-        val t = track; track = null; currentRes = 0; wantRes = 0
+        val t = track; track = null
+        // où en était le morceau (le compteur de la piste part de là où elle a commencé)
+        heardRes = if (t != null) currentRes else 0
+        heardAt = try { if (t != null) startedAt + t.playbackHeadPosition else 0 } catch (_: Exception) { 0 }
+        currentRes = 0; wantRes = 0
         try { t?.pause() } catch (_: Exception) {}
         try { t?.stop() } catch (_: Exception) {}
         try { t?.release() } catch (_: Exception) {}
     }
 
-    /** Retour au premier plan : on relance le dernier morceau voulu. */
-    fun resume() {
+    // morceau arrêté par [pause], et l'image audio où il en était ; [startedAt] = départ de la piste qui joue
+    @Volatile private var heardRes = 0
+    @Volatile private var heardAt = 0
+    @Volatile private var startedAt = 0
+
+    /** Retour au premier plan : on relance le dernier morceau voulu, du début ou d'où il en était ([inPlace], menu pause). */
+    fun resume(inPlace: Boolean = false) {
+        if (!inPlace) heardRes = 0
         suspended = false
         val r = pausedRes
         pausedRes = 0
@@ -134,7 +144,7 @@ object GameMusic {
     }
 
     fun stop() {
-        wantRes = 0
+        wantRes = 0; pausedRes = 0
         swapJob?.cancel()
         val t = track; track = null; currentRes = 0
         scope.launch {
@@ -155,7 +165,11 @@ object GameMusic {
         swapJob = scope.launch {
             val loop = try { loopOf(resId).await() } catch (_: Exception) { return@launch }
             if (wantRes != resId) return@launch
+            val frames = loop.pcm.size / loop.ch
+            val from = if (heardRes == resId && frames > 0) heardAt.mod(frames) else 0
+            heardRes = 0
             val next = try { buildTrack(loop) } catch (_: Exception) { return@launch }
+            startedAt = if (from > 0 && next.setPlaybackHeadPosition(from) == AudioTrack.SUCCESS) from else 0
             val prev = track
             track = next
             currentRes = resId

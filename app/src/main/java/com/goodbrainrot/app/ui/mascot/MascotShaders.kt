@@ -79,6 +79,7 @@ uniform float uShell;              // peau d'acier
 uniform vec4 uSleeve;              // couleur de manche, fin
 uniform vec4 uOcc0; uniform vec4 uOcc1;   // mains : centre, rayon (ombre douce sur le corps)
 uniform vec4 uTint;                // lumiere de l'endroit : teinte, force
+uniform vec4 uLamp; uniform vec4 uLampC;   // lampe proche : place, portee ; couleur, force
 uniform float uAlpha;
 
 float aa(float d, float px) { return clamp(0.5 - d / px, 0.0, 1.0); }
@@ -272,6 +273,10 @@ void main() {
   }
   col = mix(col, vC.rgb, lamp * (1.0 - uSkin));
   col *= mix(vec3(1.0), uTint.rgb, uTint.w);
+  if (uLampC.a > 0.0) {
+    vec3 d = uLamp.xyz - vW; float q = length(d); float k = clamp(1.0 - q / uLamp.w, 0.0, 1.0); k *= k * (0.30 + 0.70 * clamp(dot(N, d / q) * 0.8 + 0.2, 0.0, 1.0));
+    col += mix(alb, vec3(1.0), 0.10) * uLampC.rgb * uLampC.a * k * mix(0.5, 1.0, occ);
+  }
   gl_FragColor = vec4(min(col, vec3(1.0)) * uAlpha, uAlpha);
 }
 """

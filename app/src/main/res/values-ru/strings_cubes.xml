@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="activity_cubes">Кубиду</string>
+    <string name="cube_land_meadow">Лужайка</string>
+    <string name="cube_land_beach">Пляж</string>
+    <string name="cube_land_snow">Снег</string>
+    <string name="cube_plans">Что построить</string>
+    <string name="cube_restart">Начать заново</string>
+    <string name="cube_restart_ask">Начать этот остров с самого начала?</string>
+    <string name="cube_keep">Оставить</string>
+    <string name="cube_take">Убрать</string>
+    <string name="cube_walk">Гулять</string>
+    <string name="cube_build">Строить</string>
+    <string name="cube_day">День</string>
+    <string name="cube_night">Ночь</string>
+    <string name="cube_done">Отлично построено!</string>
+    <string name="cube_next">Дальше</string>
+    <string name="cube_m_white">Белый</string>
+    <string name="cube_m_grass">Трава</string>
+    <string name="cube_m_sand">Песок</string>
+    <string name="cube_m_stone">Камень</string>
+    <string name="cube_m_wood">Доски</string>
+    <string name="cube_m_brick">Кирпич</string>
+    <string name="cube_m_glass">Стекло</string>
+    <string name="cube_m_roof">Крыша</string>
+    <string name="cube_m_door">Дверь</string>
+    <string name="cube_m_fence">Забор</string>
+    <string name="cube_m_flower">Цветок</string>
+    <string name="cube_m_water">Вода</string>
+    <string name="cube_plan_tower">Башня</string>
+    <string name="cube_plan_row">Жёлтый, синий</string>
+    <string name="cube_plan_wall">Стена</string>
+    <string name="cube_plan_count">Сколько кубиков?</string>
+    <string name="cube_plan_stairs">Лесенка</string>
+    <string name="cube_plan_arch">Арка</string>
+    <string name="cube_plan_mirror">Зеркало</string>
+    <string name="cube_plan_house">Домик</string>
+    <string name="cube_plan_pyramid">Пирамида</string>
+    <string name="cube_plan_castle">Замок</string>
+    <string name="cube_plan_steps">Большая лестница</string>
+    <string name="cube_plan_hidden">Спрятанные кубики</string>
+</resources>

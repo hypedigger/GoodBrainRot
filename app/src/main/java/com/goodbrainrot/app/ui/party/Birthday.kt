@@ -1,0 +1,45 @@
+package com.goodbrainrot.app.ui.party
+
+import android.util.Log
+import androidx.compose.runtime.mutableIntStateOf
+import com.goodbrainrot.app.data.ChildData
+import com.goodbrainrot.app.data.Profiles
+import java.time.LocalDate
+
+/**
+ * L'anniversaire de l'enfant qui joue, si un parent l'a donné. Rangé dans le dossier de l'enfant, hors de la sauvegarde
+ * automatique d'Android : la date ne quitte jamais le téléphone, et disparaît avec le profil.
+ */
+internal object Birthday {
+    /** Change quand la date change. */
+    val version = mutableIntStateOf(0)
+    private const val FILE = "date.txt"
+    private var known: Pair<String, LocalDate?>? = null
+
+    fun date(): LocalDate? = synchronized(this) {
+        val id = Profiles.currentId.value; known?.let { if (it.first == id) return it.second }
+        val d = try { ChildData.folder("birthday")?.resolve(FILE)?.takeIf { it.exists() }?.readText()?.let(::parse) } catch (e: Exception) { Log.w("Birthday", "read", e); null }
+        known = id to d; d
+    }
+    fun set(d: LocalDate?) {
+        synchronized(this) {
+            val dir = ChildData.folder("birthday") ?: return
+            try { if (d == null) java.io.File(dir, FILE).delete() else { dir.mkdirs(); java.io.File(dir, FILE).writeText(d.toString()) }; known = Profiles.currentId.value to d } catch (e: Exception) { Log.w("Birthday", "write", e); known = null }
+        }
+        version.intValue++
+    }
+
+    /** C'est aujourd'hui ! */
+    fun today(): Boolean = date()?.let { isDay(it, LocalDate.now()) } == true
+    /** Bougies du gâteau : l'âge que l'enfant fête, ou fêtera la prochaine fois ; cinq si l'on ne sait pas. */
+    fun candles(): Int = date()?.let { turning(it, LocalDate.now()).coerceIn(1, 10) } ?: 5
+
+    // --------------------------------------------------------------- calculs, sans Android
+    fun parse(s: String): LocalDate? = try { LocalDate.parse(s.trim()) } catch (_: Exception) { null }
+    /** Le jour de la fête en [year] : né un 29 février, on fête le 28 les autres années. */
+    fun party(birth: LocalDate, year: Int): LocalDate = LocalDate.of(year, birth.month, minOf(birth.dayOfMonth, birth.month.length(java.time.Year.isLeap(year.toLong()))))
+    fun isDay(birth: LocalDate, day: LocalDate): Boolean = party(birth, day.year) == day && day.year > birth.year
+    fun turning(birth: LocalDate, day: LocalDate): Int { val now = party(birth, day.year); return day.year - birth.year + (if (day.isAfter(now)) 1 else 0) }
+    /** Une vraie date, même si l'on passe de janvier 31 à février. */
+    fun safe(day: Int, month: Int, year: Int): LocalDate = LocalDate.of(year, month, minOf(day, java.time.YearMonth.of(year, month).lengthOfMonth()))
+}

@@ -84,7 +84,13 @@ val TOP_HUBS = listOf(
 )
 
 /** L'accueil : les « Petites mains » passent en premier chez les 3-4 ans. */
-fun homeHubs(age: AgeBand): List<MenuEntry> = if (age == AgeBand.AGE_3_4) TOP_HUBS.sortedBy { it.route != Routes.HUB_LITTLE } else TOP_HUBS
+fun homeHubs(age: AgeBand): List<MenuEntry> = (if (age == AgeBand.AGE_3_4) TOP_HUBS.sortedBy { it.route != Routes.HUB_LITTLE } else TOP_HUBS) +
+    MenuEntry(Routes.HOUSE, "", R.string.house_open, iconRes = R.drawable.ic_house)
+
+/** Le concert reste fermé tant que ses sons n'ont pas été écoutés et validés. */
+internal const val CONCERT_OPEN = false
+/** Le perroquet farceur aussi : ses voix transformées attendent d'être écoutées. */
+internal const val PARROT_OPEN = false
 
 /** Contenu de chaque hub. */
 fun hubChildren(hubRoute: String): List<MenuEntry> = when (hubRoute) {
@@ -94,8 +100,9 @@ fun hubChildren(hubRoute: String): List<MenuEntry> = when (hubRoute) {
         MenuEntry(Routes.GUITAR, "🎸", R.string.activity_guitar, iconRes = R.drawable.ic_guitar),
         MenuEntry(Routes.MPC_HIPHOP, "🎛️", R.string.activity_mpc_hiphop, iconRes = R.drawable.ic_pad_vinyl),
         MenuEntry(Routes.MPC_ELECTRO, "🎚️", R.string.activity_mpc_electro, iconRes = R.drawable.ic_pad_synth),
-        MenuEntry(Routes.LEARN, "", R.string.activity_learn, iconRes = R.drawable.ic_learn)
-    )
+        MenuEntry(Routes.LEARN, "", R.string.activity_learn, iconRes = R.drawable.ic_learn),
+        MenuEntry(Routes.CONCERT, "", R.string.activity_concert, iconRes = R.drawable.ic_concert)
+    ).filter { CONCERT_OPEN || it.route != Routes.CONCERT }
     // Musique › Apprentissage : on choisit l'instrument sur lequel apprendre
     Routes.LEARN -> listOf(
         MenuEntry(Routes.learnList(LearnInstrument.PIANO.key), "", R.string.activity_piano, iconRes = R.drawable.ic_piano),
@@ -114,6 +121,8 @@ fun hubChildren(hubRoute: String): List<MenuEntry> = when (hubRoute) {
         MenuEntry(Routes.QUIZ_JOB, "👩‍🚒", R.string.activity_jobs, iconRes = R.drawable.ic_jobs)
     )
     Routes.HUB_DEVINE -> listOf(
+        MenuEntry(Routes.ADVENTURE, "", R.string.activity_adventure, iconRes = R.drawable.ic_adventure),
+        MenuEntry(Routes.SPACE, "", R.string.activity_space, iconRes = R.drawable.ic_space),
         MenuEntry(Routes.QUIZ_LETTER, "🔤", R.string.album_letters, iconRes = R.drawable.ic_hub_guess),
         MenuEntry(Routes.QUIZ_NUMBER, "🔢", R.string.album_numbers, iconRes = R.drawable.ic_numbers),
         MenuEntry(Routes.QUIZ_COLOR, "🎨", R.string.activity_color, iconRes = R.drawable.ic_palette),
@@ -140,7 +149,7 @@ fun hubChildren(hubRoute: String): List<MenuEntry> = when (hubRoute) {
         MenuEntry(Routes.PARROT, "", R.string.activity_parrot, iconRes = R.drawable.ic_parrot),
         MenuEntry(Routes.STORIES, "", R.string.stories_title, iconRes = R.drawable.ic_story_popup),
         MenuEntry(Routes.BEDTIME, "", R.string.bedtime_title, iconRes = R.drawable.ic_story_evening)
-    )
+    ).filter { PARROT_OPEN || it.route != Routes.PARROT }
     Routes.HUB_GAMES -> listOf(
         MenuEntry(Routes.SHMUP, "🚀", R.string.activity_shmup, iconRes = R.drawable.ic_shmup),
         MenuEntry(Routes.VROUM, "🚗", R.string.activity_vroum, iconRes = R.drawable.ic_vroum),
@@ -149,8 +158,11 @@ fun hubChildren(hubRoute: String): List<MenuEntry> = when (hubRoute) {
         MenuEntry(Routes.ARENA, "", R.string.activity_arena, iconRes = R.drawable.ic_arena),
         MenuEntry(Routes.BUBBLES, "💦", R.string.activity_bubbles, iconRes = R.drawable.ic_bubbles),
         MenuEntry(Routes.BALL, "", R.string.activity_ball, iconRes = R.drawable.ic_ball),
+        MenuEntry(Routes.CUBES, "", R.string.activity_cubes, iconRes = R.drawable.ic_cubes),
         MenuEntry(Routes.JELLY, "", R.string.activity_jelly, iconRes = R.drawable.ic_jelly),
         MenuEntry(Routes.STARS, "⭐", R.string.activity_stars, iconRes = R.drawable.ic_star),
+        MenuEntry(Routes.JUMP, "", R.string.activity_jump, iconRes = R.drawable.ic_jump),
+        MenuEntry(Routes.TOSS, "", R.string.activity_toss, iconRes = R.drawable.ic_toss),
         MenuEntry(Routes.SLING, "🍉", R.string.activity_sling, iconRes = R.drawable.ic_sling),
         MenuEntry(Routes.TROPHIES, "🏆", R.string.trophies_title, iconRes = R.drawable.ic_trophy)
     )
@@ -220,7 +232,7 @@ private val MENU_TILE_BIG = 270.dp
 private val MENU_TILE_GAP = 12.dp
 private const val MENU_TILE_ASPECT = 1.05f
 /** En dessous de cette largeur, une tuile est illisible : on préfère revenir à une grille défilante. */
-private val MENU_TILE_FLOOR = 72.dp
+private val MENU_TILE_FLOOR = 64.dp
 
 /**
  * Grille de tuiles qui TIENT dans l'espace disponible, sans défilement. Quand tout rentre, la disposition
@@ -261,7 +273,8 @@ fun MenuGrid(
         if (n > 0 && (big || fittingWidth(cols) < baseW)) {
             // Ça ne rentre pas en hauteur : on garde le nombre de colonnes qui donne les plus grandes tuiles.
             // à taille presque égale, on préfère des rangées pleines (3 + 3 plutôt que 4 + 2)
-            fun rank(c: Int) = fittingWidth(c) * (if (n % c == 0) 1f else 0.9f)
+            // (petit écran : la taille compte plus que la rangée pleine)
+            fun rank(c: Int): Dp { val w = fittingWidth(c); return w * (if (n % c == 0) 1f else if (w < 90.dp) 0.97f else 0.9f) }
             cols = (n downTo 1).maxBy { rank(it).value }     // (à égalité : côte à côte plutôt qu'empilées)
             tileW = fittingWidth(cols)
         }
@@ -393,6 +406,7 @@ fun MenuCard(
         }
         // étiquette du nom, à cheval sur le bas de la découpe ; elle rétrécit plutôt que de couper un mot en deux
         val label = stringResource(entry.labelRes)
+        val tiny = labelSize.value <= 11.5f                               // petite tuile : presque toute sa largeur pour le nom
         var labelSp by remember(label, labelSize) { mutableStateOf(labelSize.value * 0.92f) }
         var lines by remember(label, labelSize) { mutableStateOf(1) }     // une ligne si possible : deux cachent le dessin
         Text(
@@ -400,7 +414,7 @@ fun MenuCard(
             fontSize = labelSp.sp,
             onTextLayout = { l ->
                 val broken = (0 until l.lineCount - 1).any { i -> val e = l.getLineEnd(i); e in 1 until label.length && label[e - 1].isLetterOrDigit() && label[e].isLetterOrDigit() }
-                if (lines == 1 && l.hasVisualOverflow && labelSp < labelSize.value * 0.76f) { lines = 2; labelSp = labelSize.value * 0.92f }
+                if (lines == 1 && l.hasVisualOverflow && labelSp < labelSize.value * (if (tiny) 0.68f else 0.76f)) { lines = 2; labelSp = labelSize.value * 0.92f }
                 else if ((broken || l.hasVisualOverflow) && labelSp > 7f) labelSp *= 0.95f
             },
             lineHeight = labelSize * 1.12f,
@@ -410,10 +424,10 @@ fun MenuCard(
             maxLines = lines, softWrap = lines > 1,
             modifier = Modifier
                 .align(Alignment.BottomCenter)
-                .padding(horizontal = 4.dp)
+                .padding(horizontal = if (tiny) 0.dp else 4.dp)
                 .graphicsLayer { rotationZ = tilt }
                 .background(LabelInk, RoundedCornerShape(12.dp))
-                .padding(horizontal = 12.dp, vertical = 2.dp)
+                .padding(horizontal = if (tiny) 6.dp else 12.dp, vertical = 2.dp)
         )
         }
     }

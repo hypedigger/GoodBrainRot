@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The birthday party. Every mascot_say_* line is spoken aloud (soft voice): see scripts/make_voice_list.py -->
+<resources>
+    <string name="party_open">My cake</string>
+    <string name="party_title">Happy birthday!</string>
+    <string name="party_relight">Light them again</string>
+    <string name="party_hint_blow">Blow!</string>
+    <string name="party_hint_finger">Swipe over the flames</string>
+    <string name="party_mic_text">The microphone is only used to feel the child blowing on the candles: nothing is recorded or sent.</string>
+    <string name="party_mic_yes">Use the microphone</string>
+    <string name="party_mic_no">With a finger</string>
+    <string name="party_mic_on">Microphone on</string>
+    <string name="party_mic_off">Microphone off</string>
+    <string name="birthday_title">Birthday</string>
+    <string name="birthday_text">On that day the app is decorated and BrainRot brings a cake with candles to blow out. Optional: the date never leaves this phone.</string>
+    <string name="birthday_set">Choose the date</string>
+    <string name="birthday_change">Change the date</string>
+    <string name="birthday_remove">Remove the date</string>
+    <string name="birthday_rehearse">Rehearse the party</string>
+    <string name="birthday_day">Day</string>
+    <string name="birthday_month">Month</string>
+    <string name="birthday_year">Year of birth</string>
+    <string name="mascot_say_party_day">Happy birthday! I have a cake for you!</string>
+    <string name="mascot_say_party_try">Let us practise for your birthday!</string>
+    <string name="mascot_say_party_blow">Blow on the candles, nice and hard!</string>
+    <string name="mascot_say_party_finger">Swipe your finger over the flames!</string>
+    <string name="mascot_say_party_out">Hooray! All the candles are out!</string>
+</resources>

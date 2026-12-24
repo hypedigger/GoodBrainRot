@@ -54,8 +54,8 @@ import kotlin.random.Random
 
 /** Horloge commune (secondes) : l'étoile en vol et son éclatement tournent au même rythme, sans à-coup au toucher. */
 internal object SuperStarClock {
-    private val t0 = System.nanoTime()
-    fun now(): Float = ((System.nanoTime() - t0) / 1_000_000L) / 1000f
+    private val t0 = FramePacer.playTime()
+    fun now(): Float = ((FramePacer.playTime() - t0) / 1_000_000L) / 1000f
 }
 
 /**

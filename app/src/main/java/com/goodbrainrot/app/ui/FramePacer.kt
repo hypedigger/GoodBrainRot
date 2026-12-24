@@ -10,6 +10,7 @@ import android.os.HandlerThread
 import android.os.Looper
 import android.os.Process
 import android.os.SystemClock
+import android.util.Log
 import android.view.Choreographer
 import android.view.MotionEvent
 import android.view.Surface
@@ -102,6 +103,25 @@ object FramePacer {
     internal fun hold() { holds.incrementAndGet(); ComposeClock.hurry(); GlDriver.hurry() }
     internal fun release() { holds.decrementAndGet(); lastTouch = SystemClock.uptimeMillis() }
 
+    // ------------------------------------------------------------------ temps de jeu (menu pause)
+    @Volatile private var heldAt = 0L        // 0 = le temps passe
+    @Volatile private var lost = 0L          // temps passé en pause depuis le lancement
+
+    /**
+     * Menu pause ([GamePause]) : le temps donné aux animations et aux jeux s'arrête, puis repart d'où il était. L'interface
+     * répond toujours (elle reçoit des images à l'heure figée) ; les vues 3D gardent leur dernière image.
+     */
+    @Synchronized
+    internal fun holdTime(on: Boolean) {
+        val n = System.nanoTime()
+        if (on) { if (heldAt == 0L) heldAt = n }
+        else if (heldAt != 0L) { lost += n - heldAt; heldAt = 0L; wake() }
+    }
+
+    /** Heure [t] (System.nanoTime) moins le temps passé en pause : pour tout ce qui se dessine avec sa propre horloge. */
+    @Synchronized
+    fun playTime(t: Long = System.nanoTime()): Long { val h = heldAt; return (if (h != 0L && t > h) h else t) - lost }
+
     // ------------------------------------------------------------------ quelle synchro verticale donne une image
     /** Nombre de synchros verticales par image. */
     private fun step(): Int = max(1, (1e9 / periodNs / (if (calm) 30.0 else 60.0) + 0.1).toInt())
@@ -112,7 +132,7 @@ object FramePacer {
      * Heure (System.nanoTime) de l'image en cours pour un rendu 3D : celle de la synchro verticale, donc des pas de temps
      * réguliers même quand le fil de rendu se réveille un peu tard. Sans synchro récente : l'heure tout court.
      */
-    fun glTime(): Long { val g = granted; val n = System.nanoTime(); return if (n - g in 0L..60_000_000L) g else n }
+    fun glTime(): Long { val g = granted; val n = System.nanoTime(); return playTime(if (n - g in 0L..60_000_000L) g else n) }
 
     /**
      * La synchro [t] donne-t-elle une image ? Décision commune à l'interface et à la 3D : elles avancent ensemble (les
@@ -145,6 +165,7 @@ object FramePacer {
         private var waiting = ArrayList<Awaiter<*>>()
         private var running = ArrayList<Awaiter<*>>()
         private var posted = false
+        private var last = 0L
         private val choreographer: Choreographer by lazy(LazyThreadSafetyMode.NONE) { Choreographer.getInstance() }   // (fil principal)
 
         override suspend fun <R> withFrameNanos(onFrame: (Long) -> R): R = suspendCancellableCoroutine { co ->
@@ -163,7 +184,9 @@ object FramePacer {
                 posted = false
                 val w = waiting; waiting = running; running = w
             }
-            for (i in running.indices) running[i].run(t)
+            // (au sortir d'une pause, la synchro peut dater d'un peu avant la reprise : jamais de retour en arrière)
+            last = max(last, playTime(t))
+            for (i in running.indices) running[i].run(last)
             running.clear()
         }
 
@@ -197,7 +220,7 @@ object FramePacer {
         override fun doFrame(t: Long) {
             posted = views.isNotEmpty()
             if (!posted) return
-            if (due(t)) for (v in views) v.requestRender()
+            if (due(t) && heldAt == 0L) for (v in views) v.requestRender()
             choreographer?.postFrameCallbackDelayed(this, nap())
         }
     }
@@ -230,6 +253,32 @@ internal open class PacedGlView(ctx: Context) : GLSurfaceView(ctx) {
         super.surfaceCreated(holder)
         // (l'écran sait que 60 images/s suffisent, même s'il n'a pas suivi la demande de la fenêtre)
         if (Build.VERSION.SDK_INT >= 30) try { holder.surface.setFrameRate(60f, Surface.FRAME_RATE_COMPATIBILITY_DEFAULT) } catch (_: Exception) {}
+    }
+}
+
+/**
+ * Ce qu'un jeu 3D prépare sur la carte graphique (programmes, textures, maillages), un petit pas par image. Tout d'un bloc,
+ * l'appli se figeait si l'enfant repartait pendant ce temps : la mise en pause d'une GLSurfaceView attend toujours la fin de
+ * l'image en cours. (Thread GL uniquement ; un pas qui échoue lève son exception dans [step].)
+ */
+internal class GlLoader(private val tag: String) {
+    private val todo = ArrayDeque<() -> Unit>()
+    private var beganNs = 0L; private var longestNs = 0L
+
+    /** Contexte GL neuf : tout est à refaire. */
+    fun clear() = todo.clear()
+    fun add(step: () -> Unit) {
+        if (todo.isEmpty()) { beganNs = System.nanoTime(); longestNs = 0L }
+        todo.addLast(step)
+    }
+    /** Avance d'un pas, ou de plusieurs s'ils sont rapides (pas plus d'une demi-image) ; faux s'il n'y avait rien à faire. */
+    fun step(): Boolean {
+        if (todo.isEmpty()) return false
+        val t0 = System.nanoTime()
+        do todo.removeFirst()() while (todo.isNotEmpty() && System.nanoTime() - t0 < 8_000_000L)
+        val now = System.nanoTime(); longestNs = max(longestNs, now - t0)
+        if (todo.isEmpty()) Log.i(tag, "loaded in ${(now - beganNs) / 1_000_000} ms, longest step ${longestNs / 1_000_000} ms")
+        return true
     }
 }
 

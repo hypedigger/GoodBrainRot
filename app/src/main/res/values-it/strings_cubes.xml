@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="activity_cubes">Cubidù</string>
+    <string name="cube_land_meadow">Il prato</string>
+    <string name="cube_land_beach">La spiaggia</string>
+    <string name="cube_land_snow">La neve</string>
+    <string name="cube_plans">Idee da costruire</string>
+    <string name="cube_restart">Ricomincia</string>
+    <string name="cube_restart_ask">Ricominciare quest\'isola da capo?</string>
+    <string name="cube_keep">Tienila</string>
+    <string name="cube_take">Togli</string>
+    <string name="cube_walk">Passeggia</string>
+    <string name="cube_build">Costruisci</string>
+    <string name="cube_day">Giorno</string>
+    <string name="cube_night">Notte</string>
+    <string name="cube_done">Ben costruito!</string>
+    <string name="cube_next">Avanti</string>
+    <string name="cube_m_white">Bianco</string>
+    <string name="cube_m_grass">Erba</string>
+    <string name="cube_m_sand">Sabbia</string>
+    <string name="cube_m_stone">Pietra</string>
+    <string name="cube_m_wood">Legno</string>
+    <string name="cube_m_brick">Mattone</string>
+    <string name="cube_m_glass">Vetro</string>
+    <string name="cube_m_roof">Tetto</string>
+    <string name="cube_m_door">Porta</string>
+    <string name="cube_m_fence">Steccato</string>
+    <string name="cube_m_flower">Fiore</string>
+    <string name="cube_m_water">Acqua</string>
+    <string name="cube_plan_tower">La torre</string>
+    <string name="cube_plan_row">Uno giallo, uno blu</string>
+    <string name="cube_plan_wall">Il muro</string>
+    <string name="cube_plan_count">Quanti cubi?</string>
+    <string name="cube_plan_stairs">La scala</string>
+    <string name="cube_plan_arch">L\'arco</string>
+    <string name="cube_plan_mirror">Lo specchio</string>
+    <string name="cube_plan_house">La casetta</string>
+    <string name="cube_plan_pyramid">La piramide</string>
+    <string name="cube_plan_castle">Il castello</string>
+    <string name="cube_plan_steps">La scala grande</string>
+    <string name="cube_plan_hidden">Cubi nascosti</string>
+</resources>

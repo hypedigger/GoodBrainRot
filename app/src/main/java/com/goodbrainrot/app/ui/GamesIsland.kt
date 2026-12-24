@@ -790,7 +790,7 @@ private fun GamesIsland3D(onOpenActivity: (String) -> Unit, onBack: () -> Unit, 
             var leftEdge = 0f; var rightEdge = 0f
             val areaT = topI; val areaB = h - botI
             if (!landscape) {
-                pillScale = (w / px / CONTENT_W / REF_SCALE).coerceIn(0.82f, 1.25f)
+                pillScale = (w / px / CONTENT_W / REF_SCALE).coerceIn(0.82f, 1.25f) * (if (w / px < 380f) 0.92f else 1f)   // petit téléphone : deux noms tiennent côte à côte
                 reg[0] = leftI + 2f * px; reg[1] = topI + 82f * px; reg[2] = w - rightI - 2f * px; reg[3] = h - botI - 2f * px
                 pillMinX = leftI + 6f * px; pillMaxX = w - rightI - 6f * px
             } else {
@@ -869,7 +869,7 @@ private fun GamesIsland3D(onOpenActivity: (String) -> Unit, onBack: () -> Unit, 
                             cam.project(e.X + (if (out) e.BR_X1 else e.BR_X0), 0.5f, e.Z + e.BR_Z, w, h, shore, 0, upright = true)
                             labelYs[arrow] = shore[1]; if (out) colL[nl++] = arrow else colR[nr++] = arrow
                         }
-                        stackColumnInPlace(labelYs, colL, nl, order, gap, areaT + 58f * px + half, areaB - half - 4f * px)
+                        stackColumnInPlace(labelYs, colL, nl, order, gap, areaT + (if (trip.pos > 0.5f) (if (w / px < 720f) 76f else 98f) else 58f) * px + half, areaB - half - 4f * px)
                         stackColumnInPlace(labelYs, colR, nr, order, gap, areaT + half + 6f * px, areaB - half - 4f * px)
                     }
                     // étiquettes posées sur l'île : de la plus proche à la plus lointaine, chacune monte au-dessus de celles
