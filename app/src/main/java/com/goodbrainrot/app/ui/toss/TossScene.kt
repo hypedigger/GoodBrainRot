@@ -82,8 +82,8 @@ internal class TossScene(first: TossWorld) : ToyScene {
     private fun light(g: ToyGfx) {
         val l = g.light
         set(l.key, -0.50f, 0.72f, 0.55f); set(l.keyCol, 2.15f, 1.98f, 1.72f); set(l.rim, 0.7f, 0.3f, -0.6f); set(l.rimCol, 0.75f, 0.95f, 1.25f)
-        set(l.sky, 0.52f, 0.72f, 1.08f); set(l.gnd, 0.62f, 0.70f, 0.86f); l.expo = 0.80f; l.shadowDark = 0.08f
-        l.fog[0] = 0.62f; l.fog[1] = 0.84f; l.fog[2] = 1.10f; l.fog[3] = 0.0036f
+        set(l.sky, 0.52f, 0.72f, 1.08f); set(l.gnd, 0.62f, 0.70f, 0.86f); l.expo = 0.78f; l.shadowDark = 0.08f
+        l.fog[0] = 0.62f; l.fog[1] = 0.84f; l.fog[2] = 1.10f; l.fog[3] = 0.0055f
         set(l.top, 0.13f, 0.45f, 0.93f); set(l.mid, 0.66f, 0.87f, 1.0f); set(l.low, 0.90f, 0.96f, 1.0f); l.horizon = -0.04f
         set(l.halo, -0.7f, 0.55f, -0.7f); l.halo[3] = 14f; l.haloCol[0] = 1f; l.haloCol[1] = 0.95f; l.haloCol[2] = 0.8f; l.haloCol[3] = 0.35f; l.veil[3] = 0f
         val fly = w.phase == TossPhase.FLY || w.phase == TossPhase.STOP || w.phase == TossPhase.DONE
@@ -107,13 +107,14 @@ internal class TossScene(first: TossWorld) : ToyScene {
 
     private fun trail(dt: Float, g: ToyGfx) {
         if (w.phase != TossPhase.FLY) return
-        crumb += dt * (6f + abs(w.vx)); val fx = g.fx
+        crumb += dt * (6f + 1.6f * abs(w.vx)); val fx = g.fx
         while (crumb > 1f) { crumb -= 1f; val low = w.y - TossWorld.ground(w.x) < w.radius * 1.1f
             if (low) fx.emit(3, w.x - 0.2f, w.y - w.radius * 0.7f, 0.4f, -w.vx * 0.12f, fx.rnd(0.4f, 1.8f), fx.rnd(0f, 0.8f), 0.5f, fx.rnd(0.10f, 0.22f), 1f, 1f, 1f, 0f, 4f, 0.5f)
             else {
                 // un ruban de la couleur du lancer : la boule blanche se suit des yeux sur la neige blanche
                 val c = FLAGS[w.throws.size % 3]; fun q(s: Int) = 0.25f + 0.75f * ((c shr s) and 255) / 255f
-                fx.emit(3, w.x - 0.3f + fx.rnd(-0.12f, 0.12f), w.y + fx.rnd(-0.14f, 0.14f), -0.25f, w.vx * 0.10f, w.vy * 0.10f, 0f, 1.0f, fx.rnd(0.16f, 0.26f), q(16), q(8), q(0), 0f, 0f, -0.10f)
+                val back = fx.rnd() * dt      // réparti sur le chemin fait depuis l'image d'avant : un ruban, pas des paquets
+                fx.emit(3, w.x - 0.3f - w.vx * back + fx.rnd(-0.08f, 0.08f), w.y - w.vy * back + fx.rnd(-0.10f, 0.10f), -0.25f, w.vx * 0.04f, w.vy * 0.04f, 0f, 1.1f, fx.rnd(0.24f, 0.36f), q(16), q(8), q(0), 0f, 0f, -0.10f)
                 if (fx.rnd() < 0.3f) fx.emit(1, w.x + fx.rnd(-0.3f, 0.3f), w.y + fx.rnd(-0.3f, 0.3f), 0.3f, w.vx * 0.15f, fx.rnd(-0.4f, 0.4f), 0f, 0.8f, 0.14f, 1f, 1f, 1f, 1f, 1.5f, 0f)
             } }
     }
@@ -133,7 +134,7 @@ internal class TossScene(first: TossWorld) : ToyScene {
         val hop = if (joy > 0f && w.phase != TossPhase.SWING) abs(sin(t * 8f)) * 0.16f * min(1f, joy) else 0f
         val br = 0.012f * sin(t * 2.3f)
         r.scale(TossArt.HIPS, 1f - br, 1f + br, 1f - br); r.rot(TossArt.HIPS, 0f, ch * 0.22f, 0.02f * sin(t * 1.1f)); r.rot(TossArt.CHEST, 0.05f, ch * 0.42f, 0f); r.rot(TossArt.ARMS, li, ch * 0.36f, 0f)
-        r.rot(TossArt.WRIST, wr, 0f, toward(6, if (ready) -0.72f + 0.06f * sin(t * 1.7f) else if (s <= 0f) mix(0.75f, 0.95f, gather) else mix(0.95f, 0f, s * 1.6f), k, d, dt))
+        r.rot(TossArt.WRIST, wr, 0f, toward(6, if (ready) -0.72f + 0.06f * sin(t * 1.7f) else if (s <= 0f) mix(0.88f, 0.98f, gather) else mix(0.95f, 0f, s * 1.6f), k, d, dt))
         for (i in 0..1) r.rot(TossArt.LEG + i, 0f, -ch * 0.15f, 0f)
         // la tête reste tournée vers la boule
         val face = if (ready) 0.12f * sin(t * 0.7f) - 0.12f else 0.35f; val look = if (ready) 0.03f * sin(t) else if (w.phase == TossPhase.WIND) -((w.y - 1.9f) * 0.16f).coerceIn(-0.25f, 0.40f) else -0.12f
@@ -218,9 +219,9 @@ internal class TossScene(first: TossWorld) : ToyScene {
     private fun front(g: ToyGfx) {
         val k = if (tall) 1f else 0.42f
         for (i in floor((cx - 14f) / 4.3f).toInt()..floor((cx + 14f) / 4.3f).toInt()) {
-            val h = frac(i * 0.618034f + 0.4f); val z = (3.4f + 3.6f * h) * k; val x = i * 4.3f + 2f * frac(i * 0.37f); if (abs(x) < 3.2f && z < 3f || !g.seesX(x, z, 1.4f)) continue
-            val y = TossArt.height(x, z); g.decal(x + 0.25f, y + 0.06f, z - 0.05f, 1.3f * k + 0.3f, 0.7f * k + 0.2f, 5, 0.30f, 0.45f, 0.75f, 0.30f)
-            if (i % 3 == 1) { at(x, y - 0.05f, z); Matrix.rotateM(a, 0, i * 50f, 0f, 1f, 0f); Matrix.rotateM(a, 0, 1.4f * sin(time * 1.3f + i), 0f, 0f, 1f); sc(a, (0.20f + 0.08f * h) * (0.6f + 0.4f * k)); g.draw(m[TMesh.FAR_FIR + (i and 1)], a) }
+            val h = frac(i * 0.618034f + 0.4f); val z = (3.4f + 3.6f * h) * k; val x = i * 4.3f + 2f * frac(i * 0.37f); if (abs(x) < 2.8f || !g.seesX(x, z, 1.4f)) continue; val fir = i % 3 == 1; val wide = if (fir) 0.5f else 1f
+            val y = TossArt.height(x, z); g.decal(x + 0.25f, y + 0.06f, z - 0.05f, (1.3f * k + 0.3f) * wide, (0.7f * k + 0.2f) * wide, 5, 0.30f, 0.45f, 0.75f, 0.30f)
+            if (fir) { at(x, y - 0.05f, z); Matrix.rotateM(a, 0, i * 50f, 0f, 1f, 0f); Matrix.rotateM(a, 0, 1.4f * sin(time * 1.3f + i), 0f, 0f, 1f); sc(a, (0.20f + 0.08f * h) * (0.6f + 0.4f * k)); g.draw(m[TMesh.FAR_FIR + (i and 1)], a) }
             else { at(x, y - 0.12f, z); Matrix.rotateM(a, 0, i * 77f, 0f, 1f, 0f); sc(a, (0.55f + 0.5f * h) * (0.5f + 0.5f * k)); g.draw(m[TMesh.MOUND], a) }
         }
     }
