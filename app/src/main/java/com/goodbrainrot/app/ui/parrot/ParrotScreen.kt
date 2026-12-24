@@ -13,7 +13,6 @@ import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
-import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
@@ -26,14 +25,11 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -67,7 +63,6 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
@@ -77,6 +72,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.goodbrainrot.app.R
+import com.goodbrainrot.app.ui.ParentSheet
 import com.goodbrainrot.app.Settings
 import com.goodbrainrot.app.audio.BrainRotSfx
 import com.goodbrainrot.app.audio.FunPlayer
@@ -89,7 +85,6 @@ import com.goodbrainrot.app.ui.AnimalVisual
 import com.goodbrainrot.app.ui.BackButton
 import com.goodbrainrot.app.ui.DarkEdges
 import com.goodbrainrot.app.ui.KeepFullFrameRate
-import com.goodbrainrot.app.ui.QuizInk
 import com.goodbrainrot.app.ui.QuizText
 import com.goodbrainrot.app.ui.bleed
 import com.goodbrainrot.app.ui.fitGrid
@@ -380,29 +375,6 @@ private fun AnimalCard(a: Animal, side: Dp, modifier: Modifier, onHear: () -> Un
         Box(Modifier.align(Alignment.BottomEnd).size(maxOf(side * 0.32f, 42.dp)).quizPaper(12, 30.dp, color = Color(0xFFFF9A5C), lift = 4.dp).clickable(remember { MutableInteractionSource() }, null, role = Role.Button, onClick = onNext).semantics { contentDescription = more }, contentAlignment = Alignment.Center) {
             Canvas(Modifier.fillMaxSize(0.42f)) { val p = Path().apply { moveTo(size.width * 0.30f, 0f); lineTo(size.width * 0.80f, size.height / 2f); lineTo(size.width * 0.30f, size.height) }; drawPath(p, Color.White, style = Stroke(size.width * 0.24f, cap = StrokeCap.Round, join = StrokeJoin.Round)) }
         }
-    }
-}
-
-/** Une phrase pour les parents, avant la question du téléphone. */
-@Composable
-internal fun ParentSheet(why: String, yes: String, no: String, canYes: Boolean, icon: DrawScope.() -> Unit, onYes: () -> Unit, onNo: () -> Unit) {
-    Box(Modifier.fillMaxSize().background(Color(0x99201536)).clickable(remember { MutableInteractionSource() }, null) { }.unbleed().padding(18.dp), contentAlignment = Alignment.Center) {
-        Column(Modifier.widthIn(max = 500.dp).quizPaper(23, 28.dp, lift = 10.dp).verticalScroll(rememberScrollState()).padding(horizontal = 22.dp, vertical = 18.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                Canvas(Modifier.size(30.dp)) { icon() }
-                QuizText(stringResource(R.string.parrot_parents), maxSp = 22f)
-            }
-            QuizText(why, maxSp = 17f, minSp = 13f, maxLines = 9, weight = FontWeight.Medium)
-            if (canYes) SheetKey(yes, Color(0xFF3FB673), Color.White, onYes)
-            SheetKey(no, Color(0xFFEDE6F5), QuizInk, onNo)
-        }
-    }
-}
-
-@Composable
-private fun SheetKey(label: String, color: Color, ink: Color, onClick: () -> Unit) {
-    Box(Modifier.fillMaxWidth().heightIn(min = 50.dp).quizPaper(label.length, 18.dp, color = color, lift = 2.dp).clickable(remember { MutableInteractionSource() }, null, role = Role.Button, onClick = onClick).padding(horizontal = 14.dp), contentAlignment = Alignment.Center) {
-        QuizText(label, maxSp = 18f, color = ink, weight = FontWeight.Bold)
     }
 }
 

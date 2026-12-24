@@ -190,25 +190,37 @@ internal class GardenRenderer(private val ctx: Context) : GLSurfaceView.Renderer
     @Volatile var failed = false
 
     override fun onSurfaceCreated(gl: GL10?, config: EGLConfig?) {
-        program = buildProgram()
-        failed = program == 0
-        if (failed) { ready = false; return }
-        aPos = GLES20.glGetAttribLocation(program, "aPos"); aNrm = GLES20.glGetAttribLocation(program, "aNrm"); aUV = GLES20.glGetAttribLocation(program, "aUV")
-        uMVP = loc("uMVP"); uModel = loc("uModel"); uColor = loc("uColor"); uTex = loc("uTex"); uLight = loc("uLight")
-        uFog = loc("uFog"); uFogColor = loc("uFogColor"); uEye = loc("uEye"); uAmbient = loc("uAmbient"); uUvScale = loc("uUvScale"); uUvOff = loc("uUvOff")
-        white = makeWhite()
-        tex.clear()
-        // (les trois modes ont maintenant leur jardin 3D procédural : plus aucune image « carte » à charger ici)
-        tex["gz_disc"] = makeSoftDisc()
-        cyl = Meshes.cylinder(12, 1f); cone = Meshes.cylinder(12, 0.02f); sph = Meshes.sphere(); box = Meshes.box(); card = Meshes.card()
-        ground = Meshes.plane(24f); wall = Meshes.wall(6f, 2f)
-        for (m in listOf(cyl, cone, sph, box, card, ground, wall)) { m.invalidate(); m.upload() }
-        for (m in meshes) { m.invalidate(); m.upload() }
+        ready = false; failed = false; loader.clear()
         GLES20.glEnable(GLES20.GL_DEPTH_TEST); GLES20.glDepthFunc(GLES20.GL_LEQUAL)
         // bitmaps Android = pré-multipliés -> blending (1, 1-a) ; sinon franges grises sur les cartes (nuages…)
         GLES20.glEnable(GLES20.GL_BLEND); GLES20.glBlendFunc(GLES20.GL_ONE, GLES20.GL_ONE_MINUS_SRC_ALPHA)
         GLES20.glDisable(GLES20.GL_CULL_FACE)   // plans/cartes vus des deux côtés ; le z-buffer suffit
-        folProgram = buildFoliageProgram()
+        loader.add { program = buildProgram(); if (program == 0) failed = true else places() }
+        loader.add { textures() }
+        loader.add { shapes() }
+        loader.add { folProgram = buildFoliageProgram(); foliagePlaces() }
+        loader.add { surfaceGen++; ready = true }
+    }
+    /** Ce qui se prépare un petit pas par image (voir GlLoader) ; les scènes y ajoutent leurs propres programmes. */
+    val loader = com.goodbrainrot.app.ui.GlLoader("GardenGl")
+    private fun places() {
+        aPos = GLES20.glGetAttribLocation(program, "aPos"); aNrm = GLES20.glGetAttribLocation(program, "aNrm"); aUV = GLES20.glGetAttribLocation(program, "aUV")
+        uMVP = loc("uMVP"); uModel = loc("uModel"); uColor = loc("uColor"); uTex = loc("uTex"); uLight = loc("uLight")
+        uFog = loc("uFog"); uFogColor = loc("uFogColor"); uEye = loc("uEye"); uAmbient = loc("uAmbient"); uUvScale = loc("uUvScale"); uUvOff = loc("uUvOff")
+    }
+    private fun textures() {
+        white = makeWhite()
+        tex.clear()
+        // (les trois modes ont maintenant leur jardin 3D procédural : plus aucune image « carte » à charger ici)
+        tex["gz_disc"] = makeSoftDisc()
+    }
+    private fun shapes() {
+        cyl = Meshes.cylinder(12, 1f); cone = Meshes.cylinder(12, 0.02f); sph = Meshes.sphere(); box = Meshes.box(); card = Meshes.card()
+        ground = Meshes.plane(24f); wall = Meshes.wall(6f, 2f)
+        for (m in listOf(cyl, cone, sph, box, card, ground, wall)) { m.invalidate(); m.upload() }
+        for (m in meshes) { m.invalidate(); m.upload() }
+    }
+    private fun foliagePlaces() {
         if (folProgram != 0) {
             fMVP = GLES20.glGetUniformLocation(folProgram, "uMVP"); fModel = GLES20.glGetUniformLocation(folProgram, "uModel")
             fColor = GLES20.glGetUniformLocation(folProgram, "uColor"); fTex = GLES20.glGetUniformLocation(folProgram, "uTex")
@@ -216,8 +228,6 @@ internal class GardenRenderer(private val ctx: Context) : GLSurfaceView.Renderer
             fFogColor = GLES20.glGetUniformLocation(folProgram, "uFogColor"); fEye = GLES20.glGetUniformLocation(folProgram, "uEye")
             fUvScale = GLES20.glGetUniformLocation(folProgram, "uUvScale"); fTime = GLES20.glGetUniformLocation(folProgram, "uTime")
         }
-        surfaceGen++
-        lastNs = 0L; ready = true
     }
     private fun loc(n: String) = GLES20.glGetUniformLocation(program, n)
 
@@ -232,6 +242,8 @@ internal class GardenRenderer(private val ctx: Context) : GLSurfaceView.Renderer
         GLES20.glClearColor(clearColor[0], clearColor[1], clearColor[2], 1f)
         GLES20.glClear(GLES20.GL_COLOR_BUFFER_BIT or GLES20.GL_DEPTH_BUFFER_BIT)
         if (failed) return   // pas de programme valide : on n'affiche que le fond, plutôt que n'importe quoi
+        loader.step(); if (failed) return
+        if (!ready) { lastNs = 0L; return }
         GLES20.glUseProgram(program)
         GLES20.glEnableVertexAttribArray(aPos); GLES20.glEnableVertexAttribArray(aNrm); GLES20.glEnableVertexAttribArray(aUV)
         GLES20.glActiveTexture(GLES20.GL_TEXTURE0); GLES20.glUniform1i(uTex, 0)

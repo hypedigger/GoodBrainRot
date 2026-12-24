@@ -63,17 +63,21 @@ internal class ArenaScene(first: Buddy, growth: Int) : ToyScene("Arena") {
     fun act() { inbox.add(Cmd.ACT) }
     fun poke() { inbox.add(Cmd.POKE) }
     fun twirl() { inbox.add(Cmd.TWIRL) }
-    fun toPet() { inbox.add(Cmd.PET) }
+    fun toPet() { ticket.incrementAndGet(); inbox.add(Cmd.PET) }
 
-    private class Fight(val sim: ArenaSim, val foe: Toon)
+    private class Fight(val sim: ArenaSim, val foe: Toon, val ticket: Int)
+    /** Change à chaque match demandé et à chaque retour au menu : un match fabriqué trop tard, dont plus personne ne veut, est jeté. */
+    private val ticket = java.util.concurrent.atomic.AtomicInteger()
     @Volatile private var nextMe: Toon? = null
     @Volatile private var nextFight: Fight? = null
     @Volatile private var wanted: Pair<Buddy, Int> = first to growth
     private val maker = java.util.concurrent.Executors.newSingleThreadExecutor { r -> Thread(r, "Arena-make").apply { isDaemon = true } }
+    private val opened = java.util.concurrent.CountDownLatch(1); @Volatile private var built = false
     fun close() { maker.shutdown() }
     /** Change l'allure du compagnon (fabriquée en arrière-plan, la dernière demandée gagne). */
     fun dress(b: Buddy, growth: Int) { val w = b to growth; if (w == wanted) return; wanted = w; maker.execute { if (wanted == w) nextMe = Toon(b, growth) } }
-    fun fight(sim: ArenaSim, foe: Buddy, foeGrowth: Int) { maker.execute { val t = Toon(foe, foeGrowth); show.prepare(sim.me.b.powers.map { it.first } + sim.foe.b.powers.map { it.first }); over = false; nextFight = Fight(sim, t) } }
+    /** Prépare le match en arrière-plan, une fois le stade construit : « Jouer » se touche dès l'ouverture, les accessoires n'ont qu'un seul outil pour les deux. */
+    fun fight(sim: ArenaSim, foe: Buddy, foeGrowth: Int) { val n = ticket.incrementAndGet(); maker.execute { val t = Toon(foe, foeGrowth); opened.await(); if (!built) return@execute; show.prepare(sim.me.b.powers.map { it.first } + sim.foe.b.powers.map { it.first }); nextFight = Fight(sim, t, n) } }
 
     // ------------------------------------------------------------------ les personnages
     private lateinit var meToon: Toon; private var foeToon: Toon? = null
@@ -90,7 +94,8 @@ internal class ArenaScene(first: Buddy, growth: Int) : ToyScene("Arena") {
 
     private fun take(b: MB, block: () -> Unit): SMesh { b.clear(); block(); return b.build() }
 
-    override fun build() {
+    override fun build() { try { stadium(); built = true } finally { opened.countDown() } }
+    private fun stadium() {
         val b = MB(); val w = wanted
         meToon = Toon(w.first, w.second)
         scenery(b)
@@ -187,9 +192,10 @@ internal class ArenaScene(first: Buddy, growth: Int) : ToyScene("Arena") {
     fun roar(k: Float) { cheer = min(1.6f, cheer + k) }
 
     override fun frame(dt: Float) {
-        val now = System.nanoTime(); if (beat != 0L) pace += ((now - beat) / 1e6f - pace) * 0.03f; beat = now
+        val now = System.nanoTime(); if (beat != 0L) pace += (min(100f, (now - beat) / 1e6f) - pace) * 0.03f; beat = now     // (une longue pause n'est pas une image lente)
         nextMe?.let { meToon = it; nextMe = null; if (phase == Phase.PET) { meRig.bump(-7f); trick = 1; trickT = 0f; puffs(0f, 0.1f, 0.2f, 8, 0.5f) } }
-        nextFight?.let { nextFight = null; sim = it.sim; foeToon = it.foe; phase = Phase.INTRO; intro = 0f; party = 0f; bounce = 0; landed = false; landedFoe = false; shouts.clear(); carry = 0f; stop = 0f; slowLeft = 0f; show.reset(); laughMe = 0f; laughFoe = 0f; energy = 0f; foeEnergy = 0f; ring = -1f; danger = -1f }
+        // ([over] tombe avant que [sim] change : qui voit le nouveau match ne voit jamais la fin de l'ancien)
+        nextFight?.let { nextFight = null; if (it.ticket != ticket.get()) return@let; over = false; sim = it.sim; foeToon = it.foe; phase = Phase.INTRO; intro = 0f; party = 0f; bounce = 0; landed = false; landedFoe = false; shouts.clear(); carry = 0f; stop = 0f; slowLeft = 0f; show.reset(); laughMe = 0f; laughFoe = 0f; energy = 0f; foeEnergy = 0f; ring = -1f; danger = -1f }
         while (true) command(inbox.poll() ?: break)
         val real = dt * tempo
         stop = max(0f, stop - real); slowLeft = max(0f, slowLeft - real); speed += ((if (stop > 0f) 0.04f else if (slowLeft > 0f) slow else 1f) - speed) * (1f - exp(-real * 26f)); val d = real * speed

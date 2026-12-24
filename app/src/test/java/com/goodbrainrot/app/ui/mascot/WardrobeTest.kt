@@ -11,7 +11,7 @@ class WardrobeTest {
         CostumeRules.ALL.filter { CostumeRules.progress(it, learned, songs, total) >= it.need }.map { it.costume }
 
     @Test fun everyCostumeButNoneHasExactlyOneRule() =
-        assertEquals(Costume.entries.toSet() - Costume.NONE, CostumeRules.ALL.also { assertEquals(it.size, it.distinctBy { r -> r.costume }.size) }.map { it.costume }.toSet())
+        assertEquals(Costume.entries.toSet() - Costume.NONE - Costume.PARTY, CostumeRules.ALL.also { assertEquals(it.size, it.distinctBy { r -> r.costume }.size) }.map { it.costume }.toSet())
 
     @Test fun aNewChildOwnsNothing() = assertTrue(won({ 0 }, 0, 0).isEmpty())
 

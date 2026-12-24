@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="activity_concert">Il concerto</string>
+    <string name="concert_play">Suona sul palco</string>
+    <string name="concert_bravo">Che concerto!</string>
+    <string name="concert_other">Un altro brano</string>
+    <string name="concert_ready">I tuoi brani</string>
+    <string name="concert_to_learn">Da imparare prima</string>
+</resources>

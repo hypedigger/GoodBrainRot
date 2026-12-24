@@ -363,6 +363,8 @@ def build():
             add(lang, "soft", "digit", str(n), say=word.capitalize() + ".", source="count")
         for r in sorted(k for k in s if k.startswith("ball_w_")):        # « Roulacolle » : le nom de chaque objet ramassé
             add(lang, "soft", "name", s[r], source=r)
+        for r in sorted(k for k in s if k.startswith("house_w_")):       # la maison de BrainRot : le nom de chaque meuble
+            add(lang, "soft", "name", s[r], source=r)
         # « Les Copains Boing » : le titre, les mots du match, et chaque pouvoir gagné ou renforcé
         for r in ("activity_arena", "arena_hop", "arena_go", "arena_won", "arena_lost", "arena_grown"):
             add(lang, "soft", "prompt", s[r], source=r)
@@ -373,8 +375,14 @@ def build():
         shown = {"matter_undo", "matter_empty", "matter_no_gl"}
         for r in sorted(k for k in s if k.startswith(("matter_", "wonder_", "fact_")) and k not in shown):
             add(lang, "soft", "prompt" if r.startswith(("wonder_", "fact_")) or r == "matter_empty_how" else "name", s[r], source=r)
+        for r in sorted(k for k in s if k.startswith(("cube_m_", "cube_plan_"))):   # « Cubidou » : matières et plans
+            add(lang, "soft", "name", s[r], source=r)
         for r in sorted(k for k in s if k.startswith("mascot_say_")):   # BrainRot, la mascotte (res/values*/mascot.xml)
             add(lang, "soft", "prompt", s[r], say=normalize(s[r]), source=r)
+        for r in sorted(k for k in s if k.startswith("space_say_")):        # « Le voyage dans l'espace » : un secret par astre
+            add(lang, "soft", "prompt", s[r], source=r)
+        for r in ("sun", "mercury", "venus", "earth", "moon", "mars", "jupiter", "saturn", "uranus", "neptune"):
+            add(lang, "soft", "name", s["space_" + r], source="space_" + r)
         for d in range(11):                                    # 10 : quiz « Compte ! »
             add(lang, "soft", "digit", str(d), say=DIGITS[lang][d].capitalize() + ".", source="digit")
         for d in range(11, 101):                               # « Les nombres » : compter loin, comparer, payer

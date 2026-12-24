@@ -3,7 +3,7 @@ package com.goodbrainrot.app.ui.mascot
 import android.content.Context
 import android.graphics.PixelFormat
 import android.opengl.GLES20
-import android.opengl.GLSurfaceView
+import android.opengl.GLSurfaceView.EGLConfigChooser
 import android.util.Log
 import com.goodbrainrot.app.ui.FramePacer
 import com.goodbrainrot.app.ui.PacedGlView
@@ -63,29 +63,39 @@ internal object MascotMeshes {
  * (la maison, le film…). [create] à chaque nouveau contexte, puis [draw] à chaque image, profondeur déjà effacée.
  * Laisse le test de profondeur actif, l'écriture de profondeur active et le mélange pré-multiplié (ONE, 1 - alpha).
  */
-internal class MascotGl : MascotSink {
+internal open class MascotGl : MascotSink {
     private class Prog(val id: Int) { val loc = HashMap<String, Int>(); fun u(n: String): Int { var l = loc[n]; if (l == null) { l = GLES20.glGetUniformLocation(id, n); loc[n] = l }; return l } }
     private class Buf(val v: Int, val i: Int, val n: Int)
 
-    private val progs = arrayOfNulls<Prog>(3)
+    private val progs = arrayOfNulls<Prog>(8)
     private val bufs = HashMap<String, Buf>()
     private var prog: Prog? = null
     private var bound: Buf? = null
     private val scene = MascotDraw()
     /** Un pilote refuse un programme : rien n'est dessiné. */
     var failed = false; private set
+    /** Dans une scène avec un vrai sol : ses ombres passent derrière ce qui est devant elles. */
+    protected var inScene = false
 
-    fun create() {
+    /** Les programmes : numéro, sommets, points. */
+    protected open fun programs(): List<Triple<Int, String, String>> = listOf(
+        Triple(MascotSink.SOLID, MascotShaders.VERT, MascotShaders.FRAG), Triple(MascotSink.GLASS, MascotShaders.VERT, MascotShaders.GLASS_FRAG),
+        Triple(MascotSink.SHADOW, MascotShaders.SHADOW_VERT, MascotShaders.SHADOW_FRAG)
+    )
+    /** Un genre qui partage le programme d'un autre. */
+    protected open fun same(kind: Int) = kind
+    protected open fun mesh(name: String): MascotMesh? = MascotMeshes.get(name)
+    protected fun unbind() { bound = null }
+
+    open fun create() {
         bufs.clear(); prog = null; failed = false
         try {
-            progs[MascotSink.SOLID] = link(MascotShaders.VERT, MascotShaders.FRAG)
-            progs[MascotSink.GLASS] = link(MascotShaders.VERT, MascotShaders.GLASS_FRAG)
-            progs[MascotSink.SHADOW] = link(MascotShaders.SHADOW_VERT, MascotShaders.SHADOW_FRAG)
+            for ((k, v, f) in programs()) progs[k] = link(v, f)
         } catch (e: Exception) { failed = true; Log.w("Mascot", "shader", e) }
     }
 
     /** Tout est-il prêt pour montrer [c] ? (Les maillages manquants se préparent.) */
-    fun ready(c: Mascot, fine: Boolean): Boolean {
+    open fun ready(c: Mascot, fine: Boolean): Boolean {
         var ok = true
         fun need(n: String) { if (MascotMeshes.get(n) == null) ok = false }
         need(MascotDraw.QUAD); need(MascotDraw.ARM); need(MascotDraw.LEG); need(MascotDraw.SHOE); need(MascotDraw.BODY_SMALL)
@@ -96,41 +106,41 @@ internal class MascotGl : MascotSink {
     /** Voir [MascotDraw.draw]. */
     fun draw(c: Mascot, vp: FloatArray, ex: Float, ey: Float, ez: Float, px: Float, fine: Boolean, tint: Int = 0xFFFFFF, tintForce: Float = 0f) {
         if (failed) return
+        frame { scene.draw(c, this, vp, ex, ey, ez, px, fine && MascotMeshes.get(MascotDraw.BODY) != null, tint, tintForce) }
+    }
+
+    /** Prépare OpenGL, laisse [body] dessiner, puis remet tout en ordre. */
+    inline fun frame(body: () -> Unit) { begin(); body(); end() }
+    fun begin() {
         GLES20.glEnable(GLES20.GL_BLEND); GLES20.glBlendFunc(GLES20.GL_ONE, GLES20.GL_ONE_MINUS_SRC_ALPHA)
         GLES20.glDisable(GLES20.GL_CULL_FACE)
         for (a in 0..2) GLES20.glEnableVertexAttribArray(a)
         bound = null; prog = null
-        scene.draw(c, this, vp, ex, ey, ez, px, fine && MascotMeshes.get(MascotDraw.BODY) != null, tint, tintForce)
+    }
+    fun end() {
         for (a in 0..2) GLES20.glDisableVertexAttribArray(a)
-        GLES20.glEnable(GLES20.GL_DEPTH_TEST); GLES20.glDepthMask(true)
+        GLES20.glEnable(GLES20.GL_DEPTH_TEST); GLES20.glDepthMask(true); GLES20.glDisable(GLES20.GL_POLYGON_OFFSET_FILL)
         GLES20.glBindBuffer(GLES20.GL_ARRAY_BUFFER, 0); GLES20.glBindBuffer(GLES20.GL_ELEMENT_ARRAY_BUFFER, 0)
     }
 
     /** Un objet du décor, de la même matière brillante : maillage [mesh], placé par [m]. Après la mascotte (qui pose ses ombres). */
-    fun prop(mesh: String, m: FloatArray, colors: FloatArray, vp: FloatArray, ex: Float, ey: Float, ez: Float) = open {
+    fun prop(mesh: String, m: FloatArray, colors: FloatArray, vp: FloatArray, ex: Float, ey: Float, ez: Float) { if (!failed) frame {
         program(MascotSink.SOLID); mat("uVP", vp); mat("uM", m); vec("uEye", ex, ey, ez); vec("uAlpha", 1f); vec("uTint", 1f, 1f, 1f, 0f)
         vec("uSkin", 0f); vec("uFace", 0f); vec("uShell", 0f); vec("uSleeve", 0f); vec("uMode", 2f); palette(colors); draw(mesh)
-    }
+    } }
     /** Une ombre douce et ovale au sol. */
-    fun shadow(x: Float, z: Float, rx: Float, rz: Float, force: Float, vp: FloatArray) = open {
+    fun shadow(x: Float, z: Float, rx: Float, rz: Float, force: Float, vp: FloatArray) { if (!failed) frame {
         program(MascotSink.SHADOW); mat("uVP", vp); vec("uShade", 0.20f, 0.04f, 0.18f, force); vec("uAt", x, z, rx, rz); draw(MascotDraw.QUAD)
-    }
-    private inline fun open(what: () -> Unit) {
-        if (failed) return
-        GLES20.glEnable(GLES20.GL_BLEND); GLES20.glBlendFunc(GLES20.GL_ONE, GLES20.GL_ONE_MINUS_SRC_ALPHA); GLES20.glDisable(GLES20.GL_CULL_FACE)
-        for (a in 0..2) GLES20.glEnableVertexAttribArray(a)
-        bound = null; prog = null
-        what()
-        for (a in 0..2) GLES20.glDisableVertexAttribArray(a)
-        GLES20.glEnable(GLES20.GL_DEPTH_TEST); GLES20.glDepthMask(true)
-        GLES20.glBindBuffer(GLES20.GL_ARRAY_BUFFER, 0); GLES20.glBindBuffer(GLES20.GL_ELEMENT_ARRAY_BUFFER, 0)
-    }
+    } }
 
     override fun program(kind: Int) {
-        val p = progs[kind]!!; prog = p
-        GLES20.glUseProgram(p.id)
-        if (kind == MascotSink.SHADOW) GLES20.glDisable(GLES20.GL_DEPTH_TEST) else GLES20.glEnable(GLES20.GL_DEPTH_TEST)
+        val p = progs[same(kind)]!!; prog = p
+        GLES20.glUseProgram(p.id); state(kind)
+    }
+    protected open fun state(kind: Int) {
+        if (kind == MascotSink.SHADOW && !inScene) GLES20.glDisable(GLES20.GL_DEPTH_TEST) else GLES20.glEnable(GLES20.GL_DEPTH_TEST)
         GLES20.glDepthMask(kind == MascotSink.SOLID)
+        if (kind == MascotSink.SHADOW && inScene) { GLES20.glEnable(GLES20.GL_POLYGON_OFFSET_FILL); GLES20.glPolygonOffset(-2f, -4f) } else GLES20.glDisable(GLES20.GL_POLYGON_OFFSET_FILL)
     }
     override fun mat(name: String, m: FloatArray) { val l = prog!!.u(name); if (l >= 0) GLES20.glUniformMatrix4fv(l, 1, false, m, 0) }
     override fun vec(name: String, x: Float, y: Float, z: Float, w: Float) {
@@ -151,7 +161,7 @@ internal class MascotGl : MascotSink {
     }
 
     private fun upload(name: String): Buf? {
-        val m = MascotMeshes.get(name) ?: return null
+        val m = mesh(name) ?: return null
         val ids = IntArray(2); GLES20.glGenBuffers(2, ids, 0)
         val v = ByteBuffer.allocateDirect(m.v.size * 4).order(ByteOrder.nativeOrder()); v.asFloatBuffer().put(m.v)
         val i = ByteBuffer.allocateDirect(m.idx.size * 2).order(ByteOrder.nativeOrder()); i.asShortBuffer().put(m.idx)
@@ -178,8 +188,8 @@ internal class MascotGl : MascotSink {
     private companion object {
         /** Taille des uniformes qui ne sont pas des vec4. */
         val SIZES = HashMap<String, Int>().apply {
-            for (n in listOf("uMode", "uSkin", "uFace", "uAlpha", "uFlip", "uShell")) put(n, 1)
-            for (n in listOf("uEye", "uSq", "uBend", "uB0", "uB1", "uB2", "uB3", "uRef")) put(n, 3)
+            for (n in listOf("uMode", "uSkin", "uFace", "uAlpha", "uFlip", "uShell", "uAdd")) put(n, 1)
+            for (n in listOf("uEye", "uSq", "uBend", "uB0", "uB1", "uB2", "uB3", "uRef", "uInv")) put(n, 3)
         }
     }
 }
@@ -201,7 +211,7 @@ internal class MascotGlView(ctx: Context, val mascot: Mascot, private val frame:
 
     init {
         setEGLContextClientVersion(2)
-        setEGLConfigChooser(Chooser { samples -> if (samples < 4) post { fineness = 2f; fit() } })
+        setEGLConfigChooser(MascotEgl { samples -> if (samples < 4) post { fineness = 2f; fit() } })
         holder.setFormat(PixelFormat.TRANSLUCENT)
         setZOrderOnTop(true)
         setPreserveEGLContextOnPause(true)
@@ -213,13 +223,13 @@ internal class MascotGlView(ctx: Context, val mascot: Mascot, private val frame:
     private fun fit() {
         if (width <= 0 || height <= 0) return
         // (de près, jamais plus de points que l'écran n'en montre utilement)
-        val k = min(fineness, kotlin.math.sqrt(MAX_PX / (width.toFloat() * height)))
+        val k = min(fineness * Thrift.scale, kotlin.math.sqrt(MAX_PX / (width.toFloat() * height)))
         holder.setFixedSize(max(1, (width * k).toInt()), max(1, (height * k).toInt()))
     }
 
     private inner class Scene : Renderer {
         private val gl = MascotGl(); private val vp = FloatArray(16)
-        private var w = 1; private var h = 1; private var last = 0L
+        private var w = 1; private var h = 1; private var last = 0L; private val thrift = Thrift()
         /** Images laissées vides quand la taille change : l'écran n'a pas encore pris la nouvelle. */
         private var skip = 0
         private var ex = 0f; private var ey = 0f; private var ez = 1f; private var px = 0.01f; private var unit = 1f
@@ -238,11 +248,13 @@ internal class MascotGlView(ctx: Context, val mascot: Mascot, private val frame:
             px = tall / h * 1.25f; unit = 1f / tall
         }
         override fun onDrawFrame(g: GL10?) {
-            val now = FramePacer.glTime(); val dt = if (last == 0L) 0.016f else min(0.05f, (now - last) / 1e9f); last = now
+            val now = FramePacer.glTime(); val dt = if (last == 0L) 0.016f else min(0.05f, (now - last) / 1e9f)
+            if (last != 0L && mascot.presence > 0.5f && thrift.tick((now - last) / 1e9f, FramePacer.calm)) post { fit() }
+            last = now
             GLES20.glClearColor(0f, 0f, 0f, 0f); GLES20.glDepthMask(true)
             GLES20.glClear(GLES20.GL_COLOR_BUFFER_BIT or GLES20.GL_DEPTH_BUFFER_BIT)
             if (skip > 0) { skip--; return }
-            val fine = h > 700
+            val fine = h > 700 && Thrift.fine
             if (!gl.ready(mascot, fine)) return
             if (followFinger && MascotFinger.recent()) {
                 // du milieu du visage au doigt, en hauteurs de mascotte
@@ -255,8 +267,11 @@ internal class MascotGlView(ctx: Context, val mascot: Mascot, private val frame:
         }
     }
 
-    /** Fond transparent, profondeur, et bords lissés si l'appareil le permet. */
-    private class Chooser(val got: (Int) -> Unit) : EGLConfigChooser {
+    private companion object { const val MAX_PX = 2_000_000f }
+}
+
+/** Fond transparent, profondeur, et bords lissés si l'appareil le permet ; [got] reçoit le nombre de points par point. */
+internal class MascotEgl(val got: (Int) -> Unit) : EGLConfigChooser {
         override fun chooseConfig(egl: EGL10, display: EGLDisplay): EGLConfig {
             val v = IntArray(1); val n = IntArray(1)
             for (samples in intArrayOf(4, 2, 0)) for (depth in intArrayOf(24, 16)) {
@@ -272,9 +287,6 @@ internal class MascotGlView(ctx: Context, val mascot: Mascot, private val frame:
             }
             throw IllegalArgumentException("no EGL config")
         }
-    }
-
-    private companion object { const val MAX_PX = 2_000_000f }
 }
 
 /** Le doigt de l'enfant, n'importe où dans l'appli (noté par l'activité) : la mascotte le suit des yeux. */

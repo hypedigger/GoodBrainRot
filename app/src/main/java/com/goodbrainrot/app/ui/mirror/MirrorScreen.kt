@@ -87,7 +87,7 @@ import com.goodbrainrot.app.ui.bleed
 import com.goodbrainrot.app.ui.fitGrid
 import com.goodbrainrot.app.ui.mascot.MascotMeshes
 import com.goodbrainrot.app.ui.menuGlass
-import com.goodbrainrot.app.ui.parrot.ParentSheet
+import com.goodbrainrot.app.ui.ParentSheet
 import com.goodbrainrot.app.ui.parrot.pressed
 import com.goodbrainrot.app.ui.quizPaper
 import com.goodbrainrot.app.ui.unbleed
