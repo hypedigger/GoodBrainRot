@@ -17,7 +17,7 @@ void main() {
   float jaw = smoothstep(my + 0.02, my - 0.16, p.y) * front;
   p.y -= jaw * uMouth.x * 0.21; p.z -= jaw * uMouth.x * 0.035;
   vec2 c = vec2(abs(aP.x) - 0.42, aP.y - my - 0.12); p += aN * exp(-dot(c, c) * 15.0) * front * 0.065 * max(uMouth.y, 0.0);
-  vec2 k = vec2(aP.x, aP.y - my); float lips = exp(-dot(k, k) * 17.0) * front * uMouth.z; p.z += lips * 0.10; p.x *= 1.0 - 0.16 * lips;
+  vec2 k = vec2(aP.x, aP.y - my); float lips = exp(-dot(k, k) * 17.0) * front * uMouth.z; p.z += lips * 0.17; p.x *= 1.0 - 0.16 * lips;
   vP = p; vF = front; vA = aX.x; vW = (uM * vec4(p, 1.0)).xyz; vN = (uM * vec4(aN, 0.0)).xyz;
   float code = floor(aX.y + 0.5); float mixed = floor(code / 64.0); code -= mixed * 64.0; float second = floor(code / 8.0);
   vC = mix(uPal[int(code - second * 8.0 + 0.5)], uPal[int(second + 0.5)], mixed / 32.0);
@@ -60,7 +60,7 @@ void main() {
     // bouche
     {
       float open = uMouth.x; float smile = uMouth.y; float kiss = uMouth.z;
-      float w = uAtMouth.y * (1.0 + 0.16 * smile) * (1.0 - 0.56 * kiss) * (1.0 - 0.10 * open); float H = 0.335 * open + 0.045 * kiss;
+      float w = uAtMouth.y * (1.0 + 0.16 * smile) * (1.0 - 0.56 * kiss) * (1.0 - 0.10 * open); float H = 0.335 * open + 0.085 * kiss;
       vec2 q = f - vec2(0.0, uAtMouth.x + 0.012 * open);
       float x = clamp(q.x / w, -1.0, 1.0); float s = sqrt(max(1.0 - x * x, 0.0));
       float bow = smile * 0.085; float two = 0.040 * (1.0 - kiss) * (1.0 - 0.35 * open);
@@ -70,6 +70,7 @@ void main() {
       float slope = (2.0 * bow * abs(x) - two * 3.52 * cos(3.14159 * min(abs(x) * 1.12, 1.0))) / w;
       float side = abs(q.x) - w; float d = max(max(q.y - top, bot - q.y) / sqrt(1.0 + min(slope * slope, 2.0)), side);
       if (side > 0.0) d = length(vec2(side, q.y - base));
+      alb = mix(alb, vec3(0.93, 0.36, 0.40), kiss * aa(d - 0.040, 0.014) * 0.85); gloss = mix(gloss, 1.2, kiss * aa(d - 0.040, 0.014));
       float in_ = aa(d, px); float big = smoothstep(0.03, 0.25, open);
       alb = mix(alb, deep, (1.0 - smoothstep(0.0, 0.050, abs(d - 0.012))) * 0.22 * big); occ = mix(occ, 1.0, 1.0 - smoothstep(0.0, 0.10, d));
       // le fond recule quand la tete tourne

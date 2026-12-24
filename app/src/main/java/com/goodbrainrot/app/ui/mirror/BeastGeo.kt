@@ -53,7 +53,7 @@ internal object BeastGeo {
         MascotDraw.learn(FRAME) { MascotGeo.mesh(Frame3, -2.06f, -2.06f, -0.22f, 2.06f, 2.06f, 0.24f, 0.0265f) }
         MascotDraw.learn(STAGE) { MascotGeo.mesh(Stage3, -1.56f, -0.24f, -1.56f, 1.56f, 0.03f, 1.56f, 0.0265f) }
         MascotDraw.learn(STAR) { MascotGeo.mesh(Star, -1.12f, -1.12f, -0.36f, 1.12f, 1.12f, 0.36f, 0.040f) }
-        MascotDraw.learn(FEATHER) { MascotGeo.mesh(Feather, -0.36f, -1.06f, -0.10f, 0.50f, 1.12f, 0.34f, 0.0175f) }
+        MascotDraw.learn(FEATHER) { MascotGeo.mesh(Feather, -0.42f, -1.06f, -0.10f, 0.62f, 1.12f, 0.34f, 0.0175f) }
     }
     val DECOR = listOf(STAGE, FRAME, STAR, FEATHER)
 
@@ -64,13 +64,14 @@ internal object BeastGeo {
         return o
     }
     private val LION_SKIN = pal(0xFFC23C to 0.9f, 0xFFE3AE to 0.7f, 0x5A2A20 to 1.5f, 0xF09A3A to 0.6f, 0x8E3A1E to 0.8f)
-    private val LION_MANE = pal(0xE2501C to 1.1f, 0xF47A2C to 1.1f)
+    private val LION_MANE = pal(0xE2551E to 1.0f)
     private val FOX_SKIN = pal(0xFF7426 to 0.9f, 0xFFF6EC to 0.7f, 0x3A2226 to 1.4f, 0xFFD9CC to 0.5f, 0x27B4C6 to 0.8f)
     fun palette(b: Beast) = if (b == Beast.LION) LION_SKIN else FOX_SKIN
     val MANE_COLORS = LION_MANE
     val TONGUE_COLORS = pal(0xFF6F86 to 1.2f, 0xD9425F to 0.8f)
     val GOLD = pal(0xFFC45A to 3f, 0xE89A34 to 3f, 0x2A2150 to 1.6f, 0xFFE6A8 to 3f)
-    val FEATHER_COLORS = pal(0xFFD3C4 to 0.7f, 0xF6AFA2 to 0.6f)
+    val STAR_COLORS = pal(0xFFCB2E to 1.8f)
+    val FEATHER_COLORS = pal(0xFFE3D8 to 0.7f, 0xF6B8AA to 0.6f)
 
     fun plan(b: Beast) = if (b == Beast.LION) FacePlan(0.255f, 0.135f, 0.092f, 0.122f, -0.245f, 0.250f, 0.72f, -0.075f, 0.265f, 0.365f, floatArrayOf(0.42f, 0.17f, 0.10f), 1f)
     else FacePlan(0.300f, 0.085f, 0.092f, 0.120f, -0.250f, 0.235f, 0.74f, -0.120f, 0.290f, 0.320f, floatArrayOf(0.30f, 0.13f, 0.12f), 0f)
@@ -92,41 +93,44 @@ internal object BeastGeo {
             return u
         }
         fun ear(ax: Float, y: Float, z: Float): Float {
-            val ex = ax - 0.60f; val ey = y - 0.50f
-            val d = ell(ex, ey, z - 0.04f, 0.225f, 0.225f, 0.135f)
-            return smax(d, -ell(ex + 0.005f, ey - 0.005f, z - 0.19f, 0.145f, 0.145f, 0.125f), 0.05f)
+            val ex = ax - 0.575f; val ey = y - 0.505f
+            val d = smin(ell(ex, ey, z - 0.13f, 0.215f, 0.215f, 0.125f), capsule(ax, y, z, 0.44f, 0.36f, 0.0f, 0.55f, 0.47f, 0.08f, 0.11f), 0.08f)
+            return smax(d, -ell(ex + 0.005f, ey - 0.005f, z - 0.275f, 0.140f, 0.140f, 0.125f), 0.05f)
         }
         override fun mat(x: Float, y: Float, z: Float): Int {
             val ax = abs(x)
-            if (nose(ax, y, z) < 0.012f) return 2
-            if (len2(ax - 0.60f, y - 0.50f) < 0.150f && z > 0.05f) return 3
+            if (nose(ax, y, z) < 0.005f) return 2
+            if (len2(ax - 0.575f, y - 0.505f) < 0.146f && z > 0.10f) return 3
             if (muzzle(ax, y, z) < 0.022f || (y < -0.30f && z > 0.30f && len2(x / 0.25f, (y + 0.42f) / 0.17f) < 1f)) return 1
             return 0
         }
     }
-    /** De grosses mèches dodues tout autour, plissées dans leur longueur ; une houppe sur le front, un jabot dessous. */
+    /** Deux rangs de grosses mèches qui ondulent et se chevauchent, plissées dans leur longueur ; une houppe sur le front, un jabot. */
     private object Mane : Solid {
-        private const val N = 11
-        private val lock = Array(N) { i ->
-            val a = (90f + (i + 0.5f) * 360f / N) * (PI / 180).toFloat(); val low = max(0f, -sin(a))
-            floatArrayOf(cos(a), sin(a), 0.74f + 0.05f * low + 0.03f * sin(i * 2.4f), 0.47f, 0.31f + 0.02f * cos(i * 1.7f), 0.41f, -0.20f - 0.06f * sin(i * 3.1f))
+        /** cos, sin, distance du milieu, demi-longueur, demi-largeur, demi-épaisseur, recul, sens de l'ondulation. */
+        private fun ring(n: Int, first: Float, far: Float, long: Float, wide: Float, thick: Float, z: Float) = List(n) { i ->
+            val a = (first + i * 360f / n) * (PI / 180).toFloat(); val low = max(0f, -sin(a)); val odd = sin(i * 2.4f + n)
+            floatArrayOf(cos(a), sin(a), far + 0.05f * odd, long * (1f + 0.10f * odd), wide * (1f + 0.10f * cos(i * 1.7f)), thick, z + 0.20f * low * low - 0.05f * odd, if (cos(a) >= 0f) -1f else 1f)
         }
+        private val lock = ring(12, 90f, 0.70f, 0.46f, 0.34f, 0.40f, -0.30f) + ring(11, 74f, 0.62f, 0.33f, 0.25f, 0.27f, 0.02f)
         override fun d(x: Float, y: Float, z: Float): Float {
-            var d = ell(x, y - 0.02f, z + 0.42f, 0.92f, 0.90f, 0.54f)
+            var d = ell(x, y - 0.02f, z + 0.46f, 0.96f, 0.94f, 0.52f)
             for (l in lock) {
-                val r = x * l[0] + y * l[1] - l[2]; val t = -x * l[1] + y * l[0]; val zz = z - l[6]
-                if (abs(t) > l[4] + 0.15f || r < -0.9f) continue
-                val e = ell(r, t + 0.10f * r * r, zz, l[3], l[4], l[5]) + 0.017f * cos(t * 27f) * smooth(0.5f + r)
-                d = smin(d, e, 0.035f)
+                val r = x * l[0] + y * l[1] - l[2]; val u = r / l[3]; if (u < -1.6f || u > 1.6f) continue
+                // la mèche se courbe vers le bas et s'affine au bout
+                val t = -x * l[1] + y * l[0] + l[7] * 0.13f * (u + 0.4f) * (u + 0.4f); val w = l[4] * (1f - 0.30f * u.coerceIn(0f, 1f))
+                if (abs(t) > w + 0.16f) continue
+                d = smin(d, ell(r, t, z - l[6], l[3], w, l[5]) + 0.012f * cos(t * 30f) * smooth(0.8f - abs(t) / w), 0.045f)
             }
             // la houppe : trois mèches qui retombent sur le front
-            d = smin(d, tuft(x, y, z, 0f, 0.74f, 0.20f, 0.23f, 0.33f, 0.24f), 0.03f)
-            d = smin(d, tuft(abs(x), y, z, 0.29f, 0.76f, 0.06f, 0.21f, 0.30f, 0.25f), 0.03f)
-            // la place du visage
-            return smax(d, -ell(x, y + 0.02f, z - 0.42f, 0.655f, 0.615f, 0.66f), 0.05f)
+            d = smin(d, ell(x - 0.05f - 0.25f * (y - 0.7f) * (y - 0.7f), y - 0.76f, z - 0.20f, 0.20f, 0.34f, 0.25f) + 0.010f * cos((x - 0.05f) * 34f), 0.035f)
+            d = smin(d, ell(x + 0.25f + 0.2f * (y - 0.7f), y - 0.74f, z - 0.09f, 0.19f, 0.30f, 0.25f) + 0.010f * cos((x + 0.27f) * 34f), 0.035f)
+            d = smin(d, ell(x - 0.33f - 0.2f * (y - 0.7f), y - 0.72f, z - 0.06f, 0.18f, 0.28f, 0.25f) + 0.010f * cos((x - 0.33f) * 34f), 0.035f)
+            // la place du visage et celle des oreilles
+            d = smax(d, -ell(x, y + 0.02f, z - 0.42f, 0.640f, 0.605f, 0.68f), 0.05f)
+            return smax(d, -ell(abs(x) - 0.585f, y - 0.505f, z - 0.26f, 0.235f, 0.235f, 0.26f), 0.05f)
         }
-        private fun tuft(x: Float, y: Float, z: Float, cx: Float, cy: Float, cz: Float, a: Float, b: Float, c: Float) = ell(x - cx, y - cy, z - cz, a, b, c) + 0.013f * cos((x - cx) * 34f)
-        override fun mat(x: Float, y: Float, z: Float) = if (y > 0.55f && z > 0.0f && abs(x) < 0.18f) 1 else 0
+        override fun mat(x: Float, y: Float, z: Float) = 0
     }
     private object LionBody : Solid {
         override fun d(x: Float, y: Float, z: Float): Float {
@@ -185,17 +189,17 @@ internal object BeastGeo {
         /** Triangle arrondi, creusé devant, un peu penché. */
         private fun tri(x: Float, y: Float, b: Float, h: Float): Float { val l = len2(b, h); return smax((abs(x) * h + y * b - b * h) / l, -y, 0.05f) }
         private fun local(ax: Float, y: Float, inner: Boolean): Float {
-            val c = 0.956f; val s = 0.292f; val px = ax - 0.405f; val py = y - 0.40f; val u = c * px - s * py; val v = s * px + c * py
-            return if (inner) tri(u, v - 0.06f, 0.150f, 0.56f) - 0.030f else tri(u, v + 0.05f, 0.225f, 0.76f) - 0.060f
+            val c = 0.940f; val s = 0.342f; val px = ax - 0.405f; val py = y - 0.40f; val u = c * px - s * py; val v = s * px + c * py
+            return if (inner) tri(u, v + 0.04f, 0.165f, 0.46f) - 0.045f else tri(u, v + 0.08f, 0.215f, 0.58f) - 0.095f
         }
         private fun ear(ax: Float, y: Float, z: Float): Float {
-            val d = smax(local(ax, y, false), abs(z + 0.02f + 0.10f * max(0f, y - 0.5f)) - 0.085f, 0.085f)
+            val d = smax(local(ax, y, false), abs(z + 0.02f + 0.10f * max(0f, y - 0.5f)) - 0.100f, 0.12f)
             return smax(d, -smax(local(ax, y, true), 0.045f - z, 0.05f), 0.035f)
         }
         override fun mat(x: Float, y: Float, z: Float): Int {
             val ax = abs(x)
-            if (nose(x, y, z) < 0.010f) return 2
-            if (y > 0.46f) { if (z > -0.03f && local(ax, y, true) < 0.012f) return 1; if (y > 0.90f + 0.10f * (ax - 0.6f)) return 2 }
+            if (nose(x, y, z) < 0.005f) return 2
+            if (y > 0.46f) { if (z > -0.03f && local(ax, y, true) < 0.012f) return 1; if (y > 0.80f + 0.10f * (ax - 0.6f)) return 2 }
             // le masque blanc : joues et museau, avec la pointe orange qui descend entre les yeux
             val line = -0.045f - 0.19f * max(0f, 1f - ax / 0.23f) * smooth((0.86f - z) * 3f) + 0.035f * sin(ax * 7f) - (if (ax > 0.60f) (ax - 0.60f) * 0.25f else 0f)
             return if (z > -0.10f - 0.2f * (ax - 0.5f) && y < line) 1 else 0
@@ -238,24 +242,24 @@ internal object BeastGeo {
 
     // ------------------------------------------------------------------ la langue et la scène
     private object Tongue : Solid {
-        private val C = floatArrayOf(0f, 0f, 0f, 0f, 0.012f, 0.13f, 0f, -0.045f, 0.225f, 0f, -0.16f, 0.255f, 0f, -0.27f, 0.235f)
-        override fun d(x: Float, y: Float, z: Float): Float = chain(x * 0.42f, y, z, C, 0.050f, 0.052f) - 0.004f + 0.010f * smooth(1f - abs(x) / 0.035f) * smooth((0.02f - y) * 9f + 0.4f)
+        private val C = floatArrayOf(0f, 0f, 0f, 0f, 0.010f, 0.10f, 0f, -0.010f, 0.185f, 0f, -0.075f, 0.235f, 0f, -0.16f, 0.250f, 0f, -0.27f, 0.240f)
+        override fun d(x: Float, y: Float, z: Float): Float { val s = chain(x * 0.40f, y, z, C, 0.050f, 0.050f); return s + 0.011f * smooth(1f - abs(x) / 0.030f) * smooth((z - 0.05f) * 8f) * smooth((y + 0.29f) * 14f) }
     }
     private object Frame3 : Solid {
         override fun d(x: Float, y: Float, z: Float): Float {
-            val r = len2(x, y); val a = atan2(y, x)
+            val r = len2(x, y)
             var d = len2(r - RING, z) - 0.105f
-            d = min(d, len2(r - RING + 0.125f, z - 0.03f) - 0.040f); d = min(d, len2(r - RING - 0.120f, z - 0.01f) - 0.034f)
+            d = smin(d, len2(r - RING + 0.130f, z - 0.035f) - 0.052f, 0.02f); d = smin(d, len2(r - RING - 0.120f, z - 0.015f) - 0.050f, 0.02f)
             // des volutes en quatre endroits
             for (k in 0..3) {
                 val c = (45f + 90f * k) * (PI / 180).toFloat(); val u = (x * cos(c) + y * sin(c)) - RING; val v = abs(-x * sin(c) + y * cos(c)); if (abs(u) > 0.5f || v > 0.75f) continue
                 d = smin(d, ell(u - 0.09f, v, z - 0.07f, 0.150f, 0.105f, 0.110f), 0.03f)
                 d = min(d, ell(u - 0.13f, v - 0.175f, z - 0.05f, 0.095f, 0.095f, 0.085f)); d = min(d, ell(u - 0.10f, v - 0.335f, z - 0.03f, 0.065f, 0.065f, 0.060f))
-                d = min(d, len(max(0f, len2(u - 0.10f, v - 0.50f) - 0.085f) + max(0f, 0.085f - len2(u - 0.10f, v - 0.50f)), z - 0.03f, 0f) - 0.034f)
+                d = min(d, len(max(0f, len2(u - 0.10f, v - 0.50f) - 0.085f) + max(0f, 0.085f - len2(u - 0.10f, v - 0.50f)), z - 0.03f, 0f) - 0.040f)
             }
-            return d + 0.004f * cos(a * 60f) * smooth((r - RING - 0.05f) * 12f)
+            return d
         }
-        override fun mat(x: Float, y: Float, z: Float) = if (abs(len2(x, y) - RING + 0.125f) < 0.045f) 3 else 0
+        override fun mat(x: Float, y: Float, z: Float) = 0
     }
     private object Stage3 : Solid {
         override fun d(x: Float, y: Float, z: Float): Float {
@@ -263,7 +267,7 @@ internal object BeastGeo {
             var d = smax(r - 1.40f, abs(y + 0.115f) - 0.085f, 0.05f)
             d = min(d, len2(r - 1.41f, y + 0.045f) - 0.052f); return min(d, len2(r - 1.44f, y + 0.190f) - 0.040f)
         }
-        override fun mat(x: Float, y: Float, z: Float) = if (len2(x, z) < 1.352f && y > -0.06f) 2 else if (y < -0.10f && y > -0.15f) 1 else 0
+        override fun mat(x: Float, y: Float, z: Float) = if (len2(x, z) < 1.350f && y > -0.06f) 2 else 0
     }
     private object Star : Solid {
         override fun d(x: Float, y: Float, z: Float): Float {
@@ -277,7 +281,7 @@ internal object BeastGeo {
     private object Feather : Solid {
         override fun d(x: Float, y: Float, z: Float): Float {
             val bx = x - 0.16f * y * y; val bz = z - 0.12f * y * y
-            val t = ((y + 0.62f) / 1.62f).coerceIn(0f, 1f); val w = 0.27f * sin(PI.toFloat() * smooth(t * 0.96f + 0.02f).let { Math.pow(it.toDouble(), 0.72).toFloat() }) + 0.004f
+            val t = ((y + 0.62f) / 1.62f).coerceIn(0f, 1f); val w = 0.36f * sin(PI.toFloat() * smooth(t * 0.96f + 0.02f).let { Math.pow(it.toDouble(), 0.72).toFloat() }) + 0.004f
             val barb = 0.030f * abs(((y * 6.5f - abs(bx) * 7f) % 1f + 1f) % 1f - 0.5f)
             var d = smax(abs(bx) - w + barb * 2f, max(abs(bz - 0.10f * abs(bx)) - 0.012f - barb * 0.35f, max(-0.64f - y, y - 1.02f)), 0.02f) * 0.8f
             d = min(d, capsule(bx, y, bz, 0f, -0.98f, 0f, 0f, 0.86f, 0f, 0.0165f)); return d
@@ -288,7 +292,8 @@ internal object BeastGeo {
     /** Un tube qui suit des points, d'épaisseur [r0] à [r1]. */
     private fun chain(x: Float, y: Float, z: Float, c: FloatArray, r0: Float, r1: Float): Float {
         var d = 9f; val n = c.size / 3 - 1
-        for (i in 0 until n) { val a = i * 3; d = smin(d, capsule(x, y, z, c[a], c[a + 1], c[a + 2], c[a + 3], c[a + 4], c[a + 5], r0 + (r1 - r0) * (i + 0.5f) / n), 0.03f) }
+        for (i in 0 until n) { val a = i * 3; val u = c[a + 3] - c[a]; val v = c[a + 4] - c[a + 1]; val w = c[a + 5] - c[a + 2]; val t = (((x - c[a]) * u + (y - c[a + 1]) * v + (z - c[a + 2]) * w) / (u * u + v * v + w * w)).coerceIn(0f, 1f)
+            d = min(d, len(x - c[a] - u * t, y - c[a + 1] - v * t, z - c[a + 2] - w * t) - (r0 + (r1 - r0) * (i + t) / n)) }
         return d
     }
 }

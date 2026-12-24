@@ -159,7 +159,7 @@ internal class MirrorGlView(ctx: Context, private val stage: MirrorStage) : Pace
                 for (s in SIDES) {
                     val up = (if (s < 0f) mo.armL else mo.armR); System.arraycopy(b, 0, m, 0, 16); MascotDraw.translate(m, s * BeastGeo.SHOULDER_X, BeastGeo.SHOULDER_Y * sq, 0.08f)
                     for (i in 0..2) m[i] *= s                                // (le même bras, en miroir)
-                    MascotDraw.rotZ(m, -(2.62f - 1.75f * up)); MascotDraw.rotX(m, 0.22f + 0.20f * up); gl.prop(k.arm, m, pal, vp, ex, ey, ez)
+                    MascotDraw.rotZ(m, -(2.74f - 1.87f * up)); MascotDraw.rotX(m, 0.22f + 0.20f * up); gl.prop(k.arm, m, pal, vp, ex, ey, ez)
                 }
             }
             if (k.mane != null) { turnHead(m, mo.lag[0], mo.lag[1], mo.lag[2], sq, 1f + 0.012f * sin(mo.time * 2.1f) + 0.03f * c[FaceMood.OPEN]); gl.prop(k.mane, m, BeastGeo.MANE_COLORS, vp, ex, ey, ez) }
@@ -198,9 +198,9 @@ internal class MirrorGlView(ctx: Context, private val stage: MirrorStage) : Pace
             val k = decor; val side = -tilt * 0.10f
             put(0f, 0f, 0f, k); gl.prop(BeastGeo.STAGE, m, BeastGeo.GOLD, vp, ex, ey, ez)
             put(0f, BeastGeo.RING_Y, RING_Z, k); gl.prop(BeastGeo.FRAME, m, BeastGeo.GOLD, vp, ex, ey, ez)
-            for ((i, s) in STARS.withIndex()) { put(s[0] + side * (1f + i % 3), s[1] + 0.05f * sin(time * 0.9f + i * 1.7f), s[2], s[3] * k); MascotDraw.rotZ(m, 0.25f * sin(time * 0.6f + i)); MascotDraw.rotY(m, 0.7f * sin(time * 0.8f + i * 2.1f)); gl.prop(BeastGeo.STAR, m, BeastGeo.GOLD, vp, ex, ey, ez) }
+            for ((i, s) in STARS.withIndex()) { put(s[0] + side * (1f + i % 3), s[1] + 0.05f * sin(time * 0.9f + i * 1.7f), s[2], s[3] * k); MascotDraw.rotZ(m, 0.25f * sin(time * 0.6f + i)); MascotDraw.rotY(m, 0.7f * sin(time * 0.8f + i * 2.1f)); gl.prop(BeastGeo.STAR, m, BeastGeo.STAR_COLORS, vp, ex, ey, ez) }
             for ((i, s) in FEATHERS.withIndex()) { put(s[0] + side * 1.6f, s[1] + 0.08f * sin(time * 0.6f + i * 2.4f), s[2], s[3] * k); MascotDraw.rotZ(m, s[4] + 0.12f * sin(time * 0.7f + i)); MascotDraw.rotY(m, 0.35f + 0.4f * sin(time * 0.5f + i * 1.3f)); gl.prop(BeastGeo.FEATHER, m, BeastGeo.FEATHER_COLORS, vp, ex, ey, ez) }
-            for (s in sparks) if (s.life > 0f) { put(s.x, s.y, s.z, 0.15f * min(1f, s.life * 2.2f)); MascotDraw.rotZ(m, s.turn * 0.5f); MascotDraw.rotY(m, s.turn); gl.prop(BeastGeo.STAR, m, BeastGeo.GOLD, vp, ex, ey, ez) }
+            for (s in sparks) if (s.life > 0f) { put(s.x, s.y, s.z, 0.15f * min(1f, s.life * 2.2f)); MascotDraw.rotZ(m, s.turn * 0.5f); MascotDraw.rotY(m, s.turn); gl.prop(BeastGeo.STAR, m, BeastGeo.STAR_COLORS, vp, ex, ey, ez) }
         }
         private var px0 = 0f
         private fun project(x: Float, y: Float, z: Float): Float { val q = vp[3] * x + vp[7] * y + vp[11] * z + vp[15]; px0 = (vp[0] * x + vp[4] * y + vp[8] * z + vp[12]) / q; return (vp[1] * x + vp[5] * y + vp[9] * z + vp[13]) / q }
@@ -223,7 +223,7 @@ internal class MirrorGlView(ctx: Context, private val stage: MirrorStage) : Pace
             GLES20.glBindFramebuffer(GLES20.GL_FRAMEBUFFER, ids[0]); GLES20.glFramebufferTexture2D(GLES20.GL_FRAMEBUFFER, GLES20.GL_COLOR_ATTACHMENT0, GLES20.GL_TEXTURE_2D, ids[1], 0); GLES20.glFramebufferRenderbuffer(GLES20.GL_FRAMEBUFFER, GLES20.GL_DEPTH_ATTACHMENT, GLES20.GL_RENDERBUFFER, ids[2])
             if (GLES20.glCheckFramebufferStatus(GLES20.GL_FRAMEBUFFER) == GLES20.GL_FRAMEBUFFER_COMPLETE) {
                 GLES20.glViewport(0, 0, n, n); GLES20.glDepthMask(true); GLES20.glClearColor(0f, 0f, 0f, 0f); GLES20.glClear(GLES20.GL_COLOR_BUFFER_BIT or GLES20.GL_DEPTH_BUFFER_BIT)
-                val mid = BeastGeo.NECK + BeastGeo.HEAD + (if (k == Beast.LION) 0.02f else 0.22f); val t = if (k == Beast.LION) 2.44f else 2.20f; val d = t / 2f / tan(0.2f)
+                val mid = BeastGeo.NECK + BeastGeo.HEAD + (if (k == Beast.LION) 0.02f else 0.16f); val t = if (k == Beast.LION) 2.44f else 2.02f; val d = t / 2f / tan(0.2f)
                 MascotDraw.camera(shotVp, 0.40f, 1f, -d * 0.10f, mid + d * 0.04f, d, 0f, mid, 0f)
                 val mo = BeastMotion(1); mo.still(f); animal(k, mo, shotVp, -d * 0.10f, mid + d * 0.04f, d, t / n * 1.25f, false)
                 val buf = ByteBuffer.allocateDirect(n * n * 4).order(ByteOrder.nativeOrder()); GLES20.glReadPixels(0, 0, n, n, GLES20.GL_RGBA, GLES20.GL_UNSIGNED_BYTE, buf)
@@ -251,7 +251,7 @@ internal class MirrorGlView(ctx: Context, private val stage: MirrorStage) : Pace
         val SIDES = floatArrayOf(-1f, 1f)
         /** Étoiles : place, taille. Plumes : place, taille, inclinaison. */
         val STARS = arrayOf(floatArrayOf(-1.22f, 2.72f, -0.55f, 0.105f), floatArrayOf(1.18f, 2.86f, -0.60f, 0.135f), floatArrayOf(-1.36f, 1.02f, -0.35f, 0.125f), floatArrayOf(1.42f, 1.62f, -0.45f, 0.110f), floatArrayOf(0.52f, 3.12f, -0.75f, 0.070f))
-        val FEATHERS = arrayOf(floatArrayOf(-1.40f, 1.98f, -0.40f, 0.30f, 0.45f), floatArrayOf(1.34f, 2.30f, -0.50f, 0.34f, -0.50f), floatArrayOf(-0.78f, 3.02f, -0.75f, 0.24f, -0.75f))
+        val FEATHERS = arrayOf(floatArrayOf(-1.40f, 1.98f, -0.40f, 0.36f, 0.45f), floatArrayOf(1.34f, 2.30f, -0.50f, 0.40f, -0.50f), floatArrayOf(-0.78f, 3.02f, -0.75f, 0.28f, -0.75f))
 
         const val WALL_V = """
 attribute vec3 aP; varying vec2 vQ;
