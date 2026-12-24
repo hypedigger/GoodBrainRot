@@ -7,7 +7,8 @@
          ouvrant l'un des deux ; le son reste en mémoire, jamais enregistré ni envoyé (aucune permission INTERNET). -->
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
     <uses-feature android:name="android.hardware.microphone" android:required="false" />
-    <!-- « Le miroir magique » seulement, demandée à son ouverture : l'image n'est ni montrée, ni enregistrée, ni envoyée. -->
+    <!-- « Le miroir magique » (l'image n'est ni montrée, ni enregistrée) et « Un dinosaure à la maison » (elle sert de décor ; seules les
+         photos prises par l'enfant restent, dans l'album privé). Demandée à l'ouverture ; les deux marchent aussi sans. Rien n'est envoyé. -->
     <uses-permission android:name="android.permission.CAMERA" />
     <uses-feature android:name="android.hardware.camera" android:required="false" />
     <uses-feature android:name="android.hardware.camera.front" android:required="false" />

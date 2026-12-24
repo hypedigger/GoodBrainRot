@@ -1,0 +1,154 @@
+package com.goodbrainrot.app.ui.dino
+
+import com.goodbrainrot.app.data.AgeBand
+import com.goodbrainrot.app.data.AgeRules
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotEquals
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import kotlin.math.PI
+import kotlin.math.abs
+import kotlin.math.cos
+import kotlin.math.floor
+import kotlin.math.max
+import kotlin.math.min
+import kotlin.math.sin
+import kotlin.math.sqrt
+import kotlin.random.Random
+
+/** Un dinosaure à la maison : pieds qui ne glissent pas, peau bien tenue, déplacement retrouvé dans l'image du sol, histoires. */
+class DinoTest {
+    @Test fun a_planted_foot_never_moves() {
+        for (s in Species.entries) {
+            val b = DinoBody(Plan.of(s), Random(1)); b.place(0f, 0f, 0f); val at = Array(4) { floatArrayOf(b.feet[it].x, b.feet[it].z, 1f) }; var steps = 0; b.onStep = { _, _, _ -> steps++ }; val p = FloatArray(3); val q = FloatArray(3)
+            for (f in 0 until 1200) {
+                b.wantSpeed = if (f < 900) 0.9f else 0f; if (f < 900) b.wantYaw = 70f * sin(f * 0.008f); b.update(1f / 60f)
+                var down = 0
+                for (i in 0..3) { val k = b.feet[i]
+                    if (k.down) { down++; if (at[i][2] > 0f) assertTrue("$s foot $i slid", abs(k.x - at[i][0]) + abs(k.z - at[i][1]) < 1e-5f); at[i][0] = k.x; at[i][1] = k.z; at[i][2] = 1f } else at[i][2] = -1f
+                    // la patte atteint son pied : la cheville du tibia est celle du pied
+                    val r = (if (k.front) b.plan.front else b.plan.rear)[2]; val sx = if (k.left) r[0] else -r[0]
+                    M4.point(b.bones.copyOfRange(Bones.leg(i, 1) * 16, Bones.leg(i, 1) * 16 + 16), sx, r[1], r[2], p); M4.point(b.bones.copyOfRange(Bones.leg(i, 2) * 16, Bones.leg(i, 2) * 16 + 16), sx, r[1], r[2], q)
+                    val gap = sqrt((p[0] - q[0]) * (p[0] - q[0]) + (p[1] - q[1]) * (p[1] - q[1]) + (p[2] - q[2]) * (p[2] - q[2])); assertTrue("$s leg $i torn by $gap at $f", gap < 0.09f) }
+                assertTrue("$s has only $down feet down", down >= 2)
+            }
+            assertTrue("$s took $steps steps", steps > 20); assertTrue("$s went to ${b.z}", b.z > 4f); assertTrue("$s ends on its feet", b.feet.all { it.down })
+        }
+    }
+
+    @Test fun the_skin_is_well_attached() {
+        for (s in Species.entries) {
+            val m = DinoMesh.of(s); val n = m.v.size / 12; assertTrue("$n", n in 5_000..65_534); assertEquals(n * 8, m.w.size)
+            for (i in 0 until n) { val o = i * 8; assertEquals(1f, m.w[o + 4] + m.w[o + 5] + m.w[o + 6], 0.01f); for (k in 0..2) assertTrue(m.w[o + k] >= 0f && m.w[o + k] < Bones.COUNT) }
+            assertTrue(m.ix.all { (it.toInt() and 0xFFFF) < n }); for (x in m.v) assertFalse(x.isNaN())
+            // au repos, la peau posée par les os reste celle qu'on a sculptée, à la taille de la tête et aux paupières près
+            val b = DinoBody(Plan.of(s), Random(1)); b.place(0f, 0f, 0f); repeat(30) { b.update(1f / 60f) }; for (x in b.bones) assertFalse(x.isNaN())
+        }
+    }
+
+    @Test fun it_lives_a_whole_little_life() {
+        val m = DinoMind(DinoBody(Plan.of(Species.TRI), Random(2)), Random(2)); m.childX = 0f; m.childY = 2.6f; m.childZ = 4f; m.lay(0f, 0f); fun run(s: Float) { repeat((s * 60).toInt()) { m.update(1f / 60f) } }
+        run(1f); assertEquals(Mood.EGG, m.mood); repeat(3) { m.knock() }; assertEquals(Mood.HATCH, m.mood); run(5f); assertNotEquals(Mood.HATCH, m.mood); assertEquals(1f, m.body.size, 0.001f)
+        m.call(); assertEquals(Mood.COME, m.mood); run(8f); val d = sqrt(m.body.x * m.body.x + (m.body.z - 4f) * (m.body.z - 4f)); assertTrue("comes close: $d", d < m.close + 0.6f)
+        m.leafX = 0.3f; m.leafY = 0.9f; m.leafZ = 0.2f; m.offer(true); run(16f); assertFalse("the branch is eaten", m.leaf); assertEquals(3, m.bites)
+        repeat(60) { m.pet(0.03f, 0.1f); m.update(1f / 60f) }; assertEquals(Mood.PET, m.mood)
+        var slept = false; repeat(60 * 120) { m.update(1f / 60f); if (m.mood == Mood.SLEEP) slept = true }; assertTrue("naps when nothing happens", slept)
+        m.call(); run(9f); assertTrue(m.mood != Mood.SLEEP && m.mood != Mood.WAKE)
+    }
+
+    // ---- un tapis de synthèse, vu par une caméra de 160 x 120 tenue à 1,05 m qui tourne autour de l'animal
+    /** Il est aux pieds de l'enfant, hors de l'image : appelé, il vient devant. */
+    @Test fun called_it_comes_in_front() {
+        val m = DinoMind(DinoBody(Plan.of(Species.TRI), Random(2)), Random(2)); m.childX = 0f; m.childY = 2.6f; m.childZ = 0.4f; m.frontX = 1f; m.lay(0f, 0f); repeat(3) { m.knock() }
+        repeat(900) { m.update(1f / 60f) }; m.call(); var best = 9f; repeat(600) { m.update(1f / 60f); best = kotlin.math.min(best, sqrt((m.body.x - m.close) * (m.body.x - m.close) + (m.body.z - 0.4f) * (m.body.z - 0.4f))) }
+        assertTrue("stayed $best away from the place in front", best < 0.95f)
+    }
+
+    private fun hash(i: Int, j: Int): Float { val h = sin(i * 127.1f + j * 311.7f) * 43758.547f; return h - floor(h) }
+    private fun noise(x: Float, z: Float): Float { val i = floor(x).toInt(); val j = floor(z).toInt(); val a = x - i; val b = z - j; val u = a * a * (3 - 2 * a); val v = b * b * (3 - 2 * b); return (hash(i, j) * (1 - u) + hash(i + 1, j) * u) * (1 - v) + (hash(i, j + 1) * (1 - u) + hash(i + 1, j + 1) * u) * v }
+    private fun rug(x: Float, z: Float) = 120f + 45f * (noise(x * 7f, z * 7f) - 0.5f) + 40f * (noise(x * 19f + 5f, z * 19f) - 0.5f) + 18f * sin(x * 11f)
+
+    private class Walk(val x: Float, val y: Float, val z: Float, val m: FloatArray)
+    /** Regarde ce point depuis là ; lignes = monde, colonnes = image (droite, bas, devant). */
+    private fun at(x: Float, y: Float, z: Float, tx: Float, tz: Float): Walk { var fx = tx - x; var fy = -y; var fz = tz - z; val l = sqrt(fx * fx + fy * fy + fz * fz); fx /= l; fy /= l; fz /= l; val h = sqrt(fx * fx + fz * fz); val rx = -fz / h; val rz = fx / h
+        val dx = fy * rz; val dy = fz * rx - fx * rz; val dz = -fy * rx; return Walk(x, y, z, floatArrayOf(rx, dx, fx, 0f, dy, fy, rz, dz, fz)) }
+    private fun shot(w: Walk, f: Float, floor: (Float, Float) -> Float, noise: Random, out: FloatArray) { val m = w.m
+        for (v in 0 until 120) for (u in 0 until 160) { val a = u + 0.5f - 80f; val b = v + 0.5f - 60f; val dy = m[3] * a + m[4] * b + m[5] * f; val dx = m[0] * a + m[1] * b + m[2] * f; val dz = m[6] * a + m[7] * b + m[8] * f
+            val c = if (dy < -1f) { val s = -w.y / dy; if (s * sqrt(dx * dx + dy * dy + dz * dz) < 6f) floor(w.x + dx * s, w.z + dz * s) else 150f } else 150f; out[v * 160 + u] = c + (noise.nextFloat() - 0.5f) * 6f } }
+
+    @Test fun a_photo_waits_for_the_smile() {
+        for (s in Species.entries) {
+            val m = DinoMind(DinoBody(Plan.of(s), Random(2)), Random(2)); m.childX = 0f; m.childY = 1.2f; m.childZ = 4f; m.lay(0f, 0f); fun run(t: Float) { repeat((t * 60).toInt()) { m.update(1f / 60f) } }
+            assertFalse("an egg does not pose", m.pose()); repeat(3) { m.knock() }; run(8f)
+            m.childX = 0f; m.childZ = -4f; assertTrue(m.pose()); while (m.poll() != null) Unit                 // on est passé derrière lui
+            var t = 0f; var ok = false; while (t < 4f && !ok) { m.update(1f / 60f); t += 1f / 60f; while (true) { if ((m.poll() ?: break) == Cue.SMILE) ok = true } }
+            val b = m.body; val away = abs(((180f - b.yaw + 540f) % 360f + 360f) % 360f - 180f)
+            println("$s smiles after %.2f s, %.0f degrees off, mouth %.2f, lids %.2f".format(t, away, b.face[2], b.face[0]))
+            assertTrue("$s took $t", ok && t < 2.4f); assertTrue("$s looks $away off", away < 25f); assertTrue(b.face[2] > 0.3f); run(1.2f); assertTrue(m.mood != Mood.POSE)
+        }
+    }
+
+    @Test fun the_mouth_opens_without_tearing() {
+        for (s in Species.entries) { val f = Plan.of(s).face; var y = f.mouth[1] - 0.2f; var last = f.jaw(0f, y, f.nose[2])
+            assertEquals("$s chin", 1f, last, 0.02f); while (y < f.mouth[1] + 0.1f) { y += 0.004f; val j = f.jaw(0f, y, f.nose[2]); assertTrue(j <= last + 1e-4f && last - j < 0.12f); last = j }; assertEquals(0f, last, 1e-4f) }
+    }
+
+    @Test fun the_rug_tells_where_the_phone_went() {
+        val f = 125f; val t = FloorTracker(160, 120, f); val img = FloatArray(160 * 120); val r = Random(4); val dt = 1f / 30f; var worst = 0f; var path = 0f; var last: Walk? = null; var x0 = 0f; var z0 = 0f; var end = 0f
+        // un quart de tour autour du tapis en 6 s (environ 2 m de marche), avec le balancement des pas
+        for (i in 0..180) { val u = i / 180f; val a = PI.toFloat() * 0.5f * u * u * (3 - 2 * u); val w = at(1.3f * sin(a), FloorTracker.START + 0.015f * sin(i * 0.35f), 1.3f * cos(a), 0f, 0f); if (i == 0) { x0 = w.x; z0 = w.z }
+            shot(w, f, ::rug, r, img); t.hold(true); t.feed(img, w.m, dt); last?.let { path += sqrt((w.x - it.x) * (w.x - it.x) + (w.z - it.z) * (w.z - it.z)) }; last = w
+            end = sqrt((t.x - (w.x - x0)) * (t.x - (w.x - x0)) + (t.z - (w.z - z0)) * (t.z - (w.z - z0))); worst = max(worst, end) }
+        println("floor tracker: walked $path m, worst error $worst m, final $end m, height ${t.y}, trust ${t.trust}")
+        assertTrue("lost the floor: $worst m after $path m", worst < 0.22f); assertTrue(t.trust > 0.5f)
+    }
+
+    /** Comme en vrai : capteurs un peu faux et en retard, objectif mal connu, téléphone plus bas que supposé. */
+    @Test fun a_clumsy_phone_drifts_little() {
+        val f = 125f; val real = 0.85f; val t = FloorTracker(160, 120, f * 1.04f); val img = FloatArray(160 * 120); val r = Random(4); val scale = FloorTracker.START / real; var worst = 0f; var x0 = 0f; var z0 = 0f; val poses = ArrayList<Walk>()
+        for (i in 0..180) { val u = i / 180f; val a = PI.toFloat() * 0.5f * u * u * (3 - 2 * u); val w = at(1.1f * sin(a), real + 0.015f * sin(i * 0.35f), 1.1f * cos(a), 0.05f * sin(i * 0.2f), 0.04f * sin(i * 0.27f)); poses += w; if (i == 0) { x0 = w.x; z0 = w.z }
+            shot(w, f, ::rug, r, img)
+            // l'orientation arrive 8 ms en retard, avec une erreur lente d'un demi-degré
+            val p = poses[max(0, i - 1)].m; val m = FloatArray(9) { w.m[it] * 0.75f + p[it] * 0.25f }; val e = 0.5f * RAD * sin(i * 0.05f); for (c in 0..2) { val y = m[3 + c]; val z = m[6 + c]; m[3 + c] = y - e * z; m[6 + c] = z + e * y }
+            t.hold(true); t.feed(img, m, 1f / 30f); worst = max(worst, sqrt((t.x / scale - (w.x - x0)) * (t.x / scale - (w.x - x0)) + (t.z / scale - (w.z - z0)) * (t.z / scale - (w.z - z0)))) }
+        println("clumsy phone: worst error $worst m after 1.7 m, trust ${t.trust}")
+        assertTrue("drifted by $worst m", worst < 0.25f)
+    }
+
+    /** Un enfant pressé et un téléphone lent : dix images par seconde seulement. */
+    @Test fun a_hurried_walk_on_a_slow_phone() {
+        for (speed in listOf(0.5f, 0.8f, 1.2f)) {
+            val f = 125f; val t = FloorTracker(160, 120, f); val img = FloatArray(160 * 120); val r = Random(4); val dt = 0.095f; var worst = 0f; var low = 9f; var high = 0f; var a = 0f; t.hold(true); var x0 = 0f; var z0 = 0f; val n = (4f / speed / dt).toInt(); var end = 0f
+            for (i in 0..n) { if (i > 0) a += speed * min(1f, i * dt / 0.6f) * dt / 1.3f; val w = at(1.3f * sin(a), FloorTracker.START + 0.015f * sin(i * 1.1f), 1.3f * cos(a), 0f, 0f); if (i == 0) { x0 = w.x; z0 = w.z }
+                shot(w, f, ::rug, r, img); t.feed(img, w.m, dt); end = sqrt((t.x - (w.x - x0)) * (t.x - (w.x - x0)) + (t.z - (w.z - z0)) * (t.z - (w.z - z0))); worst = max(worst, end); low = min(low, t.y); high = max(high, t.y) }
+            println("hurried $speed m/s, 4 m: worst $worst m, end $end m, height $low..$high, trust ${t.trust}")
+            assertTrue("height $low..$high at $speed", low > 0.85f && high < 1.25f); if (speed < 1f) assertTrue("off by $worst at $speed", worst < 0.40f)
+        }
+    }
+
+    /** Le téléphone regarde d'abord droit devant, vers un mur à motifs, et tourne : la hauteur, donc l'échelle, ne doit pas filer. */
+    @Test fun a_wall_never_changes_the_scale() {
+        for (placed in listOf(false, true)) {
+            val f = 125f; val t = FloorTracker(160, 120, f); val img = FloatArray(160 * 120); val r = Random(4); var worst = 0f; t.hold(placed)
+            for (i in 0..120) { val w = at(0.004f * i, FloorTracker.START, 1.3f, 1.2f * sin(i * 0.05f), -4.5f); shot(w, f, { _, _ -> 130f }, r, img); val m = w.m
+                for (v in 0 until 120) for (u in 0 until 160) { val a = u + 0.5f - 80f; val b = v + 0.5f - 60f; val dz = m[6] * a + m[7] * b + m[8] * f; if (dz >= -1f) continue
+                    val s = -2.5f / dz; val hx = w.x + (m[0] * a + m[1] * b + m[2] * f) * s; val hy = w.y + (m[3] * a + m[4] * b + m[5] * f) * s; img[v * 160 + u] = if (hy > 0f) rug(hx, hy) else rug(w.x + (hx - w.x) * w.y / (w.y - hy), w.z - 2.5f * w.y / (w.y - hy)) }
+                t.feed(img, m, 1f / 30f); worst = max(worst, abs(t.y - FloorTracker.START)) }
+            println("wall, placed $placed: height error $worst m, at ${t.x}, ${t.z}, trust ${t.trust}"); assertTrue("height went off by $worst (placed $placed)", worst < 0.12f)
+        }
+    }
+
+    @Test fun a_plain_floor_keeps_still_instead_of_guessing() {
+        val f = 125f; val t = FloorTracker(160, 120, f); val img = FloatArray(160 * 120); val r = Random(4)
+        for (i in 0..60) { val w = at(0.01f * i, FloorTracker.START, 1.3f, 0f, 0f); shot(w, f, { _, _ -> 130f }, r, img); t.feed(img, w.m, 1f / 30f) }
+        assertTrue("moved by ${t.x}, ${t.z}", abs(t.x) < 0.1f && abs(t.z) < 0.1f); assertTrue(t.trust < 0.3f)
+    }
+
+    @Test fun facts_come_in_order_then_again() {
+        val known = HashSet<String>(); val n = AgeRules.of(AgeBand.AGE_3_4).dino.facts; assertEquals("egg", DinoStory.next(Species.TRI, n, known, null, true) { 0 }.key); known += "egg"
+        for (i in 1..n) { val f = DinoStory.next(Species.TRI, n, known, null, false) { 0 }; assertEquals("tri$i", f.key); known += f.key }
+        assertNotEquals("tri1", DinoStory.next(Species.TRI, n, known, "tri1", false) { 0 }.key)
+        for (b in AgeBand.entries) { val d = AgeRules.of(b).dino; assertTrue(d.knocks in 1..3 && d.facts in 4..7) }
+    }
+}

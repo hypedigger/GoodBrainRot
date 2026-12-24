@@ -20,10 +20,10 @@ import java.nio.FloatBuffer
 internal const val SV = 12
 
 /** Maillage indexé statique (VBO + IBO), créé une fois par surface GL. */
-internal class SMesh(val v: FloatArray, val ix: ShortArray) {
+internal open class SMesh(val v: FloatArray, val ix: ShortArray) {
     val count = ix.size
     private var vbo = 0; private var ibo = 0; private var gen = -1
-    fun bind(g: Int) {
+    open fun bind(g: Int) {
         if (gen != g) {
             val ids = IntArray(2); GLES20.glGenBuffers(2, ids, 0); vbo = ids[0]; ibo = ids[1]; gen = g
             val fb = ByteBuffer.allocateDirect(v.size * 4).order(ByteOrder.nativeOrder()).asFloatBuffer(); fb.put(v).position(0)
@@ -40,7 +40,7 @@ internal class SMesh(val v: FloatArray, val ix: ShortArray) {
         GLES20.glVertexAttribPointer(2, 2, GLES20.GL_FLOAT, false, SV * 4, 24)
         GLES20.glVertexAttribPointer(3, 4, GLES20.GL_FLOAT, false, SV * 4, 32)
     }
-    fun draw() = GLES20.glDrawElements(GLES20.GL_TRIANGLES, count, GLES20.GL_UNSIGNED_SHORT, 0)
+    open fun draw() = GLES20.glDrawElements(GLES20.GL_TRIANGLES, count, GLES20.GL_UNSIGNED_SHORT, 0)
 }
 
 /** Texture RGBA (pré-multipliée) calculée hors du thread GL, envoyée au GPU à la première utilisation. */

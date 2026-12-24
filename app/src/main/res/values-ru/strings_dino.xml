@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="activity_dino">Динозавр у нас дома</string>
+    <string name="dino_parent">Для взрослых: камера показывает вашу комнату позади динозавра. Изображение никогда не покидает это устройство.</string>
+    <string name="dino_use_camera">Включить камеру</string>
+    <string name="dino_room">Нарисованная комната</string>
+    <string name="dino_watch">Смотри под ноги!</string>
+    <string name="dino_point">Наведи на пол</string>
+    <string name="dino_tap">Нажми, чтобы положить яйцо</string>
+    <string name="dino_knock">Постучи по яйцу!</string>
+    <string name="dino_call">Позвать</string>
+    <string name="dino_leaf">Дать листья</string>
+    <string name="dino_photo">Сделать фото</string>
+    <string name="dino_photos">Мои фото</string>
+    <string name="dino_no_photo">Здесь будут твои фото</string>
+    <string name="dino_new_egg">Новое яйцо</string>
+    <string name="dino_hold">Держи, чтобы удалить</string>
+    <string name="dino_find">Он вон там!</string>
+    <string name="dino_no_gl">Это устройство не может показать динозавра.</string>
+    <string name="dino_tri">Трицератопс</string>
+    <string name="dino_dip">Диплодок</string>
+    <string name="dino_egg">Маленькие динозавры вылуплялись из яиц, как цыплята!</string>
+    <string name="dino_tri_1">Трицератопс значит: морда с тремя рогами.</string>
+    <string name="dino_tri_2">Он ел только растения. Он срезал их клювом!</string>
+    <string name="dino_tri_3">Большой веер за его головой называется воротник.</string>
+    <string name="dino_tri_4">Сначала его рога были совсем маленькими. Они росли вместе с ним!</string>
+    <string name="dino_tri_5">Взрослый, он был тяжёлым, как слон.</string>
+    <string name="dino_tri_6">Он жил в одно время с тираннозавром.</string>
+    <string name="dino_tri_7">Он жил 66 миллионов лет назад, задолго до людей.</string>
+    <string name="dino_dip_1">У диплодока была очень-очень длинная шея.</string>
+    <string name="dino_dip_2">Он глотал листья не жуя!</string>
+    <string name="dino_dip_3">Его хвост был ещё длиннее шеи.</string>
+    <string name="dino_dip_4">Он ходил на четырёх ногах, как слон.</string>
+    <string name="dino_dip_5">Взрослый, он был длиной с два автобуса.</string>
+    <string name="dino_dip_6">Для такого большого тела голова у него была совсем маленькая.</string>
+    <string name="dino_dip_7">Он жил 150 миллионов лет назад, задолго до трицератопса.</string>
+</resources>

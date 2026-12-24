@@ -66,6 +66,9 @@ object Rewards {
     fun ball(things: Int, counted: Int): Int = 40 + (things / 10).coerceAtMost(40) + 8 * counted.coerceAtMost(6)
     /** Boîte à matières : une réaction découverte, payée une seule fois par enfant. Le reste du jeu ne rapporte rien. */
     const val WONDER = 20
+    /** Un dinosaure à la maison : première éclosion d'une espèce, puis chaque chose apprise ; une seule fois par enfant. */
+    const val DINO_HATCH = 30
+    const val DINO_FACT = 10
 
     /** Le grand lancer : [throws] lancers, et un petit plus pour avoir trouvé le plus long du premier coup. */
     fun toss(throws: Int, right: Boolean): Int = throws * 22 + (if (right) 18 else 0)

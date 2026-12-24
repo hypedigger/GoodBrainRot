@@ -37,6 +37,9 @@ object AgeRules {
      */
     class Jelly(val kinds: Int, val maxKinds: Int, val goal: Float, val hint: Float, val luck: Float)
 
+    /** Un dinosaure à la maison : [knocks] coups pour casser l'œuf, [facts] choses à apprendre par espèce (les plus simples d'abord). */
+    class Dino(val knocks: Int, val facts: Int)
+
     /**
      * Cubidou : [kit] la boîte de matières (0 six, 1 quatorze, 2 toutes), [plans] le niveau des plans proposés, [hint]
      * secondes d'hésitation avant que les cubes manquants d'un plan se montrent (0 : toujours visibles).
@@ -62,6 +65,7 @@ object AgeRules {
         val arcadeSeconds: Int,
         val stars: Pair<Float, Float> = 0.5f to 0.8f,
         val jelly: Jelly = Jelly(kinds = 0, maxKinds = 5, goal = 1f, hint = 5f, luck = 0.18f),
+        val dino: Dino = Dino(knocks = 3, facts = 7),
         val cubes: Cubes = Cubes(kit = 2, plans = 2, hint = 12f),
         val matters: Int = 3,
         val jump: Jump = Jump(),
@@ -124,6 +128,7 @@ object AgeRules {
             arcadeSeconds = 60,                      // deux fois plus long : les étoiles accélèrent deux fois moins vite
             stars = 0.5f to 0.7f,                    // plus doux : trois étoiles dès 7 sur 10
             jelly = Jelly(kinds = -1, maxKinds = 4, goal = 0.6f, hint = 3f, luck = 0.25f),
+            dino = Dino(knocks = 2, facts = 4),
             cubes = Cubes(kit = 0, plans = 0, hint = 0f),
             matters = 1,                              // sable, eau, graines, neige, cuillère : ni feu ni lave
             jump = Jump(saves = -1, goal = 20, magnet = 1f, half = 1.35f, gap = 2.0f, forks = false),
@@ -136,6 +141,7 @@ object AgeRules {
             hidden = listOf(Routes.SHMUP, Routes.HUB_MATHS),
             vroumDifficulty = 0,
             arcadeSeconds = 30,
+            dino = Dino(knocks = 3, facts = 6),
             cubes = Cubes(kit = 1, plans = 1, hint = 6f),
             matters = 2
         ),
