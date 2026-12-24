@@ -82,6 +82,16 @@ class DinoTest {
         for (s in Species.entries) { val r = Random(3); val m = DinoMind(DinoBody(Plan.of(s), Random(3)), Random(3)); m.childX = 1.8f; m.childY = 1.9f; m.childZ = 4.6f; m.lay(0.1f, -0.4f)
             for (n in 0 until 1800) { if (n in 60..100 && n % 20 == 0) m.knock(); if (n == 900) m.play(); m.update(when (r.nextInt(12)) { 0 -> 0f; 1 -> 0.05f; else -> 0.017f }); for (q in m.body.bones) assertTrue("$s at $n", q.isFinite()) } }
     }
+    /** La caméra suit l'animal, et le repas tenu à l'écran suit la caméra : il doit quand même arriver à croquer. */
+    @Test fun a_meal_that_drifts_with_the_camera_is_eaten() {
+        for (s in Species.entries) for (follow in listOf(0f, 0.4f, 0.7f, 0.8f)) for (seed in 1..6) {
+            val m = DinoMind(DinoBody(Plan.of(s), Random(seed)), Random(seed)); m.childX = 1.8f; m.childY = 1.9f; m.childZ = 4.6f; m.roam = 1.2f; m.close = 3.2f; m.lay(0.1f, -0.4f)
+            repeat(3) { repeat(20) { m.update(1f / 60f) }; m.knock() }; repeat(500 + seed * 37) { m.update(1f / 60f) }
+            val b = m.body; val x0 = b.x; val z0 = b.z; var cx = x0; var cz = z0; var n = 0; m.leafX = 0.4f; m.leafY = 0.8f; m.leafZ = 1.5f; m.offer(true)
+            while (m.leaf && n < 60 * 25) { cx += (b.x - cx) * 0.02f; cz += (b.z - cz) * 0.02f; m.leafX = 0.4f + (cx - x0) * follow; m.leafZ = 1.5f + (cz - z0) * follow; m.update(1f / 60f); n++ }
+            assertTrue("$s follow $follow seed $seed: ${m.bites} bites", !m.leaf)
+        }
+    }
     @Test fun everyone_has_things_to_tell() {
         val keys = HashSet<String>(); for (s in Species.entries) { val f = DinoStory.facts(s, 7); assertTrue("$s", f.size >= 4); for (x in f) assertTrue(x.key, keys.add(x.key)); assertEquals(s, Species.of(s.key)) }
         assertEquals("pup1", DinoStory.next(Species.PUP, 4, emptySet(), null, true) { 0 }.key); assertEquals("egg", DinoStory.next(Species.DIP, 4, emptySet(), null, true) { 0 }.key); assertEquals(Species.TRI, Species.entries.first())
