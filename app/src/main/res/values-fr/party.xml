@@ -2,18 +2,18 @@
 <!-- The birthday party. Every mascot_say_* line is spoken aloud (soft voice): see scripts/make_voice_list.py -->
 <resources>
     <string name="party_open">Mon gâteau</string>
-    <string name="party_title">Joyeux anniversaire !</string>
+    <string name="party_title">Joyeux anniversaire !</string>
     <string name="party_relight">Rallumer</string>
-    <string name="party_hint_blow">Souffle !</string>
+    <string name="party_hint_blow">Souffle !</string>
     <string name="party_hint_finger">Passe le doigt sur les flammes</string>
     <string name="party_mic_title">Pour les parents</string>
-    <string name="party_mic_text">Le micro sert seulement à sentir l\'enfant souffler sur les bougies : rien n\'est enregistré ni envoyé.</string>
+    <string name="party_mic_text">Le micro sert seulement à sentir l\'enfant souffler sur les bougies : rien n\'est enregistré ni envoyé.</string>
     <string name="party_mic_yes">Utiliser le micro</string>
     <string name="party_mic_no">Avec le doigt</string>
     <string name="party_mic_on">Micro allumé</string>
     <string name="party_mic_off">Micro coupé</string>
     <string name="birthday_title">Anniversaire</string>
-    <string name="birthday_text">Ce jour-là, l\'appli est décorée et BrainRot apporte un gâteau avec des bougies à souffler. Facultatif : la date ne quitte jamais ce téléphone.</string>
+    <string name="birthday_text">Ce jour-là, l\'appli est décorée et BrainRot apporte un gâteau avec des bougies à souffler. Facultatif : la date ne quitte jamais ce téléphone.</string>
     <string name="birthday_set">Choisir la date</string>
     <string name="birthday_change">Changer la date</string>
     <string name="birthday_remove">Retirer la date</string>
@@ -21,9 +21,9 @@
     <string name="birthday_day">Jour</string>
     <string name="birthday_month">Mois</string>
     <string name="birthday_year">Année de naissance</string>
-    <string name="mascot_say_party_day">Joyeux anniversaire ! J\'ai un gâteau pour toi !</string>
-    <string name="mascot_say_party_try">On s\'entraîne pour ton anniversaire !</string>
-    <string name="mascot_say_party_blow">Souffle bien fort sur les bougies !</string>
-    <string name="mascot_say_party_finger">Passe ton doigt sur les flammes !</string>
-    <string name="mascot_say_party_out">Hourra ! Toutes les bougies sont éteintes !</string>
+    <string name="mascot_say_party_day">Joyeux anniversaire ! J\'ai un gâteau pour toi !</string>
+    <string name="mascot_say_party_try">On s\'entraîne pour ton anniversaire !</string>
+    <string name="mascot_say_party_blow">Souffle bien fort sur les bougies !</string>
+    <string name="mascot_say_party_finger">Passe ton doigt sur les flammes !</string>
+    <string name="mascot_say_party_out">Hourra ! Toutes les bougies sont éteintes !</string>
 </resources>
