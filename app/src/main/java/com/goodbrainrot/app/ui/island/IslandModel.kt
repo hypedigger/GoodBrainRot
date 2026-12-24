@@ -485,7 +485,7 @@ internal class IslandModel(private val land: (Float, Float) -> Float = IslandWor
             val a = 1.9f + k * 0.75f
             rock(b, ne.x + cos(a) * 0.72f, ne.z + sin(a) * 0.62f, 0.2f + 0.04f * k, 0xF2C79A, 80 + k)
         }
-        // sud-ouest (premier plan) : l'îlot des Tremblotins, trois grosses gelées (chacune la sienne : elles tremblent au toucher)
+        // sud-ouest (premier plan) : l'îlot des Gommimaux, trois grosses gelées (chacune la sienne : elles tremblent au toucher)
         val mc = intArrayOf(0xFFA928, 0x4CCB57, 0x3F9DF0)
         for (k in IslandFun.MOUNDS.indices) {
             val q = IslandFun.MOUNDS[k]

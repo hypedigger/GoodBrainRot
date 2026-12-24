@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="activity_jelly">Les Tremblotins</string>
-    <string name="place_jelly">Tremblotins</string>
+    <string name="activity_jelly">Les Gommimaux</string>
+    <string name="place_jelly">Gommimaux</string>
     <string name="jelly_level">Niveau %1$d</string>
     <string name="jelly_calm">Mode calme</string>
     <string name="jelly_next">Suivant</string>

@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="activity_jelly">I Tremolini</string>
-    <string name="place_jelly">Tremolini</string>
+    <string name="activity_jelly">I Gommanimali</string>
+    <string name="place_jelly">Gommanimali</string>
     <string name="jelly_level">Livello %1$d</string>
     <string name="jelly_calm">Modalità calma</string>
     <string name="jelly_next">Avanti</string>

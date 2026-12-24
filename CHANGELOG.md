@@ -1,5 +1,8 @@
 # Nouveautés — GoodBrainRot
 
+## 6.9 — 2026-12-24
+- **« Les Tremblotins » s'appellent maintenant « Les Gommimaux »** : le jeu où l'on aligne les animaux en gomme a un nom qui dit ce qu'il montre, dans les cinq langues.
+
 ## 6.8 — 2026-12-24
 - **Livres animés et histoire du soir : la belle voix de l'appli** les raconte maintenant du début à la fin, dans les cinq langues. La voix du téléphone n'y parle plus.
 - **Miroir magique :** une grimace déjà réussie fait encore réagir l'animal à chaque fois : des étoiles, un saut, une note à elle, et son bouton qui bondit.
