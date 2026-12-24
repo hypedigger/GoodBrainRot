@@ -48,8 +48,9 @@ internal class Clearing(private val b: MB) {
         wild(BARK, 0.02f) { lathe(ys, rs, 56, disp = { u, w -> 1f + exp(-w * 9f) * 0.30f * (SN.vn(u * 7f, 1f, seed, 7) - 0.5f) * 2f + 0.07f * (SN.fbm(u * 9f, w * 7f, 3, seed + 3, 9, 0) - 0.5f) * 2f + 0.028f * sin(u * TAU * 23f + 6f * SN.vn(u * 5f, w * 9f, seed, 5)) }, color = { _, _ -> paint(rgb(0xB9846A)) }) } }) }
 
     init {
-        ground = take { val rr = floatArrayOf(0f, .4f, .8f, 1.2f, 1.6f, 1.9f, 2.1f, 2.25f, 2.4f, 2.55f, 2.7f, 2.9f, 3.1f, 3.4f, 3.7f, 4.1f, 4.6f, 5.2f, 6f, 7f, 8.2f, 9.6f, 11f); val n = 96; val p = FloatArray(rr.size * (n + 1) * 3); val ref = FloatArray(p.size) { if (it % 3 == 1) 1f else 0f }; val cl = FloatArray(rr.size * (n + 1) * 4)
-            for (i in rr.indices) for (j in 0..n) { val a = (j % n) * TAU / n; val k = i * (n + 1) + j; val x = sin(a) * rr[i]; val z = cos(a) * rr[i]; p[k * 3] = x; p[k * 3 + 1] = height(x, z); p[k * 3 + 2] = z
+        ground = take { val rr = floatArrayOf(0f, .4f, .8f, 1.2f, 1.6f, 1.9f, 2.1f, 2.25f, 2.4f, 2.55f, 2.7f, 2.9f, 3.1f, 3.4f, 3.7f, 4.1f, 4.6f, 5.2f, 6f, 7f, 8.2f, 9.6f, 11f, 30f); val n = 96; val p = FloatArray(rr.size * (n + 1) * 3); val ref = FloatArray(p.size) { if (it % 3 == 1) 1f else 0f }; val cl = FloatArray(rr.size * (n + 1) * 4)
+            for (i in rr.indices) for (j in 0..n) { val a = (j % n) * TAU / n; val k = i * (n + 1) + j; val far = if (rr[i] > 11f) 11f + (rr[i] - 11f) * max(0f, cos(a)) else rr[i]      // la dernière couronne ne va que vers nous : la caméra des pouvoirs recule loin
+                val x = sin(a) * far; val z = cos(a) * far; p[k * 3] = x; p[k * 3 + 1] = height(x, z); p[k * 3 + 2] = z
                 val e = (1f - 0.62f * sstep(2.05f, 2.55f, rr[i]) - 0.38f * sstep(2.6f, 3.4f, rr[i])).coerceIn(0f, 1f); cl[k * 4] = e; cl[k * 4 + 1] = 0f; cl[k * 4 + 3] = 1f - 0.35f * sstep(0.12f, 0f, abs(rr[i] - 2.62f)) }
             grid(rr.size, n + 1, p, FloatArray(rr.size * (n + 1) * 2), ref, cl, true) }
         val slate = rgb(0x6F7C88); val warm = rgb(0x8A7F70)

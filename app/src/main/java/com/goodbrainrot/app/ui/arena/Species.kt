@@ -344,7 +344,7 @@ internal object Zoo {
         b(Bone.HIPS, 0f, 0f, 0.345f, -0.02f, 0.185f, 0.190f, 0.180f); b(Bone.CHEST, 0.16f, 0f, 0.585f, 0.0f, 0.148f, 0.180f, 0.135f); b(Bone.CHEST, 0.10f, 0f, 0.765f, 0f, 0.092f, 0.10f, 0.090f)
         arm(0.06f, 0.062f, 0.050f, 0.044f); leg(0.09f, 0.118f, 0.080f, 0.056f); fist(0.058f, 3, 0f); sole(0.060f, 0.042f, 0.205f, 3, 0f, 0.10f)
         for (i in 0..3) { tail[i * 3] = 0f; tail[i * 3 + 1] = 0.33f + i * 0.015f; tail[i * 3 + 2] = -0.18f - i * 0.03f }; b(Bone.TAIL + 1, 0.02f, 0f, 0.355f, -0.245f, 0.072f, 0.075f, 0.068f, 0f, 0.5f, -1f)
-        h(0f, 0f, 1.025f, -0.010f, 0.182f, 0.165f, 0.180f); h(0.06f, 0.100f, 0.935f, 0.060f, 0.108f, 0.084f, 0.110f); h(0.05f, 0f, 0.950f, 0.170f, 0.082f, 0.066f, 0.096f); h(0.025f, 0.036f, 0.930f, 0.232f, 0.046f, 0.038f, 0.040f); h(0.05f, 0.075f, 1.085f, 0.120f, 0.062f, 0.040f, 0.050f)
+        h(0f, 0f, 1.025f, -0.010f, 0.182f, 0.165f, 0.180f); h(0.06f, 0.100f, 0.935f, 0.060f, 0.108f, 0.084f, 0.110f); h(0.05f, 0f, 0.950f, 0.170f, 0.082f, 0.066f, 0.096f); h(0.025f, 0.036f, 0.930f, 0.232f, 0.046f, 0.038f, 0.040f); h(0.05f, 0.108f, 1.098f, 0.078f, 0.060f, 0.034f, 0.052f)
         eye.let { it[0] = 0.106f; it[1] = 1.030f; it[2] = 0.106f; it[3] = 0.066f }; look[0] = 0.50f; look[3] = 0.12f; irisCol = rgb(0x4A3020); iris = 0.60f; pupil = 0.42f
         nose[0] = 0.978f; nose[1] = 0.262f; nose[2] = 0.026f; nose[3] = 0.018f; nose[4] = 0.017f; noseCol = rgb(0xC77F78)
         mouth[0] = 0.908f; mouth[1] = 0.13f; mouth[2] = 0.56f; mouth[3] = 0.030f; gape[0] = 0.046f; gape[1] = 0.0028f
@@ -354,7 +354,7 @@ internal object Zoo {
         paint = {
             set(main); val belly = soft(1.10f, 0.72f, far(0f, 0.52f, 0.16f, 0.140f, 0.30f, 0.17f)); len = 0.036f
             when {
-                bone == Bone.HEAD || bone == Bone.JAW -> { mix(pale, 0.85f * soft(1.25f, 0.85f, far(0f, 0.935f, 0.18f, 0.10f, 0.066f, 0.13f))); mix(pale, 0.35f * soft(1.75f, 1.2f, far(eye[0], eye[1], eye[2]) / eye[3])); mix(rose, 0.18f * soft(1f, 0.3f, far(0.13f, 0.965f, 0.12f, 0.06f, 0.05f, 0.08f))); len = 0.028f * (1f - 0.84f * soft(1.45f, 0.8f, far(0f, 0.948f, 0.19f, 0.085f, 0.062f, 0.10f))) }
+                bone == Bone.HEAD || bone == Bone.JAW -> { mix(pale, 0.85f * soft(1.25f, 0.85f, far(0f, 0.935f, 0.18f, 0.10f, 0.066f, 0.13f))); mix(pale, 0.35f * soft(1.75f, 1.2f, far(eye[0], eye[1], eye[2]) / eye[3])); mix(rose, 0.18f * soft(1f, 0.3f, far(0.13f, 0.965f, 0.12f, 0.06f, 0.05f, 0.08f))); len = 0.028f * (1f - 0.55f * soft(1.75f, 1.15f, far(eye[0], eye[1], eye[2]) / eye[3])) * (1f - 0.84f * soft(1.45f, 0.8f, far(0f, 0.948f, 0.19f, 0.085f, 0.062f, 0.10f))) }
                 bone >= Bone.EAR && bone < Bone.ARM -> { len = 0.018f; if (u > 0f) { mix(rose, 0.95f * soft(0.98f, 0.70f, u)); mix(rgb(0xF0B8A4), 0.35f * soft(0.55f, 0.1f, u)); len = 0.018f * soft(0.62f, 0.95f, u) } }
                 bone in Bone.ARM..Bone.ARM + 7 -> { mix(pale, 0.35f * soft(0.50f, 0.42f, y)); len = 0.026f - 0.012f * soft(0.50f, 0.43f, y) }
                 bone >= Bone.LEG && bone < Bone.TAIL -> { mix(pale, 0.30f * soft(0.12f, 0.04f, y)); len = 0.034f - 0.020f * soft(0.20f, 0.07f, y) }
