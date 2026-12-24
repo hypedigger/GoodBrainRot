@@ -1,5 +1,18 @@
 # Nouveautés — GoodBrainRot
 
+## 6.5 — 2026-12-24
+- **L'appli ne se bloque plus quand on la quitte vite.** Elle attendait la voix du téléphone, parfois plusieurs secondes.
+- **Chargement par petites étapes** pour le bateau, les bulles, la boule et le jardin : on peut quitter pendant que le jeu se prépare.
+- **Le voyage dans l'espace parle** avec la voix de l'appli, dans les cinq langues, et ne coupe plus la musique des autres jeux.
+- **Rien n'est perdu quand on quitte tôt** : pièces, étoiles et records sont donnés dès la fin d'une course 3D, d'un plan de « Cubidou », d'un saut, d'un puzzle ou du voyage dans l'espace.
+- « Cubidou » : le dernier cube posé est toujours gardé, et une île n'en efface plus une autre.
+- Arène : « encore » ne compte plus deux fois le même combat.
+- Course : après « recommencer », les boutons BOOST et SAUT répondent ; deux courses 3D de suite s'affichent bien.
+- Livres : on n'est payé que pour les pages écoutées, et l'histoire reprend sa phrase si l'on quitte l'appli.
+- Maison : le bouton d'achat achète toujours le bon meuble, et les lampes brillent la nuit.
+- Plusieurs plantages rares évités, et davantage de boutons nommés pour les lecteurs d'écran.
+- Quiz : plus jamais deux bonnes réponses (la grue oiseau et la grue de chantier), et le temps de jeu est compté sur le bon jour autour de minuit.
+
 ## 6.4 — 2026-12-24
 - **Nouveau : « Cubidou »**, trois îles en cubes à construire. On pose, on retire, l'eau coule, la nuit tombe, et on se promène dans son monde avec son personnage. Quatorze idées à construire pour compter, copier et compléter.
 - **Nouveau : le voyage dans l'espace**, dans « Devine ». Une fusée décolle du jardin et va jusqu'à Neptune. On touche une planète pour entendre son nom et une chose vraie sur elle.
