@@ -22,6 +22,13 @@ class MuseumTest {
             if (!k.people) { assertTrue("${k.id} head", m.bone("head") >= 0); assertEquals("${k.id} eyes", 2, m.eyes) }
         }
     }
+    /** Les yeux sont dans la tête, de part et d'autre, à fleur de peau. */
+    @Test fun eyesAreInTheHead() {
+        for (k in Kind.ANIMALS) { val m = model(k); val r = Rig(m); r.rest(); r.solve(); val head = FloatArray(3); r.pivotAt(m.bone("head"), head); val size = Life(m, k.manner).size
+            for (e in 0 until m.eyes) { val x = m.eyeC[e * 4]; val y = m.eyeC[e * 4 + 1]; val z = m.eyeC[e * 4 + 2]
+                assertTrue("${k.id} eye far from the head", hypot(hypot(x - head[0], y - head[1]), z - head[2]) < size * 0.25f)
+                var gap = 1e9f; for (v in 0 until m.nv) gap = minOf(gap, hypot(hypot(m.at(v, 0) - x, m.at(v, 1) - y), m.at(v, 2) - z)); assertTrue("${k.id} eye off the skin: $gap", gap < m.eyeC[e * 4 + 3] * 1.3f) } }
+    }
     /** Chaque os répond à une phrase : on ne touche jamais dans le vide. */
     @Test fun everyBoneTellsSomething() {
         for (k in Kind.ANIMALS) { val m = model(k); assertEquals("${k.id} last part takes the rest", "", k.parts.last().bones.last())
