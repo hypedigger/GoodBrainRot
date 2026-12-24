@@ -39,7 +39,7 @@ float radius(float w[9], float s, float th, out float fold) {
     if (w[5] > 0.0) { q = 0.5 + 0.5 * cos(s * 0.95 + 0.5 * sin(th)); d -= w[5] * 0.9 * q * q; f += w[5] * (0.35 + 0.65 * q); }
     if (w[6] > 0.0) { q = 0.5 + 0.5 * cos(th * 6.0 + 1.3 * sin(s * 0.24) + 0.5 * sin(s * 0.5 + th * 2.0)); d += w[6] * (0.25 - 1.0 * q); f += w[6] * (0.2 + 0.8 * q); r *= 1.0 - 0.17 * w[6] * uPulse.x; }
     if (w[7] > 0.0) { float c = cells(vec2(u * 11.0, s * 0.36), 11.0); q = sqrt(max(0.0, 1.0 - c * c / 0.33)); d += w[7] * (0.6 - 1.55 * q * (0.80 + 0.32 * uPulse.z)); f += w[7] * q; }
-    if (w[8] > 0.0) { q = sin(th * 4.0 + 1.9 * sin(s * 0.40 + 1.2 * sin(th)) + 0.8 * sin(s * 0.75 - th * 2.0)); q = 1.14 * q * q / (q * q + 0.14); d += w[8] * (1.0 - 1.5 * q); f += w[8] * q; }
+    if (w[8] > 0.0) { q = sin(th * 4.0 + 1.9 * sin(s * 0.40 + 1.2 * sin(th)) + 0.8 * sin(s * 0.75 - th * 2.0)); q = 1.24 * q * q / (q * q + 0.24); d += w[8] * (1.0 - 1.5 * q); f += w[8] * q; }
     fold = clamp(f / sum, 0.0, 1.0); r = r / sum + d / sum;
     return r * (1.0 - 0.62 * bell(s, 181.2, 184.0, 0.9)) * (1.0 + 0.012 * sin(t * 1.1 + s * 0.3));
 }
@@ -63,13 +63,13 @@ void main() {
     vec3 n = normalize(vN), v = uEye - vWp; float dist = length(v); v /= dist; if (dot(n, v) < 0.0) n = -n;
     n = normalize(n + 0.10 * (vec3(nz(vec2(u * 60.0, s * 3.4), 60.0), nz(vec2(u * 60.0 + 31.0, s * 3.4), 60.0), 0.5) - 0.5));
     float nv = max(dot(n, v), 0.0), ao = 0.50 + 0.50 * f;
-    vec3 L = uLamp - vWp; float d = length(L); L /= d; float att = 30.0 / (d * d + 16.0);
+    vec3 L = uLamp - vWp; float d = length(L); L /= d; float att = min(30.0 / (d * d + 16.0), 0.85);
     vec3 top = normalize(vec3(-0.35, 0.85, 0.40));
-    vec3 c = base * (vec3(2.6, 2.4, 2.1) * max((dot(n, L) + 0.35) / 1.35, 0.0) * att + vec3(1.9, 1.45, 1.55) * (0.55 + 0.45 * dot(n, top))) * ao;
+    vec3 c = base * (vec3(1.7, 1.45, 1.35) * max((dot(n, L) + 0.35) / 1.35, 0.0) * att + vec3(1.6, 1.16, 1.26) * (0.55 + 0.45 * dot(n, top))) * ao;
     c += base * vec3(1.9, 0.9, 0.9) * pow(1.0 - nv, 2.0) * 0.8 * f; // la matière s'éclaire en transparence sur ses bords
     // vernis : la lampe, une grande fenêtre douce au-dessus, le liseré
     vec3 r = reflect(-v, n); float win = smoothstep(0.45, 0.62, r.y) * smoothstep(1.0, 0.80, r.y) * smoothstep(-0.7, -0.2, r.x) * smoothstep(0.75, 0.35, r.x);
-    c += vec3(1.0, 0.90, 0.90) * (pow(max(dot(n, normalize(L + v)), 0.0), 60.0) * 1.6 * att + win * 0.30 + pow(1.0 - nv, 4.0) * 0.25) * ao;
+    c += vec3(1.0, 0.90, 0.90) * (pow(max(dot(n, normalize(L + v)), 0.0), 60.0) * 1.6 * att + win * 0.15 + pow(1.0 - nv, 4.0) * 0.16) * ao;
     // sous le sous-marin, une ombre douce
     vec3 q = vWp - uShade; c *= 1.0 - 0.35 * exp(-dot(q.xz, q.xz) * 0.9) * smoothstep(0.0, -1.0, q.y);
     float glow = 0.0;

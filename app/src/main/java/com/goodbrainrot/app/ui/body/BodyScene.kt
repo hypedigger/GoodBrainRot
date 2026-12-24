@@ -121,7 +121,7 @@ internal class BodyScene : ToyScene("Body") {
         // ---- le sous-marin
         val rest = if (g == null) 1f else 1f - smooth(0f, 0.14f, u) * (1f - smooth(0.86f, 1f, u)); turn += (rest - turn) * min(1f, dt * 4f)
         val room = max(0.25f, BodyTrip.radius(s) - 1.5f) * 0.55f; val hw = tanW * back; val hh = tanH * back
-        val restX = if (tall) -0.40f * hw else -0.46f * hw; val restY = if (tall) -0.42f * hh else -0.36f * hh
+        val restX = if (tall) -0.40f * hw else -0.46f * hw; val chest = BodyTrip.bell(s, 154f, 171f, 5f); val restY = if (tall) (-0.42f + 0.60f * chest) * hh else (-0.36f + 0.30f * chest) * hh
         val tx = (restX * turn).coerceIn(-room * 1.5f, room * 1.5f) + aimX * min(room, hw * 0.55f); val ty = (restY * turn).coerceIn(-room * 1.5f, room * 1.5f) + aimY * min(room, hh * 0.4f)
         val ox = x; val k3 = min(1f, dt * 3.2f); x += (tx - x) * k3; y += (ty - y) * k3
         if (!held && g != null) { val e = exp(-dt * 0.8f); aimX *= e; aimY *= e }
@@ -132,7 +132,7 @@ internal class BodyScene : ToyScene("Body") {
         put(sub, subM, 0.3f)
         spin += dt * (220f + 210f * abs(speed)); System.arraycopy(subM, 0, m, 0, 16); Matrix.translateM(m, 0, 0f, 0f, 1.33f); Matrix.rotateM(m, 0, spin % 360f, 0f, 0f, 1f); put(screw, m, 0.4f)
         System.arraycopy(subM, 0, m, 0, 16); Matrix.translateM(m, 0, 0f, 0.64f, -0.32f); put(dome, m, 0f, casts = false).also { it.kind = 4f; it.tint[3] = 0.05f }
-        val p = pose; System.arraycopy(subM, 0, seat, 0, 16); Matrix.translateM(seat, 0, 0f, 0.02f, -0.30f); Matrix.rotateM(seat, 0, 180f, 0f, 1f, 0f)
+        val p = pose; System.arraycopy(subM, 0, seat, 0, 16); Matrix.translateM(seat, 0, 0f, 0.17f, -0.30f); Matrix.rotateM(seat, 0, 180f, 0f, 1f, 0f)
         p.base = seat; p.size = 0.60f; p.legs = false; p.happy = act < 1.6f; p.blink = if (clock % 3.9f < 0.13f) 0.1f else 1f; p.sing = 0f; p.headYaw = 18f * sin(clock * 0.7f) * turn + 26f * turn; p.headPitch = -4f; p.headRoll = 5f * sin(clock * 1.2f); p.earSwing = 6f * sin(clock * 1.4f) + min(24f, 2.4f * abs(speed))
         p.solve(bunny); val w = sin(clock * 11f); val hi = if (act < 1.6f) 1f else 0f
         p.point(p.body, -0.24f, 0.50f, 0.36f, p.lh); p.point(p.body, 0.24f + 0.12f * hi, 0.50f + (0.36f + 0.05f * w) * hi, 0.36f - 0.10f * hi, p.rh); p.draw(this, bunny)
@@ -187,7 +187,7 @@ internal class BodyScene : ToyScene("Body") {
         }
     }
     private fun g0(p: Place) = stop == p && going == null
-    private fun drop(at: Float, dx: Float, dy: Float, r: Float) { if (r < 0.01f) return; place(at, dx, dy, m, r); put(ball, m, 0.6f, casts = false).also { it.tint[0] = 1f; it.tint[1] = 0.80f; it.tint[2] = 0.25f; it.glow = 0.55f }; if (lit < LIT) { val o = lit++ * 5; glows[o] = m[12]; glows[o + 1] = m[13]; glows[o + 2] = m[14]; glows[o + 3] = r * 3.4f; glows[o + 4] = 0f } }
+    private fun drop(at: Float, dx: Float, dy: Float, r: Float) { if (r < 0.01f) return; place(at, dx, dy, m, r); put(ball, m, 0.6f, casts = false).also { it.tint[0] = 1f; it.tint[1] = 0.80f; it.tint[2] = 0.25f; it.glow = 0.22f }; if (lit < LIT) { val o = lit++ * 5; glows[o] = m[12]; glows[o + 1] = m[13]; glows[o + 2] = m[14]; glows[o + 3] = r * 3.4f; glows[o + 4] = 0f } }
     private fun star(at: Float, dx: Float, dy: Float, t: Float, z: Float) { if (lit >= LIT) return; place(at, dx, dy, m); val o = lit++ * 5; glows[o] = m[12]; glows[o + 1] = m[13]; glows[o + 2] = m[14]; glows[o + 3] = 0.9f * sin(t * PI.toFloat()) * z; glows[o + 4] = 1f }
     private val glows = FloatArray(LIT * 5); private var lit = 0
 
@@ -208,16 +208,16 @@ internal class BodyScene : ToyScene("Body") {
             val g = k * span / CELLS * 1.0f + flow; val ds = g - floor((g + 6f) / span) * span; val at = s + ds - 0f; val i = k * 3; marks[i + 2] = 0f
             // de vrais tours de couloir : la place dépend du tour, pour ne pas revoir deux fois le même
             val turnN = floor((g + 6f) / span); val h = frac(sin(k * 12.9898f + turnN * 4.1f) * 43758.547f)
-            val z = max(BodyTrip.bell(at, 124f, 151f, 1.5f), smooth(184f, 188f, at)) * smooth(-6f, -4.5f, ds) * (1f - smooth(span - 12f, span - 7f, ds)); if (z < 0.02f) continue
+            val z = max(BodyTrip.bell(at, 124f, 151f, 1.5f), smooth(184f, 188f, at)) * smooth(-3.6f, -1.8f, ds) * (1f - smooth(span - 12f, span - 7f, ds)); if (z < 0.02f) continue
             val a = k * 2.399f + 0.25f * sin(clock * 0.5f + k); val r = BodyTrip.radius(at) - 0.9f; var d = r * (0.50f + 0.42f * h); if (ds < 3f) d = max(d, min(r, 2.0f))
             val sc = (0.50f + 0.24f * h) * z; val l = laugh[k]; val hop = sin(l * PI.toFloat())
             val px = cos(a) * d; var py = sin(a) * d + 0.14f * sin(clock * 1.9f + k * 1.7f); py += 0.35f * hop
             place(at, px, py, m, sc * (1f + 0.18f * hop))
             // la face vers nous, en se dandinant
             val yaw = Math.toDegrees(kotlin.math.atan2((camP[0] - m[12]).toDouble(), (camP[2] - m[14]).toDouble())).toFloat(); Matrix.rotateM(m, 0, yaw * 0.8f + 22f * sin(clock * 0.8f + k) + 360f * smooth(0f, 1f, 1f - l) * (if (l > 0f) 1f else 0f), 0f, 1f, 0f); Matrix.rotateM(m, 0, 16f * sin(clock * 1.1f + k * 2.3f), 0f, 0f, 1f)
-            val fr = BodyTrip.fresh(at); put(cell, m, 0.55f, casts = false).also { it.tint[0] = 0.66f + 0.34f * fr; it.tint[1] = 0.55f + 0.45f * fr; it.tint[2] = 0.95f }
+            val fr = BodyTrip.fresh(at); put(cell, m, 0.55f, casts = false).also { it.tint[0] = 0.76f + 0.24f * fr; it.tint[1] = 0.62f + 0.38f * fr; it.tint[2] = 0.95f }
             System.arraycopy(m, 0, n, 0, 16); Matrix.translateM(n, 0, 0f, 0.14f, 0f); val bl = if ((clock + k * 0.7f) % 3.4f < 0.12f) 0.12f else 1f; Matrix.scaleM(n, 0, 1f + 0.12f * hop, bl * (1f + 0.12f * hop), 1f); put(eyes, n, 0f, casts = false)
-            System.arraycopy(m, 0, n, 0, 16); Matrix.translateM(n, 0, 0f, -0.30f, 0.30f); Matrix.scaleM(n, 0, 0.85f + 0.5f * hop, 0.42f + 0.9f * hop, 1f); put(smile, n, 0f, casts = false)
+            System.arraycopy(m, 0, n, 0, 16); Matrix.translateM(n, 0, 0f, -0.21f, 0.24f); Matrix.scaleM(n, 0, 0.92f + 0.35f * hop, 0.80f + 0.55f * hop, 1f); put(smile, n, 0f, casts = false)
             if (ds > -5f && project(vp, m[12], m[13], m[14], pt)) { val dist = sqrt((m[12] - camP[0]).pow(2) + (m[13] - camP[1]).pow(2) + (m[14] - camP[2]).pow(2)); marks[i] = pt[0]; marks[i + 1] = pt[1]; marks[i + 2] = sc / dist / tanW * 0.5f }
         }
     }
@@ -260,9 +260,9 @@ internal class BodyScene : ToyScene("Body") {
     init { load() }
 
     private companion object {
-        const val CELLS = 26; const val LIT = 60; const val NS = 170; const val NT = 150
+        const val CELLS = 26; const val LIT = 60; const val NS = 210; const val NT = 190
         /** Couleurs des lieux (crête, creux), telles qu'à l'écran. */
-        val HI = floatArrayOf(1f, 0.36f, 0.46f, 1f, 0.30f, 0.42f, 1f, 0.44f, 0.22f, 1f, 0.42f, 0.58f, 1f, 0.15f, 0.24f, 1f, 0.52f, 0.56f, 1f, 0.17f, 0.32f, 0.60f, 0.60f, 1f, 1f, 0.50f, 0.70f)
-        val LO = floatArrayOf(0.72f, 0.10f, 0.22f, 0.66f, 0.05f, 0.20f, 0.80f, 0.14f, 0.05f, 0.58f, 0.09f, 0.40f, 0.62f, 0.02f, 0.12f, 0.62f, 0.10f, 0.26f, 0.52f, 0.02f, 0.18f, 0.30f, 0.18f, 0.66f, 0.46f, 0.10f, 0.50f)
+        val HI = floatArrayOf(1f, 0.36f, 0.46f, 1f, 0.30f, 0.42f, 1f, 0.44f, 0.22f, 1f, 0.42f, 0.58f, 1f, 0.15f, 0.24f, 0.74f, 0.50f, 0.80f, 1f, 0.17f, 0.32f, 0.60f, 0.60f, 1f, 1f, 0.50f, 0.70f)
+        val LO = floatArrayOf(0.72f, 0.10f, 0.22f, 0.66f, 0.05f, 0.20f, 0.80f, 0.14f, 0.05f, 0.58f, 0.09f, 0.40f, 0.62f, 0.02f, 0.12f, 0.34f, 0.12f, 0.46f, 0.52f, 0.02f, 0.18f, 0.30f, 0.18f, 0.66f, 0.46f, 0.10f, 0.50f)
     }
 }
