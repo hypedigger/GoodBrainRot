@@ -937,7 +937,8 @@ private fun GamesIsland3D(onOpenActivity: (String) -> Unit, onBack: () -> Unit, 
                         var changed = false
                         val cx = (reg[0] + reg[2]) * 0.5f; val hyst = 0.05f * w
                         for (i in PLACES.indices) {
-                            if (PLACES[i].side == 0) continue
+                            // (le trou, devant au milieu, garde son étiquette à gauche : la montgolfière est à droite)
+                            if (PLACES[i].side == 0 || PLACES[i].route == Routes.HOLE) continue
                             val x = proj[i * 4 + 2]
                             val ns = if (x < cx - hyst) -1 else if (x > cx + hyst) 1 else sides[i]
                             if (ns != sides[i]) { sides[i] = ns; changed = true }
