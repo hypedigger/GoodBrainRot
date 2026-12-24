@@ -29,6 +29,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.LazyGridScope
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
@@ -73,6 +74,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.onClick
+import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
@@ -148,12 +150,12 @@ internal fun MarbleMenu(pics: Map<String, ImageBitmap>, onPick: (Int) -> Unit) {
 }
 
 @Composable
-private fun Shelf(title: String, side: (Boolean) -> Dp, start: Int = 0, items: androidx.compose.foundation.lazy.grid.LazyGridScope.(Dp, Boolean) -> Unit) {
+private fun Shelf(title: String, side: (Boolean) -> Dp, start: Int = 0, fill: LazyGridScope.(Dp, Boolean) -> Unit) {
     BoxWithConstraints(Modifier.fillMaxSize().veil(Color(0x4D3A2A1C))) {
         val land = maxWidth > maxHeight; val big = minOf(maxWidth, maxHeight) >= 560.dp; val s = side(big); val state = rememberLazyGridState(start)
         Column(Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally) {
             PaperTitle(title, Modifier.padding(start = 62.dp, end = 62.dp, top = 4.dp).fillMaxWidth().height(if (big) 100.dp else if (land) 54.dp else 72.dp))
-            LazyVerticalGrid(GridCells.Adaptive(s), Modifier.widthIn(max = 1000.dp).fillMaxWidth().weight(1f), state, contentPadding = PaddingValues(start = 14.dp, end = 14.dp, top = 6.dp, bottom = 20.dp), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) { items(s, big) }
+            LazyVerticalGrid(GridCells.Adaptive(s), Modifier.widthIn(max = 1000.dp).fillMaxWidth().weight(1f), state, contentPadding = PaddingValues(start = 14.dp, end = 14.dp, top = 6.dp, bottom = 20.dp), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) { fill(s, big) }
         }
     }
 }
