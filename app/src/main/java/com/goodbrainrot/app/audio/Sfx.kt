@@ -153,6 +153,17 @@ object Sfx {
         "gz_tick" to R.raw.sfx_gz_tick,
         "gz_coin" to R.raw.sfx_gz_coin,
         "gz_buy" to R.raw.sfx_gz_buy,
+        // Roulacolle : une matière, une note (scripts/make_ball_sounds.py), voir BallSounds
+        "rl_big_1" to R.raw.sfx_rl_big_1, "rl_big_2" to R.raw.sfx_rl_big_2, "rl_big_3" to R.raw.sfx_rl_big_3, "rl_bounce_1" to R.raw.sfx_rl_bounce_1,
+        "rl_bounce_2" to R.raw.sfx_rl_bounce_2, "rl_bounce_3" to R.raw.sfx_rl_bounce_3, "rl_drum" to R.raw.sfx_rl_drum, "rl_fruit_1" to R.raw.sfx_rl_fruit_1,
+        "rl_fruit_2" to R.raw.sfx_rl_fruit_2, "rl_fruit_3" to R.raw.sfx_rl_fruit_3, "rl_glass_1" to R.raw.sfx_rl_glass_1, "rl_glass_2" to R.raw.sfx_rl_glass_2,
+        "rl_glass_3" to R.raw.sfx_rl_glass_3, "rl_grow" to R.raw.sfx_rl_grow, "rl_guitar" to R.raw.sfx_rl_guitar, "rl_leaf_1" to R.raw.sfx_rl_leaf_1,
+        "rl_leaf_2" to R.raw.sfx_rl_leaf_2, "rl_leaf_3" to R.raw.sfx_rl_leaf_3, "rl_metal_1" to R.raw.sfx_rl_metal_1, "rl_metal_2" to R.raw.sfx_rl_metal_2,
+        "rl_metal_3" to R.raw.sfx_rl_metal_3, "rl_paper_1" to R.raw.sfx_rl_paper_1, "rl_paper_2" to R.raw.sfx_rl_paper_2, "rl_paper_3" to R.raw.sfx_rl_paper_3,
+        "rl_pearl_1" to R.raw.sfx_rl_pearl_1, "rl_pearl_2" to R.raw.sfx_rl_pearl_2, "rl_pearl_3" to R.raw.sfx_rl_pearl_3, "rl_piano" to R.raw.sfx_rl_piano,
+        "rl_plush_1" to R.raw.sfx_rl_plush_1, "rl_plush_2" to R.raw.sfx_rl_plush_2, "rl_plush_3" to R.raw.sfx_rl_plush_3, "rl_snow_1" to R.raw.sfx_rl_snow_1,
+        "rl_snow_2" to R.raw.sfx_rl_snow_2, "rl_snow_3" to R.raw.sfx_rl_snow_3, "rl_wood_1" to R.raw.sfx_rl_wood_1, "rl_wood_2" to R.raw.sfx_rl_wood_2,
+        "rl_wood_3" to R.raw.sfx_rl_wood_3, "rl_xylophone" to R.raw.sfx_rl_xylophone,
         // Boîte à matières : l'eau qui coule (la gerbe de Turbo Glisse, en boucle)
         "bt_spray" to R.raw.sfx_bt_spray,
     )
