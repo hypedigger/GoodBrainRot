@@ -162,7 +162,7 @@ internal object Names {
         val side = if (h > 180f) h - 360f else h      // (0 : rose franc, 30 : rouge vif)
         val pinkFrom = 0.50f + 0.20f * ramp(side, 2f, 20f) + 0.09f * ramp(v, 0.25f, 0.34f)
         val pale = ramp(l, pinkFrom - 0.035f, pinkFrom + 0.045f)
-        s[0] = arc(h, 6f, 15f, 35f, 39.5f) * ramp(v, 0.17f, 0.24f) * (1f - pale) * ramp(l, 0.26f, 0.34f)
+        s[0] = arc(h, 6f, 15f, 35f, 39.5f) * ramp(v, 0.17f, 0.24f) * (1f - pale) * ramp(l + 0.07f * ramp(v, 0.25f, 0.32f), 0.26f, 0.34f)
         s[6] = arc(h, -32f, -14f, 25f, 34f) * ramp(v, 0.050f, 0.082f) * pale * (1f - 0.8f * ramp(side, 12f, 26f) * ramp(v, 0.20f, 0.09f))
         // orange et marron : la même teinte, le marron est sombre
         val glow = ramp(l, 0.56f, 0.67f)
@@ -173,9 +173,9 @@ internal object Names {
         // (sombre, un vert tirant sur le jaune reste vert ; très clair, il est entre les deux)
         val lime = 11f * ramp(l, 0.78f, 0.90f)
         s[3] = arc(h, 111f + lime, 119f + lime, 160f, 172f) * ramp(v, 0.075f, 0.12f)
-        s[4] = arc(h, 208f, 224f, 277f, 288f) * ramp(v, 0.055f, 0.088f)
+        s[4] = arc(h, 208f, 224f, 276f, 286f) * ramp(v, 0.055f, 0.088f)
         val dark = 9f * ramp(l, 0.58f, 0.46f) - 9f * ramp(l, 0.60f, 0.70f)
-        s[5] = arc(h, 287f, 298f, 330f + dark, 340f + dark) * ramp(v, 0.09f, 0.13f)
+        s[5] = arc(h, 284f, 295f, 330f + dark, 340f + dark) * ramp(v, 0.09f, 0.13f)
         for (i in s.indices) s[i] *= lit
         return s
     }
@@ -203,7 +203,7 @@ internal object Names {
         val shown = shade(full.lab)
         val order = s.indices.sortedByDescending { s[it] }; val one = Hue.entries[order[0]]; val two = Hue.entries[order[1]]; val v1 = s[order[0]]; val v2 = s[order[1]]
         val dim = full.lab.l < 0.17f && light.white < 0.62f
-        if (full.part < 0.52f) return Reading(null, Tone.PLAIN, null, shown, dim)
+        if (full.part < 0.42f) return Reading(null, Tone.PLAIN, null, shown, dim)
         if (v1 >= 0.62f && v2 <= 0.30f) return Reading(one, tone(full.lab, light.white, one), null, shown)
         if (v1 >= 0.12f && v2 >= 0.12f && v1 + v2 > 0.45f) return Reading(null, Tone.PLAIN, if (one < two) one to two else two to one, shown)
         between(full.lab)?.let { return Reading(null, Tone.PLAIN, it, shown) }
@@ -211,7 +211,7 @@ internal object Names {
     }
     /** Turquoise, mauve bleuté… : des couleurs vives qui ont deux noms possibles. */
     private fun between(c: Lab): Pair<Hue, Hue>? { val h = c.hue; if (c.vivid < 0.10f || c.l < 0.25f) return null
-        return when { h > 166f && h < 220f -> Hue.GREEN to Hue.BLUE; h > 280f && h < 298f -> Hue.BLUE to Hue.PURPLE; h > 318f && h < 346f && c.l > 0.55f -> Hue.PURPLE to Hue.PINK; h > 113f && h < 130f && c.l > 0.75f -> Hue.YELLOW to Hue.GREEN; h > 34f && h < 42f && c.l > 0.5f && c.vivid > 0.2f -> Hue.RED to Hue.ORANGE; else -> null } }
+        return when { h > 166f && h < 220f -> Hue.GREEN to Hue.BLUE; h > 278f && h < 295f -> Hue.BLUE to Hue.PURPLE; h > 318f && h < 346f && c.l > 0.55f -> Hue.PURPLE to Hue.PINK; h > 113f && h < 130f && c.l > 0.75f -> Hue.YELLOW to Hue.GREEN; h > 34f && h < 42f && c.l > 0.5f && c.vivid > 0.2f -> Hue.RED to Hue.ORANGE; else -> null } }
 
     /** La couleur corrigée, pour la montrer dans le viseur. */
     private fun shade(c: Lab): Int {
