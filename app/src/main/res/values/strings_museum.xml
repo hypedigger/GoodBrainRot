@@ -7,6 +7,7 @@
     <string name="mu_elephant">The African elephant</string>
     <string name="mu_giraffe">The giraffe</string>
     <string name="mu_lion">The lion</string>
+    <string name="mu_tiger">The tiger</string>
     <string name="mu_polar_bear">The polar bear</string>
     <string name="mu_horse">The horse</string>
     <string name="mu_crocodile">The Nile crocodile</string>
@@ -41,6 +42,11 @@
     <string name="mu_polar_bear_head">With its nose, it finds seals hidden under the snow.</string>
     <string name="mu_polar_bear_ears">Its ears are tiny, so they lose very little heat.</string>
     <string name="mu_polar_bear_size">It is the biggest bear in the world. Standing up, it can reach three metres.</string>
+    <string name="mu_tiger_head">Every tiger has its own stripes. No two are alike.</string>
+    <string name="mu_tiger_body">Its skin is striped too, under the fur.</string>
+    <string name="mu_tiger_paws">It has soft pads under its paws. It walks without a sound.</string>
+    <string name="mu_tiger_tail">Its long tail helps it keep its balance when it turns quickly.</string>
+    <string name="mu_tiger_size">From its nose to the tip of its tail, it can measure three metres.</string>
     <string name="mu_horse_legs">It can sleep standing up without falling over.</string>
     <string name="mu_horse_ears">Its ears turn towards the sounds it hears.</string>
     <string name="mu_horse_head">Its eyes are on the sides: it sees almost all around it.</string>

@@ -7,6 +7,7 @@
     <string name="mu_elephant">L’elefante africano</string>
     <string name="mu_giraffe">La giraffa</string>
     <string name="mu_lion">Il leone</string>
+    <string name="mu_tiger">La tigre</string>
     <string name="mu_polar_bear">L’orso polare</string>
     <string name="mu_horse">Il cavallo</string>
     <string name="mu_crocodile">Il coccodrillo del Nilo</string>
@@ -41,6 +42,11 @@
     <string name="mu_polar_bear_head">Con il naso trova le foche nascoste sotto la neve.</string>
     <string name="mu_polar_bear_ears">Le sue orecchie sono piccolissime: perdono pochissimo calore.</string>
     <string name="mu_polar_bear_size">È l’orso più grande del mondo. In piedi può arrivare a tre metri.</string>
+    <string name="mu_tiger_head">Ogni tigre ha le sue strisce. Non ce ne sono due uguali.</string>
+    <string name="mu_tiger_body">Anche la sua pelle è a strisce, sotto il pelo.</string>
+    <string name="mu_tiger_paws">Ha dei cuscinetti morbidi sotto le zampe. Cammina senza fare rumore.</string>
+    <string name="mu_tiger_tail">La lunga coda l’aiuta a stare in equilibrio quando gira veloce.</string>
+    <string name="mu_tiger_size">Dal muso alla punta della coda può misurare tre metri.</string>
     <string name="mu_horse_legs">Può dormire in piedi senza cadere.</string>
     <string name="mu_horse_ears">Le sue orecchie si girano verso i rumori che sente.</string>
     <string name="mu_horse_head">Ha gli occhi ai lati: vede quasi tutto intorno a sé.</string>

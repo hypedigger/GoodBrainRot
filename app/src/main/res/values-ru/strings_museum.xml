@@ -7,6 +7,7 @@
     <string name="mu_elephant">Африканский слон</string>
     <string name="mu_giraffe">Жираф</string>
     <string name="mu_lion">Лев</string>
+    <string name="mu_tiger">Тигр</string>
     <string name="mu_polar_bear">Белый медведь</string>
     <string name="mu_horse">Лошадь</string>
     <string name="mu_crocodile">Нильский крокодил</string>
@@ -41,6 +42,11 @@
     <string name="mu_polar_bear_head">Носом он находит тюленей, спрятанных под снегом.</string>
     <string name="mu_polar_bear_ears">Уши у него маленькие, чтобы не терять тепло.</string>
     <string name="mu_polar_bear_size">Это самый большой медведь в мире. Стоя он бывает высотой до трёх метров.</string>
+    <string name="mu_tiger_head">У каждого тигра свои полоски. Двух одинаковых не бывает.</string>
+    <string name="mu_tiger_body">Кожа под шерстью у него тоже полосатая.</string>
+    <string name="mu_tiger_paws">На лапах у него мягкие подушечки. Он ходит бесшумно.</string>
+    <string name="mu_tiger_tail">Длинный хвост помогает ему держать равновесие на быстрых поворотах.</string>
+    <string name="mu_tiger_size">От носа до кончика хвоста он бывает длиной три метра.</string>
     <string name="mu_horse_legs">Она может спать стоя и не падать.</string>
     <string name="mu_horse_ears">Её уши поворачиваются туда, где слышен звук.</string>
     <string name="mu_horse_head">Глаза у неё по бокам: она видит почти всё вокруг.</string>

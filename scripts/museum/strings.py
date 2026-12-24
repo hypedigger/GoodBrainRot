@@ -12,6 +12,7 @@ S={
 "mu_elephant":("The African elephant","L’éléphant d’Afrique","L’elefante africano","El elefante africano","Африканский слон"),
 "mu_giraffe":("The giraffe","La girafe","La giraffa","La jirafa","Жираф"),
 "mu_lion":("The lion","Le lion","Il leone","El león","Лев"),
+"mu_tiger":("The tiger","Le tigre","La tigre","El tigre","Тигр"),
 "mu_polar_bear":("The polar bear","L’ours polaire","L’orso polare","El oso polar","Белый медведь"),
 "mu_gorilla":("The gorilla","Le gorille","Il gorilla","El gorila","Горилла"),
 "mu_horse":("The horse","Le cheval","Il cavallo","El caballo","Лошадь"),
@@ -52,6 +53,12 @@ S={
 "mu_polar_bear_head":("With its nose, it finds seals hidden under the snow.","Avec son nez, il trouve les phoques cachés sous la neige.","Con il naso trova le foche nascoste sotto la neve.","Con su nariz encuentra focas escondidas bajo la nieve.","Носом он находит тюленей, спрятанных под снегом."),
 "mu_polar_bear_ears":("Its ears are tiny, so they lose very little heat.","Ses oreilles sont toutes petites : elles perdent très peu de chaleur.","Le sue orecchie sono piccolissime: perdono pochissimo calore.","Sus orejas son muy pequeñas: pierden muy poco calor.","Уши у него маленькие, чтобы не терять тепло."),
 "mu_polar_bear_size":("It is the biggest bear in the world. Standing up, it can reach three metres.","C’est le plus gros ours du monde. Debout, il peut atteindre trois mètres.","È l’orso più grande del mondo. In piedi può arrivare a tre metri.","Es el oso más grande del mundo. De pie puede llegar a tres metros.","Это самый большой медведь в мире. Стоя он бывает высотой до трёх метров."),
+# ---- tiger
+"mu_tiger_head":("Every tiger has its own stripes. No two are alike.","Chaque tigre a ses propres rayures. Il n’y en a pas deux pareils.","Ogni tigre ha le sue strisce. Non ce ne sono due uguali.","Cada tigre tiene sus propias rayas. No hay dos iguales.","У каждого тигра свои полоски. Двух одинаковых не бывает."),
+"mu_tiger_body":("Its skin is striped too, under the fur.","Sa peau aussi est rayée, sous les poils.","Anche la sua pelle è a strisce, sotto il pelo.","Su piel también tiene rayas, debajo del pelo.","Кожа под шерстью у него тоже полосатая."),
+"mu_tiger_paws":("It has soft pads under its paws. It walks without a sound.","Il a des coussinets doux sous les pattes. Il marche sans bruit.","Ha dei cuscinetti morbidi sotto le zampe. Cammina senza fare rumore.","Tiene almohadillas blandas bajo las patas. Camina sin hacer ruido.","На лапах у него мягкие подушечки. Он ходит бесшумно."),
+"mu_tiger_tail":("Its long tail helps it keep its balance when it turns quickly.","Sa longue queue l’aide à garder l’équilibre quand il tourne vite.","La lunga coda l’aiuta a stare in equilibrio quando gira veloce.","Su larga cola le ayuda a mantener el equilibrio cuando gira rápido.","Длинный хвост помогает ему держать равновесие на быстрых поворотах."),
+"mu_tiger_size":("From its nose to the tip of its tail, it can measure three metres.","Du museau au bout de la queue, il peut mesurer trois mètres.","Dal muso alla punta della coda può misurare tre metri.","Del hocico a la punta de la cola puede medir tres metros.","От носа до кончика хвоста он бывает длиной три метра."),
 # ---- gorilla
 "mu_gorilla_arms":("It walks leaning on its closed fists.","Il marche en s’appuyant sur ses poings fermés.","Cammina appoggiandosi sui pugni chiusi.","Camina apoyándose en los puños cerrados.","Он ходит, опираясь на сжатые кулаки."),
 "mu_gorilla_body":("When the male grows up, the hair on his back turns silver.","Quand le mâle devient adulte, les poils de son dos deviennent argentés.","Quando il maschio diventa adulto, il pelo della schiena diventa argentato.","Cuando el macho se hace adulto, el pelo de su espalda se vuelve plateado.","Когда самец взрослеет, шерсть на его спине становится серебристой."),
