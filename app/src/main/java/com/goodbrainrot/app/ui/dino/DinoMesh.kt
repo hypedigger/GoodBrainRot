@@ -64,7 +64,7 @@ internal class DinoMesh(val v: FloatArray, val w: FloatArray, val ix: ShortArray
             val bodyField = Field { x, y, z -> blend(p.body, x, y, z) }
             add(Sculpt.skin(bodyField, Sculpt.box(p.body), 0.0225f)) { _, x, y, z, nx, ny, nz ->
                 val ax = abs(x); hex(p.skin); mix(p.dark, 0.35f * smooth(0.55f, 1f, ny) * smooth(0.30f, 0.05f, ax))
-                mix(0xF6E3B4, smooth(0f, 0.10f, p.belly(z) - y - 1.44f * max(ax - 0.10f, 0f)) * (1f - smooth(0.17f, 0.21f, ax)) * smooth(0.10f, 0.16f, y))
+                mix(0xF6E3B4, smooth(-0.05f, 0.13f, p.belly(z) - y - 1.2f * max(ax - 0.06f, 0f)) * (1f - smooth(0.11f, 0.20f, ax)) * smooth(0.10f, 0.24f, y))
                 gloss = 0.62f; glow = 0f; ao = shade(x, y, z, nx, ny, nz) * (0.72f + 0.28f * smooth(0f, 0.16f, y))
                 val i = vertex(x, y, z, nx, ny, nz); Sculpt.weights(p.body, x, y, z, bw, sum); bw[3] = 0f; bw[7] = 1f; System.arraycopy(bw, 0, w, i * 8, 8)
             }
@@ -73,7 +73,7 @@ internal class DinoMesh(val v: FloatArray, val w: FloatArray, val ix: ShortArray
             fun skinOf(lower: Boolean, x: Float, y: Float, z: Float, nx: Float, ny: Float, nz: Float) {
                 gloss = 0.66f; glow = 0f
                 val i: Int
-                if (blend(p.head, x, y, z) < -0.017f) { hex(0xC2414F); mix(0x7A1E30, smooth(0.02f, 0.10f, abs(z - mz - 0.10f)) * 0.5f); gloss = 0.7f; ao = 0.75f; i = vertex(x, y, z, nx, ny, nz); one(i, if (lower) JAW else HEAD) }
+                if (blend(p.head, x, y, z) < -0.017f) { hex(p.lip); mix(0xC2414F, smooth(-0.030f, -0.052f, blend(p.head, x, y, z))); gloss = 0.6f; ao = 0.75f; i = vertex(x, y, z, nx, ny, nz); one(i, if (lower) JAW else HEAD) }
                 else { hex(p.skin); if (lower) mix(p.light, 0.16f); ao = shadeHead(x, y, z, nx, ny, nz); i = vertex(x, y, z, nx, ny, nz); one(i, if (lower) JAW else HEAD, 2f) }
             }
             add(Sculpt.skin({ x, y, z -> smax(blend(p.head, x, y, z), min(p.mouthAt(abs(x), z) + 0.003f - y, z - mz), 0.014f) }, box, 0.0165f)) { _, x, y, z, nx, ny, nz -> skinOf(false, x, y, z, nx, ny, nz) }
