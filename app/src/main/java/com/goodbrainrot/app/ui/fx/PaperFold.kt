@@ -108,7 +108,8 @@ internal object PaperFold {
     }
     internal fun end(id: Int) { if (now?.id == id) now = null }
 
-    internal const val FOLD_S = 0.36f
+    /** Durée du pliage ; au ralenti pour l'examiner : adb shell setprop log.tag.PaperFold DEBUG */
+    internal val FOLD_S = if (android.util.Log.isLoggable("PaperFold", android.util.Log.DEBUG)) 6f else 0.36f
 }
 
 /** La photo de l'écran quitté, qui se plie par-dessus le nouveau. Elle ne prend aucun toucher. */

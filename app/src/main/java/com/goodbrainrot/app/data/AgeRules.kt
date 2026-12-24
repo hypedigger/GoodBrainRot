@@ -48,6 +48,7 @@ object AgeRules {
      * [windows] : quiz dont le contenu démarre réduit (les autres montrent tout).
      * [hidden] : activités masquées (routes, ou [HARD_SONGS]), qu'un parent peut réafficher.
      * [vroumDifficulty] : 0 facile, 1 moyen, 2 difficile. [arcadeSeconds] : durée d'une partie (Bulles, Pluie d'étoiles).
+     * [matters] : richesse de la boîte à matières (1 : six matières douces, 2 : dix, 3 : toutes, voir ui.matter.Matter).
      * [stars] : part de bonnes réponses du premier coup pour deux, puis trois étoiles (voir [QuizRules.starTargets]).
      */
     class Rules(
@@ -59,7 +60,8 @@ object AgeRules {
         val arcadeSeconds: Int,
         val stars: Pair<Float, Float> = 0.5f to 0.8f,
         val jelly: Jelly = Jelly(kinds = 0, maxKinds = 5, goal = 1f, hint = 5f, luck = 0.18f),
-        val cubes: Cubes = Cubes(kit = 2, plans = 2, hint = 12f)
+        val cubes: Cubes = Cubes(kit = 2, plans = 2, hint = 12f),
+        val matters: Int = 3
     )
 
     private const val MAX = Int.MAX_VALUE
@@ -96,7 +98,8 @@ object AgeRules {
             arcadeSeconds = 60,                      // deux fois plus long : les étoiles accélèrent deux fois moins vite
             stars = 0.5f to 0.7f,                    // plus doux : trois étoiles dès 7 sur 10
             jelly = Jelly(kinds = -1, maxKinds = 4, goal = 0.6f, hint = 3f, luck = 0.25f),
-            cubes = Cubes(kit = 0, plans = 0, hint = 0f)
+            cubes = Cubes(kit = 0, plans = 0, hint = 0f),
+            matters = 1                              // sable, eau, graines, neige, cuillère : ni feu ni lave
         ),
         AgeBand.AGE_5_6 to Rules(
             answers = LEGACY.answers,
@@ -105,7 +108,8 @@ object AgeRules {
             hidden = listOf(Routes.SHMUP, Routes.HUB_MATHS),
             vroumDifficulty = 0,
             arcadeSeconds = 30,
-            cubes = Cubes(kit = 1, plans = 1, hint = 6f)
+            cubes = Cubes(kit = 1, plans = 1, hint = 6f),
+            matters = 2
         ),
         AgeBand.AGE_7_PLUS to Rules(
             answers = listOf(2 to 6, MAX to 8),

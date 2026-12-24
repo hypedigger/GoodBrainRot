@@ -46,6 +46,7 @@ import kotlin.math.sin
 // ===========================================================================
 
 private val RAIL_NIGHT = Color(0xFF150E30)
+internal val RAIL_AHEAD = Color(0xFFFF9A5C)   // un concurrent devant nous
 private const val RAIL_TOP = 12f         // dp : départ de la course sur la frise
 private const val RAIL_FLAG = 34f        // dp : hauteur gardée en bas pour le damier
 private const val RAIL_SOON = 300f       // m : la fin approche, le repère annonce les mètres
@@ -59,17 +60,28 @@ internal fun railY(f: Float, h: Float, density: Float): Float {
 /** La frise d'arrivée : à poser contre le bord droit ([floating] : les boutons du téléphone sont entre elle et le bord). */
 @Composable
 internal fun VroumRail(g: VroumGame, frame: Int, floating: Boolean, modifier: Modifier = Modifier) {
+    val len = VroumGame.LEVEL_LEN
+    FinishRail(g.dist, len, frame, floating, modifier) { dot ->
+        // les autres : de petits points DANS la frise (devant nous en orange, derrière en blanc) ; contre-la-montre : les allures des médailles
+        if (g.trial) for (i in 0..2) dot(g.raceT / g.medalTimes[i], MEDAL_COLORS[i], 4.8f)
+        for (r in g.racers) dot(r.d / len, if (r.d > g.dist) RAIL_AHEAD else Color.White, 4f)
+        if (g.ghostFrac >= 0f) dot(g.ghostFrac, Color(0xFFBFE6FF), 4.8f)
+    }
+}
+
+/** La même frise pour toute course de [dist] m parcourus sur [len] ; [others] y pose les points des autres (place 0..1, couleur, rayon). */
+@Composable
+internal fun FinishRail(dist: Float, len: Float, frame: Int, floating: Boolean, modifier: Modifier = Modifier, others: (dot: (Float, Color, Float) -> Unit) -> Unit) {
     @Suppress("UNUSED_EXPRESSION") frame
     val clock = remember { HudClock() }
     val now = clock.now
-    val len = VroumGame.LEVEL_LEN
-    val left = (len - g.dist).coerceAtLeast(0f)
+    val left = (len - dist).coerceAtLeast(0f)
     val soon = left <= RAIL_SOON
     Box(modifier.width(104.dp)) {
         Canvas(Modifier.fillMaxSize()) {
             val d = density; val h = size.height; val w = size.width
             val rail = 15f * d; val x0 = w - rail; val mid = w - rail / 2f
-            val end = railY(1f, h, d); val me = railY(g.dist / len, h, d)
+            val end = railY(1f, h, d); val me = railY(dist / len, h, d)
             val body = Path().apply { addRoundRect(RoundRect(Rect(x0, 0f, w, h), topLeft = CornerRadius(rail, rail), bottomLeft = CornerRadius(rail * 0.7f, rail * 0.7f), topRight = CornerRadius(if (floating) rail * 0.5f else 0f), bottomRight = CornerRadius(if (floating) rail * 0.5f else 0f))) }
             drawPath(body, RAIL_NIGHT.copy(alpha = 0.62f))
             clipPath(body) {
@@ -78,11 +90,7 @@ internal fun VroumRail(g: VroumGame, frame: Int, floating: Boolean, modifier: Mo
                 for (k in 1..3) { val y = railY(k / 4f, h, d); drawLine(Color.White.copy(alpha = 0.55f), Offset(mid - 3f * d, y), Offset(mid + 3f * d, y), 2f * d, StrokeCap.Round) }
             }
             drawPath(body, Color.White.copy(alpha = 0.55f), style = Stroke(1.5f * d))
-            // les autres : de petits points DANS la frise (devant nous en orange, derrière en blanc) ; contre-la-montre : les allures des médailles
-            fun dot(f: Float, c: Color, r: Float = 4f) { drawCircle(RAIL_NIGHT, (r + 1.2f) * d, Offset(mid, railY(f, h, d))); drawCircle(c, r * d, Offset(mid, railY(f, h, d))) }
-            if (g.trial) for (i in 0..2) dot(g.raceT / g.medalTimes[i], MEDAL_COLORS[i], 4.8f)
-            for (r in g.racers) dot(r.d / len, if (r.d > g.dist) Color(0xFFFF9A5C) else Color.White)
-            if (g.ghostFrac >= 0f) dot(g.ghostFrac, Color(0xFFBFE6FF), 4.8f)
+            others { f, c, r -> drawCircle(RAIL_NIGHT, (r + 1.2f) * d, Offset(mid, railY(f, h, d))); drawCircle(c, r * d, Offset(mid, railY(f, h, d))) }
             checker(w, end, d, if (soon) 1f + 0.10f * sin(now * 9f) else 1f, now)
             // notre repère : une goutte ronde qui déborde de la frise
             val c = Offset(x0 - 1f * d, me); val r = 11.5f * d
@@ -94,7 +102,7 @@ internal fun VroumRail(g: VroumGame, frame: Int, floating: Boolean, modifier: Mo
         // les derniers mètres s'affichent à côté du repère, et seulement eux
         if (soon && left > 0f) Text(stringResource(R.string.vroum_distance, left.toInt()), color = V_GOLD, fontWeight = FontWeight.Black, fontStyle = FontStyle.Italic, fontSize = 14.sp, maxLines = 1, softWrap = false,
             style = TextStyle(fontFamily = VROUM_FONT),
-            modifier = Modifier.align(Alignment.TopEnd).padding(end = 33.dp).railOffset(g.dist / len).clip(RoundedCornerShape(50)).background(RAIL_NIGHT.copy(alpha = 0.80f)).padding(horizontal = 9.dp, vertical = 3.dp))
+            modifier = Modifier.align(Alignment.TopEnd).padding(end = 33.dp).railOffset(dist / len).clip(RoundedCornerShape(50)).background(RAIL_NIGHT.copy(alpha = 0.80f)).padding(horizontal = 9.dp, vertical = 3.dp))
     }
 }
 

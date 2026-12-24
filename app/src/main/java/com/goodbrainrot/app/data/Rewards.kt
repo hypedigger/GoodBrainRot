@@ -53,8 +53,15 @@ object Rewards {
         return whole / rounds + (if (last) 12 else 0)
     }
 
+    /**
+     * Les Copains Boing : un match (moins d'une minute), gagné ou non ; les [bravos] récompensent les beaux gestes, avec un
+     * plafond. À durée égale, un quiz rapporte toujours nettement plus.
+     */
+    fun arena(won: Boolean, bravos: Int): Int = 18 + (bravos / 8).coerceIn(0, 18) + (if (won) 8 else 0)
     /** Une boule finie : [things] objets collés, [counted] défis « compte avec moi » réussis (autant qu'une course de Vroum). */
     fun ball(things: Int, counted: Int): Int = 40 + (things / 10).coerceAtMost(40) + 8 * counted.coerceAtMost(6)
+    /** Boîte à matières : une réaction découverte, payée une seule fois par enfant. Le reste du jeu ne rapporte rien. */
+    const val WONDER = 20
 
     /** Un morceau de difficulté [level] (1 à 3) joué en entier ; [first] : l'enfant ne le savait pas encore. */
     fun song(level: Int, first: Boolean): Int = SONG[(level - 1).coerceIn(0, 2)] + (if (first) NEW_SONG else 0)
@@ -79,6 +86,9 @@ object Rewards {
      */
     fun openingPurse(vroum: Int?, garden: Int?, vroumStars: Int): Int = (vroum ?: garageGift(vroumStars)) + (garden ?: 0)
     fun garageGift(vroumStars: Int): Int = WELCOME + 20 * vroumStars
+
+    /** Un livre animé refermé : [pages] doubles pages écoutées jusqu'au bout. L'histoire du soir, elle, ne rapporte rien. */
+    fun story(pages: Int): Int = 8 * pages.coerceIn(0, 8)
 
     /** Quelque chose à acheter : [id] dans sa boutique, et son prix. */
     open class Item(val id: String, val price: Int)

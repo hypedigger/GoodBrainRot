@@ -1,0 +1,175 @@
+{
+"books": {
+ "castle": {"title": "El castillo sin llave", "pages": [
+  [["Hace sol, y subes por la colina verde.", "A lo lejos, en lo más alto, un castillo azul te espera."]],
+  [["Llamas a la gran puerta. ¡Toc, toc, toc!", "Nadie contesta, y la puerta está cerrada con llave."]],
+  [["En el jardín, un topo sale de la tierra.", "«¿La llave? Pregunta a la rana. ¡Ella lo ve todo!»"]],
+  [["La rana gira y gira sobre su nenúfar.", "«Un búho se la llevó a la torre. ¿O fue un ratón, al sótano?»"]],
+  [["Dos puertas pequeñas. Una sube, la otra baja.", "¿Cuál vas a abrir?"]],
+  [["Subes cien escalones, hasta lo más alto.", "¡Con la llave, el búho mecía su nido!"], ["Bajas, escalón a escalón, al sótano fresquito.", "¡Con la llave, el ratón cortaba su queso!"]],
+  [["¡Clic! La gran puerta se abre por fin.", "Dentro, la tarta está lista, y todos te esperaban."]],
+  [["Por la noche, el castillo se enciende, ventana a ventana.", "Ahora tienes una llave, y amigos para siempre."]]
+ ]},
+ "sea": {"title": "El paquete del final del mar", "pages": [
+  [["Esta mañana, un paquete espera en el muelle.", "Es para alguien que vive donde termina el mar. ¡En marcha!"]],
+  [["Tu barco rojo sube por las olas, y vuelve a bajar.", "¡Arriba, abajo, arriba, abajo! Los peces saltan contigo."]],
+  [["Una gran ballena sube a saludarte.", "¡Fsss! Te ducha de la cabeza a los pies."]],
+  [["¡Dos islas! Una es muy cálida, la otra es toda blanca.", "¿Dónde vas a preguntar el camino?"]],
+  [["En la isla cálida, un gato duerme la siesta bajo una palmera.", "«¿El final del mar? ¡Todo recto, después de la nube grande!»"], ["En la isla blanca, un pingüino hace un muñeco de nieve.", "«¿El final del mar? ¡Todo recto, después de la nube grande!»"]],
+  [["La nube grande retumba, y empieza a llover.", "Pero el faro hace girar su luz, y te enseña el camino."]],
+  [["Donde termina el mar, un osito abre el paquete.", "Es una larga bufanda roja, ¡tan larga que abriga a dos!"]]
+ ]},
+ "star": {"title": "La estrella del jardín", "pages": [
+  [["Una noche, algo cae en el jardín. ¡Plin!", "Es una estrella pequeñita, y tiene un poco de frío."]],
+  [["Le haces un nido de hojas, suave y calentito.", "Pero la estrella quiere volver a casa, allá arriba."]],
+  [["El cielo está muy alto. ¿Cómo se sube tan lejos?", "¿Con un globo muy grande, o con todos tus amigos?"]],
+  [["El globo se hincha, redondo como una naranja, y te lleva.", "Allá abajo, tu casa es pequeña como un botón."], ["El oso lleva al zorro, el zorro lleva al conejo, ¡y el conejo te lleva a ti!", "Estiras el brazo, más alto, todavía más alto, y tocas las nubes."]],
+  [["Encima de las nubes, las ovejas duermen.", "¡Chis! Pasas de puntillas, sin hacer ruido."]],
+  [["La luna ha desenrollado una larga escalera de plata.", "Un peldaño, dos peldaños, tres peldaños: ya casi llegas."]],
+  [["Pones la estrella en su sitio, y brilla más que nunca.", "Cada noche, titila para ti, justo encima del tejado."]]
+ ]}
+},
+"evening": {
+ "hero": {
+  "child": {
+   "open": ["Estás en casa, al calorcito. Fuera, el cielo se vuelve azul, y empieza un pequeño paseo.", "La casa está tranquila. Detrás de la ventana, la noche se abre como un libro."],
+   "mood": ["Respiras despacio. La noche huele a hierba y a pan caliente.", "No hay prisa. Esta noche, todo va despacito."],
+   "care": ["Te sientas muy cerca, sin decir nada. A veces, con eso basta.", "Susurras: «No te preocupes, estoy aquí.»"],
+   "home": ["El paseo se termina. Tus pasos van más lentos, y la noche camina a tu lado.", "El camino te lleva, él solito, hasta tu casa."],
+   "bed": ["Ya estás en casa. Detrás de la ventana, las estrellas brillan con suavidad, y todo está bien.", "La lamparita está encendida. Hace calorcito, y todo está en calma a tu alrededor."]},
+  "bear": {
+   "open": ["El osito se ha terminado la sopa. Fuera, el cielo se pone rosa, y luego azul.", "El osito cierra la puerta de su casa. La primera estrella acaba de encenderse."],
+   "mood": ["Todavía no tiene mucho sueño. Tiene ganas de dar unos pasos, muy despacito.", "Respira despacio. La noche huele a hierba y a miel."],
+   "care": ["El osito se sienta muy cerca, sin decir nada. A veces, con eso basta.", "El osito susurra: «No te preocupes, estoy aquí.»"],
+   "home": ["El paseo se termina. El osito camina despacio, y sus párpados pesan.", "El camino lleva al osito, él solito, hasta su cama."],
+   "bed": ["El osito se acuesta. Sus patas pesan, sus orejas pesan, y todo está bien.", "El osito sube la manta hasta la nariz. Está calentito, y todo está en calma a su alrededor."]},
+  "fox": {
+   "open": ["La zorrita ha recogido sus juguetes. Fuera, el cielo se pone rosa, y luego azul.", "La zorrita se cepilla su larga cola. En la ventana, el día le da las buenas noches."],
+   "mood": ["Todavía no tiene mucho sueño. Tiene ganas de dar unos pasos, muy despacito.", "Respira despacio. La noche huele a hierba y a manzana."],
+   "care": ["La zorrita se sienta muy cerca, sin decir nada. A veces, con eso basta.", "La zorrita susurra: «No te preocupes, estoy aquí.»"],
+   "home": ["El paseo se termina. La zorrita camina despacio, y sus párpados pesan.", "El camino lleva a la zorrita, él solito, hasta su cama."],
+   "bed": ["La zorrita se acuesta. Sus patas pesan, su cola pesa, y todo está bien.", "La zorrita sube la manta hasta la nariz. Está calentita, y todo está en calma a su alrededor."]},
+  "rabbit": {
+   "open": ["El conejito ha regado sus zanahorias por última vez. El sol se desliza despacio detrás de la colina.", "El conejito dobla sus largas orejas para que no se enfríen. El día ha sido largo y bonito."],
+   "mood": ["Todavía no tiene mucho sueño. Tiene ganas de dar unos pasos, muy despacito.", "Respira despacio. La noche huele a hierba y a trébol."],
+   "care": ["El conejito se sienta muy cerca, sin decir nada. A veces, con eso basta.", "El conejito susurra: «No te preocupes, estoy aquí.»"],
+   "home": ["El paseo se termina. El conejito camina despacio, y sus párpados pesan.", "El camino lleva al conejito, él solito, hasta su cama."],
+   "bed": ["El conejito se acuesta. Sus patas pesan, sus orejas pesan, y todo está bien.", "El conejito sube la manta hasta la nariz. Está calentito, y todo está en calma a su alrededor."]},
+  "mouse": {
+   "open": ["La ratoncita ha barrido su cocina diminuta. El sol se desliza despacio detrás de la colina.", "La ratoncita se bebe su leche tibia. El día ha sido largo y bonito."],
+   "mood": ["Todavía no tiene mucho sueño. Tiene ganas de dar unos pasos, muy despacito.", "Respira despacio. La noche huele a hierba y a pan caliente."],
+   "care": ["La ratoncita se sienta muy cerca, sin decir nada. A veces, con eso basta.", "La ratoncita susurra: «No te preocupes, estoy aquí.»"],
+   "home": ["El paseo se termina. La ratoncita camina despacio, y sus párpados pesan.", "El camino lleva a la ratoncita, él solito, hasta su cama."],
+   "bed": ["La ratoncita se acuesta. Sus patas pesan, sus orejas pesan, y todo está bien.", "La ratoncita sube la manta hasta la nariz. Está calentita, y todo está en calma a su alrededor."]}
+ },
+ "find": {
+  "child.lantern": "En el camino, encuentras un farolillo. Se enciende él solo en tu mano.",
+  "child.blanket": "En una rama baja, encuentras una manta, ligera como una nube. Te la pones sobre el hombro.",
+  "child.musicbox": "Debajo de una hoja grande, encuentras una cajita de música. La abrazas con cuidado.",
+  "child.feather": "Una pluma blanca baja dando vueltas, lentamente. Se posa en tu mano.",
+  "bear.lantern": "En el camino, el osito encuentra un farolillo. Se enciende él solo en su pata.",
+  "bear.blanket": "En una rama baja, el osito encuentra una manta, ligera como una nube. Se la pone sobre el hombro.",
+  "bear.musicbox": "Debajo de una hoja grande, el osito encuentra una cajita de música. La abraza con cuidado.",
+  "bear.feather": "Una pluma blanca baja dando vueltas, lentamente. Se posa en la nariz del osito.",
+  "fox.lantern": "En el camino, la zorrita encuentra un farolillo. Se enciende él solo en su pata.",
+  "fox.blanket": "En una rama baja, la zorrita encuentra una manta, ligera como una nube. Se la pone sobre el hombro.",
+  "fox.musicbox": "Debajo de una hoja grande, la zorrita encuentra una cajita de música. La abraza con cuidado.",
+  "fox.feather": "Una pluma blanca baja dando vueltas, lentamente. Se posa en la nariz de la zorrita.",
+  "rabbit.lantern": "En el camino, el conejito encuentra un farolillo. Se enciende él solo en su pata.",
+  "rabbit.blanket": "En una rama baja, el conejito encuentra una manta, ligera como una nube. Se la pone sobre el hombro.",
+  "rabbit.musicbox": "Debajo de una hoja grande, el conejito encuentra una cajita de música. La abraza con cuidado.",
+  "rabbit.feather": "Una pluma blanca baja dando vueltas, lentamente. Se posa entre las orejas del conejito.",
+  "mouse.lantern": "En el camino, la ratoncita encuentra un farolillo. Se enciende él solo en su pata.",
+  "mouse.blanket": "En una rama baja, la ratoncita encuentra una manta, ligera como una nube. Se la pone sobre el hombro.",
+  "mouse.musicbox": "Debajo de una hoja grande, la ratoncita encuentra una cajita de música. La abraza con cuidado.",
+  "mouse.feather": "Una pluma blanca baja dando vueltas, lentamente. Se posa entre las orejas de la ratoncita."
+ },
+ "thing": {
+  "lantern": {"look": ["Su luz es dorada y suave, como una cucharada de miel.", "Su luz no deslumbra. Solo hace compañía."], "rest": ["A lo lejos, el farolillo sigue brillando, para quien lo necesite.", "A lo lejos, el farolillo baja su luz, poquito a poco."]},
+  "blanket": {"look": ["Está tibia, como si el sol hubiera dormido dentro.", "Huele a ropa limpia y a verano."], "rest": ["A lo lejos, alguien duerme profundamente, envuelto en una manta suave.", "A lo lejos, la manta suave sube y baja, con cada pequeña respiración."]},
+  "musicbox": {"look": ["Cuando se abre la tapa, suenan tres notas, ligeras como gotas de agua.", "Su cancioncilla va siempre más despacio, más despacio."], "rest": ["A lo lejos, la cajita de música toca una última nota, y se para.", "A lo lejos, la cancioncilla va más despacio, y más despacio, y más despacio."]},
+  "feather": {"look": ["Es tan ligera que basta un soplo para llevarla.", "Cuando roza una mejilla, las preocupaciones se van volando."], "rest": ["A lo lejos, la pluma blanca sigue bailando, ligera como un sueño.", "A lo lejos, la pluma se posa, y ya no se mueve más."]}
+ },
+ "arrive": {
+  "child.forest": "El camino te lleva al bosque, bajo los grandes árboles dormidos.",
+  "child.shore": "El camino te lleva a la orilla del mar. La arena todavía está tibia bajo tus pies.",
+  "child.mountain": "El camino sube por la montaña. Tus pasos hacen cruc, cruc en la nieve.",
+  "child.clouds": "El camino sube y sube, y ahora caminas sobre las nubes. Son más blanditas que un colchón.",
+  "bear.forest": "El camino lleva al osito al bosque, bajo los grandes árboles dormidos.",
+  "bear.shore": "El camino lleva al osito a la orilla del mar. La arena todavía está tibia bajo sus patas.",
+  "bear.mountain": "El camino sube por la montaña. Los pasos del osito hacen cruc, cruc en la nieve.",
+  "bear.clouds": "El camino sube y sube, y ahora el osito camina sobre las nubes. Son más blanditas que un colchón.",
+  "fox.forest": "El camino lleva a la zorrita al bosque, bajo los grandes árboles dormidos.",
+  "fox.shore": "El camino lleva a la zorrita a la orilla del mar. La arena todavía está tibia bajo sus patas.",
+  "fox.mountain": "El camino sube por la montaña. Los pasos de la zorrita hacen cruc, cruc en la nieve.",
+  "fox.clouds": "El camino sube y sube, y ahora la zorrita camina sobre las nubes. Son más blanditas que un colchón.",
+  "rabbit.forest": "El camino lleva al conejito al bosque, bajo los grandes árboles dormidos.",
+  "rabbit.shore": "El camino lleva al conejito a la orilla del mar. La arena todavía está tibia bajo sus patas.",
+  "rabbit.mountain": "El camino sube por la montaña. Los pasos del conejito hacen cruc, cruc en la nieve.",
+  "rabbit.clouds": "El camino sube y sube, y ahora el conejito camina sobre las nubes. Son más blanditas que un colchón.",
+  "mouse.forest": "El camino lleva a la ratoncita al bosque, bajo los grandes árboles dormidos.",
+  "mouse.shore": "El camino lleva a la ratoncita a la orilla del mar. La arena todavía está tibia bajo sus patas.",
+  "mouse.mountain": "El camino sube por la montaña. Los pasos de la ratoncita hacen cruc, cruc en la nieve.",
+  "mouse.clouds": "El camino sube y sube, y ahora la ratoncita camina sobre las nubes. Son más blanditas que un colchón."
+ },
+ "place": {
+  "forest": {
+   "look": ["Las hojas se hablan bajito. Entre las ramas, la luna derrama un poco de plata.", "Las setas duermen debajo de su sombrero. El musgo es suave como una alfombra."],
+   "hear": ["A lo lejos, un búho dice: uh, uh.", "El arroyo tararea su canción, cada vez más bajito."],
+   "settle": ["Un bostezo, y luego otro. El erizo duerme.", "Escucha. Ahora el erizo respira despacio."],
+   "hush": ["En todo el bosque, ya no se mueve nada. Hasta las hojas están soñando.", "La luna pasa detrás de una nube, y el bosque se duerme."]},
+  "shore": {
+   "look": ["Las olas llegan, y luego se van. No tienen ninguna prisa.", "Los barcos se mecen uno junto al otro. La luna dibuja un camino sobre el agua."],
+   "hear": ["Shhh, dice la ola. Shhh, responde la arena.", "Una caracola tararea muy bajito, ella sola."],
+   "settle": ["Un bostezo, y luego otro. El patito duerme.", "Escucha. Ahora el patito respira despacio."],
+   "hush": ["El mar se queda liso como una sábana. Los barcos ya no se mecen.", "La luna pasa detrás de una nube, y el mar se duerme."]},
+  "mountain": {
+   "look": ["La nieve es azul con la luz de la noche. Los abetos se han puesto su gorro blanco.", "Abajo, en el valle, las luces se apagan una a una."],
+   "hear": ["Aquí hay tanta calma que se oye cómo se posan los copos.", "El viento pasa de puntillas."],
+   "settle": ["Un bostezo, y luego otro. La marmota duerme.", "Escucha. Ahora la marmota respira despacio."],
+   "hush": ["En la montaña, ya no se mueve nada. La nieve cubre todos los ruidos.", "La luna pasa detrás de la cumbre, y la montaña se duerme."]},
+  "clouds": {
+   "look": ["Las estrellas están tan cerca que se pueden contar con los dedos.", "Las nubes pasan, una tras otra, sin ninguna prisa."],
+   "hear": ["Aquí arriba, se oye cómo respira el viento dormido.", "Una campanita suena, muy lejos, y luego se calla."],
+   "settle": ["Un bostezo, y luego otro. El corderito duerme.", "Escucha. Ahora el corderito respira despacio."],
+   "hush": ["Las estrellas bajan su luz, una tras otra.", "Las nubes se acurrucan muy juntas, y el cielo se duerme."]}
+ },
+ "trouble": {
+  "forest.lantern": "Al pie de un roble, un erizo no puede dormir. Está demasiado oscuro para él.",
+  "forest.blanket": "Al pie de un roble, un erizo no puede dormir. Tiene un poco de frío.",
+  "forest.musicbox": "Al pie de un roble, un erizo no puede dormir. Hay demasiado silencio para él.",
+  "forest.feather": "Al pie de un roble, un erizo no puede dormir. Una pequeña preocupación le da vueltas y vueltas en la cabeza.",
+  "shore.lantern": "Entre los juncos, un patito no puede dormir. Está demasiado oscuro para él.",
+  "shore.blanket": "Entre los juncos, un patito no puede dormir. Tiene un poco de frío.",
+  "shore.musicbox": "Entre los juncos, un patito no puede dormir. Hay demasiado silencio para él.",
+  "shore.feather": "Entre los juncos, un patito no puede dormir. Una pequeña preocupación le da vueltas y vueltas en la cabeza.",
+  "mountain.lantern": "Delante de su madriguera, una marmota no puede dormir. Está demasiado oscuro para ella.",
+  "mountain.blanket": "Delante de su madriguera, una marmota no puede dormir. Tiene un poco de frío.",
+  "mountain.musicbox": "Delante de su madriguera, una marmota no puede dormir. Hay demasiado silencio para ella.",
+  "mountain.feather": "Delante de su madriguera, una marmota no puede dormir. Una pequeña preocupación le da vueltas y vueltas en la cabeza.",
+  "clouds.lantern": "En la nube más pequeña, un corderito no puede dormir. Está demasiado oscuro para él.",
+  "clouds.blanket": "En la nube más pequeña, un corderito no puede dormir. Tiene un poco de frío.",
+  "clouds.musicbox": "En la nube más pequeña, un corderito no puede dormir. Hay demasiado silencio para él.",
+  "clouds.feather": "En la nube más pequeña, un corderito no puede dormir. Una pequeña preocupación le da vueltas y vueltas en la cabeza."
+ },
+ "help": {
+  "forest.lantern": "Ahora el farolillo brilla al pie del roble. El erizo mira la luz dorada, y se le cierran los ojos.",
+  "forest.blanket": "Ahora la manta envuelve al erizo. Solo se le ve la punta de la nariz.",
+  "forest.musicbox": "La cajita de música toca sus tres notas. El erizo escucha, y se hace una bolita.",
+  "forest.feather": "La pluma roza la frente del erizo. La pequeña preocupación se va volando, por encima de los árboles.",
+  "shore.lantern": "Ahora el farolillo brilla entre los juncos. El patito mira la luz dorada, y se le cierran los ojos.",
+  "shore.blanket": "Ahora la manta envuelve al patito. Solo se le ve la punta del pico.",
+  "shore.musicbox": "La cajita de música toca sus tres notas. El patito escucha, y mete la cabeza debajo del ala.",
+  "shore.feather": "La pluma roza la frente del patito. La pequeña preocupación se va volando, por encima de las olas.",
+  "mountain.lantern": "Ahora el farolillo brilla sobre la nieve. La marmota mira la luz dorada, y se le cierran los ojos.",
+  "mountain.blanket": "Ahora la manta envuelve a la marmota. Solo se le ve la punta de la nariz.",
+  "mountain.musicbox": "La cajita de música toca sus tres notas. La marmota escucha, y se hace una bolita.",
+  "mountain.feather": "La pluma roza la frente de la marmota. La pequeña preocupación se va volando, por encima de las cumbres.",
+  "clouds.lantern": "Ahora el farolillo brilla en el borde de la nube. El corderito mira la luz dorada, y se le cierran los ojos.",
+  "clouds.blanket": "Ahora la manta envuelve al corderito. Solo se le ve la punta de las orejas.",
+  "clouds.musicbox": "La cajita de música toca sus tres notas. El corderito escucha, y apoya la cabeza en la nube.",
+  "clouds.feather": "La pluma roza la frente del corderito. La pequeña preocupación se va volando, entre las estrellas."
+ },
+ "night": ["El cuento termina aquí. La noche es suave.", "Y así acaba el cuento. Todo está en calma.", "Esta era la última página. Fuera, las estrellas brillan."]
+}
+}
