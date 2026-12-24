@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="activity_space">Journey into space</string>
+    <string name="space_garden">The garden</string>
+    <string name="space_sun">The Sun</string>
+    <string name="space_mercury">Mercury</string>
+    <string name="space_venus">Venus</string>
+    <string name="space_earth">The Earth</string>
+    <string name="space_moon">The Moon</string>
+    <string name="space_mars">Mars</string>
+    <string name="space_jupiter">Jupiter</string>
+    <string name="space_saturn">Saturn</string>
+    <string name="space_uranus">Uranus</string>
+    <string name="space_neptune">Neptune</string>
+    <string name="space_family">The Sun’s family</string>
+    <string name="space_launch">Lift-off!</string>
+    <string name="space_next">Next stop</string>
+    <string name="space_faster">Faster</string>
+    <string name="space_home">Back home</string>
+    <string name="space_say_sun">The Sun is a star. It gives us light and warmth.</string>
+    <string name="space_say_mercury">Mercury is the smallest planet, right next to the Sun.</string>
+    <string name="space_say_venus">Venus is the hottest planet.</string>
+    <string name="space_say_earth">This is the Earth, our home. The sea makes it blue.</string>
+    <string name="space_say_moon">The Moon goes around the Earth. The Sun lights it up.</string>
+    <string name="space_say_mars">Mars is all red, and it has two tiny moons.</string>
+    <string name="space_say_jupiter">Jupiter is the biggest planet. Eleven Earths fit side by side in front of it!</string>
+    <string name="space_say_saturn">Saturn’s rings are made of countless pieces of ice.</string>
+    <string name="space_say_uranus">Uranus rolls along on its side, like a ball.</string>
+    <string name="space_say_neptune">Neptune is the farthest from the Sun. The strongest winds blow there.</string>
+    <string name="space_say_family">Here is the Sun’s family: eight planets!</string>
+</resources>

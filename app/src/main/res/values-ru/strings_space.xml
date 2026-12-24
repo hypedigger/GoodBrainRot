@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="activity_space">Путешествие в космос</string>
+    <string name="space_garden">Сад</string>
+    <string name="space_sun">Солнце</string>
+    <string name="space_mercury">Меркурий</string>
+    <string name="space_venus">Венера</string>
+    <string name="space_earth">Земля</string>
+    <string name="space_moon">Луна</string>
+    <string name="space_mars">Марс</string>
+    <string name="space_jupiter">Юпитер</string>
+    <string name="space_saturn">Сатурн</string>
+    <string name="space_uranus">Уран</string>
+    <string name="space_neptune">Нептун</string>
+    <string name="space_family">Семья Солнца</string>
+    <string name="space_launch">Полетели!</string>
+    <string name="space_next">Следующая остановка</string>
+    <string name="space_faster">Быстрее</string>
+    <string name="space_home">Домой</string>
+    <string name="space_say_sun">Солнце — это звезда. Оно даёт нам свет и тепло.</string>
+    <string name="space_say_mercury">Меркурий — самая маленькая планета, совсем рядом с Солнцем.</string>
+    <string name="space_say_venus">Венера — самая горячая планета.</string>
+    <string name="space_say_earth">Это Земля, наш дом. Она голубая, потому что на ней много воды.</string>
+    <string name="space_say_moon">Луна летает вокруг Земли. Её освещает Солнце.</string>
+    <string name="space_say_mars">Марс весь красный, и у него две крошечные луны.</string>
+    <string name="space_say_jupiter">Юпитер — самая большая планета. Перед ним рядом поместятся одиннадцать таких планет, как Земля!</string>
+    <string name="space_say_saturn">Кольца Сатурна состоят из бесчисленных кусочков льда.</string>
+    <string name="space_say_uranus">Уран катится на боку, как мячик.</string>
+    <string name="space_say_neptune">Нептун — самая далёкая от Солнца планета. Там дуют самые сильные ветры.</string>
+    <string name="space_say_family">Вот семья Солнца: восемь планет!</string>
+</resources>

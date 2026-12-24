@@ -29,6 +29,8 @@ object Rewards {
     private val SONG = listOf(70, 100, 140)
     /** En plus, la première fois qu'on sait jouer un morceau. */
     private const val NEW_SONG = 50
+    /** Un concert mené jusqu'au salut, avec un morceau facile, moyen, difficile : moins que d'apprendre, plus qu'un tour de jeu. */
+    private val CONCERT = listOf(40, 60, 80)
 
     /** Cadeau de bienvenue d'un nouvel enfant, comme au garage de Vroum depuis toujours. */
     const val WELCOME = 100
@@ -70,11 +72,19 @@ object Rewards {
 
     /** Un morceau de difficulté [level] (1 à 3) joué en entier ; [first] : l'enfant ne le savait pas encore. */
     fun song(level: Int, first: Boolean): Int = SONG[(level - 1).coerceIn(0, 2)] + (if (first) NEW_SONG else 0)
+    fun concert(level: Int): Int = CONCERT[(level - 1).coerceIn(0, 2)]
+    /** La surprise au bout d'un monde de l'aventure ; chacune ne s'ouvre qu'une fois. */
+    const val ADVENTURE_GIFT = 150
+    /** Tous les astres du voyage rencontrés : une seule fois. */
+    const val SPACE_TRIP = 120
+    /** Tous les lieux du corps visités : une seule fois. */
+    const val BODY_TRIP = 100
 
     /**
      * Un niveau d'Animaux en gelée fini : [first] fois davantage, puis pour chaque étoile de plus qu'avant ([newStars]).
      * Le mode calme paie un peu selon le score, avec un plafond : on y reste pour le plaisir.
      */
+    fun cubePlan(level: Int, first: Boolean): Int = if (first) 25 + 5 * level.coerceIn(0, 2) else 8
     fun jellyLevel(first: Boolean, newStars: Int): Int = (if (first) 35 else 15) + 10 * newStars.coerceIn(0, 3)
     fun jellyCalm(score: Int): Int = (score / 250).coerceIn(0, 50)
 

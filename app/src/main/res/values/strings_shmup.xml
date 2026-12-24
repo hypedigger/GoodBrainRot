@@ -50,7 +50,7 @@
     <string name="shmup_opt_shots">SHOTS</string>
     <string name="shmup_opt_explosions">EXPLOSIONS</string>
     <string name="shmup_opt_pickups">PICKUPS</string>
-    <string name="shmup_opt_bg">DECOR BRIGHTNESS</string>
+    <string name="shmup_opt_bg">BACKGROUND BRIGHTNESS</string>
     <string name="shmup_opt_midboss">MID-BOSS SIZE</string>
     <string name="shmup_opt_lives">STARTING LIVES</string>
     <string name="shmup_opt_treasure">TREASURE VALUE</string>
@@ -59,6 +59,7 @@
     <string name="shmup_opt_vuln">ENEMY VULNERABLE AT</string>
     <string name="shmup_opt_reset">RESET</string>
     <string name="shmup_close">CLOSE</string>
+    <string name="shmup_bomb">Bomb</string>
 
     <!-- Récap de stage -->
     <string name="shmup_tr_silver">SILVER</string>

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="activity_adventure">The adventure</string>
+    <string name="adventure_open_gift">Open the surprise</string>
+    <string name="adventure_done">You crossed every island!</string>
+    <string name="adventure_back">Back to the bunny</string>
+    <string name="adventure_world_meadow">The meadow</string>
+    <string name="adventure_world_beach">The beach</string>
+    <string name="adventure_world_forest">The forest</string>
+    <string name="adventure_world_volcano">The volcano</string>
+    <string name="adventure_world_castle">The castle</string>
+</resources>

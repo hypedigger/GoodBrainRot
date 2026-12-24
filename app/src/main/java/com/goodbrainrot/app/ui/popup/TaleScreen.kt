@@ -75,8 +75,10 @@ private val NIGHT_COVER by lazy { BookDef("bedtime", 0x34408C, 0x232C6E, 0x6A5FA
 @Composable
 fun BedtimeScreen(onBack: () -> Unit) {
     var told by rememberSaveable { mutableStateOf("") }
+    val words = rememberStoryWords()      // (lus pendant que l'enfant choisit)
     if (told.isEmpty()) TalePicker(onBack) { h, p, t -> told = "${h.ordinal},${p.ordinal},${t.ordinal}" }
-    else { val c = remember(told) { told.split(',').map { it.toInt() } }; TellScreen(TaleHero.values()[c[0]], TalePlace.values()[c[1]], TaleThing.values()[c[2]], onBack) }
+    else if (words == null) Box(Modifier.bleed().fillMaxSize().background(Color(0xFF14173C))) { BackButton(onBack, Modifier.unbleed().graphicsLayer { alpha = 0.9f }) }
+    else { val c = remember(told) { told.split(',').map { it.toInt() } }; TellScreen(TaleHero.values()[c[0]], TalePlace.values()[c[1]], TaleThing.values()[c[2]], words, onBack) }
 }
 
 private fun DrawScope.nightWall() {
@@ -106,13 +108,13 @@ internal fun taleShot(p: TalePlace) = PopSnap.Shot(0.27f, 0.36f, turn = -10f, lo
         BoxWithConstraints(Modifier.fillMaxSize().unbleed()) {
             val wide = maxWidth > maxHeight; val big = minOf(maxWidth, maxHeight) > 560.dp
             Column(Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally) {
-                Box(Modifier.fillMaxWidth().height(60.dp).padding(horizontal = 62.dp), contentAlignment = Alignment.Center) { QuizText(stringResource(R.string.bedtime_title), maxSp = if (big) 34f else 26f, color = Color(0xFFFFF6E3)) }
+                Box(Modifier.fillMaxWidth().height(if (wide && !big) 48.dp else 60.dp).padding(horizontal = 62.dp), contentAlignment = Alignment.Center) { QuizText(stringResource(R.string.bedtime_title), maxSp = if (big) 34f else 26f, color = Color(0xFFFFF6E3)) }
                 val who: @Composable (Modifier, Int) -> Unit = { m, rows -> TaleRow(stringResource(R.string.story_who), TaleHero.values().toList(), rows, m, { stringResource(heroName(it)) }, { rememberFigure(if (it == TaleHero.CHILD) "tale/${me.encode()}" else "tale/${it.key}") { taleShot(it, me) } }, h) { v, s -> h = v; say(s) } }
                 val where: @Composable (Modifier, Int) -> Unit = { m, rows -> TaleRow(stringResource(R.string.story_where), TalePlace.values().toList(), rows, m, { stringResource(placeName(it)) }, { rememberFigure("tale/${it.key}") { taleShot(it) } }, p) { v, s -> p = v; say(s) } }
                 val what: @Composable (Modifier, Int) -> Unit = { m, rows -> TaleRow(stringResource(R.string.story_what), TaleThing.values().toList(), rows, m, { stringResource(thingName(it)) }, { rememberFigure("tale/${it.key}") { taleShot(it) } }, t) { v, s -> t = v; say(s) } }
                 if (wide) Row(Modifier.weight(1f).widthIn(max = 1180.dp).fillMaxWidth().padding(horizontal = 12.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) { who(Modifier.weight(1.32f), 2); where(Modifier.weight(1f), 2); what(Modifier.weight(1f), 2) }
                 else Column(Modifier.weight(1f).widthIn(max = 760.dp).fillMaxWidth().padding(horizontal = 10.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) { who(Modifier.weight(1f), if (big) 1 else 2); where(Modifier.weight(if (big) 1f else 0.62f), 1); what(Modifier.weight(if (big) 1f else 0.62f), 1) }
-                Row(Modifier.widthIn(max = 640.dp).fillMaxWidth().padding(horizontal = 12.dp, vertical = 10.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                Row(Modifier.widthIn(max = 640.dp).fillMaxWidth().padding(horizontal = 12.dp, vertical = if (wide && !big) 5.dp else 10.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                     Choice(stringResource(R.string.story_surprise), Color(0xFFD5CCFA), Modifier.weight(0.8f)) { if (!going) { h = TaleHero.values().filter { it != h }.random(); p = TalePlace.values().filter { it != p }.random(); t = TaleThing.values().filter { it != t }.random(); StorySounds.play(Snd.CHIME, 1f, 1f, true); Haptics.tap(ctx); going = true } }
                     Choice(stringResource(R.string.story_tell), Color(0xFFFFCB57), Modifier.weight(1.2f)) { if (!going) { Haptics.tap(ctx); Tts.stop(); onTell(h, p, t) } }
                 }
@@ -129,14 +131,16 @@ private fun thingName(t: TaleThing) = when (t) { TaleThing.LANTERN -> R.string.t
 @Composable private fun <T> TaleRow(title: String, all: List<T>, rows: Int, modifier: Modifier, name: @Composable (T) -> String, picture: @Composable (T) -> androidx.compose.ui.graphics.ImageBitmap?, sel: T, onPick: (T, String) -> Unit) {
     Column(modifier.quizPaper(title.length + 3, 22.dp, color = Color(0xFFF6EEDC)).padding(horizontal = 8.dp, vertical = 6.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(4.dp)) {
         val large = androidx.compose.ui.platform.LocalConfiguration.current.smallestScreenWidthDp >= 600
-        QuizText(title, maxSp = if (large) 27f else 19f, modifier = Modifier.height(if (large) 36.dp else 24.dp))
+        // téléphone couché : peu de hauteur, elle va d'abord aux images
+        val conf = androidx.compose.ui.platform.LocalConfiguration.current; val low = !large && (conf.screenWidthDp > conf.screenHeightDp || conf.screenHeightDp < 700)
+        QuizText(title, maxSp = if (large) 27f else if (low) 15f else 19f, modifier = Modifier.height(if (large) 36.dp else if (low) 19.dp else 24.dp))
         val per = (all.size + rows - 1) / rows
         for (r in 0 until rows) Row(Modifier.weight(1f).fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(5.dp, Alignment.CenterHorizontally)) {
             for (v in all.drop(r * per).take(per)) { val on = v == sel; val label = name(v); val s by animateFloatAsState(if (on) 1.05f else 0.95f, spring(0.45f, 420f), label = "tile")
                 Column(Modifier.weight(1f, fill = true).widthIn(max = 190.dp).graphicsLayer { scaleX = s; scaleY = s }.drawBehind { val c = CornerRadius(16.dp.toPx()); if (on) { drawRoundRect(Color(0xFFFFC145), cornerRadius = c); val b = 3.dp.toPx(); drawRoundRect(Color(0xFFFFFBEF), Offset(b, b), Size(size.width - 2 * b, size.height - 2 * b), CornerRadius(13.dp.toPx())) } else drawRoundRect(Color(0x14402A60), cornerRadius = c) }
                     .clickable(remember { MutableInteractionSource() }, null, role = Role.Button) { onPick(v, label) }.semantics { contentDescription = label; selected = on }.padding(horizontal = 4.dp, vertical = 4.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                     Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) { picture(v)?.let { Image(it, null, Modifier.fillMaxSize(), contentScale = ContentScale.Fit) } }
-                    QuizText(label, maxSp = if (large) 22f else 15f, maxLines = 2, modifier = Modifier.fillMaxWidth().height((if (label.length > 12) 32.dp else 22.dp) * (if (large) 1.5f else 1f))) } }
+                    QuizText(label, maxSp = if (large) 22f else if (low) (if (label.length > 11) 10.5f else 12f) else 15f, maxLines = if (' ' !in label) 1 else 2, minSp = 7f, modifier = Modifier.fillMaxWidth().height(if (low) (if (label.length > 11) 25.dp else 16.dp) else (if (label.length > 12) 32.dp else 22.dp) * (if (large) 1.5f else 1f))) } }
         }
     }
 }
@@ -145,9 +149,9 @@ private fun thingName(t: TaleThing) = when (t) { TaleThing.LANTERN -> R.string.t
 
 private const val PAGES = 7
 
-@Composable private fun TellScreen(h: TaleHero, p: TalePlace, t: TaleThing, onBack: () -> Unit) {
+@Composable private fun TellScreen(h: TaleHero, p: TalePlace, t: TaleThing, words: StoryWords, onBack: () -> Unit) {
     val ctx = LocalContext.current; val title = stringResource(R.string.bedtime_title); val me = remember { StoryBooks.hero() }
-    val tale = remember { val last = ChildData.map("tale_last").toMutableMap(); EveningTale.compose(StoryWords.get(ctx), h, p, t, EveningTale.chooser(last)).also { ChildData.put("tale_last" to last) } }
+    val tale = remember { val last = ChildData.map("tale_last").toMutableMap(); EveningTale.compose(words, h, p, t, EveningTale.chooser(last)).also { ChildData.put("tale_last" to last) } }
     val count = remember { tale.sumOf { it.size } }; val first = remember { IntArray(PAGES + 1).also { a -> for (i in 0 until PAGES) a[i + 1] = a[i] + tale[i].size } }
     fun part(page: Int, line: Int) = (first[page] + line).toFloat() / (count - 1)
     val cover by produceState<Bitmap?>(null) { value = StoryBooks.cover(ctx, NIGHT_COVER, title) }

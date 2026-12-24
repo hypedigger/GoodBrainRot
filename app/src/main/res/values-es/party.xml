@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The birthday party. Every mascot_say_* line is spoken aloud (soft voice): see scripts/make_voice_list.py -->
+<resources>
+    <string name="party_open">Mi tarta</string>
+    <string name="party_title">¡Feliz cumpleaños!</string>
+    <string name="party_relight">Encender otra vez</string>
+    <string name="party_hint_blow">¡Sopla!</string>
+    <string name="party_hint_finger">Pasa el dedo por las llamas</string>
+    <string name="party_mic_text">El micrófono solo sirve para notar el soplo sobre las velas: nada se graba ni se envía.</string>
+    <string name="party_mic_yes">Usar el micrófono</string>
+    <string name="party_mic_no">Con el dedo</string>
+    <string name="party_mic_on">Micrófono encendido</string>
+    <string name="party_mic_off">Micrófono apagado</string>
+    <string name="birthday_title">Cumpleaños</string>
+    <string name="birthday_text">Ese día la aplicación se decora y BrainRot trae una tarta con velas para soplar. Opcional: la fecha nunca sale de este teléfono.</string>
+    <string name="birthday_set">Elegir la fecha</string>
+    <string name="birthday_change">Cambiar la fecha</string>
+    <string name="birthday_remove">Quitar la fecha</string>
+    <string name="birthday_rehearse">Ensayar la fiesta</string>
+    <string name="birthday_day">Día</string>
+    <string name="birthday_month">Mes</string>
+    <string name="birthday_year">Año de nacimiento</string>
+    <string name="mascot_say_party_day">¡Feliz cumpleaños! ¡Tengo una tarta para ti!</string>
+    <string name="mascot_say_party_try">¡Vamos a ensayar tu cumpleaños!</string>
+    <string name="mascot_say_party_blow">¡Sopla fuerte las velas!</string>
+    <string name="mascot_say_party_finger">¡Pasa el dedo por las llamas!</string>
+    <string name="mascot_say_party_out">¡Hurra! ¡Todas las velas están apagadas!</string>
+</resources>

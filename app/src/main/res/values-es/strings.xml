@@ -66,7 +66,7 @@
     <string name="gz_target_hint">Corta las ramas secas (naranjas). ¡Deja las verdes y las flores!</string>
     <string name="gz_t_m0">Cortaúñas</string>
     <string name="gz_t_m1">Tijeras de cocina</string>
-    <string name="gz_t_m2">Podadora</string>
+    <string name="gz_t_m2">Tijeras de podar</string>
     <string name="gz_t_m3">Tijeras de setos</string>
     <string name="gz_t_m4">Tiburón-tijera</string>
     <string name="gz_t_e0">Recortadora de bigote</string>
@@ -97,6 +97,7 @@
     <string name="vroum_v_dragon">Dragón</string>
     <string name="vroum_v_lion">León</string>
     <string name="vroum_next">Siguiente</string>
+    <string name="vroum_prev">Anterior</string>
     <string name="vroum_pick_level">Elige tu camino</string>
     <string name="vroum_trick">¡TRUCO!</string>
     <string name="vroum_cannons">¡CAÑONES!</string>
@@ -127,7 +128,7 @@
     <string name="hub_devine">Adivina</string>
     <string name="hub_listen">Escucha</string>
     <string name="hub_games">Juegos</string>
-    <string name="hub_create">Crear</string>
+    <string name="hub_create">Crea</string>
 
     <string name="options">Opciones</string>
     <string name="options_version">versión %1$s\ncompilada el %2$s</string>
@@ -284,7 +285,7 @@
     <string name="vroum_diff_hard">Difícil</string>
     <string name="vroum_diff_hard_desc">Rápido · sin errores</string>
     <string name="vroum_time_left">Tiempo</string>
-    <string name="vroum_lanes">CARRILES!</string>
+    <string name="vroum_lanes">¡CARRILES!</string>
     <string name="vroum_theme_night">Bosque de noche</string>
     <string name="vroum_theme_volcano">Volcán</string>
     <string name="vroum_theme_tokyo">Tokio neón</string>
@@ -337,7 +338,7 @@
     <string name="vroum_tip_tokyo">¡Los gatos cruzan!</string>
     <string name="vroum_tip_snow">Nieve y ventisqueros</string>
     <string name="vroum_tip_beach">Cangrejos y dunas-rampa</string>
-    <string name="vroum_tip_desert">Tormenta de arena: no se ve</string>
+    <string name="vroum_tip_desert">Tormenta de arena: no se ve nada</string>
     <string name="vroum_tip_city">Atasco: paraíso del takedown</string>
     <string name="vroum_tip_space">Poca gravedad: saltos gigantes</string>
     <string name="vroum_tip_ocean">Burbujas-trampolín, nadie de frente</string>
@@ -385,6 +386,7 @@
     <string name="vroum_w_flame">¡LLAMAS!</string>
     <string name="vroum_w_magnet">¡IMÁN!</string>
     <string name="vroum_w_shield">¡ESCUDO!</string>
+    <string name="vroum_w_jelly">Gelatina</string>
     <string name="vroum_boost">BOOST</string>
     <string name="vroum_res_takedowns">Takedowns: %1$d</string>
     <string name="vroum_tuto_boost">Toca BOOST para quemar una barra. Choca a los coches por detrás, ¡esquiva los de faros!</string>
@@ -394,7 +396,7 @@
     <string name="vroum_res_time">Tiempo restante: +%1$d</string>
     <string name="vroum_res_combo">Mejor racha: %1$d</string>
     <string name="vroum_res_near">Roces: %1$d</string>
-    <string name="gz_rotate_hint">↔️ Desliza abajo para girar la planta</string>
+    <string name="gz_rotate_hint">Desliza abajo para girar la planta</string>
     <string name="crash_title">Informe de fallo</string>
     <string name="crash_share">Compartir</string>
     <string name="crash_clear">Borrar</string>
@@ -402,7 +404,7 @@
     <string name="gz_good">¡Bien!</string>
     <string name="gz_triple">¡TRIPLE!</string>
     <string name="gz_quadruple">¡CUÁDRUPLE!</string>
-    <string name="gz_mega">MEGA COMBO</string>
+    <string name="gz_mega">MEGACOMBO</string>
     <string name="gz_water_hint">¡Mantén el dedo para regar!</string>
     <string name="gz_bloom">¡En flor!</string>
     <string name="gz_nuke">¡NUCLEAR!</string>
@@ -671,7 +673,7 @@
     <string name="arena_kind">Amigo</string>
     <string name="arena_colour">Color</string>
     <string name="arena_hat">Gorro</string>
-    <string name="arena_foam">Goma</string>
+    <string name="arena_foam">Gomaespuma</string>
     <string name="arena_gift">Un regalo tras unos combates</string>
     <string name="arena_new_gift">¡Un regalo para ti!</string>
     <string name="arena_p_spin">Peonza loca</string>
@@ -682,7 +684,7 @@
     <string name="arena_p_twins">Uno, dos, tres yo</string>
     <string name="arena_p_shout">Megarrugido</string>
     <string name="arena_p_giant">Barriga gigante</string>
-    <string name="arena_p_bumper">Auto de choque</string>
+    <string name="arena_p_bumper">Coche de choque</string>
     <string name="arena_p_dino">Lametón de dino</string>
     <string name="arena_p_flower">Flor achís</string>
     <string name="arena_p_dance">Fiebre disco</string>
@@ -745,7 +747,7 @@
     <string name="bubbles_duo_together">¡Juntos!</string>
     <!-- Fruit slingshot -->
     <string name="activity_sling">Catapún Sandía</string>
-    <string name="sling_world_0">El prado</string>
+    <string name="sling_world_0">La pradera</string>
     <string name="sling_world_1">La playa</string>
     <string name="sling_world_2">La nieve</string>
     <string name="sling_world_3">Las nubes</string>

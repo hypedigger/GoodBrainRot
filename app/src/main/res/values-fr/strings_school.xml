@@ -2,13 +2,13 @@
 <resources>
     <!-- « Les lettres » : tracer, premier son, premiers mots (ui/school). Affichés, jamais dits. -->
     <string name="hub_letters">Lire et écrire</string>
-    <string name="activity_trace">Trace !</string>
+    <string name="activity_trace">Trace !</string>
     <string name="activity_first_sound">Premier son</string>
     <string name="activity_words">Premiers mots</string>
     <string name="trace_again">Encore</string>
     <string name="trace_next">Suivant</string>
     <string name="trace_case">Grande ou petite lettre</string>
-    <string name="sound_question">Par quelle lettre ça commence ?</string>
+    <string name="sound_question">Par quelle lettre ça commence ?</string>
     <string name="words_question">Écris le mot</string>
     <string name="album_traced">Lettres tracées</string>
     <string name="album_traced_numbers">Chiffres tracés</string>

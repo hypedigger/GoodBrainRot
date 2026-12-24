@@ -16,9 +16,9 @@
     <string name="age_hold_short">Удерживайте 3 секунды</string>
     <string name="age_hold_hint">Для родителей: удерживайте кнопку 3 секунды</string>
     <string name="age_effect_unset">Показаны все занятия, сложность обычная.</string>
-    <string name="age_effect_3_4">Квизы начинаются с 2 ответов и знакомых слов, счёт до 5, гонки лёгкие.</string>
-    <string name="age_effect_5_6">Квизы начинаются с 4 ответов, счёт до 10, гонки лёгкие.</string>
-    <string name="age_effect_7_plus">Квизы начинаются с 6 ответов, редкие слова появляются раньше. Показаны все занятия.</string>
+    <string name="age_effect_3_4">Викторины начинаются с 2 ответов и знакомых слов, счёт до 5, гонки лёгкие.</string>
+    <string name="age_effect_5_6">Викторины начинаются с 4 ответов, счёт до 10, гонки лёгкие.</string>
+    <string name="age_effect_7_plus">Викторины начинаются с 6 ответов, редкие слова появляются раньше. Показаны все занятия.</string>
     <string name="age_hidden_title">Скрыто в этом возрасте</string>
     <string name="age_hidden_hint">Включите то, что всё же хотите показать.</string>
     <string name="age_hidden_list">Скрыто: %1$s</string>

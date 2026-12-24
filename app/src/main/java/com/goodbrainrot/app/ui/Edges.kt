@@ -2,6 +2,8 @@ package com.goodbrainrot.app.ui
 
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.calculateEndPadding
+import androidx.compose.foundation.layout.calculateStartPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.runtime.Composable
@@ -9,7 +11,9 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.unit.dp
 import androidx.core.view.WindowInsetsControllerCompat
 import com.goodbrainrot.app.findActivity
 
@@ -31,7 +35,10 @@ internal fun Modifier.bleed(bottomOnly: Boolean = false): Modifier {
 
 /** Dans un parent étendu par [bleed] : ramène le contenu à l'écart des barres. */
 @Composable
-internal fun Modifier.unbleed(): Modifier = this.padding(WindowInsets.safeDrawing.asPaddingValues())
+internal fun Modifier.unbleed(top: Boolean = true): Modifier {
+    val p = WindowInsets.safeDrawing.asPaddingValues(); val d = LocalLayoutDirection.current
+    return this.padding(p.calculateStartPadding(d), if (top) p.calculateTopPadding() else 0.dp, p.calculateEndPadding(d), p.calculateBottomPadding())
+}
 
 private var darkEdges = 0
 

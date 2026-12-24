@@ -1426,6 +1426,16 @@
   "lang": "en",
   "voice": "soft",
   "kind": "name",
+  "text": "Aquarium",
+  "say": "Aquarium.",
+  "sources": [
+   "house_w_tank"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
   "text": "Argentina",
   "say": "Argentina.",
   "sources": [
@@ -1557,11 +1567,41 @@
   "lang": "en",
   "voice": "soft",
   "kind": "name",
+  "text": "Bath mat",
+  "say": "Bath mat.",
+  "sources": [
+   "house_w_mat"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Bathtub",
+  "say": "Bathtub.",
+  "sources": [
+   "house_w_tub"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
   "text": "Bear",
   "say": "Bear.",
   "sources": [
    "animal_bear",
    "animals:bear"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Bed",
+  "say": "Bed.",
+  "sources": [
+   "house_w_bed"
   ]
  },
  {
@@ -1681,16 +1721,6 @@
   "lang": "en",
   "voice": "soft",
   "kind": "name",
-  "text": "Big wheel",
-  "say": "Big wheel.",
-  "sources": [
-   "ball_w_bigwheel"
-  ]
- },
- {
-  "lang": "en",
-  "voice": "soft",
-  "kind": "name",
   "text": "Bird",
   "say": "Bird.",
   "sources": [
@@ -1784,6 +1814,16 @@
   "lang": "en",
   "voice": "soft",
   "kind": "name",
+  "text": "Brick",
+  "say": "Brick.",
+  "sources": [
+   "cube_m_brick"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
   "text": "Brontosaurus",
   "say": "Brontosaurus.",
   "sources": [
@@ -1808,6 +1848,16 @@
   "say": "Brunei.",
   "sources": [
    "flag:bn"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Bubble bath",
+  "say": "Bubble bath.",
+  "sources": [
+   "house_w_bubbles"
   ]
  },
  {
@@ -1987,6 +2037,16 @@
   "lang": "en",
   "voice": "soft",
   "kind": "name",
+  "text": "Ceiling lamp",
+  "say": "Ceiling lamp.",
+  "sources": [
+   "house_w_pendant"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
   "text": "Central African Rep.",
   "say": "Central African Republic.",
   "sources": [
@@ -2062,6 +2122,16 @@
   "say": "Circus tent.",
   "sources": [
    "ball_w_circus"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Clock",
+  "say": "Clock.",
+  "sources": [
+   "house_w_clock"
   ]
  },
  {
@@ -2404,6 +2474,26 @@
   "lang": "en",
   "voice": "soft",
   "kind": "name",
+  "text": "Door",
+  "say": "Door.",
+  "sources": [
+   "cube_m_door"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Drum",
+  "say": "Drum.",
+  "sources": [
+   "house_w_drum"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
   "text": "Drums",
   "say": "Drums.",
   "sources": [
@@ -2556,6 +2646,26 @@
   "lang": "en",
   "voice": "soft",
   "kind": "name",
+  "text": "Fence",
+  "say": "Fence.",
+  "sources": [
+   "cube_m_fence"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Ferris wheel",
+  "say": "Ferris wheel.",
+  "sources": [
+   "ball_w_bigwheel"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
   "text": "Fiji",
   "say": "Fiji.",
   "sources": [
@@ -2648,20 +2758,20 @@
   "lang": "en",
   "voice": "soft",
   "kind": "name",
-  "text": "Flowerpot",
-  "say": "Flowerpot.",
+  "text": "Flower",
+  "say": "Flower.",
   "sources": [
-   "ball_w_flowerpot"
+   "cube_m_flower"
   ]
  },
  {
   "lang": "en",
   "voice": "soft",
   "kind": "name",
-  "text": "Footballer",
-  "say": "Footballer.",
+  "text": "Flowerpot",
+  "say": "Flowerpot.",
   "sources": [
-   "job_footballer"
+   "ball_w_flowerpot"
   ]
  },
  {
@@ -2683,6 +2793,16 @@
   "sources": [
    "flag_fr",
    "flag:fr"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Fridge",
+  "say": "Fridge.",
+  "sources": [
+   "house_w_fridge"
   ]
  },
  {
@@ -2771,6 +2891,26 @@
   "lang": "en",
   "voice": "soft",
   "kind": "name",
+  "text": "Glass",
+  "say": "Glass.",
+  "sources": [
+   "cube_m_glass"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Globe",
+  "say": "Globe.",
+  "sources": [
+   "house_w_globe"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
   "text": "Goat",
   "say": "Goat.",
   "sources": [
@@ -2787,6 +2927,16 @@
   "sources": [
    "animal_goose",
    "animals:goose"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Grass",
+  "say": "Grass.",
+  "sources": [
+   "cube_m_grass"
   ]
  },
  {
@@ -2936,6 +3086,16 @@
   "lang": "en",
   "voice": "soft",
   "kind": "name",
+  "text": "Hidden cubes",
+  "say": "Hidden cubes.",
+  "sources": [
+   "cube_plan_hidden"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
   "text": "Honduras",
   "say": "Honduras.",
   "sources": [
@@ -2961,6 +3121,16 @@
   "say": "House.",
   "sources": [
    "ball_w_house"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
+  "text": "How many cubes?",
+  "say": "How many cubes?",
+  "sources": [
+   "cube_plan_count"
   ]
  },
  {
@@ -3141,6 +3311,16 @@
   "lang": "en",
   "voice": "soft",
   "kind": "name",
+  "text": "Jupiter",
+  "say": "Jupiter.",
+  "sources": [
+   "space_jupiter"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
   "text": "Kazakhstan",
   "say": "Kazakhstan.",
   "sources": [
@@ -3205,6 +3385,16 @@
   "say": "Kyrgyzstan.",
   "sources": [
    "flag:kg"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Lamp",
+  "say": "Lamp.",
+  "sources": [
+   "house_w_lamp"
   ]
  },
  {
@@ -3482,6 +3672,16 @@
   "lang": "en",
   "voice": "soft",
   "kind": "name",
+  "text": "Mars",
+  "say": "Mars.",
+  "sources": [
+   "space_mars"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
   "text": "Marshall Islands",
   "say": "Marshall Islands.",
   "sources": [
@@ -3526,6 +3726,16 @@
   "say": "Medium.",
   "sources": [
    "little_size_medium"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Mercury",
+  "say": "Mercury.",
+  "sources": [
+   "space_mercury"
   ]
  },
  {
@@ -3724,6 +3934,16 @@
   "lang": "en",
   "voice": "soft",
   "kind": "name",
+  "text": "Neptune",
+  "say": "Neptune.",
+  "sources": [
+   "space_neptune"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
   "text": "Netherlands",
   "say": "Netherlands.",
   "sources": [
@@ -3820,6 +4040,16 @@
   "say": "Oman.",
   "sources": [
    "flag:om"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
+  "text": "One yellow, one blue",
+  "say": "One yellow, one blue.",
+  "sources": [
+   "cube_plan_row"
   ]
  },
  {
@@ -4031,7 +4261,8 @@
   "text": "Piano",
   "say": "Piano.",
   "sources": [
-   "activity_piano"
+   "activity_piano",
+   "house_w_piano"
   ]
  },
  {
@@ -4085,6 +4316,16 @@
   "sources": [
    "vehicle_plane",
    "vehicles:plane"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Plant",
+  "say": "Plant.",
+  "sources": [
+   "house_w_plant"
   ]
  },
  {
@@ -4238,7 +4479,8 @@
   "say": "Rocket.",
   "sources": [
    "vehicle_rocket",
-   "vehicles:rocket"
+   "vehicles:rocket",
+   "house_w_rocket"
   ]
  },
  {
@@ -4255,11 +4497,31 @@
   "lang": "en",
   "voice": "soft",
   "kind": "name",
+  "text": "Roof",
+  "say": "Roof.",
+  "sources": [
+   "cube_m_roof"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
   "text": "Rooster",
   "say": "Rooster.",
   "sources": [
    "animal_rooster",
    "animals:rooster"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Rug",
+  "say": "Rug.",
+  "sources": [
+   "house_w_rug"
   ]
  },
  {
@@ -4350,7 +4612,18 @@
   "text": "Sand",
   "say": "Sand.",
   "sources": [
-   "matter_sand"
+   "matter_sand",
+   "cube_m_sand"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Saturn",
+  "say": "Saturn.",
+  "sources": [
+   "space_saturn"
   ]
  },
  {
@@ -4499,6 +4772,16 @@
   "lang": "en",
   "voice": "soft",
   "kind": "name",
+  "text": "Sink",
+  "say": "Sink.",
+  "sources": [
+   "house_w_sink"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
   "text": "Sled",
   "say": "Sled.",
   "sources": [
@@ -4574,6 +4857,26 @@
   "say": "Snowman.",
   "sources": [
    "ball_w_snowman"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Soccer player",
+  "say": "Soccer player.",
+  "sources": [
+   "job_footballer"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Sofa",
+  "say": "Sofa.",
+  "sources": [
+   "house_w_sofa"
   ]
  },
  {
@@ -4691,10 +4994,40 @@
   "lang": "en",
   "voice": "soft",
   "kind": "name",
+  "text": "Star lamp",
+  "say": "Star lamp.",
+  "sources": [
+   "house_w_star"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
   "text": "Stegosaurus",
   "say": "Stegosaurus.",
   "sources": [
    "dinos:stegosaurus"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Stone",
+  "say": "Stone.",
+  "sources": [
+   "cube_m_stone"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Stove",
+  "say": "Stove.",
+  "sources": [
+   "house_w_stove"
   ]
  },
  {
@@ -4783,6 +5116,16 @@
   "lang": "en",
   "voice": "soft",
   "kind": "name",
+  "text": "Table",
+  "say": "Table.",
+  "sources": [
+   "house_w_table"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
   "text": "Taiwan",
   "say": "Taiwan.",
   "sources": [
@@ -4863,10 +5206,210 @@
   "lang": "en",
   "voice": "soft",
   "kind": "name",
+  "text": "The Earth",
+  "say": "The Earth.",
+  "sources": [
+   "space_earth"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
   "text": "The Gambia",
   "say": "The Gambia.",
   "sources": [
    "flag:gm"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
+  "text": "The Moon",
+  "say": "The Moon.",
+  "sources": [
+   "space_moon"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
+  "text": "The Sun",
+  "say": "The Sun.",
+  "sources": [
+   "space_sun"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
+  "text": "The arch",
+  "say": "The arch.",
+  "sources": [
+   "cube_plan_arch"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
+  "text": "The big stairs",
+  "say": "The big stairs.",
+  "sources": [
+   "cube_plan_steps"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
+  "text": "The blood",
+  "say": "The blood.",
+  "sources": [
+   "body_blood"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
+  "text": "The brain",
+  "say": "The brain.",
+  "sources": [
+   "body_brain"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
+  "text": "The castle",
+  "say": "The castle.",
+  "sources": [
+   "cube_plan_castle"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
+  "text": "The food pipe",
+  "say": "The food pipe.",
+  "sources": [
+   "body_throat"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
+  "text": "The heart",
+  "say": "The heart.",
+  "sources": [
+   "body_heart"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
+  "text": "The intestine",
+  "say": "The intestine.",
+  "sources": [
+   "body_intestine"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
+  "text": "The little house",
+  "say": "The little house.",
+  "sources": [
+   "cube_plan_house"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
+  "text": "The lungs",
+  "say": "The lungs.",
+  "sources": [
+   "body_lungs"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
+  "text": "The mirror",
+  "say": "The mirror.",
+  "sources": [
+   "cube_plan_mirror"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
+  "text": "The mouth",
+  "say": "The mouth.",
+  "sources": [
+   "body_mouth"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
+  "text": "The pyramid",
+  "say": "The pyramid.",
+  "sources": [
+   "cube_plan_pyramid"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
+  "text": "The stairs",
+  "say": "The stairs.",
+  "sources": [
+   "cube_plan_stairs"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
+  "text": "The stomach",
+  "say": "The stomach.",
+  "sources": [
+   "body_stomach"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
+  "text": "The tower",
+  "say": "The tower.",
+  "sources": [
+   "cube_plan_tower"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
+  "text": "The wall",
+  "say": "The wall.",
+  "sources": [
+   "cube_plan_wall"
   ]
  },
  {
@@ -4894,10 +5437,30 @@
   "lang": "en",
   "voice": "soft",
   "kind": "name",
+  "text": "Toaster",
+  "say": "Toaster.",
+  "sources": [
+   "house_w_toaster"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
   "text": "Togo",
   "say": "Togo.",
   "sources": [
    "flag:tg"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Toilet",
+  "say": "Toilet.",
+  "sources": [
+   "house_w_toilet"
   ]
  },
  {
@@ -4928,6 +5491,16 @@
   "say": "Toy block.",
   "sources": [
    "ball_w_block"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Toy chest",
+  "say": "Toy chest.",
+  "sources": [
+   "house_w_chest"
   ]
  },
  {
@@ -5122,6 +5695,16 @@
   "lang": "en",
   "voice": "soft",
   "kind": "name",
+  "text": "Uranus",
+  "say": "Uranus.",
+  "sources": [
+   "space_uranus"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
   "text": "Uruguay",
   "say": "Uruguay.",
   "sources": [
@@ -5182,6 +5765,16 @@
   "lang": "en",
   "voice": "soft",
   "kind": "name",
+  "text": "Venus",
+  "say": "Venus.",
+  "sources": [
+   "space_venus"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
   "text": "Vet",
   "say": "Vet.",
   "sources": [
@@ -5212,10 +5805,21 @@
   "lang": "en",
   "voice": "soft",
   "kind": "name",
+  "text": "Washing machine",
+  "say": "Washing machine.",
+  "sources": [
+   "house_w_washer"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
   "text": "Water",
   "say": "Water.",
   "sources": [
-   "matter_water"
+   "matter_water",
+   "cube_m_water"
   ]
  },
  {
@@ -5243,6 +5847,16 @@
   "lang": "en",
   "voice": "soft",
   "kind": "name",
+  "text": "White",
+  "say": "White.",
+  "sources": [
+   "cube_m_white"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
   "text": "Windmill",
   "say": "Windmill.",
   "sources": [
@@ -5258,6 +5872,16 @@
   "sources": [
    "animal_wolf",
    "animals:wolf"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Wood",
+  "say": "Wood.",
+  "sources": [
+   "cube_m_wood"
   ]
  },
  {
@@ -7845,6 +8469,16 @@
   "lang": "en",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Blow on the candles, nice and hard!",
+  "say": "Blow on the candles, nice and hard!",
+  "sources": [
+   "mascot_say_party_blow"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Blue and yellow make green!",
   "say": "Blue and yellow make green!",
   "sources": [
@@ -8085,6 +8719,16 @@
   "lang": "en",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Happy birthday! I have a cake for you!",
+  "say": "Happy birthday! I have a cake for you!",
+  "sources": [
+   "mascot_say_party_day"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Hee hee, that tickles!",
   "say": "Hee hee, that tickles!",
   "sources": [
@@ -8105,10 +8749,30 @@
   "lang": "en",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Here is the Sun’s family: eight planets!",
+  "say": "Here is the Sun’s family: eight planets!",
+  "sources": [
+   "space_say_family"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Hi! What shall we do today?",
   "say": "Hi! What shall we do today?",
   "sources": [
    "mascot_say_hello3"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Hooray! All the candles are out!",
+  "say": "Hooray! All the candles are out!",
+  "sources": [
+   "mascot_say_party_out"
   ]
  },
  {
@@ -8295,6 +8959,16 @@
   "lang": "en",
   "voice": "soft",
   "kind": "prompt",
+  "text": "In the lungs, the air you breathe passes into the blood.",
+  "say": "In the lungs, the air you breathe passes into the blood.",
+  "sources": [
+   "body_say_lungs"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Jump!",
   "say": "Jump!",
   "sources": [
@@ -8305,10 +8979,40 @@
   "lang": "en",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Jupiter is the biggest planet. Eleven Earths fit side by side in front of it!",
+  "say": "Jupiter is the biggest planet. Eleven Earths fit side by side in front of it!",
+  "sources": [
+   "space_say_jupiter"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Keep pressing to empty the box",
   "say": "Keep pressing to empty the box.",
   "sources": [
    "matter_empty_how"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Let's play and win some coins, then we'll come back!",
+  "say": "Let's play and win some coins, then we'll come back!",
+  "sources": [
+   "mascot_say_house_more"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Let's practice for your birthday!",
+  "say": "Let's practice for your birthday!",
+  "sources": [
+   "mascot_say_party_try"
   ]
  },
  {
@@ -8439,6 +9143,36 @@
   "say": "Make the water green!",
   "sources": [
    "wonder_green"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Mars is all red, and it has two tiny moons.",
+  "say": "Mars is all red, and it has two tiny moons.",
+  "sources": [
+   "space_say_mars"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Mercury is the smallest planet, right next to the Sun.",
+  "say": "Mercury is the smallest planet, right next to the Sun.",
+  "sources": [
+   "space_say_mercury"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Neptune is the farthest from the Sun. The strongest winds blow there.",
+  "say": "Neptune is the farthest from the Sun. The strongest winds blow there.",
+  "sources": [
+   "space_say_neptune"
   ]
  },
  {
@@ -8625,8 +9359,8 @@
   "lang": "en",
   "voice": "soft",
   "kind": "prompt",
-  "text": "One star already! Let us win another one!",
-  "say": "One star already! Let us win another one!",
+  "text": "One star already! Let's win another one!",
+  "say": "One star already! Let's win another one!",
   "sources": [
    "mascot_say_one2"
   ]
@@ -8699,6 +9433,26 @@
   "say": "Put the picture back together!",
   "sources": [
    "little_say_puzzle"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Red blood cells carry oxygen from the air all around your body.",
+  "say": "Red blood cells carry oxygen from the air all around your body.",
+  "sources": [
+   "body_say_blood"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Saturn’s rings are made of countless pieces of ice.",
+  "say": "Saturn’s rings are made of countless pieces of ice.",
+  "sources": [
+   "space_say_saturn"
   ]
  },
  {
@@ -8865,10 +9619,30 @@
   "lang": "en",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Swipe your finger over the flames!",
+  "say": "Swipe your finger over the flames!",
+  "sources": [
+   "mascot_say_party_finger"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Tap the shining friend!",
   "say": "Tap the shining friend!",
   "sources": [
    "jelly_tap_power"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Thank you! It is so pretty!",
+  "say": "Thank you! It is so pretty!",
+  "sources": [
+   "mascot_say_house_thanks1"
   ]
  },
  {
@@ -8889,6 +9663,26 @@
   "say": "That is too much.",
   "sources": [
    "maths_too_much"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "The Moon goes around the Earth. The Sun lights it up.",
+  "say": "The Moon goes around the Earth. The Sun lights it up.",
+  "sources": [
+   "space_say_moon"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "The Sun is a star. It gives us light and warmth.",
+  "say": "The Sun is a star. It gives us light and warmth.",
+  "sources": [
+   "space_say_sun"
   ]
  },
  {
@@ -8975,6 +9769,36 @@
   "lang": "en",
   "voice": "soft",
   "kind": "prompt",
+  "text": "The food pipe squeezes and pushes the bite down to the stomach.",
+  "say": "The food pipe squeezes and pushes the bite down to the stomach.",
+  "sources": [
+   "body_say_throat"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "The heart beats day and night to keep the blood moving.",
+  "say": "The heart beats day and night to keep the blood moving.",
+  "sources": [
+   "body_say_heart"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "The intestine keeps the best of the apple and gives it to the blood.",
+  "say": "The intestine keeps the best of the apple and gives it to the blood.",
+  "sources": [
+   "body_say_intestine"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "The kitten's mommy",
   "say": "The kitten's mommy.",
   "sources": [
@@ -9015,6 +9839,16 @@
   "lang": "en",
   "voice": "soft",
   "kind": "prompt",
+  "text": "The stomach kneads the apple like dough.",
+  "say": "The stomach kneads the apple like dough.",
+  "sources": [
+   "body_say_stomach"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "The tadpole's mommy",
   "say": "The tadpole's mommy.",
   "sources": [
@@ -9039,6 +9873,16 @@
   "say": "There you are! What fun!",
   "sources": [
    "mascot_say_hello2"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "This is the Earth, our home. The sea makes it blue.",
+  "say": "This is the Earth, our home. The sea makes it blue.",
+  "sources": [
+   "space_say_earth"
   ]
  },
  {
@@ -9079,6 +9923,26 @@
   "say": "Two stars, that is great!",
   "sources": [
    "mascot_say_two2"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Uranus rolls along on its side, like a ball.",
+  "say": "Uranus rolls along on its side, like a ball.",
+  "sources": [
+   "space_say_uranus"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Venus is the hottest planet.",
+  "say": "Venus is the hottest planet.",
+  "sources": [
+   "space_say_venus"
   ]
  },
  {
@@ -9139,6 +10003,16 @@
   "say": "We are learning together. Shall we try again?",
   "sources": [
    "mascot_say_one1"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Welcome to my house!",
+  "say": "Welcome to my house!",
+  "sources": [
+   "mascot_say_house_hello"
   ]
  },
  {
@@ -9215,6 +10089,16 @@
   "lang": "en",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Wow! I love my house!",
+  "say": "Wow! I love my house!",
+  "sources": [
+   "mascot_say_house_thanks2"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "You play so well! I love it!",
   "say": "You play so well! I love it!",
   "sources": [
@@ -9235,10 +10119,30 @@
   "lang": "en",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Your brain thinks, and it runs your whole body.",
+  "say": "Your brain thinks, and it runs your whole body.",
+  "sources": [
+   "body_say_brain"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Your music makes me dance!",
   "say": "Your music makes me dance!",
   "sources": [
    "mascot_say_dance1"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Your teeth crush the apple into tiny pieces.",
+  "say": "Your teeth crush the apple into tiny pieces.",
+  "sources": [
+   "body_say_mouth"
   ]
  },
  {
@@ -11088,6 +11992,16 @@
   "lang": "es",
   "voice": "soft",
   "kind": "name",
+  "text": "Agua",
+  "say": "Agua.",
+  "sources": [
+   "cube_m_water"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
   "text": "Albania",
   "say": "Albania.",
   "sources": [
@@ -11214,6 +12128,16 @@
   "say": "Arbusto.",
   "sources": [
    "ball_w_bush"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Arena",
+  "say": "Arena.",
+  "sources": [
+   "cube_m_sand"
   ]
  },
  {
@@ -11490,6 +12414,16 @@
   "say": "Birmania.",
   "sources": [
    "flag:mm"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Blanco",
+  "say": "Blanco.",
+  "sources": [
+   "cube_m_white"
   ]
  },
  {
@@ -12179,6 +13113,16 @@
   "lang": "es",
   "voice": "soft",
   "kind": "name",
+  "text": "Cristal",
+  "say": "Cristal.",
+  "sources": [
+   "cube_m_glass"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
   "text": "Croacia",
   "say": "Croacia.",
   "sources": [
@@ -12213,6 +13157,16 @@
   "say": "Cubo.",
   "sources": [
    "ball_w_block"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Cubos escondidos",
+  "say": "Cubos escondidos.",
+  "sources": [
+   "cube_plan_hidden"
   ]
  },
  {
@@ -12351,10 +13305,130 @@
   "lang": "es",
   "voice": "soft",
   "kind": "name",
+  "text": "El Sol",
+  "say": "El Sol.",
+  "sources": [
+   "space_sun"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
+  "text": "El acuario",
+  "say": "El acuario.",
+  "sources": [
+   "house_w_tank"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
   "text": "El agua",
   "say": "El agua.",
   "sources": [
    "matter_water"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
+  "text": "El arco",
+  "say": "El arco.",
+  "sources": [
+   "cube_plan_arch"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
+  "text": "El baño de espuma",
+  "say": "El baño de espuma.",
+  "sources": [
+   "house_w_bubbles"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
+  "text": "El baúl de juguetes",
+  "say": "El baúl de juguetes.",
+  "sources": [
+   "house_w_chest"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
+  "text": "El castillo",
+  "say": "El castillo.",
+  "sources": [
+   "cube_plan_castle"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
+  "text": "El cerebro",
+  "say": "El cerebro.",
+  "sources": [
+   "body_brain"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
+  "text": "El cohete",
+  "say": "El cohete.",
+  "sources": [
+   "house_w_rocket"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
+  "text": "El corazón",
+  "say": "El corazón.",
+  "sources": [
+   "body_heart"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
+  "text": "El espejo",
+  "say": "El espejo.",
+  "sources": [
+   "cube_plan_mirror"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
+  "text": "El estómago",
+  "say": "El estómago.",
+  "sources": [
+   "body_stomach"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
+  "text": "El esófago",
+  "say": "El esófago.",
+  "sources": [
+   "body_throat"
   ]
  },
  {
@@ -12371,10 +13445,100 @@
   "lang": "es",
   "voice": "soft",
   "kind": "name",
+  "text": "El globo terráqueo",
+  "say": "El globo terráqueo.",
+  "sources": [
+   "house_w_globe"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
+  "text": "El intestino",
+  "say": "El intestino.",
+  "sources": [
+   "body_intestine"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
+  "text": "El lavabo",
+  "say": "El lavabo.",
+  "sources": [
+   "house_w_sink"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
+  "text": "El muro",
+  "say": "El muro.",
+  "sources": [
+   "cube_plan_wall"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
+  "text": "El piano",
+  "say": "El piano.",
+  "sources": [
+   "house_w_piano"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
+  "text": "El reloj",
+  "say": "El reloj.",
+  "sources": [
+   "house_w_clock"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
+  "text": "El sofá",
+  "say": "El sofá.",
+  "sources": [
+   "house_w_sofa"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
+  "text": "El tambor",
+  "say": "El tambor.",
+  "sources": [
+   "house_w_drum"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
   "text": "El viento helado",
   "say": "El viento helado.",
   "sources": [
    "matter_frost"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
+  "text": "El váter",
+  "say": "El váter.",
+  "sources": [
+   "house_w_toilet"
   ]
  },
  {
@@ -12514,6 +13678,16 @@
   "lang": "es",
   "voice": "soft",
   "kind": "name",
+  "text": "Esuatini",
+  "say": "Esuatini.",
+  "sources": [
+   "flag:sz"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
   "text": "Etiopía",
   "say": "Etiopía.",
   "sources": [
@@ -12579,6 +13753,16 @@
   "say": "Fiyi.",
   "sources": [
    "flag:fj"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Flor",
+  "say": "Flor.",
+  "sources": [
+   "cube_m_flower"
   ]
  },
  {
@@ -12924,6 +14108,16 @@
   "lang": "es",
   "voice": "soft",
   "kind": "name",
+  "text": "Hierba",
+  "say": "Hierba.",
+  "sources": [
+   "cube_m_grass"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
   "text": "Honduras",
   "say": "Honduras.",
   "sources": [
@@ -13108,6 +14302,16 @@
   "lang": "es",
   "voice": "soft",
   "kind": "name",
+  "text": "Júpiter",
+  "say": "Júpiter.",
+  "sources": [
+   "space_jupiter"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
   "text": "Kazajistán",
   "say": "Kazajistán.",
   "sources": [
@@ -13168,6 +14372,46 @@
   "lang": "es",
   "voice": "soft",
   "kind": "name",
+  "text": "La Luna",
+  "say": "La Luna.",
+  "sources": [
+   "space_moon"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
+  "text": "La Tierra",
+  "say": "La Tierra.",
+  "sources": [
+   "space_earth"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
+  "text": "La alfombra",
+  "say": "La alfombra.",
+  "sources": [
+   "house_w_rug"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
+  "text": "La alfombrilla",
+  "say": "La alfombrilla.",
+  "sources": [
+   "house_w_mat"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
   "text": "La arena",
   "say": "La arena.",
   "sources": [
@@ -13188,10 +14432,80 @@
   "lang": "es",
   "voice": "soft",
   "kind": "name",
+  "text": "La bañera",
+  "say": "La bañera.",
+  "sources": [
+   "house_w_tub"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
+  "text": "La boca",
+  "say": "La boca.",
+  "sources": [
+   "body_mouth"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
+  "text": "La cama",
+  "say": "La cama.",
+  "sources": [
+   "house_w_bed"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
+  "text": "La casita",
+  "say": "La casita.",
+  "sources": [
+   "cube_plan_house"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
+  "text": "La cocina",
+  "say": "La cocina.",
+  "sources": [
+   "house_w_stove"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
   "text": "La cuchara",
   "say": "La cuchara.",
   "sources": [
    "matter_spoon"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
+  "text": "La escalera",
+  "say": "La escalera.",
+  "sources": [
+   "cube_plan_stairs"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
+  "text": "La escalera grande",
+  "say": "La escalera grande.",
+  "sources": [
+   "cube_plan_steps"
   ]
  },
  {
@@ -13208,10 +14522,130 @@
   "lang": "es",
   "voice": "soft",
   "kind": "name",
+  "text": "La lavadora",
+  "say": "La lavadora.",
+  "sources": [
+   "house_w_washer"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
+  "text": "La lámpara",
+  "say": "La lámpara.",
+  "sources": [
+   "house_w_lamp"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
+  "text": "La lámpara de estrella",
+  "say": "La lámpara de estrella.",
+  "sources": [
+   "house_w_star"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
+  "text": "La lámpara de techo",
+  "say": "La lámpara de techo.",
+  "sources": [
+   "house_w_pendant"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
+  "text": "La mesa",
+  "say": "La mesa.",
+  "sources": [
+   "house_w_table"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
+  "text": "La nevera",
+  "say": "La nevera.",
+  "sources": [
+   "house_w_fridge"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
   "text": "La nieve",
   "say": "La nieve.",
   "sources": [
    "matter_snow"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
+  "text": "La pirámide",
+  "say": "La pirámide.",
+  "sources": [
+   "cube_plan_pyramid"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
+  "text": "La planta",
+  "say": "La planta.",
+  "sources": [
+   "house_w_plant"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
+  "text": "La sangre",
+  "say": "La sangre.",
+  "sources": [
+   "body_blood"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
+  "text": "La torre",
+  "say": "La torre.",
+  "sources": [
+   "cube_plan_tower"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
+  "text": "La tostadora",
+  "say": "La tostadora.",
+  "sources": [
+   "house_w_toaster"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Ladrillo",
+  "say": "Ladrillo.",
+  "sources": [
+   "cube_m_brick"
   ]
  },
  {
@@ -13360,6 +14794,16 @@
   "lang": "es",
   "voice": "soft",
   "kind": "name",
+  "text": "Los pulmones",
+  "say": "Los pulmones.",
+  "sources": [
+   "body_lungs"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
   "text": "Luna",
   "say": "Luna.",
   "sources": [
@@ -13424,6 +14868,16 @@
   "say": "Madagascar.",
   "sources": [
    "flag:mg"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Madera",
+  "say": "Madera.",
+  "sources": [
+   "cube_m_wood"
   ]
  },
  {
@@ -13550,6 +15004,16 @@
   "lang": "es",
   "voice": "soft",
   "kind": "name",
+  "text": "Marte",
+  "say": "Marte.",
+  "sources": [
+   "space_mars"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
   "text": "Mauricio",
   "say": "Mauricio.",
   "sources": [
@@ -13584,6 +15048,16 @@
   "say": "Mediano.",
   "sources": [
    "little_size_medium"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Mercurio",
+  "say": "Mercurio.",
+  "sources": [
+   "space_mercury"
   ]
  },
  {
@@ -13765,6 +15239,16 @@
   "say": "Nepal.",
   "sources": [
    "flag:np"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Neptuno",
+  "say": "Neptuno.",
+  "sources": [
+   "space_neptune"
   ]
  },
  {
@@ -14130,6 +15614,16 @@
   "lang": "es",
   "voice": "soft",
   "kind": "name",
+  "text": "Piedra",
+  "say": "Piedra.",
+  "sources": [
+   "cube_m_stone"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
   "text": "Piloto",
   "say": "Piloto.",
   "sources": [
@@ -14185,6 +15679,16 @@
   "say": "Programador.",
   "sources": [
    "job_programmer"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Puerta",
+  "say": "Puerta.",
+  "sources": [
+   "cube_m_door"
   ]
  },
  {
@@ -14407,6 +15911,16 @@
   "lang": "es",
   "voice": "soft",
   "kind": "name",
+  "text": "Saturno",
+  "say": "Saturno.",
+  "sources": [
+   "space_saturn"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
   "text": "Senegal",
   "say": "Senegal.",
   "sources": [
@@ -14512,16 +16026,6 @@
   "say": "Sri Lanka.",
   "sources": [
    "flag:lk"
-  ]
- },
- {
-  "lang": "es",
-  "voice": "soft",
-  "kind": "name",
-  "text": "Suazilandia",
-  "say": "Suazilandia.",
-  "sources": [
-   "flag:sz"
   ]
  },
  {
@@ -14644,6 +16148,16 @@
   "say": "Taza.",
   "sources": [
    "ball_w_cup"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Tejado",
+  "say": "Tejado.",
+  "sources": [
+   "cube_m_roof"
   ]
  },
  {
@@ -14855,6 +16369,26 @@
   "lang": "es",
   "voice": "soft",
   "kind": "name",
+  "text": "Uno amarillo, uno azul",
+  "say": "Uno amarillo, uno azul.",
+  "sources": [
+   "cube_plan_row"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Urano",
+  "say": "Urano.",
+  "sources": [
+   "space_uranus"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
   "text": "Uruguay",
   "say": "Uruguay.",
   "sources": [
@@ -14880,6 +16414,16 @@
   "sources": [
    "animal_cow",
    "animals:cow"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Valla",
+  "say": "Valla.",
+  "sources": [
+   "cube_m_fence"
   ]
  },
  {
@@ -14920,6 +16464,16 @@
   "say": "Venezuela.",
   "sources": [
    "flag:ve"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Venus",
+  "say": "Venus.",
+  "sources": [
+   "space_venus"
   ]
  },
  {
@@ -17487,6 +19041,16 @@
   "lang": "es",
   "voice": "soft",
   "kind": "name",
+  "text": "¿Cuántos cubos?",
+  "say": "¿Cuántos cubos?",
+  "sources": [
+   "cube_plan_count"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
   "text": "Árbol",
   "say": "Árbol.",
   "sources": [
@@ -17647,10 +19211,60 @@
   "lang": "es",
   "voice": "soft",
   "kind": "prompt",
+  "text": "El Sol es una estrella. Nos da su luz y su calor.",
+  "say": "El Sol es una estrella. Nos da su luz y su calor.",
+  "sources": [
+   "space_say_sun"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "El agua enfría la lava y se vuelve piedra.",
   "say": "El agua enfría la lava y se vuelve piedra.",
   "sources": [
    "fact_stone"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "El corazón late día y noche para mover la sangre.",
+  "say": "El corazón late día y noche para mover la sangre.",
+  "sources": [
+   "body_say_heart"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "El estómago amasa la manzana como una masa.",
+  "say": "El estómago amasa la manzana como una masa.",
+  "sources": [
+   "body_say_stomach"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "El esófago aprieta y empuja el bocado hasta el estómago.",
+  "say": "El esófago aprieta y empuja el bocado hasta el estómago.",
+  "sources": [
+   "body_say_throat"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "El intestino guarda lo mejor de la manzana y se lo da a la sangre.",
+  "say": "El intestino guarda lo mejor de la manzana y se lo da a la sangre.",
+  "sources": [
+   "body_say_intestine"
   ]
  },
  {
@@ -17667,10 +19281,60 @@
   "lang": "es",
   "voice": "soft",
   "kind": "prompt",
+  "text": "En los pulmones, el aire que respiras pasa a la sangre.",
+  "say": "En los pulmones, el aire que respiras pasa a la sangre.",
+  "sources": [
+   "body_say_lungs"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Es demasiado",
   "say": "Es demasiado.",
   "sources": [
    "maths_too_much"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Esta es la Tierra, nuestra casa. El mar la vuelve toda azul.",
+  "say": "Esta es la Tierra, nuestra casa. El mar la vuelve toda azul.",
+  "sources": [
+   "space_say_earth"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Esta es la familia del Sol: ¡ocho planetas!",
+  "say": "Esta es la familia del Sol: ¡ocho planetas!",
+  "sources": [
+   "space_say_family"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Júpiter es el planeta más grande. ¡Once Tierras caben una al lado de otra delante de él!",
+  "say": "Júpiter es el planeta más grande. ¡Once Tierras caben una al lado de otra delante de él!",
+  "sources": [
+   "space_say_jupiter"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "La Luna gira alrededor de la Tierra. El Sol la ilumina.",
+  "say": "La Luna gira alrededor de la Tierra. El Sol la ilumina.",
+  "sources": [
+   "space_say_moon"
   ]
  },
  {
@@ -17817,6 +19481,36 @@
   "lang": "es",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Los anillos de Saturno están hechos de incontables trozos de hielo.",
+  "say": "Los anillos de Saturno están hechos de incontables trozos de hielo.",
+  "sources": [
+   "space_say_saturn"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Los dientes trituran la manzana en trocitos muy pequeños.",
+  "say": "Los dientes trituran la manzana en trocitos muy pequeños.",
+  "sources": [
+   "body_say_mouth"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Los glóbulos rojos llevan el oxígeno del aire por todo tu cuerpo.",
+  "say": "Los glóbulos rojos llevan el oxígeno del aire por todo tu cuerpo.",
+  "sources": [
+   "body_say_blood"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Mantén pulsado para vaciar la caja",
   "say": "Mantén pulsado para vaciar la caja.",
   "sources": [
@@ -17827,8 +19521,38 @@
   "lang": "es",
   "voice": "soft",
   "kind": "prompt",
-  "text": "Paga el precio justo",
-  "say": "Paga el precio justo.",
+  "text": "Marte es todo rojo y tiene dos lunas pequeñitas.",
+  "say": "Marte es todo rojo y tiene dos lunas pequeñitas.",
+  "sources": [
+   "space_say_mars"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Mercurio es el planeta más pequeño, muy cerca del Sol.",
+  "say": "Mercurio es el planeta más pequeño, muy cerca del Sol.",
+  "sources": [
+   "space_say_mercury"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Neptuno es el más alejado del Sol. Allí soplan los vientos más fuertes.",
+  "say": "Neptuno es el más alejado del Sol. Allí soplan los vientos más fuertes.",
+  "sources": [
+   "space_say_neptune"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Paga el precio exacto",
+  "say": "Paga el precio exacto.",
   "sources": [
    "maths_pay"
   ]
@@ -17851,6 +19575,36 @@
   "say": "Todavía no es suficiente.",
   "sources": [
    "maths_not_enough"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Tu cerebro piensa y dirige todo tu cuerpo.",
+  "say": "Tu cerebro piensa y dirige todo tu cuerpo.",
+  "sources": [
+   "body_say_brain"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Urano rueda de lado, como una pelota.",
+  "say": "Urano rueda de lado, como una pelota.",
+  "sources": [
+   "space_say_uranus"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Venus es el planeta más caliente.",
+  "say": "Venus es el planeta más caliente.",
+  "sources": [
+   "space_say_venus"
   ]
  },
  {
@@ -18577,6 +20331,16 @@
   "lang": "es",
   "voice": "soft",
   "kind": "prompt",
+  "text": "¡Esta es mi casa!",
+  "say": "¡Esta es mi casa!",
+  "sources": [
+   "mascot_say_house_hello"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "¡Explota los globos!",
   "say": "¡Explota los globos!",
   "sources": [
@@ -18587,10 +20351,30 @@
   "lang": "es",
   "voice": "soft",
   "kind": "prompt",
+  "text": "¡Feliz cumpleaños! ¡Tengo una tarta para ti!",
+  "say": "¡Feliz cumpleaños! ¡Tengo una tarta para ti!",
+  "sources": [
+   "mascot_say_party_day"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "¡Ganaste!",
   "say": "¡Ganaste!",
   "sources": [
    "arena_won"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "¡Gracias! ¡Qué bonito!",
+  "say": "¡Gracias! ¡Qué bonito!",
+  "sources": [
+   "mascot_say_house_thanks1"
   ]
  },
  {
@@ -18687,10 +20471,30 @@
   "lang": "es",
   "voice": "soft",
   "kind": "prompt",
+  "text": "¡Hurra! ¡Todas las velas están apagadas!",
+  "say": "¡Hurra! ¡Todas las velas están apagadas!",
+  "sources": [
+   "mascot_say_party_out"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "¡Ji, ji, me haces cosquillas!",
   "say": "¡Ji, ji, me haces cosquillas!",
   "sources": [
    "mascot_say_touch1"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "¡Jugamos, ganamos monedas y volvemos!",
+  "say": "¡Jugamos, ganamos monedas y volvemos!",
+  "sources": [
+   "mascot_say_house_more"
   ]
  },
  {
@@ -18767,16 +20571,6 @@
   "lang": "es",
   "voice": "soft",
   "kind": "prompt",
-  "text": "¡Más fuerte! Auto de choque",
-  "say": "¡Más fuerte! Auto de choque.",
-  "sources": [
-   "arena_stronger:arena_p_bumper"
-  ]
- },
- {
-  "lang": "es",
-  "voice": "soft",
-  "kind": "prompt",
   "text": "¡Más fuerte! Barriga gigante",
   "say": "¡Más fuerte! Barriga gigante.",
   "sources": [
@@ -18791,6 +20585,16 @@
   "say": "¡Más fuerte! Canción de cuna.",
   "sources": [
    "arena_stronger:arena_p_lullaby"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "¡Más fuerte! Coche de choque",
+  "say": "¡Más fuerte! Coche de choque.",
+  "sources": [
+   "arena_stronger:arena_p_bumper"
   ]
  },
  {
@@ -18927,16 +20731,6 @@
   "lang": "es",
   "voice": "soft",
   "kind": "prompt",
-  "text": "¡Nuevo poder! Auto de choque",
-  "say": "¡Nuevo poder! Auto de choque.",
-  "sources": [
-   "arena_new_power:arena_p_bumper"
-  ]
- },
- {
-  "lang": "es",
-  "voice": "soft",
-  "kind": "prompt",
   "text": "¡Nuevo poder! Barriga gigante",
   "say": "¡Nuevo poder! Barriga gigante.",
   "sources": [
@@ -18951,6 +20745,16 @@
   "say": "¡Nuevo poder! Canción de cuna.",
   "sources": [
    "arena_new_power:arena_p_lullaby"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "¡Nuevo poder! Coche de choque",
+  "say": "¡Nuevo poder! Coche de choque.",
+  "sources": [
+   "arena_new_power:arena_p_bumper"
   ]
  },
  {
@@ -19117,6 +20921,16 @@
   "lang": "es",
   "voice": "soft",
   "kind": "prompt",
+  "text": "¡Pasa el dedo por las llamas!",
+  "say": "¡Pasa el dedo por las llamas!",
+  "sources": [
+   "mascot_say_party_finger"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "¡Pon cada uno en la cesta correcta!",
   "say": "¡Pon cada uno en la cesta correcta!",
   "sources": [
@@ -19141,6 +20955,16 @@
   "say": "¡Psst! ¿Jugamos?",
   "sources": [
    "mascot_say_bored"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "¡Qué maravilla! ¡Me encanta mi casa!",
+  "say": "¡Qué maravilla! ¡Me encanta mi casa!",
+  "sources": [
+   "mascot_say_house_thanks2"
   ]
  },
  {
@@ -19187,6 +21011,16 @@
   "lang": "es",
   "voice": "soft",
   "kind": "prompt",
+  "text": "¡Sopla fuerte las velas!",
+  "say": "¡Sopla fuerte las velas!",
+  "sources": [
+   "mascot_say_party_blow"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "¡Toca al amigo que brilla!",
   "say": "¡Toca al amigo que brilla!",
   "sources": [
@@ -19221,6 +21055,16 @@
   "say": "¡Tu música me hace bailar!",
   "sources": [
    "mascot_say_dance1"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "¡Vamos a ensayar tu cumpleaños!",
+  "say": "¡Vamos a ensayar tu cumpleaños!",
+  "sources": [
+   "mascot_say_party_try"
   ]
  },
  {
@@ -21085,6 +22929,16 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "name",
+  "text": "Barrière",
+  "say": "Barrière.",
+  "sources": [
+   "cube_m_fence"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
   "text": "Bateau",
   "say": "Bateau.",
   "sources": [
@@ -21187,10 +23041,30 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "name",
+  "text": "Blanc",
+  "say": "Blanc.",
+  "sources": [
+   "cube_m_white"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
   "text": "Bleu",
   "say": "Bleu.",
   "sources": [
    "color_blue"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Bois",
+  "say": "Bois.",
+  "sources": [
+   "cube_m_wood"
   ]
  },
  {
@@ -21311,6 +23185,16 @@
   "say": "Brachiosaure.",
   "sources": [
    "dinos:brachiosaurus"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Brique",
+  "say": "Brique.",
+  "sources": [
+   "cube_m_brick"
   ]
  },
  {
@@ -21707,6 +23591,16 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "name",
+  "text": "Combien de cubes ?",
+  "say": "Combien de cubes ?",
+  "sources": [
+   "cube_plan_count"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
   "text": "Comores",
   "say": "Comores.",
   "sources": [
@@ -21853,6 +23747,16 @@
   "say": "Cube.",
   "sources": [
    "ball_w_block"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Cubes cachés",
+  "say": "Cubes cachés.",
+  "sources": [
+   "cube_plan_hidden"
   ]
  },
  {
@@ -22011,6 +23915,16 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "name",
+  "text": "Eau",
+  "say": "Eau.",
+  "sources": [
+   "cube_m_water"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
   "text": "Espagne",
   "say": "Espagne.",
   "sources": [
@@ -22077,6 +23991,16 @@
   "sources": [
    "flag_fi",
    "flag:fi"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Fleur",
+  "say": "Fleur.",
+  "sources": [
+   "cube_m_flower"
   ]
  },
  {
@@ -22358,6 +24282,16 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "name",
+  "text": "Herbe",
+  "say": "Herbe.",
+  "sources": [
+   "cube_m_grass"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
   "text": "Hexagone",
   "say": "Hexagone.",
   "sources": [
@@ -22584,6 +24518,16 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "name",
+  "text": "Jupiter",
+  "say": "Jupiter.",
+  "sources": [
+   "space_jupiter"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
   "text": "Kazakhstan",
   "say": "Kazakhstan.",
   "sources": [
@@ -22644,10 +24588,90 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "name",
+  "text": "L'aquarium",
+  "say": "L'aquarium.",
+  "sources": [
+   "house_w_tank"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "L'arche",
+  "say": "L'arche.",
+  "sources": [
+   "cube_plan_arch"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
   "text": "L'eau",
   "say": "L'eau.",
   "sources": [
    "matter_water"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "L'escalier",
+  "say": "L'escalier.",
+  "sources": [
+   "cube_plan_stairs"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "L'horloge",
+  "say": "L'horloge.",
+  "sources": [
+   "house_w_clock"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "La Lune",
+  "say": "La Lune.",
+  "sources": [
+   "space_moon"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "La Terre",
+  "say": "La Terre.",
+  "sources": [
+   "space_earth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "La baignoire",
+  "say": "La baignoire.",
+  "sources": [
+   "house_w_tub"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "La bouche",
+  "say": "La bouche.",
+  "sources": [
+   "body_mouth"
   ]
  },
  {
@@ -22664,6 +24688,46 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "name",
+  "text": "La cuisinière",
+  "say": "La cuisinière.",
+  "sources": [
+   "house_w_stove"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "La fusée",
+  "say": "La fusée.",
+  "sources": [
+   "house_w_rocket"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "La lampe",
+  "say": "La lampe.",
+  "sources": [
+   "house_w_lamp"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "La lampe étoile",
+  "say": "La lampe étoile.",
+  "sources": [
+   "house_w_star"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
   "text": "La lave",
   "say": "La lave.",
   "sources": [
@@ -22674,10 +24738,70 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "name",
+  "text": "La machine à laver",
+  "say": "La machine à laver.",
+  "sources": [
+   "house_w_washer"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
   "text": "La neige",
   "say": "La neige.",
   "sources": [
    "matter_snow"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "La petite maison",
+  "say": "La petite maison.",
+  "sources": [
+   "cube_plan_house"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "La plante",
+  "say": "La plante.",
+  "sources": [
+   "house_w_plant"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "La pyramide",
+  "say": "La pyramide.",
+  "sources": [
+   "cube_plan_pyramid"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "La table",
+  "say": "La table.",
+  "sources": [
+   "house_w_table"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "La tour",
+  "say": "La tour.",
+  "sources": [
+   "cube_plan_tower"
   ]
  },
  {
@@ -22725,10 +24849,180 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "name",
+  "text": "Le Soleil",
+  "say": "Le Soleil.",
+  "sources": [
+   "space_sun"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Le bain moussant",
+  "say": "Le bain moussant.",
+  "sources": [
+   "house_w_bubbles"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Le canapé",
+  "say": "Le canapé.",
+  "sources": [
+   "house_w_sofa"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Le cerveau",
+  "say": "Le cerveau.",
+  "sources": [
+   "body_brain"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Le château",
+  "say": "Le château.",
+  "sources": [
+   "cube_plan_castle"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Le coffre à jouets",
+  "say": "Le coffre à jouets.",
+  "sources": [
+   "house_w_chest"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Le cœur",
+  "say": "Le cœur.",
+  "sources": [
+   "body_heart"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
   "text": "Le feu",
   "say": "Le feu.",
   "sources": [
    "matter_fire"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Le globe",
+  "say": "Le globe.",
+  "sources": [
+   "house_w_globe"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Le grand escalier",
+  "say": "Le grand escalier.",
+  "sources": [
+   "cube_plan_steps"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Le grille-pain",
+  "say": "Le grille-pain.",
+  "sources": [
+   "house_w_toaster"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Le lavabo",
+  "say": "Le lavabo.",
+  "sources": [
+   "house_w_sink"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Le lit",
+  "say": "Le lit.",
+  "sources": [
+   "house_w_bed"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Le lustre",
+  "say": "Le lustre.",
+  "sources": [
+   "house_w_pendant"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Le miroir",
+  "say": "Le miroir.",
+  "sources": [
+   "cube_plan_mirror"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Le mur",
+  "say": "Le mur.",
+  "sources": [
+   "cube_plan_wall"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Le piano",
+  "say": "Le piano.",
+  "sources": [
+   "house_w_piano"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Le réfrigérateur",
+  "say": "Le réfrigérateur.",
+  "sources": [
+   "house_w_fridge"
   ]
  },
  {
@@ -22749,6 +25043,46 @@
   "say": "Le sable arc-en-ciel.",
   "sources": [
    "matter_rainbow"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Le sang",
+  "say": "Le sang.",
+  "sources": [
+   "body_blood"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Le tambour",
+  "say": "Le tambour.",
+  "sources": [
+   "house_w_drum"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Le tapis",
+  "say": "Le tapis.",
+  "sources": [
+   "house_w_rug"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Le tapis de bain",
+  "say": "Le tapis de bain.",
+  "sources": [
+   "house_w_mat"
   ]
  },
  {
@@ -22789,6 +25123,26 @@
   "say": "Les graines.",
   "sources": [
    "matter_seeds"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Les poumons",
+  "say": "Les poumons.",
+  "sources": [
+   "body_lungs"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Les toilettes",
+  "say": "Les toilettes.",
+  "sources": [
+   "house_w_toilet"
   ]
  },
  {
@@ -22937,6 +25291,36 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "name",
+  "text": "L’estomac",
+  "say": "L’estomac.",
+  "sources": [
+   "body_stomach"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "L’intestin",
+  "say": "L’intestin.",
+  "sources": [
+   "body_intestine"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "L’œsophage",
+  "say": "L’œsophage.",
+  "sources": [
+   "body_throat"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
   "text": "Macédoine du Nord",
   "say": "Macédoine du Nord.",
   "sources": [
@@ -23077,6 +25461,16 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "name",
+  "text": "Mars",
+  "say": "Mars.",
+  "sources": [
+   "space_mars"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
   "text": "Maurice",
   "say": "Maurice.",
   "sources": [
@@ -23131,6 +25525,16 @@
   "say": "Menuisier.",
   "sources": [
    "job_carpenter"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Mercure",
+  "say": "Mercure.",
+  "sources": [
+   "space_mercury"
   ]
  },
  {
@@ -23283,6 +25687,16 @@
   "say": "Nauru.",
   "sources": [
    "flag:nr"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Neptune",
+  "say": "Neptune.",
+  "sources": [
+   "space_neptune"
   ]
  },
  {
@@ -23605,6 +26019,16 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "name",
+  "text": "Pierre",
+  "say": "Pierre.",
+  "sources": [
+   "cube_m_stone"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
   "text": "Pigeon",
   "say": "Pigeon.",
   "sources": [
@@ -23691,6 +26115,16 @@
   "say": "Pop-corn.",
   "sources": [
    "ball_w_popcorn"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Porte",
+  "say": "Porte.",
+  "sources": [
+   "cube_m_door"
   ]
  },
  {
@@ -23871,6 +26305,16 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "name",
+  "text": "Sable",
+  "say": "Sable.",
+  "sources": [
+   "cube_m_sand"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
   "text": "Saint-Christophe-et-Niévès",
   "say": "Saint-Christophe-et-Niévès.",
   "sources": [
@@ -23945,6 +26389,16 @@
   "say": "Sapin.",
   "sources": [
    "ball_w_firtree"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Saturne",
+  "say": "Saturne.",
+  "sources": [
+   "space_saturn"
   ]
  },
  {
@@ -24307,6 +26761,16 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "name",
+  "text": "Toit",
+  "say": "Toit.",
+  "sources": [
+   "cube_m_roof"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
   "text": "Tonga",
   "say": "Tonga.",
   "sources": [
@@ -24441,6 +26905,26 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "name",
+  "text": "Un jaune, un bleu",
+  "say": "Un jaune, un bleu.",
+  "sources": [
+   "cube_plan_row"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Uranus",
+  "say": "Uranus.",
+  "sources": [
+   "space_uranus"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
   "text": "Uruguay",
   "say": "Uruguay.",
   "sources": [
@@ -24486,6 +26970,16 @@
   "say": "Venezuela.",
   "sources": [
    "flag:ve"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Verre",
+  "say": "Verre.",
+  "sources": [
+   "cube_m_glass"
   ]
  },
  {
@@ -24559,6 +27053,16 @@
   "say": "Vélociraptor.",
   "sources": [
    "dinos:velociraptor"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Vénus",
+  "say": "Vénus.",
+  "sources": [
+   "space_venus"
   ]
  },
  {
@@ -27349,6 +29853,16 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Bienvenue dans ma maison !",
+  "say": "Bienvenue dans ma maison !",
+  "sources": [
+   "mascot_say_house_hello"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Bonsoir ! J'ai un peu sommeil.",
   "say": "Bonsoir ! J'ai un peu sommeil.",
   "sources": [
@@ -27669,10 +30183,30 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "prompt",
+  "text": "C’est la Terre, notre maison. La mer la rend toute bleue.",
+  "say": "C’est la Terre, notre maison. La mer la rend toute bleue.",
+  "sources": [
+   "space_say_earth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "C’est trop",
   "say": "C’est trop.",
   "sources": [
    "maths_too_much"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Dans les poumons, l’air que tu respires passe dans le sang.",
+  "say": "Dans les poumons, l’air que tu respires passe dans le sang.",
+  "sources": [
+   "body_say_lungs"
   ]
  },
  {
@@ -27809,6 +30343,16 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Hourra ! Toutes les bougies sont éteintes !",
+  "say": "Hourra ! Toutes les bougies sont éteintes !",
+  "sources": [
+   "mascot_say_party_out"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Il a grandi !",
   "say": "Il a grandi !",
   "sources": [
@@ -27833,6 +30377,26 @@
   "say": "Je t'aime bien, toi !",
   "sources": [
    "mascot_say_touch3"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Joyeux anniversaire ! J'ai un gâteau pour toi !",
+  "say": "Joyeux anniversaire ! J'ai un gâteau pour toi !",
+  "sources": [
+   "mascot_say_party_day"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Jupiter est la plus grande planète. Onze Terres tiennent côte à côte devant elle !",
+  "say": "Jupiter est la plus grande planète. Onze Terres tiennent côte à côte devant elle !",
+  "sources": [
+   "space_say_jupiter"
   ]
  },
  {
@@ -27879,6 +30443,16 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "prompt",
+  "text": "La Lune tourne autour de la Terre. C’est le Soleil qui l’éclaire.",
+  "say": "La Lune tourne autour de la Terre. C’est le Soleil qui l’éclaire.",
+  "sources": [
+   "space_say_moon"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "La graine boit de l'eau, et la fleur pousse !",
   "say": "La graine boit de l'eau, et la fleur pousse !",
   "sources": [
@@ -27889,10 +30463,30 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Le Soleil est une étoile. Il nous donne sa lumière et sa chaleur.",
+  "say": "Le Soleil est une étoile. Il nous donne sa lumière et sa chaleur.",
+  "sources": [
+   "space_say_sun"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Le bleu et le jaune font du vert !",
   "say": "Le bleu et le jaune font du vert !",
   "sources": [
    "fact_green"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Le cœur bat jour et nuit pour faire avancer le sang.",
+  "say": "Le cœur bat jour et nuit pour faire avancer le sang.",
+  "sources": [
+   "body_say_heart"
   ]
  },
  {
@@ -27943,6 +30537,106 @@
   "say": "Les Copains Boing.",
   "sources": [
    "activity_arena"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Les anneaux de Saturne sont faits d’innombrables morceaux de glace.",
+  "say": "Les anneaux de Saturne sont faits d’innombrables morceaux de glace.",
+  "sources": [
+   "space_say_saturn"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Les dents écrasent la pomme en tout petits morceaux.",
+  "say": "Les dents écrasent la pomme en tout petits morceaux.",
+  "sources": [
+   "body_say_mouth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Les globules rouges portent l’oxygène de l’air dans tout ton corps.",
+  "say": "Les globules rouges portent l’oxygène de l’air dans tout ton corps.",
+  "sources": [
+   "body_say_blood"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "L’estomac malaxe la pomme comme une pâte.",
+  "say": "L’estomac malaxe la pomme comme une pâte.",
+  "sources": [
+   "body_say_stomach"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "L’intestin garde le meilleur de la pomme et le donne au sang.",
+  "say": "L’intestin garde le meilleur de la pomme et le donne au sang.",
+  "sources": [
+   "body_say_intestine"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "L’œsophage serre et pousse la bouchée jusqu’à l’estomac.",
+  "say": "L’œsophage serre et pousse la bouchée jusqu’à l’estomac.",
+  "sources": [
+   "body_say_throat"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Mars est toute rouge, et elle a deux toutes petites lunes.",
+  "say": "Mars est toute rouge, et elle a deux toutes petites lunes.",
+  "sources": [
+   "space_say_mars"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Merci ! C'est tellement joli !",
+  "say": "Merci ! C'est tellement joli !",
+  "sources": [
+   "mascot_say_house_thanks1"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Mercure est la plus petite planète, tout près du Soleil.",
+  "say": "Mercure est la plus petite planète, tout près du Soleil.",
+  "sources": [
+   "space_say_mercury"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Neptune est la plus loin du Soleil. Il y souffle les vents les plus forts.",
+  "say": "Neptune est la plus loin du Soleil. Il y souffle les vents les plus forts.",
+  "sources": [
+   "space_say_neptune"
   ]
  },
  {
@@ -28129,6 +30823,16 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Oh là là ! J'adore ma maison !",
+  "say": "Oh là là ! J'adore ma maison !",
+  "sources": [
+   "mascot_say_house_thanks2"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Oh, j'adore !",
   "say": "Oh, j'adore !",
   "sources": [
@@ -28143,6 +30847,26 @@
   "say": "On apprend ensemble. On recommence ?",
   "sources": [
    "mascot_say_one1"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "On joue, on gagne des pièces, et on revient !",
+  "say": "On joue, on gagne des pièces, et on revient !",
+  "sources": [
+   "mascot_say_house_more"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "On s'entraîne pour ton anniversaire !",
+  "say": "On s'entraîne pour ton anniversaire !",
+  "sources": [
+   "mascot_say_party_try"
   ]
  },
  {
@@ -28183,6 +30907,16 @@
   "say": "Paie les deux ensemble.",
   "sources": [
    "maths_pay_both"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Passe ton doigt sur les flammes !",
+  "say": "Passe ton doigt sur les flammes !",
+  "sources": [
+   "mascot_say_party_finger"
   ]
  },
  {
@@ -28489,6 +31223,16 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Souffle bien fort sur les bougies !",
+  "say": "Souffle bien fort sur les bougies !",
+  "sources": [
+   "mascot_say_party_blow"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Ta musique me fait danser !",
   "say": "Ta musique me fait danser !",
   "sources": [
@@ -28503,6 +31247,16 @@
   "say": "Te voilà ! Quelle joie !",
   "sources": [
    "mascot_say_hello2"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Ton cerveau pense, et il commande tout ton corps.",
+  "say": "Ton cerveau pense, et il commande tout ton corps.",
+  "sources": [
+   "body_say_brain"
   ]
  },
  {
@@ -28679,10 +31433,40 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Uranus roule sur le côté, comme une balle.",
+  "say": "Uranus roule sur le côté, comme une balle.",
+  "sources": [
+   "space_say_uranus"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Vas-y !",
   "say": "Vas-y !",
   "sources": [
    "arena_go"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Voici la famille du Soleil : huit planètes !",
+  "say": "Voici la famille du Soleil : huit planètes !",
+  "sources": [
+   "space_say_family"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Vénus est la planète la plus chaude.",
+  "say": "Vénus est la planète la plus chaude.",
+  "sources": [
+   "space_say_venus"
   ]
  },
  {
@@ -30461,6 +33245,16 @@
   "lang": "it",
   "voice": "soft",
   "kind": "name",
+  "text": "Acqua",
+  "say": "Acqua.",
+  "sources": [
+   "cube_m_water"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
   "text": "Aereo",
   "say": "Aereo.",
   "sources": [
@@ -30897,6 +33691,16 @@
   "say": "Bhutan.",
   "sources": [
    "flag:bt"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Bianco",
+  "say": "Bianco.",
+  "sources": [
+   "cube_m_white"
   ]
  },
  {
@@ -31512,6 +34316,16 @@
   "lang": "it",
   "voice": "soft",
   "kind": "name",
+  "text": "Cubi nascosti",
+  "say": "Cubi nascosti.",
+  "sources": [
+   "cube_plan_hidden"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
   "text": "Cubo",
   "say": "Cubo.",
   "sources": [
@@ -31695,6 +34509,16 @@
   "lang": "it",
   "voice": "soft",
   "kind": "name",
+  "text": "Erba",
+  "say": "Erba.",
+  "sources": [
+   "cube_m_grass"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
   "text": "Eritrea",
   "say": "Eritrea.",
   "sources": [
@@ -31800,6 +34624,16 @@
   "say": "Fiocco di neve.",
   "sources": [
    "ball_w_snowflake"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Fiore",
+  "say": "Fiore.",
+  "sources": [
+   "cube_m_flower"
   ]
  },
  {
@@ -32043,6 +34877,16 @@
   "lang": "it",
   "voice": "soft",
   "kind": "name",
+  "text": "Giove",
+  "say": "Giove.",
+  "sources": [
+   "space_jupiter"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
   "text": "Giudice",
   "say": "Giudice.",
   "sources": [
@@ -32206,6 +35050,16 @@
   "lang": "it",
   "voice": "soft",
   "kind": "name",
+  "text": "I polmoni",
+  "say": "I polmoni.",
+  "sources": [
+   "body_lungs"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
   "text": "I sassolini",
   "say": "I sassolini.",
   "sources": [
@@ -32256,6 +35110,56 @@
   "lang": "it",
   "voice": "soft",
   "kind": "name",
+  "text": "Il Sole",
+  "say": "Il Sole.",
+  "sources": [
+   "space_sun"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Il bagnoschiuma",
+  "say": "Il bagnoschiuma.",
+  "sources": [
+   "house_w_bubbles"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Il baule dei giochi",
+  "say": "Il baule dei giochi.",
+  "sources": [
+   "house_w_chest"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Il castello",
+  "say": "Il castello.",
+  "sources": [
+   "cube_plan_castle"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Il cervello",
+  "say": "Il cervello.",
+  "sources": [
+   "body_brain"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
   "text": "Il cucchiaio",
   "say": "Il cucchiaio.",
   "sources": [
@@ -32266,10 +35170,180 @@
   "lang": "it",
   "voice": "soft",
   "kind": "name",
+  "text": "Il cuore",
+  "say": "Il cuore.",
+  "sources": [
+   "body_heart"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Il divano",
+  "say": "Il divano.",
+  "sources": [
+   "house_w_sofa"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Il frigorifero",
+  "say": "Il frigorifero.",
+  "sources": [
+   "house_w_fridge"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
   "text": "Il fuoco",
   "say": "Il fuoco.",
   "sources": [
    "matter_fire"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Il gabinetto",
+  "say": "Il gabinetto.",
+  "sources": [
+   "house_w_toilet"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Il lampadario",
+  "say": "Il lampadario.",
+  "sources": [
+   "house_w_pendant"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Il lavandino",
+  "say": "Il lavandino.",
+  "sources": [
+   "house_w_sink"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Il letto",
+  "say": "Il letto.",
+  "sources": [
+   "house_w_bed"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Il mappamondo",
+  "say": "Il mappamondo.",
+  "sources": [
+   "house_w_globe"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Il muro",
+  "say": "Il muro.",
+  "sources": [
+   "cube_plan_wall"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Il pianoforte",
+  "say": "Il pianoforte.",
+  "sources": [
+   "house_w_piano"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Il razzo",
+  "say": "Il razzo.",
+  "sources": [
+   "house_w_rocket"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Il sangue",
+  "say": "Il sangue.",
+  "sources": [
+   "body_blood"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Il tamburo",
+  "say": "Il tamburo.",
+  "sources": [
+   "house_w_drum"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Il tappetino",
+  "say": "Il tappetino.",
+  "sources": [
+   "house_w_mat"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Il tappeto",
+  "say": "Il tappeto.",
+  "sources": [
+   "house_w_rug"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Il tavolo",
+  "say": "Il tavolo.",
+  "sources": [
+   "house_w_table"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Il tostapane",
+  "say": "Il tostapane.",
+  "sources": [
+   "house_w_toaster"
   ]
  },
  {
@@ -32479,6 +35553,106 @@
   "lang": "it",
   "voice": "soft",
   "kind": "name",
+  "text": "L'acquario",
+  "say": "L'acquario.",
+  "sources": [
+   "house_w_tank"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
+  "text": "L'arco",
+  "say": "L'arco.",
+  "sources": [
+   "cube_plan_arch"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
+  "text": "L'orologio",
+  "say": "L'orologio.",
+  "sources": [
+   "house_w_clock"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
+  "text": "La Luna",
+  "say": "La Luna.",
+  "sources": [
+   "space_moon"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
+  "text": "La Terra",
+  "say": "La Terra.",
+  "sources": [
+   "space_earth"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
+  "text": "La bocca",
+  "say": "La bocca.",
+  "sources": [
+   "body_mouth"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
+  "text": "La casetta",
+  "say": "La casetta.",
+  "sources": [
+   "cube_plan_house"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
+  "text": "La cucina",
+  "say": "La cucina.",
+  "sources": [
+   "house_w_stove"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
+  "text": "La lampada",
+  "say": "La lampada.",
+  "sources": [
+   "house_w_lamp"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
+  "text": "La lampada a stella",
+  "say": "La lampada a stella.",
+  "sources": [
+   "house_w_star"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
   "text": "La lava",
   "say": "La lava.",
   "sources": [
@@ -32489,10 +35663,40 @@
   "lang": "it",
   "voice": "soft",
   "kind": "name",
+  "text": "La lavatrice",
+  "say": "La lavatrice.",
+  "sources": [
+   "house_w_washer"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
   "text": "La neve",
   "say": "La neve.",
   "sources": [
    "matter_snow"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
+  "text": "La pianta",
+  "say": "La pianta.",
+  "sources": [
+   "house_w_plant"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
+  "text": "La piramide",
+  "say": "La piramide.",
+  "sources": [
+   "cube_plan_pyramid"
   ]
  },
  {
@@ -32513,6 +35717,46 @@
   "say": "La sabbia arcobaleno.",
   "sources": [
    "matter_rainbow"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
+  "text": "La scala",
+  "say": "La scala.",
+  "sources": [
+   "cube_plan_stairs"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
+  "text": "La scala grande",
+  "say": "La scala grande.",
+  "sources": [
+   "cube_plan_steps"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
+  "text": "La torre",
+  "say": "La torre.",
+  "sources": [
+   "cube_plan_tower"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
+  "text": "La vasca da bagno",
+  "say": "La vasca da bagno.",
+  "sources": [
+   "house_w_tub"
   ]
  },
  {
@@ -32543,6 +35787,16 @@
   "say": "Laos.",
   "sources": [
    "flag:la"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Legno",
+  "say": "Legno.",
+  "sources": [
+   "cube_m_wood"
   ]
  },
  {
@@ -32640,6 +35894,26 @@
   "lang": "it",
   "voice": "soft",
   "kind": "name",
+  "text": "Lo specchio",
+  "say": "Lo specchio.",
+  "sources": [
+   "cube_plan_mirror"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Lo stomaco",
+  "say": "Lo stomaco.",
+  "sources": [
+   "body_stomach"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
   "text": "Luna",
   "say": "Luna.",
   "sources": [
@@ -32665,6 +35939,26 @@
   "say": "Lussemburgo.",
   "sources": [
    "flag:lu"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
+  "text": "L’esofago",
+  "say": "L’esofago.",
+  "sources": [
+   "body_throat"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
+  "text": "L’intestino",
+  "say": "L’intestino.",
+  "sources": [
+   "body_intestine"
   ]
  },
  {
@@ -32822,10 +36116,30 @@
   "lang": "it",
   "voice": "soft",
   "kind": "name",
+  "text": "Marte",
+  "say": "Marte.",
+  "sources": [
+   "space_mars"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
   "text": "Matita",
   "say": "Matita.",
   "sources": [
    "ball_w_pencil"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Mattone",
+  "say": "Mattone.",
+  "sources": [
+   "cube_m_brick"
   ]
  },
  {
@@ -32876,6 +36190,16 @@
   "say": "Mela.",
   "sources": [
    "ball_w_apple"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Mercurio",
+  "say": "Mercurio.",
+  "sources": [
+   "space_mercury"
   ]
  },
  {
@@ -33037,6 +36361,16 @@
   "say": "Nepal.",
   "sources": [
    "flag:np"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Nettuno",
+  "say": "Nettuno.",
+  "sources": [
+   "space_neptune"
   ]
  },
  {
@@ -33400,6 +36734,16 @@
   "lang": "it",
   "voice": "soft",
   "kind": "name",
+  "text": "Pietra",
+  "say": "Pietra.",
+  "sources": [
+   "cube_m_stone"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
   "text": "Pilota",
   "say": "Pilota.",
   "sources": [
@@ -33445,6 +36789,16 @@
   "say": "Popcorn.",
   "sources": [
    "ball_w_popcorn"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Porta",
+  "say": "Porta.",
+  "sources": [
+   "cube_m_door"
   ]
  },
  {
@@ -33515,6 +36869,16 @@
   "say": "Quadrato.",
   "sources": [
    "shape_square"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Quanti cubi?",
+  "say": "Quanti cubi?",
+  "sources": [
+   "cube_plan_count"
   ]
  },
  {
@@ -33656,6 +37020,16 @@
   "lang": "it",
   "voice": "soft",
   "kind": "name",
+  "text": "Sabbia",
+  "say": "Sabbia.",
+  "sources": [
+   "cube_m_sand"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
   "text": "Saint Kitts e Nevis",
   "say": "Saint Kitts e Nevis.",
   "sources": [
@@ -33710,6 +37084,16 @@
   "say": "Sarta.",
   "sources": [
    "job_tailor"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Saturno",
+  "say": "Saturno.",
+  "sources": [
+   "space_saturn"
   ]
  },
  {
@@ -33884,6 +37268,16 @@
   "sources": [
    "flag_us",
    "flag:us"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Steccato",
+  "say": "Steccato.",
+  "sources": [
+   "cube_m_fence"
   ]
  },
  {
@@ -34077,6 +37471,16 @@
   "say": "Tendone del circo.",
   "sources": [
    "ball_w_circus"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Tetto",
+  "say": "Tetto.",
+  "sources": [
+   "cube_m_roof"
   ]
  },
  {
@@ -34290,6 +37694,26 @@
   "lang": "it",
   "voice": "soft",
   "kind": "name",
+  "text": "Uno giallo, uno blu",
+  "say": "Uno giallo, uno blu.",
+  "sources": [
+   "cube_plan_row"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Urano",
+  "say": "Urano.",
+  "sources": [
+   "space_uranus"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
   "text": "Uruguay",
   "say": "Uruguay.",
   "sources": [
@@ -34340,6 +37764,16 @@
   "lang": "it",
   "voice": "soft",
   "kind": "name",
+  "text": "Venere",
+  "say": "Venere.",
+  "sources": [
+   "space_venus"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
   "text": "Venezuela",
   "say": "Venezuela.",
   "sources": [
@@ -34364,6 +37798,16 @@
   "say": "Veterinario.",
   "sources": [
    "job_vet"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Vetro",
+  "say": "Vetro.",
+  "sources": [
+   "cube_m_glass"
   ]
  },
  {
@@ -37041,6 +40485,26 @@
   "lang": "it",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Benvenuti a casa mia!",
+  "say": "Benvenuti a casa mia!",
+  "sources": [
+   "mascot_say_house_hello"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Buon compleanno! Ho una torta per te!",
+  "say": "Buon compleanno! Ho una torta per te!",
+  "sources": [
+   "mascot_say_party_day"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Buonasera! Ho un po' di sonno.",
   "say": "Buonasera! Ho un po' di sonno.",
   "sources": [
@@ -37055,6 +40519,16 @@
   "say": "Che bella musica!",
   "sources": [
    "mascot_say_song1"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Che meraviglia! Adoro la mia casa!",
+  "say": "Che meraviglia! Adoro la mia casa!",
+  "sources": [
+   "mascot_say_house_thanks2"
   ]
  },
  {
@@ -37251,6 +40725,16 @@
   "lang": "it",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Ecco la famiglia del Sole: otto pianeti!",
+  "say": "Ecco la famiglia del Sole: otto pianeti!",
+  "sources": [
+   "space_say_family"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Eccoti qui! Che gioia!",
   "say": "Eccoti qui! Che gioia!",
   "sources": [
@@ -37275,6 +40759,16 @@
   "say": "Evviva! Che super cervello!",
   "sources": [
    "mascot_say_three1"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Facciamo le prove per il tuo compleanno!",
+  "say": "Facciamo le prove per il tuo compleanno!",
+  "sources": [
+   "mascot_say_party_try"
   ]
  },
  {
@@ -37341,6 +40835,36 @@
   "lang": "it",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Fai scoppiare i palloncini!",
+  "say": "Fai scoppiare i palloncini!",
+  "sources": [
+   "jelly_say_balloon"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Giochiamo, vinciamo delle monete e poi torniamo!",
+  "say": "Giochiamo, vinciamo delle monete e poi torniamo!",
+  "sources": [
+   "mascot_say_house_more"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Giove è il pianeta più grande. Undici Terre stanno fianco a fianco davanti a lui!",
+  "say": "Giove è il pianeta più grande. Undici Terre stanno fianco a fianco davanti a lui!",
+  "sources": [
+   "space_say_jupiter"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Già una stella! Ne vinciamo un'altra?",
   "say": "Già una stella! Ne vinciamo un'altra?",
   "sources": [
@@ -37355,6 +40879,26 @@
   "say": "Gli Amici Boing.",
   "sources": [
    "activity_arena"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Gli anelli di Saturno sono fatti di innumerevoli pezzi di ghiaccio.",
+  "say": "Gli anelli di Saturno sono fatti di innumerevoli pezzi di ghiaccio.",
+  "sources": [
+   "space_say_saturn"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Grazie! È bellissimo!",
+  "say": "Grazie! È bellissimo!",
+  "sources": [
+   "mascot_say_house_thanks1"
   ]
  },
  {
@@ -37391,10 +40935,50 @@
   "lang": "it",
   "voice": "soft",
   "kind": "prompt",
+  "text": "I denti schiacciano la mela in pezzettini piccolissimi.",
+  "say": "I denti schiacciano la mela in pezzettini piccolissimi.",
+  "sources": [
+   "body_say_mouth"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "I globuli rossi portano l’ossigeno dell’aria in tutto il tuo corpo.",
+  "say": "I globuli rossi portano l’ossigeno dell’aria in tutto il tuo corpo.",
+  "sources": [
+   "body_say_blood"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Il Sole è una stella. Ci dà la sua luce e il suo calore.",
+  "say": "Il Sole è una stella. Ci dà la sua luce e il suo calore.",
+  "sources": [
+   "space_say_sun"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Il blu e il giallo fanno il verde!",
   "say": "Il blu e il giallo fanno il verde!",
   "sources": [
    "fact_green"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Il cuore batte giorno e notte per far scorrere il sangue.",
+  "say": "Il cuore batte giorno e notte per far scorrere il sangue.",
+  "sources": [
+   "body_say_heart"
   ]
  },
  {
@@ -37415,6 +40999,16 @@
   "say": "Il seme beve l'acqua e il fiore cresce!",
   "sources": [
    "fact_flower"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Il tuo cervello pensa e comanda tutto il corpo.",
+  "say": "Il tuo cervello pensa e comanda tutto il corpo.",
+  "sources": [
+   "body_say_brain"
   ]
  },
  {
@@ -37471,6 +41065,16 @@
   "lang": "it",
   "voice": "soft",
   "kind": "prompt",
+  "text": "La Luna gira intorno alla Terra. È il Sole che la illumina.",
+  "say": "La Luna gira intorno alla Terra. È il Sole che la illumina.",
+  "sources": [
+   "space_say_moon"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "La ninfea vive sull'acqua!",
   "say": "La ninfea vive sull'acqua!",
   "sources": [
@@ -37501,6 +41105,56 @@
   "lang": "it",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Lo stomaco impasta la mela come una pasta.",
+  "say": "Lo stomaco impasta la mela come una pasta.",
+  "sources": [
+   "body_say_stomach"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "L’esofago stringe e spinge il boccone fino allo stomaco.",
+  "say": "L’esofago stringe e spinge il boccone fino allo stomaco.",
+  "sources": [
+   "body_say_throat"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "L’intestino tiene il meglio della mela e lo dà al sangue.",
+  "say": "L’intestino tiene il meglio della mela e lo dà al sangue.",
+  "sources": [
+   "body_say_intestine"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Marte è tutto rosso e ha due lune piccolissime.",
+  "say": "Marte è tutto rosso e ha due lune piccolissime.",
+  "sources": [
+   "space_say_mars"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Mercurio è il pianeta più piccolo, vicinissimo al Sole.",
+  "say": "Mercurio è il pianeta più piccolo, vicinissimo al Sole.",
+  "sources": [
+   "space_say_mercury"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Metti ognuno nel cestino giusto!",
   "say": "Metti ognuno nel cestino giusto!",
   "sources": [
@@ -37515,6 +41169,26 @@
   "say": "Mi piaci tanto!",
   "sources": [
    "mascot_say_touch3"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Nei polmoni, l’aria che respiri passa nel sangue.",
+  "say": "Nei polmoni, l’aria che respiri passa nel sangue.",
+  "sources": [
+   "body_say_lungs"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Nettuno è il più lontano dal Sole. Lì soffiano i venti più forti.",
+  "say": "Nettuno è il più lontano dal Sole. Lì soffiano i venti più forti.",
+  "sources": [
+   "space_say_neptune"
   ]
  },
  {
@@ -37745,6 +41419,16 @@
   "say": "Paga tutti e due insieme.",
   "sources": [
    "maths_pay_both"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Passa il dito sulle fiamme!",
+  "say": "Passa il dito sulle fiamme!",
+  "sources": [
+   "mascot_say_party_finger"
   ]
  },
  {
@@ -38091,6 +41775,16 @@
   "lang": "it",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Questa è la Terra, la nostra casa. Il mare la rende tutta blu.",
+  "say": "Questa è la Terra, la nostra casa. Il mare la rende tutta blu.",
+  "sources": [
+   "space_say_earth"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Ricomponi l’immagine!",
   "say": "Ricomponi l’immagine!",
   "sources": [
@@ -38131,18 +41825,18 @@
   "lang": "it",
   "voice": "soft",
   "kind": "prompt",
-  "text": "Scoppia i palloncini!",
-  "say": "Scoppia i palloncini!",
+  "text": "Soffia forte sulle candeline!",
+  "say": "Soffia forte sulle candeline!",
   "sources": [
-   "jelly_say_balloon"
+   "mascot_say_party_blow"
   ]
  },
  {
   "lang": "it",
   "voice": "soft",
   "kind": "prompt",
-  "text": "Suoni benissimo! La adoro!",
-  "say": "Suoni benissimo! La adoro!",
+  "text": "Suoni benissimo! Mi piace tanto!",
+  "say": "Suoni benissimo! Mi piace tanto!",
   "sources": [
    "mascot_say_song2"
   ]
@@ -38341,10 +42035,40 @@
   "lang": "it",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Urano rotola su un fianco, come una palla.",
+  "say": "Urano rotola su un fianco, come una palla.",
+  "sources": [
+   "space_say_uranus"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Urrà! Tutte le candeline sono spente!",
+  "say": "Urrà! Tutte le candeline sono spente!",
+  "sources": [
+   "mascot_say_party_out"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Vai!",
   "say": "Vai!",
   "sources": [
    "arena_go"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Venere è il pianeta più caldo.",
+  "say": "Venere è il pianeta più caldo.",
+  "sources": [
+   "space_say_venus"
   ]
  },
  {
@@ -40295,6 +44019,16 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "name",
+  "text": "Аквариум",
+  "say": "Аквариум.",
+  "sources": [
+   "house_w_tank"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
   "text": "Албания",
   "say": "Албания.",
   "sources": [
@@ -40385,6 +44119,16 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "name",
+  "text": "Арка",
+  "say": "Арка.",
+  "sources": [
+   "cube_plan_arch"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
   "text": "Армения",
   "say": "Армения.",
   "sources": [
@@ -40435,6 +44179,16 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "name",
+  "text": "Барабан",
+  "say": "Барабан.",
+  "sources": [
+   "house_w_drum"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
   "text": "Барабаны",
   "say": "Барабаны.",
   "sources": [
@@ -40468,7 +44222,8 @@
   "text": "Башня",
   "say": "Башня.",
   "sources": [
-   "ball_w_tower"
+   "ball_w_tower",
+   "cube_plan_tower"
   ]
  },
  {
@@ -40489,6 +44244,16 @@
   "say": "Белиз.",
   "sources": [
    "flag:bz"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Белый",
+  "say": "Белый.",
+  "sources": [
+   "cube_m_white"
   ]
  },
  {
@@ -40540,6 +44305,16 @@
   "say": "Боливия.",
   "sources": [
    "flag:bo"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Большая лестница",
+  "say": "Большая лестница.",
+  "sources": [
+   "cube_plan_steps"
   ]
  },
  {
@@ -40657,6 +44432,16 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "name",
+  "text": "Ванна",
+  "say": "Ванна.",
+  "sources": [
+   "house_w_tub"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
   "text": "Вануату",
   "say": "Вануату.",
   "sources": [
@@ -40719,6 +44504,16 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "name",
+  "text": "Венера",
+  "say": "Венера.",
+  "sources": [
+   "space_venus"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
   "text": "Венесуэла",
   "say": "Венесуэла.",
   "sources": [
@@ -40763,7 +44558,8 @@
   "text": "Вода",
   "say": "Вода.",
   "sources": [
-   "matter_water"
+   "matter_water",
+   "cube_m_water"
   ]
  },
  {
@@ -40953,6 +44749,16 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "name",
+  "text": "Глобус",
+  "say": "Глобус.",
+  "sources": [
+   "house_w_globe"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
   "text": "Голубь",
   "say": "Голубь.",
   "sources": [
@@ -41046,6 +44852,16 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "name",
+  "text": "Дверь",
+  "say": "Дверь.",
+  "sources": [
+   "cube_m_door"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
   "text": "Дельфин",
   "say": "Дельфин.",
   "sources": [
@@ -41077,6 +44893,16 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "name",
+  "text": "Диван",
+  "say": "Диван.",
+  "sources": [
+   "house_w_sofa"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
   "text": "Диплодок",
   "say": "Диплодок.",
   "sources": [
@@ -41091,6 +44917,16 @@
   "say": "Дом.",
   "sources": [
    "ball_w_house"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Домик",
+  "say": "Домик.",
+  "sources": [
+   "cube_plan_house"
   ]
  },
  {
@@ -41127,6 +44963,16 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "name",
+  "text": "Доски",
+  "say": "Доски.",
+  "sources": [
+   "cube_m_wood"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
   "text": "Египет",
   "say": "Египет.",
   "sources": [
@@ -41147,6 +44993,16 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "name",
+  "text": "Желудок",
+  "say": "Желудок.",
+  "sources": [
+   "body_stomach"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
   "text": "Жёлтый",
   "say": "Жёлтый.",
   "sources": [
@@ -41157,10 +45013,40 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "name",
+  "text": "Жёлтый, синий",
+  "say": "Жёлтый, синий.",
+  "sources": [
+   "cube_plan_row"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Забор",
+  "say": "Забор.",
+  "sources": [
+   "cube_m_fence"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
   "text": "Замбия",
   "say": "Замбия.",
   "sources": [
    "flag:zm"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Замок",
+  "say": "Замок.",
+  "sources": [
+   "cube_plan_castle"
   ]
  },
  {
@@ -41181,6 +45067,26 @@
   "say": "Зелёный.",
   "sources": [
    "color_green"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Земля",
+  "say": "Земля.",
+  "sources": [
+   "space_earth"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Зеркало",
+  "say": "Зеркало.",
+  "sources": [
+   "cube_plan_mirror"
   ]
  },
  {
@@ -41373,6 +45279,16 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "name",
+  "text": "Камень",
+  "say": "Камень.",
+  "sources": [
+   "cube_m_stone"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
   "text": "Камерун",
   "say": "Камерун.",
   "sources": [
@@ -41473,6 +45389,16 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "name",
+  "text": "Кирпич",
+  "say": "Кирпич.",
+  "sources": [
+   "cube_m_brick"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
   "text": "Кит",
   "say": "Кит.",
   "sources": [
@@ -41489,6 +45415,16 @@
   "sources": [
    "flag_cn",
    "flag:cn"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Кишечник",
+  "say": "Кишечник.",
+  "sources": [
+   "body_intestine"
   ]
  },
  {
@@ -41529,6 +45465,26 @@
   "say": "Ковбой.",
   "sources": [
    "job_cowboy"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Коврик",
+  "say": "Коврик.",
+  "sources": [
+   "house_w_mat"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Ковёр",
+  "say": "Ковёр.",
+  "sources": [
+   "house_w_rug"
   ]
  },
  {
@@ -41718,6 +45674,26 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "name",
+  "text": "Кровать",
+  "say": "Кровать.",
+  "sources": [
+   "house_w_bed"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Кровь",
+  "say": "Кровь.",
+  "sources": [
+   "body_blood"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
   "text": "Кролик",
   "say": "Кролик.",
   "sources": [
@@ -41733,6 +45709,16 @@
   "say": "Круг.",
   "sources": [
    "shape_circle"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Крыша",
+  "say": "Крыша.",
+  "sources": [
+   "cube_m_roof"
   ]
  },
  {
@@ -41821,6 +45807,26 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "name",
+  "text": "Лампа",
+  "say": "Лампа.",
+  "sources": [
+   "house_w_lamp"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Лампа-звезда",
+  "say": "Лампа-звезда.",
+  "sources": [
+   "house_w_star"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
   "text": "Лаос",
   "say": "Лаос.",
   "sources": [
@@ -41866,6 +45872,16 @@
   "say": "Ледяной ветер.",
   "sources": [
    "matter_frost"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Лесенка",
+  "say": "Лесенка.",
+  "sources": [
+   "cube_plan_stairs"
   ]
  },
  {
@@ -41977,7 +45993,8 @@
   "text": "Луна",
   "say": "Луна.",
   "sources": [
-   "shape_moon"
+   "shape_moon",
+   "space_moon"
   ]
  },
  {
@@ -41994,11 +46011,31 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "name",
+  "text": "Люстра",
+  "say": "Люстра.",
+  "sources": [
+   "house_w_pendant"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
   "text": "Лягушка",
   "say": "Лягушка.",
   "sources": [
    "animal_frog",
    "animals:frog"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Лёгкие",
+  "say": "Лёгкие.",
+  "sources": [
+   "body_lungs"
   ]
  },
  {
@@ -42125,6 +46162,16 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "name",
+  "text": "Марс",
+  "say": "Марс.",
+  "sources": [
+   "space_mars"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
   "text": "Маршалловы Острова",
   "say": "Маршалловы Острова.",
   "sources": [
@@ -42197,6 +46244,16 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "name",
+  "text": "Меркурий",
+  "say": "Меркурий.",
+  "sources": [
+   "space_mercury"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
   "text": "Микронезия",
   "say": "Микронезия.",
   "sources": [
@@ -42211,6 +46268,16 @@
   "say": "Мозамбик.",
   "sources": [
    "flag:mz"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Мозг",
+  "say": "Мозг.",
+  "sources": [
+   "body_brain"
   ]
  },
  {
@@ -42352,6 +46419,16 @@
   "say": "Непал.",
   "sources": [
    "flag:np"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Нептун",
+  "say": "Нептун.",
+  "sources": [
+   "space_neptune"
   ]
  },
  {
@@ -42644,6 +46721,16 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "name",
+  "text": "Пена для ванны",
+  "say": "Пена для ванны.",
+  "sources": [
+   "house_w_bubbles"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
   "text": "Перу",
   "say": "Перу.",
   "sources": [
@@ -42657,7 +46744,8 @@
   "text": "Песок",
   "say": "Песок.",
   "sources": [
-   "matter_sand"
+   "matter_sand",
+   "cube_m_sand"
   ]
  },
  {
@@ -42678,7 +46766,8 @@
   "text": "Пианино",
   "say": "Пианино.",
   "sources": [
-   "activity_piano"
+   "activity_piano",
+   "house_w_piano"
   ]
  },
  {
@@ -42689,6 +46778,36 @@
   "say": "Пилот.",
   "sources": [
    "job_pilot"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Пирамида",
+  "say": "Пирамида.",
+  "sources": [
+   "cube_plan_pyramid"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Пищевод",
+  "say": "Пищевод.",
+  "sources": [
+   "body_throat"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Плита",
+  "say": "Плита.",
+  "sources": [
+   "house_w_stove"
   ]
  },
  {
@@ -42757,8 +46876,8 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "name",
-  "text": "Пожарный кран",
-  "say": "Пожарный кран.",
+  "text": "Пожарный гидрант",
+  "say": "Пожарный гидрант.",
   "sources": [
    "ball_w_hydrant"
   ]
@@ -42925,7 +47044,28 @@
   "say": "Ракета.",
   "sources": [
    "vehicle_rocket",
-   "vehicles:rocket"
+   "vehicles:rocket",
+   "house_w_rocket"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Раковина",
+  "say": "Раковина.",
+  "sources": [
+   "house_w_sink"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Растение",
+  "say": "Растение.",
+  "sources": [
+   "house_w_plant"
   ]
  },
  {
@@ -42947,6 +47087,16 @@
   "sources": [
    "flag_ru",
    "flag:ru"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Рот",
+  "say": "Рот.",
+  "sources": [
+   "body_mouth"
   ]
  },
  {
@@ -43069,6 +47219,16 @@
   "say": "Сантехник.",
   "sources": [
    "job_plumber"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Сатурн",
+  "say": "Сатурн.",
+  "sources": [
+   "space_saturn"
   ]
  },
  {
@@ -43200,7 +47360,8 @@
   "text": "Сердце",
   "say": "Сердце.",
   "sources": [
-   "shape_heart"
+   "shape_heart",
+   "body_heart"
   ]
  },
  {
@@ -43241,6 +47402,16 @@
   "say": "Скамейка.",
   "sources": [
    "ball_w_bench"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Сколько кубиков?",
+  "say": "Сколько кубиков?",
+  "sources": [
+   "cube_plan_count"
   ]
  },
  {
@@ -43351,6 +47522,16 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "name",
+  "text": "Солнце",
+  "say": "Солнце.",
+  "sources": [
+   "space_sun"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
   "text": "Соломоновы Острова",
   "say": "Соломоновы Острова.",
   "sources": [
@@ -43391,6 +47572,16 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "name",
+  "text": "Спрятанные кубики",
+  "say": "Спрятанные кубики.",
+  "sources": [
+   "cube_plan_hidden"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
   "text": "Средний",
   "say": "Средний.",
   "sources": [
@@ -43405,6 +47596,46 @@
   "say": "Стегозавр.",
   "sources": [
    "dinos:stegosaurus"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Стекло",
+  "say": "Стекло.",
+  "sources": [
+   "cube_m_glass"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Стена",
+  "say": "Стена.",
+  "sources": [
+   "cube_plan_wall"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Стиральная машина",
+  "say": "Стиральная машина.",
+  "sources": [
+   "house_w_washer"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Стол",
+  "say": "Стол.",
+  "sources": [
+   "house_w_table"
   ]
  },
  {
@@ -43445,6 +47676,16 @@
   "say": "Судья.",
   "sources": [
    "job_judge"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Сундук с игрушками",
+  "say": "Сундук с игрушками.",
+  "sources": [
+   "house_w_chest"
   ]
  },
  {
@@ -43556,6 +47797,26 @@
   "say": "Тонга.",
   "sources": [
    "flag:to"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Тостер",
+  "say": "Тостер.",
+  "sources": [
+   "house_w_toaster"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Трава",
+  "say": "Трава.",
+  "sources": [
+   "cube_m_grass"
   ]
  },
  {
@@ -43675,6 +47936,26 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "name",
+  "text": "Унитаз",
+  "say": "Унитаз.",
+  "sources": [
+   "house_w_toilet"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Уран",
+  "say": "Уран.",
+  "sources": [
+   "space_uranus"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
   "text": "Уругвай",
   "say": "Уругвай.",
   "sources": [
@@ -43787,6 +48068,16 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "name",
+  "text": "Флорист",
+  "say": "Флорист.",
+  "sources": [
+   "job_florist"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
   "text": "Фокусник",
   "say": "Фокусник.",
   "sources": [
@@ -43858,6 +48149,16 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "name",
+  "text": "Холодильник",
+  "say": "Холодильник.",
+  "sources": [
+   "house_w_fridge"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
   "text": "Хорватия",
   "say": "Хорватия.",
   "sources": [
@@ -43878,10 +48179,10 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "name",
-  "text": "Цветочница",
-  "say": "Цветочница.",
+  "text": "Цветок",
+  "say": "Цветок.",
   "sources": [
-   "job_florist"
+   "cube_m_flower"
   ]
  },
  {
@@ -43923,6 +48224,16 @@
   "sources": [
    "animal_seagull",
    "animals:seagull"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Часы",
+  "say": "Часы.",
+  "sources": [
+   "house_w_clock"
   ]
  },
  {
@@ -44145,6 +48456,16 @@
   "say": "Южный Судан.",
   "sources": [
    "flag:ss"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Юпитер",
+  "say": "Юпитер.",
+  "sources": [
+   "space_jupiter"
   ]
  },
  {
@@ -46012,6 +50333,16 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "name",
+  "text": "птицеед",
+  "say": "птицеед.",
+  "sources": [
+   "animals:tarantula"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
   "text": "пума",
   "say": "пума.",
   "sources": [
@@ -46296,16 +50627,6 @@
   "say": "таракан.",
   "sources": [
    "animals:cockroach"
-  ]
- },
- {
-  "lang": "ru",
-  "voice": "soft",
-  "kind": "name",
-  "text": "тарантул",
-  "say": "тарантул.",
-  "sources": [
-   "animals:tarantula"
   ]
  },
  {
@@ -46722,6 +51043,26 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "prompt",
+  "text": "В лёгких воздух, которым ты дышишь, попадает в кровь.",
+  "say": "В лёгких воздух, которым ты дышишь, попадает в кровь.",
+  "sources": [
+   "body_say_lungs"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Венера — самая горячая планета.",
+  "say": "Венера — самая горячая планета.",
+  "sources": [
+   "space_say_venus"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Вода всегда растекается ровно!",
   "say": "Вода всегда растекается ровно!",
   "sources": [
@@ -46736,6 +51077,16 @@
   "say": "Вода остужает лаву, и она становится камнем!",
   "sources": [
    "fact_stone"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Вот семья Солнца: восемь планет!",
+  "say": "Вот семья Солнца: восемь планет!",
+  "sources": [
+   "space_say_family"
   ]
  },
  {
@@ -46836,6 +51187,16 @@
   "say": "Держи палец, чтобы опустошить коробку.",
   "sources": [
    "matter_empty_how"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Добро пожаловать в мой домик!",
+  "say": "Добро пожаловать в мой домик!",
+  "sources": [
+   "mascot_say_house_hello"
   ]
  },
  {
@@ -47042,6 +51403,26 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Желудок месит яблоко, как тесто.",
+  "say": "Желудок месит яблоко, как тесто.",
+  "sources": [
+   "body_say_stomach"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Заплати без сдачи",
+  "say": "Заплати без сдачи.",
+  "sources": [
+   "maths_pay"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Заплати за оба сразу",
   "say": "Заплати за оба сразу.",
   "sources": [
@@ -47052,10 +51433,10 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "prompt",
-  "text": "Заплати точную цену",
-  "say": "Заплати точную цену.",
+  "text": "Зубы измельчают яблоко на крошечные кусочки.",
+  "say": "Зубы измельчают яблоко на крошечные кусочки.",
   "sources": [
-   "maths_pay"
+   "body_say_mouth"
   ]
  },
  {
@@ -47112,10 +51493,40 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Кишечник берёт из яблока всё полезное и отдаёт крови.",
+  "say": "Кишечник берёт из яблока всё полезное и отдаёт крови.",
+  "sources": [
+   "body_say_intestine"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Кольца Сатурна состоят из бесчисленных кусочков льда.",
+  "say": "Кольца Сатурна состоят из бесчисленных кусочков льда.",
+  "sources": [
+   "space_say_saturn"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Который час?",
   "say": "Который час?",
   "sources": [
    "maths_what_time"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Красные клетки крови разносят кислород из воздуха по всему телу.",
+  "say": "Красные клетки крови разносят кислород из воздуха по всему телу.",
+  "sources": [
+   "body_say_blood"
   ]
  },
  {
@@ -47152,8 +51563,18 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "prompt",
-  "text": "Мама малыша: головастик",
-  "say": "Мама малыша: головастик.",
+  "text": "Луна летает вокруг Земли. Её освещает Солнце.",
+  "say": "Луна летает вокруг Земли. Её освещает Солнце.",
+  "sources": [
+   "space_say_moon"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Маму ищет головастик",
+  "say": "Маму ищет головастик.",
   "sources": [
    "find_mama_named:baby_frog"
   ]
@@ -47162,8 +51583,8 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "prompt",
-  "text": "Мама малыша: жеребёнок",
-  "say": "Мама малыша: жеребёнок.",
+  "text": "Маму ищет жеребёнок",
+  "say": "Маму ищет жеребёнок.",
   "sources": [
    "find_mama_named:baby_horse"
   ]
@@ -47172,8 +51593,8 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "prompt",
-  "text": "Мама малыша: козлёнок",
-  "say": "Мама малыша: козлёнок.",
+  "text": "Маму ищет козлёнок",
+  "say": "Маму ищет козлёнок.",
   "sources": [
    "find_mama_named:baby_goat"
   ]
@@ -47182,8 +51603,8 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "prompt",
-  "text": "Мама малыша: котёнок",
-  "say": "Мама малыша: котёнок.",
+  "text": "Маму ищет котёнок",
+  "say": "Маму ищет котёнок.",
   "sources": [
    "find_mama_named:baby_cat"
   ]
@@ -47192,8 +51613,8 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "prompt",
-  "text": "Мама малыша: медвежонок",
-  "say": "Мама малыша: медвежонок.",
+  "text": "Маму ищет медвежонок",
+  "say": "Маму ищет медвежонок.",
   "sources": [
    "find_mama_named:baby_bear"
   ]
@@ -47202,8 +51623,8 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "prompt",
-  "text": "Мама малыша: поросёнок",
-  "say": "Мама малыша: поросёнок.",
+  "text": "Маму ищет поросёнок",
+  "say": "Маму ищет поросёнок.",
   "sources": [
    "find_mama_named:baby_pig"
   ]
@@ -47212,8 +51633,8 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "prompt",
-  "text": "Мама малыша: слонёнок",
-  "say": "Мама малыша: слонёнок.",
+  "text": "Маму ищет слонёнок",
+  "say": "Маму ищет слонёнок.",
   "sources": [
    "find_mama_named:baby_elephant"
   ]
@@ -47222,8 +51643,8 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "prompt",
-  "text": "Мама малыша: телёнок",
-  "say": "Мама малыша: телёнок.",
+  "text": "Маму ищет телёнок",
+  "say": "Маму ищет телёнок.",
   "sources": [
    "find_mama_named:baby_cow"
   ]
@@ -47232,8 +51653,8 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "prompt",
-  "text": "Мама малыша: утёнок",
-  "say": "Мама малыша: утёнок.",
+  "text": "Маму ищет утёнок",
+  "say": "Маму ищет утёнок.",
   "sources": [
    "find_mama_named:baby_duck"
   ]
@@ -47242,8 +51663,8 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "prompt",
-  "text": "Мама малыша: цыплёнок",
-  "say": "Мама малыша: цыплёнок.",
+  "text": "Маму ищет цыплёнок",
+  "say": "Маму ищет цыплёнок.",
   "sources": [
    "find_mama_named:baby_hen"
   ]
@@ -47252,8 +51673,8 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "prompt",
-  "text": "Мама малыша: щенок",
-  "say": "Мама малыша: щенок.",
+  "text": "Маму ищет щенок",
+  "say": "Маму ищет щенок.",
   "sources": [
    "find_mama_named:baby_dog"
   ]
@@ -47262,10 +51683,30 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "prompt",
-  "text": "Мама малыша: ягнёнок",
-  "say": "Мама малыша: ягнёнок.",
+  "text": "Маму ищет ягнёнок",
+  "say": "Маму ищет ягнёнок.",
   "sources": [
    "find_mama_named:baby_sheep"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Марс весь красный, и у него две крошечные луны.",
+  "say": "Марс весь красный, и у него две крошечные луны.",
+  "sources": [
+   "space_say_mars"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Меркурий — самая маленькая планета, совсем рядом с Солнцем.",
+  "say": "Меркурий — самая маленькая планета, совсем рядом с Солнцем.",
+  "sources": [
+   "space_say_mercury"
   ]
  },
  {
@@ -47326,6 +51767,16 @@
   "say": "Налей полную коробку воды!",
   "sources": [
    "wonder_pool"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Нептун — самая далёкая от Солнца планета. Там дуют самые сильные ветры.",
+  "say": "Нептун — самая далёкая от Солнца планета. Там дуют самые сильные ветры.",
+  "sources": [
+   "space_say_neptune"
   ]
  },
  {
@@ -47562,10 +52013,40 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Пищевод сжимается и проталкивает кусочек в желудок.",
+  "say": "Пищевод сжимается и проталкивает кусочек в желудок.",
+  "sources": [
+   "body_say_throat"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Победа!",
   "say": "Победа!",
   "sources": [
    "arena_won"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Подуй посильнее на свечи!",
+  "say": "Подуй посильнее на свечи!",
+  "sources": [
+   "mascot_say_party_blow"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Поиграем, заработаем монеток и вернёмся!",
+  "say": "Поиграем, заработаем монеток и вернёмся!",
+  "sources": [
+   "mascot_say_house_more"
   ]
  },
  {
@@ -47732,6 +52213,16 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Проведи пальцем по огонькам!",
+  "say": "Проведи пальцем по огонькам!",
+  "sources": [
+   "mascot_say_party_finger"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Прыгай!",
   "say": "Прыгай!",
   "sources": [
@@ -47772,6 +52263,26 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Репетируем твой день рождения!",
+  "say": "Репетируем твой день рождения!",
+  "sources": [
+   "mascot_say_party_try"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "С днём рождения! У меня для тебя торт!",
+  "say": "С днём рождения! У меня для тебя торт!",
+  "sources": [
+   "mascot_say_party_day"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Сделай воду зелёной!",
   "say": "Сделай воду зелёной!",
   "sources": [
@@ -47796,6 +52307,16 @@
   "say": "Семечко пьёт воду, и вырастает цветок!",
   "sources": [
    "fact_flower"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Сердце бьётся днём и ночью, чтобы кровь двигалась.",
+  "say": "Сердце бьётся днём и ночью, чтобы кровь двигалась.",
+  "sources": [
+   "body_say_heart"
   ]
  },
  {
@@ -48062,6 +52583,36 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Солнце — это звезда. Оно даёт нам свет и тепло.",
+  "say": "Солнце — это звезда. Оно даёт нам свет и тепло.",
+  "sources": [
+   "space_say_sun"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Спасибо! Как красиво!",
+  "say": "Спасибо! Как красиво!",
+  "sources": [
+   "mascot_say_house_thanks1"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Твой мозг думает и управляет всем телом.",
+  "say": "Твой мозг думает и управляет всем телом.",
+  "sources": [
+   "body_say_brain"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Твоя музыка зовёт танцевать!",
   "say": "Твоя музыка зовёт танцевать!",
   "sources": [
@@ -48132,6 +52683,36 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Ура! Все свечи погасли!",
+  "say": "Ура! Все свечи погасли!",
+  "sources": [
+   "mascot_say_party_out"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Уран катится на боку, как мячик.",
+  "say": "Уран катится на боку, как мячик.",
+  "sources": [
+   "space_say_uranus"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Ух ты! Обожаю свой домик!",
+  "say": "Ух ты! Обожаю свой домик!",
+  "sources": [
+   "mascot_say_house_thanks2"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Хи-хи, щекотно!",
   "say": "Хи-хи, щекотно!",
   "sources": [
@@ -48142,10 +52723,30 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Это Земля, наш дом. Она голубая, потому что на ней много воды.",
+  "say": "Это Земля, наш дом. Она голубая, потому что на ней много воды.",
+  "sources": [
+   "space_say_earth"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Это слишком много",
   "say": "Это слишком много.",
   "sources": [
    "maths_too_much"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Юпитер — самая большая планета. Перед ним рядом поместятся одиннадцать таких планет, как Земля!",
+  "say": "Юпитер — самая большая планета. Перед ним рядом поместятся одиннадцать таких планет, как Земля!",
+  "sources": [
+   "space_say_jupiter"
   ]
  },
  {

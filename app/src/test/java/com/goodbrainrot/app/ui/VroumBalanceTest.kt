@@ -282,6 +282,15 @@ class VroumBalanceTest {
         for (th in THEMES) { val first = trace(th); repeat(3) { org.junit.Assert.assertEquals(th.key, first, trace(th)) } }
     }
 
+    /** Le banc du mode turbo, juste en dessous, compare des temps : la même graine doit donner exactement le même, turbo ou non. */
+    @Test
+    fun the_same_seed_gives_the_same_trial_time() {
+        for (turbo in listOf(false, true)) for (seed in 1L..5L) {
+            val first = idleRun(trial = true, turbo = turbo, seed = seed).finishTime
+            repeat(2) { org.junit.Assert.assertEquals("turbo $turbo, graine $seed", first, idleRun(trial = true, turbo = turbo, seed = seed).finishTime, 0f) }
+        }
+    }
+
     /** Une partie isolée dépend beaucoup des boîtes à objets (un SUPER boost vaut six secondes) : on compare trente parties. */
     @Test
     fun turbo_class_is_clearly_faster() {

@@ -236,9 +236,12 @@ internal class Pose {
     val root = FloatArray(16); val body = FloatArray(16); val head = FloatArray(16)
     private val m = FloatArray(16); private val a = FloatArray(4); private val c = FloatArray(4)
 
+    /** Repère où tient l'animal (cabine, vaisseau), ou null : le monde. */
+    var base: FloatArray? = null
+
     /** Calcule les repères (avant de viser avec les mains). */
     fun solve(h: ToyAnimal) {
-        Matrix.setIdentityM(root, 0); Matrix.translateM(root, 0, x, y + hop, z); Matrix.rotateM(root, 0, yaw, 0f, 1f, 0f); Matrix.scaleM(root, 0, size, size, size)
+        base?.let { System.arraycopy(it, 0, root, 0, 16) } ?: Matrix.setIdentityM(root, 0); Matrix.translateM(root, 0, x, y + hop, z); Matrix.rotateM(root, 0, yaw, 0f, 1f, 0f); Matrix.scaleM(root, 0, size, size, size)
         System.arraycopy(root, 0, body, 0, 16)
         Matrix.translateM(body, 0, 0f, 0.16f, 0f); Matrix.rotateM(body, 0, lean, 1f, 0f, 0f); Matrix.rotateM(body, 0, roll, 0f, 0f, 1f)
         val s = 1f / sqrt(squash); Matrix.scaleM(body, 0, s, squash, s); Matrix.translateM(body, 0, 0f, -0.16f, 0f)
@@ -252,9 +255,9 @@ internal class Pose {
     }
     private val sh = FloatArray(3); private val el = FloatArray(3); private val od = FloatArray(3)
 
-    /** Ajoute l'animal à l'image. [balls] : range deux boules d'ombre de contact à partir du rang [ball] (ou -1). */
-    fun draw(s: ToyScene, h: ToyAnimal, balls: FloatArray? = null, ball: Int = -1, mirrored: Boolean = true) {
-        s.put(h.body, body, 0.45f, mirrored = mirrored); s.put(h.head, head, 0.5f, mirrored = mirrored)
+    /** Ajoute l'animal à l'image. [balls] : range deux boules d'ombre de contact à partir du rang [ball] (ou -1). [suit] : sa combinaison (tout sauf la tête). */
+    fun draw(s: ToyScene, h: ToyAnimal, balls: FloatArray? = null, ball: Int = -1, mirrored: Boolean = true, suit: ToyAnimal = h) {
+        s.put(suit.body, body, 0.45f, mirrored = mirrored); s.put(h.head, head, 0.5f, mirrored = mirrored)
         // oreilles
         for (k in intArrayOf(-1, 1)) {
             if (h.frog) break
@@ -283,16 +286,16 @@ internal class Pose {
             // le coude tombe vers le bas et l'extérieur du corps
             point(body, sd * 0.80f, 0.10f, -0.15f, od); val ox = od[0] - sh[0]; val oy = od[1] - sh[1]; val oz = od[2] - sh[2]; val ol = sqrt(ox * ox + oy * oy + oz * oz)
             el[0] = (sh[0] + t[0]) / 2f + ox / ol * slack; el[1] = (sh[1] + t[1]) / 2f + oy / ol * slack; el[2] = (sh[2] + t[2]) / 2f + oz / ol * slack
-            s.hose(sh[0], sh[1], sh[2], el[0], el[1], el[2], t[0], t[1], t[2], 0.088f * size, 0.064f * size, h.sleeve, 0.34f, mirrored)
-            Matrix.setIdentityM(m, 0); Matrix.translateM(m, 0, t[0], t[1], t[2]); Matrix.scaleM(m, 0, size, size, size); s.put(h.hand, m, 0.5f, mirrored = mirrored)
+            s.hose(sh[0], sh[1], sh[2], el[0], el[1], el[2], t[0], t[1], t[2], 0.088f * size, 0.064f * size, suit.sleeve, 0.34f, mirrored)
+            Matrix.setIdentityM(m, 0); Matrix.translateM(m, 0, t[0], t[1], t[2]); Matrix.scaleM(m, 0, size, size, size); s.put(suit.hand, m, 0.5f, mirrored = mirrored)
         }
         // jambes et pieds
         if (legs) for (k in intArrayOf(-1, 1)) {
             point(body, k * 0.125f, 0.22f, 0f, sh)
             if (sit) { point(root, k * 0.19f, 0.10f, 0.34f, el); point(root, k * 0.20f, 0.02f, 0.33f, od) } else { point(root, k * 0.14f, 0.12f, 0.02f, el); point(root, k * 0.135f, 0.045f, 0.01f, od) }
-            s.hose(sh[0], sh[1], sh[2], el[0], el[1], el[2], od[0], od[1] + 0.03f * size, od[2], 0.105f * size, 0.080f * size, h.coat, 0.34f, mirrored)
+            s.hose(sh[0], sh[1], sh[2], el[0], el[1], el[2], od[0], od[1] + 0.03f * size, od[2], 0.105f * size, 0.080f * size, suit.coat, 0.34f, mirrored)
             System.arraycopy(root, 0, m, 0, 16); Matrix.translateM(m, 0, k * (if (sit) 0.20f else 0.135f), -hop / size, if (sit) 0.33f else 0.0f); Matrix.rotateM(m, 0, k * 12f, 0f, 1f, 0f)
-            s.put(h.foot, m, 0.4f, mirrored = mirrored)
+            s.put(suit.foot, m, 0.4f, mirrored = mirrored)
         }
         // queue
         h.tip?.let { mesh ->

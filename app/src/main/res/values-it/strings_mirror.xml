@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Magic Mirror: a lion or a fox copies the child's faces. Nothing here is spoken aloud. -->
+<resources>
+    <string name="activity_mirror">Lo specchio magico</string>
+    <string name="mirror_fox">Volpe</string>
+    <string name="mirror_roar">Grrr!</string>
+    <string name="mirror_smile">Sorriso</string>
+    <string name="mirror_tongue">Lingua</string>
+    <string name="mirror_kiss">Bacio</string>
+    <string name="mirror_wink">Occhiolino</string>
+    <string name="mirror_surprise">Oh!</string>
+    <string name="mirror_hint">Fai una smorfia!</string>
+    <string name="mirror_hint_touch">Tocca una smorfia!</string>
+    <string name="mirror_turn">Tocca a te!</string>
+    <string name="mirror_where">Dove sei?</string>
+    <string name="mirror_why">Perché l\'animale copi le smorfie del bambino, l\'app ha bisogno della fotocamera frontale. L\'immagine diventa subito movimento, su questo telefono: non viene mai mostrata, mai salvata, mai inviata.</string>
+    <string name="mirror_allow">Consenti la fotocamera</string>
+    <string name="mirror_without">Gioca senza fotocamera</string>
+    <string name="mirror_blocked">La fotocamera è disattivata per questa app. Puoi consentirla nelle impostazioni del telefono.</string>
+    <string name="mirror_cam_on">Fotocamera accesa</string>
+    <string name="mirror_cam_off">Fotocamera spenta</string>
+</resources>

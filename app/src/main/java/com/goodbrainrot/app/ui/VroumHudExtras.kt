@@ -14,7 +14,13 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.onClick
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -56,7 +62,7 @@ private val HUD_NIGHT = Color(0xFF171233)
 private val BOOST_LEVELS = listOf(Color(0xFF5FE4FF), Color(0xFF63A8FF), Color(0xFFB085FF), Color(0xFFFF6DB6))
 
 /** Horloge murale en secondes (les animations d'interface ne ralentissent pas avec les ralentis du jeu). */
-internal class HudClock { private val t0 = System.nanoTime(); val now: Float get() = (System.nanoTime() - t0) / 1e9f }
+internal class HudClock { private val t0 = FramePacer.playTime(); val now: Float get() = (FramePacer.playTime() - t0) / 1e9f }
 
 /** Rebond amorti d'un bouton qui vient de se recharger : 1 → 1 + [amp] → 1 ([p] = 0..1). */
 internal fun readyPunch(p: Float, amp: Float): Float = if (p <= 0f || p >= 1f) 1f else 1f + amp * exp(-5.5f * p) * cos(p * 10f) * (1f - p)
@@ -125,7 +131,9 @@ internal fun BoostButton(g: VGauge, frame: Int, modifier: Modifier = Modifier, o
     val full = g.boost >= g.boostSeg - 0.01f
     val burst = (now - fx.fullAt) / 0.75f                                  // 0..1 pendant l'éclat « jauge pleine »
     val sc = (if (on) 0.93f else if (full) 1f + 0.035f * sin(now * 7f) else 1f) * readyPunch(burst, 0.26f)
-    Box(modifier.size(100.dp).scale(sc).pointerInput(Unit) { detectTapGestures(onPress = { onTap() }) },   // (au contact du doigt : réponse immédiate)
+    // (« recommencer » change de partie sans refaire le bouton : toujours le dernier [onTap] reçu, jamais celui de la partie d'avant)
+    val tap by rememberUpdatedState(onTap)
+    Box(modifier.size(100.dp).scale(sc).semantics(mergeDescendants = true) { role = Role.Button; onClick { tap(); true } }.pointerInput(Unit) { detectTapGestures(onPress = { tap() }) },   // (au contact du doigt : réponse immédiate)
         contentAlignment = Alignment.Center) {
         Canvas(Modifier.fillMaxSize()) {
             val w = size.width; val c = center; val rad = w / 2f
