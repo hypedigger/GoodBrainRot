@@ -27,6 +27,8 @@ internal class SensorPose(context: Context, private val camera: DinoCamera, priv
     override val view = FloatArray(16).also { M4.id(it) }
     override val eye = floatArrayOf(0f, FloorTracker.START, 0f)
     override var fov = 60f; private set
+    @Volatile private var placed = false
+    override fun hold(placed: Boolean) { this.placed = placed }
     override val trust get() = tracker?.trust ?: 0f
     override val light get() = camera.light
 
@@ -72,7 +74,7 @@ internal class SensorPose(context: Context, private val camera: DinoCamera, priv
             im[r * 3 + 2] = -dz
         }
         val dt = if (seenAt == 0L) 0.033f else ((time - seenAt) / 1e9f).coerceIn(0.005f, 0.25f); seenAt = time
-        val ox = tr.x; val oy = tr.y; val oz = tr.z; tr.feed(lum, im, dt)
+        val ox = tr.x; val oy = tr.y; val oz = tr.z; tr.hold(placed); tr.feed(lum, im, dt)
         synchronized(fix) { fx = tr.x; fy = tr.y; fz = tr.z; sx = (tr.x - ox) / dt; sy = (tr.y - oy) / dt; sz = (tr.z - oz) / dt; fixAt = time }
     }
 

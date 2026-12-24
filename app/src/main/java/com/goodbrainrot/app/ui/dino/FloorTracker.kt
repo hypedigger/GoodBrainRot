@@ -31,6 +31,13 @@ internal class FloorTracker(val w: Int, val h: Int, private val focal: Float) {
     private val iv = FloatArray(MAX); private val jx = FloatArray(MAX); private val jy = FloatArray(MAX); private val jz = FloatArray(MAX); private val rs = FloatArray(MAX); private val ok = IntArray(MAX)
     private var seen = 0f; private var match = 0f; private var texture = 0f
 
+    /**
+     * Rien n'est encore posé : la hauteur reste celle de départ, car c'est elle qui donne l'échelle de tout le reste. Dès que
+     * l'œuf est au sol, elle suit le téléphone (un enfant s'accroupit), à condition que l'on voie vraiment le sol.
+     */
+    fun hold(free: Boolean) { if (free == this.free) return; this.free = free; if (!free) { y = START; vy = 0f; hasKey = false } }
+    private var free = false
+
     fun reset() { x = 0f; y = START; z = 0f; vx = 0f; vy = 0f; vz = 0f; hasKey = false; trust = 0f }
 
     /**
@@ -72,7 +79,9 @@ internal class FloorTracker(val w: Int, val h: Int, private val focal: Float) {
     private val sol = FloatArray(3); private val am = Array(3) { FloatArray(4) }; private var gx = 0f; private var gy = 0f
     /** Fait coïncider l'image actuelle avec la référence, en partant de cette position. */
     private fun solve(x0: Float, y0: Float, z0: Float): Boolean {
-        if (count < 60 || texture < 1.6f) return false
+        // trop peu de sol dans l'image : ce que l'on voit est un mur ou un meuble, mieux vaut ne pas bouger
+        val share = count.toFloat() / MAX; if (share < 0.18f || texture < 1.6f) return false
+        val lift = free && share > 0.35f
         var cx = x0; var cy = y0; var cz = z0; val m = now.m; val f = focal
         for (level in 2 downTo 0) {
             val s = 1f / (1 shl level); val lw = w shr level; val lh = h shr level; val img = now.l[level]; val kk = kv[level]
@@ -104,7 +113,7 @@ internal class FloorTracker(val w: Int, val h: Int, private val focal: Float) {
                 }
                 am[1][0] = am[0][1]; am[2][0] = am[0][2]; am[2][1] = am[1][2]
                 // la hauteur change peu : elle ne bouge que si l'image l'exige vraiment
-                val soft = n * 2f; am[0][0] += soft; am[2][2] += soft; am[1][1] += soft * 3f
+                val soft = n * 2f; am[0][0] += soft; am[2][2] += soft; am[1][1] += soft * 3f; if (!lift) { am[0][1] = 0f; am[1][0] = 0f; am[1][2] = 0f; am[2][1] = 0f; am[1][3] = 0f }
                 if (!gauss()) return false
                 cx += am[0][3].coerceIn(-0.12f, 0.12f); cy = (cy + am[1][3].coerceIn(-0.08f, 0.08f)).coerceIn(0.22f, 2.1f); cz += am[2][3].coerceIn(-0.12f, 0.12f)
                 if (abs(am[0][3]) + abs(am[1][3]) + abs(am[2][3]) < 0.0004f) break

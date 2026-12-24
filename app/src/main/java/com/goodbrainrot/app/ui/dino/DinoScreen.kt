@@ -290,7 +290,8 @@ fun DinoScreen(onBack: () -> Unit, onOpenActivity: (String) -> Unit) {
 /** La question au parent : une phrase, deux boutons. Jamais reposée toute seule après un « non ». */
 @Composable
 private fun Ask(low: Boolean, onCamera: () -> Unit, onRoom: () -> Unit) {
-    Box(Modifier.fillMaxSize().background(Color(0x66302418)).clickable(remember { MutableInteractionSource() }, null) { }.padding(start = 16.dp, end = 16.dp, top = if (low) 8.dp else 66.dp, bottom = if (low) 8.dp else 16.dp), contentAlignment = Alignment.Center) {
+    Box(Modifier.bleed().fillMaxSize().background(Color(0x66302418)).clickable(remember { MutableInteractionSource() }, null) { }.clearAndSetSemantics { })
+    Box(Modifier.fillMaxSize().padding(start = 16.dp, end = 16.dp, top = if (low) 8.dp else 66.dp, bottom = if (low) 8.dp else 16.dp), contentAlignment = Alignment.Center) {
         Column(Modifier.widthIn(max = 520.dp).quizPaper(12, 28.dp, lift = 9.dp).padding(horizontal = 20.dp, vertical = if (low) 10.dp else 18.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(if (low) 7.dp else 13.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) { Image(painterResource(R.drawable.dino_home_icon), null, Modifier.size(if (low) 58.dp else 92.dp)); QuizText(stringResource(R.string.activity_dino), if (low) 23f else 28f, Modifier.weight(1f, fill = false), maxLines = 2, color = INK) }
             QuizText(stringResource(R.string.dino_parent), if (low) 15f else 17f, maxLines = 6, weight = androidx.compose.ui.text.font.FontWeight.Bold, color = INK.copy(alpha = 0.85f))

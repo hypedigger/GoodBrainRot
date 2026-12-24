@@ -73,7 +73,7 @@ class DinoTest {
         val f = 125f; val t = FloorTracker(160, 120, f); val img = FloatArray(160 * 120); val r = Random(4); val dt = 1f / 30f; var worst = 0f; var path = 0f; var last: Walk? = null; var x0 = 0f; var z0 = 0f; var end = 0f
         // un quart de tour autour du tapis en 6 s (environ 2 m de marche), avec le balancement des pas
         for (i in 0..180) { val u = i / 180f; val a = PI.toFloat() * 0.5f * u * u * (3 - 2 * u); val w = at(1.3f * sin(a), FloorTracker.START + 0.015f * sin(i * 0.35f), 1.3f * cos(a), 0f, 0f); if (i == 0) { x0 = w.x; z0 = w.z }
-            shot(w, f, ::rug, r, img); t.feed(img, w.m, dt); last?.let { path += sqrt((w.x - it.x) * (w.x - it.x) + (w.z - it.z) * (w.z - it.z)) }; last = w
+            shot(w, f, ::rug, r, img); t.hold(true); t.feed(img, w.m, dt); last?.let { path += sqrt((w.x - it.x) * (w.x - it.x) + (w.z - it.z) * (w.z - it.z)) }; last = w
             end = sqrt((t.x - (w.x - x0)) * (t.x - (w.x - x0)) + (t.z - (w.z - z0)) * (t.z - (w.z - z0))); worst = max(worst, end) }
         println("floor tracker: walked $path m, worst error $worst m, final $end m, height ${t.y}, trust ${t.trust}")
         assertTrue("lost the floor: $worst m after $path m", worst < 0.22f); assertTrue(t.trust > 0.5f)
@@ -86,9 +86,21 @@ class DinoTest {
             shot(w, f, ::rug, r, img)
             // l'orientation arrive 8 ms en retard, avec une erreur lente d'un demi-degré
             val p = poses[max(0, i - 1)].m; val m = FloatArray(9) { w.m[it] * 0.75f + p[it] * 0.25f }; val e = 0.5f * RAD * sin(i * 0.05f); for (c in 0..2) { val y = m[3 + c]; val z = m[6 + c]; m[3 + c] = y - e * z; m[6 + c] = z + e * y }
-            t.feed(img, m, 1f / 30f); worst = max(worst, sqrt((t.x / scale - (w.x - x0)) * (t.x / scale - (w.x - x0)) + (t.z / scale - (w.z - z0)) * (t.z / scale - (w.z - z0)))) }
+            t.hold(true); t.feed(img, m, 1f / 30f); worst = max(worst, sqrt((t.x / scale - (w.x - x0)) * (t.x / scale - (w.x - x0)) + (t.z / scale - (w.z - z0)) * (t.z / scale - (w.z - z0)))) }
         println("clumsy phone: worst error $worst m after 1.7 m, trust ${t.trust}")
         assertTrue("drifted by $worst m", worst < 0.25f)
+    }
+
+    /** Le téléphone regarde d'abord droit devant, vers un mur à motifs, et tourne : la hauteur, donc l'échelle, ne doit pas filer. */
+    @Test fun a_wall_never_changes_the_scale() {
+        for (placed in listOf(false, true)) {
+            val f = 125f; val t = FloorTracker(160, 120, f); val img = FloatArray(160 * 120); val r = Random(4); var worst = 0f; t.hold(placed)
+            for (i in 0..120) { val w = at(0.004f * i, FloorTracker.START, 1.3f, 1.2f * sin(i * 0.05f), -4.5f); shot(w, f, { _, _ -> 130f }, r, img); val m = w.m
+                for (v in 0 until 120) for (u in 0 until 160) { val a = u + 0.5f - 80f; val b = v + 0.5f - 60f; val dz = m[6] * a + m[7] * b + m[8] * f; if (dz >= -1f) continue
+                    val s = -2.5f / dz; val hx = w.x + (m[0] * a + m[1] * b + m[2] * f) * s; val hy = w.y + (m[3] * a + m[4] * b + m[5] * f) * s; img[v * 160 + u] = if (hy > 0f) rug(hx, hy) else rug(w.x + (hx - w.x) * w.y / (w.y - hy), w.z - 2.5f * w.y / (w.y - hy)) }
+                t.feed(img, m, 1f / 30f); worst = max(worst, abs(t.y - FloorTracker.START)) }
+            println("wall, placed $placed: height error $worst m, at ${t.x}, ${t.z}, trust ${t.trust}"); assertTrue("height went off by $worst (placed $placed)", worst < 0.12f)
+        }
     }
 
     @Test fun a_plain_floor_keeps_still_instead_of_guessing() {
