@@ -54,7 +54,6 @@ import androidx.compose.ui.unit.sp
 import com.goodbrainrot.app.QuizType
 import com.goodbrainrot.app.R
 import com.goodbrainrot.app.Settings
-import com.goodbrainrot.app.data.AgeBand
 import com.goodbrainrot.app.data.HighScores
 import com.goodbrainrot.app.data.Profiles
 import com.goodbrainrot.app.data.ScoreEntry
@@ -457,7 +456,7 @@ private fun gameRecords(all: Boolean): List<GameRecord> {
     val timed = listOf(
         Board(HighScores.Games.BUBBLES, Routes.BUBBLES, bubbles, R.drawable.ic_bubbles) to Settings.bubblesDurationNow(),
         Board(HighScores.Games.STARS, Routes.STARS, starRain, R.drawable.ic_star) to Settings.starsDurationNow()
-    ).filter { it.second != ARCADE_DEFAULT_DURATION && child.age != AgeBand.UNSET }.flatMap { (g, sec) ->
+    ).filter { it.second != ARCADE_DEFAULT_DURATION }.flatMap { (g, sec) ->
         val len = "%d:%02d".format(sec / 60, sec % 60)
         listOf(ArcadeLevel.CHILD to "", ArcadeLevel.EXPERT to (if (g.route == Routes.STARS) starStorm else expert) + " ").map { (lv, suffix) ->
             Board(arcadeScoreKey(g.key, lv, sec), g.route, "${g.name} · $suffix$len", g.icon)
