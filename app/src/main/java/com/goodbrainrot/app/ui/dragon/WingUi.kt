@@ -46,6 +46,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
@@ -116,7 +117,7 @@ internal fun WingMap(level: Int, look: Int, photos: WingPhotos, onChoose: (Int) 
         Row(Modifier.align(Alignment.TopEnd).padding(top = 10.dp, end = 12.dp).menuGlass(18.dp).padding(horizontal = 10.dp, vertical = 5.dp).clearAndSetSemantics { contentDescription = "$total / ${WingBook.LEVELS * 3}" }, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
             Canvas(Modifier.size(if (big) 26.dp else 19.dp)) { quizStar(center, size.minDimension * 0.44f, true) }; Text("$total", fontSize = if (big) 23.sp else 17.sp, fontWeight = FontWeight.Black, fontFamily = QuizFont, color = QuizInk, maxLines = 1)
         }
-        Column(Modifier.align(Alignment.BottomCenter).fillMaxWidth().background(Brush.verticalGradient(listOf(Color.Transparent, Color(0x8C0E1A26)))).padding(top = 18.dp, bottom = if (land) 8.dp else 16.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(if (land) 5.dp else 11.dp)) {
+        Column(Modifier.align(Alignment.BottomCenter).fillMaxWidth().drawBehind { drawRect(Brush.verticalGradient(listOf(Color.Transparent, Color(0x8C0E1A26)), 0f, size.height), Offset(-size.width, 0f), Size(size.width * 3f, size.height * 2f)) }.padding(top = 18.dp, bottom = if (land) 8.dp else 16.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(if (land) 5.dp else 11.dp)) {
             if (land) Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
                 Looks(look, total, photos, (disc * 0.62f).coerceAtLeast(46.dp), onLook); NamePlate(level, big, Modifier.weight(1f)); PlayButton(Modifier.width(if (big) 230.dp else 150.dp).height(if (big) 82.dp else 56.dp), onPlay)
             } else {
