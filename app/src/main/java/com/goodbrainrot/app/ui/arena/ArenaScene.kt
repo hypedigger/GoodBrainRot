@@ -322,8 +322,8 @@ internal class ArenaScene(first: Buddy, growth: Int, private val picture: (Strin
         l.grade[0] = 0.55f; l.grade[1] = 0.34f; l.grade[2] = 1.06f; l.spotCol.fill(0f); l.set(l.fade, 0.16f, 0.22f, 0.17f)
         back[3] = 1f; haze[0] = 0.15f; haze[1] = 0.23f; haze[2] = 0.23f
         if (place == GARDEN) { // le jour s'en va : le ciel est violet, les lanternes éclairent le rond
-            l.set(l.keyDir, -0.50f, 0.68f, 0.44f); l.set(l.keyCol, 2.05f, 1.36f, 0.92f); l.set(l.sky, 0.32f, 0.31f, 0.70f); l.set(l.ground, 0.17f, 0.11f, 0.17f); l.set(l.rim, 1.7f, 1.5f, 3.9f); l.set(l.fog, 0.050f, 0.040f, 0.115f); l.fogK = 0.17f; l.expo = 0.66f; back[3] = 0.30f; haze[0] = 0.13f; haze[1] = 0.10f; haze[2] = 0.22f
-            l.spot(0, -1.5f, 2.9f, -1.6f, -0.2f, 0f, 0.1f, 0.75f, 2.6f, 1.25f, 0.42f); l.spot(1, 1.55f, 3.0f, -1.8f, 0.3f, 0f, 0.1f, 0.75f, 2.6f, 1.25f, 0.42f) }
+            l.set(l.keyDir, -0.50f, 0.68f, 0.44f); l.set(l.keyCol, 2.35f, 1.44f, 0.80f); l.set(l.sky, 0.25f, 0.24f, 0.46f); l.set(l.ground, 0.17f, 0.11f, 0.17f); l.set(l.rim, 1.7f, 1.5f, 3.9f); l.set(l.fog, 0.050f, 0.040f, 0.115f); l.fogK = 0.17f; l.expo = 0.66f; back[3] = 0.30f; haze[0] = 0.13f; haze[1] = 0.10f; haze[2] = 0.22f
+            l.spot(0, -1.5f, 2.9f, -1.6f, -0.2f, 0f, 0.1f, 0.75f, 3.0f, 1.45f, 0.48f); l.spot(1, 1.55f, 3.0f, -1.8f, 0.3f, 0f, 0.1f, 0.75f, 3.0f, 1.45f, 0.48f) }
         l.expo *= 1f - veil * veil
         val dim = show.dim; if (dim > 0f) { val q = 1f - 0.62f * dim; for (i in 0..2) { l.keyCol[i] *= q; l.sky[i] *= q * (if (i == 2) 1.1f else 0.92f); l.ground[i] *= q; l.rim[i] *= q; l.fog[i] *= q } }
         show.lights(l)
