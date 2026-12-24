@@ -159,6 +159,7 @@ private fun BoxScope.Voyage(j: Journey, onOpen: (String) -> Unit, refresh: () ->
     var walking by remember { mutableStateOf(true) }
     var away by remember { mutableStateOf(false) }
     var flat by remember { mutableStateOf(false) }
+    var shown by remember { mutableStateOf(false) }
     var won by remember { mutableIntStateOf(0) }             // pièces du cadeau qui vient de s'ouvrir
     var nudge by remember { mutableIntStateOf(-1) }
 
@@ -167,7 +168,7 @@ private fun BoxScope.Voyage(j: Journey, onOpen: (String) -> Unit, refresh: () ->
     LaunchedEffect(scene) {
         var planks = scene.planks; val t0 = withFrameNanos { it }
         while (true) withFrameNanos { now ->
-            time = (now - t0) / 1e9f; tick++; flat = scene.failed; walking = !flat && (scene.walking || scene.isle < j.here); away = abs(scene.away) > 0.75f
+            time = (now - t0) / 1e9f; tick++; flat = scene.failed; shown = flat || scene.frames > 3; walking = !flat && (scene.walking || scene.isle < j.here); away = abs(scene.away) > 0.75f
             // chaque planche posée sonne une lame du xylophone, de plus en plus haut
             val p = scene.planks; if (p != planks) { planks = p; val f = 261.63 * 2.0.pow(SCALE[(p - 1).mod(SCALE.size)] / 12.0); if (!Instruments.xylophone.play(f, 0.6f)) SoundEngine.playXylo(f, 350, 0.6f) }
         }
@@ -199,6 +200,9 @@ private fun BoxScope.Voyage(j: Journey, onOpen: (String) -> Unit, refresh: () ->
         val pull = rememberDraggableState { d -> scene.drag += (if (w > h * 1.15f) -d else d) / isle }
         Box(Modifier.fillMaxSize().draggable(pull, if (w > h * 1.15f) Orientation.Horizontal else Orientation.Vertical, onDragStarted = { scene.held = true }, onDragStopped = { scene.held = false })) {
             if (!flat) key(view) { AndroidView(factory = { view.also { it.onResume() } }, modifier = Modifier.fillMaxSize()) }
+            // la mer, le temps que la 3D se prépare
+            val veil by androidx.compose.animation.core.animateFloatAsState(if (shown) 0f else 1f, androidx.compose.animation.core.tween(500), label = "veil")
+            if (veil > 0f) Box(Modifier.fillMaxSize().graphicsLayer { alpha = veil }.background(Color(0xFF14A9D6)))
             for (i in j.spots.indices) key(i) { Medal(j, i, scene, { tick }, { time }, i == nudge, won > 0 && i == j.here, big, flat, w, h, onNudged = { nudge = -1 }) { touch(i) } }
         }
     }
