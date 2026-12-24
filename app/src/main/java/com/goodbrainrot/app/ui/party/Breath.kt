@@ -61,30 +61,31 @@ internal class BreathSense(private val rate: Int = 16000) {
  * mesurer la force du souffle, puis il est écrasé par le suivant.
  */
 internal class Breath(private val context: Context) {
-    @Volatile private var on = false
-    private var thread: Thread? = null
+    /** Une écoute : chacune a son interrupteur, pour qu'une nouvelle ne rallume jamais la précédente. */
+    private class Ear { @Volatile var on = true }
+    private var ear: Ear? = null
 
     val allowed: Boolean get() = ContextCompat.checkSelfPermission(context, Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED
 
     /** Écoute et donne la force du souffle à [heard] ; faux si ce n'est pas permis ou pas possible. */
     @SuppressLint("MissingPermission")
     fun start(heard: (Float) -> Unit): Boolean {
-        if (on) return true
+        if (ear?.on == true) return true
         if (!allowed || !context.packageManager.hasSystemFeature(PackageManager.FEATURE_MICROPHONE)) return false
         val size = max(AudioRecord.getMinBufferSize(RATE, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT), 4096)
         val rec = try { AudioRecord(MediaRecorder.AudioSource.MIC, RATE, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT, size) } catch (e: Exception) { Log.w("Party", "mic", e); return false }
         if (rec.state != AudioRecord.STATE_INITIALIZED) { rec.release(); return false }
-        on = true
-        thread = Thread({
+        val mine = Ear(); ear = mine
+        Thread({
             try {
                 rec.startRecording()
                 val sense = BreathSense(RATE); val buf = ShortArray(640)
-                while (on) { val n = rec.read(buf, 0, buf.size); if (n < 0) break; sense.feed(buf, n); heard(sense.level) }
-            } catch (e: Exception) { Log.w("Party", "mic", e) } finally { heard(0f); try { rec.stop() } catch (_: Exception) {}; rec.release() }
+                while (mine.on) { val n = rec.read(buf, 0, buf.size); if (n < 0) break; sense.feed(buf, n); heard(sense.level) }
+            } catch (e: Exception) { Log.w("Party", "mic", e) } finally { mine.on = false; heard(0f); try { rec.stop() } catch (_: Exception) {}; rec.release() }
         }, "breath").apply { isDaemon = true; start() }
         return true
     }
-    fun stop() { on = false; thread = null }
+    fun stop() { ear?.on = false; ear = null }
 
     private companion object { const val RATE = 16000 }
 }

@@ -215,6 +215,7 @@ internal fun LittleScreen(kind: LittleKind, onBack: () -> Unit, onOpenReward: (S
                 if (kind == LittleKind.PUZZLE) {
                     val now = if (pieces in PIECES) pieces else puzzlePieces(Profiles.current().age, round)
                     PiecesChip(now) {
+                        if (turn.game.toys.all { it.placed }) return@PiecesChip      // puzzle fini : on laisse la fête aller au bout
                         val all = PIECES.keys.toList(); pieces = all[(all.indexOf(now) + 1) % all.size]; ChildData.put(PIECES_KEY to pieces)
                     }
                 }
