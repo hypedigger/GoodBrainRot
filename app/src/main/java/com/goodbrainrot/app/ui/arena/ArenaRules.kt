@@ -10,7 +10,7 @@ import kotlin.random.Random
 // Les Copains Boing — les règles : ce que l'enfant apprend donne des pouvoirs à son compagnon et le fait grandir ;
 // les rivaux sont tirés à sa mesure. Du calcul pur, sans Android, vérifié par ArenaTest.
 //
-// Personne ne se bat pour de vrai : on se chatouille à coups de mousse. Une jauge de fou rire monte ; celui qui
+// Personne ne se bat pour de vrai : on se chatouille à coups de fougère. Une jauge de fou rire monte ; celui qui
 // n'en peut plus de rire s'envole hors du rond en rebondissant.
 // ===========================================================================
 

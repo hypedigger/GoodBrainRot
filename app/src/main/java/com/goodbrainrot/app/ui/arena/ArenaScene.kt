@@ -7,7 +7,6 @@ import com.goodbrainrot.app.ui.garden.SMesh
 import com.goodbrainrot.app.ui.garden.sstep
 import com.goodbrainrot.app.ui.toy.ToyProg
 import com.goodbrainrot.app.ui.toy.ToyScene
-import com.goodbrainrot.app.ui.toy.mat
 import com.goodbrainrot.app.ui.toy.paint
 import com.goodbrainrot.app.ui.toy.paintMix
 import com.goodbrainrot.app.ui.toy.pebble
@@ -106,16 +105,16 @@ internal class ArenaScene(first: Buddy, growth: Int, private val picture: (Strin
         val b = MB(); val w = wanted
         meBeast = Beast(w.first, w.second)
         clearing = Clearing(b)
-        starM = take(b) { b.mat(0.9f, 0.12f) { b.paint(rgb(0xFFCB2E)); b.puffy(0.30f, 50, 6, starEdge(1f)) } }
-        heartM = take(b) { b.mat(0.9f, 0.05f) { b.paint(rgb(0xFF4F7F)); b.puffy(0.34f, 48, 7, heartEdge(1f)) } }
-        noteM = take(b) { b.mat(0.8f) { b.paint(floatArrayOf(1f, 1f, 1f)); b.push(); b.translate(-0.25f, -0.62f, 0f); b.rotate(22f, 0f, 0f, 1f); b.pebble(0f, 0f, 0f, 0.36f, 0.26f, 0.2f, 12, 16); b.pop(); b.rope(floatArrayOf(0.06f, -0.6f, 0f, 0.06f, 0.1f, 0f, 0.06f, 0.85f, 0f), 0.085f, 0.085f, 10, 2); b.rope(floatArrayOf(0.06f, 0.85f, 0f, 0.40f, 0.62f, 0f, 0.46f, 0.22f, 0f), 0.11f, 0.05f, 10, 4) } }
-        zedM = take(b) { b.mat(0.6f) { b.paint(rgb(0xBFD2FF)); b.rope(floatArrayOf(-0.6f, 0.7f, 0f, 0.6f, 0.7f, 0f), 0.16f, 0.16f, 10, 2); b.rope(floatArrayOf(0.6f, 0.7f, 0f, -0.6f, -0.7f, 0f), 0.16f, 0.16f, 10, 2); b.rope(floatArrayOf(-0.6f, -0.7f, 0f, 0.6f, -0.7f, 0f), 0.16f, 0.16f, 10, 2) } }
-        ballM = take(b) { b.mat(0.55f) { b.paint(floatArrayOf(1f, 1f, 1f)); b.pebble(0f, 0f, 0f, 1f, 1f, 1f, 12, 16, 2f) } }
+        starM = take(b) { b.wild(LEAF, 0.35f, 0.10f) { b.paint(rgb(0xE6AE38)); b.puffy(0.30f, 50, 6, starEdge(1f)) } }
+        heartM = take(b) { b.wild(LEAF, 0.15f, 0.05f) { b.paint(rgb(0xD4506A)); b.puffy(0.34f, 48, 7, heartEdge(1f)) } }
+        noteM = take(b) { b.wild(SMOOTH, 0.10f, 0.06f) { b.paint(floatArrayOf(1f, 1f, 1f)); b.push(); b.translate(-0.25f, -0.62f, 0f); b.rotate(22f, 0f, 0f, 1f); b.pebble(0f, 0f, 0f, 0.36f, 0.26f, 0.2f, 12, 16); b.pop(); b.rope(floatArrayOf(0.06f, -0.6f, 0f, 0.06f, 0.1f, 0f, 0.06f, 0.85f, 0f), 0.085f, 0.085f, 10, 2); b.rope(floatArrayOf(0.06f, 0.85f, 0f, 0.40f, 0.62f, 0f, 0.46f, 0.22f, 0f), 0.11f, 0.05f, 10, 4) } }
+        zedM = take(b) { b.wild(SMOOTH, 0.10f, 0.12f) { b.paint(rgb(0xBFD2FF)); b.rope(floatArrayOf(-0.6f, 0.7f, 0f, 0.6f, 0.7f, 0f), 0.16f, 0.16f, 10, 2); b.rope(floatArrayOf(0.6f, 0.7f, 0f, -0.6f, -0.7f, 0f), 0.16f, 0.16f, 10, 2); b.rope(floatArrayOf(-0.6f, -0.7f, 0f, 0.6f, -0.7f, 0f), 0.16f, 0.16f, 10, 2) } }
+        ballM = take(b) { b.wild(SMOOTH, 0.30f) { b.paint(floatArrayOf(1f, 1f, 1f)); b.pebble(0f, 0f, 0f, 1f, 1f, 1f, 12, 16, 2f) } }
         show.build(b); aside.join()
     }
 
     // ================================================================== une image
-    private var speed = 1f; private var slow = 1f; private var slowLeft = 0f; private var carry = 0f
+    private var carry = 0f
     private var shake = 0f; private var cheer = 0f; private var intro = 0f; private var party = 0f; private var petT = 0f; private var mix = 0f
     private var trick = 0; private var trickT = 9f; private var idle = 0f
     private var focusX = 0f; private var focusY = 0.8f; private var zoom = 1f; private var landed = false; private var landedFoe = false; private var bounce = 0
@@ -124,29 +123,27 @@ internal class ArenaScene(first: Buddy, growth: Int, private val picture: (Strin
 
     fun snd(k: String, v: Float = 1f, r: Float = 1f) { try { ears.execute { sound(k, v, r) } } catch (_: java.util.concurrent.RejectedExecutionException) {} }
     fun jolt(k: Float) { shake = max(shake, k) }
-    fun slowmo(k: Float, s: Float) { slow = k; slowLeft = s }
     fun roar(k: Float) { cheer = min(1.6f, cheer + k) }
 
     override fun frame(dt: Float) {
         nextMe?.let { meBeast = it; nextMe = null; warm(it.all); if (phase == Phase.PET) { meRig.bump(-7f); trick = 1; trickT = 0f; puffs(0f, 0.1f, 0.2f, 8, 0.5f) } }
         // ([over] tombe avant que [sim] change : qui voit le nouveau match ne voit jamais la fin de l'ancien)
-        nextFight?.let { nextFight = null; if (it.ticket != ticket.get()) return@let; over = false; sim = it.sim; foeBeast = it.foe; phase = Phase.INTRO; intro = 0f; party = 0f; bounce = 0; landed = false; landedFoe = false; shouts.clear(); carry = 0f; slowLeft = 0f; show.reset(); laughMe = 0f; laughFoe = 0f; energy = 0f; foeEnergy = 0f; ring = -1f; danger = -1f }
+        nextFight?.let { nextFight = null; if (it.ticket != ticket.get()) return@let; over = false; sim = it.sim; foeBeast = it.foe; phase = Phase.INTRO; intro = 0f; party = 0f; bounce = 0; landed = false; landedFoe = false; shouts.clear(); carry = 0f; show.reset(); laughMe = 0f; laughFoe = 0f; energy = 0f; foeEnergy = 0f; ring = -1f; danger = -1f }
         while (true) command(inbox.poll() ?: break)
-        val real = dt * tempo
-        slowLeft = max(0f, slowLeft - real); speed += ((if (slowLeft > 0f) slow else 1f) - speed) * (1f - exp(-real * 26f)); val d = real * speed
+        val d = dt * tempo
         shake *= exp(-dt * 7f); cheer += ((if (phase == Phase.PARTY) 1f else if (phase == Phase.PET) 0.12f else 0.32f) - cheer) * (1f - exp(-dt * 1.6f))
         light.balls.fill(0f); beasts.clear()
         meRig.rest(clock); foeRig.rest(clock + 1.7f)
         when (phase) {
-            Phase.PET -> pet(real)
-            Phase.INTRO -> { opening(real); if (intro > 2.9f) phase = Phase.FIGHT }
+            Phase.PET -> pet(d)
+            Phase.INTRO -> { opening(d); if (intro > 2.9f) phase = Phase.FIGHT }
             Phase.FIGHT -> { fighting(d); if (sim!!.done && sim!!.after > 0.2f) { phase = Phase.PARTY; party = 0f } }
-            Phase.PARTY -> { party += real; fighting(d); if (party > 3.6f) over = true }
+            Phase.PARTY -> { party += d; fighting(d); if (party > 3.6f) over = true }
         }
         view(dt); lighting()
         val s = sim
         if (phase != Phase.PET && s != null) { show.draw(d, s); foeRig.solve(foeBeast!!, d); foeRig.draw(this, foeBeast!!); ball(3, foeRig) }
-        meRig.solve(meBeast, if (phase == Phase.PET) real else d); meRig.draw(this, meBeast); ball(0, meRig)
+        meRig.solve(meBeast, d); meRig.draw(this, meBeast); ball(0, meRig)
         particles(d)
         scenery(dt)      // du plus proche au plus lointain : ce que les compagnons cachent n'est pas calculé
     }

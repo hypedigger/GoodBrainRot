@@ -56,7 +56,7 @@ void matter(int m, vec3 o, vec3 on, inout vec3 b, inout vec3 n, inout float ao, 
         float mo = smoothstep(0.50, 0.66, t.r + 0.10 * n.z) * smoothstep(3.0, 0.2, vWp.y); b = mix(b, vec3(0.075, 0.115, 0.022) * (0.5 + u.g), mo * 0.8);
     }
     else if (m == 6) { vec4 t = tri3(o * 1.3, on); vec4 u = tri3(o * 4.7, on); float f = u.g * 0.7 + u.r * 0.3; b *= 0.40 + 0.80 * f + 0.45 * t.r; n = bump(n, f, 0.030); trans = 0.30; }
-    else if (m == 7) { vec4 t = tri3(o * 2.2, on); b *= 0.72 + 0.50 * smoothstep(0.05, 0.40, t.a) * (0.8 + 0.4 * t.r); n = bump(n, smoothstep(0.0, 0.30, t.a), 0.012); }
+    else if (m == 7) { vec4 t = tri3(o * 3.3, on); b *= 0.84 + 0.24 * smoothstep(0.02, 0.45, t.a) * (0.7 + 0.6 * t.r); n = bump(n, smoothstep(0.0, 0.35, t.a), 0.006); }
 }
 """
 
@@ -69,7 +69,8 @@ out vec4 frag;
 void main() {
     if (uKind > 6.5) { frag = vec4(vCol.rgb * uTint.rgb, 0.0); return; }
     vec3 n = normalize(vN); vec3 base = vCol.rgb * uTint.rgb; base *= base; float ao = vCol.a; float trans = 0.0;
-    int m = int(vUV.x); float gloss = clamp(fract(vUV.x) * uMat.x, 0.0, 1.0); float sh;
+    int m = int(vUV.x); float gloss = clamp(fract(vUV.x) * uMat.x, 0.0, 1.0); float sh; vec3 ob = vObj;
+    if (uKind < -0.5) { m = int(-uKind - 0.5); gloss = uMat.x; ob = vWp; }      // tuyau souple : sa matière vient du genre
     if (uKind > 5.5) {
         // le sol : terre battue au milieu, mousse et litière de feuilles autour ; vCol.r : part de terre
         vec2 p = vWp.xz; vec4 a = texture(uNoise, p * 0.155); vec4 b = texture(uNoise, p.yx * 0.52 + 0.37); vec4 d = texture(uNoise, p * 1.7 + 0.11);
@@ -81,7 +82,7 @@ void main() {
         sh = shadowAt(vSh) * dapple(vWp); ao *= contact(vWp, vec3(0.0, 1.0, 0.0));
     } else {
         if (m == 3 || m == 4) n = faceforward(n, vWp - uEye, n); else if (!gl_FrontFacing && uMat.w > 0.5) n = -n;
-        matter(m, vObj, abs(normalize(vN)), base, n, ao, trans);
+        matter(m, ob, abs(normalize(vN)), base, n, ao, trans);
         sh = (uKind > 4.5 ? 1.0 : shadowAt(vSh)) * dapple(vWp);
         if (uKind < 4.5) ao *= 0.35 + 0.65 * contact(vWp, n);
     }

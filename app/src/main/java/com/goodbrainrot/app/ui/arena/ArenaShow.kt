@@ -6,12 +6,11 @@ import com.goodbrainrot.app.ui.garden.SMesh
 import com.goodbrainrot.app.ui.garden.SN
 import com.goodbrainrot.app.ui.garden.sstep
 import com.goodbrainrot.app.ui.toy.ToyLight
-import com.goodbrainrot.app.ui.toy.brick
-import com.goodbrainrot.app.ui.toy.mat
 import com.goodbrainrot.app.ui.toy.paint
 import com.goodbrainrot.app.ui.toy.paintMix
 import com.goodbrainrot.app.ui.toy.pebble
 import com.goodbrainrot.app.ui.toy.rgb
+import com.goodbrainrot.app.ui.toy.turned
 import kotlin.math.PI
 import kotlin.math.abs
 import kotlin.math.cos
@@ -21,6 +20,8 @@ import kotlin.math.sin
 
 private const val TAU = 6.2831853f
 private const val PIF = 3.1415927f
+/** Matière d'un tuyau souple (voir ForestShaders : genre négatif). */
+private const val SKIN_SMOOTH = -1f - SMOOTH; private const val SKIN_HIDE = -1f - HIDE
 
 /**
  * Les numéros : un par pouvoir, chacun avec ses accessoires géants. [draw] est appelé à chaque image après la posture ordinaire ;
@@ -38,7 +39,7 @@ internal class ArenaShow(private val g: ArenaScene) {
     private var disco = 0f
     private val twins = arrayOf(Rig(-1), Rig(-1)); private val twinsR = arrayOf(Rig(1), Rig(1))
     private val m = FloatArray(16)
-    private val rainbow = listOf(0xFF4D5E, 0xFF9A3D, 0xFFD93D, 0x4CCB6B, 0x3F9DF2, 0x9A62EA).map { rgb(it.toLong()) }
+    private val rainbow = listOf(0xC9493C, 0xDB8A34, 0xE2BC48, 0x74A344, 0x4B86B4, 0x7E64AC).map { rgb(it.toLong()) }
 
     fun reset() { cast = null; wide = 1f; dim = 0f; disco = 0f; tall = 0f }
     fun start(s: ArenaSim, f: Fighter) { cast = f; power = f.cast; level = f.castLevel; pt = 0f; t = 0f; @Suppress("UNUSED_EXPRESSION") s }
@@ -46,52 +47,109 @@ internal class ArenaShow(private val g: ArenaScene) {
     // ================================================================== accessoires
     fun build(b: MB) { b0 = b; prepare(listOf(Power.START)) }
     private fun make(k: String, block: MB.() -> Unit) { if (k in mesh) return; val b = b0!!; b.clear(); b.block(); mesh[k] = b.build().also { g.warm(listOf(it)) } }
-    private fun torus(r: Float, q: Float, sides: Int = 0): MB.() -> Unit = { rope(FloatArray((if (sides == 0) 33 else sides * 4 + 1) * 3) { i -> val n = if (sides == 0) 32 else sides * 4; val k = (i / 3) % n
-        val (x, y) = if (sides == 0) cos(k * TAU / n) * r to sin(k * TAU / n) * r else { val c = k / 4; val f = (k % 4) / 4f; val a = (c + 0.5f) * TAU / sides - PIF / 2f; val e = (c + 1.5f) * TAU / sides - PIF / 2f; (cos(a) + (cos(e) - cos(a)) * f) * r * 1.2f to (sin(a) + (sin(e) - sin(a)) * f) * r * 1.2f }
-        when (i % 3) { 0 -> x; 1 -> 0f; else -> y } }, q, q, 14, if (sides == 0) 2 else 3) }
-    /** Grosse lettre ou gros chiffre en mousse, tracé au boudin ; traits séparés par des listes. */
-    private fun glyph(k: String, c: FloatArray, vararg strokes: FloatArray) = make(k) { mat(0.55f) { paint(c); for (s in strokes) rope(FloatArray(s.size / 2 * 3) { i -> when (i % 3) { 0 -> s[i / 3 * 2] * 0.36f; 1 -> s[i / 3 * 2 + 1] * 0.36f; else -> 0f } }, 0.105f, 0.105f, 14, 5) } }
+    /** Cerceau de sarments tressés, garni de feuilles [c] ; [sides] : 0 rond, 4 carré, 3 triangle. */
+    private fun hoopOf(r: Float, q: Float, sides: Int, c: FloatArray): MB.() -> Unit = {
+        val n = if (sides == 0) 48 else sides * 12
+        fun at(k: Int, o: FloatArray) { val i = k % n; if (sides == 0) { o[0] = cos(i * TAU / n) * r; o[1] = sin(i * TAU / n) * r } else { val e = n / sides; val j = i / e; val f = (i % e) / e.toFloat(); val a = (j + 0.5f) * TAU / sides - PIF / 2f; val b = a + TAU / sides; o[0] = (cos(a) + (cos(b) - cos(a)) * f) * r * 1.2f; o[1] = (sin(a) + (sin(b) - sin(a)) * f) * r * 1.2f } }
+        val o = FloatArray(2)
+        for (w in 0..2) wild(WOOD, 0.05f) { paint(rgb(if (w == 1) 0x8E6844 else 0x6F4F34)); rope(FloatArray((n + 1) * 3) { i -> at(i / 3, o); val a = (i / 3) * TAU * (if (sides == 0) 6 else sides * 2) / n + w * TAU / 3f; val l = kotlin.math.sqrt(o[0] * o[0] + o[1] * o[1]); val e = 1f + q * 0.55f * cos(a) / l; when (i % 3) { 0 -> o[0] * e; 1 -> q * 0.55f * sin(a); else -> o[1] * e } }, q * 0.52f, q * 0.52f, 8, 1) }
+        wild(LEAF, 0.15f) { val m = n / 2; for (k in 0 until m) { at(k * 2, o); val a = k * 2.39996f; push(); translate(o[0], q * 0.6f * sin(a), o[1]); rotate(k * 137.5f, 0f, 1f, 0f); rotate(58f + 40f * SN.hash(k, 2, 5), 1f, 0f, 0f); paint(c, 0.78f + 0.40f * SN.hash(k, 4, 1)); leaf(0.12f + 0.05f * SN.hash(k, 1, 1), 0.036f, 0.3f, 0.25f); pop() } }
+    }
+    /** Ronde de feuilles emportées par le vent, rayon 1. */
+    private fun gust(n: Int, big: Float, cs: List<FloatArray>): MB.() -> Unit = { wild(LEAF, 0.15f) { for (k in 0 until n) { val a = (k + 0.5f * SN.hash(k, 1, 7)) * 360f / n; push(); rotate(a, 0f, 1f, 0f); translate(0f, 0.20f * (SN.hash(k, 3, 7) - 0.5f), 1f + 0.12f * (SN.hash(k, 5, 7) - 0.5f)); rotate(90f, 0f, 0f, 1f); rotate(80f * (SN.hash(k, 6, 7) - 0.5f), 1f, 0f, 0f); rotate(70f * (SN.hash(k, 9, 7) - 0.5f), 0f, 1f, 0f); paint(cs[k % cs.size], 0.86f + 0.24f * SN.hash(k, 8, 7)); val s = big * (0.7f + 0.6f * SN.hash(k, 2, 7)); leaf(s, s * 0.30f, 0.3f, 0.35f); pop() } } }
+    /** Grande lettre ou grand chiffre de mousse, comme un buisson taillé, semé de petites fleurs ; traits séparés par des listes. */
+    private fun glyph(k: String, c: FloatArray, vararg strokes: FloatArray) = make(k) {
+        fun pts(s: FloatArray) = FloatArray(s.size / 2 * 3) { i -> when (i % 3) { 0 -> s[i / 3 * 2] * 0.36f; 1 -> s[i / 3 * 2 + 1] * 0.36f; else -> 0f } }
+        var id = 0
+        for (s in strokes) { wild(MOSS, 0f) { paint(c, 0.62f); rope(pts(s), 0.082f, 0.082f, 12, 5) }
+            for (i in 0 until s.size / 2 - 1) { val x0 = s[i * 2] * 0.36f; val y0 = s[i * 2 + 1] * 0.36f; val x1 = s[i * 2 + 2] * 0.36f; val y1 = s[i * 2 + 3] * 0.36f; val l = kotlin.math.hypot(x1 - x0, y1 - y0); val n = max(2, (l * 150f).toInt())
+                for (j in 0..n) { val u = j / n.toFloat(); val a = id * 2.39996f; val nx = -(y1 - y0) / l; val ny = (x1 - x0) / l; val r = 0.072f; val x = x0 + (x1 - x0) * u + nx * cos(a) * r; val y = y0 + (y1 - y0) * u + ny * cos(a) * r; val z = sin(a) * r; val q = 0.024f + 0.010f * SN.hash(id, 1, 5)
+                    wild(MOSS, 0f) { paint(c, 0.80f + 0.32f * SN.hash(id, 2, 5)); pebble(x, y, z, q, q, q, 7, 10) }
+                    if (id % 9 == 4 && z > 0f) { wild(SMOOTH, 0.05f) { paint(rgb(0xF6F0E2)); for (h in 0..4) pebble(x + 0.020f * cos(h * TAU / 5f), y + 0.020f * sin(h * TAU / 5f), z + 0.030f, 0.013f, 0.013f, 0.006f, 5, 7); paint(rgb(0xE8AE30)); pebble(x, y, z + 0.034f, 0.010f, 0.010f, 0.007f, 5, 7) } }
+                    id++ } } }
+    }
     private fun arcOf(cx: Float, cy: Float, rx: Float, ry: Float, a0: Float, a1: Float, n: Int = 8) = FloatArray((n + 1) * 2) { i -> val a = Math.toRadians((a0 + (a1 - a0) * (i / 2) / n).toDouble()).toFloat(); if (i % 2 == 0) cx + cos(a) * rx else cy + sin(a) * ry }
 
     /** Fabrique ce qu'il faut pour ces pouvoirs (fil d'arrière-plan). */
     fun prepare(ps: List<Power>) {
-        val white = floatArrayOf(1f, 1f, 1f); val ink = rgb(0x1B1420)
+        val white = floatArrayOf(1f, 1f, 1f)
         for (p in ps) when (p) {
-            Power.START, Power.SHOUT -> make("ring") { mat(0.4f) { paint(white); torus(1f, 0.055f)() } }
+            Power.START -> make("whirl", gust(26, 0.30f, listOf(rgb(0xD9862C), rgb(0xE8B23C), rgb(0xB4512A), rgb(0x9AA83C))))
+            Power.SHOUT -> make("ring", gust(20, 0.20f, listOf(rgb(0xB9CF6A), rgb(0x8FB348), rgb(0xE3D27A))))
             Power.LETTERS -> { // les trois premières lettres : A B C, ou А Б В en russe
-                glyph("L0", rainbow[0], floatArrayOf(-0.8f, -1f, 0f, 1f), floatArrayOf(0f, 1f, 0.8f, -1f), floatArrayOf(-0.45f, -0.25f, 0.45f, -0.25f))
+                glyph("L0", rgb(0xC4603A), floatArrayOf(-0.8f, -1f, 0f, 1f), floatArrayOf(0f, 1f, 0.8f, -1f), floatArrayOf(-0.45f, -0.25f, 0.45f, -0.25f))
                 val low = arcOf(-0.1f, -0.5f, 0.75f, 0.5f, 90f, -90f); val bar = floatArrayOf(-0.6f, 1f, -0.6f, 0f, -0.6f, -1f); val hi = arcOf(-0.1f, 0.5f, 0.62f, 0.5f, 90f, -90f)
                 if (java.util.Locale.getDefault().language == "ru" || com.goodbrainrot.app.audio.Tts.currentLocale().language == "ru") {
-                    glyph("L1", rainbow[4], bar, floatArrayOf(-0.6f, 1f, 0.6f, 1f), floatArrayOf(-0.6f, 0f, -0.1f, 0f), low, floatArrayOf(-0.6f, -1f, -0.1f, -1f))
-                    glyph("L2", rainbow[3], bar, floatArrayOf(-0.6f, 1f, -0.1f, 1f), hi, floatArrayOf(-0.6f, 0f, -0.1f, 0f), low, floatArrayOf(-0.6f, -1f, -0.1f, -1f))
-                } else { glyph("L1", rainbow[4], bar, floatArrayOf(-0.6f, 1f, -0.1f, 1f), hi, floatArrayOf(-0.6f, 0f, -0.1f, 0f), low, floatArrayOf(-0.6f, -1f, -0.1f, -1f)); glyph("L2", rainbow[3], arcOf(0.1f, 0f, 0.85f, 1f, 48f, 312f, 12)) }
+                    glyph("L1", rgb(0xD8A636), bar, floatArrayOf(-0.6f, 1f, 0.6f, 1f), floatArrayOf(-0.6f, 0f, -0.1f, 0f), low, floatArrayOf(-0.6f, -1f, -0.1f, -1f))
+                    glyph("L2", rgb(0x86A840), bar, floatArrayOf(-0.6f, 1f, -0.1f, 1f), hi, floatArrayOf(-0.6f, 0f, -0.1f, 0f), low, floatArrayOf(-0.6f, -1f, -0.1f, -1f))
+                } else { glyph("L1", rgb(0xD8A636), bar, floatArrayOf(-0.6f, 1f, -0.1f, 1f), hi, floatArrayOf(-0.6f, 0f, -0.1f, 0f), low, floatArrayOf(-0.6f, -1f, -0.1f, -1f)); glyph("L2", rgb(0x86A840), arcOf(0.1f, 0f, 0.85f, 1f, 48f, 312f, 12)) }
             }
-            Power.NUMBERS, Power.TWINS -> { glyph("N1", rainbow[1], floatArrayOf(-0.4f, 0.6f, 0.08f, 1f), floatArrayOf(0.08f, 1f, 0.08f, 0f, 0.08f, -1f), floatArrayOf(-0.4f, -1f, 0.55f, -1f))
-                glyph("N2", rainbow[4], floatArrayOf(-0.6f, 0.5f, -0.42f, 0.9f, 0.05f, 1.02f, 0.52f, 0.8f, 0.55f, 0.35f, 0.15f, -0.25f, -0.6f, -1f), floatArrayOf(-0.6f, -1f, 0.65f, -1f))
-                glyph("N3", rainbow[5], floatArrayOf(-0.55f, 0.75f, -0.1f, 1.02f, 0.42f, 0.85f, 0.45f, 0.35f, -0.05f, 0.05f), floatArrayOf(-0.05f, 0.05f, 0.5f, -0.15f, 0.6f, -0.6f, 0.15f, -1f, -0.6f, -0.75f)) }
-            Power.SHAPES -> { make("S0") { mat(0.55f) { paint(rainbow[4]); torus(0.44f, 0.085f)() } }; make("S1") { mat(0.55f) { paint(rainbow[1]); torus(0.44f, 0.085f, 4)() } }; make("S2") { mat(0.55f) { paint(rainbow[3]); torus(0.46f, 0.085f, 3)() } } }
-            Power.BUMPER -> make("car") {
-                mat(0.95f) { paint(rgb(0xF5473F)); pebble(0f, 0.30f, 0f, 0.44f, 0.24f, 0.62f, 24, 34, 3f); paint(rgb(0xFFF2E0)); pebble(0f, 0.50f, 0.02f, 0.30f, 0.05f, 0.36f, 12, 24, 2.6f) }
-                mat(0.45f) { paint(rgb(0x3A3550)); val n = 32; rope(FloatArray((n + 1) * 3) { i -> val a = (i / 3) * TAU / n; when (i % 3) { 0 -> cos(a) * 0.52f; 1 -> 0.20f; else -> sin(a) * 0.70f } }, 0.10f, 0.10f, 14, 2); for (x in intArrayOf(-1, 1)) for (z in intArrayOf(-1, 1)) { push(); translate(x * 0.40f, 0.12f, z * 0.40f); pebble(0f, 0f, 0f, 0.08f, 0.13f, 0.13f, 12, 16, 2.4f); pop() } }
-                mat(1f, 0.25f) { paint(rgb(0xFFE680)); for (x in intArrayOf(-1, 1)) pebble(x * 0.22f, 0.36f, 0.56f, 0.075f, 0.075f, 0.05f, 12, 16) }
-                mat(0.7f) { paint(rgb(0xFFC42E)); rope(floatArrayOf(0f, 0.3f, -0.5f, 0f, 0.8f, -0.56f, 0f, 1.35f, -0.60f), 0.022f, 0.02f, 8, 3); paint(rgb(0x4C8BF5)); pebble(0f, 1.38f, -0.60f, 0.06f, 0.06f, 0.06f, 10, 12); push(); translate(0f, 1.36f, -0.60f); paint(rgb(0xFFD93D)); for (k in 0..0) { push(); translate(0f, -0.14f, -0.2f); rotate(90f, 0f, 1f, 0f); puffy(0.02f, 40, 4, starEdge(0.17f)); pop() }; pop() }
+            Power.NUMBERS, Power.TWINS -> { glyph("N1", rgb(0xD8A636), floatArrayOf(-0.4f, 0.6f, 0.08f, 1f), floatArrayOf(0.08f, 1f, 0.08f, 0f, 0.08f, -1f), floatArrayOf(-0.4f, -1f, 0.55f, -1f))
+                glyph("N2", rgb(0x86A840), floatArrayOf(-0.6f, 0.5f, -0.42f, 0.9f, 0.05f, 1.02f, 0.52f, 0.8f, 0.55f, 0.35f, 0.15f, -0.25f, -0.6f, -1f), floatArrayOf(-0.6f, -1f, 0.65f, -1f))
+                glyph("N3", rgb(0xC4603A), floatArrayOf(-0.55f, 0.75f, -0.1f, 1.02f, 0.42f, 0.85f, 0.45f, 0.35f, -0.05f, 0.05f), floatArrayOf(-0.05f, 0.05f, 0.5f, -0.15f, 0.6f, -0.6f, 0.15f, -1f, -0.6f, -0.75f)) }
+            Power.SHAPES -> { make("S0", hoopOf(0.44f, 0.065f, 0, rgb(0x7FA63A))); make("S1", hoopOf(0.44f, 0.065f, 4, rgb(0xE0A234))); make("S2", hoopOf(0.46f, 0.065f, 3, rgb(0xC2562C))) }
+            Power.BUMPER -> make("car") { // un chariot taillé dans une bûche, roues en rondelles, pare-chocs de mousse
+                val end = rgb(0xC79A66)
+                push(); translate(0f, 0.36f, 0f); rotate(90f, 1f, 0f, 0f)
+                wild(BARK, 0.02f) { paint(rgb(0x8A6748)); turned(floatArrayOf(-0.60f, -0.58f, 0f, 0.58f, 0.60f), floatArrayOf(0.275f, 0.30f, 0.315f, 0.30f, 0.275f), 40, 20) }
+                for (s in intArrayOf(-1, 1)) wild(WOOD, 0.06f) { push(); translate(0f, s * 0.592f, 0f); pebble(0f, 0f, 0f, 0.278f, 0.018f, 0.278f, 10, 44, 3f) { x, _, z -> val r = kotlin.math.sqrt(x * x + z * z); paint(end, 0.74f + 0.22f * (0.5f + 0.5f * sin(r * 46f))) }; pop() }
+                pop()
+                wild(MOSS, 0f) { for (k in 0 until 26) { val a = k * 2.39996f; val q = kotlin.math.sqrt((k + 0.5f) / 26f); paint(rgb(0x6F9034), 0.8f + 0.35f * SN.hash(k, 2, 4)); pebble(cos(a) * q * 0.20f, 0.655f - 0.05f * q, sin(a) * q * 0.42f, 0.085f, 0.045f, 0.095f, 9, 12) }
+                    for (k in 0 until 13) { val t = (k / 12f - 0.5f) * 2f; paint(rgb(0x7B9C3A), 0.82f + 0.3f * SN.hash(k, 6, 4)); pebble(t * 0.33f, 0.31f + 0.02f * SN.hash(k, 1, 4), 0.63f - 0.09f * t * t, 0.075f, 0.085f, 0.075f, 9, 12) } }
+                for (x in intArrayOf(-1, 1)) for (z in intArrayOf(-1, 1)) { push(); translate(x * 0.345f, 0.155f, z * 0.38f); rotate(90f, 0f, 0f, 1f)
+                    wild(BARK, 0.02f) { paint(rgb(0x7A5A40)); turned(floatArrayOf(-0.048f, -0.044f, 0.044f, 0.048f), floatArrayOf(0.142f, 0.155f, 0.155f, 0.142f), 30, 8) }
+                    wild(WOOD, 0.06f) { pebble(0f, -x * 0.045f, 0f, 0.140f, 0.012f, 0.140f, 8, 30, 3f) { a, _, b -> val r = kotlin.math.sqrt(a * a + b * b); paint(end, 0.74f + 0.22f * (0.5f + 0.5f * sin(r * 34f))) }; paint(rgb(0x6B4A2E)); pebble(0f, -x * 0.055f, 0f, 0.030f, 0.024f, 0.030f, 8, 12) }; pop() }
+                wild(WOOD, 0.05f) { paint(rgb(0x7D5A3E)); rope(floatArrayOf(0f, 0.55f, -0.50f, 0.015f, 0.9f, -0.54f, -0.01f, 1.42f, -0.58f), 0.022f, 0.013f, 8, 4) }
+                wild(LEAF, 0.18f) { for (k in 0..2) { push(); translate(0f, 1.38f - 0.05f * k, -0.58f); rotate(190f, 0f, 1f, 0f); rotate(74f + 26f * (k - 1), 1f, 0f, 0f); paint(rgb(if (k == 1) 0xD98A2E else 0xB9582A)); leaf(0.36f - 0.04f * abs(k - 1), 0.11f, 0.3f, 0.3f); pop() } }
             }
             Power.DINO -> {
-                make("dhead") { mat(0.5f) { val c = rgb(0x5FBF6A); val p2 = rgb(0xCDEFA8); paint(c); pebble(0f, 0f, 0f, 0.34f, 0.32f, 0.36f, 26, 34, 2.3f); pebble(0f, -0.10f, 0.32f, 0.31f, 0.21f, 0.30f, 24, 32, 2.5f) { _, y, _ -> paintMix(c, p2, sstep(0.05f, 0.25f, -y)) }; paint(rgb(0x2F7C48)); for (x in intArrayOf(-1, 1)) pebble(x * 0.10f, 0.02f, 0.59f, 0.026f, 0.030f, 0.02f, 8, 10)
-                    paint(rgb(0xFFB03A)); for (k in 0..2) pebble(0f, 0.32f - k * 0.06f, -0.05f - k * 0.16f, 0.035f, 0.11f, 0.10f, 12, 14, 1.8f) }
-                    mat(1f) { for (x in intArrayOf(-1, 1)) { paint(white); pebble(x * 0.20f, 0.20f, 0.20f, 0.115f, 0.13f, 0.09f, 14, 18, 2f); paint(ink); pebble(x * 0.205f, 0.19f, 0.268f, 0.066f, 0.082f, 0.034f, 12, 16, 2f); paint(white); pebble(x * 0.205f + 0.022f, 0.225f, 0.298f, 0.021f, 0.024f, 0.01f, 8, 10) } }
-                    mat(0.4f) { paint(rgb(0x7E1B2E)); pebble(0f, -0.155f, 0.56f, 0.20f, 0.045f, 0.075f, 12, 24, 2.4f) } }
-                make("mound") { mat(0.4f) { paint(rgb(0x5FBF6A)); pebble(0f, -0.1f, 0f, 0.62f, 0.55f, 0.55f, 22, 30, 2.2f); paint(rgb(0xFFB03A)); for (k in 0..2) pebble(0f, 0.44f - k * 0.12f, -0.12f - k * 0.2f, 0.05f, 0.14f, 0.13f, 12, 14, 1.8f) } }
+                val c = rgb(0x6F8F4A); val belly = rgb(0xCDBE88); val spine = rgb(0xA8643A)
+                make("dhead") {
+                    wild(HIDE, 0.22f) {
+                        fun skin(x: Float, y: Float, z: Float) { paintMix(c, belly, sstep(0.05f, 0.45f, -y)); paint(floatArrayOf(cr, cg, cb), 0.82f + 0.30f * SN.vn(x * 4f + 7f, y * 4f + 3f, 5, 3) - 0.12f * sstep(0.2f, 0.9f, y) + 0.05f * z) }
+                        pebble(0f, 0f, 0f, 0.31f, 0.29f, 0.36f, 26, 34, 2.1f) { x, y, z -> skin(x, y, z) }
+                        pebble(0f, -0.02f, 0.36f, 0.25f, 0.165f, 0.32f, 24, 32, 2.35f) { x, y, z -> skin(x, y * 0.6f + 0.15f, z) }
+                        pebble(0f, -0.155f, 0.30f, 0.225f, 0.085f, 0.34f, 18, 30, 2.4f) { _, y, _ -> paint(belly, 0.86f + 0.10f * y) }
+                        for (x in intArrayOf(-1, 1)) { paint(c, 0.86f); pebble(x * 0.185f, 0.225f, 0.14f, 0.110f, 0.060f, 0.12f, 14, 18); pebble(x * 0.115f, 0.085f, 0.60f, 0.052f, 0.040f, 0.055f, 12, 14) }
+                    }
+                    wild(SMOOTH, 0.10f) { paint(rgb(0x241A14)); for (x in intArrayOf(-1, 1)) pebble(x * 0.118f, 0.092f, 0.650f, 0.018f, 0.014f, 0.010f, 8, 10) }
+                    wild(HIDE, 0.12f) { paint(spine); for (k in 0..4) pebble(0f, 0.30f - k * k * 0.018f, 0.10f - k * 0.125f, 0.030f, 0.095f - 0.006f * k, 0.080f, 12, 14, 1.7f) }
+                    wild(SMOOTH, 0.92f) { for (x in intArrayOf(-1, 1)) { push(); translate(x * 0.215f, 0.165f, 0.215f); rotate(x * 38f, 0f, 1f, 0f); pebble(0f, 0f, 0f, 0.082f, 0.086f, 0.075f, 20, 28, 2f) { a, b, z -> val r = kotlin.math.sqrt(a * a + b * b); if (z < 0f || r > 0.80f) paint(rgb(0xEFE6D2)) else if (r > 0.42f) paint(rgb(0xD08A24), 0.70f + 0.5f * r) else paint(rgb(0x120C0A)) }; pop() } }
+                    wild(SMOOTH, 0.96f, 0.6f) { paint(white); for (x in intArrayOf(-1, 1)) pebble(x * 0.236f, 0.205f, 0.286f, 0.012f, 0.012f, 0.008f, 6, 8) }
+                    wild(SMOOTH, 0.20f) { paint(rgb(0x4A2A24)); rope(FloatArray(13 * 3) { i -> val t = ((i / 3) / 12f - 0.5f) * 2f; val a = t * 1.75f; when (i % 3) { 0 -> sin(a) * 0.244f; 1 -> -0.105f + 0.045f * t * t; else -> 0.33f + cos(a) * 0.335f } }, 0.009f, 0.009f, 6, 3) }
+                }
+                make("mound") { wild(HIDE, 0.15f) { pebble(0f, -0.1f, 0f, 0.62f, 0.55f, 0.55f, 22, 30, 2.2f) { x, y, _ -> paint(c, 0.78f + 0.3f * SN.vn(x * 3f + 9f, y * 3f + 9f, 5, 3)) }; paint(spine); for (k in 0..2) pebble(0f, 0.42f - k * 0.12f, -0.12f - k * 0.2f, 0.045f, 0.13f, 0.12f, 12, 14, 1.8f) }
+                    wild(LEAF, 0.1f) { for (k in 0 until 26) { val a = k * TAU / 26f; push(); translate(cos(a) * 0.60f, -0.05f + 0.10f * SN.hash(k, 1, 3), sin(a) * 0.54f); rotate(k * 97f, 0f, 1f, 0f); rotate(50f + 40f * SN.hash(k, 4, 3), 1f, 0f, 0f); paint(listOf(rgb(0xB4602C), rgb(0xD59A34), rgb(0x7E8E36))[k % 3]); leaf(0.17f, 0.055f, 0.3f, 0.3f); pop() } } }
             }
-            Power.FLOWER -> { make("petals") { mat(0.45f) { for (k in 0 until 9) { push(); rotate(k * 40f, 0f, 0f, 1f); translate(0f, 0.36f, 0f); rotate(18f, 1f, 0f, 0f); pebble(0f, 0f, 0f, 0.155f, 0.27f, 0.045f, 18, 20, 2.1f) { _, y, _ -> paintMix(rgb(0xFF5FA2), rgb(0xFFC1DC), sstep(-0.4f, 0.8f, y)) }; pop() }; paint(rgb(0xFFC42E)); pebble(0f, 0f, 0.04f, 0.20f, 0.20f, 0.11f, 18, 24, 2.2f); paint(rgb(0xE8992A)); for (k in 0 until 14) { val a = k * 2.4f; val r = 0.045f * kotlin.math.sqrt(k + 0.5f); pebble(cos(a) * r, sin(a) * r, 0.145f - r * r * 1.2f, 0.018f, 0.018f, 0.014f, 6, 8) } } }
-                make("leaf") { mat(0.45f) { paint(rgb(0x55B84B)); pebble(0f, 0.24f, 0f, 0.13f, 0.27f, 0.03f, 18, 20, 1.9f) } } }
-            Power.DANCE -> make("disco") { mat(1f, 0.10f) { val n = 13; for (i in 0 until n) { val ph = PIF * (i + 0.5f) / n; val c = max(3, (sin(ph) * 26f).toInt()); for (j in 0 until c) { val th = j * TAU / c + i * 0.3f; val q = 0.72f + 0.28f * SN.hash(i, j, 3); paint(floatArrayOf(0.80f * q, 0.86f * q, 1f * q)); push(); rotate(Math.toDegrees(th.toDouble()).toFloat(), 0f, 1f, 0f); rotate(Math.toDegrees(ph.toDouble()).toFloat() - 90f, 1f, 0f, 0f); brick(0f, 0f, 0.405f, 0.041f, 0.041f, 0.012f, 0.008f); pop() } } }; mat(0.5f) { paint(rgb(0x5B5480)); pebble(0f, 0f, 0f, 0.395f, 0.395f, 0.395f, 18, 24, 2f); rope(floatArrayOf(0f, 0.38f, 0f, 0f, 1.5f, 0f, 0f, 4f, 0f), 0.014f, 0.014f, 6, 2) } }
-            Power.GLOBE -> make("globe") { mat(0.85f) { val sea = rgb(0x2E8FE8); val land = rgb(0x67C24E); val sand = rgb(0xF4DC8A); pebble(0f, 0f, 0f, 0.66f, 0.66f, 0.66f, 64, 90, 2f) { x, y, z -> val n = SN.fbm3(x * 1.7f + 5f, y * 1.7f + 2f, z * 1.7f + 9f, 4, 7); if (abs(y) > 0.90f) paint(white) else if (n > 0.535f) paint(land, 0.95f + 0.1f * y) else if (n > 0.51f) paint(sand) else paint(sea) } } }
-            Power.FOAM -> { make("helmet") { mat(0.9f) { paint(rgb(0xE83B34)); pebble(0f, 0.02f, -0.02f, 0.34f, 0.24f, 0.36f, 20, 30, 2.2f); pebble(0f, -0.05f, 0.02f, 0.42f, 0.03f, 0.50f, 12, 34, 2.2f); paint(rgb(0xFFC42E)); push(); translate(0f, 0.10f, 0.33f); rotate(-20f, 1f, 0f, 0f); puffy(0.03f, 40, 4, starEdge(0.10f, 0.65f)); pop() } }
-                make("nozzle") { mat(0.8f) { paint(rgb(0xFFC42E)); push(); rotate(90f, 1f, 0f, 0f); lathe(floatArrayOf(-0.02f, 0f, 0.10f, 0.26f, 0.38f, 0.40f, 0.40f), floatArrayOf(0f, 0.05f, 0.055f, 0.045f, 0.075f, 0.08f, 0.0f), 24); pop() } }
-                make("suds") { mat(0.35f) { for (k in 0 until 30) { val y = 1f - 2f * (k + 0.5f) / 30f; val r = kotlin.math.sqrt(1f - y * y); val a = k * 2.39996f; val s = 0.15f + 0.05f * SN.hash(k, 3, 1); paint(white, 0.97f + 0.03f * SN.hash(k, 1, 2)); if (sin(a) * r > 0.55f && y > 0.05f) continue; pebble(cos(a) * r * 0.44f, 0.62f + y * 0.60f, sin(a) * r * 0.42f, s, s, s, 10, 12, 2f) } } } }
-            Power.LULLABY -> { make("moon") { mat(0.7f, 0.30f) { paint(rgb(0xFFE58A)); for (s in intArrayOf(-1, 1)) rope(FloatArray(27) { i -> val a = PIF + s * (i / 3) / 8f * 2.2f; when (i % 3) { 0 -> cos(a) * 0.36f + 0.1f; 1 -> sin(a) * 0.36f; else -> 0f } }, 0.175f, 0.03f, 16, 4) } }
-                make("cap") { mat(0.25f) { paint(rgb(0x5F7BEA)); rope(floatArrayOf(0f, 0f, 0f, 0.02f, 0.16f, -0.02f, 0.14f, 0.27f, -0.06f, 0.32f, 0.20f, -0.05f, 0.38f, 0.02f, -0.02f), 0.24f, 0.03f, 24, 6); paint(white); val n = 24; rope(FloatArray((n + 1) * 3) { i -> val a = (i / 3) * TAU / n; when (i % 3) { 0 -> cos(a) * 0.24f; 1 -> -0.01f; else -> sin(a) * 0.24f } }, 0.055f, 0.055f, 10, 2); pebble(0.39f, -0.03f, -0.02f, 0.07f, 0.07f, 0.07f, 12, 14) } } }
+            Power.FLOWER -> { make("petals") {
+                    wild(LEAF, 0.12f, 0.13f) { for (r in 0..1) for (k in 0 until 9) { push(); rotate(k * 40f + r * 20f, 0f, 0f, 1f); translate(0f, 0.09f, 0.012f * r); rotate(10f + 14f * r + 5f * SN.hash(k, r, 3), 1f, 0f, 0f); val s0 = nv; paint(rgb(if (r == 0) 0xE88AAE else 0xF2AFC6), 0.93f + 0.10f * SN.hash(k, r, 9)); leaf(0.56f - 0.08f * r, 0.155f - 0.02f * r, 0.16f, 0.12f)
+                        for (q in s0 until nv) { val o = q * com.goodbrainrot.app.ui.garden.SV; val d = kotlin.math.sqrt(v[o] * v[o] + v[o + 1] * v[o + 1]); val e = sstep(0.30f, 0.12f, d); v[o + 8] *= 1f - 0.10f * e; v[o + 9] *= 1f - 0.45f * e; v[o + 10] *= 1f - 0.30f * e }; pop() } }
+                    wild(MOSS, 0f) { paint(rgb(0xE6A62A)); pebble(0f, 0f, 0.030f, 0.150f, 0.150f, 0.085f, 16, 24, 2.2f) }
+                    wild(SMOOTH, 0.10f) { for (k in 0 until 60) { val a = k * 2.39996f; val r = 0.0195f * kotlin.math.sqrt(k + 0.5f); paint(rgb(if (k < 22) 0xC97E1E else 0xF3C648)); pebble(cos(a) * r, sin(a) * r, 0.112f - r * r * 1.6f, 0.0095f, 0.0095f, 0.012f, 5, 6) } } }
+                make("leaf") { wild(LEAF, 0.18f) { paint(rgb(0x5F8F34)); leaf(0.62f, 0.15f, 0.30f, 0.45f) } } }
+            Power.DANCE -> make("disco") { // une boule d'osier pleine de lucioles, pendue à sa liane
+                for (w in 0 until 11) { push(); rotate(w * 47f, 0f, 1f, 0f); rotate(w * 71f + 20f, 1f, 0f, 0f); wild(WOOD, 0.06f) { paint(rgb(if (w % 3 == 0) 0xA67C4E else 0x7A5738)); val r = 0.385f + 0.010f * (w % 3); rope(FloatArray(33 * 3) { i -> val a = (i / 3) * TAU / 32; when (i % 3) { 0 -> cos(a) * r; 1 -> 0.012f * sin(a * 4f + w); else -> sin(a) * r } }, 0.0125f, 0.0125f, 7, 1) }; pop() }
+                wild(SMOOTH, 0.05f, 0.85f) { for (k in 0 until 26) { val y = 1f - 2f * (k + 0.5f) / 26f; val r = kotlin.math.sqrt(1f - y * y); val a = k * 2.39996f; val q = 0.30f * (0.5f + 0.5f * SN.hash(k, 3, 3)); paint(rgb(if (k % 3 == 0) 0xFFF2B0 else 0xFFD46A)); val s = 0.022f + 0.014f * SN.hash(k, 1, 3); pebble(cos(a) * r * q, y * q, sin(a) * r * q, s, s, s, 8, 10) } }
+                wild(WOOD, 0.05f) { paint(rgb(0x6C5636)); rope(floatArrayOf(0f, 0.38f, 0f, 0.02f, 1.5f, 0.01f, -0.02f, 2.6f, 0f, 0f, 4f, 0f), 0.013f, 0.013f, 7, 4) }
+                wild(LEAF, 0.15f) { for (k in 0 until 12) { push(); translate(0f, 0.42f + 0.26f * k, 0f); rotate(k * 137.5f, 0f, 1f, 0f); rotate(100f + 20f * (k % 2), 1f, 0f, 0f); paint(rgb(if (k % 4 == 3) 0xD0912E else 0x6F9A38)); leaf(0.17f, 0.050f, 0.3f, 0.4f); pop() } }
+            }
+            Power.GLOBE -> make("globe") { // un gros galet rond : l'eau est de la pierre bleue, les terres sont de mousse
+                val sea = rgb(0x5E93AE); val sand = rgb(0xC9B27E)
+                fun land(x: Float, y: Float, z: Float) = SN.fbm3(x * 1.7f + 5f, y * 1.7f + 2f, z * 1.7f + 9f, 4, 7)
+                wild(SMOOTH, 0.28f) { pebble(0f, 0f, 0f, 0.655f, 0.655f, 0.655f, 60, 84, 2f) { x, y, z -> val n = land(x, y, z); if (abs(y) > 0.90f) paint(rgb(0xE9E6DC)) else paintMix(sea, sand, sstep(0.490f, 0.515f, n)); paint(floatArrayOf(cr, cg, cb), 0.86f + 0.20f * SN.vn(x * 6f + 9f, y * 6f + 9f, 5, 3)) } }
+                wild(MOSS, 0f) { val m = 900; for (k in 0 until m) { val y = 1f - 2f * (k + 0.5f) / m; if (abs(y) > 0.88f) continue; val r = kotlin.math.sqrt(1f - y * y); val a = k * 2.39996f; val x = cos(a) * r; val z = sin(a) * r; val n = land(x, y, z); if (n < 0.522f) continue; val s = 0.030f + 0.020f * sstep(0.52f, 0.60f, n) + 0.008f * SN.hash(k, 1, 1); paint(rgb(0x6E9236), 0.78f + 0.42f * SN.hash(k, 2, 2)); pebble(x * 0.655f, y * 0.655f, z * 0.655f, s, s, s, 6, 8) } }
+            }
+            Power.FOAM -> { make("helmet") { // un casque de cuir, sa jugulaire de liane et sa feuille d'or
+                    wild(SMOOTH, 0.32f) { paint(rgb(0x9C3426)); pebble(0f, 0.02f, -0.02f, 0.34f, 0.24f, 0.36f, 22, 34, 2.2f); paint(rgb(0x8E2E24)); pebble(0f, -0.05f, 0.02f, 0.42f, 0.026f, 0.50f, 12, 40, 2.2f); for (k in 0..2) { push(); rotate(k * 60f, 0f, 1f, 0f); rope(FloatArray(15 * 3) { i -> val a = PIF * (i / 3) / 14f; when (i % 3) { 0 -> cos(a) * 0.350f; 1 -> 0.02f + sin(a) * 0.250f; else -> -0.02f } }, 0.012f, 0.012f, 7, 2); pop() } }
+                    wild(LEAF, 0.55f) { paint(rgb(0xDDA636)); push(); translate(0f, 0.06f, 0.345f); rotate(-20f, 1f, 0f, 0f); for (i in 0 until 5) { push(); rotate((i - 2) * 46f, 0f, 0f, 1f); leaf(0.135f - 0.022f * abs(i - 2), 0.034f, 0.3f, 0.1f); pop() }; pop() } }
+                make("nozzle") { push(); rotate(90f, 1f, 0f, 0f); wild(WOOD, 0.20f) { paint(rgb(0xC9B061)); lathe(floatArrayOf(-0.02f, 0f, 0.10f, 0.115f, 0.13f, 0.26f, 0.275f, 0.29f, 0.40f, 0.40f, 0.30f), floatArrayOf(0f, 0.052f, 0.052f, 0.060f, 0.052f, 0.054f, 0.062f, 0.054f, 0.060f, 0.046f, 0.040f), 24) }; pop() }
+                make("suds") { wild(SMOOTH, 0.35f) { for (k in 0 until 46) { val y = 1f - 2f * (k + 0.5f) / 46f; val r = kotlin.math.sqrt(1f - y * y); val a = k * 2.39996f; val s = 0.105f + 0.075f * SN.hash(k, 3, 1); paint(rgb(0xF3F1E8), 0.93f + 0.07f * SN.hash(k, 1, 2)); if (sin(a) * r > 0.55f && y > 0.05f) continue; pebble(cos(a) * r * 0.44f, 0.62f + y * 0.60f, sin(a) * r * 0.42f, s, s, s, 10, 14, 2f) } } } }
+            Power.LULLABY -> { make("moon") { wild(SMOOTH, 0.05f, 0.42f) { val rows = 28; val seg = 20; val pts = FloatArray((rows + 1) * (seg + 1) * 3); val ref = FloatArray(pts.size); val cl = FloatArray((rows + 1) * (seg + 1) * 4)
+                        for (i in 0..rows) for (j in 0..seg) { val t = (i / rows.toFloat() - 0.5f) * 2f; val a = PIF + t * 2.15f; val w = 0.180f * max(0f, 1f - t * t) + 0.004f; val b = (j % seg) * TAU / seg; val cxx = cos(a) * 0.36f + 0.1f; val cyy = sin(a) * 0.36f; val o = (i * (seg + 1) + j) * 3; ref[o] = cos(a) * cos(b); ref[o + 1] = sin(a) * cos(b); ref[o + 2] = sin(b); pts[o] = cxx + ref[o] * w; pts[o + 1] = cyy + ref[o + 1] * w; pts[o + 2] = ref[o + 2] * w * 0.72f
+                            val n = SN.vn(pts[o] * 9f + 9f, pts[o + 1] * 9f + 9f, 5, 3); val q = 0.80f + 0.26f * n; val e = (i * (seg + 1) + j) * 4; cl[e] = 0.97f * q; cl[e + 1] = 0.80f * q; cl[e + 2] = 0.48f * q; cl[e + 3] = 1f }
+                        grid(rows + 1, seg + 1, pts, FloatArray((rows + 1) * (seg + 1) * 2), ref, cl, true) } }
+                make("cap") { wild(CLOTH, 0f) { paint(rgb(0x56679E)); rope(floatArrayOf(0f, 0f, 0f, 0.02f, 0.16f, -0.02f, 0.14f, 0.27f, -0.06f, 0.32f, 0.20f, -0.05f, 0.38f, 0.02f, -0.02f), 0.24f, 0.03f, 28, 6) }
+                    wild(MOSS, 0f) { paint(rgb(0xE9E0CC)); val n = 24; rope(FloatArray((n + 1) * 3) { i -> val a = (i / 3) * TAU / n; when (i % 3) { 0 -> cos(a) * 0.24f; 1 -> -0.01f; else -> sin(a) * 0.24f } }, 0.050f, 0.050f, 10, 2); pebble(0.39f, -0.03f, -0.02f, 0.066f, 0.066f, 0.066f, 12, 14) } } }
             else -> {}
         }
     }
@@ -130,7 +188,7 @@ internal class ArenaShow(private val g: ArenaScene) {
             Power.START -> { // toupie : il tourne, tourne, et l'autre s'y met aussi
                 if (t < 0.35f) { C.squashTo = 0.78f; C.twistTo = sd * 40f; C.mood = Mood.FIERCE } else { val k = e(0.35f, 1.6f); C.spin = d * 360f * 5f * k; C.x = cx + d * 1.0f * e(0.45f, 1.0f) - d * 1.0f * e(1.45f, 1.9f); C.y = 0.10f * arc(0.4f, 1.6f); C.hx = 0.66f; C.ox = 0.66f; C.hy = 0.6f; C.oy = 0.6f; C.ha = 88f; C.hout = 80f; C.mood = Mood.LAUGH; C.squashTo = 1.10f }
                 if (at(0.4f)) g.snd("gz_swish_4", 0.8f, 0.8f); if (at(0.8f)) g.snd("gz_swish_5", 0.8f, 1f)
-                val w = arc(0.4f, 1.7f); if (w > 0.02f) for (k in 0..2) prop("ring", casts = false) { mv(C.x, 0.25f + k * 0.42f, 0f); rot(t * 700f + k * 60f, 0f, 1f, 0f); rot(9f, 1f, 0f, 0f); scl((0.62f + 0.12f * k) * w, 0.7f) }
+                val w = arc(0.4f, 1.7f); if (w > 0.02f) for (k in 0..2) prop("whirl", casts = false) { mv(C.x, 0.25f + k * 0.42f, 0f); rot(t * 700f + k * 60f, 0f, 1f, 0f); rot(9f, 1f, 0f, 0f); scl((0.62f + 0.12f * k) * w, 0.7f) }
                 if (hit && !soft) { if (at(power.hit)) ouch(T, 0.7f); T.spin = -d * 720f * e(1.1f, 1.95f); T.x = tx + d * 0.22f * arc(1.1f, 2.0f); T.y = 0.28f * arc(1.1f, 1.6f); T.hx = 0.6f; T.ox = 0.6f; T.mood = Mood.DIZZY }
             }
             Power.LETTERS -> { // il crie l'alphabet : A, B et C lui sortent de la bouche
@@ -154,13 +212,13 @@ internal class ArenaShow(private val g: ArenaScene) {
                 for (k in 0 until 6) { val r = 0.105f * k; val y0 = -0.1f; val x1 = ax + d * r; val x3 = bx + d * 0.35f - d * r; val yc = top - r * 2f; val z = -0.12f
                     // tronçon [0, grow] d'une courbe de Bézier ; en fin de numéro, c'est le début qui s'efface
                     val a = 1f - fade; val p0x = bz(x1, (x1 + x3) / 2f, x3, a); val p0y = bz(y0, yc, y0, a); val p2x = bz(x1, (x1 + x3) / 2f, x3, grow); val p2y = bz(y0, yc, y0, grow); val mxx = ((1 - a) * (1 - grow) * x1 + ((1 - a) * grow + a * (1 - grow)) * (x1 + x3) / 2f + a * grow * x3); val myy = ((1 - a) * (1 - grow) * y0 + ((1 - a) * grow + a * (1 - grow)) * yc + a * grow * y0)
-                    if (grow - a > 0.02f) g.hose(p0x, p0y, z, mxx, myy, z, p2x, p2y, z, 0.075f, 0.075f, rainbow[k], 0.7f, false).casts = false }
+                    if (grow - a > 0.02f) g.hose(p0x, p0y, z, mxx, myy, z, p2x, p2y, z, 0.075f, 0.075f, rainbow[k], 0.05f, false).also { it.casts = false; it.kind = SKIN_SMOOTH; it.glow = 0.16f } }
                 if (at(0.12f)) g.snd("vv_star", 0.6f, 0.9f); if (at(0.6f)) g.snd("gz_swish_5", 0.7f, 0.8f)
-                if (t < 0.55f) { C.squashTo = 0.76f; C.mood = Mood.GLAD } else if (t < power.hit) { C.x = bz(ax, (ax + bx) / 2f, bx, u); C.y = bz(0f, top, 0.9f, u) + 0.02f; C.leanTo = -16f + 40f * u; C.tuck = 1f; C.hy = 1.1f; C.oy = 1.1f; C.hx = 0.55f; C.ox = 0.55f; C.mood = Mood.LAUGH; C.squashTo = 1.06f; if (pt < t && u > 0.1f) g.glow(C.x - d * 0.2f, C.y + 0.1f, 0.2f, 0.13f, rainbow[(t * 30f).toInt() % 6][0], rainbow[(t * 30f).toInt() % 6][1], rainbow[(t * 30f).toInt() % 6][2], 0f, -0.4f, 0f, 0.5f) }
+                if (t < 0.55f) { C.squashTo = 0.76f; C.mood = Mood.GLAD } else if (t < power.hit) { C.x = bz(ax, (ax + bx) / 2f, bx, u); val v = ((C.x - ax) / (bx + d * 0.35f - ax)).coerceIn(0f, 1f); C.y = max(bz(-0.1f, top, -0.1f, v) + 0.06f, 0.9f * sstep(0.5f, 1f, u)); C.leanTo = -16f + 40f * u; C.tuck = 1f; C.hy = 1.1f; C.oy = 1.1f; C.hx = 0.55f; C.ox = 0.55f; C.mood = Mood.LAUGH; C.squashTo = 1.06f; if (pt < t && u > 0.1f) g.glow(C.x - d * 0.2f, C.y + 0.1f, 0.2f, 0.13f, rainbow[(t * 30f).toInt() % 6][0], rainbow[(t * 30f).toInt() % 6][1], rainbow[(t * 30f).toInt() % 6][2], 0f, -0.4f, 0f, 0.5f) }
                 else { val q = ((t - power.hit) / 0.62f).coerceIn(0f, 1f); C.x = bx + (cx - bx) * q; C.y = 0.9f * (1f - q) + 1.15f * 4f * q * (1f - q) * 0.8f; C.flip = -360f * q; C.tuck = 1f - q; C.mood = Mood.LAUGH; if (at(power.hit + 0.62f)) { C.squash.v = 0.68f; g.snd("vv_land", 0.5f) } }
                 if (at(power.hit) && !soft) { ouch(T, 0.42f, 1.4f); g.snd("vv_bump", 0.9f, 0.9f); g.snd("br_squeeze", 0.5f, 0.9f) }; if (hit && !soft) { T.mood = Mood.DIZZY; T.hx = 0.6f; T.ox = 0.6f; T.rollTo = 8f * sin(t * 12f); if (h < 0.10f) T.squashTo = 0.5f }
             }
-            Power.SHAPES -> { // le rond, le carré et le triangle : trois anneaux de mousse qui l'emprisonnent
+            Power.SHAPES -> { // le rond, le carré et le triangle : trois cerceaux de sarments qui l'emprisonnent
                 C.hy = 1.15f; C.hx = 0.30f; C.ha = 0f; C.hout = 0f; C.mood = Mood.GLAD; if (t > 0.75f) { C.hz = 0.5f; C.ha = 55f }
                 for (k in 0..2) { val t0 = 0.70f + 0.10f * k; val t1 = power.hit - 0.20f + 0.10f * k; val a = t * 9f + k * TAU / 3f; val s = big * pop(0.1f + 0.08f * k); val u = e(t0, t1); if (at(0.1f + 0.08f * k)) g.snd("vv_pick1", 0.5f, 1f + 0.2f * k); if (at(t1)) { g.snd("vv_bump", 0.5f, 1.2f + 0.2f * k); if (!soft) { T.squash.v = 0.78f; g.puffs(tx, 0.4f, 0.1f, 4, 0.8f) } }
                     val sx = cx + cos(a) * 0.55f; val sy = 1.95f + 0.16f * sin(a * 2f); val sz = sin(a) * 0.45f
@@ -198,18 +256,18 @@ internal class ArenaShow(private val g: ArenaScene) {
                 if (go > 0.1f && t < power.hit && pt < t) g.puffs(x - d * 0.6f, 0.08f, 0.1f, 2, 0.7f)
                 if (at(power.hit) && !soft) { ouch(T, 0.55f, 1.4f); g.snd("vv_bump", 1f, 0.8f) }; if (hit && !soft) { val q = (h / 0.85f).coerceIn(0f, 1f); T.y = 1.15f * 4f * q * (1f - q); T.wheel = d * -360f * q; T.x = tx + d * 0.30f * sin(PIF * q * 0.5f) * (1f - e(2.4f, 2.6f)); T.tuck = if (q < 1f) 1f else 0f; T.mood = Mood.LAUGH; T.hx = 0.62f; T.ox = 0.62f; if (at(power.hit + 0.85f)) { T.squash.v = 0.6f; g.snd("vv_land", 0.6f) } }
             }
-            Power.DINO -> { // un grand dino en peluche passe la tête… et lèche
+            Power.DINO -> { // un grand dino passe la tête… et lèche
                 val up = pop(0.15f, 0.6f) * (1f - e(2.05f, 2.45f)); C.hy = 1.0f; C.ha = 10f; C.oy = 1.05f; C.mood = if (hit) Mood.LAUGH else Mood.GLAD; C.y = 0.12f * abs(sin(t * 9f)) * (1f - e(0.6f, 0.9f)); if (at(0.2f)) { g.snd("vv_thud", 0.7f, 0.7f); g.jolt(0.12f); g.puffs(tx + d * 0.5f, 0.1f, -1.1f, 14, 1.4f) }; if (at(0.65f)) g.snd("vv_roar", 0.4f, 1.7f)
                 val bx = tx + d * 0.30f; val bz = -1.35f; val bend = e(0.85f, 1.25f) * (1f - e(1.85f, 2.1f)); val hx = bx - d * 0.05f - d * 0.10f * bend; val lick = e(1.32f, 1.72f); val hy = (0.2f + 2.95f * up) - 0.95f * bend + 0.45f * lick * bend; val hz = bz + 0.15f + 0.60f * bend
                 prop("mound") { mv(bx, -0.9f + 1.0f * up, bz - 0.1f); scl(1.15f) }
-                g.hose(bx, -0.4f + 0.9f * up, bz, bx + d * 0.42f, 0.4f + 1.9f * up, bz - 0.25f, hx, hy - 0.05f, hz - 0.22f, 0.40f, 0.21f, rgb(0x5FBF6A), 0.5f, false)
+                g.hose(bx, -0.4f + 0.9f * up, bz, bx + d * 0.42f, 0.4f + 1.9f * up, bz - 0.25f, hx, hy - 0.05f, hz - 0.22f, 0.40f, 0.21f, rgb(0x6F8F4A), 0.15f, false).kind = SKIN_HIDE
                 prop("dhead") { mv(hx, hy, hz); rot(6f * sin(t * 5f), 0f, 0f, 1f); rot(38f * bend - 26f * lick * bend, 1f, 0f, 0f); scl(1.05f * big) }
-                if (t in 1.20f..1.95f) { val q = min(e(1.20f, 1.36f), 1f - e(1.80f, 1.95f)); val y1 = 0.72f + 0.85f * lick; g.hose(hx, hy - 0.26f, hz + 0.55f, hx, hy - 0.55f + 0.2f * lick, hz + 0.95f, hx + (T.x - hx) * q, hy - 0.26f + (y1 - hy + 0.26f) * q, hz + 0.55f + (0.42f - hz - 0.55f) * q, 0.10f, 0.13f * q + 0.01f, rgb(0xFF7487), 0.95f, false) }
+                if (t in 1.20f..1.95f) { val q = min(e(1.20f, 1.36f), 1f - e(1.80f, 1.95f)); val y1 = 0.72f + 0.85f * lick; g.hose(hx, hy - 0.26f, hz + 0.55f, hx, hy - 0.55f + 0.2f * lick, hz + 0.95f, hx + (T.x - hx) * q, hy - 0.26f + (y1 - hy + 0.26f) * q, hz + 0.55f + (0.42f - hz - 0.55f) * q, 0.10f, 0.13f * q + 0.01f, rgb(0xD9737A), 0.60f, false).kind = SKIN_SMOOTH }
                 if (at(1.32f)) g.snd("gz_splat_2", 0.6f, 0.8f); if (hit && !soft) { T.headNod = -20f; T.squashTo = 1.12f; T.y = 0.16f * arc(1.4f, 1.9f); T.mood = Mood.LAUGH; T.hy = 0.85f; T.oy = 0.85f; T.rollTo = 6f * sin(t * 26f); if (at(1.5f)) for (k in 0 until 8) g.part(ArenaScene.FOAM, T.x, 1.3f, 0.35f, g.rf(0.03f, 0.055f), g.rf(-1f, 1f), g.rf(0.8f, 2f), g.rf(0f, 0.8f), 0.7f, 6f, 0f, 0.65f, 0.88f, 1f) } else if (t > 0.6f && !hit) { T.headTurn = 0f; T.headNod = -22f; T.gazeY = 1f }
             }
             Power.FLOWER -> { // une fleur géante, du pollen… atchoum !
                 val up = pop(0.12f, 0.6f) * (1f - e(2.35f, 2.65f)); val open = pop(0.5f, 0.45f); val bx = tx + d * 0.42f; val nod = e(0.85f, 1.1f) * (1f - e(1.7f, 2.0f)); val hx = tx + d * 0.06f - d * 0.05f * sin(t * 3f); val hy = 2.45f * up - 0.20f * nod; C.hy = 0.95f; C.ha = 20f + 16f * sin(t * 14f); C.oy = 0.9f; C.mood = Mood.GLAD; if (at(0.14f)) g.snd("gz_newbush", 0.6f, 1.1f); if (at(0.5f)) g.snd("gz_watered", 0.5f, 1.2f)
-                g.hose(bx, -0.1f, -0.62f, bx + d * 0.50f, 1.5f * up, -0.72f, hx, hy, -0.34f, 0.085f, 0.065f, rgb(0x55B84B), 0.4f, false); for (k in 0..1) prop("leaf") { mv(bx + d * (0.10f + 0.06f * k), (0.35f + 0.5f * k) * up, -0.63f); rot((if (k == 0) 62f else -58f), 0f, 0f, 1f); scl(0.9f * up) }
+                g.hose(bx, -0.1f, -0.62f, bx + d * 0.50f, 1.5f * up, -0.72f, hx, hy, -0.34f, 0.085f, 0.065f, rgb(0x6C9A3C), 0.15f, false).kind = SKIN_SMOOTH; for (k in 0..1) prop("leaf") { mv(bx + d * (0.10f + 0.06f * k), (0.35f + 0.5f * k) * up, -0.63f); rot((if (k == 0) 62f else -58f), 0f, 0f, 1f); scl(0.9f * up) }
                 prop("petals") { mv(hx, hy, -0.28f); rot(48f * nod, 1f, 0f, 0f); rot(t * 30f, 0f, 0f, 1f); scl((1.25f * big * open * up.coerceAtMost(1f)).coerceAtLeast(0.01f)) }
                 if (t in 0.9f..1.8f && pt < t) { g.glow(hx + g.rf(-0.35f, 0.35f), hy - 0.1f, 0.1f + g.rf(-0.1f, 0.3f), 0.075f, 1f, 0.82f, 0.25f, g.rf(-0.2f, 0.2f), -1.1f, 0.1f, 1f); if ((t * 60f).toInt() % 3 == 0) g.part(ArenaScene.PETAL, hx + g.rf(-0.5f, 0.5f), hy, 0.1f, 0.07f, g.rf(-0.4f, 0.4f), -0.2f, 0.3f, 1.8f, 1.1f, 1.2f, 1f, 0.45f, 0.68f) }
                 if (hit && !soft) sneeze(T, h, tx)
@@ -228,7 +286,7 @@ internal class ArenaShow(private val g: ArenaScene) {
             Power.FOAM -> { // casque de pompier et grande lance à mousse
                 val on = pop(0.05f, 0.3f) * (1f - e(2.2f, 2.45f)); C.armed = false; C.hy = 0.60f; C.hz = 0.46f; C.hx = 0.16f; C.oy = 0.54f; C.oz = 0.34f; C.ox = 0.14f; C.leanTo = 10f - 16f * arc(0.55f, 1.9f); C.mood = if (t < 0.5f) Mood.FIERCE else Mood.GLAD; C.x = cx - d * 0.10f * arc(0.5f, 1.9f) + 0.012f * sin(t * 70f) * arc(0.5f, 1.9f); if (at(0.05f)) g.snd("vv_pick1", 0.6f); if (at(0.5f)) g.snd("vv_splash", 0.6f, 1.1f); if (at(1.1f)) g.snd("vv_splash", 0.5f, 1.3f)
                 if (has("helmet") != null) { System.arraycopy(C.head, 0, m, 0, 16); mv(0f, 0.36f, 0f); scl(max(0.01f, on)); g.put(has("helmet")!!, m, 0.4f, true, false) }
-                val nx = cx + d * 0.55f + (C.x - cx); val ny = 0.72f; val nz = 0.28f; if (on > 0.05f) { g.hose(cx - d * 1.6f, 0.06f, 0.75f, cx - d * 0.2f, 0.02f, 1.0f, nx - d * 0.18f, ny - 0.05f, nz, 0.06f, 0.055f, rgb(0xE83B34), 0.6f, false); prop("nozzle") { mv(nx - d * 0.2f, ny - 0.04f, nz); rot(d * 84f, 0f, 1f, 0f); rot(-16f, 1f, 0f, 0f); scl(1.1f * on) } }
+                val nx = cx + d * 0.55f + (C.x - cx); val ny = 0.72f; val nz = 0.28f; if (on > 0.05f) { g.hose(cx - d * 1.6f, 0.06f, 0.75f, cx - d * 0.2f, 0.02f, 1.0f, nx - d * 0.18f, ny - 0.05f, nz, 0.06f, 0.055f, rgb(0x6F7F38), 0.12f, false).kind = SKIN_SMOOTH; prop("nozzle") { mv(nx - d * 0.2f, ny - 0.04f, nz); rot(d * 84f, 0f, 1f, 0f); rot(-16f, 1f, 0f, 0f); scl(1.1f * on) } }
                 if (t in 0.5f..1.75f && pt < t) for (k in 0..1) g.part(ArenaScene.FOAM, nx + d * 0.2f, ny + 0.08f, nz, g.rf(0.05f, 0.10f), d * g.rf(2.6f, 3.4f), g.rf(1.2f, 1.9f), g.rf(-0.55f, -0.15f), 0.62f, 5f)
                 if (t > 0.95f && !soft) { suds(T, e(0.95f, 1.75f) * big, t); T.hy = 0.8f; T.oy = 0.8f; T.mood = if (t < power.hit + 0.2f) Mood.OUCH else Mood.LAUGH; T.leanTo = -10f; T.x = tx + d * 0.12f * arc(0.9f, 2.4f) }
             }
@@ -286,6 +344,6 @@ internal class ArenaShow(private val g: ArenaScene) {
         if (disco < 0.02f) return
         val moon = power == Power.LULLABY; val t = g.time()
         if (moon) { l.spot(0, 0f, 5f, 2f, 0f, 0.4f, 0f, 0.7f, 0.9f * disco, 1.0f * disco, 1.7f * disco); return }
-        for (k in 0..3) { val a = t * (1.1f + 0.2f * k) + k * TAU / 4f; val c = rainbow[(k * 2 + (t * 1.5f).toInt()) % 6]; l.spot(k, cos(a) * 2f, 5.2f, 1.6f + sin(a), cos(a + 1.6f) * 1.1f, 0.4f, sin(a * 1.3f) * 0.7f, 0.33f, 5f * c[0] * c[0] * disco, 5f * c[1] * c[1] * disco, 5f * c[2] * c[2] * disco) }
+        for (k in 0..3) { val a = t * (1.1f + 0.2f * k) + k * TAU / 4f; val c = rainbow[(k * 2 + (t * 1.5f).toInt()) % 6]; l.spot(k, cos(a) * 2f, 5.2f, 1.6f + sin(a), cos(a + 1.6f) * 1.1f, 0.4f, sin(a * 1.3f) * 0.7f, 0.33f, (1.2f + 2.6f * c[0] * c[0]) * disco, (0.9f + 2.6f * c[1] * c[1]) * disco, (0.5f + 2.6f * c[2] * c[2]) * disco) }
     }
 }
