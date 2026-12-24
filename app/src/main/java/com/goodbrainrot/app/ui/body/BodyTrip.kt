@@ -44,8 +44,8 @@ internal object BodyTrip {
     /** Parts des lieux en [s] : bouche, œsophage, estomac, intestin, sang, poitrine, cœur, poumons, cerveau. */
     fun zones(s: Float, o: FloatArray) {
         o[0] = 1 - step(13f, 19f, s); o[1] = bell(s, 16f, 50f, 3f); o[2] = bell(s, 50f, 80f, 4f); o[3] = bell(s, 80f, 122f, 3f)
-        o[4] = bell(s, 122f, 152f, 2.5f) + bell(s, 206f, 216f, 3f) + bell(s, 246f, 266f, 3f) + step(293f, 299f, s)
-        o[5] = bell(s, 152f, 182f, 1.2f) ; o[6] = bell(s, 183f, 205f, 2f); o[7] = bell(s, 216f, 246f, 3f); o[8] = bell(s, 266f, 296f, 3f)
+        o[4] = bell(s, 122f, 152f, 2.5f) + bell(s, 206f, 216f, 3f) + bell(s, 246f, 266f, 3f) + step(333f, 339f, s)
+        o[5] = bell(s, 152f, 182f, 1.2f) ; o[6] = bell(s, 183f, 205f, 2f); o[7] = bell(s, 216f, 246f, 3f); o[8] = bell(s, 266f, 336f, 3f)
     }
     private val WIDTH = floatArrayOf(4.4f, 2.5f, 7.2f, 3.3f, 3.6f, 10.5f, 5.6f, 6.2f, 8.2f)
     /** Largeur moyenne du couloir, sans plis ni vagues. */
