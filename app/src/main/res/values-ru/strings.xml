@@ -98,6 +98,7 @@
     <string name="vroum_v_dragon">Дракон</string>
     <string name="vroum_v_lion">Лев</string>
     <string name="vroum_next">Дальше</string>
+    <string name="vroum_prev">Предыдущий</string>
     <string name="vroum_pick_level">Выбери дорогу</string>
     <string name="vroum_trick">ТРЮК!</string>
     <string name="vroum_cannons">ПУШКИ!</string>

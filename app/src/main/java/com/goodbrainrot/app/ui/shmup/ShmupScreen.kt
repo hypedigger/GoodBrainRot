@@ -740,6 +740,8 @@ fun ShmupScreen(onBack: () -> Unit) {
                                 // + bonus du dernier stage (il était affiché ici mais jamais ajouté au score enregistré).
                                 finalToCongrats = false
                                 hudScore = g.score + bonus
+                                // enregistré (avec la date) dès maintenant : Retour pendant les remerciements perdait le score
+                                newBest = mode.scored && HighScores.record(scoreKey, hudScore)
                                 phase = ShPhase.CONGRATS
                             } else {
                                 // le stage suivant repart du score réel de celui-ci (trésors de fin compris) + bonus
@@ -759,10 +761,8 @@ fun ShmupScreen(onBack: () -> Unit) {
                 if (outroLogo) {
                     // Étape 2 : logo « un jeu GoodBrainRot » plein écran ; un clic -> high-scores.
                     OutroLogoScreen(onDone = {
-                        // (garde : un double appui n'enregistre pas le score deux fois)
                         if (phase == ShPhase.CONGRATS) {
                             outroLogo = false
-                            newBest = mode.scored && HighScores.record(scoreKey, hudScore)   // enregistré avec la date, sans saisie de nom
                             phase = ShPhase.SCORES
                         }
                     })
@@ -776,17 +776,22 @@ fun ShmupScreen(onBack: () -> Unit) {
                 }
             }
             ShPhase.DEATH -> {}   // le vaisseau explose à l'écran (rendu dans le Canvas)
-            ShPhase.GAME_OVER -> GameOverOverlay(
-                credits = credits, score = hudScore, scored = mode.scored,
+            ShPhase.GAME_OVER -> {
                 // (gardes : un double appui ne consomme pas deux crédits et n'enregistre pas le score deux fois)
-                onContinue = { if (phase == ShPhase.GAME_OVER) continueRun() },
-                onQuit = {
+                val quit = {
                     if (phase == ShPhase.GAME_OVER) {
                         newBest = mode.scored && HighScores.record(scoreKey, hudScore)
                         phase = ShPhase.SCORES
                     }
                 }
-            )
+                // Retour = « Quitter » : sans cela il sortait du jeu et le score de la partie était perdu
+                androidx.activity.compose.BackHandler(onBack = quit)
+                GameOverOverlay(
+                    credits = credits, score = hudScore, scored = mode.scored,
+                    onContinue = { if (phase == ShPhase.GAME_OVER) continueRun() },
+                    onQuit = quit
+                )
+            }
             ShPhase.NAME_ENTRY -> { phase = ShPhase.SCORES }   // (plus de saisie de nom)
             ShPhase.SCORES -> sprites?.let { sprites -> ScoreBoard(
                 score = hudScore, scored = mode.scored, newBest = newBest, gameKey = scoreKey,

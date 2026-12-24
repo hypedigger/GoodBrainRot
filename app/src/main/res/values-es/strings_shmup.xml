@@ -54,6 +54,7 @@
     <string name="shmup_opt_vuln">ENEMIGO VULNERABLE AL</string>
     <string name="shmup_opt_reset">POR DEFECTO</string>
     <string name="shmup_close">CERRAR</string>
+    <string name="shmup_bomb">Bomba</string>
 
     <!-- Récap de stage -->
     <string name="shmup_tr_silver">PLATA</string>

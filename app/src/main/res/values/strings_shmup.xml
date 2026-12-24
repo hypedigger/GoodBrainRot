@@ -59,6 +59,7 @@
     <string name="shmup_opt_vuln">ENEMY VULNERABLE AT</string>
     <string name="shmup_opt_reset">RESET</string>
     <string name="shmup_close">CLOSE</string>
+    <string name="shmup_bomb">Bomb</string>
 
     <!-- Récap de stage -->
     <string name="shmup_tr_silver">SILVER</string>

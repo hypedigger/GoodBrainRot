@@ -54,6 +54,7 @@
     <string name="shmup_opt_vuln">ВРАГ УЯЗВИМ С</string>
     <string name="shmup_opt_reset">СБРОСИТЬ</string>
     <string name="shmup_close">ЗАКРЫТЬ</string>
+    <string name="shmup_bomb">Бомба</string>
 
     <!-- Récap de stage -->
     <string name="shmup_tr_silver">СЕРЕБРО</string>
