@@ -44,8 +44,6 @@ Optional content scripts (PowerShell):
 - `tools/content-admin/serve.ps1` — local web admin to spot missing images/translations.
 - `scripts/smoke_test.ps1` — installs the debug APK on an emulator/device, opens every hub and every activity, and fails if anything crashed.
 
-A few animal-cry sounds of the author's personal build are not redistributable and are therefore **not** in this repository — those animals are simply left out of the sound board and the sound quiz; see [`CREDITS.md`](CREDITS.md).
-
 ## Updating
 The app itself never goes online. A separate 0.2 MB companion app, **GoodBrainRot Updater** (`updater/`), compares the installed app with the new version, downloads only the parts that changed (usually a few MB instead of the whole APK), rebuilds the APK, checks its hash and signature, and hands it to Android's installer. Profiles and scores are kept. It reads either the latest GitHub release or a PC address you type in.
 

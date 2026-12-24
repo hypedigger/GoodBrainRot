@@ -728,20 +728,20 @@ committed are byte-identical (SHA-1) to the Wikimedia Commons originals named he
 | `sounds/whale.ogg` | [Humpback-Whale-Song-and-Foraging-Behavior-on-an-Antarctic-Feeding-Ground-pone.0051214.s001.oga](https://commons.wikimedia.org/wiki/File%3AHumpback-Whale-Song-and-Foraging-Behavior-on-an-Antarctic-Feeding-Ground-pone.0051214.s001.oga) | Stimpert A, Peavey L, Friedlaender A, Nowacek D | CC BY 2.5 |
 | `sounds/wolf.ogg` | [Wolf howls.ogg](https://commons.wikimedia.org/wiki/File%3AWolf_howls.ogg) | U.S. Fish and Wildlife Service | Public domain |
 
-## Animal sounds of the personal build (not in this repository)
+## Animal sounds (Freesound)
 
 <!-- app: group=sounds section=cries dir=sounds changes=audio -->
 
-Free to use but not to redistribute as they are: these files are neither in this repository nor in the public APK (the
-animal is then not offered), and the credits screen only lists them when they are present. The horse is not the Wikimedia
-file `Wiehern.ogg` named here before: the two recordings do not match. The rooster is not proven: `CREDITS.md` and the
-build script say LaSonothèque, and its tags are of the same kind as the goat's, but an earlier version of this file
-called it a personal recording.
+Trimmed, cleaned of silence, normalized and re-encoded (mono Ogg Vorbis).
 
 | Local file | Source | Author | License |
 |---|---|---|---|
-| `sounds/cow.ogg`, `sounds/goat.ogg`, `sounds/hen.ogg`, `sounds/horse.ogg`, `sounds/sheep.ogg` | [LaSonothèque](https://lasonotheque.org/) | Joseph Sardin | Not redistributable |
-| `sounds/rooster.ogg` | [LaSonothèque](https://lasonotheque.org/) (to be confirmed) | Joseph Sardin (to be confirmed) | Not redistributable |
+| `sounds/cow.ogg` | [Cow mooing in south of France (Limousin)](https://freesound.org/s/163727/) | felix.blume | CC0 |
+| `sounds/goat.ogg` | [Single Goat Bleating 2x](https://freesound.org/s/581240/) | Kinoton | CC0 |
+| `sounds/hen.ogg` | [Chicken](https://freesound.org/s/435882/) | dersuperanton | CC BY 4.0 |
+| `sounds/horse.ogg` | [Horse Whinny, Close, A.wav](https://freesound.org/s/419231/) | InspectorJ | CC BY 4.0 |
+| `sounds/rooster.ogg` | [Rooster - Cocorico](https://freesound.org/s/784317/) | Vrymaa | CC0 |
+| `sounds/sheep.ogg` | [Ewe baa](https://freesound.org/s/677221/) | satoristudios3 | CC0 |
 
 ## MPC kits (hip-hop / electro)
 

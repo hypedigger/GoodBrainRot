@@ -80,11 +80,3 @@ Le détail fichier par fichier (source, auteur, licence) est généré dans
 L'attribution fichier par fichier (source Commons, auteur, licence) est dans
 **`CREDITS-ASSETS.md`**. Un APK construit depuis ce dépôt affiche cette attribution
 dans Options > Crédits.
-
-## Sons non inclus dans le dépôt
-Quelques cris d'animaux (vache, chèvre, poule, cheval, mouton, coq) du
-build personnel proviennent de [LaSonothèque](https://lasonotheque.org/)
-(libres d'utilisation, mais leur redistribution en l'état n'est pas permise) :
-ils ne sont **pas** dans ce dépôt. L'app se rabat sur la synthèse vocale quand
-un cri manque ; vous pouvez placer vos propres sons dans
-`app/src/main/assets/sounds/`.
