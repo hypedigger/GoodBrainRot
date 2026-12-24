@@ -66,7 +66,7 @@ internal class EastScene(val model: EastModel, private val sync: IslandSync) {
             val m = spot[i]; System.arraycopy(base, 0, m, 0, 16)
             if (on) {
                 val sy = 1f - 0.17f * sin(d * 22f) * exp(-d * 5f); val sx = 1f / sqrt(sy)
-                val yb = if (s == Slot.CUBES) EastWorld.FL_Y else GRASS
+                val yb = if (s == Slot.CUBES) EastWorld.FL_Y else if (s == Slot.MARBLE) 0f else GRASS
                 Matrix.translateM(m, 0, s.x, yb, s.z); Matrix.scaleM(m, 0, sx, sy, sx); Matrix.translateM(m, 0, -s.x, -yb, -s.z)
             }
         }
@@ -107,6 +107,7 @@ internal class EastScene(val model: EastModel, private val sync: IslandSync) {
         if (has(Slot.BALL)) roller(r, p, clock[Slot.BALL.ordinal])
         if (has(Slot.SLING)) shooter(r, p, clock[Slot.SLING.ordinal])
         if (has(Slot.CUBES)) floater(r, p, clock[Slot.CUBES.ordinal])
+        if (has(Slot.MARBLE)) descent(r, p, clock[Slot.MARBLE.ordinal])
         r.paint(p, ROPE)
     }
 
@@ -239,6 +240,17 @@ internal class EastScene(val model: EastModel, private val sync: IslandSync) {
         Matrix.scaleM(a, 0, 0.9f, 0.9f, 0.9f); r.drawLit(p, model.sheep, a, 0f, nowT)
         // gouttes de la cascade
         if (sync.trip > 0.4f && r.rnd() < 0.35f) r.emit(EastWorld.X + s.x + 0.14f + 0.2f * (r.rnd() - 0.5f), EastWorld.FL_Y - 0.5f + y, EastWorld.Z + s.z + 1.1f, 0f, -0.4f, 0.1f, 0.4f, 0.06f, 0.6f, 0.85f, 0.9f, 0)
+    }
+
+    // ------------------------------------------------------------------ tour à billes : trois billes se suivent sur le toboggan
+    private fun descent(r: IslandRenderer, p: GProg, t: Float) {
+        val s = Slot.MARBLE; val w = EastWorld
+        for (k in 0..2) {
+            val u = (t / 5.4f + k / 3f) % 1f; val a = u * w.RUN_TURNS * TAU; val kk = step1(u / 0.03f) * step1((1f - u) / 0.02f); if (kk < 0.03f) continue
+            Matrix.translateM(c, 0, spot[s.ordinal], 0, s.x + cos(a) * w.RUN_R, mixf(w.RUN_Y1, w.RUN_Y0, u) + 0.04f, s.z + sin(a) * w.RUN_R)
+            Matrix.rotateM(c, 0, -Math.toDegrees(a.toDouble()).toFloat(), 0f, 1f, 0f); Matrix.rotateM(c, 0, u * w.RUN_TURNS * TAU * w.RUN_R / 0.075f * 57.3f % 360f, 1f, 0f, 0f); Matrix.scaleM(c, 0, kk, kk, kk)
+            r.drawLit(p, model.marble, c, 0f, nowT)
+        }
     }
 
     // ------------------------------------------------------------------ ombres mobiles, lueurs de nuit
