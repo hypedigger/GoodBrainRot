@@ -66,14 +66,14 @@ import com.goodbrainrot.app.ui.QuizText
 import com.goodbrainrot.app.ui.jump.hand
 import com.goodbrainrot.app.ui.quizPaper
 import com.goodbrainrot.app.ui.quizStar
-import com.goodbrainrot.app.ui.clay.GlassChip
-import com.goodbrainrot.app.ui.clay.PlayButton
-import com.goodbrainrot.app.ui.clay.ToyCache
-import com.goodbrainrot.app.ui.clay.ToyEnd
-import com.goodbrainrot.app.ui.clay.ToyRenderer
-import com.goodbrainrot.app.ui.clay.ToyStage
-import com.goodbrainrot.app.ui.clay.ToyTitle
-import com.goodbrainrot.app.ui.clay.ToyVoice
+import com.goodbrainrot.app.ui.toybox.GlassChip
+import com.goodbrainrot.app.ui.toybox.PlayButton
+import com.goodbrainrot.app.ui.toybox.ToyCache
+import com.goodbrainrot.app.ui.toybox.ToyEnd
+import com.goodbrainrot.app.ui.toybox.ToyRenderer
+import com.goodbrainrot.app.ui.toybox.ToyStage
+import com.goodbrainrot.app.ui.toybox.ToyTitle
+import com.goodbrainrot.app.ui.toybox.ToyVoice
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 

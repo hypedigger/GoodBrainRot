@@ -1,9 +1,9 @@
 package com.goodbrainrot.app.ui.toss
 
 import android.opengl.Matrix
-import com.goodbrainrot.app.ui.clay.ToyGfx
-import com.goodbrainrot.app.ui.clay.ToyMesh
-import com.goodbrainrot.app.ui.clay.ToyScene
+import com.goodbrainrot.app.ui.toybox.ToyGfx
+import com.goodbrainrot.app.ui.toybox.ToyMesh
+import com.goodbrainrot.app.ui.toybox.ToyScene
 import java.util.concurrent.ConcurrentLinkedQueue
 import kotlin.math.PI
 import kotlin.math.abs
