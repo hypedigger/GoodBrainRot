@@ -60,6 +60,8 @@ internal class HuntCamera(context: Context, private val watcher: Watcher) {
     @Volatile var failed = false; private set
     /** L'écran : son rapport largeur / hauteur, sa rotation, et le rayon du viseur en part de son petit côté. */
     @Volatile var aspect = 0.5f; @Volatile var rotation = 0; @Volatile var radius = 0.1f
+    /** Le rond, en part de la hauteur de l'écran : au milieu de ce que la demande et les gouttes laissent libre. */
+    @Volatile var middle = 0.5f
     @Volatile private var want: ((Photo, Float, Float, Float) -> Unit)? = null
 
     init {
@@ -143,8 +145,8 @@ internal class HuntCamera(context: Context, private val watcher: Watcher) {
         try {
             val now = SystemClock.elapsedRealtime(); val w = want; if (w == null && now - last < 60) return; last = now
             val v = View(im, ((turn - 90 * rotation) % 360 + 360) % 360, aspect)
-            if (w != null) { want = null; val p = v.photo(1); w(p, p.w / 2f, p.h / 2f, min(p.w, p.h) * radius) }
-            else { val p = v.photo(max(1, min(v.w, v.h) / 120)); watcher.look(p, p.w / 2f, p.h / 2f, min(p.w, p.h) * radius); live = true }
+            if (w != null) { want = null; val p = v.photo(1); w(p, p.w / 2f, p.h * middle, min(p.w, p.h) * radius) }
+            else { val p = v.photo(max(1, min(v.w, v.h) / 120)); watcher.look(p, p.w / 2f, p.h * middle, min(p.w, p.h) * radius); live = true }
         } catch (e: Exception) { Log.w("HuntCamera", "image", e) } finally { im.close() }
     }
 

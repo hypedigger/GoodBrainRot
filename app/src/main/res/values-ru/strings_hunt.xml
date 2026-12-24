@@ -44,7 +44,7 @@
     <string name="hunt_count">Сохранено наклеек: %1$d</string>
     <string name="hunt_delete">Стереть эти наклейки</string>
     <string name="hunt_delete_text">Все наклейки охотника за цветом (%1$s) будут стёрты. Это действие нельзя отменить.</string>
-    <string name="hunt_progress">Радуга: %1$d из %2$d цветов</string>
+    <string name="hunt_progress">Радуга: %1$d из %2$d</string>
     <string name="hunt_room">Нарисованный дом</string>
     <string name="hunt_other">Что-то другое</string>
 </resources>

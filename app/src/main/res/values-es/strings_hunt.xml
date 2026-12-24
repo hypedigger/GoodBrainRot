@@ -44,7 +44,7 @@
     <string name="hunt_count">Pegatinas guardadas: %1$d</string>
     <string name="hunt_delete">Borrar estas pegatinas</string>
     <string name="hunt_delete_text">Se borrarán todas las pegatinas del cazador de colores de %1$s. Esta acción no se puede deshacer.</string>
-    <string name="hunt_progress">Arcoíris: %1$d colores de %2$d</string>
+    <string name="hunt_progress">Arcoíris: %1$d de %2$d</string>
     <string name="hunt_room">Casa dibujada</string>
     <string name="hunt_other">Otra cosa</string>
 </resources>

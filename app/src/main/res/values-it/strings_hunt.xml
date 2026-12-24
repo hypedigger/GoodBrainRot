@@ -44,7 +44,7 @@
     <string name="hunt_count">Adesivi conservati: %1$d</string>
     <string name="hunt_delete">Cancella questi adesivi</string>
     <string name="hunt_delete_text">Tutti gli adesivi del cacciatore di colori di %1$s saranno cancellati. L’operazione è irreversibile.</string>
-    <string name="hunt_progress">Arcobaleno: %1$d colori su %2$d</string>
+    <string name="hunt_progress">Arcobaleno: %1$d su %2$d</string>
     <string name="hunt_room">Casa disegnata</string>
     <string name="hunt_other">Un’altra cosa</string>
 </resources>

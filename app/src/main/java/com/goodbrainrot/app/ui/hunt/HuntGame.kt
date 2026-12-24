@@ -75,6 +75,8 @@ internal class HuntGame(private val rules: AgeRules.Hunt, private val pick: (Int
         if (o != null && otherFor > 1.3f && named.add(o)) tell(Cue.OTHER)
         if (fill >= 1f) { fill = 1f; tell(Cue.CAUGHT) }
     }
+    /** Le rond se déplace : rien ne se remplit, et il se vide un peu. */
+    fun rest(dt: Float) { fill = (fill - dt * 0.8f).coerceAtLeast(0f); warm = false; other = null; otherFor = 0f }
     /** L'objet est attrapé ; vrai s'il reste la seconde couleur à trouver. */
     fun caught(): Boolean { val more = quest.ask == Ask.PAIR && step == 0; clear(); if (more) step = 1; return more }
 }
