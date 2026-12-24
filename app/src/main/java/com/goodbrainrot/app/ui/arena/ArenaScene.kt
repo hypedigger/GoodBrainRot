@@ -305,7 +305,7 @@ internal class ArenaScene(first: Buddy, growth: Int, private val picture: (Strin
         // un numéro très haut : on recule juste assez pour le contenir, sans lâcher le sol
         if (show.tall > 0f && k > 0.9f) { val h = max(1.70f / asp, 1.58f) * z; if (show.tall > fy + h * (1f - fightY)) { val low = 0.86f - 1.58f * (1f + fightY); val hh = (show.tall - low) / 2f; if (hh > h) z *= hh / h; fy = show.tall - max(hh, h) * (1f - fightY) } }
         focusX += (fx - focusX) * (1f - exp(-dt * 4f)); focusY += (fy - focusY) * (1f - exp(-dt * 4f)); zoom += (z - zoom) * (1f - exp(-dt * 5f))
-        val dF = max(1.50f / (th * asp), 1.50f / th) * zoom
+        val dF = max(1.42f / (th * asp), 1.50f / th) * zoom
         val dP = max(0.98f / (th * asp), 1.05f / th) * petZoom
         val d = dP + (dF - dP) * k; camD = d
         val a = (0.05f * sin(clock * 0.23f)) * k - 0.16f * k + 0.10f * sin(clock * 0.31f) * (1f - k) + (if (phase == Phase.INTRO) -0.5f * (1f - sstep(0f, 2.4f, intro)) else 0f); camA = a
@@ -420,7 +420,7 @@ internal class ArenaScene(first: Buddy, growth: Int, private val picture: (Strin
     fun time() = clock
 
     companion object {
-        private val CLOSE = intArrayOf(14, 10, 8); private val AFAR = intArrayOf(10, 8, 6)
+        private val CLOSE = intArrayOf(14, 10, 8); private val AFAR = intArrayOf(10, 8, 7)
         /** Cran d'allègement trouvé sur ce téléphone. */
         private var step = 0
         const val CLEARING = 0; const val GARDEN = 1; const val MARK = 0.78f; const val FACE = 56f

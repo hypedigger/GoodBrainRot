@@ -49,7 +49,7 @@ internal class EastScene(val model: EastModel, private val sync: IslandSync) {
 
     private companion object {
         const val BRK = 9; const val SHOT = 7.2f; const val THROWN = 4.6f; const val HOP = 1.15f
-        val RED = floatArrayOf(0.94f, 0.27f, 0.22f); val CYAN = floatArrayOf(0.2f, 0.72f, 0.95f); val ORANGE = floatArrayOf(1f, 0.55f, 0.2f)
+        val RED = floatArrayOf(0.94f, 0.27f, 0.22f); val FERN = floatArrayOf(0.42f, 0.66f, 0.24f); val AUTUMN = floatArrayOf(0.90f, 0.52f, 0.18f)
         val COLORS = arrayOf(floatArrayOf(0.94f, 0.28f, 0.24f), floatArrayOf(0.24f, 0.56f, 0.94f), floatArrayOf(1f, 0.77f, 0.19f), floatArrayOf(0.27f, 0.76f, 0.35f))
         val ROPE = floatArrayOf(1f, 1f, 1f)
     }
@@ -159,7 +159,7 @@ internal class EastScene(val model: EastModel, private val sync: IslandSync) {
         for (k in 0..2) { val q = t * 0.9f + k * TAU / 3f; place(a, s, EastWorld.TW_X + cos(q) * 0.62f, GRASS + EastWorld.TW_H + 0.12f + 0.1f * sin(q * 2f), EastWorld.TW_Z + sin(q) * 0.62f, t * 90f % 360f, 0.085f); r.drawLit(p, model.star, a, 0f, nowT, 0.35f + 0.6f * day.lamp) }
     }
 
-    // ------------------------------------------------------------------ arène : les deux amis se tournent autour et se taquinent avec leurs battes en mousse
+    // ------------------------------------------------------------------ arène : les deux amis se tournent autour et se taquinent avec leurs grandes feuilles
     private fun fighters(r: IslandRenderer, p: GProg, t: Float) {
         val s = Slot.ARENA; val y0 = GRASS + 0.13f; val u = t % 3.4f; val spin = t * 0.45f
         val near = 0.45f - 0.13f * (step1((u - 0.5f) / 0.25f) - step1((u - 1.9f) / 0.5f))
@@ -173,7 +173,7 @@ internal class EastScene(val model: EastModel, private val sync: IslandSync) {
             place(a, s, x, y0 + hop, z, face + 14f * bump, 0.74f); val sq = 1f - 0.12f * bump; Matrix.scaleM(a, 0, 1f / sqrt(sq), sq, 1f / sqrt(sq))
             r.drawLit(p, if (k == 0) model.bear else model.chick, a, 0f, nowT); shade(x, y0 + 0.02f, z, 0.22f, 0.36f)
             Matrix.translateM(b, 0, a, 0, 0.33f, 0.37f, 0.15f); Matrix.rotateM(b, 0, -18f + 12f * sin(t * 3f + k), 0f, 0f, 1f); Matrix.rotateM(b, 0, 12f + 92f * mine, 1f, 0f, 0f); Matrix.scaleM(b, 0, 1.25f, 1.25f, 1.25f)
-            r.paint(p, if (k == 0) CYAN else ORANGE); r.drawLit(p, model.bat, b, 0f, nowT); r.paint(p, ROPE)
+            r.paint(p, if (k == 0) FERN else AUTUMN); r.drawLit(p, model.bat, b, 0f, nowT); r.paint(p, ROPE)
         }
         for (k in 0..1) { val h = 0.055f * abs(sin(t * 4.2f + k * pi / 2f)); Matrix.translateM(a, 0, spot[s.ordinal], 0, 0f, h, 0f); r.drawLit(p, if (k == 0) model.crowdA else model.crowdB, a, 0f, nowT) }
     }
