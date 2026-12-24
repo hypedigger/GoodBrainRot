@@ -139,6 +139,12 @@ internal object WingTrees {
     private fun oak(near: Boolean, nz: WingNoise) = Shaper().apply {
         alpha = 0; paint(0x5A4632, Mat.BARK); if (near) { tube(6, floatArrayOf(0f, 0f, 0f, 0.42f, 0.1f, 2.4f, 0f, 0.30f, 0.3f, 5f, 0.2f, 0.2f), 120); tube(5, floatArrayOf(0.1f, 2.6f, 0f, 0.2f, 1.6f, 4.8f, 0.5f, 0.12f), 200) } else lathe(4, floatArrayOf(0.4f, 0f, 0.2f, 4f), foot = 120)
         alpha = 255; col = 0x90C090; val list = if (near) arrayOf(floatArrayOf(0f, 7.0f, 0f, 3.0f), floatArrayOf(2.0f, 5.6f, 0.7f, 2.2f), floatArrayOf(-1.9f, 5.5f, 1.0f, 2.1f), floatArrayOf(-0.4f, 5.4f, -2.1f, 2.2f), floatArrayOf(0.7f, 8.9f, 0.4f, 2.0f), floatArrayOf(0.9f, 5.0f, 2.0f, 1.8f)) else arrayOf(floatArrayOf(0f, 6.7f, 0f, 3.5f))
-        for ((i, b) in list.withIndex()) { col = if (i % 2 == 0) 0x90D090 else 0x78A878; blob(b[0], b[1], b[2], b[3], b[3] * 0.86f, b[3], if (near) 6 else 5, if (near) 10 else 7, 0.34f, i + 1, nz, 70) }
+        for ((i, b) in list.withIndex()) { val k = if (near) 0.80f else 1f; col = if (near) 0x405040 else if (i % 2 == 0) 0x90D090 else 0x78A878; blob(b[0], b[1], b[2], b[3] * k, b[3] * 0.86f * k, b[3] * k, if (near) 4 else 5, 7, 0.34f, i + 1, nz, 70) }
+        // de près : de vrais bouquets de feuilles autour des boules
+        if (near) { while (n % 4 != 0) p(0f, 0f, 0f, 0f, 1f, 0f); soft = 255
+            for ((i, b) in list.withIndex()) { val m = (b[3] * 7f).toInt(); for (j in 0 until m) { val u = 1f - 1.75f * (j + 0.5f) / m; val a = j * 2.39996f + i; val c = sqrt(max(0f, 1f - u * u)); val nx = c * cos(a); val nz2 = c * sin(a); val r = b[3] * (0.86f + 0.24f * chance2(i, j, 1)); val cx = b[0] + nx * r; val cy = b[1] + u * r * 0.86f; val cz = b[2] + nz2 * r; val s = 1.25f + 0.6f * chance2(i, j, 2); val t = chance2(i, j, 3) * TAU_F
+                // un plan presque tangent, basculé au hasard
+                var fx = nx + (chance2(i, j, 4) - 0.5f) * 1.3f; var fy = u + (chance2(i, j, 5) - 0.5f) * 1.3f; var fz = nz2 + (chance2(i, j, 6) - 0.5f) * 1.3f; var l = 1f / sqrt(fx * fx + fy * fy + fz * fz); fx *= l; fy *= l; fz *= l; var ux = -fz; val uy = 0f; var uz = fx; l = 1f / sqrt(ux * ux + uz * uz + 1e-6f); ux *= l; uz *= l; val vx = fy * uz - fz * uy; val vy = fz * ux - fx * uz; val vz = fx * uy - fy * ux
+                col = if (chance2(i, j, 7) < 0.5f) 0xA0E0A0 else 0x70B070; val al = mix(110f, 255f, sat(u * 0.5f + 0.6f)).toInt(); val q = IntArray(4); for (k in 0..3) { val g = t + k * PI_F / 2f; val a1 = cos(g) * s; val a2 = sin(g) * s; q[k] = p(cx + ux * a1 + vx * a2, cy + uy * a1 + vy * a2, cz + uz * a1 + vz * a2, nx, u + 0.25f, nz2, al) }; quad(q[0], q[1], q[2], q[3]) } }; soft = 0 }
     }.build()
 }

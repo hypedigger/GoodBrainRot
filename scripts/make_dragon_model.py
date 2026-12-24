@@ -120,7 +120,7 @@ def steps(spec):
 def sides(s): return np.concatenate([-s[::-1][:-1], s]) if s[0] == 0 else np.concatenate([-s[::-1], s])
 
 # ------------------------------------------------------------------ the model being gathered
-# materials: 0 scales, 1 horn, 2 eye, 3 membrane, 4 mouth, 5 cloth, 6 leather, 7 hair, 8 skin
+# materials: 0 scales, 1 horn, 2 eye, 3 membrane, 4 mouth, 5 cloth, 6 leather, 7 hair, 8 skin, 9 black, 10 brass
 class Model:
     def __init__(s): s.v = []; s.i = []; s.n = 0; s.parts = []
     def add(s, pos, nor, ao, belly, mat, B, W, along, tris):
@@ -193,14 +193,14 @@ def along(P):
 def dragon():
     M = Model(); c = Clay()
     # trunk
-    c.ell(CHEST, .10, (0, -.04, -.72), (.50, .56, .82)).ell(CHEST, .25, (0, -.05, -.10), (.44, .47, .85)).ell(HIPS, .25, (0, .00, .72), (.38, .40, .78)).ell(HIPS, .22, (0, .02, 1.12), (.33, .34, .55))
+    c.ell(CHEST, .10, (0, -.04, -.72), (.50, .56, .82)).ell(CHEST, .25, (0, -.05, -.10), (.44, .47, .85)).ell(HIPS, .25, (0, .00, .72), (.38, .40, .78)).ell(HIPS, .22, (0, .02, 1.12), (.38, .38, .60))
     c.ell(CHEST, .16, (0, -.44, -.86), (.17, .20, .52)).ell(CHEST, .18, (.30, .30, -.62), (.30, .24, .46)).ell(CHEST, .15, (.31, -.20, -.86), (.27, .34, .42)).ell(HIPS, .14, (.30, .12, .92), (.20, .26, .44))
     c.cone(CHEST, .10, (0, .46, -.95), (0, .40, .10), .12, .09).cone(HIPS, .10, (0, .40, .10), (0, .32, 1.3), .09, .08); c.cone(CHEST, .14, (.36, .16, -.35), (.33, -.02, .35), .15, .10)
     # neck and tail
     nr = [.385, .315, .265, .235, .215, .205]
     for i in range(5): c.cone(NECK + i, .14, neck[i], neck[i + 1], nr[i], nr[i + 1])
     c.cone(NECK, .12, (0, -.10, -1.15), (0, .14, -1.62), .28, .20).cone(NECK + 1, .10, (.10, .30, -1.45), (.07, .72, -2.15), .16, .13)
-    tr = [.335, .285, .238, .196, .158, .124, .094, .068, .046, .026]
+    tr = [.38, .335, .285, .238, .195, .155, .118, .086, .058, .030]
     for i in range(9): c.cone(TAIL + i, .10, tail[i], tail[i + 1], tr[i], tr[i + 1])
     # head
     def e(b, k, p, r, op=0, tilt=0.0): c.ell(b, k, hd(*p), tuple(HK * q for q in r), op, tilt)
@@ -212,7 +212,7 @@ def dragon():
     jaw1 = len(c.p)
     # legs
     U = R(F_UP); c.ell(U, .12, (.44, -.34, -.90), (.16, .25, .24)).cone(U, .08, FS, FE, .155, .098).cone(R(F_LOW), .05, FE, FW, .100, .060).ell(R(F_LOW), .05, (.585, -.70, -.76), (.080, .085, .17)).ell(R(F_PAW), .04, (.51, -.85, -1.16), (.085, .055, .12))
-    U = R(H_UP); c.ell(U, .14, (.42, -.20, .86), (.19, .33, .36)).cone(U, .08, HS, HK2, .20, .115).cone(R(H_LOW), .05, HK2, HA, .118, .062).ell(R(H_LOW), .06, (.575, -.50, .82), (.095, .10, .22)).cone(R(H_PAW), .04, HA, HT, .064, .052).ell(R(H_PAW), .04, (.44, -.61, 1.70), (.080, .050, .13))
+    U = R(H_UP); c.ell(U, .14, (.45, -.20, .86), (.23, .37, .42)).cone(U, .08, HS, HK2, .20, .115).cone(R(H_LOW), .05, HK2, HA, .118, .062).ell(R(H_LOW), .06, (.575, -.50, .82), (.095, .10, .22)).cone(R(H_PAW), .04, HA, HT, .064, .052).ell(R(H_PAW), .04, (.44, -.61, 1.70), (.080, .050, .13))
     # wing arms
     c.cone(R(W_ARM), .12, SH, EL, .175, .098).ell(R(W_ARM), .10, (.92, .56, -.50), (.36, .125, .15)).cone(R(W_FORE), .05, EL, WR, .104, .062).ell(R(W_FORE), .06, (2.02, .69, -.42), (.36, .085, .11), 0, 0).ell(R(W_HAND), .04, WR, (.10, .075, .10))
     P = c.arr(); up = np.concatenate([P[:jaw0], P[jaw1:]]); lo = P[jaw0:jaw1]
@@ -233,7 +233,9 @@ def dragon():
     # horns, cheek spikes, brow points
     def horn(bone, pts, r, seg=10, n=12, flat=1.0, mirror=True, base=0.35):
         p = bezier(pts, n); u = np.linspace(0, 1, n); V, N, T = tube(p, r * (1 - u) ** 0.72 + 0.004, seg, flat); al = np.concatenate([np.repeat(u, seg), [1.0]]); rigid(V, N, T, bone, 1, 0.45 + 0.55 * np.clip(al * 3, 0, 1), al, al, mirror)
-    horn(HEAD, [hd(.095, 1.235, -3.10), hd(.150, 1.375, -2.93), hd(.215, 1.445, -2.68), hd(.255, 1.435, -2.42), hd(.275, 1.470, -2.20)], .052 * HK, 12, 16); horn(HEAD, [hd(.150, 1.215, -3.12), hd(.215, 1.270, -2.98), hd(.262, 1.285, -2.80)], .030 * HK, 8, 8); horn(HEAD, [hd(0, 1.10, -3.72), hd(0, 1.165, -3.70), hd(0, 1.205, -3.655)], .026 * HK, 8, 6, 0.8, False)
+    beamh = [hd(.095, 1.235, -3.10), hd(.165, 1.390, -2.96), hd(.265, 1.500, -2.74), hd(.345, 1.570, -2.46), hd(.355, 1.690, -2.22)]
+    horn(HEAD, beamh, .050 * HK, 12, 18); horn(HEAD, [hd(.150, 1.370, -2.98), hd(.150, 1.480, -3.02), hd(.175, 1.590, -2.98)], .030 * HK, 8, 8); horn(HEAD, [hd(.270, 1.500, -2.73), hd(.300, 1.620, -2.72), hd(.300, 1.745, -2.64)], .029 * HK, 8, 8); horn(HEAD, [hd(.335, 1.560, -2.50), hd(.430, 1.600, -2.42), hd(.500, 1.660, -2.30)], .024 * HK, 8, 8)
+    horn(HEAD, [hd(0, 1.10, -3.72), hd(0, 1.165, -3.70), hd(0, 1.205, -3.655)], .026 * HK, 8, 6, 0.8, False)
     for (a, b, d, r) in (((.090, .955, -3.12), (.130, .905, -3.00), (.150, .885, -2.86), .024), ((.060, .925, -3.40), (.085, .885, -3.33), (.095, .868, -3.25), .017)): horn(JAW, [hd(*a), hd(*b), hd(*d)], r * HK, 7, 6)
     # crest along the back
     line = np.array(neck[::-1] + [(0, .05, -.6), (0, .04, .4)] + tail); seg = np.linalg.norm(np.diff(line, axis=0), axis=1); cu = np.concatenate([[0], np.cumsum(seg)]); s = .20
@@ -242,9 +244,9 @@ def dragon():
         for _ in range(60):
             if field(up, *(q + n * y), 1.0) > 0: break
             y += .012
-        u = s / cu[-1]; big = (.40 * math.exp(-((u - .30) / .26) ** 2) + .13) * (1 - u ** 4 * .75); big *= .72 if (abs(q[2] + .35) < .42) else 1.0           # shorter where the rider sits
+        u = s / cu[-1]; big = (.40 * math.exp(-((u - .30) / .26) ** 2) + .13) * (1 - u ** 4 * .75); big *= .72 if (abs(q[2] + .35) < .42) else .62 if q[2] > .2 else 1.0           # shorter where the rider sits
         if abs(q[2] + .30) < .30: s += .1; continue
-        V, N, T = tube(bezier([q + n * (y - .06), q + n * (y + big * .45) + d * big * .22, q + n * (y + big * .86) + d * big * .78], 7), (.30 * big + .012) * (1 - np.linspace(0, 1, 7)) ** 0.8 + .003, 8, .34, up=(1, 0, 0)); al = np.concatenate([np.repeat(np.linspace(0, 1, 7), 8), [1.0]])
+        k = 9; uu = np.linspace(0, 1, k); L = big * (1.55 if u < .34 else 1.0); wd = np.sin(np.pi * np.clip(uu * .93 + .06, 0, 1) ** .72) * L * .30 + .004; V, N, T = tube(bezier([q + n * (y - .05), q + n * (y + L * .42) + d * L * .16, q + n * (y + L * .72) + d * L * .56, q + n * (y + L * .84) + d * L * 1.05], k), wd, 8, .20, up=(1, 0, 0)); al = np.concatenate([np.repeat(uu, 8), [1.0]])
         bb = NECK + 4 - i if i < 5 else CHEST if i == 5 else HIPS if i in (6, 7) else TAIL + i - 8; bb = CHEST if i == 6 and s - cu[6] < .5 else bb; rigid(V, N, T, bb, 1, .5 + .5 * np.clip(al * 2.5, 0, 1), al * .9, al, False); s += .13 + big * .62
     # claws
     for paw, tip, f in ((R(F_PAW), FT, -1), (R(H_PAW), HT, 1)):
@@ -324,25 +326,41 @@ def dragon():
     rays = [bezier([hd(.150, 1.12, -3.00), hd(.250, 1.200, -2.86), hd(.350, 1.245, -2.68)], 8), bezier([hd(.155, 1.08, -2.99), hd(.275, 1.105, -2.83), hd(.390, 1.105, -2.63)], 8), bezier([hd(.150, 1.03, -3.00), hd(.250, 1.000, -2.86), hd(.330, .965, -2.72)], 8)]
     for k in range(2): sheet(rays[k], rays[k + 1], lambda v: [(R(EAR), 1.0)], lambda v: [(R(EAR), 1.0)], .22, .012, 5, 5.0 + k)
     # the leaf at the end of the tail
-    te = np.array(tail[9]); lf = bezier([te + (0, 0, -.62), te + (.36, .01, -.10), te + (.17, .01, .42), te + (.0, .01, .95)], 13); md = bezier([te + (0, .01, -.62), te + (0, .035, -.1), te + (0, .035, .4), te + (0, .01, .95)], 13); sheet(md, lf, lambda v: [(TAIL + 8, 1.0)], lambda v: [(TAIL + 8, 1.0)], 0.0, -.01, 4, 7.0)
+    te = np.array(tail[9]); out = bezier([te + (.0, 0, -1.25), te + (.42, .02, -.62), te + (.70, .03, .10), te + (1.02, .02, 1.15), te + (1.10, .0, 2.05)], 17); inn = bezier([te + (0, .01, -1.25), te + (.02, .02, -.55), te + (.06, .02, .02), te + (.52, .02, .72), te + (1.09, .0, 2.04)], 17)
+    def tw(v): q = min(1, max(0, (v - .05) / .25)); return [(TAIL + 7, 1 - q), (TAIL + 8, q)]
+    sheet(inn, out, tw, tw, 0.0, -.012, 5, 7.0)
+    tl = lambda k, r: tube(out if k else inn[:9], r * (1 - np.linspace(0, 1, 17 if k else 9)) ** .5 + .006, 6)
     M.part()
     for k in range(3): V, N, T = tube(rays[k], .017 * (1 - np.linspace(0, 1, 8)) ** .6 + .005, 6); rigid(V, N, T, R(EAR), 0, .9, .3)
+    V, N, T = tl(1, .022); rigid(V, N, T, TAIL + 8, 0, .95, .3)
     rider(M); M.part()
-    M.write("dragon.bin", joints, parent, 8.0)
+    M.write("dragon.bin", joints, parent, 9.6)
 
 def rider(M):
     """A child in a hooded travelling cloak, seen from behind: no face."""
     y = .56; z = -.34; K = Clay()
     def put(clay, mat, X, Y, Z, bel=0.0, al=0.0):
         P = clay.arr(); X = sides(X); v = grid(P, X, Y, Z, 0.0); pts, ix = net(P, v, X, Y, Z, 0.0); V = np.array(pts); N, A, B, W = finish(P, V, 0.0, 1, np.zeros(1, int), .1); M.add(V, N, A, bel if np.isscalar(bel) else 0, mat, np.zeros((len(V), 4), int), np.tile([1., 0, 0, 0], (len(V), 1)), (V[:, 1] - y) if al is None else al, np.array(ix))
-    # cloak: shoulders to the back of the dragon, floating behind; hood
-    c = Clay(); c.cone(0, .06, (0, y + .10, z + .06), (0, y + .44, z - .02), .20, .125).cone(0, .06, (.10, y + .40, z - .02), (.17, y + .26, z - .10), .075, .065).ell(0, .05, (0, y + .66, z - .02), (.140, .165, .155)).cone(0, .05, (0, y + .72, z + .06), (0, y + .66, z + .23), .085, .022).cone(0, .06, (0, y + .28, z + .14), (0, y + .20, z + .52), .155, .10).cone(0, .06, (.12, y + .20, z + .16), (.15, y + .17, z + .60), .09, .05).ell(0, .03, (0, y + .645, z - .19), (.092, .110, .10), 1)
-    put(c, 5, steps([(0, .30, .036)]), steps([(y - .12, y + .90, .038)]), steps([(z - .26, z + .74, .042)]), al=None)
-    # inside of the hood, arms, legs
-    c = Clay(); c.ell(0, .02, (0, y + .64, z - .05), (.098, .115, .10)); put(c, 7, steps([(0, .12, .038)]), steps([(y + .50, y + .78, .042)]), steps([(z - .17, z + .08, .042)]))
-    c = Clay(); c.cone(0, .02, (.17, y + .30, z - .08), (.13, y + .16, z - .34), .050, .036).cone(0, .04, (.10, y + .02, z - .04), (.30, y - .06, z - .16), .085, .070).cone(0, .04, (.30, y - .06, z - .16), (.40, y - .34, z - .02), .066, .050).ell(0, .03, (.41, y - .40, z - .07), (.055, .050, .10)); put(c, 6, steps([(0, .50, .038)]), steps([(y - .50, y + .40, .042)]), steps([(z - .44, z + .14, .042)]))
-    # saddle and its straps
-    c = Clay(); c.ell(0, .05, (0, y - .06, z + .02), (.27, .10, .40)).ell(0, .05, (0, y + .05, z + .36), (.17, .10, .07)).ell(0, .05, (0, y + .04, z - .34), (.13, .10, .06)).cone(0, .03, (.24, y - .09, z), (.43, y - .42, z - .02), .055, .040); put(c, 6, steps([(0, .50, .042)]), steps([(y - .50, y + .20, .044)]), steps([(z - .46, z + .50, .048)]), bel=1.0)
+    s5 = lambda a, b: steps([(a, b, .038)])
+    # tunic and a short cloak lifted by the wind
+    c = Clay(); c.cone(0, .06, (0, y + .10, z + .02), (0, y + .36, z - .02), .150, .115).cone(0, .05, (.08, y + .36, z - .02), (.155, y + .26, z - .10), .070, .060).cone(0, .05, (0, y + .40, z + .07), (0, y + .27, z + .30), .125, .110).cone(0, .06, (.05, y + .28, z + .28), (.08, y + .24, z + .66), .10, .035).cone(0, .04, (0, y + .41, z - .05), (0, y + .44, z + .02), .095, .090)
+    put(c, 5, s5(0, .27), s5(y - .08, y + .60), s5(z - .22, z + .76))
+    # head: large, as a child's; ears, nose
+    hy = y + .635; hz = z - .045; f = steps([(0, .17, .024)]); fy = steps([(hy - .20, hy + .22, .025)]); fz = steps([(hz - .24, hz + .22, .025)])
+    c = Clay(); c.ell(0, .02, (0, hy, hz), (.128, .140, .135)).ell(0, .03, (0, hy - .055, hz - .045), (.098, .085, .095)).ell(0, .02, (.128, hy - .02, hz + .005), (.020, .034, .024)).ell(0, .02, (0, hy - .035, hz - .140), (.017, .015, .018)); put(c, 8, f, fy, fz)
+    c = Clay(); c.ell(0, .012, (.048, hy - .002, hz - .130), (.0155, .024, .014)); put(c, 9, steps([(.02, .08, .010)]), steps([(hy - .04, hy + .04, .010)]), steps([(hz - .16, hz - .10, .010)]))
+    # tousled hair
+    c = Clay(); c.ell(0, .04, (0, hy + .040, hz + .030), (.150, .150, .150)); r = np.random.default_rng(3)
+    for i in range(16): a = r.random() * 3.14 - 1.57; e = r.random() * 1.5 - .2; q = np.array([abs(math.sin(a)) * math.cos(e) * .150, math.sin(e) * .150 + .045, math.cos(a) * math.cos(e) * .150 + .035]); c.cone(0, .03, tuple(np.array([0, hy, hz]) + q * .8), tuple(np.array([0, hy, hz]) + q * 1.18 + (0, .012, .055)), .042, .012)
+    c.ell(0, .03, (0, hy - .045, hz - .125), (.118, .098, .085), 1); put(c, 7, steps([(0, .24, .024)]), steps([(hy - .16, hy + .27, .025)]), steps([(hz - .19, hz + .28, .025)]))
+    # arms to the handle, legs, small boots
+    c = Clay(); c.cone(0, .02, (.155, y + .28, z - .08), (.185, y + .19, z - .20), .050, .042).cone(0, .02, (.185, y + .19, z - .20), (.085, y + .175, z - .335), .042, .034); put(c, 5, s5(0, .28), s5(y + .08, y + .40), s5(z - .42, z + .0))
+    c = Clay(); c.ell(0, .01, (.075, y + .175, z - .355), (.036, .032, .036)); put(c, 8, steps([(.02, .13, .018)]), steps([(y + .12, y + .23, .018)]), steps([(z - .41, z - .30, .018)]))
+    c = Clay(); c.cone(0, .04, (.09, y + .04, z - .02), (.27, y - .03, z - .17), .078, .064).cone(0, .04, (.27, y - .03, z - .17), (.355, y - .25, z - .06), .060, .048); put(c, 6, s5(0, .45), s5(y - .36, y + .14), s5(z - .28, z + .10))
+    c = Clay(); c.cone(0, .04, (.352, y - .22, z - .07), (.375, y - .33, z - .04), .062, .058).ell(0, .03, (.378, y - .365, z - .085), (.052, .042, .092)); put(c, 6, steps([(.24, .48, .030)]), steps([(y - .44, y - .12, .030)]), steps([(z - .22, z + .06, .030)]), bel=1.0)
+    # saddle: a high back, a front handle, a strap across the lap, stirrup straps
+    c = Clay(); c.ell(0, .05, (0, y - .06, z + .02), (.26, .10, .38)).ell(0, .05, (0, y + .08, z + .22), (.19, .20, .060)).cone(0, .03, (0, y + .00, z - .34), (0, y + .15, z - .37), .055, .035).cone(0, .02, (0, y + .165, z - .37), (.12, y + .165, z - .365), .024, .024).cone(0, .03, (.26, y - .10, z), (.415, y - .36, z - .02), .050, .032).cone(0, .02, (.0, y + .165, z - .145), (.13, y + .10, z - .10), .024, .024).cone(0, .02, (.13, y + .10, z - .10), (.20, y - .02, z + .02), .024, .026); put(c, 6, s5(0, .50), s5(y - .46, y + .36), s5(z - .46, z + .48), bel=1.0)
+    c = Clay(); c.ell(0, .01, (0, y + .175, z - .160), (.034, .030, .018)); put(c, 10, steps([(0, .06, .014)]), steps([(y + .13, y + .22, .014)]), steps([(z - .20, z - .12, .014)]))
 
 def whale():
     """The whale of the clouds: long throat grooves, wide fins like sails."""
