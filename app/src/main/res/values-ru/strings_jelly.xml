@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="activity_jelly">Дрожалики</string>
-    <string name="place_jelly">Дрожалики</string>
+    <string name="activity_jelly">Мармезверята</string>
+    <string name="place_jelly">Мармезверята</string>
     <string name="jelly_level">Уровень %1$d</string>
     <string name="jelly_calm">Спокойный режим</string>
     <string name="jelly_next">Дальше</string>
