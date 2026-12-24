@@ -839,4 +839,4 @@ TRELLIS.2, then rigged, retouched and animated by this repository's own code. Th
 | Local file | Source | Author | License |
 |---|---|---|---|
 | `*.mus`, `*_c.webp`, `*_n.webp` (the animals) | [TRELLIS.2](https://huggingface.co/microsoft/TRELLIS.2-4B) | Microsoft | Model: MIT |
-| `p_*.webp`, `g_*.webp`, `s_*.webp` (landscapes, grounds and skins) | [Z-Image Turbo](https://huggingface.co/Tongyi-MAI/Z-Image-Turbo) | Tongyi-MAI | Model: Apache 2.0 |
+| `p_*.webp`, `g_*.webp`, `s_*.webp`, `c_*.webp` (landscapes, grounds, skins and trees) | [Z-Image Turbo](https://huggingface.co/Tongyi-MAI/Z-Image-Turbo) | Tongyi-MAI | Model: Apache 2.0 |
