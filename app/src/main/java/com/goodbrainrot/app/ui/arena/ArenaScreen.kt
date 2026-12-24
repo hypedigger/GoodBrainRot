@@ -187,6 +187,9 @@ fun ArenaScreen(onBack: () -> Unit, onOpenActivity: (String) -> Unit, onOpenRewa
         }
         Box(Modifier.bleed().fillMaxSize().background(Brush.verticalGradient(listOf(Color(0xFF16343A), Color(0xFF3E5A48), Color(0xFF9A7A4E))))) {
             if (!failed) AndroidView(factory = { view.also { it.onResume() } }, modifier = Modifier.fillMaxSize())
+            // la forêt peinte en attendant la 3D (et à sa place si elle est impossible)
+            val veil by androidx.compose.animation.core.animateFloatAsState(if (ready && !failed) 0f else 1f, androidx.compose.animation.core.tween(420), label = "veil")
+            if (veil > 0.01f) Image(painterResource(if (wide) R.drawable.arena_clairiere_l else R.drawable.arena_clairiere_p), null, Modifier.fillMaxSize().graphicsLayer { alpha = veil }, contentScale = androidx.compose.ui.layout.ContentScale.Crop)
             Box(Modifier.fillMaxSize().clickable(remember { TAPS }, null) { if (page == Page.MATCH) { if (help.oneButton) scene.act() } else if (page != Page.END) scene.poke() }.clearAndSetSemantics { })
         }
         if (!ready) Box(Modifier.fillMaxSize().padding(bottom = 80.dp), contentAlignment = Alignment.BottomCenter) { Bouncing() }
