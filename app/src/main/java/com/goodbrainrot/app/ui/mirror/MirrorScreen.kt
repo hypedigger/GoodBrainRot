@@ -250,7 +250,7 @@ internal fun MirrorScreen(onBack: () -> Unit) {
         if (sheet != CamSheet.NONE) {
             val blocked = sheet == CamSheet.BLOCKED
             ParentSheet(
-                stringResource(if (blocked) R.string.mirror_blocked else R.string.mirror_why), if (blocked) stringResource(R.string.parrot_settings) else stringResource(R.string.mirror_allow), stringResource(R.string.parrot_without),
+                stringResource(if (blocked) R.string.mirror_blocked else R.string.mirror_why), if (blocked) stringResource(R.string.parrot_settings) else stringResource(R.string.mirror_allow), stringResource(R.string.mirror_without),
                 // (épinglé en mode bébé, le téléphone n'ouvre pas ses réglages)
                 canYes = !blocked || !Settings.babyMode.value, icon = { camIcon(true) },
                 onYes = {
@@ -296,11 +296,11 @@ private fun BeastKey(b: Beast, picture: ImageBitmap?, picked: Boolean, modifier:
     val touch = remember { MutableInteractionSource() }; val press = pressed(touch); val name = stringResource(if (b == Beast.LION) R.string.animal_lion else R.string.mirror_fox)
     Row(
         modifier.graphicsLayer { scaleX = press; scaleY = press }.quizPaper(41 + b.ordinal * 7, 20.dp, color = if (picked) Color(0xFFFFDC6E) else Color(0xFFF3ECFA), lift = if (picked) 5.dp else 2.dp)
-            .clickable(touch, null, role = Role.Button, onClick = onPick).semantics { contentDescription = name; selected = picked }.padding(horizontal = 10.dp, vertical = 3.dp),
-        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterHorizontally)
+            .clickable(touch, null, role = Role.Button, onClick = onPick).semantics { contentDescription = name; selected = picked }.padding(horizontal = 7.dp, vertical = 4.dp),
+        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp, Alignment.CenterHorizontally)
     ) {
-        Box(Modifier.fillMaxHeight().aspectRatio(1f)) { if (picture != null) Image(picture, null, Modifier.fillMaxSize(), contentScale = ContentScale.Fit) }
-        QuizText(name, maxSp = 20f, modifier = Modifier.weight(1f, fill = false))
+        Box(Modifier.fillMaxHeight().aspectRatio(0.88f)) { if (picture != null) Image(picture, null, Modifier.fillMaxSize(), contentScale = ContentScale.Fit) }
+        QuizText(name, maxSp = 20f, minSp = 8f, modifier = Modifier.weight(1f, fill = false))
     }
 }
 

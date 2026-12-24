@@ -15,6 +15,7 @@
     <string name="mirror_where">Где ты?</string>
     <string name="mirror_why">Чтобы зверёк повторял гримасы вашего ребёнка, приложению нужна передняя камера. Изображение сразу превращается в движения прямо на этом телефоне: его никто не видит, оно не сохраняется и никуда не отправляется.</string>
     <string name="mirror_allow">Разрешить камеру</string>
+    <string name="mirror_without">Играть без камеры</string>
     <string name="mirror_blocked">Камера для этого приложения отключена. Её можно разрешить в настройках телефона.</string>
     <string name="mirror_cam_on">Камера включена</string>
     <string name="mirror_cam_off">Камера выключена</string>

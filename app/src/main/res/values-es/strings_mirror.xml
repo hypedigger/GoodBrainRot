@@ -15,6 +15,7 @@
     <string name="mirror_where">¿Dónde estás?</string>
     <string name="mirror_why">Para que el animal copie las muecas de su hijo, la aplicación necesita la cámara delantera. La imagen se convierte al momento en movimientos, en este teléfono: nunca se muestra, nunca se guarda, nunca se envía.</string>
     <string name="mirror_allow">Permitir la cámara</string>
+    <string name="mirror_without">Jugar sin cámara</string>
     <string name="mirror_blocked">La cámara está desactivada para esta aplicación. Puede permitirla en los ajustes del teléfono.</string>
     <string name="mirror_cam_on">Cámara encendida</string>
     <string name="mirror_cam_off">Cámara apagada</string>
