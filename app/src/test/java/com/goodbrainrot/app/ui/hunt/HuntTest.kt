@@ -112,4 +112,13 @@ class HuntTest {
         repeat(200) { p.step(0.016f) }; assertEquals(3132f - 1080f / p.scale, p.left, 2f); p.size(2400f, 1080f); assertTrue(p.sx in 0f..2400f && p.sy in 0f..1080f)
         p.tap(200f, 300f); val gx = p.left + 200f / p.scale; repeat(200) { p.step(0.016f) }; assertEquals(gx, p.x, 4f)
     }
+    @Test fun `au repos sur le mur, en route il n'attrape rien`() {
+        val p = RoomPan(3132f, 1024f); p.size(1080f, 2340f, 480f, 420f); repeat(30) { p.step(0.016f) }; assertFalse(p.moving)
+        p.tap(p.sx + 300f, p.sy + 200f); p.step(0.016f); assertTrue(p.moving); repeat(90) { p.step(0.016f) }; assertFalse(p.moving)
+        val g = HuntGame(AgeRules.Hunt(hold = 1f)) { 0 }; g.start(Quest(Ask.ONE, Hue.RED)); g.look(seen(Hue.RED), false, 0.5f) { }; g.rest(0.1f); assertTrue(g.fill < 0.5f)
+    }
+    @Test fun `les étagères du haut et du bas passent entre la demande et les gouttes`() {
+        for ((w, h) in listOf(1080f to 2340f, 720f to 1280f, 2340f to 1080f, 1280f to 720f)) { val head = h * 0.2f; val foot = h * 0.2f; val p = RoomPan(3132f, 1024f); p.size(w, h, head, foot)
+            for (y in listOf(200f, 512f, 880f)) { p.y = y; repeat(400) { p.step(0.016f) }; assertTrue("$w x $h, $y : ${p.sy}", p.sy > head && p.sy < h - foot) } }
+    }
 }

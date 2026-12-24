@@ -30,11 +30,14 @@ import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
@@ -64,7 +67,6 @@ import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.boundsInRoot
 import androidx.compose.ui.layout.onGloballyPositioned
-import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalView
@@ -223,6 +225,7 @@ fun HuntScreen(onBack: () -> Unit, onOpenActivity: (String) -> Unit) {
             if (cam) { live = camera.live; if (camera.failed) { cam = false; continue }; turned += dt; if (turned > 0.5f) { turned = 0f; texture?.let { camera.fit(it) } } }     // (un demi-tour ne prévient personne)
             else if (pan != null) { pan.step(dt); ring.value = Offset(pan.sx, pan.sy); live = watcher.seen != null }
             watcher.wantsRound = game.quest.ask == Ask.ROUND
+            if (!cam && pan?.moving == true && !busy) { warm.floatValue *= 0.9f; game.rest(dt); fill.floatValue = game.fill; continue }
             if (busy) { warm.floatValue *= 0.9f; if (fresh != null) fill.floatValue = 0f; continue }
             if (!live) continue
             val r = watcher.seen; var caught = false
@@ -245,30 +248,40 @@ fun HuntScreen(onBack: () -> Unit, onOpenActivity: (String) -> Unit) {
         // ---- l'image, le rond et l'autocollant : tout l'écran
         BoxWithConstraints(Modifier.bleed().fillMaxSize().background(Brush.verticalGradient(listOf(Color(0xFFF7EEE2), Color(0xFFE9CDA4)))).onGloballyPositioned { stage.value = it.boundsInRoot().topLeft }) {
             val px = with(LocalDensity.current) { min(maxWidth.toPx(), maxHeight.toPx()) }; val wpx = with(LocalDensity.current) { maxWidth.toPx() }; val hpx = with(LocalDensity.current) { maxHeight.toPx() }; val r = px * 0.155f
-            if (cam) { camera.radius = 0.085f; ring.value = Offset(wpx / 2f, hpx / 2f)
+            // ce que la demande et les gouttes cachent, en haut et en bas
+            val bars = WindowInsets.safeDrawing.asPaddingValues(); val d = LocalDensity.current; val lie = maxWidth > maxHeight; val large = minOf(maxWidth, maxHeight) >= 600.dp
+            val head = with(d) { (bars.calculateTopPadding() + if (lie) 62.dp else if (large) 146.dp else 134.dp).toPx() }; val foot = with(d) { (bars.calculateBottomPadding() + if (lie) (if (large) 96.dp else 66.dp) else if (large) 190.dp else 158.dp).toPx() }
+            // (sous le rond, il y a encore le nom de la couleur)
+            val mid = (head + hpx - foot) / 2f - with(d) { 14.dp.toPx() }
+            if (cam) { camera.radius = 0.085f; camera.middle = mid / hpx; ring.value = Offset(wpx / 2f, mid)
                 AndroidView(factory = { c -> TextureView(c).also { camera.plug(it); texture = it } }, modifier = Modifier.fillMaxSize(), onRelease = { texture = null })
                 Box(Modifier.fillMaxSize().clearAndSetSemantics { })
             } else { val pic = room; val p = pan
                 if (pic != null && p != null) { val img = remember(pic) { pic.pic.asImageBitmap() }
-                    Canvas(Modifier.fillMaxSize().onSizeChanged { p.size(it.width.toFloat(), it.height.toFloat()) }.pointerInput(p) { detectTapGestures { moved = true; p.tap(it.x, it.y) } }.pointerInput(p) { detectDragGestures { c, d -> c.consume(); moved = true; p.drag(d.x, d.y) } }) {
+                    LaunchedEffect(p, wpx, hpx, head, foot) { p.size(wpx, hpx, head, foot) }
+                    Canvas(Modifier.fillMaxSize().pointerInput(p) { detectTapGestures { moved = true; p.tap(it.x, it.y) } }.pointerInput(p) { detectDragGestures { c, d -> c.consume(); moved = true; p.drag(d.x, d.y) } }) {
                         clock.floatValue; val s = p.scale; val sw = (size.width / s).toInt().coerceAtMost(img.width); val sh = (size.height / s).toInt().coerceAtMost(img.height)
                         // (l'image entière est posée décalée : son bord ne tremble pas d'un point à l'autre)
-                        val x = p.left.toInt().coerceIn(0, img.width - sw); val y = p.top.toInt().coerceIn(0, img.height - sh); val w = (sw + 2).coerceAtMost(img.width - x); val h = (sh + 2).coerceAtMost(img.height - y)
+                        val x = p.left.toInt().coerceIn(0, img.width - sw); val y = p.top.toInt().coerceIn(0, (img.height - sh).coerceAtLeast(0)); val w = (sw + 2).coerceAtMost(img.width - x); val h = (sh + 2).coerceAtMost(img.height - y)
                         drawImage(img, IntOffset(x, y), IntSize(w, h), IntOffset(((x - p.left) * s).toInt(), ((y - p.top) * s).toInt()), IntSize((w * s).toInt() + 1, (h * s).toInt() + 1), filterQuality = FilterQuality.Medium)
+                        // au-delà de l'image, le mur continue vers le haut et le sol vers le bas
+                        val up = -p.top * s; if (up > 0f) drawImage(img, IntOffset(x, 0), IntSize(w, 2), IntOffset(((x - p.left) * s).toInt(), 0), IntSize((w * s).toInt() + 1, up.toInt() + 1))
+                        val end = (img.height - p.top) * s; if (end < size.height) drawImage(img, IntOffset(x, img.height - 2), IntSize(w, 2), IntOffset(((x - p.left) * s).toInt(), end.toInt() - 1), IntSize((w * s).toInt() + 1, (size.height - end).toInt() + 2))
                     } }
             }
             val ink = paint(game.hue, game.quest.tone).also { no }
             if (live || fresh != null) Canvas(Modifier.fillMaxSize().clearAndSetSemantics { }) { if (fresh == null && !paused) finder(ring.value, r * (1f + 0.04f * warm.floatValue), fill.floatValue, ink, warm.floatValue, clock.floatValue) }
-            // ce que le rond voit
-            if (live && fresh == null && !paused && chip.first != null) Box(Modifier.offset { IntOffset(0, (ring.value.y + r * 1.22f).toInt()) }.fillMaxWidth()) {
-                Row(Modifier.graphicsLayer { translationX = (ring.value.x - size.width / 2f).coerceIn(0f, (wpx - size.width).coerceAtLeast(0f)) }.menuGlass(16.dp).padding(start = 8.dp, end = 14.dp, top = 5.dp, bottom = 5.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Canvas(Modifier.size(24.dp)) { drawCircle(Color.White); drawCircle(Color(chip.second), size.minDimension * 0.42f) }; QuizText(chip.first ?: "", 19f, color = INK) } }
+            // ce que le rond voit, ou un conseil
+            val advice = tip?.let { stringResource(it) }; val under = advice ?: chip.first
+            if (live && fresh == null && !paused && under != null) Box(Modifier.offset { IntOffset(0, (ring.value.y + r * 1.22f).toInt()) }.fillMaxWidth()) {
+                Row(Modifier.graphicsLayer { translationX = (ring.value.x - size.width / 2f).coerceIn(0f, (wpx - size.width).coerceAtLeast(0f)) }.menuGlass(16.dp).padding(start = if (advice != null) 14.dp else 8.dp, end = 14.dp, top = 5.dp, bottom = 5.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    if (advice == null) Canvas(Modifier.size(24.dp)) { drawCircle(Color.White); drawCircle(Color(chip.second), size.minDimension * 0.42f) }; QuizText(under, 19f, color = INK) } }
             if (flash.value > 0.01f) Box(Modifier.fillMaxSize().alpha(flash.value).background(Color.White))
             fresh?.let { f -> Sticker(f, r) { home.value - stage.value } }
         }
 
         BoxWithConstraints(Modifier.fillMaxSize()) {
-            val wide = maxWidth > maxHeight; val low = maxHeight < 440.dp; val big = minOf(maxWidth, maxHeight) >= 600.dp; val room1 = wide && maxWidth > 620.dp; val key = keySize(low || maxWidth < 370.dp, big)
+            val wide = maxWidth > maxHeight; val low = maxHeight < 440.dp; val big = minOf(maxWidth, maxHeight) >= 600.dp; val room1 = wide && maxWidth > 500.dp; val key = keySize(low || maxWidth < 370.dp, big)
             // ---- en haut : retour, demande, bourse, caméra ou maison
             Row(Modifier.fillMaxWidth().padding(end = 8.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 BackButton(onBack = onBack)
@@ -278,7 +291,6 @@ fun HuntScreen(onBack: () -> Unit, onOpenActivity: (String) -> Unit) {
             }
             if (!paused) {
                 if (!room1) Box(Modifier.fillMaxWidth().padding(top = 60.dp, start = 14.dp, end = 14.dp), contentAlignment = Alignment.TopCenter) { Banner(game, line, no, low, big) }
-                tip?.let { Box(Modifier.fillMaxWidth().padding(top = if (room1) 64.dp else if (big) 158.dp else 136.dp, start = 16.dp, end = 16.dp), contentAlignment = Alignment.TopCenter) { Box(Modifier.menuGlass(16.dp).padding(horizontal = 16.dp, vertical = 7.dp)) { QuizText(stringResource(it), 18f, color = INK) } } }
                 // ---- en bas : l'arc-en-ciel en gouttes, une autre demande, l'album
                 val more: @Composable () -> Unit = { val say = stringResource(R.string.hunt_other); Key(say, key, Color(0xFFFFF0C2), 31, { other() }) { around() } }
                 val mine: @Composable () -> Unit = { AlbumKey(key, count, last, hop.value, { home.value = it }) { SoundEngine.playUi(); Tts.stop(); full = false; album = true } }
@@ -313,7 +325,7 @@ private const val READ_ROOM = 27f
 private fun Banner(game: HuntGame, line: String, no: Int, low: Boolean, big: Boolean) {
     val q = game.quest; val pop = remember { Animatable(1f) }; LaunchedEffect(no) { if (no > 0) { pop.snapTo(0.86f); pop.animateTo(1f, spring(dampingRatio = 0.5f, stiffness = 380f)) } }
     val s = if (big) 52.dp else if (low) 34.dp else 42.dp
-    Row(Modifier.widthIn(max = 600.dp).graphicsLayer { scaleX = pop.value; scaleY = pop.value }.quizPaper(27, 24.dp, lift = 6.dp).clickable(remember { MutableInteractionSource() }, null, role = Role.Button) { Tts.speak(line) }.padding(start = 10.dp, end = 16.dp, top = if (low) 4.dp else 8.dp, bottom = if (low) 4.dp else 8.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+    Row(Modifier.widthIn(max = if (big) 760.dp else 600.dp).graphicsLayer { scaleX = pop.value; scaleY = pop.value }.quizPaper(27, 24.dp, lift = 6.dp).clickable(remember { MutableInteractionSource() }, null, role = Role.Button) { Tts.speak(line) }.padding(start = 10.dp, end = 16.dp, top = if (low) 4.dp else 8.dp, bottom = if (low) 4.dp else 8.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         if (q.ask == Ask.ROUND) Canvas(Modifier.size(s)) { hoop() }
         else { Box { Canvas(Modifier.size(s)) { drop(paint(q.hue, q.tone)) }; if (game.step == 1) Canvas(Modifier.align(Alignment.BottomEnd).size(s * 0.46f)) { tick() } }; if (q.then != null) Canvas(Modifier.size(s)) { drop(q.then.color, full = game.step == 1) } }
         QuizText(line, if (big) 27f else if (low) 20f else 22f, Modifier.weight(1f, fill = false), maxLines = 2, color = INK)

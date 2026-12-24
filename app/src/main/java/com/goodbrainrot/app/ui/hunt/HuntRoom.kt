@@ -56,25 +56,31 @@ internal class HuntRoom private constructor(val pic: Bitmap, private val low: Ph
 
 /** Où regarde l'écran dans la maison dessinée : le rond se déplace, l'image suit pour le garder près du milieu. */
 internal class RoomPan(private val w: Float, private val h: Float) {
-    var x = w * 0.13f; var y = h * 0.50f                     // le rond, en points de l'image
+    // le rond, en points de l'image ; il part du mur nu, entre deux étagères : rien ne s'attrape tout seul
+    var x = START_X; var y = START_Y
     var left = 0f; private set; var top = 0f; private set     // le coin de l'écran
     var scale = 1f; private set
-    private var vw = 1f; private var vh = 1f; private var set = false
+    private var vw = 1f; private var vh = 1f; private var over = 0f; private var under = 0f
+    /** Le rond file vers un autre endroit : il n'attrape rien au passage. */
+    var moving = false; private set
+    private var px = x; private var py = y; private var still = 0f
     private var goX = Float.NaN; private var goY = 0f
-    fun size(sw: Float, sh: Float) { if (sw < 1f || sh < 1f) return; scale = max(sh / h, sw / 1080f); vw = sw / scale; vh = sh / scale; if (!set) { set = true; aim(1f) } else aim(1f) }
+    /** L'écran, et ce que la demande ([head]) et les gouttes ([foot]) y cachent : l'image peut glisser d'autant, tout reste visible. */
+    fun size(sw: Float, sh: Float, head: Float = 0f, foot: Float = 0f) { if (sw < 1f || sh < 1f) return; scale = max(sh / h, sw / 1080f); vw = sw / scale; vh = sh / scale; over = head / scale; under = foot / scale; aim(1f) }
     /** Le doigt a glissé de ([dx], [dy]) points d'écran. */
     fun drag(dx: Float, dy: Float) { goX = Float.NaN; put(x + dx / scale, y + dy / scale) }
     fun tap(sx: Float, sy: Float) { goX = left + sx / scale; goY = top + sy / scale }
     private fun put(a: Float, b: Float) { x = a.coerceIn(EDGE, w - EDGE); y = b.coerceIn(EDGE, h - EDGE) }
-    private fun aim(k: Float) { left += (((x - vw / 2f).coerceIn(0f, max(0f, w - vw))) - left) * k; top += (((y - vh / 2f).coerceIn(0f, max(0f, h - vh))) - top) * k }
+    private fun aim(k: Float) { left += (((x - vw / 2f).coerceIn(0f, max(0f, w - vw))) - left) * k; top += (((y - (over + vh - under) / 2f).coerceIn(-over, max(-over, h - vh + under))) - top) * k }
     fun step(dt: Float) {
         if (!goX.isNaN()) { val k = 1f - kotlin.math.exp(-dt * 9f); put(x + (goX - x) * k, y + (goY - y) * k); if (kotlin.math.hypot(goX - x, goY - y) < 2f || x <= EDGE || x >= w - EDGE || y <= EDGE || y >= h - EDGE) goX = Float.NaN }
         aim(1f - kotlin.math.exp(-dt * 3.2f))
         // (un doigt rapide ne sème pas l'image : le rond ne sort jamais de l'écran)
         val mx = vw * 0.12f; val my = vh * 0.12f
-        left = left.coerceIn(x - vw + mx, x - mx).coerceIn(0f, max(0f, w - vw)); top = top.coerceIn(y - vh + my, y - my).coerceIn(0f, max(0f, h - vh))
+        left = left.coerceIn(x - vw + mx, x - mx).coerceIn(0f, max(0f, w - vw)); top = top.coerceIn(y - vh + my, y - my).coerceIn(-over, max(-over, h - vh + under))
+        if (dt > 0f) { val v = kotlin.math.hypot(x - px, y - py) / dt; px = x; py = y; still = if (v > 90f) 0f else still + dt; moving = !goX.isNaN() || still < 0.12f }
     }
     /** Le rond, à l'écran. */
     val sx: Float get() = (x - left) * scale; val sy: Float get() = (y - top) * scale
-    private companion object { const val EDGE = 40f }
+    private companion object { const val EDGE = 40f; const val START_X = 640f; const val START_Y = 372f }
 }

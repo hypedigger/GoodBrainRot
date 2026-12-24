@@ -44,7 +44,7 @@
     <string name="hunt_count">Stickers kept: %1$d</string>
     <string name="hunt_delete">Erase these stickers</string>
     <string name="hunt_delete_text">All the Color Hunter stickers of %1$s will be erased. This cannot be undone.</string>
-    <string name="hunt_progress">Rainbow: %1$d of %2$d colors</string>
+    <string name="hunt_progress">Rainbow: %1$d of %2$d</string>
     <string name="hunt_room">Drawn house</string>
     <string name="hunt_other">Something else</string>
 </resources>

@@ -44,7 +44,7 @@
     <string name="hunt_count">Autocollants gardés : %1$d</string>
     <string name="hunt_delete">Effacer ces autocollants</string>
     <string name="hunt_delete_text">Tous les autocollants du chasseur de couleurs de %1$s seront effacés. Cette action est irréversible.</string>
-    <string name="hunt_progress">Arc-en-ciel : %1$d couleurs sur %2$d</string>
+    <string name="hunt_progress">Arc-en-ciel : %1$d sur %2$d</string>
     <string name="hunt_room">Maison dessinée</string>
     <string name="hunt_other">Autre chose</string>
 </resources>
