@@ -88,7 +88,7 @@ internal class WingSet {
             fp(a[0] - dt * wa, a[1], -(a[2] + dx * wa), 1f, v, ka); fp(a[0] + dt * wa, a[1], -(a[2] - dx * wa), -1f, v, ka); fp(b[0] - dt * wb, b[1], -(b[2] + dx * wb), 1f, v1, kb); fp(a[0] + dt * wa, a[1], -(a[2] - dx * wa), -1f, v, ka); fp(b[0] + dt * wb, b[1], -(b[2] - dx * wb), -1f, v1, kb); fp(b[0] - dt * wb, b[1], -(b[2] + dx * wb), 1f, v1, kb); v = v1 }
     }
     /** Haute colonne de pierre qui porte un feu, avec son socle et son écume quand elle sort de l'eau. */
-    fun pillar(x: Float, y: Float, t: Float, water: Float, wet: Boolean, tint: Int = 0xFFFFFF) { put(WingKit.plinth(), x, y, -t, 0f, 1f, tint); if (wet && y > water + 4f) { put(WingKit.foot(), x, water, -t, 0f, 0.62f, tint); put(row(WingKit.foam(), 600f, false), x, water + 0.22f, -t, 0f, 6f) } }
+    fun pillar(x: Float, y: Float, t: Float, water: Float, wet: Boolean, tint: Int = 0xFFFFFF) { put(WingKit.plinth(), x, y, -t, 0f, 1f, tint); if (wet && y > water + 4f) { put(WingKit.foot(), x, water, -t, 0f, 0.95f, tint); put(row(WingKit.foam(), 600f, false), x, water + 0.22f, -t, 0f, 8f) } }
     /** Depuis le chemin, vers la gauche (-1) ou la droite (+1) : premier point où le sol dépasse [y]. */
     fun rim(l: Land, t: Float, side: Float, y: Float, from: Float = 0f, far: Float = 260f): Float { var d = from; val c = l.plan.px(t); while (d < far) { if (l.at(c + side * d, t) > y) return c + side * d; d += 2f }; return Float.NaN }
 

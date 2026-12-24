@@ -251,7 +251,7 @@ vec4 look(float lay, vec3 q, vec3 n, float k) {
 void main() {
   if (vW.y < CLIP) discard;
   int mat = int(vS.x * 255.0 + 0.5); vec3 V = EYE - vW; float dist = length(V); V /= dist; if THIN discard; vec3 n0 = normalize(vN); if (!gl_FrontFacing) n0 = -n0; vec3 base = vC.rgb * vC.rgb * (0.7 + 0.3 * vC.rgb) * vT.rgb; float ao = vS.y; vec3 c;
-  if (mat == 14) { float r = 1.0 - vS.y; vec2 q = vW.xz; float a = texture(uMat, vec3(q * 0.11 + TIME * vec2(0.012, -0.009), 5.0)).b * 0.6 + texture(uMat, vec3(q * 0.31 - TIME * vec2(0.02, 0.013), 2.0)).b * 0.5; float w = 0.5 + 0.5 * sin(r * 17.0 - TIME * 2.1 + a * 3.0); if (dist > 700.0 || smoothstep(0.62, 1.05, a + w * 0.20 + (0.55 - r) * 0.62) * smoothstep(1.0, 0.75, r) * 0.9 < fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715)))) + 0.02) discard; c = (SKYC * 0.75 + SUNC * 0.34 * vT.w * shade(vW, vec3(0.0, 1.0, 0.0))) * (0.72 + 0.35 * a) * vT.rgb; o = film(air(c, vW, dist), dist); return; }
+  if (mat == 14) { float r = 1.0 - vS.y; vec2 q = vW.xz; float a = texture(uMat, vec3(q * 0.11 + TIME * vec2(0.012, -0.009), 2.0)).b * 0.6 + texture(uMat, vec3(q * 0.31 - TIME * vec2(0.02, 0.013), 2.0)).b * 0.5; float w = 0.5 + 0.5 * sin(r * 17.0 - TIME * 2.1 + a * 3.0); if (dist > 700.0 || smoothstep(0.62, 1.05, a + w * 0.20 + (0.55 - r) * 0.62) * smoothstep(1.0, 0.75, r) * 0.9 < fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715)))) + 0.02) discard; c = (SKYC * 0.75 + SUNC * 0.34 * vT.w * shade(vW, vec3(0.0, 1.0, 0.0))) * (0.72 + 0.35 * a) * vT.rgb; o = film(air(c, vW, dist), dist); return; }
   if (mat == 9) { float fl = 0.86 + 0.14 * sin(TIME * 5.0 + vW.x * 1.7 + vW.z); c = base * vC.a * (NIGHT > 0.5 ? 6.0 : 4.0) * fl; o = film(air(c, vW, dist), dist); return; }
   float lay = mat < 8 ? float(mat) : mat == 10 ? 1.0 : mat == 12 || mat == 11 || mat == 13 ? 2.0 : 3.0; float gr = vS.z * 255.0 / 32.0; vec4 t = mat == 8 ? vec4(0.0, 0.0, 0.0, 0.5) : look(lay, vO, n0, 0.16 * gr); float wear = texture(uMat, vec3(vO.xz * 0.043 + vO.y * vec2(0.031, 0.047), 2.0)).b;
   float amp = mat == 11 ? 0.35 : mat == 13 ? 0.30 : mat == 10 ? 0.4 : mat == 12 ? 1.4 : 1.25; vec3 n = normalize(rot(vQ, normalize(n0 + t.xyz * amp))); vec3 g = normalize(rot(vQ, n0)); float sun = vT.w * shade(vW, g) * veil(vW);
@@ -261,7 +261,7 @@ void main() {
   if (mat == 3 || mat == 7 || mat == 0) { float mo = smoothstep(0.45, 0.85, g.y + (wear - 0.5) * 0.9) * smoothstep(0.42, 0.66, wear) * (1.0 - LAVA); alb = mix(alb, uC[0].rgb * (0.7 + 0.5 * t.w), mo * 0.65); }
   if (mat < 8) { float sn = smoothstep(SNOW.x - SNOW.y * 0.7, SNOW.x + SNOW.y * 0.4, vW.y) * smoothstep(0.35, 0.75, g.y); alb = mix(alb, uC[4].rgb, sn); }
   c = lit(alb, n, vW, sun, ao); vec3 H = normalize(SUN + V); float nh = max(dot(n, H), 0.0); float fr = pow(1.0 - max(dot(n, V), 0.0), 4.0);
-  if (mat == 11) { vec3 R = reflect(-V, n); vec3 env = mix(GNDC * 1.2 + SUNC * 0.06, skyBase(vec3(R.x, abs(R.y), R.z)), smoothstep(-0.25, 0.35, R.y)); c = c * 0.45 + base * (env * 0.75 + SUNC * pow(nh, 24.0) * 1.1 * sun) * ao; }
+  if (mat == 11) { vec3 R = reflect(-V, n); vec3 gg = mix(vec3(dot(GNDC, vec3(0.3, 0.6, 0.1))), GNDC, 0.45); vec3 env = mix(gg * 1.2 + SUNC * 0.06, skyBase(vec3(R.x, abs(R.y), R.z)), smoothstep(-0.25, 0.35, R.y)); c = c * 0.45 + base * (env * 0.75 + SUNC * pow(nh, 24.0) * 1.1 * sun) * ao; }
   else if (mat == 12) { float th = pow(max(dot(-V, SUN), 0.0), 3.0); c = c * 0.55 + base * (SKYC * 0.55 + SUNC * (0.10 + 0.55 * th) * vT.w) * (0.6 + 0.8 * t.w) + skyBase(reflect(-V, n)) * (0.05 + 0.55 * fr) + SUNC * pow(nh, 90.0) * 1.4 * sun; }
   else if (mat == 10) { c += alb * SUNC * max(dot(-g, SUN), 0.0) * 0.55 * vT.w; }
   else c += SUNC * pow(nh, 18.0) * 0.035 * sun * ao;
@@ -275,9 +275,9 @@ void main() {
 uniform sampler2D uN; in vec3 vW; in vec3 vU; out vec4 o;
 void main() {
   if (vW.y < CLIP) discard;
-  bool hot = vU.z > 1.5; float vz = hot ? vU.z - 2.0 : vU.z; float v = vU.y * (hot ? 0.6 : 1.0); float a = texture(uMat, vec3(vU.x * 0.42 + 0.13, v * 0.021 - TIME * 0.36, 6.0)).b; float b = texture(uMat, vec3(vU.x * 0.90 + 0.5, v * 0.052 - TIME * 0.72, 2.0)).b; float f = texture(uMat, vec3(vU.x * 1.75 + 0.2, v * 0.017 - TIME * 0.50, 6.0)).b; float s = a * 0.42 + b * 0.40 + f * 0.34;
-  float e = 1.0 - pow(min(abs(vU.x + (b - 0.5) * 0.30) + (a - 0.45) * 0.34, 1.0), 2.0) ; e = min(e, 1.0 - vU.x * vU.x); float k = (0.45 * smoothstep(0.15, 0.55, e) + 0.62 * smoothstep(0.40, 0.72, s + e * 0.22 - 0.08)) * smoothstep(0.0, 0.30, e) * vz; k = min(k, 1.0); if (hot) { float dh; vec3 ch = mix(vec3(0.95, 0.11, 0.01), vec3(3.1, 0.92, 0.08), smoothstep(0.30, 1.0, s)); vec3 qh = air(ch, vW, dh); float ah = smoothstep(0.0, 0.25, e) * smoothstep(0.0, 0.5, vz); o = vec4(film(qh, dh).rgb * ah, ah); return; } vec2 un = (vec2(vW.x, -vW.z) - MAPN.xy) * MAPN.z; float sun = max(texture(uN, (un + 0.5) / vec2(textureSize(uN, 0))).w, 0.25) * veil(vW);
-  k *= mix(0.40, 1.0, vz); vec3 c = (SKYC * 0.85 + SUNC * 0.30 * sun) * mix(0.55, 1.0, vz) * mix(vec3(0.42, 0.68, 0.80), vec3(1.08), smoothstep(0.40, 0.76, s)); float d; vec3 q = air(c, vW, d); float al = k * 0.92; o = vec4(film(q, d).rgb * al, al);
+  bool hot = vU.z > 1.5; float vz = hot ? vU.z - 2.0 : vU.z; float v = vU.y * (hot ? 0.6 : 1.0); float a = texture(uMat, vec3(vU.x * 0.42 + 0.13, v * 0.021 - TIME * 0.36, 6.0)).b; float b = texture(uMat, vec3(vU.x * 0.90 + 0.5, v * 0.052 - TIME * 0.72, 2.0)).b; float f = texture(uMat, vec3(vU.x * 2.9 + 0.2, v * 0.017 - TIME * 0.50, 6.0)).b; float s = a * 0.42 + b * 0.40 + f * 0.34;
+  float e = 1.0 - pow(min(abs(vU.x + (b - 0.5) * 0.30) + (a - 0.45) * 0.34, 1.0), 2.0) ; e = min(e, 1.0 - vU.x * vU.x); float k = (0.45 * smoothstep(0.15, 0.55, e) + 0.62 * smoothstep(0.40, 0.72, s + e * 0.22 - 0.08)) * smoothstep(0.0, 0.30, e) * vz; k = min(k, 1.0); if (hot) { float dh; vec3 ch = mix(vec3(0.42, 0.035, 0.01), vec3(1.9, 0.42, 0.03), smoothstep(0.46, 0.72, s)); ch = mix(ch, vec3(2.8, 1.15, 0.18), smoothstep(0.72, 0.95, s + e * 0.06)); vec3 qh = air(ch, vW, dh); float ah = smoothstep(0.02, 0.40, e + (s - 0.55) * 0.8) * smoothstep(0.0, 0.5, vz); o = vec4(film(qh, dh).rgb * ah, ah); return; } vec2 un = (vec2(vW.x, -vW.z) - MAPN.xy) * MAPN.z; float sun = max(texture(uN, (un + 0.5) / vec2(textureSize(uN, 0))).w, 0.25) * veil(vW);
+  k *= mix(0.40, 1.0, vz); vec3 c = (SKYC * 0.85 + SUNC * 0.30 * sun) * mix(0.55, 1.0, vz) * mix(vec3(0.42, 0.68, 0.80), vec3(1.08), smoothstep(0.44, 0.70, s)); float d; vec3 q = air(c, vW, d); float al = k * 0.92; o = vec4(film(q, d).rgb * al, al);
 }
 """
     // ------------------------------------------------------------------ petites images
@@ -313,7 +313,7 @@ uniform sampler3D uVol; uniform sampler2D uTex; uniform vec3 uFw; uniform vec3 u
 #define SEA Fr[22]
 float dens(vec3 p, float lod) {
   float h = (p.y - SEA.x) / SEA.y; if (h <= 0.0 || h >= 1.0) return 0.0; vec3 q = p + vec3(TIME * 2.2, 0.0, TIME * 1.1); float b = texture(uVol, q * vec3(0.00125, 0.0021, 0.00125)).r; float cov = SEA.z + (texture(uVol, vec3(q.xz * 0.00031, 0.37)).r - 0.5) * 0.9; float pr = smoothstep(0.0, 0.16, h) * smoothstep(1.0, 0.35, h);
-  float d = (b - (1.0 - cov * pr)) ; if (d <= 0.0) return 0.0; float e = texture(uVol, q * vec3(0.0078, 0.0105, 0.0078)).g; if (lod > 0.5) e = e * 0.65 + 0.35 * texture(uVol, q * 0.031).g; return clamp((d - e * 0.24 * (1.0 - d)) * 3.4, 0.0, 1.0);
+  float d = (b - (1.0 - cov * pr)) ; if (d <= 0.0) return 0.0; float e = texture(uVol, q * vec3(0.0078, 0.0105, 0.0078)).g; if (lod > 0.5) e = e * 0.65 + 0.35 * texture(uVol, q * 0.031).g; return clamp((d - e * 0.24 * (1.0 - d)) * 3.4, 0.0, 1.0) * mix(0.10, 1.0, smoothstep(40.0, 260.0, distance(p, EYE)));
 }
 void main() {
   vec2 a = vUv * 2.0 - 1.0; vec3 v = normalize(uFw + uRt * a.x + uUp * a.y); float al = texture(uTex, vUv).a; float far = al > 0.995 ? 6000.0 : exp2(al * 11.0) * 4.0; far = min(far, 4200.0);
@@ -327,6 +327,8 @@ void main() {
   float A = 1.0 - T; if (A < 0.004) { o = vec4(0.0); return; } vec3 c = sum / max(mw, 1e-4); float d; c = air(c, EYE + v * (md / max(mw, 1e-4)), d); A *= 1.0 - smoothstep(2600.0, 4200.0, d); o = vec4(film(c, d).rgb * A, A);
 }
 """
+    /** Un voile posé à 45 m : ce qui est plus près (le dragon) reste net devant les nuages. */
+    const val MIX_VS = "#version 300 es\nlayout(location = 0) in vec2 aP; uniform float uZ; out vec2 vUv; void main() { vUv = aP * 0.5 + 0.5; gl_Position = vec4(aP, uZ, 1.0); }"
     val MIX_FS = HEAD + "uniform sampler2D uTex; uniform vec2 uPx; in vec2 vUv; out vec4 o; void main() { o = (texture(uTex, vUv + uPx * vec2(-0.5, -1.2)) + texture(uTex, vUv + uPx * vec2(1.2, -0.5)) + texture(uTex, vUv + uPx * vec2(0.5, 1.2)) + texture(uTex, vUv + uPx * vec2(-1.2, 0.5))) * 0.25; }"
     val TREE_SHADOW_FS = HEAD + "uniform sampler2DArray uMat; in vec3 vW; in vec3 vN; in vec4 vC; in vec4 vT; in vec3 vU; void main() { if (vU.z > 0.5 && texture(uMat, vec3(vU.xy, vU.z < 0.85 ? 9.0 : 8.0)).b < 0.22) discard; }"
     const val SHADOW_FS = "#version 300 es\nprecision mediump float; void main() {}"
@@ -342,7 +344,7 @@ void main() {
   if (LAVA > 0.5) { // roche fondue : des plaques sombres qui dérivent sur un cœur ardent
     vec2 fl = vec2(TIME * 0.007, TIME * 0.020); float big = texture(uMat, vec3(p * 0.0085 + fl * 0.5, 2.0)).b; vec2 wa = (texture(uMat, vec3(p * 0.020 + fl, 2.0)).rg - 0.5) * 0.34; float pl = texture(uMat, vec3(p * 0.030 + fl * 1.5 + wa, 0.0)).b; float fi = texture(uMat, vec3(p * 0.115 + fl * 4.0 + wa * 2.0, 0.0)).b;
     float dpL = max(WATER - bed(vec2(vW.x, -vW.z)), 0.0); float k = pl * 0.62 + fi * 0.24 * mix(0.5, 1.0, far) + (big - 0.5) * 0.7; float cr = smoothstep(0.34, 0.50, k + (LAVA - 1.0) * 0.9) * smoothstep(0.6, 3.0, dpL); float heat = smoothstep(0.44, 0.10, k) * (0.86 + 0.14 * sin(TIME * 0.9 + big * 30.0)); vec3 sh = vec3(uC[0].w, uC[1].w, uC[2].w);
-    vec3 hot = mix(sh * vec3(1.5, 0.62, 0.3), sh * vec3(3.4, 3.4, 2.0) + vec3(0.2, 0.10, 0.0), heat * heat * heat); vec3 cru = vec3(0.035, 0.022, 0.022) * (0.6 + 1.4 * fi) + sh * 0.20 * smoothstep(0.66, 0.50, k); float dL; vec3 cL = air(mix(hot, cru, cr), vW, dL); float aL = smoothstep(0.0, 0.5, dpL); o = vec4(film(cL, dist).rgb * aL, aL); return; }
+    vec3 hot = mix(sh * vec3(1.5, 0.62, 0.3), sh * vec3(2.9, 2.3, 1.3) + vec3(0.15, 0.05, 0.0), heat * heat * heat * heat); vec3 cru = vec3(0.035, 0.022, 0.022) * (0.6 + 1.4 * fi) + sh * 0.20 * smoothstep(0.66, 0.50, k); float dL; vec3 cL = air(mix(hot, cru, cr), vW, dL); float aL = smoothstep(0.0, 0.5, dpL); o = vec4(film(cL, dist).rgb * aL, aL); return; }
   vec2 s = (texture(uMat, vec3(p * 0.021 + TIME * vec2(0.010, 0.017), 2.0)).rg - 0.5) * 0.9 + (texture(uMat, vec3(p.yx * 0.063 - TIME * vec2(0.021, 0.013), 2.0)).rg - 0.5) * 0.7 + (texture(uMat, vec3(p * 0.19 + TIME * vec2(-0.03, 0.05), 1.0)).rg - 0.5) * 0.35;
   vec3 n = normalize(vec3(-s.x * (0.10 + 0.34 * far), 1.0, -s.y * (0.10 + 0.34 * far))); float nv = max(dot(n, V), 0.0); float fr = 0.03 + 0.97 * pow(1.0 - nv, 5.0);
   float dep = max(WATER - bed(vec2(vW.x, -vW.z) + n.xz * 2.0), 0.0); float path = dep * (0.7 + 0.5 / max(nv, 0.2));
@@ -359,7 +361,7 @@ void main() {
 }
 """
     // ------------------------------------------------------------------ après
-    val DOWN_FS = HEAD + "uniform sampler2D uTex; uniform vec2 uPx; in vec2 vUv; out vec4 o; void main() { vec4 a = texture(uTex, vUv + uPx * vec2(-1.0, -1.0)); vec4 b = texture(uTex, vUv + uPx * vec2(1.0, -1.0)); vec4 c = texture(uTex, vUv + uPx * vec2(-1.0, 1.0)); vec4 d = texture(uTex, vUv + uPx * vec2(1.0, 1.0)); vec3 s = (a.rgb + b.rgb + c.rgb + d.rgb) * 0.25; float l = max(s.r, max(s.g, s.b)); o = vec4(s * smoothstep(0.80, 1.0, l), min(min(a.a, b.a), min(c.a, d.a))); }"
+    val DOWN_FS = HEAD + "uniform sampler2D uTex; uniform vec2 uPx; in vec2 vUv; out vec4 o; void main() { vec4 a = texture(uTex, vUv + uPx * vec2(-1.0, -1.0)); vec4 b = texture(uTex, vUv + uPx * vec2(1.0, -1.0)); vec4 c = texture(uTex, vUv + uPx * vec2(-1.0, 1.0)); vec4 d = texture(uTex, vUv + uPx * vec2(1.0, 1.0)); vec3 s = (a.rgb + b.rgb + c.rgb + d.rgb) * 0.25; float l = max(s.r, max(s.g, s.b)); float lo = min(min(a.a, b.a), min(c.a, d.a)); o = vec4(s * smoothstep(0.80, 1.0, l), lo < 0.62 ? max(max(a.a, b.a), max(c.a, d.a)) : lo); }"
     val BLUR_FS = HEAD + "uniform sampler2D uTex; uniform vec2 uPx; in vec2 vUv; out vec4 o; void main() { o = texture(uTex, vUv) * 0.227 + (texture(uTex, vUv + uPx * 1.385) + texture(uTex, vUv - uPx * 1.385)) * 0.316 + (texture(uTex, vUv + uPx * 3.231) + texture(uTex, vUv - uPx * 3.231)) * 0.0703; }"
     /** Rayons : ce qui brille autour du soleil s'étire depuis lui. */
     val RAYS_FS = HEAD + "uniform sampler2D uTex; uniform vec4 uAt; in vec2 vUv; out vec4 o; void main() { vec2 v = (uAt.xy - vUv) * 0.052 * uAt.z; vec2 p = vUv + v * fract(52.98 * fract(dot(gl_FragCoord.xy, vec2(0.0671, 0.00584)))); float s = 0.0; float w = 1.0; for (int i = 0; i < 16; i++) { s += smoothstep(0.93, 1.0, texture(uTex, p).a) * w; w *= 0.945; p += v; } vec2 e = (uAt.xy - vUv) * vec2(uAt.w, 1.0); o = vec4(vec3(s / 11.0 * exp(-dot(e, e) * 2.2)), 1.0); }"
