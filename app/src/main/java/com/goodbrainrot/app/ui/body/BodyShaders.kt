@@ -25,8 +25,8 @@ out vec3 vWp; out vec3 vN; out vec3 vP; out vec3 vHi; out vec3 vLo; out vec4 vMa
 uniform vec3 uHi[9]; uniform vec3 uLo[9];
 void zones(float s, out float w[9]) {
     w[0] = 1.0 - smoothstep(13.0, 19.0, s); w[1] = bell(s, 16.0, 50.0, 3.0); w[2] = bell(s, 50.0, 80.0, 4.0); w[3] = bell(s, 80.0, 122.0, 3.0);
-    w[4] = bell(s, 122.0, 152.0, 2.5) + bell(s, 206.0, 216.0, 3.0) + bell(s, 246.0, 266.0, 3.0) + smoothstep(293.0, 299.0, s);
-    w[5] = bell(s, 152.0, 182.0, 1.2); w[6] = bell(s, 183.0, 205.0, 2.0); w[7] = bell(s, 216.0, 246.0, 3.0); w[8] = bell(s, 266.0, 296.0, 3.0);
+    w[4] = bell(s, 122.0, 152.0, 2.5) + bell(s, 206.0, 216.0, 3.0) + bell(s, 246.0, 266.0, 3.0) + smoothstep(333.0, 339.0, s);
+    w[5] = bell(s, 152.0, 182.0, 1.2); w[6] = bell(s, 183.0, 205.0, 2.0); w[7] = bell(s, 216.0, 246.0, 3.0); w[8] = bell(s, 266.0, 336.0, 3.0);
 }
 float radius(float w[9], float s, float th, out float fold) {
     float t = uTime, u = th / 6.2831853, d = 0.0, f = 0.0, q, sum = 0.0; for (int i = 0; i < 9; i++) sum += w[i];
@@ -55,7 +55,7 @@ void main() {
 
     const val WALL_FS = HEAD + SHAPE + """
 in vec3 vWp; in vec3 vN; in vec3 vP; in vec3 vHi; in vec3 vLo; in vec4 vMat; out vec4 frag;
-uniform vec3 uEye; uniform vec3 uLamp; uniform float uExpo; uniform vec4 uSpark; uniform vec3 uShade;
+uniform vec3 uEye; uniform vec3 uLamp; uniform float uExpo; uniform vec3 uShade;
 vec3 aces(vec3 c) { c *= uExpo; return clamp((c * (2.51 * c + 0.03)) / (c * (2.43 * c + 0.59) + 0.14), 0.0, 1.0); }
 void main() {
     float f = vP.z, s = vP.x, u = vP.y; vec3 base = mix(vLo, vHi, smoothstep(0.0, 0.85, f)); base *= base; // couleurs données telles qu'à l'écran
@@ -72,14 +72,10 @@ void main() {
     c += vec3(1.0, 0.90, 0.90) * (pow(max(dot(n, normalize(L + v)), 0.0), 60.0) * 0.45 * att + win * 0.12 + pow(1.0 - nv, 4.0) * 0.07) * ao;
     // sous le sous-marin, une ombre douce
     vec3 q = vWp - uShade; c *= 1.0 - 0.35 * exp(-dot(q.xz, q.xz) * 0.9) * smoothstep(0.0, -1.0, q.y);
-    float glow = 0.0;
-    if (vMat.y > 0.01) { // le cerveau : des étincelles d'idées courent dans les sillons
-        float a = fract(s * 0.10 - uTime * 0.45 + 3.0 * hh(vec2(floor(u * 10.0), 3.0))); float k = pow(a, 14.0) * smoothstep(0.55, 0.1, f) * (0.35 + 1.4 * uSpark.x) * vMat.y; float all = uSpark.x * vMat.y * smoothstep(0.7, 0.0, f) * (0.5 + 0.5 * sin(s * 1.4 - uTime * 9.0));
-        c += vec3(1.0, 0.85, 0.35) * (k * 3.4 + all * 1.4); glow = clamp(k + all * 0.6, 0.0, 1.0); }
     if (vMat.x > 0.01) c += vec3(0.25, 0.42, 0.75) * vMat.x * f * 0.45 * (0.6 + 0.4 * uPulse.z); // les poumons : pleins de ciel
     vec3 deep = mix(vLo, vHi, 0.72); deep = deep * deep * 1.5 + vec3(0.10, 0.03, 0.05);
     c = mix(c, deep, 1.0 - exp(-max(dist - 9.0, 0.0) * (0.045 - 0.02 * vMat.w - 0.025 * vMat.y)));
-    frag = vec4(sqrt(aces(c)), glow * 0.8);
+    frag = vec4(sqrt(aces(c)), 0.0);
 }
 """
 }

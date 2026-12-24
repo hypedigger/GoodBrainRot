@@ -179,7 +179,7 @@ internal class BodyScene : ToyScene("Body") {
         val soft = smooth(47f, 55f, s)
         val r = BodyTrip.radius(s + 7f)
         if (s < 86f) { // les morceaux
-            val count = if (soft > 0.01f) 18 else intArrayOf(1, 3, 6, 10)[chewed]; val big = floatArrayOf(1.55f, 0.98f, 0.74f, 0.58f)[chewed] * (1f - smooth(66f, 80f, s)); if (big < 0.02f) return
+            val count = if (soft > 0.01f) 18 else intArrayOf(1, 3, 6, 10)[chewed]; val big = floatArrayOf(1.50f, 1.02f, 0.78f, 0.62f)[chewed] * (1f - smooth(66f, 80f, s)); if (big < 0.02f) return
             val inMouth = 1f - smooth(5f, 12f, s); val belly = smooth(46f, 56f, s)
             for (k in 0 until count) {
                 val a = k * 2.399f + mix * 0.55f * belly + clock * 0.25f * (1f - inMouth); val q = if (count == 1) 0f else sqrt((k + 0.5f) / count)
@@ -188,9 +188,9 @@ internal class BodyScene : ToyScene("Body") {
                 val sx = cos(a) * q * spread; val sy = sin(a) * q * spread * (if (inMouth > 0.5f) 0.62f else 1f) + 0.10f * sin(clock * 1.5f + k)
                 val sz = big * (0.85f + 0.3f * frac(k * 0.37f)); place(s + ds, sx * (1f - 0.5f * jaw), sy, m)
                 // dans l'estomac, chaque bouchée fond en petites noix de compote, toutes molles
-                if (soft > 0.01f) { System.arraycopy(m, 0, n, 0, 16); val w = 0.10f + 0.14f * churn; val q = sin(mix * 3.1f + k * 1.7f); Matrix.rotateM(n, 0, k * 77f + clock * (9f + 40f * churn), 0.4f, 1f, 0.2f); val e = sz * 0.50f * soft; Matrix.scaleM(n, 0, e * (1f + w * q), e * (1f - w * q), e * (1f + w * sin(mix * 2.3f + k))); put(mush[k % 2], n, 0.45f) }
+                if (soft > 0.01f) { System.arraycopy(m, 0, n, 0, 16); val w = 0.10f + 0.14f * churn; val q = sin(mix * 3.1f + k * 1.7f); Matrix.rotateM(n, 0, k * 77f + clock * (9f + 40f * churn), 0.4f, 1f, 0.2f); val e = sz * 0.62f * soft; Matrix.scaleM(n, 0, e * (1f + w * q), e * (1f - w * q), e * (1f + w * sin(mix * 2.3f + k))); put(mush[k % 2], n, 0.6f) }
                 val whole = sz * (1f - soft); if (whole < 0.03f || k >= 10) continue; Matrix.scaleM(m, 0, whole, whole, whole)
-                Matrix.rotateM(m, 0, (if (count == 1) 24f * sin(clock * 0.6f) - 14f else k * 77f + 10f * sin(clock * 0.8f + k)) + clock * 14f * (1f - inMouth), 0.3f, 1f, 0.25f); if (count == 1) Matrix.rotateM(m, 0, 16f, 1f, 0f, 0.3f)
+                Matrix.rotateM(m, 0, (if (count == 1) 22f * sin(clock * 0.6f) - 8f else 46f * (frac(k * 0.618f) * 2f - 1f) + 12f * sin(clock * 0.8f + k)) + clock * 14f * (1f - inMouth), 0.3f, 1f, 0.25f); Matrix.rotateM(m, 0, if (count == 1) -30f else -22f + 30f * (k % 3 - 1), 1f, 0f, 0.15f)
                 put(apple[k % 3], m, 0.30f)
             }
         }
@@ -221,7 +221,7 @@ internal class BodyScene : ToyScene("Body") {
     private fun mind() {
         if (s < 236f) return
         place(BodyTrip.BRAIN_S, 0f, 0.35f + 0.10f * sin(clock * 0.9f), n); Matrix.rotateM(n, 0, 15f * sin(clock * 0.42f), 0f, 1f, 0f); Matrix.rotateM(n, 0, 20f + 3f * sin(clock * 0.6f), 1f, 0f, 0f)
-        val k0 = 2.15f * (1f + 0.012f * sin(clock * 1.6f) + 0.03f * spark * sin(clock * 7f)); Matrix.scaleM(n, 0, k0, k0, k0); put(brain, n, 0.6f).also { it.glow = 0.04f + 0.10f * spark * (0.6f + 0.4f * sin(clock * 6f)) }
+        val k0 = (if (tanH > tanW) 2.15f else 2.75f) * (1f + 0.012f * sin(clock * 1.6f) + 0.03f * spark * sin(clock * 7f)); Matrix.scaleM(n, 0, k0, k0, k0); put(brain, n, 0.6f).also { it.glow = 0.04f + 0.10f * spark * (0.6f + 0.4f * sin(clock * 6f)) }
         for (t in 0 until THREADS) for (q in 0 until (if (spark > 0.05f) 5 else 1)) {
             val u = frac(clock * (0.16f + 0.26f * spark) + t * 0.381f + q * 0.2f) * (KNOTS - 1); val i = u.toInt().coerceAtMost(KNOTS - 2); val e = u - i; val a = (t * KNOTS + i) * 3; val fade = sin(u / (KNOTS - 1) * PI.toFloat())
             for (k in 0..2) seat[k] = ideas[a + k] + (ideas[a + 3 + k] - ideas[a + k]) * e; seat[3] = 1f; Matrix.multiplyMV(seat, 4, n, 0, seat, 0)
@@ -273,7 +273,7 @@ internal class BodyScene : ToyScene("Body") {
     override fun backdrop() {
         grid(); val p: ToyProg = extra[0]; p.use()
         GLES20.glUniformMatrix4fv(p.u("uVP"), 1, false, vp, 0); GLES20.glUniform2f(p.u("uSpan"), s - (if (tanH > tanW) 9.4f else 7.2f) - 1f, 78f)
-        GLES20.glUniform1f(p.u("uTime"), clock); GLES20.glUniform4f(p.u("uPulse"), pulse, wave, breath, churn); GLES20.glUniform4f(p.u("uSpark"), spark, 0f, 0f, 0f)
+        GLES20.glUniform1f(p.u("uTime"), clock); GLES20.glUniform4f(p.u("uPulse"), pulse, wave, breath, churn);
         GLES20.glUniform3fv(p.u("uHi"), 9, HI, 0); GLES20.glUniform3fv(p.u("uLo"), 9, LO, 0); GLES20.glUniform3f(p.u("uEye"), camP[0], camP[1], camP[2]); GLES20.glUniform3fv(p.u("uLamp"), 1, lamp, 0); GLES20.glUniform3fv(p.u("uShade"), 1, shade, 0); GLES20.glUniform1f(p.u("uExpo"), light.expo)
         GLES20.glEnable(GLES20.GL_DEPTH_TEST); GLES20.glDepthMask(true); for (i in 1..4) GLES20.glDisableVertexAttribArray(i); GLES20.glEnableVertexAttribArray(0)
         GLES20.glBindBuffer(GLES20.GL_ARRAY_BUFFER, vb); GLES20.glVertexAttribPointer(0, 2, GLES20.GL_FLOAT, false, 0, 0); GLES20.glBindBuffer(GLES20.GL_ELEMENT_ARRAY_BUFFER, ib)
