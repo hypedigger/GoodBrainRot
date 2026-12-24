@@ -11,6 +11,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.async
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 
 /**
@@ -56,6 +57,7 @@ object GameMusic {
     @Volatile private var currentRes = 0
     @Volatile private var wantRes = 0
     private var swapJob: kotlinx.coroutines.Job? = null
+    private val swap = Any()              // la piste et le morceau voulu changent ensemble
 
     private const val VOL = 0.6f
     @Volatile var musicVolume = 0.85f     // réglable dans les options (0..1)
@@ -112,11 +114,12 @@ object GameMusic {
         suspended = true
         pausedRes = if (wantRes != 0) wantRes else currentRes
         swapJob?.cancel()
-        val t = track; track = null
+        val t: AudioTrack?
+        synchronized(swap) { t = track; track = null; wantRes = 0 }
         // où en était le morceau (le compteur de la piste part de là où elle a commencé)
         heardRes = if (t != null) currentRes else 0
         heardAt = try { if (t != null) startedAt + t.playbackHeadPosition else 0 } catch (_: Exception) { 0 }
-        currentRes = 0; wantRes = 0
+        currentRes = 0
         try { t?.pause() } catch (_: Exception) {}
         try { t?.stop() } catch (_: Exception) {}
         try { t?.release() } catch (_: Exception) {}
@@ -144,9 +147,11 @@ object GameMusic {
     }
 
     fun stop() {
-        wantRes = 0; pausedRes = 0
+        pausedRes = 0
+        heardRes = 0          // jeu quitté depuis son menu pause : la prochaine partie reprend le morceau du début
         swapJob?.cancel()
-        val t = track; track = null; currentRes = 0
+        val t: AudioTrack?
+        synchronized(swap) { t = track; track = null; wantRes = 0; currentRes = 0 }
         scope.launch {
             try { t?.let { fade(it, it.getVolumeSafe(), 0f, 180) } } catch (_: Exception) {}
             try { t?.stop() } catch (_: Exception) {}
@@ -169,10 +174,14 @@ object GameMusic {
             val from = if (heardRes == resId && frames > 0) heardAt.mod(frames) else 0
             heardRes = 0
             val next = try { buildTrack(loop) } catch (_: Exception) { return@launch }
-            startedAt = if (from > 0 && next.setPlaybackHeadPosition(from) == AudioTrack.SUCCESS) from else 0
-            val prev = track
-            track = next
-            currentRes = resId
+            val start = if (from > 0 && next.setPlaybackHeadPosition(from) == AudioTrack.SUCCESS) from else 0
+            // la piste a mis quelques ms à se remplir : si le morceau a changé (ou s'est arrêté) entre-temps, elle ne
+            // doit pas prendre la place de la bonne, ni continuer de tourner sans que plus personne ne l'arrête
+            val prev: AudioTrack?
+            synchronized(swap) {
+                if (!isActive || wantRes != resId) { next.release(); return@launch }
+                prev = track; track = next; currentRes = resId; startedAt = start
+            }
             try {
                 next.setVolume(0f)
                 next.play()

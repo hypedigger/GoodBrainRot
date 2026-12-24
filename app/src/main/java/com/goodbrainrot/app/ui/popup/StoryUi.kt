@@ -16,6 +16,9 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.produceState
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -85,6 +88,11 @@ internal val StoryInk = Color(0xFF3B2A4A)
     }
     AndroidView({ view }, modifier)
 }
+
+/** Les textes des histoires ; null le temps, à la toute première ouverture, qu'ils soient lus en tâche de fond. */
+@Composable internal fun rememberStoryWords(): StoryWords? { val ctx = LocalContext.current
+    val words by produceState(StoryWords.ready()) { if (value == null) value = withContext(Dispatchers.IO) { StoryWords.get(ctx) } }
+    return words }
 
 /** Appelle [step] à chaque image, avec le temps écoulé. */
 @Composable internal fun EachFrame(step: (Float) -> Unit) { val f by rememberUpdatedState(step)

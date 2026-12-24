@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="activity_body">Journey into the body</string>
+    <string name="body_again">Take another bite</string>
+    <string name="body_mouth">The mouth</string>
+    <string name="body_throat">The food pipe</string>
+    <string name="body_stomach">The stomach</string>
+    <string name="body_intestine">The intestine</string>
+    <string name="body_blood">The blood</string>
+    <string name="body_heart">The heart</string>
+    <string name="body_lungs">The lungs</string>
+    <string name="body_brain">The brain</string>
+    <string name="body_say_mouth">Your teeth crush the apple into tiny pieces.</string>
+    <string name="body_say_throat">The food pipe squeezes and pushes the bite down to the stomach.</string>
+    <string name="body_say_stomach">The stomach kneads the apple like dough.</string>
+    <string name="body_say_intestine">The intestine keeps the best of the apple and gives it to the blood.</string>
+    <string name="body_say_blood">Red blood cells carry oxygen from the air all around your body.</string>
+    <string name="body_say_heart">The heart beats day and night to keep the blood moving.</string>
+    <string name="body_say_lungs">In the lungs, the air you breathe passes into the blood.</string>
+    <string name="body_say_brain">Your brain thinks, and it runs your whole body.</string>
+</resources>

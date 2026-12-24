@@ -58,6 +58,8 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLifecycleOwner
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -198,6 +200,9 @@ fun QuizScreen(type: QuizType, onBack: () -> Unit, onOpenReward: (String) -> Uni
         }
     }
 
+    // étoiles de la série finie : comptées une fois, car le dernier XP peut changer le nombre de réponses par question
+    var seriesStars by remember { mutableIntStateOf(1) }
+
     fun ask() { asked++; askQuestion(context, type, round) }
 
     DisposableEffect(Unit) {
@@ -270,6 +275,7 @@ fun QuizScreen(type: QuizType, onBack: () -> Unit, onOpenReward: (String) -> Uni
         if (last) {
             coins += Rewards.finish(age, totalQuestions)
             val stars = sessionStars(answers, choiceCount)
+            seriesStars = stars
             gainXp(QuizRules.bonusXp(stars, pointsCorrect))
             Settings.setQuizStars(type, stars)
         }
@@ -337,9 +343,9 @@ fun QuizScreen(type: QuizType, onBack: () -> Unit, onOpenReward: (String) -> Uni
     QuizScenery(type) {
         if (sessionDone) {
             QuizEndScreen(
-                type = type, answers = answers, stars = sessionStars(answers, choiceCount), score = score, earned = earned,
-                // série de révision : on continue à réviser tant qu'il reste des fragiles
-                onRestart = { restart(review && Stats.reviewKeys(catKey).any { id -> pool.any { it.id == id } }) }, onBack = onBack, onOpenReward = onOpenReward
+                type = type, answers = answers, stars = seriesStars, score = score, earned = earned,
+                // série de révision : on continue à réviser tant qu'il reste des fragiles (un seul : la même question à chaque fois)
+                onRestart = { restart(review && Stats.reviewKeys(catKey).count { id -> pool.any { it.id == id } } >= 2) }, onBack = onBack, onOpenReward = onOpenReward
             )
             return@QuizScenery
         }
@@ -582,6 +588,8 @@ private fun AnswerTile(
                 if (type == QuizType.LETTER && target) scope.launch { spin.snapTo(0f); spin.animateTo(360f, tween(450)) }
                 onTap()
             }
+            // une couleur, une forme, un drapeau, « 10 » : dessinés, sans aucun texte pour le lecteur d'écran
+            .then(if (drawnOnly(item)) Modifier.semantics { contentDescription = item.spoken } else Modifier)
     ) {
         // une découpe de papier blanc, et l'image collée dessus
         // (seule l'image pâlit : le nom écrit dessous reste lisible)
@@ -595,6 +603,9 @@ private fun AnswerTile(
         }
     }
 }
+
+private fun drawnOnly(item: QuizItem) =
+    item.display is QuizDisplay.ColorTile || item.display is QuizDisplay.ShapeIcon || item.display is QuizDisplay.Flag || item.display is QuizDisplay.IconRow
 
 @Composable
 private fun TileLabel(text: String, win: Boolean, modifier: Modifier) {

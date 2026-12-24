@@ -42,6 +42,7 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
@@ -75,6 +76,11 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.onClick
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.semantics
 import com.goodbrainrot.app.Haptics
 import com.goodbrainrot.app.R
 import com.goodbrainrot.app.Settings
@@ -380,6 +386,13 @@ fun VroumScreen(onBack: () -> Unit, garage: String? = null) {
         if (mode == VMode.CUP) {
             cupStars[cupRace] = vroumStarCount(false, cleared, g.score, g.dist.toInt(), g.diff, resPlace); cupScores[cupRace] = g.score
             cupRows = cupStandings(cupPts, cupCast, vehicle, resResults)
+            // dernière course : étoiles, trophée et coffre sont acquis dès l'arrivée (quitter avant le bilan ne fait rien perdre)
+            if (cupRace == 3) {
+                val rank = cupRows.indexOfFirst { it.me } + 1
+                Settings.setVroumStars("cup_${CUPS[cupIdx].key}_$diff", cupRankStars(rank))
+                if (rank == 1) Settings.addVroumSticker("t_${CUPS[cupIdx].key}")
+                cupChest = rollChest()
+            }
         }
         phase = VPhase.END
     }
@@ -662,14 +675,14 @@ fun VroumScreen(onBack: () -> Unit, garage: String? = null) {
             }
             VPhase.CLEAR, VPhase.END -> {
                 VroumRaceEnd(spr, vehicle = vehicle, cleared = resCleared, score = resScore, dist = resDist, record = resRecord, endless = endless, diff = diff, timeUp = resTimeUp, takedowns = resTakedowns,
-                    place = resPlace, results = resResults, coins = resCoins, wallet = Settings.coins.intValue, rankUp = resRankUp, themeIdx = if (mode == VMode.KART) -1 else themeIdx, fresh = resFresh, medal = resMedal, timeText = resTime, bossBeaten = resBoss, standings = if (mode == VMode.CUP && cupRows.isNotEmpty()) cupRows else null,
+                    place = resPlace, results = resResults, coins = resCoins, wallet = Settings.coins.intValue - (if (mode == VMode.CUP && cupRace == 3) cupChest?.coins ?: 0 else 0), rankUp = resRankUp, themeIdx = if (mode == VMode.KART) -1 else themeIdx, fresh = resFresh, medal = resMedal, timeText = resTime, bossBeaten = resBoss, standings = if (mode == VMode.CUP && cupRows.isNotEmpty()) cupRows else null,
                     gameKey = if (mode == VMode.KART) com.goodbrainrot.app.ui.kart.kartKey(kartTrack, diff) else gameKey, bg = if (mode == VMode.KART) spr.cards.getOrNull(THEMES.indexOfFirst { it.key == "sky" }) else if (themeIdx == 0) spr.village else spr.cards.getOrNull(themeIdx),
                     onReplay = {
                         SoundEngine.playVvUiConfirm()
                         if (mode == VMode.KART) { phase = VPhase.KART; runToken++ }
                         else if (mode != VMode.CUP) { phase = VPhase.PLAYING; runToken++ }
                         else if (cupRace < 3) { cupRace++; themeIdx = cupThemeIdx(CUPS[cupIdx], cupRace); phase = VPhase.PLAYING; runToken++ }
-                        else { Settings.setVroumStars("cup_${CUPS[cupIdx].key}_$diff", if (cupRows.isNotEmpty()) cupRankStars(cupRows.indexOfFirst { it.me } + 1) else cupGlobalStars(cupStars.sum())); if (cupRows.indexOfFirst { it.me } == 0) Settings.addVroumSticker("t_${CUPS[cupIdx].key}"); cupChest = rollChest(); phase = VPhase.CUP_END }
+                        else phase = VPhase.CUP_END
                     },
                     onOther = { SoundEngine.playVvUiSelect(); phase = VPhase.LEVEL },
                     onVehicle = { SoundEngine.playVvUiSelect(); garageStep = 1; phase = VPhase.SELECT },
@@ -691,6 +704,9 @@ fun VroumScreen(onBack: () -> Unit, garage: String? = null) {
 @Composable
 internal fun JumpButton(modifier: Modifier = Modifier, cooldown: Float = 0f, frame: Int = 0, airborne: Boolean = false, onJump: () -> Unit) {
     @Suppress("UNUSED_EXPRESSION") frame
+    // (« recommencer » change de partie sans refaire le bouton : toujours le dernier [onJump] reçu, jamais celui de la partie d'avant)
+    val tap by rememberUpdatedState(onJump)
+    val name = stringResource(R.string.arena_hop)
     val press = remember { Animatable(1f) }
     val scope = rememberCoroutineScope()
     val bob = rememberInfiniteTransition(label = "jumpBob").animateFloat(
@@ -712,10 +728,11 @@ internal fun JumpButton(modifier: Modifier = Modifier, cooldown: Float = 0f, fra
                 .clip(CircleShape)
                 .background(if (ready) Brush.verticalGradient(listOf(Color(0xFF6ED3FF), V_BLUE)) else Brush.verticalGradient(listOf(Color(0xAA8A93A8), Color(0xAA5C6478))))
                 .border(4.dp, Color.White.copy(alpha = if (ready) 0.9f else 0.5f), CircleShape)
+                .semantics { contentDescription = name; role = Role.Button; onClick { tap(); true } }
                 .pointerInput(Unit) {
                     // (le jeu décide : saut, figure en l'air sur un ressort, ou rien pendant la recharge)
                     detectTapGestures(onPress = {
-                        onJump(); scope.launch { press.snapTo(0.84f); press.animateTo(1f, spring(dampingRatio = 0.35f, stiffness = 520f)) }
+                        tap(); scope.launch { press.snapTo(0.84f); press.animateTo(1f, spring(dampingRatio = 0.35f, stiffness = 520f)) }
                         tryAwaitRelease()
                     })
                 },

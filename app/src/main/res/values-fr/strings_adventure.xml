@@ -2,7 +2,7 @@
 <resources>
     <string name="activity_adventure">L’aventure</string>
     <string name="adventure_open_gift">Ouvre la surprise</string>
-    <string name="adventure_done">Toutes les îles sont traversées !</string>
+    <string name="adventure_done">Toutes les îles sont traversées !</string>
     <string name="adventure_back">Revenir au lapin</string>
     <string name="adventure_world_meadow">La prairie</string>
     <string name="adventure_world_beach">La plage</string>

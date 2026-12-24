@@ -89,6 +89,8 @@ fun homeHubs(age: AgeBand): List<MenuEntry> = (if (age == AgeBand.AGE_3_4) TOP_H
 
 /** Le concert reste fermé tant que ses sons n'ont pas été écoutés et validés. */
 internal const val CONCERT_OPEN = false
+/** Le perroquet farceur aussi : ses voix transformées attendent d'être écoutées. */
+internal const val PARROT_OPEN = false
 
 /** Contenu de chaque hub. */
 fun hubChildren(hubRoute: String): List<MenuEntry> = when (hubRoute) {
@@ -121,6 +123,7 @@ fun hubChildren(hubRoute: String): List<MenuEntry> = when (hubRoute) {
     Routes.HUB_DEVINE -> listOf(
         MenuEntry(Routes.ADVENTURE, "", R.string.activity_adventure, iconRes = R.drawable.ic_adventure),
         MenuEntry(Routes.SPACE, "", R.string.activity_space, iconRes = R.drawable.ic_space),
+        MenuEntry(Routes.BODY, "", R.string.activity_body, iconRes = R.drawable.ic_body),
         MenuEntry(Routes.QUIZ_LETTER, "🔤", R.string.album_letters, iconRes = R.drawable.ic_hub_guess),
         MenuEntry(Routes.QUIZ_NUMBER, "🔢", R.string.album_numbers, iconRes = R.drawable.ic_numbers),
         MenuEntry(Routes.QUIZ_COLOR, "🎨", R.string.activity_color, iconRes = R.drawable.ic_palette),
@@ -144,9 +147,10 @@ fun hubChildren(hubRoute: String): List<MenuEntry> = when (hubRoute) {
     Routes.HUB_LISTEN -> listOf(
         MenuEntry(Routes.ANIMAL_SOUNDS, "🐮", R.string.activity_animal_sounds, iconRes = R.drawable.ic_cow),
         MenuEntry(Routes.VEHICLES, "🚒", R.string.activity_vehicles, iconRes = R.drawable.ic_firetruck),
+        MenuEntry(Routes.PARROT, "", R.string.activity_parrot, iconRes = R.drawable.ic_parrot),
         MenuEntry(Routes.STORIES, "", R.string.stories_title, iconRes = R.drawable.ic_story_popup),
         MenuEntry(Routes.BEDTIME, "", R.string.bedtime_title, iconRes = R.drawable.ic_story_evening)
-    )
+    ).filter { PARROT_OPEN || it.route != Routes.PARROT }
     Routes.HUB_GAMES -> listOf(
         MenuEntry(Routes.SHMUP, "🚀", R.string.activity_shmup, iconRes = R.drawable.ic_shmup),
         MenuEntry(Routes.VROUM, "🚗", R.string.activity_vroum, iconRes = R.drawable.ic_vroum),
@@ -166,7 +170,8 @@ fun hubChildren(hubRoute: String): List<MenuEntry> = when (hubRoute) {
     Routes.HUB_CREATE -> listOf(
         MenuEntry(Routes.DRAWING, "🖍️", R.string.activity_drawing, iconRes = R.drawable.ic_hub_create),
         MenuEntry(Routes.SCRIBBLE, "", R.string.activity_scribble, iconRes = R.drawable.ic_scribble),
-        MenuEntry(Routes.MATTER, "", R.string.activity_matter, iconRes = R.drawable.ic_matter)
+        MenuEntry(Routes.MATTER, "", R.string.activity_matter, iconRes = R.drawable.ic_matter),
+        MenuEntry(Routes.MIRROR, "", R.string.activity_mirror, iconRes = R.drawable.ic_mirror)
     )
     // (Gribouillis est aussi dans Créer : les tout-petits le trouvent ici, leurs parents là-bas)
     Routes.HUB_LITTLE -> listOf(

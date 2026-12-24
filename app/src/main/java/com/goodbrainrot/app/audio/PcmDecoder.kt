@@ -31,6 +31,8 @@ internal object PcmDecoder {
     }
 
     fun decode(ctx: Context, resId: Int): Pcm = decode(ctx.resources.openRawResourceFd(resId))
+    /** Un fichier de assets/. */
+    fun decodeAsset(ctx: Context, path: String): Pcm = decode(ctx.assets.openFd(path))
 
     /** Un fichier des assets, dont on ne garde que les [maxSeconds] premières secondes. */
     fun decode(ctx: Context, asset: String, maxSeconds: Float): Pcm = decode(ctx.assets.openFd(asset), maxSeconds)

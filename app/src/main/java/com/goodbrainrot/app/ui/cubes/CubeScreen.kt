@@ -125,7 +125,7 @@ fun CubeScreen(onBack: () -> Unit, onOpenReward: (String) -> Unit) {
         val main = Handler(Looper.getMainLooper())
         renderer.onIcon = { k -> renderer.icons[k]?.let { b -> main.post { icons[k] = b.asImageBitmap() } } }
         renderer.onPhoto = { i, b -> main.post { photos[i] = b.asImageBitmap() }; CubeStore.keep(i, b, CubeStore.code(i) ?: "") }
-        val obs = LifecycleEventObserver { _, e -> if (e == Lifecycle.Event.ON_PAUSE) { keep(); view.onPause() } else if (e == Lifecycle.Event.ON_RESUME) view.onResume() }
+        val obs = LifecycleEventObserver { _, e -> if (e == Lifecycle.Event.ON_PAUSE) { keep(); view.setPreserveEGLContextOnPause(!renderer.failed); view.onPause() } else if (e == Lifecycle.Event.ON_RESUME) view.onResume() }
         lifecycle.lifecycle.addObserver(obs)
         onDispose { keep(); lifecycle.lifecycle.removeObserver(obs); view.onPause(); renderer.onIcon = null; renderer.onPhoto = null; stage.close(); GameMusic.stop(); Tts.stop(); AnimalSoundPlayer.stop() }
     }
@@ -134,8 +134,8 @@ fun CubeScreen(onBack: () -> Unit, onOpenReward: (String) -> Unit) {
         CubeSound.prepare(); show(slot); for (k in kit) if (k != Cube.WATER) renderer.wantIcon(k.code); renderer.wantIcon(CubeRenderer.HERO)
         withContext(Dispatchers.Default) { for (i in 0..2) { val b = CubeStore.photo(i); if (b != null) withContext(Dispatchers.Main) { photos[i] = b.asImageBitmap() } else renderer.shoot(i, CubeStore.load(i)) } }
     }
-    // toutes les secondes : on enregistre ce qui a changé
-    LaunchedEffect(Unit) { while (true) { delay(1000); if (renderer.failed) failed = true; if (phase == CubePhase.PLAY) keep() } }
+    // toutes les secondes : on enregistre ce qui a changé ; une 3D en panne est refaite à neuf au retour dans l'appli, et le message s'en va si elle marche
+    LaunchedEffect(Unit) { while (true) { delay(1000); failed = renderer.failed; if (phase == CubePhase.PLAY) keep() } }
 
     fun pick(k: Cube, speak: Boolean) { hud.tool = k; hud.taking = false; stage.post { stage.tool = k; stage.taking = false }; if (speak) { CubeSound.ui(); Tts.speak(context.getString(cubeName(k))) } }
     fun take(on: Boolean) { hud.taking = on; stage.post { stage.taking = on }; CubeSound.ui() }

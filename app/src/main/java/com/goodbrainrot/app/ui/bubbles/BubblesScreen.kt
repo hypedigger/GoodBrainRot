@@ -242,7 +242,7 @@ fun BubblesGame(onBack: () -> Unit) {
         // l'album offre les mondes : on le compte une fois, quand le menu est déjà à l'écran
         if (BUBBLE_WORLDS.all { it.open(Settings.bubbleWorlds.value) }) return@LaunchedEffect
         kotlinx.coroutines.delay(500)
-        stickers = com.goodbrainrot.app.ui.albumCount(context).first
+        stickers = com.goodbrainrot.app.ui.AlbumFiles.load(context).let { com.goodbrainrot.app.ui.albumCount(com.goodbrainrot.app.ui.buildAlbum(context, it)) }.first
         val given = worldsGivenByAlbum(Settings.bubbleWorlds.value, stickers)
         given.forEach { Settings.giveBubbleWorld(it.key) }
         if (given.isNotEmpty()) { SoundEngine.playMagic(); synchronized(world) { world.celebrate() } }

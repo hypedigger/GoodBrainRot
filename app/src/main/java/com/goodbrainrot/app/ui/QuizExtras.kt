@@ -47,16 +47,20 @@ internal val FLAGS: List<Pair<String, Int>> = listOf(
  */
 internal fun loadFlagPool(context: Context): List<Pair<String, String>> {
     val lang = context.resources.configuration.locales[0].language
+    flagPool?.let { if (it.first == lang) return it.second }
     return try {
         val arr = org.json.JSONArray(context.assets.open("content/flags.json").bufferedReader().use { it.readText() })
         (0 until arr.length()).map { i ->
             val o = arr.getJSONObject(i); val n = o.getJSONObject("names")
             o.getString("code") to (n.optString(lang).ifBlank { n.optString("en") })
-        }
+        }.also { flagPool = lang to it }
     } catch (_: Exception) {
         FLAGS.map { (code, res) -> code to context.getString(res) }
     }
 }
+
+/** Les pays déjà lus, et dans quelle langue. */
+@Volatile private var flagPool: Pair<String, List<Pair<String, String>>>? = null
 
 /** Métiers : image assets/jobs/<clé>.jpg + nom. */
 internal val JOBS: List<Pair<String, Int>> = listOf(
