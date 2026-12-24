@@ -17,6 +17,7 @@ import com.goodbrainrot.app.ui.toy.mat
 import com.goodbrainrot.app.ui.toy.paint
 import com.goodbrainrot.app.ui.toy.pebble
 import com.goodbrainrot.app.ui.toy.rgb
+import com.goodbrainrot.app.ui.toy.smoothProfile
 import com.goodbrainrot.app.ui.toy.turned
 import com.goodbrainrot.app.ui.whiteIndex
 import com.goodbrainrot.app.ui.whiteIndexToMidi
@@ -33,10 +34,11 @@ import kotlin.math.sin
 import kotlin.math.sqrt
 
 /**
- * La scène du concert, en 3D : un lapin joue ce que l'enfant joue, un ours à la batterie, un renard à la guitare, une
- * grenouille à la basse, et le public devant. Tous leurs gestes suivent ce qu'on entend ([BandPulse]).
+ * La scène du concert, en 3D : un lapin joue ce que l'enfant joue, un ours à la batterie, un renard à la guitare ou au
+ * ukulélé, une grenouille à la contrebasse, un koala à la clarinette ou à l'accordéon, et le public devant. On voit
+ * toujours l'instrument qu'on entend ([colour]), et leurs gestes suivent le son ([BandPulse]).
  */
-internal class ConcertScene(private val whites: IntRange, private val xylophone: Boolean) : ToyScene("Concert") {
+internal class ConcertScene(private val whites: IntRange, private val xylophone: Boolean, private val colour: Colour) : ToyScene("Concert") {
     // ---- écrit par l'écran
     @Volatile var pulse: BandPulse? = null
     /** Prochaine note de l'enfant (-1 : aucune) : le lapin tend la main vers elle. */
@@ -48,15 +50,15 @@ internal class ConcertScene(private val whites: IntRange, private val xylophone:
     fun missed() { inbox.add(-1) }
 
     // ---- les personnages
-    private lateinit var bunny: ToyAnimal; private lateinit var bear: ToyAnimal; private lateinit var fox: ToyAnimal; private lateinit var frog: ToyAnimal
+    private lateinit var bunny: ToyAnimal; private lateinit var bear: ToyAnimal; private lateinit var fox: ToyAnimal; private lateinit var frog: ToyAnimal; private lateinit var koala: ToyAnimal
     private lateinit var fans: List<ToyAnimal>
-    private val pBunny = Pose(); private val pBear = Pose(); private val pFox = Pose(); private val pFrog = Pose()
+    private val pBunny = Pose(); private val pBear = Pose(); private val pFox = Pose(); private val pFrog = Pose(); private val pKoala = Pose()
     private val pFans = List(13) { Pose() }
 
     // ---- le décor
     private lateinit var floorM: SMesh; private lateinit var stageM: SMesh; private lateinit var groundM: SMesh; private lateinit var backM: SMesh; private lateinit var skirtM: SMesh; private lateinit var drapeM: SMesh
     private lateinit var trussM: SMesh; private lateinit var canM: SMesh; private lateinit var lensM: SMesh; private lateinit var coneM: SMesh; private lateinit var bulbM: SMesh; private lateinit var archM: SMesh
-    private lateinit var kitM: SMesh; private lateinit var kickHeadM: SMesh; private lateinit var hatM: SMesh; private lateinit var crashM: SMesh; private lateinit var tipM: SMesh; private lateinit var malletM: SMesh
+    private lateinit var kitM: SMesh; private lateinit var kickHeadM: SMesh; private lateinit var hatM: SMesh; private lateinit var crashM: SMesh; private lateinit var tipM: SMesh; private lateinit var clarinetM: SMesh; private lateinit var bellowsM: SMesh; private lateinit var boxM: SMesh; private lateinit var malletM: SMesh
     private lateinit var guitarM: SMesh; private lateinit var bassM: SMesh; private lateinit var speakerM: SMesh; private lateinit var wooferM: SMesh
     private lateinit var tableM: SMesh; private lateinit var keyMs: List<SMesh>; private lateinit var petalM: SMesh; private lateinit var stemM: SMesh
 
@@ -78,12 +80,13 @@ internal class ConcertScene(private val whites: IntRange, private val xylophone:
         bear = ToyAnimal(AnimalLook(0xB9763F, 0xF3D9B0, Ears.ROUND, shirt = 0xFFC23D))
         fox = ToyAnimal(AnimalLook(0xF2793A, 0xFFF3E2, Ears.POINTY, Mark.MASK, shirt = 0x3FA796, tail = true, tailTip = 0xFFF3E2, inner = 0xFFD9C2))
         frog = ToyAnimal(AnimalLook(0x7CC65A, 0xE4F2B0, Ears.FROG, shirt = 0x8E6FE0))
+        koala = ToyAnimal(AnimalLook(0xA7B6C8, 0xFFFFFF, Ears.ROUND, shirt = 0xF0824A, inner = 0xFFD3D8))
         fans = listOf(
-            ToyAnimal(AnimalLook(0x9FB4C9, 0xFFFFFF, Ears.SMALL, shirt = 0xF05D5E), 1), ToyAnimal(AnimalLook(0xF6C445, 0xFFF3D0, Ears.ROUND, shirt = 0x4C8BF5), 1),
+            ToyAnimal(AnimalLook(0xB79CE6, 0xF6EEFF, Ears.SMALL, shirt = 0xF05D5E), 1), ToyAnimal(AnimalLook(0xF6C445, 0xFFF3D0, Ears.ROUND, shirt = 0x4C8BF5), 1),
             ToyAnimal(AnimalLook(0xF7F3EE, 0xFFFFFF, Ears.ROUND, Mark.PATCHES, shirt = 0x57B894), 1), ToyAnimal(AnimalLook(0xD98BB0, 0xFFE3EE, Ears.LONG, shirt = 0xFFD166), 1),
             ToyAnimal(AnimalLook(0x8A5A3B, 0xE9C9A0, Ears.ROUND, shirt = 0xFF8E5E), 1), ToyAnimal(AnimalLook(0xF29A4B, 0xFFF3E2, Ears.POINTY, shirt = 0x7A6FF0), 1)
         )
-        stage(); lamps(); drums(); strings(); instrument(); flowers()
+        stage(); lamps(); drums(); strings(); wind(); instrument(); flowers()
     }
 
     private fun stage() {
@@ -94,8 +97,10 @@ internal class ConcertScene(private val whites: IntRange, private val xylophone:
             b.mat(0.5f) { b.paint(rgb(0xE05A6D)); b.push(); b.translate(0f, 0f, CZ)
                 b.lathe(floatArrayOf(-0.85f, -0.09f), floatArrayOf(R + 0.02f, R + 0.02f), 192, disp = { u, _ -> 1f + 0.012f * abs(sin(u * 6.2831853f * 24f)) }, color = { u, v -> val k = 0.72f + 0.28f * abs(sin(u * 6.2831853f * 24f)); b.paint(rgb(0xE05A6D), k, 0.5f + 0.5f * v) })
                 b.pop() }
-            // estrade du batteur
-            b.mat(0.8f) { b.paint(rgb(0x7A5BD0)); b.drum(0f, 0f, DZ, 1.12f, RISE - 0.02f, 0.05f, 64); b.paint(gold); b.drum(0f, RISE - 0.025f, DZ, 1.10f, 0.02f, 0.01f, 64); b.paint(rgb(0x9C7BEA)); b.drum(0f, RISE - 0.012f, DZ, 1.04f, 0.015f, 0.006f, 64) }
+            // estrade du fond, ovale : le batteur à droite, l'instrument à vent à gauche
+            fun oval(y0: Float, r: Float, h: Float, e: Float) { b.push(); b.translate(0f, y0, DZ)
+                b.lathe(floatArrayOf(0f, 0f, e * 0.3f, e, h - e, h - e * 0.3f, h, h), floatArrayOf(0f, r - e, r - e * 0.3f, r, r, r - e * 0.3f, r - e, 0f), 96, disp = { u, _ -> val a = u * 6.2831853f; val c = cos(a) / WIDE; 1f / sqrt(c * c + sin(a) * sin(a)) }); b.pop() }
+            b.mat(0.8f) { b.paint(rgb(0x7A5BD0)); oval(0f, 1.12f, RISE - 0.02f, 0.05f); b.paint(gold); oval(RISE - 0.025f, 1.10f, 0.02f, 0.009f); b.paint(rgb(0x9C7BEA)); oval(RISE - 0.012f, 1.04f, 0.015f, 0.006f) }
         }
         groundM = take { b.mat(0.3f) { b.paint(rgb(0x3A2B52)); val s = 14f; b.vtx(-s, -0.85f, -s, 0f, 1f, 0f, 0f, 0f); b.vtx(s, -0.85f, -s, 0f, 1f, 0f, 0f, 0f); b.vtx(s, -0.85f, s, 0f, 1f, 0f, 0f, 0f); b.vtx(-s, -0.85f, s, 0f, 1f, 0f, 0f, 0f); b.tri(0, 1, 2); b.tri(0, 2, 3) } }
         // grand rideau du fond : velours bleu nuit, en arc, à plis réguliers
@@ -182,25 +187,89 @@ internal class ConcertScene(private val whites: IntRange, private val xylophone:
         malletM = take { b.mat(0.75f) { b.paint(floatArrayOf(1f, 1f, 1f)); b.pebble(0f, 0f, 0f, 0.050f, 0.050f, 0.050f, 12, 16) } }
     }
 
+    /** Guitares, le manche vers +x : classique (nuit), de jazz à ouïes (club) ou ukulélé (pique-nique). */
     private fun strings() {
+        fun holes(x: Float, y: Float, z: Float) { b.paint(rgb(0x3A2018)); for (s in intArrayOf(-1, 1)) { b.tube(x - 0.045f, s * (y + 0.012f), z, x + 0.045f, s * (y - 0.012f), z, 0.0075f, 0.0075f, 8); for (e in intArrayOf(-1, 1)) b.pebble(x + e * 0.048f, s * (y - e * 0.004f), z, 0.012f, 0.012f, 0.007f, 6, 10) } }
         guitarM = take {
-            b.mat(0.92f) { b.paint(rgb(0xF0A03C)); b.pebble(-0.13f, 0f, 0f, 0.205f, 0.190f, 0.060f, 18, 34, 2.7f); b.pebble(0.085f, 0f, 0f, 0.155f, 0.140f, 0.058f, 16, 30, 2.7f)
-                b.paint(rgb(0xFFD08A)); b.pebble(-0.13f, 0f, 0.016f, 0.186f, 0.171f, 0.049f, 16, 30, 3f); b.pebble(0.085f, 0f, 0.015f, 0.137f, 0.122f, 0.048f, 16, 30, 3f)
-                b.paint(rgb(0x4A2A1C)); b.pebble(0.02f, 0f, 0.056f, 0.062f, 0.062f, 0.012f, 8, 24); b.brick(-0.19f, 0f, 0.068f, 0.016f, 0.07f, 0.010f, 0.007f)
-                b.paint(rgb(0x7A4527)); b.brick(0.46f, 0f, 0.035f, 0.26f, 0.032f, 0.022f, 0.012f); b.brick(0.77f, 0f, 0.028f, 0.075f, 0.050f, 0.018f, 0.012f)
-                b.paint(gold); for (k in 0..2) for (s in intArrayOf(-1, 1)) b.pebble(0.725f + k * 0.044f, s * 0.062f, 0.028f, 0.014f, 0.014f, 0.014f, 6, 8)
-                for (k in 0..4) b.brick(0.27f + k * 0.085f, 0f, 0.058f, 0.004f, 0.031f, 0.003f, 0.002f) }
-            b.mat(0.9f) { b.paint(cream); for (k in -2..2) b.tube(-0.19f, k * 0.012f, 0.082f, 0.70f, k * 0.009f, 0.064f, 0.0026f, 0.0026f, 5) }
+            if (colour == Colour.PICNIC) {
+                b.mat(0.7f) { b.paint(rgb(0xB9793F)); b.pebble(-0.105f, 0f, 0f, 0.150f, 0.138f, 0.050f, 18, 32, 2.7f); b.pebble(0.055f, 0f, 0f, 0.118f, 0.104f, 0.048f, 16, 28, 2.7f)
+                    b.paint(rgb(0xF6D49A)); b.pebble(-0.105f, 0f, 0.014f, 0.135f, 0.123f, 0.041f, 16, 28, 3f); b.pebble(0.055f, 0f, 0.013f, 0.103f, 0.089f, 0.040f, 16, 28, 3f)
+                    b.paint(rgb(0x4A2A1C)); b.pebble(0.0f, 0f, 0.047f, 0.044f, 0.044f, 0.010f, 8, 22); b.brick(-0.145f, 0f, 0.057f, 0.013f, 0.048f, 0.008f, 0.006f)
+                    b.paint(rgb(0x7A4527)); b.brick(0.29f, 0f, 0.030f, 0.155f, 0.026f, 0.018f, 0.010f); b.brick(0.485f, 0f, 0.024f, 0.052f, 0.040f, 0.015f, 0.010f)
+                    b.paint(cream); for (k in 0..1) for (s in intArrayOf(-1, 1)) b.pebble(0.462f + k * 0.046f, s * 0.050f, 0.024f, 0.013f, 0.013f, 0.013f, 6, 8)
+                    for (k in 0..4) b.brick(0.17f + k * 0.055f, 0f, 0.0485f, 0.003f, 0.025f, 0.0025f, 0.002f) }
+                b.mat(0.8f) { b.paint(cream); for (k in 0..3) b.tube(-0.145f, (k - 1.5f) * 0.014f, 0.068f, 0.44f, (k - 1.5f) * 0.010f, 0.053f, 0.0024f, 0.0024f, 5) }
+            } else {
+                val jazz = colour == Colour.BRUSHES
+                b.mat(0.75f) { b.paint(if (jazz) rgb(0x7A3B1E) else rgb(0xC9853F)); b.pebble(-0.13f, 0f, 0f, 0.205f, 0.190f, 0.060f, 18, 34, 2.7f); b.pebble(0.085f, 0f, 0f, 0.155f, 0.140f, 0.058f, 16, 30, 2.7f)
+                    b.paint(if (jazz) rgb(0xE79A45) else rgb(0xFFD08A)); b.pebble(-0.13f, 0f, 0.016f, 0.186f, 0.171f, 0.049f, 16, 30, 3f); b.pebble(0.085f, 0f, 0.015f, 0.137f, 0.122f, 0.048f, 16, 30, 3f)
+                    if (jazz) { holes(-0.10f, 0.108f, 0.064f); b.paint(gold); b.brick(-0.255f, 0f, 0.063f, 0.055f, 0.022f, 0.007f, 0.006f); b.paint(rgb(0x3A2018)); b.brick(-0.14f, 0f, 0.069f, 0.012f, 0.060f, 0.010f, 0.007f) }
+                    else { b.paint(rgb(0x4A2A1C)); b.pebble(0.02f, 0f, 0.056f, 0.062f, 0.062f, 0.012f, 8, 24); b.brick(-0.19f, 0f, 0.068f, 0.016f, 0.07f, 0.010f, 0.007f) }
+                    b.paint(rgb(0x5E3420)); b.brick(0.46f, 0f, 0.035f, 0.26f, 0.032f, 0.022f, 0.012f); b.brick(0.77f, 0f, 0.028f, 0.075f, 0.050f, 0.018f, 0.012f)
+                    b.paint(gold); for (k in 0..2) for (s in intArrayOf(-1, 1)) b.pebble(0.725f + k * 0.044f, s * 0.062f, 0.028f, 0.014f, 0.014f, 0.014f, 6, 8)
+                    for (k in 0..4) b.brick(0.27f + k * 0.085f, 0f, 0.058f, 0.004f, 0.031f, 0.003f, 0.002f) }
+                b.mat(0.8f) { b.paint(cream); for (k in -2..2) b.tube(-0.19f, k * 0.012f, 0.082f, 0.70f, k * 0.009f, 0.064f, 0.0026f, 0.0026f, 5) }
+            }
         }
+        // la contrebasse, debout sur sa pique (y = 0), les cordes vers +z
         bassM = take {
-            b.mat(0.96f) { b.paint(rgb(0x35B5C9)); b.pebble(-0.12f, 0f, 0f, 0.20f, 0.165f, 0.048f, 16, 32, 2.9f); b.pebble(0.075f, 0.085f, 0f, 0.135f, 0.058f, 0.044f, 12, 24, 2.4f); b.pebble(0.055f, -0.085f, 0f, 0.115f, 0.056f, 0.044f, 12, 24, 2.4f); b.pebble(0.02f, 0f, 0f, 0.12f, 0.11f, 0.047f, 12, 24, 2.8f)
-                b.paint(cream); b.pebble(-0.05f, -0.035f, 0.036f, 0.15f, 0.085f, 0.018f, 10, 26, 2.6f)
-                b.paint(dark); for (x in floatArrayOf(-0.10f, 0.0f)) b.brick(x, 0f, 0.056f, 0.022f, 0.055f, 0.010f, 0.008f)
-                b.paint(rgb(0x8A5230)); b.brick(0.50f, 0f, 0.028f, 0.36f, 0.028f, 0.020f, 0.010f); b.paint(rgb(0x35B5C9)); b.brick(0.93f, 0.008f, 0.022f, 0.085f, 0.046f, 0.017f, 0.012f)
-                b.paint(gold); for (k in 0..3) b.pebble(0.875f + k * 0.036f, 0.066f, 0.022f, 0.014f, 0.016f, 0.014f, 6, 8)
-                for (k in 0..5) b.brick(0.24f + k * 0.10f, 0f, 0.049f, 0.004f, 0.027f, 0.003f, 0.002f)
-                b.paint(cream); for (x in floatArrayOf(-0.22f, -0.17f)) b.pebble(x, -0.075f, 0.05f, 0.018f, 0.018f, 0.014f, 6, 10) }
-            b.mat(0.95f) { b.paint(steel); for (k in 0..3) b.tube(-0.20f, (k - 1.5f) * 0.017f, 0.072f, 0.86f, (k - 1.5f) * 0.012f, 0.054f, 0.0036f, 0.0036f, 5) }
+            val side = rgb(0x8E4522); val front = rgb(0xD98643)
+            b.mat(0.7f) {
+                val (y, w) = smoothProfile(floatArrayOf(0.10f, 0.112f, 0.19f, 0.31f, 0.44f, 0.555f, 0.66f, 0.76f, 0.86f, 0.945f, 0.985f), floatArrayOf(0f, 0.10f, 0.245f, 0.290f, 0.235f, 0.172f, 0.200f, 0.212f, 0.160f, 0.062f, 0f), 56)
+                val rows = y.size; val seg = 56; val cols = seg + 1; val p = FloatArray(rows * cols * 3); val uv = FloatArray(rows * cols * 2); val ref = FloatArray(rows * cols * 3); val cl = FloatArray(rows * cols * 4)
+                fun sq(v: Float) = (if (v < 0f) -1f else 1f) * sqrt(sqrt(abs(v)))
+                for (i in 0 until rows) for (j in 0..seg) {
+                    val a = 6.2831853f * j / seg; val c = cos(a); val s = sin(a); val k = i * cols + j; val fill = sqrt((w[i] / 0.29f).coerceIn(0f, 1f))
+                    // tranche presque carrée, table légèrement bombée
+                    val x = sq(c) * w[i]; val z = sq(s) * (0.074f + 0.022f * (1f - abs(sq(c)))) * (0.45f + 0.55f * fill)
+                    p[k * 3] = x; p[k * 3 + 1] = y[i]; p[k * 3 + 2] = z; ref[k * 3] = c; ref[k * 3 + 1] = (y[i] - 0.52f) * 0.6f; ref[k * 3 + 2] = s
+                    val f = sstep(0.55f, 0.70f, s); val rim = sstep(0.80f, 0.95f, abs(sq(c))); val glowIn = 1f - 0.22f * sstep(0.3f, 0.9f, abs(sq(c)))
+                    for (q in 0..2) cl[k * 4 + q] = side[q] + (front[q] * glowIn - side[q]) * f * (1f - rim); cl[k * 4 + 3] = 1f
+                }
+                b.grid(rows, cols, p, uv, ref, cl, true)
+                // ouïes, chevalet, cordier
+                b.paint(rgb(0x3A2018)); for (s in intArrayOf(-1, 1)) { b.tube(s * 0.122f, 0.40f, 0.088f, s * 0.098f, 0.53f, 0.090f, 0.008f, 0.008f, 8); b.pebble(s * 0.112f, 0.395f, 0.088f, 0.014f, 0.014f, 0.008f, 6, 10); b.pebble(s * 0.108f, 0.535f, 0.089f, 0.014f, 0.014f, 0.008f, 6, 10) }
+                b.paint(cream); b.brick(0f, 0.455f, 0.118f, 0.068f, 0.030f, 0.010f, 0.008f)
+                b.paint(rgb(0x2C2026)); b.pebble(0f, 0.27f, 0.108f, 0.040f, 0.115f, 0.016f, 12, 18, 2.6f)
+                // touche, manche, volute, chevilles, pique
+                b.push(); b.translate(0f, 1.02f, 0.105f); b.rotate(-3f, 1f, 0f, 0f); b.brick(0f, 0f, 0f, 0.030f, 0.40f, 0.012f, 0.010f); b.pop()
+                b.paint(side, 1.1f); b.tube(0f, 0.93f, 0.055f, 0f, 1.45f, 0.052f, 0.036f, 0.027f, 14); b.brick(0f, 1.49f, 0.052f, 0.034f, 0.065f, 0.030f, 0.016f)
+                b.pebble(0f, 1.575f, 0.066f, 0.030f, 0.048f, 0.048f, 12, 18); for (s in intArrayOf(-1, 1)) b.pebble(s * 0.032f, 1.575f, 0.066f, 0.010f, 0.026f, 0.026f, 8, 14)
+                b.paint(gold); for (k in 0..1) for (s in intArrayOf(-1, 1)) { b.tube(s * 0.02f, 1.46f + 0.055f * k, 0.05f, s * 0.075f, 1.46f + 0.055f * k, 0.05f, 0.007f, 0.007f, 8); b.pebble(s * 0.082f, 1.46f + 0.055f * k, 0.05f, 0.012f, 0.020f, 0.016f, 8, 10) }
+                b.paint(steel); b.tube(0f, 0f, 0f, 0f, 0.13f, 0f, 0.010f, 0.013f, 10)
+            }
+            b.mat(0.85f) { b.paint(steel); for (k in 0..3) { val o = k - 1.5f; b.tube(o * 0.014f, 0.35f, 0.124f, o * 0.018f, 0.485f, 0.146f, 0.0032f, 0.0032f, 5); b.tube(o * 0.018f, 0.485f, 0.146f, o * 0.011f, 1.43f, 0.104f, 0.0032f, 0.0032f, 5) } }
+        }
+    }
+
+    /** L'instrument à vent du koala : une clarinette (bec en y = 0, pavillon vers le bas) ou un accordéon. */
+    private fun wind() {
+        clarinetM = take {
+            b.mat(0.7f) { b.paint(rgb(0x2B2530))
+                b.turned(floatArrayOf(-0.60f, -0.592f, -0.565f, -0.52f, -0.46f, -0.30f, -0.12f, -0.085f), floatArrayOf(0.040f, 0.062f, 0.050f, 0.031f, 0.0235f, 0.0215f, 0.0205f, 0.0205f), 28, 40)
+                b.drum(0f, -0.090f, 0f, 0.0245f, 0.05f, 0.006f, 24); b.turned(floatArrayOf(-0.045f, -0.03f, -0.005f, 0.012f), floatArrayOf(0.0195f, 0.0185f, 0.0125f, 0f), 20, 14) }
+            b.mat(0.9f) { b.paint(steel, 1.15f)
+                for (y in floatArrayOf(-0.094f, -0.043f, -0.30f, -0.455f)) b.turned(floatArrayOf(y - 0.007f, y - 0.004f, y + 0.004f, y + 0.007f), floatArrayOf(0.021f, 0.0275f, 0.0275f, 0.021f), 24, 8)
+                for (k in 0..6) { val y = -0.145f - 0.044f * k - (if (k > 2) 0.03f else 0f); b.pebble(0f, y, 0.0235f, 0.0125f, 0.0125f, 0.006f, 6, 12) }
+                b.tube(0.021f, -0.13f, 0.010f, 0.021f, -0.44f, 0.010f, 0.0042f, 0.0042f, 6); b.tube(-0.021f, -0.20f, 0.010f, -0.021f, -0.40f, 0.010f, 0.0042f, 0.0042f, 6)
+                for (y in floatArrayOf(-0.19f, -0.35f, -0.42f)) b.pebble(0.027f, y, 0.008f, 0.010f, 0.020f, 0.012f, 6, 10) }
+        }
+        val red = rgb(0xD8434F)
+        // un côté de l'accordéon : l'extérieur vers +x
+        boxM = take {
+            b.mat(0.75f) { b.paint(red); b.brick(0.058f, 0f, 0f, 0.058f, 0.185f, 0.105f, 0.030f); b.paint(cream); b.brick(0.058f, 0f, 0.103f, 0.040f, 0.150f, 0.006f, 0.006f)
+                b.paint(gold); b.brick(0.004f, 0f, 0f, 0.008f, 0.188f, 0.108f, 0.006f); for (k in 0..4) b.pebble(0.036f, -0.112f + 0.056f * k, 0.110f, 0.0125f, 0.0125f, 0.009f, 6, 12)
+                b.paint(rgb(0x2B2530)); for (k in 0..4) b.pebble(0.076f, -0.112f + 0.056f * k, 0.110f, 0.0125f, 0.0125f, 0.009f, 6, 12) }
+        }
+        // le soufflet, large d'une unité en x, douze plis
+        bellowsM = take {
+            val folds = 12; val rows = folds * 4 + 1; val seg = 40; val cols = seg + 1; val p = FloatArray(rows * cols * 3); val uv = FloatArray(rows * cols * 2); val ref = FloatArray(rows * cols * 3); val cl = FloatArray(rows * cols * 4)
+            fun sq(v: Float) = (if (v < 0f) -1f else 1f) * sqrt(sqrt(abs(v)))
+            val deep = rgb(0x6A2036); val edge = rgb(0xF3D9B0)
+            for (i in 0 until rows) for (j in 0..seg) { val f = abs((i % 4) / 2f - 1f); val a = 6.2831853f * j / seg; val k = i * cols + j; val g = 0.86f + 0.14f * f
+                p[k * 3] = i / (rows - 1f) - 0.5f; p[k * 3 + 1] = sq(sin(a)) * 0.172f * g; p[k * 3 + 2] = sq(cos(a)) * 0.094f * (0.80f + 0.20f * f); ref[k * 3 + 1] = sin(a); ref[k * 3 + 2] = cos(a)
+                val t = if (f > 0.9f) 1f else 0f; for (q in 0..2) cl[k * 4 + q] = deep[q] + (edge[q] - deep[q]) * t; cl[k * 4 + 3] = 0.45f + 0.55f * f }
+            b.mat(0.45f) { b.grid(rows, cols, p, uv, ref, cl, true) }
         }
     }
 
@@ -252,7 +321,8 @@ internal class ConcertScene(private val whites: IntRange, private val xylophone:
     private var hx = 0f; private var hx2 = 0f; private var strikeL = 0f; private var strikeR = 0f; private var useR = true
     private var crashSw = 0f; private var crashV = 0f; private var hue = 0f; private var hueTo = 0f; private var phraseSeen = 0; private var level = 0f
     private val m = FloatArray(16); private val km = FloatArray(16); private val gm = FloatArray(16); private val q = FloatArray(3); private val q2 = FloatArray(3); private val w = FloatArray(3)
-    private val blink = FloatArray(17) { it * 0.37f }
+    private var blowFor = 0f; private var blow = 0f; private var awake = 0f; private var bellows = 0.35f; private var bellowsTo = 1f
+    private val blink = FloatArray(18) { it * 0.37f }
     private val rnd = java.util.Random(5)
 
     private class Spark(var x: Float, var y: Float, var z: Float, var vx: Float, var vy: Float, var vz: Float, val c: FloatArray, var life: Float, val s: Float, val kind: Int, var a: Float, val va: Float)
@@ -297,6 +367,7 @@ internal class ConcertScene(private val whites: IntRange, private val xylophone:
 
     private fun onHit(i: Int, pu: BandPulse) {
         if (i == Drum.CRASH.ordinal) crashV += 9f
+        if (i == BandPulse.WIND) { blowFor = max(0.12f, pu.breath); awake = 2.6f; bellowsTo = 1f - bellowsTo }
         if (i == Drum.HAT.ordinal || i == Drum.KICK.ordinal) return
         if (i == BandPulse.MELODY) { val ph = pu.hits[i] / 7; if (ph != phraseSeen) { phraseSeen = ph; hueTo += 0.17f } }
     }
@@ -322,7 +393,9 @@ internal class ConcertScene(private val whites: IntRange, private val xylophone:
         val wide = sstep(1.1f, 2.4f, asp)
         val half = max(1.66f - 0.10f * wide, 2.18f / asp)
         val sway = sin(clock * 0.23f) * 0.22f; val push = (if (viewW > viewH) 0.14f else 0.05f) * ease(over / 4f)
-        val ty = 1.14f + 0.20f * (half - 1.6f).coerceIn(0f, 1.6f)
+        // petit téléphone debout : la scène descend un peu, pour que le titre ne couvre pas les musiciens du fond
+        val short = sstep(0.78f, 0.92f, asp) * (1f - sstep(1.1f, 1.3f, asp))
+        val ty = 1.14f + 0.20f * (half - 1.6f).coerceIn(0f, 1.6f) + 0.30f * short
         camera(sway, 2.15f + 0.08f * sin(clock * 0.17f), d - 0.3f, sway * 0.25f, ty, 0f, 2f * atan(half * (1f - push) / d) * 57.29578f, 0.4f, 40f)
         val h = half * (1f - push); val ez = d - 0.3f; val dz = ez - FANZ
         fanTop = 2.15f + (ty - 2.15f) * dz / ez - h * dz / d; fanSpan = h * asp * dz / d
@@ -343,7 +416,7 @@ internal class ConcertScene(private val whites: IntRange, private val xylophone:
         l.spot(0, 0.2f, 4.6f, 3.6f, 0.25f * (hx + hx2) * 0.5f, 0.7f, 1.0f, 0.20f, 1.25f * solo, 1.08f * solo, 0.82f * solo)
         for (i in 1..3) {
             vivid(((hue + i * 0.31f) % 1f + 1f) % 1f, col); val k = (1.1f + 0.8f * level * 0.5f + 1.1f * att[if (i == 1) BandPulse.GUITAR else if (i == 2) Drum.KICK.ordinal else BandPulse.BASS]) * up * (1f + 0.5f * joy)
-            val x = when (i) { 1 -> -1.55f; 2 -> 0f; else -> 1.55f }
+            val x = when (i) { 1 -> -1.55f; 2 -> BX; else -> 1.45f }
             l.spot(i, LAMPS[i][0], TY, LAMPS[i][1], x + sp * (if (i == 2) -1f else 1f), 0.5f, if (i == 2) -1.5f else 0f, 0.26f, col[0] * k * 0.62f, col[1] * k * 0.62f, col[2] * k * 0.62f)
         }
         shadowBox(0f, 0.6f, -0.1f, 3.5f)
@@ -397,14 +470,14 @@ internal class ConcertScene(private val whites: IntRange, private val xylophone:
         p.draw(s, bunny, light.balls, 0)
 
         // ---- l'ours à la batterie
-        Matrix.setIdentityM(km, 0); Matrix.translateM(km, 0, 0f, RISE, DZ); put(kitM, km, 0.3f)
+        Matrix.setIdentityM(km, 0); Matrix.translateM(km, 0, BX, RISE, DZ); put(kitM, km, 0.3f)
         val kick = att[Drum.KICK.ordinal]
         System.arraycopy(km, 0, m, 0, 16); Matrix.translateM(m, 0, 0f, 0.42f, 0.305f); val ks = 1f + 0.025f * kick; Matrix.scaleM(m, 0, ks, ks, 1f + 1.6f * kick * cos(clock * 70f)); put(kickHeadM, m, 0.4f)
         val hat = max(att[Drum.HAT.ordinal], att[Drum.SHAKER.ordinal]); val snare = max(att[Drum.SNARE.ordinal], att[Drum.RIM.ordinal]); val crash = att[Drum.CRASH.ordinal]
         for (k in 0..1) { System.arraycopy(km, 0, m, 0, 16); Matrix.translateM(m, 0, -0.82f, 0.72f + k * (0.045f + 0.02f * (1f - hat)), 0.02f); Matrix.rotateM(m, 0, if (k == 0) 180f else 4f * hat * sin(clock * 50f), 1f, 0f, 0f); put(hatM, m, 0f) }
         crashV += -crashSw * dt * 120f; crashV *= exp(-dt * 2.2f); crashSw += crashV * dt * 6f; crashSw = crashSw.coerceIn(-22f, 22f)
         System.arraycopy(km, 0, m, 0, 16); Matrix.translateM(m, 0, 0.86f, 1.12f, 0.06f); Matrix.rotateM(m, 0, 12f + crashSw, 1f, 0f, 0.3f); put(crashM, m, 0f)
-        p = pBear; bob(p, 0f, amp * 1.2f); p.x = 0f; p.y = RISE + 0.16f; p.z = DZ - 0.50f; p.size = 1.06f; p.sit = true; p.blink = lid(1); p.happy = joy > 0.6f || level > 1.7f && att[Drum.CRASH.ordinal] > 0.3f
+        p = pBear; bob(p, 0f, amp * 1.2f); p.x = BX; p.y = RISE + 0.16f; p.z = DZ - 0.50f; p.size = 1.06f; p.sit = true; p.blink = lid(1); p.happy = joy > 0.6f || level > 1.7f && att[Drum.CRASH.ordinal] > 0.3f
         p.lean = 4f + 30f * bw; p.headPitch += 5f * kick + 4f - 10f * joy; p.headYaw = -10f * hat + 12f * crash; p.sing = if (level > 1.6f && look < 0.3f) 0.35f + 0.25f * kick else if (joy > 0.6f) 0.7f else 0f
         p.solve(bear)
         val count = pu0() && att[Drum.RIM.ordinal] > 0f && !started
@@ -423,33 +496,79 @@ internal class ConcertScene(private val whites: IntRange, private val xylophone:
         // ---- le renard et la grenouille, guitare et basse
         for (r in 0..1) {
             val an = if (r == 0) fox else frog; p = if (r == 0) pFox else pFrog; val sx = if (r == 0) -1f else 1f; val h = att[if (r == 0) BandPulse.GUITAR else BandPulse.BASS]
-            bob(p, if (r == 0) 0f else 0.5f, amp * (if (r == 0) 1.15f else 1.0f)); p.x = sx * 1.52f; p.z = if (r == 0) 0.10f else 0.02f; p.size = if (r == 0) 1.0f else 1.04f; p.blink = lid(2 + r)
-            p.y = 0f; p.hop = 0.05f * level * abs(sin(beat * PI.toFloat())) * (1f - look)
-            p.yaw = -sx * (12f + 16f * look) * (1f - joy); p.headYaw = -sx * (6f + 24f * look) * (1f - joy) + sx * 6f * sin(beat * 1.57f); p.lean = 2f + 34f * bw; p.headPitch -= 4f * h + 8f * joy
+            bob(p, if (r == 0) 0f else 0.5f, amp * (if (r == 0) 1.15f else 0.8f)); p.x = sx * (if (r == 0) 1.52f else 1.53f); p.z = if (r == 0) 0.10f else -0.02f; p.size = if (r == 0) 1.0f else 1.04f; p.blink = lid(2 + r)
+            p.y = 0f; p.hop = if (r == 0) 0.05f * level * abs(sin(beat * PI.toFloat())) * (1f - look) else 0f
+            p.yaw = -sx * ((if (r == 0) 12f else 20f) + 16f * look * (1 - r)) * (1f - joy); p.headYaw = -sx * (6f + 24f * look) * (1f - joy) + sx * 6f * sin(beat * 1.57f); p.lean = 2f + 34f * bw; p.headPitch -= 4f * h + 8f * joy
             p.happy = joy > 0.6f || (level > 1.6f && sin(beat * 0.785f) > 0.75f); p.sing = if (joy > 0.6f && bw < 0.2f) 0.75f else if (level > 1.4f && look < 0.2f) max(0f, 0.55f * sin(beat * 3.14f)) else 0f
             p.solve(an)
-            System.arraycopy(p.body, 0, gm, 0, 16); Matrix.translateM(gm, 0, sx * 0.05f, 0.40f, 0.335f); Matrix.scaleM(gm, 0, -sx, 1f, 1f)
-            Matrix.rotateM(gm, 0, 27f + 4f * sin(beat * 1.57f), 0f, 0f, 1f); Matrix.rotateM(gm, 0, -7f, 1f, 0f, 0f)
-            val gs = if (r == 0) 1.06f else 0.98f; Matrix.scaleM(gm, 0, gs, gs, gs)
-            put(if (r == 0) guitarM else bassM, gm, 0.3f)
-            val strum = if (r == 0) p.lh else p.rh; val fret = if (r == 0) p.rh else p.lh
-            // la main gratte de haut en bas, et change de case avec les accords
-            val st = ease(min(1f, h * 1.4f))
-            p.point(gm, -0.06f + 0.03f * st, 0.085f - 0.17f * st, 0.12f + 0.02f * (1f - st), strum)
-            val pos = 0.36f + 0.07f * ((floor(beat / 2f).toInt() * 5 + r) % 4)
-            fretAt[r] += (pos - fretAt[r]) * min(1f, dt * 9f)
-            p.point(gm, fretAt[r], -0.035f, 0.035f, fret)
-            if (joy > 0.5f && bw < 0.1f) { p.point(p.body, sx * -1f * 0.42f, 1.14f + 0.10f * sin(clock * 9f + r), 0.18f, fret) }
+            val strum = if (r == 0) p.lh else p.rh; val fret = if (r == 0) p.rh else p.lh; val st = ease(min(1f, h * 1.4f))
+            if (r == 0) {
+                val uke = colour == Colour.PICNIC
+                System.arraycopy(p.body, 0, gm, 0, 16); Matrix.translateM(gm, 0, sx * 0.05f, if (uke) 0.45f else 0.40f, if (uke) 0.325f else 0.335f); Matrix.scaleM(gm, 0, -sx, 1f, 1f)
+                Matrix.rotateM(gm, 0, 27f + 4f * sin(beat * 1.57f), 0f, 0f, 1f); Matrix.rotateM(gm, 0, -7f, 1f, 0f, 0f); Matrix.scaleM(gm, 0, 1.06f, 1.06f, 1.06f)
+                put(guitarM, gm, 0.3f)
+                // la main gratte de haut en bas, et change de case avec les accords
+                p.point(gm, -0.06f + 0.03f * st, (0.085f - 0.17f * st) * (if (uke) 0.8f else 1f), 0.12f + 0.02f * (1f - st), strum)
+                val k = (floor(beat / 2f).toInt() * 5) % 4; val pos = if (uke) 0.235f + 0.045f * k else 0.36f + 0.07f * k
+                fretAt[0] += (pos - fretAt[0]) * min(1f, dt * 9f); p.point(gm, fretAt[0], -0.035f, 0.035f, fret)
+            } else {
+                // la contrebasse penche vers son épaule ; une main pince, l'autre monte et descend le long du manche
+                Matrix.setIdentityM(gm, 0); Matrix.translateM(gm, 0, 1.26f, 0f, 0.36f); Matrix.rotateM(gm, 0, 14f + 1.3f * sin(beat * 1.57f + 1.2f) + 4f * bw, 0f, 0f, 1f); Matrix.rotateM(gm, 0, -7f, 1f, 0f, 0f); Matrix.rotateM(gm, 0, -8f, 0f, 1f, 0f)
+                put(bassM, gm, 0.3f)
+                p.point(gm, 0.075f - 0.085f * st, 0.655f, 0.165f + 0.02f * st, strum)
+                val pos = 1.01f + 0.075f * ((pulseCount(BandPulse.BASS) * 3) % 4)
+                fretAt[1] += (pos - fretAt[1]) * min(1f, dt * 12f); p.point(gm, 0.012f, fretAt[1], 0.125f, fret)
+            }
+            if (joy > 0.5f && bw < 0.1f) { p.point(p.body, sx * (if (r == 0) -0.42f else 0.44f), 1.14f + 0.10f * sin(clock * 9f + r), 0.18f, if (r == 0) fret else strum) }
             p.draw(s, an, light.balls, 4 + 2 * r)
         }
+        breath(dt, bw, amp)
     }
-    private val fretAt = floatArrayOf(0.4f, 0.4f)
+    private val fretAt = floatArrayOf(0.4f, 1.1f)
+    private fun pulseCount(i: Int) = pulse?.hits?.get(i) ?: 0
+
+    /** Le koala, sur l'estrade : il se balance sur ses longues notes, et abaisse sa clarinette quand il se tait. */
+    private fun breath(dt: Float, bw: Float, amp: Float) {
+        val p = pKoala; val reed = colour.wind == Inst.CLARINET
+        blowFor -= dt; awake -= dt; blow += ((if (blowFor > 0f) 1f else 0f) - blow) * min(1f, dt * 12f)
+        raised += ((if (awake > 0f || joy < 0.1f && !started) 1f else 0f) - raised) * min(1f, dt * 3.5f)
+        bob(p, 0.25f, amp * (if (reed) 0.8f else 1f)); p.x = KX; p.y = RISE; p.z = DZ + 0.02f; p.size = 1.0f; p.blink = lid(4)
+        p.yaw = 9f * (1f - joy); p.headYaw = (5f + 10f * look) * (1f - joy); p.lean = 1f + 32f * bw - 4f * blow
+        p.happy = joy > 0.6f || blow > 0.6f && sin(beat * 0.785f + 0.6f) > 0.1f; p.sing = if (joy > 0.6f && bw < 0.2f) 0.7f else 0f
+        if (reed) { p.headPitch = p.headPitch * 0.4f - 5f * blow * sin(beat * 1.57f) + 2f; p.headRoll *= 0.6f }
+        p.solve(koala)
+        if (reed) {
+            // au bec ; au repos, l'instrument descend devant le ventre
+            val low = 1f - raised * (1f - joy); System.arraycopy(p.head, 0, gm, 0, 16); Matrix.translateM(gm, 0, 0.02f * low, -0.140f - 0.23f * low, 0.425f + 0.02f * low)
+            Matrix.rotateM(gm, 0, -21f + 9f * low, 1f, 0f, 0f); Matrix.rotateM(gm, 0, 10f * low, 0f, 0f, 1f); put(clarinetM, gm, 0.2f)
+            val key = 0.006f * sin(beat * 12.566f) * blow
+            p.point(gm, -0.052f, -0.215f, 0.012f + key, p.lh); p.point(gm, 0.052f, -0.355f, 0.012f - key, p.rh)
+            if (joy > 0.5f && bw < 0.1f) p.point(p.body, -0.44f, 1.12f + 0.09f * sin(clock * 9f + 2f), 0.16f, p.lh)
+        } else {
+            // le soufflet s'ouvre et se ferme d'une note à l'autre, plus loin si elle est longue
+            bellows += (bellowsTo * 0.8f + 0.1f - bellows) * min(1f, dt * (if (blowFor > 0f) 1.9f else 0.5f)); val wide = 0.17f + 0.20f * bellows
+            for (r in 0..1) { val sx = if (r == 1) 1f else -1f
+                System.arraycopy(p.body, 0, m, 0, 16); Matrix.translateM(m, 0, sx * wide * 0.5f, 0.405f, 0.375f); Matrix.scaleM(m, 0, sx, 1f, 1f); put(boxM, m, 0.2f)
+                p.point(p.body, sx * (wide * 0.5f + 0.125f), 0.40f + 0.012f * sin(beat * 12.566f + r) * blow, 0.40f, if (r == 1) p.rh else p.lh)
+                p.point(p.body, sx * 0.165f, 0.715f, 0.10f, q); p.point(p.body, sx * (wide * 0.5f + 0.02f), 0.585f, 0.335f, q2)
+                hose(q[0], q[1], q[2], (q[0] + q2[0]) / 2f + sx * 0.02f, (q[1] + q2[1]) / 2f + 0.03f, (q[2] + q2[2]) / 2f + 0.03f, q2[0], q2[1], q2[2], 0.021f, 0.019f, STRAP, 0.5f) }
+            System.arraycopy(p.body, 0, m, 0, 16); Matrix.translateM(m, 0, 0f, 0.405f, 0.375f); Matrix.scaleM(m, 0, wide, 1f, 1f); put(bellowsM, m, 0.2f)
+        }
+        p.draw(this, koala, light.balls, 8)
+    }
+    private var raised = 1f
     private fun pu0() = pulse != null
     private fun pulseHit() = att[BandPulse.MELODY]
     private fun hand(mat: FloatArray, x: Float, y: Float, z: Float, out: FloatArray) = pBear.point(mat, x, y, z, out)
-    /** Baguette tenue dans la main, vers (dx, dy, dz) depuis elle. */
+    /** Baguette tenue dans la main, vers (dx, dy, dz) depuis elle ; [down] : un balai, pour jouer. */
     private fun stick(h: FloatArray, dx: Float, dy: Float, dz: Float, down: Boolean) {
         val k = if (down) 1.35f else 1.2f; val x = h[0] + dx * k; val y = h[1] + dy * k; val z = h[2] + dz * k
+        if (down) { // des balais : un manche court, puis un éventail de brins
+            val bx = h[0] + dx * 0.5f; val by = h[1] + dy * 0.5f; val bz = h[2] + dz * 0.5f; val n = sqrt(dx * dx + dz * dz).coerceAtLeast(1e-3f); val px = -dz / n; val pz = dx / n
+            hose(h[0] - dx * 0.35f, h[1] - dy * 0.35f, h[2] - dz * 0.35f, h[0], h[1], h[2], bx, by, bz, 0.017f, 0.015f, STRAP, 0.6f)
+            for (i in -2..2) { val o = i * 0.022f; hose(bx, by, bz, (bx + x) / 2f + px * o * 0.45f, (by + y) / 2f, (bz + z) / 2f + pz * o * 0.45f, x + px * o, y, z + pz * o, 0.0050f, 0.0036f, WIRE, 0.6f) }
+            return
+        }
         hose(h[0] - dx * 0.35f, h[1] - dy * 0.35f, h[2] - dz * 0.35f, (h[0] + x) / 2f, (h[1] + y) / 2f, (h[2] + z) / 2f, x, y, z, 0.016f, 0.011f, WOOD, 0.7f)
         Matrix.setIdentityM(m, 0); Matrix.translateM(m, 0, x, y, z); put(tipM, m, 0.3f)
     }
@@ -514,9 +633,11 @@ internal class ConcertScene(private val whites: IntRange, private val xylophone:
         val span = fanSpan + 0.12f; val n = ((span * 2f / 0.60f).toInt() + 1).coerceIn(4, 13)
         val clap = att[Drum.CLAP.ordinal]; val cheer = if (over > 0.8f) 1f else 0f
         for (k in 0 until n) {
-            val p = pFans[k]; val an = fans[(k * 5 + 1) % fans.size]; val ph = (k * 0.618f) % 1f
+            val p = pFans[k]; val ph = (k * 0.618f) % 1f
             bob(p, ph * 0.12f, 0.55f + 0.2f * level); p.x = ((k - (n - 1) / 2f) * (2f * span / (n - 1)) + 0.08f * sin(k * 3f)).let { x -> if (wide) (if (x < 0f) -1f else 1f) * (0.92f + abs(x) * (span - 0.92f) / span) else x }; p.z = FANZ - 0.16f * (k % 2); p.y = fanTop - (if (wide) 0.68f else 0.60f) + 0.05f * sin(k * 2.3f); p.yaw = 180f - p.x * 6f; p.size = 0.62f; p.legs = false
-            p.blink = lid(4 + k); p.hop = cheer * 0.14f * abs(sin(clock * 6f + ph * 6f)) + 0.02f * level * abs(sin(beat * 3.1416f))
+            // couché, pas de longues oreilles devant les musiciens
+            val an = fans[((k * 5 + 1) % fans.size).let { if (wide && it == HARE && abs(p.x) < 2.2f) 0 else it }]
+            p.blink = lid(5 + k); p.hop = cheer * 0.14f * abs(sin(clock * 6f + ph * 6f)) + 0.02f * level * abs(sin(beat * 3.1416f))
             p.solve(an)
             val e = if (cheer > 0f) 0.5f + 0.5f * sin(clock * 17f + ph * 6f) else ease(min(1f, clap * 1.5f)); val hi = if (cheer > 0f || level > 0.9f) 1f else 0f; handsUp += (hi - handsUp) * 0.004f
             // les mains montent au-dessus des têtes pour taper
@@ -579,11 +700,14 @@ internal class ConcertScene(private val whites: IntRange, private val xylophone:
     }
 
     private companion object {
-        const val R = 3.05f; const val CZ = -0.35f; const val DZ = -1.42f; const val ARCH = 1.98f; const val TY = 3.42f; const val G = 6.2f; const val FANZ = 3.2f
-        /** Instrument du lapin : hauteur, avancée, inclinaison (rad). */
+        const val R = 3.05f; const val CZ = -0.35f; const val DZ = -1.42f; const val ARCH = 1.98f; const val TY = 3.42f; const val G = 6.2f; const val FANZ = 3.2f; const val HARE = 3
         /** Hauteur de l'estrade et du pied de l'arche. */
         const val RISE = 0.72f; const val ARCHY = 0.62f
+        /** Instrument du lapin : hauteur, avancée, inclinaison (rad). */
         const val IY = 0.50f; const val IZ = 1.12f; const val TILT = 0.50f
+        /** Le batteur est à droite de l'axe, l'instrument à vent à gauche, sur une estrade ovale. */
+        const val BX = 0.78f; const val KX = -0.93f; const val WIDE = 1.62f
+        val STRAP = floatArrayOf(0.17f, 0.14f, 0.20f); val WIRE = floatArrayOf(0.86f, 0.84f, 0.80f)
         val WOOD = floatArrayOf(0.96f, 0.80f, 0.56f); val BLUE = floatArrayOf(0.30f, 0.55f, 0.96f); val RED = floatArrayOf(0.91f, 0.27f, 0.35f)
         /** Projecteurs de la rampe (x, z) ; les trois premiers après la poursuite éclairent vraiment, les autres balaient la fumée. */
         val LAMPS = arrayOf(floatArrayOf(0f, 3.6f), floatArrayOf(-0.95f, 0.62f), floatArrayOf(0f, 0.62f), floatArrayOf(0.95f, 0.62f), floatArrayOf(-1.85f, 0.62f), floatArrayOf(1.85f, 0.62f), floatArrayOf(-3.1f, 0.62f), floatArrayOf(3.1f, 0.62f))
