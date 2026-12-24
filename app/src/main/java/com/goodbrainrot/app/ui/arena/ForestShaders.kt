@@ -24,7 +24,8 @@ float dapple(vec3 p) {
     float t = texture(uNoise, q * 0.105 + vec2(0.31, 0.12)).r * 0.75 + texture(uNoise, q * 0.31).r * 0.25;
     return mix(1.0, smoothstep(0.50, 0.62, t + 0.27 * smoothstep(3.0, 1.0, r)) * (0.55 + 0.45 * smoothstep(3.6, 2.0, r)), uBack.w);
 }
-vec3 sunlit(vec3 base, vec3 n, vec3 wp, float ao, float gloss, float trans, float sh) {
+/** [edge] : part du liseré de contre-jour ; presque nulle au sol, qu'on voit toujours rasant. */
+vec3 sunlit(vec3 base, vec3 n, vec3 wp, float ao, float gloss, float trans, float sh, float edge) {
     vec3 v = normalize(uEye - wp); float nl = dot(n, uKeyDir); float nv = max(dot(n, v), 0.0);
     vec3 c = base * uKeyCol * max((nl + 0.18) / 1.18, 0.0) * sh * (0.6 + 0.4 * ao);
     c += base * mix(uGround, uSky, n.y * 0.5 + 0.5) * ao;
@@ -33,7 +34,7 @@ vec3 sunlit(vec3 base, vec3 n, vec3 wp, float ao, float gloss, float trans, floa
     vec3 h = normalize(uKeyDir + v); float p = mix(6.0, 90.0, gloss);
     c += uKeyCol * pow(max(dot(n, h), 0.0), p) * gloss * gloss * 0.55 * sh * step(0.0, nl);
     c += uSky * gloss * 0.35 * pow(1.0 - nv, 4.0) * ao;
-    c += uRim * pow(1.0 - nv, 3.0) * max(dot(n, uBack.xyz) + 0.25, 0.0) * mix(base, vec3(1.0), 0.25) * ao;
+    c += uRim * pow(1.0 - nv, 3.0) * max(dot(n, uBack.xyz) + 0.25, 0.0) * mix(base, vec3(1.0), 0.25) * ao * edge;
     for (int i = 0; i < 4; i++) {
         if (uSpotCol[i].r + uSpotCol[i].g + uSpotCol[i].b <= 0.0) continue;
         vec3 d = uSpotPos[i].xyz - wp; d /= length(d);
@@ -77,17 +78,17 @@ void main() {
         vec2 p = vWp.xz; vec4 a = texture(uNoise, p * 0.155); vec4 b = texture(uNoise, p.yx * 0.52 + 0.37, 0.7); vec4 d = texture(uNoise, p * 1.7 + 0.11, 1.0);
         float e = smoothstep(0.36, 0.64, vCol.r + (a.r - 0.5) * 0.55 + (b.g - 0.5) * 0.35);
         float crumbs = smoothstep(0.62, 0.80, b.a * 0.5 + d.g * 0.5);
-        vec3 earth = mix(vec3(0.058, 0.028, 0.017), vec3(0.190, 0.098, 0.052), clamp(a.r * 0.7 + b.r * 0.5 - 0.1, 0.0, 1.0)) * (0.78 + 0.44 * d.g); earth = mix(earth, earth * 0.62, crumbs * 0.6);
+        vec3 earth = mix(vec3(0.118, 0.066, 0.036), vec3(0.330, 0.200, 0.108), clamp(a.r * 0.7 + b.r * 0.5 - 0.1, 0.0, 1.0)) * (0.78 + 0.44 * d.g); earth = mix(earth, earth * 0.62, crumbs * 0.6);
         float lit = smoothstep(0.52, 0.64, b.a + 0.35 * (a.g - 0.5)); vec3 moss = mix(vec3(0.036, 0.062, 0.014), vec3(0.120, 0.165, 0.032), clamp(b.g * 0.8 + d.r * 0.4 - 0.1, 0.0, 1.0)); moss = mix(moss, vec3(0.135, 0.070, 0.030) * (0.6 + 0.8 * d.g), lit * 0.55 * (1.0 - vCol.g));
         float pave = 0.0;
         if (uKind > 6.1) { // jardin : de grandes dalles en cercles, de la mousse dans les joints, une rosace de feuilles gravée au milieu
             vec2 q = p + (vec2(a.r, a.g) - 0.5) * 0.10; float r = length(q); float an = atan(q.y, q.x) / 6.28318; float k = floor(r / 0.62 + 0.45); float n0 = max(1.0, k * 5.0 + 1.0); float u = an * n0 + k * 0.37; float cell = floor(u) + k * 17.0;
-            float jr = abs(fract(r / 0.62 + 0.45) - 0.5) * 0.62; float ja = abs(fract(u) - 0.5) / n0 * 6.28318 * r; float joint = max(smoothstep(0.285, 0.305, jr), k < 0.5 ? 0.0 : smoothstep(3.14159 * r / n0 - 0.026, 3.14159 * r / n0 - 0.006, ja));
+            float jr = abs(fract(r / 0.62 + 0.45) - 0.5) * 0.62; float ja = abs(fract(u) - 0.5) / n0 * 6.28318 * r; float px = 1.5 * length(fwidth(p)); float jb = 3.14159 * r / n0; float joint = max(smoothstep(0.285 - px, 0.305 + px, jr), k < 0.5 ? 0.0 : smoothstep(jb - 0.026 - px, jb - 0.006 + px, ja));
             float tone = fract(sin(cell * 12.9898) * 43758.5453); float leafy = abs(cos(an * 6.28318 * 4.0)); float carve = 0.0;
-            float pr = r / 1.62; float w = pow(leafy, 0.55); carve = smoothstep(0.035, 0.012, abs(pr - w * 0.98)) * step(0.2, w) + smoothstep(0.045, 0.015, abs(sin(an * 6.28318 * 4.0)) * r) * step(leafy, 1.0) * step(0.18, r) * step(r, 1.5); carve = clamp(carve, 0.0, 1.0);
-            vec3 slab = mix(vec3(0.034, 0.032, 0.033), vec3(0.076, 0.068, 0.060), tone * 0.55 + a.r * 0.45) * (0.72 + 0.56 * d.g) * (1.0 - 0.42 * carve); earth = mix(slab, moss * 0.9, joint * (0.55 + 0.45 * b.r)); earth = mix(earth, moss, smoothstep(0.62, 0.78, b.r * 0.6 + a.g * 0.5) * 0.55); pave = max(joint, carve * 0.8); crumbs = 0.0; gloss = 0.0;
+            float pr = r / 1.62; float w = pow(leafy, 0.55); carve = smoothstep(0.035 + px, 0.012, abs(pr - w * 0.98)) * step(0.2, w) + smoothstep(0.045, 0.015, abs(sin(an * 6.28318 * 4.0)) * r) * step(leafy, 1.0) * step(0.18, r) * step(r, 1.5); carve = clamp(carve, 0.0, 1.0);
+            vec3 slab = mix(vec3(0.050, 0.043, 0.042), vec3(0.112, 0.095, 0.086), tone * 0.55 + a.r * 0.45) * (0.72 + 0.56 * d.g) * (1.0 - 0.42 * carve); earth = mix(slab, moss * 0.45, joint * (0.55 + 0.45 * b.r)); earth = mix(earth, moss * 0.6, smoothstep(0.62, 0.78, b.r * 0.6 + a.g * 0.5) * 0.45); pave = max(joint, carve * 0.8); crumbs = 0.0; gloss = 0.0;
         }
-        base = mix(moss, earth, e); float h = mix(b.g * 0.05 + d.g * 0.03, b.r * 0.030 + d.g * 0.010 - crumbs * 0.012 - pave * 0.012, e); n = bump(n, h, 0.28 / (1.0 + 60.0 * length(fwidth(p)))); trans = 0.0; gloss = 0.0;
+        base = mix(uKind > 6.1 ? moss * vec3(0.50, 0.58, 0.72) : moss, earth, e); float h = mix(b.g * 0.05 + d.g * 0.03, b.r * 0.030 + d.g * 0.010 - crumbs * 0.012 - pave * 0.012 * smoothstep(0.012, 0.004, length(fwidth(p))), e); n = bump(n, h, 0.28 / (1.0 + 60.0 * length(fwidth(p)))); trans = 0.0; gloss = 0.0;
         sh = shadowAt(vSh) * dapple(vWp); ao *= contact(vWp, vec3(0.0, 1.0, 0.0));
     } else {
         if (m == 3 || m == 4) n = faceforward(n, vWp - uEye, n); else if (!gl_FrontFacing && uMat.w > 0.5) n = -n;
@@ -95,7 +96,7 @@ void main() {
         sh = (uKind > 4.5 ? 1.0 : shadowAt(vSh)) * dapple(vWp);
         if (uKind < 4.5) ao *= 0.35 + 0.65 * contact(vWp, n);
     }
-    vec3 c = sunlit(base, n, vWp, ao, gloss, trans, sh); float em = vUV.y + uMat.y;
+    vec3 c = sunlit(base, n, vWp, ao, gloss, trans, sh, uKind > 5.5 ? 0.12 : 1.0); float em = vUV.y + uMat.y;
     c += vCol.rgb * vCol.rgb * uTint.rgb * em * 2.2; c = fogged(c, vWp);
     frag = vec4(sqrt(aces(c)), uTint.a < 0.999 ? uTint.a : clamp(em * 0.55, 0.0, 1.0));
 }
@@ -214,7 +215,7 @@ void main() {
         // truffe : humide, grenue
         vec4 t = tri3(vObj * 9.0, abs(normalize(vRn))); base *= 0.75 + 0.5 * t.a; vec3 v = normalize(uEye - vWp); float sp = pow(max(dot(n, normalize(uKeyDir + v)), 0.0), 30.0) * (0.55 + 0.6 * t.a); float sk = smoothstep(0.35, 0.95, reflect(-v, n).y);
         c = base * vLit + uSky * sk * 0.16 + uKeyCol * sp * 0.30;
-    } else if (vKind < 2.5) c = sunlit(base, n, vWp, ao, 0.45, 0.0, shadowAt(vSh));
+    } else if (vKind < 2.5) c = sunlit(base, n, vWp, ao, 0.45, 0.0, shadowAt(vSh), 1.0);
     else if (vKind < 3.5) {
         // l'œil : globe blanc, iris, pupille, paupières qui glissent dessus
         float sg = vObj.x < 0.0 ? -1.0 : 1.0; vec3 q = vec3(vObj.x * sg, vObj.yz); vec3 d = normalize(q - uEyeAt.xyz); vec3 a = normalize(uEyeDir.xyz); vec3 U = normalize(vec3(a.z, 0.0, -a.x)); vec3 V = cross(a, U);
@@ -230,7 +231,7 @@ void main() {
         c = mix(ball, skin, aa(-lid, px * 1.5));
     } else {
         float trans = 0.0; float gloss = fract(vUV.x); int m = int(vUV.x); if (m == 3 || m == 4) n = faceforward(n, vWp - uEye, n); matter(m, vObj, abs(normalize(vRn)), base, n, ao, trans);
-        c = sunlit(base, n, vWp, ao, gloss, trans, shadowAt(vSh)); glow = vUV.y; c += base * glow * 2.2;
+        c = sunlit(base, n, vWp, ao, gloss, trans, shadowAt(vSh), 1.0); glow = vUV.y; c += base * glow * 2.2;
     }
     c = fogged(c * uTint.rgb, vWp); frag = vec4(sqrt(aces(c)), uTint.a < 0.999 ? uTint.a : 1.0);
 }
