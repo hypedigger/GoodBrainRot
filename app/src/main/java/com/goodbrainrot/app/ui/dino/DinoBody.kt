@@ -84,7 +84,7 @@ internal class DinoBody(val plan: Plan, private val rnd: Random = Random(7)) {
     }
 
     private fun walk(dt: Float) {
-        val v = speed + abs(turn) * RAD * 0.30f; val going = v > 0.05f && lie < 0.05f
+        val v = abs(speed) + abs(turn) * RAD * 0.30f; val going = v > 0.05f && lie < 0.05f
         gait += ((if (going) 1f else 0f) - gait) * ease(6f, dt)
         // le pas s'allonge et s'accélère à la fois avec la vitesse ; une patte reste au sol 64 % du temps
         val freq = (1.05f + 0.85f * v) * plan.pace / sqrt(size.coerceAtLeast(0.4f)); val swing = 0.36f
@@ -143,7 +143,7 @@ internal class DinoBody(val plan: Plan, private val rnd: Random = Random(7)) {
         val n = plan.neck; M4.local(chest, lookX, lookY, lookZ, u); val nb = plan.pivot
         val dx = u[0]; val dy = u[1] - (nb[1] - chestPivot[1]) - 0.12f; val dz = u[2] - (nb[2] - chestPivot[2]); val flat = sqrt(dx * dx + dz * dz)
         val ty = if (look > 0f) (atan2(dx, dz) / RAD).coerceIn(-78f, 78f) else 0f; val tp = if (look > 0f) (-atan2(dy, max(flat, 0.25f)) / RAD).coerceIn(-42f, 40f) else 0f
-        val hy = headYaw.to(ty * look + bend.x, dt); val hp = headPitch.to(tp * look, dt); val nd = nodS.to(nod + drop * drowsy * (if (n.size > 1) 95f else 40f), dt); val tl = tiltS.to(tilt, dt)
+        val hy = headYaw.to(ty * look + bend.x + drop * drowsy * 34f, dt); val hp = headPitch.to(tp * look, dt); val nd = nodS.to(nod + drop * drowsy * (if (n.size > 1) 95f else 24f), dt); val tl = tiltS.to(tilt, dt)
         val still = -(1.2f * sin(beat * 2f + 0.5f) - 1.4f * sin(beat * 2f + 0.5f)) * w; val nn = n.size
         for (i in 0 until nn) {
             child(neck[i], if (i == 0) chest else neck[i - 1], if (i == 0) chestPivot else n[i - 1], n[i])

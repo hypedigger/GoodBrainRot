@@ -100,9 +100,9 @@ internal class DinoMesh(val v: FloatArray, val w: FloatArray, val ix: ShortArray
             val s = if (side == 0) 1f else -1f; val cx = s * p.eye[0]; val cy = p.eye[1]; val cz = p.eye[2]; val rad = p.eye[3]
             val look = floatArrayOf(s * LOOK[0], LOOK[1], LOOK[2]); ao = 1f; gloss = 1f
             dome(cx, cy, cz, look, rad, 0f, 180f, 30, 30, Bones.EYE + side) { a -> when { a < 38f -> hex(0x120D14); a < 46f -> { hex(0x120D14); mix(0x5A3320, smooth(38f, 42f, a)) }; a < 49f -> { hex(0x5A3320); mix(0xFFFFFF, smooth(46f, 49f, a)) }; else -> hex(0xFFFDFA) } }
-            // les éclats restent là où est la lumière, quand l'œil tourne
+            // les éclats restent là où est la lumière, quand l'œil tourne ; ils passent sous les paupières
             glow = 0.75f; hex(0xFFFFFF)
-            for ((dx, dy, dz, k) in listOf(floatArrayOf(s * .60f, .52f, .61f, .235f), floatArrayOf(s * .86f, -.20f, .47f, .11f))) { val l = sqrt(dx * dx + dy * dy + dz * dz); val q = rad * 0.955f; globe(cx + dx / l * q, cy + dy / l * q, cz + dz / l * q, rad * k, rad * k, rad * k, HEAD) }
+            for ((dx, dy, dz, k) in listOf(floatArrayOf(s * .60f, .52f, .61f, .30f), floatArrayOf(s * .86f, -.20f, .47f, .13f))) { val l = sqrt(dx * dx + dy * dy + dz * dz); val q = rad * (1.052f - k); globe(cx + dx / l * q, cy + dy / l * q, cz + dz / l * q, rad * k, rad * k, rad * k, HEAD) }
             glow = 0f
             for (b in intArrayOf(Bones.LID, Bones.LOW)) { gloss = 0.6f; ao = 0.95f
                 dome(cx, cy, cz, look, rad * (if (b == Bones.LID) 1.085f else 1.065f), 0f, 90f, 16, 30, b + side) { a -> hex(p.skin); if (a > 82f) mix(p.lip, smooth(82f, 85f, a)) } }
