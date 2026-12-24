@@ -360,14 +360,14 @@ private fun MicKey(on: Boolean, modifier: Modifier, onClick: () -> Unit) {
     }
 }
 
-/** La carte à imiter : on la touche pour réentendre, la flèche pour en changer. */
+/** La carte à imiter : on la touche pour réentendre, la flèche (posée sous le nom, sans le cacher) pour en changer. */
 @Composable
 private fun AnimalCard(a: Animal, side: Dp, modifier: Modifier, onHear: () -> Unit, onNext: () -> Unit) {
     val drop = remember(a.key) { Animatable(0f) }; val name = stringResource(a.nameRes); val more = stringResource(R.string.parrot_next)
     LaunchedEffect(a.key) { drop.animateTo(1f, spring(dampingRatio = 0.55f, stiffness = 260f)) }
     Box(modifier.graphicsLayer { rotationZ = 3f - 26f * (1f - drop.value); translationY = -size.height * 0.5f * (1f - drop.value); alpha = (drop.value * 2f).coerceIn(0f, 1f) }) {
         Column(
-            Modifier.padding(end = side * 0.10f, bottom = side * 0.12f).width(side).quizPaper(a.key.hashCode() and 63, 16.dp, color = Color.White, lift = 6.dp)
+            Modifier.padding(end = side * 0.10f, bottom = maxOf(side * 0.32f, 42.dp) * 0.84f).width(side).quizPaper(a.key.hashCode() and 63, 16.dp, color = Color.White, lift = 6.dp)
                 .clickable(remember { MutableInteractionSource() }, null, role = Role.Button, onClick = onHear).padding(side * 0.06f),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
