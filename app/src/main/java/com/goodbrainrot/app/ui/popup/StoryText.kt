@@ -38,11 +38,16 @@ internal class StoryWords(private val root: Map<String, Any>) {
     companion object {
         val LANGS = listOf("en", "fr", "it", "es", "ru")
         fun parse(json: String): StoryWords { @Suppress("UNCHECKED_CAST") return StoryWords(StoryJson(json).read() as Map<String, Any>) }
-        private var lang = ""; private var kept: StoryWords? = null
-        /** Textes dans la langue de l'appli ; l'anglais pour les langues non traduites, comme partout ailleurs. */
+        @Volatile private var kept: Pair<String, StoryWords>? = null
+        /** La langue de l'appli ; l'anglais pour les langues non traduites, comme partout ailleurs. */
+        private fun lang() = Tts.currentLocale().language.takeIf { it in LANGS } ?: "en"
+        /** Les textes s'ils sont déjà lus, sans attendre ; sinon null. */
+        fun ready(): StoryWords? = kept?.takeIf { it.first == lang() }?.second
+        /** Les textes, lus la première fois : hors du fil de l'interface (voir [rememberStoryWords]). */
         @Synchronized fun get(ctx: Context): StoryWords {
-            val l = Tts.currentLocale().language.takeIf { it in LANGS } ?: "en"; kept?.let { if (l == lang) return it }
-            return parse(ctx.assets.open("content/stories/$l.json").bufferedReader().use { it.readText() }).also { kept = it; lang = l }
+            ready()?.let { return it }
+            val l = lang()
+            return parse(ctx.assets.open("content/stories/$l.json").bufferedReader().use { it.readText() }).also { kept = l to it }
         }
     }
 }

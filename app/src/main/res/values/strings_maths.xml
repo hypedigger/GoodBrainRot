@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- « Les nombres » : compter loin, comparer, plus et moins, l'heure, la marchande (ui/school). -->
-    <string name="hub_maths">Maths</string>
+    <string name="hub_maths">Math</string>
     <string name="activity_count_far">Count higher</string>
     <string name="activity_compare">Compare</string>
     <string name="activity_sums">Plus and minus</string>

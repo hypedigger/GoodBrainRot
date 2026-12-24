@@ -201,8 +201,11 @@ object QuizRules {
         g("gerbera marigold oxeye_daisy")            // marguerites colorées
     )
 
-    /** « Tout mélangé » : la règle de chaque famille (les clés ne se recoupent pas d'une famille à l'autre). */
-    private val MIXED = ANIMALS + VEHICLES + DINOS + FLOWERS
+    /**
+     * « Tout mélangé » : la règle de chaque famille (les clés ne se recoupent pas d'une famille à l'autre), et la grue,
+     * oiseau ou engin, qui porte le même nom en français, en anglais et en italien.
+     */
+    private val MIXED = ANIMALS + VEHICLES + DINOS + FLOWERS + listOf(g("crane_bird crane_vehicle"))
 
     /** Mêmes bandes : seules la nuance, les proportions ou une minuscule étoile changent. */
     private val FLAGS = listOf(

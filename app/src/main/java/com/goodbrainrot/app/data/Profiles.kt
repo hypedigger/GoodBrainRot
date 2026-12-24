@@ -8,6 +8,7 @@ import androidx.compose.runtime.mutableStateOf
 import com.goodbrainrot.app.R
 import com.goodbrainrot.app.Settings
 import org.json.JSONArray
+import java.text.BreakIterator
 import java.util.UUID
 
 /**
@@ -26,6 +27,14 @@ data class ChildProfile(
     val allowed: Set<String> = emptySet(),
     val ageAsked: Boolean = false
 )
+
+/** Le début de [s], [max] signes au plus, sans jamais couper en deux un emoji ou une lettre accentuée. */
+internal fun cutName(s: String, max: Int): String {
+    if (s.length <= max) return s
+    val signs = BreakIterator.getCharacterInstance().apply { setText(s) }
+    val end = if (signs.isBoundary(max)) max else signs.preceding(max)
+    return s.take(if (end > 0) end else max)
+}
 
 /**
  * Profils enfants (multi-enfants par appareil), persistés en **SQLite** ([Db]).
@@ -56,7 +65,7 @@ object Profiles {
 
     /** Prénom nettoyé : sans espaces autour, borné à [MAX_NAME_LENGTH], jamais vide. */
     private fun cleanName(name: String): String =
-        name.trim().take(MAX_NAME_LENGTH).trim().ifBlank { defaultChildName }
+        cutName(name.trim(), MAX_NAME_LENGTH).trim().ifBlank { defaultChildName }
 
     fun init(context: Context) {
         // Relu à chaque création de l'activité (elle est recréée au changement de langue).

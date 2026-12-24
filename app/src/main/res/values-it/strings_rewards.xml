@@ -2,7 +2,7 @@
 <resources>
     <string name="purse_cd">Borsellino: %1$d monete</string>
     <string name="album_title">Il mio album</string>
-    <string name="album_new_stickers">Nuovi adesivi!</string>
+    <string name="album_new_stickers">Nuove figurine!</string>
     <string name="goal_title">Puoi averlo!</string>
     <string name="album_how_quiz">Trovalo 2 volte al primo colpo nel quiz</string>
     <string name="album_how_song">Suona tutto il brano</string>
@@ -14,5 +14,5 @@
     <string name="trophies_discover">Prova anche questi!</string>
     <string name="trophies_best_lap">Giro migliore</string>
     <string name="trophies_starfish">Stelle marine in un giro</string>
-    <string name="parents_purse">Monete: %1$d   ·   Adesivi: %2$d / %3$d</string>
+    <string name="parents_purse">Monete: %1$d   ·   Figurine: %2$d / %3$d</string>
 </resources>

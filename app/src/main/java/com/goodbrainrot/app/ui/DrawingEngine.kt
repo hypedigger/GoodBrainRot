@@ -82,7 +82,14 @@ private class ZonePart(val inside: Bitmap?, val outside: Bitmap?)
 private class Wet(val bitmap: Bitmap) { val canvas = Canvas(bitmap) }
 
 /** Une feuille ouverte. [id] dit tout d'elle : sa date, son coloriage, son sens (voir DrawingStore). */
-internal class DrawDoc(val id: String, val land: Boolean, val page: ColouringPage?, val dir: File?) {
+internal class DrawDoc(id: String, val land: Boolean, val page: ColouringPage?, dir: File?) {
+    var id = id
+        private set
+    var dir = dir
+        private set
+    /** Cette feuille devient un nouveau dessin, [id], rangé à côté de l'ancien : plus rien n'écrit dans le dossier d'avant. */
+    fun restart(id: String) { dir = dir?.let { File(it.parentFile, id) }; this.id = id }
+
     val w = if (land) PAGE_LONG else PAGE_SHORT
     val h = if (land) PAGE_SHORT else PAGE_LONG
     val cols = w / TILE
@@ -196,6 +203,7 @@ internal class DrawDoc(val id: String, val land: Boolean, val page: ColouringPag
 
     /** Dessine [draw] (coordonnées de la feuille) sur les carreaux frais que touche le rectangle donné. */
     internal fun paint(l: Float, t: Float, r: Float, b: Float, zone: Int, draw: (Canvas) -> Unit) {
+        if (op == null) return      // geste déjà rangé (l'appli s'est mise en pause, doigt encore posé) : la fin du trait ne compte pas
         if (r <= 0f || b <= 0f || l >= w || t >= h) return
         for (ty in tileRange(t, b, rows)) for (tx in tileRange(l, r, cols)) {
             val i = ty * cols + tx

@@ -36,6 +36,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.BiasAlignment
@@ -47,6 +48,7 @@ import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -64,6 +66,8 @@ import com.goodbrainrot.app.data.loadContentImage
 import com.goodbrainrot.app.ui.theme.InkColor
 import kotlin.math.abs
 import kotlin.math.ln
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 
 /*
  * Briques communes aux imagiers sonores (animaux, véhicules) : une grille qui remplit
@@ -217,7 +221,11 @@ internal fun SoundPhotoCard(
 ) {
     val context = LocalContext.current
     val usePhotos = Settings.useContentPhotos.value
-    val bitmap = remember(folder, key, usePhotos) { if (usePhotos) loadContentImage(context, folder, key) else null }
+    // photo lue hors du fil d'affichage : une planche en montre jusqu'à dix-huit d'un coup
+    val loaded by produceState<Pair<Boolean, ImageBitmap?>>(false to null, folder, key, usePhotos) {
+        value = true to if (usePhotos) withContext(Dispatchers.IO) { loadContentImage(context, folder, key) } else null
+    }
+    val bitmap = loaded.second.takeIf { usePhotos }
     val interaction = remember { MutableInteractionSource() }
     val pressed by interaction.collectIsPressedAsState()
     val scale by animateFloatAsState(
@@ -238,7 +246,7 @@ internal fun SoundPhotoCard(
     ) {
         if (bitmap != null) {
             FramedPhoto(bitmap, name, Modifier.fillMaxSize(), ContentScale.Crop)
-        } else {
+        } else if (loaded.first || !usePhotos) {
             fallback(Modifier.fillMaxSize().padding(bottom = 26.dp, top = 6.dp))
         }
         // nom en bas, blanc sur un dégradé sombre : lisible sur toutes les photos

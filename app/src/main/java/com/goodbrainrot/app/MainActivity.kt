@@ -38,6 +38,8 @@ private const val PIN_GRACE_MS = 20_000L
 private const val PIN_LATE_MS = 60_000L
 /** Écran gardé allumé après le dernier toucher : le temps d'écouter une leçon ou de réfléchir longtemps. */
 private const val AWAKE_MS = 5 * 60_000L
+/** Période d'enregistrement du temps d'écran. */
+private const val SAVE_TIME_MS = 60_000L
 
 class MainActivity : AppCompatActivity() {
 
@@ -112,19 +114,31 @@ class MainActivity : AppCompatActivity() {
             baby && pinSeen && !isScreenPinned() -> turnOffBabyMode(notify = false)
             // Baby mode voulu mais écran pas (encore) épinglé : on (re)demande l'épinglage, puis on vérifie.
             baby && !isScreenPinned() -> requestPin()
-            else -> applyBabyMode(baby)
+            // Baby mode coupé mais écran épinglé : c'est un parent qui l'a fait à la main, on n'y touche pas.
+            else -> applyImmersive(baby)
         }
         pinHandler.removeCallbacks(pinWatch)
         pinHandler.postDelayed(pinWatch, PIN_WATCH_MS)
+        pinHandler.removeCallbacks(saveTime)
+        pinHandler.postDelayed(saveTime, SAVE_TIME_MS)
     }
 
     override fun onPause() {
         super.onPause()
         pinHandler.removeCallbacks(pinWatch)
+        pinHandler.removeCallbacks(saveTime)
         // Coupe TOUT l'audio quand l'app passe en arrière-plan (musique + sons), et bloque les sons suivants.
         AudioGuard.onPause(this)
         pinHandler.removeCallbacks(letSleep)
         Stats.endSession()
+    }
+
+    /** Le temps d'écran s'enregistre au fil du jeu : un plantage ou une batterie vide n'en perd qu'une minute. */
+    private val saveTime = object : Runnable {
+        override fun run() {
+            Stats.saveSession()
+            pinHandler.postDelayed(this, SAVE_TIME_MS)
+        }
     }
 
     // ---- Écran allumé tant qu'on joue ----

@@ -1721,16 +1721,6 @@
   "lang": "en",
   "voice": "soft",
   "kind": "name",
-  "text": "Big wheel",
-  "say": "Big wheel.",
-  "sources": [
-   "ball_w_bigwheel"
-  ]
- },
- {
-  "lang": "en",
-  "voice": "soft",
-  "kind": "name",
   "text": "Bird",
   "say": "Bird.",
   "sources": [
@@ -2218,16 +2208,6 @@
   "lang": "en",
   "voice": "soft",
   "kind": "name",
-  "text": "Cooker",
-  "say": "Cooker.",
-  "sources": [
-   "house_w_stove"
-  ]
- },
- {
-  "lang": "en",
-  "voice": "soft",
-  "kind": "name",
   "text": "Costa Rica",
   "say": "Costa Rica.",
   "sources": [
@@ -2676,6 +2656,16 @@
   "lang": "en",
   "voice": "soft",
   "kind": "name",
+  "text": "Ferris wheel",
+  "say": "Ferris wheel.",
+  "sources": [
+   "ball_w_bigwheel"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
   "text": "Fiji",
   "say": "Fiji.",
   "sources": [
@@ -2782,16 +2772,6 @@
   "say": "Flowerpot.",
   "sources": [
    "ball_w_flowerpot"
-  ]
- },
- {
-  "lang": "en",
-  "voice": "soft",
-  "kind": "name",
-  "text": "Footballer",
-  "say": "Footballer.",
-  "sources": [
-   "job_footballer"
   ]
  },
  {
@@ -4792,6 +4772,16 @@
   "lang": "en",
   "voice": "soft",
   "kind": "name",
+  "text": "Sink",
+  "say": "Sink.",
+  "sources": [
+   "house_w_sink"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
   "text": "Sled",
   "say": "Sled.",
   "sources": [
@@ -4867,6 +4857,16 @@
   "say": "Snowman.",
   "sources": [
    "ball_w_snowman"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Soccer player",
+  "say": "Soccer player.",
+  "sources": [
+   "job_footballer"
   ]
  },
  {
@@ -5018,6 +5018,16 @@
   "say": "Stone.",
   "sources": [
    "cube_m_stone"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Stove",
+  "say": "Stove.",
+  "sources": [
+   "house_w_stove"
   ]
  },
  {
@@ -5256,10 +5266,60 @@
   "lang": "en",
   "voice": "soft",
   "kind": "name",
+  "text": "The blood",
+  "say": "The blood.",
+  "sources": [
+   "body_blood"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
+  "text": "The brain",
+  "say": "The brain.",
+  "sources": [
+   "body_brain"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
   "text": "The castle",
   "say": "The castle.",
   "sources": [
    "cube_plan_castle"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
+  "text": "The food pipe",
+  "say": "The food pipe.",
+  "sources": [
+   "body_throat"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
+  "text": "The heart",
+  "say": "The heart.",
+  "sources": [
+   "body_heart"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
+  "text": "The intestine",
+  "say": "The intestine.",
+  "sources": [
+   "body_intestine"
   ]
  },
  {
@@ -5276,10 +5336,30 @@
   "lang": "en",
   "voice": "soft",
   "kind": "name",
+  "text": "The lungs",
+  "say": "The lungs.",
+  "sources": [
+   "body_lungs"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
   "text": "The mirror",
   "say": "The mirror.",
   "sources": [
    "cube_plan_mirror"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
+  "text": "The mouth",
+  "say": "The mouth.",
+  "sources": [
+   "body_mouth"
   ]
  },
  {
@@ -5300,6 +5380,16 @@
   "say": "The stairs.",
   "sources": [
    "cube_plan_stairs"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
+  "text": "The stomach",
+  "say": "The stomach.",
+  "sources": [
+   "body_stomach"
   ]
  },
  {
@@ -5709,16 +5799,6 @@
   "say": "Waiter.",
   "sources": [
    "job_waiter"
-  ]
- },
- {
-  "lang": "en",
-  "voice": "soft",
-  "kind": "name",
-  "text": "Washbasin",
-  "say": "Washbasin.",
-  "sources": [
-   "house_w_sink"
   ]
  },
  {
@@ -8879,6 +8959,16 @@
   "lang": "en",
   "voice": "soft",
   "kind": "prompt",
+  "text": "In the lungs, the air you breathe passes into the blood.",
+  "say": "In the lungs, the air you breathe passes into the blood.",
+  "sources": [
+   "body_say_lungs"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Jump!",
   "say": "Jump!",
   "sources": [
@@ -8909,8 +8999,8 @@
   "lang": "en",
   "voice": "soft",
   "kind": "prompt",
-  "text": "Let us play and win some coins, then we will come back!",
-  "say": "Let us play and win some coins, then we will come back!",
+  "text": "Let's play and win some coins, then we'll come back!",
+  "say": "Let's play and win some coins, then we'll come back!",
   "sources": [
    "mascot_say_house_more"
   ]
@@ -8919,8 +9009,8 @@
   "lang": "en",
   "voice": "soft",
   "kind": "prompt",
-  "text": "Let us practise for your birthday!",
-  "say": "Let us practise for your birthday!",
+  "text": "Let's practice for your birthday!",
+  "say": "Let's practice for your birthday!",
   "sources": [
    "mascot_say_party_try"
   ]
@@ -9269,8 +9359,8 @@
   "lang": "en",
   "voice": "soft",
   "kind": "prompt",
-  "text": "One star already! Let us win another one!",
-  "say": "One star already! Let us win another one!",
+  "text": "One star already! Let's win another one!",
+  "say": "One star already! Let's win another one!",
   "sources": [
    "mascot_say_one2"
   ]
@@ -9343,6 +9433,16 @@
   "say": "Put the picture back together!",
   "sources": [
    "little_say_puzzle"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Red blood cells carry oxygen from the air all around your body.",
+  "say": "Red blood cells carry oxygen from the air all around your body.",
+  "sources": [
+   "body_say_blood"
   ]
  },
  {
@@ -9569,8 +9669,8 @@
   "lang": "en",
   "voice": "soft",
   "kind": "prompt",
-  "text": "The Moon goes round the Earth. The Sun lights it up.",
-  "say": "The Moon goes round the Earth. The Sun lights it up.",
+  "text": "The Moon goes around the Earth. The Sun lights it up.",
+  "say": "The Moon goes around the Earth. The Sun lights it up.",
   "sources": [
    "space_say_moon"
   ]
@@ -9669,6 +9769,36 @@
   "lang": "en",
   "voice": "soft",
   "kind": "prompt",
+  "text": "The food pipe squeezes and pushes the bite down to the stomach.",
+  "say": "The food pipe squeezes and pushes the bite down to the stomach.",
+  "sources": [
+   "body_say_throat"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "The heart beats day and night to keep the blood moving.",
+  "say": "The heart beats day and night to keep the blood moving.",
+  "sources": [
+   "body_say_heart"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "The intestine keeps the best of the apple and gives it to the blood.",
+  "say": "The intestine keeps the best of the apple and gives it to the blood.",
+  "sources": [
+   "body_say_intestine"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "The kitten's mommy",
   "say": "The kitten's mommy.",
   "sources": [
@@ -9703,6 +9833,16 @@
   "say": "The puppy's mommy.",
   "sources": [
    "find_mama_named:baby_dog"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "The stomach kneads the apple like dough.",
+  "say": "The stomach kneads the apple like dough.",
+  "sources": [
+   "body_say_stomach"
   ]
  },
  {
@@ -9979,10 +10119,30 @@
   "lang": "en",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Your brain thinks, and it runs your whole body.",
+  "say": "Your brain thinks, and it runs your whole body.",
+  "sources": [
+   "body_say_brain"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Your music makes me dance!",
   "say": "Your music makes me dance!",
   "sources": [
    "mascot_say_dance1"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Your teeth crush the apple into tiny pieces.",
+  "say": "Your teeth crush the apple into tiny pieces.",
+  "sources": [
+   "body_say_mouth"
   ]
  },
  {
@@ -13215,6 +13375,16 @@
   "lang": "es",
   "voice": "soft",
   "kind": "name",
+  "text": "El cerebro",
+  "say": "El cerebro.",
+  "sources": [
+   "body_brain"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
   "text": "El cohete",
   "say": "El cohete.",
   "sources": [
@@ -13225,10 +13395,40 @@
   "lang": "es",
   "voice": "soft",
   "kind": "name",
+  "text": "El corazón",
+  "say": "El corazón.",
+  "sources": [
+   "body_heart"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
   "text": "El espejo",
   "say": "El espejo.",
   "sources": [
    "cube_plan_mirror"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
+  "text": "El estómago",
+  "say": "El estómago.",
+  "sources": [
+   "body_stomach"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
+  "text": "El esófago",
+  "say": "El esófago.",
+  "sources": [
+   "body_throat"
   ]
  },
  {
@@ -13249,6 +13449,16 @@
   "say": "El globo terráqueo.",
   "sources": [
    "house_w_globe"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
+  "text": "El intestino",
+  "say": "El intestino.",
+  "sources": [
+   "body_intestine"
   ]
  },
  {
@@ -13462,6 +13672,16 @@
   "say": "Estrella.",
   "sources": [
    "shape_star"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Esuatini",
+  "say": "Esuatini.",
+  "sources": [
+   "flag:sz"
   ]
  },
  {
@@ -14222,6 +14442,16 @@
   "lang": "es",
   "voice": "soft",
   "kind": "name",
+  "text": "La boca",
+  "say": "La boca.",
+  "sources": [
+   "body_mouth"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
   "text": "La cama",
   "say": "La cama.",
   "sources": [
@@ -14376,6 +14606,16 @@
   "say": "La planta.",
   "sources": [
    "house_w_plant"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
+  "text": "La sangre",
+  "say": "La sangre.",
+  "sources": [
+   "body_blood"
   ]
  },
  {
@@ -14548,6 +14788,16 @@
   "say": "Los colores.",
   "sources": [
    "matter_dye"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Los pulmones",
+  "say": "Los pulmones.",
+  "sources": [
+   "body_lungs"
   ]
  },
  {
@@ -15776,16 +16026,6 @@
   "say": "Sri Lanka.",
   "sources": [
    "flag:lk"
-  ]
- },
- {
-  "lang": "es",
-  "voice": "soft",
-  "kind": "name",
-  "text": "Suazilandia",
-  "say": "Suazilandia.",
-  "sources": [
-   "flag:sz"
   ]
  },
  {
@@ -18991,10 +19231,60 @@
   "lang": "es",
   "voice": "soft",
   "kind": "prompt",
+  "text": "El corazón late día y noche para mover la sangre.",
+  "say": "El corazón late día y noche para mover la sangre.",
+  "sources": [
+   "body_say_heart"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "El estómago amasa la manzana como una masa.",
+  "say": "El estómago amasa la manzana como una masa.",
+  "sources": [
+   "body_say_stomach"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "El esófago aprieta y empuja el bocado hasta el estómago.",
+  "say": "El esófago aprieta y empuja el bocado hasta el estómago.",
+  "sources": [
+   "body_say_throat"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "El intestino guarda lo mejor de la manzana y se lo da a la sangre.",
+  "say": "El intestino guarda lo mejor de la manzana y se lo da a la sangre.",
+  "sources": [
+   "body_say_intestine"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "El juguete es ligero: ¡flota!",
   "say": "El juguete es ligero: ¡flota!",
   "sources": [
    "fact_float"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "En los pulmones, el aire que respiras pasa a la sangre.",
+  "say": "En los pulmones, el aire que respiras pasa a la sangre.",
+  "sources": [
+   "body_say_lungs"
   ]
  },
  {
@@ -19201,6 +19491,26 @@
   "lang": "es",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Los dientes trituran la manzana en trocitos muy pequeños.",
+  "say": "Los dientes trituran la manzana en trocitos muy pequeños.",
+  "sources": [
+   "body_say_mouth"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Los glóbulos rojos llevan el oxígeno del aire por todo tu cuerpo.",
+  "say": "Los glóbulos rojos llevan el oxígeno del aire por todo tu cuerpo.",
+  "sources": [
+   "body_say_blood"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Mantén pulsado para vaciar la caja",
   "say": "Mantén pulsado para vaciar la caja.",
   "sources": [
@@ -19231,8 +19541,8 @@
   "lang": "es",
   "voice": "soft",
   "kind": "prompt",
-  "text": "Neptuno es el más lejano del Sol. Allí soplan los vientos más fuertes.",
-  "say": "Neptuno es el más lejano del Sol. Allí soplan los vientos más fuertes.",
+  "text": "Neptuno es el más alejado del Sol. Allí soplan los vientos más fuertes.",
+  "say": "Neptuno es el más alejado del Sol. Allí soplan los vientos más fuertes.",
   "sources": [
    "space_say_neptune"
   ]
@@ -19241,8 +19551,8 @@
   "lang": "es",
   "voice": "soft",
   "kind": "prompt",
-  "text": "Paga el precio justo",
-  "say": "Paga el precio justo.",
+  "text": "Paga el precio exacto",
+  "say": "Paga el precio exacto.",
   "sources": [
    "maths_pay"
   ]
@@ -19265,6 +19575,16 @@
   "say": "Todavía no es suficiente.",
   "sources": [
    "maths_not_enough"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Tu cerebro piensa y dirige todo tu cuerpo.",
+  "say": "Tu cerebro piensa y dirige todo tu cuerpo.",
+  "sources": [
+   "body_say_brain"
   ]
  },
  {
@@ -20251,16 +20571,6 @@
   "lang": "es",
   "voice": "soft",
   "kind": "prompt",
-  "text": "¡Más fuerte! Auto de choque",
-  "say": "¡Más fuerte! Auto de choque.",
-  "sources": [
-   "arena_stronger:arena_p_bumper"
-  ]
- },
- {
-  "lang": "es",
-  "voice": "soft",
-  "kind": "prompt",
   "text": "¡Más fuerte! Barriga gigante",
   "say": "¡Más fuerte! Barriga gigante.",
   "sources": [
@@ -20275,6 +20585,16 @@
   "say": "¡Más fuerte! Canción de cuna.",
   "sources": [
    "arena_stronger:arena_p_lullaby"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "¡Más fuerte! Coche de choque",
+  "say": "¡Más fuerte! Coche de choque.",
+  "sources": [
+   "arena_stronger:arena_p_bumper"
   ]
  },
  {
@@ -20411,16 +20731,6 @@
   "lang": "es",
   "voice": "soft",
   "kind": "prompt",
-  "text": "¡Nuevo poder! Auto de choque",
-  "say": "¡Nuevo poder! Auto de choque.",
-  "sources": [
-   "arena_new_power:arena_p_bumper"
-  ]
- },
- {
-  "lang": "es",
-  "voice": "soft",
-  "kind": "prompt",
   "text": "¡Nuevo poder! Barriga gigante",
   "say": "¡Nuevo poder! Barriga gigante.",
   "sources": [
@@ -20435,6 +20745,16 @@
   "say": "¡Nuevo poder! Canción de cuna.",
   "sources": [
    "arena_new_power:arena_p_lullaby"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "¡Nuevo poder! Coche de choque",
+  "say": "¡Nuevo poder! Coche de choque.",
+  "sources": [
+   "arena_new_power:arena_p_bumper"
   ]
  },
  {
@@ -24348,6 +24668,16 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "name",
+  "text": "La bouche",
+  "say": "La bouche.",
+  "sources": [
+   "body_mouth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
   "text": "La cuillère",
   "say": "La cuillère.",
   "sources": [
@@ -24549,6 +24879,16 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "name",
+  "text": "Le cerveau",
+  "say": "Le cerveau.",
+  "sources": [
+   "body_brain"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
   "text": "Le château",
   "say": "Le château.",
   "sources": [
@@ -24563,6 +24903,16 @@
   "say": "Le coffre à jouets.",
   "sources": [
    "house_w_chest"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Le cœur",
+  "say": "Le cœur.",
+  "sources": [
+   "body_heart"
   ]
  },
  {
@@ -24699,6 +25049,16 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "name",
+  "text": "Le sang",
+  "say": "Le sang.",
+  "sources": [
+   "body_blood"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
   "text": "Le tambour",
   "say": "Le tambour.",
   "sources": [
@@ -24763,6 +25123,16 @@
   "say": "Les graines.",
   "sources": [
    "matter_seeds"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Les poumons",
+  "say": "Les poumons.",
+  "sources": [
+   "body_lungs"
   ]
  },
  {
@@ -24915,6 +25285,36 @@
   "say": "Luxembourg.",
   "sources": [
    "flag:lu"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "L’estomac",
+  "say": "L’estomac.",
+  "sources": [
+   "body_stomach"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "L’intestin",
+  "say": "L’intestin.",
+  "sources": [
+   "body_intestine"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "L’œsophage",
+  "say": "L’œsophage.",
+  "sources": [
+   "body_throat"
   ]
  },
  {
@@ -29803,6 +30203,16 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Dans les poumons, l’air que tu respires passe dans le sang.",
+  "say": "Dans les poumons, l’air que tu respires passe dans le sang.",
+  "sources": [
+   "body_say_lungs"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Deux étoiles, c'est super !",
   "say": "Deux étoiles, c'est super !",
   "sources": [
@@ -30073,6 +30483,16 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Le cœur bat jour et nuit pour faire avancer le sang.",
+  "say": "Le cœur bat jour et nuit pour faire avancer le sang.",
+  "sources": [
+   "body_say_heart"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Le jouet est léger : il flotte !",
   "say": "Le jouet est léger : il flotte !",
   "sources": [
@@ -30127,6 +30547,56 @@
   "say": "Les anneaux de Saturne sont faits d’innombrables morceaux de glace.",
   "sources": [
    "space_say_saturn"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Les dents écrasent la pomme en tout petits morceaux.",
+  "say": "Les dents écrasent la pomme en tout petits morceaux.",
+  "sources": [
+   "body_say_mouth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Les globules rouges portent l’oxygène de l’air dans tout ton corps.",
+  "say": "Les globules rouges portent l’oxygène de l’air dans tout ton corps.",
+  "sources": [
+   "body_say_blood"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "L’estomac malaxe la pomme comme une pâte.",
+  "say": "L’estomac malaxe la pomme comme une pâte.",
+  "sources": [
+   "body_say_stomach"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "L’intestin garde le meilleur de la pomme et le donne au sang.",
+  "say": "L’intestin garde le meilleur de la pomme et le donne au sang.",
+  "sources": [
+   "body_say_intestine"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "L’œsophage serre et pousse la bouchée jusqu’à l’estomac.",
+  "say": "L’œsophage serre et pousse la bouchée jusqu’à l’estomac.",
+  "sources": [
+   "body_say_throat"
   ]
  },
  {
@@ -30777,6 +31247,16 @@
   "say": "Te voilà ! Quelle joie !",
   "sources": [
    "mascot_say_hello2"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Ton cerveau pense, et il commande tout ton corps.",
+  "say": "Ton cerveau pense, et il commande tout ton corps.",
+  "sources": [
+   "body_say_brain"
   ]
  },
  {
@@ -34570,6 +35050,16 @@
   "lang": "it",
   "voice": "soft",
   "kind": "name",
+  "text": "I polmoni",
+  "say": "I polmoni.",
+  "sources": [
+   "body_lungs"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
   "text": "I sassolini",
   "say": "I sassolini.",
   "sources": [
@@ -34640,6 +35130,16 @@
   "lang": "it",
   "voice": "soft",
   "kind": "name",
+  "text": "Il baule dei giochi",
+  "say": "Il baule dei giochi.",
+  "sources": [
+   "house_w_chest"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
   "text": "Il castello",
   "say": "Il castello.",
   "sources": [
@@ -34650,10 +35150,30 @@
   "lang": "it",
   "voice": "soft",
   "kind": "name",
+  "text": "Il cervello",
+  "say": "Il cervello.",
+  "sources": [
+   "body_brain"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
   "text": "Il cucchiaio",
   "say": "Il cucchiaio.",
   "sources": [
    "matter_spoon"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Il cuore",
+  "say": "Il cuore.",
+  "sources": [
+   "body_heart"
   ]
  },
  {
@@ -34764,6 +35284,16 @@
   "say": "Il razzo.",
   "sources": [
    "house_w_rocket"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Il sangue",
+  "say": "Il sangue.",
+  "sources": [
+   "body_blood"
   ]
  },
  {
@@ -35073,20 +35603,20 @@
   "lang": "it",
   "voice": "soft",
   "kind": "name",
-  "text": "La casetta",
-  "say": "La casetta.",
+  "text": "La bocca",
+  "say": "La bocca.",
   "sources": [
-   "cube_plan_house"
+   "body_mouth"
   ]
  },
  {
   "lang": "it",
   "voice": "soft",
   "kind": "name",
-  "text": "La cesta dei giochi",
-  "say": "La cesta dei giochi.",
+  "text": "La casetta",
+  "say": "La casetta.",
   "sources": [
-   "house_w_chest"
+   "cube_plan_house"
   ]
  },
  {
@@ -35374,6 +35904,16 @@
   "lang": "it",
   "voice": "soft",
   "kind": "name",
+  "text": "Lo stomaco",
+  "say": "Lo stomaco.",
+  "sources": [
+   "body_stomach"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
   "text": "Luna",
   "say": "Luna.",
   "sources": [
@@ -35399,6 +35939,26 @@
   "say": "Lussemburgo.",
   "sources": [
    "flag:lu"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
+  "text": "L’esofago",
+  "say": "L’esofago.",
+  "sources": [
+   "body_throat"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
+  "text": "L’intestino",
+  "say": "L’intestino.",
+  "sources": [
+   "body_intestine"
   ]
  },
  {
@@ -40275,6 +40835,16 @@
   "lang": "it",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Fai scoppiare i palloncini!",
+  "say": "Fai scoppiare i palloncini!",
+  "sources": [
+   "jelly_say_balloon"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Giochiamo, vinciamo delle monete e poi torniamo!",
   "say": "Giochiamo, vinciamo delle monete e poi torniamo!",
   "sources": [
@@ -40365,6 +40935,26 @@
   "lang": "it",
   "voice": "soft",
   "kind": "prompt",
+  "text": "I denti schiacciano la mela in pezzettini piccolissimi.",
+  "say": "I denti schiacciano la mela in pezzettini piccolissimi.",
+  "sources": [
+   "body_say_mouth"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "I globuli rossi portano l’ossigeno dell’aria in tutto il tuo corpo.",
+  "say": "I globuli rossi portano l’ossigeno dell’aria in tutto il tuo corpo.",
+  "sources": [
+   "body_say_blood"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Il Sole è una stella. Ci dà la sua luce e il suo calore.",
   "say": "Il Sole è una stella. Ci dà la sua luce e il suo calore.",
   "sources": [
@@ -40385,6 +40975,16 @@
   "lang": "it",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Il cuore batte giorno e notte per far scorrere il sangue.",
+  "say": "Il cuore batte giorno e notte per far scorrere il sangue.",
+  "sources": [
+   "body_say_heart"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Il giocattolo è leggero: galleggia!",
   "say": "Il giocattolo è leggero: galleggia!",
   "sources": [
@@ -40399,6 +40999,16 @@
   "say": "Il seme beve l'acqua e il fiore cresce!",
   "sources": [
    "fact_flower"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Il tuo cervello pensa e comanda tutto il corpo.",
+  "say": "Il tuo cervello pensa e comanda tutto il corpo.",
+  "sources": [
+   "body_say_brain"
   ]
  },
  {
@@ -40495,6 +41105,36 @@
   "lang": "it",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Lo stomaco impasta la mela come una pasta.",
+  "say": "Lo stomaco impasta la mela come una pasta.",
+  "sources": [
+   "body_say_stomach"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "L’esofago stringe e spinge il boccone fino allo stomaco.",
+  "say": "L’esofago stringe e spinge il boccone fino allo stomaco.",
+  "sources": [
+   "body_say_throat"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "L’intestino tiene il meglio della mela e lo dà al sangue.",
+  "say": "L’intestino tiene il meglio della mela e lo dà al sangue.",
+  "sources": [
+   "body_say_intestine"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Marte è tutto rosso e ha due lune piccolissime.",
   "say": "Marte è tutto rosso e ha due lune piccolissime.",
   "sources": [
@@ -40529,6 +41169,16 @@
   "say": "Mi piaci tanto!",
   "sources": [
    "mascot_say_touch3"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Nei polmoni, l’aria che respiri passa nel sangue.",
+  "say": "Nei polmoni, l’aria che respiri passa nel sangue.",
+  "sources": [
+   "body_say_lungs"
   ]
  },
  {
@@ -41125,8 +41775,8 @@
   "lang": "it",
   "voice": "soft",
   "kind": "prompt",
-  "text": "Questa è la Terra, la nostra casa. Il mare la fa tutta blu.",
-  "say": "Questa è la Terra, la nostra casa. Il mare la fa tutta blu.",
+  "text": "Questa è la Terra, la nostra casa. Il mare la rende tutta blu.",
+  "say": "Questa è la Terra, la nostra casa. Il mare la rende tutta blu.",
   "sources": [
    "space_say_earth"
   ]
@@ -41175,16 +41825,6 @@
   "lang": "it",
   "voice": "soft",
   "kind": "prompt",
-  "text": "Scoppia i palloncini!",
-  "say": "Scoppia i palloncini!",
-  "sources": [
-   "jelly_say_balloon"
-  ]
- },
- {
-  "lang": "it",
-  "voice": "soft",
-  "kind": "prompt",
   "text": "Soffia forte sulle candeline!",
   "say": "Soffia forte sulle candeline!",
   "sources": [
@@ -41195,8 +41835,8 @@
   "lang": "it",
   "voice": "soft",
   "kind": "prompt",
-  "text": "Suoni benissimo! La adoro!",
-  "say": "Suoni benissimo! La adoro!",
+  "text": "Suoni benissimo! Mi piace tanto!",
+  "say": "Suoni benissimo! Mi piace tanto!",
   "sources": [
    "mascot_say_song2"
   ]
@@ -44353,6 +44993,16 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "name",
+  "text": "Желудок",
+  "say": "Желудок.",
+  "sources": [
+   "body_stomach"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
   "text": "Жёлтый",
   "say": "Жёлтый.",
   "sources": [
@@ -44771,6 +45421,16 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "name",
+  "text": "Кишечник",
+  "say": "Кишечник.",
+  "sources": [
+   "body_intestine"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
   "text": "Клоун",
   "say": "Клоун.",
   "sources": [
@@ -45018,6 +45678,16 @@
   "say": "Кровать.",
   "sources": [
    "house_w_bed"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Кровь",
+  "say": "Кровь.",
+  "sources": [
+   "body_blood"
   ]
  },
  {
@@ -45362,6 +46032,16 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "name",
+  "text": "Лёгкие",
+  "say": "Лёгкие.",
+  "sources": [
+   "body_lungs"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
   "text": "Маврикий",
   "say": "Маврикий.",
   "sources": [
@@ -45588,6 +46268,16 @@
   "say": "Мозамбик.",
   "sources": [
    "flag:mz"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Мозг",
+  "say": "Мозг.",
+  "sources": [
+   "body_brain"
   ]
  },
  {
@@ -46104,6 +46794,16 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "name",
+  "text": "Пищевод",
+  "say": "Пищевод.",
+  "sources": [
+   "body_throat"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
   "text": "Плита",
   "say": "Плита.",
   "sources": [
@@ -46176,8 +46876,8 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "name",
-  "text": "Пожарный кран",
-  "say": "Пожарный кран.",
+  "text": "Пожарный гидрант",
+  "say": "Пожарный гидрант.",
   "sources": [
    "ball_w_hydrant"
   ]
@@ -46387,6 +47087,16 @@
   "sources": [
    "flag_ru",
    "flag:ru"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Рот",
+  "say": "Рот.",
+  "sources": [
+   "body_mouth"
   ]
  },
  {
@@ -46650,7 +47360,8 @@
   "text": "Сердце",
   "say": "Сердце.",
   "sources": [
-   "shape_heart"
+   "shape_heart",
+   "body_heart"
   ]
  },
  {
@@ -47357,6 +48068,16 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "name",
+  "text": "Флорист",
+  "say": "Флорист.",
+  "sources": [
+   "job_florist"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
   "text": "Фокусник",
   "say": "Фокусник.",
   "sources": [
@@ -47462,16 +48183,6 @@
   "say": "Цветок.",
   "sources": [
    "cube_m_flower"
-  ]
- },
- {
-  "lang": "ru",
-  "voice": "soft",
-  "kind": "name",
-  "text": "Цветочница",
-  "say": "Цветочница.",
-  "sources": [
-   "job_florist"
   ]
  },
  {
@@ -49622,6 +50333,16 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "name",
+  "text": "птицеед",
+  "say": "птицеед.",
+  "sources": [
+   "animals:tarantula"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
   "text": "пума",
   "say": "пума.",
   "sources": [
@@ -49906,16 +50627,6 @@
   "say": "таракан.",
   "sources": [
    "animals:cockroach"
-  ]
- },
- {
-  "lang": "ru",
-  "voice": "soft",
-  "kind": "name",
-  "text": "тарантул",
-  "say": "тарантул.",
-  "sources": [
-   "animals:tarantula"
   ]
  },
  {
@@ -50332,6 +51043,16 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "prompt",
+  "text": "В лёгких воздух, которым ты дышишь, попадает в кровь.",
+  "say": "В лёгких воздух, которым ты дышишь, попадает в кровь.",
+  "sources": [
+   "body_say_lungs"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Венера — самая горячая планета.",
   "say": "Венера — самая горячая планета.",
   "sources": [
@@ -50682,6 +51403,26 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Желудок месит яблоко, как тесто.",
+  "say": "Желудок месит яблоко, как тесто.",
+  "sources": [
+   "body_say_stomach"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Заплати без сдачи",
+  "say": "Заплати без сдачи.",
+  "sources": [
+   "maths_pay"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Заплати за оба сразу",
   "say": "Заплати за оба сразу.",
   "sources": [
@@ -50692,10 +51433,10 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "prompt",
-  "text": "Заплати точную цену",
-  "say": "Заплати точную цену.",
+  "text": "Зубы измельчают яблоко на крошечные кусочки.",
+  "say": "Зубы измельчают яблоко на крошечные кусочки.",
   "sources": [
-   "maths_pay"
+   "body_say_mouth"
   ]
  },
  {
@@ -50752,6 +51493,16 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Кишечник берёт из яблока всё полезное и отдаёт крови.",
+  "say": "Кишечник берёт из яблока всё полезное и отдаёт крови.",
+  "sources": [
+   "body_say_intestine"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Кольца Сатурна состоят из бесчисленных кусочков льда.",
   "say": "Кольца Сатурна состоят из бесчисленных кусочков льда.",
   "sources": [
@@ -50766,6 +51517,16 @@
   "say": "Который час?",
   "sources": [
    "maths_what_time"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Красные клетки крови разносят кислород из воздуха по всему телу.",
+  "say": "Красные клетки крови разносят кислород из воздуха по всему телу.",
+  "sources": [
+   "body_say_blood"
   ]
  },
  {
@@ -50812,8 +51573,8 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "prompt",
-  "text": "Мама малыша: головастик",
-  "say": "Мама малыша: головастик.",
+  "text": "Маму ищет головастик",
+  "say": "Маму ищет головастик.",
   "sources": [
    "find_mama_named:baby_frog"
   ]
@@ -50822,8 +51583,8 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "prompt",
-  "text": "Мама малыша: жеребёнок",
-  "say": "Мама малыша: жеребёнок.",
+  "text": "Маму ищет жеребёнок",
+  "say": "Маму ищет жеребёнок.",
   "sources": [
    "find_mama_named:baby_horse"
   ]
@@ -50832,8 +51593,8 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "prompt",
-  "text": "Мама малыша: козлёнок",
-  "say": "Мама малыша: козлёнок.",
+  "text": "Маму ищет козлёнок",
+  "say": "Маму ищет козлёнок.",
   "sources": [
    "find_mama_named:baby_goat"
   ]
@@ -50842,8 +51603,8 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "prompt",
-  "text": "Мама малыша: котёнок",
-  "say": "Мама малыша: котёнок.",
+  "text": "Маму ищет котёнок",
+  "say": "Маму ищет котёнок.",
   "sources": [
    "find_mama_named:baby_cat"
   ]
@@ -50852,8 +51613,8 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "prompt",
-  "text": "Мама малыша: медвежонок",
-  "say": "Мама малыша: медвежонок.",
+  "text": "Маму ищет медвежонок",
+  "say": "Маму ищет медвежонок.",
   "sources": [
    "find_mama_named:baby_bear"
   ]
@@ -50862,8 +51623,8 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "prompt",
-  "text": "Мама малыша: поросёнок",
-  "say": "Мама малыша: поросёнок.",
+  "text": "Маму ищет поросёнок",
+  "say": "Маму ищет поросёнок.",
   "sources": [
    "find_mama_named:baby_pig"
   ]
@@ -50872,8 +51633,8 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "prompt",
-  "text": "Мама малыша: слонёнок",
-  "say": "Мама малыша: слонёнок.",
+  "text": "Маму ищет слонёнок",
+  "say": "Маму ищет слонёнок.",
   "sources": [
    "find_mama_named:baby_elephant"
   ]
@@ -50882,8 +51643,8 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "prompt",
-  "text": "Мама малыша: телёнок",
-  "say": "Мама малыша: телёнок.",
+  "text": "Маму ищет телёнок",
+  "say": "Маму ищет телёнок.",
   "sources": [
    "find_mama_named:baby_cow"
   ]
@@ -50892,8 +51653,8 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "prompt",
-  "text": "Мама малыша: утёнок",
-  "say": "Мама малыша: утёнок.",
+  "text": "Маму ищет утёнок",
+  "say": "Маму ищет утёнок.",
   "sources": [
    "find_mama_named:baby_duck"
   ]
@@ -50902,8 +51663,8 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "prompt",
-  "text": "Мама малыша: цыплёнок",
-  "say": "Мама малыша: цыплёнок.",
+  "text": "Маму ищет цыплёнок",
+  "say": "Маму ищет цыплёнок.",
   "sources": [
    "find_mama_named:baby_hen"
   ]
@@ -50912,8 +51673,8 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "prompt",
-  "text": "Мама малыша: щенок",
-  "say": "Мама малыша: щенок.",
+  "text": "Маму ищет щенок",
+  "say": "Маму ищет щенок.",
   "sources": [
    "find_mama_named:baby_dog"
   ]
@@ -50922,8 +51683,8 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "prompt",
-  "text": "Мама малыша: ягнёнок",
-  "say": "Мама малыша: ягнёнок.",
+  "text": "Маму ищет ягнёнок",
+  "say": "Маму ищет ягнёнок.",
   "sources": [
    "find_mama_named:baby_sheep"
   ]
@@ -51252,6 +52013,16 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Пищевод сжимается и проталкивает кусочек в желудок.",
+  "say": "Пищевод сжимается и проталкивает кусочек в желудок.",
+  "sources": [
+   "body_say_throat"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Победа!",
   "say": "Победа!",
   "sources": [
@@ -51542,6 +52313,16 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Сердце бьётся днём и ночью, чтобы кровь двигалась.",
+  "say": "Сердце бьётся днём и ночью, чтобы кровь двигалась.",
+  "sources": [
+   "body_say_heart"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Синий и жёлтый вместе дают зелёный!",
   "say": "Синий и жёлтый вместе дают зелёный!",
   "sources": [
@@ -51816,6 +52597,16 @@
   "say": "Спасибо! Как красиво!",
   "sources": [
    "mascot_say_house_thanks1"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Твой мозг думает и управляет всем телом.",
+  "say": "Твой мозг думает и управляет всем телом.",
+  "sources": [
+   "body_say_brain"
   ]
  },
  {

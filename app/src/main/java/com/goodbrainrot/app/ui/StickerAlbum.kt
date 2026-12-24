@@ -4,12 +4,22 @@ import android.content.Context
 import com.goodbrainrot.app.QuizType
 import com.goodbrainrot.app.R
 import com.goodbrainrot.app.Settings
+import com.goodbrainrot.app.audio.Tts
 import com.goodbrainrot.app.data.AgeRules
 import com.goodbrainrot.app.data.MamaPairs
 import com.goodbrainrot.app.data.Profiles
 import com.goodbrainrot.app.data.Stats
 import com.goodbrainrot.app.data.shows
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.produceState
+import androidx.compose.runtime.remember
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
 
 // ===========================================================================
 // Le contenu de l'album d'autocollants (l'écran est dans StickerAlbumScreen).
@@ -132,22 +142,53 @@ internal val QUIZ_PAGES = listOf(
     QuizPageDef(QuizType.INSTRUMENT, Routes.QUIZ_INSTRUMENT, R.string.activity_instruments, R.drawable.ic_drum)
 )
 
+/** Ce que l'album lit dans les fichiers de l'appli, dans la langue [lang] : les images et les noms de chaque page. Rien de l'enfant. */
+internal class AlbumFiles(val lang: String, val quizzes: Map<QuizType, List<QuizItem>>, val names: Map<String, String>, val words: List<QuizItem>) {
+    companion object {
+        @Volatile private var kept: AlbumFiles? = null
+        private val reading = Mutex()
+        private fun lang(context: Context) = "${Tts.currentLocale().language}/${context.resources.configuration.locales[0].language}"
+
+        /** Déjà lus, ou null. */
+        fun ready(context: Context): AlbumFiles? = kept?.takeIf { it.lang == lang(context) }
+        /** Lus une fois par langue, hors du fil de l'interface. */
+        suspend fun load(context: Context): AlbumFiles = ready(context) ?: withContext(Dispatchers.Default) {
+            reading.withLock { ready(context) ?: read(context).also { kept = it } }
+        }
+        private fun read(context: Context): AlbumFiles {
+            val lang = lang(context)
+            val quizzes = QUIZ_PAGES.associate { d ->
+                val pool = buildPool(context, d.type).associateBy { it.id }
+                d.type to stickerIds(context, d.type).mapNotNull { pool[it] }.map { art(context, d.type, it) }
+            }
+            return AlbumFiles(lang, quizzes, com.goodbrainrot.app.ui.little.littleNames(context), com.goodbrainrot.app.ui.school.LetterWords.toSpell(context, Tts.currentLocale().language))
+        }
+    }
+}
+
+/** L'album de l'enfant actif, tenu à jour ; null le temps, à la toute première ouverture, que ses fichiers soient lus. */
+@Composable
+internal fun rememberAlbum(profile: Int, stats: Int): List<AlbumPage>? {
+    val context = LocalContext.current
+    val files by produceState(AlbumFiles.ready(context)) { if (value == null) value = AlbumFiles.load(context) }
+    return remember(profile, stats, files) { files?.let { buildAlbum(context, it) } }
+}
+
 /** Tout l'album de l'enfant actif. */
-internal fun buildAlbum(context: Context): List<AlbumPage> {
+internal fun buildAlbum(context: Context, files: AlbumFiles): List<AlbumPage> {
     val child = Profiles.current()
     val pages = ArrayList<AlbumPage>()
     fun tint() = TINTS[pages.size % TINTS.size]
     val mixed = Stats.learnedKeys(categoryKey(QuizType.IMG_MIXED))
     for (d in QUIZ_PAGES) {
         if (!child.shows(d.route)) continue
-        val pool = buildPool(context, d.type).associateBy { it.id }
         val known = Stats.learnedKeys(categoryKey(d.type)) + (if (d.type in IMAGE_QUIZZES) mixed else emptySet())
-        val items = stickerIds(context, d.type).mapNotNull { pool[it] }
+        val items = files.quizzes[d.type].orEmpty()
         if (items.isEmpty()) continue
-        pages.add(AlbumPage(d.type.name, d.titleRes, d.iconRes, tint(), d.route, R.string.album_how_quiz, items.map { Sticker(it.id in known, art(context, d.type, it)) }, type = d.type))
+        pages.add(AlbumPage(d.type.name, d.titleRes, d.iconRes, tint(), d.route, R.string.album_how_quiz, items.map { Sticker(it.id in known, it) }, type = d.type))
     }
-    pages.addAll(com.goodbrainrot.app.ui.little.littlePages(context) { k -> TINTS[(pages.size + k) % TINTS.size] })
-    pages.addAll(com.goodbrainrot.app.ui.school.schoolPages(context, child) { TINTS[(pages.size + it) % TINTS.size] })
+    pages.addAll(com.goodbrainrot.app.ui.little.littlePages(context, files.names) { k -> TINTS[(pages.size + k) % TINTS.size] })
+    pages.addAll(com.goodbrainrot.app.ui.school.schoolPages(files.words, child) { TINTS[(pages.size + it) % TINTS.size] })
     val songs = Settings.learnedSongs()
     val maxLevel = AgeRules.maxSongLevel(child.age, child.allowed)
     for (inst in LearnInstrument.entries) {
@@ -172,4 +213,4 @@ internal fun buildAlbum(context: Context): List<AlbumPage> {
 }
 
 /** (autocollants gagnés, autocollants en tout) : trophées, espace parents. */
-internal fun albumCount(context: Context): Pair<Int, Int> = buildAlbum(context).let { a -> a.sumOf { it.owned } to a.sumOf { it.stickers.size } }
+internal fun albumCount(album: List<AlbumPage>): Pair<Int, Int> = album.sumOf { it.owned } to album.sumOf { it.stickers.size }

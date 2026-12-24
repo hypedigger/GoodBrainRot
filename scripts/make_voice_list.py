@@ -383,6 +383,10 @@ def build():
             add(lang, "soft", "prompt", s[r], source=r)
         for r in ("sun", "mercury", "venus", "earth", "moon", "mars", "jupiter", "saturn", "uranus", "neptune"):
             add(lang, "soft", "name", s["space_" + r], source="space_" + r)
+        for r in sorted(k for k in s if k.startswith("body_say_")):         # « Le voyage dans le corps » : ce que fait chaque organe
+            add(lang, "soft", "prompt", s[r], source=r)
+        for r in ("mouth", "throat", "stomach", "intestine", "blood", "heart", "lungs", "brain"):
+            add(lang, "soft", "name", s["body_" + r], source="body_" + r)
         for d in range(11):                                    # 10 : quiz « Compte ! »
             add(lang, "soft", "digit", str(d), say=DIGITS[lang][d].capitalize() + ".", source="digit")
         for d in range(11, 101):                               # « Les nombres » : compter loin, comparer, payer

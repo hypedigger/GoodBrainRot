@@ -81,11 +81,18 @@ import kotlinx.coroutines.launch
 /** L'album à feuilleter (contenu : StickerAlbum, dessins : StickerArt). [page] : la page à ouvrir, ou « ». */
 @Composable
 internal fun StickerAlbumScreen(page: String, onOpenActivity: (String) -> Unit, onBack: () -> Unit) {
+    val profile by Profiles.version
+    val album = rememberAlbum(profile, Stats.version.intValue)
+    PaperScenery(MenuTheme.CREATE, deep = true) {
+        // (le tout premier instant : le décor et le bouton retour, puis l'album entier d'un coup)
+        if (album == null) BackButton(onBack = onBack) else AlbumBook(album, page, onOpenActivity, onBack)
+    }
+}
+
+@Composable
+private fun AlbumBook(album: List<AlbumPage>, page: String, onOpenActivity: (String) -> Unit, onBack: () -> Unit) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
-    val profile by Profiles.version
-    val stats = Stats.version.intValue
-    val album = remember(profile, stats) { buildAlbum(context) }
     val owned = album.sumOf { it.owned }
     // sans page demandée : la première qui a déjà un autocollant
     val start = remember { album.indexOfFirst { it.id == page }.takeIf { it >= 0 } ?: album.indexOfFirst { it.owned > 0 }.coerceAtLeast(0) }
@@ -116,7 +123,7 @@ internal fun StickerAlbumScreen(page: String, onOpenActivity: (String) -> Unit, 
         }
     }
 
-    PaperScenery(MenuTheme.CREATE, deep = true) {
+    Box(Modifier.fillMaxSize()) {
         BoxWithConstraints(Modifier.fillMaxSize()) {
             // téléphone en paysage : les onglets rejoignent l'en-tête, toute la hauteur est pour la page
             val low = maxHeight < 500.dp

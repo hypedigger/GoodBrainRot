@@ -71,8 +71,9 @@ internal object House {
     /** Achète ; faux s'il manque des pièces. */
     fun buy(p: Piece): Boolean {
         val h = hues(); if (h[p.ordinal] >= 0) return true
-        if (!Settings.spendCoins(p.price)) return false
-        h[p.ordinal] = p.hue; save(h); return true
+        h[p.ordinal] = p.hue
+        if (!Settings.spendCoins(p.price, OWNED to write(h))) return false
+        version.intValue++; return true
     }
     fun paint(p: Piece, hue: Int) { val h = hues(); if (h[p.ordinal] >= 0) { h[p.ordinal] = hue; save(h) } }
     fun paper(r: Room, k: Int) { val w = walls(); w[r.ordinal] = k; ChildData.put(WALLS to w.joinToString(",")); version.intValue++ }

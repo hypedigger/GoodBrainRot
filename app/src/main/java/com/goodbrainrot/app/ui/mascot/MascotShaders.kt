@@ -73,7 +73,9 @@ uniform vec4 uEyeL; uniform vec4 uEyeR;   // ouverture, sourire de l'oeil ferme,
 uniform vec4 uGaze;                // regard x, y, pupille, eclat
 uniform vec4 uBrow;                // hauteur et angle, gauche puis droite
 uniform vec4 uMouth;               // ouverture, largeur, sourire, arrondi
-uniform vec4 uCheek;               // force, -, langue, taille d'un pixel
+uniform vec4 uCheek;               // force, strabisme, langue tiree, taille d'un pixel
+uniform vec4 uCoat;                // peau d'emprunt : couleur, force
+uniform float uShell;              // peau d'acier
 uniform vec4 uSleeve;              // couleur de manche, fin
 uniform vec4 uOcc0; uniform vec4 uOcc1;   // mains : centre, rayon (ombre douce sur le corps)
 uniform vec4 uTint;                // lumiere de l'endroit : teinte, force
@@ -91,12 +93,15 @@ float softbox(vec3 r, vec3 d, vec3 u, vec3 s, vec2 size, float blur) {
 void main() {
   vec3 N = normalize(vN);
   vec3 V = normalize(uEye - vW);
-  vec3 alb = vC.rgb; float gloss = vC.a; float flat_ = 0.0; float occ = vA;
+  vec3 alb = vC.rgb; float gloss = max(vC.a, 0.0); float flat_ = 0.0; float occ = vA;
+  // matieres a part : brillance au-dela de 2,6 = metal poli ; negative = lampe allumee
+  float metal = smoothstep(2.45, 2.90, vC.a); float lamp = 1.0 - smoothstep(-0.90, -0.30, vC.a); gloss = mix(gloss, 1.0, metal);
   vec3 deep = alb * alb * vec3(0.80, 0.70, 0.78);
   if (uSkin > 0.5) {
     float hgt = clamp(vW.y / 2.2, 0.0, 1.0);
     alb = mix(vec3(0.985, 0.560, 0.680), vec3(1.0, 0.725, 0.810), smoothstep(0.1, 0.9, hgt));
     deep = vec3(0.90, 0.36, 0.52);
+    alb = mix(alb, uCoat.rgb * mix(0.93, 1.07, smoothstep(0.1, 0.9, hgt)), uCoat.w); deep = mix(deep, uCoat.rgb * uCoat.rgb * 0.78, uCoat.w); metal = uShell;
     gloss = 1.0;
     if (uSleeve.w > 0.01) { float s = smoothstep(uSleeve.w + 0.012, uSleeve.w - 0.012, vT); alb = mix(alb, uSleeve.rgb, s); deep = mix(deep, uSleeve.rgb * uSleeve.rgb * 0.75, s); }
     alb = mix(mix(deep, alb, 0.15), alb, occ);
@@ -136,13 +141,23 @@ void main() {
       float lip = 1.0 - smoothstep(0.0, 0.055, abs(d - 0.02));
       alb = mix(alb, vec3(0.93, 0.42, 0.55), lip * 0.30 * smoothstep(0.02, 0.2, uMouth.x));
       vec3 inside = mix(vec3(0.50, 0.075, 0.150), vec3(0.24, 0.02, 0.07), smoothstep(-0.02, 0.10 + H * 0.4, q.y - bot));
-      vec2 tq = (q - vec2(0.0, bot * 0.0 - H * (1.0 - 0.42 * uMouth.w) - 0.004 + H * 0.10 + 0.06 * uCheek.z)) / vec2(w * 0.72, H * 0.42 + 0.001);
+      vec2 tq = (q - vec2(0.0, bot * 0.0 - H * (1.0 - 0.42 * uMouth.w) - 0.004 + H * 0.10)) / vec2(w * 0.72, H * 0.42 + 0.001);
       float tg = 1.0 - smoothstep(0.92, 1.04, length(tq));
       inside = mix(inside, mix(vec3(0.95, 0.38, 0.45), vec3(1.0, 0.55, 0.58), clamp(tq.y, 0.0, 1.0)), tg);
       float line = aa(abs(d) - 0.0125, px);
       vec3 mc = mix(inside, ink * 1.25, line * (1.0 - 0.45 * smoothstep(0.1, 0.4, uMouth.x)));
       float a = max(in_, line);
       alb = mix(alb, mc, a); flat_ = max(flat_, a * 0.85); gloss = mix(gloss, 0.10 + 0.5 * tg, a); occ = mix(occ, 1.0, a);
+      // la langue tiree : elle sort de la bouche et pend sur le menton
+      if (uCheek.z > 0.02) {
+        vec2 t0 = vec2(0.012, bot + 0.055); vec2 t1 = vec2(0.030, bot - 0.02 - 0.150 * uCheek.z);
+        vec2 ba = t1 - t0; float u = clamp(dot(q - t0, ba) / dot(ba, ba), 0.0, 1.0); vec2 o = q - t0 - ba * u;
+        float r = (0.070 + 0.014 * u) * smoothstep(0.0, 0.35, uCheek.z); float dt = length(o) - r;
+        float shade = (1.0 - smoothstep(0.0, 0.05, dt)) * 0.35 * step(q.y, bot + 0.02); alb = mix(alb, deep, shade);
+        float ta = aa(dt, px); vec3 tc = mix(vec3(1.0, 0.50, 0.56), vec3(0.90, 0.30, 0.40), smoothstep(0.55, 1.0, length(o) / r));
+        tc = mix(tc, vec3(0.80, 0.24, 0.34), (1.0 - smoothstep(0.004, 0.014, abs(o.x))) * smoothstep(0.05, 0.4, u) * (1.0 - smoothstep(0.75, 1.0, u)) * 0.7);
+        alb = mix(alb, tc, ta); flat_ = mix(flat_, 0.55, ta); gloss = mix(gloss, 0.8, ta); occ = mix(occ, 1.0, ta);
+      }
     }
     // yeux
     for (int i = 0; i < 2; i++) {
@@ -166,7 +181,7 @@ void main() {
       float show = 1.0 - e.z;
       float open_ = aa(dd, px) * smoothstep(0.02, 0.10, o) * show;
       // oeil : blanc bombe, iris nuit, reflets
-      vec2 pc = uGaze.xy * vec2(0.052, 0.058) + vec2(-s * 0.014, -0.004);
+      vec2 pc = uGaze.xy * vec2(0.052, 0.058) + vec2(-s * (0.014 + 0.050 * uCheek.y), -0.004);
       float pr = 0.134 * uGaze.z;
       vec2 pq = q - pc; float pd = length(pq) - pr;
       vec3 white = mix(vec3(0.99, 0.985, 1.0), vec3(0.72, 0.66, 0.84), smoothstep(-0.10, 0.0, d) * smoothstep(-0.6, 1.0, k.y));
@@ -246,6 +261,17 @@ void main() {
   col += gloss * fr * cr * (mix(vec3(0.45, 0.22, 0.42), vec3(0.95, 0.80, 0.92), up) * 0.42);
   // renvoi mauve du sol, par en dessous
   col += vec3(0.16, 0.03, 0.12) * clamp(-N.y, 0.0, 1.0) * (0.4 + 0.6 * fr) * mix(0.35, 1.0, uSkin);
+  metal *= 1.0 - flat_;
+  if (metal > 0.01) {
+    // un studio dans le metal : le sol rose, l'horizon sombre, le mur mauve, la lumiere d'en haut
+    vec3 env = mix(vec3(0.72, 0.52, 0.66), vec3(0.46, 0.42, 0.70), smoothstep(-0.55, 0.30, r.y));
+    env = mix(env, vec3(1.0, 0.97, 1.0), 0.85 * smoothstep(0.25, 0.90, r.y));
+    // (le sol s'assombrit vers le bas, l'horizon est doux : pas de ligne en travers du visage)
+    env *= mix(0.42, 1.0, smoothstep(-0.95, -0.25, r.y)) * (1.0 - 0.34 * (1.0 - smoothstep(0.0, 0.42, abs(r.y + 0.02))));
+    vec3 mc = alb * (env * 1.12 + 0.16) * mix(0.42, 1.0, ao) + (vec3(1.0, 0.98, 0.96) * (0.60 * s1 + 0.18 * s1b) + vec3(0.72, 0.76, 1.0) * 0.45 * s2) * cr + alb * fr * 0.35;
+    col = mix(col, mc, metal);
+  }
+  col = mix(col, vC.rgb, lamp * (1.0 - uSkin));
   col *= mix(vec3(1.0), uTint.rgb, uTint.w);
   if (uLampC.a > 0.0) {
     vec3 d = uLamp.xyz - vW; float q = length(d); float k = clamp(1.0 - q / uLamp.w, 0.0, 1.0); k *= k * (0.30 + 0.70 * clamp(dot(N, d / q) * 0.8 + 0.2, 0.0, 1.0));
