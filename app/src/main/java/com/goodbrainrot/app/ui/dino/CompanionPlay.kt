@@ -160,8 +160,8 @@ internal class CompanionPlay(private val mind: DinoMind, private val rnd: Random
             1 -> { mind.head(bx, bz, 1.5f, 0.1f); b.dash = 2f; b.flap = 46f + 14f * sin(t * 22f); if (t > 0.75f) { v = 2.1f; b.wantYaw = b.yaw; mind.cue(Cue.HOP); next() } }
             2 -> { // le plongeon, puis la glissade qui s'épuise en tournant
                 locked = true; val k = smooth(0f, 0.42f, t); b.loose = smooth(0f, 0.16f, t); b.hop = 0.10f * 4f * (t / 0.42f) * (1f - t / 0.42f).coerceAtLeast(0f); b.tip = 82f * k; b.nod = -60f * k; b.flap = 46f - 16f * k + 5f * sin(t * 9f); if (t > 0.40f) once(Cue.SLIDE)
-                v = max(0f, v - dt * (if (t > 0.4f) 0.95f else 0f)); val dx = b.x - mind.homeX; val dz = b.z - mind.homeZ; val out = sqrt(dx * dx + dz * dz)
-                // près du bord, il vire vers le milieu
+                val dx = b.x - mind.homeX; val dz = b.z - mind.homeZ; val out = sqrt(dx * dx + dz * dz); v = max(0f, v - dt * ((if (t > 0.4f) 0.95f else 0f) + 5f * smooth(mind.roam * 0.95f, mind.roam * 1.5f, out)))
+                // près du bord, il vire vers le milieu et freine
                 val home = wrap(atan2(-dx, -dz) / RAD - b.yaw); val bend = side * 26f + home.coerceIn(-60f, 60f) * 1.6f * smooth(mind.roam * 0.55f, mind.roam * 1.05f, out); b.yaw = wrap(b.yaw + bend * min(1f, v) * dt); b.wantYaw = b.yaw; b.tilt = side * 5f
                 b.x += sin(b.yaw * RAD) * v * dt; b.z += cos(b.yaw * RAD) * v * dt; if (v < 0.05f) next()
             }
