@@ -95,18 +95,18 @@ internal class Beast(val look: Buddy, val growth: Int, detail: Float = 1f) {
         }
         // ---- corps : le poil suit chaque muscle, partagé en douceur aux articulations
         val dirs = a.comb; val broad = (a.body[0].d / 0.25f).coerceIn(1f, 1.28f); val skull = (a.head[0].d / 0.20f).coerceIn(1f, 1.22f)
-        put(Sculpt.skin({ x, y, z -> blend(a.body, x, y, z) }, Sculpt.box(a.body), 0.0360f * broad / detail), { bw -> Sculpt.weights(a.body, s.x, s.y, s.z, bw, sum, Bone::other); bw[3] = 0f }, { d ->
+        put(Sculpt.skin({ x, y, z -> blend(a.body, x, y, z) }, Sculpt.box(a.body), 0.0440f * broad / detail), { bw -> Sculpt.weights(a.body, s.x, s.y, s.z, bw, sum, Bone::other); bw[3] = 0f }, { d ->
             d.fill(0f); var near = 9f; for (p in a.body) near = min(near, p.dist(s.ax, s.y, s.z)); for ((i, p) in a.body.withIndex()) { val f = exp(-(p.dist(s.ax, s.y, s.z) - near) / 0.05f); val c = dirs[i]; val l = sqrt(c[0] * c[0] + c[1] * c[1] + c[2] * c[2]); d[0] += f * c[0] / l * (if (s.x < 0f) -1f else 1f); d[1] += f * c[1] / l; d[2] += f * c[2] / l } })
         // ---- tête : le poil fuit la truffe ; le menton suit la mâchoire
         val m = a.mouth
-        put(Sculpt.skin({ x, y, z -> blend(a.head, x, y, z) }, Sculpt.box(a.head), 0.0225f * skull / detail), { bw ->
+        put(Sculpt.skin({ x, y, z -> blend(a.head, x, y, z) }, Sculpt.box(a.head), 0.0270f * skull / detail), { bw ->
             val j = sstep(m[0] + 0.004f, m[0] - 0.020f, s.y) * sstep(m[1] - 0.02f, m[1] + 0.05f, s.z); bw[0] = Bone.HEAD.toFloat(); bw[1] = Bone.JAW.toFloat(); bw[2] = 0f; bw[4] = 1f - j; bw[5] = j; bw[6] = 0f
         }, { d -> d[0] = s.x; d[1] = s.y - a.nose[0]; d[2] = s.z - a.nose[1] - 0.02f; val l = sqrt(d[0] * d[0] + d[1] * d[1] + d[2] * d[2]) + 1e-5f; for (i in 0..2) d[i] /= l; d[1] -= 0.35f })
         lid = run { s.x = a.eye[0]; s.y = a.eye[1] + a.eye[3] * (if (look.kind == Kind.CLOUD || a.beak) -1.4f else 1.5f); s.z = a.eye[2] + a.eye[3]; s.bone = Bone.HEAD; a.paint(s); floatArrayOf(s.r * 0.86f, s.g * 0.86f, s.b * 0.86f) }
         val hb = k.one(Bone.HEAD)
         // ---- pattes : poings et pieds, plus finement sculptés
         fun limb(f: List<Prim>, bone: Int, h: Float, comb: FloatArray) { if (f.isEmpty()) return; val box = Sculpt.box(f, 0.03f)
-            put(Sculpt.skin({ x, y, z -> blend(f, x, y, z) }, box, h / detail), { bw -> val q = (if (s.x < 0f) Bone.other(bone) else bone).toFloat(); bw.fill(0f); bw[0] = q; bw[1] = q; bw[2] = q; bw[4] = 1f }, { d -> d[0] = comb[0] * (if (s.x < 0f) -1f else 1f); d[1] = comb[1]; d[2] = comb[2] }, false) }
+            put(Sculpt.skin({ x, y, z -> blend(f, x, y, z) }, box, 1.2f * h / detail), { bw -> val q = (if (s.x < 0f) Bone.other(bone) else bone).toFloat(); bw.fill(0f); bw[0] = q; bw[1] = q; bw[2] = q; bw[4] = 1f }, { d -> d[0] = comb[0] * (if (s.x < 0f) -1f else 1f); d[1] = comb[1]; d[2] = comb[2] }, false) }
         val f = floatArrayOf(a.hand[0] - a.elbow[0], a.hand[1] - a.elbow[1], a.hand[2] - a.elbow[2]); limb(a.paw, Bone.ARM + 2, max(0.0105f, a.paw[0].d * 0.17f), f); limb(a.foot, Bone.LEG + 2, max(0.012f, a.foot[0].d * 0.16f), floatArrayOf(0f, -0.4f, 1f))
         // ---- oreilles
         for (e in a.ears) for (sd in intArrayOf(1, -1)) ear(k, s, e, sd)
