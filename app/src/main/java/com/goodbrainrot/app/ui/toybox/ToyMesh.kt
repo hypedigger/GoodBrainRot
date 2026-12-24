@@ -1,4 +1,4 @@
-package com.goodbrainrot.app.ui.clay
+package com.goodbrainrot.app.ui.toybox
 
 import android.opengl.GLES30
 import java.nio.ByteBuffer

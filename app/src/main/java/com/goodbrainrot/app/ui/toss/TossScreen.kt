@@ -60,20 +60,22 @@ import com.goodbrainrot.app.data.HighScores
 import com.goodbrainrot.app.data.Profiles
 import com.goodbrainrot.app.data.Rewards
 import com.goodbrainrot.app.ui.BackButton
+import com.goodbrainrot.app.ui.GamePauseMenu
+import com.goodbrainrot.app.ui.rememberGamePause
 import com.goodbrainrot.app.ui.KeepFullFrameRate
 import com.goodbrainrot.app.ui.QuizInk
 import com.goodbrainrot.app.ui.QuizText
 import com.goodbrainrot.app.ui.jump.hand
 import com.goodbrainrot.app.ui.quizPaper
 import com.goodbrainrot.app.ui.quizStar
-import com.goodbrainrot.app.ui.clay.GlassChip
-import com.goodbrainrot.app.ui.clay.PlayButton
-import com.goodbrainrot.app.ui.clay.ToyCache
-import com.goodbrainrot.app.ui.clay.ToyEnd
-import com.goodbrainrot.app.ui.clay.ToyRenderer
-import com.goodbrainrot.app.ui.clay.ToyStage
-import com.goodbrainrot.app.ui.clay.ToyTitle
-import com.goodbrainrot.app.ui.clay.ToyVoice
+import com.goodbrainrot.app.ui.toybox.GlassChip
+import com.goodbrainrot.app.ui.toybox.PlayButton
+import com.goodbrainrot.app.ui.toybox.ToyCache
+import com.goodbrainrot.app.ui.toybox.ToyEnd
+import com.goodbrainrot.app.ui.toybox.ToyRenderer
+import com.goodbrainrot.app.ui.toybox.ToyStage
+import com.goodbrainrot.app.ui.toybox.ToyTitle
+import com.goodbrainrot.app.ui.toybox.ToyVoice
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
@@ -114,7 +116,9 @@ fun TossScreen(onBack: () -> Unit, onOpenReward: (String) -> Unit) {
         val best = list.max(); val old = HighScores.best(board); val record = HighScores.record(board, best); val coins = Rewards.toss(list.size, right); Settings.addCoins(coins)
         asking = null; result = Result(list, record && old > 0, maxOf(old, best), coins)
     }
-    BackHandler(enabled = playing || asking != null || result != null) { menu() }
+    BackHandler(enabled = !playing && (asking != null || result != null)) { menu() }
+    val pause = rememberGamePause(playing)
+    LaunchedEffect(pause.open) { touching = false; if (pause.open) ToyVoice.hush() }
 
     LaunchedEffect(scene) {
         while (true) {
@@ -145,7 +149,7 @@ fun TossScreen(onBack: () -> Unit, onOpenReward: (String) -> Unit) {
             AnimatedVisibility(ready, enter = fadeIn(), exit = fadeOut()) { Menu(land, unit, board) { begin(false) } }
             BackButton(onBack = onBack, modifier = Modifier.align(Alignment.TopStart).padding(start = 4.dp))
         } else if (result == null) {
-            BackButton(onBack = { menu() }, modifier = Modifier.align(Alignment.TopStart).padding(start = 4.dp))
+            BackButton(onBack = { if (playing) pause.show() else menu() }, modifier = Modifier.align(Alignment.TopStart).padding(start = 4.dp))
             // les trois lancers, chacun à sa couleur
             Row(Modifier.align(Alignment.TopEnd).padding(top = 9.dp, end = 10.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 for (i in 0 until rules.throws) {
@@ -159,6 +163,7 @@ fun TossScreen(onBack: () -> Unit, onOpenReward: (String) -> Unit) {
         asking?.let { list -> Question(list, land, unit, bars = rules.bars) { finish(list, it) } }
     }
     result?.let { r -> ToyEnd(stringResource(if (r.record) R.string.champion else R.string.end_well_done), r.earned, r.record, onBack = onBack, onReplay = { begin(true) }, onOpenReward = onOpenReward) { m, u -> ResultCard(r, m, u) } }
+    GamePauseMenu(pause, Color(0xFF1F4F9C), onRestart = { begin(true) }, onQuit = { menu() })
 }
 
 
