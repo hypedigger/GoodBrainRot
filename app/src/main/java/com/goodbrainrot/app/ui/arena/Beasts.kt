@@ -33,7 +33,7 @@ internal class Beasts {
             o.mesh.bind(gen); o.mesh.draw(); GLES20.glDisable(GLES20.GL_BLEND) }
         // les couches : la part de chaque poil dans le pixel choisit les échantillons, sans rien trier
         lights(shell); GLES20.glUniform1i(shell.u("uFur"), 2); GLES20.glColorMask(true, true, true, false); GLES20.glEnable(GLES20.GL_SAMPLE_ALPHA_TO_COVERAGE); GLES20.glEnable(GLES20.GL_CULL_FACE)
-        for (i in 0 until used) { val o = list[i]; val n = o.n ?: continue; val k = maxOf(5, (layers * o.shells).toInt()); bones(shell, o); GLES20.glUniform4fv(shell.u("uTint"), 1, o.tint, 0); GLES20.glUniform4fv(shell.u("uDrag"), 1, o.drag, 0); GLES20.glUniform1f(shell.u("uShells"), k.toFloat()); GLES20.glUniform1f(shell.u("uFine"), n.a.fine)
+        for (i in 0 until used) { val o = list[i]; val n = o.n ?: continue; val k = maxOf(1, (layers * o.shells).toInt()); bones(shell, o); GLES20.glUniform4fv(shell.u("uTint"), 1, o.tint, 0); GLES20.glUniform4fv(shell.u("uDrag"), 1, o.drag, 0); GLES20.glUniform1f(shell.u("uShells"), k.toFloat()); GLES20.glUniform1f(shell.u("uFine"), n.a.fine)
             brow(shell, o, n); o.mesh.bind(gen); o.mesh.shells(k) }
         GLES20.glDisable(GLES20.GL_CULL_FACE); GLES20.glDisable(GLES20.GL_SAMPLE_ALPHA_TO_COVERAGE); GLES20.glColorMask(true, true, true, true); GLES20.glDisableVertexAttribArray(5); GLES20.glDisableVertexAttribArray(6)
     }
