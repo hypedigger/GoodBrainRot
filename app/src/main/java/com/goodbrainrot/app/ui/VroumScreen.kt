@@ -42,6 +42,7 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
@@ -75,6 +76,11 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.onClick
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.semantics
 import com.goodbrainrot.app.Haptics
 import com.goodbrainrot.app.R
 import com.goodbrainrot.app.Settings
@@ -691,6 +697,9 @@ fun VroumScreen(onBack: () -> Unit, garage: String? = null) {
 @Composable
 internal fun JumpButton(modifier: Modifier = Modifier, cooldown: Float = 0f, frame: Int = 0, airborne: Boolean = false, onJump: () -> Unit) {
     @Suppress("UNUSED_EXPRESSION") frame
+    // (« recommencer » change de partie sans refaire le bouton : toujours le dernier [onJump] reçu, jamais celui de la partie d'avant)
+    val tap by rememberUpdatedState(onJump)
+    val name = stringResource(R.string.arena_hop)
     val press = remember { Animatable(1f) }
     val scope = rememberCoroutineScope()
     val bob = rememberInfiniteTransition(label = "jumpBob").animateFloat(
@@ -712,10 +721,11 @@ internal fun JumpButton(modifier: Modifier = Modifier, cooldown: Float = 0f, fra
                 .clip(CircleShape)
                 .background(if (ready) Brush.verticalGradient(listOf(Color(0xFF6ED3FF), V_BLUE)) else Brush.verticalGradient(listOf(Color(0xAA8A93A8), Color(0xAA5C6478))))
                 .border(4.dp, Color.White.copy(alpha = if (ready) 0.9f else 0.5f), CircleShape)
+                .semantics { contentDescription = name; role = Role.Button; onClick { tap(); true } }
                 .pointerInput(Unit) {
                     // (le jeu décide : saut, figure en l'air sur un ressort, ou rien pendant la recharge)
                     detectTapGestures(onPress = {
-                        onJump(); scope.launch { press.snapTo(0.84f); press.animateTo(1f, spring(dampingRatio = 0.35f, stiffness = 520f)) }
+                        tap(); scope.launch { press.snapTo(0.84f); press.animateTo(1f, spring(dampingRatio = 0.35f, stiffness = 520f)) }
                         tryAwaitRelease()
                     })
                 },

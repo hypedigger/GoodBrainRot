@@ -385,6 +385,7 @@
     <string name="vroum_w_flame">¡LLAMAS!</string>
     <string name="vroum_w_magnet">¡IMÁN!</string>
     <string name="vroum_w_shield">¡ESCUDO!</string>
+    <string name="vroum_w_jelly">Gelatina</string>
     <string name="vroum_boost">BOOST</string>
     <string name="vroum_res_takedowns">Takedowns: %1$d</string>
     <string name="vroum_tuto_boost">Toca BOOST para quemar una barra. Choca a los coches por detrás, ¡esquiva los de faros!</string>

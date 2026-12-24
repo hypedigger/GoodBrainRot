@@ -386,6 +386,7 @@
     <string name="vroum_w_flame">ОГОНЬ!</string>
     <string name="vroum_w_magnet">МАГНИТ!</string>
     <string name="vroum_w_shield">ЩИТ!</string>
+    <string name="vroum_w_jelly">Желе</string>
     <string name="vroum_boost">БУСТ</string>
     <string name="vroum_res_takedowns">Таранов: %1$d</string>
     <string name="vroum_tuto_boost">Жми БУСТ — сгорает одна шкала. Тарань машины сзади, уворачивайся от встречных с фарами!</string>
