@@ -8,7 +8,6 @@
     <string name="mu_giraffe">Жираф</string>
     <string name="mu_lion">Лев</string>
     <string name="mu_polar_bear">Белый медведь</string>
-    <string name="mu_gorilla">Горилла</string>
     <string name="mu_horse">Лошадь</string>
     <string name="mu_crocodile">Нильский крокодил</string>
     <string name="mu_penguin">Императорский пингвин</string>
@@ -42,11 +41,6 @@
     <string name="mu_polar_bear_head">Носом он находит тюленей, спрятанных под снегом.</string>
     <string name="mu_polar_bear_ears">Уши у него маленькие, чтобы не терять тепло.</string>
     <string name="mu_polar_bear_size">Это самый большой медведь в мире. Стоя он бывает высотой до трёх метров.</string>
-    <string name="mu_gorilla_arms">Он ходит, опираясь на сжатые кулаки.</string>
-    <string name="mu_gorilla_body">Когда самец взрослеет, шерсть на его спине становится серебристой.</string>
-    <string name="mu_gorilla_head">У каждой гориллы свой особенный нос. По нему учёные их различают.</string>
-    <string name="mu_gorilla_legs">Каждый вечер он строит себе новую постель из листьев.</string>
-    <string name="mu_gorilla_size">Стоя он ростом со взрослого человека, но весит как двое.</string>
     <string name="mu_horse_legs">Она может спать стоя и не падать.</string>
     <string name="mu_horse_ears">Её уши поворачиваются туда, где слышен звук.</string>
     <string name="mu_horse_head">Глаза у неё по бокам: она видит почти всё вокруг.</string>

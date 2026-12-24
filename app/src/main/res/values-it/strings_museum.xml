@@ -8,7 +8,6 @@
     <string name="mu_giraffe">La giraffa</string>
     <string name="mu_lion">Il leone</string>
     <string name="mu_polar_bear">L’orso polare</string>
-    <string name="mu_gorilla">Il gorilla</string>
     <string name="mu_horse">Il cavallo</string>
     <string name="mu_crocodile">Il coccodrillo del Nilo</string>
     <string name="mu_penguin">Il pinguino imperatore</string>
@@ -42,11 +41,6 @@
     <string name="mu_polar_bear_head">Con il naso trova le foche nascoste sotto la neve.</string>
     <string name="mu_polar_bear_ears">Le sue orecchie sono piccolissime: perdono pochissimo calore.</string>
     <string name="mu_polar_bear_size">È l’orso più grande del mondo. In piedi può arrivare a tre metri.</string>
-    <string name="mu_gorilla_arms">Cammina appoggiandosi sui pugni chiusi.</string>
-    <string name="mu_gorilla_body">Quando il maschio diventa adulto, il pelo della schiena diventa argentato.</string>
-    <string name="mu_gorilla_head">Ogni gorilla ha un naso diverso. È così che gli scienziati li riconoscono.</string>
-    <string name="mu_gorilla_legs">Ogni sera si costruisce un nuovo letto di foglie.</string>
-    <string name="mu_gorilla_size">In piedi è alto come un adulto, ma pesa come due.</string>
     <string name="mu_horse_legs">Può dormire in piedi senza cadere.</string>
     <string name="mu_horse_ears">Le sue orecchie si girano verso i rumori che sente.</string>
     <string name="mu_horse_head">Ha gli occhi ai lati: vede quasi tutto intorno a sé.</string>
