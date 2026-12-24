@@ -85,7 +85,7 @@ internal object BeastGeo {
             d = smin(d, muzzle(ax, y, z), 0.09f)
             d = smin(d, ell(x, y + 0.42f, z - 0.36f, 0.27f, 0.18f, 0.24f), 0.14f)                   // menton
             d = min(d, ear(ax, y, z))
-            return min(d, nose(ax, y, z))
+            return smin(d, nose(ax, y, z), 0.035f)
         }
         fun muzzle(ax: Float, y: Float, z: Float) = ell(ax - 0.155f, y + 0.185f, z - 0.545f, 0.235f, 0.180f, 0.215f)
         fun nose(ax: Float, y: Float, z: Float): Float {
@@ -154,8 +154,7 @@ internal object BeastGeo {
             d = smin(d, ell(x, y - ARM - 0.14f, z, 0.185f, 0.170f, 0.125f), 0.07f)
             for (k in 0..3) { val a = (k - 1.5f) * 0.46f; d = smin(d, ell(x - sin(a) * 0.178f, y - ARM - 0.145f - cos(a) * 0.150f, z - 0.005f, 0.066f, 0.080f, 0.075f), 0.016f) }
             // coussinets : à peine bombés
-            d = min(d, pads(x, y, z))
-            return d
+            return smin(d, pads(x, y, z), 0.014f)
         }
         private fun pads(x: Float, y: Float, z: Float): Float {
             var d = ell(x, y - ARM - 0.115f, z - 0.105f, 0.088f, 0.072f, 0.040f)
@@ -183,7 +182,7 @@ internal object BeastGeo {
             d = smin(d, ell(x, y + 0.175f, z - 0.50f, 0.265f, 0.175f, 0.33f), 0.15f)
             d = smin(d, ell(x, y + 0.40f, z - 0.36f, 0.24f, 0.15f, 0.23f), 0.13f)
             d = smin(d, ear(ax, y, z), 0.05f)
-            return min(d, nose(x, y, z))
+            return smin(d, nose(x, y, z), 0.035f)
         }
         fun nose(x: Float, y: Float, z: Float) = ell(x, y + 0.075f, z - 0.815f, 0.088f, 0.066f, 0.070f)
         /** Triangle arrondi, creusé devant, un peu penché. */
@@ -243,7 +242,19 @@ internal object BeastGeo {
     // ------------------------------------------------------------------ la langue et la scène
     private object Tongue : Solid {
         private val C = floatArrayOf(0f, 0f, 0f, 0f, 0.010f, 0.10f, 0f, -0.010f, 0.185f, 0f, -0.075f, 0.235f, 0f, -0.16f, 0.250f, 0f, -0.27f, 0.240f)
-        override fun d(x: Float, y: Float, z: Float): Float { val s = chain(x * 0.40f, y, z, C, 0.050f, 0.050f); return s + 0.011f * smooth(1f - abs(x) / 0.030f) * smooth((z - 0.05f) * 8f) * smooth((y + 0.29f) * 14f) }
+        private const val WIDE = 0.128f; private const val THICK = 0.047f
+        /** Un ruban dodu : plat, bombé sur les bords, le bout bien rond, un sillon au milieu. */
+        override fun d(x: Float, y: Float, z: Float): Float {
+            var best = 9f; var at = 0f; var run = 0f
+            for (i in 0 until C.size / 3 - 1) {
+                val a = i * 3; val v = C[a + 4] - C[a + 1]; val w = C[a + 5] - C[a + 2]; val l = len2(v, w); val t = (((y - C[a + 1]) * v + (z - C[a + 2]) * w) / (l * l)).coerceIn(0f, 1f)
+                val d = len2(y - C[a + 1] - v * t, z - C[a + 2] - w * t); if (d < best) { best = d; at = run + l * t }
+                run += l
+            }
+            val e = ((at - run + 0.135f) / 0.135f).coerceIn(0f, 0.985f); val wide = WIDE * kotlin.math.sqrt(1f - e * e); val thick = THICK * (1f - 0.35f * e * e)
+            val groove = 0.010f * smooth(1f - abs(x) / 0.030f) * smooth((run - at - 0.07f) * 14f) * smooth(at * 10f)
+            return (len2(x / wide, best / thick) - 1f) * thick * 0.8f + groove
+        }
     }
     private object Frame3 : Solid {
         override fun d(x: Float, y: Float, z: Float): Float {

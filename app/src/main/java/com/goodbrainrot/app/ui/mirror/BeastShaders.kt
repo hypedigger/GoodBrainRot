@@ -60,7 +60,7 @@ void main() {
     // bouche
     {
       float open = uMouth.x; float smile = uMouth.y; float kiss = uMouth.z;
-      float w = uAtMouth.y * (1.0 + 0.16 * smile) * (1.0 - 0.56 * kiss) * (1.0 - 0.10 * open); float H = 0.335 * open + 0.085 * kiss;
+      float w = uAtMouth.y * (1.0 + 0.16 * smile) * (1.0 - 0.68 * kiss) * (1.0 - 0.10 * open); float H = 0.335 * open + 0.105 * kiss;
       vec2 q = f - vec2(0.0, uAtMouth.x + 0.012 * open);
       float x = clamp(q.x / w, -1.0, 1.0); float s = sqrt(max(1.0 - x * x, 0.0));
       float bow = smile * 0.085; float two = 0.040 * (1.0 - kiss) * (1.0 - 0.35 * open);
@@ -83,7 +83,7 @@ void main() {
       inside = mix(inside, tc, tg);
       float line = aa(abs(d) - mix(0.0125, 0.0085, big), px);
       // du nez a la bouche
-      float up = clamp(q.y, 0.0, uAtMouth.z - uAtMouth.x); line = max(line, aa(length(vec2(q.x, q.y - up)) - 0.0095, px) * (1.0 - kiss * 0.6));
+      float up = clamp(q.y, 0.0, uAtMouth.z - uAtMouth.x); line = max(line, aa(length(vec2(q.x, q.y - up)) - 0.0095, px) * (1.0 - kiss));
       vec3 mc = mix(inside, ink, line * (1.0 - 0.35 * big)); float a = max(in_, line);
       alb = mix(alb, mc, a); flat_ = max(flat_, a * 0.88); gloss = mix(gloss, 0.08 + 0.55 * tg, a);
     }
