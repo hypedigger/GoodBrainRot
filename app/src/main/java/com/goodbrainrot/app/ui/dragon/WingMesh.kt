@@ -7,6 +7,7 @@ import kotlin.math.abs
 import kotlin.math.cos
 import kotlin.math.max
 import kotlin.math.min
+import kotlin.math.pow
 import kotlin.math.sin
 import kotlin.math.sqrt
 
@@ -22,7 +23,7 @@ internal class Mesh(val data: ByteBuffer, val index: Buffer, val count: Int, val
 /** Matières (couches de la texture commune). */
 internal object Mat { const val ROCK = 0; const val GRASS = 1; const val SNOW = 2; const val STONE = 3; const val SCALE = 4; const val SKIN = 5; const val BARK = 6; const val ROOF = 7
     /** Au-delà : sans texture, lumineux, étoffe. */
-    const val PLAIN = 8; const val GLOWS = 9; const val CLOTH = 10; const val GOLD = 11; const val ICE = 12; const val DARK = 13 }
+    const val PLAIN = 8; const val GLOWS = 9; const val CLOTH = 10; const val GOLD = 11; const val ICE = 12; const val DARK = 13; const val FOAM = 14 }
 
 internal class Shaper {
     private var v = FloatArray(8 * 4096); private var c = IntArray(4096); private var m = IntArray(4096); var n = 0; private set
@@ -120,31 +121,33 @@ internal class Shaper {
     }
 }
 
-/** Les arbres : un sapin et un feuillu, de près et de loin. Hauteur : 12 m à l'échelle 1. */
+/** Les arbres : un sapin et un feuillu, de près, à mi-distance et de loin. Hauteur : 12 m à l'échelle 1. */
 internal object WingTrees {
-    fun all(): Array<Mesh> { val nz = WingNoise(5); return arrayOf(fir(true), fir(false), oak(true, nz), oak(false, nz)) }
+    fun all(): Array<Mesh> { val nz = WingNoise(5); return Array(6) { if (it < 3) fir(it) else oak(it - 3, nz) } }
 
-    private fun fir(near: Boolean) = Shaper().apply {
-        alpha = 0; paint(0x4A382A, Mat.BARK); if (near) lathe(6, floatArrayOf(0.34f, 0f, 0.20f, 5f), foot = 120)
-        alpha = 255; val lay = if (near) 8 else 4; val seg = if (near) 11 else 6
+    /** Des rameaux tombants autour d'un cœur sombre ; de loin, des cônes en étoile. */
+    private fun fir(lod: Int) = Shaper().apply {
+        alpha = 0; paint(0x4A382A, Mat.BARK); if (lod == 0) lathe(6, floatArrayOf(0.34f, 0f, 0.20f, 5f), foot = 120)
+        alpha = 255; val lay = if (lod == 0) 6 else 4; val seg = 6; val thin = if (lod == 2) 1f else 0.52f
         for (k in 0 until lay) {
-            val u = k / (lay - 1f); val y0 = mix(1.7f, 9.6f, u); val r = mix(2.75f, 0.62f, u) * (0.92f + 0.16f * chance(k, 3)); val hh = mix(3.0f, 2.5f, u); val c = p(0f, y0 + hh, 0f, 0f, 1f, 0f, 235, 0x90C080 + 0)
-            var pr = -1; var pin = -1; var f0 = 0; var i0 = 0
-            for (j in 0..seg) { val a = (j % seg) * TAU_F / seg + k * 0.9f; val tip = r * (if (j % 2 == 0) 1f else 0.66f) * (0.86f + 0.28f * chance2(j % seg, k, 7)); val dy = if (j % 2 == 0) -0.42f else 0.16f; val g = if (j % 2 == 0) 0xB0F0A0 else 0x507050
-                val e = p(cos(a) * tip, y0 + dy * (0.5f + 0.5f * r / 2.7f), sin(a) * tip, cos(a) * 0.86f, 0.62f, sin(a) * 0.86f, if (j % 2 == 0) 235 else 150, g); val q = p(cos(a) * tip * 0.35f, y0 + 0.55f, sin(a) * tip * 0.35f, cos(a) * 0.3f, -0.7f, sin(a) * 0.3f, 60, 0x304030)
-                if (j > 0) { tri(pr, c, e); if (near) quad(pr, e, q, pin) } else { f0 = e; i0 = q }; pr = e; pin = q }
+            val u = k / (lay - 1f); val y0 = mix(1.7f, 9.6f, u); val r = mix(2.75f, 0.62f, u) * (0.92f + 0.16f * chance(k, 3)) * thin; val hh = mix(3.0f, 2.5f, u); val dark = lod < 2; val c = p(0f, y0 + hh, 0f, 0f, 1f, 0f, if (dark) 130 else 235, if (dark) 0x405040 else 0x90C080); var pr = -1; var f0 = 0
+            for (j in 0..seg) { val a = (j % seg) * TAU_F / seg + k * 0.9f; val tip = r * (if (j % 2 == 0 || dark) 1f else 0.66f) * (0.86f + 0.28f * chance2(j % seg, k, 7)); val e = p(cos(a) * tip, y0 - 0.1f, sin(a) * tip, cos(a) * 0.86f, 0.62f, sin(a) * 0.86f, if (dark) 90 else if (j % 2 == 0) 235 else 150, if (dark) 0x304030 else if (j % 2 == 0) 0xB0F0A0 else 0x507050); if (j > 0) tri(pr, c, e) else f0 = e; pr = e }
         }
+        if (lod < 2) { while (n % 4 != 0) p(0f, 0f, 0f, 0f, 1f, 0f); soft = 180; val rows = if (lod == 0) 11 else 7
+            for (k in 0 until rows) { val u = k / (rows - 1f); val y0 = mix(1.5f, 10.6f, u); val r = mix(3.25f, 0.75f, u.pow(0.9f)); val m = if (lod == 0) (if (k < 7) 7 else 5) else (if (k < 4) 5 else 4)
+                for (j in 0 until m) { val a = (j + 0.35f * chance2(k, j, 1)) * TAU_F / m + k * 1.13f; val l = r * (0.86f + 0.30f * chance2(k, j, 2)); val w = l * (if (lod == 0) 0.50f else 0.66f) + 0.15f; val dx = cos(a); val dz = sin(a); val drop = l * (0.30f - 0.42f * u + 0.16f * chance2(k, j, 3)); val g = if (chance2(k, j, 4) < 0.5f) 0x98D090 else 0x78B078; val dy = y0 + 0.35f * chance2(k, j, 5); val tilt = (chance2(k, j, 6) - 0.5f) * 0.5f * w
+                    val q0 = p(-dz * w, dy + 0.25f + tilt, dx * w, dx * 0.45f - dz * 0.3f, 0.75f, dz * 0.45f + dx * 0.3f, 105, g); val q1 = p(dz * w, dy + 0.25f - tilt, -dx * w, dx * 0.45f + dz * 0.3f, 0.75f, dz * 0.45f - dx * 0.3f, 105, g); val q2 = p(dx * l + dz * w, dy - drop - tilt, dz * l - dx * w, dx * 0.8f + dz * 0.35f, 0.55f, dz * 0.8f - dx * 0.35f, 255, g); val q3 = p(dx * l - dz * w, dy - drop + tilt, dz * l + dx * w, dx * 0.8f - dz * 0.35f, 0.55f, dz * 0.8f + dx * 0.35f, 255, g); quad(q0, q1, q2, q3) } }; soft = 0 }
     }.build()
 
-    private fun oak(near: Boolean, nz: WingNoise) = Shaper().apply {
-        alpha = 0; paint(0x5A4632, Mat.BARK); if (near) { tube(6, floatArrayOf(0f, 0f, 0f, 0.42f, 0.1f, 2.4f, 0f, 0.30f, 0.3f, 5f, 0.2f, 0.2f), 120); tube(5, floatArrayOf(0.1f, 2.6f, 0f, 0.2f, 1.6f, 4.8f, 0.5f, 0.12f), 200) } else lathe(4, floatArrayOf(0.4f, 0f, 0.2f, 4f), foot = 120)
-        alpha = 255; col = 0x90C090; val list = if (near) arrayOf(floatArrayOf(0f, 7.0f, 0f, 3.0f), floatArrayOf(2.0f, 5.6f, 0.7f, 2.2f), floatArrayOf(-1.9f, 5.5f, 1.0f, 2.1f), floatArrayOf(-0.4f, 5.4f, -2.1f, 2.2f), floatArrayOf(0.7f, 8.9f, 0.4f, 2.0f), floatArrayOf(0.9f, 5.0f, 2.0f, 1.8f)) else arrayOf(floatArrayOf(0f, 6.7f, 0f, 3.5f))
-        for ((i, b) in list.withIndex()) { val k = if (near) 0.80f else 1f; col = if (near) 0x405040 else if (i % 2 == 0) 0x90D090 else 0x78A878; blob(b[0], b[1], b[2], b[3] * k, b[3] * 0.86f * k, b[3] * k, if (near) 4 else 5, 7, 0.34f, i + 1, nz, 70) }
-        // de près : de vrais bouquets de feuilles autour des boules
-        if (near) { while (n % 4 != 0) p(0f, 0f, 0f, 0f, 1f, 0f); soft = 255
-            for ((i, b) in list.withIndex()) { val m = (b[3] * 7f).toInt(); for (j in 0 until m) { val u = 1f - 1.75f * (j + 0.5f) / m; val a = j * 2.39996f + i; val c = sqrt(max(0f, 1f - u * u)); val nx = c * cos(a); val nz2 = c * sin(a); val r = b[3] * (0.86f + 0.24f * chance2(i, j, 1)); val cx = b[0] + nx * r; val cy = b[1] + u * r * 0.86f; val cz = b[2] + nz2 * r; val s = 1.25f + 0.6f * chance2(i, j, 2); val t = chance2(i, j, 3) * TAU_F
-                // un plan presque tangent, basculé au hasard
-                var fx = nx + (chance2(i, j, 4) - 0.5f) * 1.3f; var fy = u + (chance2(i, j, 5) - 0.5f) * 1.3f; var fz = nz2 + (chance2(i, j, 6) - 0.5f) * 1.3f; var l = 1f / sqrt(fx * fx + fy * fy + fz * fz); fx *= l; fy *= l; fz *= l; var ux = -fz; val uy = 0f; var uz = fx; l = 1f / sqrt(ux * ux + uz * uz + 1e-6f); ux *= l; uz *= l; val vx = fy * uz - fz * uy; val vy = fz * ux - fx * uz; val vz = fx * uy - fy * ux
-                col = if (chance2(i, j, 7) < 0.5f) 0xA0E0A0 else 0x70B070; val al = mix(110f, 255f, sat(u * 0.5f + 0.6f)).toInt(); val q = IntArray(4); for (k in 0..3) { val g = t + k * PI_F / 2f; val a1 = cos(g) * s; val a2 = sin(g) * s; q[k] = p(cx + ux * a1 + vx * a2, cy + uy * a1 + vy * a2, cz + uz * a1 + vz * a2, nx, u + 0.25f, nz2, al) }; quad(q[0], q[1], q[2], q[3]) } }; soft = 0 }
+    /** Des bouquets de feuilles autour de cœurs sombres ; de loin, une seule boule. */
+    private fun oak(lod: Int, nz: WingNoise) = Shaper().apply {
+        alpha = 0; paint(0x5A4632, Mat.BARK); if (lod == 0) { tube(6, floatArrayOf(0f, 0f, 0f, 0.42f, 0.1f, 2.4f, 0f, 0.30f, 0.3f, 5f, 0.2f, 0.2f), 120); tube(5, floatArrayOf(0.1f, 2.6f, 0f, 0.2f, 1.6f, 4.8f, 0.5f, 0.12f), 200) } else lathe(4, floatArrayOf(0.4f, 0f, 0.2f, 4f), foot = 120)
+        alpha = 255; val list = if (lod == 0) arrayOf(floatArrayOf(0f, 7.0f, 0f, 3.0f), floatArrayOf(2.0f, 5.6f, 0.7f, 2.2f), floatArrayOf(-1.9f, 5.5f, 1.0f, 2.1f), floatArrayOf(-0.4f, 5.4f, -2.1f, 2.2f), floatArrayOf(0.7f, 8.9f, 0.4f, 2.0f), floatArrayOf(0.9f, 5.0f, 2.0f, 1.8f)) else if (lod == 1) arrayOf(floatArrayOf(0.2f, 7.4f, 0.1f, 2.9f), floatArrayOf(1.5f, 5.5f, 0.9f, 2.3f), floatArrayOf(-1.4f, 5.6f, -0.7f, 2.4f)) else arrayOf(floatArrayOf(0f, 6.7f, 0f, 3.5f))
+        for ((i, b) in list.withIndex()) { val k = if (lod == 2) 1f else 0.70f; col = if (lod < 2) 0x506050 else 0x90D090; blob(b[0], b[1], b[2], b[3] * k, b[3] * 0.86f * k, b[3] * k, if (lod == 2) 5 else 4, if (lod == 1) 5 else 7, 0.30f, i + 1, nz, 70) }
+        if (lod < 2) { while (n % 4 != 0) p(0f, 0f, 0f, 0f, 1f, 0f); soft = 255; val wide = if (lod == 0) 1f else 1.55f
+            for ((i, b) in list.withIndex()) { val m = (b[3] * (if (lod == 0) 9f else 3.6f)).toInt(); for (j in 0 until m) { val u = 1f - 1.75f * (j + 0.5f) / m; val a = j * 2.39996f + i; val c = sqrt(max(0f, 1f - u * u)); val nx = c * cos(a); val nz2 = c * sin(a); val r = b[3] * (0.78f + 0.30f * chance2(i, j, 1)); val cx = b[0] + nx * r; val cy = b[1] + u * r * 0.86f; val cz = b[2] + nz2 * r; val s = (1.20f + 0.6f * chance2(i, j, 2)) * wide; val t = chance2(i, j, 3) * TAU_F
+                // un plan presque tangent, basculé au hasard ; la lumière suit la rondeur de l'arbre, pas le plan
+                var fx = nx + (chance2(i, j, 4) - 0.5f) * 1.5f; var fy = u + (chance2(i, j, 5) - 0.5f) * 1.5f; var fz = nz2 + (chance2(i, j, 6) - 0.5f) * 1.5f; var l = 1f / sqrt(fx * fx + fy * fy + fz * fz); fx *= l; fy *= l; fz *= l; var ux = -fz; var uz = fx; l = 1f / sqrt(ux * ux + uz * uz + 1e-6f); ux *= l; uz *= l; val vx = fy * uz; val vy = fz * ux - fx * uz; val vz = -fy * ux
+                col = if (chance2(i, j, 7) < 0.5f) 0x98D898 else 0x78B878; val q = IntArray(4); for (k in 0..3) { val g = t + k * PI_F / 2f; val a1 = cos(g) * s; val a2 = sin(g) * s; val x = cx + ux * a1 + vx * a2; val y = cy + vy * a2; val z = cz + uz * a1 + vz * a2; val ox = x - b[0] * 0.5f; val oy = (y - 5.6f) * 1.1f + 0.6f; val oz = z - b[2] * 0.5f; val d = sqrt(ox * ox + oy * oy + oz * oz) + 0.01f; q[k] = p(x, y, z, ox / d + nx * 0.35f, oy / d + u * 0.35f, oz / d + nz2 * 0.35f, (mix(70f, 255f, sat((d - 1.2f) / 3.2f)) * mix(0.62f, 1f, sat((y - 3.4f) / 4.5f))).toInt()) }; quad(q[0], q[1], q[2], q[3]) } }; soft = 0 }
     }.build()
 }

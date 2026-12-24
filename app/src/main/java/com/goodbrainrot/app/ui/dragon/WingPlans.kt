@@ -13,7 +13,7 @@ internal object WingPlans { fun of(i: Int): WingPlan = when (i) { 1 -> GiantsPla
 
 /** 1. La vallée des ponts : matin d'or, cascades, falaises claires et ponts très fins. */
 internal class BridgesPlan : WingPlan("bridges", 11, 2900f) {
-    override val mood = WingMood(yaw = 0.62f, pitch = 0.42f, sunC = lin(0xFFDDA6, 3.7f), skyC = lin(0x86B4EE, 0.74f), gndC = lin(0x76804E, 0.40f), zenith = lin(0x2F6FC4, 0.85f), horizon = lin(0xBFD6E8, 1.0f), glow = lin(0xFFCF86, 1.9f),
+    override val mood = WingMood(yaw = 0.62f, pitch = 0.42f, sunC = lin(0xFFDDA6, 3.7f), skyC = lin(0x86B4EE, 0.74f), gndC = lin(0x76804E, 0.40f), zenith = lin(0x2A78D8, 0.95f), horizon = lin(0xC2DEF2, 1.0f), glow = lin(0xFFCF86, 1.9f),
         air = floatArrayOf(0.00088f, 0.0055f, 0f, 1f), clouds = floatArrayOf(0.50f, 0.22f), sea = floatArrayOf(125f, 95f, 0.62f), expo = 0.88f, grade = floatArrayOf(1.16f, 1.16f, 0.035f, 0.03f))
     override val soil = Soil(lin(0x47682A), lin(0x87923E), lin(0x5E5A54), lin(0xB2A690), lin(0xF4F8FF), lin(0xA89A78), lin(0x2C4A26), lin(0x6A7E30), 330f, 70f, lin(0x0E3A44), lin(0x3FA79A))
     override val grove = Grove(110, 0.55f, 1.55f)
@@ -53,13 +53,13 @@ internal class BridgesPlan : WingPlan("bridges", 11, 2900f) {
             set.put(set.row(WingKit.bridge(r - l + 6f, min(26f, (r - l) * 0.24f)), 2200f), (l + r) / 2f, y, -t)
         }
         // les cascades
-        for (i in 0 until 16) { val t = 210f + i * 165f + 60f * chance(i, 5); val s = if (chance(i, 6) < 0.5f) -1f else 1f; val x = set.rim(land, t, s, 40f); if (!x.isNaN()) set.cascade(land, x + s * 5f, t, -s, 0f, 10f + 9f * chance(i, 7), water) }
+        for (i in 0 until 16) { val t = 210f + i * 165f + 60f * chance(i, 5); val s = if (chance(i, 6) < 0.5f) -1f else 1f; val x = set.rim(land, t, s, 40f); if (!x.isNaN()) set.cascade(land, x + s * 5f, t, -s, 0f, 22f + 18f * chance(i, 7), water) }
         // tours, pavillons et maisons au bord des falaises
         val town = arrayOf(WingKit.tower(), WingKit.pavilion(), WingKit.house()); val sl = FloatArray(2)
         for (i in 0 until 190) { val t = 120f + i * 15.5f; val s = if (chance(i, 8) < 0.5f) -1f else 1f; val d = 52f + 110f * chance(i, 9); val x = px(t) + s * d; val y = land.at(x, t); land.slope(x, t, sl); if (y < 26f || y > 170f || abs(sl[0]) + abs(sl[1]) > 0.55f) continue; val k = chance(i, 10); if (noise.n(t * 0.004f + s * 9f, 3f) < -0.15f) continue
             set.put(town[if (k < 0.16f) 0 else if (k < 0.34f) 1 else 2], x, y + (if (k < 0.34f) 1.5f else 0.8f), -t, chance(i, 11) * TAU_F, if (k < 0.16f) 0.8f + 0.5f * chance(i, 12) else 0.85f + 0.3f * chance(i, 12)) }
         // vasques le long de la rivière, à allumer d'un souffle
-        for ((i, t) in floatArrayOf(470f, 880f, 1240f, 1420f, 1760f, 1980f, 2300f, 2440f).withIndex()) { val s = if (i % 2 == 0) 1f else -1f; val x = px(t) + s * 20f; val y = py(t) - 5f; set.put(WingKit.plinth(), x, y, -t); torches += set.fire(x, y + 3.6f, -t, 1.5f, lit = 0f, reach = 34f) }
+        for ((i, t) in floatArrayOf(470f, 880f, 1240f, 1420f, 1760f, 1980f, 2300f, 2440f).withIndex()) { val s = if (i % 2 == 0) 1f else -1f; val x = px(t) + s * 20f; val y = py(t) - 5f; set.pillar(x, y, t, water, land.at(x, t) < water); torches += set.fire(x, y + 3.6f, -t, 1.5f, lit = 0f, reach = 34f) }
         WingFinish.perch(set, land, length)
     }
     private val torches = ArrayList<Int>()

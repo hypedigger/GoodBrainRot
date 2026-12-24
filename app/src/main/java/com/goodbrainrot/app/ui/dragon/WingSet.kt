@@ -65,10 +65,13 @@ internal class WingSet {
         // trois voiles côte à côte, pour l'épaisseur
         for (layer in 0..1) for (i in 0 until n - 1) {
             fun c(k: Int, u: Float, o: FloatArray) { val p = pts[k]; val a = pts[max(0, k - 1)]; val b = pts[min(n - 1, k + 1)]; var sx = -(b[2] - a[2]); var st = b[0] - a[0]; val q = 1f / sqrt(sx * sx + st * st + 0.02f); sx *= q; st *= q; val w = width * (0.72f + 0.55f * k / n) * (if (layer == 0) 1f else 0.62f) * 0.5f; val lift = layer * 0.7f + 0.35f * sin(k * 0.9f + u); o[0] = p[0] + sx * u * w + st * 0.02f + (b[0] - a[0]) * q * lift; o[1] = p[1] + lift * 0.4f; o[2] = -(p[2] + st * u * w + (b[2] - a[2]) * q * lift); o[3] = sat(k / 3f) * (if (layer == 0) 1f else 0.8f) * sat((a[1] - b[1]) / (b[5] - a[5] + 0.01f) * 2.4f).coerceAtLeast(0.10f) }
-            val a = FloatArray(4); val b = FloatArray(4); val c = FloatArray(4); val d = FloatArray(4); c(i, -1f, a); c(i, 1f, b); c(i + 1, -1f, c); c(i + 1, 1f, d); val v0 = pts[i][5] + layer * 7f; val v1 = pts[i + 1][5] + layer * 7f
-            fp(a[0], a[1], a[2], -1f, v0, a[3]); fp(b[0], b[1], b[2], 1f, v0, b[3]); fp(c[0], c[1], c[2], -1f, v1, c[3]); fp(b[0], b[1], b[2], 1f, v0, b[3]); fp(d[0], d[1], d[2], 1f, v1, d[3]); fp(c[0], c[1], c[2], -1f, v1, c[3])
+            // la nappe épouse la roche sur toute sa largeur
+            val a = FloatArray(4); val b = FloatArray(4); val c = FloatArray(4); val d = FloatArray(4); val v0 = pts[i][5] + layer * 7f; val v1 = pts[i + 1][5] + layer * 7f; val m = (width / 5f).toInt().coerceIn(2, 8)
+            fun g(k: Int, u: Float, o: FloatArray) { c(k, u, o); o[1] = max(max(o[1] - 3f, foot), l.at(o[0], -o[2]) + 0.4f + layer * 0.5f + 0.5f * (1f - u * u)) }
+            for (j in 0 until m) { val u0 = -1f + 2f * j / m; val u1 = -1f + 2f * (j + 1) / m; g(i, u0, a); g(i, u1, b); g(i + 1, u0, c); g(i + 1, u1, d)
+                fp(a[0], a[1], a[2], u0, v0, a[3]); fp(b[0], b[1], b[2], u1, v0, b[3]); fp(c[0], c[1], c[2], u0, v1, c[3]); fp(b[0], b[1], b[2], u1, v0, b[3]); fp(d[0], d[1], d[2], u1, v1, d[3]); fp(c[0], c[1], c[2], u0, v1, c[3]) }
         }
-        mists += Mist(x, max(y, foot), -t, width)
+        mists += Mist(x, max(y, foot), -t, width); if (y < foot + 0.6f) put(row(WingKit.foam(), 600f, false), x + dirX * 2f, foot + 0.2f, -t, 0f, width * 0.85f)
     }
     /** L'eau (ou la roche fondue : [hot]) saute d'un bord et tombe droit jusqu'à [foot], ou s'évapore en route ([fade]). */
     fun spout(x: Float, y: Float, t: Float, dx: Float, dt: Float, width: Float, foot: Float, hot: Boolean = false, fade: Boolean = false) {
@@ -84,6 +87,8 @@ internal class WingSet {
         for (i in 0 until n) { val a = q[i]; val b = q[i + 1]; val wa = width * (1f - 0.75f * i / n) * (0.85f + 0.3f * chance(i, 3)); val wb = width * (1f - 0.75f * (i + 1) / n) * (0.8f + 0.4f * chance(i + 1, 3)); val ka = if (i == 0) 2.02f else 3f; val kb = if (i + 1 == n) 2.02f else 3f; val v1 = v + step * 0.35f
             fp(a[0] - dt * wa, a[1], -(a[2] + dx * wa), 1f, v, ka); fp(a[0] + dt * wa, a[1], -(a[2] - dx * wa), -1f, v, ka); fp(b[0] - dt * wb, b[1], -(b[2] + dx * wb), 1f, v1, kb); fp(a[0] + dt * wa, a[1], -(a[2] - dx * wa), -1f, v, ka); fp(b[0] + dt * wb, b[1], -(b[2] - dx * wb), -1f, v1, kb); fp(b[0] - dt * wb, b[1], -(b[2] + dx * wb), 1f, v1, kb); v = v1 }
     }
+    /** Haute colonne de pierre qui porte un feu, avec son socle et son écume quand elle sort de l'eau. */
+    fun pillar(x: Float, y: Float, t: Float, water: Float, wet: Boolean, tint: Int = 0xFFFFFF) { put(WingKit.plinth(), x, y, -t, 0f, 1f, tint); if (wet && y > water + 4f) { put(WingKit.foot(), x, water, -t, 0f, 0.62f, tint); put(row(WingKit.foam(), 600f, false), x, water + 0.22f, -t, 0f, 6f) } }
     /** Depuis le chemin, vers la gauche (-1) ou la droite (+1) : premier point où le sol dépasse [y]. */
     fun rim(l: Land, t: Float, side: Float, y: Float, from: Float = 0f, far: Float = 260f): Float { var d = from; val c = l.plan.px(t); while (d < far) { if (l.at(c + side * d, t) > y) return c + side * d; d += 2f }; return Float.NaN }
 

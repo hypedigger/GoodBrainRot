@@ -87,6 +87,10 @@ internal object WingKit {
         paint(GOLDC, Mat.GOLD); for (s in floatArrayOf(-1f, 1f)) for (i in 0 until n) { val a = i * PI_F / n; val b = (i + 1) * PI_F / n; val r0 = 7.15f; val r1 = 7.55f; val z = 1.32f; if (s > 0) face(ax(b, r0), ay(b, r0), z, ax(a, r0), ay(a, r0), z, ax(a, r1), ay(a, r1), z, ax(b, r1), ay(b, r1), z) else face(ax(a, r0), ay(a, r0), -z, ax(b, r0), ay(b, r0), -z, ax(b, r1), ay(b, r1), -z, ax(a, r1), ay(a, r1), -z) }
         paint(0x6E8A48, Mat.GRASS, 60); alpha = 0; for (i in 0 until 7) { val a = 0.5f + i * 0.36f; blob(ax(a, 8.6f), ay(a, 8.6f), 0f, 0.9f, 0.45f, 1.1f, 4, 7, 0.4f, i, nz, 120) }
     }
+    /** Pied d'un pilier de porte : un socle à degrés, posé sur le sol ou dans l'eau. */
+    fun foot(): Mesh = get("foot") { paint(0xA79D8A, Mat.STONE, 26); ao = 200; box(-3.3f, -9f, -3.3f, 3.3f, 1.3f, 3.3f, 0.5f); box(-2.5f, 1.3f, -2.5f, 2.5f, 2.9f, 2.5f, 0.4f); ao = 255; paint(GOLDC, Mat.GOLD); box(-1.75f, 2.9f, -1.75f, 1.75f, 3.25f, 1.75f) }
+    /** Un rond d'écume (le bord est à r = 1 : [ao] y vaut 0). */
+    fun foam(): Mesh = get("foam") { paint(0xFFFFFF, Mat.FOAM); val c = p(0f, 0f, 0f, 0f, 1f, 0f, 255); var pr = -1; var f0 = 0; for (i in 0 until 20) { val a = -i * TAU_F / 20f; val q = p(cos(a), 0f, sin(a), 0f, 1f, 0f, 0); if (i > 0) tri(c, pr, q) else f0 = q; pr = q }; tri(c, pr, f0) }
     /** Le médaillon posé sur une porte : pierre sombre cerclée d'or, face vers +z ; le signe se dessine devant. */
     fun medal(): Mesh = get("medal") {
         at(0f, 0f, 0f, 0f, PI_F / 2f) { paint(0x1E2740, Mat.PLAIN, 24); lathe(40, floatArrayOf(3.6f, -0.7f, 4.25f, -0.4f, 4.25f, 0.2f, 0.01f, 0.3f), sharp = true, foot = 255); paint(GOLDC, Mat.GOLD); lathe(40, floatArrayOf(4.1f, -0.3f, 4.6f, -0.1f, 4.65f, 0.3f, 4.35f, 0.55f, 4.0f, 0.5f, 3.9f, 0.2f), foot = 255) }
