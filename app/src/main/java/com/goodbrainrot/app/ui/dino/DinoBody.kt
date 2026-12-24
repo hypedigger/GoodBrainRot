@@ -151,10 +151,12 @@ internal class DinoBody(val plan: Plan, private val rnd: Random = Random(7)) {
         val br = sin(t * (if (sleepy > 0.5f) 1.35f else 2.1f)); val breath = br * (0.010f + 0.014f * sleepy)
         val drop = down.to(lie, dt); val sh = if (shake > 0f) sin(t * 46f) * shake else 0f
         curlS.to(curl, dt)
+        // endormi, l'animal à poil se pose pour de bon : le ventre au sol, la queue enroulée contre lui
+        val nap = if (rig.nap != null) drop * drowsy else 0f; var laidBy = 0f
         // ---- bassin : monte et descend deux fois par foulée, roule vers la patte d'appui
         M4.id(root); M4.move(root, x, hop, z); M4.ry(root, yaw); val rolled = abs(wrap(roll3)); val free = rolled > 0.01f || tip != 0f || loose > 0f; if (free) { val c0 = plan.body[0].b * size; M4.move(root, 0f, c0, 0f); M4.rx(root, tip); M4.rz(root, roll3); M4.move(root, 0f, -c0, 0f) }
         M4.size(root, size * (1f / sqrt(squash)), size * squash, size * (1f / sqrt(squash)))
-        M4.copy(root, hips); val cr = crouchS.to(crouch, dt); val si = sitS.to(sit, dt); val bo = bowS.to(bow, dt); val lift = (0.011f * rig.bob * cos(beat * 2f) - 0.018f) * w - (plan.body[0].b - plan.body[0].e - 0.045f) * drop - rig.low * cr - (hipPivot[1] - 0.215f) * si
+        M4.copy(root, hips); val cr = crouchS.to(crouch, dt); val si = sitS.to(sit, dt); val bo = bowS.to(bow, dt); val lift = (0.011f * rig.bob * cos(beat * 2f) - 0.018f) * w - (plan.body[0].b - plan.body[0].e - 0.045f) * drop - 0.034f * nap - rig.low * cr - (hipPivot[1] - 0.215f) * si
         M4.move(hips, 0.012f * sin(beat) * w + leanS.x * 0.0016f, hipPivot[1] + lift, hipPivot[2])
         M4.ry(hips, 3.6f * sin(beat + 0.6f) * w); M4.rx(hips, 1.2f * sin(beat * 2f + 0.5f) * w - 2f * drop + bo * 0.72f - 36f * si); M4.rz(hips, roll.to(3.4f * rig.sway * sin(beat) * w - turn * 0.035f, dt) + leanS.to(lean, dt) + sh * 6f)
         skin(Bones.HIPS, hips, hipPivot, 1f + breath * 0.5f)
@@ -187,8 +189,10 @@ internal class DinoBody(val plan: Plan, private val rnd: Random = Random(7)) {
         val wg = max(happy, 0.15f + 0.25f * w) * (1f - 0.85f * drowsy); wag += dt * (4.2f + 6.5f * happy) * rig.wag; val tj = plan.tail
         for (i in 0..3) {
             child(tail[i], if (i == 0) hips else tail[i - 1], if (i == 0) hipPivot else tj[i - 1], tj[i])
-            val yg = sin(wag - i * 0.75f) * (5f + 13f * happy) * wg - turn * 0.10f - 3f * sin(beat + 0.6f - i * 0.5f) * w + drop * drowsy * 24f
+            val yg = sin(wag - i * 0.75f) * (5f + 13f * happy) * wg - turn * 0.10f - 3f * sin(beat + 0.6f - i * 0.5f) * w + (drop * drowsy - nap) * 24f
             val up = 2.5f * sin(t * 1.3f - i * 0.6f) + 1.5f * sin(beat * 2f - i * 0.6f) * w + happy * 4f - drop * 2f - 26f * curlS.x * min(1f, rolled / 60f)
+            // la queue de l'endormi : elle tourne autour de la verticale, à plat sur le sol
+            rig.nap?.let { M4.ry(tail[i], nap * NAP * cos(laidBy * RAD)); M4.rz(tail[i], nap * NAP * sin(laidBy * RAD)); M4.rx(tail[i], -nap * it[i]); laidBy += nap * it[i] }
             M4.ry(tail[i], tailYaw[i].to(yg, dt)); M4.rx(tail[i], tailPitch[i].to(up, dt) + sh * 4f); skin(Bones.TAIL + i, tail[i], tj[i])
         }
         if (plan.coat != null) { extras(dt, w, beat, sh); if (free) land() }
@@ -285,6 +289,8 @@ internal class DinoBody(val plan: Plan, private val rnd: Random = Random(7)) {
     }
 
     private companion object {
+        /** De combien chaque morceau de la queue s'enroule, en dormant. */
+        const val NAP = 34f
         /** Amble tranquille : arrière gauche, avant gauche, arrière droite, avant droite. */
         val OFFSET = floatArrayOf(0.75f, 0.25f, 0f, 0.5f)
         /** Trot : les pattes en diagonale ; à deux pattes : l'une, puis l'autre. */
