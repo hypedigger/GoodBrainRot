@@ -36,6 +36,7 @@ import androidx.compose.ui.platform.LocalLifecycleOwner
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
@@ -175,7 +176,7 @@ fun DuelScreen(onBack: () -> Unit) {
         }
         return DuelAsk(r.task, text, item, subject, quizAudible(context, type))
     }
-    val intro = androidx.compose.ui.res.stringResource(R.string.duel_intro)
+    val intro = stringResource(R.string.duel_intro)
 
     // ------------------------------------------------------------------ l'heure : une seule horloge, arrêtée par la pause
     fun ms() = FramePacer.playTime() / 1_000_000L
@@ -203,7 +204,7 @@ fun DuelScreen(onBack: () -> Unit) {
     LaunchedEffect(page, failed) { if (page == DuelPage.LOBBY && !introHeard) { delay(900); introHeard = true; stage.talker = SUN; pulse++; Tts.speak(intro) } }
 
     var plan by remember { mutableStateOf<DuelPlan?>(null) }
-    LaunchedEffect(match, page == DuelPage.COUNT || page == DuelPage.PLAY) {
+    LaunchedEffect(match) {
         val g = game ?: return@LaunchedEffect; if (page != DuelPage.COUNT) return@LaunchedEffect
         Tts.stop(); rest(0.5f)
         for (n in 3 downTo 1) { counter = n; Sfx.play("vv_count", 0.6f); Haptics.light(); rest(0.72f) }
@@ -240,7 +241,7 @@ fun DuelScreen(onBack: () -> Unit) {
         stage.focus = 0f; stage.power = 0.5f; page = DuelPage.END; Settings.addCoins(Rewards.DUEL)
         stage.feel(win, DuelMood.JOY); stage.feel(1 - win, DuelMood.CHEER); stage.prize[win] = 1; stage.prize[1 - win] = 2
         SoundEngine.playFanfare(); Haptics.boom()
-        for (k in 0 until 3) { for (i in 0..1) stage.burst(3, i, 0f, stage.h * 0.5f, 0f); delay(if (k == 0) 900 else 700); if (k == 0) { stage.talker = win; Tts.speak(context.getString(if (win == SUN) R.string.duel_sun_wins else R.string.duel_moon_wins)) } }
+        for (k in 0 until 3) { if (page != DuelPage.END) return@LaunchedEffect; for (i in 0..1) stage.burst(3, i, 0f, stage.h * 0.5f, 0f); delay(if (k == 0) 900 else 700); if (k == 0) { stage.talker = win; Tts.speak(context.getString(if (win == SUN) R.string.duel_sun_wins else R.string.duel_moon_wins)) } }
     }
 
     // ------------------------------------------------------------------ les doigts
