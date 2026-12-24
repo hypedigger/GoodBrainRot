@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- BrainRot's house. mascot_say_* and house_w_* are spoken aloud (soft voice): see scripts/make_voice_list.py -->
+<resources>
+    <string name="house_open">Домик</string>
+    <string name="house_title">Домик BrainRot</string>
+    <string name="mascot_say_house_hello">Добро пожаловать в мой домик!</string>
+    <string name="mascot_say_house_thanks1">Спасибо! Как красиво!</string>
+    <string name="mascot_say_house_thanks2">Ух ты! Обожаю свой домик!</string>
+    <string name="mascot_say_house_more">Поиграем, заработаем монеток и вернёмся!</string>
+    <string name="house_w_fridge">Холодильник</string>
+    <string name="house_w_stove">Плита</string>
+    <string name="house_w_toaster">Тостер</string>
+    <string name="house_w_table">Стол</string>
+    <string name="house_w_clock">Часы</string>
+    <string name="house_w_pendant">Люстра</string>
+    <string name="house_w_sofa">Диван</string>
+    <string name="house_w_lamp">Лампа</string>
+    <string name="house_w_rug">Ковёр</string>
+    <string name="house_w_tank">Аквариум</string>
+    <string name="house_w_piano">Пианино</string>
+    <string name="house_w_plant">Растение</string>
+    <string name="house_w_bed">Кровать</string>
+    <string name="house_w_star">Лампа-звезда</string>
+    <string name="house_w_chest">Сундук с игрушками</string>
+    <string name="house_w_drum">Барабан</string>
+    <string name="house_w_rocket">Ракета</string>
+    <string name="house_w_globe">Глобус</string>
+    <string name="house_w_tub">Ванна</string>
+    <string name="house_w_sink">Раковина</string>
+    <string name="house_w_washer">Стиральная машина</string>
+    <string name="house_w_toilet">Унитаз</string>
+    <string name="house_w_bubbles">Пена для ванны</string>
+    <string name="house_w_mat">Коврик</string>
+</resources>

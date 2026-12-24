@@ -22,7 +22,9 @@ import kotlin.math.sqrt
  * Chaque costume est un volume sculpté autour du corps au repos ; il se déforme ensuite avec lui (écrasement, rire, danse).
  */
 enum class Costume {
-    NONE, SUNGLASSES, NIGHTCAP, COOK, RAIN, HEADPHONES, EXPLORER, GRADUATE, DINO, ASTRONAUT, CROWN;
+    NONE, SUNGLASSES, NIGHTCAP, COOK, RAIN, HEADPHONES, EXPLORER, GRADUATE, DINO, ASTRONAUT, CROWN,
+    /** Chapeau d'anniversaire : jamais dans la garde-robe, seulement le jour de la fête. */
+    PARTY;
 
     internal val solid: Boolean get() = this != NONE
     internal val glass: Boolean get() = this == ASTRONAUT
@@ -40,6 +42,7 @@ enum class Costume {
         DINO -> MascotGeo.mesh(Hood(true), -1.48f, -1.14f, -1.52f, 1.48f, 1.60f, 1.34f, 0.036f)
         ASTRONAUT -> MascotGeo.mesh(Suit, -1.66f, -1.14f, -1.46f, 1.66f, 1.62f, 1.44f, 0.037f)
         CROWN -> MascotGeo.mesh(Crown, -0.76f, 0.56f, -0.76f, 0.76f, 1.52f, 0.76f, 0.024f)
+        PARTY -> MascotGeo.mesh(PartyHat, -0.80f, 0.60f, -0.70f, 0.70f, 1.98f, 0.70f, 0.026f)
     }
     internal fun glassMesh(): MascotMesh = MascotGeo.mesh(Visor, -1.05f, -0.80f, 0.30f, 1.05f, 0.92f, 1.52f, 0.040f)
 
@@ -74,6 +77,7 @@ enum class Costume {
                 pal(0xE9EBF2 to 0.9f), shoes(0xE9EBF2, 0x8A90A6), pal(0xF3F5FA to 1.15f, 0x9AA1B8 to 1.3f, 0xF05A38 to 1.2f, 0x2B3354 to 1.2f, 0x47D7E8 to 1.6f),
                 pal(0xBFD8FF to 0.35f), rgb(0xF3F5FA), true, true
             )
+            PARTY -> Look(SKIN, shoes(0x4FA8F5, 0xFFF3D6), pal(0x5AB0FF to 0.7f, 0xFFD94D to 0.9f, 0xFFFFFF to 0.3f), pal(), null, false, false)
             CROWN -> Look(SKIN, RED_SHOES, pal(0xFFC830 to 1.9f, 0xE0264F to 2.0f, 0x2FA5E8 to 2.0f), pal(), null, false, false)
         }
 
@@ -277,6 +281,17 @@ enum class Costume {
                 val s = ell(x, y - 0.03f, z, 1.38f, 1.16f, 1.33f)
                 return smax(smax(s, -(s + 0.085f), 0.01f), max(e, 0.2f - z), 0.03f)
             }
+        }
+
+        // --------------------------------------------------------------- chapeau de fête
+        private object PartyHat : Solid {
+            // un cône un peu penché, à rayures en spirale, un pompon au bout et de la fourrure au bord
+            private inline fun tilt(x: Float, y: Float, f: (Float, Float) -> Float): Float { val c = cos(0.14f); val s = sin(0.14f); return f(c * x + s * y, c * y - s * x) }
+            private fun cone(x: Float, y: Float, z: Float): Float { val t = ((y - 0.78f) / 0.98f).coerceIn(0f, 1f); return smax((len2(x, z) - (0.500f - 0.455f * t)) * 0.90f, max(y - 1.76f, 0.74f - y), 0.02f) }
+            private fun fluff(x: Float, y: Float, z: Float): Float { val a = atan2(z, x); return ring(x, y - 0.82f - 0.008f * sin(a * 9f), z, 0.505f, 0.074f + 0.012f * sin(a * 14f)) }
+            private fun pom(x: Float, y: Float, z: Float): Float { val a = atan2(z, x); return len(x, y - 1.80f, z) - 0.150f - 0.012f * sin(a * 8f) * sin(y * 40f) }
+            override fun d(x: Float, y: Float, z: Float) = tilt(x, y) { u, v -> min(cone(u, v, z), min(fluff(u, v, z), pom(u, v, z))) }
+            override fun mat(x: Float, y: Float, z: Float): Int { var m = 0; tilt(x, y) { u, v -> m = if (min(fluff(u, v, z), pom(u, v, z)) < cone(u, v, z)) 2 else if (sin(v * 15f + atan2(z, u) * 2f) > 0.15f) 1 else 0; 0f }; return m }
         }
 
         // --------------------------------------------------------------- couronne

@@ -84,7 +84,8 @@ val TOP_HUBS = listOf(
 )
 
 /** L'accueil : les « Petites mains » passent en premier chez les 3-4 ans. */
-fun homeHubs(age: AgeBand): List<MenuEntry> = if (age == AgeBand.AGE_3_4) TOP_HUBS.sortedBy { it.route != Routes.HUB_LITTLE } else TOP_HUBS
+fun homeHubs(age: AgeBand): List<MenuEntry> = (if (age == AgeBand.AGE_3_4) TOP_HUBS.sortedBy { it.route != Routes.HUB_LITTLE } else TOP_HUBS) +
+    MenuEntry(Routes.HOUSE, "", R.string.house_open, iconRes = R.drawable.ic_house)
 
 /** Contenu de chaque hub. */
 fun hubChildren(hubRoute: String): List<MenuEntry> = when (hubRoute) {
@@ -218,7 +219,7 @@ private val MENU_TILE_BIG = 270.dp
 private val MENU_TILE_GAP = 12.dp
 private const val MENU_TILE_ASPECT = 1.05f
 /** En dessous de cette largeur, une tuile est illisible : on préfère revenir à une grille défilante. */
-private val MENU_TILE_FLOOR = 72.dp
+private val MENU_TILE_FLOOR = 64.dp
 
 /**
  * Grille de tuiles qui TIENT dans l'espace disponible, sans défilement. Quand tout rentre, la disposition
@@ -259,7 +260,8 @@ fun MenuGrid(
         if (n > 0 && (big || fittingWidth(cols) < baseW)) {
             // Ça ne rentre pas en hauteur : on garde le nombre de colonnes qui donne les plus grandes tuiles.
             // à taille presque égale, on préfère des rangées pleines (3 + 3 plutôt que 4 + 2)
-            fun rank(c: Int) = fittingWidth(c) * (if (n % c == 0) 1f else 0.9f)
+            // (petit écran : la taille compte plus que la rangée pleine)
+            fun rank(c: Int): Dp { val w = fittingWidth(c); return w * (if (n % c == 0) 1f else if (w < 90.dp) 0.97f else 0.9f) }
             cols = (n downTo 1).maxBy { rank(it).value }     // (à égalité : côte à côte plutôt qu'empilées)
             tileW = fittingWidth(cols)
         }
@@ -391,6 +393,7 @@ fun MenuCard(
         }
         // étiquette du nom, à cheval sur le bas de la découpe ; elle rétrécit plutôt que de couper un mot en deux
         val label = stringResource(entry.labelRes)
+        val tiny = labelSize.value <= 11.5f                               // petite tuile : presque toute sa largeur pour le nom
         var labelSp by remember(label, labelSize) { mutableStateOf(labelSize.value * 0.92f) }
         var lines by remember(label, labelSize) { mutableStateOf(1) }     // une ligne si possible : deux cachent le dessin
         Text(
@@ -398,7 +401,7 @@ fun MenuCard(
             fontSize = labelSp.sp,
             onTextLayout = { l ->
                 val broken = (0 until l.lineCount - 1).any { i -> val e = l.getLineEnd(i); e in 1 until label.length && label[e - 1].isLetterOrDigit() && label[e].isLetterOrDigit() }
-                if (lines == 1 && l.hasVisualOverflow && labelSp < labelSize.value * 0.76f) { lines = 2; labelSp = labelSize.value * 0.92f }
+                if (lines == 1 && l.hasVisualOverflow && labelSp < labelSize.value * (if (tiny) 0.68f else 0.76f)) { lines = 2; labelSp = labelSize.value * 0.92f }
                 else if ((broken || l.hasVisualOverflow) && labelSp > 7f) labelSp *= 0.95f
             },
             lineHeight = labelSize * 1.12f,
@@ -408,10 +411,10 @@ fun MenuCard(
             maxLines = lines, softWrap = lines > 1,
             modifier = Modifier
                 .align(Alignment.BottomCenter)
-                .padding(horizontal = 4.dp)
+                .padding(horizontal = if (tiny) 0.dp else 4.dp)
                 .graphicsLayer { rotationZ = tilt }
                 .background(LabelInk, RoundedCornerShape(12.dp))
-                .padding(horizontal = 12.dp, vertical = 2.dp)
+                .padding(horizontal = if (tiny) 6.dp else 12.dp, vertical = 2.dp)
         )
         }
     }
