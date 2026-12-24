@@ -17,7 +17,7 @@ uniform vec4 uBack;            // d'où vient le contre-jour ; w : force des tac
 vec4 tri3(vec3 p, vec3 n) { vec3 w = n * n; w *= w; w /= w.x + w.y + w.z; return texture(uNoise, p.zy, 1.0) * w.x + texture(uNoise, p.xz, 1.0) * w.y + texture(uNoise, p.xy, 1.0) * w.z; }
 vec3 bump(vec3 n, float h, float k) {
     vec3 a = dFdx(vWp); vec3 b = dFdy(vWp); vec3 r = cross(b, n); vec3 s = cross(n, a); float det = dot(a, r);
-    vec3 g = sign(det) * (dFdx(h) * r + dFdy(h) * s); return normalize(abs(det) * n - k * g);
+    vec3 g = k * sign(det) * (dFdx(h) * r + dFdy(h) * s); float w = abs(det); g *= min(1.0, 0.75 * w / max(length(g), 1e-12)); return normalize(w * n - g);   // pente bornée : pas de pointillés sur les petits objets
 }
 float dapple(vec3 p) {
     vec2 q = p.xz - uKeyDir.xz / uKeyDir.y * p.y; float r = length((q - vec2(0.0, -0.75)) * vec2(0.84, 1.05));
@@ -43,7 +43,8 @@ vec3 sunlit(vec3 base, vec3 n, vec3 wp, float ao, float gloss, float trans, floa
 }
 /** Matière [m] : 0 lisse, 1 bois, 2 pierre moussue, 3 feuille, 4 tissu, 5 écorce, 6 mousse, 7 cuir de dino. Couleur, normale et occlusion en ressortent. */
 void matter(int m, vec3 o, vec3 on, inout vec3 b, inout vec3 n, inout float ao, inout float trans) {
-    if (m == 1) { vec4 t = tri3(o * vec3(2.6, 0.55, 2.6), on); float f = t.b * 0.7 + t.g * 0.3; b *= 0.62 + 0.70 * f; n = bump(n, f, 0.010); }
+    float fine = smoothstep(0.0040, 0.0012, length(fwidth(vWp)));      // le grain fin n'a de relief que vu de très près
+    if (m == 1) { vec4 t = tri3(o * vec3(2.6, 0.55, 2.6), on); float f = t.b * 0.7 + t.g * 0.3; b *= 0.62 + 0.70 * f; n = bump(n, f, 0.010 * fine); }
     else if (m == 2) {
         vec4 t = tri3(o * 0.9, on); vec4 u = tri3(o * 3.1, on); float f = t.r * 0.6 + u.g * 0.4; b *= 0.60 + 0.80 * f; b = mix(b, b * vec3(1.18, 1.05, 0.86), smoothstep(0.45, 0.7, t.g));
         n = bump(n, f, 0.018); float mo = smoothstep(0.50, 0.68, t.r + 0.30 * n.y - 0.12 + 0.25 * (u.r - 0.5)) * smoothstep(0.25, 0.75, on.y);
@@ -52,10 +53,10 @@ void matter(int m, vec3 o, vec3 on, inout vec3 b, inout vec3 n, inout float ao, 
     else if (m == 3) { vec4 t = tri3(o * 2.3, on); b *= 0.80 + 0.40 * t.r; trans = 1.0; }
     else if (m == 4) { vec4 t = tri3(o * 5.0, on); b *= 0.86 + 0.28 * t.g; trans = 0.25; }
     else if (m == 5) {
-        vec4 t = tri3(o * vec3(0.62, 0.17, 0.62), on); vec4 u = tri3(o * vec3(1.9, 0.5, 1.9), on); float fp = smoothstep(0.022, 0.005, length(fwidth(vWp))); float f = mix(0.52, t.b * 0.65 + u.b * 0.35, 0.35 + 0.65 * fp); b *= 0.30 + 1.15 * f * f + 0.25 * u.g; n = bump(n, f, 0.075 * fp); ao *= 0.55 + 0.45 * smoothstep(0.25, 0.55, f);
+        vec4 t = tri3(o * vec3(0.62, 0.17, 0.62), on); vec4 u = tri3(o * vec3(1.9, 0.5, 1.9), on); float fp = smoothstep(0.022, 0.005, length(fwidth(vWp))); float f = mix(0.52, t.b * 0.65 + u.b * 0.35, 0.35 + 0.65 * fp); b *= 0.30 + 1.15 * f * f + 0.25 * u.g; n = bump(n, mix(t.b * 0.65, f, fine), 0.075 * fp); ao *= 0.55 + 0.45 * smoothstep(0.25, 0.55, f);
         float mo = smoothstep(0.50, 0.66, t.r + 0.10 * n.z) * smoothstep(3.0, 0.2, vWp.y); b = mix(b, vec3(0.075, 0.115, 0.022) * (0.5 + u.g), mo * 0.8);
     }
-    else if (m == 6) { vec4 t = tri3(o * 1.3, on); vec4 u = tri3(o * 4.7, on); float f = u.g * 0.7 + u.r * 0.3; b *= 0.40 + 0.80 * f + 0.45 * t.r; n = bump(n, f, 0.030); trans = 0.30; }
+    else if (m == 6) { vec4 t = tri3(o * 1.3, on); vec4 u = tri3(o * 4.7, on); float f = u.g * 0.7 + u.r * 0.3; b *= 0.40 + 0.80 * f + 0.45 * t.r; n = bump(n, mix(t.r * 0.8, f, fine), 0.030); trans = 0.30; }
     else if (m == 7) { vec4 t = tri3(o * 3.3, on); b *= 0.84 + 0.24 * smoothstep(0.02, 0.45, t.a) * (0.7 + 0.6 * t.r); n = bump(n, smoothstep(0.0, 0.35, t.a), 0.006); }
 }
 """
