@@ -2384,7 +2384,8 @@
   "text": "Diplodocus",
   "say": "Diplodocus.",
   "sources": [
-   "dinos:diplodocus"
+   "dinos:diplodocus",
+   "dino_dip"
   ]
  },
  {
@@ -5572,7 +5573,8 @@
   "text": "Triceratops",
   "say": "Triceratops.",
   "sources": [
-   "dinos:triceratops"
+   "dinos:triceratops",
+   "dino_tri"
   ]
  },
  {
@@ -8969,6 +8971,96 @@
   "lang": "en",
   "voice": "soft",
   "kind": "prompt",
+  "text": "It lived 150 million years ago, long before the triceratops.",
+  "say": "It lived 150 million years ago, long before the triceratops.",
+  "sources": [
+   "dino_dip_7"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "It lived 66 million years ago, long before people.",
+  "say": "It lived 66 million years ago, long before people.",
+  "sources": [
+   "dino_tri_7"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "It lived at the same time as the Tyrannosaurus.",
+  "say": "It lived at the same time as the Tyrannosaurus.",
+  "sources": [
+   "dino_tri_6"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "It only ate plants. It cut them with its beak!",
+  "say": "It only ate plants. It cut them with its beak!",
+  "sources": [
+   "dino_tri_2"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "It swallowed leaves without chewing them!",
+  "say": "It swallowed leaves without chewing them!",
+  "sources": [
+   "dino_dip_2"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "It walked on four legs, like an elephant.",
+  "say": "It walked on four legs, like an elephant.",
+  "sources": [
+   "dino_dip_4"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Its head was very small for such a big body.",
+  "say": "Its head was very small for such a big body.",
+  "sources": [
+   "dino_dip_6"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Its horns were tiny at first. They grew up with it!",
+  "say": "Its horns were tiny at first. They grew up with it!",
+  "sources": [
+   "dino_tri_4"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Its tail was even longer than its neck.",
+  "say": "Its tail was even longer than its neck.",
+  "sources": [
+   "dino_dip_3"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Jump!",
   "say": "Jump!",
   "sources": [
@@ -9093,6 +9185,16 @@
   "say": "Line up the pigs!",
   "sources": [
    "jelly_say_pig"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Look where you step!",
+  "say": "Look where you step!",
+  "sources": [
+   "dino_watch"
   ]
  },
  {
@@ -9353,6 +9455,26 @@
   "say": "Oh! I was dreaming!",
   "sources": [
    "mascot_say_wake"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Once grown up, it was as heavy as an elephant.",
+  "say": "Once grown up, it was as heavy as an elephant.",
+  "sources": [
+   "dino_tri_5"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Once grown up, it was as long as two buses.",
+  "say": "Once grown up, it was as long as two buses.",
+  "sources": [
+   "dino_dip_5"
   ]
  },
  {
@@ -9719,6 +9841,16 @@
   "lang": "en",
   "voice": "soft",
   "kind": "prompt",
+  "text": "The big fan behind its head is called a frill.",
+  "say": "The big fan behind its head is called a frill.",
+  "sources": [
+   "dino_tri_3"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "The biggest one first!",
   "say": "The biggest one first!",
   "sources": [
@@ -9743,6 +9875,16 @@
   "say": "The chick's mommy.",
   "sources": [
    "find_mama_named:baby_hen"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "The diplodocus had a very, very long neck.",
+  "say": "The diplodocus had a very, very long neck.",
+  "sources": [
+   "dino_dip_1"
   ]
  },
  {
@@ -9893,6 +10035,16 @@
   "say": "Three stars! That is wonderful!",
   "sources": [
    "mascot_say_three2"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Triceratops means: a face with three horns.",
+  "say": "Triceratops means: a face with three horns.",
+  "sources": [
+   "dino_tri_1"
   ]
  },
  {
@@ -13268,7 +13420,8 @@
   "text": "Diplodocus",
   "say": "Diplodocus.",
   "sources": [
-   "dinos:diplodocus"
+   "dinos:diplodocus",
+   "dino_dip"
   ]
  },
  {
@@ -16270,7 +16423,8 @@
   "text": "Triceratops",
   "say": "Triceratops.",
   "sources": [
-   "dinos:triceratops"
+   "dinos:triceratops",
+   "dino_tri"
   ]
  },
  {
@@ -19111,10 +19265,30 @@
   "lang": "es",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Al principio sus cuernos eran muy pequeños. ¡Crecieron con él!",
+  "say": "Al principio sus cuernos eran muy pequeños. ¡Crecieron con él!",
+  "sources": [
+   "dino_tri_4"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Aprendemos juntos. ¿Lo intentamos otra vez?",
   "say": "Aprendemos juntos. ¿Lo intentamos otra vez?",
   "sources": [
    "mascot_say_one1"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Caminaba a cuatro patas, como un elefante.",
+  "say": "Caminaba a cuatro patas, como un elefante.",
+  "sources": [
+   "dino_dip_4"
   ]
  },
  {
@@ -19221,6 +19395,26 @@
   "lang": "es",
   "voice": "soft",
   "kind": "prompt",
+  "text": "De mayor era tan largo como dos autobuses.",
+  "say": "De mayor era tan largo como dos autobuses.",
+  "sources": [
+   "dino_dip_5"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "De mayor pesaba tanto como un elefante.",
+  "say": "De mayor pesaba tanto como un elefante.",
+  "sources": [
+   "dino_tri_5"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "El Sol es una estrella. Nos da su luz y su calor.",
   "say": "El Sol es una estrella. Nos da su luz y su calor.",
   "sources": [
@@ -19251,6 +19445,16 @@
   "lang": "es",
   "voice": "soft",
   "kind": "prompt",
+  "text": "El diplodocus tenía un cuello larguísimo.",
+  "say": "El diplodocus tenía un cuello larguísimo.",
+  "sources": [
+   "dino_dip_1"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "El estómago amasa la manzana como una masa.",
   "say": "El estómago amasa la manzana como una masa.",
   "sources": [
@@ -19265,6 +19469,16 @@
   "say": "El esófago aprieta y empuja el bocado hasta el estómago.",
   "sources": [
    "body_say_throat"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "El gran abanico detrás de su cabeza se llama gola.",
+  "say": "El gran abanico detrás de su cabeza se llama gola.",
+  "sources": [
+   "dino_tri_3"
   ]
  },
  {
@@ -19581,10 +19795,50 @@
   "lang": "es",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Solo comía plantas. ¡Las cortaba con el pico!",
+  "say": "Solo comía plantas. ¡Las cortaba con el pico!",
+  "sources": [
+   "dino_tri_2"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Su cabeza era muy pequeña para un cuerpo tan grande.",
+  "say": "Su cabeza era muy pequeña para un cuerpo tan grande.",
+  "sources": [
+   "dino_dip_6"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Su cola era todavía más larga que su cuello.",
+  "say": "Su cola era todavía más larga que su cuello.",
+  "sources": [
+   "dino_dip_3"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Todavía no es suficiente",
   "say": "Todavía no es suficiente.",
   "sources": [
    "maths_not_enough"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Triceratops quiere decir: cara con tres cuernos.",
+  "say": "Triceratops quiere decir: cara con tres cuernos.",
+  "sources": [
+   "dino_tri_1"
   ]
  },
  {
@@ -19615,6 +19869,36 @@
   "say": "Venus es el planeta más caliente.",
   "sources": [
    "space_say_venus"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Vivió hace 150 millones de años, mucho antes que el triceratops.",
+  "say": "Vivió hace 150 millones de años, mucho antes que el triceratops.",
+  "sources": [
+   "dino_dip_7"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Vivió hace 66 millones de años, mucho antes que las personas.",
+  "say": "Vivió hace 66 millones de años, mucho antes que las personas.",
+  "sources": [
+   "dino_tri_7"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Vivía en la misma época que el tiranosaurio.",
+  "say": "Vivía en la misma época que el tiranosaurio.",
+  "sources": [
+   "dino_tri_6"
   ]
  },
  {
@@ -20551,6 +20835,16 @@
   "lang": "es",
   "voice": "soft",
   "kind": "prompt",
+  "text": "¡Mira por dónde pisas!",
+  "say": "¡Mira por dónde pisas!",
+  "sources": [
+   "dino_watch"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "¡Mira! ¡Un disfraz nuevo!",
   "say": "¡Mira! ¡Un disfraz nuevo!",
   "sources": [
@@ -21015,6 +21309,16 @@
   "say": "¡Salta!",
   "sources": [
    "arena_hop"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "¡Se tragaba las hojas sin masticarlas!",
+  "say": "¡Se tragaba las hojas sin masticarlas!",
+  "sources": [
+   "dino_dip_2"
   ]
  },
  {
@@ -23878,7 +24182,8 @@
   "text": "Diplodocus",
   "say": "Diplodocus.",
   "sources": [
-   "dinos:diplodocus"
+   "dinos:diplodocus",
+   "dino_dip"
   ]
  },
  {
@@ -26856,7 +27161,8 @@
   "text": "Tricératops",
   "say": "Tricératops.",
   "sources": [
-   "dinos:triceratops"
+   "dinos:triceratops",
+   "dino_tri"
   ]
  },
  {
@@ -30383,10 +30689,70 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Il avalait les feuilles sans les mâcher !",
+  "say": "Il avalait les feuilles sans les mâcher !",
+  "sources": [
+   "dino_dip_2"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Il marchait à quatre pattes, comme un éléphant.",
+  "say": "Il marchait à quatre pattes, comme un éléphant.",
+  "sources": [
+   "dino_dip_4"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Il ne mangeait que des plantes. Il les coupait avec son bec !",
+  "say": "Il ne mangeait que des plantes. Il les coupait avec son bec !",
+  "sources": [
+   "dino_tri_2"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Il n’y a pas encore assez",
   "say": "Il n’y a pas encore assez.",
   "sources": [
    "maths_not_enough"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Il vivait en même temps que le tyrannosaure.",
+  "say": "Il vivait en même temps que le tyrannosaure.",
+  "sources": [
+   "dino_tri_6"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Il vivait il y a 150 millions d’années, bien avant le tricératops.",
+  "say": "Il vivait il y a 150 millions d’années, bien avant le tricératops.",
+  "sources": [
+   "dino_dip_7"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Il vivait il y a 66 millions d’années, bien avant les humains.",
+  "say": "Il vivait il y a 66 millions d’années, bien avant les humains.",
+  "sources": [
+   "dino_tri_7"
   ]
  },
  {
@@ -30517,6 +30883,26 @@
   "say": "Le cœur bat jour et nuit pour faire avancer le sang.",
   "sources": [
    "body_say_heart"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Le diplodocus avait un cou très, très long.",
+  "say": "Le diplodocus avait un cou très, très long.",
+  "sources": [
+   "dino_dip_1"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Le grand éventail derrière sa tête s’appelle une collerette.",
+  "say": "Le grand éventail derrière sa tête s’appelle une collerette.",
+  "sources": [
+   "dino_tri_3"
   ]
  },
  {
@@ -31203,6 +31589,16 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Regarde où tu marches !",
+  "say": "Regarde où tu marches !",
+  "sources": [
+   "dino_watch"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Remplis la boîte d'eau !",
   "say": "Remplis la boîte d'eau !",
   "sources": [
@@ -31233,6 +31629,26 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Sa queue était encore plus longue que son cou.",
+  "say": "Sa queue était encore plus longue que son cou.",
+  "sources": [
+   "dino_dip_3"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Sa tête était toute petite pour un si grand corps.",
+  "say": "Sa tête était toute petite pour un si grand corps.",
+  "sources": [
+   "dino_dip_6"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Salut ! On fait quoi aujourd'hui ?",
   "say": "Salut ! On fait quoi aujourd'hui ?",
   "sources": [
@@ -31247,6 +31663,16 @@
   "say": "Saute !",
   "sources": [
    "arena_hop"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Ses cornes étaient d’abord toutes petites. Elles ont grandi avec lui !",
+  "say": "Ses cornes étaient d’abord toutes petites. Elles ont grandi avec lui !",
+  "sources": [
+   "dino_tri_4"
   ]
  },
  {
@@ -31297,6 +31723,16 @@
   "say": "Touche l’ami qui brille !",
   "sources": [
    "jelly_tap_power"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Tricératops veut dire : tête à trois cornes.",
+  "say": "Tricératops veut dire : tête à trois cornes.",
+  "sources": [
+   "dino_tri_1"
   ]
  },
  {
@@ -31457,6 +31893,26 @@
   "say": "Un éléphanteau cherche sa maman.",
   "sources": [
    "find_mama_named:baby_elephant"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Une fois grand, il était aussi long que deux autobus.",
+  "say": "Une fois grand, il était aussi long que deux autobus.",
+  "sources": [
+   "dino_dip_5"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Une fois grand, il était aussi lourd qu’un éléphant.",
+  "say": "Une fois grand, il était aussi lourd qu’un éléphant.",
+  "sources": [
+   "dino_tri_5"
   ]
  },
  {
@@ -34440,7 +34896,8 @@
   "text": "Diplodoco",
   "say": "Diplodoco.",
   "sources": [
-   "dinos:diplodocus"
+   "dinos:diplodocus",
+   "dino_dip"
   ]
  },
  {
@@ -37614,7 +38071,8 @@
   "text": "Triceratopo",
   "say": "Triceratopo.",
   "sources": [
-   "dinos:triceratops"
+   "dinos:triceratops",
+   "dino_tri"
   ]
  },
  {
@@ -40485,6 +40943,16 @@
   "lang": "it",
   "voice": "soft",
   "kind": "prompt",
+  "text": "All’inizio le sue corna erano piccolissime. Sono cresciute con lui!",
+  "say": "All’inizio le sue corna erano piccolissime. Sono cresciute con lui!",
+  "sources": [
+   "dino_tri_4"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Ancora! Voglio ballare!",
   "say": "Ancora! Voglio ballare!",
   "sources": [
@@ -40539,6 +41007,16 @@
   "say": "Buonasera! Ho un po' di sonno.",
   "sources": [
    "mascot_say_evening1"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Camminava su quattro zampe, come un elefante.",
+  "say": "Camminava su quattro zampe, come un elefante.",
+  "sources": [
+   "dino_dip_4"
   ]
  },
  {
@@ -40719,6 +41197,26 @@
   "say": "Crea il ghiaccio!",
   "sources": [
    "wonder_ice"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Da grande era lungo come due autobus.",
+  "say": "Da grande era lungo come due autobus.",
+  "sources": [
+   "dino_dip_5"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Da grande era pesante come un elefante.",
+  "say": "Da grande era pesante come un elefante.",
+  "sources": [
+   "dino_tri_5"
   ]
  },
  {
@@ -40935,6 +41433,16 @@
   "lang": "it",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Guarda dove metti i piedi!",
+  "say": "Guarda dove metti i piedi!",
+  "sources": [
+   "dino_watch"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Guarda! Un nuovo costume!",
   "say": "Guarda! Un nuovo costume!",
   "sources": [
@@ -41015,10 +41523,30 @@
   "lang": "it",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Il diplodoco aveva un collo lunghissimo.",
+  "say": "Il diplodoco aveva un collo lunghissimo.",
+  "sources": [
+   "dino_dip_1"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Il giocattolo è leggero: galleggia!",
   "say": "Il giocattolo è leggero: galleggia!",
   "sources": [
    "fact_float"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Il grande ventaglio dietro la testa si chiama collare.",
+  "say": "Il grande ventaglio dietro la testa si chiama collare.",
+  "sources": [
+   "dino_tri_3"
   ]
  },
  {
@@ -41049,6 +41577,16 @@
   "say": "Impariamo insieme. Riproviamo?",
   "sources": [
    "mascot_say_one1"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Inghiottiva le foglie senza masticarle!",
+  "say": "Inghiottiva le foglie senza masticarle!",
+  "sources": [
+   "dino_dip_2"
   ]
  },
  {
@@ -41125,6 +41663,26 @@
   "lang": "it",
   "voice": "soft",
   "kind": "prompt",
+  "text": "La sua coda era ancora più lunga del collo.",
+  "say": "La sua coda era ancora più lunga del collo.",
+  "sources": [
+   "dino_dip_3"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "La sua testa era piccolissima per un corpo così grande.",
+  "say": "La sua testa era piccolissima per un corpo così grande.",
+  "sources": [
+   "dino_dip_6"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "La tua musica mi fa ballare!",
   "say": "La tua musica mi fa ballare!",
   "sources": [
@@ -41159,6 +41717,16 @@
   "say": "L’intestino tiene il meglio della mela e lo dà al sangue.",
   "sources": [
    "body_say_intestine"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Mangiava solo piante. Le tagliava con il becco!",
+  "say": "Mangiava solo piante. Le tagliava con il becco!",
+  "sources": [
+   "dino_tri_2"
   ]
  },
  {
@@ -41935,6 +42503,16 @@
   "lang": "it",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Triceratopo vuol dire: faccia con tre corna.",
+  "say": "Triceratopo vuol dire: faccia con tre corna.",
+  "sources": [
+   "dino_tri_1"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Trova la mamma!",
   "say": "Trova la mamma!",
   "sources": [
@@ -42109,6 +42687,36 @@
   "say": "Venere è il pianeta più caldo.",
   "sources": [
    "space_say_venus"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Viveva 150 milioni di anni fa, molto prima del triceratopo.",
+  "say": "Viveva 150 milioni di anni fa, molto prima del triceratopo.",
+  "sources": [
+   "dino_dip_7"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Viveva 66 milioni di anni fa, molto prima delle persone.",
+  "say": "Viveva 66 milioni di anni fa, molto prima delle persone.",
+  "sources": [
+   "dino_tri_7"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Viveva nello stesso periodo del tirannosauro.",
+  "say": "Viveva nello stesso periodo del tirannosauro.",
+  "sources": [
+   "dino_tri_6"
   ]
  },
  {
@@ -44946,7 +45554,8 @@
   "text": "Диплодок",
   "say": "Диплодок.",
   "sources": [
-   "dinos:diplodocus"
+   "dinos:diplodocus",
+   "dino_dip"
   ]
  },
  {
@@ -47897,7 +48506,8 @@
   "text": "Трицератопс",
   "say": "Трицератопс.",
   "sources": [
-   "dinos:triceratops"
+   "dinos:triceratops",
+   "dino_tri"
   ]
  },
  {
@@ -51083,6 +51693,16 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Большой веер за его головой называется воротник.",
+  "say": "Большой веер за его головой называется воротник.",
+  "sources": [
+   "dino_tri_3"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "В лёгких воздух, которым ты дышишь, попадает в кровь.",
   "say": "В лёгких воздух, которым ты дышишь, попадает в кровь.",
   "sources": [
@@ -51097,6 +51717,26 @@
   "say": "Венера — самая горячая планета.",
   "sources": [
    "space_say_venus"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Взрослый, он был длиной с два автобуса.",
+  "say": "Взрослый, он был длиной с два автобуса.",
+  "sources": [
+   "dino_dip_5"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Взрослый, он был тяжёлым, как слон.",
+  "say": "Взрослый, он был тяжёлым, как слон.",
+  "sources": [
+   "dino_tri_5"
   ]
  },
  {
@@ -51233,6 +51873,16 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Для такого большого тела голова у него была совсем маленькая.",
+  "say": "Для такого большого тела голова у него была совсем маленькая.",
+  "sources": [
+   "dino_dip_6"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Добро пожаловать в мой домик!",
   "say": "Добро пожаловать в мой домик!",
   "sources": [
@@ -51257,6 +51907,16 @@
   "say": "Друзья-Попрыгуны.",
   "sources": [
    "activity_arena"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Его хвост был ещё длиннее шеи.",
+  "say": "Его хвост был ещё длиннее шеи.",
+  "sources": [
+   "dino_dip_3"
   ]
  },
  {
@@ -52023,10 +52683,70 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Он глотал листья не жуя!",
+  "say": "Он глотал листья не жуя!",
+  "sources": [
+   "dino_dip_2"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Он ел только растения. Он срезал их клювом!",
+  "say": "Он ел только растения. Он срезал их клювом!",
+  "sources": [
+   "dino_tri_2"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Он жил 150 миллионов лет назад, задолго до трицератопса.",
+  "say": "Он жил 150 миллионов лет назад, задолго до трицератопса.",
+  "sources": [
+   "dino_dip_7"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Он жил 66 миллионов лет назад, задолго до людей.",
+  "say": "Он жил 66 миллионов лет назад, задолго до людей.",
+  "sources": [
+   "dino_tri_7"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Он жил в одно время с тираннозавром.",
+  "say": "Он жил в одно время с тираннозавром.",
+  "sources": [
+   "dino_tri_6"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Он подрос!",
   "say": "Он подрос!",
   "sources": [
    "arena_grown"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Он ходил на четырёх ногах, как слон.",
+  "say": "Он ходил на четырёх ногах, как слон.",
+  "sources": [
+   "dino_dip_4"
   ]
  },
  {
@@ -52523,10 +53243,30 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Смотри под ноги!",
+  "say": "Смотри под ноги!",
+  "sources": [
+   "dino_watch"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Смотри! Новый костюм!",
   "say": "Смотри! Новый костюм!",
   "sources": [
    "mascot_say_costume_new"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Сначала его рога были совсем маленькими. Они росли вместе с ним!",
+  "say": "Сначала его рога были совсем маленькими. Они росли вместе с ним!",
+  "sources": [
+   "dino_tri_4"
   ]
  },
  {
@@ -52683,6 +53423,16 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Трицератопс значит: морда с тремя рогами.",
+  "say": "Трицератопс значит: морда с тремя рогами.",
+  "sources": [
+   "dino_tri_1"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Ты мне очень нравишься!",
   "say": "Ты мне очень нравишься!",
   "sources": [
@@ -52697,6 +53447,16 @@
   "say": "Ты так хорошо играешь! Мне нравится!",
   "sources": [
    "mascot_say_song2"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "У диплодока была очень-очень длинная шея.",
+  "say": "У диплодока была очень-очень длинная шея.",
+  "sources": [
+   "dino_dip_1"
   ]
  },
  {

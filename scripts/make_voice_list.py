@@ -383,6 +383,10 @@ def build():
             add(lang, "soft", "prompt", s[r], source=r)
         for r in ("sun", "mercury", "venus", "earth", "moon", "mars", "jupiter", "saturn", "uranus", "neptune"):
             add(lang, "soft", "name", s["space_" + r], source="space_" + r)
+        for r in ["dino_watch"] + sorted(k for k in s if re.fullmatch(r"dino_[a-z]+_\d+", k)):   # « Un dinosaure à la maison » : les secrets
+            add(lang, "soft", "prompt", s[r], source=r)
+        for r in ("dino_tri", "dino_dip"):
+            add(lang, "soft", "name", s[r], source=r)
         add(lang, "soft", "prompt", s["toss_which"], source="toss_which")   # « Le grand lancer » : la question de fin
         for r in sorted(k for k in s if k.startswith("body_say_")):         # « Le voyage dans le corps » : ce que fait chaque organe
             add(lang, "soft", "prompt", s[r], source=r)
