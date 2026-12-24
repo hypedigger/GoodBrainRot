@@ -431,7 +431,7 @@ internal class ArenaScene(first: Buddy, growth: Int, private val picture: (Strin
     fun time() = clock
 
     companion object {
-        private val CLOSE = intArrayOf(14, 10, 8); private val AFAR = intArrayOf(10, 8, 7)
+        private val CLOSE = intArrayOf(14, 10, 8); private val AFAR = intArrayOf(8, 8, 7)
         /** Cran d'allègement trouvé sur ce téléphone. */
         private var step = 0
         const val CLEARING = 0; const val GARDEN = 1; const val MARK = 0.78f; const val FACE = 51f
