@@ -1824,6 +1824,16 @@
   "lang": "en",
   "voice": "soft",
   "kind": "name",
+  "text": "Brick",
+  "say": "Brick.",
+  "sources": [
+   "cube_m_brick"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
   "text": "Brontosaurus",
   "say": "Brontosaurus.",
   "sources": [
@@ -2484,6 +2494,16 @@
   "lang": "en",
   "voice": "soft",
   "kind": "name",
+  "text": "Door",
+  "say": "Door.",
+  "sources": [
+   "cube_m_door"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
   "text": "Drum",
   "say": "Drum.",
   "sources": [
@@ -2646,6 +2666,16 @@
   "lang": "en",
   "voice": "soft",
   "kind": "name",
+  "text": "Fence",
+  "say": "Fence.",
+  "sources": [
+   "cube_m_fence"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
   "text": "Fiji",
   "say": "Fiji.",
   "sources": [
@@ -2732,6 +2762,16 @@
   "say": "Florist.",
   "sources": [
    "job_florist"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Flower",
+  "say": "Flower.",
+  "sources": [
+   "cube_m_flower"
   ]
  },
  {
@@ -2871,6 +2911,16 @@
   "lang": "en",
   "voice": "soft",
   "kind": "name",
+  "text": "Glass",
+  "say": "Glass.",
+  "sources": [
+   "cube_m_glass"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
   "text": "Globe",
   "say": "Globe.",
   "sources": [
@@ -2897,6 +2947,16 @@
   "sources": [
    "animal_goose",
    "animals:goose"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Grass",
+  "say": "Grass.",
+  "sources": [
+   "cube_m_grass"
   ]
  },
  {
@@ -3046,6 +3106,16 @@
   "lang": "en",
   "voice": "soft",
   "kind": "name",
+  "text": "Hidden cubes",
+  "say": "Hidden cubes.",
+  "sources": [
+   "cube_plan_hidden"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
   "text": "Honduras",
   "say": "Honduras.",
   "sources": [
@@ -3071,6 +3141,16 @@
   "say": "House.",
   "sources": [
    "ball_w_house"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
+  "text": "How many cubes?",
+  "say": "How many cubes?",
+  "sources": [
+   "cube_plan_count"
   ]
  },
  {
@@ -3946,6 +4026,16 @@
   "lang": "en",
   "voice": "soft",
   "kind": "name",
+  "text": "One yellow, one blue",
+  "say": "One yellow, one blue.",
+  "sources": [
+   "cube_plan_row"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
   "text": "Orange",
   "say": "Orange.",
   "sources": [
@@ -4387,6 +4477,16 @@
   "lang": "en",
   "voice": "soft",
   "kind": "name",
+  "text": "Roof",
+  "say": "Roof.",
+  "sources": [
+   "cube_m_roof"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
   "text": "Rooster",
   "say": "Rooster.",
   "sources": [
@@ -4492,7 +4592,8 @@
   "text": "Sand",
   "say": "Sand.",
   "sources": [
-   "matter_sand"
+   "matter_sand",
+   "cube_m_sand"
   ]
  },
  {
@@ -4863,6 +4964,16 @@
   "lang": "en",
   "voice": "soft",
   "kind": "name",
+  "text": "Stone",
+  "say": "Stone.",
+  "sources": [
+   "cube_m_stone"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
   "text": "Strawberry",
   "say": "Strawberry.",
   "sources": [
@@ -5039,6 +5150,96 @@
   "say": "The Gambia.",
   "sources": [
    "flag:gm"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
+  "text": "The arch",
+  "say": "The arch.",
+  "sources": [
+   "cube_plan_arch"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
+  "text": "The big stairs",
+  "say": "The big stairs.",
+  "sources": [
+   "cube_plan_steps"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
+  "text": "The castle",
+  "say": "The castle.",
+  "sources": [
+   "cube_plan_castle"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
+  "text": "The little house",
+  "say": "The little house.",
+  "sources": [
+   "cube_plan_house"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
+  "text": "The mirror",
+  "say": "The mirror.",
+  "sources": [
+   "cube_plan_mirror"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
+  "text": "The pyramid",
+  "say": "The pyramid.",
+  "sources": [
+   "cube_plan_pyramid"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
+  "text": "The stairs",
+  "say": "The stairs.",
+  "sources": [
+   "cube_plan_stairs"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
+  "text": "The tower",
+  "say": "The tower.",
+  "sources": [
+   "cube_plan_tower"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
+  "text": "The wall",
+  "say": "The wall.",
+  "sources": [
+   "cube_plan_wall"
   ]
  },
  {
@@ -5437,7 +5638,8 @@
   "text": "Water",
   "say": "Water.",
   "sources": [
-   "matter_water"
+   "matter_water",
+   "cube_m_water"
   ]
  },
  {
@@ -5465,6 +5667,16 @@
   "lang": "en",
   "voice": "soft",
   "kind": "name",
+  "text": "White",
+  "say": "White.",
+  "sources": [
+   "cube_m_white"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
   "text": "Windmill",
   "say": "Windmill.",
   "sources": [
@@ -5480,6 +5692,16 @@
   "sources": [
    "animal_wolf",
    "animals:wolf"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Wood",
+  "say": "Wood.",
+  "sources": [
+   "cube_m_wood"
   ]
  },
  {
@@ -11400,6 +11622,16 @@
   "lang": "es",
   "voice": "soft",
   "kind": "name",
+  "text": "Agua",
+  "say": "Agua.",
+  "sources": [
+   "cube_m_water"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
   "text": "Albania",
   "say": "Albania.",
   "sources": [
@@ -11526,6 +11758,16 @@
   "say": "Arbusto.",
   "sources": [
    "ball_w_bush"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Arena",
+  "say": "Arena.",
+  "sources": [
+   "cube_m_sand"
   ]
  },
  {
@@ -11802,6 +12044,16 @@
   "say": "Birmania.",
   "sources": [
    "flag:mm"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Blanco",
+  "say": "Blanco.",
+  "sources": [
+   "cube_m_white"
   ]
  },
  {
@@ -12491,6 +12743,16 @@
   "lang": "es",
   "voice": "soft",
   "kind": "name",
+  "text": "Cristal",
+  "say": "Cristal.",
+  "sources": [
+   "cube_m_glass"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
   "text": "Croacia",
   "say": "Croacia.",
   "sources": [
@@ -12525,6 +12787,16 @@
   "say": "Cubo.",
   "sources": [
    "ball_w_block"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Cubos escondidos",
+  "say": "Cubos escondidos.",
+  "sources": [
+   "cube_plan_hidden"
   ]
  },
  {
@@ -12683,6 +12955,16 @@
   "lang": "es",
   "voice": "soft",
   "kind": "name",
+  "text": "El arco",
+  "say": "El arco.",
+  "sources": [
+   "cube_plan_arch"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
   "text": "El baño de espuma",
   "say": "El baño de espuma.",
   "sources": [
@@ -12703,10 +12985,30 @@
   "lang": "es",
   "voice": "soft",
   "kind": "name",
+  "text": "El castillo",
+  "say": "El castillo.",
+  "sources": [
+   "cube_plan_castle"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
   "text": "El cohete",
   "say": "El cohete.",
   "sources": [
    "house_w_rocket"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
+  "text": "El espejo",
+  "say": "El espejo.",
+  "sources": [
+   "cube_plan_mirror"
   ]
  },
  {
@@ -12737,6 +13039,16 @@
   "say": "El lavabo.",
   "sources": [
    "house_w_sink"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
+  "text": "El muro",
+  "say": "El muro.",
+  "sources": [
+   "cube_plan_wall"
   ]
  },
  {
@@ -13001,6 +13313,16 @@
   "say": "Fiyi.",
   "sources": [
    "flag:fj"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Flor",
+  "say": "Flor.",
+  "sources": [
+   "cube_m_flower"
   ]
  },
  {
@@ -13346,6 +13668,16 @@
   "lang": "es",
   "voice": "soft",
   "kind": "name",
+  "text": "Hierba",
+  "say": "Hierba.",
+  "sources": [
+   "cube_m_grass"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
   "text": "Honduras",
   "say": "Honduras.",
   "sources": [
@@ -13650,6 +13982,16 @@
   "lang": "es",
   "voice": "soft",
   "kind": "name",
+  "text": "La casita",
+  "say": "La casita.",
+  "sources": [
+   "cube_plan_house"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
   "text": "La cocina",
   "say": "La cocina.",
   "sources": [
@@ -13664,6 +14006,26 @@
   "say": "La cuchara.",
   "sources": [
    "matter_spoon"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
+  "text": "La escalera",
+  "say": "La escalera.",
+  "sources": [
+   "cube_plan_stairs"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
+  "text": "La escalera grande",
+  "say": "La escalera grande.",
+  "sources": [
+   "cube_plan_steps"
   ]
  },
  {
@@ -13750,6 +14112,16 @@
   "lang": "es",
   "voice": "soft",
   "kind": "name",
+  "text": "La pirámide",
+  "say": "La pirámide.",
+  "sources": [
+   "cube_plan_pyramid"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
   "text": "La planta",
   "say": "La planta.",
   "sources": [
@@ -13760,10 +14132,30 @@
   "lang": "es",
   "voice": "soft",
   "kind": "name",
+  "text": "La torre",
+  "say": "La torre.",
+  "sources": [
+   "cube_plan_tower"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
   "text": "La tostadora",
   "say": "La tostadora.",
   "sources": [
    "house_w_toaster"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Ladrillo",
+  "say": "Ladrillo.",
+  "sources": [
+   "cube_m_brick"
   ]
  },
  {
@@ -13976,6 +14368,16 @@
   "say": "Madagascar.",
   "sources": [
    "flag:mg"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Madera",
+  "say": "Madera.",
+  "sources": [
+   "cube_m_wood"
   ]
  },
  {
@@ -14682,6 +15084,16 @@
   "lang": "es",
   "voice": "soft",
   "kind": "name",
+  "text": "Piedra",
+  "say": "Piedra.",
+  "sources": [
+   "cube_m_stone"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
   "text": "Piloto",
   "say": "Piloto.",
   "sources": [
@@ -14737,6 +15149,16 @@
   "say": "Programador.",
   "sources": [
    "job_programmer"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Puerta",
+  "say": "Puerta.",
+  "sources": [
+   "cube_m_door"
   ]
  },
  {
@@ -15202,6 +15624,16 @@
   "lang": "es",
   "voice": "soft",
   "kind": "name",
+  "text": "Tejado",
+  "say": "Tejado.",
+  "sources": [
+   "cube_m_roof"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
   "text": "Tienda",
   "say": "Tienda.",
   "sources": [
@@ -15407,6 +15839,16 @@
   "lang": "es",
   "voice": "soft",
   "kind": "name",
+  "text": "Uno amarillo, uno azul",
+  "say": "Uno amarillo, uno azul.",
+  "sources": [
+   "cube_plan_row"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
   "text": "Uruguay",
   "say": "Uruguay.",
   "sources": [
@@ -15432,6 +15874,16 @@
   "sources": [
    "animal_cow",
    "animals:cow"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Valla",
+  "say": "Valla.",
+  "sources": [
+   "cube_m_fence"
   ]
  },
  {
@@ -18033,6 +18485,16 @@
   "say": "zorro.",
   "sources": [
    "animals:fox"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
+  "text": "¿Cuántos cubos?",
+  "say": "¿Cuántos cubos?",
+  "sources": [
+   "cube_plan_count"
   ]
  },
  {
@@ -21727,6 +22189,16 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "name",
+  "text": "Barrière",
+  "say": "Barrière.",
+  "sources": [
+   "cube_m_fence"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
   "text": "Bateau",
   "say": "Bateau.",
   "sources": [
@@ -21829,10 +22301,30 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "name",
+  "text": "Blanc",
+  "say": "Blanc.",
+  "sources": [
+   "cube_m_white"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
   "text": "Bleu",
   "say": "Bleu.",
   "sources": [
    "color_blue"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Bois",
+  "say": "Bois.",
+  "sources": [
+   "cube_m_wood"
   ]
  },
  {
@@ -21953,6 +22445,16 @@
   "say": "Brachiosaure.",
   "sources": [
    "dinos:brachiosaurus"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Brique",
+  "say": "Brique.",
+  "sources": [
+   "cube_m_brick"
   ]
  },
  {
@@ -22349,6 +22851,16 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "name",
+  "text": "Combien de cubes ?",
+  "say": "Combien de cubes ?",
+  "sources": [
+   "cube_plan_count"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
   "text": "Comores",
   "say": "Comores.",
   "sources": [
@@ -22495,6 +23007,16 @@
   "say": "Cube.",
   "sources": [
    "ball_w_block"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Cubes cachés",
+  "say": "Cubes cachés.",
+  "sources": [
+   "cube_plan_hidden"
   ]
  },
  {
@@ -22653,6 +23175,16 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "name",
+  "text": "Eau",
+  "say": "Eau.",
+  "sources": [
+   "cube_m_water"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
   "text": "Espagne",
   "say": "Espagne.",
   "sources": [
@@ -22719,6 +23251,16 @@
   "sources": [
    "flag_fi",
    "flag:fi"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Fleur",
+  "say": "Fleur.",
+  "sources": [
+   "cube_m_flower"
   ]
  },
  {
@@ -22994,6 +23536,16 @@
   "say": "Haïti.",
   "sources": [
    "flag:ht"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Herbe",
+  "say": "Herbe.",
+  "sources": [
+   "cube_m_grass"
   ]
  },
  {
@@ -23296,10 +23848,30 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "name",
+  "text": "L'arche",
+  "say": "L'arche.",
+  "sources": [
+   "cube_plan_arch"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
   "text": "L'eau",
   "say": "L'eau.",
   "sources": [
    "matter_water"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "L'escalier",
+  "say": "L'escalier.",
+  "sources": [
+   "cube_plan_stairs"
   ]
  },
  {
@@ -23406,6 +23978,16 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "name",
+  "text": "La petite maison",
+  "say": "La petite maison.",
+  "sources": [
+   "cube_plan_house"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
   "text": "La plante",
   "say": "La plante.",
   "sources": [
@@ -23416,10 +23998,30 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "name",
+  "text": "La pyramide",
+  "say": "La pyramide.",
+  "sources": [
+   "cube_plan_pyramid"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
   "text": "La table",
   "say": "La table.",
   "sources": [
    "house_w_table"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "La tour",
+  "say": "La tour.",
+  "sources": [
+   "cube_plan_tower"
   ]
  },
  {
@@ -23487,6 +24089,16 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "name",
+  "text": "Le château",
+  "say": "Le château.",
+  "sources": [
+   "cube_plan_castle"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
   "text": "Le coffre à jouets",
   "say": "Le coffre à jouets.",
   "sources": [
@@ -23511,6 +24123,16 @@
   "say": "Le globe.",
   "sources": [
    "house_w_globe"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Le grand escalier",
+  "say": "Le grand escalier.",
+  "sources": [
+   "cube_plan_steps"
   ]
  },
  {
@@ -23551,6 +24173,26 @@
   "say": "Le lustre.",
   "sources": [
    "house_w_pendant"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Le miroir",
+  "say": "Le miroir.",
+  "sources": [
+   "cube_plan_mirror"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Le mur",
+  "say": "Le mur.",
+  "sources": [
+   "cube_plan_wall"
   ]
  },
  {
@@ -24487,6 +25129,16 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "name",
+  "text": "Pierre",
+  "say": "Pierre.",
+  "sources": [
+   "cube_m_stone"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
   "text": "Pigeon",
   "say": "Pigeon.",
   "sources": [
@@ -24573,6 +25225,16 @@
   "say": "Pop-corn.",
   "sources": [
    "ball_w_popcorn"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Porte",
+  "say": "Porte.",
+  "sources": [
+   "cube_m_door"
   ]
  },
  {
@@ -24747,6 +25409,16 @@
   "say": "République dominicaine.",
   "sources": [
    "flag:do"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Sable",
+  "say": "Sable.",
+  "sources": [
+   "cube_m_sand"
   ]
  },
  {
@@ -25189,6 +25861,16 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "name",
+  "text": "Toit",
+  "say": "Toit.",
+  "sources": [
+   "cube_m_roof"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
   "text": "Tonga",
   "say": "Tonga.",
   "sources": [
@@ -25323,6 +26005,16 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "name",
+  "text": "Un jaune, un bleu",
+  "say": "Un jaune, un bleu.",
+  "sources": [
+   "cube_plan_row"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
   "text": "Uruguay",
   "say": "Uruguay.",
   "sources": [
@@ -25368,6 +26060,16 @@
   "say": "Venezuela.",
   "sources": [
    "flag:ve"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Verre",
+  "say": "Verre.",
+  "sources": [
+   "cube_m_glass"
   ]
  },
  {
@@ -31433,6 +32135,16 @@
   "lang": "it",
   "voice": "soft",
   "kind": "name",
+  "text": "Acqua",
+  "say": "Acqua.",
+  "sources": [
+   "cube_m_water"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
   "text": "Aereo",
   "say": "Aereo.",
   "sources": [
@@ -31869,6 +32581,16 @@
   "say": "Bhutan.",
   "sources": [
    "flag:bt"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Bianco",
+  "say": "Bianco.",
+  "sources": [
+   "cube_m_white"
   ]
  },
  {
@@ -32484,6 +33206,16 @@
   "lang": "it",
   "voice": "soft",
   "kind": "name",
+  "text": "Cubi nascosti",
+  "say": "Cubi nascosti.",
+  "sources": [
+   "cube_plan_hidden"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
   "text": "Cubo",
   "say": "Cubo.",
   "sources": [
@@ -32667,6 +33399,16 @@
   "lang": "it",
   "voice": "soft",
   "kind": "name",
+  "text": "Erba",
+  "say": "Erba.",
+  "sources": [
+   "cube_m_grass"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
   "text": "Eritrea",
   "say": "Eritrea.",
   "sources": [
@@ -32772,6 +33514,16 @@
   "say": "Fiocco di neve.",
   "sources": [
    "ball_w_snowflake"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Fiore",
+  "say": "Fiore.",
+  "sources": [
+   "cube_m_flower"
   ]
  },
  {
@@ -33238,6 +33990,16 @@
   "lang": "it",
   "voice": "soft",
   "kind": "name",
+  "text": "Il castello",
+  "say": "Il castello.",
+  "sources": [
+   "cube_plan_castle"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
   "text": "Il cucchiaio",
   "say": "Il cucchiaio.",
   "sources": [
@@ -33322,6 +34084,16 @@
   "say": "Il mappamondo.",
   "sources": [
    "house_w_globe"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Il muro",
+  "say": "Il muro.",
+  "sources": [
+   "cube_plan_wall"
   ]
  },
  {
@@ -33611,10 +34383,30 @@
   "lang": "it",
   "voice": "soft",
   "kind": "name",
+  "text": "L'arco",
+  "say": "L'arco.",
+  "sources": [
+   "cube_plan_arch"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
   "text": "L'orologio",
   "say": "L'orologio.",
   "sources": [
    "house_w_clock"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
+  "text": "La casetta",
+  "say": "La casetta.",
+  "sources": [
+   "cube_plan_house"
   ]
  },
  {
@@ -33701,6 +34493,16 @@
   "lang": "it",
   "voice": "soft",
   "kind": "name",
+  "text": "La piramide",
+  "say": "La piramide.",
+  "sources": [
+   "cube_plan_pyramid"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
   "text": "La sabbia",
   "say": "La sabbia.",
   "sources": [
@@ -33715,6 +34517,36 @@
   "say": "La sabbia arcobaleno.",
   "sources": [
    "matter_rainbow"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
+  "text": "La scala",
+  "say": "La scala.",
+  "sources": [
+   "cube_plan_stairs"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
+  "text": "La scala grande",
+  "say": "La scala grande.",
+  "sources": [
+   "cube_plan_steps"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
+  "text": "La torre",
+  "say": "La torre.",
+  "sources": [
+   "cube_plan_tower"
   ]
  },
  {
@@ -33755,6 +34587,16 @@
   "say": "Laos.",
   "sources": [
    "flag:la"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Legno",
+  "say": "Legno.",
+  "sources": [
+   "cube_m_wood"
   ]
  },
  {
@@ -33846,6 +34688,16 @@
   "say": "Lituania.",
   "sources": [
    "flag:lt"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Lo specchio",
+  "say": "Lo specchio.",
+  "sources": [
+   "cube_plan_mirror"
   ]
  },
  {
@@ -34038,6 +34890,16 @@
   "say": "Matita.",
   "sources": [
    "ball_w_pencil"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Mattone",
+  "say": "Mattone.",
+  "sources": [
+   "cube_m_brick"
   ]
  },
  {
@@ -34612,6 +35474,16 @@
   "lang": "it",
   "voice": "soft",
   "kind": "name",
+  "text": "Pietra",
+  "say": "Pietra.",
+  "sources": [
+   "cube_m_stone"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
   "text": "Pilota",
   "say": "Pilota.",
   "sources": [
@@ -34657,6 +35529,16 @@
   "say": "Popcorn.",
   "sources": [
    "ball_w_popcorn"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Porta",
+  "say": "Porta.",
+  "sources": [
+   "cube_m_door"
   ]
  },
  {
@@ -34727,6 +35609,16 @@
   "say": "Quadrato.",
   "sources": [
    "shape_square"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Quanti cubi?",
+  "say": "Quanti cubi?",
+  "sources": [
+   "cube_plan_count"
   ]
  },
  {
@@ -34862,6 +35754,16 @@
   "sources": [
    "flag_ru",
    "flag:ru"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Sabbia",
+  "say": "Sabbia.",
+  "sources": [
+   "cube_m_sand"
   ]
  },
  {
@@ -35102,6 +36004,16 @@
   "lang": "it",
   "voice": "soft",
   "kind": "name",
+  "text": "Steccato",
+  "say": "Steccato.",
+  "sources": [
+   "cube_m_fence"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
   "text": "Stegosauro",
   "say": "Stegosauro.",
   "sources": [
@@ -35289,6 +36201,16 @@
   "say": "Tendone del circo.",
   "sources": [
    "ball_w_circus"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Tetto",
+  "say": "Tetto.",
+  "sources": [
+   "cube_m_roof"
   ]
  },
  {
@@ -35502,6 +36424,16 @@
   "lang": "it",
   "voice": "soft",
   "kind": "name",
+  "text": "Uno giallo, uno blu",
+  "say": "Uno giallo, uno blu.",
+  "sources": [
+   "cube_plan_row"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
   "text": "Uruguay",
   "say": "Uruguay.",
   "sources": [
@@ -35576,6 +36508,16 @@
   "say": "Veterinario.",
   "sources": [
    "job_vet"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Vetro",
+  "say": "Vetro.",
+  "sources": [
+   "cube_m_glass"
   ]
  },
  {
@@ -41697,6 +42639,16 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "name",
+  "text": "Арка",
+  "say": "Арка.",
+  "sources": [
+   "cube_plan_arch"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
   "text": "Армения",
   "say": "Армения.",
   "sources": [
@@ -41790,7 +42742,8 @@
   "text": "Башня",
   "say": "Башня.",
   "sources": [
-   "ball_w_tower"
+   "ball_w_tower",
+   "cube_plan_tower"
   ]
  },
  {
@@ -41811,6 +42764,16 @@
   "say": "Белиз.",
   "sources": [
    "flag:bz"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Белый",
+  "say": "Белый.",
+  "sources": [
+   "cube_m_white"
   ]
  },
  {
@@ -41862,6 +42825,16 @@
   "say": "Боливия.",
   "sources": [
    "flag:bo"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Большая лестница",
+  "say": "Большая лестница.",
+  "sources": [
+   "cube_plan_steps"
   ]
  },
  {
@@ -42095,7 +43068,8 @@
   "text": "Вода",
   "say": "Вода.",
   "sources": [
-   "matter_water"
+   "matter_water",
+   "cube_m_water"
   ]
  },
  {
@@ -42388,6 +43362,16 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "name",
+  "text": "Дверь",
+  "say": "Дверь.",
+  "sources": [
+   "cube_m_door"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
   "text": "Дельфин",
   "say": "Дельфин.",
   "sources": [
@@ -42449,6 +43433,16 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "name",
+  "text": "Домик",
+  "say": "Домик.",
+  "sources": [
+   "cube_plan_house"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
   "text": "Доминика",
   "say": "Доминика.",
   "sources": [
@@ -42473,6 +43467,16 @@
   "say": "Дорожный конус.",
   "sources": [
    "ball_w_cone"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Доски",
+  "say": "Доски.",
+  "sources": [
+   "cube_m_wood"
   ]
  },
  {
@@ -42509,10 +43513,40 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "name",
+  "text": "Жёлтый, синий",
+  "say": "Жёлтый, синий.",
+  "sources": [
+   "cube_plan_row"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Забор",
+  "say": "Забор.",
+  "sources": [
+   "cube_m_fence"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
   "text": "Замбия",
   "say": "Замбия.",
   "sources": [
    "flag:zm"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Замок",
+  "say": "Замок.",
+  "sources": [
+   "cube_plan_castle"
   ]
  },
  {
@@ -42533,6 +43567,16 @@
   "say": "Зелёный.",
   "sources": [
    "color_green"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Зеркало",
+  "say": "Зеркало.",
+  "sources": [
+   "cube_plan_mirror"
   ]
  },
  {
@@ -42725,6 +43769,16 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "name",
+  "text": "Камень",
+  "say": "Камень.",
+  "sources": [
+   "cube_m_stone"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
   "text": "Камерун",
   "say": "Камерун.",
   "sources": [
@@ -42819,6 +43873,16 @@
   "say": "Кирибати.",
   "sources": [
    "flag:ki"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Кирпич",
+  "say": "Кирпич.",
+  "sources": [
+   "cube_m_brick"
   ]
  },
  {
@@ -43121,6 +44185,16 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "name",
+  "text": "Крыша",
+  "say": "Крыша.",
+  "sources": [
+   "cube_m_roof"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
   "text": "Ксилофон",
   "say": "Ксилофон.",
   "sources": [
@@ -43268,6 +44342,16 @@
   "say": "Ледяной ветер.",
   "sources": [
    "matter_frost"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Лесенка",
+  "say": "Лесенка.",
+  "sources": [
+   "cube_plan_stairs"
   ]
  },
  {
@@ -44079,7 +45163,8 @@
   "text": "Песок",
   "say": "Песок.",
   "sources": [
-   "matter_sand"
+   "matter_sand",
+   "cube_m_sand"
   ]
  },
  {
@@ -44112,6 +45197,16 @@
   "say": "Пилот.",
   "sources": [
    "job_pilot"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Пирамида",
+  "say": "Пирамида.",
+  "sources": [
+   "cube_plan_pyramid"
   ]
  },
  {
@@ -44701,6 +45796,16 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "name",
+  "text": "Сколько кубиков?",
+  "say": "Сколько кубиков?",
+  "sources": [
+   "cube_plan_count"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
   "text": "Скорая помощь",
   "say": "Скорая помощь.",
   "sources": [
@@ -44845,6 +45950,16 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "name",
+  "text": "Спрятанные кубики",
+  "say": "Спрятанные кубики.",
+  "sources": [
+   "cube_plan_hidden"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
   "text": "Средний",
   "say": "Средний.",
   "sources": [
@@ -44859,6 +45974,26 @@
   "say": "Стегозавр.",
   "sources": [
    "dinos:stegosaurus"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Стекло",
+  "say": "Стекло.",
+  "sources": [
+   "cube_m_glass"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Стена",
+  "say": "Стена.",
+  "sources": [
+   "cube_plan_wall"
   ]
  },
  {
@@ -45050,6 +46185,16 @@
   "say": "Тостер.",
   "sources": [
    "house_w_toaster"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Трава",
+  "say": "Трава.",
+  "sources": [
+   "cube_m_grass"
   ]
  },
  {
@@ -45386,6 +46531,16 @@
   "say": "Центральноафриканская Республика.",
   "sources": [
    "flag:cf"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Цветок",
+  "say": "Цветок.",
+  "sources": [
+   "cube_m_flower"
   ]
  },
  {
