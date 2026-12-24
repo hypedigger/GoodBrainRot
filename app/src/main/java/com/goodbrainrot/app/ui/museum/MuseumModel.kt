@@ -29,8 +29,16 @@ internal class Model(data: ByteArray) {
         for (e in 0 until eyes) { for (i in 0..3) eyeC[e * 4 + i] = b.float; for (i in 0..3) eyeN[e * 4 + i] = b.float; for (i in 0..2) eyeU[e * 3 + i] = b.float }
         pivot = FloatArray(nb * 3); parent = IntArray(nb)
         names = Array(nb) { k -> val s = ByteArray(b.get().toInt()); b.get(s); parent[k] = b.int; for (i in 0..2) pivot[k * 3 + i] = b.float; String(s, Charsets.US_ASCII) }
-        fun cut(n: Int): ByteBuffer { val d = ByteBuffer.allocateDirect(n).order(ByteOrder.nativeOrder()); val at = b.position(); d.put(data, at, n); d.position(0); b.position(at + n); return d }
-        vertices = cut(nv * STRIDE); indices = cut(ni * if (wide) 4 else 2)
+        // chaque valeur est écrite comme sa différence avec le point d'avant, une valeur après l'autre : l'APK les comprime bien mieux
+        var at = b.position(); val v = ByteArray(nv * STRIDE)
+        for (c in COLUMNS) { val o = c and 255; var x = 0
+            if (c > 255) { for (i in 0 until nv) { val z = (data[at + i].toInt() and 255) or ((data[at + nv + i].toInt() and 255) shl 8); x += (z ushr 1) xor -(z and 1); val q = x shl 2; v[i * STRIDE + o] = q.toByte(); v[i * STRIDE + o + 1] = (q shr 8).toByte() }; at += nv * 2 }
+            else { for (i in 0 until nv) { val z = data[at + i].toInt() and 255; x += (z ushr 1) xor -(z and 1); v[i * STRIDE + o] = x.toByte() }; at += nv } }
+        vertices = ByteBuffer.allocateDirect(v.size).order(ByteOrder.nativeOrder()); vertices.put(v); vertices.position(0)
+        // les triangles : à quelle distance du point le plus récent
+        indices = ByteBuffer.allocateDirect(ni * if (wide) 4 else 2).order(ByteOrder.nativeOrder()); var top = 0
+        for (i in 0 until ni) { val k = top - ((data[at + i].toInt() and 255) or ((data[at + ni + i].toInt() and 255) shl 8) or ((data[at + 2 * ni + i].toInt() and 255) shl 16)); if (wide) indices.putInt(k) else indices.putShort(k.toShort()); if (k >= top) top = k + 1 }
+        indices.position(0)
     }
     fun bone(n: String) = names.indexOf(n)
     /** Les os [prefix]0, [prefix]1… du corps vers le bout. */
@@ -44,7 +52,9 @@ internal class Model(data: ByteArray) {
         for (k in 0..3) { val q = vertices.get(best * STRIDE + 20 + k).toInt() and 255; if (q > w) { w = q; bone = vertices.get(best * STRIDE + 16 + k).toInt() and 255 } }
         return bone
     }
-    companion object { const val MAGIC = 0x3153554D; const val STRIDE = 28 }
+    companion object { const val MAGIC = 0x3253554D; const val STRIDE = 28
+        /** Où va chaque valeur dans un point ; + 256 pour celles de deux octets. */
+        private val COLUMNS = intArrayOf(256, 258, 260, 8, 9, 10, 268, 270, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27) }
 }
 
 /** Petites aides de calcul : quaternions (x, y, z, w) et matrices 3 × 4 en lignes. */

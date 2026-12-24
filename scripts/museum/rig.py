@@ -100,8 +100,8 @@ def make(kid,tex=None):
         piv,G=repose(b,names,par,piv,W,opt["repose"]); hd=G[names.index("head")]; eyes=[(tuple(hd[:3,:3]@np.array(c)+hd[:3,3]),q,tuple(hd[:3,:3]@np.array(nn)),a_,tuple(hd[:3,:3]@np.array(u))) for c,q,nn,a_,u in eyes]
     z=r["cfg"].get("k",1.0); b.m["v"]=b.m["v"]*z; piv=[p*z for p in piv]; eyes=[(tuple(np.array(c)*z),q*z,n,a_,u) for c,q,n,a_,u in eyes]
     os.makedirs(AS,exist_ok=True); bind.write(f"{AS}/{kid}.mus",b.m,names,par,piv,W,ex,eyes,ex[:,1] if r.get("fur") else None)
-    s=tex or r.get("tex",2048); Image.fromarray(col).resize((s,s),Image.LANCZOS).save(f"{AS}/{kid}_c.webp",quality=r.get("q",82),method=6)
-    if r.get("nor",True) and b.m["nrm"] is not None: s2=r.get("ntex",1024); Image.fromarray(b.m["nrm"]).resize((s2,s2),Image.LANCZOS).save(f"{AS}/{kid}_n.webp",quality=80,method=6)
+    s=tex or r.get("tex",2048); Image.fromarray(col).resize((s,s),Image.LANCZOS).save(f"{AS}/{kid}_c.webp",quality=r.get("q",74),method=6)
+    if r.get("nor",True) and b.m["nrm"] is not None: s2=r.get("ntex",1024); Image.fromarray(b.m["nrm"]).resize((s2,s2),Image.LANCZOS).save(f"{AS}/{kid}_n.webp",quality=70,method=6)
     dom=W.argmax(1); rng=np.random.RandomState(3); pal=rng.randint(60,255,(len(names),3)); 
     # weights picture: colours by bone
     tx=np.zeros((1,len(names),3),np.uint8); tx[0]=pal; mm=dict(b.m); mm["uv"]=np.stack([(dom+.5)/len(names),np.full(len(dom),.5)],1); 

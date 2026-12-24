@@ -117,4 +117,4 @@ def write(path,m,names,parents,pivots,W,extra,eyes,furry=None):
     for c,r,nr,asp,up in eyes: b+=struct.pack("<11f",*c,r,*nr,asp,*up)
     for k,nm in enumerate(names): b+=bytes([len(nm)])+nm.encode()+struct.pack("<i3f",parents[k],*pivots[k])
     b+=rec.tobytes()+(f.astype("<u4") if len(v)>65535 else f.astype("<u2")).tobytes()
-    open(path,"wb").write(b); print(path,len(v),"v",f.shape[0],"t",len(b)//1024,"KB")
+    from pack import pack; b=pack(b); open(path,"wb").write(b); print(path,len(v),"v",f.shape[0],"t",len(b)//1024,"KB")
