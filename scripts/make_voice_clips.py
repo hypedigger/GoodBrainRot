@@ -41,6 +41,7 @@ Usage (depuis la racine du dépôt, avec le Python de l'environnement où qwen-t
               et posée, donc le clonage direct a été retenu)
     --work    dossier de travail ignoré par git (défaut : donnees_locales/voice)
     --langs   sous-ensemble de langues (défaut : toutes) ; --voices idem ; --limit N pour un essai
+    --missing seulement les textes sans clip dans l'appli : à utiliser pour tout ajout, sinon tout est redit
 """
 import argparse
 import json
@@ -185,6 +186,8 @@ def read_list():
 
 def load_items(args):
     items = read_list()
+    if args.missing:
+        items = [e for e in items if not (ASSETS / (Work.ident(e) + ".ogg")).exists()]
     if args.langs:
         items = [e for e in items if e["lang"] in args.langs]
     if args.voices:
@@ -628,7 +631,7 @@ def encode(args):
                 print(f"  {i + 1}/{len(jobs)}", flush=True)
     work.save()
     # ménage : un fichier d'assets sans texte correspondant n'a plus lieu d'être
-    if not (args.langs or args.voices or args.only or args.limit):
+    if not (args.langs or args.voices or args.only or args.limit or args.missing):
         wanted = {work.ident(e) + ".ogg" for e in items}
         for f in ASSETS.glob("*/*.ogg"):
             if f"{f.parent.name}/{f.name}" not in wanted:
@@ -733,6 +736,7 @@ def main():
     ap.add_argument("--langs", nargs="*")
     ap.add_argument("--voices", nargs="*")
     ap.add_argument("--only", help="expression régulière sur le texte")
+    ap.add_argument("--missing", action="store_true", help="seulement les textes qui n'ont pas encore de clip dans l'appli")
     ap.add_argument("--limit", type=int, default=0, help="N textes par (langue, voix, type) : pour un essai")
     ap.add_argument("--rounds", type=int, default=8, help="tours de prises au maximum")
     ap.add_argument("--cheer-takes", type=int, default=8, help="candidates par acclamation")

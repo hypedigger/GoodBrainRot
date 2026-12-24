@@ -2030,7 +2030,8 @@
   "say": "Cat.",
   "sources": [
    "animal_cat",
-   "animals:cat"
+   "animals:cat",
+   "dino_cat"
   ]
  },
  {
@@ -4416,6 +4417,16 @@
   "lang": "en",
   "voice": "soft",
   "kind": "name",
+  "text": "Puppy",
+  "say": "Puppy.",
+  "sources": [
+   "dino_pup"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
   "text": "Purple",
   "say": "Purple.",
   "sources": [
@@ -5423,6 +5434,16 @@
   "sources": [
    "animal_tiger",
    "animals:tiger"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Tiger cub",
+  "say": "Tiger cub.",
+  "sources": [
+   "dino_tig"
   ]
  },
  {
@@ -7645,7 +7666,8 @@
   "text": "penguin",
   "say": "penguin.",
   "sources": [
-   "animals:penguin"
+   "animals:penguin",
+   "dino_pen"
   ]
  },
  {
@@ -8442,10 +8464,70 @@
   "lang": "en",
   "voice": "soft",
   "kind": "prompt",
+  "text": "A cat can jump very high: five times its own height!",
+  "say": "A cat can jump very high: five times its own height!",
+  "sources": [
+   "dino_cat_3"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "A cat often purrs when it feels good.",
+  "say": "A cat often purrs when it feels good.",
+  "sources": [
+   "dino_cat_1"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "A cat washes with its tongue, which is rough like a little brush.",
+  "say": "A cat washes with its tongue, which is rough like a little brush.",
+  "sources": [
+   "dino_cat_4"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "A dog has a super nose: it can follow a smell for a very long way.",
+  "say": "A dog has a super nose: it can follow a smell for a very long way.",
+  "sources": [
+   "dino_pup_2"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "A little bell rings, very far away, and then it stops.",
   "say": "A little bell rings, very far away, and then it stops.",
   "sources": [
    "story"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "A penguin is a bird that swims very well, but cannot fly.",
+  "say": "A penguin is a bird that swims very well, but cannot fly.",
+  "sources": [
+   "dino_pen_1"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "A puppy sleeps a lot: up to eighteen hours a day!",
+  "say": "A puppy sleeps a lot: up to eighteen hours a day!",
+  "sources": [
+   "dino_pup_4"
   ]
  },
  {
@@ -8466,6 +8548,16 @@
   "say": "A seed drinks water, and a flower grows!",
   "sources": [
    "fact_flower"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "A tiger cub stays with its mum for about two years.",
+  "say": "A tiger cub stays with its mum for about two years.",
+  "sources": [
+   "dino_tig_4"
   ]
  },
  {
@@ -8916,6 +9008,16 @@
   "say": "Every night, it twinkles for you, just above the roof.",
   "sources": [
    "story"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Every tiger has its own stripes. No two are the same!",
+  "say": "Every tiger has its own stripes. No two are the same!",
+  "sources": [
+   "dino_tig_2"
   ]
  },
  {
@@ -9672,6 +9774,16 @@
   "lang": "en",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Its whiskers help it find its way in the dark.",
+  "say": "Its whiskers help it find its way in the dark.",
+  "sources": [
+   "dino_cat_2"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Jump!",
   "say": "Jump!",
   "sources": [
@@ -10322,6 +10434,16 @@
   "lang": "en",
   "voice": "soft",
   "kind": "prompt",
+  "text": "On the ice, a penguin slides on its belly to go faster.",
+  "say": "On the ice, a penguin slides on its belly to go faster.",
+  "sources": [
+   "dino_pen_2"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "On the mountain, nothing moves anymore. The snow covers every sound.",
   "say": "On the mountain, nothing moves anymore. The snow covers every sound.",
   "sources": [
@@ -10682,6 +10804,16 @@
   "lang": "en",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Some dogs help rescuers find people lost in the snow.",
+  "say": "Some dogs help rescuers find people lost in the snow.",
+  "sources": [
+   "dino_pup_3"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Stronger! Alphabet shout",
   "say": "Stronger! Alphabet shout.",
   "sources": [
@@ -11016,6 +11148,16 @@
   "say": "The biggest one first!",
   "sources": [
    "little_say_tower"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "The biggest penguins keep their egg warm on their feet.",
+  "say": "The biggest penguins keep their egg warm on their feet.",
+  "sources": [
+   "dino_pen_3"
   ]
  },
  {
@@ -11962,6 +12104,16 @@
   "lang": "en",
   "voice": "soft",
   "kind": "prompt",
+  "text": "The tiger is the biggest cat in the world.",
+  "say": "The tiger is the biggest cat in the world.",
+  "sources": [
+   "dino_tig_1"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "The toy is light, so it floats!",
   "say": "The toy is light, so it floats!",
   "sources": [
@@ -12076,6 +12228,16 @@
   "say": "Three stars! That is wonderful!",
   "sources": [
    "mascot_say_three2"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Tigers love water, and they swim very well.",
+  "say": "Tigers love water, and they swim very well.",
+  "sources": [
+   "dino_tig_3"
   ]
  },
  {
@@ -12332,10 +12494,30 @@
   "lang": "en",
   "voice": "soft",
   "kind": "prompt",
+  "text": "When a dog wags its tail, it is often happy.",
+  "say": "When a dog wags its tail, it is often happy.",
+  "sources": [
+   "dino_pup_1"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "When it brushes a cheek, worries fly away.",
   "say": "When it brushes a cheek, worries fly away.",
   "sources": [
    "story"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "When it is very cold, penguins huddle together to keep warm.",
+  "say": "When it is very cold, penguins huddle together to keep warm.",
+  "sources": [
+   "dino_pen_4"
   ]
  },
  {
@@ -16412,7 +16594,8 @@
   "say": "Gato.",
   "sources": [
    "animal_cat",
-   "animals:cat"
+   "animals:cat",
+   "dino_cat"
   ]
  },
  {
@@ -18088,6 +18271,16 @@
   "lang": "es",
   "voice": "soft",
   "kind": "name",
+  "text": "Perrito",
+  "say": "Perrito.",
+  "sources": [
+   "dino_pup"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
   "text": "Perro",
   "say": "Perro.",
   "sources": [
@@ -18694,6 +18887,16 @@
   "sources": [
    "animal_tiger",
    "animals:tiger"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Tigrecito",
+  "say": "Tigrecito.",
+  "sources": [
+   "dino_tig"
   ]
  },
  {
@@ -21050,7 +21253,8 @@
   "text": "pingüino",
   "say": "pingüino.",
   "sources": [
-   "animals:penguin"
+   "animals:penguin",
+   "dino_pen"
   ]
  },
  {
@@ -21867,6 +22071,26 @@
   "lang": "es",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Al tigre le encanta el agua y nada muy bien.",
+  "say": "Al tigre le encanta el agua y nada muy bien.",
+  "sources": [
+   "dino_tig_3"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Algunos perros ayudan a encontrar a personas perdidas en la nieve.",
+  "say": "Algunos perros ayudan a encontrar a personas perdidas en la nieve.",
+  "sources": [
+   "dino_pup_3"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Allá abajo, tu casa es pequeña como un botón.",
   "say": "Allá abajo, tu casa es pequeña como un botón.",
   "sources": [
@@ -21937,6 +22161,16 @@
   "lang": "es",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Cada tigre tiene sus propias rayas. ¡No hay dos iguales!",
+  "say": "Cada tigre tiene sus propias rayas. ¡No hay dos iguales!",
+  "sources": [
+   "dino_tig_2"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Cajita de música",
   "say": "Cajita de música.",
   "sources": [
@@ -21967,6 +22201,16 @@
   "lang": "es",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Cuando hace mucho frío, los pingüinos se juntan para darse calor.",
+  "say": "Cuando hace mucho frío, los pingüinos se juntan para darse calor.",
+  "sources": [
+   "dino_pen_4"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Cuando roza una mejilla, las preocupaciones se van volando.",
   "say": "Cuando roza una mejilla, las preocupaciones se van volando.",
   "sources": [
@@ -21981,6 +22225,16 @@
   "say": "Cuando se abre la tapa, suenan tres notas, ligeras como gotas de agua.",
   "sources": [
    "story"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Cuando un perro mueve la cola, muchas veces está contento.",
+  "say": "Cuando un perro mueve la cola, muchas veces está contento.",
+  "sources": [
+   "dino_pup_1"
   ]
  },
  {
@@ -22637,6 +22891,36 @@
   "lang": "es",
   "voice": "soft",
   "kind": "prompt",
+  "text": "El gato salta muy alto: ¡cinco veces su altura!",
+  "say": "El gato salta muy alto: ¡cinco veces su altura!",
+  "sources": [
+   "dino_cat_3"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "El gato se lava con la lengua, que rasca como un cepillito.",
+  "say": "El gato se lava con la lengua, que rasca como un cepillito.",
+  "sources": [
+   "dino_cat_4"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "El gato suele ronronear cuando se siente bien.",
+  "say": "El gato suele ronronear cuando se siente bien.",
+  "sources": [
+   "dino_cat_1"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "El globo se hincha, redondo como una naranja, y te lleva.",
   "say": "El globo se hincha, redondo como una naranja, y te lleva.",
   "sources": [
@@ -22811,6 +23095,46 @@
   "say": "El paseo se termina. Tus pasos van más lentos, y la noche camina a tu lado.",
   "sources": [
    "story"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "El perro tiene una supernariz: puede seguir un olor muy lejos.",
+  "say": "El perro tiene una supernariz: puede seguir un olor muy lejos.",
+  "sources": [
+   "dino_pup_2"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "El pingüino es un ave que nada muy bien, pero no vuela.",
+  "say": "El pingüino es un ave que nada muy bien, pero no vuela.",
+  "sources": [
+   "dino_pen_1"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "El tigre es el felino más grande del mundo.",
+  "say": "El tigre es el felino más grande del mundo.",
+  "sources": [
+   "dino_tig_1"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "El tigrecito se queda con su mamá unos dos años.",
+  "say": "El tigrecito se queda con su mamá unos dos años.",
+  "sources": [
+   "dino_tig_4"
   ]
  },
  {
@@ -23847,6 +24171,16 @@
   "lang": "es",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Los pingüinos más grandes calientan su huevo sobre las patas.",
+  "say": "Los pingüinos más grandes calientan su huevo sobre las patas.",
+  "sources": [
+   "dino_pen_3"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Manta",
   "say": "Manta.",
   "sources": [
@@ -24097,6 +24431,16 @@
   "lang": "es",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Sobre el hielo, el pingüino se desliza sobre la barriga para ir más rápido.",
+  "say": "Sobre el hielo, el pingüino se desliza sobre la barriga para ir más rápido.",
+  "sources": [
+   "dino_pen_2"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Solo comía plantas. ¡Las cortaba con el pico!",
   "say": "Solo comía plantas. ¡Las cortaba con el pico!",
   "sources": [
@@ -24161,6 +24505,16 @@
   "say": "Subes cien escalones, hasta lo más alto.",
   "sources": [
    "story"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Sus bigotes le ayudan a encontrar el camino en la oscuridad.",
+  "say": "Sus bigotes le ayudan a encontrar el camino en la oscuridad.",
+  "sources": [
+   "dino_cat_2"
   ]
  },
  {
@@ -24281,6 +24635,16 @@
   "say": "Un bostezo, y luego otro. La marmota duerme.",
   "sources": [
    "story"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Un cachorro duerme mucho: ¡hasta dieciocho horas al día!",
+  "say": "Un cachorro duerme mucho: ¡hasta dieciocho horas al día!",
+  "sources": [
+   "dino_pup_4"
   ]
  },
  {
@@ -28299,6 +28663,16 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "name",
+  "text": "Bébé tigre",
+  "say": "Bébé tigre.",
+  "sources": [
+   "dino_tig"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
   "text": "Bénin",
   "say": "Bénin.",
   "sources": [
@@ -28475,7 +28849,8 @@
   "say": "Chat.",
   "sources": [
    "animal_cat",
-   "animals:cat"
+   "animals:cat",
+   "dino_cat"
   ]
  },
  {
@@ -28529,6 +28904,16 @@
   "sources": [
    "flag_cn",
    "flag:cn"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Chiot",
+  "say": "Chiot.",
+  "sources": [
+   "dino_pup"
   ]
  },
  {
@@ -33462,7 +33847,8 @@
   "text": "manchot",
   "say": "manchot.",
   "sources": [
-   "animals:penguin"
+   "animals:penguin",
+   "dino_pen"
   ]
  },
  {
@@ -35142,6 +35528,16 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Certains chiens aident les secouristes à retrouver des gens perdus dans la neige.",
+  "say": "Certains chiens aident les secouristes à retrouver des gens perdus dans la neige.",
+  "sources": [
+   "dino_pup_3"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Change la lave en pierre !",
   "say": "Change la lave en pierre !",
   "sources": [
@@ -35186,6 +35582,16 @@
   "say": "Chaque nuit, elle scintille pour toi, juste au-dessus du toit.",
   "sources": [
    "story"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Chaque tigre a ses rayures à lui. Il n’y en a pas deux pareils !",
+  "say": "Chaque tigre a ses rayures à lui. Il n’y en a pas deux pareils !",
+  "sources": [
+   "dino_tig_2"
   ]
  },
  {
@@ -36632,6 +37038,46 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Le bébé tigre reste avec sa maman pendant environ deux ans.",
+  "say": "Le bébé tigre reste avec sa maman pendant environ deux ans.",
+  "sources": [
+   "dino_tig_4"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Le chat ronronne souvent quand il se sent bien.",
+  "say": "Le chat ronronne souvent quand il se sent bien.",
+  "sources": [
+   "dino_cat_1"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Le chat saute très haut : cinq fois sa hauteur !",
+  "say": "Le chat saute très haut : cinq fois sa hauteur !",
+  "sources": [
+   "dino_cat_3"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Le chat se lave avec sa langue, qui gratte comme une petite brosse.",
+  "say": "Le chat se lave avec sa langue, qui gratte comme une petite brosse.",
+  "sources": [
+   "dino_cat_4"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Le chemin grimpe dans la montagne. Les pas de la petite renarde font crouch, crouch dans la neige.",
   "say": "Le chemin grimpe dans la montagne. Les pas de la petite renarde font crouch, crouch dans la neige.",
   "sources": [
@@ -36882,6 +37328,16 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Le chien a un super nez : il peut suivre une odeur très loin.",
+  "say": "Le chien a un super nez : il peut suivre une odeur très loin.",
+  "sources": [
+   "dino_pup_2"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Le château sans clé",
   "say": "Le château sans clé.",
   "sources": [
@@ -36956,6 +37412,16 @@
   "say": "Le jouet est léger : il flotte !",
   "sources": [
    "fact_float"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Le manchot est un oiseau qui nage très bien, mais qui ne vole pas.",
+  "say": "Le manchot est un oiseau qui nage très bien, mais qui ne vole pas.",
+  "sources": [
+   "dino_pen_1"
   ]
  },
  {
@@ -37132,6 +37598,26 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Le tigre adore l’eau, et il nage très bien.",
+  "say": "Le tigre adore l’eau, et il nage très bien.",
+  "sources": [
+   "dino_tig_3"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Le tigre est le plus grand félin du monde.",
+  "say": "Le tigre est le plus grand félin du monde.",
+  "sources": [
+   "dino_tig_1"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Le vent passe sur la pointe des pieds.",
   "say": "Le vent passe sur la pointe des pieds.",
   "sources": [
@@ -37226,6 +37712,16 @@
   "say": "Les nuages se serrent les uns contre les autres, et le ciel s'endort.",
   "sources": [
    "story"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Les plus grands manchots gardent leur œuf au chaud sur leurs pattes.",
+  "say": "Les plus grands manchots gardent leur œuf au chaud sur leurs pattes.",
+  "sources": [
+   "dino_pen_3"
   ]
  },
  {
@@ -37942,10 +38438,30 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Quand il fait très froid, les manchots se serrent les uns contre les autres.",
+  "say": "Quand il fait très froid, les manchots se serrent les uns contre les autres.",
+  "sources": [
+   "dino_pen_4"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Quand le couvercle s'ouvre, elle joue trois notes, légères comme des gouttes d'eau.",
   "say": "Quand le couvercle s'ouvre, elle joue trois notes, légères comme des gouttes d'eau.",
   "sources": [
    "story"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Quand un chien remue la queue, c’est souvent qu’il est content.",
+  "say": "Quand un chien remue la queue, c’est souvent qu’il est content.",
+  "sources": [
+   "dino_pup_1"
   ]
  },
  {
@@ -38162,6 +38678,16 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Ses moustaches l’aident à trouver son chemin dans le noir.",
+  "say": "Ses moustaches l’aident à trouver son chemin dans le noir.",
+  "sources": [
+   "dino_cat_2"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Souffle bien fort sur les bougies !",
   "say": "Souffle bien fort sur les bougies !",
   "sources": [
@@ -38236,6 +38762,16 @@
   "say": "Sur l'île chaude, un chat fait la sieste sous un palmier.",
   "sources": [
    "story"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Sur la glace, le manchot glisse sur le ventre pour aller plus vite.",
+  "say": "Sur la glace, le manchot glisse sur le ventre pour aller plus vite.",
+  "sources": [
+   "dino_pen_2"
   ]
  },
  {
@@ -38706,6 +39242,16 @@
   "say": "Un chiot cherche sa maman.",
   "sources": [
    "find_mama_named:baby_dog"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Un chiot dort beaucoup : jusqu’à dix-huit heures par jour !",
+  "say": "Un chiot dort beaucoup : jusqu’à dix-huit heures par jour !",
+  "sources": [
+   "dino_pup_4"
   ]
  },
  {
@@ -41418,6 +41964,16 @@
   "lang": "it",
   "voice": "soft",
   "kind": "name",
+  "text": "Cagnolino",
+  "say": "Cagnolino.",
+  "sources": [
+   "dino_pup"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
   "text": "Calciatore",
   "say": "Calciatore.",
   "sources": [
@@ -42288,7 +42844,8 @@
   "say": "Gatto.",
   "sources": [
    "animal_cat",
-   "animals:cat"
+   "animals:cat",
+   "dino_cat"
   ]
  },
  {
@@ -45029,6 +45586,16 @@
   "lang": "it",
   "voice": "soft",
   "kind": "name",
+  "text": "Tigrotto",
+  "say": "Tigrotto.",
+  "sources": [
+   "dino_tig"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
   "text": "Timor Est",
   "say": "Timor Est.",
   "sources": [
@@ -47220,7 +47787,8 @@
   "text": "pinguino",
   "say": "pinguino.",
   "sources": [
-   "animals:penguin"
+   "animals:penguin",
+   "dino_pen"
   ]
  },
  {
@@ -48031,6 +48599,16 @@
   "say": "Ai piedi di una quercia, un riccio non riesce a dormire. Un piccolo pensiero gli gira, gira nella testa.",
   "sources": [
    "story"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Alcuni cani aiutano i soccorritori a trovare le persone perse nella neve.",
+  "say": "Alcuni cani aiutano i soccorritori a trovare le persone perse nella neve.",
+  "sources": [
+   "dino_pup_3"
   ]
  },
  {
@@ -48917,6 +49495,16 @@
   "lang": "it",
   "voice": "soft",
   "kind": "prompt",
+  "text": "I baffi lo aiutano a trovare la strada al buio.",
+  "say": "I baffi lo aiutano a trovare la strada al buio.",
+  "sources": [
+   "dino_cat_2"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "I denti schiacciano la mela in pezzettini piccolissimi.",
   "say": "I denti schiacciano la mela in pezzettini piccolissimi.",
   "sources": [
@@ -48947,6 +49535,16 @@
   "lang": "it",
   "voice": "soft",
   "kind": "prompt",
+  "text": "I pinguini più grandi tengono l’uovo al caldo sulle zampe.",
+  "say": "I pinguini più grandi tengono l’uovo al caldo sulle zampe.",
+  "sources": [
+   "dino_pen_3"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Il Sole è una stella. Ci dà la sua luce e il suo calore.",
   "say": "Il Sole è una stella. Ci dà la sua luce e il suo calore.",
   "sources": [
@@ -48961,6 +49559,16 @@
   "say": "Il blu e il giallo fanno il verde!",
   "sources": [
    "fact_green"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Il cane ha un super naso: può seguire un odore molto lontano.",
+  "say": "Il cane ha un super naso: può seguire un odore molto lontano.",
+  "sources": [
+   "dino_pup_2"
   ]
  },
  {
@@ -49107,6 +49715,36 @@
   "lang": "it",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Il gatto salta molto in alto: cinque volte la sua altezza!",
+  "say": "Il gatto salta molto in alto: cinque volte la sua altezza!",
+  "sources": [
+   "dino_cat_3"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Il gatto si lava con la lingua, ruvida come una spazzolina.",
+  "say": "Il gatto si lava con la lingua, ruvida come una spazzolina.",
+  "sources": [
+   "dino_cat_4"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Il gatto spesso fa le fusa quando sta bene.",
+  "say": "Il gatto spesso fa le fusa quando sta bene.",
+  "sources": [
+   "dino_cat_1"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Il giocattolo è leggero: galleggia!",
   "say": "Il giocattolo è leggero: galleggia!",
   "sources": [
@@ -49151,6 +49789,16 @@
   "say": "Il pacco oltre il mare.",
   "sources": [
    "story"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Il pinguino è un uccello che nuota molto bene, ma non vola.",
+  "say": "Il pinguino è un uccello che nuota molto bene, ma non vola.",
+  "sources": [
+   "dino_pen_1"
   ]
  },
  {
@@ -49421,6 +50069,16 @@
   "say": "Il sentiero ti riporta, da solo, fino a casa tua.",
   "sources": [
    "story"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Il tigrotto resta con la mamma per circa due anni.",
+  "say": "Il tigrotto resta con la mamma per circa due anni.",
+  "sources": [
+   "dino_tig_4"
   ]
  },
  {
@@ -49881,6 +50539,26 @@
   "say": "La sua testa era piccolissima per un corpo così grande.",
   "sources": [
    "dino_dip_6"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "La tigre adora l’acqua e nuota molto bene.",
+  "say": "La tigre adora l’acqua e nuota molto bene.",
+  "sources": [
+   "dino_tig_3"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "La tigre è il felino più grande del mondo.",
+  "say": "La tigre è il felino più grande del mondo.",
+  "sources": [
+   "dino_tig_1"
   ]
  },
  {
@@ -50617,6 +51295,16 @@
   "lang": "it",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Ogni tigre ha le sue strisce. Non ce ne sono due uguali!",
+  "say": "Ogni tigre ha le sue strisce. Non ce ne sono due uguali!",
+  "sources": [
+   "dino_tig_2"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Oh! Stavo sognando!",
   "say": "Oh! Stavo sognando!",
   "sources": [
@@ -50927,6 +51615,16 @@
   "lang": "it",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Quando fa molto freddo, i pinguini si stringono tutti insieme.",
+  "say": "Quando fa molto freddo, i pinguini si stringono tutti insieme.",
+  "sources": [
+   "dino_pen_4"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Quando il coperchio si apre, suona tre note, leggere come gocce d'acqua.",
   "say": "Quando il coperchio si apre, suona tre note, leggere come gocce d'acqua.",
   "sources": [
@@ -50941,6 +51639,16 @@
   "say": "Quando sfiora una guancia, i pensieri volano via.",
   "sources": [
    "story"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Quando un cane scodinzola, spesso è contento.",
+  "say": "Quando un cane scodinzola, spesso è contento.",
+  "sources": [
+   "dino_pup_1"
   ]
  },
  {
@@ -51397,6 +52105,16 @@
   "lang": "it",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Sul ghiaccio il pinguino scivola sulla pancia per andare più veloce.",
+  "say": "Sul ghiaccio il pinguino scivola sulla pancia per andare più veloce.",
+  "sources": [
+   "dino_pen_2"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Sul sentiero, il coniglietto trova una lanterna. Si accende da sola nella sua zampa.",
   "say": "Sul sentiero, il coniglietto trova una lanterna. Si accende da sola nella sua zampa.",
   "sources": [
@@ -51731,6 +52449,16 @@
   "say": "Un cucciolo cerca la mamma.",
   "sources": [
    "find_mama_named:baby_dog"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Un cucciolo dorme tanto: fino a diciotto ore al giorno!",
+  "say": "Un cucciolo dorme tanto: fino a diciotto ore al giorno!",
+  "sources": [
+   "dino_pup_4"
   ]
  },
  {
@@ -55666,6 +56394,16 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "name",
+  "text": "Кот",
+  "say": "Кот.",
+  "sources": [
+   "dino_cat"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
   "text": "Кот-д’Ивуар",
   "say": "Кот-д’Ивуар.",
   "sources": [
@@ -57806,6 +58544,16 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "name",
+  "text": "Тигрёнок",
+  "say": "Тигрёнок.",
+  "sources": [
+   "dino_tig"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
   "text": "Тираннозавр",
   "say": "Тираннозавр.",
   "sources": [
@@ -58391,6 +59139,16 @@
   "say": "Шри-Ланка.",
   "sources": [
    "flag:lk"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Щенок",
+  "say": "Щенок.",
+  "sources": [
+   "dino_pup"
   ]
  },
  {
@@ -60271,7 +61029,8 @@
   "text": "пингвин",
   "say": "пингвин.",
   "sources": [
-   "animals:penguin"
+   "animals:penguin",
+   "dino_pen"
   ]
  },
  {
@@ -62278,10 +63037,60 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Когда очень холодно, пингвины прижимаются друг к другу.",
+  "say": "Когда очень холодно, пингвины прижимаются друг к другу.",
+  "sources": [
+   "dino_pen_4"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Когда собака виляет хвостом, она часто радуется.",
+  "say": "Когда собака виляет хвостом, она часто радуется.",
+  "sources": [
+   "dino_pup_1"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Кольца Сатурна состоят из бесчисленных кусочков льда.",
   "say": "Кольца Сатурна состоят из бесчисленных кусочков льда.",
   "sources": [
    "space_say_saturn"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Кот прыгает очень высоко: в пять раз выше себя!",
+  "say": "Кот прыгает очень высоко: в пять раз выше себя!",
+  "sources": [
+   "dino_cat_3"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Кот умывается языком, шершавым, как маленькая щётка.",
+  "say": "Кот умывается языком, шершавым, как маленькая щётка.",
+  "sources": [
+   "dino_cat_4"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Кот часто мурлычет, когда ему хорошо.",
+  "say": "Кот часто мурлычет, когда ему хорошо.",
+  "sources": [
+   "dino_cat_1"
   ]
  },
  {
@@ -63088,6 +63897,16 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Некоторые собаки помогают спасателям искать людей в снегу.",
+  "say": "Некоторые собаки помогают спасателям искать людей в снегу.",
+  "sources": [
+   "dino_pup_3"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Нептун — самая далёкая от Солнца планета. Там дуют самые сильные ветры.",
   "say": "Нептун — самая далёкая от Солнца планета. Там дуют самые сильные ветры.",
   "sources": [
@@ -63608,10 +64427,30 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Пингвин — это птица, которая отлично плавает, но не летает.",
+  "say": "Пингвин — это птица, которая отлично плавает, но не летает.",
+  "sources": [
+   "dino_pen_1"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Пищевод сжимается и проталкивает кусочек в желудок.",
   "say": "Пищевод сжимается и проталкивает кусочек в желудок.",
   "sources": [
    "body_say_throat"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "По льду пингвин скользит на животе, чтобы двигаться быстрее.",
+  "say": "По льду пингвин скользит на животе, чтобы двигаться быстрее.",
+  "sources": [
+   "dino_pen_2"
   ]
  },
  {
@@ -64158,6 +64997,16 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Самые большие пингвины греют яйцо на своих лапах.",
+  "say": "Самые большие пингвины греют яйцо на своих лапах.",
+  "sources": [
+   "dino_pen_3"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Светит солнышко, и ты идёшь вверх по зелёному холму.",
   "say": "Светит солнышко, и ты идёшь вверх по зелёному холму.",
   "sources": [
@@ -64658,6 +65507,36 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Тигр — самая большая кошка в мире.",
+  "say": "Тигр — самая большая кошка в мире.",
+  "sources": [
+   "dino_tig_1"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Тигры любят воду и отлично плавают.",
+  "say": "Тигры любят воду и отлично плавают.",
+  "sources": [
+   "dino_tig_3"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Тигрёнок живёт с мамой около двух лет.",
+  "say": "Тигрёнок живёт с мамой около двух лет.",
+  "sources": [
+   "dino_tig_4"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Три звезды! Просто чудесно!",
   "say": "Три звезды! Просто чудесно!",
   "sources": [
@@ -65078,6 +65957,26 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "prompt",
+  "text": "У каждого тигра свои полоски. Двух одинаковых не бывает!",
+  "say": "У каждого тигра свои полоски. Двух одинаковых не бывает!",
+  "sources": [
+   "dino_tig_2"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "У собаки супернос: она может идти по запаху очень далеко.",
+  "say": "У собаки супернос: она может идти по запаху очень далеко.",
+  "sources": [
+   "dino_pup_2"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Убери мёд!",
   "say": "Убери мёд!",
   "sources": [
@@ -65122,6 +66021,16 @@
   "say": "Уран катится на боку, как мячик.",
   "sources": [
    "space_say_uranus"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Усы помогают ему находить дорогу в темноте.",
+  "say": "Усы помогают ему находить дорогу в темноте.",
+  "sources": [
+   "dino_cat_2"
   ]
  },
  {
@@ -65212,6 +66121,16 @@
   "say": "Шкатулка играет свои три ноты. Утёнок слушает и прячет голову под крыло.",
   "sources": [
    "story"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Щенок много спит: до восемнадцати часов в день!",
+  "say": "Щенок много спит: до восемнадцати часов в день!",
+  "sources": [
+   "dino_pup_4"
   ]
  },
  {
