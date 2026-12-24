@@ -198,7 +198,7 @@ internal class DinoBody(val plan: Plan, private val rnd: Random = Random(7)) {
 
     /** Oreilles, ailerons, bout d'écharpe : tout ce qui suit le mouvement avec un temps de retard. */
     private fun extras(dt: Float, w: Float, beat: Float, sh: Float) {
-        val fall = if (headY.isNaN()) 0f else ((head[13] - headY) / dt).coerceIn(-3f, 3f); headY = head[13]; val nb = plan.pivot; val over = max(abs(wrap(roll3)) / 180f, tip / 90f).coerceIn(0f, 1f)
+        val fall = if (headY.isNaN()) 0f else ((head[13] - headY) / max(dt, 0.001f)).coerceIn(-3f, 3f); headY = head[13]; val nb = plan.pivot; val over = max(abs(wrap(roll3)) / 180f, tip / 90f).coerceIn(0f, 1f)
         rig.ear?.let { e ->
             twitchAt -= dt; if (twitchAt < 0f) { twitchAt = 1.6f + chance.nextFloat() * 4f; twitch = 1f; twitchSide = chance.nextInt(2) }; twitch = max(0f, twitch - dt / 0.28f)
             for (i in 0..1) { val s = if (i == 0) 1f else -1f; e.copyInto(q); q[0] *= s; M4.copy(a, c); M4.move(c, q[0] - nb[0], q[1] - nb[1], q[2] - nb[2])
