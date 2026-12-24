@@ -20,6 +20,16 @@ internal fun splitByDay(seconds: Long, sinceMidnight: Long): List<Long> {
 }
 
 /**
+ * Mots acquis à la fin de chacun des [days] (« 2026-12-24 », du plus ancien à aujourd'hui), d'après les relevés [snaps]
+ * (jour, total). Un acquis ne se perd pas : la courbe ne redescend jamais, et finit sur [now], le total d'aujourd'hui, même
+ * quand l'horloge du téléphone a été avancée puis remise à l'heure (des relevés sont alors datés de plus tard).
+ */
+internal fun learnedCurve(snaps: List<Pair<String, Int>>, days: List<String>, now: Int): List<Pair<String, Int>> =
+    days.mapIndexed { i, day ->
+        day to if (i == days.lastIndex) now else (snaps.filter { it.first <= day }.maxOfOrNull { it.second } ?: 0).coerceAtMost(now)
+    }
+
+/**
  * Statistiques & maîtrise par **profil enfant** (clé = id du profil courant),
  * persistées en **SQLite** ([Db]) :
  *  - temps passé par jour,
@@ -108,13 +118,23 @@ object Stats {
      * l'espace parents affiche ainsi la session EN COURS, et un changement de profil n'attribue pas
      * le temps déjà joué au profil suivant.
      */
-    fun flushSession() {
+    fun flushSession() = pour(tell = true)
+
+    /**
+     * Le même relevé, fait régulièrement pendant le jeu : les écrans qui suivent [version] ne sont pas redessinés, et un
+     * appareil plein n'arrête pas la partie (le total du jour, gardé en mémoire, repart au relevé suivant).
+     */
+    fun saveSession() {
+        try { pour(tell = false) } catch (e: android.database.sqlite.SQLiteException) { android.util.Log.w("Stats", "time not saved", e) }
+    }
+
+    private fun pour(tell: Boolean) {
         val start = sessionStartMs
         if (start <= 0L) return
         val seconds = (android.os.SystemClock.elapsedRealtime() - start) / 1000
         if (seconds <= 0L) return
         sessionStartMs = start + seconds * 1000 // le reliquat de millisecondes reste à compter
-        addTime(seconds)
+        addTime(seconds, tell)
     }
 
     /** L'app passe en arrière-plan : verse le temps restant et arrête le chronomètre. */
@@ -123,8 +143,8 @@ object Stats {
         sessionStartMs = 0L
     }
 
-    /** Ajoute le temps d'une session qui se termine maintenant ; ce qui précède minuit revient à la veille. */
-    fun addTime(seconds: Long) {
+    /** Ajoute le temps d'une session qui se termine maintenant ; ce qui précède minuit revient à la veille. [tell] : redessiner les écrans qui le montrent. */
+    private fun addTime(seconds: Long, tell: Boolean) {
         if (seconds <= 0) return
         ensureLoaded()
         val now = Calendar.getInstance()
@@ -139,7 +159,7 @@ object Stats {
                 arrayOf<Any>(pid(), day, total)
             )
         }
-        version.intValue++
+        if (tell) version.intValue++
     }
 
     fun timeLastDays(days: Int): List<Pair<String, Long>> {
@@ -262,15 +282,8 @@ object Stats {
             while (it.moveToNext()) snaps.add(it.getString(0) to it.getInt(1))
         }
         val cal = Calendar.getInstance()
-        val out = ArrayList<Pair<String, Int>>()
-        for (i in days - 1 downTo 0) {
-            val c = cal.clone() as Calendar
-            c.add(Calendar.DAY_OF_YEAR, -i)
-            val date = dateFmt.format(c.time)
-            val value = snaps.lastOrNull { it.first <= date }?.second ?: 0
-            out.add(date to value)
-        }
-        return out
+        val dates = (days - 1 downTo 0).map { i -> dateFmt.format((cal.clone() as Calendar).apply { add(Calendar.DAY_OF_YEAR, -i) }.time) }
+        return learnedCurve(snaps, dates, totalLearned())
     }
 
     private fun writeSnapshot(profileId: String, day: String, total: Int) {

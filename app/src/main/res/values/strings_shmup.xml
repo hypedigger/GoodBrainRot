@@ -50,7 +50,7 @@
     <string name="shmup_opt_shots">SHOTS</string>
     <string name="shmup_opt_explosions">EXPLOSIONS</string>
     <string name="shmup_opt_pickups">PICKUPS</string>
-    <string name="shmup_opt_bg">DECOR BRIGHTNESS</string>
+    <string name="shmup_opt_bg">BACKGROUND BRIGHTNESS</string>
     <string name="shmup_opt_midboss">MID-BOSS SIZE</string>
     <string name="shmup_opt_lives">STARTING LIVES</string>
     <string name="shmup_opt_treasure">TREASURE VALUE</string>

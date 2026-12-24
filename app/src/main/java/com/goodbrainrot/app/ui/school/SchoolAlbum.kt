@@ -1,12 +1,11 @@
 package com.goodbrainrot.app.ui.school
 
-import android.content.Context
 import androidx.compose.ui.graphics.Color
 import com.goodbrainrot.app.R
-import com.goodbrainrot.app.audio.Tts
 import com.goodbrainrot.app.data.ChildProfile
 import com.goodbrainrot.app.data.shows
 import com.goodbrainrot.app.ui.AlbumPage
+import com.goodbrainrot.app.ui.QuizItem
 import com.goodbrainrot.app.ui.Routes
 import com.goodbrainrot.app.ui.Sticker
 
@@ -16,7 +15,8 @@ internal const val PAGE_TRACED = "traced"
 internal const val PAGE_WORDS = "words"
 internal const val PAGE_MATHS = "maths"
 
-internal fun schoolPages(context: Context, child: ChildProfile, tint: (Int) -> Color): List<AlbumPage> {
+/** [words] : les mots à écrire, dans la langue de l'appli. */
+internal fun schoolPages(words: List<QuizItem>, child: ChildProfile, tint: (Int) -> Color): List<AlbumPage> {
     val out = ArrayList<AlbumPage>()
     if (child.shows(Routes.HUB_LETTERS)) {
         val traced = Traced.all()
@@ -24,7 +24,7 @@ internal fun schoolPages(context: Context, child: ChildProfile, tint: (Int) -> C
         out.add(AlbumPage(PAGE_TRACED, R.string.album_traced, R.drawable.school_trace, tint(out.size), Routes.TRACE, R.string.album_how_traced, alphabet().map { Sticker(has(it), tracedItem(it)) }))
         out.add(AlbumPage(PAGE_TRACED + "9", R.string.album_traced_numbers, R.drawable.school_trace, tint(out.size), Routes.TRACE, R.string.album_how_traced_numbers, (0..9).map { Sticker(has("$it"), tracedItem("$it")) }))
         val spelled = Spelled.all()
-        out.add(AlbumPage(PAGE_WORDS, R.string.activity_words, R.drawable.school_words, tint(out.size), Routes.FIRST_WORDS, R.string.album_how_words, LetterWords.toSpell(context, Tts.currentLocale().language).map { Sticker(it.id in spelled, it) }))
+        out.add(AlbumPage(PAGE_WORDS, R.string.activity_words, R.drawable.school_words, tint(out.size), Routes.FIRST_WORDS, R.string.album_how_words, words.map { Sticker(it.id in spelled, it) }))
     }
     if (child.shows(Routes.HUB_MATHS)) {
         val done = MathLevels.done()

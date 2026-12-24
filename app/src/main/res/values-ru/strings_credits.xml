@@ -33,7 +33,7 @@
     <string name="credits_flags_intro">Флаги с Wikimedia Commons. Названия стран: Wikidata (CC0).</string>
     <string name="credits_jobs_intro">Все изображения для викторины о профессиях созданы искусственным интеллектом. На них нет настоящих людей.</string>
     <string name="credits_sounds_intro">Звуки, которых нет в этом списке, синтезированы для приложения.</string>
-    <string name="credits_music_intro">Музыка в играх создана искусственным интеллектом (MusicGen). В неё вмешаны эти настоящие записи. Музыка заставки гоночной игры, где звучат две из них, распространяется по лицензии CC BY-SA 3.0.</string>
+    <string name="credits_music_intro">Музыка в играх создана искусственным интеллектом (MusicGen). В неё добавлены эти настоящие записи. Музыка заставки гоночной игры, где звучат две из них, распространяется по лицензии CC BY-SA 3.0.</string>
     <string name="credits_sprites_intro">Рисунки художников в Crimson Sky. Остальные рисунки приложения созданы искусственным интеллектом.</string>
     <string name="credits_fonts_intro">Шрифты по лицензии SIL Open Font License 1.1. Rubik сокращён до латиницы и кириллицы.</string>
     <string name="credits_ai_intro">Записанные голоса, музыка и большинство рисунков созданы искусственным интеллектом на компьютере автора. Голоса придуманы: они не подражают реальным людям. В самом приложении нет искусственного интеллекта, и оно ничего не отправляет в интернет.</string>
@@ -53,6 +53,6 @@
     <string name="credits_ch_audio">Изменения: фрагмент, громкость</string>
     <string name="credits_ch_layered">Изменения: фрагмент, громкость, иногда наложение других звуков</string>
     <string name="credits_ch_reencoded">Изменения: другой аудиоформат</string>
-    <string name="credits_ch_mixed">Изменения: фрагменты вмешаны в музыку</string>
+    <string name="credits_ch_mixed">Изменения: фрагменты добавлены в музыку</string>
     <string name="credits_ch_edited">Изменения: ретушь и другой формат</string>
 </resources>

@@ -28,8 +28,9 @@ internal fun friendItem(context: Context, key: String, names: Map<String, String
 internal fun puzzleItem(key: String, names: Map<String, String>) =
     QuizItem(key, names[key] ?: "", QuizDisplay.AssetImage(PUZZLE_PHOTOS.first { it.second == key }.first, key))
 
-internal fun littlePages(context: Context, tint: (Int) -> Color): List<AlbumPage> {
-    val names = littleNames(context); val friends = ChildData.set(FRIENDS_KEY); val puzzles = ChildData.set(PUZZLES_KEY)
+/** [names] : voir [littleNames]. */
+internal fun littlePages(context: Context, names: Map<String, String>, tint: (Int) -> Color): List<AlbumPage> {
+    val friends = ChildData.set(FRIENDS_KEY); val puzzles = ChildData.set(PUZZLES_KEY)
     return listOf(
         AlbumPage(FRIENDS_PAGE, R.string.album_friends, R.drawable.ic_hub_little, tint(0), Routes.HUB_LITTLE, R.string.album_friends_how,
             LITTLE_FRIENDS.map { Sticker(it in friends, friendItem(context, it, names)) }),

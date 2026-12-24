@@ -23,7 +23,7 @@
     <string name="shmup_ship_vulcan_sub">сбалансированный · прямой огонь</string>
     <string name="shmup_ship_spread_sub">широкий · бьёт повсюду</string>
     <string name="shmup_ship_laser_sub">точный · пробивает</string>
-    <string name="shmup_ship_bee_sub">самонаводящиеся жала · пробивает</string>
+    <string name="shmup_ship_bee_sub">самонаводящиеся жала · пробивают</string>
     <string name="shmup_ship_brainrot_sub">самонаведение · слабый огонь</string>
 
     <!-- Titre / intro / fin -->
@@ -75,7 +75,7 @@
     <!-- Écran de fin -->
     <string name="shmup_congrats">ПОБЕДА</string>
     <string name="shmup_all_cleared">ВСЕ УРОВНИ ПРОЙДЕНЫ</string>
-    <string name="shmup_true_end_sub">ТЫ ПОБЕДИЛ ПОСЛЕДНЕГО БОССА</string>
+    <string name="shmup_true_end_sub">ПОСЛЕДНИЙ БОСС ПОБЕЖДЁН</string>
     <string name="shmup_thanks">Спасибо за игру в Crimson Sky!</string>
     <!-- Mot gentil des écrans de fin (partie hors tableau, GAME OVER) -->
     <string name="shmup_nice_try">ОТЛИЧНЫЙ ПОЛЁТ, ПИЛОТ!</string>

@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="purse_cd">Bourse : %1$d pièces</string>
+    <string name="purse_cd">Bourse : %1$d pièces</string>
     <string name="album_title">Mon album</string>
-    <string name="album_new_stickers">Nouveaux autocollants !</string>
-    <string name="goal_title">Tu peux l’avoir !</string>
+    <string name="album_new_stickers">Nouveaux autocollants !</string>
+    <string name="goal_title">Tu peux l’avoir !</string>
     <string name="album_how_quiz">Trouve-le 2 fois du premier coup dans le quiz</string>
     <string name="album_how_song">Joue le morceau jusqu’au bout</string>
     <string name="album_animals">Les animaux</string>
@@ -11,8 +11,8 @@
     <string name="album_flowers">Les fleurs</string>
     <string name="album_letters">Les lettres</string>
     <string name="album_numbers">Les chiffres</string>
-    <string name="trophies_discover">Essaie aussi !</string>
+    <string name="trophies_discover">Essaie aussi !</string>
     <string name="trophies_best_lap">Meilleur tour</string>
     <string name="trophies_starfish">Étoiles de mer en un tour</string>
-    <string name="parents_purse">Pièces : %1$d   ·   Autocollants : %2$d / %3$d</string>
+    <string name="parents_purse">Pièces : %1$d   ·   Autocollants : %2$d / %3$d</string>
 </resources>

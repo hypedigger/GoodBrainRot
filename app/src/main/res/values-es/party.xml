@@ -6,7 +6,6 @@
     <string name="party_relight">Encender otra vez</string>
     <string name="party_hint_blow">¡Sopla!</string>
     <string name="party_hint_finger">Pasa el dedo por las llamas</string>
-    <string name="party_mic_title">Para los padres</string>
     <string name="party_mic_text">El micrófono solo sirve para notar el soplo sobre las velas: nada se graba ni se envía.</string>
     <string name="party_mic_yes">Usar el micrófono</string>
     <string name="party_mic_no">Con el dedo</string>

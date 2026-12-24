@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Magic Mirror: a lion or a fox copies the child's faces. Nothing here is spoken aloud. -->
+<resources>
+    <string name="activity_mirror">Magic Mirror</string>
+    <string name="mirror_fox">Fox</string>
+    <string name="mirror_roar">Roar!</string>
+    <string name="mirror_smile">Smile</string>
+    <string name="mirror_tongue">Tongue</string>
+    <string name="mirror_kiss">Kiss</string>
+    <string name="mirror_wink">Wink</string>
+    <string name="mirror_surprise">Oh!</string>
+    <string name="mirror_hint">Make a funny face!</string>
+    <string name="mirror_hint_touch">Touch a face!</string>
+    <string name="mirror_turn">Your turn!</string>
+    <string name="mirror_where">Where are you?</string>
+    <string name="mirror_why">So that the animal can copy your child\'s faces, the app needs the front camera. The picture is turned into movements on this phone, right away: it is never shown, never saved and never sent.</string>
+    <string name="mirror_allow">Allow the camera</string>
+    <string name="mirror_without">Play without the camera</string>
+    <string name="mirror_blocked">The camera is switched off for this app. You can allow it in the phone\'s settings.</string>
+    <string name="mirror_cam_on">Camera on</string>
+    <string name="mirror_cam_off">Camera off</string>
+</resources>

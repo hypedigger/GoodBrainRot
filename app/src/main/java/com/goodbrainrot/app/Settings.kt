@@ -275,6 +275,13 @@ object Settings {
     fun healthNoticeDue(): Boolean = System.currentTimeMillis() - sp.getLong("health_notice_at", 0L) !in 0L..30L * 24 * 3600 * 1000
     fun healthNoticeSeen() = sp.edit().putLong("health_notice_at", System.currentTimeMillis()).apply()
 
+    /** L'autorisation du micro n'est proposée d'elle-même qu'une seule fois par appareil. */
+    fun micAsked(): Boolean = sp.getBoolean("mic_asked", false)
+    fun setMicAsked() = sp.edit().putBoolean("mic_asked", true).apply()
+    /** Pareil pour la caméra (le miroir magique). */
+    fun camAsked(): Boolean = sp.getBoolean("cam_asked", false)
+    fun setCamAsked() = sp.edit().putBoolean("cam_asked", true).apply()
+
     /** Ferme le rappel de soutien ; [optOut] = case « Ne plus me le demander » cochée. */
     fun dismissSupportPrompt(optOut: Boolean) {
         supportPromptDue.value = false
@@ -405,10 +412,10 @@ object Settings {
         coins.intValue += n
         ChildData.put("coins" to coins.intValue)
     }
-    /** Dépense [price] pièces ; false, sans rien changer, s'il en manque. */
-    fun spendCoins(price: Int): Boolean {
+    /** Dépense [price] pièces et range [bought], ce qu'elles achètent, dans la même écriture ; false, sans rien changer, s'il en manque. */
+    fun spendCoins(price: Int, vararg bought: Pair<String, Any?>): Boolean {
         if (coins.intValue < price) return false
-        coins.intValue -= price; ChildData.put("coins" to coins.intValue); return true
+        coins.intValue -= price; ChildData.put("coins" to coins.intValue, *bought); return true
     }
     /** Pièces d'une course : dans la bourse, et au compte du rang de pilote. */
     fun addVroumCoins(n: Int) {

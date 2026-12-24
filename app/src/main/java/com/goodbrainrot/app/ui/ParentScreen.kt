@@ -124,7 +124,7 @@ fun ParentScreen(onBack: () -> Unit, onOpenActivity: (String) -> Unit) {
     val v = Stats.version.intValue
     @Suppress("UNUSED_EXPRESSION") v
 
-    // Le temps d'écran n'est écrit qu'à la mise en arrière-plan : on verse ici la session EN COURS
+    // Le temps d'écran n'est écrit qu'une fois par minute et à la mise en arrière-plan : on verse ici la session EN COURS
     // pour qu'elle compte dans les chiffres affichés (Stats.version change, l'écran se recompose).
     LaunchedEffect(Unit) { Stats.flushSession() }
 
@@ -287,10 +287,11 @@ fun ParentScreen(onBack: () -> Unit, onOpenActivity: (String) -> Unit) {
                 fontSize = 14.sp, color = InkColor, modifier = Modifier.padding(top = 4.dp)
             )
             val purse by com.goodbrainrot.app.Settings.coins
-            val stickers = remember(pv, v) { albumCount(context) }
+            val stickers = rememberAlbum(pv, v)?.let { albumCount(it) }
             Text(
-                text = stringResource(R.string.parents_purse, purse, stickers.first, stickers.second),
-                fontSize = 14.sp, color = InkColor, modifier = Modifier.padding(top = 2.dp, bottom = 6.dp)
+                text = stringResource(R.string.parents_purse, purse, stickers?.first ?: 0, stickers?.second ?: 0),
+                // (pas encore compté, le tout premier instant : la ligne garde sa place)
+                fontSize = 14.sp, color = if (stickers == null) Color.Transparent else InkColor, modifier = Modifier.padding(top = 2.dp, bottom = 6.dp)
             )
             GameRecords()
             Box(

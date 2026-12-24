@@ -68,7 +68,7 @@
     <string name="shmup_no_damage">SIN DAÑOS</string>
 
     <!-- Tableau des scores -->
-    <string name="shmup_your_score">TU SCORE</string>
+    <string name="shmup_your_score">TU PUNTUACIÓN</string>
     <string name="shmup_replay">OTRA VEZ</string>
     <string name="shmup_menu">MENÚ</string>
 

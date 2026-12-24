@@ -88,7 +88,7 @@
   "lantern": {"look": ["Its light is golden and soft, like a spoonful of honey.", "Its light does not dazzle. It just keeps you company."], "rest": ["Far away, the little lantern is still shining, for anyone who needs it.", "Far away, the lantern turns down its light, little by little."]},
   "blanket": {"look": ["It is warm, as if the sun had slept in it.", "It smells of clean sheets and summer."], "rest": ["Far away, someone is sleeping soundly, wrapped in a soft blanket.", "Far away, the soft blanket rises and falls, with each little breath."]},
   "musicbox": {"look": ["When the lid opens, it plays three notes, quiet as drops of water.", "Its little tune always goes slower and slower."], "rest": ["Far away, the music box plays one last note, and stops.", "Far away, the little tune goes slower, and slower, and slower."]},
-  "feather": {"look": ["It is so light that a single breath can carry it.", "When it brushes a cheek, worries fly away."], "rest": ["Far away, the white feather is still dancing, light as a dream.", "Far away, the feather comes to rest, and does not move any more."]}
+  "feather": {"look": ["It is so light that a single breath can carry it.", "When it brushes a cheek, worries fly away."], "rest": ["Far away, the white feather is still dancing, light as a dream.", "Far away, the feather comes to rest, and does not move anymore."]}
  },
  "arrive": {
   "child.forest": "The path leads you into the forest, under the tall sleepy trees.",
@@ -117,7 +117,7 @@
    "look": ["The leaves are whispering to each other. Between the branches, the moon pours a little silver.", "The mushrooms are sleeping under their hats. The moss is as soft as a carpet."],
    "hear": ["Far away, an owl says: hoo, hoo.", "The stream hums its song, lower and lower."],
    "settle": ["One yawn, then another. The hedgehog is asleep.", "Listen. The hedgehog is breathing slowly now."],
-   "hush": ["In the whole forest, nothing moves any more. Even the leaves are dreaming.", "The moon slips behind a cloud, and the forest falls asleep."]},
+   "hush": ["In the whole forest, nothing moves anymore. Even the leaves are dreaming.", "The moon slips behind a cloud, and the forest falls asleep."]},
   "shore": {
    "look": ["The waves come in, and go out again. They have all the time in the world.", "The boats are rocking, side by side. The moon draws a path on the water."],
    "hear": ["Shhh, says the wave. Shhh, answers the sand.", "A seashell is humming, very softly, all by itself."],
@@ -127,7 +127,7 @@
    "look": ["The snow is blue in the evening light. The fir trees are wearing their white hats.", "Down in the valley, the lights go out, one by one."],
    "hear": ["It is so quiet here that you can hear the snowflakes land.", "The wind goes by on tiptoe."],
    "settle": ["One yawn, then another. The marmot is asleep.", "Listen. The marmot is breathing slowly now."],
-   "hush": ["On the mountain, nothing moves any more. The snow covers every sound.", "The moon slips behind the peak, and the mountain falls asleep."]},
+   "hush": ["On the mountain, nothing moves anymore. The snow covers every sound.", "The moon slips behind the peak, and the mountain falls asleep."]},
   "clouds": {
    "look": ["The stars are so close that you could count them on your fingers.", "The clouds drift by, one after the other, in no hurry at all."],
    "hear": ["Up here, you can hear the wind breathing in its sleep.", "A little bell rings, very far away, and then it stops."],
