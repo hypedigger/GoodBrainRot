@@ -2,6 +2,7 @@ package com.goodbrainrot.app.ui.arena
 
 import com.goodbrainrot.app.ui.dino.Prim
 import com.goodbrainrot.app.ui.dino.ball
+import com.goodbrainrot.app.ui.dino.blend
 import com.goodbrainrot.app.ui.dino.roll
 import com.goodbrainrot.app.ui.garden.SN
 import com.goodbrainrot.app.ui.garden.sstep
@@ -42,6 +43,27 @@ internal class Ear(val base: FloatArray, val tip: FloatArray, val wide: Float, v
 /** L'anatomie d'une espèce, debout, bras écartés. Tout est décrit à gauche ; l'autre côté est le reflet. */
 internal class Anatomy {
     val body = ArrayList<Prim>(); val comb = ArrayList<FloatArray>(); val head = ArrayList<Prim>(); val paw = ArrayList<Prim>(); val foot = ArrayList<Prim>()
+    /** Agrandit les yeux de [eyes], puis toute la tête de [k] autour du cou : le visage porte le personnage. */
+    fun grow(k: Float, eyes: Float) {
+        eye[3] *= eyes; look[3] = look[0] * 0.86f; if (!beak) { iris = (iris * 1.20f).coerceAtMost(0.80f); pupil *= 1.16f }; val y0 = neck[1]; val z0 = neck[2]
+        fun y(v: Float): Float = y0 + (v - y0) * k
+        fun z(v: Float): Float = z0 + (v - z0) * k
+        val eye0 = eye.copyOf(); val mouth0 = mouth.copyOf(); val gape0 = gape.copyOf(); val brow0 = brow.copyOf(); val inner = paint
+        val h = head.map { p -> if (p.ball) Prim(p.bone, p.k * k, true, p.a * k, y(p.b), z(p.c), p.d * k, p.e * k, p.f * k) else Prim(p.bone, p.k * k, false, p.a * k, y(p.b), z(p.c), p.d * k, y(p.e), z(p.f), p.r0 * k, p.r1 * k) }; head.clear(); head.addAll(h)
+        eye[0] *= k; eye[1] = y(eye[1]); eye[2] = z(eye[2]); eye[3] *= k
+        nose[0] = y(nose[0]); nose[1] = z(nose[1]); for (i in 2..4) nose[i] *= k
+        mouth[0] = y(mouth[0]); mouth[1] = z(mouth[1]); mouth[3] *= k; for (i in 0..1) gape[i] *= k
+        brow[0] *= k; brow[1] = y(brow[1]); brow[2] *= k; brow[3] *= k
+        val e = ears.map { q -> Ear(floatArrayOf(q.base[0] * k, y(q.base[1]), z(q.base[2])), floatArrayOf(q.tip[0] * k, y(q.tip[1]), z(q.tip[2])), q.wide * k, q.cup * k, q.face, q.round) }; ears.clear(); ears.addAll(e)
+        for (t in teeth) { t[0] *= k; t[1] = y(t[1]); t[2] = z(t[2]); for (i in 3..5) t[i] *= k }
+        // l'œil affleure : un peu plus de la moitié de son rayon dépasse de la peau, quelle que soit la tête
+        val ll = sqrt(look[0] * look[0] + look[1] * look[1] + look[2] * look[2]); var q = -0.10f; while (q < 0.12f && blend(head, eye[0] + look[0] / ll * q, eye[1] + look[1] / ll * q, eye[2] + look[2] / ll * q) < 0f) q += 0.002f
+        val sink = q - (if (beak) 0.40f else 0.50f) * eye[3]; for (i in 0..2) eye[i] += look[i] / ll * sink
+        crown = y(crown); crownZ = z(crownZ); girth *= k
+        // les taches sont écrites pour la tête d'origine : on y ramène le point le temps de le peindre
+        val big = arrayOf(eye.copyOf(), mouth.copyOf(), gape.copyOf(), brow.copyOf()); val live = arrayOf(eye, mouth, gape, brow); val old = arrayOf(eye0, mouth0, gape0, brow0)
+        paint = { if (bone in Bone.HEAD until Bone.ARM) { val px = x; val py = y; val pz = z; x /= k; y = y0 + (y - y0) / k; z = z0 + (z - z0) / k; for (i in 0..3) old[i].copyInto(live[i]); inner(this); for (i in 0..3) big[i].copyInto(live[i]); x = px; y = py; z = pz } else inner(this) }
+    }
     /** Griffes : base, pointe, rayon, os. */
     val claws = ArrayList<FloatArray>()
     val shoulder = FloatArray(3); val elbow = FloatArray(3); val hand = FloatArray(3); val hip = FloatArray(3); val knee = FloatArray(3); val ankle = FloatArray(3)
@@ -109,7 +131,7 @@ internal object Zoo {
             val m = a.mouth; if (!a.beak && s.z > m[1]) { val u = atan2(s.x, s.z - m[1]) / m[2]; if (abs(u) < 1.25f) { val y = s.y - m[0] - m[3] * min(u * u, 1.7f); s.len *= 0.06f + 0.94f * max(soft(0.004f, 0.018f, y), soft(-a.gape[0] * 0.75f, -a.gape[0] * 1.15f, y)) } } }
     }
 
-    fun of(k: Kind, c: Coat): Anatomy { val a = Anatomy(); val main = rgb(c.main); val pale = rgb(c.pale); when (k) { Kind.TUFT -> bear(a, main, pale); Kind.FLOP -> rabbit(a, main, pale); Kind.SPROUT -> hedgehog(a, main, pale); Kind.CYCLO -> owl(a, main, pale); Kind.PLATES -> beaver(a, main, pale); Kind.CREST -> squirrel(a, main, pale); Kind.CLOUD -> lamb(a, main, pale); Kind.PRANCE -> cat(a, main, pale); Kind.DROP -> otter(a, main, pale); Kind.ASTRO -> fox(a, main, pale) }; return a }
+    fun of(k: Kind, c: Coat): Anatomy { val a = Anatomy(); val main = rgb(c.main); val pale = rgb(c.pale); when (k) { Kind.TUFT -> bear(a, main, pale); Kind.FLOP -> rabbit(a, main, pale); Kind.SPROUT -> hedgehog(a, main, pale); Kind.CYCLO -> owl(a, main, pale); Kind.PLATES -> beaver(a, main, pale); Kind.CREST -> squirrel(a, main, pale); Kind.CLOUD -> lamb(a, main, pale); Kind.PRANCE -> cat(a, main, pale); Kind.DROP -> otter(a, main, pale); Kind.ASTRO -> fox(a, main, pale) }; val g = when (k) { Kind.TUFT -> 1.03f to 1.17f; Kind.FLOP -> 1.20f to 1.14f; Kind.SPROUT -> 1.04f to 1.22f; Kind.CYCLO -> 1.02f to 1.04f; Kind.PLATES -> 1.04f to 1.18f; Kind.CREST -> 1.12f to 1.08f; Kind.CLOUD -> 1.10f to 1.14f; Kind.PRANCE -> 1.08f to 1.08f; Kind.DROP -> 1.08f to 1.24f; Kind.ASTRO -> 1.06f to 1.08f }; a.grow(g.first, g.second); return a }
 
     private fun Anatomy.tail(vararg p: Float) { for (i in 0 until 12) tail[i] = p[i] }
     /** Queue en fuseau : un rayon par articulation, plus le bout ([ex], [ey], [ez]). */
@@ -149,10 +171,10 @@ internal object Zoo {
         arm(0.08f, 0.085f, 0.082f, 0.060f); b(Bone.ARM + 1, 0.05f, 0.440f, 0.480f, -0.05f, 0.100f, 0.150f, 0.045f, 0.4f, -1f, -0.1f); b(Bone.ARM, 0.05f, 0.330f, 0.600f, -0.05f, 0.100f, 0.130f, 0.050f, 0.4f, -1f, -0.1f)
         leg(0.06f, 0.095f, 0.062f, 0.040f); fist(0.062f, 3, 0f); sole(0.050f, 0.034f, 0.130f, 3, 0.035f, 0.05f)
         tail(0f, .26f, -.20f, 0f, .20f, -.26f, 0f, .15f, -.31f, 0f, .11f, -.35f); brush(floatArrayOf(0.10f, 0.095f, 0.08f, 0.065f, 0.045f), 0f, 0.08f, -0.39f)
-        h(0f, 0f, 1.050f, -0.01f, 0.270f, 0.215f, 0.225f); h(0.05f, 0.108f, 1.055f, 0.130f, 0.120f, 0.120f, 0.075f); h(0.06f, 0.150f, 1.190f, 0.03f, 0.085f, 0.050f, 0.075f)
+        h(0f, 0f, 1.050f, -0.01f, 0.270f, 0.235f, 0.225f); h(0.06f, 0f, 1.180f, -0.01f, 0.180f, 0.120f, 0.165f); h(0.05f, 0.108f, 1.055f, 0.130f, 0.120f, 0.120f, 0.075f); h(0.06f, 0.150f, 1.180f, 0.03f, 0.085f, 0.050f, 0.075f)
         eyes(0.112f, 1.062f, 0.138f, 0.082f, 0.16f, 0.02f, 0.74f, 0.40f, 0xE0952A); snout(0.990f, 0.225f, 0f, 0f, 0f, 0xE0A23C); lips(0.95f, 0.12f, 0.5f, 0.02f, 0.03f, 0.003f); brows(0.118f, 1.178f, 0.052f, 0.012f)
         ears.add(Ear(floatArrayOf(0.180f, 1.200f, 0.01f), floatArrayOf(0.265f, 1.370f, -0.03f), 0.050f, 0.020f, floatArrayOf(0.4f, 0f, 1f), 0.25f))
-        crown = 1.262f; crownZ = -0.01f; girth = 0.235f; scarfY = 0.838f; scale = 1.12f; fine = 8f
+        crown = 1.292f; crownZ = -0.01f; girth = 0.225f; scarfY = 0.838f; scale = 1.12f; fine = 8f
         paint = { set(main); val bars = SN.fbm3(x * 15f + 4f, y * 24f, z * 15f + 2f, 2, 9); len = 0.034f
             when { face(this) -> { val d = far(0.112f, 1.050f, 0.150f, 0.135f, 0.128f, 0.13f); mix(pale, soft(1.02f, 0.88f, d)); dark(0.45f * soft(0.16f, 0.02f, abs(d - 1.02f))); if (d > 1.05f) mix(pale, 0.45f * soft(0.55f, 0.68f, bars)); len = 0.026f; if (d < 1f) len = 0.017f }
                 ear(this) -> { dark(0.25f); len = 0.022f }
@@ -169,12 +191,12 @@ internal object Zoo {
         b(Bone.HIPS, 0f, 0f, 0.380f, -0.01f, 0.320f, 0.285f, 0.300f); b(Bone.CHEST, 0.18f, 0f, 0.650f, 0f, 0.265f, 0.240f, 0.240f); b(Bone.CHEST, 0.12f, 0f, 0.820f, 0f, 0.195f, 0.130f, 0.175f)
         arm(0.08f, 0.092f, 0.078f, 0.068f); leg(0.10f, 0.140f, 0.105f, 0.090f); fist(0.080f, 4, 0.16f); sole(0.105f, 0.050f, 0.185f, 5, 0.020f)
         tail(0f, .20f, -.27f, 0f, .15f, -.38f, 0f, .16f, -.50f, 0f, .22f, -.61f); b(Bone.TAIL, 0.08f, 0f, 0.180f, -0.310f, 0.090f, 0.065f, 0.100f, 0f, 0f, -1f); b(Bone.TAIL + 1, 0.05f, 0f, 0.150f, -0.430f, 0.140f, 0.036f, 0.100f, 0f, 0f, -1f); b(Bone.TAIL + 2, 0.06f, 0f, 0.170f, -0.540f, 0.165f, 0.034f, 0.120f, 0f, 0f, -1f); b(Bone.TAIL + 3, 0.06f, 0f, 0.225f, -0.650f, 0.140f, 0.034f, 0.100f, 0f, 0f, -1f)
-        h(0f, 0f, 1.085f, 0f, 0.225f, 0.200f, 0.215f); h(0.08f, 0.130f, 1.010f, 0.060f, 0.130f, 0.110f, 0.125f); h(0.06f, 0f, 1.015f, 0.190f, 0.120f, 0.085f, 0.115f); h(0.04f, 0.050f, 1.000f, 0.250f, 0.064f, 0.052f, 0.052f); h(0.05f, 0f, 0.960f, 0.180f, 0.080f, 0.045f, 0.095f)
+        h(0f, 0f, 1.075f, 0f, 0.235f, 0.180f, 0.215f); h(0.07f, 0.165f, 1.000f, 0.055f, 0.140f, 0.112f, 0.125f); h(0.06f, 0f, 1.015f, 0.190f, 0.120f, 0.085f, 0.115f); h(0.04f, 0.050f, 1.000f, 0.250f, 0.064f, 0.052f, 0.052f); h(0.05f, 0f, 0.960f, 0.180f, 0.080f, 0.045f, 0.095f)
         eyes(0.105f, 1.115f, 0.160f, 0.054f, 0.42f, 0.12f, 0.62f, 0.42f, 0x3A2414); snout(1.062f, 0.300f, 0.048f, 0.032f, 0.030f, 0x1D1614); lips(0.970f, 0.15f, 0.80f, 0.030f, 0.046f, 0.0034f); brows(0.102f, 1.190f, 0.036f, 0.010f)
-        ears.add(Ear(floatArrayOf(0.160f, 1.215f, -0.01f), floatArrayOf(0.215f, 1.290f, -0.02f), 0.044f, 0.020f, floatArrayOf(0.4f, 0f, 1f), 0.42f)); teeth.add(floatArrayOf(0.016f, 0.985f, 0.288f, 0.016f, 0.0185f, 0.030f, 0.010f))
+        ears.add(Ear(floatArrayOf(0.160f, 1.215f, -0.01f), floatArrayOf(0.215f, 1.290f, -0.02f), 0.044f, 0.020f, floatArrayOf(0.4f, 0f, 1f), 0.42f)); teeth.add(floatArrayOf(0.021f, 0.968f, 0.292f, 0.021f, 0.0320f, 0.030f, 0.011f))
         crown = 1.275f; girth = 0.215f; scarfY = 0.868f; scale = 1.10f; fine = 10f
         paint = { set(main); len = 0.046f
-            when { face(this) -> { mix(pale, 0.80f * soft(1.25f, 0.80f, far(0f, 0.995f, 0.22f, 0.13f, 0.080f, 0.13f))); len = 0.034f * (1f - 0.86f * soft(1.4f, 0.85f, far(0f, 1.005f, 0.25f, 0.125f, 0.085f, 0.10f))) }
+            when { face(this) -> { mix(pale, 0.92f * soft(1.12f, 0.88f, far(0.075f, 0.985f, 0.17f, 0.175f, 0.090f, 0.17f))); len = 0.034f * (1f - 0.86f * soft(1.4f, 0.85f, far(0f, 1.005f, 0.25f, 0.125f, 0.085f, 0.10f))) }
                 ear(this) -> { len = 0.016f; dark(0.15f) }
                 s0(this) -> { val f = soft(-0.33f, -0.39f, z); set(floatArrayOf(r + (0.30f - r) * f, g + (0.235f - g) * f, b + (0.205f - b) * f)); val c = abs(sin(x * 62f + z * 62f)) * abs(sin(x * 62f - z * 62f)); dark(0.45f * f * soft(0.30f, 0.05f, c)); len = 0.040f * (1f - f) }
                 arms(this) -> { dark(0.25f * soft(0.58f, 0.45f, y)); len = 0.036f - 0.018f * soft(0.55f, 0.45f, y) }
@@ -204,19 +226,19 @@ internal object Zoo {
     /** L'agneau : un nuage de laine sur quatre sabots, le museau lisse. */
     private fun lamb(a: Anatomy, main: FloatArray, pale: FloatArray) = with(a) {
         limbs(floatArrayOf(0.195f, 0.755f, 0f, 0.350f, 0.600f, 0f, 0.480f, 0.460f, 0.06f), floatArrayOf(0.130f, 0.300f, 0f, 0.145f, 0.190f, 0.03f, 0.145f, 0.075f, 0f)); waist = 0.48f; put(neck, 0f, 0.860f, 0.01f)
-        b(Bone.HIPS, 0f, 0f, 0.400f, -0.01f, 0.265f, 0.225f, 0.250f); b(Bone.CHEST, 0.12f, 0f, 0.640f, -0.01f, 0.245f, 0.215f, 0.225f); b(Bone.CHEST, 0.10f, 0f, 0.810f, -0.01f, 0.175f, 0.120f, 0.160f)
+        b(Bone.HIPS, 0f, 0f, 0.455f, -0.01f, 0.240f, 0.185f, 0.225f); b(Bone.CHEST, 0.12f, 0f, 0.650f, -0.01f, 0.225f, 0.190f, 0.205f); b(Bone.CHEST, 0.10f, 0f, 0.805f, -0.01f, 0.170f, 0.115f, 0.155f)
         // la laine bouffe par grosses boucles
-        for (i in 0 until 40) { val t = (i + 0.5f) / 40f; val y = 0.25f + 0.47f * t; val an = i * 2.39996f; val q = 0.225f + 0.035f * sin(3.14f * t); val x = sin(an) * q; if (x < -0.02f) continue; b(if (y < 0.48f) Bone.HIPS else Bone.CHEST, 0.055f, x, y, cos(an) * q * 0.93f - 0.01f, 0.080f, 0.074f, 0.080f) }
+        for (i in 0 until 84) { val t = (i + 0.5f) / 84f; val y = 0.31f + 0.47f * t; val an = i * 2.39996f; val q = 0.205f + 0.045f * sin(3.14f * (0.10f + 0.85f * t)); val x = sin(an) * q; if (x < -0.02f) continue; b(if (y < 0.50f) Bone.HIPS else Bone.CHEST, 0.018f, x, y, cos(an) * q * 0.93f - 0.01f, 0.066f, 0.062f, 0.066f) }
         arm(0.05f, 0.080f, 0.062f, 0.046f); leg(0.05f, 0.095f, 0.060f, 0.046f)
         paw.add(roll(Bone.ARM + 2, 0f, 0.445f, 0.498f, 0.045f, 0.495f, 0.445f, 0.066f, 0.050f, 0.056f)); paw.add(ball(Bone.ARM + 2, 0.015f, 0.525f, 0.440f, 0.098f, 0.034f, 0.046f, 0.040f)); paw.add(ball(Bone.ARM + 2, 0.015f, 0.500f, 0.400f, 0.070f, 0.036f, 0.042f, 0.044f)); foot.add(roll(Bone.LEG + 2, 0f, 0.145f, 0.110f, 0f, 0.145f, 0.050f, 0.012f, 0.050f, 0.058f)); foot.add(ball(Bone.LEG + 2, 0.02f, 0.120f, 0.036f, 0.050f, 0.034f, 0.036f, 0.055f)); foot.add(ball(Bone.LEG + 2, 0.02f, 0.172f, 0.036f, 0.050f, 0.034f, 0.036f, 0.055f))
         tail(0f, .42f, -.24f, 0f, .41f, -.27f, 0f, .39f, -.30f, 0f, .37f, -.33f); b(Bone.TAIL + 1, 0.03f, 0f, 0.400f, -0.300f, 0.070f, 0.085f, 0.070f)
         h(0f, 0f, 1.050f, -0.01f, 0.180f, 0.180f, 0.185f); h(0.07f, 0f, 0.990f, 0.130f, 0.100f, 0.100f, 0.135f); h(0.05f, 0f, 0.955f, 0.205f, 0.074f, 0.064f, 0.075f); h(0.05f, 0f, 0.915f, 0.160f, 0.062f, 0.040f, 0.085f)
-        for (i in 0 until 14) { val t = (i + 0.5f) / 14f; val an = i * 2.39996f; val el = 0.15f + 1.25f * t; val x = cos(an) * cos(el) * 0.165f; if (x < -0.02f) continue; h(0.03f, x, 1.075f + sin(el) * 0.150f, -0.03f + sin(an) * cos(el) * 0.165f, 0.078f, 0.072f, 0.078f) }
+        for (i in 0 until 26) { val t = (i + 0.5f) / 26f; val an = i * 2.39996f; val el = 0.20f + 1.25f * t; val x = cos(an) * cos(el) * 0.165f; if (x < -0.02f) continue; h(0.014f, x, 1.080f + sin(el) * 0.150f, -0.045f + sin(an) * cos(el) * 0.155f, 0.060f, 0.056f, 0.060f) }
         eyes(0.104f, 1.030f, 0.128f, 0.056f, 0.62f, 0.18f, 0.66f, 0.42f, 0x7A5A2A); snout(0.975f, 0.272f, 0.028f, 0.018f, 0.016f, 0xB98078); lips(0.925f, 0.14f, 0.50f, 0.022f, 0.040f, 0.0028f); brows(0.100f, 1.108f, 0.028f, 0.007f)
         ears.add(Ear(floatArrayOf(0.170f, 1.070f, 0.0f), floatArrayOf(0.350f, 1.005f, 0.03f), 0.052f, 0.030f, floatArrayOf(0.1f, 0.25f, 1f), 0.45f))
         crown = 1.290f; crownZ = -0.03f; girth = 0.205f; scarfY = 0.845f; scale = 1.12f; fine = 7f
-        paint = { val skin = floatArrayOf(pale[0] * 0.94f, pale[1] * 0.88f, pale[2] * 0.82f); set(main); val curl = SN.fbm3(x * 17f + 2f, y * 17f, z * 17f + 6f, 2, 23)
-            fun wool() { mix(pale, 0.30f); dark(0.34f * soft(0.55f, 0.36f, curl)); len = 0.040f + 0.030f * curl }
+        paint = { val skin = FloatArray(3) { main[it] + (pale[it] * 0.85f - main[it]) * 0.18f }; val fleece = FloatArray(3) { 0.80f * floatArrayOf(0.955f, 0.915f, 0.835f)[it] + 0.20f * pale[it] }; set(fleece); val curl = SN.fbm3(x * 17f + 2f, y * 17f, z * 17f + 6f, 2, 23)
+            fun wool() { set(fleece); mix(main, 0.10f); dark(0.16f * soft(0.55f, 0.36f, curl)); len = 0.010f + 0.006f * curl }
             when { face(this) -> { val m = soft(1.05f, 0.92f, far(0f, 0.985f, 0.17f, 0.150f, 0.150f, 0.135f)); wool(); if (m > 0f) { mix(skin, m); len += (0.007f - len) * m } }
                 ear(this) -> { set(skin); len = 0.012f; if (u > 0f) mix(rgb(0xD99A88), 0.6f * soft(0.95f, 0.6f, u)) }
                 arms(this) -> { val m = soft(0.60f, 0.54f, y); wool(); mix(skin, m); len += (0.010f - len) * m; mix(rgb(0x4A3A32), soft(0.485f, 0.455f, y - 0.45f * (ax - 0.50f))); if (y < 0.47f) len = 0f }
@@ -294,21 +316,21 @@ internal object Zoo {
         fine = 10.5f; arm(0.10f, 0.128f, 0.112f, 0.090f); leg(0.12f, 0.175f, 0.135f, 0.118f); fist(0.102f, 4, 0.20f); sole(0.118f, 0.068f, 0.175f, 5, 0.030f)
         for (i in 0..3) { tail[i * 3] = 0f; tail[i * 3 + 1] = 0.42f - i * 0.012f; tail[i * 3 + 2] = -0.29f - i * 0.028f }; b(Bone.TAIL + 1, 0.05f, 0f, 0.41f, -0.345f, 0.075f, 0.075f, 0.075f, 0f, -0.4f, -1f)
         // tête : crâne large, joues, front, museau long
-        h(0f, 0f, 1.265f, 0.0f, 0.245f, 0.225f, 0.235f); h(0.09f, 0.125f, 1.185f, 0.045f, 0.135f, 0.125f, 0.145f); h(0.06f, 0f, 1.185f, 0.225f, 0.112f, 0.090f, 0.165f); h(0.05f, 0f, 1.140f, 0.205f, 0.088f, 0.058f, 0.130f); h(0.07f, 0.082f, 1.325f, 0.160f, 0.075f, 0.042f, 0.060f); h(0.08f, 0f, 1.09f, -0.01f, 0.17f, 0.12f, 0.16f)
-        eye.let { it[0] = 0.098f; it[1] = 1.268f; it[2] = 0.176f; it[3] = 0.060f }; look[0] = 0.36f; irisCol = rgb(0x5A3216); iris = 0.60f; pupil = 0.40f
-        nose[0] = 1.225f; nose[1] = 0.378f; nose[2] = 0.050f; nose[3] = 0.036f; nose[4] = 0.034f
-        mouth[0] = 1.142f; mouth[1] = 0.19f; mouth[2] = 0.98f; mouth[3] = 0.052f; gape[0] = 0.052f; gape[1] = 0.0036f
-        brow.let { it[0] = 0.098f; it[1] = 1.345f; it[2] = 0.042f; it[3] = 0.011f }
-        ears.add(Ear(floatArrayOf(0.150f, 1.405f, -0.01f), floatArrayOf(0.215f, 1.525f, -0.02f), 0.072f, 0.035f, floatArrayOf(0.35f, 0f, 1f), 0.42f))
-        crown = 1.475f; girth = 0.225f; scarfY = 1.045f; scale = 1.02f
+        h(0f, 0f, 1.255f, 0.0f, 0.255f, 0.205f, 0.235f); h(0.09f, 0.140f, 1.180f, 0.050f, 0.140f, 0.125f, 0.145f); h(0.06f, 0f, 1.185f, 0.225f, 0.138f, 0.104f, 0.160f); h(0.05f, 0.050f, 1.160f, 0.270f, 0.080f, 0.066f, 0.090f); h(0.05f, 0f, 1.125f, 0.205f, 0.096f, 0.058f, 0.130f); h(0.07f, 0.092f, 1.340f, 0.150f, 0.075f, 0.038f, 0.060f); h(0.08f, 0f, 1.09f, -0.01f, 0.17f, 0.12f, 0.16f)
+        eye.let { it[0] = 0.108f; it[1] = 1.292f; it[2] = 0.164f; it[3] = 0.060f }; look[0] = 0.36f; irisCol = rgb(0x5A3216); iris = 0.60f; pupil = 0.40f
+        nose[0] = 1.232f; nose[1] = 0.378f; nose[2] = 0.050f; nose[3] = 0.036f; nose[4] = 0.034f
+        mouth[0] = 1.128f; mouth[1] = 0.19f; mouth[2] = 1.02f; mouth[3] = 0.066f; gape[0] = 0.052f; gape[1] = 0.0036f
+        brow.let { it[0] = 0.112f; it[1] = 1.400f; it[2] = 0.040f; it[3] = 0.013f }
+        ears.add(Ear(floatArrayOf(0.170f, 1.385f, -0.01f), floatArrayOf(0.245f, 1.500f, -0.02f), 0.072f, 0.035f, floatArrayOf(0.35f, 0f, 1f), 0.42f))
+        crown = 1.452f; girth = 0.230f; scarfY = 1.045f; scale = 1.02f
         paint = {
-            set(main); val belly = soft(1.05f, 0.62f, far(0f, 0.60f, 0.24f, 0.30f, 0.38f, 0.30f)); len = 0.062f
+            set(main); val belly = soft(1.05f, 0.62f, far(0f, 0.60f, 0.24f, 0.30f, 0.38f, 0.30f)); len = 0.074f
             when {
-                bone == Bone.HEAD || bone == Bone.JAW -> { val m = soft(1.22f, 0.80f, far(0f, 1.182f, 0.27f, 0.125f, 0.112f, 0.17f)); mix(pale, m); mix(pale, 0.30f * soft(1f, 0.4f, far(0f, 1.26f, 0.20f, 0.10f, 0.10f, 0.1f))); len = 0.040f + 0.022f * soft(0.10f, 0.20f, ax) * soft(1.30f, 1.15f, y); len *= 1f - 0.86f * soft(1.45f, 0.85f, far(0f, 1.182f, 0.27f, 0.125f, 0.112f, 0.17f)); if (z > 0.33f) len *= 0.4f }
+                bone == Bone.HEAD || bone == Bone.JAW -> { val m = soft(1.20f, 0.88f, far(0f, 1.172f, 0.27f, 0.155f, 0.122f, 0.17f)); mix(pale, m); mix(pale, 0.30f * soft(1.75f, 1.15f, far(eye[0], eye[1], eye[2]) / eye[3])); len = 0.040f + 0.022f * soft(0.10f, 0.20f, ax) * soft(1.30f, 1.15f, y); len *= 1f - 0.86f * soft(1.45f, 0.85f, far(0f, 1.182f, 0.27f, 0.125f, 0.112f, 0.17f)); if (z > 0.33f) len *= 0.4f }
                 bone >= Bone.EAR && bone < Bone.ARM -> { len = 0.030f; if (u > 0f) { mix(pale, 0.55f * soft(1f, 0.5f, u)); dark(0.25f * soft(0.9f, 0.3f, u)); len = 0.018f } }
                 bone in Bone.ARM..Bone.ARM + 7 -> { dark(0.30f * soft(0.72f, 0.55f, y)); len = 0.052f - 0.026f * soft(0.60f, 0.52f, y) }
                 bone >= Bone.LEG && bone < Bone.TAIL -> { dark(0.30f * soft(0.28f, 0.08f, y)); len = 0.046f - 0.026f * soft(0.16f, 0.07f, y) }
-                else -> { mix(pale, 0.62f * belly); len = 0.060f - 0.012f * belly }
+                else -> { mix(pale, 0.62f * belly); len = 0.074f - 0.016f * belly }
             }
             finish(a, this)
         }
@@ -322,13 +344,13 @@ internal object Zoo {
         b(Bone.HIPS, 0f, 0f, 0.345f, -0.02f, 0.185f, 0.190f, 0.180f); b(Bone.CHEST, 0.16f, 0f, 0.585f, 0.0f, 0.148f, 0.180f, 0.135f); b(Bone.CHEST, 0.10f, 0f, 0.765f, 0f, 0.092f, 0.10f, 0.090f)
         arm(0.06f, 0.062f, 0.050f, 0.044f); leg(0.09f, 0.118f, 0.080f, 0.056f); fist(0.058f, 3, 0f); sole(0.060f, 0.042f, 0.205f, 3, 0f, 0.10f)
         for (i in 0..3) { tail[i * 3] = 0f; tail[i * 3 + 1] = 0.33f + i * 0.015f; tail[i * 3 + 2] = -0.18f - i * 0.03f }; b(Bone.TAIL + 1, 0.02f, 0f, 0.355f, -0.245f, 0.072f, 0.075f, 0.068f, 0f, 0.5f, -1f)
-        h(0f, 0f, 1.020f, -0.005f, 0.185f, 0.178f, 0.185f); h(0.07f, 0.090f, 0.950f, 0.055f, 0.105f, 0.088f, 0.110f); h(0.05f, 0f, 0.955f, 0.150f, 0.078f, 0.064f, 0.088f); h(0.03f, 0.030f, 0.940f, 0.205f, 0.040f, 0.034f, 0.036f); h(0.05f, 0.075f, 1.085f, 0.120f, 0.062f, 0.040f, 0.050f)
-        eye.let { it[0] = 0.094f; it[1] = 1.032f; it[2] = 0.116f; it[3] = 0.066f }; look[0] = 0.50f; look[3] = 0.12f; irisCol = rgb(0x4A3020); iris = 0.60f; pupil = 0.42f
-        nose[0] = 0.978f; nose[1] = 0.236f; nose[2] = 0.022f; nose[3] = 0.015f; nose[4] = 0.015f; noseCol = rgb(0xC77F78)
-        mouth[0] = 0.922f; mouth[1] = 0.12f; mouth[2] = 0.44f; mouth[3] = 0.020f; gape[0] = 0.046f; gape[1] = 0.0028f
-        brow.let { it[0] = 0.098f; it[1] = 1.125f; it[2] = 0.034f; it[3] = 0.008f }
-        ears.add(Ear(floatArrayOf(0.070f, 1.150f, -0.035f), floatArrayOf(0.200f, 1.640f, -0.13f), 0.074f, 0.055f, floatArrayOf(0.35f, 0.15f, 1f), 0.72f))
-        crown = 1.190f; crownZ = -0.01f; girth = 0.170f; scarfY = 0.800f; scarfDrop = 0.045f; scale = 1.13f; fine = 13f
+        h(0f, 0f, 1.025f, -0.010f, 0.182f, 0.165f, 0.180f); h(0.06f, 0.100f, 0.935f, 0.060f, 0.108f, 0.084f, 0.110f); h(0.05f, 0f, 0.950f, 0.170f, 0.082f, 0.066f, 0.096f); h(0.025f, 0.036f, 0.930f, 0.232f, 0.046f, 0.038f, 0.040f); h(0.05f, 0.075f, 1.085f, 0.120f, 0.062f, 0.040f, 0.050f)
+        eye.let { it[0] = 0.106f; it[1] = 1.030f; it[2] = 0.106f; it[3] = 0.066f }; look[0] = 0.50f; look[3] = 0.12f; irisCol = rgb(0x4A3020); iris = 0.60f; pupil = 0.42f
+        nose[0] = 0.978f; nose[1] = 0.262f; nose[2] = 0.026f; nose[3] = 0.018f; nose[4] = 0.017f; noseCol = rgb(0xC77F78)
+        mouth[0] = 0.908f; mouth[1] = 0.13f; mouth[2] = 0.56f; mouth[3] = 0.030f; gape[0] = 0.046f; gape[1] = 0.0028f
+        brow.let { it[0] = 0.110f; it[1] = 1.132f; it[2] = 0.028f; it[3] = 0.008f }
+        ears.add(Ear(floatArrayOf(0.074f, 1.145f, -0.035f), floatArrayOf(0.270f, 1.560f, -0.17f), 0.078f, 0.055f, floatArrayOf(0.35f, 0.15f, 1f), 0.72f))
+        crown = 1.190f; crownZ = -0.01f; girth = 0.170f; scarfY = 0.800f; scarfDrop = 0.045f; scale = 1.04f; fine = 13f
         paint = {
             set(main); val belly = soft(1.10f, 0.72f, far(0f, 0.52f, 0.16f, 0.140f, 0.30f, 0.17f)); len = 0.036f
             when {

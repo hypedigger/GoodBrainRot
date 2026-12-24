@@ -110,7 +110,7 @@ internal class Weapon(val mesh: PeltMesh, val len: Float, val soft: Float, val f
         private fun make(f: Foam): Weapon {
             val b = MB(); var len = 1f; var soft = 0.3f; var flat = false
             when (f) {
-                Foam.NOODLE -> { len = 1.12f; soft = 1f; flat = true; b.push(); b.translate(0f, -0.16f, 0f); b.frond(1.28f, 0.34f, 16, 8, 0.10f, 0.20f, rgb(0x7DAA36), rgb(0x3A6A28), 0.24f, 0.015f, 1, 0.135f); b.pop() }
+                Foam.NOODLE -> { len = 1.12f; soft = 1f; flat = true; b.push(); b.translate(0f, -0.16f, 0f); b.frond(1.28f, 0.37f, 14, 8, 0.12f, 0.26f, rgb(0x86B23C), rgb(0x3F7230), 0.24f, 0.015f, 1, 0.205f); b.pop() }
                 Foam.PILLOW -> { len = 1.0f; soft = 0.65f; b.wild(LEAF, 0.3f) { b.paint(rgb(0x9CC552)); b.rope(floatArrayOf(-0.01f, -0.20f, 0f, 0f, 0f, 0f, 0.012f, 0.35f, 0f, 0f, 0.80f, 0f), 0.017f, 0.014f, 9, 5) }; b.puffball(0f, 0.86f, 0f, 0.235f, 230, 9) }
                 Foam.MALLET -> { len = 0.85f; soft = 0.10f; b.push(); b.translate(0f, -0.16f, 0f); b.shroom(0.80f, 0.27f, rgb(0x9E4A26), true, 40, 0.52f); b.pop() }
                 Foam.HAND -> { len = 1.0f; soft = 0.75f; flat = true; b.wild(LEAF, 0.2f) { b.paint(rgb(0xB98A4A)); b.rope(floatArrayOf(0f, -0.18f, 0f, 0f, 0.1f, 0f, 0f, 0.46f, 0f), 0.015f, 0.011f, 8, 4) }
