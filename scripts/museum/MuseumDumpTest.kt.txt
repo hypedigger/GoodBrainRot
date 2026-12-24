@@ -1,0 +1,28 @@
+package com.goodbrainrot.app.ui.museum
+import org.junit.Test
+import java.io.File
+/** Dev only (never committed): writes poses, places and grass for the desktop preview. */
+class MuseumDumpTest {
+    @Test fun dump() {
+        val job = File("../.tmp/musee/pv/job.txt"); if (!job.exists()) return
+        for (line in job.readLines()) { val p = line.trim().split(" "); if (p.size < 2) continue
+            val k = Kind.entries.first { it.id == p[0] }; val m = Model(File("src/main/assets/museum/${k.id}.mus").readBytes()); val life = Life(m, k.manner, 3); val sb = StringBuilder("{")
+            fun a(f: FloatArray) = f.joinToString(",", "[", "]") { "%.5f".format(java.util.Locale.US, it) }
+            fun hex(v: Long) = a(floatArrayOf(((v shr 16) and 255) / 255f, ((v shr 8) and 255) / 255f, (v and 255) / 255f))
+            val q = k.place; val u = life.size
+            sb.append("\"id\":\"${k.id}\",\"nb\":${m.nb},\"u\":$u,\"half\":${life.half},\"wide\":${life.wide},\"height\":${life.height},\"mid\":${life.mid},\"midY\":${life.midY},\"grounded\":${life.grounded},\"mat\":${a(floatArrayOf(k.rough, k.relief, k.fuzz, u * 0.1f))},\"tint\":${a(k.tint)},\"iris\":${hex(k.iris)},\"lid\":${hex(k.lid)},\"pupil\":${k.pupil},\"puff\":${k.manner.puff * u},\"eyes\":${if (k.iris != 0L) m.eyes else 0},\"eyeC\":${a(m.eyeC)},\"eyeN\":${a(m.eyeN)},\"eyeU\":${a(m.eyeU)},\"sc\":${a(m.scale)},\"of\":${a(m.offset)},")
+            k.skin?.let { sb.append("\"pore\":\"${it.id}\",\"grain\":${a(floatArrayOf(it.fine, it.relief, it.tone, it.hollow))},") }
+            k.fur?.let { sb.append("\"fur\":${a(floatArrayOf(it.coats.toFloat(), it.long, it.lay, it.wind))},\"furb\":${a(floatArrayOf(it.fine, it.full, it.deep, 0f))},") }
+            sb.append("\"pano\":\"${q.pano}\",\"ground\":${q.ground?.let { "\"$it\"" }},\"sun\":${a(floatArrayOf(q.sunTurn, q.sunUp))},\"suncol\":${a(q.sunCol)},\"air\":${a(q.air)},\"sky\":${a(floatArrayOf(q.horizon, q.sky, q.expo, if (q.water) 1f else 0f))},\"gmat\":${a(floatArrayOf(q.tiles / u, q.relief, 0.9f, q.wet))},\"ptint\":${a(q.tint)},\"edge\":${q.edge},\"bumps\":${q.bumps},\"blur\":${q.blur},\"card\":${q.card?.let { "\"$it\"" }},")
+            q.grass?.let { val s = it.sow(u, k.manner.circle); bin("${k.id}_grass", s); sb.append("\"grass\":${a(floatArrayOf(it.blades.toFloat(), it.spread, it.lean, it.width))},") }
+            q.cards?.let { bin("${k.id}_cards", it.sow(u)) }
+            sb.append("\"things\":[" + q.things.joinToString(",") { (n, s) -> "{\"id\":\"$n\",\"spots\":[" + s.joinToString(",") { val z = it.scaled(u); a(floatArrayOf(z.x, z.y, z.z, z.size, z.turn)) } + "]}" } + "],\"frames\":[")
+            // chaque image : instant[:geste@début]
+            sb.append(p.drop(1).joinToString(",") { spec -> val l = Life(m, k.manner, 3); val (t, g) = (spec.split(":") + "").let { it[0].toFloat() to it[1] }; l.watch = floatArrayOf(6f, 2f, 6f); var c = 0f; var done = false
+                while (c < t) { if (g.isNotEmpty() && !done) { val (n, s) = g.split("@"); if (c >= s.toFloat()) { l.play(Act.valueOf(n)); done = true } }; l.step(1 / 60f); c += 1 / 60f }
+                "{\"b\":${a(l.rig.world)},\"breath\":${l.breath},\"gaze\":[${l.gazeX},${l.gazeY},${l.lid}],\"feet\":${a(l.feet)},\"yaw\":${l.yaw},\"pos\":${a(l.pos)},\"head\":${a(l.headAt)},\"centre\":${a(l.centre)}}" })
+            sb.append("]}"); File("../.tmp/musee/pv/${k.id}.json").writeText(sb.toString())
+        }
+    }
+    private fun bin(n: String, f: FloatArray) { val b = java.nio.ByteBuffer.allocate(f.size * 4).order(java.nio.ByteOrder.LITTLE_ENDIAN); b.asFloatBuffer().put(f); File("../.tmp/musee/pv/$n.bin").writeBytes(b.array()) }
+}

@@ -38,7 +38,7 @@ internal object Framing {
         val floor = max(high * 0.60f / h + deep * 0.55f, max(half * 1.02f, high * 0.5f) * 0.85f + deep); var d = floor; var near = 0f
         // le contour du corps, vu d'en haut : une ellipse, dont chaque point doit rester dans l'image
         repeat(3) { near = min(half * half * c / d, half * 0.45f); val move = if (cs >= 0f) near else -near; d = floor
-            for (n in 0 until 24) { val a = n * 0.2618f; val z = half * cos(a) - move; val x = wide * 0.5f * sin(a); d = max(d, abs(x * cs - z * sn) * 1.03f / w + z * cs + x * sn) } }
+            for (n in 0 until 24) { val a = n * 0.2618f; val z = half * cos(a) - move; val x = wide * 0.5f * sin(a); d = max(d, abs(x * cs - z * sn) * 1.09f / w + z * cs + x * sn) } }
         dist = d; shift = if (cs >= 0f) near else -near
     }
 }
@@ -195,7 +195,7 @@ internal class MuseumScene(private val ctx: Context) : GLSurfaceView.Renderer {
         } else {
             val l = s.guests[0].life; val g = l.height; val r = max(l.half * 1.02f, g * 0.5f)
             yawV = if (held) mixf(yawV, y0 / max(dt, 0.008f), 0.5f) else yawV * exp(-2.6f * dt); yaw += if (held) y0 else yawV * dt; pitch = (pitch + p0).coerceIn(if (s.place.water || s.kind.manner.form == Form.FLYER) -0.75f else -0.03f, 0.85f); drift += dt; if (!held && abs(yawV) < 0.02f) yaw += 0.018f * sin(drift * 0.13f) * dt
-            Framing.fit(yaw, l.half, l.wide, g, wide * freeW, tall * freeH); val dist = Framing.dist; slide = if (frames < 2) Framing.shift else chase(slide, Framing.shift, 3f, dt)
+            Framing.fit(yaw, l.half, l.wide, if (s.kind.manner.form == Form.FLYER) l.wide * 0.62f else g, wide * freeW, tall * freeH); val dist = Framing.dist; slide = if (frames < 2) Framing.shift else chase(slide, Framing.shift, 3f, dt)
             focus = if (focus < 0f) dist * 1.35f else chase(focus, dist, 1.8f, dt); far = focus * zoom
             val c = cos(l.yaw); val e = sin(l.yaw); val mz = l.mid + slide; val bx = l.pos[0] + e * mz; val bz = l.pos[2] + c * mz; val by = g * 0.50f * (if (l.grounded) 1f else 0f) + if (l.grounded) 0f else l.midY
             // de près, on regarde plutôt la tête
