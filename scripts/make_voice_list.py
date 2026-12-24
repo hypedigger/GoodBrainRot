@@ -375,6 +375,8 @@ def build():
         shown = {"matter_undo", "matter_empty", "matter_no_gl"}
         for r in sorted(k for k in s if k.startswith(("matter_", "wonder_", "fact_")) and k not in shown):
             add(lang, "soft", "prompt" if r.startswith(("wonder_", "fact_")) or r == "matter_empty_how" else "name", s[r], source=r)
+        for r in sorted(k for k in s if k.startswith(("cube_m_", "cube_plan_"))):   # « Cubidou » : matières et plans
+            add(lang, "soft", "name", s[r], source=r)
         for r in sorted(k for k in s if k.startswith("mascot_say_")):   # BrainRot, la mascotte (res/values*/mascot.xml)
             add(lang, "soft", "prompt", s[r], say=normalize(s[r]), source=r)
         for d in range(11):                                    # 10 : quiz « Compte ! »
