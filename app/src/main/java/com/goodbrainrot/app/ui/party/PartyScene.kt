@@ -69,14 +69,25 @@ internal class PartyScene(val mascot: Mascot, candles: Int, seed: Int = 5) : Toy
     private var cakeSquash = 0f; private var cakeV = 0f
     private var swipeX = -9f; private var swipeY = 0f
 
+    /** Parts de la hauteur à laisser libres, en haut (l'heure) et en bas (le bouton) : le chapeau et le gâteau entier tiennent entre les deux. */
+    /** Couché, la scène se décale un peu vers la gauche : le bouton a sa place à droite du gâteau. */
+    private var side = 0f
+    private var top = 0.05f; private var bottom = 0.05f; private var points = 0
+    @Synchronized fun free(top: Float, bottom: Float) { if (top != this.top || bottom != this.bottom) { this.top = top; this.bottom = bottom; if (points > 0) shape(aspect, points) } }
+
     @Synchronized override fun shape(aspect: Float, height: Int) {
-        this.aspect = aspect
+        this.aspect = aspect; points = height
         // assez de place pour la mascotte et son gâteau, en hauteur comme en largeur
-        tall = max(4.55f, 3.25f / aspect); wide = tall * aspect; fine = height * 2.4f / tall > 640f
-        val fov = 0.40f; val d = tall / 2f / tan(fov / 2f)
-        val ty = 1.52f + (tall - 4.55f) * 0.20f
-        g.eye[0] = 0f; g.eye[1] = ty + d * 0.17f; g.eye[2] = d
-        MascotDraw.camera(g.vp, fov, aspect, 0f, g.eye[1], d, 0f, ty, 0f); g.px = tall / height * 1.2f
+        side = if (aspect > 1.2f) 0.20f else 0f; tall = max(4.2f, 3.25f / aspect); var ty = 1.52f; val room = (1f - top - bottom).coerceIn(0.4f, 1f)
+        repeat(5) {
+            val fov = 0.40f; val d = tall / 2f / tan(fov / 2f)
+            g.eye[0] = side; g.eye[1] = ty + d * 0.17f; g.eye[2] = d
+            MascotDraw.camera(g.vp, fov, aspect, side, g.eye[1], d, side, ty, 0f)
+            // du pompon du chapeau au bord de l'assiette
+            g.project(0f, 3.42f, STEP_Z, o); val hat = o[1]; g.project(0f, 0.03f, CAKE_Z + 0.88f, o); val plate = o[1]
+            if (it < 4) { val need = plate - hat; if (need > room) tall *= need / room * 1.004f else ty += (1f - bottom - (room - need) * 0.42f - plate) * tall }
+        }
+        wide = tall * aspect; fine = height * 2.4f / tall > 640f; g.px = tall / height * 1.2f
         for (b in balloons) { b.x = b.u * (wide * 0.5f - 0.35f) * (1f - b.z * 0.05f); b.y = ty - tall * 0.5f + tall * (0.10f + 0.88f * b.h) + b.z * -0.10f }
         for (q in gifts) q.px = q.x * min(3.9f, wide * 0.5f - 0.35f)
     }
@@ -95,7 +106,7 @@ internal class PartyScene(val mascot: Mascot, candles: Int, seed: Int = 5) : Toy
                 if (c.lit && k > 0f) { c.gust = max(c.gust, (if (first) 1.2f else 0.75f + speed) * (0.55f + 0.75f * k)); c.side = (if (first) (if (x < o[0]) 0.7f else -0.7f) else vx * 6f).coerceIn(-1f, 1f) }
             }
             if (near < 1.1f && left > 0) for (i in 0 until (if (first) 5 else 2)) {
-                val u = (x - 0.5f) * wide; val v = height(y, 2.6f)
+                val u = side + (x - 0.5f) * wide; val v = height(y, 2.6f)
                 puff(u + (rnd.nextFloat() - 0.5f) * 0.15f, v + (rnd.nextFloat() - 0.5f) * 0.15f, 2.6f, vx * 5f, vy * -5f + 0.2f, -0.4f, 0.5f, 0.11f, 0.42f)
             }
             if (near < 0.9f) return
