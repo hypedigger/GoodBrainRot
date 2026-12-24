@@ -295,7 +295,7 @@ internal class ArenaScene(first: Buddy, growth: Int, private val picture: (Strin
     }
     /** Il s'envole en riant, rebondit deux fois et finit dans les coussins, au fond. */
     private fun outside(r: Rig, f: Fighter, t: Float) {
-        val sd = f.side; val x0 = sd * MARK + f.x; val x1 = sd * 0.62f; val z1 = -3.15f
+        val sd = f.side; val x0 = sd * MARK + f.x; val x1 = sd * (if (viewW > viewH && sd < 0) 1.22f else 0.62f); val z1 = -3.15f      // couché, la caméra se décale : le nôtre reste à découvert
         val seg = floatArrayOf(0f, 0.62f, 1.08f, 1.42f); val hs = floatArrayOf(1.7f, 1.0f, 0.55f)
         r.mood = Mood.LAUGH; r.hy = 0.95f; r.oy = 0.95f; r.hx = 0.6f; r.ox = 0.6f; r.quick = 20f; r.armed = t < 0.25f; r.gazeX = 0f
         if (t < seg[3]) { val i = if (t < seg[1]) 0 else if (t < seg[2]) 1 else 2; val u = (t - seg[i]) / (seg[i + 1] - seg[i]); val k = t / seg[3]
@@ -311,7 +311,7 @@ internal class ArenaScene(first: Buddy, growth: Int, private val picture: (Strin
         val fov = 36f; val th = tan(Math.toRadians(fov / 2.0)).toFloat()
         // match : les deux tiennent dans la largeur, on suit l'action de près
         val s = sim; var fx = 0f; var fy = 0.86f; var z = 1f
-        if (s != null) { fx = (meRig.x + foeRig.x) * 0.5f * 0.6f; val hi = max(meRig.y, foeRig.y).coerceAtMost(2f); fy += hi * (if (asp > 1f) 0.62f else 0.16f); if (phase == Phase.PARTY) { val w = if (s.won) meRig else foeRig; val q = sstep(0.9f, 2.0f, party); val l = if (s.won) foeRig else meRig; fx = (w.x + (l.x - w.x) * 0.36f) * q; z = 1.02f; fy = 1.02f } else { val gap = abs(meRig.x - foeRig.x); z = 0.93f + 0.07f * sstep(0.9f, 1.4f, gap) + 0.22f * sstep(1.45f, 2.1f, max(meRig.size, foeRig.size)); if (phase == Phase.INTRO) z = 1.12f - 0.12f * sstep(0f, 2.2f, intro) } }
+        if (s != null) { fx = (meRig.x + foeRig.x) * 0.5f * 0.6f; val hi = max(meRig.y, foeRig.y).coerceAtMost(2f); fy += hi * (if (asp > 1f) 0.62f else 0.16f); if (phase == Phase.PARTY) { val w = if (s.won) meRig else foeRig; val q = sstep(0.9f, 2.0f, party); val l = if (s.won) foeRig else meRig; fx = (w.x + (l.x - w.x) * 0.36f) * q; z = if (asp > 1f) 1.02f + 0.16f * q else 1.02f; fy = 1.02f } else { val gap = abs(meRig.x - foeRig.x); z = 0.93f + 0.07f * sstep(0.9f, 1.4f, gap) + 0.22f * sstep(1.45f, 2.1f, max(meRig.size, foeRig.size)); if (phase == Phase.INTRO) z = 1.12f - 0.12f * sstep(0f, 2.2f, intro) } }
         z *= show.wide
         // un numéro très haut : on recule juste assez pour le contenir, sans lâcher le sol
         if (show.tall > 0f && k > 0.9f) { val h = max(1.70f / asp, 1.58f) * z; if (show.tall > fy + h * (1f - fightY)) { val low = 0.86f - 1.58f * (1f + fightY); val hh = (show.tall - low) / 2f; if (hh > h) z *= hh / h; fy = show.tall - max(hh, h) * (1f - fightY) } }
@@ -322,7 +322,7 @@ internal class ArenaScene(first: Buddy, growth: Int, private val picture: (Strin
         val a = (0.05f * sin(clock * 0.23f)) * k - 0.16f * k + 0.10f * sin(clock * 0.31f) * (1f - k) + (if (phase == Phase.INTRO) -0.5f * (1f - sstep(0f, 2.4f, intro)) else 0f); camA = a
         val sx = shake * sin(clock * 71f); val sy = shake * sin(clock * 83f + 1f)
         val tx = focusX * k; val ty = 0.80f + (focusY - 0.80f) * k; val el = 0.075f
-        val sh = (petY * (1f - k) + fightY * k); val hx = petX * (1f - k)
+        val sh = (petY * (1f - k) + fightY * k); val rest = if (phase == Phase.PARTY && asp > 1f) sstep(1.5f, 2.6f, party) else 0f; val hx = petX * (1f - k + k * rest)
         val ca = cos(a); val sa = sin(a); val off = -hx * d * th * asp                      // le compagnon se range d'un côté quand le menu occupe l'autre
         camera(tx + off * ca + sa * cos(el) * d + sx * ca, ty + sin(el) * d + sy, ca * cos(el) * d - off * sa, tx + off * ca + sx * 0.5f, ty + sy * 0.5f, -off * sa, fov, 0.4f, 90f, -sh)
         light.focusNear = max(d - 2.9f, d * 0.45f); light.focusFar = d + 1.9f + 1.4f * k; light.blurNear = 1.45f / (light.focusNear - d * 0.17f); light.blurFar = 0.16f
