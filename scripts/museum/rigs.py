@@ -229,7 +229,7 @@ def penguin():
     def fix(m): drop(m,lambda P:((P[:,1]<.0225)&(P[:,1]>.009))|((P[:,2]>.104)&(abs(P[:,0])<.066)&(P[:,1]<.09))); m["v"][:,1]-=.015; smooth(m,lambda P:.7*ramp(P[...,1],.10,.14)*(1-ramp(P[...,1],.26,.34))*ramp(P[...,2],-.05,0),20)
     def paint(b,col):
         P,N,ok=R.texmap(b.m,col.shape[0]); c=col.astype(float); flat(b,lambda P,N:.8*(1-ramp(P[...,1],.24,.34))*ramp(P[...,1],.10,.14)*ramp(P[...,2],-.05,0)); return np.clip(c,0,255).astype(np.uint8)
-    return dict(cfg=dict(glb=".tmp/musee/mesh/penguin.glb",axis="y",real=1.15,symrange=(-4,4),fix=fix),joints=joints,opt=dict(segs=segs,tips={"tail0":(0,.05,-.28),"wingL1":(.275,.31,.03),"wingR1":(-.275,.31,.03)},smooth=6),
+    return dict(cfg=dict(glb=".tmp/musee/mesh/penguin.glb",photo=False,axis="y",real=1.15,symrange=(-4,4),fix=fix),joints=joints,opt=dict(segs=segs,tips={"tail0":(0,.05,-.28),"wingL1":(.275,.31,.03),"wingR1":(-.275,.31,.03)},smooth=6),
         eyes=lambda b:[eyeball(b,(-.105,1.118,90,0),.011,1,asp=.9),eyeball(b,(.105,1.118,-90,0),.011,-1,asp=.9)],paint=paint)
 @rig
 def turtle():
@@ -241,7 +241,7 @@ def turtle():
     def fix(m): smooth(m,lambda P:.8*ramp(P[...,1],.36,.42)*(1-ramp(P[...,2],.36,.40)),40); smooth(m,lambda P:ramp(P[...,1],.31,.335)*ramp(P[...,2],.36,.40),40)
     def paint(b,col):
         P,N,ok=R.texmap(b.m,col.shape[0]); c=col.astype(float); w=ok&(c[...,2]>c[...,0]*.93); shell=ok&(P[...,1]>.20)&(abs(P[...,0])<.42)&(P[...,2]<.40)&(P[...,2]>-.62); tint(c,w&shell,(1.22,.98,.62)); tint(c,w&~shell,(1.05,1.0,.80),.85); L=c.mean(-1); top=ramp(P[...,1],.325,.345)*ramp(P[...,2],.33,.37); cap=235-150*top; c=np.where((ok&(L>cap))[...,None],c*((cap+(L-cap)*.2)/np.maximum(L,1))[...,None]*np.array([1.0,1.0,.86]),c); return np.clip(c,0,255).astype(np.uint8)
-    return dict(cfg=dict(glb=".tmp/musee/mesh/turtle.glb",axis="y",real=.5,k=.86,symrange=(-4,4),fix=fix),joints=joints,opt=dict(segs=segs,tips={"finL2":(.77,.01,.2),"finR2":(-.77,.01,.2),"padL":(.31,.1,-.66),"padR":(-.31,.1,-.66)},smooth=8),
+    return dict(cfg=dict(glb=".tmp/musee/mesh/turtle.glb",photo=False,axis="y",real=.5,k=.86,symrange=(-4,4),fix=fix),joints=joints,opt=dict(segs=segs,tips={"finL2":(.77,.01,.2),"finR2":(-.77,.01,.2),"padL":(.31,.1,-.66),"padR":(-.31,.1,-.66)},smooth=8),
         eyes=lambda b:[eyeball(b,(-.635,.305,90,0),.021,1,asp=.85),eyeball(b,(.635,.305,-90,0),.021,-1,asp=.85)],paint=paint)
 @rig
 def eagle():
@@ -359,5 +359,5 @@ def crocodile():
         for _ in range(2):
             d,i=T.query(P[q],k=160,distance_upper_bound=.085); g=np.where(np.isfinite(d),np.exp(-(d/.045)**2),0); i=np.minimum(i,len(q)-1); V=(V[i]*g[...,None]).sum(1)/g.sum(1)[:,None]
         W[q]=W[q]*(1-near[:,None])+V*near[:,None]; W/=W.sum(1,keepdims=True)
-    return dict(extra=extra,cfg=dict(glb=".tmp/musee/mesh/crocb.glb",axis="z",real=4.9,yaw=-90,symrange=(-3,3),fix=fix),joints=joints,opt=dict(segs=segs,mute=["root"],tips={"tail4":(-.4,.12,-2.4)},smooth=8),
+    return dict(extra=extra,cfg=dict(glb=".tmp/musee/mesh/crocb.glb",photo=False,axis="z",real=4.9,yaw=-90,symrange=(-3,3),fix=fix),joints=joints,opt=dict(segs=segs,mute=["root"],tips={"tail4":(-.4,.12,-2.4)},smooth=8),
         eyes=lambda b:[eyeball(b,(-1.565,.598,90,0),.036,1,push=.55,asp=.8),eyeball(b,(1.565,.598,-90,0),.036,-1,push=.55,asp=.8)],paint=paint)

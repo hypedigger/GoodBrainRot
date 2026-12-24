@@ -20,7 +20,10 @@ def symmetric_yaw(m,lo=-40,hi=40):
     return best
 class Body:
     def __init__(s,cfg):
-        s.cfg=cfg; m=meshio.load(cfg["glb"]); R=rotmat(cfg.get("yaw",0),cfg.get("pitch",0),cfg.get("roll",0)); m["v"]=m["v"]@R.T; m["n"]=m["n"]@R.T
+        s.cfg=cfg; m=meshio.load(cfg["glb"]); ph=cfg["glb"].replace(".glb","_ph.png")
+        if cfg.get("photo",True) and os.path.exists(ph): m["col"]=np.asarray(Image.open(ph).convert("RGB")); s.pw=np.asarray(Image.open(ph.replace("_ph","_pw")).convert("L")).astype(np.float32)/255
+        else: s.pw=None
+        R=rotmat(cfg.get("yaw",0),cfg.get("pitch",0),cfg.get("roll",0)); m["v"]=m["v"]@R.T; m["n"]=m["n"]@R.T
         if cfg.get("sym",True): d,y,c=symmetric_yaw(m,*cfg.get("symrange",(-20,20))); print("symmetry",round(d,4),"yaw",y); R=rotmat(y); m["v"]=m["v"]@R.T; m["n"]=m["n"]@R.T; m["v"][:,0]-=0; s.c=(m["v"][:,0].max()+m["v"][:,0].min())/2
         v=m["v"]; k=cfg["real"]/(np.ptp(v[:,{"x":0,"y":1,"z":2}[cfg["axis"]]])); v*=k
         v[:,1]-=np.percentile(v[:,1],0.02) if cfg.get("ground",True) else (v[:,1].max()+v[:,1].min())/2
@@ -78,6 +81,16 @@ def heal(m,col,bad,good,radius=.25,k=6):
     """repaint the texels `bad` with the colour of the nearest `good` ones (functions of position, normal)"""
     from scipy.spatial import cKDTree
     S=col.shape[0]; P,N,ok=texmap(m,S); B=ok&bad(P,N,col.astype(float)); G=ok&good(P,N,col.astype(float)); g=np.argwhere(G)[::3]; t=cKDTree(P[g[:,0],g[:,1]]); b=np.argwhere(B); d,i=t.query(P[b[:,0],b[:,1]],k=k); o=col.copy(); c=col[g[i][...,0],g[i][...,1]].astype(float); w=1/(d+1e-3); o[b[:,0],b[:,1]]=(c*w[...,None]).sum(1)/w.sum(1)[:,None]; print("healed",len(b)); return o
+def max_edge(uv,f): t=uv[f]; return np.max([np.linalg.norm(t[:,i]-t[:,(i+1)%3],axis=1) for i in range(3)],axis=0)
+def mirror(b,near=.03,where=None):
+    """what the picture saw on one side is carried to the other side"""
+    if b.pw is None: return
+    from scipy.spatial import cKDTree
+    col=b.m["col"]; S=col.shape[0]; f=b.m["f"]; e=max_edge(b.m["uv"],f); mm=dict(b.m); mm["f"]=f[e<.08]; print("stretched faces",int((e>=.08).sum())); P,N,ok=texmap(mm,S); w=b.pw; size=np.ptp(b.m["v"],axis=0).max(); src=np.argwhere(ok&(w>.55)); src=src[::2]; dst=np.argwhere(ok&(w<.75)&(np.ones((S,S),bool) if where is None else where(P)))
+    q=P[dst[:,0],dst[:,1]]*np.array([-1,1,1]); t=cKDTree(P[src[:,0],src[:,1]]); d,i=t.query(q,k=3,workers=4,distance_upper_bound=near*size); hit=np.isfinite(d[:,0]); dst,d,i=dst[hit],d[hit],np.minimum(i[hit],len(src)-1); n0=N[dst[:,0],dst[:,1]]*np.array([-1,1,1]); n1=N[src[i[:,0],0],src[i[:,0],1]]; g=np.clip(((n0*n1).sum(1)/(np.linalg.norm(n0,axis=1)*np.linalg.norm(n1,axis=1)+1e-9)-.2)/.4,0,1)*np.clip(1.5-d[:,0]/(near*size)*1.5,0,1)
+    k=1/(np.where(np.isfinite(d),d,9e9)+size*2e-4); c=(col[src[i][...,0],src[i][...,1]].astype(np.float32)*k[...,None]).sum(1)/k.sum(1)[:,None]; o=col.astype(np.float32); T=np.zeros((S,S),np.float32); C=o.copy(); T[dst[:,0],dst[:,1]]=g*(1-np.clip(w[dst[:,0],dst[:,1]]/.75,0,1)); C[dst[:,0],dst[:,1]]=c
+    import cv2
+    T=np.minimum(T,cv2.GaussianBlur(T,(0,0),3)*1.15); m=(T>.1).astype(np.float32)[...,None]; bl=lambda x:cv2.GaussianBlur(x*m,(0,0),30)/np.maximum(cv2.GaussianBlur(m,(0,0),30)[...,None],1e-3); o=o*(1-T[...,None])+C*T[...,None]; b.m["col"]=np.clip(o,0,255).astype(np.uint8); b.pw=np.maximum(w,T); print("mirrored",round(float(hit.mean()),2),"seen",round(float((b.pw[ok]>.5).mean()),2))
 def get(kid): return importlib.import_module("rigs").RIGS[kid]()
 def make(kid,tex=None):
     r=get(kid); b=Body(r["cfg"]); J=r["joints"](b); names=list(J); par=[names.index(J[n][0]) if J[n][0] else -1 for n in names]; piv=[np.array(J[n][1],float) for n in names]
@@ -92,7 +105,9 @@ def make(kid,tex=None):
         if n in opt.get("segs",{}): segs[n]=[(np.array(a,float),np.array(c,float)) for a,c in opt["segs"][n]]
     W=bind.weights(b.m,names,segs,opt.get("power",3.0),opt.get("smooth",6),opt.get("tight",{}))
     if "weights" in r: W=r["weights"](b,names,W)
-    eyes=r["eyes"](b) if "eyes" in r else []; col=b.m["col"]
+    eyes=r["eyes"](b) if "eyes" in r else []
+    if r.get("mirror",True): mirror(b,r.get("near",.03))
+    col=b.m["col"]
     if "paint" in r: col=r["paint"](b,col)
     a=bind.ao(b.m); v=b.m["v"]; ex=np.zeros((len(v),4)); ex[:,0]=a
     if "extra" in r: r["extra"](b,names,W,ex)
