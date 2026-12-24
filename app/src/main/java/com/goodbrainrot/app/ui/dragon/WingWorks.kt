@@ -51,7 +51,7 @@ internal object WingWorks {
     /** Arche de roche ou de glace, 34 m d'ouverture. */
     fun arch(name: String, c: Int, m: Int): Mesh = get("arch$name") {
         paint(c, m, 9); val nz = WingNoise(12); val n = 18; val k = 11; val grid = Array(n + 1) { IntArray(k + 1) }
-        for (i in 0..n) { val u = i / n.toFloat(); val a = PI_F * (1f - u); val cx = cos(a) * 23f; val cy = -30f + max(0f, sin(a)).pow(0.72f) * 50f; val r = 5.5f + 7f * abs(2f * u - 1f).pow(1.7f) + 1.5f * nz.n(u * 6f, 1f)
+        for (i in 0..n) { val u = i / n.toFloat(); val a = PI_F * (1f - u); val cx = cos(a) * 23f; val cy = if (i == 0 || i == n) -70f else -30f + max(0f, sin(a)).pow(0.72f) * 50f; val r = 5.5f + 7f * abs(2f * u - 1f).pow(1.7f) + 1.5f * nz.n(u * 6f, 1f)
             for (j in 0..k) { val b = (j % k) * TAU_F / k; val q = r * (1f + 0.30f * nz.n(cos(b) * 1.6f + u * 9f, sin(b) * 1.6f + 3f)); val rx = cos(a) * cos(b); val ry = sin(a) * cos(b); val rz = sin(b) * 0.85f; grid[i][j] = p(cx + rx * q, cy + ry * q, rz * q, rx, ry, rz, if (cos(b) < -0.3f) 150 else 235) } }
         for (i in 0 until n) for (j in 0 until k) quad(grid[i][j], grid[i][j + 1], grid[i + 1][j + 1], grid[i + 1][j])
     }
