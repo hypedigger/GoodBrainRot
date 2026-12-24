@@ -51,7 +51,7 @@ internal class Clearing(private val b: MB) {
             for (i in rr.indices) for (j in 0..n) { val a = (j % n) * TAU / n; val k = i * (n + 1) + j; val x = sin(a) * rr[i]; val z = cos(a) * rr[i]; p[k * 3] = x; p[k * 3 + 1] = height(x, z); p[k * 3 + 2] = z
                 val e = (1f - 0.62f * sstep(2.05f, 2.55f, rr[i]) - 0.38f * sstep(2.6f, 3.4f, rr[i])).coerceIn(0f, 1f); cl[k * 4] = e; cl[k * 4 + 1] = 0f; cl[k * 4 + 3] = 1f - 0.35f * sstep(0.12f, 0f, abs(rr[i] - 2.62f)) }
             grid(rr.size, n + 1, p, FloatArray(rr.size * (n + 1) * 2), ref, cl, true) }
-        val slate = rgb(0x8E9AA6); val warm = rgb(0xA79C8C)
+        val slate = rgb(0x6F7C88); val warm = rgb(0x8A7F70)
         stones = take {
             var a = 0.05f; var i = 0; while (a < TAU - 0.10f) { val w = 0.20f + 0.17f * rnd.nextFloat(); val half = w / 2.62f; a += half; val r = 2.60f + 0.07f * (rnd.nextFloat() - 0.5f); slab(sin(a) * r, 0.015f, cos(a) * r, w, 0.055f + 0.03f * rnd.nextFloat(), 0.17f + 0.06f * rnd.nextFloat(), a * 57.3f + rnd.nextInt(9) - 4f, i++, if (rnd.nextInt(4) == 0) warm else slate); a += half + 0.018f + 0.02f * rnd.nextFloat() }
             // des dalles isolées, puis de gros rochers ronds au fond et sur les côtés
