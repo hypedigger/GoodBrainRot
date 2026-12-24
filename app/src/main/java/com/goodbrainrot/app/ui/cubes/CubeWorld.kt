@@ -67,7 +67,7 @@ internal class CubeWorld(val land: Land) {
             val w = CubeWorld(land); var i = 0
             for (run in s.split(",")) {
                 val p = run.split("x"); val code = p[0].toIntOrNull() ?: return null; val n = if (p.size > 1) p[1].toIntOrNull() ?: return null else 1
-                if (n < 1 || i + n > CELLS) return null
+                if (n < 1 || n > CELLS - i) return null
                 java.util.Arrays.fill(w.c, i, i + n, Cube.of(code).code.toByte()); i += n
             }
             return if (i == CELLS) w else null
