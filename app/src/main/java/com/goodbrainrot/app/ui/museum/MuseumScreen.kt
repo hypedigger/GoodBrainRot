@@ -161,7 +161,7 @@ fun MuseumScreen(onBack: () -> Unit) {
         // ---- la plaque : le nom, puis ce qu'on vient d'apprendre
         val side = land && !sizes; val room = if (side) Room.plaque(full.width / dp).dp else if (tablet) 620.dp else 470.dp
         if (shown) Column(Modifier.align(if (side) Alignment.TopStart else Alignment.TopCenter).padding(start = 64.dp, end = if (land) 64.dp else 12.dp).onGloballyPositioned { val b = it.boundsInWindow(); plaque = Offset(b.left, b.bottom) }.heightIn(min = 56.dp).widthIn(max = room), verticalArrangement = Arrangement.Center, horizontalAlignment = if (side) Alignment.Start else Alignment.CenterHorizontally) {
-            val f = fact; TripName(stringResource(pick.nameRes), f?.let { stringResource(it) }, tablet, lines = 2) { idle = 0f; if (f != null) say(f, true) else Tts.speak(context.getString(pick.nameRes)) }
+            val f = fact; TripName(stringResource(pick.nameRes), f?.let { stringResource(it) }, tablet, lines = if (side) 3 else 2) { idle = 0f; if (f != null) say(f, true) else Tts.speak(context.getString(pick.nameRes)) }
         }
         // ---- en bas : les pensionnaires, la voix et la taille (debout, les boutons passent au-dessus de la rangée)
         val list = rememberLazyListState(initialFirstVisibleItemIndex = (Kind.ANIMALS.indexOf(pick) - 1).coerceAtLeast(0))
