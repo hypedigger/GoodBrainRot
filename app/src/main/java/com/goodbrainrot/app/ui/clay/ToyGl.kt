@@ -53,6 +53,8 @@ internal interface ToySink : MascotSink {
     /** La mascotte est-elle prête (de près, avec son corps détaillé) ? */
     fun ready(c: Mascot, fine: Boolean): Boolean
     fun sharp(): Boolean
+    /** Ne dessine plus que dans ce cadre (parts de la vue, depuis le haut à gauche), comme par une fenêtre ; (0, 0, 1, 1) : partout. La profondeur y repart de zéro. */
+    fun window(left: Float, top: Float, right: Float, bottom: Float) {}
 
     companion object { const val TOY = 3; const val DECAL = 4; const val BACK = 5; const val SPRITE = 6; const val CLEAR = 7 }
 }
@@ -102,6 +104,13 @@ internal class ToyDraw {
         val e = FloatArray(3); back(eye[0], eye[1], eye[2], e)
         back(lx, ly, lz, lamp); lamp[3] = reach / scale; lamp[4] = (rgb shr 16 and 255) / 255f; lamp[5] = (rgb shr 8 and 255) / 255f; lamp[6] = (rgb and 255) / 255f; lamp[7] = force
         mascot.draw(c, s, vp2, e[0], e[1], e[2], px / scale, fine && s.sharp(), tint, tintForce, lamp)
+    }
+    /** La mascotte à bord du dernier objet posé ([at]) : assise en (0, [y], [z]) de cet objet, elle penche avec lui ; [yaw] la tourne sur son siège. */
+    fun aboard(s: ToySink, c: Mascot, y: Float, z: Float, yaw: Float, scale: Float, fine: Boolean) {
+        MascotDraw.translate(m, 0f, y, z); if (yaw != 0f) MascotDraw.rotY(m, yaw); for (i in 0..11) m[i] *= scale
+        MascotDraw.mul(vp2, vp, m); val k = sx * scale; val dx = eye[0] - m[12]; val dy = eye[1] - m[13]; val dz = eye[2] - m[14]
+        fun back(i: Int) = (m[i] * dx + m[i + 1] * dy + m[i + 2] * dz) / (k * k)
+        java.util.Arrays.fill(lamp, 0f); mascot.draw(c, s, vp2, back(0), back(4), back(8), px / k, fine && s.sharp(), 0xFFFFFF, 0f, lamp)
     }
     /** Où tombe ce point sur l'écran : 0 à 1 vers la droite et vers le bas ; renvoie la taille d'une unité (en hauteurs d'écran). */
     fun project(x: Float, y: Float, z: Float, o: FloatArray): Float {
@@ -165,6 +174,14 @@ internal class ToyGl : MascotGl(), ToySink {
     override fun ready(c: Mascot, fine: Boolean) = super<MascotGl>.ready(c, fine)
     override fun sharp() = Thrift.fine && MascotMeshes.get(MascotDraw.BODY) != null
 
+    /** Taille de la vue, en points. */
+    var width = 1; var height = 1
+    override fun window(left: Float, top: Float, right: Float, bottom: Float) {
+        val all = left <= 0f && top <= 0f && right >= 1f && bottom >= 1f; GLES20.glDepthMask(true)
+        if (!all) { val x = (left * width).toInt().coerceIn(0, width); val y = ((1f - bottom) * height).toInt().coerceIn(0, height); GLES20.glEnable(GLES20.GL_SCISSOR_TEST); GLES20.glScissor(x, y, max(0, (right * width).toInt() - x), max(0, ((1f - top) * height).toInt() - y)) }
+        GLES20.glClear(GLES20.GL_DEPTH_BUFFER_BIT); if (all) GLES20.glDisable(GLES20.GL_SCISSOR_TEST)
+    }
+
     override fun state(kind: Int) {
         if (kind < ToySink.TOY) { super.state(kind); return }
         if (kind == ToySink.BACK) GLES20.glDisable(GLES20.GL_DEPTH_TEST) else GLES20.glEnable(GLES20.GL_DEPTH_TEST)
@@ -213,7 +230,7 @@ internal class ToyView(ctx: Context, private val scene: ToyScene) : PacedGlView(
     private inner class Loop : Renderer {
         private val gl = ToyGl(); private var last = 0L; private val thrift = Thrift(); private var w = 1; private var h = 1
         override fun onSurfaceCreated(g: GL10?, c: EGLConfig?) { gl.create(); last = 0L }
-        override fun onSurfaceChanged(g: GL10?, width: Int, height: Int) { w = max(1, width); h = max(1, height); GLES20.glViewport(0, 0, w, h); scene.shape(w.toFloat() / h, h) }
+        override fun onSurfaceChanged(g: GL10?, width: Int, height: Int) { w = max(1, width); h = max(1, height); GLES20.glViewport(0, 0, w, h); gl.width = w; gl.height = h; scene.shape(w.toFloat() / h, h) }
         override fun onDrawFrame(g: GL10?) {
             val now = FramePacer.glTime(); val dt = if (last == 0L) 0.016f else min(0.05f, (now - last) / 1e9f); val real = if (last == 0L) 0f else (now - last) / 1e9f; last = now
             GLES20.glDepthMask(true); GLES20.glClearColor(0f, 0f, 0f, 1f); GLES20.glClear(GLES20.GL_COLOR_BUFFER_BIT or GLES20.GL_DEPTH_BUFFER_BIT)
