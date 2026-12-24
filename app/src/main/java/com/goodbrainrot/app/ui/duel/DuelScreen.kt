@@ -120,6 +120,8 @@ private class DuelShelf(private val context: Context) {
     }
 }
 
+/** Une lettre seule en fin de demande ne passe jamais seule à la ligne. */
+private val LONE = Regex(" (\\S)$")
 private fun levelOf(a: AgeBand): DuelLevel = when (a) { AgeBand.AGE_3_4 -> DuelLevel.TINY; AgeBand.AGE_7_PLUS -> DuelLevel.BIG; else -> DuelLevel.SMALL }
 /** Les âges choisis la dernière fois, tant que l'appli reste ouverte. */
 private var lastLevels: List<DuelLevel>? = null
@@ -169,7 +171,7 @@ fun DuelScreen(onBack: () -> Unit) {
             DuelTask.COLOUR -> item!!.spoken
             DuelTask.NUMBER -> context.getString(R.string.quiz_find_number, context.resources.getStringArray(R.array.quiz_number_words)[r.asked.toInt()])
             DuelTask.ANIMAL -> context.getString(R.string.quiz_whose_sound)
-            DuelTask.LETTER -> context.getString(R.string.quiz_find_letter, item!!.spoken.lowercase(Tts.currentLocale()))
+            DuelTask.LETTER -> context.getString(R.string.quiz_find_letter, item!!.spoken.lowercase(Tts.currentLocale())).replace(LONE, "\u00A0$1")
             DuelTask.SUM -> context.getString(R.string.quiz_count_question)
             DuelTask.COUNT -> context.getString(subject!!.phrases[0])
             DuelTask.ODD -> context.getString(R.string.duel_odd)
