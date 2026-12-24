@@ -147,12 +147,6 @@ fun ArenaScreen(onBack: () -> Unit, onOpenActivity: (String) -> Unit, onOpenRewa
         onDispose { owner.lifecycle.removeObserver(obs); view.onPause(); scene.sound = { _, _, _ -> }; scene.close(); GameMusic.stop(); Tts.stop() }
     }
     LaunchedEffect(Unit) { var w = 0; while (!scene.failed && scene.frames < 3 && w < 15000) { delay(30); w += 30 }; failed = scene.failed; ready = true }
-    // téléphone modeste : on dessine un peu moins fin plutôt que de perdre en fluidité
-    LaunchedEffect(ready) {
-        if (!ready || failed) return@LaunchedEffect
-        var k = 1f; scene.pace = 16f; delay(2500)
-        while (k > 0.60f) { delay(1500); if (scene.pace > 20f && view.width > 0) { k *= 0.86f; val s = k * minOf(1f, kotlin.math.sqrt(1_700_000f / (view.width.toFloat() * view.height))); view.holder.setFixedSize((view.width * s).toInt(), (view.height * s).toInt()); scene.pace = 17f; delay(1500) } }
-    }
     LaunchedEffect(buddy, learning.growth) { scene.dress(buddy, learning.growth) }
     LaunchedEffect(page == Page.MATCH) { if (page == Page.MATCH) GameMusic.playRes(context, R.raw.vv_m_tropic) else GameMusic.playRes(context, R.raw.gz_lofi) }
 
@@ -191,7 +185,7 @@ fun ArenaScreen(onBack: () -> Unit, onOpenActivity: (String) -> Unit, onOpenRewa
             scene.petZoom = if (wide) 1.26f else when (page) { Page.DRESS -> 1.42f; Page.BOOK -> 2.6f; else -> 1.12f }
             scene.fightY = if (wide) -0.14f else 0.08f
         }
-        Box(Modifier.bleed().fillMaxSize().background(Brush.verticalGradient(listOf(Color(0xFF8CCBF7), Color(0xFFD6F0FF), Color(0xFFFFD98A))))) {
+        Box(Modifier.bleed().fillMaxSize().background(Brush.verticalGradient(listOf(Color(0xFF7C93CF), Color(0xFFFFD9B4), Color(0xFFEBC27C))))) {
             if (!failed) AndroidView(factory = { view.also { it.onResume() } }, modifier = Modifier.fillMaxSize())
             Box(Modifier.fillMaxSize().clickable(remember { TAPS }, null) { if (page == Page.MATCH) { if (help.oneButton) scene.act() } else if (page != Page.END) scene.poke() }.clearAndSetSemantics { })
         }

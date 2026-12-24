@@ -132,6 +132,17 @@ internal abstract class ToyScene(private val tag: String) : GLSurfaceView.Render
     protected open fun glow() {}
     /** Vrai : les programmes savent plier une peau ([Item.bones]) ; à dire avant le premier contexte. */
     protected open val skinned: Boolean get() = false
+    /** Vrai : matière « peluche et feutrine », décor (genres 5 et 6) éclairé à peu de frais ; à dire avant le premier contexte. */
+    protected open val plush: Boolean get() = false
+    /** Lumière qui reste loin du centre (décor d'une scène [plush]). */
+    protected var stageLight = 1f
+    /** Côté de la carte d'ombre, en points. */
+    protected open val shadowSize: Int get() = SHADOW
+    /** Vrai : un jeu d'adresse ; la finesse baisse dès les premières images en retard, et la visite suivante repart de là. */
+    protected open val brisk: Boolean get() = false
+    /** Maillages à envoyer d'avance au processeur graphique, deux par image : leur première apparition ne coûte plus rien. */
+    private val cold = java.util.concurrent.ConcurrentLinkedQueue<SMesh>()
+    fun warm(ms: Collection<SMesh?>) { for (x in ms) if (x != null) cold.add(x) }
     /** Réglages propres à une peau (taches, visage), programme déjà actif. */
     protected open fun skin(p: ToyProg, i: Item) {}
     /** Avant les objets : un décor calculé point par point (ciel, planètes) ; profondeur éteinte, masque des lueurs à zéro. */
@@ -197,6 +208,8 @@ internal abstract class ToyScene(private val tag: String) : GLSurfaceView.Render
         /** Os d'une peau souple (matrices 4x4 à la suite), ou null. */
         var bones: FloatArray? = null
         var casts = true; var mirrored = true; var twoSided = false
+        /** Forme fermée : ses faces arrière ne sont pas calculées. */
+        var closed = false
     }
     private var items = Array(320) { Item() }
     private var count = 0
@@ -208,7 +221,7 @@ internal abstract class ToyScene(private val tag: String) : GLSurfaceView.Render
         val i = items[count++]
         i.mesh = mesh; System.arraycopy(m, 0, i.m, 0, 16)
         i.tint[0] = 1f; i.tint[1] = 1f; i.tint[2] = 1f; i.tint[3] = 1f
-        i.gloss = 1f; i.glow = 0f; i.sss = sss; i.kind = 0f; i.hose = false; i.wave[0] = 0f; i.casts = casts; i.mirrored = mirrored; i.twoSided = false; i.bones = null
+        i.gloss = 1f; i.glow = 0f; i.sss = sss; i.kind = 0f; i.hose = false; i.wave[0] = 0f; i.casts = casts; i.mirrored = mirrored; i.twoSided = false; i.closed = false; i.bones = null
         return i
     }
     /** Tuyau souple de A à C, tiré vers B ; rayons [r0] -> [r1], couleur, brillance. */
@@ -246,8 +259,9 @@ internal abstract class ToyScene(private val tag: String) : GLSurfaceView.Render
         Thread({ aside(g, dpy, ctx) }, "$tag-gl").apply { isDaemon = true; priority = Thread.NORM_PRIORITY - 1; start() }
     }
 
+    private fun variant(s: String): String { val k = if (skinned) ToyShaders.skin(s) else s; return if (plush) ToyShaders.plush(k) else k }
     private fun sourceList(): List<Pair<String, String>> = listOf(
-        (if (skinned) ToyShaders.skin(ToyShaders.LIT_VS) to ToyShaders.skin(ToyShaders.LIT_FS) else ToyShaders.LIT_VS to ToyShaders.LIT_FS), (if (skinned) ToyShaders.skin(ToyShaders.DEPTH_VS) else ToyShaders.DEPTH_VS) to ToyShaders.DEPTH_FS, ToyShaders.LIT_VS to ToyShaders.BEAM_FS, ToyShaders.LIT_VS to ToyShaders.WATER_FS, ToyShaders.FX_VS to ToyShaders.FX_FS,
+        variant(ToyShaders.LIT_VS) to variant(ToyShaders.LIT_FS), (if (skinned) ToyShaders.skin(ToyShaders.DEPTH_VS) else ToyShaders.DEPTH_VS) to ToyShaders.DEPTH_FS, ToyShaders.LIT_VS to ToyShaders.BEAM_FS, ToyShaders.LIT_VS to ToyShaders.WATER_FS, ToyShaders.FX_VS to ToyShaders.FX_FS,
         ToyShaders.POST_VS to ToyShaders.DOWN_FS, ToyShaders.POST_VS to ToyShaders.BRIGHT_FS, ToyShaders.POST_VS to ToyShaders.BLUR_FS, ToyShaders.POST_VS to ToyShaders.FINAL_FS) + sources
 
     private fun install(p: List<ToyProg>, g: Int) = synchronized(this) {
@@ -319,13 +333,14 @@ internal abstract class ToyScene(private val tag: String) : GLSurfaceView.Render
         try { if (bw != max(1, (viewW * sharp).toInt()) || bh != max(1, (viewH * sharp).toInt())) buffers() } catch (t: Throwable) { Log.e(tag, "buffers", t); failed = true; return }
         clock += dt
         count = 0
+        for (k in 0..1) (cold.poll() ?: break).bind(gen)
         frame(dt)
         for (i in 0..7) GLES20.glDisableVertexAttribArray(i)
         for (i in 0..3) GLES20.glEnableVertexAttribArray(i)
         GLES20.glDisable(GLES20.GL_BLEND); GLES20.glDisable(GLES20.GL_CULL_FACE); GLES20.glEnable(GLES20.GL_DEPTH_TEST); GLES20.glDepthFunc(GLES20.GL_LEQUAL); GLES20.glDepthMask(true)
 
         // ombres
-        GLES20.glBindFramebuffer(GLES20.GL_FRAMEBUFFER, shFbo); GLES20.glViewport(0, 0, SHADOW, SHADOW)
+        GLES20.glBindFramebuffer(GLES20.GL_FRAMEBUFFER, shFbo); GLES20.glViewport(0, 0, shadowSize, shadowSize)
         GLES20.glClear(GLES20.GL_DEPTH_BUFFER_BIT)
         GLES20.glEnable(GLES20.GL_POLYGON_OFFSET_FILL); GLES20.glPolygonOffset(1.6f, 3f)
         val d = depth!!; d.use(); GLES20.glUniformMatrix4fv(d.u("uVP"), 1, false, sVP, 0)
@@ -347,7 +362,7 @@ internal abstract class ToyScene(private val tag: String) : GLSurfaceView.Render
             for (k in 0 until count) { val i = items[k]; if (i.mirrored && i.kind != 1f) draw(p, i) }
         }
         lights(p, vp, eye[1])
-        for (k in 0 until count) { val i = items[k]; if (i.tint[3] > 0.99f && i.kind != 1f && i.kind != WATER) draw(p, i) }
+        for (k in 0 until count) { val i = items[k]; if (i.tint[3] > 0.99f && i.kind != 1f && i.kind != WATER) { if (i.closed) GLES20.glEnable(GLES20.GL_CULL_FACE); draw(p, i); if (i.closed) GLES20.glDisable(GLES20.GL_CULL_FACE) } }
         // sols vernis et objets translucides : mélangés, sans toucher au masque des lueurs
         GLES20.glEnable(GLES20.GL_BLEND); GLES20.glBlendFuncSeparate(GLES20.GL_SRC_ALPHA, GLES20.GL_ONE_MINUS_SRC_ALPHA, GLES20.GL_ZERO, GLES20.GL_ONE)
         for (k in 0 until count) { val i = items[k]; if (i.kind == 1f) draw(p, i) }
@@ -362,15 +377,23 @@ internal abstract class ToyScene(private val tag: String) : GLSurfaceView.Render
     }
 
     // ---- finesse : si le téléphone ne tient pas la cadence, l'image est calculée un peu plus petite, puis agrandie
-    private var sharp = 1f; private var sum = 0f; private var cnt = 0; private var late = 0; private var reports = 0; private var calm = 0; private var retries = 0
+    private var sharp = known[tag] ?: 1f; private var sum = 0f; private var cnt = 0; private var late = 0; private var reports = 0; private var calm = 0; private var retries = 0
+    private var before = 0f; private var wait = 0
     private fun pace(ms: Float) {
         if (frames < 60 || busy || ms > 250f || FramePacer.calm) { sum = 0f; cnt = 0; late = 0; return }
         sum += ms; cnt++; if (ms > 25f) late++
         if (cnt < 90) return
         val mean = sum / cnt; if (reports++ < 40) Log.i(tag, "pace: mean %.1f ms, %d of %d late, %dx%d".format(java.util.Locale.ROOT, mean, late, cnt, bw, bh))
-        if (mean > 24f && sharp > 0.56f) { sharp *= 0.86f; calm = 0 }
+        if (brisk && before > 0f) {
+            // une image moins fine n'a rien arrangé (le retard venait d'ailleurs) : on rend la finesse, et on n'y revient pas de sitôt
+            if (mean > before * 0.94f) { sharp = min(1f, sharp / 0.86f); wait = 12 } else known[tag] = sharp
+            before = 0f
+        }
+        else if (brisk && wait > 0) wait--
+        else if (brisk && (mean > 18.4f || late > 6) && sharp > 0.66f) { before = mean; sharp *= 0.86f; calm = 0 }
+        else if (!brisk && mean > 24f && sharp > 0.56f) { sharp *= 0.86f; calm = 0 }
         // une gêne passagère (une autre appli, un téléchargement) ne condamne pas toute la visite : on réessaie, trois fois
-        else if (mean < 17.4f && sharp < 1f && retries < 3 && ++calm >= 6) { sharp = min(1f, sharp / 0.86f); calm = 0; retries++ }
+        else if (mean < 17.4f && sharp < 1f && retries < 3 && ++calm >= 6) { sharp = min(1f, sharp / 0.86f); calm = 0; retries++; if (brisk) known[tag] = sharp }
         sum = 0f; cnt = 0; late = 0
     }
 
@@ -400,7 +423,7 @@ internal abstract class ToyScene(private val tag: String) : GLSurfaceView.Render
         GLES20.glUniform4fv(p.u("uSpotPos"), 4, l.spotPos, 0); GLES20.glUniform4fv(p.u("uSpotDir"), 4, l.spotDir, 0); GLES20.glUniform3fv(p.u("uSpotCol"), 4, l.spotCol, 0)
         GLES20.glUniform4fv(p.u("uBall"), 10, l.balls, 0)
         GLES20.glUniform3fv(p.u("uFog"), 1, l.fog, 0); GLES20.glUniform2f(p.u("uFogK"), l.fogK, l.fogStart); GLES20.glUniform1f(p.u("uExpo"), l.expo); GLES20.glUniform1f(p.u("uTime"), clock)
-        GLES20.glActiveTexture(GLES20.GL_TEXTURE0); GLES20.glBindTexture(GLES20.GL_TEXTURE_2D, shTex); GLES20.glUniform1i(p.u("uShadow"), 0); GLES20.glUniform1f(p.u("uShadowPx"), 1f / SHADOW)
+        GLES20.glActiveTexture(GLES20.GL_TEXTURE0); GLES20.glBindTexture(GLES20.GL_TEXTURE_2D, shTex); GLES20.glUniform1i(p.u("uShadow"), 0); GLES20.glUniform1f(p.u("uShadowPx"), 1f / shadowSize); if (plush) GLES20.glUniform1f(p.u("uPool"), stageLight)
     }
 
     // ---- faisceaux et particules (depuis [glow])
@@ -434,6 +457,7 @@ internal abstract class ToyScene(private val tag: String) : GLSurfaceView.Render
     private fun post() {
         GLES20.glBindFramebuffer(GLES30.GL_READ_FRAMEBUFFER, fboMs); GLES20.glBindFramebuffer(GLES30.GL_DRAW_FRAMEBUFFER, fbo)
         GLES30.glBlitFramebuffer(0, 0, bw, bh, 0, 0, bw, bh, GLES20.GL_COLOR_BUFFER_BIT or GLES20.GL_DEPTH_BUFFER_BIT, GLES20.GL_NEAREST)
+        GLES30.glInvalidateFramebuffer(GLES30.GL_READ_FRAMEBUFFER, 2, SPENT, 0)      // l'image suréchantillonnée ne sert plus : inutile de l'écrire en mémoire
         GLES20.glDisable(GLES20.GL_DEPTH_TEST)
         for (i in 1..4) GLES20.glDisableVertexAttribArray(i)
         GLES20.glBindBuffer(GLES20.GL_ARRAY_BUFFER, quad); GLES20.glVertexAttribPointer(0, 2, GLES20.GL_FLOAT, false, 0, 0)
@@ -485,7 +509,7 @@ internal abstract class ToyScene(private val tag: String) : GLSurfaceView.Render
         }
         bw = max(1, (viewW * sharp).toInt()); bh = max(1, (viewH * sharp).toInt())
         if (shTex == 0) {
-            shTex = texture(GLES30.GL_DEPTH_COMPONENT24, SHADOW, SHADOW, GLES20.GL_DEPTH_COMPONENT, GLES20.GL_UNSIGNED_INT, GLES20.GL_LINEAR)
+            shTex = texture(GLES30.GL_DEPTH_COMPONENT24, shadowSize, shadowSize, GLES20.GL_DEPTH_COMPONENT, GLES20.GL_UNSIGNED_INT, GLES20.GL_LINEAR)
             GLES20.glTexParameteri(GLES20.GL_TEXTURE_2D, GLES30.GL_TEXTURE_COMPARE_MODE, GLES30.GL_COMPARE_REF_TO_TEXTURE); GLES20.glTexParameteri(GLES20.GL_TEXTURE_2D, GLES30.GL_TEXTURE_COMPARE_FUNC, GLES20.GL_LEQUAL)
             GLES20.glGenFramebuffers(1, one, 0); shFbo = one[0]
             GLES20.glBindFramebuffer(GLES20.GL_FRAMEBUFFER, shFbo)
@@ -532,6 +556,9 @@ internal abstract class ToyScene(private val tag: String) : GLSurfaceView.Render
     companion object {
         private var genCounter = 1_000_000        // (les maillages de la Tranche comptent leurs propres générations)
         private const val SHADOW = 2048
+        private val SPENT = intArrayOf(GLES20.GL_COLOR_ATTACHMENT0, GLES20.GL_DEPTH_ATTACHMENT)
+        /** Finesse trouvée à la dernière visite d'un jeu d'adresse. */
+        private val known = java.util.concurrent.ConcurrentHashMap<String, Float>()
         const val WATER = 9f
         val IDENT = FloatArray(16).also { Matrix.setIdentityM(it, 0) }
 

@@ -138,6 +138,7 @@ internal class Rig(val hs: Int) {
             point(root, sd * 0.85f, 0.05f, -0.10f, el); val ex = el[0] - sh[0]; val ey = el[1] - sh[1]; val ez = el[2] - sh[2]; val l = sqrt(ex * ex + ey * ey + ez * ez).coerceAtLeast(1e-4f)
             val i = g.hose(sh[0], sh[1], sh[2], (sh[0] + od[0]) / 2f + ex / l * slack, (sh[1] + od[1]) / 2f + ey / l * slack, (sh[2] + od[2]) / 2f + ez / l * slack, od[0], od[1], od[2], 0.094f * s, 0.066f * s, lim, 0.6f, false)
             i.tint[3] = alpha; if (tint != null) for (c in 0..2) i.tint[c] = lim[c] * tint[c]
+            Matrix.setIdentityM(m, 0); Matrix.translateM(m, 0, sh[0], sh[1], sh[2]); Matrix.scaleM(m, 0, s, s, s); put(n.joint, m)
             // la main garde la taille du corps, sans subir l'écrasement ; la mousse prolonge le bras
             Matrix.setIdentityM(m, 0); Matrix.translateM(m, 0, od[0], od[1], od[2]); Matrix.rotateM(m, 0, yaw + spin, 0f, 1f, 0f)
             if (wheel != 0f) Matrix.rotateM(m, 0, wheel, 0f, 0f, 1f); if (flip != 0f) Matrix.rotateM(m, 0, flip, 1f, 0f, 0f)

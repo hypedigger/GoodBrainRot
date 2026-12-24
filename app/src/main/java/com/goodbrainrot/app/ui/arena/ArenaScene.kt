@@ -53,8 +53,9 @@ internal class ArenaScene(first: Buddy, growth: Int) : ToyScene("Arena") {
     @Volatile var fightY = 0f
     /** Pour les captures : fige le rythme. */
     @Volatile var tempo = 1f
-    /** Durée moyenne d'une image (ms), pour alléger le dessin sur un téléphone modeste. */
-    @Volatile var pace = 16f; private var beat = 0L
+    override val plush get() = true
+    override val brisk get() = true
+    override val shadowSize get() = 1024
 
     private enum class Cmd { HOP, POWER, ACT, POKE, PET, TWIRL }
     private val inbox = ConcurrentLinkedQueue<Cmd>()
@@ -73,11 +74,13 @@ internal class ArenaScene(first: Buddy, growth: Int) : ToyScene("Arena") {
     @Volatile private var wanted: Pair<Buddy, Int> = first to growth
     private val maker = java.util.concurrent.Executors.newSingleThreadExecutor { r -> Thread(r, "Arena-make").apply { isDaemon = true } }
     private val opened = java.util.concurrent.CountDownLatch(1); @Volatile private var built = false
-    fun close() { maker.shutdown() }
+    /** Les bruits partent d'un fil à eux : le système met parfois plusieurs millisecondes à les lancer. */
+    private val ears = java.util.concurrent.Executors.newSingleThreadExecutor { r -> Thread(r, "Arena-ears").apply { isDaemon = true } }
+    fun close() { maker.shutdown(); ears.shutdown() }
     /** Change l'allure du compagnon (fabriquée en arrière-plan, la dernière demandée gagne). */
     fun dress(b: Buddy, growth: Int) { val w = b to growth; if (w == wanted) return; wanted = w; maker.execute { if (wanted == w) nextMe = Toon(b, growth) } }
     /** Prépare le match en arrière-plan, une fois le stade construit : « Jouer » se touche dès l'ouverture, les accessoires n'ont qu'un seul outil pour les deux. */
-    fun fight(sim: ArenaSim, foe: Buddy, foeGrowth: Int) { val n = ticket.incrementAndGet(); maker.execute { val t = Toon(foe, foeGrowth); opened.await(); if (!built) return@execute; show.prepare(sim.me.b.powers.map { it.first } + sim.foe.b.powers.map { it.first }); nextFight = Fight(sim, t, n) } }
+    fun fight(sim: ArenaSim, foe: Buddy, foeGrowth: Int) { val n = ticket.incrementAndGet(); maker.execute { val t = Toon(foe, foeGrowth); warm(t.all); opened.await(); if (!built) return@execute; show.prepare(sim.me.b.powers.map { it.first } + sim.foe.b.powers.map { it.first }); nextFight = Fight(sim, t, n) } }
 
     // ------------------------------------------------------------------ les personnages
     private lateinit var meToon: Toon; private var foeToon: Toon? = null
@@ -117,51 +120,51 @@ internal class ArenaScene(first: Buddy, growth: Int) : ToyScene("Arena") {
     }
 
     private fun scenery(b: MB) {
-        val pi = PI.toFloat(); val white = floatArrayOf(1f, 1f, 1f)
-        // le rond : mousse jaune, ligne blanche, étoile au centre, bourrelet corail
+        val pi = PI.toFloat(); val white = floatArrayOf(1f, 1f, 1f); val cream = rgb(0xFBEFD9)
+        // le rond : tapis de feutrine miel cousu de gros fil, ligne crème, étoile au centre, bourrelet brique
         floorM = take(b) {
             val rings = floatArrayOf(0f, 0.3f, 0.6f, 0.9f, 1.2f, 1.5f, 1.8f, 1.93f, 1.95f, 2.03f, 2.05f, 2.2f, 2.45f, 2.6f)
             val cols = 97; val p = FloatArray(rings.size * cols * 3); val ref = FloatArray(p.size) { if (it % 3 == 1) 1f else 0f }; val uv = FloatArray(rings.size * cols * 2) { if (it % 2 == 0) 0.45f else 0f }; val cl = FloatArray(rings.size * cols * 4)
-            val y = rgb(0xFFD23C); val y2 = rgb(0xFFBE2B)
+            val y = rgb(0xE0A95C); val y2 = rgb(0xD79C4E)
             for (i in rings.indices) for (j in 0 until cols) { val a = j * TAU / 96f; val r = rings[i]; val k = i * cols + j; p[k * 3] = sin(a) * r; p[k * 3 + 2] = cos(a) * r
-                val c = if (i == 8 || i == 9) white else if ((j / 8) % 2 == 0 && r < 1.93f) y else y2; for (q in 0..2) cl[k * 4 + q] = c[q]; cl[k * 4 + 3] = 1f }
+                val c = if (i == 8 || i == 9) cream else if ((j / 8) % 2 == 0 && r < 1.93f) y else y2; for (q in 0..2) cl[k * 4 + q] = c[q]; cl[k * 4 + 3] = 1f }
             b.grid(rings.size, cols, p, uv, ref, cl, true)
-            b.mat(0.6f) { b.push(); b.translate(0f, 0.004f, 0f); b.rotate(-90f, 1f, 0f, 0f); b.paint(rgb(0xFFF3C4)); b.puffy(0.006f, 60, 4, starEdge(0.62f, 0.55f)); b.pop() }
-            b.mat(0.7f) { val n = 144; val seg = 12; val pp = FloatArray((n + 1) * (seg + 1) * 3); val rr = FloatArray(pp.size); val c2 = FloatArray((n + 1) * (seg + 1) * 4); val coral = rgb(0xF9685C)
+            b.mat(0.6f) { b.push(); b.translate(0f, 0.004f, 0f); b.rotate(-90f, 1f, 0f, 0f); b.paint(cream); b.puffy(0.006f, 60, 4, starEdge(0.62f, 0.55f)); b.pop() }
+            b.mat(0.7f) { val n = 144; val seg = 12; val pp = FloatArray((n + 1) * (seg + 1) * 3); val rr = FloatArray(pp.size); val c2 = FloatArray((n + 1) * (seg + 1) * 4); val coral = rgb(0xCF5B45)
                 for (i in 0..n) for (j in 0..seg) { val a = i * TAU / n; val e = j * TAU / seg; val k = i * (seg + 1) + j; val puff = 0.15f * (0.88f + 0.12f * abs(sin(i * pi / 9f)).coerceAtLeast(0.25f)); val r = 2.68f + cos(e) * puff
                     pp[k * 3] = sin(a) * r; pp[k * 3 + 1] = 0.03f + sin(e) * puff; pp[k * 3 + 2] = cos(a) * r; rr[k * 3] = sin(a) * cos(e); rr[k * 3 + 1] = sin(e); rr[k * 3 + 2] = cos(a) * cos(e)
-                    val c = if ((i / 9) % 2 == 0) coral else white; for (q in 0..2) c2[k * 4 + q] = c[q]; c2[k * 4 + 3] = 0.75f + 0.25f * max(0f, sin(e)) }
+                    val c = if ((i / 9) % 2 == 0) coral else cream; for (q in 0..2) c2[k * 4 + q] = c[q]; c2[k * 4 + 3] = 0.75f + 0.25f * max(0f, sin(e)) }
                 b.grid(n + 1, seg + 1, pp, FloatArray((n + 1) * (seg + 1) * 2), rr, c2, true) }
-            b.mat(0.2f) { b.paint(rgb(0x8E7BD8), 0.8f, 0.6f); band(b, 2.6f, -0.12f, 13f, -0.12f, 0f, TAU, 48, 0f, 1f) }
+            b.mat(0.2f) { b.paint(rgb(0x59619A), 0.9f, 0.75f); band(b, 2.6f, -0.12f, 13f, -0.12f, 0f, TAU, 48, 0f, 1f) }
         }
         // les coussins où l'on atterrit
-        cushM = take(b) { val r = Random(4); val cs = listOf(0xFF7FA3, 0x5BC8F2, 0xFFD54D, 0x7ADDA0, 0xB78CF5, 0xFF9F5A).map { rgb(it.toLong()) }
+        cushM = take(b) { val r = Random(4); val cs = listOf(0xCF8495, 0x74A6C4, 0xE2B763, 0x88B99A, 0x9E89C4, 0xD9966A).map { rgb(it.toLong()) }
             for (row in 0..1) for (i in 0 until 26) { val a = (i + row * 0.5f) * TAU / 26f; if (cos(a) > 0.55f) continue; val rr = 3.10f + row * 0.52f
                 b.push(); b.translate(sin(a) * rr, 0.06f + 0.03f * r.nextFloat(), cos(a) * rr); b.rotate(Math.toDegrees(a.toDouble()).toFloat() + r.nextInt(40) - 20, 0f, 1f, 0f); b.rotate(r.nextInt(20) - 10f, 1f, 0f, 0f)
                 b.mat(0.3f) { b.paint(cs[(i * 5 + row * 3) % 6]); b.pebble(0f, 0f, 0f, 0.42f, 0.17f, 0.31f, 12, 20, 3f) }; b.pop() } }
-        // les gradins : cinq marches pastel tout autour, ouverts du côté de la caméra
-        val tiers = listOf(0xFF9DB5, 0xFFC48F, 0xFFE08F, 0x8FDCC8, 0x9CC4F7).map { rgb(it.toLong()) }
+        // les gradins : cinq marches bleu nuit tout autour, ouverts du côté de la caméra
+        val tiers = listOf(0x8F9BC9, 0x8391C1, 0x7787B8, 0x6B7CAF, 0x6071A6).map { rgb(it.toLong()) }
         val a0 = 1.02f; val a1 = TAU - 1.02f
         standsM = listOf(take(b) { b.mat(0.42f) {
             for (i in 0..4) { val r = R0 + i * DR; val y = Y0 + i * DY; b.paint(tiers[i]); band(b, r, y - DY - (if (i == 0) 0.4f else 0f), r, y, a0, a1, 96, -1f, 0f) { u, t -> val panel = if (((u * 96f).toInt() / 3) % 2 == 0) 1f else 0.93f; b.paint(tiers[i], panel, 0.55f + 0.45f * t) }
                 b.paint(tiers[i], 1.05f); band(b, r, y, r + DR, y, a0, a1, 96, 0f, 1f) { _, t -> b.paint(tiers[i], 1.06f, 1f - 0.5f * sstep(0.5f, 1f, t)) } } } })
         wallM = take(b) {
             val rw = R0 + 5 * DR; val yw = Y0 + 4 * DY
-            b.mat(0.42f) { band(b, rw, yw, rw, yw + 2.6f, a0, a1, 120, -1f, 0f) { _, t -> b.paintMix(rgb(0xFFB59B), rgb(0xFFD9C0), t) }; b.paint(rgb(0xFFF3E6))
+            b.mat(0.42f) { band(b, rw, yw, rw, yw + 2.6f, a0, a1, 120, -1f, 0f) { _, t -> b.paintMix(rgb(0x55649C), rgb(0x7382B8), t) }; b.paint(rgb(0xF0DDBE))
                 val n = 120; for (y in floatArrayOf(yw + 0.12f, yw + 2.6f)) { val seg = 8; val p = FloatArray((n + 1) * (seg + 1) * 3); val ref = FloatArray(p.size); for (i in 0..n) for (j in 0..seg) { val a = a0 + (a1 - a0) * i / n; val e = j * TAU / seg; val k = (i * (seg + 1) + j) * 3; val r = rw + cos(e) * 0.14f; p[k] = sin(a) * r; p[k + 1] = y + sin(e) * 0.14f; p[k + 2] = cos(a) * r; ref[k] = sin(a) * cos(e); ref[k + 1] = sin(e); ref[k + 2] = cos(a) * cos(e) }; b.grid(n + 1, seg + 1, p, FloatArray((n + 1) * (seg + 1) * 2), ref, null, true) } }
             for (i in 0 until 21) { val a = a0 + (a1 - a0) * (i + 0.5f) / 21f; b.push(); b.translate(sin(a) * (rw - 0.03f), yw + 1.15f, cos(a) * (rw - 0.03f)); b.rotate(Math.toDegrees(a.toDouble()).toFloat() + 180f, 0f, 1f, 0f)
-                b.mat(0.3f) { b.paint(rgb(0xFFF3E6)); b.puffy(0.05f, 40, 4) { u -> arch(u, 0.52f, 0.86f) }; b.push(); b.translate(0f, -0.02f, 0.03f); b.paint(if (i % 2 == 0) rgb(0x6FB9E8) else rgb(0x8C7BDC)); b.puffy(0.04f, 40, 4) { u -> arch(u, 0.40f, 0.72f) }; b.pop() }; b.pop() }
+                b.mat(0.3f) { b.paint(rgb(0xF0DDBE)); b.puffy(0.05f, 40, 4) { u -> arch(u, 0.52f, 0.86f) }; b.push(); b.translate(0f, -0.02f, 0.03f); b.paint(if (i % 2 == 0) rgb(0xFFD08C) else rgb(0xF9BE7C)); b.mat(0f, 0.30f) { b.puffy(0.04f, 40, 4) { u -> arch(u, 0.40f, 0.72f) } }; b.pop() }; b.pop() }
         }
         flagM = take(b) { b.mat(0.4f) { b.paint(rgb(0xFFF3E6)); b.rope(floatArrayOf(0f, 0f, 0f, 0f, 0.6f, 0f, 0f, 1.25f, 0f), 0.035f, 0.03f, 8, 2); b.paint(rgb(0xFFCB2E)); b.pebble(0f, 1.28f, 0f, 0.07f, 0.07f, 0.07f, 8, 10)
             b.paint(white); val rows = 5; val cols = 13; val p = FloatArray(rows * cols * 3); val ref = FloatArray(p.size) { if (it % 3 == 2) 1f else 0f }; val cl = FloatArray(rows * cols * 4) { 1f }; for (i in 0 until rows) for (j in 0 until cols) { val u = j / 12f; val v = i / 4f - 0.5f; val k = i * cols + j; p[k * 3] = 0.03f + u * 0.8f; p[k * 3 + 1] = 0.98f + v * 0.46f * (1f - 0.75f * u); cl[k * 4 + 3] = u }; b.grid(rows, cols, p, FloatArray(rows * cols * 2), ref, cl, false) } }
         // le ciel et ses nuages ronds (éclairé à plat)
         skyM = take(b) { val rows = 14; val cols = 40; val base = b.nv
-            for (i in 0 until rows) for (j in 0 until cols) { val e = -0.15f + 1.5f * i / (rows - 1); val a = j * TAU / (cols - 1); val t = sstep(0f, 0.9f, e); val c0 = rgb(0xCDEBFF); val c1 = rgb(0x58A9F2); b.paintMix(c0, c1, t); b.vtx(sin(a) * cos(e) * 46f, sin(e) * 46f, cos(a) * cos(e) * 46f, 0f, 1f, 0f, 0f, 0f) }
+            for (i in 0 until rows) for (j in 0 until cols) { val e = -0.15f + 1.5f * i / (rows - 1); val a = j * TAU / (cols - 1); val t = sstep(0f, 0.9f, e); val c0 = rgb(0xFFD9B4); val c1 = rgb(0x7C93CF); b.paintMix(c0, c1, t); b.vtx(sin(a) * cos(e) * 46f, sin(e) * 46f, cos(a) * cos(e) * 46f, 0f, 1f, 0f, 0f, 0f) }
             for (i in 0 until rows - 1) for (j in 0 until cols - 1) { val k = base + i * cols + j; b.tri(k, k + 1, k + cols + 1); b.tri(k, k + cols + 1, k + cols) }
             val r = Random(9); for (i in 0 until 13) { val a = pi + (i - 6) * 0.27f + r.nextFloat() * 0.1f; val h = 7f + (i * 5 % 7) * 1.9f; val d = 34f; val s = 0.8f + r.nextFloat() * 0.6f
-                b.push(); b.translate(sin(a) * d, h, cos(a) * d); b.rotate(Math.toDegrees(a.toDouble()).toFloat(), 0f, 1f, 0f); b.mat(0f) { b.paint(white, 1.08f); for ((x, y, q) in listOf(Triple(-1.7f, -0.1f, 0.8f), Triple(-0.7f, 0.35f, 1.15f), Triple(0.6f, 0.5f, 1.3f), Triple(1.8f, 0f, 0.9f), Triple(0f, -0.25f, 1f))) b.pebble(x * s, y * s, 0f, q * s, q * s * 0.8f, q * s * 0.6f, 10, 14, 2f) }; b.pop() } }
+                b.push(); b.translate(sin(a) * d, h, cos(a) * d); b.rotate(Math.toDegrees(a.toDouble()).toFloat(), 0f, 1f, 0f); b.mat(0f) { b.paint(rgb(0xFFEBDC)); for ((x, y, q) in listOf(Triple(-1.7f, -0.1f, 0.8f), Triple(-0.7f, 0.35f, 1.15f), Triple(0.6f, 0.5f, 1.3f), Triple(1.8f, 0f, 0.9f), Triple(0f, -0.25f, 1f))) b.pebble(x * s, y * s, 0f, q * s, q * s * 0.8f, q * s * 0.6f, 10, 14, 2f) }; b.pop() } }
         // le public : des haricots de toutes les couleurs, en quatre groupes qui sautent chacun à son tour
-        val beans = listOf(0xF05D5E, 0xFFB52E, 0x43BFA0, 0x4C8BF5, 0xA66BEF, 0xFF7FB5, 0x74CC4B, 0xFF8648).map { rgb(it.toLong()) }; val rnd = Random(21)
+        val beans = listOf(0xD88A88, 0xE4B976, 0x86B9A2, 0x86A6D8, 0xAA95D2, 0xDCA0B8, 0xAFC287, 0xDC9E78).map { rgb(it.toLong()) }; val rnd = Random(21)
         class Seat(val a: Float, val r: Float, val y: Float); val seats = ArrayList<Seat>()
         for (i in 0..4) { val r = R0 + i * DR + 0.42f; val step = 0.60f / r; var a = pi - 1.42f + rnd.nextFloat() * step; while (a < pi + 1.42f) { if (rnd.nextFloat() > 0.08f) seats.add(Seat(a + (rnd.nextFloat() - 0.5f) * 0.12f / r, r, Y0 + i * DY)); a += step } }
         crowdM = List(4) { g -> take(b) { for ((k, s) in seats.withIndex()) if ((k * 7 + k / 5) % 4 == g) { b.push(); b.translate(sin(s.a) * s.r, s.y, cos(s.a) * s.r); b.rotate(Math.toDegrees(s.a.toDouble()).toFloat() + 180f, 0f, 1f, 0f); bean(b, beans[rnd.nextInt(8)], 0.85f + 0.3f * rnd.nextFloat(), rnd.nextInt(3), if (s.r < R0 + 1.5f * DR) 1.7f else if (s.r < R0 + 2.5f * DR) 1.3f else 1f); b.pop() } } }
@@ -178,27 +181,25 @@ internal class ArenaScene(first: Buddy, growth: Int) : ToyScene("Arena") {
     }
 
     // ================================================================== une image
-    private var speed = 1f; private var slow = 1f; private var slowLeft = 0f; private var stop = 0f; private var carry = 0f
+    private var speed = 1f; private var slow = 1f; private var slowLeft = 0f; private var carry = 0f
     private var shake = 0f; private var cheer = 0f; private var intro = 0f; private var party = 0f; private var petT = 0f; private var mix = 0f
     private var trick = 0; private var trickT = 9f; private var idle = 0f
     private var focusX = 0f; private var focusY = 0.8f; private var zoom = 1f; private var landed = false; private var landedFoe = false; private var bounce = 0
     private val rnd = Random(77)
     private var camD = 6f; private var camA = 0f
 
-    fun snd(k: String, v: Float = 1f, r: Float = 1f) = sound(k, v, r)
+    fun snd(k: String, v: Float = 1f, r: Float = 1f) { try { ears.execute { sound(k, v, r) } } catch (_: java.util.concurrent.RejectedExecutionException) {} }
     fun jolt(k: Float) { shake = max(shake, k) }
-    fun freeze(s: Float) { stop = max(stop, s) }
     fun slowmo(k: Float, s: Float) { slow = k; slowLeft = s }
     fun roar(k: Float) { cheer = min(1.6f, cheer + k) }
 
     override fun frame(dt: Float) {
-        val now = System.nanoTime(); if (beat != 0L) pace += (min(100f, (now - beat) / 1e6f) - pace) * 0.03f; beat = now     // (une longue pause n'est pas une image lente)
-        nextMe?.let { meToon = it; nextMe = null; if (phase == Phase.PET) { meRig.bump(-7f); trick = 1; trickT = 0f; puffs(0f, 0.1f, 0.2f, 8, 0.5f) } }
+        nextMe?.let { meToon = it; nextMe = null; warm(it.all); if (phase == Phase.PET) { meRig.bump(-7f); trick = 1; trickT = 0f; puffs(0f, 0.1f, 0.2f, 8, 0.5f) } }
         // ([over] tombe avant que [sim] change : qui voit le nouveau match ne voit jamais la fin de l'ancien)
-        nextFight?.let { nextFight = null; if (it.ticket != ticket.get()) return@let; over = false; sim = it.sim; foeToon = it.foe; phase = Phase.INTRO; intro = 0f; party = 0f; bounce = 0; landed = false; landedFoe = false; shouts.clear(); carry = 0f; stop = 0f; slowLeft = 0f; show.reset(); laughMe = 0f; laughFoe = 0f; energy = 0f; foeEnergy = 0f; ring = -1f; danger = -1f }
+        nextFight?.let { nextFight = null; if (it.ticket != ticket.get()) return@let; over = false; sim = it.sim; foeToon = it.foe; phase = Phase.INTRO; intro = 0f; party = 0f; bounce = 0; landed = false; landedFoe = false; shouts.clear(); carry = 0f; slowLeft = 0f; show.reset(); laughMe = 0f; laughFoe = 0f; energy = 0f; foeEnergy = 0f; ring = -1f; danger = -1f }
         while (true) command(inbox.poll() ?: break)
         val real = dt * tempo
-        stop = max(0f, stop - real); slowLeft = max(0f, slowLeft - real); speed += ((if (stop > 0f) 0.04f else if (slowLeft > 0f) slow else 1f) - speed) * (1f - exp(-real * 26f)); val d = real * speed
+        slowLeft = max(0f, slowLeft - real); speed += ((if (slowLeft > 0f) slow else 1f) - speed) * (1f - exp(-real * 26f)); val d = real * speed
         shake *= exp(-dt * 7f); cheer += ((if (phase == Phase.PARTY) 1f else if (phase == Phase.PET) 0.12f else 0.32f) - cheer) * (1f - exp(-dt * 1.6f))
         light.balls.fill(0f)
         meRig.rest(clock); foeRig.rest(clock + 1.7f)
@@ -208,11 +209,12 @@ internal class ArenaScene(first: Buddy, growth: Int) : ToyScene("Arena") {
             Phase.FIGHT -> { fighting(d); if (sim!!.done && sim!!.after > 0.2f) { phase = Phase.PARTY; party = 0f } }
             Phase.PARTY -> { party += real; fighting(d); if (party > 3.6f) over = true }
         }
-        view(dt); lighting(); scenery(dt)
+        view(dt); lighting()
         val s = sim
         if (phase != Phase.PET && s != null) { show.draw(d, s); foeRig.solve(foeToon!!, d); foeRig.draw(this, foeToon!!); ball(3, foeRig) }
         meRig.solve(meToon, if (phase == Phase.PET) real else d); meRig.draw(this, meToon); ball(0, meRig)
         particles(d)
+        scenery(dt)      // du plus proche au plus lointain : ce que les compagnons cachent n'est pas calculé
     }
     private fun ball(i: Int, r: Rig) { val b = light.balls; var k = i; if (i == 3) k = 2
         b[k * 4] = r.chest[0]; b[k * 4 + 1] = r.chest[1]; b[k * 4 + 2] = r.chest[2]; b[k * 4 + 3] = 0.30f * r.size; b[k * 4 + 4] = r.head[12]; b[k * 4 + 5] = r.head[13]; b[k * 4 + 6] = r.head[14]; b[k * 4 + 7] = 0.40f * r.size
@@ -283,8 +285,8 @@ internal class ArenaScene(first: Buddy, growth: Int) : ToyScene("Arena") {
         when (e.type) {
             Ev.WINDUP -> { snd("gz_swish_3", 0.28f, 0.7f * pitch) }
             Ev.SWING -> { snd("gz_swish", 0.7f, pitch); puffs(r.x, 0.05f, r.z, 5, 0.7f) }
-            Ev.BONK -> { val x = (r.x + o.x) / 2f; snd("vv_bump", 0.7f, (1.15f + rnd.nextFloat() * 0.25f) * pitch); snd("br_squeeze", 0.35f, 1.25f * pitch); r.squash.v = 0.60f; r.squash.d = -2f; freeze(0.055f); jolt(0.07f); stars(r.top[0], r.top[1] - 0.25f, r.top[2] + 0.2f, 5, 1.5f); puffs(x, 0.95f, 0.25f, 6, 1.0f); roar(0.12f); if (mine) buzz(false) }
-            Ev.DODGE -> { snd("vv_jump", 0.7f, 1.2f); roar(0.45f); if (e.value > 0.5f) { slowmo(0.35f, 0.42f); snd("vv_star", 0.5f, 1.1f) }; if (mine) { shouts.add(Shout(e.side, dodge = true)); buzz(true) }; stars(r.x, 0.2f, 0.3f, 4, 1.4f) }
+            Ev.BONK -> { val x = (r.x + o.x) / 2f; snd("vv_bump", 0.7f, (1.15f + rnd.nextFloat() * 0.25f) * pitch); snd("br_squeeze", 0.35f, 1.25f * pitch); r.squash.v = 0.60f; r.squash.d = -2f; jolt(0.07f); stars(r.top[0], r.top[1] - 0.25f, r.top[2] + 0.2f, 5, 1.5f); puffs(x, 0.95f, 0.25f, 6, 1.0f); roar(0.12f); if (mine) buzz(false) }
+            Ev.DODGE -> { snd("vv_jump", 0.7f, 1.2f); roar(0.45f); if (e.value > 0.5f) snd("vv_star", 0.5f, 1.1f); if (mine) { shouts.add(Shout(e.side, dodge = true)); buzz(true) }; stars(r.x, 0.2f, 0.3f, 4, 1.4f) }
             Ev.HOP -> { snd("vv_jump", 0.45f, 1.05f * pitch); puffs(r.x, 0.04f, r.z, 7, 0.9f) }
             Ev.LAND -> { r.squash.v = 0.70f; puffs(r.x, 0.04f, r.z, 7, 0.9f); snd("vv_land", 0.35f, 1.2f * pitch) }
             Ev.READY -> { if (mine) snd("vv_pick2", 0.6f, 1.1f); for (k in 0 until 8) glow(r.x + (rnd.nextFloat() - 0.5f) * 0.8f, rnd.nextFloat() * 0.6f, 0.2f, 0.10f, 1f, 0.85f, 0.4f, 0f, 1.3f, 0f, 0.7f) }
@@ -363,24 +365,29 @@ internal class ArenaScene(first: Buddy, growth: Int) : ToyScene("Arena") {
         light.focusNear = d - 1.7f; light.focusFar = d + 1.9f + 1.4f * k; light.blurNear = 0.55f; light.blurFar = 0.16f
     }
     private fun lighting() {
-        val l = light; l.set(l.keyDir, -0.42f, 0.86f, 0.52f); l.set(l.keyCol, 2.75f, 2.45f, 2.05f); l.set(l.sky, 0.78f, 0.86f, 1.02f); l.set(l.ground, 0.62f, 0.48f, 0.42f); l.set(l.rim, 0.42f, 0.40f, 0.44f); l.set(l.fog, 0.62f, 0.84f, 1.0f); l.fogK = 0f; l.expo = 0.60f
-        l.grade[0] = 0.55f; l.grade[1] = 0.16f; l.grade[2] = 1.10f; l.spotCol.fill(0f); l.set(l.fade, 0.80f, 0.92f, 1f)
+        // fin d'après-midi : le soleil, chaud et bas, tombe sur le rond ; le ciel, plus frais, remplit les ombres
+        val l = light; l.set(l.keyDir, -0.55f, 0.74f, 0.56f); l.set(l.keyCol, 3.15f, 2.52f, 1.86f); l.set(l.sky, 0.56f, 0.62f, 0.84f); l.set(l.ground, 0.44f, 0.33f, 0.32f); l.set(l.rim, 0.20f, 0.18f, 0.18f); l.set(l.fog, 0.62f, 0.52f, 0.56f); l.fogK = 0.010f; l.fogStart = 11f; l.expo = 0.60f
+        l.grade[0] = 0.45f; l.grade[1] = 0.30f; l.grade[2] = 1.04f; l.spotCol.fill(0f); l.set(l.fade, 0.99f, 0.86f, 0.74f); stageLight = 0.50f
         val dim = show.dim; if (dim > 0f) { val q = 1f - 0.62f * dim; for (i in 0..2) { l.keyCol[i] *= q; l.sky[i] *= q * (if (i == 2) 1.1f else 0.92f); l.ground[i] *= q } }
         show.lights(l)
         shadowBox(0f, 0.7f, -0.6f, 3.9f)
     }
 
-    private fun scenery(dt: Float) {
-        put(skyM, IDENT, 0f, false, false); put(floorM, IDENT, 0.2f, false, false); put(cushM, IDENT, 0.4f, true, false)
-        for (s in standsM) put(s, IDENT, 0.3f, false, false); put(wallM, IDENT, 0.3f, false, false)
-        for ((g, c) in crowdM.withIndex()) { Matrix.setIdentityM(m, 0); val p = clock * (5.2f + 2.4f * cheer) + g * 1.7f; Matrix.translateM(m, 0, 0f, abs(sin(p)) * 0.17f * min(1.3f, cheer), 0f); put(c, m, 0.4f, false, false) }
-        val cs = FLAGS; for (i in 0 until 9) { val a = PI.toFloat() + (i - 4) * 0.33f; val r = R0 + 5 * DR; Matrix.setIdentityM(m, 0); Matrix.translateM(m, 0, sin(a) * r, Y0 + 4 * DY + 2.6f, cos(a) * r); val it = put(flagM, m, 0.4f, false, false); val c = cs[i % 5]; for (q in 0..2) it.tint[q] = c[q]; it.wave[0] = 0.09f; it.wave[1] = 7f; it.wave[2] = clock * -6f + i; it.wave[3] = 1f; it.twoSided = true }
+    private fun fans() {
         // les spectateurs du premier rang, flous, tout en bas
         if (mix > 0.3f) { val hw = camD * 0.36f; val th = tan(Math.toRadians(18.0)).toFloat(); val asp = viewW.toFloat() / viewH; val dd = hw; val hh = dd * th
             for (i in 0..4) { val x = (i - 2) * hh * asp * 0.52f; val s = hh * 0.62f; val p = abs(sin(clock * (4.6f + 2f * cheer) + i * 1.3f)) * 0.22f * min(1.2f, cheer) * hh
                 val fx = -view[2]; val fy = -view[6]; val fz = -view[10]; val y = -hh * 1.62f + p + (1f - sstep(0.3f, 1f, mix)) * -hh
                 Matrix.setIdentityM(m, 0); Matrix.translateM(m, 0, eye[0] + fx * dd + right[0] * x + up[0] * (y - fightY * hh), eye[1] + fy * dd + right[1] * x + up[1] * (y - fightY * hh), eye[2] + fz * dd + right[2] * x + up[2] * (y - fightY * hh))
-                Matrix.rotateM(m, 0, Math.toDegrees(camA.toDouble()).toFloat() + 180f, 0f, 1f, 0f); Matrix.scaleM(m, 0, s, s, s); put(fanM[i], m, 0.5f, false, false) } }
+                Matrix.rotateM(m, 0, Math.toDegrees(camA.toDouble()).toFloat() + 180f, 0f, 1f, 0f); Matrix.scaleM(m, 0, s, s, s); put(fanM[i], m, 0.5f, false, false).let { it.kind = 5f; it.closed = true } } }
+    }
+    private fun scenery(dt: Float) {
+        fans()
+        put(floorM, IDENT, 0.2f, false, false).kind = 6f; put(cushM, IDENT, 0.4f, true, false).let { it.kind = 5f; it.closed = true }
+        for ((g, c) in crowdM.withIndex()) { Matrix.setIdentityM(m, 0); val p = clock * (5.2f + 2.4f * cheer) + g * 1.7f; Matrix.translateM(m, 0, 0f, abs(sin(p)) * 0.17f * min(1.3f, cheer), 0f); put(c, m, 0.4f, false, false).let { it.kind = 5f; it.closed = true } }
+        for (s in standsM) put(s, IDENT, 0.3f, false, false).kind = 5f; put(wallM, IDENT, 0.3f, false, false).kind = 5f
+        val cs = FLAGS; for (i in 0 until 9) { val a = PI.toFloat() + (i - 4) * 0.33f; val r = R0 + 5 * DR; Matrix.setIdentityM(m, 0); Matrix.translateM(m, 0, sin(a) * r, Y0 + 4 * DY + 2.6f, cos(a) * r); val it = put(flagM, m, 0.4f, false, false); val c = cs[i % 5]; for (q in 0..2) it.tint[q] = c[q]; it.wave[0] = 0.09f; it.wave[1] = 7f; it.wave[2] = clock * -6f + i; it.wave[3] = 1f; it.twoSided = true }
+        put(skyM, IDENT, 0f, false, false).kind = 7f
         if (phase == Phase.PARTY && party < 3f && rnd.nextFloat() < dt * 46f) confetti()
     }
 
