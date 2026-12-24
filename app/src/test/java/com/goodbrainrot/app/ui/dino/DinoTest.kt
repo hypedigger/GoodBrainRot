@@ -77,6 +77,11 @@ class DinoTest {
             var w = 0; while (m.mood == Mood.PLAY && w++ < 60 * 10) m.update(1f / 60f); assertEquals("$s after $w frames", Mood.COME, m.mood)
         }
     }
+    /** L'horloge d'un téléphone bafouille parfois : une image de durée nulle ne doit rien casser. */
+    @Test fun a_frame_without_time_breaks_nothing() {
+        for (s in Species.entries) { val r = Random(3); val m = DinoMind(DinoBody(Plan.of(s), Random(3)), Random(3)); m.childX = 1.8f; m.childY = 1.9f; m.childZ = 4.6f; m.lay(0.1f, -0.4f)
+            for (n in 0 until 1800) { if (n in 60..100 && n % 20 == 0) m.knock(); if (n == 900) m.play(); m.update(when (r.nextInt(12)) { 0 -> 0f; 1 -> 0.05f; else -> 0.017f }); for (q in m.body.bones) assertTrue("$s at $n", q.isFinite()) } }
+    }
     @Test fun everyone_has_things_to_tell() {
         val keys = HashSet<String>(); for (s in Species.entries) { val f = DinoStory.facts(s, 7); assertTrue("$s", f.size >= 4); for (x in f) assertTrue(x.key, keys.add(x.key)); assertEquals(s, Species.of(s.key)) }
         assertEquals("pup1", DinoStory.next(Species.PUP, 4, emptySet(), null, true) { 0 }.key); assertEquals("egg", DinoStory.next(Species.DIP, 4, emptySet(), null, true) { 0 }.key); assertEquals(Species.TRI, Species.entries.first())
