@@ -70,6 +70,8 @@ internal class Beast(val look: Buddy, val growth: Int, detail: Float = 1f) {
     val lid: FloatArray
     /** Attache et sens de chaque os des deux pans d'écharpe, au repos. */
     val scarf = FloatArray(2 * 5 * 3)
+    /** Avancée du nœud de l'écharpe : on y épingle son insigne. */
+    var knot = 0f
     val all: List<com.goodbrainrot.app.ui.garden.SMesh?> get() = listOf(mesh, weapon.mesh)
 
     init {

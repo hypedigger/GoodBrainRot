@@ -51,6 +51,8 @@ internal class Rig(val hs: Int) {
     val head = FloatArray(16)
     /** Bout de ce qu'il tient, poitrine et sommet de la tête, dans le monde (traînée, éclats). */
     val tip = FloatArray(3); val chest = FloatArray(3); val top = FloatArray(3)
+    /** Centre et rayon de la tête, rayon du tronc : l'ombre de contact qu'il jette autour de lui. */
+    val skull = FloatArray(3); var skullR = 0.2f; private set; var trunkR = 0.25f; private set
     /** Les os, prêts pour le nuanceur : repos -> monde. Ceux de l'objet tenu : [grip]. */
     val bones = FloatArray(Bone.COUNT * 16); val grip = FloatArray(4 * 16)
     /** Le visage : regard, paupières, gueule, sourcils (voir ForestShaders.PELT_FS). */
@@ -119,7 +121,7 @@ internal class Rig(val hs: Int) {
         M4.copy(mChest, mHead); M4.move(mHead, b.neck[0] + lagX.v, b.neck[1] + lagY.v, b.neck[2] + lagZ.v); val hq = sqrt(sq); M4.size(mHead, 1f / sqrt(hq) / wd, hq / sq, 1f / sqrt(hq) / wd); if (puff != 1f) M4.size(mHead, 1f / puff)
         M4.ry(mHead, turn - twist * 0.75f); M4.rx(mHead, nod - lean * 0.75f - lagZ.v * 190f); M4.rz(mHead, tilt - roll * 0.55f + lagX.v * 170f); M4.size(mHead, headSize)
         bone(Bone.HEAD, mHead, b.neck[0], b.neck[1], b.neck[2])
-        M4.mul(head, 0, root, mHead); M4.move(head, -b.neck[0], b.crown - 0.36f - b.neck[1], b.crownZ - b.neck[2]); M4.point(head, 0f, 0.36f, 0f, top)
+        M4.mul(head, 0, root, mHead); M4.move(head, -b.neck[0], b.crown - 0.36f - b.neck[1], b.crownZ - b.neck[2]); M4.point(head, 0f, 0.36f, 0f, top); M4.point(head, 0f, 0.36f - b.girth, 0f, skull); skullR = b.girth * 0.98f * s; trunkR = b.girth * 1.15f * s
         M4.mul(m, 0, root, mChest); M4.point(m, 0f, b.shoulder[1] * 0.78f, 0f, chest)
         face(n)
         M4.copy(mHead, m); M4.move(m, -b.neck[0], b.mouth[0] + 0.03f - b.neck[1], -b.neck[2]); M4.rx(m, jaw[0] * 15f); bone(Bone.JAW, m, 0f, b.mouth[0] + 0.03f, 0f)
