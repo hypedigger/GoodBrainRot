@@ -78,8 +78,8 @@ internal class WingStage {
                 fov = (if (tall) 68f else 58f) + 9f * kick
             }
             else -> { // la fête : on s'éloigne en tournant, le pays entier apparaît
-                orbit += dt * (if (s.state == WingSim.State.WAIT) 0.05f else 0.16f); val u = if (s.state == WingSim.State.FEAST) step01(0.6f, 7f, s.since) else 0f; val r = mix(24f, 44f, u) * (if (tall) 1.28f else 1f); val a0 = 0.58f + orbit; val tx = s.x + sin(a0) * r; val ty = s.perchY + mix(7.5f, 15f, u); val tz = -s.perchT + cos(a0) * r
-                ce.x = approach(ce.x, tx, 2f, dt); ce.y = approach(ce.y, ty, 2f, dt); ce.z = approach(ce.z, tz, 2f, dt); cl.x = approach(cl.x, s.x, 2.5f, dt); cl.y = approach(cl.y, s.perchY + mix(3.2f, 5.5f, u) - (if (tall) 3f * u else 0f), 2.5f, dt); cl.z = approach(cl.z, -s.perchT - 3f, 2.5f, dt); fov = approach(fov, if (tall) 60f else 52f, 2f, dt)
+                orbit += dt * (if (s.state == WingSim.State.WAIT) 0.08f else 0.17f); val u = if (s.state == WingSim.State.FEAST) step01(0.6f, 7f, s.since) else 0f; val r = mix(12.5f, 13.2f, u) * (if (tall) 1.10f else 1f); val a0 = 0.58f + orbit; val tx = s.x + sin(a0) * r; val ty = s.perchY + mix(4.2f, 5.6f, u); val tz = -s.perchT + cos(a0) * r
+                ce.x = approach(ce.x, tx, 2f, dt); ce.y = approach(ce.y, ty, 2f, dt); ce.z = approach(ce.z, tz, 2f, dt); cl.x = approach(cl.x, s.x, 2.5f, dt); cl.y = approach(cl.y, s.perchY + mix(2.6f, 3.4f, u) - (if (tall) 3f * u else 0f), 2.5f, dt); cl.z = approach(cl.z, -s.perchT - 3f, 2.5f, dt); fov = approach(fov, if (tall) 60f else 52f, 2f, dt)
             }
         }
         // jamais dans le sol

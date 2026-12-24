@@ -10,7 +10,13 @@ import kotlin.math.sin
  * Calcul pur : le même code sert au jeu et aux fichiers d'écoute.
  */
 internal class WingTone(private val sr: Int = SR) {
-    companion object { const val SR = 32000 }
+    companion object {
+        const val SR = 32000
+        /** Les ailes, le feu, la pluie et l'eau sont des sons nouveaux : muets tant qu'ils n'ont pas été écoutés et acceptés (le vent, lui, est voulu). */
+        const val HEARD = false
+    }
+    /** Faux dans le jeu tant que [HEARD] l'est ; vrai pour fabriquer les fichiers d'écoute. */
+    var all = HEARD
     @Volatile var speed = 0f; @Volatile var fire = 0f; @Volatile var rain = 0f; @Volatile var water = 0f; @Volatile var level = 1f
     @Volatile private var hits = 0; private var seen = 0
     /** Un coup d'ailes. */
@@ -25,9 +31,9 @@ internal class WingTone(private val sr: Int = SR) {
         var i = 0; val n = out.size / 2; val dt = 1f / sr; var kw1 = 0f; var kw2 = 0f; var kwr = 0f; var kf = 0f; var gust = 1f
         for (j in 0 until n) {
             if (j % 64 == 0) {
-                val e = 1f - exp(-64f * dt * 5f); s += (speed - s) * e; fi += (fire - fi) * (e * 2.4f).coerceAtMost(1f); rn += (rain - rn) * e * 0.4f; wt += (water - wt) * e * 0.4f; lv += (level - lv) * e
+                val e = 1f - exp(-64f * dt * 5f); s += (speed - s) * e; val on = if (all) 1f else 0f; fi += (fire * on - fi) * (e * 2.4f).coerceAtMost(1f); rn += (rain * on - rn) * e * 0.4f; wt += (water * on - wt) * e * 0.4f; lv += (level - lv) * e
                 gust = (0.72 + 0.20 * sin(t * 1.13) + 0.16 * sin(t * 2.71 + 1.0) + 0.08 * sin(t * 6.3 + 2.0)).toFloat(); val g2 = (0.72 + 0.22 * sin(t * 0.97 + 2.2) + 0.14 * sin(t * 2.2)).toFloat()
-                kw1 = k(210f + 420f * s * gust); kw2 = k(230f + 460f * s * g2); kwr = k(90f + 50f * gust); if (hits != seen) { seen = hits; ft = 0f }; kf = k((520f * exp(-ft * 7f) + 95f))
+                kw1 = k(210f + 420f * s * gust); kw2 = k(230f + 460f * s * g2); kwr = k(90f + 50f * gust); if (hits != seen) { seen = hits; if (all) ft = 0f }; kf = k((520f * exp(-ft * 7f) + 95f))
             }
             t += dt.toDouble(); val a = nz(); val b = nz(); val body = wr.run(a, kwr, 0.9f) * 0.5f
             val wl = (w1.run(a, kw1, 0.7f) * 0.34f + body * 0.5f) * (0.12f + 0.75f * s) * gust; val wrr = (w2.run(b, kw2, 0.7f) * 0.34f + body * 0.5f) * (0.12f + 0.75f * s) * gust

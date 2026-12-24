@@ -140,7 +140,7 @@ void main() {
   if (AURORA > 0.01) {
     float k = 0.0; vec3 ac = vec3(0.0);
     for (int i = 0; i < 9; i++) { float z = 0.55 + 0.075 * float(i); vec2 u = d.xz / (d.y + 0.16) * z; float w = texture(uMat, vec3(u * 0.055 + vec2(TIME * 0.0016, 0.0), 2.0)).b; float b = exp(-pow(abs(u.y * 0.55 + 1.1 + (w - 0.5) * 3.4 + 0.25 * sin(u.x * 0.9 + TIME * 0.12)) * 3.3, 1.4));
-      float ray = 0.55 + 0.45 * texture(uMat, vec3(vec2(u.x * 0.42 + TIME * 0.006, 0.13), 6.0)).b * 1.6; ac += mix(vec3(0.05, 0.95, 0.50), vec3(0.45, 0.16, 0.95), float(i) / 8.0) * b * ray * (1.0 - float(i) / 11.0); }
+      float ray = 0.55 + 0.45 * (texture(uMat, vec3(u.x * 0.11 + TIME * 0.004, 0.13 + u.y * 0.01, 2.0)).b * 0.7 + texture(uMat, vec3(u.x * 0.43 - TIME * 0.006, 0.57, 2.0)).b * 0.7); ac += mix(vec3(0.05, 0.95, 0.50), vec3(0.45, 0.16, 0.95), float(i) / 8.0) * b * ray * (1.0 - float(i) / 11.0); }
     c += ac * AURORA * 0.20 * smoothstep(0.03, 0.22, d.y);
   }
   // nuages : éclairés par l'épaisseur mesurée vers le soleil
@@ -248,9 +248,9 @@ void main() {
   if (mat == 9) { float fl = 0.86 + 0.14 * sin(TIME * 5.0 + vW.x * 1.7 + vW.z); c = base * vC.a * (NIGHT > 0.5 ? 6.0 : 4.0) * fl; o = film(air(c, vW, dist), dist); return; }
   float lay = mat < 8 ? float(mat) : mat == 10 ? 1.0 : mat == 12 || mat == 11 || mat == 13 ? 2.0 : 3.0; float gr = vS.z * 255.0 / 32.0; vec4 t = mat == 8 ? vec4(0.0, 0.0, 0.0, 0.5) : look(lay, vO, n0, 0.16 * gr); float wear = texture(uMat, vec3(vO.xz * 0.043 + vO.y * vec2(0.031, 0.047), 2.0)).b;
   float amp = mat == 11 ? 0.35 : mat == 13 ? 0.30 : mat == 10 ? 0.4 : mat == 12 ? 1.4 : 1.25; vec3 n = normalize(rot(vQ, normalize(n0 + t.xyz * amp))); vec3 g = normalize(rot(vQ, n0)); float sun = vT.w * shade(vW, g) * veil(vW);
-  vec3 alb = base * (mat == 8 ? 1.0 : mat == 3 ? 0.74 + 0.40 * t.w : mat == 11 ? 0.80 + 0.25 * t.w : (0.50 + 0.78 * t.w)) * (0.72 + 0.50 * wear); if (mat != 8 && mat != 11) ao *= 0.78 + 0.22 * smoothstep(0.1, 0.5, t.w);
+  vec3 alb = base * (mat == 8 ? 1.0 : mat == 3 ? 0.74 + 0.40 * t.w : mat == 11 ? 0.80 + 0.25 * t.w : (0.50 + 0.78 * t.w)) * (0.72 + 0.50 * wear); if (mat != 8 && mat != 11 && mat != 13) ao *= 0.78 + 0.22 * smoothstep(0.1, 0.5, t.w);
   if (mat == 13) { // pierre sombre polie à la main, veinée d'or
-    float v1 = texture(uMat, vec3(vO.xy * 0.050 + vO.z * vec2(0.041, 0.017), 2.0)).b + (wear - 0.5) * 0.35; float ve = smoothstep(0.012, 0.0, abs(v1 - 0.5)) * smoothstep(0.45, 0.62, wear); alb = base * (0.62 + 0.62 * t.w) * (0.66 + 0.66 * wear); alb = mix(alb, vec3(0.75, 0.42, 0.12), ve * 0.75); }
+    float v1 = texture(uMat, vec3(vO.xy * 0.050 + vO.z * vec2(0.041, 0.017), 2.0)).b + (wear - 0.5) * 0.35; float ve = smoothstep(0.012, 0.0, abs(v1 - 0.5)) * smoothstep(0.45, 0.62, wear); alb = base * (0.90 + 0.18 * t.w) * (0.90 + 0.18 * wear); alb = mix(alb, vec3(0.75, 0.42, 0.12), ve * 0.75); }
   if (mat == 3 || mat == 7 || mat == 0) { float mo = smoothstep(0.45, 0.85, g.y + (wear - 0.5) * 0.9) * smoothstep(0.42, 0.66, wear) * (1.0 - LAVA); alb = mix(alb, uC[0].rgb * (0.7 + 0.5 * t.w), mo * 0.65); }
   if (mat < 8) { float sn = smoothstep(SNOW.x - SNOW.y * 0.7, SNOW.x + SNOW.y * 0.4, vW.y) * smoothstep(0.35, 0.75, g.y); alb = mix(alb, uC[4].rgb, sn); }
   c = lit(alb, n, vW, sun, ao); vec3 H = normalize(SUN + V); float nh = max(dot(n, H), 0.0); float fr = pow(1.0 - max(dot(n, V), 0.0), 4.0);
@@ -269,14 +269,14 @@ uniform sampler2D uN; in vec3 vW; in vec3 vU; out vec4 o;
 void main() {
   if (vW.y < CLIP) discard;
   bool hot = vU.z > 1.5; float vz = hot ? vU.z - 2.0 : vU.z; float v = vU.y * (hot ? 0.6 : 1.0); float a = texture(uMat, vec3(vU.x * 0.42 + 0.13, v * 0.021 - TIME * 0.36, 6.0)).b; float b = texture(uMat, vec3(vU.x * 0.90 + 0.5, v * 0.052 - TIME * 0.72, 2.0)).b; float s = a * 0.6 + b * 0.55;
-  float e = 1.0 - pow(abs(vU.x), 2.0); float k = smoothstep(0.42, 0.78, s + e * 0.30 - 0.12) * smoothstep(0.0, 0.35, e) * vz; if (hot) { float dh; vec3 ch = mix(vec3(2.2, 0.34, 0.03), vec3(7.5, 3.4, 0.6), smoothstep(0.45, 0.95, s)); vec3 qh = air(ch, vW, dh); float ah = smoothstep(0.0, 0.25, e); o = vec4(film(qh, dh).rgb * ah, ah); return; } vec2 un = (vec2(vW.x, -vW.z) - MAPN.xy) * MAPN.z; float sun = max(texture(uN, (un + 0.5) / vec2(textureSize(uN, 0))).w, 0.25) * veil(vW);
+  float e = 1.0 - pow(abs(vU.x), 2.0); float k = smoothstep(0.42, 0.78, s + e * 0.30 - 0.12) * smoothstep(0.0, 0.35, e) * vz; if (hot) { float dh; vec3 ch = mix(vec3(0.95, 0.11, 0.01), vec3(3.1, 0.92, 0.08), smoothstep(0.30, 1.0, s)); vec3 qh = air(ch, vW, dh); float ah = smoothstep(0.0, 0.25, e) * smoothstep(0.0, 0.5, vz); o = vec4(film(qh, dh).rgb * ah, ah); return; } vec2 un = (vec2(vW.x, -vW.z) - MAPN.xy) * MAPN.z; float sun = max(texture(uN, (un + 0.5) / vec2(textureSize(uN, 0))).w, 0.25) * veil(vW);
   k *= mix(0.40, 1.0, vz); vec3 c = (SKYC * 0.85 + SUNC * 0.30 * sun) * mix(0.55, 1.0, vz) * mix(vec3(0.62, 0.84, 0.92), vec3(1.0), smoothstep(0.5, 0.9, s)); float d; vec3 q = air(c, vW, d); float al = k * 0.92; o = vec4(film(q, d).rgb * al, al);
 }
 """
     // ------------------------------------------------------------------ petites images
     val SPRITE_VS = HEAD + FRAME_UBO + """
 layout(location = 0) in vec2 aP; layout(location = 4) in vec4 aI; layout(location = 5) in vec4 aC; layout(location = 6) in vec4 aK; uniform vec3 uRight; uniform vec3 uTop; out vec2 vU; out vec4 vC; flat out vec4 vK; out float vD;
-void main() { float c = cos(aK.x), s = sin(aK.x); vec2 q = vec2(aP.x, aP.y * aK.w); q = vec2(c * q.x - s * q.y, s * q.x + c * q.y) * aI.w; vec3 w = aI.xyz + uRight * q.x + uTop * q.y; vU = aP; vC = aC; vK = aK; vD = distance(w, EYE); gl_Position = uVP * vec4(w, 1.0); }
+void main() { float c = cos(aK.x), s = sin(aK.x); vec2 q = vec2(aP.x, aP.y * abs(aK.w)); q = vec2(c * q.x - s * q.y, s * q.x + c * q.y) * aI.w; vec3 w = aI.xyz + uRight * q.x + uTop * q.y; vU = aP; vC = aC; vK = aK; vD = distance(w, EYE); gl_Position = uVP * vec4(w, 1.0); }
 """
     val SPRITE_FS = HEAD + FRAME_UBO + """
 uniform sampler2DArray uMat; uniform sampler2D uRune; in vec2 vU; in vec4 vC; flat in vec4 vK; in float vD; out vec4 o;
@@ -297,7 +297,7 @@ void main() {
   else if (k == 9) { float x = abs(vU.x), y = abs(vU.y); m = max(pow(max(1.0 - x, 0.0), 6.0) * smoothstep(0.10, 0.0, y), pow(max(1.0 - y, 0.0), 6.0) * smoothstep(0.10, 0.0, x)) + pow(max(1.0 - r, 0.0), 6.0) * 0.8; }
   else if (k == 10) { float y = vU.y * 3.0 + vK.z * 7.0; float x = (texture(uMat, vec3(y * 0.045, vK.z, 2.0)).b - 0.5) * 1.5 + (texture(uMat, vec3(y * 0.21, vK.z + 0.4, 0.0)).b - 0.5) * 0.35; float d = abs(vU.x - x); m = smoothstep(0.035, 0.0, d) * 1.4 + pow(max(1.0 - d * 1.6, 0.0), 5.0) * 0.35; m *= smoothstep(1.0, 0.86, abs(vU.y)); }
   else { float h = vU.y * 0.5 + 0.5; float w = 0.16 + 0.84 * h; m = smoothstep(w, w * 0.3, abs(vU.x)) * smoothstep(0.0, 0.10, h) * smoothstep(1.0, 0.25, h) * (0.6 + 0.6 * texture(uMat, vec3(vU.x / w * 0.35, 0.1 + TIME * 0.02, 6.0)).b); }
-  if (m <= 0.003) discard; o = c * m * exp(-vD * AIR.x * 0.8);
+  if (m <= 0.003) discard; o = c * m * exp(-vD * AIR.x * (vK.w < 0.0 ? 0.12 : 0.8));
 }
 """
     // ------------------------------------------------------------------ nuages en volume
@@ -333,8 +333,8 @@ void main() {
   vec3 V = EYE - vW; float dist = length(V); V /= dist; vec2 p = vW.xz; float far = 1.0 / (1.0 + dist * 0.006);
   if (LAVA > 0.5) { // roche fondue : des plaques sombres qui dérivent sur un cœur ardent
     vec2 fl = vec2(TIME * 0.007, TIME * 0.020); float big = texture(uMat, vec3(p * 0.0085 + fl * 0.5, 2.0)).b; vec2 wa = (texture(uMat, vec3(p * 0.020 + fl, 2.0)).rg - 0.5) * 0.34; float pl = texture(uMat, vec3(p * 0.030 + fl * 1.5 + wa, 0.0)).b; float fi = texture(uMat, vec3(p * 0.115 + fl * 4.0 + wa * 2.0, 0.0)).b;
-    float dpL = max(WATER - bed(vec2(vW.x, -vW.z)), 0.0); float k = pl * 0.62 + fi * 0.24 * mix(0.5, 1.0, far) + (big - 0.5) * 0.7; float cr = smoothstep(0.43, 0.60, k + (LAVA - 1.0) * 1.6) * smoothstep(0.6, 3.0, dpL); float heat = smoothstep(0.52, 0.24, k) * (0.86 + 0.14 * sin(TIME * 0.9 + big * 30.0)); vec3 sh = vec3(uC[0].w, uC[1].w, uC[2].w);
-    vec3 hot = mix(sh * vec3(2.0, 1.2, 0.8), sh * vec3(5.5, 7.5, 9.0) + vec3(0.5, 0.25, 0.03), heat * heat); vec3 cru = vec3(0.035, 0.022, 0.022) * (0.6 + 1.4 * fi) + sh * 0.20 * smoothstep(0.66, 0.50, k); float dL; vec3 cL = air(mix(hot, cru, cr), vW, dL); float aL = smoothstep(0.0, 0.5, dpL); o = vec4(film(cL, dist).rgb * aL, aL); return; }
+    float dpL = max(WATER - bed(vec2(vW.x, -vW.z)), 0.0); float k = pl * 0.62 + fi * 0.24 * mix(0.5, 1.0, far) + (big - 0.5) * 0.7; float cr = smoothstep(0.34, 0.50, k + (LAVA - 1.0) * 0.9) * smoothstep(0.6, 3.0, dpL); float heat = smoothstep(0.44, 0.10, k) * (0.86 + 0.14 * sin(TIME * 0.9 + big * 30.0)); vec3 sh = vec3(uC[0].w, uC[1].w, uC[2].w);
+    vec3 hot = mix(sh * vec3(1.5, 0.62, 0.3), sh * vec3(3.4, 3.4, 2.0) + vec3(0.2, 0.10, 0.0), heat * heat * heat); vec3 cru = vec3(0.035, 0.022, 0.022) * (0.6 + 1.4 * fi) + sh * 0.20 * smoothstep(0.66, 0.50, k); float dL; vec3 cL = air(mix(hot, cru, cr), vW, dL); float aL = smoothstep(0.0, 0.5, dpL); o = vec4(film(cL, dist).rgb * aL, aL); return; }
   vec2 s = (texture(uMat, vec3(p * 0.021 + TIME * vec2(0.010, 0.017), 2.0)).rg - 0.5) * 0.9 + (texture(uMat, vec3(p.yx * 0.063 - TIME * vec2(0.021, 0.013), 2.0)).rg - 0.5) * 0.7 + (texture(uMat, vec3(p * 0.19 + TIME * vec2(-0.03, 0.05), 1.0)).rg - 0.5) * 0.35;
   vec3 n = normalize(vec3(-s.x * (0.10 + 0.34 * far), 1.0, -s.y * (0.10 + 0.34 * far))); float nv = max(dot(n, V), 0.0); float fr = 0.03 + 0.97 * pow(1.0 - nv, 5.0);
   float dep = max(WATER - bed(vec2(vW.x, -vW.z) + n.xz * 2.0), 0.0); float path = dep * (0.7 + 0.5 / max(nv, 0.2));

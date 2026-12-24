@@ -22,4 +22,6 @@
     <string name="wing_cage">Un draghetto è intrappolato! Sputa fuoco per liberarlo.</string>
     <string name="wing_free">È libero! Viene con noi.</string>
     <string name="wing_beacon">Accendi il grande fuoco!</string>
+    <string name="wing_medals">Medaglie</string>
+    <string name="place_dragon">Il nido del drago</string>
 </resources>

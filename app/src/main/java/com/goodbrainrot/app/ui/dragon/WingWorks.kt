@@ -27,9 +27,9 @@ internal object WingWorks {
         paint(0x6A5442, Mat.BARK, 14); val lean = (chance(k, 1) - 0.5f) * 5f
         tube(11, floatArrayOf(0f, -14f, 0f, 9.5f, 0f, 0f, 0f, 7.6f, 0f, 5f, 0f, 6.0f, lean * 0.1f, 14f, 0f, 5.0f, lean * 0.3f, 34f, 0.6f, 4.5f, lean * 0.6f, 60f, 1f, 3.9f, lean, 88f, 0.4f, 3.0f, lean * 1.3f, 118f, 0f, 1.1f), 90)
         for (j in 0 until 6) { val a = j * TAU_F / 6f + k * 0.5f + 0.4f * chance2(j, k, 2); val r = 15f + 8f * chance2(j, k, 3); val c = cos(a); val s = sin(a); val sw = 0.35f * (chance2(j, k, 4) - 0.5f); tube(6, floatArrayOf(c * 3.2f, 15f, s * 3.2f, 1.6f, c * 5.4f, 7f, s * 5.4f, 2.5f, cos(a + sw) * 9f, 2.4f, sin(a + sw) * 9f, 2.1f, cos(a + sw * 2f) * r * 0.8f, 0.5f, sin(a + sw * 2f) * r * 0.8f, 1.4f, cos(a + sw * 2.6f) * r, -5f, sin(a + sw * 2.6f) * r, 0.7f), 100) }
-        for ((j, b) in limbs(k).withIndex()) { val y0 = b[1] - 11f - 5f * chance2(j, k, 5); val u = y0 / 118f; tube(6, floatArrayOf(lean * u, y0, 0f, 2.0f, b[0] * 0.45f, y0 + 4.5f, b[2] * 0.45f, 1.5f, b[0], b[1] + 1.5f, b[2], 0.8f), 170) }
+        for ((j, b) in limbs(k).withIndex()) { val y0 = b[1] - 11f - 5f * chance2(j, k, 5); val u = y0 / 118f; tube(8, floatArrayOf(lean * u, y0, 0f, 2.0f, b[0] * 0.45f, y0 + 4.5f, b[2] * 0.45f, 1.5f, b[0], b[1] + 1.5f, b[2], 0.8f), 170) }
         // champignons de lumière le long du tronc
-        paint(0x8FE8D0, Mat.GLOWS); alpha = 70; for (j in 0 until 7) { val a = 0.6f + j * 1.9f + k; val y = 9f + j * 4.4f; val r = 5.6f - y * 0.018f; at(cos(a) * r + lean * y / 118f, y, sin(a) * r, 0f, 0f, 0f, 1f, 0.36f, 1f) { blob(0f, 0f, 0f, 0.95f, 0.8f, 0.95f, 3, 7, 0f, 1, WingNoise(1)) } }; alpha = 0
+        paint(0xFFD98A, Mat.GLOWS); alpha = 60; for (j in 0 until 7) { val a = 0.6f + j * 1.9f + k; val y = 9f + j * 4.4f; val r = 4.75f - y * 0.018f; at(cos(a) * r + lean * y / 118f, y, sin(a) * r, 0f, 0f, 0f, 1f, 0.36f, 1f) { blob(0f, 0f, 0f, 0.95f, 0.8f, 0.95f, 3, 7, 0f, 1, WingNoise(1)) } }; alpha = 0
     }
     /** Bouts des branches d'un géant : x, y, z, taille de l'arbre qui y pousse. */
     fun limbs(k: Int): List<FloatArray> = (0 until 7).map { j -> val a = j * 2.39996f + k * 1.3f; val y = 58f + j * 8.6f; val r = 19f - j * 1.5f + 5f * chance2(j, k, 6); floatArrayOf(cos(a) * r, y, sin(a) * r, 2.5f + 0.8f * chance2(j, k, 7)) }

@@ -93,7 +93,7 @@ internal class WingSim(val plan: WingPlan, val land: Land, val band: Int, val sh
     fun tap() { taps++ }
     fun release() { holding = false; fireHeld = false }
 
-    val base = when (band) { 0 -> 21f; 1 -> 24f; else -> 27f }; private val help = if (show) 1f else when (band) { 0 -> 0.80f; 1 -> 0.34f; else -> 0.10f }; private val reach = when (band) { 0 -> 5.4f; 1 -> 4.4f; else -> 3.6f }
+    val base = when (band) { 0 -> 21f; 1 -> 24f; else -> 27f }; private val help = if (show) 1f else when (band) { 0 -> 0.44f; 1 -> 0.30f; else -> 0.12f }; private val reach = when (band) { 0 -> 5.4f; 1 -> 4.4f; else -> 3.6f }
     val orbs = course.orbs.map { Orb(it.t, it.x, it.y) }; val hoops = course.hoops.filter { band > 0 || !it.hard }.map { Hoop(it.t, it.x, it.y, if (band == 0) it.r * 1.3f else it.r, it.hard) }; val drafts = course.drafts.map { Draft(it.t, it.x, it.y, it.r) }; val targets = course.targets.map { q -> Target(q.kind, q.t, q.x, q.y, q.r, q.id).also { it.row = q.row; it.at = q.at; it.full = q.full } }
     val gates = if (show) emptyList() else course.gateAt.mapIndexed { i, g -> val a = WingQuiz.ask(band, seed * 31 + i * 7 + plan.seed, letters); val n = a.signs.size; val k = min(1f, plan.half(g) / (if (n == 2) 13f else 20f)).coerceAtLeast(0.7f) * 0.82f; val gap = 17.4f * k; Gates(g, plan.py(g), FloatArray(n) { (it - (n - 1) / 2f) * gap }, k, a) }
     var orbN = 0; private set
@@ -107,7 +107,7 @@ internal class WingSim(val plan: WingPlan, val land: Land, val band: Int, val sh
     /** Perle la plus proche déjà passée : on ne reparcourt pas toute la liste. */
     private var iOrb = 0; private var moment = 0
     val perchT = plan.length; val perchY = plan.perchY()
-    val stars: Int get() { val k = if (orbs.isEmpty()) 1f else orbN / orbs.size.toFloat(); return if (k >= 0.80f) 3 else if (k >= 0.52f) 2 else 1 }
+    val stars: Int get() { val k = if (orbs.isEmpty()) 1f else orbN / orbs.size.toFloat(); return if (k >= 0.75f) 3 else if (k >= 0.45f) 2 else 1 }
     private val p0 = FloatArray(6)
 
     init { speed = base; place() }
@@ -164,11 +164,11 @@ internal class WingSim(val plan: WingPlan, val land: Land, val band: Int, val sh
     /** Il y a quelque chose à allumer devant : le bouton de feu s'illumine. */
     var aim: Target? = null; private set
     private fun breath(dt: Float) {
-        aim = targets.firstOrNull { !it.done && it.t - t in 4f..70f && abs(it.x - x) < 14f + (it.t - t) * 0.6f }
+        aim = targets.firstOrNull { !it.done && it.t - t in 4f..70f && abs(it.x - x) < 20f + (it.t - t) * 0.7f }
         for (q in targets) if (q.done) q.age += dt
         val a = aim; val auto = (band == 0 || show) && a != null && a.t - t < 48f; val go = (fireHeld || auto)
         if (go) { if (fire <= 0.05f && time - fireAt > 0.35f) { fireAt = time; say(WingEvent.FIRE) }; fire = 1f } else fire = max(0f, fire - dt * 2.4f)
-        if (fire > 0.4f) for (q in targets) { val d = q.t - t; if (q.done || d < 1f || d > 64f || abs(q.x - x) > 14f + d * 0.6f) continue; q.heat += dt; if (q.heat > (if (q.kind == Target.TORCH) 0.14f else 0.45f) + d / 95f) burn(q) }
+        if (fire > 0.4f) for (q in targets) { val d = q.t - t; if (q.done || d < 1f || d > 64f || abs(q.x - x) > 20f + d * 0.7f) continue; q.heat += dt; if (q.heat > (if (q.kind == Target.TORCH) 0.14f else 0.45f) + d / 95f) burn(q) }
         // la glace ou la cage sur le chemin finit toujours par céder
         for (q in targets) if (!q.done && q.kind != Target.TORCH && t > q.t - 7f) { if (band > 0 && abs(q.x - x) < q.r + 1.5f) { shake = 0.8f; hitAt = time; say(WingEvent.BUMP) }; burn(q) }
         for (q in targets) if (!q.told && q.kind == Target.FRIEND && q.t - t < 150f) { q.told = true; say(WingEvent.CAGE) }
