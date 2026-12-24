@@ -1,4 +1,4 @@
-package com.goodbrainrot.app.ui.clay
+package com.goodbrainrot.app.ui.toybox
 
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.animateFloatAsState
