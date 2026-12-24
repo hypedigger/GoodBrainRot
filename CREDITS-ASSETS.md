@@ -812,3 +812,17 @@ Hip-hop kit in C minor, electro kit in A minor: every pitched pad fits the kit's
 | `hey` | Freesound [#639864 “Female Voc txt_ Hey 2.wav”](https://freesound.org/s/639864/) by owstu |  |
 | `blip` | Sonic Pi sample `elec_ping` (from Freesound [#13119](https://freesound.org/s/13119/) by looppool) |  |
 | `cowbell` | Freesound [#519303 “TR08_CowBell01.WAV”](https://freesound.org/s/519303/) by Karman_Lyne |  |
+
+## Face models (magic mirror)
+
+Three small models that find a face and read its expression, run on the device by LiteRT. They are the unmodified files packed in
+`face_landmarker.task` (float16, version 1), downloaded from Google's official MediaPipe model storage
+(`storage.googleapis.com/mediapipe-models/face_landmarker/`), SHA-256 of the package `64184e229b263107bc2b804c6625db1341ff2bb731874b0bcc2fe6544e0bc9ff`.
+
+<!-- app: group=ai dir=face changes=none -->
+
+| Local file | Source | Author | License |
+|---|---|---|---|
+| `detector.tflite` | [MediaPipe Face Landmarker, BlazeFace short-range detector](https://huggingface.co/litert-community/MediaPipe-FaceLandmarker) | The MediaPipe Authors (Google) | [Apache 2.0](https://www.apache.org/licenses/LICENSE-2.0) |
+| `landmarks.tflite` | [MediaPipe Face Landmarker, face mesh](https://huggingface.co/litert-community/MediaPipe-FaceLandmarker) | The MediaPipe Authors (Google) | [Apache 2.0](https://www.apache.org/licenses/LICENSE-2.0) |
+| `expressions.tflite` | [MediaPipe Face Landmarker, blendshapes](https://huggingface.co/litert-community/MediaPipe-FaceLandmarker) | The MediaPipe Authors (Google) | [Apache 2.0](https://www.apache.org/licenses/LICENSE-2.0) |
