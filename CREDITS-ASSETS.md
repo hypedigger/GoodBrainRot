@@ -661,6 +661,18 @@ cross-faded into seamless loops; some effects are layered from two sources.
 | `sfx_bt_bubble.ogg` (glass) | [Interface Sounds](https://kenney.nl/assets/interface-sounds) (`glass_002.ogg`) | Kenney | CC0 |
 | `sfx_bt_start.ogg` (race start) | [airhorn-short.wav](https://freesound.org/people/guitarguy1985/sounds/68999/) | guitarguy1985 | CC0 |
 
+## Rolling ball game sounds (Kenney CC0 + app instruments)
+
+<!-- app: group=sounds section=arcade dir=raw changes=none -->
+
+`sfx_rl_*.ogg` are built by `scripts/make_ball_sounds.py`: a real material noise laid on a note played by the app's own
+sampled instruments (xylophone, nylon guitar, piano, see "Instrument samples"), plus original synthesis.
+
+| Local file | Source | Author | License |
+|---|---|---|---|
+| `sfx_rl_*.ogg` (impacts and footsteps) | [Impact Sounds](https://kenney.nl/assets/impact-sounds) | Kenney | CC0 |
+| `sfx_rl_*.ogg` (glass) | [Interface Sounds](https://kenney.nl/assets/interface-sounds) | Kenney | CC0 |
+
 ## Menu floating objects sounds (CC0 + original synthesis)
 
 <!-- app: group=sounds section=menus dir=raw changes=layered -->

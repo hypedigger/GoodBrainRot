@@ -3,6 +3,11 @@
 <resources>
     <string name="activity_mirror">Magic Mirror</string>
     <string name="mirror_fox">Fox</string>
+    <string name="mirror_panda">Panda</string>
+    <string name="mirror_trex">T-Rex</string>
+    <string name="mirror_triceratops">Triceratops</string>
+    <string name="mirror_stegosaurus">Stegosaurus</string>
+    <string name="mirror_brachiosaurus">Brachiosaurus</string>
     <string name="mirror_roar">Roar!</string>
     <string name="mirror_smile">Smile</string>
     <string name="mirror_tongue">Tongue</string>

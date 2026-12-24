@@ -21,7 +21,7 @@ import kotlin.math.sin
  *  - [dance]   : une note jouée = un pas de danse ;
  *  - [act], [poke], [tickle] : un geste, une caresse, une chatouille ;
  *  - [listen]  : tendre l'oreille à l'enfant qui parle ;
- *  - [disguise] : une peau et des accessoires d'emprunt, le temps d'un jeu.
+ *  - [disguise] : des accessoires d'emprunt, le temps d'un jeu.
  *
  * [update] fait avancer le temps ; [MascotDraw] le dessine dans n'importe quelle scène OpenGL, [MascotStage] le pose dans
  * un écran Compose. Tout mouvement passe par des ressorts : rien ne saute d'une pose à l'autre, tout rebondit un peu.
@@ -52,7 +52,7 @@ class Mascot(seed: Long = System.nanoTime()) {
     @Volatile var costume: Costume = Costume.NONE
         set(v) { if (field != v) { field = v; synchronized(this) { vel[SQUASH] -= 3.2f } } }
 
-    /** Déguisement d'un jeu (jamais enregistré, contrairement au [costume]) : la peau change de couleur en fondu. */
+    /** Déguisement d'un jeu (jamais enregistré, contrairement au [costume]). */
     @Volatile internal var disguise: Disguise? = null
         set(v) { if (field !== v) { field = v; synchronized(this) { vel[SQUASH] -= 2.6f } } }
 
@@ -117,10 +117,6 @@ class Mascot(seed: Long = System.nanoTime()) {
     private val mouth = Mouth(); private var talk = 0f; private var talkSide = 1f; private var talkBeat = 0f; private var loudSlow = 0f
     private val dancer = Dancer()
     private var hear = -1f; private var hearSide = -1; private var ear = 0f; private var hearSlow = 0f
-    /** La peau d'emprunt : rouge, vert, bleu, force, métal. */
-    internal val coat = floatArrayOf(1f, 1f, 1f, 0f, 0f)
-    internal var hover = 0f; private set
-    internal var puff = 0f; private set
 
     init {
         rest(); System.arraycopy(tgt, 0, cur, 0, COUNT)
@@ -164,7 +160,6 @@ class Mascot(seed: Long = System.nanoTime()) {
         attend(dt)
         speak(dt)
         dancer.pose(dt)
-        wear(dt)
         stroll(dt)
         eyes(m, dt)
         fly(dt)
@@ -351,16 +346,6 @@ class Mascot(seed: Long = System.nanoTime()) {
         tgt[LEAN] += (0.05f + 0.20f * k) * s * w; tgt[ROLL] += (0.03f + 0.07f * k) * s * w; tgt[YAW] += 0.14f * s * w
         val up = w * MascotGeo.smooth(k * 2.2f)
         arm(hearSide, 1.36f, 0.06f, 0.44f, -0.12f, 0.95f, 0.18f, up)
-    }
-
-    /** La couleur de la peau d'emprunt, le flottement et le gonflement avancent en douceur. */
-    private fun wear(dt: Float) {
-        val d = disguise; val k = 1f - exp(-dt * 7f); val fresh = coat[3] < 0.02f
-        if (d?.skin != null) for (i in 0..2) coat[i] += (d.skin[i] - coat[i]) * (if (fresh) 1f else k)
-        coat[3] += ((if (d?.skin != null) 1f else 0f) - coat[3]) * k; coat[4] += ((d?.metal ?: 0f) - coat[4]) * k
-        val h = d?.hover ?: 0f
-        hover += (h * (1f + 0.25f * sin(time * 1.7f)) - hover) * (1f - exp(-dt * 3f)); puff += ((d?.puff ?: 0f) - puff) * k
-        if (hover > 0.05f) { val g = min(1f, hover * 5f); for (s in SIDES) foot(s, 0.34f + 0.03f * sin(time * 2.3f + s), 0f, -0.03f + 0.07f * sin(time * 2.1f + 1.6f * s), 0.38f, g) }
     }
 
     /** Les lèvres, et tout ce qui accompagne la parole : sourcils, mains, petits hochements. */
