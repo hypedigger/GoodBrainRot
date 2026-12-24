@@ -161,10 +161,10 @@ internal class Loom(private val q: Float = 1f) {
     }
 
     /** Une sculpture fondue (voir [Sculpt]) : ses couleurs et son ombre des creux, sur la matière courante. */
-    fun skin(s: Sculpt, h: Float, reach: Float = 0.16f, paint: ((Float, Float, Float, FloatArray) -> Unit)? = null): Loom {
+    fun skin(s: Sculpt, h: Float, reach: Float = 0.16f, open: Float = 0f, paint: ((Float, Float, Float, FloatArray) -> Unit)? = null): Loom {
         fresh(); val r = Nets.mesh(s, s.lo, s.hi, h / q, reach); val o = FloatArray(16); val b = n; val kg = gloss; val kl = glow; val kt = tex
         for (i in 0 until r.n) { val x = r.pos[i * 3]; val y = r.pos[i * 3 + 1]; val z = r.pos[i * 3 + 2]; s.skin(x, y, z, o, r.near[i]); paint?.invoke(x, y, z, o); gloss = o[3]; glow = o[4]; tex = if (o[6] > 0.38f) Tex.SKIN else if (o[6] > 0.28f) Tex.PAPER else kt; val nx = r.nrm[i * 3]; val ny = r.nrm[i * 3 + 1]; val nz = r.nrm[i * 3 + 2]
-            v(x, y, z, nx, ny, nz, x + z * 0.71f, y + z * 0.71f, r.ao[i], (ub(o[0]) shl 16) or (ub(o[1]) shl 8) or ub(o[2])) }
+            v(x, y, z, nx, ny, nz, x + z * 0.71f, y + z * 0.71f, r.ao[i] + (1f - r.ao[i]) * open, (ub(o[0]) shl 16) or (ub(o[1]) shl 8) or ub(o[2])) }
         gloss = kg; glow = kl; tex = kt; for (i in 0 until r.ix.size / 3) tri(b + r.ix[i * 3], b + r.ix[i * 3 + 1], b + r.ix[i * 3 + 2]); return this
     }
     private fun ub(a: Float) = (a.coerceIn(0f, 1f) * 255f + 0.5f).toInt()
