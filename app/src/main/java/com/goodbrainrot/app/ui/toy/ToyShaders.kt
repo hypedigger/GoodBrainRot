@@ -337,7 +337,7 @@ void main() {
 }
 """
 
-    /** Particules : position, axe, case, couleur, genre — 0 papier éclairé, 1 fumée, 2 lueur, 3 étoile, 4 pétale. */
+    /** Particules : position, axe, case, couleur, genre — 0 papier éclairé, 1 fumée, 2 lueur, 3 étoile, 4 pétale, 5 feuille mate. */
     const val FX_VS = HEAD + """
 layout(location = 0) in vec3 aPos; layout(location = 1) in vec3 aNrm; layout(location = 2) in vec2 aUV; layout(location = 3) in vec4 aCol; layout(location = 4) in float aKind;
 uniform mat4 uVP; out vec3 vWp; out vec3 vN; out vec2 vUV; out vec4 vCol; flat out float vKind;
@@ -350,6 +350,7 @@ void main() {
     if (vKind < 0.5 || vKind > 3.5) {
         if (vKind > 3.5) { float w = 1.0 - q.y * q.y; if (abs(q.x) > w * (0.72 + 0.2 * q.y)) discard; }
         float s; vec3 b = vCol.rgb * vCol.rgb; vec3 n = normalize(vN); if (!gl_FrontFacing) n = -n;
+        if (vKind > 4.5) { b *= 1.0 - 0.30 * smoothstep(0.10, 0.02, abs(q.x)); frag = vec4(sqrt(aces(b * (uKeyCol * (0.25 + 0.55 * abs(dot(n, uKeyDir))) + uSky))), 1.0); return; }
         frag = vec4(sqrt(aces(light(b, n, vWp, 1.0, 0.45, 0.4, 1.0, s))) * vCol.a, vCol.a);
     } else if (vKind < 1.5) {
         float a = smoothstep(1.0, 0.0, r); a = a * a * vCol.a; frag = vec4(vCol.rgb * a, a);

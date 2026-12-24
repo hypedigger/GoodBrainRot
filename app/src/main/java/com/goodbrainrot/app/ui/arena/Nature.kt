@@ -80,12 +80,12 @@ internal fun MB.puffball(x: Float, y: Float, z: Float, r: Float, seeds: Int, hai
 }
 
 /** Champignon posé à l'origine : pied, lamelles, chapeau. */
-internal fun MB.shroom(h: Float, r: Float, cap: FloatArray, dots: Boolean, seg: Int = 32) {
+internal fun MB.shroom(h: Float, r: Float, cap: FloatArray, dots: Boolean, seg: Int = 32, stem: Float = 1f) {
     val pale = rgb(0xE9DBC2)
-    wild(WOOD, 0.05f) { paint(pale, 0.96f); turned(floatArrayOf(0f, h * 0.05f, h * 0.35f, h * 0.7f, h), floatArrayOf(r * 0.10f, r * 0.34f, r * 0.27f, r * 0.22f, r * 0.25f), max(10, seg / 2), 12) }
+    wild(WOOD, 0.05f) { paint(pale, 0.96f); turned(floatArrayOf(0f, h * 0.05f, h * 0.35f, h * 0.7f, h), floatArrayOf(r * 0.10f * stem, r * 0.34f * stem, r * 0.27f * stem, r * 0.22f * (0.4f + 0.6f * stem), r * 0.25f), max(10, seg / 2), 12) }
     push(); translate(0f, h * 0.88f, 0f)
     wild(SMOOTH, 0.05f) { lathe(floatArrayOf(r * 0.20f, r * 0.06f, r * 0.02f, 0f), floatArrayOf(r * 0.2f, r * 0.55f, r * 0.8f, r * 0.96f), seg * 3, null, { u, _ -> val g = 0.5f + 0.5f * cos(u * TAU * seg * 0.75f); paint(pale, 0.55f + 0.30f * g, 0.65f) }) }
-    wild(SMOOTH, 0.42f) { turned(floatArrayOf(0f, r * 0.03f, r * 0.16f, r * 0.40f, r * 0.58f, r * 0.64f), floatArrayOf(r * 0.95f, r, r * 0.97f, r * 0.72f, r * 0.36f, 0f), seg, 18) { u, v -> paintMix(cap, pale, 0.35f * sstep(0.10f, 0f, v)); paint(floatArrayOf(cr, cg, cb), 0.86f + 0.22f * SN.vn(u * 9f, v * 5f, 3, 9)) } }
+    wild(SMOOTH, 0.22f) { turned(floatArrayOf(0f, r * 0.03f, r * 0.16f, r * 0.40f, r * 0.58f, r * 0.64f), floatArrayOf(r * 0.95f, r, r * 0.97f, r * 0.72f, r * 0.36f, 0f), seg, 18) { u, v -> paintMix(cap, pale, 0.35f * sstep(0.10f, 0f, v)); paint(floatArrayOf(cr, cg, cb), 0.86f + 0.22f * SN.vn(u * 9f, v * 5f, 3, 9)) } }
     if (dots) wild(SMOOTH, 0.05f) { paint(rgb(0xF3E7D2)); for (i in 0 until 13) { val a = i * 2.4f; val q = sqrt((i + 0.6f) / 13f) * 0.86f; val y = r * 0.64f * sqrt(max(0f, 1f - q * q * 0.98f)); val s = r * (0.075f + 0.05f * SN.hash(i, 3, 3)); pebble(cos(a) * q * r * 0.98f, y * 0.99f, sin(a) * q * r * 0.98f, s, s * 0.45f, s, 6, 9) } }
     pop()
 }
@@ -112,7 +112,7 @@ internal class Weapon(val mesh: PeltMesh, val len: Float, val soft: Float, val f
             when (f) {
                 Foam.NOODLE -> { len = 1.12f; soft = 1f; flat = true; b.push(); b.translate(0f, -0.16f, 0f); b.frond(1.28f, 0.34f, 16, 8, 0.10f, 0.20f, rgb(0x7DAA36), rgb(0x3A6A28), 0.24f, 0.015f, 1, 0.135f); b.pop() }
                 Foam.PILLOW -> { len = 1.0f; soft = 0.65f; b.wild(LEAF, 0.3f) { b.paint(rgb(0x9CC552)); b.rope(floatArrayOf(-0.01f, -0.20f, 0f, 0f, 0f, 0f, 0.012f, 0.35f, 0f, 0f, 0.80f, 0f), 0.017f, 0.014f, 9, 5) }; b.puffball(0f, 0.86f, 0f, 0.235f, 230, 9) }
-                Foam.MALLET -> { len = 0.85f; soft = 0.10f; b.push(); b.translate(0f, -0.16f, 0f); b.shroom(0.80f, 0.27f, rgb(0xB65B2C), true, 40); b.pop() }
+                Foam.MALLET -> { len = 0.85f; soft = 0.10f; b.push(); b.translate(0f, -0.16f, 0f); b.shroom(0.80f, 0.27f, rgb(0x9E4A26), true, 40, 0.52f); b.pop() }
                 Foam.HAND -> { len = 1.0f; soft = 0.75f; flat = true; b.wild(LEAF, 0.2f) { b.paint(rgb(0xB98A4A)); b.rope(floatArrayOf(0f, -0.18f, 0f, 0f, 0.1f, 0f, 0f, 0.46f, 0f), 0.015f, 0.011f, 8, 4) }
                     val tips = floatArrayOf(0f, 0.95f, -0.95f, 1.85f, -1.85f); b.wild(LEAF, 0.22f) { b.blot(0.52f, 110, 12, 0.35f, rgb(0xD08A30), rgb(0xA84A22), rgb(0xEBC070), tips) { a -> var r = 0.13f; for ((i, w) in tips.withIndex()) { val d = abs(a - w); r = max(r, (if (i == 0) 0.44f else if (i < 3) 0.38f else 0.25f) * max(0f, 1f - (d / 0.52f).pow(0.95f)).pow(0.85f) + 0.12f) }; r * (1f + 0.10f * abs(((a * 7.2f + 50f) % 1f) - 0.5f)) } } }
                 Foam.LOLLY -> { len = 0.85f; soft = 0.10f; b.wild(BARK, 0.02f) { b.paint(rgb(0x8A6A4C)); b.rope(floatArrayOf(-0.015f, -0.18f, 0f, 0f, 0f, 0f, 0.01f, 0.25f, 0f, 0f, 0.45f, 0f), 0.022f, 0.017f, 9, 4) }; b.push(); b.translate(0f, 0.40f, 0f); b.cone(0.46f, 0.165f); b.pop() }
