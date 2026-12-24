@@ -37,6 +37,8 @@ internal class BroomStage(var flight: BroomFlight) {
     fun reset() { rider.reset(); fresh = true; p.fill(0f); time = 0f }
     fun step(dt: Float) {
         val f = flight; time += dt; val v = f.speed; rider.roll = 0.05f * sn(time * 1.9f) + 0.35f * sn(time * 15f) * f.wobble * f.wobble; rider.facing = 0.55f + 0.10f * sn(time * 0.7f); rider.yaw = 0f
+        // il suit des yeux la prochaine étoile
+        val st = f.course.stars.firstOrNull { !it.got && it.x > f.x + 0.8f && it.x < f.x + 7f }; rider.starPull = if (st == null) 0f else 1f; if (st != null) rider.starUp = kotlin.math.atan2(st.y - f.mid - 0.4f, st.x - f.x + 0.6f).coerceIn(-0.7f, 0.8f)
         rider.step(dt, f.x, f.y + 0.06f * sn(time * 2.2f), 0f, f.vy, f.pitch, v, f.size)
         val ty = lerp(4.9f, f.mid, 0.42f); if (fresh) { fresh = false; eyeY = ty; lookY = ty }; eyeY += (ty - eyeY) * min(1f, dt * 2.2f); lookY += (lerp(4.7f, f.mid, 0.55f) - lookY) * min(1f, dt * 3.2f); shake = max(0f, shake - dt * 2.4f)
         // la caméra se tourne vers l'avant quand on va vite, et plus encore quand des arches arrivent : on les voit de loin

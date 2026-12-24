@@ -36,7 +36,7 @@ internal class Shot {
     var focus = 11f; var free = 3f; var far = 0.05f; var near = 0.16f; var fade = 0f; var fadeRgb = 0x0B1026
     val mood = Mood(); val shAt = floatArrayOf(0f, 4.5f, 0f); var shR = 11f
     /** Lanterne du balai (place, portée) et sa couleur ; chapeau plié ; crins au vent ; éclat posé sur le héros. */
-    val glowAt = floatArrayOf(0f, 0f, 0f, 1f); val glowC = FloatArray(3); val hat = FloatArray(4); val tail = FloatArray(4); val flash = FloatArray(4); var ghost = 1f
+    val glowAt = floatArrayOf(0f, 0f, 0f, 1f); val glowC = FloatArray(3); val hat = FloatArray(4); val tail = FloatArray(4); val pose = FloatArray(4); val flash = FloatArray(4); var ghost = 1f
 
     /** Exemplaires : place et taille, rotation, teinte, étirement, décalage, lueur. */
     val inst = FloatArray(MAX * INST); val kind = IntArray(MAX); var ni = 0
@@ -68,10 +68,10 @@ internal class Shot {
         const val HALO = 0; const val FLAME = 1; const val SPARK = 2; const val DOT = 3; const val SMOKE = 4; const val RING = 5; const val BUBBLE = 6; const val SIGN = 7 }
 }
 
-/** Une sorte d'objet. [bend] : façon de bouger (voir les shaders) ; [cast] : il porte une ombre ; [hero] : il fait partie du héros ; [layer] : place dans l'ordre du tracé. */
-internal class Kind(val id: String, val bend: Int = 0, val cast: Boolean = true, val hero: Boolean = false, val farAt: Float = 16f, private val farQ: Float = 0.55f, private val make: Loom.() -> Unit) {
+/** Une sorte d'objet. [bend] : façon de bouger (voir les shaders) ; [cast] : il porte une ombre ; [hero] : il fait partie du héros ; [thin] : des feuilles sans épaisseur, vues des deux côtés. */
+internal class Kind(val id: String, val bend: Int = 0, val cast: Boolean = true, val hero: Boolean = false, val farAt: Float = 16f, private val farQ: Float = 0.55f, val thin: Boolean = false, private val make: Loom.() -> Unit) {
     var index = -1; @Volatile var near: BMesh? = null; @Volatile var far: BMesh? = null
-    fun build() { if (near != null) return; near = Loom().apply(make).build(); far = if (hero || farAt > 900f) near else Loom(farQ).apply(make).build() }
+    fun build() { if (near != null) return; near = Loom().apply(make).build(); far = if (farAt > 900f) near else Loom(farQ).apply(make).build() }
 }
 
 internal class BroomEngine(private val say: (String) -> Unit = {}) {
@@ -185,7 +185,7 @@ internal class BroomEngine(private val say: (String) -> Unit = {}) {
         for (i in 0 until f.ni) {
             val o = i * Shot.INST; val k = Props.ALL[f.kind[i]]; val m = k.near; slot[i] = -1; sslot[i] = -1; if (m == null || m !in gpu) continue; val x = f.inst[o]; val y = f.inst[o + 1]; val z = f.inst[o + 2]; val s = f.inst[o + 3] * max(1f, f.inst[o + 9]); val rr = m.reach * s
             val dx = x - f.eye[0]; val dy = y - f.eye[1]; val dz = z - f.eye[2]; val d = sqrt(dx * dx + dy * dy + dz * dz)
-            if (seen(x, y, z, rr)) { val l = if (d - rr * 0.5f < k.farAt * NEAR_K[tier] && k.far !== m || k.far === m) 0 else 1; slot[i] = k.index * 4 + l; cnt[slot[i]]++ }
+            if (seen(x, y, z, rr)) { val l = if (k.hero || k.far === m || d - rr * 0.5f < k.farAt * NEAR_K[tier]) 0 else 1; slot[i] = k.index * 4 + l; cnt[slot[i]]++ }
             if (k.cast) { val ex = x - f.shAt[0]; val ey = y - f.shAt[1]; val ez = z - f.shAt[2]; val t = ex * a[0] + ey * a[1] + ez * a[2]; val q = ex * ex + ey * ey + ez * ez - t * t; val b = r + rr; if (q < b * b && t > -r * 2.2f && t < 24f) { sslot[i] = k.index * 4 + 2; cnt[sslot[i]]++ } }
         }
         var n = 0; for (b in cnt.indices) { start[b] = n; fill[b] = n; n += cnt[b] }
@@ -223,10 +223,10 @@ internal class BroomEngine(private val say: (String) -> Unit = {}) {
         Matrix.setLookAtM(shV, 0, k[0] * 24f, k[1] * 24f, k[2] * 24f, 0f, 0f, 0f, 0f, 1f, 0f); v4[0] = f.shAt[0]; v4[1] = f.shAt[1]; v4[2] = f.shAt[2]; v4[3] = 1f; Matrix.multiplyMV(v4, 4, shV, 0, v4, 0); val px = 2f * r / shSize; val cx = Math.round(v4[4] / px) * px; val cy = Math.round(v4[5] / px) * px; val cz = -v4[6]
         Matrix.orthoM(shP, 0, cx - r, cx + r, cy - r, cy + r, cz - 24f, cz + 26f); Matrix.multiplyMM(sh, 0, shP, 0, shV, 0)
     }
-    private fun moving(p: Prog, f: Shot, k: Kind) { p.i1("uKind", k.bend); if (k.bend == 5) p.f4("uBend", f.tail) else if (k.bend == 6) p.f4("uBend", f.hat) }
+    private fun moving(p: Prog, f: Shot, k: Kind) { p.i1("uKind", k.bend); if (k.bend == 5) p.f4("uBend", f.tail) else if (k.bend == 6) p.f4("uBend", f.hat) else if (k.bend == 7) p.f4("uBend", f.pose) }
     private fun shadows(f: Shot) {
         GLES30.glBindFramebuffer(GLES30.GL_FRAMEBUFFER, fboSh); GLES30.glViewport(0, 0, shSize, shSize); GLES30.glEnable(GLES30.GL_DEPTH_TEST); GLES30.glDepthFunc(GLES30.GL_LEQUAL); GLES30.glDepthMask(true); GLES30.glDisable(GLES30.GL_BLEND); GLES30.glDisable(GLES30.GL_CULL_FACE); GLES30.glClear(GLES30.GL_DEPTH_BUFFER_BIT); GLES30.glEnable(GLES30.GL_POLYGON_OFFSET_FILL); GLES30.glPolygonOffset(1.8f, 3f)
-        val p = pShadow; p.use(); p.m4("uVp", sh); p.f1("uTime", f.time); for (k in Props.ALL) { val n = cnt[k.index * 4 + 2]; if (n > 0) { moving(p, f, k); draw(if (k.hero) k.near!! else k.far!!, start[k.index * 4 + 2], n) } }
+        val p = pShadow; p.use(); p.m4("uVp", sh); p.f1("uTime", f.time); for (k in Props.ALL) { val n = cnt[k.index * 4 + 2]; if (n > 0) { moving(p, f, k); draw(k.far!!, start[k.index * 4 + 2], n) } }
         if (f.cape != null && f.ghost > 0f) { pCapeSh.use(); pCapeSh.m4("uVp", sh); GLES30.glBindVertexArray(capeVao); GLES30.glDrawElements(GLES30.GL_TRIANGLES, capeN, GLES30.GL_UNSIGNED_INT, 0) }
         GLES30.glDisable(GLES30.GL_POLYGON_OFFSET_FILL)
     }
@@ -240,7 +240,7 @@ internal class BroomEngine(private val say: (String) -> Unit = {}) {
         val p = pSolid; common(p, f)
         // le héros d'abord, puis le proche : ce qu'ils cachent n'est pas calculé
         for (pass in 0..2) { if (pass == 1) { p.f4("uHeroL", 0f, 0f, 1f, 0f); p.f4("uFlash", 0f, 0f, 0f, 0f) } else if (pass == 0) { p.f4("uHeroL", -0.30f, 0.62f, 0.72f, 1f); p.f4("uFlash", f.flash) }
-            for (k in Props.ALL) { if (k.hero != (pass == 0)) continue; val b = k.index * 4 + (if (pass == 2) 1 else 0); val n = cnt[b]; if (n > 0) { moving(p, f, k); draw(if (pass == 2) k.far!! else k.near!!, start[b], n) } }
+            for (k in Props.ALL) { if (k.hero != (pass == 0)) continue; val b = k.index * 4 + (if (pass == 2) 1 else 0); val n = cnt[b]; if (n > 0) { moving(p, f, k); if (k.thin) GLES30.glDisable(GLES30.GL_CULL_FACE); draw(if (pass == 2) k.far!! else k.near!!, start[b], n); if (k.thin) GLES30.glEnable(GLES30.GL_CULL_FACE) } }
             if (pass == 0 && f.cape != null && f.ghost > 0f) { common(pCape, f); pCape.f4("uHeroL", -0.30f, 0.62f, 0.72f, 1f); pCape.f4("uFlash", f.flash); GLES30.glDisable(GLES30.GL_CULL_FACE); GLES30.glBindVertexArray(capeVao); GLES30.glDrawElements(GLES30.GL_TRIANGLES, capeN, GLES30.GL_UNSIGNED_INT, 0); tris += capeN / 3; GLES30.glEnable(GLES30.GL_CULL_FACE); p.use() } }
         GLES30.glDisable(GLES30.GL_CULL_FACE)
         // le fond, derrière tout
