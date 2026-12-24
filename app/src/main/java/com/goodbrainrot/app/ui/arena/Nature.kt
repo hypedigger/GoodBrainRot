@@ -55,9 +55,9 @@ internal fun MB.frond(len: Float, wide: Float, pairs: Int, teeth: Int, bow: Floa
             // la foliole part de côté, un peu vers la pointe, et retombe
             val up = 0.34f + 0.30f * q; var dx = s * ay + ax * up; var dy = -s * ax + ay * up; var dz = az * up + 0.10f; val dl = sqrt(dx * dx + dy * dy + dz * dz); dx /= dl; dy /= dl; dz /= dl
             val w = l * fat * (1f - 0.25f * q); val n0 = teeth; val droop = 0.20f * l; val m0 = nv
-            for (i in 0..n0 * 2) { val u = i / (n0 * 2f); val x = cx(t) + dx * l * u; val y = cy(t) + dy * l * u; val z = cz(t) + dz * l * u - droop * u * u + 0.004f; val ww = w * (1f - u).pow(0.70f) * (if (i % 2 == 1) 1f else 0.42f) + 0.0008f
+            for (i in 0..n0 * 2) { val u = i / (n0 * 2f); val x = cx(t) + dx * l * u; val y = cy(t) + dy * l * u; val z = cz(t) + dz * l * u - droop * u * u + 0.004f; val ww = w * (1f - u).pow(0.70f) * (if (i % 2 == 1) 1f else 0.60f) + 0.0008f
                 // en travers de la foliole
-                var px = -dy; var py = dx; val pl = sqrt(px * px + py * py); px /= pl; py /= pl; val f = if (i % 2 == 1) 0.35f * w else 0f
+                var px = -dy; var py = dx; val pl = sqrt(px * px + py * py); px /= pl; py /= pl; val f = if (i % 2 == 1) 0.16f * w else 0f
                 paintMix(light, dark, 0.15f + 0.35f * u, 1f); vtx(x, y, z, 0f, 0.1f, 1f, 0f, 0f)
                 for (c in intArrayOf(-1, 1)) { paintMix(light, dark, 0.35f + 0.55f * u + 0.10f * SN.hash(k, i, seed), 0.92f); vtx(x + c * px * ww + dx * f, y + c * py * ww + dy * f, z - 0.25f * ww, c * px * 0.45f, c * py * 0.45f, 0.9f, 0f, 0f) } }
             for (i in 0 until n0 * 2) { val a = m0 + i * 3; tri(a, a + 3, a + 1); tri(a + 1, a + 3, a + 4); tri(a, a + 2, a + 3); tri(a + 2, a + 5, a + 3) }
@@ -110,14 +110,14 @@ internal class Weapon(val mesh: PeltMesh, val len: Float, val soft: Float, val f
         private fun make(f: Foam): Weapon {
             val b = MB(); var len = 1f; var soft = 0.3f; var flat = false
             when (f) {
-                Foam.NOODLE -> { len = 1.12f; soft = 1f; flat = true; b.push(); b.translate(0f, -0.16f, 0f); b.frond(1.28f, 0.34f, 16, 8, 0.10f, 0.20f, rgb(0x74A530), rgb(0x2F6420), 0.24f, 0.015f, 1, 0.135f); b.pop() }
+                Foam.NOODLE -> { len = 1.12f; soft = 1f; flat = true; b.push(); b.translate(0f, -0.16f, 0f); b.frond(1.28f, 0.34f, 16, 8, 0.10f, 0.20f, rgb(0x7DAA36), rgb(0x3A6A28), 0.24f, 0.015f, 1, 0.135f); b.pop() }
                 Foam.PILLOW -> { len = 1.0f; soft = 0.65f; b.wild(LEAF, 0.3f) { b.paint(rgb(0x9CC552)); b.rope(floatArrayOf(-0.01f, -0.20f, 0f, 0f, 0f, 0f, 0.012f, 0.35f, 0f, 0f, 0.80f, 0f), 0.017f, 0.014f, 9, 5) }; b.puffball(0f, 0.86f, 0f, 0.235f, 230, 9) }
                 Foam.MALLET -> { len = 0.85f; soft = 0.10f; b.push(); b.translate(0f, -0.16f, 0f); b.shroom(0.80f, 0.27f, rgb(0xB65B2C), true, 40); b.pop() }
                 Foam.HAND -> { len = 1.0f; soft = 0.75f; flat = true; b.wild(LEAF, 0.2f) { b.paint(rgb(0xB98A4A)); b.rope(floatArrayOf(0f, -0.18f, 0f, 0f, 0.1f, 0f, 0f, 0.46f, 0f), 0.015f, 0.011f, 8, 4) }
-                    val tips = floatArrayOf(0f, 0.95f, -0.95f, 1.85f, -1.85f); b.wild(LEAF, 0.22f) { b.blot(0.52f, 110, 12, 0.35f, rgb(0xE8A93C), rgb(0xC4622A), rgb(0xF6DA8C), tips) { a -> var r = 0.13f; for ((i, w) in tips.withIndex()) { val d = abs(a - w); r = max(r, (if (i == 0) 0.44f else if (i < 3) 0.38f else 0.25f) * max(0f, 1f - (d / 0.52f).pow(0.95f)).pow(0.85f) + 0.12f) }; r * (1f + 0.10f * abs(((a * 7.2f + 50f) % 1f) - 0.5f)) } } }
+                    val tips = floatArrayOf(0f, 0.95f, -0.95f, 1.85f, -1.85f); b.wild(LEAF, 0.22f) { b.blot(0.52f, 110, 12, 0.35f, rgb(0xD08A30), rgb(0xA84A22), rgb(0xEBC070), tips) { a -> var r = 0.13f; for ((i, w) in tips.withIndex()) { val d = abs(a - w); r = max(r, (if (i == 0) 0.44f else if (i < 3) 0.38f else 0.25f) * max(0f, 1f - (d / 0.52f).pow(0.95f)).pow(0.85f) + 0.12f) }; r * (1f + 0.10f * abs(((a * 7.2f + 50f) % 1f) - 0.5f)) } } }
                 Foam.LOLLY -> { len = 0.85f; soft = 0.10f; b.wild(BARK, 0.02f) { b.paint(rgb(0x8A6A4C)); b.rope(floatArrayOf(-0.015f, -0.18f, 0f, 0f, 0f, 0f, 0.01f, 0.25f, 0f, 0f, 0.45f, 0f), 0.022f, 0.017f, 9, 4) }; b.push(); b.translate(0f, 0.40f, 0f); b.cone(0.46f, 0.165f); b.pop() }
                 Foam.FISH -> { len = 0.95f; soft = 0.06f; b.wild(BARK, 0.02f) { b.paint(rgb(0x8C6C50)); b.rope(floatArrayOf(0.01f, -0.20f, 0f, 0f, 0f, 0f, -0.03f, 0.30f, 0.01f, 0.02f, 0.62f, 0f, -0.01f, 0.95f, 0f), 0.036f, 0.055f, 12, 7); b.rope(floatArrayOf(0f, 0.52f, 0f, 0.10f, 0.64f, 0.02f, 0.13f, 0.74f, 0.02f), 0.030f, 0.015f, 9, 5) }
-                    b.wild(MOSS, 0f) { for (i in 0 until 15) { val y = 0.40f + 0.52f * i / 14f; val a = i * 2.1f; b.paint(rgb(0x8AA63C), 0.85f + 0.3f * SN.hash(i, 2, 2)); b.pebble(cos(a) * 0.042f + (if (y > 0.5f) 0.004f else -0.012f), y, sin(a) * 0.042f, 0.040f, 0.052f, 0.034f, 8, 10) } }
+                    b.wild(MOSS, 0f) { for (i in 0 until 46) { val t = i / 45f; val y = 0.36f + 0.57f * t; val a = i * 2.39996f; if (sin(a) < -0.5f) continue; val s = 0.6f + 0.6f * SN.hash(i, 4, 2); b.paint(rgb(0x6E8C34), 0.80f + 0.4f * SN.hash(i, 2, 2)); b.pebble(cos(a) * 0.044f + (if (y > 0.5f) 0.006f else -0.014f), y, sin(a) * 0.044f, 0.030f * s, 0.034f * s, 0.026f * s, 6, 9) } }
                     for (s in intArrayOf(-1, 1)) { b.push(); b.translate(0.13f, 0.74f, 0.02f); b.rotate(-s * 48f, 0f, 0f, 1f); b.wild(LEAF, 0.2f) { b.paint(rgb(0x9CCB4B)); b.leaf(0.15f, 0.042f, 0.3f, 0.25f) }; b.pop() }; b.push(); b.translate(-0.045f, 0.60f, 0.025f); b.rotate(58f, 0f, 0f, 1f); b.shroom(0.09f, 0.045f, rgb(0xD88A3C), false, 14); b.pop() }
             }
             val k = PeltMaker(); k.add(b, 0) { _, y, _, w -> val t = (y / len * 4f).coerceIn(0f, 3f); val i = t.toInt().coerceAtMost(2); val q = t - i; w[0] = i.toFloat(); w[1] = i + 1f; w[2] = 0f; w[4] = 1f - q; w[5] = q; w[6] = 0f }

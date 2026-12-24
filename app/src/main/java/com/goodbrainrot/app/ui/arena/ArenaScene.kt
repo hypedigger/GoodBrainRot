@@ -102,7 +102,7 @@ internal class ArenaScene(first: Buddy, growth: Int, private val picture: (Strin
 
     override fun build() { try { forest(); built = true } finally { opened.countDown() } }
     private fun forest() {
-        val aside = Thread({ grain = Grain(); far = Backdrop(picture, "arena_clairiere", floatArrayOf(0.66f, 0.66f)) }, "Arena-grain"); aside.start()
+        val aside = Thread({ grain = Grain(); far = Backdrop(picture, "arena_clairiere", floatArrayOf(0.74f, 0.70f)) }, "Arena-grain"); aside.start()
         val b = MB(); val w = wanted
         meBeast = Beast(w.first, w.second)
         clearing = Clearing(b)
@@ -151,7 +151,7 @@ internal class ArenaScene(first: Buddy, growth: Int, private val picture: (Strin
         scenery(dt)      // du plus proche au plus lointain : ce que les compagnons cachent n'est pas calculé
     }
     private fun ball(i: Int, r: Rig) { val b = light.balls; var k = i; if (i == 3) k = 2
-        b[k * 4] = r.chest[0]; b[k * 4 + 1] = r.chest[1]; b[k * 4 + 2] = r.chest[2]; b[k * 4 + 3] = 0.30f * r.size; b[k * 4 + 4] = r.head[12]; b[k * 4 + 5] = r.head[13]; b[k * 4 + 6] = r.head[14]; b[k * 4 + 7] = 0.40f * r.size
+        b[k * 4] = r.chest[0]; b[k * 4 + 1] = r.chest[1]; b[k * 4 + 2] = r.chest[2]; b[k * 4 + 3] = r.trunkR; b[k * 4 + 4] = r.skull[0]; b[k * 4 + 5] = r.skull[1]; b[k * 4 + 6] = r.skull[2]; b[k * 4 + 7] = r.skullR
         if (i == 3 && b[3] <= 0f) { for (q in 0..1) { b[q * 4 + 1] = -9f; b[q * 4 + 3] = 0.01f } } }
 
     private fun command(c: Cmd) {
@@ -293,7 +293,7 @@ internal class ArenaScene(first: Buddy, growth: Int, private val picture: (Strin
         val d = dP + (dF - dP) * k; camD = d
         val a = (0.05f * sin(clock * 0.23f)) * k - 0.16f * k + 0.10f * sin(clock * 0.31f) * (1f - k) + (if (phase == Phase.INTRO) -0.5f * (1f - sstep(0f, 2.4f, intro)) else 0f); camA = a
         val sx = shake * sin(clock * 71f); val sy = shake * sin(clock * 83f + 1f)
-        val tx = focusX * k; val ty = 0.80f + (focusY - 0.80f) * k; val el = 0.13f + 0.05f * k
+        val tx = focusX * k; val ty = 0.80f + (focusY - 0.80f) * k; val el = 0.075f
         val sh = (petY * (1f - k) + fightY * k); val hx = petX * (1f - k)
         val ca = cos(a); val sa = sin(a); val off = -hx * d * th * asp                      // le compagnon se range d'un côté quand le menu occupe l'autre
         camera(tx + off * ca + sa * cos(el) * d + sx * ca, ty + sin(el) * d + sy, ca * cos(el) * d - off * sa, tx + off * ca + sx * 0.5f, ty + sy * 0.5f, -off * sa, fov, 0.4f, 90f, -sh)
@@ -301,7 +301,7 @@ internal class ArenaScene(first: Buddy, growth: Int, private val picture: (Strin
     }
     private fun lighting() {
         // fin d'après-midi en forêt : un soleil bas et doré passe entre les troncs ; l'ombre est fraîche, un peu verte
-        val l = light; l.set(l.keyDir, -0.62f, 0.62f, 0.34f); l.set(l.keyCol, 3.30f, 2.42f, 1.50f); l.set(l.sky, 0.36f, 0.54f, 0.62f); l.set(l.ground, 0.26f, 0.19f, 0.12f); l.set(l.rim, 3.0f, 2.0f, 1.05f); l.set(l.fog, 0.13f, 0.24f, 0.24f); l.fogK = 0.075f; l.fogStart = camD + 2.2f; l.expo = 0.62f
+        val l = light; l.set(l.keyDir, -0.62f, 0.62f, 0.34f); l.set(l.keyCol, 3.30f, 2.42f, 1.50f); l.set(l.sky, 0.36f, 0.54f, 0.62f); l.set(l.ground, 0.26f, 0.19f, 0.12f); l.set(l.rim, 4.4f, 2.9f, 1.5f); l.set(l.fog, 0.040f, 0.090f, 0.095f); l.fogK = 0.15f; l.fogStart = camD + 2.2f; l.expo = 0.62f
         l.grade[0] = 0.55f; l.grade[1] = 0.34f; l.grade[2] = 1.06f; l.spotCol.fill(0f); l.set(l.fade, 0.16f, 0.22f, 0.17f)
         val dim = show.dim; if (dim > 0f) { val q = 1f - 0.62f * dim; for (i in 0..2) { l.keyCol[i] *= q; l.sky[i] *= q * (if (i == 2) 1.1f else 0.92f); l.ground[i] *= q; l.rim[i] *= q; l.fog[i] *= q } }
         show.lights(l)
@@ -363,6 +363,8 @@ internal class ArenaScene(first: Buddy, growth: Int, private val picture: (Strin
                 GLOW -> sprite(p.x, p.y, p.z, p.s, p.r, p.g, p.b, min(1f, u * 2f), 2f)
                 PAPER, PETAL -> { val c = cos(p.rot); val n = sin(p.rot); val f = cos(p.rot * 1.7f); val s = p.s * min(1f, u * 6f); solid.quad(p.x, p.y, p.z, c * s, n * s * 0.4f, n * s, -n * s * f * 0.7f, c * s * 0.6f, s * f * 0.7f, -n * 0.4f, 0.8f, 0.4f, 0f, 0f, 1f, 1f, p.r, p.g, p.b, 1f, if (p.kind == PETAL) 4f else 0f) } } }
         air(); drawFx()
+        // le flou du lointain est plafonné : les grands troncs restent lisibles
+        val n = 0.4f; val f = 90f; val d = light.focusFar + 0.50f / light.blurFar; far?.cap(extra[3], gen, (f + n) / (f - n) - 2f * f * n / ((f - n) * d))
     }
     /** L'air de la forêt : des rais de lumière entre les troncs, et des graines qui flottent dedans. */
     private fun air() {
@@ -371,9 +373,12 @@ internal class ArenaScene(first: Buddy, growth: Int, private val picture: (Strin
             // en travers du rai, face à l'œil
             val vx = eye[0] - x; val vy = eye[1] - 1.6f; val vz = eye[2] - z; var ax = k[1] * vz - k[2] * vy; var ay = k[2] * vx - k[0] * vz; var az = k[0] * vy - k[1] * vx; val n = kotlin.math.sqrt(ax * ax + ay * ay + az * az); ax *= w / n; ay *= w / n; az *= w / n
             soft.quad(x, 1.9f, z, ax, ay, az, k[0] * l, k[1] * l, k[2] * l, 0f, 0f, 1f, 0f, 0f, 1f, 1f, 1f * a, 0.82f * a, 0.50f * a, 1f, 2f) }
+        // une brume basse entre les fougères, là où le sol rejoint la forêt peinte
+        for (i in 0..6) { val x = -6f + i * 2f + 0.25f * sin(clock * 0.11f + i); sprite(x, 0.75f + 0.12f * (i % 2), -7.2f + 0.7f * (i % 2), 1.75f, haze[0], haze[1], haze[2], 0.62f, 1f) }
         for (i in 0 until motes) { val s = i * 1.618f; val u = (s * 0.37f + clock * (0.012f + 0.010f * (i % 5))) % 1f; val x = -2.6f + 5.2f * ((s * 0.731f + 0.03f * sin(clock * 0.4f + s)) % 1f); val y = 0.15f + 2.6f * u; val z = -2.6f + 4.2f * ((s * 0.417f) % 1f) + 0.2f * sin(clock * 0.3f + s * 3f); val a = sin(PI.toFloat() * u) * (0.45f + 0.45f * sin(clock * (0.9f + 0.1f * (i % 7)) + s * 5f)) * q
             sprite(x + 0.12f * sin(clock * 0.5f + s * 2f), y, z, 0.016f + 0.012f * (i % 3), 1f, 0.80f, 0.42f, a.coerceAtLeast(0f), 2f) }
     }
+    private val haze = floatArrayOf(0.15f, 0.23f, 0.23f)
     /** Graines en suspension ; moins sur un téléphone qui peine. */
     var motes = 36
     /** Petite étoile qui tourne autour d'une tête étourdie. */

@@ -20,9 +20,9 @@ vec3 bump(vec3 n, float h, float k) {
     vec3 g = sign(det) * (dFdx(h) * r + dFdy(h) * s); return normalize(abs(det) * n - k * g);
 }
 float dapple(vec3 p) {
-    vec2 q = p.xz - uKeyDir.xz / uKeyDir.y * p.y; float r = length((q - vec2(0.0, -0.35)) * vec2(0.86, 1.15));
+    vec2 q = p.xz - uKeyDir.xz / uKeyDir.y * p.y; float r = length((q - vec2(0.0, -0.75)) * vec2(0.84, 1.05));
     float t = texture(uNoise, q * 0.105 + vec2(0.31, 0.12)).r * 0.75 + texture(uNoise, q * 0.31).r * 0.25;
-    return mix(1.0, smoothstep(0.50, 0.62, t + 0.42 * smoothstep(3.2, 1.2, r)) * (0.55 + 0.45 * smoothstep(3.6, 2.0, r)), uBack.w);
+    return mix(1.0, smoothstep(0.50, 0.62, t + 0.34 * smoothstep(3.0, 1.0, r)) * (0.55 + 0.45 * smoothstep(3.6, 2.0, r)), uBack.w);
 }
 vec3 sunlit(vec3 base, vec3 n, vec3 wp, float ao, float gloss, float trans, float sh) {
     vec3 v = normalize(uEye - wp); float nl = dot(n, uKeyDir); float nv = max(dot(n, v), 0.0);
@@ -55,7 +55,7 @@ void matter(int m, vec3 o, vec3 on, inout vec3 b, inout vec3 n, inout float ao, 
         vec4 t = tri3(o * vec3(0.62, 0.17, 0.62), on); vec4 u = tri3(o * vec3(1.9, 0.5, 1.9), on); float f = t.b * 0.65 + u.b * 0.35; b *= 0.30 + 1.15 * f * f + 0.25 * u.g; n = bump(n, f, 0.075); ao *= 0.55 + 0.45 * smoothstep(0.25, 0.55, f);
         float mo = smoothstep(0.50, 0.66, t.r + 0.10 * n.z) * smoothstep(3.0, 0.2, vWp.y); b = mix(b, vec3(0.075, 0.115, 0.022) * (0.5 + u.g), mo * 0.8);
     }
-    else if (m == 6) { vec4 t = tri3(o * 1.3, on); vec4 u = tri3(o * 4.7, on); float f = u.a * 0.5 + u.g * 0.5; b *= 0.45 + 0.75 * f + 0.45 * t.r; n = bump(n, f, 0.030); trans = 0.35; }
+    else if (m == 6) { vec4 t = tri3(o * 1.3, on); vec4 u = tri3(o * 4.7, on); float f = u.g * 0.7 + u.r * 0.3; b *= 0.40 + 0.80 * f + 0.45 * t.r; n = bump(n, f, 0.030); trans = 0.30; }
     else if (m == 7) { vec4 t = tri3(o * 2.2, on); b *= 0.72 + 0.50 * smoothstep(0.05, 0.40, t.a) * (0.8 + 0.4 * t.r); n = bump(n, smoothstep(0.0, 0.30, t.a), 0.012); }
 }
 """
@@ -75,12 +75,12 @@ void main() {
         vec2 p = vWp.xz; vec4 a = texture(uNoise, p * 0.155); vec4 b = texture(uNoise, p.yx * 0.52 + 0.37); vec4 d = texture(uNoise, p * 1.7 + 0.11);
         float e = smoothstep(0.36, 0.64, vCol.r + (a.r - 0.5) * 0.55 + (b.g - 0.5) * 0.35);
         float crumbs = smoothstep(0.62, 0.80, b.a * 0.5 + d.g * 0.5);
-        vec3 earth = mix(vec3(0.105, 0.055, 0.032), vec3(0.270, 0.152, 0.084), clamp(a.r * 0.7 + b.r * 0.5 - 0.1, 0.0, 1.0)) * (0.78 + 0.44 * d.g); earth = mix(earth, earth * 0.62, crumbs * 0.6);
+        vec3 earth = mix(vec3(0.080, 0.040, 0.024), vec3(0.235, 0.122, 0.064), clamp(a.r * 0.7 + b.r * 0.5 - 0.1, 0.0, 1.0)) * (0.78 + 0.44 * d.g); earth = mix(earth, earth * 0.62, crumbs * 0.6);
         float lit = smoothstep(0.52, 0.64, b.a + 0.35 * (a.g - 0.5)); vec3 moss = mix(vec3(0.036, 0.062, 0.014), vec3(0.120, 0.165, 0.032), clamp(b.g * 0.8 + d.r * 0.4 - 0.1, 0.0, 1.0)); moss = mix(moss, vec3(0.135, 0.070, 0.030) * (0.6 + 0.8 * d.g), lit * 0.55 * (1.0 - vCol.g));
-        base = mix(moss, earth, e); float h = mix(b.g * 0.05 + d.g * 0.03, b.r * 0.030 + d.g * 0.010 - crumbs * 0.012, e); n = bump(n, h, 0.45 / (1.0 + 60.0 * length(fwidth(p)))); trans = 0.0; gloss = 0.0;
+        base = mix(moss, earth, e); float h = mix(b.g * 0.05 + d.g * 0.03, b.r * 0.030 + d.g * 0.010 - crumbs * 0.012, e); n = bump(n, h, 0.28 / (1.0 + 60.0 * length(fwidth(p)))); trans = 0.0; gloss = 0.0;
         sh = shadowAt(vSh) * dapple(vWp); ao *= contact(vWp, vec3(0.0, 1.0, 0.0));
     } else {
-        if (!gl_FrontFacing && (uMat.w > 0.5 || m == 3 || m == 4)) n = -n;
+        if (m == 3 || m == 4) n = faceforward(n, vWp - uEye, n); else if (!gl_FrontFacing && uMat.w > 0.5) n = -n;
         matter(m, vObj, abs(normalize(vN)), base, n, ao, trans);
         sh = (uKind > 4.5 ? 1.0 : shadowAt(vSh)) * dapple(vWp);
         if (uKind < 4.5) ao *= 0.35 + 0.65 * contact(vWp, n);
@@ -219,7 +219,7 @@ void main() {
         vec3 skin = uLidCol * uLidCol * vLit * (0.75 + 0.25 * smoothstep(0.0, 0.35, lid)); float ink = aa(abs(lid - 0.02) - 0.050 - 0.05 * uLid.w, px * 1.5); skin = mix(skin, vec3(0.012, 0.008, 0.008), ink * 0.9);
         c = mix(ball, skin, aa(-lid, px * 1.5));
     } else {
-        float trans = 0.0; float gloss = fract(vUV.x); int m = int(vUV.x); if (!gl_FrontFacing) n = -n; matter(m, vObj, abs(normalize(vRn)), base, n, ao, trans);
+        float trans = 0.0; float gloss = fract(vUV.x); int m = int(vUV.x); if (m == 3 || m == 4) n = faceforward(n, vWp - uEye, n); matter(m, vObj, abs(normalize(vRn)), base, n, ao, trans);
         c = sunlit(base, n, vWp, ao, gloss, trans, shadowAt(vSh)); glow = vUV.y; c += base * glow * 2.2;
     }
     c = fogged(c * uTint.rgb, vWp); frag = vec4(sqrt(aces(c)), uTint.a < 0.999 ? uTint.a : 1.0);
@@ -227,7 +227,7 @@ void main() {
 """
 
     /** Le fond peint : une image tendue derrière la clairière, qui bouge à peine moins que le reste. */
-    const val FAR_VS = HEAD + "layout(location = 0) in vec2 aPos; uniform vec4 uCrop; out vec2 vUV; out vec2 vP;\nvoid main() { vP = aPos * 0.5 + 0.5; vUV = uCrop.xy + vec2(vP.x, 1.0 - vP.y) * uCrop.zw; gl_Position = vec4(aPos, 0.0, 1.0); }\n"
+    const val FAR_VS = HEAD + "layout(location = 0) in vec2 aPos; uniform vec4 uCrop; uniform float uDeep; out vec2 vUV; out vec2 vP;\nvoid main() { vP = aPos * 0.5 + 0.5; vUV = uCrop.xy + vec2(vP.x, 1.0 - vP.y) * uCrop.zw; gl_Position = vec4(aPos, uDeep, 1.0); }\n"
     const val FAR_FS = HEAD + """
 in vec2 vUV; in vec2 vP; uniform sampler2D uTex; uniform vec3 uTone; out vec4 frag;
 void main() { frag = vec4(texture(uTex, vUV).rgb * uTone, 0.0); }

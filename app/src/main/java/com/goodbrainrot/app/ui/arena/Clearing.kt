@@ -28,7 +28,7 @@ internal class Clearing(private val b: MB) {
     private val rnd = Random(12)
 
     /** Hauteur du sol ; 0 dans le rond. */
-    fun height(x: Float, z: Float): Float { val r = sqrt(x * x + z * z); val k = sstep(2.55f, 5.5f, r); val bumps = (SN.fbm(x * 0.55f + 40f, z * 0.55f + 40f, 3, 5) - 0.42f) * 0.75f; return k * bumps + 0.055f * max(0f, -z - 3.4f) * k - 0.02f * sstep(2.0f, 2.5f, r) + 0.03f * (SN.vn(x * 2.7f + 50f, z * 2.7f + 50f, 8) - 0.5f) * sstep(2.3f, 3f, r) }
+    fun height(x: Float, z: Float): Float { val r = sqrt(x * x + z * z); val k = sstep(2.55f, 5.5f, r); val bumps = (SN.fbm(x * 0.55f + 40f, z * 0.55f + 40f, 3, 5) - 0.42f) * 0.75f; return k * bumps + 0.020f * max(0f, -z - 3.4f) * k - 0.02f * sstep(2.0f, 2.5f, r) + 0.03f * (SN.vn(x * 2.7f + 50f, z * 2.7f + 50f, 8) - 0.5f) * sstep(2.3f, 3f, r) }
 
     private fun MB.slab(x: Float, y: Float, z: Float, w: Float, h: Float, d: Float, turn: Float, seed: Int, c: FloatArray, lat: Int = 12, lon: Int = 22) {
         push(); translate(x, y, z); rotate(turn, 0f, 1f, 0f); rotate(rnd.nextInt(9) - 4f, 1f, 0f, 0f); val q = nv
@@ -36,7 +36,7 @@ internal class Clearing(private val b: MB) {
         for (i in q until nv) { val o = i * 12; val nn = SN.fbm3(v[o] * 3.1f + seed, v[o + 1] * 3.1f + 7f, v[o + 2] * 3.1f + 3f, 3, seed) - 0.5f; for (e in 0..2) v[o + e] += v[o + 3 + e] * nn * 0.16f * minOf(w, d) * (if (e == 1) 0.35f else 1f) }
         pop()
     }
-    private val lf = rgb(0x7FA43A); private val df = rgb(0x2B5628)
+    private val lf = rgb(0x6E9236); private val df = rgb(0x2C5030)
     private fun MB.fern(x: Float, z: Float, s: Float, fronds: Int, pairs: Int, teeth: Int, seed: Int) { val y = height(x, z)
         for (i in 0 until fronds) { push(); translate(x, y - 0.03f, z); rotate(i * 360f / fronds + 30f * SN.hash(i, seed, 2), 0f, 1f, 0f); rotate(-(24f + 30f * SN.hash(i, seed, 3)), 1f, 0f, 0f); val k = s * (0.75f + 0.45f * SN.hash(i, seed, 4)); val sh = 0.72f + 0.38f * SN.hash(i, seed, 5); fun q(c: FloatArray) = FloatArray(3) { c[it] * sh }
             frond(k, k * 0.27f, pairs, teeth, 0.42f, 0.10f * (SN.hash(i, seed, 6) - 0.5f), q(lf), q(df), 0.14f, 0.008f * s, seed + i); pop() } }
@@ -47,7 +47,7 @@ internal class Clearing(private val b: MB) {
         wild(BARK, 0.02f) { lathe(ys, rs, 56, disp = { u, w -> 1f + exp(-w * 9f) * 0.30f * (SN.vn(u * 7f, 1f, seed, 7) - 0.5f) * 2f + 0.07f * (SN.fbm(u * 9f, w * 7f, 3, seed + 3, 9, 0) - 0.5f) * 2f + 0.028f * sin(u * TAU * 23f + 6f * SN.vn(u * 5f, w * 9f, seed, 5)) }, color = { _, _ -> paint(rgb(0xB9846A)) }) } }) }
 
     init {
-        ground = take { val rr = floatArrayOf(0f, .4f, .8f, 1.2f, 1.6f, 1.9f, 2.1f, 2.25f, 2.4f, 2.55f, 2.7f, 2.9f, 3.1f, 3.4f, 3.7f, 4.1f, 4.6f, 5.2f, 6f, 7f, 8.2f, 10f, 12.5f, 16f); val n = 96; val p = FloatArray(rr.size * (n + 1) * 3); val ref = FloatArray(p.size) { if (it % 3 == 1) 1f else 0f }; val cl = FloatArray(rr.size * (n + 1) * 4)
+        ground = take { val rr = floatArrayOf(0f, .4f, .8f, 1.2f, 1.6f, 1.9f, 2.1f, 2.25f, 2.4f, 2.55f, 2.7f, 2.9f, 3.1f, 3.4f, 3.7f, 4.1f, 4.6f, 5.2f, 6f, 7f, 8.2f, 9.6f, 11f); val n = 96; val p = FloatArray(rr.size * (n + 1) * 3); val ref = FloatArray(p.size) { if (it % 3 == 1) 1f else 0f }; val cl = FloatArray(rr.size * (n + 1) * 4)
             for (i in rr.indices) for (j in 0..n) { val a = (j % n) * TAU / n; val k = i * (n + 1) + j; val x = sin(a) * rr[i]; val z = cos(a) * rr[i]; p[k * 3] = x; p[k * 3 + 1] = height(x, z); p[k * 3 + 2] = z
                 val e = (1f - 0.62f * sstep(2.05f, 2.55f, rr[i]) - 0.38f * sstep(2.6f, 3.4f, rr[i])).coerceIn(0f, 1f); cl[k * 4] = e; cl[k * 4 + 1] = 0f; cl[k * 4 + 3] = 1f - 0.35f * sstep(0.12f, 0f, abs(rr[i] - 2.62f)) }
             grid(rr.size, n + 1, p, FloatArray(rr.size * (n + 1) * 2), ref, cl, true) }
