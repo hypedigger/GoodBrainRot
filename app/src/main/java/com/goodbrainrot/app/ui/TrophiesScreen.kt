@@ -78,12 +78,11 @@ private class GameRecord(val route: String, val name: String, val icon: Int, val
 
 @Composable
 fun TrophiesScreen(onOpenActivity: (String) -> Unit, onBack: () -> Unit) {
-    val context = LocalContext.current
     val profile by Profiles.version
     val stats = Stats.version.intValue
     val scores = HighScores.version.value
     val child = remember(profile) { Profiles.current() }
-    val album = remember(profile, stats) { albumCount(context) }
+    val album = rememberAlbum(profile, stats)?.let { albumCount(it) }
     val quizStars by Settings.quizStars
     val circuits by Settings.vroumStars
     val precision by Settings.gardenPrecision
@@ -207,8 +206,9 @@ private fun Shelf(seed: Int, title: String, icon: @Composable () -> Unit, onPlay
     }
 }
 
+/** [count] null : pas encore compté (le tout premier instant), les chiffres et la jauge arrivent ensuite sans rien déplacer. */
 @Composable
-private fun AlbumBanner(count: Pair<Int, Int>, onClick: () -> Unit) {
+private fun AlbumBanner(count: Pair<Int, Int>?, onClick: () -> Unit) {
     val title = stringResource(R.string.album_title)
     Row(
         Modifier.fillMaxWidth().quizPaper(2, 26.dp, color = Color(0xFFFFE3EC), lift = 6.dp)
@@ -220,9 +220,9 @@ private fun AlbumBanner(count: Pair<Int, Int>, onClick: () -> Unit) {
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 QuizText(title, maxSp = 22f, modifier = Modifier.weight(1f, fill = false))
-                QuizText("${count.first} / ${count.second}", maxSp = 17f, weight = FontWeight.Bold, color = CoinInk)
+                if (count != null) QuizText("${count.first} / ${count.second}", maxSp = 17f, weight = FontWeight.Bold, color = CoinInk)
             }
-            Gauge(count.first.toFloat() / count.second.coerceAtLeast(1), Color(0xFFE2659A), Modifier.fillMaxWidth().height(10.dp))
+            Gauge(if (count == null) 0f else count.first.toFloat() / count.second.coerceAtLeast(1), Color(0xFFE2659A), Modifier.fillMaxWidth().height(10.dp))
         }
     }
 }

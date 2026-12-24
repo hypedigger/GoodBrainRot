@@ -73,6 +73,9 @@ fun HomeScreen(onOpenActivity: (String) -> Unit, onOpenOptions: () -> Unit) {
     LaunchedEffect(supportDue, babyMode, showProfile) {
         if (supportDue && !babyMode && !showProfile) { delay(900); showSupport = true }
     }
+    // l'accueil est posé : les fichiers de l'album se lisent en tâche de fond, il s'ouvrira déjà rempli
+    val context = LocalContext.current
+    LaunchedEffect(Unit) { delay(3000); AlbumFiles.load(context) }
     val quiet = showProfile || showSupport          // une fenêtre par-dessus : la mascotte se tait
     if (showSupport) SupportDialog(onClose = { optOut -> showSupport = false; Settings.dismissSupportPrompt(optOut) })
 
