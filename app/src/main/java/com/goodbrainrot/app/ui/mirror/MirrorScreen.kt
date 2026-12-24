@@ -10,6 +10,8 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
@@ -124,6 +126,8 @@ internal fun MirrorScreen(onBack: () -> Unit) {
     var kind by remember { mutableStateOf(Beast.LION) }
     var wish by remember { mutableStateOf<Funny?>(null) }
     val done = remember { mutableStateMapOf<Funny, Boolean>() }
+    /** Combien de fois chaque grimace a été refaite : son bouton bondit à chaque fois. */
+    val again = remember { mutableStateMapOf<Funny, Int>() }
     var touched by remember { mutableStateOf(false) }
     val pictures = remember { mutableStateMapOf<Pair<Beast, Funny>, ImageBitmap>() }
     val lion = remember { Animals.ALL.firstOrNull { it.key == "lion" } }
@@ -164,7 +168,7 @@ internal fun MirrorScreen(onBack: () -> Unit) {
         }
     }
 
-    // ---- une grimace réussie : des étoiles, un saut, et l'étoile sur son bouton
+    // ---- une grimace réussie : des étoiles, un saut, et l'étoile sur son bouton ; refaite, elle fait encore réagir l'animal, avec sa note à elle
     val made: (Funny) -> Unit = { f ->
         val new = done[f] != true; val asked2 = wish == f
         if (new || asked2) {
@@ -173,7 +177,11 @@ internal fun MirrorScreen(onBack: () -> Unit) {
             stage.party(if (all) 4 else if (asked2) 2 else 1)
             if (all) SoundEngine.playVictory() else SoundEngine.playChime()
             if (f == Funny.ROAR) roar()
+        } else {
+            stage.party(1); SoundEngine.playXylo(NOTES[f.ordinal], 700, 0.7f)
+            if (f == Funny.ROAR) roar()
         }
+        again[f] = (again[f] ?: 0) + 1
     }
     remember {
         stage.onMade = { f -> view.post { made(f) } }
@@ -206,7 +214,7 @@ internal fun MirrorScreen(onBack: () -> Unit) {
                         val fit = remember(maxWidth, maxHeight) { fitGrid(6, maxWidth.value, maxHeight.value, gap.value, 0.94f, 210f, 2) }
                         Column(verticalArrangement = Arrangement.spacedBy(gap)) {
                             Funny.entries.chunked(fit.cols).forEach { row ->
-                                Row(horizontalArrangement = Arrangement.spacedBy(gap)) { for (f in row) FunnyKey(f, pictures[kind to f], fit.w.dp, fit.h.dp, wish == f, done[f] == true) { pick(f) } }
+                                Row(horizontalArrangement = Arrangement.spacedBy(gap)) { for (f in row) FunnyKey(f, pictures[kind to f], fit.w.dp, fit.h.dp, wish == f, done[f] == true, again[f] ?: 0) { pick(f) } }
                             }
                         }
                     }
@@ -273,12 +281,17 @@ private fun paper(f: Funny) = when (f) {
     Funny.KISS -> Color(0xFFE6D8F7); Funny.WINK -> Color(0xFFCFE6FB); Funny.SURPRISE -> Color(0xFFD5F1EE)
 }
 
+/** Une note par grimace, toutes joyeuses ensemble (gamme de cinq notes). */
+private val NOTES = doubleArrayOf(523.25, 783.99, 880.0, 1046.5, 1174.66, 1318.51)
+
 @Composable
-private fun FunnyKey(f: Funny, picture: ImageBitmap?, w: Dp, h: Dp, wanted: Boolean, done: Boolean, onPick: () -> Unit) {
+private fun FunnyKey(f: Funny, picture: ImageBitmap?, w: Dp, h: Dp, wanted: Boolean, done: Boolean, again: Int, onPick: () -> Unit) {
+    val jump = remember { Animatable(0f) }
+    LaunchedEffect(again) { if (again > 0) { jump.snapTo(1f); jump.animateTo(0f, tween(620)) } }
     val touch = remember { MutableInteractionSource() }; val press = pressed(touch); val name = stringResource(nameOf(f))
     val lift by animateFloatAsState(if (wanted) 1f else 0f, spring(dampingRatio = 0.5f, stiffness = 380f), label = "lift")
     val star by animateFloatAsState(if (done) 1f else 0f, spring(dampingRatio = 0.4f, stiffness = 300f), label = "star")
-    Box(Modifier.size(w, h).graphicsLayer { val k = press * (1f + 0.035f * lift); scaleX = k; scaleY = k; rotationZ = (if (f.ordinal % 2 == 0) -1.3f else 1.3f) * lift }) {
+    Box(Modifier.size(w, h).graphicsLayer { val j = jump.value; val k = press * (1f + 0.035f * lift + 0.13f * sin(j * PI.toFloat())); scaleX = k; scaleY = k; rotationZ = (if (f.ordinal % 2 == 0) -1.3f else 1.3f) * lift + 5f * sin(j * 4f * PI.toFloat()) * j }) {
         Column(
             Modifier.fillMaxSize().quizPaper(f.ordinal * 5 + 3, w * 0.18f, color = if (wanted) Color(0xFFFFDC6E) else paper(f), lift = if (wanted) 6.dp else 3.dp)
                 .clickable(touch, null, role = Role.Button, onClick = onPick).semantics { contentDescription = name; selected = wanted }.padding(horizontal = w * 0.05f),
@@ -287,7 +300,7 @@ private fun FunnyKey(f: Funny, picture: ImageBitmap?, w: Dp, h: Dp, wanted: Bool
             Box(Modifier.weight(1f).fillMaxWidth().padding(top = h * 0.03f), contentAlignment = Alignment.Center) { if (picture != null) Image(picture, null, Modifier.fillMaxSize(), contentScale = ContentScale.Fit) }
             Box(Modifier.height(h * 0.21f).padding(bottom = h * 0.035f), contentAlignment = Alignment.Center) { QuizText(name, maxSp = (h.value * 0.135f).coerceIn(11f, 22f), minSp = 8f) }
         }
-        if (star > 0.01f) Canvas(Modifier.align(Alignment.TopEnd).padding(w * 0.03f).size(w * 0.24f).graphicsLayer { scaleX = star; scaleY = star; rotationZ = 12f - 90f * (1f - star) }) { starIcon() }
+        if (star > 0.01f) Canvas(Modifier.align(Alignment.TopEnd).padding(w * 0.03f).size(w * 0.24f).graphicsLayer { val j = jump.value; val s = star * (1f + 0.6f * sin(j * PI.toFloat())); scaleX = s; scaleY = s; rotationZ = 12f - 90f * (1f - star) + 360f * j }) { starIcon() }
     }
 }
 

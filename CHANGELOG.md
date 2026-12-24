@@ -1,5 +1,9 @@
 # Nouveautés — GoodBrainRot
 
+## 6.8 — 2026-12-24
+- **Livres animés et histoire du soir : la belle voix de l'appli** les raconte maintenant du début à la fin, dans les cinq langues. La voix du téléphone n'y parle plus.
+- **Miroir magique :** une grimace déjà réussie fait encore réagir l'animal à chaque fois : des étoiles, un saut, une note à elle, et son bouton qui bondit.
+
 ## 6.7 — 2026-12-24
 - **Saut vers les étoiles :** la montgolfière repose toujours la grenouille sur son nuage. Avant, elle pouvait repartir dans le vide et tourner en boucle. Les sauts sont plus doux sur les côtés, et un simple toucher suffit pour viser un nuage.
 - **Nouveau menu « Découvre »** à la place d'« Écoute » : le corps, l'espace, le dinosaure, les cris, les véhicules et les histoires, tout ce qu'on explore sans question ni score.

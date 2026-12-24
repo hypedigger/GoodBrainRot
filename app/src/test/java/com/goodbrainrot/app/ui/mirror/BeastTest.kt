@@ -22,6 +22,18 @@ class BeastTest {
         p.fill(0f); assertTrue(Funny.entries.none { it.seen(p) })
     }
 
+    /** Une grimace déjà réussie compte encore : une fois à chaque fois qu'on la refait, jamais en boucle tant qu'on la tient. */
+    @Test fun aFaceMadeAgainCountsAgain() {
+        for (f in Funny.entries) {
+            val w = FunnyWatch(); val made = ArrayList<Funny>(); val p = FloatArray(FaceMood.COUNT); val calm = FloatArray(FaceMood.COUNT)
+            f.pose(p); if (f == Funny.SMILE || f == Funny.KISS) { p[FaceMood.BLINK_L] = 0f; p[FaceMood.BLINK_R] = 0f }
+            for (n in 1..4) {
+                repeat(120) { w.update(1f / 60f, p) { made.add(it) } }; assertEquals("$f tenue", List(n) { f }, made)
+                repeat(30) { w.update(1f / 60f, if (n % 2 == 0) calm else null) { made.add(it) } }; assertEquals("$f", n, made.size)
+            }
+        }
+    }
+
     @Test fun itCopiesThenLivesItsOwnLife() {
         val m = BeastMotion(4); m.enter(); val face = FloatArray(FaceMood.COUNT); face[FaceMood.OPEN] = 1f; face[FaceMood.YAW] = 0.4f; face[FaceMood.BLINK_L] = 1f
         repeat(30) { m.update(1f / 60f, face) }

@@ -30,6 +30,20 @@ internal enum class Funny(private vararg val set: Pair<Int, Float>) {
     }
 }
 
+/** Une grimace tenue un petit instant est reconnue, à chaque fois qu'elle est refaite ; il faut la relâcher entre deux. */
+internal class FunnyWatch {
+    private val held = FloatArray(Funny.entries.size); private val latched = BooleanArray(Funny.entries.size)
+    /** [face] : ce que fait l'enfant, ou null si on ne le voit pas ; [made] est appelé une fois par grimace réussie. */
+    fun update(dt: Float, face: FloatArray?, made: (Funny) -> Unit) {
+        for (f in Funny.entries) {
+            val i = f.ordinal; val here = face != null && f.seen(face)
+            held[i] = if (here) held[i] + dt else max(0f, held[i] - dt * 2f)
+            if (held[i] > 0.24f && !latched[i]) { latched[i] = true; made(f) }
+            if (held[i] <= 0f) latched[i] = false; held[i] = min(held[i], 0.6f)
+        }
+    }
+}
+
 /**
  * Ce que fait l'animal à chaque instant : la grimace qu'on lui demande, sinon le visage de l'enfant, sinon sa petite vie.
  * Kotlin pur. Tout est lissé : une lecture qui saute ne fait jamais sursauter l'animal.
@@ -63,7 +77,7 @@ internal class BeastMotion(seed: Int = 7) {
     val gone get() = !there && presence < 0.03f
     fun show(f: Funny, seconds: Float = 1.7f) { showing = f; showLeft = seconds; idleIn = 4f + rnd.nextFloat() * 3f }
     val busy get() = showLeft > 0f
-    fun party(n: Int = 2) { hops = n; wave = 1.4f }
+    fun party(n: Int = 2) { hops = max(hops, n); wave = 1.4f }      // (un petit bravo n'écourte jamais une grande fête)
     fun poke() { squashV -= 2.6f; blink = 1f }
     fun look(x: Float, y: Float) { fx = x.coerceIn(-1f, 1f); fy = y.coerceIn(-1f, 1f); fingerFor = 0.25f }
 
