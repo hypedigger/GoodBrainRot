@@ -26,7 +26,7 @@ vec3 lin(vec3 c) { return c * c * (0.30 + 0.70 * c); }
 uniform float uTime; uniform vec4 uBend; uniform int uKind;
 vec3 turn(vec4 q, vec3 v) { return v + 2.0 * cross(q.xyz, cross(q.xyz, v) + q.w * v); }
 void bend(inout vec3 p, inout vec3 n, float k, float ph) {
-  if (uKind == 1) { float a = (0.30 + 0.62 * sin(uTime * 7.5 + ph * 6.2832 - k * 0.7)) * min(k * 1.6, 1.0); float s = p.z < 0.0 ? -1.0 : 1.0; float c = cos(a); float d = sin(a) * s; p.yz = vec2(p.y * c + p.z * d, p.z * c - p.y * d); n.yz = vec2(n.y * c + n.z * d, n.z * c - n.y * d); }
+  if (uKind == 1) { float w = uTime * 9.0 + ph * 6.2832; float a = (0.42 + 0.78 * sin(w - k * 1.1) + 0.10 * sin(w * 2.0 - k * 2.6)) * min(k * 1.6, 1.0); p.y -= 0.10 * sin(w - 0.5); p.x += 0.03 * k * cos(w); float s = p.z < 0.0 ? -1.0 : 1.0; float c = cos(a); float d = sin(a) * s; p.yz = vec2(p.y * c + p.z * d, p.z * c - p.y * d); n.yz = vec2(n.y * c + n.z * d, n.z * c - n.y * d); }
   else if (uKind == 2) { float a = k * k; p.x += a * 0.22 * sin(uTime * 1.1 + ph * 6.2832 + p.y * 0.35); p.z += a * 0.14 * cos(uTime * 0.9 + ph * 9.0 + p.y * 0.3); }
   else if (uKind == 3) { float a = 1.0 + 0.022 * sin(uTime * 1.6 + ph * 6.2832) * k; p.xz *= a; p.y *= 2.0 - a; }
   else if (uKind == 4) { float a = (0.20 + 0.60 * sin(uTime * 2.1 + ph * 6.2832 - k * 0.9)) * k; float s = p.z < 0.0 ? -1.0 : 1.0; float c = cos(a); float d = sin(a) * s; p.yz = vec2(p.y * c + p.z * d, p.z * c - p.y * d); n.yz = vec2(n.y * c + n.z * d, n.z * c - n.y * d); }
@@ -43,7 +43,7 @@ layout(location = 5) in vec4 iPos; layout(location = 6) in vec4 iRot; layout(loc
 uniform mat4 uVp; out vec3 vP; out vec3 vN; out vec2 vUv; out vec4 vC; out vec3 vM; flat out float vL; flat out float vFade;
 void main() {
   vec3 p = aP; vec3 n = aN.xyz; bend(p, n, max(aN.w, 0.0), iFx.y); p.y *= iFx.x; n.y /= iFx.x; p = turn(iRot, p * iPos.w) + iPos.xyz;
-  vP = p; vN = turn(iRot, n); vUv = vec2(aUv.x, aUv.y); vC = vec4(aC.rgb * mix(vec3(1.0), iTint.rgb, aM.y), aC.a); vM = vec3(aM.z * (1.0 + iFx.z), aM.w, iFx.z); vL = floor(aM.x * 255.0 + 0.5); vFade = iTint.a * 2.03; gl_Position = uVp * vec4(p, 1.0);
+  vP = p; vN = turn(iRot, n); vUv = vec2(aUv.x, aUv.y); vC = vec4(aC.rgb * mix(vec3(1.0), iTint.rgb, aM.y), aC.a); vM = vec3(aM.z * (1.0 + max(iFx.z, 0.0)), aM.w, iFx.z); vL = floor(aM.x * 255.0 + 0.5); vFade = iTint.a * 2.03; gl_Position = uVp * vec4(p, 1.0);
 }
 """
     fun shadowVs() = HEAD + VERT_IN + DEFORM + "uniform mat4 uVp; void main() { vec3 p = aP; vec3 n = aN.xyz; bend(p, n, max(aN.w, 0.0), iFx.y); p.y *= iFx.x; gl_Position = uVp * vec4(turn(iRot, p * iPos.w) + iPos.xyz, 1.0); }"
@@ -59,7 +59,7 @@ void main() { vP = aP; vN = aN; vUv = aUv; vC = vec4(1.0); vM = vec3(0.0, 0.10, 
     fun solidFs(soft: Boolean, fine: Boolean, lamps: Int, cape: Boolean) = HEAD + (if (soft) "#define SOFT\n" else "") + (if (fine) "#define FINE\n" else "") + (if (cape) "#define CAPE\n" else "") + "#define LAMPS $lamps\n#define CELLS $CELLS\n#define CELL ${CELL}\n" + AIR + """
 in vec3 vP; in vec3 vN; in vec2 vUv; in vec4 vC; in vec3 vM; flat in float vL; flat in float vFade;
 uniform sampler2DArray uTex; uniform highp sampler2D uLamp; uniform sampler2DShadow uShT; uniform mat4 uSh; uniform vec3 uShP;
-uniform vec3 uKey; uniform vec3 uKeyC; uniform vec3 uSkyC; uniform vec3 uGndC; uniform vec4 uRim; uniform vec4 uWin; uniform vec4 uHeroL; uniform vec3 uHeroC; uniform vec4 uGlowAt; uniform vec3 uGlowC; uniform vec4 uFlash;
+uniform vec3 uKey; uniform vec3 uKeyC; uniform vec3 uSkyC; uniform vec3 uGndC; uniform vec4 uRim; uniform vec4 uWin; uniform vec4 uHeroL; uniform vec3 uHeroC; uniform vec4 uGlowAt; uniform vec3 uGlowC; uniform vec4 uFlash; uniform vec4 uBack;
 out vec4 o;
 float shade(vec3 p, vec3 n) {
   vec4 s = uSh * vec4(p + n * uShP.y, 1.0); vec3 c = s.xyz * 0.5 + 0.5; vec2 e = abs(s.xy); float edge = 1.0 - smoothstep(0.84, 0.99, max(e.x, e.y)); if (edge <= 0.0 || c.z > 1.0) return 1.0; float t = uShP.x; float a = 0.0;
@@ -121,7 +121,9 @@ void main() {
   float fr = pow(1.0 - nv, 3.0); c += uRim.rgb * fr * ao * (0.35 + 0.65 * clamp(dot(n, vec3(0.35, 0.80, -0.48)), 0.0, 1.0)) * (0.12 + col);
   if (uHeroL.w > 0.0) { float l = clamp((dot(n, uHeroL.xyz) + 0.45) / 1.45, 0.0, 1.0); c += col * uHeroC * l * l * mix(ao, 1.0, 0.3) * uHeroL.w; vec3 hh = normalize(uHeroL.xyz + v); c += uHeroC * pow(max(dot(n, hh), 0.0), mix(12.0, 260.0, gloss)) * (0.02 + 0.9 * gloss * gloss) * uHeroL.w; c += uRim.rgb * pow(1.0 - nv, 2.2) * clamp(dot(n, normalize(vec3(-0.45, 0.55, -0.7))) + 0.25, 0.0, 1.0) * 1.7; }
   c += lin(vC.rgb) * vM.x * 5.2 * (0.75 + 0.5 * t.r); c = mix(c, uFlash.rgb, uFlash.a * (0.25 + 0.75 * fr));
-  o = leave(fog(c, vP), coc(vP));
+  if (vM.z < 0.0) { float e = 1.0 - nv; c += vec3(1.0, 0.56, 0.20) * -vM.z * (e * e * e * (0.25 + 0.75 * clamp(n.y * 0.6 + 0.6, 0.0, 1.0)) * 1.1 + 0.16 * col); }
+  float back = uHeroL.w > 0.0 ? 0.0 : smoothstep(uBack.x, uBack.x - 1.6, vP.z) * uBack.y; { float l = dot(c, vec3(0.25, 0.62, 0.13)); c = mix(c, mix(vec3(l), c, 0.70) * 0.70 + (uFogA + uFogB) * 0.22, back); }
+  o = leave(fog(c, vP), max(coc(vP), back * uBack.z));
 }
 """
 
@@ -136,16 +138,17 @@ void main() { float e = 1.0 - vQ.x * vQ.x; float s = texture(uTex, vec3(vQ.x * 0
     // ------------------------------------------------------------------ lueurs, flammes, étincelles, poussière
     fun fxVs() = HEAD + "layout(location = 0) in vec2 aQ; layout(location = 1) in vec4 aC; layout(location = 2) in vec4 aK; layout(location = 3) in vec4 aR; uniform mat4 uVp; uniform vec3 uRt; uniform vec3 uUp; out vec2 vQ; out vec4 vK; out vec3 vP; flat out vec2 vT; void main() { float c = cos(aR.y); float s = sin(aR.y); vec2 q = vec2(aQ.x * aR.z, aQ.y); q = vec2(q.x * c - q.y * s, q.x * s + q.y * c); vQ = aQ; vK = aK; vT = vec2(aR.x, aR.w); vP = aC.xyz + (uRt * q.x + uUp * q.y) * aC.w; gl_Position = uVp * vec4(vP, 1.0); }"
     fun fxFs() = HEAD + AIR + """
-in vec2 vQ; in vec4 vK; in vec3 vP; flat in vec2 vT; uniform float uTime; out vec4 o;
+in vec2 vQ; in vec4 vK; in vec3 vP; flat in vec2 vT; uniform float uTime; uniform sampler2D uSign; out vec4 o;
 void main() { float r = length(vQ); float a = 0.0; float cover = 0.0; vec3 c = vK.rgb;
   if (vT.x < 0.5) { a = max(0.0, 1.0 - r); a = a * a * (0.35 + 0.65 * a); }                                                   // halo
   else if (vT.x < 1.5) { vec2 q = vQ; float t = uTime * 7.0 + vT.y * 40.0; q.x += (0.10 * sin(t) + 0.06 * sin(t * 2.3 + 1.0)) * (q.y + 1.0) * 0.5; float w = 0.46 * sqrt(max(0.0, (q.y + 0.95) * 0.5)) * (1.0 - smoothstep(-0.2, 1.0, q.y)) * 1.35; float b = smoothstep(w, w * 0.25, abs(q.x)) * smoothstep(-0.95, -0.75, q.y); a = b; c = mix(vec3(1.0, 0.36, 0.07), vec3(1.0, 0.86, 0.50), smoothstep(0.1, 0.8, b)) * (1.3 + b); c = mix(c, vec3(0.25, 0.35, 1.0), smoothstep(-0.55, -0.95, q.y) * 0.5); }   // flamme
   else if (vT.x < 2.5) { vec2 q = abs(vQ); a = exp(-r * r * 11.0) + 0.7 * max(0.0, 1.0 - q.x * 10.0) * (1.0 - q.y) * (1.0 - q.y) + 0.7 * max(0.0, 1.0 - q.y * 10.0) * (1.0 - q.x) * (1.0 - q.x); }   // étincelle
   else if (vT.x < 3.5) { a = smoothstep(1.0, 0.55, r) * 0.8; }                                                                 // poussière, luciole
   else if (vT.x < 4.5) { a = smoothstep(1.0, 0.0, r); a *= a; cover = 0.55; }                                                  // fumée, brume
+  else if (vT.x > 6.5) { vec2 q = vQ * 1.36; vec2 u = vec2((clamp(q.x, -0.99, 0.99) * 0.5 + 0.5 + vT.y) / 3.0, 0.5 - q.y * 0.5); vec2 g = max(abs(q.x), abs(q.y)) < 1.0 ? texture(uSign, u).rg : vec2(0.0); float disc = smoothstep(1.0, 0.80, r); float back = disc * 0.66; a = 1.0; c = mix(vec3(0.05, 0.07, 0.17) * back + c * g.g * 0.38 * disc, vec3(1.0, 0.96, 0.84), g.r); cover = mix(back, 1.0, g.r); if (cover < 0.004) discard; }   // signe
   else if (vT.x < 5.5) { a = smoothstep(0.10, 0.0, abs(r - 0.88)) * 0.9 + 0.10 * smoothstep(0.4, 0.95, r) * step(r, 0.95); }     // onde
   else { float e = smoothstep(0.99, 0.95, r); float rim = pow(clamp(r, 0.0, 1.0), 5.0); vec2 q = vQ - vec2(-0.36, 0.42); float sp = smoothstep(0.26, 0.05, length(q * vec2(1.0, 1.5))); vec3 ir = 0.55 + 0.45 * cos(vec3(0.0, 2.1, 4.2) + r * 5.0 + vQ.x * 2.0 + uTime * 0.7); a = e; c = mix(vK.rgb, ir, 0.45) * (0.05 + 0.75 * rim) + vec3(0.9) * sp * 0.7 + vec3(0.25) * smoothstep(0.35, 0.05, length(vQ - vec2(0.38, -0.45))); cover = 0.06; }   // bulle
-  float z = length(vP - uEye); a *= vK.a; if (vT.x < 3.6 || vT.x > 4.5) a *= mix(1.0, exp(-pow(max(z - uFogP.x, 0.0) * uFogP.y * 0.62, 1.3)), 0.9); if (a < 0.003) discard; o = vec4(c * a, a * cover); }
+  float z = length(vP - uEye); a *= vK.a; if (vT.x < 3.6 || (vT.x > 4.5 && vT.x < 6.5)) a *= mix(1.0, exp(-pow(max(z - uFogP.x, 0.0) * uFogP.y * 0.62, 1.3)), 0.9); if (a < 0.003) discard; o = vec4(c * a, a * cover); }
 """
     // ------------------------------------------------------------------ fond : brume, étoiles, grande lune
     const val QUAD_VS = "#version 300 es\nlayout(location = 0) in vec2 aQ; out vec2 vUv; void main() { vUv = aQ * 0.5 + 0.5; gl_Position = vec4(aQ, 0.0, 1.0); }"

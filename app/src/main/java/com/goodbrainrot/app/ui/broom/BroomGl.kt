@@ -60,10 +60,12 @@ internal class Shot {
 
     /** La cape, déjà maillée : position, normale, trame. */
     var cape: Cape? = null
+    /** Le décor recule : à partir de quelle profondeur, combien, et son flou. */
+    var backZ = -2.0f; var back = 1f; var backBlur = 0.32f
     fun clear() { ni = 0; nl = 0; nb = 0; nf = 0 }
 
     companion object { const val INST = 12; const val MAX = 2600; const val LAMPS = 160; const val BEAMS = 40; const val FX = 900
-        const val HALO = 0; const val FLAME = 1; const val SPARK = 2; const val DOT = 3; const val SMOKE = 4; const val RING = 5; const val BUBBLE = 6 }
+        const val HALO = 0; const val FLAME = 1; const val SPARK = 2; const val DOT = 3; const val SMOKE = 4; const val RING = 5; const val BUBBLE = 6; const val SIGN = 7 }
 }
 
 /** Une sorte d'objet. [bend] : façon de bouger (voir les shaders) ; [cast] : il porte une ombre ; [hero] : il fait partie du héros ; [layer] : place dans l'ordre du tracé. */
@@ -91,7 +93,7 @@ internal class BroomEngine(private val say: (String) -> Unit = {}) {
     var tier = 2; private set
     private var viewW = 1; private var viewH = 1; private var fbW = 1; private var fbH = 1; private var ready = false; private val todo = ArrayDeque<() -> Unit>()
     private lateinit var pSolid: Prog; private lateinit var pCape: Prog; private lateinit var pShadow: Prog; private lateinit var pCapeSh: Prog; private lateinit var pBeam: Prog; private lateinit var pFx: Prog; private lateinit var pSky: Prog; private lateinit var pDown: Prog; private lateinit var pBokeh: Prog; private lateinit var pGlow: Prog; private lateinit var pFinal: Prog
-    private val gpu = HashMap<BMesh, Gpu>(); private var tex = 0; private var texLamp = 0; private var quadVao = 0; private var instVbo = 0; private var fxVbo = 0; private var fxVao = 0; private var beamVbo = 0; private var beamVao = 0; private var capeVao = 0; private var capeVbo = 0; private var capeIbo = 0; private var capeN = 0
+    private val gpu = HashMap<BMesh, Gpu>(); private var tex = 0; private var texLamp = 0; private var texSign = 0; private var quadVao = 0; private var instVbo = 0; private var fxVbo = 0; private var fxVao = 0; private var beamVbo = 0; private var beamVao = 0; private var capeVao = 0; private var capeVbo = 0; private var capeIbo = 0; private var capeN = 0
     private var fboMs = 0; private var rbC = 0; private var rbD = 0; private var fboScene = 0; private var texScene = 0; private var rbD1 = 0; private val fboS = IntArray(4); private val texS = IntArray(4); private var fboSh = 0; private var texSh = 0; private var shSize = 1024
     private val vp = FloatArray(16); private val pr = FloatArray(16); private val vi = FloatArray(16); private val sh = FloatArray(16); private val shV = FloatArray(16); private val shP = FloatArray(16); private val v4 = FloatArray(8); private val fwd = FloatArray(3); private val planes = FloatArray(24)
     private fun floats(n: Int): FloatBuffer = ByteBuffer.allocateDirect(n * 4).order(ByteOrder.nativeOrder()).asFloatBuffer()
@@ -107,7 +109,7 @@ internal class BroomEngine(private val say: (String) -> Unit = {}) {
         val q = floats(8).also { it.put(floatArrayOf(-1f, -1f, 1f, -1f, -1f, 1f, 1f, 1f)).position(0) }; val quad = buffer(GLES30.GL_ARRAY_BUFFER, q, 32); fxVbo = buffer(GLES30.GL_ARRAY_BUFFER, null, Shot.FX * 48); beamVbo = buffer(GLES30.GL_ARRAY_BUFFER, null, Shot.BEAMS * 48); instVbo = buffer(GLES30.GL_ARRAY_BUFFER, null, 64)
         fun quads(vbo: Int): Int { val a = vao(); GLES30.glBindBuffer(GLES30.GL_ARRAY_BUFFER, quad); GLES30.glEnableVertexAttribArray(0); GLES30.glVertexAttribPointer(0, 2, GLES30.GL_FLOAT, false, 8, 0); if (vbo != 0) { GLES30.glBindBuffer(GLES30.GL_ARRAY_BUFFER, vbo); for (i in 0..2) { GLES30.glEnableVertexAttribArray(i + 1); GLES30.glVertexAttribPointer(i + 1, 4, GLES30.GL_FLOAT, false, 48, i * 16); GLES30.glVertexAttribDivisor(i + 1, 1) } }; GLES30.glBindVertexArray(0); return a }
         quadVao = quads(0); fxVao = quads(fxVbo); beamVao = quads(beamVbo)
-        val id = IntArray(1); GLES30.glGenTextures(1, id, 0); texLamp = id[0]; GLES30.glBindTexture(GLES30.GL_TEXTURE_2D, texLamp); GLES30.glTexImage2D(GLES30.GL_TEXTURE_2D, 0, GLES30.GL_RGBA32F, BroomShaders.CELLS, BroomShaders.PER * 2, 0, GLES30.GL_RGBA, GLES30.GL_FLOAT, null); params(GLES30.GL_NEAREST)
+        val id = IntArray(1); GLES30.glGenTextures(1, id, 0); texLamp = id[0]; GLES30.glBindTexture(GLES30.GL_TEXTURE_2D, texLamp); GLES30.glTexImage2D(GLES30.GL_TEXTURE_2D, 0, GLES30.GL_RGBA32F, BroomShaders.CELLS, BroomShaders.PER * 2, 0, GLES30.GL_RGBA, GLES30.GL_FLOAT, null); params(GLES30.GL_NEAREST); texSign = texture(4, 4)
         val s = BroomShaders; todo += { pSky = link(s.QUAD_VS, s.skyFs()) }; todo += { pShadow = link(s.shadowVs(), s.shadowFs()) }; todo += { pCapeSh = link(s.capeShadowVs(), s.shadowFs()) }; todo += { pBeam = link(s.beamVs(), s.beamFs()) }; todo += { pFx = link(s.fxVs(), s.fxFs()) }; todo += { pDown = link(s.QUAD_VS, s.downFs()) }; todo += { pBokeh = link(s.QUAD_VS, s.bokehFs()) }; todo += { pGlow = link(s.QUAD_VS, s.glowFs()) }; todo += lit(tier)
     }
     private fun params(f: Int) { for ((a, b) in arrayOf(GLES30.GL_TEXTURE_WRAP_S to GLES30.GL_CLAMP_TO_EDGE, GLES30.GL_TEXTURE_WRAP_T to GLES30.GL_CLAMP_TO_EDGE, GLES30.GL_TEXTURE_MAG_FILTER to f, GLES30.GL_TEXTURE_MIN_FILTER to f)) GLES30.glTexParameteri(GLES30.GL_TEXTURE_2D, a, b) }
@@ -147,6 +149,8 @@ internal class BroomEngine(private val say: (String) -> Unit = {}) {
     private fun rbo(fmt: Int, w: Int, h: Int, samples: Int): Int { val id = IntArray(1); GLES30.glGenRenderbuffers(1, id, 0); GLES30.glBindRenderbuffer(GLES30.GL_RENDERBUFFER, id[0]); if (samples > 0) GLES30.glRenderbufferStorageMultisample(GLES30.GL_RENDERBUFFER, samples, fmt, w, h) else GLES30.glRenderbufferStorage(GLES30.GL_RENDERBUFFER, fmt, w, h); return id[0] }
     private fun check(w: String) { val s = GLES30.glCheckFramebufferStatus(GLES30.GL_FRAMEBUFFER); if (s != GLES30.GL_FRAMEBUFFER_COMPLETE) throw RuntimeException("$w: 0x${Integer.toHexString(s)}") }
 
+    /** Les signes des arches : trois cases côte à côte, le trait dans le rouge, son halo dans le vert (RVBA, première ligne en haut). */
+    fun signs(d: ByteBuffer, w: Int, h: Int) { d.position(0); GLES30.glActiveTexture(GLES30.GL_TEXTURE0); GLES30.glBindTexture(GLES30.GL_TEXTURE_2D, texSign); GLES30.glTexImage2D(GLES30.GL_TEXTURE_2D, 0, GLES30.GL_RGBA8, w, h, 0, GLES30.GL_RGBA, GLES30.GL_UNSIGNED_BYTE, d) }
     fun resize(w: Int, h: Int) { viewW = max(1, w); viewH = max(1, h); targets() }
     private fun targets() {
         if (fboScene != 0) { GLES30.glDeleteFramebuffers(1, intArrayOf(fboScene), 0); GLES30.glDeleteTextures(1, intArrayOf(texScene), 0); GLES30.glDeleteRenderbuffers(1, intArrayOf(rbD1), 0); GLES30.glDeleteFramebuffers(4, fboS, 0); GLES30.glDeleteTextures(4, texS, 0); GLES30.glDeleteFramebuffers(1, intArrayOf(fboSh), 0); GLES30.glDeleteTextures(1, intArrayOf(texSh), 0); if (fboMs != 0) { GLES30.glDeleteFramebuffers(1, intArrayOf(fboMs), 0); GLES30.glDeleteRenderbuffers(2, intArrayOf(rbC, rbD), 0); fboMs = 0 } }
@@ -228,7 +232,7 @@ internal class BroomEngine(private val say: (String) -> Unit = {}) {
     }
     private fun air(p: Prog, f: Shot) { val a = f.mood.a; p.use(); p.m4("uVp", vp); p.f3("uEye", f.eye, 0); p.f3("uFogA", a, Mood.FOGA); p.f3("uFogB", a, Mood.FOGB); p.f4("uFogP", a, Mood.FOGP); val m = Mood.MOON; val l = sqrt(a[m] * a[m] + a[m + 1] * a[m + 1] + a[m + 2] * a[m + 2]); p.f4("uMoon", a[m] / l, a[m + 1] / l, a[m + 2] / l, a[m + 3]); p.f3("uMoonC", a, Mood.MOONC); p.f4("uFocus", fwd[0], fwd[1], fwd[2], f.focus); p.f3("uCoc", f.free, f.far, f.near); p.f1("uTime", f.time); p.i1("uTex", 0) }
     private fun common(p: Prog, f: Shot) {
-        val a = f.mood.a; air(p, f); p.i1("uShT", 1); p.i1("uLamp", 2); p.m4("uSh", sh); p.f3("uShP", 1f / shSize, 2.6f * f.shR / shSize, 0f); p.f3("uKey", a, Mood.KEY); p.f3("uKeyC", a, Mood.KEYC); p.f3("uSkyC", a, Mood.SKY); p.f3("uGndC", a, Mood.GND); p.f4("uRim", a[Mood.RIM], a[Mood.RIM + 1], a[Mood.RIM + 2], 0f); p.f4("uWin", 7f, a[Mood.WIN + 1], a[Mood.WIN + 2], a[Mood.WIN]); p.f4("uGlowAt", f.glowAt); p.f3("uGlowC", f.glowC, 0); p.f3("uHeroC", a, Mood.HERO); p.f4("uHeroL", 0f, 0f, 1f, 0f); p.f4("uFlash", 0f, 0f, 0f, 0f)
+        val a = f.mood.a; air(p, f); p.i1("uShT", 1); p.i1("uLamp", 2); p.m4("uSh", sh); p.f3("uShP", 1f / shSize, 2.6f * f.shR / shSize, 0f); p.f3("uKey", a, Mood.KEY); p.f3("uKeyC", a, Mood.KEYC); p.f3("uSkyC", a, Mood.SKY); p.f3("uGndC", a, Mood.GND); p.f4("uRim", a[Mood.RIM], a[Mood.RIM + 1], a[Mood.RIM + 2], 0f); p.f4("uWin", 7f, a[Mood.WIN + 1], a[Mood.WIN + 2], a[Mood.WIN]); p.f4("uGlowAt", f.glowAt); p.f3("uGlowC", f.glowC, 0); p.f3("uHeroC", a, Mood.HERO); p.f4("uHeroL", 0f, 0f, 1f, 0f); p.f4("uFlash", 0f, 0f, 0f, 0f); p.f4("uBack", f.backZ, f.back, f.backBlur, 0f)
     }
     private fun scene(f: Shot, fbo: Int, w: Int, h: Int) {
         GLES30.glBindFramebuffer(GLES30.GL_FRAMEBUFFER, fbo); GLES30.glViewport(0, 0, w, h); GLES30.glClearColor(0f, 0f, 0f, 1f); GLES30.glClear(GLES30.GL_COLOR_BUFFER_BIT or GLES30.GL_DEPTH_BUFFER_BIT); GLES30.glEnable(GLES30.GL_CULL_FACE); GLES30.glCullFace(GLES30.GL_BACK)
@@ -243,7 +247,7 @@ internal class BroomEngine(private val say: (String) -> Unit = {}) {
         val s = pSky; air(s, f); val tv = tan(f.fov * PIF / 360f); s.f3("uFw", fwd, 0); s.f3("uRt", vi[0], vi[4], vi[8]); s.f3("uUp", vi[1], vi[5], vi[9]); s.f2("uTan", tv * viewW / viewH, tv); s.f2("uStars", f.mood.a[Mood.STARS], f.mood.a[Mood.STARS + 1]); GLES30.glDepthRangef(1f, 1f); GLES30.glDepthMask(false); GLES30.glBindVertexArray(quadVao); GLES30.glDrawArrays(GLES30.GL_TRIANGLE_STRIP, 0, 4); GLES30.glDepthRangef(0f, 1f)
         GLES30.glEnable(GLES30.GL_BLEND); GLES30.glBlendFuncSeparate(GLES30.GL_ONE, GLES30.GL_ONE_MINUS_SRC_ALPHA, GLES30.GL_ZERO, GLES30.GL_ONE)
         if (f.nb > 0) { val b = pBeam; air(b, f); beamBuf.position(0); beamBuf.put(f.beam, 0, f.nb * 12).position(0); GLES30.glBindBuffer(GLES30.GL_ARRAY_BUFFER, beamVbo); GLES30.glBufferData(GLES30.GL_ARRAY_BUFFER, f.nb * 48, beamBuf, GLES30.GL_STREAM_DRAW); GLES30.glBindVertexArray(beamVao); GLES30.glDrawArraysInstanced(GLES30.GL_TRIANGLE_STRIP, 0, 4, f.nb) }
-        if (f.nf > 0) { val q = pFx; air(q, f); q.f3("uRt", vi[0], vi[4], vi[8]); q.f3("uUp", vi[1], vi[5], vi[9]); fxBuf.position(0); fxBuf.put(f.fx, 0, f.nf * 12).position(0); GLES30.glBindBuffer(GLES30.GL_ARRAY_BUFFER, fxVbo); GLES30.glBufferData(GLES30.GL_ARRAY_BUFFER, f.nf * 48, fxBuf, GLES30.GL_STREAM_DRAW); GLES30.glBindVertexArray(fxVao); GLES30.glDrawArraysInstanced(GLES30.GL_TRIANGLE_STRIP, 0, 4, f.nf) }
+        if (f.nf > 0) { val q = pFx; air(q, f); q.i1("uSign", 3); GLES30.glActiveTexture(GLES30.GL_TEXTURE3); GLES30.glBindTexture(GLES30.GL_TEXTURE_2D, texSign); GLES30.glActiveTexture(GLES30.GL_TEXTURE0); q.f3("uRt", vi[0], vi[4], vi[8]); q.f3("uUp", vi[1], vi[5], vi[9]); fxBuf.position(0); fxBuf.put(f.fx, 0, f.nf * 12).position(0); GLES30.glBindBuffer(GLES30.GL_ARRAY_BUFFER, fxVbo); GLES30.glBufferData(GLES30.GL_ARRAY_BUFFER, f.nf * 48, fxBuf, GLES30.GL_STREAM_DRAW); GLES30.glBindVertexArray(fxVao); GLES30.glDrawArraysInstanced(GLES30.GL_TRIANGLE_STRIP, 0, 4, f.nf) }
         GLES30.glBindVertexArray(0); GLES30.glDepthMask(true); GLES30.glDisable(GLES30.GL_BLEND)
     }
 
