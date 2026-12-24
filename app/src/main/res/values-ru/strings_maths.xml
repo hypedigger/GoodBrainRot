@@ -18,13 +18,13 @@
     <string name="maths_how_many_left">Сколько осталось?</string>
     <string name="maths_how_many_missing">Сколько не хватает?</string>
     <string name="maths_what_time">Который час?</string>
-    <string name="maths_pay">Заплати точную цену</string>
+    <string name="maths_pay">Заплати без сдачи</string>
     <string name="maths_pay_both">Заплати за оба сразу</string>
     <string name="maths_too_much">Это слишком много</string>
     <string name="maths_not_enough">Пока не хватает</string>
 
     <!-- Seulement affichés -->
-    <string name="maths_set_clock">Поставь часы</string>
+    <string name="maths_set_clock">Поставь время на часах</string>
     <string name="maths_is_less">%1$d меньше, чем %2$d</string>
     <string name="maths_is_more">%1$d больше, чем %2$d</string>
     <string name="maths_is_same">%1$d и %2$d равны</string>

@@ -15,7 +15,7 @@
     <string name="mascot_say_two1">Good job! You are learning so fast!</string>
     <string name="mascot_say_two2">Two stars, that is great!</string>
     <string name="mascot_say_one1">We are learning together. Shall we try again?</string>
-    <string name="mascot_say_one2">One star already! Let us win another one!</string>
+    <string name="mascot_say_one2">One star already! Let\'s win another one!</string>
     <string name="mascot_say_song1">What beautiful music!</string>
     <string name="mascot_say_song2">You play so well! I love it!</string>
     <string name="wardrobe_title">BrainRot\'s costumes</string>
@@ -33,7 +33,7 @@
     <string name="costume_graduate">Scholar\'s hat</string>
     <string name="costume_astronaut">Space suit</string>
     <string name="costume_crown">Golden crown</string>
-    <string name="costume_how_colors">Learn 4 colours</string>
+    <string name="costume_how_colors">Learn 4 colors</string>
     <string name="costume_how_flowers">Learn 4 flowers</string>
     <string name="costume_how_songs">Play 2 songs to the end</string>
     <string name="costume_how_jobs">Learn 4 jobs</string>

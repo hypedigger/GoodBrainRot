@@ -1,33 +1,33 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- Quiz « Compte » : une consigne entière par sujet (pluriel, genre et cas justes dans chaque langue) -->
-    <string name="count_how_many_chicks">Combien de poussins ?</string>
+    <string name="count_how_many_chicks">Combien de poussins ?</string>
     <string name="count_the_chicks">Compte les poussins</string>
-    <string name="count_how_many_rabbits">Combien de lapins ?</string>
+    <string name="count_how_many_rabbits">Combien de lapins ?</string>
     <string name="count_the_rabbits">Compte les lapins</string>
-    <string name="count_how_many_cats">Combien de chats ?</string>
+    <string name="count_how_many_cats">Combien de chats ?</string>
     <string name="count_the_cats">Compte les chats</string>
-    <string name="count_how_many_dogs">Combien de chiens ?</string>
+    <string name="count_how_many_dogs">Combien de chiens ?</string>
     <string name="count_the_dogs">Compte les chiens</string>
-    <string name="count_how_many_dolphins">Combien de dauphins ?</string>
+    <string name="count_how_many_dolphins">Combien de dauphins ?</string>
     <string name="count_the_dolphins">Compte les dauphins</string>
-    <string name="count_how_many_cars">Combien de voitures ?</string>
+    <string name="count_how_many_cars">Combien de voitures ?</string>
     <string name="count_the_cars">Compte les voitures</string>
-    <string name="count_how_many_buses">Combien de bus ?</string>
+    <string name="count_how_many_buses">Combien de bus ?</string>
     <string name="count_the_buses">Compte les bus</string>
-    <string name="count_how_many_rockets">Combien de fusées ?</string>
+    <string name="count_how_many_rockets">Combien de fusées ?</string>
     <string name="count_the_rockets">Compte les fusées</string>
-    <string name="count_how_many_stars">Combien d\'étoiles ?</string>
+    <string name="count_how_many_stars">Combien d\'étoiles ?</string>
     <string name="count_the_stars">Compte les étoiles</string>
-    <string name="count_how_many_apples">Combien de pommes ?</string>
+    <string name="count_how_many_apples">Combien de pommes ?</string>
     <string name="count_the_apples">Compte les pommes</string>
     <string name="replay_sound">Réécouter</string>
 
     <!-- Question écrite à côté du haut-parleur (affichée, jamais dite) -->
     <string name="quiz_find_letter">Trouve la lettre %1$s</string>
     <string name="quiz_find_number">Trouve le chiffre %1$s</string>
-    <string name="quiz_whose_sound">Qui fait ce bruit ?</string>
-    <string name="quiz_which_instrument">Quel instrument entends-tu ?</string>
+    <string name="quiz_whose_sound">Qui fait ce bruit ?</string>
+    <string name="quiz_which_instrument">Quel instrument entends-tu ?</string>
     <string-array name="quiz_number_words">
         <item>zéro</item>
         <item>un</item>
@@ -43,9 +43,9 @@
     </string-array>
 
     <!-- Fin de série (affiché, jamais dit) -->
-    <string name="quiz_end_three_stars">Bravo !</string>
-    <string name="quiz_end_two_stars">Bien joué !</string>
-    <string name="quiz_end_one_star">Joli essai !</string>
+    <string name="quiz_end_three_stars">Bravo !</string>
+    <string name="quiz_end_two_stars">Bien joué !</string>
+    <string name="quiz_end_one_star">Joli essai !</string>
     <string name="quiz_end_first_try">%1$d / %2$d du premier coup</string>
     <string name="quiz_end_tap_to_hear">Touche une image pour l’entendre</string>
 

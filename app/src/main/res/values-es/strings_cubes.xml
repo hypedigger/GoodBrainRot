@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="activity_cubes">Cubidú</string>
-    <string name="cube_land_meadow">El prado</string>
+    <string name="cube_land_meadow">La pradera</string>
     <string name="cube_land_beach">La playa</string>
     <string name="cube_land_snow">La nieve</string>
     <string name="cube_plans">Ideas para construir</string>
