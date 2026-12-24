@@ -209,7 +209,7 @@ internal abstract class ToyScene(private val tag: String) : GLSurfaceView.Render
     }
 
     override fun onSurfaceCreated(unused: GL10?, config: EGLConfig?) {
-        gen = ++genCounter; bw = 0; bh = 0; shTex = 0; quad = 0; todo = null
+        gen = ++genCounter; bw = 0; bh = 0; shTex = 0; quad = 0; todo = null; slow.clear()
         val g = gen; val dpy = EGL14.eglGetCurrentDisplay(); val ctx = EGL14.eglGetCurrentContext()
         Thread({ aside(g, dpy, ctx) }, "$tag-gl").apply { isDaemon = true; priority = Thread.NORM_PRIORITY - 1; start() }
     }
