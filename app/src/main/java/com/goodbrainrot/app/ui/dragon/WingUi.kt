@@ -47,13 +47,16 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.ColorMatrix
+import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.DrawScope
@@ -121,7 +124,7 @@ internal fun WingMap(level: Int, look: Int, photos: WingPhotos, onChoose: (Int) 
         }
         Column(Modifier.align(Alignment.BottomCenter).fillMaxWidth().drawBehind { drawRect(Brush.verticalGradient(listOf(Color.Transparent, Color(0x8C0E1A26)), 0f, size.height), Offset(-size.width, 0f), Size(size.width * 3f, size.height * 2f)) }.padding(top = 18.dp, bottom = if (land) 8.dp else 16.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(if (land) 5.dp else 11.dp)) {
             if (land) Row(Modifier.fillMaxWidth().padding(end = 16.dp), verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(5.dp)) { NamePlate(level, big, Modifier.padding(start = 16.dp)); Path(level, disc, photos, onChoose) }
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(5.dp)) { NamePlate(level, big, Modifier.padding(start = 16.dp)); Path(level, disc, photos, onChoose, true) }
                 PlayButton(Modifier.padding(bottom = disc * 0.26f).width(if (big) 230.dp else 158.dp).height(if (big) 88.dp else 62.dp), onPlay)
             } else {
                 Looks(look, total, photos, side, onLook)
@@ -141,12 +144,12 @@ private fun NamePlate(level: Int, big: Boolean, modifier: Modifier) {
 
 /** Le chemin des huit pays : des photos rondes reliées par une ligne d'or. */
 @Composable
-private fun Path(level: Int, disc: Dp, photos: WingPhotos, onChoose: (Int) -> Unit) {
+private fun Path(level: Int, disc: Dp, photos: WingPhotos, onChoose: (Int) -> Unit, soft: Boolean = false) {
     val list = rememberLazyListState(); val context = LocalContext.current; val opened = remember { BooleanArray(WingBook.LEVELS) { WingBook.open(it) } }; val stars = remember { IntArray(WingBook.LEVELS) { WingBook.stars(it) } }
     BoxWithConstraints(Modifier.fillMaxWidth()) {
         val wide = maxWidth; val cell = disc * 1.34f; val all = cell * WingBook.LEVELS; val side = if (all < wide) (wide - all) / 2 else 14.dp
         LaunchedEffect(level) { val px = context.resources.displayMetrics.density; if (all > wide) list.animateScrollToItem(level, -((wide - cell).value * px / 2f).toInt()) }
-        LazyRow(state = list, contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = side)) {
+        LazyRow(if (soft && all > wide) Modifier.graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }.drawWithContent { drawContent(); val f = 26.dp.toPx() / size.width; drawRect(Brush.horizontalGradient(0f to Color.Transparent, f * 0.5f to Color.Black, 1f - f to Color.Black, 1f to Color.Transparent), blendMode = BlendMode.DstIn) } else Modifier, state = list, contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = side)) {
             itemsIndexed(WING_NAMES.toList()) { i, name ->
                 val on = i == level; val open = opened[i]; val k by animateFloatAsState(if (on) 1.12f else 0.90f, spring(dampingRatio = 0.5f, stiffness = 340f), label = "disc"); val shake = remember { Animatable(0f) }; var hits by remember { mutableStateOf(0) }
                 LaunchedEffect(hits) { if (hits > 0) { shake.snapTo(1f); shake.animateTo(0f, tween(380)) } }
