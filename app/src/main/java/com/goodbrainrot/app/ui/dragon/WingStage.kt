@@ -82,8 +82,9 @@ internal class WingStage {
                 fov = (if (tall) 68f else 58f) + 9f * kick
             }
             else -> { // la fête : on s'éloigne en tournant, le pays entier apparaît
-                orbit += dt * (if (s.state == WingSim.State.WAIT) 0.08f else 0.17f); val u = if (s.state == WingSim.State.FEAST) step01(0.6f, 7f, s.since) else 0f; val r = if (tall) mix(19f, 20.5f, u) else mix(12.5f, 13.2f, u); val a0 = if (tall) 0.26f + 0.30f * sin(orbit) else 0.58f + 1.05f * sin(orbit); val tx = s.x + sin(a0) * r; val ty = s.perchY + (if (tall) 8.5f else mix(4.2f, 5.6f, u)); val tz = -s.perchT + cos(a0) * r
-                ce.x = approach(ce.x, tx, 2f, dt); ce.y = approach(ce.y, ty, 2f, dt); ce.z = approach(ce.z, tz, 2f, dt); cl.x = approach(cl.x, s.x - (if (tall) 1.5f else 0f), 2.5f, dt); cl.y = approach(cl.y, s.perchY + mix(2.6f, 4.4f, u) - (if (tall) 3f * u else 0f), 2.5f, dt); cl.z = approach(cl.z, -s.perchT - 3f, 2.5f, dt); fov = approach(fov, if (tall) 64f else 58f, 2f, dt)
+                orbit += dt * (if (s.state == WingSim.State.WAIT) 0.08f else 0.17f); val u = if (s.state == WingSim.State.FEAST) step01(0.6f, 7f, s.since) else 0f; val r = if (tall) mix(19f, 20.5f, u) else mix(12.5f, 17f, u); val a0 = if (tall) 0.26f + 0.30f * sin(orbit) else mix(0.58f, 0.10f, u) + mix(1.05f, 0.48f, u) * sin(orbit); val tx = s.x + sin(a0) * r; val ty = s.perchY + (if (tall) 8.5f else mix(4.2f, 5.6f, u)); val tz = -s.perchT + cos(a0) * r
+                ce.x = approach(ce.x, tx, 2f, dt); ce.y = approach(ce.y, ty, 2f, dt); ce.z = approach(ce.z, tz, 2f, dt); val aside = if (tall) 0f else 3.9f * aspect.coerceAtMost(2.2f) * u; cl.x = approach(cl.x, s.x - (if (tall) 1.5f else 0f) + cos(a0) * aside, 2.5f, dt); // couché, le panneau tient la droite : le dragon passe à gauche
+                 cl.y = approach(cl.y, s.perchY + mix(2.6f, 4.4f, u) - (if (tall) 3f * u else 0f), 2.5f, dt); cl.z = approach(cl.z, -s.perchT - 3f - sin(a0) * aside, 2.5f, dt); fov = approach(fov, if (tall) 64f else 58f, 2f, dt)
             }
         }
         // jamais dans le sol
