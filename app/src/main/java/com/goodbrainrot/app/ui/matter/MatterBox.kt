@@ -116,7 +116,7 @@ internal class MatterBox(nx: Int, nz: Int) {
         if (p.ending && p.age > PINCH) { p.on = false; p.age = 0f; return }
         if (p.toy >= 0) {
             val t = toys[p.toy]
-            t.vx = (p.x - t.x) * 9f; t.vz = (p.z - t.z) * 9f
+            t.vx = (p.x - t.x) * 9f; t.vz = (p.z - t.z) * 9f; dirty = true
             return
         }
         dirty = true
@@ -365,7 +365,7 @@ internal class MatterBox(nx: Int, nz: Int) {
         cloud *= 0.95f; s.vapor = 0f
         if (t >= 1f) {
             for (i in 0 until s.n) { s.rock[i] = 0f; s.sand[i] = BED + wave(s.xOf(i), s.zOf(i)) * 0.4f; s.lava[i] = 0f; s.ice[i] = 0f; s.snow[i] = 0f; s.water[i] = 0f; s.dc[i] = 0f; s.dm[i] = 0f; s.dy[i] = 0f; s.temp[i] = 0f; s.hot[i] = 0f; s.glass[i] = 0f; s.stone[i] = 0f; s.wet[i] = 0f; s.foam[i] = 0f; s.cr[i] = SAND_R; s.cg[i] = SAND_G; s.cb[i] = SAND_B }
-            goldenLayers(); s.wake(); drain = 0f
+            goldenLayers(); s.wake(); drain = 0f; dirty = true      // (un enregistrement a pu avoir lieu au milieu)
         }
     }
 
@@ -384,7 +384,7 @@ internal class MatterBox(nx: Int, nz: Int) {
     private fun morph(g: MatterBox) {
         goalT += MatterSim.STEP / 0.45f
         val a = sim; val b = g.sim
-        if (goalT >= 1f) { a.copyFrom(b); takeObjects(g); goal = null; return }
+        if (goalT >= 1f) { a.copyFrom(b); takeObjects(g); goal = null; dirty = true; return }
         val k = goalT * goalT * 0.4f + 0.05f
         for (l in 0 until MatterCodec.LAYERS) { val u = MatterCodec.layer(a, l); val v = MatterCodec.layer(b, l); for (i in 0 until a.n) u[i] += (v[i] - u[i]) * k }
         for (i in toys.indices) { val t = toys[i]; val o = g.toys[i]; t.x += (o.x - t.x) * k; t.z += (o.z - t.z) * k; t.y += (o.y - t.y) * k }
