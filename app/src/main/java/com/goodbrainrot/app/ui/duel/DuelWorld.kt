@@ -87,7 +87,7 @@ internal class DuelLand(val night: Boolean) {
         val lit = if (night) rgb(0x5E9C8E) else rgb(0xA9CF5C); val deep = if (night) rgb(0x3C6F7E) else rgb(0x6FAE48); val dry = if (night) rgb(0x7C86B8) else rgb(0xD9D06A)
         val path = if (night) rgb(0x9C92C4) else rgb(0xF0D3A0); val edge = if (night) rgb(0x55608F) else rgb(0xC09A63)
         for (i in 0 until rows) for (j in 0 until cols) {
-            val t = i / (rows - 1f); val z = 8.5f - 27f * t.pow(1.25f); val x = (j / (cols - 1f) - 0.5f) * (13f + 22f * t); val k = i * cols + j
+            val t = i / (rows - 1f); val z = 8.5f - 27f * t.pow(1.25f); val u = (j / (cols - 1f) - 0.5f) * 2f; val x = duelPath(z) * (1f - u * u) + (0.30f * u + 0.70f * u * u * u) * (6.5f + 11f * t); val k = i * cols + j
             p[k * 3] = x; p[k * 3 + 1] = duelGround(x, z); p[k * 3 + 2] = z; ref[k * 3 + 1] = 1f
             val m = SN.fbm3(x * 0.45f, 3f, z * 0.45f, 3, 4); val d = abs(x - duelPath(z)) + (SN.vn(x * 1.7f + 50f, z * 1.7f + 50f, 8) - 0.5f) * 0.30f
             val c = FloatArray(3) { q -> var v = deep[q] + (lit[q] - deep[q]) * sstep(0.34f, 0.62f, m); v += (dry[q] - v) * 0.55f * sstep(0.60f, 0.74f, m)
@@ -105,7 +105,7 @@ internal class DuelLand(val night: Boolean) {
     }
 
     /** Places des arbres : des deux côtés, le milieu reste dégagé ; (x, z, taille). */
-    private val woods = if (night) listOf(-3.0f to -2.6f, -4.1f to -4.4f, -2.7f to -6.4f, -5.2f to -6.6f, -4.2f to -9f, 4.4f to -3.0f, 5.4f to -6.2f, 4.0f to -9.6f, 0.9f to -11f, -1.6f to -11.5f, 2.4f to -12.5f, -6.4f to -9.5f, 6.6f to -9.8f)
+    private val woods get() = if (night) listOf(-3.0f to -2.6f, -4.1f to -4.4f, -2.7f to -6.4f, -5.2f to -6.6f, -4.2f to -9f, 4.4f to -3.0f, 5.4f to -6.2f, 4.0f to -9.6f, 0.9f to -11f, -1.6f to -11.5f, 2.4f to -12.5f, -6.4f to -9.5f, 6.6f to -9.8f)
         else listOf(-3.1f to -2.4f, -4.4f to -5.0f, -2.9f to -7.2f, 4.5f to -2.9f, 5.2f to -6.4f, 3.9f to -9.8f, -5.6f to -9.0f, -1.3f to -11.6f, 1.5f to -12.2f, 6.4f to -10.4f)
     private fun trees() {
         val greens = listOf(rgb(0x7DBB4A), rgb(0x5FA548), rgb(0xA6C94E), rgb(0xF2A6B4), rgb(0x6DB266), rgb(0xF0B453))
