@@ -37,7 +37,7 @@ internal class Shout(val side: Int, val power: Power? = null, val timing: Timing
  * Le rond des copains : le compagnon de l'enfant (au repos dans les menus, puis en match), le rival, le stade et son public.
  * La scène fait avancer le match ([ArenaSim]) et en montre chaque instant ; l'écran lit les valeurs volatiles.
  */
-internal class ArenaScene(first: Buddy, growth: Int) : ToyScene("Arena") {
+internal class ArenaScene(first: Buddy, growth: Int, private val picture: (String) -> com.goodbrainrot.app.ui.garden.STex? = { null }) : ToyScene("Arena") {
     // ------------------------------------------------------------------ échanges avec l'écran
     @Volatile var phase = Phase.PET; private set
     @Volatile var sim: ArenaSim? = null; private set
@@ -92,7 +92,7 @@ internal class ArenaScene(first: Buddy, growth: Int) : ToyScene("Arena") {
     val show = ArenaShow(this)
 
     // ------------------------------------------------------------------ le décor
-    val beasts = Beasts(); private lateinit var clearing: Clearing; private lateinit var grain: Grain
+    val beasts = Beasts(); private lateinit var clearing: Clearing; private lateinit var grain: Grain; private var far: Backdrop? = null
     private lateinit var starM: SMesh; private lateinit var heartM: SMesh; private lateinit var noteM: SMesh; private lateinit var zedM: SMesh; private lateinit var ballM: SMesh
     private val m = FloatArray(16)
 
@@ -102,7 +102,7 @@ internal class ArenaScene(first: Buddy, growth: Int) : ToyScene("Arena") {
 
     override fun build() { try { forest(); built = true } finally { opened.countDown() } }
     private fun forest() {
-        val aside = Thread({ grain = Grain() }, "Arena-grain"); aside.start()
+        val aside = Thread({ grain = Grain(); far = Backdrop(picture, "arena_clairiere", floatArrayOf(0.66f, 0.66f)) }, "Arena-grain"); aside.start()
         val b = MB(); val w = wanted
         meBeast = Beast(w.first, w.second)
         clearing = Clearing(b)
@@ -319,6 +319,13 @@ internal class ArenaScene(first: Buddy, growth: Int) : ToyScene("Arena") {
     // ------------------------------------------------------------------ les programmes de la forêt
     override fun matters(p: ToyProg) { grain.noise.bind(gen, 1); grain.bindFur(gen, 2); GLES20.glUniform1i(p.u("uNoise"), 1); GLES20.glUniform4fv(p.u("uBack"), 1, back, 0) }
     private val back = floatArrayOf(0.55f, 0.42f, -0.72f, 1f)
+    override fun backdrop() {
+        // l'horizon de la caméra, dans l'image : là où finit le sol
+        val f = far ?: return; val hz = 12f; val x = eye[0] - view[2] * hz; val z = eye[2] - view[10] * hz; val w = vp[3] * x + vp[7] * eye[1] + vp[11] * z + vp[15]; val y = (vp[1] * x + vp[5] * eye[1] + vp[9] * z + vp[13]) / w
+        val dim = 1f - 0.55f * show.dim; for (i in 0..2) tone[i] = dim
+        f.draw(extra[3], gen, viewW.toFloat() / viewH, 0.5f - y * 0.5f, camA * 0.10f + focusX * 0.012f, tone)
+    }
+    private val tone = FloatArray(3)
     override fun casts(sunVP: FloatArray) = beasts.shadows(extra[0], sunVP, gen)
     override fun solids() = beasts.draw(extra[1], extra[2], gen) { lights(it, vp, eye[1]) }
 
@@ -355,8 +362,20 @@ internal class ArenaScene(first: Buddy, growth: Int) : ToyScene("Arena") {
                 PUFF -> sprite(p.x, p.y, p.z, p.s * (1f + p.grow * (1f - u) * 4f), p.r, p.g, p.b, 0.62f * u, 1f)
                 GLOW -> sprite(p.x, p.y, p.z, p.s, p.r, p.g, p.b, min(1f, u * 2f), 2f)
                 PAPER, PETAL -> { val c = cos(p.rot); val n = sin(p.rot); val f = cos(p.rot * 1.7f); val s = p.s * min(1f, u * 6f); solid.quad(p.x, p.y, p.z, c * s, n * s * 0.4f, n * s, -n * s * f * 0.7f, c * s * 0.6f, s * f * 0.7f, -n * 0.4f, 0.8f, 0.4f, 0f, 0f, 1f, 1f, p.r, p.g, p.b, 1f, if (p.kind == PETAL) 4f else 0f) } } }
-        drawFx()
+        air(); drawFx()
     }
+    /** L'air de la forêt : des rais de lumière entre les troncs, et des graines qui flottent dedans. */
+    private fun air() {
+        val k = light.keyDir; val q = 1f - show.dim; if (q <= 0f) return
+        for (i in 0..4) { val x = -3.4f + i * 1.75f; val z = -3.6f - 0.9f * (i % 3); val a = (0.055f + 0.030f * sin(clock * 0.35f + i * 2.1f)) * q; val w = 0.34f + 0.16f * (i % 2); val l = 4.6f
+            // en travers du rai, face à l'œil
+            val vx = eye[0] - x; val vy = eye[1] - 1.6f; val vz = eye[2] - z; var ax = k[1] * vz - k[2] * vy; var ay = k[2] * vx - k[0] * vz; var az = k[0] * vy - k[1] * vx; val n = kotlin.math.sqrt(ax * ax + ay * ay + az * az); ax *= w / n; ay *= w / n; az *= w / n
+            soft.quad(x, 1.9f, z, ax, ay, az, k[0] * l, k[1] * l, k[2] * l, 0f, 0f, 1f, 0f, 0f, 1f, 1f, 1f * a, 0.82f * a, 0.50f * a, 1f, 2f) }
+        for (i in 0 until motes) { val s = i * 1.618f; val u = (s * 0.37f + clock * (0.012f + 0.010f * (i % 5))) % 1f; val x = -2.6f + 5.2f * ((s * 0.731f + 0.03f * sin(clock * 0.4f + s)) % 1f); val y = 0.15f + 2.6f * u; val z = -2.6f + 4.2f * ((s * 0.417f) % 1f) + 0.2f * sin(clock * 0.3f + s * 3f); val a = sin(PI.toFloat() * u) * (0.45f + 0.45f * sin(clock * (0.9f + 0.1f * (i % 7)) + s * 5f)) * q
+            sprite(x + 0.12f * sin(clock * 0.5f + s * 2f), y, z, 0.016f + 0.012f * (i % 3), 1f, 0.80f, 0.42f, a.coerceAtLeast(0f), 2f) }
+    }
+    /** Graines en suspension ; moins sur un téléphone qui peine. */
+    var motes = 36
     /** Petite étoile qui tourne autour d'une tête étourdie. */
     fun halo(x: Float, y: Float, z: Float, s: Float, a: Float) { Matrix.setIdentityM(m, 0); Matrix.translateM(m, 0, x, y, z); Matrix.rotateM(m, 0, a * 80f, 0f, 1f, 0f); Matrix.scaleM(m, 0, s, s, s); put(starM, m, 0.4f, false, false) }
     fun time() = clock
