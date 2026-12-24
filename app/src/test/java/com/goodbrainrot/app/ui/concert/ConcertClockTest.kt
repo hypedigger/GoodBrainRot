@@ -9,7 +9,7 @@ import kotlin.math.abs
 
 /** L'orchestre suit l'enfant : il attend, ne presse jamais, part avec lui et garde son rythme. */
 class ConcertClockTest {
-    private val scores = (PIANO_SONGS + XYLOPHONE_SONGS).map { ConcertScore(it) }
+    private val scores = PIANO_SONGS.map { ConcertScore(it) } + XYLOPHONE_SONGS.map { ConcertScore(it, true) }
     private class Sounded(val time: Double, val e: BandEvent, val pressed: Int)
 
     /** Joue tout le morceau ; [gap](i) = secondes entre la note i-1 et la note i. Renvoie ce qui a sonné et l'heure des notes. */
@@ -28,6 +28,22 @@ class ConcertClockTest {
     }
     private fun beatLen(s: ConcertScore, i: Int) = if (i == 0) 1.0 else (s.at[i] - s.at[i - 1]).toDouble()
     private fun written(s: ConcertScore, x: Sounded) = s.events.any { it === x.e }
+
+    /** L'introduction sonne en entier, en mesure, avant l'enfant ; une touche pressée trop tôt l'interrompt sans rien casser. */
+    @Test
+    fun the_band_opens_alone() {
+        for (s in scores) {
+            val c = ConcertClock(s); val out = ArrayList<Pair<Double, BandEvent>>(); var now = 0.0
+            c.begin()
+            while (c.intro >= 0.0) { c.advance(0.004) { e, late -> out.add(now + late to e) }; now += 0.004 }
+            assertEquals(s.song.id, s.intro, out.map { it.second })
+            for ((t, e) in out) assertEquals(s.song.id, e.beat / c.bps, t, 1e-6)
+            assertEquals(s.song.id, s.introBeats / c.bps, now, 0.005)
+            assertEquals(0, c.next); assertEquals(0.0, c.pos, 0.0)
+            val d = ConcertClock(s); d.begin(); d.advance(0.5) { _, _ -> }; d.press { _, _ -> }
+            assertEquals(1, d.next); assertTrue(d.intro < 0.0)
+        }
+    }
 
     /** Rien de ce qui est écrit à partir d'une note ne sonne avant que l'enfant ne la joue, même s'il attend très longtemps. */
     @Test
