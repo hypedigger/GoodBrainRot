@@ -8,7 +8,6 @@
     <string name="mu_giraffe">La jirafa</string>
     <string name="mu_lion">El león</string>
     <string name="mu_polar_bear">El oso polar</string>
-    <string name="mu_gorilla">El gorila</string>
     <string name="mu_horse">El caballo</string>
     <string name="mu_crocodile">El cocodrilo del Nilo</string>
     <string name="mu_penguin">El pingüino emperador</string>
@@ -42,11 +41,6 @@
     <string name="mu_polar_bear_head">Con su nariz encuentra focas escondidas bajo la nieve.</string>
     <string name="mu_polar_bear_ears">Sus orejas son muy pequeñas: pierden muy poco calor.</string>
     <string name="mu_polar_bear_size">Es el oso más grande del mundo. De pie puede llegar a tres metros.</string>
-    <string name="mu_gorilla_arms">Camina apoyándose en los puños cerrados.</string>
-    <string name="mu_gorilla_body">Cuando el macho se hace adulto, el pelo de su espalda se vuelve plateado.</string>
-    <string name="mu_gorilla_head">Cada gorila tiene una nariz distinta. Así los reconocen los científicos.</string>
-    <string name="mu_gorilla_legs">Cada noche se hace una nueva cama de hojas.</string>
-    <string name="mu_gorilla_size">De pie es tan alto como un adulto, pero pesa como dos.</string>
     <string name="mu_horse_legs">Puede dormir de pie sin caerse.</string>
     <string name="mu_horse_ears">Sus orejas se giran hacia los ruidos que oye.</string>
     <string name="mu_horse_head">Tiene los ojos a los lados: ve casi todo a su alrededor.</string>

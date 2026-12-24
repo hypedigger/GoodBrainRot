@@ -8,7 +8,6 @@
     <string name="mu_giraffe">The giraffe</string>
     <string name="mu_lion">The lion</string>
     <string name="mu_polar_bear">The polar bear</string>
-    <string name="mu_gorilla">The gorilla</string>
     <string name="mu_horse">The horse</string>
     <string name="mu_crocodile">The Nile crocodile</string>
     <string name="mu_penguin">The emperor penguin</string>
@@ -42,11 +41,6 @@
     <string name="mu_polar_bear_head">With its nose, it finds seals hidden under the snow.</string>
     <string name="mu_polar_bear_ears">Its ears are tiny, so they lose very little heat.</string>
     <string name="mu_polar_bear_size">It is the biggest bear in the world. Standing up, it can reach three metres.</string>
-    <string name="mu_gorilla_arms">It walks leaning on its closed fists.</string>
-    <string name="mu_gorilla_body">When the male grows up, the hair on his back turns silver.</string>
-    <string name="mu_gorilla_head">Every gorilla has a different nose. That is how scientists tell them apart.</string>
-    <string name="mu_gorilla_legs">Every evening, it builds itself a new bed of leaves.</string>
-    <string name="mu_gorilla_size">Standing up, it is as tall as an adult, but it weighs as much as two.</string>
     <string name="mu_horse_legs">It can sleep standing up without falling over.</string>
     <string name="mu_horse_ears">Its ears turn towards the sounds it hears.</string>
     <string name="mu_horse_head">Its eyes are on the sides: it sees almost all around it.</string>
