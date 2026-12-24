@@ -19,7 +19,7 @@ import kotlin.math.sqrt
 
 // ===========================================================================
 // L'île d'à côté : la place des nouveaux jeux, à l'est de l'île aux jeux, au bout
-// d'un pont en bois à fanions. Six emplacements ([EastWorld.Slot]), chacun lié à
+// d'un pont en bois à fanions. Sept emplacements ([EastWorld.Slot]), chacun lié à
 // la route d'un jeu. Un emplacement n'est construit que si son jeu existe (il a
 // une entrée dans le menu des jeux) et convient à l'âge du profil ; sinon un
 // bosquet ou un pré fleuri pousse à sa place, et aucun chemin n'y mène. Sans
@@ -41,7 +41,8 @@ internal object EastWorld {
         ARENA("arena", -2.4f, -0.35f, 1.5f, 1.5f, -1.45f, 0.6f),
         BALL("ball", 2.4f, -0.2f, 1.55f, 1.55f, -1.3f, 0.6f),
         SLING("sling", -2.25f, 3.35f, 1.5f, 1.55f, 2.75f, 0.6f),
-        CUBES("cubes", 2.3f, 3.55f, 1.5f, 3.2f, 3.2f, 1.65f);
+        CUBES("cubes", 2.3f, 3.55f, 1.5f, 3.2f, 3.2f, 1.65f),
+        HOLE("hole", 0f, 4.35f, 0.8f, 1.0f, 3.75f, 0.45f);
         val bit get() = 1 shl ordinal
     }
     fun slotOf(route: String): Slot? = Slot.entries.firstOrNull { it.route == route }
@@ -175,6 +176,7 @@ internal class EastModel private constructor(val mask: Int) {
         if (has(EastWorld.Slot.BALL)) village(s[3])
         if (has(EastWorld.Slot.SLING)) meadow(s[4])
         if (has(EastWorld.Slot.CUBES)) floating(s[5])
+        if (has(EastWorld.Slot.HOLE)) pitfall(s[6])
         kit.bakeAll(listOf(g, d, br) + s)
         hm.get(); mv.get(); kit.dismiss()
         ground = g.build(); decor = d.build(); bridge = br.build()
@@ -211,6 +213,7 @@ internal class EastModel private constructor(val mask: Int) {
         if (has(EastWorld.Slot.BALL)) p(0f, -0.2f, 1.3f, -0.2f)
         if (has(EastWorld.Slot.SLING)) p(0f, z0, -1.5f, 2.75f)
         if (has(EastWorld.Slot.CUBES)) p(0f, z0, 1.5f, 2.75f)
+        if (has(EastWorld.Slot.HOLE)) p(0f, z0, 0f, 3.6f)
         o
     }
     private fun onPath(x: Float, z: Float): Float {
@@ -507,6 +510,25 @@ internal class EastModel private constructor(val mask: Int) {
             b.hex(0xFFF1C9); b.paint = IslandModel.GLASS; b.sphere(lx, GRASS + 0.57f, lz, 0.07f, 8, 12); b.paint = 0f
             occ.capsule(lx, GRASS, lz, lx, GRASS + 0.55f, lz, 0.03f, lid)
         }
+    }
+
+    /** Le trou gourmand : un puits de terre bordé de pierres, une voiture et un arbre qui y basculent. */
+    private fun pitfall(b: IB) {
+        val s = EastWorld.Slot.HOLE; val id = occ.newId(); b.owner = id; b.contact = false
+        b.push(); b.translate(s.x, GRASS, s.z)
+        val ring = intArrayOf(0xCDBB9C, 0xDCCBAE, 0xE6D8BE, 0x6E4A2C, 0xA5683A, 0x6B3A26, 0x2A1719, 0x140C12, 0x0E080D)
+        b.lathe(floatArrayOf(-0.02f, 0.045f, 0.075f, 0.066f, 0.052f, 0.040f, 0.030f, 0.022f, 0.018f), floatArrayOf(0.74f, 0.71f, 0.62f, 0.56f, 0.545f, 0.50f, 0.44f, 0.34f, 0.001f), 48) { _, v, _ -> b.hex(ring[(v * 8f + 0.5f).toInt().coerceIn(0, 8)]); b.fuzz = 0.2f; b.ao = 1f }
+        b.mat(fuzz = 0.15f)
+        for (k in 0 until 15) { val a = k / 15f * TAU; b.hex(if (k % 3 == 0) 0xD9CBB2 else if (k % 3 == 1) 0xEFE4CE else 0xE4D6BC); b.push(); b.translate(cos(a) * 0.635f, 0.07f, sin(a) * 0.635f); b.rotate(-a * 180f / PI.toFloat(), 0f, 1f, 0f); b.rbox(0.078f, 0.045f + 0.012f * hash01(k, 77), 0.118f, 0.04f, 2); b.pop() }
+        b.mat()
+        // la voiture pique du nez, l'arbre suit
+        b.push(); b.translate(-0.47f, 0.25f, -0.10f); b.rotate(12f, 0f, 1f, 0f); b.rotate(-34f, 0f, 0f, 1f)
+        b.hex(0xE0523F); b.rbox(0.30f, 0.075f, 0.155f, 0.06f, 3); b.push(); b.translate(-0.03f, 0.12f, 0f); b.hex(0xF6EFE2); b.rbox(0.165f, 0.075f, 0.13f, 0.055f, 3); b.hex(0x3A5F86); b.paint = IslandModel.GLASS; b.rbox(0.172f, 0.045f, 0.105f, 0.03f, 2); b.paint = 0f; b.pop()
+        b.hex(0x33303B); for (sx in -1..1 step 2) for (sz in -1..1 step 2) b.sphere(sx * 0.18f, -0.075f, sz * 0.145f, 0.068f, 8, 12)
+        b.pop()
+        b.push(); b.translate(0.50f, 0.07f, -0.26f); b.rotate(26f, 0.35f, 0f, 1f); b.hex(0x9A6A3E); b.tube(0f, 0f, 0f, 0f, 0.30f, 0f, 0.045f, 0.035f, 8, false); b.hex(0x5BAA48); b.sphere(0f, 0.44f, 0f, 0.20f, 12, 16); b.hex(0x72BE58); b.sphere(-0.06f, 0.54f, 0.05f, 0.13f, 10, 14); b.pop()
+        b.pop()
+        occ.capsule(s.x - 0.55f, GRASS + 0.2f, s.z - 0.1f, s.x - 0.3f, GRASS + 0.2f, s.z - 0.1f, 0.16f, id)
     }
 
     // ------------------------------------------------------------------ le lance-pierre : fourche en bois, socle de la tour

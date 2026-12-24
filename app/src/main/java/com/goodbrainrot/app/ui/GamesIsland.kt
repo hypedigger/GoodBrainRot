@@ -230,7 +230,7 @@ private val HOME_PLACES = listOf(
 /** Lieux de l'île principale ; les suivants de [PLACES] sont sur l'île d'à côté. */
 private val HOME = HOME_PLACES.size
 /** Nom du lieu (pas du jeu) de chaque emplacement de l'île d'à côté, dans l'ordre de EastWorld.Slot. */
-private val EAST_NAMES = intArrayOf(R.string.place_snow, R.string.place_star_tower, R.string.place_arena, R.string.place_toy_town, R.string.place_meadow, R.string.place_floating)
+private val EAST_NAMES = intArrayOf(R.string.place_snow, R.string.place_star_tower, R.string.place_arena, R.string.place_toy_town, R.string.place_meadow, R.string.place_floating, R.string.place_hole)
 /**
  * L'île d'à côté : un jeu y a sa place dès qu'il est dans le menu des jeux ([hubChildren]) et que sa route est celle d'un
  * emplacement de [com.goodbrainrot.app.ui.island.EastWorld.Slot]. Rien d'autre à écrire ; un jeu absent ne laisse ni étiquette ni trou.

@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="activity_hole">Ямка-обжорка</string>
+    <string name="place_hole">Бездонная ямка</string>
+    <string name="hole_place_castle">Городок у замка</string>
+    <string name="hole_place_beach">Пляж с маяком</string>
+    <string name="hole_place_farm">Ферма с мельницей</string>
+    <string name="hole_places">Места</string>
+    <string name="hole_end">Всё вернулось!</string>
+    <string name="hole_eaten">Проглочено: %1$d</string>
+    <string name="hole_w_castle">Замок</string>
+    <string name="hole_w_lighthouse">Маяк</string>
+    <string name="hole_w_palm">Пальма</string>
+    <string name="hole_w_parasol">Пляжный зонт</string>
+    <string name="hole_w_sandcastle">Песочный замок</string>
+    <string name="hole_w_shell">Ракушка</string>
+    <string name="hole_w_bucket">Ведёрко</string>
+    <string name="hole_w_deckchair">Шезлонг</string>
+    <string name="hole_w_pumpkin">Тыква</string>
+    <string name="hole_w_hay">Тюк сена</string>
+    <string name="hole_w_corn">Кукуруза</string>
+    <string name="hole_w_barn">Амбар</string>
+    <string name="hole_w_fence">Забор</string>
+</resources>

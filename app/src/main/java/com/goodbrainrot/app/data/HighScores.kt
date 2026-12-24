@@ -92,6 +92,8 @@ object HighScores {
         const val ARENA = "arena" // Les Copains Boing : bravos du public en un match
         /** La boule qui ramasse tout : le plus d'objets collés, une clé par ville (« ball_sunny »…). */
         const val BALL = "ball_"
+        /** Le trou gourmand : le plus d'objets avalés, une clé par lieu (« hole_castle »…). */
+        const val HOLE = "hole_"
         const val JELLY_CALM = "jelly_calm"
         val ALL = listOf(BUBBLES, STARS, JUMP, TOSS, TOSS_SMALL, SHMUP, SHMUP_HARD, SHMUP_TIMED, SHMUP_BOSSRUSH, VROUM, VROUM_ENDLESS, GARDEN_ZEN, GARDEN_RUSH, GARDEN_SLICE, JELLY_CALM, ARENA)
     }
