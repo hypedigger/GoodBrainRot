@@ -170,17 +170,18 @@ float brow(vec3 o) {
     /** Une couche de poils : on garde le cœur de chaque poil, de plus en plus fin vers la pointe. */
     const val SHELL_FS = HEAD + """
 in vec3 vWp; in vec3 vN; in vec3 vObj; in vec4 vCol; in vec2 vUV; in vec3 vLit; in vec3 vEdge; in float vH; in float vLen; flat in float vKind;
-uniform vec3 uEye; uniform vec3 uFog; uniform vec2 uFogK; uniform float uExpo; uniform vec4 uTint; uniform float uFine;
+uniform vec3 uEye; uniform vec3 uFog; uniform vec2 uFogK; uniform float uExpo; uniform vec4 uTint; uniform float uFine; uniform float uShells;
 out vec4 frag;
 """ + STRANDS + """
 void main() {
     if (vLen < 0.003) discard;
     vec2 f = texture(uFur, vObj * uFine).rg; float tuft = texture(uFur, vObj * uFine * 0.23 + 0.37).r;
     float h = vH / (0.50 + 0.28 * f.g + 0.42 * tuft);
-    float e = f.r - (0.16 + 0.62 * h); float a = clamp(e / max(fwidth(f.r), 0.04) * 0.9 + 0.5, 0.0, 1.0) * step(h, 1.0);
+    float far = smoothstep(0.0045, 0.0095, length(fwidth(vObj)));      // poils plus fins que le pixel : on tend vers leur teinte moyenne, sans piquetis
+    float e = f.r - (0.16 + 0.62 * h) + 0.075 * (14.0 / uShells - 1.0) + 0.05 * far; float a = clamp(e / max(fwidth(f.r), 0.04) * 0.9 + 0.5, 0.0, 1.0) * step(h, 1.0);
     if (a < 0.06) discard;
-    vec3 b = vCol.rgb * vCol.rgb * uTint.rgb * (1.0 - 0.72 * brow(vObj)); float root = mix(0.42, 1.12, smoothstep(0.0, 0.85, vH));
-    vec3 c = b * vLit * root * (0.80 + 0.42 * f.g) + mix(b, vec3(dot(b, vec3(0.4))), 0.15) * vEdge * (0.4 + 1.2 * vH) * 2.2 + vEdge * 0.045 * vH;
+    vec3 b = vCol.rgb * vCol.rgb * uTint.rgb * (1.0 - 0.72 * brow(vObj)); float root = mix(mix(0.42, 1.12, smoothstep(0.0, 0.85, vH)), 0.84, 0.75 * far);
+    vec3 c = b * vLit * root * mix(0.80 + 0.42 * f.g, 0.66 + 0.64 * tuft, 0.7 * far) + mix(b, vec3(dot(b, vec3(0.4))), 0.15) * vEdge * (0.4 + 1.2 * mix(vH, 0.55, 0.6 * far)) * 2.2 + vEdge * 0.045 * vH;
     float fg = 1.0 - exp(-max(length(vWp - uEye) - uFogK.y, 0.0) * uFogK.x); c = mix(c, uFog, clamp(fg, 0.0, 0.92)); c *= uExpo;
     frag = vec4(sqrt(clamp((c * (2.51 * c + 0.03)) / (c * (2.43 * c + 0.59) + 0.14), 0.0, 1.0)), a * uTint.a);
 }
@@ -198,7 +199,7 @@ void main() {
     if (vKind < 0.5) {
         // sous le poil : sa couleur, plus sombre ; à nu (museau, oreille, coussinets), un velours très court
         vec2 f = texture(uFur, vObj * 7.0).rg; float bare = 1.0 - smoothstep(0.004, 0.022, vLen); base *= 1.0 - 0.72 * brow(vObj);
-        vec3 b = base * mix(0.45, 0.86 + 0.28 * f.r * (0.5 + 0.5 * f.g), bare); float px = max(length(fwidth(vObj)) * 0.75, 1e-5); float inside = 0.0;
+        vec3 b = base * mix(mix(0.45, 0.74, smoothstep(0.0045, 0.0095, length(fwidth(vObj)))), 0.86 + 0.28 * f.r * (0.5 + 0.5 * f.g), bare); float px = max(length(fwidth(vObj)) * 0.75, 1e-5); float inside = 0.0;
         if (uMouth2.w > 0.0 && vObj.z > uMouth.y) {
             // la gueule : un trait souple sous la truffe, qui s'ouvre sur du rose et une langue
             float r = length(vec2(vObj.x, vObj.z - uMouth.y)); float u = atan(vObj.x, vObj.z - uMouth.y) / uMouth.z; float op = uMouth2.x; float big = smoothstep(0.04, 0.30, op);
