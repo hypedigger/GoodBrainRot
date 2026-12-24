@@ -63,9 +63,10 @@ internal class CubeStage {
     private fun say(type: Int, a: Int = 0, b: Int = 0) { events.add(CubeEvent(type, a, b)) }
 
     @Volatile var mode = Mode.SHOW; private set
-    /** Le monde affiché, tel qu'il s'enregistre ; et à qui il appartient (0..2, ou -1 pour un plan). */
-    @Volatile var code = ""; private set
-    @Volatile var slot = -2; private set
+    /** Le monde affiché, tel qu'il s'enregistre ; et à qui il appartient (0..2, ou -1 pour un plan). D'un seul bloc : lus séparément pendant un changement d'île, l'une s'enregistrerait à la place de l'autre. */
+    class Saved(val slot: Int, val code: String)
+    @Volatile var saved = Saved(-2, ""); private set
+    val slot get() = saved.slot
     @Volatile var canUndo = false; private set
     @Volatile var canRedo = false; private set
     @Volatile var filled = 0; private set
@@ -105,7 +106,7 @@ internal class CubeStage {
     private var cutIn = 0f
     /** [who] : numéro du monde, -1 pour un plan ; [m] : ce qu'on y fait. */
     fun open(nw: CubeWorld, who: Int, m: Mode, p: CubePlan? = null, showGhosts: Boolean = true) {
-        world = nw; slot = who; plan = p; mode = m; epoch++; asked = -1; actors.clear(); fx.clear(); popAt.fill(-99f); door.fill(0f); doorTo.fill(false); mark = -1; hero = null; taking = false; ghosts = p != null && showGhosts; idle = 0f; planOver = 0; counted.clear(); counting = -1f; code = nw.encode()
+        world = nw; plan = p; mode = m; epoch++; asked = -1; actors.clear(); fx.clear(); popAt.fill(-99f); door.fill(0f); doorTo.fill(false); mark = -1; hero = null; taking = false; ghosts = p != null && showGhosts; idle = 0f; planOver = 0; counted.clear(); counting = -1f; saved = Saved(who, nw.encode())
         // le premier état se calcule d'un coup, avant de montrer quoi que ce soit
         if (p != null && p.kind == PlanKind.COUNT) for ((i, k) in p.cells) actors.add(Actor(i, k, Actor.KEEP))
         baked = null; herd(nw); flags(); request(nw); cutIn = if (m == Mode.SHOW) 0f else 1f; if (m != Mode.SHOW) home(true)
@@ -119,7 +120,7 @@ internal class CubeStage {
         if (!busy.compareAndSet(false, true)) return
         asked = cw.version; askedSkip = skip
         val copy = CubeWorld(cw.land); System.arraycopy(cw.c, 0, copy.c, 0, cw.c.size); val was = baked; val ep = epoch; val at = front; val v = cw.version
-        try { baker.execute { try { val b = CubeBaked(v, skip).bake(copy, was, at); post { if (ep == epoch) { baked = b; code = b.code } } } catch (e: Throwable) { android.util.Log.e("CubeStage", "bake", e) } finally { busy.set(false) } } } catch (_: Exception) { busy.set(false) }
+        try { baker.execute { try { val b = CubeBaked(v, skip).bake(copy, was, at); post { if (ep == epoch) baked = b } } catch (e: Throwable) { android.util.Log.e("CubeStage", "bake", e) } finally { busy.set(false) } } } catch (_: Exception) { busy.set(false) }
     }
     private fun flags() { val cw = world; canUndo = cw?.canUndo == true; canRedo = cw?.canRedo == true; plan?.let { p -> cw?.let { c -> filled = p.size - p.missing(c).size } } }
 
@@ -179,6 +180,7 @@ internal class CubeStage {
             if (now != Cube.AIR && j < 12) for (q in 0..5) { val a = q * 1.047f; fx.add(BallFx.PUFF, cx(i) + cos(a) * 0.45f, cy(i) - 0.45f, cz(i) + sin(a) * 0.45f, cos(a) * 1.1f, 0.15f, sin(a) * 1.1f, 0.45f, 0.14f, 0.34f, 0xFFFFFF, 0.35f, 0f, 2.5f) }
         }
         jolt(main, if (away) -0.10f else 0.13f); say(if (away) CubeEvent.REMOVE else CubeEvent.PLACE, cw.at(main).code, CubeWorld.y(main) - CubeWorld.GROUND)
+        saved = Saved(slot, cw.encode())          // (tout de suite : quitter avant la fin des maillages ne perd pas ce cube)
         for (a in pets) a.free(cw); flags(); request(cw)
     }
     fun undo() { idle = 0f; val cw = world ?: return; if (planOver > 0) return; val e = cw.undo() ?: return; done(e, e.at[0], cw.at(e.at[0]) == Cube.AIR); say(CubeEvent.UNDO) }

@@ -17,6 +17,19 @@ class CubeWorldTest {
         assertNull(CubeWorld.decode(Land.MEADOW, "")); assertNull(CubeWorld.decode(Land.MEADOW, "1x7199")); assertNull(CubeWorld.decode(Land.MEADOW, "1x99999")); assertNull(CubeWorld.decode(Land.MEADOW, "a,b"))
     }
 
+    /** Une sauvegarde abîmée rend une île neuve, jamais un plantage. */
+    @Test fun aDamagedSaveIsRefused() {
+        for (s in listOf("1,1x2147483647", "1x-5", "1x0", "x", "1x", ",", "1x7200,1")) assertNull(s, CubeWorld.decode(Land.MEADOW, s))
+    }
+
+    /** Ce qui s'enregistre suit chaque geste, sans attendre les maillages, et nomme toujours l'île dont c'est le contenu. */
+    @Test fun whatIsSavedFollowsEveryChange() {
+        val s = CubeStage(); val a = flat(); a.place(Cube.RED, 10, g, 10); val b = flat()
+        s.open(a, 1, CubeStage.Mode.BUILD); val full = a.encode(); assertEquals(1, s.saved.slot); assertEquals(full, s.saved.code)
+        s.undo(); assertEquals(b.encode(), s.saved.code); s.redo(); assertEquals(full, s.saved.code); assertEquals(1, s.saved.slot)
+        s.open(b, 2, CubeStage.Mode.SHOW); assertEquals(2, s.saved.slot); assertEquals(b.encode(), s.saved.code); s.close()
+    }
+
     @Test fun undoAndRedo() {
         val w = flat(); val a = w.encode(); assertFalse(w.canUndo)
         assertNotNull(w.place(Cube.RED, 10, g, 10)); assertNotNull(w.place(Cube.BLUE, 10, g + 1, 10)); val b = w.encode()

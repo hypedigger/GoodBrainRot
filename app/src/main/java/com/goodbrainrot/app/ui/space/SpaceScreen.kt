@@ -132,7 +132,7 @@ fun SpaceScreen(onOpen: (String) -> Unit, onBack: () -> Unit) {
         var last = withFrameNanos { it }; var lined = 0
         while (true) withFrameNanos { now ->
             idle += (now - last) / 1e9f; last = now; flat = scene.failed; shown = flat || scene.frames > 3 && !scene.hidden
-            if (!flat) { stop = scene.stop; going = scene.going; landed = scene.landed }
+            if (!flat) { stop = scene.stop; going = scene.going; landed = scene.landed } else going = null
             val l = scene.lined; if (l > lined) { val f = 261.63 * 2.0.pow(SCALE[(l - 1) % SCALE.size] / 12.0); if (!Instruments.xylophone.play(f, 0.7f)) SoundEngine.playXylo(f, 400, 0.7f) }; lined = l
         }
     }
@@ -140,12 +140,12 @@ fun SpaceScreen(onOpen: (String) -> Unit, onBack: () -> Unit) {
     val owner = LocalLifecycleOwner.current
     DisposableEffect(owner, view) {
         GameMusic.playRes(context, R.raw.gz_lofi)
-        val obs = LifecycleEventObserver { _, e -> if (e == Lifecycle.Event.ON_PAUSE) { view.onPause(); GameMusic.pause() }; if (e == Lifecycle.Event.ON_RESUME) { view.onResume(); GameMusic.resume() } }
+        val obs = LifecycleEventObserver { _, e -> if (e == Lifecycle.Event.ON_PAUSE) view.onPause(); if (e == Lifecycle.Event.ON_RESUME) view.onResume() }   // (la musique : AudioGuard ; la couper ici, où l'on passe aussi en quittant l'écran, rendait muets les jeux suivants)
         owner.lifecycle.addObserver(obs); onDispose { owner.lifecycle.removeObserver(obs); view.onPause(); GameMusic.stop(); Tts.stop() }
     }
 
     fun travel(to: Stop) {
-        if (going != null || to == stop || starting) return
+        if (!shown || going != null || to == stop || starting) return              // (sous le voile, la scène n'a pas encore de caméra)
         said = null; won = 0; idle = 0f
         if (flat) { stop = to; landed++; return }
         if (stop == Stop.GARDEN) { starting = true; kept = to.ordinal; return }   // d'abord le décompte
@@ -163,7 +163,7 @@ fun SpaceScreen(onOpen: (String) -> Unit, onBack: () -> Unit) {
         kept = stop.ordinal; idle = 0f; SoundEngine.playChime(); delay(350)
         if (stop == Stop.FAMILY) { Tts.speak(context.getString(R.string.space_say_family)) } else stop.orb?.let { Tts.speak(context.getString(it.nameRes)) }
         val now = seen + listOfNotNull(stop.orb?.name); if (now.size > seen.size) { seen = now; ChildData.put(SPACE_SEEN to now) }
-        if (stop == Stop.FAMILY && SpaceTrip.complete(seen) && !ChildData.flag(SPACE_DONE)) { delay(8500); ChildData.put(SPACE_DONE to true); Settings.addCoins(Rewards.SPACE_TRIP); won = Rewards.SPACE_TRIP; Sfx.play("vv_success", 0.7f) }
+        if (stop == Stop.FAMILY && SpaceTrip.complete(seen) && !ChildData.flag(SPACE_DONE)) { ChildData.put(SPACE_DONE to true); Settings.addCoins(Rewards.SPACE_TRIP); delay(8500); won = Rewards.SPACE_TRIP; Sfx.play("vv_success", 0.7f) }
     }
     fun touch(o: Orb) {
         idle = 0f; said = o; Haptics.tap(context); scene.show(o); SoundEngine.playTone(o.note, 1600, 0.9f); Instruments.xylophone.play(o.note * 2, 0.4f)
@@ -176,7 +176,7 @@ fun SpaceScreen(onOpen: (String) -> Unit, onBack: () -> Unit) {
             val w = constraints.maxWidth.toFloat(); val h = constraints.maxHeight.toFloat(); val finger = 38.dp
             if (!flat) AndroidView(factory = { view.also { it.onResume() } }, modifier = Modifier.fillMaxSize())
             else FlatSky(stop, Modifier.fillMaxSize())
-            Box(Modifier.fillMaxSize().pointerInput(scene) {
+            Box(Modifier.fillMaxSize().pointerInput(scene, w, h) {
                 awaitEachGesture {
                     val d = awaitFirstDown(); var far = 0f; scene.held = true; idle = 0f; var p = d.position
                     while (true) { val e = awaitPointerEvent(); val c = e.changes.firstOrNull { it.id == d.id } ?: break; if (!c.pressed) break
