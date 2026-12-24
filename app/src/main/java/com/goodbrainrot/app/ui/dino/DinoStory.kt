@@ -10,7 +10,7 @@ import java.io.File
 /** Une chose vraie et simple. Les premières de chaque liste sont les plus faciles ; [key] est enregistré, ne pas le changer. */
 internal class Fact(val key: String, @StringRes val text: Int)
 
-/** Ce que l'enfant actif garde : où il joue, ce qu'il a appris, les espèces déjà sorties de l'œuf. */
+/** Ce que l'enfant actif garde : où il joue, ce qu'il a appris, les compagnons déjà sortis de l'œuf ou du carton. */
 internal object DinoStory {
     private const val PLACE = "dino_place"; private const val KNOWN = "dino_facts"; private const val BORN = "dino_born"; private const val KIND = "dino_kind"
 
@@ -22,11 +22,16 @@ internal object DinoStory {
     private val EGG = Fact("egg", R.string.dino_egg)
     private val TRI = listOf(R.string.dino_tri_1, R.string.dino_tri_2, R.string.dino_tri_3, R.string.dino_tri_4, R.string.dino_tri_5, R.string.dino_tri_6, R.string.dino_tri_7).mapIndexed { i, t -> Fact("tri${i + 1}", t) }
     private val DIP = listOf(R.string.dino_dip_1, R.string.dino_dip_2, R.string.dino_dip_3, R.string.dino_dip_4, R.string.dino_dip_5, R.string.dino_dip_6, R.string.dino_dip_7).mapIndexed { i, t -> Fact("dip${i + 1}", t) }
-    fun facts(s: Species, count: Int): List<Fact> = (if (s == Species.TRI) TRI else DIP).take(count)
+    private fun four(k: String, vararg t: Int) = t.mapIndexed { i, r -> Fact("$k${i + 1}", r) }
+    private val PUP = four("pup", R.string.dino_pup_1, R.string.dino_pup_2, R.string.dino_pup_3, R.string.dino_pup_4)
+    private val CAT = four("cat", R.string.dino_cat_1, R.string.dino_cat_2, R.string.dino_cat_3, R.string.dino_cat_4)
+    private val PEN = four("pen", R.string.dino_pen_1, R.string.dino_pen_2, R.string.dino_pen_3, R.string.dino_pen_4)
+    private val TIG = four("tig", R.string.dino_tig_1, R.string.dino_tig_2, R.string.dino_tig_3, R.string.dino_tig_4)
+    fun facts(s: Species, count: Int): List<Fact> = (when (s) { Species.TRI -> TRI; Species.DIP -> DIP; Species.PUP -> PUP; Species.CAT -> CAT; Species.PEN -> PEN; Species.TIG -> TIG }).take(count)
 
     /** La prochaine chose à raconter : jamais dite d'abord, dans l'ordre ; sinon une déjà connue, mais pas la dernière dite. */
     fun next(s: Species, count: Int, known: Set<String>, last: String?, hatching: Boolean, pick: (Int) -> Int): Fact {
-        if (hatching && EGG.key !in known) return EGG
+        if (hatching && s.dino && EGG.key !in known) return EGG
         val all = facts(s, count); all.firstOrNull { it.key !in known }?.let { return it }
         val rest = all.filter { it.key != last }; return rest[pick(rest.size)]
     }

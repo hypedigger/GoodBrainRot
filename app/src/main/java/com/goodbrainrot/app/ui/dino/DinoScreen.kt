@@ -12,6 +12,10 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
@@ -43,6 +47,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
@@ -103,6 +108,8 @@ import com.goodbrainrot.app.audio.Sfx
 import com.goodbrainrot.app.audio.SoundEngine
 import com.goodbrainrot.app.audio.Tts
 import com.goodbrainrot.app.data.AgeRules
+import com.goodbrainrot.app.data.AnimalSoundPlayer
+import com.goodbrainrot.app.data.Animals
 import com.goodbrainrot.app.data.Profiles
 import com.goodbrainrot.app.data.Rewards
 import com.goodbrainrot.app.ui.BackButton
@@ -115,6 +122,7 @@ import com.goodbrainrot.app.ui.menuGlass
 import com.goodbrainrot.app.ui.quizPaper
 import com.goodbrainrot.app.ui.toy.ToyView
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -130,8 +138,8 @@ private val LEAF = Brush.verticalGradient(listOf(Color(0xFF7BE3A0), Color(0xFF35
 private fun granted(c: Context) = c.checkSelfPermission(Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED
 
 /**
- * Un dinosaure à la maison. L'enfant pose un œuf sur le tapis, toque dessus, et un bébé dinosaure à sa vraie taille en sort :
- * il vient quand on l'appelle, mange dans la main, se fait gratter. Avec la caméra, il est dans la vraie pièce ; sans elle
+ * Un ami à la maison. L'enfant choisit un compagnon, pose son œuf (ou son carton) sur le tapis, toque dessus, et un petit en sort :
+ * dinosaure, chiot, chat, manchot ou tigre, il vient quand on l'appelle, mange dans la main, joue, se fait gratter. Avec la caméra, il est dans la vraie pièce ; sans elle
  * (refusée, absente, ou choix du parent), le même animal vit dans un salon dessiné.
  */
 @Composable
@@ -149,7 +157,7 @@ fun DinoScreen(onBack: () -> Unit, onOpenActivity: (String) -> Unit) {
     var stage by remember { mutableStateOf(Stage.SEEK) }
     var real by remember { mutableStateOf(false) }
     var leaf by remember { mutableStateOf(false) }
-    var asleep by remember { mutableStateOf(false) }
+    var able by remember { mutableStateOf(emptySet<Species>()) }
     var away by remember { mutableFloatStateOf(Float.NaN) }
     var fact by remember { mutableStateOf<Fact?>(null) }; var told by remember { mutableIntStateOf(0) }; var last by remember { mutableStateOf<String?>(null) }; var fresh by remember { mutableStateOf(false) }
     var warn by remember { mutableStateOf(false) }; var warned by remember { mutableStateOf(false) }
@@ -172,7 +180,7 @@ fun DinoScreen(onBack: () -> Unit, onOpenActivity: (String) -> Unit) {
             if (e == Lifecycle.Event.ON_PAUSE) { pose?.stop(); view.onPause() }
             if (e == Lifecycle.Event.ON_RESUME) { view.onResume(); if (cam && !granted(context)) cam = false else pose?.start() } }
         owner.lifecycle.addObserver(obs)
-        onDispose { owner.lifecycle.removeObserver(obs); pose?.stop(); view.onPause(); GameMusic.stop(); Tts.stop() }
+        onDispose { owner.lifecycle.removeObserver(obs); pose?.stop(); view.onPause(); GameMusic.stop(); Tts.stop(); AnimalSoundPlayer.stop() }
     }
     // (pendant la question d'Android, l'image 3D rend sa mémoire : voir preserveEGLContextOnPause)
     LaunchedEffect(ready, asking) { if (ready && !asking) scene.spare() }
@@ -181,7 +189,7 @@ fun DinoScreen(onBack: () -> Unit, onOpenActivity: (String) -> Unit) {
     LaunchedEffect(ready) {
         if (!ready || failed) return@LaunchedEffect
         var k = 1f; scene.pace = 16f; delay(2500)
-        while (k > 0.60f) { delay(1500); if (scene.pace > 20f && view.width > 0) { k *= 0.86f; val s = k * minOf(1f, kotlin.math.sqrt(1_700_000f / (view.width.toFloat() * view.height))); view.holder.setFixedSize((view.width * s).toInt(), (view.height * s).toInt()); scene.pace = 17f; delay(1500) } }
+        while (k > 0.60f) { delay(1500); if (scene.pace > 20f && scene.bare && view.width > 0) { k *= 0.86f; val s = k * minOf(1f, kotlin.math.sqrt(1_700_000f / (view.width.toFloat() * view.height))); view.holder.setFixedSize((view.width * s).toInt(), (view.height * s).toInt()); scene.pace = 17f; delay(1500) } }
     }
 
     fun tell(hatching: Boolean) { val f = DinoStory.next(kind, rules.facts, DinoStory.known, last, hatching) { Random.nextInt(it) }; last = f.key; fresh = DinoStory.learn(f); if (fresh) Settings.addCoins(Rewards.DINO_FACT); fact = f; told++ }
@@ -194,10 +202,10 @@ fun DinoScreen(onBack: () -> Unit, onOpenActivity: (String) -> Unit) {
     fun shoot() { if (DinoAlbum.full()) album = true else scene.smile() }
     // la scène raconte ce qui s'y passe : bruits, vibrations, moments où l'on apprend quelque chose
     LaunchedEffect(Unit) {
-        var quiet = 0
+        var quiet = 0; var hush: Job? = null
         while (true) {
             withFrameNanos { }
-            stage = scene.stage; real = scene.real; leaf = scene.leafOut; asleep = scene.mood == Mood.SLEEP; val a = scene.away; away = if (a.isNaN()) a else (a / 5f).toInt() * 5f
+            stage = scene.stage; real = scene.real; leaf = scene.leafOut; able = scene.able; val a = scene.away; away = if (a.isNaN()) a else (a / 5f).toInt() * 5f
             if (scene.lost && cam) cam = false
             quiet++
             while (true) { when (scene.cues.poll() ?: break) {
@@ -213,6 +221,11 @@ fun DinoScreen(onBack: () -> Unit, onOpenActivity: (String) -> Unit) {
                 Cue.YAWN -> Sfx.play("br_squeeze", 0.3f, 0.7f)
                 Cue.SHAKE -> Sfx.play("gt_leaf", 0.5f, 0.9f)
                 Cue.SMILE -> snap()
+                Cue.THROW -> Sfx.play("gz_swish", 0.4f, 1.1f)
+                Cue.BOUNCE -> Sfx.play("vv_land", 0.22f, 1.5f)
+                Cue.SLIDE -> Sfx.play("gz_swish", 0.4f, 0.75f)
+                Cue.CRY -> { val a = if (fact == null && !warn) kind.cry?.let { Animals.byKey(it) } else null
+                    if (a != null) { AnimalSoundPlayer.play(context, a, sayNameAfter = false, speakIfMissing = false); hush?.cancel(); hush = scope.launch { delay(1200); AnimalSoundPlayer.stop() } } else Sfx.play("br_squeeze", 0.35f, 1.5f) }
                 Cue.FACT -> if (quiet > 500) { quiet = 0; tell(false) }
             } }
         }
@@ -224,7 +237,7 @@ fun DinoScreen(onBack: () -> Unit, onOpenActivity: (String) -> Unit) {
     BackHandler(album) { album = false }
 
     BoxWithConstraints(Modifier.fillMaxSize()) {
-        val wide = maxWidth > maxHeight; val low = maxHeight < 420.dp; val big = min(maxWidth.value, maxHeight.value) >= 600f; val btn = if (big) 84.dp else if (maxHeight < 380.dp) 53.dp else if (low) 58.dp else 68.dp; val w = maxWidth; val h = maxHeight
+        val wide = maxWidth > maxHeight; val low = maxHeight < 420.dp; val big = min(maxWidth.value, maxHeight.value) >= 600f; val count = if (kind.dino) 4 else 5; val btn = (if (big) 84.dp else if (maxHeight < 380.dp) 53.dp else if (low) 58.dp else 68.dp).coerceAtMost(if (wide) (maxHeight - 64.dp - 5.dp * (count - 1)) / count else (maxWidth - 24.dp - 8.dp * (count - 1)) / count); val w = maxWidth; val h = maxHeight
         Box(Modifier.bleed().fillMaxSize().background(Brush.verticalGradient(listOf(Color(0xFFF7EEE2), Color(0xFFE9CDA4))))) {
             if (!failed) AndroidView(factory = { view.also { it.onResume() } }, modifier = Modifier.fillMaxSize())
             Box(Modifier.fillMaxSize().pointerInput(Unit) { awaitEachGesture {
@@ -251,7 +264,7 @@ fun DinoScreen(onBack: () -> Unit, onOpenActivity: (String) -> Unit) {
 
         if (!failed && !asking && ready) {
             // ---- l'indication du moment, courte
-            val tip = when { warn -> null; fact != null -> null; cam && !real -> null; stage == Stage.SEEK -> if (real) R.string.dino_point else null; stage == Stage.AIM -> R.string.dino_tap; stage == Stage.EGG -> R.string.dino_knock; !away.isNaN() -> R.string.dino_find; else -> null }
+            val tip = when { warn -> null; fact != null -> null; cam && !real -> null; stage == Stage.SEEK -> if (real) R.string.dino_point else null; stage == Stage.AIM -> if (kind.egg) R.string.dino_tap else R.string.dino_tap_box; stage == Stage.EGG -> if (kind.egg) R.string.dino_knock else R.string.dino_knock_box; !away.isNaN() -> R.string.dino_find; else -> null }
             val top = if (wide && w > 640.dp) 8.dp else 62.dp
             Box(Modifier.fillMaxWidth().padding(top = top, start = if (top == 8.dp) 70.dp else 14.dp, end = if (top == 8.dp) 230.dp else 14.dp), contentAlignment = Alignment.TopCenter) {
                 if (warn) Row(Modifier.quizPaper(23, 20.dp, color = Color(0xFFFFE9A8)).padding(horizontal = 16.dp, vertical = 9.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) { Canvas(Modifier.size(30.dp)) { feet() }; QuizText(watch, 21f, Modifier.weight(1f, fill = false), maxLines = 2, color = INK) }
@@ -259,7 +272,7 @@ fun DinoScreen(onBack: () -> Unit, onOpenActivity: (String) -> Unit) {
                 androidx.compose.animation.AnimatedVisibility(fact != null && !warn, enter = scaleIn(spring(dampingRatio = 0.6f, stiffness = 350f), 0.7f) + fadeIn(), exit = scaleOut(tween(160), 0.9f) + fadeOut(tween(160))) {
                     val f = remember { fact }; val s = f?.let { stringResource(it.text) } ?: ""
                     Row(Modifier.widthIn(max = 520.dp).quizPaper(41, 24.dp, lift = 7.dp).clickable(remember { MutableInteractionSource() }, null, role = Role.Button) { Tts.speak(s) }.padding(horizontal = 16.dp, vertical = if (low) 8.dp else 12.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                        Canvas(Modifier.size(if (low) 32.dp else 40.dp)) { bone() }
+                        if (kind.dino) Canvas(Modifier.size(if (low) 32.dp else 40.dp)) { bone() } else Image(painterResource(kind.portrait), null, Modifier.size(if (low) 40.dp else 50.dp))
                         QuizText(s, if (low) 18f else 21f, Modifier.weight(1f, fill = false), maxLines = 3, color = INK)
                         if (fresh) Row(verticalAlignment = Alignment.CenterVertically) { QuizText("+${Rewards.DINO_FACT}", 17f, color = Color(0xFFC77700)); Canvas(Modifier.size(20.dp)) { coin() } }
                     }
@@ -267,28 +280,51 @@ fun DinoScreen(onBack: () -> Unit, onOpenActivity: (String) -> Unit) {
             }
             if (!away.isNaN() && stage != Stage.SEEK && stage != Stage.AIM) Pointer(away, w, h)
 
-            // ---- en bas : choisir l'œuf, puis les gestes
-            if (stage == Stage.SEEK || stage == Stage.AIM) Row(Modifier.align(Alignment.BottomCenter).padding(bottom = if (low) 8.dp else 18.dp), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-                for (s in Species.entries) { val on = s == kind; val name = stringResource(if (s == Species.TRI) R.string.dino_tri else R.string.dino_dip)
-                    Column(Modifier.quizPaper(60 + s.ordinal, 22.dp, color = if (on) Color(0xFFFFEFB0) else Color(0xFFFFFBF2), lift = if (on) 7.dp else 3.dp).then(if (on) Modifier.border(3.dp, Color(0xFFFFB31F), RoundedCornerShape(22.dp)) else Modifier)
-                        .clickable(remember { MutableInteractionSource() }, null, role = Role.Button) { if (!on) { kind = s; DinoStory.kind = s; scene.choose(s); Sfx.play("vv_pick1", 0.5f) }; Tts.speak(name) }.padding(horizontal = 12.dp, vertical = 6.dp).widthIn(min = 96.dp, max = 140.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                        Canvas(Modifier.size(if (low) 38.dp else 52.dp)) { egg(Plan.of(s)) }; QuizText(name, 16f, color = INK) } }
-            }
+            // ---- en bas : choisir son ami, puis les gestes
+            if (stage == Stage.SEEK || stage == Stage.AIM) Friends(kind, able, wide, w, h, Modifier.align(Alignment.BottomCenter)) { s, name -> if (s != kind) { kind = s; DinoStory.kind = s; scene.choose(s); Sfx.play("vv_pick1", 0.5f) }; Tts.speak(name) }
             if (stage == Stage.ALIVE) {
                 val acts: @Composable () -> Unit = {
                     Round(stringResource(R.string.dino_call), btn, Color(0xFFFFE08A), 71, { scene.call(); Sfx.play("vv_pick3", 0.5f, 1.2f) }) { bell() }
-                    Round(stringResource(R.string.dino_leaf), btn, if (leaf) Color(0xFFFFB31F) else Color(0xFFD6F3C2), 72, { scene.leaf(!leaf); Sfx.play("gt_leaf", 0.6f, 1.2f) }) { leaves() }
+                    Round(stringResource(kind.food), btn, if (leaf) Color(0xFFFFB31F) else Color(0xFFD6F3C2), 72, { scene.leaf(!leaf); Sfx.play("gt_leaf", 0.6f, 1.2f) }) { food(kind) }
+                    if (!kind.dino) Round(stringResource(R.string.dino_play), btn, Color(0xFFE6DBFF), 75, { scene.play(); Sfx.play("vv_pick3", 0.5f) }) { game(kind) }
                     Round(stringResource(R.string.dino_photo), btn, Color(0xFFCFE9FF), 73, { shoot() }) { lens() }
-                    Round(stringResource(R.string.dino_new_egg), btn, Color(0xFFFFDCE6), 74, { fact = null; scene.again(); Sfx.play("vv_ui_back", 0.5f) }) { egg(Plan.of(if (kind == Species.TRI) Species.DIP else Species.TRI)) }
+                    Box(contentAlignment = Alignment.Center) { Round(stringResource(R.string.dino_new_egg), btn, Color(0xFFFFDCE6), 74, { fact = null; scene.again(); Sfx.play("vv_ui_back", 0.5f) }) { }; Others(kind, btn) }
                 }
                 if (wide) Column(Modifier.align(Alignment.CenterEnd).padding(end = 14.dp, top = if (low) 52.dp else 0.dp), verticalArrangement = Arrangement.spacedBy(if (low) 5.dp else 14.dp)) { acts() }
-                else Row(Modifier.align(Alignment.BottomCenter).padding(bottom = 20.dp), horizontalArrangement = Arrangement.spacedBy(if (w < 370.dp) 10.dp else 16.dp)) { acts() }
+                else Row(Modifier.align(Alignment.BottomCenter).padding(bottom = 20.dp), horizontalArrangement = Arrangement.spacedBy(if (w < 370.dp || !kind.dino && w < 460.dp) 8.dp else 16.dp)) { acts() }
             }
         }
         if (asking && ready && !failed) Ask(low, onCamera = { if (granted(context)) { DinoStory.place = "cam"; cam = true; asking = false } else { view.preserveEGLContextOnPause = false; ask.launch(Manifest.permission.CAMERA) } }, onRoom = { DinoStory.place = "room"; asking = false })
         if (album) Album({ photos = DinoAlbum.list().size }) { album = false }
     }
 }
+
+private val Species.portrait get() = when (this) { Species.TRI -> R.drawable.dino_pick_tri; Species.DIP -> R.drawable.dino_pick_dip; Species.PUP -> R.drawable.dino_pick_pup; Species.CAT -> R.drawable.dino_pick_cat; Species.PEN -> R.drawable.dino_pick_pen; Species.TIG -> R.drawable.dino_pick_tig }
+private val Species.title get() = when (this) { Species.TRI -> R.string.dino_tri; Species.DIP -> R.string.dino_dip; Species.PUP -> R.string.dino_pup; Species.CAT -> R.string.dino_cat; Species.PEN -> R.string.dino_pen; Species.TIG -> R.string.dino_tig }
+private val Species.food get() = when (this) { Species.TRI, Species.DIP -> R.string.dino_leaf; Species.PUP -> R.string.dino_biscuit; Species.TIG -> R.string.dino_meat; else -> R.string.dino_fish }
+
+/** Qui vient à la maison ? Six portraits : deux rangées de trois, ou une seule quand l'écran est couché. Un point tourne sur celui qu'on prépare encore. */
+@Composable
+private fun Friends(kind: Species, able: Set<Species>, wide: Boolean, w: Dp, h: Dp, modifier: Modifier, onPick: (Species, String) -> Unit) {
+    val cols = if (wide) 6 else 3; val gap = if (h < 420.dp) 7.dp else 10.dp; val cell = ((w - 20.dp - gap * (cols - 1)) / cols).coerceAtMost(if (h < 420.dp) 92.dp else if (min(w.value, h.value) >= 600f) 150.dp else 112.dp)
+    // sans jamais couvrir le rond au sol, un peu plus bas que le milieu de l'écran
+    val art = minOf(cell - 14.dp, if (wide) h * 0.21f else h * 0.125f - 16.dp).coerceAtLeast(40.dp)
+    Column(modifier.padding(bottom = if (h < 420.dp) 6.dp else 14.dp), verticalArrangement = Arrangement.spacedBy(gap)) {
+        for (row in Species.entries.chunked(cols)) Row(horizontalArrangement = Arrangement.spacedBy(gap)) {
+            for (s in row) { val on = s == kind; val name = stringResource(s.title)
+                Column(Modifier.width(cell).quizPaper(60 + s.ordinal, 20.dp, color = if (on) Color(0xFFFFEFB0) else Color(0xFFFFFBF2), lift = if (on) 7.dp else 3.dp).then(if (on) Modifier.border(3.dp, Color(0xFFFFB31F), RoundedCornerShape(20.dp)) else Modifier)
+                    .clickable(remember { MutableInteractionSource() }, null, role = Role.Button) { onPick(s, name) }.padding(horizontal = 6.dp, vertical = 4.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                    Box(contentAlignment = Alignment.Center) { Image(painterResource(s.portrait), null, Modifier.size(art).clip(RoundedCornerShape(14.dp)).alpha(if (on && s !in able) 0.45f else 1f)); if (on && s !in able) Waiting(art * 0.5f) }
+                    QuizText(name, 16f, color = INK) } }
+        }
+    }
+}
+@Composable
+private fun Waiting(s: Dp) { val a by rememberInfiniteTransition(label = "wait").animateFloat(0f, 360f, infiniteRepeatable(tween(900, easing = LinearEasing)), label = "turn"); Canvas(Modifier.size(s)) { drawArc(Color(0xFFFFB31F), a, 250f, false, style = Stroke(size.width * 0.14f, cap = StrokeCap.Round)) } }
+/** Changer d'ami : deux autres têtes, l'une derrière l'autre. */
+@Composable
+private fun Others(kind: Species, s: Dp) { val all = Species.entries; val a = all[(kind.ordinal + 2) % all.size]; val b = all[(kind.ordinal + 3) % all.size]
+    Box(Modifier.size(s * 0.86f)) { Image(painterResource(a.portrait), null, Modifier.align(Alignment.TopEnd).size(s * 0.50f).clip(CircleShape)); Image(painterResource(b.portrait), null, Modifier.align(Alignment.BottomStart).size(s * 0.56f).clip(CircleShape)) } }
 
 /** La question au parent : une phrase, deux boutons. Jamais reposée toute seule après un « non ». */
 @Composable
@@ -369,11 +405,22 @@ private fun DrawScope.bell() { val s = size.width; val c = Color(0xFFF5A623); dr
 private fun DrawScope.leaves() { val s = size.width; drawLine(Color(0xFF8A6A3C), Offset(s * 0.36f, s * 0.96f), Offset(s * 0.56f, s * 0.26f), s * 0.07f, StrokeCap.Round)
     fun one(x: Float, y: Float, d: Float, l: Float, c: Color) = rotate(d, Offset(s * x, s * y)) { val o = Offset(s * x, s * y); drawPath(Path().apply { moveTo(o.x, o.y); quadraticTo(o.x - s * 0.20f, o.y - s * l * 0.5f, o.x, o.y - s * l); quadraticTo(o.x + s * 0.20f, o.y - s * l * 0.5f, o.x, o.y); close() }, c); drawLine(Color(0x66FFFFFF), Offset(o.x, o.y - s * 0.05f), Offset(o.x, o.y - s * l * 0.75f), s * 0.025f, StrokeCap.Round) }
     one(0.44f, 0.66f, -68f, 0.42f, Color(0xFF3FA24A)); one(0.48f, 0.54f, 62f, 0.46f, Color(0xFF58B84E)); one(0.52f, 0.38f, -42f, 0.38f, Color(0xFF6CC95A)); one(0.56f, 0.30f, 22f, 0.32f, Color(0xFF8FD65A)) }
-private fun DrawScope.egg(p: Plan) { val s = size.height; val x = size.width / 2; fun c(l: Long) = Color(l or 0xFF000000)
-    val o = Path().apply { moveTo(x, s * 0.03f); cubicTo(x + s * 0.25f, s * 0.03f, x + s * 0.38f, s * 0.40f, x + s * 0.38f, s * 0.61f); cubicTo(x + s * 0.38f, s * 0.84f, x + s * 0.21f, s * 0.97f, x, s * 0.97f); cubicTo(x - s * 0.21f, s * 0.97f, x - s * 0.38f, s * 0.84f, x - s * 0.38f, s * 0.61f); cubicTo(x - s * 0.38f, s * 0.40f, x - s * 0.25f, s * 0.03f, x, s * 0.03f); close() }
-    drawPath(o, c(p.shell)); val d = c(p.shellSpot); for ((a, b, r) in listOf(Triple(-0.13f, 0.32f, 0.085f), Triple(0.13f, 0.46f, 0.11f), Triple(-0.17f, 0.64f, 0.10f), Triple(0.06f, 0.78f, 0.08f), Triple(0.08f, 0.18f, 0.05f), Triple(0.26f, 0.70f, 0.055f))) drawCircle(d, s * r, Offset(x + s * a, s * b)); drawPath(o, INK.copy(alpha = 0.6f), style = Stroke(s * 0.045f)) }
+private fun DrawScope.food(k: Species) = when (k) { Species.PUP -> rotate(76f) { bone(Color(0xFFE3A65C), Color(0xFFB97334)) }; Species.TIG -> drumstick(); Species.CAT -> fish(Color(0xFFF0795A), Color(0xFFD9573F)); Species.PEN -> fish(Color(0xFF6FA3CC), Color(0xFF3F75A6)); else -> leaves() }
+private fun DrawScope.fish(c: Color, d: Color) { val s = size.width; rotate(-18f) {
+    drawPath(Path().apply { moveTo(s * 0.68f, s * 0.5f); lineTo(s * 0.97f, s * 0.24f); quadraticTo(s * 0.88f, s * 0.5f, s * 0.97f, s * 0.76f); close() }, d)
+    drawPath(Path().apply { moveTo(s * 0.04f, s * 0.52f); quadraticTo(s * 0.34f, s * 0.08f, s * 0.78f, s * 0.5f); quadraticTo(s * 0.34f, s * 0.92f, s * 0.04f, s * 0.52f); close() }, c)
+    drawPath(Path().apply { moveTo(s * 0.36f, s * 0.36f); quadraticTo(s * 0.46f, s * 0.5f, s * 0.36f, s * 0.66f) }, d, style = ink(0.05f)); drawPath(Path().apply { moveTo(s * 0.48f, s * 0.52f); lineTo(s * 0.60f, s * 0.60f) }, d, style = ink(0.06f)); drawCircle(Color.White, s * 0.055f, Offset(s * 0.22f, s * 0.45f)); drawCircle(INK, s * 0.032f, Offset(s * 0.215f, s * 0.45f)) } }
+private fun DrawScope.drumstick() { val s = size.width; rotate(42f) { val o = Color(0xFFC9A46A); val b = Color(0xFFFFF7E6)
+    for ((c, g) in listOf(o to 0.03f, b to 0f)) { drawLine(c, Offset(s * 0.5f, s * 0.55f), Offset(s * 0.5f, s * 0.94f), s * (0.11f + 2 * g), StrokeCap.Round); for (x in floatArrayOf(0.43f, 0.57f)) drawCircle(c, s * (0.075f + g), Offset(s * x, s * 0.97f)) }
+    drawPath(Path().apply { moveTo(s * 0.5f, s * 0.76f); cubicTo(s * 0.32f, s * 0.70f, s * 0.20f, s * 0.42f, s * 0.24f, s * 0.24f); cubicTo(s * 0.28f, s * -0.04f, s * 0.72f, s * -0.04f, s * 0.76f, s * 0.24f); cubicTo(s * 0.80f, s * 0.42f, s * 0.68f, s * 0.70f, s * 0.5f, s * 0.76f); close() }, Color(0xFFC4702F)); drawPath(Path().apply { moveTo(s * 0.36f, s * 0.40f); quadraticTo(s * 0.32f, s * 0.20f, s * 0.46f, s * 0.13f) }, Color(0x99FFE0B0), style = ink(0.07f)) } }
+/** Le jeu de chacun : la balle, la pelote, la glissade du manchot, la roulade du tigre. */
+private fun DrawScope.game(k: Species) { val s = size.width; val c = Offset(s / 2, s / 2); when (k) {
+    Species.PUP -> { drawCircle(Color(0xFF2FA79C), s * 0.44f, c); rotate(-28f) { drawRect(Color(0xFFFFF1D6), Offset(s * 0.07f, s * 0.36f), Size(s * 0.86f, s * 0.28f)); drawRect(Color(0xFFEE6B55), Offset(s * 0.065f, s * 0.42f), Size(s * 0.87f, s * 0.16f)) }; drawPath(Path().apply { moveTo(s * 0.24f, s * 0.36f); quadraticTo(s * 0.28f, s * 0.22f, s * 0.42f, s * 0.18f) }, Color(0x99FFFFFF), style = ink(0.06f)) }
+    Species.CAT -> { drawCircle(Color(0xFFC75B8E), s * 0.40f, Offset(s * 0.47f, s * 0.46f)); for (i in 0..2) { val g = s * (0.14f + 0.11f * i); drawPath(Path().apply { moveTo(s * 0.13f + g * 0.4f, s * 0.30f + g); quadraticTo(s * 0.42f + g * 0.2f, s * 0.10f + g, s * 0.80f - g * 0.15f, s * 0.36f + g * 0.55f) }, Color(0xFFF0A9C6), style = ink(0.045f)) }; drawPath(Path().apply { moveTo(s * 0.62f, s * 0.82f); quadraticTo(s * 0.76f, s * 0.98f, s * 0.95f, s * 0.84f) }, Color(0xFFC75B8E), style = ink(0.06f)) }
+    Species.PEN -> { drawLine(Color(0xFF86A9D6), Offset(s * 0.06f, s * 0.60f), Offset(s * 0.94f, s * 0.90f), s * 0.09f, StrokeCap.Round); rotate(19f, Offset(s * 0.5f, s * 0.5f)) { drawOval(Color(0xFF46618C), Offset(s * 0.12f, s * 0.26f), Size(s * 0.66f, s * 0.36f)); drawOval(Color(0xFFFFFBF2), Offset(s * 0.22f, s * 0.42f), Size(s * 0.52f, s * 0.20f)); drawCircle(Color(0xFF46618C), s * 0.17f, Offset(s * 0.78f, s * 0.34f)); drawCircle(Color.White, s * 0.045f, Offset(s * 0.82f, s * 0.30f)); drawPath(Path().apply { moveTo(s * 0.91f, s * 0.30f); lineTo(s * 1.02f, s * 0.38f); lineTo(s * 0.90f, s * 0.43f); close() }, Color(0xFFF5A623)) } }
+    else -> { drawArc(Color(0xFFF08A2E), -60f, 285f, false, Offset(s * 0.14f, s * 0.14f), Size(s * 0.72f, s * 0.72f), style = Stroke(s * 0.14f, cap = StrokeCap.Round)); drawPath(Path().apply { moveTo(s * 0.40f, s * 0.02f); lineTo(s * 0.40f, s * 0.34f); lineTo(s * 0.64f, s * 0.17f); close() }, Color(0xFFF08A2E)); drawCircle(INK, s * 0.07f, c) } } }
 private fun DrawScope.feet() { for (k in 0..1) { val s = size.width; val x = s * (0.28f + 0.44f * k); val y = s * (0.62f - 0.18f * k); drawOval(INK, Offset(x - s * 0.13f, y - s * 0.22f), Size(s * 0.26f, s * 0.36f)); drawOval(INK, Offset(x - s * 0.10f, y + s * 0.19f), Size(s * 0.20f, s * 0.19f)) } }
-private fun DrawScope.bone() { val s = size.width; rotate(-38f) { val c = Color(0xFFFFF7E6); val e = Color(0xFFC9A46A)
+private fun DrawScope.bone(c: Color = Color(0xFFFFF7E6), e: Color = Color(0xFFC9A46A)) { val s = size.width; rotate(-38f) {
     for ((col, g) in listOf(e to 0.035f, c to 0f)) { drawRoundRect(col, Offset(s * (0.22f - g), s * (0.42f - g)), Size(s * (0.56f + 2 * g), s * (0.16f + 2 * g)), CornerRadius(s * 0.05f)); for (x in floatArrayOf(0.20f, 0.80f)) for (y in floatArrayOf(0.40f, 0.60f)) drawCircle(col, s * (0.12f + g), Offset(s * x, s * y)) } } }
 private fun DrawScope.coin() { val r = size.width * 0.46f; drawCircle(Color(0xFFE59A12), r); drawCircle(Color(0xFFFFC93C), r * 0.82f); drawCircle(Color(0x99FFFFFF), r * 0.22f, center + Offset(-r * 0.3f, -r * 0.32f)) }
 private fun DrawScope.bin() { val s = size.width; val c = Color(0xFFD9573F); drawLine(c, Offset(s * 0.28f, s * 0.32f), Offset(s * 0.72f, s * 0.32f), s * 0.07f, StrokeCap.Round); drawLine(c, Offset(s * 0.44f, s * 0.24f), Offset(s * 0.56f, s * 0.24f), s * 0.07f, StrokeCap.Round); drawPath(Path().apply { moveTo(s * 0.33f, s * 0.42f); lineTo(s * 0.37f, s * 0.75f); lineTo(s * 0.63f, s * 0.75f); lineTo(s * 0.67f, s * 0.42f); close() }, c) }

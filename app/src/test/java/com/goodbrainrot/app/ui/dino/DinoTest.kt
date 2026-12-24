@@ -17,7 +17,7 @@ import kotlin.math.sin
 import kotlin.math.sqrt
 import kotlin.random.Random
 
-/** Un dinosaure à la maison : pieds qui ne glissent pas, peau bien tenue, déplacement retrouvé dans l'image du sol, histoires. */
+/** Un ami à la maison : pieds qui ne glissent pas, peau bien tenue, déplacement retrouvé dans l'image du sol, histoires. */
 class DinoTest {
     @Test fun a_planted_foot_never_moves() {
         for (s in Species.entries) {
@@ -25,13 +25,13 @@ class DinoTest {
             for (f in 0 until 1200) {
                 b.wantSpeed = if (f < 900) 0.9f else 0f; if (f < 900) b.wantYaw = 70f * sin(f * 0.008f); b.update(1f / 60f)
                 var down = 0
-                for (i in 0..3) { val k = b.feet[i]
+                for (i in 0..3) { val k = b.feet[i]; if (b.plan.rig.biped && k.front) continue          // des ailerons, pas des pattes
                     if (k.down) { down++; if (at[i][2] > 0f) assertTrue("$s foot $i slid", abs(k.x - at[i][0]) + abs(k.z - at[i][1]) < 1e-5f); at[i][0] = k.x; at[i][1] = k.z; at[i][2] = 1f } else at[i][2] = -1f
                     // la patte atteint son pied : la cheville du tibia est celle du pied
                     val r = (if (k.front) b.plan.front else b.plan.rear)[2]; val sx = if (k.left) r[0] else -r[0]
                     M4.point(b.bones.copyOfRange(Bones.leg(i, 1) * 16, Bones.leg(i, 1) * 16 + 16), sx, r[1], r[2], p); M4.point(b.bones.copyOfRange(Bones.leg(i, 2) * 16, Bones.leg(i, 2) * 16 + 16), sx, r[1], r[2], q)
                     val gap = sqrt((p[0] - q[0]) * (p[0] - q[0]) + (p[1] - q[1]) * (p[1] - q[1]) + (p[2] - q[2]) * (p[2] - q[2])); assertTrue("$s leg $i torn by $gap at $f", gap < 0.09f) }
-                assertTrue("$s has only $down feet down", down >= 2)
+                assertTrue("$s has only $down feet down", down >= if (b.plan.rig.biped) 1 else 2)
             }
             assertTrue("$s took $steps steps", steps > 20); assertTrue("$s went to ${b.z}", b.z > 4f); assertTrue("$s ends on its feet", b.feet.all { it.down })
         }
@@ -55,6 +55,31 @@ class DinoTest {
         repeat(60) { m.pet(0.03f, 0.1f); m.update(1f / 60f) }; assertEquals(Mood.PET, m.mood)
         var slept = false; repeat(60 * 120) { m.update(1f / 60f); if (m.mood == Mood.SLEEP) slept = true }; assertTrue("naps when nothing happens", slept)
         m.call(); run(9f); assertTrue(m.mood != Mood.SLEEP && m.mood != Mood.WAKE)
+    }
+
+    /** Chaque compagnon joue à son jeu jusqu'au bout, dans son coin, et finit sur ses pattes ; les dinosaures n'ont pas de jeu. */
+    @Test fun every_friend_plays_its_own_game() {
+        for (s in Species.entries) for (seed in 1..6) {
+            val m = DinoMind(DinoBody(Plan.of(s), Random(seed)), Random(seed)); m.childX = 0f; m.childY = 2.6f; m.childZ = 4f; m.roam = 1.2f; m.lay(0f, 0f); repeat(3) { m.knock() }; repeat(60 * 8) { m.update(1f / 60f) }
+            m.play(); if (s.dino) { assertNotEquals(Mood.PLAY, m.mood); continue }
+            assertEquals("$s", Mood.PLAY, m.mood); var t = 0f; var far = 0f; var ball = 0f; val seen = HashSet<Cue>()
+            while (m.mood == Mood.PLAY && t < 40f) { m.update(1f / 60f); t += 1f / 60f; val b = m.body; far = max(far, sqrt(b.x * b.x + b.z * b.z)); val y = m.game!!.toy; if (y.size > 0f && y.y < 0.2f) ball = max(ball, sqrt(y.x * y.x + y.z * y.z)); while (true) seen += m.poll() ?: break; for (q in b.bones) assertFalse(q.isNaN()) }
+            println("$s plays %.1f s, up to %.2f away, toy %.2f, $seen".format(t, far, ball))
+            assertTrue("$s played $t s", t in 3f..30f); assertTrue("$s went $far away", far < 2.6f); assertTrue("its toy went $ball away", ball < 2.4f); assertFalse(m.game!!.locked); repeat(90) { m.update(1f / 60f) }; assertTrue("$s is back on the ground", m.body.loose < 0.01f && abs(((m.body.roll3 + 540f) % 360f + 360f) % 360f - 180f) < 1f)
+        }
+    }
+    /** En plein bond ou sur le dos, il finit d'abord : l'ordre de l'enfant attend, puis est suivi. */
+    @Test fun a_call_waits_until_the_paws_are_down() {
+        for (s in Species.entries.filter { !it.dino }) {
+            val m = DinoMind(DinoBody(Plan.of(s), Random(3)), Random(3)); m.childX = 0f; m.childY = 2.6f; m.childZ = 4f; m.roam = 1.2f; m.lay(0f, 0f); repeat(3) { m.knock() }; repeat(60 * 8) { m.update(1f / 60f) }
+            m.play(); var t = 0; while (m.game?.locked != true && m.mood == Mood.PLAY && t++ < 60 * 30) m.update(1f / 60f)
+            val held = m.game?.locked == true; m.call(); if (held) assertEquals("$s", Mood.PLAY, m.mood)
+            var w = 0; while (m.mood == Mood.PLAY && w++ < 60 * 10) m.update(1f / 60f); assertEquals("$s after $w frames", Mood.COME, m.mood)
+        }
+    }
+    @Test fun everyone_has_things_to_tell() {
+        val keys = HashSet<String>(); for (s in Species.entries) { val f = DinoStory.facts(s, 7); assertTrue("$s", f.size >= 4); for (x in f) assertTrue(x.key, keys.add(x.key)); assertEquals(s, Species.of(s.key)) }
+        assertEquals("pup1", DinoStory.next(Species.PUP, 4, emptySet(), null, true) { 0 }.key); assertEquals("egg", DinoStory.next(Species.DIP, 4, emptySet(), null, true) { 0 }.key); assertEquals(Species.TRI, Species.entries.first())
     }
 
     // ---- un tapis de synthèse, vu par une caméra de 160 x 120 tenue à 1,05 m qui tourne autour de l'animal

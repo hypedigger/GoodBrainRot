@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="activity_dino">Un dinosaure à la maison</string>
-    <string name="dino_parent">Pour le parent : la caméra montre votre pièce derrière le dinosaure. L’image ne quitte jamais cet appareil.</string>
+    <string name="activity_dino">Un ami à la maison</string>
+    <string name="dino_parent">Pour le parent : la caméra montre votre pièce derrière l’animal. L’image ne quitte jamais cet appareil.</string>
     <string name="dino_use_camera">Utiliser la caméra</string>
     <string name="dino_room">Salon dessiné</string>
     <string name="dino_watch">Regarde où tu marches !</string>
@@ -13,10 +13,10 @@
     <string name="dino_photo">Prendre une photo</string>
     <string name="dino_photos">Mes photos</string>
     <string name="dino_no_photo">Tes photos seront ici</string>
-    <string name="dino_new_egg">Un nouvel œuf</string>
+    <string name="dino_new_egg">Choisir un autre ami</string>
     <string name="dino_hold">Appuie longtemps pour effacer</string>
     <string name="dino_find">Il est par là !</string>
-    <string name="dino_no_gl">Cet appareil ne peut pas montrer le dinosaure.</string>
+    <string name="dino_no_gl">Cet appareil ne peut pas montrer les animaux.</string>
     <string name="dino_tri">Tricératops</string>
     <string name="dino_dip">Diplodocus</string>
     <string name="dino_egg">Les bébés dinosaures sortaient d’un œuf, comme les poussins !</string>
@@ -34,4 +34,30 @@
     <string name="dino_dip_5">Une fois grand, il était aussi long que deux autobus.</string>
     <string name="dino_dip_6">Sa tête était toute petite pour un si grand corps.</string>
     <string name="dino_dip_7">Il vivait il y a 150 millions d’années, bien avant le tricératops.</string>
+    <string name="dino_tap_box">Touche pour poser le carton</string>
+    <string name="dino_knock_box">Toque sur le carton !</string>
+    <string name="dino_biscuit">Donner un biscuit</string>
+    <string name="dino_fish">Donner du poisson</string>
+    <string name="dino_meat">Donner de la viande</string>
+    <string name="dino_play">Jouer</string>
+    <string name="dino_pup">Chiot</string>
+    <string name="dino_cat">Chat</string>
+    <string name="dino_pen">Manchot</string>
+    <string name="dino_tig">Bébé tigre</string>
+    <string name="dino_pup_1">Quand un chien remue la queue, c’est souvent qu’il est content.</string>
+    <string name="dino_pup_2">Le chien a un super nez : il peut suivre une odeur très loin.</string>
+    <string name="dino_pup_3">Certains chiens aident les secouristes à retrouver des gens perdus dans la neige.</string>
+    <string name="dino_pup_4">Un chiot dort beaucoup : jusqu’à dix-huit heures par jour !</string>
+    <string name="dino_cat_1">Le chat ronronne souvent quand il se sent bien.</string>
+    <string name="dino_cat_2">Ses moustaches l’aident à trouver son chemin dans le noir.</string>
+    <string name="dino_cat_3">Le chat saute très haut : cinq fois sa hauteur !</string>
+    <string name="dino_cat_4">Le chat se lave avec sa langue, qui gratte comme une petite brosse.</string>
+    <string name="dino_pen_1">Le manchot est un oiseau qui nage très bien, mais qui ne vole pas.</string>
+    <string name="dino_pen_2">Sur la glace, le manchot glisse sur le ventre pour aller plus vite.</string>
+    <string name="dino_pen_3">Les plus grands manchots gardent leur œuf au chaud sur leurs pattes.</string>
+    <string name="dino_pen_4">Quand il fait très froid, les manchots se serrent les uns contre les autres.</string>
+    <string name="dino_tig_1">Le tigre est le plus grand félin du monde.</string>
+    <string name="dino_tig_2">Chaque tigre a ses rayures à lui. Il n’y en a pas deux pareils !</string>
+    <string name="dino_tig_3">Le tigre adore l’eau, et il nage très bien.</string>
+    <string name="dino_tig_4">Le bébé tigre reste avec sa maman pendant environ deux ans.</string>
 </resources>

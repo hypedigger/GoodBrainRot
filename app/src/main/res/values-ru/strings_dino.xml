@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="activity_dino">Динозавр у нас дома</string>
-    <string name="dino_parent">Для взрослых: камера показывает вашу комнату позади динозавра. Изображение никогда не покидает это устройство.</string>
+    <string name="activity_dino">Друг у нас дома</string>
+    <string name="dino_parent">Для взрослых: камера показывает вашу комнату позади животного. Изображение никогда не покидает это устройство.</string>
     <string name="dino_use_camera">Включить камеру</string>
     <string name="dino_room">Нарисованная комната</string>
     <string name="dino_watch">Смотри под ноги!</string>
@@ -13,10 +13,10 @@
     <string name="dino_photo">Сделать фото</string>
     <string name="dino_photos">Мои фото</string>
     <string name="dino_no_photo">Здесь будут твои фото</string>
-    <string name="dino_new_egg">Новое яйцо</string>
+    <string name="dino_new_egg">Выбрать другого друга</string>
     <string name="dino_hold">Держи, чтобы удалить</string>
     <string name="dino_find">Он вон там!</string>
-    <string name="dino_no_gl">Это устройство не может показать динозавра.</string>
+    <string name="dino_no_gl">Это устройство не может показать животных.</string>
     <string name="dino_tri">Трицератопс</string>
     <string name="dino_dip">Диплодок</string>
     <string name="dino_egg">Маленькие динозавры вылуплялись из яиц, как цыплята!</string>
@@ -34,4 +34,30 @@
     <string name="dino_dip_5">Взрослый, он был длиной с два автобуса.</string>
     <string name="dino_dip_6">Для такого большого тела голова у него была совсем маленькая.</string>
     <string name="dino_dip_7">Он жил 150 миллионов лет назад, задолго до трицератопса.</string>
+    <string name="dino_tap_box">Нажми, чтобы поставить коробку</string>
+    <string name="dino_knock_box">Постучи по коробке!</string>
+    <string name="dino_biscuit">Дать печенье</string>
+    <string name="dino_fish">Дать рыбку</string>
+    <string name="dino_meat">Дать мясо</string>
+    <string name="dino_play">Играть</string>
+    <string name="dino_pup">Щенок</string>
+    <string name="dino_cat">Кот</string>
+    <string name="dino_pen">Пингвин</string>
+    <string name="dino_tig">Тигрёнок</string>
+    <string name="dino_pup_1">Когда собака виляет хвостом, она часто радуется.</string>
+    <string name="dino_pup_2">У собаки супернос: она может идти по запаху очень далеко.</string>
+    <string name="dino_pup_3">Некоторые собаки помогают спасателям искать людей в снегу.</string>
+    <string name="dino_pup_4">Щенок много спит: до восемнадцати часов в день!</string>
+    <string name="dino_cat_1">Кот часто мурлычет, когда ему хорошо.</string>
+    <string name="dino_cat_2">Усы помогают ему находить дорогу в темноте.</string>
+    <string name="dino_cat_3">Кот прыгает очень высоко: в пять раз выше себя!</string>
+    <string name="dino_cat_4">Кот умывается языком, шершавым, как маленькая щётка.</string>
+    <string name="dino_pen_1">Пингвин — это птица, которая отлично плавает, но не летает.</string>
+    <string name="dino_pen_2">По льду пингвин скользит на животе, чтобы двигаться быстрее.</string>
+    <string name="dino_pen_3">Самые большие пингвины греют яйцо на своих лапах.</string>
+    <string name="dino_pen_4">Когда очень холодно, пингвины прижимаются друг к другу.</string>
+    <string name="dino_tig_1">Тигр — самая большая кошка в мире.</string>
+    <string name="dino_tig_2">У каждого тигра свои полоски. Двух одинаковых не бывает!</string>
+    <string name="dino_tig_3">Тигры любят воду и отлично плавают.</string>
+    <string name="dino_tig_4">Тигрёнок живёт с мамой около двух лет.</string>
 </resources>
