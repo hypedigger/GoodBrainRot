@@ -1,5 +1,12 @@
 # Nouveautés — GoodBrainRot
 
+## 6.7 — 2026-12-24
+- **Saut vers les étoiles :** la montgolfière repose toujours la grenouille sur son nuage. Avant, elle pouvait repartir dans le vide et tourner en boucle. Les sauts sont plus doux sur les côtés, et un simple toucher suffit pour viser un nuage.
+- **Nouveau menu « Découvre »** à la place d'« Écoute » : le corps, l'espace, le dinosaure, les cris, les véhicules et les histoires, tout ce qu'on explore sans question ni score.
+- **Voyages dans le corps et dans l'espace :** l'explication est lue une seule fois. Pour la réécouter, on touche le bandeau.
+- **Un dessin pour chaque animal, dinosaure et véhicule** : dans les Options, on choisit entre photos et dessins.
+- **Six nouveaux cris** : la vache, la chèvre, la poule, le mouton, le cheval et le coq.
+
 ## 6.6 — 2026-12-24
 - **Nouveau : un dinosaure à la maison**, dans « Reconnais ». Un bébé tricératops ou diplodocus sort de son œuf, dans le salon de l'enfant vu par la caméra ou dans un salon dessiné. On l'appelle, on le nourrit, on le photographie, et il raconte des secrets de dinosaures. Les photos restent dans l'appli.
 - **Nouveau : le film d'ouverture.** À la première installation, BrainRot traverse en fusée les mondes de l'appli. Une touche suffit pour le passer, et les parents peuvent le revoir dans leur espace (« Voir le film »).
