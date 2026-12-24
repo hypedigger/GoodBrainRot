@@ -12,15 +12,16 @@ import kotlin.math.sin
 import kotlin.math.sqrt
 
 /**
- * L'animal entier en un seul maillage à peau souple : peau, collerette, cornes, ongles, écailles. Construit une
- * fois par espèce, hors du fil de l'interface, et gardé pour toute la vie de l'appli.
+ * L'animal entier en un seul maillage à peau souple : peau, collerette, cornes, ongles, écailles ; ou pelage, vêtements, bec.
+ * Construit une fois par espèce, hors du fil de l'interface, et gardé pour toute la vie de l'appli. [furry] : combien d'indices, au
+ * début de la liste, portent du poil (les couches de poils ne redessinent que ceux-là).
  */
-internal class DinoMesh(val v: FloatArray, val w: FloatArray, val ix: ShortArray) {
-    val mesh by lazy { SkinMesh(v, ix, w) }
+internal class DinoMesh(val v: FloatArray, val w: FloatArray, val ix: ShortArray, val furry: Int = 0) {
+    val mesh by lazy { SkinMesh(v, ix, w).also { it.furry = furry } }
 
     companion object {
         private val done = HashMap<Species, DinoMesh>()
-        fun of(s: Species): DinoMesh = synchronized(this) { done.getOrPut(s) { Maker(Plan.of(s)).make() } }
+        fun of(s: Species): DinoMesh = synchronized(this) { done.getOrPut(s) { val p = Plan.of(s); if (p.coat == null) Maker(p).make() else Maker(p).dress(p.coat) } }
         private const val SV = 12
     }
 
@@ -83,6 +84,36 @@ internal class DinoMesh(val v: FloatArray, val w: FloatArray, val ix: ShortArray
                 globe(0f, q[0], q[1], .036f, .052f * q[2], .050f * q[2], 0); for (i in from until n) System.arraycopy(bw, 0, w, i * 8, 8) }
 
             return DinoMesh(v.copyOf(n * SV), w.copyOf(n * 8), ix.copyOf(ni)).also { check(n < 65535) { "dino mesh too big" } }
+        }
+
+        // ---- à poil ou à plumes : les morceaux de [Coat], chacun peint par sa fonction ; les morceaux poilus d'abord
+        private fun Part.near(x: Float, y: Float, z: Float): Float {
+            // (hors de sa boîte, un morceau est loin : on ne l'évalue pas)
+            val px: Float; val py: Float; val pz: Float; val k = if (head) hs else 1f
+            if (head) { px = (x - s0[0]) / hs + s0[0]; py = (y - s0[1]) / hs + s0[1]; pz = (z - s0[2]) / hs + s0[2] } else { px = x; py = y; pz = z }
+            val dx = max(box[0] - px, px - box[3]); val dy = max(box[1] - py, py - box[4]); val dz = max(box[2] - pz, pz - box[5]); val far = max(dx, max(dy, dz))
+            return (if (far > 0.05f) far else field.at(px, py, pz)) * k
+        }
+        fun dress(c: Coat): DinoMesh {
+            val bw = FloatArray(8); val sum = FloatArray(Bones.COUNT); val dab = Dab(); val parts = c.parts.sortedBy { !it.furry }; var furry = 0
+            for (q in parts) {
+                add(q.ready ?: Sculpt.skin(q.field, q.box, q.h)) { _, x, y, z, nx, ny, nz ->
+                    dab.gloss = 0.08f; dab.fur = 0f; dab.mark = -1f; dab.band = -0.4f; with(q.tone) { dab.at(x, y, z, nx, ny, nz) }
+                    r = dab.r; g = dab.g; b = dab.b; gloss = dab.gloss; glow = dab.mark
+                    val k = if (q.head) hs else 1f; val wx = if (q.head) (x - s0[0]) * hs + s0[0] else x; val wy = if (q.head) (y - s0[1]) * hs + s0[1] else y; val wz = if (q.head) (z - s0[2]) * hs + s0[2] else z
+                    var far = 9f; var near = 9f; for (o in parts) { far = min(far, o.near(wx + nx * 0.11f, wy + ny * 0.11f, wz + nz * 0.11f)); near = min(near, o.near(wx + nx * 0.035f, wy + ny * 0.035f, wz + nz * 0.035f)) }
+                    ao = 0.30f + 0.70f * (0.6f * (far / 0.11f).coerceIn(0f, 1f) + 0.4f * (near / 0.035f).coerceIn(0f, 1f)); if (!q.head) ao *= 0.76f + 0.24f * smooth(0f, 0.16f, wy)
+                    val i = vertex(x, y, z, nx, ny, nz); val len = 0.4f * dab.fur.coerceIn(0f, 1f) / k
+                    when (q.hold) {
+                        Hold.BODY -> { Sculpt.weights(p.body, x, y, z, bw, sum); bw[3] = 0f; bw[7] = if (q.furry) 1f + len else dab.band.coerceIn(-0.4f, 0.4f); System.arraycopy(bw, 0, w, i * 8, 8) }
+                        Hold.HEAD -> { Sculpt.weights(p.head, x, y, z, bw, sum); var e = 0f; for (t in 0..2) if (bw[t] >= Bones.EAR) e += bw[4 + t]
+                            val j = p.face.jaw(x, y, z) * (1f - e); one(i, HEAD, if (q.furry) 2f + len else dab.band.coerceIn(-0.4f, 0.4f)); val o = i * 8; w[o + 1] = JAW.toFloat(); w[o + 2] = (if (x < 0f) Bones.other(Bones.EAR) else Bones.EAR).toFloat(); w[o + 4] = 1f - j - e; w[o + 5] = j; w[o + 6] = e }
+                        Hold.BONE -> one(i, if (x < 0f) Bones.other(q.bone) else q.bone, if (q.furry) 1f + len else dab.band.coerceIn(-0.4f, 0.4f))
+                    }
+                }
+                if (q.furry) furry = ni
+            }
+            return DinoMesh(v.copyOf(n * SV), w.copyOf(n * 8), ix.copyOf(ni), furry).also { check(n < 65535) { "companion mesh too big: $n" } }
         }
 
         private fun globe(cx: Float, cy: Float, cz: Float, rx: Float, ry: Float, rz: Float, bone: Int) {
