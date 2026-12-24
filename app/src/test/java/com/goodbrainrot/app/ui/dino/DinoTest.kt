@@ -12,6 +12,7 @@ import kotlin.math.abs
 import kotlin.math.cos
 import kotlin.math.floor
 import kotlin.math.max
+import kotlin.math.min
 import kotlin.math.sin
 import kotlin.math.sqrt
 import kotlin.random.Random
@@ -96,6 +97,17 @@ class DinoTest {
             t.hold(true); t.feed(img, m, 1f / 30f); worst = max(worst, sqrt((t.x / scale - (w.x - x0)) * (t.x / scale - (w.x - x0)) + (t.z / scale - (w.z - z0)) * (t.z / scale - (w.z - z0)))) }
         println("clumsy phone: worst error $worst m after 1.7 m, trust ${t.trust}")
         assertTrue("drifted by $worst m", worst < 0.25f)
+    }
+
+    /** Un enfant pressé et un téléphone lent : dix images par seconde seulement. */
+    @Test fun a_hurried_walk_on_a_slow_phone() {
+        for (speed in listOf(0.5f, 0.8f, 1.2f)) {
+            val f = 125f; val t = FloorTracker(160, 120, f); val img = FloatArray(160 * 120); val r = Random(4); val dt = 0.095f; var worst = 0f; var low = 9f; var high = 0f; var a = 0f; t.hold(true); var x0 = 0f; var z0 = 0f; val n = (4f / speed / dt).toInt(); var end = 0f
+            for (i in 0..n) { if (i > 0) a += speed * min(1f, i * dt / 0.6f) * dt / 1.3f; val w = at(1.3f * sin(a), FloorTracker.START + 0.015f * sin(i * 1.1f), 1.3f * cos(a), 0f, 0f); if (i == 0) { x0 = w.x; z0 = w.z }
+                shot(w, f, ::rug, r, img); t.feed(img, w.m, dt); end = sqrt((t.x - (w.x - x0)) * (t.x - (w.x - x0)) + (t.z - (w.z - z0)) * (t.z - (w.z - z0))); worst = max(worst, end); low = min(low, t.y); high = max(high, t.y) }
+            println("hurried $speed m/s, 4 m: worst $worst m, end $end m, height $low..$high, trust ${t.trust}")
+            assertTrue("height $low..$high at $speed", low > 0.85f && high < 1.25f); if (speed < 1f) assertTrue("off by $worst at $speed", worst < 0.40f)
+        }
     }
 
     /** Le téléphone regarde d'abord droit devant, vers un mur à motifs, et tourne : la hauteur, donc l'échelle, ne doit pas filer. */
