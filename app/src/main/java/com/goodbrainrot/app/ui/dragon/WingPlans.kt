@@ -13,10 +13,10 @@ internal object WingPlans { fun of(i: Int): WingPlan = when (i) { else -> Bridge
 
 /** 1. La vallée des ponts : matin d'or, cascades, falaises claires et ponts très fins. */
 internal class BridgesPlan : WingPlan("bridges", 11, 2900f) {
-    override val mood = WingMood(yaw = 0.62f, pitch = 0.42f, sunC = lin(0xFFE2B0, 4.2f), skyC = lin(0x9CC4F0, 0.95f), gndC = lin(0x7E8C5A, 0.42f), zenith = lin(0x3F7FD0, 0.95f), horizon = lin(0xE9E2CC, 1.05f), glow = lin(0xFFD08A, 1.7f),
-        air = floatArrayOf(0.00115f, 0.0058f, 0f, 1f), clouds = floatArrayOf(0.50f, 0.22f), sea = floatArrayOf(150f, 70f, 0.32f), expo = 0.92f)
-    override val soil = Soil(lin(0x7C9A3C), lin(0xA8AE52), lin(0x8C8478), lin(0xC4B8A4), lin(0xF4F8FF), lin(0xA89A78), lin(0x3E5E2E), lin(0x7C8C34), 330f, 70f, lin(0x0E3A44), lin(0x3FA79A))
-    override val grove = Grove(46, 0.55f, 1.45f)
+    override val mood = WingMood(yaw = 0.62f, pitch = 0.42f, sunC = lin(0xFFDDA6, 3.7f), skyC = lin(0x8FBBEF, 0.92f), gndC = lin(0x76804E, 0.40f), zenith = lin(0x2F6FC4, 0.85f), horizon = lin(0xBFD6E8, 1.0f), glow = lin(0xFFC67A, 2.0f),
+        air = floatArrayOf(0.00100f, 0.0050f, 0f, 1f), clouds = floatArrayOf(0.50f, 0.22f), sea = floatArrayOf(150f, 70f, 0.32f), expo = 0.92f)
+    override val soil = Soil(lin(0x506B2B), lin(0x8A9440), lin(0x6E685E), lin(0xB4A892), lin(0xF4F8FF), lin(0xA89A78), lin(0x2C4A26), lin(0x6A7E30), 330f, 70f, lin(0x0E3A44), lin(0x3FA79A))
+    override val grove = Grove(110, 0.55f, 1.55f)
     override val water = 0f
     override fun px(t: Float) = 95f * sin(t * 0.00235f + 0.4f) + 38f * sin(t * 0.0061f + 1.9f) - 74f
     override fun py(t: Float) = 34f + 9f * sin(t * 0.0052f + 0.7f) + 6f * sin(t * 0.0131f)
@@ -42,7 +42,7 @@ internal class BridgesPlan : WingPlan("bridges", 11, 2900f) {
     }
     override fun wood(x: Float, t: Float, y: Float, flat: Float): Float {
         if (y < 3.4f || y > 300f) return 0f
-        val c = noise.fbm(x * 0.012f + 40f, t * 0.012f, 3); return step01(0.80f, 0.93f, flat) * step01(-0.10f, 0.22f, c + (if (y > 60f) 0.10f else -0.02f)) * (1f - step01(230f, 300f, y))
+        val c = noise.fbm(x * 0.012f + 40f, t * 0.012f, 3); return step01(0.80f, 0.93f, flat) * step01(-0.14f, 0.12f, c + (if (y > 45f) 0.10f else -0.04f)) * (1f - step01(230f, 300f, y))
     }
-    override fun leafy(x: Float, t: Float, y: Float) = 1f - step01(30f, 120f, y + noise.n(x * 0.02f, t * 0.02f) * 30f)
+    override fun leafy(x: Float, t: Float, y: Float) = 1f - step01(8f, 70f, y + noise.n(x * 0.02f, t * 0.02f) * 30f)
 }

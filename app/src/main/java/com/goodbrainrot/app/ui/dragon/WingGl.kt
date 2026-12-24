@@ -27,7 +27,7 @@ import kotlin.math.tan
 // ===========================================================================
 
 /** Les images des matières : rouge et vert = pente, bleu = relief. */
-internal fun interface WingFiles { fun rgb(name: String): ByteBuffer }
+internal interface WingFiles { fun rgb(name: String): ByteBuffer; fun raw(name: String): ByteBuffer }
 
 internal class Prog(val id: Int) {
     private val loc = HashMap<String, Int>()
@@ -59,6 +59,7 @@ internal class WingEngine(val stage: WingStage, private val files: WingFiles) {
     private lateinit var pLand: Prog; private lateinit var pSky: Prog; private lateinit var pTree: Prog; private lateinit var pTreeSh: Prog; private lateinit var pWater: Prog; private lateinit var pWaterM: Prog
     private lateinit var pDown: Prog; private lateinit var pBlur: Prog; private lateinit var pRays: Prog; private lateinit var pFinal: Prog; private lateinit var pFinalAa: Prog
     private var ubo = 0; private var quad = 0; private var dyn = 0; private var texMat = 0
+    private lateinit var pBeast: Prog; private lateinit var pBeastSh: Prog; private var gBeast: Gpu? = null; private var uboBones = 0; private val boneB = floats(B.COUNT * 12); private val hide = FloatArray(40)
     private val frameA = FloatArray(WingShaders.FRAME); private val frameB = floats(WingShaders.FRAME)
     private var patch: Gpu? = null; private var trees: Array<Gpu> = emptyArray()
     // pays chargé
@@ -81,6 +82,8 @@ internal class WingEngine(val stage: WingStage, private val files: WingFiles) {
         }
         loader.add { pLand = link(WingShaders.LAND_VS, WingShaders.landFs(tier >= 1)) }
         loader.add { pTree = link(WingShaders.treeVs(false), WingShaders.TREE_FS); pTreeSh = link(WingShaders.treeVs(true), WingShaders.SHADOW_FS) }
+        loader.add { pBeast = link(WingShaders.beastVs(false), WingShaders.BEAST_FS); pBeastSh = link(WingShaders.beastVs(true), WingShaders.SHADOW_FS) }
+        loader.add { val b = stage.beast ?: Beast(files.raw("dragon.bin")).also { stage.beast = it }; gBeast = uploadBeast(b); val id = IntArray(1); GLES30.glGenBuffers(1, id, 0); uboBones = id[0] }
         loader.add { pWater = link(WingShaders.WATER_VS, WingShaders.waterFs(false)) }; loader.add { pWaterM = link(WingShaders.WATER_VS, WingShaders.waterFs(true)) }
         loader.add { pDown = link(WingShaders.QUAD_VS, WingShaders.DOWN_FS); pBlur = link(WingShaders.QUAD_VS, WingShaders.BLUR_FS); pRays = link(WingShaders.QUAD_VS, WingShaders.RAYS_FS) }
         loader.add { pFinal = link(WingShaders.QUAD_VS, WingShaders.finalFs(false)); pFinalAa = link(WingShaders.QUAD_VS, WingShaders.finalFs(true)) }
@@ -93,12 +96,12 @@ internal class WingEngine(val stage: WingStage, private val files: WingFiles) {
     // ------------------------------------------------------------------ outils
     private fun compile(type: Int, src: String): Int {
         val s = GLES30.glCreateShader(type); GLES30.glShaderSource(s, src); GLES30.glCompileShader(s); val ok = IntArray(1); GLES30.glGetShaderiv(s, GLES30.GL_COMPILE_STATUS, ok, 0)
-        if (ok[0] == 0) throw RuntimeException("shader: ${GLES30.glGetShaderInfoLog(s)}\n" + src.lines().mapIndexed { i, l -> "${i + 1}: ${l.take(200)}" }.joinToString("\n")); return s
+        if (ok[0] == 0) { val log = GLES30.glGetShaderInfoLog(s); val bad = Regex("0:(\\d+)").findAll(log).map { it.groupValues[1].toInt() }.toSet(); throw RuntimeException("shader: $log\n" + src.lines().withIndex().filter { it.index + 1 in bad }.joinToString("\n") { "${it.index + 1}: ${it.value}" }) }; return s
     }
     private fun link(vs: String, fs: String): Prog {
         val p = GLES30.glCreateProgram(); GLES30.glAttachShader(p, compile(GLES30.GL_VERTEX_SHADER, vs)); GLES30.glAttachShader(p, compile(GLES30.GL_FRAGMENT_SHADER, fs)); GLES30.glLinkProgram(p)
         val ok = IntArray(1); GLES30.glGetProgramiv(p, GLES30.GL_LINK_STATUS, ok, 0); if (ok[0] == 0) throw RuntimeException("link: " + GLES30.glGetProgramInfoLog(p))
-        val b = GLES30.glGetUniformBlockIndex(p, "Frame"); if (b >= 0) GLES30.glUniformBlockBinding(p, b, 0)
+        val b = GLES30.glGetUniformBlockIndex(p, "Frame"); if (b >= 0) GLES30.glUniformBlockBinding(p, b, 0); val b1 = GLES30.glGetUniformBlockIndex(p, "Bones"); if (b1 >= 0) GLES30.glUniformBlockBinding(p, b1, 1)
         val r = Prog(p); r.use(); for ((i, n) in arrayOf("uMat", "uShT", "uN", "uNF", "uH", "uHF", "uMir", "uVol").withIndex()) if (r[n] >= 0) r.i1(n, i + 4); return r
     }
     private fun par(t: Int, mi: Int, ma: Int, wr: Int) { GLES30.glTexParameteri(t, GLES30.GL_TEXTURE_MIN_FILTER, mi); GLES30.glTexParameteri(t, GLES30.GL_TEXTURE_MAG_FILTER, ma); GLES30.glTexParameteri(t, GLES30.GL_TEXTURE_WRAP_S, wr); GLES30.glTexParameteri(t, GLES30.GL_TEXTURE_WRAP_T, wr) }
@@ -114,6 +117,15 @@ internal class WingEngine(val stage: WingStage, private val files: WingFiles) {
         val id = IntArray(2); GLES30.glGenBuffers(2, id, 0); m.data.position(0); m.index.position(0); GLES30.glBindBuffer(GLES30.GL_ARRAY_BUFFER, id[0]); GLES30.glBufferData(GLES30.GL_ARRAY_BUFFER, m.verts * Mesh.STRIDE, m.data, GLES30.GL_STATIC_DRAW)
         GLES30.glBindBuffer(GLES30.GL_ELEMENT_ARRAY_BUFFER, id[1]); GLES30.glBufferData(GLES30.GL_ELEMENT_ARRAY_BUFFER, m.count * (if (m.wide) 4 else 2), m.index, GLES30.GL_STATIC_DRAW); return Gpu(id[0], id[1], m.count, if (m.wide) GLES30.GL_UNSIGNED_INT else GLES30.GL_UNSIGNED_SHORT)
     }
+    private fun uploadBeast(b: Beast): Gpu { val id = IntArray(2); GLES30.glGenBuffers(2, id, 0); GLES30.glBindBuffer(GLES30.GL_ARRAY_BUFFER, id[0]); GLES30.glBufferData(GLES30.GL_ARRAY_BUFFER, b.verts * Beast.STRIDE, b.data, GLES30.GL_STATIC_DRAW); GLES30.glBindBuffer(GLES30.GL_ELEMENT_ARRAY_BUFFER, id[1]); GLES30.glBufferData(GLES30.GL_ELEMENT_ARRAY_BUFFER, b.count * (if (b.wide) 4 else 2), b.index, GLES30.GL_STATIC_DRAW); return Gpu(id[0], id[1], b.count, if (b.wide) GLES30.GL_UNSIGNED_INT else GLES30.GL_UNSIGNED_SHORT) }
+    private fun beast(f: Flight, hd: Hide, shadow: Boolean, sun: Float) {
+        val g = gBeast ?: return; val p = if (shadow) pBeastSh else pBeast; boneB.position(0); boneB.put(f.bones.out).position(0); GLES30.glBindBuffer(GLES30.GL_UNIFORM_BUFFER, uboBones); GLES30.glBufferData(GLES30.GL_UNIFORM_BUFFER, B.COUNT * 48, boneB, GLES30.GL_STREAM_DRAW); GLES30.glBindBufferBase(GLES30.GL_UNIFORM_BUFFER, 1, uboBones); p.use(); p.f4("uBody", f.m.scale, 1f, sun, hd.glow)
+        if (!shadow) { val c = arrayOf(hd.back, hd.side, hd.belly, hd.horn, hd.skin, hd.iris, hd.cloak, BLACK, hd.sheen, hd.sheen); for (i in 0..9) { for (k in 0..2) hide[i * 4 + k] = c[i][k]; hide[i * 4 + 3] = if (i == 0) hd.spots else if (i == 1) hd.bands else 0f }; p.v4("uHide", hide, 10); p.f4("uLive", f.blink, 0f, 0f, 0f) }
+        GLES30.glBindBuffer(GLES30.GL_ARRAY_BUFFER, g.vbo); val s = Beast.STRIDE; for (i in 0..4) GLES30.glEnableVertexAttribArray(i); GLES30.glVertexAttribPointer(0, 4, GLES30.GL_SHORT, true, s, 0); GLES30.glVertexAttribPointer(1, 4, GLES30.GL_BYTE, true, s, 8); GLES30.glVertexAttribPointer(2, 4, GLES30.GL_UNSIGNED_BYTE, true, s, 12); GLES30.glVertexAttribIPointer(3, 4, GLES30.GL_UNSIGNED_BYTE, s, 16); GLES30.glVertexAttribPointer(4, 4, GLES30.GL_UNSIGNED_BYTE, true, s, 20); GLES30.glBindBuffer(GLES30.GL_ELEMENT_ARRAY_BUFFER, g.ibo)
+        GLES30.glDisable(GLES30.GL_CULL_FACE); GLES30.glDrawElements(GLES30.GL_TRIANGLES, g.count, g.type, 0); GLES30.glEnable(GLES30.GL_CULL_FACE); for (i in 1..4) GLES30.glDisableVertexAttribArray(i)
+    }
+    private val BLACK = FloatArray(3)
+    private fun beasts(shadow: Boolean, l: Land) { val f = stage.dragon ?: return; beast(f, Hides.ALL[stage.look1], shadow, mix(0.35f, 1f, l.sunny(f.pos.x, -f.pos.z))) }
     private fun makePatch() {
         val n = PATCH + 1; val v = floats(n * n * 2); for (j in 0 until n) for (i in 0 until n) { v.put(i.toFloat()); v.put(j.toFloat()) }; v.position(0)
         val ix = direct(PATCH * PATCH * 12).asShortBuffer(); for (j in 0 until PATCH) for (i in 0 until PATCH) { val a = j * n + i; for (k in intArrayOf(a, a + 1, a + n + 1, a, a + n + 1, a + n)) ix.put(k.toShort()) }; ix.position(0)
@@ -140,7 +152,7 @@ internal class WingEngine(val stage: WingStage, private val files: WingFiles) {
 
     private fun adopt(l: Land) {
         if (landOf != null) { GLES30.glDeleteTextures(4, intArrayOf(texH, texN, texHF, texNF), 0); GLES30.glDeleteBuffers(1, intArrayOf(vboTrees), 0) }
-        texH = texture(GLES30.GL_R32F, Land.NX, Land.NT, GLES30.GL_RED, GLES30.GL_FLOAT, l.hBuf, GLES30.GL_NEAREST, GLES30.GL_NEAREST); texHF = texture(GLES30.GL_R32F, Land.FX, Land.FT, GLES30.GL_RED, GLES30.GL_FLOAT, l.farBuf, GLES30.GL_NEAREST, GLES30.GL_NEAREST)
+        texH = texture(GLES30.GL_RG32F, Land.NX, Land.NT, GLES30.GL_RG, GLES30.GL_FLOAT, l.hBuf, GLES30.GL_NEAREST, GLES30.GL_NEAREST); texHF = texture(GLES30.GL_RG32F, Land.FX, Land.FT, GLES30.GL_RG, GLES30.GL_FLOAT, l.farBuf, GLES30.GL_NEAREST, GLES30.GL_NEAREST)
         texN = texture(GLES30.GL_RGBA8, Land.NX, Land.NT, GLES30.GL_RGBA, GLES30.GL_UNSIGNED_BYTE, l.nBuf, GLES30.GL_LINEAR_MIPMAP_LINEAR, GLES30.GL_LINEAR); texNF = texture(GLES30.GL_RGBA8, Land.FX, Land.FT, GLES30.GL_RGBA, GLES30.GL_UNSIGNED_BYTE, l.farN, GLES30.GL_LINEAR_MIPMAP_LINEAR, GLES30.GL_LINEAR)
         val id = IntArray(1); GLES30.glGenBuffers(1, id, 0); vboTrees = id[0]; val b = floats(max(8, l.trees.size)); b.put(l.trees).position(0); GLES30.glBindBuffer(GLES30.GL_ARRAY_BUFFER, vboTrees); GLES30.glBufferData(GLES30.GL_ARRAY_BUFFER, max(8, l.trees.size) * 4, b, GLES30.GL_STATIC_DRAW)
         val s = l.plan.soil; val c = arrayOf(s.grass0, s.grass1, s.rock0, s.rock1, s.snow, s.shore, s.leaf0, s.water0, s.leaf1); for (i in 0..8) { for (k in 0..2) soil[i * 4 + k] = c[i][k]; soil[i * 4 + 3] = if (i < 3) s.water1[i] else 0f }
@@ -159,18 +171,18 @@ internal class WingEngine(val stage: WingStage, private val files: WingFiles) {
         // 1) ombres
         shadowBox(m); frameUp(l, vp, e.x, e.y, e.z, -1e6f, false); cull(vp)
         GLES30.glBindFramebuffer(GLES30.GL_FRAMEBUFFER, fboSh); GLES30.glViewport(0, 0, shSize, shSize); GLES30.glClear(GLES30.GL_DEPTH_BUFFER_BIT); GLES30.glEnable(GLES30.GL_POLYGON_OFFSET_FILL); GLES30.glPolygonOffset(1.8f, 3f)
-        woods(l, true); GLES30.glDisable(GLES30.GL_POLYGON_OFFSET_FILL)
+        beasts(true, l); woods(l, true); GLES30.glDisable(GLES30.GL_POLYGON_OFFSET_FILL)
         // 2) reflet
         val water = l.plan.water; val mirror = tier >= 2 && l.plan.soil.lava < 0.5f && water > -900f && e.y - water < 260f; bind(5, GLES30.GL_TEXTURE_2D, texSh)
         if (mirror) {
             Matrix.setIdentityM(refl, 0); refl[5] = -1f; refl[13] = 2f * water; Matrix.multiplyMM(vpM, 0, vp, 0, refl, 0); frameUp(l, vpM, e.x, 2f * water - e.y, e.z, water - 0.4f, false); cull(vpM)
             GLES30.glBindFramebuffer(GLES30.GL_FRAMEBUFFER, fboMir); GLES30.glViewport(0, 0, mirW, mirH); GLES30.glClearColor(0f, 0f, 0f, 1f); GLES30.glClear(GLES30.GL_COLOR_BUFFER_BIT or GLES30.GL_DEPTH_BUFFER_BIT); GLES30.glFrontFace(GLES30.GL_CW)
-            land(l, 1); woods(l, false, true); sky(true); GLES30.glFrontFace(GLES30.GL_CCW)
+            beasts(false, l); land(l, 1); woods(l, false, true); sky(true); GLES30.glFrontFace(GLES30.GL_CCW)
         }
         // 3) scène
         frameUp(l, vp, e.x, e.y, e.z, -1e6f, true); cull(vp)
         GLES30.glBindFramebuffer(GLES30.GL_FRAMEBUFFER, if (fboMs != 0) fboMs else fbo); GLES30.glViewport(0, 0, fbW, fbH); GLES30.glClearColor(0f, 0f, 0f, 1f); GLES30.glClear(GLES30.GL_COLOR_BUFFER_BIT or GLES30.GL_DEPTH_BUFFER_BIT)
-        woods(l, false); land(l, 0); sky(false)
+        beasts(false, l); woods(l, false); land(l, 0); sky(false)
         GLES30.glEnable(GLES30.GL_BLEND); GLES30.glBlendFuncSeparate(GLES30.GL_ONE, GLES30.GL_ONE_MINUS_SRC_ALPHA, GLES30.GL_ZERO, GLES30.GL_ONE)
         if (water > -900f) { bind(10, GLES30.GL_TEXTURE_2D, texMir); val p = if (mirror) pWaterM else pWater; p.use(); p.v4("uC", soil, 9); p.f2("uPx", 1f / fbW, 1f / fbH); GLES30.glDisable(GLES30.GL_CULL_FACE); quadDraw(); GLES30.glEnable(GLES30.GL_CULL_FACE) }
         GLES30.glDisable(GLES30.GL_BLEND)
@@ -217,7 +229,7 @@ internal class WingEngine(val stage: WingStage, private val files: WingFiles) {
 
     private fun land(l: Land, bias: Int) {
         nNodes = 0; val s = 128f * 64f; for (j in -1..1) for (i in -1..0) pick(l, i * s, j * s, 6, bias); if (nNodes == 0) return
-        nodeB.position(0); nodeB.put(nodes, 0, nNodes * 6).position(0); val p = pLand; p.use(); p.v4("uC", soil, 9); val g = patch!!
+        nodeB.position(0); nodeB.put(nodes, 0, nNodes * 6).position(0); val p = pLand; p.use(); p.v4("uC", soil, 9); p.f1("uReach", WOODS[tier] * (if (bias > 0) 0.6f else 1f)); val g = patch!!
         GLES30.glBindBuffer(GLES30.GL_ARRAY_BUFFER, g.vbo); GLES30.glEnableVertexAttribArray(0); GLES30.glVertexAttribPointer(0, 2, GLES30.GL_FLOAT, false, 8, 0); GLES30.glBindBuffer(GLES30.GL_ARRAY_BUFFER, dyn); GLES30.glBufferData(GLES30.GL_ARRAY_BUFFER, nNodes * 24, nodeB, GLES30.GL_STREAM_DRAW)
         GLES30.glEnableVertexAttribArray(4); GLES30.glEnableVertexAttribArray(5); GLES30.glVertexAttribPointer(4, 4, GLES30.GL_FLOAT, false, 24, 0); GLES30.glVertexAttribPointer(5, 2, GLES30.GL_FLOAT, false, 24, 16); GLES30.glVertexAttribDivisor(4, 1); GLES30.glVertexAttribDivisor(5, 1)
         GLES30.glBindBuffer(GLES30.GL_ELEMENT_ARRAY_BUFFER, g.ibo); GLES30.glDrawElementsInstanced(GLES30.GL_TRIANGLES, g.count, g.type, 0, nNodes); GLES30.glVertexAttribDivisor(4, 0); GLES30.glVertexAttribDivisor(5, 0); GLES30.glDisableVertexAttribArray(4); GLES30.glDisableVertexAttribArray(5)

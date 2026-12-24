@@ -11,29 +11,29 @@ internal object WingShaders {
     const val FRAME = 32 + 26 * 4
     const val HEAD = "#version 300 es\nprecision highp float; precision highp int; precision highp sampler2D; precision highp sampler2DArray; precision highp sampler2DShadow; precision highp sampler3D;\n"
     private const val FRAME_UBO = """
-layout(std140) uniform Frame { mat4 uVP; mat4 uSh; vec4 f[26]; };
-#define EYE f[0].xyz
-#define TIME f[0].w
-#define SUN f[1].xyz
-#define EXPO f[1].w
-#define SUNC f[2].rgb
-#define NIGHT f[2].w
-#define SKYC f[3].rgb
-#define AURORA f[3].w
-#define GNDC f[4].rgb
-#define STARS f[4].w
-#define ZEN f[5].rgb
-#define HOR f[6].rgb
-#define GLOW f[7].rgb
-#define AIR f[8]
-#define CLOUD f[9]
-#define SHADOW f[10]
-#define MAPN f[11]
-#define MAPF f[12]
-#define CLIP f[12].w
-#define WATER f[13].x
-#define LAVA f[13].y
-#define SNOW f[13].zw
+layout(std140) uniform Frame { mat4 uVP; mat4 uSh; vec4 Fr[26]; };
+#define EYE Fr[0].xyz
+#define TIME Fr[0].w
+#define SUN Fr[1].xyz
+#define EXPO Fr[1].w
+#define SUNC Fr[2].rgb
+#define NIGHT Fr[2].w
+#define SKYC Fr[3].rgb
+#define AURORA Fr[3].w
+#define GNDC Fr[4].rgb
+#define STARS Fr[4].w
+#define ZEN Fr[5].rgb
+#define HOR Fr[6].rgb
+#define GLOW Fr[7].rgb
+#define AIR Fr[8]
+#define CLOUD Fr[9]
+#define SHADOW Fr[10]
+#define MAPN Fr[11]
+#define MAPF Fr[12]
+#define CLIP Fr[12].w
+#define WATER Fr[13].x
+#define LAVA Fr[13].y
+#define SNOW Fr[13].zw
 """
     /** Lumière et air, pour les programmes de surface. */
     private const val LIGHT = """
@@ -48,7 +48,7 @@ vec3 air(vec3 c, vec3 wp, out float d) {
 }
 /** Développe la couleur (courbe de film, sans perdre les teintes vives) et range la distance. */
 vec4 film(vec3 c, float d) {
-  c *= EXPO; vec3 t = (c * (2.51 * c + 0.03)) / (c * (2.43 * c + 0.59) + 0.14); t = clamp(t, 0.0, 1.0);
+  c *= EXPO; vec3 t = (c * (2.51 * c + 0.03)) / (c * (2.43 * c + 0.59) + 0.14); float l = dot(c, vec3(0.27, 0.62, 0.11)); float m = (l * (2.51 * l + 0.03)) / (l * (2.43 * l + 0.59) + 0.14); t = clamp(mix(t, c * (m / max(l, 1e-4)), 0.45), 0.0, 1.0);
   return vec4(pow(t, vec3(1.0 / 2.2)), clamp(log2(max(d, 4.0) * 0.25) / 11.0, 0.0, 1.0));
 }
 """
@@ -64,7 +64,7 @@ float shade(vec3 wp, vec3 n) {
 float veil(vec3 wp) { return mix(1.0, smoothstep(0.30, 0.62, texture(uMat, vec3((wp.xz + SUN.xz / max(SUN.y, 0.2) * -wp.y) * 0.00095 + TIME * vec2(0.0011, 0.0006), 2.0)).b), 0.62 * CLOUD.x); }
 vec3 fires(vec3 wp, vec3 n) {
   vec3 s = vec3(0.0);
-  for (int i = 0; i < 4; i++) { vec3 v = f[14 + i].xyz - wp; float r = f[14 + i].w; float d2 = dot(v, v); if (d2 < r * r) { float a = 1.0 - d2 / (r * r); s += f[18 + i].rgb * a * a * (0.35 + 0.65 * max(dot(n, v) / sqrt(d2 + 0.01), 0.0)) / (1.0 + d2 * 18.0 / (r * r)); } }
+  for (int i = 0; i < 4; i++) { vec3 v = Fr[14 + i].xyz - wp; float r = Fr[14 + i].w; float d2 = dot(v, v); if (d2 < r * r) { float a = 1.0 - d2 / (r * r); s += Fr[18 + i].rgb * a * a * (0.35 + 0.65 * max(dot(n, v) / sqrt(d2 + 0.01), 0.0)) / (1.0 + d2 * 18.0 / (r * r)); } }
   return s;
 }
 /** Lumière mate : soleil, ciel, rebond chaud du sol. */
@@ -77,18 +77,18 @@ vec3 lit(vec3 alb, vec3 n, vec3 wp, float sun, float ao) {
     val LAND_VS = HEAD + FRAME_UBO + """
 layout(location = 0) in vec2 aG; layout(location = 4) in vec4 aI; layout(location = 5) in vec4 aM;
 uniform highp sampler2D uH; uniform highp sampler2D uHF;
-out vec3 vW;
-float wide(vec2 p) { vec2 u = (p - MAPF.xy) * MAPF.z; ivec2 s = textureSize(uHF, 0); u = clamp(u, vec2(0.0), vec2(s) - 1.01); ivec2 i = ivec2(u); vec2 a = u - vec2(i);
-  return mix(mix(texelFetch(uHF, i, 0).r, texelFetch(uHF, i + ivec2(1, 0), 0).r, a.x), mix(texelFetch(uHF, i + ivec2(0, 1), 0).r, texelFetch(uHF, i + ivec2(1, 1), 0).r, a.x), a.y); }
-float H(vec2 p) { ivec2 i = ivec2(floor((p - MAPN.xy) * MAPN.z + 0.5)); ivec2 s = textureSize(uH, 0); return (i.x >= 0 && i.y >= 0 && i.x < s.x && i.y < s.y) ? texelFetch(uH, i, 0).r : wide(p); }
+out vec3 vW; out float vF;
+vec2 wide(vec2 p) { vec2 u = (p - MAPF.xy) * MAPF.z; ivec2 s = textureSize(uHF, 0); u = clamp(u, vec2(0.0), vec2(s) - 1.01); ivec2 i = ivec2(u); vec2 a = u - vec2(i);
+  return mix(mix(texelFetch(uHF, i, 0).rg, texelFetch(uHF, i + ivec2(1, 0), 0).rg, a.x), mix(texelFetch(uHF, i + ivec2(0, 1), 0).rg, texelFetch(uHF, i + ivec2(1, 1), 0).rg, a.x), a.y); }
+vec2 H(vec2 p) { ivec2 i = ivec2(floor((p - MAPN.xy) * MAPN.z + 0.5)); ivec2 s = textureSize(uH, 0); return (i.x >= 0 && i.y >= 0 && i.x < s.x && i.y < s.y) ? texelFetch(uH, i, 0).rg : wide(p); }
 void main() {
   vec2 p = aI.xy + aG * aI.z; float d = length(p - vec2(EYE.x, -EYE.z)); float k = clamp((d - aM.x) * aM.y, 0.0, 1.0); vec2 o = mod(aG, 2.0) * aI.z;
-  float y = H(p); if (k > 0.0 && (o.x + o.y) > 0.0) y = mix(y, 0.5 * (H(p - o) + H(p + o)), k);
-  vW = vec3(p.x, y, -p.y); gl_Position = uVP * vec4(vW, 1.0);
+  vec2 y = H(p); if (k > 0.0 && (o.x + o.y) > 0.0) y = mix(y, 0.5 * (H(p - o) + H(p + o)), k);
+  vW = vec3(p.x, y.x, -p.y); vF = y.y; gl_Position = uVP * vec4(vW, 1.0);
 }
 """
     fun landFs(fine: Boolean) = HEAD + (if (fine) "#define FINE\n" else "") + FRAME_UBO + LIGHT + SURF + """
-uniform sampler2D uN; uniform sampler2D uNF; uniform vec4 uC[9]; in vec3 vW; out vec4 o;
+uniform sampler2D uN; uniform sampler2D uNF; uniform vec4 uC[9]; uniform float uReach; in vec3 vW; in float vF; out vec4 o;
 void main() {
   vec3 wp = vW; if (wp.y < CLIP) discard;
   vec2 p = vec2(wp.x, -wp.z); float dist = length(wp - EYE);
@@ -111,6 +111,7 @@ void main() {
   vec3 cr = mix(uC[2].rgb, uC[3].rgb, clamp(r.z * 0.85 + (band - 0.5) * 0.45 + (mac - 0.5) * 0.4, 0.0, 1.0)) * (0.42 + 0.72 * r.z);
   cr = mix(cr, uC[0].rgb * 0.7, 0.35 * smoothstep(0.45, 0.75, flatK) * smoothstep(0.4, 0.8, mac) * (1.0 - smoothstep(SNOW.x * 0.6, SNOW.x, wp.y)));      // mousse
   vec3 cg = mix(uC[0].rgb, uC[1].rgb, clamp(mac * 1.3 - 0.25 + (mid - 0.5) * 0.7, 0.0, 1.0)) * (0.62 + 0.62 * gr.z);
+  float fo = smoothstep(0.12, 0.60, vF + (gr.z - 0.5) * 0.30 + (mid - 0.5) * 0.35); float can = fo * smoothstep(uReach * 0.62, uReach * 0.95, dist); cg = mix(cg, mix(uC[6].rgb, uC[8].rgb, 0.30 + 0.5 * mid) * (0.40 + 0.75 * gr.z), fo * 0.70); ao *= 1.0 - 0.38 * fo * (1.0 - can); Ng = normalize(mix(Ng, normalize(N + vec3(mid - 0.5, 0.0, r.z - 0.5) * 1.6), can * 0.8)); rock *= 1.0 - can * 0.55;
   float sh = 1.0 - smoothstep(1.2, 3.6, wp.y - WATER + (mid - 0.5) * 2.0); cg = mix(cg, uC[5].rgb * (0.7 + 0.5 * gr.z), sh);
   vec3 alb = mix(cg, cr, rock); vec3 n = normalize(mix(Ng, Nr, rock));
   vec3 sn3 = texture(uMat, vec3(wp.xz * 0.045, 2.0)).rgb; alb = mix(alb, uC[4].rgb * (0.86 + 0.16 * sn3.z), snow); n = normalize(mix(n, normalize(N + vec3(0.5 - sn3.x, 0.0, 0.5 - sn3.y) * 0.8), snow));
@@ -166,10 +167,56 @@ void main() {
 uniform sampler2D uN; uniform vec4 uC[9]; uniform vec4 uGlowC; in vec3 vW; in vec3 vN; in vec4 vC; in vec3 vT; out vec4 o;
 void main() {
   if (vW.y < CLIP) discard;
-  vec3 n = normalize(vN); vec3 V = EYE - vW; float dist = length(V); V /= dist; vec3 tx = texture(uMat, vec3(vW.xz * 0.31 + vW.y * 0.23, 1.0)).rgb; n = normalize(n + vec3(tx.x - 0.5, (tx.z - 0.5) * 0.8, tx.y - 0.5) * 1.6 * vC.a);
+  vec3 n = normalize(vN); vec3 V = EYE - vW; float dist = length(V); V /= dist; vec3 tx = texture(uMat, vec3(vW.xz * 0.27 + vW.y * vec2(0.23, 0.19), 1.0)).rgb; if (vC.a > 0.5 && dist < 260.0 && abs(dot(n, V)) < (0.72 - tx.z) * 0.85) discard; n = normalize(n + vec3(tx.x - 0.5, (tx.z - 0.45) * 0.9, tx.y - 0.5) * 2.2 * vC.a);
   vec2 un = (vec2(vW.x, -vW.z) - MAPN.xy) * MAPN.z; float sun = texture(uN, (un + 0.5) / vec2(textureSize(uN, 0))).w; sun = max(sun, smoothstep(6.0, 16.0, vT.y * 12.5) * 0.35) * shade(vW, n) * veil(vW);
   vec3 leaf = mix(uC[6].rgb, uC[7 + 1].rgb, clamp(vT.x * 0.9 + (vC.r - 0.5) * 0.4, 0.0, 1.0)); vec3 alb = mix(vC.rgb, leaf * (0.55 + 0.75 * vC.g) * (0.55 + 0.9 * tx.z), vC.a); float ao = vT.z;
   vec3 c = lit(alb, n, vW, sun, ao); float back = pow(max(dot(-V, SUN), 0.0), 4.0); c += alb * SUNC * back * sun * 0.55 * ao * vC.a; float sn = smoothstep(SNOW.x - SNOW.y * 0.7, SNOW.x + SNOW.y * 0.4, vW.y) * smoothstep(0.15, 0.6, n.y); c = mix(c, lit(uC[4].rgb, n, vW, sun, ao), sn * vC.a);
+  o = film(air(c, vW, dist), dist);
+}
+"""
+    // ------------------------------------------------------------------ dragon
+    fun beastVs(shadow: Boolean) = HEAD + FRAME_UBO + """
+layout(std140) uniform Bones { vec4 bone[162]; };
+layout(location = 0) in vec4 aP; layout(location = 1) in vec4 aN; layout(location = 2) in vec4 aM; layout(location = 3) in uvec4 aB; layout(location = 4) in vec4 aW;
+uniform vec4 uBody; out vec3 vW; out vec3 vN; out vec3 vR; out vec3 vRn; out vec4 vM; out float vS;
+void main() {
+  vec3 p = aP.xyz * uBody.x; int mat = int(aM.z * 15.94 + 0.03); vS = aP.w * 16.0;
+  if (mat == 5) { float k = max(p.z + 0.28, 0.0); p.x += sin(TIME * 7.3 + p.z * 5.0) * k * 0.10; p.y += (sin(TIME * 9.1 + p.z * 6.0 + p.x * 4.0) * 0.12 + 0.10) * k; }
+  if (mat == 3) p.y += sin(TIME * 11.0 + vS * 3.0 + p.z * 2.0) * 0.022 * aM.x * uBody.y;
+  uvec4 b = aB * 3u; vec4 q = vec4(p, 1.0); vec3 w = vec3(0.0), n = vec3(0.0);
+  for (int i = 0; i < 4; i++) { float k = aW[i]; if (k <= 0.0) continue; vec4 a = bone[b[i]], c = bone[b[i] + 1u], d = bone[b[i] + 2u]; w += k * vec3(dot(a, q), dot(c, q), dot(d, q)); n += k * vec3(dot(a.xyz, aN.xyz), dot(c.xyz, aN.xyz), dot(d.xyz, aN.xyz)); }
+  vW = w; vN = n; vR = p; vRn = aN.xyz; vM = vec4(aM.xy, float(mat), 0.0); gl_Position = """ + (if (shadow) "uSh" else "uVP") + """ * vec4(w, 1.0);
+}
+"""
+    val BEAST_FS = HEAD + FRAME_UBO + LIGHT + SURF + """
+uniform vec4 uBody; uniform vec4 uHide[10]; uniform vec4 uLive; in vec3 vW; in vec3 vN; in vec3 vR; in vec3 vRn; in vec4 vM; in float vS; out vec4 o;
+void main() {
+  if (vW.y < CLIP) discard;
+  int mat = int(vM.z + 0.5); vec3 n = normalize(vN); vec3 V = EYE - vW; float dist = length(V); V /= dist; if (mat == 3 ? dot(n, V) < 0.0 : !gl_FrontFacing) n = -n; float ao = vM.y; float sun = shade(vW, n) * uBody.z; vec3 rn = normalize(vRn); vec3 c; vec3 alb; float gloss = 0.16; float mott = texture(uMat, vec3(vR.xz * 0.21 + vR.y * 0.13, 2.0)).b;
+  vec3 e1 = normalize(cross(abs(n.y) > 0.9 ? vec3(1.0, 0.0, 0.0) : vec3(0.0, 1.0, 0.0), n));
+  if (mat == 0) {
+    // écailles : trois plans mêlés, couchées vers la queue ; plus fines sur la tête et les membres
+    vec3 a = pow(abs(rn), vec3(4.0)); a /= a.x + a.y + a.z; float fine = max(smoothstep(-2.6, -3.1, vR.z), smoothstep(0.42, 0.62, abs(vR.x))); fine = max(fine, smoothstep(3.0, 5.0, vR.z) * 0.8); vec3 q = vR * 0.80; vec3 r = vR * 1.75;
+    vec3 t0 = texture(uMat, vec3(q.yz, 4.0)).rgb * a.x + texture(uMat, vec3(q.xz, 4.0)).rgb * a.y + texture(uMat, vec3(q.xy, 4.0)).rgb * a.z; vec3 t1 = texture(uMat, vec3(r.yz, 4.0)).rgb * a.x + texture(uMat, vec3(r.xz, 4.0)).rgb * a.y + texture(uMat, vec3(r.xy, 4.0)).rgb * a.z; vec3 t = mix(t0, t1, fine);
+    float bel = smoothstep(0.30, 0.72, vM.x); float s = vS * 6.2; float f = fract(s); float plate = smoothstep(0.0, 0.10, f) * smoothstep(1.0, 0.86, f); vec2 g = (t.xy - 0.5) * (1.0 - bel); float back = smoothstep(0.35, 0.95, rn.y) ;
+    vec3 side = e1; vec3 up = cross(n, side); n = normalize(n - (side * g.x + up * g.y) * 1.7); 
+    float pat = smoothstep(0.52, 0.72, mott + 0.10 * sin(vS * 5.0)) * uHide[0].w; float ban = smoothstep(0.55, 0.9, 0.5 + 0.5 * sin(vS * 7.5 + (mott - 0.5) * 5.0)) * back * uHide[1].w;
+    alb = mix(uHide[1].rgb, uHide[0].rgb, clamp(back * 0.85 + pat * 0.55 + ban * 0.6 + fine * 0.10, 0.0, 1.0)); alb *= 0.45 + 0.85 * t.z; vec3 ub = uHide[2].rgb * (0.70 + 0.30 * plate) * (0.86 + 0.28 * mott); alb = mix(alb, ub, bel); ao *= mix(0.55 + 0.45 * t.z, 0.65 + 0.35 * plate, bel); gloss = mix(0.26, 0.12, bel);
+    c = lit(alb, n, vW, sun, ao); if (uBody.w > 0.0) c += uHide[9].rgb * uBody.w * pow(t.z, 3.0) * (0.6 + 0.4 * sin(TIME * 1.7 + vS * 2.0)) * (1.0 - bel);
+  } else if (mat == 1) { float rg = 0.5 + 0.5 * sin(vS * 60.0); alb = mix(uHide[3].rgb * 0.55, uHide[3].rgb * 1.25, smoothstep(0.0, 1.0, vM.x)) * (0.82 + 0.18 * rg); c = lit(alb, n, vW, sun, ao); gloss = 0.30; }
+  else if (mat == 2) {
+    vec3 gz = normalize(vec3(sign(vR.x) * 0.80, 0.14, -0.58)); vec3 gx = normalize(cross(vec3(0.0, 1.0, 0.0), gz)); vec3 gy = cross(gz, gx); vec2 p = vec2(dot(rn, gx) + uLive.y * 0.22, dot(rn, gy) + uLive.z * 0.15); float r = length(p); float lid = mix(0.62, -1.1, uLive.x);
+    alb = mix(uHide[5].rgb * (0.45 + 1.1 * smoothstep(0.62, 0.15, r)) * (0.75 + 0.5 * abs(sin(atan(p.y, p.x) * 9.0))), vec3(0.02), smoothstep(0.60, 0.70, r)); alb = mix(vec3(0.004), alb, smoothstep(0.10, 0.17, length(p * vec2(1.0, 0.36)))); c = lit(alb, n, vW, max(sun, 0.4), 1.0) + alb * 0.30; vec3 H = normalize(SUN + V); c += SUNC * pow(max(dot(n, H), 0.0), 220.0) * 0.9 + SKYC * smoothstep(0.80, 0.88, dot(n, normalize(vec3(-0.3, 0.9, 0.35)))) * 0.9;
+    if (p.y > lid) { alb = uHide[0].rgb * 0.7; c = lit(alb, n, vW, sun, 0.8); }
+  } else if (mat == 3) {
+    float u = fract(vS); float rib = min(u, 1.0 - u); vec3 t = texture(uMat, vec3(vec2(vS * 0.62, vM.x * 0.95) + 0.02, 5.0)).rgb; n = normalize(n - (e1 * (t.x - 0.5) + cross(n, e1) * (t.y - 0.5)) * 0.9);
+    float thick = 1.0 - smoothstep(0.0, 0.10, rib) * 0.8; thick = max(thick, t.z * 0.62); thick = max(thick, smoothstep(0.25, 0.0, vM.x) * 0.7); float rim = smoothstep(0.90, 1.0, vM.x);
+    alb = mix(uHide[4].rgb, uHide[1].rgb * 0.8, clamp(0.30 + 0.45 * thick + rim * 0.3 - vM.x * 0.12, 0.0, 1.0)) * (0.80 + 0.35 * mott); c = lit(alb, n, vW, sun, 1.0);
+    // la lumière traverse la voile
+    float th = max(dot(-n, SUN), 0.0); float fw = pow(max(dot(-V, SUN), 0.0), 5.0); vec3 tr = uHide[4].rgb * uHide[4].rgb * 1.7; c += (SUNC * (th * 0.85 + fw * 0.8) * sun + SKYC * 0.25) * tr * mix(1.15, 0.16, thick); gloss = 0.12;
+  } else if (mat == 4) { alb = vec3(0.30, 0.07, 0.07); c = lit(alb, n, vW, sun * 0.5, ao); }
+  else { vec3 g = texture(uMat, vec3(vR.zy * 2.6 + vR.x * 1.7, 1.0)).rgb; n = normalize(n + (e1 * (g.x - 0.5) + cross(n, e1) * (g.y - 0.5)) * 0.8); alb = mat == 5 ? uHide[6].rgb : mat == 6 ? (vM.x > 0.5 ? vec3(0.16, 0.085, 0.045) : vec3(0.11, 0.085, 0.07)) : vec3(0.035, 0.024, 0.018); alb *= 0.62 + 0.62 * g.z; c = lit(alb, n, vW, sun, ao); if (mat == 5) c += alb * pow(1.0 - max(dot(n, V), 0.0), 3.0) * (SKYC + SUNC * 0.25) * 0.8; gloss = 0.05; }
+  vec3 H = normalize(SUN + V); float nh = max(dot(n, H), 0.0); float fr = pow(1.0 - max(dot(n, V), 0.0), 4.0); c += SUNC * (pow(nh, 26.0) * 0.55 + pow(nh, 7.0) * 0.10) * gloss * sun * max(dot(n, SUN), 0.0) * ao; c += skyBase(reflect(-V, n)) * fr * 0.30 * ao * (0.25 + gloss * 2.0); c += uHide[8].rgb * fr * 0.10 * ao * (0.5 + sun) * (mat == 0 ? 1.0 : 0.0); c += uHide[7].rgb * uLive.w * (0.35 + 0.65 * fr);
   o = film(air(c, vW, dist), dist);
 }
 """
