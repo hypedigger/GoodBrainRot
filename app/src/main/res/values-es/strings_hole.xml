@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="activity_hole">El agujero tragón</string>
+    <string name="place_hole">El agujero sin fondo</string>
+    <string name="hole_place_castle">El pueblo del castillo</string>
+    <string name="hole_place_beach">La playa del faro</string>
+    <string name="hole_place_farm">La granja del molino</string>
+    <string name="hole_places">Lugares</string>
+    <string name="hole_end">¡Todo ha vuelto!</string>
+    <string name="hole_eaten">Tragados: %1$d</string>
+    <string name="hole_w_castle">Castillo</string>
+    <string name="hole_w_lighthouse">Faro</string>
+    <string name="hole_w_palm">Palmera</string>
+    <string name="hole_w_parasol">Sombrilla</string>
+    <string name="hole_w_sandcastle">Castillo de arena</string>
+    <string name="hole_w_shell">Concha</string>
+    <string name="hole_w_bucket">Cubo de playa</string>
+    <string name="hole_w_deckchair">Tumbona</string>
+    <string name="hole_w_pumpkin">Calabaza</string>
+    <string name="hole_w_hay">Bala de paja</string>
+    <string name="hole_w_corn">Maíz</string>
+    <string name="hole_w_barn">Granero</string>
+    <string name="hole_w_fence">Valla</string>
+</resources>

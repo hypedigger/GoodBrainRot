@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="activity_hole">Gulp Town</string>
+    <string name="place_hole">The bottomless hole</string>
+    <string name="hole_place_castle">The castle town</string>
+    <string name="hole_place_beach">The lighthouse beach</string>
+    <string name="hole_place_farm">The windmill farm</string>
+    <string name="hole_places">Places</string>
+    <string name="hole_end">It\'s all back!</string>
+    <string name="hole_eaten">Swallowed: %1$d</string>
+    <string name="hole_w_castle">Castle</string>
+    <string name="hole_w_lighthouse">Lighthouse</string>
+    <string name="hole_w_palm">Palm tree</string>
+    <string name="hole_w_parasol">Beach umbrella</string>
+    <string name="hole_w_sandcastle">Sandcastle</string>
+    <string name="hole_w_shell">Seashell</string>
+    <string name="hole_w_bucket">Bucket</string>
+    <string name="hole_w_deckchair">Deckchair</string>
+    <string name="hole_w_pumpkin">Pumpkin</string>
+    <string name="hole_w_hay">Hay bale</string>
+    <string name="hole_w_corn">Corn</string>
+    <string name="hole_w_barn">Barn</string>
+    <string name="hole_w_fence">Fence</string>
+</resources>
