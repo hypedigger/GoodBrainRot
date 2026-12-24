@@ -311,7 +311,8 @@ internal abstract class ToyScene(private val tag: String) : GLSurfaceView.Render
         // sols vernis et objets translucides : mélangés, sans toucher au masque des lueurs
         GLES20.glEnable(GLES20.GL_BLEND); GLES20.glBlendFuncSeparate(GLES20.GL_SRC_ALPHA, GLES20.GL_ONE_MINUS_SRC_ALPHA, GLES20.GL_ZERO, GLES20.GL_ONE)
         for (k in 0 until count) { val i = items[k]; if (i.kind == 1f) draw(p, i) }
-        for (k in 0 until count) { val i = items[k]; if (i.tint[3] <= 0.99f && i.kind != 1f) draw(p, i) }
+        // une bulle de verre ne montre que sa face avant : sinon ses deux côtés se disputent la place, en dents de scie
+        for (k in 0 until count) { val i = items[k]; if (i.tint[3] <= 0.99f && i.kind != 1f) { if (i.kind == 4f) GLES20.glEnable(GLES20.GL_CULL_FACE); draw(p, i); GLES20.glDisable(GLES20.GL_CULL_FACE) } }
         GLES20.glDisable(GLES20.GL_BLEND)
         for (k in 0 until count) { val i = items[k]; if (i.kind == WATER) { val w = waterP!!; lights(w, vp, eye[1]); water(w); draw(w, i) } }
         glow()
