@@ -4,8 +4,6 @@
     <string name="mu_call">Su voz</string>
     <string name="mu_size">¿Cómo es de grande?</string>
     <string name="mu_everyone">Todos los animales juntos</string>
-    <string name="mu_hint">Gira el animal con el dedo y luego tócalo.</string>
-    <string name="mu_metres">%s m</string>
     <string name="mu_elephant">El elefante africano</string>
     <string name="mu_giraffe">La jirafa</string>
     <string name="mu_lion">El león</string>
@@ -18,7 +16,6 @@
     <string name="mu_turtle">La tortuga verde</string>
     <string name="mu_shark">El gran tiburón blanco</string>
     <string name="mu_humpback">La ballena jorobada</string>
-    <string name="mu_whale">La ballena azul</string>
     <string name="mu_trex">El tiranosaurio</string>
     <string name="mu_brachio">El braquiosaurio</string>
     <string name="mu_elephant_ears">Sus grandes orejas son como abanicos: lo refrescan.</string>
@@ -87,11 +84,6 @@
     <string name="mu_humpback_tail">La parte de abajo de su cola es única, como tus huellas dactilares.</string>
     <string name="mu_humpback_body">El macho canta largas canciones bajo el agua.</string>
     <string name="mu_humpback_size">Es tan larga como tres o cuatro coches en fila.</string>
-    <string name="mu_whale_head">Come kril, unos camarones diminutos no más grandes que tu dedo.</string>
-    <string name="mu_whale_body">Su corazón pesa tanto como un piano.</string>
-    <string name="mu_whale_tail">Su cola se mueve de arriba abajo, no de lado a lado como la de los peces.</string>
-    <string name="mu_whale_fins">No es un pez: sube a la superficie para respirar.</string>
-    <string name="mu_whale_size">Es el animal más grande que ha existido, más que los dinosaurios.</string>
     <string name="mu_trex_arms">Sus brazos eran muy pequeños, pero muy fuertes.</string>
     <string name="mu_trex_head">Sus dientes eran grandes como plátanos.</string>
     <string name="mu_trex_tail">Su pesada cola evitaba que se cayera hacia delante.</string>

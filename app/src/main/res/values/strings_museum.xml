@@ -4,8 +4,6 @@
     <string name="mu_call">Its call</string>
     <string name="mu_size">How big is it?</string>
     <string name="mu_everyone">All the animals together</string>
-    <string name="mu_hint">Turn the animal with your finger, then touch it.</string>
-    <string name="mu_metres">%s m</string>
     <string name="mu_elephant">The African elephant</string>
     <string name="mu_giraffe">The giraffe</string>
     <string name="mu_lion">The lion</string>
@@ -18,7 +16,6 @@
     <string name="mu_turtle">The green sea turtle</string>
     <string name="mu_shark">The great white shark</string>
     <string name="mu_humpback">The humpback whale</string>
-    <string name="mu_whale">The blue whale</string>
     <string name="mu_trex">The Tyrannosaurus</string>
     <string name="mu_brachio">The Brachiosaurus</string>
     <string name="mu_elephant_ears">Its big ears work like fans: they keep it cool.</string>
@@ -87,11 +84,6 @@
     <string name="mu_humpback_tail">The underside of its tail is unique, like your fingerprints.</string>
     <string name="mu_humpback_body">The male sings long songs under the water.</string>
     <string name="mu_humpback_size">It is as long as three or four cars in a row.</string>
-    <string name="mu_whale_head">It eats krill, tiny shrimps no bigger than your finger.</string>
-    <string name="mu_whale_body">Its heart weighs as much as a piano.</string>
-    <string name="mu_whale_tail">Its tail beats up and down, not from side to side like a fish’s.</string>
-    <string name="mu_whale_fins">It is not a fish: it comes up to the surface to breathe.</string>
-    <string name="mu_whale_size">It is the biggest animal that has ever lived, bigger than the dinosaurs.</string>
     <string name="mu_trex_arms">Its arms were tiny, but very strong.</string>
     <string name="mu_trex_head">Its teeth were as big as bananas.</string>
     <string name="mu_trex_tail">Its heavy tail kept it from tipping forward.</string>

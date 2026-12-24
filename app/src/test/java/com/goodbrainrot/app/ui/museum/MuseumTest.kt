@@ -46,9 +46,18 @@ class MuseumTest {
         for (k in Kind.ANIMALS) { Lineup.set(all, k); val s = all.map { val r = if (it.kind == Kind.CHILD) it.life.wide / 2 else it.life.half; Triple(it.x - r, it.x + r, it.kind.id) }.sortedBy { it.first }
             for (i in 1 until s.size) assertTrue("${k.id}: ${s[i - 1].third} / ${s[i].third}", s[i].first >= s[i - 1].second - 1e-3f) }
     }
-    /** Les vraies tailles, en mètres (hauteur ou longueur) : une erreur d'échelle ne passe pas. */
+    /** Les vraies tailles, en mètres, d'après les fiches des musées et des zoos : une erreur d'échelle ne passe pas. */
     @Test fun trueSizes() {
         fun box(k: Kind) = Life(model(k), k.manner).let { Triple(it.height, it.half * 2, it.wide) }
-        assertEquals(1.16f, box(Kind.CHILD).first, 0.04f); assertEquals(4.0f, box(Kind.CAR).second, 0.25f)
+        fun high(k: Kind, a: Float, b: Float) = assertTrue("${k.id} height ${box(k).first}", box(k).first in a..b)
+        fun long(k: Kind, a: Float, b: Float) = assertTrue("${k.id} length ${box(k).second}", box(k).second in a..b)
+        high(Kind.CHILD, 1.12f, 1.20f); long(Kind.CAR, 3.8f, 4.2f)
+        high(Kind.ELEPHANT, 3.2f, 3.7f); high(Kind.GIRAFFE, 4.8f, 5.6f); high(Kind.LION, 1.2f, 1.7f); high(Kind.BEAR, 1.4f, 1.8f); high(Kind.HORSE, 2.0f, 2.4f); high(Kind.PENGUIN, 1.1f, 1.22f)
+        long(Kind.CROCODILE, 4.2f, 5.2f); long(Kind.HUMPBACK, 13f, 16f); long(Kind.SHARK, 4.5f, 5.1f); long(Kind.TURTLE, 1.0f, 1.4f); long(Kind.TREX, 12f, 12.6f); high(Kind.BRACHIO, 12.5f, 13.4f)
+        assertTrue("eagle wings", box(Kind.EAGLE).third in 2.0f..2.4f)
+    }
+    /** Chacun a sa salle, et l'image de cette salle est là. */
+    @Test fun everyoneHasAPlace() {
+        for (k in Kind.entries) { val p = k.place; assertTrue(p.pano, File("src/main/assets/museum/${p.pano}.webp").exists()); p.ground?.let { assertTrue(it, File("src/main/assets/museum/$it.webp").exists()) }; k.skin?.let { assertTrue(it.id, File("src/main/assets/museum/s_${it.id}.webp").exists()) } }
     }
 }
