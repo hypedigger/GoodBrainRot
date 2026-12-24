@@ -9,7 +9,6 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
-import java.util.concurrent.ConcurrentHashMap
 import kotlin.math.PI
 import kotlin.math.abs
 import kotlin.math.cos
@@ -28,7 +27,7 @@ import kotlin.random.Random
 object SoundEngine {
     private const val SAMPLE_RATE = 44100
     private val scope = CoroutineScope(Dispatchers.Default + SupervisorJob())
-    private val pcmCache = ConcurrentHashMap<String, ShortArray>()
+    private val pcmCache = PcmCache(8_000_000)   // 16 Mo
 
     // Volumes par catégorie pour le shmup (0..1), réglables dans les options.
     @Volatile var shotVolume = 0.85f      // tirs du vaisseau
@@ -1366,6 +1365,30 @@ object SoundEngine {
             }
         }
     }
+}
+
+/**
+ * Sons synthétisés gardés en mémoire, [maxSamples] échantillons au plus : les moins récemment joués s'en vont.
+ * Sans plafond, chaque hauteur tirée au hasard (glace de la fronde, « plop » zen…) restait là pour toujours.
+ */
+internal class PcmCache(private val maxSamples: Int) {
+    private val sounds = LinkedHashMap<String, ShortArray>(64, 0.75f, true)
+    private var held = 0
+
+    @Synchronized operator fun get(key: String): ShortArray? = sounds[key]
+
+    /** [builder] tourne hors du verrou : une synthèse longue ne retient pas les autres sons. */
+    fun getOrPut(key: String, builder: () -> ShortArray): ShortArray = get(key) ?: put(key, builder())
+
+    @Synchronized private fun put(key: String, pcm: ShortArray): ShortArray {
+        sounds[key]?.let { return it }
+        sounds[key] = pcm; held += pcm.size
+        val old = sounds.entries.iterator()
+        while (held > maxSamples && sounds.size > 1) { held -= old.next().value.size; old.remove() }
+        return pcm
+    }
+
+    val samples: Int @Synchronized get() = held
 }
 
 enum class DrumKind {
