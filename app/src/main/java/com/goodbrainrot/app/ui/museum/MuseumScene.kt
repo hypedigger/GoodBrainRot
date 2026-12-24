@@ -150,7 +150,7 @@ internal class MuseumScene(private val ctx: Context) : GLSurfaceView.Renderer {
 
     /** Une touffe : quelques brins courbes et pointus. */
     private fun tuft(s: Grass): Pair<FloatArray, ShortArray> {
-        val r = java.util.Random(11); val v = ArrayList<Float>(); val ix = ArrayList<Short>(); val seg = 3
+        val r = java.util.Random(11); val v = ArrayList<Float>(); val ix = ArrayList<Short>(); val seg = 2
         repeat(s.blades) { val a = r.nextFloat() * 6.283f; val d = r.nextFloat() * s.spread; val tall = 0.55f + 0.45f * r.nextFloat(); val lean = s.lean * (0.3f + r.nextFloat()); val la = r.nextFloat() * 6.283f; val tone = r.nextFloat(); val wd = s.width * (0.7f + 0.6f * r.nextFloat()); val base = v.size / 4; val px = -sin(a); val pz = cos(a)
             for (i in 0..seg) { val t = i.toFloat() / seg; val x = cos(a) * d + cos(la) * lean * t * t; val z = sin(a) * d + sin(la) * lean * t * t; val q = wd * (1f - t * t); for (e in intArrayOf(-1, 1)) { v += x + px * q * e; v += t * tall; v += z + pz * q * e; v += tone } }
             for (i in 0 until seg) { val b = base + i * 2; for (q in intArrayOf(b, b + 1, b + 2, b + 1, b + 3, b + 2)) ix += q.toShort() } }
@@ -161,7 +161,7 @@ internal class MuseumScene(private val ctx: Context) : GLSurfaceView.Renderer {
         val old = stage
         if (old != null) { val ts = intArrayOf(panoTex, soilTex, cardTex); MuGl.drop(ts, tufts.toIntArray(), intArrayOf(soilVa, grassVa, cardVa)); tufts.clear(); for (g in guests) g.hide?.drop(); for (t in old.things) t.hide?.drop() }
         guests.clear(); extra.clear(); stage = s; soilTex = 0; cardTex = 0; grassVa = 0; cardVa = 0
-        panoTex = MuGl.texture(s.pano, GLES30.GL_MIRRORED_REPEAT, GLES30.GL_CLAMP_TO_EDGE); s.pano.recycle()
+        panoTex = MuGl.texture(s.pano, GLES30.GL_REPEAT, GLES30.GL_CLAMP_TO_EDGE); s.pano.recycle()
         s.ground?.let { soilTex = MuGl.texture(it, GLES30.GL_MIRRORED_REPEAT, GLES30.GL_MIRRORED_REPEAT, 8f); it.recycle() }; s.card?.let { cardTex = MuGl.texture(it, GLES30.GL_CLAMP_TO_EDGE, GLES30.GL_CLAMP_TO_EDGE); it.recycle() }
         for (g in s.guests) up(g); for (t in s.things) { t.hide = Hide(t.model, t.col!!, t.nor); t.col?.recycle(); t.col = null }
         val u = unit(s); val far = s.place.edge * u * 1.5f; val v = FloatArray(soilUnit.size) { soilUnit[it] * far }
