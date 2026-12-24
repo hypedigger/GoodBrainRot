@@ -77,14 +77,56 @@ internal object BodyToys {
 
     fun dome(): SMesh = MB().also { b -> b.mat(1f) { b.col(0.86f, 0.94f, 1f); b.pebble(0f, 0f, 0f, 0.60f, 1.02f, 0.60f, 30, 40, 2.05f) } }.build()
 
-    /** Un morceau de pomme, rayon 1 : la peau rouge d'un côté, la chair claire de l'autre. */
+    /**
+     * Une bouchée de pomme, large d'environ 1,5 : un quartier à fine peau rouge sur le dos, la chair crème sur ses faces
+     * presque plates (avec la marque des dents), le dessin du cœur et ses pépins. Six faces qui partagent leurs arêtes.
+     */
     fun bite(seed: Int): SMesh = MB().also { b ->
-        val skin = rgb(0xE8322C); val flesh = rgb(0xFFF1C9)
-        b.mat(0.6f) { b.pebble(0f, 0f, 0f, 1f, 0.92f, 0.96f, 72, 72, 2.5f) { x, y, z ->
-            val cut = y + 0.18f * sin(x * 4f + seed) + 0.12f * sin(z * 5f + seed * 2f); val s = sstep(0.14f, 0.23f, cut)
-            b.paintMix(flesh, skin, s, 0.80f + 0.20f * SN.vn3(x * 5f + seed, y * 5f, z * 5f, 4)) } }
-        if (seed == 1) { b.mat(0.6f) { b.paint(rgb(0x5A3420)); for (s in intArrayOf(-1, 1)) { b.push(); b.translate(s * 0.22f, -0.22f, 0.93f); b.rotate(s * 16f, 0f, 0f, 1f); b.pebble(0f, 0f, 0f, 0.10f, 0.17f, 0.06f, 10, 14, 2f, 0.5f); b.pop() } } }
+        val red = rgb(0xDB2F28); val blush = rgb(0xF08A3C); val flesh = rgb(0xFFF4D2); val line = rgb(0xE8CC86)
+        val open = floatArrayOf(0.90f, 0.74f, 1.02f)[seed - 1]; val wide = floatArrayOf(0.80f, 0.58f, 0.68f)[seed - 1]; val core = 0.10f
+        /** Le point (le long, du cœur vers la peau, autour) ; tout passe par ici, les arêtes tombent donc juste. */
+        fun at(x: Float, q: Float, a: Float): FloatArray { val r = sqrt(1f - x * x) * q; var px = x; var py = r * cos(a) - 0.55f; var pz = r * sin(a)
+            val l = sqrt(px * px / 0.62f + py * py / 0.24f + pz * pz / 0.50f).coerceAtLeast(0.05f); val soft = 1f + 0.24f * (1f / l - 1f).coerceIn(-0.45f, 0.35f); px *= soft; py *= soft; pz *= soft
+            val teeth = 1f - 0.045f * (0.5f + 0.5f * sin(px * 13f + seed)) * (1f - sstep(0.72f, 0.98f, q)); return floatArrayOf(px * (0.5f + 0.5f * teeth), py * teeth, pz * teeth) }
+        fun face(rows: Int, cols: Int, skin: Boolean, nx: Float, ny: Float, nz: Float, f: (Float, Float) -> FloatArray) { val p = FloatArray(rows * cols * 3); val ref = FloatArray(p.size); val cl = FloatArray(rows * cols * 4)
+            for (i in 0 until rows) for (j in 0 until cols) { val o = i * cols + j; val c = f(i / (rows - 1f), j / (cols - 1f)); val v = at(c[0], c[1], c[2]); v.copyInto(p, o * 3)
+                if (skin) { ref[o * 3] = v[0]; ref[o * 3 + 1] = v[1] + 0.6f; ref[o * 3 + 2] = v[2] } else { ref[o * 3] = nx; ref[o * 3 + 1] = ny; ref[o * 3 + 2] = nz }
+                val w = if (skin) 0.9f * sstep(0.52f, 0.95f, SN.vn3(c[2] * 5f + seed, c[0] * 1.6f, 0.5f, 4)) else { val e = sqrt((c[0] / 0.40f).pow(2) + ((c[1] - 0.42f) / 0.27f).pow(2)); if (nx == 0f && seed != 2) sstep(0.16f, 0.04f, abs(e - 1f)) * 0.9f + 0.25f * sstep(1f, 0.6f, e) else 0.12f }
+                val u = if (skin) red else flesh; val h = if (skin) blush else line; for (k in 0..2) cl[o * 4 + k] = u[k] + (h[k] - u[k]) * w; cl[o * 4 + 3] = 1f }
+            b.mat(if (skin) 0.34f else 0.06f, if (skin) 0f else 0.05f) { b.grid(rows, cols, p, FloatArray(rows * cols * 2), ref, cl, false) } }
+        face(40, 40, true, 0f, 1f, 0f) { u, v -> floatArrayOf(-wide + 2f * wide * u, 1f, -open + 2f * open * v) }
+        for (s in intArrayOf(-1, 1)) { face(44, 34, false, 0f, -sin(open), s * cos(open)) { u, v -> floatArrayOf(-wide + 2f * wide * u, core + (1f - core) * v, s * open) }
+            face(26, 26, false, s.toFloat(), 0f, 0f) { u, v -> floatArrayOf(s * wide, core + (1f - core) * u, -open + 2f * open * v) } }
+        face(30, 8, false, 0f, -1f, 0f) { u, v -> floatArrayOf(-wide + 2f * wide * u, core, -open + 2f * open * v) }
+        if (seed != 2) b.mat(0.4f) { b.paint(rgb(0x5B321C)); for (s in intArrayOf(-1, 1)) for (e in intArrayOf(-1, 1)) { val c = at(e * 0.15f, 0.42f, s * open); b.push(); b.translate(c[0], c[1] - 0.012f * sin(open), c[2] + s * 0.012f * cos(open)); b.rotate(s * Math.toDegrees(open.toDouble()).toFloat(), 1f, 0f, 0f); b.rotate(180f + e * 14f, 0f, 0f, 1f); b.pebble(0f, 0f, 0f, 0.062f, 0.125f, 0.034f, 12, 16, 2f, 0.6f); b.pop() } }
     }.build()
+
+    /** La pomme malaxée : une petite noix de compote crème, molle, avec quelques miettes de peau. */
+    fun mush(seed: Int): SMesh = MB().also { b -> val cream = rgb(0xFFEBB8); val tan = rgb(0xF6CF86); val bit = rgb(0xD0503A)
+        b.mat(0.55f, 0.04f) { b.blob(0f, 0f, 0f, 1f, 0.86f, 0.92f, seed * 7, 0.10f, 34, 44) { x, y, z, n -> val q = SN.vn3(x * 2.4f + seed, y * 2.4f, z * 2.4f, 3); b.paintMix(cream, tan, 0.8f * q, 0.80f + 0.20f * n); if (SN.vn3(x * 6f, y * 6f + seed, z * 6f, 8) > 0.84f) b.paint(bit) } } }.build()
+
+    /** Le relief d'une moitié de cerveau, dans la direction donnée : de gros plis en serpentins. 0 au creux, 1 sur le dos. */
+    private fun gyri(x: Float, y: Float, z: Float, side: Int): Float { val g = SN.fbm3(x * 1.55f + side * 7f, y * 1.55f + 3f, z * 1.35f, 2, 21); val q = abs(sin(g * 14.5f + 1.2f * z)); return q / sqrt(q * q + 0.22f) * 1.105f }
+    /** Un point de la surface du cerveau ([side] -1 ou 1), dans la direction unitaire donnée. */
+    private fun half(x: Float, y: Float, z: Float, side: Int, fold: Float): FloatArray { val r = 0.90f + 0.12f * fold; val inner = x * side < 0f
+        return floatArrayOf(side * 0.37f + x * r * (if (inner) 0.36f else 1.02f), y * r * (if (y < 0f) 0.92f else 1.14f) + 0.10f * (1f - z * z), z * r * 1.45f) }
+
+    /** Le cerveau entier vu de dehors, large d'environ 2,8 : deux moitiés roses, leur sillon, le cervelet et la tige dessous. Un organe, sans visage. */
+    fun brain(): SMesh = MB().also { b -> val pink = rgb(0xFF7FA8); val pale = rgb(0xFFA3BF); val deep = rgb(0xA82A60); val lat = 128; val lon = 170; val cols = lon + 1
+        for (side in intArrayOf(-1, 1)) { val p = FloatArray((lat + 1) * cols * 3); val ref = FloatArray(p.size); val cl = FloatArray((lat + 1) * cols * 4)
+            for (i in 0..lat) for (j in 0..lon) { val ph = i / lat.toFloat() * PI.toFloat(); val th = j % lon / lon.toFloat() * TAU; val x = sin(ph) * cos(th); val y = -cos(ph); val z = sin(ph) * sin(th); val f = gyri(x, y, z, side).coerceAtMost(1f); val o = i * cols + j
+                half(x, y, z, side, f).copyInto(p, o * 3); ref[o * 3] = x; ref[o * 3 + 1] = y; ref[o * 3 + 2] = z
+                val e = sstep(0.05f, 0.80f, f); val hi = sstep(0.80f, 1f, f) * 0.6f; for (q in 0..2) { val c = deep[q] + (pink[q] - deep[q]) * e; cl[o * 4 + q] = c + (pale[q] - c) * hi }; cl[o * 4 + 3] = 0.40f + 0.60f * e }
+            b.mat(0.55f) { b.grid(lat + 1, cols, p, FloatArray((lat + 1) * cols * 2), ref, cl, true) } }
+        for (s in intArrayOf(-1, 1)) b.mat(0.5f) { b.pebble(s * 0.40f, -0.86f, 0.92f, 0.56f, 0.40f, 0.44f, 60, 40, 2f) { _, y, _ -> b.paintMix(deep, pink, 0.35f + 0.65f * (0.5f + 0.5f * sin(y * 26f)), 0.6f + 0.4f * (0.5f + 0.5f * sin(y * 26f))) } }
+        b.mat(0.5f) { b.sweep(24, 28, { b.paint(rgb(0xFFB3C8)) }) { t -> floatArrayOf(0f, -0.70f - 1.15f * t, 0.42f + 0.22f * t, 0.27f - 0.08f * t) } }
+    }.build()
+
+    /** Les chemins des idées : des points posés sur les plis, [n] par fil, [threads] fils (x, y, z). */
+    fun thoughts(threads: Int, n: Int): FloatArray { val o = FloatArray(threads * n * 3)
+        for (t in 0 until threads) { val side = if (t % 2 == 0) -1 else 1; val a = 0.55f + 0.55f * (t / 2); for (k in 0 until n) { val u = k / (n - 1f); var x = side * (0.15f + 0.85f * sin(u * PI.toFloat() * 0.5f)); var y = 0.95f * cos(u * 2.2f) + 0.25f * sin(a * 5f + u * 7f); var z = 1.1f - a * 0.55f + 0.45f * sin(u * 5f + a * 3f); val l = sqrt(x * x + y * y + z * z); x /= l; y /= l; z /= l
+            half(x, y, z, side, 1.12f).copyInto(o, (t * n + k) * 3) } }
+        return o }
 
     /** Une arcade de dents (celle du haut : [up]), gencive comprise ; l'ouverture du fer à cheval regarde vers -z. */
     fun teeth(up: Boolean): SMesh = MB().also { b ->
