@@ -1,5 +1,16 @@
 # Nouveautés — GoodBrainRot
 
+## 6.6 — 2026-12-24
+- **Nouveau : un dinosaure à la maison**, dans « Reconnais ». Un bébé tricératops ou diplodocus sort de son œuf, dans le salon de l'enfant vu par la caméra ou dans un salon dessiné. On l'appelle, on le nourrit, on le photographie, et il raconte des secrets de dinosaures. Les photos restent dans l'appli.
+- **Nouveau : le film d'ouverture.** À la première installation, BrainRot traverse en fusée les mondes de l'appli. Une touche suffit pour le passer, et les parents peuvent le revoir dans leur espace (« Voir le film »).
+- **Nouveau : le voyage dans le corps**, dans « Devine ». Un petit sous-marin suit une bouchée de pomme : la bouche, l'estomac, le sang, le cœur, les poumons, le cerveau. On touche, et chaque organe se met au travail.
+- **Nouveau : le miroir magique**, dans « Crée ». Un lion ou un renard copie les grimaces de l'enfant en direct. L'image de la caméra n'est jamais montrée, gardée ni envoyée ; sans caméra, on joue en touchant les grimaces.
+- **Textes relus dans les cinq langues** : fautes, noms d'animaux et tournures corrigés.
+- Le temps de jeu est gardé même si le téléphone s'éteint d'un coup, et un dessin abîmé n'est jamais écrasé.
+- L'album, les trophées et la page des parents s'ouvrent plus vite.
+- Un double retour ne fait plus sortir des histoires, et un téléphone épinglé à la main le reste.
+- Le lance-fruits et l'espace se chargent sans à-coup, et la voix se tait quand une autre appli prend le son.
+
 ## 6.5 — 2026-12-24
 - **L'appli ne se bloque plus quand on la quitte vite.** Elle attendait la voix du téléphone, parfois plusieurs secondes.
 - **Chargement par petites étapes** pour le bateau, les bulles, la boule et le jardin : on peut quitter pendant que le jeu se prépare.
