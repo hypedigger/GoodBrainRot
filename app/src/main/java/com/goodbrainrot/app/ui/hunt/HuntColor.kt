@@ -174,7 +174,7 @@ internal object Names {
         val lime = 11f * ramp(l, 0.78f, 0.90f)
         s[3] = arc(h, 111f + lime, 119f + lime, 160f, 172f) * ramp(v, 0.075f, 0.12f)
         s[4] = arc(h, 208f, 224f, 276f, 286f) * ramp(v, 0.055f, 0.088f)
-        val dark = 9f * ramp(l, 0.58f, 0.46f) - 9f * ramp(l, 0.60f, 0.70f)
+        val dark = 9f * ramp(l, 0.58f, 0.46f) - 20f * ramp(l, 0.56f, 0.66f)
         s[5] = arc(h, 284f, 295f, 330f + dark, 340f + dark) * ramp(v, 0.09f, 0.13f)
         for (i in s.indices) s[i] *= lit
         return s

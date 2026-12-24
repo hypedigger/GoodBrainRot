@@ -282,13 +282,13 @@ fun HuntScreen(onBack: () -> Unit, onOpenActivity: (String) -> Unit) {
                 // ---- en bas : l'arc-en-ciel en gouttes, une autre demande, l'album
                 val more: @Composable () -> Unit = { val say = stringResource(R.string.hunt_other); Key(say, key, Color(0xFFFFF0C2), 31, { other() }) { around() } }
                 val mine: @Composable () -> Unit = { AlbumKey(key, count, last, hop.value, { home.value = it }) { SoundEngine.playUi(); Tts.stop(); full = false; album = true } }
-                val gap = if (low) 8.dp else 14.dp
+                val gap = if (low) 8.dp else 14.dp; val across = maxWidth
                 if (wide) {
-                    Drops(found, game.hue.also { no }, Modifier.align(Alignment.BottomCenter).padding(bottom = if (low) 6.dp else 16.dp), ((maxWidth - key * 2 - 90.dp) / 6).coerceIn(34.dp, if (big) 70.dp else 52.dp)) { other(it) }
+                    Drops(found, game.hue.also { no }, Modifier.align(Alignment.BottomCenter).padding(bottom = if (low) 6.dp else 16.dp), ((across - key * 2 - 90.dp) / 6).coerceIn(34.dp, if (big) 70.dp else 52.dp)) { other(it) }
                     Column(Modifier.align(Alignment.BottomEnd).padding(end = 12.dp, bottom = if (low) 8.dp else 18.dp), verticalArrangement = Arrangement.spacedBy(gap), horizontalAlignment = Alignment.CenterHorizontally) { more(); mine() }
                 } else Column(Modifier.align(Alignment.BottomCenter).fillMaxWidth().padding(start = 12.dp, end = 12.dp, bottom = 14.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     Row(Modifier.widthIn(max = 620.dp).fillMaxWidth().padding(horizontal = 6.dp), horizontalArrangement = Arrangement.SpaceBetween) { more(); mine() }
-                    Drops(found, game.hue.also { no }, Modifier, ((maxWidth - 60.dp) / 6).coerceIn(34.dp, if (big) 76.dp else 54.dp)) { other(it) }
+                    Drops(found, game.hue.also { no }, Modifier, ((across - 60.dp) / 6).coerceIn(34.dp, if (big) 76.dp else 54.dp)) { other(it) }
                 }
             }
         }
