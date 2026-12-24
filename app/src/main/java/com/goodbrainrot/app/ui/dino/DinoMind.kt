@@ -154,6 +154,6 @@ internal class DinoMind(val body: DinoBody, private val rnd: Random = Random(Sys
         /** Taille en sortant de l'œuf ; secondes de calme avant la sieste. */
         const val START = 0.52f; const val SLEEPY = 42f
         /** Du milieu du corps au bout du museau, par espèce. */
-        val REACH = floatArrayOf(1.22f, 1.26f)
+        val REACH = floatArrayOf(1.22f, 1.40f)
     }
 }

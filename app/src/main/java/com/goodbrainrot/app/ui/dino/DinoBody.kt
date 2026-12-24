@@ -181,14 +181,14 @@ internal class DinoBody(val plan: Plan, private val rnd: Random = Random(7)) {
             val s = if (side == 0) 1f else -1f; q[0] = e[0] * s; q[1] = e[1]; q[2] = e[2]
             M4.copy(headM, c); M4.move(c, q[0] - nb[0], q[1] - nb[1], q[2] - nb[2])
             M4.copy(c, a2); M4.ry(a2, gx); M4.rx(a2, gy); skin(Bones.EYE + side, a2, q)
-            lidTurn(Bones.LID + side, s, -146f + 92f * lidNow); lidTurn(Bones.LOW + side, s, 152f - 58f * lowNow)
+            lidTurn(Bones.LID + side, s, -150f + 96f * lidNow, -20f * s * (1f - lidNow)); lidTurn(Bones.LOW + side, s, 152f - 50f * lowNow, 0f)
         }
     }
     private val a2 = FloatArray(16)
     /** Fait tourner une paupière autour de l'axe horizontal de l'œil : 0 = bien en face, négatif = remontée dans l'arcade. */
-    private fun lidTurn(bone: Int, s: Float, deg: Float) {
+    private fun lidTurn(bone: Int, s: Float, deg: Float, roll: Float) {
         val lx = DinoMesh.LOOK[0] * s; val lz = DinoMesh.LOOK[2]; val l = sqrt(lx * lx + lz * lz); val az = atan2(lx / l, lz / l) / RAD
-        M4.copy(c, a2); M4.ry(a2, az); M4.rx(a2, deg); M4.ry(a2, -az); skin(bone, a2, q)
+        M4.copy(c, a2); M4.ry(a2, az); M4.rz(a2, roll); M4.rx(a2, deg); M4.rz(a2, -roll); M4.ry(a2, -az); skin(bone, a2, q)
     }
 
     /** Hanche, genou, cheville : la patte va du corps jusqu'au pied, qui ne bouge pas tant qu'il est posé. */

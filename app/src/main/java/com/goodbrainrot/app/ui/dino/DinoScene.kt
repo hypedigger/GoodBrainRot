@@ -92,7 +92,7 @@ internal class DinoScene(@Volatile private var species: Species, private val kno
     }
     private fun tie(c: DinoCamera) {
         if (oesGen != gen) { val id = IntArray(1); GLES20.glGenTextures(1, id, 0); oes = id[0]; oesGen = gen; tied = -1 }
-        if (tied == gen) return
+        GLES20.glActiveTexture(CAM); if (tied == gen) return
         GLES20.glBindTexture(GLES11Ext.GL_TEXTURE_EXTERNAL_OES, oes)
         for (q in intArrayOf(GLES20.GL_TEXTURE_MIN_FILTER, GLES20.GL_TEXTURE_MAG_FILTER)) GLES20.glTexParameteri(GLES11Ext.GL_TEXTURE_EXTERNAL_OES, q, GLES20.GL_LINEAR)
         for (q in intArrayOf(GLES20.GL_TEXTURE_WRAP_S, GLES20.GL_TEXTURE_WRAP_T)) GLES20.glTexParameteri(GLES11Ext.GL_TEXTURE_EXTERNAL_OES, q, GLES20.GL_CLAMP_TO_EDGE)
@@ -101,9 +101,8 @@ internal class DinoScene(@Volatile private var species: Species, private val kno
     override fun background() {
         val c = lens; if (!real || c == null) return
         GLES20.glDisable(GLES20.GL_DEPTH_TEST); GLES20.glDepthMask(false)
-        val f = feed!!; f.use(); GLES20.glActiveTexture(GLES20.GL_TEXTURE0); GLES20.glBindTexture(GLES11Ext.GL_TEXTURE_EXTERNAL_OES, oes); GLES20.glUniform1i(f.u("uCam"), 0)
-        GLES20.glUniformMatrix4fv(f.u("uTexM"), 1, false, c.matrix, 0); GLES20.glUniform4f(f.u("uA"), c.frame[0], c.frame[1], c.frame[2], c.frame[3]); GLES20.glUniform2f(f.u("uB"), c.frame[4], c.frame[5]); fullScreen()
-        GLES20.glBindTexture(GLES11Ext.GL_TEXTURE_EXTERNAL_OES, 0)
+        val f = feed!!; f.use(); GLES20.glActiveTexture(CAM); GLES20.glBindTexture(GLES11Ext.GL_TEXTURE_EXTERNAL_OES, oes); GLES20.glUniform1i(f.u("uCam"), CAM - GLES20.GL_TEXTURE0)
+        GLES20.glUniformMatrix4fv(f.u("uTexM"), 1, false, c.matrix, 0); GLES20.glUniform4f(f.u("uA"), c.frame[0], c.frame[1], c.frame[2], c.frame[3]); GLES20.glUniform2f(f.u("uB"), c.frame[4], c.frame[5]); fullScreen(); GLES20.glActiveTexture(GLES20.GL_TEXTURE0)
         // l'ombre, posée sur le vrai sol
         val p = props[species]; val b = mind?.body
         if (p != null && b != null) {
@@ -143,9 +142,10 @@ internal class DinoScene(@Volatile private var species: Species, private val kno
         val p = pose; val c = lens; val b = mind?.body
         if (p != null && c != null) {
             tie(c)
-            if (c.failed) { pose = null; lens = null; lost = true; real = false; restart() }
+            if (c.failed) { GLES20.glActiveTexture(GLES20.GL_TEXTURE0); pose = null; lens = null; lost = true; real = false; restart() }
             else {
-                if (!p.update(dt, viewW, viewH)) { real = false; return false }
+                val ok = p.update(dt, viewW, viewH); GLES20.glActiveTexture(GLES20.GL_TEXTURE0)
+                if (!ok) { real = false; return false }
                 real = true; System.arraycopy(p.view, 0, vm, 0, 16); for (i in 12..14) vm[i] *= UNITS; fov = p.fov; for (i in 0..2) e3[i] = p.eye[i] * UNITS
                 camera(vm, e3[0], e3[1], e3[2], fov, 0.12f, 60f); return true
             }
@@ -199,7 +199,7 @@ internal class DinoScene(@Volatile private var species: Species, private val kno
             md.roam = 1.2f; md.close = max(2.2f, sqrt(e3[0] * e3[0] + e3[2] * e3[2]) - 1.35f); val r = sqrt(md.homeX * md.homeX + md.homeZ * md.homeZ); if (r > 0.9f) { md.homeX *= 0.9f / r; md.homeZ *= 0.9f / r } }
         if (md.leaf) {
             // la branche est tendue vers ce point de l'écran, à hauteur de sa bouche
-            val lv = if (plan.species == Species.TRI) 0.86f else 1.45f
+            val lv = if (plan.species == Species.TRI) 0.86f else 1.28f
             if (!touch(vm, e3, fov, asp, leafAt[0], leafAt[1], lv, p3)) { ray(vm, fov, asp, leafAt[0], leafAt[1], p3); for (i in 0..2) p3[i] = e3[i] + p3[i] * 3f; p3[1] = lv }
             if (real) { val dx = p3[0] - e3[0]; val dz = p3[2] - e3[2]; val d = sqrt(dx * dx + dz * dz).coerceAtLeast(0.01f); val k = d.coerceIn(1.1f, 2.6f) / d; p3[0] = e3[0] + dx * k; p3[2] = e3[2] + dz * k }
             else { val r = sqrt(p3[0] * p3[0] + p3[2] * p3[2]); if (r > 2.1f) { p3[0] *= 2.1f / r; p3[2] *= 2.1f / r } }
@@ -283,5 +283,8 @@ internal class DinoScene(@Volatile private var species: Species, private val kno
         if (any) drawFx()
     }
 
-    companion object { /** Rayon du tapis où l'on peut poser l'œuf ou l'envoyer. */ const val ROAM = 1.7f }
+    companion object { /** Rayon du tapis où l'on peut poser l'œuf ou l'envoyer. */ const val ROAM = 1.7f
+        /** L'image de la caméra a sa propre place : la carte d'ombre garde la première, sans se gêner. */
+        private const val CAM = GLES20.GL_TEXTURE4
+    }
 }

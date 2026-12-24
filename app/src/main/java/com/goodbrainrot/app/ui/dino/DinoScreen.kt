@@ -221,7 +221,7 @@ fun DinoScreen(onBack: () -> Unit, onOpenActivity: (String) -> Unit) {
     }
 
     BoxWithConstraints(Modifier.fillMaxSize()) {
-        val wide = maxWidth > maxHeight; val low = maxHeight < 420.dp; val big = min(maxWidth.value, maxHeight.value) >= 600f; val btn = if (big) 84.dp else if (low) 58.dp else 68.dp; val w = maxWidth; val h = maxHeight
+        val wide = maxWidth > maxHeight; val low = maxHeight < 420.dp; val big = min(maxWidth.value, maxHeight.value) >= 600f; val btn = if (big) 84.dp else if (maxHeight < 380.dp) 53.dp else if (low) 58.dp else 68.dp; val w = maxWidth; val h = maxHeight
         Box(Modifier.bleed().fillMaxSize().background(Brush.verticalGradient(listOf(Color(0xFFF7EEE2), Color(0xFFE9CDA4))))) {
             if (!failed) AndroidView(factory = { view.also { it.onResume() } }, modifier = Modifier.fillMaxSize())
             Box(Modifier.fillMaxSize().pointerInput(Unit) { awaitEachGesture {
@@ -278,7 +278,7 @@ fun DinoScreen(onBack: () -> Unit, onOpenActivity: (String) -> Unit) {
                     Round(stringResource(R.string.dino_photo), btn, Color(0xFFCFE9FF), 73, { shoot() }) { lens() }
                     Round(stringResource(R.string.dino_new_egg), btn, Color(0xFFFFDCE6), 74, { fact = null; scene.again(); Sfx.play("vv_ui_back", 0.5f) }) { egg(Plan.of(if (kind == Species.TRI) Species.DIP else Species.TRI)) }
                 }
-                if (wide) Column(Modifier.align(Alignment.CenterEnd).padding(end = 14.dp, top = if (low) 52.dp else 0.dp), verticalArrangement = Arrangement.spacedBy(if (low) 6.dp else 14.dp)) { acts() }
+                if (wide) Column(Modifier.align(Alignment.CenterEnd).padding(end = 14.dp, top = if (low) 52.dp else 0.dp), verticalArrangement = Arrangement.spacedBy(if (low) 5.dp else 14.dp)) { acts() }
                 else Row(Modifier.align(Alignment.BottomCenter).padding(bottom = 20.dp), horizontalArrangement = Arrangement.spacedBy(if (w < 370.dp) 10.dp else 16.dp)) { acts() }
             }
         }
