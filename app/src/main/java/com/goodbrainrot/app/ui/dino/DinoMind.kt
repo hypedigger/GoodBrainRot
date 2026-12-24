@@ -189,7 +189,10 @@ internal class DinoMind(val body: DinoBody, private val rnd: Random = Random(Sys
         val b = body; if (!leaf) { set(Mood.IDLE); return 0f }
         quiet = 0f; b.lookX = leafX; b.lookY = leafY; b.lookZ = leafZ
         val reach = rig.reach; val dx = leafX - b.x; val dz = leafZ - b.z; val d = sqrt(dx * dx + dz * dz); val yaw = atan2(dx, dz) / RAD
-        if (d > reach + 0.10f) { b.wantYaw = yaw; b.wantSpeed = (if (d > reach + 1.2f) 1.1f else 0.55f) * b.plan.pace * min(1f, 0.2f + (d - reach) * 1.6f); bite = 0f; return 0.35f }
+        // une bouchée commencée se finit : la caméra qui le suit écarte un peu le repas, il fait le petit pas qui manque
+        val far = if (bite > 0f) 0.30f else 0.10f
+        if (d > reach + far) { b.wantYaw = yaw; b.wantSpeed = (if (d > reach + 1.2f) 1.1f else 0.55f) * b.plan.pace * min(1f, 0.2f + (d - reach) * 1.6f); bite = 0f; return 0.35f }
+        if (d > reach + 0.06f) b.wantSpeed = 0.55f * b.plan.pace * min(1f, 0.2f + (d - reach) * 1.6f)
         if (d < reach - 0.06f && bite == 0f) { b.wantYaw = yaw; b.wantSpeed = -0.45f; if (d < reach - 0.16f) return 0.35f }
         b.wantYaw = yaw; if (abs(wrap(yaw - b.yaw)) > 22f && bite == 0f) return 0.35f
         // une bouchée : ouvrir, avancer le museau, fermer, mâcher
