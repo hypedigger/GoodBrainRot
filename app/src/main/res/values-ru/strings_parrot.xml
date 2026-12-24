@@ -2,18 +2,13 @@
 <!-- Copycat BrainRot: the mascot repeats what the child says with a funny voice. Nothing here is spoken aloud. -->
 <resources>
     <string name="activity_parrot">Попугай BrainRot</string>
-    <string name="parrot_mouse">Мышка</string>
-    <string name="parrot_robot">Робот</string>
-    <string name="parrot_bear">Медведь</string>
-    <string name="parrot_giant">Великан</string>
-    <string name="parrot_helium">Гелий</string>
-    <string name="parrot_echo">Эхо</string>
     <string name="parrot_hint">Скажи что-нибудь!</string>
-    <string name="parrot_hint_touch">Выбери голос!</string>
+    <string name="parrot_hint_touch">Коснись BrainRot!</string>
     <string name="parrot_listening">Я слушаю…</string>
     <string name="parrot_again">Ещё раз!</string>
     <string name="parrot_game">Игра с животными</string>
     <string name="parrot_turn">Твоя очередь!</string>
+    <string name="parrot_mine">Моя очередь!</string>
     <string name="parrot_parents">Для родителей</string>
     <string name="parrot_why">Чтобы BrainRot повторял слова ребёнка, приложению нужен микрофон. Звук остаётся в памяти телефона только на время игры: он никогда не сохраняется и не отправляется.</string>
     <string name="parrot_allow">Разрешить микрофон</string>

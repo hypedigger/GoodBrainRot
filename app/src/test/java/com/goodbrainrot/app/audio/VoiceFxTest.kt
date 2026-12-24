@@ -23,48 +23,32 @@ class VoiceFxTest {
         val x = FloatArray((rate * seconds).toInt()); val f = floatArrayOf(800f, 1300f, 2700f); val a = floatArrayOf(1f, 0.6f, 0.3f)
         var t = 0f
         while (t < x.size) { for (k in 0..2) for (j in 0 until 1200) { val i = t.toInt() + j; if (i < x.size) x[i] += gain * a[k] * exp(-j / 260f) * sin(2 * PI.toFloat() * f[k] * j / rate) }; t += rate / hz }
+        val mean = x.average().toFloat(); for (i in x.indices) x[i] -= mean     // (un micro n'a pas de composante continue)
         return x
     }
-    private fun pitchOf(x: FloatArray): Float { val p = VoiceFx.Pitch(x, rate).period.filter { it > 0f }.sorted(); assertTrue("voix", p.size > 10); return rate / p[p.size / 2] }
+    private fun dot(a: FloatArray, b: FloatArray, shift: Int): Double { var s = 0.0; for (i in a.indices) { val k = i + shift; if (k in b.indices) s += a[i] * b[k] }; return s }
+    /** Ressemblance entre deux sons, au meilleur décalage : 1, c'est la même onde. */
+    private fun same(a: FloatArray, b: FloatArray): Double { val e = kotlin.math.sqrt(dot(a, a, 0) * dot(b, b, 0)); return (0..rate / 5 step 1).maxOf { dot(a, b, it) } / e }
 
-    @Test fun thePitchOfAChildIsFound() { for (hz in floatArrayOf(120f, 220f, 310f, 440f)) assertEquals(hz, pitchOf(vowel(hz, 1f)), hz * 0.03f) }
-
-    @Test fun mouseGoesUpAndGiantGoesDown() {
-        val x = vowel(280f, 1.2f)
-        assertEquals(280f * 1.85f, pitchOf(VoiceFx.speak(x, rate, FunVoice.MOUSE).pcm), 40f)
-        assertEquals(280f * 1.28f, pitchOf(VoiceFx.speak(x, rate, FunVoice.HELIUM).pcm), 25f)
-        assertTrue(pitchOf(VoiceFx.speak(x, rate, FunVoice.GIANT).pcm) < 150f)
-    }
-
-    /** Force d'une seule fréquence [hz] dans [x]. */
-    private fun power(x: FloatArray, hz: Double): Double { var a = 0.0; var b = 0.0; for (i in x.indices) { val p = 2 * PI * hz * i / rate; a += x[i] * kotlin.math.cos(p); b += x[i] * sin(p) }; return a * a + b * b }
-
-    /** Le détecteur se laisse prendre par une harmonique du métal : on mesure donc la note elle-même, 138 Hz et ses multiples. */
-    @Test fun theRobotHasOnlyOneNote() {
-        for (hz in floatArrayOf(170f, 250f, 380f)) {
-            val x = VoiceFx.speak(vowel(hz, 1f), rate, FunVoice.ROBOT).pcm
-            // (à un hertz près : les battements tombent sur un nombre entier d'échantillons)
-            val on = (1..8).sumOf { k -> (-2..2).maxOf { power(x, 138.0 * k + it) } }; val off = (1..8).sumOf { k -> (-2..2).maxOf { power(x, 138.0 * (k + 0.5) + it) } }
-            assertTrue("$hz: $on $off", on > 4 * off)
-        }
+    @Test fun itIsTheChildsOwnVoice() {
+        for (hz in floatArrayOf(220f, 310f, 440f)) { val x = vowel(hz, 0.4f, 0.15f); val y = VoiceFx.speak(x, rate).pcm; val k = same(y, x); assertTrue("$hz $k", k > 0.97) }
     }
 
     @Test fun aScreamNeverComesBackAsAScreamNorAWhisperAsAWhisper() {
-        for (v in FunVoice.entries) {
-            val scream = VoiceFx.speak(vowel(420f, 1f, 0.95f), rate, v); val whisper = VoiceFx.speak(vowel(300f, 1f, 0.03f), rate, v)
-            for (l in listOf(scream, whisper)) for (s in l.pcm) assertTrue("$v $s", s.isFinite() && abs(s) <= VoiceFx.CEILING)
-            val a = VoiceFx.loudness(scream.pcm, rate); val b = VoiceFx.loudness(whisper.pcm, rate)
-            assertTrue("$v $a $b", a in 0.06f..0.20f && b in 0.06f..0.20f)
-        }
+        val scream = VoiceFx.speak(vowel(420f, 1f, 0.95f), rate); val whisper = VoiceFx.speak(vowel(300f, 1f, 0.03f), rate)
+        for (l in listOf(scream, whisper)) for (s in l.pcm) assertTrue("$s", s.isFinite() && abs(s) <= VoiceFx.CEILING)
+        val a = VoiceFx.loudness(scream.pcm, rate); val b = VoiceFx.loudness(whisper.pcm, rate)
+        assertTrue("$a $b", a in 0.06f..0.20f && b in 0.06f..0.20f)
     }
 
     @Test fun silenceAndTinySoundsDoNotBreakIt() {
-        for (v in FunVoice.entries) for (n in intArrayOf(1, 50, 900, 20_000)) { val l = VoiceFx.speak(FloatArray(n), rate, v); for (s in l.pcm) assertTrue(s.isFinite()) }
+        for (mic in listOf(true, false)) for (n in intArrayOf(1, 50, 900, 20_000)) { val l = VoiceFx.speak(FloatArray(n), rate, mic); for (s in l.pcm) assertTrue(s.isFinite()) }
     }
 
-    @Test fun theLipsLastAsLongAsTheVoiceNotTheEcho() {
-        val l = VoiceFx.speak(vowel(250f, 1f), rate, FunVoice.ECHO)
-        assertTrue(l.ms > 2_000f); assertEquals(1_000f, l.lips.count * VoiceShape.HOP_MS.toFloat(), 40f); assertTrue(l.lips.openAt(500f) > 0.5f)
+    @Test fun theSilencesAroundThePhraseAreCutButNotTheWords() {
+        val x = room(0.4f) + vowel(250f, 0.5f) + room(0.3f) + vowel(280f, 0.5f) + room(0.6f); val l = VoiceFx.speak(x, rate)
+        assertTrue("${l.ms}", l.ms in 1_300f..1_650f); assertEquals(l.ms, l.lips.count * VoiceShape.HOP_MS.toFloat(), 40f)
+        assertTrue(l.lips.openAt(300f) > 0.5f); assertTrue(l.lips.openAt(720f) < 0.2f)
     }
 
     // ------------------------------------------------------------------ attraper une phrase
@@ -92,7 +76,7 @@ class VoiceFxTest {
     }
 
     // ------------------------------------------------------------------ extraits à écouter (seulement si les fichiers sont là)
-    /** Dossier local (jamais commité) : des .wav 16 bits mono en entrée, un .wav par voix en sortie. */
+    /** Dossier local (jamais commité) : des .wav 16 bits mono en entrée, ce que la mascotte répète en sortie. */
     @Test fun writesExtractsToListenTo() {
         val dir = listOf(File(".tmp/voix"), File("../.tmp/voix")).firstOrNull { it.isDirectory }; assumeTrue(dir != null)
         val out = File(dir, "out").also { it.mkdirs() }; val report = StringBuilder()
@@ -100,15 +84,12 @@ class VoiceFxTest {
             val b = ByteBuffer.wrap(f.readBytes()).order(ByteOrder.LITTLE_ENDIAN); val r = b.getInt(24); var at = 12
             while (b.getInt(at) != 0x61746164) at += 8 + b.getInt(at + 4)
             val x = FloatArray((b.capacity() - at - 8) / 2) { b.getShort(at + 8 + it * 2) / 32768f }
-            report.append("${f.name} rate=$r in=${VoiceFx.loudness(x, r)}\n")
-            for (v in FunVoice.entries) {
-                val t0 = System.nanoTime(); val l = VoiceFx.speak(x, r, v); val ms = (System.nanoTime() - t0) / 1e6
-                report.append("  $v ${x.size * 1000L / r} ms -> ${l.ms.toInt()} ms, calcul ${"%.0f".format(ms)} ms, force ${"%.3f".format(VoiceFx.loudness(l.pcm, r))} pic ${"%.2f".format(l.pcm.maxOf { abs(it) })}\n")
-                val w = ByteBuffer.allocate(44 + l.pcm.size * 2).order(ByteOrder.LITTLE_ENDIAN)
-                w.put("RIFF".toByteArray()).putInt(36 + l.pcm.size * 2).put("WAVEfmt ".toByteArray()).putInt(16).putShort(1).putShort(1).putInt(r).putInt(r * 2).putShort(2).putShort(16).put("data".toByteArray()).putInt(l.pcm.size * 2)
-                for (s in l.pcm) w.putShort((s * 32767f).toInt().toShort())
-                File(out, "${f.nameWithoutExtension}_${v.name.lowercase()}.wav").writeBytes(w.array())
-            }
+            val t0 = System.nanoTime(); val l = VoiceFx.speak(x, r); val ms = (System.nanoTime() - t0) / 1e6
+            report.append("${f.name} rate=$r force=${VoiceFx.loudness(x, r)} ${x.size * 1000L / r} ms -> ${l.ms.toInt()} ms, calcul ${"%.0f".format(ms)} ms, force ${"%.3f".format(VoiceFx.loudness(l.pcm, r))} pic ${"%.2f".format(l.pcm.maxOf { abs(it) })}\n")
+            val w = ByteBuffer.allocate(44 + l.pcm.size * 2).order(ByteOrder.LITTLE_ENDIAN)
+            w.put("RIFF".toByteArray()).putInt(36 + l.pcm.size * 2).put("WAVEfmt ".toByteArray()).putInt(16).putShort(1).putShort(1).putInt(r).putInt(r * 2).putShort(2).putShort(16).put("data".toByteArray()).putInt(l.pcm.size * 2)
+            for (s in l.pcm) w.putShort((s * 32767f).toInt().toShort())
+            File(out, f.name).writeBytes(w.array())
         }
         File(out, "mesures.txt").writeText(report.toString())
     }
