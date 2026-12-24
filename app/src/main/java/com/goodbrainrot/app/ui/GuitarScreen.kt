@@ -134,7 +134,8 @@ fun GuitarScreen(onBack: () -> Unit) {
     // Smash : un mouvement brusque du téléphone casse le manche
     var smashToken by remember { mutableStateOf(0) }
     var smashing by remember { mutableStateOf(false) }
-    DisposableEffect(Unit) {
+    val lifecycle = androidx.compose.ui.platform.LocalLifecycleOwner.current.lifecycle
+    DisposableEffect(lifecycle) {
         val sm = context.getSystemService(Context.SENSOR_SERVICE) as? SensorManager
         val sensor = sm?.getDefaultSensor(Sensor.TYPE_LINEAR_ACCELERATION)
             ?: sm?.getDefaultSensor(Sensor.TYPE_ACCELEROMETER)
@@ -154,8 +155,13 @@ fun GuitarScreen(onBack: () -> Unit) {
             }
             override fun onAccuracyChanged(s: Sensor?, a: Int) {}
         }
-        if (sensor != null) sm?.registerListener(listener, sensor, SensorManager.SENSOR_DELAY_GAME)
-        onDispose { sm?.unregisterListener(listener) }
+        // le capteur ne tourne que devant l'enfant : appli en arrière-plan, il s'éteint
+        val watch = androidx.lifecycle.LifecycleEventObserver { _, e ->
+            if (e == androidx.lifecycle.Lifecycle.Event.ON_RESUME) { if (sensor != null) sm?.registerListener(listener, sensor, SensorManager.SENSOR_DELAY_GAME) }
+            else if (e == androidx.lifecycle.Lifecycle.Event.ON_PAUSE) sm?.unregisterListener(listener)
+        }
+        lifecycle.addObserver(watch)
+        onDispose { lifecycle.removeObserver(watch); sm?.unregisterListener(listener) }
     }
     LaunchedEffect(smashToken) {
         if (smashToken > 0) {

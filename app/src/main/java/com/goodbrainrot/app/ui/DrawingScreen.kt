@@ -67,7 +67,7 @@ internal object Atelier {
     }
 
     fun openSheet(id: String) {
-        val d = doc?.takeIf { it.id == id && !it.deleted } ?: DrawingStore.open(id)
+        val d = doc?.takeIf { it.id == id && !it.deleted } ?: DrawingStore.open(id) { if (it === doc && room == Room.SHEET) keep(OPEN to it.id) }
         if (d == null) { keep(OPEN to null); return }
         doc = d
         room = Room.SHEET
