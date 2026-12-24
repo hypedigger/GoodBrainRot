@@ -27,7 +27,7 @@ internal class Marble(val id: Int, val look: Int) {
     var rho = 0f; var phi = 0f; var spin = 0f; var blend = 0f
     /** Dernier appui : normale, matière, il y a combien de temps. */
     var nx = 0f; var ny = 1f; var air = 1f; var on = Stuff.WOOD; var onPiece = -1
-    var still = 0f; var born = 0f; var hop = false; var slot = 0; var mx0 = 0f; var mx1 = 0f; var my0 = 0f; var my1 = 0f; var span = 0f
+    var still = 0f; var born = 0f; var hop = false; var slot = 0; var mx0 = 0f; var mx1 = 0f; var my0 = 0f; var my1 = 0f; var span = 0f; var tour = 0f; var tx0 = 0f; var tx1 = 0f; var ty0 = 0f; var ty1 = 0f
     var px = 0f; var py = 0f; var pz = 0f; var far = 0f
     val speed get() = sqrt(vx * vx + vy * vy + vz * vz)
     val moving get() = mode == Mode.FREE || mode == Mode.GUIDE || mode == Mode.FUNNEL
@@ -120,9 +120,10 @@ internal class MarbleSim(val board: Board) {
         val at = pieces[p.piece]
         for ((k, m) in p.left.withIndex()) { val y = at.wy(-START_X * SLOPE) + BR + 0.02f + k * (2f * BR + 0.005f); if (m.y > y) { m.vy -= G * DT; m.y = max(y, m.y + m.vy * DT); if (m.y == y) m.vy = 0f } }
         p.wait -= DT; if (p.wait > 0f) return; val m = p.left.firstOrNull() ?: return; if (m.vy != 0f) return
-        p.left.removeFirst(); p.wait = 1.15f; m.mode = Marble.Mode.FREE; m.vx = at.m * 1.1f; m.vy = -at.m * m.vx * SLOPE; m.vy = -1.1f * SLOPE; m.roll = m.vx; m.air = 0f; m.born = t; reset(m); emit(Ev.RELEASE, p.piece, p.left.size, 1f, m.x, m.y, ball = m.id)
+        p.left.removeFirst(); p.wait = 1.15f; m.mode = Marble.Mode.FREE; m.vx = at.m * 1.1f; m.vy = -at.m * m.vx * SLOPE; m.vy = -1.1f * SLOPE; m.roll = m.vx; m.air = 0f; m.born = t; reset(m); tour(m); emit(Ev.RELEASE, p.piece, p.left.size, 1f, m.x, m.y, ball = m.id)
     }
     private fun reset(m: Marble) { m.still = 0f; m.span = 0f; m.mx0 = m.x; m.mx1 = m.x; m.my0 = m.y; m.my1 = m.y }
+    private fun tour(m: Marble) { m.tour = 0f; m.tx0 = m.x; m.tx1 = m.x; m.ty0 = m.y; m.ty1 = m.y }
 
     // ------------------------------------------------------------------ bille libre
     private fun free(m: Marble) {
@@ -247,7 +248,7 @@ internal class MarbleSim(val board: Board) {
         if (!keep) { m.vx = tx * m.sv; m.vy = ty * m.sv; m.vz = tz * m.sv }; m.nx = ux; m.ny = uy; val w = m.sv / BR * DT; m.turn((uy * tz - uz * ty) * w, (uz * tx - ux * tz) * w, (ux * ty - uy * tx) * w)
         if (ox == m.x && oy == m.y && oz == m.z) return
     }
-    private fun leave(m: Marble, p: Piece, r: Rail3, s: Float) { m.s = s; follow(m); m.mode = Marble.Mode.FREE; m.vx = r.at(r.t, s, 0) * p.m * m.sv; m.vy = r.at(r.t, s, 1) * m.sv; m.vz = 0f; m.roll = if (m.vx < 0f) -abs(m.sv) else abs(m.sv); if (p.part == Part.TUBE) m.roll = m.vx; m.air = 0f; m.onPiece = m.piece; m.piece = -1; reset(m) }
+    private fun leave(m: Marble, p: Piece, r: Rail3, s: Float) { m.s = s; follow(m); m.mode = Marble.Mode.FREE; m.vx = r.at(r.t, s, 0) * p.m * m.sv; m.vy = r.at(r.t, s, 1) * m.sv; m.vz = 0f; m.roll = if (m.vx < 0f) -abs(m.sv) else abs(m.sv); if (p.part == Part.TUBE) m.roll = m.vx; m.air = 0f; m.onPiece = m.piece; m.piece = -1; m.still = 0f }
     /** Dans le looping, décollée : chute libre jusqu'à retrouver le rail. */
     private fun tumble(m: Marble, p: Piece, r: Rail3, ring: FloatArray) {
         m.vy -= G * DT; m.x += m.vx * DT; m.y += m.vy * DT; val cx = p.wx(ring[2]); val cy = p.wy(ring[3]); val dx = (m.x - cx) * p.m; val dy = m.y - cy; val d = hypot(dx, dy); var a = at2(dx, -dy); if (a < 0f) a += 2f * PIF
@@ -300,7 +301,7 @@ internal class MarbleSim(val board: Board) {
         for (m in balls) if (m.mode == Marble.Mode.WAIT && (m.x - ex) * r.m > -0.3f && hypot(m.x - ex, m.y - ey) < 1.7f) wake(m, r.m * 1.4f)
         for ((i, p) in pieces.withIndex()) if (p.part == Part.BELL && hypot(p.x - ex, p.y - ey - 0.5f) < 1.1f) strike(i, p, 2.5f, 0)
     }
-    private fun wake(m: Marble, v: Float) { m.mode = Marble.Mode.FREE; m.vx = v; m.vy = 0f; m.roll = v; m.air = 0f; m.born = t; val p = m.piece; m.piece = -1; reset(m); emit(Ev.WAKE, p, 0, abs(v), m.x, m.y, ball = m.id) }
+    private fun wake(m: Marble, v: Float) { m.mode = Marble.Mode.FREE; m.vx = v; m.vy = 0f; m.roll = v; m.air = 0f; m.born = t; val p = m.piece; m.piece = -1; reset(m); tour(m); emit(Ev.WAKE, p, 0, abs(v), m.x, m.y, ball = m.id) }
     private fun bells(m: Marble) { if (m.hop) return; for ((i, p) in pieces.withIndex()) if (p.part == Part.BELL && abs(m.x - p.x) < 0.5f && abs(m.y - p.y) < 0.9f && hypot(m.x - p.x, (m.y - p.y) * 0.62f) < 0.53f) strike(i, p, max(1f, m.speed), m.id, if (m.vx < 0f) -1f else 1f) }
     private fun strike(i: Int, p: Piece, force: Float, ball: Int, way: Float = 1f) { val k = i * 1000L + ball + 7_000_000_000L; val fresh = t - (rung0[k] ?: -9f) > 0.6f; rung0[k] = t; if (!fresh) return; rung++; swingV[i] = way * min(7f, 2f + force); emit(Ev.NOTE, i, p.dial, force, p.x, p.y, Stuff.METAL, ball) }
 
@@ -309,7 +310,8 @@ internal class MarbleSim(val board: Board) {
             for (j in i + 1 until balls.size) { val b = balls[j]; if (b.hop || (!b.moving && b.mode != Marble.Mode.WAIT && b.mode != Marble.Mode.REST) || (!a.moving && !b.moving)) continue
                 val dx = b.x - a.x; if (abs(dx) > 2f * BR) continue; val dy = b.y - a.y; if (abs(dy) > 2f * BR) continue; val dz = b.z - a.z; val d2 = dx * dx + dy * dy + dz * dz; if (d2 >= 4f * BR * BR || d2 < 1e-9f) continue
                 if (a.mode == Marble.Mode.WAIT) { wake(a, if (dx > 0) -0.2f else 0.2f) }; if (b.mode == Marble.Mode.WAIT) wake(b, if (dx > 0) 0.2f else -0.2f)
-                if (a.mode == Marble.Mode.REST) { a.mode = Marble.Mode.FREE; reset(a) }; if (b.mode == Marble.Mode.REST) { b.mode = Marble.Mode.FREE; reset(b) }
+                // une bille posée ne se réveille que si on la pousse vraiment
+                if (a.speed + b.speed > 0.15f) { if (a.mode == Marble.Mode.REST) { a.mode = Marble.Mode.FREE; reset(a) }; if (b.mode == Marble.Mode.REST) { b.mode = Marble.Mode.FREE; reset(b) } }
                 if (a.mode == Marble.Mode.FUNNEL || b.mode == Marble.Mode.FUNNEL) continue
                 val d = sqrt(d2); val nx = dx / d; val ny = dy / d; val nz = dz / d; val deep = 2f * BR - d; val ka = ease(a, nx, ny, nz); val kb = ease(b, nx, ny, nz); val sum = ka + kb; if (sum < 1e-4f) continue
                 shift(a, nx, ny, nz, -deep * ka / sum); shift(b, nx, ny, nz, deep * kb / sum)
@@ -326,14 +328,17 @@ internal class MarbleSim(val board: Board) {
 
     // ------------------------------------------------------------------ jamais coincée
     private fun watch(m: Marble) {
-        if (m.mode == Marble.Mode.FUNNEL || (m.mode == Marble.Mode.GUIDE && pieces[m.piece].part == Part.LIFT)) { reset(m); return }
+        if (m.mode == Marble.Mode.FUNNEL || (m.mode == Marble.Mode.GUIDE && pieces[m.piece].part == Part.LIFT)) { reset(m); if (m.mode == Marble.Mode.GUIDE) tour(m); return }
         val slow = hypot(m.vx, m.vy) < 0.10f; if (slow) m.still += DT else m.still = max(0f, m.still - 2f * DT)
         val floor = m.y < BR + 0.03f && (m.hop || m.mode == Marble.Mode.FREE)
         if (floor && m.still > 0.35f) { m.mode = Marble.Mode.REST; m.vx = 0f; m.vy = 0f; m.vz = 0f; return }
+        // sur un tour plus long : elle saute sur place entre un trampoline et une rampe
+        m.tour += DT; m.tx0 = min(m.tx0, m.x); m.tx1 = max(m.tx1, m.x); m.ty0 = min(m.ty0, m.y); m.ty1 = max(m.ty1, m.y)
         m.span += DT; m.mx0 = min(m.mx0, m.x); m.mx1 = max(m.mx1, m.x); m.my0 = min(m.my0, m.y); m.my1 = max(m.my1, m.y); val wide = m.mx1 - m.mx0
-        val stuck = m.still > 1.1f || (m.span > 5f && wide < 1.1f && m.my1 - m.my0 < 2.6f) || (m.span > 11f && wide < 2.6f)
+        val stuck = m.still > 1.1f || (m.span > 5f && wide < 1.1f && m.my1 - m.my0 < 2.6f) || (m.span > 11f && wide < 2.6f) || (m.tour > 20f && m.tx1 - m.tx0 < 5f && m.ty1 - m.ty0 < 5f)
+        if (m.tour > 20f && !stuck) tour(m)
         if (m.span > 11f || (m.span > 5f && wide >= 2.6f)) { if (!stuck) reset(m) }
-        if (stuck && !floor && !m.hop) { emit(Ev.HOP, m.onPiece, 0, 1f, m.x, m.y, ball = m.id); m.mode = Marble.Mode.FREE; m.piece = -1; m.loose = false; m.hop = true; m.vx *= 0.2f; m.vy = 2.6f; m.vz = 3.2f; reset(m) } else if (stuck && floor) { m.vx *= 0.98f }
+        if (stuck && !floor && !m.hop) { emit(Ev.HOP, m.onPiece, 0, 1f, m.x, m.y, ball = m.id); m.mode = Marble.Mode.FREE; m.piece = -1; m.loose = false; m.hop = true; m.vx *= 0.2f; m.vy = 2.6f; m.vz = 3.2f; reset(m); tour(m) } else if (stuck && floor) { m.vx *= 0.98f }
     }
 
     companion object {
