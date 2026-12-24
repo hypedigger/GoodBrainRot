@@ -125,10 +125,10 @@ void main() {
     float a = abs(s); vec3 tint = mix(cold, warm, smoothstep(-9.0, 9.0, s)); float pulse = 0.9 + 0.1 * sin(uTime * 2.1);
     col += tint * (0.50 * exp(-a / 7.0) + (0.20 + 0.20 * uPower) * exp(-a / 26.0)) * pulse;
     for (int k = 0; k < 3; k++) {
-        float f = float(k); float m = texture(uNoise, vec2(x * (0.012 + 0.006 * f) + uTime * (0.09 - 0.07 * f), f * 0.31 + uTime * 0.11)).b - 0.5; float env = 0.35 + 0.65 * texture(uNoise, vec2(x * 0.004 - uTime * 0.06, f * 0.17)).r;
-        float g = abs(s - m * (26.0 + 46.0 * uPower) * env); col += mix(tint, vec3(1.0), 0.45) * exp(-g * g / (1.1 + 1.4 * uPower)) * (0.42 + 0.50 * uPower);
+        float f = float(k); float m = texture(uNoise, vec2(x * (0.0022 + 0.0013 * f) + uTime * (0.05 - 0.04 * f), f * 0.31 + uTime * 0.045)).g - 0.5; float env = 0.45 + 1.1 * texture(uNoise, vec2(x * 0.0013 - uTime * 0.03, f * 0.17)).g;
+        float g = abs(s - m * (34.0 + 60.0 * uPower) * env); col += mix(tint, vec3(1.0), 0.45) * exp(-g * g / (1.0 + 1.6 * uPower)) * (0.32 + 0.30 * uPower);
     }
-    col = mix(col, vec3(1.0, 0.985, 0.95), exp(-a * a / (5.0 + 9.0 * uPower)));
+    col = mix(col, vec3(1.0, 0.985, 0.95), exp(-a * a / (4.0 + 5.0 * uPower)));
     // ---- l'anneau : un front de lumière mate, plus vif chez celui qui le reçoit
     float there = smoothstep(-12.0, 12.0, -s * uHit.w); col = mix(col, uHit.rgb, clamp(ring * (0.18 + 0.40 * there), 0.0, 0.75)); col += uHit.rgb * ahead * 0.10 * there;
     // ---- chaque joueur a son bord un peu plus sombre : l'oeil va vers le milieu
@@ -161,10 +161,10 @@ void main() {
         vec3 b = vCol.rgb; vec3 c = mix(b * 1.08, b * 0.70, smoothstep(0.35, 1.0, r)); c = mix(c, iri, 0.20 * fr + 0.05);
         vec3 L = normalize(vec3(-0.45, 0.62, 0.64)); float dif = max(dot(n, L), 0.0); c *= 0.80 + 0.30 * dif;
         // reflet d'une fenêtre, et la lumière qui ressort en bas
-        vec2 w = vQ - vec2(-0.40, 0.46); w = vec2(w.x * 0.86 + w.y * 0.5, w.y * 0.86 - w.x * 0.5); float win = smoothstep(0.03, 0.0, max(abs(w.x) - 0.17, abs(w.y) - 0.085)); c = mix(c, vec3(1.0), win * 0.72);
+        vec2 w = vQ - vec2(-0.40, 0.46); w = vec2(w.x * 0.86 + w.y * 0.5, w.y * 0.86 - w.x * 0.5); w.y += w.x * w.x * 0.9; float win = smoothstep(0.075, -0.02, max(abs(w.x) - 0.17, abs(w.y) - 0.075)); c = mix(c, vec3(1.0), win * 0.58);
         float bot = smoothstep(0.55, 0.95, dot(normalize(vQ + 1e-4), normalize(vec2(0.45, -0.75)))) * smoothstep(0.55, 0.86, r) * (1.0 - smoothstep(0.90, 0.99, r)); c += (b * 0.4 + 0.6) * bot * 0.42;
         float rim = smoothstep(0.90, 0.975, r); c = mix(c, mix(b, vec3(1.0), 0.72), rim * 0.70);
-        float al = in_ * vCol.a * mix(0.84, 0.97, max(fr, max(win, rim))); frag = vec4(c * al, al);
+        float al = in_ * vCol.a * mix(0.74, 0.95, max(fr, max(win, rim))); frag = vec4(c * al, al);
     } else if (vK.x < 4.5) {
         float a = (1.0 - smoothstep(0.80, 0.96, r)) * vCol.a; vec3 c = mix(vCol.rgb, vec3(1.0), 0.75 * smoothstep(0.42, 0.10, length(vQ - vec2(-0.25, 0.3)))); frag = vec4(c * a, a);
     } else { float a = exp(-r * r * 3.2) * smoothstep(1.0, 0.7, r) * vCol.a; frag = vec4(vCol.rgb * a, a); }
