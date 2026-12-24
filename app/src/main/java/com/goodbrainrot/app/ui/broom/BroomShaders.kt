@@ -31,6 +31,8 @@ void bend(inout vec3 p, inout vec3 n, float k, float ph) {
   else if (uKind == 3) { float a = 1.0 + 0.022 * sin(uTime * 1.6 + ph * 6.2832) * k; p.xz *= a; p.y *= 2.0 - a; }
   else if (uKind == 4) { float a = (0.20 + 0.60 * sin(uTime * 2.1 + ph * 6.2832 - k * 0.9)) * k; float s = p.z < 0.0 ? -1.0 : 1.0; float c = cos(a); float d = sin(a) * s; p.yz = vec2(p.y * c + p.z * d, p.z * c - p.y * d); n.yz = vec2(n.y * c + n.z * d, n.z * c - n.y * d); }
   else if (uKind == 5) { p.y += k * k * 0.05 * sin(uTime * 17.0 + p.z * 31.0) + k * k * uBend.x; p.z += k * k * (0.03 * sin(uTime * 13.0 + p.y * 29.0) + uBend.y); }
+  else if (uKind == 7) { float a = uBend.x * smoothstep(0.14, 0.60, p.y) * (1.0 - smoothstep(0.17, 0.42, p.x)); float c = cos(a); float s = sin(a); vec2 q = p.xy - vec2(-0.17, 0.14); p.xy = vec2(-0.17, 0.14) + vec2(q.x * c - q.y * s, q.x * s + q.y * c); n.xy = vec2(n.x * c - n.y * s, n.x * s + n.y * c);
+    a = (p.z > 0.0 ? uBend.y : uBend.z) * smoothstep(0.06, -0.42, p.y); c = cos(a); s = sin(a); q = p.xy - vec2(0.02, 0.0); p.xy = vec2(0.02, 0.0) + vec2(q.x * c - q.y * s, q.x * s + q.y * c); n.xy = vec2(n.x * c - n.y * s, n.x * s + n.y * c); }
   else if (uKind == 6) { float a = uBend.x * k; float c = cos(a); float s = sin(a); vec2 q = p.xy - uBend.zw; p.xy = uBend.zw + vec2(q.x * c - q.y * s, q.x * s + q.y * c); n.xy = vec2(n.x * c - n.y * s, n.x * s + n.y * c); a = uBend.y * k; c = cos(a); s = sin(a); float y = p.y - uBend.w; p.yz = vec2(uBend.w + y * c - p.z * s, y * s + p.z * c); }
 }
 """
@@ -59,7 +61,7 @@ void main() { vP = aP; vN = aN; vUv = aUv; vC = vec4(1.0); vM = vec3(0.0, 0.10, 
     fun solidFs(soft: Boolean, fine: Boolean, lamps: Int, cape: Boolean) = HEAD + (if (soft) "#define SOFT\n" else "") + (if (fine) "#define FINE\n" else "") + (if (cape) "#define CAPE\n" else "") + "#define LAMPS $lamps\n#define CELLS $CELLS\n#define CELL ${CELL}\n" + AIR + """
 in vec3 vP; in vec3 vN; in vec2 vUv; in vec4 vC; in vec3 vM; flat in float vL; flat in float vFade;
 uniform sampler2DArray uTex; uniform highp sampler2D uLamp; uniform sampler2DShadow uShT; uniform mat4 uSh; uniform vec3 uShP;
-uniform vec3 uKey; uniform vec3 uKeyC; uniform vec3 uSkyC; uniform vec3 uGndC; uniform vec4 uRim; uniform vec4 uWin; uniform vec4 uHeroL; uniform vec3 uHeroC; uniform vec4 uGlowAt; uniform vec3 uGlowC; uniform vec4 uFlash; uniform vec4 uBack;
+uniform vec3 uKey; uniform vec3 uKeyC; uniform vec3 uSkyC; uniform vec3 uGndC; uniform vec4 uRim; uniform vec4 uWin; uniform vec4 uHeroL; uniform vec3 uHeroC; uniform vec4 uGlowAt; uniform vec3 uGlowC; uniform vec4 uFlash; uniform vec4 uBack; uniform float uTime;
 out vec4 o;
 float shade(vec3 p, vec3 n) {
   vec4 s = uSh * vec4(p + n * uShP.y, 1.0); vec3 c = s.xyz * 0.5 + 0.5; vec2 e = abs(s.xy); float edge = 1.0 - smoothstep(0.84, 0.99, max(e.x, e.y)); if (edge <= 0.0 || c.z > 1.0) return 1.0; float t = uShP.x; float a = 0.0;
@@ -96,6 +98,16 @@ void main() {
 #ifdef CAPE
   if (!gl_FrontFacing) g = -g;
 #endif
+  // la vapeur : ni grain ni reflet ; la lumière l'enveloppe et la traverse, son bord s'effiloche dans l'air
+  if (vL > 8.5) {
+    vec2 dr = vec2(uTime * 0.006, 0.0); float q1 = texture(uTex, vec3(vP.xy * 0.13 + vP.z * 0.05 + dr, 4.0)).r; float q2 = texture(uTex, vec3(vP.zy * 0.31 + vP.x * 0.11 - dr, 4.0)).r; float q3 = texture(uTex, vec3(vP.xz * 0.62 + vP.y * 0.2, 4.0)).r; float f = q1 * 0.45 + q2 * 0.33 + q3 * 0.22 - 0.5;
+    vec3 n = normalize(g + vec3(q1 - 0.5, (q2 - 0.5) * 0.8, q3 - 0.5) * 1.1); float nv = clamp(dot(g, v), 0.0, 1.0); float edge = smoothstep(0.0, 0.62, nv + f * 0.85); if (edge < hash1(gl_FragCoord.xy) * 0.38) discard;
+    float wrap = clamp(dot(n, uKey) * 0.5 + 0.5, 0.0, 1.0); float back = clamp(dot(n, uMoon.xyz) * 0.5 + 0.5, 0.0, 1.0); float thru = pow(max(dot(-v, uMoon.xyz), 0.0), 3.0) * (1.0 - nv * 0.7); float up = vC.a;
+    vec3 c = mix(uGndC, uSkyC, n.y * 0.5 + 0.5) * mix(0.34, 0.86, up) + uKeyC * wrap * wrap * 0.27 * mix(0.12, 1.0, up * up) + uMoonC * (back * back * 0.40 * up + thru * 1.3); c *= 0.92 + 0.35 * f;
+    { vec3 d = uGlowAt.xyz - vP; float l2 = dot(d, d); float w = max(0.0, 1.0 - l2 / (uGlowAt.w * uGlowAt.w)); c += uGlowC * w * w / (1.2 + 0.8 * l2) * 0.22; }
+    int cell = int(floor(vP.x / CELL)) & (CELLS - 1); for (int i = 0; i < 2; i++) { vec4 q = texelFetch(uLamp, ivec2(cell, i * 2), 0); if (q.w <= 0.0) break; vec3 k = texelFetch(uLamp, ivec2(cell, i * 2 + 1), 0).rgb; vec3 d = q.xyz - vP; float l2 = dot(d, d); float w = max(0.0, 1.0 - l2 / (q.w * q.w)); c += k * w * w / (0.8 + 0.7 * l2) * 0.22; }
+    vec3 mist = (uFogA * 1.25 + uSkyC * 0.22) + uMoonC * thru * 0.7; c = mix(mist, c, smoothstep(0.0, 0.75, edge) * mix(0.45, 1.0, smoothstep(-1.3, 0.6, vP.y))); o = leave(fog(c, vP), max(coc(vP), 0.10 + 0.25 * (1.0 - edge))); return;
+  }
   vec4 t = texture(uTex, vec3(vUv, vL)); vec3 n = g;
 #ifdef FINE
   { vec3 dx = dFdx(vP); vec3 dy = dFdy(vP); vec2 ux = dFdx(vUv); vec2 uy = dFdy(vUv); vec3 px = cross(dy, g); vec3 py = cross(g, dx); vec3 tu = px * ux.x + py * uy.x; vec3 tv = px * ux.y + py * uy.y; float k = max(dot(tu, tu), dot(tv, tv)); if (k > 1e-16) { vec2 b = (t.ba - 0.502) * 2.0; n = normalize(g + (tu * b.x + tv * b.y) * inversesqrt(k) * (vL > 7.5 ? 0.22 : 1.15)); } }

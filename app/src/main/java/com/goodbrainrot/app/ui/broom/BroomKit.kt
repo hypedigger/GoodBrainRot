@@ -29,7 +29,9 @@ internal fun step01(a: Float, b: Float, x: Float): Float { val t = ((x - a) / (b
 internal fun rnd(i: Int, s: Int): Float { var h = i * 374761393 + s * 668265263; h = (h xor (h ushr 13)) * 1274126177; h = h xor (h ushr 16); return (h and 0xFFFFF) / 1048576f }
 
 /** Matières : une couche de la trame chacune (voir [BroomTextures]). */
-internal object Tex { const val WOOD = 0; const val STONE = 1; const val CLOTH = 2; const val PAPER = 3; const val PLASTER = 4; const val BARK = 5; const val MOSS = 6; const val BLOCKS = 7; const val SKIN = 8; const val COUNT = 9 }
+internal object Tex { const val WOOD = 0; const val STONE = 1; const val CLOTH = 2; const val PAPER = 3; const val PLASTER = 4; const val BARK = 5; const val MOSS = 6; const val BLOCKS = 7; const val SKIN = 8; const val COUNT = 9
+    /** Vapeur : pas une trame, une façon de prendre la lumière (voir les shaders). */
+    const val VAPOR = 9 }
 
 internal class BMesh(val v: ByteBuffer, val ix: ByteBuffer, val nv: Int, val ni: Int, val lo: FloatArray, val hi: FloatArray) {
     /** Rayon qui contient tout, autour de l'origine. */
@@ -50,6 +52,8 @@ internal class Loom(private val q: Float = 1f) {
     /** Couleur retouchée d'après la position (dégradé, usure). */
     var dye: ((Float, Float, Float, Int) -> Int)? = null
     var ao = 1f
+    /** Normales tournées vers le dehors d'une boule (centre dans le monde du modèle, part) : un feuillage prend la lumière d'un bloc, en douceur. */
+    var globe: FloatArray? = null
     /** Modèle de près (vrai), ou version allégée pour le lointain. */
     val fine get() = q > 0.7f
     /** Échange les deux sens de la trame (des rangs de pierres autour d'une colonne). */
@@ -75,6 +79,7 @@ internal class Loom(private val q: Float = 1f) {
         // normale : cofacteurs, pour rester juste même étirée
         for (i in 0..2) { val j = (i + 1) % 3; val k = (i + 2) % 3; f[o + 3 + i] = nx * (m[3 + j] * m[6 + k] - m[3 + k] * m[6 + j]) + ny * (m[6 + j] * m[k] - m[6 + k] * m[j]) + nz * (m[j] * m[3 + k] - m[k] * m[3 + j]) }
         val l = max(1e-9f, sqrt(f[o + 3] * f[o + 3] + f[o + 4] * f[o + 4] + f[o + 5] * f[o + 5])); for (i in 3..5) f[o + i] /= l
+        globe?.let { g -> val x1 = f[o] - g[0]; val y1 = f[o + 1] - g[1]; val z1 = f[o + 2] - g[2]; val k = g[3] / max(1e-6f, sqrt(x1 * x1 + y1 * y1 + z1 * z1)); val a1 = f[o + 3] * (1f - g[3]) + x1 * k; val b1 = f[o + 4] * (1f - g[3]) + y1 * k; val c1 = f[o + 5] * (1f - g[3]) + z1 * k; val m1 = max(1e-6f, sqrt(a1 * a1 + b1 * b1 + c1 * c1)); f[o + 3] = a1 / m1; f[o + 4] = b1 / m1; f[o + 5] = c1 / m1 }
         f[o + 6] = (if (swap) w else u) * per + u0; f[o + 7] = (if (swap) u else w) * per + v0; f[o + 8] = (a * ao * (shade?.invoke(x, y, z) ?: 1f)).coerceIn(0f, 1f); f[o + 9] = (flex?.invoke(x, y, z) ?: 0f).coerceIn(0f, 1f); f[o + 10] = gloss; f[o + 11] = glow; f[o + 12] = tint
         val k = if (col >= 0) col else rgb; c[n * 2] = dye?.invoke(x, y, z, k) ?: k; c[n * 2 + 1] = tex; return n++
     }

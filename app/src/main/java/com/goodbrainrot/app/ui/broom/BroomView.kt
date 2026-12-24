@@ -75,7 +75,7 @@ internal class BroomRenderer(ctx: Context, first: BroomFlight, private val face:
     private fun night() { GLES30.glBindFramebuffer(GLES30.GL_FRAMEBUFFER, 0); GLES30.glClearColor(0.043f, 0.063f, 0.149f, 1f); GLES30.glClear(GLES30.GL_COLOR_BUFFER_BIT) }
     /** Temps d'une image, mesuré de temps en temps : la qualité descend vite, remonte prudemment. */
     private fun adapt(ms: Float) {
-        cost = if (cost == 0f) ms else cost * 0.9f + ms * 0.1f; if (frame % 200 == 0) Log.i(TAG, "frame %.1f ms, mean %.1f, tier %d, %d triangles".format(ms, cost, engine.tier, engine.tris))
+        cost = if (cost == 0f) ms else cost * 0.9f + ms * 0.1f; if (frame % 100 == 0) Log.i(TAG, "%d m: frame %.1f ms, mean %.1f, tier %d, %d triangles".format(flight.x.toInt(), ms, cost, engine.tier, engine.tris))
         if (ms > 13.5f) { slow++; quick = 0 } else if (ms < 6.0f) { quick++; slow = 0 } else { slow = max(0, slow - 1); quick = 0 }
         val to = if (slow >= 4 && engine.tier > 0) engine.tier - 1 else if (quick >= 12 && engine.tier < 3 && ups < 1) { ups++; engine.tier + 1 } else return
         slow = 0; quick = 0; cost = 0f; Log.i(TAG, "quality ${engine.tier} -> $to ($ms ms)"); engine.quality(to); prefs.edit().putInt("tier", to).apply()
