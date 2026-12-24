@@ -313,6 +313,10 @@ internal object SlingMeshes {
     fun world(w: Int): WorldGeo = synchronized(cache) { cache[w] ?: when (w) { Worlds.BEACH -> beach(); Worlds.SNOW -> snow(); Worlds.SKY -> sky(); else -> meadow() }.also { cache[w] = it } }
     fun ready(w: Int): Boolean = cache[w] != null
 
+    /** Les formes communes à tous les décors et le bruit sont calculés : le rendu peut les envoyer sans attendre. */
+    @Volatile var warm = false; private set
+    fun warmUp() { noise.size; wood; stud; jelly; ice; balloon; fruits.size; grape.count; half.count; sling.count; warm = true }
+
     private fun blades(n: Int, seed: Long, inside: (Float, Float) -> Float, col: (Float, Random) -> Int): FloatArray {
         val r = Random(seed); val out = FloatArray(n * 8); var k = 0; var guard = 0
         while (k < n && guard < n * 12) {
