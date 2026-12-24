@@ -27,6 +27,21 @@ import kotlin.math.tan
 internal class Guest(val kind: Kind, val model: Model, var col: Bitmap?, var nor: Bitmap?, var pore: Bitmap? = null) {
     val life = Life(model, kind.manner, kind.ordinal + 3); var hide: Hide? = null; var x = 0f; var z = 0f; var turn = 0f
 }
+/**
+ * Le cadrage : de quel recul, et vers quel point du corps regarder, pour qu'il tienne en entier dans l'image. La tête tournée vers
+ * nous est plus près, donc plus grande : on vise un peu vers elle. [w] et [h] : demi-ouvertures utiles de l'image.
+ */
+internal object Framing {
+    var dist = 1f; private set; var shift = 0f; private set
+    fun fit(yaw: Float, half: Float, wide: Float, high: Float, w: Float, h: Float) {
+        val sn = sin(yaw); val cs = cos(yaw); val c = abs(cs); val deep = half * c + wide * 0.5f * abs(sn)
+        val floor = max(high * 0.60f / h + deep * 0.55f, max(half * 1.02f, high * 0.5f) * 0.85f + deep); var d = floor; var near = 0f
+        // le contour du corps, vu d'en haut : une ellipse, dont chaque point doit rester dans l'image
+        repeat(3) { near = min(half * half * c / d, half * 0.45f); val move = if (cs >= 0f) near else -near; d = floor
+            for (n in 0 until 24) { val a = n * 0.2618f; val z = half * cos(a) - move; val x = wide * 0.5f * sin(a); d = max(d, abs(x * cs - z * sn) * 1.03f / w + z * cs + x * sn) } }
+        dist = d; shift = if (cs >= 0f) near else -near
+    }
+}
 /** Un objet du décor. */
 internal class Thing(val model: Model, var col: Bitmap?, var nor: Bitmap?, val spots: List<Spot>, val life: Rig = Rig(model)) { var hide: Hide? = null; init { life.rest(); life.solve() } }
 
@@ -180,9 +195,9 @@ internal class MuseumScene(private val ctx: Context) : GLSurfaceView.Renderer {
         } else {
             val l = s.guests[0].life; val g = l.height; val r = max(l.half * 1.02f, g * 0.5f)
             yawV = if (held) mixf(yawV, y0 / max(dt, 0.008f), 0.5f) else yawV * exp(-2.6f * dt); yaw += if (held) y0 else yawV * dt; pitch = (pitch + p0).coerceIn(if (s.place.water || s.kind.manner.form == Form.FLYER) -0.75f else -0.03f, 0.85f); drift += dt; if (!held && abs(yawV) < 0.02f) yaw += 0.018f * sin(drift * 0.13f) * dt
-            val around = abs(sin(yaw)); val wd = mixf(l.wide * 0.62f, l.half * 1.04f, around); val dist = max(max(wd * 1.06f / (wide * freeW), g * 0.60f / (tall * freeH)), r * 0.85f) + mixf(l.half, l.wide * 0.5f, around) * 0.55f
+            Framing.fit(yaw, l.half, l.wide, g, wide * freeW, tall * freeH); val dist = Framing.dist; slide = if (frames < 2) Framing.shift else chase(slide, Framing.shift, 3f, dt)
             focus = if (focus < 0f) dist * 1.35f else chase(focus, dist, 1.8f, dt); far = focus * zoom
-            val c = cos(l.yaw); val e = sin(l.yaw); val mz = l.mid; val bx = l.pos[0] + e * mz; val bz = l.pos[2] + c * mz; val by = g * 0.50f * (if (l.grounded) 1f else 0f) + if (l.grounded) 0f else l.midY
+            val c = cos(l.yaw); val e = sin(l.yaw); val mz = l.mid + slide; val bx = l.pos[0] + e * mz; val bz = l.pos[2] + c * mz; val by = g * 0.50f * (if (l.grounded) 1f else 0f) + if (l.grounded) 0f else l.midY
             // de près, on regarde plutôt la tête
             val near = ease((1f - zoom) / 0.6f); val hx = l.headAt[0]; val hy = l.headAt[1]; val hz = l.headAt[2]; val soft = if (frames < 2) 1f else 1f - exp(-k)
             ax += (bx + (hx - bx) * near * 0.85f - ax) * soft; ay += (by + (hy - by) * near * 0.85f - ay) * soft; az += (bz + (hz - bz) * near * 0.85f - az) * soft
@@ -192,7 +207,7 @@ internal class MuseumScene(private val ctx: Context) : GLSurfaceView.Renderer {
         val nr = far * 0.02f + 0.02f; Matrix.frustumM(proj, 0, -wide * nr * 1f, wide * nr, -tall * nr, tall * nr, nr, far * 12f + 200f); proj[8] = offX; proj[9] = offY
         Matrix.setLookAtM(view, 0, eye[0], eye[1], eye[2], aim[0], aim[1], aim[2], 0f, 1f, 0f); Matrix.multiplyMM(vp, 0, proj, 0, view, 0); Matrix.invertM(inv, 0, vp, 0)
     }
-    private var ax = 0f; private var ay = 0f; private var az = 0f; private var cx = 0f
+    private var ax = 0f; private var ay = 0f; private var az = 0f; private var cx = 0f; private var slide = 0f
 
     override fun onDrawFrame(g: GL10?) {
         GLES30.glBindFramebuffer(GLES30.GL_FRAMEBUFFER, 0); val now = FramePacer.glTime(); val dt = if (last == 0L) 0.016f else ((now - last) / 1e9f).coerceIn(0.001f, 0.05f); last = now

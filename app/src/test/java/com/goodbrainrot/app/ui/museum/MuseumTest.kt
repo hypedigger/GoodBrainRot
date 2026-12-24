@@ -6,7 +6,9 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.File
 import kotlin.math.abs
+import kotlin.math.cos
 import kotlin.math.hypot
+import kotlin.math.sin
 
 /** Le musée vivant : des modèles entiers, des pieds qui ne glissent pas, une galerie où personne ne se touche. */
 class MuseumTest {
@@ -55,6 +57,13 @@ class MuseumTest {
         high(Kind.ELEPHANT, 3.2f, 3.7f); high(Kind.GIRAFFE, 4.8f, 5.6f); high(Kind.LION, 1.2f, 1.7f); high(Kind.BEAR, 1.4f, 1.8f); high(Kind.HORSE, 2.0f, 2.4f); high(Kind.PENGUIN, 1.1f, 1.22f)
         long(Kind.CROCODILE, 4.2f, 5.2f); long(Kind.HUMPBACK, 13f, 16f); long(Kind.SHARK, 4.5f, 5.1f); long(Kind.TURTLE, 1.0f, 1.4f); long(Kind.TREX, 12f, 12.6f); high(Kind.BRACHIO, 12.5f, 13.4f)
         assertTrue("eagle wings", box(Kind.EAGLE).third in 2.0f..2.4f)
+    }
+    /** Sous tous les angles, debout comme couché, l'animal tient dans l'image. */
+    @Test fun everyoneFitsThePicture() {
+        for (k in Kind.ANIMALS) { val l = Life(model(k), k.manner)
+            for (w in floatArrayOf(0.16f, 0.30f, 0.60f)) for (i in 0..24) { val yaw = i * 0.2618f; Framing.fit(yaw, l.half, l.wide, l.height, w, 0.25f); val d = Framing.dist
+                for (n in 0 until 24) { val a = n * 0.2618f; val z = l.half * cos(a) - Framing.shift; val x = l.wide / 2 * sin(a)
+                    val depth = d - z * cos(yaw) - x * sin(yaw); val side = abs(x * cos(yaw) - z * sin(yaw)); assertTrue("${k.id} yaw $yaw behind", depth > 0f); assertTrue("${k.id} yaw $yaw w $w: ${side / depth}", side / depth < w * 1.08f) } } }
     }
     /** Chacun a sa salle, et l'image de cette salle est là. */
     @Test fun everyoneHasAPlace() {
