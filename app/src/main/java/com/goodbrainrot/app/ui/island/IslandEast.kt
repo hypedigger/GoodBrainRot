@@ -41,7 +41,8 @@ internal object EastWorld {
         ARENA("arena", -2.4f, -0.35f, 1.5f, 1.5f, -1.45f, 0.6f),
         BALL("ball", 2.4f, -0.2f, 1.55f, 1.55f, -1.3f, 0.6f),
         SLING("sling", -2.25f, 3.35f, 1.5f, 1.55f, 2.75f, 0.6f),
-        CUBES("cubes", 2.3f, 3.55f, 1.5f, 3.2f, 3.2f, 1.65f);
+        CUBES("cubes", 2.3f, 3.55f, 1.5f, 3.2f, 3.2f, 1.65f),
+        MARBLE("marble", 2.85f, 6.75f, 1.05f, 2.45f, 6.55f, 1.0f);
         val bit get() = 1 shl ordinal
     }
     fun slotOf(route: String): Slot? = Slot.entries.firstOrNull { it.route == route }
@@ -93,6 +94,7 @@ internal object EastWorld {
         val a = atan2(z, x); val e = sqrt(x * x + z * z) - outline(a)
         var h = IslandWorld.edgeHeight(e, sandWidth(a))
         if (e < -IslandWorld.EDGE && mask and Slot.THROW.bit != 0) h += hill(x, z)
+        if (mask and Slot.MARBLE.bit != 0) { val dx = x - Slot.MARBLE.x; val dz = z - Slot.MARBLE.z; val d2 = dx * dx + dz * dz; if (d2 < 2.6f) h = max(h, 0.24f - d2 / 0.86f * 0.26f) }
         return h
     }
     /** Vrai si le point (monde) est en pleine mer près de cette île, loin du pont : le dauphin peut y sauter. */
@@ -123,6 +125,8 @@ internal object EastWorld {
     const val BK_X = -1.3f; const val BK_Z = 3.3f
     /** Îlot volant : hauteur de sa pelouse, moyeu du moulin (depuis le centre de l'îlot). */
     const val FL_Y = 1.7f
+    /** Tour à billes : la bille descend [RUN_TURNS] tours de toboggan, de [RUN_Y1] à [RUN_Y0], à [RUN_R] du mât. */
+    const val RUN_Y0 = 0.42f; const val RUN_Y1 = 1.72f; const val RUN_R = 0.5f; const val RUN_TURNS = 2.75f
     val MILL = floatArrayOf(-0.1f, 0.86f, 0.0f)
     val YETI = floatArrayOf(-2.05f, -3.55f)
 }
@@ -140,7 +144,7 @@ internal class EastModel private constructor(val mask: Int) {
     lateinit var yeti: IMesh; lateinit var club: IMesh; lateinit var snow: IMesh
     lateinit var sticky: IMesh
     lateinit var melon: IMesh; lateinit var brick: IMesh; lateinit var stick: IMesh
-    lateinit var sails: IMesh; lateinit var sheep: IMesh
+    lateinit var sails: IMesh; lateinit var sheep: IMesh; lateinit var marble: IMesh
 
     private val kit = IslandModel(land = { x, z -> EastWorld.height(x, z, mask) })
     private val occ get() = kit.occ
@@ -168,13 +172,14 @@ internal class EastModel private constructor(val mask: Int) {
         val hm = kit.job { heights = heightTex() }
         val mv = kit.job { movers() }
         ground(g); bridge(br); middle(d); shore(d)
-        for (k in all) if (!has(k)) grove(d, k)
+        for (k in all) if (!has(k) && k != EastWorld.Slot.MARBLE) grove(d, k)
         if (has(EastWorld.Slot.THROW)) snowHill(s[0])
         if (has(EastWorld.Slot.JUMP)) starTower(s[1])
         if (has(EastWorld.Slot.ARENA)) arena(s[2])
         if (has(EastWorld.Slot.BALL)) village(s[3])
         if (has(EastWorld.Slot.SLING)) meadow(s[4])
         if (has(EastWorld.Slot.CUBES)) floating(s[5])
+        if (has(EastWorld.Slot.MARBLE)) marbleRun(s[6])
         kit.bakeAll(listOf(g, d, br) + s)
         hm.get(); mv.get(); kit.dismiss()
         ground = g.build(); decor = d.build(); bridge = br.build()
@@ -567,6 +572,26 @@ internal class EastModel private constructor(val mask: Int) {
         for (k in 0 until 9) flower(b, s.x + 0.95f * cos(k * 0.7f), s.z + 0.95f * sin(k * 0.7f), PASTEL[k % PASTEL.size], 0.9f)
     }
 
+    // ------------------------------------------------------------------ la tour à billes : un îlot de sable, un mât, un toboggan de bois en spirale
+    private fun marbleRun(b: IB) {
+        val s = EastWorld.Slot.MARBLE; val id = occ.newId(); b.owner = id; b.contact = false; val w = EastWorld
+        b.push(); b.translate(s.x, 0f, s.z)
+        // socle rond en planches, mât, chapeau, cloche
+        b.hex(0xC58A52); b.lathe(floatArrayOf(-0.1f, 0.24f, 0.3f, 0.31f), floatArrayOf(0.8f, 0.8f, 0.76f, 0f), 36); b.hex(0xA86F3E); b.lathe(floatArrayOf(0.14f, 0.15f, 0.2f, 0.21f), floatArrayOf(0.8f, 0.815f, 0.815f, 0.8f), 36)
+        b.hex(0xE9C48C); b.lathe(floatArrayOf(0.3f, 0.36f, 0.4f, 1.98f, 2.0f), floatArrayOf(0.2f, 0.19f, 0.115f, 0.1f, 0f), 18)
+        b.hex(0x2F8F96); b.lathe(floatArrayOf(1.9f, 1.92f, 2.02f, 2.14f, 2.2f), floatArrayOf(0.2f, 0.26f, 0.2f, 0.08f, 0f), 24); b.hex(0xE0B04A); b.sphere(0f, 2.24f, 0f, 0.07f, 9, 13)
+        // toboggan : le fond, puis les deux bords
+        val n = 78
+        fun at(k: Int, r: Float, dy: Float): FloatArray { val u = k / n.toFloat(); val a = u * w.RUN_TURNS * TAU; return floatArrayOf(cos(a) * r, mixf(w.RUN_Y1, w.RUN_Y0, u) + dy, sin(a) * r) }
+        for (k in 0 until n) for (q in 0..4) { val r = w.RUN_R + (q - 2) * 0.062f; val dy = -0.075f + 0.02f * (q - 2) * (q - 2); val p = at(k, r, dy); val o = at(k + 1, r, dy); b.hex(if (q == 0 || q == 4) 0xD8492F else 0xE7B877, if (q in 1..3) 0.96f + 0.05f * (k % 2) else 1f); b.tube(p[0], p[1], p[2], o[0], o[1], o[2], 0.042f, 0.042f, 8, k == 0 || k == n - 1) }
+        // consoles du mât vers le toboggan
+        b.hex(0xB5784E); for (k in 4 until n step 9) { val p = at(k, w.RUN_R - 0.05f, -0.10f); b.tube(0f, p[1] - 0.10f, 0f, p[0], p[1], p[2], 0.035f, 0.03f, 7) }
+        // la bille arrive dans un seau, une cloche au-dessus du dernier virage
+        val e = at(n, w.RUN_R, 0f); val a = w.RUN_TURNS * TAU; val bx = e[0] - sin(a) * 0.17f; val bz = e[2] + cos(a) * 0.17f
+        b.push(); b.translate(bx, 0.3f, bz); b.hex(0x3E7FC0); b.lathe(floatArrayOf(0f, 0.02f, 0.12f, 0.13f, 0.05f), floatArrayOf(0.1f, 0.115f, 0.145f, 0.12f, 0f), 20); b.pop()
+        b.pop(); occ.sphere(s.x, 0.7f, s.z, 0.5f, id, 0.6f); occ.sphere(s.x, 1.4f, s.z, 0.45f, id, 0.5f)
+    }
+
     // ------------------------------------------------------------------ pièces animées
     /** Petit animal en vinyle, debout sur l'origine, tourné vers +z, haut d'environ 1. [kind] : 0 ourson, 1 poussin, 2 grenouille. */
     private fun critter(b: IB, body: Int, belly: Int, head: Int, kind: Int) {
@@ -631,6 +656,7 @@ internal class EastModel private constructor(val mask: Int) {
                 hex(0xE0824C); for (q in 0 until 3) { push(); translate(0.075f, 0.22f + 0.15f * q, 0.02f); rbox(0.075f, 0.009f, 0.006f, 0.005f, 1); pop() }; pop() }
             hex(0xF2C22E); sphere(0f, 0f, 0.02f, 0.065f, 8, 12); build()
         }
+        marble = IB().run { hex(0x3FA9D8); sphere(0f, 0f, 0f, 0.075f, 12, 16); hex(0xFFC53D); for (g in -1..1 step 2) blob(g * 0.045f, 0f, 0f, 0.034f, 0.05f, 0.05f, 0, 0f, 7, 10); build() }
         sheep = IB().run {
             mat(fuzz = 1.8f); hex(0xFDFBF5); blob(0f, 0.2f, 0f, 0.15f, 0.13f, 0.19f, 4, 0.08f, 10, 14); mat(); hex(0xE9C7A8); blob(0f, 0.25f, 0.2f, 0.075f, 0.085f, 0.075f, 0, 0f, 8, 10)
             for (sg in -1..1 step 2) { hex(0x23252E); sphere(sg * 0.035f, 0.27f, 0.265f, 0.013f, 4, 6); hex(0xE9C7A8); blob(sg * 0.09f, 0.28f, 0.17f, 0.04f, 0.02f, 0.025f, 0, 0f, 4, 7); hex(0x4A3B34); for (q in -1..1 step 2) tube(sg * 0.075f, 0.1f, q * 0.1f, sg * 0.075f, 0f, q * 0.1f, 0.025f, 0.025f, 6) }

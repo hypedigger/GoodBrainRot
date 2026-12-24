@@ -221,6 +221,9 @@ internal class MarbleEngine(private val say: (String) -> Unit = {}) {
         GLES30.glDeleteFramebuffers(2, intArrayOf(fbo, fbo2), 0); GLES30.glDeleteTextures(2, intArrayOf(t, small), 0); GLES30.glDeleteRenderbuffers(1, intArrayOf(d), 0); o.position(0); return o
     }
 
+    /** Après une petite image : la carte d'ombre et l'optique redeviennent celles de la scène à l'image suivante. */
+    fun restore() { GLES30.glBindFramebuffer(GLES30.GL_FRAMEBUFFER, 0); GLES30.glViewport(0, 0, viewW, viewH) }
+
     companion object {
         const val NEAR = 0.35f
         val SUN = floatArrayOf(-0.44f, 0.55f, 0.71f).let { a -> val l = sqrt(a[0] * a[0] + a[1] * a[1] + a[2] * a[2]); floatArrayOf(a[0] / l, a[1] / l, a[2] / l) }

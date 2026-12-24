@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- La machine à billes : deux rampes de bois, une cloche en laiton, une bille de verre (dessin original). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="96dp" android:height="96dp" android:viewportWidth="96" android:viewportHeight="96">
+    <path android:fillColor="#33203050" android:pathData="M14,89 a34,4.5 0 1,0 68,0 a34,4.5 0 1,0 -68,0z" />
+    <!-- poteaux -->
+    <path android:pathData="M12,30 a4,4 0 0 1 8,0 V84 a4,4 0 0 1 -8,0z"><aapt:attr name="android:fillColor"><gradient android:type="linear" android:startX="12" android:startY="0" android:endX="20" android:endY="0" android:startColor="#FFD9A066" android:endColor="#FF9A6238" /></aapt:attr></path>
+    <path android:pathData="M76,14 a4,4 0 0 1 8,0 V84 a4,4 0 0 1 -8,0z"><aapt:attr name="android:fillColor"><gradient android:type="linear" android:startX="76" android:startY="0" android:endX="84" android:endY="0" android:startColor="#FFD9A066" android:endColor="#FF9A6238" /></aapt:attr></path>
+    <!-- rampe du bas -->
+    <path android:pathData="M12,64 L80,78.5 a4.6,4.6 0 0 1 -2,9 L10,73 a4.6,4.6 0 0 1 2,-9z"><aapt:attr name="android:fillColor"><gradient android:type="linear" android:startX="44" android:startY="69" android:endX="41" android:endY="82" android:startColor="#FF7FC4BE" android:endColor="#FF2B7F84" /></aapt:attr></path>
+    <path android:strokeColor="#99FFFFFF" android:strokeWidth="2" android:strokeLineCap="round" android:pathData="M14,67 L76,80.2" />
+    <!-- rampe du haut -->
+    <path android:pathData="M84,33 L16,51 a4.6,4.6 0 0 0 2.4,8.9 L86.4,41.9 a4.6,4.6 0 0 0 -2.4,-8.9z"><aapt:attr name="android:fillColor"><gradient android:type="linear" android:startX="49" android:startY="41" android:endX="52" android:endY="54" android:startColor="#FFF6CF93" android:endColor="#FFC98544" /></aapt:attr></path>
+    <path android:strokeColor="#B3FFFFFF" android:strokeWidth="2" android:strokeLineCap="round" android:pathData="M81,36.6 L20,52.7" />
+    <path android:strokeColor="#66935A2B" android:strokeWidth="1.4" android:strokeLineCap="round" android:pathData="M74,42.5 L52,48.3 M44,51.5 L28,55.7" />
+    <!-- cloche -->
+    <path android:strokeColor="#FF8A5A2C" android:strokeWidth="3" android:strokeLineCap="round" android:pathData="M27,8 V13" />
+    <path android:pathData="M27,11 C35,11 36.5,18 37,24 C37.3,28 39,30 41,32.5 H13 C15,30 16.7,28 17,24 C17.5,18 19,11 27,11z"><aapt:attr name="android:fillColor"><gradient android:type="linear" android:startX="15" android:startY="14" android:endX="40" android:endY="32" android:startColor="#FFFFE39A" android:endColor="#FFC98A25" /></aapt:attr></path>
+    <path android:fillColor="#FFB0741C" android:pathData="M12,32 h30 a1.8,1.8 0 0 1 0,3.6 h-30 a1.8,1.8 0 0 1 0,-3.6z M23.4,36.5 a3.6,3.6 0 1,0 7.2,0z" />
+    <path android:strokeColor="#CCFFFFFF" android:strokeWidth="2.2" android:strokeLineCap="round" android:pathData="M21.6,18 C20.8,21 20.8,24 20,27" />
+    <!-- bille de verre -->
+    <path android:pathData="M44,25 a13,13 0 1,0 26,0 a13,13 0 1,0 -26,0z"><aapt:attr name="android:fillColor"><gradient android:type="radial" android:centerX="52" android:centerY="19" android:gradientRadius="21" android:startColor="#FFFFFFFF" android:centerColor="#FF9FDDF0" android:endColor="#FF2A7DB8" /></aapt:attr></path>
+    <path android:fillColor="#FFE8472F" android:pathData="M47,30 C50,21 58,29 66.5,18.5 C68.5,26 59,31.5 55,30.5 C52,29.8 49.5,31 48.6,33.6z" />
+    <path android:fillColor="#FFFFC53D" android:pathData="M50,34.6 C54,30 61,34 68.4,26.5 C67,33 61,37.6 56,37.4 C53.6,37.2 51.4,36.2 50,34.6z" />
+    <path android:fillColor="#F2FFFFFF" android:pathData="M48.8,18.4 a3.4,2.3 -40 1,0 5.2,-4.3 a3.4,2.3 -40 1,0 -5.2,4.3z" />
+</vector>

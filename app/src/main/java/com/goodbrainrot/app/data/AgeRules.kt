@@ -47,6 +47,13 @@ object AgeRules {
     class Cubes(val kit: Int, val plans: Int, val hint: Float)
 
     /**
+     * La machine à billes : [kit] les pièces et les défis proposés (0 les plus simples, 1, 2 tous), [easy] les pièces s'attirent
+     * de plus loin et se tournent seules, [near] le panneau vu de plus près au début d'une machine, [hint] secondes d'hésitation
+     * avant que les pièces manquantes d'un défi se montrent (0 : toujours visibles).
+     */
+    class Marbles(val kit: Int, val easy: Boolean, val near: Float, val hint: Float)
+
+    /**
      * [answers] / [flagAnswers] : réponses proposées, par niveau du profil (« jusqu'au niveau N → tant »).
      * [windows] : quiz dont le contenu démarre réduit (les autres montrent tout).
      * [hidden] : activités masquées (routes, ou [HARD_SONGS]), qu'un parent peut réafficher.
@@ -67,6 +74,7 @@ object AgeRules {
         val jelly: Jelly = Jelly(kinds = 0, maxKinds = 5, goal = 1f, hint = 5f, luck = 0.18f),
         val dino: Dino = Dino(knocks = 3, facts = 7),
         val cubes: Cubes = Cubes(kit = 2, plans = 2, hint = 12f),
+        val marbles: Marbles = Marbles(kit = 2, easy = false, near = 1f, hint = 40f),
         val matters: Int = 3,
         val jump: Jump = Jump(),
         val toss: Toss = Toss()
@@ -130,6 +138,7 @@ object AgeRules {
             jelly = Jelly(kinds = -1, maxKinds = 4, goal = 0.6f, hint = 3f, luck = 0.25f),
             dino = Dino(knocks = 2, facts = 4),
             cubes = Cubes(kit = 0, plans = 0, hint = 0f),
+            marbles = Marbles(kit = 0, easy = true, near = 1.6f, hint = 0f),
             matters = 1,                              // sable, eau, graines, neige, cuillère : ni feu ni lave
             jump = Jump(saves = -1, goal = 20, magnet = 1f, half = 1.35f, gap = 2.0f, forks = false),
             toss = Toss(window = 0.55f, floor = 0.6f, patient = true, period = 2.6f, metre = 5.5f, posts = 1, puffs = 2, tricks = false)
@@ -143,6 +152,7 @@ object AgeRules {
             arcadeSeconds = 30,
             dino = Dino(knocks = 3, facts = 6),
             cubes = Cubes(kit = 1, plans = 1, hint = 6f),
+            marbles = Marbles(kit = 1, easy = true, near = 1.25f, hint = 20f),
             matters = 2
         ),
         AgeBand.AGE_7_PLUS to Rules(

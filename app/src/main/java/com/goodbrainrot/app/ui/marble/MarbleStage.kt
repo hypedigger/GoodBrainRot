@@ -16,6 +16,8 @@ import kotlin.math.tan
 // Tout se passe sur le fil de rendu ([update]) ; l'écran envoie des demandes par [post] et lit les nouvelles dans [news].
 // ===========================================================================
 internal enum class News { PICK, SNAP, DROP, GONE, TURN, DIAL, SELECT, UNSELECT, CHANGED, STARTED, OVER, SIM }
+/** Une machine à enregistrer, et le nom sous lequel elle a été ouverte. */
+internal class Saved(val key: String, val code: String)
 internal class Told(val what: News, val a: Int = 0, val part: Part? = null, val e: Event? = null)
 
 internal class MarbleStage {
@@ -31,12 +33,13 @@ internal class MarbleStage {
     @Volatile var helpful = false; @Volatile var closer = 1f
     /** Où sont les boutons de la pièce choisie (en pixels), et ce qu'elle est. */
     @Volatile var chosenX = 0f; private set; @Volatile var chosenY = 0f; private set; @Volatile var chosenPart: Part? = null; private set
-    @Volatile var saved = ""; private set; @Volatile var canUndo = false; private set; @Volatile var canRedo = false; private set; @Volatile var wide = false; private set; @Volatile var follow = -1; private set
+    /** Ce qu'il faut enregistrer : la machine ouverte sous ce nom, une fois changée. */
+    @Volatile var saved: Saved? = null; private set; @Volatile var canUndo = false; private set; @Volatile var canRedo = false; private set; @Volatile var wide = false; private set; @Volatile var follow = -1; private set
     @Volatile var holding = false; private set
     /** Silhouettes à remplir (défis). */
     @Volatile var hints: List<Piece> = emptyList(); private var hintK = 0f
 
-    private var held: Piece? = null; private var spot: Board.Spot? = null; private var from: Piece? = null; private var hx = 0f; private var hy = 0f; private var sx = 0f; private var sy = 0f; private var out = false; private var chosen: Piece? = null; private var stampSaved = -1
+    private var held: Piece? = null; private var spot: Board.Spot? = null; private var from: Piece? = null; private var hx = 0f; private var hy = 0f; private var sx = 0f; private var sy = 0f; private var out = false; private var chosen: Piece? = null; private var stampSaved = -1; private var name = ""
     private var t = 0f; private var runT = 0f; private var frac = 0f; private var orbit = 0f
     // caméra : ce qu'on vise, à quelle distance, et les ressorts qui l'y mènent
     private var cx = 7f; private var cy = 9f; private var span = 1f; private val eye = floatArrayOf(7f, 10f, 26f); private val at = floatArrayOf(7f, 9f, 0f); private var fov = 32f; private var dirX = 1f; private var dirY = 0f; private var cut = true; private var lost = 0f; private var fadeIn = 1f
@@ -45,7 +48,7 @@ internal class MarbleStage {
     private val bits = ArrayList<Bit>(); private var seed = 7
 
     // ------------------------------------------------------------------ demandes de l'écran
-    fun open(b: Board, m: Mode, ghosts: List<Piece> = emptyList()) { board = b; board.forget(); hints = ghosts; hintK = 0f; sim = null; mode = m; held = null; chosen = null; chosenPart = null; from = null; bits.clear(); kick.clear(); flapA.clear(); follow = -1; wide = false; cut = true; fadeIn = 1f; cx = b.w / 2f; cy = b.h / 2f; span = 1f; if (m == Mode.BUILD && closer > 1f) { span = closer; val s = b.pieces.firstOrNull { it.part == Part.START }; cx = (s?.x ?: 3f) + 2f; cy = (s?.y ?: 12f) - 1f }; stampSaved = -1; saved = b.encode(); fitIt = m == Mode.BUILD && closer <= 1f; if (m == Mode.SHOW) { sim = MarbleSim(b); runT = 0f } }
+    fun open(b: Board, m: Mode, ghosts: List<Piece> = emptyList(), key: String = "") { board = b; board.forget(); hints = ghosts; hintK = 0f; sim = null; mode = m; held = null; chosen = null; chosenPart = null; from = null; bits.clear(); kick.clear(); flapA.clear(); follow = -1; wide = false; cut = true; fadeIn = 1f; cx = b.w / 2f; cy = b.h / 2f; span = 1f; if (m == Mode.BUILD && closer > 1f) { span = closer; val s = b.pieces.firstOrNull { it.part == Part.START }; cx = (s?.x ?: 3f) + 2f; cy = (s?.y ?: 12f) - 1f }; stampSaved = b.stamp; saved = null; name = key; holding = false; canUndo = false; canRedo = false; fitIt = m == Mode.BUILD && closer <= 1f; if (m == Mode.SHOW) { sim = MarbleSim(b); runT = 0f } }
 
     /** Point du panneau sous un pixel (dans le plan des billes). */
     fun aim(px: Float, py: Float): FloatArray {
@@ -124,7 +127,7 @@ internal class MarbleStage {
         for ((k, v) in kick) { v[1] += (-260f * v[0] - 13f * v[1]) * dt; v[0] += v[1] * dt; if (k < 0) continue }
         var i = 0; while (i < bits.size) { val b = bits[i]; b.age += dt; if (b.age > b.life) { bits[i] = bits[bits.size - 1]; bits.removeAt(bits.size - 1); continue }; if (b.kind == 2f) { b.vy -= 5.5f * dt; b.vx *= 1f - 1.6f * dt; b.vy *= 1f - 1.4f * dt; b.a += dt * 5f } else if (b.kind != 1f) { b.vx *= 1f - 2.5f * dt; b.vy *= 1f - 2.5f * dt }; b.x += b.vx * dt; b.y += b.vy * dt; b.z += b.vz * dt; i++ }
         if (held != null) { if (pushX != 0f || pushY != 0f) { cx += pushX * dt * 3f; cy += pushY * dt * 3f; clampView() }; val g = spot?.piece; val tx = g?.x ?: hx; val ty = g?.y ?: hy; val f = 1f - exp(-dt * 22f); sx += (tx - sx) * f; sy += (ty - sy) * f }
-        camera(dt, s); if (board.stamp != stampSaved && held == null) { stampSaved = board.stamp; saved = board.encode() }; canUndo = board.canUndo; canRedo = board.canRedo
+        camera(dt, s); if (board.stamp != stampSaved && held == null) { stampSaved = board.stamp; saved = Saved(name, board.encode()) }; canUndo = board.canUndo; canRedo = board.canRedo
         chosen?.let { p -> val b = p.plan; val q = project(p.wx((b.x0 + b.x1) / 2f), p.wy(b.y0) - 0.15f); val q2 = project(p.wx((b.x0 + b.x1) / 2f), p.wy(b.y1) + 0.2f); chosenX = q[0]; chosenY = if (q[1] > h * (1f - padB) - h * 0.13f) -q2[1] else q[1] }
         fill(s)
     }
@@ -150,6 +153,8 @@ internal class MarbleStage {
     // ------------------------------------------------------------------ caméra
     /** Distance pour voir [ww] sur [hh] unités dans la partie libre de l'écran. */
     private fun fit(ww: Float, hh: Float): Float { val asp = w / h; val th = half(); val fw = max(0.25f, 1f - padL - padR); val fh = max(0.25f, 1f - padT - padB); return max(hh / (2f * th * fh), ww / (2f * th * asp * fw)) }
+    /** L'écran a changé de taille : on recadre. */
+    fun refit() { cut = true; if (mode == Mode.BUILD && closer <= 1f) fitIt = true }
     private var fitIt = false; private val box = FloatArray(4); private var boxOf = -1; private var boxBoard: Board? = null
     /** Place occupée par la machine : x0, y0, x1, y1. */
     private fun extent(): FloatArray {
