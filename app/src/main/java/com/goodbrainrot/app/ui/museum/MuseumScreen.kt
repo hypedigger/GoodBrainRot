@@ -19,11 +19,13 @@ import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
@@ -42,11 +44,14 @@ import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
@@ -77,11 +82,11 @@ import com.goodbrainrot.app.ui.BackButton
 import com.goodbrainrot.app.ui.DarkEdges
 import com.goodbrainrot.app.ui.bleed
 import com.goodbrainrot.app.ui.toy.TripName
-import kotlinx.coroutines.delay
 import kotlin.math.abs
 import kotlin.math.hypot
 import kotlin.math.min
 import kotlin.math.sin
+import kotlinx.coroutines.delay
 
 /**
  * « Le musée vivant » : on choisit un animal, on le fait tourner du doigt, on s'approche, on le touche. Il vit tout seul, il
@@ -147,20 +152,28 @@ fun MuseumScreen(onBack: () -> Unit) {
         BackButton(onBack = { if (sizes) sizes = false else onBack() })
         // ---- la plaque : le nom, puis ce qu'on vient d'apprendre
         if (shown) Column(Modifier.align(Alignment.TopCenter).padding(start = 64.dp, end = if (land) 64.dp else 12.dp).heightIn(min = 56.dp).widthIn(max = if (tablet) 620.dp else 470.dp), verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally) {
-            val f = fact; TripName(stringResource(pick.nameRes), f?.let { stringResource(it) }, tablet) { idle = 0f; if (f != null) say(f, true) else Tts.speak(context.getString(pick.nameRes)) }
+            val f = fact; TripName(stringResource(pick.nameRes), f?.let { stringResource(it) }, tablet, lines = 2) { idle = 0f; if (f != null) say(f, true) else Tts.speak(context.getString(pick.nameRes)) }
         }
-        // ---- en bas : les pensionnaires, la voix et la taille
-        Row(Modifier.align(Alignment.BottomCenter).fillMaxWidth().padding(vertical = if (land) 6.dp else 12.dp), verticalAlignment = Alignment.CenterVertically) {
-            val list = rememberLazyListState(initialFirstVisibleItemIndex = (Kind.ANIMALS.indexOf(pick) - 1).coerceAtLeast(0))
-            LazyRow(Modifier.weight(1f), state = list, contentPadding = PaddingValues(horizontal = 12.dp), horizontalArrangement = Arrangement.spacedBy(9.dp), verticalAlignment = Alignment.CenterVertically) {
-                items(Kind.ANIMALS) { k -> val on = k == pick; val name = stringResource(k.nameRes)
-                    Image(painterResource(k.portrait), name, Modifier.size(face).graphicsLayer { val s = if (on) 1f else 0.88f; scaleX = s; scaleY = s }.shadow(if (on) 8.dp else 3.dp, CircleShape).clip(CircleShape).border(if (on) 3.dp else 1.5.dp, if (on) Color(0xFFFFC95C) else Color(0xB3FFFFFF), CircleShape)
-                        .clickable(role = Role.Button) { if (k != pick) { Tts.stop(); AnimalSoundPlayer.stop(); pick = k } else Tts.speak(context.getString(k.nameRes)) }, contentScale = ContentScale.Crop) }
-            }
+        // ---- en bas : les pensionnaires, la voix et la taille (debout, les boutons passent au-dessus de la rangée)
+        val list = rememberLazyListState(initialFirstVisibleItemIndex = (Kind.ANIMALS.indexOf(pick) - 1).coerceAtLeast(0))
+        @Composable fun Faces(m: Modifier) = LazyRow(m.fadeEdges(), state = list, contentPadding = PaddingValues(horizontal = 14.dp), horizontalArrangement = Arrangement.spacedBy(9.dp), verticalAlignment = Alignment.CenterVertically) {
+            items(Kind.ANIMALS) { k -> val on = k == pick; val name = stringResource(k.nameRes)
+                Image(painterResource(k.portrait), name, Modifier.size(face).graphicsLayer { val s = if (on) 1f else 0.88f; scaleX = s; scaleY = s }.shadow(if (on) 8.dp else 3.dp, CircleShape).clip(CircleShape).border(if (on) 3.dp else 1.5.dp, if (on) Color(0xFFFFC95C) else Color(0xB3FFFFFF), CircleShape)
+                    .clickable(role = Role.Button) { if (k != pick) { Tts.stop(); AnimalSoundPlayer.stop(); pick = k } else Tts.speak(context.getString(k.nameRes)) }, contentScale = ContentScale.Crop) }
+        }
+        @Composable fun Tools() {
             if (!sizes && pick.voice != null) Tool(tool, stringResource(R.string.mu_call), if (idle > 4f && shown) idle else 0f, { call() }) { voice() }
             Tool(tool, stringResource(if (sizes) R.string.mu_everyone else R.string.mu_size), 0f, { idle = 0f; if (!sizes) sizes = true else scene.everyone = !scene.everyone }) { if (sizes) crowd() else ruler() }
         }
+        if (land) Row(Modifier.align(Alignment.BottomCenter).fillMaxWidth().padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) { Faces(Modifier.weight(1f)); Tools(); Spacer(Modifier.width(6.dp)) }
+        else Column(Modifier.align(Alignment.BottomCenter).fillMaxWidth().padding(vertical = 12.dp), horizontalAlignment = Alignment.End) { Row(Modifier.padding(end = 9.dp, bottom = 12.dp)) { Tools() }; Faces(Modifier.fillMaxWidth()) }
     }
+}
+
+/** La rangée s'efface doucement sur ses bords, au lieu d'être coupée net. */
+private fun Modifier.fadeEdges() = graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }.drawWithContent {
+    drawContent(); val e = 18.dp.toPx() / size.width
+    drawRect(Brush.horizontalGradient(0f to Color.Transparent, e to Color.Black, 1f - e to Color.Black, 1f to Color.Transparent), blendMode = BlendMode.DstIn)
 }
 
 @Composable

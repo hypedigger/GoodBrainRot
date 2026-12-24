@@ -170,7 +170,7 @@ def child():
     def paint(b,col):
         P,N,ok=R.texmap(b.m,col.shape[0]); c=col.astype(float); hair=ok&(P[...,1]>1.075)&(c.mean(-1)>88)&(np.ptp(c,axis=-1)<60)&((P[...,1]>1.10)|(P[...,2]<.1)); c[hair]=(74,48,38)
         back=ok&(P[...,1]>.55)&(P[...,1]<.90)&(abs(P[...,0])<.125)&(P[...,2]<.04)&(c[...,2]>c[...,1]*.62); c[back]=(196,170,48); return np.clip(c,0,255).astype(np.uint8)
-    return dict(cfg=dict(glb=".tmp/musee/mesh/child.glb",axis="y",real=1.17,sym=False,fix=fix),joints=joints,opt=dict(segs={"root":[((0,.42,.07),(0,.60,.07))],"chest":[((0,.72,.06),(0,.88,.05))],"head":[((0,1.0,.07),(0,1.1,.08))]},smooth=6),paint=paint)
+    return dict(tex=1024,ntex=512,cfg=dict(glb=".tmp/musee/mesh/child.glb",axis="y",real=1.17,sym=False,fix=fix),joints=joints,opt=dict(segs={"root":[((0,.42,.07),(0,.60,.07))],"chest":[((0,.72,.06),(0,.88,.05))],"head":[((0,1.0,.07),(0,1.1,.08))]},smooth=6),paint=paint)
 @rig
 def car():
     def joints(b): return {"root":("",(0,.8,0)),"body":("root",(0,1.0,0))}
@@ -181,7 +181,7 @@ def car():
         c[pale&(P[...,1]>.62)&(P[...,1]<1.28)&(P[...,2]<-1.2)&(abs(P[...,0])<.74)&~((abs(P[...,0])<.2)&(P[...,1]<.99)&(P[...,1]>.8))]=paintc
         c[pale&(P[...,1]>1.0)&(abs(P[...,0])>.7)&(P[...,2]>.3)]=(30,34,36); c[pale&(P[...,1]>1.5)]=paintc; c[pale&(P[...,1]>.7)&(P[...,1]<.9)&(P[...,2]>.6)&(P[...,2]<1.1)]=paintc
         dark=ok&(g<14); c[dark]=(20,24,29); lamp=ok&(P[...,2]>1.4)&(P[...,1]>.70)&(P[...,1]<.95)&(abs(P[...,0])>.42)&(g<26)&((np.abs(N[...,0])>.05)); c[lamp]=(92,100,106); return np.clip(c,0,255).astype(np.uint8)
-    return dict(cfg=dict(glb=".tmp/musee/mesh/car.glb",axis="z",real=4.0,sym=False,fix=fix),joints=joints,opt=dict(),paint=paint)
+    return dict(tex=1024,ntex=512,cfg=dict(glb=".tmp/musee/mesh/car.glb",axis="z",real=4.0,sym=False,fix=fix),joints=joints,opt=dict(),paint=paint)
 @rig
 def polar_bear():
     X={"fl":.24,"fr":-.24,"hl":.25,"hr":-.26}

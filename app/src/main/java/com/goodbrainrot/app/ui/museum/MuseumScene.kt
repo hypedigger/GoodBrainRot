@@ -150,7 +150,7 @@ internal class MuseumScene(private val ctx: Context) : GLSurfaceView.Renderer {
 
     /** Une touffe : quelques brins courbes et pointus. */
     private fun tuft(s: Grass): Pair<FloatArray, ShortArray> {
-        val r = java.util.Random(11); val v = ArrayList<Float>(); val ix = ArrayList<Short>(); val seg = 4
+        val r = java.util.Random(11); val v = ArrayList<Float>(); val ix = ArrayList<Short>(); val seg = 3
         repeat(s.blades) { val a = r.nextFloat() * 6.283f; val d = r.nextFloat() * s.spread; val tall = 0.55f + 0.45f * r.nextFloat(); val lean = s.lean * (0.3f + r.nextFloat()); val la = r.nextFloat() * 6.283f; val tone = r.nextFloat(); val wd = s.width * (0.7f + 0.6f * r.nextFloat()); val base = v.size / 4; val px = -sin(a); val pz = cos(a)
             for (i in 0..seg) { val t = i.toFloat() / seg; val x = cos(a) * d + cos(la) * lean * t * t; val z = sin(a) * d + sin(la) * lean * t * t; val q = wd * (1f - t * t); for (e in intArrayOf(-1, 1)) { v += x + px * q * e; v += t * tall; v += z + pz * q * e; v += tone } }
             for (i in 0 until seg) { val b = base + i * 2; for (q in intArrayOf(b, b + 1, b + 2, b + 1, b + 3, b + 2)) ix += q.toShort() } }
@@ -238,7 +238,7 @@ internal class MuseumScene(private val ctx: Context) : GLSurfaceView.Renderer {
         for (x in guests) { val f = x.kind.fur ?: continue; if (s.sizes) continue; hide(x); skin.v4("uFur", f.coats.toFloat(), f.long, f.lay, f.wind); x.hide?.draw(x.model.nfur, f.coats) }
         // ---- décor
         if (grassVa != 0) { air(grass, s, u); grass.m("uVP", vp); grass.v4("uWind", 0.10f, 0.05f, 0.05f, 0f); ground(grass, p, u); GLES30.glBindVertexArray(grassVa); GLES30.glDrawElementsInstanced(GLES30.GL_TRIANGLES, grassIx, GLES30.GL_UNSIGNED_SHORT, 0, grassN) }
-        if (cardVa != 0) { air(card, s, u); card.m("uVP", vp); card.v4("uWind", 0.1f, 0.05f, 0.05f, 0f); card.v3("uTint", p.tint); card.tex("uCol", 2, cardTex); GLES30.glBindVertexArray(cardVa); GLES30.glDrawArraysInstanced(GLES30.GL_TRIANGLE_STRIP, 0, 4, cardN) }
+        if (cardVa != 0) { air(card, s, u); card.m("uVP", vp); card.v4("uWind", 0.1f, 0.05f, 0.006f, 1f / p.cards!!.kinds); ground(card, p, u); card.v3("uTint", p.tint); card.tex("uCol", 2, cardTex); GLES30.glBindVertexArray(cardVa); GLES30.glDrawArraysInstanced(GLES30.GL_TRIANGLE_STRIP, 0, 4, cardN) }
         if (soilTex != 0) { air(soil, s, u); soil.m("uVP", vp); ground(soil, p, u); soil.v4("uGMat", p.tiles / u, p.relief, 0.9f, p.wet); soil.v3("uTint", p.tint); soil.tex("uCol", 2, soilTex); GLES30.glBindVertexArray(soilVa); GLES30.glDrawElements(GLES30.GL_TRIANGLES, soilN, GLES30.GL_UNSIGNED_SHORT, 0) }
         air(pano, s, u); pano.m("uInv", inv); GLES30.glBindVertexArray(none); GLES30.glDrawArrays(GLES30.GL_TRIANGLES, 0, 3)
         if (p.motes > 0f) { GLES30.glEnable(GLES30.GL_BLEND); GLES30.glBlendFunc(GLES30.GL_ONE, GLES30.GL_ONE_MINUS_SRC_ALPHA); GLES30.glDepthMask(false); mote.use(); mote.m("uVP", vp); mote.f("uTime", time); mote.v4("uMote", u * 1.2f, u * p.moteSize, p.motes, 0f); mote.v3("uDrift", p.drift); mote.v3("uTint", p.moteCol); mote.f("uPx", h * proj[5] * 0.5f); GLES30.glBindVertexArray(moteVa); GLES30.glDrawArrays(GLES30.GL_POINTS, 0, MOTES); GLES30.glDepthMask(true); GLES30.glDisable(GLES30.GL_BLEND) }

@@ -5,7 +5,10 @@ def shaders():
     s=open("app/src/main/java/com/goodbrainrot/app/ui/museum/MuseumShaders.kt",encoding="utf8").read(); d={}
     for m in re.finditer(r'const val (\w+) = (LIGHT \+ )?"""(.*?)"""',s,re.S): d[m[1]]=(d["LIGHT"] if m[2] else "")+m[3]
     return d
-def b64(p): return base64.b64encode(open(p,"rb").read()).decode()
+def b64(p):
+    b=open(p,"rb").read()
+    if p.endswith(".mus"): from pack import unpack; b=unpack(b)
+    return base64.b64encode(b).decode()
 def main(kid,views,out,cell=(700,700),cols=None,nofur=False,flat=False):
     J=json.load(open(f"{PV}/{kid}.json")); sh=shaders(); res={"mus":b64(f"{AS}/{kid}.mus")}; img={"col":f"{AS}/{kid}_c.webp","nor":f"{AS}/{kid}_n.webp","pano":f"{AS}/{J['pano']}.webp"}
     if J.get("pore"): img["pore"]=f"{AS}/s_{J['pore']}.webp"

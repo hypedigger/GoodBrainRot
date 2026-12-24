@@ -20,10 +20,10 @@ internal class Grass(val count: Int, val tall: Float, val low: Long, val high: L
         return o
     }
 }
-/** Feuillages découpés : quatre plantes côte à côte dans une image ; hautes de [tall] tailles, posées en couronne. */
-internal class Cards(val count: Int, val tall: Float, val from: Float, val to: Float, val picks: IntArray = intArrayOf(0, 1, 2, 3), val ratio: Float = 1f) {
+/** Arbres découpés : [kinds] plantes côte à côte dans une image, une sur deux retournée ; hautes de [tall] tailles, posées en couronne. */
+internal class Cards(val count: Int, val tall: Float, val from: Float, val to: Float, val kinds: Int = 2, val ratio: Float = 1f) {
     fun sow(u: Float): FloatArray { val r = java.util.Random(33); val o = FloatArray(count * 8)
-        for (i in 0 until count) { val a = 2 * PI.toFloat() * (i + 0.7f * r.nextFloat()) / count; val d = u * (from + (to - from) * r.nextFloat()); val o0 = i * 8; o[o0] = d * cos(a); o[o0 + 1] = d * sin(a); o[o0 + 2] = tall * u * (0.7f + 0.6f * r.nextFloat()); o[o0 + 3] = -a + PI.toFloat() / 2 + PI.toFloat() + 0.5f * (r.nextFloat() - 0.5f); o[o0 + 4] = 0.25f * picks[(r.nextFloat() * picks.size).toInt().coerceAtMost(picks.size - 1)]; o[o0 + 5] = 0f; o[o0 + 6] = -0.02f * u; o[o0 + 7] = ratio }
+        for (i in 0 until count) { val a = 2 * PI.toFloat() * (i + 0.7f * r.nextFloat()) / count; val d = u * (from + (to - from) * r.nextFloat()); val o0 = i * 8; o[o0] = d * cos(a); o[o0 + 1] = d * sin(a); o[o0 + 2] = tall * u * (0.7f + 0.6f * r.nextFloat()); o[o0 + 3] = -a + PI.toFloat() / 2 + PI.toFloat() + 0.5f * (r.nextFloat() - 0.5f); o[o0 + 4] = (i % kinds).toFloat(); o[o0 + 5] = 0f; o[o0 + 6] = -0.02f * u; o[o0 + 7] = if (i % 4 < 2) ratio else -ratio }
         return o }
 }
 
@@ -40,8 +40,8 @@ internal class Place(
     companion object {
         private fun rgb(r: Float, g: Float, b: Float) = floatArrayOf(r, g, b)
         private fun air(r: Float, g: Float, b: Float, d: Float) = floatArrayOf(r, g, b, d)
-        val SAVANNA = Place("p_savanna", "g_savanna", 0.51f, 0.9f, 0.62f, rgb(2.7f, 2.25f, 1.65f), 0.85f, 0.92f, air(0.62f, 0.52f, 0.38f, 0.035f), tiles = 2.4f, tint = rgb(0.66f, 0.62f, 0.56f), grass = Grass(9000, 0.40f, 0x8A6A2C, 0xD9B262), motes = 0.5f)
-        val KOPJE = Place("p_kopje", "g_kopje", 0.51f, 0.95f, 0.50f, rgb(2.75f, 2.2f, 1.6f), 0.90f, 0.90f, air(0.66f, 0.54f, 0.40f, 0.035f), tiles = 2.6f, tint = rgb(0.56f, 0.62f, 0.66f), grass = Grass(8000, 0.22f, 0x7E5A24, 0xD19C4C), motes = 0.6f)
+        val SAVANNA = Place("p_savanna", "g_savanna", 0.51f, 0.9f, 0.62f, rgb(2.65f, 2.3f, 1.8f), 0.95f, 0.92f, air(0.62f, 0.62f, 0.58f, 0.022f), tiles = 1.7f, relief = 1.4f, tint = rgb(0.86f, 0.86f, 0.84f), grass = Grass(11000, 0.30f, 0x7F7A40, 0xD6C78E, blades = 10, spread = 0.75f, width = 0.022f), card = "c_acacia", cards = Cards(5, 1.45f, 4.1f, 5.2f, ratio = 1f), motes = 0.4f)
+        val KOPJE = Place("p_kopje", "g_savanna", 0.51f, 0.95f, 0.55f, rgb(2.65f, 2.25f, 1.75f), 0.95f, 0.90f, air(0.62f, 0.60f, 0.55f, 0.025f), tiles = 1.9f, relief = 1.4f, tint = rgb(0.86f, 0.86f, 0.84f), grass = Grass(10000, 0.18f, 0x7B7440, 0xD2BF82, blades = 10, spread = 0.75f, width = 0.024f), motes = 0.5f)
         val ICE = Place("p_ice", "g_ice", 0.58f, 0.8f, 0.42f, rgb(1.9f, 1.6f, 1.45f), 0.95f, 0.88f, air(0.72f, 0.74f, 0.86f, 0.05f), tiles = 2.2f, relief = 2.6f, bumps = 0.035f, motes = 0.8f, moteSize = 0.005f, moteCol = rgb(1f, 1f, 1f), drift = floatArrayOf(0.03f, -0.02f, 0.01f))
         val ANTARCTIC = Place("p_antarctic", "g_antarctic", 0.57f, 0.9f, 0.55f, rgb(2.1f, 1.95f, 1.75f), 0.90f, 0.86f, air(0.60f, 0.70f, 0.84f, 0.04f), tiles = 2.2f, relief = 2.6f, bumps = 0.035f, motes = 0.5f, moteSize = 0.004f, moteCol = rgb(1f, 1f, 1f), drift = floatArrayOf(0.05f, -0.01f, 0.01f))
         val RIVER = Place("p_river", "g_river", 0.60f, 0.7f, 0.75f, rgb(2.5f, 2.15f, 1.65f), 0.85f, 0.92f, air(0.60f, 0.52f, 0.40f, 0.03f), tiles = 1.6f, relief = 3.2f, wet = 0.35f, tint = rgb(0.62f, 0.60f, 0.56f), bumps = 0.02f, edge = 3.4f, grass = Grass(2600, 0.34f, 0x4E5426, 0x9A9450, clear = 1.1f), motes = 0.4f)
