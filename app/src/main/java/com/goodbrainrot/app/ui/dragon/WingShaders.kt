@@ -312,8 +312,8 @@ void main() {
 uniform sampler3D uVol; uniform sampler2D uTex; uniform vec3 uFw; uniform vec3 uRt; uniform vec3 uUp; in vec2 vUv; out vec4 o;
 #define SEA Fr[22]
 float dens(vec3 p, float lod) {
-  float h = (p.y - SEA.x) / SEA.y; if (h <= 0.0 || h >= 1.0) return 0.0; vec3 q = p + vec3(TIME * 2.2, 0.0, TIME * 1.1); float b = texture(uVol, q * vec3(0.00125, 0.0021, 0.00125)).r; float cov = SEA.z + (texture(uVol, vec3(q.xz * 0.00031, 0.37)).r - 0.5) * 0.9; float pr = smoothstep(0.0, 0.16, h) * smoothstep(1.0, 0.35, h);
-  float d = (b - (1.0 - cov * pr)) ; if (d <= 0.0) return 0.0; float e = texture(uVol, q * vec3(0.0078, 0.0105, 0.0078)).g; if (lod > 0.5) e = e * 0.65 + 0.35 * texture(uVol, q * 0.031).g; return clamp((d - e * 0.24 * (1.0 - d)) * 3.4, 0.0, 1.0) * mix(0.10, 1.0, smoothstep(40.0, 260.0, distance(p, EYE)));
+  float h = (p.y - SEA.x) / SEA.y; if (h <= 0.0 || h >= 1.0) return 0.0; vec3 q = p + vec3(TIME * 2.2, 0.0, TIME * 1.1); float b = textureLod(uVol, q * vec3(0.00125, 0.0021, 0.00125), 0.0).r; float cov = SEA.z + (textureLod(uVol, vec3(q.xz * 0.00031, 0.37), 0.0).r - 0.5) * 0.9; float pr = smoothstep(0.0, 0.16, h) * smoothstep(1.0, 0.35, h);
+  float d = (b - (1.0 - cov * pr)) ; if (d <= 0.0) return 0.0; float e = textureLod(uVol, q * vec3(0.0078, 0.0105, 0.0078), 0.0).g; if (lod > 0.5) e = e * 0.65 + 0.35 * textureLod(uVol, q * 0.031, 0.0).g; return clamp((d - e * 0.24 * (1.0 - d)) * 3.4, 0.0, 1.0) * mix(0.10, 1.0, smoothstep(40.0, 260.0, distance(p, EYE)));
 }
 void main() {
   vec2 a = vUv * 2.0 - 1.0; vec3 v = normalize(uFw + uRt * a.x + uUp * a.y); float al = texture(uTex, vUv).a; float far = al > 0.995 ? 6000.0 : exp2(al * 11.0) * 4.0; far = min(far, 4200.0);
