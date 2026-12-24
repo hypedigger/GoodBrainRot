@@ -25,4 +25,24 @@ class StatsTest {
         assertEquals(listOf(3_600L, 86_400L, 86_400L, 23_600L), parts)
         assertEquals(200_000L, parts.sum())
     }
+
+    private val week = (20..24).map { "2026-12-$it" }
+
+    @Test
+    fun the_curve_carries_the_last_total_forward_and_ends_on_today() {
+        val snaps = listOf("2026-12-10" to 4, "2026-12-21" to 9, "2026-12-23" to 12)
+        assertEquals(listOf(4, 9, 9, 12, 12), learnedCurve(snaps, week, now = 12).map { it.second })
+        assertEquals(week, learnedCurve(snaps, week, now = 12).map { it.first })
+        assertEquals(listOf(0, 0, 0, 0, 0), learnedCurve(emptyList(), week, now = 0).map { it.second })
+    }
+
+    /** Horloge avancée, trois mots appris, horloge remise à l'heure : ces mots comptent tout de suite. */
+    @Test
+    fun words_learned_with_the_clock_ahead_still_count_today() {
+        val snaps = listOf("2026-12-21" to 9, "2027-03-01" to 12)
+        assertEquals(12, learnedCurve(snaps, week, now = 12).last().second)
+        // le jour où l'on rattrape cette date, le relevé d'alors ne fait pas redescendre la courbe
+        val later = listOf("2027-02-27" to 20, "2027-03-01" to 12)
+        assertEquals(listOf(20, 20, 20, 21), learnedCurve(later, listOf("2027-02-27", "2027-02-28", "2027-03-01", "2027-03-02"), now = 21).map { it.second })
+    }
 }
