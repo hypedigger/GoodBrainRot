@@ -73,10 +73,16 @@ internal class WingSet {
     /** L'eau (ou la roche fondue : [hot]) saute d'un bord et tombe droit jusqu'à [foot], ou s'évapore en route ([fade]). */
     fun spout(x: Float, y: Float, t: Float, dx: Float, dt: Float, width: Float, foot: Float, hot: Boolean = false, fade: Boolean = false) {
         val n = 16; val pts = ArrayList<FloatArray>(); val h = y - foot; val v = 3.5f; for (i in 0..n) { val u = i / n.toFloat(); val d = h * u * u; val s = v * sqrt(2f * d / 14f); pts += floatArrayOf(x + dx * (s + 0.6f * u), y - d, t + dt * (s + 0.6f * u)) }
-        for (layer in 0..1) for (i in 0 until n) { fun c(k: Int, u: Float, o: FloatArray) { val p = pts[k]; val w = width * (0.80f + 0.35f * k / n) * (if (layer == 0) 1f else 0.6f) * 0.5f; o[0] = p[0] - dt * u * w + dx * layer * 0.5f; o[1] = p[1]; o[2] = -(p[2] + dx * u * w + dt * layer * 0.5f); o[3] = (if (fade) 1f - k / n.toFloat() else 1f) + (if (hot) 2f else 0f) }
+        for (layer in 0..1) for (i in 0 until n) { fun c(k: Int, u: Float, o: FloatArray) { val p = pts[k]; val w = width * (0.80f + 0.35f * k / n) * (if (hot) 0.8f + 0.4f * chance(k, (x * 3f).toInt()) else 1f) * (if (layer == 0) 1f else 0.6f) * 0.5f; o[0] = p[0] - dt * u * w + dx * layer * 0.5f; o[1] = p[1]; o[2] = -(p[2] + dx * u * w + dt * layer * 0.5f); o[3] = (if (fade) 1f - k / n.toFloat() else if (hot) sat(k / 2f) else 1f) + (if (hot) 2f else 0f) }
             val a = FloatArray(4); val b = FloatArray(4); val c = FloatArray(4); val d = FloatArray(4); c(i, -1f, a); c(i, 1f, b); c(i + 1, -1f, c); c(i + 1, 1f, d); val v0 = (y - pts[i][1]) + layer * 7f; val v1 = (y - pts[i + 1][1]) + layer * 7f
             fp(a[0], a[1], a[2], -1f, v0, a[3]); fp(b[0], b[1], b[2], 1f, v0, b[3]); fp(c[0], c[1], c[2], -1f, v1, c[3]); fp(b[0], b[1], b[2], 1f, v0, b[3]); fp(d[0], d[1], d[2], 1f, v1, d[3]); fp(c[0], c[1], c[2], -1f, v1, c[3]) }
         if (!hot && !fade) mists += Mist(pts[n][0], foot, -pts[n][2], width)
+    }
+    /** Une coulée de lave qui suit la pente depuis ([x], [t]). */
+    fun flow(l: Land, x: Float, t: Float, dx: Float, dt: Float, width: Float, n: Int, step: Float, up: Float) {
+        val q = ArrayList<FloatArray>(); for (i in 0..n) { val w = sin(i * 0.30f + x) * step * 0.9f; val a = x + dx * i * step - dt * w; val b = t + dt * i * step + dx * w; q += floatArrayOf(a, l.at(a, b) + up, b) }; for (k in 0..2) for (i in 1 until n) q[i][1] = maxOf(q[i][1], 0.5f * (q[i - 1][1] + q[i + 1][1])); var v = 0f
+        for (i in 0 until n) { val a = q[i]; val b = q[i + 1]; val wa = width * (1f - 0.75f * i / n) * (0.85f + 0.3f * chance(i, 3)); val wb = width * (1f - 0.75f * (i + 1) / n) * (0.8f + 0.4f * chance(i + 1, 3)); val ka = if (i == 0) 2.02f else 3f; val kb = if (i + 1 == n) 2.02f else 3f; val v1 = v + step * 0.35f
+            fp(a[0] - dt * wa, a[1], -(a[2] + dx * wa), 1f, v, ka); fp(a[0] + dt * wa, a[1], -(a[2] - dx * wa), -1f, v, ka); fp(b[0] - dt * wb, b[1], -(b[2] + dx * wb), 1f, v1, kb); fp(a[0] + dt * wa, a[1], -(a[2] - dx * wa), -1f, v, ka); fp(b[0] + dt * wb, b[1], -(b[2] - dx * wb), -1f, v1, kb); fp(b[0] - dt * wb, b[1], -(b[2] + dx * wb), 1f, v1, kb); v = v1 }
     }
     /** Depuis le chemin, vers la gauche (-1) ou la droite (+1) : premier point où le sol dépasse [y]. */
     fun rim(l: Land, t: Float, side: Float, y: Float, from: Float = 0f, far: Float = 260f): Float { var d = from; val c = l.plan.px(t); while (d < far) { if (l.at(c + side * d, t) > y) return c + side * d; d += 2f }; return Float.NaN }

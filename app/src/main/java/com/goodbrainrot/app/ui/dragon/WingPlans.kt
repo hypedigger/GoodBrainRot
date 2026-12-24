@@ -59,7 +59,7 @@ internal class BridgesPlan : WingPlan("bridges", 11, 2900f) {
         for (i in 0 until 190) { val t = 120f + i * 15.5f; val s = if (chance(i, 8) < 0.5f) -1f else 1f; val d = 52f + 110f * chance(i, 9); val x = px(t) + s * d; val y = land.at(x, t); land.slope(x, t, sl); if (y < 26f || y > 170f || abs(sl[0]) + abs(sl[1]) > 0.55f) continue; val k = chance(i, 10); if (noise.n(t * 0.004f + s * 9f, 3f) < -0.15f) continue
             set.put(town[if (k < 0.16f) 0 else if (k < 0.34f) 1 else 2], x, y + (if (k < 0.34f) 1.5f else 0.8f), -t, chance(i, 11) * TAU_F, if (k < 0.16f) 0.8f + 0.5f * chance(i, 12) else 0.85f + 0.3f * chance(i, 12)) }
         // vasques le long de la rivière, à allumer d'un souffle
-        for ((i, t) in floatArrayOf(470f, 880f, 1240f, 1420f, 1760f, 1980f, 2300f, 2440f).withIndex()) { val s = if (i % 2 == 0) 1f else -1f; val x = px(t) + s * 25f; val y = py(t) - 5f; set.put(WingKit.plinth(), x, y, -t); torches += set.fire(x, y + 3.6f, -t, 1.5f, lit = 0f, reach = 34f) }
+        for ((i, t) in floatArrayOf(470f, 880f, 1240f, 1420f, 1760f, 1980f, 2300f, 2440f).withIndex()) { val s = if (i % 2 == 0) 1f else -1f; val x = px(t) + s * 20f; val y = py(t) - 5f; set.put(WingKit.plinth(), x, y, -t); torches += set.fire(x, y + 3.6f, -t, 1.5f, lit = 0f, reach = 34f) }
         WingFinish.perch(set, land, length)
     }
     private val torches = ArrayList<Int>()

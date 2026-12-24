@@ -22,4 +22,6 @@
     <string name="wing_cage">Маленький дракон попал в ловушку! Дохни огнём, чтобы его освободить.</string>
     <string name="wing_free">Он свободен! Он летит с нами.</string>
     <string name="wing_beacon">Зажги большой огонь!</string>
+    <string name="wing_medals">Медали</string>
+    <string name="place_dragon">Гнездо дракона</string>
 </resources>

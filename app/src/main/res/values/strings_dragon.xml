@@ -22,4 +22,6 @@
     <string name="wing_cage">A little dragon is trapped! Breathe fire to free it.</string>
     <string name="wing_free">It’s free! It’s coming with us.</string>
     <string name="wing_beacon">Light the great fire!</string>
+    <string name="wing_medals">Medals</string>
+    <string name="place_dragon">Dragon’s nest</string>
 </resources>

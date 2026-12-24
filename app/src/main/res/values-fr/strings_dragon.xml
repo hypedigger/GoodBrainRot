@@ -22,4 +22,6 @@
     <string name="wing_cage">Un petit dragon est enfermé ! Crache du feu pour le libérer.</string>
     <string name="wing_free">Il est libre ! Il vient avec nous.</string>
     <string name="wing_beacon">Allume le grand feu !</string>
+    <string name="wing_medals">Médailles</string>
+    <string name="place_dragon">Le nid du dragon</string>
 </resources>

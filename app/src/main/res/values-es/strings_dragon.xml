@@ -22,4 +22,6 @@
     <string name="wing_cage">¡Un dragoncito está encerrado! Echa fuego para liberarlo.</string>
     <string name="wing_free">¡Está libre! Se viene con nosotros.</string>
     <string name="wing_beacon">¡Enciende el gran fuego!</string>
+    <string name="wing_medals">Medallas</string>
+    <string name="place_dragon">El nido del dragón</string>
 </resources>
