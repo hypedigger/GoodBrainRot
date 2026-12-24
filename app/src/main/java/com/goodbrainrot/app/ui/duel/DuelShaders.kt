@@ -158,13 +158,13 @@ void main() {
         float z = sqrt(max(0.0, 1.0 - r * r)); vec3 n = vec3(vQ, z); float fr = pow(1.0 - z, 1.6);
         // la couleur est dans l'épaisseur : un coeur bien lisible, un bord profond, des irisations qui tournent lentement
         float sw = texture(uNoise, vQ * 0.09 + vec2(uTime * 0.012 + vK.y, vK.y * 3.0)).g; vec3 iri = 0.5 + 0.5 * cos(6.2832 * (vec3(0.0, 0.33, 0.67) + sw * 1.6 + r * 0.9));
-        vec3 b = vCol.rgb; vec3 c = mix(b * 1.08, b * 0.70, smoothstep(0.35, 1.0, r)); c = mix(c, iri, 0.20 * fr + 0.05);
+        vec3 b = vCol.rgb; vec3 c = mix(b * 1.10, b * 0.80, smoothstep(0.40, 1.0, r)); c = mix(c, iri, 0.20 * fr + 0.05);
         vec3 L = normalize(vec3(-0.45, 0.62, 0.64)); float dif = max(dot(n, L), 0.0); c *= 0.80 + 0.30 * dif;
         // reflet d'une fenêtre, et la lumière qui ressort en bas
         vec2 w = vQ - vec2(-0.40, 0.46); w = vec2(w.x * 0.86 + w.y * 0.5, w.y * 0.86 - w.x * 0.5); w.y += w.x * w.x * 0.9; float win = smoothstep(0.075, -0.02, max(abs(w.x) - 0.17, abs(w.y) - 0.075)); c = mix(c, vec3(1.0), win * 0.58);
         float bot = smoothstep(0.55, 0.95, dot(normalize(vQ + 1e-4), normalize(vec2(0.45, -0.75)))) * smoothstep(0.55, 0.86, r) * (1.0 - smoothstep(0.90, 0.99, r)); c += (b * 0.4 + 0.6) * bot * 0.42;
         float rim = smoothstep(0.90, 0.975, r); c = mix(c, mix(b, vec3(1.0), 0.72), rim * 0.70);
-        float al = in_ * vCol.a * mix(0.74, 0.95, max(fr, max(win, rim))); frag = vec4(c * al, al);
+        float al = in_ * vCol.a * mix(0.90, 0.97, max(fr, max(win, rim))); frag = vec4(c * al, al);
     } else if (vK.x < 4.5) {
         float a = (1.0 - smoothstep(0.80, 0.96, r)) * vCol.a; vec3 c = mix(vCol.rgb, vec3(1.0), 0.75 * smoothstep(0.42, 0.10, length(vQ - vec2(-0.25, 0.3)))); frag = vec4(c * a, a);
     } else { float a = exp(-r * r * 3.2) * smoothstep(1.0, 0.7, r) * vCol.a; frag = vec4(vCol.rgb * a, a); }
