@@ -251,7 +251,7 @@ vec4 look(float lay, vec3 q, vec3 n, float k) {
 void main() {
   if (vW.y < CLIP) discard;
   int mat = int(vS.x * 255.0 + 0.5); vec3 V = EYE - vW; float dist = length(V); V /= dist; if THIN discard; vec3 n0 = normalize(vN); if (!gl_FrontFacing) n0 = -n0; vec3 base = vC.rgb * vC.rgb * (0.7 + 0.3 * vC.rgb) * vT.rgb; float ao = vS.y; vec3 c;
-  if (mat == 14) { float r = 1.0 - vS.y; vec2 q = vW.xz; float a = texture(uMat, vec3(q * 0.11 + TIME * vec2(0.012, -0.009), 2.0)).b * 0.6 + texture(uMat, vec3(q * 0.31 - TIME * vec2(0.02, 0.013), 2.0)).b * 0.5; float w = 0.5 + 0.5 * sin(r * 17.0 - TIME * 2.1 + a * 3.0); if (dist > 700.0 || smoothstep(0.62, 1.05, a + w * 0.20 + (0.55 - r) * 0.62) * smoothstep(1.0, 0.75, r) * 0.9 < fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715)))) + 0.02) discard; c = (SKYC * 0.75 + SUNC * 0.34 * vT.w * shade(vW, vec3(0.0, 1.0, 0.0))) * (0.72 + 0.35 * a) * vT.rgb; o = film(air(c, vW, dist), dist); return; }
+  if (mat == 14) { float r = 1.0 - vS.y; vec2 q = vW.xz; float a = texture(uMat, vec3(q * 0.11 + TIME * vec2(0.012, -0.009), 2.0)).b * 0.6 + texture(uMat, vec3(q * 0.31 - TIME * vec2(0.02, 0.013), 2.0)).b * 0.5; float w = 0.5 + 0.5 * sin(r * 17.0 - TIME * 2.1 + a * 3.0); float ek = a + w * 0.20 + (0.55 - r) * 0.62 - 0.5 * smoothstep(0.75, 1.0, r); if (dist > 700.0 || smoothstep(0.80, 0.87, ek) <= 0.02 + 0.96 * fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715))))) discard; c = (SKYC * 0.75 + SUNC * 0.34 * vT.w * shade(vW, vec3(0.0, 1.0, 0.0))) * (0.72 + 0.35 * a) * vT.rgb; c = mix(c * vec3(0.62, 0.78, 0.84), c, smoothstep(0.82, 1.02, ek)); o = film(air(c, vW, dist), dist); return; }
   if (mat == 9) { float fl = 0.86 + 0.14 * sin(TIME * 5.0 + vW.x * 1.7 + vW.z); c = base * vC.a * (NIGHT > 0.5 ? 6.0 : 4.0) * fl; o = film(air(c, vW, dist), dist); return; }
   float lay = mat < 8 ? float(mat) : mat == 10 ? 1.0 : mat == 12 || mat == 11 || mat == 13 ? 2.0 : 3.0; float gr = vS.z * 255.0 / 32.0; vec4 t = mat == 8 ? vec4(0.0, 0.0, 0.0, 0.5) : look(lay, vO, n0, 0.16 * gr); float wear = texture(uMat, vec3(vO.xz * 0.043 + vO.y * vec2(0.031, 0.047), 2.0)).b;
   float amp = mat == 11 ? 0.35 : mat == 13 ? 0.30 : mat == 10 ? 0.4 : mat == 12 ? 1.4 : 1.25; vec3 n = normalize(rot(vQ, normalize(n0 + t.xyz * amp))); vec3 g = normalize(rot(vQ, n0)); float sun = vT.w * shade(vW, g) * veil(vW);
@@ -282,15 +282,15 @@ void main() {
 """
     // ------------------------------------------------------------------ petites images
     val SPRITE_VS = HEAD + FRAME_UBO + """
-layout(location = 0) in vec2 aP; layout(location = 4) in vec4 aI; layout(location = 5) in vec4 aC; layout(location = 6) in vec4 aK; uniform vec3 uRight; uniform vec3 uTop; out vec2 vU; out vec4 vC; flat out vec4 vK; out float vD;
-void main() { float c = cos(aK.x), s = sin(aK.x); vec2 q = vec2(aP.x, aP.y * abs(aK.w)); q = vec2(c * q.x - s * q.y, s * q.x + c * q.y) * aI.w; bool sg = abs(aK.y - 7.0) < 0.5; vec3 w = aI.xyz + (sg ? vec3(1.0, 0.0, 0.0) : uRight) * q.x + (sg ? vec3(0.0, 1.0, 0.0) : uTop) * q.y; vU = aP; vC = aC; vK = aK; vD = distance(w, EYE); gl_Position = uVP * vec4(w, 1.0); }
+layout(location = 0) in vec2 aP; layout(location = 4) in vec4 aI; layout(location = 5) in vec4 aC; layout(location = 6) in vec4 aK; uniform vec3 uRight; uniform vec3 uTop; out vec2 vU; out vec4 vC; flat out vec4 vK; out float vD; out float vH;
+void main() { float c = cos(aK.x), s = sin(aK.x); vec2 q = vec2(aP.x, aP.y * abs(aK.w)); q = vec2(c * q.x - s * q.y, s * q.x + c * q.y) * aI.w; bool sg = abs(aK.y - 7.0) < 0.5; vec3 w = aI.xyz + (sg ? vec3(1.0, 0.0, 0.0) : uRight) * q.x + (sg ? vec3(0.0, 1.0, 0.0) : uTop) * q.y; vU = aP; vC = aC; vK = aK; vD = distance(w, EYE); vH = WATER > -900.0 ? (w.y - WATER) / (0.6 + aI.w * 0.22) : 1.0; gl_Position = uVP * vec4(w, 1.0); }
 """
     val SPRITE_FS = HEAD + FRAME_UBO + """
-uniform sampler2DArray uMat; uniform sampler2D uRune; in vec2 vU; in vec4 vC; flat in vec4 vK; in float vD; out vec4 o;
+uniform sampler2DArray uMat; uniform sampler2D uRune; in vec2 vU; in vec4 vC; flat in vec4 vK; in float vD; in float vH; out vec4 o;
 void main() {
   int k = int(vK.y + 0.5); float r = length(vU); vec4 c = vC; float m = 0.0;
   if (k == 0) m = pow(max(1.0 - r, 0.0), 2.2);
-  else if (k == 1) { float n = texture(uMat, vec3(vU * 0.16 + vK.z, 2.0)).b; m = smoothstep(1.0, 0.15, r + (0.5 - n) * 0.9); m *= m; c.rgb *= 0.80 + 0.40 * n; }
+  else if (k == 1) { float n = texture(uMat, vec3(vU * 0.16 + vK.z, 2.0)).b; m = smoothstep(1.0, 0.15, r + (0.5 - n) * 0.9); m *= m * smoothstep(0.0, 1.0, vH); c.rgb *= 0.80 + 0.40 * n; }
   else if (k == 2) { m = pow(max(1.0 - abs(vU.x), 0.0), 2.0) * pow(max(1.0 - abs(vU.y), 0.0), 0.8); }
   else if (k == 3) { float w = 0.55 * (1.0 - vU.y * vU.y); m = smoothstep(w, w - 0.14, abs(vU.x)); c.rgb *= 0.75 + 0.35 * step(0.0, vU.x); }
   else if (k == 4) m = smoothstep(1.0, 0.35, r);
