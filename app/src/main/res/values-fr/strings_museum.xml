@@ -4,8 +4,6 @@
     <string name="mu_call">Son cri</string>
     <string name="mu_size">Sa taille</string>
     <string name="mu_everyone">Tous les animaux ensemble</string>
-    <string name="mu_hint">Tourne l’animal avec ton doigt, puis touche-le.</string>
-    <string name="mu_metres">%s m</string>
     <string name="mu_elephant">L’éléphant d’Afrique</string>
     <string name="mu_giraffe">La girafe</string>
     <string name="mu_lion">Le lion</string>
@@ -18,7 +16,6 @@
     <string name="mu_turtle">La tortue verte</string>
     <string name="mu_shark">Le grand requin blanc</string>
     <string name="mu_humpback">La baleine à bosse</string>
-    <string name="mu_whale">La baleine bleue</string>
     <string name="mu_trex">Le tyrannosaure</string>
     <string name="mu_brachio">Le brachiosaure</string>
     <string name="mu_elephant_ears">Ses grandes oreilles lui servent d’éventail : elles le rafraîchissent.</string>
@@ -87,11 +84,6 @@
     <string name="mu_humpback_tail">Le dessous de sa queue est unique, comme tes empreintes de doigts.</string>
     <string name="mu_humpback_body">Le mâle chante de longues chansons sous l’eau.</string>
     <string name="mu_humpback_size">Elle est longue comme trois ou quatre voitures à la file.</string>
-    <string name="mu_whale_head">Elle mange du krill, de minuscules crevettes pas plus grandes que ton doigt.</string>
-    <string name="mu_whale_body">Son cœur pèse aussi lourd qu’un piano.</string>
-    <string name="mu_whale_tail">Sa queue bat de haut en bas, pas de gauche à droite comme celle des poissons.</string>
-    <string name="mu_whale_fins">Ce n’est pas un poisson : elle remonte à la surface pour respirer.</string>
-    <string name="mu_whale_size">C’est le plus gros animal de tous les temps, plus gros que les dinosaures.</string>
     <string name="mu_trex_arms">Ses bras étaient tout petits, mais très costauds.</string>
     <string name="mu_trex_head">Ses dents étaient grosses comme des bananes.</string>
     <string name="mu_trex_tail">Sa lourde queue l’empêchait de basculer en avant.</string>

@@ -4,8 +4,6 @@
     <string name="mu_call">Голос</string>
     <string name="mu_size">Какого он размера?</string>
     <string name="mu_everyone">Все животные вместе</string>
-    <string name="mu_hint">Поверни животное пальцем, а потом дотронься до него.</string>
-    <string name="mu_metres">%s м</string>
     <string name="mu_elephant">Африканский слон</string>
     <string name="mu_giraffe">Жираф</string>
     <string name="mu_lion">Лев</string>
@@ -18,7 +16,6 @@
     <string name="mu_turtle">Зелёная морская черепаха</string>
     <string name="mu_shark">Большая белая акула</string>
     <string name="mu_humpback">Горбатый кит</string>
-    <string name="mu_whale">Синий кит</string>
     <string name="mu_trex">Тираннозавр</string>
     <string name="mu_brachio">Брахиозавр</string>
     <string name="mu_elephant_ears">Его большие уши — как веера: они его охлаждают.</string>
@@ -87,11 +84,6 @@
     <string name="mu_humpback_tail">Рисунок под его хвостом неповторим, как твои отпечатки пальцев.</string>
     <string name="mu_humpback_body">Самец поёт под водой длинные песни.</string>
     <string name="mu_humpback_size">Он длиной с три-четыре машины подряд.</string>
-    <string name="mu_whale_head">Он ест криль — крошечных рачков не больше твоего пальца.</string>
-    <string name="mu_whale_body">Его сердце весит как пианино.</string>
-    <string name="mu_whale_tail">Его хвост движется вверх и вниз, а не в стороны, как у рыб.</string>
-    <string name="mu_whale_fins">Это не рыба: он поднимается на поверхность, чтобы дышать.</string>
-    <string name="mu_whale_size">Это самое большое животное всех времён, больше динозавров.</string>
     <string name="mu_trex_arms">Его передние лапы были крошечные, но очень сильные.</string>
     <string name="mu_trex_head">Его зубы были размером с банан.</string>
     <string name="mu_trex_tail">Тяжёлый хвост не давал ему упасть вперёд.</string>

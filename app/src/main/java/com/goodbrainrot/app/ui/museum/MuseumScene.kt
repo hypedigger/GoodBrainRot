@@ -180,19 +180,19 @@ internal class MuseumScene(private val ctx: Context) : GLSurfaceView.Renderer {
         } else {
             val l = s.guests[0].life; val g = l.height; val r = max(l.half * 1.02f, g * 0.5f)
             yawV = if (held) mixf(yawV, y0 / max(dt, 0.008f), 0.5f) else yawV * exp(-2.6f * dt); yaw += if (held) y0 else yawV * dt; pitch = (pitch + p0).coerceIn(if (s.place.water || s.kind.manner.form == Form.FLYER) -0.75f else -0.03f, 0.85f); drift += dt; if (!held && abs(yawV) < 0.02f) yaw += 0.018f * sin(drift * 0.13f) * dt
-            val around = abs(sin(yaw - 0f)) ; val wd = mixf(l.wide * 0.62f, l.half * 1.04f, around); val dist = max(max(wd * 1.06f / (wide * freeW), g * 0.60f / (tall * freeH)), r * 0.85f) + mixf(l.half, l.wide * 0.5f, around) * 0.55f
+            val around = abs(sin(yaw)); val wd = mixf(l.wide * 0.62f, l.half * 1.04f, around); val dist = max(max(wd * 1.06f / (wide * freeW), g * 0.60f / (tall * freeH)), r * 0.85f) + mixf(l.half, l.wide * 0.5f, around) * 0.55f
             focus = if (focus < 0f) dist * 1.35f else chase(focus, dist, 1.8f, dt); far = focus * zoom
             val c = cos(l.yaw); val e = sin(l.yaw); val mz = l.mid; val bx = l.pos[0] + e * mz; val bz = l.pos[2] + c * mz; val by = g * 0.50f * (if (l.grounded) 1f else 0f) + if (l.grounded) 0f else l.midY
             // de près, on regarde plutôt la tête
             val near = ease((1f - zoom) / 0.6f); val hx = l.headAt[0]; val hy = l.headAt[1]; val hz = l.headAt[2]; val soft = if (frames < 2) 1f else 1f - exp(-k)
             ax += (bx + (hx - bx) * near * 0.85f - ax) * soft; ay += (by + (hy - by) * near * 0.85f - ay) * soft; az += (bz + (hz - bz) * near * 0.85f - az) * soft
-            aim[0] = ax; aim[1] = ay; aim[2] = az; val q = l.yaw * follow + yaw; follow = 1f; val cp = cos(pitch); eye[0] = ax + far * cp * sin(q); eye[1] = ay + far * sin(pitch); eye[2] = az + far * cp * cos(q)
+            aim[0] = ax; aim[1] = ay; aim[2] = az; val q = l.yaw + yaw; val cp = cos(pitch); eye[0] = ax + far * cp * sin(q); eye[1] = ay + far * sin(pitch); eye[2] = az + far * cp * cos(q)
             if (l.grounded && s.place.ground != null) eye[1] = max(eye[1], 0.06f * g + 0.03f)
         }
         val nr = far * 0.02f + 0.02f; Matrix.frustumM(proj, 0, -wide * nr * 1f, wide * nr, -tall * nr, tall * nr, nr, far * 12f + 200f); proj[8] = offX; proj[9] = offY
         Matrix.setLookAtM(view, 0, eye[0], eye[1], eye[2], aim[0], aim[1], aim[2], 0f, 1f, 0f); Matrix.multiplyMM(vp, 0, proj, 0, view, 0); Matrix.invertM(inv, 0, vp, 0)
     }
-    private var ax = 0f; private var ay = 0f; private var az = 0f; private var cx = 0f; private var follow = 1f
+    private var ax = 0f; private var ay = 0f; private var az = 0f; private var cx = 0f
 
     override fun onDrawFrame(g: GL10?) {
         GLES30.glBindFramebuffer(GLES30.GL_FRAMEBUFFER, 0); val now = FramePacer.glTime(); val dt = if (last == 0L) 0.016f else ((now - last) / 1e9f).coerceIn(0.001f, 0.05f); last = now
