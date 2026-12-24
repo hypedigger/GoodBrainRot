@@ -144,8 +144,10 @@ fun BodyScreen(onOpen: (String) -> Unit, onBack: () -> Unit) {
         val now = seen + stop.name; if (now.size > seen.size) { seen = now; ChildData.put(BODY_SEEN to now) }
         if (stop == Place.BRAIN && BodyTrip.complete(seen) && !ChildData.flag(BODY_DONE)) { delay(5000); ChildData.put(BODY_DONE to true); Settings.addCoins(Rewards.BODY_TRIP); won = Rewards.BODY_TRIP; Sfx.play("vv_success", 0.7f) }
     }
+    // l'explication est lue une seule fois par étape, au premier toucher ; la réécouter : toucher le bandeau
+    fun explain() { idle = 0f; told = true; Haptics.tap(context); Tts.speak(context.getString(stop.sayRes)) }
     fun touch() {
-        idle = 0f; told = true; Haptics.tap(context); scene.act(); SoundEngine.playTone(stop.note, 1100, 0.6f); Tts.speak(context.getString(stop.sayRes))
+        if (!told) explain() else { idle = 0f; Haptics.tap(context) }; scene.act(); SoundEngine.playTone(stop.note, 1100, 0.6f)
         when (stop) { Place.THROAT -> SoundEngine.playSweep(300.0, 620.0, 500, 0.35f); Place.LUNGS -> SoundEngine.playSweep(180.0, 420.0, 1400, 0.25f); Place.BRAIN, Place.INTESTINE -> SoundEngine.playMagic(); Place.STOMACH -> Sfx.play("bt_bubble", 0.9f, 0.55f); else -> {} }
     }
     fun laugh(k: Int) { idle = 0f; scene.poke(k); Haptics.tap(context); Sfx.play("bt_bubble", 0.7f, 1.3f + (k % 5) * 0.12f); Instruments.xylophone.play(523.25 * Math.pow(2.0, SCALE[k % SCALE.size] / 12.0), 0.8f) }
@@ -180,7 +182,7 @@ fun BodyScreen(onOpen: (String) -> Unit, onBack: () -> Unit) {
 
         BackButton(onBack = onBack)
         if (shown && going == null) Column(Modifier.align(if (land) Alignment.TopStart else Alignment.TopCenter).padding(start = 64.dp, end = 12.dp).heightIn(min = 56.dp).widthIn(max = if (land) (if (tablet) 380.dp else 250.dp) else if (tablet) 560.dp else 430.dp), verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally) {
-            TripName(stringResource(stop.nameRes), if (told) stringResource(stop.sayRes) else null, tablet) { touch() }
+            TripName(stringResource(stop.nameRes), if (told) stringResource(stop.sayRes) else null, tablet) { explain() }
         }
         // où suis-je ? le petit bonhomme, et un point qui descend
         if (shown) Plan(way, stop, going, idle, Modifier.align(Alignment.TopEnd).padding(top = if (land) 8.dp else if (tablet) 96.dp else 104.dp, end = 12.dp).size(if (tablet) 104.dp else 66.dp, if (tablet) 190.dp else 120.dp))

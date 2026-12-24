@@ -165,9 +165,11 @@ fun SpaceScreen(onOpen: (String) -> Unit, onBack: () -> Unit) {
         val now = seen + listOfNotNull(stop.orb?.name); if (now.size > seen.size) { seen = now; ChildData.put(SPACE_SEEN to now) }
         if (stop == Stop.FAMILY && SpaceTrip.complete(seen) && !ChildData.flag(SPACE_DONE)) { ChildData.put(SPACE_DONE to true); Settings.addCoins(Rewards.SPACE_TRIP); delay(8500); won = Rewards.SPACE_TRIP; Sfx.play("vv_success", 0.7f) }
     }
+    // le secret d'un astre est lu une seule fois par arrêt, au premier toucher ; le réécouter : toucher le bandeau
+    fun tell(o: Orb) { idle = 0f; said = o; Haptics.tap(context); scene.show(o); Tts.speak(context.getString(if (stop.orb == o) o.sayRes else o.nameRes)) }
     fun touch(o: Orb) {
-        idle = 0f; said = o; Haptics.tap(context); scene.show(o); SoundEngine.playTone(o.note, 1600, 0.9f); Instruments.xylophone.play(o.note * 2, 0.4f)
-        Tts.speak(context.getString(if (stop.orb == o) o.sayRes else o.nameRes))
+        if (said == o && stop.orb == o) { idle = 0f; Haptics.tap(context); scene.show(o) } else tell(o)
+        SoundEngine.playTone(o.note, 1600, 0.9f); Instruments.xylophone.play(o.note * 2, 0.4f)
     }
 
     Box(Modifier.fillMaxSize()) {
@@ -208,7 +210,7 @@ fun SpaceScreen(onOpen: (String) -> Unit, onBack: () -> Unit) {
         if (shown && going == null && !starting && stop != Stop.GARDEN) {
             val text = said?.let { stringResource(if (stop.orb == it) it.sayRes else it.nameRes) }; val title = stringResource(nameOf(stop)); val who = said ?: stop.orb
             Column(Modifier.align(if (land) Alignment.TopStart else Alignment.TopCenter).padding(start = 64.dp, end = 12.dp).heightIn(min = 56.dp).widthIn(max = if (land) (if (tablet) 350.dp else 232.dp) else if (tablet) 560.dp else 430.dp), verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally) {
-                TripName(if (said != null && text != null) text else title, if (said != null && said == stop.orb) text else null, tablet) { if (who != null) touch(who) else Tts.speak(context.getString(R.string.space_say_family)) }
+                TripName(if (said != null && text != null) text else title, if (said != null && said == stop.orb) text else null, tablet) { if (who != null) tell(who) else Tts.speak(context.getString(R.string.space_say_family)) }
             }
         }
         if (count > 0) Count(count)
