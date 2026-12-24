@@ -14,7 +14,7 @@ import kotlin.math.sqrt
 
 private fun Course.fires(set: WingSet, ids: List<Int>) { for (i in ids) { val h = set.hearths[i]; torch(-h.z, h.x, h.y, i); blocks += Block(-h.z, h.x, h.y - 90f, h.y + 1.5f, 2.6f, 2.6f) } }
 /** Une vasque à allumer, sur une haute colonne plantée à côté du chemin. */
-private fun WingPlan.post(set: WingSet, ids: ArrayList<Int>, t: Float, off: Float, dy: Float = -5f, tint: Int = 0xFFFFFF) { val x = px(t) + off; val y = py(t) + dy; set.put(WingKit.plinth(), x, y, -t, 0f, 1f, tint); ids += set.fire(x, y + 3.6f, -t, 1.5f, lit = 0f, reach = 34f) }
+private fun WingPlan.post(set: WingSet, ids: ArrayList<Int>, t: Float, off: Float, dy: Float = -5f, tint: Int = 0xFFFFFF, wet: Boolean = false) { val x = px(t) + off; val y = py(t) + dy; set.pillar(x, y, t, water, wet, tint); ids += set.fire(x, y + 3.6f, -t, 1.5f, lit = 0f, reach = 34f) }
 
 /** 2. La forêt géante : des troncs de cent mètres dans la brume verte, des rais de soleil, un petit dragon prisonnier des racines. */
 internal class GiantsPlan : WingPlan("giants", 23, 2800f), WingAlive {
@@ -58,7 +58,7 @@ internal class PeaksPlan : WingPlan("peaks", 37, 2900f) {
         for (t in walls) { set.put(set.row(WingWorks.arch("ice", 0xB8C8D8, Mat.ROCK), 1400f), px(t), py(t), -t + 2f, 0f, 1.0f); wallAt += set.put(WingWorks.ice(), px(t), py(t) + 1f, -t) }
         for (t in floatArrayOf(330f, 900f, 2300f)) set.put(set.row(WingWorks.arch("ice", 0xB8C8D8, Mat.ROCK), 1400f), px(t), py(t) + 4f, -t, 0f, 1.15f)
         for (i in 0 until 150) { val t = 120f + i * 18f; val s = if (chance(i, 1) < 0.5f) -1f else 1f; val x = px(t) + s * (14f + 26f * chance(i, 2)); val y = land.at(x, t); if (y < py(t) - 12f) set.put(WingWorks.crystals(), x, y, -t, chance(i, 3) * 6f, 0.5f + 0.9f * chance(i, 4).pow(2)) }
-        for (i in 0 until 14) { val t = 190f + i * 160f; val s = if (i % 2 == 0) -1f else 1f; val x = set.rim(land, t, s, 60f); if (!x.isNaN() && up(t) < 0.1f) set.cascade(land, x + s * 5f, t, -s, 0f, 8f + 5f * chance(i, 7), 1f) }
+        for (i in 0 until 14) { val t = 190f + i * 160f; val s = if (i % 2 == 0) -1f else 1f; val x = set.rim(land, t, s, 60f); if (!x.isNaN() && up(t) < 0.1f) set.cascade(land, x + s * 5f, t, -s, 0f, 18f + 12f * chance(i, 7), 1f) }
         for ((i, t) in floatArrayOf(430f, 1060f, 1700f, 2010f, 2360f, 2560f).withIndex()) post(set, torches, t, if (i % 2 == 0) 11f else -11f)
         set.put(WingWorks.rock(), px(cageAt) - 4f, py(cageAt) + 0.3f, -cageAt, 1f, 0.8f); cage = set.put(WingWorks.cage("ice", 0xC8E8FA, Mat.ICE), px(cageAt) - 4f, py(cageAt) + 1.2f, -cageAt); WingFinish.perch(set, land, length)
     }
@@ -113,7 +113,7 @@ internal class StormPlan : WingPlan("storm", 53, 2900f), WingAlive {
         town(cx, ct, 285f, 330, 60); town(dx2, dt2, 180f, 130, 70)
         for ((i, q) in arrayOf(floatArrayOf(cx + 6f, ct, 1.25f), floatArrayOf(cx + 70f, ct + 58f, 0.85f), floatArrayOf(cx - 58f, ct + 74f, 0.75f), floatArrayOf(cx + 96f, ct - 64f, 0.7f), floatArrayOf(dx2, dt2, 0.85f), floatArrayOf(dx2 - 52f, dt2 + 44f, 0.6f)).withIndex()) set.put(set.row(WingWorks.keep(), 4200f), q[0], land.at(q[0], q[1]) + 3f, -q[1], i * 0.9f, q[2])
         val by = 92f; val bt = 2690f; set.put(set.row(WingKit.bridge(330f, 40f, 3.4f), 3000f), (cx + dx2) / 2f + 12f, by, -bt)
-        for (i in 0 until 5) { val t = 2820f + i * 40f; val x = set.rim(land, t, 1f, 60f); if (!x.isNaN()) set.cascade(land, x + 5f, t, -1f, 0f, 10f, 0f) }
+        for (i in 0 until 5) { val t = 2820f + i * 40f; val x = set.rim(land, t, 1f, 60f); if (!x.isNaN()) set.cascade(land, x + 5f, t, -1f, 0f, 24f, 0f) }
         for (i in 0 until 16) { val t = 2180f + i * 44f; val s = if (i % 2 == 0) 1f else -1f; val x = px(t) + s * (36f + 60f * chance(i, 81)); if (land.at(x, t) < -3f) set.put(set.row(WingWorks.boat(), 1600f), x, 0.4f, -t, chance(i, 82) * TAU_F, 1.2f) }
         WingFinish.perch(set, land, length)
     }
@@ -144,7 +144,7 @@ internal class HarbourPlan : WingPlan("harbour", 61, 2700f), WingAlive {
         for ((i, t) in floatArrayOf(620f, 1840f, 2860f).withIndex()) { val x = px(t) + floatArrayOf(58f, -52f, -86f)[i]; set.put(set.row(WingWorks.beacon(), 3000f), x, 1f, -t, 0f, floatArrayOf(1f, 1f, 1.5f)[i]); set.fire(x, 1f + 43.4f * floatArrayOf(1f, 1f, 1.5f)[i], -t, 0.34f, WingSet.GOLDEN, 1f, 60f) }
         val b = set.row(WingWorks.boat(), 1800f); boats = b; b.n = 0; for (i in 0 until 46) set.put(b, 0f, 0f, 0f)
         for (i in 0 until 12) { val t = 1700f + i * 95f; val s = if (i % 2 == 0) 1f else -1f; val x = set.rim(land, t, s, 1f); if (!x.isNaN()) set.put(set.row(WingWorks.pier(), 1400f), x - s * 16f, 0.4f, -t) }
-        for ((i, t) in floatArrayOf(300f, 540f, 860f, 1130f, 1420f, 1700f, 1950f, 2120f, 2400f).withIndex()) post(set, torches, t, if (i % 2 == 0) 14f else -14f, -7f); WingFinish.perch(set, land, length)
+        for ((i, t) in floatArrayOf(300f, 540f, 860f, 1130f, 1420f, 1700f, 1950f, 2120f, 2400f).withIndex()) post(set, torches, t, if (i % 2 == 0) 14f else -14f, -7f, wet = true); WingFinish.perch(set, land, length)
         val l = set.row(WingWorks.lantern(), 900f, false); lights = l; l.n = 0; for (i in 0 until 90) set.put(l, 0f, -50f, 0f, 0f, 0f)
     }
     override fun script(c: Course, set: WingSet) { c.fires(set, torches); c.gateAt += listOf(740f, 1300f, 2260f); c.drafts += Draft(960f, 9f, 0f, 9f); c.drafts += Draft(2030f, -9f, 0f, 9f) }

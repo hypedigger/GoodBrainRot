@@ -47,18 +47,41 @@ def save(name, h, k, shade=None, q=88):
 
 def main():
     os.makedirs(OUT, exist_ok=True)
-    # rock: upright ribs, broken ledges, cracks, fine grit
-    w1 = fbm(4, 5, 11) * 0.16; w2 = fbm(4, 5, 23) * 0.13
-    ribs = norm(fbm(3, 5, 31, xx * 3 + w1, yy + w2, ridge=True)); big = norm(fbm(3, 6, 37, xx + w1, yy + w2, ridge=True)); st = (yy * 7 + w2 * 9 + 1.6 * fbm(3, 4, 43)) % 1.0
-    ledge = np.where(st < 0.80, st / 0.80, (1 - st) / 0.20) * norm(fbm(5, 3, 47)); f1, f2, c = cells(9, 5, xx * 1 + w1 * 1.4, yy + w2 * 1.4); crack = np.clip((f2 - f1) * 9, 0, 1)
-    h = norm(0.42 * ribs + 0.36 * big + 0.22 * ledge + 0.13 * crack + 0.10 * norm(fbm(24, 4, 41)))
+    # rock: broken blocks of three sizes, sloping beds, cracks, fine grit (the same scale both ways)
+    w1 = fbm(4, 5, 11) * 0.13; w2 = fbm(4, 5, 23) * 0.13; big = norm(fbm(3, 6, 37, xx + w1, yy + w2, ridge=True)); h = 0.34 * big
+    for per, sd, k, wide in ((4, 5, 0.42, 5.0), (9, 15, 0.24, 6.0), (19, 25, 0.12, 6.0)):
+        f1, f2, c = cells(per, sd, xx + w1 * 1.2, yy * 1 + w2 * 1.2); r = np.random.default_rng(sd); tx = np.cos(c * 40) * (f1 * 0.55); h = h + k * (0.75 * c + 0.25 * tx) * np.clip((f2 - f1) * wide, 0, 1)
+    st = (yy * 6 + w2 * 8 + 1.2 * fbm(3, 4, 43)) % 1.0; h = norm(h + 0.12 * np.where(st < 0.86, st / 0.86, (1 - st) / 0.14) + 0.10 * norm(fbm(24, 4, 41)))
     save("rock", h, 5.0, np.clip(0.10 + 0.95 * h, 0, 1))
-    # a spray of leaves: height 0 = nothing there
-    r = np.random.default_rng(77); h = np.zeros((N, N)); gxx = np.zeros((N, N)); gyy = np.zeros((N, N))
-    for i in range(380):
-        a = r.random() * 6.283; d = 0.41 * np.sqrt((i + 1) / 380.0) * (0.75 + 0.3 * r.random()); cx = 0.5 + d * np.cos(a); cy = 0.5 + d * np.sin(a); t = a + (r.random() - 0.5) * 1.7; L = 0.046 * (0.75 + 0.5 * r.random()); u = (xx - cx) * np.cos(t) + (yy - cy) * np.sin(t); v = -(xx - cx) * np.sin(t) + (yy - cy) * np.cos(t); s = np.clip(u / L * 0.5 + 0.5, 0, 1)
-        w = L * 0.40 * np.sin(np.pi * s ** 0.8) * ((u > -L) & (u < L)); ok = np.abs(v) < w; z = 0.45 + 0.55 * r.random(); f = v / np.maximum(w, 1e-6); h = np.where(ok, z * (0.80 + 0.20 * (1 - np.abs(f))), h); tx = (r.random() - 0.5) * 0.7 + f * 0.35; gxx = np.where(ok, tx * np.cos(t + 1.57), gxx); gyy = np.where(ok, tx * np.sin(t + 1.57), gyy)
-    im = np.stack([0.5 + gxx * 0.5, 0.5 + gyy * 0.5, h], -1); Image.fromarray((np.clip(im, 0, 1) * 255 + 0.5).astype(np.uint8)).save(os.path.join(OUT, "leaf.jpg"), quality=88, subsampling=0); print("leaf")
+    # a spray of leaves on crooked twigs: height 0 = nothing there
+    def spray(name, seed, items):
+        h = np.zeros((N, N)); gxx = np.zeros((N, N)); gyy = np.zeros((N, N)); r = np.random.default_rng(seed)
+        for cx, cy, t, L, fat, z in items(r):
+            i0, i1 = max(0, int((cy - L) * N) - 2), min(N, int((cy + L) * N) + 3); j0, j1 = max(0, int((cx - L) * N) - 2), min(N, int((cx + L) * N) + 3)
+            if i1 <= i0 or j1 <= j0: continue
+            X = xx[i0:i1, j0:j1] - cx; Y = yy[i0:i1, j0:j1] - cy; u = X * np.cos(t) + Y * np.sin(t); v = -X * np.sin(t) + Y * np.cos(t); q = np.clip(u / L * 0.5 + 0.5, 0, 1); w = L * fat * np.sin(np.pi * q ** 0.8) * (np.abs(u) < L); ok = np.abs(v) < w; f = v / np.maximum(w, 1e-6); tx = (r.random() - 0.5) * 0.7 + f * 0.35
+            for A, val in ((h, z * (0.80 + 0.20 * (1 - np.abs(f)))), (gxx, tx * np.cos(t + 1.57)), (gyy, tx * np.sin(t + 1.57))): A[i0:i1, j0:j1] = np.where(ok, val, A[i0:i1, j0:j1])
+        im = np.stack([0.5 + gxx * 0.5, 0.5 + gyy * 0.5, h], -1); Image.fromarray((np.clip(im, 0, 1) * 255 + 0.5).astype(np.uint8)).save(os.path.join(OUT, name + ".jpg"), quality=88, subsampling=0); print(name)
+    def leaves(r):
+        out = []
+        for k in range(15):
+            a = k * 2.39996 + r.random() * 0.5; x = 0.5 + 0.10 * np.cos(a) * r.random(); y = 0.5 + 0.10 * np.sin(a) * r.random(); n = int(9 + 9 * r.random()); step = 0.030
+            for i in range(n):
+                a += (r.random() - 0.5) * 0.5; x += np.cos(a) * step; y += np.sin(a) * step
+                if np.hypot(x - 0.5, y - 0.5) > 0.44: break
+                for sd in (-1, 1): out.append((x + 0.030 * np.cos(a + sd), y + 0.030 * np.sin(a + sd), a + sd * (0.7 + 0.5 * r.random()), 0.040 * (0.75 + 0.5 * r.random()), 0.42, 0.45 + 0.55 * r.random()))
+        r.shuffle(out); return out
+    def bough(r):
+        out = [(0.5, 0.45, 1.5708, 0.47, 0.018, 0.5)]
+        for i in range(30):
+            y = 0.03 + 0.92 * i / 30.0; ln = 0.40 * (1 - (i / 30.0)) ** 0.75 * (0.7 + 0.3 * min(1, i / 5.0)) + 0.03
+            for sd in (-1, 1):
+                a = 1.5708 - sd * (0.85 + 0.2 * r.random()); m = int(ln / 0.011) + 2; L2 = ln * (0.8 + 0.3 * r.random())
+                for j in range(m):
+                    d = L2 * j / m; x0 = 0.5 + np.cos(a) * d; y0 = y + np.sin(a) * d + 0.10 * d * d; z = 0.42 + 0.50 * (j / m) * (0.7 + 0.6 * r.random())
+                    for s2 in (-1, 1): out.append((x0 + 0.010 * np.cos(a + s2 * 0.6), y0 + 0.010 * np.sin(a + s2 * 0.6), a + s2 * 0.65, 0.019, 0.20, min(1.0, z)))
+        return out
+    spray("leaf", 77, leaves); spray("frond", 78, bough)
     # meadow: tufts
     t1, _, tc = cells(40, 8); t2, _, td = cells(77, 9); h = norm((1 - t1) * (0.6 + 0.4 * tc) + 0.7 * (1 - t2) * (0.5 + 0.5 * td) + 0.8 * norm(fbm(6, 5, 51)))
     save("grass", h, 3.6, 0.55 * h + 0.45 * norm(fbm(4, 6, 57)))
