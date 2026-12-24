@@ -259,7 +259,7 @@ internal class ArenaScene(first: Buddy, growth: Int, private val picture: (Strin
         when (f.act) {
             Act.READY -> { stance(r, sd); r.mood = if (giggle > 0.5f) Mood.LAUGH else if (f.ready >= 0f) Mood.GLAD else Mood.CALM
                 // ce qu'il tient reste levé, à l'écart des visages
-                if (f.side < 0) { r.ha = 34f + 6f * sin(clock * 2.1f); r.hz = -0.02f; r.hx = 0.41f; r.hy = 0.80f + 0.02f * sin(clock * 3.1f); r.hout = 6f } else { r.ha = 16f + 6f * sin(clock * 1.9f); r.hz = -0.08f; r.hx = 0.39f; r.hy = 0.80f + 0.02f * sin(clock * 2.7f); r.hout = -6f }
+                if (f.side < 0) { r.ha = 25f + 6f * sin(clock * 2.1f); r.hz = -0.02f; r.hx = 0.41f; r.hy = 0.80f + 0.02f * sin(clock * 3.1f); r.hout = 6f } else { r.ha = 16f + 6f * sin(clock * 1.9f); r.hz = -0.08f; r.hx = 0.39f; r.hy = 0.80f + 0.02f * sin(clock * 2.7f); r.hout = -6f }
                 if (giggle > 0f) { r.squashTo = 1f + 0.05f * giggle * sin(clock * 30f); r.headNod = -6f * giggle }
                 if (other.act == Act.WINDUP && f.side < 0) r.mood = Mood.WOW }
             Act.WINDUP -> { val k = (t / f.b.windup).coerceIn(0f, 1f); r.leanTo = -14f - 8f * k; r.twistTo = sd * 26f; r.squashTo = 0.90f - 0.10f * k; r.hx = 0.38f; r.hy = 1.02f; r.hz = -0.16f; r.ha = -48f - 22f * k + 5f * k * sin(t * 44f); r.ox = 0.34f; r.oy = 0.62f; r.oz = 0.36f; r.mood = Mood.FIERCE; r.quick = 11f; r.rollTo = 2.5f * k * sin(t * 40f); r.stepR = 0.4f * k }
@@ -281,7 +281,7 @@ internal class ArenaScene(first: Buddy, growth: Int, private val picture: (Strin
     private fun stance(r: Rig, sd: Int) {
         val kind = (if (r === meRig) meBeast else foeBeast)?.look?.kind; val light = kind == Kind.FLOP || kind == Kind.CREST || kind == Kind.PRANCE || kind == Kind.ASTRO || kind == Kind.DROP
         val b = sin(clock * (if (light) 2.6f else 2.9f) + sd * 1.3f)
-        if (light) { val u = (clock * 1.55f + 0.3f * sd + 1f) % 1f; val up = if (u < 0.55f) 4f * (u / 0.55f) * (1f - u / 0.55f) else 0f; r.bob = 0.085f * up; r.tuck = 0.22f * up; r.heels = 0.9f; r.crouch = 0.045f * (1f - up); r.spread = 0.045f; r.stagger = 0.07f; r.shift = 0.02f * b; r.leanTo = 9f; r.squashTo = 1f + 0.05f * up - (if (u in 0.55f..0.72f) 0.06f else 0f); r.rollTo = 3f * b
+        if (light) { val u = (clock * 1.55f + 0.3f * sd + 1f) % 1f; val w = sin(PI.toFloat() * min(1f, u / 0.68f)); val up = w * w; r.bob = 0.080f * up; r.tuck = 0.22f * up; r.heels = 0.9f; r.crouch = 0.045f * (1f - up); r.spread = 0.045f; r.stagger = 0.07f; r.shift = 0.02f * b; r.leanTo = 9f; r.squashTo = 1f + 0.05f * up - 0.05f * sstep(0.62f, 0.72f, u) * sstep(0.95f, 0.75f, u); r.rollTo = 3f * b
             r.ox = 0.56f + 0.02f * b; r.oy = 0.62f + 0.10f * up; r.oz = 0.10f }
         else { r.spread = 0.085f; r.stagger = 0.075f; r.crouch = 0.055f + 0.012f * abs(b); r.shift = 0.060f * b; r.leanTo = 7f; r.rollTo = -4f * b; r.twistTo = 5f * sin(clock * 1.45f); r.stepL = max(0f, -b - 0.55f) * 0.7f; r.stepR = max(0f, b - 0.55f) * 0.7f
             r.ox = 0.58f; r.oy = 0.60f + 0.05f * b; r.oz = 0.14f }
@@ -345,7 +345,7 @@ internal class ArenaScene(first: Buddy, growth: Int, private val picture: (Strin
     private fun scenery(dt: Float) {
         clearing.draw(this, clock, place == GARDEN, viewW > viewH * 0.8f)
         // au premier plan, contre l'objectif : quelques feuilles floues qui encadrent l'image
-        if (mix > 0.3f) { val dd = camD * 0.17f; val th = tan(Math.toRadians(18.0)).toFloat(); val hh = dd * th; val hw = hh * viewW / viewH; val sink = (1f - sstep(0.3f, 1f, mix)) * hh; val s = max(hw, hh * 0.62f)
+        if (mix > 0.3f) { val dd = camD * 0.17f; val th = tan(Math.toRadians(18.0)).toFloat(); val hh = dd * th; val hw = hh * viewW / viewH; val sink = (1f - sstep(0.3f, 1f, mix)) * hh + (if (viewW > viewH) 0.55f * hh else 0f); val s = max(hw, hh * 0.62f)
             for (i in 0..2) { val f = -view[2 + 4 * i]; m[i] = right[i] * hw; m[4 + i] = up[i] * s; m[8 + i] = -f * s; m[12 + i] = eye[i] + f * dd - up[i] * (hh * (1f + fightY) + sink) }; m[3] = 0f; m[7] = 0f; m[11] = 0f; m[15] = 1f; clearing.near(this, m) }
         if (phase == Phase.PARTY && party < 3f && rnd.nextFloat() < dt * 46f) confetti()
     }
