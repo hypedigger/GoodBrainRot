@@ -242,7 +242,7 @@ internal class WingEngine(val stage: WingStage, private val files: WingFiles) {
         fun c(i: Int, x: FloatArray, q: Float) = v(i, x[0], x[1], x[2], q)
         v(0, ex, ey, ez, stage.clock % 3600f); c(1, d.sun, d.expo); c(2, d.sunC, d.night); c(3, d.skyC, d.aurora); c(4, d.gndC, d.stars); c(5, d.zenith, 0f); c(6, d.horizon, 0f); c(7, d.glow, 0f)
         v(8, d.air[0], d.air[1], d.air[2], d.air[3]); v(9, d.clouds[0], d.clouds[1], 0f, 0f); v(10, 1f / shSize, 1f, shBias, 1f)
-        v(11, Land.X0, Land.T0, 1f / Land.CELL, 0f); v(12, Land.FX0, Land.FT0, 1f / Land.FAR, clip); v(13, l.plan.water, s.lava, s.snowLine, s.snowSoft)
+        v(11, Land.X0, Land.T0, 1f / Land.CELL, if (main) stage.thin else 0f); v(12, Land.FX0, Land.FT0, 1f / Land.FAR, clip); v(13, l.plan.water, s.lava, s.snowLine, s.snowSoft)
         for (i in 0..3) { val o = i * 8; val f = stage.fires; v(14 + i, f[o], f[o + 1], f[o + 2], f[o + 3]); v(18 + i, f[o + 4], f[o + 5], f[o + 6], 0f) }
         v(22, d.sea[0], d.sea[1], d.sea[2], 0f); v(23, stage.flash[0], stage.flash[1], stage.flash[2], stage.flash[3]); frameB.position(0); frameB.put(a).position(0)
         GLES30.glBindBuffer(GLES30.GL_UNIFORM_BUFFER, ubo); GLES30.glBufferData(GLES30.GL_UNIFORM_BUFFER, a.size * 4, frameB, GLES30.GL_STREAM_DRAW); GLES30.glBindBufferBase(GLES30.GL_UNIFORM_BUFFER, 0, ubo)

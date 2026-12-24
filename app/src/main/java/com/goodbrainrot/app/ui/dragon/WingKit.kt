@@ -79,13 +79,17 @@ internal object WingKit {
     /** Porte sculptée : deux piliers de pierre ancienne et une arche ; ouverture 13 m. */
     fun gate(): Mesh = get("gate") {
         val nz = WingNoise(9); paint(0xB9AF9A, Mat.STONE, 24)
-        for (s in intArrayOf(-1, 1)) { at(s * 7.4f, -34f, 0f) { box(-1.5f, 0f, -1.5f, 1.5f, 36f, 1.5f, 0.8f); box(-1.7f, 35.6f, -1.7f, 1.7f, 36.6f, 1.7f) } }
+        for (s in intArrayOf(-1, 1)) { at(s * 7.4f, -94f, 0f) { box(-1.5f, 0f, -1.5f, 1.5f, 96f, 1.5f, 1f); box(-1.7f, 95.6f, -1.7f, 1.7f, 96.6f, 1.7f) } }
         val n = 22; val ax = { a: Float, r: Float -> cos(a) * r }; val ay = { a: Float, r: Float -> 2f + sin(a) * r * 1.06f }
-        for (i in 0 until n) { val a = i * PI_F / n; val b = (i + 1) * PI_F / n; val g = 0.985f; val b2 = a + (b - a) * g; val r0 = 6.3f; val r1 = 8.5f + 0.25f * (i % 2); val z = 1.15f + 0.12f * (i % 2)
+        for (i in 0 until n) { val a = i * PI_F / n; val b = (i + 1) * PI_F / n; val g = 1f; val b2 = a + (b - a) * g; val r0 = 6.3f; val r1 = 8.5f; val z = 1.2f
             face(ax(b2, r0), ay(b2, r0), z, ax(a, r0), ay(a, r0), z, ax(a, r1), ay(a, r1), z, ax(b2, r1), ay(b2, r1), z); face(ax(a, r0), ay(a, r0), -z, ax(b2, r0), ay(b2, r0), -z, ax(b2, r1), ay(b2, r1), -z, ax(a, r1), ay(a, r1), -z)
             face(ax(b2, r0), ay(b2, r0), -z, ax(a, r0), ay(a, r0), -z, ax(a, r0), ay(a, r0), z, ax(b2, r0), ay(b2, r0), z, 150, 150, 150, 150); face(ax(a, r1), ay(a, r1), -z, ax(b2, r1), ay(b2, r1), -z, ax(b2, r1), ay(b2, r1), z, ax(a, r1), ay(a, r1), z) }
         paint(GOLDC, Mat.GOLD); for (s in floatArrayOf(-1f, 1f)) for (i in 0 until n) { val a = i * PI_F / n; val b = (i + 1) * PI_F / n; val r0 = 7.15f; val r1 = 7.55f; val z = 1.32f; if (s > 0) face(ax(b, r0), ay(b, r0), z, ax(a, r0), ay(a, r0), z, ax(a, r1), ay(a, r1), z, ax(b, r1), ay(b, r1), z) else face(ax(a, r0), ay(a, r0), -z, ax(b, r0), ay(b, r0), -z, ax(b, r1), ay(b, r1), -z, ax(a, r1), ay(a, r1), -z) }
         paint(0x6E8A48, Mat.GRASS, 60); alpha = 0; for (i in 0 until 7) { val a = 0.5f + i * 0.36f; blob(ax(a, 8.6f), ay(a, 8.6f), 0f, 0.9f, 0.45f, 1.1f, 4, 7, 0.4f, i, nz, 120) }
+    }
+    /** Le médaillon posé sur une porte : pierre sombre cerclée d'or, face vers +z ; le signe se dessine devant. */
+    fun medal(): Mesh = get("medal") {
+        at(0f, 0f, 0f, 0f, PI_F / 2f) { paint(0x1E2740, Mat.PLAIN, 24); lathe(40, floatArrayOf(3.6f, -0.7f, 4.25f, -0.4f, 4.25f, 0.2f, 0.01f, 0.3f), sharp = true, foot = 255); paint(GOLDC, Mat.GOLD); lathe(40, floatArrayOf(4.1f, -0.3f, 4.6f, -0.1f, 4.65f, 0.3f, 4.35f, 0.55f, 4.0f, 0.5f, 3.9f, 0.2f), foot = 255) }
     }
     /** Le perchoir de la fin : terrasse ronde, vasque géante. */
     fun perch(): Mesh = get("perch") {
