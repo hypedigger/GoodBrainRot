@@ -23,6 +23,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -72,6 +73,9 @@ fun HomeScreen(onOpenActivity: (String) -> Unit, onOpenOptions: () -> Unit) {
     LaunchedEffect(supportDue, babyMode, showProfile) {
         if (supportDue && !babyMode && !showProfile) { delay(900); showSupport = true }
     }
+    // l'accueil est posé : les fichiers de l'album se lisent en tâche de fond, il s'ouvrira déjà rempli
+    val context = LocalContext.current
+    LaunchedEffect(Unit) { delay(3000); AlbumFiles.load(context) }
     val quiet = showProfile || showSupport          // une fenêtre par-dessus : la mascotte se tait
     if (showSupport) SupportDialog(onClose = { optOut -> showSupport = false; Settings.dismissSupportPrompt(optOut) })
 
@@ -328,6 +332,9 @@ fun HoldGate(
     content: @Composable () -> Unit
 ) {
     val context = LocalContext.current
+    // le geste reste en place d'un affichage à l'autre : toujours l'action et le message du moment (l'enfant a pu changer)
+    val activate by rememberUpdatedState(onActivate)
+    val message by rememberUpdatedState(hint)
     Box(
         modifier = modifier.pointerInput(requireHold) {
             detectTapGestures(
@@ -340,11 +347,11 @@ fun HoldGate(
                         } catch (e: TimeoutCancellationException) {
                             heldLongEnough = true
                         }
-                        if (heldLongEnough) onActivate()
-                        else if (released || hintOnCancel) Toast.makeText(context, hint, Toast.LENGTH_SHORT).show()
+                        if (heldLongEnough) activate()
+                        else if (released || hintOnCancel) Toast.makeText(context, message, Toast.LENGTH_SHORT).show()
                     }
                 },
-                onTap = { if (!requireHold) onActivate() }
+                onTap = { if (!requireHold) activate() }
             )
         },
         contentAlignment = Alignment.Center

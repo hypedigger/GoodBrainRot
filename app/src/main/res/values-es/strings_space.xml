@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="activity_space">El viaje al espacio</string>
+    <string name="space_garden">El jardín</string>
+    <string name="space_sun">El Sol</string>
+    <string name="space_mercury">Mercurio</string>
+    <string name="space_venus">Venus</string>
+    <string name="space_earth">La Tierra</string>
+    <string name="space_moon">La Luna</string>
+    <string name="space_mars">Marte</string>
+    <string name="space_jupiter">Júpiter</string>
+    <string name="space_saturn">Saturno</string>
+    <string name="space_uranus">Urano</string>
+    <string name="space_neptune">Neptuno</string>
+    <string name="space_family">La familia del Sol</string>
+    <string name="space_launch">¡Despegar!</string>
+    <string name="space_next">Siguiente parada</string>
+    <string name="space_faster">Más rápido</string>
+    <string name="space_home">Volver a casa</string>
+    <string name="space_say_sun">El Sol es una estrella. Nos da su luz y su calor.</string>
+    <string name="space_say_mercury">Mercurio es el planeta más pequeño, muy cerca del Sol.</string>
+    <string name="space_say_venus">Venus es el planeta más caliente.</string>
+    <string name="space_say_earth">Esta es la Tierra, nuestra casa. El mar la vuelve toda azul.</string>
+    <string name="space_say_moon">La Luna gira alrededor de la Tierra. El Sol la ilumina.</string>
+    <string name="space_say_mars">Marte es todo rojo y tiene dos lunas pequeñitas.</string>
+    <string name="space_say_jupiter">Júpiter es el planeta más grande. ¡Once Tierras caben una al lado de otra delante de él!</string>
+    <string name="space_say_saturn">Los anillos de Saturno están hechos de incontables trozos de hielo.</string>
+    <string name="space_say_uranus">Urano rueda de lado, como una pelota.</string>
+    <string name="space_say_neptune">Neptuno es el más alejado del Sol. Allí soplan los vientos más fuertes.</string>
+    <string name="space_say_family">Esta es la familia del Sol: ¡ocho planetas!</string>
+</resources>

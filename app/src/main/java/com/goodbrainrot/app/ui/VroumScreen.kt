@@ -42,6 +42,7 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
@@ -75,6 +76,11 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.onClick
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.semantics
 import com.goodbrainrot.app.Haptics
 import com.goodbrainrot.app.R
 import com.goodbrainrot.app.Settings
@@ -304,17 +310,19 @@ fun VroumScreen(onBack: () -> Unit, garage: String? = null) {
     var resBoss by remember { mutableStateOf(false) }
     var cupChest by remember { mutableStateOf<VChest?>(null) }
     // retour Android : une étape en arrière, comme le bouton à l'écran (on ne quitte le jeu que depuis l'écran des modes)
-    androidx.activity.compose.BackHandler(enabled = phase != VPhase.TITLE) {
+    androidx.activity.compose.BackHandler(enabled = phase != VPhase.TITLE && phase != VPhase.PLAYING) {
         when (phase) {
             VPhase.INTRO -> toTitle(false)
             VPhase.MODE -> { SoundEngine.playVvUiBack(); phase = VPhase.TITLE }
             VPhase.ALBUM -> { SoundEngine.playVvUiBack(); phase = VPhase.MODE }
             VPhase.SELECT -> { SoundEngine.playVvUiBack(); if (garageStep == 2) garageStep = 1 else phase = VPhase.MODE }
             VPhase.LEVEL -> { SoundEngine.playVvUiBack(); garageStep = if (duelMode) 2 else 1; phase = VPhase.SELECT }
-            VPhase.PLAYING, VPhase.KART -> { SoundEngine.playVvUiBack(); GameMusic.stop(); phase = VPhase.LEVEL }
+            VPhase.KART -> { SoundEngine.playVvUiBack(); GameMusic.stop(); phase = VPhase.LEVEL }
             else -> { SoundEngine.playVvUiBack(); phase = VPhase.LEVEL }
         }
     }
+    val pause = rememberGamePause(phase == VPhase.PLAYING)
+    LaunchedEffect(pause.open) { if (!pause.open) raceLoops.forEach { Sfx.resumeStream(it) } }   // (le moteur repart avec la course)
     var resResults by remember { mutableStateOf<List<VResult>>(emptyList()) }
     fun startCupField() {
         cupCast = VEHICLES.indices.filter { it != vehicle }.shuffled(Random(cupIdx * 131L + vehicle * 7L + diff)).take(7).toIntArray()
@@ -378,6 +386,13 @@ fun VroumScreen(onBack: () -> Unit, garage: String? = null) {
         if (mode == VMode.CUP) {
             cupStars[cupRace] = vroumStarCount(false, cleared, g.score, g.dist.toInt(), g.diff, resPlace); cupScores[cupRace] = g.score
             cupRows = cupStandings(cupPts, cupCast, vehicle, resResults)
+            // dernière course : étoiles, trophée et coffre sont acquis dès l'arrivée (quitter avant le bilan ne fait rien perdre)
+            if (cupRace == 3) {
+                val rank = cupRows.indexOfFirst { it.me } + 1
+                Settings.setVroumStars("cup_${CUPS[cupIdx].key}_$diff", cupRankStars(rank))
+                if (rank == 1) Settings.addVroumSticker("t_${CUPS[cupIdx].key}")
+                cupChest = rollChest()
+            }
         }
         phase = VPhase.END
     }
@@ -409,7 +424,7 @@ fun VroumScreen(onBack: () -> Unit, garage: String? = null) {
         val raceRes = ctx.resources.getIdentifier(vroumMusicKey(g.theme.key), "raw", ctx.packageName).let { if (it != 0) it else synthRes }
         if (raceRes != 0) GameMusic.playRes(ctx, raceRes)
         SoundEngine.playVvTick(0.8f)
-        var engine = 0
+        var engine = 0; var engineOn = false      // [engineOn] sans flux : le son des jeux était coupé, il partira quand il reviendra
         var engineCd = 0f
         var fxCd = 0f
         var roar = 0
@@ -423,7 +438,7 @@ fun VroumScreen(onBack: () -> Unit, garage: String? = null) {
                     when (e) {
                         "count" -> { countdown = kotlin.math.ceil(g.introT.toDouble()).toInt().coerceIn(1, 3); SoundEngine.playVvCount() }
                         // moteur en boucle seulement pour les engins à moteur (pas pour le dragon, le lion, le T-Rex)
-                        "go" -> { countdown = 0; SoundEngine.playVvGo(); if (VEHICLES[g.vehicle].key !in CREATURE_KEYS) engine = SoundEngine.startEngine() }
+                        "go" -> { countdown = 0; SoundEngine.playVvGo(); engineOn = VEHICLES[g.vehicle].key !in CREATURE_KEYS }
                         "lane" -> { if (tutoStep == 0) tutoStep = 1 }   // le tutoriel avance quand l'enfant a changé de voie
                         "widen" -> { SoundEngine.playVvSuccess(); Haptics.tap(ctx) }
                         "jump" -> { SoundEngine.playJump(); if (tutoStep == 1) tutoStep = 2 }
@@ -499,16 +514,17 @@ fun VroumScreen(onBack: () -> Unit, garage: String? = null) {
                         "giantEnd" -> { SoundEngine.playBoom(); if (g.superT > 0f && boostRes != 0) GameMusic.playRes(ctx, boostRes) else if (raceRes != 0) GameMusic.playRes(ctx, raceRes) }
                         "flag" -> { SoundEngine.playVvFanfare(); Tts.speak(ctx.getString(cheers.random())) }
                         "cheer" -> Tts.speak(ctx.getString(cheers.random()))
-                        "sputter" -> { SoundEngine.playStall(); Sfx.stopStream(engine); engine = 0 }
+                        "sputter" -> { SoundEngine.playStall(); Sfx.stopStream(engine); engine = 0; engineOn = false }
                         "finishLine" -> { GameMusic.setSpeed(1f); Sfx.play("vv_applause", 1f, 1f); Sfx.play("vv_fanfare2", 0.9f, 1f); Settings.setVroumEndlessUnlocked(true)
-                                          Sfx.stopStream(engine); engine = 0; Sfx.stopStream(roar); roar = 0; Haptics.success(ctx); Tts.speak(ctx.getString(cheers.random())) }
+                                          Sfx.stopStream(engine); engine = 0; engineOn = false; Sfx.stopStream(roar); roar = 0; Haptics.success(ctx); Tts.speak(ctx.getString(cheers.random())) }
                         "firework" -> SoundEngine.playVvTick(0.55f + kotlin.random.Random.nextFloat() * 0.3f)
                         "clear" -> finishRun(g, true)
                         "over" -> { Sfx.play("vv_applause", 0.6f, 0.9f); finishRun(g, false) }
-                        "timeup" -> { SoundEngine.playVvGameOver(); Sfx.play("vv_applause", 0.6f, 0.9f); Sfx.stopStream(engine); engine = 0; finishRun(g, false) }
+                        "timeup" -> { SoundEngine.playVvGameOver(); Sfx.play("vv_applause", 0.6f, 0.9f); Sfx.stopStream(engine); engine = 0; engineOn = false; finishRun(g, false) }
                     }
                 }
                 if (countdown == 0 && g.introT <= 0f && g.elapsed > VroumGame.INTRO_DUR + 1.1f) countdown = -1
+                if (engineOn && engine == 0 && !pause.open) engine = SoundEngine.startEngine()
                 engineCd -= 1f / 60f
                 if (engine != 0 && engineCd <= 0f) { engineCd = 0.15f; Sfx.setStreamRate(engine, SoundEngine.engineRate(g.mps, g.turboT > 0f, g.boosting)) }
                 // roulette de la boîte à objet : tic-tic-tic de plus en plus aigu ; laser : petit tir répété
@@ -552,7 +568,7 @@ fun VroumScreen(onBack: () -> Unit, garage: String? = null) {
             else RaceSetupScreen(spr, vehicle, themeIdx, diff, endless, duelMode, onDiff = { SoundEngine.playVvUiToggle(); diff = it; Settings.chooseVroumDifficulty(it) },
                 onEndless = { }, onDuel = { }, onBack = { SoundEngine.playVvUiBack(); garageStep = if (duelMode) 2 else 1; phase = VPhase.SELECT },
                 onPlay = { t -> SoundEngine.playVvUiConfirm(); themeIdx = t; phase = if (duelMode) VPhase.DUEL else VPhase.PLAYING; runToken++ })
-            VPhase.KART -> com.goodbrainrot.app.ui.kart.KartRaceScreen(spr, vehicle, kartTrack, diff, runToken, onBack = { SoundEngine.playVvUiBack(); GameMusic.stop(); phase = VPhase.LEVEL }, onHorn = { hornFor(vehicle) }, onDone = { finishKart(it) })
+            VPhase.KART -> com.goodbrainrot.app.ui.kart.KartRaceScreen(spr, vehicle, kartTrack, diff, runToken, onBack = { SoundEngine.playVvUiBack(); GameMusic.stop(); phase = VPhase.LEVEL }, onHorn = { hornFor(vehicle) }, onRestart = { SoundEngine.playVvUiConfirm(); runToken++ }, onDone = { finishKart(it) })
             VPhase.DUEL -> DuelScreen(themeIdx, vehicle, vehicle2, spr, applyLabels, onBack = { phase = VPhase.LEVEL })
             VPhase.CUP_END -> VroumCupEnd(spr, cupIdx, cupStars, cupScores, cupRows.map { VStandRow(it.veh, it.me, 0, it.total, it.rival) },
                 onAgain = { SoundEngine.playVvUiConfirm(); cupRace = 0; cupStars.fill(0); cupScores.fill(0); startCupField(); themeIdx = cupThemeIdx(CUPS[cupIdx], 0); phase = VPhase.PLAYING; runToken++ },
@@ -564,7 +580,7 @@ fun VroumScreen(onBack: () -> Unit, garage: String? = null) {
                 if (g != null && glView != null) {
                     // le temps que la 3D s'affiche (une fraction de seconde), on voit l'illustration du circuit plutôt qu'un fond vide
                     ArtImage(spr.cards.getOrNull(themeIdx), Modifier.bleed().fillMaxSize())
-                    AndroidView(factory = { glView.also { it.onResume() } }, modifier = Modifier.bleed().fillMaxSize())
+                    androidx.compose.runtime.key(glView) { AndroidView(factory = { glView.also { it.onResume() } }, modifier = Modifier.bleed().fillMaxSize()) }   // (« Recommencer » crée une nouvelle vue)
                     Box(
                         modifier = Modifier
                             .bleed()
@@ -654,18 +670,19 @@ fun VroumScreen(onBack: () -> Unit, garage: String? = null) {
                     // tutoriel de la toute première partie (3 bulles, avance avec les gestes de l'enfant)
                     if (tutoStep >= 0 && countdown < 0) VroumTutoOverlay(tutoStep, g.wide)
                 }
-                BackButton(onBack = { SoundEngine.playVvUiBack(); GameMusic.stop(); phase = VPhase.LEVEL }, modifier = Modifier.align(Alignment.TopStart))
+                BackButton(onBack = pause::show, modifier = Modifier.align(Alignment.TopStart))
+                GamePauseMenu(pause, Color(0xFF1F62C9), onRestart = { SoundEngine.playVvUiConfirm(); runToken++ }, onQuit = { SoundEngine.playVvUiBack(); GameMusic.stop(); phase = VPhase.LEVEL })
             }
             VPhase.CLEAR, VPhase.END -> {
                 VroumRaceEnd(spr, vehicle = vehicle, cleared = resCleared, score = resScore, dist = resDist, record = resRecord, endless = endless, diff = diff, timeUp = resTimeUp, takedowns = resTakedowns,
-                    place = resPlace, results = resResults, coins = resCoins, wallet = Settings.coins.intValue, rankUp = resRankUp, themeIdx = if (mode == VMode.KART) -1 else themeIdx, fresh = resFresh, medal = resMedal, timeText = resTime, bossBeaten = resBoss, standings = if (mode == VMode.CUP && cupRows.isNotEmpty()) cupRows else null,
+                    place = resPlace, results = resResults, coins = resCoins, wallet = Settings.coins.intValue - (if (mode == VMode.CUP && cupRace == 3) cupChest?.coins ?: 0 else 0), rankUp = resRankUp, themeIdx = if (mode == VMode.KART) -1 else themeIdx, fresh = resFresh, medal = resMedal, timeText = resTime, bossBeaten = resBoss, standings = if (mode == VMode.CUP && cupRows.isNotEmpty()) cupRows else null,
                     gameKey = if (mode == VMode.KART) com.goodbrainrot.app.ui.kart.kartKey(kartTrack, diff) else gameKey, bg = if (mode == VMode.KART) spr.cards.getOrNull(THEMES.indexOfFirst { it.key == "sky" }) else if (themeIdx == 0) spr.village else spr.cards.getOrNull(themeIdx),
                     onReplay = {
                         SoundEngine.playVvUiConfirm()
                         if (mode == VMode.KART) { phase = VPhase.KART; runToken++ }
                         else if (mode != VMode.CUP) { phase = VPhase.PLAYING; runToken++ }
                         else if (cupRace < 3) { cupRace++; themeIdx = cupThemeIdx(CUPS[cupIdx], cupRace); phase = VPhase.PLAYING; runToken++ }
-                        else { Settings.setVroumStars("cup_${CUPS[cupIdx].key}_$diff", if (cupRows.isNotEmpty()) cupRankStars(cupRows.indexOfFirst { it.me } + 1) else cupGlobalStars(cupStars.sum())); if (cupRows.indexOfFirst { it.me } == 0) Settings.addVroumSticker("t_${CUPS[cupIdx].key}"); cupChest = rollChest(); phase = VPhase.CUP_END }
+                        else phase = VPhase.CUP_END
                     },
                     onOther = { SoundEngine.playVvUiSelect(); phase = VPhase.LEVEL },
                     onVehicle = { SoundEngine.playVvUiSelect(); garageStep = 1; phase = VPhase.SELECT },
@@ -687,6 +704,9 @@ fun VroumScreen(onBack: () -> Unit, garage: String? = null) {
 @Composable
 internal fun JumpButton(modifier: Modifier = Modifier, cooldown: Float = 0f, frame: Int = 0, airborne: Boolean = false, onJump: () -> Unit) {
     @Suppress("UNUSED_EXPRESSION") frame
+    // (« recommencer » change de partie sans refaire le bouton : toujours le dernier [onJump] reçu, jamais celui de la partie d'avant)
+    val tap by rememberUpdatedState(onJump)
+    val name = stringResource(R.string.arena_hop)
     val press = remember { Animatable(1f) }
     val scope = rememberCoroutineScope()
     val bob = rememberInfiniteTransition(label = "jumpBob").animateFloat(
@@ -708,10 +728,11 @@ internal fun JumpButton(modifier: Modifier = Modifier, cooldown: Float = 0f, fra
                 .clip(CircleShape)
                 .background(if (ready) Brush.verticalGradient(listOf(Color(0xFF6ED3FF), V_BLUE)) else Brush.verticalGradient(listOf(Color(0xAA8A93A8), Color(0xAA5C6478))))
                 .border(4.dp, Color.White.copy(alpha = if (ready) 0.9f else 0.5f), CircleShape)
+                .semantics { contentDescription = name; role = Role.Button; onClick { tap(); true } }
                 .pointerInput(Unit) {
                     // (le jeu décide : saut, figure en l'air sur un ressort, ou rien pendant la recharge)
                     detectTapGestures(onPress = {
-                        onJump(); scope.launch { press.snapTo(0.84f); press.animateTo(1f, spring(dampingRatio = 0.35f, stiffness = 520f)) }
+                        tap(); scope.launch { press.snapTo(0.84f); press.animateTo(1f, spring(dampingRatio = 0.35f, stiffness = 520f)) }
                         tryAwaitRelease()
                     })
                 },
@@ -890,6 +911,7 @@ private fun DuelScreen(themeIdx: Int, vehicle: Int, vehicle2: Int, spr: VSprites
     val v1 = remember(g1) { VroumGlView(ctx, g1) }
     val v2 = remember(g2) { VroumGlView(ctx, g2) }
     DisposableEffect(v1, v2) { onDispose { v1.onPause(); v2.onPause() } }
+    val pause = rememberGamePause(winner == 0)
     LaunchedEffect(g1, g2) {
         SoundEngine.playVvTick(0.8f)
         var sndCd = 0f
@@ -931,7 +953,8 @@ private fun DuelScreen(themeIdx: Int, vehicle: Int, vehicle2: Int, spr: VSprites
         }
         // bouton retour unique : coin haut-gauche en paysage ; en portrait, au bord gauche de la ligne de partage,
         // à égale distance des deux joueurs (et loin des mains de chacun)
-        BackButton(onBack = { SoundEngine.playVvUiBack(); onBack() }, modifier = Modifier.align(if (landscape) Alignment.TopStart else Alignment.CenterStart))
+        BackButton(onBack = { if (winner == 0) pause.show() else { SoundEngine.playVvUiBack(); onBack() } }, modifier = Modifier.align(if (landscape) Alignment.TopStart else Alignment.CenterStart))
+        GamePauseMenu(pause, Color(0xFF1F62C9), onRestart = { SoundEngine.playVvUiConfirm(); runToken++ }, onQuit = { SoundEngine.playVvUiBack(); onBack() }, faceToFace = !landscape)
         if (winner != 0) {
             val onReplay: () -> Unit = { SoundEngine.playVvUiConfirm(); winner = 0; runToken++ }
             val onRoute: () -> Unit = { SoundEngine.playVvUiSelect(); onBack() }
@@ -959,7 +982,7 @@ private fun DuelHalf(player: Int, g: VroumGame, v: VroumGlView, tick: Int, spr: 
     val fx = remember(g) { VroumFx(ctx) }
     Box(Modifier.fillMaxSize()) {
         // (une SurfaceView ne suit pas les calques Compose : sa rotation passe par le rendu GL)
-        AndroidView(factory = { v.also { it.onResume() } }, modifier = Modifier.fillMaxSize(), update = { it.renderer.flip = flipped })
+        androidx.compose.runtime.key(v) { AndroidView(factory = { v.also { it.onResume() } }, modifier = Modifier.fillMaxSize(), update = { it.renderer.flip = flipped }) }
         Box(Modifier.fillMaxSize().graphicsLayer { rotationZ = if (flipped) 180f else 0f }) {
             Box(Modifier.fillMaxSize().pointerInput(g) {
                 detectTapGestures(onTap = { pos -> if (pos.x < size.width / 2f) v.queueEvent { g.moveLane(-1) } else v.queueEvent { g.moveLane(1) } })

@@ -81,11 +81,18 @@ import kotlinx.coroutines.launch
 /** L'album à feuilleter (contenu : StickerAlbum, dessins : StickerArt). [page] : la page à ouvrir, ou « ». */
 @Composable
 internal fun StickerAlbumScreen(page: String, onOpenActivity: (String) -> Unit, onBack: () -> Unit) {
+    val profile by Profiles.version
+    val album = rememberAlbum(profile, Stats.version.intValue)
+    PaperScenery(MenuTheme.CREATE, deep = true) {
+        // (le tout premier instant : le décor et le bouton retour, puis l'album entier d'un coup)
+        if (album == null) BackButton(onBack = onBack) else AlbumBook(album, page, onOpenActivity, onBack)
+    }
+}
+
+@Composable
+private fun AlbumBook(album: List<AlbumPage>, page: String, onOpenActivity: (String) -> Unit, onBack: () -> Unit) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
-    val profile by Profiles.version
-    val stats = Stats.version.intValue
-    val album = remember(profile, stats) { buildAlbum(context) }
     val owned = album.sumOf { it.owned }
     // sans page demandée : la première qui a déjà un autocollant
     val start = remember { album.indexOfFirst { it.id == page }.takeIf { it >= 0 } ?: album.indexOfFirst { it.owned > 0 }.coerceAtLeast(0) }
@@ -116,7 +123,7 @@ internal fun StickerAlbumScreen(page: String, onOpenActivity: (String) -> Unit, 
         }
     }
 
-    PaperScenery(MenuTheme.CREATE, deep = true) {
+    Box(Modifier.fillMaxSize()) {
         BoxWithConstraints(Modifier.fillMaxSize()) {
             // téléphone en paysage : les onglets rejoignent l'en-tête, toute la hauteur est pour la page
             val low = maxHeight < 500.dp
@@ -204,7 +211,7 @@ private fun PageTab(p: AlbumPage, on: Boolean, onClick: () -> Unit) {
 /** Une feuille de l'album : la reliure, le titre, les autocollants, et le chemin pour gagner ceux qui manquent. */
 @Composable
 private fun AlbumSheet(p: AlbumPage, index: Int, modifier: Modifier, onPlay: () -> Unit, onHear: (Sticker) -> Unit) {
-    val done = p.owned == p.stickers.size
+    val done = p.owned == p.stickers.size; val title = stringResource(p.titleRes)
     BoxWithConstraints(modifier) {
         val low = maxHeight < 330.dp
         val narrow = maxWidth / LocalDensity.current.fontScale < 340.dp
@@ -225,7 +232,7 @@ private fun AlbumSheet(p: AlbumPage, index: Int, modifier: Modifier, onPlay: () 
                 Column(verticalArrangement = Arrangement.spacedBy(gap), horizontalAlignment = Alignment.CenterHorizontally) {
                     p.stickers.chunked(fit.cols).forEachIndexed { r, row ->
                         Row(horizontalArrangement = Arrangement.spacedBy(gap)) {
-                            row.forEachIndexed { c, s -> StickerSlot(s, r * fit.cols + c, fit.w.dp) { onHear(s) } }
+                            row.forEachIndexed { c, s -> StickerSlot(s, title, r * fit.cols + c, fit.w.dp) { onHear(s) } }
                         }
                     }
                 }
@@ -293,7 +300,7 @@ internal fun PlayPill(named: Boolean = true, onClick: () -> Unit) {
 
 /** Un autocollant collé un peu de travers, ou sa place en pointillés. Toucher : il saute et se fait entendre. */
 @Composable
-private fun StickerSlot(s: Sticker, index: Int, side: Dp, onTap: () -> Unit) {
+private fun StickerSlot(s: Sticker, page: String, index: Int, side: Dp, onTap: () -> Unit) {
     val scope = rememberCoroutineScope()
     val hop = remember { Animatable(0f) }
     var poke by remember { mutableIntStateOf(0) }
@@ -309,7 +316,7 @@ private fun StickerSlot(s: Sticker, index: Int, side: Dp, onTap: () -> Unit) {
                 scope.launch { hop.animateTo(1f, tween(110)); hop.animateTo(0f, spring(dampingRatio = 0.35f, stiffness = 420f)) }
                 onTap()
             }
-            .semantics { contentDescription = s.item?.spoken ?: "" },
+            .semantics { contentDescription = s.item?.spoken?.ifBlank { null } ?: page },
         contentAlignment = Alignment.Center
     ) {
         if (s.owned) Box(

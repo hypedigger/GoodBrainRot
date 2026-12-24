@@ -87,6 +87,11 @@ val TOP_HUBS = listOf(
 fun homeHubs(age: AgeBand): List<MenuEntry> = (if (age == AgeBand.AGE_3_4) TOP_HUBS.sortedBy { it.route != Routes.HUB_LITTLE } else TOP_HUBS) +
     MenuEntry(Routes.HOUSE, "", R.string.house_open, iconRes = R.drawable.ic_house)
 
+/** Le concert reste fermé tant que ses sons n'ont pas été écoutés et validés. */
+internal const val CONCERT_OPEN = false
+/** Le perroquet farceur aussi : ses voix transformées attendent d'être écoutées. */
+internal const val PARROT_OPEN = false
+
 /** Contenu de chaque hub. */
 fun hubChildren(hubRoute: String): List<MenuEntry> = when (hubRoute) {
     Routes.HUB_MUSIC -> listOf(
@@ -95,8 +100,9 @@ fun hubChildren(hubRoute: String): List<MenuEntry> = when (hubRoute) {
         MenuEntry(Routes.GUITAR, "🎸", R.string.activity_guitar, iconRes = R.drawable.ic_guitar),
         MenuEntry(Routes.MPC_HIPHOP, "🎛️", R.string.activity_mpc_hiphop, iconRes = R.drawable.ic_pad_vinyl),
         MenuEntry(Routes.MPC_ELECTRO, "🎚️", R.string.activity_mpc_electro, iconRes = R.drawable.ic_pad_synth),
-        MenuEntry(Routes.LEARN, "", R.string.activity_learn, iconRes = R.drawable.ic_learn)
-    )
+        MenuEntry(Routes.LEARN, "", R.string.activity_learn, iconRes = R.drawable.ic_learn),
+        MenuEntry(Routes.CONCERT, "", R.string.activity_concert, iconRes = R.drawable.ic_concert)
+    ).filter { CONCERT_OPEN || it.route != Routes.CONCERT }
     // Musique › Apprentissage : on choisit l'instrument sur lequel apprendre
     Routes.LEARN -> listOf(
         MenuEntry(Routes.learnList(LearnInstrument.PIANO.key), "", R.string.activity_piano, iconRes = R.drawable.ic_piano),
@@ -115,6 +121,9 @@ fun hubChildren(hubRoute: String): List<MenuEntry> = when (hubRoute) {
         MenuEntry(Routes.QUIZ_JOB, "👩‍🚒", R.string.activity_jobs, iconRes = R.drawable.ic_jobs)
     )
     Routes.HUB_DEVINE -> listOf(
+        MenuEntry(Routes.ADVENTURE, "", R.string.activity_adventure, iconRes = R.drawable.ic_adventure),
+        MenuEntry(Routes.SPACE, "", R.string.activity_space, iconRes = R.drawable.ic_space),
+        MenuEntry(Routes.BODY, "", R.string.activity_body, iconRes = R.drawable.ic_body),
         MenuEntry(Routes.QUIZ_LETTER, "🔤", R.string.album_letters, iconRes = R.drawable.ic_hub_guess),
         MenuEntry(Routes.QUIZ_NUMBER, "🔢", R.string.album_numbers, iconRes = R.drawable.ic_numbers),
         MenuEntry(Routes.QUIZ_COLOR, "🎨", R.string.activity_color, iconRes = R.drawable.ic_palette),
@@ -138,9 +147,10 @@ fun hubChildren(hubRoute: String): List<MenuEntry> = when (hubRoute) {
     Routes.HUB_LISTEN -> listOf(
         MenuEntry(Routes.ANIMAL_SOUNDS, "🐮", R.string.activity_animal_sounds, iconRes = R.drawable.ic_cow),
         MenuEntry(Routes.VEHICLES, "🚒", R.string.activity_vehicles, iconRes = R.drawable.ic_firetruck),
+        MenuEntry(Routes.PARROT, "", R.string.activity_parrot, iconRes = R.drawable.ic_parrot),
         MenuEntry(Routes.STORIES, "", R.string.stories_title, iconRes = R.drawable.ic_story_popup),
         MenuEntry(Routes.BEDTIME, "", R.string.bedtime_title, iconRes = R.drawable.ic_story_evening)
-    )
+    ).filter { PARROT_OPEN || it.route != Routes.PARROT }
     Routes.HUB_GAMES -> listOf(
         MenuEntry(Routes.SHMUP, "🚀", R.string.activity_shmup, iconRes = R.drawable.ic_shmup),
         MenuEntry(Routes.VROUM, "🚗", R.string.activity_vroum, iconRes = R.drawable.ic_vroum),
@@ -149,15 +159,19 @@ fun hubChildren(hubRoute: String): List<MenuEntry> = when (hubRoute) {
         MenuEntry(Routes.ARENA, "", R.string.activity_arena, iconRes = R.drawable.ic_arena),
         MenuEntry(Routes.BUBBLES, "💦", R.string.activity_bubbles, iconRes = R.drawable.ic_bubbles),
         MenuEntry(Routes.BALL, "", R.string.activity_ball, iconRes = R.drawable.ic_ball),
+        MenuEntry(Routes.CUBES, "", R.string.activity_cubes, iconRes = R.drawable.ic_cubes),
         MenuEntry(Routes.JELLY, "", R.string.activity_jelly, iconRes = R.drawable.ic_jelly),
         MenuEntry(Routes.STARS, "⭐", R.string.activity_stars, iconRes = R.drawable.ic_star),
+        MenuEntry(Routes.JUMP, "", R.string.activity_jump, iconRes = R.drawable.ic_jump),
+        MenuEntry(Routes.TOSS, "", R.string.activity_toss, iconRes = R.drawable.ic_toss),
         MenuEntry(Routes.SLING, "🍉", R.string.activity_sling, iconRes = R.drawable.ic_sling),
         MenuEntry(Routes.TROPHIES, "🏆", R.string.trophies_title, iconRes = R.drawable.ic_trophy)
     )
     Routes.HUB_CREATE -> listOf(
         MenuEntry(Routes.DRAWING, "🖍️", R.string.activity_drawing, iconRes = R.drawable.ic_hub_create),
         MenuEntry(Routes.SCRIBBLE, "", R.string.activity_scribble, iconRes = R.drawable.ic_scribble),
-        MenuEntry(Routes.MATTER, "", R.string.activity_matter, iconRes = R.drawable.ic_matter)
+        MenuEntry(Routes.MATTER, "", R.string.activity_matter, iconRes = R.drawable.ic_matter),
+        MenuEntry(Routes.MIRROR, "", R.string.activity_mirror, iconRes = R.drawable.ic_mirror)
     )
     // (Gribouillis est aussi dans Créer : les tout-petits le trouvent ici, leurs parents là-bas)
     Routes.HUB_LITTLE -> listOf(

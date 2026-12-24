@@ -31,6 +31,14 @@
     <string name="boat_dpad_desc">Direction pad: left and right</string>
     <string name="boat_btn_drift_desc">Drift button: hold to drift, let go for a turbo</string>
     <string name="activity_stars">Star rain</string>
+    <string name="activity_jump">Jump to the Stars</string>
+    <string name="jump_result">Cloud reached: %1$d. Stars caught: %2$d.</string>
+    <string name="activity_toss">The Big Throw</string>
+    <string name="toss_which">Which went farthest?</string>
+    <plurals name="toss_metres">
+        <item quantity="one">%d meter</item>
+        <item quantity="other">%d meters</item>
+    </plurals>
     <string name="activity_shmup">Crimson Sky</string>
     <string name="activity_vroum">Vroum Vrouuuuuuum</string>
     <string name="activity_garden">Zen Gardener</string>
@@ -64,7 +72,7 @@
     <string name="gz_t_m4">Shark shears</string>
     <string name="gz_t_m5">Titan\'s axe</string>
     <string name="gz_t_m6">Flame sword</string>
-    <string name="gz_t_e0">Moustache trimmer</string>
+    <string name="gz_t_e0">Mustache trimmer</string>
     <string name="gz_t_e1">Battery snips</string>
     <string name="gz_t_e2">Hedge trimmer</string>
     <string name="gz_t_e3">Garden lightsaber</string>
@@ -85,11 +93,12 @@
     <string name="vroum_v_car">Race car</string>
     <string name="vroum_v_monster">Monster truck</string>
     <string name="vroum_v_firetruck">Fire truck</string>
-    <string name="vroum_v_moto">Motorbike</string>
+    <string name="vroum_v_moto">Motorcycle</string>
     <string name="vroum_v_tank">Tank</string>
     <string name="vroum_v_dragon">Dragon</string>
     <string name="vroum_v_lion">Lion</string>
     <string name="vroum_next">Next</string>
+    <string name="vroum_prev">Previous</string>
     <string name="vroum_pick_level">Pick your road</string>
     <string name="vroum_trick">TRICK!</string>
     <string name="vroum_cannons">CANNONS!</string>
@@ -313,7 +322,7 @@
     <string name="gz_missed">Missed!</string>
     <string name="gz_fast">Fast!</string>
     <string name="gz_rush_hint">Cut the shoots as they pop out of the hedge, before they grow too long!</string>
-    <string name="vroum_v_excavator">Digger</string>
+    <string name="vroum_v_excavator">Excavator</string>
     <string name="vroum_v_bear">Bear</string>
     <string name="vroum_jumped">Jumped!</string>
     <string name="vroum_theme_beach">Tropical beach</string>
@@ -328,7 +337,7 @@
     <string name="vroum_theme_spooky">Haunted manor</string>
     <string name="vroum_theme_circuit">Grand Prix</string>
     <string name="vroum_theme_ice">Ice floe</string>
-    <string name="vroum_theme_works">Building site</string>
+    <string name="vroum_theme_works">Construction site</string>
     <string name="vroum_theme_sky">Cloud kingdom</string>
     <string name="vroum_theme_cyber">Cyber neon</string>
     <string name="vroum_tip_forest">The classic</string>
@@ -385,6 +394,7 @@
     <string name="vroum_w_flame">FLAMES!</string>
     <string name="vroum_w_magnet">MAGNET!</string>
     <string name="vroum_w_shield">SHIELD!</string>
+    <string name="vroum_w_jelly">Jelly</string>
     <string name="vroum_boost">BOOST</string>
     <string name="vroum_res_takedowns">Takedowns: %1$d</string>
     <string name="vroum_tuto_boost">Tap BOOST to burn one bar. Ram cars from behind, dodge the ones with headlights!</string>
@@ -394,7 +404,7 @@
     <string name="vroum_res_time">Time left: +%1$d</string>
     <string name="vroum_res_combo">Best streak: %1$d</string>
     <string name="vroum_res_near">Close calls: %1$d</string>
-    <string name="gz_rotate_hint">↔️ Slide at the bottom to turn the plant</string>
+    <string name="gz_rotate_hint">Slide at the bottom to turn the plant</string>
     <string name="crash_title">Crash report</string>
     <string name="crash_share">Share</string>
     <string name="crash_clear">Dismiss</string>
@@ -415,7 +425,7 @@
     <string name="activity_instruments">Instruments</string>
     <string name="inst_drums">Drums</string>
     <string name="quiz_review">Review</string>
-    <string name="quiz_review_hint">Review mode: the ones to practise again</string>
+    <string name="quiz_review_hint">Review mode: the ones to practice again</string>
     <string name="flag_fr">France</string>
     <string name="flag_it">Italy</string>
     <string name="flag_be">Belgium</string>
@@ -505,7 +515,7 @@
     <string name="job_garbage_collector">Garbage collector</string>
     <string name="job_diver">Diver</string>
     <string name="job_zookeeper">Zookeeper</string>
-    <string name="job_footballer">Footballer</string>
+    <string name="job_footballer">Soccer player</string>
     <string name="job_pharmacist">Pharmacist</string>
     <string name="job_programmer">Programmer</string>
     <string name="vroum_draft">SLIPSTREAM!</string>
@@ -518,7 +528,7 @@
     <string name="vroum_rank_3">Champion</string>
     <string name="vroum_rank_4">Superstar</string>
     <string name="vroum_rank_5">Legend</string>
-    <string name="vroum_licence">Driver\'s licence</string>
+    <string name="vroum_licence">Driver\'s license</string>
     <string name="vroum_unlock">Unlock  %1$d</string>
     <string name="vroum_missing">%1$d more to go</string>
     <string name="vroum_album">Sticker album</string>
@@ -660,7 +670,7 @@
     <string name="arena_new_power">New power!</string>
     <string name="arena_stronger">Stronger!</string>
     <string name="arena_grown">All grown up!</string>
-    <string name="arena_learnt_with">You learnt it with:</string>
+    <string name="arena_learnt_with">You learned it with:</string>
     <string name="arena_since_ever">From the very start</string>
     <string name="arena_won">You win!</string>
     <string name="arena_lost">What a laugh!</string>
@@ -668,7 +678,7 @@
     <string name="arena_nice_jump">Nice jump!</string>
     <string name="arena_perfect">Perfect!</string>
     <string name="arena_kind">Buddy</string>
-    <string name="arena_colour">Colour</string>
+    <string name="arena_colour">Color</string>
     <string name="arena_hat">Hat</string>
     <string name="arena_foam">Foam toy</string>
     <string name="arena_gift">A present after a few more matches</string>
@@ -711,7 +721,7 @@
     <string name="story_prev">Page before</string>
     <string name="story_skin">Skin</string>
     <string name="story_hair">Hair</string>
-    <string name="story_hair_color">Hair colour</string>
+    <string name="story_hair_color">Hair color</string>
     <string name="story_wear">Clothes</string>
     <string name="story_glasses">Glasses</string>
     <string name="story_tell">Tell me a story</string>

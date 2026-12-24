@@ -53,7 +53,7 @@ internal class HouseScene(val mascot: Mascot, hues: IntArray, walls: IntArray, p
     /** Haut et bas de l'écran pris par l'interface, en part de la hauteur : la pièce se cadre entre les deux. */
     @Volatile var top = 0.10f; @Volatile var bottom = 0.10f
 
-    init { set(hues, walls, false); things[Piece.LAMP.ordinal].on = night; things[Piece.PENDANT.ordinal].on = night; things[Piece.STAR.ordinal].on = night }
+    init { for (p in listOf(Piece.LAMP, Piece.PENDANT, Piece.STAR)) things[p.ordinal].on = night; set(hues, walls, false) }      // (allumées d'abord : la teinte en dépend)
 
     @Synchronized fun set(hues: IntArray, walls: IntArray, show: Boolean = true) {
         for (t in things) { val h = hues[t.p.ordinal]

@@ -142,7 +142,7 @@ internal fun TenStage(n: Int, picture: Trimmed, marks: Map<Int, Int>, modifier: 
                         BoxWithConstraints(Modifier.size(w.dp, h.dp).popIn(n * 100 + i, 60L * i)) {
                             val lit = box && i in marks
                             if (box) Box(
-                                Modifier.fillMaxSize().then(if (onTap == null) Modifier else Modifier.clickable(remember { MutableInteractionSource() }, null, role = Role.Button) { onTap(i) })
+                                Modifier.fillMaxSize().then(if (onTap == null) Modifier else Modifier.clickable(remember { MutableInteractionSource() }, null, role = Role.Button) { onTap(i) }.semantics { contentDescription = "10" })
                                     .quizPaper(i * 3 + 2, 12.dp, color = if (lit) Color(0xFFFFE99A) else Color(0xFFFFFDF6), lift = 3.dp)
                             )
                             val cell = minOf(maxWidth / 5.4f, maxHeight / 2.3f)
@@ -151,7 +151,7 @@ internal fun TenStage(n: Int, picture: Trimmed, marks: Map<Int, Int>, modifier: 
                                     for (c in 0..4) {
                                         val k = r * 5 + c; val here = box || k < ones; val one = 100 + k; val on = !box && one in marks
                                         Box(
-                                            Modifier.size(cell).then(if (box || onTap == null || !here) Modifier else Modifier.clickable(remember { MutableInteractionSource() }, null, role = Role.Button) { onTap(one) }),
+                                            Modifier.size(cell).then(if (box || onTap == null || !here) Modifier else Modifier.clickable(remember { MutableInteractionSource() }, null, role = Role.Button) { onTap(one) }.semantics { contentDescription = "1" }),
                                             contentAlignment = Alignment.Center
                                         ) {
                                             Canvas(Modifier.fillMaxSize()) {
@@ -231,7 +231,7 @@ internal fun CompareScreen(onBack: () -> Unit, onOpenReward: (String) -> Unit) {
         // deux tas, côte à côte ou l'un sur l'autre selon l'écran
         BoxWithConstraints(md) {
             val aspect = if (maxWidth > maxHeight) 0.95f else 1.35f
-            Choices(s, listOf("a" to q.a, "b" to q.b), { it.first }, best, Modifier.fillMaxSize(), aspect = aspect, maxTile = 520.dp, minCols = 1, onTap = {
+            Choices(s, listOf("a" to q.a, "b" to q.b), { it.first }, best, Modifier.fillMaxSize(), aspect = aspect, maxTile = 520.dp, minCols = 1, nameOf = { "${it.second}" }, onTap = {
                 if (it.first == best) s.right(id, item) { delay(200) } else s.wrong(id, it.first, "${it.second}")
             }) { (_, n) ->
                 Column(Modifier.fillMaxSize().padding(8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
@@ -368,7 +368,7 @@ internal fun ClockScreen(onBack: () -> Unit, onOpenReward: (String) -> Unit) {
     val t = remember(s.round) { MathRules.time(m.level, Random) }
     val set = s.index % 2 == 1            // une fois sur deux, c'est l'enfant qui règle l'horloge
     val step = if (m.level == 3) 15 else 30
-    val times = remember(s.round) { MathRules.times(t, m.level, ANSWERS, Random) }
+    val times = remember(s.round) { MathRules.times(t, m.level, ANSWERS, Random) }; val digits = times.associateWith { written(it) }
     var mine by remember(s.round) { mutableStateOf(MathRules.Time(12, 0).let { if (it == t) MathRules.Time(6, 0) else it }) }
     val id = "${t.h}:${t.m}"; val phrase = phrases[t.phrase]
     val ask = if (set) stringResource(R.string.maths_set_clock) else stringResource(R.string.maths_what_time)
@@ -399,7 +399,7 @@ internal fun ClockScreen(onBack: () -> Unit, onOpenReward: (String) -> Unit) {
             PaperButton(ok, ok, true, Modifier.widthIn(max = if (bigScreen()) 420.dp else 300.dp).fillMaxWidth().height(if (bigScreen()) 76.dp else 60.dp).onGloballyPositioned { s.target = it.boundsInRoot() }, { checkMark(it) }) {
                 if (s.open) { if (mine == t) won() else s.wrong(id, "$mine", phrases[mine.phrase]) }
             }
-        } else Choices(s, times, { "${it.h}:${it.m}" }, id, md, aspect = 1.7f, maxTile = 260.dp, onTap = { if (it == t) won() else s.wrong(id, "${it.h}:${it.m}", phrases[it.phrase]) }) {
+        } else Choices(s, times, { "${it.h}:${it.m}" }, id, md, aspect = 1.7f, maxTile = 260.dp, nameOf = { digits[it].orEmpty() }, onTap = { if (it == t) won() else s.wrong(id, "${it.h}:${it.m}", phrases[it.phrase]) }) {
             QuizText(written(it), maxSp = (if (bigScreen()) 64f else 40f) * (if (m.level > 1) 0.68f else 1f), modifier = Modifier.padding(horizontal = 8.dp))
         }
     }

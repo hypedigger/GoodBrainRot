@@ -161,7 +161,7 @@
   {"key": "cockatoo", "names": {"en": "cockatoo", "fr": "cacatoès", "it": "cacatua", "es": "cacatúa", "ru": "какаду"}, "rank": 160},
   {"key": "macaw", "names": {"en": "macaw", "fr": "ara", "it": "ara", "es": "guacamayo", "ru": "ара"}, "rank": 161},
   {"key": "crane_bird", "names": {"en": "crane", "fr": "grue", "it": "gru", "es": "grulla", "ru": "журавль"}, "rank": 162},
-  {"key": "tarantula", "names": {"en": "tarantula", "fr": "mygale", "it": "tarantola", "es": "tarántula", "ru": "тарантул"}, "rank": 163},
+  {"key": "tarantula", "names": {"en": "tarantula", "fr": "mygale", "it": "tarantola", "es": "tarántula", "ru": "птицеед"}, "rank": 163},
   {"key": "centipede", "names": {"en": "centipede", "fr": "mille-pattes", "it": "centopiedi", "es": "ciempiés", "ru": "сороконожка"}, "rank": 164},
   {"key": "pufferfish", "names": {"en": "pufferfish", "fr": "poisson-globe", "it": "pesce palla", "es": "pez globo", "ru": "рыба-шар"}, "rank": 165},
   {"key": "manta_ray", "names": {"en": "manta ray", "fr": "raie manta", "it": "manta", "es": "mantarraya", "ru": "манта"}, "rank": 166},

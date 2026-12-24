@@ -1,5 +1,8 @@
 package com.goodbrainrot.app.ui
 
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.animation.Crossfade
 import androidx.compose.animation.core.Animatable
@@ -208,7 +211,8 @@ internal fun MenuHeader(title: String, step: Int, onBack: () -> Unit, trailing: 
 /** Flèche ronde translucide (précédent / suivant du carrousel). */
 @Composable
 internal fun ArrowButton(left: Boolean, enabled: Boolean, modifier: Modifier = Modifier, fill: Color = M_GLASS, onClick: () -> Unit) {
-    Box(modifier.size(46.dp).partyKeep().alpha(if (enabled) 1f else 0.25f).clip(CircleShape).background(fill).border(1.5.dp, Color.White.copy(alpha = 0.5f), CircleShape)
+    val name = stringResource(if (left) R.string.vroum_prev else R.string.vroum_next)
+    Box(modifier.size(46.dp).semantics { contentDescription = name; role = androidx.compose.ui.semantics.Role.Button }.partyKeep().alpha(if (enabled) 1f else 0.25f).clip(CircleShape).background(fill).border(1.5.dp, Color.White.copy(alpha = 0.5f), CircleShape)
         .clickableNoRipple { if (enabled) onClick() else SoundEngine.playVvUiLocked() }, contentAlignment = Alignment.Center) {
         Canvas(Modifier.size(20.dp)) {
             val w = size.width; val h = size.height
@@ -328,7 +332,8 @@ internal fun GarageScreen(spr: VSprites, vehicle: Int, colors: List<Color>, onBa
             items(VEHICLES.size) { i ->
                 val sel = i == cur
                 val sc by animateFloatAsState(if (sel) 1.12f else 1f, spring(dampingRatio = 0.55f), label = "thumb")
-                Box(Modifier.size(62.dp).scale(sc).clip(RoundedCornerShape(18.dp))
+                val ride = stringResource(VEHICLES[i].nameRes)
+                Box(Modifier.size(62.dp).semantics { contentDescription = ride; role = androidx.compose.ui.semantics.Role.Button }.scale(sc).clip(RoundedCornerShape(18.dp))
                     .background(if (sel) Brush.verticalGradient(listOf(colors[i], lerpColor(colors[i], Color.Black, 0.35f))) else Brush.verticalGradient(listOf(M_GLASS, M_GLASS)))
                     .border(if (sel) 3.dp else 1.dp, if (sel) Color.White else Color.White.copy(alpha = 0.25f), RoundedCornerShape(18.dp))
                     .clickableNoRipple { scope.launch { pager.animateScrollToPage(i) } }, contentAlignment = Alignment.Center) {
@@ -555,7 +560,8 @@ internal fun RaceSetupScreen(spr: VSprites, vehicle: Int, themeIdx: Int, diff: I
                 MenuHeader(stringResource(R.string.vroum_pick_level), 3, onBack) {
                     // rappel du bolide choisi : on tape dessus pour revenir au garage
                     spr.fronts.getOrNull(vehicle)?.let {
-                        Box(Modifier.size(50.dp).clip(CircleShape).background(M_GLASS).border(2.dp, Color.White.copy(alpha = 0.6f), CircleShape).clickableNoRipple(onBack), contentAlignment = Alignment.Center) {
+                        val ride = stringResource(R.string.vroum_choose)
+                        Box(Modifier.size(50.dp).semantics { contentDescription = ride; role = androidx.compose.ui.semantics.Role.Button }.clip(CircleShape).background(M_GLASS).border(2.dp, Color.White.copy(alpha = 0.6f), CircleShape).clickableNoRipple(onBack), contentAlignment = Alignment.Center) {
                             Image(BitmapPainter(it), null, Modifier.fillMaxSize().padding(6.dp), contentScale = ContentScale.Fit)
                         }
                     }
@@ -934,7 +940,8 @@ internal fun CupSelectScreen(spr: VSprites, vehicle: Int, cupIdx: Int, diff: Int
             val header: @Composable () -> Unit = {
                 MenuHeader(stringResource(R.string.vroum_pick_cup), 3, onBack) {
                     spr.fronts.getOrNull(vehicle)?.let {
-                        Box(Modifier.size(50.dp).clip(CircleShape).background(Color(0x55120C2E)).border(2.dp, Color.White.copy(alpha = 0.6f), CircleShape).clickableNoRipple(onBack), contentAlignment = Alignment.Center) {
+                        val ride = stringResource(R.string.vroum_choose)
+                        Box(Modifier.size(50.dp).semantics { contentDescription = ride; role = androidx.compose.ui.semantics.Role.Button }.clip(CircleShape).background(Color(0x55120C2E)).border(2.dp, Color.White.copy(alpha = 0.6f), CircleShape).clickableNoRipple(onBack), contentAlignment = Alignment.Center) {
                             Image(BitmapPainter(it), null, Modifier.fillMaxSize().padding(6.dp), contentScale = ContentScale.Fit, colorFilter = paintFilter(vroumPaintOf(vehicle, look)))
                         }
                     }

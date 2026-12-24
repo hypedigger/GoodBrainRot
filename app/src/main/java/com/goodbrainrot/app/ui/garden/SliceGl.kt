@@ -181,9 +181,15 @@ internal object SliceGpu {
     var shaders: SliceShaders.Set? = null
     fun sync(r: GardenRenderer): Int {
         if (renderer.get() !== r || r.surfaceGen != surf) {
-            renderer = java.lang.ref.WeakReference(r); surf = r.surfaceGen; gen = ++counter; shaders = null
+            renderer = java.lang.ref.WeakReference(r); surf = r.surfaceGen; gen = ++counter; shaders = null; asked = false
         }
         return gen
+    }
+    private var asked = false
+    /** Les programmes du contexte courant (après [sync]) ; null tant qu'ils se compilent, un par image. Refusés : [GardenRenderer.failed]. */
+    fun shaders(r: GardenRenderer): SliceShaders.Set? {
+        if (!asked) { asked = true; val g = gen; SliceShaders.build(r.loader) { if (it == null) r.failed = true else if (g == gen) shaders = it } }
+        return shaders
     }
 }
 
@@ -572,16 +578,13 @@ void main() {
 
     class Set(val lit: SProg, val cut: SProg, val cap: SProg, val gravel: SProg, val water: SProg, val sky: SProg, val fx: SProg)
 
-    /** Compile tous les programmes ; null si l'un d'eux échoue (l'écran de jeu revient alors au menu). */
-    fun build(): Set? {
-        val lit = link(LIT_VS, PREC + LIGHT + LIT_FS) ?: return null
-        val cut = link(LIT_VS, "#define CUT\n" + PREC + LIGHT + LIT_FS) ?: return null
-        val cap = link(CAP_VS, PREC + LIGHT + CAP_FS) ?: return null
-        val gravel = link(LIT_VS, PREC + LIGHT + GRAVEL_FS) ?: return null
-        val water = link(LIT_VS, PREC + LIGHT + WATER_FS) ?: return null
-        val sky = link(SKY_VS, PREC + SKY_FS) ?: return null
-        val fx = link(FX_VS, PREC + LIGHT + FX_FS) ?: return null
-        return Set(SProg(lit), SProg(cut), SProg(cap), SProg(gravel), SProg(water), SProg(sky), SProg(fx))
+    /** Compile tous les programmes, un pas chacun ; [done] reçoit null si l'un d'eux échoue (l'écran de jeu revient alors au menu). */
+    fun build(loader: com.goodbrainrot.app.ui.GlLoader, done: (Set?) -> Unit) {
+        val srcs = listOf(LIT_VS to PREC + LIGHT + LIT_FS, LIT_VS to "#define CUT\n" + PREC + LIGHT + LIT_FS, CAP_VS to PREC + LIGHT + CAP_FS, LIT_VS to PREC + LIGHT + GRAVEL_FS,
+            LIT_VS to PREC + LIGHT + WATER_FS, SKY_VS to PREC + SKY_FS, FX_VS to PREC + LIGHT + FX_FS)
+        val p = arrayOfNulls<SProg>(srcs.size)
+        for ((i, s) in srcs.withIndex()) loader.add { p[i] = link(s.first, s.second)?.let { SProg(it) } }
+        loader.add { done(if (p.any { it == null }) null else Set(p[0]!!, p[1]!!, p[2]!!, p[3]!!, p[4]!!, p[5]!!, p[6]!!)) }
     }
 
     private fun compile(type: Int, src: String): Int {

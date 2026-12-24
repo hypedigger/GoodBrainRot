@@ -6,7 +6,6 @@
     <string name="party_relight">Light them again</string>
     <string name="party_hint_blow">Blow!</string>
     <string name="party_hint_finger">Swipe over the flames</string>
-    <string name="party_mic_title">For parents</string>
     <string name="party_mic_text">The microphone is only used to feel the child blowing on the candles: nothing is recorded or sent.</string>
     <string name="party_mic_yes">Use the microphone</string>
     <string name="party_mic_no">With a finger</string>
@@ -22,7 +21,7 @@
     <string name="birthday_month">Month</string>
     <string name="birthday_year">Year of birth</string>
     <string name="mascot_say_party_day">Happy birthday! I have a cake for you!</string>
-    <string name="mascot_say_party_try">Let us practise for your birthday!</string>
+    <string name="mascot_say_party_try">Let\'s practice for your birthday!</string>
     <string name="mascot_say_party_blow">Blow on the candles, nice and hard!</string>
     <string name="mascot_say_party_finger">Swipe your finger over the flames!</string>
     <string name="mascot_say_party_out">Hooray! All the candles are out!</string>

@@ -25,13 +25,9 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -59,15 +55,13 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.goodbrainrot.app.Haptics
 import com.goodbrainrot.app.R
+import com.goodbrainrot.app.ui.ParentSheet
 import com.goodbrainrot.app.Settings
 import com.goodbrainrot.app.audio.BrainRotSfx
 import com.goodbrainrot.app.audio.Instruments
@@ -197,7 +191,13 @@ fun PartyScreen(onBack: () -> Unit) {
         })
         Box(Modifier.fillMaxSize().unbleed()) {
         PartyUi(real, out, ready && !out && !asking, hearing, mic, { scene.breath }, onMic = { if (mic) choose(false) else if (breath.allowed) choose(true) else asking = true }, onRelight = { scene.relight(); out = false })
-        AnimatedVisibility(asking, Modifier.align(Alignment.Center), enter = fadeIn(), exit = fadeOut()) { MicCard(onYes = { ask.launch(Manifest.permission.RECORD_AUDIO) }, onNo = { choose(false) }) }
+        }
+        // (un mot pour les parents, avant que le téléphone ne demande l'accès au micro)
+        AnimatedVisibility(asking, enter = fadeIn(), exit = fadeOut()) {
+            ParentSheet(stringResource(R.string.party_mic_text), stringResource(R.string.party_mic_yes), stringResource(R.string.party_mic_no), canYes = true, icon = { microphone(QuizInk, true) },
+                onYes = { ask.launch(Manifest.permission.RECORD_AUDIO) }, onNo = { choose(false) })
+        }
+        Box(Modifier.fillMaxSize().unbleed()) {
         BackButton(onBack = onBack, modifier = Modifier.align(Alignment.TopStart).padding(start = 4.dp))
         }
     }
@@ -237,24 +237,6 @@ private fun BoxScope.PartyUi(real: Boolean, out: Boolean, blowing: Boolean, hear
         Box(
             Modifier.align(Alignment.TopEnd).clickable(remember { MutableInteractionSource() }, null, role = Role.Button, onClick = onMic).semantics { contentDescription = label }.size(60.dp).padding(10.dp).menuGlass(14.dp), contentAlignment = Alignment.Center
         ) { Canvas(Modifier.size(24.dp)) { val r = if (hearing) ring.floatValue else 0f; if (r > 0.02f) drawCircle(Color(0x6658B4FF), size.width * (0.45f + 0.35f * r)); microphone(if (mic) QuizInk else Color(0xFF9A92A6), mic) } }
-    }
-}
-
-/** Un mot pour les parents, avant que le téléphone ne demande l'accès au micro. */
-@Composable
-private fun MicCard(onYes: () -> Unit, onNo: () -> Unit) {
-    Column(
-        Modifier.padding(horizontal = 18.dp, vertical = 8.dp).widthIn(max = 440.dp).quizPaper(31, 26.dp).verticalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 14.dp),
-        horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(10.dp)
-    ) {
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) { Canvas(Modifier.size(30.dp)) { microphone(QuizInk, true) }; QuizText(stringResource(R.string.party_mic_title), maxSp = 21f) }
-        Text(stringResource(R.string.party_mic_text), fontSize = 15.sp, lineHeight = 20.sp, color = QuizInk, textAlign = TextAlign.Center)
-        Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
-            @Composable fun pill(text: String, back: Color, ink: Color, seed: Int, m: Modifier, onClick: () -> Unit) = Box(m.quizPaper(seed, 20.dp, color = back, lift = 3.dp).clickable(remember { MutableInteractionSource() }, null, role = Role.Button, onClick = onClick).heightIn(min = 54.dp).padding(horizontal = 10.dp, vertical = 6.dp), contentAlignment = Alignment.Center) {
-                QuizText(text, maxSp = 17f, maxLines = 2, color = ink, weight = FontWeight.Bold) }
-            pill(stringResource(R.string.party_mic_no), Color(0xFFF1EAF5), QuizInk, 5, Modifier.weight(0.44f), onNo)
-            pill(stringResource(R.string.party_mic_yes), Color(0xFF3FB673), Color.White, 6, Modifier.weight(0.56f), onYes)
-        }
     }
 }
 

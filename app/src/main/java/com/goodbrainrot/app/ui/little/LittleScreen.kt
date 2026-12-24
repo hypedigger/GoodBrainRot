@@ -100,7 +100,7 @@ private fun sceneOf(kind: LittleKind) = when (kind) {
 
 /** Nombre de pièces choisi à la main (0 : selon l'âge). */
 private const val PIECES_KEY = "little_pieces"
-private fun seenKey(kind: LittleKind) = "little_seen_${kind.key}"
+internal fun seenKey(kind: LittleKind) = "little_seen_${kind.key}"
 
 private class Turn(val game: LittleGame, val promptRes: Int)
 
@@ -215,6 +215,7 @@ internal fun LittleScreen(kind: LittleKind, onBack: () -> Unit, onOpenReward: (S
                 if (kind == LittleKind.PUZZLE) {
                     val now = if (pieces in PIECES) pieces else puzzlePieces(Profiles.current().age, round)
                     PiecesChip(now) {
+                        if (turn.game.toys.all { it.placed }) return@PiecesChip      // puzzle fini : on laisse la fête aller au bout
                         val all = PIECES.keys.toList(); pieces = all[(all.indexOf(now) + 1) % all.size]; ChildData.put(PIECES_KEY to pieces)
                     }
                 }

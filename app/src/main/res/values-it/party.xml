@@ -6,7 +6,6 @@
     <string name="party_relight">Riaccendi</string>
     <string name="party_hint_blow">Soffia!</string>
     <string name="party_hint_finger">Passa il dito sulle fiamme</string>
-    <string name="party_mic_title">Per i genitori</string>
     <string name="party_mic_text">Il microfono serve solo a sentire il soffio sulle candeline: niente viene registrato o inviato.</string>
     <string name="party_mic_yes">Usa il microfono</string>
     <string name="party_mic_no">Con il dito</string>

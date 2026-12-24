@@ -58,6 +58,8 @@ import androidx.lifecycle.LifecycleEventObserver
 import com.goodbrainrot.app.R
 import com.goodbrainrot.app.audio.Tts
 import com.goodbrainrot.app.ui.BackButton
+import com.goodbrainrot.app.ui.GamePauseMenu
+import com.goodbrainrot.app.ui.rememberGamePause
 import com.goodbrainrot.app.ui.KeepFullFrameRate
 import com.goodbrainrot.app.ui.QuizFont
 import com.goodbrainrot.app.ui.QuizInk
@@ -125,7 +127,11 @@ fun SlingScreen(onBack: () -> Unit, onOpenReward: (String) -> Unit = {}) {
             for (w in 0 until Worlds.COUNT) SlingMeshes.world(w)
         }
     }
-    androidx.activity.compose.BackHandler(enabled = tower != null) { tower = null }
+    var ended by remember { mutableStateOf(false) }        // la tour est tombée : l'écran de fin est là
+    val playing = tower != null && !ended && !failed
+    androidx.activity.compose.BackHandler(enabled = tower != null && !playing) { tower = null }
+    val pause = rememberGamePause(playing)
+    LaunchedEffect(pause.open) { game.cancel() }
 
     Box(Modifier.bleed().fillMaxSize().background(Brush.verticalGradient(listOf(Color(0xFF6FBDF2), Color(0xFFD8F1FF))))) {
         if (!failed) AndroidView(factory = { view.also { it.onResume() } }, modifier = Modifier.fillMaxSize())
@@ -136,14 +142,15 @@ fun SlingScreen(onBack: () -> Unit, onOpenReward: (String) -> Unit = {}) {
                 else -> Unit
             }
         }
-        tower?.let { t -> if (!failed) SlingPlay(game, renderer, t, onReward = onOpenReward, onFruit = { SlingMemory.fruit = it; game.choose(it) }, onReplay = { game.play(t) }, onNext = { val l = Towers.ALL; val n = l[(l.indexOf(t) + 1) % l.size]; world = n.world; tower = n }, onMenu = { tower = null }) }
-        Box(Modifier.fillMaxSize().unbleed()) { BackButton(onBack = { if (tower != null) tower = null else onBack() }, modifier = Modifier.align(Alignment.TopStart)) }
+        tower?.let { t -> if (!failed) SlingPlay(game, renderer, t, onReward = onOpenReward, onFruit = { SlingMemory.fruit = it; game.choose(it) }, onReplay = { game.play(t) }, onNext = { val l = Towers.ALL; val n = l[(l.indexOf(t) + 1) % l.size]; world = n.world; tower = n }, onMenu = { tower = null }, onEnded = { ended = it }) }
+        Box(Modifier.fillMaxSize().unbleed()) { BackButton(onBack = { if (playing) pause.show() else if (tower != null) tower = null else onBack() }, modifier = Modifier.align(Alignment.TopStart)) }
+        GamePauseMenu(pause, Color(0xFFC22B45), onRestart = { tower?.let { game.play(it) } }, onQuit = { tower = null })
     }
 }
 
 /** Une partie : tout ce qui se pose sur la 3D. */
 @Composable
-private fun SlingPlay(game: SlingGame, renderer: SlingRenderer, tower: Tower, onReward: (String) -> Unit, onFruit: (Int) -> Unit, onReplay: () -> Unit, onNext: () -> Unit, onMenu: () -> Unit) {
+private fun SlingPlay(game: SlingGame, renderer: SlingRenderer, tower: Tower, onReward: (String) -> Unit, onFruit: (Int) -> Unit, onReplay: () -> Unit, onNext: () -> Unit, onMenu: () -> Unit, onEnded: (Boolean) -> Unit) {
     KeepFullFrameRate()
     var state by remember { mutableIntStateOf(SlingGame.BUILD) }
     var fallen by remember { mutableIntStateOf(0) }
@@ -174,6 +181,7 @@ private fun SlingPlay(game: SlingGame, renderer: SlingRenderer, tower: Tower, on
         }
     }
     LaunchedEffect(won) {
+        onEnded(won != null)
         val w = won ?: return@LaunchedEffect
         delay(500); if (word != null) { Tts.speak(word); delay(1100) }
         Tts.speak(cheers[w.stars - 1])

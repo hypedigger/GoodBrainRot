@@ -335,7 +335,7 @@ internal fun bestGrid(n: Int, w: Float, h: Float, gap: Float, aspect: Float = 1f
 @Composable
 internal fun <T> Choices(
     s: Series, items: List<T>, keyOf: (T) -> String, target: String, modifier: Modifier, aspect: Float = 1f, maxTile: Dp = 220.dp, minCols: Int = 2,
-    onTap: (T) -> Unit, content: @Composable BoxScope.(T) -> Unit
+    nameOf: (T) -> String = keyOf, onTap: (T) -> Unit, content: @Composable BoxScope.(T) -> Unit
 ) {
     // la réponse dans le journal (tests automatisés) : adb shell setprop log.tag.SchoolRound DEBUG
     LaunchedEffect(s.round) { if (Log.isLoggable("SchoolRound", Log.DEBUG)) Log.d("SchoolRound", "${s.round} $target") }
@@ -356,7 +356,7 @@ internal fun <T> Choices(
                     row.forEachIndexed { c, item ->
                         val k = keyOf(item)
                         key(s.round, k) {
-                            ChoiceTile(s, k, k == target, r * cols + c, Modifier.size(w.dp, h.dp), last = k == target && items.all { val o = keyOf(it); o == k || o in s.tried || o in s.faded }, onTap = { if (s.open) onTap(item) }) { content(item) }
+                            ChoiceTile(s, k, nameOf(item), k == target, r * cols + c, Modifier.size(w.dp, h.dp), last = k == target && items.all { val o = keyOf(it); o == k || o in s.tried || o in s.faded }, onTap = { if (s.open) onTap(item) }) { content(item) }
                         }
                     }
                 }
@@ -366,7 +366,7 @@ internal fun <T> Choices(
 }
 
 @Composable
-private fun ChoiceTile(s: Series, k: String, target: Boolean, index: Int, modifier: Modifier, last: Boolean, onTap: () -> Unit, content: @Composable BoxScope.() -> Unit) {
+private fun ChoiceTile(s: Series, k: String, name: String, target: Boolean, index: Int, modifier: Modifier, last: Boolean, onTap: () -> Unit, content: @Composable BoxScope.() -> Unit) {
     val tried = k in s.tried; val faded = k in s.faded; val solved = s.solved
     val interaction = remember { MutableInteractionSource() }
     val pressed by interaction.collectIsPressedAsState()
@@ -391,7 +391,7 @@ private fun ChoiceTile(s: Series, k: String, target: Boolean, index: Int, modifi
                 scaleX = z; scaleY = z; rotationZ = shake.value; this.alpha = alpha * (appear.value * 1.5f).coerceIn(0f, 1f)
             }
             .clickable(interactionSource = interaction, indication = null, role = Role.Button, enabled = !faded && !tried, onClick = onTap)
-            .semantics { contentDescription = k }
+            .semantics { contentDescription = name }
     ) {
         Box(Modifier.fillMaxSize().quizPaper(index * 7 + 3, 22.dp).padding(5.dp).clip(RoundedCornerShape(17.dp)).background(ChoiceTints[index % ChoiceTints.size]), contentAlignment = Alignment.Center, content = content)
         if (solved && target) WinFrame(Modifier.fillMaxSize(), corner = 22.dp)

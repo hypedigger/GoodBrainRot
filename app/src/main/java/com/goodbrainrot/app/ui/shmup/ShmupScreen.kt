@@ -47,6 +47,8 @@ import com.goodbrainrot.app.audio.SoundEngine
 import com.goodbrainrot.app.data.HighScores
 import com.goodbrainrot.app.findActivity
 import com.goodbrainrot.app.ui.ArtList
+import com.goodbrainrot.app.ui.GamePauseMenu
+import com.goodbrainrot.app.ui.rememberGamePause
 import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.roundToInt
@@ -210,6 +212,12 @@ fun ShmupScreen(onBack: () -> Unit) {
 
     DisposableEffect(Unit) { onDispose { GameMusic.stop() } }
 
+    // menu pause pendant tout un stage (intro, combat, mort du boss, envol, bilan) : gèle aussi le directeur et les minuteries
+    val pause = rememberGamePause(when (phase) {
+        ShPhase.INTRO, ShPhase.PLAYING, ShPhase.LEVEL_CLEAR, ShPhase.BOSS_DYING, ShPhase.SHIP_EXIT, ShPhase.DEATH, ShPhase.STAGE_RESULT -> true
+        else -> false
+    })
+    LaunchedEffect(pause.open) { shmupAppPaused = pause.open }
     // PAUSE quand l'app passe en arrière-plan (ON_PAUSE précède toujours ON_STOP) : musique et SFX coupés, et le JEU
     // est gelé — boucle de simulation (voir plus bas) + directeur et minuteries (shDelay). Avant, le directeur
     // continuait d'empiler les vagues hors de l'app et on pouvait y mourir sans rien voir.
@@ -222,7 +230,7 @@ fun ShmupScreen(onBack: () -> Unit) {
                     shmupAppPaused = true             // gèle la simulation et le directeur (le son : AudioGuard)
                 }
                 androidx.lifecycle.Lifecycle.Event.ON_RESUME -> {
-                    shmupAppPaused = false
+                    shmupAppPaused = pause.open
                 }
                 else -> {}
             }
@@ -732,6 +740,8 @@ fun ShmupScreen(onBack: () -> Unit) {
                                 // + bonus du dernier stage (il était affiché ici mais jamais ajouté au score enregistré).
                                 finalToCongrats = false
                                 hudScore = g.score + bonus
+                                // enregistré (avec la date) dès maintenant : Retour pendant les remerciements perdait le score
+                                newBest = mode.scored && HighScores.record(scoreKey, hudScore)
                                 phase = ShPhase.CONGRATS
                             } else {
                                 // le stage suivant repart du score réel de celui-ci (trésors de fin compris) + bonus
@@ -751,10 +761,8 @@ fun ShmupScreen(onBack: () -> Unit) {
                 if (outroLogo) {
                     // Étape 2 : logo « un jeu GoodBrainRot » plein écran ; un clic -> high-scores.
                     OutroLogoScreen(onDone = {
-                        // (garde : un double appui n'enregistre pas le score deux fois)
                         if (phase == ShPhase.CONGRATS) {
                             outroLogo = false
-                            newBest = mode.scored && HighScores.record(scoreKey, hudScore)   // enregistré avec la date, sans saisie de nom
                             phase = ShPhase.SCORES
                         }
                     })
@@ -768,17 +776,22 @@ fun ShmupScreen(onBack: () -> Unit) {
                 }
             }
             ShPhase.DEATH -> {}   // le vaisseau explose à l'écran (rendu dans le Canvas)
-            ShPhase.GAME_OVER -> GameOverOverlay(
-                credits = credits, score = hudScore, scored = mode.scored,
+            ShPhase.GAME_OVER -> {
                 // (gardes : un double appui ne consomme pas deux crédits et n'enregistre pas le score deux fois)
-                onContinue = { if (phase == ShPhase.GAME_OVER) continueRun() },
-                onQuit = {
+                val quit = {
                     if (phase == ShPhase.GAME_OVER) {
                         newBest = mode.scored && HighScores.record(scoreKey, hudScore)
                         phase = ShPhase.SCORES
                     }
                 }
-            )
+                // Retour = « Quitter » : sans cela il sortait du jeu et le score de la partie était perdu
+                androidx.activity.compose.BackHandler(onBack = quit)
+                GameOverOverlay(
+                    credits = credits, score = hudScore, scored = mode.scored,
+                    onContinue = { if (phase == ShPhase.GAME_OVER) continueRun() },
+                    onQuit = quit
+                )
+            }
             ShPhase.NAME_ENTRY -> { phase = ShPhase.SCORES }   // (plus de saisie de nom)
             ShPhase.SCORES -> sprites?.let { sprites -> ScoreBoard(
                 score = hudScore, scored = mode.scored, newBest = newBest, gameKey = scoreKey,
@@ -811,12 +824,13 @@ fun ShmupScreen(onBack: () -> Unit) {
                         // (à droite : les cases de bombes occupent le bas à gauche)
                         modifier = Modifier.align(Alignment.BottomEnd).padding(end = 14.dp, bottom = 28.dp))
                 }
-                // Retour EN JEU : revient au menu du shmup (choix du mode), ne quitte pas le jeu.
-                ShBackButton(onBack = { GameMusic.stop(); runToken++; phase = ShPhase.MODE })
+                // Retour EN JEU : la pause ; la quitter revient au menu du shmup (choix du mode), pas à l'île.
+                ShBackButton(onBack = pause::show)
                 if (game != null) BombButton(hudBombs) { game.tryBomb() }
                 if (hudBossWarn) BossWarningBanner(hudBossWarnBoss)
             }
         } }
+        GamePauseMenu(pause, CRIM_DARK, onRestart = { finalToCongrats = false; clearBanner = false; startRun() }, onQuit = { finalToCongrats = false; clearBanner = false; GameMusic.stop(); runToken++; phase = ShPhase.MODE })
         if (showOptions) OptionsOverlay(onClose = { SoundEngine.playUi(); showOptions = false })
     }
 }

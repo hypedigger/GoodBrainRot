@@ -3,11 +3,11 @@
     <!-- Drawing studio -->
     <string name="draw_gallery">My drawings</string>
     <string name="draw_new">Draw</string>
-    <string name="draw_colour">Colour in</string>
+    <string name="draw_colour">Color in</string>
     <string name="draw_choose">Pick a picture</string>
     <string name="draw_empty">Your drawings will be kept here, all by themselves.</string>
     <string name="draw_open">Drawing of %1$s</string>
-    <string name="draw_delete_hint">To throw this drawing away, hold the bin for 3 seconds</string>
+    <string name="draw_delete_hint">To throw this drawing away, hold the trash can for 3 seconds</string>
     <string name="draw_keep">Keep my drawing</string>
     <string name="draw_erase">Erase</string>
     <string name="draw_full">This device is full: the drawing cannot be saved. A parent can make some room.</string>
@@ -23,7 +23,7 @@
     <string name="draw_tool_eraser">Eraser</string>
     <string name="draw_inside">Stay inside the lines</string>
     <string name="draw_size_cd">Size %1$d</string>
-    <string name="draw_colour_cd">Colour %1$d</string>
+    <string name="draw_colour_cd">Color %1$d</string>
     <string name="draw_stamp_cd">Stamp %1$d</string>
-    <string name="draw_page_cd">Colouring picture %1$d</string>
+    <string name="draw_page_cd">Coloring picture %1$d</string>
 </resources>
