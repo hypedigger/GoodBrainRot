@@ -345,9 +345,6 @@ internal class ArenaScene(first: Buddy, growth: Int, private val picture: (Strin
 
     private fun scenery(dt: Float) {
         clearing.draw(this, clock, place == GARDEN, viewW > viewH * 0.8f)
-        // au premier plan, contre l'objectif : quelques feuilles floues qui encadrent l'image
-        if (mix > 0.3f) { val dd = camD * 0.17f; val th = tan(Math.toRadians(18.0)).toFloat(); val hh = dd * th; val hw = hh * viewW / viewH; val sink = (1f - sstep(0.3f, 1f, mix)) * hh + (if (viewW > viewH) 0.55f * hh else 0f); val s = max(hw, hh * 0.62f)
-            for (i in 0..2) { val f = -view[2 + 4 * i]; m[i] = right[i] * hw; m[4 + i] = up[i] * s; m[8 + i] = -f * s; m[12 + i] = eye[i] + f * dd - up[i] * (hh * (1f + fightY) + sink) }; m[3] = 0f; m[7] = 0f; m[11] = 0f; m[15] = 1f; clearing.near(this, m) }
         if (phase == Phase.PARTY && party < 3f && rnd.nextFloat() < dt * 46f) confetti()
     }
 
