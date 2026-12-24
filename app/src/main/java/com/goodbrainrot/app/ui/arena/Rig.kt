@@ -128,7 +128,7 @@ internal class Rig(val hs: Int) {
                 else -> { val low = when (n.look.hat) { Hat.CAP -> 0.80f; Hat.WIZARD -> 0.80f; Hat.COOK -> 0.90f; else -> 0.93f }; local(1f, 0f, n.ry * low, -0.02f); Matrix.rotateM(m, 0, -hs * 6f + lagX.v * 130f, 0f, 0f, 1f); Matrix.rotateM(m, 0, -5f - lagZ.v * 130f - swing.v * 0.15f, 1f, 0f, 0f); if (n.look.hat == Hat.CAP) { val w = n.rx / 0.36f; Matrix.scaleM(m, 0, w, 1f, w) }; put(it, m) }
             }
         }
-        face(n, ::put)
+        face(n) { q, mm, sss, _ -> put(q, mm, sss, false) }      // yeux et bouche : leur ombre ne se voit pas
         // bras : une courbe souple de l'épaule à la main
         val lim = n.limb
         for (k in 0..1) {
