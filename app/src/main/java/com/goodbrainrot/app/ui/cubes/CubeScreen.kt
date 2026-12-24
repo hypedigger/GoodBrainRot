@@ -91,7 +91,9 @@ internal fun cubeName(k: Cube): Int = when (k) {
 internal object CubeStore {
     fun code(i: Int) = ChildData.text("cubes_w$i")
     fun load(i: Int): CubeWorld = code(i)?.let { CubeWorld.decode(LANDS[i], it) } ?: CubeWorld(LANDS[i]).start()
-    fun save(i: Int, code: String) { if (i in 0..2 && code.isNotEmpty() && code != code(i)) ChildData.put("cubes_w$i" to code) }
+    private val fresh by lazy { LANDS.map { CubeWorld(it).start().encode() } }
+    /** (une île où rien n'a changé ne s'enregistre pas : il n'y a rien à recommencer) */
+    fun save(i: Int, code: String) { if (i !in 0..2 || code.isEmpty()) return; val old = code(i); if (code != old && !(old == null && code == fresh[i])) ChildData.put("cubes_w$i" to code) }
     fun forget(i: Int) { ChildData.put("cubes_w$i" to null, "cubes_p$i" to null) }
     private fun file(i: Int): File? = ChildData.folder("cubes")?.let { it.mkdirs(); File(it, "island$i.jpg") }
     /** La photo, si elle montre bien l'île telle qu'elle est. */
