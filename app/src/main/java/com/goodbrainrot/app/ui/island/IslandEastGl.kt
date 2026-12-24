@@ -66,7 +66,7 @@ internal class EastScene(val model: EastModel, private val sync: IslandSync) {
             val m = spot[i]; System.arraycopy(base, 0, m, 0, 16)
             if (on) {
                 val sy = 1f - 0.17f * sin(d * 22f) * exp(-d * 5f); val sx = 1f / sqrt(sy)
-                val yb = if (s == Slot.CUBES) EastWorld.FL_Y else GRASS
+                val yb = if (s == Slot.CUBES) EastWorld.FL_Y else if (s == Slot.BROOM) 0f else GRASS
                 Matrix.translateM(m, 0, s.x, yb, s.z); Matrix.scaleM(m, 0, sx, sy, sx); Matrix.translateM(m, 0, -s.x, -yb, -s.z)
             }
         }
@@ -107,6 +107,7 @@ internal class EastScene(val model: EastModel, private val sync: IslandSync) {
         if (has(Slot.BALL)) roller(r, p, clock[Slot.BALL.ordinal])
         if (has(Slot.SLING)) shooter(r, p, clock[Slot.SLING.ordinal])
         if (has(Slot.CUBES)) floater(r, p, clock[Slot.CUBES.ordinal])
+        if (has(Slot.BROOM)) broom(r, p, clock[Slot.BROOM.ordinal])
         r.paint(p, ROPE)
     }
 
@@ -241,6 +242,14 @@ internal class EastScene(val model: EastModel, private val sync: IslandSync) {
         if (sync.trip > 0.4f && r.rnd() < 0.35f) r.emit(EastWorld.X + s.x + 0.14f + 0.2f * (r.rnd() - 0.5f), EastWorld.FL_Y - 0.5f + y, EastWorld.Z + s.z + 1.1f, 0f, -0.4f, 0.1f, 0.4f, 0.06f, 0.6f, 0.85f, 0.9f, 0)
     }
 
+    // ------------------------------------------------------------------ la vieille tour : le petit sorcier en fait le tour sur son balai
+    private fun broom(r: IslandRenderer, p: GProg, t: Float) {
+        val s = Slot.BROOM; val q = t * 0.85f; val x = s.x + 0.98f * cos(q); val z = s.z + 0.74f * sin(q); val y = 1.32f + 0.26f * sin(q * 2f + 0.8f); val up = cos(q * 2f + 0.8f)
+        val yaw = Math.toDegrees(atan2(-sin(q) * 0.98f, cos(q) * 0.74f).toDouble()).toFloat()
+        place(b, s, x, y, z, yaw, 1.45f); Matrix.rotateM(b, 0, -16f * up, 1f, 0f, 0f); Matrix.rotateM(b, 0, 14f, 0f, 0f, 1f); r.drawLit(p, model.flyer, b, 0f, nowT)
+        shade(x, y, z, 0.26f, 0.22f); if (sync.trip > 0.4f && r.rnd() < 0.35f) r.emit(EastWorld.X + x - 0.40f * -sin(q), y + 0.03f, EastWorld.Z + z - 0.36f * cos(q), 0f, -0.10f, 0f, 0.8f, 0.05f, 1f, 0.88f, 0.45f, 0)
+    }
+
     // ------------------------------------------------------------------ ombres mobiles, lueurs de nuit
     /** Lampes qui éclairent l'île la nuit (huit au plus ; de la 3e à la 5e, elles font aussi une traînée sur la mer). */
     fun lamps(r: IslandRenderer, t: Float) {
@@ -270,6 +279,7 @@ internal class EastScene(val model: EastModel, private val sync: IslandSync) {
                 r.glow(EastWorld.X + x, EastWorld.bridgeY(x) + 0.46f, EastWorld.Z + EastWorld.BR_Z + g * (EastWorld.BR_HW + 0.02f), 0.28f, 0.75f * f, 0.46f * f, 0.17f * f)
             }
             if (has(Slot.JUMP)) { for (i in 1..5) r.glow(EastWorld.X + EastWorld.TW_X, GRASS + 0.1f + (EastWorld.TW_H - 0.1f) * i / 5f, EastWorld.Z + EastWorld.TW_Z, 0.62f, 0.42f * k, 0.2f * k, 0.24f * k); r.glow(EastWorld.X + EastWorld.TW_X, GRASS + EastWorld.TW_H + 0.78f, EastWorld.Z + EastWorld.TW_Z, 0.75f, 0.6f * k, 0.45f * k, 0.15f * k) }
+            if (has(Slot.BROOM)) for (h in 0..1) r.glow(EastWorld.X + Slot.BROOM.x, 1.05f + 0.62f * h, EastWorld.Z + Slot.BROOM.z + 0.35f, 0.55f, 0.6f * k, 0.38f * k, 0.13f * k)
             if (has(Slot.ARENA)) for (g in -1..1 step 2) r.glow(EastWorld.X + Slot.ARENA.x + g * 1.42f, GRASS + 0.98f, EastWorld.Z + Slot.ARENA.z + 0.05f, 0.42f, 0.6f * k, 0.42f * k, 0.15f * k)
             if (has(Slot.BALL)) for (g in -1..1 step 2) r.glow(EastWorld.X + Slot.BALL.x + g * 0.95f, GRASS + 0.57f, EastWorld.Z + Slot.BALL.z + 1.02f, 0.42f, 0.7f * k, 0.48f * k, 0.2f * k)
         }
