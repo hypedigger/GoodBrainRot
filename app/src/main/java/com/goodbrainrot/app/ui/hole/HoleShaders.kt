@@ -40,10 +40,10 @@ in vec3 vP; in vec3 vN; in vec4 vC; in vec4 vM; in vec4 vS; in vec3 vL; in vec3 
 void main() {
 ${if (see) """
   vec3 ax = uBall.xyz - uEye; float al = length(ax); ax /= al; vec3 e = vP - uEye; float t = dot(e, ax);
-  if (vP.y > 0.0 && t < al - uBall.w * 0.4) {
-    float r = length(e - ax * t); float w = uBall.w * 1.9 * mix(0.6, 1.0, t / al); float hide = 1.0 - smoothstep(w * 0.55, w, r);
-    vec2 g = floor(mod(gl_FragCoord.xy, 4.0)); float b = mod(g.x * 5.0 + g.y * 9.0 + mod(g.y, 2.0) * 2.0, 16.0) / 16.0;
-    if (hide * 0.94 > b) discard;
+  if (vM.w < 1.5 && vP.y > 0.0 && t < al - uBall.w * 0.4) {
+    float r = length(e - ax * t); float w = uBall.w * 1.9 * mix(0.6, 1.0, t / al); float hide = max(1.0 - smoothstep(w * 0.55, w, r), 1.0 - smoothstep(0.50, 0.68, t / al));
+    float b = fract(52.9829189 * fract(dot(floor(gl_FragCoord.xy), vec2(0.06711056, 0.00583715))));   // bruit sans motif : pas d'anneaux
+    if (hide * 1.02 > b) discard;
   }""" else ""}
   vec3 k = abs(vK); float dist = length(vP - uEye) / uFocus.x;
   vec2 uv = k.y > max(k.x, k.z) ? vL.xz : (k.x > k.z ? vL.zy : vL.xy);
@@ -54,7 +54,7 @@ ${if (see) """
   vec2 q = pit(vP); float deep = vP.y < 0.0 ? -vP.y * uHole.w : 0.0;
   vec3 c = light(alb, n, vP, vC.a * q.y, vM.x * 0.42, vM.y * 0.22, shade(vS) * q.x, 0.0, vM.z * mix(0.45, 1.0, uNight));
   c *= mix(1.0, 0.55 + 0.45 * q.x, step(0.0001, deep)) * exp(-deep * 0.62);
-  c += (alb * 0.6 + 0.10) * vM.w * uSunC;
+  c += (alb * 0.6 + 0.10) * (vM.w > 1.5 ? vM.w - 2.0 : vM.w) * uSunC;
   o = finish(c, vP); o.a = mix(o.a, 1.0, smoothstep(0.0, 0.3, deep));
 }
 """
@@ -112,6 +112,12 @@ void main() {
   float out0 = smoothstep(0.0, 9.0, length(w) - uKind.y); g = mix(g, uHill * (0.88 + 0.24 * t0.r), out0);
   vec3 bump = vec3((t1.b - 0.5) * 0.30 * mid + (t2.b - 0.5) * 0.45 * fine, 0.0, (t1.a - 0.5) * 0.30 * mid + (t2.a - 0.5) * 0.45 * fine);
   float gloss = 0.08; float coat = 0.0; float glow = 0.0; vec3 c = g; vec3 bn = bump;
+  if (uKind.x != 1.0 && px < 0.05) {      // pâquerettes et boutons d'or, par plaques
+    vec2 q = w * 1.15; vec2 id = floor(q); vec3 h = fract(sin(vec3(dot(id, vec2(127.1, 311.7)), dot(id, vec2(269.5, 183.3)), dot(id, vec2(419.2, 371.9)))) * 43758.5);
+    vec2 f = (q - id - 0.25 - 0.5 * h.xy) / (0.055 + 0.030 * h.z); float l = length(f); float a = atan(f.y, f.x); float on = step(0.62, h.z + 0.55 * smoothstep(0.45, 0.65, t0.b)) * (1.0 - smoothstep(0.03, 0.05, px));
+    float aa = px * 17.0; float pet = (1.0 - smoothstep(0.80 - aa, 0.80 + aa, l / (0.72 + 0.28 * cos(a * 6.0 + h.x * 6.0)))) * on; float eye = (1.0 - smoothstep(0.30 - aa, 0.30 + aa, l)) * on;
+    c = mix(c, c * 0.72, (1.0 - smoothstep(0.7, 1.6, length(f - vec2(0.25, -0.2)))) * on * 0.8); c = mix(c, h.x > 0.35 ? vec3(0.90, 0.88, 0.80) : vec3(0.92, 0.66, 0.12), pet); c = mix(c, h.x > 0.35 ? vec3(0.92, 0.60, 0.10) : vec3(0.70, 0.36, 0.05), eye); bn *= 1.0 - 0.7 * pet;
+  }
   float ks = smoothstep(-0.10 - px, 0.10 + px, spot);
   if (ks > 0.0) { vec3 sc = mix(uS0, uS1, smoothstep(0.3, 0.7, t1.r * 0.6 + t0.r * 0.4)) * (1.0 + (t2.g - 0.5) * 0.30 * fine + (t1.g - 0.5) * 0.10 * mid); c = mix(c, sc, ks); bn = mix(bn, bump * 0.85, ks); }
   float kf = smoothstep(-0.08 - px, 0.08 + px, four);

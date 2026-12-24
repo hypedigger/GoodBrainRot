@@ -54,6 +54,7 @@ import com.goodbrainrot.app.ui.QuizText
 import com.goodbrainrot.app.ui.ball.BallEvent
 import com.goodbrainrot.app.ui.ball.BallGlView
 import com.goodbrainrot.app.ui.ball.BallHud
+import com.goodbrainrot.app.ui.ball.BallSounds
 import com.goodbrainrot.app.ui.ball.BallWords
 import com.goodbrainrot.app.ui.ball.TownChoice
 import com.goodbrainrot.app.ui.ball.TownEnd
@@ -75,6 +76,7 @@ private enum class HolePhase { MENU, PLAY, END }
 /** Le bilan d'une partie. */
 private class HoleResult(val town: Int, val eaten: Int, val earned: Int, val record: Boolean, val found: List<Pair<Int, Int>>)
 
+/** Les notes de ce qui revient à sa place, à la fin. */
 private val SCALE = doubleArrayOf(523.25, 587.33, 659.26, 783.99, 880.0, 1046.5, 1174.66, 1318.51, 1567.98, 1760.0)
 internal val PLACE_NAMES = intArrayOf(R.string.hole_place_castle, R.string.hole_place_beach, R.string.hole_place_farm)
 internal val PLACE_KEYS = arrayOf("castle", "beach", "farm")
@@ -104,7 +106,7 @@ fun HoleScreen(onBack: () -> Unit, onOpenReward: (String) -> Unit) {
         lifecycle.lifecycle.addObserver(obs)
         onDispose { lifecycle.lifecycle.removeObserver(obs); view.onPause(); renderer.onIcon = null; GameMusic.stop(); Tts.stop(); AnimalSoundPlayer.stop() }
     }
-    LaunchedEffect(Unit) { stage.open(place, true); while (true) { delay(300); if (renderer.failed || stage.broken) failed = true } }
+    LaunchedEffect(Unit) { BallSounds.load(); stage.open(place, true); while (true) { delay(300); if (renderer.failed || stage.broken) failed = true } }
 
     fun play(i: Int) {
         place = i; ChildData.put("hole_place" to i); hud.reset(); result = null; phase = HolePhase.PLAY; round++
@@ -178,9 +180,9 @@ private suspend fun follow(context: android.content.Context, stage: HoleStage, h
                 BallEvent.PICK, BallEvent.QUEST_PICK -> {
                     combo = if (now - lastPick < 1500) combo + 1 else 0; lastPick = now
                     if (now - lastSound > 55) {
-                        // une note qui monte à chaque bouchée ; les plus grosses font « gloup », les énormes tombent longtemps
-                        lastSound = now; SoundEngine.playXylo(SCALE[minOf(combo, 14).let { if (it < 10) it else 5 + (it - 5) % 5 }], 240, 0.26f)
-                        if (e.v > 0.75f && now - lastBig > 350) { lastBig = now; SoundEngine.playSweep(620.0, 130.0, 420, 0.30f); if (sim.r > 1.4f) SoundEngine.playCrush() else SoundEngine.playBubblePop() } else if (e.v > 0.34f) SoundEngine.playBubblePop()
+                        // chaque matière a son bruit, et une suite de bouchées monte une gamme ; les grosses pièces tombent longtemps
+                        lastSound = now; BallSounds.pick(e.kind, combo, HoleKinds)
+                        if (e.v > 0.75f && now - lastBig > 350) { lastBig = now; SoundEngine.playSweep(620.0, 130.0, 420, 0.26f) }
                     }
                     if (e.v > 0.5f) Haptics.tap(context)
                     if (e.type == BallEvent.QUEST_PICK) {
@@ -191,7 +193,7 @@ private suspend fun follow(context: android.content.Context, stage: HoleStage, h
                     }
                 }
                 BallEvent.BUMP -> { SoundEngine.playLand(); Haptics.tap(context) }
-                BallEvent.STEP -> { SoundEngine.playPowerUp(); SoundEngine.playSweep(90.0, 260.0, 420, 0.5f); Haptics.success(context); show(e.kind); hud.step = sim.level.coerceAtMost(steps.size); stage.grow() }
+                BallEvent.STEP -> { BallSounds.grow(); Haptics.success(context); show(e.kind); hud.step = sim.level.coerceAtMost(steps.size); stage.grow() }
                 BallEvent.QUEST -> { renderer.wantIcon(e.kind); hud.quest = e.kind; hud.questN = e.n; hud.questHave = 0; wonAt = 0L; SoundEngine.playVvUiConfirm() }
                 BallEvent.QUEST_DONE -> { hud.questWon++; wonAt = now; SoundEngine.playChime(); Haptics.success(context) }
                 BallEvent.BEACON -> { hud.beacon = true; SoundEngine.playMagic() }

@@ -100,7 +100,7 @@ internal class BeachTown : HoleTown(
     "beach", 1, 45f,
     BallMood(
         dir(0.52f, 0.74f, 0.40f), 0xFFF0D0, 2.4f, 0xA6D6F4, 0.84f, 0xE0C49A, 0x57B0E6, 0xDDF1F4, 0xFFF3CC,
-        0x9CC06A, 0x7FAE55, 0xE9D3B4, 0xD8BC98, 0x9AA0A6, 0xF4EBD8, 0xF6ECDC, 0xF2DCAE, 0xE6C990, 0.96f, 0f, 0f, 0x8FB960, 0xE4D8C2, 0x2F9EAE
+        0x9CC06A, 0x7FAE55, 0xE9D3B4, 0xD8BC98, 0x9AA0A6, 0xF4EBD8, 0xF6ECDC, 0xE6CB98, 0xD6B67C, 0.93f, 0f, 0f, 0x8FB960, 0xC9B596, 0x2F9EAE
     ), 1, floatArrayOf(0.24f, 0.36f, 0.60f, 0.95f, 1.76f, 2.6f, 4.7f, 5.7f), listOf("bucket", "sandcastle", "bicycle", "parasol", "bus", "shop", "lighthouse")
 ) {
     override val lapZ = 25f
