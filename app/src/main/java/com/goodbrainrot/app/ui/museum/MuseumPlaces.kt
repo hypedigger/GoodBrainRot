@@ -13,9 +13,12 @@ internal class Grass(val count: Int, val tall: Float, val low: Long, val high: L
     /** x, z, taille, tour, puis teinte. */
     fun sow(u: Float, circle: Float): FloatArray {
         val r = java.util.Random(21); val o = FloatArray(count * 8); val rgb = { c: Long, s: Int -> ((c shr s) and 255) / 255f }
-        for (i in 0 until count) { val d = u * reach * sqrt(r.nextFloat()).let { it * (0.45f + 0.55f * it) }; val a = r.nextFloat() * 2 * PI.toFloat(); val x = d * cos(a); val z = d * sin(a)
+        val far = u * reach * 1.15f + circle * 0.5f
+        for (i in 0 until count) { val d = far * sqrt(r.nextFloat()).let { it * (0.72f + 0.28f * it) }; val a = r.nextFloat() * 2 * PI.toFloat(); val x = d * cos(a); val z = d * sin(a)
             // plus ras là où l'animal passe
-            val gap = kotlin.math.abs(d - circle) / u; val k = (0.35f + 0.65f * ((gap - clear * 0.4f) / clear).coerceIn(0f, 1f)) * (0.6f + 0.7f * r.nextFloat()) * (0.85f + 0.35f * sin(x * 0.7f) * sin(z * 0.6f + 1f)); val t = r.nextFloat(); val o0 = i * 8
+            // et de plus en plus court et clairsemé au loin, sur un bord irrégulier : on ne voit jamais où l'herbe s'arrête
+            val edge = 0.80f + 0.12f * sin(a * 3f + 1f) + 0.08f * sin(a * 7f + 2f); val fade = ((edge - d / far) / 0.42f).coerceIn(0f, 1f)
+            val gap = kotlin.math.abs(d - circle) / u; val k = (if (fade < r.nextFloat() * 0.8f) 0f else 0.35f + 0.65f * fade) * (0.35f + 0.65f * ((gap - clear * 0.4f) / clear).coerceIn(0f, 1f)) * (0.6f + 0.7f * r.nextFloat()) * (0.85f + 0.35f * sin(x * 0.7f) * sin(z * 0.6f + 1f)); val t = r.nextFloat(); val o0 = i * 8
             o[o0] = x; o[o0 + 1] = z; o[o0 + 2] = tall * k; o[o0 + 3] = a * 7f; for (c in 0..2) o[o0 + 4 + c] = rgb(low, 16 - c * 8) + (rgb(high, 16 - c * 8) - rgb(low, 16 - c * 8)) * t }
         return o
     }
@@ -50,7 +53,7 @@ internal class Place(
         val CRETACEOUS = Place("p_cretaceous", "g_cretaceous", 0.63f, 0.8f, 0.62f, rgb(2.5f, 2.15f, 1.6f), 0.85f, 0.90f, air(0.64f, 0.64f, 0.60f, 0.016f), tiles = 2.4f, relief = 2.6f, grass = Grass(9500, 0.50f, 0x46561F, 0x8FA04A, blades = 14, spread = 1.7f, width = 0.05f, lean = 0.9f, clear = 0.7f), motes = 0.5f)
         val AERIAL = Place("p_aerial", null, 0.5f, 0.7f, 0.80f, rgb(2.5f, 2.3f, 1.95f), 1.0f, 0.90f, air(0.6f, 0.7f, 0.82f, 0.01f), blur = 0.5f)
         val OCEAN = Place("p_ocean", null, 0.45f, 0.35f, 1.15f, rgb(1.0f, 1.75f, 2.0f), 2.1f, 1.0f, air(0.01f, 0.11f, 0.28f, 0.14f), water = true, blur = 0.3f, motes = 0.8f, moteSize = 0.004f, moteCol = rgb(0.6f, 0.85f, 0.95f), drift = floatArrayOf(0.004f, -0.006f, 0.002f))
-        val REEF = Place("p_reef", "g_reef", 0.42f, 0.4f, 1.1f, rgb(1.7f, 1.9f, 1.75f), 0.8f, 0.86f, air(0.10f, 0.48f, 0.55f, 0.10f), tiles = 2.6f, tint = rgb(0.72f, 0.74f, 0.74f), relief = 2.4f, bumps = 0.06f, water = true, blur = 0.3f, motes = 0.6f, moteSize = 0.004f, moteCol = rgb(0.8f, 0.95f, 0.95f), drift = floatArrayOf(0.005f, -0.005f, 0.002f))
+        val REEF = Place("p_reef", "g_reef", 0.42f, 0.4f, 1.1f, rgb(1.7f, 1.9f, 1.75f), 0.8f, 0.86f, air(0.10f, 0.48f, 0.55f, 0.045f), tiles = 2.6f, tint = rgb(0.60f, 0.63f, 0.64f), relief = 2.4f, bumps = 0.06f, water = true, blur = 0.3f, motes = 0.6f, moteSize = 0.004f, moteCol = rgb(0.8f, 0.95f, 0.95f), drift = floatArrayOf(0.005f, -0.005f, 0.002f))
         val HALL = Place("p_hall", "g_hall", 0.6f, 0.6f, 0.95f, rgb(2.2f, 2.1f, 1.95f), 1.15f, 0.78f, air(0.6f, 0.58f, 0.55f, 0.002f), tiles = 0.45f, relief = 0.12f, wet = 0.5f, bumps = 0f, edge = 9f, blur = 0.5f)
     }
 }

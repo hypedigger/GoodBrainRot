@@ -27,22 +27,6 @@ import kotlin.math.tan
 internal class Guest(val kind: Kind, val model: Model, var col: Bitmap?, var nor: Bitmap?, var pore: Bitmap? = null) {
     val life = Life(model, kind.manner, kind.ordinal + 3); var hide: Hide? = null; var x = 0f; var z = 0f; var turn = 0f
 }
-/**
- * Le cadrage : de quel recul, et vers quel point du corps regarder, pour qu'il tienne en entier dans l'image. La tête tournée vers
- * nous est plus près, donc plus grande : on vise un peu vers elle. [w] et [h] : demi-ouvertures utiles de l'image.
- */
-internal object Framing {
-    private fun plump(v: Float) = if (v < 0f) -(-v).pow(0.62f) else v.pow(0.62f)
-    var dist = 1f; private set; var shift = 0f; private set
-    fun fit(yaw: Float, half: Float, wide: Float, high: Float, w: Float, h: Float) {
-        val sn = sin(yaw); val cs = cos(yaw); val c = abs(cs); val deep = half * c + wide * 0.5f * abs(sn)
-        val floor = max(high * 0.60f / h + deep * 0.55f, max(half * 1.02f, high * 0.5f) * 0.85f + deep); var d = floor; var near = 0f
-        // le contour du corps, vu d'en haut : une ellipse un peu carrée (épaules, croupe), dont chaque point doit rester dans l'image
-        repeat(3) { near = min(half * half * c / d, half * 0.45f); val move = if (cs >= 0f) near else -near; d = floor
-            for (n in 0 until 24) { val a = n * 0.2618f; val z = half * plump(cos(a)) - move; val x = wide * 0.5f * plump(sin(a)); d = max(d, abs(x * cs - z * sn) * 1.09f / w + z * cs + x * sn) } }
-        dist = d; shift = if (cs >= 0f) near else -near
-    }
-}
 /** Un objet du décor. */
 internal class Thing(val model: Model, var col: Bitmap?, var nor: Bitmap?, val spots: List<Spot>, val life: Rig = Rig(model)) { var hide: Hide? = null; init { life.rest(); life.solve() } }
 
@@ -64,7 +48,9 @@ internal class MuseumScene(private val ctx: Context) : GLSurfaceView.Renderer {
     @Volatile var held = false
     private var yawV = 0f; private var yaw = 0.62f; private var pitch = 0.10f; private var zoom = 1f; private var pan = 0f; private var panV = 0f
     @Volatile private var dYaw = 0f; @Volatile private var dPitch = 0f; @Volatile private var dZoom = 1f; @Volatile private var dPan = 0f; @Volatile private var dRise = 0f; private var rise = 0f
-    /** Place prise par l'interface : décalage du centre, et part de l'écran laissée libre (largeur, hauteur). */
+    /** La place libre autour d'un animal seul. */
+    @Volatile var room = Room(0.04f, 0.14f, 0.96f, 0.76f)
+    /** Dans la galerie : décalage du centre, et part de l'écran laissée libre (largeur, hauteur). */
     @Volatile var offX = 0f; @Volatile var offY = 0f; @Volatile var freeW = 1f; @Volatile var freeH = 1f
     private val tap = AtomicReference<FloatArray?>(null)
     /** Le toucher a rencontré l'animal : point de la peau au repos, os. Appelé sur le fil de rendu. */
@@ -174,7 +160,7 @@ internal class MuseumScene(private val ctx: Context) : GLSurfaceView.Renderer {
         s.cards?.let { a -> cardN = a.size / 8; val q = floatArrayOf(-0.5f, 0f, 0f, 1f, 0.5f, 0f, 1f, 1f, -0.5f, 1f, 0f, 0f, 0.5f, 1f, 1f, 0f)
             cardVa = MuGl.array { tufts += MuGl.floats(q); GLES30.glVertexAttribPointer(0, 4, GLES30.GL_FLOAT, false, 16, 0); inst(a) } }
         GLES30.glBindVertexArray(0)
-        yaw = if (s.sizes) 0f else s.kind.yaw; pitch = if (s.sizes) 0.05f else 0.09f; zoom = 1f; yawV = 0f; pan = 0f; panV = 0f; rise = 0f; castShape = 0f; everyone = false; focus = -1f; frames = 0; sized = s.sizes; shown = s.kind
+        shot = null; yaw = if (s.sizes) 0f else s.kind.yaw * if (h > w) s.kind.turn else 1f; pitch = if (s.sizes) 0.05f else s.kind.tilt; zoom = 1f; yawV = 0f; pan = 0f; panV = 0f; rise = 0f; castShape = 0f; everyone = false; focus = -1f; frames = 0; sized = s.sizes; shown = s.kind
     }
     private fun inst(a: FloatArray) { tufts += MuGl.floats(a); for (i in 1..2) { GLES30.glVertexAttribPointer(i, 4, GLES30.GL_FLOAT, false, 32, (i - 1) * 16); GLES30.glVertexAttribDivisor(i, 1); GLES30.glEnableVertexAttribArray(i) }; GLES30.glEnableVertexAttribArray(0) }
     private fun up(g: Guest) { g.hide = Hide(g.model, g.col!!, g.nor, g.pore); g.col?.recycle(); g.nor?.recycle(); g.pore?.recycle(); g.col = null; g.nor = null; g.pore = null; guests += g; if (!stage!!.sizes) cast += g }
@@ -201,21 +187,16 @@ internal class MuseumScene(private val ctx: Context) : GLSurfaceView.Renderer {
             ax += (mixf(pan, (one.x + pan).coerceIn(-g.wide / 2f, g.wide / 2f), t0) - ax) * soft; ay += (mixf(cs * mid, one.life.height * 0.5f, t0) - ay) * soft; az += (mixf(-sn * mid, one.z, t0) - az) * soft
             aim[0] = ax; aim[1] = ay; aim[2] = az; eye[0] = ax; eye[1] = max(ay + d * sn, 0.3f); eye[2] = az + d * cs
         } else {
-            val l = s.guests[0].life; val g = l.height; val r = max(l.half * 1.02f, g * 0.5f)
+            val l = s.guests[0].life; val g = l.height
             yawV = if (held) mixf(yawV, y0 / max(dt, 0.008f), 0.5f) else yawV * exp(-2.6f * dt); yaw += if (held) y0 else yawV * dt; pitch = (pitch + p0).coerceIn(if (s.place.water || s.kind.manner.form == Form.FLYER) -0.75f else -0.03f, 0.85f); drift += dt; if (!held && abs(yawV) < 0.02f) yaw += 0.018f * sin(drift * 0.13f) * dt
-            Framing.fit(yaw, l.half, l.wide, if (s.kind.manner.form == Form.FLYER) l.wide * 0.62f else g, wide * freeW, tall * freeH); val dist = Framing.dist; slide = if (frames < 2) Framing.shift else chase(slide, Framing.shift, 3f, dt)
-            focus = if (focus < 0f) dist * 1.35f else chase(focus, dist, 1.8f, dt); far = focus * zoom
-            val c = cos(l.yaw); val e = sin(l.yaw); val mz = l.mid + slide; val bx = l.pos[0] + e * mz; val bz = l.pos[2] + c * mz; val by = g * 0.50f * (if (l.grounded) 1f else 0f) + if (l.grounded) 0f else l.midY
-            // de près, on regarde plutôt la tête
-            val near = ease((1f - zoom) / 0.6f); val hx = l.headAt[0]; val hy = l.headAt[1]; val hz = l.headAt[2]; val soft = if (frames < 2) 1f else 1f - exp(-k)
-            ax += (bx + (hx - bx) * near * 0.85f - ax) * soft; ay += (by + (hy - by) * near * 0.85f - ay) * soft; az += (bz + (hz - bz) * near * 0.85f - az) * soft
-            aim[0] = ax; aim[1] = ay; aim[2] = az; val q = l.yaw + yaw; val cp = cos(pitch); eye[0] = ax + far * cp * sin(q); eye[1] = ay + far * sin(pitch); eye[2] = az + far * cp * cos(q)
-            if (l.grounded && s.place.ground != null) eye[1] = max(eye[1], 0.06f * g + 0.03f)
+            val c = shot ?: Shot(l, s.guests[0].model).also { shot = it }
+            c.step(dt, room, l.yaw + yaw, pitch, zoom, wide, tall, if (l.grounded && s.place.ground != null) 0.06f * g + 0.03f else -1e9f)
+            far = c.far; for (i in 0..2) { eye[i] = c.eye[i]; aim[i] = c.aim[i] }
         }
-        val nr = far * (if (s.sizes) 0.25f else 0.02f) + 0.02f; Matrix.frustumM(proj, 0, -wide * nr * 1f, wide * nr, -tall * nr, tall * nr, nr, far * 12f + 200f); proj[8] = offX; proj[9] = offY
+        val nr = far * (if (s.sizes) 0.25f else 0.02f) + 0.02f; Matrix.frustumM(proj, 0, -wide * nr * 1f, wide * nr, -tall * nr, tall * nr, nr, far * 12f + 200f); proj[8] = if (s.sizes) offX else shot!!.offX; proj[9] = if (s.sizes) offY else shot!!.offY
         Matrix.setLookAtM(view, 0, eye[0], eye[1], eye[2], aim[0], aim[1], aim[2], 0f, 1f, 0f); Matrix.multiplyMM(vp, 0, proj, 0, view, 0); Matrix.invertM(inv, 0, vp, 0)
     }
-    private var ax = 0f; private var ay = 0f; private var az = 0f; private var lens = 1f; private var slide = 0f
+    private var ax = 0f; private var ay = 0f; private var az = 0f; private var lens = 1f; private var shot: Shot? = null
 
     override fun onDrawFrame(g: GL10?) {
         GLES30.glBindFramebuffer(GLES30.GL_FRAMEBUFFER, 0); val now = FramePacer.glTime(); val dt = if (last == 0L) 0.016f else ((now - last) / 1e9f).coerceIn(0.001f, 0.05f); last = now
@@ -224,9 +205,11 @@ internal class MuseumScene(private val ctx: Context) : GLSurfaceView.Renderer {
         catch (t: Throwable) { Log.e(TAG, "frame", t); failed = true }
     }
 
+    /** Un animal seul bouge avant qu'on le cadre : ce qu'on cadre est ce qu'on voit. */
+    private fun live(dt: Float) { for (x in cast) { x.life.watch = eye; x.life.step(dt) } }
     private fun draw(s: Stage, dt: Float) {
         while (true) { val a = orders.poll() ?: break; guests.firstOrNull { it.kind == s.kind }?.life?.play(a) }
-        camera(s, dt); for (x in cast) { x.life.watch = eye; x.life.step(dt) }; val p = s.place; val u = unit(s); time += dt; val one = guests.firstOrNull { it.kind == s.kind } ?: guests[0]
+        if (!s.sizes) live(dt); camera(s, dt); if (s.sizes) live(dt); val p = s.place; val u = unit(s); time += dt; val one = guests.firstOrNull { it.kind == s.kind } ?: guests[0]
         // ---- ombres
         val cp = cos(p.sunUp); val sy = p.sunTurn; sun[0] = cp * sin(sy); sun[1] = sin(p.sunUp); sun[2] = cp * cos(sy); val r = if (s.sizes) max(Lineup.wide, Lineup.deep + Lineup.high * 0.5f) * 0.56f else one.life.size * 0.86f; val fx = if (s.sizes) 0f else one.life.centre[0]; val fz = if (s.sizes) -Lineup.deep / 2f else one.life.centre[2]; val fy = if (s.sizes) Lineup.high * 0.2f else one.life.centre[1]
         Matrix.setLookAtM(sunV, 0, fx + sun[0] * r * 3f, fy + sun[1] * r * 3f, fz + sun[2] * r * 3f, fx, fy, fz, 0f, 1f, 0.01f); Matrix.orthoM(sunP, 0, -r, r, -r, r, r * 0.5f, r * 5.5f); Matrix.multiplyMM(sunVp, 0, sunP, 0, sunV, 0)

@@ -220,7 +220,7 @@ def shark():
     for s,x in (("L",1),("R",-1)): segs["fin"+s+"0"]=[(q(-.6,.72,1.05*x),q(-.3,.5,1.5*x))]
     def fix(m): smooth(m,lambda P:.6*ramp(-P[...,2],.3,.5)*(1-ramp(-P[...,2],1.25,1.4))*(1-ramp(P[...,1],.62,.75)),12)
     return dict(cfg=dict(glb=".tmp/musee/mesh/shark.glb",axis="z",real=4.7,yaw=90,symrange=(-4,4),fix=fix),joints=joints,opt=dict(segs=segs,tips={"finL1":q(.2,.05,2.3),"finR1":q(.2,.05,-2.3)},smooth=14),
-        eyes=lambda b:[eyeball(b,(-2.01,.585,90,0),.034,1,asp=1),eyeball(b,(2.01,.585,-90,0),.034,-1,asp=1)],paint=lambda b,col:(flat(b,lambda P,N:.75),col)[1])
+        eyes=lambda b:[eyeball(b,(-1.955,.592,90,0),.038,1,asp=1),eyeball(b,(1.955,.592,-90,0),.038,-1,asp=1)],paint=lambda b,col:(flat(b,lambda P,N:.75),col)[1])
 @rig
 def penguin():
     def joints(b):

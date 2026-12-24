@@ -22,7 +22,7 @@ float shade(vec3 w, vec3 n){ vec4 q=uShadeM*vec4(w+n*0.0,1.0); vec3 p=q.xyz*0.5+
   float s=0.0; vec2 px=1.0/vec2(textureSize(uShade,0)); float b=0.0012;
   for(int i=-1;i<=1;i++) for(int j=-1;j<=1;j++) s+=texture(uShade,vec3(p.xy+vec2(float(i),float(j))*px*1.35,p.z-b));
   return s/9.0; }
-float caustic(vec3 w){ vec2 p=w.xz+w.y*0.35; float t=uTime*0.55; float c=0.0; mat2 m=mat2(1.6,1.2,-1.2,1.6); p*=0.9; for(int i=0;i<3;i++){ p+=vec2(sin(p.y*1.3+t),cos(p.x*1.2-t*0.8))*0.55; c+=abs(sin(p.x+t*0.6)+cos(p.y*1.1-t*0.5)); p=m*p*0.62; } return pow(clamp(1.25-c*0.36,0.0,1.0),3.0)*2.6; }
+float caustic(vec3 w){ vec2 p=w.xz+w.y*0.35; float t=uTime*0.55; float c=0.0; mat2 m=mat2(1.6,1.2,-1.2,1.6); p*=85.0/uEdge.y; for(int i=0;i<3;i++){ p+=vec2(sin(p.y*1.3+t),cos(p.x*1.2-t*0.8))*0.55; c+=abs(sin(p.x+t*0.6)+cos(p.y*1.1-t*0.5)); p=m*p*0.62; } return pow(clamp(1.25-c*0.36,0.0,1.0),3.0)*1.7; }
 vec3 air(vec3 c, vec3 w){ vec3 d=w-uEye; float l=length(d); float f=1.0-exp(-l*uAir.w); vec3 far=mix(uAir.rgb,pano(d/l,5.0),0.55); return mix(c,far,f); }
 vec4 done(vec3 c){ c*=uSky.z; c=(c*(2.51*c+0.03))/(c*(2.43*c+0.59)+0.14); return vec4(pow(clamp(c,0.0,1.0),vec3(0.4545)),1.0); }
 """
@@ -80,7 +80,7 @@ void main(){
   if(uFur.x>0.5){ vec2 c=vUv*uFurB.x; float h=hash(floor(c)); vec2 f=fract(c)-0.5; float th=vH; if(eye>0.0||vEx.y<0.02) discard; if(h<th*0.92 || length(f)>0.62*(1.0-th*0.62)*uFurB.y) discard; alb*=mix(1.0-uFurB.z,1.0+uFurB.z*0.55,th)*(0.86+0.28*hash(floor(c)+7.0)); ao*=0.62+0.38*th; }
   else if(uFurB.z>0.0 && vEx.y>0.02) alb*=1.0-uFurB.z*0.75*smoothstep(0.0,0.2,vEx.y);
   float nl=dot(n,uSun); float wrap=clamp((nl+0.22)/1.22,0.0,1.0); float s=shade(vW+n0*0.02*uMat.w,n0); float lit=wrap*mix(1.0,s,smoothstep(-0.25,0.05,nl));
-  vec3 sun=uSunCol*lit; if(uSky.w>0.5) sun*=0.35+caustic(vW)*clamp(n0.y*0.8+0.35,0.0,1.0);
+  vec3 sun=uSunCol*lit; if(uSky.w>0.5) sun*=0.45+caustic(vW)*clamp(n0.y*0.8+0.35,0.0,1.0);
   vec3 term=mix(vec3(1.0),vec3(1.10,0.94,0.86),smoothstep(0.35,0.0,abs(nl))*0.6);
   vec3 c=alb*(sun*term+around(n)*ao);
   // les oreilles laissent passer un peu de lumière
@@ -114,7 +114,7 @@ void main(){ vec2 p=vW.xz*uGMat.x; float l=length(vW-uEye); mat2 m=mat2(0.8,0.6,
   vec3 alb=lin(t)*uTint; if(uGMat.w<0.45){ vec2 g=vW.xz*uGMat.x; float h=0.5+0.5*sin(g.x*0.55+1.9*sin(g.y*0.38+0.6))*sin(g.y*0.47+1.3*sin(g.x*0.31)); alb*=mix(vec3(0.84,0.88,0.80),vec3(1.10,1.06,1.02),h); }
   vec2 e=vec2(0.0035,0.0); float g0=dot(a,vec3(0.33)); float gx=dot(texture(uCol,p+e.xy).rgb,vec3(0.33))-g0, gz=dot(texture(uCol,p+e.yx).rgb,vec3(0.33))-g0; vec3 n=normalize(vec3(-gx*uGMat.y,1.0,-gz*uGMat.y)*vec3(exp(-l*uAir.w*2.0),1.0,exp(-l*uAir.w*2.0)));
   float ao=1.0, touch=1.0; for(int i=0;i<4;i++){ vec4 f=uFeet[i]; if(i==3) f.w=uFeet[2].w; if(f.w>0.0){ vec2 d=vW.xz-f.xz; float q=dot(d,d)/(f.w*f.w); float up=max(f.y-vW.y,0.0)/f.w; ao*=1.0-0.70*exp(-q*0.8/(1.0+up*up))*clamp(1.0-up*0.5,0.0,1.0); touch*=1.0-0.72*smoothstep(1.35,0.25,sqrt(q))*clamp(1.0-up*1.6,0.0,1.0); } } // le pied écrase la lumière là où il touche
-  float s=shade(vW,vec3(0.0,1.0,0.0)); float nl=max(dot(n,uSun),0.0); vec3 sun=uSunCol*nl*s; if(uSky.w>0.5) sun*=0.35+caustic(vW);
+  float s=shade(vW,vec3(0.0,1.0,0.0)); float nl=max(dot(n,uSun),0.0); vec3 sun=uSunCol*nl*s; if(uSky.w>0.5) sun*=0.45+caustic(vW);
   vec3 c=alb*(sun+around(n)*ao*mix(0.72,1.0,s))*touch; vec3 V=normalize(uEye-vW); float fr=0.02+0.9*pow(1.0-max(V.y,0.0),5.0); c+=pano(reflect(-V,n),4.0)*uSky.y*fr*uGMat.w;
   vec3 H=normalize(V+uSun); c+=uSunCol*s*uGMat.w*0.6*pow(max(dot(n,H),0.0),70.0);
   c=air(c,vW); float k=rim(vW); c=mix(c,pano(normalize(vW-uEye),uFeet[3].w),k); o=done(c); }"""
