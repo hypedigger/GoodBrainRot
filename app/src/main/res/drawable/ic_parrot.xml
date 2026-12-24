@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Le perroquet farceur : un micro de studio et ses ondes de toutes les couleurs (dessin original). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="96dp" android:height="96dp" android:viewportWidth="96" android:viewportHeight="96">
+    <path android:fillColor="#33203050" android:pathData="M20,88 a28,5 0 1,0 56,0 a28,5 0 1,0 -56,0z" />
+    <path android:strokeColor="#37B6F0" android:strokeWidth="7" android:strokeLineCap="round" android:pathData="M8,37 L8,51" />
+    <path android:strokeColor="#3FC47C" android:strokeWidth="7" android:strokeLineCap="round" android:pathData="M18.5,25 L18.5,63" />
+    <path android:strokeColor="#FF7A4D" android:strokeWidth="7" android:strokeLineCap="round" android:pathData="M77.5,25 L77.5,63" />
+    <path android:strokeColor="#E95AC0" android:strokeWidth="7" android:strokeLineCap="round" android:pathData="M88,37 L88,51" />
+    <!-- pied et étrier -->
+    <path android:strokeColor="#6E6886" android:strokeWidth="5" android:strokeLineCap="round" android:pathData="M48,70 L48,84" />
+    <path android:fillColor="#4B4560" android:pathData="M30,88 C30,80 40,79 48,79 C56,79 66,80 66,88z" />
+    <path android:fillColor="#7D7796" android:pathData="M36,82.6 C42,80.4 54,80.4 58,82 C52,81.8 42,82 36,82.6z" />
+    <path android:strokeColor="#8C86A6" android:strokeWidth="4.4" android:strokeLineCap="round" android:pathData="M27.5,42 L27.5,50 C27.5,62 37,70 48,70 C59,70 68.5,62 68.5,50 L68.5,42" />
+    <!-- tête -->
+    <path android:pathData="M32,24 a16,16 0 0,1 32,0 v24 a16,16 0 0,1 -32,0z">
+        <aapt:attr name="android:fillColor">
+            <gradient android:type="linear" android:startX="32" android:startY="0" android:endX="64" android:endY="0">
+                <item android:offset="0" android:color="#FFB9B4CC" /><item android:offset="0.3" android:color="#FFFFFFFF" /><item android:offset="0.62" android:color="#FFCBC6DC" /><item android:offset="1" android:color="#FF807A99" />
+            </gradient>
+        </aapt:attr>
+    </path>
+    <path android:strokeColor="#3A3450" android:strokeWidth="2.6" android:strokeLineCap="round" android:pathData="M38.5,17 L45,17 M51,17 L57.5,17 M36.5,23 L45,23 M51,23 L59.5,23 M36.5,29 L45,29 M51,29 L59.5,29 M36.5,45 L45,45 M51,45 L59.5,45 M36.5,51 L45,51 M51,51 L59.5,51 M39,57 L45,57 M51,57 L57,57" />
+    <path android:strokeColor="#FF5C93" android:strokeWidth="6" android:pathData="M32,37 L64,37" />
+    <path android:strokeColor="#FFB3CD" android:strokeWidth="1.8" android:strokeLineCap="round" android:pathData="M36,35.6 L48,35.6" />
+</vector>

@@ -11,6 +11,9 @@
 - Livres : on n'est payé que pour les pages écoutées, et l'histoire reprend sa phrase si l'on quitte l'appli.
 - Maison : le bouton d'achat achète toujours le bon meuble, et les lampes brillent la nuit.
 - Plusieurs plantages rares évités, et davantage de boutons nommés pour les lecteurs d'écran.
+- Leçons de musique : revenir dans l'appli rejoue la démonstration, et une étape réussie n'est payée qu'une fois.
+- Dessin : le trait en cours est gardé quand on quitte la feuille.
+- Coupe de Vroum et Crimson Sky : étoiles, trophée et score sont gardés même avec la touche retour.
 - Quiz : plus jamais deux bonnes réponses (la grue oiseau et la grue de chantier), et le temps de jeu est compté sur le bon jour autour de minuit.
 
 ## 6.4 — 2026-12-24

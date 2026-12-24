@@ -3,14 +3,16 @@
     xmlns:tools="http://schemas.android.com/tools">
 
     <uses-permission android:name="android.permission.VIBRATE" />
-    <!-- « Un dinosaure à la maison » seulement : demandée à l'ouverture de cette activité, qui marche aussi sans.
-         L'image reste en mémoire ; l'appli n'a pas accès à Internet. -->
-    <uses-permission android:name="android.permission.CAMERA" />
-    <uses-feature android:name="android.hardware.camera" android:required="false" />
-    <uses-feature android:name="android.hardware.camera.autofocus" android:required="false" />
-    <!-- Souffler les bougies d'anniversaire : demandé seulement en ouvrant la fête, rien n'est enregistré ; sans micro, on souffle du doigt -->
+    <!-- Le micro : souffler les bougies d'anniversaire (sinon on souffle du doigt), et « Le perroquet farceur ». Demandé seulement en
+         ouvrant l'un des deux ; le son reste en mémoire, jamais enregistré ni envoyé (aucune permission INTERNET). -->
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
     <uses-feature android:name="android.hardware.microphone" android:required="false" />
+    <!-- « Le miroir magique » (l'image n'est ni montrée, ni enregistrée) et « Un dinosaure à la maison » (elle sert de décor ; seules les
+         photos prises par l'enfant restent, dans l'album privé). Demandée à l'ouverture ; les deux marchent aussi sans. Rien n'est envoyé. -->
+    <uses-permission android:name="android.permission.CAMERA" />
+    <uses-feature android:name="android.hardware.camera" android:required="false" />
+    <uses-feature android:name="android.hardware.camera.front" android:required="false" />
+    <uses-feature android:name="android.hardware.camera.autofocus" android:required="false" />
 
     <application
         android:allowBackup="true"

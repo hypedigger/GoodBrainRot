@@ -80,6 +80,8 @@ object Rewards {
     const val ADVENTURE_GIFT = 150
     /** Tous les astres du voyage rencontrés : une seule fois. */
     const val SPACE_TRIP = 120
+    /** Tous les lieux du corps visités : une seule fois. */
+    const val BODY_TRIP = 100
 
     /**
      * Un niveau d'Animaux en gelée fini : [first] fois davantage, puis pour chaque étoile de plus qu'avant ([newStars]).

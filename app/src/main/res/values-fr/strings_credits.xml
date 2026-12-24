@@ -8,8 +8,8 @@
     <string name="credits_no_result">Aucun résultat.</string>
     <string name="credits_hold_hint">Maintenez le lien 3 secondes pour l’ouvrir</string>
     <string name="credits_no_browser">Aucun navigateur trouvé.</string>
-    <string name="credits_author">Auteur : %1$s</string>
-    <string name="credits_license">Licence : %1$s</string>
+    <string name="credits_author">Auteur : %1$s</string>
+    <string name="credits_license">Licence : %1$s</string>
     <string name="credits_unknown">inconnu</string>
     <string name="credits_baby">bébé</string>
     <string name="credits_public_domain">Domaine public</string>
@@ -30,13 +30,13 @@
     <string name="credits_licenses">Textes et liens des licences</string>
     <string name="credits_photos_intro">Photos venant de Wikimedia Commons.</string>
     <string name="credits_dinos_intro">Reconstitutions modernes venant de Wikimedia Commons.</string>
-    <string name="credits_flags_intro">Drapeaux venant de Wikimedia Commons. Noms des pays : Wikidata (CC0).</string>
+    <string name="credits_flags_intro">Drapeaux venant de Wikimedia Commons. Noms des pays : Wikidata (CC0).</string>
     <string name="credits_jobs_intro">Toutes les images du quiz des métiers ont été générées par une intelligence artificielle. Elles ne montrent pas de vraies personnes.</string>
     <string name="credits_sounds_intro">Les sons qui ne figurent pas ici ont été synthétisés pour l’application.</string>
     <string name="credits_music_intro">Les musiques des jeux ont été générées par une intelligence artificielle (MusicGen). Ces vrais enregistrements y sont mélangés. La bande-son de l’ouverture du jeu de course, qui en contient deux, est partagée sous licence CC BY-SA 3.0.</string>
     <string name="credits_sprites_intro">Dessins d’artistes présents dans Crimson Sky. Les autres dessins de l’application ont été générés par une intelligence artificielle.</string>
     <string name="credits_fonts_intro">Polices sous licence SIL Open Font License 1.1. Rubik est réduite aux alphabets latin et cyrillique.</string>
-    <string name="credits_ai_intro">Les voix enregistrées, les musiques et la plupart des dessins ont été générés par intelligence artificielle sur l’ordinateur de l’auteur. Les voix sont inventées : elles n’imitent aucune personne réelle. L’application elle-même ne contient pas d’intelligence artificielle et n’envoie rien sur Internet.</string>
+    <string name="credits_ai_intro">Les voix enregistrées, les musiques et la plupart des dessins ont été générés par intelligence artificielle sur l’ordinateur de l’auteur. Les voix sont inventées : elles n’imitent aucune personne réelle. L’application elle-même ne contient pas d’intelligence artificielle et n’envoie rien sur Internet.</string>
     <string name="credits_software_intro">GoodBrainRot est un logiciel libre sous licence MIT.</string>
     <string name="credits_licenses_intro">Touchez un titre pour lire le texte inclus dans l’application. Les autres licences sont aux adresses ci-dessous.</string>
     <string name="credits_sec_cries">Cris d’animaux</string>
@@ -48,11 +48,11 @@
     <string name="credits_sec_garden">Jeu de jardinage</string>
     <string name="credits_sec_menus">Menus</string>
     <string name="credits_sec_brain">Cerveau caché</string>
-    <string name="credits_ch_resized">Modification : redimensionnée</string>
-    <string name="credits_ch_cropped">Modification : recadrée et redimensionnée</string>
-    <string name="credits_ch_audio">Modification : extrait, volume ajusté</string>
-    <string name="credits_ch_layered">Modification : extrait, volume ajusté, parfois superposé à d’autres sons</string>
-    <string name="credits_ch_reencoded">Modification : converti dans un autre format audio</string>
-    <string name="credits_ch_mixed">Modification : extraits mélangés à la musique</string>
-    <string name="credits_ch_edited">Modification : image retouchée et convertie</string>
+    <string name="credits_ch_resized">Modification : redimensionnée</string>
+    <string name="credits_ch_cropped">Modification : recadrée et redimensionnée</string>
+    <string name="credits_ch_audio">Modification : extrait, volume ajusté</string>
+    <string name="credits_ch_layered">Modification : extrait, volume ajusté, parfois superposé à d’autres sons</string>
+    <string name="credits_ch_reencoded">Modification : converti dans un autre format audio</string>
+    <string name="credits_ch_mixed">Modification : extraits mélangés à la musique</string>
+    <string name="credits_ch_edited">Modification : image retouchée et convertie</string>
 </resources>

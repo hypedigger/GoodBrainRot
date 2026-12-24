@@ -56,33 +56,49 @@ internal object DrawingStore {
 
     fun newId(page: ColouringPage?, land: Boolean): String = "${System.currentTimeMillis()}_${page?.key ?: BLANK}_${if (land) "l" else "p"}"
 
-    /** Ouvre la feuille [id], neuve ou déjà enregistrée ; elle se remplit en tâche de fond. Null : nom illisible. */
-    fun open(id: String): DrawDoc? {
+    /**
+     * Ouvre la feuille [id], neuve ou déjà enregistrée ; elle se remplit en tâche de fond. Null : nom illisible. Un dessin
+     * qu'on n'a pas pu relire en entier (mémoire pleine, fichier abîmé) n'est jamais réécrit : la feuille repart à neuf sous
+     * un autre nom, l'ancien reste dans la galerie, et [onRestart] est prévenu.
+     */
+    fun open(id: String, onRestart: (DrawDoc) -> Unit = {}): DrawDoc? {
         val parts = id.split('_')
         if (parts.size != 3 || parts[0].toLongOrNull() == null) return null
         val page = if (parts[1] == BLANK) null else (colouringPage(parts[1]) ?: return null)
         val doc = DrawDoc(id, parts[2] == "l", page, root()?.let { File(it, id) })
         scope.launch {
-            withContext(io) {
-                page?.let { doc.lines = it.drawLines(doc.w, doc.h); doc.zones = it.drawZones(doc.w, doc.h) }
-                for (l in LAYER_FILES.indices) doc.dir?.let { read(File(it, LAYER_FILES[l]), doc, l) }
-            }
+            if (!withContext(io) { fill(doc) }) { doc.restart(newId(page, doc.land)); onRestart(doc) }
             doc.ready = true
             doc.frame++
         }
         return doc
     }
 
-    private fun read(f: File, doc: DrawDoc, layer: Int) {
-        if (!f.exists()) return
-        val all = try { BitmapFactory.decodeFile(f.path) } catch (_: OutOfMemoryError) { null } ?: return
-        if (all.width != doc.w || all.height != doc.h) return
+    /** Le trait du coloriage et les deux couches ; faux, et des couches vides, si le dessin n'a pas pu être relu en entier. */
+    private fun fill(doc: DrawDoc): Boolean {
+        fun art() { doc.page?.let { doc.lines = it.drawLines(doc.w, doc.h); doc.zones = it.drawZones(doc.w, doc.h) } }
+        val whole = try {
+            art()
+            LAYER_FILES.indices.all { l -> doc.dir.let { it == null || read(File(it, LAYER_FILES[l]), doc, l) } }
+        } catch (_: OutOfMemoryError) { false }
+        if (whole) return true
+        Log.w("Drawings", "${doc.id} not read back: kept as it is, new sheet")
+        for (l in doc.layers) l.fill(null)
+        if (doc.zones == null) try { art() } catch (_: OutOfMemoryError) { }
+        return false
+    }
+
+    private fun read(f: File, doc: DrawDoc, layer: Int): Boolean {
+        if (!f.exists()) return true
+        val all = BitmapFactory.decodeFile(f.path) ?: return false
+        if (all.width != doc.w || all.height != doc.h) return false
         val px = IntArray(TILE * TILE)
         for (i in 0 until doc.count) {
             all.getPixels(px, 0, TILE, i % doc.cols * TILE, i / doc.cols * TILE, TILE, TILE)
             if (px.any { it != 0 }) doc.layers[layer][i] = Bitmap.createBitmap(px, TILE, TILE, Bitmap.Config.ARGB_8888)
         }
         all.recycle()
+        return true
     }
 
     /** Enregistre un peu après le dernier geste. */

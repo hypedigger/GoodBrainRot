@@ -6,9 +6,9 @@
     <string name="mascot_say_house_hello">Welcome to my house!</string>
     <string name="mascot_say_house_thanks1">Thank you! It is so pretty!</string>
     <string name="mascot_say_house_thanks2">Wow! I love my house!</string>
-    <string name="mascot_say_house_more">Let us play and win some coins, then we will come back!</string>
+    <string name="mascot_say_house_more">Let\'s play and win some coins, then we\'ll come back!</string>
     <string name="house_w_fridge">Fridge</string>
-    <string name="house_w_stove">Cooker</string>
+    <string name="house_w_stove">Stove</string>
     <string name="house_w_toaster">Toaster</string>
     <string name="house_w_table">Table</string>
     <string name="house_w_clock">Clock</string>
@@ -26,7 +26,7 @@
     <string name="house_w_rocket">Rocket</string>
     <string name="house_w_globe">Globe</string>
     <string name="house_w_tub">Bathtub</string>
-    <string name="house_w_sink">Washbasin</string>
+    <string name="house_w_sink">Sink</string>
     <string name="house_w_washer">Washing machine</string>
     <string name="house_w_toilet">Toilet</string>
     <string name="house_w_bubbles">Bubble bath</string>
