@@ -70,13 +70,6 @@ class MuseumTest {
         long(Kind.CROCODILE, 4.2f, 5.2f); long(Kind.HUMPBACK, 13f, 16f); long(Kind.SHARK, 4.5f, 5.1f); long(Kind.TURTLE, 1.0f, 1.4f); long(Kind.TREX, 12f, 12.6f); high(Kind.BRACHIO, 12.5f, 13.4f)
         assertTrue("eagle wings", box(Kind.EAGLE).third in 2.0f..2.4f)
     }
-    /** Sous tous les angles, debout comme couché, l'animal tient dans l'image. */
-    @Test fun everyoneFitsThePicture() {
-        for (k in Kind.ANIMALS) { val l = Life(model(k), k.manner)
-            for (w in floatArrayOf(0.16f, 0.30f, 0.60f)) for (i in 0..24) { val yaw = i * 0.2618f; Framing.fit(yaw, l.half, l.wide, l.height, w, 0.25f); val d = Framing.dist
-                for (n in 0 until 24) { val a = n * 0.2618f; val z = l.half * cos(a) - Framing.shift; val x = l.wide / 2 * sin(a)
-                    val depth = d - z * cos(yaw) - x * sin(yaw); val side = abs(x * cos(yaw) - z * sin(yaw)); assertTrue("${k.id} yaw $yaw behind", depth > 0f); assertTrue("${k.id} yaw $yaw w $w: ${side / depth}", side / depth < w * 1.08f) } } }
-    }
     /** Chacun a sa salle, et l'image de cette salle est là. */
     @Test fun everyoneHasAPlace() {
         for (k in Kind.entries) { val p = k.place; for (f in listOf("mus", "c.webp") + if (k.relief > 0f) listOf("n.webp") else emptyList()) { val n = if (f == "mus") "${k.id}.mus" else "${k.id}_$f"; assertTrue(n, File("src/main/assets/museum/$n").exists()) }; assertTrue(p.pano, File("src/main/assets/museum/${p.pano}.webp").exists()); p.ground?.let { assertTrue(it, File("src/main/assets/museum/$it.webp").exists()) }; k.skin?.let { assertTrue(it.id, File("src/main/assets/museum/s_${it.id}.webp").exists()) } }

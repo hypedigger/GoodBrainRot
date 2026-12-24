@@ -60,8 +60,12 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.layout.boundsInWindow
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLifecycleOwner
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -69,6 +73,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.lifecycle.Lifecycle
@@ -102,7 +107,10 @@ fun MuseumScreen(onBack: () -> Unit) {
     /** La phrase au bandeau ; dites une fois chacune. */
     var fact by remember { mutableStateOf<Int?>(null) }; val told = remember { HashSet<Int>() }
     val face = if (tablet) 84.dp else if (small) 52.dp else 60.dp; val tool = if (tablet) 84.dp else if (small) 56.dp else 64.dp
-    scene.offY = if (sizes) (if (land) 0.08f else -0.08f) else if (land) -0.16f else -0.10f; scene.freeH = if (sizes) (if (land) 0.52f else 0.60f) else if (land) 0.74f else 0.72f; scene.freeW = 0.94f
+    scene.offY = if (land) 0.08f else -0.08f; scene.freeH = if (land) 0.52f else 0.60f; scene.freeW = 0.94f
+    // la place prise par la plaque et par les boutons, mesurée : l'animal se cadre dans ce qui reste
+    val dp = LocalDensity.current.density; var full by remember { mutableStateOf(IntSize.Zero) }; var plaque by remember { mutableStateOf(Offset(64f * dp, 90f * dp)) }; var low by remember { mutableStateOf(0f) }
+    if (full.width > 0 && low > 0f && !sizes) scene.room = Room.of(full.width.toFloat(), full.height.toFloat(), land, plaque.x, plaque.y, low, dp)
     DarkEdges(pick.place.water && !sizes)
 
     LaunchedEffect(pick, sizes) { fact = null; idle = 0f; scene.show(pick, sizes) }
@@ -128,7 +136,7 @@ fun MuseumScreen(onBack: () -> Unit) {
 
     Box(Modifier.fillMaxSize()) {
         val dusk = Brush.verticalGradient(listOf(Color(0xFF2B2520), Color(0xFF14110F)))
-        BoxWithConstraints(Modifier.bleed().fillMaxSize().background(dusk)) {
+        BoxWithConstraints(Modifier.bleed().fillMaxSize().onSizeChanged { full = it }.background(dusk)) {
             val w = constraints.maxWidth.toFloat(); val h = constraints.maxHeight.toFloat()
             if (!flat) AndroidView(factory = { view.also { it.onResume() } }, modifier = Modifier.fillMaxSize())
             else Image(painterResource(pick.portrait), null, Modifier.align(Alignment.Center).size(260.dp).clip(CircleShape))
@@ -151,11 +159,14 @@ fun MuseumScreen(onBack: () -> Unit) {
         }
         BackButton(onBack = { if (sizes) sizes = false else onBack() })
         // ---- la plaque : le nom, puis ce qu'on vient d'apprendre
-        if (shown) Column(Modifier.align(Alignment.TopCenter).padding(start = 64.dp, end = if (land) 64.dp else 12.dp).heightIn(min = 56.dp).widthIn(max = if (tablet) 620.dp else 470.dp), verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally) {
+        val side = land && !sizes; val room = if (side) Room.plaque(full.width / dp).dp else if (tablet) 620.dp else 470.dp
+        if (shown) Column(Modifier.align(if (side) Alignment.TopStart else Alignment.TopCenter).padding(start = 64.dp, end = if (land) 64.dp else 12.dp).onGloballyPositioned { val b = it.boundsInWindow(); plaque = Offset(b.left, b.bottom) }.heightIn(min = 56.dp).widthIn(max = room), verticalArrangement = Arrangement.Center, horizontalAlignment = if (side) Alignment.Start else Alignment.CenterHorizontally) {
             val f = fact; TripName(stringResource(pick.nameRes), f?.let { stringResource(it) }, tablet, lines = 2) { idle = 0f; if (f != null) say(f, true) else Tts.speak(context.getString(pick.nameRes)) }
         }
         // ---- en bas : les pensionnaires, la voix et la taille (debout, les boutons passent au-dessus de la rangée)
         val list = rememberLazyListState(initialFirstVisibleItemIndex = (Kind.ANIMALS.indexOf(pick) - 1).coerceAtLeast(0))
+        // celui qu'on choisit se montre en entier
+        LaunchedEffect(pick) { val i = Kind.ANIMALS.indexOf(pick); val v = list.layoutInfo; val me = v.visibleItemsInfo.firstOrNull { it.index == i }; if (v.visibleItemsInfo.isNotEmpty() && (me == null || me.offset < 0 || me.offset + me.size > v.viewportEndOffset - v.afterContentPadding)) list.animateScrollToItem((i - 2).coerceAtLeast(0)) }
         @Composable fun Faces(m: Modifier) = LazyRow(m.fadeEdges(), state = list, contentPadding = PaddingValues(horizontal = 14.dp), horizontalArrangement = Arrangement.spacedBy(9.dp), verticalAlignment = Alignment.CenterVertically) {
             items(Kind.ANIMALS) { k -> val on = k == pick; val name = stringResource(k.nameRes)
                 Image(painterResource(k.portrait), name, Modifier.size(face).graphicsLayer { val s = if (on) 1f else 0.88f; scaleX = s; scaleY = s }.shadow(if (on) 8.dp else 3.dp, CircleShape).clip(CircleShape).border(if (on) 3.dp else 1.5.dp, if (on) Color(0xFFFFC95C) else Color(0xB3FFFFFF), CircleShape)
@@ -165,8 +176,8 @@ fun MuseumScreen(onBack: () -> Unit) {
             if (!sizes && pick.voice != null) Tool(tool, stringResource(R.string.mu_call), if (idle > 4f && shown) idle else 0f, { call() }) { voice() }
             Tool(tool, stringResource(if (sizes) R.string.mu_everyone else R.string.mu_size), 0f, { idle = 0f; if (!sizes) sizes = true else scene.everyone = !scene.everyone }) { if (sizes) crowd() else ruler() }
         }
-        if (land) Row(Modifier.align(Alignment.BottomCenter).fillMaxWidth().padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) { Faces(Modifier.weight(1f)); Tools(); Spacer(Modifier.width(6.dp)) }
-        else Column(Modifier.align(Alignment.BottomCenter).fillMaxWidth().padding(vertical = 12.dp), horizontalAlignment = Alignment.End) { Row(Modifier.padding(end = 9.dp, bottom = 12.dp)) { Tools() }; Faces(Modifier.fillMaxWidth()) }
+        if (land) Row(Modifier.align(Alignment.BottomCenter).fillMaxWidth().padding(vertical = 6.dp).onGloballyPositioned { low = it.boundsInWindow().top }, verticalAlignment = Alignment.CenterVertically) { Faces(Modifier.weight(1f)); Tools(); Spacer(Modifier.width(6.dp)) }
+        else Column(Modifier.align(Alignment.BottomCenter).fillMaxWidth().padding(vertical = 12.dp).onGloballyPositioned { low = it.boundsInWindow().top }, horizontalAlignment = Alignment.End) { Row(Modifier.padding(end = 9.dp, bottom = 12.dp)) { Tools() }; Faces(Modifier.fillMaxWidth()) }
     }
 }
 

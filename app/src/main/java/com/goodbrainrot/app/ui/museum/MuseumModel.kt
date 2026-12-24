@@ -43,6 +43,8 @@ internal class Model(data: ByteArray) {
     fun bone(n: String) = names.indexOf(n)
     /** Les os [prefix]0, [prefix]1… du corps vers le bout. */
     fun chain(prefix: String): IntArray { val l = ArrayList<Int>(); while (true) { val i = bone(prefix + l.size); if (i < 0) break; l += i }; return l.toIntArray() }
+    fun boneOf(v: Int, k: Int) = vertices.get(v * STRIDE + 16 + k).toInt() and 255
+    fun weight(v: Int, k: Int) = vertices.get(v * STRIDE + 20 + k).toInt() and 255
     fun at(v: Int, i: Int) = vertices.getShort(v * STRIDE + i * 2) / 32767f * scale[i] + offset[i]
     /** Le point de la peau le plus proche, au repos ; rend l'os qui le porte le plus. */
     fun boneAt(x: Float, y: Float, z: Float): Int {
