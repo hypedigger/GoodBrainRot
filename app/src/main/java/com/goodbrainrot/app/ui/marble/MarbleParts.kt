@@ -55,7 +55,10 @@ internal class Chain(val xs: FloatArray, val ys: FloatArray, val stuff: Stuff, v
 internal class Rail3(raw: List<FloatArray>) {
     val n: Int; val p: FloatArray; val up: FloatArray; val c: FloatArray; val t: FloatArray; val step: Float; val length: Float
     init {
-        val m = raw.size; val acc = FloatArray(m); val q = Array(m) { i -> val a = raw[i]; val l = sqrt(a[3] * a[3] + a[4] * a[4] + a[5] * a[5]); floatArrayOf(a[0] + a[3] / l * BR, a[1] + a[4] / l * BR, a[2] + a[5] / l * BR) }
+        val m = raw.size; val acc = FloatArray(m)
+        // le dessus est toujours d'équerre avec la marche : deux rails bout à bout se touchent sur toute leur tranche
+        for (i in 0 until m) { val a = raw[max(0, i - 1)]; val b = raw[min(m - 1, i + 1)]; val c0 = raw[i]; val dx = b[0] - a[0]; val dy = b[1] - a[1]; val dz = b[2] - a[2]; val l = max(1e-6f, sqrt(dx * dx + dy * dy + dz * dz)); val d = (c0[3] * dx + c0[4] * dy + c0[5] * dz) / l; val u = sqrt(c0[3] * c0[3] + c0[4] * c0[4] + c0[5] * c0[5]); if (abs(d) < 0.7f * u) { c0[3] -= d * dx / l; c0[4] -= d * dy / l; c0[5] -= d * dz / l } }
+        val q = Array(m) { i -> val a = raw[i]; val l = sqrt(a[3] * a[3] + a[4] * a[4] + a[5] * a[5]); floatArrayOf(a[0] + a[3] / l * BR, a[1] + a[4] / l * BR, a[2] + a[5] / l * BR) }
         for (i in 1 until m) acc[i] = acc[i - 1] + dist(q[i], q[i - 1]); length = acc[m - 1]
         n = max(2, (length / 0.06f).toInt() + 1); step = length / (n - 1); p = FloatArray(n * 3); up = FloatArray(n * 3); c = FloatArray(n * 3); t = FloatArray(n * 3); var j = 0
         for (i in 0 until n) {

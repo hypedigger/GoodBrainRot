@@ -93,7 +93,7 @@ internal class Board(val w: Int = W, val h: Int = H) {
     companion object {
         const val W = 14; const val H = 18
         /** Hauteur au-dessus du rail des pièces que la bille frôle. */
-        fun hover(p: Part) = when (p) { Part.BELL -> 0.95f; Part.MILL -> 1.04f; else -> 0f }
+        fun hover(p: Part) = when (p) { Part.BELL -> 0.80f; Part.MILL -> 1.04f; else -> 0f }
         fun decode(s: String, w: Int = W, h: Int = H) = Board(w, h).apply { for (t in s.split(';')) if (t.isNotEmpty()) Piece.parse(t)?.let { pieces += it } }
         /** Le panneau d'une nouvelle machine : une réserve de billes en haut, un seau en bas. */
         fun fresh() = Board().apply { add(Piece(Part.START, 20, 120)); add(Piece(Part.BUCKET, 88, 11)) }

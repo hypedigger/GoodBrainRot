@@ -221,7 +221,13 @@ internal class MarbleSim(val board: Board) {
         val p = pieces[m.piece]; val b = p.plan; val r = b.guides[m.way]; val ring = b.ring
         if (m.loose && ring != null) { tumble(m, p, r, ring); return }
         val ty = r.at(r.t, m.s, 1); m.sv += -G * ty * 5f / 7f * DT; val drag = (0.008f * G + 0.009f * m.sv * m.sv + (if (p.part == Part.TUBE) 0.10f * m.sv * m.sv else 0f)) * DT; m.sv = if (abs(m.sv) < drag) 0f else m.sv - drag * (if (m.sv < 0f) -1f else 1f)
-        b.climb?.let { c -> if (m.s > c[0] - 0.05f && m.s < c[1]) { val gap = ahead(m); val u = if (gap < 0.62f) 0f else CLIMB; if (m.s > c[0]) m.sv = u else m.sv = max(m.sv, 0.4f) } else if (m.s >= c[1]) m.sv = max(m.sv, 0.7f) }
+        b.climb?.let { c ->
+            if (m.s >= c[1]) m.sv = max(m.sv, 0.7f) else if (m.s < c[0]) m.sv = max(m.sv, 0.4f)
+            else if (m.passed) m.sv = CLIMB
+            else { // la bille attend que la pale passe sous elle
+                val k = (r.at(r.c, m.s, 1) - BR - 0.03f - SCREW_Y) / PITCH - t * CLIMB / PITCH; val f = k - kotlin.math.floor(k); m.sv = 0f; if (f < 0.03f && ahead(m) > 0.7f) { m.passed = true; m.sv = CLIMB }
+            }
+        }
         m.s += m.sv * DT
         if (ring != null && m.s > ring[0] && m.s < ring[1]) {
             // trop lente en haut : le rail ne la porte plus, elle tombe
@@ -331,6 +337,8 @@ internal class MarbleSim(val board: Board) {
     }
 
     companion object {
-        const val DT = 1f / 240f; const val G = 15f; const val LOOKS = 8; const val GATE_X = 0.5f; const val START_X = -1.15f; const val CLIMB = 2.3f; private const val FUN_IN = 0.92f
+        const val DT = 1f / 240f; const val G = 15f; const val LOOKS = 8; const val GATE_X = 0.5f; const val START_X = -1.15f; const val CLIMB = 1.8f; const val PITCH = 0.9f
+        /** Pied de la vis, dans le repère de la pièce. */
+        const val SCREW_Y = -0.30f; private const val FUN_IN = 0.92f
     }
 }
