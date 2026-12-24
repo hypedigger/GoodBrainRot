@@ -19,8 +19,8 @@ internal class Backdrop(load: (String) -> STex?, name: String, private val sky: 
         val wide = aspect > 0.95f; val t = (if (wide) large ?: tall else tall ?: large) ?: return; val ia = t.w.toFloat() / t.h; val y = if (t === large) sky[1] else sky[0]
         var ch = 0.93f; var cw = ch * aspect / ia; if (cw > 0.93f) { cw = 0.93f; ch = cw * ia / aspect }
         val x0 = (0.5f - cw / 2f + slide).coerceIn(0f, 1f - cw); val y0 = (y - horizon * ch).coerceIn(0f, 1f - ch)
-        p.use(); t.bind(g, 1); GLES20.glUniform1i(p.u("uTex"), 1); GLES20.glUniform4f(p.u("uCrop"), x0, y0, cw, ch); GLES20.glUniform3fv(p.u("uTone"), 1, tone, 0); GLES20.glUniform1f(p.u("uDeep"), 0f)
-        tri(g)
+        p.use(); t.bind(g, 1); GLES20.glUniform1i(p.u("uTex"), 1); GLES20.glUniform4f(p.u("uCrop"), x0, y0, cw, ch); GLES20.glUniform3fv(p.u("uTone"), 1, tone, 0); GLES20.glUniform1f(p.u("uDeep"), 0.999999f)
+        GLES20.glDepthMask(false); tri(g); GLES20.glDepthMask(true)
     }
     /** Ramène à la profondeur [z] (écran, -1..1) tout ce qui est plus loin : le flou n'ira pas au-delà. */
     fun cap(p: ToyProg, g: Int, z: Float) {

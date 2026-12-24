@@ -25,13 +25,13 @@ internal class Beasts {
     }
 
     /** [lights] règle la lumière commune d'un programme (voir ToyScene.lights). */
-    fun draw(skin: ToyProg, shell: ToyProg, gen: Int, solid: Boolean, lights: (ToyProg) -> Unit) {
+    fun draw(worn: ToyProg, hide: ToyProg, shell: ToyProg, gen: Int, solid: Boolean, lights: (ToyProg) -> Unit) {
         if ((0 until used).none { (list[it].tint[3] >= 0.99f) == solid }) return
         if (solid) fur(shell, gen, true, lights)
-        lights(skin); GLES20.glUniform1i(skin.u("uFur"), 2)
+        for (skin in arrayOf(hide, worn)) { lights(skin); GLES20.glUniform1i(skin.u("uFur"), 2)
         for (i in 0 until used) { val o = list[i]; if ((o.tint[3] >= 0.99f) != solid) continue; bones(skin, o); look(skin, o); GLES20.glUniform4f(skin.u("uDrag"), 0f, 0f, 0f, 1f)
             if (o.tint[3] < 0.99f) { GLES20.glEnable(GLES20.GL_BLEND); GLES20.glBlendFuncSeparate(GLES20.GL_SRC_ALPHA, GLES20.GL_ONE_MINUS_SRC_ALPHA, GLES20.GL_ZERO, GLES20.GL_ONE) } else GLES20.glColorMask(true, true, true, false)
-            o.mesh.bind(gen); o.mesh.draw(); GLES20.glDisable(GLES20.GL_BLEND) }
+            o.mesh.bind(gen); if (skin === hide) o.mesh.hide() else o.mesh.worn(); GLES20.glDisable(GLES20.GL_BLEND) } }
         GLES20.glColorMask(true, true, true, true); GLES20.glDisableVertexAttribArray(5); GLES20.glDisableVertexAttribArray(6)
         if (!solid) fur(shell, gen, false, lights)
     }

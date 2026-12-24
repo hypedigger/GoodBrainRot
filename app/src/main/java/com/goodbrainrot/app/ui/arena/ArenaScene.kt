@@ -55,7 +55,7 @@ internal class ArenaScene(first: Buddy, growth: Int, private val picture: (Strin
     /** Pour les captures : fige le rythme. */
     @Volatile var tempo = 1f
     override val matter get() = ForestShaders.WILD_FS
-    override val sources get() = Beasts.SOURCES + listOf(ForestShaders.FAR_VS to ForestShaders.FAR_FS)
+    override val sources get() = Beasts.SOURCES + listOf(ForestShaders.FAR_VS to ForestShaders.FAR_FS, ForestShaders.peltVs(false) to ForestShaders.HIDE_FS)
     override val brisk get() = true
     override val shadowSize get() = 1024
 
@@ -343,7 +343,7 @@ internal class ArenaScene(first: Buddy, growth: Int, private val picture: (Strin
     }
 
     private fun scenery(dt: Float) {
-        clearing.draw(this, clock, place == GARDEN)
+        clearing.draw(this, clock, place == GARDEN, viewW > viewH * 0.8f)
         // au premier plan, contre l'objectif : quelques feuilles floues qui encadrent l'image
         if (mix > 0.3f) { val dd = camD * 0.17f; val th = tan(Math.toRadians(18.0)).toFloat(); val hh = dd * th; val hw = hh * viewW / viewH; val sink = (1f - sstep(0.3f, 1f, mix)) * hh; val s = max(hw, hh * 0.62f)
             for (i in 0..2) { val f = -view[2 + 4 * i]; m[i] = right[i] * hw; m[4 + i] = up[i] * s; m[8 + i] = -f * s; m[12 + i] = eye[i] + f * dd - up[i] * (hh * (1f + fightY) + sink) }; m[3] = 0f; m[7] = 0f; m[11] = 0f; m[15] = 1f; clearing.near(this, m) }
@@ -353,7 +353,8 @@ internal class ArenaScene(first: Buddy, growth: Int, private val picture: (Strin
     // ------------------------------------------------------------------ les programmes de la forêt
     override fun matters(p: ToyProg) { grain.noise.bind(gen, 1); grain.bindFur(gen, 2); GLES20.glUniform1i(p.u("uNoise"), 1); GLES20.glUniform4fv(p.u("uBack"), 1, back, 0) }
     private val back = floatArrayOf(0.55f, 0.42f, -0.72f, 1f)
-    override fun backdrop() {
+    /** Le fond peint passe après le décor : seuls les pixels encore libres sont calculés. */
+    private fun painted() {
         // l'horizon de la caméra, dans l'image : là où finit le sol
         val f = (if (place == GARDEN) dusk else far) ?: return; val hz = 12f; val x = eye[0] - view[2] * hz; val z = eye[2] - view[10] * hz; val w = vp[3] * x + vp[7] * eye[1] + vp[11] * z + vp[15]; val y = (vp[1] * x + vp[5] * eye[1] + vp[9] * z + vp[13]) / w
         val dim = (1f - 0.55f * show.dim) * (1f - veil * veil); for (i in 0..2) tone[i] = dim
@@ -362,8 +363,8 @@ internal class ArenaScene(first: Buddy, growth: Int, private val picture: (Strin
     private val tone = FloatArray(3)
     override fun casts(sunVP: FloatArray) = beasts.shadows(extra[0], sunVP, gen)
     /** Les animaux d'abord : le décor qu'ils cachent n'est pas calculé. Ceux qui s'effacent (copies, apparitions) viennent après lui. */
-    override fun ahead() = beasts.draw(extra[1], extra[2], gen, true) { lights(it, vp, eye[1]) }
-    override fun solids() = beasts.draw(extra[1], extra[2], gen, false) { lights(it, vp, eye[1]) }
+    override fun ahead() = beasts.draw(extra[1], extra[4], extra[2], gen, true) { lights(it, vp, eye[1]) }
+    override fun solids() { painted(); beasts.draw(extra[1], extra[4], extra[2], gen, false) { lights(it, vp, eye[1]) } }
 
     // ================================================================== particules
     internal class Part { var kind = 0; var x = 0f; var y = 0f; var z = 0f; var vx = 0f; var vy = 0f; var vz = 0f; var life = 0f; var span = 1f; var s = 0f; var r = 1f; var g = 1f; var b = 1f; var rot = 0f; var spin = 0f; var fall = 0f; var drag = 0f; var grow = 0f; var floor = true }

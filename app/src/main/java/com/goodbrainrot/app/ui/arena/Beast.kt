@@ -27,7 +27,10 @@ import kotlin.math.sin
 import kotlin.math.sqrt
 
 /** Maillage à peau souple dont les [furry] premiers indices portent du poil : eux seuls sont dessinés en couches. */
-internal class PeltMesh(v: FloatArray, ix: ShortArray, w: FloatArray, val long: Int, val short: Int) : SkinMesh(v, ix, w) {
+internal class PeltMesh(v: FloatArray, ix: ShortArray, w: FloatArray, val long: Int, val short: Int, private val nude: Int) : SkinMesh(v, ix, w) {
+    /** La peau (poilue ou nue), puis tout le reste : truffe, yeux, griffes, étoffe. */
+    fun hide() { val c = long + short + nude; if (c > 0) GLES20.glDrawElements(GLES20.GL_TRIANGLES, c, GLES20.GL_UNSIGNED_SHORT, 0) }
+    fun worn() { val c = long + short + nude; if (count > c) GLES20.glDrawElements(GLES20.GL_TRIANGLES, count - c, GLES20.GL_UNSIGNED_SHORT, c * 2) }
     val furry get() = long + short
     /** Les [n] couches du poil long, ou du poil ras rangé derrière lui ; le maillage doit être lié. */
     fun shells(n: Int, ras: Boolean) { val c = if (ras) short else long; if (c > 0) GLES30.glDrawElementsInstanced(GLES20.GL_TRIANGLES, c, GLES20.GL_UNSIGNED_SHORT, if (ras) long * 2 else 0, n) }
@@ -36,7 +39,7 @@ internal class PeltMesh(v: FloatArray, ix: ShortArray, w: FloatArray, val long: 
 /** Assemble sommets, os et poils ; ce qui est à poil est rangé devant. */
 internal class PeltMaker {
     private var v = FloatArray(SV * 16000); private var w = FloatArray(8 * 16000); var n = 0; private set
-    private var fur = ShortArray(60000); private var nf = 0; private var ras = ShortArray(40000); private var nr = 0; private var bare = ShortArray(40000); private var nb = 0
+    private var fur = ShortArray(60000); private var nf = 0; private var ras = ShortArray(40000); private var nr = 0; private var skin = ShortArray(20000); private var ns = 0; private var bare = ShortArray(40000); private var nb = 0
     fun vertex(x: Float, y: Float, z: Float, nx: Float, ny: Float, nz: Float, u: Float, t: Float, r: Float, g: Float, b: Float, ao: Float, len: Float, kind: Float, bw: FloatArray): Int {
         if ((n + 1) * SV > v.size) { v = v.copyOf(v.size * 2); w = w.copyOf(w.size * 2) }
         val o = n * SV; v[o] = x; v[o + 1] = y; v[o + 2] = z; v[o + 3] = nx; v[o + 4] = ny; v[o + 5] = nz; v[o + 6] = u; v[o + 7] = t; v[o + 8] = r; v[o + 9] = g; v[o + 10] = b; v[o + 11] = ao
@@ -46,6 +49,7 @@ internal class PeltMaker {
     fun tri(a: Int, b: Int, c: Int) {
         val hairy = (w[a * 8 + 7] == 0f && w[b * 8 + 7] == 0f && w[c * 8 + 7] == 0f) && max(w[a * 8 + 3], max(w[b * 8 + 3], w[c * 8 + 3])) > 0.003f
         if (hairy && max(w[a * 8 + 3], max(w[b * 8 + 3], w[c * 8 + 3])) < 0.030f) { if (nr + 3 > ras.size) ras = ras.copyOf(ras.size * 2); ras[nr++] = a.toShort(); ras[nr++] = b.toShort(); ras[nr++] = c.toShort() }
+        else if (!hairy && w[a * 8 + 7] == 0f && w[b * 8 + 7] == 0f && w[c * 8 + 7] == 0f) { if (ns + 3 > skin.size) skin = skin.copyOf(skin.size * 2); skin[ns++] = a.toShort(); skin[ns++] = b.toShort(); skin[ns++] = c.toShort() }
         else if (hairy) { if (nf + 3 > fur.size) fur = fur.copyOf(fur.size * 2); fur[nf++] = a.toShort(); fur[nf++] = b.toShort(); fur[nf++] = c.toShort() }
         else { if (nb + 3 > bare.size) bare = bare.copyOf(bare.size * 2); bare[nb++] = a.toShort(); bare[nb++] = b.toShort(); bare[nb++] = c.toShort() }
     }
@@ -56,7 +60,7 @@ internal class PeltMaker {
         for (i in 0 until m.ni / 3) tri(base + (m.ix[i * 3].toInt() and 0xFFFF), base + (m.ix[i * 3 + 1].toInt() and 0xFFFF), base + (m.ix[i * 3 + 2].toInt() and 0xFFFF))
     }
     fun one(b: Int) = floatArrayOf(b.toFloat(), b.toFloat(), b.toFloat(), 0f, 1f, 0f, 0f, 0f)
-    fun build(): PeltMesh { check(n < 65535) { "pelt too big: $n" }; val ix = fur.copyOf(nf + nr + nb); System.arraycopy(ras, 0, ix, nf, nr); System.arraycopy(bare, 0, ix, nf + nr, nb); return PeltMesh(v.copyOf(n * SV), ix, w.copyOf(n * 8), nf, nr) }
+    fun build(): PeltMesh { check(n < 65535) { "pelt too big: $n" }; val ix = fur.copyOf(nf + nr + ns + nb); System.arraycopy(ras, 0, ix, nf, nr); System.arraycopy(skin, 0, ix, nf + nr, ns); System.arraycopy(bare, 0, ix, nf + nr + ns, nb); return PeltMesh(v.copyOf(n * SV), ix, w.copyOf(n * 8), nf, nr, ns) }
 
     companion object {
         /** Direction -> deux nombres entre -1 et 1 (octaèdre). */
