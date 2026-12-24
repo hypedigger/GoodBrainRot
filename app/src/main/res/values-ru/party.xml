@@ -6,7 +6,6 @@
     <string name="party_relight">Зажечь снова</string>
     <string name="party_hint_blow">Дуй!</string>
     <string name="party_hint_finger">Проведи пальцем по огонькам</string>
-    <string name="party_mic_title">Для родителей</string>
     <string name="party_mic_text">Микрофон нужен только для того, чтобы почувствовать, как ребёнок дует на свечи: ничего не записывается и не отправляется.</string>
     <string name="party_mic_yes">Включить микрофон</string>
     <string name="party_mic_no">Пальцем</string>
