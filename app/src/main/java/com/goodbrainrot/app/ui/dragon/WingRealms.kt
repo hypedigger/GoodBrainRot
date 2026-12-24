@@ -69,7 +69,7 @@ internal class PeaksPlan : WingPlan("peaks", 37, 2900f) {
 internal class HallsPlan : WingPlan("halls", 41, 2700f), WingAlive {
     private val lvl = 60f; private val a0 = 330f; private val a1 = 960f; private val b1 = 1860f; private val c1 = 2220f
     override val mood = WingMood(yaw = 2.75f, pitch = 0.42f, sunC = lin(0xFFB47C, 2.8f), skyC = lin(0x8496D8, 0.95f), gndC = lin(0xFF9A44, 1.15f), zenith = lin(0x1E2C5E, 0.8f), horizon = lin(0xB88494, 0.95f), glow = lin(0xFFB070, 1.0f), air = floatArrayOf(0.0021f, 0.010f, 40f, 1f), clouds = floatArrayOf(0.45f, 0.25f), sea = floatArrayOf(0f, 1f, 0f), expo = 1.12f, stars = 0.35f, grade = floatArrayOf(1.12f, 1.12f, 0.05f, 0.03f))
-    override val soil = Soil(lin(0x4A4A3A), lin(0x6A6046), lin(0x56505A), lin(0x9C8C88), lin(0xDCE0F0), lin(0x5A4A40), lin(0x24362C), lin(0x46543A), 330f, 60f, lin(0x40100A), lin(0xFF9A2A), 0.9f); override val drift = WingAir.SPARKS; override val water = lvl - 22f
+    override val soil = Soil(lin(0x4A4A3A), lin(0x6A6046), lin(0x56505A), lin(0x9C8C88), lin(0xDCE0F0), lin(0x5A4A40), lin(0x24362C), lin(0x46543A), 330f, 60f, lin(0x40100A), lin(0xFF8A26), 0.97f); override val drift = WingAir.SPARKS; override val water = lvl - 22f
     override fun px(t: Float) = 0f + 46f * (1f - step01(120f, 300f, t)) * sin(t * 0.012f) + 60f * step01(2260f, 2600f, t) * sin((t - 2260f) * 0.006f); override fun py(t: Float) = lvl + 1.5f * sin(t * 0.009f) + 9f * step01(1050f, 1300f, t) * (1f - step01(1500f, 1720f, t))
     private fun big(t: Float) = t in a1 + 18f..b1 - 24f; private fun inside(t: Float) = t in a0 - 20f..c1 + 12f
     override fun half(t: Float) = if (big(t)) 25f else if (inside(t)) 12.5f else 18f; override fun lift(t: Float) = if (big(t)) 17f else 8f
@@ -84,7 +84,7 @@ internal class HallsPlan : WingPlan("halls", 41, 2700f), WingAlive {
         for ((j, q) in floatArrayOf(1110f, 1200f, 1290f, 1480f, 1570f, 1660f).withIndex()) set.put(WingWorks.pillar(), (if (j % 2 == 0) 1f else -1f) * 11f, lvl, -q)
         // le métal en fusion tombe des murs de la grande salle
         for (j in 0 until 9) for (s in intArrayOf(-1, 1)) { val q = a1 + 60f + j * 90f; set.spout(s * 48f, lvl + 30f, q, -s.toFloat(), 0f, 7f, lvl - 22f, hot = true) }
-        for ((j, q) in floatArrayOf(250f, 465f, 645f, 825f, 1035f, 1395f, 1740f, 1935f, 2115f, 2380f).withIndex()) { val b = big(q); val off = (if (j % 2 == 0) 1f else -1f) * (if (b) 21f else 11.5f); if (inside(q)) { val x = px(q) + off; val y = lvl - 9f; set.put(WingKit.plinth(), x, y, -q); torches += set.fire(x, y + 3.6f, -q, 1.5f, lit = 0f, reach = 40f) } else post(set, torches, q, off) }
+        for ((j, q) in floatArrayOf(250f, 465f, 645f, 825f, 1035f, 1395f, 1740f, 1935f, 2115f, 2380f).withIndex()) { val b = big(q); val off = (if (j % 2 == 0) 1f else -1f) * (if (b) 21f else 11.5f); if (inside(q)) { val x = px(q) + off; val y = lvl - 9f; set.put(WingKit.plinth(), x, y, -q, 0f, 1f, 0x8A7C80); torches += set.fire(x, y + 3.6f, -q, 1.5f, lit = 0f, reach = 40f) } else post(set, torches, q, off) }
         for (j in 0 until 30) { val q = c1 + 40f + j * 17f; val s = if (j % 2 == 0) 1f else -1f; val x = px(q) + s * (30f + 26f * chance(j, 4)); set.put(WingWorks.basalt(j % 3), x, land.at(x, q) + 4f, -q, 0f, 0.6f + 0.5f * chance(j, 5), 0xE8DCD0) }
         WingFinish.perch(set, land, length)
     }

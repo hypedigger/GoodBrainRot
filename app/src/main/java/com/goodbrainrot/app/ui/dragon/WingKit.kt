@@ -79,7 +79,7 @@ internal object WingKit {
     /** Porte sculptée : deux piliers de pierre ancienne et une arche ; ouverture 13 m. */
     fun gate(): Mesh = get("gate") {
         val nz = WingNoise(9); paint(0xB9AF9A, Mat.STONE, 24)
-        for (s in intArrayOf(-1, 1)) { at(s * 7.4f, -94f, 0f) { box(-1.5f, 0f, -1.5f, 1.5f, 96f, 1.5f, 1f); box(-1.7f, 95.6f, -1.7f, 1.7f, 96.6f, 1.7f) } }
+        for (s in intArrayOf(-1, 1)) { at(s * 7.4f, -214f, 0f) { box(-1.5f, 0f, -1.5f, 1.5f, 216f, 1.5f, 1f); box(-1.7f, 215.6f, -1.7f, 1.7f, 216.6f, 1.7f) } }
         val n = 22; val ax = { a: Float, r: Float -> cos(a) * r }; val ay = { a: Float, r: Float -> 2f + sin(a) * r * 1.06f }
         for (i in 0 until n) { val a = i * PI_F / n; val b = (i + 1) * PI_F / n; val g = 1f; val b2 = a + (b - a) * g; val r0 = 6.3f; val r1 = 8.5f; val z = 1.2f
             face(ax(b2, r0), ay(b2, r0), z, ax(a, r0), ay(a, r0), z, ax(a, r1), ay(a, r1), z, ax(b2, r1), ay(b2, r1), z); face(ax(a, r0), ay(a, r0), -z, ax(b2, r0), ay(b2, r0), -z, ax(b2, r1), ay(b2, r1), -z, ax(a, r1), ay(a, r1), -z)
@@ -112,7 +112,7 @@ internal object WingKit {
     }
     /** Haute colonne qui porte une vasque. */
     fun plinth(): Mesh = get("plinth") {
-        paint(STONE, Mat.STONE, 28); lathe(12, floatArrayOf(2.6f, -70f, 1.5f, -30f, 1.1f, -8f, 0.8f, 0f, 0.9f, 1.6f, 1.7f, 2.6f, 1.9f, 3f), foot = 140); paint(GOLDC, Mat.GOLD); lathe(16, floatArrayOf(1.2f, 2.9f, 2.0f, 3.2f, 2.5f, 4.0f, 2.3f, 4.0f, 1.6f, 3.5f, 0.02f, 3.4f))
+        paint(STONE, Mat.STONE, 28); lathe(12, floatArrayOf(5.2f, -170f, 2.6f, -70f, 1.5f, -30f, 1.1f, -8f, 0.8f, 0f, 0.9f, 1.6f, 1.7f, 2.6f, 1.9f, 3f), foot = 140); paint(GOLDC, Mat.GOLD); lathe(16, floatArrayOf(1.2f, 2.9f, 2.0f, 3.2f, 2.5f, 4.0f, 2.3f, 4.0f, 1.6f, 3.5f, 0.02f, 3.4f))
         paint(STONE, Mat.STONE, 34); for (j in 0 until 4) { val a = j * TAU_F / 4f; tube(6, floatArrayOf(cos(a) * 1.0f, -3f, sin(a) * 1.0f, 0.25f, cos(a) * 1.9f, -0.5f, sin(a) * 1.9f, 0.20f, cos(a) * 2.5f, 1.6f, sin(a) * 2.5f, 0.15f, cos(a) * 2.35f, 3.4f, sin(a) * 2.35f, 0.10f), 180) }
     }
     /** Un oiseau blanc : deux ailes qui battent (souplesse au bout). */

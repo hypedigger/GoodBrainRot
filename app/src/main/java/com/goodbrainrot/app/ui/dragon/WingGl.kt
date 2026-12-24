@@ -92,7 +92,7 @@ internal class WingEngine(val stage: WingStage, private val files: WingFiles) {
         loader.add { pWater = link(WingShaders.WATER_VS, WingShaders.waterFs(false)) }; loader.add { pWaterM = link(WingShaders.WATER_VS, WingShaders.waterFs(true)) }
         loader.add { pProp = link(WingShaders.propVs(false), WingShaders.propFs(tier >= 2)); pPropSh = link(WingShaders.propVs(true), WingShaders.SHADOW_FS) }
         loader.add { pFall = link(WingShaders.FALL_VS, WingShaders.FALL_FS); pSprite = link(WingShaders.SPRITE_VS, WingShaders.SPRITE_FS) }
-        loader.add { pCloud = link(WingShaders.QUAD_VS, WingShaders.cloudFs(PUFF[tier])); pMix = link(WingShaders.QUAD_VS, WingShaders.MIX_FS) }
+        loader.add { pCloud = link(WingShaders.QUAD_VS, WingShaders.cloudFs(PUFF[tier])); pMix = link(WingShaders.MIX_VS, WingShaders.MIX_FS) }
         loader.add { val id = IntArray(1); GLES30.glGenTextures(1, id, 0); texVol = id[0]; GLES30.glBindTexture(GLES30.GL_TEXTURE_3D, texVol); GLES30.glPixelStorei(GLES30.GL_UNPACK_ALIGNMENT, 1); val b = WingArt.puffs; b.position(0); GLES30.glTexImage3D(GLES30.GL_TEXTURE_3D, 0, GLES30.GL_RG8, 64, 64, 64, 0, GLES30.GL_RG, GLES30.GL_UNSIGNED_BYTE, b); par(GLES30.GL_TEXTURE_3D, GLES30.GL_LINEAR, GLES30.GL_LINEAR, GLES30.GL_REPEAT); GLES30.glTexParameteri(GLES30.GL_TEXTURE_3D, GLES30.GL_TEXTURE_WRAP_R, GLES30.GL_REPEAT) }
         loader.add { GLES30.glPixelStorei(GLES30.GL_UNPACK_ALIGNMENT, 1); val id = IntArray(1); GLES30.glGenTextures(1, id, 0); texRune = id[0]; GLES30.glBindTexture(GLES30.GL_TEXTURE_2D, texRune); GLES30.glTexImage2D(GLES30.GL_TEXTURE_2D, 0, GLES30.GL_R8, 512, 512, 0, GLES30.GL_RED, GLES30.GL_UNSIGNED_BYTE, files.runes()); GLES30.glGenerateMipmap(GLES30.GL_TEXTURE_2D); par(GLES30.GL_TEXTURE_2D, GLES30.GL_LINEAR_MIPMAP_LINEAR, GLES30.GL_LINEAR, GLES30.GL_CLAMP_TO_EDGE) }
         loader.add { pDown = link(WingShaders.QUAD_VS, WingShaders.DOWN_FS); pBlur = link(WingShaders.QUAD_VS, WingShaders.BLUR_FS); pRays = link(WingShaders.QUAD_VS, WingShaders.RAYS_FS) }
@@ -163,7 +163,7 @@ internal class WingEngine(val stage: WingStage, private val files: WingFiles) {
         val w4 = max(8, fbW / 4); val h4 = max(8, fbH / 4); GLES30.glDisable(GLES30.GL_DEPTH_TEST); GLES30.glDisable(GLES30.GL_CULL_FACE); pass(pDown, tex, fboS[0], w4, h4, 1f / fbW, 1f / fbH)
         val tv = tan(stage.fov * PI_F / 360f); val tu = tv * w / h; val p = pCloud; p.use(); p.i1("uTex", 0); p.f3("uFw", -view[2], -view[6], -view[10]); p.f3("uRt", view[0] * tu, view[4] * tu, view[8] * tu); p.f3("uUp", view[1] * tv, view[5] * tv, view[9] * tv)
         bind(11, GLES30.GL_TEXTURE_3D, texVol); GLES30.glBindFramebuffer(GLES30.GL_FRAMEBUFFER, fboS[5]); GLES30.glViewport(0, 0, w4, h4); bind(0, GLES30.GL_TEXTURE_2D, texS[0]); quadDraw()
-        GLES30.glEnable(GLES30.GL_BLEND); GLES30.glBlendFuncSeparate(GLES30.GL_ONE, GLES30.GL_ONE_MINUS_SRC_ALPHA, GLES30.GL_ZERO, GLES30.GL_ONE_MINUS_SRC_ALPHA); pass(pMix, texS[5], fbo, fbW, fbH, 1f / w4, 1f / h4); GLES30.glDisable(GLES30.GL_BLEND)
+        GLES30.glEnable(GLES30.GL_BLEND); GLES30.glBlendFuncSeparate(GLES30.GL_ONE, GLES30.GL_ONE_MINUS_SRC_ALPHA, GLES30.GL_ZERO, GLES30.GL_ONE_MINUS_SRC_ALPHA); pMix.use(); pMix.f1("uZ", (proj[10] * -45f + proj[14]) / 45f); GLES30.glEnable(GLES30.GL_DEPTH_TEST); GLES30.glDepthMask(false); pass(pMix, texS[5], fbo, fbW, fbH, 1f / w4, 1f / h4); GLES30.glDepthMask(true); GLES30.glDisable(GLES30.GL_DEPTH_TEST); GLES30.glDisable(GLES30.GL_BLEND)
     }
     private fun makePatch() {
         val n = PATCH + 1; val v = floats(n * n * 2); for (j in 0 until n) for (i in 0 until n) { v.put(i.toFloat()); v.put(j.toFloat()) }; v.position(0)
@@ -229,7 +229,7 @@ internal class WingEngine(val stage: WingStage, private val files: WingFiles) {
         GLES30.glEnable(GLES30.GL_BLEND); GLES30.glBlendFuncSeparate(GLES30.GL_ONE, GLES30.GL_ONE_MINUS_SRC_ALPHA, GLES30.GL_ZERO, GLES30.GL_ONE)
         if (water > -900f) { bind(10, GLES30.GL_TEXTURE_2D, texMir); val p = if (mirror) pWaterM else pWater; p.use(); p.v4("uC", soil, 9); p.f2("uPx", 1f / fbW, 1f / fbH); GLES30.glDisable(GLES30.GL_CULL_FACE); quadDraw(); GLES30.glEnable(GLES30.GL_CULL_FACE) }
         falls(); sprites(); GLES30.glDisable(GLES30.GL_BLEND)
-        if (fboMs != 0) { GLES30.glBindFramebuffer(GLES30.GL_READ_FRAMEBUFFER, fboMs); GLES30.glBindFramebuffer(GLES30.GL_DRAW_FRAMEBUFFER, fbo); GLES30.glBlitFramebuffer(0, 0, fbW, fbH, 0, 0, fbW, fbH, GLES30.GL_COLOR_BUFFER_BIT, GLES30.GL_NEAREST); GLES30.glInvalidateFramebuffer(GLES30.GL_READ_FRAMEBUFFER, 2, intArrayOf(GLES30.GL_COLOR_ATTACHMENT0, GLES30.GL_DEPTH_ATTACHMENT), 0) }
+        if (fboMs != 0) { GLES30.glBindFramebuffer(GLES30.GL_READ_FRAMEBUFFER, fboMs); GLES30.glBindFramebuffer(GLES30.GL_DRAW_FRAMEBUFFER, fbo); GLES30.glBlitFramebuffer(0, 0, fbW, fbH, 0, 0, fbW, fbH, GLES30.GL_COLOR_BUFFER_BIT or GLES30.GL_DEPTH_BUFFER_BIT, GLES30.GL_NEAREST); GLES30.glInvalidateFramebuffer(GLES30.GL_READ_FRAMEBUFFER, 2, intArrayOf(GLES30.GL_COLOR_ATTACHMENT0, GLES30.GL_DEPTH_ATTACHMENT), 0) }
         else GLES30.glInvalidateFramebuffer(GLES30.GL_FRAMEBUFFER, 1, intArrayOf(GLES30.GL_DEPTH_ATTACHMENT), 0)
         if (m.sea[2] > 0f) puffs()
         post(m, out); return true

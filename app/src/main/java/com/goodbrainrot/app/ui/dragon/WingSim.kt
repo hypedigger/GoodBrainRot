@@ -34,11 +34,13 @@ internal class Gates(val t: Float, val y: Float, val xs: FloatArray, val scale: 
 
 internal object WingQuiz {
     const val LATIN = "ABCDEFGHIJKLMNOPRSTUVZ"; const val CYRILLIC = "АБВГДЕЖЗИКЛМНОПРСТУФХЧШЭЮЯ"
+    /** Trois lettres côte à côte ne doivent jamais former un mot : pas de voyelle au milieu. */
+    const val VOWELS = "AEIOUYАЕИОУЭЮЯ"
     /** [band] : 0 (3-4 ans), 1 (5-6 ans), 2 (7 ans et plus). */
     fun ask(band: Int, seed: Int, letters: String): Ask {
         val n = if (band == 0) 2 else if (band == 1) (if (chance(seed, 1) < 0.5f) 2 else 3) else 3; val right = (chance(seed, 2) * n * 0.999f).toInt()
         val letter = band > 0 && chance(seed, 3) < (if (band == 1) 0.5f else 0.35f)
-        if (letter) { val s = ArrayList<Char>(); var k = 0; while (s.size < n) { val c = letters[(chance(seed, 10 + k++) * letters.length * 0.999f).toInt()]; if (c !in s) s += c }; return Ask(Ask.LETTER, letters.indexOf(s[right]), 0, s.map { "$it" }, right) }
+        if (letter) { val s = ArrayList<Char>(); var k = 0; while (s.size < n) { val c = letters[(chance(seed, 10 + k++) * letters.length * 0.999f).toInt()]; if (c in s || (n == 3 && s.size == 1 && c in VOWELS) || (c == 'D' && 'P' in s)) continue; s += c }; return Ask(Ask.LETTER, letters.indexOf(s[right]), 0, s.map { "$it" }, right) }
         if (band == 2) { val a = 2 + (chance(seed, 4) * 7.99f).toInt(); val b = 1 + (chance(seed, 5) * 8.99f).toInt(); return Ask(Ask.SUM, a, b, spread(a + b, n, right, seed, 2, 20).map { "$it" }, right) }
         val top = if (band == 0) 5 else 10; val v = 1 + (chance(seed, 6) * (top - 0.01f)).toInt(); return Ask(Ask.NUMBER, v, 0, spread(v, n, right, seed, 1, top).map { "$it" }, right)
     }

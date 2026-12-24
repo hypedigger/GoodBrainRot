@@ -84,6 +84,8 @@ internal class Shaper {
             }
         }
     }
+    /** Ajoute [m] points entre deux, sur une courbe qui passe par tous. */
+    fun bend(q: FloatArray, m: Int): FloatArray { val k = q.size / 4; val o = FloatArray(((k - 1) * m + 1) * 4); for (i in 0 until (k - 1) * m + 1) { val a = min(i / m, k - 2); val u = (i - a * m) / m.toFloat(); for (c in 0..3) { val p0 = q[max(0, a - 1) * 4 + c]; val p1 = q[a * 4 + c]; val p2 = q[(a + 1) * 4 + c]; val p3 = q[min(k - 1, a + 2) * 4 + c]; o[i * 4 + c] = 0.5f * (2f * p1 + (p2 - p0) * u + (2f * p0 - 5f * p1 + 4f * p2 - p3) * u * u + (3f * p1 - p0 - 3f * p2 + p3) * u * u * u) } }; return o }
     /** Tube le long de points (x, y, z, rayon). */
     fun tube(sides: Int, pt: FloatArray, foot: Int = ao, capped: Boolean = true) {
         val k = pt.size / 4; var ux = 0f; var uy = 0f; var uz = 1f; var prev = -1
