@@ -57,7 +57,9 @@ internal class DinoCamera(context: Context) {
             val aw = active.width().toFloat(); val ah = active.height().toFloat(); val used = min(aw, ah * size.width / size.height)
             f = mm / (phys.width * aw / pixels.width) * aw * size.width / used
         }
-        if (f < size.width * 0.35f || f > size.width * 2.5f) f = size.width * 0.80f
+        // l'objectif principal d'un téléphone n'est jamais aussi large que certaines fiches le disent (l'émulateur annonce 104° et
+        // en montre 64) : une valeur invraisemblable ferait glisser l'animal, mieux vaut l'objectif ordinaire
+        if (f < size.width * 0.55f || f > size.width * 2.5f) f = size.width * 0.80f
         focal = f; val turned = sensorTurn % 180 == 90; upW = if (turned) size.height else size.width; upH = if (turned) size.width else size.height
     }
 

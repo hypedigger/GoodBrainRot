@@ -133,7 +133,7 @@ internal class DinoScene(@Volatile private var species: Species, private val kno
         if (md != null) { live(md, dt, asp); drawAnimal(md, skin!!) } else away = Float.NaN
         lighting(md)
         if (!real) drawRoom()
-        if (aimed) { val k = 1f + 0.06f * sin(clock * 3.4f); M4.id(m); M4.move(m, aim[0], 0.004f, aim[2]); M4.size(m, 1.25f * k); put(props[species]!!.ring, m, casts = false).also { it.tint[0] = 1f; it.tint[1] = 0.80f; it.tint[2] = 0.30f; it.tint[3] = 0.95f } }
+        if (aimed) { val k = 1f + 0.06f * sin(clock * 3.4f); M4.id(m); M4.move(m, aim[0], 0.004f, aim[2]); M4.size(m, 1.25f * k); put(props[species]!!.ring, m, casts = false).also { it.tint[0] = 1f; it.tint[1] = 0.52f; it.tint[2] = 0.16f; it.tint[3] = 1f } }
         fly(dt)
     }
 
@@ -144,7 +144,7 @@ internal class DinoScene(@Volatile private var species: Species, private val kno
             tie(c)
             if (c.failed) { GLES20.glActiveTexture(GLES20.GL_TEXTURE0); pose = null; lens = null; lost = true; real = false; restart() }
             else {
-                val ok = p.update(dt, viewW, viewH); GLES20.glActiveTexture(GLES20.GL_TEXTURE0)
+                p.hold(mind != null); val ok = p.update(dt, viewW, viewH); GLES20.glActiveTexture(GLES20.GL_TEXTURE0)
                 if (!ok) { real = false; return false }
                 real = true; System.arraycopy(p.view, 0, vm, 0, 16); for (i in 12..14) vm[i] *= UNITS; fov = p.fov; for (i in 0..2) e3[i] = p.eye[i] * UNITS
                 camera(vm, e3[0], e3[1], e3[2], fov, 0.12f, 60f); return true

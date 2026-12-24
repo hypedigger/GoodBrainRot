@@ -13,6 +13,8 @@ package com.goodbrainrot.app.ui.dino
 internal interface ArPose {
     fun start()
     fun stop()
+    /** Quelque chose est-il posé au sol ? (tant que non, la source peut remettre son échelle à neuf) */
+    fun hold(placed: Boolean) {}
     /** Met à jour [view], [eye] et [fov] pour l'image à dessiner, dans une vue de [w] x [h] points. Faux : pas encore prêt. */
     fun update(dt: Float, w: Int, h: Int): Boolean
     /** Monde -> œil (4x4, colonnes à la suite) ; position de l'œil ; ouverture verticale en degrés. */
