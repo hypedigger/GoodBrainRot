@@ -49,11 +49,16 @@ class MuseumTest {
             repeat(300) { l.step(1 / 60f); for (b in 0 until m.nb) { l.rig.pivotAt(b, p); assertTrue("${k.id} $g ${m.names[b]}", p.all { it.isFinite() && abs(it) < l.size * 1.7f }) } }
             assertFalse("${k.id} $g ends", l.calling) }
     }
-    /** La galerie : côte à côte, sans se toucher. */
+    /** La photo de groupe : personne ne touche personne, tout le monde est dans l'image, et un écran debout empile plus de rangs. */
     @Test fun nobodyOverlaps() {
-        val all = Kind.entries.map { Guest(it, model(it), null, null) }
-        for (k in Kind.ANIMALS) { Lineup.set(all, k); val s = all.map { val r = if (it.kind == Kind.CHILD) it.life.wide / 2 else it.life.half; Triple(it.x - r, it.x + r, it.kind.id) }.sortedBy { it.first }
-            for (i in 1 until s.size) assertTrue("${k.id}: ${s[i - 1].third} / ${s[i].third}", s[i].first >= s[i - 1].second - 1e-3f) }
+        val all = Kind.entries.map { Guest(it, model(it), null, null) }; var upright = 0; var lying = 0
+        for (shape in floatArrayOf(0.7f, 1f, 2.6f)) for (k in listOf<Kind?>(null) + Kind.ANIMALS) { val s = if (k == null) all else all.filter { it.kind == k || it.kind.people }; Lineup.set(s, shape)
+            fun long(g: Guest) = if (g.kind == Kind.CHILD) g.life.wide / 2 else g.life.half
+            fun side(g: Guest) = if (g.kind == Kind.CHILD) 0.3f else g.life.wide / 2
+            for (a in s) { assertTrue("${k?.id} ${a.kind.id} in", abs(a.x) + long(a) <= Lineup.wide / 2 + 1e-2f)
+                for (b in s) if (a !== b) assertTrue("${k?.id}: ${a.kind.id} / ${b.kind.id}", abs(a.x - b.x) >= long(a) + long(b) - 1e-3f || abs(a.z - b.z) >= side(a) + side(b) - 1e-3f) }
+            if (k == null) { if (shape < 0.8f) upright = Lineup.rows; if (shape > 2f) lying = Lineup.rows; println("rows $shape: ${Lineup.rows} ${Lineup.wide} x ${Lineup.high} deep ${Lineup.deep}") } }
+        assertTrue("$upright > $lying", upright > lying)
     }
     /** Les vraies tailles, en mètres, d'après les fiches des musées et des zoos : une erreur d'échelle ne passe pas. */
     @Test fun trueSizes() {
