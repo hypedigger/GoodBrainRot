@@ -68,5 +68,5 @@ internal class BridgesPlan : WingPlan("bridges", 11, 2900f) {
 
 /** Ce qui se retrouve dans chaque niveau. */
 internal object WingFinish {
-    fun perch(set: WingSet, l: Land, t: Float, x: Float = l.plan.px(t), y: Float = l.plan.perchY()) { set.put(set.row(WingKit.perch(), 2600f), x, y, -t); set.put(WingKit.bowl(), x, y - 0.4f, -t - 9f) }
+    fun perch(set: WingSet, l: Land, t: Float, x: Float = l.plan.px(t), y: Float = l.plan.perchY()) { set.put(set.row(WingKit.perch(), 2600f), x, y, -t); set.put(WingKit.bowl(), x, y - 0.4f, -t - 9f, 0f, 0.70f) }
 }
