@@ -24,8 +24,8 @@ private const val TAU = 6.2831853f
 /** La clairière : un rond de terre battue bordé de pierres plates, la mousse, les fougères, et les grands troncs autour. */
 internal class Clearing(private val b: MB) {
     private fun take(block: MB.() -> Unit): SMesh { b.clear(); b.block(); return b.build() }
-    private val ground: SMesh; private val stones: SMesh; private val bed: SMesh; private val grass = ArrayList<SMesh>(); private val ferns = ArrayList<SMesh>(); private val flank = ArrayList<SMesh>(); private val trunks = ArrayList<SMesh>(); private val bits: SMesh; private val front: SMesh
-    val all: List<SMesh> get() = listOf(ground, stones, bed, bits, front) + grass + ferns + flank + trunks
+    private val ground: SMesh; private val stones: SMesh; private val bed: SMesh; private val grass = ArrayList<SMesh>(); private val ferns = ArrayList<SMesh>(); private val flank = ArrayList<SMesh>(); private val trunks = ArrayList<SMesh>(); private val bits: SMesh
+    val all: List<SMesh> get() = listOf(ground, stones, bed, bits) + grass + ferns + flank + trunks
     private val rnd = Random(12)
 
     /** Hauteur du sol ; 0 dans le rond. */
@@ -80,8 +80,6 @@ internal class Clearing(private val b: MB) {
         bits = take { val caps = listOf(rgb(0xD9773A), rgb(0xC9553A), rgb(0xE0A24E)); for ((i, q) in listOf(floatArrayOf(-1.05f, -2.86f, .16f), floatArrayOf(-0.93f, -2.92f, .11f), floatArrayOf(1.25f, -2.80f, .15f), floatArrayOf(1.36f, -2.88f, .10f), floatArrayOf(2.80f, 0.62f, .17f), floatArrayOf(2.90f, 0.48f, .12f), floatArrayOf(-2.86f, 0.95f, .16f), floatArrayOf(-2.98f, 0.80f, .11f), floatArrayOf(-1.32f, 2.93f, .15f), floatArrayOf(-1.42f, 2.86f, .10f), floatArrayOf(2.15f, -3.0f, .13f)).withIndex()) { push(); translate(q[0], height(q[0], q[1]) - 0.01f, q[1]); rotate(8f * SN.hash(i, 1, 1), 0f, 0f, 1f); shroom(q[2], q[2] * 0.52f, caps[i % 3], i % 4 == 0, 18); pop() }
             val fall = listOf(rgb(0xC98A3A), rgb(0xB5572E), rgb(0xD9B04A), rgb(0x8A5A34)); for (i in 0 until 90) { val a = rnd.nextFloat() * TAU; val r = if (i < 26) 2.35f * sqrt(rnd.nextFloat()).coerceAtLeast(0.55f) else 2.75f + 3f * rnd.nextFloat(); val x = sin(a) * r; val z = cos(a) * r; push(); translate(x, height(x, z) + 0.012f, z); rotate(rnd.nextInt(360).toFloat(), 0f, 1f, 0f); rotate(72f + rnd.nextInt(26), 1f, 0f, 0f); wild(LEAF, 0.1f) { paint(fall[rnd.nextInt(4)], 0.75f + 0.3f * rnd.nextFloat()); leaf(0.075f + 0.05f * rnd.nextFloat(), 0.022f + 0.012f * rnd.nextFloat(), 0.35f, 0.25f) }; pop() }
             wild(SMOOTH, 0.05f) { for (i in 0 until 34) { val a = rnd.nextFloat() * TAU; val r = 2.85f + 2.2f * rnd.nextFloat(); val x = sin(a) * r; val z = cos(a) * r; if (abs(x) < 1.8f && z < -2.8f) continue; val y = height(x, z) + 0.09f + 0.08f * rnd.nextFloat(); val c = listOf(rgb(0xF4F0E2), rgb(0xE9C64A), rgb(0xC9A6E0))[i % 3]; push(); translate(x, y, z); rotate(rnd.nextInt(360).toFloat(), 0f, 1f, 0f); rotate(30f, 1f, 0f, 0f); for (k in 0 until 5) { push(); rotate(k * 72f, 0f, 1f, 0f); translate(0f, 0f, 0.019f); paint(c); pebble(0f, 0f, 0f, 0.011f, 0.004f, 0.017f, 4, 7); pop() }; paint(rgb(0xE8A92E)); pebble(0f, 0.004f, 0f, 0.008f, 0.006f, 0.008f, 4, 6); pop() } } }
-        // tout près de l'œil : de grandes feuilles floues, dans l'ombre
-        front = take { wild(LEAF, 0.25f) { val c = rgb(0x4C7A35); for ((i, q) in listOf(floatArrayOf(-1.02f, 52f, 1.05f), floatArrayOf(-0.86f, 18f, 0.85f), floatArrayOf(-1.12f, 82f, 0.80f), floatArrayOf(1.05f, -40f, 1.0f), floatArrayOf(1.00f, -72f, 0.9f), floatArrayOf(0.90f, -12f, 0.62f)).withIndex()) { push(); translate(q[0], -0.12f, 0.02f * i); rotate(-q[1], 0f, 0f, 1f); paint(c, 0.75f + 0.12f * (i % 3)); leaf(q[2] * 0.62f, 0.13f * q[2], 0.35f, 0.30f); pop() } } }
     }
 
     /** Pose le décor dans l'image, du plus proche au plus lointain. */
@@ -119,6 +117,4 @@ internal class Clearing(private val b: MB) {
         val w = arch; if (dusk && w != null) g.put(w, id, 0f, false, false).twoSided = true
         g.put(ground, id, 0f, false, false).kind = if (dusk) 6.2f else 6f
     }
-    /** Feuilles du premier plan, attachées à l'image : [place] est le repère du bas de l'image. */
-    fun near(g: ArenaScene, place: FloatArray) { val it = g.put(front, place, 0f, false, false); it.kind = 5f; for (k in 0..2) it.tint[k] = 0.55f }
 }
