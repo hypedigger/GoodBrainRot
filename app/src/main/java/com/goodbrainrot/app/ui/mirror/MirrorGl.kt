@@ -71,7 +71,7 @@ internal class MirrorGlView(ctx: Context, private val stage: MirrorStage) : Pace
         private val vp = FloatArray(16); private val b = FloatArray(16); private val h = FloatArray(16); private val m = FloatArray(16)
         private var w = 1; private var hgt = 1; private var last = 0L; private var time = 0f; private var ex = 0f; private var ey = 0f; private var ez = 1f; private var tall = 4f; private var seen: FloatArray? = null
         private val moves = Beast.entries.associateWith { BeastMotion(3 + it.ordinal) }; private var kind: Beast? = null
-        private val face = FloatArray(FaceMood.COUNT); private val held = FloatArray(Funny.entries.size); private val latched = BooleanArray(Funny.entries.size)
+        private val face = FloatArray(FaceMood.COUNT)
         private val sparks = Array(18) { Spark() }; private val rnd = Random(5); private var decor = 0f
         private var shots = 0; private val shotVp = FloatArray(16); private var tilt = 0f; private var frames = 0
 
@@ -129,18 +129,13 @@ internal class MirrorGlView(ctx: Context, private val stage: MirrorStage) : Pace
             for (x in Beast.entries) { val o = moves.getValue(x); if (x == kind) { if (entered) o.update(dt, if (on) face else null) } else if (o.presence > 0.01f) o.update(dt, null) }
             tilt += ((if (on) face[FaceMood.X] * 0.6f + face[FaceMood.YAW] else 0.25f * sin(time * 0.4f)) - tilt) * (1f - exp(-dt * 5f))
             // ---- une grimace tenue un petit instant est reconnue ; il faut la relâcher avant de la refaire
-            for (f in Funny.entries) {
-                val i = f.ordinal; val here = on && f.seen(face)
-                held[i] = if (here) held[i] + dt else max(0f, held[i] - dt * 2f)
-                if (held[i] > 0.24f && !latched[i]) { latched[i] = true; stage.onMade(f) }
-                if (held[i] <= 0f) latched[i] = false; held[i] = min(held[i], 0.6f)
-            }
+            watch.update(dt, if (on) face else null) { stage.onMade(it) }
             // ---- les étoiles qui jaillissent
             var n = stage.stars; if (n > 0) { stage.stars = 0; for (s in sparks) if (n > 0 && s.life <= 0f) { n--
                 val a = rnd.nextFloat() * 2f * PI.toFloat(); val v = 1.1f + rnd.nextFloat() * 1.2f; s.x = cos(a) * 0.7f; s.y = 1.8f + sin(a) * 0.7f; s.z = 0.25f; s.vx = cos(a) * v; s.vy = sin(a) * v + 1.7f; s.vz = 0.5f + rnd.nextFloat() * 0.9f; s.life = 1.25f + rnd.nextFloat() * 0.5f; s.turn = rnd.nextFloat() * 6f } }
             for (s in sparks) if (s.life > 0f) { s.life -= dt; s.vy -= 3.6f * dt; s.x += s.vx * dt; s.y += s.vy * dt; s.z += s.vz * dt; s.turn += dt * 5f }
         }
-        private var lastKind: Beast? = null; private var entered = false
+        private var lastKind: Beast? = null; private var entered = false; private val watch = FunnyWatch()
 
         // ------------------------------------------------------------------ l'animal
         private fun squash(m: FloatArray, s: Float) { val o = 1f / sqrt(s); for (i in 0..2) { m[i] *= o; m[4 + i] *= s; m[8 + i] *= o } }

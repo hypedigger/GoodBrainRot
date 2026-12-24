@@ -145,6 +145,17 @@ class StoryTextTest {
             assertEquals("run scripts/make_story_voice_list.py ($l)", emptySet<String>(), said - all); assertTrue("$l: only the names to choose come on top", (all - said).size <= 13) }
     }
 
+    /** Aucune phrase d'un livre ou de l'histoire du soir n'est laissée à la voix du téléphone : toutes sont enregistrées. */
+    @Test fun everySentenceIsRecorded() {
+        val voice = File(dir.parentFile!!.parentFile, "voice")
+        val f = listOf(File("../scripts/story_voice_lines.json"), File("scripts/story_voice_lines.json")).first { it.isFile }
+        @Suppress("UNCHECKED_CAST") val list = StoryJson(f.readText()).read() as Map<String, List<String>>
+        for (l in StoryWords.LANGS) {
+            val clips = File(voice, "$l/index.txt").readLines().toSet()
+            assertEquals(l, emptyList<String>(), (lines(l).values + list.getValue(l)).filter { "s_" + com.goodbrainrot.app.audio.Tts.clipKey(it) !in clips })
+        }
+    }
+
     @Test fun wordsAreLitInOrder() {
         val c = WordClock("Toc, toc, toc\u00a0! Il fait beau."); assertEquals(6, c.count); assertEquals(0, c.wordAtPart(0f)); assertEquals(5, c.wordAtPart(1f)); assertEquals(3, c.wordAt(16))
         var w = 0; for (i in 0..100) { val n = c.wordAtPart(i / 100f); assertTrue(n >= w && n - w <= 1); w = n }
