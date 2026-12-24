@@ -51,6 +51,22 @@ internal inline fun MB.mat(gloss: Float, glow: Float = 0f, block: () -> Unit) {
     for (k in s until nv) { v[k * SV + 6] = gloss; v[k * SV + 7] = glow }
 }
 
+/** Maillage à peau souple : pour chaque sommet, trois os et leurs poids, puis la matière (voir ToyShaders.VERT). */
+internal class SkinMesh(v: FloatArray, ix: ShortArray, private val w: FloatArray) : SMesh(v, ix) {
+    private var buf = 0; private var at = -1
+    override fun bind(g: Int) {
+        super.bind(g)
+        if (at != g) {
+            val id = IntArray(1); GLES20.glGenBuffers(1, id, 0); buf = id[0]; at = g
+            val fb = ByteBuffer.allocateDirect(w.size * 4).order(ByteOrder.nativeOrder()).asFloatBuffer(); fb.put(w).position(0)
+            GLES20.glBindBuffer(GLES20.GL_ARRAY_BUFFER, buf); GLES20.glBufferData(GLES20.GL_ARRAY_BUFFER, w.size * 4, fb, GLES20.GL_STATIC_DRAW)
+        }
+        GLES20.glBindBuffer(GLES20.GL_ARRAY_BUFFER, buf)
+        for (k in 0..1) { GLES20.glEnableVertexAttribArray(5 + k); GLES20.glVertexAttribPointer(5 + k, 4, GLES20.GL_FLOAT, false, 32, k * 16) }
+    }
+    override fun draw() { super.draw(); GLES20.glDisableVertexAttribArray(5); GLES20.glDisableVertexAttribArray(6) }
+}
+
 /** Programme et ses uniformes, relevés une fois. */
 internal class ToyProg(val id: Int) {
     private val loc = HashMap<String, Int>()
@@ -114,6 +130,10 @@ internal abstract class ToyScene(private val tag: String) : GLSurfaceView.Render
     protected abstract fun frame(dt: Float)
     /** Après les objets : faisceaux, particules. */
     protected open fun glow() {}
+    /** Vrai : les programmes savent plier une peau ([Item.bones]) ; à dire avant le premier contexte. */
+    protected open val skinned: Boolean get() = false
+    /** Réglages propres à une peau (taches, visage), programme déjà actif. */
+    protected open fun skin(p: ToyProg, i: Item) {}
     /** Avant les objets : un décor calculé point par point (ciel, planètes) ; profondeur éteinte, masque des lueurs à zéro. */
     protected open fun backdrop() {}
     /** Programmes propres à la scène (sommets, points), dans l'ordre de [extra]. */
@@ -139,6 +159,13 @@ internal abstract class ToyScene(private val tag: String) : GLSurfaceView.Render
         proj[8] = shiftX; proj[9] = shiftY           // décentrement : le sujet se déplace sans changer la perspective
         Matrix.setLookAtM(view, 0, ex, ey, ez, tx, ty, tz, ux, uy, uz)
         Matrix.multiplyMM(vp, 0, proj, 0, view, 0)
+        for (k in 0..2) { right[k] = view[k * 4]; up[k] = view[k * 4 + 1] }
+    }
+    /** Caméra donnée par sa matrice de vue (téléphone tenu de travers compris) ; [v] monde -> œil. */
+    protected fun camera(v: FloatArray, ex: Float, ey: Float, ez: Float, fov: Float, nearZ: Float, farZ: Float) {
+        near = nearZ; far = farZ; eye[0] = ex; eye[1] = ey; eye[2] = ez
+        Matrix.perspectiveM(proj, 0, fov, viewW.toFloat() / max(1, viewH), nearZ, farZ)
+        System.arraycopy(v, 0, view, 0, 16); Matrix.multiplyMM(vp, 0, proj, 0, view, 0)
         for (k in 0..2) { right[k] = view[k * 4]; up[k] = view[k * 4 + 1] }
     }
     private val p4 = FloatArray(4); private val q4 = FloatArray(4)
@@ -167,6 +194,8 @@ internal abstract class ToyScene(private val tag: String) : GLSurfaceView.Render
         var gloss = 1f; var glow = 0f; var sss = 0.4f; var kind = 0f
         var hose = false; val h = FloatArray(11)
         val wave = FloatArray(4)
+        /** Os d'une peau souple (matrices 4x4 à la suite), ou null. */
+        var bones: FloatArray? = null
         var casts = true; var mirrored = true; var twoSided = false
     }
     private var items = Array(320) { Item() }
@@ -179,7 +208,7 @@ internal abstract class ToyScene(private val tag: String) : GLSurfaceView.Render
         val i = items[count++]
         i.mesh = mesh; System.arraycopy(m, 0, i.m, 0, 16)
         i.tint[0] = 1f; i.tint[1] = 1f; i.tint[2] = 1f; i.tint[3] = 1f
-        i.gloss = 1f; i.glow = 0f; i.sss = sss; i.kind = 0f; i.hose = false; i.wave[0] = 0f; i.casts = casts; i.mirrored = mirrored; i.twoSided = false
+        i.gloss = 1f; i.glow = 0f; i.sss = sss; i.kind = 0f; i.hose = false; i.wave[0] = 0f; i.casts = casts; i.mirrored = mirrored; i.twoSided = false; i.bones = null
         return i
     }
     /** Tuyau souple de A à C, tiré vers B ; rayons [r0] -> [r1], couleur, brillance. */
@@ -218,7 +247,7 @@ internal abstract class ToyScene(private val tag: String) : GLSurfaceView.Render
     }
 
     private fun sourceList(): List<Pair<String, String>> = listOf(
-        ToyShaders.LIT_VS to ToyShaders.LIT_FS, ToyShaders.DEPTH_VS to ToyShaders.DEPTH_FS, ToyShaders.LIT_VS to ToyShaders.BEAM_FS, ToyShaders.LIT_VS to ToyShaders.WATER_FS, ToyShaders.FX_VS to ToyShaders.FX_FS,
+        (if (skinned) ToyShaders.skin(ToyShaders.LIT_VS) to ToyShaders.skin(ToyShaders.LIT_FS) else ToyShaders.LIT_VS to ToyShaders.LIT_FS), (if (skinned) ToyShaders.skin(ToyShaders.DEPTH_VS) else ToyShaders.DEPTH_VS) to ToyShaders.DEPTH_FS, ToyShaders.LIT_VS to ToyShaders.BEAM_FS, ToyShaders.LIT_VS to ToyShaders.WATER_FS, ToyShaders.FX_VS to ToyShaders.FX_FS,
         ToyShaders.POST_VS to ToyShaders.DOWN_FS, ToyShaders.POST_VS to ToyShaders.BRIGHT_FS, ToyShaders.POST_VS to ToyShaders.BLUR_FS, ToyShaders.POST_VS to ToyShaders.FINAL_FS) + sources
 
     private fun install(p: List<ToyProg>, g: Int) = synchronized(this) {
@@ -353,6 +382,7 @@ internal abstract class ToyScene(private val tag: String) : GLSurfaceView.Render
         GLES20.glUniform1f(p.u("uHose"), if (i.hose) 1f else 0f)
         if (i.hose) { GLES20.glUniform3fv(p.u("uH0"), 1, i.h, 0); GLES20.glUniform3fv(p.u("uH1"), 1, i.h, 3); GLES20.glUniform3fv(p.u("uH2"), 1, i.h, 6); GLES20.glUniform2f(p.u("uHR"), i.h[9], i.h[10]) }
         GLES20.glUniform4fv(p.u("uWave"), 1, i.wave, 0)
+        if (skinned) { val b = i.bones; GLES20.glUniform1f(p.u("uSkin"), if (b != null) 1f else 0f); if (b != null) { GLES20.glUniformMatrix4fv(p.u("uBone"), b.size / 16, false, b, 0); skin(p, i) } }
     }
     private fun draw(p: ToyProg, i: Item) {
         shape(p, i)
@@ -360,7 +390,7 @@ internal abstract class ToyScene(private val tag: String) : GLSurfaceView.Render
         GLES20.glUniform4f(p.u("uMat"), i.gloss, i.glow, i.sss, if (i.twoSided) 1f else 0f); GLES20.glUniform1f(p.u("uKind"), i.kind)
         i.mesh.bind(gen); i.mesh.draw()
     }
-    private fun lights(p: ToyProg, m: FloatArray, eyeY: Float) {
+    protected fun lights(p: ToyProg, m: FloatArray, eyeY: Float) {
         val l = light
         p.use()
         GLES20.glUniformMatrix4fv(p.u("uVP"), 1, false, m, 0); GLES20.glUniformMatrix4fv(p.u("uShadowVP"), 1, false, sVP, 0)
@@ -426,6 +456,17 @@ internal abstract class ToyScene(private val tag: String) : GLSurfaceView.Render
     private fun target(f: Int, w: Int, h: Int) { GLES20.glBindFramebuffer(GLES20.GL_FRAMEBUFFER, f); GLES20.glViewport(0, 0, w, h) }
     private fun tex(unit: Int, id: Int, p: ToyProg, name: String) { GLES20.glActiveTexture(GLES20.GL_TEXTURE0 + unit); GLES20.glBindTexture(GLES20.GL_TEXTURE_2D, id); GLES20.glUniform1i(p.u(name), unit) }
     private fun tri() = GLES20.glDrawArrays(GLES20.GL_TRIANGLES, 0, 3)
+    /** Un triangle qui couvre toute l'image (attribut 0 = position écran), depuis [background]. */
+    protected fun fullScreen() {
+        for (i in 1..3) GLES20.glDisableVertexAttribArray(i)
+        GLES20.glBindBuffer(GLES20.GL_ARRAY_BUFFER, quad); GLES20.glVertexAttribPointer(0, 2, GLES20.GL_FLOAT, false, 0, 0); tri()
+        for (i in 1..3) GLES20.glEnableVertexAttribArray(i)
+    }
+    /** Un maillage avec un programme de la scène, depuis [background]. */
+    protected fun plain(p: ToyProg, mesh: SMesh, m: FloatArray) {
+        GLES20.glUniformMatrix4fv(p.u("uModel"), 1, false, m, 0); GLES20.glUniform1f(p.u("uHose"), 0f); GLES20.glUniform4f(p.u("uWave"), 0f, 0f, 0f, 0f)
+        mesh.bind(gen); mesh.draw()
+    }
 
     private val one = IntArray(1)
     private fun texture(internal: Int, w: Int, h: Int, fmt: Int, type: Int, filter: Int): Int {
@@ -479,9 +520,10 @@ internal abstract class ToyScene(private val tag: String) : GLSurfaceView.Render
         check(one[0] != 0) { "shader: " + GLES20.glGetShaderInfoLog(s) }
         return s
     }
+    /** (l'attribut 0 s'appelle toujours aPos : un programme écrit en ESSL 1, sans « layout », le trouve aussi) */
     private fun link(vs: String, fs: String): ToyProg {
         val v = compile(GLES20.GL_VERTEX_SHADER, vs); val f = compile(GLES20.GL_FRAGMENT_SHADER, fs)
-        val one = IntArray(1); val p = GLES20.glCreateProgram(); GLES20.glAttachShader(p, v); GLES20.glAttachShader(p, f); GLES20.glLinkProgram(p)
+        val one = IntArray(1); val p = GLES20.glCreateProgram(); GLES20.glAttachShader(p, v); GLES20.glAttachShader(p, f); GLES20.glBindAttribLocation(p, 0, "aPos"); GLES20.glLinkProgram(p)
         GLES20.glGetProgramiv(p, GLES20.GL_LINK_STATUS, one, 0); check(one[0] != 0) { "link: " + GLES20.glGetProgramInfoLog(p) }
         GLES20.glDeleteShader(v); GLES20.glDeleteShader(f)
         return ToyProg(p)

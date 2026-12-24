@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="activity_dino">A dinosaur at home</string>
+    <string name="dino_parent">For the grown-up: the camera shows your room behind the dinosaur. The picture never leaves this device.</string>
+    <string name="dino_use_camera">Use the camera</string>
+    <string name="dino_room">Drawn living room</string>
+    <string name="dino_watch">Look where you step!</string>
+    <string name="dino_point">Point at the floor</string>
+    <string name="dino_tap">Tap to put the egg down</string>
+    <string name="dino_knock">Knock on the egg!</string>
+    <string name="dino_call">Call</string>
+    <string name="dino_leaf">Give leaves</string>
+    <string name="dino_photo">Take a photo</string>
+    <string name="dino_photos">My photos</string>
+    <string name="dino_no_photo">Your photos will be here</string>
+    <string name="dino_new_egg">New egg</string>
+    <string name="dino_hold">Hold to delete</string>
+    <string name="dino_find">It is over there!</string>
+    <string name="dino_no_gl">This device cannot show the dinosaur.</string>
+    <string name="dino_tri">Triceratops</string>
+    <string name="dino_dip">Diplodocus</string>
+    <string name="dino_egg">Baby dinosaurs came out of eggs, just like chicks!</string>
+    <string name="dino_tri_1">Triceratops means: a face with three horns.</string>
+    <string name="dino_tri_2">It only ate plants. It cut them with its beak!</string>
+    <string name="dino_tri_3">The big fan behind its head is called a frill.</string>
+    <string name="dino_tri_4">Its horns were tiny at first. They grew up with it!</string>
+    <string name="dino_tri_5">Once grown up, it was as heavy as an elephant.</string>
+    <string name="dino_tri_6">It lived at the same time as the Tyrannosaurus.</string>
+    <string name="dino_tri_7">It lived 66 million years ago, long before people.</string>
+    <string name="dino_dip_1">The diplodocus had a very, very long neck.</string>
+    <string name="dino_dip_2">It swallowed leaves without chewing them!</string>
+    <string name="dino_dip_3">Its tail was even longer than its neck.</string>
+    <string name="dino_dip_4">It walked on four legs, like an elephant.</string>
+    <string name="dino_dip_5">Once grown up, it was as long as two buses.</string>
+    <string name="dino_dip_6">Its head was very small for such a big body.</string>
+    <string name="dino_dip_7">It lived 150 million years ago, long before the triceratops.</string>
+</resources>

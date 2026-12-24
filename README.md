@@ -2,7 +2,7 @@
 
 **An offline Android play-and-learn app for toddlers and young kids — in 5 languages.**
 
-Instruments, picture quizzes, mini-games and drawing, wrapped in a colorful hub UI. Everything runs on the device: **no ads, no tracking, no account, no network**. The app holds no internet permission: it asks for `VIBRATE`, and for two more only inside the activity that uses them, when a parent allows it: the microphone (`RECORD_AUDIO`) to blow out the birthday candles, and the front camera (`CAMERA`) in *Magic Mirror*, where each picture is turned into a few numbers (mouth, eyes, head), then overwritten by the next one, and never shown. Nothing is ever recorded nor sent, and both activities also work without them. Built in Kotlin + Jetpack Compose.
+Instruments, picture quizzes, mini-games and drawing, wrapped in a colorful hub UI. Everything runs on the device: **no ads, no tracking, no account, no network**. The app holds no internet permission: it asks for `VIBRATE`, and for two more only inside the activity that uses them, when a parent allows it: the microphone (`RECORD_AUDIO`) to blow out the birthday candles, and the camera (`CAMERA`): the front one in *Magic Mirror*, where each picture is turned into a few numbers (mouth, eyes, head), then overwritten by the next one, and never shown; the back one in *A dinosaur at home*, where the animal is drawn over the picture, which is kept only when the child takes a photo, in an album private to the app. Nothing is ever sent, no sound or video is recorded, and these activities also work without them. Built in Kotlin + Jetpack Compose.
 
 *(Yes, the name is a joke — this is the good kind of brain rot.)*
 
