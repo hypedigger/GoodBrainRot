@@ -149,7 +149,7 @@ internal class ParrotGlView(ctx: Context, private val stage: ParrotStage) : Pace
             val s = shown ?: v; val want = looks.getValue(s).scale
             scaleV += ((want - scale) * 90f - scaleV * 9f) * dt; scale += scaleV * dt
             village += ((if (s == FunVoice.GIANT) 1f else 0f) - village) * (1f - exp(-dt * 6f))
-            tower += ((if (s == FunVoice.ECHO) 1f else 0f) - tower) * (1f - exp(-dt * 7f))
+            tower += ((if (s == FunVoice.ECHO) 0.72f else 0f) - tower) * (1f - exp(-dt * 7f))
             // ---- écouter, regarder
             c.listen(if (ear < 0f || talks) -1f else if (stage.hearing()) max(0.25f, ear) else ear * 0.35f)
             if (MascotFinger.recent()) {

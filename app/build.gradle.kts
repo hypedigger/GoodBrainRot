@@ -99,6 +99,8 @@ android {
     }
     // (tests sur le PC : android.util.Log et compagnie ne font rien au lieu de lever une exception)
     testOptions { unitTests.isReturnDefaultValues = true }
+    // Bibliothèque native du miroir : comprimée dans l'APK (4 fois moins à télécharger).
+    packaging { jniLibs.useLegacyPackaging = true }
     buildFeatures {
         compose = true
         buildConfig = true
@@ -187,6 +189,9 @@ dependencies {
     implementation("androidx.compose.ui:ui-graphics")
     implementation("androidx.compose.material3:material3")
     implementation("androidx.navigation:navigation-compose:2.8.5")
+    // Le miroir magique : le moteur de calcul SEUL (Apache 2.0, aucune permission). Ni MediaPipe Tasks ni ML Kit : les deux
+    // ajoutent la permission INTERNET et envoient des statistiques d'usage.
+    implementation("com.google.ai.edge.litert:litert:1.4.0")
     debugImplementation("androidx.compose.ui:ui-tooling")
     // tests JVM : banc d'équilibrage du jeu de voiture (robots qui jouent sur le vrai modèle)
     testImplementation("junit:junit:4.13.2")
