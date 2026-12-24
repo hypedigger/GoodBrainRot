@@ -405,10 +405,10 @@ object Settings {
         coins.intValue += n
         ChildData.put("coins" to coins.intValue)
     }
-    /** Dépense [price] pièces ; false, sans rien changer, s'il en manque. */
-    fun spendCoins(price: Int): Boolean {
+    /** Dépense [price] pièces et range [bought], ce qu'elles achètent, dans la même écriture ; false, sans rien changer, s'il en manque. */
+    fun spendCoins(price: Int, vararg bought: Pair<String, Any?>): Boolean {
         if (coins.intValue < price) return false
-        coins.intValue -= price; ChildData.put("coins" to coins.intValue); return true
+        coins.intValue -= price; ChildData.put("coins" to coins.intValue, *bought); return true
     }
     /** Pièces d'une course : dans la bourse, et au compte du rang de pilote. */
     fun addVroumCoins(n: Int) {
