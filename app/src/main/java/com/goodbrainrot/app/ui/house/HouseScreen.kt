@@ -62,6 +62,12 @@ import com.goodbrainrot.app.audio.SoundEngine
 import com.goodbrainrot.app.audio.Tts
 import com.goodbrainrot.app.data.Profiles
 import com.goodbrainrot.app.ui.BackButton
+import com.goodbrainrot.app.ui.DarkEdges
+import com.goodbrainrot.app.ui.bleed
+import com.goodbrainrot.app.ui.unbleed
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.safeDrawing
 import com.goodbrainrot.app.ui.KeepFullFrameRate
 import com.goodbrainrot.app.ui.QuizInk
 import com.goodbrainrot.app.ui.QuizText
@@ -135,10 +141,12 @@ fun HouseScreen(onBack: () -> Unit) {
         } else { nudge++; SoundEngine.playXylo(440.0, 160, 0.4f); m.sayWhenQuietIn(scope, context) }
     }
 
-    BoxWithConstraints(Modifier.fillMaxSize()) {
+    DarkEdges(remember { MascotClock.evening() })
+    BoxWithConstraints(Modifier.bleed().fillMaxSize()) {
+        val safe = WindowInsets.safeDrawing.asPaddingValues(); val over = safe.calculateTopPadding(); val under = safe.calculateBottomPadding()
         val land = maxWidth > maxHeight; val big = minOf(maxWidth, maxHeight) >= 600.dp; val low = maxHeight < 500.dp; val narrow = maxWidth < 430.dp
         val bar = if (big) 72.dp else 58.dp
-        scene.top = (if (low && room >= 0) 6.dp else 60.dp) / maxHeight; scene.bottom = (bar + (if (low) 10.dp else 26.dp)) / maxHeight * (if (room >= 0) 1f else if (low) 0.15f else 0.5f)
+        scene.top = (over + (if (low && room >= 0) 6.dp else 60.dp)) / maxHeight; scene.bottom = (under + (bar + (if (low) 10.dp else 26.dp)) * (if (room >= 0) 1f else if (low) 0.15f else 0.5f)) / maxHeight
         ToySurface(scene, Modifier.fillMaxSize())
         Box(Modifier.fillMaxSize().pointerInput(scene) {
             val slop = 18.dp.toPx(); val far = 56.dp.toPx()
@@ -152,6 +160,7 @@ fun HouseScreen(onBack: () -> Unit) {
                 if (moved && scene.focus >= 0 && v.getDistance() > far) { val n = if (abs(v.x) > abs(v.y)) scene.neighbour(if (v.x < 0) 1 else -1, 0) else scene.neighbour(0, if (v.y > 0) 1 else -1); if (n >= 0) main.post { open(n) } }
             }
         })
+        Box(Modifier.fillMaxSize().unbleed()) {
         // en haut : retour, titre de loin, bourse
         Row(Modifier.align(Alignment.TopStart), verticalAlignment = Alignment.CenterVertically) {
             BackButton(onBack = ::leave)
@@ -166,6 +175,7 @@ fun HouseScreen(onBack: () -> Unit) {
             Pots(House.hues()[w.ordinal], Modifier.height(bar), { k -> hue(HouseToys.HUES[k]) }) { k -> House.paint(w, k); SoundEngine.playBubblePopRising(2 + k); m.act(Mascot.Act.HOP) } }
         AnimatedVisibility(wall && g == null && p == null, foot, enter = fadeIn() + slideInVertically { it / 2 }, exit = fadeOut(tween(90))) { val r = remember { room }
             if (r >= 0) Pots(House.walls()[r], Modifier.height(bar), { k -> swatch(House.PAPERS[k]) }) { k -> House.paper(Room.entries[r], k); SoundEngine.playBubblePopRising(2 + k); m.act(Mascot.Act.LOOK_AROUND) } }
+        }
     }
 }
 
