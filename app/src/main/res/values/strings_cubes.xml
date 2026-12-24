@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="activity_cubes">Cubidoo</string>
+    <string name="cube_land_meadow">The meadow</string>
+    <string name="cube_land_beach">The beach</string>
+    <string name="cube_land_snow">The snow</string>
+    <string name="cube_plans">Ideas to build</string>
+    <string name="cube_restart">Start over</string>
+    <string name="cube_restart_ask">Start this island over from the beginning?</string>
+    <string name="cube_keep">Keep it</string>
+    <string name="cube_take">Take away</string>
+    <string name="cube_walk">Go for a walk</string>
+    <string name="cube_build">Build</string>
+    <string name="cube_day">Day</string>
+    <string name="cube_night">Night</string>
+    <string name="cube_done">Well built!</string>
+    <string name="cube_next">Next</string>
+    <string name="cube_m_white">White</string>
+    <string name="cube_m_grass">Grass</string>
+    <string name="cube_m_sand">Sand</string>
+    <string name="cube_m_stone">Stone</string>
+    <string name="cube_m_wood">Wood</string>
+    <string name="cube_m_brick">Brick</string>
+    <string name="cube_m_glass">Glass</string>
+    <string name="cube_m_roof">Roof</string>
+    <string name="cube_m_door">Door</string>
+    <string name="cube_m_fence">Fence</string>
+    <string name="cube_m_flower">Flower</string>
+    <string name="cube_m_water">Water</string>
+    <string name="cube_plan_tower">The tower</string>
+    <string name="cube_plan_row">One yellow, one blue</string>
+    <string name="cube_plan_wall">The wall</string>
+    <string name="cube_plan_count">How many cubes?</string>
+    <string name="cube_plan_stairs">The stairs</string>
+    <string name="cube_plan_arch">The arch</string>
+    <string name="cube_plan_mirror">The mirror</string>
+    <string name="cube_plan_house">The little house</string>
+    <string name="cube_plan_pyramid">The pyramid</string>
+    <string name="cube_plan_castle">The castle</string>
+    <string name="cube_plan_steps">The big stairs</string>
+    <string name="cube_plan_hidden">Hidden cubes</string>
+</resources>

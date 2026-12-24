@@ -77,6 +77,23 @@ class DinoTest {
         for (v in 0 until 120) for (u in 0 until 160) { val a = u + 0.5f - 80f; val b = v + 0.5f - 60f; val dy = m[3] * a + m[4] * b + m[5] * f; val dx = m[0] * a + m[1] * b + m[2] * f; val dz = m[6] * a + m[7] * b + m[8] * f
             val c = if (dy < -1f) { val s = -w.y / dy; if (s * sqrt(dx * dx + dy * dy + dz * dz) < 6f) floor(w.x + dx * s, w.z + dz * s) else 150f } else 150f; out[v * 160 + u] = c + (noise.nextFloat() - 0.5f) * 6f } }
 
+    @Test fun a_photo_waits_for_the_smile() {
+        for (s in Species.entries) {
+            val m = DinoMind(DinoBody(Plan.of(s), Random(2)), Random(2)); m.childX = 0f; m.childY = 1.2f; m.childZ = 4f; m.lay(0f, 0f); fun run(t: Float) { repeat((t * 60).toInt()) { m.update(1f / 60f) } }
+            assertFalse("an egg does not pose", m.pose()); repeat(3) { m.knock() }; run(8f)
+            m.childX = 0f; m.childZ = -4f; assertTrue(m.pose()); while (m.poll() != null) Unit                 // on est passé derrière lui
+            var t = 0f; var ok = false; while (t < 4f && !ok) { m.update(1f / 60f); t += 1f / 60f; while (true) { if ((m.poll() ?: break) == Cue.SMILE) ok = true } }
+            val b = m.body; val away = abs(((180f - b.yaw + 540f) % 360f + 360f) % 360f - 180f)
+            println("$s smiles after %.2f s, %.0f degrees off, mouth %.2f, lids %.2f".format(t, away, b.face[2], b.face[0]))
+            assertTrue("$s took $t", ok && t < 2.4f); assertTrue("$s looks $away off", away < 25f); assertTrue(b.face[2] > 0.3f); run(1.2f); assertTrue(m.mood != Mood.POSE)
+        }
+    }
+
+    @Test fun the_mouth_opens_without_tearing() {
+        for (s in Species.entries) { val f = Plan.of(s).face; var y = f.mouth[1] - 0.2f; var last = f.jaw(0f, y, f.nose[2])
+            assertEquals("$s chin", 1f, last, 0.02f); while (y < f.mouth[1] + 0.1f) { y += 0.004f; val j = f.jaw(0f, y, f.nose[2]); assertTrue(j <= last + 1e-4f && last - j < 0.12f); last = j }; assertEquals(0f, last, 1e-4f) }
+    }
+
     @Test fun the_rug_tells_where_the_phone_went() {
         val f = 125f; val t = FloorTracker(160, 120, f); val img = FloatArray(160 * 120); val r = Random(4); val dt = 1f / 30f; var worst = 0f; var path = 0f; var last: Walk? = null; var x0 = 0f; var z0 = 0f; var end = 0f
         // un quart de tour autour du tapis en 6 s (environ 2 m de marche), avec le balancement des pas

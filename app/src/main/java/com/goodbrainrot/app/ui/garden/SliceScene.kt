@@ -681,9 +681,8 @@ internal class SliceScene(private val g: GardenGame) {
         if (!assetsReady) return
         val gen = SliceGpu.sync(r)
         if (progGen != gen) {
+            lit = null; val s = SliceGpu.shaders(r) ?: return      // (compilés un par image : la partie attend)
             progGen = gen
-            val s = SliceGpu.shaders ?: SliceShaders.build().also { SliceGpu.shaders = it }
-            if (s == null) { r.failed = true; lit = null; return }
             lit = LitU(s.lit); cut = LitU(s.cut); gravel = LitU(s.gravel); water = LitU(s.water); cap = CapU(s.cap); fx = FxU(s.fx); sky = s.sky
         }
         val L = lit ?: return; val C = cut ?: return; val CP = cap ?: return; val F = fx ?: return

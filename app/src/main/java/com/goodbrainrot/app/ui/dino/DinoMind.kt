@@ -9,9 +9,9 @@ import kotlin.math.sin
 import kotlin.math.sqrt
 import kotlin.random.Random
 
-internal enum class Mood { EGG, HATCH, IDLE, WALK, COME, EAT, PET, SLEEP, WAKE, JOY }
+internal enum class Mood { EGG, HATCH, IDLE, WALK, COME, EAT, PET, SLEEP, WAKE, JOY, POSE }
 /** Ce que l'écran fait entendre ou raconte. FACT : c'est un bon moment pour une chose vraie sur les dinosaures. */
-internal enum class Cue { KNOCK, CRACK, HATCHED, STEP, SNIFF, MUNCH, YUM, COO, HOP, YAWN, SHAKE, FACT }
+internal enum class Cue { KNOCK, CRACK, HATCHED, STEP, SNIFF, MUNCH, YUM, COO, HOP, YAWN, SHAKE, FACT, SMILE }
 
 /**
  * L'esprit du petit : ce qu'il a envie de faire. Il vient quand on l'appelle, mange dans la main, ferme les yeux quand on le
@@ -53,6 +53,8 @@ internal class DinoMind(val body: DinoBody, private val rnd: Random = Random(Sys
     fun knock() { if (mood != Mood.EGG) return; knocks++; wobble = 1f; autoKnock = 0f; if (knocks >= knocksWanted) { set(Mood.HATCH); cue(Cue.CRACK) } else cue(Cue.KNOCK) }
     fun call() { if (mood == Mood.EGG) { knock(); return }; if (mood == Mood.HATCH) return; awake(); if (mood != Mood.WAKE) set(Mood.COME) else after = Mood.COME }
     fun goTo(x: Float, z: Float) { if (mood == Mood.EGG || mood == Mood.HATCH || leaf) return; awake(); goalX = x; goalZ = z; if (mood != Mood.WAKE) set(Mood.WALK) else after = Mood.WALK }
+    /** On le prend en photo : il se tourne vers l'enfant et sourit ; [Cue.SMILE] dit quand appuyer. Faux : tel qu'il est (il dort, il mange). */
+    fun pose(): Boolean { if (mood == Mood.EGG || mood == Mood.HATCH || mood == Mood.SLEEP || mood == Mood.WAKE || leaf) return false; quiet = 0f; set(Mood.POSE); return true }
     fun offer(on: Boolean) { if (mood == Mood.EGG || mood == Mood.HATCH) return; if (on && !leaf) { leaf = true; bites = 0; awake(); if (mood != Mood.WAKE) set(Mood.EAT) else after = Mood.EAT } else if (!on && leaf) { leaf = false; if (mood == Mood.EAT) set(Mood.IDLE) } }
     /** Le doigt frotte sa peau ; [px] : de quel côté (repère de l'écran, sert à pencher la tête). */
     fun pet(amount: Float, px: Float) { if (mood == Mood.EGG || mood == Mood.HATCH) return; petHeat = min(1f, petHeat + amount); petIdle = 0f; side = if (px < 0f) -1f else 1f; quiet = 0f
@@ -61,7 +63,7 @@ internal class DinoMind(val body: DinoBody, private val rnd: Random = Random(Sys
 
     fun update(dt: Float) {
         age += dt; actT += dt; quiet += dt; petIdle += dt; petHeat = max(0f, petHeat - dt * 0.35f); wobble = max(0f, wobble - dt * 1.1f)
-        val b = body; b.nod = 0f; b.tilt = 0f; b.lean = 0f; b.jaw = 0f; b.wantSpeed = 0f; b.squash = 1f; b.hop = 0f; b.shake = 0f; b.drowsy = 0f
+        val b = body; b.nod = 0f; b.tilt = 0f; b.lean = 0f; b.jaw = 0f; b.wantSpeed = 0f; b.squash = 1f; b.hop = 0f; b.shake = 0f; b.drowsy = 0f; b.squint = 0f; b.turnMax = 95f
         var happy = 0f; var lie = 0f; var look = 1f
         // le regard : l'enfant, sauf quand autre chose l'intéresse
         b.lookX = childX; b.lookY = childY; b.lookZ = childZ
@@ -81,18 +83,22 @@ internal class DinoMind(val body: DinoBody, private val rnd: Random = Random(Sys
                 val dx = b.x - childX; val dz = b.z - childZ; val l = sqrt(dx * dx + dz * dz).coerceAtLeast(0.01f)
                 val front = frontX != 0f || frontZ != 0f; val there = if (front) abs(l - close) < 0.45f && (dx * frontX + dz * frontZ) / l > 0.95f || age > 9f else l <= close + 0.12f
                 if (there) { val t = toChild(b.x, b.z); b.wantYaw = t; if (abs(wrap(t - b.yaw)) < 14f || age > 6f) { homeX = b.x; homeZ = b.z; set(Mood.JOY); cue(Cue.HOP) } }
-                else { if (front) head(childX + frontX * close, childZ + frontZ * close, 1.15f, 0.1f) else head(childX + dx / l * close, childZ + dz / l * close, 1.15f, 0.1f); happy = 0.5f }
+                else { if (front) head(childX + frontX * close, childZ + frontZ * close, 1.15f, 0.1f) else head(childX + dx / l * close, childZ + dz / l * close, 1.15f, 0.1f); happy = 0.6f; b.jaw = 0.30f }
             }
             Mood.EAT -> happy = eat(dt)
             Mood.PET -> {
-                happy = smooth(0f, 0.4f, petHeat); b.drowsy = 0.55f * smooth(0.55f, 0.95f, petHeat); b.tilt = -side * 13f * happy; b.lean = side * 4.5f * happy; b.nod = 7f * happy; look = 1f - 0.5f * happy
+                happy = smooth(0f, 0.4f, petHeat); b.squint = smooth(0.40f, 0.80f, petHeat); b.tilt = -side * 13f * happy; b.lean = side * 4.5f * happy; b.nod = 7f * happy; look = 1f - 0.5f * happy
                 cooAt -= dt; if (cooAt < 0f && happy > 0.5f) { cooAt = 2.6f + rnd.nextFloat(); cue(Cue.COO) }
                 if (petIdle > 1.6f) { set(Mood.JOY); cue(Cue.FACT) }
             }
             Mood.JOY -> {
-                happy = 1f; val u = age / 0.42f; val n = if (body.plan.species == Species.TRI) 3 else 2
+                happy = 1f; b.jaw = 0.72f * smooth(0f, 0.25f, age) * (1f - smooth(1.4f, 1.9f, age)); val u = age / 0.42f; val n = if (body.plan.species == Species.TRI) 3 else 2
                 if (u < n) { val s = sin(PI.toFloat() * (u - kotlin.math.floor(u))); b.hop = 0.13f * s; b.squash = 1f + 0.07f * s - 0.09f * (1f - s) * smooth(0f, 0.3f, u) }
                 b.wantYaw = toChild(b.x, b.z); if (age > 1.9f) set(Mood.IDLE)
+            }
+            Mood.POSE -> {
+                val t = toChild(b.x, b.z); b.wantYaw = t; b.turnMax = 240f; happy = 1f; val ok = abs(wrap(t - b.yaw)) < 12f; val k = smooth(0.1f, 0.5f, age); b.jaw = 0.62f * k; b.tilt = 7f * k
+                if (act == 0) { if (!ok) actT = 0f; if (actT > 0.45f || age > 2.2f) { act = 1; actT = 0f; cue(Cue.SMILE) } } else if (actT > 0.7f) set(Mood.IDLE)
             }
             Mood.SLEEP -> { lie = smooth(0f, 2.2f, age); b.drowsy = smooth(1.2f, 3f, age); look = 1f - smooth(0.5f, 2f, age) }
             Mood.WAKE -> {
@@ -157,6 +163,6 @@ internal class DinoMind(val body: DinoBody, private val rnd: Random = Random(Sys
         /** Taille en sortant de l'œuf ; secondes de calme avant la sieste. */
         const val START = 0.52f; const val SLEEPY = 42f
         /** Du milieu du corps au bout du museau, par espèce. */
-        val REACH = floatArrayOf(1.22f, 1.40f)
+        val REACH = floatArrayOf(1.10f, 1.19f)
     }
 }

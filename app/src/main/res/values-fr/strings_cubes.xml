@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="activity_cubes">Cubidou</string>
+    <string name="cube_land_meadow">La prairie</string>
+    <string name="cube_land_beach">La plage</string>
+    <string name="cube_land_snow">La neige</string>
+    <string name="cube_plans">Idées à construire</string>
+    <string name="cube_restart">Recommencer</string>
+    <string name="cube_restart_ask">Recommencer cette île depuis le début&#160;?</string>
+    <string name="cube_keep">La garder</string>
+    <string name="cube_take">Enlever</string>
+    <string name="cube_walk">Se promener</string>
+    <string name="cube_build">Construire</string>
+    <string name="cube_day">Jour</string>
+    <string name="cube_night">Nuit</string>
+    <string name="cube_done">Bien construit&#160;!</string>
+    <string name="cube_next">Suivant</string>
+    <string name="cube_m_white">Blanc</string>
+    <string name="cube_m_grass">Herbe</string>
+    <string name="cube_m_sand">Sable</string>
+    <string name="cube_m_stone">Pierre</string>
+    <string name="cube_m_wood">Bois</string>
+    <string name="cube_m_brick">Brique</string>
+    <string name="cube_m_glass">Verre</string>
+    <string name="cube_m_roof">Toit</string>
+    <string name="cube_m_door">Porte</string>
+    <string name="cube_m_fence">Barrière</string>
+    <string name="cube_m_flower">Fleur</string>
+    <string name="cube_m_water">Eau</string>
+    <string name="cube_plan_tower">La tour</string>
+    <string name="cube_plan_row">Un jaune, un bleu</string>
+    <string name="cube_plan_wall">Le mur</string>
+    <string name="cube_plan_count">Combien de cubes&#160;?</string>
+    <string name="cube_plan_stairs">L\'escalier</string>
+    <string name="cube_plan_arch">L\'arche</string>
+    <string name="cube_plan_mirror">Le miroir</string>
+    <string name="cube_plan_house">La petite maison</string>
+    <string name="cube_plan_pyramid">La pyramide</string>
+    <string name="cube_plan_castle">Le château</string>
+    <string name="cube_plan_steps">Le grand escalier</string>
+    <string name="cube_plan_hidden">Cubes cachés</string>
+</resources>

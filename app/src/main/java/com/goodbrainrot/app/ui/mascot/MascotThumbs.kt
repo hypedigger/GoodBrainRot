@@ -31,7 +31,7 @@ internal object MascotThumbs {
     val images = mutableStateMapOf<Costume, ImageBitmap>()
 
     suspend fun load(context: Context) = once.withLock {
-        val todo = Costume.entries.filter { it !in images }
+        val todo = Costume.entries.filter { it != Costume.PARTY && it !in images }
         if (todo.isEmpty()) return@withLock
         val dir = File(context.cacheDir, "mascot_${BuildConfig.VERSION_NAME}_3")
         val missing = ArrayList<Costume>()

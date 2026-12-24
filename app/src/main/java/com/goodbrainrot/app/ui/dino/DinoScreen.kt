@@ -158,7 +158,7 @@ fun DinoScreen(onBack: () -> Unit, onOpenActivity: (String) -> Unit) {
     val flash = remember { Animatable(0f) }
     KeepFullFrameRate()
 
-    val ask = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { ok -> DinoStory.place = if (ok) "cam" else "room"; cam = ok; asking = false }
+    val ask = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { ok -> DinoStory.place = if (ok) "cam" else "room"; cam = ok; asking = false; view.preserveEGLContextOnPause = true }
     val owner = LocalLifecycleOwner.current
     DisposableEffect(cam) {
         if (cam) { val c = DinoCamera(context); val p = SensorPose(context, c) { @Suppress("DEPRECATION") (view.display?.rotation ?: 0) }; scene.source(p, c); pose = p; if (owner.lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) p.start() }
@@ -174,6 +174,8 @@ fun DinoScreen(onBack: () -> Unit, onOpenActivity: (String) -> Unit) {
         owner.lifecycle.addObserver(obs)
         onDispose { owner.lifecycle.removeObserver(obs); pose?.stop(); view.onPause(); GameMusic.stop(); Tts.stop() }
     }
+    // (pendant la question d'Android, l'image 3D rend sa mémoire : voir preserveEGLContextOnPause)
+    LaunchedEffect(ready, asking) { if (ready && !asking) scene.spare() }
     LaunchedEffect(Unit) { var w = 0; while (!scene.failed && scene.frames < 3 && w < 15000) { delay(30); w += 30 }; failed = scene.failed; ready = true }
     // téléphone modeste : on dessine un peu moins fin plutôt que de perdre en fluidité
     LaunchedEffect(ready) {
@@ -183,6 +185,13 @@ fun DinoScreen(onBack: () -> Unit, onOpenActivity: (String) -> Unit) {
     }
 
     fun tell(hatching: Boolean) { val f = DinoStory.next(kind, rules.facts, DinoStory.known, last, hatching) { Random.nextInt(it) }; last = f.key; fresh = DinoStory.learn(f); if (fresh) Settings.addCoins(Rewards.DINO_FACT); fact = f; told++ }
+    fun snap() {
+        val r = view.holder.surfaceFrame; if (r.width() <= 0) return; val b = Bitmap.createBitmap(r.width(), r.height(), Bitmap.Config.ARGB_8888)
+        Sfx.play("vv_ui_confirm", 0.6f); Haptics.tap(context); scope.launch { flash.snapTo(0.85f); flash.animateTo(0f, tween(420)) }
+        try { PixelCopy.request(view, b, { ok -> if (ok == PixelCopy.SUCCESS) scope.launch { withContext(Dispatchers.IO) { DinoAlbum.save(b) }; photos = DinoAlbum.list().size } }, Handler(Looper.getMainLooper())) } catch (_: IllegalArgumentException) {}
+    }
+    /** L'enfant appuie : le petit se tourne, sourit, et la photo se prend. */
+    fun shoot() { if (DinoAlbum.full()) album = true else scene.smile() }
     // la scène raconte ce qui s'y passe : bruits, vibrations, moments où l'on apprend quelque chose
     LaunchedEffect(Unit) {
         var quiet = 0
@@ -203,6 +212,7 @@ fun DinoScreen(onBack: () -> Unit, onOpenActivity: (String) -> Unit) {
                 Cue.HOP -> Sfx.play("vv_jump", 0.22f, 1.4f)
                 Cue.YAWN -> Sfx.play("br_squeeze", 0.3f, 0.7f)
                 Cue.SHAKE -> Sfx.play("gt_leaf", 0.5f, 0.9f)
+                Cue.SMILE -> snap()
                 Cue.FACT -> if (quiet > 500) { quiet = 0; tell(false) }
             } }
         }
@@ -212,13 +222,6 @@ fun DinoScreen(onBack: () -> Unit, onOpenActivity: (String) -> Unit) {
     val watch = stringResource(R.string.dino_watch)
     LaunchedEffect(real) { if (real && !warned) { warned = true; warn = true; Tts.speak(watch); delay(4500); warn = false } }
     BackHandler(album) { album = false }
-
-    fun shoot() {
-        if (DinoAlbum.full()) { album = true; return }
-        val r = view.holder.surfaceFrame; if (r.width() <= 0) return; val b = Bitmap.createBitmap(r.width(), r.height(), Bitmap.Config.ARGB_8888)
-        Sfx.play("vv_ui_confirm", 0.6f); Haptics.tap(context); scope.launch { flash.snapTo(0.85f); flash.animateTo(0f, tween(420)) }
-        try { PixelCopy.request(view, b, { ok -> if (ok == PixelCopy.SUCCESS) scope.launch { withContext(Dispatchers.IO) { DinoAlbum.save(b) }; photos = DinoAlbum.list().size } }, Handler(Looper.getMainLooper())) } catch (_: IllegalArgumentException) {}
-    }
 
     BoxWithConstraints(Modifier.fillMaxSize()) {
         val wide = maxWidth > maxHeight; val low = maxHeight < 420.dp; val big = min(maxWidth.value, maxHeight.value) >= 600f; val btn = if (big) 84.dp else if (maxHeight < 380.dp) 53.dp else if (low) 58.dp else 68.dp; val w = maxWidth; val h = maxHeight
@@ -282,7 +285,7 @@ fun DinoScreen(onBack: () -> Unit, onOpenActivity: (String) -> Unit) {
                 else Row(Modifier.align(Alignment.BottomCenter).padding(bottom = 20.dp), horizontalArrangement = Arrangement.spacedBy(if (w < 370.dp) 10.dp else 16.dp)) { acts() }
             }
         }
-        if (asking && ready && !failed) Ask(low, onCamera = { if (granted(context)) { DinoStory.place = "cam"; cam = true; asking = false } else ask.launch(Manifest.permission.CAMERA) }, onRoom = { DinoStory.place = "room"; asking = false })
+        if (asking && ready && !failed) Ask(low, onCamera = { if (granted(context)) { DinoStory.place = "cam"; cam = true; asking = false } else { view.preserveEGLContextOnPause = false; ask.launch(Manifest.permission.CAMERA) } }, onRoom = { DinoStory.place = "room"; asking = false })
         if (album) Album({ photos = DinoAlbum.list().size }) { album = false }
     }
 }

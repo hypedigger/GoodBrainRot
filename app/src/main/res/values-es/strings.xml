@@ -29,6 +29,15 @@
     <string name="boat_dpad_desc">Cruceta: izquierda y derecha</string>
     <string name="boat_btn_drift_desc">Botón Derrapa: mantén para derrapar, suelta para el turbo</string>
     <string name="activity_stars">Lluvia de estrellas</string>
+    <string name="activity_jump">Salto a las estrellas</string>
+    <string name="jump_result">Nube alcanzada: %1$d. Estrellas atrapadas: %2$d.</string>
+    <string name="activity_toss">El gran lanzamiento</string>
+    <string name="toss_which">¿Cuál llegó más lejos?</string>
+    <plurals name="toss_metres">
+        <item quantity="one">%d metro</item>
+        <item quantity="many">%d metros</item>
+        <item quantity="other">%d metros</item>
+    </plurals>
     <string name="activity_shmup">Crimson Sky</string>
     <string name="activity_vroum">Vroum Vrouuuuuuum</string>
     <string name="activity_garden">Jardinero Zen</string>
@@ -88,6 +97,7 @@
     <string name="vroum_v_dragon">Dragón</string>
     <string name="vroum_v_lion">León</string>
     <string name="vroum_next">Siguiente</string>
+    <string name="vroum_prev">Anterior</string>
     <string name="vroum_pick_level">Elige tu camino</string>
     <string name="vroum_trick">¡TRUCO!</string>
     <string name="vroum_cannons">¡CAÑONES!</string>
@@ -376,6 +386,7 @@
     <string name="vroum_w_flame">¡LLAMAS!</string>
     <string name="vroum_w_magnet">¡IMÁN!</string>
     <string name="vroum_w_shield">¡ESCUDO!</string>
+    <string name="vroum_w_jelly">Gelatina</string>
     <string name="vroum_boost">BOOST</string>
     <string name="vroum_res_takedowns">Takedowns: %1$d</string>
     <string name="vroum_tuto_boost">Toca BOOST para quemar una barra. Choca a los coches por detrás, ¡esquiva los de faros!</string>

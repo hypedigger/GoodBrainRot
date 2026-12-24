@@ -33,6 +33,7 @@ import com.goodbrainrot.app.data.Stats
 import com.goodbrainrot.app.ui.QuizInk
 import com.goodbrainrot.app.ui.QuizText
 import com.goodbrainrot.app.ui.menuGlass
+import com.goodbrainrot.app.ui.party.rememberPartyDay
 import kotlinx.coroutines.delay
 import java.util.Calendar
 import kotlin.random.Random
@@ -108,13 +109,14 @@ internal fun HomeMascot(size: Dp, quiet: Boolean, modifier: Modifier = Modifier)
     val m = rememberMascot(if (MascotClock.evening()) Mascot.Mood.SLEEPY else Mascot.Mood.HAPPY)
     var spoke by remember { mutableLongStateOf(0L) }
     val profile by Profiles.version; val stats = Stats.version.intValue; val change = Wardrobe.version.intValue
-    LaunchedEffect(profile, stats, change) { m.costume = Wardrobe.worn }
+    val party = rememberPartyDay()
+    LaunchedEffect(profile, stats, change, party) { m.costume = if (party) Costume.PARTY else Wardrobe.worn }
     LaunchedEffect(quiet) {
         if (quiet) return@LaunchedEffect
         delay(700)
         m.act(Mascot.Act.WAVE)
         // (la voix du téléphone met parfois quelques secondes à se réveiller)
-        if (!greeted) greeted = m.sayWhenQuiet(context, if (MascotClock.evening()) MascotLines.EVENING else MascotLines.HELLO, patience = 8_000L)
+        if (!greeted) greeted = m.sayWhenQuiet(context, if (party) MascotLines.PARTY_DAY else if (MascotClock.evening()) MascotLines.EVENING else MascotLines.HELLO, patience = 8_000L)
     }
     if (!quiet) MascotMoods(m, talks = true)
     MascotStage(m, size, modifier) { tickled ->

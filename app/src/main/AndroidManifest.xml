@@ -8,6 +8,9 @@
     <uses-permission android:name="android.permission.CAMERA" />
     <uses-feature android:name="android.hardware.camera" android:required="false" />
     <uses-feature android:name="android.hardware.camera.autofocus" android:required="false" />
+    <!-- Souffler les bougies d'anniversaire : demandé seulement en ouvrant la fête, rien n'est enregistré ; sans micro, on souffle du doigt -->
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
+    <uses-feature android:name="android.hardware.microphone" android:required="false" />
 
     <application
         android:allowBackup="true"
@@ -21,7 +24,7 @@
         <activity
             android:name=".MainActivity"
             android:exported="true"
-            android:configChanges="orientation|screenSize|screenLayout|keyboardHidden|smallestScreenSize|density|uiMode"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|density|uiMode|keyboard|keyboardHidden|navigation|touchscreen|fontScale|fontWeightAdjustment|colorMode"
             android:theme="@style/Theme.GoodBrainRot">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />

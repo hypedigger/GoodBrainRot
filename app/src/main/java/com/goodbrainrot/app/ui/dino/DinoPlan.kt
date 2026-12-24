@@ -6,8 +6,9 @@ import com.goodbrainrot.app.ui.dino.Bones.HIPS
 import com.goodbrainrot.app.ui.dino.Bones.NECK
 import com.goodbrainrot.app.ui.dino.Bones.TAIL
 import kotlin.math.abs
+import kotlin.math.atan2
 import kotlin.math.cos
-import kotlin.math.pow
+import kotlin.math.min
 import kotlin.math.sin
 
 // ===========================================================================
@@ -20,84 +21,104 @@ internal enum class Species(val key: String) { TRI("tri"), DIP("dip"); companion
 private const val FU = Bones.LEG; private const val FL = FU + 1; private const val FF = FU + 2
 private const val RU = Bones.LEG + 6; private const val RL = RU + 1; private const val RF = RU + 2
 
+/**
+ * Un visage, dans la pose de repos de la tête (côté gauche ; l'autre est son reflet). [eye] : centre, redressement ; [axis] : vers où
+ * il regarde ; [eyeR] : demi-largeur, demi-hauteur ; [cheek] : centre, rayon ; [nose] : narine, rayon ; [brow] : décalage x, y depuis
+ * l'œil, demi-longueur, courbure, pente, épaisseur ; [mouth] : axe autour duquel le sourire s'enroule (z), hauteur, remontée aux
+ * coins, demi-angle ; [open] : hauteur ouverte, degrés de la mâchoire, demi-largeur de la langue.
+ */
+internal class Face(val eye: FloatArray, val axis: FloatArray, val eyeR: FloatArray, val iris: FloatArray, val cheek: FloatArray, val nose: FloatArray, val brow: FloatArray, val mouth: FloatArray, val open: FloatArray) {
+    /** Part de la mâchoire dans ce point : rien au-dessus du sourire, tout au menton, et de moins en moins vers les coins. */
+    fun jaw(x: Float, y: Float, z: Float): Float {
+        val u = atan2(x, z - mouth[0]) / mouth[3]; val my = mouth[1] + mouth[2] * min(u * u, 1.6f)
+        return smooth(0.002f, -0.075f, y - my) * smooth(1.30f, 0.55f, abs(u)) * smooth(mouth[0] - 0.02f, mouth[0] + 0.10f, z)
+    }
+}
+
 /** Tout ce qui distingue une espèce. Les couleurs sont en 0xRRGGBB. */
 internal class Plan(
     val species: Species,
     val body: List<Prim>, val head: List<Prim>, val frill: List<Prim>, val horns: List<Prim>, val toes: List<Prim>, val bumps: List<FloatArray>,
-    /** Sourire : hauteur, remontée vers la joue, d'où elle part, creux au milieu ; commissure, bec tombant (de, à). */
-    val mouth: FloatArray, val mouth2: FloatArray,
-    /** Tête : pivot et grossissement ; œil gauche (centre, rayon) ; narine. */
-    val pivot: FloatArray, val headSize: Float, val eye: FloatArray, val nostril: FloatArray,
+    /** Le visage, dessiné au pixel sur la tête (voir ToyShaders). */
+    val face: Face,
+    /** Tête : pivot et grossissement. */
+    val pivot: FloatArray, val headSize: Float,
     /** Articulations : cou (1 à 3), queue (4) ; pattes : hanche, genou, cheville (gauche). */
     val neck: List<FloatArray>, val tail: List<FloatArray>, val front: Array<FloatArray>, val rear: Array<FloatArray>,
-    val skin: Long, val dark: Long, val light: Long, val lip: Long, val crest: Long, val crestIn: Long, val shell: Long, val shellSpot: Long,
-    val spots: FloatArray, val belly: (Float) -> Float,
+    val skin: Long, val dark: Long, val light: Long, val ink: Long, val brow: Long, val crest: Long, val crestIn: Long, val crestEdge: Long, val shell: Long, val shellSpot: Long,
+    val spots: FloatArray,
+    /** Ventre clair : (demi-largeur, bas, haut) du plastron ; menton clair : (haut, bas, remontée par x², d'où à où en z). */
+    val bib: FloatArray, val chin: FloatArray,
     /** Un corps lourd marche plus lentement ; hauteur du regard ; hauteur du dos (caresses). */
     val pace: Float, val tall: Float
 ) {
-    /** Hauteur de la bouche en (|x|, z), dans la pose de repos. */
-    fun mouthAt(ax: Float, z: Float) = mouth[0] + mouth[1] * (mouth[2] - z).coerceIn(0f, 1f).pow(1.6f) + mouth[3] * ax * ax - mouth2[1] * smooth(mouth2[2], mouth2[3], z)
-
     companion object {
         fun of(s: Species) = if (s == Species.TRI) TRI else DIP
 
-        /** Collerette : neuf pétales dodus en éventail, un peu couchés vers l'arrière. */
-        private fun petals(): List<Prim> = (4..8).map { i ->
-            val a = (-112f + 28f * i) * RAD; val x = sin(a); val y = cos(a); val u = 0.06f; val v = 0.415f
-            roll(HEAD, 0.085f, abs(x * u), 0.93f + y * u, 0.50f - 0.10f * u, abs(x * v), 0.93f + y * v, 0.50f - 0.42f * v + 0.10f * v * v, 0.055f, 0.100f)
+        /** Collerette : sept pétales dodus en éventail, un peu couchés vers l'arrière. */
+        private fun petals(): List<Prim> = (3..6).map { i ->
+            val a = (-108f + 36f * i) * RAD; val x = sin(a); val y = cos(a); val u = 0.06f; val v = 0.40f
+            roll(HEAD, 0.075f, abs(x * u), 0.93f + y * u, 0.394f, abs(x * v), 0.93f + y * v, 0.256f, 0.090f, 0.120f)
         }
-        private fun toes(x: Float, zs: FloatArray, s: Float): List<Prim> = zs.flatMapIndexed { i, z -> val b = if (i == 0) FF else RF
-            listOf(-0.068f to 0.112f, 0.020f to 0.132f, 0.098f to 0.092f).map { (dx, dz) -> ball(b, 0f, x + dx * s, 0.044f * s, z + dz * s, 0.045f * s, 0.046f * s, 0.038f * s) } }
+        private fun toes(x: FloatArray, z: FloatArray, s: Float): List<Prim> = z.indices.flatMap { i -> val b = if (i == 0) FF else RF
+            listOf(-0.070f to 0.112f, 0.020f to 0.134f, 0.100f to 0.092f).map { (dx, dz) -> ball(b, 0f, x[i] + dx * s, 0.042f * s, z[i] + dz * s, 0.048f * s, 0.046f * s, 0.036f * s) } }
 
         private val TRI by lazy { Plan(
             Species.TRI,
             body = listOf(
-                ball(HIPS, 0f, 0f, .50f, -.08f, .320f, .292f, .40f), ball(CHEST, .16f, 0f, .53f, .17f, .285f, .280f, .27f), ball(HIPS, .16f, 0f, .54f, -.33f, .290f, .282f, .26f),
-                roll(NECK, .18f, 0f, .60f, .28f, 0f, .73f, .50f, .215f, .205f),
-                roll(TAIL, .20f, 0f, .53f, -.48f, 0f, .44f, -.76f, .215f, .142f), roll(TAIL + 1, .08f, 0f, .44f, -.76f, 0f, .375f, -.98f, .142f, .094f),
-                roll(TAIL + 2, .06f, 0f, .375f, -.98f, 0f, .365f, -1.17f, .094f, .056f), roll(TAIL + 3, .05f, 0f, .365f, -1.17f, 0f, .42f, -1.33f, .056f, .026f),
-                roll(FU, .11f, .190f, .42f, .22f, .212f, .24f, .245f, .140f, .122f), roll(FL, .07f, .212f, .24f, .245f, .212f, .090f, .225f, .122f, .126f), ball(FF, .05f, .214f, .058f, .240f, .136f, .064f, .148f),
-                roll(RU, .12f, .185f, .45f, -.33f, .212f, .25f, -.290f, .165f, .126f), roll(RL, .07f, .212f, .25f, -.290f, .212f, .090f, -.325f, .126f, .128f), ball(RF, .05f, .214f, .058f, -.305f, .138f, .064f, .150f)),
-            head = listOf(ball(HEAD, 0f, 0f, .89f, .67f, .262f, .250f, .262f), ball(HEAD, .14f, 0f, .800f, .93f, .172f, .150f, .205f), ball(HEAD, .09f, 0f, .775f, 1.075f, .112f, .108f, .098f),
-                ball(HEAD, .12f, .140f, .775f, .74f, .135f, .135f, .15f), ball(HEAD, .07f, .125f, 1.045f, .76f, .085f, .075f, .085f)),
-            frill = petals(),
-            horns = listOf(roll(HEAD, 0f, .120f, 1.05f, .77f, .178f, 1.335f, .850f, .076f, .022f), roll(HEAD, 0f, 0f, .890f, 1.035f, 0f, 1.025f, 1.080f, .070f, .020f)),
-            toes = toes(.214f, floatArrayOf(.240f, -.305f), 1f),
-            bumps = listOf(floatArrayOf(.825f, -.14f, .95f), floatArrayOf(.838f, -.27f, 1.05f), floatArrayOf(.822f, -.41f, 1.08f), floatArrayOf(.755f, -.55f, 1.05f), floatArrayOf(.660f, -.69f, .95f),
-                floatArrayOf(.572f, -.82f, .85f), floatArrayOf(.500f, -.94f, .74f), floatArrayOf(.448f, -1.05f, .62f), floatArrayOf(.420f, -1.15f, .5f)),
-            mouth = floatArrayOf(.720f, .30f, .93f, .90f), mouth2 = floatArrayOf(.80f, .02f, 1.0f, 1.14f),
-            pivot = floatArrayOf(0f, .74f, .50f), headSize = 1.17f, eye = floatArrayOf(.203f, .910f, .822f, .072f), nostril = floatArrayOf(.048f, .862f, 1.112f),
-            neck = listOf(floatArrayOf(0f, .60f, .28f)), tail = listOf(floatArrayOf(0f, .53f, -.48f), floatArrayOf(0f, .44f, -.76f), floatArrayOf(0f, .375f, -.98f), floatArrayOf(0f, .365f, -1.17f)),
-            front = arrayOf(floatArrayOf(.190f, .42f, .22f), floatArrayOf(.212f, .24f, .245f), floatArrayOf(.212f, .090f, .225f)),
-            rear = arrayOf(floatArrayOf(.185f, .45f, -.33f), floatArrayOf(.212f, .25f, -.290f), floatArrayOf(.212f, .090f, -.325f)),
-            skin = 0x4DB85C, dark = 0x2F9450, light = 0xBFE58E, lip = 0x1E4F33, crest = 0xFA7F68, crestIn = 0xE55B50, shell = 0xF3F0D8, shellSpot = 0x6CC47A,
-            spots = floatArrayOf(.27f, .70f, -.05f, .075f, .30f, .58f, -.22f, -.05f, .24f, .76f, -.30f, .06f, .27f, .62f, -.48f, .055f, .29f, .66f, .14f, -.05f, .15f, .56f, -.78f, .05f, .20f, .78f, .10f, .04f,
-                .30f, .48f, -.42f, -.045f, .12f, .52f, -.92f, .035f, .24f, 1.0f, .60f, .045f, .27f, .90f, .60f, -.03f, .20f, .50f, .30f, .04f),
-            belly = { z -> if (z < -.45f) .37f + (z + .45f) * .32f else .44f }, pace = 1f, tall = 1.05f) }
+                ball(HIPS, 0f, 0f, 0.455f, -0.06f, 0.345f, 0.315f, 0.37f), ball(CHEST, 0.16f, 0f, 0.475f, 0.15f, 0.3f, 0.29f, 0.26f), ball(HIPS, 0.16f, 0f, 0.48f, -0.27f, 0.31f, 0.295f, 0.25f),
+                roll(NECK, 0.18f, 0f, 0.55f, 0.24f, 0f, 0.7f, 0.42f, 0.225f, 0.215f), roll(TAIL, 0.2f, 0f, 0.47f, -0.42f, 0f, 0.385f, -0.66f, 0.22f, 0.14f),
+                roll(TAIL + 1, 0.08f, 0f, 0.385f, -0.66f, 0f, 0.33f, -0.86f, 0.14f, 0.095f), roll(TAIL + 2, 0.06f, 0f, 0.33f, -0.86f, 0f, 0.325f, -1.02f, 0.095f, 0.06f),
+                roll(TAIL + 3, 0.05f, 0f, 0.325f, -1.02f, 0f, 0.375f, -1.15f, 0.06f, 0.032f), roll(FU, 0.11f, 0.195f, 0.36f, 0.2f, 0.215f, 0.2f, 0.215f, 0.15f, 0.132f),
+                roll(FL, 0.07f, 0.215f, 0.2f, 0.215f, 0.215f, 0.085f, 0.205f, 0.132f, 0.136f), ball(FF, 0.05f, 0.217f, 0.056f, 0.22f, 0.146f, 0.062f, 0.152f),
+                roll(RU, 0.12f, 0.195f, 0.39f, -0.28f, 0.217f, 0.21f, -0.245f, 0.17f, 0.136f), roll(RL, 0.07f, 0.217f, 0.21f, -0.245f, 0.217f, 0.085f, -0.27f, 0.136f, 0.138f),
+                ball(RF, 0.05f, 0.219f, 0.056f, -0.255f, 0.148f, 0.062f, 0.154f)),
+            head = listOf(
+                ball(HEAD, 0f, 0f, 0.93f, 0.55f, 0.345f, 0.315f, 0.305f), ball(HEAD, 0.15f, 0f, 0.8f, 0.8f, 0.205f, 0.155f, 0.165f), ball(HEAD, 0.14f, 0.175f, 0.8f, 0.66f, 0.165f, 0.15f, 0.165f),
+                ball(HEAD, 0.1f, 0f, 0.835f, 0.915f, 0.105f, 0.08f, 0.07f), ball(HEAD, 0.07f, 0.165f, 0.955f, 0.755f, 0.085f, 0.1f, 0.08f)),
+            frill = petals(), horns = listOf(
+                roll(HEAD, 0f, 0.135f, 1.17f, 0.66f, 0.163f, 1.27f, 0.69f, 0.07f, 0.046f), roll(HEAD, 0f, 0f, 0.905f, 0.925f, 0f, 0.965f, 0.95f, 0.05f, 0.036f)),
+            toes = toes(floatArrayOf(0.217f, 0.219f), floatArrayOf(0.22f, -0.255f), 1.05f),
+            bumps = listOf(floatArrayOf(0.775f, -0.06f, 1f), floatArrayOf(0.783f, -0.2f, 1.08f), floatArrayOf(0.768f, -0.34f, 1.1f), floatArrayOf(0.695f, -0.48f, 1.05f), floatArrayOf(0.6f, -0.61f, 0.95f), floatArrayOf(0.512f, -0.73f, 0.84f), floatArrayOf(0.448f, -0.84f, 0.72f), floatArrayOf(0.406f, -0.94f, 0.6f)),
+            face = Face(
+                eye = floatArrayOf(0.16f, 0.97f, 0.835f, 0.14f), axis = floatArrayOf(0.4225f, 0.0402f, 0.9054f), eyeR = floatArrayOf(0.066f, 0.08f), iris = floatArrayOf(0.42f, 0.2f, 0.12f),
+                cheek = floatArrayOf(0.248f, 0.845f, 0.848f, 0.085f), nose = floatArrayOf(0.042f, 0.868f, 0.985f, 0.0095f), brow = floatArrayOf(0.006f, 0.126f, 0.036f, 4.5f, -0.16f, 0.015f),
+                mouth = floatArrayOf(0.62f, 0.748f, 0.068f, 1f), open = floatArrayOf(0.045f, 17f, 0.105f)),
+            pivot = floatArrayOf(0f, 0.7f, 0.42f), headSize = 1.17f,
+            neck = listOf(floatArrayOf(0f, 0.55f, 0.24f)), tail = listOf(floatArrayOf(0f, 0.47f, -0.42f), floatArrayOf(0f, 0.385f, -0.66f), floatArrayOf(0f, 0.33f, -0.86f), floatArrayOf(0f, 0.325f, -1.02f)),
+            front = arrayOf(floatArrayOf(0.195f, 0.36f, 0.2f), floatArrayOf(0.215f, 0.2f, 0.215f), floatArrayOf(0.215f, 0.085f, 0.205f)),
+            rear = arrayOf(floatArrayOf(0.195f, 0.39f, -0.28f), floatArrayOf(0.217f, 0.21f, -0.245f), floatArrayOf(0.217f, 0.085f, -0.27f)),
+            skin = 0x5CC468, dark = 0x37A052, light = 0xE2F3B4, ink = 0x3A1C24, brow = 0x23743F, crest = 0xFF8468, crestIn = 0xF0604F, crestEdge = 0xFFE0B8,
+            spots = floatArrayOf(0.3f, 0.6f, -0.1f, 0.095f, 0.26f, 0.66f, -0.34f, 0.075f, 0.31f, 0.47f, -0.27f, -0.055f, 0.29f, 0.62f, 0.12f, 0.06f, 0.17f, 0.46f, -0.62f, 0.065f, 0.25f, 1.12f, 0.52f, 0.055f),
+            shell = 0xF3F0D8, shellSpot = 0x6CC47A, bib = floatArrayOf(.12f, .27f, .13f, .24f, .62f, .46f), chin = floatArrayOf(.745f, .690f, 1.25f, .40f, .62f), pace = 1f, tall = 1.02f) }
 
         private val DIP by lazy { Plan(
             Species.DIP,
             body = listOf(
-                ball(HIPS, 0f, 0f, .56f, -.08f, .290f, .270f, .38f), ball(CHEST, .16f, 0f, .59f, .15f, .250f, .250f, .25f), ball(HIPS, .16f, 0f, .60f, -.32f, .265f, .260f, .25f),
-                roll(NECK, .22f, 0f, .66f, .26f, 0f, 1.00f, .50f, .190f, .135f), roll(NECK + 1, .08f, 0f, 1.00f, .50f, 0f, 1.30f, .64f, .135f, .112f), roll(NECK + 2, .06f, 0f, 1.30f, .64f, 0f, 1.53f, .78f, .112f, .108f),
-                roll(TAIL, .22f, 0f, .60f, -.46f, 0f, .52f, -.82f, .190f, .112f), roll(TAIL + 1, .08f, 0f, .52f, -.82f, 0f, .44f, -1.14f, .112f, .070f),
-                roll(TAIL + 2, .06f, 0f, .44f, -1.14f, 0f, .41f, -1.45f, .070f, .040f), roll(TAIL + 3, .05f, 0f, .41f, -1.45f, 0f, .50f, -1.75f, .040f, .018f),
-                roll(FU, .11f, .165f, .48f, .20f, .185f, .27f, .215f, .125f, .108f), roll(FL, .07f, .185f, .27f, .215f, .185f, .095f, .200f, .108f, .112f), ball(FF, .05f, .187f, .055f, .212f, .122f, .060f, .132f),
-                roll(RU, .12f, .165f, .51f, -.31f, .190f, .28f, -.275f, .148f, .112f), roll(RL, .07f, .190f, .28f, -.275f, .190f, .095f, -.305f, .112f, .114f), ball(RF, .05f, .190f, .055f, -.290f, .124f, .060f, .134f)),
-            head = listOf(ball(HEAD, 0f, 0f, 1.665f, .89f, .178f, .172f, .190f), ball(HEAD, .10f, 0f, 1.600f, 1.075f, .138f, .108f, .150f), ball(HEAD, .08f, .085f, 1.600f, .96f, .095f, .095f, .11f)),
-            frill = emptyList(), horns = emptyList(), toes = toes(.188f, floatArrayOf(.212f, -.290f), .89f),
-            bumps = listOf(floatArrayOf(1.385f, .555f, .7f), floatArrayOf(1.235f, .480f, .8f), floatArrayOf(1.09f, .390f, .9f), floatArrayOf(.955f, .265f, .95f), floatArrayOf(.870f, .11f, 1f), floatArrayOf(.846f, -.05f, 1.05f),
-                floatArrayOf(.850f, -.21f, 1.05f), floatArrayOf(.840f, -.37f, 1.05f), floatArrayOf(.775f, -.52f, 1f), floatArrayOf(.700f, -.67f, .9f), floatArrayOf(.640f, -.81f, .82f), floatArrayOf(.585f, -.95f, .72f),
-                floatArrayOf(.532f, -1.09f, .62f), floatArrayOf(.492f, -1.22f, .52f)),
-            mouth = floatArrayOf(1.552f, .42f, 1.09f, .90f), mouth2 = floatArrayOf(.985f, .012f, 1.15f, 1.24f),
-            pivot = floatArrayOf(0f, 1.53f, .78f), headSize = 1.22f, eye = floatArrayOf(.138f, 1.690f, .985f, .060f), nostril = floatArrayOf(.040f, 1.665f, 1.200f),
-            neck = listOf(floatArrayOf(0f, .66f, .26f), floatArrayOf(0f, 1.00f, .50f), floatArrayOf(0f, 1.30f, .64f)),
-            tail = listOf(floatArrayOf(0f, .60f, -.46f), floatArrayOf(0f, .52f, -.82f), floatArrayOf(0f, .44f, -1.14f), floatArrayOf(0f, .41f, -1.45f)),
-            front = arrayOf(floatArrayOf(.165f, .48f, .20f), floatArrayOf(.185f, .27f, .215f), floatArrayOf(.185f, .095f, .200f)),
-            rear = arrayOf(floatArrayOf(.165f, .51f, -.31f), floatArrayOf(.190f, .28f, -.275f), floatArrayOf(.190f, .095f, -.305f)),
-            skin = 0x5AA6E8, dark = 0x3B78C8, light = 0xBDE6FF, lip = 0x22406C, crest = 0xFFC24A, crestIn = 0xFFB030, shell = 0xF1F2F6, shellSpot = 0x6FB2EC,
-            spots = floatArrayOf(.24f, .78f, -.05f, .065f, .28f, .64f, -.22f, -.045f, .22f, .80f, -.30f, .055f, .25f, .66f, -.46f, .05f, .25f, .70f, .14f, -.045f, .12f, .62f, -.78f, .045f, .17f, .86f, .14f, .04f,
-                .28f, .55f, -.38f, -.04f, .09f, .50f, -1.02f, .032f, .13f, 1.10f, .50f, .045f, .11f, 1.35f, .62f, -.032f, .12f, 1.72f, .80f, .035f),
-            belly = { z -> if (z < -.45f) .44f + (z + .45f) * .20f else .49f }, pace = 0.86f, tall = 1.75f) }
+                ball(HIPS, 0f, 0f, 0.5f, -0.06f, 0.325f, 0.3f, 0.37f), ball(CHEST, 0.16f, 0f, 0.52f, 0.14f, 0.275f, 0.27f, 0.25f), ball(HIPS, 0.16f, 0f, 0.53f, -0.27f, 0.29f, 0.275f, 0.25f),
+                roll(NECK, 0.22f, 0f, 0.6f, 0.22f, 0f, 0.86f, 0.4f, 0.2f, 0.145f), roll(NECK + 1, 0.08f, 0f, 0.86f, 0.4f, 0f, 1.08f, 0.5f, 0.145f, 0.125f),
+                roll(NECK + 2, 0.06f, 0f, 1.08f, 0.5f, 0f, 1.25f, 0.6f, 0.125f, 0.13f), roll(TAIL, 0.22f, 0f, 0.53f, -0.42f, 0f, 0.45f, -0.74f, 0.2f, 0.12f),
+                roll(TAIL + 1, 0.08f, 0f, 0.45f, -0.74f, 0f, 0.385f, -1.02f, 0.12f, 0.078f), roll(TAIL + 2, 0.06f, 0f, 0.385f, -1.02f, 0f, 0.37f, -1.28f, 0.078f, 0.048f),
+                roll(TAIL + 3, 0.05f, 0f, 0.37f, -1.28f, 0f, 0.46f, -1.52f, 0.048f, 0.026f), roll(FU, 0.11f, 0.175f, 0.4f, 0.19f, 0.195f, 0.22f, 0.205f, 0.138f, 0.118f),
+                roll(FL, 0.07f, 0.195f, 0.22f, 0.205f, 0.195f, 0.085f, 0.195f, 0.118f, 0.122f), ball(FF, 0.05f, 0.197f, 0.055f, 0.208f, 0.132f, 0.06f, 0.14f),
+                roll(RU, 0.12f, 0.175f, 0.43f, -0.27f, 0.198f, 0.23f, -0.24f, 0.158f, 0.122f), roll(RL, 0.07f, 0.198f, 0.23f, -0.24f, 0.198f, 0.085f, -0.265f, 0.122f, 0.124f),
+                ball(RF, 0.05f, 0.198f, 0.055f, -0.25f, 0.134f, 0.06f, 0.142f)),
+            head = listOf(
+                ball(HEAD, 0f, 0f, 1.425f, 0.69f, 0.245f, 0.225f, 0.23f), ball(HEAD, 0.12f, 0f, 1.345f, 0.86f, 0.165f, 0.12f, 0.145f), ball(HEAD, 0.1f, 0.12f, 1.345f, 0.77f, 0.125f, 0.115f, 0.13f),
+                ball(HEAD, 0.06f, 0.122f, 1.445f, 0.835f, 0.064f, 0.076f, 0.06f)),
+            frill = emptyList(), horns = emptyList(),
+            toes = toes(floatArrayOf(0.197f, 0.198f), floatArrayOf(0.208f, -0.25f), 0.93f),
+            bumps = listOf(floatArrayOf(1.115f, 0.36f, 0.75f), floatArrayOf(0.985f, 0.29f, 0.85f), floatArrayOf(0.86f, 0.19f, 0.95f), floatArrayOf(0.798f, 0.06f, 1f), floatArrayOf(0.792f, -0.08f, 1.05f), floatArrayOf(0.798f, -0.22f, 1.05f), floatArrayOf(0.782f, -0.36f, 1.05f), floatArrayOf(0.715f, -0.49f, 1f), floatArrayOf(0.645f, -0.62f, 0.92f), floatArrayOf(0.58f, -0.75f, 0.82f), floatArrayOf(0.523f, -0.88f, 0.72f), floatArrayOf(0.47f, -1f, 0.62f), floatArrayOf(0.437f, -1.12f, 0.52f)),
+            face = Face(
+                eye = floatArrayOf(0.116f, 1.452f, 0.89f, 0.15f), axis = floatArrayOf(0.4227f, 0.0302f, 0.9058f), eyeR = floatArrayOf(0.05f, 0.061f), iris = floatArrayOf(0.2f, 0.26f, 0.55f),
+                cheek = floatArrayOf(0.199f, 1.368f, 0.904f, 0.062f), nose = floatArrayOf(0.036f, 1.385f, 1f, 0.0085f), brow = floatArrayOf(0.004f, 0.096f, 0.027f, 6f, -0.16f, 0.0115f),
+                mouth = floatArrayOf(0.72f, 1.312f, 0.056f, 1.02f), open = floatArrayOf(0.036f, 17f, 0.082f)),
+            pivot = floatArrayOf(0f, 1.25f, 0.6f), headSize = 1.22f,
+            neck = listOf(floatArrayOf(0f, 0.6f, 0.22f), floatArrayOf(0f, 0.86f, 0.4f), floatArrayOf(0f, 1.08f, 0.5f)), tail = listOf(floatArrayOf(0f, 0.53f, -0.42f), floatArrayOf(0f, 0.45f, -0.74f), floatArrayOf(0f, 0.385f, -1.02f), floatArrayOf(0f, 0.37f, -1.28f)),
+            front = arrayOf(floatArrayOf(0.175f, 0.4f, 0.19f), floatArrayOf(0.195f, 0.22f, 0.205f), floatArrayOf(0.195f, 0.085f, 0.195f)),
+            rear = arrayOf(floatArrayOf(0.175f, 0.43f, -0.27f), floatArrayOf(0.198f, 0.23f, -0.24f), floatArrayOf(0.198f, 0.085f, -0.265f)),
+            skin = 0x6DB8F2, dark = 0x4390DC, light = 0xE4F5FF, ink = 0x2A2140, brow = 0x2F6DB8, crest = 0xFFC85A, crestIn = 0xFFB030, crestEdge = 0xFFE3A0,
+            spots = floatArrayOf(0.28f, 0.64f, -0.1f, 0.085f, 0.24f, 0.7f, -0.34f, 0.07f, 0.29f, 0.51f, -0.27f, -0.05f, 0.25f, 0.66f, 0.12f, 0.055f, 0.13f, 0.52f, -0.7f, 0.055f, 0.13f, 0.98f, 0.42f, 0.05f, 0.15f, 1.6f, 0.62f, 0.045f),
+            shell = 0xF1F2F6, shellSpot = 0x6FB2EC, bib = floatArrayOf(.11f, .24f, .13f, .24f, 1.18f, .95f), chin = floatArrayOf(1.315f, 1.275f, 2.0f, .60f, .78f), pace = 0.86f, tall = 1.46f) }
     }
 }

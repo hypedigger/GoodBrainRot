@@ -80,6 +80,7 @@ import com.goodbrainrot.app.ui.fx.partyStage
 import com.goodbrainrot.app.ui.mascot.CheerMascot
 import com.goodbrainrot.app.ui.mascot.Mascot
 import com.goodbrainrot.app.ui.mascot.MascotLines
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlin.math.PI
@@ -137,19 +138,21 @@ internal fun QuizEndScreen(
         if (stars == 3) { SoundEngine.playFanfare(); Haptics.success(context) } else SoundEngine.playMagic()
     }
     // réécouter une image de l'album : le cri ou l'instrument d'abord, s'il en faut un, puis le nom
+    val telling = remember { arrayOfNulls<Job>(1) }          // le nom d'un instrument attend la fin de son air
     fun hear(item: QuizItem) {
+        telling[0]?.cancel()
         AnimalSoundPlayer.stop(); EarInstrumentPlayer.stop(); Tts.stop()
         val cry = item.animal?.takeIf { type == QuizType.SOUND || type == QuizType.MAMA }
         when {
             cry != null -> AnimalSoundPlayer.play(context, cry, sayNameAfter = true)
-            type == QuizType.INSTRUMENT -> scope.launch { EarInstrumentPlayer.play(context, item.id.removePrefix("in_")); delay(1900); Tts.speak(item.spoken) }
+            type == QuizType.INSTRUMENT -> telling[0] = scope.launch { EarInstrumentPlayer.play(context, item.id.removePrefix("in_")); delay(1900); Tts.speak(item.spoken) }
             else -> Tts.speak(item.spoken)
         }
     }
 
     BoxWithConstraints(Modifier.fillMaxSize()) {
         val land = maxWidth > maxHeight
-        val short = maxHeight < 640.dp     // petit téléphone : les étoiles laissent de la place aux images
+        val short = !land && maxHeight < 660.dp     // petit téléphone debout : le titre monte à côté du bouton retour, les étoiles laissent de la place aux images
         val unit = (72.dp * (minOf(maxWidth, maxHeight) / 400.dp)).coerceIn(56.dp, 112.dp)
         if (stars == 3) PaperRain(Modifier.fillMaxSize())
 
@@ -161,7 +164,7 @@ internal fun QuizEndScreen(
                 Column(Modifier.weight(1f, fill = false), horizontalAlignment = Alignment.CenterHorizontally) {
                     val trail = answers.map { if (it.firstTry) TRAIL_FIRST else TRAIL_LATER }
                     QuizTrail(trail, answers.size, Modifier.widthIn(max = (22 * answers.size).coerceAtMost(230).dp).fillMaxWidth().height(22.dp))
-                    QuizText(caption, maxSp = 15f, minSp = 8f, weight = FontWeight.Bold, modifier = Modifier.padding(top = 2.dp).widthIn(max = 260.dp))
+                    QuizText(caption, maxSp = 15f, minSp = 8f, maxLines = if (land) 2 else 1, weight = FontWeight.Bold, modifier = Modifier.padding(top = 2.dp).widthIn(max = 260.dp))
                 }
                 Box(Modifier.width(2.dp).height(34.dp).background(Color(0x333D3550)))
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
@@ -214,10 +217,10 @@ internal fun QuizEndScreen(
             }
         } else {
             Column(
-                Modifier.fillMaxSize().padding(horizontal = 14.dp).padding(top = if (short) 34.dp else 44.dp, bottom = if (short) 8.dp else 14.dp),
+                Modifier.fillMaxSize().padding(horizontal = 14.dp).padding(top = if (short) 2.dp else 44.dp, bottom = if (short) 8.dp else 14.dp),
                 horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(if (short) 6.dp else 10.dp)
             ) {
-                PaperTitle(title, Modifier.fillMaxWidth().height(unit * (if (short) 0.9f else 1.05f)))
+                PaperTitle(title, if (short) Modifier.fillMaxWidth().padding(start = 46.dp, end = 10.dp).height(unit * 0.85f) else Modifier.fillMaxWidth().height(unit * 1.05f))
                 Row(Modifier.widthIn(max = 700.dp).fillMaxWidth().height(unit * (if (short) 1.3f else 1.75f)), verticalAlignment = Alignment.CenterVertically) {
                     mascot(unit * (if (short) 1.25f else 1.65f))
                     BigStars(stars, landed, Modifier.weight(1f).fillMaxHeight())

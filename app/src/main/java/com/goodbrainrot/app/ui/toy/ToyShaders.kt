@@ -49,7 +49,7 @@ void shape(out vec3 wp, out vec3 wn) {
     const val LIT_VS = HEAD + VERT + """
 uniform mat4 uVP; uniform mat4 uShadowVP;
 #ifdef SKIN
-out float vSkin;
+out float vSkin; out vec3 vTx; out vec3 vTy; out vec3 vTz;
 #endif
 out vec3 vWp; out vec3 vN; out vec2 vUV; out vec4 vCol; out vec3 vSh; out vec3 vObj;
 void main() {
@@ -57,7 +57,8 @@ void main() {
     vWp = wp; vN = wn; vUV = uHose > 0.5 ? vec2(aUV.x, aUV.y) : aUV; vCol = uHose > 0.5 ? vec4(1.0) : aCol; vObj = aPos;
     if (uWave.x != 0.0) vCol.a = 1.0;
 #ifdef SKIN
-    vSkin = uSkin > 0.5 ? aBw.w : 0.0;
+    vSkin = uSkin > 0.5 ? aBw.w : 0.0; vTx = vec3(1.0, 0.0, 0.0); vTy = vec3(0.0, 1.0, 0.0); vTz = vec3(0.0, 0.0, 1.0);
+    if (vSkin > 1.5) { mat3 h = mat3(uModel) * mat3(uBone[int(aBi.x + 0.5)]); vTx = normalize(h[0]); vTy = normalize(h[1]); vTz = normalize(h[2]); }
 #endif
     vec4 s = uShadowVP * vec4(wp + normalize(wn) * 0.02, 1.0);
     vSh = s.xyz / s.w * 0.5 + 0.5;
@@ -137,17 +138,74 @@ vec3 light(vec3 base, vec3 n, vec3 wp, float ao, float gloss, float sss, float s
 vec3 fogged(vec3 c, vec3 wp) { float f = 1.0 - exp(-max(length(wp - uEye) - uFogK.y, 0.0) * uFogK.x); return mix(c, uFog, clamp(f, 0.0, 0.92)); }
 """
 
+    /**
+     * Un visage d'animal, dessiné au pixel sur sa tête : net à toute distance, il suit la peau quand la mâchoire s'ouvre. Tout est donné
+     * dans la pose de repos (voir ui.dino.Face) ; vTx, vTy, vTz sont les axes de la tête dans le monde.
+     */
+    private const val FACE = """
+uniform vec4 uFace[11]; uniform vec3 uInk; uniform vec3 uBrowInk;
+float aa(float d, float px) { return clamp(0.5 - d / px, 0.0, 1.0); }
+void face(inout vec3 c, inout vec3 n, inout float gloss, inout float occ, inout float flat_) {
+    vec3 o = vObj; float sg = o.x < 0.0 ? -1.0 : 1.0; vec3 q = vec3(abs(o.x), o.yz); float px = max(length(fwidth(vObj)) * 0.75, 1e-5);
+    vec3 deep = c * c * vec3(0.80, 0.72, 0.70); vec4 mood = uFace[9]; vec4 gaze = uFace[10];
+    // joues roses, narines
+    c = mix(c, vec3(1.0, 0.42, 0.50), (1.0 - smoothstep(0.15, 1.0, length(q - uFace[4].xyz) / uFace[4].w)) * (0.80 + 0.12 * gaze.z));
+    float nd = length((q - uFace[5].xyz) / vec3(1.25, 0.9, 1.0)) - uFace[5].w;
+    c = mix(c, uInk, aa(nd, px) * 0.8); c = mix(c, deep, (1.0 - smoothstep(0.0, 0.02, nd)) * 0.25);
+    // ---- bouche : un sillon creusé dans la peau, qui s'ouvre sur du rose et une langue
+    if (o.z > uFace[7].x + 0.02) {
+        float op = mood.z; float big = smoothstep(0.05, 0.35, op); float r = length(vec2(o.x, o.z - uFace[7].x));
+        float u = atan(o.x, o.z - uFace[7].x) / uFace[7].w; float side = (abs(u) - 1.0) * uFace[7].w * r;
+        float y = o.y - uFace[7].y - uFace[7].z * min(u * u, 1.6); float s = sqrt(clamp(1.0 - u * u, 0.0, 1.0)); float H = uFace[8].x * op;
+        float top = 0.002; float bot = -H * pow(s, 0.75) - 0.002; float d = side > 0.0 ? length(vec2(side, y)) : max(max(y - top, bot - y), side);
+        float dv = y > top ? y - top : min(y - bot, 0.0); float e = side > 0.0 ? length(vec2(side, y)) : dv;
+        c = mix(c, deep, exp(-e * e / 0.000256) * 0.34 * smoothstep(0.012, -0.03, side));
+        n = normalize(n + vTy * (dv / 0.016 * exp(-dv * dv / 0.000256) * 1.3 * smoothstep(0.004, -0.035, side)));
+        vec3 ins = mix(vec3(0.80, 0.30, 0.36), vec3(0.52, 0.12, 0.20), smoothstep(0.0, 0.030, -d));
+        vec2 tq = vec2(o.x / uFace[8].z, ((y - bot) / max(H, 0.001) - 0.10) / 0.56); float tg = (1.0 - smoothstep(0.90, 1.06, length(tq))) * big;
+        vec3 tc = mix(vec3(0.93, 0.38, 0.43), vec3(1.0, 0.55, 0.58), clamp(tq.y + 0.35, 0.0, 1.0)) * (1.0 - 0.16 * (1.0 - smoothstep(0.0, 0.012, abs(o.x))));
+        ins = mix(ins, tc, tg);
+        float line = aa(abs(d) - (0.0062 - 0.0022 * big), px); float a = max(aa(d, px) * big, line);
+        c = mix(c, mix(ins, uInk, line * (1.0 - 0.45 * big)), a); flat_ = max(flat_, a * 0.55 * big); gloss = mix(gloss, 0.10 + 0.12 * tg, a); occ = mix(occ, 1.0, a * big);
+    }
+    // ---- yeux
+    vec3 ax = uFace[1].xyz; vec3 U = normalize(vec3(ax.z, 0.0, -ax.x)); vec3 V = cross(ax, U); vec3 d3 = q - uFace[0].xyz; if (dot(d3, ax) < -0.10) return;
+    vec3 wu = (vTx * U.x * sg + vTy * U.y + vTz * U.z) * sg; vec3 wv = vTx * V.x * sg + vTy * V.y + vTz * V.z;
+    float uy = dot(d3, V); float ux = (dot(d3, U) - uFace[0].w * uy) * sg; vec2 R = uFace[2].xy; vec2 g = vec2(ux - gaze.x * 0.010, uy - gaze.y * 0.008);
+    float cl = mood.x; float o_ = 1.0 - cl; float x = g.x / R.x; float mid = mix(-0.30 + 0.34 * x * x, 0.42 - 0.66 * x * x, mood.y) * cl; float ho = max(o_, 0.03);
+    vec2 k = vec2(x, (g.y / R.y - mid) / ho); float l = length(k); float dd = (l - 1.0) / max(length(k / max(l, 1e-3) / vec2(R.x, R.y * ho)), 1e-3);
+    float opn = aa(dd, px) * smoothstep(0.02, 0.12, o_); vec2 e = g / R; float le = length(e);
+    vec3 ec = mix(vec3(0.075, 0.035, 0.040), uFace[3].rgb, smoothstep(-0.05, 1.0, -e.y) * smoothstep(1.02, 0.62, le));
+    float hl = aa((length(e - vec2(-0.28 + gaze.x * 0.1, 0.38 + gaze.y * 0.1)) - 0.33) * R.x, px) + 0.85 * aa((length(e - vec2(0.34, -0.36)) - 0.15) * R.x, px);
+    ec = mix(ec, vec3(1.0), clamp(hl, 0.0, 1.0));
+    c = mix(c, deep, (1.0 - smoothstep(0.0, 0.030, dd)) * 0.30 * o_); c = mix(c, ec, opn); flat_ = max(flat_, opn * 0.80); gloss = mix(gloss, 0.7, opn); occ = mix(occ, 1.0, opn);
+    n = normalize(n + (wu * k.x + wv * k.y) * opn * 0.5);
+    // fermé : un trait courbe aux bouts ronds
+    float sl = mix(0.68, -1.32, mood.y) * x * R.y / R.x * cl; float shut = length(vec2((g.y / R.y - mid) * R.y / sqrt(1.0 + sl * sl), max(abs(x) - 1.02, 0.0) * R.x)) - R.x * 0.15;
+    c = mix(c, uInk, aa(shut, px) * (1.0 - smoothstep(0.04, 0.14, o_)));
+    // ---- sourcils : deux petits boudins, hauts et ronds
+    vec2 b = vec2(ux - sg * uFace[6].x, uy - uFace[6].y - 0.030 * mood.w); float an = sg * uFace[1].w; float ca = cos(an); float sa = sin(an);
+    b = vec2(b.x * ca + b.y * sa, b.y * ca - b.x * sa); b.y += uFace[6].w * b.x * b.x; float m = clamp(b.x, -uFace[6].z, uFace[6].z); float w = uFace[2].z * (1.0 - 0.35 * m * m / (uFace[6].z * uFace[6].z));
+    float bd = length(vec2(b.x - m, b.y)) - w; float ba = aa(bd, px); c = mix(c, deep, (1.0 - smoothstep(0.0, 0.018, bd)) * 0.25); c = mix(c, uBrowInk, ba);
+    gloss *= 1.0 - ba; flat_ = max(flat_, ba * 0.35); n = normalize(n + (wu * (b.x - m) + wv * b.y) / w * 0.25 * ba);
+}
+"""
+
     const val LIT_FS = HEAD + LIGHT + """
 in vec3 vWp; in vec3 vN; in vec2 vUV; in vec4 vCol; in vec3 vSh; in vec3 vObj;
 uniform vec4 uTint; uniform vec4 uMat; uniform float uKind;
 #ifdef SKIN
-in float vSkin; uniform vec4 uSpot[14]; uniform vec3 uSpotA; uniform vec3 uSpotB; uniform vec3 uLip; uniform vec4 uMouth; uniform vec4 uMouth2;
+in float vSkin; in vec3 vTx; in vec3 vTy; in vec3 vTz; uniform vec4 uSpot[14]; uniform vec3 uSpotA; uniform vec3 uSpotB;
 #endif
 out vec4 frag;
 float h2(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
 float n2(vec2 p) { vec2 i = floor(p); vec2 f = fract(p); f = f * f * (3.0 - 2.0 * f);
     return mix(mix(h2(i), h2(i + vec2(1.0, 0.0)), f.x), mix(h2(i + vec2(0.0, 1.0)), h2(i + vec2(1.0, 1.0)), f.x), f.y); }
+#ifdef SKIN
+""" + FACE + """
+#endif
 void main() {
+    float flat_ = 0.0; float occ = vCol.a;
     vec3 base = vCol.rgb * uTint.rgb; base *= base;
     float gloss = clamp(vUV.x * uMat.x, 0.0, 1.0); float alpha = uTint.a;
     vec3 n = normalize(vN); if (!gl_FrontFacing && uMat.w > 0.5) n = -n;
@@ -167,21 +225,16 @@ void main() {
     }
 #ifdef SKIN
     else if (vSkin > 0.5) {
-        // peau : taches nettes (dans la pose de repos, elles suivent donc le corps), grain très fin, sourire au trait
+        // peau : quelques grandes taches douces (dans la pose de repos, elles suivent donc le corps), grain très fin
         vec3 q = vec3(abs(vObj.x), vObj.yz); vec3 c0 = vCol.rgb;
         for (int i = 0; i < 14; i++) {
             float r = uSpot[i].w; if (r == 0.0) break;
-            float d = length(q - uSpot[i].xyz); float a = abs(r); float m = 1.0 - smoothstep(a * 0.88, a, d);
-            c0 = mix(c0, r > 0.0 ? uSpotA : uSpotB, m * 0.92);
+            float a = abs(r); c0 = mix(c0, r > 0.0 ? uSpotA : uSpotB, (1.0 - smoothstep(a * 0.80, a, length(q - uSpot[i].xyz))) * 0.80);
         }
-        if (vSkin > 1.5) {
-            float my = uMouth.x + uMouth.y * pow(clamp(uMouth.z - q.z, 0.0, 1.0), 1.6) + uMouth.w * q.x * q.x - uMouth2.y * smoothstep(uMouth2.z, uMouth2.w, q.z);
-            float e = smoothstep(0.0125, 0.0060, abs(q.y - my)) * smoothstep(uMouth2.x - 0.012, uMouth2.x + 0.004, q.z);
-            c0 = mix(c0, uLip, e);
-        }
-        base = c0 * uTint.rgb; base *= base;
         vec2 g = q.zy * 95.0 + q.x * 60.0;
-        n = normalize(n + (vec3(n2(g), n2(g + 17.0), n2(g + 41.0)) - 0.5) * 0.075);
+        n = normalize(n + (vec3(n2(g), n2(g + 17.0), n2(g + 41.0)) - 0.5) * 0.04);
+        if (vSkin > 1.5) face(c0, n, gloss, occ, flat_);
+        base = c0 * uTint.rgb; base *= base;
     }
 #endif
     else if (uKind > 2.5 && uKind < 3.5) {
@@ -189,12 +242,17 @@ void main() {
         float nv = abs(dot(n, normalize(uEye - vWp)));
         base *= 0.75 + 0.9 * pow(1.0 - nv, 2.0);
     }
-    float sh = shadowAt(vSh);
+    float glass = uKind > 3.5 && uKind < 4.5 ? 1.0 : 0.0;
+    float sh = glass > 0.5 ? 1.0 : shadowAt(vSh);
     float shine;
-    vec3 c = light(base, n, vWp, vCol.a, gloss, uMat.z, sh, shine);
+    vec3 c = light(base, n, vWp, occ, gloss, uMat.z, sh, shine);
+    // yeux et bouche : presque sans ombre, pour rester lisibles
+    c = mix(c, base * (uKeyCol * 0.45 + uSky * 0.60) + max(c - base * 2.0, 0.0) * 0.3, flat_); shine *= 1.0 - flat_;
     float em = vUV.y + uMat.y;
     c += vCol.rgb * vCol.rgb * uTint.rgb * uTint.rgb * em * 2.2;
     c = fogged(c, vWp);
+    // verre : presque rien de face, un bord clair, des reflets francs
+    if (glass > 0.5) { float nv = abs(dot(n, normalize(uEye - vWp))); alpha = clamp(uTint.a + 0.62 * pow(1.0 - nv, 2.6) + shine + 0.35 * smoothstep(0.62, 0.66, reflect(normalize(vWp - uEye), n).y) * smoothstep(0.92, 0.80, reflect(normalize(vWp - uEye), n).y) * step(0.0, n.x), 0.0, 0.95); }
     frag = vec4(sqrt(aces(c)), 0.0);
     if (uTint.a < 0.999 || uKind == 1.0) frag.a = alpha;
     else frag.a = clamp(max(shine, em * 0.55), 0.0, 1.0);

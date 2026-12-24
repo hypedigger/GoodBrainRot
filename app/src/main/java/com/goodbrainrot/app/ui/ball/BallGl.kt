@@ -7,6 +7,7 @@ import android.opengl.GLSurfaceView
 import android.opengl.Matrix
 import android.util.Log
 import com.goodbrainrot.app.ui.FramePacer
+import com.goodbrainrot.app.ui.GlLoader
 import com.goodbrainrot.app.ui.PacedGlView
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
@@ -132,23 +133,19 @@ internal class BallRenderer(private val stage: BallStage) : GLSurfaceView.Render
         } catch (e: Throwable) { Log.e(TAG, "init", e); failed = true }
     }
 
-    /**
-     * Ce qui reste à préparer sur la carte graphique, un petit pas par image. Tout d'un bloc, l'écran se figeait si
-     * l'enfant repartait pendant ce temps : la mise en pause attend toujours la fin de l'image en cours.
-     */
-    private val todo = ArrayDeque<() -> Unit>()
+    /** Ce qui reste à préparer sur la carte graphique, un petit pas par image. */
+    private val loader = GlLoader(TAG)
     /** Programmes à remplacer en cours de partie : l'ancien sert jusqu'à ce que le nouveau soit prêt. */
     private val swap = ArrayDeque<() -> Unit>()
-    private var loadNs = 0L; private var stepNs = 0L
 
     private fun prepare() {
-        todo.clear(); swap.clear(); loadNs = System.nanoTime(); stepNs = 0L
-        todo += { pSky = link(BallShaders.QUAD_VS, BallShaders.skyFs()) }
-        todo += lit(tier >= 1)
-        todo += listOf<() -> Unit>(
+        loader.clear(); swap.clear()
+        loader.add { pSky = link(BallShaders.QUAD_VS, BallShaders.skyFs()) }
+        for (s in lit(tier >= 1)) loader.add(s)
+        for (s in listOf<() -> Unit>(
             { pSh = link(BallShaders.shadowVs(), BallShaders.EMPTY_FS) }, { pSpot = link(BallShaders.spotVs(), BallShaders.spotFs()) }, { pFx = link(BallShaders.fxVs(), BallShaders.fxFs()) },
             { pDown = link(BallShaders.QUAD_VS, BallShaders.downFs()) }, { pBlur = link(BallShaders.QUAD_VS, BallShaders.blurFs()) }, { pFinal = link(BallShaders.QUAD_VS, BallShaders.finalFs(false)) }, { pFinalAa = link(BallShaders.QUAD_VS, BallShaders.finalFs(true)) }
-        )
+        )) loader.add(s)
     }
     /** Les quatre programmes éclairés, avec ou sans ombres douces. */
     private fun lit(soft: Boolean): List<() -> Unit> = listOf(
@@ -162,17 +159,14 @@ internal class BallRenderer(private val stage: BallStage) : GLSurfaceView.Render
     }
     /** Un pas de préparation ; faux quand tout est prêt. */
     private fun load(): Boolean {
-        if (todo.isEmpty()) {
-            if (near.isNotEmpty()) return false
-            if (!warm) return true
-            // les modèles calculés : la matière du sol, puis les objets par petits paquets
-            val all = BallKinds.ALL; val n = arrayOfNulls<Gpu>(all.size); val f = arrayOfNulls<Gpu>(all.size); val m = arrayOfNulls<Gpu>(all.size)
-            todo += { noise.position(0); texNoise = texture(256, 256, noise, true) }
-            for (c in all.indices.chunked(10)) todo += { for (k in c) { n[k] = mesh(all[k].near); f[k] = mesh(all[k].far); m[k] = mesh(all[k].mini) } }
-            todo += { cnt = IntArray(all.size * 3); start = IntArray(all.size * 3); fillAt = IntArray(all.size * 3); far = f; mini = m; near = n; Log.i(TAG, "loaded in ${(System.nanoTime() - loadNs) / 1_000_000} ms, longest step ${stepNs / 1_000_000} ms, ${GLES30.glGetString(GLES30.GL_RENDERER)}") }
-        }
-        // (les pas rapides se groupent, sans dépasser une demi-image)
-        val t0 = System.nanoTime(); do { todo.removeFirst()() } while (todo.isNotEmpty() && System.nanoTime() - t0 < 8_000_000L); stepNs = max(stepNs, System.nanoTime() - t0)
+        if (loader.step()) return true
+        if (near.isNotEmpty()) return false
+        if (!warm) return true
+        // les modèles calculés : la matière du sol, puis les objets par petits paquets
+        val all = BallKinds.ALL; val n = arrayOfNulls<Gpu>(all.size); val f = arrayOfNulls<Gpu>(all.size); val m = arrayOfNulls<Gpu>(all.size)
+        loader.add { noise.position(0); texNoise = texture(256, 256, noise, true) }
+        for (c in all.indices.chunked(10)) loader.add { for (k in c) { n[k] = mesh(all[k].near); f[k] = mesh(all[k].far); m[k] = mesh(all[k].mini) } }
+        loader.add { cnt = IntArray(all.size * 3); start = IntArray(all.size * 3); fillAt = IntArray(all.size * 3); far = f; mini = m; near = n }
         return true
     }
     private fun compile(type: Int, src: String): Int {
