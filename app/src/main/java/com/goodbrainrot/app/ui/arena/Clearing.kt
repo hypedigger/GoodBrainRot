@@ -113,9 +113,10 @@ internal class Clearing(private val b: MB) {
         val id = ToyScene.IDENT
         g.put(stones, id, 0f, true, false).closed = true; g.put(bits, id, 0f, false, false).twoSided = true; g.put(bed, id, 0f, false, false).closed = true
         for ((i, q) in grass.withIndex()) { val it = g.put(q, id, 0f, false, false); it.wave[0] = 0.022f; it.wave[1] = 2.3f; it.wave[2] = t * 1.6f + i * 2f; it.wave[3] = 1f; if (dusk) { it.tint[0] = 0.62f; it.tint[1] = 0.78f; it.tint[2] = 0.95f } }
-        for (q in ferns) g.put(q, id, 0f, false, false); if (wide) for (q in flank) g.put(q, id, 0f, false, false); if (!dusk) for ((i, q) in trunks.withIndex()) if (wide || i !in 2..5) g.put(q, id, 0f, false, false).closed = true      // debout, les troncs des côtés sont hors de l'image
-        val l = lamp; if (dusk && l != null) for ((i, q) in hang.withIndex()) { android.opengl.Matrix.setIdentityM(lm, 0); android.opengl.Matrix.translateM(lm, 0, q[0], q[1] + 4f, q[2]); android.opengl.Matrix.rotateM(lm, 0, 1.3f * sin(t * 0.9f + i * 1.7f), 0f, 0f, 1f); android.opengl.Matrix.translateM(lm, 0, 0f, -4f, 0f); android.opengl.Matrix.scaleM(lm, 0, q[3], q[3], q[3]); g.put(l, lm, 0f, false, false) }
-        val w = arch; if (dusk && w != null) g.put(w, id, 0f, false, false).twoSided = true
+        // genre 5 : au loin, hors de portée des ombres et du contact des animaux
+        for (q in ferns) g.put(q, id, 0f, false, false).kind = 5f; if (wide) for (q in flank) g.put(q, id, 0f, false, false).kind = 5f; if (!dusk) for ((i, q) in trunks.withIndex()) if (wide || i !in 2..5) { val it = g.put(q, id, 0f, false, false); it.closed = true; it.kind = 5f }      // debout, les troncs des côtés sont hors de l'image
+        val l = lamp; if (dusk && l != null) for ((i, q) in hang.withIndex()) { android.opengl.Matrix.setIdentityM(lm, 0); android.opengl.Matrix.translateM(lm, 0, q[0], q[1] + 4f, q[2]); android.opengl.Matrix.rotateM(lm, 0, 1.3f * sin(t * 0.9f + i * 1.7f), 0f, 0f, 1f); android.opengl.Matrix.translateM(lm, 0, 0f, -4f, 0f); android.opengl.Matrix.scaleM(lm, 0, q[3], q[3], q[3]); g.put(l, lm, 0f, false, false).kind = 5f }
+        val w = arch; if (dusk && w != null) { val it = g.put(w, id, 0f, false, false); it.twoSided = true; it.kind = 5f }
         g.put(ground, id, 0f, false, false).kind = if (dusk) 6.2f else 6f
     }
 }
