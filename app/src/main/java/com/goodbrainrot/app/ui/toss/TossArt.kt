@@ -1,10 +1,10 @@
 package com.goodbrainrot.app.ui.toss
 
-import com.goodbrainrot.app.ui.clay.Look
-import com.goodbrainrot.app.ui.clay.Sculpt
-import com.goodbrainrot.app.ui.clay.ToyMesh
-import com.goodbrainrot.app.ui.clay.ToyParts
-import com.goodbrainrot.app.ui.clay.ToyRig
+import com.goodbrainrot.app.ui.toybox.Look
+import com.goodbrainrot.app.ui.toybox.Sculpt
+import com.goodbrainrot.app.ui.toybox.ToyMesh
+import com.goodbrainrot.app.ui.toybox.ToyParts
+import com.goodbrainrot.app.ui.toybox.ToyRig
 import kotlin.math.PI
 import kotlin.math.abs
 import kotlin.math.atan2

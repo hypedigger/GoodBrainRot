@@ -1,4 +1,4 @@
-package com.goodbrainrot.app.ui.clay
+package com.goodbrainrot.app.ui.toybox
 
 import kotlin.math.abs
 import kotlin.math.ceil
