@@ -18,6 +18,8 @@ import com.goodbrainrot.app.R
 import com.goodbrainrot.app.data.ChildData
 import com.goodbrainrot.app.ui.popup.Art.Companion.tint
 import java.util.concurrent.ConcurrentHashMap
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 
 // ===========================================================================
 // Les trois livres animés : leurs pages (une page peut avoir deux versions, selon le choix de l'enfant) et leurs couvertures.
@@ -45,7 +47,7 @@ internal object StoryBooks {
     suspend fun cover(ctx: Context, b: BookDef, title: String): Bitmap {
         val key = "${b.id}/$title"; covers[key]?.let { return it }
         val pic = PopSnap.get("cover_${b.id}") { b.picture }?.asAndroidBitmap()
-        return drawCover(ctx, b, title, pic).also { if (pic != null) covers[key] = it }
+        return withContext(Dispatchers.Default) { drawCover(ctx, b, title, pic) }.also { if (pic != null) covers[key] = it }
     }
     private fun argb(c: Int, a: Int = 255) = (a shl 24) or c
     private fun drawCover(ctx: Context, b: BookDef, title: String, pic: Bitmap?): Bitmap {
