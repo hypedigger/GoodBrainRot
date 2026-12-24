@@ -385,6 +385,7 @@
     <string name="vroum_w_flame">FLAMMES !</string>
     <string name="vroum_w_magnet">AIMANT !</string>
     <string name="vroum_w_shield">BOUCLIER !</string>
+    <string name="vroum_w_jelly">Gelée</string>
     <string name="vroum_boost">BOOST</string>
     <string name="vroum_res_takedowns">Takedowns : %1$d</string>
     <string name="vroum_tuto_boost">Tape BOOST pour brûler une barre. Rentre dans les voitures par derrière, évite celles qui ont des phares !</string>

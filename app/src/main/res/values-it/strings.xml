@@ -385,6 +385,7 @@
     <string name="vroum_w_flame">FIAMME!</string>
     <string name="vroum_w_magnet">CALAMITA!</string>
     <string name="vroum_w_shield">SCUDO!</string>
+    <string name="vroum_w_jelly">Gelatina</string>
     <string name="vroum_boost">BOOST</string>
     <string name="vroum_res_takedowns">Takedown: %1$d</string>
     <string name="vroum_tuto_boost">Tocca BOOST per bruciare una barra. Tampona le auto da dietro, evita quelle con i fari!</string>
