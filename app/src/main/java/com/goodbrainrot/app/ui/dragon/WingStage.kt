@@ -8,4 +8,5 @@ internal class WingStage {
     val eye = Vec(); val look = Vec(); val up = Vec().set(0f, 1f, 0f); var fov = 55f
     var clock = 0f; var fade = 0f; var fadeTone = 1f
     val fires = FloatArray(32)
+    @Volatile var beast: Beast? = null; var dragon: Flight? = null; var look1 = 0
 }
