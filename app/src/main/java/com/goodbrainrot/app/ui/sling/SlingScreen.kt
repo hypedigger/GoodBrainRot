@@ -123,7 +123,7 @@ fun SlingScreen(onBack: () -> Unit, onOpenReward: (String) -> Unit = {}) {
         val t = tower
         if (t != null) game.play(t) else { val done = SlingRecords.all(); game.showcase(world, Towers.of(world).let { l -> l.firstOrNull { it.id !in done } ?: l.last() }) }
         withContext(Dispatchers.Default) {
-            SlingMeshes.noise.size; SlingMeshes.world(world); SlingMeshes.fruits.size; SlingMeshes.sling.count
+            SlingMeshes.warmUp(); SlingMeshes.world(world)
             for (w in 0 until Worlds.COUNT) SlingMeshes.world(w)
         }
     }

@@ -252,6 +252,8 @@ object Tts {
     class Narration internal constructor(internal val id: String, internal val rate: Float, internal val volume: Float) {
         @Volatile var started = false; internal set
         @Volatile var done = false; internal set
+        /** Coupée avant la fin (une autre phrase, l'écran quitté, le son retiré à l'appli) ; [done] est vrai aussi. */
+        @Volatile var cut = false; internal set
         /** Première lettre du mot que dit la voix du téléphone ; -1 si elle ne le dit pas. */
         @Volatile var at = -1; internal set
         @Volatile private var mp: MediaPlayer? = null
@@ -295,6 +297,7 @@ object Tts {
         get() = synchronized(this) { player != null } || try { voiced && tts?.isSpeaking == true } catch (_: Exception) { false }
 
     fun stop() {
+        narration?.let { if (!it.done) { it.cut = true; it.done = true } }; narration = null
         releasePlayer(synchronized(this) { player })
         if (voiced) { voiced = false; try { tts?.stop() } catch (_: Exception) { } }
     }

@@ -6,6 +6,7 @@ import android.opengl.GLSurfaceView
 import android.opengl.Matrix
 import android.util.Log
 import com.goodbrainrot.app.ui.FramePacer
+import com.goodbrainrot.app.ui.GlLoader
 import com.goodbrainrot.app.ui.PacedGlView
 import com.goodbrainrot.app.ui.garden.SProg
 import com.goodbrainrot.app.ui.island.IMesh
@@ -169,20 +170,40 @@ internal class SlingRenderer(private val game: SlingGame) : GLSurfaceView.Render
     // ------------------------------------------------------------------ création
     override fun onSurfaceCreated(gl: GL10?, config: EGLConfig?) {
         failed = false; meshVao.clear(); grassFor = -1; lastNs = 0L
-        try {
-            val t0 = System.nanoTime()
-            val vs = SlingShaders.blockVs()
-            pBlock = arrayOf("WOOD", "JELLY", "ICE", "BALLOON").map { Prg(vs, SlingShaders.blockFs(it, SHADOW_N)) }.toTypedArray()
-            pBlockD = Prg(SlingShaders.blockDepthVs(), SlingShaders.DEPTH_FS); pMeshD = Prg(SlingShaders.meshDepthVs(), SlingShaders.MESH_DEPTH_FS)
-            pMesh = Prg(SlingShaders.meshVs(), SlingShaders.meshFs(SHADOW_N)); pFruit = Prg(SlingShaders.meshVs(), SlingShaders.fruitFs(SHADOW_N))
-            pGround = Prg(SlingShaders.groundVs(), SlingShaders.groundFs(SHADOW_N)); pGrass = Prg(SlingShaders.grassVs(SHADOW_N), SlingShaders.grassFs())
-            pSky = Prg(SlingShaders.skyVs(), SlingShaders.skyFs()); pRope = Prg(SlingShaders.ropeVs(), SlingShaders.ropeFs(SHADOW_N)); pFx = Prg(SlingShaders.fxVs(), SlingShaders.fxFs(SHADOW_N))
-            val t1 = System.nanoTime()
-            bWood = Block(SlingMeshes.wood, 96); bStud = Block(SlingMeshes.stud, 420); bJelly = Block(SlingMeshes.jelly, 80); bIce = Block(SlingMeshes.ice, 128); bBall = Block(SlingMeshes.balloon, 80)
-            buffers(); shadowTarget()
-            Log.i(TAG, "init: shaders ${(t1 - t0) / 1000000} ms, meshes ${(System.nanoTime() - t1) / 1000000} ms, ${GLES30.glGetString(GLES30.GL_RENDERER)}")
-        } catch (e: Throwable) { Log.e(TAG, "init", e); failed = true }
+        based = false; asked = false; sent.fill(false); loader.clear(); programs()
     }
+
+    /** Tout se prépare un petit pas par image (voir GlLoader) ; le jeu attend. */
+    private val loader = GlLoader(TAG)
+    /** Programmes et tampons communs prêts : on peut dessiner le ciel. */
+    private var based = false
+    private var asked = false
+    /** Décors déjà envoyés à la carte graphique. */
+    private val sent = BooleanArray(Worlds.COUNT)
+
+    private fun programs() {
+        val vs = SlingShaders.blockVs(); val blocks = arrayOfNulls<Prg>(4)
+        for ((k, n) in arrayOf("WOOD", "JELLY", "ICE", "BALLOON").withIndex()) loader.add { blocks[k] = Prg(vs, SlingShaders.blockFs(n, SHADOW_N)) }
+        loader.add { pBlock = Array(4) { blocks[it]!! }; pBlockD = Prg(SlingShaders.blockDepthVs(), SlingShaders.DEPTH_FS) }
+        loader.add { pMeshD = Prg(SlingShaders.meshDepthVs(), SlingShaders.MESH_DEPTH_FS) }
+        loader.add { pMesh = Prg(SlingShaders.meshVs(), SlingShaders.meshFs(SHADOW_N)) }
+        loader.add { pFruit = Prg(SlingShaders.meshVs(), SlingShaders.fruitFs(SHADOW_N)) }
+        loader.add { pGround = Prg(SlingShaders.groundVs(), SlingShaders.groundFs(SHADOW_N)) }
+        loader.add { pGrass = Prg(SlingShaders.grassVs(SHADOW_N), SlingShaders.grassFs()) }
+        loader.add { pSky = Prg(SlingShaders.skyVs(), SlingShaders.skyFs()) }
+        loader.add { pRope = Prg(SlingShaders.ropeVs(), SlingShaders.ropeFs(SHADOW_N)) }
+        loader.add { pFx = Prg(SlingShaders.fxVs(), SlingShaders.fxFs(SHADOW_N)) }
+    }
+    /** Ce qui sert à tous les décors, une fois calculé ([SlingMeshes.warm]). */
+    private fun shapes() {
+        loader.add { bWood = Block(SlingMeshes.wood, 96); bStud = Block(SlingMeshes.stud, 420) }
+        loader.add { bJelly = Block(SlingMeshes.jelly, 80); bIce = Block(SlingMeshes.ice, 128); bBall = Block(SlingMeshes.balloon, 80) }
+        loader.add { buffers() }
+        loader.add { shadowTarget() }
+        for (m in SlingMeshes.fruits + listOf(SlingMeshes.grape, SlingMeshes.half, SlingMeshes.sling)) loader.add { upload(m) }
+        loader.add { based = true }
+    }
+    private fun decor(w: Int) { val g = SlingMeshes.world(w); for (m in g.near + g.far) loader.add { if (m !in meshVao) upload(m) } }
 
     private fun vbo(d: FloatArray): Int { val id = IntArray(1); GLES30.glGenBuffers(1, id, 0); GLES30.glBindBuffer(GLES30.GL_ARRAY_BUFFER, id[0]); GLES30.glBufferData(GLES30.GL_ARRAY_BUFFER, d.size * 4, buf(d.size).apply { put(d); position(0) }, GLES30.GL_STATIC_DRAW); return id[0] }
     private fun ibo(d: ShortArray) { val id = IntArray(1); GLES30.glGenBuffers(1, id, 0); GLES30.glBindBuffer(GLES30.GL_ELEMENT_ARRAY_BUFFER, id[0]); val sb = ByteBuffer.allocateDirect(d.size * 2).order(ByteOrder.nativeOrder()).asShortBuffer(); sb.put(d).position(0); GLES30.glBufferData(GLES30.GL_ELEMENT_ARRAY_BUFFER, d.size * 2, sb, GLES30.GL_STATIC_DRAW) }
@@ -260,11 +281,17 @@ internal class SlingRenderer(private val game: SlingGame) : GLSurfaceView.Render
         val dt = if (lastNs == 0L) 0.016f else ((now - lastNs) / 1e9f).coerceIn(0f, 0.1f)
         lastNs = now
         if (failed) { GLES30.glClearColor(0.5f, 0.8f, 0.95f, 1f); GLES30.glClear(GLES30.GL_COLOR_BUFFER_BIT); return }
+        val busy = try { loader.step() } catch (e: Throwable) { Log.e(TAG, "init", e); failed = true; return }
+        if (!based) {
+            if (!busy && !asked && SlingMeshes.warm) { asked = true; shapes() }
+            lastNs = 0L; GLES30.glClearColor(0.5f, 0.8f, 0.95f, 1f); GLES30.glClear(GLES30.GL_COLOR_BUFFER_BIT); return
+        }
         val sample = ++frameNo % 20 == 0; var t0 = 0L
         if (sample) { GLES30.glFinish(); t0 = System.nanoTime() }
         try {
             // (le décor se prépare sur un autre fil : en attendant, son ciel)
-            val ready = SlingMeshes.ready(game.world)
+            val world = game.world; val ready = SlingMeshes.ready(world) && sent[world] && !busy
+            if (!sent[world] && SlingMeshes.ready(world)) { sent[world] = true; decor(world) }
             synchronized(game) { game.step(if (ready) dt else 0f); frame(ready) }
             if (ready) shown = true
         } catch (e: Throwable) { Log.e(TAG, "frame", e); failed = true }
