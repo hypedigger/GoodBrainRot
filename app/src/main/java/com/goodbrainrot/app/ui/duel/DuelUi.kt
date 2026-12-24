@@ -341,7 +341,12 @@ private fun Chip(h: Dp, label: String, value: String, art: DrawScope.() -> Unit)
     }
 }
 private fun DrawScope.coin() { val r = size.minDimension * 0.48f; drawCircle(Color(0xFFD98A12), r); drawCircle(Color(0xFFFFC93C), r * 0.84f); drawCircle(Color(0xFFF2AE27), r * 0.56f, style = Stroke(r * 0.12f)); drawCircle(Color(0x8CFFFFFF), r * 0.15f, center + Offset(-r * 0.34f, -r * 0.36f)) }
-private fun DrawScope.wave(c: Color) { val s = size.minDimension; for (k in 0..2) drawArc(c.copy(alpha = 1f - 0.24f * k), 215f, 110f, false, Offset(s * (0.32f - 0.16f * k), s * (0.56f - 0.24f * k)), Size(s * (0.36f + 0.32f * k), s * (0.36f + 0.32f * k)), style = Stroke(s * 0.12f, cap = StrokeCap.Round)); drawCircle(c, s * 0.10f, Offset(s * 0.5f, s * 0.88f)) }
+/** Une vraie vague : la crête qui s'enroule, et deux rides dessous. */
+private fun DrawScope.wave(c: Color) {
+    val s = size.minDimension; val k = Stroke(s * 0.13f, cap = StrokeCap.Round, join = StrokeJoin.Round)
+    drawPath(Path().apply { moveTo(s * 0.02f, s * 0.62f); cubicTo(s * 0.22f, s * 0.60f, s * 0.24f, s * 0.10f, s * 0.60f, s * 0.10f); cubicTo(s * 0.86f, s * 0.10f, s * 0.90f, s * 0.42f, s * 0.68f, s * 0.44f); cubicTo(s * 0.56f, s * 0.45f, s * 0.52f, s * 0.34f, s * 0.60f, s * 0.29f) }, c, style = k)
+    drawPath(Path().apply { moveTo(s * 0.44f, s * 0.62f); quadraticTo(s * 0.70f, s * 0.78f, s * 0.98f, s * 0.60f); moveTo(s * 0.04f, s * 0.86f); quadraticTo(s * 0.26f, s * 0.74f, s * 0.48f, s * 0.86f); quadraticTo(s * 0.72f, s * 0.98f, s * 0.96f, s * 0.84f) }, c.copy(alpha = 0.6f), style = k)
+}
 
 /** Sans 3D : deux aplats, la ligne et des bulles simples ; le jeu reste entier. */
 @Composable
