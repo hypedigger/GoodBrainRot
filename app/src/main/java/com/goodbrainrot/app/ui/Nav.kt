@@ -52,6 +52,7 @@ object Routes {
     // Deviner › L'aventure : le chemin d'îles qui relie les activités
     const val ADVENTURE = "adventure"
     const val SPACE = "space"
+    const val BODY = "body"
     // Musique › Le concert : les affiches → la scène
     const val CONCERT = "concert"
     const val CONCERT_PLAY = "concert/{inst}/{song}"
@@ -261,6 +262,7 @@ fun AppNavHost() {
         }
         composable(Routes.ADVENTURE) { com.goodbrainrot.app.ui.adventure.AdventureScreen(openActivity, back) }
         composable(Routes.SPACE) { com.goodbrainrot.app.ui.space.SpaceScreen(openActivity, back) }
+        composable(Routes.BODY) { com.goodbrainrot.app.ui.body.BodyScreen(openActivity, back) }
         composable(Routes.CONCERT) {
             com.goodbrainrot.app.ui.concert.ConcertListScreen(
                 onPlay = { i, s -> openActivity(Routes.concert(i.key, s)) }, onLearn = { i, s -> openActivity(Routes.learnLesson(i.key, s)) }, onBack = back
