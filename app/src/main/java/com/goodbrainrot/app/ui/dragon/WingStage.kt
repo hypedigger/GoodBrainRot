@@ -69,7 +69,7 @@ internal class WingStage {
         val tall = aspect < 1f; val p = s.plan; val slim = if (tall) sat((0.62f - aspect) / 0.16f) else 0f; val back = if (tall) mix(17.5f, 24f, slim) else 11.2f; val high = if (tall) mix(5.2f, 6.6f, slim) else 3.7f; val near = if (tall) mix(0.86f, 0.98f, slim) else 0.80f; thin = if (s.state == WingSim.State.FLY && !s.show) back - 1.5f else 0f; kick = approach(kick, if (s.boost > 0.3f) 1f else 0f, 3f, dt)
         when {
             s.show -> { // le menu : on tourne lentement autour du dragon
-                val a0 = clock * 0.11f; val r = if (tall) 21f else 15f; val sx = sin(a0) * r; val sz = cos(a0) * r; a.set(s.x + sx, s.y + 2.5f + 2.6f * sin(clock * 0.17f), -s.t + sz); ce.set(a); val sh = if (tall) -3.4f else 1.2f; cl.set(s.x, s.y + sh, -s.t); fov = if (tall) 62f else 50f
+                val a0 = clock * 0.11f; val r = if (tall) 21f else 17f; val sx = sin(a0) * r; val sz = cos(a0) * r; a.set(s.x + sx, s.y + 2.5f + 2.6f * sin(clock * 0.17f), -s.t + sz); ce.set(a); val sh = if (tall) -3.4f else -1.7f; cl.set(s.x, s.y + sh, -s.t); fov = if (tall) 62f else 50f
             }
             s.state == WingSim.State.FLY || s.state == WingSim.State.LAND -> {
                 val k = if (s.state == WingSim.State.LAND) step01(2.2f, 5.4f, s.since) else 0f; val c = s.t - back - 2.5f * kick
