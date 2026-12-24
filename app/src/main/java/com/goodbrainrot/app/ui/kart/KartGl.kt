@@ -49,6 +49,8 @@ internal class KartRenderer : GLSurfaceView.Renderer {
     companion object {
         const val TAG = "KartGl"
         private const val NEAR = 0.35f; private const val FAR = 620f
+        /** Compté pour toute l'appli : circuit et objets survivent à la vue, et deux contextes GL ne doivent jamais porter le même numéro. */
+        private val contexts = java.util.concurrent.atomic.AtomicInteger()
         private const val FXV = 10; private const val MAXQ = 700
     }
 
@@ -91,7 +93,7 @@ internal class KartRenderer : GLSurfaceView.Renderer {
 
     // ------------------------------------------------------------------ chargement par petits pas
     override fun onSurfaceCreated(gl: GL10?, config: EGLConfig?) {
-        gen++; fbo = 0; failed = false; ready = false; lastNs = 0L; steps.clear()
+        gen = contexts.incrementAndGet(); fbo = 0; failed = false; ready = false; lastNs = 0L; steps.clear()
         depth24 = (GLES20.glGetString(GLES20.GL_EXTENSIONS) ?: "").contains("GL_OES_depth24")
         steps += { quad = vbo(floats(floatArrayOf(-1f, -1f, 1f, -1f, -1f, 1f, 1f, 1f)), 32); val id = IntArray(1); GLES20.glGenBuffers(1, id, 0); fxVbo = id[0]; GLES20.glBindBuffer(GLES20.GL_ARRAY_BUFFER, fxVbo); GLES20.glBufferData(GLES20.GL_ARRAY_BUFFER, MAXQ * 6 * FXV * 4, null, GLES20.GL_DYNAMIC_DRAW) }
         steps += { pSky = Prog(KartShaders.SKY_VS, KartShaders.SKY_FS) }; steps += { pLit = Prog(KartShaders.LIT_VS, KartShaders.LIT_FS); lp = pLit }; steps += { pFade = Prog(KartShaders.LIT_VS, KartShaders.FADE_FS) }; steps += { pRoad = Prog(KartShaders.ROAD_VS, KartShaders.ROAD_FS) }
