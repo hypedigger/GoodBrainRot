@@ -20,6 +20,7 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
@@ -55,6 +56,7 @@ import com.goodbrainrot.app.ui.menuGlass
 import com.goodbrainrot.app.ui.unbleed
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.File
 import kotlin.math.hypot
@@ -110,14 +112,14 @@ fun CubeScreen(onBack: () -> Unit, onOpenReward: (String) -> Unit) {
     val renderer = remember { CubeRenderer.prewarm(child.avatar); CubeRenderer(stage, child.avatar) }
     val view = remember { CubeGlView(context, renderer) }
     val icons = remember { mutableStateMapOf<Int, ImageBitmap>() }; val photos = remember { mutableStateMapOf<Int, ImageBitmap>() }
-    val hud = remember { CubeHud() }
+    val hud = remember { CubeHud() }; val scope = rememberCoroutineScope()
     var phase by remember { mutableStateOf(CubePhase.MENU) }
     var slot by remember { mutableIntStateOf(ChildData.int("cubes_last", 0).coerceIn(0, 2)) }
     var plan by remember { mutableStateOf<CubePlan?>(null) }; var earned by remember { mutableIntStateOf(0) }
     var round by remember { mutableIntStateOf(0) }; var failed by remember { mutableStateOf(false) }
     val shown = remember { CubePlans.upTo(rules.plans) }
 
-    fun keep() { if (stage.slot in 0..2) CubeStore.save(stage.slot, stage.code) }
+    fun keep() { val s = stage.saved; CubeStore.save(s.slot, s.code) }
     val lifecycle = androidx.compose.ui.platform.LocalLifecycleOwner.current
     DisposableEffect(lifecycle, view) {
         val main = Handler(Looper.getMainLooper())
@@ -143,7 +145,8 @@ fun CubeScreen(onBack: () -> Unit, onOpenReward: (String) -> Unit) {
     }
     fun menu() {
         Tts.stop(); AnimalSoundPlayer.stop(); GameMusic.stop(); hud.walking = false; phase = CubePhase.MENU; round++
-        if (stage.slot in 0..2) { keep(); val i = stage.slot; renderer.shoot(i); stage.post { stage.day(false, true); stage.show() } } else show(slot)
+        keep()
+        if (stage.slot == slot) { renderer.shoot(slot); stage.post { stage.day(false, true); stage.show() } } else show(slot)
     }
     fun start(p: CubePlan) {
         plan = p; val k = p.tools.firstOrNull() ?: Cube.RED; hud.reset(k); hud.hand = p.kind != PlanKind.COUNT && p.id !in CubeStore.plans && p.level == 0; phase = CubePhase.PLAN; round++
@@ -169,10 +172,14 @@ fun CubeScreen(onBack: () -> Unit, onOpenReward: (String) -> Unit) {
                     CubeEvent.CRY -> Animals.byKey(CubeStage.petId(e.a))?.let { AnimalSoundPlayer.play(context, it, sayNameAfter = true, speakIfMissing = true) }
                     CubeEvent.PLAN_GOOD -> {}
                     CubeEvent.PLAN_TINT -> { CubeSound.tock(); Tts.speak(context.getString(cubeName(Cube.of(e.a)))) }
-                    CubeEvent.PLAN_DONE -> { hud.won = true; hud.hand = false; CubeSound.good(); Haptics.success(context) }
+                    CubeEvent.PLAN_DONE -> {
+                        hud.won = true; hud.hand = false; CubeSound.good(); Haptics.success(context)
+                        // (gagné dès maintenant : revenir pendant que les cubes se comptent ne fait rien perdre)
+                        plan?.let { p -> val first = p.id !in CubeStore.plans; earned = Rewards.cubePlan(p.level, first); Settings.addCoins(earned); if (first) ChildData.put("cubes_plans" to CubeStore.plans + p.id) }
+                    }
                     CubeEvent.COUNT -> { hud.number = e.a; hud.tick++; CubeSound.count(e.a); Tts.speak("${e.a}") }
                     CubeEvent.COUNTED -> { hud.counting = false; hud.wrong = -1; hud.number = 0 }
-                    CubeEvent.PLAN_END -> { CubeSound.win(); Haptics.success(context); delay(1500); val p = plan ?: break; val first = p.id !in CubeStore.plans; earned = Rewards.cubePlan(p.level, first); Settings.addCoins(earned); ChildData.put("cubes_plans" to CubeStore.plans + p.id); phase = CubePhase.END; return@LaunchedEffect }
+                    CubeEvent.PLAN_END -> { CubeSound.win(); Haptics.success(context); delay(1500); phase = CubePhase.END; return@LaunchedEffect }
                 }
             }
         }
@@ -184,7 +191,7 @@ fun CubeScreen(onBack: () -> Unit, onOpenReward: (String) -> Unit) {
         Box(Modifier.fillMaxSize().unbleed()) {
             when {
                 failed -> Box(Modifier.align(Alignment.Center).padding(24.dp).menuGlass(20.dp).padding(18.dp)) { QuizText(stringResource(R.string.ball_unsupported), maxSp = 20f, maxLines = 4) }
-                phase == CubePhase.MENU -> CubeMenu(photos, shown, onPlay = ::play, onPlans = { CubeSound.ui(); plans() }) { i -> CubeStore.forget(i); photos.remove(i); renderer.shoot(i, CubeStore.load(i)); show(i) }
+                phase == CubePhase.MENU -> CubeMenu(photos, shown, onPlay = ::play, onPlans = { CubeSound.ui(); plans() }) { i -> CubeStore.forget(i); photos.remove(i); show(i); scope.launch(Dispatchers.Default) { renderer.shoot(i, CubeStore.load(i)) } }
                 phase == CubePhase.PLANS -> CubePlanList(shown) { CubeSound.ui(); start(it) }
                 phase == CubePhase.PLAY -> CubePlayLayer(hud, stage, kit, icons, onPick = { pick(it, true); ChildData.put("cubes_tool" to it.code) }, onTake = ::take, onWalk = { on -> hud.walking = on; CubeSound.ui(); stage.post { if (on) stage.walk() else stage.build() } }) { hud.night = it; CubeSound.night(it); stage.post { stage.day(it) } }
                 phase == CubePhase.PLAN -> plan?.let { p -> CubePlanLayer(hud, stage, p, icons, onPick = { pick(it, true) }, onTake = ::take) { i, n -> if (!hud.counting && !hud.won) { hud.counting = true; hud.number = 0; val ok = n == p.size; if (!ok) hud.wrong = i; Haptics.tap(context); Tts.stop(); stage.post { stage.countAll(ok) } } } }
