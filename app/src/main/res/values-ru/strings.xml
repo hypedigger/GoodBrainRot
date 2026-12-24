@@ -127,7 +127,7 @@
     <string name="hub_music">Музыка</string>
     <string name="hub_guess">Узнавай</string>
     <string name="hub_devine">Угадай</string>
-    <string name="hub_listen">Слушай</string>
+    <string name="hub_listen">Открывай</string>
     <string name="hub_games">Игры</string>
     <string name="hub_create">Твори</string>
 
@@ -154,8 +154,8 @@
     <string name="tab_quiz">Викторина</string>
     <string name="tab_parents">Родители</string>
     <string name="display_photo">Животные: фото</string>
-    <string name="display_emoji">Животные: эмодзи/иконки</string>
-    <string name="display_hint">Переключение между фото и эмодзи/рисунками.</string>
+    <string name="display_emoji">Животные: рисунки</string>
+    <string name="display_hint">Настоящие фото или рисунки — на выбор.</string>
     <string name="parents_screen_time">Экранное время</string>
     <string name="parents_today">Сегодня</string>
     <string name="parents_total">Всего</string>
