@@ -42,7 +42,7 @@ void main(){
   vec4 q=vec4(p,1.0); vec3 w=vec3(dot(a,q),dot(b,q),dot(c,q)); vec3 m=normalize(vec3(dot(a.xyz,n),dot(b.xyz,n),dot(c.xyz,n)));
   w=(uModel*vec4(w,1.0)).xyz; m=normalize(mat3(uModel)*m);
   vH=0.0;
-  if(uFur.x>0.5){ vH=(float(gl_InstanceID)+1.0)/uFur.x; float l=uFur.y*aEx.y; vec3 g=vec3(uFur.w*sin(uTime*1.7+w.x*2.0+w.z*3.0),-uFur.z,uFur.w*cos(uTime*1.3+w.y*2.0)); w+=(m*vH+g*vH*vH)*l; }
+  if(uFur.x>0.5){ vH=pow((float(gl_InstanceID)+1.0)/uFur.x,0.72); float l=uFur.y*aEx.y; vec3 g=vec3(uFur.w*sin(uTime*1.7+w.x*2.0+w.z*3.0),-uFur.z,uFur.w*cos(uTime*1.3+w.y*2.0)); w+=(m*vH+g*vH*vH)*l; }
   vW=w; vN=m; vUv=aUv; vEx=aEx; vM=aNor.xyz; vA=a.xyz; vB=b.xyz; gl_Position=uVP*vec4(w,1.0);
 }"""
 
@@ -76,7 +76,7 @@ void main(){
       { float e1=length(vec2(q.x,q.y/max(asp,0.5))); alb*=1.0-0.62*smoothstep(1.9,1.05,e1); } vec3 lid=lin(uLid)*(0.72+0.28*smoothstep(0.0,0.5,abs(open))); alb=mix(alb,mix(alb,lid,0.85*ring),step(open,0.0)*smoothstep(1.35,1.0,length(vec2(q.x,q.y/asp)))); alb=mix(alb,ball,inside); eye=max(eye,inside);
       vec3 bn=normalize(N+W*q.x*0.55+U*q.y*0.55); n=normalize(mix(n,normalize(mat3(1.0)*n0+ (bn-N)*0.6),inside)); ao=mix(ao,max(ao,0.8),inside)*(1.0-0.45*inside*smoothstep(0.35,0.0,lim*0.92*up-q.y)); rough=mix(rough,0.08,inside); } }
   float cover=1.0;
-  if(uFur.x>0.5){ vec2 c=vUv*uFurB.x; float h=hash(floor(c)); vec2 f=fract(c)-0.5; float th=vH; if(eye>0.0||vEx.y<0.02) discard; if(h<th*0.92 || length(f)>0.62*(1.0-th*0.75)*uFurB.y) discard; alb*=mix(1.0-uFurB.z,1.0+uFurB.z*0.55,th)*(0.86+0.28*hash(floor(c)+7.0)); ao*=0.62+0.38*th; }
+  if(uFur.x>0.5){ vec2 c=vUv*uFurB.x; float h=hash(floor(c)); vec2 f=fract(c)-0.5; float th=vH; if(eye>0.0||vEx.y<0.02) discard; if(h<th*0.92 || length(f)>0.62*(1.0-th*0.62)*uFurB.y) discard; alb*=mix(1.0-uFurB.z,1.0+uFurB.z*0.55,th)*(0.86+0.28*hash(floor(c)+7.0)); ao*=0.62+0.38*th; }
   else if(uFurB.z>0.0 && vEx.y>0.02) alb*=1.0-uFurB.z*0.75*smoothstep(0.0,0.2,vEx.y);
   float nl=dot(n,uSun); float wrap=clamp((nl+0.22)/1.22,0.0,1.0); float s=shade(vW+n0*0.02*uMat.w,n0); float lit=wrap*mix(1.0,s,smoothstep(-0.25,0.05,nl));
   vec3 sun=uSunCol*lit; if(uSky.w>0.5) sun*=0.35+caustic(vW)*clamp(n0.y*0.8+0.35,0.0,1.0);
