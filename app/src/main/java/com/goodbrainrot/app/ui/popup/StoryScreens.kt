@@ -267,7 +267,7 @@ private const val AFTER_CHOICE = 1.6f
             KeepFullFrameRate(page <= n)
             EachFrame { dt ->
                 if (!ready && book.ready && book.has(1)) ready = true
-                if (book.page != page) page = book.page
+                if (book.page != page) { page = book.page; teller.stop() }      // (la page d'avant était lue ; celle-ci, pas encore)
                 turning = book.turning
                 if (turning && teller.line >= 0) teller.stop()
                 teller.step(dt)
