@@ -126,7 +126,7 @@
     <string name="hub_music">Musica</string>
     <string name="hub_guess">Riconosci</string>
     <string name="hub_devine">Indovina</string>
-    <string name="hub_listen">Ascolta</string>
+    <string name="hub_listen">Scopri</string>
     <string name="hub_games">Giochi</string>
     <string name="hub_create">Crea</string>
 
@@ -153,8 +153,8 @@
     <string name="tab_quiz">Quiz</string>
     <string name="tab_parents">Genitori</string>
     <string name="display_photo">Animali: foto</string>
-    <string name="display_emoji">Animali: emoji/icone</string>
-    <string name="display_hint">Alterna tra foto reali ed emoji/disegni.</string>
+    <string name="display_emoji">Animali: disegni</string>
+    <string name="display_hint">Foto vere o disegni, a scelta.</string>
     <string name="parents_screen_time">Tempo davanti allo schermo</string>
     <string name="parents_today">Oggi</string>
     <string name="parents_total">Totale</string>

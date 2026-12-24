@@ -127,7 +127,7 @@
     <string name="hub_music">Music</string>
     <string name="hub_guess">Recognize</string>
     <string name="hub_devine">Guess</string>
-    <string name="hub_listen">Listen</string>
+    <string name="hub_listen">Discover</string>
     <string name="hub_games">Games</string>
     <string name="hub_create">Create</string>
 
@@ -154,8 +154,8 @@
     <string name="tab_quiz">Quiz</string>
     <string name="tab_parents">Parents</string>
     <string name="display_photo">Animals: photos</string>
-    <string name="display_emoji">Animals: emoji/icons</string>
-    <string name="display_hint">Switch between real photos and emoji/drawings.</string>
+    <string name="display_emoji">Animals: drawings</string>
+    <string name="display_hint">Switch between real photos and drawings.</string>
     <string name="parents_screen_time">Screen time</string>
     <string name="parents_today">Today</string>
     <string name="parents_total">Total</string>

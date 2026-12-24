@@ -77,7 +77,7 @@ val TOP_HUBS = listOf(
     MenuEntry(Routes.HUB_MUSIC, "🎵", R.string.hub_music, iconRes = R.drawable.ic_hub_music),
     MenuEntry(Routes.HUB_GUESS, "🦁🚗🦖", R.string.hub_guess, iconRes = R.drawable.ic_hub_recognize),
     MenuEntry(Routes.HUB_DEVINE, "🔤", R.string.hub_devine, iconRes = R.drawable.ic_hub_guess),
-    MenuEntry(Routes.HUB_LISTEN, "🔊", R.string.hub_listen, iconRes = R.drawable.ic_hub_listen),
+    MenuEntry(Routes.HUB_LISTEN, "🔊", R.string.hub_listen, iconRes = R.drawable.ic_hub_discover),
     MenuEntry(Routes.HUB_GAMES, "🎮", R.string.hub_games, iconRes = R.drawable.ic_hub_games),
     MenuEntry(Routes.HUB_CREATE, "🖍️", R.string.hub_create, iconRes = R.drawable.ic_hub_create),
     MenuEntry(Routes.HUB_LITTLE, "", R.string.hub_little, iconRes = R.drawable.ic_hub_little)
@@ -112,7 +112,6 @@ fun hubChildren(hubRoute: String): List<MenuEntry> = when (hubRoute) {
         MenuEntry(Routes.QUIZ_IMG_ANIMAL, "🦁", R.string.album_animals, iconRes = R.drawable.ic_lion),
         MenuEntry(Routes.QUIZ_IMG_VEHICLE, "🚗", R.string.activity_vehicles, iconRes = R.drawable.ic_car),
         MenuEntry(Routes.QUIZ_IMG_DINO, "🦖", R.string.album_dinos, iconRes = R.drawable.ic_dino),
-        MenuEntry(Routes.DINO, "", R.string.activity_dino, iconRes = R.drawable.dino_home_icon),
         MenuEntry(Routes.QUIZ_IMG_FLOWER, "🌷", R.string.album_flowers, iconRes = R.drawable.ic_flower),
         MenuEntry(Routes.QUIZ_SOUND, "🔊", R.string.activity_sound_quiz, iconRes = R.drawable.ic_hub_listen),
         MenuEntry(Routes.QUIZ_INSTRUMENT, "🥁", R.string.activity_instruments, iconRes = R.drawable.ic_drum),
@@ -123,8 +122,6 @@ fun hubChildren(hubRoute: String): List<MenuEntry> = when (hubRoute) {
     )
     Routes.HUB_DEVINE -> listOf(
         MenuEntry(Routes.ADVENTURE, "", R.string.activity_adventure, iconRes = R.drawable.ic_adventure),
-        MenuEntry(Routes.SPACE, "", R.string.activity_space, iconRes = R.drawable.ic_space),
-        MenuEntry(Routes.BODY, "", R.string.activity_body, iconRes = R.drawable.ic_body),
         MenuEntry(Routes.QUIZ_LETTER, "🔤", R.string.album_letters, iconRes = R.drawable.ic_hub_guess),
         MenuEntry(Routes.QUIZ_NUMBER, "🔢", R.string.album_numbers, iconRes = R.drawable.ic_numbers),
         MenuEntry(Routes.QUIZ_COLOR, "🎨", R.string.activity_color, iconRes = R.drawable.ic_palette),
@@ -145,7 +142,11 @@ fun hubChildren(hubRoute: String): List<MenuEntry> = when (hubRoute) {
         MenuEntry(Routes.CLOCK, "", R.string.activity_clock, iconRes = R.drawable.school_clock),
         MenuEntry(Routes.SHOP, "", R.string.activity_shop, iconRes = R.drawable.school_shop)
     )
+    // « Découvre » : ce qu'on explore ou qu'on écoute, sans question ni score (les quiz sont dans Reconnais et Devine)
     Routes.HUB_LISTEN -> listOf(
+        MenuEntry(Routes.BODY, "", R.string.activity_body, iconRes = R.drawable.ic_body),
+        MenuEntry(Routes.SPACE, "", R.string.activity_space, iconRes = R.drawable.ic_space),
+        MenuEntry(Routes.DINO, "", R.string.activity_dino, iconRes = R.drawable.dino_home_icon),
         MenuEntry(Routes.ANIMAL_SOUNDS, "🐮", R.string.activity_animal_sounds, iconRes = R.drawable.ic_cow),
         MenuEntry(Routes.VEHICLES, "🚒", R.string.activity_vehicles, iconRes = R.drawable.ic_firetruck),
         MenuEntry(Routes.PARROT, "", R.string.activity_parrot, iconRes = R.drawable.ic_parrot),
