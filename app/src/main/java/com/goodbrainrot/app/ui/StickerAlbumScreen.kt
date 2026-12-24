@@ -204,7 +204,7 @@ private fun PageTab(p: AlbumPage, on: Boolean, onClick: () -> Unit) {
 /** Une feuille de l'album : la reliure, le titre, les autocollants, et le chemin pour gagner ceux qui manquent. */
 @Composable
 private fun AlbumSheet(p: AlbumPage, index: Int, modifier: Modifier, onPlay: () -> Unit, onHear: (Sticker) -> Unit) {
-    val done = p.owned == p.stickers.size
+    val done = p.owned == p.stickers.size; val title = stringResource(p.titleRes)
     BoxWithConstraints(modifier) {
         val low = maxHeight < 330.dp
         val narrow = maxWidth / LocalDensity.current.fontScale < 340.dp
@@ -225,7 +225,7 @@ private fun AlbumSheet(p: AlbumPage, index: Int, modifier: Modifier, onPlay: () 
                 Column(verticalArrangement = Arrangement.spacedBy(gap), horizontalAlignment = Alignment.CenterHorizontally) {
                     p.stickers.chunked(fit.cols).forEachIndexed { r, row ->
                         Row(horizontalArrangement = Arrangement.spacedBy(gap)) {
-                            row.forEachIndexed { c, s -> StickerSlot(s, r * fit.cols + c, fit.w.dp) { onHear(s) } }
+                            row.forEachIndexed { c, s -> StickerSlot(s, title, r * fit.cols + c, fit.w.dp) { onHear(s) } }
                         }
                     }
                 }
@@ -293,7 +293,7 @@ internal fun PlayPill(named: Boolean = true, onClick: () -> Unit) {
 
 /** Un autocollant collé un peu de travers, ou sa place en pointillés. Toucher : il saute et se fait entendre. */
 @Composable
-private fun StickerSlot(s: Sticker, index: Int, side: Dp, onTap: () -> Unit) {
+private fun StickerSlot(s: Sticker, page: String, index: Int, side: Dp, onTap: () -> Unit) {
     val scope = rememberCoroutineScope()
     val hop = remember { Animatable(0f) }
     var poke by remember { mutableIntStateOf(0) }
@@ -309,7 +309,7 @@ private fun StickerSlot(s: Sticker, index: Int, side: Dp, onTap: () -> Unit) {
                 scope.launch { hop.animateTo(1f, tween(110)); hop.animateTo(0f, spring(dampingRatio = 0.35f, stiffness = 420f)) }
                 onTap()
             }
-            .semantics { contentDescription = s.item?.spoken ?: "" },
+            .semantics { contentDescription = s.item?.spoken?.ifBlank { null } ?: page },
         contentAlignment = Alignment.Center
     ) {
         if (s.owned) Box(
