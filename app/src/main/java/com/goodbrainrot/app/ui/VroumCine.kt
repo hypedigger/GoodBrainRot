@@ -268,7 +268,7 @@ internal class VroumCineRenderer(private val ctx: Context, private val hero: Int
             if (t0Ns == 0L) t0Ns = now
             val m = GameMusic.positionOf(musicRes)
             if (m > 0.02f && m < VCine.END + 1.5f) { synced = true; t += dt; t = if (abs(m - t) > 0.15f) m else t + (m - t) * 0.2f }
-            else if (synced || now - t0Ns > 3_000_000_000L) t += dt   // musique en retard : on attend (au noir) jusqu'à 3 s
+            else if (synced || com.goodbrainrot.app.audio.SoundEngine.appPaused || now - t0Ns > 3_000_000_000L) t += dt   // musique en retard : on attend (au noir) jusqu'à 3 s (pas si le son est coupé)
             if (t >= VCine.END) ambient = true
         }
         if (ambient) ambT += dt

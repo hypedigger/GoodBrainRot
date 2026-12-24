@@ -431,7 +431,7 @@ internal class BoatRenderer(private val world: BoatWorld) : GLSurfaceView.Render
 
     // ------------------------------------------------------------------ une image
     override fun onDrawFrame(gl: GL10?) {
-        val now = System.nanoTime()
+        val now = com.goodbrainrot.app.ui.FramePacer.playTime()
         val dt = if (lastNs == 0L) 0.016f else ((now - lastNs) / 1e9f).coerceIn(0.001f, 0.1f)
         lastNs = now
         world.step(dt)

@@ -147,6 +147,9 @@ fun GardenScreen(onBack: () -> Unit, workshopTool: Int = -1) {
         onDispose { lifecycleOwner.lifecycle.removeObserver(obs) }
     }
     LaunchedEffect(Unit) { if (lofiRes != 0) GameMusic.playRes(ctx, lofiRes) }
+    val pause = rememberGamePause(phase == GPhase.PLAY)
+    // (un geste en cours au moment de la pause s'arrête là)
+    LaunchedEffect(pause.open) { game?.run { fingerDown = false; holding = false; swipe.clear(); swipe.add(floatArrayOf(0f, 0f, 0f)) } }
 
     LaunchedEffect(game) {
         val g = game ?: return@LaunchedEffect
@@ -286,12 +289,13 @@ fun GardenScreen(onBack: () -> Unit, workshopTool: Int = -1) {
                         }
                     }
                 }
-                if (phase == GPhase.PLAY) BackButton(onBack = { phase = GPhase.MENU }, modifier = Modifier.align(Alignment.TopStart))
+                if (phase == GPhase.PLAY) BackButton(onBack = pause::show, modifier = Modifier.align(Alignment.TopStart))
                 // écran de fin (GardenResultUi.kt) : une scène par mode, posée sur le jardin
                 else GardenResult(g, mode, controller.score, earned, dailyBonus, controller.isNewTopScore, gameKey,
                     onReplay = { phase = GPhase.PLAY; runToken++ }, onBack = { phase = GPhase.MENU }, onWorkshop = { phase = GPhase.WORKSHOP })
             }
         }
+        GamePauseMenu(pause, Color(0xFF2E7A40), onRestart = { runToken++ }, onQuit = { phase = GPhase.MENU })
     }
 }
 

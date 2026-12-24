@@ -56,7 +56,7 @@ private val HUD_NIGHT = Color(0xFF171233)
 private val BOOST_LEVELS = listOf(Color(0xFF5FE4FF), Color(0xFF63A8FF), Color(0xFFB085FF), Color(0xFFFF6DB6))
 
 /** Horloge murale en secondes (les animations d'interface ne ralentissent pas avec les ralentis du jeu). */
-internal class HudClock { private val t0 = System.nanoTime(); val now: Float get() = (System.nanoTime() - t0) / 1e9f }
+internal class HudClock { private val t0 = FramePacer.playTime(); val now: Float get() = (FramePacer.playTime() - t0) / 1e9f }
 
 /** Rebond amorti d'un bouton qui vient de se recharger : 1 → 1 + [amp] → 1 ([p] = 0..1). */
 internal fun readyPunch(p: Float, amp: Float): Float = if (p <= 0f || p >= 1f) 1f else 1f + amp * exp(-5.5f * p) * cos(p * 10f) * (1f - p)

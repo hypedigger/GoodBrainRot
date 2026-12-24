@@ -79,6 +79,8 @@ import com.goodbrainrot.app.data.HighScores
 import com.goodbrainrot.app.data.Profiles
 import com.goodbrainrot.app.data.Rewards
 import com.goodbrainrot.app.ui.BackButton
+import com.goodbrainrot.app.ui.GamePauseMenu
+import com.goodbrainrot.app.ui.rememberGamePause
 import com.goodbrainrot.app.ui.EndButton
 import com.goodbrainrot.app.ui.KeepFullFrameRate
 import com.goodbrainrot.app.ui.PaperRain
@@ -154,9 +156,10 @@ fun ArenaScreen(onBack: () -> Unit, onOpenActivity: (String) -> Unit, onOpenRewa
     LaunchedEffect(buddy, learning.growth) { scene.dress(buddy, learning.growth) }
     LaunchedEffect(page == Page.MATCH) { if (page == Page.MATCH) GameMusic.playRes(context, R.raw.vv_m_tropic) else GameMusic.playRes(context, R.raw.gz_lofi) }
 
-    fun start() {
+    var draw by remember { mutableIntStateOf(0) }          // le tirage du match : « recommencer » redonne le même adversaire
+    fun start(again: Boolean = false) {
         if (failed) return
-        val n = ArenaProgress.games; boss = ArenaProgress.boss; val losses = ArenaProgress.losses; val seed = n * 31 + Random.nextInt(1_000_000)
+        val n = ArenaProgress.games; if (!again) draw = n * 31 + Random.nextInt(1_000_000); boss = ArenaProgress.boss; val losses = ArenaProgress.losses; val seed = draw
         val rival = ArenaRules.rival(learning, ArenaProgress.grade, losses, boss, help, seed); foe = Buddy.rival(seed, buddy, boss); done = null
         Tts.stop(); scene.fight(ArenaSim(ArenaRules.champion(learning, order), rival.boxer, seed.toLong(), help.window), foe, rival.growth); page = Page.MATCH
     }
@@ -172,7 +175,9 @@ fun ArenaScreen(onBack: () -> Unit, onOpenActivity: (String) -> Unit, onOpenRewa
         done = Done(s.won, s.bravos, HighScores.record(HighScores.Games.ARENA, s.bravos), coins, Hat.entries.count { it.after <= games } + Foam.entries.count { it.after <= games } > gifts)
         page = Page.END
     }
-    BackHandler(page != Page.HOME) { if (page == Page.MATCH || page == Page.END) home() else page = Page.HOME }
+    val playing = page == Page.MATCH && !failed
+    BackHandler(page != Page.HOME && !playing) { if (page == Page.MATCH || page == Page.END) home() else page = Page.HOME }
+    val pause = rememberGamePause(playing)
 
     val title = stringResource(R.string.activity_arena)
     BoxWithConstraints(Modifier.fillMaxSize()) {
@@ -201,12 +206,13 @@ fun ArenaScreen(onBack: () -> Unit, onOpenActivity: (String) -> Unit, onOpenRewa
             Page.END -> done?.let { End(it, learning, wide, onAgain = { start() }, onHome = { home() }, onOpenReward = onOpenReward, onQuiz = onOpenActivity) }
         }
         Row(Modifier.fillMaxWidth().padding(end = 12.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            BackButton(onBack = { if (page == Page.HOME) onBack() else if (page == Page.MATCH || page == Page.END) home() else page = Page.HOME })
+            BackButton(onBack = { if (playing) pause.show() else if (page == Page.HOME) onBack() else if (page == Page.MATCH || page == Page.END) home() else page = Page.HOME })
             if (page != Page.MATCH && page != Page.END) {
                 Box(Modifier.weight(1f)) { Box(Modifier.menuGlass(14.dp).height(42.dp).padding(horizontal = 14.dp), contentAlignment = Alignment.Center) { QuizText(stringResource(when (page) { Page.DRESS -> R.string.arena_dress; Page.BOOK -> R.string.arena_powers; else -> R.string.activity_arena }), maxSp = 21f, color = ArenaInk) } }
                 PurseChip(height = 42.dp) { onOpenActivity(Routes.album()) }
             }
         }
+        GamePauseMenu(pause, Color(0xFFB02E72), onRestart = { start(again = true) }, onQuit = { home() })
         val p = party
         if (p != null && ready && page == Page.HOME) PartyCard(p, wide) { party = parties.removeFirstOrNull(); if (party == null) ArenaProgress.celebrated(learning); scene.poke() }
     }
