@@ -1,5 +1,9 @@
 # Nouveautés — GoodBrainRot
 
+## 7.2 — 2026-12-24
+- **Roulacolle, chaque objet a son bruit :** bois, fruit, peluche, verre, métal… Quand on en ramasse plusieurs d'affilée, les notes montent comme une petite mélodie. Un nouveau son salue le moment où l'on grandit.
+- **Roulacolle, plus propre à l'image :** plus d'anneaux quand un gros objet passe devant la boule, ce qui est collé reste bien plein, et un objet qui frôle la caméra s'efface au lieu de former un fantôme.
+
 ## 7.1 — 2026-12-24
 - **L'anniversaire commence en fanfare :** ce jour-là, un cadeau tombe au milieu de l'accueil, s'agite, éclate, et la tuile « Mon gâteau » en jaillit avant d'aller prendre sa place. Elle a maintenant un vrai dessin de gâteau.
 - **Répéter la fête** (page Parents, carte Anniversaire) rejoue toute l'arrivée du gâteau, comme le jour même.

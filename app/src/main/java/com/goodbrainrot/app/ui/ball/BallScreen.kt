@@ -81,7 +81,6 @@ internal class BallHud {
 /** Le bilan d'une partie. */
 internal class BallResult(val town: Int, val finale: BallFinale, val things: Int, val counted: Int, val earned: Int, val record: Boolean, val best: Int, val found: List<Pair<Int, Int>>, val first: Int, val biggest: Int)
 
-private val SCALE = doubleArrayOf(523.25, 587.33, 659.26, 783.99, 880.0, 1046.5, 1174.66, 1318.51, 1567.98, 1760.0)
 internal val TOWN_NAMES = intArrayOf(R.string.ball_town_sunny, R.string.ball_town_snow, R.string.ball_town_fair)
 internal val TOWN_KEYS = arrayOf("sunny", "snow", "fair")
 private val MUSIC = intArrayOf(R.raw.vv_m_city, R.raw.vv_m_frost, R.raw.vv_m_neon)
@@ -108,7 +107,7 @@ fun BallScreen(onBack: () -> Unit, onOpenReward: (String) -> Unit) {
         lifecycle.lifecycle.addObserver(obs)
         onDispose { lifecycle.lifecycle.removeObserver(obs); view.onPause(); renderer.onIcon = null; GameMusic.stop(); Tts.stop(); AnimalSoundPlayer.stop() }
     }
-    LaunchedEffect(Unit) { stage.open(town, true); while (true) { delay(300); if (renderer.failed || stage.broken) failed = true } }
+    LaunchedEffect(Unit) { BallSounds.load(); stage.open(town, true); while (true) { delay(300); if (renderer.failed || stage.broken) failed = true } }
 
     fun play(i: Int) {
         town = i; ChildData.put("ball_town" to i); hud.reset(); result = null; phase = BallPhase.PLAY; round++
@@ -170,7 +169,7 @@ private suspend fun follow(context: android.content.Context, stage: BallStage, h
             when (e.type) {
                 BallEvent.PICK, BallEvent.QUEST_PICK -> {
                     combo = if (now - lastPick < 1400) combo + 1 else 0; lastPick = now
-                    if (now - lastSound > 55) { lastSound = now; SoundEngine.playXylo(SCALE[minOf(combo, 14).let { if (it < 10) it else 5 + (it - 5) % 5 }], 240, 0.30f); if (e.v > 0.42f) SoundEngine.playBubblePop() }
+                    if (now - lastSound > 55) { lastSound = now; BallSounds.pick(e.kind, combo) }
                     if (e.v > 0.5f) Haptics.tap(context)
                     if (e.type == BallEvent.QUEST_PICK) {
                         // on compte ensemble : un, deux, trois…
@@ -182,7 +181,7 @@ private suspend fun follow(context: android.content.Context, stage: BallStage, h
                     }
                 }
                 BallEvent.BUMP -> { SoundEngine.playBump(); Haptics.tap(context) }
-                BallEvent.STEP -> { SoundEngine.playPowerUp(); Haptics.success(context); show(e.kind); hud.step = sim.step.coerceAtMost(steps.size); stage.grow() }
+                BallEvent.STEP -> { BallSounds.grow(); Haptics.success(context); show(e.kind); hud.step = sim.step.coerceAtMost(steps.size); stage.grow() }
                 BallEvent.QUEST -> { renderer.wantIcon(e.kind); hud.quest = e.kind; hud.questN = e.n; hud.questHave = 0; wonAt = 0L; SoundEngine.playVvUiConfirm() }
                 BallEvent.QUEST_DONE -> { hud.questWon++; wonAt = now; SoundEngine.playChime(); Haptics.success(context) }
                 BallEvent.BEACON -> { hud.beacon = true; SoundEngine.playMagic(); show(e.kind) }

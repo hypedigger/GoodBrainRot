@@ -3,6 +3,11 @@
 <resources>
     <string name="activity_mirror">El espejo mágico</string>
     <string name="mirror_fox">Zorro</string>
+    <string name="mirror_panda">Panda</string>
+    <string name="mirror_trex">T-Rex</string>
+    <string name="mirror_triceratops">Triceratops</string>
+    <string name="mirror_stegosaurus">Estegosaurio</string>
+    <string name="mirror_brachiosaurus">Braquiosaurio</string>
     <string name="mirror_roar">¡Grrr!</string>
     <string name="mirror_smile">Sonrisa</string>
     <string name="mirror_tongue">Lengua</string>
