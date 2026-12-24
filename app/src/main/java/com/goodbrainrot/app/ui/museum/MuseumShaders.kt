@@ -14,6 +14,7 @@ uniform sampler2D uPano; uniform sampler2DShadow uShade; uniform mat4 uShadeM;
 uniform vec3 uEye, uSun, uSunCol; uniform vec4 uAir; // couleur de l'air, densité
 uniform vec4 uSky; // horizon (part de l'image), lumière du ciel, exposition, eau (0 ou 1)
 uniform vec2 uEdge; uniform float uTime; uniform vec4 uFeet[4];
+float rim(vec3 w){ float r=length(w.xz); return smoothstep(uEdge.x,uEdge.y,r)*smoothstep(-0.35,0.25,-dot(w.xz/max(r,0.01),normalize(uEye.xz+1e-4))); } // le sol se fond dans le paysage au loin, jamais sous nos pieds
 vec3 lin(vec3 c){ return c*(c*(c*0.305306011+0.682171111)+0.012522878); }
 vec3 pano(vec3 d, float lod){ float a=atan(d.x,d.z)*0.1591549431; float e=atan(d.y,length(d.xz))*0.6366197724; vec2 p=vec2(a, clamp(uSky.x-e, 0.004, 0.996)); return lin(textureLod(uPano,p,lod).rgb); }
 vec3 around(vec3 n){ float z=2.5*smoothstep(0.55,0.95,abs(n.y)); vec3 c=(pano(normalize(n+vec3(0.0,0.12,0.0)),7.0+z)*0.75+pano(n,8.5+z)*0.45)*uSky.y; return uSky.w>0.5?c:mix(c,vec3(dot(c,vec3(0.30,0.52,0.18))),0.45); } // au zénith, tous les azimuts se touchent : on lit plus flou
@@ -116,7 +117,7 @@ void main(){ vec2 p=vW.xz*uGMat.x; float l=length(vW-uEye); mat2 m=mat2(0.8,0.6,
   float s=shade(vW,vec3(0.0,1.0,0.0)); float nl=max(dot(n,uSun),0.0); vec3 sun=uSunCol*nl*s; if(uSky.w>0.5) sun*=0.35+caustic(vW);
   vec3 c=alb*(sun+around(n)*ao*mix(0.72,1.0,s))*touch; vec3 V=normalize(uEye-vW); float fr=0.02+0.9*pow(1.0-max(V.y,0.0),5.0); c+=pano(reflect(-V,n),4.0)*uSky.y*fr*uGMat.w;
   vec3 H=normalize(V+uSun); c+=uSunCol*s*uGMat.w*0.6*pow(max(dot(n,H),0.0),70.0);
-  c=air(c,vW); float r=length(vW.xz); float k=smoothstep(uEdge.x,uEdge.y,r); c=mix(c,pano(normalize(vW-uEye),uFeet[3].w),k); o=done(c); }"""
+  c=air(c,vW); float k=rim(vW); c=mix(c,pano(normalize(vW-uEye),uFeet[3].w),k); o=done(c); }"""
 
     /** Herbes : des touffes de vrais brins, une par exemplaire, que le vent couche. */
     const val GRASS_V = """#version 300 es
@@ -127,7 +128,7 @@ void main(){ float c=cos(aI.w), s=sin(aI.w); vec3 p=vec3(aP.x*c-aP.z*s,aP.y,aP.x
   vW=vec3(aI.x,uGround.x+uGround.y*(sin(aI.x*0.31+1.3)*sin(aI.y*0.27+0.4)+0.35*sin(aI.x*0.83-aI.y*0.61))*smoothstep(uGround.w,uGround.w*2.2,r),aI.y)+p; vC=mix(aT.rgb*0.42,aT.rgb*(0.85+0.4*aP.w),aP.y); vY=aP.y; gl_Position=uVP*vec4(vW,1.0); }"""
     const val GRASS_F = LIGHT + """
 in vec3 vW; in vec3 vC; in float vY; layout(location=0) out vec4 o;
-void main(){ vec3 alb=lin(vC); float s=shade(vW,vec3(0.0,1.0,0.0)); vec3 V=normalize(uEye-vW); float back=pow(max(dot(-V,uSun),0.0),4.0); vec3 c=alb*(uSunCol*s*(0.50+0.30*vY+back*1.1*vY)+around(vec3(0.0,1.0,0.0))*(0.35+0.65*vY)); c=air(c,vW); float k=smoothstep(uEdge.x,uEdge.y,length(vW.xz)); c=mix(c,pano(normalize(vW-uEye),uFeet[3].w),k); o=done(c); }"""
+void main(){ vec3 alb=lin(vC); float s=shade(vW,vec3(0.0,1.0,0.0)); vec3 V=normalize(uEye-vW); float back=pow(max(dot(-V,uSun),0.0),4.0); vec3 c=alb*(uSunCol*s*(0.50+0.30*vY+back*1.1*vY)+around(vec3(0.0,1.0,0.0))*(0.35+0.65*vY)); c=air(c,vW); float k=rim(vW); c=mix(c,pano(normalize(vW-uEye),uFeet[3].w),k); o=done(c); }"""
 
     /** Feuillages découpés (images sur fond transparent) qui bougent un peu. */
     const val CARD_V = """#version 300 es

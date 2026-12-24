@@ -226,7 +226,7 @@ def penguin():
     segs={"root":[((0,.25,.0),(0,.82,0))],"neck0":[((0,.88,-.01),(0,.95,0))],"head":[((0,1.07,.05),(0,1.09,.28))]}
     for s,x in (("L",1),("R",-1)): segs["wing"+s+"0"]=[((.215*x,.62,.02),(.235*x,.54,.03))]
     for s,x in (("l",1),("r",-1)): segs["h"+s+"0"]=[((.10*x,.16,0),(.105*x,.13,0))]
-    def fix(m): drop(m,lambda P:(P[:,1]<.0225)&(P[:,1]>.009)); smooth(m,lambda P:.7*ramp(P[...,1],.10,.14)*(1-ramp(P[...,1],.26,.34))*ramp(P[...,2],-.05,0),20)
+    def fix(m): drop(m,lambda P:((P[:,1]<.0225)&(P[:,1]>.009))|((P[:,2]>.104)&(abs(P[:,0])<.066)&(P[:,1]<.09))); m["v"][:,1]-=.015; smooth(m,lambda P:.7*ramp(P[...,1],.10,.14)*(1-ramp(P[...,1],.26,.34))*ramp(P[...,2],-.05,0),20)
     def paint(b,col):
         P,N,ok=R.texmap(b.m,col.shape[0]); c=col.astype(float); flat(b,lambda P,N:.8*(1-ramp(P[...,1],.24,.34))*ramp(P[...,1],.10,.14)*ramp(P[...,2],-.05,0)); return np.clip(c,0,255).astype(np.uint8)
     return dict(cfg=dict(glb=".tmp/musee/mesh/penguin.glb",axis="y",real=1.15,symrange=(-4,4),fix=fix),joints=joints,opt=dict(segs=segs,tips={"tail0":(0,.05,-.28),"wingL1":(.275,.31,.03),"wingR1":(-.275,.31,.03)},smooth=6),
