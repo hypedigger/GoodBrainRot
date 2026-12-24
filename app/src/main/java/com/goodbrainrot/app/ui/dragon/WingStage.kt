@@ -114,7 +114,7 @@ internal class WingStage {
         }
         for (j in 0..3) { val o = j * 8; if (pickV[j] <= 0f) { fires[o + 3] = 0f; continue }; val h = hs[pick[j]]; val f = (0.9f + 0.1f * sin(clock * 13f + j * 1.7f)) * h.glow * 7.5f * h.size.coerceIn(0.6f, 2f); fires[o] = h.x; fires[o + 1] = h.y + h.size; fires[o + 2] = h.z; fires[o + 3] = h.reach; val c = h.color; fires[o + 4] = c[0] * f; fires[o + 5] = c[1] * c[1] * f; fires[o + 6] = c[2] * c[2] * f }
         // le souffle du dragon éclaire aussi
-        val d = dragon; if (d != null && d.fire > 0.5f) { fires[24] = mouth.x + dir.x * 5f; fires[25] = mouth.y + dir.y * 5f; fires[26] = mouth.z + dir.z * 5f; fires[27] = 26f; fires[28] = 9f; fires[29] = 3.6f; fires[30] = 0.8f }
+        val d = dragon; if (d != null && d.fire > 0.5f) { fires[24] = mouth.x + dir.x * 5f; fires[25] = mouth.y + dir.y * 5f; fires[26] = mouth.z + dir.z * 5f; fires[27] = 26f; val f = if (s.state == WingSim.State.FEAST) 0.35f else 1f; fires[28] = 9f * f; fires[29] = 3.6f * f; fires[30] = 0.8f * f }
     }
     private fun front(x: Float, y: Float, z: Float, r: Float): Boolean { val fx = look.x - eye.x; val fy = look.y - eye.y; val fz = look.z - eye.z; return (x - eye.x) * fx + (y - eye.y) * fy + (z - eye.z) * fz > -r * 26f }
 
@@ -151,7 +151,7 @@ internal class WingStage {
     private var feastT = 0f
     private fun feast(s: WingSim, dt: Float) {
         val x = s.x; val y = s.perchY + 4.0f; val z = -s.perchT - 9f; val k = step01(0.5f, 1.3f, s.since); if (s.since < 0.1f) feastT = 0f
-        if (k > 0f) { for (i in 0..2) sprites.add(x + (i - 1) * 0.7f, y + 2.35f * k, z + 0.1f * i, (3.5f - abs(i - 1) * 0.8f) * k, 1f, 0.52f, 0.17f, if (i == 1) 0.80f else 0.55f, 1f, Sprites.FLAME, (i - 1) * -0.10f, i * 0.31f); sprites.add(x, y + 3f, z, 14f * k, 1f, 0.55f, 0.20f, 0.30f, 0f, Sprites.GLOW); fires[3] = 0f
+        if (k > 0f) { for (i in 0..2) sprites.add(x + (i - 1) * 0.7f, y + 2.35f * k, z + 0.1f * i, (3.5f - abs(i - 1) * 0.8f) * k, 1f, 0.52f, 0.17f, if (i == 1) 0.80f else 0.55f, 1f, Sprites.FLAME, (i - 1) * -0.10f, i * 0.31f); sprites.add(x, y + 3f, z, 14f * k, 1f, 0.55f, 0.20f, 0.30f, 0f, Sprites.GLOW); val f = k * (0.9f + 0.1f * sin(clock * 11f)); fires[0] = x; fires[1] = y + 3.5f; fires[2] = z; fires[3] = 30f; fires[4] = 3.2f * f; fires[5] = 1.25f * f; fires[6] = 0.28f * f
             for ((i, h) in s.land.set.hearths.withIndex()) if (h.lit < 1f && s.since > 0.9f + (abs(h.z + s.perchT) * 0.0016f) + (i % 5) * 0.05f) h.lit = 1f }
         if (s.since > 1f && s.since - dt <= 1f) { burst(x, y + 3f, z, 70, WingFx.GOLD, 24f); quake = 0.6f }
         feastT -= dt; if (s.since > 1.3f && feastT < 0f && s.since < 26f) { feastT = 0.42f + 0.4f * fx.rnd(); val a = fx.rnd() * TAU_F; val r = 22f + 46f * fx.rnd(); val bx = x + cos(a) * r; val by = y + 14f + 22f * fx.rnd(); val bz = z - 14f + sin(a) * r; val c = (fx.rnd() * 3.99f).toInt(); burst(bx, by, bz, 44, intArrayOf(WingFx.GOLD, WingFx.CYAN, WingFx.ROSE, WingFx.LIME)[c], 15f) }
