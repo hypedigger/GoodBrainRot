@@ -1,5 +1,18 @@
 # Nouveautés — GoodBrainRot
 
+## 6.4 — 2026-12-24
+- **Nouveau : « Cubidou »**, trois îles en cubes à construire. On pose, on retire, l'eau coule, la nuit tombe, et on se promène dans son monde avec son personnage. Quatorze idées à construire pour compter, copier et compléter.
+- **Nouveau : le voyage dans l'espace**, dans « Devine ». Une fusée décolle du jardin et va jusqu'à Neptune. On touche une planète pour entendre son nom et une chose vraie sur elle.
+- **Nouveau : la carte d'aventure.** Un chemin d'îles propose les activités dans le bon ordre selon l'âge, avec une surprise à ouvrir au bout de chaque monde.
+- **Nouveau jeu : « Saut vers les étoiles ».** Une grenouille astronaute rebondit de nuage en nuage en comptant.
+- **Nouveau jeu : le grand lancer**, sur le mont de neige de l'île aux surprises.
+- **La maison de BrainRot.** Vingt-quatre meubles à gagner avec ses pièces ; chacun bouge quand on le touche.
+- **L'anniversaire.** Si les parents indiquent la date, BrainRot apporte un gâteau et l'enfant souffle les bougies, au micro ou avec le doigt.
+- **Une seule pause pour tous les jeux.** La touche retour ne fait plus perdre la partie : reprendre, recommencer, quitter, couper le son. À deux joueurs, chacun a son menu à l'endroit.
+- Brancher une manette ou un clavier ne relance plus la partie.
+- Fin de quiz et accueil mieux présentés sur les petits téléphones.
+- Voix enregistrées pour les maths, l'arène, la boîte à matières, la maison, l'anniversaire et les cubes, dans les cinq langues.
+
 ## 6.3 — 2026-12-23
 - **Nouveau jeu : « Les Copains Boing »**, l'arène des compagnons, sur l'île aux surprises. On choisit et on habille son compagnon, puis on joue de petits matchs en mousse. Seize pouvoirs, et quinze se gagnent en apprenant dans les quiz.
 - **Vroum : une vraie course en 3D.** Trois circuits arc-en-ciel avec montées, virages penchés et loopings, huit karts conduits par des animaux, et des bonus à lancer. À choisir avec la carte « Course 3D ».
