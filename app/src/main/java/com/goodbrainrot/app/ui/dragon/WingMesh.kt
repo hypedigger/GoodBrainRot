@@ -22,7 +22,7 @@ internal class Mesh(val data: ByteBuffer, val index: Buffer, val count: Int, val
 /** Matières (couches de la texture commune). */
 internal object Mat { const val ROCK = 0; const val GRASS = 1; const val SNOW = 2; const val STONE = 3; const val SCALE = 4; const val SKIN = 5; const val BARK = 6; const val ROOF = 7
     /** Au-delà : sans texture, lumineux, étoffe. */
-    const val PLAIN = 8; const val GLOWS = 9; const val CLOTH = 10; const val GOLD = 11; const val ICE = 12 }
+    const val PLAIN = 8; const val GLOWS = 9; const val CLOTH = 10; const val GOLD = 11; const val ICE = 12; const val DARK = 13 }
 
 internal class Shaper {
     private var v = FloatArray(8 * 4096); private var c = IntArray(4096); private var m = IntArray(4096); var n = 0; private set

@@ -17,11 +17,13 @@ internal class Row(val mesh: Mesh, val reach: Float, val shadow: Boolean, val wa
     fun move(i: Int, x: Float, y: Float, z: Float) { val o = i * N; a[o] = x; a[o + 1] = y; a[o + 2] = z }
     fun size(i: Int, s: Float) { a[i * N + 3] = s }
     fun turn(i: Int, yaw: Float, pitch: Float = 0f, roll: Float = 0f) = Q.euler(yaw, pitch, roll, a, i * N + 4)
+    /** À l'abri du soleil. */
+    fun shade(i: Int) { a[i * N + 11] = 0f }
     fun tint(i: Int, r: Float, g: Float, b: Float) { val o = i * N; a[o + 8] = r; a[o + 9] = g; a[o + 10] = b }
 }
 
 /** Une flamme (brasero, lanterne, phare) ; [lit] : 0 éteinte, 1 allumée. */
-internal class Hearth(val x: Float, val y: Float, val z: Float, val size: Float, val color: FloatArray, var lit: Float, val reach: Float)
+internal class Hearth(val x: Float, val y: Float, val z: Float, val size: Float, val color: FloatArray, var lit: Float, val reach: Float) { val lit0 = lit; var glow = lit }
 
 /** Le pied d'une cascade : sa brume. */
 internal class Mist(val x: Float, val y: Float, val z: Float, val width: Float)
@@ -68,6 +70,14 @@ internal class WingSet {
         }
         mists += Mist(x, max(y, foot), -t, width)
     }
+    /** L'eau (ou la roche fondue : [hot]) saute d'un bord et tombe droit jusqu'à [foot], ou s'évapore en route ([fade]). */
+    fun spout(x: Float, y: Float, t: Float, dx: Float, dt: Float, width: Float, foot: Float, hot: Boolean = false, fade: Boolean = false) {
+        val n = 16; val pts = ArrayList<FloatArray>(); val h = y - foot; val v = 3.5f; for (i in 0..n) { val u = i / n.toFloat(); val d = h * u * u; val s = v * sqrt(2f * d / 14f); pts += floatArrayOf(x + dx * (s + 0.6f * u), y - d, t + dt * (s + 0.6f * u)) }
+        for (layer in 0..1) for (i in 0 until n) { fun c(k: Int, u: Float, o: FloatArray) { val p = pts[k]; val w = width * (0.80f + 0.35f * k / n) * (if (layer == 0) 1f else 0.6f) * 0.5f; o[0] = p[0] - dt * u * w + dx * layer * 0.5f; o[1] = p[1]; o[2] = -(p[2] + dx * u * w + dt * layer * 0.5f); o[3] = (if (fade) 1f - k / n.toFloat() else 1f) + (if (hot) 2f else 0f) }
+            val a = FloatArray(4); val b = FloatArray(4); val c = FloatArray(4); val d = FloatArray(4); c(i, -1f, a); c(i, 1f, b); c(i + 1, -1f, c); c(i + 1, 1f, d); val v0 = (y - pts[i][1]) + layer * 7f; val v1 = (y - pts[i + 1][1]) + layer * 7f
+            fp(a[0], a[1], a[2], -1f, v0, a[3]); fp(b[0], b[1], b[2], 1f, v0, b[3]); fp(c[0], c[1], c[2], -1f, v1, c[3]); fp(b[0], b[1], b[2], 1f, v0, b[3]); fp(d[0], d[1], d[2], 1f, v1, d[3]); fp(c[0], c[1], c[2], -1f, v1, c[3]) }
+        if (!hot && !fade) mists += Mist(pts[n][0], foot, -pts[n][2], width)
+    }
     /** Depuis le chemin, vers la gauche (-1) ou la droite (+1) : premier point où le sol dépasse [y]. */
     fun rim(l: Land, t: Float, side: Float, y: Float, from: Float = 0f, far: Float = 260f): Float { var d = from; val c = l.plan.px(t); while (d < far) { if (l.at(c + side * d, t) > y) return c + side * d; d += 2f }; return Float.NaN }
 
@@ -89,7 +99,7 @@ internal class Sprites(val cap: Int) {
 /** Les signes gravés dans les portes : chiffres et lettres (les cyrilliques dessinées comme les latines partagent leur case). */
 internal object WingRunes {
     const val ALL = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZБГДЖЗИЛПУФЦЧШЭЮЯ"
-    fun cell(c: Char): Int = ALL.indexOf(c).coerceAtLeast(0)
+    fun cell(c: Char): Int { val k = "АВЕКМНОРСТУХ".indexOf(c); return ALL.indexOf(if (k >= 0) "ABEKMHOPCTYX"[k] else c).coerceAtLeast(0) }
     /** D'un dessin plein (0 ou 255) à une carte de distance : 0,5 au bord, puis un halo. */
     fun halo(a: ByteArray): ByteArray {
         val n = 512; val o = ByteArray(n * n); val r = 11

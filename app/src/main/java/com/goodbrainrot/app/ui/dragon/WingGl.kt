@@ -46,6 +46,7 @@ internal class Prog(val id: Int) {
 internal class Gpu(val vbo: Int, val ibo: Int, val count: Int, val type: Int)
 
 internal class WingEngine(val stage: WingStage, private val files: WingFiles) {
+    init { WingArt.files = files }
     companion object {
         const val TAG = "WingGl"; const val PATCH = 32
         /** Paliers de qualité : échelle, échantillons, ombres, reflet, nuages (pas), portée des arbres. */
@@ -78,7 +79,7 @@ internal class WingEngine(val stage: WingStage, private val files: WingFiles) {
     val loader = Steps(TAG)
     /** Prépare tout, un pas à la fois. */
     fun create() {
-        landOf = null; fbo = 0; patch = null; shapes.clear(); nFall = 0; loader.clear()
+        landOf = null; fbo = 0; patch = null; shapes.clear(); nFall = 0; vboFall = 0; stage.land?.set?.rows?.forEach { it.gpu = null }; loader.clear()
         loader.add {
             val id = IntArray(3); GLES30.glGenBuffers(3, id, 0); ubo = id[0]; quad = id[1]; dyn = id[2]
             val q = floats(8); q.put(floatArrayOf(-1f, -1f, 1f, -1f, -1f, 1f, 1f, 1f)).position(0); GLES30.glBindBuffer(GLES30.GL_ARRAY_BUFFER, quad); GLES30.glBufferData(GLES30.GL_ARRAY_BUFFER, 32, q, GLES30.GL_STATIC_DRAW)
@@ -127,18 +128,18 @@ internal class WingEngine(val stage: WingStage, private val files: WingFiles) {
         GLES30.glBindBuffer(GLES30.GL_ELEMENT_ARRAY_BUFFER, id[1]); GLES30.glBufferData(GLES30.GL_ELEMENT_ARRAY_BUFFER, m.count * (if (m.wide) 4 else 2), m.index, GLES30.GL_STATIC_DRAW); return Gpu(id[0], id[1], m.count, if (m.wide) GLES30.GL_UNSIGNED_INT else GLES30.GL_UNSIGNED_SHORT)
     }
     private fun uploadBeast(b: Beast): Gpu { val id = IntArray(2); GLES30.glGenBuffers(2, id, 0); GLES30.glBindBuffer(GLES30.GL_ARRAY_BUFFER, id[0]); GLES30.glBufferData(GLES30.GL_ARRAY_BUFFER, b.verts * Beast.STRIDE, b.data, GLES30.GL_STATIC_DRAW); GLES30.glBindBuffer(GLES30.GL_ELEMENT_ARRAY_BUFFER, id[1]); GLES30.glBufferData(GLES30.GL_ELEMENT_ARRAY_BUFFER, b.count * (if (b.wide) 4 else 2), b.index, GLES30.GL_STATIC_DRAW); return Gpu(id[0], id[1], b.count, if (b.wide) GLES30.GL_UNSIGNED_INT else GLES30.GL_UNSIGNED_SHORT) }
-    private fun beast(f: Flight, hd: Hide, shadow: Boolean, sun: Float) {
+    private fun beast(f: Flight, hd: Hide, shadow: Boolean, sun: Float, bare: Boolean = false) {
         val g = gBeast ?: return; val p = if (shadow) pBeastSh else pBeast; boneB.position(0); boneB.put(f.bones.out).position(0); GLES30.glBindBuffer(GLES30.GL_UNIFORM_BUFFER, uboBones); GLES30.glBufferData(GLES30.GL_UNIFORM_BUFFER, B.COUNT * 48, boneB, GLES30.GL_STREAM_DRAW); GLES30.glBindBufferBase(GLES30.GL_UNIFORM_BUFFER, 1, uboBones); p.use(); p.f4("uBody", f.m.scale, 1f, sun, hd.glow)
-        if (!shadow) { val c = arrayOf(hd.back, hd.side, hd.belly, hd.horn, hd.skin, hd.iris, hd.cloak, BLACK, hd.sheen, hd.sheen); for (i in 0..9) { for (k in 0..2) hide[i * 4 + k] = c[i][k]; hide[i * 4 + 3] = if (i == 0) hd.spots else if (i == 1) hd.bands else 0f }; p.v4("uHide", hide, 10); p.f4("uLive", f.blink, 0f, 0f, 0f) }
+        if (!shadow) { val c = arrayOf(hd.back, hd.side, hd.belly, hd.horn, hd.skin, hd.iris, hd.cloak, BLACK, hd.sheen, hd.sheen); for (i in 0..9) { for (k in 0..2) hide[i * 4 + k] = c[i][k]; hide[i * 4 + 3] = if (i == 0) hd.spots else if (i == 1) hd.bands else 0f }; p.v4("uHide", hide, 10); p.f4("uLive", f.blink, f.gaze, 0f, 0f) }
         GLES30.glBindBuffer(GLES30.GL_ARRAY_BUFFER, g.vbo); val s = Beast.STRIDE; for (i in 0..4) GLES30.glEnableVertexAttribArray(i); GLES30.glVertexAttribPointer(0, 4, GLES30.GL_SHORT, true, s, 0); GLES30.glVertexAttribPointer(1, 4, GLES30.GL_BYTE, true, s, 8); GLES30.glVertexAttribPointer(2, 4, GLES30.GL_UNSIGNED_BYTE, true, s, 12); GLES30.glVertexAttribIPointer(3, 4, GLES30.GL_UNSIGNED_BYTE, s, 16); GLES30.glVertexAttribPointer(4, 4, GLES30.GL_UNSIGNED_BYTE, true, s, 20); GLES30.glBindBuffer(GLES30.GL_ELEMENT_ARRAY_BUFFER, g.ibo)
-        GLES30.glDisable(GLES30.GL_CULL_FACE); GLES30.glDrawElements(GLES30.GL_TRIANGLES, g.count, g.type, 0); GLES30.glEnable(GLES30.GL_CULL_FACE); for (i in 1..4) GLES30.glDisableVertexAttribArray(i)
+        GLES30.glDisable(GLES30.GL_CULL_FACE); GLES30.glDrawElements(GLES30.GL_TRIANGLES, if (bare) f.m.parts[f.m.parts.size - 2] else g.count, g.type, 0); GLES30.glEnable(GLES30.GL_CULL_FACE); for (i in 1..4) GLES30.glDisableVertexAttribArray(i)
     }
     private val BLACK = FloatArray(3)
-    private fun beasts(shadow: Boolean, l: Land) { val f = stage.dragon ?: return; beast(f, Hides.ALL[stage.look1], shadow, mix(0.35f, 1f, l.sunny(f.pos.x, -f.pos.z))) }
+    private fun beasts(shadow: Boolean, l: Land) { val f = stage.dragon ?: return; beast(f, Hides.ALL[stage.look1], shadow, mix(0.35f, 1f, l.sunny(f.pos.x, -f.pos.z))); val p = stage.pal; if (p != null && stage.palOn > 0f && seen(p.pos.x, p.pos.y, p.pos.z, 5f)) beast(p, Hides.PAL, shadow, mix(0.35f, 1f, l.sunny(p.pos.x, -p.pos.z)), true) }
     /** Ouvrages : chaque forme en un seul tracé, avec les exemplaires visibles. */
     private fun props(l: Land, shadow: Boolean, mirror: Boolean = false) {
         val p = if (shadow) pPropSh else pProp; p.use(); if (!shadow) p.v4("uC", soil, 9); val e = stage.eye; val N = Row.N
-        for (r in l.set.rows) {
+        for (ri in l.set.rows.indices) { val r = l.set.rows[ri]
             val g = r.gpu ?: continue; if (r.n == 0 || (shadow && !r.shadow)) continue; if (r.n * N > instA.size) { instA = FloatArray(r.n * N); instB = floats(r.n * N) }; val reach = if (shadow) 230f else if (mirror) r.reach * 0.5f else r.reach; var n = 0; val rad = r.mesh.radius
             for (i in 0 until r.n) { val o = i * N; val s = r.a[o + 3]; if (s <= 0f) continue; val x = r.a[o]; val y = r.a[o + 1]; val z = r.a[o + 2]; val dx = x - e.x; val dy = y - e.y; val dz = z - e.z; val d = sqrt(dx * dx + dy * dy + dz * dz); val q = rad * s; if (d - q > reach || q < d * (if (mirror) 0.010f else 0.0028f)) continue; if (!shadow && !seen(x, y, z, q)) continue; System.arraycopy(r.a, o, instA, n * N, N); n++ }
             if (n == 0) continue; instB.position(0); instB.put(instA, 0, n * N).position(0); solid(g); p.v4("uWave", r.wave, 1); GLES30.glBindBuffer(GLES30.GL_ARRAY_BUFFER, dyn); GLES30.glBufferData(GLES30.GL_ARRAY_BUFFER, n * N * 4, instB, GLES30.GL_STREAM_DRAW); inst(N * 4, 3); val soft = r.wave[0] != 0f; if (soft) GLES30.glDisable(GLES30.GL_CULL_FACE)
@@ -205,7 +206,7 @@ internal class WingEngine(val stage: WingStage, private val files: WingFiles) {
     /** [out] : où dessiner le résultat (0 : l'écran). Rend faux tant que rien n'est prêt. */
     fun draw(out: Int = 0): Boolean {
         val l = stage.land; if (loader.step() || l == null || fbo == 0) { GLES30.glBindFramebuffer(GLES30.GL_FRAMEBUFFER, out); GLES30.glViewport(0, 0, w, h); GLES30.glClearColor(0.80f, 0.86f, 0.92f, 1f); GLES30.glClear(GLES30.GL_COLOR_BUFFER_BIT); return false }
-        if (landOf !== l) adopt(l)
+        if (landOf !== l) adopt(l) else for (r in l.set.rows) if (r.gpu == null) r.gpu = shapes.getOrPut(r.mesh) { upload(r.mesh) }
         val m = l.plan.mood; val e = stage.eye; val k = stage.look
         Matrix.perspectiveM(proj, 0, stage.fov, w.toFloat() / h, 0.7f, 14000f); Matrix.setLookAtM(view, 0, e.x, e.y, e.z, k.x, k.y, k.z, stage.up.x, stage.up.y, stage.up.z); Matrix.multiplyMM(vp, 0, proj, 0, view, 0)
         GLES30.glEnable(GLES30.GL_DEPTH_TEST); GLES30.glDepthFunc(GLES30.GL_LEQUAL); GLES30.glEnable(GLES30.GL_CULL_FACE); GLES30.glCullFace(GLES30.GL_BACK); GLES30.glFrontFace(GLES30.GL_CCW); GLES30.glDisable(GLES30.GL_BLEND); GLES30.glColorMask(true, true, true, true); GLES30.glDepthMask(true)
@@ -338,6 +339,7 @@ internal class Steps(private val tag: String) {
 
 /** Les formes, construites une seule fois. */
 internal object WingArt {
+    @Volatile var files: WingFiles? = null
     val trees: Array<Mesh> by lazy { WingTrees.all() }
     /** Ouate des nuages : 64³ points qui se raccordent ; rouge : masses rondes, vert : bourgeons. */
     val puffs: ByteBuffer by lazy {

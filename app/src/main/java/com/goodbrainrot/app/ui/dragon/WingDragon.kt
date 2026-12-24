@@ -62,6 +62,8 @@ internal object Hides {
         Hide(lin(0x16183A), lin(0x34386E), lin(0x9C94C8), lin(0xC8B8E0), lin(0x7C50C8), lin(0xC0F0FF), lin(0xC89034), 0.7f, 0.2f, lin(0x8890FF, 0.6f), 0.35f),
         Hide(lin(0x9A6A22), lin(0xE0B050), lin(0xFFF4DC), lin(0xF4EAD8), lin(0xFFD890), lin(0xFF8A3A), lin(0x3A6E5A), 0.30f, 0.40f, lin(0xFFF0C0, 0.8f))
     ) }
+    /** Le petit compagnon. */
+    val PAL = Hide(lin(0x8C5A2A), lin(0xE0A860), lin(0xFFF2D8), lin(0xF0DCC0), lin(0xF6C878), lin(0x6FD0FF), lin(0x7A2622), 0.35f, 0.25f, lin(0xFFE8B0, 0.6f))
 }
 
 /** Ce que fait le corps : le jeu donne l'intention, le corps suit avec son poids. */
@@ -76,6 +78,8 @@ internal class Flight(val m: Beast) {
     private val tx = FloatArray(9); private val ty = FloatArray(9); private var py = 0f; private var pp = 0f; private var first = true
     /** Vrai une seule fois par battement, quand l'aile s'abat. */
     var stroke = false; private set
+    /** Le regard suit la tête. */
+    val gaze: Float get() = hx
     var bob = 0f; private set
 
     fun step(dt: Float) {

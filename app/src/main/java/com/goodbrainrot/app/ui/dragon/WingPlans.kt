@@ -9,7 +9,7 @@ import kotlin.math.sin
 // ===========================================================================
 // Les huit pays du royaume.
 // ===========================================================================
-internal object WingPlans { fun of(i: Int): WingPlan = when (i) { else -> BridgesPlan() } }
+internal object WingPlans { fun of(i: Int): WingPlan = when (i) { 1 -> GiantsPlan(); 2 -> PeaksPlan(); 3 -> HallsPlan(); 4 -> StormPlan(); 5 -> HarbourPlan(); 6 -> FirePlan(); 7 -> IslesPlan(); else -> BridgesPlan() } }
 
 /** 1. La vallée des ponts : matin d'or, cascades, falaises claires et ponts très fins. */
 internal class BridgesPlan : WingPlan("bridges", 11, 2900f) {
@@ -58,11 +58,15 @@ internal class BridgesPlan : WingPlan("bridges", 11, 2900f) {
         val town = arrayOf(WingKit.tower(), WingKit.pavilion(), WingKit.house()); val sl = FloatArray(2)
         for (i in 0 until 190) { val t = 120f + i * 15.5f; val s = if (chance(i, 8) < 0.5f) -1f else 1f; val d = 52f + 110f * chance(i, 9); val x = px(t) + s * d; val y = land.at(x, t); land.slope(x, t, sl); if (y < 26f || y > 170f || abs(sl[0]) + abs(sl[1]) > 0.55f) continue; val k = chance(i, 10); if (noise.n(t * 0.004f + s * 9f, 3f) < -0.15f) continue
             set.put(town[if (k < 0.16f) 0 else if (k < 0.34f) 1 else 2], x, y + (if (k < 0.34f) 1.5f else 0.8f), -t, chance(i, 11) * TAU_F, if (k < 0.16f) 0.8f + 0.5f * chance(i, 12) else 0.85f + 0.3f * chance(i, 12)) }
+        // vasques le long de la rivière, à allumer d'un souffle
+        for ((i, t) in floatArrayOf(470f, 880f, 1240f, 1420f, 1760f, 1980f, 2300f, 2440f).withIndex()) { val s = if (i % 2 == 0) 1f else -1f; val x = px(t) + s * 25f; val y = py(t) - 5f; set.put(WingKit.plinth(), x, y, -t); torches += set.fire(x, y + 3.6f, -t, 1.5f, lit = 0f, reach = 34f) }
         WingFinish.perch(set, land, length)
     }
+    private val torches = ArrayList<Int>()
+    override fun script(c: Course, set: WingSet) { for (i in torches) { val h = set.hearths[i]; c.torch(-h.z, h.x, h.y, i) }; c.gateAt += listOf(740f, 1660f, 2380f); c.drafts += Draft(1180f, 8f, 0f, 9f); c.drafts += Draft(2180f, -8f, 0f, 9f) }
 }
 
 /** Ce qui se retrouve dans chaque niveau. */
 internal object WingFinish {
-    fun perch(set: WingSet, l: Land, t: Float, x: Float = l.plan.px(t), y: Float = l.plan.py(t) - 6f) { set.put(set.row(WingKit.perch(), 2600f), x, y, -t); set.put(WingKit.bowl(), x, y - 0.4f, -t - 9f) }
+    fun perch(set: WingSet, l: Land, t: Float, x: Float = l.plan.px(t), y: Float = l.plan.perchY()) { set.put(set.row(WingKit.perch(), 2600f), x, y, -t); set.put(WingKit.bowl(), x, y - 0.4f, -t - 9f) }
 }

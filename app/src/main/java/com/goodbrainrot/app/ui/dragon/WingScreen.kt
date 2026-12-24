@@ -1,0 +1,207 @@
+package com.goodbrainrot.app.ui.dragon
+
+import android.content.Context
+import android.graphics.BitmapFactory
+import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.Stable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameNanos
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.viewinterop.AndroidView
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import com.goodbrainrot.app.Haptics
+import com.goodbrainrot.app.R
+import com.goodbrainrot.app.Settings
+import com.goodbrainrot.app.audio.GameMusic
+import com.goodbrainrot.app.audio.Tts
+import com.goodbrainrot.app.data.AgeBand
+import com.goodbrainrot.app.data.ChildData
+import com.goodbrainrot.app.data.Profiles
+import com.goodbrainrot.app.data.Rewards
+import com.goodbrainrot.app.ui.BackButton
+import com.goodbrainrot.app.ui.DarkEdges
+import com.goodbrainrot.app.ui.FramePacer
+import com.goodbrainrot.app.ui.GamePauseMenu
+import com.goodbrainrot.app.ui.KeepFullFrameRate
+import com.goodbrainrot.app.ui.QuizText
+import com.goodbrainrot.app.ui.bleed
+import com.goodbrainrot.app.ui.menuGlass
+import com.goodbrainrot.app.ui.rememberGamePause
+import com.goodbrainrot.app.ui.unbleed
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+import kotlin.math.abs
+
+// ===========================================================================
+// « Ailes de braise » — l'écran : le monde dessous ; par-dessus, la carte des vols, les repères, la fin.
+// ===========================================================================
+internal enum class WingPhase { MAP, PLAY, END }
+
+/** Ce que l'enfant a déjà fait, gardé par profil. */
+internal object WingBook {
+    const val LEVELS = 8
+    /** Étoiles qu'il faut pour chaque dragon. */
+    val LOOKS = intArrayOf(0, 4, 9, 15, 21)
+    fun stars(i: Int) = ChildData.int("wing_s$i", 0).coerceIn(0, 3)
+    fun rings(i: Int) = ChildData.int("wing_r$i", 0) == 1
+    fun lights(i: Int) = ChildData.int("wing_b$i", 0) == 1
+    fun total() = (0 until LEVELS).sumOf { stars(it) }
+    fun medals() = (0 until LEVELS).count { rings(it) } + (0 until LEVELS).count { lights(it) }
+    /** Les deux premiers pays sont ouverts ; chaque arrivée ouvre le suivant. */
+    fun open(i: Int) = i < 2 || stars(i) > 0 || stars(i - 1) > 0
+    val look: Int get() = ChildData.int("wing_look", 0).coerceIn(0, LOOKS.size - 1).let { if (total() >= LOOKS[it]) it else 0 }
+    val pal: Boolean get() = ChildData.int("wing_pal", 0) == 1
+}
+
+internal val WING_NAMES = intArrayOf(R.string.wing_l0, R.string.wing_l1, R.string.wing_l2, R.string.wing_l3, R.string.wing_l4, R.string.wing_l5, R.string.wing_l6, R.string.wing_l7)
+private val MUSIC = intArrayOf(R.raw.vv_m_tropic, R.raw.vv_m_woods, R.raw.vv_m_frost, R.raw.vv_m_works, R.raw.vv_m_gp, R.raw.vv_m_west, R.raw.cs_stage5, R.raw.vv_m_night)
+
+@Stable
+internal class WingHud {
+    var orbs by mutableIntStateOf(0); var all by mutableIntStateOf(1); var progress by mutableFloatStateOf(0f)
+    var ask by mutableStateOf<Ask?>(null); var verdict by mutableIntStateOf(0)
+    var aim by mutableStateOf(false); var over by mutableStateOf(false); var perched by mutableStateOf(false); var hand by mutableIntStateOf(0); var how by mutableIntStateOf(0)
+    fun reset() { orbs = 0; all = 1; progress = 0f; ask = null; verdict = 0; aim = false; over = false; perched = false; hand = 0; how = 0 }
+}
+internal class WingResult(val level: Int, val stars: Int, val before: Int, val orbs: Int, val all: Int, val rings: Boolean, val lights: Boolean, val hasRings: Boolean, val hasLights: Boolean, val earned: Int, val newLook: Int, val newLevel: Boolean)
+
+/** Petites photos des pays et des dragons (dossier assets/dragon). */
+internal class WingPhotos(private val ctx: Context) {
+    private val done = HashMap<String, ImageBitmap?>()
+    fun get(k: String): ImageBitmap? = done.getOrPut(k) { try { ctx.assets.open("dragon/$k.jpg").use { BitmapFactory.decodeStream(it) }?.asImageBitmap() } catch (_: Exception) { null } }
+}
+
+@Composable
+fun WingScreen(onBack: () -> Unit, onOpenReward: (String) -> Unit) {
+    val context = LocalContext.current; val stage = remember { WingStage() }; val renderer = remember { WingRenderer(context, stage) }; val view = remember { WingGlView(context, renderer) }; val sound = remember { WingSound() }; val photos = remember { WingPhotos(context) }
+    val hud = remember { WingHud() }; var phase by remember { mutableStateOf(WingPhase.MAP) }; var level by remember { mutableIntStateOf(ChildData.int("wing_level", 0).coerceIn(0, WingBook.LEVELS - 1).let { if (WingBook.open(it)) it else 0 }) }
+    var round by remember { mutableIntStateOf(0) }; var token by remember { mutableIntStateOf(0) }; var result by remember { mutableStateOf<WingResult?>(null) }; var failed by remember { mutableStateOf(false) }; var look by remember { mutableIntStateOf(WingBook.look) }
+    val band = remember { when (Profiles.current().age) { AgeBand.AGE_3_4 -> 0; AgeBand.AGE_7_PLUS -> 2; else -> 1 } }; val letters = remember { if (Tts.currentLocale().language == "ru") WingQuiz.CYRILLIC else WingQuiz.LATIN }
+    stage.look1 = look
+
+    fun load(show: Boolean) { token = stage.open(level, show, band, (System.nanoTime() / 1000 % 100000).toInt(), letters) }
+    val lifecycle = androidx.compose.ui.platform.LocalLifecycleOwner.current
+    DisposableEffect(lifecycle, view) {
+        val obs = LifecycleEventObserver { _, e -> if (e == Lifecycle.Event.ON_PAUSE) { stage.sim?.release(); sound.stop(); view.onPause() } else if (e == Lifecycle.Event.ON_RESUME) { view.onResume(); sound.start() } }
+        lifecycle.lifecycle.addObserver(obs)
+        onDispose { lifecycle.lifecycle.removeObserver(obs); view.onPause(); sound.close(); GameMusic.stop(); Tts.stop() }
+    }
+    LaunchedEffect(Unit) { stage.withPal = WingBook.pal; load(true); while (true) { delay(300); if (renderer.failed || stage.broken) failed = true } }
+
+    fun choose(i: Int) { if (i == level) return; level = i; load(true) }
+    fun play(i: Int) { level = i; ChildData.put("wing_level" to i); Tts.stop(); hud.reset(); result = null; stage.withPal = WingBook.pal; load(false); phase = WingPhase.PLAY; round++; GameMusic.playRes(context, MUSIC[i]) }
+    fun map() { stage.sim?.release(); Tts.stop(); GameMusic.stop(); result = null; stage.withPal = WingBook.pal; phase = WingPhase.MAP; round++; load(true) }
+    BackHandler(enabled = phase == WingPhase.END) { map() }
+    val pause = rememberGamePause(phase == WingPhase.PLAY && !failed && !hud.over)
+    LaunchedEffect(pause.open) { stage.sim?.release() }
+    KeepFullFrameRate(phase != WingPhase.MAP)
+    LaunchedEffect(phase, round) { if (phase == WingPhase.PLAY) follow(context, stage, hud, sound, level, token, band) { r -> result = r; phase = WingPhase.END } else { sound.tone.fire = 0f } }
+    LaunchedEffect(phase) { if (phase == WingPhase.MAP) while (true) { sound.tone.speed = 0.10f; delay(500) } }
+
+    DarkEdges(level == 3 || level == 7)
+    Box(Modifier.bleed().fillMaxSize().background(Color(0xFFA9BFD6))) {
+        AndroidView(factory = { view }, modifier = Modifier.fillMaxSize())
+        if (phase == WingPhase.PLAY) Box(Modifier.fillMaxSize().pointerInput(round) {
+            awaitPointerEventScope {
+                var id = -1L; var down = 0L; var gone = 0f
+                while (true) {
+                    val e = awaitPointerEvent(); val s = stage.sim ?: continue; val c = e.changes.firstOrNull { it.pressed && it.id.value == id } ?: e.changes.firstOrNull { it.pressed }
+                    if (c == null) { if (id != -1L) { id = -1L; s.holding = false; if (e.changes.any() && e.changes.first().uptimeMillis - down < 260 && gone < 0.03f) s.tap() }; continue }
+                    if (c.id.value != id) { id = c.id.value; down = c.uptimeMillis; gone = 0f; s.holding = true; hud.hand = 0 } else { val d = c.position - c.previousPosition; gone += (abs(d.x) + abs(d.y)) / size.width; s.drag(d.x / size.width, -d.y / size.height) }
+                    c.consume()
+                }
+            }
+        })
+        Box(Modifier.fillMaxSize().unbleed()) {
+            when {
+                failed -> Box(Modifier.align(Alignment.Center).padding(24.dp).menuGlass(20.dp).padding(18.dp)) { QuizText(stringResource(R.string.wing_unsupported), maxSp = 20f, maxLines = 4) }
+                phase == WingPhase.MAP -> WingMap(level, look, photos, onChoose = ::choose, onLook = { look = it; ChildData.put("wing_look" to it) }, onPlay = { play(level) })
+                phase == WingPhase.PLAY -> WingHudLayer(hud, band) { stage.sim?.fireHeld = it }
+                else -> result?.let { r -> WingEnd(r, photos, sound, onReplay = { play(r.level) }, onNext = { val n = r.level + 1; if (n < WingBook.LEVELS) play(n) else map() }, onMap = { map() }, onOpenReward = onOpenReward) }
+            }
+            if (phase != WingPhase.PLAY || !hud.over) BackButton(onBack = { if (phase == WingPhase.MAP) onBack() else if (phase == WingPhase.PLAY && !failed) pause.show() else map() })
+        }
+        GamePauseMenu(pause, Color(0xFF1F5A6E), onRestart = { play(level) }, onQuit = { map() })
+    }
+}
+
+private fun ms() = FramePacer.playTime() / 1_000_000L
+
+/** Dit plusieurs choses à la suite (la voix ne sait en dire qu'une à la fois). */
+private fun CoroutineScope.tell(vararg what: String): Job = launch { for (w in what) { if (!Tts.speak(w)) return@launch; delay(260); var left = 6000; while (left > 0 && Tts.isSpeaking) { delay(40); left -= 40 }; delay(60) } }
+
+/** Un vol, vu de l'écran : sons, voix, repères, puis le bilan. */
+private suspend fun follow(context: Context, stage: WingStage, hud: WingHud, sound: WingSound, level: Int, token: Int, band: Int, done: (WingResult) -> Unit) = coroutineScope {
+    while (stage.opened != token || stage.sim.let { it == null || it.show }) withFrameNanos { }
+    // (l'ancien vol peut encore être là le temps du fondu)
+    val first = stage.sim; if (stage.changing) { while (stage.changing) withFrameNanos { } }; val sim = stage.sim ?: first!!
+    hud.all = sim.orbs.size.coerceAtLeast(1); hud.hand = 1; val t0 = ms(); var voice: Job? = null; var strokes = stage.strokes; var verdictAt = 0L; var rung = false; val s = context.resources
+    fun speak(vararg w: String) { voice?.cancel(); voice = tell(*w) }
+    if (ChildData.int("wing_told", 0) < 2) { hud.how = 1; ChildData.put("wing_told" to ChildData.int("wing_told", 0) + 1); launch { delay(1300); speak(s.getString(R.string.wing_how)); delay(8500); if (hud.how == 1) hud.how = 0 } }
+    fun askAloud(a: Ask) { when (a.kind) { Ask.SUM -> speak(s.getString(R.string.maths_how_many_together)); else -> speak(s.getString(R.string.wing_door), a.signs[a.right]) } }
+    while (true) {
+        withFrameNanos { }
+        if (stage.sim !== sim) return@coroutineScope
+        val now = ms(); val fly = sim.state == WingSim.State.FLY || sim.state == WingSim.State.LAND
+        sound.tone.speed = if (fly) (sim.speed / 46f).coerceIn(0.1f, 1f) else 0.12f; sound.tone.fire = if (sim.fire > 0.3f) 1f else 0f; sound.tone.rain = stage.wet; sound.tone.water = stage.near
+        if (stage.strokes != strokes) { strokes = stage.strokes; sound.tone.stroke() }
+        while (true) {
+            val e = sim.poll() ?: break
+            when (e.type) {
+                WingEvent.ORB -> sound.orb()
+                WingEvent.RING -> { sound.ring(false); Haptics.tap(context) }
+                WingEvent.HARD -> { sound.ring(true); Haptics.success(context) }
+                WingEvent.BUMP -> { sound.bump(); Haptics.tap(context) }
+                WingEvent.LIGHT -> { sound.light(); Haptics.tap(context) }
+                WingEvent.LIFT -> sound.lift()
+                WingEvent.MELT -> sound.melt()
+                WingEvent.CAGE -> speak(s.getString(R.string.wing_cage))
+                WingEvent.FRIEND -> { sound.friend(); Haptics.success(context); ChildData.put("wing_pal" to 1); speak(s.getString(R.string.wing_free)) }
+                WingEvent.ASK -> { val a = sim.asking?.ask; if (a != null) { hud.verdict = 0; hud.ask = a; sound.ask(); askAloud(a) } }
+                WingEvent.RIGHT -> { hud.verdict = 1; verdictAt = now; sound.right(); Haptics.success(context) }
+                WingEvent.WRONG -> { hud.verdict = 2; verdictAt = now }
+                WingEvent.THUNDER -> sound.thunder(e.v)
+                WingEvent.RUMBLE -> sound.rumble()
+                WingEvent.NEAR_PERCH -> { hud.over = true; hud.ask = null; hud.how = 0 }
+                WingEvent.LANDED -> { hud.perched = true; speak(s.getString(R.string.wing_beacon)) }
+                WingEvent.BEACON -> { sound.beacon(); Haptics.success(context) }
+                WingEvent.FIRE -> hud.perched = false
+                WingEvent.DONE -> {
+                    val before = WingBook.stars(level); val total = WingBook.total(); val rings = sim.hardAll > 0 && sim.hardN == sim.hardAll; val lights = sim.lightAll > 0 && sim.lightN == sim.lightAll; val earned = Rewards.wings(sim.stars, before, sim.rightN); val next = level + 1 < WingBook.LEVELS && !WingBook.open(level + 1)
+                    ChildData.put("wing_s$level" to maxOf(before, sim.stars)); if (rings) ChildData.put("wing_r$level" to 1); if (lights) ChildData.put("wing_b$level" to 1); Settings.addCoins(earned); val after = WingBook.total(); val fresh = WingBook.LOOKS.indexOfLast { it in (total + 1)..after }
+                    done(WingResult(level, sim.stars, before, sim.orbN, sim.orbs.size, rings, lights, band > 0 && sim.hardAll > 0, sim.lightAll > 0, earned, fresh, next)); return@coroutineScope
+                }
+            }
+        }
+        if (hud.orbs != sim.orbN) hud.orbs = sim.orbN
+        val p = (sim.t / sim.plan.length).coerceIn(0f, 1f); if (abs(p - hud.progress) > 0.004f) hud.progress = p
+        val aim = sim.aim != null && sim.fire < 0.3f; if (aim != hud.aim) hud.aim = aim
+        if (aim && !rung && band > 0 && sim.aim!!.kind == Target.TORCH && ChildData.int("wing_fire", 0) < 2) { rung = true; ChildData.put("wing_fire" to ChildData.int("wing_fire", 0) + 1); hud.how = 2; speak(s.getString(R.string.wing_fire)); launch { delay(6000); if (hud.how == 2) hud.how = 0 } }
+        if (hud.ask != null && hud.verdict != 0 && now - verdictAt > 1300) { hud.ask = null; hud.verdict = 0 }
+        if (hud.hand == 1 && now - t0 > 7000) hud.hand = 0
+    }
+}

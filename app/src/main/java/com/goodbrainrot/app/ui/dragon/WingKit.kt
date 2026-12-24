@@ -15,7 +15,7 @@ import kotlin.math.sqrt
 internal object WingKit {
     private val done = HashMap<String, Mesh>()
     @Synchronized fun get(k: String, f: Shaper.() -> Unit): Mesh = done.getOrPut(k) { Shaper().apply(f).build() }
-    const val STONE = 0xE6DECC; const val STONE2 = 0xC9BEA8; const val COPPER = 0x4E8C7C; const val GOLDC = 0xD9A441; const val WARM = 0xFFC873
+    const val STONE = 0xE6DECC; const val STONE2 = 0xC9BEA8; const val COPPER = 0x4E8C7C; const val GOLDC = 0xC4924A; const val WARM = 0xFFC873
 
     // ------------------------------------------------------------------ outils
     /** Une poutre qui suit une courbe dans le plan (x, y), large de 2 [hz], épaisse de th. */
@@ -29,7 +29,7 @@ internal object WingKit {
     /** Flèche dorée au sommet d'un toit. */
     fun Shaper.spire(y: Float, h: Float, r: Float) { val c = col; val m = mat; paint(GOLDC, Mat.GOLD); lathe(8, floatArrayOf(r, y, r * 0.5f, y + h * 0.10f, r * 1.25f, y + h * 0.20f, r * 0.35f, y + h * 0.30f, 0.02f, y + h)); col = c; mat = m }
     /** Toit en feuille : creux en bas, pointu en haut. */
-    fun Shaper.leafRoof(y: Float, r: Float, h: Float, color: Int = COPPER, sides: Int = 16) { val c = col; val m = mat; val g = grain; paint(color, Mat.ROOF, 40); lathe(sides, floatArrayOf(r * 1.10f, y - h * 0.05f, r * 0.90f, y + h * 0.08f, r * 0.74f, y + h * 0.20f, r * 0.60f, y + h * 0.34f, r * 0.42f, y + h * 0.52f, r * 0.24f, y + h * 0.72f, r * 0.09f, y + h * 0.90f, r * 0.04f, y + h)); paint(0x6E6252, Mat.STONE); lathe(sides, floatArrayOf(r * 0.7f, y - h * 0.04f, r * 1.10f, y - h * 0.05f), foot = 90); spire(y + h * 0.96f, h * 0.55f, r * 0.07f); col = c; mat = m; grain = g }
+    fun Shaper.leafRoof(y: Float, r: Float, h: Float, color: Int = COPPER, sides: Int = 16) { val c = col; val m = mat; val g = grain; paint(color, Mat.ROOF, 80); lathe(sides, floatArrayOf(r * 1.10f, y - h * 0.05f, r * 0.90f, y + h * 0.08f, r * 0.74f, y + h * 0.20f, r * 0.60f, y + h * 0.34f, r * 0.42f, y + h * 0.52f, r * 0.24f, y + h * 0.72f, r * 0.09f, y + h * 0.90f, r * 0.04f, y + h)); paint(0x6E6252, Mat.STONE); lathe(sides, floatArrayOf(r * 0.7f, y - h * 0.04f, r * 1.10f, y - h * 0.05f), foot = 90); spire(y + h * 0.96f, h * 0.55f, r * 0.07f); col = c; mat = m; grain = g }
     /** Colonne fine, évasée en haut comme un arbre. */
     fun Shaper.stem(x: Float, z: Float, y0: Float, y1: Float, r: Float) = at(x, y0, z) { val h = y1 - y0; lathe(8, floatArrayOf(r * 1.7f, 0f, r * 1.5f, h * 0.03f, r, h * 0.08f, r * 0.80f, h * 0.5f, r * 0.95f, h * 0.80f, r * 1.7f, h * 0.93f, r * 2.6f, h), foot = 160) }
 
@@ -74,7 +74,7 @@ internal object WingKit {
     /** Anneau de lumière : pierre claire et or, gravé. Rayon 1. */
     fun ring(): Mesh = get("ring") {
         paint(GOLDC, Mat.GOLD); val n = 48; for (i in 0 until n) { val a = i * TAU_F / n; val b = (i + 1) * TAU_F / n; val k = 10; for (j in 0 until k) { val u = j * TAU_F / k; val v = (j + 1) * TAU_F / k; fun q(a: Float, u: Float): Int { val r = 0.045f; val sq = 1.5f; val nx = cos(u); val nz = sin(u); return p(cos(a) * (1f + nx * r), sin(a) * (1f + nx * r), nz * r * sq, cos(a) * nx, sin(a) * nx, nz / sq) }; quad(q(a, u), q(b, u), q(b, v), q(a, v)) } }
-        paint(0xFFE9B0, Mat.GLOWS); alpha = 255; for (i in 0 until 12) { val a = i * TAU_F / 12f; at(cos(a), sin(a), 0f, 0f, 0f, a) { box(-0.030f, -0.055f, -0.082f, 0.030f, 0.055f, 0.082f, 1f, 255, true) } }
+        paint(0xE8B45A, Mat.GLOWS); alpha = 255; for (i in 0 until 8) { val a = (i + 0.5f) * TAU_F / 8f; at(cos(a), sin(a), 0f, 0f, 0f, a) { box(-0.052f, -0.026f, -0.074f, 0.052f, 0.026f, 0.074f, 1f, 255, true) } }
     }
     /** Porte sculptée : deux piliers de pierre ancienne et une arche ; ouverture 13 m. */
     fun gate(): Mesh = get("gate") {
@@ -90,7 +90,8 @@ internal object WingKit {
     /** Le perchoir de la fin : terrasse ronde, vasque géante. */
     fun perch(): Mesh = get("perch") {
         paint(STONE2, Mat.STONE, 22); lathe(40, floatArrayOf(17f, -60f, 15f, -4f, 16.2f, -1.2f, 16.2f, 0f, 14.6f, 0f, 14.6f, -0.5f, 0.01f, -0.5f), sharp = true, foot = 110)
-        paint(STONE, Mat.STONE, 30); for (j in 0 until 10) { val a = j * TAU_F / 10f + 0.31f; if (sin(a) > 0.75f) continue; stem(cos(a) * 15.3f, sin(a) * 15.3f, 0f, 9f + 2.5f * (j % 2), 0.42f) ; at(cos(a) * 15.3f, 9f + 2.5f * (j % 2), sin(a) * 15.3f) { leafRoof(0f, 1.2f, 3.4f, sides = 8) } }
+        paint(STONE, Mat.PLAIN, 30); for (j in 0 until 11) { val a = -PI_F / 2f + (j - 5) * 0.40f; val tall = 15f - 1.5f * abs(j - 5); val q = FloatArray(13 * 4); for (i in 0..12) { val u = i / 12f; val r = 15.2f + 3.6f * sin(u * PI_F * 0.62f) - 3.4f * u * u; q[i * 4] = cos(a) * r; q[i * 4 + 1] = -0.6f + tall * u; q[i * 4 + 2] = sin(a) * r; q[i * 4 + 3] = 0.85f * (1f - u).pow(0.7f) + 0.05f }; tube(8, q, 150)
+            at(cos(a) * 15.4f, 0f, sin(a) * 15.4f) { paint(GOLDC, Mat.GOLD); lathe(10, floatArrayOf(1.05f, 0.5f, 1.12f, 0.7f, 1.0f, 0.95f)); paint(STONE, Mat.PLAIN, 30) } }
         paint(GOLDC, Mat.GOLD); for (j in 0 until 3) { val r = 13.6f - j * 4.2f; lathe(48, floatArrayOf(r, -0.46f, r - 0.35f, -0.44f)) }
     }
     /** La grande vasque du perchoir. */
@@ -100,6 +101,11 @@ internal object WingKit {
     /** Vasque sur pied, pour les feux du chemin. */
     fun brazier(): Mesh = get("brazier") {
         paint(STONE2, Mat.STONE, 32); lathe(10, floatArrayOf(1.0f, -8f, 0.75f, 0f, 0.42f, 0.4f, 0.36f, 2.3f, 0.6f, 2.8f), foot = 150); paint(GOLDC, Mat.GOLD); lathe(14, floatArrayOf(0.6f, 2.7f, 1.15f, 3.0f, 1.5f, 3.6f, 1.35f, 3.6f, 0.9f, 3.25f, 0.02f, 3.1f))
+    }
+    /** Haute colonne qui porte une vasque. */
+    fun plinth(): Mesh = get("plinth") {
+        paint(STONE, Mat.STONE, 28); lathe(12, floatArrayOf(2.6f, -70f, 1.5f, -30f, 1.1f, -8f, 0.8f, 0f, 0.9f, 1.6f, 1.7f, 2.6f, 1.9f, 3f), foot = 140); paint(GOLDC, Mat.GOLD); lathe(16, floatArrayOf(1.2f, 2.9f, 2.0f, 3.2f, 2.5f, 4.0f, 2.3f, 4.0f, 1.6f, 3.5f, 0.02f, 3.4f))
+        paint(STONE, Mat.STONE, 34); for (j in 0 until 4) { val a = j * TAU_F / 4f; tube(6, floatArrayOf(cos(a) * 1.0f, -3f, sin(a) * 1.0f, 0.25f, cos(a) * 1.9f, -0.5f, sin(a) * 1.9f, 0.20f, cos(a) * 2.5f, 1.6f, sin(a) * 2.5f, 0.15f, cos(a) * 2.35f, 3.4f, sin(a) * 2.35f, 0.10f), 180) }
     }
     /** Un oiseau blanc : deux ailes qui battent (souplesse au bout). */
     fun bird(): Mesh = get("bird") {
