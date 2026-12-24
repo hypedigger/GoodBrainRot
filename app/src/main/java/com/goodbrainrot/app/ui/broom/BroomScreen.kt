@@ -157,7 +157,8 @@ fun BroomScreen(onBack: () -> Unit, onOpenReward: (String) -> Unit) {
             }
             // la question : dite, et écrite pour qui sait lire
             Box(Modifier.align(Alignment.TopCenter).padding(top = if (land) 8.dp else 66.dp * unit)) { AnimatedVisibility(asked != null, enter = fadeIn(tween(180)) + scaleIn(tween(180), 0.8f), exit = fadeOut(tween(160))) { val q = remember { mutableStateOf(asked) }; asked?.let { q.value = it }
-                Box(Modifier.widthIn(max = 330.dp * unit).quizPaper(23, 20.dp, lift = 6.dp).padding(horizontal = 18.dp * unit, vertical = 9.dp * unit)) { QuizText(q.value?.text ?: "", maxSp = 24f * unit, maxLines = 2, color = QuizInk) } } }
+                // (la toucher la redit ; le doigt y tient aussi le balai)
+                Box(Modifier.widthIn(max = 330.dp * unit).quizPaper(23, 20.dp, lift = 6.dp).pointerInput(Unit) { awaitEachGesture { awaitFirstDown(requireUnconsumed = false); renderer.hold = true; q.value?.let { ToyVoice.say(it.said) }; while (true) { val e = awaitPointerEvent(); if (e.changes.none { it.pressed }) break }; renderer.hold = false } }.padding(horizontal = 18.dp * unit, vertical = 9.dp * unit)) { QuizText(q.value?.text ?: "", maxSp = 24f * unit, maxLines = 2, color = QuizInk) } } }
             spell?.let { s -> Canvas(Modifier.align(if (land) Alignment.BottomStart else Alignment.BottomCenter).padding(bottom = 20.dp, start = if (land) 24.dp else 0.dp).size(62.dp * unit)) { spellIcon(s, part / 40f) } }
             if (!learned) HoldHint(Modifier.align(if (land) Alignment.BottomEnd else Alignment.BottomCenter).padding(bottom = 34.dp, end = if (land) 70.dp else 0.dp), 116.dp * unit)
         }

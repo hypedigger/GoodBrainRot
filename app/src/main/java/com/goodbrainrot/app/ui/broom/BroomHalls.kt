@@ -66,10 +66,10 @@ internal object Halls {
     /** La porte entre deux lieux : deux piliers trapus, un arc ; le mur au-dessus ne cache pas le vol. */
     private fun Loom.portal() { ink(PALE, Tex.STONE, 1.5f, 0.25f); val p = ArrayList<Float>(); p += listOf(0f, 0f, -3.1f, 0f, 5.6f, -3.1f); for (i in 1..11) { val a = PIF * i / 12f; p += listOf(0f, 5.6f + 3.4f * sn(a).pow(0.8f), -3.1f * cs(a)) }; p += listOf(0f, 5.6f, 3.1f, 0f, 0f, 3.1f)
         val pa = p.toFloatArray(); tube(pa, 10) { 0.42f }; for (g in floatArrayOf(-0.38f, 0.38f)) { val q = pa.copyOf(); for (i in 0 until q.size / 3) { q[i * 3] = g; q[i * 3 + 1] *= 1.02f; q[i * 3 + 2] *= 1.07f }; tube(q, 8) { 0.20f } }
-        for (g in intArrayOf(-1, 1)) { box(0f, 0.35f, g * 3.15f, 0.72f, 0.35f, 0.62f, 0.06f); box(0f, 5.6f, g * 3.12f, 0.66f, 0.12f, 0.58f, 0.05f) }; ink(BRASS, Tex.PLASTER, 0.5f, 0.6f, glow = 0.14f); at(0f, 9.06f, 0f) { val st = FloatArray(20); for (i in 0..9) { val a = PIF / 2f + i * PIF / 5f; val r = if (i % 2 == 0) 0.42f else 0.20f; st[i * 2] = cs(a) * r; st[i * 2 + 1] = sn(a) * r }; at(-0.46f, 0f, 0f, ay = -90f) { cutout(st, 0.05f, 0.02f) } } }
+        for (g in intArrayOf(-1, 1)) { box(0f, 0.35f, g * 3.15f, 0.72f, 0.35f, 0.62f, 0.06f); box(0f, 5.6f, g * 3.12f, 0.66f, 0.12f, 0.58f, 0.05f) }; ink(BRASS, Tex.PLASTER, 0.5f, 0.6f, glow = 0.14f); at(0f, 9.06f, 0f) { val st = FloatArray(20); for (i in 0..9) { val a = PIF / 2f + i * PIF / 5f; val r = if (i % 2 == 0) 0.42f else 0.20f; st[i * 2] = cs(a) * r; st[i * 2 + 1] = sn(a) * r }; at(-0.70f, 0.05f, 0f, ay = -90f) { cutout(st, 0.07f, 0.025f) } } }
     val ruin = Kind("ruin", farAt = 999f) { portal() }
     val gate = Kind("gate", farAt = 999f) { portal()
-        ink(0x6F7284, Tex.BLOCKS, 2.6f, 0.2f); box(0f, 7f, -5.4f, 0.4f, 7f, 1.95f, 0.02f, along = 2); box(0f, 11.7f, -0.5f, 0.4f, 2.3f, 3.1f, 0.02f, along = 2) }
+        ink(0x6F7284, Tex.BLOCKS, 2.6f, 0.2f); box(0f, 7f, -5.4f, 0.4f, 7f, 1.95f, 0.02f, along = 2); box(0f, 11.7f, 3.2f, 0.4f, 2.3f, 6.8f, 0.02f, along = 2) }
 
     /** La façade de la tour, vue du ciel : le haut du mur, son toit d'ardoises et deux fenêtres qui veillent. */
     val front = Kind("front", farAt = 999f) { ink(0x6F7284, Tex.BLOCKS, 2.6f, 0.2f); box(0f, 11.7f, 4.9f, 0.4f, 2.3f, 2.3f, 0.02f, along = 2); box(0f, 7f, -10.2f, 0.4f, 7f, 2.9f, 0.02f, along = 2); ink(PALE, Tex.STONE, 1.4f, 0.25f); box(0f, 13.9f, -3f, 0.62f, 0.16f, 10.2f, 0.05f);

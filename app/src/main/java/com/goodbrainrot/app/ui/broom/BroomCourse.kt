@@ -71,7 +71,7 @@ internal class BroomCourse(val seed: Int, val mode: BroomMode) {
         val a0 = mode.seg * 0.30f; val aN = a0 + v * (if (mode.gentle) 5.2f else 4.6f); val f0 = mode.seg * 0.70f; val f1 = f0 + surpriseLong
         if (t < GATE || t > mode.seg - GATE * 0.6f) { val e = s0 + (if (t < GATE) 0f else mode.seg) + GATE; knot(e - GATE * 0.5f, 4.6f); trail(cx, e - 1f, 5); cx = e; return }
         if (t in a0..aN) { val x1 = s0 + aN; val ax = x1 - v * 0.9f; val ys = if (mode.lanes == 2) floatArrayOf(6.5f, 2.6f) else floatArrayOf(7.4f, 4.6f, 1.8f); arches += Arches(ax, ys, if (mode.lanes == 2) 1.65f else 1.28f, arches.size); knot(cx + v * 0.8f, 4.6f); knot(x1, 4.6f); cx = x1; return }
-        if (t in f0..f1) { val x1 = s0 + f1; val k = 5; for (i in 0..k) knot(cx + 2.2f + (x1 - cx - 3f) * i / k, 4.6f + (if (i == 0 || i == k) 0f else if (i % 2 == 0) 1.1f else -1.1f)); trail(cx + 3f, x1 - 1.5f, 14); cx = x1; return }
+        if (t in f0..f1) { val x1 = s0 + f1; val k = 5; for (i in 0..k) knot(cx + v * 0.8f + (x1 - 0.8f - cx - v * 0.8f) * i / k, 4.6f + (if (i == 0 || i == k) 0f else if (i % 2 == 0) 1.1f else -1.1f)); trail(cx + v * 0.8f, x1 - 1.5f, 14); cx = x1; return }
         // le passage : sa hauteur ne s'éloigne de la précédente que de ce que le balai sait faire
         val last = ky.last(); val x0 = kx.last(); val h = mode.gap(x); val time = max(0.1f, (x - x0 - 2f * FLAT) / v); val reach = min(mode.up, mode.down) * 0.45f * max(0f, time - 0.20f); val lo = h + 0.75f; val hi = TOP - h - 0.75f
         var c = lo + (hi - lo) * r(1); if (abs(c - last) < 0.9f) c = if (c < 4.6f) last + 1.6f else last - 1.6f; c = c.coerceIn(last - reach, last + reach).coerceIn(lo, hi); knot(x, c)
