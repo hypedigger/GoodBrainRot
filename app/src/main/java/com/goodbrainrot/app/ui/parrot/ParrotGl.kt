@@ -4,7 +4,6 @@ import android.content.Context
 import android.opengl.GLES20
 import android.util.Log
 import com.goodbrainrot.app.audio.FunPlayer
-import com.goodbrainrot.app.audio.FunVoice
 import com.goodbrainrot.app.ui.FramePacer
 import com.goodbrainrot.app.ui.PacedGlView
 import com.goodbrainrot.app.ui.mascot.Mascot
@@ -28,20 +27,17 @@ import kotlin.math.tan
 
 /** Ce que l'écran demande à la scène ; la scène n'y touche pas. */
 internal class ParrotStage {
-    /** Sa voix : la phrase transformée si elle en dit une, sinon tout ce que dit l'appli. */
-    private class Lips(val late: () -> Float, val main: Boolean) : Mascot.Voice {
+    /** Sa bouche : la phrase répétée si elle en dit une, sinon tout ce que dit l'appli. */
+    private class Lips : Mascot.Voice {
         private val o = FloatArray(2)
         override fun say(text: String) = false
         override fun read(m: Mascot.Mouth): Boolean {
-            val on = FunPlayer.read(late(), o); m.open = o[0]; m.wide = o[1]
-            return on || (main && !FunPlayer.playing && MascotVoice.read(m))
+            val on = FunPlayer.read(o); m.open = o[0]; m.wide = o[1]
+            return on || (!FunPlayer.playing && MascotVoice.read(m))
         }
     }
-    val mascot = Mascot().also { it.voice = Lips({ 0f }, true) }
-    /** Les deux petites qui répètent l'écho, debout sur les enceintes. */
-    val echoes = Array(2) { i -> Mascot(40L + i).also { m -> m.leave(); m.voice = Lips({ max(1f, FunPlayer.echoMs * (i + 1f)) }, false); m.mood = Mascot.Mood.HAPPY } }
+    val mascot = Mascot().also { it.voice = Lips() }
 
-    @Volatile var voice = FunVoice.MOUSE
     /** Force entendue par le micro, 0..1 ; négative : micro fermé. */
     @Volatile var ear: () -> Float = { -1f }
     /** L'enfant est en train de parler. */
@@ -53,14 +49,14 @@ internal class ParrotStage {
     companion object {
         /** Hauteur de scène visible dans la place libre, de proportions [aspect] ; largeur utile et hauteur utile y tiennent. */
         fun tall(aspect: Float) = max(TALL, WIDE / aspect)
-        const val TALL = 3.62f; const val WIDE = 4.05f
+        const val TALL = 3.62f; const val WIDE = 4.30f
         /** Où sont les pieds, en part de la place libre depuis le bas ; un peu plus haut quand il y a de la place. */
         fun floor(tall: Float) = 0.085f + 0.10f * ((tall - TALL) / tall).coerceIn(0f, 0.5f)
         const val BODY_X = 0.36f
     }
 }
 
-/** Le petit studio de BrainRot : le mur aux ondes sonores, le micro, les enceintes, et la mascotte qui répète. */
+/** Le petit studio de BrainRot : le mur aux ondes sonores, le micro, les enceintes, et la mascotte en perroquet qui répète. */
 internal class ParrotGlView(ctx: Context, private val stage: ParrotStage) : PacedGlView(ctx) {
     init {
         setEGLContextClientVersion(2); setEGLConfigChooser(Smooth()); setPreserveEGLContextOnPause(true)
@@ -70,18 +66,16 @@ internal class ParrotGlView(ctx: Context, private val stage: ParrotStage) : Pace
 
     private inner class Scene : Renderer {
         private val gl = MascotGl()
-        private val vp = FloatArray(16); private val own = FloatArray(16); private val m = FloatArray(16)
+        private val vp = FloatArray(16); private val m = FloatArray(16); private val own = FloatArray(16)
         private var w = 1; private var h = 1; private var last = 0L; private var time = 0f
         private var ex = 0f; private var ey = 0f; private var ez = 1f; private var tall = 4f; private var seen: FloatArray? = null
         private var wall = 0; private var bars = 0; private val buf = IntArray(2)
         private val amp = FloatArray(BARS); private val wave = FloatArray(HISTORY); private var tick = 0f
-        private var scale = 1f; private var scaleV = 0f; private var loud = 0f; private var village = 0f; private var micIn = 0f; private var boxIn = 0f; private var tower = 0f
-        private var shown: FunVoice? = null; private var swapAt = -1f; private var glow = 0f
-        private val phones = ParrotProps.phones(); private val mic = ParrotProps.mic(); private val small = Array(2) { ParrotProps.phones() }
-        private val looks = FunVoice.entries.associateWith { ParrotProps.look(it, phones) }
+        private var loud = 0f; private var micIn = 0f; private var boxIn = 0f; private var glow = 0f
+        private val phones = ParrotProps.phones(); private val mic = ParrotProps.mic()
 
         override fun onSurfaceCreated(g: GL10?, c: EGLConfig?) {
-            gl.create(); last = 0L
+            gl.create(); last = 0L; if (stage.mascot.disguise == null) stage.mascot.disguise = ParrotProps.suit(phones)
             try { wall = link(WALL_V, WALL_F); bars = link(BAR_V, BAR_F) } catch (e: Exception) { Log.w("Parrot", "shader", e); wall = 0; bars = 0 }
             GLES20.glGenBuffers(2, buf, 0)
             put(buf[0], floatArrayOf(-1f, -1f, 0f, 1f, -1f, 0f, -1f, 1f, 0f, 1f, 1f, 0f))
@@ -108,12 +102,6 @@ internal class ParrotGlView(ctx: Context, private val stage: ParrotStage) : Pace
             for (c in 0..3) { val k = vp[c * 4 + 3]; vp[c * 4] = vp[c * 4] * sx + cx * k; vp[c * 4 + 1] = vp[c * 4 + 1] * sy + cy * k }
         }
 
-        private val see = FloatArray(3)
-        /** Même caméra, pour un objet posé en ([x], [y], [z]) et agrandi [k] fois. */
-        private fun at(x: Float, y: Float, z: Float, k: Float) {
-            System.arraycopy(vp, 0, own, 0, 16); MascotDraw.translate(own, x, y, z); MascotDraw.scale(own, k)
-            see[0] = (ex - x) / k; see[1] = (ey - y) / k; see[2] = (ez - z) / k
-        }
         private fun place(x: Float, z: Float, turn: Float, k: Float) { MascotDraw.id(m); MascotDraw.translate(m, x, 0f, z); MascotDraw.rotY(m, turn); MascotDraw.scale(m, k) }
 
         override fun onDrawFrame(g: GL10?) {
@@ -129,36 +117,24 @@ internal class ParrotGlView(ctx: Context, private val stage: ParrotStage) : Pace
             // ---- les ombres des objets, avant tout le reste
             gl.shadow(MIC_X + 0.06f, MIC_Z + 0.03f, 0.72f * micIn, 0.52f * micIn, 0.46f * micIn, vp)
             for (s in SIDES) gl.shadow(s * BOX_X, BOX_Z + 0.02f, 0.72f * boxIn, 0.55f * boxIn, 0.42f * boxIn, vp)
-            // ---- les enceintes vibrent avec la voix ; pour l'écho, une seconde pousse sous les deux petites, qui dépassent alors de tout
-            if (tower > 0.02f) for (s in SIDES) { place(s * BOX_X, BOX_Z, -s * 0.30f, boxIn * (1f + 0.035f * loud * sin(time * 55f + 1.5f))); for (i in 4..7) m[i] *= tower; m[13] = BOX_H; gl.prop(ParrotProps.SPEAKER, m, ParrotProps.SPEAKER_COLORS, vp, ex, ey, ez) }
+            // ---- les enceintes vibrent avec la voix
             for (s in SIDES) { place(s * BOX_X, BOX_Z, -s * 0.30f, boxIn * (1f + 0.035f * loud * sin(time * 55f))); gl.prop(ParrotProps.SPEAKER, m, ParrotProps.SPEAKER_COLORS, vp, ex, ey, ez) }
-            for (i in 0..1) { val e = stage.echoes[i]; if (e.presence > 0.02f) { val s = if (i == 0) 1f else -1f; val k = 0.42f; at(s * BOX_X, BOX_H * (1f + tower), BOX_Z, k); gl.draw(e, own, see[0], see[1], see[2], px / k * 1.15f, false) } }
             // ---- la mascotte
-            at(body, 0f, 0f, scale); gl.draw(stage.mascot, own, see[0], see[1], see[2], px / scale, h > 700)
-            if (village > 0.02f) { place(body - 0.18f, 0f, 0f, 1f); for (i in 4..7) m[i] *= village; gl.prop(ParrotProps.VILLAGE, m, ParrotProps.VILLAGE_COLORS, vp, ex, ey, ez) }
-            place(MIC_X, MIC_Z, 0.42f + 0.02f * sin(time * 0.9f), micIn * (1f - 0.16f * village)); gl.prop(ParrotProps.MIC, m, mic, vp, ex, ey, ez)
+            System.arraycopy(vp, 0, own, 0, 16); MascotDraw.translate(own, body, 0f, 0f); gl.draw(stage.mascot, own, ex - body, ey, ez, px, h > 700)
+            place(MIC_X, MIC_Z, 0.42f + 0.02f * sin(time * 0.9f), micIn); gl.prop(ParrotProps.MIC, m, mic, vp, ex, ey, ez)
         }
 
         /** Fait avancer tout ce qui bouge. */
         private fun live(dt: Float) {
             val c = stage.mascot; val ear = stage.ear(); val talks = FunPlayer.playing
-            // ---- changer de voix : un tour sur soi, et l'habit a changé
-            val v = stage.voice
-            if (v != shown && swapAt < 0f) { if (shown == null) wear(v) else { c.act(Mascot.Act.SPIN); swapAt = 0.36f } }
-            if (swapAt >= 0f) { swapAt -= dt; if (swapAt < 0f) wear(stage.voice) }
-            val s = shown ?: v; val want = looks.getValue(s).scale
-            scaleV += ((want - scale) * 90f - scaleV * 9f) * dt; scale += scaleV * dt
-            village += ((if (s == FunVoice.GIANT) 1f else 0f) - village) * (1f - exp(-dt * 6f))
-            tower += ((if (s == FunVoice.ECHO) 0.72f else 0f) - tower) * (1f - exp(-dt * 7f))
             // ---- écouter, regarder
             c.listen(if (ear < 0f || talks) -1f else if (stage.hearing()) max(0.25f, ear) else ear * 0.35f)
             if (MascotFinger.recent()) {
                 val f = stage.free; val k = (f[3] - f[1]) * height / tall; val fx = stage.left0 + ((f[0] + f[2]) / 2f) * width + ParrotStage.BODY_X * k
-                val fy = stage.top0 + f[3] * height - (ParrotStage.floor(tall) * tall + 1.45f * scale) * k
+                val fy = stage.top0 + f[3] * height - (ParrotStage.floor(tall) * tall + 1.45f) * k
                 c.look((MascotFinger.x - fx) / (2.2f * k), (fy - MascotFinger.y) / (2.2f * k))
             } else if (stage.hearing()) c.look(-0.35f, 0f)
             c.update(dt)
-            for (e in stage.echoes) if (s == FunVoice.ECHO || e.presence > 0f) e.update(dt)
             // ---- le son qu'on voit : la voix de l'enfant, puis la sienne
             val mouth = c.cur[Mascot.M_OPEN]
             val now = if (talks) mouth.coerceIn(0f, 1f) else max(0f, ear)
@@ -173,16 +149,12 @@ internal class ParrotGlView(ctx: Context, private val stage: ParrotStage) : Pace
             }
             // ---- les lampes : vertes quand le micro écoute, roses quand elle répète, éteintes sans micro
             glow += ((if (talks) 1f else if (ear >= 0f) 0.45f + 0.55f * ear else 0f) - glow) * (1f - exp(-dt * 12f))
-            lamp(phones, talks); lamp(mic, talks); for (i in 0..1) lamp(small[i], true)
+            lamp(phones, talks); lamp(mic, talks)
         }
         private fun lamp(p: FloatArray, talks: Boolean) {
             val g = glow.coerceIn(0f, 1f)
             val r = if (talks) 1f else 0.30f; val v = if (talks) 0.40f else 1f; val b = if (talks) 0.66f else 0.70f
             p[8] = 0.22f + (r - 0.22f) * g; p[9] = 0.20f + (v - 0.20f) * g; p[10] = 0.28f + (b - 0.28f) * g; p[11] = if (g > 0.12f) -1f else 0.8f
-        }
-        private fun wear(v: FunVoice) {
-            shown = v; stage.mascot.disguise = looks.getValue(v).disguise
-            for (i in 0..1) { val e = stage.echoes[i]; if (e.disguise == null) e.disguise = ParrotProps.look(FunVoice.ECHO, small[i]).disguise; if (v == FunVoice.ECHO) { e.enter(); e.act(Mascot.Act.WAVE) } else e.leave() }
         }
 
         private fun backdrop() {
@@ -239,7 +211,7 @@ internal class ParrotGlView(ctx: Context, private val stage: ParrotStage) : Pace
 
     private companion object {
         const val BARS = 31; const val HISTORY = 22; const val STEP = 0.045f
-        const val MIC_X = -1.34f; const val MIC_Z = 0.62f; const val BOX_X = 1.68f; const val BOX_H = 1.07f; const val BOX_Z = -1.25f
+        const val MIC_X = -1.34f; const val MIC_Z = 0.62f; const val BOX_X = 1.68f; const val BOX_Z = -1.25f
         val SIDES = floatArrayOf(-1f, 1f)
 
         const val WALL_V = """

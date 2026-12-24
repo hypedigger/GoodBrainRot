@@ -91,8 +91,8 @@ fun homeHubs(age: AgeBand): List<MenuEntry> = (if (age == AgeBand.AGE_3_4) TOP_H
 
 /** Le concert reste fermé tant que ses sons n'ont pas été écoutés et validés. */
 internal const val CONCERT_OPEN = false
-/** Le perroquet farceur aussi : ses voix transformées attendent d'être écoutées. */
-internal const val PARROT_OPEN = false
+/** Le perroquet farceur : ouvert depuis qu'il répète la voix de l'enfant telle quelle. */
+internal const val PARROT_OPEN = true
 
 /** Contenu de chaque hub. */
 fun hubChildren(hubRoute: String): List<MenuEntry> = when (hubRoute) {

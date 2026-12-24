@@ -21,7 +21,6 @@ import kotlin.math.exp
 import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.sin
-import kotlin.math.sqrt
 import kotlin.math.tan
 import kotlin.random.Random
 
@@ -67,16 +66,16 @@ internal class MirrorGlView(ctx: Context, private val stage: MirrorStage) : Pace
 
     private inner class Scene : Renderer {
         private val gl = MascotGl(); private var wall: Prog? = null; private var skin: Prog? = null
-        private val heads = HashMap<String, Buf>(); private var quad = 0
-        private val vp = FloatArray(16); private val b = FloatArray(16); private val h = FloatArray(16); private val m = FloatArray(16)
+        private val bufs = HashMap<String, Buf>(); private val rig = BeastRig(); private var quad = 0
+        private val vp = FloatArray(16); private val m = FloatArray(16)
         private var w = 1; private var hgt = 1; private var last = 0L; private var time = 0f; private var ex = 0f; private var ey = 0f; private var ez = 1f; private var tall = 4f; private var seen: FloatArray? = null
         private val moves = Beast.entries.associateWith { BeastMotion(3 + it.ordinal) }; private var kind: Beast? = null
         private val face = FloatArray(FaceMood.COUNT)
         private val sparks = Array(18) { Spark() }; private val rnd = Random(5); private var decor = 0f
-        private var shots = 0; private val shotVp = FloatArray(16); private var tilt = 0f; private var frames = 0
+        private val shots = HashSet<Pair<Beast, Funny>>(); private val shotVp = FloatArray(16); private var tilt = 0f; private var frames = 0
 
         override fun onSurfaceCreated(g: GL10?, c: EGLConfig?) {
-            gl.create(); last = 0L; heads.clear(); seen = null
+            gl.create(); last = 0L; bufs.clear(); shots.clear(); seen = null
             try { wall = link(WALL_V, WALL_F); skin = link(BeastShaders.VERT, BeastShaders.FRAG) } catch (e: Exception) { Log.w("Mirror", "shader", e); wall = null; skin = null }
             val id = IntArray(1); GLES20.glGenBuffers(1, id, 0); quad = id[0]; val q = ByteBuffer.allocateDirect(48).order(ByteOrder.nativeOrder()); q.asFloatBuffer().put(floatArrayOf(-1f, -1f, 0f, 1f, -1f, 0f, -1f, 1f, 0f, 1f, 1f, 0f))
             GLES20.glBindBuffer(GLES20.GL_ARRAY_BUFFER, quad); GLES20.glBufferData(GLES20.GL_ARRAY_BUFFER, 48, q, GLES20.GL_STATIC_DRAW); GLES20.glBindBuffer(GLES20.GL_ARRAY_BUFFER, 0)
@@ -96,12 +95,12 @@ internal class MirrorGlView(ctx: Context, private val stage: MirrorStage) : Pace
         override fun onDrawFrame(g: GL10?) {
             val now = FramePacer.glTime(); val dt = if (last == 0L) 0.016f else min(0.05f, (now - last) / 1e9f); last = now; time += dt; frames++
             aim()
-            // ---- l'animal voulu d'abord, le décor ensuite, l'autre animal en dernier
-            val order = listOf(stage.kind) + Beast.entries.filter { it != stage.kind }
-            var all = MascotMeshes.get(MascotDraw.QUAD) != null
-            for (n in order[0].meshes + BeastGeo.TONGUE + BeastGeo.DECOR + order[1].meshes) if (MascotMeshes.get(n) == null) all = false
+            // ---- l'animal voulu d'abord, le décor ensuite ; les autres attendent qu'on les choisisse
+            val want = stage.kind; val here = ready(want)
+            if (here) for (n in BeastGeo.DECOR) MascotMeshes.get(n)
             live(dt)
-            if (all && shots < 12 && frames % 3 == 0) shoot(order[shots / 6], Funny.entries[shots % 6]).also { shots++ }
+            // ---- ses six grimaces, photographiées une par une
+            if (here && skin != null && frames % 3 == 0) Funny.entries.firstOrNull { (want to it) !in shots }?.let { shots.add(want to it); shoot(want, it) }
             GLES20.glBindFramebuffer(GLES20.GL_FRAMEBUFFER, 0); GLES20.glViewport(0, 0, w, hgt)
             GLES20.glDepthMask(true); GLES20.glClearColor(0.20f, 0.14f, 0.36f, 1f); GLES20.glClear(GLES20.GL_COLOR_BUFFER_BIT or GLES20.GL_DEPTH_BUFFER_BIT)
             backdrop()
@@ -110,7 +109,8 @@ internal class MirrorGlView(ctx: Context, private val stage: MirrorStage) : Pace
             val px = tall / ((stage.free[3] - stage.free[1]) * hgt) * 1.25f
             for (k in Beast.entries) { val mo = moves.getValue(k); if (mo.presence > 0.02f && ready(k)) animal(k, mo, vp, ex, ey, ez, px, true) }
         }
-        private fun ready(k: Beast) = k.meshes.all { MascotMeshes.get(it) != null } && MascotMeshes.get(BeastGeo.TONGUE) != null && MascotMeshes.get(MascotDraw.QUAD) != null
+        /** (Demande toutes les pièces à la fois, sans s'arrêter à la première qui manque.) */
+        private fun ready(k: Beast) = k.meshes.count { MascotMeshes.get(it) == null } + (if (MascotMeshes.get(BeastGeo.TONGUE) == null) 1 else 0) + (if (MascotMeshes.get(MascotDraw.QUAD) == null) 1 else 0) == 0
 
         /** Fait avancer tout ce qui bouge. */
         private fun live(dt: Float) {
@@ -138,44 +138,24 @@ internal class MirrorGlView(ctx: Context, private val stage: MirrorStage) : Pace
         private var lastKind: Beast? = null; private var entered = false; private val watch = FunnyWatch()
 
         // ------------------------------------------------------------------ l'animal
-        private fun squash(m: FloatArray, s: Float) { val o = 1f / sqrt(s); for (i in 0..2) { m[i] *= o; m[4 + i] *= s; m[8 + i] *= o } }
-        private fun turnHead(o: FloatArray, yaw: Float, pitch: Float, roll: Float, squash: Float, size: Float) {
-            System.arraycopy(b, 0, o, 0, 16); MascotDraw.translate(o, 0f, BeastGeo.NECK * squash, 0f)
-            MascotDraw.rotZ(o, roll * 0.95f); MascotDraw.rotY(o, yaw * 1.05f); MascotDraw.rotX(o, pitch); MascotDraw.translate(o, 0f, BeastGeo.HEAD, 0f); MascotDraw.scale(o, size)
-        }
         private fun animal(k: Beast, mo: BeastMotion, vp: FloatArray, ex: Float, ey: Float, ez: Float, px: Float, whole: Boolean) {
-            val c = mo.cur; val pal = BeastGeo.palette(k); val near = mo.presence; val sq = mo.squash
-            val bx = 0.30f * c[FaceMood.X].coerceIn(-1f, 1f) * mo.live; val bz = ((c[FaceMood.SIZE] - 0.55f) * 1.0f).coerceIn(-0.35f, 0.45f) * mo.live
-            MascotDraw.id(b); MascotDraw.translate(b, bx, mo.hop * 0.55f, bz); MascotDraw.scale(b, near); MascotDraw.rotY(b, mo.spin + 0.22f * c[FaceMood.YAW]); MascotDraw.rotZ(b, 0.10f * c[FaceMood.ROLL] - 0.10f * bx)
-            if (whole) {
-                val far = 1f / (1f + mo.hop * 1.6f); gl.shadow(bx + 0.04f, bz + 0.03f, 0.95f * near, 0.66f * near, 0.55f * far * near, vp)
-                System.arraycopy(b, 0, m, 0, 16); squash(m, sq); gl.prop(k.body, m, pal, vp, ex, ey, ez)
-                System.arraycopy(b, 0, m, 0, 16); MascotDraw.translate(m, 0.05f, 0.40f * sq, -0.30f); MascotDraw.rotY(m, 0.30f + mo.tail); MascotDraw.rotZ(m, 0.35f * mo.tail); gl.prop(k.tail, m, pal, vp, ex, ey, ez)
-                for (s in SIDES) {
-                    val up = (if (s < 0f) mo.armL else mo.armR); System.arraycopy(b, 0, m, 0, 16); MascotDraw.translate(m, s * BeastGeo.SHOULDER_X, BeastGeo.SHOULDER_Y * sq, 0.08f)
-                    for (i in 0..2) m[i] *= s                                // (le même bras, en miroir)
-                    MascotDraw.rotZ(m, -(2.74f - 1.87f * up)); MascotDraw.rotX(m, 0.22f + 0.20f * up); gl.prop(k.arm, m, pal, vp, ex, ey, ez)
-                }
-            }
-            if (k.mane != null) { turnHead(m, mo.lag[0], mo.lag[1], mo.lag[2], sq, 1f + 0.012f * sin(mo.time * 2.1f) + 0.03f * c[FaceMood.OPEN]); gl.prop(k.mane, m, BeastGeo.MANE_COLORS, vp, ex, ey, ez) }
-            turnHead(h, c[FaceMood.YAW], c[FaceMood.PITCH], c[FaceMood.ROLL], sq, 1f); head(k, c, pal, vp, ex, ey, ez, px)
-            val t = c[FaceMood.TONGUE]
-            if (t > 0.03f) { val p = BeastGeo.plan(k); System.arraycopy(h, 0, m, 0, 16); MascotDraw.translate(m, 0f, p.mouthY - 0.035f - 0.21f * c[FaceMood.OPEN] * 0.75f, p.mouthZ - 0.155f)
-                MascotDraw.rotY(m, 0.10f * sin(mo.time * 9f) * t); MascotDraw.scale(m, 0.35f + 0.65f * t); for (i in 8..10) m[i] *= min(1f, t * 1.1f); gl.prop(BeastGeo.TONGUE, m, BeastGeo.TONGUE_COLORS, vp, ex, ey, ez) }
-        }
-        private fun head(k: Beast, c: FloatArray, pal: FloatArray, vp: FloatArray, ex: Float, ey: Float, ez: Float, px: Float) {
-            val p = skin ?: return; val f = BeastGeo.plan(k); val b = heads[k.head] ?: upload(k.head) ?: return
-            GLES20.glDisable(GLES20.GL_BLEND); GLES20.glEnable(GLES20.GL_DEPTH_TEST); GLES20.glDepthMask(true); GLES20.glUseProgram(p.id)
-            GLES20.glUniformMatrix4fv(p.u("uVP"), 1, false, vp, 0); GLES20.glUniformMatrix4fv(p.u("uM"), 1, false, h, 0); GLES20.glUniform4fv(p.u("uPal"), 8, pal, 0)
-            GLES20.glUniform3f(p.u("uEye"), ex, ey, ez); GLES20.glUniform1f(p.u("uPx"), px); GLES20.glUniform1f(p.u("uFace"), 1f)
-            GLES20.glUniform4f(p.u("uMouth"), c[FaceMood.OPEN], c[FaceMood.SMILE], c[FaceMood.KISS].coerceIn(0f, 1f), c[FaceMood.TONGUE])
-            GLES20.glUniform4f(p.u("uAtMouth"), f.mouthY, f.mouthW, f.noseY, f.whiskers); GLES20.glUniform4f(p.u("uAtEye"), f.eyeX, f.eyeY, f.eyeRX, f.eyeRY)
+            val p = skin ?: return; val f = k.plan.face; val c = mo.cur
+            if (whole) { val near = mo.presence; val far = 1f / (1f + mo.hop * 1.6f); gl.shadow(rig.side(mo) + 0.04f, rig.ahead(mo) + 0.03f, 0.95f * near, 0.66f * near, 0.55f * far * near, vp) }
+            GLES20.glDisable(GLES20.GL_BLEND); GLES20.glEnable(GLES20.GL_DEPTH_TEST); GLES20.glDepthMask(true); GLES20.glUseProgram(p.id); for (a in 0..2) GLES20.glEnableVertexAttribArray(a)
+            GLES20.glUniformMatrix4fv(p.u("uVP"), 1, false, vp, 0); GLES20.glUniform3f(p.u("uEye"), ex, ey, ez); GLES20.glUniform1f(p.u("uPx"), px)
+            // ---- le visage, le même pour toutes les pièces
+            GLES20.glUniform4f(p.u("uMouth"), c[FaceMood.OPEN], c[FaceMood.SMILE], c[FaceMood.KISS].coerceIn(0f, 1f), c[FaceMood.TONGUE]); GLES20.glUniform1f(p.u("uJaw"), f.jaw)
+            GLES20.glUniform4f(p.u("uAtMouth"), f.mouthY, f.mouthW, f.noseY, f.whiskers); GLES20.glUniform4f(p.u("uAtEye"), f.eyeX, f.eyeY, f.eyeRX, f.eyeRY); GLES20.glUniform4f(p.u("uLip"), f.lobes, f.noseLine, f.teeth, f.fang)
             GLES20.glUniform4f(p.u("uLids"), (1f - c[FaceMood.BLINK_L]).coerceIn(0f, 1f), (1f - c[FaceMood.BLINK_R]).coerceIn(0f, 1f), (c[FaceMood.SMILE] * 1.3f).coerceIn(0f, 1f), c[FaceMood.BROW_UP])
             GLES20.glUniform4f(p.u("uGaze"), c[FaceMood.LOOK_X], c[FaceMood.LOOK_Y], 0f, 0f); GLES20.glUniform4f(p.u("uBrow"), f.browX, f.browY, c[FaceMood.BROW_UP], c[FaceMood.BROW_DOWN]); GLES20.glUniform3f(p.u("uBrowInk"), f.brow[0], f.brow[1], f.brow[2])
-            GLES20.glBindBuffer(GLES20.GL_ARRAY_BUFFER, b.v); GLES20.glBindBuffer(GLES20.GL_ELEMENT_ARRAY_BUFFER, b.i)
-            for (a in 0..2) GLES20.glEnableVertexAttribArray(a)
-            GLES20.glVertexAttribPointer(0, 3, GLES20.GL_FLOAT, false, 32, 0); GLES20.glVertexAttribPointer(1, 3, GLES20.GL_FLOAT, false, 32, 12); GLES20.glVertexAttribPointer(2, 2, GLES20.GL_FLOAT, false, 32, 24)
-            GLES20.glDrawElements(GLES20.GL_TRIANGLES, b.n, GLES20.GL_UNSIGNED_SHORT, 0)
+            GLES20.glUniform4fv(p.u("uIris"), 1, f.iris, 0); GLES20.glUniform4f(p.u("uPupil"), f.pupil[0], f.pupil[1], f.pupil[2], f.lash); GLES20.glUniform4f(p.u("uCheek"), f.cheekX, f.cheekUp, f.blush, f.lips)
+            rig.draw(k, mo, whole) { mesh, m, colors, look, face -> (bufs[mesh] ?: upload(mesh))?.let { b ->
+                GLES20.glUniformMatrix4fv(p.u("uM"), 1, false, m, 0); GLES20.glUniform4fv(p.u("uPal"), 8, colors, 0); GLES20.glUniform1f(p.u("uFace"), if (face) 1f else 0f)
+                GLES20.glUniform4fv(p.u("uCoat"), 1, look.coat, 0); GLES20.glUniform4fv(p.u("uGrow"), 1, look.grow, 0); GLES20.glUniform4fv(p.u("uSway"), 1, look.sway, 0); GLES20.glUniform4fv(p.u("uCurl"), 1, look.curl, 0)
+                GLES20.glBindBuffer(GLES20.GL_ARRAY_BUFFER, b.v); GLES20.glBindBuffer(GLES20.GL_ELEMENT_ARRAY_BUFFER, b.i)
+                GLES20.glVertexAttribPointer(0, 3, GLES20.GL_FLOAT, false, 32, 0); GLES20.glVertexAttribPointer(1, 3, GLES20.GL_FLOAT, false, 32, 12); GLES20.glVertexAttribPointer(2, 2, GLES20.GL_FLOAT, false, 32, 24)
+                GLES20.glDrawElements(GLES20.GL_TRIANGLES, b.n, GLES20.GL_UNSIGNED_SHORT, 0)
+            } }
             for (a in 0..2) GLES20.glDisableVertexAttribArray(a)
             GLES20.glBindBuffer(GLES20.GL_ARRAY_BUFFER, 0); GLES20.glBindBuffer(GLES20.GL_ELEMENT_ARRAY_BUFFER, 0)
         }
@@ -184,7 +164,7 @@ internal class MirrorGlView(ctx: Context, private val stage: MirrorStage) : Pace
             val v = ByteBuffer.allocateDirect(q.v.size * 4).order(ByteOrder.nativeOrder()); v.asFloatBuffer().put(q.v); val i = ByteBuffer.allocateDirect(q.idx.size * 2).order(ByteOrder.nativeOrder()); i.asShortBuffer().put(q.idx)
             GLES20.glBindBuffer(GLES20.GL_ARRAY_BUFFER, ids[0]); GLES20.glBufferData(GLES20.GL_ARRAY_BUFFER, q.v.size * 4, v, GLES20.GL_STATIC_DRAW)
             GLES20.glBindBuffer(GLES20.GL_ELEMENT_ARRAY_BUFFER, ids[1]); GLES20.glBufferData(GLES20.GL_ELEMENT_ARRAY_BUFFER, q.idx.size * 2, i, GLES20.GL_STATIC_DRAW)
-            return Buf(ids[0], ids[1], q.idx.size).also { heads[name] = it }
+            return Buf(ids[0], ids[1], q.idx.size).also { bufs[name] = it }
         }
 
         // ------------------------------------------------------------------ le décor
@@ -218,7 +198,7 @@ internal class MirrorGlView(ctx: Context, private val stage: MirrorStage) : Pace
             GLES20.glBindFramebuffer(GLES20.GL_FRAMEBUFFER, ids[0]); GLES20.glFramebufferTexture2D(GLES20.GL_FRAMEBUFFER, GLES20.GL_COLOR_ATTACHMENT0, GLES20.GL_TEXTURE_2D, ids[1], 0); GLES20.glFramebufferRenderbuffer(GLES20.GL_FRAMEBUFFER, GLES20.GL_DEPTH_ATTACHMENT, GLES20.GL_RENDERBUFFER, ids[2])
             if (GLES20.glCheckFramebufferStatus(GLES20.GL_FRAMEBUFFER) == GLES20.GL_FRAMEBUFFER_COMPLETE) {
                 GLES20.glViewport(0, 0, n, n); GLES20.glDepthMask(true); GLES20.glClearColor(0f, 0f, 0f, 0f); GLES20.glClear(GLES20.GL_COLOR_BUFFER_BIT or GLES20.GL_DEPTH_BUFFER_BIT)
-                val mid = BeastGeo.NECK + BeastGeo.HEAD + (if (k == Beast.LION) 0.02f else 0.16f); val t = if (k == Beast.LION) 2.44f else 2.02f; val d = t / 2f / tan(0.2f)
+                val mid = BeastGeo.NECK + BeastGeo.HEAD + k.plan.shot[0]; val t = k.plan.shot[1]; val d = t / 2f / tan(0.2f)
                 MascotDraw.camera(shotVp, 0.40f, 1f, -d * 0.10f, mid + d * 0.04f, d, 0f, mid, 0f)
                 val mo = BeastMotion(1); mo.still(f); animal(k, mo, shotVp, -d * 0.10f, mid + d * 0.04f, d, t / n * 1.25f, false)
                 val buf = ByteBuffer.allocateDirect(n * n * 4).order(ByteOrder.nativeOrder()); GLES20.glReadPixels(0, 0, n, n, GLES20.GL_RGBA, GLES20.GL_UNSIGNED_BYTE, buf)
@@ -243,7 +223,6 @@ internal class MirrorGlView(ctx: Context, private val stage: MirrorStage) : Pace
 
     private companion object {
         const val RING_Z = -1.02f; const val SHOT = 256
-        val SIDES = floatArrayOf(-1f, 1f)
         /** Étoiles : place, taille. Plumes : place, taille, inclinaison. */
         val STARS = arrayOf(floatArrayOf(-1.22f, 2.72f, -0.55f, 0.105f), floatArrayOf(1.18f, 2.86f, -0.60f, 0.135f), floatArrayOf(-1.36f, 1.02f, -0.35f, 0.125f), floatArrayOf(1.42f, 1.62f, -0.45f, 0.110f), floatArrayOf(0.52f, 3.12f, -0.75f, 0.070f))
         val FEATHERS = arrayOf(floatArrayOf(-1.40f, 1.98f, -0.40f, 0.36f, 0.45f), floatArrayOf(1.34f, 2.30f, -0.50f, 0.40f, -0.50f), floatArrayOf(-0.78f, 3.02f, -0.75f, 0.28f, -0.75f))
