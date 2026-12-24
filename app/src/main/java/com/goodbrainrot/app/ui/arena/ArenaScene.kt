@@ -317,6 +317,8 @@ internal class ArenaScene(first: Buddy, growth: Int, private val picture: (Strin
         light.focusNear = d - 1.7f; light.focusFar = d + 1.9f + 1.4f * k; light.blurNear = 0.26f; light.blurFar = 0.16f
     }
     private fun lighting() {
+        // de loin, dix couches de poils se voient comme quatorze : les plus fines sont pour les gros plans du menu
+        beasts.layers = (if (phase == Phase.PET) CLOSE else AFAR)[step]
         // fin d'après-midi en forêt : un soleil bas et doré passe entre les troncs ; l'ombre est fraîche, un peu verte
         val l = light; l.set(l.keyDir, -0.62f, 0.62f, 0.34f); l.set(l.keyCol, 3.30f, 2.42f, 1.50f); l.set(l.sky, 0.36f, 0.54f, 0.62f); l.set(l.ground, 0.26f, 0.19f, 0.12f); l.set(l.rim, 4.4f, 2.9f, 1.5f); l.set(l.fog, 0.040f, 0.090f, 0.095f); l.fogK = 0.15f; l.fogStart = camD + 2.2f; l.expo = 0.62f
         l.grade[0] = 0.55f; l.grade[1] = 0.34f; l.grade[2] = 1.06f; l.spotCol.fill(0f); l.set(l.fade, 0.16f, 0.22f, 0.17f)
@@ -409,7 +411,7 @@ internal class ArenaScene(first: Buddy, growth: Int, private val picture: (Strin
     /** Graines en suspension. */
     private var motes = 36
     /** Le téléphone peine : moins de couches de poils et de graines, puis plus de curieux. Retenu pour les visites suivantes. */
-    private fun rung(k: Int) { step = k; beasts.layers = intArrayOf(14, 10, 7)[k]; motes = intArrayOf(36, 22, 12)[k]; watched = k < 2 }
+    private fun rung(k: Int) { step = k; motes = intArrayOf(36, 22, 12)[k]; watched = k < 2 }
     override fun lighten(): Boolean { if (step >= 2) return false; rung(step + 1); return true }
     override fun enrich(): Boolean { if (step <= 0) return false; rung(step - 1); return true }
     init { rung(step) }
@@ -418,6 +420,7 @@ internal class ArenaScene(first: Buddy, growth: Int, private val picture: (Strin
     fun time() = clock
 
     companion object {
+        private val CLOSE = intArrayOf(14, 10, 8); private val AFAR = intArrayOf(10, 8, 6)
         /** Cran d'allègement trouvé sur ce téléphone. */
         private var step = 0
         const val CLEARING = 0; const val GARDEN = 1; const val MARK = 0.78f; const val FACE = 56f
