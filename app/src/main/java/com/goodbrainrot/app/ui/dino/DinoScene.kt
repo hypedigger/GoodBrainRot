@@ -163,7 +163,7 @@ internal class DinoScene(@Volatile private var species: Species, private val kno
         follow[0] += ((b?.x ?: 0f) * lerp(0.55f, 1f, nearS) - follow[0]) * k; follow[1] += ((if (mind == null || mood == Mood.EGG) 0.48f else top) - follow[1]) * k; follow[2] += ((b?.z ?: 0f) * lerp(0.55f, 1f, nearS) - follow[2]) * k
         // pour la photo, on s'approche un peu
         if (mind?.mood != Mood.POSE) near = 0f; nearS += (near - nearS) * ease(4f, dt)
-        val want = (if (asp < 1f) 5.7f else 5.3f) / zoom * (1f - 0.30f * nearS); val f0 = if (asp < 1f) lerp(62f, 46f, ((asp - 0.45f) / 0.5f).coerceIn(0f, 1f)) else 37f; val sway = sin(clock * 0.23f) * 1.6f
+        val want = (if (asp < 1f) 5.7f else 5.3f) / zoom * (1f - 0.42f * nearS); val f0 = if (asp < 1f) lerp(62f, 46f, ((asp - 0.45f) / 0.5f).coerceIn(0f, 1f)) else 37f; val sway = sin(clock * 0.23f) * 1.6f
         val cp = cos(pitch * RAD); val sx = sin((yaw + sway) * RAD) * cp; val sz = cos((yaw + sway) * RAD) * cp; val sy = sin(pitch * RAD)
         // sans traverser les murs ni le canapé : la caméra s'approche, et l'objectif s'élargit d'autant
         var d = want; val zMin = if (sy * want + follow[1] > 3.0f) -5.4f else -4.0f
@@ -203,7 +203,9 @@ internal class DinoScene(@Volatile private var species: Species, private val kno
     private fun live(md: DinoMind, dt: Float, asp: Float) {
         val b = md.body; laid += dt; md.childX = e3[0]; md.childY = e3[1]; md.childZ = e3[2]
         if (real) {
-            md.close = 2.5f; md.roam = 1.7f
+            // appelé, il s'arrête là où on le voit en entier, au-dessus des boutons : plus loin si le téléphone regarde devant
+            val dn = atan2(vm[6], sqrt(vm[2] * vm[2] + vm[10] * vm[10])) + atan(0.22f * tan(fov * 0.5f * RAD))
+            md.close = if (dn < 0.1f) 4.4f else ((e3[1] - 0.5f * plan.tall) / tan(min(dn, 1.4f))).coerceIn(2.5f, 4.4f); md.roam = 1.7f
             // devant soi, à plat ; téléphone presque à la verticale vers le sol : le haut de l'écran fait foi
             var fx = -vm[2]; var fz = -vm[10]; var l = sqrt(fx * fx + fz * fz); if (l < 0.25f) { fx = vm[1]; fz = vm[9]; l = sqrt(fx * fx + fz * fz) }
             if (l > 0.01f) { md.frontX = fx / l; md.frontZ = fz / l }
@@ -215,7 +217,7 @@ internal class DinoScene(@Volatile private var species: Species, private val kno
             // la branche est tendue vers ce point de l'écran, à hauteur de sa bouche
             val lv = if (plan.species == Species.TRI) 0.84f else 1.12f
             if (!touch(vm, e3, fov, asp, leafAt[0], leafAt[1], lv, p3)) { ray(vm, fov, asp, leafAt[0], leafAt[1], p3); for (i in 0..2) p3[i] = e3[i] + p3[i] * 3f; p3[1] = lv }
-            if (real) { val dx = p3[0] - e3[0]; val dz = p3[2] - e3[2]; val d = sqrt(dx * dx + dz * dz).coerceAtLeast(0.01f); val k = d.coerceIn(1.1f, 2.6f) / d; p3[0] = e3[0] + dx * k; p3[2] = e3[2] + dz * k }
+            if (real) { val dx = p3[0] - e3[0]; val dz = p3[2] - e3[2]; val d = sqrt(dx * dx + dz * dz).coerceAtLeast(0.01f); val k = d.coerceIn(1.1f, 3.5f) / d; p3[0] = e3[0] + dx * k; p3[2] = e3[2] + dz * k }
             else { val r = sqrt(p3[0] * p3[0] + p3[2] * p3[2]); if (r > 2.1f) { p3[0] *= 2.1f / r; p3[2] *= 2.1f / r } }
             val k = ease(9f, dt); if (!leafOut) { md.leafX = p3[0]; md.leafY = p3[1]; md.leafZ = p3[2] } else { md.leafX += (p3[0] - md.leafX) * k; md.leafY += (p3[1] - md.leafY) * k; md.leafZ += (p3[2] - md.leafZ) * k }
         }
