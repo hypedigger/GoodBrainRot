@@ -102,8 +102,8 @@ internal object BodyToys {
     }.build()
 
     /** La pomme malaxée : une petite noix de compote crème, molle, avec quelques miettes de peau. */
-    fun mush(seed: Int): SMesh = MB().also { b -> val cream = rgb(0xFBE3AC); val tan = rgb(0xE9BE78); val bit = rgb(0xD0503A)
-        b.mat(0.30f) { b.blob(0f, 0f, 0f, 1f, 0.78f, 0.92f, seed * 7, 0.17f, 34, 44) { x, y, z, n -> val q = SN.vn3(x * 2.4f + seed, y * 2.4f, z * 2.4f, 3); b.paintMix(cream, tan, 0.8f * q, 0.80f + 0.20f * n); if (SN.vn3(x * 6f, y * 6f + seed, z * 6f, 8) > 0.84f) b.paint(bit) } } }.build()
+    fun mush(seed: Int): SMesh = MB().also { b -> val cream = rgb(0xFFEBB8); val tan = rgb(0xF6CF86); val bit = rgb(0xD0503A)
+        b.mat(0.55f, 0.04f) { b.blob(0f, 0f, 0f, 1f, 0.86f, 0.92f, seed * 7, 0.10f, 34, 44) { x, y, z, n -> val q = SN.vn3(x * 2.4f + seed, y * 2.4f, z * 2.4f, 3); b.paintMix(cream, tan, 0.8f * q, 0.80f + 0.20f * n); if (SN.vn3(x * 6f, y * 6f + seed, z * 6f, 8) > 0.84f) b.paint(bit) } } }.build()
 
     /** Le relief d'une moitié de cerveau, dans la direction donnée : de gros plis en serpentins. 0 au creux, 1 sur le dos. */
     private fun gyri(x: Float, y: Float, z: Float, side: Int): Float { val g = SN.fbm3(x * 1.55f + side * 7f, y * 1.55f + 3f, z * 1.35f, 2, 21); val q = abs(sin(g * 14.5f + 1.2f * z)); return q / sqrt(q * q + 0.22f) * 1.105f }
