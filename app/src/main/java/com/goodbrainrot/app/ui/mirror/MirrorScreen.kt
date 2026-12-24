@@ -218,10 +218,12 @@ internal fun MirrorScreen(onBack: () -> Unit) {
                 }
             }
             val scene: @Composable (Modifier) -> Unit = { mod ->
-                BoxWithConstraints(mod.onGloballyPositioned { room = it.boundsInWindow() }) {
+                // (le mot du haut a sa place à lui : il ne cache jamais la tête)
+                Box(mod) { BoxWithConstraints(Modifier.fillMaxSize().padding(top = if (land) 40.dp else 46.dp).onGloballyPositioned { room = it.boundsInWindow() }) {
                     val tall = MirrorStage.tall(maxWidth / maxHeight); val u = maxHeight / tall
                     // toucher l'animal : il se fait tout petit puis rebondit
                     Box(Modifier.offset(maxWidth / 2 - u * 1.1f, maxHeight * (1f - MirrorStage.floor(tall)) - u * 2.9f).size(u * 2.2f, u * 2.9f).pointerInput(Unit) { detectTapGestures { touched = true; stage.poke(); SoundEngine.playZenPop() } })
+                    }
                     val hint = when {
                         sheet != CamSheet.NONE -> 0
                         watching && alone -> R.string.mirror_where
