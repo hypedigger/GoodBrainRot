@@ -259,7 +259,7 @@ internal class ArenaScene(first: Buddy, growth: Int, private val picture: (Strin
         when (f.act) {
             Act.READY -> { r.stepL = max(0f, sin(clock * 7f + sd)) * 0.35f; r.stepR = max(0f, -sin(clock * 7f + sd)) * 0.35f; r.rollTo = 3f * sin(clock * 7f + sd); r.mood = if (giggle > 0.5f) Mood.LAUGH else if (f.ready >= 0f) Mood.GLAD else Mood.CALM
                 // ce qu'il tient reste levé, à l'écart des visages
-                if (f.side < 0) { r.ha = 14f + 5f * sin(clock * 3.1f); r.hz = -0.02f; r.hx = 0.50f; r.hy = 0.80f + 0.02f * sin(clock * 3.1f); r.hout = 6f } else { r.ha = 10f + 5f * sin(clock * 2.7f); r.hz = 0.36f; r.hx = 0.36f; r.hy = 0.74f + 0.02f * sin(clock * 2.7f); r.hout = 2f }
+                if (f.side < 0) { r.ha = 14f + 5f * sin(clock * 3.1f); r.hz = -0.02f; r.hx = 0.50f; r.hy = 0.80f + 0.02f * sin(clock * 3.1f); r.hout = 6f } else { r.ha = -4f + 5f * sin(clock * 2.7f); r.hz = -0.12f; r.hx = 0.50f; r.hy = 0.80f + 0.02f * sin(clock * 2.7f); r.hout = -6f }
                 if (giggle > 0f) { r.squashTo = 1f + 0.05f * giggle * sin(clock * 30f); r.headNod = -6f * giggle }
                 if (other.act == Act.WINDUP && f.side < 0) r.mood = Mood.WOW }
             Act.WINDUP -> { val k = (t / f.b.windup).coerceIn(0f, 1f); r.leanTo = -14f - 8f * k; r.twistTo = sd * 26f; r.squashTo = 0.90f - 0.10f * k; r.hx = 0.38f; r.hy = 1.02f; r.hz = -0.16f; r.ha = -48f - 22f * k + 5f * k * sin(t * 44f); r.ox = 0.34f; r.oy = 0.62f; r.oz = 0.36f; r.mood = Mood.FIERCE; r.quick = 11f; r.rollTo = 2.5f * k * sin(t * 40f); r.stepR = 0.4f * k }
