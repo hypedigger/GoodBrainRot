@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="activity_body">Путешествие по телу</string>
+    <string name="body_again">Откусить ещё</string>
+    <string name="body_mouth">Рот</string>
+    <string name="body_throat">Пищевод</string>
+    <string name="body_stomach">Желудок</string>
+    <string name="body_intestine">Кишечник</string>
+    <string name="body_blood">Кровь</string>
+    <string name="body_heart">Сердце</string>
+    <string name="body_lungs">Лёгкие</string>
+    <string name="body_brain">Мозг</string>
+    <string name="body_say_mouth">Зубы измельчают яблоко на крошечные кусочки.</string>
+    <string name="body_say_throat">Пищевод сжимается и проталкивает кусочек в желудок.</string>
+    <string name="body_say_stomach">Желудок месит яблоко, как тесто.</string>
+    <string name="body_say_intestine">Кишечник берёт из яблока всё полезное и отдаёт крови.</string>
+    <string name="body_say_blood">Красные клетки крови разносят кислород из воздуха по всему телу.</string>
+    <string name="body_say_heart">Сердце бьётся днём и ночью, чтобы кровь двигалась.</string>
+    <string name="body_say_lungs">В лёгких воздух, которым ты дышишь, попадает в кровь.</string>
+    <string name="body_say_brain">Твой мозг думает и управляет всем телом.</string>
+</resources>

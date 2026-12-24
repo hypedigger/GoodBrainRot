@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="activity_body">El viaje por el cuerpo</string>
+    <string name="body_again">Otro mordisco</string>
+    <string name="body_mouth">La boca</string>
+    <string name="body_throat">El esófago</string>
+    <string name="body_stomach">El estómago</string>
+    <string name="body_intestine">El intestino</string>
+    <string name="body_blood">La sangre</string>
+    <string name="body_heart">El corazón</string>
+    <string name="body_lungs">Los pulmones</string>
+    <string name="body_brain">El cerebro</string>
+    <string name="body_say_mouth">Los dientes trituran la manzana en trocitos muy pequeños.</string>
+    <string name="body_say_throat">El esófago aprieta y empuja el bocado hasta el estómago.</string>
+    <string name="body_say_stomach">El estómago amasa la manzana como una masa.</string>
+    <string name="body_say_intestine">El intestino guarda lo mejor de la manzana y se lo da a la sangre.</string>
+    <string name="body_say_blood">Los glóbulos rojos llevan el oxígeno del aire por todo tu cuerpo.</string>
+    <string name="body_say_heart">El corazón late día y noche para mover la sangre.</string>
+    <string name="body_say_lungs">En los pulmones, el aire que respiras pasa a la sangre.</string>
+    <string name="body_say_brain">Tu cerebro piensa y dirige todo tu cuerpo.</string>
+</resources>

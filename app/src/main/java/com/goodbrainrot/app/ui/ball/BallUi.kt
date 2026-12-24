@@ -237,7 +237,7 @@ private fun Hand(stage: BallStage) {
         finger(p, u * 0.15f, a)
     }
 }
-private fun DrawScope.finger(tip: Offset, s: Float, a: Float) = rotate(-18f, tip) {
+internal fun DrawScope.finger(tip: Offset, s: Float, a: Float) = rotate(-18f, tip) {
     val ink = QuizInk.copy(alpha = a); val skin = Color.White.copy(alpha = a); val w = s * 0.075f
     fun part(x: Float, y: Float, ww: Float, h: Float) { val o = Offset(tip.x + x * s, tip.y + y * s); val z = Size(ww * s, h * s); val c = CornerRadius(min(ww, h) * s / 2f); drawRoundRect(ink, o - Offset(w, w), Size(z.width + 2 * w, z.height + 2 * w), CornerRadius(c.x + w)); }
     fun fill(x: Float, y: Float, ww: Float, h: Float) = drawRoundRect(skin, Offset(tip.x + x * s, tip.y + y * s), Size(ww * s, h * s), CornerRadius(min(ww, h) * s / 2f))

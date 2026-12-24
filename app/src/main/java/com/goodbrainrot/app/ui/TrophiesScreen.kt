@@ -54,7 +54,6 @@ import androidx.compose.ui.unit.sp
 import com.goodbrainrot.app.QuizType
 import com.goodbrainrot.app.R
 import com.goodbrainrot.app.Settings
-import com.goodbrainrot.app.data.AgeBand
 import com.goodbrainrot.app.data.HighScores
 import com.goodbrainrot.app.data.Profiles
 import com.goodbrainrot.app.data.ScoreEntry
@@ -79,12 +78,11 @@ private class GameRecord(val route: String, val name: String, val icon: Int, val
 
 @Composable
 fun TrophiesScreen(onOpenActivity: (String) -> Unit, onBack: () -> Unit) {
-    val context = LocalContext.current
     val profile by Profiles.version
     val stats = Stats.version.intValue
     val scores = HighScores.version.value
     val child = remember(profile) { Profiles.current() }
-    val album = remember(profile, stats) { albumCount(context) }
+    val album = rememberAlbum(profile, stats)?.let { albumCount(it) }
     val quizStars by Settings.quizStars
     val circuits by Settings.vroumStars
     val precision by Settings.gardenPrecision
@@ -103,6 +101,8 @@ fun TrophiesScreen(onOpenActivity: (String) -> Unit, onBack: () -> Unit) {
         Triple(Routes.BUBBLES, R.string.activity_bubbles, 0) to (Routes.BUBBLES !in records),
         Triple(Routes.ARENA, R.string.activity_arena, R.drawable.ic_arena) to (Routes.ARENA !in records),
         Triple(Routes.STARS, R.string.activity_stars, 0) to (Routes.STARS !in records),
+        Triple(Routes.JUMP, R.string.activity_jump, R.drawable.ic_jump) to (Routes.JUMP !in records),
+        Triple(Routes.TOSS, R.string.activity_toss, R.drawable.ic_toss) to (Routes.TOSS !in records),
         Triple(Routes.BALL, R.string.activity_ball, R.drawable.ic_ball) to (Routes.BALL !in records),
         Triple(Routes.JELLY, R.string.activity_jelly, R.drawable.ic_jelly) to (jelly == 0 && Routes.JELLY !in records),
         Triple(Routes.BOAT, R.string.activity_boat, R.drawable.ic_motorboat) to (boat.first == 0),
@@ -154,7 +154,7 @@ fun TrophiesScreen(onOpenActivity: (String) -> Unit, onBack: () -> Unit) {
                         for (r in records[Routes.GARDEN].orEmpty()) RecordRow(r)
                     }
                 }
-                for ((route, name) in listOf(Routes.BUBBLES to R.string.activity_bubbles, Routes.STARS to R.string.activity_stars, Routes.BALL to R.string.activity_ball, Routes.SHMUP to R.string.activity_shmup)) {
+                for ((route, name) in listOf(Routes.BUBBLES to R.string.activity_bubbles, Routes.STARS to R.string.activity_stars, Routes.JUMP to R.string.activity_jump, Routes.TOSS to R.string.activity_toss, Routes.BALL to R.string.activity_ball, Routes.SHMUP to R.string.activity_shmup)) {
                     val list = records[route] ?: continue
                     item(key = route) {
                         Shelf(route.length * 3, stringResource(name), { GameIcon(route, 34) }, onPlay = { onOpenActivity(route) }) { for (r in list) RecordRow(r) }
@@ -206,8 +206,9 @@ private fun Shelf(seed: Int, title: String, icon: @Composable () -> Unit, onPlay
     }
 }
 
+/** [count] null : pas encore compté (le tout premier instant), les chiffres et la jauge arrivent ensuite sans rien déplacer. */
 @Composable
-private fun AlbumBanner(count: Pair<Int, Int>, onClick: () -> Unit) {
+private fun AlbumBanner(count: Pair<Int, Int>?, onClick: () -> Unit) {
     val title = stringResource(R.string.album_title)
     Row(
         Modifier.fillMaxWidth().quizPaper(2, 26.dp, color = Color(0xFFFFE3EC), lift = 6.dp)
@@ -219,9 +220,9 @@ private fun AlbumBanner(count: Pair<Int, Int>, onClick: () -> Unit) {
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 QuizText(title, maxSp = 22f, modifier = Modifier.weight(1f, fill = false))
-                QuizText("${count.first} / ${count.second}", maxSp = 17f, weight = FontWeight.Bold, color = CoinInk)
+                if (count != null) QuizText("${count.first} / ${count.second}", maxSp = 17f, weight = FontWeight.Bold, color = CoinInk)
             }
-            Gauge(count.first.toFloat() / count.second.coerceAtLeast(1), Color(0xFFE2659A), Modifier.fillMaxWidth().height(10.dp))
+            Gauge(if (count == null) 0f else count.first.toFloat() / count.second.coerceAtLeast(1), Color(0xFFE2659A), Modifier.fillMaxWidth().height(10.dp))
         }
     }
 }
@@ -410,6 +411,8 @@ private fun GameIcon(route: String, side: Int, icon: Int = R.drawable.ic_shmup) 
         quizStar(Offset(size.width * 0.42f, size.height * 0.56f), size.width * 0.34f, true)
         quizStar(Offset(size.width * 0.80f, size.height * 0.26f), size.width * 0.16f, true)
     }
+    Routes.JUMP -> Image(painterResource(R.drawable.ic_jump), null, Modifier.size(side.dp))
+    Routes.TOSS -> Image(painterResource(R.drawable.ic_toss), null, Modifier.size(side.dp))
     else -> Image(painterResource(if (route == Routes.BALL) R.drawable.ic_ball else icon), null, Modifier.size(side.dp))
 }
 
@@ -453,7 +456,7 @@ private fun gameRecords(all: Boolean): List<GameRecord> {
     val timed = listOf(
         Board(HighScores.Games.BUBBLES, Routes.BUBBLES, bubbles, R.drawable.ic_bubbles) to Settings.bubblesDurationNow(),
         Board(HighScores.Games.STARS, Routes.STARS, starRain, R.drawable.ic_star) to Settings.starsDurationNow()
-    ).filter { it.second != ARCADE_DEFAULT_DURATION && child.age != AgeBand.UNSET }.flatMap { (g, sec) ->
+    ).filter { it.second != ARCADE_DEFAULT_DURATION }.flatMap { (g, sec) ->
         val len = "%d:%02d".format(sec / 60, sec % 60)
         listOf(ArcadeLevel.CHILD to "", ArcadeLevel.EXPERT to (if (g.route == Routes.STARS) starStorm else expert) + " ").map { (lv, suffix) ->
             Board(arcadeScoreKey(g.key, lv, sec), g.route, "${g.name} · $suffix$len", g.icon)
@@ -475,7 +478,10 @@ private fun gameRecords(all: Boolean): List<GameRecord> {
         Board(HighScores.Games.BUBBLES, Routes.BUBBLES, bubbles, R.drawable.ic_bubbles),
         Board(arcadeScoreKey(HighScores.Games.BUBBLES, ArcadeLevel.EXPERT, ARCADE_DEFAULT_DURATION), Routes.BUBBLES, "$bubbles · $expert", R.drawable.ic_bubbles),
         Board(HighScores.Games.STARS, Routes.STARS, starRain, R.drawable.ic_star),
-        Board(arcadeScoreKey(HighScores.Games.STARS, ArcadeLevel.EXPERT, ARCADE_DEFAULT_DURATION), Routes.STARS, "$starRain · $starStorm", R.drawable.ic_star)
+        Board(arcadeScoreKey(HighScores.Games.STARS, ArcadeLevel.EXPERT, ARCADE_DEFAULT_DURATION), Routes.STARS, "$starRain · $starStorm", R.drawable.ic_star),
+        Board(HighScores.Games.JUMP, Routes.JUMP, stringResource(R.string.activity_jump), R.drawable.ic_jump),
+        Board(HighScores.Games.TOSS, Routes.TOSS, stringResource(R.string.activity_toss), R.drawable.ic_toss),
+        Board(HighScores.Games.TOSS_SMALL, Routes.TOSS, stringResource(R.string.activity_toss) + " · 1 2 3", R.drawable.ic_toss)
     ) + timed + com.goodbrainrot.app.ui.ball.TOWN_KEYS.mapIndexed { i, k ->
         Board(HighScores.Games.BALL + k, Routes.BALL, stringResource(R.string.activity_ball) + " · " + stringResource(com.goodbrainrot.app.ui.ball.TOWN_NAMES[i]), R.drawable.ic_ball)
     }

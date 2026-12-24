@@ -54,6 +54,7 @@
     <string name="shmup_opt_vuln">NEMICO VULNERABILE AL</string>
     <string name="shmup_opt_reset">PREDEFINITI</string>
     <string name="shmup_close">CHIUDI</string>
+    <string name="shmup_bomb">Bomba</string>
 
     <!-- Récap de stage -->
     <string name="shmup_tr_silver">ARGENTO</string>
@@ -67,7 +68,7 @@
     <string name="shmup_no_damage">NESSUN DANNO</string>
 
     <!-- Tableau des scores -->
-    <string name="shmup_your_score">IL TUO SCORE</string>
+    <string name="shmup_your_score">IL TUO PUNTEGGIO</string>
     <string name="shmup_replay">RIGIOCA</string>
     <string name="shmup_menu">MENU</string>
 

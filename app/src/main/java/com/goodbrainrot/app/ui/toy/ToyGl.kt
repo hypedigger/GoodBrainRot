@@ -1,6 +1,8 @@
 package com.goodbrainrot.app.ui.toy
 
 import android.content.Context
+import android.opengl.EGL14
+import android.opengl.EGLContext
 import android.opengl.GLES20
 import android.opengl.GLES30
 import android.opengl.GLSurfaceView
@@ -31,6 +33,8 @@ internal class ToyView(ctx: Context, val scene: ToyScene) : PacedGlView(ctx) {
         setRenderer(scene)
         renderMode = RENDERMODE_CONTINUOUSLY
     }
+    override fun onAttachedToWindow() { scene.enter(); super.onAttachedToWindow() }
+    override fun onDetachedFromWindow() { scene.leave(); super.onDetachedFromWindow() }
     override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
         super.onSizeChanged(w, h, oldw, oldh)
         if (w <= 0 || h <= 0) return
@@ -81,13 +85,24 @@ internal class ToyLight {
  * remplit la liste des objets dans [frame] ; ils sont dessinés deux fois (ombres, image), et une troisième fois à l'envers
  * sous un sol verni s'il y en a un ([mirrorY]). Aucune allocation par image. Si le téléphone refuse un programme ou un
  * tampon, [failed] passe à vrai et l'écran montre son dessin de secours.
+ *
+ * Les programmes sont compilés sur un fil à part, dans un second contexte OpenGL qui partage les siens avec la vue : ni
+ * l'interface (qui attend la première image d'une vue) ni le fil de rendu ne se figent pendant le chargement. Un
+ * téléphone qui refuse ce partage les compile un par image.
  */
 internal abstract class ToyScene(private val tag: String) : GLSurfaceView.Renderer {
     @Volatile var failed = false; private set
     @Volatile var ready = false; private set
+    @Volatile private var closed = false
+    /** Écran quitté : le chargement en cours s'arrête à la prochaine étape. */
+    fun leave() { closed = true }
+    fun enter() { closed = false }
     /** Images dessinées depuis que la scène est prête (l'écran lève le voile après quelques-unes). */
     @Volatile var frames = 0; private set
-    private var built = false
+    /** Génération du contexte dont les programmes sont prêts. */
+    @Volatile private var linked = -1
+    /** Le fil de chargement travaille encore : les images de ce moment ne disent rien de la cadence du téléphone. */
+    @Volatile private var busy = false
     protected var gen = 0; private set
     var viewW = 1; private set
     var viewH = 1; private set
@@ -99,6 +114,13 @@ internal abstract class ToyScene(private val tag: String) : GLSurfaceView.Render
     protected abstract fun frame(dt: Float)
     /** Après les objets : faisceaux, particules. */
     protected open fun glow() {}
+    /** Avant les objets : un décor calculé point par point (ciel, planètes) ; profondeur éteinte, masque des lueurs à zéro. */
+    protected open fun backdrop() {}
+    /** Programmes propres à la scène (sommets, points), dans l'ordre de [extra]. */
+    protected open val sources: List<Pair<String, String>> get() = emptyList()
+    protected var extra: Array<ToyProg> = emptyArray(); private set
+    /** Sur le fil de chargement, programmes prêts : fabriquer des images ; rendre la main dès que [stop] est vrai. */
+    protected open fun bake(progs: Array<ToyProg>, stop: () -> Boolean) {}
     /** Hauteur du sol verni, ou NaN. */
     protected open val mirrorY: Float get() = Float.NaN
 
@@ -107,12 +129,12 @@ internal abstract class ToyScene(private val tag: String) : GLSurfaceView.Render
     private val mvp = FloatArray(16); private val mir = FloatArray(16)
     protected val eye = FloatArray(3); protected val right = floatArrayOf(1f, 0f, 0f); protected val up = floatArrayOf(0f, 1f, 0f)
     private var near = 0.3f; private var far = 120f
-    protected fun camera(ex: Float, ey: Float, ez: Float, tx: Float, ty: Float, tz: Float, fov: Float, nearZ: Float = 0.3f, farZ: Float = 120f, shiftY: Float = 0f) {
+    protected fun camera(ex: Float, ey: Float, ez: Float, tx: Float, ty: Float, tz: Float, fov: Float, nearZ: Float = 0.3f, farZ: Float = 120f, shiftY: Float = 0f, shiftX: Float = 0f, ux: Float = 0f, uy: Float = 1f, uz: Float = 0f) {
         near = nearZ; far = farZ
         eye[0] = ex; eye[1] = ey; eye[2] = ez
         Matrix.perspectiveM(proj, 0, fov, viewW.toFloat() / max(1, viewH), nearZ, farZ)
-        proj[9] = shiftY           // décentrement : le sujet monte ou descend sans changer la perspective
-        Matrix.setLookAtM(view, 0, ex, ey, ez, tx, ty, tz, 0f, 1f, 0f)
+        proj[8] = shiftX; proj[9] = shiftY           // décentrement : le sujet se déplace sans changer la perspective
+        Matrix.setLookAtM(view, 0, ex, ey, ez, tx, ty, tz, ux, uy, uz)
         Matrix.multiplyMM(vp, 0, proj, 0, view, 0)
         for (k in 0..2) { right[k] = view[k * 4]; up[k] = view[k * 4 + 1] }
     }
@@ -173,7 +195,8 @@ internal abstract class ToyScene(private val tag: String) : GLSurfaceView.Render
     private var fbo = 0; private var tCol = 0; private var tDep = 0
     private val sFbo = IntArray(4); private val sTex = IntArray(4)      // 0,1 : quart (flou) ; 2,3 : huitième (halo)
     private var shFbo = 0; private var shTex = 0
-    private var bw = 0; private var bh = 0
+    protected var bw = 0; private set
+    protected var bh = 0; private set
     private var last = 0L
 
     protected val solid = FxBatch(700); protected val soft = FxBatch(900)
@@ -186,26 +209,74 @@ internal abstract class ToyScene(private val tag: String) : GLSurfaceView.Render
     }
 
     override fun onSurfaceCreated(unused: GL10?, config: EGLConfig?) {
-        gen = ++genCounter; bw = 0; bh = 0; shTex = 0; built = false
+        gen = ++genCounter; bw = 0; bh = 0; shTex = 0; quad = 0; todo = null; slow.clear()
+        val g = gen; val dpy = EGL14.eglGetCurrentDisplay(); val ctx = EGL14.eglGetCurrentContext()
+        Thread({ aside(g, dpy, ctx) }, "$tag-gl").apply { isDaemon = true; priority = Thread.NORM_PRIORITY - 1; start() }
+    }
+
+    private fun sourceList(): List<Pair<String, String>> = listOf(
+        ToyShaders.LIT_VS to ToyShaders.LIT_FS, ToyShaders.DEPTH_VS to ToyShaders.DEPTH_FS, ToyShaders.LIT_VS to ToyShaders.BEAM_FS, ToyShaders.LIT_VS to ToyShaders.WATER_FS, ToyShaders.FX_VS to ToyShaders.FX_FS,
+        ToyShaders.POST_VS to ToyShaders.DOWN_FS, ToyShaders.POST_VS to ToyShaders.BRIGHT_FS, ToyShaders.POST_VS to ToyShaders.BLUR_FS, ToyShaders.POST_VS to ToyShaders.FINAL_FS) + sources
+
+    private fun install(p: List<ToyProg>, g: Int) = synchronized(this) {
+        if (g != gen) return@synchronized
+        lit = p[0]; depth = p[1]; beamP = p[2]; waterP = p[3]; fxP = p[4]; down = p[5]; bright = p[6]; blur = p[7]; fin = p[8]
+        extra = Array(p.size - 9) { p[9 + it] }; linked = g
+    }
+
+    /** Le fil de chargement : un contexte partagé avec celui de la vue, sur une surface d'un point. */
+    private fun aside(g: Int, dpy: android.opengl.EGLDisplay, share: EGLContext) {
+        val t0 = System.nanoTime(); val stop = { closed || g != gen }; busy = true
+        var ctx = EGL14.EGL_NO_CONTEXT; var surf = EGL14.EGL_NO_SURFACE; var step = false
         try {
-            lit = link(ToyShaders.LIT_VS, ToyShaders.LIT_FS); depth = link(ToyShaders.DEPTH_VS, ToyShaders.DEPTH_FS)
-            beamP = link(ToyShaders.LIT_VS, ToyShaders.BEAM_FS); waterP = link(ToyShaders.LIT_VS, ToyShaders.WATER_FS); fxP = link(ToyShaders.FX_VS, ToyShaders.FX_FS)
-            down = link(ToyShaders.POST_VS, ToyShaders.DOWN_FS); bright = link(ToyShaders.POST_VS, ToyShaders.BRIGHT_FS)
-            blur = link(ToyShaders.POST_VS, ToyShaders.BLUR_FS); fin = link(ToyShaders.POST_VS, ToyShaders.FINAL_FS)
+            val cfg = arrayOfNulls<android.opengl.EGLConfig>(1); val n = IntArray(1)
+            val want = intArrayOf(EGL14.EGL_RENDERABLE_TYPE, 0x40, EGL14.EGL_SURFACE_TYPE, EGL14.EGL_PBUFFER_BIT, EGL14.EGL_RED_SIZE, 8, EGL14.EGL_GREEN_SIZE, 8, EGL14.EGL_BLUE_SIZE, 8, EGL14.EGL_NONE)
+            if (EGL14.eglChooseConfig(dpy, want, 0, cfg, 0, 1, n, 0) && n[0] > 0) {
+                ctx = EGL14.eglCreateContext(dpy, cfg[0], share, intArrayOf(EGL14.EGL_CONTEXT_CLIENT_VERSION, 3, EGL14.EGL_NONE), 0)
+                if (ctx != EGL14.EGL_NO_CONTEXT) surf = EGL14.eglCreatePbufferSurface(dpy, cfg[0], intArrayOf(EGL14.EGL_WIDTH, 1, EGL14.EGL_HEIGHT, 1, EGL14.EGL_NONE), 0)
+            }
+            if (ctx == EGL14.EGL_NO_CONTEXT || surf == EGL14.EGL_NO_SURFACE || !EGL14.eglMakeCurrent(dpy, surf, surf, ctx)) { Log.w(tag, "no shared context: one program per frame"); todo = ArrayList(sourceList()); todoGen = g; return }
+            step = true
+            val out = ArrayList<ToyProg>()
+            for ((v, f) in sourceList()) { if (stop()) return; out.add(link(v, f)) }
+            GLES20.glFinish()
+            install(out, g)
+            Log.i(tag, "programs ready in ${(System.nanoTime() - t0) / 1_000_000} ms, aside")
+            if (!stop()) { bake(Array(out.size - 9) { out[9 + it] }, stop); GLES20.glFinish() }
+        } catch (t: Throwable) { if (!stop()) { Log.e(tag, if (step) "shaders" else "shared context", t); failed = true } }
+        finally {
+            if (g == gen) busy = false
+            if (ctx != EGL14.EGL_NO_CONTEXT) { EGL14.eglMakeCurrent(dpy, EGL14.EGL_NO_SURFACE, EGL14.EGL_NO_SURFACE, EGL14.EGL_NO_CONTEXT); if (surf != EGL14.EGL_NO_SURFACE) EGL14.eglDestroySurface(dpy, surf); EGL14.eglDestroyContext(dpy, ctx) }
+            EGL14.eglReleaseThread()
+        }
+    }
+
+    // ---- sans contexte partagé : un programme par image, sur le fil de rendu
+    @Volatile private var todo: ArrayList<Pair<String, String>>? = null; @Volatile private var todoGen = -1
+    private val slow = ArrayList<ToyProg>()
+    private fun oneMore() {
+        val q = todo ?: return; if (todoGen != gen) return
+        if (slow.size < q.size) { val (v, f) = q[slow.size]; slow.add(link(v, f)) }
+        else { install(slow, gen); slow.clear(); todo = null; bake(extra) { false } }
+    }
+    private fun makeQuad() {
+        run {
             val ids = IntArray(1); GLES20.glGenBuffers(1, ids, 0); quad = ids[0]
             val fb = ByteBuffer.allocateDirect(24).order(ByteOrder.nativeOrder()).asFloatBuffer(); fb.put(floatArrayOf(-1f, -1f, 3f, -1f, -1f, 3f)).position(0)
             GLES20.glBindBuffer(GLES20.GL_ARRAY_BUFFER, quad); GLES20.glBufferData(GLES20.GL_ARRAY_BUFFER, 24, fb, GLES20.GL_STATIC_DRAW)
-            built = true
-        } catch (t: Throwable) { Log.e(tag, "shaders", t); failed = true }
+        }
     }
     override fun onSurfaceChanged(unused: GL10?, width: Int, height: Int) { viewW = max(1, width); viewH = max(1, height) }
 
     override fun onDrawFrame(unused: GL10?) {
         GLES20.glBindFramebuffer(GLES20.GL_FRAMEBUFFER, 0)
-        if (failed || !built || !ready) { GLES20.glClearColor(light.fade[0], light.fade[1], light.fade[2], 1f); GLES20.glClear(GLES20.GL_COLOR_BUFFER_BIT); last = 0L; return }
+        if (!failed && todo != null) try { oneMore() } catch (t: Throwable) { Log.e(tag, "shaders", t); failed = true }
+        if (failed || linked != gen || !ready) { GLES20.glClearColor(light.fade[0], light.fade[1], light.fade[2], 1f); GLES20.glClear(GLES20.GL_COLOR_BUFFER_BIT); last = 0L; return }
         val now = FramePacer.glTime()
+        if (last != 0L) pace((now - last) / 1e6f)
         val dt = if (last == 0L) 0.016f else ((now - last) / 1e9f).coerceIn(0f, 0.05f); last = now
-        try { if (bw != viewW || bh != viewH) buffers() } catch (t: Throwable) { Log.e(tag, "buffers", t); failed = true; return }
+        if (quad == 0) makeQuad()
+        try { if (bw != max(1, (viewW * sharp).toInt()) || bh != max(1, (viewH * sharp).toInt())) buffers() } catch (t: Throwable) { Log.e(tag, "buffers", t); failed = true; return }
         clock += dt
         count = 0
         frame(dt)
@@ -225,6 +296,8 @@ internal abstract class ToyScene(private val tag: String) : GLSurfaceView.Render
         GLES20.glBindFramebuffer(GLES20.GL_FRAMEBUFFER, fboMs); GLES20.glViewport(0, 0, bw, bh)
         val f = light.fog; fun g(x: Float) = sqrt((x * light.expo * (2.51f * x * light.expo + 0.03f) / (x * light.expo * (2.43f * x * light.expo + 0.59f) + 0.14f)).coerceIn(0f, 1f))
         GLES20.glClearColor(g(f[0]), g(f[1]), g(f[2]), 0f); GLES20.glClear(GLES20.GL_COLOR_BUFFER_BIT or GLES20.GL_DEPTH_BUFFER_BIT)
+        GLES20.glDisable(GLES20.GL_DEPTH_TEST); GLES20.glDepthMask(false); backdrop()
+        GLES20.glBindFramebuffer(GLES20.GL_FRAMEBUFFER, fboMs); GLES20.glDisable(GLES20.GL_BLEND); GLES20.glDisable(GLES20.GL_SCISSOR_TEST); GLES20.glEnable(GLES20.GL_DEPTH_TEST); GLES20.glDepthMask(true); for (i in 0..3) GLES20.glEnableVertexAttribArray(i)
         val p = lit!!
         if (!mirrorY.isNaN()) {
             // reflet dans le plancher : la même scène, vue d'un œil retourné sous le sol
@@ -238,13 +311,27 @@ internal abstract class ToyScene(private val tag: String) : GLSurfaceView.Render
         // sols vernis et objets translucides : mélangés, sans toucher au masque des lueurs
         GLES20.glEnable(GLES20.GL_BLEND); GLES20.glBlendFuncSeparate(GLES20.GL_SRC_ALPHA, GLES20.GL_ONE_MINUS_SRC_ALPHA, GLES20.GL_ZERO, GLES20.GL_ONE)
         for (k in 0 until count) { val i = items[k]; if (i.kind == 1f) draw(p, i) }
-        for (k in 0 until count) { val i = items[k]; if (i.tint[3] <= 0.99f && i.kind != 1f) draw(p, i) }
+        // une bulle de verre ne montre que sa face avant : sinon ses deux côtés se disputent la place, en dents de scie
+        for (k in 0 until count) { val i = items[k]; if (i.tint[3] <= 0.99f && i.kind != 1f) { if (i.kind == 4f) GLES20.glEnable(GLES20.GL_CULL_FACE); draw(p, i); GLES20.glDisable(GLES20.GL_CULL_FACE) } }
         GLES20.glDisable(GLES20.GL_BLEND)
         for (k in 0 until count) { val i = items[k]; if (i.kind == WATER) { val w = waterP!!; lights(w, vp, eye[1]); water(w); draw(w, i) } }
         glow()
         GLES20.glDepthMask(true); GLES20.glDisable(GLES20.GL_BLEND)
         post()
         if (frames < 1000) frames++
+    }
+
+    // ---- finesse : si le téléphone ne tient pas la cadence, l'image est calculée un peu plus petite, puis agrandie
+    private var sharp = 1f; private var sum = 0f; private var cnt = 0; private var late = 0; private var reports = 0; private var calm = 0; private var retries = 0
+    private fun pace(ms: Float) {
+        if (frames < 60 || busy || ms > 250f || FramePacer.calm) { sum = 0f; cnt = 0; late = 0; return }
+        sum += ms; cnt++; if (ms > 25f) late++
+        if (cnt < 90) return
+        val mean = sum / cnt; if (reports++ < 40) Log.i(tag, "pace: mean %.1f ms, %d of %d late, %dx%d".format(java.util.Locale.ROOT, mean, late, cnt, bw, bh))
+        if (mean > 24f && sharp > 0.56f) { sharp *= 0.86f; calm = 0 }
+        // une gêne passagère (une autre appli, un téléchargement) ne condamne pas toute la visite : on réessaie, trois fois
+        else if (mean < 17.4f && sharp < 1f && retries < 3 && ++calm >= 6) { sharp = min(1f, sharp / 0.86f); calm = 0; retries++ }
+        sum = 0f; cnt = 0; late = 0
     }
 
     /** Uniformes propres à la mer (îles, couleurs). */
@@ -344,7 +431,7 @@ internal abstract class ToyScene(private val tag: String) : GLSurfaceView.Render
             GLES20.glDeleteFramebuffers(2, intArrayOf(fboMs, fbo), 0); GLES20.glDeleteRenderbuffers(2, intArrayOf(rbC, rbD), 0)
             GLES20.glDeleteTextures(2, intArrayOf(tCol, tDep), 0); GLES20.glDeleteTextures(4, sTex, 0); GLES20.glDeleteFramebuffers(4, sFbo, 0)
         }
-        bw = viewW; bh = viewH
+        bw = max(1, (viewW * sharp).toInt()); bh = max(1, (viewH * sharp).toInt())
         if (shTex == 0) {
             shTex = texture(GLES30.GL_DEPTH_COMPONENT24, SHADOW, SHADOW, GLES20.GL_DEPTH_COMPONENT, GLES20.GL_UNSIGNED_INT, GLES20.GL_LINEAR)
             GLES20.glTexParameteri(GLES20.GL_TEXTURE_2D, GLES30.GL_TEXTURE_COMPARE_MODE, GLES30.GL_COMPARE_REF_TO_TEXTURE); GLES20.glTexParameteri(GLES20.GL_TEXTURE_2D, GLES30.GL_TEXTURE_COMPARE_FUNC, GLES20.GL_LEQUAL)
@@ -369,15 +456,21 @@ internal abstract class ToyScene(private val tag: String) : GLSurfaceView.Render
         Log.i(tag, "buffers ${bw}x$bh, $samples samples")
     }
 
+    /** Dessine le triangle plein écran avec le programme courant (depuis [backdrop]). */
+    protected fun fullTri() {
+        for (i in 1..4) GLES20.glDisableVertexAttribArray(i); GLES20.glEnableVertexAttribArray(0)
+        GLES20.glBindBuffer(GLES20.GL_ARRAY_BUFFER, quad); GLES20.glVertexAttribPointer(0, 2, GLES20.GL_FLOAT, false, 0, 0); tri()
+    }
+
     private fun compile(type: Int, src: String): Int {
-        val s = GLES20.glCreateShader(type); GLES20.glShaderSource(s, src); GLES20.glCompileShader(s)
+        val one = IntArray(1); val s = GLES20.glCreateShader(type); GLES20.glShaderSource(s, src); GLES20.glCompileShader(s)
         GLES20.glGetShaderiv(s, GLES20.GL_COMPILE_STATUS, one, 0)
         check(one[0] != 0) { "shader: " + GLES20.glGetShaderInfoLog(s) }
         return s
     }
     private fun link(vs: String, fs: String): ToyProg {
         val v = compile(GLES20.GL_VERTEX_SHADER, vs); val f = compile(GLES20.GL_FRAGMENT_SHADER, fs)
-        val p = GLES20.glCreateProgram(); GLES20.glAttachShader(p, v); GLES20.glAttachShader(p, f); GLES20.glLinkProgram(p)
+        val one = IntArray(1); val p = GLES20.glCreateProgram(); GLES20.glAttachShader(p, v); GLES20.glAttachShader(p, f); GLES20.glLinkProgram(p)
         GLES20.glGetProgramiv(p, GLES20.GL_LINK_STATUS, one, 0); check(one[0] != 0) { "link: " + GLES20.glGetProgramInfoLog(p) }
         GLES20.glDeleteShader(v); GLES20.glDeleteShader(f)
         return ToyProg(p)

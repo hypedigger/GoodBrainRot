@@ -72,6 +72,7 @@ import com.goodbrainrot.app.ui.menuGlass
 import com.goodbrainrot.app.ui.quizPaper
 import com.goodbrainrot.app.ui.unbleed
 import java.util.concurrent.Executors
+import java.util.concurrent.RejectedExecutionException
 import kotlin.math.abs
 import kotlinx.coroutines.delay
 
@@ -83,33 +84,53 @@ import kotlinx.coroutines.delay
 internal class PageLoader(val book: PopBook, private val count: Int, private val make: (page: Int, variant: Int) -> Spread) {
     private val exec = Executors.newSingleThreadExecutor { Thread(it, "story-pages").apply { priority = Thread.NORM_PRIORITY - 1 } }
     private val want = IntArray(count + 2) { -1 }; private val have = IntArray(count + 2) { -1 }
-    @Volatile private var closed = false
+    @Volatile private var closed = false; @Volatile private var here = 1
     /** Autour de la position [at] (1 = première double page) ; [variant] : version de chaque page. */
     fun around(at: Int, variant: (Int) -> Int) {
-        val order = listOf(at, at + 1, at - 1).filter { it in 1..count }
+        here = at; val order = listOf(at, at + 1, at - 1).filter { it in 1..count }
         for (k in 1..count) want[k] = if (k in order) variant(k - 1) else if (abs(k - at) > 2) -1 else want[k]
         for (k in 1..count) if (want[k] < 0 && have[k] >= 0) { have[k] = -1; book.put(k, null) }
-        for (k in order) exec.execute { val v = want[k]; if (closed || v < 0 || have[k] == v) return@execute
+        for (k in order) exec.execute { prepare(k) }
+    }
+    private fun prepare(k: Int) {
+        val v = want[k]; if (closed || v < 0 || have[k] == v) return
+        try {
             val s = make(k - 1, v); s.pages = Paper.render(k * 7 + v, s.paint)
-            if (!closed && want[k] == v) { have[k] = v; book.put(k, s) } }
+            if (!closed && want[k] == v) { have[k] = v; book.put(k, s) }
+        } catch (e: OutOfMemoryError) {
+            // plus de mémoire : on rend les pages les plus lointaines, et celle-ci est retentée un peu plus tard (le livre reste ouvert)
+            android.util.Log.w("Stories", "page $k: out of memory, trying again")
+            for (j in 1..count) if (abs(j - here) > 1 && have[j] >= 0) { have[j] = -1; book.put(j, null) }
+            Thread.sleep(RETRY_MS)
+            if (!closed && abs(k - here) <= 1) try { exec.execute { prepare(k) } } catch (_: RejectedExecutionException) { }      // (livre refermé entre-temps)
+        }
     }
     /** La page doit être refaite (le héros a changé). */
     fun redo(k: Int) { have[k] = -1 }
     fun close() { closed = true; exec.shutdown() }
+    private companion object { const val RETRY_MS = 700L }
 }
+
+/** Deux « retour » plus rapprochés que cela n'en font qu'un. */
+private const val DOUBLE_BACK_MS = 500L
 
 @Composable
 fun StoriesScreen(onBack: () -> Unit, onAlbum: () -> Unit = {}, onGoal: (String) -> Unit = {}) {
     var open by rememberSaveable { mutableStateOf("") }; var editing by rememberSaveable { mutableStateOf(false) }
     val def = StoryBooks.all.firstOrNull { it.id == open }
-    val back = { if (def != null) open = "" else if (editing) editing = false else onBack() }
-    androidx.activity.compose.BackHandler(enabled = def != null || editing) { back() }
-    if (def != null) key(def.id) { ReadingScreen(def, back, onAlbum, onGoal) } else if (editing) HeroScreen(back) else Shelf({ open = it }, { editing = true }, onBack)
+    // un double « retour » referme le livre, sans quitter aussi les histoires
+    var closing by remember { mutableStateOf(false) }
+    LaunchedEffect(closing) { if (closing) { delay(DOUBLE_BACK_MS); closing = false } }
+    val back = { if (def != null) { open = ""; closing = true } else if (editing) { editing = false; closing = true } else if (!closing) onBack() }
+    androidx.activity.compose.BackHandler(enabled = def != null || editing || closing) { back() }
+    val words = rememberStoryWords()
+    if (words == null) Box(Modifier.bleed().fillMaxSize().drawBehind { shelfWall() }) { BackButton(back, Modifier.unbleed()) }
+    else if (def != null) key(def.id) { ReadingScreen(def, words, back, onAlbum, onGoal) } else if (editing) HeroScreen(back) else Shelf(words, { open = it }, { editing = true }, back)
 }
 
 // ------------------------------------------------------------------------------------------ l'étagère
 
-@Composable private fun Shelf(onBook: (String) -> Unit, onHero: () -> Unit, onBack: () -> Unit) {
+@Composable private fun Shelf(words: StoryWords, onBook: (String) -> Unit, onHero: () -> Unit, onBack: () -> Unit) {
     val hero = remember { StoryBooks.hero() }; val read = remember { StoryBooks.read() }
     Box(Modifier.bleed().fillMaxSize().drawBehind { shelfWall() }) {
         BoxWithConstraints(Modifier.fillMaxSize().unbleed()) {
@@ -119,15 +140,15 @@ fun StoriesScreen(onBack: () -> Unit, onAlbum: () -> Unit = {}, onGoal: (String)
                 if (wide) Row(Modifier.fillMaxSize().padding(horizontal = 20.dp), horizontalArrangement = Arrangement.spacedBy(18.dp, Alignment.CenterHorizontally), verticalAlignment = Alignment.CenterVertically) {
                     val h = minOf(this@BoxWithConstraints.maxHeight - 90.dp, (this@BoxWithConstraints.maxWidth - 120.dp) / 4 / 0.78f, 420.dp)
                     HeroCard(hero, Modifier.width(h * 0.70f).height(h * 0.94f), true, onHero)
-                    for (b in StoryBooks.all) Cover(b, h, b.id in read) { onBook(b.id) }
+                    for (b in StoryBooks.all) Cover(b, words, h, b.id in read) { onBook(b.id) }
                 } else {
                     HeroCard(hero, Modifier.widthIn(max = 520.dp).fillMaxWidth().padding(horizontal = 18.dp).height(if (big) 170.dp else 112.dp), false, onHero)
                     // deux livres, puis un : aussi grands que la place le permet
                     BoxWithConstraints(Modifier.fillMaxSize().padding(vertical = 8.dp)) {
                         val h = minOf((maxHeight - 20.dp) / 2, (maxWidth - 56.dp) / 2 / 0.78f)
                         Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.SpaceEvenly, horizontalAlignment = Alignment.CenterHorizontally) {
-                            Row(horizontalArrangement = Arrangement.spacedBy(18.dp)) { for (b in StoryBooks.all.take(2)) Cover(b, h, b.id in read) { onBook(b.id) } }
-                            for (b in StoryBooks.all.drop(2)) Cover(b, h, b.id in read) { onBook(b.id) }
+                            Row(horizontalArrangement = Arrangement.spacedBy(18.dp)) { for (b in StoryBooks.all.take(2)) Cover(b, words, h, b.id in read) { onBook(b.id) } }
+                            for (b in StoryBooks.all.drop(2)) Cover(b, words, h, b.id in read) { onBook(b.id) }
                         }
                     }
                 }
@@ -145,8 +166,8 @@ private fun androidx.compose.ui.graphics.drawscope.DrawScope.shelfWall() {
     for (i in 0 until 26) drawCircle(Color(0xFFFFE6A6).copy(alpha = 0.10f + rnd.nextFloat() * 0.16f), u * (0.006f + rnd.nextFloat() * 0.022f), Offset(rnd.nextFloat() * size.width, rnd.nextFloat() * size.height * 0.7f))
 }
 
-@Composable private fun Cover(b: BookDef, h: Dp, read: Boolean, onClick: () -> Unit) {
-    val ctx = LocalContext.current; val title = remember(b) { StoryWords.get(ctx).title(b.id) }
+@Composable private fun Cover(b: BookDef, words: StoryWords, h: Dp, read: Boolean, onClick: () -> Unit) {
+    val ctx = LocalContext.current; val title = remember(b, words) { words.title(b.id) }
     val pic by produceState<Bitmap?>(null, b.id) { value = StoryBooks.cover(ctx, b, title) }
     val src = remember { MutableInteractionSource() }; val shape = androidx.compose.foundation.shape.RoundedCornerShape(topStart = 5.dp, bottomStart = 5.dp, topEnd = h * 0.045f, bottomEnd = h * 0.045f)
     Box(Modifier.width(h * 0.80f).height(h).clickable(src, null, role = Role.Button, onClick = onClick).semantics { contentDescription = title }) {
@@ -235,8 +256,8 @@ private fun mirror(h: Hero) = spread(Looks.DAY) {
 
 private const val AFTER_CHOICE = 1.6f
 
-@Composable private fun ReadingScreen(def: BookDef, onBack: () -> Unit, onAlbum: () -> Unit, onGoal: (String) -> Unit) {
-    val ctx = LocalContext.current; val words = remember { StoryWords.get(ctx) }; val title = words.title(def.id); val hero = remember { StoryBooks.hero() }
+@Composable private fun ReadingScreen(def: BookDef, words: StoryWords, onBack: () -> Unit, onAlbum: () -> Unit, onGoal: (String) -> Unit) {
+    val ctx = LocalContext.current; val title = words.title(def.id); val hero = remember { StoryBooks.hero() }
     val n = def.pages.size
     var choice by remember { mutableIntStateOf(-1) }
     val cover by produceState<Bitmap?>(null) { value = StoryBooks.cover(ctx, def, title) }
@@ -267,7 +288,7 @@ private const val AFTER_CHOICE = 1.6f
             KeepFullFrameRate(page <= n)
             EachFrame { dt ->
                 if (!ready && book.ready && book.has(1)) ready = true
-                if (book.page != page) page = book.page
+                if (book.page != page) { page = book.page; teller.stop() }      // (la page d'avant était lue ; celle-ci, pas encore)
                 turning = book.turning
                 if (turning && teller.line >= 0) teller.stop()
                 teller.step(dt)

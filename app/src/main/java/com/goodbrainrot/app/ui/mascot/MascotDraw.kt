@@ -17,6 +17,12 @@ internal interface MascotSink {
     companion object { const val SOLID = 0; const val GLASS = 1; const val SHADOW = 2 }
 }
 
+/** Une pièce sculptée autour du corps au repos, qui se déforme avec lui (oreilles, nez, antenne…). */
+internal class MascotExtra(val mesh: String, val palette: FloatArray)
+
+/** Ce qu'un jeu lui fait porter : une couleur de peau ([metal] : 0 peau, 1 acier), des pièces, et de quoi flotter ou gonfler. */
+internal class Disguise(val skin: FloatArray? = null, val metal: Float = 0f, val extras: Array<MascotExtra> = emptyArray(), val hover: Float = 0f, val puff: Float = 0f)
+
 /** De l'état d'un [Mascot] à ses morceaux posés dans la scène. Ne crée aucun objet pendant le dessin. */
 internal class MascotDraw {
     private val body = FloatArray(16); private val m = FloatArray(16); private val a = FloatArray(16); private val b = FloatArray(16)
@@ -34,8 +40,8 @@ internal class MascotDraw {
         val look = c.costume.look
         val here = c.presence
         if (here <= 0.01f) return@synchronized
-        val sq = q[Mascot.SQUASH] * (0.35f + 0.65f * here); val wide = 1f / sqrt(max(0.3f, sq)) * here
-        val lift = c.air
+        val sq = q[Mascot.SQUASH] * (0.35f + 0.65f * here); val wide = 1f / sqrt(max(0.3f, sq)) * here * (1f + 0.10f * c.puff)
+        val lift = c.air + c.hover
 
         // ---- le corps : pivote autour du bas du ventre
         id(body); translate(body, q[Mascot.BODY_X], (REST_Y - 0.9f) * here + lift - (1f - sq) * 0.10f, 0f)
@@ -56,6 +62,8 @@ internal class MascotDraw {
         if (lamp != null) { s.vec("uLamp", lamp[0], lamp[1], lamp[2], lamp[3]); s.vec("uLampC", lamp[4], lamp[5], lamp[6], lamp[7]) } else s.vec("uLampC", 0f)
         s.vec("uSq", wide, sq, wide); s.vec("uBend", q[Mascot.LEAN], 0f, q[Mascot.TWIST])
         s.vec("uWob", c.wobble, c.time * 21f, c.breath)
+
+        s.vec("uCoat", c.coat[0], c.coat[1], c.coat[2], c.coat[3]); s.vec("uShell", c.coat[4])
 
         // ---- les bras (leurs mains font de l'ombre sur le corps : on les calcule d'abord)
         s.vec("uFace", 0f)
@@ -113,11 +121,12 @@ internal class MascotDraw {
         s.vec("uGaze", q[Mascot.GAZE_X], q[Mascot.GAZE_Y], q[Mascot.PUPIL], 1f)
         s.vec("uBrow", q[Mascot.BROW_L], q[Mascot.BROW_TL], q[Mascot.BROW_R], q[Mascot.BROW_TR])
         s.vec("uMouth", q[Mascot.M_OPEN].coerceIn(0f, 1.1f), q[Mascot.M_WIDE].coerceIn(0.03f, 0.26f), q[Mascot.M_SMILE], q[Mascot.M_ROUND].coerceIn(0f, 1f))
-        s.vec("uCheek", q[Mascot.CHEEK].coerceIn(0f, 1f), 0f, 0f, px)
+        s.vec("uCheek", q[Mascot.CHEEK].coerceIn(0f, 1f), q[Mascot.CROSS].coerceIn(0f, 1f), q[Mascot.TONGUE].coerceIn(0f, 1.2f), px)
         s.palette(look.limbs); s.draw(if (fine) BODY else BODY_SMALL)
         s.vec("uFace", 0f); s.vec("uSkin", 0f)
         // ---- le costume : déformé avec le corps
         if (c.costume.solid) { s.palette(look.cloth); s.draw(COSTUME + c.costume.name) }
+        c.disguise?.let { d -> for (i in d.extras.indices) { s.palette(d.extras[i].palette); s.draw(d.extras[i].mesh) } }
         if (c.costume.glass) {
             s.program(MascotSink.GLASS); s.mat("uVP", vp); s.vec("uEye", ex, ey, ez); s.vec("uAlpha", here); s.vec("uSq", wide, sq, wide); s.vec("uBend", q[Mascot.LEAN], 0f, q[Mascot.TWIST])
             s.vec("uWob", c.wobble, c.time * 21f, c.breath); s.vec("uMode", 0f); s.mat("uM", body); s.palette(look.glass); s.draw(GLASS + c.costume.name)
@@ -137,6 +146,11 @@ internal class MascotDraw {
         const val QUAD = "quad"; const val BODY = "body"; const val BODY_SMALL = "body_small"; const val ARM = "arm"; const val LEG = "leg"; const val SHOE = "shoe"
         const val COSTUME = "costume_"; const val GLASS = "glass_"
 
+        private val learned = java.util.concurrent.ConcurrentHashMap<String, () -> MascotMesh>()
+        /** Apprend une forme de plus (les accessoires d'un jeu) ; elle n'est sculptée que si on la demande. */
+        fun learn(name: String, make: () -> MascotMesh) { learned[name] = make }
+        fun isProp(name: String) = learned.containsKey(name)
+
         /** Le maillage [name], calculé (lent : hors du fil de l'interface). */
         fun build(name: String): MascotMesh = when {
             name == QUAD -> MascotMesh(floatArrayOf(-1f, 0f, -1f, 0f, 1f, 0f, 1f, 0f, 1f, 0f, -1f, 0f, 1f, 0f, 1f, 0f, 1f, 0f, 1f, 0f, 1f, 0f, 1f, 0f, -1f, 0f, 1f, 0f, 1f, 0f, 1f, 0f), shortArrayOf(0, 1, 2, 0, 2, 3))
@@ -145,6 +159,7 @@ internal class MascotDraw {
             name == ARM -> MascotGeo.arm()
             name == LEG -> MascotGeo.leg()
             name == SHOE -> MascotGeo.shoe()
+            learned.containsKey(name) -> learned.getValue(name)()
             name.startsWith(COSTUME) -> Costume.valueOf(name.removePrefix(COSTUME)).cloth()
             else -> Costume.valueOf(name.removePrefix(GLASS)).glassMesh()
         }

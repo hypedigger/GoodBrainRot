@@ -54,6 +54,7 @@
     <string name="shmup_opt_vuln">ENNEMI VULNÉRABLE À</string>
     <string name="shmup_opt_reset">PAR DÉFAUT</string>
     <string name="shmup_close">FERMER</string>
+    <string name="shmup_bomb">Bombe</string>
 
     <!-- Récap de stage -->
     <string name="shmup_tr_silver">ARGENT</string>
@@ -67,7 +68,7 @@
     <string name="shmup_no_damage">AUCUN DÉGÂT</string>
 
     <!-- Tableau des scores -->
-    <string name="shmup_your_score">VOTRE SCORE</string>
+    <string name="shmup_your_score">TON SCORE</string>
     <string name="shmup_replay">REJOUER</string>
     <string name="shmup_menu">MENU</string>
 
@@ -75,7 +76,7 @@
     <string name="shmup_congrats">FÉLICITATIONS</string>
     <string name="shmup_all_cleared">TOUS LES NIVEAUX TERMINÉS</string>
     <string name="shmup_true_end_sub">TU AS VAINCU LE VRAI BOSS FINAL</string>
-    <string name="shmup_thanks">Merci d\'avoir joué à Crimson Sky !</string>
+    <string name="shmup_thanks">Merci d\'avoir joué à Crimson Sky !</string>
     <!-- Mot gentil des écrans de fin (partie hors tableau, GAME OVER) -->
-    <string name="shmup_nice_try">BIEN JOUÉ, PILOTE !</string>
+    <string name="shmup_nice_try">BIEN JOUÉ, PILOTE !</string>
 </resources>

@@ -3,10 +3,10 @@
 <resources>
     <string name="house_open">La maison</string>
     <string name="house_title">La maison de BrainRot</string>
-    <string name="mascot_say_house_hello">Bienvenue dans ma maison !</string>
-    <string name="mascot_say_house_thanks1">Merci ! C\'est tellement joli !</string>
-    <string name="mascot_say_house_thanks2">Oh là là ! J\'adore ma maison !</string>
-    <string name="mascot_say_house_more">On joue, on gagne des pièces, et on revient !</string>
+    <string name="mascot_say_house_hello">Bienvenue dans ma maison !</string>
+    <string name="mascot_say_house_thanks1">Merci ! C\'est tellement joli !</string>
+    <string name="mascot_say_house_thanks2">Oh là là ! J\'adore ma maison !</string>
+    <string name="mascot_say_house_more">On joue, on gagne des pièces, et on revient !</string>
     <string name="house_w_fridge">Le réfrigérateur</string>
     <string name="house_w_stove">La cuisinière</string>
     <string name="house_w_toaster">Le grille-pain</string>

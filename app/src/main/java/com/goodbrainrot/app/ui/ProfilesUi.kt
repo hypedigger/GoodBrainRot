@@ -168,7 +168,7 @@ fun ProfileDialog(onDismiss: () -> Unit) {
                     OutlinedTextField(
                         value = newName,
                         // prénom borné : un nom très long casse la barre de profil et la liste
-                        onValueChange = { newName = it.take(Profiles.MAX_NAME_LENGTH) },
+                        onValueChange = { newName = com.goodbrainrot.app.data.cutName(it, Profiles.MAX_NAME_LENGTH) },
                         singleLine = true,
                         label = { Text(stringResource(R.string.profile_name_hint)) },
                         isError = missing && newName.isBlank(),

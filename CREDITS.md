@@ -23,6 +23,7 @@ une bibliothèque de l'APK manque à ce tableau.
 | `org.jetbrains.kotlin`, `org.jetbrains` | [Kotlin](https://kotlinlang.org/) | JetBrains s.r.o. and Kotlin contributors | [Apache 2.0](https://www.apache.org/licenses/LICENSE-2.0) |
 | `org.jetbrains.kotlinx` | [kotlinx.coroutines](https://github.com/Kotlin/kotlinx.coroutines) | JetBrains s.r.o. and contributors | [Apache 2.0](https://www.apache.org/licenses/LICENSE-2.0) |
 | `com.google.guava` | [Guava (ListenableFuture)](https://github.com/google/guava) | The Guava Authors | [Apache 2.0](https://www.apache.org/licenses/LICENSE-2.0) |
+| `com.google.ai.edge.litert` | [LiteRT (TensorFlow Lite)](https://github.com/google-ai-edge/LiteRT) | The LiteRT and TensorFlow Authors | [Apache 2.0](https://www.apache.org/licenses/LICENSE-2.0) |
 
 ## Écran « Crédits » de l'application
 

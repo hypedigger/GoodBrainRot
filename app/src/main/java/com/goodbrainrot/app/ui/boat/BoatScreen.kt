@@ -1,5 +1,7 @@
 package com.goodbrainrot.app.ui.boat
 
+import com.goodbrainrot.app.ui.GamePauseMenu
+import com.goodbrainrot.app.ui.rememberGamePause
 import com.goodbrainrot.app.ui.bleed
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
@@ -217,6 +219,8 @@ private fun BoatGame(world: BoatWorld, onBack: () -> Unit) {
             }
         }
     }
+    val pause = rememberGamePause(true)
+    LaunchedEffect(pause.open) { world.input = 0; world.inputDrift = false }
     androidx.activity.compose.BackHandler(enabled = panel) { panel = false }
 
     Box(Modifier.bleed().fillMaxSize().background(Brush.verticalGradient(listOf(Color(0xFF8ED6F5), Color(0xFF1B8FB0)))))
@@ -354,7 +358,7 @@ private fun BoatGame(world: BoatWorld, onBack: () -> Unit) {
             }
             }
 
-            BackButton(onBack = onBack, modifier = Modifier.align(Alignment.TopStart))
+            BackButton(onBack = pause::show, modifier = Modifier.align(Alignment.TopStart))
             if (!panel) TuneButton(Modifier.align(Alignment.TopEnd)) { panel = true }
 
             if (panel) {
@@ -365,6 +369,7 @@ private fun BoatGame(world: BoatWorld, onBack: () -> Unit) {
             }
             if (glFailed) Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color(0xFF8ED6F5), Color(0xFF1B8FB0)))))
         }
+        GamePauseMenu(pause, Color(0xFF0E7185), onRestart = { world.resetRequested = true }, onQuit = onBack)
     }
 }
 

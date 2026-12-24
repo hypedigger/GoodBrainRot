@@ -81,6 +81,16 @@ class QuizRulesTest {
     }
 
     @Test
+    fun mixed_quiz_never_offers_two_pictures_with_the_same_name() {
+        // « grue » / « crane » / « gru » : l'oiseau et l'engin
+        assertTrue(QuizRules.areTwins(QuizType.IMG_MIXED, "crane_bird", "crane_vehicle"))
+        for (seed in 1..50) {
+            val got = pick(QuizType.IMG_MIXED, "crane_vehicle", listOf("crane_vehicle", "crane_bird", "cat", "bus", "tulip"), far = listOf("lion"), count = 3, seed = seed)
+            assertEquals(3, got.size); assertFalse("crane_bird" in got)
+        }
+    }
+
+    @Test
     fun missing_answers_come_from_further_down_the_catalogue() {
         val near = listOf("hen", "rooster", "cat", "dog")
         val got = pick(QuizType.IMG_ANIMAL, "hen", near, far = listOf("lion", "zebra"), count = 3)

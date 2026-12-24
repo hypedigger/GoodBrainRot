@@ -95,6 +95,8 @@ internal class JellySound(private val context: Context, private val scope: Corou
         }
     }
     fun hush() { speech?.cancel(); Tts.stop() }
+    /** Menu pause : la phrase et le cri en cours s'arrêtent. */
+    fun quiet() { hush(); pool.autoPause() }
     val talking: Boolean get() = speech?.isActive == true
     fun close() { hush(); pool.release() }
 

@@ -7,6 +7,7 @@ import android.opengl.GLSurfaceView.EGLConfigChooser
 import android.util.Log
 import com.goodbrainrot.app.ui.FramePacer
 import com.goodbrainrot.app.ui.PacedGlView
+import java.io.File
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
 import java.util.concurrent.ConcurrentHashMap
@@ -25,13 +26,32 @@ internal object MascotMeshes {
     private val asked = ConcurrentHashMap.newKeySet<String>()
     private val worker = Executors.newSingleThreadExecutor { r -> Thread(r, "mascot-mesh").apply { priority = Thread.NORM_PRIORITY - 1; isDaemon = true } }
 
+    /** Les accessoires des jeux sont sculptés à part, à deux, pour ne pas faire attendre la mascotte. */
+    private val helpers = Executors.newFixedThreadPool(2) { r -> Thread(r, "mascot-props").apply { priority = Thread.NORM_PRIORITY - 1; isDaemon = true } }
+    /** Où garder les accessoires déjà sculptés d'une visite à l'autre (le cache de l'appli) ; null : on ne garde rien. */
+    @Volatile var store: File? = null
+
     /** Le maillage s'il est prêt ; sinon le met en route et renvoie null. */
     fun get(name: String): MascotMesh? {
         ready[name]?.let { return it }
-        if (asked.add(name)) worker.execute {
-            try { ready[name] = MascotDraw.build(name) } catch (e: Throwable) { Log.w("Mascot", "mesh $name", e) }
-        }
+        if (asked.add(name)) { val prop = MascotDraw.isProp(name); (if (prop) helpers else worker).execute {
+            try { ready[name] = if (prop) kept(name) else MascotDraw.build(name) } catch (e: Throwable) { Log.w("Mascot", "mesh $name", e) }
+        } }
         return null
+    }
+
+    private fun kept(name: String): MascotMesh {
+        val f = store?.let { File(it, "$name.mesh") } ?: return MascotDraw.build(name)
+        try { if (f.length() > 8) return read(ByteBuffer.wrap(f.readBytes())) } catch (e: Exception) { Log.w("Mascot", "kept $name", e) }
+        return MascotDraw.build(name).also { m -> try { f.parentFile?.mkdirs(); val t = File(f.path + "." + Thread.currentThread().id); t.writeBytes(write(m)); t.renameTo(f) } catch (_: Exception) { } }
+    }
+    internal fun write(m: MascotMesh): ByteArray {
+        val b = ByteBuffer.allocate(8 + m.v.size * 4 + m.idx.size * 2); b.putInt(m.v.size).putInt(m.idx.size)
+        for (x in m.v) b.putFloat(x); for (x in m.idx) b.putShort(x); return b.array()
+    }
+    internal fun read(b: ByteBuffer): MascotMesh {
+        val n = b.getInt(); val k = b.getInt(); require(n >= 0 && k >= 0 && b.remaining().toLong() == n * 4L + k * 2L)
+        return MascotMesh(FloatArray(n) { b.getFloat() }, ShortArray(k) { b.getShort() })
     }
 
     /** À appeler tôt (écran d'avertissement, accueil) : la mascotte est là dès le premier écran qui la montre. */
@@ -103,6 +123,16 @@ internal open class MascotGl : MascotSink {
         GLES20.glBindBuffer(GLES20.GL_ARRAY_BUFFER, 0); GLES20.glBindBuffer(GLES20.GL_ELEMENT_ARRAY_BUFFER, 0)
     }
 
+    /** Un objet du décor, de la même matière brillante : maillage [mesh], placé par [m]. Après la mascotte (qui pose ses ombres). */
+    fun prop(mesh: String, m: FloatArray, colors: FloatArray, vp: FloatArray, ex: Float, ey: Float, ez: Float) { if (!failed) frame {
+        program(MascotSink.SOLID); mat("uVP", vp); mat("uM", m); vec("uEye", ex, ey, ez); vec("uAlpha", 1f); vec("uTint", 1f, 1f, 1f, 0f)
+        vec("uSkin", 0f); vec("uFace", 0f); vec("uShell", 0f); vec("uSleeve", 0f); vec("uMode", 2f); palette(colors); draw(mesh)
+    } }
+    /** Une ombre douce et ovale au sol. */
+    fun shadow(x: Float, z: Float, rx: Float, rz: Float, force: Float, vp: FloatArray) { if (!failed) frame {
+        program(MascotSink.SHADOW); mat("uVP", vp); vec("uShade", 0.20f, 0.04f, 0.18f, force); vec("uAt", x, z, rx, rz); draw(MascotDraw.QUAD)
+    } }
+
     override fun program(kind: Int) {
         val p = progs[same(kind)]!!; prog = p
         GLES20.glUseProgram(p.id); state(kind)
@@ -158,7 +188,7 @@ internal open class MascotGl : MascotSink {
     private companion object {
         /** Taille des uniformes qui ne sont pas des vec4. */
         val SIZES = HashMap<String, Int>().apply {
-            for (n in listOf("uMode", "uSkin", "uFace", "uAlpha", "uFlip", "uAdd")) put(n, 1)
+            for (n in listOf("uMode", "uSkin", "uFace", "uAlpha", "uFlip", "uShell", "uAdd")) put(n, 1)
             for (n in listOf("uEye", "uSq", "uBend", "uB0", "uB1", "uB2", "uB3", "uRef", "uInv")) put(n, 3)
         }
     }

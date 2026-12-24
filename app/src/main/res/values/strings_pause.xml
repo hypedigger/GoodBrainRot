@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Pause menu shared by all the games (GamePause.kt) -->
+    <string name="pause_title">Pause</string>
+    <string name="pause_resume">Resume</string>
+    <string name="pause_restart">Start again</string>
+    <string name="pause_quit">Quit</string>
+    <string name="pause_sound_on">Sound on</string>
+    <string name="pause_sound_off">Sound off</string>
+</resources>

@@ -80,6 +80,7 @@ import com.goodbrainrot.app.ui.fx.partyStage
 import com.goodbrainrot.app.ui.mascot.CheerMascot
 import com.goodbrainrot.app.ui.mascot.Mascot
 import com.goodbrainrot.app.ui.mascot.MascotLines
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlin.math.PI
@@ -137,12 +138,14 @@ internal fun QuizEndScreen(
         if (stars == 3) { SoundEngine.playFanfare(); Haptics.success(context) } else SoundEngine.playMagic()
     }
     // réécouter une image de l'album : le cri ou l'instrument d'abord, s'il en faut un, puis le nom
+    val telling = remember { arrayOfNulls<Job>(1) }          // le nom d'un instrument attend la fin de son air
     fun hear(item: QuizItem) {
+        telling[0]?.cancel()
         AnimalSoundPlayer.stop(); EarInstrumentPlayer.stop(); Tts.stop()
         val cry = item.animal?.takeIf { type == QuizType.SOUND || type == QuizType.MAMA }
         when {
             cry != null -> AnimalSoundPlayer.play(context, cry, sayNameAfter = true)
-            type == QuizType.INSTRUMENT -> scope.launch { EarInstrumentPlayer.play(context, item.id.removePrefix("in_")); delay(1900); Tts.speak(item.spoken) }
+            type == QuizType.INSTRUMENT -> telling[0] = scope.launch { EarInstrumentPlayer.play(context, item.id.removePrefix("in_")); delay(1900); Tts.speak(item.spoken) }
             else -> Tts.speak(item.spoken)
         }
     }

@@ -3,9 +3,15 @@
     xmlns:tools="http://schemas.android.com/tools">
 
     <uses-permission android:name="android.permission.VIBRATE" />
-    <!-- Souffler les bougies d'anniversaire : demandé seulement en ouvrant la fête, rien n'est enregistré ; sans micro, on souffle du doigt -->
+    <!-- Le micro : souffler les bougies d'anniversaire (sinon on souffle du doigt), et « Le perroquet farceur ». Demandé seulement en
+         ouvrant l'un des deux ; le son reste en mémoire, jamais enregistré ni envoyé (aucune permission INTERNET). -->
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
     <uses-feature android:name="android.hardware.microphone" android:required="false" />
+    <!-- « Le miroir magique » seulement, demandée à son ouverture : l'image n'est ni montrée, ni enregistrée, ni envoyée. -->
+    <uses-permission android:name="android.permission.CAMERA" />
+    <uses-feature android:name="android.hardware.camera" android:required="false" />
+    <uses-feature android:name="android.hardware.camera.front" android:required="false" />
+    <uses-feature android:name="android.hardware.camera.autofocus" android:required="false" />
 
     <application
         android:allowBackup="true"
@@ -19,7 +25,7 @@
         <activity
             android:name=".MainActivity"
             android:exported="true"
-            android:configChanges="orientation|screenSize|screenLayout|keyboardHidden|smallestScreenSize|density|uiMode"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|density|uiMode|keyboard|keyboardHidden|navigation|touchscreen|fontScale|fontWeightAdjustment|colorMode"
             android:theme="@style/Theme.GoodBrainRot">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />

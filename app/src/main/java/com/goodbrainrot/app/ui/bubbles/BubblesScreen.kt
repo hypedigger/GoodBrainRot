@@ -1,6 +1,8 @@
 package com.goodbrainrot.app.ui.bubbles
 
 import com.goodbrainrot.app.ui.DarkEdges
+import com.goodbrainrot.app.ui.GamePauseMenu
+import com.goodbrainrot.app.ui.rememberGamePause
 import com.goodbrainrot.app.ui.unbleed
 import com.goodbrainrot.app.ui.bleed
 import androidx.compose.animation.core.Animatable
@@ -204,9 +206,10 @@ fun BubblesGame(onBack: () -> Unit) {
     val urgent by remember(controller) {
         derivedStateOf { controller.phase == ArcadePhase.PLAYING && controller.scored && controller.timeLeftMs in 1..5000 }
     }
+    val stopped = controller.paused      // (lu ici, pas dans SideEffect : un changement doit redessiner l'écran, sinon le monde reste figé après la pause)
     SideEffect {
-        world.paused = controller.paused; world.urgent = urgent
-        for (s in sides) { s.world.paused = controller.paused; s.world.urgent = urgent }
+        world.paused = stopped; world.urgent = urgent
+        for (s in sides) { s.world.paused = stopped; s.world.urgent = urgent }
     }
     WorldEcho(controller, world, jackpot, tally, on = !duo)
     LaunchedEffect(controller.phase) {
@@ -239,7 +242,7 @@ fun BubblesGame(onBack: () -> Unit) {
         // l'album offre les mondes : on le compte une fois, quand le menu est déjà à l'écran
         if (BUBBLE_WORLDS.all { it.open(Settings.bubbleWorlds.value) }) return@LaunchedEffect
         kotlinx.coroutines.delay(500)
-        stickers = com.goodbrainrot.app.ui.albumCount(context).first
+        stickers = com.goodbrainrot.app.ui.AlbumFiles.load(context).let { com.goodbrainrot.app.ui.albumCount(com.goodbrainrot.app.ui.buildAlbum(context, it)) }.first
         val given = worldsGivenByAlbum(Settings.bubbleWorlds.value, stickers)
         given.forEach { Settings.giveBubbleWorld(it.key) }
         if (given.isNotEmpty()) { SoundEngine.playMagic(); synchronized(world) { world.celebrate() } }
@@ -252,7 +255,9 @@ fun BubblesGame(onBack: () -> Unit) {
         renderer.sides = null
         synchronized(world) { world.toMenu() }
     }
-    androidx.activity.compose.BackHandler(enabled = controller.phase != ArcadePhase.LEVEL_SELECT) { toLevels() }
+    androidx.activity.compose.BackHandler(enabled = controller.phase == ArcadePhase.GAME_OVER) { toLevels() }
+    val pause = rememberGamePause(controller.phase == ArcadePhase.PLAYING)
+    LaunchedEffect(pause.open) { controller.held = pause.open }
 
     // le voile monte sur l'écran du moment, puis chaque côté commence sa partie
     val startDuo = { lvl: ArcadeLevel, sc: Int ->
@@ -315,7 +320,7 @@ fun BubblesGame(onBack: () -> Unit) {
             ) }
             ArcadePhase.PLAYING -> if (duo) {
                 ArcadeTimer(controller)
-                BubblesDuoPlay(controller, sides, onBack = toLevels)
+                BubblesDuoPlay(controller, sides, onBack = pause::show)
             } else {
                 TapLayer(controller, world, jackpot, tally)
                 ArcadeTimer(controller)
@@ -329,7 +334,7 @@ fun BubblesGame(onBack: () -> Unit) {
                         synchronized(world) { world.anchorX = c.x; world.anchorY = c.y }
                     }
                 }
-                BubbleBackButton(onBack = toLevels, modifier = Modifier.align(Alignment.TopStart))
+                BubbleBackButton(onBack = pause::show, modifier = Modifier.align(Alignment.TopStart))
                 }
             }
             ArcadePhase.NAME_ENTRY -> {}
@@ -346,6 +351,13 @@ fun BubblesGame(onBack: () -> Unit) {
                 onBack = toLevels
             ) }
         }
+        GamePauseMenu(pause, Color(0xFF5B4BC4), onRestart = {
+            if (duo) startDuo(controller.level, sides[0].world.scene)
+            else {
+                controller.startGame(controller.level)
+                synchronized(world) { world.startGame(controller.level.ordinal, controller.speedFactor(), world.scene) }
+            }
+        }, onQuit = toLevels, faceToFace = duo && rootCoords?.size.let { it != null && it.height > it.width })   // (à plat entre deux enfants : chacun son menu)
     }
 }
 

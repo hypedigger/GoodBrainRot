@@ -105,6 +105,7 @@ internal object BoatSound {
         private val shots = arrayOfNulls<AudioTrack>(N)
         private val starAlt = arrayOfNulls<AudioTrack>(1)   // 2e voix de l'étoile : une série rapide ne se coupe pas
         private var starFlip = false
+        private var wasSilent = false
         private val baseSr = IntArray(N + 2)
         private var engine: AudioTrack? = null
         private var spray: AudioTrack? = null
@@ -164,6 +165,9 @@ internal object BoatSound {
 
         private fun apply() {
             val silent = SoundEngine.muted || SoundEngine.appPaused
+            // menu pause : un son en cours (turbo, départ...) s'arrête aussi, il ne finit pas tout seul
+            if (silent && !wasSilent) for (tr in shots + starAlt) try { if (tr?.playState == AudioTrack.PLAYSTATE_PLAYING) tr.stop() } catch (_: Throwable) {}
+            wasSilent = silent
             val p = pending.getAndSet(0)
             if (p != 0) for (i in 0 until N) if (p and (1 shl i) != 0) {
                 if (i == STAR) Haptics.light()
