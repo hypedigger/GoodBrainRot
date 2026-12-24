@@ -58,7 +58,8 @@ object ContentRepository {
     private val cache = HashMap<ContentCategory, List<ContentItem>>()
     private val imagePresent = HashMap<String, Set<String>>() // folder -> clés avec image
 
-    private fun imagesIn(context: Context, folder: String): Set<String> =
+    // (lus aussi en tâche de fond : un seul fil à la fois remplit ces tables)
+    @Synchronized private fun imagesIn(context: Context, folder: String): Set<String> =
         imagePresent.getOrPut(folder) {
             try {
                 (context.assets.list(folder) ?: emptyArray())
@@ -69,7 +70,7 @@ object ContentRepository {
             }
         }
 
-    fun items(context: Context, category: ContentCategory): List<ContentItem> =
+    @Synchronized fun items(context: Context, category: ContentCategory): List<ContentItem> =
         cache.getOrPut(category) {
             try {
                 val text = context.assets.open(category.jsonFile)

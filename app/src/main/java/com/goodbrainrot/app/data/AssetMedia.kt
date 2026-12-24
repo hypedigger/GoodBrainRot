@@ -58,13 +58,15 @@ private fun loadAssetImage(context: Context, folder: String, key: String): Image
     return null
 }
 
-/** Liste des clés d'animaux qui ont un vrai enregistrement (lisible, non vide) dans les assets. */
-fun animalsWithSound(context: Context): Set<String> = try {
+@Volatile private var recorded: Set<String>? = null
+
+/** Liste des clés d'animaux qui ont un vrai enregistrement (lisible, non vide) dans les assets ; les fichiers ne sont ouverts qu'une fois. */
+fun animalsWithSound(context: Context): Set<String> = recorded ?: try {
     (context.assets.list("sounds") ?: emptyArray())
         .filter { it.substringAfterLast('.', "").lowercase() in SOUND_EXTENSIONS }
         .filter { f -> try { context.assets.openFd("sounds/$f").use { it.length > 2_000 } } catch (_: Exception) { false } }
         .map { it.substringBeforeLast('.') }
-        .toSet()
+        .toSet().also { recorded = it }
 } catch (_: Exception) {
     emptySet()
 }

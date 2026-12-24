@@ -75,8 +75,10 @@ private val NIGHT_COVER by lazy { BookDef("bedtime", 0x34408C, 0x232C6E, 0x6A5FA
 @Composable
 fun BedtimeScreen(onBack: () -> Unit) {
     var told by rememberSaveable { mutableStateOf("") }
+    val words = rememberStoryWords()      // (lus pendant que l'enfant choisit)
     if (told.isEmpty()) TalePicker(onBack) { h, p, t -> told = "${h.ordinal},${p.ordinal},${t.ordinal}" }
-    else { val c = remember(told) { told.split(',').map { it.toInt() } }; TellScreen(TaleHero.values()[c[0]], TalePlace.values()[c[1]], TaleThing.values()[c[2]], onBack) }
+    else if (words == null) Box(Modifier.bleed().fillMaxSize().background(Color(0xFF14173C))) { BackButton(onBack, Modifier.unbleed().graphicsLayer { alpha = 0.9f }) }
+    else { val c = remember(told) { told.split(',').map { it.toInt() } }; TellScreen(TaleHero.values()[c[0]], TalePlace.values()[c[1]], TaleThing.values()[c[2]], words, onBack) }
 }
 
 private fun DrawScope.nightWall() {
@@ -147,9 +149,9 @@ private fun thingName(t: TaleThing) = when (t) { TaleThing.LANTERN -> R.string.t
 
 private const val PAGES = 7
 
-@Composable private fun TellScreen(h: TaleHero, p: TalePlace, t: TaleThing, onBack: () -> Unit) {
+@Composable private fun TellScreen(h: TaleHero, p: TalePlace, t: TaleThing, words: StoryWords, onBack: () -> Unit) {
     val ctx = LocalContext.current; val title = stringResource(R.string.bedtime_title); val me = remember { StoryBooks.hero() }
-    val tale = remember { val last = ChildData.map("tale_last").toMutableMap(); EveningTale.compose(StoryWords.get(ctx), h, p, t, EveningTale.chooser(last)).also { ChildData.put("tale_last" to last) } }
+    val tale = remember { val last = ChildData.map("tale_last").toMutableMap(); EveningTale.compose(words, h, p, t, EveningTale.chooser(last)).also { ChildData.put("tale_last" to last) } }
     val count = remember { tale.sumOf { it.size } }; val first = remember { IntArray(PAGES + 1).also { a -> for (i in 0 until PAGES) a[i + 1] = a[i] + tale[i].size } }
     fun part(page: Int, line: Int) = (first[page] + line).toFloat() / (count - 1)
     val cover by produceState<Bitmap?>(null) { value = StoryBooks.cover(ctx, NIGHT_COVER, title) }
