@@ -170,7 +170,7 @@ internal class ArenaShow(private val g: ArenaScene) {
         val f = cast; val busy = f != null && f.act == Act.CAST && f.t < f.cast.dur
         val dark = (busy && (power == Power.DANCE || power == Power.LULLABY)) || arrayOf(s.me, s.foe).any { it.act == Act.HELD && (it.held == Power.DANCE || it.held == Power.LULLABY) }
         dim += ((if (dark) 1f else 0f) - dim) * min(1f, dt * 5f); glade += ((if (dark) 1f else 0f) - glade) * min(1f, dt * 4f)
-        wide += ((if (busy && (power == Power.GIANT || power == Power.DINO || power == Power.RAINBOW || power == Power.FLOWER)) 1.16f else if (busy) 1.05f else 1f) - wide) * min(1f, dt * 4f)
+        wide += ((if (busy && (power == Power.GIANT || power == Power.DINO || power == Power.RAINBOW || power == Power.FLOWER)) 1.22f else if (busy) 1.13f else 1f) - wide) * min(1f, dt * 4f)
         tall = if (busy && f!!.t < f.cast.dur - 0.45f) when (power) { Power.GIANT -> 0.35f + 2.0f * (1.95f + 0.12f * level); Power.RAINBOW -> 4.6f; Power.DINO -> 4.1f; Power.FLOWER -> 3.6f; Power.DANCE, Power.LULLABY -> 3.5f; Power.SHAPES -> 3.2f; else -> 0f } else if (dark) 3.5f else 0f
         if (busy) { t = f!!.t; val o = s.other(f); play(f, rig(f), o, rig(o)); pt = t }
         for (x in arrayOf(s.me, s.foe)) if (x.act == Act.HELD) leftover(x, rig(x), x.t)
