@@ -113,6 +113,7 @@ internal class MatterRenderer(private val link: MatterLink, private val lowEnd: 
     private var regionSeen: FloatArray? = null
 
     init {
+        link.failed = false      // (la boîte survit à l'écran ; un échec de la fois d'avant ne condamne pas ce nouvel essai)
         Thread({
             try { meshData = MatterMeshes.build(); noise = matterNoise(256) } catch (e: Throwable) { Log.e(TAG, "assets", e); link.failed = true }
         }, "matter-assets").apply { isDaemon = true; priority = Thread.NORM_PRIORITY - 1; start() }
