@@ -33,16 +33,16 @@ internal object MarbleTextures {
         val b = ByteBuffer.allocateDirect(T * T * 4).order(ByteOrder.nativeOrder()); val rings = floatArrayOf(7f, 9f, 6f)[k]; val warp = floatArrayOf(0.9f, 1.7f, 2.3f)[k]; val s = 11 + k * 31
         for (y in 0 until T) { val v = y / T.toFloat(); for (x in 0 until T) {
             val u = x / T.toFloat(); val bend = fbm(u * 2f, v * 3f, 2, 3, s, 3) - 0.5f; val r = v * rings + bend * warp + 0.12f * (noise(u * 6f, v * 24f, 6, 24, s + 3) - 0.5f); val f = r - floor(r)
-            // un cerne : clair au printemps, il fonce puis casse net
-            val ring = f * f * 0.75f + 0.25f * exp(-((1f - f) * 16f)); val fine = noise(u * 10f, v * 170f, 10, 170, s + 5); val fiber = noise(u * 22f, v * 420f, 22, 420, s + 9); val cloud = fbm(u * 3f, v * 2f, 3, 2, s + 13, 3)
+            // un cerne : clair au printemps, il fonce puis s'arrête presque net
+            val stop = ((1f - f) / 0.16f).coerceIn(0f, 1f); val ring = (f * f * 0.75f + 0.25f * exp(-((1f - f) * 9f))) * stop * stop * (3f - 2f * stop); val fine = noise(u * 3f, v * 96f, 3, 96, s + 5); val fiber = noise(u * 5f, v * 210f, 5, 210, s + 9); val cloud = fbm(u * 3f, v * 2f, 3, 2, s + 13, 3)
             var pore = 0f
             when (k) {
-                0 -> { val cx = u * 46f; val cy = v * 92f; val h = hash(Math.floorMod(floor(cx).toInt(), 46), Math.floorMod(floor(cy).toInt(), 92), s + 17); if (h > 0.60f) { val dx = (cx - floor(cx) - 0.5f) / 0.36f; val dy = (cy - floor(cy) - 0.5f) / 0.16f; pore = max(0f, 1f - dx * dx - dy * dy) * (h - 0.4f) * 0.9f } }
-                1 -> { val cy = v * 200f; val row = floor(cy).toInt(); val cx = u * 9f + hash(row % 200, 3, s) * 9f; val h = hash(Math.floorMod(floor(cx).toInt(), 9), row % 200, s + 19); if (h > 0.45f) { val dx = (cx - floor(cx) - 0.5f) / (0.2f + 0.28f * h); val dy = (cy - floor(cy) - 0.5f) / 0.36f; pore = max(0f, 1f - dx * dx - dy * dy) * (0.35f + 0.65f * ring) } }
-                else -> { val cy = v * 150f; val row = floor(cy).toInt(); val cx = u * 14f + hash(row % 150, 5, s) * 14f; val h = hash(Math.floorMod(floor(cx).toInt(), 14), row % 150, s + 23); if (h > 0.62f) { val dx = (cx - floor(cx) - 0.5f) / 0.42f; val dy = (cy - floor(cy) - 0.5f) / 0.28f; pore = max(0f, 1f - dx * dx - dy * dy) * 0.75f } }
+                0 -> { val cx = u * 11f; val cy = v * 74f; val h = hash(Math.floorMod(floor(cx).toInt(), 11), Math.floorMod(floor(cy).toInt(), 74), s + 17); if (h > 0.62f) { val dx = (cx - floor(cx) - 0.5f) / 0.46f; val dy = (cy - floor(cy) - 0.5f) / 0.22f; pore = max(0f, 1f - dx * dx - dy * dy) * (h - 0.4f) * 0.9f } }
+                1 -> { val cy = v * 120f; val row = floor(cy).toInt(); val cx = u * 4f + hash(row % 120, 3, s) * 4f; val h = hash(Math.floorMod(floor(cx).toInt(), 4), row % 120, s + 19); if (h > 0.45f) { val dx = (cx - floor(cx) - 0.5f) / (0.24f + 0.25f * h); val dy = (cy - floor(cy) - 0.5f) / 0.36f; pore = max(0f, 1f - dx * dx - dy * dy) * (0.35f + 0.65f * ring) } }
+                else -> { val cy = v * 110f; val row = floor(cy).toInt(); val cx = u * 5f + hash(row % 110, 5, s) * 5f; val h = hash(Math.floorMod(floor(cx).toInt(), 5), row % 110, s + 23); if (h > 0.62f) { val dx = (cx - floor(cx) - 0.5f) / 0.42f; val dy = (cy - floor(cy) - 0.5f) / 0.28f; pore = max(0f, 1f - dx * dx - dy * dy) * 0.75f } }
             }
-            val tone = floatArrayOf(0.60f, 0.62f, 0.56f)[k] - ring * floatArrayOf(0.17f, 0.30f, 0.38f)[k] + (fine - 0.5f) * floatArrayOf(0.13f, 0.17f, 0.17f)[k] + (fiber - 0.5f) * 0.10f + (cloud - 0.5f) * floatArrayOf(0.12f, 0.20f, 0.34f)[k]
-            val rel = 0.55f - pore * 0.45f + (fine - 0.5f) * 0.25f + (fiber - 0.5f) * 0.25f - ring * 0.1f
+            val tone = floatArrayOf(0.60f, 0.62f, 0.56f)[k] - ring * floatArrayOf(0.17f, 0.30f, 0.38f)[k] + (fine - 0.5f) * floatArrayOf(0.13f, 0.17f, 0.17f)[k] + (fiber - 0.5f) * 0.05f + (cloud - 0.5f) * floatArrayOf(0.12f, 0.20f, 0.34f)[k]
+            val rel = 0.55f - pore * 0.30f + (fine - 0.5f) * 0.30f + (fiber - 0.5f) * 0.14f - ring * 0.1f
             put(b, tone, ring, pore, rel)
         } }
         b.position(0); return b

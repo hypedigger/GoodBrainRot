@@ -45,7 +45,7 @@ internal class MarbleStage {
     private val bits = ArrayList<Bit>(); private var seed = 7
 
     // ------------------------------------------------------------------ demandes de l'écran
-    fun open(b: Board, m: Mode, ghosts: List<Piece> = emptyList()) { board = b; board.forget(); hints = ghosts; hintK = 0f; sim = null; mode = m; held = null; chosen = null; chosenPart = null; from = null; bits.clear(); kick.clear(); flapA.clear(); follow = -1; wide = false; cut = true; fadeIn = 1f; cx = b.w / 2f; cy = b.h / 2f; span = 1f; if (m == Mode.BUILD && closer > 1f) { span = closer; val s = b.pieces.firstOrNull { it.part == Part.START }; cx = (s?.x ?: 3f) + 2f; cy = (s?.y ?: 12f) - 1f }; stampSaved = -1; saved = b.encode(); if (m == Mode.SHOW) { sim = MarbleSim(b); runT = 0f } }
+    fun open(b: Board, m: Mode, ghosts: List<Piece> = emptyList()) { board = b; board.forget(); hints = ghosts; hintK = 0f; sim = null; mode = m; held = null; chosen = null; chosenPart = null; from = null; bits.clear(); kick.clear(); flapA.clear(); follow = -1; wide = false; cut = true; fadeIn = 1f; cx = b.w / 2f; cy = b.h / 2f; span = 1f; if (m == Mode.BUILD && closer > 1f) { span = closer; val s = b.pieces.firstOrNull { it.part == Part.START }; cx = (s?.x ?: 3f) + 2f; cy = (s?.y ?: 12f) - 1f }; stampSaved = -1; saved = b.encode(); fitIt = m == Mode.BUILD && closer <= 1f; if (m == Mode.SHOW) { sim = MarbleSim(b); runT = 0f } }
 
     /** Point du panneau sous un pixel (dans le plan des billes). */
     fun aim(px: Float, py: Float): FloatArray {
@@ -150,6 +150,13 @@ internal class MarbleStage {
     // ------------------------------------------------------------------ caméra
     /** Distance pour voir [ww] sur [hh] unités dans la partie libre de l'écran. */
     private fun fit(ww: Float, hh: Float): Float { val asp = w / h; val th = half(); val fw = max(0.25f, 1f - padL - padR); val fh = max(0.25f, 1f - padT - padB); return max(hh / (2f * th * fh), ww / (2f * th * asp * fw)) }
+    private var fitIt = false; private val box = FloatArray(4); private var boxOf = -1; private var boxBoard: Board? = null
+    /** Place occupée par la machine : x0, y0, x1, y1. */
+    private fun extent(): FloatArray {
+        if (boxOf == board.stamp && boxBoard === board) return box; boxOf = board.stamp; boxBoard = board; var x0 = 99f; var y0 = 99f; var x1 = -99f; var y1 = -99f
+        for (p in board.pieces + hints) { val b = p.plan; x0 = min(x0, min(p.wx(b.x0), p.wx(b.x1))); x1 = max(x1, max(p.wx(b.x0), p.wx(b.x1))); y0 = min(y0, p.wy(b.y0)); y1 = max(y1, p.wy(b.y1)) }
+        if (x0 > x1) { x0 = 0f; y0 = 0f; x1 = board.w.toFloat(); y1 = board.h.toFloat() }; box[0] = x0; box[1] = y0; box[2] = x1; box[3] = y1; return box
+    }
     private fun camera(dt: Float, s: MarbleSim?) {
         val ex: Float; val ey: Float; val ezz: Float; val lx: Float; val ly: Float; val lz: Float; var kE = 7f; var kL = 9f; val portrait = h > w; val f0: Float; val b = if (mode == Mode.RUN && s != null) target(s, dt) else null
         frame.shiftX = 0f; frame.shiftY = 0f
@@ -159,8 +166,10 @@ internal class MarbleStage {
             val x = mixf(b.px, b.x, frac); val y = mixf(b.py, b.y, frac); val z = mixf(b.pz, b.z, frac); val far = (if (portrait) 3.3f else 2.9f) + 0.13f * min(10f, sp) + (if (b.mode == Marble.Mode.GUIDE && b.piece >= 0 && s!!.pieces[b.piece].part == Part.LOOP) 1.1f else 0f) + (if (b.mode == Marble.Mode.FUNNEL) 0.6f else 0f)
             ex = x - dirX * 1.6f; ey = y + 0.85f - dirY * 1.0f; ezz = z * 0.4f + far; lx = x + dirX * (0.35f + 0.05f * sp); ly = y + dirY * 0.35f - 0.05f; lz = z * 0.6f; kE = 4.2f; kL = 11f
         } else {
-            f0 = 32f; val show = mode == Mode.SHOW; val ww = board.w + 1.5f; val hh = board.h + 1.4f; fov = f0; val d = fit(ww, hh) / (if (mode == Mode.BUILD) span else 1f); val sway = if (show) sn(t * 0.13f) * 0.16f else 0f; val x = if (mode == Mode.BUILD) cx else board.w / 2f; val y = if (mode == Mode.BUILD) cy else board.h / 2f
-            val d2 = if (show) min(d, 24f) else d; frame.shiftX = (padL - padR) / 2f; frame.shiftY = (padB - padT) / 2f; ex = x + d2 * (sway - 0.045f); ey = y + d2 * 0.17f; ezz = d2 * 0.97f; lx = x; ly = y; lz = 0f; if (mode == Mode.RUN) { kE = 2.6f; kL = 3.2f }
+            f0 = 32f; val show = mode == Mode.SHOW; val q = extent(); fov = f0; val all = fit(board.w + 1.5f, board.h + 1.4f); val tight = fit(max(6f, q[2] - q[0] + 0.9f), max(5f, q[3] - q[1] + 1.9f))
+            if (fitIt) { fitIt = false; span = (all / min(all, fit(max(8f, q[2] - q[0] + 2.6f), max(7f, q[3] - q[1] + 2.4f)))).coerceIn(1f, 2.4f); cx = (q[0] + q[2]) / 2f; cy = (q[1] + q[3]) / 2f; clampView() }
+            val d = if (mode == Mode.BUILD) all / span else tight; val sway = if (show) sn(t * 0.13f) * 0.16f else 0f; val x = if (mode == Mode.BUILD) cx else (q[0] + q[2]) / 2f; val y = if (mode == Mode.BUILD) cy else (q[1] + q[3]) / 2f + 0.15f
+            val d2 = d; frame.shiftX = (padL - padR) / 2f; frame.shiftY = (padB - padT) / 2f; ex = x + d2 * (sway - 0.045f); ey = y + d2 * 0.17f; ezz = d2 * 0.97f; lx = x; ly = y; lz = 0f; if (mode == Mode.RUN) { kE = 2.6f; kL = 3.2f }
         }
         val a = if (cut) 1f else 1f - exp(-dt * kE); val c = if (cut) 1f else 1f - exp(-dt * kL); cut = false
         eye[0] += (ex - eye[0]) * a; eye[1] += (max(0.5f, ey) - eye[1]) * a; eye[2] += (ezz - eye[2]) * a; at[0] += (lx - at[0]) * c; at[1] += (ly - at[1]) * c; at[2] += (lz - at[2]) * c; fov += (f0 - fov) * a

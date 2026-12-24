@@ -25,6 +25,11 @@ internal object Looks {
         val out = listOf(P(-w + 0.02f, lip - 0.012f, -0.8f, 0.6f, 1f, rgb, Mat.PAINT), P(-w, lip - 0.035f, -1f, 0.1f), P(-w, low + 0.04f, -1f, -0.1f, 0.92f), P(-w + 0.04f, low, -0.6f, -0.8f, 0.8f), P(-w + 0.08f, low, 0f, -1f, 0.72f), P(w - 0.08f, low, 0f, -1f, 0.72f), P(w - 0.04f, low, 0.6f, -0.8f, 0.8f), P(w, low + 0.04f, 1f, -0.1f, 0.92f), P(w, lip - 0.035f, 1f, 0.1f), P(w - 0.02f, lip - 0.012f, 0.8f, 0.6f))
         return listOf(groove, out)
     }
+    /** À chaque raccord, une bague de hêtre : moitié sur une pièce, moitié sur l'autre, toujours la même coupe ; le joint ne s'ouvre pas. */
+    private fun Turner.collars(b: Blueprint) {
+        val e = 0.014f; val shape = rail(LIGHT).mapIndexed { k, st -> st.map { P(it.s + (if (k == 1 || kotlin.math.abs(it.s) > 0.27f) (if (it.s > 0f) e else -e) else 0f), it.h + (if (k == 1) (if (it.h > 0f) e * 0.6f else -e) else 0.0025f), it.ns, it.nh, it.a, LIGHT, Mat.BEECH) } }
+        for (o in b.ports) if (o.dir != 0) { val d = o.dir.toFloat(); val go = if (o.out) -d else d; val l = 0.07f; val at = { k: Float -> floatArrayOf(o.x + go * k, o.y - d * go * k * SLOPE, 0f, d * SLOPE, 1f, 0f) }; val a = at(-0.002f); val c = at(l); ink(LIGHT, Mat.BEECH); val keep = u0; u0 = 0.37f; val r = Rail3(if (o.out) listOf(c, a) else listOf(a, c)); sweep(r, shape, step = r.n - 1, caps = if (o.out) 2 else 1); u0 = keep }
+    }
     /** Une cheville du rail au mur, avec sa rosace peinte et sa vis de laiton. */
     private fun Turner.peg(x: Float, y: Float, rgb: Int, z: Float = -0.22f, r: Float = 0.085f) {
         ink(BEECH, Mat.BEECH); rod(x, y, WALL_Z, 2, r, z - WALL_Z); foot(x, y, rgb)
@@ -40,12 +45,12 @@ internal object Looks {
         val t = Turner(); val g = Turner(); val m = Turner(); val c = paint(p); val line = b.line
         t.u0 = p.ordinal * 1.7f; m.u0 = p.ordinal * 2.3f + 1f
         when (p) {
-            Part.RAIL, Part.GATE -> { t.sweep(line!!, rail(c), step = line.n - 1); t.under(line, 0.5f, c); if (p == Part.GATE) { val i = line.n / 3 * 3; val x = MarbleSim.GATE_X + 0.24f; val y = -x * SLOPE; for (s in intArrayOf(-1, 1)) { t.ink(BRASS, Mat.BRASS); t.rod(x, y + 0.06f, s * 0.27f, 1, 0.035f, 0.34f, 10); t.lathe(x, y + 0.40f, s * 0.27f, 1, 12, 0f, -0.05f, 0.05f, -0.02f, 0.06f, 0.02f, 0.04f, 0.06f, 0f, 0.075f) }; if (i < 0) t.ink(c) } }
-            Part.LONG -> { t.sweep(line!!, rail(c), step = line.n - 1); t.under(line, 0.2f, c); t.under(line, 0.8f, c) }
-            Part.RAMP -> { t.sweep(line!!, rail(c), step = 2); t.under(line, 0.18f, c); t.under(line, 0.80f, c) }
-            Part.JUMP -> { t.sweep(line!!, rail(c), step = 2); t.under(line, 0.30f, c); t.under(line, 0.78f, c) }
+            Part.RAIL, Part.GATE -> { t.sweep(line!!, rail(c), step = line.n - 1, caps = 0); t.under(line, 0.5f, c); if (p == Part.GATE) { val i = line.n / 3 * 3; val x = MarbleSim.GATE_X + 0.24f; val y = -x * SLOPE; for (s in intArrayOf(-1, 1)) { t.ink(BRASS, Mat.BRASS); t.rod(x, y + 0.06f, s * 0.27f, 1, 0.035f, 0.34f, 10); t.lathe(x, y + 0.40f, s * 0.27f, 1, 12, 0f, -0.05f, 0.05f, -0.02f, 0.06f, 0.02f, 0.04f, 0.06f, 0f, 0.075f) }; if (i < 0) t.ink(c) } }
+            Part.LONG -> { t.sweep(line!!, rail(c), step = line.n - 1, caps = 0); t.under(line, 0.2f, c); t.under(line, 0.8f, c) }
+            Part.RAMP -> { t.sweep(line!!, rail(c), step = 1, caps = 0); t.under(line, 0.18f, c); t.under(line, 0.80f, c) }
+            Part.JUMP -> { t.sweep(line!!, rail(c), step = 1, caps = 2); t.under(line, 0.30f, c); t.under(line, 0.78f, c) }
             Part.DOMINO -> {
-                t.sweep(line!!, rail(TEAL), step = line.n - 1); t.under(line, 0.14f, TEAL); t.under(line, 0.86f, TEAL)
+                t.sweep(line!!, rail(TEAL), step = line.n - 1, caps = 0); t.under(line, 0.14f, TEAL); t.under(line, 0.86f, TEAL)
                 for (i in 0 until Blueprints.DOMINOS) { val x = Blueprints.DOM_X + i * Blueprints.DOM_GAP; t.ink(if (i % 2 == 0) LIGHT else BEECH, Mat.BEECH); t.block(x + 0.02f, -x * SLOPE - 0.09f, -0.68f, Blueprints.DOM_GAP / 2 - 0.004f, 0.07f, 0.33f, 0.012f) }
                 m.ink(0xFFFFFF); m.block(0f, Blueprints.DOM_H / 2, 0f, Blueprints.DOM_T / 2, Blueprints.DOM_H / 2, 0.27f, 0.028f)
             }
@@ -56,13 +61,13 @@ internal object Looks {
             }
             Part.BAR -> { val hw = 0.95f - b.dial * 0.045f; val a = -0.16f; for (s in intArrayOf(-1, 1)) { val x = s * hw * 0.58f; t.peg(x * cs(a) - 0.075f * sn(-a), x * sn(a) - 0.12f, c, -0.1f, 0.06f); t.ink(INK, Mat.FELT); t.rod(x * cs(a), x * sn(a) - 0.17f, -0.05f, 1, 0.05f, 0.12f, 10) }; m.ink(0xFFFFFF); m.plate(hw, 0.36f) }
             Part.START -> {
-                t.sweep(line!!, rail(c), step = line.n - 1); t.under(line, 0.75f, c); val x = MarbleSim.START_X; val y = -x * SLOPE; val h = 0.62f + 0.49f * Blueprints.COUNTS[b.dial]
+                t.sweep(line!!, rail(c), step = line.n - 1, caps = 1); t.under(line, 0.75f, c); val x = MarbleSim.START_X; val y = -x * SLOPE; val h = 0.62f + 0.49f * Blueprints.COUNTS[b.dial]
                 t.peg(x, y + 0.42f, c, -0.30f); t.ring(x, y + 0.56f, 0f, 1, 0.285f, 0.14f); t.ring(x, y + h - 0.02f, 0f, 1, 0.285f, 0.08f)
                 t.ink(c); t.block(-1.72f, y + 0.12f, 0f, 0.05f, 0.24f, 0.33f, 0.03f); g.ink(0xE8F2F0); g.lathe(x, y + 0.5f, 0f, 1, 28, 0.285f, 0f, 0.285f, h - 0.48f)
                 t.ink(c); t.lathe(x, y + h + 0.05f, 0f, 1, 26, 0.33f, 0f, 0.34f, 0.03f, 0.30f, 0.08f, 0.12f, 0.12f, 0.05f, 0.16f); t.ink(BRASS, Mat.BRASS); t.lathe(x, y + h + 0.20f, 0f, 1, 16, 0.05f, 0f, 0.09f, 0.04f, 0.09f, 0.10f, 0.05f, 0.14f, 0f, 0.15f)
             }
             Part.TURN, Part.SPIRAL -> {
-                val r = line!!; t.sweep(r, rail(c), step = 1); val cx = if (p == Part.TURN) 1.4f else 1.5f; val low = if (p == Part.TURN) -1.95f else -3.35f
+                val r = line!!; t.sweep(r, rail(c), caps = 0); val cx = if (p == Part.TURN) 1.4f else 1.5f; val low = if (p == Part.TURN) -1.95f else -3.35f
                 t.ink(BEECH, Mat.BEECH); t.lathe(cx, low, 0f, 1, 22, 0f, 0f, 0.20f, 0f, 0.22f, 0.05f, 0.22f, 0.12f, 0.14f, 0.18f, 0.115f, 0.3f, 0.115f, 0.35f - low); t.ink(c); t.lathe(cx, 0.30f, 0f, 1, 24, 0.115f, 0f, 0.20f, 0.03f, 0.24f, 0.09f, 0.21f, 0.16f, 0.11f, 0.20f, 0.05f, 0.21f); t.ink(BRASS, Mat.BRASS); t.lathe(cx, 0.50f, 0f, 1, 16, 0.05f, 0f, 0.09f, 0.05f, 0.085f, 0.11f, 0.04f, 0.15f, 0f, 0.155f)
                 // des bras tiennent le rail au poteau
                 var k = r.n / 6; while (k < r.n * 5 / 6) { val i = k * 3; t.ink(BRASS, Mat.BRASS); val y = r.p[i + 1] - 0.13f; val dx = r.p[i] - cx; val dz = r.p[i + 2]; if (kotlin.math.hypot(dx, dz) > Blueprints.TWIST * 0.9f) t.wire(0.028f, 8, cx, y - 0.10f, 0f, cx + dx * 0.5f, y - 0.07f, dz * 0.5f, cx + dx * 0.92f, y, dz * 0.92f); k += (r.n / 6.5f).toInt() }
@@ -70,7 +75,7 @@ internal object Looks {
             }
             Part.LOOP -> {
                 val r = line!!; val ring = b.ring!!; val i0 = (ring[0] / r.step).toInt(); val i1 = (ring[1] / r.step).toInt(); val slim = rail(c, 0.315f, -0.10f)
-                t.sweep(r, slim, 0, i0, 2); t.sweep(r, slim, i0, i1, 1, caps = false); t.sweep(r, slim, i1, r.n - 1, 2)
+                t.sweep(r, slim, caps = 0)
                 val cy = -0.5f + Blueprints.LOOP_R; val o = Blueprints.LOOP_R + 0.12f
                 for (a in floatArrayOf(PIF * 0.5f, PIF, PIF * 1.5f)) { val x = 2f + o * sn(a); val y = cy - o * cs(a); val z = -0.36f + 0.72f * a / (2f * PIF); t.ink(BRASS, Mat.BRASS); t.block(x, y, z, if (a == PIF) 0.10f else 0.035f, if (a == PIF) 0.035f else 0.10f, 0.34f, 0.015f); t.peg(x + 0.03f * sn(a), y - 0.03f * cs(a), c, z - 0.2f, 0.07f) }
                 t.under(r, 0.05f, c); t.under(r, 0.95f, c); t.peg(2f, -0.68f, c, -0.3f)
@@ -88,13 +93,13 @@ internal object Looks {
                 // un disque de hêtre, un bol en haut, deux départs, et le volet qui choisit
                 t.ink(BEECH, Mat.BEECH); t.lathe(0f, -0.72f, -0.42f, 2, 48, 0f, 0f, 0.92f, 0f, 0.95f, 0.02f, 0.95f, 0.06f, 0.92f, 0.08f, 0f, 0.08f); t.ink(c); t.lathe(0f, -0.72f, -0.425f, 2, 48, 0.95f, 0f, 0.99f, 0.015f, 0.99f, 0.09f, 0.95f, 0.105f, 0.91f, 0.105f)
                 t.lathe(0f, -0.12f, 0f, 1, 36, 0.29f, 0f, 0.33f, 0f, 0.36f, 0.05f, 0.62f, 0.45f, 0.63f, 0.50f, 0.585f, 0.505f, 0.31f, 0.06f, 0.29f, 0f); t.ring(0f, 0.355f, 0f, 1, 0.60f, 0.06f, 0.03f)
-                for (s in intArrayOf(-1, 1)) { val r = b.guides[if (s > 0) 0 else 1]; t.sweep(r, rail(c), (r.n * 0.46f).toInt(), r.n - 1, 1) }
+                for (s in intArrayOf(-1, 1)) { val r = b.guides[if (s > 0) 0 else 1]; t.sweep(r, rail(c), (r.n * 0.46f).toInt(), r.n - 1, caps = 1) }
                 t.foot(0f, -0.72f, c); t.ink(BEECH, Mat.BEECH); t.rod(0f, -0.72f, WALL_Z, 2, 0.12f, -0.40f - WALL_Z); t.ink(BRASS, Mat.BRASS); t.lathe(0f, -0.78f, 0.31f, 2, 18, 0.09f, 0f, 0.09f, 0.03f, 0.05f, 0.06f, 0f, 0.065f)
                 m.ink(BRASS, Mat.BRASS); m.block(0f, 0.22f, 0f, 0.026f, 0.24f, 0.26f, 0.02f); m.rod(0f, 0f, -0.34f, 2, 0.07f, 0.64f)
             }
             Part.LIFT -> {
                 val h = Blueprints.LIFTS[b.dial].toFloat(); val ax = 0.95f; val az = -0.36f; val top = h + 0.5f; val r = b.guides[0]; val c0 = (b.climb!![0] / r.step).toInt(); val c1 = (b.climb[1] / r.step).toInt()
-                t.sweep(r, rail(CORAL), 0, max(4, c0 - 5), 2); t.sweep(r, rail(CORAL), min(r.n - 5, c1 + 6), r.n - 1, 2); t.under(r, 0.02f, CORAL)
+                t.sweep(r, rail(CORAL), 0, max(4, c0 - 5), caps = 2); t.sweep(r, rail(CORAL), min(r.n - 5, c1 + 6), r.n - 1, caps = 1); t.under(r, 0.02f, CORAL)
                 g.ink(0xE0EEEA); val gl = 0.76f; g.lathe(ax, 0.42f, az, 1, 34, gl, 0f, gl, h - 0.36f); t.ring(ax, 0.36f, az, 1, gl - 0.01f, 0.12f); t.ring(ax, h - 0.02f, az, 1, gl - 0.01f, 0.12f)
                 t.ink(c); t.lathe(ax, -0.62f, az, 1, 34, 0f, 0f, 0.80f, 0f, 0.84f, 0.05f, 0.84f, 0.22f, 0.80f, 0.27f, 0.10f, 0.27f); t.lathe(ax, top + 0.72f, az, 1, 34, 0f, 0f, 0.80f, 0f, 0.84f, 0.05f, 0.80f, 0.14f, 0.5f, 0.24f, 0.12f, 0.28f)
                 t.ink(BRASS, Mat.BRASS); for (a in floatArrayOf(0.9f, 2.4f, 3.9f, 5.4f)) t.rod(ax + 0.79f * sn(a), -0.4f, az + 0.79f * cs(a), 1, 0.032f, top + 1.14f, 8); t.lathe(ax, top + 0.98f, az, 1, 16, 0.05f, 0f, 0.10f, 0.05f, 0.09f, 0.13f, 0f, 0.17f)
@@ -127,6 +132,7 @@ internal object Looks {
                 val hd = ArrayList<Float>(); for (i in 0..20) { val a = PIF * i / 20f; hd += -(w + 0.03f) * cs(a); hd += -0.02f - 0.55f * sn(a); hd += 0.12f + 0.78f * sn(a) }; t.ink(BRASS, Mat.BRASS); t.wire(0.026f, 10, *hd.toFloatArray()); for (s in intArrayOf(-1, 1)) t.rod(s * (w + 0.02f) - 0.04f, -0.02f, 0.10f, 0, 0.055f, 0.08f, 12); t.peg(0f, -h + 0.08f, c, -0.6f, 0.07f)
             }
         }
+        if (p.rail && p != Part.CHIMES || p == Part.TURN || p == Part.LOOP || p == Part.SPIRAL || p == Part.SPLIT || p == Part.LIFT) t.collars(b)
         return Look(t.build(), if (g.empty) null else g.build(), if (m.empty) null else m.build())
     }
     private fun bowl(rho: Float): Float { val k = ((rho - 0.27f) / 0.93f).coerceIn(0f, 1f); return -1.72f * (1f - k) * (1f - k * 0.5f) }
@@ -149,8 +155,8 @@ internal object Looks {
     /** Le panneau de planches de chêne, son cadre, le mur et l'établi. */
     fun room(w: Int, h: Int): Mesh {
         val t = Turner(); val z = WALL_Z; var y = -0.4f; var k = 0; val rows = ((h + 1.1f) / 1.5f).toInt() + 1; val ph = (h + 1.1f) / rows
-        while (k < rows) { t.u0 = (k * 37 % 11) * 0.83f; t.ink(intArrayOf(0xC4A988, 0xBC9F7D, 0xCBB292, 0xB89B79, 0xC1A583)[k * 3 % 5], Mat.BOARD); t.block(w / 2f, y + ph / 2f, z - 0.10f, w / 2f + 0.42f, ph / 2f - 0.004f, 0.10f, 0.022f); y += ph; k++ }
-        t.u0 = 3.3f; t.ink(0x9C6E48, Mat.BOARD); val fx = w / 2f + 0.62f; t.block(w / 2f - fx, h / 2f + 0.4f, z + 0.04f, 0.20f, h / 2f + 0.62f, 0.26f, 0.05f); t.u0 = 5.1f; t.block(w / 2f + fx, h / 2f + 0.4f, z + 0.04f, 0.20f, h / 2f + 0.62f, 0.26f, 0.05f); t.u0 = 7.7f; t.block(w / 2f, h + 0.86f, z + 0.045f, fx + 0.2f, 0.20f, 0.265f, 0.05f)
+        while (k < rows) { t.w0 = y + ph / 2f; t.ink(intArrayOf(0xC4A988, 0xBFA382, 0xC9AF8E, 0xBC9F7E, 0xC2A785)[k * 3 % 5], Mat.BOARD); t.block(w / 2f, y + ph / 2f, z - 0.10f, w / 2f + 0.42f, ph / 2f - 0.004f, 0.10f, 0.022f); y += ph; k++ }
+        t.w0 = 0f; t.u0 = 3.3f; t.ink(0x9C6E48, Mat.BOARD); val fx = w / 2f + 0.62f; t.block(w / 2f - fx, h / 2f + 0.4f, z + 0.04f, 0.20f, h / 2f + 0.62f, 0.26f, 0.05f); t.u0 = 5.1f; t.block(w / 2f + fx, h / 2f + 0.4f, z + 0.04f, 0.20f, h / 2f + 0.62f, 0.26f, 0.05f); t.u0 = 7.7f; t.block(w / 2f, h + 0.86f, z + 0.045f, fx + 0.2f, 0.20f, 0.265f, 0.05f)
         t.u0 = 0f; t.ink(0xC9CFC3, Mat.WALL); val a = t.v(-60f, -14f, z - 0.21f, 0f, 0f, 1f, -60f, -14f); val b = t.v(w + 60f, -14f, z - 0.21f, 0f, 0f, 1f, w + 60f, -14f); val c = t.v(w + 60f, 46f, z - 0.21f, 0f, 0f, 1f, w + 60f, 46f); val d = t.v(-60f, 46f, z - 0.21f, 0f, 0f, 1f, -60f, 46f); t.quad(a, b, c, d)
         // l'établi : de longues lames de noyer
         for (i in 0 until 6) { t.u0 = i * 4.7f; t.ink(intArrayOf(0x9A6A45, 0x8F613E, 0xA0714B, 0x946542, 0x9C6C47, 0x8B5E3C)[i], Mat.TABLE); t.block(w / 2f, -0.25f, -0.55f + i * 1.45f, w / 2f + 16f, 0.25f, 0.722f, 0.02f) }

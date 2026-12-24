@@ -58,6 +58,8 @@ internal class Rail3(raw: List<FloatArray>) {
         val m = raw.size; val acc = FloatArray(m)
         // le dessus est toujours d'équerre avec la marche : deux rails bout à bout se touchent sur toute leur tranche
         for (i in 0 until m) { val a = raw[max(0, i - 1)]; val b = raw[min(m - 1, i + 1)]; val c0 = raw[i]; val dx = b[0] - a[0]; val dy = b[1] - a[1]; val dz = b[2] - a[2]; val l = max(1e-6f, sqrt(dx * dx + dy * dy + dz * dz)); val d = (c0[3] * dx + c0[4] * dy + c0[5] * dz) / l; val u = sqrt(c0[3] * c0[3] + c0[4] * c0[4] + c0[5] * c0[5]); if (abs(d) < 0.7f * u) { c0[3] -= d * dx / l; c0[4] -= d * dy / l; c0[5] -= d * dz / l } }
+        // aux raccords, la tranche a toujours la même inclinaison
+        for (e in 0..1) { val a = raw[if (e == 0) 0 else m - 2]; val b = raw[if (e == 0) 1 else m - 1]; val c0 = raw[if (e == 0) 0 else m - 1]; val dx = b[0] - a[0]; val k = if (abs(dx) < 1e-6f) 9f else (b[1] - a[1]) / abs(dx); if (k < -0.17f && k > -0.34f && abs(b[2] - a[2]) < 0.1f * abs(dx)) { c0[3] = if (dx > 0f) 0.24254f else -0.24254f; c0[4] = 0.97014f; c0[5] = 0f } }
         val q = Array(m) { i -> val a = raw[i]; val l = sqrt(a[3] * a[3] + a[4] * a[4] + a[5] * a[5]); floatArrayOf(a[0] + a[3] / l * BR, a[1] + a[4] / l * BR, a[2] + a[5] / l * BR) }
         for (i in 1 until m) acc[i] = acc[i - 1] + dist(q[i], q[i - 1]); length = acc[m - 1]
         n = max(2, (length / 0.06f).toInt() + 1); step = length / (n - 1); p = FloatArray(n * 3); up = FloatArray(n * 3); c = FloatArray(n * 3); t = FloatArray(n * 3); var j = 0
@@ -194,12 +196,14 @@ internal object Blueprints {
     /** Le toit et les côtés d'une tour : une bille tombée dessus glisse dehors. */
     private fun hut(cx: Float, bottom: Float) = listOf(line(cx - 0.55f, 0.35f, cx, 0.62f, cx + 1.2f, 0.15f, cx + 1.2f, bottom), line(cx - 1.2f, -0.55f, cx - 1.2f, bottom))
     /** Rail qui part vers le mur, tourne de [half] demi-tours autour d'un axe vertical, et revient dans le plan. */
+    /** Un S fait de deux arcs égaux : le virage le plus doux possible, le flanc intérieur ne se plie pas. */
+    private fun bend(t: Float) = if (t < 0.5f) 2f * t * t else 1f - 2f * (1f - t) * (1f - t)
     private fun twist(cx: Float, half: Int, drop: Float): Rail3 {
         val pts = ArrayList<FloatArray>(); val r = TWIST
-        for (i in 0..20) { val t = i / 20f; pts += floatArrayOf(cx * t, 0f, -r * ez(t), 0f) }
+        for (i in 0..20) { val t = i / 20f; pts += floatArrayOf(cx * t, 0f, -r * bend(t), 0f) }
         val n = 36 * half; for (i in 1..n) { val a = PIF * half * i / n; pts += floatArrayOf(cx + r * sn(a), 0f, -r * cs(a), 1f) }
         val back = half % 2 == 1
-        for (i in 1..20) { val t = i / 20f; pts += if (back) floatArrayOf(cx * (1f - t), 0f, r * (1f - ez(t)), 0f) else floatArrayOf(cx * (1f + t), 0f, -r * (1f - ez(t)), 0f) }
+        for (i in 1..20) { val t = i / 20f; pts += if (back) floatArrayOf(cx * (1f - t), 0f, r * (1f - bend(t)), 0f) else floatArrayOf(cx * (1f + t), 0f, -r * (1f - bend(t)), 0f) }
         val acc = FloatArray(pts.size); for (i in 1 until pts.size) acc[i] = acc[i - 1] + hypot(pts[i][0] - pts[i - 1][0], pts[i][2] - pts[i - 1][2]); val len = acc.last()
         // le rail penche vers l'intérieur du virage
         return Rail3(List(pts.size) { i ->

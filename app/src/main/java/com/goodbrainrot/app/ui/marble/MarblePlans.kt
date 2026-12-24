@@ -92,10 +92,10 @@ internal class Machine(val id: String, private val text: String) { fun board() =
 
 internal object Machines {
     val ALL = listOf(
-        Machine("descent", "s@28,116,0,2 l u z u l t k"),
+        Machine("descent", "s@20,112,0,1 l b3:0 b7:2 l b3:4 b7:5 u n z u l b5:7 r k"),
         Machine("chimes", "s@20,132 c101200 c112023 c149234 u c145432 c104543 c120999 u c104090 c140999 k"),
-        Machine("dominoes", "s@28,132 n n u n g u n r k"),
-        Machine("loops", "s@24,132 d o u d o u d o r k"),
+        Machine("dominoes", "s@20,112,0,1 n n u n l b3:4 b7:2 u n r b5:0 k"),
+        Machine("loops", "s@20,124 d o r b5:4 u d o r b5:2 u n r b5:0 k"),
         Machine("endless", "h@84,16,0,1 z r u c r s@42,66,0,1"),
         Machine("fountain", "s@44,112,0,2 v ~y:0,-6 c u c k@54,38 | c u c")
     )
