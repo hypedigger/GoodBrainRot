@@ -84,9 +84,9 @@ void main() {
             float jr = abs(fract(r / 0.62 + 0.45) - 0.5) * 0.62; float ja = abs(fract(u) - 0.5) / n0 * 6.28318 * r; float joint = max(smoothstep(0.285, 0.305, jr), k < 0.5 ? 0.0 : smoothstep(3.14159 * r / n0 - 0.026, 3.14159 * r / n0 - 0.006, ja));
             float tone = fract(sin(cell * 12.9898) * 43758.5453); float leafy = abs(cos(an * 6.28318 * 4.0)); float carve = 0.0;
             float pr = r / 1.62; float w = pow(leafy, 0.55); carve = smoothstep(0.035, 0.012, abs(pr - w * 0.98)) * step(0.2, w) + smoothstep(0.045, 0.015, abs(sin(an * 6.28318 * 4.0)) * r) * step(leafy, 1.0) * step(0.18, r) * step(r, 1.5); carve = clamp(carve, 0.0, 1.0);
-            vec3 slab = mix(vec3(0.050, 0.040, 0.042), vec3(0.108, 0.084, 0.080), tone * 0.55 + a.r * 0.45) * (0.72 + 0.56 * d.g) * (1.0 - 0.42 * carve); earth = mix(slab, moss * 0.9, joint * (0.55 + 0.45 * b.r)); earth = mix(earth, moss, smoothstep(0.62, 0.78, b.r * 0.6 + a.g * 0.5) * 0.55); pave = max(joint, carve * 0.8); crumbs = 0.0; gloss = 0.0;
+            vec3 slab = mix(vec3(0.034, 0.032, 0.033), vec3(0.076, 0.068, 0.060), tone * 0.55 + a.r * 0.45) * (0.72 + 0.56 * d.g) * (1.0 - 0.42 * carve); earth = mix(slab, moss * 0.9, joint * (0.55 + 0.45 * b.r)); earth = mix(earth, moss, smoothstep(0.62, 0.78, b.r * 0.6 + a.g * 0.5) * 0.55); pave = max(joint, carve * 0.8); crumbs = 0.0; gloss = 0.0;
         }
-        base = mix(moss, earth, e); float h = mix(b.g * 0.05 + d.g * 0.03, b.r * 0.030 + d.g * 0.010 - crumbs * 0.012 - pave * 0.030, e); n = bump(n, h, 0.28 / (1.0 + 60.0 * length(fwidth(p)))); trans = 0.0; gloss = 0.0;
+        base = mix(moss, earth, e); float h = mix(b.g * 0.05 + d.g * 0.03, b.r * 0.030 + d.g * 0.010 - crumbs * 0.012 - pave * 0.012, e); n = bump(n, h, 0.28 / (1.0 + 60.0 * length(fwidth(p)))); trans = 0.0; gloss = 0.0;
         sh = shadowAt(vSh) * dapple(vWp); ao *= contact(vWp, vec3(0.0, 1.0, 0.0));
     } else {
         if (m == 3 || m == 4) n = faceforward(n, vWp - uEye, n); else if (!gl_FrontFacing && uMat.w > 0.5) n = -n;
