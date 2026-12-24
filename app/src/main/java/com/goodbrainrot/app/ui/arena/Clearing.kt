@@ -24,8 +24,8 @@ private const val TAU = 6.2831853f
 /** La clairière : un rond de terre battue bordé de pierres plates, la mousse, les fougères, et les grands troncs autour. */
 internal class Clearing(private val b: MB) {
     private fun take(block: MB.() -> Unit): SMesh { b.clear(); b.block(); return b.build() }
-    private val ground: SMesh; private val stones: SMesh; private val bed: SMesh; private val grass = ArrayList<SMesh>(); private val ferns = ArrayList<SMesh>(); private val trunks = ArrayList<SMesh>(); private val bits: SMesh; private val front: SMesh
-    val all: List<SMesh> get() = listOf(ground, stones, bed, bits, front) + grass + ferns + trunks
+    private val ground: SMesh; private val stones: SMesh; private val bed: SMesh; private val grass = ArrayList<SMesh>(); private val ferns = ArrayList<SMesh>(); private val flank = ArrayList<SMesh>(); private val trunks = ArrayList<SMesh>(); private val bits: SMesh; private val front: SMesh
+    val all: List<SMesh> get() = listOf(ground, stones, bed, bits, front) + grass + ferns + flank + trunks
     private val rnd = Random(12)
 
     /** Hauteur du sol ; 0 dans le rond. */
@@ -65,10 +65,12 @@ internal class Clearing(private val b: MB) {
             while (made < 250) { val a = rnd.nextFloat() * TAU; val near = rnd.nextFloat(); val r = if (near < 0.55f) 2.78f + 0.5f * rnd.nextFloat() else if (near < 0.62f) 2.42f + 0.10f * rnd.nextFloat() else 3.2f + 5f * rnd.nextFloat().pow(1.5f); val x = sin(a) * r; val z = cos(a) * r; if (abs(x) < 1.7f && z < -2.8f && z > -4.1f) continue; made++
                 val y = height(x, z); val n = 6 + rnd.nextInt(7); val hh = (if (r < 2.7f) 0.10f else 0.16f + 0.17f * rnd.nextFloat()); val tone = rnd.nextFloat()
                 wild(LEAF, 0.15f) { for (q in 0 until n) { val an = rnd.nextFloat() * TAU; val sp = 0.07f * sqrt(rnd.nextFloat()); val bx = x + cos(an) * sp; val bz = z + sin(an) * sp; val l = hh * (0.6f + 0.6f * rnd.nextFloat()); val lean = 0.25f + 0.55f * rnd.nextFloat(); val dx = cos(an) * lean * l; val dz = sin(an) * lean * l; val w = 0.0065f + 0.004f * rnd.nextFloat(); val px = -sin(an) * w; val pz = cos(an) * w; val m = nv
-                    for (s in 0..3) { val t = s / 3f; val ww = 1f - t * t; paintMix(deep, lite, (t * 0.8f + tone * 0.35f).coerceIn(0f, 1f)); val k = 0.55f + 0.45f * t; cr *= k; cg *= k; cb *= k; ca = t * t; for (e in intArrayOf(-1, 1)) vtx(bx + dx * t * t + px * ww * e, y + l * t * (1f - 0.18f * t * lean) - 0.01f, bz + dz * t * t + pz * ww * e, px * e * 30f - dx * 0.4f, 0.9f, pz * e * 30f - dz * 0.4f + 0.5f, 0f, 0f) }
-                    for (s in 0..2) { val o = m + s * 2; tri(o, o + 1, o + 3); tri(o, o + 3, o + 2) } } } } })
+                    for (s in 0..2) { val t = s / 2f; val ww = 1f - t * t; paintMix(deep, lite, (t * 0.8f + tone * 0.35f).coerceIn(0f, 1f)); val k = 0.55f + 0.45f * t; cr *= k; cg *= k; cb *= k; ca = t * t; for (e in intArrayOf(-1, 1)) vtx(bx + dx * t * t + px * ww * e, y + l * t * (1f - 0.18f * t * lean) - 0.01f, bz + dz * t * t + pz * ww * e, px * e * 30f - dx * 0.4f, 0.9f, pz * e * 30f - dz * 0.4f + 0.5f, 0f, 0f) }
+                    for (s in 0..1) { val o = m + s * 2; tri(o, o + 1, o + 3); tri(o, o + 3, o + 2) } } } } })
         ferns.add(take { fern(-1.85f, -3.35f, 0.95f, 8, 16, 2, 3); fern(1.95f, -3.45f, 1.05f, 8, 16, 2, 5); fern(-2.75f, -1.9f, 0.85f, 7, 15, 2, 7); fern(2.95f, -2.1f, 0.95f, 7, 15, 2, 9); fern(-3.3f, 0.2f, 0.8f, 7, 14, 2, 11); fern(3.5f, -0.2f, 0.85f, 7, 14, 2, 13) })
-        ferns.add(take { for ((i, q) in listOf(Triple(-0.9f, -5.2f, 1.1f), Triple(0.7f, -5.6f, 1.2f), Triple(-2.9f, -4.9f, 1.3f), Triple(3.2f, -5.0f, 1.3f), Triple(-4.4f, -3.2f, 1.2f), Triple(4.6f, -3.4f, 1.2f), Triple(-1.9f, -6.8f, 1.5f), Triple(2.0f, -7.2f, 1.5f), Triple(0.1f, -7.6f, 1.4f), Triple(-4.9f, -5.9f, 1.5f), Triple(5.1f, -6.2f, 1.5f), Triple(-6.2f, -2.4f, 1.3f), Triple(6.4f, -2.2f, 1.3f), Triple(-5.4f, 0.4f, 1.1f), Triple(5.6f, 0.2f, 1.1f), Triple(-7.4f, -5.0f, 1.6f), Triple(7.6f, -5.0f, 1.6f)).withIndex()) fern(q.first, q.second, q.third, 8, 12, 1, 20 + i) })
+        val far = listOf(Triple(-0.9f, -5.2f, 1.1f), Triple(0.7f, -5.6f, 1.2f), Triple(-2.9f, -4.9f, 1.3f), Triple(3.2f, -5.0f, 1.3f), Triple(-4.4f, -3.2f, 1.2f), Triple(4.6f, -3.4f, 1.2f), Triple(-1.9f, -6.8f, 1.5f), Triple(2.0f, -7.2f, 1.5f), Triple(0.1f, -7.6f, 1.4f), Triple(-4.9f, -5.9f, 1.5f), Triple(5.1f, -6.2f, 1.5f), Triple(-6.2f, -2.4f, 1.3f), Triple(6.4f, -2.2f, 1.3f), Triple(-5.4f, 0.4f, 1.1f), Triple(5.6f, 0.2f, 1.1f), Triple(-7.4f, -5.0f, 1.6f), Triple(7.6f, -5.0f, 1.6f)).withIndex()
+        // au fond, quelques feuilles larges suffisent ; celles des côtés ne se voient qu'en largeur
+        for (side in 0..1) (if (side == 0) ferns else flank).add(take { for ((i, q) in far) if ((abs(q.first) > 3.6f) == (side == 1)) fern(q.first, q.second, q.third, 7, if (q.second < -5.5f) 8 else 10, 1, 20 + i) })
         trunk(-2.55f, -5.3f, 0.52f, 3f, 11f, 4); trunk(2.75f, -4.9f, 0.50f, -3f, 11f, 6); trunk(-5.6f, -4.6f, 0.72f, 2f, 11f, 9); trunk(5.9f, -4.4f, 0.70f, -2f, 11f, 13); trunk(-8.6f, -3.0f, 0.8f, 1f, 11f, 15); trunk(8.9f, -2.8f, 0.8f, -1f, 11f, 19)
         // la branche de la chouette, sur le tronc de droite
         trunks.add(take { wild(BARK, 0.02f) { paint(rgb(0xB9846A)); rope(floatArrayOf(2.75f, 2.10f, -4.75f, 2.35f, 2.34f, -4.62f, 1.95f, 2.40f, -4.55f, 1.55f, 2.52f, -4.50f, 1.22f, 2.50f, -4.45f), 0.115f, 0.040f, 14, 5); rope(floatArrayOf(1.60f, 2.50f, -4.50f, 1.42f, 2.68f, -4.42f, 1.34f, 2.90f, -4.40f), 0.036f, 0.014f, 8, 4) }
@@ -107,11 +109,11 @@ internal class Clearing(private val b: MB) {
         lamp = m.build() }
     private val hang = listOf(floatArrayOf(-1.42f, 2.62f, -2.2f, 1f), floatArrayOf(1.62f, 2.80f, -2.6f, 1.05f), floatArrayOf(-2.45f, 2.15f, -3.9f, 0.9f), floatArrayOf(2.75f, 2.05f, -4.2f, 0.9f), floatArrayOf(-3.9f, 2.7f, -3.2f, 1f), floatArrayOf(4.1f, 2.6f, -3.0f, 1f)); private val lm = FloatArray(16)
 
-    fun draw(g: ArenaScene, t: Float, dusk: Boolean) {
+    fun draw(g: ArenaScene, t: Float, dusk: Boolean, wide: Boolean) {
         val id = ToyScene.IDENT
         g.put(stones, id, 0f, true, false).closed = true; g.put(bits, id, 0f, false, false).twoSided = true; g.put(bed, id, 0f, false, false).closed = true
         for ((i, q) in grass.withIndex()) { val it = g.put(q, id, 0f, false, false); it.wave[0] = 0.022f; it.wave[1] = 2.3f; it.wave[2] = t * 1.6f + i * 2f; it.wave[3] = 1f; if (dusk) { it.tint[0] = 0.62f; it.tint[1] = 0.78f; it.tint[2] = 0.95f } }
-        for (q in ferns) g.put(q, id, 0f, false, false); if (!dusk) for (q in trunks) g.put(q, id, 0f, false, false).closed = true
+        for (q in ferns) g.put(q, id, 0f, false, false); if (wide) for (q in flank) g.put(q, id, 0f, false, false); if (!dusk) for (q in trunks) g.put(q, id, 0f, false, false).closed = true
         val l = lamp; if (dusk && l != null) for ((i, q) in hang.withIndex()) { android.opengl.Matrix.setIdentityM(lm, 0); android.opengl.Matrix.translateM(lm, 0, q[0], q[1] + 4f, q[2]); android.opengl.Matrix.rotateM(lm, 0, 1.3f * sin(t * 0.9f + i * 1.7f), 0f, 0f, 1f); android.opengl.Matrix.translateM(lm, 0, 0f, -4f, 0f); android.opengl.Matrix.scaleM(lm, 0, q[3], q[3], q[3]); g.put(l, lm, 0f, false, false) }
         val w = arch; if (dusk && w != null) g.put(w, id, 0f, false, false).twoSided = true
         g.put(ground, id, 0f, false, false).kind = if (dusk) 6.2f else 6f

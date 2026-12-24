@@ -197,15 +197,17 @@ void main() {
 """
 
     /** La peau sous le poil, la truffe, les griffes, les yeux, la gueule, et ce que l'animal porte. */
-    const val PELT_FS = HEAD + ToyShaders.LIGHT + """
+    private const val PELT_HEAD = ToyShaders.LIGHT + """
 in vec3 vWp; in vec3 vN; in vec3 vObj; in vec4 vCol; in vec2 vUV; in vec3 vLit; in vec3 vEdge; in float vH; in float vLen; flat in float vKind; in vec3 vSh; in vec3 vRn;
 uniform vec4 uTint; uniform vec4 uEyeAt; uniform vec4 uEyeDir; uniform vec4 uGaze; uniform vec4 uLid; uniform vec3 uIris; uniform vec3 uLidCol; uniform vec4 uMouth; uniform vec4 uMouth2;
 out vec4 frag;
-""" + MATTER + STRANDS + """
+"""
+    private const val PELT_BODY = STRANDS + """
 float aa(float d, float px) { return clamp(0.5 - d / px, 0.0, 1.0); }
 void main() {
     vec3 base = vCol.rgb * vCol.rgb; vec3 n = normalize(vN); float ao = vCol.a; vec3 c; float glow = 0.0;
-    if (vKind < 0.5) {
+#ifdef HIDE
+    {
         // sous le poil : sa couleur, plus sombre ; à nu (museau, oreille, coussinets), un velours très court
         vec2 f = texture(uFur, vObj * 7.0).rg; float bare = 1.0 - smoothstep(0.004, 0.022, vLen); base *= 1.0 - 0.62 * brow(vObj);
         vec3 b = base * mix(mix(0.45, 0.74, smoothstep(0.0045, 0.0095, length(fwidth(vObj)))), 0.86 + 0.28 * f.r * (0.5 + 0.5 * f.g), bare); float px = max(length(fwidth(vObj)) * 0.75, 1e-5); float inside = 0.0;
@@ -221,7 +223,9 @@ void main() {
             float cleft = aa(abs(vObj.x) - uMouth2.z * 0.75, px) * step(0.0, y) * step(y, 0.07); b = mix(b, vec3(0.03, 0.014, 0.012), cleft * 0.75);
         }
         c = b * mix(vLit, vLit * 0.55 + uSky * 0.35 + uKeyCol * 0.10, inside) + b * vEdge * 1.4 * bare * (1.0 - inside);
-    } else if (vKind < 1.5) {
+    }
+#else
+    if (vKind < 1.5) {
         // truffe : humide, grenue
         vec4 t = tri3(vObj * 9.0, abs(normalize(vRn))); base *= 0.75 + 0.5 * t.a; vec3 v = normalize(uEye - vWp); float sp = pow(max(dot(n, normalize(uKeyDir + v)), 0.0), 30.0) * (0.55 + 0.6 * t.a); float sk = smoothstep(0.35, 0.95, reflect(-v, n).y);
         c = base * vLit + uSky * sk * 0.16 + uKeyCol * sp * 0.30;
@@ -243,9 +247,12 @@ void main() {
         float trans = 0.0; float gloss = fract(vUV.x); int m = int(vUV.x); if (m == 3 || m == 4) n = faceforward(n, vWp - uEye, n); matter(m, vObj, abs(normalize(vRn)), base, n, ao, trans);
         c = sunlit(base, n, vWp, ao, gloss, trans, shadowAt(vSh), 1.0); glow = vUV.y; c += base * glow * 2.2;
     }
+#endif
     c = fogged(c * uTint.rgb, vWp); frag = vec4(sqrt(aces(c)), uTint.a < 0.999 ? uTint.a : 1.0);
 }
 """
+    const val HIDE_FS = HEAD + "#define HIDE\n" + PELT_HEAD + PELT_BODY
+    const val PELT_FS = HEAD + PELT_HEAD + MATTER + PELT_BODY
 
     /** Le fond peint : une image tendue derrière la clairière, qui bouge à peine moins que le reste. */
     const val FAR_VS = HEAD + "layout(location = 0) in vec2 aPos; uniform vec4 uCrop; uniform float uDeep; out vec2 vUV; out vec2 vP;\nvoid main() { vP = aPos * 0.5 + 0.5; vUV = uCrop.xy + vec2(vP.x, 1.0 - vP.y) * uCrop.zw; gl_Position = vec4(aPos, uDeep, 1.0); }\n"
