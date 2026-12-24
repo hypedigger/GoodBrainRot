@@ -1,5 +1,8 @@
 # Nouveautés — GoodBrainRot
 
+## 7.4 — 2026-12-24
+- **« Un dinosaure à la maison » devient « Un ami à la maison » : quatre nouveaux compagnons.** Un chiot secouriste en uniforme, un chat, un manchot et un bébé tigre rejoignent les deux dinosaures. Ils sortent d'un carton ou d'un œuf, marchent dans la pièce, jouent, mangent ce qu'ils aiment et racontent un secret sur leur vie, avec la voix de l'appli.
+
 ## 7.3 — 2026-12-24
 - **Miroir magique : douze animaux.** Dix nouveaux rejoignent le lion et le renard : éléphant, panda, singe, hibou, loup, grenouille, et quatre dinosaures. Chacun copie les grimaces de l'enfant.
 - **Nouveau, « Le perroquet farceur », dans Découvre :** BrainRot, déguisé en perroquet sur scène, répète ce que dit l'enfant, avec sa vraie voix. Rien n'est enregistré ni envoyé.
