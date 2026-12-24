@@ -360,7 +360,7 @@ internal class ArenaScene(first: Buddy, growth: Int, private val picture: (Strin
         val p = parts[nextP]; nextP = (nextP + 1) % parts.size; p.kind = kind; p.x = x; p.y = y; p.z = z; p.s = s; p.vx = vx; p.vy = vy; p.vz = vz; p.life = span; p.span = span; p.fall = fall; p.drag = drag; p.r = r; p.g = g; p.b = b; p.rot = rnd.nextFloat() * TAU; p.spin = (rnd.nextFloat() - 0.5f) * 9f; p.grow = 0f; p.floor = true; return p
     }
     fun rf(a: Float, b: Float) = a + (b - a) * rnd.nextFloat()
-    fun puffs(x: Float, y: Float, z: Float, n: Int, v: Float) { for (i in 0 until n) { val a = i * TAU / n + rnd.nextFloat(); part(PUFF, x + cos(a) * 0.12f, y + 0.05f, z + sin(a) * 0.12f, rf(0.10f, 0.17f), cos(a) * v * rf(0.6f, 1.1f), rf(0.1f, 0.5f), sin(a) * v * 0.7f, rf(0.4f, 0.7f), 0f, 4f, 1f, 0.97f, 0.92f).grow = 0.35f } }
+    fun puffs(x: Float, y: Float, z: Float, n: Int, v: Float) { for (i in 0 until n) { val a = i * TAU / n + rnd.nextFloat(); part(PUFF, x + cos(a) * 0.12f, y + 0.05f, z + sin(a) * 0.12f, rf(0.10f, 0.17f), cos(a) * v * rf(0.6f, 1.1f), rf(0.1f, 0.5f), sin(a) * v * 0.7f, rf(0.4f, 0.7f), 0f, 4f, 0.74f, 0.58f, 0.42f).grow = 0.35f } }
     fun star(x: Float, y: Float, z: Float, s: Float, vx: Float, vy: Float, vz: Float, span: Float) { part(STAR, x, y, z, s, vx, vy, vz, span, 7f, 0.6f) }
     fun stars(x: Float, y: Float, z: Float, n: Int, v: Float) { for (i in 0 until n) { val a = (i + rnd.nextFloat()) * TAU / n; star(x, y, z, rf(0.055f, 0.10f), cos(a) * v, 1.2f + rnd.nextFloat() * v, sin(a) * v * 0.5f + 0.3f, rf(0.6f, 1f)) } }
     fun hearts(x: Float, y: Float, z: Float, n: Int) { for (i in 0 until n) part(HEART, x + rf(-0.35f, 0.35f), y, z + rf(-0.1f, 0.3f), rf(0.06f, 0.12f), rf(-0.4f, 0.4f), rf(0.7f, 1.5f), 0.1f, rf(0.9f, 1.5f), 0f, 0.5f) }
@@ -383,7 +383,7 @@ internal class ArenaScene(first: Buddy, growth: Int, private val picture: (Strin
     override fun glow() {
         for (p in parts) { if (p.life <= 0f) continue; val u = p.life / p.span
             when (p.kind) {
-                PUFF -> sprite(p.x, p.y, p.z, p.s * (1f + p.grow * (1f - u) * 4f), p.r, p.g, p.b, 0.62f * u, 1f)
+                PUFF -> sprite(p.x, p.y, p.z, p.s * (1f + p.grow * (1f - u) * 4f), p.r, p.g, p.b, 0.42f * u, 1f)
                 GLOW -> sprite(p.x, p.y, p.z, p.s, p.r, p.g, p.b, min(1f, u * 2f), 2f)
                 PAPER, PETAL -> { val c = cos(p.rot); val n = sin(p.rot); val f = cos(p.rot * 1.7f); val s = p.s * min(1f, u * 6f); solid.quad(p.x, p.y, p.z, c * s, n * s * 0.4f, n * s, -n * s * f * 0.7f, c * s * 0.6f, s * f * 0.7f, -n * 0.4f, 0.8f, 0.4f, 0f, 0f, 1f, 1f, p.r, p.g, p.b, 1f, 5f) } } }
         air(); drawFx()
