@@ -188,7 +188,7 @@ fun BodyScreen(onOpen: (String) -> Unit, onBack: () -> Unit) {
         if (shown) {
             val next = stop.next; val big = if (tablet) 88.dp else if (land) 64.dp else 74.dp
             val label = stringResource(if (going != null) R.string.space_faster else if (next == Place.MOUTH) R.string.body_again else R.string.space_next); val beads = stringResource(R.string.activity_body) + " : " + stringResource((going ?: stop).nameRes)
-            val further = @Composable { TripFurther(label, going != null, big, idle, { if (going != null) scene.hurry() else travel(next) }) { c, r -> organ(next, c, r, 1f) } }
+            val further = @Composable { TripFurther(label, going != null, big, idle, { if (going != null) scene.hurry() else travel(next) }) { c, r -> drawCircle(Color(0xFFFFF1EA), r * 1.22f, c); organ(next, c, r * 0.88f, 1f) } }
             val necklace = @Composable { m: Modifier -> TripBeads(Place.entries.size, (going ?: stop).ordinal, beads, m, { travel(Place.entries[it]) }) { i, c, r, over -> val p = Place.entries[i]; val known = p.name in seen || over
                 drawCircle(Color(if (known) 0xFFFFF1EA else 0xFF6B3550), r * 1.12f, c); organ(p, c, r * 0.80f, if (known) 1f else 0.45f) } }
             if (won > 0) Box(Modifier.align(Alignment.BottomCenter).padding(12.dp).widthIn(max = 460.dp), contentAlignment = Alignment.Center) {
