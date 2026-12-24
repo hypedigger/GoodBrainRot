@@ -139,6 +139,8 @@ internal abstract class ToyScene(private val tag: String) : GLSurfaceView.Render
     /** Dessins faits par la scène avec ses propres programmes : dans la carte d'ombre (vue de la lumière), puis dans l'image, après les objets opaques. */
     protected open fun casts(sunVP: FloatArray) {}
     protected open fun solids() {}
+    /** Avant tout le décor : ce qui en cache une bonne part. */
+    protected open fun ahead() {}
     /** Côté de la carte d'ombre, en points. */
     protected open val shadowSize: Int get() = SHADOW
     /** Vrai : un jeu d'adresse ; la finesse baisse dès les premières images en retard, et la visite suivante repart de là. */
@@ -365,6 +367,7 @@ internal abstract class ToyScene(private val tag: String) : GLSurfaceView.Render
             lights(p, mvp, 2f * mirrorY - eye[1])
             for (k in 0 until count) { val i = items[k]; if (i.mirrored && i.kind != 1f) draw(p, i) }
         }
+        ahead(); for (i in 0..3) GLES20.glEnableVertexAttribArray(i)
         lights(p, vp, eye[1])
         for (k in 0 until count) { val i = items[k]; if (i.tint[3] > 0.99f && i.kind != 1f && i.kind != WATER) { if (i.closed) GLES20.glEnable(GLES20.GL_CULL_FACE); draw(p, i); if (i.closed) GLES20.glDisable(GLES20.GL_CULL_FACE) } }
         solids()

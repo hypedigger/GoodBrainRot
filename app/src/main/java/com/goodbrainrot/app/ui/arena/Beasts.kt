@@ -25,16 +25,21 @@ internal class Beasts {
     }
 
     /** [lights] règle la lumière commune d'un programme (voir ToyScene.lights). */
-    fun draw(skin: ToyProg, shell: ToyProg, gen: Int, lights: (ToyProg) -> Unit) {
-        if (used == 0) return
+    fun draw(skin: ToyProg, shell: ToyProg, gen: Int, solid: Boolean, lights: (ToyProg) -> Unit) {
+        if ((0 until used).none { (list[it].tint[3] >= 0.99f) == solid }) return
+        if (solid) fur(shell, gen, true, lights)
         lights(skin); GLES20.glUniform1i(skin.u("uFur"), 2)
-        for (i in 0 until used) { val o = list[i]; bones(skin, o); look(skin, o); GLES20.glUniform4f(skin.u("uDrag"), 0f, 0f, 0f, 1f)
+        for (i in 0 until used) { val o = list[i]; if ((o.tint[3] >= 0.99f) != solid) continue; bones(skin, o); look(skin, o); GLES20.glUniform4f(skin.u("uDrag"), 0f, 0f, 0f, 1f)
             if (o.tint[3] < 0.99f) { GLES20.glEnable(GLES20.GL_BLEND); GLES20.glBlendFuncSeparate(GLES20.GL_SRC_ALPHA, GLES20.GL_ONE_MINUS_SRC_ALPHA, GLES20.GL_ZERO, GLES20.GL_ONE) } else GLES20.glColorMask(true, true, true, false)
             o.mesh.bind(gen); o.mesh.draw(); GLES20.glDisable(GLES20.GL_BLEND) }
-        // les couches : la part de chaque poil dans le pixel choisit les échantillons, sans rien trier
+        GLES20.glColorMask(true, true, true, true); GLES20.glDisableVertexAttribArray(5); GLES20.glDisableVertexAttribArray(6)
+        if (!solid) fur(shell, gen, false, lights)
+    }
+    /** Les couches, de la pointe vers la racine : ce que les premières cachent n'est plus calculé. La part de chaque poil dans le pixel choisit les échantillons, sans rien trier. */
+    private fun fur(shell: ToyProg, gen: Int, solid: Boolean, lights: (ToyProg) -> Unit) {
         lights(shell); GLES20.glUniform1i(shell.u("uFur"), 2); GLES20.glColorMask(true, true, true, false); GLES20.glEnable(GLES20.GL_SAMPLE_ALPHA_TO_COVERAGE); GLES20.glEnable(GLES20.GL_CULL_FACE)
-        for (i in 0 until used) { val o = list[i]; val n = o.n ?: continue; val k = maxOf(if (o.shells < 1f) 3 else 1, (layers * o.shells).toInt()); bones(shell, o); GLES20.glUniform4fv(shell.u("uTint"), 1, o.tint, 0); GLES20.glUniform4fv(shell.u("uDrag"), 1, o.drag, 0); GLES20.glUniform1f(shell.u("uShells"), k.toFloat()); GLES20.glUniform1f(shell.u("uFine"), n.a.fine)
-            brow(shell, o, n); o.mesh.bind(gen); o.mesh.shells(k) }
+        for (i in 0 until used) { val o = list[i]; val n = o.n ?: continue; if ((o.tint[3] >= 0.99f) != solid) continue; val k = maxOf(if (o.shells < 1f) 3 else 1, (layers * o.shells).toInt()); bones(shell, o); GLES20.glUniform4fv(shell.u("uTint"), 1, o.tint, 0); GLES20.glUniform4fv(shell.u("uDrag"), 1, o.drag, 0); GLES20.glUniform1f(shell.u("uFine"), n.a.fine)
+            brow(shell, o, n); o.mesh.bind(gen); val half = maxOf(if (k < 3) k else 3, (k * 0.55f).toInt()); GLES20.glUniform1f(shell.u("uShells"), k.toFloat()); o.mesh.shells(k, false); GLES20.glUniform1f(shell.u("uShells"), half.toFloat()); o.mesh.shells(half, true) }
         GLES20.glDisable(GLES20.GL_CULL_FACE); GLES20.glDisable(GLES20.GL_SAMPLE_ALPHA_TO_COVERAGE); GLES20.glColorMask(true, true, true, true); GLES20.glDisableVertexAttribArray(5); GLES20.glDisableVertexAttribArray(6)
     }
     private fun brow(p: ToyProg, o: One, n: Beast) { GLES20.glUniform4fv(p.u("uBrow"), 1, n.a.brow, 0); GLES20.glUniform2f(p.u("uBrowAt"), o.brows[0], o.brows[1]) }

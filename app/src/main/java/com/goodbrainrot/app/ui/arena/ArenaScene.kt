@@ -361,7 +361,9 @@ internal class ArenaScene(first: Buddy, growth: Int, private val picture: (Strin
     }
     private val tone = FloatArray(3)
     override fun casts(sunVP: FloatArray) = beasts.shadows(extra[0], sunVP, gen)
-    override fun solids() = beasts.draw(extra[1], extra[2], gen) { lights(it, vp, eye[1]) }
+    /** Les animaux d'abord : le décor qu'ils cachent n'est pas calculé. Ceux qui s'effacent (copies, apparitions) viennent après lui. */
+    override fun ahead() = beasts.draw(extra[1], extra[2], gen, true) { lights(it, vp, eye[1]) }
+    override fun solids() = beasts.draw(extra[1], extra[2], gen, false) { lights(it, vp, eye[1]) }
 
     // ================================================================== particules
     internal class Part { var kind = 0; var x = 0f; var y = 0f; var z = 0f; var vx = 0f; var vy = 0f; var vz = 0f; var life = 0f; var span = 1f; var s = 0f; var r = 1f; var g = 1f; var b = 1f; var rot = 0f; var spin = 0f; var fall = 0f; var drag = 0f; var grow = 0f; var floor = true }

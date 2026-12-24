@@ -27,15 +27,16 @@ import kotlin.math.sin
 import kotlin.math.sqrt
 
 /** Maillage à peau souple dont les [furry] premiers indices portent du poil : eux seuls sont dessinés en couches. */
-internal class PeltMesh(v: FloatArray, ix: ShortArray, w: FloatArray, val furry: Int) : SkinMesh(v, ix, w) {
-    /** Les [n] couches d'un coup ; le maillage doit être lié. */
-    fun shells(n: Int) { if (furry > 0) GLES30.glDrawElementsInstanced(GLES20.GL_TRIANGLES, furry, GLES20.GL_UNSIGNED_SHORT, 0, n) }
+internal class PeltMesh(v: FloatArray, ix: ShortArray, w: FloatArray, val long: Int, val short: Int) : SkinMesh(v, ix, w) {
+    val furry get() = long + short
+    /** Les [n] couches du poil long, ou du poil ras rangé derrière lui ; le maillage doit être lié. */
+    fun shells(n: Int, ras: Boolean) { val c = if (ras) short else long; if (c > 0) GLES30.glDrawElementsInstanced(GLES20.GL_TRIANGLES, c, GLES20.GL_UNSIGNED_SHORT, if (ras) long * 2 else 0, n) }
 }
 
 /** Assemble sommets, os et poils ; ce qui est à poil est rangé devant. */
 internal class PeltMaker {
     private var v = FloatArray(SV * 16000); private var w = FloatArray(8 * 16000); var n = 0; private set
-    private var fur = ShortArray(60000); private var nf = 0; private var bare = ShortArray(40000); private var nb = 0
+    private var fur = ShortArray(60000); private var nf = 0; private var ras = ShortArray(40000); private var nr = 0; private var bare = ShortArray(40000); private var nb = 0
     fun vertex(x: Float, y: Float, z: Float, nx: Float, ny: Float, nz: Float, u: Float, t: Float, r: Float, g: Float, b: Float, ao: Float, len: Float, kind: Float, bw: FloatArray): Int {
         if ((n + 1) * SV > v.size) { v = v.copyOf(v.size * 2); w = w.copyOf(w.size * 2) }
         val o = n * SV; v[o] = x; v[o + 1] = y; v[o + 2] = z; v[o + 3] = nx; v[o + 4] = ny; v[o + 5] = nz; v[o + 6] = u; v[o + 7] = t; v[o + 8] = r; v[o + 9] = g; v[o + 10] = b; v[o + 11] = ao
@@ -44,7 +45,8 @@ internal class PeltMaker {
     }
     fun tri(a: Int, b: Int, c: Int) {
         val hairy = (w[a * 8 + 7] == 0f && w[b * 8 + 7] == 0f && w[c * 8 + 7] == 0f) && max(w[a * 8 + 3], max(w[b * 8 + 3], w[c * 8 + 3])) > 0.003f
-        if (hairy) { if (nf + 3 > fur.size) fur = fur.copyOf(fur.size * 2); fur[nf++] = a.toShort(); fur[nf++] = b.toShort(); fur[nf++] = c.toShort() }
+        if (hairy && max(w[a * 8 + 3], max(w[b * 8 + 3], w[c * 8 + 3])) < 0.030f) { if (nr + 3 > ras.size) ras = ras.copyOf(ras.size * 2); ras[nr++] = a.toShort(); ras[nr++] = b.toShort(); ras[nr++] = c.toShort() }
+        else if (hairy) { if (nf + 3 > fur.size) fur = fur.copyOf(fur.size * 2); fur[nf++] = a.toShort(); fur[nf++] = b.toShort(); fur[nf++] = c.toShort() }
         else { if (nb + 3 > bare.size) bare = bare.copyOf(bare.size * 2); bare[nb++] = a.toShort(); bare[nb++] = b.toShort(); bare[nb++] = c.toShort() }
     }
     /** Un objet du constructeur ordinaire, porté par un os ([weigh] : plusieurs os). Couleurs, matière et occlusion sont les siennes. */
@@ -54,7 +56,7 @@ internal class PeltMaker {
         for (i in 0 until m.ni / 3) tri(base + (m.ix[i * 3].toInt() and 0xFFFF), base + (m.ix[i * 3 + 1].toInt() and 0xFFFF), base + (m.ix[i * 3 + 2].toInt() and 0xFFFF))
     }
     fun one(b: Int) = floatArrayOf(b.toFloat(), b.toFloat(), b.toFloat(), 0f, 1f, 0f, 0f, 0f)
-    fun build(): PeltMesh { check(n < 65535) { "pelt too big: $n" }; val ix = fur.copyOf(nf + nb); System.arraycopy(bare, 0, ix, nf, nb); return PeltMesh(v.copyOf(n * SV), ix, w.copyOf(n * 8), nf) }
+    fun build(): PeltMesh { check(n < 65535) { "pelt too big: $n" }; val ix = fur.copyOf(nf + nr + nb); System.arraycopy(ras, 0, ix, nf, nr); System.arraycopy(bare, 0, ix, nf + nr, nb); return PeltMesh(v.copyOf(n * SV), ix, w.copyOf(n * 8), nf, nr) }
 
     companion object {
         /** Direction -> deux nombres entre -1 et 1 (octaèdre). */
@@ -88,12 +90,12 @@ internal class Beast(val look: Buddy, val growth: Int, detail: Float = 1f) {
             for (t in 0 until part.ix.size / 3) k.tri(base + part.ix[t * 3], base + part.ix[t * 3 + 1], base + part.ix[t * 3 + 2])
         }
         // ---- corps : le poil suit chaque muscle, partagé en douceur aux articulations
-        val dirs = a.comb
-        put(Sculpt.skin({ x, y, z -> blend(a.body, x, y, z) }, Sculpt.box(a.body), 0.0345f / detail), { bw -> Sculpt.weights(a.body, s.x, s.y, s.z, bw, sum, Bone::other); bw[3] = 0f }, { d ->
+        val dirs = a.comb; val broad = (a.body[0].d / 0.25f).coerceIn(1f, 1.28f); val skull = (a.head[0].d / 0.20f).coerceIn(1f, 1.22f)
+        put(Sculpt.skin({ x, y, z -> blend(a.body, x, y, z) }, Sculpt.box(a.body), 0.0360f * broad / detail), { bw -> Sculpt.weights(a.body, s.x, s.y, s.z, bw, sum, Bone::other); bw[3] = 0f }, { d ->
             d.fill(0f); var near = 9f; for (p in a.body) near = min(near, p.dist(s.ax, s.y, s.z)); for ((i, p) in a.body.withIndex()) { val f = exp(-(p.dist(s.ax, s.y, s.z) - near) / 0.05f); val c = dirs[i]; val l = sqrt(c[0] * c[0] + c[1] * c[1] + c[2] * c[2]); d[0] += f * c[0] / l * (if (s.x < 0f) -1f else 1f); d[1] += f * c[1] / l; d[2] += f * c[2] / l } })
         // ---- tête : le poil fuit la truffe ; le menton suit la mâchoire
         val m = a.mouth
-        put(Sculpt.skin({ x, y, z -> blend(a.head, x, y, z) }, Sculpt.box(a.head), 0.0220f / detail), { bw ->
+        put(Sculpt.skin({ x, y, z -> blend(a.head, x, y, z) }, Sculpt.box(a.head), 0.0225f * skull / detail), { bw ->
             val j = sstep(m[0] + 0.004f, m[0] - 0.020f, s.y) * sstep(m[1] - 0.02f, m[1] + 0.05f, s.z); bw[0] = Bone.HEAD.toFloat(); bw[1] = Bone.JAW.toFloat(); bw[2] = 0f; bw[4] = 1f - j; bw[5] = j; bw[6] = 0f
         }, { d -> d[0] = s.x; d[1] = s.y - a.nose[0]; d[2] = s.z - a.nose[1] - 0.02f; val l = sqrt(d[0] * d[0] + d[1] * d[1] + d[2] * d[2]) + 1e-5f; for (i in 0..2) d[i] /= l; d[1] -= 0.35f })
         lid = run { s.x = a.eye[0]; s.y = a.eye[1] + a.eye[3] * (if (look.kind == Kind.CLOUD || a.beak) -1.4f else 1.5f); s.z = a.eye[2] + a.eye[3]; s.bone = Bone.HEAD; a.paint(s); floatArrayOf(s.r * 0.86f, s.g * 0.86f, s.b * 0.86f) }
