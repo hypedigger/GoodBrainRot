@@ -189,8 +189,8 @@ internal class Rig(val hs: Int) {
     private var top0 = 0.6f; private var bot0 = -0.7f; private var slant = 0f; private var arc = 0f; private var raise = 0f; private var frown = 0f; private var open = 0f
     private fun face(n: Beast) { val b = n.a; var t = 0.66f; var u = -0.78f; var sl = 0.05f; var ar = 0f; var up = 0f; var fr = 0f; var op = 0f; var pup = 1f
         when (mood) { Mood.CALM -> {}
-            Mood.GLAD -> { t = 0.74f; u = -0.52f; up = 0.008f; op = 0.38f }
-            Mood.LAUGH -> { t = 0.34f; u = 0.34f; ar = 1f; up = 0.012f; op = 0.95f + 0.10f * sin(age * 32f) }
+            Mood.GLAD -> { t = 0.74f; u = -0.52f; up = 0.008f; op = 0.17f }
+            Mood.LAUGH -> { t = 0.34f; u = 0.34f; ar = 1f; up = 0.012f; op = 0.74f + 0.10f * sin(age * 32f) }
             Mood.FIERCE -> { t = 0.40f; u = -0.50f; sl = -0.55f; fr = -0.50f; up = -0.010f; op = 0.16f }
             Mood.WOW -> { t = 1.30f; u = -1.20f; up = 0.022f; fr = 0.18f; op = 0.62f; pup = 0.80f }
             Mood.OUCH -> { t = 0.02f; u = 0.02f; sl = -0.35f; fr = -0.35f; up = -0.008f; op = 0.45f }

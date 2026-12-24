@@ -13,8 +13,8 @@ internal enum class Kind(val key: String) { TUFT("tuft"), SPROUT("sprout"), CYCL
 internal class Coat(val key: String, val main: Long, val pale: Long, val pop: Long)
 
 internal val COATS = listOf(
-    Coat("coral", 0xF4614F, 0xFFE3CE, 0xFFB03A), Coat("sun", 0xFFC21F, 0xFFF3CC, 0x2FB9B0), Coat("mint", 0x3CC48E, 0xE4FAD8, 0xFF7FA3), Coat("sky", 0x3E9BF0, 0xDFF2FF, 0xFFC53D),
-    Coat("plum", 0x9A68E8, 0xF2E2FF, 0x5BD6C0), Coat("candy", 0xFF7DB2, 0xFFE9F1, 0x7C6BEE), Coat("snow", 0xF6EEE2, 0xFFFFFF, 0xF0614F), Coat("cocoa", 0xA8683F, 0xF6DDB9, 0x59C3E8)
+    Coat("coral", 0xA8512C, 0xEBCBA2, 0x2F7F78), Coat("sun", 0xC08A45, 0xF1DDB6, 0x3E6FA8), Coat("mint", 0x7C8468, 0xDEDCC2, 0xC2562E), Coat("sky", 0x70798C, 0xE4E0DA, 0xC42B22),
+    Coat("plum", 0x5E4650, 0xD6BFB4, 0x7D9A3A), Coat("candy", 0xBF8F7C, 0xF2DDCB, 0x7A5391), Coat("snow", 0xE2D6C2, 0xFBF5EA, 0xB23A2E), Coat("cocoa", 0x74503C, 0xD6AE84, 0xD0921F)
 )
 
 /** Accessoire de tête ; [after] : au bout de combien de matchs joués (gagnés ou non) il arrive. */

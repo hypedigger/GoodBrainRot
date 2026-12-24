@@ -20,16 +20,16 @@ vec3 bump(vec3 n, float h, float k) {
     vec3 g = sign(det) * (dFdx(h) * r + dFdy(h) * s); return normalize(abs(det) * n - k * g);
 }
 float dapple(vec3 p) {
-    vec2 q = p.xz - uKeyDir.xz / uKeyDir.y * p.y; float r = length(q - vec2(0.1, -0.1));
+    vec2 q = p.xz - uKeyDir.xz / uKeyDir.y * p.y; float r = length((q - vec2(0.0, -0.35)) * vec2(0.86, 1.15));
     float t = texture(uNoise, q * 0.105 + vec2(0.31, 0.12)).r * 0.75 + texture(uNoise, q * 0.31).r * 0.25;
-    return mix(1.0, mix(smoothstep(0.44, 0.60, t), 1.0, smoothstep(3.1, 1.5, r)), uBack.w);
+    return mix(1.0, smoothstep(0.50, 0.62, t + 0.42 * smoothstep(3.2, 1.2, r)) * (0.55 + 0.45 * smoothstep(3.6, 2.0, r)), uBack.w);
 }
 vec3 sunlit(vec3 base, vec3 n, vec3 wp, float ao, float gloss, float trans, float sh) {
     vec3 v = normalize(uEye - wp); float nl = dot(n, uKeyDir); float nv = max(dot(n, v), 0.0);
     vec3 c = base * uKeyCol * max((nl + 0.18) / 1.18, 0.0) * sh * (0.6 + 0.4 * ao);
     c += base * mix(uGround, uSky, n.y * 0.5 + 0.5) * ao;
     // feuille, pétale : le soleil la traverse, plus jaune
-    c += base * vec3(1.15, 1.10, 0.55) * uKeyCol * trans * max(0.25 - nl, 0.0) * 0.8 * sh;
+    c += base * vec3(1.05, 1.10, 0.50) * uKeyCol * trans * max(0.25 - nl, 0.0) * 0.45 * sh;
     vec3 h = normalize(uKeyDir + v); float p = mix(6.0, 90.0, gloss);
     c += uKeyCol * pow(max(dot(n, h), 0.0), p) * gloss * gloss * 0.55 * sh * step(0.0, nl);
     c += uSky * gloss * 0.35 * pow(1.0 - nv, 4.0) * ao;
@@ -47,7 +47,7 @@ void matter(int m, vec3 o, vec3 on, inout vec3 b, inout vec3 n, inout float ao, 
     else if (m == 2) {
         vec4 t = tri3(o * 0.9, on); vec4 u = tri3(o * 3.1, on); float f = t.r * 0.6 + u.g * 0.4; b *= 0.60 + 0.80 * f; b = mix(b, b * vec3(1.18, 1.05, 0.86), smoothstep(0.45, 0.7, t.g));
         n = bump(n, f, 0.030); float mo = smoothstep(0.50, 0.68, t.r + 0.30 * n.y - 0.12 + 0.25 * (u.r - 0.5)) * smoothstep(0.25, 0.75, on.y);
-        b = mix(b, vec3(0.085, 0.135, 0.028) * (0.55 + 0.9 * u.g), mo * 0.85);
+        b = mix(b, vec3(0.050, 0.085, 0.018) * (0.45 + 0.9 * u.g), mo * 0.80);
     }
     else if (m == 3) { vec4 t = tri3(o * 2.3, on); b *= 0.80 + 0.40 * t.r; trans = 1.0; }
     else if (m == 4) { vec4 t = tri3(o * 5.0, on); b *= 0.86 + 0.28 * t.g; trans = 0.25; }
@@ -75,9 +75,9 @@ void main() {
         vec2 p = vWp.xz; vec4 a = texture(uNoise, p * 0.155); vec4 b = texture(uNoise, p.yx * 0.52 + 0.37); vec4 d = texture(uNoise, p * 1.7 + 0.11);
         float e = smoothstep(0.36, 0.64, vCol.r + (a.r - 0.5) * 0.55 + (b.g - 0.5) * 0.35);
         float crumbs = smoothstep(0.62, 0.80, b.a * 0.5 + d.g * 0.5);
-        vec3 earth = mix(vec3(0.150, 0.078, 0.040), vec3(0.330, 0.190, 0.100), clamp(a.r * 0.7 + b.r * 0.5 - 0.1, 0.0, 1.0)) * (0.78 + 0.44 * d.g); earth = mix(earth, earth * 0.62, crumbs * 0.6);
+        vec3 earth = mix(vec3(0.105, 0.055, 0.032), vec3(0.270, 0.152, 0.084), clamp(a.r * 0.7 + b.r * 0.5 - 0.1, 0.0, 1.0)) * (0.78 + 0.44 * d.g); earth = mix(earth, earth * 0.62, crumbs * 0.6);
         float lit = smoothstep(0.52, 0.64, b.a + 0.35 * (a.g - 0.5)); vec3 moss = mix(vec3(0.036, 0.062, 0.014), vec3(0.120, 0.165, 0.032), clamp(b.g * 0.8 + d.r * 0.4 - 0.1, 0.0, 1.0)); moss = mix(moss, vec3(0.135, 0.070, 0.030) * (0.6 + 0.8 * d.g), lit * 0.55 * (1.0 - vCol.g));
-        base = mix(moss, earth, e); float h = mix(b.g * 0.05 + d.g * 0.03, b.r * 0.030 + d.g * 0.010 - crumbs * 0.012, e); n = bump(n, h, 0.8); trans = 0.0; gloss = 0.0;
+        base = mix(moss, earth, e); float h = mix(b.g * 0.05 + d.g * 0.03, b.r * 0.030 + d.g * 0.010 - crumbs * 0.012, e); n = bump(n, h, 0.45 / (1.0 + 60.0 * length(fwidth(p)))); trans = 0.0; gloss = 0.0;
         sh = shadowAt(vSh) * dapple(vWp); ao *= contact(vWp, vec3(0.0, 1.0, 0.0));
     } else {
         if (!gl_FrontFacing && (uMat.w > 0.5 || m == 3 || m == 4)) n = -n;
@@ -132,7 +132,7 @@ void main() {
 #ifndef SHELL
     vSh = sp; vRn = aNrm;
 #endif
-    float sh = 0.0; for (int i = 0; i < 4; i++) sh += textureLod(uShadow, vec3(sp.xy + vec2(float(i & 1) - 0.5, float(i >> 1) - 0.5) * uShadowPx * 4.0, sp.z - 0.003), 0.0) * 0.25;
+    float sh = 0.0; for (int i = 0; i < 4; i++) sh += texture(uShadow, vec3(sp.xy + vec2(float(i & 1) - 0.5, float(i >> 1) - 0.5) * uShadowPx * 4.0, sp.z - 0.003)) * 0.25;
     float ao = aCol.a;
     for (int i = 0; i < 10; i++) { float r = uBall[i].w; if (r <= 0.0) break; vec3 d = uBall[i].xyz - wp; float l2 = dot(d, d); if (l2 < r * r * 1.35) continue; ao *= 1.0 - 0.55 * clamp(dot(n, d) / sqrt(l2), 0.0, 1.0) * r * r / l2; }
     vec3 v = normalize(uEye - wp); float nl = dot(n, uKeyDir); float nv = clamp(dot(n, v), 0.0, 1.0);
@@ -197,11 +197,12 @@ void main() {
             vec3 deep = mix(vec3(0.42, 0.10, 0.10), vec3(0.055, 0.008, 0.012), smoothstep(0.0, 0.022, -d)); vec2 tq = vec2(u * 1.25, (y - bot) / max(-bot, 0.001) - 0.12); float tg = 1.0 - smoothstep(0.42, 0.56, length(tq * vec2(0.62, 1.0)));
             deep = mix(deep, vec3(0.60, 0.17, 0.17) * (0.75 + 0.4 * tq.y), tg); float in_ = aa(d, px) * big; inside = in_;
             b *= 1.0 - 0.45 * exp(-d * d / 0.00012) * step(0.0, d); b = mix(b, deep, in_); b = mix(b, vec3(0.022, 0.010, 0.010), line * 0.88 * step(side, 0.004));
+            float cleft = aa(abs(vObj.x) - uMouth2.z * 0.75, px) * step(0.0, y) * step(y, 0.07); b = mix(b, vec3(0.03, 0.014, 0.012), cleft * 0.75);
         }
         c = b * mix(vLit, vLit * 0.55 + uSky * 0.35 + uKeyCol * 0.10, inside) + b * vEdge * 1.4 * bare * (1.0 - inside);
     } else if (vKind < 1.5) {
         // truffe : humide, grenue
-        vec4 t = tri3(vObj * 6.0, abs(normalize(vRn))); n = bump(n, t.a, 0.004); vec3 v = normalize(uEye - vWp); float sp = pow(max(dot(n, normalize(uKeyDir + v)), 0.0), 38.0); float sk = smoothstep(0.35, 0.95, reflect(-v, n).y);
+        vec4 t = tri3(vObj * 9.0, abs(normalize(vRn))); base *= 0.75 + 0.5 * t.a; vec3 v = normalize(uEye - vWp); float sp = pow(max(dot(n, normalize(uKeyDir + v)), 0.0), 30.0) * (0.55 + 0.6 * t.a); float sk = smoothstep(0.35, 0.95, reflect(-v, n).y);
         c = base * vLit + uSky * sk * 0.16 + uKeyCol * sp * 0.30;
     } else if (vKind < 2.5) c = sunlit(base, n, vWp, ao, 0.45, 0.0, shadowAt(vSh));
     else if (vKind < 3.5) {

@@ -36,7 +36,7 @@ internal class Clearing(private val b: MB) {
         for (i in q until nv) { val o = i * 12; val nn = SN.fbm3(v[o] * 3.1f + seed, v[o + 1] * 3.1f + 7f, v[o + 2] * 3.1f + 3f, 3, seed) - 0.5f; for (e in 0..2) v[o + e] += v[o + 3 + e] * nn * 0.16f * minOf(w, d) * (if (e == 1) 0.35f else 1f) }
         pop()
     }
-    private val lf = rgb(0xA6CC48); private val df = rgb(0x3F6F27)
+    private val lf = rgb(0x7FA43A); private val df = rgb(0x2B5628)
     private fun MB.fern(x: Float, z: Float, s: Float, fronds: Int, pairs: Int, teeth: Int, seed: Int) { val y = height(x, z)
         for (i in 0 until fronds) { push(); translate(x, y - 0.03f, z); rotate(i * 360f / fronds + 30f * SN.hash(i, seed, 2), 0f, 1f, 0f); rotate(-(24f + 30f * SN.hash(i, seed, 3)), 1f, 0f, 0f); val k = s * (0.75f + 0.45f * SN.hash(i, seed, 4)); val sh = 0.72f + 0.38f * SN.hash(i, seed, 5); fun q(c: FloatArray) = FloatArray(3) { c[it] * sh }
             frond(k, k * 0.27f, pairs, teeth, 0.42f, 0.10f * (SN.hash(i, seed, 6) - 0.5f), q(lf), q(df), 0.14f, 0.008f * s, seed + i); pop() } }
@@ -58,9 +58,9 @@ internal class Clearing(private val b: MB) {
             for ((x, z, w) in listOf(Triple(-0.75f, 3.20f, 0.40f), Triple(0.55f, 3.45f, 0.34f), Triple(1.50f, 3.10f, 0.25f), Triple(-1.75f, 3.05f, 0.30f), Triple(-3.2f, 1.2f, 0.36f), Triple(3.3f, 0.9f, 0.34f))) slab(x, height(x, z) + 0.01f, z, w, 0.07f, w * 0.62f, rnd.nextInt(60) - 30f, i++, slate)
             for ((x, z, w) in listOf(Triple(-1.95f, -2.75f, 0.30f), Triple(2.05f, -2.85f, 0.27f), Triple(-2.35f, -2.45f, 0.20f), Triple(2.55f, -2.35f, 0.18f), Triple(-3.5f, -1.4f, 0.34f), Triple(3.6f, -1.7f, 0.40f), Triple(1.72f, 2.62f, 0.19f), Triple(-4.6f, 0.6f, 0.5f), Triple(4.7f, 0.4f, 0.45f), Triple(-1.2f, -4.6f, 0.30f), Triple(1.5f, -4.9f, 0.36f))) slab(x, height(x, z) + w * 0.35f, z, w, w * 0.78f, w * 0.86f, rnd.nextInt(180).toFloat(), i++, if (rnd.nextInt(3) == 0) warm else slate, 14, 24) }
         // le lit de mousse où l'on atterrit
-        bed = take { wild(MOSS, 0f) { for (i in 0 until 15) { val x = (i - 7) * 0.24f + 0.10f * (rnd.nextFloat() - 0.5f); val z = -3.22f - 0.34f * (i % 3) + 0.1f * rnd.nextFloat() - 0.05f * abs(x); val s = 0.24f + 0.10f * rnd.nextFloat(); val q = 0.85f + 0.25f * rnd.nextFloat(); pebble(x, 0.02f, z, s * 1.2f, s * 0.62f, s * 0.9f, 12, 18, 2.2f) { _, y, _ -> paint(rgb(0x7F9638), q, 0.45f + 0.55f * sstep(-0.3f, 0.7f, y)) } } } }
+        bed = take { wild(MOSS, 0f) { for (i in 0 until 15) { val x = (i - 7) * 0.24f + 0.10f * (rnd.nextFloat() - 0.5f); val z = -3.22f - 0.34f * (i % 3) + 0.1f * rnd.nextFloat() - 0.05f * abs(x); val s = 0.24f + 0.10f * rnd.nextFloat(); val q = 0.85f + 0.25f * rnd.nextFloat(); pebble(x, 0.02f, z, s * 1.2f, s * 0.62f, s * 0.9f, 12, 18, 2.2f) { _, y, _ -> paint(rgb(0x6A7F30), q, 0.45f + 0.55f * sstep(-0.3f, 0.7f, y)) } } } }
         // herbes : des brins courbes, par touffes, serrés au bord des pierres
-        for (g in 0..2) grass.add(take { val lite = rgb(0xB9CF55); val deep = rgb(0x5C7A26); var made = 0
+        for (g in 0..2) grass.add(take { val lite = rgb(0x93AC3E); val deep = rgb(0x3F5A20); var made = 0
             while (made < 250) { val a = rnd.nextFloat() * TAU; val near = rnd.nextFloat(); val r = if (near < 0.55f) 2.78f + 0.5f * rnd.nextFloat() else if (near < 0.62f) 2.42f + 0.10f * rnd.nextFloat() else 3.2f + 5f * rnd.nextFloat().pow(1.5f); val x = sin(a) * r; val z = cos(a) * r; if (abs(x) < 1.7f && z < -2.8f && z > -4.1f) continue; made++
                 val y = height(x, z); val n = 6 + rnd.nextInt(7); val hh = (if (r < 2.7f) 0.10f else 0.16f + 0.17f * rnd.nextFloat()); val tone = rnd.nextFloat()
                 wild(LEAF, 0.15f) { for (q in 0 until n) { val an = rnd.nextFloat() * TAU; val sp = 0.07f * sqrt(rnd.nextFloat()); val bx = x + cos(an) * sp; val bz = z + sin(an) * sp; val l = hh * (0.6f + 0.6f * rnd.nextFloat()); val lean = 0.25f + 0.55f * rnd.nextFloat(); val dx = cos(an) * lean * l; val dz = sin(an) * lean * l; val w = 0.0065f + 0.004f * rnd.nextFloat(); val px = -sin(an) * w; val pz = cos(an) * w; val m = nv

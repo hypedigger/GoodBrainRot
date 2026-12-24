@@ -26,7 +26,7 @@ internal const val SMOOTH = 0; internal const val WOOD = 1; internal const val S
 private const val TAU = 6.2831853f
 
 /** Matière des sommets ajoutés par [block] : genre, brillance (0 mat … 0,9 humide), lueur. */
-internal inline fun MB.wild(kind: Int, gloss: Float = 0.12f, glow: Float = 0f, block: () -> Unit) { val s = nv; block(); for (k in s until nv) { v[k * SV + 6] = kind + gloss.coerceIn(0f, 0.95f); v[k * SV + 7] = glow } }
+internal inline fun MB.wild(kind: Int, gloss: Float = 0.12f, glow: Float = 0f, block: () -> Unit) { val s = nv; block(); for (k in s until nv) { v[k * SV + 6] = kind + gloss.coerceIn(0.03f, 0.95f); v[k * SV + 7] = glow } }
 
 /** Triangle isolé, normale donnée. */
 internal fun MB.blade(ax: Float, ay: Float, az: Float, bx: Float, by: Float, bz: Float, cx: Float, cy: Float, cz: Float, nx: Float, ny: Float, nz: Float) { val a = vtx(ax, ay, az, nx, ny, nz, 0f, 0f); val b = vtx(bx, by, bz, nx, ny, nz, 0f, 0f); val c = vtx(cx, cy, cz, nx, ny, nz, 0f, 0f); tri(a, b, c) }
@@ -43,7 +43,7 @@ internal fun MB.sheet(rows: Int, cols: Int, ref: FloatArray, at: (Float, Float, 
  * Fronde de fougère dans le plan xy, tige à l'origine, longue de [len], arquée vers -z et vers x ([bow], [side]) ; [pairs] paires de
  * folioles, chacune dentée de [teeth] lobes.
  */
-internal fun MB.frond(len: Float, wide: Float, pairs: Int, teeth: Int, bow: Float, side: Float, light: FloatArray, dark: FloatArray, bare: Float = 0.18f, stem: Float = 0.011f, seed: Int = 1) {
+internal fun MB.frond(len: Float, wide: Float, pairs: Int, teeth: Int, bow: Float, side: Float, light: FloatArray, dark: FloatArray, bare: Float = 0.18f, stem: Float = 0.011f, seed: Int = 1, fat: Float = 0.24f) {
     fun cx(t: Float): Float = side * t * t * len
     fun cy(t: Float): Float = t * len * (1f - 0.18f * abs(side) * t)
     fun cz(t: Float): Float = -bow * t * t * len
@@ -54,7 +54,7 @@ internal fun MB.frond(len: Float, wide: Float, pairs: Int, teeth: Int, bow: Floa
             val e = 0.012f; val tx = cx(t + e) - cx(t - e); val ty = cy(t + e) - cy(t - e); val tz = cz(t + e) - cz(t - e); val tl = sqrt(tx * tx + ty * ty + tz * tz); val ax = tx / tl; val ay = ty / tl; val az = tz / tl
             // la foliole part de côté, un peu vers la pointe, et retombe
             val up = 0.34f + 0.30f * q; var dx = s * ay + ax * up; var dy = -s * ax + ay * up; var dz = az * up + 0.10f; val dl = sqrt(dx * dx + dy * dy + dz * dz); dx /= dl; dy /= dl; dz /= dl
-            val w = l * 0.24f * (1f - 0.25f * q); val n0 = teeth; val droop = 0.20f * l; val m0 = nv
+            val w = l * fat * (1f - 0.25f * q); val n0 = teeth; val droop = 0.20f * l; val m0 = nv
             for (i in 0..n0 * 2) { val u = i / (n0 * 2f); val x = cx(t) + dx * l * u; val y = cy(t) + dy * l * u; val z = cz(t) + dz * l * u - droop * u * u + 0.004f; val ww = w * (1f - u).pow(0.70f) * (if (i % 2 == 1) 1f else 0.42f) + 0.0008f
                 // en travers de la foliole
                 var px = -dy; var py = dx; val pl = sqrt(px * px + py * py); px /= pl; py /= pl; val f = if (i % 2 == 1) 0.35f * w else 0f
@@ -110,7 +110,7 @@ internal class Weapon(val mesh: PeltMesh, val len: Float, val soft: Float, val f
         private fun make(f: Foam): Weapon {
             val b = MB(); var len = 1f; var soft = 0.3f; var flat = false
             when (f) {
-                Foam.NOODLE -> { len = 1.12f; soft = 1f; flat = true; b.push(); b.translate(0f, -0.16f, 0f); b.frond(1.28f, 0.34f, 21, 8, 0.10f, 0.20f, rgb(0xB4DE4E), rgb(0x5C9A2C), 0.26f, 0.015f); b.pop() }
+                Foam.NOODLE -> { len = 1.12f; soft = 1f; flat = true; b.push(); b.translate(0f, -0.16f, 0f); b.frond(1.28f, 0.34f, 16, 8, 0.10f, 0.20f, rgb(0x8FBE3C), rgb(0x44761F), 0.24f, 0.015f, 1, 0.135f); b.pop() }
                 Foam.PILLOW -> { len = 1.0f; soft = 0.65f; b.wild(LEAF, 0.3f) { b.paint(rgb(0x9CC552)); b.rope(floatArrayOf(-0.01f, -0.20f, 0f, 0f, 0f, 0f, 0.012f, 0.35f, 0f, 0f, 0.80f, 0f), 0.017f, 0.014f, 9, 5) }; b.puffball(0f, 0.86f, 0f, 0.235f, 230, 9) }
                 Foam.MALLET -> { len = 0.85f; soft = 0.10f; b.push(); b.translate(0f, -0.16f, 0f); b.shroom(0.80f, 0.27f, rgb(0xB65B2C), true, 40); b.pop() }
                 Foam.HAND -> { len = 1.0f; soft = 0.75f; flat = true; b.wild(LEAF, 0.2f) { b.paint(rgb(0xB98A4A)); b.rope(floatArrayOf(0f, -0.18f, 0f, 0f, 0.1f, 0f, 0f, 0.46f, 0f), 0.015f, 0.011f, 8, 4) }
