@@ -278,6 +278,9 @@ object Settings {
     /** L'autorisation du micro n'est proposée d'elle-même qu'une seule fois par appareil. */
     fun micAsked(): Boolean = sp.getBoolean("mic_asked", false)
     fun setMicAsked() = sp.edit().putBoolean("mic_asked", true).apply()
+    /** Pareil pour la caméra (le miroir magique). */
+    fun camAsked(): Boolean = sp.getBoolean("cam_asked", false)
+    fun setCamAsked() = sp.edit().putBoolean("cam_asked", true).apply()
 
     /** Ferme le rappel de soutien ; [optOut] = case « Ne plus me le demander » cochée. */
     fun dismissSupportPrompt(optOut: Boolean) {

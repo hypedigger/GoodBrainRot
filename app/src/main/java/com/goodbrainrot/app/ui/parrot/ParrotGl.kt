@@ -225,7 +225,7 @@ internal class ParrotGlView(ctx: Context, private val stage: ParrotStage) : Pace
     }
 
     /** Bords lissés si l'appareil le permet. */
-    private class Smooth : EGLConfigChooser {
+    internal class Smooth : EGLConfigChooser {
         override fun chooseConfig(egl: EGL10, d: EGLDisplay): EGLConfig {
             val n = IntArray(1); val out = arrayOfNulls<EGLConfig>(1)
             for (samples in intArrayOf(4, 2, 0)) for (depth in intArrayOf(24, 16)) {

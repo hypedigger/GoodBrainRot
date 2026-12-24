@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Magic Mirror: a lion or a fox copies the child's faces. Nothing here is spoken aloud. -->
+<resources>
+    <string name="activity_mirror">Волшебное зеркало</string>
+    <string name="mirror_fox">Лиса</string>
+    <string name="mirror_roar">Р-р-р!</string>
+    <string name="mirror_smile">Улыбка</string>
+    <string name="mirror_tongue">Язык</string>
+    <string name="mirror_kiss">Поцелуй</string>
+    <string name="mirror_wink">Подмигни</string>
+    <string name="mirror_surprise">Ого!</string>
+    <string name="mirror_hint">Скорчи рожицу!</string>
+    <string name="mirror_hint_touch">Выбери рожицу!</string>
+    <string name="mirror_turn">Твоя очередь!</string>
+    <string name="mirror_where">Где ты?</string>
+    <string name="mirror_why">Чтобы зверёк повторял гримасы вашего ребёнка, приложению нужна передняя камера. Изображение сразу превращается в движения прямо на этом телефоне: его никто не видит, оно не сохраняется и никуда не отправляется.</string>
+    <string name="mirror_allow">Разрешить камеру</string>
+    <string name="mirror_blocked">Камера для этого приложения отключена. Её можно разрешить в настройках телефона.</string>
+    <string name="mirror_cam_on">Камера включена</string>
+    <string name="mirror_cam_off">Камера выключена</string>
+</resources>

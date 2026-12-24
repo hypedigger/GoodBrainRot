@@ -157,7 +157,8 @@ fun hubChildren(hubRoute: String): List<MenuEntry> = when (hubRoute) {
     Routes.HUB_CREATE -> listOf(
         MenuEntry(Routes.DRAWING, "🖍️", R.string.activity_drawing, iconRes = R.drawable.ic_hub_create),
         MenuEntry(Routes.SCRIBBLE, "", R.string.activity_scribble, iconRes = R.drawable.ic_scribble),
-        MenuEntry(Routes.MATTER, "", R.string.activity_matter, iconRes = R.drawable.ic_matter)
+        MenuEntry(Routes.MATTER, "", R.string.activity_matter, iconRes = R.drawable.ic_matter),
+        MenuEntry(Routes.MIRROR, "", R.string.activity_mirror, iconRes = R.drawable.ic_mirror)
     )
     // (Gribouillis est aussi dans Créer : les tout-petits le trouvent ici, leurs parents là-bas)
     Routes.HUB_LITTLE -> listOf(

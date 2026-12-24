@@ -261,8 +261,11 @@ internal fun ParrotScreen(onBack: () -> Unit) {
                 if (allowed) wanted = !wanted else sheet = Sheet.ASK
             }
         }
-        if (sheet != Sheet.NONE) ParentSheet(sheet == Sheet.BLOCKED, onYes = {
-            if (sheet == Sheet.BLOCKED) {
+        val blocked = sheet == Sheet.BLOCKED
+        // (épinglé en mode bébé, le téléphone n'ouvre pas ses réglages)
+        if (sheet != Sheet.NONE) ParentSheet(stringResource(if (blocked) R.string.parrot_blocked else R.string.parrot_why), stringResource(if (blocked) R.string.parrot_settings else R.string.parrot_allow),
+            stringResource(R.string.parrot_without), canYes = !blocked || !Settings.babyMode.value, icon = { micIcon(true) }, onYes = {
+            if (blocked) {
                 sheet = Sheet.NONE
                 try { context.startActivity(Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", context.packageName, null))) } catch (_: Exception) { }
             } else { asked = SystemClock.uptimeMillis(); ask.launch(Manifest.permission.RECORD_AUDIO) }
@@ -308,7 +311,7 @@ private fun nameOf(v: FunVoice) = when (v) {
 // ------------------------------------------------------------------ les boutons
 /** S'enfonce sous le doigt et revient en rebondissant. */
 @Composable
-private fun pressed(touch: MutableInteractionSource): Float {
+internal fun pressed(touch: MutableInteractionSource): Float {
     val down by touch.collectIsPressedAsState()
     return animateFloatAsState(if (down) 0.91f else 1f, spring(dampingRatio = 0.42f, stiffness = 520f), label = "press").value
 }
@@ -382,17 +385,16 @@ private fun AnimalCard(a: Animal, side: Dp, modifier: Modifier, onHear: () -> Un
 
 /** Une phrase pour les parents, avant la question du téléphone. */
 @Composable
-private fun ParentSheet(blocked: Boolean, onYes: () -> Unit, onNo: () -> Unit) {
+internal fun ParentSheet(why: String, yes: String, no: String, canYes: Boolean, icon: DrawScope.() -> Unit, onYes: () -> Unit, onNo: () -> Unit) {
     Box(Modifier.fillMaxSize().background(Color(0x99201536)).clickable(remember { MutableInteractionSource() }, null) { }.unbleed().padding(18.dp), contentAlignment = Alignment.Center) {
         Column(Modifier.widthIn(max = 500.dp).quizPaper(23, 28.dp, lift = 10.dp).verticalScroll(rememberScrollState()).padding(horizontal = 22.dp, vertical = 18.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                Canvas(Modifier.size(30.dp)) { micIcon(true) }
+                Canvas(Modifier.size(30.dp)) { icon() }
                 QuizText(stringResource(R.string.parrot_parents), maxSp = 22f)
             }
-            QuizText(stringResource(if (blocked) R.string.parrot_blocked else R.string.parrot_why), maxSp = 17f, minSp = 13f, maxLines = 9, weight = FontWeight.Medium)
-            // (épinglé en mode bébé, le téléphone n'ouvre pas ses réglages)
-            if (!blocked || !Settings.babyMode.value) SheetKey(stringResource(if (blocked) R.string.parrot_settings else R.string.parrot_allow), Color(0xFF3FB673), Color.White, onYes)
-            SheetKey(stringResource(R.string.parrot_without), Color(0xFFEDE6F5), QuizInk, onNo)
+            QuizText(why, maxSp = 17f, minSp = 13f, maxLines = 9, weight = FontWeight.Medium)
+            if (canYes) SheetKey(yes, Color(0xFF3FB673), Color.White, onYes)
+            SheetKey(no, Color(0xFFEDE6F5), QuizInk, onNo)
         }
     }
 }
