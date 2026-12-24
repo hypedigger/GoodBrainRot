@@ -13,7 +13,7 @@ Usage : python scripts/publish_release.py                                  essai
         --notes-in it=NOTES.it.md : nouveautés dans une autre langue, montrées par l'Updater (français : CHANGELOG)
         --no-build : reprend les APK déjà compilés
 """
-import argparse, os, re, shutil, subprocess, sys, zipfile, zlib
+import argparse, os, re, shutil, subprocess, sys, zipfile
 from make_update_manifest import ROOT, make, release_notes, sdk_dir
 from publish_pc import apk, gradle
 
@@ -21,7 +21,8 @@ OUT = os.path.join(ROOT, "build", "update", "release")
 OWNER = "CN=hypedigger"
 ACCOUNT = "hypedigger"
 APP_PERMISSIONS = {"android.permission.VIBRATE"}       # GoodBrainRot est hors ligne : toute autre permission bloque
-FORBIDDEN = [f"assets/sounds/{n}.ogg" for n in ("cow", "goat", "hen", "horse", "sheep", "rooster")]
+# anciens cris (LaSonothèque) : utilisables mais pas redistribuables. Remplacés en 6.7 ; reconnus à leur contenu (CRC).
+FORBIDDEN = {0x96D51D77: "cow", 0xAE78E9E0: "goat", 0xF98793D1: "hen", 0xBC0D52F3: "horse", 0x06CE742E: "sheep", 0xE4F608FC: "rooster"}
 NAMES = [f"{n}.{e}" for n in ("GoodBrainRot", "GoodBrainRot-Updater") for e in ("apk", "json", "segments.gz")]
 
 
@@ -61,17 +62,9 @@ def certificate(path):
 def check_app(path):
     with zipfile.ZipFile(path) as z:
         inside = {i.filename: i.CRC for i in z.infolist()}
-    named = [n for n in FORBIDDEN if n in inside]
-    if named:
-        fail("non-redistributable sounds in the APK: " + ", ".join(named))
-    crcs = {}
-    for n in FORBIDDEN:
-        local = os.path.join(ROOT, "app", "src", "main", *n.split("/"))
-        if os.path.exists(local):
-            crcs[zlib.crc32(open(local, "rb").read())] = n
-    copies = [f"{n} = {crcs[c]}" for n, c in inside.items() if c in crcs]
-    if copies:
-        fail("non-redistributable sounds under another name: " + ", ".join(copies))
+    old = [f"{n} = {FORBIDDEN[c]}" for n, c in inside.items() if c in FORBIDDEN]
+    if old:
+        fail("non-redistributable sounds in the APK: " + ", ".join(old))
     used = set(re.findall(r"uses-permission: name='([^']+)'", output(tool(aapt()), "dump", "permissions", path)))
     used = {p for p in used if not p.startswith("com.goodbrainrot.app.")}      # permission interne d'AndroidX
     if used - APP_PERMISSIONS:

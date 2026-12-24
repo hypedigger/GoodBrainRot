@@ -2,10 +2,6 @@ import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Properties
 import java.util.TimeZone
-import java.util.zip.CRC32
-import java.util.zip.ZipFile
-import javax.inject.Inject
-import com.android.build.api.artifact.SingleArtifact
 import org.gradle.api.artifacts.component.ModuleComponentIdentifier
 
 plugins {
@@ -82,7 +78,7 @@ android {
             signingConfig = signingConfigs.getByName("debug")
             matchingFallbacks += "release"
         }
-        // Variante publiée sur GitHub : clé publique, sans les sons non redistribuables (voir plus bas).
+        // Variante publiée sur GitHub : clé publique.
         // Sans le fichier de clé (autre machine), l'APK est simplement non signé.
         create("public") {
             initWith(getByName("release"))
@@ -111,45 +107,6 @@ android {
     }
 }
 
-/** Cris LaSonotheque : libres d'usage mais PAS de redistribution (voir .gitignore et CREDITS.md). */
-val nonRedistributableSounds = listOf("cow", "goat", "hen", "horse", "sheep", "rooster").map { "sounds/$it.ogg" }
-
-/** Copie des assets fusionnés sans les fichiers de [excluded] (chemins relatifs au dossier assets). */
-abstract class FilterAssets : DefaultTask() {
-    @get:InputDirectory @get:PathSensitive(PathSensitivity.RELATIVE) abstract val input: DirectoryProperty
-    @get:Input abstract val excluded: ListProperty<String>
-    @get:OutputDirectory abstract val output: DirectoryProperty
-    @get:Inject abstract val fs: FileSystemOperations
-
-    @TaskAction fun run() {
-        fs.sync {
-            from(input) { exclude(excluded.get()) }
-            into(output)
-        }
-    }
-}
-
-/** Fait échouer le build si un son interdit est dans l'APK, sous son nom ou (même contenu) sous un autre. */
-abstract class VerifyNoForbiddenSounds : DefaultTask() {
-    @get:InputDirectory abstract val apkDir: DirectoryProperty
-    @get:Input abstract val excluded: ListProperty<String>
-    @get:InputFiles abstract val localCopies: ConfigurableFileCollection
-
-    @TaskAction fun run() {
-        val crcs = localCopies.files.filter { it.exists() }.associate { f ->
-            CRC32().apply { update(f.readBytes()) }.value to f.name
-        }
-        val apks = apkDir.get().asFile.walk().filter { it.extension == "apk" }.toList()
-        check(apks.isNotEmpty()) { "No APK found in ${apkDir.get().asFile}" }
-        for (apk in apks) ZipFile(apk).use { zip ->
-            for (e in zip.entries()) {
-                val bad = excluded.get().firstOrNull { e.name == "assets/$it" } ?: crcs[e.crc]
-                if (bad != null) throw GradleException("${apk.name} contains a non-redistributable sound: ${e.name} ($bad)")
-            }
-        }
-    }
-}
-
 androidComponents {
     // Écran « Crédits » : ses données sont refaites à chaque build depuis CREDITS-ASSETS.md et CREDITS.md
     // (buildSrc/src/main/java/CreditsTask.java) ; une ligne illisible ou un fichier sans crédit arrête le build.
@@ -168,18 +125,6 @@ androidComponents {
     // (Android l'extrait à l'installation : pas d'effet sur le démarrage.)
     listOf("light", "public").forEach { type ->
         onVariants(selector().withBuildType(type)) { it.packaging.dex.useLegacyPackaging.set(true) }
-    }
-    onVariants(selector().withBuildType("public")) { variant ->
-        val filter = tasks.register<FilterAssets>("filterPublicAssets") { excluded.set(nonRedistributableSounds) }
-        variant.artifacts.use(filter)
-            .wiredWithDirectories(FilterAssets::input, FilterAssets::output)
-            .toTransform(SingleArtifact.ASSETS)
-        val verify = tasks.register<VerifyNoForbiddenSounds>("verifyPublicApk") {
-            apkDir.set(variant.artifacts.get(SingleArtifact.APK))
-            excluded.set(nonRedistributableSounds)
-            localCopies.from(nonRedistributableSounds.map { file("src/main/assets/$it") })
-        }
-        tasks.matching { it.name == "assemblePublic" }.configureEach { dependsOn(verify) }
     }
 }
 
