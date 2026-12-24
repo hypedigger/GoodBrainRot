@@ -131,10 +131,11 @@ internal fun TraceScreen(onBack: () -> Unit) {
     val pages = remember(letters) { listOf(letters, letters.map { small(it) }, (0..9).map { "$it" }) }
     DisposableEffect(Unit) { SoundEngine.warmJingles(); onDispose { Tts.stop() } }
     val leave = { Tts.stop(); open = null }
-    BackHandler(enabled = open != null) { leave() }
+    // (la page rouverte peut dater d'un autre alphabet, si la langue vient de changer)
+    val now = open?.takeIf { it in pages[tab] }
+    BackHandler(enabled = now != null) { leave() }
 
     QuizScenery(if (tab == 2) QuizType.NUMBER else QuizType.LETTER) {
-        val now = open
         if (now == null) Board(pages, tab, { tab = it }, { open = it }, onBack)
         else {
             val page = pages[tab]
