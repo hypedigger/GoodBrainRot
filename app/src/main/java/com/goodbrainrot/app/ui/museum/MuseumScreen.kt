@@ -102,7 +102,7 @@ fun MuseumScreen(onBack: () -> Unit) {
     /** La phrase au bandeau ; dites une fois chacune. */
     var fact by remember { mutableStateOf<Int?>(null) }; val told = remember { HashSet<Int>() }
     val face = if (tablet) 84.dp else if (small) 52.dp else 60.dp; val tool = if (tablet) 84.dp else if (small) 56.dp else 64.dp
-    scene.offY = if (land) -0.16f else -0.10f; scene.freeH = if (land) 0.74f else 0.72f; scene.freeW = 0.94f
+    scene.offY = if (sizes) (if (land) 0.08f else -0.08f) else if (land) -0.16f else -0.10f; scene.freeH = if (sizes) (if (land) 0.52f else 0.60f) else if (land) 0.74f else 0.72f; scene.freeW = 0.94f
     DarkEdges(pick.place.water && !sizes)
 
     LaunchedEffect(pick, sizes) { fact = null; idle = 0f; scene.show(pick, sizes) }

@@ -32,13 +32,14 @@ internal class Guest(val kind: Kind, val model: Model, var col: Bitmap?, var nor
  * nous est plus près, donc plus grande : on vise un peu vers elle. [w] et [h] : demi-ouvertures utiles de l'image.
  */
 internal object Framing {
+    private fun plump(v: Float) = if (v < 0f) -(-v).pow(0.62f) else v.pow(0.62f)
     var dist = 1f; private set; var shift = 0f; private set
     fun fit(yaw: Float, half: Float, wide: Float, high: Float, w: Float, h: Float) {
         val sn = sin(yaw); val cs = cos(yaw); val c = abs(cs); val deep = half * c + wide * 0.5f * abs(sn)
         val floor = max(high * 0.60f / h + deep * 0.55f, max(half * 1.02f, high * 0.5f) * 0.85f + deep); var d = floor; var near = 0f
-        // le contour du corps, vu d'en haut : une ellipse, dont chaque point doit rester dans l'image
+        // le contour du corps, vu d'en haut : une ellipse un peu carrée (épaules, croupe), dont chaque point doit rester dans l'image
         repeat(3) { near = min(half * half * c / d, half * 0.45f); val move = if (cs >= 0f) near else -near; d = floor
-            for (n in 0 until 24) { val a = n * 0.2618f; val z = half * cos(a) - move; val x = wide * 0.5f * sin(a); d = max(d, abs(x * cs - z * sn) * 1.09f / w + z * cs + x * sn) } }
+            for (n in 0 until 24) { val a = n * 0.2618f; val z = half * plump(cos(a)) - move; val x = wide * 0.5f * plump(sin(a)); d = max(d, abs(x * cs - z * sn) * 1.09f / w + z * cs + x * sn) } }
         dist = d; shift = if (cs >= 0f) near else -near
     }
 }
@@ -96,7 +97,7 @@ internal class MuseumScene(private val ctx: Context) : GLSurfaceView.Renderer {
     fun leave() { closed = true; want = null }
 
     private fun bytes(p: String) = ctx.assets.open("museum/$p").use { it.readBytes() }
-    private fun guest(k: Kind, half: Int) = Guest(k, Model(bytes("${k.id}.mus")), MuGl.image(ctx, "museum/${k.id}_c.webp", half), if (half > 1) null else MuGl.image(ctx, "museum/${k.id}_n.webp", half), if (half > 1) null else k.skin?.let { MuGl.pores(MuGl.image(ctx, "museum/s_${it.id}.webp")) })
+    private fun guest(k: Kind, half: Int) = Guest(k, Model(bytes("${k.id}.mus")), MuGl.image(ctx, "museum/${k.id}_c.webp", half), if (half > 1 || k.relief == 0f) null else MuGl.image(ctx, "museum/${k.id}_n.webp", half), if (half > 1) null else k.skin?.let { MuGl.pores(MuGl.image(ctx, "museum/s_${it.id}.webp")) })
     private fun load(k: Kind, sizes: Boolean) {
         val place = if (sizes) Place.HALL else k.place; val all = ArrayList<Guest>()
         if (!sizes) all += guest(k, 0)

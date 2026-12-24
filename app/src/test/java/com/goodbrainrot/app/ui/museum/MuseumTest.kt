@@ -79,6 +79,6 @@ class MuseumTest {
     }
     /** Chacun a sa salle, et l'image de cette salle est là. */
     @Test fun everyoneHasAPlace() {
-        for (k in Kind.entries) { val p = k.place; assertTrue(p.pano, File("src/main/assets/museum/${p.pano}.webp").exists()); p.ground?.let { assertTrue(it, File("src/main/assets/museum/$it.webp").exists()) }; k.skin?.let { assertTrue(it.id, File("src/main/assets/museum/s_${it.id}.webp").exists()) } }
+        for (k in Kind.entries) { val p = k.place; for (f in listOf("mus", "c.webp") + if (k.relief > 0f) listOf("n.webp") else emptyList()) { val n = if (f == "mus") "${k.id}.mus" else "${k.id}_$f"; assertTrue(n, File("src/main/assets/museum/$n").exists()) }; assertTrue(p.pano, File("src/main/assets/museum/${p.pano}.webp").exists()); p.ground?.let { assertTrue(it, File("src/main/assets/museum/$it.webp").exists()) }; k.skin?.let { assertTrue(it.id, File("src/main/assets/museum/s_${it.id}.webp").exists()) } }
     }
 }

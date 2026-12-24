@@ -180,8 +180,13 @@ def car():
         paintc=(18,118,122)
         c[pale&(P[...,1]>.62)&(P[...,1]<1.28)&(P[...,2]<-1.2)&(abs(P[...,0])<.74)&~((abs(P[...,0])<.2)&(P[...,1]<.99)&(P[...,1]>.8))]=paintc
         c[pale&(P[...,1]>1.0)&(abs(P[...,0])>.7)&(P[...,2]>.3)]=(30,34,36); c[pale&(P[...,1]>1.5)]=paintc; c[pale&(P[...,1]>.7)&(P[...,1]<.9)&(P[...,2]>.6)&(P[...,2]<1.1)]=paintc
-        dark=ok&(g<14); c[dark]=(20,24,29); lamp=ok&(P[...,2]>1.4)&(P[...,1]>.70)&(P[...,1]<.95)&(abs(P[...,0])>.42)&(g<26)&((np.abs(N[...,0])>.05)); c[lamp]=(92,100,106); return np.clip(c,0,255).astype(np.uint8)
-    return dict(tex=1024,ntex=512,cfg=dict(glb=".tmp/musee/mesh/car.glb",axis="z",real=4.0,sym=False,fix=fix),joints=joints,opt=dict(),paint=paint)
+        dark=ok&(g<14); c[dark]=(20,24,29); lamp=ok&(P[...,2]>1.4)&(P[...,1]>.70)&(P[...,1]<.95)&(abs(P[...,0])>.42)&(g<26)&((np.abs(N[...,0])>.05)); c[lamp]=(92,100,106)
+        # one calm dark glass, a little lighter towards the top; rims less white
+        x,y,z=abs(P[...,0]),P[...,1],P[...,2]; un=np.ptp(c,-1)<34+.10*c.max(-1); glass=ok&un&(y>1.07)&(y<1.56)&(x<.84)&~((y>1.5)&(x<.45)&(z>-1.3)&(z<.1)); t=ramp(y,1.05,1.55)[...,None]; q=np.array([17,23,27.])*(1-t)+np.array([38,50,57.])*t; c=np.where(glass[...,None],q,c)
+        import cv2
+        teal=ok&(c[...,1]>c[...,0]*1.5+6)&(c[...,2]>c[...,0]*1.5+6)&~glass; l=c.mean(-1).astype(np.float32); k=teal.astype(np.float32); m=cv2.GaussianBlur(l*k,(0,0),14)/np.maximum(cv2.GaussianBlur(k,(0,0),14),1e-3); v=np.clip(l/np.maximum(m,1),.5,1.0)**1.5; c=np.where(teal[...,None],np.array([15,82,88.])*v[...,None],c)
+        rim=ok&(y<.60)&(x>.55)&un&(c.mean(-1)>105); c[rim]=c[rim]*.30+np.array([128,132,136.])*.62; return np.clip(c,0,255).astype(np.uint8)
+    return dict(mirror=False,nor=False,tex=1024,ntex=512,cfg=dict(glb=".tmp/musee/mesh/car.glb",axis="z",real=4.0,sym=False,fix=fix),joints=joints,opt=dict(),paint=paint)
 @rig
 def polar_bear():
     X={"fl":.24,"fr":-.24,"hl":.25,"hr":-.26}
