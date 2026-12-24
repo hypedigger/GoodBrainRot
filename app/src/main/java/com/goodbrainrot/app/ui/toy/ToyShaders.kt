@@ -365,10 +365,10 @@ void main() {
     const val POST_VS = HEAD + "layout(location = 0) in vec2 aPos; out vec2 vUV;\nvoid main() { vUV = aPos * 0.5 + 0.5; gl_Position = vec4(aPos, 0.0, 1.0); }\n"
 
     private const val COC = """
-uniform highp sampler2D uDepth; uniform vec2 uNearFar; uniform vec4 uFocus;
+uniform highp sampler2D uDepth; uniform vec2 uNearFar; uniform vec4 uFocus; uniform float uFarMax;
 float dist(vec2 uv) { float z = texture(uDepth, uv).r * 2.0 - 1.0; return 2.0 * uNearFar.x * uNearFar.y / (uNearFar.y + uNearFar.x - z * (uNearFar.y - uNearFar.x)); }
 // flou : x = devant la zone nette, y = derrière
-vec2 coc(vec2 uv) { float d = dist(uv); return vec2(clamp((uFocus.x - d) * uFocus.y, 0.0, 1.0), clamp((d - uFocus.z) * uFocus.w, 0.0, 1.0)); }
+vec2 coc(vec2 uv) { float d = dist(uv); return vec2(clamp((uFocus.x - d) * uFocus.y, 0.0, 1.0), clamp((d - uFocus.z) * uFocus.w, 0.0, uFarMax)); }
 """
     /** Réduction au quart : couleur, et le flou de premier plan dans l'alpha (il doit déborder des silhouettes). */
     const val DOWN_FS = HEAD + COC + """

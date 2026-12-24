@@ -325,7 +325,7 @@ internal class ArenaScene(first: Buddy, growth: Int, private val picture: (Strin
         val sh = (petY * (1f - k) + fightY * k); val rest = if (phase == Phase.PARTY && asp > 1f) sstep(1.5f, 2.6f, party) else 0f; val hx = petX * (1f - k + k * rest)
         val ca = cos(a); val sa = sin(a); val off = -hx * d * th * asp                      // le compagnon se range d'un côté quand le menu occupe l'autre
         camera(tx + off * ca + sa * cos(el) * d + sx * ca, ty + sin(el) * d + sy, ca * cos(el) * d - off * sa, tx + off * ca + sx * 0.5f, ty + sy * 0.5f, -off * sa, fov, 0.4f, 90f, -sh)
-        light.focusNear = max(d - 2.9f, d * 0.45f); light.focusFar = d + 1.9f + 1.4f * k; light.blurNear = 1.45f / (light.focusNear - d * 0.17f); light.blurFar = 0.16f
+        light.focusNear = max(d - 2.9f, d * 0.45f); light.focusFar = d + 1.9f + 1.4f * k; light.blurNear = 1.45f / (light.focusNear - d * 0.17f); light.blurFar = 0.16f; light.blurMax = 0.50f      // au-delà, les grands troncs resteraient illisibles
     }
     private fun lighting() {
         // de loin, dix couches de poils se voient comme quatorze : les plus fines sont pour les gros plans du menu
@@ -398,8 +398,6 @@ internal class ArenaScene(first: Buddy, growth: Int, private val picture: (Strin
                 GLOW -> sprite(p.x, p.y, p.z, p.s, p.r, p.g, p.b, min(1f, u * 2f), 2f)
                 PAPER, PETAL -> { val c = cos(p.rot); val n = sin(p.rot); val f = cos(p.rot * 1.7f); val s = p.s * min(1f, u * 6f); solid.quad(p.x, p.y, p.z, c * s, n * s * 0.4f, n * s, -n * s * f * 0.7f, c * s * 0.6f, s * f * 0.7f, -n * 0.4f, 0.8f, 0.4f, 0f, 0f, 1f, 1f, p.r, p.g, p.b, 1f, 5f) } } }
         air(); drawFx()
-        // le flou du lointain est plafonné : les grands troncs restent lisibles
-        val n = 0.4f; val f = 90f; val d = light.focusFar + 0.50f / light.blurFar; far?.cap(extra[3], gen, (f + n) / (f - n) - 2f * f * n / ((f - n) * d))
     }
     /** L'air de la forêt : des rais de lumière entre les troncs, et des graines qui flottent dedans. */
     private fun air() {
