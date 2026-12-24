@@ -30,6 +30,7 @@ layout(std140) uniform Frame { mat4 uVP; mat4 uSh; vec4 Fr[26]; };
 #define SHADOW Fr[10]
 #define MAPN Fr[11]
 #define MAPF Fr[12]
+#define THIN (dist < MAPN.w && fract(52.9829 * fract(dot(gl_FragCoord.xy, vec2(0.06711, 0.00584)))) > clamp(dist / MAPN.w * 1.7 - 0.7, 0.0, 1.0))
 #define CLIP Fr[12].w
 #define WATER Fr[13].x
 #define LAVA Fr[13].y
@@ -167,7 +168,7 @@ void main() {
 uniform sampler2D uN; uniform vec4 uC[9]; uniform vec4 uGlowC; in vec3 vW; in vec3 vN; in vec4 vC; in vec3 vT; in vec3 vU; out vec4 o;
 void main() {
   if (vW.y < CLIP) discard; bool card = vU.z > 0.5; vec3 lf = vec3(0.5); if (card) { lf = texture(uMat, vec3(vU.xy, 8.0)).rgb; if (lf.z < 0.26) discard; }
-  vec3 n = normalize(vN); vec3 V = EYE - vW; float dist = length(V); V /= dist; vec3 tx = texture(uMat, vec3(vW.xz * 0.27 + vW.y * vec2(0.23, 0.19), 1.0)).rgb; if (vC.a > 0.5 && !card && dist < 260.0 && abs(dot(n, V)) < (0.72 - tx.z) * 0.85) discard; n = normalize(n + vec3(tx.x - 0.5, (tx.z - 0.45) * 0.9, tx.y - 0.5) * (card ? 0.6 : 2.2) * vC.a); if (card) n = normalize(n + vec3(lf.x - 0.5, 0.15, lf.y - 0.5) * 0.9);
+  vec3 n = normalize(vN); vec3 V = EYE - vW; float dist = length(V); V /= dist; if THIN discard; vec3 tx = texture(uMat, vec3(vW.xz * 0.27 + vW.y * vec2(0.23, 0.19), 1.0)).rgb; if (vC.a > 0.5 && !card && dist < 260.0 && abs(dot(n, V)) < (0.72 - tx.z) * 0.85) discard; n = normalize(n + vec3(tx.x - 0.5, (tx.z - 0.45) * 0.9, tx.y - 0.5) * (card ? 0.6 : 2.2) * vC.a); if (card) n = normalize(n + vec3(lf.x - 0.5, 0.15, lf.y - 0.5) * 0.9);
   vec2 un = (vec2(vW.x, -vW.z) - MAPN.xy) * MAPN.z; float sun = texture(uN, (un + 0.5) / vec2(textureSize(uN, 0))).w; sun = max(sun, smoothstep(6.0, 16.0, vT.y * 12.5) * 0.35) * shade(vW, n) * veil(vW);
   vec3 leaf = mix(uC[6].rgb, uC[7 + 1].rgb, clamp(vT.x * 0.9 + (vC.r - 0.5) * 0.4, 0.0, 1.0)); vec3 alb = mix(vC.rgb, leaf * (0.55 + 0.75 * vC.g) * (0.55 + 0.9 * tx.z), vC.a); float ao = vT.z; if (card) alb *= 0.45 + 0.85 * lf.z;
   vec3 c = lit(alb, n, vW, sun, ao); float back = pow(max(dot(-V, SUN), 0.0), 4.0); c += alb * SUNC * back * sun * 0.55 * ao * vC.a; float sn = smoothstep(SNOW.x - SNOW.y * 0.7, SNOW.x + SNOW.y * 0.4, vW.y) * smoothstep(0.15, 0.6, n.y); c = mix(c, lit(uC[4].rgb, n, vW, sun, ao), sn * vC.a);
@@ -244,7 +245,7 @@ vec4 look(float lay, vec3 q, vec3 n, float k) {
 }
 void main() {
   if (vW.y < CLIP) discard;
-  int mat = int(vS.x * 255.0 + 0.5); vec3 V = EYE - vW; float dist = length(V); V /= dist; vec3 n0 = normalize(vN); if (!gl_FrontFacing) n0 = -n0; vec3 base = vC.rgb * vC.rgb * (0.7 + 0.3 * vC.rgb) * vT.rgb; float ao = vS.y; vec3 c;
+  int mat = int(vS.x * 255.0 + 0.5); vec3 V = EYE - vW; float dist = length(V); V /= dist; if THIN discard; vec3 n0 = normalize(vN); if (!gl_FrontFacing) n0 = -n0; vec3 base = vC.rgb * vC.rgb * (0.7 + 0.3 * vC.rgb) * vT.rgb; float ao = vS.y; vec3 c;
   if (mat == 9) { float fl = 0.86 + 0.14 * sin(TIME * 5.0 + vW.x * 1.7 + vW.z); c = base * vC.a * (NIGHT > 0.5 ? 6.0 : 4.0) * fl; o = film(air(c, vW, dist), dist); return; }
   float lay = mat < 8 ? float(mat) : mat == 10 ? 1.0 : mat == 12 || mat == 11 || mat == 13 ? 2.0 : 3.0; float gr = vS.z * 255.0 / 32.0; vec4 t = mat == 8 ? vec4(0.0, 0.0, 0.0, 0.5) : look(lay, vO, n0, 0.16 * gr); float wear = texture(uMat, vec3(vO.xz * 0.043 + vO.y * vec2(0.031, 0.047), 2.0)).b;
   float amp = mat == 11 ? 0.35 : mat == 13 ? 0.30 : mat == 10 ? 0.4 : mat == 12 ? 1.4 : 1.25; vec3 n = normalize(rot(vQ, normalize(n0 + t.xyz * amp))); vec3 g = normalize(rot(vQ, n0)); float sun = vT.w * shade(vW, g) * veil(vW);
@@ -292,7 +293,7 @@ void main() {
     float a = atan(vU.y, vU.x); float body = smoothstep(0.30, 0.24, r); float z = 1.0 - r / 0.30; float rg = smoothstep(0.024, 0.008, abs(r - 0.43)) * 0.8 * (0.35 + 0.65 * smoothstep(0.15, 0.85, 0.5 + 0.5 * sin(a * 3.0 + TIME * 2.2 + vK.z * 6.0)));
     float gl = pow(max(1.0 - r, 0.0), 2.6) * 0.30 * smoothstep(3.0, 14.0, vD); float sw = 0.5 + 0.5 * sin(a * 3.0 - TIME * 1.6 + r * 16.0 + vK.z * 6.0); vec3 in1 = mix(c.rgb * vec3(1.0, 0.56, 0.18), c.rgb * vec3(1.0, 0.86, 0.50), smoothstep(0.0, 0.55, z + sw * 0.16)) + vec3(0.7, 0.68, 0.55) * smoothstep(0.35, 0.95, z);
     float f6 = exp(-vD * 0.0022) * smoothstep(3.0, 7.0, vD) * vC.a; o = vec4(in1 * body + c.rgb * (rg * 0.85 + gl) * (1.0 - body), max(body, max(rg * 0.8, gl * 0.7))) * f6; return; }
-  else if (k == 7) { vec2 cell = vec2(mod(vK.z, 8.0), floor(vK.z / 8.0)); vec2 uv = (cell + clamp(vec2(vU.x, -vU.y) * 0.5 + 0.5, 0.01, 0.99)) / 8.0; float d = texture(uRune, uv).r; float in1 = smoothstep(0.50, 0.62, d); float gl = smoothstep(0.02, 0.55, d); o = vec4(mix(c.rgb * gl * 0.9, vec3(1.0, 0.99, 0.94) * vC.a, in1), max(in1, gl * 0.55) * vC.a); return; }
+  else if (k == 7) { vec2 cell = vec2(mod(vK.z, 8.0), floor(vK.z / 8.0)); vec2 uv = (cell + clamp(vec2(vU.x, -vU.y) * 0.5 + 0.5, 0.01, 0.99)) / 8.0; float d = texture(uRune, uv).r; float in1 = smoothstep(0.50, 0.62, d); float gl = smoothstep(0.02, 0.55, d); o = vec4(mix(c.rgb * gl * 0.35, vec3(1.0, 0.97, 0.86) * vC.a, in1), max(in1, gl * 0.30) * vC.a); return; }
   else if (k == 8) { m = smoothstep(0.10, 0.0, abs(r - 0.86)) * 0.9 + pow(max(1.0 - abs(r - 0.86) * 3.0, 0.0), 3.0) * 0.35; m *= step(r, 1.0); }
   else if (k == 9) { float x = abs(vU.x), y = abs(vU.y); m = max(pow(max(1.0 - x, 0.0), 6.0) * smoothstep(0.10, 0.0, y), pow(max(1.0 - y, 0.0), 6.0) * smoothstep(0.10, 0.0, x)) + pow(max(1.0 - r, 0.0), 6.0) * 0.8; }
   else if (k == 10) { float y = vU.y * 3.0 + vK.z * 7.0; float x = (texture(uMat, vec3(y * 0.045, vK.z, 2.0)).b - 0.5) * 1.5 + (texture(uMat, vec3(y * 0.21, vK.z + 0.4, 0.0)).b - 0.5) * 0.35; float d = abs(vU.x - x); m = smoothstep(0.035, 0.0, d) * 1.4 + pow(max(1.0 - d * 1.6, 0.0), 5.0) * 0.35; m *= smoothstep(1.0, 0.86, abs(vU.y)); }

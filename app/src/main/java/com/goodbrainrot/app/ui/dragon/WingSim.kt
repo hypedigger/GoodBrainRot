@@ -120,13 +120,16 @@ internal class WingSim(val plan: WingPlan, val land: Land, val band: Int, val sh
     }
     private fun feast() { state = State.FEAST; since = 0f; fire = 1f; say(WingEvent.FIRE) }
 
+    private var tuck = 0f
     private fun fly(dt: Float) {
         val w = plan.half(t); val h = plan.lift(t); val gx = course.lx(t + 9f); val gy = course.ly(t + 9f)
         // le doigt : glisser déplace, tenir fait monter, une tape donne un coup d'ailes
         steered += dt; var d = 0f; while (true) d += dragQ.poll() ?: break; if (d != 0f) { wantX = (wantX + d * w * 2.3f).coerceIn(-w, w); steered = 0f }
         if (taps > 0) tapUp = 0.45f; tapUp = max(0f, tapUp - dt); idle = if (holding || d != 0f) 0f else idle + dt
         val calm = step01(0.4f, 2.2f, steered); wantX += (gx - wantX) * (1f - kotlin.math.exp(-dt * 2.6f * help)) * calm
-        vx = approach(vx, ((wantX - ox) * 3.0f + plan.gust(t) * (if (band == 0) 0.4f else 1f)).coerceIn(-19f, 19f), 5.5f, dt)
+        // devant une porte, le dragon se place de lui-même au milieu de l'ouverture la plus proche et rentre les ailes : jamais dans un pilier
+        var aim = wantX; tuck = 0f; for (g in gates) { val q = g.t - t; if (q > 34f || q < -9f) continue; var b = 0; for (i in g.xs.indices) if (abs(g.xs[i] - ox) < abs(g.xs[b] - ox)) b = i; if (abs(g.xs[b] - ox) < 10f * g.scale) { val k = step01(34f, 14f, q); aim = mix(aim, g.xs[b] + (aim - g.xs[b]).coerceIn(-1.2f, 1.2f), k); tuck = step01(22f, 9f, q) } }
+        vx = approach(vx, ((aim - ox) * (3.0f + 2f * tuck) + plan.gust(t) * (if (band == 0) 0.4f else 1f)).coerceIn(-19f, 19f), 5.5f, dt)
         // tenir fait monter ; si le doigt monte ou descend, le dragon le suit
         var e = 0f; while (true) e += liftQ.poll() ?: break; if (!holding) { guided = false; climbed = 0f } else { climbed += abs(e); if (!guided && climbed > 0.035f) { guided = true; wantY = oy }; if (guided) wantY = (wantY + e * h * 3.4f).coerceIn(-h, h) }
         val up = (holding && !guided) || tapUp > 0f; val own = if (guided) ((wantY - oy) * 3.2f).coerceIn(-13f, 13f) else if (up) 10.5f else -4.6f; val auto = ((gy - oy) * 1.5f).coerceIn(-8f, 9f); val k = if (up || guided) help * 0.45f else help; var vt = mix(own, auto, k)
@@ -138,7 +141,7 @@ internal class WingSim(val plan: WingPlan, val land: Land, val band: Int, val sh
         val push = if (boost > 0f) 15f * step01(0f, 0.7f, boost) else 0f; speed = approach(speed, base + push + (if (vy < -2f) 2f else if (vy > 5f) -1.5f else 0f) - 5f * shake, 2.6f, dt)
         ox += vx * dt; oy += vy * dt; val t0 = t; t += speed * dt; place(); ox = ox.coerceIn(-w - 3f, w + 3f)
         // battements : quand on monte ; sinon le dragon plane, avec un ou deux coups d'ailes de temps en temps
-        beat = if (up || vy > 2.5f || liftT > 0f) 1f else if (boost > 0.4f) 0.8f else 0.42f * step01(0.55f, 0.95f, sin(time * 1.15f)); fold = if (boost > 1.2f) 0.35f else sat(-vy * 0.05f)
+        beat = if (up || vy > 2.5f || liftT > 0f) 1f else if (boost > 0.4f) 0.8f else 0.42f * step01(0.55f, 0.95f, sin(time * 1.15f)); fold = if (boost > 1.2f) 0.35f else sat(-vy * 0.05f); if (tuck > 0f && !plan.airy) { fold = max(fold, 0.72f * tuck); beat *= 1f - tuck }
         hits(); grab(t0, dt); breath(dt); asks(t0)
         if (moment < course.moments.size && t > course.moments[moment]) { say(WingEvent.MOMENT, moment); moment++ }
         if (t > plan.length - 150f) { state = State.LAND; since = 0f; p0[0] = t; p0[1] = x; p0[2] = y; p0[3] = speed; p0[4] = plan.px(t + 5f) - plan.px(t); fire = 0f; say(WingEvent.NEAR_PERCH) }
