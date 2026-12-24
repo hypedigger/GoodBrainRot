@@ -45,7 +45,7 @@ internal class ArenaShow(private val g: ArenaScene) {
 
     // ================================================================== accessoires
     fun build(b: MB) { b0 = b; prepare(listOf(Power.START)) }
-    private fun make(k: String, block: MB.() -> Unit) { if (k in mesh) return; val b = b0!!; b.clear(); b.block(); mesh[k] = b.build() }
+    private fun make(k: String, block: MB.() -> Unit) { if (k in mesh) return; val b = b0!!; b.clear(); b.block(); mesh[k] = b.build().also { g.warm(listOf(it)) } }
     private fun torus(r: Float, q: Float, sides: Int = 0): MB.() -> Unit = { rope(FloatArray((if (sides == 0) 33 else sides * 4 + 1) * 3) { i -> val n = if (sides == 0) 32 else sides * 4; val k = (i / 3) % n
         val (x, y) = if (sides == 0) cos(k * TAU / n) * r to sin(k * TAU / n) * r else { val c = k / 4; val f = (k % 4) / 4f; val a = (c + 0.5f) * TAU / sides - PIF / 2f; val e = (c + 1.5f) * TAU / sides - PIF / 2f; (cos(a) + (cos(e) - cos(a)) * f) * r * 1.2f to (sin(a) + (sin(e) - sin(a)) * f) * r * 1.2f }
         when (i % 3) { 0 -> x; 1 -> 0f; else -> y } }, q, q, 14, if (sides == 0) 2 else 3) }
@@ -118,7 +118,7 @@ internal class ArenaShow(private val g: ArenaScene) {
         for (x in arrayOf(s.me, s.foe)) if (x.act == Act.HELD) leftover(x, rig(x), x.t)
     }
     private fun rig(f: Fighter) = if (f.side < 0) g.meRig else g.foeRig
-    private fun ouch(r: Rig, sq: Float = 0.55f, big: Float = 1f) { r.squash.v = sq; r.squash.d = 0f; g.freeze(0.05f); g.jolt(0.10f * big); g.stars(r.x, r.y + 1.2f, 0.25f, (6 * big).toInt(), 1.8f); g.puffs(r.x, 0.1f, 0f, 8, 1.4f) }
+    private fun ouch(r: Rig, sq: Float = 0.55f, big: Float = 1f) { r.squash.v = sq; r.squash.d = 0f; g.jolt(0.10f * big); g.stars(r.x, r.y + 1.2f, 0.25f, (6 * big).toInt(), 1.8f); g.puffs(r.x, 0.1f, 0f, 8, 1.4f) }
 
     private fun play(c: Fighter, C: Rig, o: Fighter, T: Rig) {
         val sd = c.side; val d = -sd; val cx = sd * ArenaScene.MARK; val tx = -cx; val big = 0.92f + 0.10f * level; val hit = t >= power.hit; val h = t - power.hit

@@ -74,9 +74,12 @@ internal class Toon(val look: Buddy, val growth: Int, detail: Float = 1f) {
     val one = kind == Kind.CYCLO
     val body: SMesh; val head: SMesh; val ear: SMesh?; val crest: SMesh?; val hat: SMesh?; val foam: SMesh
     val ball: SMesh; val pupil: SMesh; val arc: SMesh; val squeeze: SMesh; val spiral: SMesh; val brow: SMesh
-    val smile: SMesh; val open: SMesh; val ooh: SMesh; val hand: SMesh; val foot: SMesh; val tail: SMesh?
+    val smile: SMesh; val open: SMesh; val ooh: SMesh; val hand: SMesh; val joint: SMesh; val foot: SMesh; val tail: SMesh?
     val limb: FloatArray get() = main
     val legCol: FloatArray
+
+    /** Tous ses maillages (pour les envoyer d'avance). */
+    val all: List<SMesh?> get() = listOf(body, head, ear, crest, hat, foam, ball, pupil, arc, squeeze, spiral, brow, smile, open, ooh, hand, joint, foot, tail)
 
     /** Surface de la tête devant (x, y). */
     fun surf(x: Float, y: Float): Float { val w = 1f - taper * (y / ry * 0.5f + 0.5f); val k = 1f - abs(x / (rx * w)).pow(e) - abs(y / ry).pow(e); return rz * w * max(0.02f, k).pow(1f / e) }
@@ -205,6 +208,7 @@ internal class Toon(val look: Buddy, val growth: Int, detail: Float = 1f) {
         open = mouth(if (one) 0.13f else 0.112f, 0.135f, 0.028f, true); ooh = mouth(0.055f, 0.075f, 0.055f, false)
 
         hand = take { b.mat(gloss) { b.paint(if (kind == Kind.CLOUD || kind == Kind.PRANCE) pale else main, 1.02f); b.pebble(0f, 0f, 0f, 0.092f, 0.088f, 0.092f, 14, 18) } }
+        joint = take { b.mat(gloss) { b.paint(main); b.pebble(0f, 0f, 0f, 0.095f, 0.095f, 0.095f, 12, 16, 2f) } }      // l'épaule, ronde
         foot = take { b.mat(gloss) { b.paint(if (kind == Kind.TUFT || kind == Kind.PRANCE || kind == Kind.FLOP) pale else if (kind == Kind.CLOUD) main else pop, 1f, 0.85f); b.pebble(0f, 0.06f, 0.05f, 0.115f, 0.068f, 0.165f, 16, 22, 2.4f) } }
 
         hat = hatMesh(b, look.hat, pop); foam = foamMesh(b, look.foam)
