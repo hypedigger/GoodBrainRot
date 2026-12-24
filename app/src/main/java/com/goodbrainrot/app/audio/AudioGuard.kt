@@ -85,7 +85,7 @@ object AudioGuard {
         if (q == quiet) return
         quiet = q
         SoundEngine.appPaused = q
-        if (q) { GameMusic.pause(); SoundEngine.stopAll() }
+        if (q) { GameMusic.pause(); SoundEngine.stopAll(); Tts.stop() }
         else { GameMusic.resume(resumeInPlace); resumeInPlace = false }
     }
 }

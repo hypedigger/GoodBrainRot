@@ -41,7 +41,7 @@ internal class Teller {
     var over by mutableStateOf(false); private set
     private var clocks: List<WordClock> = emptyList(); private var said: Tts.Narration? = null
     private var t = 0f; private var wait = 0f; private var next = -1; private var silent = false
-    private var hushed = false; private var clip = false; private var cut = 0f
+    private var hushed = false
     private var rate: (Int) -> Float = { 1f }; private var volume: (Int) -> Float = { 1f }; private var rest: (Int) -> Float = { 0.55f }
 
     /** Lit [lines] après [delay] secondes ; [rate], [volume] et [rest] (silence qui suit) par phrase. */
@@ -57,12 +57,14 @@ internal class Teller {
     fun step(dt: Float) {
         if (next >= 0 && line < 0) {
             wait -= dt; if (wait > 0f) return
-            line = next; t = 0f; word = -1; silent = false; clip = false; cut = 0f; hushed = SoundEngine.appPaused
+            line = next; t = 0f; word = -1; silent = false; hushed = SoundEngine.appPaused
             said = Tts.narrate(clocks[line].text, rate(line), volume(line)); if (said == null) silent = true
             return
         }
         if (line < 0) return
         if (hushed && !SoundEngine.appPaused) { again(); return }
+        // coupée par quelqu'un d'autre : on la redit, dès que la parole est libre
+        if (!silent && said?.cut == true) { if (!SoundEngine.appPaused && !Tts.isSpeaking) again(); return }
         val c = clocks[line]; val n = said; t += dt
         val length = c.seconds / (0.92f * rate(line))
         // une voix qui n'arrive pas (moteur du téléphone absent ou en panne) : la page se lit en silence, au même rythme
@@ -71,10 +73,7 @@ internal class Teller {
         if (silent || n == null) { word = c.wordAtPart(t / length); end = t > length }
         else {
             if (!n.started && !n.done) return
-            val p = n.played(); if (p >= 0f) clip = true
-            // un enregistrement arrêté par quelqu'un d'autre ne dira jamais qu'il est fini
-            cut = if (clip && p < 0f && !n.done && !SoundEngine.appPaused && !Tts.isSpeaking) cut + dt else 0f
-            if (cut > 0.25f) { again(); return }
+            val p = n.played()
             word = if (p >= 0f) c.wordAtPart(p * 1.02f) else if (n.at >= 0) c.wordAt(n.at) else c.wordAtPart(t / length)
             end = n.done || t > length * 3f + 8f
         }
