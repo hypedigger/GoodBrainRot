@@ -35,14 +35,14 @@ internal class HoleRenderer(private val stage: HoleStage) : ToyRenderer("HoleGl"
     companion object {
         @Volatile private var warm = false
         /** Prépare les modèles pendant que l'écran s'ouvre. */
-        fun prewarm() { Thread({ HoleKinds.build(); noise.capacity(); warm = true }, "hole-prewarm").apply { priority = Thread.NORM_PRIORITY - 1 }.start() }
+        fun prewarm() { Thread({ HoleKinds.build(); noise.capacity(); warm = true; HoleKinds.refine() }, "hole-prewarm").apply { priority = Thread.NORM_PRIORITY - 1 }.start() }
         private const val STONES = 24
         private val CLOSE = floatArrayOf(9f, 0.30f, 0.19f, 0.15f)
     }
     private lateinit var pObj: Prog; private lateinit var pSee: Prog; private lateinit var pSh: Prog; private lateinit var pPit: Prog; private lateinit var pGround: Prog; private lateinit var pSpot: Prog; private lateinit var pFx: Prog; private lateinit var pSky: Prog
     private var pit: GpuMesh? = null
     /** Le modèle extra-fin de chaque sorte, et la taille à l'écran du plus gros exemplaire de l'image. */
-    private var close = arrayOfNulls<GpuMesh>(0); private var top = FloatArray(0)
+    private var close = arrayOfNulls<GpuMesh>(0); private var top = FloatArray(0); private var fine = 0
     private val spots = FloatArray(1000 * INST); private var nDark = 0; private val fxArr = FloatArray((BallFx.N + 20) * INST); private var nFx = 0
     private val sh = FloatArray(16); private val tq = FloatArray(4); private var shBias = 0.01f
     override val busy get() = stage.scene != null
@@ -65,7 +65,7 @@ internal class HoleRenderer(private val stage: HoleStage) : ToyRenderer("HoleGl"
     override fun load(): Boolean {
         if (loader.step()) return true
         if (near.isNotEmpty()) return false
-        if (warm) { val c = arrayOfNulls<GpuMesh>(HoleKinds.ALL.size); for (l in c.indices.chunked(12)) loader.add { for (k in l) c[k] = HoleKinds.close[k]?.let { mesh(it) } }; loader.add { close = c; top = FloatArray(c.size) }; upload(HoleKinds.ALL) }
+        if (warm) { close = arrayOfNulls(HoleKinds.ALL.size); top = FloatArray(close.size); fine = 0; upload(HoleKinds.ALL) }
         return true
     }
 
@@ -119,6 +119,7 @@ internal class HoleRenderer(private val stage: HoleStage) : ToyRenderer("HoleGl"
         pObj.use(); pObj.i1("uTex", 1); pObj.f4("uHole", 1e4f, 1e4f, 0f, 1f); photos(HoleKinds, pObj)
         val s = stage.scene; if (s == null) { blank(); return }
         if (groundOf !== s) uploadGround(s)
+        else if (HoleKinds.refined) repeat(3) { if (fine < close.size) { close[fine] = HoleKinds.close[fine]?.let { mesh(it) }; fine++ } }      // (trois par image, sans à-coup)
         val m = s.town.mood; val r = stage.rad
         if (r > 1e-3f) { hole[0] = stage.x; hole[1] = stage.z; hole[2] = r; hole[3] = 1f / r } else { hole[0] = 1e4f; hole[1] = 1e4f; hole[2] = 0f; hole[3] = 1f }
         hex(m.sun, cSun, m.sunK); hex(m.sky, cSky, m.skyK); hex(m.gnd, cGnd, 0.62f); hex(m.zenith, cZen); hex(m.horizon, cHor)
