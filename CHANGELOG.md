@@ -1,5 +1,13 @@
 # Nouveautés — GoodBrainRot
 
+## 7.1 — 2026-12-24
+- **L'anniversaire commence en fanfare :** ce jour-là, un cadeau tombe au milieu de l'accueil, s'agite, éclate, et la tuile « Mon gâteau » en jaillit avant d'aller prendre sa place. Elle a maintenant un vrai dessin de gâteau.
+- **Répéter la fête** (page Parents, carte Anniversaire) rejoue toute l'arrivée du gâteau, comme le jour même.
+- **Roulacolle, plus net au départ :** la zone floue est bien plus petite tant que la boule est minuscule.
+- **Roulacolle, on sent qu'on grandit :** à chaque palier, la boule gonfle et tremble, le sol saute en vague autour d'elle, la vue recule, et ce qu'on vient d'atteindre surgit en grand.
+- **Roulacolle ne dit plus le nom des objets.** Les animaux poussent leur cri et les véhicules klaxonnent dès le premier ramassé. La voix compte encore les défis.
+- **Updater 1.3** : il cherche une nouvelle version à chaque ouverture, tout seul. Avant, s'il était resté en mémoire, il fallait toucher « À jour ».
+
 ## 7.0 — 2026-12-24
 - **« Les Copains Boing » font peau neuve** : les copains sont en peluche et non plus en plastique, sur un tapis de feutrine cousu, sous une lumière de fin d'après-midi. Le public, plus discret, laisse la vedette aux deux copains.
 - **Les matchs sont plus fluides** : le décor est plus léger à dessiner, l'image ne devient plus floue quand le téléphone peine, et les petits ralentis après un coup ou une esquive ont disparu. Il reste celui de la chute finale.

@@ -16,6 +16,7 @@ import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.ConcurrentLinkedQueue
 import javax.microedition.khronos.egl.EGLConfig
 import javax.microedition.khronos.opengles.GL10
+import kotlin.math.abs
 import kotlin.math.cos
 import kotlin.math.ln
 import kotlin.math.max
@@ -251,8 +252,9 @@ internal class BallRenderer(private val stage: BallStage) : GLSurfaceView.Render
         p.use(); val a = stage.at
         p.f3("uSun", m.sunDir); p.f3("uSunC", cSun); p.f3("uSky", cSky); p.f3("uGnd", cGnd); p.f3("uZen", cZen); p.f3("uHor", cHor); p.f3("uEye", stage.eye)
         p.f4("uBall", a[0], a[1], a[2], if (stage.showBall) r else 0f); p.f3("uBallC", cBall); p.f4("uFog", cHor[0], cHor[1], cHor[2], if (m.night > 0.5f) 150f else 175f)
-        val macro = 1f / (1f + r * 0.35f)
-        p.f4("uFocus", focus, 1.35f, (0.55f + 0.35f * macro) * stage.focusK, 0.50f); p.f2("uLook", 1f, m.expo); p.f1("uSpace", stage.space)
+        // la boule minuscule du début garde une grande zone nette : on voit ce qu'on peut attraper
+        val macro = 1f / (1f + max(r, 2.2f) * 0.35f); val s = (1f - (r - 0.3f) / 1.9f).coerceIn(0f, 1f)
+        p.f4("uFocus", focus, 1.35f + 1.05f * s, (0.55f + 0.35f * macro) * (1f - 0.25f * s) * stage.focusK, 0.50f - 0.18f * s); p.f2("uLook", 1f, m.expo); p.f1("uSpace", stage.space)
         p.f4("uShP", 1f / shSize, 0f, 0f, 0f); p.i1("uShT", 3); p.m4("uSh", sh); p.f1("uBias", shBias); p.m4("uVP", vp); p.f1("uNight", m.night)
     }
     private var shBias = 0.01f
@@ -385,6 +387,8 @@ internal class BallRenderer(private val stage: BallStage) : GLSurfaceView.Render
             if (!vis && (deco || (x - at[0]) * (x - at[0]) + (z - at[2]) * (z - at[2]) > (span + rr) * (span + rr) || k.h * sc < r * 0.5f)) continue   // (hors champ, mais son ombre peut se voir)
             var flash = 0f; var wob = o.wob[i]
             if (o.hop[i] > 0f && o.hop[i] < 1f) { y += sin(o.hop[i] * PI_F) * size * (if (k.h * sc > 4f) 0.35f else 0.85f); wob += 0.12f * sin(o.hop[i] * TWO_PI) }
+            // palier de taille : une vague part de la boule et fait sauter tout ce qu'elle croise
+            if (playing && stage.grown < 1.5f) { val u = 1f - abs(sqrt((x - at[0]) * (x - at[0]) + (z - at[2]) * (z - at[2])) - stage.grown * r * 15f) / (r * 2.4f); if (u > 0f) { val h = u * u * (1f - stage.grown / 1.5f); y += min(size * 0.9f, r * 0.8f) * h; wob += 0.10f * h; flash = 0.22f * h } }
             if (playing && o.kind[i] == sim.quest) { val a = 0.5f + 0.5f * sin(clock * 5f + i); flash = 0.10f + 0.22f * a; y += size * 0.12f * a }
             if (playing && (i == sim.hint || (sim.beacon && i == sim.finalIndex))) flash = 0.12f + 0.18f * (0.5f + 0.5f * sin(clock * 6f))
             tq[0] = 0f; tq[2] = 0f; tq[1] = sin(o.yaw[i] / 2f); tq[3] = cos(o.yaw[i] / 2f)

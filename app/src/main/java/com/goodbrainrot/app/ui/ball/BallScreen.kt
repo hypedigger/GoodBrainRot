@@ -58,7 +58,7 @@ import androidx.compose.ui.unit.dp
 
 // ===========================================================================
 // « Roulacolle » — l'écran : la vue OpenGL dessous, et par-dessus le choix de la ville, les repères de la partie, la fin.
-// Ici aussi, la voix : le nom de chaque nouvel objet quand il se colle, et les nombres des défis à compter.
+// Ici aussi, les sons : chaque objet se fait entendre quand il se colle (jamais son nom), et la voix compte les défis.
 // ===========================================================================
 
 internal enum class BallPhase { MENU, PLAY, END }
@@ -72,9 +72,10 @@ internal class BallHud {
     var quest by mutableIntStateOf(-1); var questN by mutableIntStateOf(0); var questHave by mutableIntStateOf(0)
     /** Défi réussi : il reste affiché un instant, tout coché. */
     var questWon by mutableIntStateOf(0)
-    var word by mutableIntStateOf(-1); var wordToken by mutableIntStateOf(0)
+    /** Ce que la boule vient d'atteindre, montré en grand un instant. */
+    var badge by mutableIntStateOf(-1); var badgeToken by mutableIntStateOf(0)
     var hand by mutableStateOf(false); var beacon by mutableStateOf(false); var over by mutableStateOf(false)
-    fun reset() { count = 0; step = 0; toNext = 0f; quest = -1; questHave = 0; questN = 0; word = -1; hand = false; beacon = false; over = false }
+    fun reset() { count = 0; step = 0; toNext = 0f; quest = -1; questHave = 0; questN = 0; badge = -1; hand = false; beacon = false; over = false }
 }
 
 /** Le bilan d'une partie. */
@@ -158,9 +159,8 @@ private suspend fun follow(context: android.content.Context, stage: BallStage, h
     while (stage.scene.let { it == null || it.show } || !stage.fresh) withFrameNanos { }
     val scene = stage.scene!!; val sim = scene.sim; val steps = scene.town.steps
     for (k in steps) renderer.wantIcon(k)
-    var combo = 0; var lastPick = 0L; var lastSound = 0L; var lastVoice = 0L; var lastCry = 0L; var want = -1; var wantAt = 0L; var wantSize = 0f; var wonAt = 0L; var over = false; var lastTouch = playMs()
-    fun say(text: String) { Tts.speak(text); lastVoice = playMs() }
-    fun show(kind: Int) { renderer.wantIcon(kind); hud.word = kind; hud.wordToken++ }
+    var combo = 0; var lastPick = 0L; var lastSound = 0L; var lastCry = 0L; var wonAt = 0L; var over = false; var lastTouch = playMs()
+    fun show(kind: Int) { renderer.wantIcon(kind); hud.badge = kind; hud.badgeToken++ }
     while (true) {
         withFrameNanos { }
         if (stage.scene !== scene) return
@@ -174,25 +174,20 @@ private suspend fun follow(context: android.content.Context, stage: BallStage, h
                     if (e.v > 0.5f) Haptics.tap(context)
                     if (e.type == BallEvent.QUEST_PICK) {
                         // on compte ensemble : un, deux, trois…
-                        hud.questHave = e.n; if (e.n <= 10) { AnimalSoundPlayer.stop(); say("${e.n}") }; want = -1
+                        hud.questHave = e.n; if (e.n <= 10) { AnimalSoundPlayer.stop(); Tts.speak("${e.n}") }
                     } else {
-                        val fresh = e.n == 1; val worth = e.v + (if (fresh) 1f else 0f)
-                        if ((fresh || now - lastVoice > 5000) && (want < 0 || worth > wantSize || now - wantAt > 900)) { want = e.kind; wantAt = now; wantSize = worth }
-                        val horn = BallWords.horn(e.kind); if (horn >= 0 && !fresh && now - lastCry > 5000 && !Tts.isSpeaking) { lastCry = now; SoundEngine.playHorn(horn) }
-                        val a = BallWords.animal(e.kind); if (a != null && e.n == 2 && now - lastCry > 7000 && now - lastVoice > 1500 && !Tts.isSpeaking) { lastCry = now; lastVoice = now; AnimalSoundPlayer.play(context, a, sayNameAfter = false, speakIfMissing = false) }
+                        // pas de nom : chaque objet se fait entendre
+                        val horn = BallWords.horn(e.kind); if (horn >= 0 && now - lastCry > (if (e.n == 1) 1500 else 4000)) { lastCry = now; SoundEngine.playHorn(horn) }
+                        val a = BallWords.animal(e.kind); if (a != null && now - lastCry > (if (e.n == 1) 1500 else 5000)) { lastCry = now; AnimalSoundPlayer.play(context, a, sayNameAfter = false, speakIfMissing = false) }
                     }
                 }
                 BallEvent.BUMP -> { SoundEngine.playBump(); Haptics.tap(context) }
-                BallEvent.STEP -> { SoundEngine.playPowerUp(); Haptics.success(context); show(e.kind); hud.step = sim.step.coerceAtMost(steps.size); stage.fx.grow(sim.x, sim.y, sim.z, sim.rv) }
-                BallEvent.QUEST -> { renderer.wantIcon(e.kind); hud.quest = e.kind; hud.questN = e.n; hud.questHave = 0; wonAt = 0L; if (now - lastVoice > 1200) say(BallWords.of(context, e.kind)) }
+                BallEvent.STEP -> { SoundEngine.playPowerUp(); Haptics.success(context); show(e.kind); hud.step = sim.step.coerceAtMost(steps.size); stage.grow() }
+                BallEvent.QUEST -> { renderer.wantIcon(e.kind); hud.quest = e.kind; hud.questN = e.n; hud.questHave = 0; wonAt = 0L; SoundEngine.playVvUiConfirm() }
                 BallEvent.QUEST_DONE -> { hud.questWon++; wonAt = now; SoundEngine.playChime(); Haptics.success(context) }
-                BallEvent.BEACON -> { hud.beacon = true; SoundEngine.playMagic(); show(e.kind); want = e.kind; wantAt = now; wantSize = 9f }
+                BallEvent.BEACON -> { hud.beacon = true; SoundEngine.playMagic(); show(e.kind) }
                 BallEvent.FINISH -> { over = true; SoundEngine.playVictory(); Haptics.success(context) }
             }
-        }
-        if (want >= 0) {
-            if (now - wantAt > 1700) want = -1
-            else if (!Tts.isSpeaking && now - lastVoice > 1100) { show(want); say(BallWords.of(context, want)); want = -1 }
         }
         // repères
         if (hud.count != sim.stuck) hud.count = sim.stuck

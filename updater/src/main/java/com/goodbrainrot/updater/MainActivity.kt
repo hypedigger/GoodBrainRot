@@ -51,7 +51,18 @@ class MainActivity : Activity() {
         }
         v<TextView>(R.id.subtitle).text = getString(R.string.subtitle, BuildConfig.VERSION_NAME)
         if (saved?.getBoolean(SETTINGS) == true) openSettings()
-        if (saved == null || Engine.state is State.Checking) { Engine.check(this); remember() }
+    }
+
+    /** Chaque ouverture vérifie, même quand Android avait gardé l'écran en mémoire. */
+    override fun onStart() {
+        super.onStart()
+        if (Engine.away && waitingFor == null) { Engine.opened(this); remember() }
+        Engine.away = false
+    }
+
+    override fun onStop() {
+        super.onStop()
+        if (!isChangingConfigurations) Engine.away = true
     }
 
     override fun onSaveInstanceState(out: Bundle) {
@@ -108,6 +119,7 @@ class MainActivity : Activity() {
 
     private fun render() {
         val s = Engine.state
+        Engine.seen = s
         val offer = when (s) { is State.Ready -> s.offer; is State.Working -> s.offer; is State.Failed -> s.offer; else -> null }
         val asking = waitingFor != null && s is State.Ready
 
@@ -185,7 +197,7 @@ class MainActivity : Activity() {
             asking -> Action(R.string.allow_button, R.drawable.btn_main) { openInstallSetting() }
             s.offer.status == Status.INSTALL -> Action(R.string.btn_install, R.drawable.btn_main) { begin(s.offer) }
             s.offer.actionable -> Action(R.string.btn_update, R.drawable.btn_main) { begin(s.offer) }
-            s.offer.status == Status.CURRENT -> Action(R.string.btn_current, R.drawable.btn_ok) { Engine.check(this) }
+            s.offer.status == Status.CURRENT -> Action(R.string.btn_check, R.drawable.btn_quiet) { Engine.check(this) }
             s.offer.status == Status.OTHER_SOURCE -> Action(R.string.btn_settings, R.drawable.btn_quiet) { openSettings() }
             else -> Action(R.string.btn_check, R.drawable.btn_quiet) { Engine.check(this) }
         }

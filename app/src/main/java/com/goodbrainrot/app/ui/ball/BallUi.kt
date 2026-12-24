@@ -150,9 +150,10 @@ internal fun BallHudLayer(hud: BallHud, stage: BallStage, town: Int, icons: Map<
         val land = maxWidth > maxHeight; val u = (minOf(maxWidth, maxHeight) / 384.dp).coerceIn(0.86f, 1.6f)
         Column(Modifier.align(Alignment.TopCenter).padding(start = 60.dp, end = 12.dp, top = 9.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Ladder(hud, steps, icons, want, Modifier.widthIn(max = 420.dp * u).fillMaxWidth().height(43.dp * u))
-            if (!land) { QuestCard(hud, icons, want, u); WordCard(hud, icons, want, u) }
+            if (!land) QuestCard(hud, icons, want, u)
         }
-        if (land) Column(Modifier.align(Alignment.CenterStart).padding(start = 12.dp, top = 40.dp).widthIn(max = maxWidth * 0.34f), verticalArrangement = Arrangement.spacedBy(8.dp)) { QuestCard(hud, icons, want, u); WordCard(hud, icons, want, u) }
+        if (land) Column(Modifier.align(Alignment.CenterStart).padding(start = 12.dp, top = 40.dp).widthIn(max = maxWidth * 0.34f), verticalArrangement = Arrangement.spacedBy(8.dp)) { QuestCard(hud, icons, want, u) }
+        GrowBadge(hud, icons, want, u, Modifier.align(Alignment.TopCenter).padding(top = if (land) 52.dp else 118.dp))
         // ce qu'on a déjà collé
         val hop = remember { Animatable(1f) }; LaunchedEffect(hud.count) { if (hud.count > 0) { hop.snapTo(1.14f); hop.animateTo(1f, spring(dampingRatio = 0.5f, stiffness = 500f)) } }
         Row(Modifier.align(Alignment.BottomStart).padding(14.dp).graphicsLayer { scaleX = hop.value; scaleY = hop.value }.menuGlass(18.dp).padding(horizontal = 11.dp, vertical = 5.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(7.dp)) {
@@ -208,15 +209,20 @@ private fun CountDot(i: Int, on: Boolean, side: Dp) {
     }
 }
 
-/** Le nom de ce qui vient de se coller, en même temps que la voix. */
+/** Le grand moment : ce que la boule vient d'atteindre surgit au milieu, dans ses rayons, puis file prendre sa place en haut. */
 @Composable
-private fun WordCard(hud: BallHud, icons: Map<Int, ImageBitmap>, want: (Int) -> Unit, u: Float) {
-    val k = hud.word; if (k < 0) return
-    val a = remember(hud.wordToken) { Animatable(0f) }
-    LaunchedEffect(hud.wordToken) { a.animateTo(1f, spring(dampingRatio = 0.5f, stiffness = 340f)); delay(1500); a.animateTo(0f, tween(260)) }
-    if (a.value < 0.01f) return
-    Row(Modifier.graphicsLayer { val s = 0.6f + 0.4f * a.value; scaleX = s; scaleY = s; alpha = a.value.coerceIn(0f, 1f) }.menuGlass(20.dp).padding(horizontal = 12.dp, vertical = 3.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        BallIcon(k, icons, want, Modifier.size(44.dp * u)); QuizText(BallWords.of(LocalContext.current, k), maxSp = 23f * u, modifier = Modifier.weight(1f, fill = false))
+private fun GrowBadge(hud: BallHud, icons: Map<Int, ImageBitmap>, want: (Int) -> Unit, u: Float, modifier: Modifier) {
+    val k = hud.badge; if (k < 0) return
+    val a = remember(hud.badgeToken) { Animatable(0f) }; val go = remember(hud.badgeToken) { Animatable(0f) }
+    LaunchedEffect(hud.badgeToken) { a.animateTo(1f, spring(dampingRatio = 0.42f, stiffness = 260f)); delay(450); go.animateTo(1f, tween(380)) }
+    if (go.value >= 1f) return
+    Box(modifier.size(170.dp * u).graphicsLayer { val s = a.value * (1f - 0.75f * go.value); scaleX = s; scaleY = s; translationY = -size.height * 0.95f * go.value; alpha = (1.6f - 1.6f * go.value).coerceIn(0f, 1f) }, contentAlignment = Alignment.Center) {
+        Canvas(Modifier.fillMaxSize()) {
+            val r = size.minDimension / 2f
+            drawCircle(Brush.radialGradient(listOf(Color(0xE6FFF6C9), Color(0x99FFE07A), Color(0x00FFE07A)), center, r), r)
+            rotate(a.value * 70f) { for (i in 0 until 12) rotate(i * 30f) { drawLine(Color(0xCCFFFFFF), Offset(center.x, center.y - r * 0.56f), Offset(center.x, center.y - r * (if (i % 2 == 0) 0.92f else 0.76f)), r * 0.07f, StrokeCap.Round) } }
+        }
+        BallIcon(k, icons, want, Modifier.size(96.dp * u))
     }
 }
 

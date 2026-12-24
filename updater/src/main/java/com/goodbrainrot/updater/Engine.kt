@@ -78,10 +78,22 @@ object Engine {
 
     val busy get() = state is State.Working
 
+    /** L'écran a été quitté (autrement que par une rotation) depuis la dernière ouverture. */
+    var away = true
+    /** Le dernier état affiché : un échec survenu écran éteint doit d'abord être lu. */
+    var seen: State? = null
+
     private fun changed() { listener?.invoke(); watcher?.invoke() }
 
     private fun publish(mine: Int, s: State, self: Offer? = selfOffer) = main.post {
         if (mine == turn) { state = s; selfOffer = self; changed() }
+    }
+
+    /** L'écran vient d'être ouvert. */
+    fun opened(ctx: Context) {
+        val s = state
+        if (s is State.Failed && s.offer != null && s !== seen) return
+        check(ctx)
     }
 
     fun check(ctx: Context) {

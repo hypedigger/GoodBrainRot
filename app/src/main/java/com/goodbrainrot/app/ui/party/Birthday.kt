@@ -2,6 +2,7 @@ package com.goodbrainrot.app.ui.party
 
 import android.util.Log
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import com.goodbrainrot.app.data.ChildData
 import com.goodbrainrot.app.data.Profiles
 import java.time.LocalDate
@@ -28,6 +29,15 @@ internal object Birthday {
         }
         version.intValue++
     }
+
+    /** Un parent répète la fête : l'accueil se décore et le gâteau arrive, comme le vrai jour, jusqu'à ce qu'on quitte le gâteau. */
+    val rehearsing = mutableStateOf(false)
+    private var shown: String? = null
+    private fun now() = "${Profiles.currentId.value} ${LocalDate.now()}"
+    fun rehearse() { shown = null; rehearsing.value = true }
+    /** L'arrivée du gâteau n'a pas encore été jouée (une fois par ouverture de l'appli). */
+    fun unseen(): Boolean = shown != now()
+    fun seen() { shown = now(); com.goodbrainrot.app.ui.mascot.greeted = true }
 
     /** C'est aujourd'hui ! */
     fun today(): Boolean = date()?.let { isDay(it, LocalDate.now()) } == true
