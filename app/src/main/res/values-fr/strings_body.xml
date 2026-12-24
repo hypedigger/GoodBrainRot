@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="activity_body">Le voyage dans le corps</string>
+    <string name="body_again">Croquer encore</string>
+    <string name="body_mouth">La bouche</string>
+    <string name="body_throat">L’œsophage</string>
+    <string name="body_stomach">L’estomac</string>
+    <string name="body_intestine">L’intestin</string>
+    <string name="body_blood">Le sang</string>
+    <string name="body_heart">Le cœur</string>
+    <string name="body_lungs">Les poumons</string>
+    <string name="body_brain">Le cerveau</string>
+    <string name="body_say_mouth">Les dents écrasent la pomme en tout petits morceaux.</string>
+    <string name="body_say_throat">L’œsophage serre et pousse la bouchée jusqu’à l’estomac.</string>
+    <string name="body_say_stomach">L’estomac malaxe la pomme comme une pâte.</string>
+    <string name="body_say_intestine">L’intestin garde le meilleur de la pomme et le donne au sang.</string>
+    <string name="body_say_blood">Les globules rouges portent l’oxygène de l’air dans tout ton corps.</string>
+    <string name="body_say_heart">Le cœur bat jour et nuit pour faire avancer le sang.</string>
+    <string name="body_say_lungs">Dans les poumons, l’air que tu respires passe dans le sang.</string>
+    <string name="body_say_brain">Ton cerveau pense, et il commande tout ton corps.</string>
+</resources>
