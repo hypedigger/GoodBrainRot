@@ -317,7 +317,7 @@ float dens(vec3 p, float lod) {
 }
 void main() {
   vec2 a = vUv * 2.0 - 1.0; vec3 v = normalize(uFw + uRt * a.x + uUp * a.y); float al = texture(uTex, vUv).a; float far = al > 0.995 ? 6000.0 : exp2(al * 11.0) * 4.0; far = min(far, 4200.0);
-  float t0 = 18.0, t1 = far; float ya = SEA.x - EYE.y, yb = SEA.x + SEA.y - EYE.y; if (abs(v.y) < 1e-4) { if (ya > 0.0 || yb < 0.0) { o = vec4(0.0); return; } } else { float u0 = ya / v.y, u1 = yb / v.y; t0 = max(t0, min(u0, u1)); t1 = min(t1, max(u0, u1)); }
+  float t0 = 64.0, t1 = far; float ya = SEA.x - EYE.y, yb = SEA.x + SEA.y - EYE.y; if (abs(v.y) < 1e-4) { if (ya > 0.0 || yb < 0.0) { o = vec4(0.0); return; } } else { float u0 = ya / v.y, u1 = yb / v.y; t0 = max(t0, min(u0, u1)); t1 = min(t1, max(u0, u1)); }
   if (t1 <= t0) { o = vec4(0.0); return; }
   const int N = """ + steps + """; float j = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715)))); float s = max(dot(v, SUN), 0.0); float ph = 0.30 + 0.9 * pow(s, 6.0) + 1.5 * pow(s, 40.0); vec3 sum = vec3(0.0); float T = 1.0; float md = 0.0; float mw = 0.0; float k = log(t1 / t0); float pt = t0;
   for (int i = 0; i < N; i++) {
@@ -329,7 +329,7 @@ void main() {
 """
     /** Un voile posé à 45 m : ce qui est plus près (le dragon) reste net devant les nuages. */
     const val MIX_VS = "#version 300 es\nlayout(location = 0) in vec2 aP; uniform float uZ; out vec2 vUv; void main() { vUv = aP * 0.5 + 0.5; gl_Position = vec4(aP, uZ, 1.0); }"
-    val MIX_FS = HEAD + "uniform sampler2D uTex; uniform vec2 uPx; in vec2 vUv; out vec4 o; void main() { o = (texture(uTex, vUv + uPx * vec2(-0.5, -1.2)) + texture(uTex, vUv + uPx * vec2(1.2, -0.5)) + texture(uTex, vUv + uPx * vec2(0.5, 1.2)) + texture(uTex, vUv + uPx * vec2(-1.2, 0.5))) * 0.25; }"
+    val MIX_FS = HEAD + "uniform sampler2D uTex; uniform vec2 uPx; in vec2 vUv; out vec4 o; void main() { o = (texture(uTex, vUv + uPx * vec2(-0.667, -0.667)) + texture(uTex, vUv + uPx * vec2(0.667, -0.667)) + texture(uTex, vUv + uPx * vec2(0.667, 0.667)) + texture(uTex, vUv + uPx * vec2(-0.667, 0.667))) * 0.25; }"
     val TREE_SHADOW_FS = HEAD + "uniform sampler2DArray uMat; in vec3 vW; in vec3 vN; in vec4 vC; in vec4 vT; in vec3 vU; void main() { if (vU.z > 0.5 && texture(uMat, vec3(vU.xy, vU.z < 0.85 ? 9.0 : 8.0)).b < 0.22) discard; }"
     const val SHADOW_FS = "#version 300 es\nprecision mediump float; void main() {}"
 
