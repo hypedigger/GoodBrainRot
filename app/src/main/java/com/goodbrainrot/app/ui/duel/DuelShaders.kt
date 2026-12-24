@@ -139,6 +139,8 @@ void main() {
 }
 """
 
+    const val COPY_FS = HEAD + "in vec2 vUV; out vec4 frag; uniform sampler2D uImage;\nvoid main() { frag = vec4(texture(uImage, vUV).rgb, 1.0); }\n"
+
     /** Ce qui vole devant tout : 0 lueur, 1 étincelle, 2 papier de feutrine, 3 bulle de savon teintée, 4 goutte de bulle, 5 ombre douce. */
     const val FX_VS = HEAD + """
 layout(location = 0) in vec2 aPos; layout(location = 1) in vec2 aUV; layout(location = 2) in vec4 aCol; layout(location = 3) in vec2 aK;

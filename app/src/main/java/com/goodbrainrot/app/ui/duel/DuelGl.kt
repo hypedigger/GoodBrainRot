@@ -31,7 +31,7 @@ import kotlin.random.Random
 private const val TAG = "Duel"
 private const val SHADOW = 1024
 
-/** La vue : OpenGL ES 3 ; l'écran lui-même est antialiasé (les champions y sont dessinés), à défaut sans. */
+/** La vue : OpenGL ES 3. L'antialiasage est fait par la scène, dans ses propres images : le même sur tous les appareils. */
 internal class DuelView(ctx: Context, val scene: DuelScene) : PacedGlView(ctx) {
     init {
         setEGLContextClientVersion(3)
@@ -48,16 +48,13 @@ internal class DuelView(ctx: Context, val scene: DuelScene) : PacedGlView(ctx) {
     }
     private object Choose : GLSurfaceView.EGLConfigChooser {
         override fun chooseConfig(egl: EGL10, dpy: EGLDisplay): EGLConfig {
-            for (msaa in intArrayOf(4, 2, 0)) {
-                val want = intArrayOf(EGL10.EGL_RED_SIZE, 8, EGL10.EGL_GREEN_SIZE, 8, EGL10.EGL_BLUE_SIZE, 8, EGL10.EGL_DEPTH_SIZE, 16, 0x3040, 0x40,
-                    EGL10.EGL_SAMPLE_BUFFERS, if (msaa > 0) 1 else 0, EGL10.EGL_SAMPLES, msaa, EGL10.EGL_NONE)
-                val n = IntArray(1); val out = arrayOfNulls<EGLConfig>(1)
-                if (egl.eglChooseConfig(dpy, want, out, 1, n) && n[0] > 0) out[0]?.let { return it }
-            }
+            val want = intArrayOf(EGL10.EGL_RED_SIZE, 8, EGL10.EGL_GREEN_SIZE, 8, EGL10.EGL_BLUE_SIZE, 8, 0x3040, 0x40, EGL10.EGL_NONE)
+            val n = IntArray(1); val out = arrayOfNulls<EGLConfig>(1)
+            if (egl.eglChooseConfig(dpy, want, out, 1, n) && n[0] > 0) out[0]?.let { return it }
             throw IllegalArgumentException("no EGL config")
         }
     }
-    private companion object { const val MAX_PX = 1_900_000f }
+    private companion object { const val MAX_PX = 2_400_000f }
 }
 
 private class Prog(val id: Int) {
@@ -117,10 +114,12 @@ internal class DuelScene(private val stage: DuelStage) : GLSurfaceView.Renderer 
     private lateinit var lands: List<DuelLand>; private lateinit var cast: DuelCast; private lateinit var noise: ByteBuffer
     private var gen = 0; private var viewW = 1; private var viewH = 1
     private val loader = GlLoader(TAG); private var loadedFor = -1
-    private lateinit var world: Prog; private lateinit var depth: Prog; private lateinit var skyP: Prog; private lateinit var mix: Prog; private lateinit var fx: Prog
+    private lateinit var world: Prog; private lateinit var depth: Prog; private lateinit var skyP: Prog; private lateinit var mix: Prog; private lateinit var fx: Prog; private lateinit var copy: Prog
     private var quad = 0; private var tNoise = 0
     private val shFbo = IntArray(2); private val shTex = IntArray(2)
     private val ms = IntArray(1); private val rb = IntArray(2); private val fbo = IntArray(2); private val tex = IntArray(2); private var bw = 0; private var bh = 0
+    /** L'image finale, antialiasée, avant l'écran. */
+    private val fin = IntArray(2); private val finRb = IntArray(2); private val finTex = IntArray(1); private var finW = 0; private var finH = 0
     private val cards = Cards(1100)
 
     fun load() {
@@ -140,7 +139,7 @@ internal class DuelScene(private val stage: DuelStage) : GLSurfaceView.Renderer 
         bb.position(0); return bb
     }
 
-    override fun onSurfaceCreated(gl: GL10?, config: EGLConfig?) { gen = ++count; bw = 0; bh = 0; quad = 0; loadedFor = -1; loader.clear(); last = 0L }
+    override fun onSurfaceCreated(gl: GL10?, config: EGLConfig?) { gen = ++count; bw = 0; bh = 0; finW = 0; finH = 0; quad = 0; loadedFor = -1; loader.clear(); last = 0L }
     override fun onSurfaceChanged(gl: GL10?, width: Int, height: Int) { viewW = max(1, width); viewH = max(1, height) }
 
     private fun queue() {
@@ -150,6 +149,7 @@ internal class DuelScene(private val stage: DuelStage) : GLSurfaceView.Renderer 
         loader.add { skyP = link(DuelShaders.QUAD_VS, DuelShaders.SKY_FS) }
         loader.add { mix = link(DuelShaders.MIX_VS, DuelShaders.MIX_FS) }
         loader.add { fx = link(DuelShaders.FX_VS, DuelShaders.FX_FS) }
+        loader.add { copy = link(DuelShaders.QUAD_VS, DuelShaders.COPY_FS) }
         loader.add {
             val ids = IntArray(1); GLES20.glGenBuffers(1, ids, 0); quad = ids[0]
             val fb = ByteBuffer.allocateDirect(24).order(ByteOrder.nativeOrder()).asFloatBuffer(); fb.put(floatArrayOf(-1f, -1f, 3f, -1f, -1f, 3f)).position(0)
@@ -199,6 +199,24 @@ internal class DuelScene(private val stage: DuelStage) : GLSurfaceView.Renderer 
         }
     }
 
+    private fun finalBuffer() {
+        if (finW == viewW && finH == viewH) return
+        if (finW != 0) { GLES20.glDeleteFramebuffers(2, fin, 0); GLES20.glDeleteRenderbuffers(2, finRb, 0); GLES20.glDeleteTextures(1, finTex, 0) }
+        finW = viewW; finH = viewH
+        val most = IntArray(1); GLES20.glGetIntegerv(GLES30.GL_MAX_SAMPLES, most, 0); val n = min(4, most[0])
+        GLES20.glGenFramebuffers(2, fin, 0); GLES20.glGenRenderbuffers(2, finRb, 0); GLES20.glBindFramebuffer(GLES20.GL_FRAMEBUFFER, fin[0])
+        for ((k, f) in intArrayOf(GLES30.GL_RGBA8, GLES30.GL_DEPTH_COMPONENT24).withIndex()) { GLES20.glBindRenderbuffer(GLES20.GL_RENDERBUFFER, finRb[k]); GLES30.glRenderbufferStorageMultisample(GLES20.GL_RENDERBUFFER, n, f, finW, finH); GLES20.glFramebufferRenderbuffer(GLES20.GL_FRAMEBUFFER, DROP[k], GLES20.GL_RENDERBUFFER, finRb[k]) }
+        check(GLES20.glCheckFramebufferStatus(GLES20.GL_FRAMEBUFFER) == GLES20.GL_FRAMEBUFFER_COMPLETE) { "final buffer" }
+        GLES20.glGenTextures(1, finTex, 0); GLES20.glBindTexture(GLES20.GL_TEXTURE_2D, finTex[0]); GLES30.glTexStorage2D(GLES20.GL_TEXTURE_2D, 1, GLES30.GL_RGBA8, finW, finH); params(GLES20.GL_LINEAR, GLES20.GL_CLAMP_TO_EDGE)
+        GLES20.glBindFramebuffer(GLES20.GL_FRAMEBUFFER, fin[1]); GLES20.glFramebufferTexture2D(GLES20.GL_FRAMEBUFFER, GLES20.GL_COLOR_ATTACHMENT0, GLES20.GL_TEXTURE_2D, finTex[0], 0)
+    }
+    /** L'image finale va à l'écran. */
+    private fun show() {
+        GLES20.glBindFramebuffer(GLES30.GL_READ_FRAMEBUFFER, fin[0]); GLES20.glBindFramebuffer(GLES30.GL_DRAW_FRAMEBUFFER, fin[1]); GLES30.glBlitFramebuffer(0, 0, finW, finH, 0, 0, finW, finH, GLES20.GL_COLOR_BUFFER_BIT, GLES20.GL_NEAREST)
+        GLES30.glInvalidateFramebuffer(GLES30.GL_READ_FRAMEBUFFER, 2, DROP, 0); GLES20.glBindFramebuffer(GLES20.GL_FRAMEBUFFER, 0); GLES20.glViewport(0, 0, viewW, viewH)
+        GLES20.glDisable(GLES20.GL_DEPTH_TEST); GLES20.glDisable(GLES20.GL_BLEND); copy.use(); bindTex(0, finTex[0]); GLES20.glUniform1i(copy.u("uImage"), 0); full()
+    }
+
     // ------------------------------------------------------------------ une image
     private var last = 0L; private var front = 0f; private var frontV = 0f; private var powerNow = 0f; private var focusNow = 0f
     private var sharp = 1f; private var sum = 0f; private var cnt = 0
@@ -214,7 +232,7 @@ internal class DuelScene(private val stage: DuelStage) : GLSurfaceView.Renderer 
         if (frames > 60 && gap in 0.001f..0.25f && !FramePacer.calm) { sum += gap; if (++cnt == 90) { val a = sum / 90f * 1000f; if (a > 21f && sharp > 0.6f) sharp *= 0.86f; Log.i(TAG, "pace %.1f ms, %dx%d".format(java.util.Locale.ROOT, a, bw, bh)); sum = 0f; cnt = 0 } }
         try {
             val upright = stage.turn % 180 == 0; val tw = if (upright) viewW else viewH; val th = if (upright) viewH else viewW
-            val w = max(1, (tw * sharp).toInt()); val h = max(1, (th * DuelStage.SPAN * sharp).toInt()); if (w != bw || h != bh) buffers(w, h)
+            val w = max(1, (tw * sharp).toInt()); val h = max(1, (th * DuelStage.SPAN * sharp).toInt()); if (w != bw || h != bh) buffers(w, h); finalBuffer()
             // la frontière : un ressort, elle dépasse un peu puis revient
             val goal = stage.lead * DuelStage.REACH; frontV += ((goal - front) * 60f - frontV * 8.5f) * dt; front += frontV * dt
             powerNow += (stage.power - powerNow) * min(1f, dt * 5f); focusNow += (stage.focus - focusNow) * min(1f, dt * 4f)
@@ -225,7 +243,7 @@ internal class DuelScene(private val stage: DuelStage) : GLSurfaceView.Renderer 
             Matrix.setIdentityM(table, 0); val a = -stage.turn * PI.toFloat() / 180f; val c = cos(a); val s = sin(a)
             // points de la table -> fenêtre
             val sx = 2f / stage.w; val sy = -2f / stage.h; table[0] = c * sx; table[1] = s * sx; table[4] = -s * sy; table[5] = c * sy; table[12] = -c - s; table[13] = -s + c; table[10] = -0.0004f / stage.dp
-            behind(t); for (k in 0..1) champion(k, t); before(t, dt)
+            behind(t); for (k in 0..1) champion(k, t); before(t, dt); show()
             if (frames < 100000) frames++
         } catch (e: Throwable) { Log.e(TAG, "frame", e); failed = true }
     }
@@ -266,7 +284,7 @@ internal class DuelScene(private val stage: DuelStage) : GLSurfaceView.Renderer 
     }
 
     private fun assemble(t: Float) {
-        GLES20.glBindFramebuffer(GLES20.GL_FRAMEBUFFER, 0); GLES20.glViewport(0, 0, viewW, viewH); GLES20.glDisable(GLES20.GL_DEPTH_TEST)
+        GLES20.glBindFramebuffer(GLES20.GL_FRAMEBUFFER, fin[0]); GLES20.glViewport(0, 0, viewW, viewH); GLES20.glDisable(GLES20.GL_DEPTH_TEST)
         val p = mix; p.use(); val w = stage.w; val h = stage.h; val dp = stage.dp
         // fenêtre -> table : l'inverse du tour du dessin
         val a = stage.turn * PI.toFloat() / 180f; GLES20.glUniform4f(p.u("uTurn"), cos(a), -sin(a), sin(a), cos(a))
@@ -306,7 +324,7 @@ internal class DuelScene(private val stage: DuelStage) : GLSurfaceView.Renderer 
         for (i in 0 until 16) zero[i] = 0f; GLES20.glUniform4fv(p.u("uLampPos"), 4, zero, 0); bindTex(0, shTex[k]); GLES20.glUniform1i(p.u("uShadow"), 0); bindTex(1, tNoise); GLES20.glUniform1i(p.u("uNoise"), 1); GLES20.glUniform4f(p.u("uTint"), 1f, 1f, 1f, 1f)
         fun put(mesh: SMesh, mat: FloatArray) { GLES20.glUniformMatrix4fv(p.u("uModel"), 1, false, mat, 0); mesh.bind(gen); mesh.draw() }
         val c = cast
-        Matrix.setIdentityM(base, 0); Matrix.translateM(base, 0, 0f, 0.03f * sin(t * 1.1f + k), -0.5f); put(if (k == SUN) c.sunSeat else c.moonSeat, base)
+        Matrix.setIdentityM(base, 0); Matrix.translateM(base, 0, 0f, 0.03f * sin(t * 1.1f + k), 0.62f); put(if (k == SUN) c.sunSeat else c.moonSeat, base)
         Matrix.setIdentityM(base, 0); Matrix.translateM(base, 0, 0f, lift - 0.72f, 0f); Matrix.rotateM(base, 0, tilt, 0f, 0f, 1f); Matrix.scaleM(base, 0, sx, sy, 1f); Matrix.translateM(base, 0, 0f, 0.72f, 0f)
         if (k == SUN) { Matrix.setIdentityM(part, 0); System.arraycopy(base, 0, part, 0, 16); Matrix.rotateM(part, 0, t * 9f + if (mood == DuelMood.SEND) 110f * (1f - exp(-max(0f, at) * 3f)) else 0f, 0f, 0f, 1f); val q = 1f + 0.03f * sin(t * 2.6f) + if (mood == DuelMood.SEND) 0.22f * exp(-max(0f, at - 0.1f) * 4f) else 0f; Matrix.scaleM(part, 0, q, q, 1f); put(c.rays, part) }
         Matrix.rotateM(base, 0, turnY, 0f, 1f, 0f); Matrix.rotateM(base, 0, nod, 1f, 0f, 0f)
