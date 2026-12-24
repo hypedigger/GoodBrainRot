@@ -194,7 +194,13 @@ internal class DinoScene(@Volatile private var species: Species, private val kno
 
     private fun live(md: DinoMind, dt: Float, asp: Float) {
         val b = md.body; laid += dt; md.childX = e3[0]; md.childY = e3[1]; md.childZ = e3[2]
-        if (real) { md.close = 2.5f; md.roam = 1.7f } else {
+        if (real) {
+            md.close = 2.5f; md.roam = 1.7f
+            // devant soi, à plat ; téléphone presque à la verticale vers le sol : le haut de l'écran fait foi
+            var fx = -vm[2]; var fz = -vm[10]; var l = sqrt(fx * fx + fz * fz); if (l < 0.25f) { fx = vm[1]; fz = vm[9]; l = sqrt(fx * fx + fz * fz) }
+            if (l > 0.01f) { md.frontX = fx / l; md.frontZ = fz / l }
+        } else {
+            md.frontX = 0f; md.frontZ = 0f
             // au salon, il reste sur le tapis
             md.roam = 1.2f; md.close = max(2.2f, sqrt(e3[0] * e3[0] + e3[2] * e3[2]) - 1.35f); val r = sqrt(md.homeX * md.homeX + md.homeZ * md.homeZ); if (r > 0.9f) { md.homeX *= 0.9f / r; md.homeZ *= 0.9f / r } }
         if (md.leaf) {

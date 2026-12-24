@@ -25,6 +25,8 @@ internal class DinoMind(val body: DinoBody, private val rnd: Random = Random(Sys
     var homeX = 0f; var homeZ = 0f; var roam = 2f
     /** À quelle distance de l'enfant il s'arrête quand il vient. */
     var close = 2.3f
+    /** Vers où l'enfant regarde (à plat, normé) : appelé, il vient se mettre devant lui. Zéro : il vient tout droit. */
+    var frontX = 0f; var frontZ = 0f
     /** Œuf : coups reçus sur coups voulus, tremblement ; éclosion 0..1 (les coquilles s'envolent). */
     var knocks = 0; private set
     var knocksWanted = 3
@@ -77,8 +79,9 @@ internal class DinoMind(val body: DinoBody, private val rnd: Random = Random(Sys
             Mood.WALK -> { val d = head(goalX, goalZ, 0.62f, 0.16f); b.lookX = goalX; b.lookY = 0.35f; b.lookZ = goalZ; look = 0.7f; if (d < 0.18f || age > 12f) { set(Mood.IDLE); act = 3; next = 1.6f; cue(Cue.SNIFF) } }
             Mood.COME -> {
                 val dx = b.x - childX; val dz = b.z - childZ; val l = sqrt(dx * dx + dz * dz).coerceAtLeast(0.01f)
-                if (l <= close + 0.12f) { val t = toChild(b.x, b.z); b.wantYaw = t; if (abs(wrap(t - b.yaw)) < 14f || age > 6f) { homeX = b.x; homeZ = b.z; set(Mood.JOY); cue(Cue.HOP) } }
-                else { head(childX + dx / l * close, childZ + dz / l * close, 1.15f, 0.1f); happy = 0.5f }
+                val front = frontX != 0f || frontZ != 0f; val there = if (front) abs(l - close) < 0.45f && (dx * frontX + dz * frontZ) / l > 0.95f || age > 9f else l <= close + 0.12f
+                if (there) { val t = toChild(b.x, b.z); b.wantYaw = t; if (abs(wrap(t - b.yaw)) < 14f || age > 6f) { homeX = b.x; homeZ = b.z; set(Mood.JOY); cue(Cue.HOP) } }
+                else { if (front) head(childX + frontX * close, childZ + frontZ * close, 1.15f, 0.1f) else head(childX + dx / l * close, childZ + dz / l * close, 1.15f, 0.1f); happy = 0.5f }
             }
             Mood.EAT -> happy = eat(dt)
             Mood.PET -> {

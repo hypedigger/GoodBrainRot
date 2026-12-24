@@ -57,6 +57,13 @@ class DinoTest {
     }
 
     // ---- un tapis de synthèse, vu par une caméra de 160 x 120 tenue à 1,05 m qui tourne autour de l'animal
+    /** Il est aux pieds de l'enfant, hors de l'image : appelé, il vient devant. */
+    @Test fun called_it_comes_in_front() {
+        val m = DinoMind(DinoBody(Plan.of(Species.TRI), Random(2)), Random(2)); m.childX = 0f; m.childY = 2.6f; m.childZ = 0.4f; m.frontX = 1f; m.lay(0f, 0f); repeat(3) { m.knock() }
+        repeat(900) { m.update(1f / 60f) }; m.call(); var best = 9f; repeat(600) { m.update(1f / 60f); best = kotlin.math.min(best, sqrt((m.body.x - m.close) * (m.body.x - m.close) + (m.body.z - 0.4f) * (m.body.z - 0.4f))) }
+        assertTrue("stayed $best away from the place in front", best < 0.95f)
+    }
+
     private fun hash(i: Int, j: Int): Float { val h = sin(i * 127.1f + j * 311.7f) * 43758.547f; return h - floor(h) }
     private fun noise(x: Float, z: Float): Float { val i = floor(x).toInt(); val j = floor(z).toInt(); val a = x - i; val b = z - j; val u = a * a * (3 - 2 * a); val v = b * b * (3 - 2 * b); return (hash(i, j) * (1 - u) + hash(i + 1, j) * u) * (1 - v) + (hash(i, j + 1) * (1 - u) + hash(i + 1, j + 1) * u) * v }
     private fun rug(x: Float, z: Float) = 120f + 45f * (noise(x * 7f, z * 7f) - 0.5f) + 40f * (noise(x * 19f + 5f, z * 19f) - 0.5f) + 18f * sin(x * 11f)
