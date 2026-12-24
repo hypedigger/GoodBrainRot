@@ -80,13 +80,20 @@ internal fun MB.puffball(x: Float, y: Float, z: Float, r: Float, seeds: Int, hai
 }
 
 /** Champignon posé à l'origine : pied, lamelles, chapeau. */
+/** Petite feuille du décor : la même que [MB.leaf], en douze triangles. */
+internal fun MB.leaflet(len: Float, width: Float, fold: Float, curl: Float) {
+    val ws = floatArrayOf(0.08f, 0.86f, 0.80f, 0f); val p = FloatArray(36); val ref = FloatArray(36) { if (it % 3 == 2) 1f else 0f }
+    for (i in 0..3) for (j in 0..2) { val t = floatArrayOf(0f, 0.28f, 0.68f, 1f)[i]; val s = j - 1f; val k = (i * 3 + j) * 3; p[k] = s * width * ws[i]; p[k + 1] = t * len; p[k + 2] = abs(s) * width * ws[i] * fold - curl * t * t * len }
+    grid(4, 3, p, FloatArray(24), ref, null, false)
+}
+/** Un champignon ; [seg] sous 20 : un petit du décor, à peu de facettes. */
 internal fun MB.shroom(h: Float, r: Float, cap: FloatArray, dots: Boolean, seg: Int = 32, stem: Float = 1f) {
     val pale = rgb(0xE9DBC2)
-    wild(WOOD, 0.05f) { paint(pale, 0.96f); turned(floatArrayOf(0f, h * 0.05f, h * 0.35f, h * 0.7f, h), floatArrayOf(r * 0.10f * stem, r * 0.34f * stem, r * 0.27f * stem, r * 0.22f * (0.4f + 0.6f * stem), r * 0.25f), max(10, seg / 2), 12) }
+    wild(WOOD, 0.05f) { paint(pale, 0.96f); turned(floatArrayOf(0f, h * 0.05f, h * 0.35f, h * 0.7f, h), floatArrayOf(r * 0.10f * stem, r * 0.34f * stem, r * 0.27f * stem, r * 0.22f * (0.4f + 0.6f * stem), r * 0.25f), max(8, seg / 2), if (seg < 20) 5 else 12) }
     push(); translate(0f, h * 0.88f, 0f)
-    wild(SMOOTH, 0.05f) { lathe(floatArrayOf(r * 0.20f, r * 0.06f, r * 0.02f, 0f), floatArrayOf(r * 0.2f, r * 0.55f, r * 0.8f, r * 0.96f), seg * 3, null, { u, _ -> val g = 0.5f + 0.5f * cos(u * TAU * seg * 0.75f); paint(pale, 0.55f + 0.30f * g, 0.65f) }) }
-    wild(CLOTH, 0.03f) { turned(floatArrayOf(0f, r * 0.03f, r * 0.16f, r * 0.40f, r * 0.58f, r * 0.64f), floatArrayOf(r * 0.95f, r, r * 0.97f, r * 0.72f, r * 0.36f, 0f), seg, 18) { u, v -> paintMix(cap, pale, 0.35f * sstep(0.10f, 0f, v)); paint(floatArrayOf(cr, cg, cb), 0.86f + 0.22f * SN.vn(u * 9f, v * 5f, 3, 9)) } }
-    if (dots) wild(SMOOTH, 0.05f) { paint(rgb(0xF3E7D2)); for (i in 0 until 13) { val a = i * 2.4f; val q = sqrt((i + 0.6f) / 13f) * 0.86f; val y = r * 0.64f * sqrt(max(0f, 1f - q * q * 0.98f)); val s = r * (0.075f + 0.05f * SN.hash(i, 3, 3)); pebble(cos(a) * q * r * 0.98f, y * 0.99f, sin(a) * q * r * 0.98f, s, s * 0.45f, s, 6, 9) } }
+    wild(SMOOTH, 0.05f) { lathe(floatArrayOf(r * 0.20f, r * 0.06f, r * 0.02f, 0f), floatArrayOf(r * 0.2f, r * 0.55f, r * 0.8f, r * 0.96f), seg * (if (seg < 20) 2 else 3), null, { u, _ -> val g = 0.5f + 0.5f * cos(u * TAU * seg * 0.75f); paint(pale, 0.55f + 0.30f * g, 0.65f) }) }
+    wild(CLOTH, 0.03f) { turned(floatArrayOf(0f, r * 0.03f, r * 0.16f, r * 0.40f, r * 0.58f, r * 0.64f), floatArrayOf(r * 0.95f, r, r * 0.97f, r * 0.72f, r * 0.36f, 0f), seg, if (seg < 20) 8 else 18) { u, v -> paintMix(cap, pale, 0.35f * sstep(0.10f, 0f, v)); paint(floatArrayOf(cr, cg, cb), 0.86f + 0.22f * SN.vn(u * 9f, v * 5f, 3, 9)) } }
+    if (dots) wild(SMOOTH, 0.05f) { paint(rgb(0xF3E7D2)); for (i in 0 until 13) { val a = i * 2.4f; val q = sqrt((i + 0.6f) / 13f) * 0.86f; val y = r * 0.64f * sqrt(max(0f, 1f - q * q * 0.98f)); val s = r * (0.075f + 0.05f * SN.hash(i, 3, 3)); pebble(cos(a) * q * r * 0.98f, y * 0.99f, sin(a) * q * r * 0.98f, s, s * 0.45f, s, if (seg < 20) 4 else 6, if (seg < 20) 6 else 9) } }
     pop()
 }
 
