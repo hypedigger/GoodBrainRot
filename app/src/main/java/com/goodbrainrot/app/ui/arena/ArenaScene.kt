@@ -259,7 +259,7 @@ internal class ArenaScene(first: Buddy, growth: Int, private val picture: (Strin
         when (f.act) {
             Act.READY -> { stance(r, sd); r.mood = if (giggle > 0.5f) Mood.LAUGH else if (f.ready >= 0f) Mood.GLAD else Mood.CALM
                 // ce qu'il tient reste levé, à l'écart des visages
-                if (f.side < 0) { r.ha = 34f + 6f * sin(clock * 2.1f); r.hz = -0.04f; r.hx = 0.46f; r.hy = 0.80f + 0.02f * sin(clock * 3.1f); r.hout = 6f } else { r.ha = 16f + 6f * sin(clock * 1.9f); r.hz = -0.12f; r.hx = 0.44f; r.hy = 0.80f + 0.02f * sin(clock * 2.7f); r.hout = -6f }
+                if (f.side < 0) { r.ha = 34f + 6f * sin(clock * 2.1f); r.hz = -0.02f; r.hx = 0.41f; r.hy = 0.80f + 0.02f * sin(clock * 3.1f); r.hout = 6f } else { r.ha = 16f + 6f * sin(clock * 1.9f); r.hz = -0.08f; r.hx = 0.39f; r.hy = 0.80f + 0.02f * sin(clock * 2.7f); r.hout = -6f }
                 if (giggle > 0f) { r.squashTo = 1f + 0.05f * giggle * sin(clock * 30f); r.headNod = -6f * giggle }
                 if (other.act == Act.WINDUP && f.side < 0) r.mood = Mood.WOW }
             Act.WINDUP -> { val k = (t / f.b.windup).coerceIn(0f, 1f); r.leanTo = -14f - 8f * k; r.twistTo = sd * 26f; r.squashTo = 0.90f - 0.10f * k; r.hx = 0.38f; r.hy = 1.02f; r.hz = -0.16f; r.ha = -48f - 22f * k + 5f * k * sin(t * 44f); r.ox = 0.34f; r.oy = 0.62f; r.oz = 0.36f; r.mood = Mood.FIERCE; r.quick = 11f; r.rollTo = 2.5f * k * sin(t * 40f); r.stepR = 0.4f * k }
@@ -315,7 +315,7 @@ internal class ArenaScene(first: Buddy, growth: Int, private val picture: (Strin
         // un numéro très haut : on recule juste assez pour le contenir, sans lâcher le sol
         if (show.tall > 0f && k > 0.9f) { val h = max(1.70f / asp, 1.58f) * z; if (show.tall > fy + h * (1f - fightY)) { val low = 0.86f - 1.58f * (1f + fightY); val hh = (show.tall - low) / 2f; if (hh > h) z *= hh / h; fy = show.tall - max(hh, h) * (1f - fightY) } }
         focusX += (fx - focusX) * (1f - exp(-dt * 4f)); focusY += (fy - focusY) * (1f - exp(-dt * 4f)); zoom += (z - zoom) * (1f - exp(-dt * 5f))
-        val dF = max(1.24f / (th * asp), 1.32f / th) * zoom
+        val dF = max(1.29f / (th * asp), 1.32f / th) * zoom
         val dP = max(0.98f / (th * asp), 1.05f / th) * petZoom
         val d = dP + (dF - dP) * k; camD = d
         val a = (0.05f * sin(clock * 0.23f)) * k - 0.16f * k + 0.10f * sin(clock * 0.31f) * (1f - k) + (if (phase == Phase.INTRO) -0.5f * (1f - sstep(0f, 2.4f, intro)) else 0f); camA = a
@@ -324,7 +324,7 @@ internal class ArenaScene(first: Buddy, growth: Int, private val picture: (Strin
         val sh = (petY * (1f - k) + fightY * k); val hx = petX * (1f - k)
         val ca = cos(a); val sa = sin(a); val off = -hx * d * th * asp                      // le compagnon se range d'un côté quand le menu occupe l'autre
         camera(tx + off * ca + sa * cos(el) * d + sx * ca, ty + sin(el) * d + sy, ca * cos(el) * d - off * sa, tx + off * ca + sx * 0.5f, ty + sy * 0.5f, -off * sa, fov, 0.4f, 90f, -sh)
-        light.focusNear = d - 2.9f; light.focusFar = d + 1.9f + 1.4f * k; light.blurNear = 0.16f; light.blurFar = 0.16f
+        light.focusNear = max(d - 2.9f, d * 0.45f); light.focusFar = d + 1.9f + 1.4f * k; light.blurNear = 1.45f / (light.focusNear - d * 0.17f); light.blurFar = 0.16f
     }
     private fun lighting() {
         // de loin, dix couches de poils se voient comme quatorze : les plus fines sont pour les gros plans du menu

@@ -84,7 +84,23 @@ internal class Clearing(private val b: MB) {
     /** Pose le décor dans l'image, du plus proche au plus lointain. */
     /** Le jardin aux lanternes : fabriquées à la première visite. */
     @Volatile private var lamp: SMesh? = null
-    fun lanterns() { if (lamp != null) return; val m = MB(); val paper = rgb(0xF08A34)
+    @Volatile private var arch: SMesh? = null
+    /** La vieille porte du jardin : piliers de blocs, arc de pierres taillées, deux marches, et le lierre qui a tout repris. */
+    private fun gate(m: MB): SMesh { val c = rgb(0x8C8088); val r = Random(5); val zz = -4.75f; val sp = 1.18f; val foot = 1.42f; var s = 40
+        fun block(x: Float, y: Float, w: Float, h: Float, d: Float, tilt: Float) { m.push(); m.translate(x, y, zz); m.rotate(tilt, 0f, 0f, 1f); val q = m.nv; val tone = 0.80f + 0.30f * r.nextFloat(); s++
+            m.wild(STONE, 0.06f) { m.pebble(0f, 0f, 0f, w, h, d, 10, 16, 6f) { _, dy, _ -> m.paint(c, tone, 0.50f + 0.50f * sstep(-1f, 0.3f, dy)) } }
+            for (i in q until m.nv) { val o = i * 12; val nn = SN.fbm3(m.v[o] * 2.9f + s, m.v[o + 1] * 2.9f + 7f, m.v[o + 2] * 2.9f + 3f, 3, s) - 0.5f; for (e in 0..2) m.v[o + e] += m.v[o + 3 + e] * nn * 0.09f * w }; m.pop() }
+        for (sd in intArrayOf(-1, 1)) { block(sd * (foot + 0.34f), 0.10f, 0.50f, 0.16f, 0.44f, 0f); var y = 0.26f; var i = 0; while (y < sp) { val h = 0.150f + 0.03f * r.nextFloat(); if (i % 2 == 0) block(sd * (foot + 0.32f), y + h, 0.385f, h, 0.33f, r.nextFloat() * 2f - 1f) else { block(sd * (foot + 0.13f), y + h, 0.185f, h, 0.33f, r.nextFloat() * 2f - 1f); block(sd * (foot + 0.51f), y + h, 0.190f, h, 0.32f, r.nextFloat() * 2f - 1f) }; y += 2f * h; i++ }
+            block(sd * (foot + 0.32f), y + 0.075f, 0.45f, 0.085f, 0.39f, 0f) }
+        val n = 13; val top = sp + 0.28f; for (i in 0 until n) { val a = (i + 0.5f) / n * 3.14159f; val rr = foot + 0.26f; block(cos(a) * rr, top + sin(a) * rr, 0.290f + (if (i == n / 2) 0.07f else 0f), 1.10f * rr * 3.14159f / n / 2f, 0.34f, a * 57.3f) }
+        for (i in 0..1) for (k in -2..2) block(k * 0.62f + 0.05f * i, 0.05f + 0.13f * i, 0.30f, 0.075f, 0.62f - 0.24f * i, r.nextFloat() * 2f - 1f)
+        // le lierre : des feuilles qui courent sur l'arc et pendent le long des piliers
+        val lite = rgb(0x5C7F38); val deep = rgb(0x26402A)
+        m.wild(LEAF, 0.18f) { for (i in 0 until 420) { val u = r.nextFloat(); val side = if (r.nextFloat() < 0.62f) -1f else 1f; val x: Float; val y: Float
+                if (u < 0.62f) { val a = 1.5708f - side * 1.5708f * (r.nextFloat() * 1.12f - 0.12f); val rr = foot + 0.14f + 0.46f * r.nextFloat(); x = cos(a) * rr; y = top + sin(a) * rr } else { x = side * (foot + 0.08f + 0.50f * r.nextFloat()); y = top - 1.5f * r.nextFloat().pow(1.6f) + 0.1f }
+                m.push(); m.translate(x, y, zz + 0.30f + 0.09f * r.nextFloat()); m.rotate(150f + 60f * r.nextFloat(), 0f, 0f, 1f); m.rotate(-(18f + 40f * r.nextFloat()), 1f, 0f, 0f); m.paintMix(deep, lite, r.nextFloat()); val l = 0.10f + 0.07f * r.nextFloat(); m.leaf(l, l * 0.46f, 0.3f, 0.35f); m.pop() } }
+        return m.build() }
+    fun lanterns() { if (lamp != null) return; arch = gate(MB()); val m = MB(); val paper = rgb(0xF08A34)
         m.wild(SMOOTH, 0.05f, 0.60f) { m.turned(floatArrayOf(-0.27f, -0.25f, -0.12f, 0.06f, 0.23f, 0.27f), floatArrayOf(0.085f, 0.115f, 0.172f, 0.190f, 0.130f, 0.085f), 36, 44) { _, v -> val rib = abs(((v * 15f) % 1f) - 0.5f) * 2f; val c = 1f - abs(v - 0.45f) * 1.25f; m.paintMix(rgb(0xC2541C), paper, sstep(0f, 0.8f, c)); m.paint(floatArrayOf(m.cr, m.cg, m.cb), 0.62f + 0.40f * sstep(0.02f, 0.30f, 1f - rib) + 0.25f * c) } }
         m.wild(WOOD, 0.10f) { m.paint(rgb(0x5A3524)); for (y in floatArrayOf(-0.275f, 0.275f)) m.pebble(0f, y, 0f, 0.098f, 0.020f, 0.098f, 8, 28, 3f); m.rope(floatArrayOf(0f, 0.28f, 0f, 0f, 2f, 0f, 0f, 6f, 0f), 0.008f, 0.008f, 6, 2) }
         m.wild(CLOTH, 0f) { m.paint(rgb(0xB0442C)); m.pebble(0f, -0.32f, 0f, 0.018f, 0.022f, 0.018f, 8, 10); for (k in 0 until 7) { val a = k * TAU / 7f; m.rope(floatArrayOf(0f, -0.33f, 0f, 0.014f * cos(a), -0.40f, 0.014f * sin(a), 0.016f * cos(a), -0.50f, 0.016f * sin(a)), 0.006f, 0.004f, 5, 2) } }
@@ -94,9 +110,10 @@ internal class Clearing(private val b: MB) {
     fun draw(g: ArenaScene, t: Float, dusk: Boolean) {
         val id = ToyScene.IDENT
         g.put(stones, id, 0f, true, false).closed = true; g.put(bits, id, 0f, false, false).twoSided = true; g.put(bed, id, 0f, false, false).closed = true
-        for ((i, q) in grass.withIndex()) { val it = g.put(q, id, 0f, false, false); it.wave[0] = 0.022f; it.wave[1] = 2.3f; it.wave[2] = t * 1.6f + i * 2f; it.wave[3] = 1f }
+        for ((i, q) in grass.withIndex()) { val it = g.put(q, id, 0f, false, false); it.wave[0] = 0.022f; it.wave[1] = 2.3f; it.wave[2] = t * 1.6f + i * 2f; it.wave[3] = 1f; if (dusk) { it.tint[0] = 0.62f; it.tint[1] = 0.78f; it.tint[2] = 0.95f } }
         for (q in ferns) g.put(q, id, 0f, false, false); if (!dusk) for (q in trunks) g.put(q, id, 0f, false, false).closed = true
         val l = lamp; if (dusk && l != null) for ((i, q) in hang.withIndex()) { android.opengl.Matrix.setIdentityM(lm, 0); android.opengl.Matrix.translateM(lm, 0, q[0], q[1] + 4f, q[2]); android.opengl.Matrix.rotateM(lm, 0, 1.3f * sin(t * 0.9f + i * 1.7f), 0f, 0f, 1f); android.opengl.Matrix.translateM(lm, 0, 0f, -4f, 0f); android.opengl.Matrix.scaleM(lm, 0, q[3], q[3], q[3]); g.put(l, lm, 0f, false, false) }
+        val w = arch; if (dusk && w != null) g.put(w, id, 0f, false, false).twoSided = true
         g.put(ground, id, 0f, false, false).kind = if (dusk) 6.2f else 6f
     }
     /** Feuilles du premier plan, attachées à l'image : [place] est le repère du bas de l'image. */

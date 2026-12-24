@@ -84,11 +84,16 @@ void main() {
         if (uKind > 6.1) { // jardin : de grandes dalles en cercles, de la mousse dans les joints, une rosace de feuilles gravée au milieu
             vec2 q = p + (vec2(a.r, a.g) - 0.5) * 0.10; float r = length(q); float an = atan(q.y, q.x) / 6.28318; float k = floor(r / 0.62 + 0.45); float n0 = max(1.0, k * 5.0 + 1.0); float u = an * n0 + k * 0.37; float cell = floor(u) + k * 17.0;
             float jr = abs(fract(r / 0.62 + 0.45) - 0.5) * 0.62; float ja = abs(fract(u) - 0.5) / n0 * 6.28318 * r; float px = 1.5 * length(fwidth(p)); float jb = 3.14159 * r / n0; float joint = max(smoothstep(0.285 - px, 0.305 + px, jr), k < 0.5 ? 0.0 : smoothstep(jb - 0.026 - px, jb - 0.006 + px, ja));
-            float tone = fract(sin(cell * 12.9898) * 43758.5453); float leafy = abs(cos(an * 6.28318 * 4.0)); float carve = 0.0;
-            float pr = r / 1.62; float w = pow(leafy, 0.55); carve = smoothstep(0.035 + px, 0.012, abs(pr - w * 0.98)) * step(0.2, w) + smoothstep(0.045, 0.015, abs(sin(an * 6.28318 * 4.0)) * r) * step(leafy, 1.0) * step(0.18, r) * step(r, 1.5); carve = clamp(carve, 0.0, 1.0);
-            vec3 slab = mix(vec3(0.050, 0.043, 0.042), vec3(0.112, 0.095, 0.086), tone * 0.55 + a.r * 0.45) * (0.72 + 0.56 * d.g) * (1.0 - 0.42 * carve); earth = mix(slab, moss * 0.45, joint * (0.55 + 0.45 * b.r)); earth = mix(earth, moss * 0.6, smoothstep(0.62, 0.78, b.r * 0.6 + a.g * 0.5) * 0.45); pave = max(joint, carve * 0.8); crumbs = 0.0; gloss = 0.0;
+            float tone = fract(sin(cell * 12.9898) * 43758.5453); float etch = 0.0;
+            if (k > 0.5) { // une feuille gravée dans une dalle sur deux : le contour, la nervure, ses branches
+                vec2 l = vec2((fract(u) - 0.5) * 2.0 * jb, (fract(r / 0.62 + 0.45) - 0.5) * 0.62); if (tone > 0.72) l.y = -l.y; float t = (l.y + 0.23) / 0.46; float hw = 0.215 * pow(max(sin(3.14159 * pow(clamp(t, 0.0, 1.0), 0.75)), 0.0), 0.85); float lw = 0.0085; float ins = step(0.0, t) * step(t, 1.0);
+                etch = max(smoothstep(lw + px, lw * 0.4, abs(abs(l.x) - hw)) * ins, smoothstep(lw + px, lw * 0.4, abs(l.x)) * step(-0.27, l.y) * step(l.y, 0.23)); float rib = abs(fract((l.y - 0.75 * abs(l.x)) * 13.0) - 0.5) / 13.0; etch = max(etch, smoothstep(lw * 0.7 + px, lw * 0.3, rib) * step(abs(l.x), hw) * ins * 0.7) * step(0.42, tone);
+            }
+            float leafy = abs(cos(an * 6.28318 * 4.0)); float carve = 0.0;
+            float pr = r / 1.62; float w = pow(leafy, 0.55); carve = smoothstep(0.035 + px, 0.012, abs(pr - w * 0.98)) * step(0.2, w) + smoothstep(0.045, 0.015, abs(sin(an * 6.28318 * 4.0)) * r) * step(leafy, 1.0) * step(0.18, r) * step(r, 1.5); carve = clamp(max(carve * step(k, 2.5), etch), 0.0, 1.0);
+            vec3 slab = mix(vec3(0.062, 0.057, 0.070), vec3(0.136, 0.122, 0.138), tone * 0.55 + a.r * 0.45) * (0.72 + 0.56 * d.g) * (1.0 - 0.55 * carve); earth = mix(slab, moss * 0.45, joint * (0.55 + 0.45 * b.r)); earth = mix(earth, moss * 0.6, smoothstep(0.62, 0.78, b.r * 0.6 + a.g * 0.5) * 0.45); pave = max(joint, carve); crumbs = 0.0; gloss = 0.0;
         }
-        base = mix(uKind > 6.1 ? moss * vec3(0.50, 0.58, 0.72) : moss, earth, e); float h = mix(b.g * 0.05 + d.g * 0.03, b.r * 0.030 + d.g * 0.010 - crumbs * 0.012 - pave * 0.012 * smoothstep(0.012, 0.004, length(fwidth(p))), e); n = bump(n, h, 0.28 / (1.0 + 60.0 * length(fwidth(p)))); trans = 0.0; gloss = 0.0;
+        base = mix(uKind > 6.1 ? moss * vec3(0.34, 0.44, 0.60) : moss, earth, e); float h = mix(b.g * 0.05 + d.g * 0.03, b.r * 0.030 + d.g * 0.010 - crumbs * 0.012 - pave * 0.020 * smoothstep(0.012, 0.004, length(fwidth(p))), e); n = bump(n, h, 0.28 / (1.0 + 60.0 * length(fwidth(p)))); trans = 0.0; gloss = 0.0;
         sh = shadowAt(vSh) * dapple(vWp); ao *= contact(vWp, vec3(0.0, 1.0, 0.0));
     } else {
         if (m == 3 || m == 4) n = faceforward(n, vWp - uEye, n); else if (!gl_FrontFacing && uMat.w > 0.5) n = -n;
