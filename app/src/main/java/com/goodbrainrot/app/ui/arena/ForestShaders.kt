@@ -137,7 +137,7 @@ void main() {
     mat4 B = bones(); mat3 R = mat3(B); vec3 n = normalize(R * aNrm); float len = aBw.w < 0.5 ? aBi.w * uDrag.w : 0.0; float sc = length(R[1]);
     vec3 wp = (B * vec4(aPos, 1.0)).xyz; vec3 t = n; float h = 0.0;
 #ifdef SHELL
-    h = (float(gl_InstanceID) + 1.0) / uShells;
+    h = (uShells - float(gl_InstanceID)) / uShells;
 #endif
     if (aBw.w < 0.5) {
         // le poil part droit puis se couche dans son sens ; l'élan et le poids l'entraînent
@@ -148,7 +148,11 @@ void main() {
 #ifndef SHELL
     vSh = sp; vRn = aNrm;
 #endif
+#ifdef SHELL
+    float sh = texture(uShadow, vec3(sp.xy, sp.z - 0.003));
+#else
     float sh = 0.0; for (int i = 0; i < 4; i++) sh += texture(uShadow, vec3(sp.xy + vec2(float(i & 1) - 0.5, float(i >> 1) - 0.5) * uShadowPx * 4.0, sp.z - 0.003)) * 0.25;
+#endif
     float ao = aCol.a;
     for (int i = 0; i < 10; i++) { float r = uBall[i].w; if (r <= 0.0) break; vec3 d = uBall[i].xyz - wp; float l2 = dot(d, d); if (l2 < r * r * 1.35) continue; ao *= 1.0 - 0.55 * clamp(dot(n, d) / sqrt(l2), 0.0, 1.0) * r * r / l2; }
     vec3 v = normalize(uEye - wp); float nl = dot(n, uKeyDir); float nv = clamp(dot(n, v), 0.0, 1.0);
