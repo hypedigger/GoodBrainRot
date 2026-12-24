@@ -80,7 +80,7 @@ internal object Atelier {
 
     /** Retour à la galerie : la feuille y est rangée d'elle-même. */
     fun leaveSheet() {
-        doc?.let { it.bake(); DrawingStore.save(it) }
+        doc?.let { it.commit(); it.bake(); DrawingStore.save(it) }      // (un doigt peut encore dessiner : son trait est gardé)
         keep(OPEN to null)
         room = Room.GALLERY
     }
