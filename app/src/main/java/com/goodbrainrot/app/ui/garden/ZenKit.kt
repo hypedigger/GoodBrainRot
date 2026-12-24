@@ -371,9 +371,8 @@ internal abstract class ZenScene(protected val g: GardenGame, private val tag: S
         if (!assetsReady) return false
         gen = SliceGpu.sync(r)
         if (progGen != gen) {
+            litU = null; val s = SliceGpu.shaders(r) ?: return false      // (compilés un par image : la partie attend)
             progGen = gen
-            val s = SliceGpu.shaders ?: SliceShaders.build().also { SliceGpu.shaders = it }
-            if (s == null) { r.failed = true; litU = null; return false }
             litU = ZLit(s.lit); cutU = ZLit(s.cut); fxU = ZFxU(s.fx); skyP = s.sky
         }
         viewW = r.viewW.toFloat(); viewH = r.viewH.toFloat()

@@ -10,6 +10,7 @@ import android.os.HandlerThread
 import android.os.Looper
 import android.os.Process
 import android.os.SystemClock
+import android.util.Log
 import android.view.Choreographer
 import android.view.MotionEvent
 import android.view.Surface
@@ -252,6 +253,32 @@ internal open class PacedGlView(ctx: Context) : GLSurfaceView(ctx) {
         super.surfaceCreated(holder)
         // (l'écran sait que 60 images/s suffisent, même s'il n'a pas suivi la demande de la fenêtre)
         if (Build.VERSION.SDK_INT >= 30) try { holder.surface.setFrameRate(60f, Surface.FRAME_RATE_COMPATIBILITY_DEFAULT) } catch (_: Exception) {}
+    }
+}
+
+/**
+ * Ce qu'un jeu 3D prépare sur la carte graphique (programmes, textures, maillages), un petit pas par image. Tout d'un bloc,
+ * l'appli se figeait si l'enfant repartait pendant ce temps : la mise en pause d'une GLSurfaceView attend toujours la fin de
+ * l'image en cours. (Thread GL uniquement ; un pas qui échoue lève son exception dans [step].)
+ */
+internal class GlLoader(private val tag: String) {
+    private val todo = ArrayDeque<() -> Unit>()
+    private var beganNs = 0L; private var longestNs = 0L
+
+    /** Contexte GL neuf : tout est à refaire. */
+    fun clear() = todo.clear()
+    fun add(step: () -> Unit) {
+        if (todo.isEmpty()) { beganNs = System.nanoTime(); longestNs = 0L }
+        todo.addLast(step)
+    }
+    /** Avance d'un pas, ou de plusieurs s'ils sont rapides (pas plus d'une demi-image) ; faux s'il n'y avait rien à faire. */
+    fun step(): Boolean {
+        if (todo.isEmpty()) return false
+        val t0 = System.nanoTime()
+        do todo.removeFirst()() while (todo.isNotEmpty() && System.nanoTime() - t0 < 8_000_000L)
+        val now = System.nanoTime(); longestNs = max(longestNs, now - t0)
+        if (todo.isEmpty()) Log.i(tag, "loaded in ${(now - beganNs) / 1_000_000} ms, longest step ${longestNs / 1_000_000} ms")
+        return true
     }
 }
 
