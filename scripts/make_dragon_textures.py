@@ -47,13 +47,18 @@ def save(name, h, k, shade=None, q=88):
 
 def main():
     os.makedirs(OUT, exist_ok=True)
-    # rock: broken slabs, cracks, fine grit
-    w1 = fbm(4, 4, 11) * 0.10; w2 = fbm(4, 4, 23) * 0.10
-    f1, f2, c = cells(7, 5, xx + w1, yy + w2); g1, g2, c2 = cells(19, 6, xx + w1 * 0.6, yy + w2 * 0.6)
-    slab = np.clip((f2 - f1) * 3.2, 0, 1) ** 0.6; slab2 = np.clip((g2 - g1) * 2.6, 0, 1) ** 0.7
-    tilt = (c - 0.5) * (np.sin(2 * np.pi * (xx * 3 + c)) * 0.5) + c * 0.6
-    h = norm(0.42 * slab * (0.5 + 0.5 * tilt) + 0.16 * slab2 * c2 + 0.34 * norm(fbm(5, 6, 31, xx + w1, yy, ridge=True)) + 0.10 * norm(fbm(40, 3, 41)))
-    save("rock", h, 5.5, np.clip(0.18 + 0.82 * h * (0.75 + 0.25 * slab), 0, 1))
+    # rock: upright ribs, broken ledges, cracks, fine grit
+    w1 = fbm(4, 5, 11) * 0.16; w2 = fbm(4, 5, 23) * 0.13
+    ribs = norm(fbm(3, 5, 31, xx * 3 + w1, yy + w2, ridge=True)); big = norm(fbm(3, 6, 37, xx + w1, yy + w2, ridge=True)); st = (yy * 7 + w2 * 9 + 1.6 * fbm(3, 4, 43)) % 1.0
+    ledge = np.where(st < 0.80, st / 0.80, (1 - st) / 0.20) * norm(fbm(5, 3, 47)); f1, f2, c = cells(9, 5, xx * 1 + w1 * 1.4, yy + w2 * 1.4); crack = np.clip((f2 - f1) * 9, 0, 1)
+    h = norm(0.42 * ribs + 0.36 * big + 0.22 * ledge + 0.13 * crack + 0.10 * norm(fbm(24, 4, 41)))
+    save("rock", h, 5.0, np.clip(0.10 + 0.95 * h, 0, 1))
+    # a spray of leaves: height 0 = nothing there
+    r = np.random.default_rng(77); h = np.zeros((N, N)); gxx = np.zeros((N, N)); gyy = np.zeros((N, N))
+    for i in range(380):
+        a = r.random() * 6.283; d = 0.41 * np.sqrt((i + 1) / 380.0) * (0.75 + 0.3 * r.random()); cx = 0.5 + d * np.cos(a); cy = 0.5 + d * np.sin(a); t = a + (r.random() - 0.5) * 1.7; L = 0.046 * (0.75 + 0.5 * r.random()); u = (xx - cx) * np.cos(t) + (yy - cy) * np.sin(t); v = -(xx - cx) * np.sin(t) + (yy - cy) * np.cos(t); s = np.clip(u / L * 0.5 + 0.5, 0, 1)
+        w = L * 0.40 * np.sin(np.pi * s ** 0.8) * ((u > -L) & (u < L)); ok = np.abs(v) < w; z = 0.45 + 0.55 * r.random(); f = v / np.maximum(w, 1e-6); h = np.where(ok, z * (0.80 + 0.20 * (1 - np.abs(f))), h); tx = (r.random() - 0.5) * 0.7 + f * 0.35; gxx = np.where(ok, tx * np.cos(t + 1.57), gxx); gyy = np.where(ok, tx * np.sin(t + 1.57), gyy)
+    im = np.stack([0.5 + gxx * 0.5, 0.5 + gyy * 0.5, h], -1); Image.fromarray((np.clip(im, 0, 1) * 255 + 0.5).astype(np.uint8)).save(os.path.join(OUT, "leaf.jpg"), quality=88, subsampling=0); print("leaf")
     # meadow: tufts
     t1, _, tc = cells(40, 8); t2, _, td = cells(77, 9); h = norm((1 - t1) * (0.6 + 0.4 * tc) + 0.7 * (1 - t2) * (0.5 + 0.5 * td) + 0.8 * norm(fbm(6, 5, 51)))
     save("grass", h, 3.6, 0.55 * h + 0.45 * norm(fbm(4, 6, 57)))

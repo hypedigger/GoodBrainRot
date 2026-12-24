@@ -56,7 +56,7 @@ internal class Bones(val m: Beast) {
 internal class Hide(val back: FloatArray, val side: FloatArray, val belly: FloatArray, val horn: FloatArray, val skin: FloatArray, val iris: FloatArray, val cloak: FloatArray, val spots: Float, val bands: Float, val sheen: FloatArray, val glow: Float = 0f)
 internal object Hides {
     val ALL: List<Hide> by lazy { listOf(
-        Hide(lin(0x1E5240), lin(0x3E8A5E), lin(0xE4D2A4), lin(0xB98A5A), lin(0xE08A3C), lin(0xFFC23A), lin(0xA8322C), 0.5f, 0.45f, lin(0x7FD8B0, 0.5f)),
+        Hide(lin(0x123A52), lin(0x1F7280), lin(0xE8C890), lin(0xC98F52), lin(0xF07A2C), lin(0xFFC23A), lin(0x9C2F24), 0.45f, 0.50f, lin(0x7FC8D8, 0.5f), 0f),
         Hide(lin(0x5E1C18), lin(0xA8402A), lin(0xF0C894), lin(0x4A3630), lin(0xF0A03A), lin(0xFFE05A), lin(0x2E5C86), 0.6f, 0.55f, lin(0xFFB070, 0.5f)),
         Hide(lin(0x5C86AE), lin(0xA9CBE2), lin(0xF4F6F4), lin(0x7E9CBC), lin(0x9AD0F0), lin(0x4FE0FF), lin(0x7A3E8C), 0.35f, 0.35f, lin(0xE8F6FF, 0.7f)),
         Hide(lin(0x16183A), lin(0x34386E), lin(0x9C94C8), lin(0xC8B8E0), lin(0x7C50C8), lin(0xC0F0FF), lin(0xC89034), 0.7f, 0.2f, lin(0x8890FF, 0.6f), 0.35f),
