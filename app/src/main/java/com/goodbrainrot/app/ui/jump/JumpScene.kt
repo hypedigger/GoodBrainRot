@@ -24,6 +24,7 @@ internal class JumpScene(first: JumpWorld) : ToyScene {
     /** Où l'enfant montre, de -1 (gauche) à 1 (droite) de l'écran ; NaN : nulle part. */
     @Volatile var finger = Float.NaN
     @Volatile var held = false
+    private var shown = Float.NaN
     val heard = ConcurrentLinkedQueue<JumpEvent>()
     // ce que l'affichage lit
     @Volatile var best = 0; private set
@@ -57,7 +58,9 @@ internal class JumpScene(first: JumpWorld) : ToyScene {
         if (go && pending == null) { go = false; w.start(); finger = Float.NaN }
         val f = finger
         val t = tan(FOV * PI.toFloat() / 360f)
-        worldX = if (f.isNaN() || w.phase == JumpPhase.READY) Float.NaN else camX + f * t * aspect * dist(aspect, 1f)
+        // doigt levé : plus rien n'est montré (un toucher très court compte quand même une fois)
+        val point = held || (f != shown && !f.isNaN()); shown = f
+        worldX = if (!point || f.isNaN() || w.phase == JumpPhase.READY) Float.NaN else camX + f * t * aspect * dist(aspect, 1f)
         w.step(dt, worldX)
         best = w.best; starCount = w.starCount; saves = w.saves          // (avant de raconter : l'écran lit ces nombres en entendant l'événement)
         while (w.events.isNotEmpty()) { val e = w.events.removeFirst(); show(e, g); heard.add(e) }

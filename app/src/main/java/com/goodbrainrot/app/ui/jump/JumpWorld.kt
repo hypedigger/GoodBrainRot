@@ -66,6 +66,10 @@ internal class JumpWorld(val rules: AgeRules.Jump, val count: Int = 1, seed: Lon
     private var home: Cloud
     private var built = 0
     private var lastX = 0f
+    /** Où aller : le dernier endroit montré, oublié dès qu'on y est, qu'on se pose plus haut ou que la montgolfière passe. */
+    private var target = Float.NaN
+    /** Doigt resté posé pendant le rattrapage : il ne compte plus tant qu'il n'a pas bougé ou quitté l'écran. */
+    private var stale = Float.NaN
 
     init {
         home = Cloud(0, 0, 0f, 0f, CloudKind.WIDE, true, 2.4f, 0f).also { it.visited = true }
@@ -118,7 +122,7 @@ internal class JumpWorld(val rules: AgeRules.Jump, val count: Int = 1, seed: Lon
     fun start() { if (phase == JumpPhase.READY) { phase = JumpPhase.PLAY; bounce(rules.gap * HOP) } }
     private fun bounce(height: Float) { vy = sqrt(2f * G * height); since = 0f }
 
-    /** Avance de [dt] secondes ; [finger] : où l'enfant montre (NaN : nulle part). */
+    /** Avance de [dt] secondes ; [finger] : où l'enfant montre (NaN : le doigt est levé). */
     fun step(dt: Float, finger: Float) {
         var left = dt.coerceIn(0f, 0.1f)
         while (left > 0f) { val h = min(left, 1f / 120f); tick(h, finger); left -= h }
@@ -133,6 +137,7 @@ internal class JumpWorld(val rules: AgeRules.Jump, val count: Int = 1, seed: Lon
         }
         for (s in stars) if (s.taken >= 0f) s.taken += h
         since += h
+        if (finger.isNaN() || abs(finger - stale) > 0.7f) stale = Float.NaN
         when (phase) {
             JumpPhase.READY -> {}
             JumpPhase.PLAY -> play(h, finger)
@@ -142,7 +147,8 @@ internal class JumpWorld(val rules: AgeRules.Jump, val count: Int = 1, seed: Lon
     }
 
     private fun play(h: Float, finger: Float) {
-        steer(h, finger)
+        if (!finger.isNaN() && stale.isNaN()) target = finger
+        steer(h)
         vy -= G * h
         val before = y
         y += vy * h
@@ -156,19 +162,21 @@ internal class JumpWorld(val rules: AgeRules.Jump, val count: Int = 1, seed: Lon
             if (saves == 0) { over(false); return }
             if (saves > 0) saves--
             events.addLast(JumpEvent.Caught(saves)); phase = JumpPhase.RIDE; rideT = 0f; rideX = x; rideY = y; vx = 0f; vy = 0f
+            target = Float.NaN; stale = finger
         }
     }
 
-    private fun steer(h: Float, finger: Float) {
-        var goal = if (finger.isNaN()) x else finger
+    private fun steer(h: Float) {
+        // rien de montré : la grenouille rebondit au milieu de son nuage, même s'il voyage
+        var goal = if (target.isNaN()) home.x else target
         val n = next
-        if (n != null && !finger.isNaN()) {
+        if (n != null && !target.isNaN()) {
             // le doigt près du bon nuage suffit : la grenouille se recentre dessus, d'autant plus que l'enfant est petit
-            val near = (1f - abs(finger - n.x) / 2.2f).coerceIn(0f, 1f); goal += (n.x - goal) * near * rules.magnet
+            val near = (1f - abs(target - n.x) / 2.2f).coerceIn(0f, 1f); goal += (n.x - goal) * near * rules.magnet
         }
         goal = goal.coerceIn(-FIELD - 0.4f, FIELD + 0.4f)
-        val want = ((goal - x) * 7f).coerceIn(-MAX_VX, MAX_VX)
-        vx += (want - vx) * min(1f, h * 14f)
+        val want = ((goal - x) * PULL).coerceIn(-MAX_VX, MAX_VX)
+        vx += (want - vx) * min(1f, h * GRIP)
         x += vx * h
     }
 
@@ -176,6 +184,7 @@ internal class JumpWorld(val rules: AgeRules.Jump, val count: Int = 1, seed: Lon
         y = c.y; c.hit = 0f
         if (!c.right) { c.gone = 0f; bounce(rules.gap * 0.62f); events.addLast(JumpEvent.Wrong(c)); return }
         val fresh = c.step > best
+        if (fresh || abs(x - target) < 0.6f) target = Float.NaN      // arrivée : la suite attend un nouveau geste (un doigt resté posé le redonne aussitôt)
         c.visited = true
         if (fresh) {
             best = c.step; home = c
@@ -213,12 +222,15 @@ internal class JumpWorld(val rules: AgeRules.Jump, val count: Int = 1, seed: Lon
     }
 
     companion object {
-        const val G = 17f
+        const val G = 14f
         /** Hauteur d'un bond, en écarts entre deux nuages. */
         const val HOP = 1.42f
         const val FIELD = 2.1f
         const val FORK = 1.5f
-        const val MAX_VX = 7.5f
+        /** Vitesse de côté la plus grande, rappel vers l'endroit montré, et promptitude : assez pour le nuage le plus loin, sans à-coup. */
+        const val MAX_VX = 4.2f
+        const val PULL = 4f
+        const val GRIP = 7f
         const val FALL = 3.6f
         const val RIDE = 1.5f
         const val STATION = 10
