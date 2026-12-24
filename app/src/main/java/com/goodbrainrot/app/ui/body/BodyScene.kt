@@ -188,7 +188,8 @@ internal class BodyScene : ToyScene("Body") {
                 val sx = cos(a) * q * spread; val sy = sin(a) * q * spread * (if (inMouth > 0.5f) 0.62f else 1f) + 0.10f * sin(clock * 1.5f + k)
                 val sz = big * (0.85f + 0.3f * frac(k * 0.37f)); place(s + ds, sx * (1f - 0.5f * jaw), sy, m)
                 // dans l'estomac, chaque bouchée fond en petites noix de compote, toutes molles
-                if (soft > 0.01f) { System.arraycopy(m, 0, n, 0, 16); val w = 0.10f + 0.14f * churn; val q = sin(mix * 3.1f + k * 1.7f); Matrix.rotateM(n, 0, k * 77f + clock * (9f + 40f * churn), 0.4f, 1f, 0.2f); val e = sz * 0.62f * soft; Matrix.scaleM(n, 0, e * (1f + w * q), e * (1f - w * q), e * (1f + w * sin(mix * 2.3f + k))); put(mush[k % 2], n, 0.6f) }
+                if (soft > 0.01f) { val c = k % 6; val j = k / 6; val a2 = c * 2.399f + mix * 0.40f; val q2 = sqrt((c + 0.5f) / 6f) * spread; val b2 = j * 2.1f + c + mix * 0.9f; val e = floatArrayOf(0.44f, 0.36f, 0.30f)[j] * (0.85f + 0.4f * frac(c * 0.37f)) * soft; val o = if (j == 0) 0f else 0.40f
+                    place(s + 7f + (frac(c * 0.618f) - 0.5f) * 4f + 0.12f * j, cos(a2) * q2 + o * cos(b2), sin(a2) * q2 + o * 0.7f * sin(b2) + 0.10f * sin(clock * 1.3f + c), n); val w = 0.10f + 0.16f * churn; val z = sin(mix * 3.1f + k * 1.7f); Matrix.rotateM(n, 0, 24f * sin(mix * 0.8f + k), 0.2f, 0.3f, 1f); Matrix.scaleM(n, 0, e * (1.15f + w * z), e * (0.95f - w * z), e); put(mush[k % 2], n, 0.8f, casts = false) }
                 val whole = sz * (1f - soft); if (whole < 0.03f || k >= 10) continue; Matrix.scaleM(m, 0, whole, whole, whole)
                 Matrix.rotateM(m, 0, (if (count == 1) 22f * sin(clock * 0.6f) - 8f else 46f * (frac(k * 0.618f) * 2f - 1f) + 12f * sin(clock * 0.8f + k)) + clock * 14f * (1f - inMouth), 0.3f, 1f, 0.25f); Matrix.rotateM(m, 0, if (count == 1) -30f else -22f + 30f * (k % 3 - 1), 1f, 0f, 0.15f)
                 put(apple[k % 3], m, 0.30f)
