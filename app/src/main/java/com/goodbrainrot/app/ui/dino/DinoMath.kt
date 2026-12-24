@@ -44,6 +44,13 @@ internal object M4 {
         val dx = x - m[12]; val dy = y - m[13]; val dz = z - m[14]; val s = m[0] * m[0] + m[1] * m[1] + m[2] * m[2]
         for (c in 0..2) out[c] = (m[c * 4] * dx + m[c * 4 + 1] * dy + m[c * 4 + 2] * dz) / s
     }
+    /** Fait glisser [m] vers [to] (part [t]), en gardant trois axes droits de longueur [len]. */
+    fun blend(m: FloatArray, to: FloatArray, t: Float, len: Float) {
+        for (i in 0..14) m[i] += (to[i] - m[i]) * t
+        fun norm(o: Int) { val l = len / sqrt(m[o] * m[o] + m[o + 1] * m[o + 1] + m[o + 2] * m[o + 2]).coerceAtLeast(1e-5f); for (i in 0..2) m[o + i] *= l }
+        norm(4); val d = (m[8] * m[4] + m[9] * m[5] + m[10] * m[6]) / (len * len); for (i in 0..2) m[8 + i] -= m[4 + i] * d; norm(8)
+        m[0] = (m[5] * m[10] - m[6] * m[9]) / len; m[1] = (m[6] * m[8] - m[4] * m[10]) / len; m[2] = (m[4] * m[9] - m[5] * m[8]) / len
+    }
     /** Tourne [m] pour amener la direction (ax…) sur (bx…), par le plus court chemin (deux directions du repère de [m]). */
     fun aim(m: FloatArray, ax: Float, ay: Float, az: Float, bx: Float, by: Float, bz: Float) {
         val la = sqrt(ax * ax + ay * ay + az * az); val lb = sqrt(bx * bx + by * by + bz * bz); if (la < 1e-6f || lb < 1e-6f) return
