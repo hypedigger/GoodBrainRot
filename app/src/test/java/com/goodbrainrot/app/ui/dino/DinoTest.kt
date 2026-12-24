@@ -65,7 +65,7 @@ class DinoTest {
             assertEquals("$s", Mood.PLAY, m.mood); var t = 0f; var far = 0f; var ball = 0f; val seen = HashSet<Cue>()
             while (m.mood == Mood.PLAY && t < 40f) { m.update(1f / 60f); t += 1f / 60f; val b = m.body; far = max(far, sqrt(b.x * b.x + b.z * b.z)); val y = m.game!!.toy; if (y.size > 0f && y.y < 0.2f) ball = max(ball, sqrt(y.x * y.x + y.z * y.z)); while (true) seen += m.poll() ?: break; for (q in b.bones) assertFalse(q.isNaN()) }
             println("$s plays %.1f s, up to %.2f away, toy %.2f, $seen".format(t, far, ball))
-            assertTrue("$s played $t s", t in 3f..30f); assertTrue("$s went $far away", far < 2.6f); assertTrue("its toy went $ball away", ball < 3.2f); assertFalse(m.game!!.locked); repeat(90) { m.update(1f / 60f) }; assertTrue("$s is back on the ground", m.body.loose < 0.01f && abs(((m.body.roll3 + 540f) % 360f + 360f) % 360f - 180f) < 1f)
+            assertTrue("$s played $t s", t in 3f..30f); assertTrue("$s went $far away", far < 2.2f); assertTrue("its toy went $ball away", ball < 3.2f); assertFalse(m.game!!.locked); repeat(90) { m.update(1f / 60f) }; assertTrue("$s is back on the ground", m.body.loose < 0.01f && abs(((m.body.roll3 + 540f) % 360f + 360f) % 360f - 180f) < 1f)
         }
     }
     /** En plein bond ou sur le dos, il finit d'abord : l'ordre de l'enfant attend, puis est suivi. */
