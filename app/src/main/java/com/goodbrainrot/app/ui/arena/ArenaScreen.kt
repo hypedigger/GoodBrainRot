@@ -281,7 +281,7 @@ private fun Dress(wide: Boolean, low: Boolean, b: Buddy, games: Int, onChange: (
     val hats = Hat.entries.filter { it.after <= games }; val foams = Foam.entries.filter { it.after <= games }
     val nextGift = (Hat.entries.map { it.after } + Foam.entries.map { it.after }).filter { it > games }.minOrNull()
     Box(Modifier.fillMaxSize().padding(12.dp), contentAlignment = if (wide) Alignment.CenterEnd else Alignment.BottomCenter) {
-        Column((if (wide) Modifier.fillMaxWidth(0.50f).widthIn(max = 440.dp).padding(top = if (low) 40.dp else 38.dp) else Modifier.fillMaxWidth().widthIn(max = 540.dp)).quizPaper(81, 26.dp, fill = Color(0xFFF6ECD6), lift = 7.dp).padding(horizontal = 12.dp, vertical = if (low && wide) 6.dp else 10.dp), verticalArrangement = Arrangement.spacedBy(if (low && wide) 1.dp else 6.dp)) {
+        Column((if (wide) Modifier.fillMaxWidth(0.50f).widthIn(max = 440.dp).padding(top = if (low) 40.dp else 38.dp) else Modifier.fillMaxWidth().widthIn(max = 540.dp)).quizPaper(81, 26.dp, color = Color(0xFFF6ECD6), lift = 7.dp).padding(horizontal = 12.dp, vertical = if (low && wide) 6.dp else 10.dp), verticalArrangement = Arrangement.spacedBy(if (low && wide) 1.dp else 6.dp)) {
             Choice(stringResource(R.string.arena_kind), stringResource(b.kind.label), { onChange(b.copy(kind = turn(Kind.entries, b.kind, -1))) }, { onChange(b.copy(kind = turn(Kind.entries, b.kind, 1))) })
             BoxWithConstraints(Modifier.fillMaxWidth().height(if (low && wide) 40.dp else 46.dp)) { val s = minOf(if (low && wide) 38.dp else 42.dp, maxWidth / 8 - 4.dp)
                 Row(Modifier.fillMaxSize(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) { val name = stringResource(R.string.arena_colour)
