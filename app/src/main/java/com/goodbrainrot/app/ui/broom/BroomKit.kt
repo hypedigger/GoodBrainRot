@@ -50,6 +50,8 @@ internal class Loom(private val q: Float = 1f) {
     /** Couleur retouchée d'après la position (dégradé, usure). */
     var dye: ((Float, Float, Float, Int) -> Int)? = null
     var ao = 1f
+    /** Modèle de près (vrai), ou version allégée pour le lointain. */
+    val fine get() = q > 0.7f
     /** Échange les deux sens de la trame (des rangs de pierres autour d'une colonne). */
     var swap = false
     private var u0 = 0f; private var v0 = 0f; private var made = 0
@@ -82,13 +84,20 @@ internal class Loom(private val q: Float = 1f) {
     // ------------------------------------------------------------------ formes
     /** Bloc aux arêtes adoucies : centre, demi-tailles. Le fil de la matière suit le plus grand côté ([along] pour en décider). */
     fun box(cx: Float, cy: Float, cz: Float, hx: Float, hy: Float, hz: Float, bev: Float = 0.03f, along: Int = -1): Loom {
-        fresh(); val h = floatArrayOf(hx, hy, hz); val long = if (along >= 0) along else if (hx >= hy && hx >= hz) 0 else if (hy >= hz) 1 else 2; val b = min(bev, min(hx, min(hy, hz)) * 0.9f); val p = FloatArray(3); val q = FloatArray(3); val g = Array(3) { Array(2) { IntArray(4) } }
+        fresh(); if (!fine) return block(cx, cy, cz, hx, hy, hz, along); val h = floatArrayOf(hx, hy, hz); val long = if (along >= 0) along else if (hx >= hy && hx >= hz) 0 else if (hy >= hz) 1 else 2; val b = min(bev, min(hx, min(hy, hz)) * 0.9f); val p = FloatArray(3); val q = FloatArray(3); val g = Array(3) { Array(2) { IntArray(4) } }
         for (a in 0..2) for (e in 0..1) { val sg = if (e == 0) -1f else 1f; val i = (a + 1) % 3; val j = (a + 2) % 3; val ua = if (a != long) long else (a + 1) % 3; val va = 3 - a - ua
             for (k in 0..3) { val si = if (k == 0 || k == 3) -1f else 1f; val sj = if (k < 2) -1f else 1f; p[a] = sg * h[a]; p[i] = si * (h[i] - b); p[j] = sj * (h[j] - b); q.fill(0f); q[a] = sg; g[a][e][k] = v(cx + p[0], cy + p[1], cz + p[2], q[0], q[1], q[2], p[ua], p[va] + a * 0.37f) }
             val r = g[a][e]; if (e == 1) quad(r[0], r[1], r[2], r[3]) else quad(r[0], r[3], r[2], r[1]) }
         fun corner(a: Int, sa: Int, i: Int, si: Int, sj: Int): Int = if ((a + 1) % 3 == i) g[a][sa][if (si == 0) (if (sj == 0) 0 else 3) else (if (sj == 0) 1 else 2)] else g[a][sa][if (sj == 0) (if (si == 0) 0 else 3) else (if (si == 0) 1 else 2)]
         for (a in 0..2) { val i = (a + 1) % 3; val j = (a + 2) % 3; for (sa in 0..1) for (si in 0..1) { val p0 = corner(a, sa, i, si, 0); val p1 = corner(a, sa, i, si, 1); val q0 = corner(i, si, j, 0, sa); val q1 = corner(i, si, j, 1, sa); if (sa == si) quad(p0, q0, q1, p1) else quad(p0, p1, q1, q0) } }
         for (sx in 0..1) for (sy in 0..1) for (sz in 0..1) { val a = corner(0, sx, 1, sy, sz); val b1 = corner(1, sy, 2, sz, sx); val d = corner(2, sz, 0, sx, sy); if ((sx + sy + sz) % 2 == 1) tri(a, b1, d) else tri(a, d, b1) }
+        return this
+    }
+
+    /** Le même bloc, à arêtes vives. */
+    private fun block(cx: Float, cy: Float, cz: Float, hx: Float, hy: Float, hz: Float, along: Int): Loom {
+        val h = floatArrayOf(hx, hy, hz); val long = if (along >= 0) along else if (hx >= hy && hx >= hz) 0 else if (hy >= hz) 1 else 2; val p = FloatArray(3); val q = FloatArray(3)
+        for (a in 0..2) for (e in 0..1) { val sg = if (e == 0) -1f else 1f; val i = (a + 1) % 3; val j = (a + 2) % 3; val ua = if (a != long) long else (a + 1) % 3; val va = 3 - a - ua; val b = n; for (k in 0..3) { p[a] = sg * h[a]; p[i] = (if (k == 0 || k == 3) -1f else 1f) * h[i]; p[j] = (if (k < 2) -1f else 1f) * h[j]; q.fill(0f); q[a] = sg; v(cx + p[0], cy + p[1], cz + p[2], q[0], q[1], q[2], p[ua], p[va] + a * 0.37f) }; if (e == 1) quad(b, b + 1, b + 2, b + 3) else quad(b, b + 3, b + 2, b + 1) }
         return this
     }
 
@@ -126,8 +135,8 @@ internal class Loom(private val q: Float = 1f) {
     private fun dist(p: FloatArray, i: Int, j: Int): Float { val a = p[i * 3] - p[j * 3]; val b = p[i * 3 + 1] - p[j * 3 + 1]; val d = p[i * 3 + 2] - p[j * 3 + 2]; return sqrt(a * a + b * b + d * d) }
 
     /** Nappe : une surface donnée par ses points ; normales calculées. [size] : longueurs de la nappe, pour la trame. */
-    fun sheet(nu: Int, nv: Int, lu: Float, lv: Float, flip: Boolean = false, both: Boolean = false, p: (Float, Float, FloatArray) -> Unit): Loom {
-        fresh(); val a = FloatArray(3); val b = FloatArray(3); val d = FloatArray(3); val o = FloatArray(3); val e = 0.004f
+    fun sheet(nu0: Int, nv0: Int, lu: Float, lv: Float, flip: Boolean = false, both: Boolean = false, p: (Float, Float, FloatArray) -> Unit): Loom {
+        fresh(); val nu = if (nu0 > 7) (nu0 * q).toInt() else nu0; val nv = if (nv0 > 7) (nv0 * q).toInt() else nv0; val a = FloatArray(3); val b = FloatArray(3); val d = FloatArray(3); val o = FloatArray(3); val e = 0.004f
         for (side in 0..(if (both) 1 else 0)) { val base = n; val fl = flip != (side == 1); val g = if (fl) -1f else 1f
             for (j in 0..nv) for (i in 0..nu) { val u = i / nu.toFloat(); val w = j / nv.toFloat(); p(u, w, o); val eu = if (u + e > 1f) -e else e; val ew = if (w + e > 1f) -e else e; p(u + eu, w, a); p(u, w + ew, b)
                 for (k in 0..2) { a[k] = (a[k] - o[k]) / eu; b[k] = (b[k] - o[k]) / ew }; for (k in 0..2) { val s = (k + 1) % 3; val t = (k + 2) % 3; d[k] = (a[s] * b[t] - a[t] * b[s]) * g }; v(o[0], o[1], o[2], d[0], d[1], d[2], u * lu, w * lv) }

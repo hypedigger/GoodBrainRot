@@ -69,9 +69,9 @@ internal class Shot {
 }
 
 /** Une sorte d'objet. [bend] : façon de bouger (voir les shaders) ; [cast] : il porte une ombre ; [hero] : il fait partie du héros ; [layer] : place dans l'ordre du tracé. */
-internal class Kind(val id: String, val bend: Int = 0, val cast: Boolean = true, val hero: Boolean = false, val farAt: Float = 16f, private val make: Loom.() -> Unit) {
+internal class Kind(val id: String, val bend: Int = 0, val cast: Boolean = true, val hero: Boolean = false, val farAt: Float = 16f, private val farQ: Float = 0.55f, private val make: Loom.() -> Unit) {
     var index = -1; @Volatile var near: BMesh? = null; @Volatile var far: BMesh? = null
-    fun build() { if (near != null) return; near = Loom().apply(make).build(); far = if (hero || farAt > 900f) near else Loom(0.55f).apply(make).build() }
+    fun build() { if (near != null) return; near = Loom().apply(make).build(); far = if (hero || farAt > 900f) near else Loom(farQ).apply(make).build() }
 }
 
 internal class BroomEngine(private val say: (String) -> Unit = {}) {

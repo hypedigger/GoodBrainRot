@@ -29,7 +29,7 @@ internal object Hero {
             s.egg(0.535f + f, 0.155f, 0.045f * z, 0.062f, 0.052f, 0.055f, SKIN, 0.025f); s.limb(0.50f + f, 0.165f, 0.055f * z, 0.585f + f, 0.09f, 0.058f * z, 0.028f, 0.024f, SKIN, 0.02f); s.limb(0.53f + f, 0.145f, 0.07f * z, 0.545f + f, 0.055f, 0.055f * z, 0.026f, 0.022f, SKIN, 0.015f); s.limb(0.565f + f, 0.145f, 0.06f * z, 0.585f + f, 0.05f, 0.045f * z, 0.024f, 0.021f, SKIN, 0.015f)
             s.limb(-0.17f, 0.13f, 0.08f * z, 0.16f, -0.02f, 0.19f * z, 0.105f, 0.080f, PANTS, 0.05f); s.limb(0.16f, -0.02f, 0.19f * z, -0.06f, -0.27f, 0.165f * z, 0.080f, 0.066f, PANTS, 0.045f); s.limb(-0.055f, -0.265f, 0.165f * z, -0.10f, -0.32f, 0.162f * z, 0.074f, 0.072f, PANTS, 0.01f)
             val k = if (g > 0) SOCK1 else SOCK2; s.limb(-0.10f, -0.32f, 0.162f * z, -0.17f, -0.41f, 0.16f * z, 0.050f, 0.048f, k, 0.01f); s.limb(-0.155f, -0.39f, 0.16f * z, -0.20f, -0.45f, 0.16f * z, 0.068f, 0.066f, BOOT, 0.012f); s.egg(-0.185f, -0.525f, 0.165f * z, 0.10f, 0.062f, 0.066f, BOOT, 0.045f, az = -38f); s.limb(-0.265f, -0.50f, 0.165f * z, -0.13f, -0.605f, 0.165f * z, 0.040f, 0.040f, SOLE, 0.012f) }
-        ink(0xFFFFFF, Tex.CLOTH, 0.42f); skin(s, 0.019f, 0.12f)
+        ink(0xFFFFFF, Tex.CLOTH, 0.42f); skin(s, 0.025f, 0.12f)
         // la broche de la cape, un croissant de laiton, et deux boutons
         ink(0xC08A3A, Tex.PLASTER, 0.5f, 0.62f); at(0.128f, 0.640f, 0f, az = -62f) { val p = FloatArray(39); for (i in 0..12) { val u = -2.2f + 4.4f * i / 12f; p[i * 3] = 0.036f * cs(u); p[i * 3 + 1] = 0f; p[i * 3 + 2] = 0.036f * sn(u) }; tube(p, 8) { 0.003f + 0.013f * sn(it * PIF) } }
         ink(0x5C3118, Tex.PLASTER, 1f, 0.6f); for (i in 0..1) at(0.115f - 0.055f * i, 0.47f - 0.14f * i, 0f, az = -62f) { lathe(10, 0f, 0.020f, 0.016f, 0.018f, 0.022f, 0.010f, 0.022f, 0f) }
@@ -50,7 +50,7 @@ internal object Hero {
         for (g in intArrayOf(-1, 1)) for (i in 0 until 9) { val t = i / 8f; val z = g.toFloat(); s.ball(0.150f - 0.12f * t + 0.022f * sn(t * 9f), 0.375f - 0.31f * t, (0.150f + 0.095f * sn(min(1f, t * 1.4f) * PIF * 0.5f) + 0.012f * cs(t * 9f)) * z, 0.036f - 0.010f * t, HAIR, 0.022f) }
         for (i in 0 until 7) { val z = -0.12f + 0.04f * i; s.ball(0.205f - z * z * 2.2f, 0.385f + 0.012f * sn(i * 2.4f), z, 0.034f, HAIR, 0.022f) }
         for (g in intArrayOf(-1, 1)) { s.dab(0.215f, 0.142f, 0.122f * g, 0.050f, 0.034f, 0.040f, BLUSH, 1.5f); for (i in 0 until 6) s.dab(0.255f - 0.010f * (i % 3), 0.178f - 0.016f * (i % 2) - 0.004f * i, (0.050f + 0.018f * (i % 3) + 0.008f * i) * g, 0.02f, 0.0062f, 0.0062f, Look.of(0x94593C, 0.3f, sss = 0.5f), 0.8f) }
-        ink(0xFFFFFF, Tex.PLASTER, 0.9f); skin(s, 0.0105f, 0.09f) { x, y, z, o -> if (x > 0.2f && abs(z) < 0.075f) { val c = 0.098f + 0.026f * (z / 0.064f).pow(2); val d = abs(y - c); val w = step01(0.013f, 0.004f, d) * step01(0.074f, 0.060f, abs(z)); o[0] = lerp(o[0], 0.36f, w); o[1] = lerp(o[1], 0.13f, w); o[2] = lerp(o[2], 0.11f, w); o[3] = lerp(o[3], 0.15f, w) }
+        ink(0xFFFFFF, Tex.PLASTER, 0.9f); skin(s, 0.0135f, 0.09f) { x, y, z, o -> if (x > 0.2f && abs(z) < 0.075f) { val c = 0.098f + 0.026f * (z / 0.064f).pow(2); val d = abs(y - c); val w = step01(0.013f, 0.004f, d) * step01(0.074f, 0.060f, abs(z)); o[0] = lerp(o[0], 0.36f, w); o[1] = lerp(o[1], 0.13f, w); o[2] = lerp(o[2], 0.11f, w); o[3] = lerp(o[3], 0.15f, w) }
             if (o[0] < 0.34f && y > 0f) { val k = 0.82f + 0.36f * (0.5f + 0.5f * sn(y * 120f + 18f * sn(z * 22f) + 20f * x)); for (c in 0..2) o[c] *= k } }
     }
     /** L'œil regarde vers +x. */
