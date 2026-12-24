@@ -123,6 +123,7 @@ fun LearnLessonScreen(inst: LearnInstrument, song: LearnSong, onBack: () -> Unit
     // pièces : chaque phrase apprise entre tout de suite dans la bourse ; le total s'affiche à la fin
     val age = remember { Profiles.current().age }
     var earned by remember { mutableIntStateOf(0) }
+    var paidLen by remember { mutableIntStateOf(0) }      // étape déjà payée (une étape ne se paie qu'une fois)
     var newSong by remember { mutableStateOf(false) }
     fun pay(n: Int) { Settings.addCoins(n); earned += n }
     val scope = rememberCoroutineScope()
@@ -131,11 +132,12 @@ fun LearnLessonScreen(inst: LearnInstrument, song: LearnSong, onBack: () -> Unit
     val events = remember { Channel<Int>(Channel.CONFLATED) }
     // en arrière-plan, la leçon s'arrête ; au retour, l'appli rejoue l'étape en cours
     var active by remember { mutableStateOf(true) }
+    var back by remember { mutableIntStateOf(0) }         // retours : sans image en arrière-plan, l'aller-retour d'[active] passerait inaperçu
     val owner = LocalLifecycleOwner.current
     DisposableEffect(owner) {
         val obs = LifecycleEventObserver { _, e ->
             if (e == Lifecycle.Event.ON_STOP) { active = false; previewJob?.cancel() }
-            if (e == Lifecycle.Event.ON_START) active = true
+            if (e == Lifecycle.Event.ON_START && !active) { active = true; back++ }
         }
         owner.lifecycle.addObserver(obs)
         onDispose { owner.lifecycle.removeObserver(obs) }
@@ -182,7 +184,7 @@ fun LearnLessonScreen(inst: LearnInstrument, song: LearnSong, onBack: () -> Unit
         }
     }
 
-    LaunchedEffect(run, active) {
+    LaunchedEffect(run, active, back) {
         if (!active || phase == LessonPhase.DONE) return@LaunchedEffect
         if (phase == LessonPhase.LOADING) LearnSound.prepare(context, inst)
         demoLit = emptySet()
@@ -190,6 +192,8 @@ fun LearnLessonScreen(inst: LearnInstrument, song: LearnSong, onBack: () -> Unit
         var demoFrom = 0      // après une étape réussie, l'appli ne joue que la nouvelle phrase
         // retour d'arrière-plan en plein essai : l'enfant garde sa place
         if (phase == LessonPhase.TURN || phase == LessonPhase.OOPS) resumeAt = played
+        // retour d'arrière-plan pendant les bravos : l'étape est réussie, on enchaîne (sans la redemander ni la repayer)
+        if (phase == LessonPhase.GOOD) { needDemo = false; events.trySend(EV_SUCCESS) }
         while (true) {
             if (needDemo) {
                 while (events.tryReceive().isSuccess) { /* vide les touches d'avant */ }
@@ -203,7 +207,7 @@ fun LearnLessonScreen(inst: LearnInstrument, song: LearnSong, onBack: () -> Unit
             needDemo = true
             when (events.receive()) {
                 EV_SUCCESS -> {
-                    pay(Rewards.phrase(age))
+                    if (paidLen != stepLen) { paidLen = stepLen; pay(Rewards.phrase(age)) }
                     if (stepLen >= n) {
                         newSong = "${inst.key}:${song.id}" !in Settings.learnedSongs()
                         pay(Rewards.song(song.level, first = newSong))
@@ -300,7 +304,7 @@ fun LearnLessonScreen(inst: LearnInstrument, song: LearnSong, onBack: () -> Unit
     }
 
     fun restart() {
-        stepLen = song.phraseEnds[0]; played = 0; resumeAt = 0; misses = 0; earned = 0
+        stepLen = song.phraseEnds[0]; played = 0; resumeAt = 0; misses = 0; earned = 0; paidLen = 0
         phase = LessonPhase.LISTEN
         run++
     }

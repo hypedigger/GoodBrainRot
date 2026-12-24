@@ -24,6 +24,9 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -229,9 +232,11 @@ internal fun BombButton(bombs: Int, onBomb: () -> Unit) {
 @Composable
 private fun BombTile(active: Boolean, onBomb: () -> Unit) {
     val shape = RoundedCornerShape(12.dp)
+    val name = stringResource(R.string.shmup_bomb)
     Box(
         modifier = Modifier
             .size(52.dp)
+            .semantics { contentDescription = name; role = androidx.compose.ui.semantics.Role.Button }
             .clip(shape)
             .background(if (active) GOLD.copy(alpha = 0.20f) else Color(0x16FFFFFF))
             .border(2.dp, if (active) GOLD else Color(0x44FFFFFF), shape)

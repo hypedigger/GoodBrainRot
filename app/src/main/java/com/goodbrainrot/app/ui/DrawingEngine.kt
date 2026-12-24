@@ -196,6 +196,7 @@ internal class DrawDoc(val id: String, val land: Boolean, val page: ColouringPag
 
     /** Dessine [draw] (coordonnées de la feuille) sur les carreaux frais que touche le rectangle donné. */
     internal fun paint(l: Float, t: Float, r: Float, b: Float, zone: Int, draw: (Canvas) -> Unit) {
+        if (op == null) return      // geste déjà rangé (l'appli s'est mise en pause, doigt encore posé) : la fin du trait ne compte pas
         if (r <= 0f || b <= 0f || l >= w || t >= h) return
         for (ty in tileRange(t, b, rows)) for (tx in tileRange(l, r, cols)) {
             val i = ty * cols + tx

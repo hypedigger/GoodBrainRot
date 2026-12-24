@@ -151,9 +151,10 @@ fun ConcertScreen(inst: LearnInstrument, song: LearnSong, onBack: () -> Unit, on
         delay((4 * 1000 / a.band.tempo).toLong() - 120); act = Act.PLAY
         while (!a.band.pulse.ended) { delay(60); if (scene.failed) glFailed = true }
         act = Act.BOW
+        val n = Rewards.concert(song.level); Settings.addCoins(n)      // (gagné dès la dernière note : partir pendant le salut ne fait rien perdre)
         while (!a.band.pulse.finished) delay(60)
         delay(3200)
-        val n = Rewards.concert(song.level); Settings.addCoins(n); earned = n
+        earned = n
         act = Act.END
     }
     // la touche attendue brille : tout de suite pour un petit, sinon s'il cherche, ou après une fausse note

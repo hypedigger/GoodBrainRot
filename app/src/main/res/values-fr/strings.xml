@@ -97,6 +97,7 @@
     <string name="vroum_v_dragon">Dragon</string>
     <string name="vroum_v_lion">Lion</string>
     <string name="vroum_next">Suivant</string>
+    <string name="vroum_prev">Précédent</string>
     <string name="vroum_pick_level">Choisis ta route</string>
     <string name="vroum_trick">FIGURE !</string>
     <string name="vroum_cannons">CANONS !</string>
