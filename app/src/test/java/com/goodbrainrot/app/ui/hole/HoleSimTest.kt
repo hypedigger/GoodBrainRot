@@ -83,5 +83,7 @@ class HoleSimTest {
 
     @Test fun countingFollowsTheAge() { for (m in intArrayOf(3, 5, 10)) { val sim = play(0, 1f, 9, questMax = m).sim; assertTrue(sim.questN in 1..m) } }
 
+    @Test fun everyThingHasItsOwnNoise() = org.junit.Assert.assertEquals(emptyList<String>(), HoleKinds.ALL.filter { !it.deco && !com.goodbrainrot.app.ui.ball.BallSounds.known(it.id) }.map { it.id })
+
     private companion object { const val DT = 1f / 60f }
 }

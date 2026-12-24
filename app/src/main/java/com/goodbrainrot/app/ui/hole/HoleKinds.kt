@@ -152,6 +152,8 @@ internal object HoleKinds : KindBook {
      */
     class Shape(val box: Array<FloatArray>, val fit: Float, val h: Float) { val long = max(box[0][3], box[0][5]); val wide = box.maxOf { max(it[3], it[5]) }; val slim = min(box[0][3], box[0][5]) }
     lateinit var shapes: Array<Shape>; private set
+    /** Modelage extra-fin, pour ce qu'un tout petit trou regarde de tout près (null : le modèle de près suffit). */
+    val close = arrayOfNulls<BallMesh>(ALL.size)
     private const val SPLIT = 0.30f
 
     private fun shape(k: BallKind): Shape {
@@ -169,6 +171,8 @@ internal object HoleKinds : KindBook {
     /** Modèle tout (une fois par processus, hors du fil principal). */
     @Synchronized fun build() {
         if (ready) return
-        BallKinds.build(); EXTRA.forEach { it.build() }; shapes = Array(ALL.size) { shape(ALL[it]) }; ready = true
+        BallKinds.build(); EXTRA.forEach { it.build() }; shapes = Array(ALL.size) { shape(ALL[it]) }
+        for (k in ALL) if (k.size < 2.2f && k.near.count < 16000) close[k.index] = Clay(1.9f).also { k.make(it) }.bake()
+        ready = true
     }
 }

@@ -267,10 +267,11 @@ internal abstract class ToyRenderer(private val tag: String) : GLSurfaceView.Ren
     // ------------------------------------------------------------------ pictogrammes
     /** Les photos demandées, deux par image au plus. */
     protected fun photos(book: KindBook, p: Prog) = repeat(2) { iconQueue.poll()?.let { k -> if (!icons.containsKey(k)) { icon(k, book.ALL[k], p); onIcon?.invoke(k) } } }
+    protected open fun portrait(kind: Int) = near[kind]!!
     /** Photo de l'objet [k] (son maillage : [kind]) avec le programme [p] du jeu, pour l'écran. */
     private fun icon(kind: Int, k: BallKind, p: Prog) {
         if (fboIcon == 0) { texIcon = texture(ICON, ICON, null, false); fboIcon = target(texIcon); rbIcon = renderbuffer(GLES30.GL_DEPTH_COMPONENT24, ICON, ICON, 0); GLES30.glFramebufferRenderbuffer(GLES30.GL_FRAMEBUFFER, GLES30.GL_DEPTH_ATTACHMENT, GLES30.GL_RENDERBUFFER, rbIcon); check("icon") }
-        val g = near[kind]!!
+        val g = portrait(kind)
         GLES30.glBindFramebuffer(GLES30.GL_FRAMEBUFFER, fboIcon); GLES30.glViewport(0, 0, ICON, ICON); GLES30.glClearColor(0f, 0f, 0f, 0f); GLES30.glColorMask(true, true, true, true); GLES30.glDepthMask(true); GLES30.glClear(GLES30.GL_COLOR_BUFFER_BIT or GLES30.GL_DEPTH_BUFFER_BIT); GLES30.glEnable(GLES30.GL_DEPTH_TEST); GLES30.glEnable(GLES30.GL_CULL_FACE); GLES30.glDisable(GLES30.GL_BLEND)
         val cy = (k.near.lo[1] + k.near.hi[1]) / 2f; val ex = (k.near.hi[0] - k.near.lo[0]) / 2f; val ez = (k.near.hi[2] - k.near.lo[2]) / 2f; val rad = max(max(k.h * 0.52f, 1e-3f), sqrt(ex * ex + ez * ez) * 0.98f); val d = rad / tan(11f * PI_F / 180f) * 1.04f; val star = k.id == "star"; val flat = star || k.h < 0.4f * max(ex, ez)
         val dx = if (star) 0.12f else 0.50f; val dy = if (star) 2.4f else if (flat) 1.75f else 0.36f; val dz = 0.80f; val l = 1f / sqrt(dx * dx + dy * dy + dz * dz); val e = floatArrayOf(dx * l * d, cy + dy * l * d, dz * l * d)

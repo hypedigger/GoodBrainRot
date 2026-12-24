@@ -19,22 +19,22 @@ internal object BallSounds {
 
     private val FAMILY: Map<String, String> = buildMap {
         fun all(family: String, ids: String): Unit = ids.split(' ').forEach { put(it, family) }
-        all("pearl", "marble button bauble ladybug star")
-        all("wood", "die pencil block crate barrel bench sled")
+        all("pearl", "marble button bauble ladybug star shell")
+        all("wood", "die pencil block crate barrel bench sled deckchair fence")
         all("glass", "cup lantern lamp")
         all("metal", "hydrant mailbox bicycle motorbike car police ambulance bus firetruck truck tractor helicopter")
-        all("fruit", "cherry strawberry apple watermelon candy mushroom icecream")
+        all("fruit", "cherry strawberry apple watermelon candy mushroom icecream pumpkin")
         all("plush", "heart mouse hen cat rabbit hedgehog teddy dog sheep pig goat cow horse reindeer firefighter clown duckling penguin snail")
         all("paper", "book gift popcorn eraser")
-        all("leaf", "tulip daisy sunflower flowerpot butterfly bush tree roundtree fir")
-        all("snow", "snowflake snowman")
-        all("bounce", "football balloons cone")
-        all("big", "stand boat rocket train tent fountain carousel house bighouse shop chalet windmill church bigtop tower bigfir wheel")
+        all("leaf", "tulip daisy sunflower flowerpot butterfly bush tree roundtree fir palm hay corn")
+        all("snow", "snowflake snowman sandcastle")
+        all("bounce", "football balloons cone bucket parasol")
+        all("big", "stand boat rocket train tent fountain carousel house bighouse shop chalet windmill church bigtop tower bigfir wheel castle lighthouse barn")
         for (s in SOLO) put(s, s)
     }
     private val last = HashMap<String, Int>()
 
-    fun family(kind: Int): String = FAMILY[BallKinds.ALL[kind].id] ?: "pearl"
+    fun family(kind: Int, book: KindBook = BallKinds): String = FAMILY[book.ALL[kind].id] ?: "pearl"
     fun known(id: String) = id in FAMILY
     fun keys(): List<String> = FAMILY.values.distinct().flatMap { f -> if (f in SOLO) listOf(PREFIX + f) else (1..TAKES).map { "$PREFIX${f}_$it" } } + (PREFIX + "grow")
 
@@ -43,8 +43,8 @@ internal object BallSounds {
     fun rate(family: String, combo: Int): Float = when (family) { in SOLO, "big" -> 1f; else -> 2f.pow((step(combo) - (if (family in LOW) 5 else 0)) / 12f) }
 
     fun load() = Sfx.prefer(PREFIX)
-    fun pick(kind: Int, combo: Int) {
-        val f = family(kind)
+    fun pick(kind: Int, combo: Int, book: KindBook = BallKinds) {
+        val f = family(kind, book)
         // jamais deux fois de suite la même prise
         val key = if (f in SOLO) PREFIX + f else { var n = 1 + Random.nextInt(TAKES); if (n == last[f]) n = n % TAKES + 1; last[f] = n; "$PREFIX${f}_$n" }
         Sfx.playEx(key, if (f in SOLO || f == "big") 0.70f else 0.58f, rate(f, combo))
