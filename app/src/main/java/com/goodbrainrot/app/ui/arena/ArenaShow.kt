@@ -36,12 +36,12 @@ internal class ArenaShow(private val g: ArenaScene) {
     /** Hauteur à garder dans l'image pendant le numéro (0 : cadrage ordinaire) : géant, dino, fleur, lune… ne sont jamais coupés. */
     var tall = 0f; private set
     private var pt = 0f; private var t = 0f; private var cast: Fighter? = null; private var power = Power.START; private var level = 1
-    private var disco = 0f
+    private var glade = 0f
     private val twins = arrayOf(Rig(-1), Rig(-1)); private val twinsR = arrayOf(Rig(1), Rig(1))
     private val m = FloatArray(16)
     private val rainbow = listOf(0xC9493C, 0xDB8A34, 0xE2BC48, 0x74A344, 0x4B86B4, 0x7E64AC).map { rgb(it.toLong()) }
 
-    fun reset() { cast = null; wide = 1f; dim = 0f; disco = 0f; tall = 0f }
+    fun reset() { cast = null; wide = 1f; dim = 0f; glade = 0f; tall = 0f }
     fun start(s: ArenaSim, f: Fighter) { cast = f; power = f.cast; level = f.castLevel; pt = 0f; t = 0f; @Suppress("UNUSED_EXPRESSION") s }
 
     // ================================================================== accessoires
@@ -169,7 +169,7 @@ internal class ArenaShow(private val g: ArenaScene) {
     fun draw(dt: Float, s: ArenaSim) {
         val f = cast; val busy = f != null && f.act == Act.CAST && f.t < f.cast.dur
         val dark = (busy && (power == Power.DANCE || power == Power.LULLABY)) || arrayOf(s.me, s.foe).any { it.act == Act.HELD && (it.held == Power.DANCE || it.held == Power.LULLABY) }
-        dim += ((if (dark) 1f else 0f) - dim) * min(1f, dt * 5f); disco += ((if (dark) 1f else 0f) - disco) * min(1f, dt * 4f)
+        dim += ((if (dark) 1f else 0f) - dim) * min(1f, dt * 5f); glade += ((if (dark) 1f else 0f) - glade) * min(1f, dt * 4f)
         wide += ((if (busy && (power == Power.GIANT || power == Power.DINO || power == Power.RAINBOW || power == Power.FLOWER)) 1.16f else if (busy) 1.05f else 1f) - wide) * min(1f, dt * 4f)
         tall = if (busy && f!!.t < f.cast.dur - 0.45f) when (power) { Power.GIANT -> 0.35f + 2.0f * (1.95f + 0.12f * level); Power.RAINBOW -> 4.6f; Power.DINO -> 4.1f; Power.FLOWER -> 3.6f; Power.DANCE, Power.LULLABY -> 3.5f; Power.SHAPES -> 3.2f; else -> 0f } else if (dark) 3.5f else 0f
         if (busy) { t = f!!.t; val o = s.other(f); play(f, rig(f), o, rig(o)); pt = t }
@@ -341,9 +341,9 @@ internal class ArenaShow(private val g: ArenaScene) {
     private fun orbit(r: Rig, a: Float) = g.halo(r.top[0] + cos(a) * 0.44f, r.top[1] + 0.12f, r.top[2] + sin(a) * 0.40f, 0.085f, a)
 
     fun lights(l: ToyLight) {
-        if (disco < 0.02f) return
+        if (glade < 0.02f) return
         val moon = power == Power.LULLABY; val t = g.time()
-        if (moon) { l.spot(0, 0f, 5f, 2f, 0f, 0.4f, 0f, 0.7f, 0.9f * disco, 1.0f * disco, 1.7f * disco); return }
-        for (k in 0..3) { val a = t * (1.1f + 0.2f * k) + k * TAU / 4f; val c = rainbow[(k * 2 + (t * 1.5f).toInt()) % 6]; l.spot(k, cos(a) * 2f, 5.2f, 1.6f + sin(a), cos(a + 1.6f) * 1.1f, 0.4f, sin(a * 1.3f) * 0.7f, 0.33f, (1.2f + 2.6f * c[0] * c[0]) * disco, (0.9f + 2.6f * c[1] * c[1]) * disco, (0.5f + 2.6f * c[2] * c[2]) * disco) }
+        if (moon) { l.spot(0, 0f, 5f, 2f, 0f, 0.4f, 0f, 0.7f, 0.9f * glade, 1.0f * glade, 1.7f * glade); return }
+        for (k in 0..3) { val a = t * (1.1f + 0.2f * k) + k * TAU / 4f; val c = rainbow[(k * 2 + (t * 1.5f).toInt()) % 6]; l.spot(k, cos(a) * 2f, 5.2f, 1.6f + sin(a), cos(a + 1.6f) * 1.1f, 0.4f, sin(a * 1.3f) * 0.7f, 0.33f, (1.2f + 2.6f * c[0] * c[0]) * glade, (0.9f + 2.6f * c[1] * c[1]) * glade, (0.5f + 2.6f * c[2] * c[2]) * glade) }
     }
 }
