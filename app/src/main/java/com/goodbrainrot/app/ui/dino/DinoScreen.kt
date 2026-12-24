@@ -266,9 +266,9 @@ fun DinoScreen(onBack: () -> Unit, onOpenActivity: (String) -> Unit) {
             // ---- l'indication du moment, courte
             val tip = when { warn -> null; fact != null -> null; cam && !real -> null; stage == Stage.SEEK -> if (real) R.string.dino_point else null; stage == Stage.AIM -> if (kind.egg) R.string.dino_tap else R.string.dino_tap_box; stage == Stage.EGG -> if (kind.egg) R.string.dino_knock else R.string.dino_knock_box; !away.isNaN() -> R.string.dino_find; else -> null }
             val top = if (wide && w > 640.dp) 8.dp else 62.dp
-            Box(Modifier.fillMaxWidth().padding(top = top, start = if (top == 8.dp) 70.dp else 14.dp, end = if (top == 8.dp) 230.dp else 14.dp), contentAlignment = Alignment.TopCenter) {
-                if (warn) Row(Modifier.quizPaper(23, 20.dp, color = Color(0xFFFFE9A8)).padding(horizontal = 16.dp, vertical = 9.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) { Canvas(Modifier.size(30.dp)) { feet() }; QuizText(watch, 21f, Modifier.weight(1f, fill = false), maxLines = 2, color = INK) }
-                else if (tip != null) Box(Modifier.menuGlass(18.dp).padding(horizontal = 18.dp, vertical = 9.dp)) { QuizText(stringResource(tip), 20f, maxLines = 2, color = INK) }
+            // téléphone couché : en haut, la carte cacherait la tête de l'ami ; elle descend sur le sol libre, à côté des boutons
+            val foot = wide && low && (stage == Stage.EGG || stage == Stage.ALIVE); val hint = if (foot && stage == Stage.EGG) null else tip
+            val card: @Composable () -> Unit = {
                 androidx.compose.animation.AnimatedVisibility(fact != null && !warn, enter = scaleIn(spring(dampingRatio = 0.6f, stiffness = 350f), 0.7f) + fadeIn(), exit = scaleOut(tween(160), 0.9f) + fadeOut(tween(160))) {
                     val f = remember { fact }; val s = f?.let { stringResource(it.text) } ?: ""
                     Row(Modifier.widthIn(max = 520.dp).quizPaper(41, 24.dp, lift = 7.dp).clickable(remember { MutableInteractionSource() }, null, role = Role.Button) { Tts.speak(s) }.padding(horizontal = 16.dp, vertical = if (low) 8.dp else 12.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -277,6 +277,15 @@ fun DinoScreen(onBack: () -> Unit, onOpenActivity: (String) -> Unit) {
                         if (fresh) Row(verticalAlignment = Alignment.CenterVertically) { QuizText("+${Rewards.DINO_FACT}", 17f, color = Color(0xFFC77700)); Canvas(Modifier.size(20.dp)) { coin() } }
                     }
                 }
+            }
+            Box(Modifier.fillMaxWidth().padding(top = top, start = if (top == 8.dp) 70.dp else 14.dp, end = if (top == 8.dp) 230.dp else 14.dp), contentAlignment = Alignment.TopCenter) {
+                if (warn) Row(Modifier.quizPaper(23, 20.dp, color = Color(0xFFFFE9A8)).padding(horizontal = 16.dp, vertical = 9.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) { Canvas(Modifier.size(30.dp)) { feet() }; QuizText(watch, 21f, Modifier.weight(1f, fill = false), maxLines = 2, color = INK) }
+                else if (hint != null) Box(Modifier.menuGlass(18.dp).padding(horizontal = 18.dp, vertical = 9.dp)) { QuizText(stringResource(hint), 20f, maxLines = 2, color = INK) }
+                if (!foot) card()
+            }
+            if (foot) Box(Modifier.align(Alignment.BottomCenter).fillMaxWidth().padding(start = 14.dp, end = btn + 26.dp, bottom = 12.dp), contentAlignment = Alignment.BottomCenter) {
+                if (tip != null && hint == null) Box(Modifier.menuGlass(18.dp).padding(horizontal = 18.dp, vertical = 9.dp)) { QuizText(stringResource(tip), 20f, maxLines = 2, color = INK) }
+                card()
             }
             if (!away.isNaN() && stage != Stage.SEEK && stage != Stage.AIM) Pointer(away, w, h)
 
