@@ -39,6 +39,8 @@ object Tts {
 
     private var tts: TextToSpeech? = null
     private var ready = false
+    /** La voix du téléphone a reçu une phrase depuis le dernier [stop]. Sinon on ne lui demande rien : pendant qu'elle se branche, tout appel attend, et l'appli se figeait si on la quittait à ce moment-là. */
+    @Volatile private var voiced = false
     @Volatile private var utterance = ""
     private var said = 0
     private var appContext: Context? = null
@@ -232,6 +234,7 @@ object Tts {
         engine.setSpeechRate(0.85f)
         engine.setOnUtteranceProgressListener(meter)      // (une histoire a pu prendre la place)
         utterance = "goodbrainrot${++said}"      // (un nom par phrase : la fin de la précédente ne ferme pas la bouche de celle-ci)
+        voiced = true
         return engine.speak(text, TextToSpeech.QUEUE_FLUSH, null, utterance) == TextToSpeech.SUCCESS
     }
 
@@ -277,23 +280,24 @@ object Tts {
         engine.setSpeechRate(0.85f * rate)
         engine.setOnUtteranceProgressListener(follow)
         val extra = Bundle().apply { putFloat(TextToSpeech.Engine.KEY_PARAM_VOLUME, volume) }
+        voiced = true
         return if (engine.speak(text, TextToSpeech.QUEUE_FLUSH, extra, n.id) == TextToSpeech.SUCCESS) n else null
     }
 
     /** Une phrase est-elle en train d'être dite (enregistrement ou voix système) ? */
     val isSpeaking: Boolean
-        get() = synchronized(this) { player != null } || try { tts?.isSpeaking == true } catch (_: Exception) { false }
+        get() = synchronized(this) { player != null } || try { voiced && tts?.isSpeaking == true } catch (_: Exception) { false }
 
     fun stop() {
         releasePlayer(synchronized(this) { player })
-        try { tts?.stop() } catch (_: Exception) { }
+        if (voiced) { voiced = false; try { tts?.stop() } catch (_: Exception) { } }
     }
 
     fun shutdown() {
         releasePlayer(synchronized(this) { player })
         tts?.shutdown()
         tts = null
-        ready = false
+        ready = false; voiced = false
         canSpeak.value = clips(clipLang()).isNotEmpty()
     }
 }
