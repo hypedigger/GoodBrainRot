@@ -34,12 +34,14 @@ internal class Rig(val hs: Int) {
     var headTurn = 0f; var headNod = 0f; var headTilt = 0f
     var gazeX = 0f; var gazeY = 0f; var eyeWide = 1f; var talk = 0f
     var stepL = 0f; var stepR = 0f; var tuck = 0f; var spread = 0f
+    /** Appuis : bassin déporté (vers sa gauche), genoux fléchis, un pied devant l'autre, talons levés, petit saut sur place. */
+    var shift = 0f; var crouch = 0f; var stagger = 0f; var heels = 0f; var bob = 0f
     var mood = Mood.CALM; var quick = 14f
     var armed = true; var visible = true
     /** Gonflement des joues et du corps (grand cri, géant). */
     var puff = 1f
     // ---- états souples
-    private var lean = 0f; private var twist = 0f; private var roll = 0f
+    private var lean = 0f; private var twist = 0f; private var roll = 0f; private val foot = FloatArray(6)
     val squash = Spring(420f, 15f, 1f)
     private val lagX = Spring(150f, 11f); private val lagZ = Spring(150f, 11f); private val lagY = Spring(230f, 12f); private val swing = Spring(110f, 8f); private val wag = Spring(70f, 6f)
     private val h = floatArrayOf(0.40f, 0.52f, 0.24f); private val o = floatArrayOf(0.38f, 0.44f, 0.22f); private var a = 30f; private var out = 12f
@@ -64,9 +66,9 @@ internal class Rig(val hs: Int) {
     fun rest(t: Float) {
         val b = sin(t * 2.3f + hs)
         leanTo = 4f; twistTo = 0f; rollTo = 0f; squashTo = 1f + 0.010f * b
-        hx = 0.42f; hy = 0.50f + 0.02f * b; hz = 0.24f; ha = 26f + 5f * b; hout = 14f; ox = 0.40f; oy = 0.44f - 0.02f * b; oz = 0.20f
+        hx = 0.48f; hy = 0.50f + 0.02f * b; hz = 0.22f; ha = 22f + 5f * b; hout = 30f; ox = 0.40f; oy = 0.44f - 0.02f * b; oz = 0.20f
         headTurn = 0f; headNod = 0f; headTilt = 2f * b; gazeX = 0f; gazeY = 0f; eyeWide = 1f; talk = 0f
-        stepL = 0f; stepR = 0f; tuck = 0f; spread = 0f; mood = Mood.CALM; quick = 14f; armed = true; puff = 1f; size = 1f; headSize = 1f; flip = 0f; wheel = 0f; spin = 0f
+        stepL = 0f; stepR = 0f; tuck = 0f; spread = 0f; shift = 0f; crouch = 0f; stagger = 0f; heels = 0f; bob = 0f; mood = Mood.CALM; quick = 14f; armed = true; puff = 1f; size = 1f; headSize = 1f; flip = 0f; wheel = 0f; spin = 0f
     }
     fun bump(v: Float) { squash.d += v }
 
@@ -104,16 +106,17 @@ internal class Rig(val hs: Int) {
         lean = go(lean, leanTo, dt); twist = go(twist, twistTo, dt); roll = go(roll, rollTo, dt)
         h[0] = go(h[0], hx, dt); h[1] = go(h[1], hy, dt); h[2] = go(h[2], hz, dt); a = go(a, ha, dt); out = go(out, hout, dt)
         o[0] = go(o[0], ox, dt); o[1] = go(o[1], oy, dt); o[2] = go(o[2], oz, dt)
+        foot[0] = go(foot[0], shift, dt, 16f); foot[1] = go(foot[1], crouch, dt, 16f); foot[2] = go(foot[2], stagger, dt, 16f); foot[3] = go(foot[3], heels, dt, 16f); foot[4] = go(foot[4], bob, dt, 40f); foot[5] = go(foot[5], spread, dt, 16f)
         turn = go(turn, headTurn, dt); nod = go(nod, headNod, dt); tilt = go(tilt, headTilt, dt); gx = go(gx, gazeX, dt, 18f); gy = go(gy, gazeY, dt, 18f); wide = go(wide, eyeWide, dt, 22f); mouth = go(mouth, talk, dt, 24f)
         blinkIn -= dt; if (blinkIn < 0f) blinkIn = 1.8f + 2.8f * abs(sin(px * 31f + blinkIn * 17f + lean + age)); blink = if (blinkIn < 0.14f) abs(blinkIn - 0.07f) / 0.07f else 1f
         drag[0] = (-vx * 0.10f).coerceIn(-0.6f, 0.6f); drag[1] = (-0.20f - vy * 0.10f).coerceIn(-0.7f, 0.5f); drag[2] = (-vz * 0.10f).coerceIn(-0.6f, 0.6f); drag[3] = 1f
 
-        M4.id(root); M4.move(root, x, y, z); M4.ry(root, yaw + spin); M4.size(root, s)
+        M4.id(root); M4.move(root, x, y + foot[4], z); M4.ry(root, yaw + spin); M4.size(root, s)
         if (flip != 0f || wheel != 0f) { M4.move(root, 0f, 0.62f, 0f); M4.rz(root, wheel); M4.rx(root, flip); M4.move(root, 0f, -0.62f, 0f) }
         M4.size(root, wd, sq, wd)
         // ---- tronc : le bassin prend une part du mouvement, la poitrine l'autre
         val breath = 1f + 0.012f * sin(age * 2.3f + hs)
-        M4.id(mHips); about(mHips, 0f, 0.10f, 0f, lean * 0.50f, twist * 0.42f, roll * 0.70f); if (tuck > 0f) M4.move(mHips, 0f, -0.02f * tuck, 0f)
+        M4.id(mHips); M4.move(mHips, foot[0], -foot[1], 0f); about(mHips, 0f, 0.10f, 0f, lean * 0.50f, twist * 0.42f, roll * 0.70f); if (tuck > 0f) M4.move(mHips, 0f, -0.02f * tuck, 0f)
         M4.copy(mHips, mChest); about(mChest, 0f, b.waist, 0f, lean * 0.50f, twist * 0.58f, roll * 0.30f)
         if (puff != 1f) { for (q in arrayOf(mHips, mChest)) { M4.move(q, 0f, b.waist, 0f); M4.size(q, puff, 1f + (puff - 1f) * 0.25f, puff); M4.move(q, 0f, -b.waist, 0f) } }
         bone(Bone.HIPS, mHips, 0f, 0f, 0f); M4.copy(mChest, m); M4.move(m, 0f, b.waist, 0f); M4.size(m, breath, 1f, breath); bone(Bone.CHEST, m, 0f, b.waist, 0f)
@@ -127,7 +130,7 @@ internal class Rig(val hs: Int) {
         M4.copy(mHead, m); M4.move(m, -b.neck[0], b.mouth[0] + 0.03f - b.neck[1], -b.neck[2]); M4.rx(m, jaw[0] * 15f); bone(Bone.JAW, m, 0f, b.mouth[0] + 0.03f, 0f)
         // ---- oreilles : la pointe suit la base avec du retard
         for (sd in intArrayOf(1, -1)) { val e = b.ears.firstOrNull(); val i = if (sd > 0) Bone.EAR else Bone.EAR + 2; if (e == null) { bone(i, mHead, b.neck[0], b.neck[1], b.neck[2]); continue }
-            val l = sqrt((e.tip[1] - e.base[1]).let { it * it } + (e.tip[0] - e.base[0]).let { it * it }); val f = (l / 0.40f).coerceIn(0.25f, 1.2f); val fear = if (mood == Mood.OUCH || mood == Mood.WOW) 10f else if (mood == Mood.DIZZY || mood == Mood.SLEEP) -16f else 0f; val w0 = swing.v * 0.55f * f - fear * 0.3f; val r0 = -sd * (6f * f * sin(age * 1.9f + sd) * 0.4f - fear * 0.5f) + lagX.v * 320f * f
+            val l = sqrt((e.tip[1] - e.base[1]).let { it * it } + (e.tip[0] - e.base[0]).let { it * it }); val f = (l / 0.40f).coerceIn(0.25f, 1.2f); val fear = if (mood == Mood.OUCH || mood == Mood.WOW) 10f else if (mood == Mood.DIZZY || mood == Mood.SLEEP) -16f else 0f; val w0 = swing.v * 0.55f * f - fear * 0.3f; val long = ((f - 0.8f) * 3f).coerceIn(0f, 1f); val r0 = -sd * (6f * f * sin(age * 1.9f + sd) * 0.4f - fear * 0.5f + long * (if (sd == hs) 3f else 12f + 5f * sin(age * 0.8f))) + lagX.v * 320f * f
             M4.copy(mHead, m); M4.move(m, e.base[0] * sd - b.neck[0], e.base[1] - b.neck[1], e.base[2] - b.neck[2]); M4.rx(m, -w0 - lagZ.v * 160f * f); M4.rz(m, r0); bone(i, m, e.base[0] * sd, e.base[1], e.base[2])
             val q = 0.5f; val ax = (e.tip[0] - e.base[0]) * q * sd; val ay = (e.tip[1] - e.base[1]) * q; val az = (e.tip[2] - e.base[2]) * q; M4.move(m, ax, ay, az); M4.rx(m, -w0 * 1.1f); M4.rz(m, r0 * 1.1f); bone(i + 1, m, e.base[0] * sd + ax, e.base[1] + ay, e.base[2] + az) }
         // ---- bras
@@ -146,10 +149,10 @@ internal class Rig(val hs: Int) {
         // ---- jambes : pieds au sol tant qu'il ne saute pas
         val g0 = len(b.hip, b.knee); val g1 = len(b.knee, b.ankle)
         for (k in intArrayOf(-1, 1)) { val st = if (k < 0) stepL else stepR; val i = if (k > 0) Bone.LEG else Bone.LEG + 3
-            M4.point(mHips, k * b.hip[0], b.hip[1], b.hip[2], sh); od[0] = k * (b.ankle[0] + spread); od[1] = b.ankle[1] + max(0f, st) * 0.13f + tuck * 0.15f; od[2] = b.ankle[2] + tuck * 0.12f + st * 0.10f
+            M4.point(mHips, k * b.hip[0], b.hip[1], b.hip[2], sh); val lift = foot[3] * (if (k > 0) 1f else 0.6f); od[0] = k * (b.ankle[0] + foot[5]); od[1] = b.ankle[1] + max(0f, st) * 0.13f + tuck * 0.15f + lift * 0.055f; od[2] = b.ankle[2] + tuck * 0.12f + st * 0.10f + k * foot[2]
             bend(sh, od, g0, g1, k * 0.35f, 0.1f, 1f, el); M4.copy(mHips, m); stretch(m, sh, el, k * (b.knee[0] - b.hip[0]), b.knee[1] - b.hip[1], b.knee[2] - b.hip[2]); bone(i, m, k * b.hip[0], b.hip[1], b.hip[2])
             stretch(m, el, od, k * (b.ankle[0] - b.knee[0]), b.ankle[1] - b.knee[1], b.ankle[2] - b.knee[2]); bone(i + 1, m, k * b.knee[0], b.knee[1], b.knee[2])
-            M4.id(m); M4.move(m, od[0], od[1], od[2]); M4.ry(m, k * 8f); M4.rx(m, tuck * 30f - st * 16f); bone(i + 2, m, k * b.ankle[0], b.ankle[1], b.ankle[2]) }
+            M4.id(m); M4.move(m, od[0], od[1], od[2]); M4.ry(m, k * 8f); M4.rx(m, tuck * 30f - st * 16f + lift * 30f); bone(i + 2, m, k * b.ankle[0], b.ankle[1], b.ankle[2]) }
         // ---- queue
         M4.copy(mHips, m); var tx = 0f; var ty = 0f; var tz = 0f
         for (k in 0..3) { val r = b.tail; M4.move(m, r[k * 3] - tx, r[k * 3 + 1] - ty, r[k * 3 + 2] - tz); tx = r[k * 3]; ty = r[k * 3 + 1]; tz = r[k * 3 + 2]; M4.ry(m, wag.v * 14f - lagX.v * 200f); M4.rx(m, swing.v * 0.18f + lagZ.v * 120f); M4.rz(m, wag.v * 5f); bone(Bone.TAIL + k, m, tx, ty, tz) }
@@ -189,15 +192,15 @@ internal class Rig(val hs: Int) {
 
     // ---- le visage
     private var top0 = 0.6f; private var bot0 = -0.7f; private var slant = 0f; private var arc = 0f; private var raise = 0f; private var frown = 0f; private var open = 0f
-    private fun face(n: Beast) { val b = n.a; var t = 0.66f; var u = -0.78f; var sl = 0.05f; var ar = 0f; var up = 0f; var fr = 0f; var op = 0f; var pup = 1f
+    private fun face(n: Beast) { val b = n.a; var t = 0.82f; var u = -0.90f; var sl = 0.04f; var ar = 0f; var up = 0.004f; var fr = -0.12f; var op = 0f; var pup = 1f
         when (mood) { Mood.CALM -> {}
-            Mood.GLAD -> { t = 0.74f; u = -0.52f; up = 0.008f; op = 0.17f }
+            Mood.GLAD -> { t = 0.88f; u = -0.64f; up = 0.010f; op = 0.17f }
             Mood.LAUGH -> { t = 0.34f; u = 0.34f; ar = 1f; up = 0.012f; op = 0.74f + 0.10f * sin(age * 32f) }
-            Mood.FIERCE -> { t = 0.40f; u = -0.50f; sl = -0.55f; fr = -0.50f; up = -0.010f; op = 0.16f }
-            Mood.WOW -> { t = 1.30f; u = -1.20f; up = 0.022f; fr = 0.18f; op = 0.62f; pup = 0.80f }
+            Mood.FIERCE -> { t = 0.62f; u = -0.62f; sl = -0.40f; fr = 0.40f; up = -0.008f; op = 0.16f }
+            Mood.WOW -> { t = 1.30f; u = -1.20f; up = 0.022f; fr = -0.06f; op = 0.62f; pup = 0.80f }
             Mood.OUCH -> { t = 0.02f; u = 0.02f; sl = -0.35f; fr = -0.35f; up = -0.008f; op = 0.45f }
-            Mood.DIZZY -> { t = 0.22f; u = -0.45f; fr = 0.35f; up = 0.006f; op = 0.30f }
-            Mood.SLEEP -> { t = -0.38f; u = -0.38f; fr = 0.20f; op = 0.10f + 0.10f * sin(age * 2f) } }
+            Mood.DIZZY -> { t = 0.22f; u = -0.45f; fr = -0.25f; up = 0.006f; op = 0.30f }
+            Mood.SLEEP -> { t = -0.38f; u = -0.38f; fr = -0.10f; op = 0.10f + 0.10f * sin(age * 2f) } }
         op = max(op, mouth * 1.1f); val k = 0.42f; top0 += (t - top0) * k; bot0 += (u - bot0) * k; slant += (sl - slant) * k; arc += (ar - arc) * k; raise += (up - raise) * k; frown += (fr - frown) * k; open += (op - open) * 0.5f
         val shut = 1f - blink; lids[0] = top0 * wide.coerceAtLeast(0.6f) + (-0.42f - top0) * shut * (1f - arc); lids[1] = bot0 + (-0.42f - bot0) * shut * (1f - arc); lids[2] = slant; lids[3] = arc
         gaze[0] = gx * 0.42f; gaze[1] = gy * 0.36f; if (mood == Mood.DIZZY) { gaze[0] = 0.32f * cos(age * 9f); gaze[1] = 0.32f * sin(age * 9f) }; gaze[2] = b.iris * (0.6f + 0.4f * pup); gaze[3] = b.pupil * pup; jaw[0] = open; brows[0] = raise * (b.eye[3] / 0.05f); brows[1] = frown }

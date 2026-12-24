@@ -163,7 +163,7 @@ uniform highp sampler3D uFur;      // R : cœur de chaque poil (1) vers son bord
 uniform vec4 uBrow; uniform vec2 uBrowAt;      // sourcils : place, demi-longueur, épaisseur ; levée, inclinaison
 float brow(vec3 o) {
     if (o.z < 0.05) return 0.0; vec2 q = vec2(abs(o.x) - uBrow.x, o.y - uBrow.y - uBrowAt.x); float c = cos(uBrowAt.y); float s = sin(uBrowAt.y); q = vec2(q.x * c + q.y * s, q.y * c - q.x * s); q.y += 3.0 * q.x * q.x;
-    return 1.0 - smoothstep(0.55, 1.25, length(vec2(q.x - clamp(q.x, -uBrow.z, uBrow.z), q.y)) / uBrow.w);
+    return 1.0 - smoothstep(0.35, 1.45, length(vec2(q.x - clamp(q.x, -uBrow.z, uBrow.z), q.y)) / uBrow.w);
 }
 """
 
@@ -180,7 +180,7 @@ void main() {
     float far = smoothstep(0.0045, 0.0095, length(fwidth(vObj)));      // poils plus fins que le pixel : on tend vers leur teinte moyenne, sans piquetis
     float e = f.r - (0.16 + 0.62 * h) + 0.075 * (14.0 / uShells - 1.0) + 0.05 * far; float a = clamp(e / max(fwidth(f.r), 0.04) * 0.9 + 0.5, 0.0, 1.0) * step(h, 1.0);
     if (a < 0.06) discard;
-    vec3 b = vCol.rgb * vCol.rgb * uTint.rgb * (1.0 - 0.72 * brow(vObj)); float root = mix(mix(0.42, 1.12, smoothstep(0.0, 0.85, vH)), 0.84, 0.75 * far);
+    vec3 b = vCol.rgb * vCol.rgb * uTint.rgb * (1.0 - 0.62 * brow(vObj)); float root = mix(mix(0.42, 1.12, smoothstep(0.0, 0.85, vH)), 0.84, 0.75 * far);
     vec3 c = b * vLit * root * mix(0.80 + 0.42 * f.g, 0.66 + 0.64 * tuft, 0.7 * far) + mix(b, vec3(dot(b, vec3(0.4))), 0.15) * vEdge * (0.4 + 1.2 * mix(vH, 0.55, 0.6 * far)) * 2.2 + vEdge * 0.045 * vH;
     float fg = 1.0 - exp(-max(length(vWp - uEye) - uFogK.y, 0.0) * uFogK.x); c = mix(c, uFog, clamp(fg, 0.0, 0.92)); c *= uExpo;
     frag = vec4(sqrt(clamp((c * (2.51 * c + 0.03)) / (c * (2.43 * c + 0.59) + 0.14), 0.0, 1.0)), a * uTint.a);
@@ -198,7 +198,7 @@ void main() {
     vec3 base = vCol.rgb * vCol.rgb; vec3 n = normalize(vN); float ao = vCol.a; vec3 c; float glow = 0.0;
     if (vKind < 0.5) {
         // sous le poil : sa couleur, plus sombre ; à nu (museau, oreille, coussinets), un velours très court
-        vec2 f = texture(uFur, vObj * 7.0).rg; float bare = 1.0 - smoothstep(0.004, 0.022, vLen); base *= 1.0 - 0.72 * brow(vObj);
+        vec2 f = texture(uFur, vObj * 7.0).rg; float bare = 1.0 - smoothstep(0.004, 0.022, vLen); base *= 1.0 - 0.62 * brow(vObj);
         vec3 b = base * mix(mix(0.45, 0.74, smoothstep(0.0045, 0.0095, length(fwidth(vObj)))), 0.86 + 0.28 * f.r * (0.5 + 0.5 * f.g), bare); float px = max(length(fwidth(vObj)) * 0.75, 1e-5); float inside = 0.0;
         if (uMouth2.w > 0.0 && vObj.z > uMouth.y) {
             // la gueule : un trait souple sous la truffe, qui s'ouvre sur du rose et une langue
@@ -224,11 +224,11 @@ void main() {
         vec3 w = vec3(0.86, 0.83, 0.78); float ir = uGaze.z; vec3 iris = uIris * uIris * (0.55 + 0.9 * smoothstep(0.25, 1.0, an / ir)) * (1.0 - 0.55 * smoothstep(0.80, 1.0, an / ir));
         iris *= 0.85 + 0.3 * texture(uNoise, vec2(atan(dot(d, V) - dot(g, V), dot(d, U) - dot(g, U)) * 0.32, 0.3)).b; vec3 e = mix(w, iris, aa(an - ir, px * 1.5)); e = mix(e, vec3(0.006), aa(an - uGaze.w, px * 1.5));
         // paupières : haut, bas, inclinaison ; elles se rejoignent en arc quand il rit
-        float tx = ex + 0.0; float top = uLid.x - uLid.z * tx - 0.30 * tx * tx * (1.0 - uLid.w) - uLid.w * 1.05 * tx * tx; float bot = uLid.y + 0.42 * tx * tx * (1.0 - uLid.w) - uLid.w * 1.05 * tx * tx;
-        float lid = max(ey - top, bot - ey); float shade = 1.0 - 0.62 * smoothstep(-0.42, 0.0, ey - top) - 0.18 * smoothstep(-0.2, 0.0, bot - ey);
+        float tx = ex + 0.0; float top = uLid.x - uLid.z * tx - 0.16 * tx * tx * (1.0 - uLid.w) - uLid.w * 1.05 * tx * tx; float bot = uLid.y + 0.26 * tx * tx * (1.0 - uLid.w) - uLid.w * 1.05 * tx * tx;
+        float lid = max(ey - top, bot - ey); float shade = 1.0 - 0.45 * smoothstep(-0.30, 0.0, ey - top) - 0.14 * smoothstep(-0.2, 0.0, bot - ey);
         vec3 v = normalize(uEye - vWp); vec3 lt = vLit * 0.45 + uSky * 0.55 + uKeyCol * 0.16; vec3 rv = reflect(-v, n);
-        vec3 ball = e * lt * shade; vec3 hl = normalize(normalize(vec3(-0.45, 0.62, 0.0) + v * 1.4)); ball += vec3(1.0, 0.97, 0.90) * 2.2 * aa((acos(clamp(dot(n, hl), -1.0, 1.0)) - 0.17), px * 1.5) * step(0.45, shade); ball += uSky * 0.20 * smoothstep(0.3, 0.9, rv.y) * shade;
-        vec3 skin = uLidCol * uLidCol * vLit * (0.75 + 0.25 * smoothstep(0.0, 0.35, lid)); float ink = aa(abs(lid - 0.02) - 0.050 - 0.05 * uLid.w, px * 1.5); skin = mix(skin, vec3(0.012, 0.008, 0.008), ink * 0.9);
+        vec3 ball = e * lt * shade; vec3 hl = normalize(normalize(vec3(-0.45, 0.62, 0.0) + v * 1.4)); ball += vec3(1.0, 0.97, 0.90) * 2.2 * aa((acos(clamp(dot(n, hl), -1.0, 1.0)) - 0.20), px * 1.5) * step(0.45, shade); vec3 h2 = normalize(normalize(vec3(0.5, -0.45, 0.0)) * 0.9 + v * 1.4); ball += vec3(0.80, 0.86, 0.95) * 0.75 * aa((acos(clamp(dot(n, h2), -1.0, 1.0)) - 0.085), px * 1.5); ball += uSky * 0.20 * smoothstep(0.3, 0.9, rv.y) * shade;
+        vec3 skin = uLidCol * uLidCol * vLit * (0.75 + 0.25 * smoothstep(0.0, 0.35, lid)); float ink = aa(abs(lid - 0.02) - 0.034 - 0.06 * uLid.w, px * 1.5); skin = mix(skin, vec3(0.012, 0.008, 0.008), ink * 0.9);
         c = mix(ball, skin, aa(-lid, px * 1.5));
     } else {
         float trans = 0.0; float gloss = fract(vUV.x); int m = int(vUV.x); if (m == 3 || m == 4) n = faceforward(n, vWp - uEye, n); matter(m, vObj, abs(normalize(vRn)), base, n, ao, trans);

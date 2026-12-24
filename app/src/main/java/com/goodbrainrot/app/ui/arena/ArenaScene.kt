@@ -257,9 +257,9 @@ internal class ArenaScene(first: Buddy, growth: Int, private val picture: (Strin
         // plus il rit, plus il se tortille
         val giggle = sstep(0.55f, 0.95f, f.laugh)
         when (f.act) {
-            Act.READY -> { r.stepL = max(0f, sin(clock * 7f + sd)) * 0.35f; r.stepR = max(0f, -sin(clock * 7f + sd)) * 0.35f; r.rollTo = 3f * sin(clock * 7f + sd); r.mood = if (giggle > 0.5f) Mood.LAUGH else if (f.ready >= 0f) Mood.GLAD else Mood.CALM
+            Act.READY -> { stance(r, sd); r.mood = if (giggle > 0.5f) Mood.LAUGH else if (f.ready >= 0f) Mood.GLAD else Mood.CALM
                 // ce qu'il tient reste levé, à l'écart des visages
-                if (f.side < 0) { r.ha = 14f + 5f * sin(clock * 3.1f); r.hz = -0.02f; r.hx = 0.50f; r.hy = 0.80f + 0.02f * sin(clock * 3.1f); r.hout = 6f } else { r.ha = -4f + 5f * sin(clock * 2.7f); r.hz = -0.12f; r.hx = 0.50f; r.hy = 0.80f + 0.02f * sin(clock * 2.7f); r.hout = -6f }
+                if (f.side < 0) { r.ha = 34f + 6f * sin(clock * 2.1f); r.hz = -0.04f; r.hx = 0.46f; r.hy = 0.80f + 0.02f * sin(clock * 3.1f); r.hout = 6f } else { r.ha = 16f + 6f * sin(clock * 1.9f); r.hz = -0.12f; r.hx = 0.44f; r.hy = 0.80f + 0.02f * sin(clock * 2.7f); r.hout = -6f }
                 if (giggle > 0f) { r.squashTo = 1f + 0.05f * giggle * sin(clock * 30f); r.headNod = -6f * giggle }
                 if (other.act == Act.WINDUP && f.side < 0) r.mood = Mood.WOW }
             Act.WINDUP -> { val k = (t / f.b.windup).coerceIn(0f, 1f); r.leanTo = -14f - 8f * k; r.twistTo = sd * 26f; r.squashTo = 0.90f - 0.10f * k; r.hx = 0.38f; r.hy = 1.02f; r.hz = -0.16f; r.ha = -48f - 22f * k + 5f * k * sin(t * 44f); r.ox = 0.34f; r.oy = 0.62f; r.oz = 0.36f; r.mood = Mood.FIERCE; r.quick = 11f; r.rollTo = 2.5f * k * sin(t * 40f); r.stepR = 0.4f * k }
@@ -276,6 +276,16 @@ internal class ArenaScene(first: Buddy, growth: Int, private val picture: (Strin
             Act.OUT -> outside(r, f, t)
         }
         if (f.act == Act.CAST && s.done && t > f.cast.dur * 0.85f) party(r, t - f.cast.dur * 0.85f, sd)
+    }
+    /** En garde : les lourds, bas sur leurs pattes, passent d'un pied sur l'autre ; les légers sautillent sur la pointe. */
+    private fun stance(r: Rig, sd: Int) {
+        val kind = (if (r === meRig) meBeast else foeBeast)?.look?.kind; val light = kind == Kind.FLOP || kind == Kind.CREST || kind == Kind.PRANCE || kind == Kind.ASTRO || kind == Kind.DROP
+        val b = sin(clock * (if (light) 2.6f else 2.9f) + sd * 1.3f)
+        if (light) { val u = (clock * 1.55f + 0.3f * sd + 1f) % 1f; val up = if (u < 0.55f) 4f * (u / 0.55f) * (1f - u / 0.55f) else 0f; r.bob = 0.085f * up; r.tuck = 0.22f * up; r.heels = 0.9f; r.crouch = 0.045f * (1f - up); r.spread = 0.045f; r.stagger = 0.07f; r.shift = 0.02f * b; r.leanTo = 9f; r.squashTo = 1f + 0.05f * up - (if (u in 0.55f..0.72f) 0.06f else 0f); r.rollTo = 3f * b
+            r.ox = 0.56f + 0.02f * b; r.oy = 0.62f + 0.10f * up; r.oz = 0.10f }
+        else { r.spread = 0.085f; r.stagger = 0.075f; r.crouch = 0.055f + 0.012f * abs(b); r.shift = 0.060f * b; r.leanTo = 7f; r.rollTo = -4f * b; r.twistTo = 5f * sin(clock * 1.45f); r.stepL = max(0f, -b - 0.55f) * 0.7f; r.stepR = max(0f, b - 0.55f) * 0.7f
+            r.ox = 0.58f; r.oy = 0.60f + 0.05f * b; r.oz = 0.14f }
+        r.headTilt = 4f * sin(clock * 1.1f + sd)
     }
     private fun party(r: Rig, t: Float, sd: Int) {
         r.yaw = -sd * FACE * (1f - sstep(0.1f, 0.6f, t)); val u = (t / 0.56f) % 1f; r.y = 0.46f * 4f * u * (1f - u); r.squashTo = if (u < 0.12f || u > 0.9f) 0.80f else 1.10f; r.tuck = 0.7f * sin(PI.toFloat() * u); r.mood = Mood.LAUGH
@@ -305,7 +315,7 @@ internal class ArenaScene(first: Buddy, growth: Int, private val picture: (Strin
         // un numéro très haut : on recule juste assez pour le contenir, sans lâcher le sol
         if (show.tall > 0f && k > 0.9f) { val h = max(1.70f / asp, 1.58f) * z; if (show.tall > fy + h * (1f - fightY)) { val low = 0.86f - 1.58f * (1f + fightY); val hh = (show.tall - low) / 2f; if (hh > h) z *= hh / h; fy = show.tall - max(hh, h) * (1f - fightY) } }
         focusX += (fx - focusX) * (1f - exp(-dt * 4f)); focusY += (fy - focusY) * (1f - exp(-dt * 4f)); zoom += (z - zoom) * (1f - exp(-dt * 5f))
-        val dF = max(1.42f / (th * asp), 1.50f / th) * zoom
+        val dF = max(1.24f / (th * asp), 1.32f / th) * zoom
         val dP = max(0.98f / (th * asp), 1.05f / th) * petZoom
         val d = dP + (dF - dP) * k; camD = d
         val a = (0.05f * sin(clock * 0.23f)) * k - 0.16f * k + 0.10f * sin(clock * 0.31f) * (1f - k) + (if (phase == Phase.INTRO) -0.5f * (1f - sstep(0f, 2.4f, intro)) else 0f); camA = a
@@ -314,7 +324,7 @@ internal class ArenaScene(first: Buddy, growth: Int, private val picture: (Strin
         val sh = (petY * (1f - k) + fightY * k); val hx = petX * (1f - k)
         val ca = cos(a); val sa = sin(a); val off = -hx * d * th * asp                      // le compagnon se range d'un côté quand le menu occupe l'autre
         camera(tx + off * ca + sa * cos(el) * d + sx * ca, ty + sin(el) * d + sy, ca * cos(el) * d - off * sa, tx + off * ca + sx * 0.5f, ty + sy * 0.5f, -off * sa, fov, 0.4f, 90f, -sh)
-        light.focusNear = d - 1.7f; light.focusFar = d + 1.9f + 1.4f * k; light.blurNear = 0.26f; light.blurFar = 0.16f
+        light.focusNear = d - 2.9f; light.focusFar = d + 1.9f + 1.4f * k; light.blurNear = 0.16f; light.blurFar = 0.16f
     }
     private fun lighting() {
         // de loin, dix couches de poils se voient comme quatorze : les plus fines sont pour les gros plans du menu
@@ -423,7 +433,7 @@ internal class ArenaScene(first: Buddy, growth: Int, private val picture: (Strin
         private val CLOSE = intArrayOf(14, 10, 8); private val AFAR = intArrayOf(10, 8, 7)
         /** Cran d'allègement trouvé sur ce téléphone. */
         private var step = 0
-        const val CLEARING = 0; const val GARDEN = 1; const val MARK = 0.78f; const val FACE = 56f
+        const val CLEARING = 0; const val GARDEN = 1; const val MARK = 0.78f; const val FACE = 51f
             const val PUFF = 1; const val STAR = 2; const val HEART = 3; const val NOTE = 4; const val PAPER = 5; const val PETAL = 6; const val GLOW = 7; const val FOAM = 8; const val ZED = 9
         /** Les feuilles d'automne qui pleuvent sur le vainqueur. */
         val FLAGS = listOf(rgb(0xD9862C), rgb(0xE8B23C), rgb(0xB4512A), rgb(0x9AA83C), rgb(0xC96A2E))
