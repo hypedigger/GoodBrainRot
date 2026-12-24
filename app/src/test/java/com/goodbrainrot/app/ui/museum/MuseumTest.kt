@@ -1,0 +1,54 @@
+package com.goodbrainrot.app.ui.museum
+
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import java.io.File
+import kotlin.math.abs
+import kotlin.math.hypot
+
+/** Le musée vivant : des modèles entiers, des pieds qui ne glissent pas, une galerie où personne ne se touche. */
+class MuseumTest {
+    private fun model(k: Kind) = Model(File("src/main/assets/museum/${k.id}.mus").readBytes())
+
+    @Test fun everyModelIsWhole() {
+        for (k in Kind.entries) { val m = model(k)
+            assertTrue("${k.id} bones", m.nb in 1..MuseumShaders.MAX_BONES); assertTrue("${k.id} root", m.bone("root") >= 0)
+            for (b in 0 until m.nb) assertTrue("${k.id} parents first", m.parent[b] < b)
+            assertTrue("${k.id} light enough", m.nv in 100..60000); assertTrue(File("src/main/assets/museum/${k.id}_c.webp").exists())
+            if (!k.people) { assertTrue("${k.id} head", m.bone("head") >= 0); assertEquals("${k.id} eyes", 2, m.eyes) }
+        }
+    }
+    /** Chaque os répond à une phrase : on ne touche jamais dans le vide. */
+    @Test fun everyBoneTellsSomething() {
+        for (k in Kind.ANIMALS) { val m = model(k); assertEquals("${k.id} last part takes the rest", "", k.parts.last().bones.last())
+            val names = (0 until m.nb).map { m.names[it] }; val used = names.mapNotNull { n -> k.parts.firstOrNull { p -> p.bones.any { n.startsWith(it) } } }.toSet(); assertEquals("${k.id}: every part can be touched", k.parts.size, used.size); assertEquals("${k.id}: one sentence per part", k.parts.size, k.parts.map { it.say }.toSet().size) }
+    }
+    /** Un pied posé ne bouge plus, et ne s'enfonce pas. */
+    @Test fun feetStayPut() {
+        for (k in Kind.ANIMALS) { val m = model(k); val l = Life(m, k.manner, 3); if (l.legCount == 0) continue
+            val a = FloatArray(3); val was = Array(l.legCount) { FloatArray(3) }; val down = BooleanArray(l.legCount); var walked = 0f
+            for (i in 0 until l.legCount) l.footAt(i, was[i])
+            l.stroll(k.manner.stride * 3)
+            repeat(1500) { l.step(1 / 60f); walked = maxOf(walked, l.speed); for (i in 0 until l.legCount) { l.footAt(i, a); if (down[i] && l.planted(i)) assertTrue("${k.id} foot $i slides", hypot(a[0] - was[i][0], a[2] - was[i][2]) < 1e-4f && abs(a[1] - was[i][1]) < 1e-3f); down[i] = l.planted(i); a.copyInto(was[i]) } }
+            assertTrue("${k.id} walks", walked > 0.5f * k.manner.speed) }
+    }
+    /** Aucune pose folle : tout os reste près du corps, quel que soit le geste. */
+    @Test fun gesturesStaySane() {
+        for (k in Kind.ANIMALS) for (g in Act.entries) { val m = model(k); val l = Life(m, k.manner, 5); l.stand(0f, 0f, 0f); l.play(g); val p = FloatArray(3)
+            repeat(300) { l.step(1 / 60f); for (b in 0 until m.nb) { l.rig.pivotAt(b, p); assertTrue("${k.id} $g ${m.names[b]}", p.all { it.isFinite() && abs(it) < l.size * 1.7f }) } }
+            assertFalse("${k.id} $g ends", l.calling) }
+    }
+    /** La galerie : côte à côte, sans se toucher. */
+    @Test fun nobodyOverlaps() {
+        val all = Kind.entries.map { Guest(it, model(it), null, null) }
+        for (k in Kind.ANIMALS) { Lineup.set(all, k); val s = all.map { val r = if (it.kind == Kind.CHILD) it.life.wide / 2 else it.life.half; Triple(it.x - r, it.x + r, it.kind.id) }.sortedBy { it.first }
+            for (i in 1 until s.size) assertTrue("${k.id}: ${s[i - 1].third} / ${s[i].third}", s[i].first >= s[i - 1].second - 1e-3f) }
+    }
+    /** Les vraies tailles, en mètres (hauteur ou longueur) : une erreur d'échelle ne passe pas. */
+    @Test fun trueSizes() {
+        fun box(k: Kind) = Life(model(k), k.manner).let { Triple(it.height, it.half * 2, it.wide) }
+        assertEquals(1.16f, box(Kind.CHILD).first, 0.04f); assertEquals(4.0f, box(Kind.CAR).second, 0.25f)
+    }
+}
