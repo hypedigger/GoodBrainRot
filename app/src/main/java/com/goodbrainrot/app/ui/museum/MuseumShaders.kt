@@ -86,7 +86,7 @@ void main(){
   float thin=vEx.w; c+=alb*vec3(1.0,0.42,0.26)*uSunCol*thin*0.35*clamp(-nl,0.0,1.0)*(0.3+0.7*s);
   vec3 H=normalize(V+uSun); float nh=max(dot(n,H),0.0), nv=max(dot(n,V),0.02); float a2=rough*rough*rough*rough+1e-4; float D=a2/(3.14159*pow(nh*nh*(a2-1.0)+1.0,2.0)); float F=0.04+0.96*pow(1.0-max(dot(H,V),0.0),5.0); float Vis=0.25/mix(nv,1.0,rough);
   c+=uSunCol*min(D*F*Vis,6.0)*clamp(nl,0.0,1.0)*s*(1.0-0.75*step(0.5,uFur.x));
-  vec3 R=reflect(-V,n); float fr=0.04+(1.0-rough)*0.55*pow(1.0-nv,5.0); c+=pano(R,mix(2.0,7.5,rough))*uSky.y*fr*ao*mix(0.8,4.5,eye);
+  vec3 R=reflect(-V,n); float fr=0.04+(1.0-rough)*0.55*pow(1.0-nv,5.0); c+=pano(R,mix(2.0,7.5,rough))*uSky.y*fr*ao*mix(0.8,1.3,eye);
   c+=around(n)*alb*uMat.z*pow(1.0-nv,3.0)*2.2+uSunCol*alb*uMat.z*pow(1.0-nv,3.0)*0.8*clamp(nl+0.4,0.0,1.0)*s;
   c+=alb*uGlow*(0.5+0.5*sin(uTime*7.0));
   o=done(air(c,vW));
