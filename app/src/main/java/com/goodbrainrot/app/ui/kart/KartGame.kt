@@ -336,13 +336,17 @@ internal class KartGame(val track: KartTrack, vehicle: Int, val diff: Int, seed:
     }
 
     private fun finish() {
-        rank(); finished = true
-        // ceux qui roulent encore arrivent à l'allure où ils sont, dans l'ordre où ils sont
+        rank()
+        // d'abord les arrivés, à leur heure (un rival passé avant peut s'être fait doubler après la ligne) ; ceux qui roulent encore
+        // arrivent à l'allure où ils sont, dans l'ordre où ils sont
         var last = raceT
-        for (k in karts.sortedBy { it.place }) {
+        val (home, away) = karts.sortedBy { it.place }.partition { it.time > 0f }
+        for ((i, k) in (home.sortedBy { it.time } + away).withIndex()) {
+            k.place = i + 1
             if (k.time == 0f) k.time = max(last + 0.12f, raceT + (goal - k.s) / max(8f, k.top)); last = k.time
             results.add(VResult(k.veh, k.me, k.time, if (k.me) -1 else k.id))
         }
+        finished = true                      // (en dernier : l'écran qui voit la fin trouve le classement complet)
         ev(KEvent.FINISH, me.place)
     }
 

@@ -14,7 +14,13 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.onClick
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -125,7 +131,9 @@ internal fun BoostButton(g: VGauge, frame: Int, modifier: Modifier = Modifier, o
     val full = g.boost >= g.boostSeg - 0.01f
     val burst = (now - fx.fullAt) / 0.75f                                  // 0..1 pendant l'éclat « jauge pleine »
     val sc = (if (on) 0.93f else if (full) 1f + 0.035f * sin(now * 7f) else 1f) * readyPunch(burst, 0.26f)
-    Box(modifier.size(100.dp).scale(sc).pointerInput(Unit) { detectTapGestures(onPress = { onTap() }) },   // (au contact du doigt : réponse immédiate)
+    // (« recommencer » change de partie sans refaire le bouton : toujours le dernier [onTap] reçu, jamais celui de la partie d'avant)
+    val tap by rememberUpdatedState(onTap)
+    Box(modifier.size(100.dp).scale(sc).semantics(mergeDescendants = true) { role = Role.Button; onClick { tap(); true } }.pointerInput(Unit) { detectTapGestures(onPress = { tap() }) },   // (au contact du doigt : réponse immédiate)
         contentAlignment = Alignment.Center) {
         Canvas(Modifier.fillMaxSize()) {
             val w = size.width; val c = center; val rad = w / 2f
