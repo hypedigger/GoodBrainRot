@@ -82,7 +82,7 @@ class SampleInstrument(private val folder: String) {
 object Instruments {
     val piano = SampleInstrument("piano")
     val xylophone = SampleInstrument("xylophone")
-    private val sets = HashMap<String, SampleInstrument>()
+    private val sets = java.util.concurrent.ConcurrentHashMap<String, SampleInstrument>()      // (l'écran, le quiz et leurs chargements y puisent de plusieurs fils)
 
     /** Set de guitare/basse (acoustic, electric, nylon, bass). */
     fun guitarSet(set: String): SampleInstrument =
