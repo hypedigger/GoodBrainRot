@@ -77,6 +77,12 @@ import com.goodbrainrot.app.audio.SoundEngine
 import com.goodbrainrot.app.audio.Tts
 import com.goodbrainrot.app.data.ChildData
 import com.goodbrainrot.app.ui.BackButton
+import com.goodbrainrot.app.ui.DarkEdges
+import com.goodbrainrot.app.ui.bleed
+import com.goodbrainrot.app.ui.unbleed
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.safeDrawing
 import com.goodbrainrot.app.ui.KeepFullFrameRate
 import com.goodbrainrot.app.ui.LearnInstrument
 import com.goodbrainrot.app.ui.PaperTitle
@@ -172,7 +178,11 @@ fun PartyScreen(onBack: () -> Unit) {
         }
     }
 
-    Box(Modifier.fillMaxSize().background(Color(0xFFE9A6B8))) {
+    DarkEdges()
+    BoxWithConstraints(Modifier.bleed().fillMaxSize().background(Color(0xFFE9A6B8))) {
+        // debout, le bouton passe sous le gâteau ; couché, à côté : la scène lui laisse sa place
+        val safe = WindowInsets.safeDrawing.asPaddingValues(); val land = maxWidth > maxHeight; val big = minOf(maxWidth, maxHeight) >= 600.dp
+        scene.free((safe.calculateTopPadding() + (if (land) 6.dp else 30.dp)) / maxHeight, (safe.calculateBottomPadding() + (if (land) 8.dp else if (big) 102.dp else 88.dp)) / maxHeight)
         ToySurface(scene, Modifier.fillMaxSize())
         Box(Modifier.fillMaxSize().pointerInput(scene) {
             awaitEachGesture {
@@ -185,9 +195,11 @@ fun PartyScreen(onBack: () -> Unit) {
                 scene.release()
             }
         })
+        Box(Modifier.fillMaxSize().unbleed()) {
         PartyUi(real, out, ready && !out && !asking, hearing, mic, { scene.breath }, onMic = { if (mic) choose(false) else if (breath.allowed) choose(true) else asking = true }, onRelight = { scene.relight(); out = false })
         AnimatedVisibility(asking, Modifier.align(Alignment.Center), enter = fadeIn(), exit = fadeOut()) { MicCard(onYes = { ask.launch(Manifest.permission.RECORD_AUDIO) }, onNo = { choose(false) }) }
         BackButton(onBack = onBack, modifier = Modifier.align(Alignment.TopStart).padding(start = 4.dp))
+        }
     }
 }
 
@@ -202,7 +214,7 @@ private fun BoxScope.PartyUi(real: Boolean, out: Boolean, blowing: Boolean, hear
             else Column(Modifier.padding(top = 46.dp).padding(horizontal = 12.dp)) { PaperTitle(title.substring(0, cut), Modifier.fillMaxWidth().height(if (big) 96.dp else 62.dp)); PaperTitle(title.substring(cut + 1), Modifier.fillMaxWidth().height(if (big) 96.dp else 62.dp)) }
         }
         val pad = if (land && !big) 8.dp else 22.dp
-        AnimatedVisibility(blowing, Modifier.align(Alignment.BottomCenter).padding(bottom = pad), enter = fadeIn() + scaleIn(spring(0.6f, 300f)), exit = fadeOut()) {
+        AnimatedVisibility(blowing, Modifier.align(if (land) Alignment.BottomEnd else Alignment.BottomCenter).padding(bottom = pad, end = if (land) 16.dp else 0.dp), enter = fadeIn() + scaleIn(spring(0.6f, 300f)), exit = fadeOut()) {
             val time = remember { mutableFloatStateOf(0f) }
             LaunchedEffect(Unit) { val t0 = withFrameNanos { it }; while (true) withFrameNanos { time.floatValue = (it - t0) / 1e9f } }
             Row(Modifier.menuGlass(26.dp).height(if (big) 64.dp else 52.dp).padding(horizontal = 18.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
