@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Color Hunter: the camera reads the colors of things at home and cuts them out as stickers. Spoken aloud: hunt_say_* and hunt_name_* -->
+<resources>
+    <string name="activity_hunt">El cazador de colores</string>
+    <string name="hunt_say_red">¡Búscame algo rojo!</string>
+    <string name="hunt_say_orange">¡Búscame algo naranja!</string>
+    <string name="hunt_say_yellow">¡Búscame algo amarillo!</string>
+    <string name="hunt_say_green">¡Búscame algo verde!</string>
+    <string name="hunt_say_blue">¡Búscame algo azul!</string>
+    <string name="hunt_say_purple">¡Búscame algo morado!</string>
+    <string name="hunt_say_pink">¡Búscame algo rosa!</string>
+    <string name="hunt_say_brown">¡Búscame algo marrón!</string>
+    <string name="hunt_say_then_red">¡Y ahora, algo rojo!</string>
+    <string name="hunt_say_then_orange">¡Y ahora, algo naranja!</string>
+    <string name="hunt_say_then_yellow">¡Y ahora, algo amarillo!</string>
+    <string name="hunt_say_then_green">¡Y ahora, algo verde!</string>
+    <string name="hunt_say_then_blue">¡Y ahora, algo azul!</string>
+    <string name="hunt_say_then_purple">¡Y ahora, algo morado!</string>
+    <string name="hunt_say_then_pink">¡Y ahora, algo rosa!</string>
+    <string name="hunt_say_then_brown">¡Y ahora, algo marrón!</string>
+    <string name="hunt_say_light_blue">¡Búscame algo azul claro!</string>
+    <string name="hunt_say_dark_blue">¡Búscame algo azul oscuro!</string>
+    <string name="hunt_say_light_green">¡Búscame algo verde claro!</string>
+    <string name="hunt_say_dark_green">¡Búscame algo verde oscuro!</string>
+    <string name="hunt_say_round">¡Búscame algo redondo!</string>
+    <string name="hunt_say_how">¡Pon el círculo sobre un objeto y no te muevas!</string>
+    <string name="hunt_say_rainbow">¡Has encontrado todos los colores del arcoíris!</string>
+    <string name="hunt_name_light_blue">Azul claro</string>
+    <string name="hunt_name_dark_blue">Azul oscuro</string>
+    <string name="hunt_name_light_green">Verde claro</string>
+    <string name="hunt_name_dark_green">Verde oscuro</string>
+    <string name="hunt_or">¿%1$s o %2$s?</string>
+    <string name="hunt_dark">¡Enciende la luz!</string>
+    <string name="hunt_closer">Acércate un poco</string>
+    <string name="hunt_front">Míralo bien de frente</string>
+    <string name="hunt_drag">Desliza el círculo</string>
+    <string name="hunt_finds">Mis hallazgos</string>
+    <string name="hunt_empty">Aquí estarán tus hallazgos</string>
+    <string name="hunt_full">El álbum está lleno. Borra algunas pegatinas para hacer sitio.</string>
+    <string name="hunt_round">Redondo</string>
+    <string name="hunt_why">Tu hijo o hija apunta con la cámara a objetos de la casa y los convierte en pegatinas. Las imágenes se quedan en este dispositivo: no se envía nada.</string>
+    <string name="hunt_use_camera">Usar la cámara</string>
+    <string name="hunt_parent">La cámara solo sirve para leer los colores y recortar las pegatinas: se quedan en la aplicación, en este dispositivo, y no se envía nada.</string>
+    <string name="hunt_count">Pegatinas guardadas: %1$d</string>
+    <string name="hunt_delete">Borrar estas pegatinas</string>
+    <string name="hunt_delete_text">Se borrarán todas las pegatinas del cazador de colores de %1$s. Esta acción no se puede deshacer.</string>
+    <string name="hunt_progress">Arcoíris: %1$d colores de %2$d</string>
+    <string name="hunt_room">Casa dibujada</string>
+    <string name="hunt_other">Otra cosa</string>
+</resources>

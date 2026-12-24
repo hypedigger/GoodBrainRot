@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Color Hunter: the camera reads the colors of things at home and cuts them out as stickers. Spoken aloud: hunt_say_* and hunt_name_* -->
+<resources>
+    <string name="activity_hunt">Охотник за цветом</string>
+    <string name="hunt_say_red">Найди что-нибудь красное!</string>
+    <string name="hunt_say_orange">Найди что-нибудь оранжевое!</string>
+    <string name="hunt_say_yellow">Найди что-нибудь жёлтое!</string>
+    <string name="hunt_say_green">Найди что-нибудь зелёное!</string>
+    <string name="hunt_say_blue">Найди что-нибудь синее или голубое!</string>
+    <string name="hunt_say_purple">Найди что-нибудь фиолетовое!</string>
+    <string name="hunt_say_pink">Найди что-нибудь розовое!</string>
+    <string name="hunt_say_brown">Найди что-нибудь коричневое!</string>
+    <string name="hunt_say_then_red">А теперь что-нибудь красное!</string>
+    <string name="hunt_say_then_orange">А теперь что-нибудь оранжевое!</string>
+    <string name="hunt_say_then_yellow">А теперь что-нибудь жёлтое!</string>
+    <string name="hunt_say_then_green">А теперь что-нибудь зелёное!</string>
+    <string name="hunt_say_then_blue">А теперь что-нибудь синее или голубое!</string>
+    <string name="hunt_say_then_purple">А теперь что-нибудь фиолетовое!</string>
+    <string name="hunt_say_then_pink">А теперь что-нибудь розовое!</string>
+    <string name="hunt_say_then_brown">А теперь что-нибудь коричневое!</string>
+    <string name="hunt_say_light_blue">Найди что-нибудь голубое!</string>
+    <string name="hunt_say_dark_blue">Найди что-нибудь тёмно-синее!</string>
+    <string name="hunt_say_light_green">Найди что-нибудь светло-зелёное!</string>
+    <string name="hunt_say_dark_green">Найди что-нибудь тёмно-зелёное!</string>
+    <string name="hunt_say_round">Найди что-нибудь круглое!</string>
+    <string name="hunt_say_how">Наведи кружок на предмет и замри!</string>
+    <string name="hunt_say_rainbow">У тебя все цвета радуги!</string>
+    <string name="hunt_name_light_blue">Голубой</string>
+    <string name="hunt_name_dark_blue">Тёмно-синий</string>
+    <string name="hunt_name_light_green">Светло-зелёный</string>
+    <string name="hunt_name_dark_green">Тёмно-зелёный</string>
+    <string name="hunt_or">%1$s или %2$s?</string>
+    <string name="hunt_dark">Включи свет!</string>
+    <string name="hunt_closer">Подойди чуть ближе</string>
+    <string name="hunt_front">Посмотри на него прямо</string>
+    <string name="hunt_drag">Двигай кружок</string>
+    <string name="hunt_finds">Мои находки</string>
+    <string name="hunt_empty">Здесь будут твои находки</string>
+    <string name="hunt_full">Альбом заполнен. Сотри несколько наклеек, чтобы освободить место.</string>
+    <string name="hunt_round">Круглое</string>
+    <string name="hunt_why">Ребёнок наводит камеру на предметы дома и превращает их в наклейки. Снимки остаются на этом устройстве: ничего не отправляется.</string>
+    <string name="hunt_use_camera">Включить камеру</string>
+    <string name="hunt_parent">Камера нужна только для того, чтобы определять цвета и вырезать наклейки: они остаются в приложении, на этом устройстве, и ничего не отправляется.</string>
+    <string name="hunt_count">Сохранено наклеек: %1$d</string>
+    <string name="hunt_delete">Стереть эти наклейки</string>
+    <string name="hunt_delete_text">Все наклейки охотника за цветом (%1$s) будут стёрты. Это действие нельзя отменить.</string>
+    <string name="hunt_progress">Радуга: %1$d из %2$d цветов</string>
+    <string name="hunt_room">Нарисованный дом</string>
+    <string name="hunt_other">Что-то другое</string>
+</resources>

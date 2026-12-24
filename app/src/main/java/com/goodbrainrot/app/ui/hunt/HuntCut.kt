@@ -30,8 +30,14 @@ internal object Scissors {
     /** [ax], [ay], [ar] : le viseur dans la photo. [tint] : la lumière de la pièce, pour des couleurs franches sur l'autocollant. */
     fun cut(p: Photo, ax: Float, ay: Float, ar: Float, tint: Light = Light.NONE): Cutout {
         val m = min(p.w, p.h).toFloat(); var best: Try? = null
-        for (k in floatArrayOf(0.96f, 0.68f, 0.46f)) { val s = max(m * k, ar * 2.6f).coerceAtMost(m); val t = attempt(p, ax, ay, ar, s) ?: continue; if (best == null || t.score > best.score + 0.02f) best = t; if (t.score > 0.86f) break }
+        for (k in floatArrayOf(0.96f, 0.68f, 0.46f, 0.3f)) { val s = max(m * k, ar * 2.6f).coerceAtMost(m); val t = attempt(p, ax, ay, ar, s) ?: continue; if (best == null || t.score > best.score + 0.02f) best = t; if (t.score > 0.86f) break }
         val b = best; return if (b != null && b.score >= GOOD) print(p, b, tint) else patch(p, ax, ay, max(ar * 2.7f, m * 0.21f), tint, b?.score ?: 0f)
+    }
+
+    /** L'objet visé est-il rond ? Seulement si son contour est net : un mur ne l'est jamais. */
+    fun round(p: Photo, ax: Float, ay: Float, ar: Float): Boolean {
+        val m = min(p.w, p.h).toFloat(); for (k in floatArrayOf(0.96f, 0.6f)) { val t = attempt(p, ax, ay, ar, max(m * k, ar * 2.6f).coerceAtMost(m)) ?: continue; if (t.score > 0.74f) return t.round }
+        return false
     }
 
     // ------------------------------------------------------------------ une fenêtre
@@ -69,7 +75,9 @@ internal object Scissors {
         // les points sûrs du viseur, en un seul morceau, sans trous
         val main = tidy(label, N, seed.firstOrNull { label[it] && fixed[it].toInt() == 1 } ?: return null)
         val s = judge(f, main, N, cx, cy) ?: return null
-        return Try(x0, y0, size, main, s, rounded(main, N))
+        // la couleur visée doit tenir une bonne place : sinon, c'est l'objet avec tout son voisinage
+        var all = 0; var same = 0; for (i in main.indices) if (main[i]) { all++; if (hypot(f[i * 3 + 1] - mid[1], f[i * 3 + 2] - mid[2]) + 0.25f * abs(f[i * 3] - mid[0]) < 11f) same++ }
+        return Try(x0, y0, size, main, s * (0.5f + 0.5f * (same / (all * 0.5f)).coerceAtMost(1f)), rounded(main, N))
     }
 
     /** Trois nombres par case : clarté (qui compte moins : une ombre ne fait pas un objet), et les deux axes de couleur. */
@@ -92,12 +100,23 @@ internal object Scissors {
         var m = src
         // ouverture légère : un câble ou une ombre fine ne reste pas accroché
         val thin = BooleanArray(n * n) { i -> val x = i % n; val y = i / n; m[i] && x > 0 && y > 0 && x < n - 1 && y < n - 1 && m[i - 1] && m[i + 1] && m[i - n] && m[i + n] }
-        if (thin[from]) { val core = piece(thin, n, from); val out = BooleanArray(n * n); for (i in core.indices) if (core[i]) { out[i] = true; out[i - 1] = true; out[i + 1] = true; out[i - n] = true; out[i + n] = true }; m = out } else m = piece(m, n, from)
+        if (thin[from]) { val core = piece(thin, n, from); val out = BooleanArray(n * n); for (i in core.indices) if (core[i]) { out[i] = true; out[i - 1] = true; out[i + 1] = true; out[i - n] = true; out[i + n] = true }; handles(m, out, n); m = out } else m = piece(m, n, from)
         val back = BooleanArray(n * n) { !m[it] }; val outside = BooleanArray(n * n); val q = IntArray(n * n); var h = 0; var t = 0
         fun see(i: Int) { if (back[i] && !outside[i]) { outside[i] = true; q[t++] = i } }
         for (k in 0 until n) { see(k); see((n - 1) * n + k); see(k * n); see(k * n + n - 1) }
         while (h < t) { val i = q[h++]; val x = i % n; if (x > 0) see(i - 1); if (x < n - 1) see(i + 1); if (i >= n) see(i - n); if (i < n * (n - 1)) see(i + n) }
         return BooleanArray(n * n) { !outside[it] }
+    }
+    /** Rend à l'objet [out] les parties fines de [m] qui le touchent en deux endroits éloignés : l'anse d'une tasse, d'un panier. */
+    private fun handles(m: BooleanArray, out: BooleanArray, n: Int) {
+        val seen = BooleanArray(n * n); val body = out.copyOf()
+        for (s in m.indices) { if (!m[s] || body[s] || seen[s]) continue
+            val part = ArrayList<Int>(); val touch = ArrayList<Int>(); part += s; seen[s] = true; var h = 0
+            while (h < part.size) { val i = part[h++]; val x = i % n; val y = i / n; var near = false
+                for (d in DIRS) { val u = x + d[0]; val v = y + d[1]; if (u < 0 || v < 0 || u >= n || v >= n) continue; val j = v * n + u; if (body[j]) near = true else if (m[j] && !seen[j]) { seen[j] = true; part += j } }
+                if (near) touch += i }
+            if (part.size < 8) continue; var span = 0f; for (a in touch) for (b in touch) span = max(span, hypot((a % n - b % n).toFloat(), (a / n - b / n).toFloat()))
+            if (span > 7f) for (i in part) out[i] = true }
     }
     private fun piece(m: BooleanArray, n: Int, from: Int): BooleanArray {
         val out = BooleanArray(n * n); val q = IntArray(n * n); var h = 0; var t = 0; fun see(i: Int) { if (m[i] && !out[i]) { out[i] = true; q[t++] = i } }
