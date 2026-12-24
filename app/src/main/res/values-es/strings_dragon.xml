@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="activity_dragon">Alas de brasa</string>
+    <string name="wing_l0">El valle de los puentes</string>
+    <string name="wing_l1">El bosque gigante</string>
+    <string name="wing_l2">Los picos de hielo</string>
+    <string name="wing_l3">La montaña hueca</string>
+    <string name="wing_l4">La ciudad en la tormenta</string>
+    <string name="wing_l5">El puerto del atardecer</string>
+    <string name="wing_l6">El gran volcán</string>
+    <string name="wing_l7">La noche de las islas</string>
+    <string name="wing_fly">Volar</string>
+    <string name="wing_next">Siguiente</string>
+    <string name="wing_map">Los países</string>
+    <string name="wing_dragons">Dragones</string>
+    <string name="wing_new_dragon">¡Un dragón nuevo!</string>
+    <string name="wing_flame">Echar fuego</string>
+    <string name="wing_unsupported">Este teléfono no puede mostrar este juego.</string>
+    <string name="wing_how">Deja el dedo puesto: tu dragón bate las alas. Desliza para girar.</string>
+    <string name="wing_fire">Toca la llama para encender los fuegos.</string>
+    <string name="wing_door">Pasa por la puerta…</string>
+    <string name="wing_cage">¡Un dragoncito está encerrado! Echa fuego para liberarlo.</string>
+    <string name="wing_free">¡Está libre! Se viene con nosotros.</string>
+    <string name="wing_beacon">¡Enciende el gran fuego!</string>
+</resources>

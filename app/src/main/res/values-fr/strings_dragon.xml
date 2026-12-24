@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="activity_dragon">Ailes de braise</string>
+    <string name="wing_l0">La vallée des ponts</string>
+    <string name="wing_l1">La forêt géante</string>
+    <string name="wing_l2">Les pics de glace</string>
+    <string name="wing_l3">La montagne creuse</string>
+    <string name="wing_l4">La cité sous l’orage</string>
+    <string name="wing_l5">Le port du soir</string>
+    <string name="wing_l6">Le grand volcan</string>
+    <string name="wing_l7">La nuit des îles</string>
+    <string name="wing_fly">Voler</string>
+    <string name="wing_next">Suivant</string>
+    <string name="wing_map">Les pays</string>
+    <string name="wing_dragons">Dragons</string>
+    <string name="wing_new_dragon">Un nouveau dragon !</string>
+    <string name="wing_flame">Cracher du feu</string>
+    <string name="wing_unsupported">Ce téléphone ne peut pas afficher ce jeu.</string>
+    <string name="wing_how">Pose ton doigt : ton dragon bat des ailes. Glisse pour tourner.</string>
+    <string name="wing_fire">Touche la flamme pour allumer les feux.</string>
+    <string name="wing_door">Passe par la porte…</string>
+    <string name="wing_cage">Un petit dragon est enfermé ! Crache du feu pour le libérer.</string>
+    <string name="wing_free">Il est libre ! Il vient avec nous.</string>
+    <string name="wing_beacon">Allume le grand feu !</string>
+</resources>

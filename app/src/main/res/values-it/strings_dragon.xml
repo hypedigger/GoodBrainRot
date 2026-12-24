@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="activity_dragon">Ali di brace</string>
+    <string name="wing_l0">La valle dei ponti</string>
+    <string name="wing_l1">La foresta gigante</string>
+    <string name="wing_l2">Le vette di ghiaccio</string>
+    <string name="wing_l3">La montagna cava</string>
+    <string name="wing_l4">La città nella tempesta</string>
+    <string name="wing_l5">Il porto del tramonto</string>
+    <string name="wing_l6">Il grande vulcano</string>
+    <string name="wing_l7">La notte delle isole</string>
+    <string name="wing_fly">Vola</string>
+    <string name="wing_next">Avanti</string>
+    <string name="wing_map">I paesi</string>
+    <string name="wing_dragons">Draghi</string>
+    <string name="wing_new_dragon">Un nuovo drago!</string>
+    <string name="wing_flame">Sputa fuoco</string>
+    <string name="wing_unsupported">Questo telefono non può mostrare questo gioco.</string>
+    <string name="wing_how">Tieni giù il dito: il tuo drago batte le ali. Scorri per girare.</string>
+    <string name="wing_fire">Tocca la fiamma per accendere i fuochi.</string>
+    <string name="wing_door">Passa per la porta…</string>
+    <string name="wing_cage">Un draghetto è intrappolato! Sputa fuoco per liberarlo.</string>
+    <string name="wing_free">È libero! Viene con noi.</string>
+    <string name="wing_beacon">Accendi il grande fuoco!</string>
+</resources>

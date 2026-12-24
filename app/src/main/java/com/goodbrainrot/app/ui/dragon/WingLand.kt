@@ -46,7 +46,7 @@ internal class Land(val plan: WingPlan) {
     /** Où commencent les arbres à feuilles du carré [id]. */
     fun split(id: Int) = first[id] + halves[id]
     /** Les ouvrages, les cascades, les feux. */
-    val set = WingSet()
+    val set = WingSet(); val course = Course(plan, this)
     // hauteurs extrêmes par carré de 128 m, puis de plus en plus grand
     private val pyr = ArrayList<FloatArray>(); private val pyrW = ArrayList<Int>()
     var loY = 0f; private set
@@ -79,7 +79,7 @@ internal class Land(val plan: WingPlan) {
         rows(NT) { j -> val sl = FloatArray(2); for (i in 0 until NX) { val o = j * NX + i; val x = X0 + i * CELL; val t = T0 + j * CELL; a[o * 2] = h[o]; if (plan.grove.perTile > 0) { slope(x, t, sl); a[o * 2 + 1] = plan.wood(x, t, h[o], 1f / sqrt(1f + sl[0] * sl[0] + sl[1] * sl[1])) } } }
         rows(FT) { j -> for (i in 0 until FX) { val o = j * FX + i; b[o * 2] = far[o]; if (plan.grove.perTile > 0) { val gx = (far[o + (if (i < FX - 1) 1 else 0)] - far[o - (if (i > 0) 1 else 0)]) / 64f; val gt = (far[o + (if (j < FT - 1) FX else 0)] - far[o - (if (j > 0) FX else 0)]) / 64f; b[o * 2 + 1] = plan.wood(FX0 + i * FAR, FT0 + j * FAR, far[o], 1f / sqrt(1f + gx * gx + gt * gt)) } } }
         hBuf = direct(a.size * 4).asFloatBuffer(); hBuf.put(a).position(0); farBuf = direct(b.size * 4).asFloatBuffer(); farBuf.put(b).position(0)
-        plant(); set.land = this; plan.furnish(this, set)
+        plant(); set.land = this; plan.furnish(this, set); plan.script(course, set); course.sow()
     }
 
     /** Hauteur du sol, lissée. */
@@ -151,6 +151,7 @@ internal class Land(val plan: WingPlan) {
             val r = FloatArray(n * TREE); var w = 0; for (k in 0..1) { for (i in 0 until n) if (out[i * TREE + 5] == k.toFloat()) { System.arraycopy(out, i * TREE, r, w, TREE); w += TREE }; if (k == 0) halves[id] = w / TREE }
             lists[id] = r
         } }
+        for ((i, e) in plan.groves().withIndex()) { val a = ((e[0] - X0) / TILE).toInt(); val b = ((e[2] - T0) / TILE).toInt(); if (a !in 0 until TX || b !in 0 until TT) continue; val id = b * TX + a; val l = lists[id]!!; val one = floatArrayOf(e[0], e[1], -e[2], e[3], chance(i, 41) * TAU_F, e[4], chance(i, 42), chance(i, 43)); if (e[4] < 0.5f) { lists[id] = one + l; halves[id]++ } else lists[id] = l + one; tileLo[id] = min(tileLo[id], e[1]); tileHi[id] = max(tileHi[id], e[1] + e[3] * 14f) }
         var s = 0; for (i in lists.indices) { first[i] = s; s += lists[i]!!.size / TREE }; first[TX * TT] = s
         trees = FloatArray(s * TREE); for (i in lists.indices) System.arraycopy(lists[i]!!, 0, trees, first[i] * TREE, lists[i]!!.size)
     }
@@ -171,7 +172,7 @@ internal class WingMood(
     val air: FloatArray,
     /** Nuages du ciel : quantité, douceur ; mer de nuages : hauteur, épaisseur, quantité. */
     val clouds: FloatArray, val sea: FloatArray,
-    val expo: Float, val night: Float = 0f, val aurora: Float = 0f, val stars: Float = 0f,
+    var expo: Float, var night: Float = 0f, var aurora: Float = 0f, var stars: Float = 0f,
     /** Étalonnage : saturation, contraste, chaleur des lumières, fraîcheur des ombres. */
     val grade: FloatArray = floatArrayOf(1.08f, 1.06f, 0.03f, 0.03f)
 ) {
@@ -198,4 +199,19 @@ internal abstract class WingPlan(val id: String, val seed: Int, val length: Floa
     open fun leafy(x: Float, t: Float, y: Float): Float = 0.3f
     /** Pose les ouvrages, les cascades, tout ce qui n'est pas le sol. */
     open fun furnish(land: Land, set: WingSet) {}
+    /** Arbres posés exprès (branches des géants, îles) : x, y, t, taille, 0 sapin ou 1 feuillu. */
+    open fun groves(): List<FloatArray> = emptyList()
+    /** Ce qu'il y a à allumer, à libérer, à éviter ; et où sont les questions. */
+    open fun script(c: Course, set: WingSet) {}
+    /** Demi-largeur et demi-hauteur du couloir où l'on vole. */
+    open fun half(t: Float) = 21f
+    open fun lift(t: Float) = 9f
+    /** Rafale de côté (m/s). */
+    open fun gust(t: Float) = 0f
+    /** Dessus du perchoir. */
+    open fun perchY() = py(length) - 6f
+    /** Portes de lumière au lieu d'arches de pierre (rien dessous pour les porter). */
+    open val airy = false
+    /** Ce qui flotte dans l'air : voir [WingAir]. */
+    open val drift = 0
 }

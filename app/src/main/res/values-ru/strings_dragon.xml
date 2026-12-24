@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="activity_dragon">Огненные крылья</string>
+    <string name="wing_l0">Долина мостов</string>
+    <string name="wing_l1">Лес великанов</string>
+    <string name="wing_l2">Ледяные вершины</string>
+    <string name="wing_l3">Полая гора</string>
+    <string name="wing_l4">Город в грозу</string>
+    <string name="wing_l5">Закатная гавань</string>
+    <string name="wing_l6">Большой вулкан</string>
+    <string name="wing_l7">Ночь островов</string>
+    <string name="wing_fly">Лететь</string>
+    <string name="wing_next">Дальше</string>
+    <string name="wing_map">Страны</string>
+    <string name="wing_dragons">Драконы</string>
+    <string name="wing_new_dragon">Новый дракон!</string>
+    <string name="wing_flame">Дохнуть огнём</string>
+    <string name="wing_unsupported">Этот телефон не может показать эту игру.</string>
+    <string name="wing_how">Держи палец на экране: дракон машет крыльями. Веди пальцем, чтобы повернуть.</string>
+    <string name="wing_fire">Нажми на пламя, чтобы зажечь огни.</string>
+    <string name="wing_door">Лети в ворота…</string>
+    <string name="wing_cage">Маленький дракон попал в ловушку! Дохни огнём, чтобы его освободить.</string>
+    <string name="wing_free">Он свободен! Он летит с нами.</string>
+    <string name="wing_beacon">Зажги большой огонь!</string>
+</resources>
