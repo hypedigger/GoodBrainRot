@@ -10079,6 +10079,16 @@
   "lang": "en",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Which went farthest?",
+  "say": "Which went farthest?",
+  "sources": [
+   "toss_which"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Who sleeps where?",
   "say": "Who sleeps where?",
   "sources": [
@@ -21101,6 +21111,16 @@
   "lang": "es",
   "voice": "soft",
   "kind": "prompt",
+  "text": "¿Cuál llegó más lejos?",
+  "say": "¿Cuál llegó más lejos?",
+  "sources": [
+   "toss_which"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "¿Cuántas estrellas?",
   "say": "¿Cuántas estrellas?",
   "sources": [
@@ -30457,6 +30477,16 @@
   "say": "La graine boit de l'eau, et la fleur pousse !",
   "sources": [
    "fact_flower"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Laquelle est allée le plus loin ?",
+  "say": "Laquelle est allée le plus loin ?",
+  "sources": [
+   "toss_which"
   ]
  },
  {
@@ -41625,6 +41655,16 @@
   "lang": "it",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Qual è andata più lontano?",
+  "say": "Qual è andata più lontano?",
+  "sources": [
+   "toss_which"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Quale segno va in mezzo?",
   "say": "Quale segno va in mezzo?",
   "sources": [
@@ -51487,6 +51527,16 @@
   "say": "Какой знак посередине?",
   "sources": [
    "maths_which_sign"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Какой улетел дальше всех?",
+  "say": "Какой улетел дальше всех?",
+  "sources": [
+   "toss_which"
   ]
  },
  {

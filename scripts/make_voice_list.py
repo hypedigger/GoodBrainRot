@@ -383,6 +383,7 @@ def build():
             add(lang, "soft", "prompt", s[r], source=r)
         for r in ("sun", "mercury", "venus", "earth", "moon", "mars", "jupiter", "saturn", "uranus", "neptune"):
             add(lang, "soft", "name", s["space_" + r], source="space_" + r)
+        add(lang, "soft", "prompt", s["toss_which"], source="toss_which")   # « Le grand lancer » : la question de fin
         for r in sorted(k for k in s if k.startswith("body_say_")):         # « Le voyage dans le corps » : ce que fait chaque organe
             add(lang, "soft", "prompt", s[r], source=r)
         for r in ("mouth", "throat", "stomach", "intestine", "blood", "heart", "lungs", "brain"):
