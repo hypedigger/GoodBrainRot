@@ -30,8 +30,8 @@ internal class DinoProps(plan: Plan) {
         // ---- taches de l'œuf, réparties à peu près également
         val dots = Array(26) { i -> val y = 1f - 2f * (i + 0.5f) / 26f; val a = i * 2.39996f; val q = sqrt(1f - y * y); floatArrayOf(q * cos(a), y, q * sin(a), 0.13f + 0.14f * r.nextFloat()) }
         b.mat(0.55f) {
-            val ys = FloatArray(41) { EGG_H * (1f - cos(PI.toFloat() * it / 40f)) / 2f }
-            b.lathe(ys, FloatArray(41) { radius(ys[it]) }, 56, null, { u, v ->
+            val ys = FloatArray(81) { EGG_H * (1f - cos(PI.toFloat() * it / 80f)) / 2f }
+            b.lathe(ys, FloatArray(81) { radius(ys[it]) }, 120, null, { u, v ->
                 val a = u * 2f * PI.toFloat(); val y = -cos(PI.toFloat() * v); val q = sqrt(max(0f, 1f - y * y)); var t = 0f
                 for (d in dots) { val c = q * cos(a) * d[0] + y * d[1] + q * sin(a) * d[2]; val e = kotlin.math.acos(c.coerceIn(-1f, 1f)); t = max(t, 1f - smooth(d[3] - 0.045f, d[3] + 0.02f, e)) }
                 b.paintMix(shell, spot, t * 0.9f, 0.55f + 0.45f * smooth(0f, 0.25f, v))
@@ -62,7 +62,7 @@ internal class DinoProps(plan: Plan) {
         b.mat(0.3f) { b.paint(wood); b.tube(0f, -0.42f, 0f, 0.02f, -0.12f, 0f, 0.024f, 0.020f, 10, 4, 0.02f, 0f); b.tube(0.02f, -0.12f, 0f, -0.01f, 0.22f, 0f, 0.020f, 0.010f, 10, 4, 0.015f, 0f) }
         val tufts = listOf(floatArrayOf(0.02f, -0.08f, 0f, 58f), floatArrayOf(0.0f, 0.06f, 0f, -52f), floatArrayOf(-0.01f, 0.20f, 0f, 4f))
         for (t in 0 until n) { val q = tufts[t]; b.push(); b.translate(q[0], q[1], q[2]); b.rotate(-q[3], 0f, 0f, 1f)
-            for (k in 0..4) { b.push(); b.rotate((k - 2) * 30f, 0f, 0f, 1f); b.rotate((k % 2) * 26f - 13f, 1f, 0f, 0f); val s = b.nv; b.paintMix(g0, g1, 0.25f + 0.18f * k); b.mat(0.45f) { b.leaf(0.30f - 0.022f * abs(k - 2), 0.066f, 0.35f, 0.16f) }
+            for (k in 0..4) { b.push(); b.rotate((k - 2) * 30f, 0f, 0f, 1f); b.rotate((k % 2) * 26f - 13f, 1f, 0f, 0f); val s = b.nv; b.paintMix(g0, g1, 0.25f + 0.18f * k); b.mat(0.45f) { b.leaf(0.40f - 0.03f * abs(k - 2), 0.095f, 0.35f, 0.16f) }
                 for (e in s until b.nv) { b.v[e * 12 + 6] = 0.45f; b.v[e * 12 + 7] = 0f }; b.pop() }
             b.pop() }
     }
@@ -96,7 +96,7 @@ internal class DinoRoom {
         val cream = rgb(0xF6E8CC); val gold = rgb(0xEBCB8E); val rose = rgb(0xF0B49A); val m = 72
         val rs = FloatArray(m + 4); val ys = FloatArray(m + 4); for (i in 0..m) { rs[i] = RUG_R * i / m; ys[i] = 0f }
         rs[m + 1] = RUG_R + 0.04f; ys[m + 1] = -0.012f; rs[m + 2] = RUG_R + 0.055f; ys[m + 2] = -0.035f; rs[m + 3] = RUG_R + 0.05f; ys[m + 3] = -RUG
-        b.mat(0.03f) { b.lathe(ys, rs, 96, null, { _, v -> val r = v * (RUG_R + 0.12f); val k = r / RUG_R; b.paint(cream)
+        b.mat(0.03f) { b.lathe(ys.reversedArray(), rs.reversedArray(), 96, null, { _, v -> val r = (1f - v) * (RUG_R + 0.12f); val k = r / RUG_R; b.paint(cream)
             if (k in 0.30f..0.345f || k in 0.60f..0.70f) b.paint(gold); if (k in 0.83f..0.86f) b.paint(rose); if (k > 0.955f) b.paint(gold) }) }
         felt = b.build(); b.clear()
 

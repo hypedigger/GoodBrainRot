@@ -116,7 +116,7 @@ internal class DinoBody(val plan: Plan, private val rnd: Random = Random(7)) {
     private fun mood(dt: Float) {
         blinkAt -= dt; if (blinkAt < 0f) { blink = 1f; blinkAt = if (rnd.nextFloat() < 0.2f) 0.28f else 2f + rnd.nextFloat() * 3.5f }
         blink = max(0f, blink - dt / 0.17f); val b = if (blink > 0f) sin(PI.toFloat() * blink) else 0f
-        lid += ((max(drowsy, happy * 0.33f)) - lid) * ease(5f, dt); low += (max(happy, drowsy * 0.7f) - low) * ease(6f, dt)
+        lid += ((max(drowsy, happy * 0.04f)) - lid) * ease(5f, dt); low += (max(happy, drowsy * 0.7f) - low) * ease(6f, dt)
         lidNow = max(lid, b); lowNow = max(low, b * 0.62f)
         gazeAt -= dt; if (gazeAt < 0f) { gazeAt = 0.5f + rnd.nextFloat() * 1.8f; driftX = (rnd.nextFloat() - 0.5f) * 7f; driftY = (rnd.nextFloat() - 0.5f) * 5f }
     }
@@ -181,7 +181,7 @@ internal class DinoBody(val plan: Plan, private val rnd: Random = Random(7)) {
             val s = if (side == 0) 1f else -1f; q[0] = e[0] * s; q[1] = e[1]; q[2] = e[2]
             M4.copy(headM, c); M4.move(c, q[0] - nb[0], q[1] - nb[1], q[2] - nb[2])
             M4.copy(c, a2); M4.ry(a2, gx); M4.rx(a2, gy); skin(Bones.EYE + side, a2, q)
-            lidTurn(Bones.LID + side, s, -146f + 92f * lidNow); lidTurn(Bones.LOW + side, s, 152f - 52f * lowNow)
+            lidTurn(Bones.LID + side, s, -146f + 92f * lidNow); lidTurn(Bones.LOW + side, s, 152f - 58f * lowNow)
         }
     }
     private val a2 = FloatArray(16)

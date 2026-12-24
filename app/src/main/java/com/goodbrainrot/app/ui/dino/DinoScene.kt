@@ -51,7 +51,7 @@ internal class DinoScene(@Volatile private var species: Species, private val kno
     fun choose(s: Species) { if (s != species || stage == Stage.ALIVE) todo.add { species = s; restart() } }
     fun again() { todo.add { restart() } }
     fun call() { todo.add { mind?.call() } }
-    fun leaf(on: Boolean) { todo.add { leafAt[0] = 0.5f; leafAt[1] = 0.60f; mind?.offer(on) } }
+    fun leaf(on: Boolean) { todo.add { leafAt[0] = 0.5f; leafAt[1] = if (pose == null) 0.60f else 0.62f; mind?.offer(on) } }
     private fun restart() { stage = Stage.SEEK; mind = null; bits.forEach { it.life = 0f }; yawV = 0f }
 
     // ---- doigts (fractions de l'écran, y vers le bas)
@@ -227,10 +227,10 @@ internal class DinoScene(@Volatile private var species: Species, private val kno
         }
         if (md.leaf) {
             val dx = e3[0] - md.leafX; val dy = e3[1] - 0.9f - md.leafY; val dz = e3[2] - md.leafZ
-            M4.id(m); M4.move(m, md.leafX, md.leafY, md.leafZ); M4.aim(m, 0f, -1f, 0f, dx, dy, dz); M4.rz(m, sin(clock * 1.7f) * 4f); M4.move(m, 0f, 0f, 0f); put(pr.leaves[md.bites.coerceIn(0, 3)], m, 0.8f)
+            M4.id(m); M4.move(m, md.leafX, md.leafY, md.leafZ); M4.aim(m, 0f, -1f, 0f, dx, dy, dz); M4.rz(m, sin(clock * 1.7f) * 4f); M4.move(m, 0f, -0.30f, 0f); put(pr.leaves[md.bites.coerceIn(0, 3)], m, 0.8f)
             // la longue tige part de la main de l'enfant, en bas de l'écran
             M4.point(m, 0f, -0.41f, 0f, p3); val hx = e3[0] - vm[2] * 0.9f - vm[1] * 0.75f + vm[0] * 0.10f; val hy = e3[1] - vm[6] * 0.9f - vm[5] * 0.75f + vm[4] * 0.10f; val hz = e3[2] - vm[10] * 0.9f - vm[9] * 0.75f + vm[8] * 0.10f
-            hose(p3[0], p3[1], p3[2], (p3[0] + hx) / 2f, (p3[1] + hy) / 2f - 0.12f, (p3[2] + hz) / 2f, hx, hy, hz, 0.024f, 0.030f, stem, 0.3f)
+            hose(p3[0], p3[1], p3[2], (p3[0] + hx) / 2f, (p3[1] + hy) / 2f - 0.12f, (p3[2] + hz) / 2f, hx, hy, hz, 0.022f, 0.012f, stem, 0.3f)
         }
         val s = light.balls; java.util.Arrays.fill(s, 0f)
         fun ball(i: Int, x: Float, y: Float, z: Float, r: Float) { s[i * 4] = x; s[i * 4 + 1] = y; s[i * 4 + 2] = z; s[i * 4 + 3] = r }
