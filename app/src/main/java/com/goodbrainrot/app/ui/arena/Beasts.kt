@@ -21,7 +21,7 @@ internal class Beasts {
     fun shadows(p: ToyProg, sunVP: FloatArray, gen: Int) {
         if (used == 0) return
         p.use(); GLES20.glUniformMatrix4fv(p.u("uVP"), 1, false, sunVP, 0)
-        for (i in 0 until used) { val o = list[i]; if (o.tint[3] < 0.6f) continue; bones(p, o); o.mesh.bind(gen); o.mesh.draw() }
+        for (i in 0 until used) { val o = list[i]; if (o.tint[3] < 0.6f || o.shells < 1f) continue; bones(p, o); o.mesh.bind(gen); o.mesh.draw() }
     }
 
     /** [lights] règle la lumière commune d'un programme (voir ToyScene.lights). */

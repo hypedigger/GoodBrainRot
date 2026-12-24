@@ -9,6 +9,7 @@ import com.goodbrainrot.app.ui.toy.paint
 import com.goodbrainrot.app.ui.toy.paintMix
 import com.goodbrainrot.app.ui.toy.pebble
 import com.goodbrainrot.app.ui.toy.rgb
+import com.goodbrainrot.app.ui.toy.turned
 import kotlin.math.abs
 import kotlin.math.cos
 import kotlin.math.exp
@@ -69,6 +70,9 @@ internal class Clearing(private val b: MB) {
         ferns.add(take { fern(-1.85f, -3.35f, 0.95f, 8, 16, 2, 3); fern(1.95f, -3.45f, 1.05f, 8, 16, 2, 5); fern(-2.75f, -1.9f, 0.85f, 7, 15, 2, 7); fern(2.95f, -2.1f, 0.95f, 7, 15, 2, 9); fern(-3.3f, 0.2f, 0.8f, 7, 14, 2, 11); fern(3.5f, -0.2f, 0.85f, 7, 14, 2, 13) })
         ferns.add(take { for ((i, q) in listOf(Triple(-0.9f, -5.2f, 1.1f), Triple(0.7f, -5.6f, 1.2f), Triple(-2.9f, -4.9f, 1.3f), Triple(3.2f, -5.0f, 1.3f), Triple(-4.4f, -3.2f, 1.2f), Triple(4.6f, -3.4f, 1.2f), Triple(-1.9f, -6.8f, 1.5f), Triple(2.0f, -7.2f, 1.5f), Triple(0.1f, -7.6f, 1.4f), Triple(-4.9f, -5.9f, 1.5f), Triple(5.1f, -6.2f, 1.5f), Triple(-6.2f, -2.4f, 1.3f), Triple(6.4f, -2.2f, 1.3f), Triple(-5.4f, 0.4f, 1.1f), Triple(5.6f, 0.2f, 1.1f), Triple(-7.4f, -5.0f, 1.6f), Triple(7.6f, -5.0f, 1.6f)).withIndex()) fern(q.first, q.second, q.third, 8, 12, 1, 20 + i) })
         trunk(-2.55f, -5.3f, 0.52f, 3f, 11f, 4); trunk(2.75f, -4.9f, 0.50f, -3f, 11f, 6); trunk(-5.6f, -4.6f, 0.72f, 2f, 11f, 9); trunk(5.9f, -4.4f, 0.70f, -2f, 11f, 13); trunk(-8.6f, -3.0f, 0.8f, 1f, 11f, 15); trunk(8.9f, -2.8f, 0.8f, -1f, 11f, 19)
+        // la branche de la chouette, sur le tronc de droite
+        trunks.add(take { wild(BARK, 0.02f) { paint(rgb(0xB9846A)); rope(floatArrayOf(2.75f, 2.10f, -4.75f, 2.35f, 2.34f, -4.62f, 1.95f, 2.40f, -4.55f, 1.55f, 2.52f, -4.50f, 1.22f, 2.50f, -4.45f), 0.115f, 0.040f, 14, 5); rope(floatArrayOf(1.60f, 2.50f, -4.50f, 1.42f, 2.68f, -4.42f, 1.34f, 2.90f, -4.40f), 0.036f, 0.014f, 8, 4) }
+            wild(LEAF, 0.15f) { for (i in 0 until 9) { val t = i / 8f; push(); translate(1.55f - 0.34f * t, 2.53f + 0.10f * SN.hash(i, 3, 3), -4.45f); rotate(i * 137f, 0f, 1f, 0f); rotate(70f + 50f * SN.hash(i, 1, 3), 1f, 0f, 0f); paint(rgb(if (i % 2 == 0) 0xD08F30 else 0xB6602C)); leaf(0.20f, 0.075f, 0.3f, 0.35f); pop() } } })
         // champignons, feuilles mortes, petites fleurs
         bits = take { val caps = listOf(rgb(0xD9773A), rgb(0xC9553A), rgb(0xE0A24E)); for ((i, q) in listOf(floatArrayOf(-1.05f, -2.86f, .16f), floatArrayOf(-0.93f, -2.92f, .11f), floatArrayOf(1.25f, -2.80f, .15f), floatArrayOf(1.36f, -2.88f, .10f), floatArrayOf(2.80f, 0.62f, .17f), floatArrayOf(2.90f, 0.48f, .12f), floatArrayOf(-2.86f, 0.95f, .16f), floatArrayOf(-2.98f, 0.80f, .11f), floatArrayOf(-1.32f, 2.93f, .15f), floatArrayOf(-1.42f, 2.86f, .10f), floatArrayOf(2.15f, -3.0f, .13f)).withIndex()) { push(); translate(q[0], height(q[0], q[1]) - 0.01f, q[1]); rotate(8f * SN.hash(i, 1, 1), 0f, 0f, 1f); shroom(q[2], q[2] * 0.52f, caps[i % 3], i % 4 == 0, 18); pop() }
             val fall = listOf(rgb(0xC98A3A), rgb(0xB5572E), rgb(0xD9B04A), rgb(0x8A5A34)); for (i in 0 until 90) { val a = rnd.nextFloat() * TAU; val r = if (i < 26) 2.35f * sqrt(rnd.nextFloat()).coerceAtLeast(0.55f) else 2.75f + 3f * rnd.nextFloat(); val x = sin(a) * r; val z = cos(a) * r; push(); translate(x, height(x, z) + 0.012f, z); rotate(rnd.nextInt(360).toFloat(), 0f, 1f, 0f); rotate(72f + rnd.nextInt(26), 1f, 0f, 0f); wild(LEAF, 0.1f) { paint(fall[rnd.nextInt(4)], 0.75f + 0.3f * rnd.nextFloat()); leaf(0.075f + 0.05f * rnd.nextFloat(), 0.022f + 0.012f * rnd.nextFloat(), 0.35f, 0.25f) }; pop() }
@@ -78,12 +82,22 @@ internal class Clearing(private val b: MB) {
     }
 
     /** Pose le décor dans l'image, du plus proche au plus lointain. */
-    fun draw(g: ArenaScene, t: Float) {
+    /** Le jardin aux lanternes : fabriquées à la première visite. */
+    @Volatile private var lamp: SMesh? = null
+    fun lanterns() { if (lamp != null) return; val m = MB(); val paper = rgb(0xF08A34)
+        m.wild(SMOOTH, 0.05f, 0.60f) { m.turned(floatArrayOf(-0.27f, -0.25f, -0.12f, 0.06f, 0.23f, 0.27f), floatArrayOf(0.085f, 0.115f, 0.172f, 0.190f, 0.130f, 0.085f), 36, 44) { _, v -> val rib = abs(((v * 15f) % 1f) - 0.5f) * 2f; val c = 1f - abs(v - 0.45f) * 1.25f; m.paintMix(rgb(0xC2541C), paper, sstep(0f, 0.8f, c)); m.paint(floatArrayOf(m.cr, m.cg, m.cb), 0.62f + 0.40f * sstep(0.02f, 0.30f, 1f - rib) + 0.25f * c) } }
+        m.wild(WOOD, 0.10f) { m.paint(rgb(0x5A3524)); for (y in floatArrayOf(-0.275f, 0.275f)) m.pebble(0f, y, 0f, 0.098f, 0.020f, 0.098f, 8, 28, 3f); m.rope(floatArrayOf(0f, 0.28f, 0f, 0f, 2f, 0f, 0f, 6f, 0f), 0.008f, 0.008f, 6, 2) }
+        m.wild(CLOTH, 0f) { m.paint(rgb(0xB0442C)); m.pebble(0f, -0.32f, 0f, 0.018f, 0.022f, 0.018f, 8, 10); for (k in 0 until 7) { val a = k * TAU / 7f; m.rope(floatArrayOf(0f, -0.33f, 0f, 0.014f * cos(a), -0.40f, 0.014f * sin(a), 0.016f * cos(a), -0.50f, 0.016f * sin(a)), 0.006f, 0.004f, 5, 2) } }
+        lamp = m.build() }
+    private val hang = listOf(floatArrayOf(-1.42f, 2.62f, -2.2f, 1f), floatArrayOf(1.62f, 2.80f, -2.6f, 1.05f), floatArrayOf(-2.45f, 2.15f, -3.9f, 0.9f), floatArrayOf(2.75f, 2.05f, -4.2f, 0.9f), floatArrayOf(-3.9f, 2.7f, -3.2f, 1f), floatArrayOf(4.1f, 2.6f, -3.0f, 1f)); private val lm = FloatArray(16)
+
+    fun draw(g: ArenaScene, t: Float, dusk: Boolean) {
         val id = ToyScene.IDENT
         g.put(stones, id, 0f, true, false).closed = true; g.put(bits, id, 0f, false, false).twoSided = true; g.put(bed, id, 0f, false, false).closed = true
         for ((i, q) in grass.withIndex()) { val it = g.put(q, id, 0f, false, false); it.wave[0] = 0.022f; it.wave[1] = 2.3f; it.wave[2] = t * 1.6f + i * 2f; it.wave[3] = 1f }
-        for (q in ferns) g.put(q, id, 0f, false, false); for (q in trunks) g.put(q, id, 0f, false, false).closed = true
-        g.put(ground, id, 0f, false, false).kind = 6f
+        for (q in ferns) g.put(q, id, 0f, false, false); if (!dusk) for (q in trunks) g.put(q, id, 0f, false, false).closed = true
+        val l = lamp; if (dusk && l != null) for ((i, q) in hang.withIndex()) { android.opengl.Matrix.setIdentityM(lm, 0); android.opengl.Matrix.translateM(lm, 0, q[0], q[1] + 4f, q[2]); android.opengl.Matrix.rotateM(lm, 0, 1.3f * sin(t * 0.9f + i * 1.7f), 0f, 0f, 1f); android.opengl.Matrix.translateM(lm, 0, 0f, -4f, 0f); android.opengl.Matrix.scaleM(lm, 0, q[3], q[3], q[3]); g.put(l, lm, 0f, false, false) }
+        g.put(ground, id, 0f, false, false).kind = if (dusk) 6.2f else 6f
     }
     /** Feuilles du premier plan, attachées à l'image : [place] est le repère du bas de l'image. */
     fun near(g: ArenaScene, place: FloatArray) { val it = g.put(front, place, 0f, false, false); it.kind = 5f; for (k in 0..2) it.tint[k] = 0.55f }

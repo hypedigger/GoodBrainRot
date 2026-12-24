@@ -114,8 +114,8 @@ internal class Beast(val look: Buddy, val growth: Int, detail: Float = 1f) {
         if (a.beak) mb.wild(SMOOTH, 0.40f) { mb.push(); mb.translate(0f, a.nose[0] + 0.012f, a.nose[1] - 0.028f); mb.rotate(62f, 1f, 0f, 0f); mb.paint(a.noseCol); mb.pebble(0f, 0f, 0f, 0.030f, 0.030f, 0.026f, 12, 16, 2f); mb.pebble(0f, 0.022f, 0f, 0.024f, 0.046f, 0.022f, 14, 16, 1.8f, 0.55f) { _, y, _ -> mb.paint(a.noseCol, 1f - 0.45f * sstep(0.2f, 1f, y)) }; mb.pop() }
         if (mb.nv > 0) k.add(mb, Bone.HEAD)
         if (a.leaves > 0) { val fall = listOf(rgb(0xB5702C), rgb(0x9C4326), rgb(0xC99A3C), rgb(0x7E8F3A)); for (i in 0 until a.leaves) { val m1 = com.goodbrainrot.app.ui.garden.MB(); val up = i % 3 == 0; val an = 3.14159f + (i * 1.9f % 2.4f - 1.2f); val y = if (up) 1.13f else 0.34f + 0.42f * (i * 0.618f % 1f); val r = if (up) 0.15f else 0.30f; m1.push(); m1.translate(sin(an) * r * (if (up) 0.7f else 1f), y, cos(an) * r); m1.rotate(an * 57.3f + i * 40f, 0f, 1f, 0f); m1.rotate(20f + i * 13f % 40f, 1f, 0f, 0f); m1.wild(LEAF, 0.1f) { m1.paint(fall[i % 4]); m1.leaf(0.13f, 0.042f, 0.35f, 0.3f) }; m1.pop(); k.add(m1, if (up) Bone.HEAD else if (y < 0.46f) Bone.HIPS else Bone.CHEST) } }
-        // ---- écharpe, coiffe
-        Attire.scarf(k, this, { x, y, z -> blend(a.body, x, y, z) }); Attire.hat(k, this)
+        // ---- écharpe, coiffe (les curieux de la lisière n'en portent pas)
+        if (growth >= 0) { Attire.scarf(k, this, { x, y, z -> blend(a.body, x, y, z) }); Attire.hat(k, this) }
         mesh = k.build()
     }
 

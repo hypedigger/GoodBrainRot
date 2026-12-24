@@ -157,7 +157,7 @@ fun ArenaScreen(onBack: () -> Unit, onOpenActivity: (String) -> Unit, onOpenRewa
         val n = ArenaProgress.games; if (!again) draw = n * 31 + Random.nextInt(1_000_000); boss = ArenaProgress.boss; val losses = ArenaProgress.losses; val seed = draw
         val rival = ArenaRules.rival(learning, ArenaProgress.grade, losses, boss, help, seed); foe = Buddy.rival(seed, buddy, boss); done = null
         val sim = ArenaSim(ArenaRules.champion(learning, order), rival.boxer, seed.toLong(), help.window); match = sim
-        Tts.stop(); scene.fight(sim, foe, rival.growth); page = Page.MATCH
+        Tts.stop(); scene.fight(sim, foe, rival.growth, if (boss || n % 3 == 2) ArenaScene.GARDEN else ArenaScene.CLEARING); page = Page.MATCH
     }
     fun home() { scene.toPet(); page = Page.HOME }
     // la fin du match
@@ -404,7 +404,7 @@ private fun DrawScope.grow() { val w = size.width; for (k in 0..2) { val r = w *
 
 /** Forêts peintes derrière l'arène (voir Backdrop). */
 private fun painted(context: android.content.Context, name: String): com.goodbrainrot.app.ui.garden.STex? {
-    val id = when (name) { "arena_clairiere_p" -> R.drawable.arena_clairiere_p; "arena_clairiere_l" -> R.drawable.arena_clairiere_l; else -> return null }
+    val id = when (name) { "arena_clairiere_p" -> R.drawable.arena_clairiere_p; "arena_clairiere_l" -> R.drawable.arena_clairiere_l; "arena_jardin_p" -> R.drawable.arena_jardin_p; "arena_jardin_l" -> R.drawable.arena_jardin_l; else -> return null }
     return try { val b = android.graphics.BitmapFactory.decodeResource(context.resources, id, android.graphics.BitmapFactory.Options().apply { inScaled = false }) ?: return null
         val px = IntArray(b.width * b.height); b.getPixels(px, 0, b.width, 0, 0, b.width, b.height); val t = com.goodbrainrot.app.ui.garden.STex.of(b.width, b.height, px, false); b.recycle(); t } catch (_: OutOfMemoryError) { null }
 }

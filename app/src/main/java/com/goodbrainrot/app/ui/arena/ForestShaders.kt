@@ -14,7 +14,7 @@ internal object ForestShaders {
     private const val MATTER = """
 uniform sampler2D uNoise;      // R nuages, G grain, B fibres le long de v, A cellules
 uniform vec4 uBack;            // d'où vient le contre-jour ; w : force des taches de soleil
-vec4 tri3(vec3 p, vec3 n) { vec3 w = n * n; w *= w; w /= w.x + w.y + w.z; return texture(uNoise, p.zy) * w.x + texture(uNoise, p.xz) * w.y + texture(uNoise, p.xy) * w.z; }
+vec4 tri3(vec3 p, vec3 n) { vec3 w = n * n; w *= w; w /= w.x + w.y + w.z; return texture(uNoise, p.zy, 1.0) * w.x + texture(uNoise, p.xz, 1.0) * w.y + texture(uNoise, p.xy, 1.0) * w.z; }
 vec3 bump(vec3 n, float h, float k) {
     vec3 a = dFdx(vWp); vec3 b = dFdy(vWp); vec3 r = cross(b, n); vec3 s = cross(n, a); float det = dot(a, r);
     vec3 g = sign(det) * (dFdx(h) * r + dFdy(h) * s); return normalize(abs(det) * n - k * g);
@@ -22,7 +22,7 @@ vec3 bump(vec3 n, float h, float k) {
 float dapple(vec3 p) {
     vec2 q = p.xz - uKeyDir.xz / uKeyDir.y * p.y; float r = length((q - vec2(0.0, -0.75)) * vec2(0.84, 1.05));
     float t = texture(uNoise, q * 0.105 + vec2(0.31, 0.12)).r * 0.75 + texture(uNoise, q * 0.31).r * 0.25;
-    return mix(1.0, smoothstep(0.50, 0.62, t + 0.34 * smoothstep(3.0, 1.0, r)) * (0.55 + 0.45 * smoothstep(3.6, 2.0, r)), uBack.w);
+    return mix(1.0, smoothstep(0.50, 0.62, t + 0.27 * smoothstep(3.0, 1.0, r)) * (0.55 + 0.45 * smoothstep(3.6, 2.0, r)), uBack.w);
 }
 vec3 sunlit(vec3 base, vec3 n, vec3 wp, float ao, float gloss, float trans, float sh) {
     vec3 v = normalize(uEye - wp); float nl = dot(n, uKeyDir); float nv = max(dot(n, v), 0.0);
@@ -46,13 +46,13 @@ void matter(int m, vec3 o, vec3 on, inout vec3 b, inout vec3 n, inout float ao, 
     if (m == 1) { vec4 t = tri3(o * vec3(2.6, 0.55, 2.6), on); float f = t.b * 0.7 + t.g * 0.3; b *= 0.62 + 0.70 * f; n = bump(n, f, 0.010); }
     else if (m == 2) {
         vec4 t = tri3(o * 0.9, on); vec4 u = tri3(o * 3.1, on); float f = t.r * 0.6 + u.g * 0.4; b *= 0.60 + 0.80 * f; b = mix(b, b * vec3(1.18, 1.05, 0.86), smoothstep(0.45, 0.7, t.g));
-        n = bump(n, f, 0.030); float mo = smoothstep(0.50, 0.68, t.r + 0.30 * n.y - 0.12 + 0.25 * (u.r - 0.5)) * smoothstep(0.25, 0.75, on.y);
+        n = bump(n, f, 0.018); float mo = smoothstep(0.50, 0.68, t.r + 0.30 * n.y - 0.12 + 0.25 * (u.r - 0.5)) * smoothstep(0.25, 0.75, on.y);
         b = mix(b, vec3(0.050, 0.085, 0.018) * (0.45 + 0.9 * u.g), mo * 0.80);
     }
     else if (m == 3) { vec4 t = tri3(o * 2.3, on); b *= 0.80 + 0.40 * t.r; trans = 1.0; }
     else if (m == 4) { vec4 t = tri3(o * 5.0, on); b *= 0.86 + 0.28 * t.g; trans = 0.25; }
     else if (m == 5) {
-        vec4 t = tri3(o * vec3(0.62, 0.17, 0.62), on); vec4 u = tri3(o * vec3(1.9, 0.5, 1.9), on); float f = t.b * 0.65 + u.b * 0.35; b *= 0.30 + 1.15 * f * f + 0.25 * u.g; n = bump(n, f, 0.075); ao *= 0.55 + 0.45 * smoothstep(0.25, 0.55, f);
+        vec4 t = tri3(o * vec3(0.62, 0.17, 0.62), on); vec4 u = tri3(o * vec3(1.9, 0.5, 1.9), on); float fp = smoothstep(0.022, 0.005, length(fwidth(vWp))); float f = mix(0.52, t.b * 0.65 + u.b * 0.35, 0.35 + 0.65 * fp); b *= 0.30 + 1.15 * f * f + 0.25 * u.g; n = bump(n, f, 0.075 * fp); ao *= 0.55 + 0.45 * smoothstep(0.25, 0.55, f);
         float mo = smoothstep(0.50, 0.66, t.r + 0.10 * n.z) * smoothstep(3.0, 0.2, vWp.y); b = mix(b, vec3(0.075, 0.115, 0.022) * (0.5 + u.g), mo * 0.8);
     }
     else if (m == 6) { vec4 t = tri3(o * 1.3, on); vec4 u = tri3(o * 4.7, on); float f = u.g * 0.7 + u.r * 0.3; b *= 0.40 + 0.80 * f + 0.45 * t.r; n = bump(n, f, 0.030); trans = 0.30; }
@@ -73,12 +73,20 @@ void main() {
     if (uKind < -0.5) { m = int(-uKind - 0.5); gloss = uMat.x; ob = vWp; }      // tuyau souple : sa matière vient du genre
     if (uKind > 5.5) {
         // le sol : terre battue au milieu, mousse et litière de feuilles autour ; vCol.r : part de terre
-        vec2 p = vWp.xz; vec4 a = texture(uNoise, p * 0.155); vec4 b = texture(uNoise, p.yx * 0.52 + 0.37); vec4 d = texture(uNoise, p * 1.7 + 0.11);
+        vec2 p = vWp.xz; vec4 a = texture(uNoise, p * 0.155); vec4 b = texture(uNoise, p.yx * 0.52 + 0.37, 0.7); vec4 d = texture(uNoise, p * 1.7 + 0.11, 1.0);
         float e = smoothstep(0.36, 0.64, vCol.r + (a.r - 0.5) * 0.55 + (b.g - 0.5) * 0.35);
         float crumbs = smoothstep(0.62, 0.80, b.a * 0.5 + d.g * 0.5);
-        vec3 earth = mix(vec3(0.080, 0.040, 0.024), vec3(0.235, 0.122, 0.064), clamp(a.r * 0.7 + b.r * 0.5 - 0.1, 0.0, 1.0)) * (0.78 + 0.44 * d.g); earth = mix(earth, earth * 0.62, crumbs * 0.6);
+        vec3 earth = mix(vec3(0.058, 0.028, 0.017), vec3(0.190, 0.098, 0.052), clamp(a.r * 0.7 + b.r * 0.5 - 0.1, 0.0, 1.0)) * (0.78 + 0.44 * d.g); earth = mix(earth, earth * 0.62, crumbs * 0.6);
         float lit = smoothstep(0.52, 0.64, b.a + 0.35 * (a.g - 0.5)); vec3 moss = mix(vec3(0.036, 0.062, 0.014), vec3(0.120, 0.165, 0.032), clamp(b.g * 0.8 + d.r * 0.4 - 0.1, 0.0, 1.0)); moss = mix(moss, vec3(0.135, 0.070, 0.030) * (0.6 + 0.8 * d.g), lit * 0.55 * (1.0 - vCol.g));
-        base = mix(moss, earth, e); float h = mix(b.g * 0.05 + d.g * 0.03, b.r * 0.030 + d.g * 0.010 - crumbs * 0.012, e); n = bump(n, h, 0.28 / (1.0 + 60.0 * length(fwidth(p)))); trans = 0.0; gloss = 0.0;
+        float pave = 0.0;
+        if (uKind > 6.1) { // jardin : de grandes dalles en cercles, de la mousse dans les joints, une rosace de feuilles gravée au milieu
+            vec2 q = p + (vec2(a.r, a.g) - 0.5) * 0.10; float r = length(q); float an = atan(q.y, q.x) / 6.28318; float k = floor(r / 0.62 + 0.45); float n0 = max(1.0, k * 5.0 + 1.0); float u = an * n0 + k * 0.37; float cell = floor(u) + k * 17.0;
+            float jr = abs(fract(r / 0.62 + 0.45) - 0.5) * 0.62; float ja = abs(fract(u) - 0.5) / n0 * 6.28318 * r; float joint = max(smoothstep(0.285, 0.305, jr), k < 0.5 ? 0.0 : smoothstep(3.14159 * r / n0 - 0.026, 3.14159 * r / n0 - 0.006, ja));
+            float tone = fract(sin(cell * 12.9898) * 43758.5453); float leafy = abs(cos(an * 6.28318 * 4.0)); float carve = 0.0;
+            float pr = r / 1.62; float w = pow(leafy, 0.55); carve = smoothstep(0.035, 0.012, abs(pr - w * 0.98)) * step(0.2, w) + smoothstep(0.045, 0.015, abs(sin(an * 6.28318 * 4.0)) * r) * step(leafy, 1.0) * step(0.18, r) * step(r, 1.5); carve = clamp(carve, 0.0, 1.0);
+            vec3 slab = mix(vec3(0.050, 0.040, 0.042), vec3(0.108, 0.084, 0.080), tone * 0.55 + a.r * 0.45) * (0.72 + 0.56 * d.g) * (1.0 - 0.42 * carve); earth = mix(slab, moss * 0.9, joint * (0.55 + 0.45 * b.r)); earth = mix(earth, moss, smoothstep(0.62, 0.78, b.r * 0.6 + a.g * 0.5) * 0.55); pave = max(joint, carve * 0.8); crumbs = 0.0; gloss = 0.0;
+        }
+        base = mix(moss, earth, e); float h = mix(b.g * 0.05 + d.g * 0.03, b.r * 0.030 + d.g * 0.010 - crumbs * 0.012 - pave * 0.030, e); n = bump(n, h, 0.28 / (1.0 + 60.0 * length(fwidth(p)))); trans = 0.0; gloss = 0.0;
         sh = shadowAt(vSh) * dapple(vWp); ao *= contact(vWp, vec3(0.0, 1.0, 0.0));
     } else {
         if (m == 3 || m == 4) n = faceforward(n, vWp - uEye, n); else if (!gl_FrontFacing && uMat.w > 0.5) n = -n;
