@@ -1426,6 +1426,16 @@
   "lang": "en",
   "voice": "soft",
   "kind": "name",
+  "text": "Aquarium",
+  "say": "Aquarium.",
+  "sources": [
+   "house_w_tank"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
   "text": "Argentina",
   "say": "Argentina.",
   "sources": [
@@ -1557,11 +1567,41 @@
   "lang": "en",
   "voice": "soft",
   "kind": "name",
+  "text": "Bath mat",
+  "say": "Bath mat.",
+  "sources": [
+   "house_w_mat"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Bathtub",
+  "say": "Bathtub.",
+  "sources": [
+   "house_w_tub"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
   "text": "Bear",
   "say": "Bear.",
   "sources": [
    "animal_bear",
    "animals:bear"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Bed",
+  "say": "Bed.",
+  "sources": [
+   "house_w_bed"
   ]
  },
  {
@@ -1814,6 +1854,16 @@
   "lang": "en",
   "voice": "soft",
   "kind": "name",
+  "text": "Bubble bath",
+  "say": "Bubble bath.",
+  "sources": [
+   "house_w_bubbles"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
   "text": "Builder",
   "say": "Builder.",
   "sources": [
@@ -1987,6 +2037,16 @@
   "lang": "en",
   "voice": "soft",
   "kind": "name",
+  "text": "Ceiling lamp",
+  "say": "Ceiling lamp.",
+  "sources": [
+   "house_w_pendant"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
   "text": "Central African Rep.",
   "say": "Central African Republic.",
   "sources": [
@@ -2068,6 +2128,16 @@
   "lang": "en",
   "voice": "soft",
   "kind": "name",
+  "text": "Clock",
+  "say": "Clock.",
+  "sources": [
+   "house_w_clock"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
   "text": "Clown",
   "say": "Clown.",
   "sources": [
@@ -2132,6 +2202,16 @@
   "say": "Cook.",
   "sources": [
    "job_cook"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Cooker",
+  "say": "Cooker.",
+  "sources": [
+   "house_w_stove"
   ]
  },
  {
@@ -2398,6 +2478,16 @@
   "sources": [
    "animal_donkey",
    "animals:donkey"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Drum",
+  "say": "Drum.",
+  "sources": [
+   "house_w_drum"
   ]
  },
  {
@@ -2689,6 +2779,16 @@
   "lang": "en",
   "voice": "soft",
   "kind": "name",
+  "text": "Fridge",
+  "say": "Fridge.",
+  "sources": [
+   "house_w_fridge"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
   "text": "Frog",
   "say": "Frog.",
   "sources": [
@@ -2765,6 +2865,16 @@
   "say": "Gila monster.",
   "sources": [
    "animals:gila_monster"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Globe",
+  "say": "Globe.",
+  "sources": [
+   "house_w_globe"
   ]
  },
  {
@@ -3205,6 +3315,16 @@
   "say": "Kyrgyzstan.",
   "sources": [
    "flag:kg"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Lamp",
+  "say": "Lamp.",
+  "sources": [
+   "house_w_lamp"
   ]
  },
  {
@@ -4031,7 +4151,8 @@
   "text": "Piano",
   "say": "Piano.",
   "sources": [
-   "activity_piano"
+   "activity_piano",
+   "house_w_piano"
   ]
  },
  {
@@ -4085,6 +4206,16 @@
   "sources": [
    "vehicle_plane",
    "vehicles:plane"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Plant",
+  "say": "Plant.",
+  "sources": [
+   "house_w_plant"
   ]
  },
  {
@@ -4238,7 +4369,8 @@
   "say": "Rocket.",
   "sources": [
    "vehicle_rocket",
-   "vehicles:rocket"
+   "vehicles:rocket",
+   "house_w_rocket"
   ]
  },
  {
@@ -4260,6 +4392,16 @@
   "sources": [
    "animal_rooster",
    "animals:rooster"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Rug",
+  "say": "Rug.",
+  "sources": [
+   "house_w_rug"
   ]
  },
  {
@@ -4580,6 +4722,16 @@
   "lang": "en",
   "voice": "soft",
   "kind": "name",
+  "text": "Sofa",
+  "say": "Sofa.",
+  "sources": [
+   "house_w_sofa"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
   "text": "Solomon Islands",
   "say": "Solomon Islands.",
   "sources": [
@@ -4691,6 +4843,16 @@
   "lang": "en",
   "voice": "soft",
   "kind": "name",
+  "text": "Star lamp",
+  "say": "Star lamp.",
+  "sources": [
+   "house_w_star"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
   "text": "Stegosaurus",
   "say": "Stegosaurus.",
   "sources": [
@@ -4777,6 +4939,16 @@
   "say": "T-Rex.",
   "sources": [
    "dinos:trex"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Table",
+  "say": "Table.",
+  "sources": [
+   "house_w_table"
   ]
  },
  {
@@ -4894,10 +5066,30 @@
   "lang": "en",
   "voice": "soft",
   "kind": "name",
+  "text": "Toaster",
+  "say": "Toaster.",
+  "sources": [
+   "house_w_toaster"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
   "text": "Togo",
   "say": "Togo.",
   "sources": [
    "flag:tg"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Toilet",
+  "say": "Toilet.",
+  "sources": [
+   "house_w_toilet"
   ]
  },
  {
@@ -4928,6 +5120,16 @@
   "say": "Toy block.",
   "sources": [
    "ball_w_block"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Toy chest",
+  "say": "Toy chest.",
+  "sources": [
+   "house_w_chest"
   ]
  },
  {
@@ -5206,6 +5408,26 @@
   "say": "Waiter.",
   "sources": [
    "job_waiter"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Washbasin",
+  "say": "Washbasin.",
+  "sources": [
+   "house_w_sink"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Washing machine",
+  "say": "Washing machine.",
+  "sources": [
+   "house_w_washer"
   ]
  },
  {
@@ -7845,6 +8067,16 @@
   "lang": "en",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Blow on the candles, nice and hard!",
+  "say": "Blow on the candles, nice and hard!",
+  "sources": [
+   "mascot_say_party_blow"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Blue and yellow make green!",
   "say": "Blue and yellow make green!",
   "sources": [
@@ -8085,6 +8317,16 @@
   "lang": "en",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Happy birthday! I have a cake for you!",
+  "say": "Happy birthday! I have a cake for you!",
+  "sources": [
+   "mascot_say_party_day"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Hee hee, that tickles!",
   "say": "Hee hee, that tickles!",
   "sources": [
@@ -8109,6 +8351,16 @@
   "say": "Hi! What shall we do today?",
   "sources": [
    "mascot_say_hello3"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Hooray! All the candles are out!",
+  "say": "Hooray! All the candles are out!",
+  "sources": [
+   "mascot_say_party_out"
   ]
  },
  {
@@ -8309,6 +8561,26 @@
   "say": "Keep pressing to empty the box.",
   "sources": [
    "matter_empty_how"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Let us play and win some coins, then we will come back!",
+  "say": "Let us play and win some coins, then we will come back!",
+  "sources": [
+   "mascot_say_house_more"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Let us practise for your birthday!",
+  "say": "Let us practise for your birthday!",
+  "sources": [
+   "mascot_say_party_try"
   ]
  },
  {
@@ -8865,10 +9137,30 @@
   "lang": "en",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Swipe your finger over the flames!",
+  "say": "Swipe your finger over the flames!",
+  "sources": [
+   "mascot_say_party_finger"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Tap the shining friend!",
   "say": "Tap the shining friend!",
   "sources": [
    "jelly_tap_power"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Thank you! It is so pretty!",
+  "say": "Thank you! It is so pretty!",
+  "sources": [
+   "mascot_say_house_thanks1"
   ]
  },
  {
@@ -9145,6 +9437,16 @@
   "lang": "en",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Welcome to my house!",
+  "say": "Welcome to my house!",
+  "sources": [
+   "mascot_say_house_hello"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "What a laugh!",
   "say": "What a laugh!",
   "sources": [
@@ -9209,6 +9511,16 @@
   "say": "Who sleeps where?",
   "sources": [
    "little_say_cushions"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Wow! I love my house!",
+  "say": "Wow! I love my house!",
+  "sources": [
+   "mascot_say_house_thanks2"
   ]
  },
  {
@@ -12351,10 +12663,50 @@
   "lang": "es",
   "voice": "soft",
   "kind": "name",
+  "text": "El acuario",
+  "say": "El acuario.",
+  "sources": [
+   "house_w_tank"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
   "text": "El agua",
   "say": "El agua.",
   "sources": [
    "matter_water"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
+  "text": "El baño de espuma",
+  "say": "El baño de espuma.",
+  "sources": [
+   "house_w_bubbles"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
+  "text": "El baúl de juguetes",
+  "say": "El baúl de juguetes.",
+  "sources": [
+   "house_w_chest"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
+  "text": "El cohete",
+  "say": "El cohete.",
+  "sources": [
+   "house_w_rocket"
   ]
  },
  {
@@ -12371,10 +12723,80 @@
   "lang": "es",
   "voice": "soft",
   "kind": "name",
+  "text": "El globo terráqueo",
+  "say": "El globo terráqueo.",
+  "sources": [
+   "house_w_globe"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
+  "text": "El lavabo",
+  "say": "El lavabo.",
+  "sources": [
+   "house_w_sink"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
+  "text": "El piano",
+  "say": "El piano.",
+  "sources": [
+   "house_w_piano"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
+  "text": "El reloj",
+  "say": "El reloj.",
+  "sources": [
+   "house_w_clock"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
+  "text": "El sofá",
+  "say": "El sofá.",
+  "sources": [
+   "house_w_sofa"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
+  "text": "El tambor",
+  "say": "El tambor.",
+  "sources": [
+   "house_w_drum"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
   "text": "El viento helado",
   "say": "El viento helado.",
   "sources": [
    "matter_frost"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
+  "text": "El váter",
+  "say": "El váter.",
+  "sources": [
+   "house_w_toilet"
   ]
  },
  {
@@ -13168,6 +13590,26 @@
   "lang": "es",
   "voice": "soft",
   "kind": "name",
+  "text": "La alfombra",
+  "say": "La alfombra.",
+  "sources": [
+   "house_w_rug"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
+  "text": "La alfombrilla",
+  "say": "La alfombrilla.",
+  "sources": [
+   "house_w_mat"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
   "text": "La arena",
   "say": "La arena.",
   "sources": [
@@ -13182,6 +13624,36 @@
   "say": "La arena arcoíris.",
   "sources": [
    "matter_rainbow"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
+  "text": "La bañera",
+  "say": "La bañera.",
+  "sources": [
+   "house_w_tub"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
+  "text": "La cama",
+  "say": "La cama.",
+  "sources": [
+   "house_w_bed"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
+  "text": "La cocina",
+  "say": "La cocina.",
+  "sources": [
+   "house_w_stove"
   ]
  },
  {
@@ -13208,10 +13680,90 @@
   "lang": "es",
   "voice": "soft",
   "kind": "name",
+  "text": "La lavadora",
+  "say": "La lavadora.",
+  "sources": [
+   "house_w_washer"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
+  "text": "La lámpara",
+  "say": "La lámpara.",
+  "sources": [
+   "house_w_lamp"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
+  "text": "La lámpara de estrella",
+  "say": "La lámpara de estrella.",
+  "sources": [
+   "house_w_star"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
+  "text": "La lámpara de techo",
+  "say": "La lámpara de techo.",
+  "sources": [
+   "house_w_pendant"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
+  "text": "La mesa",
+  "say": "La mesa.",
+  "sources": [
+   "house_w_table"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
+  "text": "La nevera",
+  "say": "La nevera.",
+  "sources": [
+   "house_w_fridge"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
   "text": "La nieve",
   "say": "La nieve.",
   "sources": [
    "matter_snow"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
+  "text": "La planta",
+  "say": "La planta.",
+  "sources": [
+   "house_w_plant"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
+  "text": "La tostadora",
+  "say": "La tostadora.",
+  "sources": [
+   "house_w_toaster"
   ]
  },
  {
@@ -18577,6 +19129,16 @@
   "lang": "es",
   "voice": "soft",
   "kind": "prompt",
+  "text": "¡Esta es mi casa!",
+  "say": "¡Esta es mi casa!",
+  "sources": [
+   "mascot_say_house_hello"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "¡Explota los globos!",
   "say": "¡Explota los globos!",
   "sources": [
@@ -18587,10 +19149,30 @@
   "lang": "es",
   "voice": "soft",
   "kind": "prompt",
+  "text": "¡Feliz cumpleaños! ¡Tengo una tarta para ti!",
+  "say": "¡Feliz cumpleaños! ¡Tengo una tarta para ti!",
+  "sources": [
+   "mascot_say_party_day"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "¡Ganaste!",
   "say": "¡Ganaste!",
   "sources": [
    "arena_won"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "¡Gracias! ¡Qué bonito!",
+  "say": "¡Gracias! ¡Qué bonito!",
+  "sources": [
+   "mascot_say_house_thanks1"
   ]
  },
  {
@@ -18687,10 +19269,30 @@
   "lang": "es",
   "voice": "soft",
   "kind": "prompt",
+  "text": "¡Hurra! ¡Todas las velas están apagadas!",
+  "say": "¡Hurra! ¡Todas las velas están apagadas!",
+  "sources": [
+   "mascot_say_party_out"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "¡Ji, ji, me haces cosquillas!",
   "say": "¡Ji, ji, me haces cosquillas!",
   "sources": [
    "mascot_say_touch1"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "¡Jugamos, ganamos monedas y volvemos!",
+  "say": "¡Jugamos, ganamos monedas y volvemos!",
+  "sources": [
+   "mascot_say_house_more"
   ]
  },
  {
@@ -19117,6 +19719,16 @@
   "lang": "es",
   "voice": "soft",
   "kind": "prompt",
+  "text": "¡Pasa el dedo por las llamas!",
+  "say": "¡Pasa el dedo por las llamas!",
+  "sources": [
+   "mascot_say_party_finger"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "¡Pon cada uno en la cesta correcta!",
   "say": "¡Pon cada uno en la cesta correcta!",
   "sources": [
@@ -19141,6 +19753,16 @@
   "say": "¡Psst! ¿Jugamos?",
   "sources": [
    "mascot_say_bored"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "¡Qué maravilla! ¡Me encanta mi casa!",
+  "say": "¡Qué maravilla! ¡Me encanta mi casa!",
+  "sources": [
+   "mascot_say_house_thanks2"
   ]
  },
  {
@@ -19187,6 +19809,16 @@
   "lang": "es",
   "voice": "soft",
   "kind": "prompt",
+  "text": "¡Sopla fuerte las velas!",
+  "say": "¡Sopla fuerte las velas!",
+  "sources": [
+   "mascot_say_party_blow"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "¡Toca al amigo que brilla!",
   "say": "¡Toca al amigo que brilla!",
   "sources": [
@@ -19221,6 +19853,16 @@
   "say": "¡Tu música me hace bailar!",
   "sources": [
    "mascot_say_dance1"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "¡Vamos a ensayar tu cumpleaños!",
+  "say": "¡Vamos a ensayar tu cumpleaños!",
+  "sources": [
+   "mascot_say_party_try"
   ]
  },
  {
@@ -22644,10 +23286,40 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "name",
+  "text": "L'aquarium",
+  "say": "L'aquarium.",
+  "sources": [
+   "house_w_tank"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
   "text": "L'eau",
   "say": "L'eau.",
   "sources": [
    "matter_water"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "L'horloge",
+  "say": "L'horloge.",
+  "sources": [
+   "house_w_clock"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "La baignoire",
+  "say": "La baignoire.",
+  "sources": [
+   "house_w_tub"
   ]
  },
  {
@@ -22664,6 +23336,46 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "name",
+  "text": "La cuisinière",
+  "say": "La cuisinière.",
+  "sources": [
+   "house_w_stove"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "La fusée",
+  "say": "La fusée.",
+  "sources": [
+   "house_w_rocket"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "La lampe",
+  "say": "La lampe.",
+  "sources": [
+   "house_w_lamp"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "La lampe étoile",
+  "say": "La lampe étoile.",
+  "sources": [
+   "house_w_star"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
   "text": "La lave",
   "say": "La lave.",
   "sources": [
@@ -22674,10 +23386,40 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "name",
+  "text": "La machine à laver",
+  "say": "La machine à laver.",
+  "sources": [
+   "house_w_washer"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
   "text": "La neige",
   "say": "La neige.",
   "sources": [
    "matter_snow"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "La plante",
+  "say": "La plante.",
+  "sources": [
+   "house_w_plant"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "La table",
+  "say": "La table.",
+  "sources": [
+   "house_w_table"
   ]
  },
  {
@@ -22725,10 +23467,110 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "name",
+  "text": "Le bain moussant",
+  "say": "Le bain moussant.",
+  "sources": [
+   "house_w_bubbles"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Le canapé",
+  "say": "Le canapé.",
+  "sources": [
+   "house_w_sofa"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Le coffre à jouets",
+  "say": "Le coffre à jouets.",
+  "sources": [
+   "house_w_chest"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
   "text": "Le feu",
   "say": "Le feu.",
   "sources": [
    "matter_fire"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Le globe",
+  "say": "Le globe.",
+  "sources": [
+   "house_w_globe"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Le grille-pain",
+  "say": "Le grille-pain.",
+  "sources": [
+   "house_w_toaster"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Le lavabo",
+  "say": "Le lavabo.",
+  "sources": [
+   "house_w_sink"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Le lit",
+  "say": "Le lit.",
+  "sources": [
+   "house_w_bed"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Le lustre",
+  "say": "Le lustre.",
+  "sources": [
+   "house_w_pendant"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Le piano",
+  "say": "Le piano.",
+  "sources": [
+   "house_w_piano"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Le réfrigérateur",
+  "say": "Le réfrigérateur.",
+  "sources": [
+   "house_w_fridge"
   ]
  },
  {
@@ -22749,6 +23591,36 @@
   "say": "Le sable arc-en-ciel.",
   "sources": [
    "matter_rainbow"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Le tambour",
+  "say": "Le tambour.",
+  "sources": [
+   "house_w_drum"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Le tapis",
+  "say": "Le tapis.",
+  "sources": [
+   "house_w_rug"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Le tapis de bain",
+  "say": "Le tapis de bain.",
+  "sources": [
+   "house_w_mat"
   ]
  },
  {
@@ -22789,6 +23661,16 @@
   "say": "Les graines.",
   "sources": [
    "matter_seeds"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Les toilettes",
+  "say": "Les toilettes.",
+  "sources": [
+   "house_w_toilet"
   ]
  },
  {
@@ -27349,6 +28231,16 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Bienvenue dans ma maison !",
+  "say": "Bienvenue dans ma maison !",
+  "sources": [
+   "mascot_say_house_hello"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Bonsoir ! J'ai un peu sommeil.",
   "say": "Bonsoir ! J'ai un peu sommeil.",
   "sources": [
@@ -27809,6 +28701,16 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Hourra ! Toutes les bougies sont éteintes !",
+  "say": "Hourra ! Toutes les bougies sont éteintes !",
+  "sources": [
+   "mascot_say_party_out"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Il a grandi !",
   "say": "Il a grandi !",
   "sources": [
@@ -27833,6 +28735,16 @@
   "say": "Je t'aime bien, toi !",
   "sources": [
    "mascot_say_touch3"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Joyeux anniversaire ! J'ai un gâteau pour toi !",
+  "say": "Joyeux anniversaire ! J'ai un gâteau pour toi !",
+  "sources": [
+   "mascot_say_party_day"
   ]
  },
  {
@@ -27943,6 +28855,16 @@
   "say": "Les Copains Boing.",
   "sources": [
    "activity_arena"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Merci ! C'est tellement joli !",
+  "say": "Merci ! C'est tellement joli !",
+  "sources": [
+   "mascot_say_house_thanks1"
   ]
  },
  {
@@ -28129,6 +29051,16 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Oh là là ! J'adore ma maison !",
+  "say": "Oh là là ! J'adore ma maison !",
+  "sources": [
+   "mascot_say_house_thanks2"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Oh, j'adore !",
   "say": "Oh, j'adore !",
   "sources": [
@@ -28143,6 +29075,26 @@
   "say": "On apprend ensemble. On recommence ?",
   "sources": [
    "mascot_say_one1"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "On joue, on gagne des pièces, et on revient !",
+  "say": "On joue, on gagne des pièces, et on revient !",
+  "sources": [
+   "mascot_say_house_more"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "On s'entraîne pour ton anniversaire !",
+  "say": "On s'entraîne pour ton anniversaire !",
+  "sources": [
+   "mascot_say_party_try"
   ]
  },
  {
@@ -28183,6 +29135,16 @@
   "say": "Paie les deux ensemble.",
   "sources": [
    "maths_pay_both"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Passe ton doigt sur les flammes !",
+  "say": "Passe ton doigt sur les flammes !",
+  "sources": [
+   "mascot_say_party_finger"
   ]
  },
  {
@@ -28483,6 +29445,16 @@
   "say": "Saute !",
   "sources": [
    "arena_hop"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Souffle bien fort sur les bougies !",
+  "say": "Souffle bien fort sur les bougies !",
+  "sources": [
+   "mascot_say_party_blow"
   ]
  },
  {
@@ -32256,6 +33228,16 @@
   "lang": "it",
   "voice": "soft",
   "kind": "name",
+  "text": "Il bagnoschiuma",
+  "say": "Il bagnoschiuma.",
+  "sources": [
+   "house_w_bubbles"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
   "text": "Il cucchiaio",
   "say": "Il cucchiaio.",
   "sources": [
@@ -32266,10 +33248,150 @@
   "lang": "it",
   "voice": "soft",
   "kind": "name",
+  "text": "Il divano",
+  "say": "Il divano.",
+  "sources": [
+   "house_w_sofa"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Il frigorifero",
+  "say": "Il frigorifero.",
+  "sources": [
+   "house_w_fridge"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
   "text": "Il fuoco",
   "say": "Il fuoco.",
   "sources": [
    "matter_fire"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Il gabinetto",
+  "say": "Il gabinetto.",
+  "sources": [
+   "house_w_toilet"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Il lampadario",
+  "say": "Il lampadario.",
+  "sources": [
+   "house_w_pendant"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Il lavandino",
+  "say": "Il lavandino.",
+  "sources": [
+   "house_w_sink"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Il letto",
+  "say": "Il letto.",
+  "sources": [
+   "house_w_bed"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Il mappamondo",
+  "say": "Il mappamondo.",
+  "sources": [
+   "house_w_globe"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Il pianoforte",
+  "say": "Il pianoforte.",
+  "sources": [
+   "house_w_piano"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Il razzo",
+  "say": "Il razzo.",
+  "sources": [
+   "house_w_rocket"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Il tamburo",
+  "say": "Il tamburo.",
+  "sources": [
+   "house_w_drum"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Il tappetino",
+  "say": "Il tappetino.",
+  "sources": [
+   "house_w_mat"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Il tappeto",
+  "say": "Il tappeto.",
+  "sources": [
+   "house_w_rug"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Il tavolo",
+  "say": "Il tavolo.",
+  "sources": [
+   "house_w_table"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Il tostapane",
+  "say": "Il tostapane.",
+  "sources": [
+   "house_w_toaster"
   ]
  },
  {
@@ -32479,6 +33601,66 @@
   "lang": "it",
   "voice": "soft",
   "kind": "name",
+  "text": "L'acquario",
+  "say": "L'acquario.",
+  "sources": [
+   "house_w_tank"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
+  "text": "L'orologio",
+  "say": "L'orologio.",
+  "sources": [
+   "house_w_clock"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
+  "text": "La cesta dei giochi",
+  "say": "La cesta dei giochi.",
+  "sources": [
+   "house_w_chest"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
+  "text": "La cucina",
+  "say": "La cucina.",
+  "sources": [
+   "house_w_stove"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
+  "text": "La lampada",
+  "say": "La lampada.",
+  "sources": [
+   "house_w_lamp"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
+  "text": "La lampada a stella",
+  "say": "La lampada a stella.",
+  "sources": [
+   "house_w_star"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
   "text": "La lava",
   "say": "La lava.",
   "sources": [
@@ -32489,10 +33671,30 @@
   "lang": "it",
   "voice": "soft",
   "kind": "name",
+  "text": "La lavatrice",
+  "say": "La lavatrice.",
+  "sources": [
+   "house_w_washer"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
   "text": "La neve",
   "say": "La neve.",
   "sources": [
    "matter_snow"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
+  "text": "La pianta",
+  "say": "La pianta.",
+  "sources": [
+   "house_w_plant"
   ]
  },
  {
@@ -32513,6 +33715,16 @@
   "say": "La sabbia arcobaleno.",
   "sources": [
    "matter_rainbow"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
+  "text": "La vasca da bagno",
+  "say": "La vasca da bagno.",
+  "sources": [
+   "house_w_tub"
   ]
  },
  {
@@ -37041,6 +38253,26 @@
   "lang": "it",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Benvenuti a casa mia!",
+  "say": "Benvenuti a casa mia!",
+  "sources": [
+   "mascot_say_house_hello"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Buon compleanno! Ho una torta per te!",
+  "say": "Buon compleanno! Ho una torta per te!",
+  "sources": [
+   "mascot_say_party_day"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Buonasera! Ho un po' di sonno.",
   "say": "Buonasera! Ho un po' di sonno.",
   "sources": [
@@ -37055,6 +38287,16 @@
   "say": "Che bella musica!",
   "sources": [
    "mascot_say_song1"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Che meraviglia! Adoro la mia casa!",
+  "say": "Che meraviglia! Adoro la mia casa!",
+  "sources": [
+   "mascot_say_house_thanks2"
   ]
  },
  {
@@ -37281,6 +38523,16 @@
   "lang": "it",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Facciamo le prove per il tuo compleanno!",
+  "say": "Facciamo le prove per il tuo compleanno!",
+  "sources": [
+   "mascot_say_party_try"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Fai cadere la pioggia!",
   "say": "Fai cadere la pioggia!",
   "sources": [
@@ -37341,6 +38593,16 @@
   "lang": "it",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Giochiamo, vinciamo delle monete e poi torniamo!",
+  "say": "Giochiamo, vinciamo delle monete e poi torniamo!",
+  "sources": [
+   "mascot_say_house_more"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Già una stella! Ne vinciamo un'altra?",
   "say": "Già una stella! Ne vinciamo un'altra?",
   "sources": [
@@ -37355,6 +38617,16 @@
   "say": "Gli Amici Boing.",
   "sources": [
    "activity_arena"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Grazie! È bellissimo!",
+  "say": "Grazie! È bellissimo!",
+  "sources": [
+   "mascot_say_house_thanks1"
   ]
  },
  {
@@ -37751,6 +39023,16 @@
   "lang": "it",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Passa il dito sulle fiamme!",
+  "say": "Passa il dito sulle fiamme!",
+  "sources": [
+   "mascot_say_party_finger"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Più forte! Anelli di forme",
   "say": "Più forte! Anelli di forme.",
   "sources": [
@@ -38141,6 +39423,16 @@
   "lang": "it",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Soffia forte sulle candeline!",
+  "say": "Soffia forte sulle candeline!",
+  "sources": [
+   "mascot_say_party_blow"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Suoni benissimo! La adoro!",
   "say": "Suoni benissimo! La adoro!",
   "sources": [
@@ -38335,6 +39627,16 @@
   "say": "Un vitello cerca la mamma.",
   "sources": [
    "find_mama_named:baby_cow"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Urrà! Tutte le candeline sono spente!",
+  "say": "Urrà! Tutte le candeline sono spente!",
+  "sources": [
+   "mascot_say_party_out"
   ]
  },
  {
@@ -40295,6 +41597,16 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "name",
+  "text": "Аквариум",
+  "say": "Аквариум.",
+  "sources": [
+   "house_w_tank"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
   "text": "Албания",
   "say": "Албания.",
   "sources": [
@@ -40429,6 +41741,16 @@
   "say": "Бангладеш.",
   "sources": [
    "flag:bd"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Барабан",
+  "say": "Барабан.",
+  "sources": [
+   "house_w_drum"
   ]
  },
  {
@@ -40651,6 +41973,16 @@
   "say": "Бутан.",
   "sources": [
    "flag:bt"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Ванна",
+  "say": "Ванна.",
+  "sources": [
+   "house_w_tub"
   ]
  },
  {
@@ -40953,6 +42285,16 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "name",
+  "text": "Глобус",
+  "say": "Глобус.",
+  "sources": [
+   "house_w_globe"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
   "text": "Голубь",
   "say": "Голубь.",
   "sources": [
@@ -41071,6 +42413,16 @@
   "say": "Джибути.",
   "sources": [
    "flag:dj"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Диван",
+  "say": "Диван.",
+  "sources": [
+   "house_w_sofa"
   ]
  },
  {
@@ -41535,6 +42887,26 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "name",
+  "text": "Коврик",
+  "say": "Коврик.",
+  "sources": [
+   "house_w_mat"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Ковёр",
+  "say": "Ковёр.",
+  "sources": [
+   "house_w_rug"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
   "text": "Коза",
   "say": "Коза.",
   "sources": [
@@ -41718,6 +43090,16 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "name",
+  "text": "Кровать",
+  "say": "Кровать.",
+  "sources": [
+   "house_w_bed"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
   "text": "Кролик",
   "say": "Кролик.",
   "sources": [
@@ -41815,6 +43197,26 @@
   "say": "Лава.",
   "sources": [
    "matter_lava"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Лампа",
+  "say": "Лампа.",
+  "sources": [
+   "house_w_lamp"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Лампа-звезда",
+  "say": "Лампа-звезда.",
+  "sources": [
+   "house_w_star"
   ]
  },
  {
@@ -41988,6 +43390,16 @@
   "say": "Люксембург.",
   "sources": [
    "flag:lu"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Люстра",
+  "say": "Люстра.",
+  "sources": [
+   "house_w_pendant"
   ]
  },
  {
@@ -42644,6 +44056,16 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "name",
+  "text": "Пена для ванны",
+  "say": "Пена для ванны.",
+  "sources": [
+   "house_w_bubbles"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
   "text": "Перу",
   "say": "Перу.",
   "sources": [
@@ -42678,7 +44100,8 @@
   "text": "Пианино",
   "say": "Пианино.",
   "sources": [
-   "activity_piano"
+   "activity_piano",
+   "house_w_piano"
   ]
  },
  {
@@ -42689,6 +44112,16 @@
   "say": "Пилот.",
   "sources": [
    "job_pilot"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Плита",
+  "say": "Плита.",
+  "sources": [
+   "house_w_stove"
   ]
  },
  {
@@ -42925,7 +44358,28 @@
   "say": "Ракета.",
   "sources": [
    "vehicle_rocket",
-   "vehicles:rocket"
+   "vehicles:rocket",
+   "house_w_rocket"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Раковина",
+  "say": "Раковина.",
+  "sources": [
+   "house_w_sink"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Растение",
+  "say": "Растение.",
+  "sources": [
+   "house_w_plant"
   ]
  },
  {
@@ -43411,6 +44865,26 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "name",
+  "text": "Стиральная машина",
+  "say": "Стиральная машина.",
+  "sources": [
+   "house_w_washer"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Стол",
+  "say": "Стол.",
+  "sources": [
+   "house_w_table"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
   "text": "Стоматолог",
   "say": "Стоматолог.",
   "sources": [
@@ -43445,6 +44919,16 @@
   "say": "Судья.",
   "sources": [
    "job_judge"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Сундук с игрушками",
+  "say": "Сундук с игрушками.",
+  "sources": [
+   "house_w_chest"
   ]
  },
  {
@@ -43562,6 +45046,16 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "name",
+  "text": "Тостер",
+  "say": "Тостер.",
+  "sources": [
+   "house_w_toaster"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
   "text": "Трактор",
   "say": "Трактор.",
   "sources": [
@@ -43669,6 +45163,16 @@
   "sources": [
    "flag_ua",
    "flag:ua"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Унитаз",
+  "say": "Унитаз.",
+  "sources": [
+   "house_w_toilet"
   ]
  },
  {
@@ -43858,6 +45362,16 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "name",
+  "text": "Холодильник",
+  "say": "Холодильник.",
+  "sources": [
+   "house_w_fridge"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
   "text": "Хорватия",
   "say": "Хорватия.",
   "sources": [
@@ -43923,6 +45437,16 @@
   "sources": [
    "animal_seagull",
    "animals:seagull"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Часы",
+  "say": "Часы.",
+  "sources": [
+   "house_w_clock"
   ]
  },
  {
@@ -46842,6 +48366,16 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Добро пожаловать в мой домик!",
+  "say": "Добро пожаловать в мой домик!",
+  "sources": [
+   "mascot_say_house_hello"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Добрый вечер! Мне хочется спать.",
   "say": "Добрый вечер! Мне хочется спать.",
   "sources": [
@@ -47572,6 +49106,26 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Подуй посильнее на свечи!",
+  "say": "Подуй посильнее на свечи!",
+  "sources": [
+   "mascot_say_party_blow"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Поиграем, заработаем монеток и вернёмся!",
+  "say": "Поиграем, заработаем монеток и вернёмся!",
+  "sources": [
+   "mascot_say_house_more"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Пока не хватает",
   "say": "Пока не хватает.",
   "sources": [
@@ -47732,6 +49286,16 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Проведи пальцем по огонькам!",
+  "say": "Проведи пальцем по огонькам!",
+  "sources": [
+   "mascot_say_party_finger"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Прыгай!",
   "say": "Прыгай!",
   "sources": [
@@ -47766,6 +49330,26 @@
   "say": "Разбей лёд!",
   "sources": [
    "jelly_say_ice"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Репетируем твой день рождения!",
+  "say": "Репетируем твой день рождения!",
+  "sources": [
+   "mascot_say_party_try"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "С днём рождения! У меня для тебя торт!",
+  "say": "С днём рождения! У меня для тебя торт!",
+  "sources": [
+   "mascot_say_party_day"
   ]
  },
  {
@@ -48062,6 +49646,16 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Спасибо! Как красиво!",
+  "say": "Спасибо! Как красиво!",
+  "sources": [
+   "mascot_say_house_thanks1"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Твоя музыка зовёт танцевать!",
   "say": "Твоя музыка зовёт танцевать!",
   "sources": [
@@ -48126,6 +49720,26 @@
   "say": "Ура! Вот это голова!",
   "sources": [
    "mascot_say_three1"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Ура! Все свечи погасли!",
+  "say": "Ура! Все свечи погасли!",
+  "sources": [
+   "mascot_say_party_out"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Ух ты! Обожаю свой домик!",
+  "say": "Ух ты! Обожаю свой домик!",
+  "sources": [
+   "mascot_say_house_thanks2"
   ]
  },
  {

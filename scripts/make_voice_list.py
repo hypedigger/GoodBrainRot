@@ -363,6 +363,8 @@ def build():
             add(lang, "soft", "digit", str(n), say=word.capitalize() + ".", source="count")
         for r in sorted(k for k in s if k.startswith("ball_w_")):        # « Roulacolle » : le nom de chaque objet ramassé
             add(lang, "soft", "name", s[r], source=r)
+        for r in sorted(k for k in s if k.startswith("house_w_")):       # la maison de BrainRot : le nom de chaque meuble
+            add(lang, "soft", "name", s[r], source=r)
         # « Les Copains Boing » : le titre, les mots du match, et chaque pouvoir gagné ou renforcé
         for r in ("activity_arena", "arena_hop", "arena_go", "arena_won", "arena_lost", "arena_grown"):
             add(lang, "soft", "prompt", s[r], source=r)
