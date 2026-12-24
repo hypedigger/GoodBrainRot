@@ -2,7 +2,7 @@
 
 ## 7.0 — 2026-12-24
 - **« Les Copains Boing » font peau neuve** : les copains sont en peluche et non plus en plastique, sur un tapis de feutrine cousu, sous une lumière de fin d'après-midi. Le public, plus discret, laisse la vedette aux deux copains.
-- **Les matchs sont plus fluides** : chaque image demande beaucoup moins de travail au téléphone, et les petits ralentis après un coup ou une esquive ont disparu. Il reste celui de la chute finale.
+- **Les matchs sont plus fluides** : le décor est plus léger à dessiner, l'image ne devient plus floue quand le téléphone peine, et les petits ralentis après un coup ou une esquive ont disparu. Il reste celui de la chute finale.
 
 ## 6.9 — 2026-12-24
 - **« Les Tremblotins » s'appellent maintenant « Les Gommimaux »** : le jeu où l'on aligne les animaux en gomme a un nom qui dit ce qu'il montre, dans les cinq langues.
