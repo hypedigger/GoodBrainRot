@@ -9,32 +9,56 @@ import kotlin.math.pow
 /** Un enregistrement : sa note (0 pour les percussions), sa force ([layer], de 1 au plus fort) et son tour ([turn]). */
 class Zone(val note: Int, val layer: Int, val turn: Int, val pcm: Pcm)
 
-/** Un instrument enregistré note par note, à plusieurs forces, plusieurs fois : jamais deux fois de suite le même son. */
-class Bank(zones: List<Zone>) {
+/**
+ * Un instrument enregistré note par note, à plusieurs forces, plusieurs fois : jamais deux fois de suite le même son.
+ * [layers] : le nombre de forces enregistrées, même si le morceau n'en a chargé que quelques-unes.
+ */
+class Bank(zones: List<Zone>, private val layers: Int = zones.maxOfOrNull { it.layer } ?: 0) {
     private class Shelf(zones: List<Zone>) {
         val notes = zones.map { it.note }.distinct().sorted().toIntArray()
-        val layers = zones.maxOfOrNull { it.layer } ?: 0
-        val table = zones.groupBy { it.note }.mapValues { (_, z) -> z.groupBy { it.layer }.mapValues { (_, l) -> l.sortedBy { it.turn }.toTypedArray() } }
+        val table = zones.groupBy { it.note }.mapValues { (_, z) -> z.groupBy { it.layer }.toSortedMap().mapValues { (_, l) -> l.sortedBy { it.turn }.toTypedArray() } }
     }
     @Volatile private var shelf = Shelf(zones)
     private var turn = 0
 
-    /** Les autres prises arrivent, pendant que la musique joue déjà. */
+    /** D'autres sons arrivent, pendant que la musique joue déjà. */
     fun fill(zones: List<Zone>) { shelf = Shelf(zones) }
 
     fun pick(note: Int, force: Float): Zone? {
         val s = shelf
         if (s.notes.isEmpty()) return null
-        val at = s.table.getValue(s.notes.minByOrNull { abs(it - note) * 2 + (if (it > note) 0 else 1) }!!)
-        val want = 1 + ((force - 0.3f) / 0.55f * s.layers).toInt().coerceIn(0, s.layers - 1)
+        val at = s.table.getValue(nearest(s.notes, note)); val want = layer(force, layers)
         val z = at[want] ?: at.minByOrNull { abs(it.key - want) }!!.value
         turn = (turn + 1) and 0xFFFF
         return z[turn % z.size]
     }
+
+    companion object {
+        /** La note enregistrée qui sert à jouer [note] : la plus proche, plutôt au-dessus. */
+        fun nearest(have: IntArray, note: Int): Int = have.minByOrNull { abs(it - note) * 2 + (if (it > note) 0 else 1) }!!
+        /** La couche, de 1 à [layers], d'un son joué avec [force]. */
+        fun layer(force: Float, layers: Int): Int = 1 + ((force - 0.3f) / 0.55f * layers).toInt().coerceIn(0, layers - 1)
+    }
 }
 
+/** Un enregistrement embarqué : [name] dans le dossier [folder] ; [layers] : combien de forces l'instrument a en tout. */
+class Take(val folder: String, val key: String, val layer: Int, val turn: Int, val name: String) { var layers = 1; val note get() = key.toIntOrNull() ?: 0 }
+
 /** Les sons d'un morceau ; les applaudissements peuvent arriver après les autres, ils ne servent qu'au salut. */
-class ConcertSounds(val banks: Map<Inst, Bank>, val drums: Map<String, Bank>, @Volatile var applause: Pcm?)
+class ConcertSounds(val banks: Map<Inst, Bank>, val drums: Map<String, Bank>, @Volatile var applause: Pcm?) {
+    /** Range dans leurs banques les sons qui viennent d'arriver, avec ceux d'avant. */
+    fun fill(all: List<Pair<Take, Zone>>) {
+        for ((b, z) in shelves(all, banks.keys)) (if (b is Inst) banks[b] else drums[b])?.fill(z.map { it.second })
+    }
+    companion object {
+        private fun shelves(all: List<Pair<Take, Zone>>, inst: Set<Inst>): Map<Any, List<Pair<Take, Zone>>> = all.groupBy { (t, _) -> inst.firstOrNull { it.folder == t.folder } ?: t.key }
+        /** Les banques d'un morceau, à partir de ses seuls sons ; [needed] : tous les sons prévus, même pas encore arrivés. */
+        fun of(all: List<Pair<Take, Zone>>, applause: Pcm?, needed: List<Take> = all.map { it.first }): ConcertSounds {
+            val folders = needed.associateBy { it.folder }; val keys = needed.filter { it.folder == "drums" }.associateBy { it.key }
+            return ConcertSounds(Inst.entries.filter { it.folder in folders }.associateWith { Bank(emptyList(), folders.getValue(it.folder).layers) }, keys.mapValues { Bank(emptyList(), it.value.layers) }, applause).also { it.fill(all) }
+        }
+    }
+}
 
 /** Le dernier geste de chacun, pour que les personnages bougent avec ce qu'on entend. Écrit par le son, lu par l'image. */
 class BandPulse {
@@ -44,13 +68,15 @@ class BandPulse {
     @Volatile var tempo = 1.4f       // temps par seconde
     @Volatile var waiting = true
     @Volatile var level = 0
+    /** Durée, en secondes, de la dernière note de l'instrument à vent. */
+    @Volatile var breath = 0f
     @Volatile var finished = false
     @Volatile var ended = false      // la dernière note de l'enfant est jouée
     @Volatile private var stamp = 0
     fun hit(i: Int, v: Float) { vel[i] = v; hits[i]++; stamp++ }
 
     companion object {
-        val BASS = Drum.entries.size; val GUITAR = BASS + 1; val MELODY = BASS + 2; val COUNT = BASS + 3
+        val BASS = Drum.entries.size; val GUITAR = BASS + 1; val MELODY = BASS + 2; val WIND = BASS + 3; val COUNT = BASS + 4
     }
 }
 
@@ -130,8 +156,7 @@ class ConcertBand(val score: ConcertScore, private val snd: ConcertSounds, rate:
             // tout le monde joue : la main de l'enfant s'enrichit d'une note de l'accord, sous la mélodie, et de clochettes
             if (level == 2 && score.song.beats[i % score.song.size] >= 1f) {
                 mixer.choke(G_DOUBLE, 0.4f)
-                val ch = score.chordNear(score.at[i])
-                (midi - 3 downTo max(48, midi - 9)).firstOrNull { ch.has(it) }?.let { play(snd.banks[Inst.PIANO]?.pick(it, v - 0.2f), it, 1.15f * force(v), -0.05f, 0.22f, 0.004, group = G_DOUBLE, release = 0.4f) }
+                under(score, i, midi)?.let { play(snd.banks[Inst.PIANO]?.pick(it, v - 0.2f), it, 1.15f * force(v), -0.05f, 0.22f, 0.004, group = G_DOUBLE, release = 0.4f) }
                 play(snd.banks[Inst.GLOCK]?.pick(bell(midi), v), bell(midi), 0.20f * force(v), 0.3f, 0.4f, 0.003)
             }
         }
@@ -159,6 +184,7 @@ class ConcertBand(val score: ConcertScore, private val snd: ConcertSounds, rate:
                 val d = late + late(6f); val acc = score.colour.wind == Inst.ACCORDION
                 mixer.choke(G_WIND, 0.10f, d + 0.02)
                 play(snd.banks[score.colour.wind]?.pick(e.note, e.vel), e.note, (if (acc) 0.98f else 0.95f) * force(e.vel) * lead, 0.40f, 0.26f, d, hold, G_WIND, if (acc) 0.12f else 0.18f)
+                pulse.breath = hold.toFloat(); pulse.hit(BandPulse.WIND, e.vel)
             }
             Part.CHIME -> play(snd.banks[Inst.GLOCK]?.pick(e.note, e.vel), e.note, 0.62f * force(e.vel) * lead, 0.28f, 0.42f, late + late(4f))
             Part.DRUMS, Part.CROWD -> {
@@ -182,20 +208,55 @@ class ConcertBand(val score: ConcertScore, private val snd: ConcertSounds, rate:
         /** La clochette qui double la note [midi] du piano. */
         private fun bell(midi: Int) = if (midi + 24 > 98) midi + 12 else midi + 24
 
-        /** Tout ce que le morceau fera sonner, instrument par instrument. */
-        fun needed(score: ConcertScore): Map<Inst, Set<Int>> {
-            val out = HashMap<Inst, MutableSet<Int>>()
-            fun want(i: Inst, n: Int) { out.getOrPut(i) { HashSet() }.add(n) }
-            for (n in score.notes) if (score.xylophone) { want(Inst.XYLOPHONE, n + 12); want(Inst.VIBES, n + 12) } else { for (k in listOf(0, 3, 4, 5, 6, 7, 8, 9)) if (n - k >= 48) want(Inst.PIANO, n - k); want(Inst.GLOCK, bell(n)) }
-            for (e in score.intro + score.events) when (e.part) {
-                Part.BASS -> want(Inst.BASS, e.note); Part.GUITAR -> want(score.colour.strings, e.note); Part.WIND -> want(score.colour.wind, e.note); Part.CHIME -> want(Inst.GLOCK, e.note); else -> {}
+        /** La note d'accord que la main de l'enfant ajoute sous la mélodie, quand tout le monde joue. */
+        private fun under(score: ConcertScore, i: Int, midi: Int): Int? { val ch = score.chordNear(score.at[i]); return (midi - 3 downTo max(48, midi - 9)).firstOrNull { ch.has(it) } }
+
+        /** Un son dont le morceau a besoin : dans quel dossier, quelle note (ou quelle percussion), à quelle force. */
+        data class Want(val folder: String, val key: String, val note: Int, val force: Float)
+
+        /**
+         * Les enregistrements de ce morceau, dans l'ordre où il les joue. [stock] : les noms de fichier d'un dossier
+         * (« note_couche_prise.ogg ») ; [turns] : combien de prises garder de chaque son.
+         */
+        fun takes(score: ConcertScore, turns: Int = 9, notes: Int = score.notes.size, stock: (String) -> List<String>): List<Take> {
+            val shelves = HashMap<String, List<Take>>(); val out = LinkedHashMap<String, Take>()
+            for (w in wants(score, notes)) {
+                val all = shelves.getOrPut(w.folder) { stock(w.folder).mapNotNull { n -> n.substringBeforeLast('.').split('_').takeIf { it.size == 3 }?.let { Take(w.folder, it[0], it[1].toInt(), it[2].toInt(), n) } } }
+                if (all.isEmpty()) continue
+                val key = if (w.key.isNotEmpty()) w.key else Bank.nearest(all.map { it.key.toInt() }.distinct().sorted().toIntArray(), w.note).toString()
+                val mine = all.filter { it.key == key }; if (mine.isEmpty()) continue
+                val layers = (if (w.key.isNotEmpty()) mine else all).maxOf { it.layer }; val want = Bank.layer(w.force, layers)
+                val layer = mine.map { it.layer }.distinct().sorted().minByOrNull { abs(it - want) }!!
+                for (t in mine) if (t.layer == layer && t.turn <= turns) out.getOrPut("${t.folder}/${t.name}") { t.layers = layers; t }
             }
-            for (s in score.spans) s.chord?.let { c -> for (n in score.waitingNotes(c)) want(score.colour.strings, n) }
+            return out.values.toList()
+        }
+
+        /** Tout ce que le morceau fera sonner, dans l'ordre où il en a besoin ; ou seulement jusqu'à la note [notes]. */
+        fun wants(score: ConcertScore, notes: Int = score.notes.size): Set<Want> {
+            val out = LinkedHashSet<Want>()
+            fun want(i: Inst, n: Int, v: Float) { out.add(Want(i.folder, "", n, v)) }
+            fun hit(f: String, v: Float) { out.add(Want("drums", f, 0, v)) }
+            fun event(e: BandEvent) = when (e.part) {
+                Part.BASS -> want(Inst.BASS, e.note, e.vel); Part.GUITAR -> want(score.colour.strings, e.note, e.vel); Part.WIND -> want(score.colour.wind, e.note, e.vel)
+                Part.CHIME -> want(Inst.GLOCK, e.note, e.vel); Part.DRUMS, Part.CROWD -> hit(Drum.entries[e.note].file, e.vel)
+            }
+            score.intro.forEach(::event); hit("knock", 0.5f)
+            var ev = 0
+            for (i in 0 until min(notes, score.notes.size)) {
+                val n = score.notes[i]; val v = score.melodyForce(i)
+                if (score.xylophone) { want(Inst.XYLOPHONE, n + 12, v); want(Inst.VIBES, n + 12, v) }
+                else {
+                    want(Inst.PIANO, n, v)
+                    if (score.levelOf(score.phraseOf(i)) == 2 && score.song.beats[i % score.song.size] >= 1f) { under(score, i, n)?.let { want(Inst.PIANO, it, v - 0.2f) }; want(Inst.GLOCK, bell(n), v) }
+                }
+                while (ev < score.events.size && score.events[ev].beat <= score.at[i] + 1f) event(score.events[ev++])
+            }
+            val whole = notes >= score.notes.size; val end = if (whole) Double.MAX_VALUE else score.at[notes].toDouble()
+            if (whole) while (ev < score.events.size) event(score.events[ev++])
+            for (f in listOf("shaker", "stir")) if ((f == "shaker") == (score.colour == Colour.PICNIC)) { hit(f, 0.3f); hit(f, 0.18f) }
+            for (s in score.spans) if (s.start < end) s.chord?.let { c -> for (n in score.waitingNotes(c)) want(score.colour.strings, n, 0.34f) }
             return out
         }
-        /** Les percussions du morceau, avec le petit bruit de bois des fausses notes. */
-        fun drumsOf(score: ConcertScore): Set<String> = (score.intro + score.events).filter { it.part == Part.DRUMS || it.part == Part.CROWD }.map { Drum.entries[it.note].file }.toSet() + "knock" + "shaker" + "stir"
-        /** Parmi les notes enregistrées [have], celles qui servent à jouer [wanted] (même choix que [Bank.pick]). */
-        fun nearest(have: Collection<Int>, wanted: Collection<Int>): Set<Int> = if (have.isEmpty()) emptySet() else wanted.map { w -> have.minByOrNull { abs(it - w) * 2 + (if (it > w) 0 else 1) }!! }.toSet()
     }
 }

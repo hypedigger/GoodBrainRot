@@ -84,22 +84,49 @@ class ConcertBandTest {
         }
     }
 
+    private val root = listOf(File("src/main/assets/concert"), File("app/src/main/assets/concert")).first { it.isDirectory }
+    private fun stock(folder: String) = File(root, folder).list()!!.sorted()
+    private fun everyScore() = Colour.entries.flatMap { c -> PIANO_SONGS.map { ConcertScore(it, false, c) } + XYLOPHONE_SONGS.map { ConcertScore(it, true, c) } }
+
     /** Chaque note voulue a un enregistrement à trois demi-tons au plus : rien n'est étiré au point de sonner faux. */
     @Test
     fun every_note_has_a_recording_close_by() {
-        val root = listOf(File("src/main/assets/concert"), File("app/src/main/assets/concert")).first { it.isDirectory }
-        val used = HashMap<Inst, MutableSet<Int>>(); val heard = HashSet<String>()
-        for (score in Colour.entries.flatMap { c -> PIANO_SONGS.map { ConcertScore(it, false, c) } + XYLOPHONE_SONGS.map { ConcertScore(it, true, c) } }) {
-            heard += ConcertBand.drumsOf(score)
-            for ((inst, wanted) in ConcertBand.needed(score)) {
-                val have = File(root, inst.folder).list()!!.map { it.substringBefore('_').toInt() }.toSet()
-                for (n in wanted) { val k = ConcertBand.nearest(have, listOf(n)).first(); used.getOrPut(inst) { HashSet() }.add(k); assertTrue("${score.song.id} ${inst.folder} $n <- $k", abs(k - n) <= 3) }
+        val heard = HashSet<String>(); val notes = Inst.entries.associate { i -> i.folder to stock(i.folder).map { it.substringBefore('_').toInt() }.distinct().sorted().toIntArray() }
+        for (score in everyScore()) {
+            for (w in ConcertBand.wants(score)) {
+                if (w.key.isEmpty()) { val k = Bank.nearest(notes.getValue(w.folder), w.note); assertTrue("${score.song.id} ${w.folder} ${w.note} <- $k", abs(k - w.note) <= 3) }
+                else assertTrue(w.key, File(root, "drums/${w.key}_1_1.ogg").exists())
             }
-            for (f in ConcertBand.drumsOf(score)) assertTrue(f, File(root, "drums").list()!!.any { it.startsWith("${f}_1_1") })
+            heard += ConcertBand.takes(score) { stock(it) }.map { if (it.folder == "drums") "drums/${it.key}" else it.folder }
         }
-        // et rien d'embarqué pour rien : chaque fichier sert dans au moins un morceau
-        val idle = used.flatMap { (inst, k) -> File(root, inst.folder).list()!!.filter { it.substringBefore('_').toInt() !in k }.map { "${inst.folder}/$it" } } + File(root, "drums").list()!!.filter { it.substringBefore('_') !in heard + "applause" }.map { "drums/$it" }
+        // et rien d'embarqué pour rien : chaque instrument et chaque percussion sert dans au moins un morceau
+        val idle = root.list()!!.flatMap { f -> if (f == "drums") stock(f).map { "drums/${it.substringBefore('_')}" }.distinct() else listOf(f) } - heard - "drums/applause"
         assertTrue("jamais joués : $idle", idle.isEmpty())
+    }
+
+    /** Le téléphone ne charge que les sons du morceau : le concert doit être le même, à l'échantillon près, qu'avec toute la banque. */
+    @Test
+    fun the_few_sounds_loaded_play_the_same_concert() {
+        fun zone(t: Take): Zone { val h = "${t.folder}/${t.name}".hashCode(); return Zone(t.note, t.layer, t.turn, tone(150.0 + (h and 0x3FF), 0.12)) }
+        fun all(folder: String) = stock(folder).map { n -> val k = n.substringBeforeLast('.').split('_'); Take(folder, k[0], k[1].toInt(), k[2].toInt(), n) }
+        val whole = ConcertSoundsMaker { all(it) }
+        for (score in everyScore().filterIndexed { i, _ -> i % 7 == 0 }) {
+            val few = ConcertBand.takes(score) { stock(it) }
+            val a = perform(ConcertBand(score, whole.make(::zone), rate), score, 5, true)
+            val b = perform(ConcertBand(score, ConcertSounds.of(few.map { it to zone(it) }, null), rate), score, 5, true)
+            assertTrue("${score.song.id} ${score.colour}", a.contentEquals(b))
+        }
+    }
+    private class ConcertSoundsMaker(val all: (String) -> List<Take>) {
+        fun make(zone: (Take) -> Zone) = ConcertSounds(Inst.entries.associateWith { Bank(all(it.folder).map(zone)) }, all("drums").filter { it.key != "applause" }.groupBy { it.key }.mapValues { (_, t) -> Bank(t.map(zone)) }, null)
+    }
+
+    /** Combien de sons, de secondes et de mémoire par morceau (GBR_CONCERT_COUNT = liste « fichier secondes voies »). */
+    @Test
+    fun a_song_stays_small() {
+        val len = System.getenv("GBR_CONCERT_COUNT")?.let(::File); assumeTrue(len != null)
+        val s = len!!.readLines().map { it.split(' ') }.associate { it[0] to (it[1].toDouble() to it[2].toInt()) }
+        for (score in everyScore()) { val t = ConcertBand.takes(score) { stock(it) }.map { s.getValue("${it.folder}/${it.name}") }; println("COUNT ${score.song.id} ${score.colour} ${score.colour == ConcertScore(score.song, score.xylophone).colour} files ${t.size} seconds ${t.sumOf { it.first }.toInt()} MB ${(t.sumOf { it.first * it.second } * 88.2 / 1000).toInt()}") }
     }
 
     /** Un enfant : à peu près en rythme, une vraie hésitation, une fausse note. */

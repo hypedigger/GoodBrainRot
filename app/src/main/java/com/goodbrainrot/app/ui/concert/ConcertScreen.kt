@@ -116,7 +116,7 @@ fun ConcertScreen(inst: LearnInstrument, song: LearnSong, onBack: () -> Unit, on
     var earned by remember { mutableIntStateOf(0) }
     val score = remember(song) { ConcertScore(song, xylo) }
     val age = remember { Profiles.current().age }
-    val scene = remember(run) { ConcertScene(whites, xylo) }
+    val scene = remember(run) { ConcertScene(whites, xylo, score.colour) }
     val glView = remember(scene) { ToyView(context, scene) }
     var glFailed by remember { mutableStateOf(false) }
     val xfx = remember { XyloFx().apply { real = false; lesson = true } }
@@ -141,10 +141,11 @@ fun ConcertScreen(inst: LearnInstrument, song: LearnSong, onBack: () -> Unit, on
     // ---- le déroulé : on charge, le rideau s'ouvre, le groupe joue l'introduction, l'enfant joue, on salue
     LaunchedEffect(run) {
         act = Act.LOADING; at = 0; misses = 0; hint = false; earned = 0; glFailed = false
-        val a = ConcertAudio.load(context, inst, song); audio = a; a.start()
+        val a = ConcertAudio.load(context, inst, song); audio = a
         var waited = 0
         while (!scene.failed && scene.frames < 4 && waited < 8000) { delay(30); waited += 30 }
         if (scene.failed) glFailed = true
+        a.start()          // (la scène est construite : plus rien ne dispute le processeur au son)
         scene.pulse = a.band.pulse; scene.next = score.notes[0]
         delay(250); act = Act.OPENING; scene.open = true
         delay(1500); a.band.begin()
