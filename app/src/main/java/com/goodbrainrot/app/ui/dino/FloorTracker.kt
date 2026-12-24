@@ -36,7 +36,7 @@ internal class FloorTracker(val w: Int, val h: Int, private val focal: Float) {
      * l'œuf est au sol, elle suit le téléphone (un enfant s'accroupit), à condition que l'on voie vraiment le sol.
      */
     fun hold(free: Boolean) { if (free == this.free) return; this.free = free; if (!free) { y = START; vy = 0f; hasKey = false } }
-    private var free = false
+    private var free = false; private var reach = 0.2f; private var rise = 0.06f
 
     fun reset() { x = 0f; y = START; z = 0f; vx = 0f; vy = 0f; vz = 0f; hasKey = false; trust = 0f }
 
@@ -48,6 +48,8 @@ internal class FloorTracker(val w: Int, val h: Int, private val focal: Float) {
         System.arraycopy(m, 0, now.m, 0, 9); blur(lum, now.l[0]); half(now.l[0], w, h, now.l[1]); half(now.l[1], w shr 1, h shr 1, now.l[2])
         if (!hasKey) { keep(); return }
         val gx = x + vx * dt; val gy = y + vy * dt; val gz = z + vz * dt
+        // un téléphone lent donne peu d'images : entre deux, on a le droit d'avoir avancé davantage
+        reach = (0.20f + 1.6f * max(0f, dt - 0.033f)).coerceAtMost(0.50f); rise = 0.03f + 0.9f * dt
         var good = solve(gx, gy, gz)
         // perdu en prédisant : on réessaie depuis la dernière position sûre
         if (!good) good = solve(x, y, z)
@@ -56,7 +58,9 @@ internal class FloorTracker(val w: Int, val h: Int, private val focal: Float) {
             vx += ((nx - x) * k - vx) * 0.45f; vy += ((ny - y) * k - vy) * 0.45f; vz += ((nz - z) * k - vz) * 0.45f
             x = nx; y = ny; z = nz
             trust += (min(1f, (match - 0.45f) / 0.35f) * min(1f, texture / 5f) - trust) * 0.2f
-        } else { vx *= 0.6f; vy *= 0.6f; vz *= 0.6f; trust *= 0.88f }
+        } else { vx *= 0.6f; vy *= 0.6f; vz *= 0.6f; trust *= 0.88f
+            // perdu : la hauteur revient doucement à l'ordinaire, pour que l'animal garde sa vraie taille
+            y += (START - y) * min(1f, dt * 1.5f) }
         val dx = x - key.x; val dz = z - key.z
         if (!good || seen < 0.62f || match < 0.72f || dx * dx + dz * dz > 0.30f * 0.30f * (y * y)) keep()
     }
@@ -115,13 +119,13 @@ internal class FloorTracker(val w: Int, val h: Int, private val focal: Float) {
                 // la hauteur change peu : elle ne bouge que si l'image l'exige vraiment
                 val soft = n * 2f; am[0][0] += soft; am[2][2] += soft; am[1][1] += soft * 3f; if (!lift) { am[0][1] = 0f; am[1][0] = 0f; am[1][2] = 0f; am[2][1] = 0f; am[1][3] = 0f }
                 if (!gauss()) return false
-                cx += am[0][3].coerceIn(-0.12f, 0.12f); cy = (cy + am[1][3].coerceIn(-0.08f, 0.08f)).coerceIn(0.22f, 2.1f); cz += am[2][3].coerceIn(-0.12f, 0.12f)
+                cx += am[0][3].coerceIn(-0.12f, 0.12f); cy = (cy + am[1][3].coerceIn(-0.08f, 0.08f)).coerceIn(LOW, HIGH); cz += am[2][3].coerceIn(-0.12f, 0.12f)
                 if (abs(am[0][3]) + abs(am[1][3]) + abs(am[2][3]) < 0.0004f) break
             }
         }
         sol[0] = cx; sol[1] = cy; sol[2] = cz
         val jump = (cx - x) * (cx - x) + (cy - y) * (cy - y) + (cz - z) * (cz - z)
-        return match > 0.5f && jump < 0.20f * 0.20f
+        return match > 0.5f && jump < reach * reach && abs(cy - y) < rise
     }
     private fun gauss(): Boolean {
         for (i in 0..2) {
@@ -157,6 +161,8 @@ internal class FloorTracker(val w: Int, val h: Int, private val focal: Float) {
     companion object {
         /** Hauteur supposée du téléphone dans les mains d'un enfant debout. */
         const val START = 1.05f
+        /** Accroupi, ou bras levés : au-delà, c'est la mesure qui se trompe. */
+        private const val LOW = 0.50f; private const val HIGH = 1.65f
         private const val COLS = 32; private const val ROWS = 26; private const val MAX = COLS * ROWS
     }
 }
