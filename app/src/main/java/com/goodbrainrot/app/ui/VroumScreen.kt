@@ -380,6 +380,13 @@ fun VroumScreen(onBack: () -> Unit, garage: String? = null) {
         if (mode == VMode.CUP) {
             cupStars[cupRace] = vroumStarCount(false, cleared, g.score, g.dist.toInt(), g.diff, resPlace); cupScores[cupRace] = g.score
             cupRows = cupStandings(cupPts, cupCast, vehicle, resResults)
+            // dernière course : étoiles, trophée et coffre sont acquis dès l'arrivée (quitter avant le bilan ne fait rien perdre)
+            if (cupRace == 3) {
+                val rank = cupRows.indexOfFirst { it.me } + 1
+                Settings.setVroumStars("cup_${CUPS[cupIdx].key}_$diff", cupRankStars(rank))
+                if (rank == 1) Settings.addVroumSticker("t_${CUPS[cupIdx].key}")
+                cupChest = rollChest()
+            }
         }
         phase = VPhase.END
     }
@@ -662,14 +669,14 @@ fun VroumScreen(onBack: () -> Unit, garage: String? = null) {
             }
             VPhase.CLEAR, VPhase.END -> {
                 VroumRaceEnd(spr, vehicle = vehicle, cleared = resCleared, score = resScore, dist = resDist, record = resRecord, endless = endless, diff = diff, timeUp = resTimeUp, takedowns = resTakedowns,
-                    place = resPlace, results = resResults, coins = resCoins, wallet = Settings.coins.intValue, rankUp = resRankUp, themeIdx = if (mode == VMode.KART) -1 else themeIdx, fresh = resFresh, medal = resMedal, timeText = resTime, bossBeaten = resBoss, standings = if (mode == VMode.CUP && cupRows.isNotEmpty()) cupRows else null,
+                    place = resPlace, results = resResults, coins = resCoins, wallet = Settings.coins.intValue - (if (mode == VMode.CUP && cupRace == 3) cupChest?.coins ?: 0 else 0), rankUp = resRankUp, themeIdx = if (mode == VMode.KART) -1 else themeIdx, fresh = resFresh, medal = resMedal, timeText = resTime, bossBeaten = resBoss, standings = if (mode == VMode.CUP && cupRows.isNotEmpty()) cupRows else null,
                     gameKey = if (mode == VMode.KART) com.goodbrainrot.app.ui.kart.kartKey(kartTrack, diff) else gameKey, bg = if (mode == VMode.KART) spr.cards.getOrNull(THEMES.indexOfFirst { it.key == "sky" }) else if (themeIdx == 0) spr.village else spr.cards.getOrNull(themeIdx),
                     onReplay = {
                         SoundEngine.playVvUiConfirm()
                         if (mode == VMode.KART) { phase = VPhase.KART; runToken++ }
                         else if (mode != VMode.CUP) { phase = VPhase.PLAYING; runToken++ }
                         else if (cupRace < 3) { cupRace++; themeIdx = cupThemeIdx(CUPS[cupIdx], cupRace); phase = VPhase.PLAYING; runToken++ }
-                        else { Settings.setVroumStars("cup_${CUPS[cupIdx].key}_$diff", if (cupRows.isNotEmpty()) cupRankStars(cupRows.indexOfFirst { it.me } + 1) else cupGlobalStars(cupStars.sum())); if (cupRows.indexOfFirst { it.me } == 0) Settings.addVroumSticker("t_${CUPS[cupIdx].key}"); cupChest = rollChest(); phase = VPhase.CUP_END }
+                        else phase = VPhase.CUP_END
                     },
                     onOther = { SoundEngine.playVvUiSelect(); phase = VPhase.LEVEL },
                     onVehicle = { SoundEngine.playVvUiSelect(); garageStep = 1; phase = VPhase.SELECT },
