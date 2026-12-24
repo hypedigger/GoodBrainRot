@@ -62,7 +62,7 @@ internal class MuseumScene(private val ctx: Context) : GLSurfaceView.Renderer {
     // ---- ce que le doigt règle
     @Volatile var held = false
     private var yawV = 0f; private var yaw = 0.62f; private var pitch = 0.10f; private var zoom = 1f; private var pan = 0f; private var panV = 0f
-    @Volatile private var dYaw = 0f; @Volatile private var dPitch = 0f; @Volatile private var dZoom = 1f; @Volatile private var dPan = 0f
+    @Volatile private var dYaw = 0f; @Volatile private var dPitch = 0f; @Volatile private var dZoom = 1f; @Volatile private var dPan = 0f; @Volatile private var dRise = 0f; private var rise = 0f
     /** Place prise par l'interface : décalage du centre, et part de l'écran laissée libre (largeur, hauteur). */
     @Volatile var offX = 0f; @Volatile var offY = 0f; @Volatile var freeW = 1f; @Volatile var freeH = 1f
     private val tap = AtomicReference<FloatArray?>(null)
@@ -70,7 +70,7 @@ internal class MuseumScene(private val ctx: Context) : GLSurfaceView.Renderer {
     @Volatile var onTouch: ((Kind, FloatArray, String) -> Unit)? = null
     @Volatile var onMiss: (() -> Unit)? = null
 
-    fun turnBy(dx: Float, dy: Float) { if (sized) dPan += dx else { dYaw += dx; dPitch += dy } }
+    fun turnBy(dx: Float, dy: Float) { if (sized) { dPan += dx; dRise += dy } else { dYaw += dx; dPitch += dy } }
     fun zoomBy(k: Float) { dZoom *= k }
     fun touch(x: Float, y: Float) { tap.set(floatArrayOf(x, y)) }
     fun play(a: Act) { orders.add(a) }
@@ -83,6 +83,8 @@ internal class MuseumScene(private val ctx: Context) : GLSurfaceView.Renderer {
     private val ready = AtomicReference<Stage?>(null); private var stage: Stage? = null
     private val extra = java.util.concurrent.ConcurrentLinkedQueue<Guest>()
     private val guests = ArrayList<Guest>()
+    /** Ceux qu'on voit : tous, ou l'animal choisi avec l'enfant et la voiture. */
+    private val cast = ArrayList<Guest>(); private var castAll = false; private var castShape = 0f
 
     /** Demande un animal, dans son pays ou dans la galerie des tailles. */
     fun show(k: Kind, sizes: Boolean) {
@@ -98,12 +100,12 @@ internal class MuseumScene(private val ctx: Context) : GLSurfaceView.Renderer {
     private fun load(k: Kind, sizes: Boolean) {
         val place = if (sizes) Place.HALL else k.place; val all = ArrayList<Guest>()
         if (!sizes) all += guest(k, 0)
-        else { all += guest(Kind.CHILD, 1); all += guest(k, 1); all += guest(Kind.CAR, 1); Lineup.set(all, k); if (stale(k, sizes)) return }
+        else { all += guest(Kind.CHILD, 1); all += guest(k, 1); all += guest(Kind.CAR, 1); if (stale(k, sizes)) return }
         val u = if (sizes) 6f else all[0].life.size
         val things = place.things.map { (n, spots) -> Thing(Model(bytes("$n.mus")), MuGl.image(ctx, "museum/${n}_c.webp"), null, spots.map { it.scaled(u) }) }
         if (stale(k, sizes)) return
         ready.set(Stage(k, sizes, place, all, things, MuGl.image(ctx, "museum/${place.pano}.webp"), place.ground?.let { MuGl.image(ctx, "museum/$it.webp") }, place.card?.let { MuGl.image(ctx, "museum/$it.webp") }, place.grass?.sow(u, k.manner.circle), place.cards?.sow(u)))
-        if (sizes) { val rest = Kind.ANIMALS.filter { it != k }.map { r -> if (stale(k, sizes)) return; guest(r, 2) }; Lineup.set(all + rest, k); for (g in rest) extra.add(g) }
+        if (sizes) { val rest = Kind.ANIMALS.filter { it != k }.map { r -> if (stale(k, sizes)) return; guest(r, 2) }; for (g in rest) extra.add(g) }
     }
 
     // ---- objets de la carte graphique
@@ -123,7 +125,7 @@ internal class MuseumScene(private val ctx: Context) : GLSurfaceView.Renderer {
             targets(); soilMesh(); motes()
         } catch (t: Throwable) { Log.e(TAG, "gl", t); failed = true }
         // l'écran revient avec un contexte neuf : on recharge ce qui était là
-        val s = stage; stage = null; guests.clear(); frames = 0; shown = null; val k = want; if (s != null && k != null) { val z = wantSizes; want = null; show(k, z) }
+        val s = stage; stage = null; guests.clear(); cast.clear(); frames = 0; shown = null; val k = want; if (s != null && k != null) { val z = wantSizes; want = null; show(k, z) }
     }
     override fun onSurfaceChanged(g: GL10?, a: Int, b: Int) { w = max(1, a); h = max(1, b) }
 
@@ -160,21 +162,21 @@ internal class MuseumScene(private val ctx: Context) : GLSurfaceView.Renderer {
     private fun settle(s: Stage) {
         val old = stage
         if (old != null) { val ts = intArrayOf(panoTex, soilTex, cardTex); MuGl.drop(ts, tufts.toIntArray(), intArrayOf(soilVa, grassVa, cardVa)); tufts.clear(); for (g in guests) g.hide?.drop(); for (t in old.things) t.hide?.drop() }
-        guests.clear(); extra.clear(); stage = s; soilTex = 0; cardTex = 0; grassVa = 0; cardVa = 0
+        guests.clear(); cast.clear(); extra.clear(); stage = s; soilTex = 0; cardTex = 0; grassVa = 0; cardVa = 0
         panoTex = MuGl.texture(s.pano, GLES30.GL_REPEAT, GLES30.GL_CLAMP_TO_EDGE); s.pano.recycle()
         s.ground?.let { soilTex = MuGl.texture(it, GLES30.GL_MIRRORED_REPEAT, GLES30.GL_MIRRORED_REPEAT, 8f); it.recycle() }; s.card?.let { cardTex = MuGl.texture(it, GLES30.GL_CLAMP_TO_EDGE, GLES30.GL_CLAMP_TO_EDGE); it.recycle() }
         for (g in s.guests) up(g); for (t in s.things) { t.hide = Hide(t.model, t.col!!, t.nor); t.col?.recycle(); t.col = null }
-        val u = unit(s); val far = s.place.edge * u * 1.5f; val v = FloatArray(soilUnit.size) { soilUnit[it] * far }
+        val u = unit(s); val far = s.place.edge * u * (if (s.sizes) 9f else 1.5f); val v = FloatArray(soilUnit.size) { soilUnit[it] * far }
         soilVa = MuGl.array { tufts += MuGl.floats(v); tufts += MuGl.shorts(soilIx); GLES30.glVertexAttribPointer(0, 2, GLES30.GL_FLOAT, false, 8, 0); GLES30.glEnableVertexAttribArray(0) }
         s.grass?.let { a -> val (tv, ti) = tuft(s.place.grass!!); grassN = a.size / 8; grassIx = ti.size
             grassVa = MuGl.array { tufts += MuGl.floats(tv); GLES30.glVertexAttribPointer(0, 4, GLES30.GL_FLOAT, false, 16, 0); tufts += MuGl.shorts(ti); inst(a) } }
         s.cards?.let { a -> cardN = a.size / 8; val q = floatArrayOf(-0.5f, 0f, 0f, 1f, 0.5f, 0f, 1f, 1f, -0.5f, 1f, 0f, 0f, 0.5f, 1f, 1f, 0f)
             cardVa = MuGl.array { tufts += MuGl.floats(q); GLES30.glVertexAttribPointer(0, 4, GLES30.GL_FLOAT, false, 16, 0); inst(a) } }
         GLES30.glBindVertexArray(0)
-        yaw = if (s.sizes) 0f else s.kind.yaw; pitch = if (s.sizes) 0.05f else 0.09f; zoom = 1f; yawV = 0f; pan = 0f; panV = 0f; everyone = false; focus = -1f; frames = 0; sized = s.sizes; shown = s.kind
+        yaw = if (s.sizes) 0f else s.kind.yaw; pitch = if (s.sizes) 0.05f else 0.09f; zoom = 1f; yawV = 0f; pan = 0f; panV = 0f; rise = 0f; castShape = 0f; everyone = false; focus = -1f; frames = 0; sized = s.sizes; shown = s.kind
     }
     private fun inst(a: FloatArray) { tufts += MuGl.floats(a); for (i in 1..2) { GLES30.glVertexAttribPointer(i, 4, GLES30.GL_FLOAT, false, 32, (i - 1) * 16); GLES30.glVertexAttribDivisor(i, 1); GLES30.glEnableVertexAttribArray(i) }; GLES30.glEnableVertexAttribArray(0) }
-    private fun up(g: Guest) { g.hide = Hide(g.model, g.col!!, g.nor, g.pore); g.col?.recycle(); g.nor?.recycle(); g.pore?.recycle(); g.col = null; g.nor = null; g.pore = null; if (sized || stage!!.sizes) g.life.stand(g.x, g.z, g.turn); guests += g }
+    private fun up(g: Guest) { g.hide = Hide(g.model, g.col!!, g.nor, g.pore); g.col?.recycle(); g.nor?.recycle(); g.pore?.recycle(); g.col = null; g.nor = null; g.pore = null; guests += g; if (!stage!!.sizes) cast += g }
     private fun unit(s: Stage) = if (s.sizes) 6f else s.guests[0].life.size
 
     // ---- caméra
@@ -183,15 +185,20 @@ internal class MuseumScene(private val ctx: Context) : GLSurfaceView.Renderer {
     private var focus = -1f; private var far = 1f; private var drift = 0f; private var last = 0L; private val feet = FloatArray(16)
 
     private fun camera(s: Stage, dt: Float) {
-        val fov = 0.62f; val asp = w.toFloat() / h; val t = tan(fov / 2f); val tall = if (asp < 1f) t * 1.12f else t * 0.92f; val wide = tall * asp
-        val k = 5f * dt; val y0 = dYaw; val p0 = dPitch; dYaw = 0f; dPitch = 0f; val z0 = dZoom; dZoom = 1f; val n0 = dPan; dPan = 0f
+        val fov = 0.62f; val asp = w.toFloat() / h; val t = tan(fov / 2f); var tall = if (asp < 1f) t * 1.12f else t * 0.92f; var wide = tall * asp
+        val k = 5f * dt; val y0 = dYaw; val p0 = dPitch; dYaw = 0f; dPitch = 0f; val z0 = dZoom; dZoom = 1f; val n0 = dPan; dPan = 0f; val r0 = dRise; dRise = 0f
         zoom = (zoom * z0).coerceIn(0.32f, 1.35f)
         if (s.sizes) {
-            val g = Lineup; val one = guests.firstOrNull { it.kind == s.kind } ?: return; val all = everyone && guests.size > 3
-            val lo = if (all) guests.minOf { it.x - it.life.half } else g.left; val hi = if (all) guests.maxOf { it.x + it.life.half } else g.right; val tallest = if (all) guests.maxOf { it.life.height } else max(one.life.height + one.life.pos[1], 1.6f)
-            val dist = max((hi - lo) * 0.54f / (wide * freeW), tallest * 0.56f / (tall * freeH)) + one.life.wide * 0.5f
-            focus = if (focus < 0f) dist else chase(focus, dist, 2.2f, dt); val d = focus * zoom; panV = if (held) -n0 / max(dt, 0.008f) else panV * exp(-3f * dt); pan += if (held) -n0 else panV * dt; val mid = (lo + hi) / 2f; val room = (hi - lo) / 2f; val span = d * wide * 2f; pan = pan.coerceIn(-room / span, room / span)
-            cx = if (frames < 2) mid else chase(cx, mid, 2.2f, dt); aim[0] = cx + pan * span; aim[1] = tallest * 0.46f * mixf(1f, 0.8f, 1f - zoom.coerceAtMost(1f)); aim[2] = 0f; val a = 0.32f * (1f - ease(d / 60f)) ; eye[0] = aim[0] + d * sin(a) * 0.6f; eye[1] = max(aim[1] * 0.9f, 1.2f) + d * 0.05f; eye[2] = d; far = d
+            val shape = wide * freeW / (tall * freeH); val all = everyone && guests.size == Kind.entries.size; val new = castShape == 0f || all != castAll; val one = guests.firstOrNull { it.kind == s.kind } ?: return
+            if (new || abs(shape - castShape) > 0.02f) { val was = lens; castAll = all; castShape = shape; cast.clear(); for (g in guests) if (all || g === one || g.kind.people) cast += g; Lineup.set(cast, shape); for (g in cast) g.life.stand(g.x, g.z, g.turn)
+                lens = if (Lineup.rows < 2) 0.6f else 0.24f; pan = 0f; rise = 0f; zoom = 1f; if (focus > 0f && new) { focus *= was / lens; ax = one.x; ay = one.life.height * 0.5f; az = one.z } else focus = -1f }
+            val g = Lineup; val sn = sin(g.tilt); val cs = cos(g.tilt); wide *= lens; tall *= lens
+            val dist = max(g.wide * 0.52f / (wide * freeW), g.high * 0.53f / (tall * freeH)) + g.deep * cs * 0.3f; if (focus < 0f) { focus = dist; ax = 0f; ay = cs * g.high / 2f; az = -sn * g.high / 2f } else focus = chase(focus, dist, 2.2f, dt); val d = focus * zoom; far = d
+            // en gros plan, l'image se promène d'un bout à l'autre de la photo
+            val seenW = d * wide * freeW; val seenH = d * tall * freeH; val roomX = max(0f, g.wide / 2f - seenW * 0.8f); val roomY = max(0f, g.high / 2f - seenH * 0.8f); panV = if (held) -n0 * d * wide * 2f / max(dt, 0.008f) else panV * exp(-3f * dt); pan = (pan + if (held) -n0 * d * wide * 2f else panV * dt).coerceIn(-roomX, roomX); rise = (rise + r0 * d * tall * 0.6f).coerceIn(-roomY, roomY)
+            val near = ease((1f - zoom) / 0.6f); val t0 = near * (1f - min(1f, (abs(pan) + abs(rise)) / (seenW + 0.01f))); val mid = g.high / 2f + rise; val soft = 1f - exp(-2.4f * dt)
+            ax += (mixf(pan, (one.x + pan).coerceIn(-g.wide / 2f, g.wide / 2f), t0) - ax) * soft; ay += (mixf(cs * mid, one.life.height * 0.5f, t0) - ay) * soft; az += (mixf(-sn * mid, one.z, t0) - az) * soft
+            aim[0] = ax; aim[1] = ay; aim[2] = az; eye[0] = ax; eye[1] = max(ay + d * sn, 0.3f); eye[2] = az + d * cs
         } else {
             val l = s.guests[0].life; val g = l.height; val r = max(l.half * 1.02f, g * 0.5f)
             yawV = if (held) mixf(yawV, y0 / max(dt, 0.008f), 0.5f) else yawV * exp(-2.6f * dt); yaw += if (held) y0 else yawV * dt; pitch = (pitch + p0).coerceIn(if (s.place.water || s.kind.manner.form == Form.FLYER) -0.75f else -0.03f, 0.85f); drift += dt; if (!held && abs(yawV) < 0.02f) yaw += 0.018f * sin(drift * 0.13f) * dt
@@ -204,10 +211,10 @@ internal class MuseumScene(private val ctx: Context) : GLSurfaceView.Renderer {
             aim[0] = ax; aim[1] = ay; aim[2] = az; val q = l.yaw + yaw; val cp = cos(pitch); eye[0] = ax + far * cp * sin(q); eye[1] = ay + far * sin(pitch); eye[2] = az + far * cp * cos(q)
             if (l.grounded && s.place.ground != null) eye[1] = max(eye[1], 0.06f * g + 0.03f)
         }
-        val nr = far * 0.02f + 0.02f; Matrix.frustumM(proj, 0, -wide * nr * 1f, wide * nr, -tall * nr, tall * nr, nr, far * 12f + 200f); proj[8] = offX; proj[9] = offY
+        val nr = far * (if (s.sizes) 0.25f else 0.02f) + 0.02f; Matrix.frustumM(proj, 0, -wide * nr * 1f, wide * nr, -tall * nr, tall * nr, nr, far * 12f + 200f); proj[8] = offX; proj[9] = offY
         Matrix.setLookAtM(view, 0, eye[0], eye[1], eye[2], aim[0], aim[1], aim[2], 0f, 1f, 0f); Matrix.multiplyMM(vp, 0, proj, 0, view, 0); Matrix.invertM(inv, 0, vp, 0)
     }
-    private var ax = 0f; private var ay = 0f; private var az = 0f; private var cx = 0f; private var slide = 0f
+    private var ax = 0f; private var ay = 0f; private var az = 0f; private var lens = 1f; private var slide = 0f
 
     override fun onDrawFrame(g: GL10?) {
         GLES30.glBindFramebuffer(GLES30.GL_FRAMEBUFFER, 0); val now = FramePacer.glTime(); val dt = if (last == 0L) 0.016f else ((now - last) / 1e9f).coerceIn(0.001f, 0.05f); last = now
@@ -218,13 +225,12 @@ internal class MuseumScene(private val ctx: Context) : GLSurfaceView.Renderer {
 
     private fun draw(s: Stage, dt: Float) {
         while (true) { val a = orders.poll() ?: break; guests.firstOrNull { it.kind == s.kind }?.life?.play(a) }
-        for (x in guests) { x.life.watch = eye; x.life.step(dt) }
-        camera(s, dt); val p = s.place; val u = unit(s); time += dt; val one = guests.firstOrNull { it.kind == s.kind } ?: guests[0]
+        camera(s, dt); for (x in cast) { x.life.watch = eye; x.life.step(dt) }; val p = s.place; val u = unit(s); time += dt; val one = guests.firstOrNull { it.kind == s.kind } ?: guests[0]
         // ---- ombres
-        val cp = cos(p.sunUp); val sy = p.sunTurn; sun[0] = cp * sin(sy); sun[1] = sin(p.sunUp); sun[2] = cp * cos(sy); val r = if (s.sizes) far * 0.9f else one.life.size * 0.86f; val fx = aim[0].let { if (s.sizes) it else one.life.centre[0] }; val fz = if (s.sizes) 0f else one.life.centre[2]; val fy = if (s.sizes) r * 0.35f else one.life.centre[1]
+        val cp = cos(p.sunUp); val sy = p.sunTurn; sun[0] = cp * sin(sy); sun[1] = sin(p.sunUp); sun[2] = cp * cos(sy); val r = if (s.sizes) max(Lineup.wide, Lineup.deep + Lineup.high * 0.5f) * 0.56f else one.life.size * 0.86f; val fx = if (s.sizes) 0f else one.life.centre[0]; val fz = if (s.sizes) -Lineup.deep / 2f else one.life.centre[2]; val fy = if (s.sizes) Lineup.high * 0.2f else one.life.centre[1]
         Matrix.setLookAtM(sunV, 0, fx + sun[0] * r * 3f, fy + sun[1] * r * 3f, fz + sun[2] * r * 3f, fx, fy, fz, 0f, 1f, 0.01f); Matrix.orthoM(sunP, 0, -r, r, -r, r, r * 0.5f, r * 5.5f); Matrix.multiplyMM(sunVp, 0, sunP, 0, sunV, 0)
         GLES30.glBindFramebuffer(GLES30.GL_FRAMEBUFFER, shadowFbo); GLES30.glViewport(0, 0, SHADOW, SHADOW); GLES30.glClear(GLES30.GL_DEPTH_BUFFER_BIT); GLES30.glEnable(GLES30.GL_DEPTH_TEST); GLES30.glDepthMask(true); GLES30.glDepthFunc(GLES30.GL_LEQUAL); GLES30.glEnable(GLES30.GL_POLYGON_OFFSET_FILL); GLES30.glPolygonOffset(2f, 4f); GLES30.glDisable(GLES30.GL_CULL_FACE); GLES30.glDisable(GLES30.GL_BLEND)
-        depth.use(); depth.m("uVP", sunVp); depth.m("uModel", id); depth.v4("uFur", 0f, 0f, 0f, 0f); for (x in guests) { bones(depth, x); x.hide?.draw() }
+        depth.use(); depth.m("uVP", sunVp); depth.m("uModel", id); depth.v4("uFur", 0f, 0f, 0f, 0f); for (x in cast) { bones(depth, x); x.hide?.draw() }
         for (t in s.things) { still(depth, t); for (q in t.spots) { place(depth, q); t.hide?.draw() } }
         GLES30.glDisable(GLES30.GL_POLYGON_OFFSET_FILL); GLES30.glBindFramebuffer(GLES30.GL_FRAMEBUFFER, 0); GLES30.glViewport(0, 0, w, h)
         GLES30.glClearColor(0f, 0f, 0f, 1f); GLES30.glClear(GLES30.GL_COLOR_BUFFER_BIT or GLES30.GL_DEPTH_BUFFER_BIT)
@@ -232,10 +238,10 @@ internal class MuseumScene(private val ctx: Context) : GLSurfaceView.Renderer {
         for (i in 0 until 16) feet[i] = one.life.feet[i]; feet[15] = p.blur; if (!one.life.grounded) feet.fill(0f, 0, 15)
         // ---- animaux
         air(skin, s, u); skin.m("uVP", vp); skin.m("uModel", id)
-        for (x in guests) { hide(x); x.hide?.draw() }
+        for (x in cast) { hide(x); x.hide?.draw() }
         for (t in s.things) { still(skin, t); skin.f("uEyes", 0f); skin.v4("uGrain", 0f, 0f, 0f, 0f); skin.v4("uMat", 0.9f, 0f, 0f, 1f); skin.v3("uTint", p.tint); skin.v4("uFurB", 0f, 0f, 0f, 0f); skin.f("uGlow", 0f); skin.f("uBreath", 0f); skin.tex("uCol", 2, t.hide!!.col); for (q in t.spots) { place(skin, q); t.hide!!.draw() } }
         skin.m("uModel", id)
-        for (x in guests) { val f = x.kind.fur ?: continue; if (s.sizes) continue; hide(x); skin.v4("uFur", f.coats.toFloat(), f.long, f.lay, f.wind); x.hide?.draw(x.model.nfur, f.coats) }
+        for (x in cast) { val f = x.kind.fur ?: continue; if (s.sizes) continue; hide(x); skin.v4("uFur", f.coats.toFloat(), f.long, f.lay, f.wind); x.hide?.draw(x.model.nfur, f.coats) }
         // ---- décor
         if (grassVa != 0) { air(grass, s, u); grass.m("uVP", vp); grass.v4("uWind", 0.10f, 0.05f, 0.05f, 0f); ground(grass, p, u); GLES30.glBindVertexArray(grassVa); GLES30.glDrawElementsInstanced(GLES30.GL_TRIANGLES, grassIx, GLES30.GL_UNSIGNED_SHORT, 0, grassN) }
         if (cardVa != 0) { air(card, s, u); card.m("uVP", vp); card.v4("uWind", 0.1f, 0.05f, 0.006f, 1f / p.cards!!.kinds); ground(card, p, u); card.v3("uTint", p.tint); card.tex("uCol", 2, cardTex); GLES30.glBindVertexArray(cardVa); GLES30.glDrawArraysInstanced(GLES30.GL_TRIANGLE_STRIP, 0, 4, cardN) }
@@ -247,7 +253,7 @@ internal class MuseumScene(private val ctx: Context) : GLSurfaceView.Renderer {
     private var time = 0f
 
     private fun air(q: MuProg, s: Stage, u: Float) {
-        val p = s.place; q.use(); q.tex("uPano", 0, panoTex); q.tex("uShade", 1, shadowTex); q.m("uShadeM", sunVp); q.v3("uEye", eye); q.v3("uSun", sun); q.v3("uSunCol", p.sunCol); q.v4("uAir", p.air[0], p.air[1], p.air[2], p.air[3] / u); q.v4("uSky", p.horizon, p.sky, p.expo, if (p.water) 1f else 0f); val f = if (s.sizes) max(1f, far / 24f) else 1f; q.v2("uEdge", p.edge * u * 0.5f * f, p.edge * u * f); q.f("uTime", time); q.v4s("uFeet", feet, 4)
+        val p = s.place; q.use(); q.tex("uPano", 0, panoTex); q.tex("uShade", 1, shadowTex); q.m("uShadeM", sunVp); q.v3("uEye", eye); q.v3("uSun", sun); q.v3("uSunCol", p.sunCol); q.v4("uAir", p.air[0], p.air[1], p.air[2], p.air[3] / u); q.v4("uSky", p.horizon, p.sky, p.expo, if (p.water) 1f else 0f); val f = if (s.sizes) max(1f, Lineup.wide / 10f).coerceAtMost(8f) else 1f; q.v2("uEdge", p.edge * u * 0.5f * f, p.edge * u * f); q.f("uTime", time); q.v4s("uFeet", feet, 4)
     }
     private fun ground(q: MuProg, p: Place, u: Float) = q.v4("uGround", 0f, p.bumps * u, 1f, u * 1.4f)
     private fun bones(q: MuProg, g: Guest) { q.v4s("uB", g.life.rig.world, g.model.nb * 3); q.v3("uSc", g.model.scale); q.v3("uOf", g.model.offset); q.f("uBreath", g.life.breath * g.kind.manner.puff * g.life.size); q.f("uTime", time) }
@@ -269,7 +275,7 @@ internal class MuseumScene(private val ctx: Context) : GLSurfaceView.Renderer {
         for (z in floatArrayOf(1f, 4f)) { // d'abord juste sous le doigt, puis tout près
             val e = pickP.copyOf(); e[0] *= 12f / z; e[5] *= 12f / z; e[12] = -nx * e[0]; e[13] = -ny * e[5]; Matrix.multiplyMM(pickVp, 0, e, 0, vp, 0)
             picker.use(); picker.m("uVP", pickVp); picker.m("uModel", id); picker.v4("uFur", 0f, 0f, 0f, 0f)
-            for (g in guests) { GLES30.glClearBufferuiv(GLES30.GL_COLOR, 0, intArrayOf(0, 0, 0, 0), 0); GLES30.glClear(GLES30.GL_DEPTH_BUFFER_BIT); bones(picker, g); g.hide?.draw(); out.position(0); GLES30.glReadPixels(0, 0, 1, 1, GLES30.GL_RGBA_INTEGER, GLES30.GL_UNSIGNED_INT, out)
+            for (g in cast) { GLES30.glClearBufferuiv(GLES30.GL_COLOR, 0, intArrayOf(0, 0, 0, 0), 0); GLES30.glClear(GLES30.GL_DEPTH_BUFFER_BIT); bones(picker, g); g.hide?.draw(); out.position(0); GLES30.glReadPixels(0, 0, 1, 1, GLES30.GL_RGBA_INTEGER, GLES30.GL_UNSIGNED_INT, out)
                 if (out.getInt(12) != 0) { hit = g; for (i in 0..2) at[i] = (out.getInt(i * 4) / 65535f * 2f - 1f) * g.model.scale[i] + g.model.offset[i]; break } }
             if (hit != null) break
         }

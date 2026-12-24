@@ -1,6 +1,10 @@
 package com.goodbrainrot.app.ui.museum
 
 import com.goodbrainrot.app.R
+import kotlin.math.cos
+import kotlin.math.max
+import kotlin.math.min
+import kotlin.math.sin
 
 /** Un pelage en couches : combien, long comment (m), couché comment, vent ; poils par unité d'image, plein, contraste. */
 internal class Fur(val coats: Int, val long: Float, val lay: Float, val wind: Float, val fine: Float, val full: Float, val deep: Float)
@@ -58,22 +62,41 @@ internal enum class Kind(
         yaw = 0.75f, rough = 0.78f, relief = 1.5f, tint = floatArrayOf(0.74f, 0.80f, 0.72f), skin = Skin("scales", 1.6f, 1.1f, 0.5f), iris = 0xC98A2A, lid = 0x3E3226, pupil = 1f),
     BRACHIO("brachio", R.string.mu_brachio, R.string.mu_brachio_size, R.drawable.mu_brachio, Place.CRETACEOUS, Manner(Form.WALKER, stride = 4.2f, speed = 1.1f, lift = 0.5f, duty = 0.72f, flexF = 0.6f, flexH = 0.4f, circle = 16f, breath = 7f, puff = 0.025f, lookY = 0.7f, lookX = 0.3f, steps = 8f),
         listOf(Part(R.string.mu_brachio_neck, Act.NECK, "neck"), Part(R.string.mu_brachio_head, Act.HEAD, "head", "jaw"), Part(R.string.mu_brachio_tail, Act.TAIL, "tail"), Part(R.string.mu_brachio_legs, Act.STOMP, "fl", "fr", "hl", "hr"), Part(R.string.mu_brachio_body, Act.BELLY, "")),
-        yaw = 0.85f, rough = 0.8f, relief = 1.4f, tint = floatArrayOf(0.62f, 0.68f, 0.66f), skin = Skin("elephant", 0.45f, 1.6f, 0.6f, 0.4f), iris = 0x5A3A18, lid = 0x2E2A24),
+        yaw = 0.85f, rough = 0.93f, relief = 1.4f, tint = floatArrayOf(0.60f, 0.61f, 0.52f), skin = Skin("elephant", 0.45f, 1.6f, 0.6f, 0.4f), iris = 0x5A3A18, lid = 0x2E2A24),
     CHILD("child", 0, 0, 0, Place.HALL, Manner(Form.WALKER), emptyList(), people = true),
     CAR("car", 0, 0, 0, Place.HALL, Manner(Form.WALKER), emptyList(), rough = 0.35f, people = true);
     companion object { val ANIMALS = entries.filter { !it.people } }
 }
 
-/** La galerie : l'enfant devant, l'animal, la voiture derrière, puis tous les autres, sans qu'aucun ne se touche. */
+/**
+ * La galerie : une photo de groupe. Les petits devant, les grands derrière, chaque rang visible au-dessus du précédent ; le nombre de
+ * rangs dépend de la forme de l'écran, pour que chacun soit le plus grand possible. Vu de loin, au téléobjectif : l'échelle reste juste.
+ */
 internal object Lineup {
-    var left = 0f; private set; var right = 0f; private set
-    /** Tous vus de côté, la tête vers la gauche ; rangés sur l'axe x. */
-    fun set(all: List<Guest>, who: Kind) {
-        val one = all.first { it.kind == who }; val child = all.first { it.kind == Kind.CHILD }; val car = all.first { it.kind == Kind.CAR }; val t = -1.5707964f; val gap = 0.35f + one.life.size * 0.03f
-        one.x = 0f; one.turn = t; child.turn = 0.25f; child.x = -(one.life.half + gap + child.life.wide / 2); car.turn = t; car.x = one.life.half + gap + car.life.half
-        left = child.x - child.life.wide; right = car.x + car.life.half
-        var a = left - gap; var b = right + gap
-        for ((i, g) in all.filter { it !== one && it !== child && it !== car }.sortedBy { it.life.size }.withIndex()) { g.turn = t; val s = 0.4f + g.life.size * 0.04f; if (i % 2 == 0) { a -= g.life.half + s; g.x = a; a -= g.life.half } else { b += g.life.half + s; g.x = b; b += g.life.half } }
-        for (g in all) if (!g.life.grounded) g.life.lifted = -g.life.midY + g.life.height / 2 + 0.05f * g.life.size
+    /** Taille de la photo, en mètres dans le plan de l'image ; plongée ; profondeur du dernier rang. */
+    var wide = 1f; private set; var high = 1f; private set; var tilt = 0f; private set; var deep = 0f; private set; var rows = 1; private set
+    private fun long(g: Guest) = if (g.kind == Kind.CHILD) g.life.wide else g.life.half * 2f
+    private fun side(g: Guest) = if (g.kind == Kind.CHILD) 0.6f else g.life.wide
+    private fun gap(g: Guest) = 0.30f + g.life.size * 0.05f
+    private fun tilt(n: Int) = if (n < 2) 0.10f else if (n == 2) 0.27f else 0.40f
+    private fun pack(all: List<Guest>, max: Float): List<List<Guest>> { val r = ArrayList<ArrayList<Guest>>(); var x = 0f
+        for (g in all) { val l = long(g) + gap(g); if (r.isEmpty() || x + l > max) { r.add(ArrayList()); x = 0f }; r.last().add(g); x += l }; return r }
+    /** Pose tout le monde ; [aspect] : largeur sur hauteur de la place libre à l'écran. */
+    fun set(all: List<Guest>, aspect: Float) {
+        val line = all.sortedBy { if (it.kind == Kind.CHILD) 0f else max(it.life.height, it.life.half * 0.8f) }; val most = line.maxOf { long(it) + gap(it) } + 0.01f; val sum = line.sumOf { (long(it) + gap(it)).toDouble() }.toFloat() + 0.01f
+        var best = Float.MAX_VALUE; var pick = listOf(line)
+        for (i in 0..60) { val r = pack(line, most + (sum - most) * i / 60f); lay(r); if (max(wide / aspect, high) < best * 0.995f) { best = max(wide / aspect, high); pick = r } }
+        lay(pick)
+    }
+    private fun lay(r: List<List<Guest>>) {
+        val a = tilt(r.size); val sn = sin(a); val cs = cos(a); var z = 0f; wide = 0f; high = 0f; var room = 0f
+        for (row in r) room = max(room, row.sumOf { (long(it) + gap(it)).toDouble() }.toFloat())
+        for ((i, row) in r.withIndex()) {
+            if (i > 0) { val f = r[i - 1]; z -= max(f.maxOf { it.life.height } * cs * 0.86f / sn, (f.maxOf { side(it) } + row.maxOf { side(it) }) / 2f + 0.4f) }
+            // un rang court s'étale un peu, sans se disperser
+            val len = row.sumOf { (long(it) + gap(it)).toDouble() }.toFloat(); val more = min((room - len) / (row.size + 1), 0.6f + len * 0.10f); var x = -(len + more * (row.size - 1)) / 2f
+            for (g in row) { x += gap(g) / 2f; g.x = x + long(g) / 2f; g.z = z; g.turn = if (g.kind == Kind.CHILD) 0.25f else -1.5707964f; x += long(g) + gap(g) / 2f + more; if (!g.life.grounded) g.life.lifted = -g.life.midY + g.life.height / 2 + 0.05f * g.life.size; high = max(high, -z * sn + g.life.height * cs + side(g) / 2f * sn) }
+        }
+        wide = room; tilt = a; deep = -z; rows = r.size
     }
 }
