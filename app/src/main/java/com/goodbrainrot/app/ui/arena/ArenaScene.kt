@@ -363,7 +363,7 @@ internal class ArenaScene(first: Buddy, growth: Int, private val picture: (Strin
     fun stars(x: Float, y: Float, z: Float, n: Int, v: Float) { for (i in 0 until n) { val a = (i + rnd.nextFloat()) * TAU / n; star(x, y, z, rf(0.055f, 0.10f), cos(a) * v, 1.2f + rnd.nextFloat() * v, sin(a) * v * 0.5f + 0.3f, rf(0.6f, 1f)) } }
     fun hearts(x: Float, y: Float, z: Float, n: Int) { for (i in 0 until n) part(HEART, x + rf(-0.35f, 0.35f), y, z + rf(-0.1f, 0.3f), rf(0.06f, 0.12f), rf(-0.4f, 0.4f), rf(0.7f, 1.5f), 0.1f, rf(0.9f, 1.5f), 0f, 0.5f) }
     fun glow(x: Float, y: Float, z: Float, s: Float, r: Float, g: Float, b: Float, vx: Float, vy: Float, vz: Float, span: Float) { part(GLOW, x, y, z, s, vx, vy, vz, span, 0f, 0f, r, g, b).floor = false }
-    private fun confetti() { val c = FLAGS[rnd.nextInt(5)]; part(PAPER, rf(-1.7f, 1.7f), 3.3f, rf(-1.4f, 1.2f), rf(0.035f, 0.055f), rf(-0.3f, 0.3f), -0.5f, 0f, 3.2f, 0.9f, 1.4f, c[0], c[1], c[2]) }
+    private fun confetti() { val c = FLAGS[rnd.nextInt(5)]; part(PAPER, rf(-1.7f, 1.7f), 3.3f, rf(-1.4f, 1.2f), rf(0.055f, 0.095f), rf(-0.3f, 0.3f), -0.5f, 0f, 3.2f, 0.9f, 1.4f, c[0], c[1], c[2]) }
     private fun trail(r: Rig) { part(PUFF, r.tip[0], r.tip[1], r.tip[2], 0.13f, 0f, 0f, 0f, 0.22f) }
 
     private fun particles(d: Float) {
@@ -383,7 +383,7 @@ internal class ArenaScene(first: Buddy, growth: Int, private val picture: (Strin
             when (p.kind) {
                 PUFF -> sprite(p.x, p.y, p.z, p.s * (1f + p.grow * (1f - u) * 4f), p.r, p.g, p.b, 0.62f * u, 1f)
                 GLOW -> sprite(p.x, p.y, p.z, p.s, p.r, p.g, p.b, min(1f, u * 2f), 2f)
-                PAPER, PETAL -> { val c = cos(p.rot); val n = sin(p.rot); val f = cos(p.rot * 1.7f); val s = p.s * min(1f, u * 6f); solid.quad(p.x, p.y, p.z, c * s, n * s * 0.4f, n * s, -n * s * f * 0.7f, c * s * 0.6f, s * f * 0.7f, -n * 0.4f, 0.8f, 0.4f, 0f, 0f, 1f, 1f, p.r, p.g, p.b, 1f, if (p.kind == PETAL) 4f else 0f) } } }
+                PAPER, PETAL -> { val c = cos(p.rot); val n = sin(p.rot); val f = cos(p.rot * 1.7f); val s = p.s * min(1f, u * 6f); solid.quad(p.x, p.y, p.z, c * s, n * s * 0.4f, n * s, -n * s * f * 0.7f, c * s * 0.6f, s * f * 0.7f, -n * 0.4f, 0.8f, 0.4f, 0f, 0f, 1f, 1f, p.r, p.g, p.b, 1f, 5f) } } }
         air(); drawFx()
         // le flou du lointain est plafonné : les grands troncs restent lisibles
         val n = 0.4f; val f = 90f; val d = light.focusFar + 0.50f / light.blurFar; far?.cap(extra[3], gen, (f + n) / (f - n) - 2f * f * n / ((f - n) * d))
@@ -422,6 +422,7 @@ internal class ArenaScene(first: Buddy, growth: Int, private val picture: (Strin
         private var step = 0
         const val CLEARING = 0; const val GARDEN = 1; const val MARK = 0.78f; const val FACE = 56f
             const val PUFF = 1; const val STAR = 2; const val HEART = 3; const val NOTE = 4; const val PAPER = 5; const val PETAL = 6; const val GLOW = 7; const val FOAM = 8; const val ZED = 9
-        val FLAGS = listOf(rgb(0xFF5F6D), rgb(0xFFC93C), rgb(0x3FBFA5), rgb(0x4C8BF5), rgb(0xB074F0))
+        /** Les feuilles d'automne qui pleuvent sur le vainqueur. */
+        val FLAGS = listOf(rgb(0xD9862C), rgb(0xE8B23C), rgb(0xB4512A), rgb(0x9AA83C), rgb(0xC96A2E))
     }
 }

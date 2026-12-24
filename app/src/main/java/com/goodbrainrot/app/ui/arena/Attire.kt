@@ -23,7 +23,7 @@ internal object Attire {
     private fun reach(f: Field, a: Float, y: Float, z0: Float): Float { var r = 0.03f; for (i in 0 until 60) { val d = f.at(sin(a) * r, y, z0 + cos(a) * r); if (d > -0.0008f) break; r += max(0.0015f, -d * 0.7f) }; return r }
 
     fun scarf(k: PeltMaker, n: Beast, f: Field) {
-        val a = n.a; val b = MB(); val c = n.pop; val z0 = -0.01f; val puff = 0.013f + 0.045f * a.girth
+        val a = n.a; val b = MB(); val c = n.pop; val z0 = -0.01f; val puff = 0.013f + 0.045f * a.girth + (if (n.look.kind == Kind.CLOUD) 0.030f else 0f)
         // ---- le tour de cou : un pli d'étoffe épais, qui descend devant
         val rows = 64; val seg = 18; val p = FloatArray((rows + 1) * (seg + 1) * 3); val ref = FloatArray(p.size); val cl = FloatArray((rows + 1) * (seg + 1) * 4)
         for (i in 0..rows) { val t = (i % rows) * TAU / rows; val front = (0.5f + 0.5f * cos(t)); val y0 = a.ringY(t); val hh = (0.022f + 0.115f * a.girth) * (1f + 0.25f * front * front - 0.45f * sstep(0.95f, 1f, front))

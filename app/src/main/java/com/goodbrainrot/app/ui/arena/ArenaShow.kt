@@ -244,7 +244,7 @@ internal class ArenaShow(private val g: ArenaScene) {
             }
             Power.GIANT -> { // il gonfle, gonfle… et donne un grand coup de ventre
                 val up = if (t < 0.25f) 0f else pop(0.25f, 0.65f); val k = up * (1f - e(1.95f, 2.45f)); C.size = 1f + (0.95f + 0.12f * level) * k; if (at(0.25f)) { g.snd("br_squeeze", 0.8f, 0.55f); g.snd("powerup", 0.5f, 0.7f) }
-                C.mood = if (t < 1.1f) Mood.WOW else Mood.LAUGH; C.hx = 0.62f; C.ox = 0.62f; C.hy = 0.62f; C.oy = 0.62f; C.y = 0.22f * abs(arc(0.95f, 1.2f)); if (at(1.2f)) { g.jolt(0.16f); g.snd("vv_thud", 0.8f, 0.7f); C.squash.v = 0.8f; g.puffs(cx, 0.05f, 0f, 16, 2.2f) }
+                C.mood = if (t < 1.1f) Mood.WOW else Mood.LAUGH; C.ha = 34f; C.hout = 74f; C.hx = 0.62f; C.ox = 0.62f; C.hy = 0.62f; C.oy = 0.62f; C.y = 0.22f * abs(arc(0.95f, 1.2f)); if (at(1.2f)) { g.jolt(0.16f); g.snd("vv_thud", 0.8f, 0.7f); C.squash.v = 0.8f; g.puffs(cx, 0.05f, 0f, 16, 2.2f) }
                 val u = e(1.28f, power.hit); C.x = cx - d * 0.20f * arc(1.05f, 1.35f) + d * 0.55f * u * (1f - e(1.65f, 2.1f)); C.leanTo = if (t < 1.28f) 10f else -18f * u * (1f - e(1.7f, 2f)); if (at(2.0f)) g.snd("br_squeeze", 0.6f, 1.5f); if (t > 1.95f) C.rollTo = 10f * sin(t * 30f) * (1f - e(2.2f, 2.6f))
                 if (at(power.hit) && !soft) { ouch(T, 0.45f, 1.6f); g.snd("vv_bump", 1f, 0.7f) }; if (hit && !soft) { val q = ((t - power.hit) / 0.95f).coerceIn(0f, 1f); T.x = tx + d * 0.75f * sin(PIF * min(1f, q * 0.5f + 0.0f)) * (1f - e(2.4f, 2.7f)); T.y = 1.25f * 4f * q * (1f - q); T.flip = -360f * q; T.tuck = if (q < 1f) 1f else 0f; T.hx = 0.6f; T.ox = 0.6f; T.mood = Mood.LAUGH; if (at(power.hit + 0.95f)) { T.squash.v = 0.6f; g.snd("vv_land", 0.6f); g.puffs(T.x, 0.05f, 0f, 10, 1.3f) } }
             }
