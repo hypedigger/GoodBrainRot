@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The opening film: nothing here is spoken aloud -->
+<resources>
+    <string name="film_skip">Пропустить</string>
+    <string name="film_title">Заставка-мультфильм</string>
+    <string name="film_text">BrainRot пролетает на маленькой ракете через миры приложения, а потом выпрыгивает из экрана. Мультфильм запускается сам только один раз, при самом первом открытии. Его можно пропустить одним касанием.</string>
+    <string name="film_watch">Посмотреть</string>
+</resources>

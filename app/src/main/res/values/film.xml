@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The opening film: nothing here is spoken aloud -->
+<resources>
+    <string name="film_skip">Skip</string>
+    <string name="film_title">The opening film</string>
+    <string name="film_text">BrainRot flies its little rocket through the worlds of the app, then jumps out of the screen. The film plays by itself only once, the very first time the app is opened. One touch skips it.</string>
+    <string name="film_watch">Watch the film</string>
+</resources>
