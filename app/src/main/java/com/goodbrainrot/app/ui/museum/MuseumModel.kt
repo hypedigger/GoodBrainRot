@@ -103,15 +103,18 @@ internal class Rig(val m: Model) {
     /** L'inverse : du monde au repère (au repos) de l'os [i]. Suppose rotation et décalage seulement. */
     fun back(i: Int, x: Float, y: Float, z: Float, o: FloatArray) { val g = i * 12; val a = x - world[g + 3]; val b = y - world[g + 7]; val c = z - world[g + 11]; for (k in 0..2) o[k] = world[g + k] * a + world[g + 4 + k] * b + world[g + 8 + k] * c }
 
-    private val s = FloatArray(16); private val u = FloatArray(3)
+    private val s = FloatArray(24); private val u = FloatArray(3)
     /**
      * Une patte (haut, milieu, bas, bout) dont le bout va en (tx, ty, tz) dans le monde, le dernier segment tourné de [flex]
      * (positif : le pied part vers l'arrière). [bend] : de quel côté plie le milieu si la patte est droite au repos (+1 devant).
+     * Une patte de cinq os a un sabot (ou une main) en plus : il reste à plat pendant que le canon suit la patte.
      */
     fun reach(leg: IntArray, tx: Float, ty: Float, tz: Float, flex: Float, bend: Float) {
-        val p = m.parent[leg[0]]; val pv = m.pivot; val h = leg[0] * 3; val k0 = leg[1] * 3; val a0 = leg[2] * 3; val t0 = leg[3] * 3
-        back(p, tx, ty, tz, v); val x = v[0]; val y = v[1]; val z = v[2]
-        Q.euler(flex, 0f, 0f, s, 0); Q.rot(s, 0, pv[t0] - pv[a0], pv[t0 + 1] - pv[a0 + 1], pv[t0 + 2] - pv[a0 + 2], u)
+        val p = m.parent[leg[0]]; val pv = m.pivot; val h = leg[0] * 3; val k0 = leg[1] * 3; val a0 = leg[2] * 3; val t0 = leg[3] * 3; val hoof = leg.size > 4
+        back(p, tx, ty, tz, v); var x = v[0]; var y = v[1]; var z = v[2]
+        if (hoof) { val e = leg[4] * 3; Q.euler(flex * 1.1f, 0f, 0f, s, 16); Q.rot(s, 16, pv[t0] - pv[e], pv[t0 + 1] - pv[e + 1], pv[t0 + 2] - pv[e + 2], u); x += u[0]; y += u[1]; z += u[2]
+            Q.fromTo(pv[t0] - pv[h], pv[t0 + 1] - pv[h + 1], pv[t0 + 2] - pv[h + 2], x - pv[h], y - pv[h + 1], z - pv[h + 2], s, 12); Q.euler(flex, 0f, 0f, s, 4); Q.mul(s, 4, s, 12, s, 0) } else Q.euler(flex, 0f, 0f, s, 0)
+        Q.rot(s, 0, pv[t0] - pv[a0], pv[t0 + 1] - pv[a0 + 1], pv[t0 + 2] - pv[a0 + 2], u)
         val hx = pv[h]; val hy = pv[h + 1]; val hz = pv[h + 2]
         var dx = x - u[0] - hx; var dy = y - u[1] - hy; var dz = z - u[2] - hz
         val l1 = dist(h, k0); val l2 = dist(k0, a0); var d = sqrt(dx * dx + dy * dy + dz * dz).coerceAtLeast(1e-4f); val dm = (l1 + l2) * 0.9995f
@@ -125,7 +128,8 @@ internal class Rig(val m: Model) {
         Q.fromTo(pv[k0] - hx, pv[k0 + 1] - hy, pv[k0 + 2] - hz, kx, ky, kz, s, 4)
         Q.fromTo(pv[a0] - pv[k0], pv[a0 + 1] - pv[k0 + 1], pv[a0 + 2] - pv[k0 + 2], dx - kx, dy - ky, dz - kz, s, 8)
         set(leg[0], s, 4); inv(4); Q.mul(s, 4, s, 8, s, 12); set(leg[1], s, 12); inv(8); Q.mul(s, 8, s, 0, s, 12); set(leg[2], s, 12)
-        solve(leg[0]); solve(leg[1]); solve(leg[2]); solve(leg[3])
+        if (hoof) { inv(0); Q.mul(s, 0, s, 16, s, 12); set(leg[3], s, 12) }
+        for (i in leg) solve(i)
     }
     private fun inv(i: Int) { s[i] = -s[i]; s[i + 1] = -s[i + 1]; s[i + 2] = -s[i + 2] }
     private fun dist(a: Int, b: Int): Float { val x = m.pivot[a] - m.pivot[b]; val y = m.pivot[a + 1] - m.pivot[b + 1]; val z = m.pivot[a + 2] - m.pivot[b + 2]; return sqrt(x * x + y * y + z * z) }

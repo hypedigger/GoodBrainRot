@@ -16,7 +16,7 @@ uniform vec4 uSky; // horizon (part de l'image), lumière du ciel, exposition, e
 uniform vec2 uEdge; uniform float uTime; uniform vec4 uFeet[4];
 vec3 lin(vec3 c){ return c*(c*(c*0.305306011+0.682171111)+0.012522878); }
 vec3 pano(vec3 d, float lod){ float a=atan(d.x,d.z)*0.3183098862; float e=atan(d.y,length(d.xz))*0.6366197724; vec2 p=vec2(a, clamp(uSky.x-e, 0.004, 0.996)); return lin(textureLod(uPano,p,lod).rgb); }
-vec3 around(vec3 n){ return (pano(normalize(n+vec3(0.0,0.12,0.0)),7.0)*0.75+pano(n,8.5)*0.45)*uSky.y; }
+vec3 around(vec3 n){ float z=2.5*smoothstep(0.55,0.95,abs(n.y)); return (pano(normalize(n+vec3(0.0,0.12,0.0)),7.0+z)*0.75+pano(n,8.5+z)*0.45)*uSky.y; } // au zénith, tous les azimuts se touchent : on lit plus flou
 float shade(vec3 w, vec3 n){ vec4 q=uShadeM*vec4(w+n*0.0,1.0); vec3 p=q.xyz*0.5+0.5; if(p.x<0.01||p.x>0.99||p.y<0.01||p.y>0.99||p.z>1.0) return 1.0;
   float s=0.0; vec2 px=1.0/vec2(textureSize(uShade,0)); float b=0.0012;
   for(int i=-1;i<=1;i++) for(int j=-1;j<=1;j++) s+=texture(uShade,vec3(p.xy+vec2(float(i),float(j))*px*1.35,p.z-b));
@@ -69,7 +69,7 @@ void main(){
   float ao=vEx.x;
   // le grain de la peau, posé sur l'animal au repos selon trois axes : il suit les plis sans jamais glisser
   if(uGrain.x>0.0){ vec3 bw=abs(normalize(vM)); bw=bw*bw; bw*=bw; bw/=bw.x+bw.y+bw.z; vec3 r=vR*uGrain.x; vec3 a=texture(uPore,vec2(r.z,-r.y)).xyz, b=texture(uPore,vec2(r.x,r.z)).xyz, c=texture(uPore,vec2(r.x,-r.y)).xyz;
-    float h=dot(bw,vec3(a.x,b.x,c.x)); vec2 ga=(a.yz-0.5)*bw.x, gb=(b.yz-0.5)*bw.y, gc=(c.yz-0.5)*bw.z; vec3 g=vec3(gb.x+gc.x,-ga.y-gc.y,ga.x+gb.y); vec3 A=normalize(vA), B=normalize(vB); g=vec3(dot(A,g),dot(B,g),dot(cross(A,B),g)); n=normalize(n-g*uGrain.y); alb*=1.0+(h-0.5)*uGrain.z; ao*=1.0-uGrain.w*smoothstep(0.5,0.1,h); }
+    float h=dot(bw,vec3(a.x,b.x,c.x)); vec2 ga=(a.yz-0.5)*bw.x, gb=(b.yz-0.5)*bw.y, gc=(c.yz-0.5)*bw.z; vec3 g=vec3(gb.x+gc.x,-ga.y-gc.y,ga.x+gb.y); vec3 A=normalize(vA), B=normalize(vB); g=vec3(dot(A,g),dot(B,g),dot(cross(A,B),g)); float z=uFurB.z>0.0?1.0:1.0-vEx.y; n=normalize(n-g*uGrain.y*z); alb*=1.0+(h-0.5)*uGrain.z*z; ao*=1.0-uGrain.w*z*smoothstep(0.5,0.1,h); }
   if(uEyes>0.5) for(int i=0;i<2;i++){ vec3 d=vR-uEyeC[i].xyz; float R=uEyeC[i].w; if(dot(d,d)<R*R*6.0){ vec3 N=uEyeN[i].xyz, U=uEyeU[i], W=cross(N,U); vec2 q=vec2(dot(d,W),dot(d,U))/R; float asp=uEyeN[i].w; float up=1.0-2.0*uLook.z; float lim=asp*sqrt(max(0.0,1.0-q.x*q.x));
       float open=min(lim*0.92*max(up,-0.92)-q.y, q.y+lim*0.86); float inside=smoothstep(0.0,0.10,open); float ring=smoothstep(1.55,1.0,length(vec2(q.x,q.y/asp)));
       vec2 g=q-uLook.xy*vec2(i==0?1.0:-1.0,1.0); float r=length(g); vec2 pp=uLook.w<0.5?g:(uLook.w<1.5?g*vec2(3.2,1.0):g*vec2(0.75,2.0)); float pu=smoothstep(0.40,0.34,length(pp)); vec3 ir=lin(uIris)*(0.55+0.75*smoothstep(0.75,0.2,r))*(0.85+0.3*hash(floor(vec2(atan(g.y,g.x)*14.0,1.0)))); vec3 ball=mix(lin(uIris)*0.10+0.004,ir,smoothstep(0.80,0.70,r)); ball=mix(ball,vec3(0.004),pu);
@@ -86,7 +86,7 @@ void main(){
   float thin=vEx.w; c+=alb*vec3(1.0,0.42,0.26)*uSunCol*thin*0.35*clamp(-nl,0.0,1.0)*(0.3+0.7*s);
   vec3 H=normalize(V+uSun); float nh=max(dot(n,H),0.0), nv=max(dot(n,V),0.02); float a2=rough*rough*rough*rough+1e-4; float D=a2/(3.14159*pow(nh*nh*(a2-1.0)+1.0,2.0)); float F=0.04+0.96*pow(1.0-max(dot(H,V),0.0),5.0); float Vis=0.25/mix(nv,1.0,rough);
   c+=uSunCol*min(D*F*Vis,6.0)*clamp(nl,0.0,1.0)*s*(1.0-0.75*step(0.5,uFur.x));
-  vec3 R=reflect(-V,n); float fr=0.04+(1.0-rough)*0.55*pow(1.0-nv,5.0); c+=pano(R,mix(2.0,7.5,rough))*uSky.y*fr*ao*mix(0.8,1.6,eye);
+  vec3 R=reflect(-V,n); float fr=0.04+(1.0-rough)*0.55*pow(1.0-nv,5.0); c+=pano(R,mix(2.0,7.5,rough))*uSky.y*fr*ao*mix(0.8,4.5,eye);
   c+=around(n)*alb*uMat.z*pow(1.0-nv,3.0)*2.2+uSunCol*alb*uMat.z*pow(1.0-nv,3.0)*0.8*clamp(nl+0.4,0.0,1.0)*s;
   c+=alb*uGlow*(0.5+0.5*sin(uTime*7.0));
   o=done(air(c,vW));
@@ -109,7 +109,8 @@ void main(){ float r=length(aP); float h=uGround.x+uGround.y*(sin(aP.x*0.31+1.3)
     const val GROUND_F = LIGHT + """
 in vec3 vW; layout(location=0) out vec4 o; uniform sampler2D uCol; uniform vec4 uGMat; uniform vec3 uTint; // tuiles par mètre, relief, rugosité, mouillé
 void main(){ vec2 p=vW.xz*uGMat.x; float l=length(vW-uEye); mat2 m=mat2(0.8,0.6,-0.6,0.8); float mixk=smoothstep(0.35,0.65,0.5+0.5*sin(vW.x*0.9*uGMat.x+1.7*sin(vW.z*0.7*uGMat.x)));
-  vec3 a=texture(uCol,p).rgb, b=texture(uCol,m*p*0.43+0.37).rgb; vec3 t=mix(a,b,mix(0.25,0.75,mixk)); vec3 alb=lin(t)*uTint;
+  vec3 a=texture(uCol,p).rgb, b=texture(uCol,m*p*0.43+0.37).rgb; vec3 t=mix(a,b,uGMat.w>0.45?0.0:mix(0.25,0.75,mixk)); // un dallage ne se mélange pas à lui-même
+  vec3 alb=lin(t)*uTint;
   vec2 e=vec2(0.0035,0.0); float g0=dot(a,vec3(0.33)); float gx=dot(texture(uCol,p+e.xy).rgb,vec3(0.33))-g0, gz=dot(texture(uCol,p+e.yx).rgb,vec3(0.33))-g0; vec3 n=normalize(vec3(-gx*uGMat.y,1.0,-gz*uGMat.y)*vec3(exp(-l*uAir.w*2.0),1.0,exp(-l*uAir.w*2.0)));
   float ao=1.0; for(int i=0;i<4;i++){ vec4 f=uFeet[i]; if(i==3) f.w=0.0; if(f.w>0.0){ vec3 d=vW-f.xyz; float q=dot(d,d)/(f.w*f.w); ao*=1.0-0.62*exp(-q*1.4)*clamp(1.0-(f.y-vW.y)/(f.w*2.0),0.0,1.0); } }
   float s=shade(vW,vec3(0.0,1.0,0.0)); float nl=max(dot(n,uSun),0.0); vec3 sun=uSunCol*nl*s; if(uSky.w>0.5) sun*=0.35+caustic(vW);
