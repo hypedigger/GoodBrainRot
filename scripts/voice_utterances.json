@@ -1721,16 +1721,6 @@
   "lang": "en",
   "voice": "soft",
   "kind": "name",
-  "text": "Big wheel",
-  "say": "Big wheel.",
-  "sources": [
-   "ball_w_bigwheel"
-  ]
- },
- {
-  "lang": "en",
-  "voice": "soft",
-  "kind": "name",
   "text": "Bird",
   "say": "Bird.",
   "sources": [
@@ -2218,16 +2208,6 @@
   "lang": "en",
   "voice": "soft",
   "kind": "name",
-  "text": "Cooker",
-  "say": "Cooker.",
-  "sources": [
-   "house_w_stove"
-  ]
- },
- {
-  "lang": "en",
-  "voice": "soft",
-  "kind": "name",
   "text": "Costa Rica",
   "say": "Costa Rica.",
   "sources": [
@@ -2676,6 +2656,16 @@
   "lang": "en",
   "voice": "soft",
   "kind": "name",
+  "text": "Ferris wheel",
+  "say": "Ferris wheel.",
+  "sources": [
+   "ball_w_bigwheel"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
   "text": "Fiji",
   "say": "Fiji.",
   "sources": [
@@ -2782,16 +2772,6 @@
   "say": "Flowerpot.",
   "sources": [
    "ball_w_flowerpot"
-  ]
- },
- {
-  "lang": "en",
-  "voice": "soft",
-  "kind": "name",
-  "text": "Footballer",
-  "say": "Footballer.",
-  "sources": [
-   "job_footballer"
   ]
  },
  {
@@ -4792,6 +4772,16 @@
   "lang": "en",
   "voice": "soft",
   "kind": "name",
+  "text": "Sink",
+  "say": "Sink.",
+  "sources": [
+   "house_w_sink"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
   "text": "Sled",
   "say": "Sled.",
   "sources": [
@@ -4867,6 +4857,16 @@
   "say": "Snowman.",
   "sources": [
    "ball_w_snowman"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Soccer player",
+  "say": "Soccer player.",
+  "sources": [
+   "job_footballer"
   ]
  },
  {
@@ -5018,6 +5018,16 @@
   "say": "Stone.",
   "sources": [
    "cube_m_stone"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Stove",
+  "say": "Stove.",
+  "sources": [
+   "house_w_stove"
   ]
  },
  {
@@ -5709,16 +5719,6 @@
   "say": "Waiter.",
   "sources": [
    "job_waiter"
-  ]
- },
- {
-  "lang": "en",
-  "voice": "soft",
-  "kind": "name",
-  "text": "Washbasin",
-  "say": "Washbasin.",
-  "sources": [
-   "house_w_sink"
   ]
  },
  {
@@ -8909,8 +8909,8 @@
   "lang": "en",
   "voice": "soft",
   "kind": "prompt",
-  "text": "Let us play and win some coins, then we will come back!",
-  "say": "Let us play and win some coins, then we will come back!",
+  "text": "Let's play and win some coins, then we'll come back!",
+  "say": "Let's play and win some coins, then we'll come back!",
   "sources": [
    "mascot_say_house_more"
   ]
@@ -8919,8 +8919,8 @@
   "lang": "en",
   "voice": "soft",
   "kind": "prompt",
-  "text": "Let us practise for your birthday!",
-  "say": "Let us practise for your birthday!",
+  "text": "Let's practice for your birthday!",
+  "say": "Let's practice for your birthday!",
   "sources": [
    "mascot_say_party_try"
   ]
@@ -9269,8 +9269,8 @@
   "lang": "en",
   "voice": "soft",
   "kind": "prompt",
-  "text": "One star already! Let us win another one!",
-  "say": "One star already! Let us win another one!",
+  "text": "One star already! Let's win another one!",
+  "say": "One star already! Let's win another one!",
   "sources": [
    "mascot_say_one2"
   ]
@@ -9569,8 +9569,8 @@
   "lang": "en",
   "voice": "soft",
   "kind": "prompt",
-  "text": "The Moon goes round the Earth. The Sun lights it up.",
-  "say": "The Moon goes round the Earth. The Sun lights it up.",
+  "text": "The Moon goes around the Earth. The Sun lights it up.",
+  "say": "The Moon goes around the Earth. The Sun lights it up.",
   "sources": [
    "space_say_moon"
   ]
@@ -13468,6 +13468,16 @@
   "lang": "es",
   "voice": "soft",
   "kind": "name",
+  "text": "Esuatini",
+  "say": "Esuatini.",
+  "sources": [
+   "flag:sz"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
   "text": "Etiopía",
   "say": "Etiopía.",
   "sources": [
@@ -15776,16 +15786,6 @@
   "say": "Sri Lanka.",
   "sources": [
    "flag:lk"
-  ]
- },
- {
-  "lang": "es",
-  "voice": "soft",
-  "kind": "name",
-  "text": "Suazilandia",
-  "say": "Suazilandia.",
-  "sources": [
-   "flag:sz"
   ]
  },
  {
@@ -19231,8 +19231,8 @@
   "lang": "es",
   "voice": "soft",
   "kind": "prompt",
-  "text": "Neptuno es el más lejano del Sol. Allí soplan los vientos más fuertes.",
-  "say": "Neptuno es el más lejano del Sol. Allí soplan los vientos más fuertes.",
+  "text": "Neptuno es el más alejado del Sol. Allí soplan los vientos más fuertes.",
+  "say": "Neptuno es el más alejado del Sol. Allí soplan los vientos más fuertes.",
   "sources": [
    "space_say_neptune"
   ]
@@ -19241,8 +19241,8 @@
   "lang": "es",
   "voice": "soft",
   "kind": "prompt",
-  "text": "Paga el precio justo",
-  "say": "Paga el precio justo.",
+  "text": "Paga el precio exacto",
+  "say": "Paga el precio exacto.",
   "sources": [
    "maths_pay"
   ]
@@ -20251,16 +20251,6 @@
   "lang": "es",
   "voice": "soft",
   "kind": "prompt",
-  "text": "¡Más fuerte! Auto de choque",
-  "say": "¡Más fuerte! Auto de choque.",
-  "sources": [
-   "arena_stronger:arena_p_bumper"
-  ]
- },
- {
-  "lang": "es",
-  "voice": "soft",
-  "kind": "prompt",
   "text": "¡Más fuerte! Barriga gigante",
   "say": "¡Más fuerte! Barriga gigante.",
   "sources": [
@@ -20275,6 +20265,16 @@
   "say": "¡Más fuerte! Canción de cuna.",
   "sources": [
    "arena_stronger:arena_p_lullaby"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "¡Más fuerte! Coche de choque",
+  "say": "¡Más fuerte! Coche de choque.",
+  "sources": [
+   "arena_stronger:arena_p_bumper"
   ]
  },
  {
@@ -20411,16 +20411,6 @@
   "lang": "es",
   "voice": "soft",
   "kind": "prompt",
-  "text": "¡Nuevo poder! Auto de choque",
-  "say": "¡Nuevo poder! Auto de choque.",
-  "sources": [
-   "arena_new_power:arena_p_bumper"
-  ]
- },
- {
-  "lang": "es",
-  "voice": "soft",
-  "kind": "prompt",
   "text": "¡Nuevo poder! Barriga gigante",
   "say": "¡Nuevo poder! Barriga gigante.",
   "sources": [
@@ -20435,6 +20425,16 @@
   "say": "¡Nuevo poder! Canción de cuna.",
   "sources": [
    "arena_new_power:arena_p_lullaby"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "¡Nuevo poder! Coche de choque",
+  "say": "¡Nuevo poder! Coche de choque.",
+  "sources": [
+   "arena_new_power:arena_p_bumper"
   ]
  },
  {
@@ -34640,6 +34640,16 @@
   "lang": "it",
   "voice": "soft",
   "kind": "name",
+  "text": "Il baule dei giochi",
+  "say": "Il baule dei giochi.",
+  "sources": [
+   "house_w_chest"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
   "text": "Il castello",
   "say": "Il castello.",
   "sources": [
@@ -35077,16 +35087,6 @@
   "say": "La casetta.",
   "sources": [
    "cube_plan_house"
-  ]
- },
- {
-  "lang": "it",
-  "voice": "soft",
-  "kind": "name",
-  "text": "La cesta dei giochi",
-  "say": "La cesta dei giochi.",
-  "sources": [
-   "house_w_chest"
   ]
  },
  {
@@ -40275,6 +40275,16 @@
   "lang": "it",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Fai scoppiare i palloncini!",
+  "say": "Fai scoppiare i palloncini!",
+  "sources": [
+   "jelly_say_balloon"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Giochiamo, vinciamo delle monete e poi torniamo!",
   "say": "Giochiamo, vinciamo delle monete e poi torniamo!",
   "sources": [
@@ -41125,8 +41135,8 @@
   "lang": "it",
   "voice": "soft",
   "kind": "prompt",
-  "text": "Questa è la Terra, la nostra casa. Il mare la fa tutta blu.",
-  "say": "Questa è la Terra, la nostra casa. Il mare la fa tutta blu.",
+  "text": "Questa è la Terra, la nostra casa. Il mare la rende tutta blu.",
+  "say": "Questa è la Terra, la nostra casa. Il mare la rende tutta blu.",
   "sources": [
    "space_say_earth"
   ]
@@ -41175,16 +41185,6 @@
   "lang": "it",
   "voice": "soft",
   "kind": "prompt",
-  "text": "Scoppia i palloncini!",
-  "say": "Scoppia i palloncini!",
-  "sources": [
-   "jelly_say_balloon"
-  ]
- },
- {
-  "lang": "it",
-  "voice": "soft",
-  "kind": "prompt",
   "text": "Soffia forte sulle candeline!",
   "say": "Soffia forte sulle candeline!",
   "sources": [
@@ -41195,8 +41195,8 @@
   "lang": "it",
   "voice": "soft",
   "kind": "prompt",
-  "text": "Suoni benissimo! La adoro!",
-  "say": "Suoni benissimo! La adoro!",
+  "text": "Suoni benissimo! Mi piace tanto!",
+  "say": "Suoni benissimo! Mi piace tanto!",
   "sources": [
    "mascot_say_song2"
   ]
@@ -46176,8 +46176,8 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "name",
-  "text": "Пожарный кран",
-  "say": "Пожарный кран.",
+  "text": "Пожарный гидрант",
+  "say": "Пожарный гидрант.",
   "sources": [
    "ball_w_hydrant"
   ]
@@ -47357,6 +47357,16 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "name",
+  "text": "Флорист",
+  "say": "Флорист.",
+  "sources": [
+   "job_florist"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
   "text": "Фокусник",
   "say": "Фокусник.",
   "sources": [
@@ -47462,16 +47472,6 @@
   "say": "Цветок.",
   "sources": [
    "cube_m_flower"
-  ]
- },
- {
-  "lang": "ru",
-  "voice": "soft",
-  "kind": "name",
-  "text": "Цветочница",
-  "say": "Цветочница.",
-  "sources": [
-   "job_florist"
   ]
  },
  {
@@ -49622,6 +49622,16 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "name",
+  "text": "птицеед",
+  "say": "птицеед.",
+  "sources": [
+   "animals:tarantula"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
   "text": "пума",
   "say": "пума.",
   "sources": [
@@ -49906,16 +49916,6 @@
   "say": "таракан.",
   "sources": [
    "animals:cockroach"
-  ]
- },
- {
-  "lang": "ru",
-  "voice": "soft",
-  "kind": "name",
-  "text": "тарантул",
-  "say": "тарантул.",
-  "sources": [
-   "animals:tarantula"
   ]
  },
  {
@@ -50682,20 +50682,20 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "prompt",
-  "text": "Заплати за оба сразу",
-  "say": "Заплати за оба сразу.",
+  "text": "Заплати без сдачи",
+  "say": "Заплати без сдачи.",
   "sources": [
-   "maths_pay_both"
+   "maths_pay"
   ]
  },
  {
   "lang": "ru",
   "voice": "soft",
   "kind": "prompt",
-  "text": "Заплати точную цену",
-  "say": "Заплати точную цену.",
+  "text": "Заплати за оба сразу",
+  "say": "Заплати за оба сразу.",
   "sources": [
-   "maths_pay"
+   "maths_pay_both"
   ]
  },
  {
@@ -50812,8 +50812,8 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "prompt",
-  "text": "Мама малыша: головастик",
-  "say": "Мама малыша: головастик.",
+  "text": "Маму ищет головастик",
+  "say": "Маму ищет головастик.",
   "sources": [
    "find_mama_named:baby_frog"
   ]
@@ -50822,8 +50822,8 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "prompt",
-  "text": "Мама малыша: жеребёнок",
-  "say": "Мама малыша: жеребёнок.",
+  "text": "Маму ищет жеребёнок",
+  "say": "Маму ищет жеребёнок.",
   "sources": [
    "find_mama_named:baby_horse"
   ]
@@ -50832,8 +50832,8 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "prompt",
-  "text": "Мама малыша: козлёнок",
-  "say": "Мама малыша: козлёнок.",
+  "text": "Маму ищет козлёнок",
+  "say": "Маму ищет козлёнок.",
   "sources": [
    "find_mama_named:baby_goat"
   ]
@@ -50842,8 +50842,8 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "prompt",
-  "text": "Мама малыша: котёнок",
-  "say": "Мама малыша: котёнок.",
+  "text": "Маму ищет котёнок",
+  "say": "Маму ищет котёнок.",
   "sources": [
    "find_mama_named:baby_cat"
   ]
@@ -50852,8 +50852,8 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "prompt",
-  "text": "Мама малыша: медвежонок",
-  "say": "Мама малыша: медвежонок.",
+  "text": "Маму ищет медвежонок",
+  "say": "Маму ищет медвежонок.",
   "sources": [
    "find_mama_named:baby_bear"
   ]
@@ -50862,8 +50862,8 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "prompt",
-  "text": "Мама малыша: поросёнок",
-  "say": "Мама малыша: поросёнок.",
+  "text": "Маму ищет поросёнок",
+  "say": "Маму ищет поросёнок.",
   "sources": [
    "find_mama_named:baby_pig"
   ]
@@ -50872,8 +50872,8 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "prompt",
-  "text": "Мама малыша: слонёнок",
-  "say": "Мама малыша: слонёнок.",
+  "text": "Маму ищет слонёнок",
+  "say": "Маму ищет слонёнок.",
   "sources": [
    "find_mama_named:baby_elephant"
   ]
@@ -50882,8 +50882,8 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "prompt",
-  "text": "Мама малыша: телёнок",
-  "say": "Мама малыша: телёнок.",
+  "text": "Маму ищет телёнок",
+  "say": "Маму ищет телёнок.",
   "sources": [
    "find_mama_named:baby_cow"
   ]
@@ -50892,8 +50892,8 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "prompt",
-  "text": "Мама малыша: утёнок",
-  "say": "Мама малыша: утёнок.",
+  "text": "Маму ищет утёнок",
+  "say": "Маму ищет утёнок.",
   "sources": [
    "find_mama_named:baby_duck"
   ]
@@ -50902,8 +50902,8 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "prompt",
-  "text": "Мама малыша: цыплёнок",
-  "say": "Мама малыша: цыплёнок.",
+  "text": "Маму ищет цыплёнок",
+  "say": "Маму ищет цыплёнок.",
   "sources": [
    "find_mama_named:baby_hen"
   ]
@@ -50912,8 +50912,8 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "prompt",
-  "text": "Мама малыша: щенок",
-  "say": "Мама малыша: щенок.",
+  "text": "Маму ищет щенок",
+  "say": "Маму ищет щенок.",
   "sources": [
    "find_mama_named:baby_dog"
   ]
@@ -50922,8 +50922,8 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "prompt",
-  "text": "Мама малыша: ягнёнок",
-  "say": "Мама малыша: ягнёнок.",
+  "text": "Маму ищет ягнёнок",
+  "say": "Маму ищет ягнёнок.",
   "sources": [
    "find_mama_named:baby_sheep"
   ]
