@@ -22,6 +22,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
@@ -399,10 +400,12 @@ private fun StarsPlay(controller: ArcadeController, art: StarArt, scene: StarSce
             LastSecondsGlow(controller)
             Box(Modifier.fillMaxSize().unbleed()) { StarsHud(controller, art) }
         }
-        // en pleine partie, « retour » ramène au choix du niveau (pas à l'île des jeux)
-        val toLevels: () -> Unit = { controller.phase = ArcadePhase.LEVEL_SELECT }
-        androidx.activity.compose.BackHandler(onBack = toLevels)
-        Box(Modifier.fillMaxSize().unbleed()) { BackButton(onBack = toLevels) }
+        // en pleine partie, « retour » ouvre la pause ; la quitter ramène au choix du niveau (pas à l'île des jeux)
+        val pause = rememberGamePause(true)
+        LaunchedEffect(pause.open) { controller.held = pause.open }
+        DisposableEffect(Unit) { onDispose { controller.held = false } }
+        Box(Modifier.fillMaxSize().unbleed()) { BackButton(onBack = pause::show) }
+        GamePauseMenu(pause, Color(0xFF3548BE), onRestart = { controller.startGame(controller.level) }, onQuit = { controller.phase = ArcadePhase.LEVEL_SELECT })
     } else Box(Modifier.fillMaxSize().unbleed()) {
         // les étoiles attrapées retombent et se versent dans la grande étoile du score
         StarsGameOver(controller, art.minis, onReplay = { controller.phase = ArcadePhase.LEVEL_SELECT }, onBack = onBack)
