@@ -87,6 +87,8 @@ internal class ToyLight {
     val grade = floatArrayOf(0.9f, 0.25f, 1.08f, 0f); val fade = floatArrayOf(0f, 0f, 0f)
     /** Zone nette : de [focusNear] à [focusFar] ; [blurNear], [blurFar] = flou par mètre au-delà. */
     var focusNear = 0f; var focusFar = 1e4f; var blurNear = 0f; var blurFar = 0f
+    /** Flou le plus fort du lointain (0..1). */
+    var blurMax = 1f
     fun spot(i: Int, x: Float, y: Float, z: Float, tx: Float, ty: Float, tz: Float, open: Float, r: Float, g: Float, b: Float) {
         var dx = tx - x; var dy = ty - y; var dz = tz - z; val l = sqrt(dx * dx + dy * dy + dz * dz).coerceAtLeast(1e-4f); dx /= l; dy /= l; dz /= l
         spotPos[i * 4] = x; spotPos[i * 4 + 1] = y; spotPos[i * 4 + 2] = z
@@ -493,7 +495,7 @@ internal abstract class ToyScene(private val tag: String) : GLSurfaceView.Render
         target(sFbo[b], w, h); GLES20.glActiveTexture(GLES20.GL_TEXTURE0); GLES20.glBindTexture(GLES20.GL_TEXTURE_2D, sTex[a]); GLES20.glUniform2f(p.u("uPx"), k / w, 0f); tri()
         target(sFbo[a], w, h); GLES20.glBindTexture(GLES20.GL_TEXTURE_2D, sTex[b]); GLES20.glUniform2f(p.u("uPx"), 0f, k / h); tri()
     }
-    private fun focus(p: ToyProg) { val l = light; GLES20.glUniform2f(p.u("uNearFar"), near, far); GLES20.glUniform4f(p.u("uFocus"), l.focusNear, l.blurNear, l.focusFar, l.blurFar) }
+    private fun focus(p: ToyProg) { val l = light; GLES20.glUniform2f(p.u("uNearFar"), near, far); GLES20.glUniform4f(p.u("uFocus"), l.focusNear, l.blurNear, l.focusFar, l.blurFar); GLES20.glUniform1f(p.u("uFarMax"), l.blurMax) }
     private fun target(f: Int, w: Int, h: Int) { GLES20.glBindFramebuffer(GLES20.GL_FRAMEBUFFER, f); GLES20.glViewport(0, 0, w, h) }
     private fun tex(unit: Int, id: Int, p: ToyProg, name: String) { GLES20.glActiveTexture(GLES20.GL_TEXTURE0 + unit); GLES20.glBindTexture(GLES20.GL_TEXTURE_2D, id); GLES20.glUniform1i(p.u(name), unit) }
     private fun tri() = GLES20.glDrawArrays(GLES20.GL_TRIANGLES, 0, 3)
