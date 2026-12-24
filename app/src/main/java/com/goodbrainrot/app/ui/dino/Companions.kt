@@ -86,7 +86,7 @@ internal object Companions {
             front = arrayOf(v(0.125f, 0.385f, 0.185f), v(0.142f, 0.230f, 0.180f), v(0.145f, 0.085f, 0.190f)), rear = arrayOf(v(0.120f, 0.385f, -0.255f), v(0.145f, 0.235f, -0.205f), v(0.148f, 0.085f, -0.265f)),
             skin = coat, dark = deep, light = cream, ink = 0x3A201AL, brow = deep, crest = plum, crestIn = plum, crestEdge = saffron, shell = 0xD9A86CL, shellSpot = plum,
             spots = FloatArray(0), bib = FloatArray(0), chin = FloatArray(0), pace = 1.12f, tall = 0.98f,
-            rig = Rig(reach = 0.93f, mouth = 0.76f, hips = v(0f, 0.445f, -0.25f), chest = v(0f, 0.465f, 0.04f), ear = v(0.205f, 1.075f, 0.34f), trot = true, quick = 1.28f, bob = 1.7f, wag = 1.7f, flop = true, start = 0.60f, low = 0.13f),
+            rig = Rig(reach = 0.93f, mouth = 0.76f, hips = v(0f, 0.445f, -0.25f), chest = v(0f, 0.465f, 0.04f), ear = v(0.205f, 1.075f, 0.34f), trot = true, quick = 1.28f, bob = 1.7f, wag = 1.7f, flop = true, start = 0.46f, low = 0.13f),
             coat = Coat(listOf(
                 bodyPart(body, 0.0205f) { x, y, z, nx, ny, nz ->
                     val ax = abs(x); paint(coat); mix(deep, 0.45f * smooth(0.55f, 1f, ny) * smooth(0.22f, 0.05f, ax))
@@ -141,7 +141,7 @@ internal object Companions {
             front = arrayOf(v(0.095f, 0.375f, 0.175f), v(0.105f, 0.225f, 0.165f), v(0.106f, 0.080f, 0.180f)), rear = arrayOf(v(0.095f, 0.375f, -0.270f), v(0.118f, 0.230f, -0.210f), v(0.118f, 0.080f, -0.275f)),
             skin = coat, dark = stripe, light = white, ink = 0x33242CL, brow = stripe, crest = coral, crestIn = coral, crestEdge = coral, shell = 0xD9A86CL, shellSpot = coral,
             spots = FloatArray(0), bib = FloatArray(0), chin = FloatArray(0), pace = 1f, tall = 0.92f,
-            rig = Rig(reach = 0.86f, mouth = 0.71f, hips = v(0f, 0.430f, -0.27f), chest = v(0f, 0.445f, 0.04f), ear = v(0.155f, 1.035f, 0.385f), quick = 1.12f, bob = 0.7f, sway = 0.6f, wag = 0.42f, start = 0.60f, low = 0.15f),
+            rig = Rig(reach = 0.86f, mouth = 0.71f, hips = v(0f, 0.430f, -0.27f), chest = v(0f, 0.445f, 0.04f), ear = v(0.155f, 1.035f, 0.385f), quick = 1.12f, bob = 0.7f, sway = 0.6f, wag = 0.42f, start = 0.46f, low = 0.15f),
             coat = Coat(listOf(
                 bodyPart(body, 0.0190f) { x, y, z, _, ny, nz ->
                     val ax = abs(x); paint(coat); mix(0x6F7F96L, 0.40f * smooth(0.5f, 1f, ny)); val w = wave(x, y, z)
@@ -153,7 +153,7 @@ internal object Companions {
                     val muzzle = smooth(0.012f, -0.012f, sqrt((ax * 0.86f) * (ax * 0.86f) + (y - 0.775f) * (y - 0.775f)) - 0.098f + 0.006f * w) * smooth(0.44f, 0.50f, z); val bridge = smooth(0.010f, -0.008f, ax - 0.020f) * smooth(0.93f, 0.90f, y) * smooth(0.45f, 0.5f, z); val chin = smooth(0.760f, 0.725f, y)
                     val lit = max(muzzle, max(bridge, chin)); mix(white, lit); gloss = 0.05f
                     // le « M » des chats tigrés, puis des rayures en arc, de plus en plus loin du museau
-                    val back = smooth(0.42f, 0.22f, z); val d = sqrt(x * x + (y - 0.80f) * (y - 0.80f) + (z - 0.60f) * (z - 0.60f)) + back * (0.55f * (y - 0.80f) - 1.1f * x * x); val m = if (z > 0.40f && y > 0.93f && d < 0.325f) max(stroke(ax, y, 0f, 1.070f, 0f, 0.985f, 0.011f, 0.004f), max(stroke(ax, y, 0.052f, 1.075f, 0.040f, 0.965f, 0.013f, 0.004f), stroke(ax, y, 0.105f, 1.060f, 0.082f, 0.995f, 0.011f, 0.003f))) else -0.02f
+                    val back = smooth(0.42f, 0.22f, z); val d = sqrt(x * x + (y - 0.80f) * (y - 0.80f) + (z - 0.60f) * (z - 0.60f)) + back * 0.62f * (1.03f - y); val m = if (z > 0.40f && y > 0.93f && d < 0.325f) max(stroke(ax, y, 0f, 1.070f, 0f, 0.985f, 0.011f, 0.004f), max(stroke(ax, y, 0.052f, 1.075f, 0.040f, 0.965f, 0.013f, 0.004f), stroke(ax, y, 0.105f, 1.060f, 0.082f, 0.995f, 0.011f, 0.003f))) else -0.02f
                     mark = max(m, if (d > 0.27f) ring(d + 0.010f * w, 0.112f, 0.40f + 1.2f * smooth(0.02f, 0.10f, 0.335f - d) * smooth(0.85f, 0.90f, y)) else -0.02f) - 0.06f * lit
                     val inside = smooth(0.012f, 0.003f, abs(hollow.dist(ax, y, z))) * smooth(1.00f, 1.03f, y); if (inside > 0f) { mix(pink, inside); mark = min(mark, -0.02f * inside) }
                     fur = 0.56f * face.bare(x, y, z) * lerp(0.40f, 1f, smooth(0.60f, 0.48f, z)) * (1f - 0.75f * inside) * lerp(1f, 0.45f, smooth(1.05f, 1.15f, y))
@@ -240,7 +240,7 @@ internal object Companions {
             front = arrayOf(v(0.130f, 0.385f, 0.205f), v(0.150f, 0.230f, 0.195f), v(0.152f, 0.085f, 0.205f)), rear = arrayOf(v(0.125f, 0.385f, -0.290f), v(0.152f, 0.235f, -0.235f), v(0.155f, 0.085f, -0.295f)),
             skin = coat, dark = stripe, light = cream, ink = 0x33191AL, brow = stripe, crest = coat, crestIn = coat, crestEdge = cream, shell = 0xD9A86CL, shellSpot = 0x5FA85AL,
             spots = FloatArray(0), bib = FloatArray(0), chin = FloatArray(0), pace = 0.98f, tall = 0.98f,
-            rig = Rig(reach = 1.00f, mouth = 0.75f, hips = v(0f, 0.445f, -0.29f), chest = v(0f, 0.465f, 0.04f), ear = v(0.190f, 1.050f, 0.41f), quick = 1.05f, bob = 0.9f, sway = 1.1f, wag = 0.50f, start = 0.60f, low = 0.15f),
+            rig = Rig(reach = 1.00f, mouth = 0.75f, hips = v(0f, 0.445f, -0.29f), chest = v(0f, 0.465f, 0.04f), ear = v(0.190f, 1.050f, 0.41f), quick = 1.05f, bob = 0.9f, sway = 1.1f, wag = 0.50f, start = 0.46f, low = 0.15f),
             coat = Coat(listOf(
                 bodyPart(body, 0.0205f) { x, y, z, _, ny, nz ->
                     val ax = abs(x); val w = wave(x, y, z); paint(coat); mix(back, 0.55f * smooth(0.4f, 1f, ny))
@@ -251,7 +251,7 @@ internal object Companions {
                     val muzzle = smooth(0.012f, -0.012f, sqrt((ax * 0.80f) * (ax * 0.80f) + (y - 0.785f) * (y - 0.785f)) - 0.118f + 0.006f * w) * smooth(0.52f, 0.58f, z); val chin = smooth(0.775f, 0.735f, y)
                     val over = smooth(0.012f, -0.010f, sqrt(((ax - 0.128f) / 1.15f) * ((ax - 0.128f) / 1.15f) + (y - 0.985f) * (y - 0.985f)) - 0.044f) * smooth(0.52f, 0.58f, z); val jowl = smooth(0.19f, 0.235f, ax) * smooth(0.885f, 0.835f, y) * smooth(0.38f, 0.46f, z)
                     val lit = max(max(muzzle, chin), max(over, jowl)); mix(cream, lit); gloss = 0.05f
-                    val back = smooth(0.42f, 0.20f, z); val d = sqrt(x * x + (y - 0.83f) * (y - 0.83f) + (z - 0.70f) * (z - 0.70f)) + back * (0.62f * (y - 0.83f) - 1.1f * x * x); var m = -0.02f
+                    val back = smooth(0.42f, 0.20f, z); val d = sqrt(x * x + (y - 0.83f) * (y - 0.83f) + (z - 0.70f) * (z - 0.70f)) + back * 0.62f * (1.06f - y); var m = -0.02f
                     if (z > 0.44f && y > 0.95f && d < 0.36f) { m = max(stroke(ax, y, 0f, 1.130f, 0f, 1.040f, 0.015f, 0.004f), max(stroke(ax, y, 0f, 1.100f, 0.078f, 1.122f, 0.013f, 0.004f), stroke(ax, y, 0f, 1.052f, 0.060f, 1.070f, 0.012f, 0.003f))); m = max(m, stroke(ax, y, 0.155f, 1.090f, 0.115f, 1.045f, 0.011f, 0.003f)) }
                     if (d > 0.27f) m = max(m, ring(d + 0.014f * w, 0.118f, 0.34f + 0.12f * back + 1.4f * smooth(0.02f, 0.08f, 0.365f - d) * smooth(0.88f, 0.94f, y) + 0.5f * smooth(0.80f, 0.72f, y)))
                     mark = m - 0.05f * max(max(muzzle, chin), over)

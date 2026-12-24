@@ -401,6 +401,7 @@ repository, without AI.
 | Local file | Source | Author | License |
 |---|---|---|---|
 | `dino_home_icon.webp` | [Render of the app's own 3D triceratops](https://github.com/hypedigger/GoodBrainRot) | HypeDigger | [MIT](https://opensource.org/license/mit) |
+| `dino_pick_*.webp` (6) | [Renders of the app's own 3D animals](https://github.com/hypedigger/GoodBrainRot) | HypeDigger | [MIT](https://opensource.org/license/mit) |
 | `enemy_a.webp`, `enemy_b.webp` | [Pixel Shmup](https://kenney.nl/assets/pixel-shmup) | Kenney | CC0 |
 | `ic_story_popup.webp`, `ic_story_evening.webp` (menu icons of the story corner) | Original drawing (`scripts/make_story_icons.py`) | — | repository licence |
 
