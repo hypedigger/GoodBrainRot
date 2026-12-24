@@ -170,8 +170,10 @@ fun HouseScreen(onBack: () -> Unit) {
 
         val foot = Modifier.align(Alignment.BottomCenter).padding(bottom = if (low) 6.dp else 18.dp).padding(horizontal = 10.dp)
         val g = ghost; val p = paint
-        AnimatedVisibility(g != null, foot, enter = fadeIn() + slideInVertically { it / 2 }, exit = fadeOut(tween(90))) { val q = remember { g } ?: return@AnimatedVisibility; key(g) { BuyBar(g ?: q, coins, nudge, big, Modifier.height(bar)) { buy(g ?: q) } } }
-        AnimatedVisibility(p != null && g == null, foot, enter = fadeIn() + slideInVertically { it / 2 }, exit = fadeOut(tween(90))) { val q = remember { p } ?: return@AnimatedVisibility; val w = p ?: q
+        AnimatedVisibility(g != null, foot, enter = fadeIn() + slideInVertically { it / 2 }, exit = fadeOut(tween(90))) {
+            // (pendant que la barre s'efface, elle montre encore le dernier meuble regardé, mais n'achète plus rien)
+            val last = remember { arrayOf(g) }; if (g != null) last[0] = g; val q = last[0] ?: return@AnimatedVisibility; key(q) { BuyBar(q, coins, nudge, big, Modifier.height(bar)) { ghost?.let { buy(it) } } } }
+        AnimatedVisibility(p != null && g == null, foot, enter = fadeIn() + slideInVertically { it / 2 }, exit = fadeOut(tween(90))) { val last = remember { arrayOf(p) }; if (p != null) last[0] = p; val w = last[0] ?: return@AnimatedVisibility
             Pots(House.hues()[w.ordinal], Modifier.height(bar), { k -> hue(HouseToys.HUES[k]) }) { k -> House.paint(w, k); SoundEngine.playBubblePopRising(2 + k); m.act(Mascot.Act.HOP) } }
         AnimatedVisibility(wall && g == null && p == null, foot, enter = fadeIn() + slideInVertically { it / 2 }, exit = fadeOut(tween(90))) { val r = remember { room }
             if (r >= 0) Pots(House.walls()[r], Modifier.height(bar), { k -> swatch(House.PAPERS[k]) }) { k -> House.paper(Room.entries[r], k); SoundEngine.playBubblePopRising(2 + k); m.act(Mascot.Act.LOOK_AROUND) } }
