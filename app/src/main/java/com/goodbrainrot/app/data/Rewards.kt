@@ -70,6 +70,8 @@ object Rewards {
     const val DINO_HATCH = 30
     const val DINO_FACT = 10
 
+    /** Soleil contre Lune : un duel à deux ; la même récompense, qui que soit le plus rapide. */
+    const val DUEL = 24
     /** Le grand lancer : [throws] lancers, et un petit plus pour avoir trouvé le plus long du premier coup. */
     fun toss(throws: Int, right: Boolean): Int = throws * 22 + (if (right) 18 else 0)
 
