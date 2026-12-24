@@ -57,6 +57,20 @@ class KartGameTest {
         assertTrue(a.raceT != c.raceT || a.coins != c.coins)
     }
 
+    /** Le tableau d'arrivée suit les temps, même quand un rival déjà arrivé se fait doubler après la ligne. */
+    @Test fun results_follow_the_clock() {
+        var overtaken = 0
+        for (t in tracks) for (d in 0..2) for (seed in 1L..12L) {
+            val g = play(t, d, 0, seed); val times = g.results.map { it.time }
+            assertEquals(KartGame.KARTS, g.results.size); assertEquals("${t.layout.key} $d $seed: $times", times.sorted(), times)
+            assertEquals(g.place, g.results.indexOfFirst { it.me } + 1); assertEquals((1..KartGame.KARTS).toList(), g.karts.map { it.place }.sorted())
+            val home = g.karts.filter { !it.me && it.s >= g.goal }
+            if (home.any { a -> home.any { b -> a.time < b.time && a.s < b.s } }) overtaken++
+        }
+        println("races with a rival overtaken after the line: $overtaken")
+        assertTrue("the case must really happen in these races", overtaken > 0)
+    }
+
     @Test fun no_ride_is_a_bad_choice() {
         for (v in 0 until 12) { val wins = (1L..16L).count { play(tracks[0], 0, 1, it, v).place <= 3 }; assertTrue("ride $v: podium $wins/16", wins >= 11) }
     }

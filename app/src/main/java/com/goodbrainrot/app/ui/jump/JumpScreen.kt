@@ -110,7 +110,6 @@ fun JumpScreen(onBack: () -> Unit, onOpenReward: (String) -> Unit) {
         Sfx.prefer("bt_hop", "vv_star", "bt_bubble", "gz_launch", "vv_applause"); SoundEngine.warmJingles(); GameMusic.playRes(context, R.raw.gz_lofi)
         onDispose { GameMusic.stop(); ToyVoice.hush() }
     }
-    fun menu() { ToyVoice.hush(); playing = false; over = false; result = null; touched = false; scene.load(fresh(), now = false) }
     fun begin(again: Boolean) {
         height = 0; stars = 0; saves = rules.saves; result = null; over = false; playing = true; ChildData.put(COUNT_KEY to count)
         Sfx.play("gz_launch", 0.8f, 1.1f); if (again) scene.load(fresh(), now = true) else scene.play()
@@ -119,6 +118,11 @@ fun JumpScreen(onBack: () -> Unit, onOpenReward: (String) -> Unit) {
         val c = scene.best; val s = scene.starCount; val old = HighScores.best(HighScores.Games.JUMP)
         val record = HighScores.record(HighScores.Games.JUMP, c); val coins = Rewards.jump(c, s); Settings.addCoins(coins)
         result = Result(c, s, record && old > 0, maxOf(old, c), coins, moon, count)
+    }
+    fun menu() {
+        // « retour » pendant la seconde qui précède le bilan : les pièces et le record sont gagnés quand même
+        if (over && result == null) finish(scene.best >= rules.goal && rules.goal > 0)
+        ToyVoice.hush(); playing = false; over = false; result = null; touched = false; scene.load(fresh(), now = false)
     }
     BackHandler(enabled = over) { menu() }
     val pause = rememberGamePause(playing)

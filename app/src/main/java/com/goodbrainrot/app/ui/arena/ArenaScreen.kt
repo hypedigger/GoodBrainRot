@@ -156,19 +156,21 @@ fun ArenaScreen(onBack: () -> Unit, onOpenActivity: (String) -> Unit, onOpenRewa
     LaunchedEffect(buddy, learning.growth) { scene.dress(buddy, learning.growth) }
     LaunchedEffect(page == Page.MATCH) { if (page == Page.MATCH) GameMusic.playRes(context, R.raw.vv_m_tropic) else GameMusic.playRes(context, R.raw.gz_lofi) }
 
+    var match by remember { mutableStateOf<ArenaSim?>(null) }      // le match demandé : la scène garde l'ancien tant que le rival se fabrique
     var draw by remember { mutableIntStateOf(0) }          // le tirage du match : « recommencer » redonne le même adversaire
     fun start(again: Boolean = false) {
         if (failed) return
         val n = ArenaProgress.games; if (!again) draw = n * 31 + Random.nextInt(1_000_000); boss = ArenaProgress.boss; val losses = ArenaProgress.losses; val seed = draw
         val rival = ArenaRules.rival(learning, ArenaProgress.grade, losses, boss, help, seed); foe = Buddy.rival(seed, buddy, boss); done = null
-        Tts.stop(); scene.fight(ArenaSim(ArenaRules.champion(learning, order), rival.boxer, seed.toLong(), help.window), foe, rival.growth); page = Page.MATCH
+        val sim = ArenaSim(ArenaRules.champion(learning, order), rival.boxer, seed.toLong(), help.window); match = sim
+        Tts.stop(); scene.fight(sim, foe, rival.growth); page = Page.MATCH
     }
     fun home() { scene.toPet(); page = Page.HOME }
     // la fin du match
-    LaunchedEffect(page, foe) {
+    LaunchedEffect(page, match) {
         if (page != Page.MATCH) return@LaunchedEffect
-        delay(500); while (!scene.over) { delay(50); if (scene.failed) { failed = true; return@LaunchedEffect } }
-        val s = scene.sim ?: return@LaunchedEffect
+        val s = match ?: return@LaunchedEffect
+        delay(500); while (!(scene.sim === s && scene.over)) { delay(50); if (scene.failed) { failed = true; return@LaunchedEffect } }
         val gifts = Hat.entries.count { it.after <= games } + Foam.entries.count { it.after <= games }
         ArenaProgress.finish(s.won, s.margin); games = ArenaProgress.games
         val coins = Rewards.arena(s.won, s.bravos); Settings.addCoins(coins)

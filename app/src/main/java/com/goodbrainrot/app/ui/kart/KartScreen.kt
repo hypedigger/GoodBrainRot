@@ -37,6 +37,11 @@ import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.onClick
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
@@ -96,8 +101,13 @@ internal fun KartRaceScreen(spr: VSprites, vehicle: Int, track: Int, diff: Int, 
     val tick = remember { mutableIntStateOf(0) }
     val loops = remember { IntArray(2) }
     val done by rememberUpdatedState(onDone)
-    // en course, de l'affichage de la piste à la ligne d'arrivée ; avant et après, « retour » quitte tout de suite
+    // la course finie n'est récompensée qu'une fois : par la fin normale, ou par « retour » touché pendant la fête
+    val paid = remember { arrayOfNulls<KartGame>(1) }
+    fun reward(g: KartGame) { if (paid[0] !== g) { paid[0] = g; done(g) } }
+    // en course, de l'affichage de la piste à la ligne d'arrivée ; avant, « retour » quitte tout de suite ; après, il mène au bilan
     val racing by remember { derivedStateOf { tick.intValue; ready && game?.finished == false } }
+    val home by remember { derivedStateOf { tick.intValue; game?.finished == true } }
+    androidx.activity.compose.BackHandler(enabled = home) { game?.let { reward(it) } }
     val pause = rememberGamePause(racing)
     LaunchedEffect(pause.open) { if (!pause.open) loops.forEach { Sfx.resumeStream(it) } }   // (le moteur repart avec la course)
     DisposableEffect(owner) {
@@ -114,7 +124,7 @@ internal fun KartRaceScreen(spr: VSprites, vehicle: Int, track: Int, diff: Int, 
         renderer.show(s); val g = s.game
         while (!renderer.ready) { if (renderer.failed) { onBack(); return@LaunchedEffect }; withFrameNanos { } }
         game = g; ready = true
-        kartSounds(ctx, g, renderer, KartTracks.ALL[track].key, vehicle, loops, tick) { done(g) }
+        kartSounds(ctx, g, renderer, KartTracks.ALL[track].key, vehicle, loops, tick) { reward(g) }
     }
     KeepFullFrameRate()
     val big = with(LocalContext.current.resources.displayMetrics) { (min(widthPixels, heightPixels) / density / 420f).coerceIn(1f, 1.5f) }
@@ -137,7 +147,7 @@ internal fun KartRaceScreen(spr: VSprites, vehicle: Int, track: Int, diff: Int, 
             KartHud(spr, g, tick, wide, big)
         }
         KartLoading(!ready, track)
-        BackButton(onBack = { if (racing) pause.show() else onBack() }, modifier = Modifier.align(Alignment.TopStart))
+        BackButton(onBack = { val g = game; if (racing) pause.show() else if (g != null && g.finished) reward(g) else onBack() }, modifier = Modifier.align(Alignment.TopStart))
         GamePauseMenu(pause, Color(0xFF1F62C9), onRestart = onRestart, onQuit = onBack)
     }
 }
@@ -252,9 +262,11 @@ private fun KartItemSlot(g: KartGame, tick: IntState, big: Float, modifier: Modi
     val pulse by rememberInfiniteTransition(label = "slot").animateFloat(0f, 1f, infiniteRepeatable(tween(520), RepeatMode.Reverse), label = "p")
     var last by remember { mutableIntStateOf(1) }; if (state > 0) last = state else if (rolling) last = 1 + (-state) % 5
     if (show < 0.02f) return
+    val name = stringResource(when (KItem.values()[last]) { KItem.BALL -> R.string.ball_w_ball; KItem.JELLY -> R.string.vroum_w_jelly; KItem.BUBBLE -> R.string.activity_bubbles; KItem.MAGNET -> R.string.vroum_w_magnet; else -> R.string.shape_star })
     val s = 84.dp * big; val shape = RoundedCornerShape(24.dp * big)
     Box(modifier.graphicsLayer { val k = show * (if (held) 1f + 0.06f * pulse else 1f); scaleX = k; scaleY = k; alpha = show.coerceIn(0f, 1f) }.size(s).clip(shape)
         .background(Brush.verticalGradient(listOf(Color(0xF5FFFFFF), Color(0xE6E3DCFF)))).border(4.dp, if (held) V_GOLD else V_CYAN, shape)
+        .then(if (held) Modifier.semantics { contentDescription = name; role = Role.Button; onClick { g.tapItem(); true } } else Modifier)
         .pointerInput(g) { detectTapGestures(onPress = { g.tapItem() }) }, contentAlignment = Alignment.Center) {
         Canvas(Modifier.fillMaxSize().padding(s * 0.15f)) { kartItem(KItem.values()[last]) }
     }
