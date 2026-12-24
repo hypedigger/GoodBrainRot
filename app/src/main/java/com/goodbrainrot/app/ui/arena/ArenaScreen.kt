@@ -183,7 +183,7 @@ fun ArenaScreen(onBack: () -> Unit, onOpenActivity: (String) -> Unit, onOpenRewa
             scene.petX = if (wide) (if (page == Page.BOOK || (page == Page.END && w < 700.dp)) -0.62f else -0.46f) else 0f
             scene.petY = if (wide) -0.07f else when (page) { Page.DRESS -> 0.42f; Page.BOOK -> 0.62f; else -> 0.22f }
             scene.petZoom = if (wide) 1.26f else when (page) { Page.DRESS -> 1.42f; Page.BOOK -> 2.6f; else -> 1.12f }
-            scene.fightY = if (wide) -0.14f else 0.08f
+            scene.fightY = if (wide) -0.14f else -0.02f
         }
         Box(Modifier.bleed().fillMaxSize().background(Brush.verticalGradient(listOf(Color(0xFF16343A), Color(0xFF3E5A48), Color(0xFF9A7A4E))))) {
             if (!failed) AndroidView(factory = { view.also { it.onResume() } }, modifier = Modifier.fillMaxSize())
