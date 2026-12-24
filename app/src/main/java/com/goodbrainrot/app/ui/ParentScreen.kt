@@ -89,6 +89,9 @@ private val PARENT_CATS = listOf(
     ParentCat(R.string.activity_instruments, "instrument", Routes.QUIZ_INSTRUMENT) { EAR_INSTRUMENTS.size }
 )
 
+/** Activités qu'on n'atteint que par la page « Lettres » : masquées avec elle. */
+private val LETTER_GAMES = setOf(Routes.FIRST_SOUND, Routes.FIRST_WORDS)
+
 private fun fmtDuration(context: android.content.Context, seconds: Long): String {
     val m = (seconds / 60).toInt()
     val h = m / 60
@@ -245,7 +248,7 @@ fun ParentScreen(onBack: () -> Unit, onOpenActivity: (String) -> Unit) {
             )
             summaries.forEach { s ->
                 // quiz masqué à l'âge du profil : ses résultats restent lisibles s'il y en a, mais on ne l'ouvre pas d'ici
-                val open = child.shows(s.route)
+                val open = child.shows(s.route) && (s.route !in LETTER_GAMES || child.shows(Routes.HUB_LETTERS))
                 if (!open && s.answered == 0 && s.learned == 0) return@forEach
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
