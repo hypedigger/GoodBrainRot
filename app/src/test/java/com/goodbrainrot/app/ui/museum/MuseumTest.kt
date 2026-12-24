@@ -61,7 +61,7 @@ class MuseumTest {
         fun high(k: Kind, a: Float, b: Float) = assertTrue("${k.id} height ${box(k).first}", box(k).first in a..b)
         fun long(k: Kind, a: Float, b: Float) = assertTrue("${k.id} length ${box(k).second}", box(k).second in a..b)
         high(Kind.CHILD, 1.12f, 1.20f); long(Kind.CAR, 3.8f, 4.2f)
-        high(Kind.ELEPHANT, 3.2f, 3.7f); high(Kind.GIRAFFE, 4.8f, 5.6f); high(Kind.LION, 1.2f, 1.7f); high(Kind.BEAR, 1.4f, 1.8f); high(Kind.HORSE, 2.0f, 2.4f); high(Kind.PENGUIN, 1.1f, 1.22f)
+        high(Kind.ELEPHANT, 3.2f, 3.7f); high(Kind.GIRAFFE, 4.8f, 5.6f); high(Kind.LION, 1.2f, 1.7f); high(Kind.TIGER, 1.2f, 1.5f); high(Kind.BEAR, 1.4f, 1.8f); high(Kind.HORSE, 2.0f, 2.4f); high(Kind.PENGUIN, 1.1f, 1.22f)
         long(Kind.CROCODILE, 4.2f, 5.2f); long(Kind.HUMPBACK, 13f, 16f); long(Kind.SHARK, 4.5f, 5.1f); long(Kind.TURTLE, 1.0f, 1.4f); long(Kind.TREX, 12f, 12.6f); high(Kind.BRACHIO, 12.5f, 13.4f)
         assertTrue("eagle wings", box(Kind.EAGLE).third in 2.0f..2.4f)
     }

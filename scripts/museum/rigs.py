@@ -311,8 +311,7 @@ def gorilla():
     def extra(b,names,W,ex):
         P=b.m["v"]; chest=ramp(P[:,2],.10,.22)*(1-ramp(abs(P[:,0]),.12,.18))*ramp(P[:,1],.75,.85)*(1-ramp(P[:,1],1.02,1.06)); ex[:,1]=(1-face(P))*(1-.85*chest)*ramp(P[:,1],.09,.22)*(1-.45*ramp(P[:,1],1.05,1.2)*ramp(P[:,2],.1,.3))
     return dict(fur=True,extra=extra,cfg=dict(glb=".tmp/musee/mesh/gorilla.glb",axis="y",real=1.6,k=.88,yaw=-90,sym=False,fix=fix),joints=joints,opt=dict(mute=["root"],segs=segs,smooth=8),paint=paint)
-@rig
-def lion():
+def lion_old():
     def face(P):
         d=np.sqrt(((P[...,0]-.10)/.135)**2+((P[...,1]-1.03)/.19)**2+(np.minimum(P[...,2]-.72,0)/.09)**2); return 1-ramp(d,.86,1.08)
     mane=lambda P:(1-face(P))*np.clip(ramp(P[...,2]+.25*(P[...,1]-.9)+.11*ramp(P[...,1],.86,.95),.13,.22),0,1)*ramp(P[...,1]-.45*(.42-P[...,2]),.44,.54)
@@ -335,8 +334,7 @@ def lion():
         P=b.m["v"]; legs=(1-ramp(P[:,1],.40,.55)); ex[:,1]=.05+.95*mane(P); f=face(P); ex[:,1]*=1-f*.999; ex[(f>.3),1]=0; ex[:,1]=np.maximum(ex[:,1],.45*(P[:,2]<-.78)*(P[:,1]<.33)); ex[P[:,1]<.05,1]=0
     return dict(fur=True,extra=extra,cfg=dict(glb=".tmp/musee/mesh/lion_o.glb",axis="y",real=1.35,k=1.2,sym=False,fix=fix),joints=joints,opt=dict(mute=["root"],segs=segs,tips={"tail4":(.11,.23,-.87)},smooth=6,repose=[("neck0",(-6,0,0)),("head",(-14,0,0))]),
         eyes=lambda b:[eyeball(b,(.207,1.100,0,0),.0155,1,asp=.6),eyeball(b,(.078,1.100,0,0),.0155,-1,asp=.6)],paint=paint)
-@rig
-def crocodile():
+def crocodile_old():
     q=lambda x,y,z=0:(-z*.347,y*.347,(x+1.015)*.347)
     def fix(m):
         drop(m,lambda P:P[:,1]<.022); S=m["col"].shape[0]; uv=np.clip(np.stack([m["uv"][:,0],1-m["uv"][:,1]],1)*S,0,S-1).astype(int); c=m["col"][uv[:,1],uv[:,0]].astype(float); pale=(c.mean(1)>120)&(np.ptp(c,axis=1)<38)&(m["v"][:,1]<.27)&(abs(m["v"][:,0])>.24)&(m["v"][:,2]<1.25); print("membranes",pale.sum()); drop(m,lambda P:pale); inner(m,(0,.27),-.9,1.78,.80); core(m,(0,.235,.66),(.34,.16,.40),(.33,.25,.45),.004)
@@ -361,3 +359,95 @@ def crocodile():
         W[q]=W[q]*(1-near[:,None])+V*near[:,None]; W/=W.sum(1,keepdims=True)
     return dict(extra=extra,cfg=dict(glb=".tmp/musee/mesh/crocb.glb",photo=False,axis="z",real=4.9,yaw=-90,symrange=(-3,3),fix=fix),joints=joints,opt=dict(segs=segs,mute=["root"],tips={"tail4":(-.4,.12,-2.4)},smooth=8),
         eyes=lambda b:[eyeball(b,(-1.565,.598,90,0),.036,1,push=.55,asp=.8),eyeball(b,(1.565,.598,-90,0),.036,-1,push=.55,asp=.8)],paint=paint)
+
+@rig
+def crocodile():
+    def fix(m):
+        S=m["col"].shape[0]; uv=np.clip(np.stack([m["uv"][:,0],1-m["uv"][:,1]],1)*S,0,S-1).astype(int); c=m["col"][uv[:,1],uv[:,0]].astype(float); plate=(m["v"][:,1]<.115)&(c[:,1]>c[:,0]*1.18)&(c[:,2]>c[:,0]*1.1); print("plate",plate.sum()); drop(m,lambda P:plate); drop(m,lambda P:(P[:,1]<.09)&(P[:,0]>1.12))
+    def joints(b):
+        J={}; J["root"]=("",(-.05,.5,.2)); J["hips"]=("root",(-.1,.5,-.15)); J["chest"]=("root",(.05,.5,.9)); J["neck0"]=("chest",(.18,.72,1.25)); J["head"]=("neck0",(.34,1.0,1.55))
+        chain(J,"tail","hips",[b.cut("z",z,(-.3,.3,z)) for z in (-.60,-1.0,-1.4,-1.75,-2.08)])
+        L={"fr":[(-.35,.58,1.20),(-.62,.45,1.24),(-.50,.12,1.55),(-.50,0,1.75)],"fl":[(.55,.58,1.12),(.88,.42,1.14),(.90,.12,1.33),(1.0,0,1.50)],"hr":[(-.40,.55,-.18),(-.62,.60,.22),(-.85,.15,.14),(-1.0,0,.45)],"hl":[(.25,.55,-.35),(.62,.55,.12),(.80,.12,.0),(.85,0,.30)]}
+        for n,q in L.items(): chain(J,n,"chest" if n[0]=="f" else "hips",q)
+        return J
+    segs={"hips":[((-.2,.5,-.45),(-.05,.5,.1)),((-.4,.3,-.1),(-.4,.3,.3)),((.35,.3,-.1),(.4,.3,.3))],"chest":[((-.05,.5,.3),(.12,.55,1.1)),((-.45,.3,.4),(-.35,.3,.9)),((.5,.3,.4),(.5,.3,.9)),((0,.2,.3),(.1,.2,1.2))],"neck0":[((.18,.72,1.25),(.3,.9,1.5)),((.2,.5,1.4),(.35,.75,1.7))],"head":[((.35,1.12,1.55),(1.0,1.2,2.3)),((.4,1.0,1.8),(.9,1.1,2.2))]}
+    segs["fr0"]=[((-.45,.55,1.22),(-.62,.45,1.24))]; segs["fl0"]=[((.65,.55,1.13),(.88,.42,1.14))]; segs["hr0"]=[((-.5,.58,.0),(-.62,.60,.22))]; segs["hl0"]=[((.4,.55,-.15),(.62,.55,.12))]
+    def paint(b,col):
+        P,N,ok=R.texmap(b.m,col.shape[0]); c=col.astype(float); l=c.mean(-1,keepdims=True); teal=ok&(P[...,1]<.14)&(c[...,1]>c[...,0]*1.12); c[teal]=(74,70,52); c=c*.72+l*np.array([1.10,1.02,.76])*.28; L=c.mean(-1); c=np.where((L>150)[...,None],c*((150+(L-150)*.4)/np.maximum(L,1))[...,None],c); return np.clip(c,0,255).astype(np.uint8)
+    return dict(mirror=False,cfg=dict(glb=".tmp/musee/mesh/croc_f.glb",axis="z",real=4.9,yaw=0,sym=False,fix=fix),joints=joints,opt=dict(segs=segs,mute=["root"],tips={"tail4":(.42,.2,-2.38)},smooth=8,repose=[("neck0",(-9,6,0)),("head",(-11,8,0))]),
+        eyes=lambda b:[eyeball(b,(1.775,1.243,-55,0),.036,-1,push=.55,asp=.7),eyeball(b,(-1.765,1.218,125,0),.036,1,push=.55,asp=.7)],paint=paint)
+@rig
+def tiger():
+    def joints(b):
+        J={}; J["root"]=("",(-.02,.78,-.1)); J["hips"]=("root",(-.02,.83,-.48)); J["chest"]=("root",(-.02,.80,.18)); J["neck0"]=("chest",(-.01,.98,.42)); J["head"]=("neck0",(.02,1.12,.60)); J["jaw"]=("head",(.08,.97,.72)); J["earL"]=("head",(.18,1.25,.66)); J["earR"]=("head",(-.14,1.25,.60))
+        chain(J,"tail","hips",[(0,.94,-.72),b.cut("y",.74,(0,.74,-.82)),b.cut("y",.58,(.03,.58,-.83)),b.cut("y",.44,(.08,.44,-.85)),(.18,.32,-.88)])
+        for n,x in (("fl",.13),("fr",-.16),("hl",.12),("hr",-.17)):
+            if n[0]=="f": leg(b,J,n,"chest",[(x*.95,.78,.33),(x,.50,.33),(x,.17,.38),(x,.05,.42),(x,0,.48)],free=(0,1))
+            else: leg(b,J,n,"hips",[(x*.85,.78,-.54),(x,.52,-.48),(x,.27,-.76),(x,.06,-.68),(x,0,-.58)],free=(0,1))
+        return J
+    segs={"hips":[((-.02,.85,-.64),(-.02,.86,-.32))],"chest":[((-.02,.84,-.08),(-.02,.92,.33)),((-.02,.60,-.05),(-.02,.62,.30))],"neck0":[((-.01,1.0,.40),(.01,1.10,.54)),((0,.80,.48),(.01,.90,.56))],"head":[((.03,1.20,.64),(.12,1.08,.86))],"jaw":[((.09,.93,.74),(.11,.92,.82))],"earL":[((.19,1.27,.67),(.20,1.31,.68))],"earR":[((-.16,1.27,.61),(-.18,1.31,.61))]}
+    for n,x in (("fl",.13),("fr",-.16)): segs[n+"0"]=[((x*.98,.70,.33),(x,.50,.33))]
+    for n,x in (("hl",.12),("hr",-.17)): segs[n+"0"]=[((x*.95,.70,-.54),(x,.52,-.48))]
+    ruff=lambda P:ramp(P[...,2],.44,.52)*(1-ramp(P[...,2],.68,.77))*ramp(P[...,1],.80,.88)*(1-ramp(P[...,1],1.18,1.25))
+    belly=lambda P:(1-ramp(P[...,1],.50,.56))*ramp(P[...,1],.36,.40)*ramp(P[...,2],-.42,-.36)*(1-ramp(P[...,2],.18,.24))
+    inner=lambda P:(1-ramp(P[...,1],.40,.46))*ramp(P[...,1],.13,.18)*(1-ramp(abs(P[...,0]+.02),.10,.14))
+    soft=lambda P:np.maximum(np.maximum(.9*ruff(P),.95*belly(P)),.9*inner(P))
+    def fix(m): fill(m,80); smooth(m,soft,90)
+    def paint(b,col):
+        c=col.astype(float); L=c.mean(-1); c=np.where((L>205)[...,None],c*((205+(L-205)*.3)/np.maximum(L,1))[...,None],c); flat(b,lambda P,N:.8*soft(P)); return np.clip(c,0,255).astype(np.uint8)
+    def extra(b,names,W,ex):
+        P=b.m["v"]; face=ramp(P[:,2],.64,.76)*ramp(P[:,1],.86,.94); ear=W[:,[i for i,n in enumerate(names) if n[:3]=="ear"]].sum(1); ex[:,1]=(.12+.70*np.maximum(np.maximum(ruff(P),belly(P)),.6*inner(P)))*(1-face)*(1-.8*ear)*ramp(P[:,1],.06,.16); ex[P[:,1]<.05,1]=0
+    return dict(fur=True,extra=extra,near=.035,cfg=dict(glb=".tmp/musee/mesh/tiger_b.glb",axis="y",real=1.35,yaw=0,sym=False,fix=fix),joints=joints,opt=dict(mute=["root"],segs=segs,tips={"tail4":(.24,.36,-.88)},smooth=6),
+        eyes=lambda b:[eyeball(b,(.168,1.148,0,0),.0155,1,asp=.7),eyeball(b,(.003,1.145,0,0),.0155,-1,asp=.7)],paint=paint)
+@rig
+def lion():
+    def face(P):
+        d=np.sqrt(((P[...,0]-.155)/.130)**2+((P[...,1]-1.015)/.205)**2+(np.minimum(P[...,2]-.73,0)/.09)**2); return 1-ramp(d,.86,1.08)
+    mane=lambda P:(1-face(P))*np.clip(ramp(P[...,2]+.25*(P[...,1]-.9)+.11*ramp(P[...,1],.86,.95),.13,.22),0,1)*ramp(P[...,1]-.45*(.42-P[...,2]),.44,.54)
+    def joints(b):
+        J={}; J["root"]=("",(0,.72,-.15)); J["hips"]=("root",(0,.78,-.45)); J["chest"]=("root",(0,.75,.15)); J["neck0"]=("chest",(0,.90,.36)); J["head"]=("neck0",(.04,1.0,.55)); J["jaw"]=("head",(.09,.93,.66))
+        chain(J,"tail","hips",[(0,.86,-.61),b.cut("y",.68,(0,.68,-.66)),b.cut("y",.50,(0,.5,-.67)),b.cut("y",.34,(.03,.34,-.70)),(.09,.24,-.79)])
+        for n,x in (("fl",.11),("fr",-.15),("hl",.13),("hr",-.14)):
+            if n[0]=="f": leg(b,J,n,"chest",[(x*.9,.72,.32),(x,.46,.29),(x,.17,.33),(x,.05,.36),(x,0,.42)],free=(0,1))
+            else: leg(b,J,n,"hips",[(x*.85,.74,-.46),(x,.50,-.34),(x,.26,-.55),(x,.06,-.48),(x,0,-.40)],free=(0,1))
+        return J
+    segs={"hips":[((0,.78,-.6),(0,.8,-.3))],"chest":[((0,.8,-.1),(0,.85,.3)),((0,.6,-.05),(0,.62,.25))],"neck0":[((0,.95,.36),(.02,1.0,.5)),((0,.7,.45),(0,.8,.5))],"head":[((.05,1.1,.6),(.15,1.0,.85))],"jaw":[((.09,.89,.70),(.15,.87,.84))]}
+    for n,x in (("fl",.11),("fr",-.15)): segs[n+"0"]=[((x*.95,.62,.32),(x,.46,.29))]
+    for n,x in (("hl",.13),("hr",-.14)): segs[n+"0"]=[((x*.95,.66,-.45),(x,.50,-.34))]
+    ear=lambda P:np.maximum(1-ramp(np.sqrt(((P[...,0]+.15)/.07)**2+((P[...,1]-1.17)/.08)**2+((P[...,2]-.50)/.09)**2),.8,1.1),1-ramp(np.sqrt(((P[...,0]-.235)/.05)**2+((P[...,1]-1.21)/.07)**2+((P[...,2]-.64)/.09)**2),.8,1.1))
+    def fix(m): smooth(m,lambda P:mane(P)*(1-ear(P))*.35,3)
+    def paint(b,col):
+        P,N,ok=R.texmap(b.m,col.shape[0]); c=col.astype(float); l=c.mean(-1,keepdims=True); M=(mane(P)*ok)[...,None]; sat=np.ptp(c,-1)/np.maximum(c.max(-1),1); grey=(1-ramp(sat,.22,.48))[...,None]
+        near=(1-ramp(np.sqrt((P[...,0]-.10)**2+(P[...,1]-1.05)**2+(P[...,2]-.70)**2),.17,.52))[...,None]; hue=np.array([1.32,.97,.62])*near+np.array([1.24,.93,.70])*(1-near); q=np.clip(l*(.60+.36*near),0,165)*hue; mc=c*(1-grey)*(.80+.20*near)+q*grey
+        body=(c*.40+l*np.array([1.25,1.0,.68])*.60)*1.18; fc=face(P)[...,None]; body=body*(1-fc)+(c*.8+l*np.array([1.15,1.0,.78])*.2)*fc; c=np.where(ok[...,None],body*(1-M)+mc*M,c); tuft=ok&(P[...,2]<-.77)&(P[...,1]<.31); c[tuft]=(44,31,24)
+        L=c.mean(-1); c=np.where((L>185)[...,None],c*((185+(L-185)*.3)/np.maximum(L,1))[...,None],c); return np.clip(c,0,255).astype(np.uint8)
+    def extra(b,names,W,ex):
+        P=b.m["v"]; f=face(P); ex[:,1]=(.05+.50*mane(P)*(1-.8*ear(P)))*(1-f); ex[f>.3,1]=0; ex[:,1]=np.maximum(ex[:,1],.45*(P[:,2]<-.78)*(P[:,1]<.31)); ex[P[:,1]<.05,1]=0
+    return dict(fur=True,extra=extra,cfg=dict(glb=".tmp/musee/mesh/lion_f.glb",axis="y",real=1.35,k=1.2,sym=False,fix=fix),joints=joints,opt=dict(mute=["root"],segs=segs,tips={"tail4":(.11,.23,-.87)},smooth=6,repose=[("neck0",(-6,0,0)),("head",(-14,0,0))]),
+        eyes=lambda b:[eyeball(b,(.224,1.100,0,0),.0155,1,asp=.6),eyeball(b,(.088,1.100,0,0),.0155,-1,asp=.6)],paint=paint)
+def crocodile_old():
+    q=lambda x,y,z=0:(-z*.347,y*.347,(x+1.015)*.347)
+    def fix(m):
+        drop(m,lambda P:P[:,1]<.022); S=m["col"].shape[0]; uv=np.clip(np.stack([m["uv"][:,0],1-m["uv"][:,1]],1)*S,0,S-1).astype(int); c=m["col"][uv[:,1],uv[:,0]].astype(float); pale=(c.mean(1)>120)&(np.ptp(c,axis=1)<38)&(m["v"][:,1]<.27)&(abs(m["v"][:,0])>.24)&(m["v"][:,2]<1.25); print("membranes",pale.sum()); drop(m,lambda P:pale); inner(m,(0,.27),-.9,1.78,.80); core(m,(0,.235,.66),(.34,.16,.40),(.33,.25,.45),.004)
+    def joints(b):
+        J={}; J["root"]=("",q(0,1.0)); J["hips"]=("root",q(-1.2,1.0)); J["chest"]=("root",q(.9,1.05)); J["neck0"]=("chest",q(2.1,1.1)); J["head"]=("neck0",q(2.9,1.2)); J["jaw"]=("head",q(3.0,.95))
+        chain(J,"tail","hips",[b.cut("z",z,(0,.22,z)) for z in (-.55,-.95,-1.32,-1.68,-2.0)])
+        for s,x in (("l",1),("r",-1)):
+            chain(J,"f"+s,"chest",[(.33*x,.36,.76),(.52*x,.33,.80),(.60*x,.09,1.05),(.64*x,0,1.18)]); chain(J,"h"+s,"hips",[(.28*x,.34,-.22),(.44*x,.33,-.50),(.58*x,.09,-.26),(.64*x,0,-.12)])
+        return J
+    segs={"hips":[(q(-2.2,1.0),q(-.6,1.0)),((.30,.22,-.12),(.32,.22,.22)),((-.30,.22,-.12),(-.32,.22,.22))],"chest":[(q(-.2,1.0),q(1.9,1.05)),((.32,.22,.30),(.28,.22,.60)),((-.32,.22,.30),(-.28,.22,.60)),((.26,.3,1.0),(.26,.3,1.0)),((-.26,.3,1.0),(-.26,.3,1.0))],"head":[(q(3.0,1.5),q(5.8,1.25))],"jaw":[(q(3.1,.75),q(5.8,.55))]}
+    for s,x in (("l",1),("r",-1)): segs["f"+s+"0"]=[((.42*x,.34,.78),(.52*x,.33,.80))]; segs["h"+s+"0"]=[((.34*x,.33,-.32),(.44*x,.33,-.50))]
+    def paint(b,col):
+        P,N,ok=R.texmap(b.m,col.shape[0]); c=col.astype(float); l=c.mean(-1); pale=ok&(l>150)&(np.ptp(c,-1)<45)&(P[...,2]<1.35)&(P[...,1]<.30); c[pale]=(84,78,54); l=c.mean(-1,keepdims=True); c=c*.42+l*np.array([1.10,1.02,.76])*.58; sole=ok&(P[...,1]<.075)&(abs(P[...,0])>.30)&(l[...,0]>95); c[sole]=(80,75,56); ear=ok&(abs(P[...,2]-1.44)<.075)&(abs(P[...,1]-.62)<.055)&(c[...,0]-c[...,2]>38)&(l[...,0]>62); c=np.where(ear[...,None],l*np.array([.92,.88,.74])*.8,c); L=c.mean(-1); c=np.where((L>132)[...,None],c*((132+(L-132)*.35)/np.maximum(L,1))[...,None]*np.array([1.0,.98,.96]),c); return np.clip(c,0,255).astype(np.uint8)
+    def extra(b,names,W,ex):
+        # the neck has two layers of skin: the same weights at the same place, so that they never cross
+        z=b.m["v"][:,2]; sm=lambda x:x*x*(3-2*x); c,n,h,j=[names.index(k) for k in ("chest","neck0","head","jaw")]; t=W[:,c]+W[:,n]+W[:,h]+W[:,j]; u=sm(ramp(z,.92,1.24)); v=sm(ramp(z,1.14,1.50)); r=W[:,j]/np.maximum(W[:,j]+W[:,h],1e-6)*ramp(z,1.38,1.52); w=ramp(z,.80,.95)*(t>.5)
+        for k,x in ((c,t*(1-u)),(n,t*u*(1-v)),(h,t*u*v*(1-r)),(j,t*u*v*r)): W[:,k]=W[:,k]*(1-w)+x*w
+        from scipy.spatial import cKDTree
+        P=b.m["v"]; q=np.where(P[:,2]>.55)[0]; T=cKDTree(P[q]); near=ramp(P[q,2],.55,.7)*(1-ramp(P[q,2],1.62,1.80)); V=W[q].copy()
+        for _ in range(2):
+            d,i=T.query(P[q],k=160,distance_upper_bound=.085); g=np.where(np.isfinite(d),np.exp(-(d/.045)**2),0); i=np.minimum(i,len(q)-1); V=(V[i]*g[...,None]).sum(1)/g.sum(1)[:,None]
+        W[q]=W[q]*(1-near[:,None])+V*near[:,None]; W/=W.sum(1,keepdims=True)
+    return dict(extra=extra,cfg=dict(glb=".tmp/musee/mesh/crocb.glb",photo=False,axis="z",real=4.9,yaw=-90,symrange=(-3,3),fix=fix),joints=joints,opt=dict(segs=segs,mute=["root"],tips={"tail4":(-.4,.12,-2.4)},smooth=8),
+        eyes=lambda b:[eyeball(b,(-1.565,.598,90,0),.036,1,push=.55,asp=.8),eyeball(b,(1.565,.598,-90,0),.036,-1,push=.55,asp=.8)],paint=paint)
+

@@ -7,6 +7,7 @@
     <string name="mu_elephant">L’éléphant d’Afrique</string>
     <string name="mu_giraffe">La girafe</string>
     <string name="mu_lion">Le lion</string>
+    <string name="mu_tiger">Le tigre</string>
     <string name="mu_polar_bear">L’ours polaire</string>
     <string name="mu_horse">Le cheval</string>
     <string name="mu_crocodile">Le crocodile du Nil</string>
@@ -41,6 +42,11 @@
     <string name="mu_polar_bear_head">Avec son nez, il trouve les phoques cachés sous la neige.</string>
     <string name="mu_polar_bear_ears">Ses oreilles sont toutes petites : elles perdent très peu de chaleur.</string>
     <string name="mu_polar_bear_size">C’est le plus gros ours du monde. Debout, il peut atteindre trois mètres.</string>
+    <string name="mu_tiger_head">Chaque tigre a ses propres rayures. Il n’y en a pas deux pareils.</string>
+    <string name="mu_tiger_body">Sa peau aussi est rayée, sous les poils.</string>
+    <string name="mu_tiger_paws">Il a des coussinets doux sous les pattes. Il marche sans bruit.</string>
+    <string name="mu_tiger_tail">Sa longue queue l’aide à garder l’équilibre quand il tourne vite.</string>
+    <string name="mu_tiger_size">Du museau au bout de la queue, il peut mesurer trois mètres.</string>
     <string name="mu_horse_legs">Il peut dormir debout sans tomber.</string>
     <string name="mu_horse_ears">Ses oreilles se tournent vers les bruits qu’il entend.</string>
     <string name="mu_horse_head">Ses yeux sont sur les côtés : il voit presque tout autour de lui.</string>
