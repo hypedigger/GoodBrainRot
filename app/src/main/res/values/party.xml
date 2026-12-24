@@ -6,7 +6,6 @@
     <string name="party_relight">Light them again</string>
     <string name="party_hint_blow">Blow!</string>
     <string name="party_hint_finger">Swipe over the flames</string>
-    <string name="party_mic_title">For parents</string>
     <string name="party_mic_text">The microphone is only used to feel the child blowing on the candles: nothing is recorded or sent.</string>
     <string name="party_mic_yes">Use the microphone</string>
     <string name="party_mic_no">With a finger</string>

@@ -6,7 +6,6 @@
     <string name="party_relight">Rallumer</string>
     <string name="party_hint_blow">Souffle !</string>
     <string name="party_hint_finger">Passe le doigt sur les flammes</string>
-    <string name="party_mic_title">Pour les parents</string>
     <string name="party_mic_text">Le micro sert seulement à sentir l\'enfant souffler sur les bougies : rien n\'est enregistré ni envoyé.</string>
     <string name="party_mic_yes">Utiliser le micro</string>
     <string name="party_mic_no">Avec le doigt</string>
