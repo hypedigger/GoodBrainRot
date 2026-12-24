@@ -31,7 +31,7 @@ internal object MascotThumbs {
     val images = mutableStateMapOf<Costume, ImageBitmap>()
 
     suspend fun load(context: Context) = once.withLock {
-        val todo = Costume.entries.filter { it !in images }
+        val todo = Costume.entries.filter { it != Costume.PARTY && it !in images }
         if (todo.isEmpty()) return@withLock
         val dir = File(context.cacheDir, "mascot_${BuildConfig.VERSION_NAME}_3")
         val missing = ArrayList<Costume>()
@@ -43,16 +43,34 @@ internal object MascotThumbs {
             try { File(dir, "${c.name}.png").outputStream().use { b.compress(Bitmap.CompressFormat.PNG, 100, it) } } catch (_: Exception) { } } }
     }
 
-    private suspend fun shoot(c: Costume): Bitmap? {
-        // les maillages d'abord, sans tenir de contexte graphique pendant leur calcul
-        val names = listOf(MascotDraw.QUAD, MascotDraw.BODY_SMALL, MascotDraw.ARM, MascotDraw.LEG, MascotDraw.SHOE) +
-            (if (c.solid) listOf(MascotDraw.COSTUME + c.name) else emptyList()) + (if (c.glass) listOf(MascotDraw.GLASS + c.name) else emptyList())
-        var wait = 400
-        while (names.count { MascotMeshes.get(it) == null } > 0) { if (wait-- == 0) return null; delay(50) }
-        return try { draw(c) } catch (e: Exception) { Log.w("Mascot", "portrait", e); null }
+    /** Une photo : ce qu'elle porte ([dress]), la hauteur de scène cadrée, sa taille, et le décor autour ([around]). */
+    class Shot(val tall: Float = 3.14f, val scale: Float = 1f, val around: (MascotGl, FloatArray, Float, Float, Float) -> Unit = { _, _, _, _, _ -> }, val dress: (Mascot) -> Unit)
+
+    /** Le portrait [id] d'un jeu, gardé lui aussi dans le cache ; [meshes] : les pièces à sculpter d'abord. */
+    suspend fun portrait(context: Context, id: String, meshes: List<String>, shot: Shot): ImageBitmap? = once.withLock {
+        withContext(Dispatchers.Default.limitedParallelism(1)) {
+            val file = File(File(context.cacheDir, "mascot_${BuildConfig.VERSION_NAME}_3").also { it.mkdirs() }, "$id.png")
+            val kept = if (file.length() > 0) BitmapFactory.decodeFile(file.path) else null
+            (kept ?: if (!sculpted(meshes)) null else try { draw(shot) } catch (e: Exception) { Log.w("Mascot", "portrait $id", e); null }?.also { b ->
+                try { file.outputStream().use { b.compress(Bitmap.CompressFormat.PNG, 100, it) } } catch (_: Exception) { }
+            })?.asImageBitmap()
+        }
     }
 
-    private fun draw(c: Costume): Bitmap? {
+    /** Les maillages d'abord, sans tenir de contexte graphique pendant leur calcul. */
+    private suspend fun sculpted(more: List<String>): Boolean {
+        val names = listOf(MascotDraw.QUAD, MascotDraw.BODY_SMALL, MascotDraw.ARM, MascotDraw.LEG, MascotDraw.SHOE) + more
+        var wait = 400
+        while (names.count { MascotMeshes.get(it) == null } > 0) { if (wait-- == 0) return false; delay(50) }
+        return true
+    }
+
+    private suspend fun shoot(c: Costume): Bitmap? {
+        if (!sculpted((if (c.solid) listOf(MascotDraw.COSTUME + c.name) else emptyList()) + (if (c.glass) listOf(MascotDraw.GLASS + c.name) else emptyList()))) return null
+        return try { draw(Shot { it.costume = c }) } catch (e: Exception) { Log.w("Mascot", "portrait", e); null }
+    }
+
+    private fun draw(shot: Shot): Bitmap? {
         val d = EGL14.eglGetDisplay(EGL14.EGL_DEFAULT_DISPLAY); val v = IntArray(2)
         if (!EGL14.eglInitialize(d, v, 0, v, 1)) return null
         val cfg = arrayOfNulls<EGLConfig>(1); val n = IntArray(1)
@@ -65,13 +83,15 @@ internal object MascotThumbs {
         try {
             if (!EGL14.eglMakeCurrent(d, surf, surf, ctx)) return null
             val gl = MascotGl(); gl.create(); if (gl.failed) return null
-            val m = Mascot(2).also { it.costume = c; it.presence = 1f; it.enter() }
+            val m = Mascot(2).also { shot.dress(it); it.presence = 1f; it.enter() }
             repeat(150) { m.look(-0.15f, 0.1f); m.update(1f / 60f) }
-            val vp = FloatArray(16); val tall = 3.14f; val fov = 0.40f; val dist = tall / 2f / tan(fov / 2f); val mid = tall / 2f - 0.13f; val ex = -dist * 0.22f
+            val vp = FloatArray(16); val tall = shot.tall; val fov = 0.40f; val dist = tall / 2f / tan(fov / 2f); val mid = tall / 2f - 0.13f; val ex = -dist * 0.22f
             MascotDraw.camera(vp, fov, 1f, ex, mid + dist * 0.09f, dist * 0.975f, 0f, mid, 0f)
             GLES20.glViewport(0, 0, px, px); GLES20.glClearColor(0f, 0f, 0f, 0f); GLES20.glDepthMask(true)
             GLES20.glClear(GLES20.GL_COLOR_BUFFER_BIT or GLES20.GL_DEPTH_BUFFER_BIT)
-            gl.draw(m, vp, ex, mid + dist * 0.09f, dist * 0.975f, tall / px * 1.25f, false)
+            val own = vp.copyOf(); val k = shot.scale; MascotDraw.scale(own, k)
+            gl.draw(m, own, ex / k, (mid + dist * 0.09f) / k, dist * 0.975f / k, tall / px * 1.25f / k, false)
+            shot.around(gl, vp, ex, mid + dist * 0.09f, dist * 0.975f)
             val buf = ByteBuffer.allocateDirect(px * px * 4).order(ByteOrder.nativeOrder())
             GLES20.glReadPixels(0, 0, px, px, GLES20.GL_RGBA, GLES20.GL_UNSIGNED_BYTE, buf)
             // ligne du bas en premier : on retourne ; les couleurs sont déjà multipliées par leur transparence, comme Android les veut

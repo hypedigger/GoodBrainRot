@@ -2,5 +2,5 @@
 <resources>
     <string name="arcade_lv_expert">Expert</string>
 
-    <string name="draw_clear_confirm">Tout effacer ?</string>
+    <string name="draw_clear_confirm">Tout effacer ?</string>
 </resources>

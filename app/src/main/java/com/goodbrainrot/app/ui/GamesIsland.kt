@@ -790,7 +790,7 @@ private fun GamesIsland3D(onOpenActivity: (String) -> Unit, onBack: () -> Unit, 
             var leftEdge = 0f; var rightEdge = 0f
             val areaT = topI; val areaB = h - botI
             if (!landscape) {
-                pillScale = (w / px / CONTENT_W / REF_SCALE).coerceIn(0.82f, 1.25f)
+                pillScale = (w / px / CONTENT_W / REF_SCALE).coerceIn(0.82f, 1.25f) * (if (w / px < 380f) 0.92f else 1f)   // petit téléphone : deux noms tiennent côte à côte
                 reg[0] = leftI + 2f * px; reg[1] = topI + 82f * px; reg[2] = w - rightI - 2f * px; reg[3] = h - botI - 2f * px
                 pillMinX = leftI + 6f * px; pillMaxX = w - rightI - 6f * px
             } else {
@@ -869,7 +869,7 @@ private fun GamesIsland3D(onOpenActivity: (String) -> Unit, onBack: () -> Unit, 
                             cam.project(e.X + (if (out) e.BR_X1 else e.BR_X0), 0.5f, e.Z + e.BR_Z, w, h, shore, 0, upright = true)
                             labelYs[arrow] = shore[1]; if (out) colL[nl++] = arrow else colR[nr++] = arrow
                         }
-                        stackColumnInPlace(labelYs, colL, nl, order, gap, areaT + 58f * px + half, areaB - half - 4f * px)
+                        stackColumnInPlace(labelYs, colL, nl, order, gap, areaT + (if (trip.pos > 0.5f) (if (w / px < 720f) 76f else 98f) else 58f) * px + half, areaB - half - 4f * px)
                         stackColumnInPlace(labelYs, colR, nr, order, gap, areaT + half + 6f * px, areaB - half - 4f * px)
                     }
                     // étiquettes posées sur l'île : de la plus proche à la plus lointaine, chacune monte au-dessus de celles
@@ -1097,7 +1097,7 @@ private fun GamesIsland3D(onOpenActivity: (String) -> Unit, onBack: () -> Unit, 
                     minX = pillMinX, maxX = pillMaxX,
                     scale = if (landscape) pillScale * 0.85f else pillScale,
                     bob = bob, onClick = { tapPlace(i) }, delayMs = if (i < HOME) 0L else -70L * HOME,
-                    lift = { anchors(); liftS[i] }, sizeOut = pillSize
+                    lift = { anchors(); liftS[i] }, sizeOut = pillSize, minY = if (landscape) 0f else topI + 72f * px
                 )
             }
 
@@ -1290,7 +1290,7 @@ private fun IslandPill(
     tip: () -> Offset, minX: Float, maxX: Float, scale: Float,
     bob: State<Float>, onClick: () -> Unit,
     side: Int = 0, edgeX: Float = 0f, labelCy: () -> Float = { 0f }, delayMs: Long = 260L,
-    lift: () -> Float = { 0f }, sizeOut: FloatArray? = null, aim: () -> Offset = tip
+    lift: () -> Float = { 0f }, minY: Float = 0f, sizeOut: FloatArray? = null, aim: () -> Offset = tip
 ) {
     val callout = side != 0
     val appear = remember { Animatable(0f) }
@@ -1402,7 +1402,7 @@ private fun IslandPill(
             val maxW = (minOf(170f * density * scale, maxX - minX)).roundToInt().coerceAtLeast(1)
             val p = measurables[0].measure(Constraints(maxWidth = maxW))
             val x = (tipX - p.width / 2f).coerceIn(minX, (maxX - p.width).coerceAtLeast(minX))
-            val y = tipY - ptrH - p.height - lift()
+            val y = (tipY - ptrH - p.height - lift()).coerceAtLeast(minY)      // (jamais derrière l'enseigne)
             if (sizeOut != null) { sizeOut[index * 2] = p.width.toFloat(); sizeOut[index * 2 + 1] = p.height.toFloat() }
             layout(constraints.maxWidth, constraints.maxHeight) { p.place(x.roundToInt(), y.roundToInt()) }
         }

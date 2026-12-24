@@ -63,6 +63,8 @@ import com.goodbrainrot.app.data.HighScores
 import com.goodbrainrot.app.data.Profiles
 import com.goodbrainrot.app.data.Rewards
 import com.goodbrainrot.app.ui.BackButton
+import com.goodbrainrot.app.ui.GamePauseMenu
+import com.goodbrainrot.app.ui.rememberGamePause
 import com.goodbrainrot.app.ui.KeepFullFrameRate
 import com.goodbrainrot.app.ui.QuizFont
 import com.goodbrainrot.app.ui.QuizInk
@@ -112,18 +114,21 @@ fun TossScreen(onBack: () -> Unit, onOpenReward: (String) -> Unit) {
         Sfx.prefer("gt_axe_swing", "vv_thud", "gz_launch", "gz_splat", "bt_hop", "vv_applause"); SoundEngine.warmJingles(); GameMusic.playRes(context, R.raw.vv_m_frost)
         onDispose { GameMusic.stop(); ToyVoice.hush() }
     }
-    fun begin(again: Boolean) { throws = emptyList(); result = null; asking = null; playing = true; scene.record = HighScores.best(board); SoundEngine.playChime(); if (again) scene.load(fresh(), now = true) else scene.play() }
     fun finish(list: List<Int>, right: Boolean) {
         if (list.isEmpty() || result != null) return
         val best = list.max(); val old = HighScores.best(board); val record = HighScores.record(board, best); val coins = Rewards.toss(list.size, right); Settings.addCoins(coins)
         asking = null; result = Result(list, record && old > 0, maxOf(old, best), coins)
     }
+    // on s'en va (ou on recommence) pendant la question, ou juste après le dernier lancer : les pièces et le record sont gagnés quand même
+    fun bank() { if (throws.size >= rules.throws) finish(throws, false) }
+    fun begin(again: Boolean) { bank(); throws = emptyList(); result = null; asking = null; playing = true; scene.record = HighScores.best(board); SoundEngine.playChime(); if (again) scene.load(fresh(), now = true) else scene.play() }
     fun menu() {
-        // « retour » pendant la question, ou juste après le dernier lancer : les pièces et le record sont gagnés quand même
-        if (throws.size >= rules.throws) finish(throws, false)
+        bank()
         ToyVoice.hush(); playing = false; asking = null; result = null; throws = emptyList(); scene.record = HighScores.best(board); scene.load(fresh(), now = false)
     }
-    BackHandler(enabled = playing || asking != null || result != null) { menu() }
+    BackHandler(enabled = !playing && (asking != null || result != null)) { menu() }
+    val pause = rememberGamePause(playing)
+    LaunchedEffect(pause.open) { touching = false; if (pause.open) ToyVoice.hush() }
 
     LaunchedEffect(scene) {
         while (true) {
@@ -155,7 +160,7 @@ fun TossScreen(onBack: () -> Unit, onOpenReward: (String) -> Unit) {
             AnimatedVisibility(ready, enter = fadeIn(), exit = fadeOut()) { Menu(land, unit, board) { begin(false) } }
             BackButton(onBack = onBack, modifier = Modifier.align(Alignment.TopStart).padding(start = 4.dp))
         } else if (result == null) {
-            BackButton(onBack = { menu() }, modifier = Modifier.align(Alignment.TopStart).padding(start = 4.dp))
+            BackButton(onBack = { if (playing) pause.show() else menu() }, modifier = Modifier.align(Alignment.TopStart).padding(start = 4.dp))
             // les trois lancers, chacun à sa couleur
             Row(Modifier.align(Alignment.TopEnd).padding(top = 9.dp, end = 10.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 for (i in 0 until rules.throws) {
@@ -169,6 +174,7 @@ fun TossScreen(onBack: () -> Unit, onOpenReward: (String) -> Unit) {
         asking?.let { list -> Question(list, land, unit, bars = rules.bars) { finish(list, it) } }
     }
     result?.let { r -> ToyEnd(stringResource(if (r.record) R.string.champion else R.string.end_well_done), r.earned, r.record, onBack = onBack, onReplay = { begin(true) }, onOpenReward = onOpenReward) { m, u -> ResultCard(r, m, u) } }
+    GamePauseMenu(pause, Color(0xFF1F4F9C), onRestart = { begin(true) }, onQuit = { menu() })
 }
 
 

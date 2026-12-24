@@ -31,7 +31,7 @@ internal class JumpScene(first: JumpWorld) : ToyScene {
     @Volatile var saves = 0; private set
 
     /** Nouvelle ascension ; [now] : part tout de suite, sans l'accueil. */
-    fun load(w: JumpWorld, now: Boolean) { finger = Float.NaN; go = now; pending = w }
+    fun load(w: JumpWorld, now: Boolean) { finger = Float.NaN; go = false; pending = w; go = now }     // (le monde, puis le départ : jamais un départ donné à l'ancien monde)
     fun play() { go = true }
 
     private var w = first
@@ -54,13 +54,13 @@ internal class JumpScene(first: JumpWorld) : ToyScene {
 
     override fun update(dt: Float, aspect: Float, g: ToyGfx) {
         pending?.let { w = it; pending = null; fresh = true; cheer = 0f; oops = 0f; ballOut = 9f }
-        if (go) { go = false; w.start(); finger = Float.NaN }
+        if (go && pending == null) { go = false; w.start(); finger = Float.NaN }
         val f = finger
         val t = tan(FOV * PI.toFloat() / 360f)
         worldX = if (f.isNaN() || w.phase == JumpPhase.READY) Float.NaN else camX + f * t * aspect * dist(aspect, 1f)
         w.step(dt, worldX)
+        best = w.best; starCount = w.starCount; saves = w.saves          // (avant de raconter : l'écran lit ces nombres en entendant l'événement)
         while (w.events.isNotEmpty()) { val e = w.events.removeFirst(); show(e, g); heard.add(e) }
-        best = w.best; starCount = w.starCount; saves = w.saves
         wind += dt; cheer = max(0f, cheer - dt); oops = max(0f, oops - dt)
 
         // la caméra suit l'ascension, jamais les rebonds

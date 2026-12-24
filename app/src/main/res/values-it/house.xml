@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- BrainRot's house. mascot_say_* and house_w_* are spoken aloud (soft voice): see scripts/make_voice_list.py -->
+<resources>
+    <string name="house_open">La casa</string>
+    <string name="house_title">La casa di BrainRot</string>
+    <string name="mascot_say_house_hello">Benvenuti a casa mia!</string>
+    <string name="mascot_say_house_thanks1">Grazie! È bellissimo!</string>
+    <string name="mascot_say_house_thanks2">Che meraviglia! Adoro la mia casa!</string>
+    <string name="mascot_say_house_more">Giochiamo, vinciamo delle monete e poi torniamo!</string>
+    <string name="house_w_fridge">Il frigorifero</string>
+    <string name="house_w_stove">La cucina</string>
+    <string name="house_w_toaster">Il tostapane</string>
+    <string name="house_w_table">Il tavolo</string>
+    <string name="house_w_clock">L\'orologio</string>
+    <string name="house_w_pendant">Il lampadario</string>
+    <string name="house_w_sofa">Il divano</string>
+    <string name="house_w_lamp">La lampada</string>
+    <string name="house_w_rug">Il tappeto</string>
+    <string name="house_w_tank">L\'acquario</string>
+    <string name="house_w_piano">Il pianoforte</string>
+    <string name="house_w_plant">La pianta</string>
+    <string name="house_w_bed">Il letto</string>
+    <string name="house_w_star">La lampada a stella</string>
+    <string name="house_w_chest">Il baule dei giochi</string>
+    <string name="house_w_drum">Il tamburo</string>
+    <string name="house_w_rocket">Il razzo</string>
+    <string name="house_w_globe">Il mappamondo</string>
+    <string name="house_w_tub">La vasca da bagno</string>
+    <string name="house_w_sink">Il lavandino</string>
+    <string name="house_w_washer">La lavatrice</string>
+    <string name="house_w_toilet">Il gabinetto</string>
+    <string name="house_w_bubbles">Il bagnoschiuma</string>
+    <string name="house_w_mat">Il tappetino</string>
+</resources>

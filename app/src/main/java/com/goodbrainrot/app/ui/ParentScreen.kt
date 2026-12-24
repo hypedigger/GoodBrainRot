@@ -89,6 +89,9 @@ private val PARENT_CATS = listOf(
     ParentCat(R.string.activity_instruments, "instrument", Routes.QUIZ_INSTRUMENT) { EAR_INSTRUMENTS.size }
 )
 
+/** Activités qu'on n'atteint que par la page « Lettres » : masquées avec elle. */
+private val LETTER_GAMES = setOf(Routes.FIRST_SOUND, Routes.FIRST_WORDS)
+
 private fun fmtDuration(context: android.content.Context, seconds: Long): String {
     val m = (seconds / 60).toInt()
     val h = m / 60
@@ -121,7 +124,7 @@ fun ParentScreen(onBack: () -> Unit, onOpenActivity: (String) -> Unit) {
     val v = Stats.version.intValue
     @Suppress("UNUSED_EXPRESSION") v
 
-    // Le temps d'écran n'est écrit qu'à la mise en arrière-plan : on verse ici la session EN COURS
+    // Le temps d'écran n'est écrit qu'une fois par minute et à la mise en arrière-plan : on verse ici la session EN COURS
     // pour qu'elle compte dans les chiffres affichés (Stats.version change, l'écran se recompose).
     LaunchedEffect(Unit) { Stats.flushSession() }
 
@@ -208,6 +211,7 @@ fun ParentScreen(onBack: () -> Unit, onOpenActivity: (String) -> Unit) {
             if (editAge) AgeSettingsDialog(child.id) { editAge = false }
             AgeCard(child, offer = false, onEdit = { editAge = true }, modifier = Modifier.padding(bottom = 14.dp))
         },
+        { com.goodbrainrot.app.ui.party.BirthdayCard { onOpenActivity(Routes.PARTY) } },
         {
             Text(stringResource(R.string.parents_screen_time), fontSize = 18.sp, fontWeight = FontWeight.Bold)
             Text(
@@ -244,7 +248,7 @@ fun ParentScreen(onBack: () -> Unit, onOpenActivity: (String) -> Unit) {
             )
             summaries.forEach { s ->
                 // quiz masqué à l'âge du profil : ses résultats restent lisibles s'il y en a, mais on ne l'ouvre pas d'ici
-                val open = child.shows(s.route)
+                val open = child.shows(s.route) && (s.route !in LETTER_GAMES || child.shows(Routes.HUB_LETTERS))
                 if (!open && s.answered == 0 && s.learned == 0) return@forEach
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
@@ -283,10 +287,11 @@ fun ParentScreen(onBack: () -> Unit, onOpenActivity: (String) -> Unit) {
                 fontSize = 14.sp, color = InkColor, modifier = Modifier.padding(top = 4.dp)
             )
             val purse by com.goodbrainrot.app.Settings.coins
-            val stickers = remember(pv, v) { albumCount(context) }
+            val stickers = rememberAlbum(pv, v)?.let { albumCount(it) }
             Text(
-                text = stringResource(R.string.parents_purse, purse, stickers.first, stickers.second),
-                fontSize = 14.sp, color = InkColor, modifier = Modifier.padding(top = 2.dp, bottom = 6.dp)
+                text = stringResource(R.string.parents_purse, purse, stickers?.first ?: 0, stickers?.second ?: 0),
+                // (pas encore compté, le tout premier instant : la ligne garde sa place)
+                fontSize = 14.sp, color = if (stickers == null) Color.Transparent else InkColor, modifier = Modifier.padding(top = 2.dp, bottom = 6.dp)
             )
             GameRecords()
             Box(

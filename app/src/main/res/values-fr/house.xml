@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- BrainRot's house. mascot_say_* and house_w_* are spoken aloud (soft voice): see scripts/make_voice_list.py -->
+<resources>
+    <string name="house_open">La maison</string>
+    <string name="house_title">La maison de BrainRot</string>
+    <string name="mascot_say_house_hello">Bienvenue dans ma maison !</string>
+    <string name="mascot_say_house_thanks1">Merci ! C\'est tellement joli !</string>
+    <string name="mascot_say_house_thanks2">Oh là là ! J\'adore ma maison !</string>
+    <string name="mascot_say_house_more">On joue, on gagne des pièces, et on revient !</string>
+    <string name="house_w_fridge">Le réfrigérateur</string>
+    <string name="house_w_stove">La cuisinière</string>
+    <string name="house_w_toaster">Le grille-pain</string>
+    <string name="house_w_table">La table</string>
+    <string name="house_w_clock">L\'horloge</string>
+    <string name="house_w_pendant">Le lustre</string>
+    <string name="house_w_sofa">Le canapé</string>
+    <string name="house_w_lamp">La lampe</string>
+    <string name="house_w_rug">Le tapis</string>
+    <string name="house_w_tank">L\'aquarium</string>
+    <string name="house_w_piano">Le piano</string>
+    <string name="house_w_plant">La plante</string>
+    <string name="house_w_bed">Le lit</string>
+    <string name="house_w_star">La lampe étoile</string>
+    <string name="house_w_chest">Le coffre à jouets</string>
+    <string name="house_w_drum">Le tambour</string>
+    <string name="house_w_rocket">La fusée</string>
+    <string name="house_w_globe">Le globe</string>
+    <string name="house_w_tub">La baignoire</string>
+    <string name="house_w_sink">Le lavabo</string>
+    <string name="house_w_washer">La machine à laver</string>
+    <string name="house_w_toilet">Les toilettes</string>
+    <string name="house_w_bubbles">Le bain moussant</string>
+    <string name="house_w_mat">Le tapis de bain</string>
+</resources>

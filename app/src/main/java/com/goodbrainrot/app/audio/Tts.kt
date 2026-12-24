@@ -39,6 +39,8 @@ object Tts {
 
     private var tts: TextToSpeech? = null
     private var ready = false
+    /** La voix du téléphone a reçu une phrase depuis le dernier [stop]. Sinon on ne lui demande rien : pendant qu'elle se branche, tout appel attend, et l'appli se figeait si on la quittait à ce moment-là. */
+    @Volatile private var voiced = false
     @Volatile private var utterance = ""
     private var said = 0
     private var appContext: Context? = null
@@ -176,6 +178,12 @@ object Tts {
         try { mp.release() } catch (_: Exception) { }
     }
 
+    /** Le fichier (dans assets/) où [text] est dit par la voix douce, dans la langue de l'appli ; null s'il n'existe pas. */
+    internal fun softClip(text: String): String? {
+        val lang = clipLang(); val name = "${Voice.SOFT.prefix}_${clipKey(text)}"
+        return if (name in clips(lang)) "$CLIP_ROOT/$lang/$name.ogg" else null
+    }
+
     /** Joue l'enregistrement de [text] s'il existe ; renvoie false sinon (ou si la lecture ne démarre pas). */
     private fun playClip(text: String, voice: Voice?, story: Narration? = null): Boolean {
         val ctx = appContext ?: return false
@@ -232,6 +240,7 @@ object Tts {
         engine.setSpeechRate(0.85f)
         engine.setOnUtteranceProgressListener(meter)      // (une histoire a pu prendre la place)
         utterance = "goodbrainrot${++said}"      // (un nom par phrase : la fin de la précédente ne ferme pas la bouche de celle-ci)
+        voiced = true
         return engine.speak(text, TextToSpeech.QUEUE_FLUSH, null, utterance) == TextToSpeech.SUCCESS
     }
 
@@ -277,23 +286,24 @@ object Tts {
         engine.setSpeechRate(0.85f * rate)
         engine.setOnUtteranceProgressListener(follow)
         val extra = Bundle().apply { putFloat(TextToSpeech.Engine.KEY_PARAM_VOLUME, volume) }
+        voiced = true
         return if (engine.speak(text, TextToSpeech.QUEUE_FLUSH, extra, n.id) == TextToSpeech.SUCCESS) n else null
     }
 
     /** Une phrase est-elle en train d'être dite (enregistrement ou voix système) ? */
     val isSpeaking: Boolean
-        get() = synchronized(this) { player != null } || try { tts?.isSpeaking == true } catch (_: Exception) { false }
+        get() = synchronized(this) { player != null } || try { voiced && tts?.isSpeaking == true } catch (_: Exception) { false }
 
     fun stop() {
         releasePlayer(synchronized(this) { player })
-        try { tts?.stop() } catch (_: Exception) { }
+        if (voiced) { voiced = false; try { tts?.stop() } catch (_: Exception) { } }
     }
 
     fun shutdown() {
         releasePlayer(synchronized(this) { player })
         tts?.shutdown()
         tts = null
-        ready = false
+        ready = false; voiced = false
         canSpeak.value = clips(clipLang()).isNotEmpty()
     }
 }

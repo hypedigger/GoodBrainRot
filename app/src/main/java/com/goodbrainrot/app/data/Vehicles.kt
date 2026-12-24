@@ -130,7 +130,7 @@ object MamaPairs {
     /** En dessous de ce nombre de paires avec photo, on garde toutes les paires (repli : maman + biberon). */
     private const val MIN_PLAYABLE = 3
     private val IMAGE_EXTENSIONS = setOf("webp", "jpg", "jpeg", "png")
-    private var playableCache: List<String>? = null
+    @Volatile private var playableCache: List<String>? = null
 
     /** Paires jouables, calculées une fois d'après le contenu réel de assets/babies/ ; jamais vide. */
     fun playable(context: android.content.Context): List<String> {

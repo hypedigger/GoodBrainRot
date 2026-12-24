@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="activity_body">Il viaggio nel corpo</string>
+    <string name="body_again">Un altro morso</string>
+    <string name="body_mouth">La bocca</string>
+    <string name="body_throat">L’esofago</string>
+    <string name="body_stomach">Lo stomaco</string>
+    <string name="body_intestine">L’intestino</string>
+    <string name="body_blood">Il sangue</string>
+    <string name="body_heart">Il cuore</string>
+    <string name="body_lungs">I polmoni</string>
+    <string name="body_brain">Il cervello</string>
+    <string name="body_say_mouth">I denti schiacciano la mela in pezzettini piccolissimi.</string>
+    <string name="body_say_throat">L’esofago stringe e spinge il boccone fino allo stomaco.</string>
+    <string name="body_say_stomach">Lo stomaco impasta la mela come una pasta.</string>
+    <string name="body_say_intestine">L’intestino tiene il meglio della mela e lo dà al sangue.</string>
+    <string name="body_say_blood">I globuli rossi portano l’ossigeno dell’aria in tutto il tuo corpo.</string>
+    <string name="body_say_heart">Il cuore batte giorno e notte per far scorrere il sangue.</string>
+    <string name="body_say_lungs">Nei polmoni, l’aria che respiri passa nel sangue.</string>
+    <string name="body_say_brain">Il tuo cervello pensa e comanda tutto il corpo.</string>
+</resources>
