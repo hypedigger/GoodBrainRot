@@ -27,7 +27,7 @@ internal object WingWorks {
         paint(0x6A5442, Mat.BARK, 14); val lean = (chance(k, 1) - 0.5f) * 5f
         tube(11, floatArrayOf(0f, -14f, 0f, 9.5f, 0f, 0f, 0f, 7.6f, 0f, 5f, 0f, 6.0f, lean * 0.1f, 14f, 0f, 5.0f, lean * 0.3f, 34f, 0.6f, 4.5f, lean * 0.6f, 60f, 1f, 3.9f, lean, 88f, 0.4f, 3.0f, lean * 1.3f, 118f, 0f, 1.1f), 90)
         for (j in 0 until 6) { val a = j * TAU_F / 6f + k * 0.5f + 0.4f * chance2(j, k, 2); val r = 15f + 8f * chance2(j, k, 3); val c = cos(a); val s = sin(a); val sw = 0.35f * (chance2(j, k, 4) - 0.5f); tube(6, floatArrayOf(c * 3.2f, 15f, s * 3.2f, 1.6f, c * 5.4f, 7f, s * 5.4f, 2.5f, cos(a + sw) * 9f, 2.4f, sin(a + sw) * 9f, 2.1f, cos(a + sw * 2f) * r * 0.8f, 0.5f, sin(a + sw * 2f) * r * 0.8f, 1.4f, cos(a + sw * 2.6f) * r, -5f, sin(a + sw * 2.6f) * r, 0.7f), 100) }
-        for ((j, b) in limbs(k).withIndex()) { val y0 = b[1] - 11f - 5f * chance2(j, k, 5); val u = y0 / 118f; tube(8, floatArrayOf(lean * u, y0, 0f, 2.0f, b[0] * 0.45f, y0 + 4.5f, b[2] * 0.45f, 1.5f, b[0], b[1] + 1.5f, b[2], 0.8f), 170) }
+        for ((j, b) in limbs(k).withIndex()) { val y0 = b[1] - 11f - 5f * chance2(j, k, 5); val u = y0 / 118f; tube(8, floatArrayOf(lean * u, y0, 0f, 2.2f, b[0] * 0.40f, y0 + 1.8f, b[2] * 0.40f, 1.9f, b[0] * 0.78f, mix(y0, b[1], 0.38f), b[2] * 0.78f, 1.7f, b[0] * 0.97f, b[1] - 4.2f, b[2] * 0.97f, 1.55f, b[0], b[1] + 1.5f, b[2], 1.25f), 170) }
         // champignons de lumière le long du tronc
         paint(0xFFD98A, Mat.GLOWS); alpha = 60; for (j in 0 until 7) { val a = 0.6f + j * 1.9f + k; val y = 9f + j * 4.4f; val r = 4.75f - y * 0.018f; at(cos(a) * r + lean * y / 118f, y, sin(a) * r, 0f, 0f, 0f, 1f, 0.36f, 1f) { blob(0f, 0f, 0f, 0.95f, 0.8f, 0.95f, 3, 7, 0f, 1, WingNoise(1)) } }; alpha = 0
     }
@@ -35,7 +35,7 @@ internal object WingWorks {
     fun limbs(k: Int): List<FloatArray> = (0 until 7).map { j -> val a = j * 2.39996f + k * 1.3f; val y = 58f + j * 8.6f; val r = 19f - j * 1.5f + 5f * chance2(j, k, 6); floatArrayOf(cos(a) * r, y, sin(a) * r, 2.5f + 0.8f * chance2(j, k, 7)) }
     /** Racine en arche, 40 m d'ouverture : on passe dessous. */
     fun root(): Mesh = get("root") {
-        paint(0x6A5442, Mat.BARK, 14); val q = FloatArray(15 * 4); for (i in 0..14) { val u = i / 14f; val a = PI_F * (1f - u); q[i * 4] = cos(a) * 24f + 2f * sin(u * 9f); q[i * 4 + 1] = -26f + max(0f, sin(a)).pow(0.8f) * 45f; q[i * 4 + 2] = 3f * sin(u * 7f); q[i * 4 + 3] = 2.3f + 1.6f * abs(2f * u - 1f) + 0.3f * sin(u * 17f) }; tube(9, q, 110)
+        paint(0x6A5442, Mat.BARK, 14); val q = FloatArray(15 * 4); for (i in 0..14) { val u = i / 14f; val a = PI_F * (1f - u); q[i * 4] = cos(a) * 24f + 2f * sin(u * 9f); q[i * 4 + 1] = if (i == 0 || i == 14) -64f else -26f + max(0f, sin(a)).pow(0.8f) * 45f; q[i * 4 + 2] = 3f * sin(u * 7f); q[i * 4 + 3] = 2.3f + 1.6f * abs(2f * u - 1f) + 0.3f * sin(u * 17f) }; tube(9, q, 110)
         for (s in intArrayOf(-1, 1)) { val e = FloatArray(9 * 4); for (i in 0..8) { val u = i / 8f; e[i * 4] = s * (24f - 13f * u - 5f * u * u); e[i * 4 + 1] = -22f + 36f * u.pow(0.7f); e[i * 4 + 2] = 5f - 6f * u; e[i * 4 + 3] = 1.6f - 1.0f * u }; tube(6, e, 120) }
         paint(0x5E7A34, Mat.GRASS, 40); for (j in 0 until 9) { val a = PI_F * (0.18f + 0.64f * j / 8f); at(cos(a) * 24f, -26f + max(0f, sin(a)).pow(0.8f) * 45f + 2.2f, 0f, 0f, 0f, a - PI_F / 2f) { blob(0f, 0f, 0f, 3.4f, 0.8f, 2.3f, 3, 8, 0.2f, j, WingNoise(3)) } }
     }
