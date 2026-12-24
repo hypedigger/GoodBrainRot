@@ -196,7 +196,7 @@ internal class WingSim(val plan: WingPlan, val land: Land, val band: Int, val sh
         // courbe d'Hermite : la vitesse de départ, puis l'arrêt
         val h00 = 2f * u * u * u - 3f * u * u + 1f; val h10 = u * u * u - 2f * u * u + u; val h01 = 1f - h00; t = h00 * p0[0] + h10 * p0[3] * D + h01 * t1
         x = mix(plan.px(t) + (p0[1] - plan.px(p0[0])) * (1f - e), plan.px(perchT), e); y = mix(p0[2] + (plan.py(t) - plan.py(p0[0])) * 0.6f, perchY + PERCH_H, e) + 7f * sin(u * PI_F) * (0.4f + 0.6f * u)
-        vx = (x - ox0) / dt; vy = (y - oy0) / dt; speed = max(0.1f, (t - a) / dt); landing = step01(0.62f, 1f, u); beat = if (u > 0.55f && u < 0.98f) 1f else 0.15f; fold = 0f
+        ox = x - plan.px(t); oy = y - plan.py(t); vx = (x - ox0) / dt; vy = (y - oy0) / dt; speed = max(0.1f, (t - a) / dt); landing = step01(0.62f, 1f, u); beat = if (u > 0.55f && u < 0.98f) 1f else 0.15f; fold = 0f
         if (u >= 1f) { state = State.WAIT; since = 0f; vx = 0f; vy = 0f; speed = 0f; beat = 0f; say(WingEvent.LANDED) }
     }
     companion object { const val PERCH_H = 1.02f }
