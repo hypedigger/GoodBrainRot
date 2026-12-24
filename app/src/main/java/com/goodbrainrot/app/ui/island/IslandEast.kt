@@ -41,7 +41,8 @@ internal object EastWorld {
         ARENA("arena", -2.4f, -0.35f, 1.5f, 1.5f, -1.45f, 0.6f),
         BALL("ball", 2.4f, -0.2f, 1.55f, 1.55f, -1.3f, 0.6f),
         SLING("sling", -2.25f, 3.35f, 1.5f, 1.55f, 2.75f, 0.6f),
-        CUBES("cubes", 2.3f, 3.55f, 1.5f, 3.2f, 3.2f, 1.65f);
+        CUBES("cubes", 2.3f, 3.55f, 1.5f, 3.2f, 3.2f, 1.65f),
+        DUEL("duel", 0f, -3.85f, 0.8f, 1.35f, -4.1f, 0.5f);
         val bit get() = 1 shl ordinal
     }
     fun slotOf(route: String): Slot? = Slot.entries.firstOrNull { it.route == route }
@@ -175,6 +176,7 @@ internal class EastModel private constructor(val mask: Int) {
         if (has(EastWorld.Slot.BALL)) village(s[3])
         if (has(EastWorld.Slot.SLING)) meadow(s[4])
         if (has(EastWorld.Slot.CUBES)) floating(s[5])
+        if (has(EastWorld.Slot.DUEL)) duel(s[EastWorld.Slot.DUEL.ordinal])
         kit.bakeAll(listOf(g, d, br) + s)
         hm.get(); mv.get(); kit.dismiss()
         ground = g.build(); decor = d.build(); bridge = br.build()
@@ -203,10 +205,11 @@ internal class EastModel private constructor(val mask: Int) {
         val o = ArrayList<FloatArray>(); val z0 = EastWorld.SQ_Z
         fun p(x0: Float, z: Float, x1: Float, z1: Float) { o.add(floatArrayOf(x0, z, x1, z1)) }
         p(EastWorld.BR_X1 - 0.2f, EastWorld.BR_Z, 0f, z0)
-        val far = has(EastWorld.Slot.THROW) || has(EastWorld.Slot.JUMP); val mid = has(EastWorld.Slot.ARENA) || has(EastWorld.Slot.BALL)
+        val far = has(EastWorld.Slot.THROW) || has(EastWorld.Slot.JUMP) || has(EastWorld.Slot.DUEL); val mid = has(EastWorld.Slot.ARENA) || has(EastWorld.Slot.BALL)
         if (far || mid) p(0f, z0, 0f, if (far) -2.5f else -0.2f)
         if (has(EastWorld.Slot.THROW)) p(0f, -2.5f, -1.3f, -3.0f)
         if (has(EastWorld.Slot.JUMP)) p(0f, -2.5f, 1.35f, -2.35f)
+        if (has(EastWorld.Slot.DUEL)) p(0f, -2.5f, 0f, -3.1f)
         if (has(EastWorld.Slot.ARENA)) p(0f, -0.2f, -1.5f, -0.2f)
         if (has(EastWorld.Slot.BALL)) p(0f, -0.2f, 1.3f, -0.2f)
         if (has(EastWorld.Slot.SLING)) p(0f, z0, -1.5f, 2.75f)
@@ -336,7 +339,7 @@ internal class EastModel private constructor(val mask: Int) {
         kit.bush(b, 0.05f, -4.85f, 0.36f, 0x5DAE44, 105); kit.bush(b, 0.5f, -5.0f, 0.24f, 0x6BBA4C, 106)
         kit.rock(b, 0.35f, 5.75f, 0.24f, 0xF2C79A, 107); kit.rock(b, 0.68f, 5.9f, 0.16f, 0xEDB37E, 108); kit.rock(b, -4.35f, 4.2f, 0.22f, 0xF2C79A, 109)
         for ((k, q) in arrayOf(floatArrayOf(-0.55f, 4.3f), floatArrayOf(0.35f, 3.6f), floatArrayOf(-0.35f, -1.4f), floatArrayOf(0.5f, -3.6f), floatArrayOf(0.6f, 4.75f), floatArrayOf(-0.75f, -4.2f)).withIndex())
-            kit.pebble(b, q[0], q[1], 0.09f, intArrayOf(0xE8463C, 0x3E7FD6, 0xF2C22E, 0x58B04A, 0xEE8A3E, 0x9A7BE0)[k])
+            if (!has(EastWorld.Slot.DUEL) || (k != 3 && k != 5)) kit.pebble(b, q[0], q[1], 0.09f, intArrayOf(0xE8463C, 0x3E7FD6, 0xF2C22E, 0x58B04A, 0xEE8A3E, 0x9A7BE0)[k])
         for (k in 0 until 26) {
             val x = (hash01(k, 21) - 0.5f) * 7.6f; val z = (hash01(k, 22) - 0.5f) * 9.6f
             if (onPath(x, z) > 0.02f || EastWorld.Slot.entries.any { (x - it.x).pow(2) + (z - it.z).pow(2) < (it.r + 0.1f).pow(2) }) continue
@@ -451,6 +454,28 @@ internal class EastModel private constructor(val mask: Int) {
         for (k in 0 until 9) { val a = PI.toFloat() * (1.06f + 0.88f * k / 8f); val c = r + 0.45f; occ.sphere(s.x + cos(a) * c, GRASS + 0.08f, s.z + sin(a) * c, 0.24f, id, 0.7f) }
         for (sg in -1..1 step 2) occ.capsule(s.x + sg * 1.42f, GRASS, s.z + 0.05f, s.x + sg * 1.42f, GRASS + 0.9f, s.z + 0.05f, 0.05f, id)
     }
+    // ------------------------------------------------------------------ Soleil contre Lune : une table basse, deux coussins face à face
+    private fun duel(b: IB) {
+        val s = EastWorld.Slot.DUEL; val id = occ.newId(); b.owner = id; b.contact = true
+        val y = gy(s.x, s.z); b.push(); b.translate(s.x, y, s.z)
+        // le tapis, moitié jour, moitié nuit
+        b.lathe(floatArrayOf(-0.02f, 0.03f, 0.045f, 0.045f), floatArrayOf(0.74f, 0.75f, 0.70f, 0f), 40) { u, v, _ ->
+            val day = u > 0.5f; b.hex(if (v < 0.6f) 0xFFF4EC else if (day) 0xFFC766 else 0x6C7FD8); b.fuzz = 0.5f; b.ao = 1f }
+        b.mat(fuzz = 0.25f)
+        b.hex(0xB98455); b.tube(0f, 0.03f, 0f, 0f, 0.24f, 0f, 0.10f, 0.08f, 14, false)
+        b.push(); b.translate(0f, 0.27f, 0f); b.lathe(floatArrayOf(-0.035f, -0.03f, 0.02f, 0.035f, 0.035f), floatArrayOf(0f, 0.31f, 0.33f, 0.30f, 0f), 36) { _, v, _ -> b.hex(if (v > 0.8f) 0xFFF1DC else 0xE0AE78); b.ao = 1f }; b.pop()
+        for (sg in -1..1 step 2) {
+            b.mat(fuzz = 0.45f); b.hex(if (sg > 0) 0xF59A3C else 0x4F63C4)
+            b.push(); b.translate(sg * 0.53f, 0.11f, 0f); b.rbox(0.15f, 0.07f, 0.17f, 0.065f, 3); b.pop()
+        }
+        // sur la table : un soleil et une lune qui se regardent
+        b.mat(fuzz = 0.2f); b.hex(0xFFC52E); b.sphere(0.15f, 0.42f, 0f, 0.105f, 12, 18)
+        for (k in 0 until 8) { val a = k / 8f * TAU; b.push(); b.translate(0.15f, 0.42f, 0f); b.hex(0xFF9A3A); b.tube(cos(a) * 0.10f, sin(a) * 0.10f, 0f, cos(a) * 0.175f, sin(a) * 0.175f, 0f, 0.035f, 0.010f, 8, true); b.pop() }
+        b.hex(0xDCE2FF); b.sphere(-0.16f, 0.41f, 0f, 0.10f, 12, 18); b.hex(0x5B6FD0); b.tube(-0.17f, 0.47f, 0f, -0.25f, 0.63f, 0f, 0.085f, 0.012f, 14, true); b.hex(0xFFF4EC); b.sphere(-0.255f, 0.64f, 0f, 0.028f, 8, 10)
+        b.mat(); b.pop()
+        occ.sphere(s.x, y + 0.15f, s.z, 0.32f, id, 0.7f); for (sg in -1..1 step 2) occ.sphere(s.x + sg * 0.53f, y + 0.08f, s.z, 0.17f, id, 0.7f)
+    }
+
     private fun ringFlat(b: IB, r0: Float, r1: Float, y: Float) {
         val n = 40; val f = b.nv
         for (j in 0..n) { val a = j / n.toFloat() * TAU; b.vtx(cos(a) * r0, y, sin(a) * r0, 0f, 1f, 0f); b.vtx(cos(a) * r1, y, sin(a) * r1, 0f, 1f, 0f) }

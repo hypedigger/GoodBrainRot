@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- « Soleil contre Lune » : le duel sur un seul écran (ui/duel) -->
+<resources>
+    <string name="activity_duel">Soleil contre Lune</string>
+    <string name="place_duel">Soleil et Lune</string>
+    <string name="duel_sun">Soleil</string>
+    <string name="duel_moon">Lune</string>
+    <string name="duel_age">Quel âge as-tu ?</string>
+    <string name="duel_years">ans</string>
+    <string name="duel_ready">Prêt !</string>
+    <string name="duel_ages">Âges</string>
+    <string name="duel_waves">Vagues envoyées</string>
+    <string name="duel_odd">Trouve l’intrus !</string>
+    <string name="duel_intro">Posez le téléphone à plat entre vous, face à face. Écoute, puis touche la bonne réponse. Le plus rapide envoie une vague chez l’autre !</string>
+    <string name="duel_sun_wins">Le Soleil gagne ! Bravo à vous deux !</string>
+    <string name="duel_moon_wins">La Lune gagne ! Bravo à vous deux !</string>
+</resources>

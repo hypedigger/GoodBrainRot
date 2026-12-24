@@ -118,6 +118,7 @@ object Routes {
     const val VROUM = "vroum"
     const val GARDEN = "garden"
     const val ARENA = "arena"
+    const val DUEL = "duel"
     const val JELLY = "jelly"
     const val TROPHIES = "trophies"
     const val DRAWING = "drawing"
@@ -344,6 +345,7 @@ fun AppNavHost() {
         composable(Routes.BUBBLES) { BubblesScreen(onBack = back) }
         composable(Routes.BOAT) { com.goodbrainrot.app.ui.boat.BoatScreen(onBack = back) }
         composable(Routes.ARENA) { com.goodbrainrot.app.ui.arena.ArenaScreen(onBack = back, onOpenActivity = openActivity, onOpenReward = openReward) }
+        composable(Routes.DUEL) { com.goodbrainrot.app.ui.duel.DuelScreen(onBack = back) }
         composable(Routes.STARS) { StarsScreen(onBack = back) }
         composable(Routes.CUBES) { com.goodbrainrot.app.ui.cubes.CubeScreen(onBack = back, onOpenReward = openReward) }
         composable(Routes.JUMP) { com.goodbrainrot.app.ui.jump.JumpScreen(onBack = back, onOpenReward = openReward) }

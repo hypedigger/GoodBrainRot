@@ -372,6 +372,8 @@ def build():
         for r in sorted(k for k in s if k.startswith("arena_p_")):
             for t in ("arena_new_power", "arena_stronger"):
                 add(lang, "soft", "prompt", f"{s[t]} {s[r]}", say=with_stop(f"{s[t]} {s[r]}"), source=f"{t}:{r}")
+        for r in ("duel_intro", "duel_odd", "duel_sun_wins", "duel_moon_wins"):   # « Soleil contre Lune »
+            add(lang, "soft", "prompt", s[r], source=r)
         # « La boîte à matières » : les matières, les expériences proposées et leur explication
         shown = {"matter_undo", "matter_empty", "matter_no_gl"}
         for r in sorted(k for k in s if k.startswith(("matter_", "wonder_", "fact_")) and k not in shown):
