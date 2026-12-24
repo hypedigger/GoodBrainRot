@@ -26,6 +26,7 @@ import com.goodbrainrot.app.ui.fx.PaperFoldHost
 object Routes {
     const val SPLASH = "splash"
     const val WARNING = "warning"
+    const val FILM = "film"
     const val HOME = "home"
 
     // Hubs
@@ -164,6 +165,9 @@ private val CALM_ROUTES = setOf(
     Routes.STORIES, Routes.BEDTIME
 )
 
+/** Après l'ouverture : le film, si on ne l'a jamais vu, sinon l'accueil. */
+private fun firstScreen(): String = if (com.goodbrainrot.app.Settings.filmDue()) Routes.FILM else Routes.HOME
+
 @Composable
 fun AppNavHost() {
     val navController = rememberNavController()
@@ -208,8 +212,10 @@ fun AppNavHost() {
         exitTransition = { if (PaperFold.now != null || PaperFold.calm || initialState.destination.route == Routes.HOME) ExitTransition.None else fadeOut(tween(FADE_MS)) }
     ) {
         composable(Routes.SPLASH) {
+            // le film d'ouverture se prépare dès maintenant, pendant l'accueil et l'avis de santé
+            androidx.compose.runtime.LaunchedEffect(Unit) { if (com.goodbrainrot.app.Settings.filmDue()) com.goodbrainrot.app.ui.film.FilmScene.prewarm() }
             SplashScreen(onDone = {
-                navController.navigate(if (com.goodbrainrot.app.Settings.healthNoticeDue()) Routes.WARNING else Routes.HOME) {
+                navController.navigate(if (com.goodbrainrot.app.Settings.healthNoticeDue()) Routes.WARNING else firstScreen()) {
                     popUpTo(Routes.SPLASH) { inclusive = true }
                     launchSingleTop = true
                 }
@@ -221,10 +227,17 @@ fun AppNavHost() {
             WarningScreen(onContinue = {
                 com.goodbrainrot.app.Settings.healthNoticeSeen()
                 // launchSingleTop : un double tap sur le bouton n'empile pas deux fois l'accueil
-                navController.navigate(Routes.HOME) {
+                navController.navigate(firstScreen()) {
                     popUpTo(Routes.WARNING) { inclusive = true }
                     launchSingleTop = true
                 }
+            })
+        }
+        composable(Routes.FILM) {
+            // la première fois, il mène à l'accueil ; revu depuis l'espace parents, il y revient
+            com.goodbrainrot.app.ui.film.FilmScreen(onDone = {
+                if (navController.previousBackStackEntry != null) back()
+                else navController.navigate(Routes.HOME) { popUpTo(Routes.FILM) { inclusive = true }; launchSingleTop = true }
             })
         }
         composable(Routes.HOME) {

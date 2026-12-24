@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The opening film: nothing here is spoken aloud -->
+<resources>
+    <string name="film_skip">Saltar</string>
+    <string name="film_title">La película de apertura</string>
+    <string name="film_text">BrainRot cruza los mundos de la app en su pequeño cohete y luego sale de la pantalla. La película se pone sola una única vez, la primera vez que se abre la app. Se salta con un toque.</string>
+    <string name="film_watch">Ver la película</string>
+</resources>
