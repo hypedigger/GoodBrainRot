@@ -184,13 +184,13 @@ out vec4 frag;
 """ + STRANDS + """
 void main() {
     if (vLen < 0.003) discard;
-    vec2 f = texture(uFur, vObj * uFine).rg; float tuft = texture(uFur, vObj * uFine * 0.23 + 0.37).r;
+    vec2 f = texture(uFur, vObj * uFine).rg; float tuft = mix(0.62, texture(uFur, vObj * uFine * 0.23 + 0.37).r, smoothstep(0.018, 0.050, vLen)); float few = smoothstep(9.0, 4.0, uShells);      // un poil ras ne fait pas de touffes ; peu de couches : on gomme leurs marches
     float h = vH / (0.50 + 0.28 * f.g + 0.42 * tuft);
     float far = smoothstep(0.0045, 0.0095, length(fwidth(vObj)));      // poils plus fins que le pixel : on tend vers leur teinte moyenne, sans piquetis
     float e = f.r - (0.16 + 0.62 * h) + 0.075 * (14.0 / uShells - 1.0) + 0.05 * far; float a = clamp(e / max(fwidth(f.r), 0.04) * 0.9 + 0.5, 0.0, 1.0) * step(h, 1.0);
     if (a < 0.06) discard;
-    vec3 b = vCol.rgb * vCol.rgb * uTint.rgb * (1.0 - 0.62 * brow(vObj)); float root = mix(mix(0.42, 1.12, smoothstep(0.0, 0.85, vH)), 0.84, 0.75 * far);
-    vec3 c = b * vLit * root * mix(0.80 + 0.42 * f.g, 0.66 + 0.64 * tuft, 0.7 * far) + mix(b, vec3(dot(b, vec3(0.4))), 0.15) * vEdge * (0.4 + 1.2 * mix(vH, 0.55, 0.6 * far)) * 2.2 + vEdge * 0.045 * vH;
+    vec3 b = vCol.rgb * vCol.rgb * uTint.rgb * (1.0 - 0.62 * brow(vObj)); float root = mix(mix(0.42, 1.12, smoothstep(0.0, 0.85, vH)), 0.84, max(0.75 * far, 0.65 * few));
+    vec3 c = b * vLit * root * mix(0.80 + 0.42 * f.g, 0.72 + 0.50 * tuft, 0.7 * far) + mix(b, vec3(dot(b, vec3(0.4))), 0.15) * vEdge * (0.4 + 1.2 * mix(vH, 0.55, 0.6 * far)) * 2.2 + vEdge * 0.045 * vH;
     float fg = 1.0 - exp(-max(length(vWp - uEye) - uFogK.y, 0.0) * uFogK.x); c = mix(c, uFog, clamp(fg, 0.0, 0.92)); c *= uExpo;
     frag = vec4(sqrt(clamp((c * (2.51 * c + 0.03)) / (c * (2.43 * c + 0.59) + 0.14), 0.0, 1.0)), a * uTint.a);
 }
