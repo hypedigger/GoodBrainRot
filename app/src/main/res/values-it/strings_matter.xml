@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="activity_matter">Scatola magica</string>
+    <string name="matter_sand">La sabbia</string>
+    <string name="matter_rainbow">La sabbia arcobaleno</string>
+    <string name="matter_water">L\'acqua</string>
+    <string name="matter_seeds">I semi</string>
+    <string name="matter_snow">La neve</string>
+    <string name="matter_stones">I sassolini</string>
+    <string name="matter_dye">I colori</string>
+    <string name="matter_fire">Il fuoco</string>
+    <string name="matter_frost">Il vento gelido</string>
+    <string name="matter_lava">La lava</string>
+    <string name="matter_spoon">Il cucchiaio</string>
+    <string name="matter_undo">Annulla</string>
+    <string name="matter_empty">Svuota la scatola</string>
+    <string name="matter_empty_how">Tieni premuto per svuotare la scatola</string>
+    <string name="matter_no_gl">Questo telefono non può mostrare la scatola magica.</string>
+    <string name="wonder_flower">Fai crescere un fiore!</string>
+    <string name="wonder_pool">Riempi la scatola d\'acqua!</string>
+    <string name="wonder_float">Fai galleggiare un giocattolo!</string>
+    <string name="wonder_lily">Fai crescere una ninfea!</string>
+    <string name="wonder_ice">Crea il ghiaccio!</string>
+    <string name="wonder_green">Fai diventare verde l\'acqua!</string>
+    <string name="wonder_rain">Fai cadere la pioggia!</string>
+    <string name="wonder_stone">Trasforma la lava in pietra!</string>
+    <string name="wonder_glass">Trasforma la sabbia in vetro!</string>
+    <string name="fact_flower">Il seme beve l\'acqua e il fiore cresce!</string>
+    <string name="fact_pool">L\'acqua si distende sempre piatta!</string>
+    <string name="fact_float">Il giocattolo è leggero: galleggia!</string>
+    <string name="fact_lily">La ninfea vive sull\'acqua!</string>
+    <string name="fact_ice">L\'acqua molto fredda diventa ghiaccio!</string>
+    <string name="fact_green">Il blu e il giallo fanno il verde!</string>
+    <string name="fact_rain">L\'acqua calda sale come vapore e ricade come pioggia!</string>
+    <string name="fact_stone">L\'acqua raffredda la lava, che diventa pietra!</string>
+    <string name="fact_glass">La sabbia caldissima si scioglie e diventa vetro!</string>
+</resources>

@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="activity_matter">La boîte à matières</string>
+    <string name="matter_sand">Le sable</string>
+    <string name="matter_rainbow">Le sable arc-en-ciel</string>
+    <string name="matter_water">L\'eau</string>
+    <string name="matter_seeds">Les graines</string>
+    <string name="matter_snow">La neige</string>
+    <string name="matter_stones">Les cailloux</string>
+    <string name="matter_dye">Les couleurs</string>
+    <string name="matter_fire">Le feu</string>
+    <string name="matter_frost">Le vent glacé</string>
+    <string name="matter_lava">La lave</string>
+    <string name="matter_spoon">La cuillère</string>
+    <string name="matter_undo">Annuler</string>
+    <string name="matter_empty">Vider la boîte</string>
+    <string name="matter_empty_how">Reste appuyé pour vider la boîte</string>
+    <string name="matter_no_gl">Ce téléphone ne peut pas afficher la boîte à matières.</string>
+    <string name="wonder_flower">Fais pousser une fleur !</string>
+    <string name="wonder_pool">Remplis la boîte d\'eau !</string>
+    <string name="wonder_float">Fais flotter un jouet !</string>
+    <string name="wonder_lily">Fais pousser un nénuphar !</string>
+    <string name="wonder_ice">Fabrique de la glace !</string>
+    <string name="wonder_green">Fais de l\'eau verte !</string>
+    <string name="wonder_rain">Fais tomber la pluie !</string>
+    <string name="wonder_stone">Change la lave en pierre !</string>
+    <string name="wonder_glass">Change le sable en verre !</string>
+    <string name="fact_flower">La graine boit de l\'eau, et la fleur pousse !</string>
+    <string name="fact_pool">L\'eau s\'étale toujours bien à plat !</string>
+    <string name="fact_float">Le jouet est léger : il flotte !</string>
+    <string name="fact_lily">Le nénuphar vit sur l\'eau !</string>
+    <string name="fact_ice">L\'eau très froide devient de la glace !</string>
+    <string name="fact_green">Le bleu et le jaune font du vert !</string>
+    <string name="fact_rain">L\'eau chaude monte en vapeur, puis retombe en pluie !</string>
+    <string name="fact_stone">L\'eau refroidit la lave : elle devient de la pierre !</string>
+    <string name="fact_glass">Le sable très, très chaud fond et devient du verre !</string>
+</resources>
