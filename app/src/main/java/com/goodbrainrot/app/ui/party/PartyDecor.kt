@@ -3,8 +3,11 @@ package com.goodbrainrot.app.ui.party
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
@@ -18,12 +21,25 @@ import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.graphics.lerp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.goodbrainrot.app.data.Profiles
+import java.time.LocalDate
 import kotlin.math.sin
 
-/** Est-ce la fête de l'enfant qui joue ? Relu quand on change d'enfant ou de date. */
+/** Est-ce la fête de l'enfant qui joue ? Relu quand on change d'enfant ou de date, et quand l'appli revient à l'écran (un autre jour, peut-être). */
 @Composable
-internal fun rememberPartyDay(): Boolean { val p by Profiles.version; val v = Birthday.version.intValue; val id by Profiles.currentId; return remember(p, v, id) { Birthday.today() } }
+internal fun rememberPartyDay(): Boolean {
+    val p by Profiles.version; val v = Birthday.version.intValue; val id by Profiles.currentId
+    var day by remember { mutableStateOf(LocalDate.now()) }
+    val lifecycle = LocalLifecycleOwner.current.lifecycle
+    DisposableEffect(lifecycle) {
+        val o = LifecycleEventObserver { _, e -> if (e == Lifecycle.Event.ON_RESUME) day = LocalDate.now() }
+        lifecycle.addObserver(o); onDispose { lifecycle.removeObserver(o) }
+    }
+    return remember(p, v, id, day) { Birthday.today() }
+}
 
 /**
  * Le décor des jours d'anniversaire, en papier découpé, entre le paysage et les boutons : une guirlande de fanions tout en
