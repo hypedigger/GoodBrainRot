@@ -137,7 +137,7 @@ void main() {
     c += vec3(0.85, 0.9, 1.0) * STARS * smoothstep(0.82, 1.0, r) * tw * exp(-dot(q, q) * 260.0) * 2.4 * smoothstep(0.0, 0.25, d.y);
   }
   // le soleil, ou la lune
-  if (NIGHT < 0.5) c += SUNC * smoothstep(0.99965, 0.99992, s) * 5.0; else { float m = smoothstep(0.99905, 0.99925, s); vec3 mx = normalize(cross(SUN, vec3(0.0, 1.0, 0.0))); vec2 mu = vec2(dot(d, mx), dot(d, cross(mx, SUN))) * 9.0; c = mix(c, vec3(1.0, 0.97, 0.88) * (0.75 + 0.75 * texture(uMat, vec3(mu + 0.4, 2.0)).b) * 1.7, m); }
+  if (NIGHT < 0.5) c = mix(c, vec3(2.6, 2.0, 1.1), smoothstep(0.99965, 0.99992, s)); else { float m = smoothstep(0.99905, 0.99925, s); vec3 mx = normalize(cross(SUN, vec3(0.0, 1.0, 0.0))); vec2 mu = vec2(dot(d, mx), dot(d, cross(mx, SUN))) * 9.0; c = mix(c, vec3(1.0, 0.97, 0.88) * (0.75 + 0.75 * texture(uMat, vec3(mu + 0.4, 2.0)).b) * 1.7, m); }
   if (AURORA > 0.01) {
     float k = 0.0; vec3 ac = vec3(0.0);
     for (int i = 0; i < 9; i++) { float z = 0.55 + 0.075 * float(i); vec2 u = d.xz / (d.y + 0.16) * z; float w = texture(uMat, vec3(u * 0.055 + vec2(TIME * 0.0016, 0.0), 2.0)).b; float b = exp(-pow(abs(u.y * 0.55 + 1.1 + (w - 0.5) * 3.4 + 0.25 * sin(u.x * 0.9 + TIME * 0.12)) * 3.3, 1.4));
