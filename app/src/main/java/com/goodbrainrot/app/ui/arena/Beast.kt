@@ -96,7 +96,7 @@ internal class Beast(val look: Buddy, val growth: Int, detail: Float = 1f) {
         put(Sculpt.skin({ x, y, z -> blend(a.head, x, y, z) }, Sculpt.box(a.head), 0.0220f / detail), { bw ->
             val j = sstep(m[0] + 0.004f, m[0] - 0.020f, s.y) * sstep(m[1] - 0.02f, m[1] + 0.05f, s.z); bw[0] = Bone.HEAD.toFloat(); bw[1] = Bone.JAW.toFloat(); bw[2] = 0f; bw[4] = 1f - j; bw[5] = j; bw[6] = 0f
         }, { d -> d[0] = s.x; d[1] = s.y - a.nose[0]; d[2] = s.z - a.nose[1] - 0.02f; val l = sqrt(d[0] * d[0] + d[1] * d[1] + d[2] * d[2]) + 1e-5f; for (i in 0..2) d[i] /= l; d[1] -= 0.35f })
-        lid = run { s.x = a.eye[0]; s.y = a.eye[1] + a.eye[3] * (if (look.kind == Kind.CLOUD) -1.4f else 1.5f); s.z = a.eye[2] + a.eye[3]; s.bone = Bone.HEAD; a.paint(s); floatArrayOf(s.r * 0.86f, s.g * 0.86f, s.b * 0.86f) }
+        lid = run { s.x = a.eye[0]; s.y = a.eye[1] + a.eye[3] * (if (look.kind == Kind.CLOUD || a.beak) -1.4f else 1.5f); s.z = a.eye[2] + a.eye[3]; s.bone = Bone.HEAD; a.paint(s); floatArrayOf(s.r * 0.86f, s.g * 0.86f, s.b * 0.86f) }
         val hb = k.one(Bone.HEAD)
         // ---- pattes : poings et pieds, plus finement sculptés
         fun limb(f: List<Prim>, bone: Int, h: Float, comb: FloatArray) { if (f.isEmpty()) return; val box = Sculpt.box(f, 0.03f)
