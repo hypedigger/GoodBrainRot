@@ -3331,6 +3331,16 @@
   "lang": "en",
   "voice": "soft",
   "kind": "name",
+  "text": "Jupiter",
+  "say": "Jupiter.",
+  "sources": [
+   "space_jupiter"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
   "text": "Kazakhstan",
   "say": "Kazakhstan.",
   "sources": [
@@ -3682,6 +3692,16 @@
   "lang": "en",
   "voice": "soft",
   "kind": "name",
+  "text": "Mars",
+  "say": "Mars.",
+  "sources": [
+   "space_mars"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
   "text": "Marshall Islands",
   "say": "Marshall Islands.",
   "sources": [
@@ -3726,6 +3746,16 @@
   "say": "Medium.",
   "sources": [
    "little_size_medium"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Mercury",
+  "say": "Mercury.",
+  "sources": [
+   "space_mercury"
   ]
  },
  {
@@ -3918,6 +3948,16 @@
   "say": "Nepal.",
   "sources": [
    "flag:np"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Neptune",
+  "say": "Neptune.",
+  "sources": [
+   "space_neptune"
   ]
  },
  {
@@ -4600,6 +4640,16 @@
   "lang": "en",
   "voice": "soft",
   "kind": "name",
+  "text": "Saturn",
+  "say": "Saturn.",
+  "sources": [
+   "space_saturn"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
   "text": "Saudi Arabia",
   "say": "Saudi Arabia.",
   "sources": [
@@ -5146,10 +5196,40 @@
   "lang": "en",
   "voice": "soft",
   "kind": "name",
+  "text": "The Earth",
+  "say": "The Earth.",
+  "sources": [
+   "space_earth"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
   "text": "The Gambia",
   "say": "The Gambia.",
   "sources": [
    "flag:gm"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
+  "text": "The Moon",
+  "say": "The Moon.",
+  "sources": [
+   "space_moon"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
+  "text": "The Sun",
+  "say": "The Sun.",
+  "sources": [
+   "space_sun"
   ]
  },
  {
@@ -5525,6 +5605,16 @@
   "lang": "en",
   "voice": "soft",
   "kind": "name",
+  "text": "Uranus",
+  "say": "Uranus.",
+  "sources": [
+   "space_uranus"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
   "text": "Uruguay",
   "say": "Uruguay.",
   "sources": [
@@ -5579,6 +5669,16 @@
   "say": "Venezuela.",
   "sources": [
    "flag:ve"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Venus",
+  "say": "Venus.",
+  "sources": [
+   "space_venus"
   ]
  },
  {
@@ -8569,6 +8669,16 @@
   "lang": "en",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Here is the Sun’s family: eight planets!",
+  "say": "Here is the Sun’s family: eight planets!",
+  "sources": [
+   "space_say_family"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Hi! What shall we do today?",
   "say": "Hi! What shall we do today?",
   "sources": [
@@ -8779,6 +8889,16 @@
   "lang": "en",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Jupiter is the biggest planet. Eleven Earths fit side by side in front of it!",
+  "say": "Jupiter is the biggest planet. Eleven Earths fit side by side in front of it!",
+  "sources": [
+   "space_say_jupiter"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Keep pressing to empty the box",
   "say": "Keep pressing to empty the box.",
   "sources": [
@@ -8933,6 +9053,36 @@
   "say": "Make the water green!",
   "sources": [
    "wonder_green"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Mars is all red, and it has two tiny moons.",
+  "say": "Mars is all red, and it has two tiny moons.",
+  "sources": [
+   "space_say_mars"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Mercury is the smallest planet, right next to the Sun.",
+  "say": "Mercury is the smallest planet, right next to the Sun.",
+  "sources": [
+   "space_say_mercury"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Neptune is the farthest from the Sun. The strongest winds blow there.",
+  "say": "Neptune is the farthest from the Sun. The strongest winds blow there.",
+  "sources": [
+   "space_say_neptune"
   ]
  },
  {
@@ -9199,6 +9349,16 @@
   "lang": "en",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Saturn’s rings are made of countless pieces of ice.",
+  "say": "Saturn’s rings are made of countless pieces of ice.",
+  "sources": [
+   "space_say_saturn"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Stronger! Alphabet shout",
   "say": "Stronger! Alphabet shout.",
   "sources": [
@@ -9409,6 +9569,26 @@
   "lang": "en",
   "voice": "soft",
   "kind": "prompt",
+  "text": "The Moon goes round the Earth. The Sun lights it up.",
+  "say": "The Moon goes round the Earth. The Sun lights it up.",
+  "sources": [
+   "space_say_moon"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "The Sun is a star. It gives us light and warmth.",
+  "say": "The Sun is a star. It gives us light and warmth.",
+  "sources": [
+   "space_say_sun"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "The baby elephant's mommy",
   "say": "The baby elephant's mommy.",
   "sources": [
@@ -9559,6 +9739,16 @@
   "lang": "en",
   "voice": "soft",
   "kind": "prompt",
+  "text": "This is the Earth, our home. The sea makes it blue.",
+  "say": "This is the Earth, our home. The sea makes it blue.",
+  "sources": [
+   "space_say_earth"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Three stars! That is wonderful!",
   "say": "Three stars! That is wonderful!",
   "sources": [
@@ -9593,6 +9783,26 @@
   "say": "Two stars, that is great!",
   "sources": [
    "mascot_say_two2"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Uranus rolls along on its side, like a ball.",
+  "say": "Uranus rolls along on its side, like a ball.",
+  "sources": [
+   "space_say_uranus"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Venus is the hottest planet.",
+  "say": "Venus is the hottest planet.",
+  "sources": [
+   "space_say_venus"
   ]
  },
  {
@@ -12935,6 +13145,16 @@
   "lang": "es",
   "voice": "soft",
   "kind": "name",
+  "text": "El Sol",
+  "say": "El Sol.",
+  "sources": [
+   "space_sun"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
   "text": "El acuario",
   "say": "El acuario.",
   "sources": [
@@ -13862,6 +14082,16 @@
   "lang": "es",
   "voice": "soft",
   "kind": "name",
+  "text": "Júpiter",
+  "say": "Júpiter.",
+  "sources": [
+   "space_jupiter"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
   "text": "Kazajistán",
   "say": "Kazajistán.",
   "sources": [
@@ -13916,6 +14146,26 @@
   "say": "Kuwait.",
   "sources": [
    "flag:kw"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
+  "text": "La Luna",
+  "say": "La Luna.",
+  "sources": [
+   "space_moon"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
+  "text": "La Tierra",
+  "say": "La Tierra.",
+  "sources": [
+   "space_earth"
   ]
  },
  {
@@ -14504,6 +14754,16 @@
   "lang": "es",
   "voice": "soft",
   "kind": "name",
+  "text": "Marte",
+  "say": "Marte.",
+  "sources": [
+   "space_mars"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
   "text": "Mauricio",
   "say": "Mauricio.",
   "sources": [
@@ -14538,6 +14798,16 @@
   "say": "Mediano.",
   "sources": [
    "little_size_medium"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Mercurio",
+  "say": "Mercurio.",
+  "sources": [
+   "space_mercury"
   ]
  },
  {
@@ -14719,6 +14989,16 @@
   "say": "Nepal.",
   "sources": [
    "flag:np"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Neptuno",
+  "say": "Neptuno.",
+  "sources": [
+   "space_neptune"
   ]
  },
  {
@@ -15381,6 +15661,16 @@
   "lang": "es",
   "voice": "soft",
   "kind": "name",
+  "text": "Saturno",
+  "say": "Saturno.",
+  "sources": [
+   "space_saturn"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
   "text": "Senegal",
   "say": "Senegal.",
   "sources": [
@@ -15849,6 +16139,16 @@
   "lang": "es",
   "voice": "soft",
   "kind": "name",
+  "text": "Urano",
+  "say": "Urano.",
+  "sources": [
+   "space_uranus"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
   "text": "Uruguay",
   "say": "Uruguay.",
   "sources": [
@@ -15924,6 +16224,16 @@
   "say": "Venezuela.",
   "sources": [
    "flag:ve"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Venus",
+  "say": "Venus.",
+  "sources": [
+   "space_venus"
   ]
  },
  {
@@ -18661,6 +18971,16 @@
   "lang": "es",
   "voice": "soft",
   "kind": "prompt",
+  "text": "El Sol es una estrella. Nos da su luz y su calor.",
+  "say": "El Sol es una estrella. Nos da su luz y su calor.",
+  "sources": [
+   "space_say_sun"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "El agua enfría la lava y se vuelve piedra.",
   "say": "El agua enfría la lava y se vuelve piedra.",
   "sources": [
@@ -18685,6 +19005,46 @@
   "say": "Es demasiado.",
   "sources": [
    "maths_too_much"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Esta es la Tierra, nuestra casa. El mar la vuelve toda azul.",
+  "say": "Esta es la Tierra, nuestra casa. El mar la vuelve toda azul.",
+  "sources": [
+   "space_say_earth"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Esta es la familia del Sol: ¡ocho planetas!",
+  "say": "Esta es la familia del Sol: ¡ocho planetas!",
+  "sources": [
+   "space_say_family"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Júpiter es el planeta más grande. ¡Once Tierras caben una al lado de otra delante de él!",
+  "say": "Júpiter es el planeta más grande. ¡Once Tierras caben una al lado de otra delante de él!",
+  "sources": [
+   "space_say_jupiter"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "La Luna gira alrededor de la Tierra. El Sol la ilumina.",
+  "say": "La Luna gira alrededor de la Tierra. El Sol la ilumina.",
+  "sources": [
+   "space_say_moon"
   ]
  },
  {
@@ -18831,10 +19191,50 @@
   "lang": "es",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Los anillos de Saturno están hechos de incontables trozos de hielo.",
+  "say": "Los anillos de Saturno están hechos de incontables trozos de hielo.",
+  "sources": [
+   "space_say_saturn"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Mantén pulsado para vaciar la caja",
   "say": "Mantén pulsado para vaciar la caja.",
   "sources": [
    "matter_empty_how"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Marte es todo rojo y tiene dos lunas pequeñitas.",
+  "say": "Marte es todo rojo y tiene dos lunas pequeñitas.",
+  "sources": [
+   "space_say_mars"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Mercurio es el planeta más pequeño, muy cerca del Sol.",
+  "say": "Mercurio es el planeta más pequeño, muy cerca del Sol.",
+  "sources": [
+   "space_say_mercury"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Neptuno es el más lejano del Sol. Allí soplan los vientos más fuertes.",
+  "say": "Neptuno es el más lejano del Sol. Allí soplan los vientos más fuertes.",
+  "sources": [
+   "space_say_neptune"
   ]
  },
  {
@@ -18865,6 +19265,26 @@
   "say": "Todavía no es suficiente.",
   "sources": [
    "maths_not_enough"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Urano rueda de lado, como una pelota.",
+  "say": "Urano rueda de lado, como una pelota.",
+  "sources": [
+   "space_say_uranus"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Venus es el planeta más caliente.",
+  "say": "Venus es el planeta más caliente.",
+  "sources": [
+   "space_say_venus"
   ]
  },
  {
@@ -23778,6 +24198,16 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "name",
+  "text": "Jupiter",
+  "say": "Jupiter.",
+  "sources": [
+   "space_jupiter"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
   "text": "Kazakhstan",
   "say": "Kazakhstan.",
   "sources": [
@@ -23882,6 +24312,26 @@
   "say": "L'horloge.",
   "sources": [
    "house_w_clock"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "La Lune",
+  "say": "La Lune.",
+  "sources": [
+   "space_moon"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "La Terre",
+  "say": "La Terre.",
+  "sources": [
+   "space_earth"
   ]
  },
  {
@@ -24063,6 +24513,16 @@
   "sources": [
    "animal_rabbit",
    "animals:rabbit"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Le Soleil",
+  "say": "Le Soleil.",
+  "sources": [
+   "space_sun"
   ]
  },
  {
@@ -24601,6 +25061,16 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "name",
+  "text": "Mars",
+  "say": "Mars.",
+  "sources": [
+   "space_mars"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
   "text": "Maurice",
   "say": "Maurice.",
   "sources": [
@@ -24655,6 +25125,16 @@
   "say": "Menuisier.",
   "sources": [
    "job_carpenter"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Mercure",
+  "say": "Mercure.",
+  "sources": [
+   "space_mercury"
   ]
  },
  {
@@ -24807,6 +25287,16 @@
   "say": "Nauru.",
   "sources": [
    "flag:nr"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Neptune",
+  "say": "Neptune.",
+  "sources": [
+   "space_neptune"
   ]
  },
  {
@@ -25505,6 +25995,16 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "name",
+  "text": "Saturne",
+  "say": "Saturne.",
+  "sources": [
+   "space_saturn"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
   "text": "Scientifique",
   "say": "Scientifique.",
   "sources": [
@@ -26015,6 +26515,16 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "name",
+  "text": "Uranus",
+  "say": "Uranus.",
+  "sources": [
+   "space_uranus"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
   "text": "Uruguay",
   "say": "Uruguay.",
   "sources": [
@@ -26143,6 +26653,16 @@
   "say": "Vélociraptor.",
   "sources": [
    "dinos:velociraptor"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Vénus",
+  "say": "Vénus.",
+  "sources": [
+   "space_venus"
   ]
  },
  {
@@ -29263,6 +29783,16 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "prompt",
+  "text": "C’est la Terre, notre maison. La mer la rend toute bleue.",
+  "say": "C’est la Terre, notre maison. La mer la rend toute bleue.",
+  "sources": [
+   "space_say_earth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "C’est trop",
   "say": "C’est trop.",
   "sources": [
@@ -29453,6 +29983,16 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Jupiter est la plus grande planète. Onze Terres tiennent côte à côte devant elle !",
+  "say": "Jupiter est la plus grande planète. Onze Terres tiennent côte à côte devant elle !",
+  "sources": [
+   "space_say_jupiter"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "L'eau chaude monte en vapeur, puis retombe en pluie !",
   "say": "L'eau chaude monte en vapeur, puis retombe en pluie !",
   "sources": [
@@ -29493,10 +30033,30 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "prompt",
+  "text": "La Lune tourne autour de la Terre. C’est le Soleil qui l’éclaire.",
+  "say": "La Lune tourne autour de la Terre. C’est le Soleil qui l’éclaire.",
+  "sources": [
+   "space_say_moon"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "La graine boit de l'eau, et la fleur pousse !",
   "say": "La graine boit de l'eau, et la fleur pousse !",
   "sources": [
    "fact_flower"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Le Soleil est une étoile. Il nous donne sa lumière et sa chaleur.",
+  "say": "Le Soleil est une étoile. Il nous donne sa lumière et sa chaleur.",
+  "sources": [
+   "space_say_sun"
   ]
  },
  {
@@ -29563,10 +30123,50 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Les anneaux de Saturne sont faits d’innombrables morceaux de glace.",
+  "say": "Les anneaux de Saturne sont faits d’innombrables morceaux de glace.",
+  "sources": [
+   "space_say_saturn"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Mars est toute rouge, et elle a deux toutes petites lunes.",
+  "say": "Mars est toute rouge, et elle a deux toutes petites lunes.",
+  "sources": [
+   "space_say_mars"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Merci ! C'est tellement joli !",
   "say": "Merci ! C'est tellement joli !",
   "sources": [
    "mascot_say_house_thanks1"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Mercure est la plus petite planète, tout près du Soleil.",
+  "say": "Mercure est la plus petite planète, tout près du Soleil.",
+  "sources": [
+   "space_say_mercury"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Neptune est la plus loin du Soleil. Il y souffle les vents les plus forts.",
+  "say": "Neptune est la plus loin du Soleil. Il y souffle les vents les plus forts.",
+  "sources": [
+   "space_say_neptune"
   ]
  },
  {
@@ -30353,10 +30953,40 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Uranus roule sur le côté, comme une balle.",
+  "say": "Uranus roule sur le côté, comme une balle.",
+  "sources": [
+   "space_say_uranus"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Vas-y !",
   "say": "Vas-y !",
   "sources": [
    "arena_go"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Voici la famille du Soleil : huit planètes !",
+  "say": "Voici la famille du Soleil : huit planètes !",
+  "sources": [
+   "space_say_family"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Vénus est la planète la plus chaude.",
+  "say": "Vénus est la planète la plus chaude.",
+  "sources": [
+   "space_say_venus"
   ]
  },
  {
@@ -33767,6 +34397,16 @@
   "lang": "it",
   "voice": "soft",
   "kind": "name",
+  "text": "Giove",
+  "say": "Giove.",
+  "sources": [
+   "space_jupiter"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
   "text": "Giudice",
   "say": "Giudice.",
   "sources": [
@@ -33974,6 +34614,16 @@
   "say": "Iguanodonte.",
   "sources": [
    "dinos:iguanodon"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Il Sole",
+  "say": "Il Sole.",
+  "sources": [
+   "space_sun"
   ]
  },
  {
@@ -34397,6 +35047,26 @@
   "say": "L'orologio.",
   "sources": [
    "house_w_clock"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
+  "text": "La Luna",
+  "say": "La Luna.",
+  "sources": [
+   "space_moon"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
+  "text": "La Terra",
+  "say": "La Terra.",
+  "sources": [
+   "space_earth"
   ]
  },
  {
@@ -34886,6 +35556,16 @@
   "lang": "it",
   "voice": "soft",
   "kind": "name",
+  "text": "Marte",
+  "say": "Marte.",
+  "sources": [
+   "space_mars"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
   "text": "Matita",
   "say": "Matita.",
   "sources": [
@@ -34950,6 +35630,16 @@
   "say": "Mela.",
   "sources": [
    "ball_w_apple"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Mercurio",
+  "say": "Mercurio.",
+  "sources": [
+   "space_mercury"
   ]
  },
  {
@@ -35111,6 +35801,16 @@
   "say": "Nepal.",
   "sources": [
    "flag:np"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Nettuno",
+  "say": "Nettuno.",
+  "sources": [
+   "space_neptune"
   ]
  },
  {
@@ -35830,6 +36530,16 @@
   "lang": "it",
   "voice": "soft",
   "kind": "name",
+  "text": "Saturno",
+  "say": "Saturno.",
+  "sources": [
+   "space_saturn"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
   "text": "Scienziato",
   "say": "Scienziato.",
   "sources": [
@@ -36434,6 +37144,16 @@
   "lang": "it",
   "voice": "soft",
   "kind": "name",
+  "text": "Urano",
+  "say": "Urano.",
+  "sources": [
+   "space_uranus"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
   "text": "Uruguay",
   "say": "Uruguay.",
   "sources": [
@@ -36478,6 +37198,16 @@
   "say": "Velociraptor.",
   "sources": [
    "dinos:velociraptor"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Venere",
+  "say": "Venere.",
+  "sources": [
+   "space_venus"
   ]
  },
  {
@@ -39435,6 +40165,16 @@
   "lang": "it",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Ecco la famiglia del Sole: otto pianeti!",
+  "say": "Ecco la famiglia del Sole: otto pianeti!",
+  "sources": [
+   "space_say_family"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Eccoti qui! Che gioia!",
   "say": "Eccoti qui! Che gioia!",
   "sources": [
@@ -39545,6 +40285,16 @@
   "lang": "it",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Giove è il pianeta più grande. Undici Terre stanno fianco a fianco davanti a lui!",
+  "say": "Giove è il pianeta più grande. Undici Terre stanno fianco a fianco davanti a lui!",
+  "sources": [
+   "space_say_jupiter"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Già una stella! Ne vinciamo un'altra?",
   "say": "Già una stella! Ne vinciamo un'altra?",
   "sources": [
@@ -39559,6 +40309,16 @@
   "say": "Gli Amici Boing.",
   "sources": [
    "activity_arena"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Gli anelli di Saturno sono fatti di innumerevoli pezzi di ghiaccio.",
+  "say": "Gli anelli di Saturno sono fatti di innumerevoli pezzi di ghiaccio.",
+  "sources": [
+   "space_say_saturn"
   ]
  },
  {
@@ -39599,6 +40359,16 @@
   "say": "Hi hi, mi fai il solletico!",
   "sources": [
    "mascot_say_touch1"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Il Sole è una stella. Ci dà la sua luce e il suo calore.",
+  "say": "Il Sole è una stella. Ci dà la sua luce e il suo calore.",
+  "sources": [
+   "space_say_sun"
   ]
  },
  {
@@ -39685,6 +40455,16 @@
   "lang": "it",
   "voice": "soft",
   "kind": "prompt",
+  "text": "La Luna gira intorno alla Terra. È il Sole che la illumina.",
+  "say": "La Luna gira intorno alla Terra. È il Sole che la illumina.",
+  "sources": [
+   "space_say_moon"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "La ninfea vive sull'acqua!",
   "say": "La ninfea vive sull'acqua!",
   "sources": [
@@ -39715,6 +40495,26 @@
   "lang": "it",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Marte è tutto rosso e ha due lune piccolissime.",
+  "say": "Marte è tutto rosso e ha due lune piccolissime.",
+  "sources": [
+   "space_say_mars"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Mercurio è il pianeta più piccolo, vicinissimo al Sole.",
+  "say": "Mercurio è il pianeta più piccolo, vicinissimo al Sole.",
+  "sources": [
+   "space_say_mercury"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Metti ognuno nel cestino giusto!",
   "say": "Metti ognuno nel cestino giusto!",
   "sources": [
@@ -39729,6 +40529,16 @@
   "say": "Mi piaci tanto!",
   "sources": [
    "mascot_say_touch3"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Nettuno è il più lontano dal Sole. Lì soffiano i venti più forti.",
+  "say": "Nettuno è il più lontano dal Sole. Lì soffiano i venti più forti.",
+  "sources": [
+   "space_say_neptune"
   ]
  },
  {
@@ -40315,6 +41125,16 @@
   "lang": "it",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Questa è la Terra, la nostra casa. Il mare la fa tutta blu.",
+  "say": "Questa è la Terra, la nostra casa. Il mare la fa tutta blu.",
+  "sources": [
+   "space_say_earth"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Ricomponi l’immagine!",
   "say": "Ricomponi l’immagine!",
   "sources": [
@@ -40575,6 +41395,16 @@
   "lang": "it",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Urano rotola su un fianco, come una palla.",
+  "say": "Urano rotola su un fianco, come una palla.",
+  "sources": [
+   "space_say_uranus"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Urrà! Tutte le candeline sono spente!",
   "say": "Urrà! Tutte le candeline sono spente!",
   "sources": [
@@ -40589,6 +41419,16 @@
   "say": "Vai!",
   "sources": [
    "arena_go"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Venere è il pianeta più caldo.",
+  "say": "Venere è il pianeta più caldo.",
+  "sources": [
+   "space_say_venus"
   ]
  },
  {
@@ -43024,6 +43864,16 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "name",
+  "text": "Венера",
+  "say": "Венера.",
+  "sources": [
+   "space_venus"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
   "text": "Венесуэла",
   "say": "Венесуэла.",
   "sources": [
@@ -43567,6 +44417,16 @@
   "say": "Зелёный.",
   "sources": [
    "color_green"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Земля",
+  "say": "Земля.",
+  "sources": [
+   "space_earth"
   ]
  },
  {
@@ -44463,7 +45323,8 @@
   "text": "Луна",
   "say": "Луна.",
   "sources": [
-   "shape_moon"
+   "shape_moon",
+   "space_moon"
   ]
  },
  {
@@ -44621,6 +45482,16 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "name",
+  "text": "Марс",
+  "say": "Марс.",
+  "sources": [
+   "space_mars"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
   "text": "Маршалловы Острова",
   "say": "Маршалловы Острова.",
   "sources": [
@@ -44687,6 +45558,16 @@
   "say": "Мельница.",
   "sources": [
    "ball_w_windmill"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Меркурий",
+  "say": "Меркурий.",
+  "sources": [
+   "space_mercury"
   ]
  },
  {
@@ -44848,6 +45729,16 @@
   "say": "Непал.",
   "sources": [
    "flag:np"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Нептун",
+  "say": "Нептун.",
+  "sources": [
+   "space_neptune"
   ]
  },
  {
@@ -45624,6 +46515,16 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "name",
+  "text": "Сатурн",
+  "say": "Сатурн.",
+  "sources": [
+   "space_saturn"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
   "text": "Саудовская Аравия",
   "say": "Саудовская Аравия.",
   "sources": [
@@ -45904,6 +46805,16 @@
   "sources": [
    "animal_owl",
    "animals:owl"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Солнце",
+  "say": "Солнце.",
+  "sources": [
+   "space_sun"
   ]
  },
  {
@@ -46318,6 +47229,16 @@
   "say": "Унитаз.",
   "sources": [
    "house_w_toilet"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Уран",
+  "say": "Уран.",
+  "sources": [
+   "space_uranus"
   ]
  },
  {
@@ -46824,6 +47745,16 @@
   "say": "Южный Судан.",
   "sources": [
    "flag:ss"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Юпитер",
+  "say": "Юпитер.",
+  "sources": [
+   "space_jupiter"
   ]
  },
  {
@@ -49401,6 +50332,16 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Венера — самая горячая планета.",
+  "say": "Венера — самая горячая планета.",
+  "sources": [
+   "space_say_venus"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Вода всегда растекается ровно!",
   "say": "Вода всегда растекается ровно!",
   "sources": [
@@ -49415,6 +50356,16 @@
   "say": "Вода остужает лаву, и она становится камнем!",
   "sources": [
    "fact_stone"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Вот семья Солнца: восемь планет!",
+  "say": "Вот семья Солнца: восемь планет!",
+  "sources": [
+   "space_say_family"
   ]
  },
  {
@@ -49801,6 +50752,16 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Кольца Сатурна состоят из бесчисленных кусочков льда.",
+  "say": "Кольца Сатурна состоят из бесчисленных кусочков льда.",
+  "sources": [
+   "space_say_saturn"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Который час?",
   "say": "Который час?",
   "sources": [
@@ -49835,6 +50796,16 @@
   "say": "Лопни шарики!",
   "sources": [
    "jelly_say_balloon"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Луна летает вокруг Земли. Её освещает Солнце.",
+  "say": "Луна летает вокруг Земли. Её освещает Солнце.",
+  "sources": [
+   "space_say_moon"
   ]
  },
  {
@@ -49961,6 +50932,26 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Марс весь красный, и у него две крошечные луны.",
+  "say": "Марс весь красный, и у него две крошечные луны.",
+  "sources": [
+   "space_say_mars"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Меркурий — самая маленькая планета, совсем рядом с Солнцем.",
+  "say": "Меркурий — самая маленькая планета, совсем рядом с Солнцем.",
+  "sources": [
+   "space_say_mercury"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Молодец! Ты быстро учишься!",
   "say": "Молодец! Ты быстро учишься!",
   "sources": [
@@ -50015,6 +51006,16 @@
   "say": "Налей полную коробку воды!",
   "sources": [
    "wonder_pool"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Нептун — самая далёкая от Солнца планета. Там дуют самые сильные ветры.",
+  "say": "Нептун — самая далёкая от Солнца планета. Там дуют самые сильные ветры.",
+  "sources": [
+   "space_say_neptune"
   ]
  },
  {
@@ -50801,6 +51802,16 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Солнце — это звезда. Оно даёт нам свет и тепло.",
+  "say": "Солнце — это звезда. Оно даёт нам свет и тепло.",
+  "sources": [
+   "space_say_sun"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Спасибо! Как красиво!",
   "say": "Спасибо! Как красиво!",
   "sources": [
@@ -50891,6 +51902,16 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Уран катится на боку, как мячик.",
+  "say": "Уран катится на боку, как мячик.",
+  "sources": [
+   "space_say_uranus"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Ух ты! Обожаю свой домик!",
   "say": "Ух ты! Обожаю свой домик!",
   "sources": [
@@ -50911,10 +51932,30 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Это Земля, наш дом. Она голубая, потому что на ней много воды.",
+  "say": "Это Земля, наш дом. Она голубая, потому что на ней много воды.",
+  "sources": [
+   "space_say_earth"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Это слишком много",
   "say": "Это слишком много.",
   "sources": [
    "maths_too_much"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Юпитер — самая большая планета. Перед ним рядом поместятся одиннадцать таких планет, как Земля!",
+  "say": "Юпитер — самая большая планета. Перед ним рядом поместятся одиннадцать таких планет, как Земля!",
+  "sources": [
+   "space_say_jupiter"
   ]
  },
  {

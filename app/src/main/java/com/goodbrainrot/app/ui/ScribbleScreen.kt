@@ -57,6 +57,7 @@ import com.goodbrainrot.app.Settings
 import com.goodbrainrot.app.applyImmersive
 import com.goodbrainrot.app.audio.MenuSfx
 import com.goodbrainrot.app.audio.SoundEngine
+import com.goodbrainrot.app.data.ChildData
 import com.goodbrainrot.app.data.Profiles
 import com.goodbrainrot.app.findActivity
 import com.goodbrainrot.app.forceImmersive
@@ -136,6 +137,9 @@ internal class History<T>(private val gesture: (T) -> Int) {
     fun clear() { done.clear(); undone.clear() }
 }
 
+/** Par enfant : il a déjà gribouillé (étape de l'aventure). */
+internal const val SCRIBBLED = "scribbled"
+
 /**
  * La feuille, gardée tant que l'appli tourne : on la retrouve en revenant. Tout est noté dans le sens naturel de
  * l'appareil : quand on le tourne, le dessin reste collé à la vitre au lieu de sauter.
@@ -151,6 +155,7 @@ private object Scribble {
     private var canvas: Canvas? = null
     private var owner = ""
     private var gestures = 0
+    private var firstGesture = 0; private var noted = false
     private var next = 0
     private val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeCap = Paint.Cap.ROUND; strokeJoin = Paint.Join.ROUND }
     private val wipe = Paint().apply { xfermode = PorterDuffXfermode(PorterDuff.Mode.CLEAR) }
@@ -159,6 +164,7 @@ private object Scribble {
     fun open(w: Int, h: Int) {
         val child = Profiles.current().id
         if (child != owner) { owner = child; history.clear(); sheet = null }
+        noted = false; firstGesture = gestures
         val s = sheet
         if (s == null || s.width != w || s.height != h) {
             val b = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
@@ -191,6 +197,8 @@ private object Scribble {
         s.end()
         canvas?.let { s.draw(it, paint) }
         history.add(s)
+        // l'aventure le sait dès le troisième geste (noté tout de suite : la carte se relit avant que cet écran soit parti)
+        if (s.gesture >= firstGesture + 2 && !noted) { noted = true; if (!ChildData.flag(SCRIBBLED)) ChildData.put(SCRIBBLED to true) }
         changed()
     }
 
