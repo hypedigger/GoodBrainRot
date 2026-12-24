@@ -36,9 +36,9 @@ internal object TossArt {
         s.egg(0f, 2.00f, 0.665f, 0.062f, 0.045f, 0.045f, Look.of(0x3A4256, 0.9f), 0.01f, HEAD)
         for (k in 0..1) { val e = if (k == 0) 1f else -1f
             // bras ramenés devant, mains grises sur la massue
-            s.limb(e * 0.56f, 1.50f, 0.05f, e * 0.70f, 1.14f, 0.42f, 0.27f, 0.25f, FUR, 0.14f, ARMS); s.limb(e * 0.70f, 1.14f, 0.42f, e * 0.22f, GRIP[1] + e * 0.10f, 0.92f, 0.25f, 0.18f, FUR, 0.08f, ARMS)
-            s.egg(e * 0.09f, GRIP[1] + e * 0.115f, 0.98f, 0.19f, 0.135f, 0.18f, PAW, 0.03f, WRIST)
-            for (i in 0..2) s.ball(e * (0.03f - 0.02f * i), GRIP[1] + e * 0.125f + (i - 1) * 0.082f, 1.125f, 0.070f, PAW, 0.018f, WRIST)
+            s.limb(e * 0.56f, 1.50f, 0.05f, e * 0.70f, 1.14f, 0.42f, 0.27f, 0.25f, FUR, 0.14f, ARMS); s.limb(e * 0.70f, 1.14f, 0.42f, e * 0.22f, GRIP[1] + e * 0.15f, 0.92f, 0.25f, 0.18f, FUR, 0.08f, ARMS)
+            s.egg(e * 0.09f, GRIP[1] + e * 0.165f, 0.98f, 0.19f, 0.15f, 0.18f, PAW, 0.03f, WRIST)
+            for (i in 0..2) s.ball(e * (0.03f - 0.02f * i), GRIP[1] + e * 0.170f + (i - 1) * 0.105f, 1.125f, 0.078f, PAW, 0.012f, WRIST)
             s.limb(e * 0.33f, 0.58f, 0f, e * 0.36f, 0.26f, 0.03f, 0.33f, 0.29f, FUR, 0.10f, LEG + k); s.egg(e * 0.37f, 0.15f, 0.13f, 0.27f, 0.16f, 0.33f, SHORT, 0.08f, LEG + k)
             for (i in -1..1) s.egg(e * 0.37f + i * 0.145f, 0.095f, 0.445f - abs(i) * 0.05f, 0.075f, 0.085f, 0.085f, Look.of(0x3D4557, 0.75f), 0.02f, LEG + k)
         }
@@ -116,7 +116,7 @@ internal object TossArt {
         for (i in 0..2) s.ring(0f, 0.17f + 0.09f * i, 0f, 0.17f, 0.032f, steel, 1f, 0.01f, ax = 6f); return s
     }
     fun plate(): Sculpt { val s = Sculpt(); s.egg(0f, 0f, 0f, 0.40f, 0.07f, 0.36f, Look.of(0xFFD15C, 0.85f), 0.02f); s.ring(0f, 0.02f, 0f, 0.36f, 0.05f, Look.of(0xF0596B, 0.85f), 1f, 0.02f); return s }
-    fun mound(): Sculpt { val s = Sculpt(); val l = Look.of(0xF4F8FF, 0.12f, sss = 1f); s.egg(0f, 0f, 0f, 1.1f, 0.55f, 0.9f, l, 0.1f); s.egg(-0.55f, 0f, 0.15f, 0.7f, 0.36f, 0.7f, l, 0.25f); s.egg(0.6f, 0f, -0.1f, 0.65f, 0.42f, 0.7f, l, 0.25f); return s }
+    fun mound(): Sculpt { val s = Sculpt(); val l = Look.of(0xE9F0FF, 0.12f, sss = 1f); s.egg(0f, 0f, 0f, 1.1f, 0.55f, 0.9f, l, 0.1f); s.egg(-0.55f, 0f, 0.15f, 0.7f, 0.36f, 0.7f, l, 0.25f); s.egg(0.6f, 0f, -0.1f, 0.65f, 0.42f, 0.7f, l, 0.25f); return s }
     fun stump(): Sculpt {
         val s = Sculpt(); s.limb(0f, 0f, 0f, 0f, 0.42f, 0f, 0.44f, 0.40f, Look.of(0x8A5638, 0.3f), 0.05f); s.carve(0f, 1.5f, 0f, 1.4f, 0.95f, 1.4f, 0.03f, Look.of(0xE3B27A, 0.4f)); s.egg(0.1f, 0.62f, -0.12f, 0.38f, 0.14f, 0.30f, Look.of(0xF7FAFF, 0.15f, sss = 1f), 0.05f); return s
     }
@@ -133,7 +133,7 @@ internal object TossArt {
         { ToyMesh.sculpt(club(), 0.022f, 0.1f, ::grain) }, { ToyMesh.sculpt(snowball(), 0.05f, 0.16f) }, { ToyMesh.sculpt(fir(2), 0.085f, 0.35f) }, { ToyMesh.sculpt(fir(9), 0.085f, 0.35f) },
         { ToyMesh.sculpt(peak(4), 0.30f, 0.8f, ::snowcap) }, { ToyMesh.sculpt(sign(), 0.035f, 0.14f) }, { ToyMesh.sculpt(pennant(), 0.028f, 0.1f) }, { ToyMesh.sculpt(drum(), 0.032f, 0.14f) },
         { ToyMesh.sculpt(popper(), 0.022f, 0.08f) }, { ToyMesh.sculpt(plate(), 0.025f, 0.06f) }, { ToyMesh.sculpt(mound(), 0.06f, 0.3f) }, { ToyMesh.sculpt(stump(), 0.035f, 0.15f) },
-        { ToyMesh.field(0f, TossWorld.PERIOD_X, -26f, 23f, 96, 78, 0xF3F7FF, ::height) }, { ToyMesh.sculpt(ToyParts.star(0xFFD34E, 0.30f), 0.045f, 0.2f) }
+        { ToyMesh.field(0f, TossWorld.PERIOD_X, -26f, 23f, 96, 78, 0xE4EDFF, ::height) }, { ToyMesh.sculpt(ToyParts.star(0xFFD34E, 0.30f), 0.045f, 0.2f) }
     ) + (0..9).map { d -> { ToyMesh.sculpt(ToyParts.digit(d), 0.035f, 0.12f) } } + { ToyMesh.sculpt(fir(2), 0.125f, 0.35f) } + { ToyMesh.sculpt(fir(9), 0.125f, 0.35f) }
 }
 internal object TMesh {
