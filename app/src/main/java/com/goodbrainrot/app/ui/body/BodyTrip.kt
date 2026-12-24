@@ -32,6 +32,8 @@ internal object BodyTrip {
     /** Entrée du cœur : le couloir s'y resserre. */
     const val DOOR = 182f
     const val VALVE = 204f
+    /** Le cerveau entier, au milieu de la tête ; on le regarde depuis l'étape. */
+    const val BRAIN_S = 290f
     const val END = 300f
 
     fun cx(s: Float) = 2.2f * sin(s * 0.045f) + 1.1f * sin(s * 0.11f + 1.3f)
@@ -45,7 +47,7 @@ internal object BodyTrip {
         o[4] = bell(s, 122f, 152f, 2.5f) + bell(s, 206f, 216f, 3f) + bell(s, 246f, 266f, 3f) + step(293f, 299f, s)
         o[5] = bell(s, 152f, 182f, 1.2f) ; o[6] = bell(s, 183f, 205f, 2f); o[7] = bell(s, 216f, 246f, 3f); o[8] = bell(s, 266f, 296f, 3f)
     }
-    private val WIDTH = floatArrayOf(4.4f, 2.5f, 7.2f, 3.3f, 3.6f, 10.5f, 5.6f, 6.2f, 6.6f)
+    private val WIDTH = floatArrayOf(4.4f, 2.5f, 7.2f, 3.3f, 3.6f, 10.5f, 5.6f, 6.2f, 8.2f)
     /** Largeur moyenne du couloir, sans plis ni vagues. */
     fun radius(s: Float): Float { val z = FloatArray(9); zones(s, z); var a = 0f; var b = 0f; for (i in 0..8) { a += z[i] * WIDTH[i]; b += z[i] }; return a / b.coerceAtLeast(1e-3f) * (1 - 0.62f * bell(s, 181.2f, 184f, 0.9f)) }
 

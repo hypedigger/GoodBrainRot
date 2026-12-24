@@ -30,7 +30,7 @@ void zones(float s, out float w[9]) {
 }
 float radius(float w[9], float s, float th, out float fold) {
     float t = uTime, u = th / 6.2831853, d = 0.0, f = 0.0, q, sum = 0.0; for (int i = 0; i < 9; i++) sum += w[i];
-    float r = w[0] * 4.4 + w[1] * 2.5 + w[2] * 7.2 + w[3] * 3.3 + w[4] * 3.6 + w[5] * 10.5 + w[6] * 5.6 + w[7] * 6.2 + w[8] * 6.6;
+    float r = w[0] * 4.4 + w[1] * 2.5 + w[2] * 7.2 + w[3] * 3.3 + w[4] * 3.6 + w[5] * 10.5 + w[6] * 5.6 + w[7] * 6.2 + w[8] * 8.2;
     if (w[0] > 0.0) { d += w[0] * 0.25 * nz(vec2(u * 6.0, s * 0.3), 6.0); f += w[0] * 0.8; }
     if (w[1] > 0.0) { q = 0.5 + 0.5 * sin(s * 1.15 + th * 2.0); d += w[1] * (0.10 - 0.42 * q); f += w[1] * (0.25 + 0.75 * q); float x = s - uPulse.y; d -= w[1] * 0.85 * exp(-x * x * 0.22); }
     if (w[2] > 0.0) { q = 0.5 + 0.5 * sin(th * 8.0 + 1.6 * sin(s * 0.30 + th) + 0.9 * sin(s * 0.55 + t * 0.3)); d += w[2] * (0.35 - 0.80 * q + 0.35 * (1.0 + uPulse.w) * sin(t * 0.8 - s * 0.35 + 2.0 * sin(th))); f += w[2] * q; }
@@ -39,7 +39,7 @@ float radius(float w[9], float s, float th, out float fold) {
     if (w[5] > 0.0) { q = 0.5 + 0.5 * cos(s * 0.95 + 0.5 * sin(th)); d -= w[5] * 0.9 * q * q; f += w[5] * (0.35 + 0.65 * q); }
     if (w[6] > 0.0) { q = 0.5 + 0.5 * cos(th * 6.0 + 1.3 * sin(s * 0.24) + 0.5 * sin(s * 0.5 + th * 2.0)); d += w[6] * (0.25 - 1.0 * q); f += w[6] * (0.2 + 0.8 * q); r *= 1.0 - 0.17 * w[6] * uPulse.x; }
     if (w[7] > 0.0) { float c = cells(vec2(u * 11.0, s * 0.36), 11.0); q = sqrt(max(0.0, 1.0 - c * c / 0.33)); d += w[7] * (0.6 - 1.55 * q * (0.80 + 0.32 * uPulse.z)); f += w[7] * q; }
-    if (w[8] > 0.0) { q = sin(th * 4.0 + 1.9 * sin(s * 0.40 + 1.2 * sin(th)) + 0.8 * sin(s * 0.75 - th * 2.0)); q = 1.24 * q * q / (q * q + 0.24); d += w[8] * (1.0 - 1.5 * q); f += w[8] * q; }
+    if (w[8] > 0.0) { q = sin(th * 4.0 + 1.9 * sin(s * 0.40 + 1.2 * sin(th)) + 0.8 * sin(s * 0.75 - th * 2.0)); q = 1.24 * q * q / (q * q + 0.24); d += w[8] * (0.4 - 0.7 * q); f += w[8] * q; }
     fold = clamp(f / sum, 0.0, 1.0); r = r / sum + d / sum;
     return r * (1.0 - 0.62 * bell(s, 181.2, 184.0, 0.9)) * (1.0 + 0.012 * sin(t * 1.1 + s * 0.3));
 }
@@ -78,7 +78,7 @@ void main() {
         c += vec3(1.0, 0.85, 0.35) * (k * 3.4 + all * 1.4); glow = clamp(k + all * 0.6, 0.0, 1.0); }
     if (vMat.x > 0.01) c += vec3(0.25, 0.42, 0.75) * vMat.x * f * 0.45 * (0.6 + 0.4 * uPulse.z); // les poumons : pleins de ciel
     vec3 deep = mix(vLo, vHi, 0.72); deep = deep * deep * 1.5 + vec3(0.10, 0.03, 0.05);
-    c = mix(c, deep, 1.0 - exp(-max(dist - 9.0, 0.0) * (0.045 - 0.02 * vMat.w)));
+    c = mix(c, deep, 1.0 - exp(-max(dist - 9.0, 0.0) * (0.045 - 0.02 * vMat.w - 0.025 * vMat.y)));
     frag = vec4(sqrt(aces(c)), glow * 0.8);
 }
 """

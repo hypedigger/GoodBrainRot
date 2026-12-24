@@ -70,12 +70,12 @@ internal class BodyScene : ToyScene("Body") {
     private fun bite() { if (jawT > 0.42f) { jawT = 0f; if (chewed < 3) chewed++; chews++ } }
 
     // ---- maillages
-    private lateinit var sub: SMesh; private lateinit var screw: SMesh; private lateinit var dome: SMesh; private lateinit var apple: Array<SMesh>; private lateinit var up1: SMesh; private lateinit var low1: SMesh
+    private lateinit var sub: SMesh; private lateinit var screw: SMesh; private lateinit var dome: SMesh; private lateinit var apple: Array<SMesh>; private lateinit var mush: Array<SMesh>; private lateinit var brain: SMesh; private var ideas = FloatArray(0); private lateinit var up1: SMesh; private lateinit var low1: SMesh
     private lateinit var tongue: SMesh; private lateinit var drop: SMesh; private lateinit var cell: SMesh; private lateinit var eyes: SMesh; private lateinit var smile: SMesh; private lateinit var heart: SMesh; private lateinit var pipe: SMesh; private lateinit var leaf: SMesh; private lateinit var ball: SMesh
     private lateinit var bunny: ToyAnimal
     override fun build() {
         sub = BodyToys.sub(); screw = BodyToys.screw(); dome = BodyToys.dome(); apple = Array(3) { BodyToys.bite(it + 1) }; up1 = BodyToys.teeth(true); low1 = BodyToys.teeth(false); tongue = BodyToys.tongue(); drop = BodyToys.drop()
-        cell = BodyToys.cell(); eyes = BodyToys.cellEyes(); smile = BodyToys.cellSmile(); heart = BodyToys.heart(); pipe = BodyToys.pipe(); leaf = BodyToys.leaf(); ball = BodyToys.ball(); bunny = ToyAnimal(AnimalLook(0xF6DDBB, 0xFFF6E8, Ears.LONG, shirt = 0xFFC23D))
+        cell = BodyToys.cell(); eyes = BodyToys.cellEyes(); smile = BodyToys.cellSmile(); heart = BodyToys.heart(); pipe = BodyToys.pipe(); leaf = BodyToys.leaf(); ball = BodyToys.ball(); mush = Array(2) { BodyToys.mush(it + 1) }; brain = BodyToys.brain(); ideas = BodyToys.thoughts(THREADS, KNOTS); bunny = ToyAnimal(AnimalLook(0xF6DDBB, 0xFFF6E8, Ears.LONG, shirt = 0xFFC23D))
     }
     override val sources get() = listOf(BodyShaders.WALL_VS to BodyShaders.WALL_FS)
 
@@ -87,9 +87,16 @@ internal class BodyScene : ToyScene("Body") {
         for (k in 0..2) { out[k] = f[9 + k] * size; out[4 + k] = f[6 + k] * size; out[8 + k] = -f[3 + k] * size; out[12 + k] = f[k] + f[9 + k] * dx + f[6 + k] * dy }
         out[3] = 0f; out[7] = 0f; out[11] = 0f; out[15] = 1f
     }
+    /** Le sous-marin dans [subM] : à ([dx], [dy]) du chemin, puis ramené vers l'œil de [near] (il garde la même place à l'écran). */
+    private fun park(back: Float, dx: Float, dy: Float, size: Float, near: Float) {
+        place(s, 0f, 0f, subM, size * near); BodyTrip.frame(s, f)
+        // à l'arrêt, la place se compte depuis le centre de l'image et non depuis le chemin : le regard peut être tourné vers l'organe
+        val cx = look[0] - camP[0]; val cy = look[1] - camP[1]; val cz = look[2] - camP[2]; val l = back / sqrt(cx * cx + cy * cy + cz * cz).coerceAtLeast(1e-3f)
+        for (k in 0..2) { val road = f[k]; val gaze = camP[k] + (if (k == 0) cx else if (k == 1) cy else cz) * l; val c = road + (gaze - road) * turn; val p = c + f[9 + k] * dx + f[6 + k] * dy; subM[12 + k] = camP[k] + (p - camP[k]) * near }
+    }
     private fun smooth(a: Float, b: Float, x: Float): Float { val t = ((x - a) / (b - a)).coerceIn(0f, 1f); return t * t * (3f - 2f * t) }
     private fun frac(x: Float) = x - floor(x)
-    private val subM = FloatArray(16); private val lamp = FloatArray(3); private val shade = FloatArray(3); private val camP = FloatArray(3)
+    private val subM = FloatArray(16); private val lamp = FloatArray(3); private val shade = FloatArray(3); private val camP = FloatArray(3); private val look = FloatArray(3); private val organ = FloatArray(3); private var aimed = Place.MOUTH; private var parkX = 0f; private var parkY = 0f
     private val pose = Pose(); private val seat = FloatArray(16)
     private var tanW = 0.2f; private var tanH = 0.4f
 
@@ -114,20 +121,25 @@ internal class BodyScene : ToyScene("Body") {
 
         // ---- caméra, derrière et un peu au-dessus
         val back = if (tall) 9.4f else 7.2f; val cs = s - back; val cr = BodyTrip.radius(cs)
-        place(cs, x * 0.35f, min(0.9f, 0.26f * cr) + y * 0.35f, m); for (k in 0..2) camP[k] = m[12 + k]
-        BodyTrip.frame(s + 4f, f)
-        camera(camP[0], camP[1], camP[2], f[0] + f[9] * x * 0.3f, f[1] + f[6 + 1] * y * 0.3f, f[2], 46f, 0.25f, 130f, -offY, -offX)
+        val lx = x - parkX; val ly = y - parkY; place(cs, lx * 0.35f, min(0.9f, 0.26f * cr) + ly * 0.35f, m); for (k in 0..2) camP[k] = m[12 + k]
+        BodyTrip.frame(s + 4f, f); look[0] = f[0] + f[9] * lx * 0.3f; look[1] = f[1] + f[7] * ly * 0.3f; look[2] = f[2]
+        // à l'arrêt, l'organe est au milieu : le regard glisse vers lui, à la même distance pour ne pas faire de saut
+        if (g == null) aimed = stop else if (u > 0.5f) aimed = g
+        when (aimed) { Place.MOUTH -> place(Place.MOUTH.s + 1.4f, 0f, 0f, m); Place.HEART -> place(BodyTrip.HEART_S, 1.35f, -1.7f, m); Place.BRAIN -> place(BodyTrip.BRAIN_S, 0f, -0.2f, m); else -> place(aimed.s + 8f, 0f, 0f, m) }; for (k in 0..2) organ[k] = m[12 + k]
+        val gaze = turn * turn * (3f - 2f * turn); if (gaze > 0.001f) { var a = 0f; var b = 0f; for (k in 0..2) { a += (look[k] - camP[k]).pow(2); b += (m[12 + k] - camP[k]).pow(2) }; val r = sqrt(a / b.coerceAtLeast(1e-4f)); for (k in 0..2) look[k] += (camP[k] + (m[12 + k] - camP[k]) * r - look[k]) * gaze }
+        camera(camP[0], camP[1], camP[2], look[0], look[1], look[2], 46f, 0.25f, 130f, -offY, -offX)
 
         // ---- le sous-marin
         val rest = if (g == null) 1f else 1f - smooth(0f, 0.14f, u) * (1f - smooth(0.86f, 1f, u)); turn += (rest - turn) * min(1f, dt * 4f)
         val room = max(0.25f, BodyTrip.radius(s) - 1.5f) * 0.55f; val hw = tanW * back; val hh = tanH * back
-        val restX = if (tall) -0.40f * hw else -0.46f * hw; val chest = BodyTrip.bell(s, 154f, 171f, 5f); val restY = if (tall) (-0.42f + 0.60f * chest) * hh else (-0.36f + 0.30f * chest) * hh
-        val tx = (restX * turn).coerceIn(-room * 1.5f, room * 1.5f) + aimX * min(room, hw * 0.55f); val ty = (restY * turn).coerceIn(-room * 1.5f, room * 1.5f) + aimY * min(room, hh * 0.4f)
-        val ox = x; val k3 = min(1f, dt * 3.2f); x += (tx - x) * k3; y += (ty - y) * k3
+        val near = 1f - 0.56f * turn; val wide = room + (hw - room).coerceAtLeast(0f) * turn; val high = room + (hh - room).coerceAtLeast(0f) * turn; val restX = if (tall) -0.60f * hw else -0.62f * hw; val restY = if (tall) -0.66f * hh else -0.34f * hh
+        val tx = restX * turn + aimX * min(wide, hw * 0.55f); val ty = restY * turn + aimY * min(high, hh * 0.4f)
+        parkX = restX * turn; parkY = restY * turn; val ox = x; val k3 = min(1f, dt * 3.2f); x += (tx - x) * k3; y += (ty - y) * k3
         if (!held && g != null) { val e = exp(-dt * 0.8f); aimX *= e; aimY *= e }
         roll += ((x - ox) / max(dt, 1e-3f) * -9f - roll) * min(1f, dt * 4f)
-        val size = 0.82f * (1f - 0.30f * BodyTrip.bell(s, 174f, 187f, 2f)); val bob = 0.10f * sin(clock * 1.7f)
-        place(s, x, y + bob * turn, subM, size)
+        val size = (0.82f - (if (tall) 0.34f else 0.20f) * turn) * (1f - 0.30f * BodyTrip.bell(s, 174f, 187f, 2f)); val bob = 0.10f * sin(clock * 1.7f)
+        // [near] : la même image, plus près de l'œil ; ainsi il reste loin des parois, même dans l'œsophage
+        park(back, x, y + bob * turn, size, near)
         Matrix.rotateM(subM, 0, -128f * turn - 1.6f * roll * (1f - turn), 0f, 1f, 0f); Matrix.rotateM(subM, 0, roll.coerceIn(-28f, 28f) + 3f * sin(clock * 1.1f), 0f, 0f, 1f); Matrix.rotateM(subM, 0, 4f * sin(clock * 1.3f), 1f, 0f, 0f)
         put(sub, subM, 0.3f)
         spin += dt * (220f + 210f * abs(speed)); System.arraycopy(subM, 0, m, 0, 16); Matrix.translateM(m, 0, 0f, 0f, 1.33f); Matrix.rotateM(m, 0, spin % 360f, 0f, 0f, 1f); put(screw, m, 0.4f)
@@ -137,11 +149,11 @@ internal class BodyScene : ToyScene("Body") {
         p.solve(bunny); val w = sin(clock * 11f); val hi = if (act < 1.6f) 1f else 0f
         p.point(p.body, -0.24f, 0.50f, 0.36f, p.lh); p.point(p.body, 0.24f + 0.12f * hi, 0.50f + (0.36f + 0.05f * w) * hi, 0.36f - 0.10f * hi, p.rh); p.draw(this, bunny)
 
-        val at = subM; lamp[0] = at[12]; lamp[1] = at[13] + 0.3f; lamp[2] = at[14] - 3.2f; for (k in 0..2) shade[k] = at[12 + k]
-        lights(); shadowBox(at[12], at[13], at[14], 3.6f)
-        mouth(); food(tall); chest(); cells(tall); air()
+        val at = subM; place(s, x * (1f - 0.7f * turn), y * (1f - 0.7f * turn), m); lamp[0] = m[12]; lamp[1] = m[13] + 0.3f; lamp[2] = m[14] - 3.2f; for (k in 0..2) shade[k] = at[12 + k]
+        lights(); if (turn < 0.5f) shadowBox(at[12], at[13], at[14], 3.6f) else shadowBox(organ[0], organ[1], organ[2], if (aimed == Place.HEART) 7f else 4.6f) // garé, c'est l'organe qui porte les ombres
+        mouth(); food(tall); chest(); mind(); cells(tall); air()
         // le sujet du lieu, pour le cercle « touche-moi »
-        place(s + (if (stop == Place.HEART) 16f else 8f), 0f, 0f, m); if (!project(vp, m[12], m[13], m[14], subject)) { subject[0] = 0.5f; subject[1] = 0.5f }
+        when (stop) { Place.HEART -> place(BodyTrip.HEART_S, 1.35f, -3.4f, m); Place.BRAIN -> place(BodyTrip.BRAIN_S, 0f, 0f, m); Place.MOUTH -> place(s + 1.4f, 0f, 0f, m); else -> place(s + 8f, 0f, 0f, m) }; if (!project(vp, m[12], m[13], m[14], subject)) { subject[0] = 0.5f; subject[1] = 0.5f }
         if (g != null && u >= 1f) { stop = g; going = null; act = 99f; aimX = 0f; aimY = 0f; if (g == Place.MOUTH) chewed = 0; landed++ }
     }
 
@@ -149,8 +161,8 @@ internal class BodyScene : ToyScene("Body") {
         val l = light; BodyTrip.zones(s + 6f, zone); var t = 0f; val hi = FloatArray(3); val lo = FloatArray(3)
         for (i in 0..8) { t += zone[i]; for (k in 0..2) { hi[k] += zone[i] * HI[i * 3 + k]; lo[k] += zone[i] * LO[i * 3 + k] } }
         for (k in 0..2) { hi[k] /= t; lo[k] /= t; val d = lo[k] + (hi[k] - lo[k]) * 0.72f; l.fog[k] = d * d * 1.5f + 0.05f; l.sky[k] = 0.34f + 0.42f * hi[k]; l.ground[k] = 0.10f + 0.40f * hi[k] * hi[k]; l.rim[k] = 0.20f + 0.75f * hi[k] }
-        l.set(l.keyDir, -0.42f, 0.70f, 0.62f); l.set(l.keyCol, 2.25f, 2.05f, 1.90f); l.fogStart = 9f; l.fogK = 0.045f - 0.02f * zone[5] / t; l.expo = 0.62f
-        l.grade[0] = 0.8f; l.grade[1] = 0.22f; l.grade[2] = 1.06f; l.focusNear = 4.2f; l.blurNear = 0.42f; l.focusFar = 26f; l.blurFar = 0.05f; l.balls.fill(0f)
+        l.set(l.keyDir, -0.42f, 0.70f, 0.62f); l.set(l.keyCol, 2.25f, 2.05f, 1.90f); l.fogStart = 9f; l.fogK = 0.045f - 0.02f * zone[5] / t - 0.025f * zone[8] / t; l.expo = 0.62f
+        l.grade[0] = 0.8f; l.grade[1] = 0.22f; l.grade[2] = 1.06f; l.focusNear = 4.2f - 2.4f * turn; l.blurNear = 0.42f; l.focusFar = 26f; l.blurFar = 0.05f; l.balls.fill(0f)
     }
 
     // ---- la bouche : dents, langue, luette
@@ -164,26 +176,30 @@ internal class BodyScene : ToyScene("Body") {
 
     // ---- la bouchée de pomme : un gros morceau, des petits, puis des gouttes d'or
     private fun food(tall: Boolean) {
+        val soft = smooth(47f, 55f, s)
         val r = BodyTrip.radius(s + 7f)
         if (s < 86f) { // les morceaux
-            val count = intArrayOf(1, 3, 6, 10)[chewed]; val big = floatArrayOf(1.30f, 0.80f, 0.60f, 0.48f)[chewed] * (1f - 0.35f * smooth(48f, 60f, s)) * (1f - smooth(66f, 80f, s)); if (big < 0.02f) return
+            val count = if (soft > 0.01f) 18 else intArrayOf(1, 3, 6, 10)[chewed]; val big = floatArrayOf(1.55f, 0.98f, 0.74f, 0.58f)[chewed] * (1f - smooth(66f, 80f, s)); if (big < 0.02f) return
             val inMouth = 1f - smooth(5f, 12f, s); val belly = smooth(46f, 56f, s)
             for (k in 0 until count) {
                 val a = k * 2.399f + mix * 0.55f * belly + clock * 0.25f * (1f - inMouth); val q = if (count == 1) 0f else sqrt((k + 0.5f) / count)
                 val spread = (0.95f + 0.25f * chewed) * inMouth + (1f - inMouth) * (0.75f + (min(r - 1.6f, if (tall) 2.5f else 4.2f) - 0.75f).coerceAtLeast(0f) * belly)
                 val ds = 1.4f * inMouth + (1f - inMouth) * (7f + (frac(k * 0.618f) - 0.5f) * (7f - 2f * belly) + (if (belly > 0f) sin(mix * 0.7f + k) * belly else 0f))
                 val sx = cos(a) * q * spread; val sy = sin(a) * q * spread * (if (inMouth > 0.5f) 0.62f else 1f) + 0.10f * sin(clock * 1.5f + k)
-                place(s + ds, sx * (1f - 0.5f * jaw), sy, m, big * (0.85f + 0.3f * frac(k * 0.37f)) * (1f + 0.06f * churn * sin(mix * 5f + k)))
-                Matrix.rotateM(m, 0, (if (count == 1) 0f else k * 77f) + clock * (14f + 60f * churn) * (1f - 0.8f * inMouth), 0.3f, 1f, 0.25f); if (inMouth > 0.5f && count == 1) Matrix.rotateM(m, 0, 38f, 1f, 0f, 0f)
-                put(apple[k % 3], m, 0.5f)
+                val sz = big * (0.85f + 0.3f * frac(k * 0.37f)); place(s + ds, sx * (1f - 0.5f * jaw), sy, m)
+                // dans l'estomac, chaque bouchée fond en petites noix de compote, toutes molles
+                if (soft > 0.01f) { System.arraycopy(m, 0, n, 0, 16); val w = 0.10f + 0.14f * churn; val q = sin(mix * 3.1f + k * 1.7f); Matrix.rotateM(n, 0, k * 77f + clock * (9f + 40f * churn), 0.4f, 1f, 0.2f); val e = sz * 0.50f * soft; Matrix.scaleM(n, 0, e * (1f + w * q), e * (1f - w * q), e * (1f + w * sin(mix * 2.3f + k))); put(mush[k % 2], n, 0.45f) }
+                val whole = sz * (1f - soft); if (whole < 0.03f || k >= 10) continue; Matrix.scaleM(m, 0, whole, whole, whole)
+                Matrix.rotateM(m, 0, (if (count == 1) 24f * sin(clock * 0.6f) - 14f else k * 77f + 10f * sin(clock * 0.8f + k)) + clock * 14f * (1f - inMouth), 0.3f, 1f, 0.25f); if (count == 1) Matrix.rotateM(m, 0, 16f, 1f, 0f, 0.3f)
+                put(apple[k % 3], m, 0.30f)
             }
         }
         // les gouttes d'or : le meilleur de la pomme
-        val gut = BodyTrip.bell(s, 72f, 122f, 6f); val head = smooth(252f, 268f, s); val busy = if (g0(Place.INTESTINE) || g0(Place.BRAIN)) max(0f, 1f - act / 3.5f) else 0f
+        val gut = BodyTrip.bell(s, 72f, 122f, 6f); val head = smooth(250f, 260f, s) * (1f - smooth(266f, 272f, s)); val busy = if (g0(Place.INTESTINE)) max(0f, 1f - act / 3.5f) else 0f
         for (k in 0 until 22) {
             val h1 = frac(k * 0.618f); val h2 = frac(k * 0.414f); val t = frac(clock * 0.16f + mix * 0.10f * busy + h1); val a = k * 2.399f; var ds = 1.5f + 16f * h2
             if (gut > 0.01f || head > 0.01f) { val z = max(gut, head); val rr = BodyTrip.radius(s + ds) - 0.35f; val d = 0.35f + (rr - 0.35f) * t.pow(1.6f); val e = min(1f, t * 6f) * (1f - smooth(0.93f, 1f, t)); drop(s + ds, cos(a) * d, sin(a) * d, 0.17f * z * e * (1f + 0.4f * busy)); if (t > 0.90f) star(s + ds, cos(a) * rr, sin(a) * rr, (t - 0.90f) * 10f, z) }
-            if (k < 7) { val z = smooth(118f, 126f, s) * (1f - BodyTrip.bell(s, 146f, 178f, 4f)) * (1f - head); if (z > 0.01f) { ds = 2f + 13f * h2; val d = 0.35f * BodyTrip.radius(s + ds); drop(s + ds + sin(clock + k), cos(a + clock * 0.2f) * d, sin(a + clock * 0.2f) * d, 0.16f * z) } }
+            if (k < 7) { val z = smooth(118f, 126f, s) * (1f - BodyTrip.bell(s, 146f, 178f, 4f)) * (1f - head) * (1f - smooth(262f, 270f, s)); if (z > 0.01f) { ds = 2f + 13f * h2; val d = 0.35f * BodyTrip.radius(s + ds); drop(s + ds + sin(clock + k), cos(a + clock * 0.2f) * d, sin(a + clock * 0.2f) * d, 0.16f * z) } }
         }
     }
     private fun g0(p: Place) = stop == p && going == null
@@ -201,6 +217,19 @@ internal class BodyScene : ToyScene("Body") {
             for (k in 0..2) { place(BodyTrip.VALVE, 0f, 0f, m); Matrix.rotateM(m, 0, k * 120f + 60f, 0f, 0f, 1f); Matrix.translateM(m, 0, 0f, r, 0f); Matrix.rotateM(m, 0, -12f - 66f * open, 1f, 0f, 0f); Matrix.scaleM(m, 0, 2.55f, 2.05f, 2f); put(leaf, m, 0.8f).also { it.twoSided = true } } }
     }
 
+    // ---- la tête : le cerveau entier, ses deux moitiés roses ; les idées courent sur ses plis
+    private fun mind() {
+        if (s < 236f) return
+        place(BodyTrip.BRAIN_S, 0f, 0.35f + 0.10f * sin(clock * 0.9f), n); Matrix.rotateM(n, 0, 15f * sin(clock * 0.42f), 0f, 1f, 0f); Matrix.rotateM(n, 0, 20f + 3f * sin(clock * 0.6f), 1f, 0f, 0f)
+        val k0 = 2.15f * (1f + 0.012f * sin(clock * 1.6f) + 0.03f * spark * sin(clock * 7f)); Matrix.scaleM(n, 0, k0, k0, k0); put(brain, n, 0.6f).also { it.glow = 0.04f + 0.10f * spark * (0.6f + 0.4f * sin(clock * 6f)) }
+        for (t in 0 until THREADS) for (q in 0 until (if (spark > 0.05f) 5 else 1)) {
+            val u = frac(clock * (0.16f + 0.26f * spark) + t * 0.381f + q * 0.2f) * (KNOTS - 1); val i = u.toInt().coerceAtMost(KNOTS - 2); val e = u - i; val a = (t * KNOTS + i) * 3; val fade = sin(u / (KNOTS - 1) * PI.toFloat())
+            for (k in 0..2) seat[k] = ideas[a + k] + (ideas[a + 3 + k] - ideas[a + k]) * e; seat[3] = 1f; Matrix.multiplyMV(seat, 4, n, 0, seat, 0)
+            spot(seat[4], seat[5], seat[6], (0.30f + 0.12f * spark) * fade, false); if (spark > 0.05f) spot(seat[4], seat[5], seat[6], 0.75f * spark * fade * (0.5f + 0.5f * sin(clock * 11f + t * 2f + q * 3f)), true)
+        }
+    }
+    private fun spot(px: Float, py: Float, pz: Float, r: Float, star: Boolean) { if (lit >= LIT || r < 0.02f) return; val o = lit++ * 5; glows[o] = px; glows[o + 1] = py; glows[o + 2] = pz; glows[o + 3] = r; glows[o + 4] = if (star) 1f else 0f }
+
     // ---- les globules rigolos
     private fun cells(tall: Boolean) {
         val span = 38f
@@ -208,7 +237,7 @@ internal class BodyScene : ToyScene("Body") {
             val g = k * span / CELLS * 1.0f + flow; val ds = g - floor((g + 6f) / span) * span; val at = s + ds - 0f; val i = k * 3; marks[i + 2] = 0f
             // de vrais tours de couloir : la place dépend du tour, pour ne pas revoir deux fois le même
             val turnN = floor((g + 6f) / span); val h = frac(sin(k * 12.9898f + turnN * 4.1f) * 43758.547f)
-            val z = max(BodyTrip.bell(at, 124f, 151f, 1.5f), smooth(184f, 188f, at)) * smooth(-3.6f, -1.8f, ds) * (1f - smooth(span - 12f, span - 7f, ds)); if (z < 0.02f) continue
+            val z = max(BodyTrip.bell(at, 124f, 151f, 1.5f), BodyTrip.bell(at, 186f, 271f, 2.5f)) * smooth(-3.6f, -1.8f, ds) * (1f - smooth(span - 12f, span - 7f, ds)); if (z < 0.02f) continue
             val a = k * 2.399f + 0.25f * sin(clock * 0.5f + k); val r = BodyTrip.radius(at) - 0.9f; var d = r * (0.50f + 0.42f * h); if (ds < 3f) d = max(d, min(r, 2.0f))
             val sc = (0.50f + 0.24f * h) * z; val l = laugh[k]; val hop = sin(l * PI.toFloat())
             val px = cos(a) * d; var py = sin(a) * d + 0.14f * sin(clock * 1.9f + k * 1.7f); py += 0.35f * hop
@@ -226,8 +255,9 @@ internal class BodyScene : ToyScene("Body") {
     private fun air() {
         val z = BodyTrip.bell(s, 208f, 240f, 6f)
         if (z > 0.01f) for (k in 0 until 18) { val t = frac(clock * 0.15f + k * 0.618f); val ds = 1f + 17f * frac(k * 0.414f); val a = k * 2.399f + 0.7f; val r = BodyTrip.radius(s + ds); val d = r * (0.94f - 0.55f * t); bubble(s + ds, cos(a) * d, sin(a) * d + 0.1f * sin(clock * 2f + k), (0.14f + 0.13f * frac(k * 0.73f)) * z * min(1f, t * 7f) * (1f - smooth(0.9f, 1f, t)), 0.55f, 0.85f) }
-        val v = min(1f, abs(speed) / 4f); for (k in 0 until 7) { val t = frac(clock * 0.7f + k / 7f); bubble(s - 1.0f - 3.2f * t * v - 0.2f, x + 0.35f * sin(k * 2.4f + clock), y + 0.2f * cos(k * 1.7f) + 1.1f * t, (0.04f + 0.05f * frac(k * 0.37f)) * sin(t * PI.toFloat()) * (0.35f + 0.65f * v), 0.9f, 0.95f) }
+        val v = min(1f, abs(speed) / 4f); for (k in 0 until 7) { val t = frac(clock * 0.7f + k / 7f); wake(0.35f * sin(k * 2.4f + clock), 0.2f * cos(k * 1.7f) + 1.1f * t, 1.4f + 3.2f * t * v, (0.05f + 0.05f * frac(k * 0.37f)) * sin(t * PI.toFloat()) * (0.35f + 0.65f * v), 0.9f, 0.95f) }
     }
+    private fun wake(dx: Float, dy: Float, dz: Float, r: Float, red: Float, green: Float) { if (r < 0.005f) return; System.arraycopy(subM, 0, m, 0, 16); Matrix.translateM(m, 0, dx, dy, dz); Matrix.scaleM(m, 0, r, r, r); put(ball, m, 0f, casts = false).also { it.kind = 4f; it.tint[0] = red; it.tint[1] = green; it.tint[2] = 1f; it.tint[3] = 0.22f } }
     private fun bubble(at: Float, dx: Float, dy: Float, r: Float, red: Float, green: Float) { if (r < 0.01f) return; place(at, dx, dy, m, r); put(ball, m, 0f, casts = false).also { it.kind = 4f; it.tint[0] = red; it.tint[1] = green; it.tint[2] = 1f; it.tint[3] = 0.22f } }
 
     // ---- les parois
@@ -253,16 +283,16 @@ internal class BodyScene : ToyScene("Body") {
     override fun glow() {
         for (k in 0 until lit) { val o = k * 5; val star = glows[o + 4] > 0.5f; if (glows[o + 3] > 0.01f) sprite(glows[o], glows[o + 1], glows[o + 2], glows[o + 3], 1f, 0.80f, 0.32f, if (star) 0.9f else 0.42f, if (star) 3f else 2f, if (star) clock * 2f else 0f) }; lit = 0
         // le phare, au bout du nez
-        val c = 1.13f; val lx = subM[12] - subM[8] * c - subM[4] * 0.1f; val ly = subM[13] - subM[9] * c - subM[5] * 0.1f; val lz = subM[14] - subM[10] * c - subM[6] * 0.1f; sprite(lx, ly, lz, 0.55f, 1f, 0.92f, 0.62f, 0.55f, 2f)
+        val c = 1.13f; val lx = subM[12] - subM[8] * c - subM[4] * 0.1f; val ly = subM[13] - subM[9] * c - subM[5] * 0.1f; val lz = subM[14] - subM[10] * c - subM[6] * 0.1f; val k = sqrt(subM[0] * subM[0] + subM[1] * subM[1] + subM[2] * subM[2]); sprite(lx, ly, lz, 0.67f * k, 1f, 0.92f, 0.62f, 0.55f, 2f)
         drawFx()
     }
 
     init { load() }
 
     private companion object {
-        const val CELLS = 26; const val LIT = 60; const val NS = 210; const val NT = 190
+        const val CELLS = 26; const val LIT = 180; const val NS = 210; const val NT = 190; const val THREADS = 10; const val KNOTS = 24
         /** Couleurs des lieux (crête, creux), telles qu'à l'écran. */
-        val HI = floatArrayOf(1f, 0.36f, 0.46f, 1f, 0.30f, 0.42f, 1f, 0.44f, 0.22f, 1f, 0.42f, 0.58f, 1f, 0.15f, 0.24f, 0.74f, 0.50f, 0.80f, 1f, 0.17f, 0.32f, 0.60f, 0.60f, 1f, 1f, 0.50f, 0.70f)
-        val LO = floatArrayOf(0.72f, 0.10f, 0.22f, 0.66f, 0.05f, 0.20f, 0.80f, 0.14f, 0.05f, 0.58f, 0.09f, 0.40f, 0.62f, 0.02f, 0.12f, 0.34f, 0.12f, 0.46f, 0.52f, 0.02f, 0.18f, 0.30f, 0.18f, 0.66f, 0.46f, 0.10f, 0.50f)
+        val HI = floatArrayOf(1f, 0.36f, 0.46f, 1f, 0.30f, 0.42f, 1f, 0.44f, 0.22f, 1f, 0.42f, 0.58f, 1f, 0.15f, 0.24f, 0.74f, 0.50f, 0.80f, 1f, 0.17f, 0.32f, 0.60f, 0.60f, 1f, 0.44f, 0.46f, 0.92f)
+        val LO = floatArrayOf(0.72f, 0.10f, 0.22f, 0.66f, 0.05f, 0.20f, 0.80f, 0.14f, 0.05f, 0.58f, 0.09f, 0.40f, 0.62f, 0.02f, 0.12f, 0.34f, 0.12f, 0.46f, 0.52f, 0.02f, 0.18f, 0.30f, 0.18f, 0.66f, 0.15f, 0.13f, 0.50f)
     }
 }
