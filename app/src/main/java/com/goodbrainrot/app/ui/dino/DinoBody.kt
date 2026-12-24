@@ -30,6 +30,8 @@ internal class DinoBody(val plan: Plan, private val rnd: Random = Random(7)) {
     var lookX = 0f; var lookY = 1f; var lookZ = 3f; var look = 0f
     /** Couché 0..1 ; paupières baissées 0..1 ; joie 0..1 (yeux rieurs, queue) ; gueule ouverte 0..1. */
     var lie = 0f; var drowsy = 0f; var happy = 0f; var jaw = 0f
+    /** Yeux plissés de plaisir 0..1 : deux petits arcs. */
+    var squint = 0f
     /** Tête : baissée en plus (degrés), penchée sur le côté ; corps : appuyé d'un côté, écrasé (1 = normal), en l'air. */
     var nod = 0f; var tilt = 0f; var lean = 0f; var squash = 1f; var hop = 0f
     /** Taille (il sort petit de l'œuf) ; ébrouement 0..1. */
@@ -45,13 +47,13 @@ internal class DinoBody(val plan: Plan, private val rnd: Random = Random(7)) {
     private val headYaw = Spring(0f, 1.5f, 0.85f); private val headPitch = Spring(0f, 1.6f, 0.9f); private val roll = Spring(0f, 2.2f, 0.7f); private val down = Spring(0f, 1.6f, 0.9f)
     private val nodS = Spring(0f, 1.8f, 0.85f); private val tiltS = Spring(0f, 1.6f, 0.6f); private val leanS = Spring(0f, 1.4f, 0.6f); private val jawS = Spring(0f, 5f, 0.8f); private val bend = Spring(0f, 1.6f, 0.8f)
     private val tailYaw = Array(4) { Spring(0f, 1.9f - it * 0.22f, 0.45f) }; private val tailPitch = Array(4) { Spring(0f, 1.8f - it * 0.2f, 0.5f) }
-    private var blinkAt = 1.5f; private var blink = 0f; private var lid = 0f; private var low = 0f; private var gx = 0f; private var gy = 0f; private var gazeAt = 0f; private var driftX = 0f; private var driftY = 0f; private var wag = 0f
+    private var blinkAt = 1.5f; private var blink = 0f; private var lid = 0f; private var arc = 0f; private var gx = 0f; private var gy = 0f; private var gazeAt = 0f; private var driftX = 0f; private var driftY = 0f; private var wag = 0f
 
     val bones = FloatArray(16 * Bones.COUNT)
     private val root = FloatArray(16); private val hips = FloatArray(16); private val chest = FloatArray(16); private val neck = Array(3) { FloatArray(16) }; val head = FloatArray(16); private val tail = Array(4) { FloatArray(16) }
     private val a = FloatArray(16); private val b = FloatArray(16); private val c = FloatArray(16); private val u = FloatArray(3); private val q = FloatArray(3); private val k = FloatArray(3)
     private val hipPivot = floatArrayOf(0f, plan.body[0].b + 0.02f, -0.28f); private val chestPivot = floatArrayOf(0f, plan.body[0].b + 0.03f, 0.04f)
-    private val jawPivot = floatArrayOf(0f, plan.mouth[0] + 0.05f, plan.mouth2[0] - 0.09f)
+    private val jawPivot = floatArrayOf(0f, plan.face.mouth[1] + 0.05f, plan.face.mouth[0] - 0.06f)
     /** Des points utiles, dans le monde : centre du corps, bout du museau, sommet de la tête. */
     val belly = FloatArray(3); val snout = FloatArray(3); val crown = FloatArray(3)
 
@@ -116,11 +118,13 @@ internal class DinoBody(val plan: Plan, private val rnd: Random = Random(7)) {
     private fun mood(dt: Float) {
         blinkAt -= dt; if (blinkAt < 0f) { blink = 1f; blinkAt = if (rnd.nextFloat() < 0.2f) 0.28f else 2f + rnd.nextFloat() * 3.5f }
         blink = max(0f, blink - dt / 0.17f); val b = if (blink > 0f) sin(PI.toFloat() * blink) else 0f
-        lid += ((max(drowsy, happy * 0.04f)) - lid) * ease(5f, dt); low += (max(happy, drowsy * 0.7f) - low) * ease(6f, dt)
-        lidNow = max(lid, b); lowNow = max(low, b * 0.62f)
+        lid += (max(drowsy, squint) - lid) * ease(7f, dt); arc += ((if (squint > drowsy) smooth(0.1f, 0.6f, squint) else 0f) - arc) * ease(9f, dt)
+        lidNow = max(lid, b).coerceIn(0f, 1f); joy += (happy - joy) * ease(6f, dt)
         gazeAt -= dt; if (gazeAt < 0f) { gazeAt = 0.5f + rnd.nextFloat() * 1.8f; driftX = (rnd.nextFloat() - 0.5f) * 7f; driftY = (rnd.nextFloat() - 0.5f) * 5f }
     }
-    private var lidNow = 0f; private var lowNow = 0f
+    private var lidNow = 0f; private var joy = 0f
+    /** Le visage, pour le nuanceur : paupières, yeux en arc, bouche, sourcils ; regard x, y, joie. */
+    val face = FloatArray(8)
 
     private fun skin(bone: Int, m: FloatArray, p: FloatArray, sc: Float = 1f, sy: Float = sc) { M4.copy(m, b); if (sc != 1f || sy != 1f) M4.size(b, sc, sy, sc); M4.move(b, -p[0], -p[1], -p[2]); System.arraycopy(b, 0, bones, bone * 16, 16) }
     private fun child(out: FloatArray, parent: FloatArray, from: FloatArray, to: FloatArray) { M4.copy(parent, out); M4.move(out, to[0] - from[0], to[1] - from[1], to[2] - from[2]) }
@@ -156,9 +160,9 @@ internal class DinoBody(val plan: Plan, private val rnd: Random = Random(7)) {
         child(head, neck[nn - 1], n[nn - 1], nb); M4.ry(head, hy * rest + sh * 16f); M4.rx(head, hp * restP + nd * (if (nn == 1) 0.38f else -0.12f) + 1.6f * sin(beat * 2f + 1.2f) * w + br * 0.8f); M4.rz(head, tl * 0.75f + 4f * sin(beat) * w * 0.5f + sh * 10f)
         val hs = plan.headSize; skin(Bones.HEAD, head, nb, hs)
         M4.copy(head, a); M4.size(a, hs)
-        M4.copy(a, c); M4.move(c, jawPivot[0] - nb[0], jawPivot[1] - nb[1], jawPivot[2] - nb[2]); M4.rx(c, 25f * jawS.to(jaw, dt).coerceIn(-0.02f, 1.2f)); skin(Bones.JAW, c, jawPivot)
-        eyes(a, dt)
-        M4.point(a, plan.nostril[0] * 0f, plan.mouth[0] + 0.02f - nb[1], plan.nostril[2] - nb[2] + 0.05f, snout); M4.point(a, 0f, plan.eye[1] + 0.22f - nb[1], plan.eye[2] - 0.12f - nb[2], crown)
+        M4.copy(a, c); M4.move(c, jawPivot[0] - nb[0], jawPivot[1] - nb[1], jawPivot[2] - nb[2]); val op = jawS.to(jaw, dt).coerceIn(0f, 1.1f); M4.rx(c, plan.face.open[1] * op); skin(Bones.JAW, c, jawPivot)
+        eyes(a, dt); face[0] = lidNow; face[1] = arc; face[2] = op; face[3] = max(joy * 0.8f, op * 0.7f) * (1f - drowsy); face[4] = gx; face[5] = gy; face[6] = joy
+        val fc = plan.face; M4.point(a, 0f, fc.mouth[1] + 0.02f - nb[1], fc.nose[2] - nb[2] + 0.05f, snout); M4.point(a, 0f, fc.eye[1] + 0.22f - nb[1], fc.eye[2] - 0.12f - nb[2], crown)
 
         // ---- queue : chaque morceau suit le précédent avec un peu de retard
         val wg = max(happy, 0.15f + 0.25f * w) * (1f - 0.85f * drowsy); wag += dt * (4.2f + 6.5f * happy); val tj = plan.tail
@@ -172,23 +176,11 @@ internal class DinoBody(val plan: Plan, private val rnd: Random = Random(7)) {
         M4.point(hips, 0f, 0f, 0.28f, belly)
     }
 
+    /** L'œil part le premier, la tête le rattrape ; en rêvant, il glisse un peu. Regard : -1..1 à droite, en haut. */
     private fun eyes(headM: FloatArray, dt: Float) {
-        // l'œil part le premier, la tête le rattrape ; en rêvant, il glisse un peu
-        M4.local(headM, lookX, lookY, lookZ, u); val nb = plan.pivot; val e = plan.eye
-        val dz = max(0.2f, u[2] - (e[2] - nb[2])); val yw = if (look > 0f) (atan2(u[0], dz) / RAD).coerceIn(-17f, 17f) else 0f; val pt = if (look > 0f) (-atan2(u[1] - (e[1] - nb[1]), sqrt(dz * dz + u[0] * u[0])) / RAD).coerceIn(-14f, 12f) else 0f
-        gx += (yw + driftX - gx) * ease(16f, dt); gy += (pt + driftY - gy) * ease(16f, dt)
-        for (side in 0..1) {
-            val s = if (side == 0) 1f else -1f; q[0] = e[0] * s; q[1] = e[1]; q[2] = e[2]
-            M4.copy(headM, c); M4.move(c, q[0] - nb[0], q[1] - nb[1], q[2] - nb[2])
-            M4.copy(c, a2); M4.ry(a2, gx); M4.rx(a2, gy); skin(Bones.EYE + side, a2, q)
-            lidTurn(Bones.LID + side, s, -150f + 96f * lidNow, -20f * s * (1f - lidNow)); lidTurn(Bones.LOW + side, s, 152f - 50f * lowNow, 0f)
-        }
-    }
-    private val a2 = FloatArray(16)
-    /** Fait tourner une paupière autour de l'axe horizontal de l'œil : 0 = bien en face, négatif = remontée dans l'arcade. */
-    private fun lidTurn(bone: Int, s: Float, deg: Float, roll: Float) {
-        val lx = DinoMesh.LOOK[0] * s; val lz = DinoMesh.LOOK[2]; val l = sqrt(lx * lx + lz * lz); val az = atan2(lx / l, lz / l) / RAD
-        M4.copy(c, a2); M4.ry(a2, az); M4.rz(a2, roll); M4.rx(a2, deg); M4.rz(a2, -roll); M4.ry(a2, -az); skin(bone, a2, q)
+        M4.local(headM, lookX, lookY, lookZ, u); val nb = plan.pivot; val e = plan.face.eye; val dz = max(0.2f, u[2] - (e[2] - nb[2]))
+        val yw = if (look > 0f) (atan2(u[0], dz) / RAD / 17f).coerceIn(-1f, 1f) else 0f; val pt = if (look > 0f) (atan2(u[1] - (e[1] - nb[1]), sqrt(dz * dz + u[0] * u[0])) / RAD / 14f).coerceIn(-1f, 1f) else 0f
+        gx += (yw + driftX / 17f - gx) * ease(16f, dt); gy += (pt + driftY / 14f - gy) * ease(16f, dt)
     }
 
     /** Hanche, genou, cheville : la patte va du corps jusqu'au pied, qui ne bouge pas tant qu'il est posé. */

@@ -575,25 +575,35 @@ internal class BubblesRenderer(private val world: BubblesWorld) : GLSurfaceView.
     private val single = listOf(whole)
 
     override fun onSurfaceCreated(gl: GL10?, config: EGLConfig?) {
-        fbo = 0; fbTex = 0; lastNs = 0L
+        fbo = 0; fbTex = 0; lastNs = 0L; failed = false; decoOk = false
+        java.util.Arrays.fill(bubProgs, null); java.util.Arrays.fill(bubTried, false)
+        for (p in halves) p.bubVbo = 0
         val srcs = arrayOf(BubblesShaders.LAGOON_FS, BubblesShaders.SUNSET_FS, BubblesShaders.AURORA_FS,
             BubblesWorldsArt.CANDY_FS, BubblesWorldsArt.SPACE_FS, BubblesShaders.MENU_FS)
-        var ok = true
-        for (i in srcs.indices) {
-            val id = program(BubblesShaders.SCENE_VS, srcs[i])
-            if (id == 0) { ok = false; scenes[i] = null } else scenes[i] = SceneProg(id)
-        }
-        blitProg = program(BubblesShaders.BLIT_VS, BubblesShaders.BLIT_FS)
-        java.util.Arrays.fill(bubProgs, null); java.util.Arrays.fill(bubTried, false)
-        val soap = bubbleProgram(0)
-        partProg = program(BubblesShaders.PART_VS, BubblesShaders.PART_FS)
-        if (!ok || blitProg == 0 || soap == null || partProg == 0) { failed = true; return }
+        loader.clear()
+        for (i in srcs.indices) loader.add { scenes[i] = SceneProg(needed(program(BubblesShaders.SCENE_VS, srcs[i]))) }
+        loader.add { blitProg = needed(program(BubblesShaders.BLIT_VS, BubblesShaders.BLIT_FS)) }
+        loader.add { needed(bubbleProgram(0)?.id ?: 0) }
+        loader.add { partProg = needed(program(BubblesShaders.PART_VS, BubblesShaders.PART_FS)) }
         // la bulle surprise a ses deux shaders à elle ; si le pilote les refuse, le jeu continue simplement sans elle
-        crownProg = program(BubblesShaders.DECO_VS, BubblesShaders.CROWN_FS)
-        duckProg = program(BubblesShaders.DECO_VS, BubblesShaders.DUCK_FS)
+        loader.add { crownProg = program(BubblesShaders.DECO_VS, BubblesShaders.CROWN_FS) }
+        loader.add { duckProg = program(BubblesShaders.DECO_VS, BubblesShaders.DUCK_FS) }
+        loader.add { petProg = program(BubblesShaders.DECO_VS, BubblesWorldsArt.PET_FS) }       // (refusé : le canard vient partout)
+        loader.add { guestProg = program(BubblesShaders.DECO_VS, BubblesArt.GUEST_FS) }
+        loader.add { noiseTex = makeNoise() }
+        loader.add { places(); buffers() }
+        GLES20.glDisable(GLES20.GL_DEPTH_TEST); GLES20.glDisable(GLES20.GL_CULL_FACE)
+        GLES20.glEnable(GLES20.GL_BLEND); GLES20.glBlendFunc(GLES20.GL_ONE, GLES20.GL_ONE_MINUS_SRC_ALPHA)
+    }
+    /** Tout se prépare un petit pas par image (voir GlLoader) ; les mondes attendent. */
+    private val loader = com.goodbrainrot.app.ui.GlLoader(TAG)
+    /** Un programme sans lequel il n'y a pas de jeu (refusé : l'écran revient au dessin simple). */
+    private fun needed(id: Int): Int { if (id == 0) throw RuntimeException("shader refused"); return id }
+
+    /** Emplacements des attributs et des réglages. */
+    private fun places() {
         decoOk = crownProg != 0 && duckProg != 0
         world.noTreasure = !decoOk
-        petProg = program(BubblesShaders.DECO_VS, BubblesWorldsArt.PET_FS)       // (refusé : le canard vient partout)
         if (petProg != 0) {
             eFlip = GLES20.glGetUniformLocation(petProg, "uFlip")
             ePos = GLES20.glGetAttribLocation(petProg, "aPos"); eRes = GLES20.glGetUniformLocation(petProg, "uResD")
@@ -611,7 +621,6 @@ internal class BubblesRenderer(private val world: BubblesWorld) : GLSurfaceView.
             dDk = GLES20.glGetUniformLocation(duckProg, "uDk"); dDa = GLES20.glGetUniformLocation(duckProg, "uDa")
         }
 
-        guestProg = program(BubblesShaders.DECO_VS, BubblesArt.GUEST_FS)
         if (guestProg != 0) {
             gFlip = GLES20.glGetUniformLocation(guestProg, "uFlip")
             gPos = GLES20.glGetAttribLocation(guestProg, "aPos"); gRes = GLES20.glGetUniformLocation(guestProg, "uResD")
@@ -627,10 +636,10 @@ internal class BubblesRenderer(private val world: BubblesWorld) : GLSurfaceView.
         pCol = GLES20.glGetAttribLocation(partProg, "aCol"); pKp = GLES20.glGetAttribLocation(partProg, "aKp")
         pRes = GLES20.glGetUniformLocation(partProg, "uResP"); pFlip = GLES20.glGetUniformLocation(partProg, "uFlip")
 
-        noiseTex = makeNoise()
+    }
+    private fun buffers() {
         val ids = IntArray(2); GLES20.glGenBuffers(2, ids, 0)
         quadVbo = ids[0]; ibo = ids[1]
-        for (p in halves) p.bubVbo = 0
         whole.makeBuffers()
         val quad = floatArrayOf(-1f, -1f, 1f, -1f, -1f, 1f, 1f, 1f)
         val qb = ByteBuffer.allocateDirect(32).order(ByteOrder.nativeOrder()).asFloatBuffer().put(quad).also { it.position(0) }
@@ -647,10 +656,6 @@ internal class BubblesRenderer(private val world: BubblesWorld) : GLSurfaceView.
         sb.position(0)
         GLES20.glBindBuffer(GLES20.GL_ELEMENT_ARRAY_BUFFER, ibo)
         GLES20.glBufferData(GLES20.GL_ELEMENT_ARRAY_BUFFER, nq * 12, sb, GLES20.GL_STATIC_DRAW)
-
-        GLES20.glDisable(GLES20.GL_DEPTH_TEST); GLES20.glDisable(GLES20.GL_CULL_FACE)
-        GLES20.glEnable(GLES20.GL_BLEND); GLES20.glBlendFunc(GLES20.GL_ONE, GLES20.GL_ONE_MINUS_SRC_ALPHA)
-        failed = false
     }
 
     override fun onSurfaceChanged(gl: GL10?, width: Int, height: Int) {
@@ -689,6 +694,9 @@ internal class BubblesRenderer(private val world: BubblesWorld) : GLSurfaceView.
     }
 
     override fun onDrawFrame(gl: GL10?) {
+        if (!failed) try {
+            if (loader.step()) { lastNs = 0L; GLES20.glClearColor(0.05f, 0.30f, 0.52f, 1f); GLES20.glClear(GLES20.GL_COLOR_BUFFER_BIT); return }
+        } catch (e: Throwable) { android.util.Log.e(TAG, "init", e); failed = true }
         val now = com.goodbrainrot.app.ui.FramePacer.glTime()
         val rawDt = if (lastNs == 0L) 0f else (now - lastNs) / 1_000_000_000f
         val dt = rawDt.coerceIn(0f, 0.05f)

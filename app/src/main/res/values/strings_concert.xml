@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Music > The concert: a learned song played on stage with the band. Shown, never spoken. -->
+    <string name="activity_concert">Concert</string>
+    <string name="concert_play">Play on stage</string>
+    <string name="concert_bravo">What a concert!</string>
+    <string name="concert_other">Another song</string>
+    <string name="concert_ready">Your songs</string>
+    <string name="concert_to_learn">Learn first</string>
+</resources>

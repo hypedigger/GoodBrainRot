@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- BrainRot's house. mascot_say_* and house_w_* are spoken aloud (soft voice): see scripts/make_voice_list.py -->
+<resources>
+    <string name="house_open">The house</string>
+    <string name="house_title">BrainRot\'s house</string>
+    <string name="mascot_say_house_hello">Welcome to my house!</string>
+    <string name="mascot_say_house_thanks1">Thank you! It is so pretty!</string>
+    <string name="mascot_say_house_thanks2">Wow! I love my house!</string>
+    <string name="mascot_say_house_more">Let us play and win some coins, then we will come back!</string>
+    <string name="house_w_fridge">Fridge</string>
+    <string name="house_w_stove">Cooker</string>
+    <string name="house_w_toaster">Toaster</string>
+    <string name="house_w_table">Table</string>
+    <string name="house_w_clock">Clock</string>
+    <string name="house_w_pendant">Ceiling lamp</string>
+    <string name="house_w_sofa">Sofa</string>
+    <string name="house_w_lamp">Lamp</string>
+    <string name="house_w_rug">Rug</string>
+    <string name="house_w_tank">Aquarium</string>
+    <string name="house_w_piano">Piano</string>
+    <string name="house_w_plant">Plant</string>
+    <string name="house_w_bed">Bed</string>
+    <string name="house_w_star">Star lamp</string>
+    <string name="house_w_chest">Toy chest</string>
+    <string name="house_w_drum">Drum</string>
+    <string name="house_w_rocket">Rocket</string>
+    <string name="house_w_globe">Globe</string>
+    <string name="house_w_tub">Bathtub</string>
+    <string name="house_w_sink">Washbasin</string>
+    <string name="house_w_washer">Washing machine</string>
+    <string name="house_w_toilet">Toilet</string>
+    <string name="house_w_bubbles">Bubble bath</string>
+    <string name="house_w_mat">Bath mat</string>
+</resources>

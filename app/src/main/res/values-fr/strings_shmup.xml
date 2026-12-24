@@ -54,6 +54,7 @@
     <string name="shmup_opt_vuln">ENNEMI VULNÉRABLE À</string>
     <string name="shmup_opt_reset">PAR DÉFAUT</string>
     <string name="shmup_close">FERMER</string>
+    <string name="shmup_bomb">Bombe</string>
 
     <!-- Récap de stage -->
     <string name="shmup_tr_silver">ARGENT</string>

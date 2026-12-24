@@ -49,6 +49,13 @@ object Routes {
     const val LEARN_LESSON = "learn_lesson/{inst}/{song}"
     fun learnList(inst: String) = "learn_list/$inst"
     fun learnLesson(inst: String, song: String) = "learn_lesson/$inst/$song"
+    // Deviner › L'aventure : le chemin d'îles qui relie les activités
+    const val ADVENTURE = "adventure"
+    const val SPACE = "space"
+    // Musique › Le concert : les affiches → la scène
+    const val CONCERT = "concert"
+    const val CONCERT_PLAY = "concert/{inst}/{song}"
+    fun concert(inst: String, song: String) = "concert/$inst/$song"
 
     // Écoute
     const val ANIMAL_SOUNDS = "animal_sounds"
@@ -97,8 +104,11 @@ object Routes {
     const val BUBBLES = "bubbles"
     const val BOAT = "boat"
     const val STARS = "stars"
+    const val JUMP = "jump"
+    const val TOSS = "throw"
     const val SLING = "sling"
     const val BALL = "ball"
+    const val CUBES = "cubes"
     const val SHMUP = "shmup"
     const val VROUM = "vroum"
     const val GARDEN = "garden"
@@ -122,6 +132,8 @@ object Routes {
 
     /** Les costumes de la mascotte. */
     const val WARDROBE = "wardrobe"
+    const val PARTY = "party"
+    const val HOUSE = "house"
 
     const val PARENTS = "parents"
 
@@ -145,7 +157,7 @@ private const val FADE_MS = 160
 /** Menus calmes : la cadence d'image y baisse vite quand on ne touche à rien (voir [FramePacer]). */
 private val CALM_ROUTES = setOf(
     Routes.WARNING, Routes.HOME, Routes.HUB_MUSIC, Routes.HUB_GUESS, Routes.HUB_DEVINE, Routes.HUB_LISTEN, Routes.HUB_CREATE, Routes.HUB_LITTLE, Routes.HUB_LETTERS, Routes.HUB_MATHS,
-    Routes.LEARN, Routes.LEARN_LIST, Routes.ANIMAL_SOUNDS, Routes.VEHICLES, Routes.TROPHIES, Routes.ALBUM, Routes.WARDROBE, Routes.PARENTS, Routes.OPTIONS,
+    Routes.LEARN, Routes.LEARN_LIST, Routes.CONCERT, Routes.ANIMAL_SOUNDS, Routes.VEHICLES, Routes.TROPHIES, Routes.ALBUM, Routes.WARDROBE, Routes.PARENTS, Routes.OPTIONS,
     Routes.STORIES, Routes.BEDTIME
 )
 
@@ -251,7 +263,25 @@ fun AppNavHost() {
         ) { e ->
             val inst = LearnInstrument.of(e.arguments?.getString("inst"))
             val song = learnSongs(inst).firstOrNull { it.id == e.arguments?.getString("song") } ?: learnSongs(inst).first()
-            LearnLessonScreen(inst, song, onBack = back, onOpenReward = openReward)
+            LearnLessonScreen(inst, song, onBack = back, onOpenReward = openReward, onStage = { openReward(Routes.concert(inst.key, song.id)) })
+        }
+        composable(Routes.ADVENTURE) { com.goodbrainrot.app.ui.adventure.AdventureScreen(openActivity, back) }
+        composable(Routes.SPACE) { com.goodbrainrot.app.ui.space.SpaceScreen(openActivity, back) }
+        composable(Routes.CONCERT) {
+            com.goodbrainrot.app.ui.concert.ConcertListScreen(
+                onPlay = { i, s -> openActivity(Routes.concert(i.key, s)) }, onLearn = { i, s -> openActivity(Routes.learnLesson(i.key, s)) }, onBack = back
+            )
+        }
+        composable(
+            Routes.CONCERT_PLAY,
+            arguments = listOf(navArgument("inst") { type = NavType.StringType }, navArgument("song") { type = NavType.StringType })
+        ) { e ->
+            val inst = LearnInstrument.of(e.arguments?.getString("inst"))
+            val song = learnSongs(inst).firstOrNull { it.id == e.arguments?.getString("song") } ?: learnSongs(inst).first()
+            // (« un autre morceau » : les affiches, déjà ouvertes juste derrière ou non)
+            com.goodbrainrot.app.ui.concert.ConcertScreen(inst, song, onBack = back, onOtherSong = {
+                if (navAllowed() && !navController.popBackStack(Routes.CONCERT, inclusive = false)) navController.navigate(Routes.CONCERT) { popUpTo(Routes.CONCERT_PLAY) { inclusive = true } }
+            }, onOpenReward = openReward)
         }
 
         // Écoute
@@ -295,6 +325,9 @@ fun AppNavHost() {
         composable(Routes.BOAT) { com.goodbrainrot.app.ui.boat.BoatScreen(onBack = back) }
         composable(Routes.ARENA) { com.goodbrainrot.app.ui.arena.ArenaScreen(onBack = back, onOpenActivity = openActivity, onOpenReward = openReward) }
         composable(Routes.STARS) { StarsScreen(onBack = back) }
+        composable(Routes.CUBES) { com.goodbrainrot.app.ui.cubes.CubeScreen(onBack = back, onOpenReward = openReward) }
+        composable(Routes.JUMP) { com.goodbrainrot.app.ui.jump.JumpScreen(onBack = back, onOpenReward = openReward) }
+        composable(Routes.TOSS) { com.goodbrainrot.app.ui.toss.TossScreen(onBack = back, onOpenReward = openReward) }
         composable(Routes.BALL) { com.goodbrainrot.app.ui.ball.BallScreen(onBack = back, onOpenReward = openReward) }
         composable(Routes.JELLY) { com.goodbrainrot.app.ui.jelly.JellyScreen(onBack = back, onOpenReward = openReward) }
         composable(Routes.SLING) { com.goodbrainrot.app.ui.sling.SlingScreen(onBack = back, onOpenReward = openReward) }
@@ -312,6 +345,8 @@ fun AppNavHost() {
         composable(Routes.STORIES) { com.goodbrainrot.app.ui.popup.StoriesScreen(onBack = back, onAlbum = { openActivity(Routes.album()) }, onGoal = openActivity) }
         composable(Routes.BEDTIME) { com.goodbrainrot.app.ui.popup.BedtimeScreen(onBack = back) }
         composable(Routes.WARDROBE) { com.goodbrainrot.app.ui.mascot.WardrobeScreen(onOpenActivity = openActivity, onBack = back) }
+        composable(Routes.HOUSE) { com.goodbrainrot.app.ui.house.HouseScreen(onBack = back) }
+        composable(Routes.PARTY) { com.goodbrainrot.app.ui.party.PartyScreen(onBack = back) }
         composable(Routes.DRAWING) { DrawingScreen(onBack = back) }
         composable(Routes.SCRIBBLE) { ScribbleScreen(onBack = back) }
         composable(Routes.MATTER) { com.goodbrainrot.app.ui.matter.MatterScreen(onBack = back) }

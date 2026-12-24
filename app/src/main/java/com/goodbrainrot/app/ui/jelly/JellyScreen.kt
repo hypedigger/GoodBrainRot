@@ -73,6 +73,8 @@ import com.goodbrainrot.app.data.HighScores
 import com.goodbrainrot.app.data.Profiles
 import com.goodbrainrot.app.data.Rewards
 import com.goodbrainrot.app.ui.BackButton
+import com.goodbrainrot.app.ui.GamePauseMenu
+import com.goodbrainrot.app.ui.rememberGamePause
 import com.goodbrainrot.app.ui.BigStars
 import com.goodbrainrot.app.ui.DarkEdges
 import com.goodbrainrot.app.ui.PaperTitle
@@ -155,7 +157,8 @@ fun JellyScreen(onBack: () -> Unit, onOpenReward: (String) -> Unit) {
     }
     fun aim() { sound.say(goals.flatMap { g -> listOf(context.getString(goalText(g))) + (if (g.type == JGoalType.ANIMAL || g.type == JGoalType.EGG) listOf("${g.count}") else emptyList()) }); speak++ }
     fun start(n: Int) {
-        sound.hush(); level = n; result = null; mode = JellyWorld.PLAY; par = 0
+        sound.hush(); if (n != level || mode != JellyWorld.PLAY) par = 0      // (« recommencer » : la référence du niveau reste bonne)
+        level = n; result = null; mode = JellyWorld.PLAY
         synchronized(world) { world.startLevel(n, band, System.nanoTime()); goals = world.board!!.goals }
         intro = goals.isNotEmpty()
         if (goals.isNotEmpty()) aim()
@@ -185,7 +188,9 @@ fun JellyScreen(onBack: () -> Unit, onOpenReward: (String) -> Unit) {
             else -> toMap()
         }
     }
-    BackHandler(enabled = mode != JellyWorld.MAP) { leave() }
+    BackHandler(enabled = mode != JellyWorld.MAP && mode != JellyWorld.PLAY) { leave() }
+    val pause = rememberGamePause(mode == JellyWorld.PLAY)
+    LaunchedEffect(pause.open) { if (pause.open) sound.quiet() }
 
     LaunchedEffect(Unit) { val s = stars; synchronized(world) { world.toMap(s, JellyProgress.open(s), jump = false) } }
     LaunchedEffect(level, mode) { if (mode == JellyWorld.PLAY && level > 0) par = withContext(Dispatchers.Default) { JellyLevels.par(JellyLevels.of(level), band) } }
@@ -263,8 +268,9 @@ fun JellyScreen(onBack: () -> Unit, onOpenReward: (String) -> Unit) {
                     JellyEnd(r, land, big, onNext = { if (r.level in 1 until JellyLevels.COUNT) start(r.level + 1) else toMap() }, onReplay = { start(r.level) }, onMap = { toMap() }, onOpenReward = onOpenReward)
                 }
             }
-            BackButton(onBack = { leave() }, modifier = Modifier.align(Alignment.TopStart))
+            BackButton(onBack = { if (mode == JellyWorld.PLAY) pause.show() else leave() }, modifier = Modifier.align(Alignment.TopStart))
         }
+        GamePauseMenu(pause, Color(0xFF7A3FA8), onRestart = { start(level) }, onQuit = { leave() })
     }
 }
 

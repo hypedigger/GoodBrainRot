@@ -20,6 +20,15 @@ object AudioGuard {
     private var manager: AudioManager? = null
     private var foreground = false
     private var silenced = false          // au premier plan, mais prié de se taire
+    private var quiet = false             // état appliqué : plus aucun son
+    private var resumeInPlace = false     // la musique reprend où un menu pause l'a arrêtée
+
+    /** Menu pause d'un jeu ouvert : musique et sons s'arrêtent, et reviennent à la reprise (fil principal). */
+    var gamePaused = false
+        set(v) { field = v; if (v) resumeInPlace = true; apply() }
+    /** Son coupé depuis le menu pause d'un jeu, tant qu'on est dans un jeu (fil principal). */
+    var gameMuted = false
+        set(v) { field = v; apply() }
 
     private val onFocus = AudioManager.OnAudioFocusChangeListener { change ->
         when (change) {
@@ -51,14 +60,14 @@ object AudioGuard {
         if (manager == null) manager = app.getSystemService(Context.AUDIO_SERVICE) as AudioManager
         if (!foreground) app.registerReceiver(unplugged, IntentFilter(AudioManager.ACTION_AUDIO_BECOMING_NOISY))
         foreground = true
-        if (ask()) speakAgain() else { silenced = false; hush() }
+        if (ask()) speakAgain() else hush()
     }
 
     fun onPause(context: Context) {
         if (foreground) try { context.applicationContext.unregisterReceiver(unplugged) } catch (_: IllegalArgumentException) {}
         foreground = false
-        hush()
         silenced = false
+        apply()
         manager?.abandonAudioFocusRequest(request)
     }
 
@@ -67,18 +76,16 @@ object AudioGuard {
 
     private fun ask(): Boolean = manager?.requestAudioFocus(request) != AudioManager.AUDIOFOCUS_REQUEST_FAILED
 
-    private fun speakAgain() {
-        silenced = false
-        SoundEngine.appPaused = false
-        GameMusic.resume()
-    }
+    private fun speakAgain() { silenced = false; apply() }
+    private fun hush() { silenced = true; apply() }
 
-    /** Coupe tout ce qui joue et bloque les sons suivants (un quiz repose sa question même sans toucher). */
-    private fun hush() {
-        if (silenced) return
-        silenced = true
-        SoundEngine.appPaused = true
-        GameMusic.pause()
-        SoundEngine.stopAll()
+    /** Coupe tout ce qui joue et bloque les sons suivants (un quiz repose sa question même sans toucher), ou rend la parole. */
+    private fun apply() {
+        val q = !foreground || silenced || gamePaused || gameMuted
+        if (q == quiet) return
+        quiet = q
+        SoundEngine.appPaused = q
+        if (q) { GameMusic.pause(); SoundEngine.stopAll() }
+        else { GameMusic.resume(resumeInPlace); resumeInPlace = false }
     }
 }

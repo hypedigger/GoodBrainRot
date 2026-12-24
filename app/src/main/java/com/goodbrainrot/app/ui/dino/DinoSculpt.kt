@@ -133,8 +133,7 @@ internal object Bones {
     const val HIPS = 0; const val CHEST = 1; const val NECK = 2          // 2, 3, 4
     const val HEAD = 5; const val JAW = 6; const val TAIL = 7            // 7 à 10
     const val LEG = 11                                                  // avant gauche 11-13, avant droite 14-16, arrière gauche 17-19, arrière droite 20-22
-    const val EYE = 23; const val LID = 25; const val LOW = 27           // gauche, droite
-    const val COUNT = 29
+    const val COUNT = 23
     fun leg(i: Int, part: Int) = LEG + i * 3 + part
-    fun other(b: Int): Int = when (b) { in 11..13 -> b + 3; in 17..19 -> b + 3; EYE, LID, LOW -> b + 1; else -> b }
+    fun other(b: Int): Int = when (b) { in 11..13 -> b + 3; in 17..19 -> b + 3; else -> b }
 }

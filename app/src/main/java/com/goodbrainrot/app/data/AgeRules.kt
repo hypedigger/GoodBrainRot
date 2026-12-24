@@ -41,11 +41,19 @@ object AgeRules {
     class Dino(val knocks: Int, val facts: Int)
 
     /**
+     * Cubidou : [kit] la boîte de matières (0 six, 1 quatorze, 2 toutes), [plans] le niveau des plans proposés, [hint]
+     * secondes d'hésitation avant que les cubes manquants d'un plan se montrent (0 : toujours visibles).
+     */
+    class Cubes(val kit: Int, val plans: Int, val hint: Float)
+
+    /**
      * [answers] / [flagAnswers] : réponses proposées, par niveau du profil (« jusqu'au niveau N → tant »).
      * [windows] : quiz dont le contenu démarre réduit (les autres montrent tout).
      * [hidden] : activités masquées (routes, ou [HARD_SONGS]), qu'un parent peut réafficher.
      * [vroumDifficulty] : 0 facile, 1 moyen, 2 difficile. [arcadeSeconds] : durée d'une partie (Bulles, Pluie d'étoiles).
+     * [jump] : Saut vers les étoiles, voir [Jump].
      * [matters] : richesse de la boîte à matières (1 : six matières douces, 2 : dix, 3 : toutes, voir ui.matter.Matter).
+     * [toss] : Le grand lancer, voir [Toss].
      * [stars] : part de bonnes réponses du premier coup pour deux, puis trois étoiles (voir [QuizRules.starTargets]).
      */
     class Rules(
@@ -57,8 +65,33 @@ object AgeRules {
         val arcadeSeconds: Int,
         val stars: Pair<Float, Float> = 0.5f to 0.8f,
         val jelly: Jelly = Jelly(kinds = 0, maxKinds = 5, goal = 1f, hint = 5f, luck = 0.18f),
+        val dino: Dino = Dino(knocks = 3, facts = 7),
+        val cubes: Cubes = Cubes(kit = 2, plans = 2, hint = 12f),
         val matters: Int = 3,
-        val dino: Dino = Dino(knocks = 3, facts = 7)
+        val jump: Jump = Jump(),
+        val toss: Toss = Toss()
+    )
+
+    /**
+     * Le grand lancer. [window] : secondes d'écart permises autour du bon moment ; [patient] : touché trop tôt, le yéti
+     * attend l'instant au lieu de rater ; [floor] : force du coup le moins bien ajusté. [metre] : longueur de piste d'une
+     * unité affichée, [posts] : un panneau toutes les tant d'unités (1 : on compte les panneaux). [puffs] : coups de vent
+     * à donner en vol. [tricks] : glace et congères en plus des tambours. [bars] : la question montre aussi les longueurs.
+     */
+    class Toss(
+        val window: Float = 0.30f, val floor: Float = 0.35f, val patient: Boolean = false, val period: Float = 2.2f,
+        val metre: Float = 0.5f, val posts: Int = 10, val puffs: Int = 1, val tricks: Boolean = true, val bars: Boolean = true, val throws: Int = 3
+    )
+
+    /**
+     * Saut vers les étoiles. [saves] : rattrapages par la montgolfière avant la fin (-1 : toujours). [goal] : nuage où
+     * l'ascension s'achève sur la lune (0 : sans fin). [magnet] : aide à viser le nuage suivant (0 à 1). [half] :
+     * demi-largeur où l'on se pose. [forks] : deux nuages côte à côte, un seul porte le bon nombre. [tricks] : nuages
+     * qui voyagent ou qui fondent. [counts] : de combien en combien on compte, une ascension après l'autre.
+     */
+    class Jump(
+        val saves: Int = 3, val goal: Int = 0, val magnet: Float = 0.5f, val half: Float = 1.15f, val gap: Float = 2.2f,
+        val forks: Boolean = true, val tricks: Boolean = false, val counts: List<Int> = listOf(1)
     )
 
     private const val MAX = Int.MAX_VALUE
@@ -95,8 +128,11 @@ object AgeRules {
             arcadeSeconds = 60,                      // deux fois plus long : les étoiles accélèrent deux fois moins vite
             stars = 0.5f to 0.7f,                    // plus doux : trois étoiles dès 7 sur 10
             jelly = Jelly(kinds = -1, maxKinds = 4, goal = 0.6f, hint = 3f, luck = 0.25f),
-            matters = 1,                             // sable, eau, graines, neige, cuillère : ni feu ni lave
-            dino = Dino(knocks = 2, facts = 4)
+            dino = Dino(knocks = 2, facts = 4),
+            cubes = Cubes(kit = 0, plans = 0, hint = 0f),
+            matters = 1,                              // sable, eau, graines, neige, cuillère : ni feu ni lave
+            jump = Jump(saves = -1, goal = 20, magnet = 1f, half = 1.35f, gap = 2.0f, forks = false),
+            toss = Toss(window = 0.55f, floor = 0.6f, patient = true, period = 2.6f, metre = 5.5f, posts = 1, puffs = 2, tricks = false)
         ),
         AgeBand.AGE_5_6 to Rules(
             answers = LEGACY.answers,
@@ -105,8 +141,9 @@ object AgeRules {
             hidden = listOf(Routes.SHMUP, Routes.HUB_MATHS),
             vroumDifficulty = 0,
             arcadeSeconds = 30,
-            matters = 2,
-            dino = Dino(knocks = 3, facts = 6)
+            dino = Dino(knocks = 3, facts = 6),
+            cubes = Cubes(kit = 1, plans = 1, hint = 6f),
+            matters = 2
         ),
         AgeBand.AGE_7_PLUS to Rules(
             answers = listOf(2 to 6, MAX to 8),
@@ -116,7 +153,9 @@ object AgeRules {
             vroumDifficulty = 1,
             arcadeSeconds = 30,
             stars = 0.6f to 0.9f,
-            jelly = Jelly(kinds = 1, maxKinds = 6, goal = 1.3f, hint = 8f, luck = 0.16f)
+            jelly = Jelly(kinds = 1, maxKinds = 6, goal = 1.3f, hint = 8f, luck = 0.16f),
+            jump = Jump(saves = 2, magnet = 0.2f, half = 1.05f, gap = 2.4f, tricks = true, counts = listOf(1, 2, 5, 10)),
+            toss = Toss(window = 0.20f, floor = 0.15f, period = 1.9f, puffs = 2, bars = false)
         )
     )
 

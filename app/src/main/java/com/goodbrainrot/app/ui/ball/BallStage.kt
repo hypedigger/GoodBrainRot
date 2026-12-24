@@ -22,7 +22,7 @@ import kotlin.math.tan
 // ===========================================================================
 
 /** Une ville prête à dessiner : les règles, le plan du sol en image, le relief. */
-internal class BallScene(val sim: BallSim, val show: Boolean) {
+internal class BallScene(val sim: BallSim, val show: Boolean, val ticket: Int = 0) {
     val town = sim.town
     val span = 2f * (town.radius + 6f)
     val map: ByteBuffer
@@ -100,12 +100,14 @@ internal class BallStage {
             try {
                 val t0 = System.nanoTime(); val tw = BallTown.of(town); val sim = BallSim(tw, questMax, if (show) (System.nanoTime() % 1000).toInt() else 7)
                 if (show) { sim.r = 2.4f; sim.rv = 2.4f; sim.x = tw.showX; sim.z = tw.showZ; while (sim.step < tw.steps.size && sim.r >= BallKinds.ALL[tw.steps[sim.step]].need) sim.step++ }
-                val s = BallScene(sim, show); if (token == ticket) pending = s
+                val s = BallScene(sim, show, token); if (token == ticket) pending = s
                 Log.i("Ball", "town $town ready in ${(System.nanoTime() - t0) / 1_000_000} ms, ${sim.o.n} objects")
             } catch (e: Throwable) { Log.e("Ball", "town", e); broken = true }
         }, "ball-town").apply { priority = Thread.NORM_PRIORITY - 1; start() }
     }
     @Volatile private var ticket = 0
+    /** La ville demandée en dernier est celle qu'on voit. */
+    val fresh: Boolean get() = scene?.ticket == ticket
 
     fun adopt(): Boolean {
         val s = pending ?: return false; pending = null; scene = s; mode = if (s.show) Mode.SHOW else Mode.INTRO; t = 0f; fx.clear(); props.clear(); extras = 0; hurry = false; fx0 = -1f
