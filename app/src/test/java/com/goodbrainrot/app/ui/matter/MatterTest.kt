@@ -211,6 +211,17 @@ class MatterTest {
         assertEquals(water, b.sim.total { b.sim.water[it] }, water * 0.15f)
     }
 
+    /** Enregistrée au milieu d'un vidage ou d'un retour en arrière, la boîte doit l'être encore une fois à la fin. */
+    @Test fun what_ends_after_a_save_asks_for_another_one() {
+        val b = box(); b.pour(Matter.SAND, 1.5f, 2f, 1f); b.run(1f)
+        b.empty(); b.run(0.5f); assertTrue(b.drain > 0f); b.dirty = false
+        b.run(4f); assertEquals(0f, b.drain, 0f); assertTrue(b.dirty)
+        assertTrue(b.undo()); b.run(0.1f); b.dirty = false
+        b.run(0.4f); assertTrue(b.dirty)
+        b.dirty = false; val t = b.toys[0]; b.press(0, Matter.SAND, t.x, t.z); assertEquals(0, b.pours[0].toy); b.run(0.1f); b.release(0)
+        assertTrue(b.dirty)
+    }
+
     @Test fun a_box_survives_saving_and_a_change_of_grid() {
         val a = MatterBox(96, 128); a.welcome()
         a.pour(Matter.LAVA, 0.8f, 0.8f, 1f)

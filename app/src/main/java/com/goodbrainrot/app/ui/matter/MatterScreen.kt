@@ -179,6 +179,7 @@ private fun MatterTable(lowEnd: Boolean, onBack: () -> Unit, onBroken: () -> Uni
     // ce que raconte le rendu, une fois par image
     LaunchedEffect(link) {
         var met = -1
+        val told = ArrayDeque<Wonder>(); var praise = 0L      // merveilles gagnées à raconter, l'une après l'autre
         while (true) withFrameNanos {
             val now = SystemClock.uptimeMillis()
             if (link.failed) onBroken()
@@ -189,11 +190,11 @@ private fun MatterTable(lowEnd: Boolean, onBack: () -> Unit, onBroken: () -> Uni
             if (link.metKnown) {
                 // seulement ce que l'enfant vient de faire, pas ce que la boîte contenait déjà
                 val fresh = (if (met < 0) 0 else link.met and met.inv()) or bloomed; met = link.met
-                if (fresh != 0) for (w in wonders) if (fresh and (1 shl w.ordinal) != 0 && MatterHome.achieve(w)) {
-                    goal = w; Settings.addCoins(Rewards.WONDER)
+                if (fresh != 0) for (w in wonders) if (fresh and (1 shl w.ordinal) != 0 && MatterHome.achieve(w)) { Settings.addCoins(Rewards.WONDER); told.add(w) }
+                if (told.isNotEmpty() && now >= praise) {
+                    val w = told.removeFirst(); goal = w; praise = now + 6500
                     note = Note(facts.getValue(w), RECIPES.getValue(w).makes, Rewards.WONDER); noteUntil = now + 6500
                     link.orders.add(MatterLink.CHEER); SoundEngine.playMagic(); Tts.speak(facts.getValue(w))
-                    break
                 }
             }
             if (note != null && now > noteUntil) { note = null; wonders.firstOrNull { it !in MatterHome.done }?.let { goal = it } }
