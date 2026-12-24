@@ -460,6 +460,27 @@ Salamander Grand Piano (Alexander Holm); nothing in the source repository suppor
 | `instruments/acoustic/*.ogg` | [tonejs-instruments](https://github.com/nbrosowsky/tonejs-instruments) (acoustic guitar) | Nicholaus P. Brosowsky; recordings: University of Iowa | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0) |
 | `instruments/nylon/*.ogg` | [tonejs-instruments](https://github.com/nbrosowsky/tonejs-instruments) (nylon guitar) | Nicholaus P. Brosowsky; recordings: Quartertone (Freesound) | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0) |
 
+### Concert band (`assets/concert/`)
+
+Real recordings, several strengths and takes per note, prepared by `scripts/build_concert_samples.py` (trimmed, tuned,
+levelled, equalised, encoded as Vorbis). Each source repository carries its own CC0 1.0 licence file, which the script checks.
+
+<!-- app: group=sounds section=instruments dir=concert changes=audio -->
+
+| Local file | Source | Author | License |
+|---|---|---|---|
+| `concert/piano/*.ogg`, `concert/xylophone/*.ogg`, `concert/vibes/*.ogg`, `concert/glock/*.ogg` | [VCSL](https://github.com/sgossner/VCSL) (grand piano, xylophone, vibraphone, glockenspiel) | Versilian Studios | CC0 1.0 |
+| `concert/clarinet/*.ogg` | [VSCO 2 Community Edition](https://github.com/sgossner/VSCO-2-CE) (clarinet) | Versilian Studios | CC0 1.0 |
+| `concert/bass/*.ogg` | [D. Smolken's double bass](https://github.com/sfzinstruments/dsmolken.double-bass) (plucked) | D. Smolken | CC0 1.0 |
+| `concert/archtop/*.ogg` | [Shinyguitar](https://github.com/sfzinstruments/karoryfer.shinyguitar) (archtop guitar) | Karoryfer | CC0 1.0 |
+| `concert/nylon/*.ogg` | [Spanish Classical Guitar](https://github.com/freepats/spanish-classical-guitar) | FreePats project | CC0 1.0 |
+| `concert/ukulele/*.ogg`, `concert/drums/knock_*.ogg` | [Ukulele](https://github.com/freepats/ukulele1) | Mateusz Dąbrowski, FreePats project | CC0 1.0 |
+| `concert/accordion/*.ogg` | [Button Accordion HN](https://github.com/freepats/button-accordion-HN) | Jeff Stauffer, michael02022, FreePats project | CC0 1.0 |
+| `concert/drums/kick_*.ogg`, `concert/drums/snare_*.ogg`, `concert/drums/hatfoot_*.ogg`, `concert/drums/hat_*.ogg`, `concert/drums/crash_*.ogg`, `concert/drums/stir_*.ogg` | [Swirly Drums](https://github.com/sfzinstruments/karoryfer.swirly-drums) (drums played with brushes) | Karoryfer | CC0 1.0 |
+| `concert/drums/shaker_*.ogg`, `concert/drums/tambourine_*.ogg`, `concert/drums/sleigh_*.ogg`, `concert/drums/triangle_*.ogg`, `concert/drums/stick_*.ogg` | [Virtuosity Drums](https://github.com/sfzinstruments/virtuosity_drums) (small percussion) | Versilian Studios, Karoryfer | CC0 1.0 |
+| `concert/drums/snap_*.ogg` | [Body Percussion](https://github.com/sfzinstruments/body_percussion) | sfzinstruments | CC0 1.0 |
+| `concert/drums/claps_*.ogg`, `concert/drums/applause_*.ogg` | [Body Percussion](https://github.com/sfzinstruments/body_percussion) and [VCSL](https://github.com/sgossner/VCSL) (single hand claps, layered into an audience) | sfzinstruments, Versilian Studios | CC0 1.0 |
+
 ## Recordings mixed into the music
 
 <!-- app: group=music dir=raw changes=mixed -->

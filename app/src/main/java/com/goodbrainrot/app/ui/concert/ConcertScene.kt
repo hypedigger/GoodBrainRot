@@ -400,7 +400,7 @@ internal class ConcertScene(private val whites: IntRange, private val xylophone:
         Matrix.setIdentityM(km, 0); Matrix.translateM(km, 0, 0f, RISE, DZ); put(kitM, km, 0.3f)
         val kick = att[Drum.KICK.ordinal]
         System.arraycopy(km, 0, m, 0, 16); Matrix.translateM(m, 0, 0f, 0.42f, 0.305f); val ks = 1f + 0.025f * kick; Matrix.scaleM(m, 0, ks, ks, 1f + 1.6f * kick * cos(clock * 70f)); put(kickHeadM, m, 0.4f)
-        val hat = max(att[Drum.HAT.ordinal], max(att[Drum.SHAKER.ordinal], att[Drum.RIDE.ordinal])); val snare = max(att[Drum.SNARE.ordinal], att[Drum.RIM.ordinal]); val crash = att[Drum.CRASH.ordinal]
+        val hat = max(att[Drum.HAT.ordinal], att[Drum.SHAKER.ordinal]); val snare = max(att[Drum.SNARE.ordinal], att[Drum.RIM.ordinal]); val crash = att[Drum.CRASH.ordinal]
         for (k in 0..1) { System.arraycopy(km, 0, m, 0, 16); Matrix.translateM(m, 0, -0.82f, 0.72f + k * (0.045f + 0.02f * (1f - hat)), 0.02f); Matrix.rotateM(m, 0, if (k == 0) 180f else 4f * hat * sin(clock * 50f), 1f, 0f, 0f); put(hatM, m, 0f) }
         crashV += -crashSw * dt * 120f; crashV *= exp(-dt * 2.2f); crashSw += crashV * dt * 6f; crashSw = crashSw.coerceIn(-22f, 22f)
         System.arraycopy(km, 0, m, 0, 16); Matrix.translateM(m, 0, 0.86f, 1.12f, 0.06f); Matrix.rotateM(m, 0, 12f + crashSw, 1f, 0f, 0.3f); put(crashM, m, 0f)
