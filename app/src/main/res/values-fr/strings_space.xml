@@ -13,7 +13,7 @@
     <string name="space_uranus">Uranus</string>
     <string name="space_neptune">Neptune</string>
     <string name="space_family">La famille du Soleil</string>
-    <string name="space_launch">Décoller !</string>
+    <string name="space_launch">Décoller !</string>
     <string name="space_next">Étape suivante</string>
     <string name="space_faster">Plus vite</string>
     <string name="space_home">Retour à la maison</string>
@@ -23,9 +23,9 @@
     <string name="space_say_earth">C’est la Terre, notre maison. La mer la rend toute bleue.</string>
     <string name="space_say_moon">La Lune tourne autour de la Terre. C’est le Soleil qui l’éclaire.</string>
     <string name="space_say_mars">Mars est toute rouge, et elle a deux toutes petites lunes.</string>
-    <string name="space_say_jupiter">Jupiter est la plus grande planète. Onze Terres tiennent côte à côte devant elle !</string>
+    <string name="space_say_jupiter">Jupiter est la plus grande planète. Onze Terres tiennent côte à côte devant elle !</string>
     <string name="space_say_saturn">Les anneaux de Saturne sont faits d’innombrables morceaux de glace.</string>
     <string name="space_say_uranus">Uranus roule sur le côté, comme une balle.</string>
     <string name="space_say_neptune">Neptune est la plus loin du Soleil. Il y souffle les vents les plus forts.</string>
-    <string name="space_say_family">Voici la famille du Soleil : huit planètes !</string>
+    <string name="space_say_family">Voici la famille du Soleil : huit planètes !</string>
 </resources>
