@@ -112,11 +112,16 @@ fun TossScreen(onBack: () -> Unit, onOpenReward: (String) -> Unit) {
         Sfx.prefer("gt_axe_swing", "vv_thud", "gz_launch", "gz_splat", "bt_hop", "vv_applause"); SoundEngine.warmJingles(); GameMusic.playRes(context, R.raw.vv_m_frost)
         onDispose { GameMusic.stop(); ToyVoice.hush() }
     }
-    fun menu() { ToyVoice.hush(); playing = false; asking = null; result = null; throws = emptyList(); scene.record = HighScores.best(board); scene.load(fresh(), now = false) }
     fun begin(again: Boolean) { throws = emptyList(); result = null; asking = null; playing = true; scene.record = HighScores.best(board); SoundEngine.playChime(); if (again) scene.load(fresh(), now = true) else scene.play() }
     fun finish(list: List<Int>, right: Boolean) {
+        if (list.isEmpty() || result != null) return
         val best = list.max(); val old = HighScores.best(board); val record = HighScores.record(board, best); val coins = Rewards.toss(list.size, right); Settings.addCoins(coins)
         asking = null; result = Result(list, record && old > 0, maxOf(old, best), coins)
+    }
+    fun menu() {
+        // « retour » pendant la question, ou juste après le dernier lancer : les pièces et le record sont gagnés quand même
+        if (throws.size >= rules.throws) finish(throws, false)
+        ToyVoice.hush(); playing = false; asking = null; result = null; throws = emptyList(); scene.record = HighScores.best(board); scene.load(fresh(), now = false)
     }
     BackHandler(enabled = playing || asking != null || result != null) { menu() }
 
@@ -125,7 +130,8 @@ fun TossScreen(onBack: () -> Unit, onOpenReward: (String) -> Unit) {
             withFrameNanos { }
             if (phase != scene.phase) phase = scene.phase; if (live != scene.distance) live = scene.distance; if (puffs != scene.puffs) puffs = scene.puffs
             while (true) {
-                when (val e = scene.heard.poll() ?: break) {
+                val h = scene.heard.poll() ?: break; if (h.run != scene.run) continue      // (l'ancienne partie parlait encore)
+                when (val e = h.event) {
                     is TossEvent.Hit -> { learned = true; Sfx.play("gt_axe_swing", 0.7f, 1.1f); Sfx.play("vv_thud", 1f, 1.1f + 0.25f * e.quality); if (e.quality > 0.85f) SoundEngine.playVvYahoo(); Haptics.success(context) }
                     TossEvent.Whiff -> { Sfx.play("gt_axe_swing", 0.7f, 0.85f); Sfx.play("gz_splat", 0.6f, 1f) }
                     is TossEvent.Bounce -> Sfx.play("vv_land", 0.35f + 0.5f * e.force, 0.85f)

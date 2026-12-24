@@ -34,6 +34,29 @@ internal sealed interface TossEvent {
     data object Done : TossEvent
 }
 
+/**
+ * Passe-plat entre l'écran, qui demande une partie, et le fil de dessin, qui la joue. Chaque partie a son numéro : un
+ * départ ne peut pas tomber sur l'ancienne, et ce que l'ancienne raconte encore se reconnaît et s'ignore.
+ */
+internal class TossDesk {
+    private class Ticket(val world: TossWorld, val run: Int)
+    private val next = java.util.concurrent.atomic.AtomicReference<Ticket?>()
+    /** Dernière partie demandée. */
+    @Volatile var asked = 0; private set
+    @Volatile private var started = -1
+    /** Partie en cours de dessin (fil de dessin). */
+    @Volatile var playing = 0; private set
+
+    /** (écran) Nouvelle partie ; [now] : elle part tout de suite, sans l'accueil. */
+    fun load(w: TossWorld, now: Boolean) { val run = asked + 1; asked = run; if (now) started = run; next.set(Ticket(w, run)) }
+    /** (écran) Fait partir la dernière partie demandée. */
+    fun play() { started = asked }
+    /** (dessin) La nouvelle partie, s'il y en a une. */
+    fun take(): TossWorld? = next.getAndSet(null)?.let { playing = it.run; it.world }
+    /** (dessin) La partie en cours a-t-elle reçu son départ ? */
+    val go: Boolean get() = started == playing
+}
+
 internal class TossWorld(val rules: AgeRules.Toss, seed: Long = 1L) {
     val events = ArrayDeque<TossEvent>()
     val throws = ArrayList<Int>()

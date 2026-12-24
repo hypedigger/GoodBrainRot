@@ -86,7 +86,7 @@ internal class ToyLight {
 
 internal class ToyRenderer(private val scene: ToyScene, private val cache: ToyCache? = null) : GLSurfaceView.Renderer {
     /** Appareil trop lent une dizaine de secondes : la scène se dessine un cran moins fine, puis s'étire à l'écran. */
-    private var slow = 0; private var level = 0
+    private var slow = 0; private var level = 0; private var sharpen = false
     @Volatile var failed = false; private set
     /** Vrai dès que des images complètes sont à l'écran. */
     @Volatile var ready = false; private set
@@ -97,6 +97,7 @@ internal class ToyRenderer(private val scene: ToyScene, private val cache: ToyCa
     private var steps: ArrayDeque<() -> Boolean>? = null
     private var shown = 0; private var last = 0L; private var given = false
     private var stN = 0; private var stT = 0L; private var born = 0L
+    private var sizing: ArrayDeque<() -> Unit>? = null; private var backAt = 0L
 
     init {
         val jobs = scene.build()
@@ -115,8 +116,12 @@ internal class ToyRenderer(private val scene: ToyScene, private val cache: ToyCa
         pool.execute { val old = cache?.read(jobs.size); if (old == null) sculpt() else { built = old; Log.i(TAG, "meshes from cache, ${(System.nanoTime() - t0) / 1_000_000} ms"); pool.shutdown() } }
     }
 
-    override fun onSurfaceCreated(gl: GL10?, c: EGLConfig?) { ready = false; shown = 0; steps = gfx.begin(); given = false; last = 0L; born = System.nanoTime() }
-    override fun onSurfaceChanged(gl: GL10?, width: Int, height: Int) { w = max(1, width); h = max(1, height); gfx.sized = false }
+    override fun onSurfaceCreated(gl: GL10?, c: EGLConfig?) { Log.i(TAG, "new graphics context"); sizing = null; ready = false; shown = 0; steps = gfx.begin(); given = false; last = 0L; born = System.nanoTime() }
+    override fun onSurfaceChanged(gl: GL10?, width: Int, height: Int) {
+        // au retour dans l'appli, la surface revient à la même taille : les images de travail sont encore là, on les garde
+        if (gfx.sized && width == w && height == h) return
+        w = max(1, width); h = max(1, height); gfx.sized = false; sizing = null
+    }
 
     override fun onDrawFrame(gl: GL10?) {
         val now = FramePacer.glTime()
@@ -133,20 +138,29 @@ internal class ToyRenderer(private val scene: ToyScene, private val cache: ToyCa
             return
         }
         try {
-            if (!gfx.sized) gfx.resize(w, h, SHARP[level])
+            if (last != 0L && now - last > 1_000_000_000L && backAt == 0L) backAt = System.nanoTime()
+            if (!gfx.sized) {
+                // nouvelle taille : une image de travail à la fois, jamais plus de quelques millisecondes d'affilée ;
+                // simple changement de finesse en jeu : d'un coup, pour ne pas montrer d'image vide
+                val all = sharpen; val t0 = System.nanoTime(); val s = sizing ?: gfx.resize(w, h, SHARP[level]).also { sizing = it }
+                while (s.isNotEmpty() && (all || System.nanoTime() - t0 < 5_000_000L)) s.removeFirst()()
+                if (s.isNotEmpty()) { clear(); return }
+                sizing = null; sharpen = false
+            }
             val dt = if (last == 0L || frozen) 0f else ((now - last) / 1e9f).coerceIn(0f, 0.05f)
             if (now - last > 1_000_000_000L) { stN = 0; stT = now }      // (retour de pause : la cadence se mesure à neuf)
             last = now
             gfx.time += dt
             scene.update(dt, w.toFloat() / h, gfx)
             gfx.frame(scene, dt)
+            if (backAt != 0L) { Log.i(TAG, "back after a pause: first image drawn in ${(System.nanoTime() - backAt) / 1_000_000} ms"); backAt = 0L }
         } catch (t: Throwable) { Log.e(TAG, "frame", t); failed = true }
         if (++shown == 3) { ready = true; Log.i(TAG, "ready ${(System.nanoTime() - born) / 1_000_000} ms after the surface") }
         stN++; if (stT == 0L) stT = now
         if (now - stT > 5_000_000_000L) {
             val fps = stN * 1e9f / (now - stT); Log.i(TAG, "%.1f fps %dx%d x%.2f, objects %s, thousands of triangles %s (shadow, far, scene)".format(java.util.Locale.ROOT, fps, w, h, SHARP[level], gfx.draws.joinToString("+"), gfx.tris.joinToString("+") { "${it / 1000}" })); stN = 0; stT = now
             slow = if (fps < 40f && !FramePacer.calm) slow + 1 else 0
-            if (slow == 2) { slow = 0; if (level < SHARP.size - 1) { level++; gfx.sized = false } }
+            if (slow == 2) { slow = 0; if (level < SHARP.size - 1) { level++; sharpen = true; gfx.sized = false } }
         }
     }
     private fun clear() { GLES30.glBindFramebuffer(GLES30.GL_FRAMEBUFFER, 0); GLES30.glClearColor(0.13f, 0.12f, 0.3f, 1f); GLES30.glClear(GLES30.GL_COLOR_BUFFER_BIT) }
@@ -264,15 +278,17 @@ internal class ToyGfx {
     }
 
     /** [k] : finesse de la scène ; seul l'assemblage final est à la taille de l'écran. */
-    fun resize(nw: Int, nh: Int, k: Float) {
+    fun resize(nw: Int, nh: Int, k: Float): ArrayDeque<() -> Unit> { val q = ArrayDeque<() -> Unit>(); q.addLast {
         fullW = nw; fullH = nh; w = max(2, (nw * k).toInt()); h = max(2, (nh * k).toInt())
         if (fbs[0] != 0) { GLES30.glDeleteFramebuffers(8, fbs, 0); GLES30.glDeleteTextures(8, tex, 0); GLES30.glDeleteRenderbuffers(4, rbs, 0) }
         GLES30.glGenFramebuffers(8, fbs, 0); GLES30.glGenTextures(8, tex, 0); GLES30.glGenRenderbuffers(4, rbs, 0)
         // 0 net (multi-échantillonné), 1 net résolu, 2-3 lointain, 4-5 lueur proche, 6-7 lueur large
         val dv = intArrayOf(1, 1, 3, 3, 4, 4, 12, 12)
         val m = IntArray(1); GLES30.glGetIntegerv(GLES30.GL_MAX_SAMPLES, m, 0); samples = m[0].coerceAtMost(4)
-        for (i in 0..7) {
-            tw[i] = max(2, w / dv[i]); th[i] = max(2, h / dv[i]); GLES30.glBindFramebuffer(GLES30.GL_FRAMEBUFFER, fbs[i])
+        for (i in 0..7) { tw[i] = max(2, w / dv[i]); th[i] = max(2, h / dv[i]) }
+        }
+        for (i in 0..7) q.addLast {
+            GLES30.glBindFramebuffer(GLES30.GL_FRAMEBUFFER, fbs[i])
             if (i == 0) {
                 rb(0, GLES30.GL_RGBA8, GLES30.GL_COLOR_ATTACHMENT0, samples, 0); rb(1, GLES30.GL_DEPTH_COMPONENT24, GLES30.GL_DEPTH_ATTACHMENT, samples, 0)
             } else {
@@ -282,7 +298,7 @@ internal class ToyGfx {
             }
             full()
         }
-        sized = true
+        q.addLast { sized = true }; return q
     }
     private fun rb(i: Int, fmt: Int, at: Int, s: Int, t: Int) {
         GLES30.glBindRenderbuffer(GLES30.GL_RENDERBUFFER, rbs[i]); GLES30.glRenderbufferStorageMultisample(GLES30.GL_RENDERBUFFER, s, fmt, tw[t], th[t])

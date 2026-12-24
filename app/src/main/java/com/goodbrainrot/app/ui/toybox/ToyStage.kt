@@ -48,6 +48,9 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
@@ -144,11 +147,11 @@ internal fun GlassChip(modifier: Modifier = Modifier, height: Dp, content: @Comp
     )
 }
 
-/** Titre du jeu, en grosses lettres blanches bordées d'encre. */
+/** Titre du jeu, en grosses lettres blanches bordées d'encre. Seule la couche blanche se lit : le contour est muet pour les lecteurs d'écran. */
 @Composable
 internal fun ToyTitle(text: String, ink: Color, maxSp: Float, modifier: Modifier = Modifier) = Box(modifier, contentAlignment = Alignment.Center) {
     for (k in 0..8) { val a = k * 0.785f; val r = if (k == 8) 0f else 2.4f
-        QuizText(text, maxSp = maxSp, maxLines = 2, minSp = 18f, color = if (k == 8) Color.White else ink, modifier = Modifier.graphicsLayer { translationX = kotlin.math.cos(a) * r * density; translationY = (sin(a) * r + (if (k == 8) 0f else 1.6f)) * density }) }
+        QuizText(text, maxSp = maxSp, maxLines = 2, minSp = 18f, color = if (k == 8) Color.White else ink, modifier = (if (k == 8) Modifier else Modifier.clearAndSetSemantics { }).graphicsLayer { translationX = kotlin.math.cos(a) * r * density; translationY = (sin(a) * r + (if (k == 8) 0f else 1.6f)) * density }) }
 }
 
 /** Grand bouton rond « jouer », qui respire. */
@@ -162,7 +165,7 @@ internal fun PlayButton(side: Dp, modifier: Modifier = Modifier, onClick: () -> 
     Box(
         modifier.graphicsLayer { val s = press * (1f + 0.045f * breath.value); scaleX = s; scaleY = s }.size(side).shadow(10.dp, shape, clip = false).clip(shape)
             .background(Brush.verticalGradient(listOf(Color(0xFF8BEBAD), Color(0xFF2FAF63)))).border(side * 0.05f, Color.White, shape)
-            .clickable(src, null, role = Role.Button, onClickLabel = label, onClick = onClick),
+            .clickable(src, null, role = Role.Button, onClick = onClick).semantics { contentDescription = label },
         contentAlignment = Alignment.Center
     ) {
         Canvas(Modifier.size(side * 0.44f)) {

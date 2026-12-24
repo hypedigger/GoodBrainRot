@@ -64,6 +64,24 @@ class TossWorldTest {
         assertEquals((1..n).toList(), out.filterIsInstance<TossEvent.Post>().map { it.number })
     }
 
+    @Test fun a_restart_never_starts_the_old_game() {
+        val r = rules(AgeBand.AGE_5_6); val old = TossWorld(r, 1); val new = TossWorld(r, 2); val desk = TossDesk()
+        desk.load(old, false); assertTrue(desk.take() === old); assertTrue(!desk.go)
+        desk.play(); assertTrue(desk.go)
+        // l'ancienne partie joue encore quand l'écran en demande une autre
+        desk.load(new, true); assertTrue("the old one must not get the start", !desk.go); assertTrue(desk.playing != desk.asked)
+        assertTrue(desk.take() === new); assertTrue(desk.go); assertEquals(desk.asked, desk.playing); assertTrue(desk.take() == null)
+    }
+
+    @Test fun back_to_the_menu_waits_for_play_and_the_last_request_wins() {
+        val r = rules(AgeBand.AGE_5_6); val desk = TossDesk(); val a = TossWorld(r, 1); val b = TossWorld(r, 2)
+        desk.load(a, true); desk.load(b, false); assertTrue(desk.take() === b); assertTrue(!desk.go); desk.play(); assertTrue(desk.go)
+        // le départ peut être donné avant que le fil de dessin ait pris la partie
+        val c = TossWorld(r, 3); desk.load(c, false); desk.play(); assertTrue(!desk.go); assertTrue(desk.take() === c); assertTrue(desk.go)
+    }
+
+    @Test fun play_works_before_any_new_game_was_asked_for() { val desk = TossDesk(); assertTrue(!desk.go); assertTrue(desk.take() == null); desk.play(); assertTrue(desk.go) }
+
     @Test fun three_throws_then_the_question() {
         val w = TossWorld(rules(AgeBand.AGE_5_6), 4); val out = ArrayList<TossEvent>()
         for (e in listOf(0.2f, 0f, -0.1f)) { throwOnce(w, e * w.rules.window, out = out); repeat(200) { w.step(1f / 60f) }; drain(w, out) }
