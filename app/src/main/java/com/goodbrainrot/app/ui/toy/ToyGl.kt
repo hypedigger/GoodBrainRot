@@ -119,8 +119,11 @@ internal abstract class ToyScene(private val tag: String) : GLSurfaceView.Render
     /** Programmes propres à la scène (sommets, points), dans l'ordre de [extra]. */
     protected open val sources: List<Pair<String, String>> get() = emptyList()
     protected var extra: Array<ToyProg> = emptyArray(); private set
-    /** Sur le fil de chargement, programmes prêts : fabriquer des images ; rendre la main dès que [stop] est vrai. */
-    protected open fun bake(progs: Array<ToyProg>, stop: () -> Boolean) {}
+    /**
+     * Programmes prêts : fabriquer des images, un petit pas à la fois. Sur le fil de chargement, ou entre deux images sur le
+     * fil de rendu quand le contexte ne se partage pas : chaque pas remet donc en place tout ce dont il a besoin.
+     */
+    protected open fun bake(progs: Array<ToyProg>): Sequence<Unit> = emptySequence()
     /** Hauteur du sol verni, ou NaN. */
     protected open val mirrorY: Float get() = Float.NaN
 
@@ -209,7 +212,7 @@ internal abstract class ToyScene(private val tag: String) : GLSurfaceView.Render
     }
 
     override fun onSurfaceCreated(unused: GL10?, config: EGLConfig?) {
-        gen = ++genCounter; bw = 0; bh = 0; shTex = 0; quad = 0; todo = null; slow.clear()
+        gen = ++genCounter; bw = 0; bh = 0; shTex = 0; quad = 0; todo = null; slow.clear(); baking = null
         val g = gen; val dpy = EGL14.eglGetCurrentDisplay(); val ctx = EGL14.eglGetCurrentContext()
         Thread({ aside(g, dpy, ctx) }, "$tag-gl").apply { isDaemon = true; priority = Thread.NORM_PRIORITY - 1; start() }
     }
@@ -242,7 +245,7 @@ internal abstract class ToyScene(private val tag: String) : GLSurfaceView.Render
             GLES20.glFinish()
             install(out, g)
             Log.i(tag, "programs ready in ${(System.nanoTime() - t0) / 1_000_000} ms, aside")
-            if (!stop()) { bake(Array(out.size - 9) { out[9 + it] }, stop); GLES20.glFinish() }
+            if (!stop()) { for (step in bake(Array(out.size - 9) { out[9 + it] })) if (stop()) break; GLES20.glFinish() }
         } catch (t: Throwable) { if (!stop()) { Log.e(tag, if (step) "shaders" else "shared context", t); failed = true } }
         finally {
             if (g == gen) busy = false
@@ -257,7 +260,14 @@ internal abstract class ToyScene(private val tag: String) : GLSurfaceView.Render
     private fun oneMore() {
         val q = todo ?: return; if (todoGen != gen) return
         if (slow.size < q.size) { val (v, f) = q[slow.size]; slow.add(link(v, f)) }
-        else { install(slow, gen); slow.clear(); todo = null; bake(extra) { false } }
+        else { install(slow, gen); slow.clear(); todo = null; baking = bake(extra).iterator() }
+    }
+    private var baking: Iterator<Unit>? = null
+    /** Quelques millisecondes de fabrication d'images, puis on rend l'écran. */
+    private fun bakeMore(b: Iterator<Unit>) {
+        busy = true; val t0 = System.nanoTime()
+        do { if (!b.hasNext()) { baking = null; busy = false; break }; b.next() } while (System.nanoTime() - t0 < 5_000_000L)
+        GLES20.glBindFramebuffer(GLES20.GL_FRAMEBUFFER, 0)
     }
     private fun makeQuad() {
         run {
@@ -272,6 +282,7 @@ internal abstract class ToyScene(private val tag: String) : GLSurfaceView.Render
         GLES20.glBindFramebuffer(GLES20.GL_FRAMEBUFFER, 0)
         if (!failed && todo != null) try { oneMore() } catch (t: Throwable) { Log.e(tag, "shaders", t); failed = true }
         if (failed || linked != gen || !ready) { GLES20.glClearColor(light.fade[0], light.fade[1], light.fade[2], 1f); GLES20.glClear(GLES20.GL_COLOR_BUFFER_BIT); last = 0L; return }
+        baking?.let { try { bakeMore(it) } catch (t: Throwable) { Log.e(tag, "surfaces", t); failed = true; return } }
         val now = FramePacer.glTime()
         if (last != 0L) pace((now - last) / 1e6f)
         val dt = if (last == 0L) 0.016f else ((now - last) / 1e9f).coerceIn(0f, 0.05f); last = now

@@ -94,6 +94,7 @@ internal class SpaceScene : ToyScene("Space") {
     private lateinit var bunny: ToyAnimal; private lateinit var suit: ToyAnimal
     private var stars = FloatArray(0)
     override fun build() {
+        coasts.size
         lawn = SpaceGarden.lawn(); scenery = SpaceGarden.scenery(); rocket = SpaceGarden.rocket(); dome = SpaceGarden.bubble(0.655f, 0.98f, 0.655f); helmet = SpaceGarden.bubble(0.66f, 0.80f, 0.62f); pack = SpaceGarden.pack()
         bunny = ToyAnimal(AnimalLook(0xF6DDBB, 0xFFF6E8, Ears.LONG)); suit = ToyAnimal(AnimalLook(0xF4F7FC, 0xDCE6F4, Ears.SMALL))
         val rnd = java.util.Random(12); val n = 1100; val s = FloatArray(n * 7)
@@ -112,10 +113,12 @@ internal class SpaceScene : ToyScene("Space") {
     // ---- surfaces, fabriquées pendant que l'enfant est au jardin
     override val sources get() = listOf(SpaceShaders.BAKE_VS to SpaceShaders.BAKE_FS, SpaceShaders.RAY_VS to SpaceShaders.BODY_FS, SpaceShaders.RAY_VS to SpaceShaders.SUN_FS, SpaceShaders.RAY_VS to SpaceShaders.SKY_FS, SpaceShaders.STAR_VS to SpaceShaders.STAR_FS)
     private val maps = java.util.concurrent.atomic.AtomicIntegerArray(10); @Volatile private var mapGen = -1
-    override fun bake(progs: Array<ToyProg>, stop: () -> Boolean) {
+    /** La carte de la Terre se calcule avec les maillages ([build]) : le fil de rendu ne l'attend jamais. */
+    private val coasts by lazy { SpaceMap.soft() }
+    override fun bake(progs: Array<ToyProg>): Sequence<Unit> = sequence {
         val t0 = System.nanoTime(); val p = progs[0]; val g = gen; val id = IntArray(1)
         for (i in 0 until 10) maps.set(i, 0); mapGen = g
-        val bytes = SpaceMap.soft(); val buf = ByteBuffer.allocateDirect(bytes.size); buf.put(bytes).position(0)
+        val bytes = coasts; val buf = ByteBuffer.allocateDirect(bytes.size); buf.put(bytes).position(0)
         GLES20.glGenTextures(1, id, 0); val mask = id[0]; GLES20.glBindTexture(GLES20.GL_TEXTURE_2D, mask); GLES20.glPixelStorei(GLES20.GL_UNPACK_ALIGNMENT, 1)
         GLES30.glTexImage2D(GLES20.GL_TEXTURE_2D, 0, GLES30.GL_R8, SpaceMap.W, SpaceMap.H, 0, GLES30.GL_RED, GLES20.GL_UNSIGNED_BYTE, buf)
         GLES20.glTexParameteri(GLES20.GL_TEXTURE_2D, GLES20.GL_TEXTURE_MIN_FILTER, GLES20.GL_LINEAR); GLES20.glTexParameteri(GLES20.GL_TEXTURE_2D, GLES20.GL_TEXTURE_MAG_FILTER, GLES20.GL_LINEAR)
@@ -123,28 +126,28 @@ internal class SpaceScene : ToyScene("Space") {
         GLES20.glGenBuffers(1, id, 0); val tri = id[0]; val fb = ByteBuffer.allocateDirect(24).order(ByteOrder.nativeOrder()).asFloatBuffer(); fb.put(floatArrayOf(-1f, -1f, 3f, -1f, -1f, 3f)).position(0)
         GLES20.glBindBuffer(GLES20.GL_ARRAY_BUFFER, tri); GLES20.glBufferData(GLES20.GL_ARRAY_BUFFER, 24, fb, GLES20.GL_STATIC_DRAW)
         GLES20.glGenFramebuffers(1, id, 0); val fbo = id[0]
-        fun cube(kind: Int, size: Int): Boolean {
+        // d'abord de petites images de tout, pour ne jamais montrer un astre vide ; puis les vraies, dans l'ordre du voyage
+        for ((n, one) in (List(10) { it to 32 } + SIZES).withIndex()) {
+            val (kind, size) = one
             GLES20.glGenTextures(1, id, 0); val t = id[0]; val levels = 32 - Integer.numberOfLeadingZeros(size)
             GLES20.glBindTexture(GLES20.GL_TEXTURE_CUBE_MAP, t); GLES30.glTexStorage2D(GLES20.GL_TEXTURE_CUBE_MAP, levels, GLES30.GL_RGBA8, size, size)
-            GLES20.glBindFramebuffer(GLES20.GL_FRAMEBUFFER, fbo); GLES20.glViewport(0, 0, size, size); GLES20.glDisable(GLES20.GL_BLEND); GLES20.glDisable(GLES20.GL_DEPTH_TEST)
-            p.use(); GLES20.glActiveTexture(GLES20.GL_TEXTURE0); GLES20.glBindTexture(GLES20.GL_TEXTURE_2D, mask); GLES20.glUniform1i(p.u("uMask"), 0); GLES20.glUniform1i(p.u("uKind"), kind)
-            GLES20.glBindBuffer(GLES20.GL_ARRAY_BUFFER, tri); GLES20.glEnableVertexAttribArray(0); GLES20.glVertexAttribPointer(0, 2, GLES20.GL_FLOAT, false, 0, 0)
-            GLES20.glEnable(GLES20.GL_SCISSOR_TEST)
-            for (f in 0 until 6) {
-                GLES20.glFramebufferTexture2D(GLES20.GL_FRAMEBUFFER, GLES20.GL_COLOR_ATTACHMENT0, GLES20.GL_TEXTURE_CUBE_MAP_POSITIVE_X + f, t, 0)
+            // par carreaux : la carte graphique garde du temps pour l'image à l'écran
+            for (f in 0 until 6) for (y in 0 until size step TILE) for (x in 0 until size step TILE) {
+                yield(Unit)
+                GLES20.glBindFramebuffer(GLES20.GL_FRAMEBUFFER, fbo); GLES20.glFramebufferTexture2D(GLES20.GL_FRAMEBUFFER, GLES20.GL_COLOR_ATTACHMENT0, GLES20.GL_TEXTURE_CUBE_MAP_POSITIVE_X + f, t, 0)
+                GLES20.glViewport(0, 0, size, size); GLES20.glDisable(GLES20.GL_BLEND); GLES20.glDisable(GLES20.GL_DEPTH_TEST); GLES20.glDisable(GLES20.GL_CULL_FACE)
+                p.use(); GLES20.glActiveTexture(GLES20.GL_TEXTURE0); GLES20.glBindTexture(GLES20.GL_TEXTURE_2D, mask); GLES20.glUniform1i(p.u("uMask"), 0); GLES20.glUniform1i(p.u("uKind"), kind)
                 GLES20.glUniform3fv(p.u("uFaceU"), 1, FACES, f * 9); GLES20.glUniform3fv(p.u("uFaceV"), 1, FACES, f * 9 + 3); GLES20.glUniform3fv(p.u("uFaceN"), 1, FACES, f * 9 + 6)
-                // par carreaux : la carte graphique garde du temps pour l'image à l'écran
-                for (y in 0 until size step TILE) for (x in 0 until size step TILE) { if (stop()) return false; GLES20.glScissor(x, y, TILE, TILE); GLES20.glDrawArrays(GLES20.GL_TRIANGLES, 0, 3); GLES20.glFinish() }
+                for (i in 1..4) GLES20.glDisableVertexAttribArray(i)
+                GLES20.glBindBuffer(GLES20.GL_ARRAY_BUFFER, tri); GLES20.glEnableVertexAttribArray(0); GLES20.glVertexAttribPointer(0, 2, GLES20.GL_FLOAT, false, 0, 0)
+                GLES20.glEnable(GLES20.GL_SCISSOR_TEST); GLES20.glScissor(x, y, TILE, TILE); GLES20.glDrawArrays(GLES20.GL_TRIANGLES, 0, 3); GLES20.glDisable(GLES20.GL_SCISSOR_TEST); GLES20.glFinish()
             }
-            GLES20.glDisable(GLES20.GL_SCISSOR_TEST)
+            yield(Unit)
             GLES20.glBindTexture(GLES20.GL_TEXTURE_CUBE_MAP, t); GLES20.glGenerateMipmap(GLES20.GL_TEXTURE_CUBE_MAP)
             GLES20.glTexParameteri(GLES20.GL_TEXTURE_CUBE_MAP, GLES20.GL_TEXTURE_MIN_FILTER, GLES20.GL_LINEAR_MIPMAP_LINEAR); GLES20.glTexParameteri(GLES20.GL_TEXTURE_CUBE_MAP, GLES20.GL_TEXTURE_MAG_FILTER, GLES20.GL_LINEAR)
-            GLES20.glFinish(); if (g == gen) maps.set(kind, t); return true
+            GLES20.glFinish(); if (g == gen) maps.set(kind, t)
+            if (n == 9) Log.i("Space", "sketches in ${(System.nanoTime() - t0) / 1_000_000} ms")
         }
-        // d'abord de petites images de tout, pour ne jamais montrer un astre vide ; puis les vraies, dans l'ordre du voyage
-        for (k in 0 until 10) if (!cube(k, 32)) return
-        Log.i("Space", "sketches in ${(System.nanoTime() - t0) / 1_000_000} ms")
-        for ((k, s) in SIZES) if (!cube(k, s)) return
         Log.i("Space", "surfaces in ${(System.nanoTime() - t0) / 1_000_000} ms")
     }
 
