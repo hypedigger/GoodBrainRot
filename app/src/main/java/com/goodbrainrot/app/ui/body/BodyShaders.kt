@@ -69,7 +69,7 @@ void main() {
     c += base * vec3(1.9, 0.9, 0.9) * pow(1.0 - nv, 2.0) * 0.8 * f; // la matière s'éclaire en transparence sur ses bords
     // vernis : la lampe, une grande fenêtre douce au-dessus, le liseré
     vec3 r = reflect(-v, n); float win = smoothstep(0.45, 0.62, r.y) * smoothstep(1.0, 0.80, r.y) * smoothstep(-0.7, -0.2, r.x) * smoothstep(0.75, 0.35, r.x);
-    c += vec3(1.0, 0.90, 0.90) * (pow(max(dot(n, normalize(L + v)), 0.0), 60.0) * 1.6 * att + win * 0.15 + pow(1.0 - nv, 4.0) * 0.16) * ao;
+    c += vec3(1.0, 0.90, 0.90) * (pow(max(dot(n, normalize(L + v)), 0.0), 60.0) * 0.45 * att + win * 0.12 + pow(1.0 - nv, 4.0) * 0.07) * ao;
     // sous le sous-marin, une ombre douce
     vec3 q = vWp - uShade; c *= 1.0 - 0.35 * exp(-dot(q.xz, q.xz) * 0.9) * smoothstep(0.0, -1.0, q.y);
     float glow = 0.0;
