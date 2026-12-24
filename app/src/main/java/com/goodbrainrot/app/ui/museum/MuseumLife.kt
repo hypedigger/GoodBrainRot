@@ -39,7 +39,7 @@ internal class Life(val m: Model, val k: Manner, seed: Int = 7) {
     private val earL = m.bone("earL"); private val earR = m.bone("earR"); private val earL1 = m.bone("earL1"); private val earR1 = m.bone("earR1")
     private val wingL = m.chain("wingL"); private val wingR = m.chain("wingR"); private val finL = m.chain("finL"); private val finR = m.chain("finR"); private val paddL = m.bone("padL"); private val paddR = m.bone("padR")
     /** Pattes : avant gauche, avant droite, arrière gauche, arrière droite (ou seulement les deux de derrière). */
-    private val legs: List<IntArray> = listOf("fl", "fr", "hl", "hr").map { m.chain(it) }.filter { it.size == 4 }
+    private val legs: List<IntArray> = listOf("fl", "fr", "hl", "hr").map { m.chain(it) }.filter { it.size == 4 || it.size == 5 }
     private val two = legs.size == 2
     /** Une queue portée à l'horizontale balaie de côté ; une queue pendante se balance. */
     private val level = tail.size > 1 && abs(m.pivot[tail.last() * 3 + 2] - m.pivot[tail[0] * 3 + 2]) > abs(m.pivot[tail.last() * 3 + 1] - m.pivot[tail[0] * 3 + 1])
@@ -89,7 +89,7 @@ internal class Life(val m: Model, val k: Manner, seed: Int = 7) {
     private fun place(s: Float) { if (still || k.form !in WALKS) { return }; val f = s / k.circle; pos[0] = k.circle * cos(f); pos[2] = k.circle * sin(f); yaw = -f }
     /** Où serait le pied [i] au repos, le corps ayant avancé de [ahead]. */
     private fun rest(i: Int, ahead: Float, o: FloatArray) {
-        val p = legs[i][3] * 3; val f = (path + ahead) / k.circle; val walk = k.form in WALKS && !still
+        val p = legs[i].last() * 3; val f = (path + ahead) / k.circle; val walk = k.form in WALKS && !still
         val y = if (walk) -f else yaw; val c = cos(y); val s = sin(y); val x = m.pivot[p]; val z = m.pivot[p + 2]
         o[0] = (if (walk) k.circle * cos(f) else pos[0]) + c * x + s * z; o[1] = m.pivot[p + 1]; o[2] = (if (walk) k.circle * sin(f) else pos[2]) - s * x + c * z
     }
@@ -135,9 +135,9 @@ internal class Life(val m: Model, val k: Manner, seed: Int = 7) {
             swing[i] += dt / dur[i]; val t = min(1f, swing[i]); val ahead = if (gait) speed * ((1f - t) * dur[i] + k.duty * period * 0.5f) else 0f
             rest(i, min(ahead, max(0f, goal - path) + 0.02f), tmp); val e = ease(t)
             for (j in intArrayOf(0, 2)) foot[i * 3 + j] = mixf(from[i * 3 + j], tmp[j], e)
-            val up = sin(PI.toFloat() * min(1f, t * 1.08f)).coerceAtLeast(0f); foot[i * 3 + 1] = m.pivot[legs[i][3] * 3 + 1] + k.lift * high[i] * up * up.coerceAtLeast(0.3f)
+            val up = sin(PI.toFloat() * min(1f, t * 1.08f)).coerceAtLeast(0f); foot[i * 3 + 1] = m.pivot[legs[i].last() * 3 + 1] + k.lift * high[i] * up * up.coerceAtLeast(0.3f)
             flex[i] = (if (i < 2 && !two) k.flexF else k.flexH) * min(1.25f, high[i]) * sin(PI.toFloat() * min(1f, t * 1.25f)).coerceAtLeast(0f)
-            if (t >= 1f) { swing[i] = -1f; foot[i * 3 + 1] = m.pivot[legs[i][3] * 3 + 1] }
+            if (t >= 1f) { swing[i] = -1f; foot[i * 3 + 1] = m.pivot[legs[i].last() * 3 + 1] }
         }
     }
     private fun wrapped(a: Float) = a - kotlin.math.floor(a)

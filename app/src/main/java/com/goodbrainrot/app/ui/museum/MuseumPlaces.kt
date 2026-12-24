@@ -38,7 +38,19 @@ internal class Place(
     val motes: Float = 0f, val moteSize: Float = 0.004f, val moteCol: FloatArray = floatArrayOf(1f, 0.9f, 0.7f), val drift: FloatArray = floatArrayOf(0.004f, 0.002f, 0f)
 ) {
     companion object {
-        val SAVANNA = Place("p_savanna", "g_savanna", 0.5f, 0.9f, 0.62f, floatArrayOf(2.7f, 2.25f, 1.65f), 0.85f, 0.92f, floatArrayOf(0.62f, 0.52f, 0.38f, 0.035f), tiles = 2.4f, grass = Grass(9000, 0.40f, 0x8A6A2C, 0xD9B262), motes = 0.5f)
-        val HALL = Place("p_hall", "g_hall", 0.5f, 0.6f, 0.95f, floatArrayOf(2.2f, 2.1f, 1.95f), 1.15f, 0.62f, floatArrayOf(0.6f, 0.58f, 0.55f, 0.002f), tiles = 2f, relief = 0.6f, wet = 0.5f, bumps = 0f, edge = 9f, blur = 2.4f)
+        private fun rgb(r: Float, g: Float, b: Float) = floatArrayOf(r, g, b)
+        private fun air(r: Float, g: Float, b: Float, d: Float) = floatArrayOf(r, g, b, d)
+        val SAVANNA = Place("p_savanna", "g_savanna", 0.51f, 0.9f, 0.62f, rgb(2.7f, 2.25f, 1.65f), 0.85f, 0.92f, air(0.62f, 0.52f, 0.38f, 0.035f), tiles = 2.4f, tint = rgb(0.66f, 0.62f, 0.56f), grass = Grass(9000, 0.40f, 0x8A6A2C, 0xD9B262), motes = 0.5f)
+        val KOPJE = Place("p_kopje", "g_kopje", 0.51f, -0.8f, 0.42f, rgb(3.0f, 2.15f, 1.35f), 0.80f, 0.92f, air(0.70f, 0.50f, 0.30f, 0.045f), tiles = 2.6f, tint = rgb(0.72f, 0.66f, 0.58f), grass = Grass(8000, 0.22f, 0x7E5A24, 0xD19C4C), motes = 0.6f)
+        val ICE = Place("p_ice", "g_ice", 0.58f, 0.8f, 0.42f, rgb(1.9f, 1.6f, 1.45f), 0.95f, 0.88f, air(0.72f, 0.74f, 0.86f, 0.05f), tiles = 2.2f, relief = 2.6f, bumps = 0.035f, motes = 0.8f, moteSize = 0.005f, moteCol = rgb(1f, 1f, 1f), drift = floatArrayOf(0.03f, -0.02f, 0.01f))
+        val ANTARCTIC = Place("p_antarctic", "g_antarctic", 0.57f, 0.9f, 0.55f, rgb(2.1f, 1.95f, 1.75f), 0.90f, 0.86f, air(0.60f, 0.70f, 0.84f, 0.04f), tiles = 2.2f, relief = 2.6f, bumps = 0.035f, motes = 0.5f, moteSize = 0.004f, moteCol = rgb(1f, 1f, 1f), drift = floatArrayOf(0.05f, -0.01f, 0.01f))
+        val RIVER = Place("p_river", "g_river", 0.60f, 0.7f, 0.75f, rgb(2.5f, 2.15f, 1.65f), 0.85f, 0.92f, air(0.60f, 0.52f, 0.40f, 0.03f), tiles = 3.2f, relief = 2.6f, wet = 0.35f, bumps = 0.02f, edge = 3.4f, grass = Grass(1500, 0.16f, 0x5E5B2A, 0x9C9450, clear = 0.8f), motes = 0.4f)
+        val MEADOW = Place("p_meadow", "g_meadow", 0.46f, 0.8f, 0.80f, rgb(2.4f, 2.2f, 1.75f), 0.90f, 0.90f, air(0.55f, 0.64f, 0.66f, 0.03f), tiles = 2.4f, tint = rgb(0.75f, 0.78f, 0.70f), grass = Grass(10000, 0.17f, 0x2F4E16, 0x86A545), motes = 0.5f)
+        val JUNGLE = Place("p_jungle", "g_jungle", 0.68f, 0.7f, 1.0f, rgb(1.9f, 1.85f, 1.45f), 0.95f, 1.05f, air(0.42f, 0.50f, 0.42f, 0.05f), tiles = 2.6f, relief = 2.8f, wet = 0.12f, grass = Grass(3800, 0.24f, 0x24401A, 0x66853A, blades = 9, width = 0.075f, lean = 0.9f, clear = 0.9f), motes = 0.6f)
+        val CRETACEOUS = Place("p_cretaceous", "g_cretaceous", 0.63f, 0.8f, 0.62f, rgb(2.5f, 2.15f, 1.6f), 0.85f, 0.90f, air(0.66f, 0.60f, 0.50f, 0.045f), tiles = 3f, relief = 2.6f, grass = Grass(3600, 0.42f, 0x44501F, 0x8E9A4C, blades = 9, width = 0.07f, lean = 1f, clear = 0.8f), motes = 0.5f)
+        val AERIAL = Place("p_aerial", null, 0.5f, 0.7f, 0.80f, rgb(2.5f, 2.3f, 1.95f), 1.0f, 0.90f, air(0.6f, 0.7f, 0.82f, 0.01f), blur = 1.2f)
+        val OCEAN = Place("p_ocean", null, 0.45f, 0.35f, 1.15f, rgb(1.0f, 1.75f, 2.0f), 2.1f, 1.0f, air(0.01f, 0.11f, 0.28f, 0.14f), water = true, blur = 0.8f, motes = 0.8f, moteSize = 0.004f, moteCol = rgb(0.6f, 0.85f, 0.95f), drift = floatArrayOf(0.004f, -0.006f, 0.002f))
+        val REEF = Place("p_reef", "g_reef", 0.42f, 0.4f, 1.1f, rgb(1.8f, 2.0f, 1.85f), 1.0f, 0.95f, air(0.10f, 0.48f, 0.55f, 0.10f), tiles = 2.6f, relief = 2.4f, bumps = 0.06f, water = true, blur = 1f, motes = 0.6f, moteSize = 0.004f, moteCol = rgb(0.8f, 0.95f, 0.95f), drift = floatArrayOf(0.005f, -0.005f, 0.002f))
+        val HALL = Place("p_hall", "g_hall", 0.6f, 0.6f, 0.95f, rgb(2.2f, 2.1f, 1.95f), 1.15f, 0.78f, air(0.6f, 0.58f, 0.55f, 0.002f), tiles = 0.45f, relief = 0.12f, wet = 0.5f, bumps = 0f, edge = 9f, blur = 1.2f)
     }
 }
