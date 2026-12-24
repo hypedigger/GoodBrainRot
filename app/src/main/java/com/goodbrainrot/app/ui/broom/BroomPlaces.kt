@@ -58,7 +58,7 @@ internal object Sets {
 
     // ------------------------------------------------------------------ les couloirs
     private fun halls(g: BroomStage, s: Shot, a: Float, b: Float, s0: Float, x: Float, t: Float) {
-        slabs(a, b) { cx, d -> s.put(Halls.flags, cx, d, 0f); s.put(Props.rug, cx, d, 0f, tint = 0xA8B4FF) }
+        slabs(a, b) { cx, d -> s.put(Halls.flags, cx, d, 0f); if (d == 0f) s.put(Props.rug, cx, 0f, 0f, tint = 0xA8B4FF) }
         every(a, b, 9.2f) { i, c0 -> val cx = c0 - 0.7f; for (e in 0..1) s.put(Halls.wall, c0 - 2.3f, 10.7f * e, -9.6f, 0.7667f); s.put(Props.window, cx + 3f, 0f, -9.6f); s.put(Halls.wall, cx + 3f, 10.7f, -9.62f, 0.7667f); for (k in 0..1) s.beam(cx + 2.5f + k, 9f, -9.4f, 0.6f, cx + 0.8f + k * 1.2f, 0.2f, -3.0f, 1.5f, 0x7FA6F0, 0.22f); s.light(cx + 3f, 6f, -7.6f, 6.5f, 0.6f, 1.0f, 2.1f); s.light(cx - 2.6f, 4.6f, -7.6f, 7f, 5.6f, 2.9f, 1.1f); s.put(Props.candleBig, cx - 2.6f, 3.7f, -8.2f, 1.2f); g.flame(s, cx - 2.6f, 4.5f, -8.2f, 1.2f, i * 0.7f) }
         every(a, b, 9.2f) { _, cx -> s.put(Halls.pillar, cx - 4.6f, 0f, -4.3f); s.put(Halls.vault, cx, 0f, -4.3f) }
         // les escaliers flottent entre les piliers et changent de cap d'un quart de tour, chacun à son heure
@@ -145,7 +145,7 @@ internal object Sets {
     private inline fun slabs(a: Float, b: Float, go: (Float, Float) -> Unit) { every(a, b, 8f) { _, c -> go(c, 0f) }; if (b > end - 8f && ((end - from) % 8f) > 0.1f) go(end - 4f, -0.012f) }
 
     private fun library(g: BroomStage, s: Shot, a: Float, b: Float, s0: Float, x: Float, t: Float) {
-        slabs(a, b) { cx, d -> s.put(Props.parquet, cx, d, 0f); s.put(Props.rug, cx, d, 0f); s.put(Props.ceiling, cx, 13.25f - d, 0f) }
+        slabs(a, b) { cx, d -> s.put(Props.parquet, cx, d, 0f); if (d == 0f) s.put(Props.rug, cx, 0f, 0f); s.put(Props.ceiling, cx, 13.25f - d, 0f) }
         every(a, b, Props.CASE_W) { i, cx ->
             if (Math.floorMod(i, 4) == 2) { s.put(Props.window, cx, 0f, -5.0f); s.put(if (i and 4 == 0) Props.desk else Props.globe, cx, 0f, -3.4f); for (k in 0..1) s.beam(cx - 0.5f + k, 9f, -4.8f, 0.55f, cx - 2.2f + k * 1.1f, 0.2f, -0.6f, 1.25f, 0x7FA0EA, 0.20f); s.light(cx, 6f, -3.4f, 5.5f, 0.55f, 0.85f, 1.7f) }
             else { s.put(if (i and 1 == 0) Props.case1 else Props.case2, cx, 0f, -4.6f); s.put(if (i and 1 == 0) Props.case2 else Props.case1, cx, 6.65f, -4.6f); if (Math.floorMod(i, 4) == 0) s.put(Props.ladder, cx + 0.6f, 0f, -3.55f) }
