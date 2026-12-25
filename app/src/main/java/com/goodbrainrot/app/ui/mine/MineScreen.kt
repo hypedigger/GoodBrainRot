@@ -84,7 +84,7 @@ fun MineScreen(onBack: () -> Unit, onOpenReward: (String) -> Unit) {
     val stage = remember { MineStage() }
     val renderer = remember { MineRenderer.prewarm(); MineRenderer(stage) }
     val view = remember { BallGlView(context, renderer) }
-    val book = remember { devBook(); MineBook.read(ChildData.text("mine_bones"), ChildData.int("mine_fossils", 0)) }
+    val book = remember { MineBook.read(ChildData.text("mine_bones"), ChildData.int("mine_fossils", 0)) }
     val hud = remember { MineHud() }
     var phase by remember { mutableStateOf(MinePhase.MENU) }
     var deepest by remember { mutableIntStateOf(ChildData.int("mine_depth", 0)) }
@@ -117,7 +117,6 @@ fun MineScreen(onBack: () -> Unit, onOpenReward: (String) -> Unit) {
     LaunchedEffect(pause.open) { stage.release() }
     KeepFullFrameRate(phase != MinePhase.MENU)
     LaunchedEffect(phase, run) { if (phase == MinePhase.PLAY) follow(context, stage, hud, run, book, ::showBook) }
-    LaunchedEffect(Unit) { devPlay(stage, { play(it) }) { quit() } }
 
     DarkEdges(true)
     Box(Modifier.bleed().fillMaxSize().background(Color(0xFF0B0806))) {

@@ -29,7 +29,11 @@ import kotlin.math.tan
 internal class MineRenderer(private val stage: MineStage) : ToyRenderer("MineGl") {
     companion object {
         /** Prépare modèles et matières pendant que l'écran s'ouvre. */
-        fun prewarm() { for ((name, job) in listOf<Pair<String, () -> Unit>>("textures" to { MineTextures.build() }, "models" to { MineKinds.build(); noise.capacity() })) Thread({ val t0 = System.nanoTime(); job(); android.util.Log.i("MineGl", "$name in ${(System.nanoTime() - t0) / 1_000_000} ms") }, "mine-$name").apply { priority = Thread.NORM_PRIORITY - 1 }.start() }
+        fun prewarm() {
+            fun work(name: String, job: () -> Unit) = Thread({ val t0 = System.nanoTime(); job(); android.util.Log.i("MineGl", "$name in ${(System.nanoTime() - t0) / 1_000_000} ms") }, "mine-$name").apply { start() }
+            val first = work("textures") { MineTextures.build() }; val models = work("models") { MineKinds.build(); noise.capacity() }
+            work("details") { first.join(); models.join(); MineTextures.refine() }
+        }
         private const val WHITE = 0xFFFFFF; private const val IVORY = 0xE0CBA0; private const val HEAD = 640
     }
     private lateinit var pObj: Prog; private lateinit var pSee: Prog; private lateinit var pLand: Prog; private lateinit var pSh: Prog; private lateinit var pBeam: Prog; private lateinit var pFx: Prog
@@ -48,11 +52,15 @@ internal class MineRenderer(private val stage: MineStage) : ToyRenderer("MineGl"
     }
     private fun lit(soft: Boolean): List<() -> Unit> { val n = if (soft) MineShaders.LAMPS else 5; return listOf({ pObj = link(MineShaders.objVs(false), MineShaders.objFs(soft, n, false)) }, { pSee = link(MineShaders.objVs(true), MineShaders.objFs(soft, n, true)) }, { pLand = link(MineShaders.landVs(), MineShaders.landFs(soft, n)); nLamps = n }) }
     override fun soften(soft: Boolean) { swap.clear(); val old = listOf(pObj, pSee, pLand); swap += lit(soft); swap += { for (p in old) if (p !== pObj && p !== pSee && p !== pLand) GLES30.glDeleteProgram(p.id) } }
-    private var asked = false
+    private var asked = false; private var texOf: Array<ByteBuffer>? = null
+    private fun mips() { GLES30.glBindTexture(GLES30.GL_TEXTURE_2D_ARRAY, texArr); GLES30.glGenerateMipmap(GLES30.GL_TEXTURE_2D_ARRAY) }
     override fun load(): Boolean {
         if (loader.step()) { asked = false; return true }
-        if (near.isNotEmpty()) return false
-        val l = MineTextures.layers; if (!asked && l != null && MineKinds.ready) { asked = true; big = BooleanArray(MineKinds.ALL.size) { MineKinds.ALL[it].id.let { id -> id.startsWith("rock") || id.startsWith("hard") || id.startsWith("vein") || id.startsWith("ore") } }; loader.add { array(l) }; for (k in 1 until l.size) loader.add { layer(l, k) }; loader.add { GLES30.glBindTexture(GLES30.GL_TEXTURE_2D_ARRAY, texArr); GLES30.glGenerateMipmap(GLES30.GL_TEXTURE_2D_ARRAY) }; upload(MineKinds.ALL) }
+        if (near.isNotEmpty()) {
+            // les matières définitives remplacent les premières, une par image
+            val n = MineTextures.layers; if (n != null && n !== texOf && swap.isEmpty()) { for (k in n.indices) swap += { layer(n, k) }; swap += { mips(); texOf = n } }; return false
+        }
+        val l = MineTextures.layers; if (!asked && l != null && MineKinds.ready) { asked = true; big = BooleanArray(MineKinds.ALL.size) { MineKinds.ALL[it].id.let { id -> id.startsWith("rock") || id.startsWith("hard") || id.startsWith("vein") || id.startsWith("ore") } }; loader.add { array(l) }; for (k in 1 until l.size) loader.add { layer(l, k) }; loader.add { mips(); texOf = l }; upload(MineKinds.ALL) }
         return true
     }
     private fun array(l: Array<ByteBuffer>) {
