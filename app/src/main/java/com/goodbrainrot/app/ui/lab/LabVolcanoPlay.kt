@@ -45,10 +45,11 @@ internal class VolcanoPlay(st: LabStage) : Play(st) {
         foam = Foam(if (tall) 150 else 195, if (tall) 172 else 150, 0.04f, if (tall) -3.0f else -3.9f, -2.3f, st.edge) { x, z -> Cone.height(x - Cone.X, z - Cone.Z) }; fizz = Fizz(foam)
     }
     override val messy: Boolean get() = mix.made > 0.01f || mix.soda > 0f || mix.vinegar > 0f || mix.soap > 0f || mix.coloured || foam.live > 0
+    override fun state() = "soda ${mix.soda} vinegar ${mix.vinegar} soap ${mix.soap} made ${mix.made} spent ${mix.spent} ${mix.size}"
     override fun reset() { if (wiping <= 0f) wiping = 0.55f; for (t in tools) t.home() }
 
     // ------------------------------------------------------------------ l'éponge : on frotte, ou on la touche, et on recommence
-    private val sx = if (st.tall) 1.62f else 0.12f; private val sz = if (st.tall) 1.62f else 1.98f; private val sax = if (st.tall) 1.80f else 0.12f; private val saz = if (st.tall) 2.02f else 2.22f
+    private val sx = if (st.tall) 1.62f else 0.12f; private val sz = if (st.tall) 1.62f else 1.98f; private val sax = if (st.tall) 1.80f else 0.12f; private val saz = if (st.tall) 2.02f else 2.04f
     private var spX = sx; private var spY = REST; private var spZ = sz; private var spN = 0f; private var spHeld = false; private var spAuto = 0f; private var spWob = 0f; private var peak = 0; private var rub = 0f; private val spot = FloatArray(3)
     private var away = 0f
     /** Le point du volcan, de la mousse ou de l'établi sous le doigt. */
@@ -103,7 +104,7 @@ internal class VolcanoPlay(st: LabStage) : Play(st) {
             if (t.n > 0.80f && over(t)) { t.drop -= dt; if (t.drop <= 0f && (t.state != AUTO || t.given < 0.99f)) { t.drop = 0.30f; t.given += 0.34f; t.fill = max(0.10f, t.fill - 0.045f); spill(t.lip[0], t.lip[1] - 0.02f, t.lip[2], 0f, 0f, 0f, 0.034f, if (t.what == What.SOAP) SOAP else DYE, t.rgb); st.cue(Cue.DROP) } } else t.drop = min(t.drop, 0.12f); return
         }
         val head = level(t) - t.lip[1] + 0.015f; if (head <= 0f || t.fill < 0.02f || t.n < 0.35f) { t.ran = 0f; return }
-        t.flow = min(0.62f, 0.10f + head * 5.5f); val used = min(t.fill, t.flow * dt); t.fill -= used; t.ran += dt; val dose = used * (if (t.what == What.SODA) 1.9f else 2.3f); t.given += dose
+        t.flow = min(0.62f, 0.10f + head * 5.5f); val used = min(t.fill, t.flow * dt); t.fill -= used; t.ran += dt; val dose = used * (if (t.what == What.SODA) 1.9f else 2.3f); if (over(t)) t.given += dose
         if (t.what == What.SODA) { puff += t.flow * dt * 1500f; while (puff > 1f) { puff -= 1f; seq++; val a = rnd(seq, 3) * TAU; val r = 0.075f * rnd(seq, 4); spill(t.lip[0] + sn(a) * r, t.lip[1] - 0.01f - 0.03f * rnd(seq, 5), t.lip[2] + cs(a) * r, cs(t.yaw) * 0.10f, -0.3f - 0.5f * rnd(seq, 6), -sn(t.yaw) * 0.10f, 0.004f + 0.006f * rnd(seq, 7) * rnd(seq, 8), GRAIN, 0xFBF8F2) }; cloud(t.lip[0] + 0.05f * cs(t.yaw), t.lip[1] - 0.05f, t.lip[2] - 0.05f * sn(t.yaw), 0.05f, -1.1f, dt * 26f); if (over(t)) { mix.addSoda(dose); cloud(Cone.X, max(brim(), Cone.TOP - 0.12f), Cone.Z, 0.16f, 0.35f, dt * 9f) } }
         else if (over(t) && t.ran > 0.10f) mix.addVinegar(dose)
         gurgle -= dt; if (gurgle <= 0f) { gurgle = 0.16f; st.cue(if (t.what == What.SODA) Cue.POWDER else Cue.STREAM, t.flow / 0.6f) }
