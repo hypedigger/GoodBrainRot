@@ -31,7 +31,7 @@ internal class Joint { var x = 0f; var y = 0f; var z = 0f; val q = floatArrayOf(
 // suivent les poignées de l'outil (deux os, coude calculé). Rien d'aléatoire : tout vient de l'état du jeu et de l'horloge.
 // ===========================================================================
 internal class MineMiner {
-    companion object { const val S = 1.12f; private const val UP = 0.165f; private const val LOW = 0.185f; private const val HIP = 0.362f }
+    companion object { const val S = 1.30f; private const val UP = 0.165f; private const val LOW = 0.185f; private const val HIP = 0.362f }
     val root = Joint(); val torso = Joint(); val head = Joint(); val eyes = Joint(); val upper = Array(2) { Joint() }; val lower = Array(2) { Joint() }; val leg = Array(2) { Joint() }; val boot = Array(2) { Joint() }; val tool = Joint(); val tip = Joint(); val wheel = Array(4) { Joint() }
     private val hand = Joint(); private val sh = Joint()
     var blink = 0f; private set; var gear = 0

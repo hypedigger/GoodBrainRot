@@ -30,7 +30,7 @@ internal class MineRenderer(private val stage: MineStage) : ToyRenderer("MineGl"
     companion object {
         /** Prépare modèles et matières pendant que l'écran s'ouvre. */
         fun prewarm() { Thread({ MineTextures.build(); MineKinds.build(); noise.capacity() }, "mine-prewarm").apply { priority = Thread.NORM_PRIORITY - 1 }.start() }
-        private val WHITE = 0xFFFFFF; private const val HEAD = 640
+        private const val WHITE = 0xFFFFFF; private const val IVORY = 0xE0CBA0; private const val HEAD = 640
     }
     private lateinit var pObj: Prog; private lateinit var pSee: Prog; private lateinit var pLand: Prog; private lateinit var pSh: Prog; private lateinit var pBeam: Prog; private lateinit var pFx: Prog
     private var texArr = 0; private var texOcc = 0; private var fboHead = 0; private var texHead = 0; private var land: GpuMesh? = null; private var landOf: MineScene? = null; private var nLamps = MineShaders.LAMPS
@@ -77,7 +77,7 @@ internal class MineRenderer(private val stage: MineStage) : ToyRenderer("MineGl"
         p.i1("uTex", 1); p.i1("uOcc", 2); p.i1("uShT", 3); p.i1("uHShT", 4); p.f4("uGrid", s.x0, s.z0, 1f / s.span, 1f / s.span); p.f3("uKey", key); p.f3("uKeyC", cKey); p.f3("uSkyC", cSky); p.f3("uGndC", cGnd); p.m4("uSh", sh); p.f4("uShP", 1f / shSize, 3.2f * stage.span / shSize + 0.012f, 0f, 0f)
         GLES30.glUniform4fv(p["uLampP"], nLamps, lampP, 0); GLES30.glUniform3fv(p["uLampC"], nLamps, lampC, 0)
         val m = stage.miner; val on = s.sim != null; p.f4("uHeadP", m.lamp[0], m.lamp[1], m.lamp[2], if (on) 9.5f else 0f); p.f4("uHeadD", m.beam[0], m.beam[1], m.beam[2], 0.80f); p.f3("uHeadC", 1.0f, 0.86f, 0.60f); p.m4("uHSh", hsh)
-        hex(stage.pulseColor, c0); p.f4("uPulse", stage.pulse[0], stage.pulse[1], stage.pulse[2], stage.pulse[3]); p.f3("uPulseC", c0); p.f3("uVein", cVein); p.f3("uGold", 1.0f, 0.62f, 0.16f); p.f1("uTime", stage.clock)
+        hex(stage.pulseColor, c0); p.f4("uPulse", stage.pulse[0], stage.pulse[1], stage.pulse[2], stage.pulse[3]); p.f3("uPulseC", c0); p.f3("uVein", cVein); val v = s.look.vein; p.f3("uVeinS", ((v shr 16) and 255) / 255f, ((v shr 8) and 255) / 255f, (v and 255) / 255f); p.f3("uGold", 1.0f, 0.62f, 0.16f); p.f1("uTime", stage.clock)
     }
     override fun frame(dt: Float) {
         stage.w = viewW.toFloat(); stage.h = viewH.toFloat(); stage.step(dt); val s = stage.scene; if (s == null) { black(); return }
@@ -160,7 +160,7 @@ internal class MineRenderer(private val stage: MineStage) : ToyRenderer("MineGl"
         }
         val c = stage.clock; if (sim != null) gallery(s, sim, c, hx, hy, hz, hl) else hall(s, c)
         for (h in stage.chips) if (h.life > 0f) { val k = min(1f, h.life / h.full * 3f); add(if (h.kind == 1) iGem[2] else iChunk[(h.w * 10f).toInt().and(1)], h.x, h.y, h.z, h.s * k, tumble(h.a, h.w), h.tint, cast = false) }
-        for ((i, g) in s.glows.withIndex()) if (g.halo > 0f) { val f = nFx * INST; fxArr[f] = g.x; fxArr[f + 1] = g.y; fxArr[f + 2] = g.z; fxArr[f + 3] = g.halo; fxArr[f + 4] = 5f; fxArr[f + 5] = 0f; fxArr[f + 6] = 1f; fxArr[f + 7] = 0f; stage.fx.color(fxArr, f + 8, g.color, 0.20f * flick(g, i) * (1f - stage.fade)); nFx++; if (nFx > 40) break }
+        for ((i, g) in s.glows.withIndex()) if (g.halo > 0f) { val f = nFx * INST; fxArr[f] = g.x; fxArr[f + 1] = g.y; fxArr[f + 2] = g.z; fxArr[f + 3] = g.halo; fxArr[f + 4] = 5f; fxArr[f + 5] = 0f; fxArr[f + 6] = 1f; fxArr[f + 7] = 0f; stage.fx.color(fxArr, f + 8, g.color, 0.30f * flick(g, i) * (1f - stage.fade)); nFx++; if (nFx > 40) break }
         if (sim != null) { val m = stage.miner; val f = nFx * INST; fxArr[f] = m.lamp[0] + m.beam[0] * 0.05f; fxArr[f + 1] = m.lamp[1]; fxArr[f + 2] = m.lamp[2] + m.beam[2] * 0.05f; fxArr[f + 3] = 0.42f; fxArr[f + 4] = 5f; fxArr[f + 5] = 0f; fxArr[f + 6] = 1f; fxArr[f + 7] = 0f; stage.fx.color(fxArr, f + 8, 0xFFE2A8, 0.55f * (1f - stage.fade)); nFx++ }
         nFx = stage.fx.fill(fxArr, nFx, BallFx.N + 50); pack()
     }
@@ -168,8 +168,8 @@ internal class MineRenderer(private val stage: MineStage) : ToyRenderer("MineGl"
         val e = stage.eye
         for (b in sim.blocks) {
             if (!b.alive) continue; val k = when (b.spot.rock) { Rock.STONE -> iRock[b.look % iRock.size]; Rock.HARD -> iHard[b.look % 2]; Rock.VEIN -> iVein[b.look % 2]; Rock.ORE -> iOre }
-            val j = b.shake * b.shake * 0.014f; val x = b.x + j * sin(c * 91f + b.look); val z = b.z + j * sin(c * 83f + b.look * 2f); val shade = 0.86f + 0.24f * b.shade; val tint = if (b.spot.rock == Rock.VEIN) s.look.vein else tone(if (b.spot.rock == Rock.HARD) s.look.hard else s.look.rock, shade)
-            val role = if (b.spot.hide != Hide.NONE) 2f else if (b.spot.rock == Rock.VEIN || b.spot.rock == Rock.ORE) 1f else 0f; val fx = floor(b.crack * 60f) + min(0.95f, b.flash * 0.9f + (if (b === sim.hint) 0.10f + 0.10f * sin(c * 6f) else 0f))
+            val j = b.shake * b.shake * 0.014f; val x = b.x + j * sin(c * 91f + b.look); val z = b.z + j * sin(c * 83f + b.look * 2f); val shade = 0.86f + 0.24f * b.shade; val tint = tone(if (b.spot.rock == Rock.HARD) s.look.hard else s.look.rock, shade)
+            val role = if (b.spot.hide != Hide.NONE || b.spot.rock == Rock.ORE) 2f else if (b.spot.rock == Rock.VEIN) 1f else 0f; val fx = floor(b.crack * 60f) + min(0.95f, b.flash * 0.5f + (if (b === sim.hint) 0.10f + 0.10f * sin(c * 6f) else 0f))
             // un bloc entre l'œil et le mineur
             val ax = x - e[0]; val ay = b.y + 0.6f - e[1]; val az = z - e[2]; val t = (ax * hx + ay * hy + az * hz) / hl; val side = sqrt(max(0f, ax * ax + ay * ay + az * az - t * t))
             if (t < hl - 0.65f && side < 1.25f && z > sim.z + 0.2f && b.y + 1.1f > 1.2f) { veil(k, 0, x, b.y, z, b.size, yaw(b.yaw), tint, 0f, fx, 1f, t); add(k, x, b.y, z, b.size, yaw(b.yaw), tint, 0f, fx, -1f); continue }
@@ -208,7 +208,7 @@ internal class MineRenderer(private val stage: MineStage) : ToyRenderer("MineGl"
         val x = f.x + (sim.x - f.x) * v; val y = 0.35f + 1.45f * u + 0.05f * sin(c * 2.6f) - 0.9f * v; val z = f.z + (sim.z - f.z) * v; val a = 0.6f + c * 0.9f; val tilt = if (f.hide == Hide.FOSSIL) 0.95f else 0.1f; mul(sin(tilt / 2f), 0f, 0f, cos(tilt / 2f), 0f, sin(a / 2f), 0f, cos(a / 2f), tq)
         // (le milieu du morceau, pas son repère, est au bout du chemin)
         val mx = -(b.hi[0] + b.lo[0]) / 2f * sc; val my = -(b.hi[1] + b.lo[1]) / 2f * sc; val mz = -(b.hi[2] + b.lo[2]) / 2f * sc; val q = tq; val tx = q[1] * mz - q[2] * my + q[3] * mx; val ty = q[2] * mx - q[0] * mz + q[3] * my; val tz = q[0] * my - q[1] * mx + q[3] * mz
-        add(kind.index, x + mx + 2f * (q[1] * tz - q[2] * ty), y + my + 2f * (q[2] * tx - q[0] * tz), z + mz + 2f * (q[0] * ty - q[1] * tx), sc, tq, if (f.hide == Hide.FOSSIL) tone(s.look.rock, 1.05f) else WHITE, always = true)
+        add(kind.index, x + mx + 2f * (q[1] * tz - q[2] * ty), y + my + 2f * (q[2] * tx - q[0] * tz), z + mz + 2f * (q[0] * ty - q[1] * tx), sc, tq, if (f.hide == Hide.FOSSIL) tone(s.look.rock, 1.05f) else IVORY, always = true)
     }
     private fun miner(sim: MineSim) {
         val m = stage.miner; val g = m.gear; part(iTorso, m.torso); part(iHead, m.head); part(iEyes, m.eyes, wob = m.blink); for (i in 0..1) { part(iUp, m.upper[i]); part(iLo, m.lower[i]); part(iLeg, m.leg[i]); part(iBoot, m.boot[i]) }
@@ -222,7 +222,7 @@ internal class MineRenderer(private val stage: MineStage) : ToyRenderer("MineGl"
             val k = MineBones.kind(d, p).index; var there = had shr p and 1 == 1; var lift = 0f; var turn = 0f
             for ((i, a) in arr.withIndex()) if (a % MineBones.PARTS == p) { val u = stage.arrival(i); if (u < 0f) there = false else if (u < 1f) { val v = 1f - u; lift = v * v * 2.6f; turn = v * v * 2.2f } }
             if (!there || lift > 0f) add(k, s.boneX, 0f, s.boneZ, s.boneS, yaw(s.boneYaw), 0x4A3626, role = 4f)
-            if (there) add(k, s.boneX, lift, s.boneZ + lift * 0.5f, s.boneS * (1f + 0.0015f), yaw(s.boneYaw + turn), WHITE, always = true)
+            if (there) add(k, s.boneX, lift, s.boneZ + lift * 0.5f, s.boneS * (1f + 0.0015f), yaw(s.boneYaw + turn), IVORY, always = true)
         }
         for (i in 0 until MineKinds.FOSSILS) { if (stage.fossils shr i and 1 == 0) continue; val p = s.shelf[i]; var lift = 0f; for ((j, a) in af.withIndex()) if (a == i) { val u = stage.arrival(arr.size + j); if (u < 0f) lift = -1f else if (u < 1f) lift = (1f - u) * (1f - u) * 2f }; if (lift < 0f) continue
             val q = quat(0.15f * (i % 3 - 1), 0.62f); add(iFossil[i], p[0], p[1] + lift, p[2], 0.86f, q, 0xB09A80, always = true) }
