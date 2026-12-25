@@ -26,12 +26,15 @@ internal class WingStage {
 
     // ------------------------------------------------------------------ chargement
     private class Want(val level: Int, val show: Boolean, val band: Int, val seed: Int, val letters: String, val token: Int)
-    private var token = 0; @Volatile private var ready: WingSim? = null; @Volatile var opened = 0; private set
-    private val kept = LinkedHashMap<Int, Land>()
+    @Volatile private var token = 0; @Volatile private var ready: WingSim? = null; @Volatile var opened = 0; private set
+    private val kept = LinkedHashMap<Int, Land>(); private val building = Any()
     /** Prépare un pays sur un autre fil ; l'ancien continue de vivre jusque-là. */
     fun open(level: Int, show: Boolean, band: Int, seed: Int, letters: String): Int {
         val w = Want(level, show, band, seed, letters, ++token)
-        Thread({ try { val l = synchronized(kept) { kept[level] } ?: Land(WingPlans.of(level)).also { synchronized(kept) { if (kept.size >= 2) kept.remove(kept.keys.first()); kept[level] = it } }; val s = WingSim(l.plan, l, w.band, w.show, w.seed, w.letters).also { it.index = level }; if (w.token == token) { ready = s; opened = w.token } } catch (e: Throwable) { if (w.token == token) broken = true; android.util.Log.e("WingStage", "open", e) } }, "wing-open").apply { priority = Thread.NORM_PRIORITY - 1; start() }
+        Thread({ try {
+            // (un enfant qui fait défiler les pays n'en fait construire qu'un : le dernier)
+            if (show && sim != null && synchronized(kept) { kept[level] } == null) Thread.sleep(140)
+            val l = synchronized(building) { if (w.token != token) return@Thread; synchronized(kept) { kept[level] } ?: Land(WingPlans.of(level)).also { synchronized(kept) { if (kept.size >= 2) kept.remove(kept.keys.first()); kept[level] = it } } }; val s = WingSim(l.plan, l, w.band, w.show, w.seed, w.letters).also { it.index = level }; if (w.token == token) { ready = s; opened = w.token } } catch (e: Throwable) { if (w.token == token) broken = true; android.util.Log.e("WingStage", "open", e) } }, "wing-open").apply { priority = Thread.NORM_PRIORITY - 1; start() }
         return token
     }
     /** Vrai quand la photo du pays choisi cache entièrement la scène : on peut changer de pays d'un coup. */
