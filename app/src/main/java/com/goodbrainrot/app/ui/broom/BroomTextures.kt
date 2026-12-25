@@ -83,7 +83,7 @@ internal object BroomTextures {
             }
         }
     }
-    private fun layer(l: Int): ByteBuffer {
+    internal fun layer(l: Int): ByteBuffer {
         val h = FloatArray(T * T); val tone = FloatArray(T * T); val cav = FloatArray(T * T); val o = FloatArray(3); val w = FloatArray(3)
         // (l'écorce se fend dans le sens de u, comme le fil du bois)
         for (y in 0 until T) for (x in 0 until T) { if (l == Tex.BARK) point(l, y / T.toFloat(), x / T.toFloat(), o, w) else point(l, x / T.toFloat(), y / T.toFloat(), o, w); val i = y * T + x; tone[i] = o[0]; cav[i] = o[1]; h[i] = o[2] }
