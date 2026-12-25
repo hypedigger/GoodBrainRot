@@ -364,6 +364,8 @@ def build():
             add(lang, "soft", "digit", str(n), say=word.capitalize() + ".", source="count")
         for r in sorted(k for k in s if k.startswith("ball_w_")):        # « Roulacolle » : le nom de chaque objet ramassé
             add(lang, "soft", "name", s[r], source=r)
+        for r in ("wing_how", "wing_fire", "wing_door", "wing_cage", "wing_free", "wing_beacon"):   # « Ailes de braise » : les consignes
+            add(lang, "soft", "prompt", s[r], source=r)
         for r in sorted(k for k in s if k.startswith("house_w_")):       # la maison de BrainRot : le nom de chaque meuble
             add(lang, "soft", "name", s[r], source=r)
         # « Les Copains Boing » : le titre, les mots du match, et chaque pouvoir gagné ou renforcé
@@ -386,7 +388,7 @@ def build():
             add(lang, "soft", "name", s["space_" + r], source="space_" + r)
         for r in ["dino_watch"] + sorted(k for k in s if re.fullmatch(r"dino_[a-z]+_\d+", k)):   # « Un dinosaure à la maison » : les secrets
             add(lang, "soft", "prompt", s[r], source=r)
-        for r in ("dino_tri", "dino_dip"):
+        for r in ("dino_tri", "dino_dip", "dino_pup", "dino_cat", "dino_pen", "dino_tig"):
             add(lang, "soft", "name", s[r], source=r)
         for r in sorted(k for k in s if k.startswith(("hunt_say_", "hunt_name_"))):   # « Le chasseur de couleurs » : les demandes, les nuances
             add(lang, "soft", "prompt" if r.startswith("hunt_say_") else "name", s[r], source=r)

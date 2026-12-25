@@ -8,15 +8,23 @@ import com.goodbrainrot.app.ui.dino.Bones.TAIL
 import kotlin.math.abs
 import kotlin.math.atan2
 import kotlin.math.cos
+import kotlin.math.exp
 import kotlin.math.min
 import kotlin.math.sin
 
 // ===========================================================================
-// Les deux petits : un tricératops et un diplodocus, sculptés de face vers +z, posés sur y = 0. Unités : voir UNITS (le
+// Les deux premiers petits : un tricératops et un diplodocus (les autres : voir Companions), sculptés de face vers +z, posés sur y = 0. Unités : voir UNITS (le
 // tricératops mesure un mètre de long, la taille d'un vrai petit).
 // ===========================================================================
 
-internal enum class Species(val key: String) { TRI("tri"), DIP("dip"); companion object { fun of(k: String?) = entries.firstOrNull { it.key == k } ?: TRI } }
+/**
+ * Tous les compagnons ; [key] est enregistré, ne pas le changer. [egg] : il sort d'un œuf (sinon d'un carton) ; [dino] : les deux
+ * premiers, qui ne jouent pas mais racontent leur époque ; [cry] : son cri parmi ceux de l'appli (voir data.Animals), s'il y est.
+ */
+internal enum class Species(val key: String, val egg: Boolean, val dino: Boolean = false, val cry: String? = null) {
+    TRI("tri", true, true), DIP("dip", true, true), PUP("pup", false, cry = "dog"), CAT("cat", false, cry = "cat"), PEN("pen", true), TIG("tig", false);
+    companion object { fun of(k: String?) = entries.firstOrNull { it.key == k } ?: TRI }
+}
 
 private const val FU = Bones.LEG; private const val FL = FU + 1; private const val FF = FU + 2
 private const val RU = Bones.LEG + 6; private const val RL = RU + 1; private const val RF = RU + 2
@@ -25,15 +33,30 @@ private const val RU = Bones.LEG + 6; private const val RL = RU + 1; private con
  * Un visage, dans la pose de repos de la tête (côté gauche ; l'autre est son reflet). [eye] : centre, redressement ; [axis] : vers où
  * il regarde ; [eyeR] : demi-largeur, demi-hauteur ; [cheek] : centre, rayon ; [nose] : narine, rayon ; [brow] : décalage x, y depuis
  * l'œil, demi-longueur, courbure, pente, épaisseur ; [mouth] : axe autour duquel le sourire s'enroule (z), hauteur, remontée aux
- * coins, demi-angle ; [open] : hauteur ouverte, degrés de la mâchoire, demi-largeur de la langue.
+ * coins, demi-angle ; [open] : hauteur ouverte, degrés de la mâchoire, demi-largeur de la langue ; [lip] : de combien le sourire remonte
+ * au milieu, sous la truffe (babines).
  */
-internal class Face(val eye: FloatArray, val axis: FloatArray, val eyeR: FloatArray, val iris: FloatArray, val cheek: FloatArray, val nose: FloatArray, val brow: FloatArray, val mouth: FloatArray, val open: FloatArray) {
+internal class Face(val eye: FloatArray, val axis: FloatArray, val eyeR: FloatArray, val iris: FloatArray, val cheek: FloatArray, val nose: FloatArray, val brow: FloatArray, val mouth: FloatArray, val open: FloatArray, val lip: Float = 0f) {
     /** Part de la mâchoire dans ce point : rien au-dessus du sourire, tout au menton, et de moins en moins vers les coins. */
     fun jaw(x: Float, y: Float, z: Float): Float {
-        val u = atan2(x, z - mouth[0]) / mouth[3]; val my = mouth[1] + mouth[2] * min(u * u, 1.6f)
+        val u = atan2(x, z - mouth[0]) / mouth[3]; val my = mouth[1] + mouth[2] * min(u * u, 1.6f) + lip * exp(-u * u * 13f)
         return smooth(0.002f, -0.075f, y - my) * smooth(1.30f, 0.55f, abs(u)) * smooth(mouth[0] - 0.02f, mouth[0] + 0.10f, z)
     }
 }
+
+/**
+ * La façon de bouger d'une espèce. [reach] : du milieu du corps au bout du museau ; [mouth] : hauteur où tendre le repas ;
+ * [hips], [chest], [hinge], [ear], [loose] : pivots du bassin, de la poitrine, de la mâchoire, d'une oreille, d'un bout d'écharpe
+ * (null : place ordinaire, ou rien). [biped] : deux pattes et deux ailerons ; [trot] : les pattes en diagonale vont ensemble ;
+ * [quick] : cadence des pas ; [bob], [sway] : le corps monte, se balance ; [wag] : vivacité de la queue ; [flop] : oreilles tombantes ;
+ * [start] : taille en sortant de l'œuf ou du carton ; [low] : de combien il s'abaisse, tapi ;
+ * [nap] : de combien chaque morceau de la queue descend quand il dort (null : il dort comme les dinosaures).
+ */
+internal class Rig(
+    val reach: Float, val mouth: Float, val hips: FloatArray? = null, val chest: FloatArray? = null, val hinge: FloatArray? = null, val ear: FloatArray? = null, val loose: FloatArray? = null,
+    val biped: Boolean = false, val trot: Boolean = false, val quick: Float = 1f, val bob: Float = 1f, val sway: Float = 1f, val wag: Float = 1f, val flop: Boolean = false, val start: Float = 0.52f, val low: Float = 0.12f,
+    val nap: FloatArray? = null
+)
 
 /** Tout ce qui distingue une espèce. Les couleurs sont en 0xRRGGBB. */
 internal class Plan(
@@ -50,10 +73,12 @@ internal class Plan(
     /** Ventre clair : (demi-largeur, bas, haut) du plastron ; menton clair : (haut, bas, remontée par x², d'où à où en z). */
     val bib: FloatArray, val chin: FloatArray,
     /** Un corps lourd marche plus lentement ; hauteur du regard ; hauteur du dos (caresses). */
-    val pace: Float, val tall: Float
+    val pace: Float, val tall: Float,
+    /** Sa façon de bouger ; son pelage ou son plumage (les dinosaures n'en ont pas). */
+    val rig: Rig, val coat: Coat? = null
 ) {
     companion object {
-        fun of(s: Species) = if (s == Species.TRI) TRI else DIP
+        fun of(s: Species) = when (s) { Species.TRI -> TRI; Species.DIP -> DIP; else -> Companions.of(s) }
 
         /** Collerette : sept pétales dodus en éventail, un peu couchés vers l'arrière. */
         private fun petals(): List<Prim> = (3..6).map { i ->
@@ -90,7 +115,7 @@ internal class Plan(
             rear = arrayOf(floatArrayOf(0.195f, 0.39f, -0.28f), floatArrayOf(0.217f, 0.21f, -0.245f), floatArrayOf(0.217f, 0.085f, -0.27f)),
             skin = 0x5CC468, dark = 0x37A052, light = 0xE2F3B4, ink = 0x3A1C24, brow = 0x23743F, crest = 0xFF8468, crestIn = 0xF0604F, crestEdge = 0xFFE0B8,
             spots = floatArrayOf(0.3f, 0.6f, -0.1f, 0.095f, 0.26f, 0.66f, -0.34f, 0.075f, 0.31f, 0.47f, -0.27f, -0.055f, 0.29f, 0.62f, 0.12f, 0.06f, 0.17f, 0.46f, -0.62f, 0.065f, 0.25f, 1.12f, 0.52f, 0.055f),
-            shell = 0xF3F0D8, shellSpot = 0x6CC47A, bib = floatArrayOf(.12f, .27f, .13f, .24f, .62f, .46f), chin = floatArrayOf(.745f, .690f, 1.25f, .40f, .62f), pace = 1f, tall = 1.02f) }
+            shell = 0xF3F0D8, shellSpot = 0x6CC47A, bib = floatArrayOf(.12f, .27f, .13f, .24f, .62f, .46f), chin = floatArrayOf(.745f, .690f, 1.25f, .40f, .62f), pace = 1f, tall = 1.02f, rig = Rig(reach = 1.10f, mouth = 0.84f)) }
 
         private val DIP by lazy { Plan(
             Species.DIP,
@@ -119,6 +144,6 @@ internal class Plan(
             rear = arrayOf(floatArrayOf(0.175f, 0.43f, -0.27f), floatArrayOf(0.198f, 0.23f, -0.24f), floatArrayOf(0.198f, 0.085f, -0.265f)),
             skin = 0x6DB8F2, dark = 0x4390DC, light = 0xE4F5FF, ink = 0x2A2140, brow = 0x2F6DB8, crest = 0xFFC85A, crestIn = 0xFFB030, crestEdge = 0xFFE3A0,
             spots = floatArrayOf(0.28f, 0.64f, -0.1f, 0.085f, 0.24f, 0.7f, -0.34f, 0.07f, 0.29f, 0.51f, -0.27f, -0.05f, 0.25f, 0.66f, 0.12f, 0.055f, 0.13f, 0.52f, -0.7f, 0.055f, 0.13f, 0.98f, 0.42f, 0.05f, 0.15f, 1.6f, 0.62f, 0.045f),
-            shell = 0xF1F2F6, shellSpot = 0x6FB2EC, bib = floatArrayOf(.11f, .24f, .13f, .24f, 1.18f, .95f), chin = floatArrayOf(1.315f, 1.275f, 2.0f, .60f, .78f), pace = 0.86f, tall = 1.46f) }
+            shell = 0xF1F2F6, shellSpot = 0x6FB2EC, bib = floatArrayOf(.11f, .24f, .13f, .24f, 1.18f, .95f), chin = floatArrayOf(1.315f, 1.275f, 2.0f, .60f, .78f), pace = 0.86f, tall = 1.46f, rig = Rig(reach = 1.19f, mouth = 1.12f)) }
     }
 }
