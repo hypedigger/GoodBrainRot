@@ -47,6 +47,14 @@ class RewardsTest {
         for (b in bands) assertTrue("$b", Rewards.ball(9999, 99) < usualRound(b))
     }
 
+    /** Un vol à dos de dragon rapporte comme une course ; refait, il paie encore, mais moins qu'une manche d'école. */
+    @Test
+    fun a_flight_pays_like_a_race() {
+        assertEquals(159, Rewards.wings(3, 0, 2))
+        assertTrue(Rewards.wings(1, 3, 0) > 0)
+        for (b in bands) assertTrue("$b", Rewards.wings(3, 3, 4) < usualRound(b))
+    }
+
     @Test
     fun a_tower_pays_its_new_stars_once() {
         // trois étoiles d'un coup, puis la même tour refaite : on gagne toujours, mais moins

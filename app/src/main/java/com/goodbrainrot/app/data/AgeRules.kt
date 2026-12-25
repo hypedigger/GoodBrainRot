@@ -41,6 +41,12 @@ object AgeRules {
     class Dino(val knocks: Int, val facts: Int)
 
     /**
+     * Le chasseur de couleurs : [colours] couleurs demandées, [extras] ce qui s'y ajoute (0 rien, 1 deux couleurs à la suite, clair et
+     * foncé, 2 aussi « quelque chose de rond »), [hold] secondes à viser sans bouger.
+     */
+    class Hunt(val colours: Int = 8, val extras: Int = 1, val hold: Float = 1.1f)
+
+    /**
      * Cubidou : [kit] la boîte de matières (0 six, 1 quatorze, 2 toutes), [plans] le niveau des plans proposés, [hint]
      * secondes d'hésitation avant que les cubes manquants d'un plan se montrent (0 : toujours visibles).
      */
@@ -67,6 +73,7 @@ object AgeRules {
         val stars: Pair<Float, Float> = 0.5f to 0.8f,
         val jelly: Jelly = Jelly(kinds = 0, maxKinds = 5, goal = 1f, hint = 5f, luck = 0.18f),
         val dino: Dino = Dino(knocks = 3, facts = 7),
+        val hunt: Hunt = Hunt(),
         val cubes: Cubes = Cubes(kit = 2, plans = 2, hint = 12f),
         val matters: Int = 3,
         val jump: Jump = Jump(),
@@ -131,6 +138,7 @@ object AgeRules {
             stars = 0.5f to 0.7f,                    // plus doux : trois étoiles dès 7 sur 10
             jelly = Jelly(kinds = -1, maxKinds = 4, goal = 0.6f, hint = 3f, luck = 0.25f),
             dino = Dino(knocks = 2, facts = 4),
+            hunt = Hunt(colours = 6, extras = 0, hold = 0.9f),
             cubes = Cubes(kit = 0, plans = 0, hint = 0f),
             matters = 1,                              // sable, eau, graines, neige, cuillère : ni feu ni lave
             jump = Jump(saves = -1, goal = 20, magnet = 1f, half = 1.35f, gap = 2.0f, forks = false),
@@ -158,6 +166,7 @@ object AgeRules {
             stars = 0.6f to 0.9f,
             jelly = Jelly(kinds = 1, maxKinds = 6, goal = 1.3f, hint = 8f, luck = 0.16f),
             jump = Jump(saves = 2, magnet = 0.2f, half = 1.05f, gap = 2.4f, tricks = true, counts = listOf(1, 2, 5, 10)),
+            hunt = Hunt(extras = 2),
             toss = Toss(window = 0.20f, floor = 0.15f, period = 1.9f, puffs = 2, bars = false),
             broom = 2
         )
