@@ -113,7 +113,7 @@ internal fun WardrobeScreen(onBack: () -> Unit) {
             val land = maxWidth > maxHeight
             val low = maxHeight < 500.dp
             val title: @Composable (Modifier) -> Unit = { mod ->
-                Box(mod.menuGlass(14.dp).height(40.dp).padding(horizontal = 14.dp), contentAlignment = Alignment.Center) { QuizText(stringResource(if (land && low) R.string.wardrobe_open else R.string.wardrobe_title), maxSp = 19f) }
+                Box(mod.menuGlass(14.dp).height(40.dp).padding(horizontal = if (land && low) 8.dp else 14.dp), contentAlignment = Alignment.Center) { QuizText(stringResource(if (land && low) R.string.wardrobe_open else R.string.wardrobe_title), maxSp = 19f, minSp = 7f) }
             }
             val stage: @Composable (Modifier) -> Unit = { mod ->
                 Box(mod) {
