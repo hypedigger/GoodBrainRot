@@ -414,7 +414,7 @@ private fun AlbumPicture(answer: QuizAnswer, index: Int, type: QuizType, on: Boo
 // Boutons et confettis
 // ---------------------------------------------------------------------------
 
-internal enum class EndIcon { BACK, REPLAY, NEXT }
+internal enum class EndIcon { BACK, REPLAY, NEXT, BIN }
 
 /** Bouton de papier : le choix principal, vert et brillant ; l'autre, en papier blanc. */
 @Composable
@@ -440,7 +440,7 @@ internal fun EndButton(label: String, primary: Boolean, appearAt: Long, modifier
         val tight = maxWidth < 180.dp     // (bouton étroit : la place va au texte, qui ne doit jamais être coupé)
         val icon: Dp = maxHeight * (if (tight) 0.34f else 0.38f)
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(if (tight) 6.dp else 9.dp), modifier = Modifier.padding(horizontal = if (tight) 11.dp else 16.dp)) {
-            Canvas(Modifier.size(icon)) { when (sign) { EndIcon.REPLAY -> replayArrow(ink); EndIcon.BACK -> backArrow(ink); EndIcon.NEXT -> scale(-1f, 1f, center) { backArrow(ink) } } }
+            Canvas(Modifier.size(icon)) { when (sign) { EndIcon.REPLAY -> replayArrow(ink); EndIcon.BACK -> backArrow(ink); EndIcon.BIN -> binIcon(ink); EndIcon.NEXT -> scale(-1f, 1f, center) { backArrow(ink) } } }
             QuizText(label, maxSp = if (primary) 23f else 19f, minSp = if (tight) 8f else 10f, color = ink, modifier = Modifier.weight(1f, fill = false))
         }
     }
@@ -460,6 +460,11 @@ private fun DrawScope.backArrow(color: Color) {
     val w = size.minDimension
     drawPath(Path().apply { moveTo(w * 0.62f, w * 0.14f); lineTo(w * 0.28f, w * 0.5f); lineTo(w * 0.62f, w * 0.86f) }, color, style = Stroke(w * 0.17f, cap = StrokeCap.Round, join = StrokeJoin.Round))
 }
+
+/** Une corbeille. */
+internal fun DrawScope.binIcon(c: Color) { val w = size.minDimension; val o = Offset((size.width - w) / 2f, (size.height - w) / 2f); val s = Stroke(w * 0.09f, cap = StrokeCap.Round, join = StrokeJoin.Round); fun p(x: Float, y: Float) = Offset(o.x + x * w, o.y + y * w)
+    drawLine(c, p(0.14f, 0.26f), p(0.86f, 0.26f), w * 0.09f, StrokeCap.Round); drawPath(Path().apply { moveTo(p(0.38f, 0.24f).x, p(0f, 0.24f).y); lineTo(p(0.40f, 0f).x, p(0f, 0.12f).y); lineTo(p(0.60f, 0f).x, p(0f, 0.12f).y); lineTo(p(0.62f, 0f).x, p(0f, 0.24f).y) }, c, style = s)
+    drawPath(Path().apply { moveTo(p(0.23f, 0f).x, p(0f, 0.28f).y); lineTo(p(0.29f, 0f).x, p(0f, 0.90f).y); lineTo(p(0.71f, 0f).x, p(0f, 0.90f).y); lineTo(p(0.77f, 0f).x, p(0f, 0.28f).y) }, c, style = s); for (x in floatArrayOf(0.42f, 0.58f)) drawLine(c, p(x, 0.42f), p(x, 0.75f), w * 0.075f, StrokeCap.Round) }
 
 private class Slip(val x: Float, val delay: Float, val speed: Float, val size: Float, val color: Color, val spin: Float, val sway: Float, val round: Boolean)
 
