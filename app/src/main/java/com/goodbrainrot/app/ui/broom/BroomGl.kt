@@ -266,6 +266,6 @@ internal class BroomEngine(private val say: (String) -> Unit = {}) {
 
     companion object {
         const val NEAR = 0.6f
-        private val SCALE = floatArrayOf(0.55f, 0.68f, 0.85f, 1f); private val MSAA = intArrayOf(0, 0, 4, 4); private val SHADOW = intArrayOf(768, 1024, 1536, 2048); private val MOST = floatArrayOf(0.7e6f, 1.1e6f, 1.8e6f, 2.8e6f); private val NEAR_K = floatArrayOf(0.55f, 0.8f, 1f, 1.4f)
+        private val SCALE = floatArrayOf(0.55f, 0.68f, 0.85f, 1f); private val MSAA = intArrayOf(0, 0, 4, 4); private val SHADOW = intArrayOf(768, 1024, 1536, 2048); private val MOST = floatArrayOf(0.7e6f, 1.0e6f, 1.5e6f, 2.2e6f); private val NEAR_K = floatArrayOf(0.55f, 0.8f, 1f, 1.4f)
     }
 }
