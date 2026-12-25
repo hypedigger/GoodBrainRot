@@ -96,7 +96,7 @@ internal fun ArenaHud(scene: ArenaScene, mine: Buddy, foe: Buddy, oneButton: Boo
     val key: Dp = if (wide) minOf(112.dp, room * 0.30f) else if (room < 380.dp) 104.dp else if (room > 700.dp) 150.dp else 122.dp
     Box(Modifier.fillMaxSize()) {
         // les jauges, sous la barre du haut ; elles laissent la place à la fête
-        if (phase != Phase.PARTY) Row(Modifier.align(Alignment.TopCenter).onGloballyPositioned { val all = view.height; if (all > 0) scene.roof = (it.boundsInWindow().bottom / all).coerceIn(0f, 0.4f) }.padding(top = if (wide) 2.dp else 62.dp, start = if (wide) 70.dp else 12.dp, end = 12.dp).widthIn(max = if (wide) 860.dp else 640.dp).fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(if (wide) maxOf(110.dp, room * 0.42f) else 12.dp)) {
+        if (phase != Phase.PARTY) Row(Modifier.align(Alignment.TopCenter).onGloballyPositioned { val all = view.height; if (all > 0) scene.roof = (it.boundsInWindow().bottom / all).coerceIn(0f, 0.4f) }.padding(top = if (wide) 2.dp else 62.dp, start = if (wide) 70.dp else 12.dp, end = 12.dp).widthIn(max = if (wide) 860.dp else 640.dp).fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(if (wide) maxOf(40.dp, room * 0.42f - 90.dp) else 12.dp)) {
             Giggle(mine, tick, { scene.laughMe }, { scene.energy }, false, wide, Modifier.weight(1f)); Giggle(foe, tick, { scene.laughFoe }, { scene.foeEnergy }, true, wide, Modifier.weight(1f))
         }
         // l'annonce : de quel pouvoir il s'agit, et d'où il vient
