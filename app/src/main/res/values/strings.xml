@@ -700,6 +700,11 @@
     <string name="sleuth_reread">Read it again</string>
     <string name="sleuth_solved">Mystery solved!</string>
     <string name="sleuth_again">Another mystery</string>
+    <string name="sleuth_chapter">Chapter %1$d</string>
+    <string name="sleuth_locked">Not open yet</string>
+    <string name="sleuth_gift_glass">A fine magnifying glass!</string>
+    <string name="sleuth_gift_hat">A detective hat!</string>
+    <string name="sleuth_gift_badge">A detective badge!</string>
     <!-- /sleuth -->
     <!-- Pop-up books and evening story -->
     <string name="stories_title">Pop-up books</string>

@@ -693,6 +693,11 @@
     <string name="sleuth_reread">Прочитай ещё раз</string>
     <string name="sleuth_solved">Загадка разгадана!</string>
     <string name="sleuth_again">Новая загадка</string>
+    <string name="sleuth_chapter">Глава %1$d</string>
+    <string name="sleuth_locked">Ещё не открыто</string>
+    <string name="sleuth_gift_glass">Чудесная лупа!</string>
+    <string name="sleuth_gift_hat">Шляпа сыщика!</string>
+    <string name="sleuth_gift_badge">Значок сыщика!</string>
     <!-- /sleuth -->
     <!-- Pop-up books and evening story -->
     <string name="stories_title">Книжки-раскладушки</string>

@@ -58,6 +58,10 @@ internal abstract class Tale(b: MB, protected val p: Place) : Props(b, 17) {
     open val look = floatArrayOf(-0.35f, 0.95f, -0.3f, 2.9f, 2.0f)
     /** La première scène dure jusque-là ; [shock] : l'instant où les deux amis sursautent. */
     open val span = 4.7f; open val shock = 1.7f
+    /** Où chacun se tient ; une histoire peut placer les siens autrement. */
+    open val marks: Marks get() = p.marks
+    /** À la fête, un moment qui se regarde de plus près : centre, largeur, hauteur ; null : tout le lieu. */
+    open fun view(t: Float): FloatArray? = null
     /** Tous les suspects doivent être là dès la première scène. */
     open val crowded = false
     protected val hx get() = p.hero[0]; protected val hy get() = p.hero[1]; protected val hz get() = p.hero[2]

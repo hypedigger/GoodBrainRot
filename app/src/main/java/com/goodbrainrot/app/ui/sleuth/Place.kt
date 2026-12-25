@@ -92,7 +92,7 @@ internal abstract class Props(protected val b: MB, seed: Int) {
 }
 
 /** Où chacun se tient : (x, z, cap), à l'écran couché puis debout. Les trois invités n'arrivent qu'à la fête. */
-internal class Marks(
+internal data class Marks(
     val friend: FloatArray = floatArrayOf(-1.55f, 0.50f, 28f), val friendTall: FloatArray = floatArrayOf(-1.26f, 0.66f, 28f), val other: FloatArray = floatArrayOf(0.26f, -1.10f, -14f), val otherTall: FloatArray = other,
     val joker: FloatArray = floatArrayOf(0.62f, 0.75f), val feast: FloatArray = floatArrayOf(0.62f, 0.40f), val feastTall: FloatArray = floatArrayOf(0.38f, 0.40f), val sorry: FloatArray = floatArrayOf(0.16f, 0.72f),
     val otherFeast: FloatArray = floatArrayOf(1.10f, -0.42f), val otherFeastTall: FloatArray = floatArrayOf(0.92f, -0.62f),

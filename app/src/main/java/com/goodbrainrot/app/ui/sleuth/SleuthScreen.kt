@@ -74,6 +74,7 @@ import com.goodbrainrot.app.Haptics
 import com.goodbrainrot.app.R
 import com.goodbrainrot.app.Settings
 import com.goodbrainrot.app.audio.GameMusic
+import com.goodbrainrot.app.audio.Instruments
 import com.goodbrainrot.app.audio.Sfx
 import com.goodbrainrot.app.audio.Tts
 import com.goodbrainrot.app.data.Rewards
@@ -96,27 +97,35 @@ import com.goodbrainrot.app.ui.quizPaper
 import com.goodbrainrot.app.ui.quizStar
 import com.goodbrainrot.app.ui.shopGoals
 import com.goodbrainrot.app.ui.toy.ToyView
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import kotlin.math.abs
 import kotlin.math.hypot
 import kotlin.random.Random
 
 /** Les moments d'une enquête. */
-private enum class Scene { INTRO, MYSTERY, HINT, SURPRISE, CLUE, BOOK, CAUGHT, LETTER, CAKE, PARTY, QUESTION, END }
+private enum class Scene { BOARD, INTRO, MYSTERY, HINT, SURPRISE, CLUE, BOOK, CAUGHT, LETTER, CAKE, PARTY, QUESTION, END }
 private val LEAF = Brush.verticalGradient(listOf(Color(0xFF86AC52), Color(0xFF55853A))); private val PAPER = Color(0xFFFBF1DA)
 /** Un échelon imposé, pour les essais automatiques seulement (adb shell setprop log.tag.SleuthLevel3 DEBUG). */
-private val tried: Int? get() = (2..3).firstOrNull { android.util.Log.isLoggable("SleuthLevel$it", android.util.Log.DEBUG) }
+private val tried: Int? get() = (1..Case.LEVELS).firstOrNull { android.util.Log.isLoggable("SleuthLevel$it", android.util.Log.DEBUG) }
+/** Pour les mêmes essais : toutes les affaires ouvertes (log.tag.SleuthAll). */
+internal val everything: Boolean get() = android.util.Log.isLoggable("SleuthAll", android.util.Log.DEBUG)
 private val TAPS get() = MutableInteractionSource()
 
-/** Drôles d'enquêtes : un gâteau a disparu ; ce que l'enfant lit lui dit où chercher et qui écarter. */
+/** Les affaires dont la fête se regarde un peu plus longtemps : un concert, une danse, un spectacle. */
+private val SHOWS = setOf(Affair.CARROTS, Affair.BELL, Affair.GHOST, Affair.LIBRARY, Affair.SOCKS, Affair.PARTY)
+
+/** Drôles d'enquêtes : douze affaires ; ce que l'enfant lit lui dit où chercher et qui écarter. */
 @Composable
 fun SleuthScreen(onBack: () -> Unit, onOpenReward: (String) -> Unit) {
     val context = LocalContext.current; val talk: Speech = French; val scope = rememberCoroutineScope()
     var level by remember { mutableIntStateOf(tried ?: SleuthProgress.level) }
-    fun draw(): Case { val r = Random(System.nanoTime()); var c = Case.of(level, r.nextInt(1_000_000).toLong()); while (c.suspects[c.culprit].folk.name == SleuthProgress.last) c = Case.of(level, r.nextInt(1_000_000).toLong()); return c }
-    var case by remember { mutableStateOf(draw()) }
-    var at by remember { mutableStateOf(Scene.INTRO) }; var step by remember { mutableIntStateOf(0) }; var known by remember { mutableIntStateOf(0) }      // known : indices déjà lus
+    fun draw(a: Affair): Case { val r = Random(System.nanoTime()); val last = SleuthProgress.last(a); while (true) { val c = Case.of(level, r.nextInt(1_000_000).toLong(), a); if (c.suspects[c.culprit].folk.name != last) return c } }
+    // la toute première fois, on entre droit dans l'histoire ; ensuite, le tableau des enquêtes
+    val fresh = remember { SleuthProgress.cases == 0 && !everything }; var run by remember { mutableIntStateOf(if (fresh) 1 else 0) }; var case by remember { mutableStateOf(draw(Affair.CAKE)) }; var won by remember { mutableIntStateOf(-1) }
+    var at by remember { mutableStateOf(if (fresh) Scene.INTRO else Scene.BOARD) }; var step by remember { mutableIntStateOf(0) }; var known by remember { mutableIntStateOf(0) }      // known : indices déjà lus
     val folded = remember { mutableStateListOf<Boolean>() }; val opened = remember { mutableStateListOf<Spot>() }; val helped = remember { mutableStateMapOf<String, Boolean>() }; val read = remember { mutableStateMapOf<String, Boolean>() }
     var wrong by remember { mutableIntStateOf(0) }; var surprise by remember { mutableStateOf("") }; var peek by remember { mutableStateOf(false) }; var relit by remember { mutableIntStateOf(-1) }; var idle by remember { mutableIntStateOf(0) }; var hidden by remember { mutableStateOf<Spot?>(null) }; var first by remember { mutableStateOf(true) }
     var coins by remember { mutableIntStateOf(0) }; var stars by remember { mutableIntStateOf(0) }
@@ -128,35 +137,39 @@ fun SleuthScreen(onBack: () -> Unit, onOpenReward: (String) -> Unit) {
     KeepFullFrameRate(); DarkEdges()
     val owner = LocalLifecycleOwner.current
     DisposableEffect(owner) {
-        scene.sound = { k, v, r -> Sfx.play(k, v, r) }; Sfx.prefer("vv_", "gz_", "rl_paper", "rl_wood", "br_squeeze")
+        scene.sound = { k, v, r -> if (k == "note") Instruments.xylophone.play(r.toDouble(), v) else Sfx.play(k, v, r) }; Sfx.prefer("vv_", "gz_", "rl_paper", "rl_wood", "br_squeeze", "bv_", "rl_glass", "rl_plush")
         val obs = LifecycleEventObserver { _, e -> if (e == Lifecycle.Event.ON_PAUSE) { view.onPause(); reader.stop() }; if (e == Lifecycle.Event.ON_RESUME) view.onResume() }
         owner.lifecycle.addObserver(obs); GameMusic.playRes(context, R.raw.gz_lofi)
         onDispose { owner.lifecycle.removeObserver(obs); view.onPause(); scene.sound = { _, _, _ -> }; scene.close(); GameMusic.stop(); Tts.stop() }
     }
+    LaunchedEffect(Unit) { withContext(Dispatchers.IO) { Instruments.xylophone.preload(context) } }
     // une affaire commence : on attend que les deux amis soient là, puis la lampe s'éteint
-    LaunchedEffect(case) {
-        at = Scene.INTRO; step = 0; known = 0; wrong = 0; peek = false; relit = -1; hidden = null; first = true; opened.clear(); helped.clear(); read.clear(); folded.clear(); repeat(case.suspects.size) { folded.add(false) }
+    LaunchedEffect(run) {
+        scene.golden = SleuthProgress.won(0); if (run == 0) { scene.rest(); var w = 0; while (!scene.failed && !scene.ready && w < 25000) { delay(40); w += 40 }; failed = scene.failed; ready = true; return@LaunchedEffect }
+        ready = false; at = Scene.INTRO; step = 0; known = 0; wrong = 0; peek = false; relit = -1; hidden = null; first = true; opened.clear(); helped.clear(); read.clear(); folded.clear(); repeat(case.suspects.size) { folded.add(false) }
         scene.chosen = -1; scene.unfoldAll(); scene.play(case); var w = 0; while (!scene.failed && !scene.present && w < 25000) { delay(40); w += 40 }
         failed = scene.failed; ready = true; if (failed) return@LaunchedEffect
         scene.intro(); while (!scene.gone && at == Scene.INTRO) delay(60); if (at == Scene.INTRO) at = Scene.MYSTERY
     }
-    LaunchedEffect(at, step, case) { idle = 0; while (true) { delay(1000); idle++ } }
+    LaunchedEffect(at, step, run) { idle = 0; while (true) { delay(1000); idle++ } }
 
+    fun open(a: Affair) { level = tried ?: SleuthProgress.level; case = draw(a); at = Scene.INTRO; won = -1; run++ }
+    fun board() { reader.stop(); peek = false; scene.rest(); at = Scene.BOARD }
     fun start(k: Int) { step = k; idle = 0; at = Scene.HINT; if (case.steps[k] == Step.SEARCH) scene.seek() else scene.talk() }
     fun hint(): String { val c = case; return if (c.steps[step] == Step.SEARCH) talk.hint(c.level, c.spots[step]!!, c.away[step]) else talk.who(c.level, c.witness) }
-    fun letter() = talk.letter(case.level, hidden)
+    fun letter() = talk.letter(case.level, case.affair, hidden)
     fun openBook() { relit = -1; at = Scene.BOOK; scene.book() }
     fun touch(x: Float, y: Float) {
         idle = 0; val t = scene.pick(x, y) ?: return; Haptics.tap(context)
-        if (at == Scene.CAKE) { val s = (t as? Touch.At)?.spot; if (s == null) { if (t != Touch.Cake) scene.tickle(t == Touch.Witness); return }
+        if (at == Scene.CAKE) { val s = (t as? Touch.At)?.spot; if (s == null) { scene.tickle(t == Touch.Witness); return }
             if (s == hidden) { read[letter().joinToString(" ")] = true; scene.feast(s); at = Scene.PARTY } else { wrong++; surprise(scene, scope, s, case, opened.size, talk, { surprise = it }, { at = it }, Scene.CAKE); opened.add(s) }; return }
         if (at != Scene.HINT) return
         if (case.steps[step] == Step.WITNESS) { when (t) {
             Touch.Witness -> { read[hint()] = true; scene.speak(true, 2.8f); known = step + 1; at = Scene.CLUE }
             Touch.Sleeper -> { wrong++; scene.speak(false, 1.6f); surprise = talk.nothing; at = Scene.SURPRISE; scope.launch { delay(2600); if (at == Scene.SURPRISE) { scene.talk(); at = Scene.HINT } } }
             else -> {} }; return }
-        when (t) { is Touch.At -> if (t.spot == case.spots[step]) { read[hint()] = true; opened.add(t.spot); scene.look(t.spot, true, Joke.FROG); at = Scene.SURPRISE; surprise = ""; scope.launch { delay(1700); known = step + 1; at = Scene.CLUE } } else { wrong++; surprise(scene, scope, t.spot, case, opened.size, talk, { surprise = it }, { at = it }, Scene.HINT); opened.add(t.spot) }
-            Touch.Witness, Touch.Sleeper -> scene.tickle(t == Touch.Witness); Touch.Cake -> {} }
+        when (t) { is Touch.At -> if (t.spot == case.affair.home) scene.rattle(t.spot) else if (t.spot == case.spots[step]) { read[hint()] = true; opened.add(t.spot); scene.look(t.spot, true, Joke.FROG); at = Scene.SURPRISE; surprise = ""; scope.launch { delay(1700); known = step + 1; at = Scene.CLUE } } else { wrong++; surprise(scene, scope, t.spot, case, opened.size, talk, { surprise = it }, { at = it }, Scene.HINT); opened.add(t.spot) }
+            Touch.Witness, Touch.Sleeper -> scene.tickle(t == Touch.Witness) }
     }
     // le carnet : l'enfant rabat ceux qui ne vont pas
     fun solved() = case.suspects.indices.all { folded.getOrNull(it) == (case.against(it, known) >= 0) }
@@ -164,34 +177,35 @@ fun SleuthScreen(onBack: () -> Unit, onOpenReward: (String) -> Unit) {
         idle = 0; if (peek && !folded[i]) { scene.protest(i, Part.HEAD); return }
         if (at != Scene.BOOK) return
         if (folded[i]) { if (!solved()) { folded[i] = false; scene.fold(i, false) }; return }
-        if (known == case.clues.size && solved()) { at = Scene.CAUGHT; scene.chosen = i; scene.caught(i); hidden = case.cake(opened.toSet()); scope.launch { delay(1500); scene.reveal(); delay(2700); at = Scene.LETTER }; return }
+        if (known == case.clues.size && solved()) { at = Scene.CAUGHT; scene.chosen = i; scene.caught(i); hidden = case.goal(opened.toSet()); scope.launch { delay(1500); scene.reveal(); delay(2700); at = Scene.LETTER }; return }
         if (case.against(i, known) >= 0) { folded[i] = true; scene.fold(i, true); relit = -1; Haptics.tap(context); if (solved()) scope.launch { delay(350); Sfx.play("vv_star", 0.5f) } }
         else { wrong++; relit = known - 1; val clue = case.clues[relit]; scene.fold(i, true); scope.launch { delay(420); scene.protest(i, clue.part) } }
     }
     fun next() {
         idle = 0; reader.stop(); Sfx.play("vv_pick1", 0.5f, 1.1f)
         when (at) {
-            Scene.MYSTERY -> { read[talk.mystery] = true; start(0) }
+            Scene.MYSTERY -> { read[talk.mystery(case.level, case.affair)] = true; start(0) }
             Scene.CLUE -> { read[talk.clue(case.level, case.clues[known - 1])] = true; openBook() }
             Scene.BOOK -> if (peek) { peek = false; start(step) } else start(step + 1)
             Scene.LETTER -> { val h = hidden; if (h == null) { read[letter().joinToString(" ")] = true; scene.feast(null); at = Scene.PARTY } else { at = Scene.CAKE; scene.hunt() } }
             else -> {}
         }
     }
-    LaunchedEffect(at) { if (at == Scene.PARTY) { delay(6500); if (at == Scene.PARTY) at = Scene.QUESTION } }
-    fun answer(ok: Boolean) { if (!ok) { wrong++; first = false; return }; read[talk.question] = true
+    LaunchedEffect(at) { if (at == Scene.PARTY) { delay(if (case.affair in SHOWS) 9500 else 6500); if (at == Scene.PARTY) at = Scene.QUESTION } }
+    fun answer(ok: Boolean) { if (!ok) { wrong++; first = false; return }; read[talk.question(case.affair)] = true
         val alone = if (read.isEmpty()) 0f else read.keys.count { helped[it] != true } / read.size.toFloat(); val self = read.keys.count { helped[it] != true }
-        stars = 1 + (if (first) 1 else 0) + (if (alone >= 0.5f) 1 else 0); coins = Rewards.sleuth(self); Settings.addCoins(coins); SleuthProgress.finish(wrong, alone, case.suspects[case.culprit].folk); Sfx.play("vv_fanfare2", 0.6f); at = Scene.END }
-    BackHandler(peek) { next() }
+        stars = 1 + (if (first) 1 else 0) + (if (alone >= 0.5f) 1 else 0); coins = Rewards.sleuth(self); Settings.addCoins(coins); won = SleuthProgress.finish(case.affair, stars, wrong, alone, case.suspects[case.culprit].folk); scene.gift = won; Sfx.play("vv_fanfare2", 0.6f); at = Scene.END }
+    val home = run > 1 || SleuthProgress.cases != 0 || everything      // le tableau existe dès la première affaire résolue
+    BackHandler(at != Scene.BOARD && home) { board() }; BackHandler(peek) { next() }
     // pour les essais automatiques seulement (adb shell setprop log.tag.SleuthCase DEBUG) : ce que le jeu attend
-    if (android.util.Log.isLoggable("SleuthCase", android.util.Log.DEBUG)) LaunchedEffect(at, step, known, case) { while (true) { delay(400); val c = case; val p = FloatArray(2)
+    if (android.util.Log.isLoggable("SleuthCase", android.util.Log.DEBUG)) LaunchedEffect(at, step, known, run) { while (true) { delay(400); val c = case; val p = FloatArray(2)
         fun place(s: Spot?): String { if (s == null) return "0.5,0.5"; val q = scene.at(s); return if (scene.where(q[0], q[1], q[2], p)) "${p[0]},${p[1]}" else "0.5,0.5" }
-        val go = if (at == Scene.CAKE) place(hidden) else if (c.steps[step] == Step.SEARCH) place(c.spots[step]) else scene.friend().let { q -> scene.where(q[0], q[1], q[2], p); "${p[0]},${p[1]}" }
-        android.util.Log.d("SleuthCase", "at=$at;level=${c.level};go=$go;bad=${place(Spot.entries.first { it !in c.spots && it != hidden })};no=${c.suspects.indices.filter { c.against(it, known) >= 0 && folded[it] == false }.joinToString("|") { talk.folk(c.suspects[it].folk) }};ok=${c.left(known).filter { it != c.culprit }.joinToString("|") { talk.folk(c.suspects[it].folk) }};ans=${talk.place(hidden)}") } }
+        val go = if (at == Scene.BOARD) "0.5,0.5" else if (at == Scene.CAKE) place(hidden) else if (c.steps[step] == Step.SEARCH) place(c.spots[step]) else scene.friend().let { q -> scene.where(q[0], q[1], q[2], p); "${p[0]},${p[1]}" }
+        android.util.Log.d("SleuthCase", "at=$at;level=${c.level};go=$go;bad=${place(c.affair.site.spots.first { it !in c.spots && it != hidden })};no=${c.suspects.indices.filter { c.against(it, known) >= 0 && folded[it] == false }.joinToString("|") { talk.folk(c.suspects[it].folk) }};ok=${c.left(known).filter { it != c.culprit }.joinToString("|") { talk.folk(c.suspects[it].folk) }};ans=${talk.answers(c.affair).firstOrNull() ?: talk.place(hidden)};affair=${c.affair}") } }
 
     BoxWithConstraints(Modifier.fillMaxSize()) {
         val w = maxWidth; val h = maxHeight; val wide = w > h; val big = minOf(w, h) >= 560.dp; val low = h < 420.dp; val small = minOf(w, h) < 380.dp
-        val sp = (if (big) 40f else 29f) - (case.level - 1) * (if (big) 2.5f else 2f) + (if (case.level == 1) 4f else 0f); val floor = if (big) 34f else if (small) 21f else 24f
+        val sp = (if (big) 40f else 29f) - (case.level - 1).coerceAtMost(2) * (if (big) 2.5f else 2f) + (if (case.level == 1) 4f else 0f); val floor = if (big) 34f else if (small) 21f else 24f
         Box(Modifier.bleed().fillMaxSize().background(Brush.verticalGradient(listOf(Color(0xFF2A1A12), Color(0xFF5E3E28), Color(0xFF2E3A22))))) {
             if (!failed) AndroidView(factory = { view.also { it.onResume() } }, modifier = Modifier.fillMaxSize())
             val go by rememberUpdatedState<(Float, Float) -> Unit> { x, y -> touch(x, y) }; val moving = at == Scene.HINT || at == Scene.CAKE || at == Scene.MYSTERY; val free by rememberUpdatedState(moving)
@@ -202,7 +216,7 @@ fun SleuthScreen(onBack: () -> Unit, onOpenReward: (String) -> Unit) {
             if (veil > 0.01f) Box(Modifier.fillMaxSize().graphicsLayer { alpha = veil }.background(Brush.radialGradient(listOf(Color(0xFF7A5334), Color(0xFF2A1A12)))), contentAlignment = Alignment.Center) { Glass(Modifier.size(96.dp)) }
         }
         val all = LocalView.current
-        LaunchedEffect(at == Scene.INTRO, at == Scene.PARTY, at == Scene.CAUGHT) { if (at == Scene.INTRO || at == Scene.PARTY || at == Scene.CAUGHT) scene.room = floatArrayOf(0f, 0f, 1f, 1f) }
+        LaunchedEffect(at == Scene.INTRO, at == Scene.PARTY, at == Scene.CAUGHT, at == Scene.BOARD) { if (at == Scene.BOARD || at == Scene.INTRO || at == Scene.PARTY || at == Scene.CAUGHT) scene.room = floatArrayOf(0f, 0f, 1f, 1f) }
         /** Le bandeau de lecture : la phrase, le haut-parleur, et la suite. */
         @Composable fun Strip(text: String, keys: List<String> = emptyList(), onNext: (() -> Unit)?, bubble: Boolean = false) = Box(Modifier.fillMaxSize().padding(10.dp), contentAlignment = Alignment.BottomCenter) {
             Row(Modifier.widthIn(max = if (big) 860.dp else 620.dp).then(if (wide) Modifier else Modifier.fillMaxWidth()).onGloballyPositioned { if (all.height > 0) scene.room = floatArrayOf(0f, 0f, 1f, (it.boundsInWindow().top / all.height).coerceIn(0.5f, 1f)) }
@@ -214,18 +228,19 @@ fun SleuthScreen(onBack: () -> Unit, onOpenReward: (String) -> Unit) {
         }
         if (ready && !failed) when (at) {
             Scene.INTRO, Scene.PARTY, Scene.CAUGHT -> {}
-            Scene.MYSTERY -> Strip(talk.mystery, onNext = { next() })
+            Scene.BOARD -> Board(talk, reader, colours, wide, big, low, small) { open(it) }
+            Scene.MYSTERY -> Strip(talk.mystery(case.level, case.affair), onNext = { next() })
             Scene.HINT -> { val t = hint(); Strip(t, if (idle >= 15) talk.last(t) else emptyList(), null) }
-            Scene.CAKE -> { val t = letter()[1]; Strip(t, if (idle >= 15) talk.last(t) else emptyList(), null) }
+            Scene.CAKE -> { val t = talk.task(case.level, case.affair, hidden); Strip(t, if (idle >= 15) talk.last(t) else emptyList(), null) }
             Scene.SURPRISE -> if (surprise.isNotEmpty()) Strip(surprise, onNext = null, bubble = true)
             Scene.CLUE -> { val q = case.clues[known - 1]; Strip(talk.clue(case.level, q), if (idle >= 15) talk.keys(q) else emptyList(), { next() }, case.steps[step] == Step.WITNESS) }
             Scene.BOOK -> Notebook(case, talk, reader, colours, known, folded, relit, idle >= 15, wide, big, low, small, (if (big) 34f else 24f), scene, if (solved() && known < case.clues.size || peek) ({ next() }) else null, known == case.clues.size && solved(), ::tapCard)
             Scene.LETTER -> Letter(letter(), reader, colours, sp * 0.92f, if (big) 30f else 20f, wide, big, scene) { next() }
             Scene.QUESTION -> Question(case, talk, hidden, opened, reader, colours, sp, floor, wide, big, low, scene, ::answer)
-            Scene.END -> End(stars, coins, wide, scene, onAgain = { level = tried ?: SleuthProgress.level; case = draw() }, onBack = onBack, onOpenReward = onOpenReward)
+            Scene.END -> End(stars, coins, won, wide, scene, onAgain = { board() }, onBack = onBack, onOpenReward = onOpenReward)
         }
         Row(Modifier.fillMaxWidth().padding(end = 12.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
-            BackButton(onBack = { if (peek) next() else onBack() })
+            BackButton(onBack = { if (peek) next() else if (at != Scene.BOARD && at != Scene.END && home) board() else onBack() })
             if (at != Scene.END && ready) Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                 if (at == Scene.HINT && known > 0) { val l = stringResource(R.string.sleuth_notebook); Box(Modifier.menuGlass(14.dp).size(42.dp).clickable(remember { TAPS }, null, role = Role.Button) { reader.stop(); peek = true; openBook() }.semantics { contentDescription = l }, contentAlignment = Alignment.Center) { Canvas(Modifier.size(25.dp)) { notebook() } } }
                 val l = stringResource(R.string.sleuth_colours); Box(Modifier.menuGlass(14.dp).size(42.dp).clickable(remember { TAPS }, null, role = Role.Switch) { colours = !colours; SleuthProgress.colours = colours }.semantics { contentDescription = l }, contentAlignment = Alignment.Center) { Syllables(colours) }
@@ -288,22 +303,24 @@ private fun Letter(lines: List<String>, reader: Reader, colours: Boolean, sp: Fl
 /** La question de la fin : trois réponses écrites. */
 @Composable
 private fun Question(case: Case, talk: Speech, cake: Spot?, opened: List<Spot>, reader: Reader, colours: Boolean, sp: Float, floor: Float, wide: Boolean, big: Boolean, low: Boolean, scene: SleuthScene, onAnswer: (Boolean) -> Unit) {
-    val answers = remember(case) { val r = Random(case.culprit * 7 + case.suspects.size); val others = Spot.entries.filter { it != cake && (case.level > 1 || (it != Spot.CURTAIN && it != Spot.DRAWER)) }.shuffled(r).take(2); (others + cake).shuffled(r) }; val out = remember(case) { mutableStateListOf<Spot?>() }; val view = LocalView.current
-    @Composable fun One(a: Spot?, m: Modifier) { val gone = a in out; val shake = remember { Animatable(0f) }; val scope = rememberCoroutineScope(); val t = talk.place(a)
-        Row(m.graphicsLayer { translationX = shake.value; alpha = if (gone) 0.40f else 1f }.heightIn(min = if (wide) (sp * 2.5f).dp else if (big) 84.dp else 60.dp).quizPaper(231 + (a?.ordinal ?: 9), 18.dp, color = Color(0xFFF1E3BE), lift = 4.dp).clickable(remember { TAPS }, null, role = Role.Button) { if (!gone) { if (a == cake) onAnswer(true) else { out.add(a); onAnswer(false); Sfx.play("br_squeeze", 0.3f, 1.2f); scope.launch { for (k in 0..3) shake.animateTo(if (k % 2 == 0) 14f else -14f, tween(60)); shake.animateTo(0f) } } } }.padding(horizontal = 10.dp, vertical = 5.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+    val said = talk.answers(case.affair); val right = said.firstOrNull() ?: talk.place(cake)
+    val answers = remember(case) { val r = Random(case.culprit * 7 + case.suspects.size); (if (said.isNotEmpty()) said else case.affair.site.spots.filter { it != cake && (case.level > 1 || !it.hard) }.shuffled(r).take(2).map { talk.place(it) } + right).shuffled(r) }; val out = remember(case) { mutableStateListOf<String>() }; val view = LocalView.current
+    @Composable fun One(t: String, m: Modifier) { val gone = t in out; val shake = remember { Animatable(0f) }; val scope = rememberCoroutineScope()
+        Row(m.graphicsLayer { translationX = shake.value; alpha = if (gone) 0.40f else 1f }.heightIn(min = if (wide) (sp * 2.5f).dp else if (big) 84.dp else 60.dp).quizPaper(231 + answers.indexOf(t), 18.dp, color = Color(0xFFF1E3BE), lift = 4.dp).clickable(remember { TAPS }, null, role = Role.Button) { if (!gone) { if (t == right) onAnswer(true) else { out.add(t); onAnswer(false); Sfx.play("br_squeeze", 0.3f, 1.2f); scope.launch { for (k in 0..3) shake.animateTo(if (k % 2 == 0) 14f else -14f, tween(60)); shake.animateTo(0f) } } } }.padding(horizontal = 10.dp, vertical = 5.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             SayButton(if (big) 46.dp else 36.dp, stringResource(R.string.sleuth_listen)) { reader.line(t) }; ReadText(t, reader, colours, sp * 0.86f, Modifier.weight(1f), if (big) 26f else 17f, if (wide) 2 else 1, tappable = false) } }
+    val ask = talk.question(case.affair)
     Box(Modifier.fillMaxSize().padding(10.dp), contentAlignment = Alignment.BottomCenter) {
         Column(Modifier.fillMaxWidth().widthIn(max = if (wide) 940.dp else 620.dp).onGloballyPositioned { if (view.height > 0) scene.room = floatArrayOf(0f, 0f, 1f, (it.boundsInWindow().top / view.height).coerceIn(0.4f, 1f)) }.quizPaper(207, 24.dp, color = PAPER, lift = 6.dp).padding(horizontal = 14.dp, vertical = if (low) 7.dp else 13.dp), verticalArrangement = Arrangement.spacedBy(if (low) 6.dp else 11.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) { SayButton(if (big) 60.dp else 42.dp, stringResource(R.string.sleuth_listen)) { reader.line(talk.question) }; ReadText(talk.question, reader, colours, sp, Modifier.weight(1f), floor, 2) }
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) { SayButton(if (big) 60.dp else 42.dp, stringResource(R.string.sleuth_listen)) { reader.line(ask) }; ReadText(ask, reader, colours, sp, Modifier.weight(1f), floor, 2) }
             if (wide) Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) { for (a in answers) One(a, Modifier.weight(1f)) } else for (a in answers) One(a, Modifier.fillMaxWidth())
         }
     }
 }
 
 @Composable
-private fun End(stars: Int, coins: Int, wide: Boolean, scene: SleuthScene, onAgain: () -> Unit, onBack: () -> Unit, onOpenReward: (String) -> Unit) {
-    val goal = remember { Settings.coins.intValue.let { now -> Rewards.justWithinReach(shopGoals(), now - coins, now) } }; val prize = remember { RewardParty(coins, goal, emptyList(), com.goodbrainrot.app.ui.fx.Party.MEDIUM) }; RunRewardParty(prize, 1200L)
-    val title = stringResource(R.string.sleuth_solved); LaunchedEffect(Unit) { delay(500); Tts.speak(title) }; PaperRain(Modifier.bleed().fillMaxSize()); val view = LocalView.current
+private fun End(stars: Int, coins: Int, won: Int, wide: Boolean, scene: SleuthScene, onAgain: () -> Unit, onBack: () -> Unit, onOpenReward: (String) -> Unit) {
+    val goal = remember { Settings.coins.intValue.let { now -> Rewards.justWithinReach(shopGoals(), now - coins, now) } }; val prize = remember { RewardParty(coins, goal, emptyList(), if (won >= 0) com.goodbrainrot.app.ui.fx.Party.BIG else com.goodbrainrot.app.ui.fx.Party.MEDIUM) }; RunRewardParty(prize, 1200L)
+    val title = stringResource(when (won) { 0 -> R.string.sleuth_gift_glass; 1 -> R.string.sleuth_gift_hat; 2 -> R.string.sleuth_gift_badge; else -> R.string.sleuth_solved }); LaunchedEffect(Unit) { delay(500); if (Tts.recorded(title)) Tts.speak(title) }; PaperRain(Modifier.bleed().fillMaxSize()); val view = LocalView.current
     BoxWithConstraints(Modifier.fillMaxSize().padding(12.dp), contentAlignment = if (wide) Alignment.CenterEnd else Alignment.BottomCenter) { val low = maxHeight < 420.dp
         Column((if (wide) Modifier.fillMaxWidth(if (maxWidth < 660.dp) 0.62f else 0.50f).widthIn(max = 480.dp) else Modifier.fillMaxWidth().widthIn(max = 560.dp)).onGloballyPositioned { val b = it.boundsInWindow(); if (view.width > 0) scene.room = if (wide) floatArrayOf(0f, 0f, (b.left / view.width + 0.03f).coerceIn(0.38f, 1f), 1f) else floatArrayOf(0f, 0f, 1f, (b.top / view.height).coerceIn(0.4f, 1f)) }, horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(if (low) 7.dp else 12.dp)) {
             PaperTitle(title, Modifier.fillMaxWidth().height(if (low) 54.dp else 82.dp))
@@ -317,7 +334,7 @@ private fun End(stars: Int, coins: Int, wide: Boolean, scene: SleuthScene, onAga
 
 /** La suite : une flèche dans un rond vert, qui bat doucement. */
 @Composable
-private fun Next(size: Dp, label: String, onClick: () -> Unit) {
+internal fun Next(size: Dp, label: String, onClick: () -> Unit) {
     val beat = remember { Animatable(1f) }; LaunchedEffect(Unit) { while (true) { delay(1700); beat.animateTo(1.07f, spring(stiffness = 700f)); beat.animateTo(1f, spring(dampingRatio = 0.35f, stiffness = 300f)) } }
     Box(Modifier.size(size).graphicsLayer { scaleX = beat.value; scaleY = beat.value }.shadow(4.dp, CircleShape).background(LEAF, CircleShape).border(3.dp, Color.White, CircleShape).clickable(remember { TAPS }, null, role = Role.Button, onClick = onClick).semantics { contentDescription = label }, contentAlignment = Alignment.Center) {
         Canvas(Modifier.size(size * 0.42f)) { val w = this.size.width; drawPath(Path().apply { moveTo(w * 0.10f, w * 0.5f); lineTo(w * 0.88f, w * 0.5f); moveTo(w * 0.54f, w * 0.14f); lineTo(w * 0.90f, w * 0.5f); lineTo(w * 0.54f, w * 0.86f) }, Color.White, style = Stroke(w * 0.17f, cap = StrokeCap.Round, join = StrokeJoin.Round)) } }

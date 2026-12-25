@@ -62,15 +62,17 @@ internal class Reader(val words: Lexicon, private val scope: CoroutineScope, pri
     var word by mutableIntStateOf(-1); private set
     var syllable by mutableIntStateOf(-1); private set
     private var job: Job? = null
+    /** Seulement nos voix enregistrées ; sans elles, le mot s'éclaire en silence. */
+    private fun tell(t: String) = Tts.recorded(t) && Tts.speak(t)
     private suspend fun hush(most: Long) { delay(220); var w = 220L; while (Tts.isSpeaking && w < most) { delay(40); w += 40 } }
     /** Ce qui se prononce d'une syllabe : sans ses lettres muettes, sauf un « e » final, que la voix sait taire. */
     private fun heard(s: Syllable): String { val b = StringBuilder(); s.text.forEachIndexed { i, c -> if (!s.mute[i] || c == 'e') b.append(c) }; return b.toString().lowercase() }
     fun word(text: String, at: Int) { val bit = words.read(text).getOrNull(at) ?: return; onHelp(text); start(text) { word = at
-        if (bit.parts.size > 1) { for ((i, s) in bit.parts.withIndex()) { syllable = i; if (Tts.speak(heard(s))) hush(900) else delay(420); delay(60) }; syllable = -1; delay(120) }
-        if (Tts.speak(bit.text.lowercase())) hush(1600) else delay(700) } }
+        if (bit.parts.size > 1) { for ((i, s) in bit.parts.withIndex()) { syllable = i; if (tell(heard(s))) hush(900) else delay(420); delay(60) }; syllable = -1; delay(120) }
+        if (tell(bit.text.lowercase())) hush(1600) else delay(700) } }
     fun line(text: String) { onHelp(text); say(text) }
     /** Dit la phrase sans que ce soit une aide (la mise en scène, la fête). */
-    fun say(text: String) = start(text) { if (Tts.speak(text)) hush(7000) else delay(900) }
+    fun say(text: String) = start(text) { if (tell(text)) hush(7000) else delay(900) }
     private fun start(text: String, block: suspend () -> Unit) { job?.cancel(); line = text; word = -1; syllable = -1; job = scope.launch { try { block() } finally { if (line == text) { line = null; word = -1; syllable = -1 } } } }
     fun stop() { job?.cancel(); line = null; word = -1; syllable = -1; Tts.stop() }
 }
