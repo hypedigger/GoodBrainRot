@@ -39,7 +39,7 @@ internal object Cone {
  * Quadrillage : x vers la droite ; s vers l'enfant le long du plateau, puis vers le bas une fois passé [edge].
  */
 internal class Foam(val nx: Int, val nz: Int, val dx: Float, val x0: Float, val z0: Float, val edge: Float, private val crater: Boolean = true, base: (x: Float, z: Float) -> Float) {
-    private val n = nx * nz; val h = FloatArray(n); val wet = FloatArray(n); private val b = FloatArray(n); private val cr = FloatArray(n); private val cg = FloatArray(n); private val cb = FloatArray(n); private val age = FloatArray(n); private val vx = FloatArray(n); private val vz = FloatArray(n); private val dh = FloatArray(n); private val dry = FloatArray(n); private val show = FloatArray(n); private val born = FloatArray(n); private val lane = FloatArray(n); private var clock = 0f
+    private val n = nx * nz; val h = FloatArray(n); val wet = FloatArray(n); private val b = FloatArray(n); private val cr = FloatArray(n); private val cg = FloatArray(n); private val cb = FloatArray(n); private val age = FloatArray(n); private val vx = FloatArray(n); private val vz = FloatArray(n); private val dh = FloatArray(n); private val dry = FloatArray(n); private val show = FloatArray(n); private val born = FloatArray(n); private val lane = FloatArray(n); private val ink = FloatArray(n); private val lift = FloatArray(n); private val src = IntArray(n); private var clock = 0f
     val outH: FloatBuffer = buf(n * 16).asFloatBuffer(); val outB: FloatBuffer = buf(n * 16).asFloatBuffer(); val outC: ByteBuffer = buf(n * 4); val outV: ByteBuffer = buf(n * 4)
     var rev = 0; private set; var baseRev = 0; private set
     /** Tient-elle bien ? 0 : ça pétille et retombe ; 1 : mousse épaisse de liquide vaisselle. */
@@ -53,8 +53,8 @@ internal class Foam(val nx: Int, val nz: Int, val dx: Float, val x0: Float, val 
     init { ground(base) }
     /** Relief sous la mousse. */
     fun ground(base: (Float, Float) -> Float) {
-        for (j in 0 until nz) for (i in 0 until nx) { val s = z0 + (j + 0.5f) * dx; b[j * nx + i] = if (s <= edge) base(x0 + (i + 0.5f) * dx, s) else -(s - edge); dry[j * nx + i] = (1f + 2.2f * fbm(i * 0.13f, j * 0.13f, 3, 41)).coerceIn(0.35f, 1.9f); val an = kotlin.math.atan2(x0 + (i + 0.5f) * dx - Cone.X, s - Cone.Z); lane[j * nx + i] = (1f + 1.7f * fbm(cs(an) * 3.1f, sn(an) * 3.1f, 3, 47)).coerceIn(0.35f, 2.0f) }
-        for (j in 0 until nz) for (i in 0 until nx) { val c = j * nx + i; val s = z0 + (j + 0.5f) * dx; val f = ss(edge - 0.05f, edge + 0.05f, s); val y = if (s <= edge) b[c] else 0f
+        for (j in 0 until nz) for (i in 0 until nx) { val s = z0 + (j + 0.5f) * dx; b[j * nx + i] = if (s <= edge) base(x0 + (i + 0.5f) * dx, s) else -(s - edge); dry[j * nx + i] = (1f + 2.2f * fbm(i * 0.13f, j * 0.13f, 3, 41)).coerceIn(0.35f, 1.9f) * (1f + 0.9f * bump(hypot(x0 + (i + 0.5f) * dx - Cone.X, s - Cone.Z), Cone.BOARD_R - 0.03f, 0.10f)); val an = kotlin.math.atan2(x0 + (i + 0.5f) * dx - Cone.X, s - Cone.Z); lane[j * nx + i] = (1f + 1.7f * fbm(cs(an) * 3.1f, sn(an) * 3.1f, 3, 47)).coerceIn(0.35f, 2.0f) }
+        for (j in 0 until nz) for (i in 0 until nx) { val c = j * nx + i; val s = z0 + (j + 0.5f) * dx; val f = ss(edge - 0.05f, edge + 0.05f, s); val rc = hypot(x0 + (i + 0.5f) * dx - Cone.X, s - Cone.Z); lift[c] = if (crater && rc < Cone.HOLE * 1.1f) max(0f, Cone.TOP - 0.13f - b[c]) else 0f; val y = if (s <= edge) b[c] + lift[c] else 0f
             val gx = (b[j * nx + min(nx - 1, i + 1)] - b[j * nx + max(0, i - 1)]) / (2 * dx); val ja = max(0, j - 1); val jb = min(nz - 1, j + 1); val gz = if (z0 + (jb + 0.5f) * dx > edge) 0f else (b[jb * nx + i] - b[ja * nx + i]) / (2 * dx)
             var ax = -gx; var ay = 1f; var az = -gz; val l = 1f / sqrt(ax * ax + ay * ay + az * az); ax *= l; ay *= l; az *= l; ay = mixf(ay, 0f, f); az = mixf(az, 1f, f); val top = 1f - ss(Cone.HOLE * 1.0f, Cone.HOLE * 1.5f, hypot(x0 + (i + 0.5f) * dx - Cone.X, s - Cone.Z)); if (crater) { ax = mixf(ax, 0f, top); ay = mixf(ay, 1f, top); az = mixf(az, 0f, top) }; val o = c * 4; outB.put(o, ax); outB.put(o + 1, ay); outB.put(o + 2, az); outB.put(o + 3, y) }
         round(5); round(5); baseRev++; rev++
@@ -74,7 +74,7 @@ internal class Foam(val nx: Int, val nz: Int, val dx: Float, val x0: Float, val 
     fun add(x: Float, z: Float, r: Float, vol: Float, rgb: Int) {
         val q0 = ((rgb shr 16) and 255) / 255f; val q1 = ((rgb shr 8) and 255) / 255f; val q2 = (rgb and 255) / 255f; val a = max(0, ((x - r - x0) / dx).toInt()); val c = min(nx - 1, ((x + r - x0) / dx).toInt()); val d = max(0, ((z - r - z0) / dx).toInt()); val e = min(nz - 1, ((z + r - z0) / dx).toInt()); var w = 0f
         for (j in d..e) for (i in a..c) w += bell(i, j, x, z, r); if (w <= 0f) return; val k = vol / (w * dx * dx)
-        for (j in d..e) for (i in a..c) { val g = bell(i, j, x, z, r); if (g > 0f) pour(j * nx + i, k * g, q0, q1, q2, 0f, clock) }; i0 = min(i0, a); i1 = max(i1, c); j0 = min(j0, d); j1 = max(j1, e); rev++
+        for (j in d..e) for (i in a..c) { val g = bell(i, j, x, z, r); if (g > 0f) pour(j * nx + i, k * g, q0, q1, q2, 0f, clock, 0.35f) }; i0 = min(i0, a); i1 = max(i1, c); j0 = min(j0, d); j1 = max(j1, e); rev++
     }
     /**
      * La mousse monte dans le cratère et passe par-dessus tout le bord, plus ici que là selon le moment. Elle ne s'empile pas : dès qu'elle
@@ -85,11 +85,14 @@ internal class Foam(val nx: Int, val nz: Int, val dx: Float, val x0: Float, val 
         while (left > 1e-7f && turn++ < 6) {
             val a = max(0, ((Cone.X - r - x0) / dx).toInt()); val c = min(nx - 1, ((Cone.X + r - x0) / dx).toInt()); val d = max(0, ((Cone.Z - r - z0) / dx).toInt()); val e = min(nz - 1, ((Cone.Z + r - z0) / dx).toInt()); var w = 0f
             for (j in d..e) for (i in a..c) w += out(i, j, r); if (w <= 0f) return; val k = left / (w * dx * dx); var put = 0f
-            for (j in d..e) for (i in a..c) { val g = out(i, j, r); if (g <= 0f) continue; val o = j * nx + i; val q = hypot(x0 + (i + 0.5f) * dx - Cone.X, z0 + (j + 0.5f) * dx - Cone.Z); val lid = if (q < Cone.HOLE * 1.3f) max(0.075f, Cone.TOP + 0.15f - 0.09f * (q / Cone.HOLE) * (q / Cone.HOLE) - b[o]) else 0.13f; val p = if (turn == 6) k * g else min(k * g, max(0f, lid - h[o])); if (p <= 0f) continue; put += p; pour(o, p, q0, q1, q2, 0f, clock) }
+            for (j in d..e) for (i in a..c) { val g = out(i, j, r); if (g <= 0f) continue; val o = j * nx + i; val q = hypot(x0 + (i + 0.5f) * dx - Cone.X, z0 + (j + 0.5f) * dx - Cone.Z); val lid = if (q < Cone.HOLE * 1.3f) max(0.075f, Cone.TOP + 0.15f - 0.09f * (q / Cone.HOLE) * (q / Cone.HOLE) - b[o]) else 0.13f; val p = if (turn == 6) k * g else min(k * g, max(0f, lid - h[o])); if (p <= 0f) continue; put += p; pour(o, p, q0, q1, q2, 0f, clock, ribbon(i, j)) }
             left -= put * dx * dx; r *= 1.16f; i0 = min(i0, a); i1 = max(i1, c); j0 = min(j0, d); j1 = max(j1, e)
         }
         rev++
     }
+    /** Le colorant ne se mélange pas tout de suite : il sort en rubans, qui tournent et s'interrompent. */
+    private fun ribbon(i: Int, j: Int): Float { if (!dyed) return 0f; val a = kotlin.math.atan2(x0 + (i + 0.5f) * dx - Cone.X, z0 + (j + 0.5f) * dx - Cone.Z); val v = sn(a * 7f + 2.2f * noise(clock * 0.8f, 3f, 81) + 0.5f * clock) + 1.1f * noise(cs(a) * 3.2f + 9f, sn(a) * 3.2f + clock * 2.1f, 83); return ss(-0.35f, 0.55f, v) }
+    var dyed = false
     private fun out(i: Int, j: Int, r: Float): Float { val p = x0 + (i + 0.5f) * dx - Cone.X; val q = z0 + (j + 0.5f) * dx - Cone.Z; val l = hypot(p, q); if (l > r) return 0f; val a = kotlin.math.atan2(p, q); val e = 0.5f + 0.5f * noise(cs(a) * 1.7f + 5f, sn(a) * 1.7f + clock * 0.5f, 71); return (0.25f + 0.75f * ss(0f, Cone.HOLE, l)) * (1f - ss(r * 0.8f, r, l)) * (0.35f + 1.5f * e * e) }
     /** La surface au-dessus de (x, s) : place (0..2), direction (3..5), épaisseur (6), courant (7..8). Faux s'il n'y a pas de mousse. */
     fun place(x: Float, s: Float, o: FloatArray): Boolean {
@@ -99,13 +102,14 @@ internal class Foam(val nx: Int, val nz: Int, val dx: Float, val x0: Float, val 
     /** Haut de la mousse, ou de ce qu'il y a dessous. */
     fun top(x: Float, z: Float): Float { val i = ((x - x0) / dx).toInt(); val j = ((z - z0) / dx).toInt(); return if (i < 0 || j < 0 || i >= nx || j >= nz || z > edge) -9f else b[j * nx + i] + h[j * nx + i] }
     /** Un endroit au hasard sous la mousse : (7, 8) en sortie. */
-    fun pick(u: Float, v: Float, o: FloatArray): Boolean { if (i1 < i0 || j1 < j0) return false; val i = i0 + (u * (i1 - i0 + 1)).toInt(); val j = j0 + (v * (j1 - j0 + 1)).toInt(); if (h[min(j, nz - 1) * nx + min(i, nx - 1)] < 0.02f) return false; o[7] = x0 + (i + 0.5f) * dx; o[8] = z0 + (j + 0.5f) * dx; return true }
+    fun pick(u: Float, v: Float, o: FloatArray): Boolean { if (i1 < i0 || j1 < j0) return false; val i = i0 + (u * (i1 - i0 + 1)).toInt(); val j = j0 + (v * (j1 - j0 + 1)).toInt(); if (h[min(j, nz - 1) * nx + min(i, nx - 1)] < 0.02f) return false; o[6] = h[min(j, nz - 1) * nx + min(i, nx - 1)]; o[7] = x0 + (i + 0.5f) * dx; o[8] = z0 + (j + 0.5f) * dx; return true }
     /** Cases couvertes, à la dernière avancée. */
     var live = 0; private set
     /** Tout s'affaisse : on recommence. */
     fun shrink(k: Float) { for (c in 0 until n) { h[c] *= k; wet[c] *= k }; rev++ }
+    private fun bump(x: Float, m: Float, w: Float) = max(0f, 1f - (x - m) * (x - m) / (w * w))
     private fun bell(i: Int, j: Int, x: Float, z: Float, r: Float): Float { val p = x0 + (i + 0.5f) * dx - x; val q = z0 + (j + 0.5f) * dx - z; return max(0f, 1f - (p * p + q * q) / (r * r)) }
-    private fun pour(c: Int, p: Float, r: Float, g: Float, bl: Float, a: Float, t: Float) { val o = h[c]; val s = o + p; val k = p / s; if (o < 1e-6f) { cr[c] = r; cg[c] = g; cb[c] = bl; age[c] = a; born[c] = t } else { born[c] += (t - born[c]) * k; cr[c] += (r - cr[c]) * k; cg[c] += (g - cg[c]) * k; cb[c] += (bl - cb[c]) * k; age[c] += (a - age[c]) * k }; h[c] = s }
+    private fun pour(c: Int, p: Float, r: Float, g: Float, bl: Float, a: Float, t: Float, w: Float) { val o = h[c]; val s = o + p; val k = p / s; if (o < 1e-6f) { cr[c] = r; cg[c] = g; cb[c] = bl; age[c] = a; born[c] = t; ink[c] = w } else { born[c] += (t - born[c]) * k; cr[c] += (r - cr[c]) * k; cg[c] += (g - cg[c]) * k; cb[c] += (bl - cb[c]) * k; age[c] += (a - age[c]) * k; ink[c] += (w - ink[c]) * k }; h[c] = s }
 
     fun step(dt: Float) { clock += dt; if (i1 < i0) return; val k = max(1, kotlin.math.ceil(dt / 0.0085f).toInt()).coerceAtMost(6); for (q in 0 until k) sub(dt / k); rev++ }
     private fun sub(dt: Float) {
@@ -117,7 +121,7 @@ internal class Foam(val nx: Int, val nz: Int, val dx: Float, val x0: Float, val 
                 val e = b[c] + p - b[d] - q; val from = if (e > 0) c else d; val to = if (e > 0) d else c; val u = h[from]; val ax = abs(e) / dx; val k0 = max(0, c - cw); val k1 = min(n - 1, c + cw); val k2 = max(0, d - cw); val k3 = min(n - 1, d + cw); val cr1 = (b[k1] + h[k1] - b[k0] - h[k0] + b[k3] + h[k3] - b[k2] - h[k2]) / (4f * dx); val sl = sqrt(ax * ax + cr1 * cr1); val part = ax / max(1e-5f, sl); val tau = u * min(sl, 3f) - yield
                 if (u < 1e-5f || tau <= 0f || (h[to] < 0.002f && wet[to] < 0.12f && u * (1f + 0.35f * min(sl, 2f)) < lip * dry[to])) { v[c] -= v[c] * ease; c++; continue }
                 val pile = 1f + max(0f, sl - 1.15f) * min(1f, u * 3.2f) * 5f; val sp = min(vm * pile, mob * tau * pile) * lane[from]; val a = min(min(sp * part * u * dt / dx, u * 0.30f), abs(e) * cap); v[c] += ((if (e > 0) sp else -sp) - v[c]) * ease
-                h[from] = u - a; pour(to, a, cr[from], cg[from], cb[from], age[from], born[from]); c++
+                h[from] = u - a; pour(to, a, cr[from], cg[from], cb[from], age[from], born[from], ink[from]); c++
             } }
         }
         val out = nz - 2; if (j1 >= out) for (i in i0..i1) { val c = out * nx + i; if (h[c] > 0.01f) { val a = h[c] * min(1f, dt * 4f); h[c] -= a; fell += a * dx * dx; fellX = x0 + (i + 0.5f) * dx } }
@@ -131,17 +135,23 @@ internal class Foam(val nx: Int, val nz: Int, val dx: Float, val x0: Float, val 
     private fun lump(c: Int): Float { val x = (c % nx) * dx; val y = (c / nx) * dx; return noise(born[c] * 3.1f + x * 0.9f, y * 1.6f + x * 1.1f, 51) * 0.6f + noise(x * 3.1f + born[c] * 1.5f, y * 3.1f - born[c] * 1.1f, 53) * 0.5f }
     /** Range l'état pour la carte graphique : épaisseur montrée (bords ronds), pente, trace ; couleur ; courant et âge. */
     fun export() {
-        for (c in 0 until n) { val p = h[c]; show[c] = if (p <= 0f) -0.05f else -0.05f + 0.05f * min(1f, p / 0.005f) + (p + 0.070f * min(1f, p / 0.035f)) * min(1f, p / 0.01f) + 0.42f * lump(c) * min(p, 0.14f) }
+        for (c in 0 until n) { val p = max(0f, h[c] - lift[c]); show[c] = if (p <= 0f) -0.05f else -0.05f + 0.05f * min(1f, p / 0.005f) + (p + 0.135f * min(1f, p / 0.040f)) * min(1f, p / 0.01f) + 0.30f * lump(c) * min(p, 0.14f) }
+        // la couleur déborde sur les cases vides, sinon le bord tirerait vers le noir
+        for (c in 0 until n) src[c] = if (h[c] > 0f || wet[c] > 0f) c else if (c % nx > 0 && src[c - 1] >= 0) src[c - 1] else if (c >= nx) src[c - nx] else -1
+        for (c in n - 1 downTo 0) if (h[c] <= 0f && wet[c] <= 0f) { val i = c % nx; var bst = src[c]; fun gap(s: Int) = if (s < 0) 1 shl 28 else { val p = s % nx - i; val q = s / nx - c / nx; p * p + q * q }
+            if (i < nx - 1 && gap(src[c + 1]) < gap(bst)) bst = src[c + 1]; if (c < n - nx && gap(src[c + nx]) < gap(bst)) bst = src[c + nx]; if (c >= nx && gap(src[c - nx]) < gap(bst)) bst = src[c - nx]; src[c] = max(bst, -1) }
+        for (c in 0 until n) if (src[c] < 0) src[c] = c
         // un lissage : le bord ne doit pas montrer les cases
+        for (turn in 0..2) {
         for (j in 0 until nz) { var l = show[j * nx]; for (i in 0 until nx) { val c = j * nx + i; val m = show[c]; val r = if (i < nx - 1) show[c + 1] else m; dh[c] = 0.25f * l + 0.5f * m + 0.25f * r; l = m } }
         for (j in 0 until nz) for (i in 0 until nx) { val c = j * nx + i; show[c] = 0.25f * dh[if (j > 0) c - nx else c] + 0.5f * dh[c] + 0.25f * dh[if (j < nz - 1) c + nx else c] }
+        }
         for (j in 0 until nz) for (i in 0 until nx) {
             val c = j * nx + i; val l = show[if (i > 0) c - 1 else c]; val r = show[if (i < nx - 1) c + 1 else c]; val u = show[if (j > 0) c - nx else c]; val d = show[if (j < nz - 1) c + nx else c]; val o = c * 4
             outH.put(o, show[c]); outH.put(o + 1, (r - l) / (2 * dx)); outH.put(o + 2, (d - u) / (2 * dx)); outH.put(o + 3, wet[c])
-            outV.put(o, q(vx[c])); outV.put(o + 1, q(vz[c])); outV.put(o + 2, (age[c] * 255f).toInt().toByte()); outV.put(o + 3, 0)
-            // la couleur déborde sur les cases vides voisines, sinon le bord tirerait vers le noir
-            var s = c; if (h[c] <= 0f && wet[c] <= 0f) { if (i > 0 && (h[c - 1] > 0f || wet[c - 1] > 0f)) s = c - 1 else if (i < nx - 1 && (h[c + 1] > 0f || wet[c + 1] > 0f)) s = c + 1 else if (j > 0 && (h[c - nx] > 0f || wet[c - nx] > 0f)) s = c - nx else if (j < nz - 1 && (h[c + nx] > 0f || wet[c + nx] > 0f)) s = c + nx }
-            outC.put(o, (cr[s] * 255f).toInt().toByte()); outC.put(o + 1, (cg[s] * 255f).toInt().toByte()); outC.put(o + 2, (cb[s] * 255f).toInt().toByte())
+            outV.put(o, q(vx[c])); outV.put(o + 1, q(vz[c])); outV.put(o + 2, (age[c] * 255f).toInt().toByte())
+            val s = src[c]
+            outC.put(o, (cr[s] * 255f).toInt().toByte()); outC.put(o + 1, (cg[s] * 255f).toInt().toByte()); outC.put(o + 2, (cb[s] * 255f).toInt().toByte()); val far = hypot(x0 + (i + 0.5f) * dx - Cone.X, z0 + (j + 0.5f) * dx - Cone.Z); outV.put(o + 3, (sat(ink[s] * (1.05f - 0.50f * ss(1.0f, 2.2f, far))) * 255f).toInt().toByte())
         }
         outH.position(0); outC.position(0); outV.position(0)
     }

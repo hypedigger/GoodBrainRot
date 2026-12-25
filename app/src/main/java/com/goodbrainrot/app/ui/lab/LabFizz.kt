@@ -23,8 +23,11 @@ internal class Fizz(private val foam: Foam) {
 
     /** [rate] : mousse qui sort (dm³ par seconde) ; [body] : tient-elle. */
     fun step(dt: Float, rate: Float, body: Float, rgb: Int) {
-        time += dt; owe += dt * min(260f, foam.live * 0.045f) * (0.35f + 0.65f * body); var k = 0
-        while (owe >= 1f && k++ < 24) { owe -= 1f; if (!foam.pick(r(), r(), o)) continue; val d = spare() ?: break; d.kind = SIT; d.x = o[7]; d.z = o[8]; d.r = 0.022f + 0.075f * r() * r() * r(); d.t = 0f; d.life = 0.7f + 2.6f * r(); d.rgb = rgb; d.seed = r() }
+        time += dt; owe += dt * min(150f, foam.live * 0.024f) * (0.35f + 0.65f * body); var k = 0
+        while (owe >= 1f && k++ < 24) { owe -= 1f; if (!foam.pick(r(), r(), o)) continue; val thin = o[6] < 0.075f; if (!thin && noise(o[7] * 2.1f, o[8] * 2.1f + time * 0.05f, 91) < 0.12f) continue
+            // une famille : une grosse, des moyennes serrées contre elle
+            val bx = o[7]; val bz = o[8]; val big = (if (thin) 0.045f else 0.060f) + 0.085f * r() * r(); val life = 1.0f + 3.2f * r(); val m = 1 + (r() * 5f).toInt()
+            for (q in 0 until m) { val d = spare() ?: break; val a = r() * TAU; val rr = if (q == 0) big else big * (0.35f + 0.45f * r()); val l = if (q == 0) 0f else (big + rr) * 0.88f; d.kind = SIT; d.x = bx + sn(a) * l; d.z = bz + cs(a) * l; d.r = rr; d.t = 0f; d.life = life * (0.6f + 0.6f * r()); d.rgb = rgb; d.seed = r() } }
         if (owe > 4f) owe = 4f; oweFly += dt * rate * 14f * body; if (oweFly > 1f) { oweFly -= 1f; val a = r() * TAU; fly(Cone.X + sn(a) * 0.3f, Cone.TOP + 0.12f, Cone.Z + cs(a) * 0.3f, rgb) }
         for (d in dots) if (d.kind != 0) { d.t += dt; when (d.kind) {
             SIT -> { if (!foam.place(d.x, d.z, o)) d.kind = 0 else { d.x += o[7] * dt; d.z += o[8] * dt; d.r += dt * 0.004f; if (d.t > d.life) { d.kind = POP; d.t = 0f; d.x = o[0] + o[3] * d.r * 0.5f; d.y = o[1] + o[4] * d.r * 0.5f; d.z = o[2] + o[5] * d.r * 0.5f; pops++ } } }
@@ -35,9 +38,9 @@ internal class Fizz(private val foam: Foam) {
         } }
     }
     fun draw(s: Shot) { for (d in dots) when (d.kind) {
-        SIT -> if (foam.place(d.x, d.z, o)) { val k = min(1f, d.t * 5f); val q = d.r * k; s.bit(Shot.BUBBLE, o[0] + o[3] * q * 0.45f, o[1] + o[4] * q * 0.45f, o[2] + o[5] * q * 0.45f, q, d.rgb, 1f, 0f, 1f, 1f) }
+        SIT -> if (foam.place(d.x, d.z, o)) { val k = min(1f, d.t * 5f); val q = d.r * k; s.bit(Shot.BUBBLE, o[0] + o[3] * q * 0.62f, o[1] + o[4] * q * 0.62f, o[2] + o[5] * q * 0.62f, q, d.rgb, 1f, 0f, 1f, d.seed) }
         TOSS -> s.bit(Shot.FROTH, d.x, d.y, d.z, d.r, d.rgb, 1f, d.seed * 6f + d.t * 3f, 1f + min(0.5f, 0.04f * hypot(d.vy, d.vx)) * 0.4f, d.seed)
-        FLY -> { val w = 1f + 0.07f * sn(time * 9f + d.seed); s.bit(Shot.BUBBLE, d.x, d.y, d.z, d.r * min(1f, d.t * 5f) / sqrt(w), blend(0xFFFFFF, d.rgb, 0.4f), 1f, 0f, w) }
+        FLY -> { val w = 1f + 0.07f * sn(time * 9f + d.seed); s.bit(Shot.BUBBLE, d.x, d.y, d.z, d.r * min(1f, d.t * 5f) / sqrt(w), 0xFFFFFF, 1f, 0f, w, d.seed / 6f) }
         DRIP -> s.bit(Shot.FROTH, d.x, d.y, d.z, d.r, d.rgb, 1f, 0f, 1f + min(0.6f, -d.vy * 0.07f), d.seed)
         POP -> { val k = d.t / 0.12f; s.bit(Shot.BUBBLE, d.x, d.y, d.z, d.r * (1f + 0.7f * k), 0xFFFFFF, (1f - k) * 0.8f) }
     } }
