@@ -32,7 +32,14 @@ class TrailTest {
         }
     }
     /** La clé d'une porte vient du mécanisme juste avant. */
-    @Test fun theTrailHoldsTogether() = all(200) { p -> for (k in 1 until p.puzzles.size) { val a = p.puzzles[k - 1]; val b = p.puzzles[k] as? Puzzle.Doors ?: continue; val s = when (a) { is Puzzle.Ink -> a.sign; is Puzzle.Torn -> a.sign; else -> null }; if (s != null) assertEquals(p.where(), s, b.signs[b.at]) } }
+    @Test fun theTrailHoldsTogether() = all(200) { p -> for (k in 1 until p.puzzles.size) { val s = when (val a = p.puzzles[k - 1]) { is Puzzle.Ink -> a.sign; is Puzzle.Torn -> a.sign; else -> null } ?: continue; when (val b = p.puzzles[k]) { is Puzzle.Doors -> assertEquals(p.where(), s, b.signs[b.at]); is Puzzle.Map -> assertEquals(p.where(), s, b.cols[b.col]); is Puzzle.Lift -> { assertTrue(p.where(), b.written); assertEquals(p.where(), s, "${b.to}") }; else -> throw AssertionError("${p.where()} : le signe trouvé ne sert à rien") } } }
+    /** Chaque affaire donne un brin de laine, une trouvaille avec le mouchoir, jamais les deux au même endroit. */
+    @Test fun everyCaseGivesItsTwoClues() { for (c in Case.entries) { val p = c.trail.indices.map { c.prize(it) }; assertEquals("$c", 1, p.count { it == Prize.WOOL }); assertEquals("$c", c.trail.size - 2, p.indexOf(Prize.FOUND)); assertTrue("$c", c.trail.size in 4..5 && c.trail.last() == Kind.HANKY) } }
+    /** On suit l'ordre du passeport, puis les affaires reviennent sans jamais se suivre elles-mêmes. */
+    @Test fun thePassportLeadsToTheNextCase() {
+        val done = LinkedHashSet<String>(); var last: Case? = null; for (c in Case.entries) { assertEquals(c, nextCase(done, last)); done += c.name; last = c }
+        val r = kotlin.random.Random(4); repeat(400) { val c = nextCase(done, last, r); assertNotEquals(last, c); last = c }
+    }
     /** Avant le dernier palier, jamais deux sosies côte à côte ; et une porte n'annonce jamais la lettre d'un suspect. */
     @Test fun noLookAlikesBeforeTheLastLevel() = all(500) { p ->
         fun apart(l: List<String>) { for (i in l.indices) for (j in 0 until i) if (p.level < 4) assertFalse("${p.where()} ${l[i]} ${l[j]}", Signs.alike(l[i], l[j])) else assertNotEquals(l[i], l[j]) }

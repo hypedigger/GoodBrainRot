@@ -17,7 +17,7 @@ internal class DoorsPlace(st: TrailStage, i: Int) : Mech<Puzzle.Doors>(st, i) {
     override fun look(tall: Boolean) = if (tall) Look(0f, 2.45f, 0f, 8f, n * step / 2f + 0.08f, 2.9f, 34f, 2.4f) else Look(-0.66f, 1.60f, 0f, 8f, n * step / 2f + 0.90f, 1.75f, 34f, 2.4f)
     /** Le tour de la feuille à l'écran (pour les essais). */
     fun sheet(): FloatArray { val a = st.tap(noteX - 0.36f, noteY + 0.42f, 0.42f); val b = st.tap(noteX + 0.36f, noteY - 0.45f, 0.42f); return floatArrayOf(a.x, a.y, b.x, b.y) }
-    override fun enter() { st.say(Line.DOOR) }
+    override fun enter() { st.say(if (post) Line.BOX else Line.DOOR) }
     override fun down(x: Float, y: Float): Boolean {
         if (st.gap(x, y, noteX, noteY, 0.45f) < 40f && !(won >= 0f)) { st.name(z.key); return false }
         if (won >= 0f) return false; val i = (0 until n).minByOrNull { st.gap(x, y, x(it), 0.95f, 0.05f) }!!; val p = st.onWall(x, y, 0.05f); if (abs(p[0] - x(i)) > step / 2 || p[1] !in 0f..2.2f) return false

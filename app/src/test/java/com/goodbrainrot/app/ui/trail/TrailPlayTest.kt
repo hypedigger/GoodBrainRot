@@ -11,17 +11,32 @@ class TrailPlayTest {
     private class Form(val name: String, val aspect: Float, val wide: Float, val top: Float, val bottom: Float)
     private val forms = listOf(Form("téléphone", 1080f / 2340, 384f, 0.104f, 0.053f), Form("petit téléphone", 0.5625f, 360f, 0.134f, 0.106f), Form("tablette", 0.625f, 800f, 0.068f, 0.04f),
         Form("téléphone couché", 2340f / 1080, 832f, 0.083f, 0.063f), Form("petit téléphone couché", 1.7778f, 640f, 0.09f, 0f), Form("tablette couchée", 1.6f, 1280f, 0.04f, 0.06f))
-    private fun stage(f: Form, seed: Long, level: Int, lang: String = "fr", at: Int = 0) = TrailStage(TrailMaker.make(seed, Case.BELL, lang, level), at).also { it.aspect = f.aspect; it.dp = 1f / f.wide; it.top = f.top; it.bottom = f.bottom }
+    private fun stage(f: Form, seed: Long, level: Int, lang: String = "fr", at: Int = 0, case: Case = Case.BELL) = TrailStage(TrailMaker.make(seed, case, lang, level), at).also { it.aspect = f.aspect; it.dp = 1f / f.wide; it.top = f.top; it.bottom = f.bottom }
     private val said = ArrayList<Line>()
     private fun TrailStage.run(secs: Float) { var t = 0f; while (t < secs) { update(1 / 60f); t += 1 / 60f; while (true) said += takeLine() ?: break } }
     private fun TrailStage.touch(g: Gesture) { down(g.x, g.y); update(1 / 60f); val n = (g.secs * 60).toInt().coerceAtLeast(2); if (g.x != g.x2 || g.y != g.y2) for (k in 1..n) { move(g.x + (g.x2 - g.x) * k / n, g.y + (g.y2 - g.y) * k / n); run(1 / 60f) }; up(); run(0.05f) }
 
-    /** Tout se résout en suivant les signes, sans aide, et la voix dit tout dans l'ordre, une seule fois. */
-    @Test fun theCaseIsPlayedToTheEndOnEveryScreen() {
-        for (f in forms) for (seed in 0L until 16L) { val lang = Signs.LANGS[(seed % 5).toInt()]; val lv = 1 + (seed / 5 % 4).toInt(); val st = stage(f, seed, lv, lang); val where = "${f.name} graine $seed $lang palier $lv"; said.clear(); st.run(0.5f); var t = 0f
-            while (!st.over && t < 150f) { val g = st.place.next(); if (g != null) { assertTrue("$where étape ${st.at} : ${g.x} ${g.y}", g.x in 0.02f..0.98f && g.y in 0.02f..0.98f); st.touch(g) }; st.run(0.5f); t += 0.6f }
-            assertTrue("$where arrêté à ${st.at} : ${st.label}", st.over); assertEquals(where, 0, st.named); assertEquals(where, listOf(Line.PULL, Line.PAPER, Line.LAMP, Line.DOOR, Line.WOOL, Line.CHEST, Line.FOUND, Line.HANKY, Line.WHY, Line.SOLVED), said)
-        }
+    /** Ce que la voix doit dire d'un bout à l'autre, une seule fois chaque phrase. */
+    private fun script(p: Plan): List<Line> { val o = arrayListOf(Line.RIDDLE, Line.CLUE)
+        for ((i, z) in p.puzzles.withIndex()) { o += when (z) { is Puzzle.Ink -> Line.LAMP; is Puzzle.Doors -> if (p.case == Case.POSTMAN) Line.BOX else Line.DOOR; is Puzzle.Padlock -> Line.CHEST; is Puzzle.Steps -> if (z.order[1] < z.order[0]) Line.BACK else Line.STEPS; is Puzzle.Torn -> Line.TORN; is Puzzle.Count -> Line.COUNT; is Puzzle.Lift -> if (z.written) Line.LIFT else Line.FLOOR; is Puzzle.Map -> if (p.case.decor == Decor.LIBRARY) Line.SHELF else Line.MAP; is Puzzle.Code -> Line.CODE; is Puzzle.Hanky -> Line.HANKY }
+            if (z is Puzzle.Code) o += Line.WORD; when (p.case.prize(i)) { Prize.WOOL -> o += Line.WOOL; Prize.FOUND -> o += Line.FOUND; Prize.NONE -> Unit } }
+        return o + listOf(Line.WHY, Line.SOLVED) }
+    /** Joue jusqu'au bout ; chaque geste doit tomber dans l'écran. */
+    private fun finish(st: TrailStage, where: String, f: Form) { var t = 0f
+        while (!st.over && t < 260f) { val g = st.place.next(); if (g != null) { assertTrue("$where étape ${st.at} : ${g.x} ${g.y}", g.x in 0.02f..0.98f && g.y in f.top..1f - f.bottom + 0.02f && g.x2 in 0f..1f && g.y2 in 0f..1f); st.touch(g) }; st.run(0.5f); t += 0.6f }
+        assertTrue("$where arrêté à ${st.at} : ${st.label}", st.over) }
+
+    /** Les dix affaires se résolvent en suivant les signes, sans aide, sur chaque écran. */
+    @Test fun everyCaseIsPlayedToTheEndOnEveryScreen() {
+        for (c in Case.entries) { for ((k, f) in forms.withIndex()) for (lv in 1..4) { val seed = 10L * c.ordinal + 7 * k + lv; val lang = Signs.LANGS[((k + lv + c.ordinal) % 5)]; val st = stage(f, seed, lv, lang, case = c); val where = "$c ${f.name} graine $seed $lang palier $lv"; said.clear(); st.run(0.5f)
+            finish(st, where, f); assertEquals(where, 0, st.named); assertEquals(where, script(st.plan), said) }; Shelf.clear() }
+    }
+    /** Tapoter et glisser partout, n'importe comment, ne casse rien : l'affaire se finit toujours. */
+    @Test fun wildFingersNeverBreakACase() {
+        for (c in Case.entries) { for (k in 0..1) { val f = forms[(c.ordinal + 3 * k) % 6]; val st = stage(f, 77L + c.ordinal, 1 + (c.ordinal + k) % 4, case = c); val r = kotlin.random.Random(c.ordinal * 5 + k); st.run(0.6f); var here = -1; var n = 0
+            var t = 0; while (!st.over && t++ < 900) { if (st.at != here) { here = st.at; n = 0 }; if (n++ < 25) { val x = r.nextFloat(); val y = r.nextFloat(); st.touch(Gesture(x, y, if (r.nextInt(3) == 0) r.nextFloat() else x, y, 0.2f)); st.run(0.15f); st.repeat() } else break; }
+            var turns = 0; while (!st.over && turns++ < 1200) { if (st.at != here) { here = st.at; n = 0 }; if (n++ < 12) st.touch(Gesture(r.nextFloat(), r.nextFloat())) else st.place.next()?.let { st.touch(it) }; st.run(0.4f) }
+            assertTrue("$c ${f.name} arrêté à ${st.at} ${st.label}", st.over) }; Shelf.clear() }
     }
     /** Se tromper ne bloque jamais : à la troisième porte fausse la voix nomme la bonne lettre, puis la bonne porte s'ouvre. */
     @Test fun mistakesOnlyHelp() {
@@ -41,8 +56,8 @@ class TrailPlayTest {
     /** Sur un appareil lent, chaque objet se refaçonne en plus léger : même taille, et la recette tient encore debout. */
     @Test fun everyThingCanBeMadeLighter() {
         val seen = HashSet<com.goodbrainrot.app.ui.lab.Mesh>()
-        for (at in 0..5) for (lv in intArrayOf(1, 4)) { val st = stage(forms[0], 3, lv, at = at); st.run(0.5f); repeat(60) { st.place.next()?.let { g -> st.touch(g) }; st.run(0.4f); st.shot.let { s -> for (k in 0 until s.n) seen += s.things[k].mesh } } }
-        assertTrue("${seen.size}", seen.size > 40)
+        for (c in Case.entries) for (at in 0..c.lineup + 1) for (lv in intArrayOf(1, 4)) { val st = stage(forms[0], 3, lv, at = at, case = c); st.run(0.5f); repeat(24) { st.place.next()?.let { g -> st.touch(g) }; st.run(0.4f); st.shot.let { s -> for (k in 0 until s.n) seen += s.things[k].mesh } } }
+        assertTrue("${seen.size}", seen.size > 150)
         for (m in seen) { val f = m.recipe ?: continue; val s = com.goodbrainrot.app.ui.lab.Shaper(0.70f, m.offs); s.f(); val q = s.build(); for (c in 0..2) { val size = m.hi[c] - m.lo[c]; assertEquals("${m.lo.toList()} ${m.hi.toList()}", size, q.hi[c] - q.lo[c], 0.03f + 0.12f * size) } }
     }
     private fun over(a: FloatArray, b: FloatArray) = minOf(a[2], b[2]) - maxOf(a[0], b[0]) > 0.012f && minOf(a[3], b[3]) - maxOf(a[1], b[1]) > 0.012f

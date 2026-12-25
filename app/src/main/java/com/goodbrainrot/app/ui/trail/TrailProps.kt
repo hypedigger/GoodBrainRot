@@ -138,5 +138,4 @@ internal object TrailProps {
     private fun soft(c: FloatArray): FloatArray { val n = c.size / 2; val o = ArrayList<Float>(); for (k in 0 until n) {
         fun q(i: Int, e: Int): Float { return c[((i + n) % n) * 2 + e] }
         for (s in 0..6) { val t = s / 6f; val r = 0.16f; for (e in 0..1) { val a = q(k, e) + (q(k - 1, e) - q(k, e)) * r; val b = q(k, e) + (q(k + 1, e) - q(k, e)) * r; val m = q(k, e); o += (1 - t) * (1 - t) * a + 2 * t * (1 - t) * m + t * t * b } } }; return o.toFloatArray() }
-    fun warm() { gallows; bell; clapper; grip; rope; paper; note; post; desk; lantern; flame; chimney; loupe; lens; bay3; upper; glass; eave; door; plaque; yarn; chest; lid; lock2; shackle; drum; shapes; hanky; wire; stump; badge; Garden.hedge; Hides.warm(); Garden.ground; Garden.tuft; Garden.daisy; Garden.slab }
 }

@@ -22,7 +22,10 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.MutableIntState
+import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableLongStateOf
@@ -41,6 +44,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.PathEffect
+import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.rotate
@@ -92,11 +96,21 @@ import kotlin.random.Random
 internal const val TRAIL_LEVEL = "trail_level"
 internal const val TRAIL_DONE = "trail_done"
 
-private val Line.text: Int get() = when (this) { Line.PULL -> R.string.trail_say_pull; Line.PAPER -> R.string.trail_say_paper; Line.LAMP -> R.string.trail_say_lamp; Line.DOOR -> R.string.trail_say_door; Line.WOOL -> R.string.trail_say_wool; Line.CHEST -> R.string.trail_say_chest
-    Line.FOUND -> R.string.trail_say_found; Line.HANKY -> R.string.trail_say_hanky; Line.WRONG -> R.string.trail_say_wrong; Line.WHY -> R.string.trail_say_why; Line.SOLVED -> R.string.trail_say_solved }
+/** Les phrases propres à chaque affaire, dans l'ordre de [Case]. */
+private val RIDDLES = intArrayOf(R.string.trail_say_riddle_bell, R.string.trail_say_riddle_snowman, R.string.trail_say_riddle_moon, R.string.trail_say_riddle_postman, R.string.trail_say_riddle_socks, R.string.trail_say_riddle_giggle, R.string.trail_say_riddle_frogs, R.string.trail_say_riddle_oak, R.string.trail_say_riddle_museum, R.string.trail_say_riddle_shadows)
+private val CLUES = intArrayOf(R.string.trail_say_clue_bell, R.string.trail_say_clue_snowman, R.string.trail_say_clue_moon, R.string.trail_say_clue_postman, R.string.trail_say_clue_socks, R.string.trail_say_clue_giggle, R.string.trail_say_clue_frogs, R.string.trail_say_clue_oak, R.string.trail_say_clue_museum, R.string.trail_say_clue_shadows)
+private val FOUNDS = intArrayOf(R.string.trail_say_found_bell, R.string.trail_say_found_snowman, R.string.trail_say_found_moon, R.string.trail_say_found_postman, R.string.trail_say_found_socks, R.string.trail_say_found_giggle, R.string.trail_say_found_frogs, R.string.trail_say_found_oak, R.string.trail_say_found_museum, R.string.trail_say_found_shadows)
+private val WHYS = intArrayOf(R.string.trail_say_why_bell, R.string.trail_say_why_snowman, R.string.trail_say_why_moon, R.string.trail_say_why_postman, R.string.trail_say_why_socks, R.string.trail_say_why_giggle, R.string.trail_say_why_frogs, R.string.trail_say_why_oak, R.string.trail_say_why_museum, R.string.trail_say_why_shadows)
+/** La phrase à dire, selon l'affaire. */
+private fun text(l: Line, plan: Plan): Int { val c = plan.case; return when (l) { Line.RIDDLE -> RIDDLES[c.ordinal]; Line.CLUE -> CLUES[c.ordinal]; Line.FOUND -> FOUNDS[c.ordinal]; Line.WHY -> WHYS[c.ordinal]; Line.LAMP -> R.string.trail_say_lamp; Line.DOOR -> R.string.trail_say_door; Line.BOX -> R.string.trail_say_box; Line.WOOL -> R.string.trail_say_wool; Line.CHEST -> R.string.trail_say_chest
+    Line.STEPS -> R.string.trail_say_steps; Line.BACK -> R.string.trail_say_back; Line.TORN -> R.string.trail_say_torn; Line.LIFT -> R.string.trail_say_lift; Line.FLOOR -> R.string.trail_say_floor; Line.MAP -> R.string.trail_say_map; Line.SHELF -> R.string.trail_say_shelf; Line.CODE -> R.string.trail_say_code; Line.HANKY -> R.string.trail_say_hanky; Line.WRONG -> R.string.trail_say_wrong; Line.SOLVED -> R.string.trail_say_solved
+    Line.COUNT -> when (c) { Case.SNOWMAN -> R.string.trail_say_count_snowman; Case.MOON -> R.string.trail_say_count_moon; Case.SOCKS -> R.string.trail_say_count_socks; Case.FROGS -> R.string.trail_say_count_frogs; Case.OAK -> R.string.trail_say_count_oak; else -> R.string.trail_say_count_shadows }
+    Line.WORD -> when (plan.puzzles.filterIsInstance<Puzzle.Code>().first().what) { Word.MOON -> R.string.trail_say_word_moon; Word.SUN -> R.string.trail_say_word_sun; Word.NEST -> R.string.trail_say_word_nest; Word.FROG -> R.string.trail_say_word_frog; Word.BOWL -> R.string.trail_say_word_bowl; Word.POPPY -> R.string.trail_say_word_poppy; Word.HOUSE -> R.string.trail_say_word_house } } }
 
 private fun ladder(): Ladder { val v = (ChildData.text(TRAIL_LEVEL) ?: "").split("|").mapNotNull { it.toIntOrNull() }; return if (v.size == 2) Ladder(v[0].coerceIn(1, 4), v[1].coerceIn(0, 1)) else Ladder() }
-private fun plan(seed: Long): Plan = TrailMaker.make(seed, Case.BELL, Tts.currentLocale().language, ladder().level)
+/** L'affaire suivante : la première qui n'a pas son tampon, puis, toutes résolues, une autre que la dernière. */
+internal fun nextCase(done: Set<String>, last: Case?, r: Random = Random): Case = Case.entries.firstOrNull { it.name !in done } ?: (Case.entries - listOfNotNull(last).toSet()).random(r)
+private fun plan(seed: Long, case: Case): Plan = TrailMaker.make(seed, case, Tts.currentLocale().language, ladder().level)
 
 /**
  * « La piste secrète » : une enquête pour qui connaît ses lettres et ses chiffres sans lire encore. Tout est dit, rien n'est écrit ;
@@ -104,23 +118,31 @@ private fun plan(seed: Long): Plan = TrailMaker.make(seed, Case.BELL, Tts.curren
  */
 @Composable
 fun TrailScreen(onBack: () -> Unit, onOpenReward: (String) -> Unit) {
-    val context = LocalContext.current; val conf = LocalConfiguration.current; val tablet = min(conf.screenWidthDp, conf.screenHeightDp) >= 600
-    var seed by rememberSaveable { mutableLongStateOf(Random.nextLong(1L, 1_000_000_000L)) }; var at by rememberSaveable { mutableIntStateOf(0) }; var ended by rememberSaveable { mutableStateOf(false) }
-    val stage = remember { TrailStage(plan(seed), at) }; val view = remember { LabGlView(context, LabRenderer(context, stage, { GardenRoom() }, { TrailProps.warm() })) }
+    var seed by rememberSaveable { mutableLongStateOf(Random.nextLong(1L, 1_000_000_000L)) }; var case by rememberSaveable { mutableIntStateOf(nextCase(ChildData.set(TRAIL_DONE), null).ordinal) }
+    val at = rememberSaveable { mutableIntStateOf(0) }; val ended = rememberSaveable { mutableStateOf(false) }
+    // chaque affaire a son décor et ses objets : l'écran entier recommence avec elle
+    key(seed) { Affair(plan(seed, Case.entries[case]), at, ended, onBack, onOpenReward) { case = nextCase(ChildData.set(TRAIL_DONE), Case.entries[case]).ordinal; ended.value = false; at.intValue = 0; seed = Random.nextLong(1L, 1_000_000_000L) } }
+}
+
+@Composable
+private fun Affair(first: Plan, reached: MutableIntState, finished: MutableState<Boolean>, onBack: () -> Unit, onOpenReward: (String) -> Unit, onAnother: () -> Unit) {
+    val context = LocalContext.current; val conf = LocalConfiguration.current; val tablet = min(conf.screenWidthDp, conf.screenHeightDp) >= 600; var at by reached; var ended by finished
+    val stage = remember { TrailStage(first, at) }; val view = remember { LabGlView(context, LabRenderer(context, stage, { stage.plan.case.decor.room() }, { stage.warm() })) }
     // les suspects ont leur scène à eux, avec les animaux de la forêt : elle se construit pendant qu'on cherche les chiffres
     var friends by remember { mutableStateOf<SuspectsScene?>(null) }; var animals by remember { mutableStateOf(false) }; var parting by remember { mutableFloatStateOf(0f) }
-    var shown by remember { mutableStateOf(false) }; var line by remember { mutableStateOf(Line.PULL) }; remember { stage.forest = true; 0 }; var clock by remember { mutableFloatStateOf(0f) }
+    var shown by remember { mutableStateOf(false) }; var line by remember { mutableStateOf<Line?>(null) }; remember { stage.forest = true; 0 }; var clock by remember { mutableFloatStateOf(0f) }
     DarkEdges()
-    fun tell(l: Line) { line = l; Tts.speak(context.getString(l.text)) }
+    // jamais la voix de l'appareil : une phrase pas encore enregistrée se tait
+    fun tell(l: Line) { line = l; val s = context.getString(text(l, stage.plan)); if (Tts.recorded(s)) Tts.speak(s) }
     LaunchedEffect(stage) {
         var last = withFrameNanos { it }; var quiet = 0f; val wait = ArrayDeque<Line>()
         while (true) withFrameNanos { now ->
             val dt = (now - last) / 1e9f; last = now; clock += dt; quiet -= dt; shown = view.renderer.failed || view.renderer.shown; at = stage.at
-            if (at in TrailStage.LINEUP - 1..TrailStage.LINEUP && friends == null && stage.forest) friends = SuspectsScene(stage) { n -> forestPainting(context, n) }
-            friends?.let { s -> if (s.failed) { stage.forest = false; animals = false; friends = null; s.close() } else if (at == TrailStage.LINEUP && !s.done) animals = true else if (s.done && animals) { parting += dt; if (parting > 0.40f) { parting = 0f; animals = false; stage.go() } } else if (at > TrailStage.LINEUP) { friends = null; s.close() } }
+            if (at in stage.lineup - 1..stage.lineup && friends == null && stage.forest) friends = SuspectsScene(stage) { n -> forestPainting(context, n) }
+            friends?.let { s -> if (s.failed) { stage.forest = false; animals = false; friends = null; s.close() } else if (at == stage.lineup && !s.done) animals = true else if (s.done && animals) { parting += dt; if (parting > 0.40f) { parting = 0f; animals = false; stage.go() } } else if (at > stage.lineup) { friends = null; s.close() } }
             while (true) { val (n, v) = stage.takeNoise() ?: break; noise(n, v); if (n == Noise.CLICK || n == Noise.THUD || n == Noise.UNLOCK) Haptics.tap(context) }
             // le signe touché se nomme tout de suite ; la phrase attend qu'il soit dit
-            stage.takeName()?.let { Tts.speak(it); quiet = 1.1f }
+            stage.takeName(quiet <= 0f)?.let { Tts.speak(it); quiet = 1.1f }
             stage.takeLine()?.let { wait.addLast(it) }
             if (shown && quiet <= 0f && !ended) wait.removeFirstOrNull()?.let { tell(it); if (wait.isNotEmpty()) quiet = 3.2f }
             if (stage.over && !ended) {
@@ -132,7 +154,7 @@ fun TrailScreen(onBack: () -> Unit, onOpenReward: (String) -> Unit) {
     DisposableEffect(owner, view) {
         GameMusic.playRes(context, R.raw.gz_lofi)
         val obs = LifecycleEventObserver { _, e -> if (e == Lifecycle.Event.ON_PAUSE) view.onPause(); if (e == Lifecycle.Event.ON_RESUME && !animals) view.onResume() }
-        owner.lifecycle.addObserver(obs); onDispose { owner.lifecycle.removeObserver(obs); view.onPause(); friends?.close(); GameMusic.stop(); Tts.stop() }
+        owner.lifecycle.addObserver(obs); onDispose { owner.lifecycle.removeObserver(obs); view.onPause(); friends?.close(); GameMusic.stop(); Tts.stop(); Shelf.clear() }
     }
 
     Box(Modifier.fillMaxSize()) {
@@ -154,8 +176,8 @@ fun TrailScreen(onBack: () -> Unit, onOpenReward: (String) -> Unit) {
         if (veil > 0.01f) Box(Modifier.bleed().fillMaxSize().graphicsLayer { alpha = veil }.background(DUSK), contentAlignment = Alignment.Center) { Image(painterResource(R.drawable.ic_trail), null, Modifier.size(120.dp).graphicsLayer { translationY = -abs(sin(clock * 4f)) * 14.dp.toPx(); rotationZ = 5f * sin(clock * 6f) }) }
         BackButton(onBack = onBack)
         if (shown && !ended) { val again = stringResource(R.string.lab_replay)
-            Box(Modifier.align(Alignment.TopEnd).padding(top = 4.dp, end = 10.dp).size(if (tablet) 76.dp else 60.dp).menuGlass(38.dp).clip(CircleShape).clickable(role = Role.Button) { tell(line) }.semantics { contentDescription = again }, contentAlignment = Alignment.Center) { Box(Modifier.graphicsLayer { val k = if (tablet) 1.7f else 1.35f; scaleX = k; scaleY = k }) { Speaker() } } }
-        if (ended) ToyEnd(stringResource(R.string.end_well_done), Rewards.TRAIL_CASE, false, onBack = onBack, onReplay = { ended = false; at = 0; seed = Random.nextLong(1L, 1_000_000_000L); stage.again(plan(seed)) }, onOpenReward = onOpenReward) { m, _ -> Passport(ChildData.set(TRAIL_DONE), stage.plan.case, m) }
+            Box(Modifier.align(Alignment.TopEnd).padding(top = 4.dp, end = 10.dp).size(if (tablet) 76.dp else 60.dp).menuGlass(38.dp).clip(CircleShape).clickable(role = Role.Button) { line?.let { tell(it) }; stage.repeat() }.semantics { contentDescription = again }, contentAlignment = Alignment.Center) { Box(Modifier.graphicsLayer { val k = if (tablet) 1.7f else 1.35f; scaleX = k; scaleY = k }) { Speaker() } } }
+        if (ended) ToyEnd(stringResource(R.string.end_well_done), Rewards.TRAIL_CASE, false, onBack = onBack, onReplay = onAnother, onOpenReward = onOpenReward) { m, _ -> Passport(ChildData.set(TRAIL_DONE), stage.plan.case, m) }
     }
 }
 private val DUSK = Brush.verticalGradient(listOf(Color(0xFF3B4A66), Color(0xFF8A6A5C), Color(0xFF3E4A26)))
@@ -199,9 +221,26 @@ private fun Passport(done: Set<String>, last: Case, modifier: Modifier) {
 private fun DrawScope.stamp(o: Offset, r: Float, case: Case, a: Float) {
     val ink = (if (case.ordinal % 2 == 0) Color(0xFF9C3B34) else Color(0xFF2F5F86)).copy(alpha = 0.88f * a)
     drawCircle(ink, r, o, style = Stroke(r * 0.09f)); drawCircle(ink, r * 0.84f, o, style = Stroke(r * 0.035f))
-    // la cloche ; les autres affaires auront leur dessin
-    translate(o.x, o.y - r * 0.04f) {
-        val p = Path().apply { moveTo(-r * 0.50f, r * 0.34f); cubicTo(-r * 0.30f, r * 0.16f, -r * 0.36f, -r * 0.44f, 0f, -r * 0.46f); cubicTo(r * 0.36f, -r * 0.44f, r * 0.30f, r * 0.16f, r * 0.50f, r * 0.34f); close() }
-        drawPath(p, ink); drawCircle(ink, r * 0.10f, Offset(0f, -r * 0.52f), style = Stroke(r * 0.06f)); drawCircle(ink, r * 0.11f, Offset(0f, r * 0.45f)); drawRoundRect(Color(0xFFF6EBD6).copy(alpha = 0.9f * a), Offset(-r * 0.33f, r * 0.14f), Size(r * 0.66f, r * 0.06f), CornerRadius(r * 0.03f))
-    }
+    val pale = Color(0xFFF6EBD6).copy(alpha = 0.9f * a); val thin = Stroke(r * 0.07f, cap = StrokeCap.Round)
+    fun at(x: Float, y: Float) = Offset(r * x, r * y)
+    fun dot(x: Float, y: Float, k: Float, c: Color = ink) = drawCircle(c, r * k, at(x, y))
+    fun line(vararg p: Float, c: Color = ink) = drawPath(Path().apply { moveTo(r * p[0], r * p[1]); for (i in 2 until p.size step 2) lineTo(r * p[i], r * p[i + 1]) }, c, style = thin)
+    fun box(x: Float, y: Float, w: Float, h: Float, k: Float, c: Color = ink) = drawRoundRect(c, at(x, y), Size(r * w, r * h), CornerRadius(r * k))
+    fun oval(x: Float, y: Float, w: Float, h: Float, c: Color = ink) = drawOval(c, at(x - w, y - h), Size(r * w * 2, r * h * 2))
+    translate(o.x, o.y) { when (case) {
+        Case.BELL -> translate(0f, -r * 0.04f) {
+            val p = Path().apply { moveTo(-r * 0.50f, r * 0.34f); cubicTo(-r * 0.30f, r * 0.16f, -r * 0.36f, -r * 0.44f, 0f, -r * 0.46f); cubicTo(r * 0.36f, -r * 0.44f, r * 0.30f, r * 0.16f, r * 0.50f, r * 0.34f); close() }
+            drawPath(p, ink); drawCircle(ink, r * 0.10f, Offset(0f, -r * 0.52f), style = Stroke(r * 0.06f)); dot(0f, 0.45f, 0.11f); box(-0.33f, 0.14f, 0.66f, 0.06f, 0.03f, pale)
+        }
+        Case.SNOWMAN -> { dot(0f, 0.28f, 0.34f); dot(0f, -0.20f, 0.23f); box(-0.30f, -0.44f, 0.60f, 0.08f, 0.03f); box(-0.18f, -0.68f, 0.36f, 0.28f, 0.03f); line(-0.30f, 0.12f, -0.58f, -0.06f); line(0.30f, 0.12f, 0.58f, -0.06f); dot(-0.08f, -0.22f, 0.035f, pale); dot(0.08f, -0.22f, 0.035f, pale); dot(0f, 0.18f, 0.04f, pale); dot(0f, 0.34f, 0.04f, pale) }
+        Case.MOON -> { dot(0f, -0.20f, 0.36f); dot(0.17f, -0.28f, 0.29f, PAPER.copy(alpha = a)); line(-0.55f, 0.34f, -0.28f, 0.26f, 0f, 0.34f, 0.28f, 0.26f, 0.55f, 0.34f); line(-0.38f, 0.54f, -0.12f, 0.47f, 0.14f, 0.54f, 0.38f, 0.47f) }
+        Case.POSTMAN -> { box(-0.54f, -0.34f, 1.08f, 0.72f, 0.06f); line(-0.48f, -0.28f, 0f, 0.10f, 0.48f, -0.28f, c = pale); dot(0f, 0.12f, 0.10f, pale) }
+        Case.SOCKS -> { val p = Path().apply { moveTo(-r * 0.24f, -r * 0.56f); lineTo(r * 0.14f, -r * 0.56f); lineTo(r * 0.14f, r * 0.06f); cubicTo(r * 0.20f, r * 0.20f, r * 0.52f, r * 0.16f, r * 0.50f, r * 0.40f); cubicTo(r * 0.48f, r * 0.58f, r * 0.10f, r * 0.56f, -r * 0.06f, r * 0.50f); cubicTo(-r * 0.30f, r * 0.42f, -r * 0.24f, r * 0.10f, -r * 0.24f, -r * 0.56f); close() }; drawPath(p, ink); line(-0.21f, -0.36f, 0.11f, -0.36f, c = pale); line(-0.21f, -0.20f, 0.11f, -0.20f, c = pale) }
+        Case.GIGGLE -> { box(-0.52f, -0.04f, 1.04f, 0.50f, 0.05f); val p = Path().apply { moveTo(-r * 0.52f, -r * 0.12f); cubicTo(-r * 0.50f, -r * 0.58f, r * 0.50f, -r * 0.58f, r * 0.52f, -r * 0.12f); close() }; drawPath(p, ink); dot(-0.18f, 0.12f, 0.05f, pale); dot(0.18f, 0.12f, 0.05f, pale); line(-0.16f, 0.27f, -0.06f, 0.34f, 0.06f, 0.34f, 0.16f, 0.27f, c = pale) }
+        Case.FROGS -> { oval(0f, 0.14f, 0.50f, 0.36f); dot(-0.26f, -0.24f, 0.19f); dot(0.26f, -0.24f, 0.19f); dot(-0.26f, -0.25f, 0.08f, pale); dot(0.26f, -0.25f, 0.08f, pale); line(-0.28f, 0.14f, -0.12f, 0.24f, 0.12f, 0.24f, 0.28f, 0.14f, c = pale) }
+        Case.OAK -> { dot(-0.24f, -0.20f, 0.29f); dot(0.24f, -0.20f, 0.29f); dot(0f, -0.38f, 0.28f); box(-0.13f, 0f, 0.26f, 0.58f, 0.03f); line(-0.34f, 0.58f, 0.34f, 0.58f); box(-0.06f, 0.22f, 0.12f, 0.20f, 0.05f, pale) }
+        Case.MUSEUM -> { box(-0.36f, 0.24f, 0.72f, 0.10f, 0.02f); box(-0.28f, 0.34f, 0.56f, 0.26f, 0.02f); oval(0f, 0.02f, 0.25f, 0.24f); dot(0f, -0.32f, 0.17f); line(0.15f, -0.32f, 0.27f, -0.28f); line(0f, -0.48f, 0.05f, -0.60f); dot(0.05f, -0.35f, 0.03f, pale) }
+        Case.SHADOWS -> { oval(0f, 0.14f, 0.40f, 0.42f); dot(0f, -0.34f, 0.17f); line(-0.08f, -0.48f, -0.20f, -0.64f); line(0.08f, -0.48f, 0.20f, -0.64f); line(0f, -0.20f, 0f, 0.52f, c = pale); for (q in intArrayOf(-1, 1)) { dot(q * 0.19f, 0.02f, 0.07f, pale); dot(q * 0.17f, 0.30f, 0.06f, pale) } }
+    } }
 }
+private val PAPER = Color(0xFFF6EBD6)

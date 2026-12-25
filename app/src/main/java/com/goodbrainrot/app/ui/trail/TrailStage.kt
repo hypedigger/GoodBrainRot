@@ -19,7 +19,7 @@ import kotlin.math.min
 import kotlin.math.tan
 
 /** Ce que dit la voix ; jamais écrit à l'écran. */
-internal enum class Line { RIDDLE, CLUE, LAMP, DOOR, WOOL, CHEST, STEPS, BACK, TORN, COUNT, LIFT, FLOOR, MAP, SHELF, CODE, WORD, FOUND, HANKY, WRONG, WHY, SOLVED }
+internal enum class Line { RIDDLE, CLUE, LAMP, DOOR, BOX, WOOL, CHEST, STEPS, BACK, TORN, COUNT, LIFT, FLOOR, MAP, SHELF, CODE, WORD, FOUND, HANKY, WRONG, WHY, SOLVED }
 /** Les petits bruits, muets tant qu'ils n'ont pas été écoutés. */
 internal enum class Noise { ROPE, THUD, PAPER, INK, CREAK, RATTLE, CLICK, UNLOCK, LIFT, PEEP, ROLL, BELL }
 

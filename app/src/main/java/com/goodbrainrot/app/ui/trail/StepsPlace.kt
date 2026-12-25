@@ -27,7 +27,7 @@ internal class StepsPlace(st: TrailStage, i: Int) : Mech<Puzzle.Steps>(st, i) {
         return false
     }
     override fun next(): Gesture? = if (opened) null else st.tap(x(k), 0.1f, z(k))
-    override fun step(dt: Float) { if (!set) { set = true; tx = if (st.tall) 0.2f else -3.7f; tz = if (st.tall) 2.75f else 1.35f; fx = tx; fz = tz }; for (p in 0 until n) { hit[p] += dt; bad[p] += dt }; hop += dt; after(dt, 1.6f) }
+    override fun step(dt: Float) { if (!set) { set = true; tx = if (st.tall) 0.2f else -1.25f; tz = if (st.tall) 2.75f else 1.28f; fx = tx; fz = tz }; for (p in 0 until n) { hit[p] += dt; bad[p] += dt }; hop += dt; after(dt, 1.6f) }
     override fun draw(s: Shot) {
         st.land { x, z -> (0 until n).any { hypot(x - x(it), z - z(it)) < 0.85f } || pond && (if (st.tall) hypot(x / 2.9f, (z + 0.1f) / 4.5f) else hypot(x / 5.8f, (z + 0.1f) / 2.7f)) < 1f }
         if (pond) { val w = st.put(Land.water, 0f, 0.03f, -0.1f, 1f, cast = 0f); if (st.tall) st.stretch(w, 2.7f, 1f, 4.2f) else st.stretch(w, 5.4f, 1f, 2.4f) }

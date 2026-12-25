@@ -21,8 +21,8 @@ internal class LiftPlace(st: TrailStage, i: Int) : Mech<Puzzle.Lift>(st, i) {
     private fun bx(k: Int): Float { val c = (k - 1) % cols; val row = (k - 1) / cols; val inRow = min(cols, f - row * cols); return px + (c - (inRow - 1) / 2f) * kw }
     private fun by(k: Int) = py + ((rows - 1) / 2f - (k - 1) / cols) * kh
     override fun look(tall: Boolean) = if (tall) Look(0.02f, 2.55f, 0f, 5f, if (f > 5) 2.12f else 1.98f, 2.85f, 34f, 2.6f) else run { val l = if (z.written) noteX - 0.72f else lx - 1.35f; val e = px + (cols - 1) / 2f * kw + 0.72f; Look((l + e) / 2, 1.68f, 0f, 5f, (e - l) / 2, 1.78f, 32f, 2.6f) }
-    override fun enter() { st.say(if (z.written) Line.LIFT else Line.FLOOR); wait = if (z.written) 0f else 2.4f }
-    override fun repeat() { if (!z.written) wait = 2.4f }
+    override fun enter() { st.say(if (z.written) Line.LIFT else Line.FLOOR); wait = if (z.written) 0f else 3.3f }
+    override fun repeat() { if (!z.written) wait = 3.3f }
     override fun down(x: Float, y: Float): Boolean {
         if (opened) return false; if (z.written && st.gap(x, y, noteX, noteY, 0.4f) < 44f) { st.name("${z.to}"); return false }; val k = (1..f).minByOrNull { st.gap(x, y, bx(it), by(it), 0.3f) }!!; if (st.gap(x, y, bx(k), by(k), 0.3f) > 60f) return false
         press[k] = 0f; wait = 0f; st.name("$k"); st.cue(Noise.CLICK); if (ask == 0) { ask = k; goal = k.toFloat(); here = 0f; st.cue(Noise.ROPE) }; return false

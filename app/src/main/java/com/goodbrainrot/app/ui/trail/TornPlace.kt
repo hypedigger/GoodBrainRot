@@ -35,7 +35,7 @@ internal class TornPlace(st: TrailStage, i: Int) : Mech<Puzzle.Torn>(st, i) {
         if (full >= 0f) { full += dt; if (full > 1.0f) win() }; after(dt)
     }
     override fun draw(s: Shot) {
-        st.land { x, z -> abs(x) < 3.2f && z > -0.6f && z < 0.7f }; st.put(if (tall) Gear.corkTall else Gear.corkWide, 0f, 0f, 0f)
+        st.land { x, z -> abs(x) < 3.2f && z > -0.6f && z < 0.7f }; st.put(if (tall) Gear.corkTall else Gear.corkWide, 0f, if (tall) 0.13f else 0f, 0f)
         for (k in 0..2) st.put(Gear.ghost(k), cx, slotY(k), 0.062f, cast = 0f)
         val fly = if (opened) ss(0f, 1.1f, won) else 0f; val wait = st.time * 1.3f
         for (k in 0..2) { val b = bits[k]; val up = if (held == k) 0.24f else if (b.home) 0f else 0.02f; val sway = if (b.home || held == k) 0f else 0.03f * sn(wait + k * 2f); val z = 0.085f + 0.004f * k + up + 0.9f * fly; val grow = 1f + 0.10f * fly; M4.set(m, cx + (b.px - cx) * grow, cy + (b.py - cy) * grow, z, b.k * (1f + 0.10f * fly), 0f, 0f, b.turn + sway + 0.06f * (if (b.home) 0f else TrailStage.wobble(bad)))

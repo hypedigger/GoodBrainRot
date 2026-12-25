@@ -25,7 +25,7 @@ internal object Things {
     private fun Shaper.wool(c: Int) = look(c, Mat.FIBRE, 0.96f, bump = 1f, tile = 2f)
     private fun Shaper.eyes(y: Float, z: Float, dx: Float, r: Float) { look(0x17110D, Mat.DUST, 0.10f, bump = 0f); for (s in intArrayOf(-1, 1)) keep { move(s * dx, y, z); ball(r, r * 1.1f, r * 0.65f, 14) } }
 
-    fun many(c: Case): Many = when (c) { Case.SNOWMAN -> Many(carrot, size = 1.0f, mid = 0.30f); Case.MOON -> Many(lampion, hung = true, light = true, size = 0.95f, mid = -0.32f); Case.SOCKS -> Many(peg, hung = true, size = 1.05f, mid = -0.20f); Case.FROGS -> Many(Hides.frog, wet = true, size = 1.15f, mid = 0.24f); Case.OAK -> Many(tart, size = 1.0f, mid = 0.12f); else -> Many(candle, light = false, size = 1.0f, mid = 0.30f) }
+    fun many(c: Case): Many = when (c) { Case.SNOWMAN -> Many(carrot, size = 1.0f, mid = 0.30f); Case.MOON -> Many(lampion, hung = true, light = true, size = 0.95f, mid = -0.32f); Case.SOCKS -> Many(peg, hung = true, size = 1.40f, mid = -0.20f); Case.FROGS -> Many(Hides.frog, wet = true, size = 1.15f, mid = 0.24f); Case.OAK -> Many(tart, size = 1.0f, mid = 0.12f); else -> Many(candle, light = false, size = 1.0f, mid = 0.30f) }
     /** Ce qui manquait, ou ce qui met sur la piste : environ une unité de haut, milieu à zéro. */
     fun found(c: Case): Mesh = when (c) { Case.BELL -> clapper; Case.SNOWMAN -> sled; Case.MOON -> mirror; Case.POSTMAN -> satchel; Case.SOCKS -> tiny; Case.GIGGLE -> joy; Case.FROGS -> kazoo; Case.OAK -> hamper; Case.MUSEUM -> glue; Case.SHADOWS -> booklet }
     fun word(w: Word): Mesh = when (w) { Word.MOON -> moon; Word.SUN -> sun; Word.NEST -> nest; Word.FROG -> frogWord; Word.BOWL -> bowl; Word.POPPY -> poppy; Word.HOUSE -> house }

@@ -20,6 +20,8 @@ internal abstract class Mech<P : Puzzle>(st: TrailStage, i: Int) : Place(st) {
     /** Temps depuis l'ouverture ; négatif : pas encore. */
     protected var won = -1f; private set
     protected val opened get() = won >= 0f
+    /** Ce qui ne se montre qu'une fois le mécanisme ouvert, ou qu'après une erreur. */
+    override fun warm() { when (prize) { Prize.WOOL -> TrailProps.yarn; Prize.FOUND -> { Things.found(case); TrailProps.hanky }; Prize.NONE -> Unit }; Hides.guests.size; if (z is Puzzle.Padlock) Hides.tag; if (z is Puzzle.Steps) (if (case.decor == Decor.POND) Gear.ring else Gear.paw); (z as? Puzzle.Code)?.let { Things.word(it.what) } }
     protected fun win() { if (won < 0f) won = 0f }
     /** On montre ce qui vient de sortir, on le dit, et on repart. */
     protected fun after(dt: Float, at: Float = 1.2f) {
