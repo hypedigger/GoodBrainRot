@@ -273,8 +273,11 @@ fun HuntScreen(onBack: () -> Unit, onOpenActivity: (String) -> Unit) {
             if (live || fresh != null) Canvas(Modifier.fillMaxSize().clearAndSetSemantics { }) { if (fresh == null && !paused) finder(ring.value, r * (1f + 0.04f * warm.floatValue), fill.floatValue, ink, warm.floatValue, clock.floatValue) }
             // ce que le rond voit, ou un conseil
             val advice = tip?.let { stringResource(it) }; val under = advice ?: chip.first
-            if (live && fresh == null && !paused && under != null) Box(Modifier.offset { IntOffset(0, (ring.value.y + r * 1.22f).toInt()) }.fillMaxWidth()) {
-                Row(Modifier.graphicsLayer { translationX = (ring.value.x - size.width / 2f).coerceIn(0f, (wpx - size.width).coerceAtLeast(0f)) }.menuGlass(16.dp).padding(start = if (advice != null) 14.dp else 8.dp, end = 14.dp, top = 5.dp, bottom = 5.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            if (live && fresh == null && !paused && under != null) Box(Modifier.offset { IntOffset(0, if (lie && !large) ring.value.y.toInt() else (ring.value.y + r * 1.22f).toInt()) }.fillMaxWidth()) {
+                Row(Modifier.graphicsLayer {
+                    // téléphone couché : la place manque dessous, le nom se met à côté du rond
+                    if (lie && !large) { val at = ring.value.x + r * 1.25f; translationX = if (at + size.width < wpx * 0.84f) at else ring.value.x - r * 1.25f - size.width; translationY = -size.height / 2f }
+                    else translationX = (ring.value.x - size.width / 2f).coerceIn(0f, (wpx - size.width).coerceAtLeast(0f)) }.menuGlass(16.dp).padding(start = if (advice != null) 14.dp else 8.dp, end = 14.dp, top = 5.dp, bottom = 5.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     if (advice == null) Canvas(Modifier.size(24.dp)) { drawCircle(Color.White); drawCircle(Color(chip.second), size.minDimension * 0.42f) }; QuizText(under, 19f, color = INK) } }
             if (flash.value > 0.01f) Box(Modifier.fillMaxSize().alpha(flash.value).background(Color.White))
             fresh?.let { f -> Sticker(f, r) { home.value - stage.value } }
