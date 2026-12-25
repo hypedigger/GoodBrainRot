@@ -2,10 +2,13 @@ package com.goodbrainrot.app.ui.dino
 
 import android.Manifest
 import android.content.Context
+import android.content.Intent
 import android.content.pm.PackageManager
 import android.graphics.Bitmap
+import android.net.Uri
 import android.os.Handler
 import android.os.Looper
+import android.os.SystemClock
 import android.view.PixelCopy
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -98,6 +101,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
+import androidx.core.app.ActivityCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import com.goodbrainrot.app.Haptics
@@ -112,14 +116,18 @@ import com.goodbrainrot.app.data.AnimalSoundPlayer
 import com.goodbrainrot.app.data.Animals
 import com.goodbrainrot.app.data.Profiles
 import com.goodbrainrot.app.data.Rewards
+import com.goodbrainrot.app.findActivity
 import com.goodbrainrot.app.ui.BackButton
+import com.goodbrainrot.app.ui.EyeKey
 import com.goodbrainrot.app.ui.KeepFullFrameRate
+import com.goodbrainrot.app.ui.ParentSheet
 import com.goodbrainrot.app.ui.PurseChip
 import com.goodbrainrot.app.ui.QuizText
 import com.goodbrainrot.app.ui.Routes
 import com.goodbrainrot.app.ui.bleed
 import com.goodbrainrot.app.ui.menuGlass
 import com.goodbrainrot.app.ui.quizPaper
+import com.goodbrainrot.app.ui.rememberEye
 import com.goodbrainrot.app.ui.toy.ToyView
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -146,13 +154,19 @@ private fun granted(c: Context) = c.checkSelfPermission(Manifest.permission.CAME
 fun DinoScreen(onBack: () -> Unit, onOpenActivity: (String) -> Unit) {
     val context = LocalContext.current; val scope = rememberCoroutineScope()
     val rules = remember { AgeRules.of(Profiles.current().age).dino }
-    val can = remember { SensorPose.works(context) }
+    val eye = rememberEye(front = false); val can = eye != null
     var kind by remember { mutableStateOf(DinoStory.kind) }
     val scene = remember { DinoScene(kind, rules.knocks) }
     val view = remember { ToyView(context, scene) }
     // la caméra ne sert que si un parent l'a choisie ET qu'elle est permise ; sinon on repose la question une fois par ouverture
     var cam by remember { mutableStateOf(can && DinoStory.place == "cam" && granted(context)) }
-    var asking by remember { mutableStateOf(can && !cam && DinoStory.place != "room") }
+    // (en mode bébé, on ne demande rien à l'enfant : le bouton du haut est là pour le parent)
+    fun propose() = can && !cam && DinoStory.place != "room" && !Settings.babyMode.value
+    var asking by remember { mutableStateOf(propose()) }
+    var blocked by remember { mutableStateOf(false) }; var busy by remember { mutableStateOf(false) }; var asked by remember { mutableStateOf(0L) }
+    // (la liste des caméras a mis du temps à venir)
+    val late = remember { !can }; LaunchedEffect(can) { if (can && late) { if (DinoStory.place == "cam" && granted(context)) cam = true else asking = propose() } }
+    LaunchedEffect(busy) { if (busy) { delay(9000); busy = false } }
     var pose by remember { mutableStateOf<SensorPose?>(null) }
     var stage by remember { mutableStateOf(Stage.SEEK) }
     var real by remember { mutableStateOf(false) }
@@ -166,10 +180,14 @@ fun DinoScreen(onBack: () -> Unit, onOpenActivity: (String) -> Unit) {
     val flash = remember { Animatable(0f) }
     KeepFullFrameRate()
 
-    val ask = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { ok -> DinoStory.place = if (ok) "cam" else "room"; cam = ok; asking = false; view.preserveEGLContextOnPause = true }
+    val ask = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { ok -> 
+        DinoStory.place = if (ok) "cam" else "room"; cam = ok; asking = false; view.preserveEGLContextOnPause = true
+        // (réponse immédiate sans question : Android ne la pose plus, seuls ses réglages peuvent changer ça)
+        blocked = !ok && SystemClock.uptimeMillis() - asked < 400 && context.findActivity()?.let { !ActivityCompat.shouldShowRequestPermissionRationale(it, Manifest.permission.CAMERA) } == true
+    }
     val owner = LocalLifecycleOwner.current
     DisposableEffect(cam) {
-        if (cam) { val c = DinoCamera(context); val p = SensorPose(context, c) { @Suppress("DEPRECATION") (view.display?.rotation ?: 0) }; scene.source(p, c); pose = p; if (owner.lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) p.start() }
+        if (cam) { val c = DinoCamera(context, eye); val p = SensorPose(context, c) { @Suppress("DEPRECATION") (view.display?.rotation ?: 0) }; scene.source(p, c); pose = p; if (owner.lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) p.start() }
         else scene.source(null, null)
         view.keepScreenOn = cam
         onDispose { pose?.stop(); pose = null }
@@ -178,7 +196,7 @@ fun DinoScreen(onBack: () -> Unit, onOpenActivity: (String) -> Unit) {
         Sfx.prefer("gz_", "gt_leaf", "vv_", "br_squeeze", "powerup"); GameMusic.playRes(context, R.raw.gz_lofi)
         val obs = LifecycleEventObserver { _, e ->
             if (e == Lifecycle.Event.ON_PAUSE) { pose?.stop(); view.onPause() }
-            if (e == Lifecycle.Event.ON_RESUME) { view.onResume(); if (cam && !granted(context)) cam = false else pose?.start() } }
+            if (e == Lifecycle.Event.ON_RESUME) { view.onResume(); if (cam && !granted(context)) cam = false else pose?.start(); if (blocked && granted(context)) { blocked = false; DinoStory.place = "cam"; cam = true } } }
         owner.lifecycle.addObserver(obs)
         onDispose { owner.lifecycle.removeObserver(obs); pose?.stop(); view.onPause(); GameMusic.stop(); Tts.stop(); AnimalSoundPlayer.stop() }
     }
@@ -206,7 +224,7 @@ fun DinoScreen(onBack: () -> Unit, onOpenActivity: (String) -> Unit) {
         while (true) {
             withFrameNanos { }
             stage = scene.stage; real = scene.real; leaf = scene.leafOut; able = scene.able; val a = scene.away; away = if (a.isNaN()) a else (a / 5f).toInt() * 5f
-            if (scene.lost && cam) cam = false
+            if (scene.lost && cam) { cam = false; busy = true }
             quiet++
             while (true) { when (scene.cues.poll() ?: break) {
                 Cue.KNOCK -> { Sfx.play("gz_tchak", 0.7f, 1.1f + Random.nextFloat() * 0.2f); Haptics.tap(context) }
@@ -234,7 +252,7 @@ fun DinoScreen(onBack: () -> Unit, onOpenActivity: (String) -> Unit) {
     LaunchedEffect(told) { if (told > 0 && line != null) { Tts.speak(line); delay(7500); fact = null } }
     val watch = stringResource(R.string.dino_watch)
     LaunchedEffect(real) { if (real && !warned) { warned = true; warn = true; Tts.speak(watch); delay(4500); warn = false } }
-    BackHandler(album) { album = false }
+    BackHandler(album || blocked) { album = false; blocked = false }
 
     BoxWithConstraints(Modifier.fillMaxSize()) {
         val wide = maxWidth > maxHeight; val low = maxHeight < 420.dp; val big = min(maxWidth.value, maxHeight.value) >= 600f; val count = if (kind.dino) 4 else 5; val btn = (if (big) 84.dp else if (maxHeight < 380.dp) 53.dp else if (low) 58.dp else 68.dp).coerceAtMost(if (wide) (maxHeight - 64.dp - 5.dp * (count - 1)) / count else (maxWidth - 24.dp - 8.dp * (count - 1)) / count); val w = maxWidth; val h = maxHeight
@@ -256,15 +274,14 @@ fun DinoScreen(onBack: () -> Unit, onOpenActivity: (String) -> Unit) {
             BackButton(onBack = { if (album) album = false else onBack() })
             Spacer(Modifier.weight(1f))
             PurseChip(height = 42.dp) { onOpenActivity(Routes.album()) }
-            if (can && !failed) Small(stringResource(if (cam) R.string.dino_room else R.string.dino_use_camera), {
-                Sfx.play("vv_ui_select", 0.5f); if (cam) { DinoStory.place = "room"; cam = false } else if (granted(context)) { DinoStory.place = "cam"; cam = true } else asking = true
-            }) { if (cam) sofa() else lens() }
+            if (can && !failed) { if (cam) Small(stringResource(R.string.dino_room), { Sfx.play("vv_ui_select", 0.5f); DinoStory.place = "room"; cam = false }) { sofa() }
+                else EyeKey(stringResource(R.string.dino_use_camera), { Sfx.play("vv_ui_select", 0.5f); busy = false; if (granted(context)) { DinoStory.place = "cam"; cam = true } else asking = true }) { lens() } }
             if (photos > 0) Small(stringResource(R.string.dino_photos), { album = true }) { pictures() }
         }
 
         if (!failed && !asking && ready) {
             // ---- l'indication du moment, courte
-            val tip = when { warn -> null; fact != null -> null; cam && !real -> null; stage == Stage.SEEK -> if (real) R.string.dino_point else null; stage == Stage.AIM -> if (kind.egg) R.string.dino_tap else R.string.dino_tap_box; stage == Stage.EGG -> if (kind.egg) R.string.dino_knock else R.string.dino_knock_box; !away.isNaN() -> R.string.dino_find; else -> null }
+            val tip = when { warn -> null; fact != null -> null; busy -> R.string.cam_busy; cam && !real -> null; stage == Stage.SEEK -> if (real) R.string.dino_point else null; stage == Stage.AIM -> if (kind.egg) R.string.dino_tap else R.string.dino_tap_box; stage == Stage.EGG -> if (kind.egg) R.string.dino_knock else R.string.dino_knock_box; !away.isNaN() -> R.string.dino_find; else -> null }
             val top = if (wide && w > 640.dp) 8.dp else 62.dp
             // téléphone couché : en haut, la carte cacherait la tête de l'ami ; elle descend sur le sol libre, à côté des boutons
             val foot = wide && low && (stage == Stage.EGG || stage == Stage.ALIVE); val hint = if (foot && stage == Stage.EGG) null else tip
@@ -278,7 +295,7 @@ fun DinoScreen(onBack: () -> Unit, onOpenActivity: (String) -> Unit) {
                     }
                 }
             }
-            Box(Modifier.fillMaxWidth().padding(top = top, start = if (top == 8.dp) 70.dp else 14.dp, end = if (top == 8.dp) 230.dp else 14.dp), contentAlignment = Alignment.TopCenter) {
+            Box(Modifier.fillMaxWidth().padding(top = top, start = if (top == 8.dp) 70.dp else 14.dp, end = if (top == 8.dp) (if (cam) 230.dp else 296.dp) else 14.dp), contentAlignment = Alignment.TopCenter) {
                 if (warn) Row(Modifier.quizPaper(23, 20.dp, color = Color(0xFFFFE9A8)).padding(horizontal = 16.dp, vertical = 9.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) { Canvas(Modifier.size(30.dp)) { feet() }; QuizText(watch, 21f, Modifier.weight(1f, fill = false), maxLines = 2, color = INK) }
                 else if (hint != null) Box(Modifier.menuGlass(18.dp).padding(horizontal = 18.dp, vertical = 9.dp)) { QuizText(stringResource(hint), 20f, maxLines = 2, color = INK) }
                 if (!foot) card()
@@ -303,7 +320,9 @@ fun DinoScreen(onBack: () -> Unit, onOpenActivity: (String) -> Unit) {
                 else Row(Modifier.align(Alignment.BottomCenter).padding(bottom = 20.dp), horizontalArrangement = Arrangement.spacedBy(if (w < 370.dp || !kind.dino && w < 460.dp) 8.dp else 16.dp)) { acts() }
             }
         }
-        if (asking && ready && !failed) Ask(low, onCamera = { if (granted(context)) { DinoStory.place = "cam"; cam = true; asking = false } else { view.preserveEGLContextOnPause = false; ask.launch(Manifest.permission.CAMERA) } }, onRoom = { DinoStory.place = "room"; asking = false })
+        if (asking && ready && !failed) Ask(low, onCamera = { if (granted(context)) { DinoStory.place = "cam"; cam = true; asking = false } else { view.preserveEGLContextOnPause = false; asked = SystemClock.uptimeMillis(); ask.launch(Manifest.permission.CAMERA) } }, onRoom = { DinoStory.place = "room"; asking = false })
+        if (blocked) Box(Modifier.bleed().fillMaxSize()) { ParentSheet(stringResource(R.string.mirror_blocked), stringResource(R.string.parrot_settings), stringResource(R.string.dino_room), canYes = !Settings.babyMode.value, icon = { lens() }, onYes = {
+            try { context.startActivity(Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", context.packageName, null))) } catch (_: Exception) { blocked = false } }, onNo = { blocked = false }) }
         if (album) Album({ photos = DinoAlbum.list().size }) { album = false }
     }
 }

@@ -22,10 +22,9 @@ import kotlin.math.abs
  * La caméra de devant, lue image par image sur son propre fil : chaque image est changée en quelques nombres (la bouche, les
  * yeux, la tête), puis écrasée par la suivante. Elle n'est jamais montrée, jamais enregistrée, jamais envoyée.
  */
-internal class MirrorCamera(context: Context) {
+internal class MirrorCamera(context: Context, private val id: String?) {
     private val app = context.applicationContext
     private val manager = app.getSystemService(Context.CAMERA_SERVICE) as CameraManager
-    private val id: String? = try { manager.cameraIdList.firstOrNull { manager.getCameraCharacteristics(it).get(CameraCharacteristics.LENS_FACING) == CameraCharacteristics.LENS_FACING_FRONT } } catch (_: Exception) { null }
     /** Il y a une caméra devant. */
     val exists get() = id != null
 
@@ -45,7 +44,7 @@ internal class MirrorCamera(context: Context) {
     fun face(to: FloatArray): Boolean = synchronized(lock) { if (SystemClock.uptimeMillis() - seenAt > 350) false else { shown.copyInto(to); true } }
 
     fun start() { if (run == null && id != null) { failed = false; run = Run(id).also { it.begin() } } }
-    fun stop() { run?.end(); run = null; open = false; synchronized(lock) { shown.fill(0f); seenAt = 0L } }
+    fun stop() { run?.end(); run = null; open = false; failed = false; synchronized(lock) { shown.fill(0f); seenAt = 0L } }
 
     /** Publie ce que [reader] vient de lire. */
     private fun publish(m: FloatArray) = synchronized(lock) { m.copyInto(shown); seenAt = SystemClock.uptimeMillis() }
