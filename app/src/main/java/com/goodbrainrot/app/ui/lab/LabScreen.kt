@@ -101,6 +101,8 @@ import androidx.compose.material3.Text
 import kotlin.math.max
 import com.goodbrainrot.app.ui.QuizFont
 import com.goodbrainrot.app.ui.QuizInk
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.unit.Density
 import kotlin.math.min
 import kotlin.math.sin
 import kotlin.random.Random
@@ -129,6 +131,8 @@ private val Find.whole: Boolean get() = this != Find.BURP && this != Find.IRON &
 @Composable
 fun LabScreen(onBack: () -> Unit) {
     val context = LocalContext.current; val conf = LocalConfiguration.current; val land = conf.orientation == Configuration.ORIENTATION_LANDSCAPE; val tablet = min(conf.screenWidthDp, conf.screenHeightDp) >= 600
+    // une tablette se regarde de plus loin : la phrase, son haut-parleur et les pièces y sont plus grands (1,6 fois sur dix pouces)
+    val big = if (tablet) (min(conf.screenWidthDp, conf.screenHeightDp) / 500f).coerceIn(1.2f, 1.6f) else 1f; val drawer = if (tablet) 98.dp * big else 112.dp
     var kept by rememberSaveable { mutableIntStateOf(0) }
     val stage = remember { LabStage(Lab.entries[kept]) }; val view = remember(stage) { LabGlView(context, LabRenderer(context, stage)) }
     var lab by remember { mutableStateOf(stage.lab) }; var shown by remember { mutableStateOf(false) }; var flat by remember { mutableStateOf(false) }
@@ -165,7 +169,7 @@ fun LabScreen(onBack: () -> Unit) {
     Box(Modifier.fillMaxSize()) {
         Box(Modifier.bleed().fillMaxSize().background(ROOM))
         BoxWithConstraints(Modifier.bleed().fillMaxSize()) {
-            val w = constraints.maxWidth.toFloat(); val h = constraints.maxHeight.toFloat(); stage.dp = 1f / maxWidth.value; stage.top = (WindowInsets.safeDrawing.getTop(LocalDensity.current) + with(LocalDensity.current) { (if (w > h) 54.dp else if (tablet) 76.dp else 66.dp).toPx() }) / h; stage.bottom = if (w > h && !tablet) 0f else (WindowInsets.safeDrawing.getBottom(LocalDensity.current) + if (w > h) 0f else with(LocalDensity.current) { (DRAWER + 4.dp).toPx() }) / h
+            val w = constraints.maxWidth.toFloat(); val h = constraints.maxHeight.toFloat(); stage.dp = 1f / maxWidth.value; stage.top = (WindowInsets.safeDrawing.getTop(LocalDensity.current) + with(LocalDensity.current) { (if (w > h) (if (tablet) 66.dp * big else 54.dp) else if (tablet) 76.dp else 66.dp).toPx() }) / h; stage.bottom = if (w > h && !tablet) 0f else (WindowInsets.safeDrawing.getBottom(LocalDensity.current) + if (w > h) 0f else with(LocalDensity.current) { (drawer + 4.dp).toPx() }) / h
             if (!flat) AndroidView(factory = { view.also { it.onResume() } }, modifier = Modifier.fillMaxSize()) else Image(painterResource(lab.picture), null, Modifier.align(Alignment.Center).widthIn(max = 620.dp).fillMaxWidth(0.9f).aspectRatio(1.6f).clip(RoundedCornerShape(28.dp)), contentScale = ContentScale.Crop)
             Box(Modifier.fillMaxSize().pointerInput(stage, w, h) {
                 awaitEachGesture {
@@ -180,23 +184,23 @@ fun LabScreen(onBack: () -> Unit) {
 
         BackButton(onBack = onBack)
         if (shown) {
-            val side = if (land) (if (tablet) 420.dp else 470.dp) else if (tablet) 520.dp else 430.dp
+            val side = if (land) (if (tablet) 1000.dp else 470.dp) else if (tablet) 760.dp else 430.dp
             // couché, la phrase tient entre les boutons ; debout, elle cacherait l'étagère : elle se pose sur le tiroir, sous la scène
-            Box(if (land) Modifier.align(Alignment.TopCenter).padding(horizontal = 70.dp).heightIn(min = 56.dp) else Modifier.align(Alignment.BottomCenter).padding(horizontal = 12.dp).height(DRAWER), contentAlignment = Alignment.Center) { Banner(stringResource(line), open, won, tablet, land || tablet, if (land && !tablet) 2 else 3, Modifier.widthIn(max = side)) { tell(line) } }
+            Box(if (land) Modifier.align(Alignment.TopCenter).padding(horizontal = if (tablet) 96.dp else 82.dp).heightIn(min = 56.dp) else Modifier.align(Alignment.BottomCenter).padding(horizontal = 12.dp).height(drawer), contentAlignment = Alignment.Center) {
+                Box(Modifier.widthIn(max = side)) { val d = LocalDensity.current; CompositionLocalProvider(LocalDensity provides Density(d.density * big, d.fontScale)) { Banner(stringResource(line), open, won, tablet, land || tablet, if (land) 2 else 3) { tell(line) } } }
+            }
             AnimatedVisibility(seen.any { s -> Find.entries.any { it.name == s && it.lab == lab && it.whole } }, Modifier.align(Alignment.TopEnd).padding(top = 4.dp, end = 10.dp), enter = scaleIn() + fadeIn(), exit = fadeOut()) { HomeButton(call, tablet) { call = -1f; card = true; Haptics.tap(context); Tts.speak(context.getString(lab.home)) } }
         }
         AnimatedVisibility(card, enter = fadeIn(), exit = fadeOut()) { HomeCard(lab, land, tablet) { card = false; Tts.stop() } }
     }
 }
-/** Écran debout : la hauteur gardée à la phrase, sur le tiroir de l'établi. */
-private val DRAWER = 112.dp
 private val ROOM = Brush.verticalGradient(listOf(Color(0xFF3A1E12), Color(0xFF5E3318), Color(0xFF2C160C)))
 
 /** Ce qui vient d'être dit, écrit ; replié en haut-parleur au bout d'un moment. Un toucher redit la phrase. */
 @Composable
-private fun Banner(text: String, open: Boolean, won: Int, tablet: Boolean, wide: Boolean, lines: Int, modifier: Modifier, onClick: () -> Unit) {
+private fun Banner(text: String, open: Boolean, won: Int, tablet: Boolean, wide: Boolean, lines: Int, onClick: () -> Unit) {
     val again = stringResource(R.string.lab_replay)
-    Row(modifier.menuGlass(22.dp).clickable(role = Role.Button, onClick = onClick).semantics { contentDescription = "$again : $text" }.animateContentSize(tween(260)).padding(horizontal = if (open) 16.dp else 14.dp, vertical = if (open) 8.dp else 14.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+    Row(Modifier.menuGlass(22.dp).clickable(role = Role.Button, onClick = onClick).semantics { contentDescription = "$again : $text" }.animateContentSize(tween(260)).padding(horizontal = if (open) 16.dp else 14.dp, vertical = if (open) 8.dp else 14.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
         Speaker()
         // debout sur un téléphone, les pièces passent sous la phrase : à côté, elles ne lui laissaient plus la place
         val under = won > 0 && open && !wide
