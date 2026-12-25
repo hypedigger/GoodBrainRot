@@ -46,12 +46,12 @@ internal class JumpEar(private val desk: JumpDesk, private val rnd: Random = Ran
             if (want <= 0f && volume < 0.012f) { if (id != 0) { desk.volume(id, 0f); dying.add(id); id = 0 }; volume = 0f; return }
             if (id == 0) { if (now - tried < 0.25f) return; tried = now; told = volume; id = desk.play(key, volume, tone, priority, true); return }
             // (le mélangeur n'est dérangé que si l'oreille peut entendre la différence)
-            if (abs(volume - told) > 0.05f * max(volume, told)) { told = volume; desk.volume(id, volume) }
+            if (abs(volume - told) > 0.065f * max(volume, told)) { told = volume; desk.volume(id, volume) }
         }
-        fun tone(r: Float) { if (abs(r - tone) > 0.012f) { tone = r; if (id != 0) desk.rate(id, r) } }
+        fun tone(r: Float) { if (abs(r - tone) > 0.015f) { tone = r; if (id != 0) desk.rate(id, r) } }
         fun drop() { if (id != 0) { desk.volume(id, 0f); dying.add(id) }; id = 0; volume = 0f; want = 0f }
     }
-    private val dying = ArrayList<Int>(); private val later = ArrayList<Later>(); private val last = HashMap<String, Int>()
+    private val dying = ArrayList<Int>(); private val later = ArrayList<Later>(); private val ringing = ArrayDeque<Pair<Int, Float>>(); private val last = HashMap<String, Int>()
     private val meadow = Held("meadow", 2, 1.6f); private val wind = Held("wind", 2, 5f); private val shimmer = Held("shimmer", 2, 0.8f); private val rush = Held("rush", 3, 9f)
     private val held = listOf(meadow, wind, shimmer, rush)
     private var clock = 0f; private var phase = JumpPhase.READY; private var best = 0; private var fuel = 0; private var flown = 0; private var idle = 0
@@ -60,7 +60,15 @@ internal class JumpEar(private val desk: JumpDesk, private val rnd: Random = Ran
     var series = 0; private set
 
     private fun near() = 0.97f + 0.06f * rnd.nextFloat()
-    private fun play(key: String, volume: Float, rate: Float = 1f, priority: Int = 1) = desk.play(key, volume.coerceIn(0f, 1f), rate, priority, false)
+    private fun play(key: String, volume: Float, rate: Float = 1f, priority: Int = 1): Int {
+        val id = desk.play(key, volume.coerceIn(0f, 1f), rate, priority, false)
+        // dans la fusée les notes se bousculent : la plus ancienne, presque éteinte, laisse sa place
+        if (id != 0 && key.startsWith("note_")) {
+            while (ringing.isNotEmpty() && clock - ringing.first().second > NOTE) ringing.removeFirst()
+            ringing.addLast(id to clock); if (ringing.size > RINGING) { val old = ringing.removeFirst().first; desk.volume(old, 0f); dying.add(old) }
+        }
+        return id
+    }
     private fun soon(wait: Float, key: String, volume: Float, rate: Float = 1f, priority: Int = 1) { later.add(Later(clock + wait, key, volume, rate, priority)) }
     /** Une prise parmi [n], jamais deux fois de suite la même. */
     private fun take(family: String, n: Int): String { var k = 1 + rnd.nextInt(n); if (k == last[family]) k = k % n + 1; last[family] = k; return "${family}_$k" }
@@ -81,9 +89,9 @@ internal class JumpEar(private val desk: JumpDesk, private val rnd: Random = Ran
         clock = now
         when (e) {
             is JumpEvent.Land -> land(e)
-            JumpEvent.Blast -> { hold(); fuel = 0; flown = 0; play("blast", 1f, 1f, 3); croak(5, 0.60f, 0.22f, true) }
+            JumpEvent.Blast -> { hold(); fuel = 0; flown = 0; play("blast", 0.76f, 1f, 3); croak(5, 0.60f, 0.22f, true) }
             is JumpEvent.Zoom -> { best = e.step; if (flown % 2 == 0) play(take("puff", 2), 0.55f, 0.92f + 0.05f * flown, 0); note(1 + flown, 0.62f + 0.03f * flown); flown++ }
-            is JumpEvent.Star -> if (phase == JumpPhase.ZOOM) { if (now - gulped > 0.4f) { gulped = now; play("star_${1 + rnd.nextInt(4)}", 0.42f) } } else { if (fuel < JumpWorld.FUEL) fuel++; play(take("lick", 3), 0.70f, near()); play("star_$fuel", 0.72f + 0.04f * fuel, 1f, 2) }
+            is JumpEvent.Star -> if (phase == JumpPhase.ZOOM) { if (now - gulped > 0.4f) { gulped = now; play("star_${1 + rnd.nextInt(4)}", 0.42f) } } else { if (fuel < JumpWorld.FUEL) fuel++; play(take("lick", 3), 0.70f, near()); play("star_$fuel", 0.66f + 0.02f * fuel, 1f, 2) }
             is JumpEvent.Spring -> { play(take("spring", 2), 0.86f, 1f, 3); croak(1 + rnd.nextInt(2), 0.60f, 0.40f) }
             is JumpEvent.Station -> play("station", 0.80f, 1f, 3)
             is JumpEvent.Caught -> { hold(); series = 0; idle = 0; play("caught", 0.95f, 1f, 3); croak(5, 0.62f, 0.05f, true) }
@@ -136,7 +144,7 @@ internal class JumpEar(private val desk: JumpDesk, private val rnd: Random = Ran
     fun result(record: Boolean) { if (finale != 0) desk.volume(finale, 0.30f); finale = 0; play(if (record) "record" else "glow_2", if (record) 0.90f else 0.72f, 1f, 3) }
 
     /** Silence : pause, sortie, nouvelle partie. */
-    fun hush() { later.clear(); for (h in held) { if (h.id != 0) desk.stop(h.id); h.id = 0; h.volume = 0f; h.want = 0f }; if (falling != 0) desk.stop(falling); if (finale != 0) desk.stop(finale); falling = 0; finale = 0; for (id in dying) desk.stop(id); dying.clear() }
+    fun hush() { later.clear(); ringing.clear(); for (h in held) { if (h.id != 0) desk.stop(h.id); h.id = 0; h.volume = 0f; h.want = 0f }; if (falling != 0) desk.stop(falling); if (finale != 0) desk.stop(finale); falling = 0; finale = 0; for (id in dying) desk.stop(id); dying.clear() }
 
     companion object {
         /** Mi bémol, fa, sol, si bémol, do : la musique du jeu est en mi bémol majeur. */
@@ -147,7 +155,7 @@ internal class JumpEar(private val desk: JumpDesk, private val rnd: Random = Ran
         /** La série monte la gamme, puis danse en haut sans jamais y rester bloquée. */
         fun climb(n: Int): Int = if (n <= 0) 0 else if (n <= 9) n - 1 else 8 - TOP[(n - 10) % TOP.size]
         private val TOP = intArrayOf(1, 3, 2, 0, 1, 4, 2, 0)
-        const val BLOOM = 4; const val CENTRED = 0.34f; const val CROAK = 7f
+        const val RINGING = 5; /** Durée d'une note, en secondes. */ const val NOTE = 1.35f; const val BLOOM = 4; const val CENTRED = 0.34f; const val CROAK = 7f
         /** Vitesse de chute d'un rebond entier, et de la fusée au plus fort. */
         const val FASTEST = 9.5f; const val ROCKET = 12f
     }
