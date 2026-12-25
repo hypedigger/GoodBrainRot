@@ -300,6 +300,7 @@ internal open class PacedGlView(ctx: Context) : GLSurfaceView(ctx) {
  */
 private object GlSweep {
     private const val LEAST = 4_096; private const val MOST = 16_384
+    private const val FEW = 512      // (chaque numéro de VAO inconnu coûte une ligne de journal à certains pilotes)
     private const val HELPER_MS = 10_000L
     private val worker by lazy { Executors.newSingleThreadExecutor { r -> Thread(r, "gl-sweep").apply { isDaemon = true } } }
 
@@ -340,17 +341,17 @@ private object GlSweep {
     private fun sweep(version: Int) {
         GLES20.glUseProgram(0)
         GLES20.glBindFramebuffer(GLES20.GL_FRAMEBUFFER, 0)
-        names({ GLES20.glGenFramebuffers(1, it, 0) }) { n, a -> GLES20.glDeleteFramebuffers(n, a, 0) }
-        names({ GLES20.glGenRenderbuffers(1, it, 0) }) { n, a -> GLES20.glDeleteRenderbuffers(n, a, 0) }
-        names({ GLES20.glGenTextures(1, it, 0) }) { n, a -> GLES20.glDeleteTextures(n, a, 0) }
-        if (version >= 3) { GLES30.glBindVertexArray(0); names({ GLES30.glGenVertexArrays(1, it, 0) }) { n, a -> GLES30.glDeleteVertexArrays(n, a, 0) } }
-        names({ GLES20.glGenBuffers(1, it, 0) }) { n, a -> GLES20.glDeleteBuffers(n, a, 0) }
+        names(LEAST, { GLES20.glGenFramebuffers(1, it, 0) }) { n, a -> GLES20.glDeleteFramebuffers(n, a, 0) }
+        names(LEAST, { GLES20.glGenRenderbuffers(1, it, 0) }) { n, a -> GLES20.glDeleteRenderbuffers(n, a, 0) }
+        names(LEAST, { GLES20.glGenTextures(1, it, 0) }) { n, a -> GLES20.glDeleteTextures(n, a, 0) }
+        if (version >= 3) { GLES30.glBindVertexArray(0); names(FEW, { GLES30.glGenVertexArrays(1, it, 0) }) { n, a -> GLES30.glDeleteVertexArrays(n, a, 0) } }
+        names(LEAST, { GLES20.glGenBuffers(1, it, 0) }) { n, a -> GLES20.glDeleteBuffers(n, a, 0) }
         // (programmes et shaders se partagent les mêmes numéros)
         for (i in 1..GLES20.glCreateProgram().coerceIn(256, 2_048)) if (GLES20.glIsProgram(i)) GLES20.glDeleteProgram(i) else if (GLES20.glIsShader(i)) GLES20.glDeleteShader(i)
     }
-    private inline fun names(gen: (IntArray) -> Unit, delete: (Int, IntArray) -> Unit) {
+    private inline fun names(least: Int, gen: (IntArray) -> Unit, delete: (Int, IntArray) -> Unit) {
         val top = IntArray(1); gen(top)
-        val n = top[0].coerceIn(LEAST, MOST); delete(n, IntArray(n) { it + 1 })
+        val n = top[0].coerceIn(least, MOST); delete(n, IntArray(n) { it + 1 })
     }
 }
 
