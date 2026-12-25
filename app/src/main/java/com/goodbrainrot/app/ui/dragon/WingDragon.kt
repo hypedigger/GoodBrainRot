@@ -25,7 +25,9 @@ internal class Beast(file: ByteBuffer) {
 
 /** Les os, dans l'ordre du fichier ; ceux du côté gauche viennent [PER] plus loin. */
 internal object B {
-    const val CHEST = 0; const val HIPS = 1; const val NECK = 2; const val HEAD = 7; const val JAW = 8; const val TAIL = 9; const val SIDE = 18; const val PER = 18; const val COUNT = 54
+    const val CHEST = 0; const val HIPS = 1; const val NECK = 2; const val HEAD = 7; const val JAW = 8; const val TAIL = 9; const val SIDE = 18; const val PER = 18; const val COUNT = 61
+    /** L'enfant : buste, tête, bras droit, bras gauche, et l'écharpe en trois morceaux. */
+    const val KID = 54; const val K_HEAD = 55; const val K_ARM = 56; const val SCARF = 58
     const val ARM = 0; const val FORE = 1; const val HAND = 2; const val FING = 3; const val F_UP = 11; const val F_LOW = 12; const val F_PAW = 13; const val H_UP = 14; const val H_LOW = 15; const val H_PAW = 16; const val EAR = 17
 }
 
@@ -73,6 +75,10 @@ internal class Flight(val m: Beast) {
     /** Force du battement (0 : plané, 1 : montée), repli des ailes (0 à 1), souffle de feu, atterrissage. */
     var beat = 0f; var fold = 0f; var fire = 0f; var land = 0f
     var yaw = 0f; var pitch = 0f; var roll = 0f; var lookX = 0f; var lookY = 0f; var shake = 0f; var joy = 0f
+    /** L'enfant lève les bras (un anneau), ou se retourne vers la gauche (-1) ou la droite (1) pour regarder ce qu'il vient d'allumer. */
+    fun cheer(t: Float = 1.25f) { up = max(up, t) }
+    fun turnBack(side: Float) { behind = 1.5f; behindSide = side }
+    private var up = 0f; private var behind = 0f; private var behindSide = 1f; private var arms = 0f; private var turn = 0f; private var lean = 0f; private val sx = FloatArray(3); private val sy = FloatArray(3)
     // état
     var phase = 0f; private var amp = 0f; private var fo = 0f; private var jaw = 0f; private var la = 0f; var blink = 0f; private var blinkIn = 1.5f; private var clock = 0f; private var hx = 0f; private var hy = 0f
     private val tx = FloatArray(9); private val ty = FloatArray(9); private var py = 0f; private var pp = 0f; private var first = true
@@ -90,6 +96,9 @@ internal class Flight(val m: Beast) {
         // la queue : chaque anneau rattrape celui d'avant
         val vy = ((yaw - py) / max(dt, 1e-3f)).coerceIn(-2.5f, 2.5f); val vp = ((pitch - pp) / max(dt, 1e-3f)).coerceIn(-2.5f, 2.5f); py = yaw; pp = pitch
         for (i in 0 until 9) { val sx = if (i == 0) vy * 0.13f + roll * 0.05f else tx[i - 1]; val sy = if (i == 0) -vp * 0.11f - amp * 0.05f * cos(phase) else ty[i - 1]; tx[i] = approach(tx[i], sx, 9f, dt); ty[i] = approach(ty[i], sy, 9f, dt) }
+        // l'enfant : bras levés, regard en arrière, et l'écharpe qui suit avec retard
+        up = max(0f, up - dt); behind = max(0f, behind - dt); arms = approach(arms, if (up > 0f || joy > 0.9f) 1f else 0f, 9f, dt); turn = approach(turn, if (behind > 0f && up <= 0f) behindSide else 0f, 6f, dt); lean = approach(lean, fo * 0.8f + 0.5f * fire, 4f, dt)
+        for (i in 0..2) { sx[i] = approach(sx[i], if (i == 0) vy * 0.30f + roll * 0.25f else sx[i - 1], 8f, dt); sy[i] = approach(sy[i], if (i == 0) -vp * 0.22f - amp * 0.10f * cos(phase) - la * 0.45f else sy[i - 1], 8f, dt) }
         pose()
     }
 
@@ -117,6 +126,10 @@ internal class Flight(val m: Beast) {
             b.turn(o + B.H_UP, 1f, 0f, 0f, -sw + 0.9f * la); b.turn(o + B.H_LOW, 1f, 0f, 0f, -sw * 0.7f - 0.9f * la); b.turn(o + B.H_PAW, 1f, 0f, 0f, sw + 0.8f * la)
             b.turn(o + B.EAR, 0f, 1f, 0f, -g * (0.10f + 0.35f * fo - 0.25f * joy + 0.05f * sin(clock * 2.3f + k * 2f) + 0.15f * a * lag1)); b.turn(o + B.EAR, 0f, 0f, 1f, g * (0.12f * joy + 0.06f * sin(clock * 1.7f + k)))
         }
+        val wave = sin(clock * 9f); b.turn(B.KID, 1f, 0f, 0f, 0.05f * lag1 * a - 0.16f * lean + 0.10f * arms - 0.05f * a * s1); b.turn(B.KID, 0f, 0f, 1f, -roll * 0.30f + 0.05f * wave * arms); b.turn(B.KID, 0f, 1f, 0f, -turn * 0.75f)
+        b.turn(B.K_HEAD, 1f, 0f, 0f, 0.10f * lean + 0.16f * arms + hy * 0.15f); b.turn(B.K_HEAD, 0f, 1f, 0f, -turn * 1.30f - hx * 0.45f * (1f - abs(turn))); b.turn(B.K_HEAD, 0f, 0f, 1f, -roll * 0.20f + 0.05f * sin(clock * 0.8f))
+        for (k in 0..1) { val g = if (k == 0) 1f else -1f; b.turn(B.K_ARM + k, 1f, 0f, 0f, 2.0f * arms + 0.10f * arms * sin(clock * 11f + k * 1.7f)); b.turn(B.K_ARM + k, 0f, 0f, 1f, -g * 0.75f * arms) }
+        for (i in 0..2) { b.turn(B.SCARF + i, 0f, 1f, 0f, sx[i] * 0.6f + 0.12f * sin(clock * 3.1f - i * 1.1f)); b.turn(B.SCARF + i, 1f, 0f, 0f, sy[i] * 0.7f + 0.13f * sin(clock * 4.3f - i * 1.3f)) }
         val z = if (shake > 0f) sin(clock * 46f) * shake else 0f
         Q.euler(yaw, pitch, roll + z * 0.16f, rq); b.solve(pos.x, pos.y + bob * size, pos.z, rq, size)
     }
