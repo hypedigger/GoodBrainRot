@@ -48,7 +48,7 @@ internal class SlingMix(private val out: SlingVoices, private val rnd: Random = 
         const val P_DUST = 0; const val P_LOW = 1; const val P_MID = 2; const val P_BIG = 3; const val P_LOOP = 4
         /** Creux autour d'un très gros coup : profondeur, tenue, retour. */
         /** Niveau d'ensemble : les couches d'un gros coup s'additionnent, il faut leur laisser de la place. */
-        const val MASTER = 0.72f
+        const val MASTER = 0.80f
         const val DUCK = 0.38f; const val DUCK_HOLD = 90L; const val DUCK_BACK = 0.26f
         /** Fruits : hauteur de ce qu'ils déplacent (le gros est grave), part de jus. */
         val WEIGHT = floatArrayOf(0.86f, 0.94f, 1.08f, 1.0f, 1.04f, 1.14f)
@@ -58,10 +58,10 @@ internal class SlingMix(private val out: SlingVoices, private val rnd: Random = 
         val AMBIENT = floatArrayOf(0.50f, 0.62f, 0.55f, 0.50f)
 
         /** Niveau (0..1) du grondement : [stir] = tailles x vitesses, [crowd] = combien bougent. Rien pour un cube tout seul, plein quand la tour part. */
-        fun level(stir: Float, crowd: Float): Float = (1f - exp(-max(0f, stir - 2f) / 24f)) * ((crowd - 0.8f) / 4f).coerceIn(0f, 1f)
+        fun level(stir: Float, crowd: Float): Float = (1f - exp(-max(0f, stir - 1f) / 11f)) * ((crowd - 0.8f) / 4f).coerceIn(0f, 1f)
         /** Force d'un premier choc : surtout l'élan donné par l'enfant ([pull]), un peu ce qu'a mesuré le moteur ([k]). */
         fun power(pull: Float, k: Float): Float = (0.18f + 0.62f * pull + 0.28f * k).coerceIn(0f, 1f)
-        const val LIGHT = 0.42f; const val STRONG = 0.70f
+        const val LIGHT = 0.36f; const val STRONG = 0.60f
 
         /** Hauteur d'un cube de bois selon son volume (1 = un cube) : une poutre est grave, une planchette claque. */
         fun pitch(volume: Float): Float = max(volume, 0.05f).pow(-0.20f).coerceIn(0.72f, 1.35f)
@@ -217,7 +217,7 @@ internal class SlingMix(private val out: SlingVoices, private val rnd: Random = 
         else shot(now, pick("punch", 4), (0.30f + 0.56f * k) * (if (soft) 0.75f else 1f), w * (if (soft) 0.88f else 1f) * near(0.03f), P_BIG, true)
         shot(now, pick("juice", 5), JUICY[fruit] * (0.20f + 0.42f * k), w * near(), P_BIG, true)
         if (k >= LIGHT) when (mat) {
-            Mat.WOOD -> { shot(now, pick("beam", 5), 0.12f + 0.36f * k, near(), P_MID, true); if (strong) shot(now, pick("split", 4), 0.38f * k, near(0.08f), P_MID, true) }
+            Mat.WOOD -> { shot(now, pick("beam", 5), 0.12f + 0.30f * k, near(), P_MID, true); if (strong) shot(now, pick("split", 4), 0.38f * k, near(0.08f), P_MID, true) }
             Mat.ICE -> if (strong) shot(now, pick("icelean", 2), 0.40f, 1.25f * near(), P_MID, true)
             Mat.JELLY -> shot(now, pick("jelly", 6), 0.15f + 0.45f * k, 0.80f * near(), P_MID, true)
         }
@@ -266,8 +266,10 @@ internal class SlingMix(private val out: SlingVoices, private val rnd: Random = 
         Mat.BALLOON -> shot(now, pick("rub", 5), 0.20f, near(0.1f)); else -> shot(now, pick(if (volume >= 1.8f) "beam" else "wood", if (volume >= 1.8f) 5 else 6), 0.26f, (if (volume >= 1.8f) pitch(volume / 2.4f) else pitch(volume)) * near(0.06f)) } }
 
     fun crack(now: Long, fruit: Int) { duck(now); shot(now, pick("juice", 5), 1f, 0.86f * near(), P_BIG, true); shot(now, pick("punch", 4), 0.7f, 1.05f * WEIGHT[fruit], P_BIG, true) }
+    private var burstN = 0
     /** Un glaçon éclate ; plusieurs d'un coup : les suivants plus légers et plus aigus. */
-    fun shatter(now: Long) { val more = last["shatter"]?.let { now - it < 220 } ?: false; if (gap("shatter", now, 38)) shot(now, pick("shatter", 5), if (more) 0.48f else 0.92f, (if (more) 1.16f else 1f) * near(0.07f), if (more) P_MID else P_BIG, true) }
+    fun shatter(now: Long) { val more = last["shatter"]?.let { now - it < 220 } ?: false; if (last["shatter"] == now && burstN < 2) { burstN++; shot(now, pick("shatter", 5), 0.45f, 0.84f * near(0.05f), P_MID, true) }
+        else if (gap("shatter", now, 38)) { burstN = 1; shot(now, pick("shatter", 5), if (more) 0.55f else 0.95f, (if (more) 1.16f else 1f) * near(0.07f), if (more) P_MID else P_BIG, true) } }
     fun pop(now: Long) { val more = last["pop"]?.let { now - it < 160 } ?: false; if (gap("pop", now, 34)) shot(now, pick("pop", 5), if (more) 0.62f else 0.9f, near(0.11f), P_MID, true) }
     fun burst(now: Long) { duck(now); shot(now, pick("bomb", 2), 1f, near(0.03f), P_BIG, true); shot(now, "space_$world", 0.9f, 0.92f, P_MID, true) }
     fun split(now: Long) { shot(now, "grapes", 0.85f, near(), P_BIG, true) }
