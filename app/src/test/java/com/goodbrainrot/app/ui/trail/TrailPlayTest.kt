@@ -23,7 +23,7 @@ class TrailPlayTest {
         return o + listOf(Line.WHY, Line.SOLVED) }
     /** Joue jusqu'au bout ; chaque geste doit tomber dans l'écran. */
     private fun finish(st: TrailStage, where: String, f: Form) { var t = 0f
-        while (!st.over && t < 260f) { val g = st.place.next(); if (g != null) { assertTrue("$where étape ${st.at} : ${g.x} ${g.y}", g.x in 0.02f..0.98f && g.y in f.top..1f - f.bottom + 0.02f && g.x2 in 0f..1f && g.y2 in 0f..1f); st.touch(g) }; st.run(0.5f); t += 0.6f }
+        while (!st.over && t < 260f) { val g = st.place.next(); if (g != null) { assertTrue("$where étape ${st.at} : ${g.x} ${g.y}", g.x in 0.02f..0.98f && (st.place !is CodePlace || g.x in 0.06f..0.94f) && g.y in f.top..1f - f.bottom + 0.02f && g.x2 in 0f..1f && g.y2 in 0f..1f); st.touch(g) }; st.run(0.5f); t += 0.6f }
         assertTrue("$where arrêté à ${st.at} : ${st.label}", st.over) }
 
     /** Les dix affaires se résolvent en suivant les signes, sans aide, sur chaque écran. */

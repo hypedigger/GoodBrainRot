@@ -14,9 +14,9 @@ internal class CodePlace(st: TrailStage, i: Int) : Mech<Puzzle.Code>(st, i) {
     private val n = z.word.length; private val tall = st.tall; private val misses = Misses(st); private var k = 0; private val home = IntArray(n) { -1 }; private val fly = FloatArray(n) { 9f }; private val bad = FloatArray(n) { 9f }; private var full = -1f; private var said = false
     private val pitch = if (tall) (if (n > 3) 0.90f else 1.05f) else 1.05f; private val by = if (tall) 1.92f else 1.62f; private val ty = if (tall) 0.62f else 0.44f
     private fun slotX(q: Int) = (q - (n - 1) / 2f) * pitch
-    private fun tileX(q: Int) = (q - (n - 1) / 2f) * (if (tall) pitch else 1.25f)
+    private fun tileX(q: Int) = (q - (n - 1) / 2f) * (if (tall) pitch else if (n > 3) 1.08f else 1.20f)
     private val noteY = if (tall) 4.42f else 1.75f; private val noteX = if (tall) 0f else if (n > 3) -3.50f else -2.95f
-    override fun look(tall: Boolean) = if (tall) Look(0f, 2.42f, 0f, 9f, 1.98f, 2.75f, 34f, 2.6f) else Look(if (n > 3) -1.16f else -0.98f, 1.52f, 0f, 9f, if (n > 3) 3.6f else 3.1f, 1.86f, 32f, 2.6f)
+    override fun look(tall: Boolean) = if (tall) Look(0f, 2.42f, 0f, 9f, 1.98f, 2.75f, 34f, 2.6f) else Look(if (n > 3) -1.02f else -0.92f, 1.52f, 0f, 9f, if (n > 3) 3.92f else 3.25f, 1.86f, 32f, 2.6f)
     override fun enter() { st.say(Line.CODE) }
     override fun down(x: Float, y: Float): Boolean {
         if (full >= 0f) return false; for (q in 0 until n) if (st.gap(x, y, noteX + (q - (n - 1) / 2f) * NP, noteY, 0.3f) < 30f) { st.name("${z.word[q]}"); return false }

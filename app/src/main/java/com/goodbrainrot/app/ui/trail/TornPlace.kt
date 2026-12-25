@@ -13,7 +13,7 @@ import kotlin.math.hypot
 internal class TornPlace(st: TrailStage, i: Int) : Mech<Puzzle.Torn>(st, i) {
     private class Bit3(val x: Float, val y: Float, val a: Float) { var px = x; var py = y; var turn = a; var home = false; var since = 9f; var k = 0.74f }
     private val tall = st.tall; private val cx = 0f; private val cy = if (tall) 3.02f else 1.66f
-    private val pins = if (tall) arrayOf(floatArrayOf(-0.78f, 1.42f), floatArrayOf(0.80f, 1.12f), floatArrayOf(-0.42f, 0.46f)) else arrayOf(floatArrayOf(-1.98f, 2.22f), floatArrayOf(-2.05f, 1.02f), floatArrayOf(2.02f, 1.62f))
+    private val pins = if (tall) arrayOf(floatArrayOf(-0.78f, 1.50f), floatArrayOf(0.80f, 1.20f), floatArrayOf(-0.42f, 0.64f)) else arrayOf(floatArrayOf(-1.98f, 2.22f), floatArrayOf(-2.05f, 1.02f), floatArrayOf(2.02f, 1.62f))
     private val bits = List(3) { k -> val p = pins[z.places[k]]; Bit3(p[0], p[1], (if (z.turns[k] % 2 == 0) -1 else 1) * (0.22f + 0.14f * z.turns[k])) }
     private var held = -1; private var ox = 0f; private var oy = 0f; private val misses = Misses(st); private var bad = 9f; private var full = -1f
     private fun slotY(k: Int) = cy + Gear.bandY(k)

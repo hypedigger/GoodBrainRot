@@ -31,7 +31,7 @@ internal class SnowmanOpening(st: TrailStage, party: Boolean) : Opening(st, part
         if (!party) for (k in 0 until 9) { val px = -2.5f + k * 0.34f; if (px > x() - 0.75f && k > 4) continue; st.put(Gear.paw, px, 0.04f + Land.drift(px, 0.75f) + 0.02f, 0.75f + (if (k % 2 == 0) 0.12f else -0.12f), 0.9f, PIF / 2 + 0.2f, tint = 0x7C95BC, cast = 0f) }
         val bob = if (party) 0.03f * abs(sn(age * 5f)) else 0f; st.put(Things.sled, x(), 0.10f, 0.1f, 1.65f, 0.55f).also { M4.set(it.m, x(), 0.16f, 0.1f, 1.7f, 0.55f, -0.45f) }
         M4.set(m, x(), 0.18f + bob, 0f, 1f, 0.12f * sn(st.time * 0.7f), 0f, -lean); st.on(m, Things.snowman, 0f, 0f, 0f)
-        if (party) { st.on(m, Things.scarf, 0f, 0f, 0f); st.put(Things.parasol, if (st.tall) -0.95f else -1.15f, 0f, -0.35f, 1.08f, 0f, 0f, 0.10f); val h = 0.10f * abs(sn(age * 5f + 1f)); st.put(Hides.chick, x() + 0.02f, 3.30f + h + bob, 0f, 0.95f, 0.3f * sn(age), 0f, 0.10f * sn(age * 5f)); st.put(Things.jug, x() + 1.15f, 0f, 0.95f, 1.1f, -0.6f) }
+        if (party) { st.on(m, Things.scarf, 0f, 0f, 0f); st.put(Things.parasol, if (st.tall) -0.72f else -1.15f, 0f, -0.35f, 1.08f, 0f, 0f, 0.10f); val h = 0.10f * abs(sn(age * 5f + 1f)); st.put(Hides.chick, x() + 0.02f, 3.30f + h + bob, 0f, 0.95f, 0.3f * sn(age), 0f, 0.10f * sn(age * 5f)); st.put(Things.jug, x() + 1.15f, 0f, 0.95f, 1.1f, -0.6f) }
         for (i in 0 until 60) { val t = (st.time * (0.10f + 0.06f * rnd(i, 1)) + rnd(i, 2)) % 1f; s.bit(Shot.GRAIN, -3.4f + 6.8f * rnd(i, 3) + 0.25f * sn(st.time * 0.8f + i), 5.6f * (1f - t), -1.6f + 3.2f * rnd(i, 4), 0.030f + 0.022f * rnd(i, 5), 0xFFFFFF, 0.85f * ss(0f, 0.08f, t) * ss(1f, 0.9f, t)) }
         s.lamp(0, -1.0f, 3.2f, 1.8f, 3.0f, 0.9f, 0.75f, 0.55f); s.lamp(2, hx, 1.4f, hz + 1.0f, 1.8f, 1.4f, 0.8f, 0.35f); trim(s)
     }
@@ -59,7 +59,7 @@ internal class WellOpening(st: TrailStage, party: Boolean) : Opening(st, party) 
 /** La boîte aux lettres : on l'ouvre, et tout le courrier s'envole. */
 internal class PostOpening(st: TrailStage, party: Boolean) : Opening(st, party) {
     private var open = 0f; private val tint = intArrayOf(0xB8402F, 0x3F7288, 0xD0962E)
-    override fun look(tall: Boolean) = if (tall) Look(0f, 1.75f, 0f, 13f, 2.05f, 2.35f, 36f, 2.4f) else Look(0f, 1.42f, 0f, 13f, 3.3f, 1.85f, 34f, 2.4f)
+    override fun look(tall: Boolean) = if (tall) Look(0f, 1.75f, 0f, 13f, 2.05f, 2.35f, 36f, 2.4f) else Look(0f, 1.42f, 0f, 13f, if (party) 3.8f else 3.3f, 1.85f, 34f, 2.4f)
     override fun spot() = floatArrayOf(0f, 1.6f, 0.3f); override val leave = 6.0f
     override fun act() { st.cue(Noise.CREAK); st.cue(Noise.PAPER) }
     override fun live(dt: Float) { open += ((if (done >= 0f) 1f else 0f) - open) * (1f - exp(-6f * dt)) }
