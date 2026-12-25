@@ -1,5 +1,6 @@
 package com.goodbrainrot.app.ui.arena
 
+import com.goodbrainrot.app.ui.forest.*
 import android.opengl.Matrix
 import com.goodbrainrot.app.ui.garden.MB
 import com.goodbrainrot.app.ui.garden.SMesh
@@ -263,13 +264,13 @@ internal class ArenaShow(private val g: ArenaScene) {
                 g.hose(bx, -0.4f + 0.9f * up, bz, bx + d * 0.42f, 0.4f + 1.9f * up, bz - 0.25f, hx, hy - 0.05f, hz - 0.22f, 0.40f, 0.21f, rgb(0x6F8F4A), 0.15f, false).kind = SKIN_HIDE
                 prop("dhead") { mv(hx, hy, hz); rot(6f * sin(t * 5f), 0f, 0f, 1f); rot(38f * bend - 26f * lick * bend, 1f, 0f, 0f); scl(1.05f * big) }
                 if (t in 1.20f..1.95f) { val q = min(e(1.20f, 1.36f), 1f - e(1.80f, 1.95f)); val y1 = 0.72f + 0.85f * lick; g.hose(hx, hy - 0.26f, hz + 0.55f, hx, hy - 0.55f + 0.2f * lick, hz + 0.95f, hx + (T.x - hx) * q, hy - 0.26f + (y1 - hy + 0.26f) * q, hz + 0.55f + (0.42f - hz - 0.55f) * q, 0.10f, 0.13f * q + 0.01f, rgb(0xD9737A), 0.60f, false).kind = SKIN_SMOOTH }
-                if (at(1.32f)) g.snd("gz_splat_2", 0.6f, 0.8f); if (hit && !soft) { T.headNod = -20f; T.squashTo = 1.12f; T.y = 0.16f * arc(1.4f, 1.9f); T.mood = Mood.LAUGH; T.hy = 0.85f; T.oy = 0.85f; T.rollTo = 6f * sin(t * 26f); if (at(1.5f)) for (k in 0 until 8) g.part(ArenaScene.FOAM, T.x, 1.3f, 0.35f, g.rf(0.03f, 0.055f), g.rf(-1f, 1f), g.rf(0.8f, 2f), g.rf(0f, 0.8f), 0.7f, 6f, 0f, 0.65f, 0.88f, 1f) } else if (t > 0.6f && !hit) { T.headTurn = 0f; T.headNod = -22f; T.gazeY = 1f }
+                if (at(1.32f)) g.snd("gz_splat_2", 0.6f, 0.8f); if (hit && !soft) { T.headNod = -20f; T.squashTo = 1.12f; T.y = 0.16f * arc(1.4f, 1.9f); T.mood = Mood.LAUGH; T.hy = 0.85f; T.oy = 0.85f; T.rollTo = 6f * sin(t * 26f); if (at(1.5f)) for (k in 0 until 8) g.part(ForestScene.FOAM, T.x, 1.3f, 0.35f, g.rf(0.03f, 0.055f), g.rf(-1f, 1f), g.rf(0.8f, 2f), g.rf(0f, 0.8f), 0.7f, 6f, 0f, 0.65f, 0.88f, 1f) } else if (t > 0.6f && !hit) { T.headTurn = 0f; T.headNod = -22f; T.gazeY = 1f }
             }
             Power.FLOWER -> { // une fleur géante, du pollen… atchoum !
                 val up = pop(0.12f, 0.6f) * (1f - e(2.35f, 2.65f)); val open = pop(0.5f, 0.45f); val bx = tx + d * 0.42f; val nod = e(0.85f, 1.1f) * (1f - e(1.7f, 2.0f)); val hx = tx + d * 0.06f - d * 0.05f * sin(t * 3f); val hy = 2.45f * up - 0.20f * nod; C.hy = 0.95f; C.ha = 20f + 16f * sin(t * 14f); C.oy = 0.9f; C.mood = Mood.GLAD; if (at(0.14f)) g.snd("gz_newbush", 0.6f, 1.1f); if (at(0.5f)) g.snd("gz_watered", 0.5f, 1.2f)
                 g.hose(bx, -0.1f, -0.62f, bx + d * 0.50f, 1.5f * up, -0.72f, hx, hy, -0.34f, 0.085f, 0.065f, rgb(0x6C9A3C), 0.15f, false).kind = SKIN_SMOOTH; for (k in 0..1) prop("leaf") { mv(bx + d * (0.10f + 0.06f * k), (0.35f + 0.5f * k) * up, -0.63f); rot((if (k == 0) 62f else -58f), 0f, 0f, 1f); scl(0.9f * up) }
                 prop("petals") { mv(hx, hy, -0.28f); rot(48f * nod, 1f, 0f, 0f); rot(t * 30f, 0f, 0f, 1f); scl((1.25f * big * open * up.coerceAtMost(1f)).coerceAtLeast(0.01f)) }
-                if (t in 0.9f..1.8f && pt < t) { g.glow(hx + g.rf(-0.35f, 0.35f), hy - 0.1f, 0.1f + g.rf(-0.1f, 0.3f), 0.075f, 1f, 0.82f, 0.25f, g.rf(-0.2f, 0.2f), -1.1f, 0.1f, 1f); if ((t * 60f).toInt() % 3 == 0) g.part(ArenaScene.PETAL, hx + g.rf(-0.5f, 0.5f), hy, 0.1f, 0.07f, g.rf(-0.4f, 0.4f), -0.2f, 0.3f, 1.8f, 1.1f, 1.2f, 1f, 0.45f, 0.68f) }
+                if (t in 0.9f..1.8f && pt < t) { g.glow(hx + g.rf(-0.35f, 0.35f), hy - 0.1f, 0.1f + g.rf(-0.1f, 0.3f), 0.075f, 1f, 0.82f, 0.25f, g.rf(-0.2f, 0.2f), -1.1f, 0.1f, 1f); if ((t * 60f).toInt() % 3 == 0) g.part(ForestScene.PETAL, hx + g.rf(-0.5f, 0.5f), hy, 0.1f, 0.07f, g.rf(-0.4f, 0.4f), -0.2f, 0.3f, 1.8f, 1.1f, 1.2f, 1f, 0.45f, 0.68f) }
                 if (hit && !soft) sneeze(T, h, tx)
             }
             Power.DANCE -> { // la boule descend, la musique part : impossible de ne pas danser
@@ -287,7 +288,7 @@ internal class ArenaShow(private val g: ArenaScene) {
                 val on = pop(0.05f, 0.3f) * (1f - e(2.2f, 2.45f)); C.armed = false; C.hy = 0.60f; C.hz = 0.46f; C.hx = 0.16f; C.oy = 0.54f; C.oz = 0.34f; C.ox = 0.14f; C.leanTo = 10f - 16f * arc(0.55f, 1.9f); C.mood = if (t < 0.5f) Mood.FIERCE else Mood.GLAD; C.x = cx - d * 0.10f * arc(0.5f, 1.9f) + 0.012f * sin(t * 70f) * arc(0.5f, 1.9f); if (at(0.05f)) g.snd("vv_pick1", 0.6f); if (at(0.5f)) g.snd("vv_splash", 0.6f, 1.1f); if (at(1.1f)) g.snd("vv_splash", 0.5f, 1.3f)
                 if (has("helmet") != null) { System.arraycopy(C.head, 0, m, 0, 16); mv(0f, 0.36f, 0f); scl(max(0.01f, on)); g.put(has("helmet")!!, m, 0.4f, true, false) }
                 val nx = cx + d * 0.55f + (C.x - cx); val ny = 0.72f; val nz = 0.28f; if (on > 0.05f) { g.hose(cx - d * 1.6f, 0.06f, 0.75f, cx - d * 0.2f, 0.02f, 1.0f, nx - d * 0.18f, ny - 0.05f, nz, 0.06f, 0.055f, rgb(0x6F7F38), 0.12f, false).kind = SKIN_SMOOTH; prop("nozzle") { mv(nx - d * 0.2f, ny - 0.04f, nz); rot(d * 84f, 0f, 1f, 0f); rot(-16f, 1f, 0f, 0f); scl(1.1f * on) } }
-                if (t in 0.5f..1.75f && pt < t) for (k in 0..1) g.part(ArenaScene.FOAM, nx + d * 0.2f, ny + 0.08f, nz, g.rf(0.05f, 0.10f), d * g.rf(2.6f, 3.4f), g.rf(1.2f, 1.9f), g.rf(-0.55f, -0.15f), 0.62f, 5f)
+                if (t in 0.5f..1.75f && pt < t) for (k in 0..1) g.part(ForestScene.FOAM, nx + d * 0.2f, ny + 0.08f, nz, g.rf(0.05f, 0.10f), d * g.rf(2.6f, 3.4f), g.rf(1.2f, 1.9f), g.rf(-0.55f, -0.15f), 0.62f, 5f)
                 if (t > 0.95f && !soft) { suds(T, e(0.95f, 1.75f) * big, t); T.hy = 0.8f; T.oy = 0.8f; T.mood = if (t < power.hit + 0.2f) Mood.OUCH else Mood.LAUGH; T.leanTo = -10f; T.x = tx + d * 0.12f * arc(0.9f, 2.4f) }
             }
             Power.HUG -> { // le gros câlin : tout le monde fond
@@ -310,10 +311,10 @@ internal class ArenaShow(private val g: ArenaScene) {
     private fun sneeze(r: Rig, h: Float, x: Float) { val u = (h % 0.85f) / 0.85f; val back = sstep(0f, 0.6f, u); val go = sstep(0.64f, 0.70f, u); r.headNod = -26f * back + 58f * go; r.leanTo = -12f * back + 34f * go; r.puff = 1f + 0.12f * back * (1f - go); r.mood = if (go > 0.1f) Mood.OUCH else Mood.SLEEP; r.talk = if (go > 0.1f) 0.9f else 0.6f * back; r.oy = 0.80f; r.oz = 0.42f; r.ox = 0.14f; r.quick = 34f; r.y = 0.16f * sin(PIF * sstep(0.64f, 1f, u)); if (u in 0.66f..0.71f) { g.puffs(x - r.hs * 0.0f + (if (r.yaw > 0f) 0.45f else -0.45f), 1.0f, 0.35f, 3, 1.3f); r.squash.d -= 2f; if (u < 0.685f) g.snd("vv_splash", 0.35f, 1.6f) } }
     private fun suds(r: Rig, k: Float, t: Float) { if (k <= 0.02f) return; prop("suds") { mv(r.x + 0.015f * sin(t * 22f), r.y - 0.02f, 0f); rot(r.yaw, 0f, 1f, 0f); scl((0.55f + 0.5f * k) * min(1f, k * 3f)) } }
     private fun asleep(r: Rig, h: Float, x: Float) { r.mood = Mood.SLEEP; r.armed = true; r.ha = 130f; r.hy = 0.34f; r.oy = 0.34f; r.hz = 0.2f; r.leanTo = 10f + 4f * sin(h * 3f); r.headNod = 16f + 6f * sin(h * 3f); r.headTilt = 18f; r.rollTo = 5f * sin(h * 1.7f); r.squashTo = 0.92f + 0.05f * sin(h * 3f); r.quick = 6f
-        if (has("cap") != null) { System.arraycopy(r.head, 0, m, 0, 16); mv(0f, 0.34f, -0.02f); rot(-10f, 1f, 0f, 0f); scl(1.12f * sstep(0f, 0.25f, h)); g.put(has("cap")!!, m, 0.4f, true, false) }; if ((h * 60f).toInt() % 34 == 0) g.part(ArenaScene.ZED, x + 0.35f, 1.55f, 0.25f, 0.11f, 0.22f, 0.55f, 0f, 1.3f, 0f, 0f) }
+        if (has("cap") != null) { System.arraycopy(r.head, 0, m, 0, 16); mv(0f, 0.34f, -0.02f); rot(-10f, 1f, 0f, 0f); scl(1.12f * sstep(0f, 0.25f, h)); g.put(has("cap")!!, m, 0.4f, true, false) }; if ((h * 60f).toInt() % 34 == 0) g.part(ForestScene.ZED, x + 0.35f, 1.55f, 0.25f, 0.11f, 0.22f, 0.55f, 0f, 1.3f, 0f, 0f) }
     private fun night(x: Float, k: Float) { if (k > 0.01f) prop("moon", 0f, false) { mv(x * 0.55f, 4.4f - 1.75f * k, -0.7f); rot(10f * sin(g.time() * 1.6f), 0f, 0f, 1f); rot(24f, 0f, 0f, 1f); scl(1.1f) } }
     private fun mirror(k: Float) { if (k > 0.01f) prop("disco", 0f, false) { mv(0f, 4.6f - 1.75f * k, -0.6f); rot(g.time() * 70f, 0f, 1f, 0f); scl(1.0f) } }
-    private fun note(x: Float, y: Float, d: Int) { val c = rainbow[(t * 10f).toInt() % 6]; g.part(ArenaScene.NOTE, x, y, 0.35f, 0.12f, d * g.rf(0.3f, 1f), g.rf(0.6f, 1.2f), 0.1f, 1.2f, 0f, 0.4f, c[0], c[1], c[2]) }
+    private fun note(x: Float, y: Float, d: Int) { val c = rainbow[(t * 10f).toInt() % 6]; g.part(ForestScene.NOTE, x, y, 0.35f, 0.12f, d * g.rf(0.3f, 1f), g.rf(0.6f, 1.2f), 0.1f, 1.2f, 0f, 0.4f, c[0], c[1], c[2]) }
 
     /** Posture de celui qui est encore occupé ; [t] secondes depuis la fin du numéro. */
     fun held(f: Fighter, r: Rig, t: Float) {

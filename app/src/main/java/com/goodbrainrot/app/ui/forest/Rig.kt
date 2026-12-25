@@ -1,4 +1,4 @@
-package com.goodbrainrot.app.ui.arena
+package com.goodbrainrot.app.ui.forest
 
 import com.goodbrainrot.app.ui.dino.M4
 import kotlin.math.abs
@@ -100,7 +100,7 @@ internal class Rig(val hs: Int) {
     private fun stretch(m: FloatArray, s: FloatArray, t: FloatArray, rx: Float, ry: Float, rz: Float) { m[12] = s[0]; m[13] = s[1]; m[14] = s[2]; M4.local(m, t[0], t[1], t[2], v); M4.aim(m, rx, ry, rz, v[0], v[1], v[2]) }
 
     fun solve(n: Beast, dt: Float) {
-        val b = n.a; val s = size * (0.90f + 0.055f * n.growth) * b.scale; age += dt
+        val b = n.a; val s = scaleOf(n); age += dt
         // la tête, les oreilles et la queue accusent le mouvement avec un temps de retard
         val leap = abs(x - px) + abs(y - py) + abs(z - pz) > 1.2f; if (first || dt <= 0f || leap) { px = x; py = y; pz = z }
         val inv = if (dt > 0f) 1f / max(dt, 0.004f) else 0f
@@ -248,6 +248,8 @@ internal class Rig(val hs: Int) {
         val shut = 1f - blink; lids[0] = top0 * wide.coerceAtLeast(0.6f) + (-0.42f - top0) * shut * (1f - arc); lids[1] = bot0 + (-0.42f - bot0) * shut * (1f - arc); lids[2] = slant; lids[3] = arc
         gaze[0] = gx * 0.42f; gaze[1] = gy * 0.36f; if (mood == Mood.DIZZY) { gaze[0] = 0.32f * cos(age * 9f); gaze[1] = 0.32f * sin(age * 9f) }; gaze[2] = b.iris * (0.6f + 0.4f * pup); gaze[3] = b.pupil * pup; jaw[0] = open; brows[0] = raise * (b.eye[3] / 0.05f); brows[1] = frown }
 
+    /** Sa taille dans le monde, une fois dessiné. */
+    fun scaleOf(n: Beast) = size * (0.90f + 0.055f * n.growth) * n.a.scale
     /** Ajoute le compagnon à l'image ; [tint] le teinte, [alpha] sous 1 le rend translucide. */
-    fun draw(g: ArenaScene, n: Beast, tint: FloatArray? = null, alpha: Float = 1f) { if (visible) g.beasts.add(this, n, tint, alpha) }
+    fun draw(g: ForestScene, n: Beast, tint: FloatArray? = null, alpha: Float = 1f) { if (visible) g.beasts.add(this, n, tint, alpha) }
 }

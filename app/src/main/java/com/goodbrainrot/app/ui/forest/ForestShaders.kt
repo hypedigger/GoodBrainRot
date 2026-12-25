@@ -1,4 +1,4 @@
-package com.goodbrainrot.app.ui.arena
+package com.goodbrainrot.app.ui.forest
 
 import com.goodbrainrot.app.ui.toy.ToyShaders
 
@@ -277,5 +277,28 @@ void main() {
     const val FAR_FS = HEAD + """
 in vec2 vUV; in vec2 vP; uniform sampler2D uTex; uniform vec3 uTone; out vec4 frag;
 void main() { frag = vec4(texture(uTex, vUV).rgb * uTone, 0.0); }
+"""
+
+    /**
+     * Le carton d'un portrait, ou le verre de la loupe : [aPos] couvre trois fois le cadre, qui va de -1 à 1. Dedans, le fond et une profondeur
+     * vidée ; dehors, une profondeur fermée : ce qui dépasse du cadre ne se dessine pas. uCard : proportions du cadre, forme (0 carte, 1 ovale, 2 rond de verre), lumière.
+     */
+    const val CARD_VS = HEAD + "layout(location = 0) in vec2 aPos; uniform mat4 uVP; out vec2 vP;\nvoid main() { vP = aPos * 3.0; gl_Position = uVP * vec4(vP, 0.0, 1.0); }\n"
+    const val CARD_FS = HEAD + """
+in vec2 vP; uniform vec4 uCard; uniform vec3 uTone; out vec4 frag;
+float grain(vec2 p) { p = floor(p); return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
+void main() {
+    vec2 a = uCard.xy; vec2 p = vP * a; float e;      // e : distance au bord, négative dedans (1 = la demi-hauteur du cadre)
+    if (uCard.z > 0.5) { float l = length(vP); e = (l - 1.0) * (uCard.z > 1.5 ? 1.0 : 0.5 * (a.x + a.y)); }
+    else { vec2 q = abs(p) - a + 0.11; e = length(max(q, 0.0)) + min(max(q.x, q.y), 0.0) - 0.11; }
+    float px = max(fwidth(e), 1e-4);
+    if (uCard.z > 1.5) { if (e > 0.0) { gl_FragDepth = 0.0; frag = vec4(0.0); } else { gl_FragDepth = 1.0; frag = vec4(uTone, 0.0); } return; }
+    float edge = 0.055; float inner = e + edge; float cover = 1.0 - smoothstep(-px, px, e);
+    // le fond : un mur de studio, plus clair derrière la tête, une ombre dans les coins
+    float glow = 1.0 - smoothstep(0.1, 1.5, length(vP - vec2(-0.15, 0.30))); vec3 wall = uTone * (0.62 + 0.62 * glow); wall *= 0.985 + 0.03 * grain(p * 190.0); wall *= 1.0 - 0.45 * smoothstep(0.10, 0.0, -inner);
+    vec3 rim = vec3(0.955, 0.925, 0.860) * (0.90 + 0.10 * smoothstep(-edge, 0.0, -abs(e + edge * 0.5) * 1.0)) * (0.97 + 0.05 * grain(p * 160.0)); rim *= 0.90 + 0.14 * smoothstep(-1.0, 1.0, vP.y - vP.x * 0.4);
+    vec3 c = mix(wall, rim, smoothstep(-px, px, inner)) * uCard.w;
+    gl_FragDepth = inner < 0.0 ? 1.0 : 0.0; frag = vec4(c, cover);
+}
 """
 }

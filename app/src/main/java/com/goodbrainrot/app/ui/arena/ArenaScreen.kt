@@ -1,5 +1,6 @@
 package com.goodbrainrot.app.ui.arena
 
+import com.goodbrainrot.app.ui.forest.*
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.spring
@@ -137,7 +138,7 @@ fun ArenaScreen(onBack: () -> Unit, onOpenActivity: (String) -> Unit, onOpenRewa
     } }
     var party by remember { mutableStateOf(parties.removeFirstOrNull()) }
 
-    val scene = remember { ArenaScene(buddy, learning.growth) { n -> painted(context, n) } }
+    val scene = remember { ArenaScene(buddy, learning.growth) { n -> forestPainting(context, n) } }
     val view = remember { ToyView(context, scene) }
     KeepFullFrameRate()
     val owner = LocalLifecycleOwner.current
@@ -416,10 +417,3 @@ private fun DrawScope.crown() { val w = size.width; Path().apply { moveTo(w * 0.
 private fun DrawScope.gift() { val w = size.width; drawRoundRect(Color(0xFFB4512A), Offset(w * 0.12f, w * 0.42f), Size(w * 0.76f, w * 0.52f), CornerRadius(w * 0.08f)); drawRoundRect(Color(0xFFC9683C), Offset(w * 0.05f, w * 0.28f), Size(w * 0.90f, w * 0.20f), CornerRadius(w * 0.06f)); drawRect(Color(0xFFFFD84A), Offset(w * 0.43f, w * 0.28f), Size(w * 0.14f, w * 0.66f)); for (k in intArrayOf(-1, 1)) rotate(k * 28f, Offset(w * 0.5f, w * 0.26f)) { drawOval(Color(0xFFD99A2B), Offset(w * 0.5f + k * w * 0.16f - w * 0.16f, w * 0.10f), Size(w * 0.32f, w * 0.17f), style = Stroke(w * 0.075f)) } }
 private fun DrawScope.clap() { val w = size.width; for (k in 0 until 8) { val a = k * PI.toFloat() / 4f; drawLine(Color(0xFFD99A2B), Offset(w * 0.5f + cos(a) * w * 0.34f, w * 0.5f + sin(a) * w * 0.34f), Offset(w * 0.5f + cos(a) * w * 0.47f, w * 0.5f + sin(a) * w * 0.47f), w * 0.07f, StrokeCap.Round) }; quizStar(center, w * 0.27f, true) }
 private fun DrawScope.grow() { val w = size.width; for (k in 0..2) { val r = w * (0.09f + 0.06f * k); val x = w * (0.14f + 0.29f * k); drawRoundRect(listOf(Color(0xFFD99A2B), Color(0xFF86AC52), Color(0xFF8A5A38))[k], Offset(x - r, w * 0.92f - r * 3.6f), Size(r * 2f, r * 3.6f), CornerRadius(r)); drawCircle(Color.White, r * 0.26f, Offset(x - r * 0.36f, w * 0.92f - r * 2.7f)); drawCircle(Color.White, r * 0.26f, Offset(x + r * 0.36f, w * 0.92f - r * 2.7f)); drawCircle(ArenaInk, r * 0.15f, Offset(x - r * 0.36f, w * 0.92f - r * 2.7f)); drawCircle(ArenaInk, r * 0.15f, Offset(x + r * 0.36f, w * 0.92f - r * 2.7f)) } }
-
-/** Forêts peintes derrière l'arène (voir Backdrop). */
-private fun painted(context: android.content.Context, name: String): com.goodbrainrot.app.ui.garden.STex? {
-    val id = when (name) { "arena_clairiere_p" -> R.drawable.arena_clairiere_p; "arena_clairiere_l" -> R.drawable.arena_clairiere_l; "arena_jardin_p" -> R.drawable.arena_jardin_p; "arena_jardin_l" -> R.drawable.arena_jardin_l; else -> return null }
-    return try { val b = android.graphics.BitmapFactory.decodeResource(context.resources, id, android.graphics.BitmapFactory.Options().apply { inScaled = false }) ?: return null
-        val px = IntArray(b.width * b.height); b.getPixels(px, 0, b.width, 0, 0, b.width, b.height); val t = com.goodbrainrot.app.ui.garden.STex.of(b.width, b.height, px, false); b.recycle(); t } catch (_: OutOfMemoryError) { null }
-}

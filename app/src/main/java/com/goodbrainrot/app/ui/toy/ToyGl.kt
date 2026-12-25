@@ -378,10 +378,7 @@ internal abstract class ToyScene(private val tag: String) : GLSurfaceView.Render
             lights(p, mvp, 2f * mirrorY - eye[1])
             for (k in 0 until count) { val i = items[k]; if (i.mirrored && i.kind != 1f) draw(p, i) }
         }
-        ahead(); for (i in 0..3) GLES20.glEnableVertexAttribArray(i)
-        lights(p, vp, eye[1])
-        for (k in 0 until count) { val i = items[k]; if (i.tint[3] > 0.99f && i.kind != 1f && i.kind != WATER) { if (i.closed) GLES20.glEnable(GLES20.GL_CULL_FACE); draw(p, i); if (i.closed) GLES20.glDisable(GLES20.GL_CULL_FACE) } }
-        solids()
+        opaque(p)
         if (matter != null) { p.use(); for (i in 0..3) GLES20.glEnableVertexAttribArray(i) }
         // les poils : chaque couche ne couvre qu'une partie des échantillons de l'antialiasing, d'où leurs bords doux ; le masque des lueurs ne change pas
         if (skinned) for (k in 0 until count) { val i = items[k]; val e = i.mesh as? SkinMesh ?: continue; if (i.layers == 0) continue
@@ -396,9 +393,24 @@ internal abstract class ToyScene(private val tag: String) : GLSurfaceView.Render
         for (k in 0 until count) { val i = items[k]; if (i.kind == WATER) { val w = waterP!!; lights(w, vp, eye[1]); water(w); draw(w, i) } }
         glow()
         GLES20.glDepthMask(true); GLES20.glDisable(GLES20.GL_BLEND)
+        inset()
         post()
         if (frames < 1000) frames++
     }
+
+    private fun opaque(p: ToyProg) {
+        ahead(); for (i in 0..3) GLES20.glEnableVertexAttribArray(i)
+        lights(p, vp, eye[1])
+        for (k in 0 until count) { val i = items[k]; if (i.tint[3] > 0.99f && i.kind != 1f && i.kind != WATER) { if (i.closed) GLES20.glEnable(GLES20.GL_CULL_FACE); draw(p, i); if (i.closed) GLES20.glDisable(GLES20.GL_CULL_FACE) } }
+        solids()
+    }
+    /** Par-dessus l'image, avant le passage final : une vue dans la vue (loupe, portraits). La profondeur peut y être abîmée si rien n'est flou. */
+    protected open fun inset() {}
+    /** Depuis [inset] : redessine les objets opaques avec la [vp] du moment, que la scène a changée. */
+    protected fun anew() { val p = lit ?: return; opaque(p); for (i in 0..3) GLES20.glEnableVertexAttribArray(i) }
+    /** Depuis [inset] : un seul maillage, vu par la [vp] du moment, avec la matière de la scène. */
+    protected fun stamp(mesh: SMesh, m: FloatArray) { val p = lit ?: return; for (i in 0..3) GLES20.glEnableVertexAttribArray(i); lights(p, vp, eye[1]); val i = extraItem; i.mesh = mesh; System.arraycopy(m, 0, i.m, 0, 16); draw(p, i) }
+    private val extraItem by lazy { Item() }
 
     // ---- finesse : si le téléphone ne tient pas la cadence, l'image est calculée un peu plus petite, puis agrandie
     private var sharp = known[tag] ?: 1f; private var sum = 0f; private var cnt = 0; private var late = 0; private var reports = 0; private var calm = 0; private var retries = 0

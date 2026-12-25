@@ -1,5 +1,6 @@
 package com.goodbrainrot.app.ui.arena
 
+import com.goodbrainrot.app.ui.forest.*
 import android.opengl.GLES20
 import android.opengl.Matrix
 import com.goodbrainrot.app.ui.garden.MB
@@ -38,7 +39,7 @@ internal class Shout(val side: Int, val power: Power? = null, val timing: Timing
  * Le rond des copains : le compagnon de l'enfant (au repos dans les menus, puis en match), le rival, le stade et son public.
  * La scène fait avancer le match ([ArenaSim]) et en montre chaque instant ; l'écran lit les valeurs volatiles.
  */
-internal class ArenaScene(first: Buddy, growth: Int, private val picture: (String) -> com.goodbrainrot.app.ui.garden.STex? = { null }) : ToyScene("Arena") {
+internal class ArenaScene(first: Buddy, growth: Int, picture: (String) -> com.goodbrainrot.app.ui.garden.STex? = { null }) : ForestScene("Arena", picture) {
     // ------------------------------------------------------------------ échanges avec l'écran
     @Volatile var phase = Phase.PET; private set
     @Volatile var sim: ArenaSim? = null; private set
@@ -47,9 +48,6 @@ internal class ArenaScene(first: Buddy, growth: Int, private val picture: (Strin
     val shouts = ConcurrentLinkedQueue<Shout>()
     /** Le match est fini et la fête a assez duré : l'écran peut montrer les récompenses. */
     @Volatile var over = false; private set
-    /** Bruits : posé par l'écran. */
-    @Volatile var sound: (String, Float, Float) -> Unit = { _, _, _ -> }
-    @Volatile var buzz: (Boolean) -> Unit = {}
     /** Menus : place du compagnon dans l'écran (décalage vertical, -1..1, et horizontal) et recul. */
     @Volatile var petX = 0f; @Volatile var petY = 0f; @Volatile var petZoom = 1f
     /** Match : décalage vertical du sujet, pour laisser la place aux boutons. */
@@ -62,11 +60,6 @@ internal class ArenaScene(first: Buddy, growth: Int, private val picture: (Strin
     @Volatile var sill = 0f
     /** Pour les captures : fige le rythme. */
     @Volatile var tempo = 1f
-    override val matter get() = ForestShaders.WILD_FS
-    override val sources get() = Beasts.SOURCES + listOf(ForestShaders.FAR_VS to ForestShaders.FAR_FS, ForestShaders.peltVs(false) to ForestShaders.HIDE_FS)
-    override val brisk get() = true
-    override val shadowSize get() = 1024
-
     private enum class Cmd { HOP, POWER, ACT, POKE, PET, TWIRL }
     private val inbox = ConcurrentLinkedQueue<Cmd>()
     fun hop() { inbox.add(Cmd.HOP) }
@@ -82,11 +75,7 @@ internal class ArenaScene(first: Buddy, growth: Int, private val picture: (Strin
     @Volatile private var nextMe: Beast? = null
     @Volatile private var nextFight: Fight? = null
     @Volatile private var wanted: Pair<Buddy, Int> = first to growth
-    private val maker = java.util.concurrent.Executors.newSingleThreadExecutor { r -> Thread(r, "Arena-make").apply { isDaemon = true } }
     private val opened = java.util.concurrent.CountDownLatch(1); @Volatile private var built = false
-    /** Les bruits partent d'un fil à eux : le système met parfois plusieurs millisecondes à les lancer. */
-    private val ears = java.util.concurrent.Executors.newSingleThreadExecutor { r -> Thread(r, "Arena-ears").apply { isDaemon = true } }
-    fun close() { maker.shutdown(); ears.shutdown() }
     /** Change l'allure du compagnon (fabriquée en arrière-plan, la dernière demandée gagne). */
     fun dress(b: Buddy, growth: Int) { val w = b to growth; if (w == wanted) return; wanted = w; maker.execute { if (wanted == w) nextMe = Beast(b, growth) } }
     /** Prépare le match en arrière-plan, une fois le stade construit : « Jouer » se touche dès l'ouverture, les accessoires n'ont qu'un seul outil pour les deux. */
@@ -94,33 +83,23 @@ internal class ArenaScene(first: Buddy, growth: Int, private val picture: (Strin
 
     // ------------------------------------------------------------------ les personnages
     private lateinit var meBeast: Beast; private var foeBeast: Beast? = null
-    val sight = Sight(); val meRig = Rig(-1).also { it.sight = sight }; val foeRig = Rig(1).also { it.sight = sight }
+    val meRig = Rig(-1).also { it.sight = sight }; val foeRig = Rig(1).also { it.sight = sight }
     fun toonOf(f: Fighter) = if (f.side < 0) meBeast else foeBeast!!
     val show = ArenaShow(this)
 
     // ------------------------------------------------------------------ le décor
-    val beasts = Beasts(); private lateinit var clearing: Clearing; private lateinit var grain: Grain; private var far: Backdrop? = null; @Volatile private var dusk: Backdrop? = null
+    private lateinit var clearing: Clearing; private var far: Backdrop? = null; @Volatile private var dusk: Backdrop? = null
     /** Où l'on joue : la clairière dorée, ou le jardin aux lanternes à la nuit tombante. Un voile sombre d'un instant couvre le passage. */
     private var place = CLEARING; private var veil = 0f
     private fun go(p: Int) { if (p != place) { place = p; veil = 1f } }
-    private lateinit var starM: SMesh; private lateinit var heartM: SMesh; private lateinit var noteM: SMesh; private lateinit var zedM: SMesh; private lateinit var ballM: SMesh
-    private val m = FloatArray(16)
-
     init { load() }
 
-    private fun take(b: MB, block: () -> Unit): SMesh { b.clear(); block(); return b.build() }
-
-    override fun build() { try { forest(); built = true } finally { opened.countDown() }; try { maker.execute { gather() } } catch (_: java.util.concurrent.RejectedExecutionException) {} }
+    override fun build() { try { forest(); built = true } finally { opened.countDown() }; later { gather() } }
     private fun forest() {
-        val aside = Thread({ grain = Grain(); far = Backdrop(picture, "arena_clairiere", floatArrayOf(0.74f, 0.70f)) }, "Arena-grain"); aside.start()
+        val aside = Thread({ earth(); far = Backdrop(picture, "arena_clairiere", floatArrayOf(0.74f, 0.70f)) }, "Arena-grain"); aside.start()
         val b = MB(); val w = wanted
         meBeast = Beast(w.first, w.second)
         clearing = Clearing(b)
-        starM = take(b) { b.wild(LEAF, 0.35f, 0.10f) { b.paint(rgb(0xE6AE38)); b.puffy(0.30f, 50, 6, starEdge(1f)) } }
-        heartM = take(b) { b.wild(LEAF, 0.15f, 0.05f) { b.paint(rgb(0xD4506A)); b.puffy(0.34f, 48, 7, heartEdge(1f)) } }
-        noteM = take(b) { b.wild(SMOOTH, 0.10f, 0.06f) { b.paint(floatArrayOf(1f, 1f, 1f)); b.push(); b.translate(-0.25f, -0.62f, 0f); b.rotate(22f, 0f, 0f, 1f); b.pebble(0f, 0f, 0f, 0.36f, 0.26f, 0.2f, 12, 16); b.pop(); b.rope(floatArrayOf(0.06f, -0.6f, 0f, 0.06f, 0.1f, 0f, 0.06f, 0.85f, 0f), 0.085f, 0.085f, 10, 2); b.rope(floatArrayOf(0.06f, 0.85f, 0f, 0.40f, 0.62f, 0f, 0.46f, 0.22f, 0f), 0.11f, 0.05f, 10, 4) } }
-        zedM = take(b) { b.wild(SMOOTH, 0.10f, 0.12f) { b.paint(rgb(0xBFD2FF)); b.rope(floatArrayOf(-0.6f, 0.7f, 0f, 0.6f, 0.7f, 0f), 0.16f, 0.16f, 10, 2); b.rope(floatArrayOf(0.6f, 0.7f, 0f, -0.6f, -0.7f, 0f), 0.16f, 0.16f, 10, 2); b.rope(floatArrayOf(-0.6f, -0.7f, 0f, 0.6f, -0.7f, 0f), 0.16f, 0.16f, 10, 2) } }
-        ballM = take(b) { b.wild(SMOOTH, 0.30f) { b.paint(floatArrayOf(1f, 1f, 1f)); b.pebble(0f, 0f, 0f, 1f, 1f, 1f, 12, 16, 2f) } }
         show.build(b); aside.join()
     }
 
@@ -129,10 +108,8 @@ internal class ArenaScene(first: Buddy, growth: Int, private val picture: (Strin
     private var shake = 0f; private var cheer = 0f; private var intro = 0f; private var party = 0f; private var petT = 0f; private var mix = 0f
     private var trick = 0; private var trickT = 9f; private var idle = 0f
     private var focusX = 0f; private var focusY = 0.8f; private var zoom = 1f; private var landed = false; private var landedFoe = false; private var bounce = 0
-    private val rnd = Random(77)
-    private var camD = 6f; private var camA = 0f
+    private var dist = 6f; private var camA = 0f
 
-    fun snd(k: String, v: Float = 1f, r: Float = 1f) { try { ears.execute { sound(k, v, r) } } catch (_: java.util.concurrent.RejectedExecutionException) {} }
     fun jolt(k: Float) { shake = max(shake, k) }
     fun roar(k: Float) { cheer = min(1.6f, cheer + k) }
 
@@ -170,21 +147,20 @@ internal class ArenaScene(first: Buddy, growth: Int, private val picture: (Strin
         }
         veil = max(0f, veil - dt * 1.7f); view(dt); lighting()
         val s = sim
-        if (phase != Phase.PET && s != null) { show.draw(d, s); foeRig.solve(foeBeast!!, d); foeRig.draw(this, foeBeast!!); ball(3, foeRig) }
-        meRig.solve(meBeast, d); meRig.draw(this, meBeast); ball(0, meRig)
-        particles(d)
+        if (phase != Phase.PET && s != null) { show.draw(d, s); foeRig.solve(foeBeast!!, d); foeRig.draw(this, foeBeast!!); shade(1, foeRig) }
+        meRig.solve(meBeast, d); meRig.draw(this, meBeast); shade(0, meRig)
+        dusts(d)
         onlookers(d); scenery(dt)      // du plus proche au plus lointain : ce que les compagnons cachent n'est pas calculé
     }
-    private fun ball(i: Int, r: Rig) { val b = light.balls; var k = i; if (i == 3) k = 2
-        b[k * 4] = r.chest[0]; b[k * 4 + 1] = r.chest[1]; b[k * 4 + 2] = r.chest[2]; b[k * 4 + 3] = r.trunkR; b[k * 4 + 4] = r.skull[0]; b[k * 4 + 5] = r.skull[1]; b[k * 4 + 6] = r.skull[2]; b[k * 4 + 7] = r.skullR
-        if (i == 3 && b[3] <= 0f) { for (q in 0..1) { b[q * 4 + 1] = -9f; b[q * 4 + 3] = 0.01f } } }
+    /** Le troisième rang de la liste ne sert que si les deux premiers existent. */
+    private fun shade(k: Int, r: Rig) { ball(k, r); val b = light.balls; if (k > 0 && b[3] <= 0f) for (q in 0..1) { b[q * 4 + 1] = -9f; b[q * 4 + 3] = 0.01f } }
 
     private fun command(c: Cmd) {
         val s = sim
         when (c) {
             Cmd.POKE -> if (phase == Phase.PET && trickT > 0.5f) { trick = 1 + (trick + rnd.nextInt(3)) % 4; trickT = 0f; idle = 0f; snd("br_squeeze", 0.5f, 1.2f + rnd.nextFloat() * 0.3f) }
             Cmd.TWIRL -> { trick = 3; trickT = 0f }
-            Cmd.PET -> { go(CLEARING); phase = Phase.PET; sim = null; foeBeast = null; over = false; show.reset(); for (p in parts) p.life = 0f; trick = 1; trickT = 0f }
+            Cmd.PET -> { go(CLEARING); phase = Phase.PET; sim = null; foeBeast = null; over = false; show.reset(); sweep(); trick = 1; trickT = 0f }
             else -> if (phase == Phase.FIGHT && s != null) when (c) { Cmd.HOP -> s.hop(); Cmd.POWER -> s.power(); else -> s.act() }
         }
     }
@@ -331,25 +307,22 @@ internal class ArenaScene(first: Buddy, growth: Int, private val picture: (Strin
         focusX += (fx - focusX) * (1f - exp(-dt * 4f)); focusY += (fy - focusY) * (1f - exp(-dt * 4f)); zoom += (z - zoom) * (1f - exp(-dt * 5f))
         val dF = max(1.35f / (th * asp), 1.32f / th) * zoom
         val dP = max(0.98f / (th * asp), 1.05f / th) * petZoom
-        val d = dP + (dF - dP) * k; camD = d
+        val d = dP + (dF - dP) * k; dist = d
         val a = (0.05f * sin(clock * 0.23f)) * k - 0.16f * k + 0.10f * sin(clock * 0.31f) * (1f - k) + (if (phase == Phase.INTRO) -0.5f * (1f - sstep(0f, 2.4f, intro)) else 0f); camA = a
         val sx = shake * sin(clock * 71f); val sy = shake * sin(clock * 83f + 1f)
         val tx = focusX * k; val ty = 0.80f + (focusY - 0.80f) * k; val el = 0.075f
         val sh = (petY * (1f - k) + lift * k); val rest = if (phase == Phase.PARTY && asp > 1f) sstep(1.5f, 2.6f, party) else 0f; val hx = petX * (1f - k + k * rest)
         val ca = cos(a); val sa = sin(a); val off = -hx * d * th * asp                      // le compagnon se range d'un côté quand le menu occupe l'autre
         camera(tx + off * ca + sa * cos(el) * d + sx * ca, ty + sin(el) * d + sy, ca * cos(el) * d - off * sa, tx + off * ca + sx * 0.5f, ty + sy * 0.5f, -off * sa, fov, 0.4f, 90f, -sh)
-        for (i in 0..2) sight.eye[i] = eye[i]; System.arraycopy(vp, 0, sight.vp, 0, 16); sight.top = 1f - 2f * (if (phase == Phase.PET) max(bar, 0.13f) else if (roof <= 0f) 0.18f else roof) - 0.07f
+        look(1f - 2f * (if (phase == Phase.PET) max(bar, 0.13f) else if (roof <= 0f) 0.18f else roof) - 0.07f)
         light.focusNear = max(d - 2.9f, d * 0.45f); light.focusFar = d + 1.9f + 1.4f * k; light.blurNear = 1.45f / (light.focusNear - d * 0.17f); light.blurFar = 0.16f; light.blurMax = 0.50f      // au-delà, les grands troncs resteraient illisibles
     }
     private fun lighting() {
         // de loin, dix couches de poils se voient comme quatorze : les plus fines sont pour les gros plans du menu
         beasts.layers = (if (phase == Phase.PET) CLOSE else AFAR)[step]
-        // fin d'après-midi en forêt : un soleil bas et doré passe entre les troncs ; l'ombre est fraîche, un peu verte
-        val l = light; l.set(l.keyDir, -0.62f, 0.62f, 0.34f); l.set(l.keyCol, 3.30f, 2.42f, 1.50f); l.set(l.sky, 0.36f, 0.54f, 0.62f); l.set(l.ground, 0.26f, 0.19f, 0.12f); l.set(l.rim, 4.4f, 2.9f, 1.5f); l.set(l.fog, 0.040f, 0.090f, 0.095f); l.fogK = 0.15f; l.fogStart = camD + 2.2f; l.expo = 0.62f
-        l.grade[0] = 0.55f; l.grade[1] = 0.34f; l.grade[2] = 1.06f; l.spotCol.fill(0f); l.set(l.fade, 0.16f, 0.22f, 0.17f)
-        back[3] = 1f; haze[0] = 0.15f; haze[1] = 0.23f; haze[2] = 0.23f
+        val l = light; ForestLight.golden(l, dist); back[3] = 1f; haze[0] = 0.15f; haze[1] = 0.23f; haze[2] = 0.23f
         if (place == GARDEN) { // le jour s'en va : le ciel est violet, les lanternes éclairent le rond
-            l.set(l.keyDir, -0.50f, 0.68f, 0.44f); l.set(l.keyCol, 2.35f, 1.44f, 0.80f); l.set(l.sky, 0.25f, 0.24f, 0.46f); l.set(l.ground, 0.17f, 0.11f, 0.17f); l.set(l.rim, 1.7f, 1.5f, 3.9f); l.set(l.fog, 0.050f, 0.040f, 0.115f); l.fogK = 0.17f; l.expo = 0.66f; back[3] = 0.30f; haze[0] = 0.13f; haze[1] = 0.10f; haze[2] = 0.22f
+            ForestLight.dusk(l, dist); back[3] = 0.30f; haze[0] = 0.13f; haze[1] = 0.10f; haze[2] = 0.22f
             l.spot(0, -1.5f, 2.9f, -1.6f, -0.2f, 0f, 0.1f, 0.75f, 3.0f, 1.45f, 0.48f); l.spot(1, 1.55f, 3.0f, -1.8f, 0.3f, 0f, 0.1f, 0.75f, 3.0f, 1.45f, 0.48f) }
         l.expo *= 1f - veil * veil
         val dim = show.dim; if (dim > 0f) { val q = 1f - 0.62f * dim; for (i in 0..2) { l.keyCol[i] *= q; l.sky[i] *= q * (if (i == 2) 1.1f else 0.92f); l.ground[i] *= q; l.rim[i] *= q; l.fog[i] *= q } }
@@ -362,57 +335,10 @@ internal class ArenaScene(first: Buddy, growth: Int, private val picture: (Strin
         if (phase == Phase.PARTY && party < 3f && rnd.nextFloat() < dt * 46f) confetti()
     }
 
-    // ------------------------------------------------------------------ les programmes de la forêt
-    override fun matters(p: ToyProg) { grain.noise.bind(gen, 1); grain.bindFur(gen, 2); GLES20.glUniform1i(p.u("uNoise"), 1); GLES20.glUniform4fv(p.u("uBack"), 1, back, 0) }
-    private val back = floatArrayOf(0.55f, 0.42f, -0.72f, 1f)
-    /** Le fond peint passe après le décor : seuls les pixels encore libres sont calculés. */
-    private fun painted() {
-        // l'horizon de la caméra, dans l'image : là où finit le sol
-        val f = (if (place == GARDEN) dusk else far) ?: return; val hz = 12f; val x = eye[0] - view[2] * hz; val z = eye[2] - view[10] * hz; val w = vp[3] * x + vp[7] * eye[1] + vp[11] * z + vp[15]; val y = (vp[1] * x + vp[5] * eye[1] + vp[9] * z + vp[13]) / w
-        val dim = (1f - 0.55f * show.dim) * (1f - veil * veil); for (i in 0..2) tone[i] = dim
-        f.draw(extra[3], gen, viewW.toFloat() / viewH, 0.5f - y * 0.5f, camA * 0.10f + focusX * 0.012f, tone)
-    }
-    private val tone = FloatArray(3)
-    override fun casts(sunVP: FloatArray) = beasts.shadows(extra[0], sunVP, gen)
-    /** Les animaux d'abord : le décor qu'ils cachent n'est pas calculé. Ceux qui s'effacent (copies, apparitions) viennent après lui. */
-    override fun ahead() = beasts.draw(extra[1], extra[4], extra[2], gen, true) { lights(it, vp, eye[1]) }
-    override fun solids() { painted(); beasts.draw(extra[1], extra[4], extra[2], gen, false) { lights(it, vp, eye[1]) } }
-
-    // ================================================================== particules
-    internal class Part { var kind = 0; var x = 0f; var y = 0f; var z = 0f; var vx = 0f; var vy = 0f; var vz = 0f; var life = 0f; var span = 1f; var s = 0f; var r = 1f; var g = 1f; var b = 1f; var rot = 0f; var spin = 0f; var fall = 0f; var drag = 0f; var grow = 0f; var floor = true }
-    private val parts = Array(190) { Part() }; private var nextP = 0
-    fun part(kind: Int, x: Float, y: Float, z: Float, s: Float, vx: Float, vy: Float, vz: Float, span: Float, fall: Float = 0f, drag: Float = 0f, r: Float = 1f, g: Float = 1f, b: Float = 1f): Part {
-        val p = parts[nextP]; nextP = (nextP + 1) % parts.size; p.kind = kind; p.x = x; p.y = y; p.z = z; p.s = s; p.vx = vx; p.vy = vy; p.vz = vz; p.life = span; p.span = span; p.fall = fall; p.drag = drag; p.r = r; p.g = g; p.b = b; p.rot = rnd.nextFloat() * TAU; p.spin = (rnd.nextFloat() - 0.5f) * 9f; p.grow = 0f; p.floor = true; return p
-    }
-    fun rf(a: Float, b: Float) = a + (b - a) * rnd.nextFloat()
-    fun puffs(x: Float, y: Float, z: Float, n: Int, v: Float) { for (i in 0 until n) { val a = i * TAU / n + rnd.nextFloat(); part(PUFF, x + cos(a) * 0.12f, y + 0.05f, z + sin(a) * 0.12f, rf(0.10f, 0.17f), cos(a) * v * rf(0.6f, 1.1f), rf(0.1f, 0.5f), sin(a) * v * 0.7f, rf(0.4f, 0.7f), 0f, 4f, 0.74f, 0.58f, 0.42f).grow = 0.35f } }
-    fun star(x: Float, y: Float, z: Float, s: Float, vx: Float, vy: Float, vz: Float, span: Float) { part(STAR, x, y, z, s, vx, vy, vz, span, 7f, 0.6f) }
-    fun stars(x: Float, y: Float, z: Float, n: Int, v: Float) { for (i in 0 until n) { val a = (i + rnd.nextFloat()) * TAU / n; star(x, y, z, rf(0.055f, 0.10f), cos(a) * v, 1.2f + rnd.nextFloat() * v, sin(a) * v * 0.5f + 0.3f, rf(0.6f, 1f)) } }
-    fun hearts(x: Float, y: Float, z: Float, n: Int) { for (i in 0 until n) part(HEART, x + rf(-0.35f, 0.35f), y, z + rf(-0.1f, 0.3f), rf(0.06f, 0.12f), rf(-0.4f, 0.4f), rf(0.7f, 1.5f), 0.1f, rf(0.9f, 1.5f), 0f, 0.5f) }
-    fun glow(x: Float, y: Float, z: Float, s: Float, r: Float, g: Float, b: Float, vx: Float, vy: Float, vz: Float, span: Float) { part(GLOW, x, y, z, s, vx, vy, vz, span, 0f, 0f, r, g, b).floor = false }
-    private fun confetti() { val c = FLAGS[rnd.nextInt(5)]; part(PAPER, rf(-1.7f, 1.7f), 3.3f, rf(-1.4f, 1.2f), rf(0.055f, 0.095f), rf(-0.3f, 0.3f), -0.5f, 0f, 3.2f, 0.9f, 1.4f, c[0], c[1], c[2]) }
+    override fun solids() { painted(if (place == GARDEN) dusk else far, camA * 0.10f + focusX * 0.012f, (1f - 0.55f * show.dim) * (1f - veil * veil)); super.solids() }
     private fun trail(r: Rig) { part(PUFF, r.tip[0], r.tip[1], r.tip[2], 0.13f, 0f, 0f, 0f, 0.22f) }
 
-    private fun particles(d: Float) {
-        for (p in parts) { if (p.life <= 0f) continue
-            p.life -= d; if (p.life <= 0f) continue
-            val q = exp(-p.drag * d); p.vx *= q; p.vz *= q; p.vy = p.vy * q - p.fall * d; p.x += p.vx * d; p.y += p.vy * d; p.z += p.vz * d; p.rot += p.spin * d
-            if (p.floor && p.y < p.s * 0.6f && p.vy < 0f && p.x * p.x + p.z * p.z < 7f) { p.y = p.s * 0.6f; p.vy *= -0.55f; p.vx *= 0.7f; p.vz *= 0.7f; if (p.kind == PAPER) { p.vy = 0f; p.spin = 0f } }
-            val mesh = when (p.kind) { STAR -> starM; HEART -> heartM; NOTE -> noteM; ZED -> zedM; FOAM -> ballM; else -> null } ?: continue
-            val k = min(1f, p.life / p.span * 4f) * min(1f, (p.span - p.life) * 14f); val s = p.s * k
-            Matrix.setIdentityM(m, 0); Matrix.translateM(m, 0, p.x, p.y, p.z)
-            if (p.kind == STAR) { Matrix.rotateM(m, 0, p.rot * 57f, 0f, 1f, 0f); Matrix.rotateM(m, 0, p.rot * 20f, 0f, 0f, 1f) } else Matrix.rotateM(m, 0, 14f * sin(p.rot), 0f, 0f, 1f)
-            Matrix.scaleM(m, 0, s, s, s); val it = put(mesh, m, 0.4f, p.kind == FOAM, false); it.tint[0] = p.r; it.tint[1] = p.g; it.tint[2] = p.b }
-    }
-
-    override fun glow() {
-        for (p in parts) { if (p.life <= 0f) continue; val u = p.life / p.span
-            when (p.kind) {
-                PUFF -> sprite(p.x, p.y, p.z, p.s * (1f + p.grow * (1f - u) * 4f), p.r, p.g, p.b, 0.42f * u, 1f)
-                GLOW -> sprite(p.x, p.y, p.z, p.s, p.r, p.g, p.b, min(1f, u * 2f), 2f)
-                PAPER, PETAL -> { val c = cos(p.rot); val n = sin(p.rot); val f = cos(p.rot * 1.7f); val s = p.s * min(1f, u * 6f); solid.quad(p.x, p.y, p.z, c * s, n * s * 0.4f, n * s, -n * s * f * 0.7f, c * s * 0.6f, s * f * 0.7f, -n * 0.4f, 0.8f, 0.4f, 0f, 0f, 1f, 1f, p.r, p.g, p.b, 1f, 5f) } } }
-        air(); drawFx()
-    }
+    override fun glow() { motes(); air(); drawFx() }
     /** L'air de la forêt : des rais de lumière entre les troncs, et des graines qui flottent dedans. */
     private fun air() {
         val k = light.keyDir; val q = 1f - show.dim; if (q <= 0f) return
@@ -423,32 +349,25 @@ internal class ArenaScene(first: Buddy, growth: Int, private val picture: (Strin
         // une brume basse entre les fougères, là où le sol rejoint la forêt peinte
         for (i in 0..6) { val x = -6f + i * 2f + 0.25f * sin(clock * 0.11f + i); sprite(x, 0.75f + 0.12f * (i % 2), -7.2f + 0.7f * (i % 2), 1.75f, haze[0], haze[1], haze[2], 0.62f, 1f) }
         if (place == GARDEN) { // des lucioles, qui s'allument et s'éteignent
-            for (i in 0 until motes * 2 / 3) { val s = i * 1.618f; val x = -2.4f + 4.8f * ((s * 0.731f) % 1f) + 0.30f * sin(clock * 0.5f + s * 3f); val y = 0.35f + 2.4f * ((s * 0.377f) % 1f) + 0.22f * sin(clock * 0.7f + s * 5f); val z = -3.6f + 4.4f * ((s * 0.417f) % 1f) + 0.3f * sin(clock * 0.4f + s); val a = sstep(0.1f, 0.9f, sin(clock * (0.8f + 0.13f * (i % 5)) + s * 7f)) * q
+            for (i in 0 until seeds * 2 / 3) { val s = i * 1.618f; val x = -2.4f + 4.8f * ((s * 0.731f) % 1f) + 0.30f * sin(clock * 0.5f + s * 3f); val y = 0.35f + 2.4f * ((s * 0.377f) % 1f) + 0.22f * sin(clock * 0.7f + s * 5f); val z = -3.6f + 4.4f * ((s * 0.417f) % 1f) + 0.3f * sin(clock * 0.4f + s); val a = sstep(0.1f, 0.9f, sin(clock * (0.8f + 0.13f * (i % 5)) + s * 7f)) * q
                 sprite(x, y, z, 0.050f, 1f, 0.62f, 0.14f, a * 0.45f, 2f); sprite(x, y, z, 0.014f, 1f, 0.92f, 0.55f, a, 2f) }
             return
         }
-        for (i in 0 until motes) { val s = i * 1.618f; val u = (s * 0.37f + clock * (0.012f + 0.010f * (i % 5))) % 1f; val x = -2.6f + 5.2f * ((s * 0.731f + 0.03f * sin(clock * 0.4f + s)) % 1f); val y = 0.15f + 2.6f * u; val z = -2.6f + 4.2f * ((s * 0.417f) % 1f) + 0.2f * sin(clock * 0.3f + s * 3f); val a = sin(PI.toFloat() * u) * (0.45f + 0.45f * sin(clock * (0.9f + 0.1f * (i % 7)) + s * 5f)) * q
+        for (i in 0 until seeds) { val s = i * 1.618f; val u = (s * 0.37f + clock * (0.012f + 0.010f * (i % 5))) % 1f; val x = -2.6f + 5.2f * ((s * 0.731f + 0.03f * sin(clock * 0.4f + s)) % 1f); val y = 0.15f + 2.6f * u; val z = -2.6f + 4.2f * ((s * 0.417f) % 1f) + 0.2f * sin(clock * 0.3f + s * 3f); val a = sin(PI.toFloat() * u) * (0.45f + 0.45f * sin(clock * (0.9f + 0.1f * (i % 7)) + s * 5f)) * q
             sprite(x + 0.12f * sin(clock * 0.5f + s * 2f), y, z, 0.016f + 0.012f * (i % 3), 1f, 0.80f, 0.42f, a.coerceAtLeast(0f), 2f) }
     }
     private val haze = floatArrayOf(0.15f, 0.23f, 0.23f)
     /** Graines en suspension. */
-    private var motes = 36
+    private var seeds = 36
     /** Le téléphone peine : moins de couches de poils et de graines, puis plus de curieux. Retenu pour les visites suivantes. */
-    private fun rung(k: Int) { step = k; motes = intArrayOf(36, 22, 12)[k]; watched = k < 2 }
+    private fun rung(k: Int) { step = k; seeds = intArrayOf(36, 22, 12)[k]; watched = k < 2 }
     override fun lighten(): Boolean { if (step >= 2) return false; rung(step + 1); return true }
     override fun enrich(): Boolean { if (step <= 0) return false; rung(step - 1); return true }
     init { rung(step) }
-    /** Petite étoile qui tourne autour d'une tête étourdie. */
-    fun halo(x: Float, y: Float, z: Float, s: Float, a: Float) { Matrix.setIdentityM(m, 0); Matrix.translateM(m, 0, x, y, z); Matrix.rotateM(m, 0, a * 80f, 0f, 1f, 0f); Matrix.scaleM(m, 0, s, s, s); put(starM, m, 0.4f, false, false) }
-    fun time() = clock
-
     companion object {
         private val CLOSE = intArrayOf(14, 10, 8); private val AFAR = intArrayOf(8, 8, 7)
         /** Cran d'allègement trouvé sur ce téléphone. */
         private var step = 0
         const val CLEARING = 0; const val GARDEN = 1; const val MARK = 0.78f; const val FACE = 51f
-            const val PUFF = 1; const val STAR = 2; const val HEART = 3; const val NOTE = 4; const val PAPER = 5; const val PETAL = 6; const val GLOW = 7; const val FOAM = 8; const val ZED = 9
-        /** Les feuilles d'automne qui pleuvent sur le vainqueur. */
-        val FLAGS = listOf(rgb(0xD9862C), rgb(0xE8B23C), rgb(0xB4512A), rgb(0x9AA83C), rgb(0xC96A2E))
     }
 }
