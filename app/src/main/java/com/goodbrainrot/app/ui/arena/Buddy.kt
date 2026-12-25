@@ -13,7 +13,7 @@ internal enum class Kind(val key: String) { TUFT("tuft"), SPROUT("sprout"), CYCL
 internal class Coat(val key: String, val main: Long, val pale: Long, val pop: Long)
 
 internal val COATS = listOf(
-    Coat("coral", 0xA8512C, 0xEBCBA2, 0x2F7F78), Coat("sun", 0xC08A45, 0xF1DDB6, 0x3E6FA8), Coat("mint", 0x7E7F6C, 0xE0DBC6, 0xC2562E), Coat("sky", 0x5E6F92, 0xE4E0DA, 0xC42B22),
+    Coat("coral", 0x74473A, 0xEBCBA2, 0x2F7F78), Coat("sun", 0xC08A45, 0xF1DDB6, 0x3E6FA8), Coat("mint", 0x7E7F6C, 0xE0DBC6, 0xC2562E), Coat("sky", 0x5E6F92, 0xE4E0DA, 0xC42B22),
     Coat("plum", 0x5C4648, 0xD8C0B0, 0x7D9A3A), Coat("candy", 0xBF8F7C, 0xF2DDCB, 0x7A5391), Coat("snow", 0xE2D6C2, 0xFBF5EA, 0xB23A2E), Coat("cocoa", 0x674738, 0xD9B28A, 0xD0921F)
 )
 
