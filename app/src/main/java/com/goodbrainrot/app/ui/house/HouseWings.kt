@@ -76,15 +76,16 @@ internal class HouseWings(private val h: HouseScene) {
     /** Le niveau de l'eau, là. */
     private fun wave(x: Float) = 0.016f * sin(x * 3.3f + time * 1.6f) + 0.011f * sin(x * 6.1f - time * 2.2f) + 0.05f * dropForce * exp(-dropAge * 1.5f) * sin((abs(x - dropX) - dropAge * 1.15f) * 11f)
 
-    fun update(dt: Float) { dropAge += dt; door = ease(door, if (h.things.any { it.trip >= 0f || it.wants }) 1f else 0f, 3.2f, dt) }
+    fun update(dt: Float) { dropAge += dt; h.thing(Piece.RING).let { val room = HouseRooms.BASIN_R - 0.52f - it.cx; it.dx = ease(it.dx, if (h.swims) (h.mx + 0.92f - it.cx).coerceIn(0f, room) else 0f, if (h.swims) 4f else 0.7f, dt) }
+        door = ease(door, if (h.things.any { it.trip >= 0f || it.wants }) 1f else 0f, 3.2f, dt) }
 
     /** Quand la mascotte est assise dessus, un meuble qui bouge l'emporte. */
     fun carry(t: HouseScene.Thing): FloatArray? = when (t.p) {
         Piece.HAMMOCK -> { spot[0] = t.cx; spot[1] = t.cy + 1f - 0.53f * cos(t.open); spot[2] = t.p.z + 0.53f * sin(t.open); spot }
-        Piece.RING -> { spot[0] = t.cx + drift(); spot[1] = t.cy + t.p.seat + wave(t.cx); spot[2] = t.p.z; spot }
+        Piece.RING -> { spot[0] = t.cx + t.dx + drift(); spot[1] = t.cy + t.p.seat + wave(t.cx); spot[2] = t.p.z; spot }
         else -> null
     }
-    private fun drift() = 0.10f * sin(time * 0.42f)
+    private fun drift() = 0.07f * sin(time * 0.42f)
 
     fun play(t: HouseScene.Thing) { when (t.p) {
         Piece.CITY, Piece.OFFROAD, Piece.RACER -> { h.tint(t); if (t.trip < 0f && h.things.none { it.trip >= 0f || it.wants }) t.wants = true }
@@ -204,7 +205,7 @@ internal class HouseWings(private val h: HouseScene) {
             Piece.PALM -> { g.at(x, y, z, scale = k * 0.98f, roll = 0.018f * sin(time * 0.8f) + t.sq * 0.4f, squash = up); g.toy(s, HouseWingToys.PALM, pal) }
             Piece.HANGPOT -> { g.at(x, y, z, scale = k, roll = t.open * 0.5f + 0.02f * sin(time * 0.9f)); g.toy(s, HouseWingToys.HANGPOT, pal) }
             Piece.CHIME -> { g.at(x, y, z, scale = k, roll = t.open * 0.35f + 0.02f * sin(time * 1.3f), pitch = t.open * 0.2f); g.toy(s, HouseWingToys.CHIME, pal) }
-            Piece.RING -> { g.at(x + drift() * (if (ghost) 0f else 1f), y + float + 0.02f, z, yaw = 0.3f * sin(time * 0.3f), scale = k, roll = 0.05f * sin(time * 1.2f), squash = up); g.toy(s, HouseWingToys.RING, pal) }
+            Piece.RING -> { g.at(x + t.dx + drift() * (if (ghost) 0f else 1f), y + float + 0.02f, z, yaw = 0.3f * sin(time * 0.3f), scale = k, roll = 0.05f * sin(time * 1.2f), squash = up); g.toy(s, HouseWingToys.RING, pal) }
             Piece.SUNBED -> one(HouseWingToys.SUNBED)
             Piece.PARASOL -> { one(HouseWingToys.PARASOL); g.at(x, y, z, yaw = t.spin, scale = k, squash = 1f + t.sq * 0.3f); g.toy(s, HouseWingToys.CANOPY, pal) }
             Piece.SLIDE -> one(HouseWingToys.SLIDE)
