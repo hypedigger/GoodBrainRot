@@ -83,42 +83,39 @@ vec4 finish(vec3 c, vec3 p) {
     // ------------------------------------------------------------------ objets
     private const val OBJ_IN = """
 layout(location=0) in vec3 aPos; layout(location=1) in vec4 aNrm; layout(location=2) in vec4 aCol; layout(location=3) in vec4 aMat;
-layout(location=4) in vec4 iPos; layout(location=5) in vec4 iRot; layout(location=6) in vec4 iTint; layout(location=7) in vec2 iFx;
+layout(location=4) in vec4 iPos; layout(location=5) in vec4 iRot; layout(location=6) in vec4 iTint; layout(location=7) in vec3 iFx;
 """
     fun objVs() = HEAD + OBJ_IN + TURN + """
 uniform mat4 uVP; uniform mat4 uSh;
-out vec3 vP; out vec3 vN; out vec4 vC; out vec4 vM; out vec4 vS; out float vFree;
+out vec3 vP; out vec3 vN; out vec4 vC; out vec4 vM; out vec4 vS; out float vA;
 void main() {
-  vFree = step(0.19, iTint.a);
   vec3 l = aPos * iPos.w; l.y *= 1.0 + iFx.x; l.xz *= 1.0 - iFx.x * 0.45;
   vec3 p = turn(iRot, l) + iPos.xyz; vec3 n = turn(iRot, aNrm.xyz);
   vP = p; vN = n;
   vec3 c = aCol.rgb * mix(vec3(1.0), iTint.rgb, aMat.x);
   vC = vec4(c * c, aCol.a); vM = vec4(aNrm.w, aMat.z, aMat.y, iFx.y);
   vS = uSh * vec4(p + n * uShN(), 1.0);
-  gl_Position = uVP * vec4(p, 1.0);
+  // iFx.z : 0, dessiné comme les autres ; -1, à part (ici, seule son ombre compte) ; au-dessus, son opacité
+  vA = iFx.z; gl_Position = iFx.z < 0.0 ? vec4(2.0, 2.0, 2.0, 1.0) : uVP * vec4(p, 1.0);
 }
 """.replace("uShN()", "uBias").replace("uniform mat4 uSh;", "uniform mat4 uSh; uniform float uBias;")
 
-    /** [see] : variante des grands objets, qui deviennent un tamis quand ils cachent la boule. */
+    /** [see] : variante des grands objets qui cachent la boule, vraiment transparents. uPass 0 : profondeur et netteté ; 1 : couleur, o.a = opacité. */
     fun objFs(soft: Boolean, see: Boolean) = HEAD + (if (soft) "#define SOFT\n" else "") + LIGHT + """
-in vec3 vP; in vec3 vN; in vec4 vC; in vec4 vM; in vec4 vS; out vec4 o; uniform float uNight;${if (see) " in float vFree;" else ""}
+in vec3 vP; in vec3 vN; in vec4 vC; in vec4 vM; in vec4 vS; out vec4 o; uniform float uNight;${if (see) " in float vA; uniform float uPass;" else ""}
 void main() {
 ${if (see) """
   vec3 ax = uBall.xyz - uEye; float al = length(ax); ax /= al; vec3 e = vP - uEye; float t = dot(e, ax);
-  if (vFree > 0.5 && t < al - uBall.w * 0.6) {
-    float r = length(e - ax * t); float w = uBall.w * 1.9 * mix(0.55, 1.0, t / al);
-    // tout près de la caméra, il s'efface en entier : on ne traverse pas un lapin fantôme
-    float hide = max((1.0 - smoothstep(w * 0.55, w, r)) * 0.94, 1.0 - smoothstep(al * 0.42, al * 0.62, length(e)));
-    // un seuil par pixel, sans paliers : une trame de 4 x 4 dessinait des anneaux autour de la boule
-    float b = fract(52.9829189 * fract(dot(floor(gl_FragCoord.xy), vec2(0.06711056, 0.00583715))));
-    if (hide > b) discard;
-  }""" else ""}
+  float r = length(e - ax * t); float w = uBall.w * 1.9 * mix(0.55, 1.0, t / al);
+  // tout près de la caméra, il s'efface en entier : on ne traverse pas un lapin fantôme
+  float op = vA * (1.0 - max((1.0 - smoothstep(w * 0.55, w, r)) * 0.94 * smoothstep(0.4, 1.8, (al - t) / uBall.w), 1.0 - smoothstep(al * 0.42, al * 0.62, length(e))));
+  if (op < 0.01) discard;
+  if (uPass < 0.5) { o = vec4(0.0, 0.0, 0.0, mix(1.0, finish(vec3(0.0), vP).a, op)); return; }""" else ""}
   vec3 n = normalize(vN);
   float occ = ballAo(vP, n);
   vec3 c = light(vC.rgb, n, vP, vC.a, vM.x, vM.y, shade(vS), occ, vM.z * mix(0.45, 1.0, uNight));
   c += (vC.rgb * 0.6 + 0.12) * vM.w * uSunC;
-  o = finish(c, vP);
+  o = finish(c, vP);${if (see) " o.a = op;" else ""}
 }
 """
     /** Ombre : la silhouette seule. */

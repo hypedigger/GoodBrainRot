@@ -121,14 +121,14 @@ internal class BallRenderer(private val stage: BallStage) : ToyRenderer(TAG) {
         for (i in 0..7) GLES30.glEnableVertexAttribArray(i); for (i in 4..7) GLES30.glVertexAttribDivisor(i, 1)
         // 1) ombres
         GLES30.glBindFramebuffer(GLES30.GL_FRAMEBUFFER, fboShadow); GLES30.glViewport(0, 0, shSize, shSize); GLES30.glClear(GLES30.GL_DEPTH_BUFFER_BIT); GLES30.glEnable(GLES30.GL_POLYGON_OFFSET_FILL); GLES30.glPolygonOffset(1.6f, 3f)
-        pSh.use(); pSh.m4("uSh", sh); objects(true, false); if (stage.showBall) ballShadow(r)
+        pSh.use(); pSh.m4("uSh", sh); objects(true); if (stage.showBall) ballShadow(r)
         GLES30.glDisable(GLES30.GL_POLYGON_OFFSET_FILL)
         // 2) scène
         GLES30.glBindFramebuffer(GLES30.GL_FRAMEBUFFER, if (fboMs != 0) fboMs else fboScene); GLES30.glViewport(0, 0, fbW, fbH); GLES30.glClearColor(cHor[0], cHor[1], cHor[2], 0f); GLES30.glClear(GLES30.GL_COLOR_BUFFER_BIT or GLES30.GL_DEPTH_BUFFER_BIT)
         GLES30.glActiveTexture(GLES30.GL_TEXTURE3); GLES30.glBindTexture(GLES30.GL_TEXTURE_2D, texShadow); GLES30.glActiveTexture(GLES30.GL_TEXTURE1); GLES30.glBindTexture(GLES30.GL_TEXTURE_2D, texNoise); GLES30.glActiveTexture(GLES30.GL_TEXTURE0)
         val focus = sqrt((b[0] - e[0]) * (b[0] - e[0]) + (b[1] - e[1]) * (b[1] - e[1]) + (b[2] - e[2]) * (b[2] - e[2])).let { if (stage.mode == BallStage.Mode.INTRO) dist else it }
         lights(pBall, m, r, focus); drawBalls(m, r)
-        lights(pObj, m, r, focus); objects(false, false); lights(pSee, m, r, focus); objects(false, true)
+        lights(pObj, m, r, focus); objects(false)
         if (stage.showTown) { drawGround(s, m, r, focus) }
         drawSky(m, stage.space)
         // taches au sol, particules : le canal de netteté n'est pas touché
@@ -137,6 +137,7 @@ internal class BallRenderer(private val stage: BallStage) : ToyRenderer(TAG) {
         GLES30.glBindBuffer(GLES30.GL_ARRAY_BUFFER, quad); GLES30.glVertexAttribPointer(0, 2, GLES30.GL_FLOAT, false, 8, 0)
         if (stage.showTown) { pSpot.use(); pSpot.m4("uVP", vp); pSpot.f1("uAdd", 0f); quads(spots, 0, nDark); if (nGlow > 0) { pSpot.f1("uAdd", 1f); quads(spots, nDark, nGlow) } }
         pFx.use(); pFx.m4("uVP", vp); pFx.f3("uRight", view[0], view[4], view[8]); pFx.f3("uUp", view[1], view[5], view[9]); quads(fxArr, 0, nFx)
+        GLES30.glDepthMask(true); if (nVeil > 0) { lights(pSee, m, r, focus); veils(pSee) }
         GLES30.glColorMask(true, true, true, true); GLES30.glDisable(GLES30.GL_BLEND); GLES30.glDepthMask(true)
         for (i in 4..7) { GLES30.glVertexAttribDivisor(i, 0); GLES30.glDisableVertexAttribArray(i) }
         if (fboMs != 0) {
@@ -150,9 +151,11 @@ internal class BallRenderer(private val stage: BallStage) : ToyRenderer(TAG) {
     // ------------------------------------------------------------------ objets
     /** Choisit ce qui se voit, à quelle finesse, et range les exemplaires par sorte. */
     private fun gather(s: BallScene, r: Float, span: Float) {
-        nVis = 0; nDark = 0; nGlow = 0; nFx = 0; cnt.fill(0); val sim = s.sim; val o = sim.o; val m = s.town.mood; val e = stage.eye; val at = stage.at; val bq = stage.q; val clock = stage.clock; val playing = stage.mode == BallStage.Mode.PLAY
+        nVis = 0; nDark = 0; nGlow = 0; nFx = 0; nVeil = 0; cnt.fill(0); val sim = s.sim; val o = sim.o; val m = s.town.mood; val e = stage.eye; val at = stage.at; val bq = stage.q; val clock = stage.clock; val playing = stage.mode == BallStage.Mode.PLAY
         val px = 2f / tan(stage.fov * PI_F / 360f); val tiny = 0.0055f; val fine = NEAR[tier]
         val spotLift = 0.0035f * sqrt((at[0] - e[0]) * (at[0] - e[0]) + (at[1] - e[1]) * (at[1] - e[1]) + (at[2] - e[2]) * (at[2] - e[2]))
+        // la ligne de vue vers la boule : ce qui la cache se dessine à part, transparent
+        val gx = at[0] - e[0]; val gy = at[1] - e[1]; val gz = at[2] - e[2]; val al = sqrt(gx * gx + gy * gy + gz * gz).coerceAtLeast(1e-3f); val limit = r * 1.6f
         for (i in 0 until o.n) {
             val st = o.state[i]; if (st == BallObjects.GONE) continue
             val k = BallKinds.ALL[o.kind[i]]; var sc = o.scale[i]; val size = k.size * sc
@@ -178,7 +181,7 @@ internal class BallRenderer(private val stage: BallStage) : ToyRenderer(TAG) {
                 if (stage.burst < 0f && (vx * dx + vy * dy + vz * dz) / d < -0.30f - rel * 0.8f) continue             // (de l'autre côté de la boule)
                 val rr = k.reach * sc; if (!seen(x, y, z, rr)) continue
                 val scr = size / d * px; if (scr < tiny) continue
-                put(k.index, if (scr > fine) 0 else if (scr > MINI) 1 else 2, x, y, z, sc * fade, tq, o.tint[i], wob, if (t < 0.5f) 0.35f * (1f - 2f * t) else 0f, true); continue
+                put(k.index, if (scr > fine) 0 else if (scr > MINI) 1 else 2, x, y, z, sc * fade, tq, o.tint[i], wob, if (t < 0.5f) 0.35f * (1f - 2f * t) else 0f); continue
             }
             if (!stage.showTown) continue
             var y = o.y[i]; val x = o.x[i]; val z = o.z[i]; val deco = st == BallObjects.DECO
@@ -194,7 +197,13 @@ internal class BallRenderer(private val stage: BallStage) : ToyRenderer(TAG) {
             if (playing && o.kind[i] == sim.quest) { val a = 0.5f + 0.5f * sin(clock * 5f + i); flash = 0.10f + 0.22f * a; y += size * 0.12f * a }
             if (playing && (i == sim.hint || (sim.beacon && i == sim.finalIndex))) flash = 0.12f + 0.18f * (0.5f + 0.5f * sin(clock * 6f))
             tq[0] = 0f; tq[2] = 0f; tq[1] = sin(o.yaw[i] / 2f); tq[3] = cos(o.yaw[i] / 2f)
-            put(k.index, if (!vis) 2 else if (scr > fine) 0 else if (scr > MINI) 1 else 2, x, y, z, sc, tq, o.tint[i], wob, flash)
+            val lod = if (!vis) 2 else if (scr > fine) 0 else if (scr > MINI) 1 else 2; var apart = 0f; val hy = k.h * sc
+            if (vis && stage.showBall && !k.deco && hy > limit) {
+                // où il est sur la ligne de vue : [tc] de l'œil, [side] de côté
+                val cx = -vx; val cy = hy * 0.5f - vy; val cz = -vz; val tc = (cx * gx + cy * gy + cz * gz) / al; val side = sqrt(max(0f, cx * cx + cy * cy + cz * cz - tc * tc))
+                if ((tc - rr < al * 0.62f || (tc - rr < al - 0.4f * r && side - rr < 1.9f * r)) && veil(k.index, lod, x, y, z, sc, tq, o.tint[i], wob, flash, 1f, tc)) apart = -1f
+            }
+            put(k.index, lod, x, y, z, sc, tq, o.tint[i], wob, flash, apart)
             if (deco) continue
             // ombre de contact, douce, sous chaque objet
             if (vis && scr > 0.012f && nDark < 900) { val a = nDark * INST; val c = cos(o.yaw[i]); val n = sin(o.yaw[i]); val g = if (k.boxy) 1.42f else 1.25f; val lift = (o.y[i] - y) / (size + 1e-3f)
@@ -214,14 +223,12 @@ internal class BallRenderer(private val stage: BallStage) : ToyRenderer(TAG) {
     }
     private val q2 = FloatArray(4)
 
-    /** [shadow] : silhouettes légères ; [tall] : seulement les grands objets (qui peuvent cacher la boule), ou seulement les autres. */
-    private fun objects(shadow: Boolean, tall: Boolean) {
-        val limit = stage.rad * 1.6f
+    /** [shadow] : silhouettes légères. */
+    private fun objects(shadow: Boolean) {
         for (k in BallKinds.ALL) {
             val b = k.index * 3; val all = cnt[b] + cnt[b + 1] + cnt[b + 2]; if (all == 0) continue
             if (shadow) { if (k.id == "cloud") continue; val g = mini[k.index]!!; attribs(g, start[b]); GLES30.glDrawElementsInstanced(GLES30.GL_TRIANGLES, g.count, GLES30.GL_UNSIGNED_SHORT, 0, all); continue }
-            if ((k.h > limit && !k.deco) != tall) continue
-            for (l in 0..2) { val n = cnt[b + l]; if (n == 0) continue; val g = (if (l == 0) near else if (l == 1) far else mini)[k.index]!!; attribs(g, start[b + l]); GLES30.glDrawElementsInstanced(GLES30.GL_TRIANGLES, g.count, GLES30.GL_UNSIGNED_SHORT, 0, n) }
+            for (l in 0..2) { val n = cnt[b + l]; if (n == 0) continue; val g = model(k.index, l); attribs(g, start[b + l]); GLES30.glDrawElementsInstanced(GLES30.GL_TRIANGLES, g.count, GLES30.GL_UNSIGNED_SHORT, 0, n) }
         }
     }
 
