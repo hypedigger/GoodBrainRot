@@ -95,8 +95,8 @@ internal class WingStage {
                 fov = (if (tall) 68f else 58f) + 9f * kick
                 // le départ, vu de face : l'enfant sourit, puis la caméra passe derrière lui et lui laisse les rênes
                 if (s.state == WingSim.State.FLY && lead < LEAD) {
-                    lead += dt * (if (s.holding) 1.7f else 1f); val u = sat(lead / LEAD); val w = step01(0.42f, 1f, u); val a0 = 2.62f * (1f - w); val r = mix(if (tall) 10.8f else 8.4f, back, w); val q = step01(0.72f, 1f, u); val h = mix(1.5f + 1.2f * u, high, w)
-                    ce.x = mix(s.x + sin(a0) * r, ce.x, q); ce.y = mix(s.y + h, ce.y, q); ce.z = mix(-s.t + cos(a0) * r, -c, q); val g = step01(0.70f, 1f, u); cl.x = mix(s.x, cl.x, g); cl.y = mix(s.y + (if (tall) 0.3f else 0.7f), cl.y, g); cl.z = mix(-s.t - 0.3f, cl.z, g); fov = mix(if (tall) 58f else 50f, fov, w); thin = if (u < 0.9f) 0f else thin
+                    lead += dt * (if (s.holding) 1.7f else 1f); val u = sat(lead / LEAD); val w = step01(0.38f, 0.90f, u); val a0 = 2.62f * (1f - w); val r = mix(if (tall) 10.8f else 8.4f, back, w); val q = step01(0.72f, 1f, u); val h = mix(1.5f + 1.2f * u, high, w)
+                    ce.x = mix(s.x + sin(a0) * r, ce.x, q); ce.y = mix(s.y + h, ce.y, q); ce.z = mix(-s.t + cos(a0) * r, -c, q); val g = step01(0.78f, 1f, u); cl.x = mix(s.x, cl.x, g); cl.y = mix(s.y + (if (tall) 0.3f else 0.7f), cl.y, g); cl.z = mix(-s.t - 0.3f, cl.z, g); fov = mix(if (tall) 58f else 50f, fov, w); thin = if (u < 0.9f) 0f else thin
                 }
                 s.hands = lead >= LEAD * 0.86f
                 // l'arrivée, vue de face : le dragon vient vers nous et se pose
