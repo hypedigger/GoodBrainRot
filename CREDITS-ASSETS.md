@@ -405,6 +405,17 @@ repository, without AI.
 | `enemy_a.webp`, `enemy_b.webp` | [Pixel Shmup](https://kenney.nl/assets/pixel-shmup) | Kenney | CC0 |
 | `ic_story_popup.webp`, `ic_story_evening.webp` (menu icons of the story corner) | Original drawing (`scripts/make_story_icons.py`) | — | repository licence |
 
+## The little laboratory
+
+<!-- app: group=sprites dir=lab changes=none -->
+
+The bench, the volcano, the glassware and every other object are modelled, and their textures painted, by code of this
+repository: no downloaded model, photo or texture.
+
+| Local file | Source | Author | License |
+|---|---|---|---|
+| `*.jpg` | Original (`scripts/make_lab_textures.py`) | — | repository licence |
+
 ## Ember Wings (dragon flight game)
 
 <!-- app: group=sprites dir=dragon changes=none -->
