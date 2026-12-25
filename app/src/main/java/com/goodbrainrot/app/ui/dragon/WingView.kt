@@ -58,7 +58,7 @@ internal class WingRenderer(ctx: Context, val stage: WingStage) : GLSurfaceView.
         if (failed) { GLES30.glClearColor(0.62f, 0.72f, 0.84f, 1f); GLES30.glClear(GLES30.GL_COLOR_BUFFER_BIT); return }
         // la toute première fois, on mesure quelques images derrière la photo du pays et on choisit le palier avant de rien montrer
         val probing = probe in 0..PROBE && stage.covered && engine.landed; val sample = probing || (shown && ++frame % 20 == 0); var t0 = 0L; if (sample) { GLES30.glFinish(); t0 = System.nanoTime() }
-        try { stage.hold = engine.busy; stage.update(dt); val t1 = System.nanoTime(); if (engine.draw()) { shown = true; if (!probing) place = stage.sim?.index ?: -1 }; if (sample) { GLES30.glFinish(); val e = System.nanoTime(); if (probing) probed((e - t0) / 1e6f) else adapt((e - t0) / 1e6f, (t1 - t0) / 1e6f) } } catch (e: Throwable) { Log.e(TAG, "frame", e); failed = true }
+        try { stage.hold = engine.busy; stage.update(dt); val t1 = System.nanoTime(); if (engine.draw()) { shown = true; if (probe !in 0..PROBE) place = stage.sim?.index ?: -1 }; if (sample) { GLES30.glFinish(); val e = System.nanoTime(); if (probing) probed((e - t0) / 1e6f) else adapt((e - t0) / 1e6f, (t1 - t0) / 1e6f) } } catch (e: Throwable) { Log.e(TAG, "frame", e); failed = true }
     }
     private var probe = if (prefs.contains("tier2")) -1 else 0; private var sum = 0f
     private fun probed(ms: Float) {
