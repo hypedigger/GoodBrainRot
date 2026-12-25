@@ -127,6 +127,12 @@ internal class Beast(val look: Buddy, val growth: Int, detail: Float = 1f) {
     /** Rayon du tronc, par tranches de hauteur : les pattes et l'écharpe passent devant, jamais au travers. */
     private val hull = FloatArray(24) { i -> val y = i * 0.06f; val torso = a.body.filter { it.bone <= Bone.CHEST }; var r = 0f; while (r < 0.6f && blend(torso, 0f, y, r) < 0f) r += 0.01f; r }
     private fun girth(y: Float): Float { val q = (y / 0.06f).coerceIn(0f, 22.99f); val i = q.toInt(); return hull[i] + (hull[i + 1] - hull[i]) * (q - i) }
+    /** Le devant du tronc tel qu'il est, ni rond ni régulier : son rayon par hauteur (6 cm) et par angle depuis le milieu (15 degrés, jusqu'aux flancs). */
+    private val front = FloatArray(24 * 7) { i -> val y = i / 7 * 0.06f; val an = i % 7 * 0.2618f; val torso = a.body.filter { it.bone <= Bone.CHEST }; val sx = sin(an); val sz = cos(an); var r = 0f; while (r < 0.7f && blend(torso, sx * r, y, sz * r) < 0f) r += 0.01f; r }
+    /** Pose un bout de tissu devant la peau, à [air] d'elle ; vrai s'il a bougé. */
+    fun drape(p: FloatArray, air: Float): Boolean { if (p[2] <= 0f) return push(p, air); val d = sqrt(p[0] * p[0] + p[2] * p[2]); if (d < 1e-3f) return push(p, air)
+        val u = (kotlin.math.atan2(abs(p[0]), p[2]) / 0.2618f).coerceIn(0f, 5.999f); val q = (p[1] / 0.06f).coerceIn(0f, 22.99f); val i = u.toInt(); val j = q.toInt(); fun at(j: Int) = front[j * 7 + i] + (front[j * 7 + i + 1] - front[j * 7 + i]) * (u - i)
+        val r = at(j) + (at(j + 1) - at(j)) * (q - j) + air; if (d >= r || r <= air) return false; p[0] *= r / d; p[2] *= r / d; return true }
     /** Écarte [p] (repère du tronc) de la peau, de [air] ; vrai s'il a bougé. */
     fun push(p: FloatArray, air: Float): Boolean { val r = girth(p[1]) + air; val d = sqrt(p[0] * p[0] + p[2] * p[2]); if (d >= r || r <= air) return false; if (d < 1e-3f) p[2] = r else { p[0] *= r / d; p[2] *= r / d }; return true }
     private val q3 = FloatArray(3)

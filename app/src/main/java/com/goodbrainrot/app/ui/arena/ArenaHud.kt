@@ -78,9 +78,9 @@ import kotlin.math.sin
 internal val ArenaInk = Color(0xFF3B2C20)
 private val GOLD = Color(0xFFF0B63A)
 
-/** Tout ce qui se joue au-dessus de la scène ; [oneButton] : un seul bouton qui fait ce qu'il faut (petits) ; [teach] : premiers matchs, la voix dit quoi faire. */
+/** Tout ce qui se joue au-dessus de la scène ; [k] : grossissement (tablette) ; [oneButton] : un seul bouton qui fait ce qu'il faut (petits) ; [teach] : premiers matchs, la voix dit quoi faire. */
 @Composable
-internal fun ArenaHud(scene: ArenaScene, mine: Buddy, foe: Buddy, oneButton: Boolean, teach: Boolean, wide: Boolean, room: Dp) {
+internal fun ArenaHud(scene: ArenaScene, mine: Buddy, foe: Buddy, oneButton: Boolean, teach: Boolean, wide: Boolean, room: Dp, k: Float) {
     val tick = remember { mutableLongStateOf(0L) }; val view = LocalView.current
     var banner by remember { mutableStateOf<Shout?>(null) }; var bannerId by remember { mutableIntStateOf(0) }
     var power by remember { mutableStateOf(Power.START) }; var phase by remember { mutableStateOf(Phase.INTRO) }
@@ -96,11 +96,11 @@ internal fun ArenaHud(scene: ArenaScene, mine: Buddy, foe: Buddy, oneButton: Boo
     val key: Dp = if (wide) minOf(112.dp, room * 0.30f) else if (room < 380.dp) 104.dp else if (room > 700.dp) 150.dp else 122.dp
     Box(Modifier.fillMaxSize()) {
         // les jauges, sous la barre du haut ; elles laissent la place à la fête
-        if (phase != Phase.PARTY) Row(Modifier.align(Alignment.TopCenter).onGloballyPositioned { val all = view.height; if (all > 0) scene.roof = (it.boundsInWindow().bottom / all).coerceIn(0f, 0.4f) }.padding(top = if (wide) 2.dp else 62.dp, start = if (wide) 70.dp else 12.dp, end = 12.dp).widthIn(max = if (wide) 860.dp else 640.dp).fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(if (wide) maxOf(40.dp, room * 0.42f - 90.dp) else 12.dp)) {
+        if (phase != Phase.PARTY) Row(Modifier.align(Alignment.TopCenter).onGloballyPositioned { val all = view.height; if (all > 0) scene.roof = (it.boundsInWindow().bottom / all).coerceIn(0f, 0.4f) }.padding(top = if (wide) 2.dp else 62.dp / k, start = if (wide) 70.dp / k else 12.dp, end = 12.dp).widthIn(max = if (wide) 860.dp else 640.dp).fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(if (wide) maxOf(40.dp, room * 0.42f - 90.dp) else 12.dp)) {
             Giggle(mine, tick, { scene.laughMe }, { scene.energy }, false, wide, Modifier.weight(1f)); Giggle(foe, tick, { scene.laughFoe }, { scene.foeEnergy }, true, wide, Modifier.weight(1f))
         }
         // l'annonce : de quel pouvoir il s'agit, et d'où il vient
-        banner?.let { b -> key(bannerId) { Banner(b, if (wide) Modifier.align(Alignment.BottomCenter).padding(bottom = 14.dp, start = key * 1.3f, end = key * 1.3f) else Modifier.align(Alignment.TopCenter).padding(top = 128.dp, start = 14.dp, end = 14.dp)) } }
+        banner?.let { b -> key(bannerId) { Banner(b, if (wide) Modifier.align(Alignment.BottomCenter).padding(bottom = 14.dp, start = key * 1.3f, end = key * 1.3f) else Modifier.align(Alignment.TopCenter).padding(top = 66.dp + 62.dp / k, start = 14.dp, end = 14.dp)) } }
         if (phase == Phase.INTRO) Intro(mine, foe, tick, Modifier.align(Alignment.Center))
         if (phase == Phase.FIGHT) {
             val pad = if (wide) 10.dp else 14.dp
