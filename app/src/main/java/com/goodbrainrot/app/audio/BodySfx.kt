@@ -57,9 +57,10 @@ object BodySfx {
     fun surge() = alone(FLOW)
     fun ideas() = alone(IDEA)
     fun cell() { one(CELL) }
-    /** « Lub », puis « dub » : [near] = 1 devant le cœur, 0 au loin. */
-    fun lub(near: Float) { one(LUB, 0.25f + 0.75f * near, priority = 2) }
-    fun dub(near: Float) { one(DUB, 0.25f + 0.75f * near, priority = 2) }
+    /** « Lub », puis « dub » : [near] = 1 au ras du cœur, 0,62 à l'arrêt, 0 au loin. */
+    private fun beat(near: Float) = minOf(1f, 0.25f + 1.05f * near)
+    fun lub(near: Float) { one(LUB, beat(near), priority = 2) }
+    fun dub(near: Float) { one(DUB, beat(near), priority = 2) }
     fun leave() = alone(GO)
     fun arrive() { one(LAND) }
     val breath = BreathVoice({ inward -> Sfx.playEx((if (inward) IN else OUT).next(), 0f, near(), 2) }, { id, v -> Sfx.setStreamVolume(id, v) }, { Sfx.stopStream(it) })
