@@ -110,12 +110,12 @@ void main() {
   if (l == 0) alb *= mix(vec3(0.40, 0.29, 0.21), vec3(1.22, 1.20, 1.16), clamp(t.b * 1.12, 0.0, 1.0)); else alb *= mix(1.0, 0.45 + 1.0 * t.b, SH[l]); alb *= 0.90 + 0.22 * big.b;
   float dummy = bump; if (uTint.w > 1.5) wet(vW, alb, ro, bump, ao);
   // dans l'aquarium : sous l'eau, juste au-dessus de la ligne d'eau (mouillé), ou au sec dans le creux du bateau
-  bool wetb = inPond(vW) && uAir < 0.5; if (uAir > 1.5 && inPond(vW)) { vec3 ln = g * mat3(uM); wetb = !(ln.y > 0.55 || dot(ln.xz, vO.xz) < 0.0); } float rise = 9.0; if (wetb) { rise = vW.y - uPondB.y - sea(vW.xz).x; float k = smoothstep(0.075, 0.02, rise); alb *= 1.0 - 0.38 * k; ro = mix(ro, 0.16, 0.75 * k); bump *= 1.0 - 0.6 * k; }
+  bool wetb = inPond(vW) && uAir < 0.5; if (uAir > 1.5 && inPond(vW)) { vec3 ln = g * mat3(uM); wetb = !(ln.y > 0.55 || dot(ln.xz, vO.xz) < 0.0); } float rise = 9.0; if (wetb) { rise = vW.y - uPondB.y - sea(vW.xz).x; float k = smoothstep(0.075, 0.02, rise); alb *= 1.0 - 0.38 * k; float dip = smoothstep(0.0, -0.06, rise); ro = mix(ro, mix(0.16, 0.80, dip * (1.0 - vM.z)), 0.75 * k); bump *= 1.0 - 0.6 * k; alb = max(mix(vec3(dot(alb, vec3(0.30, 0.55, 0.15))), alb, 1.0 + 0.40 * dip), vec3(0.0)); }
   vec3 n = bumped(g, vW, uv, (t.rg - 0.5) * bump); float tight; vec4 by = near4(vW, tight); float low = exp(-max(vW.y, 0.0) * 2.2); float under = clamp(0.5 - g.y * 0.6, 0.0, 1.0); ao *= 1.0 - 0.62 * under * low;
   vec3 c = surface(alb, mix(vec3(0.04), alb, vM.z), ro, vM.z, n, g, vW, ao, 0.0); c += alb * (1.0 - vM.z) * uKeyC * vec3(0.30, 0.17, 0.09) * pool(vW) * under * low * 0.55; c += uGlow.rgb * uGlow.a * vC.rgb;
-  if (rise < 0.0) { float d = min(-rise, 1.4); vec2 q = vW.xz + uKey.xz / uKey.y * d * 0.7; float up = clamp(n.y * 0.65 + 0.35, 0.0, 1.0); c = c * 0.80 + (alb * (1.0 - 0.6 * vM.z) + 0.02) * uKeyC * vec3(0.80, 1.0, 0.98) * pool(vW) * dapple(q) * up * (0.35 + 0.65 * smoothstep(0.0, 0.5, d)) * 0.62; }
+  if (rise < 0.0) { float d = min(-rise, 1.4); vec2 q = vW.xz + uKey.xz / uKey.y * d * 0.7; float up = clamp(n.y * 0.65 + 0.35, 0.0, 1.0); c = c * 0.80 + (alb * (1.0 - 0.6 * vM.z) + 0.004) * uKeyC * vec3(0.92, 1.0, 0.92) * pool(vW) * dapple(q) * up * (0.35 + 0.65 * smoothstep(0.0, 0.5, d)) * 0.62; }
   if (rise < 9.0) c += (uKeyC * pool(vW) * vec3(0.10, 0.13, 0.13) + sky(vec3(0.0, 1.0, 0.0)) * 0.35) * exp(-rise * rise * 9000.0);
-  if (uAir < 0.5 || wetb) c = pond(c, vW, uAir < -0.5 || !inPond(vW) ? 1.0 : 0.42);
+  if (uAir < 0.5 || wetb) c = pond(c, vW, uAir < -0.5 || !inPond(vW) ? 1.0 : 0.13);
   o = vec4(film(c), coc(vW));
 }
 """
