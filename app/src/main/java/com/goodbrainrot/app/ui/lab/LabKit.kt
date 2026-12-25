@@ -34,15 +34,28 @@ internal fun fbm(x: Float, y: Float, oct: Int, s: Int = 0): Float { var r = 0f; 
 
 /** Un objet prêt à dessiner : 32 octets par point (place, normale, trame, couleur + creux, matière). */
 internal class Mesh(val v: ByteBuffer, val i: ByteBuffer, val nv: Int, val ni: Int, val lo: FloatArray, val hi: FloatArray) {
-    var vao = 0; var gen = -1
-    companion object { const val STRIDE = 32 }
+    var vao = 0; var gen = -1; /** Ses deux tampons sur la carte ; la dernière image où il a servi. */ val buf = IntArray(2); var used = 0
+    /** La recette, pour en refaire un plus léger ([small]) : environ moitié moins de facettes. */
+    var recipe: (Shaper.() -> Unit)? = null; var offs: List<Float> = emptyList(); @Volatile var small: Mesh? = null; private var asked = false
+    /** Le plus léger s'il est prêt ; sinon le demande, et sert le plein en attendant. */
+    fun light(): Mesh { small?.let { return it }; if (!asked && recipe != null) { asked = true; MAKER.execute { small = thin() } }; return this }
+    private fun thin(): Mesh { val f = recipe ?: return this; val s = Shaper(FINE, offs); s.f(); val m = s.build(); return if (m.ni < ni) m else this }
+    companion object {
+        const val STRIDE = 32; private const val FINE = 0.70f
+        /** Un seul fil, qui s'éteint tout seul quand il n'a plus rien à façonner. */
+        private val MAKER = java.util.concurrent.ThreadPoolExecutor(1, 1, 2L, java.util.concurrent.TimeUnit.SECONDS, java.util.concurrent.LinkedBlockingQueue()) { r -> Thread(r, "lab-thin").apply { isDaemon = true; priority = Thread.MIN_PRIORITY + 1 } }.apply { allowCoreThreadTimeOut(true) }
+    }
 }
 
 /** Les matières : le numéro est celui de l'image dans la planche. */
 internal object Mat { const val WOOD = 0; const val STEEL = 1; const val ROCK = 2; const val FOAM = 3; const val FIBRE = 4; const val CLAY = 5; const val DUST = 6; const val MOSS = 7
     val FILES = arrayOf("wood", "steel", "rock", "foam", "fibre", "clay", "dust", "moss") }
 
-internal class Shaper {
+/** [fine] : 1, ou moins pour un modèle plus léger ; [again] : les décalages de trame du modèle plein, pour que les veines du bois tombent au même endroit. */
+internal class Shaper(private val fine: Float = 1f, private val again: List<Float>? = null) {
+    val offs = ArrayList<Float>()
+    /** Nombre de facettes : [n] pour le modèle plein, moins pour le léger, jamais sous [least]. */
+    fun cut(n: Int, least: Int, k: Float = fine): Int = if (fine >= 1f) n else min(n, max(least, (n * k + 0.5f).toInt()))
     private var pv = FloatArray(3 * 4096); private var pu = FloatArray(2 * 4096); private var pc = IntArray(4096); private var pa = FloatArray(4096); private var np = 0
     private var tr = IntArray(3 * 8192); private var nt = 0
     private var ov = ByteBuffer.allocateDirect(32 * 8192).order(ByteOrder.nativeOrder()); private var oi = ByteBuffer.allocateDirect(4 * 24576).order(ByteOrder.nativeOrder()); private var nv = 0; private var ni = 0
@@ -80,7 +93,8 @@ internal class Shaper {
         if (close) done()
     }
     /** Pièce tournée : [p] = rayon, hauteur, … du bas vers le haut par l'extérieur. [wob] déforme le rayon. */
-    fun lathe(vararg p: Float, seg: Int = 40, wob: ((a: Float, y: Float) -> Float)? = null) {
+    fun lathe(vararg p: Float, seg: Int = 40, least: Int = 16, wob: ((a: Float, y: Float) -> Float)? = null) = turn(p, cut(seg, least, fine * fine), wob)
+    private fun turn(p: FloatArray, seg: Int, wob: ((a: Float, y: Float) -> Float)?) {
         val n = p.size / 2; val len = FloatArray(n); var rm = 0.01f; for (k in 1 until n) { len[k] = len[k - 1] + sqrt((p[2 * k] - p[2 * k - 2]).let { it * it } + (p[2 * k + 1] - p[2 * k - 1]).let { it * it }) }; for (k in 0 until n) rm = max(rm, p[2 * k])
         val round = max(1f, floor(TAU * rm * tile + 0.5f)) / tile; val b = np
         for (j in 0 until n) for (i in 0..seg) { val a = i * TAU / seg; val r = p[2 * j] * (wob?.invoke(a, p[2 * j + 1]) ?: 1f); point(sn(a) * r, p[2 * j + 1], cs(a) * r, i / seg.toFloat() * round, len[j]) }
@@ -89,9 +103,9 @@ internal class Shaper {
     }
     /** Bloc aux arêtes arrondies, posé au milieu. Le fil du bois suit le plus long côté. */
     fun box(w: Float, h: Float, d: Float, r: Float = 0.02f, fine: Int = 3, warp: ((FloatArray) -> Unit)? = null) {
-        val s = floatArrayOf(w / 2, h / 2, d / 2); val rr = min(r, min(s[0], min(s[1], s[2])) * 0.999f); val o = FloatArray(3); val long = if (w >= h && w >= d) 0 else if (h >= d) 1 else 2; val off = rnd(np + nv, 5)
+        val nr = if (warp == null) cut(fine, 1, 0.67f) else fine; val s = floatArrayOf(w / 2, h / 2, d / 2); val rr = min(r, min(s[0], min(s[1], s[2])) * 0.999f); val o = FloatArray(3); val long = if (w >= h && w >= d) 0 else if (h >= d) 1 else 2; val off = again?.getOrNull(offs.size) ?: rnd(np + nv, 5); offs.add(off)
         for (ax in 0..2) for (sg in intArrayOf(1, -1)) {
-            val a = (ax + 1) % 3; val c = (ax + 2) % 3; val cu = cuts(s[a], rr, fine); val cv = cuts(s[c], rr, fine); val b = np
+            val a = (ax + 1) % 3; val c = (ax + 2) % 3; val cu = cuts(s[a], rr, nr); val cv = cuts(s[c], rr, nr); val b = np
             for (y in cv) for (x in cu) {
                 o[ax] = s[ax] * sg; o[a] = x * sg; o[c] = y; val q = FloatArray(3) { o[it].coerceIn(-(s[it] - rr), s[it] - rr) }; var dx = o[0] - q[0]; var dy = o[1] - q[1]; var dz = o[2] - q[2]; val l = max(1e-6f, sqrt(dx * dx + dy * dy + dz * dz)); dx *= rr / l; dy *= rr / l; dz *= rr / l
                 val e = floatArrayOf(q[0] + dx, q[1] + dy, q[2] + dz); warp?.invoke(e); val u: Float; val v: Float
@@ -103,10 +117,11 @@ internal class Shaper {
         done()
     }
     private fun cuts(h: Float, r: Float, n: Int): FloatArray { val c = FloatArray(2 * n + 2); for (k in 0..n) { val t = k / n.toFloat() * (PI / 4).toFloat(); val x = h - r + r * kotlin.math.tan(t.toDouble()).toFloat(); c[n + 1 + k] = x; c[n - k] = -x }; return c }
-    fun ball(rx: Float, ry: Float = rx, rz: Float = rx, seg: Int = 28, wob: ((Float, Float, Float) -> Float)? = null) = sheet(seg, seg * 2 / 3) { u, v, o ->
+    fun ball(rx: Float, ry: Float = rx, rz: Float = rx, seg: Int = 28, wob: ((Float, Float, Float) -> Float)? = null) = sheet(cut(seg, 14), cut(seg, 14) * 2 / 3) { u, v, o ->
         val a = u * TAU; val b = (v - 0.5f) * PI.toFloat(); val x = cs(b) * sn(a); val y = sn(b); val z = cs(b) * cs(a); val k = wob?.invoke(x, y, z) ?: 1f; o[0] = x * rx * k; o[1] = y * ry * k; o[2] = z * rz * k; o[3] = u * max(1f, floor(TAU * rx * tile + 0.5f)) / tile; o[4] = v * PI.toFloat() * ry }
     /** Un fil le long des points [p] (x, y, z, …), adouci ; [r] : rayon selon l'avancée. */
-    fun tube(p: FloatArray, seg: Int = 12, steps: Int = 48, loop: Boolean = false, caps: Boolean = true, flat: Float = 1f, r: (Float) -> Float) {
+    fun tube(p: FloatArray, seg: Int = 12, steps: Int = 48, loop: Boolean = false, caps: Boolean = true, flat: Float = 1f, r: (Float) -> Float) = pipe(p, cut(seg, 8), cut(steps, 10), loop, caps, flat, r)
+    private fun pipe(p: FloatArray, seg: Int, steps: Int, loop: Boolean, caps: Boolean, flat: Float, r: (Float) -> Float) {
         val n = p.size / 3; val c = FloatArray((steps + 1) * 3); for (k in 0..steps) curve(p, n, k / steps.toFloat(), loop, c, k * 3)
         // un repère qui glisse sans se tordre
         var nx = 0f; var ny = 1f; var nz = 0f; val b = np; var run = 0f; val t = FloatArray(3)
@@ -164,7 +179,7 @@ internal class Shaper {
     private fun grow(b: ByteBuffer): ByteBuffer { val n = ByteBuffer.allocateDirect(b.capacity() * 2).order(ByteOrder.nativeOrder()); b.flip(); n.put(b); return n }
     fun build(): Mesh { done(); val a = ByteBuffer.allocateDirect(ov.position()).order(ByteOrder.nativeOrder()); ov.flip(); a.put(ov); a.flip(); val b = ByteBuffer.allocateDirect(oi.position()).order(ByteOrder.nativeOrder()); oi.flip(); b.put(oi); b.flip(); return Mesh(a, b, nv, ni, lo, hi) }
 }
-internal fun shape(f: Shaper.() -> Unit): Mesh = Shaper().apply(f).build()
+internal fun shape(f: Shaper.() -> Unit): Mesh { val s = Shaper(); s.f(); return s.build().also { it.recipe = f; it.offs = s.offs } }
 internal fun blend(a: Int, b: Int, t: Float): Int { val k = sat(t); fun c(s: Int) = (((a shr s) and 255) * (1 - k) + ((b shr s) and 255) * k + 0.5f).toInt() shl s
     return c(16) or c(8) or c(0) }
 

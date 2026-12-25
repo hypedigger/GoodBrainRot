@@ -64,9 +64,9 @@ internal class LabStage(start: Lab = Lab.VOLCANO) {
     @Volatile var messy = false; private set
     /** Sans rien faire depuis (secondes). */
     var idle = 0f
-    /** Part du haut de l'écran à laisser libre : barre du système (elle avale les touchers), et bandeau quand l'écran est debout. */
+    /** Part du haut de l'écran à laisser libre : barre du système (elle avale les touchers) et boutons. */
     @Volatile var top = 0f
-    /** Et du bas : la barre de navigation. */
+    /** Et du bas : la barre de navigation, et la phrase quand l'écran est debout (elle se pose sur le tiroir). */
     @Volatile var bottom = 0f
 
     // ---- le doigt : posé par le fil de l'écran, lu par celui de l'image
@@ -100,7 +100,7 @@ internal class LabStage(start: Lab = Lab.VOLCANO) {
         var d = max(l.halfW / (aspect * t), l.halfH / t); val z1 = if (tall) 3.50f else 2.30f; val sy = shelfY + 0.60f - l.y; val sz = SHELF_Z - l.z; val fz = z1 - l.z
         for (k in 0 until 60) {
             val least = sy * cs(a) - sz * sn(a) - (1f - 2f * top) * (d - sy * sn(a) - sz * cs(a)) * t; val most = -l.y * cs(a) - fz * sn(a) + (1f - 2f * bottom) * (d + l.y * sn(a) - fz * cs(a)) * t
-            if (least <= most || least <= 0f) { lift = max(0f, least); return d }; lift = max(0f, (least + most) / 2); d *= 1.015f
+            if (least <= most || !tall && least <= 0f) { lift = if (tall) min(max(0f, least), most) else max(0f, least); return d }; lift = max(0f, (least + most) / 2); d *= 1.015f
         }
         return d
     }
