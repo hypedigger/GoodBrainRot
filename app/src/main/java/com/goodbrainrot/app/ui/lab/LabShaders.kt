@@ -1,0 +1,207 @@
+package com.goodbrainrot.app.ui.lab
+
+// ===========================================================================
+// « Le petit laboratoire » — les programmes de la carte graphique (OpenGL ES 3.0).
+//
+// Une seule lumière porte des ombres : la lampe chaude au-dessus de l'établi, dont l'ombre est nette au contact et s'adoucit en
+// s'éloignant. Le reste vient de la pièce elle-même, filmée une fois en cube : elle éclaire les creux, se reflète dans les métaux
+// et les verres, et sert de fond flou. Une petite carte vue de dessous donne l'ombre et la couleur que chaque objet pose sur le
+// bois. Les couleurs sortent développées ; le canal alpha garde le flou de profondeur.
+// ===========================================================================
+internal object LabShaders {
+    const val HEAD = "#version 300 es\nprecision highp float; precision highp int; precision highp sampler2D; precision highp sampler2DArray; precision highp sampler2DShadow; precision highp samplerCube;\n"
+    const val ENV_MAX = 6.0
+
+    private const val FRAME = """
+uniform mat4 uVP; uniform mat4 uSh; uniform vec3 uEye; uniform vec4 uKey; uniform vec3 uKeyC; uniform vec4 uPool; uniform vec4 uFocus; uniform vec4 uCoc; uniform float uTime; uniform vec4 uGrid; uniform vec4 uLampP[3]; uniform vec4 uLampC[3]; uniform vec4 uAoBox;
+float coc(vec3 p) { float d = dot(p - uEye, uFocus.xyz) - uFocus.w; return clamp(d > 0.0 ? (d - uCoc.x) * uCoc.y : (-d - uCoc.x) * uCoc.z, 0.0, 1.0); }
+/** Développe : hautes lumières douces, teintes vives gardées. */
+vec3 film(vec3 c) { vec3 t = (c * (2.40 * c + 0.05)) / (c * (2.30 * c + 0.60) + 0.13); float l = max(dot(c, vec3(0.27, 0.62, 0.11)), 1e-4); float m = (l * (2.40 * l + 0.05)) / (l * (2.30 * l + 0.60) + 0.13); return pow(clamp(mix(t, c * (m / l), 0.40), 0.0, 1.0), vec3(1.0 / 2.2)); }
+"""
+    /** La pièce, vue comme lumière. */
+    private const val ENV = """
+uniform samplerCube uEnv; uniform vec4 uSH[9];
+vec3 env(vec3 d, float rough) { vec3 c = textureLod(uEnv, d, rough * 5.0).rgb; return c * c * $ENV_MAX; }
+vec3 sky(vec3 n) { return max(uSH[0].rgb + uSH[1].rgb * n.y + uSH[2].rgb * n.z + uSH[3].rgb * n.x + uSH[4].rgb * (n.x * n.y) + uSH[5].rgb * (n.y * n.z) + uSH[6].rgb * (3.0 * n.z * n.z - 1.0) + uSH[7].rgb * (n.x * n.z) + uSH[8].rgb * (n.x * n.x - n.y * n.y), 0.0); }
+"""
+    private const val LIT = """
+uniform sampler2DShadow uShT; uniform sampler2D uShD; uniform sampler2D uAoN; uniform sampler2D uAoW;
+float ign(vec2 p) { return fract(52.9829189 * fract(dot(p, vec2(0.06711056, 0.00583715)))); }
+/** Ombre de la lampe : on cherche ce qui cache, puis on adoucit selon l'écart. */
+float shade(vec3 wp, vec3 n) {
+  float nl = dot(n, uKey.xyz); vec3 p = (uSh * vec4(wp + n * (0.012 + 0.02 * (1.0 - clamp(nl, 0.0, 1.0))), 1.0)).xyz * 0.5 + 0.5; if (p.x < 0.01 || p.y < 0.01 || p.x > 0.99 || p.y > 0.99) return 1.0; p.z = min(p.z, 0.9995) - 0.0004;
+  float an = ign(gl_FragCoord.xy) * 6.2832; vec2 r = vec2(cos(an), sin(an));
+#ifdef SOFT
+  float s = 0.0, k = 0.0; for (int i = 0; i < 10; i++) { float a = float(i) * 2.399963; float q = sqrt((float(i) + 0.5) / 10.0) * uPool.w; vec2 o = vec2(cos(a), sin(a)) * q; o = vec2(o.x * r.x - o.y * r.y, o.x * r.y + o.y * r.x); float z = textureLod(uShD, p.xy + o, 0.0).r; if (z < p.z) { s += z; k += 1.0; } }
+  if (k < 0.5) return 1.0; float w = clamp((p.z - s / k) * uPool.z, 0.0012, uPool.w); float t = 0.0;
+  for (int i = 0; i < 14; i++) { float a = float(i) * 2.399963 + 1.0; float q = sqrt((float(i) + 0.5) / 14.0) * w; vec2 o = vec2(cos(a), sin(a)) * q; o = vec2(o.x * r.x - o.y * r.y, o.x * r.y + o.y * r.x); t += texture(uShT, vec3(p.xy + o, p.z)); } return t / 14.0;
+#else
+  float w = 0.0035, t = 0.0; for (int i = 0; i < 5; i++) { float a = float(i) * 2.399963; vec2 o = vec2(cos(a), sin(a)) * sqrt((float(i) + 0.5) / 5.0) * w; o = vec2(o.x * r.x - o.y * r.y, o.x * r.y + o.y * r.x); t += texture(uShT, vec3(p.xy + o, p.z)); } return t / 5.0;
+#endif
+}
+/** Ce que les objets posés près d'ici cachent (a) et renvoient (rgb). */
+vec4 near4(vec3 wp, out float tight) { vec2 u = (wp.xz - uAoBox.xy) * uAoBox.zw; vec4 w = texture(uAoW, u); tight = texture(uAoN, u).a; return w; }
+/** La lampe fait une flaque de lumière : moins forte sur les bords de l'établi. */
+float pool(vec3 wp) { vec2 d = wp.xz - uPool.xy; float r = dot(d * vec2(0.80, 1.0), d * vec2(0.80, 1.0)); return 0.10 + 0.90 / (1.0 + r * r * 0.0100 + r * 0.085); }
+vec3 lamps(vec3 wp, vec3 n, float wrap) { vec3 s = vec3(0.0); for (int i = 0; i < 3; i++) { if (uLampP[i].w <= 0.0) continue; vec3 v = uLampP[i].xyz - wp; float d2 = dot(v, v); float a = max(1.0 - d2 * uLampP[i].w, 0.0); s += uLampC[i].rgb * a * a / (1.0 + d2 * 4.0) * max((dot(n, v) / sqrt(d2 + 0.001) + wrap) / (1.0 + wrap), 0.0); } return s; }
+float ggx(float nh, float a) { float a2 = a * a; float d = nh * nh * (a2 - 1.0) + 1.0; return a2 / (3.1416 * d * d); }
+/** Réponse d'une matière : [f0] reflet de face, [sh] ombre, [ao] creux. */
+vec3 surface(vec3 alb, vec3 f0, float ro, float metal, vec3 n, vec3 g, vec3 wp, float ao, float wrap) {
+  vec3 V = normalize(uEye - wp); vec3 L = uKey.xyz; vec3 H = normalize(L + V); float nl = max((dot(n, L) + wrap) / (1.0 + wrap), 0.0); float nv = max(dot(n, V), 0.02); float nh = max(dot(n, H), 0.0); float a = max(ro * ro, 0.012);
+  float sh = nl > 0.0 ? shade(wp, g) : 0.0; vec3 key = uKeyC * pool(wp) * sh; vec3 dif = alb * (1.0 - metal);
+  vec3 c = dif * (key * nl + sky(n) * ao + lamps(wp, n, wrap));
+  float k = (ro + 1.0) * (ro + 1.0) * 0.125; float vis = 0.25 / ((nl * (1.0 - k) + k) * (nv * (1.0 - k) + k)); vec3 F = f0 + (1.0 - f0) * pow(1.0 - max(dot(H, V), 0.0), 5.0); c += key * nl * F * min(ggx(nh, a) * vis, 24.0);
+  vec4 q = ro * vec4(-1.0, -0.0275, -0.572, 0.022) + vec4(1.0, 0.0425, 1.04, -0.04); float a4 = min(q.x * q.x, exp2(-9.28 * nv)) * q.x + q.y; vec2 ab = vec2(-1.04, 1.04) * a4 + q.zw;
+  vec3 R = reflect(-V, n); float so = clamp(pow(nv + ao, 1.0 + ro * 2.0) - 1.0 + ao, 0.0, 1.0) * mix(1.0, smoothstep(-0.35, 0.10, R.y + 0.25), 0.55); c += env(R, ro) * (f0 * ab.x + ab.y) * so; return c;
+}
+vec3 bumped(vec3 n, vec3 p, vec2 uv, vec2 s) { vec3 a = dFdx(p), b = dFdy(p); vec2 c = dFdx(uv), d = dFdy(uv); vec3 x = cross(b, n), y = cross(n, a); vec3 T = x * c.x + y * d.x, B = x * c.y + y * d.y; float k = max(dot(T, T), dot(B, B)); return k > 0.0 ? normalize(n - (T * s.x + B * s.y) * inversesqrt(k)) : n; }
+"""
+    /** La mousse telle que l'établi et le volcan la voient : épaisseur, trace mouillée, couleur. */
+    private const val WET = """
+uniform sampler2D uFoam; uniform sampler2D uDye; uniform vec4 uFoamK;
+float along(vec3 w) { return w.z < uFoamK.x ? w.z : uFoamK.x + max(-w.y, 0.0); }
+void wet(vec3 w, inout vec3 alb, inout float ro, inout float bump, inout float ao) { if (uFoamK.w < 0.5) return; vec2 u = (vec2(w.x, along(w)) - uGrid.xy) * uGrid.zw; if (u.x < 0.0 || u.y < 0.0 || u.x > 1.0 || u.y > 1.0) return; vec4 f = texture(uFoam, u); vec3 c = texture(uDye, u).rgb; float k = smoothstep(0.04, 0.30, f.a); alb = mix(alb, alb * (0.35 + 0.75 * c) + c * c * 0.10, k); ro = mix(ro, 0.10, k); bump *= 1.0 - 0.55 * k; ao *= 1.0 - 0.50 * smoothstep(-0.05, 0.03, f.r); }
+"""
+
+    // ------------------------------------------------------------------ objets
+    const val VS = HEAD + """
+layout(location = 0) in vec3 aP; layout(location = 1) in vec3 aN; layout(location = 2) in vec2 aU; layout(location = 3) in vec4 aC; layout(location = 4) in vec4 aM;
+uniform mat4 uVP; uniform mat4 uM; out vec3 vW; out vec3 vN; out vec2 vU; out vec4 vC; out vec4 vM; out vec3 vO;
+void main() { vec4 w = uM * vec4(aP, 1.0); vW = w.xyz; vN = mat3(uM) * aN; vU = aU; vC = aC; vM = aM; vO = aP; gl_Position = uVP * w; }
+"""
+    /** Pour les verres : la normale reste celle du bord, même là où un point n'est couvert qu'en partie. */
+    val VS_EDGE = VS.replace("out vec3 vW; out vec3 vN;", "centroid out vec3 vW; centroid out vec3 vN;")
+    const val SHADOW_FS = HEAD + "void main() {}"
+    /** Vue de dessous : la couleur de l'objet, d'autant plus forte qu'il est près du bois. */
+    const val AO_FS = HEAD + "in vec3 vW; in vec3 vN; in vec2 vU; in vec4 vC; in vec4 vM; in vec3 vO; uniform vec4 uTint; out vec4 o; void main() { float k = exp(-max(vW.y, 0.0) * 2.4) * uTint.a; vec3 c = vC.rgb * vC.rgb * uTint.rgb; o = vec4(c * k, k); }"
+
+    fun thingFs(soft: Boolean) = HEAD + (if (soft) "#define SOFT\n" else "") + FRAME + ENV + LIT + WET + """
+uniform sampler2DArray uMat; uniform vec4 uTint; uniform vec4 uGlow; uniform vec4 uCut; in vec3 vW; in vec3 vN; in vec2 vU; in vec4 vC; in vec4 vM; in vec3 vO; out vec4 o;
+const float SH[8] = float[8](0.80, 0.20, 0.70, 0.60, 0.22, 0.30, 0.08, 0.80);
+void main() {
+  if (dot(uCut.xyz, vW) > uCut.w) discard; vec3 g = normalize(vN); bool cap = !gl_FrontFacing; if (cap) g = dot(uCut.xyz, uCut.xyz) > 0.1 ? uCut.xyz : -g; int l = int(vM.x * 255.0 + 0.5); vec2 uv = cap && dot(uCut.xyz, uCut.xyz) > 0.1 ? vW.xz * 1.3 : vU; vec3 t = texture(uMat, vec3(uv, vM.x * 255.0)).rgb; vec3 big = texture(uMat, vec3(uv * 0.23 + 0.31, 6.0)).rgb;
+  vec3 alb = vC.rgb * vC.rgb * uTint.rgb; float ro = clamp(vM.y + (t.b - 0.5) * (l == 1 ? 0.25 : -0.16) + (big.b - 0.4) * 0.20 * (1.0 - vM.y), 0.04, 1.0); float bump = vM.w * 2.0; float ao = vC.a * vC.a;
+  if (l == 0) alb *= mix(vec3(0.40, 0.29, 0.21), vec3(1.22, 1.20, 1.16), clamp(t.b * 1.12, 0.0, 1.0)); else alb *= mix(1.0, 0.45 + 1.0 * t.b, SH[l]); alb *= 0.90 + 0.22 * big.b;
+  float dummy = bump; if (uTint.w > 1.5) wet(vW, alb, ro, bump, ao);
+  vec3 n = bumped(g, vW, uv, (t.rg - 0.5) * bump); float tight; vec4 by = near4(vW, tight); float low = exp(-max(vW.y, 0.0) * 2.2); float under = clamp(0.5 - g.y * 0.6, 0.0, 1.0); ao *= 1.0 - 0.62 * under * low;
+  vec3 c = surface(alb, mix(vec3(0.04), alb, vM.z), ro, vM.z, n, g, vW, ao, 0.0); c += alb * (1.0 - vM.z) * uKeyC * vec3(0.30, 0.17, 0.09) * pool(vW) * under * low * 0.55; c += uGlow.rgb * uGlow.a * vC.rgb;
+  o = vec4(film(c), coc(vW));
+}
+"""
+    /** Le plateau de l'établi : sa propre image, sa cire usée, l'ombre et la couleur de ce qui est posé dessus. */
+    fun benchFs(soft: Boolean) = HEAD + (if (soft) "#define SOFT\n" else "") + FRAME + ENV + LIT + WET + """
+uniform sampler2D uTop; uniform sampler2D uTopN; uniform sampler2DArray uMat; uniform vec4 uTint; in vec3 vW; in vec3 vN; in vec2 vU; in vec4 vC; in vec4 vM; in vec3 vO; out vec4 o;
+void main() {
+  vec3 g = normalize(vN); vec3 a = texture(uTop, vU).rgb; vec3 t = texture(uTopN, vU).rgb; vec3 alb = pow(a, vec3(2.35, 2.25, 2.10)) * vec3(0.66, 0.68, 0.74); float ro = clamp(t.b * 1.05 - 0.06, 0.2, 1.0); float bump = 1.0; float ao = vC.a; wet(vW, alb, ro, bump, ao);
+  vec3 n = bumped(g, vW, vU, (t.rg - 0.5) * bump * 1.6 * vec2(fract(vU.x * 0.5) < 0.5 ? 1.0 : 1.0, 1.0)); float tight; vec4 w = near4(vW, tight); float top = smoothstep(0.6, 0.95, g.y); float occ = (1.0 - 0.62 * tight * top) * (1.0 - 0.72 * w.a * top); ao *= occ;
+  vec3 c = surface(alb, vec3(0.042), ro, 0.0, n, g, vW, ao, 0.0); c += alb * w.rgb / max(w.a, 0.05) * w.a * uKeyC * 0.34 * pool(vW) * top * (1.0 - 0.6 * tight);
+  o = vec4(film(c), coc(vW));
+}
+"""
+    // ------------------------------------------------------------------ la mousse
+    private const val CUBIC = """
+vec4 cubic(sampler2D m, vec2 u) { vec2 s = vec2(textureSize(m, 0)); vec2 p = u * s - 0.5; vec2 f = fract(p); p -= f; vec2 f2 = f * f, f3 = f2 * f; vec2 w0 = (1.0 - 3.0 * f + 3.0 * f2 - f3) / 6.0, w1 = (4.0 - 6.0 * f2 + 3.0 * f3) / 6.0, w3 = f3 / 6.0; vec2 g0 = w0 + w1, g1 = 1.0 - g0; vec2 a = (p - 0.5 + w1 / g0) / s, b = (p + 1.5 + w3 / g1) / s;
+  return (textureLod(m, a, 0.0) * g0.x + textureLod(m, vec2(b.x, a.y), 0.0) * g1.x) * g0.y + (textureLod(m, vec2(a.x, b.y), 0.0) * g0.x + textureLod(m, b, 0.0) * g1.x) * g1.y; }
+"""
+    /** Un quadrillage posé sur l'établi et le volcan : [uBase] donne le relief dessous (normale, hauteur), [uFoam] l'épaisseur montrée (négative : rien), sa pente, la trace mouillée. */
+    const val FOAM_VS = HEAD + CUBIC + """
+layout(location = 0) in vec2 aG; uniform mat4 uVP; uniform vec4 uGrid; uniform vec4 uFoamK; uniform sampler2D uFoam; uniform sampler2D uBase; out vec3 vW; out vec2 vG; out float vH; out vec3 vB;
+void main() {
+  vG = aG; vec4 b = textureLod(uBase, aG, 0.0); vec2 q = uGrid.xy + aG / uGrid.zw; vec3 n = normalize(b.xyz); vec3 p = q.y <= uFoamK.x ? vec3(q.x, b.w, q.y) : vec3(q.x, uFoamK.x - q.y, uFoamK.x + b.w); float d = cubic(uFoam, aG).r; vH = d; vB = n; vW = p + n * d; gl_Position = uVP * vec4(vW, 1.0);
+}
+"""
+    fun foamFs(soft: Boolean) = HEAD + (if (soft) "#define SOFT\n" else "") + CUBIC + FRAME + ENV + LIT + """
+const float K1 = 0.62, K2 = 1.8; uniform sampler2D uDye; uniform sampler2D uFlow; uniform sampler2D uFoam; uniform sampler2DArray uMat; uniform vec4 uFoamK; in vec3 vW; in vec2 vG; in float vH; in vec3 vB; out vec4 o;
+void main() {
+  if (vH < -0.045) discard; vec4 f = cubic(uFoam, vG); vec3 nb = normalize(vB); vec3 T1 = normalize(vec3(1.0, 0.0, 0.0) - nb * nb.x); vec3 T2 = cross(T1, nb); vec3 g = normalize(nb - T1 * f.g - T2 * f.b);
+  vec3 col = texture(uDye, vG).rgb; vec4 fl = texture(uFlow, vG); vec2 v = (fl.rg - 0.5) * 2.0; v = sign(v) * max(abs(v) - 0.01, 0.0); float age = fl.b;
+  // la trame suit le courant, sur trois plans : deux passages qui se relaient
+  vec3 V3 = (T1 * v.x + T2 * v.y) * 0.45; float a = fract(uTime * 0.8), b = fract(uTime * 0.8 + 0.5); float w = abs(2.0 * a - 1.0); vec3 p1 = vW - V3 * (a - 0.5), p2 = vW - V3 * (b - 0.5) + vec3(0.41, 0.23, 0.17); vec3 pw = pow(abs(g), vec3(4.0)); pw = max(pw / (pw.x + pw.y + pw.z) - 0.08, 0.0); pw /= pw.x + pw.y + pw.z;
+  vec3 slo = vec3(0.0); float tb = 0.0, ub = 0.0; float big = mix(1.0, 1.5, age);
+  if (pw.x > 0.0) { vec3 t = mix(texture(uMat, vec3(p1.zy * K1, 3.0)).rgb, texture(uMat, vec3(p2.zy * K1, 3.0)).rgb, w), u = mix(texture(uMat, vec3(p1.zy * K2, 3.0)).rgb, texture(uMat, vec3(p2.zy * K2, 3.0)).rgb, w); vec2 s = (t.rg - 0.5) * big + (u.rg - 0.5) * 0.9; slo += vec3(0.0, s.y, s.x) * pw.x; tb += t.b * pw.x; ub += u.b * pw.x; }
+  if (pw.y > 0.0) { vec3 t = mix(texture(uMat, vec3(p1.xz * K1, 3.0)).rgb, texture(uMat, vec3(p2.xz * K1, 3.0)).rgb, w), u = mix(texture(uMat, vec3(p1.xz * K2, 3.0)).rgb, texture(uMat, vec3(p2.xz * K2, 3.0)).rgb, w); vec2 s = (t.rg - 0.5) * big + (u.rg - 0.5) * 0.9; slo += vec3(s.x, 0.0, s.y) * pw.y; tb += t.b * pw.y; ub += u.b * pw.y; }
+  if (pw.z > 0.0) { vec3 t = mix(texture(uMat, vec3(p1.xy * K1, 3.0)).rgb, texture(uMat, vec3(p2.xy * K1, 3.0)).rgb, w), u = mix(texture(uMat, vec3(p1.xy * K2, 3.0)).rgb, texture(uMat, vec3(p2.xy * K2, 3.0)).rgb, w); vec2 s = (t.rg - 0.5) * big + (u.rg - 0.5) * 0.9; slo += vec3(s.x, s.y, 0.0) * pw.z; tb += t.b * pw.z; ub += u.b * pw.z; }
+  vec3 n = normalize(g - slo * 1.7); float cav = 0.44 + 0.38 * tb + 0.26 * ub;
+  float thin = 1.0 - smoothstep(0.0, 0.10, f.r); col *= col; col = mix(vec3(dot(col, vec3(0.3, 0.59, 0.11))), col, 1.04); col = max(col, 0.0); vec3 pale = mix(vec3(0.86, 0.84, 0.80), col, 0.80); vec3 alb = mix(pale, col * 0.80, clamp(0.30 + 0.75 * (1.0 - tb) + 0.40 * thin + 0.12 * age - 0.5 * fl.a, 0.0, 1.0)) * 0.86;
+  float ao = clamp(cav, 0.0, 1.0) * (0.55 + 0.45 * smoothstep(-0.02, 0.13, f.r)); float tight; vec4 by = near4(vW, tight);
+  vec3 c = surface(alb, vec3(0.030), 0.50 - 0.18 * thin, 0.0, n, g, vW, ao, 0.16);
+  // la lumière entre dans la mousse et ressort colorée
+  vec3 V = normalize(uEye - vW); float back = pow(max(dot(V, -normalize(uKey.xyz + g * 0.4)), 0.0), 2.0); c += col * (uKeyC * pool(vW) * (0.018 + 0.14 * back) + sky(-g) * 0.10) * (1.0 - 0.4 * thin); c += col * max(1.0 - cav, 0.0) * uKeyC * 0.05 * pool(vW) * smoothstep(-0.2, 0.5, dot(g, uKey.xyz));
+  o = vec4(film(c), coc(vW));
+}
+"""
+    // ------------------------------------------------------------------ verre, liquides, lumière
+    /** Verre mince : ce qu'il renvoie, et ses bords qui foncent. Mélange prémultiplié. */
+    fun glassFs() = HEAD + "#undef SOFT\n" + FRAME + ENV + LIT + """
+uniform sampler2DArray uMat; uniform vec4 uTint; uniform vec4 uGlow; centroid in vec3 vW; centroid in vec3 vN; in vec2 vU; in vec4 vC; in vec4 vM; in vec3 vO; out vec4 o;
+void main() {
+  vec3 n = normalize(vN); vec3 V = normalize(uEye - vW); bool back = !gl_FrontFacing; if (dot(n, V) < 0.0) n = -n; vec3 d = texture(uMat, vec3(vU * 0.6, 6.0)).rgb; n = normalize(n + (d.x - 0.5) * 0.05); float nv = max(dot(n, V), 0.0); float edge = smoothstep(0.0, 0.22, nv);
+  float F = 0.075 + 0.75 * pow(1.0 - max(nv, 0.10), 4.0) * (0.35 + 0.65 * edge); vec3 R = reflect(-V, n); vec3 c = env(R, 0.04 + 0.25 * d.b * d.b) * F * (back ? 0.5 : 1.0); vec3 H = normalize(uKey.xyz + V); float sh = shade(vW, n); c += uKeyC * pool(vW) * sh * min(ggx(max(dot(n, H), 0.0), 0.012), 60.0) * 0.045 * (back ? 0.4 : 1.0);
+  float e = pow(1.0 - nv, 2.2); vec3 tint = uTint.rgb * vC.rgb; float a = clamp(e * 0.55 * (0.5 + 0.5 * edge) + 0.02 + 0.03 * d.b, 0.0, 0.8) * (back ? 0.6 : 1.0) * vC.a; vec3 body = tint * (sky(n) * 0.22 + uKeyC * pool(vW) * 0.030 * sh) * a + vec3(0.10, 0.125, 0.15) * e * edge * (back ? 0.25 : 0.55); vec3 q = body + c;
+  o = vec4(film(q) * clamp(a + F + 0.35, 0.0, 1.0), clamp(a + F * 0.6, 0.0, 1.0));
+}
+"""
+    /** Liquide ou verre plein : on voit la scène au travers, déviée et teintée selon l'épaisseur. [uTint].a : épaisseur ; [uGlow] : indice, opacité, bulles. */
+    fun clearFs() = HEAD + FRAME + ENV + LIT + """
+uniform sampler2DArray uMat; uniform sampler2D uScene; uniform vec4 uTint; uniform vec4 uGlow; uniform vec4 uCut; centroid in vec3 vW; centroid in vec3 vN; in vec2 vU; in vec4 vC; in vec4 vM; in vec3 vO; out vec4 o;
+void main() {
+  if (dot(uCut.xyz, vW) > uCut.w) discard; vec3 n = normalize(vN); bool cut = dot(uCut.xyz, uCut.xyz) > 0.1; vec3 V = normalize(uEye - vW); if (cut && !gl_FrontFacing) n = uCut.xyz; if (dot(n, V) < 0.0) n = -n; float nv = max(dot(n, V), 0.0); vec3 T = refract(-V, n, 1.0 / uGlow.x); float th = uTint.a * vC.a * (0.25 + 0.75 * nv); vec4 q = uVP * vec4(vW + T * th * 1.3, 1.0); vec2 u = clamp(q.xy / q.w * 0.5 + 0.5, 0.002, 0.998); vec3 b = texture(uScene, u).rgb;
+  vec3 tr = pow(max(uTint.rgb, 0.001), vec3(th * 2.2)); float F = 0.03 + 0.97 * pow(1.0 - nv, 5.0); vec3 R = reflect(-V, n); float sh = shade(vW, n); vec3 H = normalize(uKey.xyz + V); vec3 c = env(R, 0.03) * F + uKeyC * pool(vW) * sh * min(ggx(max(dot(n, H), 0.0), 0.014), 50.0) * 0.045;
+  vec3 milk = uTint.rgb * (sky(n) + uKeyC * pool(vW) * (0.30 + 0.35 * max(dot(n, uKey.xyz), 0.0)) * sh); vec3 back = b * pow(tr, vec3(1.0 / 2.2)); vec3 r = mix(back, film(milk), uGlow.y); r = r * (1.0 - F * 0.8) + film(c) * (1.0 - r * 0.6); o = vec4(r, coc(vW));
+}
+"""
+    // ------------------------------------------------------------------ la pièce, filmée une fois
+    const val ROOM_FS = HEAD + """
+uniform sampler2DArray uMat; uniform vec4 uTint; uniform vec4 uGlow; uniform vec4 uRoomP[6]; uniform vec4 uRoomC[6]; uniform vec3 uFill; in vec3 vW; in vec3 vN; in vec2 vU; in vec4 vC; in vec4 vM; in vec3 vO; out vec4 o;
+void main() {
+  vec3 n = normalize(vN); vec3 t = texture(uMat, vec3(vU, vM.x * 255.0)).rgb; vec3 alb = vC.rgb * vC.rgb * uTint.rgb * (0.45 + 0.9 * t.b); n = normalize(n + vec3(t.r - 0.5, t.g - 0.5, 0.0) * vM.w); vec3 V = normalize(vec3(0.0, 1.2, 0.0) - vW); vec3 c = alb * uFill * (0.6 + 0.4 * n.y) * vC.a;
+  for (int i = 0; i < 6; i++) { vec3 v = uRoomP[i].xyz - vW; float d2 = dot(v, v); vec3 l = v / sqrt(d2 + 0.001); float a = 1.0 / (1.0 + d2 * uRoomP[i].w); vec3 H = normalize(l + V); c += uRoomC[i].rgb * a * (alb * max(dot(n, l), 0.0) * vC.a + mix(vec3(0.04), alb, vM.z) * pow(max(dot(n, H), 0.0), mix(90.0, 6.0, vM.y)) * 2.5 * (1.0 - vM.y)); }
+  c += uGlow.rgb * uGlow.a * vC.rgb; o = vec4(sqrt(clamp(c / $ENV_MAX, 0.0, 1.0)), 1.0);
+}
+"""
+    const val QUAD_VS = HEAD + "layout(location = 0) in vec2 aP; out vec2 vUv; void main() { vUv = aP * 0.5 + 0.5; gl_Position = vec4(aP, 0.0, 1.0); }"
+    /** Étale la pièce autour de chaque direction : le fond flou, puis les reflets de plus en plus mats. */
+    const val SMEAR_FS = HEAD + """
+in vec2 vUv; uniform samplerCube uEnv; uniform vec4 uFace[3]; uniform vec4 uK; out vec4 o;
+void main() { vec2 p = vUv * 2.0 - 1.0; vec3 d = normalize(uFace[0].xyz + uFace[1].xyz * p.x + uFace[2].xyz * p.y); vec3 x = normalize(cross(abs(d.y) < 0.95 ? vec3(0.0, 1.0, 0.0) : vec3(1.0, 0.0, 0.0), d)); vec3 y = cross(d, x); vec3 s = vec3(0.0); float w = 0.0; int n = int(uK.y);
+  for (int i = 0; i < n; i++) { float a = float(i) * 2.399963; float r = sqrt((float(i) + 0.5) / float(n)) * uK.x; float g = uK.w > 0.5 ? exp(-2.0 * float(i) / float(n)) : 1.0; vec3 q = d + (x * cos(a) + y * sin(a)) * r; vec3 c = textureLod(uEnv, q, uK.z).rgb; c = c * c; s += c * g; w += g; } o = vec4(sqrt(s / w), 1.0); }
+"""
+    const val BACK_VS = HEAD + "layout(location = 0) in vec2 aP; uniform vec4 uFace[3]; out vec3 vD; void main() { vD = uFace[0].xyz + uFace[1].xyz * aP.x + uFace[2].xyz * aP.y; gl_Position = vec4(aP, 0.99999, 1.0); }"
+    const val BACK_FS = HEAD + FRAME + "uniform samplerCube uEnv; in vec3 vD; out vec4 o; void main() { vec3 c = texture(uEnv, vD).rgb; o = vec4(film(c * c * $ENV_MAX), 0.0); }"
+
+    // ------------------------------------------------------------------ petites choses qui volent
+    /** Grains, gouttes, éclats : carrés face à l'œil. */
+    const val BIT_VS = HEAD + """
+layout(location = 0) in vec2 aP; layout(location = 5) in vec4 aI; layout(location = 6) in vec4 aJ; layout(location = 7) in vec4 aK; uniform mat4 uVP; uniform vec3 uRt; uniform vec3 uUp; out vec2 vP; out vec4 vC; out vec4 vK; out vec3 vW;
+void main() { vP = aP; vC = aJ; vK = aK; float c = cos(aK.y), s = sin(aK.y); vec2 q = vec2(aP.x, aP.y * aK.z); q = vec2(q.x * c - q.y * s, q.x * s + q.y * c); vW = aI.xyz + (uRt * q.x + uUp * q.y) * aI.w; gl_Position = uVP * vec4(vW, 1.0); }
+"""
+    const val BIT_FS = HEAD + FRAME + ENV + """
+in vec2 vP; in vec4 vC; in vec4 vK; in vec3 vW; uniform vec3 uRt; uniform vec3 uUp; out vec4 o;
+void main() {
+  float r = length(vP); int k = int(vK.x + 0.5); if (r > 1.0) discard; vec3 n = vec3(vP, sqrt(max(1.0 - r * r, 0.0))); vec3 fw = normalize(cross(uRt, uUp)); vec3 N = normalize(uRt * n.x + uUp * n.y + fw * n.z); vec3 col = vC.rgb * vC.rgb; float e = smoothstep(1.0, 0.86, r);
+  if (k == 0) { vec3 c = col * (sky(N) + uKeyC * max(dot(N, uKey.xyz) * 0.7 + 0.3, 0.0)); o = vec4(film(c), 1.0) * e * vC.a; }                                                              // grain, mousse
+  else if (k == 1) { vec3 V = normalize(uEye - vW); vec3 R = reflect(-V, N); float F = 0.05 + 0.95 * pow(1.0 - max(dot(N, V), 0.0), 4.0); vec3 c = col * (sky(N) * 0.6 + uKeyC * 0.25) + env(R, 0.05) * F + uKeyC * pow(max(dot(N, normalize(uKey.xyz + V)), 0.0), 160.0) * 3.0; o = vec4(film(c), 0.55 + 0.45 * F) * e * vC.a; o.rgb = film(c) * (0.55 + 0.45 * F) * e * vC.a; }  // goutte
+  else if (k == 2) { float ring = smoothstep(0.72, 0.95, r) * e; vec3 V = normalize(uEye - vW); vec3 c = env(reflect(-V, N), 0.02) * (0.08 + ring) + uKeyC * pow(max(dot(N, normalize(uKey.xyz + V)), 0.0), 220.0) * 4.0; vec3 f = film(c + col * ring * 0.5); float a = clamp(ring * 0.55 + 0.04, 0.0, 1.0); o = vec4(f, a) * e * vC.a; }  // bulle
+  else { float g = exp(-r * r * 4.0) - 0.0183; o = vec4(vC.rgb * g * vC.a, 0.0); }                                                                                                                 // lueur
+}
+"""
+    // ------------------------------------------------------------------ la photo
+    const val HALF_FS = HEAD + """
+in vec2 vUv; uniform sampler2D uSrc; uniform vec2 uPx; out vec4 o;
+void main() { vec4 a = texture(uSrc, vUv + uPx * vec2(-0.5, -0.5)), b = texture(uSrc, vUv + uPx * vec2(0.5, -0.5)), c = texture(uSrc, vUv + uPx * vec2(-0.5, 0.5)), d = texture(uSrc, vUv + uPx * vec2(0.5, 0.5)); float k = max(max(a.a, b.a), max(c.a, d.a)); o = vec4((a.rgb + b.rgb + c.rgb + d.rgb) * 0.25, k); }
+"""
+    /** Flou d'objectif : un disque de points, chacun ne déborde que s'il est flou lui-même. */
+    const val LENS_FS = HEAD + """
+in vec2 vUv; uniform sampler2D uSrc; uniform vec4 uK; out vec4 o;
+void main() { vec4 m = texture(uSrc, vUv); float mc = m.a; vec3 s = m.rgb * m.rgb; float w = 1.0; float an = fract(52.98 * fract(dot(gl_FragCoord.xy, vec2(0.0671, 0.00584)))) * 6.2832; float big = m.a;
+  for (int i = 0; i < 26; i++) { float a = float(i) * 2.399963 + an * 0.35; float r = sqrt((float(i) + 0.6) / 26.0); vec4 t = texture(uSrc, vUv + vec2(cos(a), sin(a)) * r * uK.xy); float k = smoothstep(r - 0.12, r + 0.12, max(min(t.a, 1.0), min(mc, t.a + 0.3))); vec3 q = t.rgb * t.rgb; k *= 1.0 + 3.0 * dot(q, vec3(0.33)); s += q * k; w += k; big = max(big, t.a * step(r, t.a)); }
+  o = vec4(sqrt(s / w), mix(mc, big, 0.6)); }
+"""
+    const val GLOW_FS = HEAD + "in vec2 vUv; uniform sampler2D uSrc; uniform vec2 uPx; uniform float uCut; out vec4 o; void main() { vec3 s = vec3(0.0); float w = 0.0; for (int i = -4; i <= 4; i++) { float g = exp(-float(i * i) * 0.14); vec3 c = texture(uSrc, vUv + uPx * float(i) * 1.5).rgb; if (uCut > 0.0) { float l = max(c.r, max(c.g, c.b)); c *= smoothstep(uCut, 1.0, l); } s += c * g; w += g; } o = vec4(s / w, 1.0); }"
+    const val LAST_FS = HEAD + """
+in vec2 vUv; uniform sampler2D uSrc; uniform sampler2D uLens; uniform sampler2D uGlow1; uniform sampler2D uGlow2; uniform vec4 uK; uniform vec3 uVeil; out vec4 o;
+float h(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
+void main() { vec4 a = texture(uSrc, vUv); vec4 b = texture(uLens, vUv); vec3 c = mix(a.rgb, b.rgb, smoothstep(0.06, 0.34, max(a.a, b.a * 0.9)) * uK.x); vec3 g = texture(uGlow1, vUv).rgb * 0.55 + texture(uGlow2, vUv).rgb * 0.60; c = c + g * (1.0 - c) * uK.y;
+  vec2 q = vUv - 0.5; float v = 1.0 - dot(q * vec2(0.95, 0.80), q * vec2(0.95, 0.80)) * 0.95; c *= mix(1.0, v, 0.75); float l = dot(c, vec3(0.3, 0.59, 0.11)); c = mix(c, c * vec3(0.93, 0.97, 1.10), (1.0 - smoothstep(0.0, 0.45, l)) * 0.55); c = mix(vec3(l), c, 1.06); c = mix(c, uVeil, uK.w); c += (h(gl_FragCoord.xy + uK.z) - 0.5) / 160.0; o = vec4(c, 1.0); }
+"""
+}
