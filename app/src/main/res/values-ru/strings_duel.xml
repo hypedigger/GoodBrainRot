@@ -2,7 +2,6 @@
 <!-- « Soleil contre Lune » : le duel sur un seul écran (ui/duel) -->
 <resources>
     <string name="activity_duel">Солнце против Луны</string>
-    <string name="place_duel">Солнце и Луна</string>
     <string name="duel_sun">Солнце</string>
     <string name="duel_moon">Луна</string>
     <string name="duel_age">Сколько тебе лет?</string>

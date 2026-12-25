@@ -66,7 +66,8 @@ TARGET_LUFS = -16.0               # même zone que les cris d'animaux (chien -16
 CEILING = 10 ** (-1.0 / 20.0)     # plafond de crête, -1 dBFS
 VORBIS_Q = "2"
 LANG_NAMES = {"en": "English", "fr": "French", "it": "Italian", "es": "Spanish", "ru": "Russian"}
-PREFIX = {"soft": "s", "arcade": "a", "gospel": "g"}     # assets/voice/<langue>/<préfixe>_<clé>.ogg (même convention dans Tts.kt)
+PREFIX = {"soft": "s", "arcade": "a", "gospel": "g", "papa": "p", "ask": "q", "card": "k"}     # assets/voice/<langue>/<préfixe>_<clé>.ogg (même convention dans Tts.kt)
+GENTLE = {"soft", "ask", "card", "papa"}     # voix posées : consensus entre deux prises (les autres sont des acclamations)
 BATCH = 32
 CHUNK = 192                       # textes par tranche (une tranche finit toutes ses prises avant la suivante)
 TOKENS_PER_S = 12.5               # le codec du moteur : 12,5 trames par seconde
@@ -422,7 +423,7 @@ def generate_chunk(args, work, engine, todo, seed):
                 audio[(ident, m["n"])] = y
                 fresh.append((e, m, y))
                 dist = None
-                if e["voice"] == "soft":
+                if e["voice"] in GENTLE:
                     best, dist = pick_soft(ident, takes[ident], audio, cache)
                 else:
                     m["sim"] = engine.similarity(e["voice"], y) if ok else 0.0
@@ -458,7 +459,7 @@ def generate_chunk(args, work, engine, todo, seed):
                                  "doubt": "aucune prise"}
             continue
         best, dist, doubt = None, None, ""
-        if e["voice"] == "soft" and len(ok) >= 2:
+        if e["voice"] in GENTLE and len(ok) >= 2:
             pairs = [(cache.get((ident, min(a["n"], b["n"]), max(a["n"], b["n"])), 9.0), a, b)
                      for i, a in enumerate(ok) for b in ok[i + 1:]]
             dist, a, b = min(pairs, key=lambda p: p[0])
@@ -525,7 +526,7 @@ def outliers(work, items, ratio):
 def reroll(args):
     work = Work(args.work)
     items = load_items(args)
-    bad = [e for e in outliers(work, items, args.ratio) if e["voice"] == "soft"]
+    bad = [e for e in outliers(work, items, args.ratio) if e["voice"] in GENTLE]
     bad += [e for e in items if work.state.get(work.ident(e), {}).get("doubt") and e not in bad]
     print(f"{len(bad)} prises à reprendre (écart à la tendance > ×{args.ratio} ou douteuses)", flush=True)
     work.save()
@@ -594,7 +595,7 @@ def encode_one(job):
 
 def write_index():
     """assets/voice/<langue>/index.txt : les fichiers présents (sans extension), un par ligne, triés. L'appli le lit
-    une fois au lieu de lister le dossier des assets ; pour une même clé, le préfixe dit quelle voix (s_, a_, g_)."""
+    une fois au lieu de lister le dossier des assets ; pour une même clé, le préfixe dit quelle voix (s_, a_, g_, p_)."""
     for folder in sorted(p for p in ASSETS.glob("*") if p.is_dir()):
         names = sorted(f.stem for f in folder.glob("*.ogg"))
         (folder / "index.txt").write_text("".join(n + "\n" for n in names), encoding="utf-8", newline="\n")
@@ -663,7 +664,7 @@ def report(args):
         s["done"] += 1
         s["takes"] += st["takes"]
         s["dur"] += st["dur"]
-        need = 2 if e["voice"] == "soft" else args.cheer_takes
+        need = 2 if e["voice"] in GENTLE else args.cheer_takes
         s["first"] += 1 if st["takes"] <= need else 0
         why = st.get("doubt") or ""
         if ident in bad and not st.get("confirmed"):
@@ -689,7 +690,7 @@ def listen(args):
     gap = np.zeros(int(0.4 * SR), dtype=np.float32)
     for lang in LANG_NAMES:
         row = [e for e in items if e["lang"] == lang]
-        soft = [e for e in row if e["voice"] == "soft"]
+        soft = [e for e in row if e["voice"] in GENTLE]
         letters = [e for e in soft if e["kind"] == "letter"]
         digits = sorted((e for e in soft if e["kind"] == "digit"), key=lambda e: e["text"])
         names = sorted((e for e in soft if e["kind"] == "name"), key=lambda e: (len(e["text"]), e["text"]))

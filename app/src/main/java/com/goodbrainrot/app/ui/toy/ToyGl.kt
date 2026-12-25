@@ -35,6 +35,7 @@ internal class ToyView(ctx: Context, val scene: ToyScene) : PacedGlView(ctx) {
     }
     override fun onAttachedToWindow() { scene.enter(); super.onAttachedToWindow() }
     override fun onDetachedFromWindow() { scene.leave(); super.onDetachedFromWindow() }
+    override fun helper() = scene.helper
     override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
         super.onSizeChanged(w, h, oldw, oldh)
         if (w <= 0 || h <= 0) return
@@ -128,6 +129,8 @@ internal abstract class ToyScene(private val tag: String) : GLSurfaceView.Render
     @Volatile private var linked = -1
     /** Le fil de chargement travaille encore : les images de ce moment ne disent rien de la cadence du téléphone. */
     @Volatile private var busy = false
+    /** Le fil de chargement se sert encore des objets du contexte de la vue (voir [aside]). */
+    @Volatile internal var helper: Thread? = null; private set
     protected var gen = 0; private set
     var viewW = 1; private set
     var viewH = 1; private set
@@ -272,7 +275,7 @@ internal abstract class ToyScene(private val tag: String) : GLSurfaceView.Render
     override fun onSurfaceCreated(unused: GL10?, config: EGLConfig?) {
         gen = ++genCounter; bw = 0; bh = 0; shTex = 0; quad = 0; todo = null; slow.clear(); baking = null
         val g = gen; val dpy = EGL14.eglGetCurrentDisplay(); val ctx = EGL14.eglGetCurrentContext()
-        Thread({ aside(g, dpy, ctx) }, "$tag-gl").apply { isDaemon = true; priority = Thread.NORM_PRIORITY - 1; start() }
+        helper = Thread({ aside(g, dpy, ctx) }, "$tag-gl").apply { isDaemon = true; priority = Thread.NORM_PRIORITY - 1; start() }
     }
 
     private fun variant(s: String): String = if (skinned) ToyShaders.skin(s) else s

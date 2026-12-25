@@ -69,7 +69,7 @@ import kotlinx.coroutines.delay
 
 // ===========================================================================
 // « Le trou gourmand » — l'écran : la vue OpenGL dessous, et par-dessus le choix du lieu, les repères de la partie, la fin
-// (les mêmes papiers que Roulacolle). Les sons aussi : chaque bouchée se fait entendre, la voix ne dit que « un, deux, trois ».
+// (les mêmes papiers que Roulacolle). Les sons aussi : chaque bouchée se fait entendre, aucune voix.
 // ===========================================================================
 private enum class HolePhase { MENU, PLAY, END }
 
@@ -186,7 +186,7 @@ private suspend fun follow(context: android.content.Context, stage: HoleStage, h
                     }
                     if (e.v > 0.5f) Haptics.tap(context)
                     if (e.type == BallEvent.QUEST_PICK) {
-                        hud.questHave = e.n; if (e.n <= 10) { AnimalSoundPlayer.stop(); Tts.speak("${e.n}") }
+                        hud.questHave = e.n; SoundEngine.playXylo(SCALE[(e.n * 2 - 2) % 10], 260, 0.42f)
                     } else {
                         val horn = BallWords.horn(e.kind, HoleKinds); if (horn >= 0 && now - lastCry > (if (e.n == 1) 1500 else 4000)) { lastCry = now; SoundEngine.playHorn(horn) }
                         val a = BallWords.animal(e.kind, HoleKinds); if (a != null && now - lastCry > (if (e.n == 1) 1500 else 5000)) { lastCry = now; AnimalSoundPlayer.play(context, a, sayNameAfter = false, speakIfMissing = false) }
@@ -195,7 +195,7 @@ private suspend fun follow(context: android.content.Context, stage: HoleStage, h
                 BallEvent.BUMP -> { SoundEngine.playLand(); Haptics.tap(context) }
                 BallEvent.STEP -> { BallSounds.grow(); Haptics.success(context); show(e.kind); hud.step = sim.level.coerceAtMost(steps.size); stage.grow() }
                 BallEvent.QUEST -> { renderer.wantIcon(e.kind); hud.quest = e.kind; hud.questN = e.n; hud.questHave = 0; wonAt = 0L; SoundEngine.playVvUiConfirm() }
-                BallEvent.QUEST_DONE -> { hud.questWon++; wonAt = now; SoundEngine.playChime(); Haptics.success(context) }
+                BallEvent.QUEST_DONE -> { hud.questWon++; wonAt = now; SoundEngine.playVvYahoo(); SoundEngine.playSweep(260.0, 1040.0, 520, 0.30f); Haptics.success(context); stage.grow() }
                 BallEvent.BEACON -> { hud.beacon = true; SoundEngine.playMagic() }
                 BallEvent.FINISH -> { over = true; SoundEngine.playSmash(); Haptics.success(context) }
             }

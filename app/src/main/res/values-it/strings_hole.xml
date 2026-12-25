@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="activity_hole">Il buco goloso</string>
-    <string name="place_hole">Il buco senza fondo</string>
     <string name="hole_place_castle">Il borgo del castello</string>
     <string name="hole_place_beach">La spiaggia del faro</string>
     <string name="hole_place_farm">La fattoria del mulino</string>

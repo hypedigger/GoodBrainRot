@@ -523,6 +523,8 @@ The Kenney and rubberduck files are byte-identical to the ones of the packs name
 | `sfx_vv_pick1.ogg`, `sfx_vv_pick2.ogg`, `sfx_vv_pick3.ogg`, `sfx_vv_coin2.ogg`, `sfx_vv_star.ogg`, `sfx_vv_shot.ogg`, `sfx_vv_applause.ogg`, `sfx_vv_fanfare2.ogg`, `sfx_vv_beep.ogg` | Original synthesis | — | repository licence |
 | `sfx_vv_tick.ogg`, `sfx_vv_count.ogg`, `sfx_vv_go.ogg`, `sfx_vv_jump.ogg`, `sfx_vv_land.ogg`, `sfx_vv_bump.ogg`, `sfx_vv_horn.ogg`, `sfx_vv_crush.ogg`, `sfx_vv_thud.ogg`, `sfx_vv_boom.ogg`, `sfx_vv_turbo.ogg`, `sfx_vv_splash.ogg`, `sfx_vv_success.ogg`, `sfx_vv_fuel.ogg`, `sfx_vv_fanfare.ogg`, `sfx_vv_yahoo.ogg`, `sfx_vv_roar.ogg`, `sfx_vv_accel.ogg`, `sfx_vv_stall.ogg`, `sfx_vv_engine.ogg` | Original synthesis (`scripts/make_vroum_sfx.py`) | — | repository licence |
 | `sfx_sh_danger.ogg`, `sfx_sh_warning.ogg` | Original synthesis (`scripts/make_shmup_alarms.py`) | — | repository licence |
+| `sfx_bv_*.ogg` (Flying Broom) | Original synthesis (`scripts/make_broom_sounds.py`) | — | repository licence |
+| `sfx_mb_roll_*.ogg` (Marble Machine: a marble rolling on wood, metal and glass) | Original synthesis (`scripts/make_marble_roll.py`) | — | repository licence |
 
 ## Vroum engine loop
 

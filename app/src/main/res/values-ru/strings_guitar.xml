@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Airs joués par les guitares -->
+    <string name="tune_romance">Романс</string>
+    <string name="tune_susanna">О, Сюзанна</string>
+    <string name="tune_canon">Канон Пахельбеля</string>
+    <string name="tune_joy">Ода к радости</string>
+    <string name="tune_boogie">Буги-блюз</string>
+    <string name="tune_saints">Когда святые маршируют</string>
+    <string name="tune_fifth">Пятая Бетховена</string>
+    <string name="tune_tell">Вильгельм Телль</string>
+    <string name="tune_toccata">Токката</string>
+    <string name="tune_elise">К Элизе</string>
+    <string name="tune_zarathustra">Заратустра</string>
+    <string name="tune_gymnopedie">Гимнопедия</string>
+    <string name="tune_aloha">Алоха Оэ</string>
+    <string name="tune_cucaracha">Кукарача</string>
+    <string name="tune_hall">Горный король</string>
+    <string name="tune_walk">Рок-н-ролл</string>
+    <string name="tune_play">Послушать: %1$s</string>
+    <string name="tune_stop">Остановить мелодию</string>
+</resources>

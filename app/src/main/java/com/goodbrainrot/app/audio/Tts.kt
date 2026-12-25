@@ -29,9 +29,10 @@ import java.util.Locale
 object Tts {
     /**
      * Les voix enregistrées : la voix douce de toute l'appli ; pour les acclamations de la course, l'annonceur
-     * d'arcade, ou le pasteur gospel en anglais.
+     * d'arcade, ou le pasteur gospel en anglais ; pour les phrases du gâteau d'anniversaire, la voix de papa.
+     * ASK et CARD : la voix douce encore, pour une lettre, un chiffre ou une couleur dits dans une petite phrase (voir [speakIn]).
      */
-    enum class Voice(internal val prefix: String) { SOFT("s"), ARCADE("a"), GOSPEL("g") }
+    enum class Voice(internal val prefix: String) { SOFT("s"), ARCADE("a"), GOSPEL("g"), PAPA("p"), ASK("q"), CARD("k") }
 
     private const val CLIP_ROOT = "voice"
     private const val FALLBACK_LANG = "en"   // langue des textes quand la langue du téléphone n'est pas traduite
@@ -184,6 +185,9 @@ object Tts {
         return if (name in clips(lang)) "$CLIP_ROOT/$lang/$name.ogg" else null
     }
 
+    /** [text] existe-t-il dans nos voix enregistrées ? Sinon c'est la voix de l'appareil qui le dirait. */
+    fun recorded(text: String): Boolean { val names = clips(clipLang()); val key = clipKey(text); return Voice.values().any { "${it.prefix}_$key" in names } }
+
     /** Joue l'enregistrement de [text] s'il existe ; renvoie false sinon (ou si la lecture ne démarre pas). */
     private fun playClip(text: String, voice: Voice?, story: Narration? = null): Boolean {
         val ctx = appContext ?: return false
@@ -243,6 +247,14 @@ object Tts {
         voiced = true
         return engine.speak(text, TextToSpeech.QUEUE_FLUSH, null, utterance) == TextToSpeech.SUCCESS
     }
+
+    /**
+     * Dit [word] (lettre, chiffre, couleur) dans une petite phrase : la question du quiz ([Voice.ASK], « Trouve la lettre X ! »)
+     * ou la réponse ([Voice.CARD], « Voilà la lettre X ! »). Un mot aussi court, dit tout seul, sonne faux. Sans phrase
+     * enregistrée, le mot seul.
+     */
+    fun speakIn(word: String, voice: Voice): Boolean =
+        if ("${voice.prefix}_${clipKey(word)}" in clips(clipLang())) speak(word, voice) else speak(word)
 
     // ---------------------------------------------------------------------------------------------
     // Histoires racontées : la même voix, plus ou moins vite et fort, et l'endroit où elle en est

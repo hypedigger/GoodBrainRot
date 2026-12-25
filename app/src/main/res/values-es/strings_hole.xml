@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="activity_hole">El agujero tragón</string>
-    <string name="place_hole">El agujero sin fondo</string>
     <string name="hole_place_castle">El pueblo del castillo</string>
     <string name="hole_place_beach">La playa del faro</string>
     <string name="hole_place_farm">La granja del molino</string>

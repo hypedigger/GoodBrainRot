@@ -31,6 +31,936 @@
  },
  {
   "lang": "en",
+  "voice": "ask",
+  "kind": "prompt",
+  "text": "0",
+  "say": "Find the number zero!",
+  "sources": [
+   "quiz_digit"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "ask",
+  "kind": "prompt",
+  "text": "1",
+  "say": "Find the number one!",
+  "sources": [
+   "quiz_digit"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "ask",
+  "kind": "prompt",
+  "text": "2",
+  "say": "Find the number two!",
+  "sources": [
+   "quiz_digit"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "ask",
+  "kind": "prompt",
+  "text": "3",
+  "say": "Find the number three!",
+  "sources": [
+   "quiz_digit"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "ask",
+  "kind": "prompt",
+  "text": "4",
+  "say": "Find the number four!",
+  "sources": [
+   "quiz_digit"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "ask",
+  "kind": "prompt",
+  "text": "5",
+  "say": "Find the number five!",
+  "sources": [
+   "quiz_digit"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "ask",
+  "kind": "prompt",
+  "text": "6",
+  "say": "Find the number six!",
+  "sources": [
+   "quiz_digit"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "ask",
+  "kind": "prompt",
+  "text": "7",
+  "say": "Find the number seven!",
+  "sources": [
+   "quiz_digit"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "ask",
+  "kind": "prompt",
+  "text": "8",
+  "say": "Find the number eight!",
+  "sources": [
+   "quiz_digit"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "ask",
+  "kind": "prompt",
+  "text": "9",
+  "say": "Find the number nine!",
+  "sources": [
+   "quiz_digit"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "ask",
+  "kind": "prompt",
+  "text": "A",
+  "say": "Find the letter A!",
+  "sources": [
+   "quiz_letter"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "ask",
+  "kind": "prompt",
+  "text": "B",
+  "say": "Find the letter bee!",
+  "sources": [
+   "quiz_letter"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "ask",
+  "kind": "prompt",
+  "text": "Blue",
+  "say": "Find the colour blue!",
+  "sources": [
+   "quiz_color_blue"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "ask",
+  "kind": "prompt",
+  "text": "Brown",
+  "say": "Find the colour brown!",
+  "sources": [
+   "quiz_color_brown"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "ask",
+  "kind": "prompt",
+  "text": "C",
+  "say": "Find the letter see!",
+  "sources": [
+   "quiz_letter"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "ask",
+  "kind": "prompt",
+  "text": "D",
+  "say": "Find the letter dee!",
+  "sources": [
+   "quiz_letter"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "ask",
+  "kind": "prompt",
+  "text": "E",
+  "say": "Find the letter E!",
+  "sources": [
+   "quiz_letter"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "ask",
+  "kind": "prompt",
+  "text": "F",
+  "say": "Find the letter eff!",
+  "sources": [
+   "quiz_letter"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "ask",
+  "kind": "prompt",
+  "text": "G",
+  "say": "Find the letter gee!",
+  "sources": [
+   "quiz_letter"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "ask",
+  "kind": "prompt",
+  "text": "Green",
+  "say": "Find the colour green!",
+  "sources": [
+   "quiz_color_green"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "ask",
+  "kind": "prompt",
+  "text": "H",
+  "say": "Find the letter aitch!",
+  "sources": [
+   "quiz_letter"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "ask",
+  "kind": "prompt",
+  "text": "I",
+  "say": "Find the letter I!",
+  "sources": [
+   "quiz_letter"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "ask",
+  "kind": "prompt",
+  "text": "J",
+  "say": "Find the letter jay!",
+  "sources": [
+   "quiz_letter"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "ask",
+  "kind": "prompt",
+  "text": "K",
+  "say": "Find the letter kay!",
+  "sources": [
+   "quiz_letter"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "ask",
+  "kind": "prompt",
+  "text": "L",
+  "say": "Find the letter ell!",
+  "sources": [
+   "quiz_letter"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "ask",
+  "kind": "prompt",
+  "text": "M",
+  "say": "Find the letter em!",
+  "sources": [
+   "quiz_letter"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "ask",
+  "kind": "prompt",
+  "text": "N",
+  "say": "Find the letter en!",
+  "sources": [
+   "quiz_letter"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "ask",
+  "kind": "prompt",
+  "text": "O",
+  "say": "Find the letter oh!",
+  "sources": [
+   "quiz_letter"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "ask",
+  "kind": "prompt",
+  "text": "Orange",
+  "say": "Find the colour orange!",
+  "sources": [
+   "quiz_color_orange"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "ask",
+  "kind": "prompt",
+  "text": "P",
+  "say": "Find the letter pee!",
+  "sources": [
+   "quiz_letter"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "ask",
+  "kind": "prompt",
+  "text": "Pink",
+  "say": "Find the colour pink!",
+  "sources": [
+   "quiz_color_pink"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "ask",
+  "kind": "prompt",
+  "text": "Purple",
+  "say": "Find the colour purple!",
+  "sources": [
+   "quiz_color_purple"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "ask",
+  "kind": "prompt",
+  "text": "Q",
+  "say": "Find the letter cue!",
+  "sources": [
+   "quiz_letter"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "ask",
+  "kind": "prompt",
+  "text": "R",
+  "say": "Find the letter are!",
+  "sources": [
+   "quiz_letter"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "ask",
+  "kind": "prompt",
+  "text": "Red",
+  "say": "Find the colour red!",
+  "sources": [
+   "quiz_color_red"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "ask",
+  "kind": "prompt",
+  "text": "S",
+  "say": "Find the letter ess!",
+  "sources": [
+   "quiz_letter"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "ask",
+  "kind": "prompt",
+  "text": "T",
+  "say": "Find the letter tee!",
+  "sources": [
+   "quiz_letter"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "ask",
+  "kind": "prompt",
+  "text": "U",
+  "say": "Find the letter you!",
+  "sources": [
+   "quiz_letter"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "ask",
+  "kind": "prompt",
+  "text": "V",
+  "say": "Find the letter vee!",
+  "sources": [
+   "quiz_letter"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "ask",
+  "kind": "prompt",
+  "text": "W",
+  "say": "Find the letter double you!",
+  "sources": [
+   "quiz_letter"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "ask",
+  "kind": "prompt",
+  "text": "X",
+  "say": "Find the letter ex!",
+  "sources": [
+   "quiz_letter"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "ask",
+  "kind": "prompt",
+  "text": "Y",
+  "say": "Find the letter why!",
+  "sources": [
+   "quiz_letter"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "ask",
+  "kind": "prompt",
+  "text": "Yellow",
+  "say": "Find the colour yellow!",
+  "sources": [
+   "quiz_color_yellow"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "ask",
+  "kind": "prompt",
+  "text": "Z",
+  "say": "Find the letter zee!",
+  "sources": [
+   "quiz_letter"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "card",
+  "kind": "prompt",
+  "text": "0",
+  "say": "Here is the number zero!",
+  "sources": [
+   "quiz_digit"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "card",
+  "kind": "prompt",
+  "text": "1",
+  "say": "Here is the number one!",
+  "sources": [
+   "quiz_digit"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "card",
+  "kind": "prompt",
+  "text": "2",
+  "say": "Here is the number two!",
+  "sources": [
+   "quiz_digit"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "card",
+  "kind": "prompt",
+  "text": "3",
+  "say": "Here is the number three!",
+  "sources": [
+   "quiz_digit"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "card",
+  "kind": "prompt",
+  "text": "4",
+  "say": "Here is the number four!",
+  "sources": [
+   "quiz_digit"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "card",
+  "kind": "prompt",
+  "text": "5",
+  "say": "Here is the number five!",
+  "sources": [
+   "quiz_digit"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "card",
+  "kind": "prompt",
+  "text": "6",
+  "say": "Here is the number six!",
+  "sources": [
+   "quiz_digit"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "card",
+  "kind": "prompt",
+  "text": "7",
+  "say": "Here is the number seven!",
+  "sources": [
+   "quiz_digit"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "card",
+  "kind": "prompt",
+  "text": "8",
+  "say": "Here is the number eight!",
+  "sources": [
+   "quiz_digit"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "card",
+  "kind": "prompt",
+  "text": "9",
+  "say": "Here is the number nine!",
+  "sources": [
+   "quiz_digit"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "card",
+  "kind": "prompt",
+  "text": "A",
+  "say": "Here is the letter A!",
+  "sources": [
+   "quiz_letter"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "card",
+  "kind": "prompt",
+  "text": "B",
+  "say": "Here is the letter bee!",
+  "sources": [
+   "quiz_letter"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "card",
+  "kind": "prompt",
+  "text": "Blue",
+  "say": "Look, this is the colour blue!",
+  "sources": [
+   "quiz_color_blue"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "card",
+  "kind": "prompt",
+  "text": "Brown",
+  "say": "Look, this is the colour brown!",
+  "sources": [
+   "quiz_color_brown"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "card",
+  "kind": "prompt",
+  "text": "C",
+  "say": "Here is the letter see!",
+  "sources": [
+   "quiz_letter"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "card",
+  "kind": "prompt",
+  "text": "D",
+  "say": "Here is the letter dee!",
+  "sources": [
+   "quiz_letter"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "card",
+  "kind": "prompt",
+  "text": "E",
+  "say": "Here is the letter E!",
+  "sources": [
+   "quiz_letter"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "card",
+  "kind": "prompt",
+  "text": "F",
+  "say": "Here is the letter eff!",
+  "sources": [
+   "quiz_letter"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "card",
+  "kind": "prompt",
+  "text": "G",
+  "say": "Here is the letter gee!",
+  "sources": [
+   "quiz_letter"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "card",
+  "kind": "prompt",
+  "text": "Green",
+  "say": "Look, this is the colour green!",
+  "sources": [
+   "quiz_color_green"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "card",
+  "kind": "prompt",
+  "text": "H",
+  "say": "Here is the letter aitch!",
+  "sources": [
+   "quiz_letter"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "card",
+  "kind": "prompt",
+  "text": "I",
+  "say": "Here is the letter I!",
+  "sources": [
+   "quiz_letter"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "card",
+  "kind": "prompt",
+  "text": "J",
+  "say": "Here is the letter jay!",
+  "sources": [
+   "quiz_letter"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "card",
+  "kind": "prompt",
+  "text": "K",
+  "say": "Here is the letter kay!",
+  "sources": [
+   "quiz_letter"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "card",
+  "kind": "prompt",
+  "text": "L",
+  "say": "Here is the letter ell!",
+  "sources": [
+   "quiz_letter"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "card",
+  "kind": "prompt",
+  "text": "M",
+  "say": "Here is the letter em!",
+  "sources": [
+   "quiz_letter"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "card",
+  "kind": "prompt",
+  "text": "N",
+  "say": "Here is the letter en!",
+  "sources": [
+   "quiz_letter"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "card",
+  "kind": "prompt",
+  "text": "O",
+  "say": "Here is the letter oh!",
+  "sources": [
+   "quiz_letter"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "card",
+  "kind": "prompt",
+  "text": "Orange",
+  "say": "Look, this is the colour orange!",
+  "sources": [
+   "quiz_color_orange"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "card",
+  "kind": "prompt",
+  "text": "P",
+  "say": "Here is the letter pee!",
+  "sources": [
+   "quiz_letter"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "card",
+  "kind": "prompt",
+  "text": "Pink",
+  "say": "Look, this is the colour pink!",
+  "sources": [
+   "quiz_color_pink"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "card",
+  "kind": "prompt",
+  "text": "Purple",
+  "say": "Look, this is the colour purple!",
+  "sources": [
+   "quiz_color_purple"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "card",
+  "kind": "prompt",
+  "text": "Q",
+  "say": "Here is the letter cue!",
+  "sources": [
+   "quiz_letter"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "card",
+  "kind": "prompt",
+  "text": "R",
+  "say": "Here is the letter are!",
+  "sources": [
+   "quiz_letter"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "card",
+  "kind": "prompt",
+  "text": "Red",
+  "say": "Look, this is the colour red!",
+  "sources": [
+   "quiz_color_red"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "card",
+  "kind": "prompt",
+  "text": "S",
+  "say": "Here is the letter ess!",
+  "sources": [
+   "quiz_letter"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "card",
+  "kind": "prompt",
+  "text": "T",
+  "say": "Here is the letter tee!",
+  "sources": [
+   "quiz_letter"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "card",
+  "kind": "prompt",
+  "text": "U",
+  "say": "Here is the letter you!",
+  "sources": [
+   "quiz_letter"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "card",
+  "kind": "prompt",
+  "text": "V",
+  "say": "Here is the letter vee!",
+  "sources": [
+   "quiz_letter"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "card",
+  "kind": "prompt",
+  "text": "W",
+  "say": "Here is the letter double you!",
+  "sources": [
+   "quiz_letter"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "card",
+  "kind": "prompt",
+  "text": "X",
+  "say": "Here is the letter ex!",
+  "sources": [
+   "quiz_letter"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "card",
+  "kind": "prompt",
+  "text": "Y",
+  "say": "Here is the letter why!",
+  "sources": [
+   "quiz_letter"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "card",
+  "kind": "prompt",
+  "text": "Yellow",
+  "say": "Look, this is the colour yellow!",
+  "sources": [
+   "quiz_color_yellow"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "card",
+  "kind": "prompt",
+  "text": "Z",
+  "say": "Here is the letter zee!",
+  "sources": [
+   "quiz_letter"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "papa",
+  "kind": "prompt",
+  "text": "Blow on the candles, nice and hard!",
+  "say": "Blow on the candles, nice and hard!",
+  "sources": [
+   "mascot_say_party_blow"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "papa",
+  "kind": "prompt",
+  "text": "Happy birthday! I have a cake for you!",
+  "say": "Happy birthday! I have a cake for you!",
+  "sources": [
+   "mascot_say_party_day"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "papa",
+  "kind": "prompt",
+  "text": "Hooray! All the candles are out!",
+  "say": "Hooray! All the candles are out!",
+  "sources": [
+   "mascot_say_party_out"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "papa",
+  "kind": "prompt",
+  "text": "Let's practice for your birthday!",
+  "say": "Let's practice for your birthday!",
+  "sources": [
+   "mascot_say_party_try"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "papa",
+  "kind": "prompt",
+  "text": "Swipe your finger over the flames!",
+  "say": "Swipe your finger over the flames!",
+  "sources": [
+   "mascot_say_party_finger"
+  ]
+ },
+ {
+  "lang": "en",
   "voice": "soft",
   "kind": "digit",
   "text": "0",
@@ -10095,30 +11025,10 @@
   "lang": "en",
   "voice": "soft",
   "kind": "prompt",
-  "text": "Blow on the candles, nice and hard!",
-  "say": "Blow on the candles, nice and hard!",
-  "sources": [
-   "mascot_say_party_blow"
-  ]
- },
- {
-  "lang": "en",
-  "voice": "soft",
-  "kind": "prompt",
   "text": "Blue and yellow make green!",
   "say": "Blue and yellow make green!",
   "sources": [
    "fact_green"
-  ]
- },
- {
-  "lang": "en",
-  "voice": "soft",
-  "kind": "prompt",
-  "text": "Boing Buddies",
-  "say": "Boing Buddies.",
-  "sources": [
-   "activity_arena"
   ]
  },
  {
@@ -10785,16 +11695,6 @@
   "lang": "en",
   "voice": "soft",
   "kind": "prompt",
-  "text": "Happy birthday! I have a cake for you!",
-  "say": "Happy birthday! I have a cake for you!",
-  "sources": [
-   "mascot_say_party_day"
-  ]
- },
- {
-  "lang": "en",
-  "voice": "soft",
-  "kind": "prompt",
   "text": "He breathes in slowly. The evening smells of grass and clover.",
   "say": "He breathes in slowly. The evening smells of grass and clover.",
   "sources": [
@@ -10859,16 +11759,6 @@
   "say": "Hi! What shall we do today?",
   "sources": [
    "mascot_say_hello3"
-  ]
- },
- {
-  "lang": "en",
-  "voice": "soft",
-  "kind": "prompt",
-  "text": "Hooray! All the candles are out!",
-  "say": "Hooray! All the candles are out!",
-  "sources": [
-   "mascot_say_party_out"
   ]
  },
  {
@@ -11949,16 +12839,6 @@
   "say": "Let's play and win some coins, then we'll come back!",
   "sources": [
    "mascot_say_house_more"
-  ]
- },
- {
-  "lang": "en",
-  "voice": "soft",
-  "kind": "prompt",
-  "text": "Let's practice for your birthday!",
-  "say": "Let's practice for your birthday!",
-  "sources": [
-   "mascot_say_party_try"
   ]
  },
  {
@@ -13259,16 +14139,6 @@
   "say": "Stronger! World bowling.",
   "sources": [
    "arena_stronger:arena_p_globe"
-  ]
- },
- {
-  "lang": "en",
-  "voice": "soft",
-  "kind": "prompt",
-  "text": "Swipe your finger over the flames!",
-  "say": "Swipe your finger over the flames!",
-  "sources": [
-   "mascot_say_party_finger"
   ]
  },
  {
@@ -15185,16 +16055,6 @@
   "lang": "en",
   "voice": "soft",
   "kind": "prompt",
-  "text": "Which went farthest?",
-  "say": "Which went farthest?",
-  "sources": [
-   "toss_which"
-  ]
- },
- {
-  "lang": "en",
-  "voice": "soft",
-  "kind": "prompt",
   "text": "Who sleeps where?",
   "say": "Who sleeps where?",
   "sources": [
@@ -16039,6 +16899,956 @@
   "say": "¡Increíble!",
   "sources": [
    "vroum_cheer2"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "ask",
+  "kind": "prompt",
+  "text": "0",
+  "say": "¡Busca el número cero!",
+  "sources": [
+   "quiz_digit"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "ask",
+  "kind": "prompt",
+  "text": "1",
+  "say": "¡Busca el número uno!",
+  "sources": [
+   "quiz_digit"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "ask",
+  "kind": "prompt",
+  "text": "2",
+  "say": "¡Busca el número dos!",
+  "sources": [
+   "quiz_digit"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "ask",
+  "kind": "prompt",
+  "text": "3",
+  "say": "¡Busca el número tres!",
+  "sources": [
+   "quiz_digit"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "ask",
+  "kind": "prompt",
+  "text": "4",
+  "say": "¡Busca el número cuatro!",
+  "sources": [
+   "quiz_digit"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "ask",
+  "kind": "prompt",
+  "text": "5",
+  "say": "¡Busca el número cinco!",
+  "sources": [
+   "quiz_digit"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "ask",
+  "kind": "prompt",
+  "text": "6",
+  "say": "¡Busca el número seis!",
+  "sources": [
+   "quiz_digit"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "ask",
+  "kind": "prompt",
+  "text": "7",
+  "say": "¡Busca el número siete!",
+  "sources": [
+   "quiz_digit"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "ask",
+  "kind": "prompt",
+  "text": "8",
+  "say": "¡Busca el número ocho!",
+  "sources": [
+   "quiz_digit"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "ask",
+  "kind": "prompt",
+  "text": "9",
+  "say": "¡Busca el número nueve!",
+  "sources": [
+   "quiz_digit"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "ask",
+  "kind": "prompt",
+  "text": "A",
+  "say": "¡Busca la letra a!",
+  "sources": [
+   "quiz_letter"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "ask",
+  "kind": "prompt",
+  "text": "Amarillo",
+  "say": "¡Busca el color amarillo!",
+  "sources": [
+   "quiz_color_yellow"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "ask",
+  "kind": "prompt",
+  "text": "Azul",
+  "say": "¡Busca el color azul!",
+  "sources": [
+   "quiz_color_blue"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "ask",
+  "kind": "prompt",
+  "text": "B",
+  "say": "¡Busca la letra be!",
+  "sources": [
+   "quiz_letter"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "ask",
+  "kind": "prompt",
+  "text": "C",
+  "say": "¡Busca la letra ce!",
+  "sources": [
+   "quiz_letter"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "ask",
+  "kind": "prompt",
+  "text": "D",
+  "say": "¡Busca la letra de!",
+  "sources": [
+   "quiz_letter"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "ask",
+  "kind": "prompt",
+  "text": "E",
+  "say": "¡Busca la letra e!",
+  "sources": [
+   "quiz_letter"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "ask",
+  "kind": "prompt",
+  "text": "F",
+  "say": "¡Busca la letra efe!",
+  "sources": [
+   "quiz_letter"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "ask",
+  "kind": "prompt",
+  "text": "G",
+  "say": "¡Busca la letra ge!",
+  "sources": [
+   "quiz_letter"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "ask",
+  "kind": "prompt",
+  "text": "H",
+  "say": "¡Busca la letra hache!",
+  "sources": [
+   "quiz_letter"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "ask",
+  "kind": "prompt",
+  "text": "I",
+  "say": "¡Busca la letra i!",
+  "sources": [
+   "quiz_letter"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "ask",
+  "kind": "prompt",
+  "text": "J",
+  "say": "¡Busca la letra jota!",
+  "sources": [
+   "quiz_letter"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "ask",
+  "kind": "prompt",
+  "text": "K",
+  "say": "¡Busca la letra ka!",
+  "sources": [
+   "quiz_letter"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "ask",
+  "kind": "prompt",
+  "text": "L",
+  "say": "¡Busca la letra ele!",
+  "sources": [
+   "quiz_letter"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "ask",
+  "kind": "prompt",
+  "text": "M",
+  "say": "¡Busca la letra eme!",
+  "sources": [
+   "quiz_letter"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "ask",
+  "kind": "prompt",
+  "text": "Marrón",
+  "say": "¡Busca el color marrón!",
+  "sources": [
+   "quiz_color_brown"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "ask",
+  "kind": "prompt",
+  "text": "Morado",
+  "say": "¡Busca el color morado!",
+  "sources": [
+   "quiz_color_purple"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "ask",
+  "kind": "prompt",
+  "text": "N",
+  "say": "¡Busca la letra ene!",
+  "sources": [
+   "quiz_letter"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "ask",
+  "kind": "prompt",
+  "text": "Naranja",
+  "say": "¡Busca el color naranja!",
+  "sources": [
+   "quiz_color_orange"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "ask",
+  "kind": "prompt",
+  "text": "O",
+  "say": "¡Busca la letra o!",
+  "sources": [
+   "quiz_letter"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "ask",
+  "kind": "prompt",
+  "text": "P",
+  "say": "¡Busca la letra pe!",
+  "sources": [
+   "quiz_letter"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "ask",
+  "kind": "prompt",
+  "text": "Q",
+  "say": "¡Busca la letra cu!",
+  "sources": [
+   "quiz_letter"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "ask",
+  "kind": "prompt",
+  "text": "R",
+  "say": "¡Busca la letra erre!",
+  "sources": [
+   "quiz_letter"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "ask",
+  "kind": "prompt",
+  "text": "Rojo",
+  "say": "¡Busca el color rojo!",
+  "sources": [
+   "quiz_color_red"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "ask",
+  "kind": "prompt",
+  "text": "Rosa",
+  "say": "¡Busca el color rosa!",
+  "sources": [
+   "quiz_color_pink"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "ask",
+  "kind": "prompt",
+  "text": "S",
+  "say": "¡Busca la letra ese!",
+  "sources": [
+   "quiz_letter"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "ask",
+  "kind": "prompt",
+  "text": "T",
+  "say": "¡Busca la letra te!",
+  "sources": [
+   "quiz_letter"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "ask",
+  "kind": "prompt",
+  "text": "U",
+  "say": "¡Busca la letra u!",
+  "sources": [
+   "quiz_letter"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "ask",
+  "kind": "prompt",
+  "text": "V",
+  "say": "¡Busca la letra uve!",
+  "sources": [
+   "quiz_letter"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "ask",
+  "kind": "prompt",
+  "text": "Verde",
+  "say": "¡Busca el color verde!",
+  "sources": [
+   "quiz_color_green"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "ask",
+  "kind": "prompt",
+  "text": "W",
+  "say": "¡Busca la letra uve doble!",
+  "sources": [
+   "quiz_letter"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "ask",
+  "kind": "prompt",
+  "text": "X",
+  "say": "¡Busca la letra equis!",
+  "sources": [
+   "quiz_letter"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "ask",
+  "kind": "prompt",
+  "text": "Y",
+  "say": "¡Busca la letra i griega!",
+  "sources": [
+   "quiz_letter"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "ask",
+  "kind": "prompt",
+  "text": "Z",
+  "say": "¡Busca la letra zeta!",
+  "sources": [
+   "quiz_letter"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "ask",
+  "kind": "prompt",
+  "text": "Ñ",
+  "say": "¡Busca la letra eñe!",
+  "sources": [
+   "quiz_letter"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "card",
+  "kind": "prompt",
+  "text": "0",
+  "say": "¡Este es el número cero!",
+  "sources": [
+   "quiz_digit"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "card",
+  "kind": "prompt",
+  "text": "1",
+  "say": "¡Este es el número uno!",
+  "sources": [
+   "quiz_digit"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "card",
+  "kind": "prompt",
+  "text": "2",
+  "say": "¡Este es el número dos!",
+  "sources": [
+   "quiz_digit"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "card",
+  "kind": "prompt",
+  "text": "3",
+  "say": "¡Este es el número tres!",
+  "sources": [
+   "quiz_digit"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "card",
+  "kind": "prompt",
+  "text": "4",
+  "say": "¡Este es el número cuatro!",
+  "sources": [
+   "quiz_digit"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "card",
+  "kind": "prompt",
+  "text": "5",
+  "say": "¡Este es el número cinco!",
+  "sources": [
+   "quiz_digit"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "card",
+  "kind": "prompt",
+  "text": "6",
+  "say": "¡Este es el número seis!",
+  "sources": [
+   "quiz_digit"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "card",
+  "kind": "prompt",
+  "text": "7",
+  "say": "¡Este es el número siete!",
+  "sources": [
+   "quiz_digit"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "card",
+  "kind": "prompt",
+  "text": "8",
+  "say": "¡Este es el número ocho!",
+  "sources": [
+   "quiz_digit"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "card",
+  "kind": "prompt",
+  "text": "9",
+  "say": "¡Este es el número nueve!",
+  "sources": [
+   "quiz_digit"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "card",
+  "kind": "prompt",
+  "text": "A",
+  "say": "¡Esta es la letra a!",
+  "sources": [
+   "quiz_letter"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "card",
+  "kind": "prompt",
+  "text": "Amarillo",
+  "say": "¡Mira, es el color amarillo!",
+  "sources": [
+   "quiz_color_yellow"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "card",
+  "kind": "prompt",
+  "text": "Azul",
+  "say": "¡Mira, es el color azul!",
+  "sources": [
+   "quiz_color_blue"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "card",
+  "kind": "prompt",
+  "text": "B",
+  "say": "¡Esta es la letra be!",
+  "sources": [
+   "quiz_letter"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "card",
+  "kind": "prompt",
+  "text": "C",
+  "say": "¡Esta es la letra ce!",
+  "sources": [
+   "quiz_letter"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "card",
+  "kind": "prompt",
+  "text": "D",
+  "say": "¡Esta es la letra de!",
+  "sources": [
+   "quiz_letter"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "card",
+  "kind": "prompt",
+  "text": "E",
+  "say": "¡Esta es la letra e!",
+  "sources": [
+   "quiz_letter"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "card",
+  "kind": "prompt",
+  "text": "F",
+  "say": "¡Esta es la letra efe!",
+  "sources": [
+   "quiz_letter"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "card",
+  "kind": "prompt",
+  "text": "G",
+  "say": "¡Esta es la letra ge!",
+  "sources": [
+   "quiz_letter"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "card",
+  "kind": "prompt",
+  "text": "H",
+  "say": "¡Esta es la letra hache!",
+  "sources": [
+   "quiz_letter"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "card",
+  "kind": "prompt",
+  "text": "I",
+  "say": "¡Esta es la letra i!",
+  "sources": [
+   "quiz_letter"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "card",
+  "kind": "prompt",
+  "text": "J",
+  "say": "¡Esta es la letra jota!",
+  "sources": [
+   "quiz_letter"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "card",
+  "kind": "prompt",
+  "text": "K",
+  "say": "¡Esta es la letra ka!",
+  "sources": [
+   "quiz_letter"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "card",
+  "kind": "prompt",
+  "text": "L",
+  "say": "¡Esta es la letra ele!",
+  "sources": [
+   "quiz_letter"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "card",
+  "kind": "prompt",
+  "text": "M",
+  "say": "¡Esta es la letra eme!",
+  "sources": [
+   "quiz_letter"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "card",
+  "kind": "prompt",
+  "text": "Marrón",
+  "say": "¡Mira, es el color marrón!",
+  "sources": [
+   "quiz_color_brown"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "card",
+  "kind": "prompt",
+  "text": "Morado",
+  "say": "¡Mira, es el color morado!",
+  "sources": [
+   "quiz_color_purple"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "card",
+  "kind": "prompt",
+  "text": "N",
+  "say": "¡Esta es la letra ene!",
+  "sources": [
+   "quiz_letter"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "card",
+  "kind": "prompt",
+  "text": "Naranja",
+  "say": "¡Mira, es el color naranja!",
+  "sources": [
+   "quiz_color_orange"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "card",
+  "kind": "prompt",
+  "text": "O",
+  "say": "¡Esta es la letra o!",
+  "sources": [
+   "quiz_letter"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "card",
+  "kind": "prompt",
+  "text": "P",
+  "say": "¡Esta es la letra pe!",
+  "sources": [
+   "quiz_letter"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "card",
+  "kind": "prompt",
+  "text": "Q",
+  "say": "¡Esta es la letra cu!",
+  "sources": [
+   "quiz_letter"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "card",
+  "kind": "prompt",
+  "text": "R",
+  "say": "¡Esta es la letra erre!",
+  "sources": [
+   "quiz_letter"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "card",
+  "kind": "prompt",
+  "text": "Rojo",
+  "say": "¡Mira, es el color rojo!",
+  "sources": [
+   "quiz_color_red"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "card",
+  "kind": "prompt",
+  "text": "Rosa",
+  "say": "¡Mira, es el color rosa!",
+  "sources": [
+   "quiz_color_pink"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "card",
+  "kind": "prompt",
+  "text": "S",
+  "say": "¡Esta es la letra ese!",
+  "sources": [
+   "quiz_letter"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "card",
+  "kind": "prompt",
+  "text": "T",
+  "say": "¡Esta es la letra te!",
+  "sources": [
+   "quiz_letter"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "card",
+  "kind": "prompt",
+  "text": "U",
+  "say": "¡Esta es la letra u!",
+  "sources": [
+   "quiz_letter"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "card",
+  "kind": "prompt",
+  "text": "V",
+  "say": "¡Esta es la letra uve!",
+  "sources": [
+   "quiz_letter"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "card",
+  "kind": "prompt",
+  "text": "Verde",
+  "say": "¡Mira, es el color verde!",
+  "sources": [
+   "quiz_color_green"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "card",
+  "kind": "prompt",
+  "text": "W",
+  "say": "¡Esta es la letra uve doble!",
+  "sources": [
+   "quiz_letter"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "card",
+  "kind": "prompt",
+  "text": "X",
+  "say": "¡Esta es la letra equis!",
+  "sources": [
+   "quiz_letter"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "card",
+  "kind": "prompt",
+  "text": "Y",
+  "say": "¡Esta es la letra i griega!",
+  "sources": [
+   "quiz_letter"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "card",
+  "kind": "prompt",
+  "text": "Z",
+  "say": "¡Esta es la letra zeta!",
+  "sources": [
+   "quiz_letter"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "card",
+  "kind": "prompt",
+  "text": "Ñ",
+  "say": "¡Esta es la letra eñe!",
+  "sources": [
+   "quiz_letter"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "papa",
+  "kind": "prompt",
+  "text": "¡Feliz cumpleaños! ¡Tengo una tarta para ti!",
+  "say": "¡Feliz cumpleaños! ¡Tengo una tarta para ti!",
+  "sources": [
+   "mascot_say_party_day"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "papa",
+  "kind": "prompt",
+  "text": "¡Hurra! ¡Todas las velas están apagadas!",
+  "say": "¡Hurra! ¡Todas las velas están apagadas!",
+  "sources": [
+   "mascot_say_party_out"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "papa",
+  "kind": "prompt",
+  "text": "¡Pasa el dedo por las llamas!",
+  "say": "¡Pasa el dedo por las llamas!",
+  "sources": [
+   "mascot_say_party_finger"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "papa",
+  "kind": "prompt",
+  "text": "¡Sopla fuerte las velas!",
+  "say": "¡Sopla fuerte las velas!",
+  "sources": [
+   "mascot_say_party_blow"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "papa",
+  "kind": "prompt",
+  "text": "¡Vamos a ensayar tu cumpleaños!",
+  "say": "¡Vamos a ensayar tu cumpleaños!",
+  "sources": [
+   "mascot_say_party_try"
   ]
  },
  {
@@ -27863,16 +29673,6 @@
   "lang": "es",
   "voice": "soft",
   "kind": "prompt",
-  "text": "Los Amigos Boing",
-  "say": "Los Amigos Boing.",
-  "sources": [
-   "activity_arena"
-  ]
- },
- {
-  "lang": "es",
-  "voice": "soft",
-  "kind": "prompt",
   "text": "Los anillos de Saturno están hechos de incontables trozos de hielo.",
   "say": "Los anillos de Saturno están hechos de incontables trozos de hielo.",
   "sources": [
@@ -30233,16 +32033,6 @@
   "lang": "es",
   "voice": "soft",
   "kind": "prompt",
-  "text": "¡Feliz cumpleaños! ¡Tengo una tarta para ti!",
-  "say": "¡Feliz cumpleaños! ¡Tengo una tarta para ti!",
-  "sources": [
-   "mascot_say_party_day"
-  ]
- },
- {
-  "lang": "es",
-  "voice": "soft",
-  "kind": "prompt",
   "text": "¡Fsss! Te ducha de la cabeza a los pies.",
   "say": "¡Fsss! Te ducha de la cabeza a los pies.",
   "sources": [
@@ -30387,16 +32177,6 @@
   "say": "¡Hola! ¿Qué hacemos hoy?",
   "sources": [
    "mascot_say_hello3"
-  ]
- },
- {
-  "lang": "es",
-  "voice": "soft",
-  "kind": "prompt",
-  "text": "¡Hurra! ¡Todas las velas están apagadas!",
-  "say": "¡Hurra! ¡Todas las velas están apagadas!",
-  "sources": [
-   "mascot_say_party_out"
   ]
  },
  {
@@ -30873,16 +32653,6 @@
   "lang": "es",
   "voice": "soft",
   "kind": "prompt",
-  "text": "¡Pasa el dedo por las llamas!",
-  "say": "¡Pasa el dedo por las llamas!",
-  "sources": [
-   "mascot_say_party_finger"
-  ]
- },
- {
-  "lang": "es",
-  "voice": "soft",
-  "kind": "prompt",
   "text": "¡Pon cada uno en la cesta correcta!",
   "say": "¡Pon cada uno en la cesta correcta!",
   "sources": [
@@ -30983,16 +32753,6 @@
   "lang": "es",
   "voice": "soft",
   "kind": "prompt",
-  "text": "¡Sopla fuerte las velas!",
-  "say": "¡Sopla fuerte las velas!",
-  "sources": [
-   "mascot_say_party_blow"
-  ]
- },
- {
-  "lang": "es",
-  "voice": "soft",
-  "kind": "prompt",
   "text": "¡Toca al amigo que brilla!",
   "say": "¡Toca al amigo que brilla!",
   "sources": [
@@ -31057,16 +32817,6 @@
   "say": "¡Un eructo chiquitín! Pon un poco más, a ver qué pasa.",
   "sources": [
    "lab_say_burp"
-  ]
- },
- {
-  "lang": "es",
-  "voice": "soft",
-  "kind": "prompt",
-  "text": "¡Vamos a ensayar tu cumpleaños!",
-  "say": "¡Vamos a ensayar tu cumpleaños!",
-  "sources": [
-   "mascot_say_party_try"
   ]
  },
  {
@@ -31823,16 +33573,6 @@
   "lang": "es",
   "voice": "soft",
   "kind": "prompt",
-  "text": "¿Cuál llegó más lejos?",
-  "say": "¿Cuál llegó más lejos?",
-  "sources": [
-   "toss_which"
-  ]
- },
- {
-  "lang": "es",
-  "voice": "soft",
-  "kind": "prompt",
   "text": "¿Cuál vas a abrir?",
   "say": "¿Cuál vas a abrir?",
   "sources": [
@@ -32087,6 +33827,936 @@
   "say": "Super !",
   "sources": [
    "vroum_cheer1"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "ask",
+  "kind": "prompt",
+  "text": "0",
+  "say": "Trouve le chiffre zéro !",
+  "sources": [
+   "quiz_digit"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "ask",
+  "kind": "prompt",
+  "text": "1",
+  "say": "Trouve le chiffre un !",
+  "sources": [
+   "quiz_digit"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "ask",
+  "kind": "prompt",
+  "text": "2",
+  "say": "Trouve le chiffre deux !",
+  "sources": [
+   "quiz_digit"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "ask",
+  "kind": "prompt",
+  "text": "3",
+  "say": "Trouve le chiffre trois !",
+  "sources": [
+   "quiz_digit"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "ask",
+  "kind": "prompt",
+  "text": "4",
+  "say": "Trouve le chiffre quatre !",
+  "sources": [
+   "quiz_digit"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "ask",
+  "kind": "prompt",
+  "text": "5",
+  "say": "Trouve le chiffre cinq !",
+  "sources": [
+   "quiz_digit"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "ask",
+  "kind": "prompt",
+  "text": "6",
+  "say": "Trouve le chiffre six !",
+  "sources": [
+   "quiz_digit"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "ask",
+  "kind": "prompt",
+  "text": "7",
+  "say": "Trouve le chiffre sept !",
+  "sources": [
+   "quiz_digit"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "ask",
+  "kind": "prompt",
+  "text": "8",
+  "say": "Trouve le chiffre huit !",
+  "sources": [
+   "quiz_digit"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "ask",
+  "kind": "prompt",
+  "text": "9",
+  "say": "Trouve le chiffre neuf !",
+  "sources": [
+   "quiz_digit"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "ask",
+  "kind": "prompt",
+  "text": "A",
+  "say": "Trouve la lettre A !",
+  "sources": [
+   "quiz_letter"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "ask",
+  "kind": "prompt",
+  "text": "B",
+  "say": "Trouve la lettre B !",
+  "sources": [
+   "quiz_letter"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "ask",
+  "kind": "prompt",
+  "text": "Bleu",
+  "say": "Trouve la couleur bleu !",
+  "sources": [
+   "quiz_color_blue"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "ask",
+  "kind": "prompt",
+  "text": "C",
+  "say": "Trouve la lettre C !",
+  "sources": [
+   "quiz_letter"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "ask",
+  "kind": "prompt",
+  "text": "D",
+  "say": "Trouve la lettre D !",
+  "sources": [
+   "quiz_letter"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "ask",
+  "kind": "prompt",
+  "text": "E",
+  "say": "Trouve la lettre E !",
+  "sources": [
+   "quiz_letter"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "ask",
+  "kind": "prompt",
+  "text": "F",
+  "say": "Trouve la lettre F !",
+  "sources": [
+   "quiz_letter"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "ask",
+  "kind": "prompt",
+  "text": "G",
+  "say": "Trouve la lettre G !",
+  "sources": [
+   "quiz_letter"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "ask",
+  "kind": "prompt",
+  "text": "H",
+  "say": "Trouve la lettre H !",
+  "sources": [
+   "quiz_letter"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "ask",
+  "kind": "prompt",
+  "text": "I",
+  "say": "Trouve la lettre I !",
+  "sources": [
+   "quiz_letter"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "ask",
+  "kind": "prompt",
+  "text": "J",
+  "say": "Trouve la lettre J !",
+  "sources": [
+   "quiz_letter"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "ask",
+  "kind": "prompt",
+  "text": "Jaune",
+  "say": "Trouve la couleur jaune !",
+  "sources": [
+   "quiz_color_yellow"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "ask",
+  "kind": "prompt",
+  "text": "K",
+  "say": "Trouve la lettre K !",
+  "sources": [
+   "quiz_letter"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "ask",
+  "kind": "prompt",
+  "text": "L",
+  "say": "Trouve la lettre L !",
+  "sources": [
+   "quiz_letter"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "ask",
+  "kind": "prompt",
+  "text": "M",
+  "say": "Trouve la lettre M !",
+  "sources": [
+   "quiz_letter"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "ask",
+  "kind": "prompt",
+  "text": "Marron",
+  "say": "Trouve la couleur marron !",
+  "sources": [
+   "quiz_color_brown"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "ask",
+  "kind": "prompt",
+  "text": "N",
+  "say": "Trouve la lettre N !",
+  "sources": [
+   "quiz_letter"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "ask",
+  "kind": "prompt",
+  "text": "O",
+  "say": "Trouve la lettre O !",
+  "sources": [
+   "quiz_letter"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "ask",
+  "kind": "prompt",
+  "text": "Orange",
+  "say": "Trouve la couleur orange !",
+  "sources": [
+   "quiz_color_orange"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "ask",
+  "kind": "prompt",
+  "text": "P",
+  "say": "Trouve la lettre P !",
+  "sources": [
+   "quiz_letter"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "ask",
+  "kind": "prompt",
+  "text": "Q",
+  "say": "Trouve la lettre Q !",
+  "sources": [
+   "quiz_letter"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "ask",
+  "kind": "prompt",
+  "text": "R",
+  "say": "Trouve la lettre R !",
+  "sources": [
+   "quiz_letter"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "ask",
+  "kind": "prompt",
+  "text": "Rose",
+  "say": "Trouve la couleur rose !",
+  "sources": [
+   "quiz_color_pink"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "ask",
+  "kind": "prompt",
+  "text": "Rouge",
+  "say": "Trouve la couleur rouge !",
+  "sources": [
+   "quiz_color_red"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "ask",
+  "kind": "prompt",
+  "text": "S",
+  "say": "Trouve la lettre S !",
+  "sources": [
+   "quiz_letter"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "ask",
+  "kind": "prompt",
+  "text": "T",
+  "say": "Trouve la lettre T !",
+  "sources": [
+   "quiz_letter"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "ask",
+  "kind": "prompt",
+  "text": "U",
+  "say": "Trouve la lettre U !",
+  "sources": [
+   "quiz_letter"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "ask",
+  "kind": "prompt",
+  "text": "V",
+  "say": "Trouve la lettre V !",
+  "sources": [
+   "quiz_letter"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "ask",
+  "kind": "prompt",
+  "text": "Vert",
+  "say": "Trouve la couleur vert !",
+  "sources": [
+   "quiz_color_green"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "ask",
+  "kind": "prompt",
+  "text": "Violet",
+  "say": "Trouve la couleur violet !",
+  "sources": [
+   "quiz_color_purple"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "ask",
+  "kind": "prompt",
+  "text": "W",
+  "say": "Trouve la lettre W !",
+  "sources": [
+   "quiz_letter"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "ask",
+  "kind": "prompt",
+  "text": "X",
+  "say": "Trouve la lettre X !",
+  "sources": [
+   "quiz_letter"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "ask",
+  "kind": "prompt",
+  "text": "Y",
+  "say": "Trouve la lettre Y !",
+  "sources": [
+   "quiz_letter"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "ask",
+  "kind": "prompt",
+  "text": "Z",
+  "say": "Trouve la lettre Z !",
+  "sources": [
+   "quiz_letter"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "card",
+  "kind": "prompt",
+  "text": "0",
+  "say": "Voilà le chiffre zéro !",
+  "sources": [
+   "quiz_digit"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "card",
+  "kind": "prompt",
+  "text": "1",
+  "say": "Voilà le chiffre un !",
+  "sources": [
+   "quiz_digit"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "card",
+  "kind": "prompt",
+  "text": "2",
+  "say": "Voilà le chiffre deux !",
+  "sources": [
+   "quiz_digit"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "card",
+  "kind": "prompt",
+  "text": "3",
+  "say": "Voilà le chiffre trois !",
+  "sources": [
+   "quiz_digit"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "card",
+  "kind": "prompt",
+  "text": "4",
+  "say": "Voilà le chiffre quatre !",
+  "sources": [
+   "quiz_digit"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "card",
+  "kind": "prompt",
+  "text": "5",
+  "say": "Voilà le chiffre cinq !",
+  "sources": [
+   "quiz_digit"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "card",
+  "kind": "prompt",
+  "text": "6",
+  "say": "Voilà le chiffre six !",
+  "sources": [
+   "quiz_digit"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "card",
+  "kind": "prompt",
+  "text": "7",
+  "say": "Voilà le chiffre sept !",
+  "sources": [
+   "quiz_digit"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "card",
+  "kind": "prompt",
+  "text": "8",
+  "say": "Voilà le chiffre huit !",
+  "sources": [
+   "quiz_digit"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "card",
+  "kind": "prompt",
+  "text": "9",
+  "say": "Voilà le chiffre neuf !",
+  "sources": [
+   "quiz_digit"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "card",
+  "kind": "prompt",
+  "text": "A",
+  "say": "Voilà la lettre A !",
+  "sources": [
+   "quiz_letter"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "card",
+  "kind": "prompt",
+  "text": "B",
+  "say": "Voilà la lettre B !",
+  "sources": [
+   "quiz_letter"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "card",
+  "kind": "prompt",
+  "text": "Bleu",
+  "say": "Regarde, c'est la couleur bleu !",
+  "sources": [
+   "quiz_color_blue"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "card",
+  "kind": "prompt",
+  "text": "C",
+  "say": "Voilà la lettre C !",
+  "sources": [
+   "quiz_letter"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "card",
+  "kind": "prompt",
+  "text": "D",
+  "say": "Voilà la lettre D !",
+  "sources": [
+   "quiz_letter"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "card",
+  "kind": "prompt",
+  "text": "E",
+  "say": "Voilà la lettre E !",
+  "sources": [
+   "quiz_letter"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "card",
+  "kind": "prompt",
+  "text": "F",
+  "say": "Voilà la lettre F !",
+  "sources": [
+   "quiz_letter"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "card",
+  "kind": "prompt",
+  "text": "G",
+  "say": "Voilà la lettre G !",
+  "sources": [
+   "quiz_letter"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "card",
+  "kind": "prompt",
+  "text": "H",
+  "say": "Voilà la lettre H !",
+  "sources": [
+   "quiz_letter"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "card",
+  "kind": "prompt",
+  "text": "I",
+  "say": "Voilà la lettre I !",
+  "sources": [
+   "quiz_letter"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "card",
+  "kind": "prompt",
+  "text": "J",
+  "say": "Voilà la lettre J !",
+  "sources": [
+   "quiz_letter"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "card",
+  "kind": "prompt",
+  "text": "Jaune",
+  "say": "Regarde, c'est la couleur jaune !",
+  "sources": [
+   "quiz_color_yellow"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "card",
+  "kind": "prompt",
+  "text": "K",
+  "say": "Voilà la lettre K !",
+  "sources": [
+   "quiz_letter"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "card",
+  "kind": "prompt",
+  "text": "L",
+  "say": "Voilà la lettre L !",
+  "sources": [
+   "quiz_letter"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "card",
+  "kind": "prompt",
+  "text": "M",
+  "say": "Voilà la lettre M !",
+  "sources": [
+   "quiz_letter"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "card",
+  "kind": "prompt",
+  "text": "Marron",
+  "say": "Regarde, c'est la couleur marron !",
+  "sources": [
+   "quiz_color_brown"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "card",
+  "kind": "prompt",
+  "text": "N",
+  "say": "Voilà la lettre N !",
+  "sources": [
+   "quiz_letter"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "card",
+  "kind": "prompt",
+  "text": "O",
+  "say": "Voilà la lettre O !",
+  "sources": [
+   "quiz_letter"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "card",
+  "kind": "prompt",
+  "text": "Orange",
+  "say": "Regarde, c'est la couleur orange !",
+  "sources": [
+   "quiz_color_orange"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "card",
+  "kind": "prompt",
+  "text": "P",
+  "say": "Voilà la lettre P !",
+  "sources": [
+   "quiz_letter"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "card",
+  "kind": "prompt",
+  "text": "Q",
+  "say": "Voilà la lettre Q !",
+  "sources": [
+   "quiz_letter"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "card",
+  "kind": "prompt",
+  "text": "R",
+  "say": "Voilà la lettre R !",
+  "sources": [
+   "quiz_letter"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "card",
+  "kind": "prompt",
+  "text": "Rose",
+  "say": "Regarde, c'est la couleur rose !",
+  "sources": [
+   "quiz_color_pink"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "card",
+  "kind": "prompt",
+  "text": "Rouge",
+  "say": "Regarde, c'est la couleur rouge !",
+  "sources": [
+   "quiz_color_red"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "card",
+  "kind": "prompt",
+  "text": "S",
+  "say": "Voilà la lettre S !",
+  "sources": [
+   "quiz_letter"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "card",
+  "kind": "prompt",
+  "text": "T",
+  "say": "Voilà la lettre T !",
+  "sources": [
+   "quiz_letter"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "card",
+  "kind": "prompt",
+  "text": "U",
+  "say": "Voilà la lettre U !",
+  "sources": [
+   "quiz_letter"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "card",
+  "kind": "prompt",
+  "text": "V",
+  "say": "Voilà la lettre V !",
+  "sources": [
+   "quiz_letter"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "card",
+  "kind": "prompt",
+  "text": "Vert",
+  "say": "Regarde, c'est la couleur vert !",
+  "sources": [
+   "quiz_color_green"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "card",
+  "kind": "prompt",
+  "text": "Violet",
+  "say": "Regarde, c'est la couleur violet !",
+  "sources": [
+   "quiz_color_purple"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "card",
+  "kind": "prompt",
+  "text": "W",
+  "say": "Voilà la lettre W !",
+  "sources": [
+   "quiz_letter"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "card",
+  "kind": "prompt",
+  "text": "X",
+  "say": "Voilà la lettre X !",
+  "sources": [
+   "quiz_letter"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "card",
+  "kind": "prompt",
+  "text": "Y",
+  "say": "Voilà la lettre Y !",
+  "sources": [
+   "quiz_letter"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "card",
+  "kind": "prompt",
+  "text": "Z",
+  "say": "Voilà la lettre Z !",
+  "sources": [
+   "quiz_letter"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "papa",
+  "kind": "prompt",
+  "text": "Hourra ! Toutes les bougies sont éteintes !",
+  "say": "Hourra ! Toutes les bougies sont éteintes !",
+  "sources": [
+   "mascot_say_party_out"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "papa",
+  "kind": "prompt",
+  "text": "Joyeux anniversaire ! J'ai un gâteau pour toi !",
+  "say": "Joyeux anniversaire ! J'ai un gâteau pour toi !",
+  "sources": [
+   "mascot_say_party_day"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "papa",
+  "kind": "prompt",
+  "text": "On s'entraîne pour ton anniversaire !",
+  "say": "On s'entraîne pour ton anniversaire !",
+  "sources": [
+   "mascot_say_party_try"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "papa",
+  "kind": "prompt",
+  "text": "Passe ton doigt sur les flammes !",
+  "say": "Passe ton doigt sur les flammes !",
+  "sources": [
+   "mascot_say_party_finger"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "papa",
+  "kind": "prompt",
+  "text": "Souffle bien fort sur les bougies !",
+  "say": "Souffle bien fort sur les bougies !",
+  "sources": [
+   "mascot_say_party_blow"
   ]
  },
  {
@@ -43101,16 +45771,6 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "prompt",
-  "text": "Hourra ! Toutes les bougies sont éteintes !",
-  "say": "Hourra ! Toutes les bougies sont éteintes !",
-  "sources": [
-   "mascot_say_party_out"
-  ]
- },
- {
-  "lang": "fr",
-  "voice": "soft",
-  "kind": "prompt",
   "text": "Ici, tout est si calme qu'on entend les flocons se poser.",
   "say": "Ici, tout est si calme qu'on entend les flocons se poser.",
   "sources": [
@@ -43405,16 +46065,6 @@
   "say": "Je t'aime bien, toi !",
   "sources": [
    "mascot_say_touch3"
-  ]
- },
- {
-  "lang": "fr",
-  "voice": "soft",
-  "kind": "prompt",
-  "text": "Joyeux anniversaire ! J'ai un gâteau pour toi !",
-  "say": "Joyeux anniversaire ! J'ai un gâteau pour toi !",
-  "sources": [
-   "mascot_say_party_day"
   ]
  },
  {
@@ -44055,16 +46705,6 @@
   "say": "La tête levée, il était haut comme une maison de quatre étages.",
   "sources": [
    "mu_brachio_size"
-  ]
- },
- {
-  "lang": "fr",
-  "voice": "soft",
-  "kind": "prompt",
-  "text": "Laquelle est allée le plus loin ?",
-  "say": "Laquelle est allée le plus loin ?",
-  "sources": [
-   "toss_which"
   ]
  },
  {
@@ -44821,16 +47461,6 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "prompt",
-  "text": "Les Copains Boing",
-  "say": "Les Copains Boing.",
-  "sources": [
-   "activity_arena"
-  ]
- },
- {
-  "lang": "fr",
-  "voice": "soft",
-  "kind": "prompt",
   "text": "Les ailes ouvertes, il mesure plus de deux mètres de large.",
   "say": "Les ailes ouvertes, il mesure plus de deux mètres de large.",
   "sources": [
@@ -45411,16 +48041,6 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "prompt",
-  "text": "On s'entraîne pour ton anniversaire !",
-  "say": "On s'entraîne pour ton anniversaire !",
-  "sources": [
-   "mascot_say_party_try"
-  ]
- },
- {
-  "lang": "fr",
-  "voice": "soft",
-  "kind": "prompt",
   "text": "Où vas-tu demander ton chemin ?",
   "say": "Où vas-tu demander ton chemin ?",
   "sources": [
@@ -45485,16 +48105,6 @@
   "say": "Passe par la porte…",
   "sources": [
    "wing_door"
-  ]
- },
- {
-  "lang": "fr",
-  "voice": "soft",
-  "kind": "prompt",
-  "text": "Passe ton doigt sur les flammes !",
-  "say": "Passe ton doigt sur les flammes !",
-  "sources": [
-   "mascot_say_party_finger"
   ]
  },
  {
@@ -46435,16 +49045,6 @@
   "say": "Son épaule arrive à la hauteur d’un enfant de six ans.",
   "sources": [
    "mu_lion_size"
-  ]
- },
- {
-  "lang": "fr",
-  "voice": "soft",
-  "kind": "prompt",
-  "text": "Souffle bien fort sur les bougies !",
-  "say": "Souffle bien fort sur les bougies !",
-  "sources": [
-   "mascot_say_party_blow"
   ]
  },
  {
@@ -48135,6 +50735,836 @@
   "say": "Grande!",
   "sources": [
    "vroum_cheer1"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "ask",
+  "kind": "prompt",
+  "text": "0",
+  "say": "Trova il numero zero!",
+  "sources": [
+   "quiz_digit"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "ask",
+  "kind": "prompt",
+  "text": "1",
+  "say": "Trova il numero uno!",
+  "sources": [
+   "quiz_digit"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "ask",
+  "kind": "prompt",
+  "text": "2",
+  "say": "Trova il numero due!",
+  "sources": [
+   "quiz_digit"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "ask",
+  "kind": "prompt",
+  "text": "3",
+  "say": "Trova il numero tre!",
+  "sources": [
+   "quiz_digit"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "ask",
+  "kind": "prompt",
+  "text": "4",
+  "say": "Trova il numero quattro!",
+  "sources": [
+   "quiz_digit"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "ask",
+  "kind": "prompt",
+  "text": "5",
+  "say": "Trova il numero cinque!",
+  "sources": [
+   "quiz_digit"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "ask",
+  "kind": "prompt",
+  "text": "6",
+  "say": "Trova il numero sei!",
+  "sources": [
+   "quiz_digit"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "ask",
+  "kind": "prompt",
+  "text": "7",
+  "say": "Trova il numero sette!",
+  "sources": [
+   "quiz_digit"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "ask",
+  "kind": "prompt",
+  "text": "8",
+  "say": "Trova il numero otto!",
+  "sources": [
+   "quiz_digit"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "ask",
+  "kind": "prompt",
+  "text": "9",
+  "say": "Trova il numero nove!",
+  "sources": [
+   "quiz_digit"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "ask",
+  "kind": "prompt",
+  "text": "A",
+  "say": "Trova la lettera a!",
+  "sources": [
+   "quiz_letter"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "ask",
+  "kind": "prompt",
+  "text": "Arancione",
+  "say": "Trova il colore arancione!",
+  "sources": [
+   "quiz_color_orange"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "ask",
+  "kind": "prompt",
+  "text": "B",
+  "say": "Trova la lettera bi!",
+  "sources": [
+   "quiz_letter"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "ask",
+  "kind": "prompt",
+  "text": "Blu",
+  "say": "Trova il colore blu!",
+  "sources": [
+   "quiz_color_blue"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "ask",
+  "kind": "prompt",
+  "text": "C",
+  "say": "Trova la lettera ci!",
+  "sources": [
+   "quiz_letter"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "ask",
+  "kind": "prompt",
+  "text": "D",
+  "say": "Trova la lettera di!",
+  "sources": [
+   "quiz_letter"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "ask",
+  "kind": "prompt",
+  "text": "E",
+  "say": "Trova la lettera e!",
+  "sources": [
+   "quiz_letter"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "ask",
+  "kind": "prompt",
+  "text": "F",
+  "say": "Trova la lettera effe!",
+  "sources": [
+   "quiz_letter"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "ask",
+  "kind": "prompt",
+  "text": "G",
+  "say": "Trova la lettera gi!",
+  "sources": [
+   "quiz_letter"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "ask",
+  "kind": "prompt",
+  "text": "Giallo",
+  "say": "Trova il colore giallo!",
+  "sources": [
+   "quiz_color_yellow"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "ask",
+  "kind": "prompt",
+  "text": "H",
+  "say": "Trova la lettera acca!",
+  "sources": [
+   "quiz_letter"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "ask",
+  "kind": "prompt",
+  "text": "I",
+  "say": "Trova la lettera i!",
+  "sources": [
+   "quiz_letter"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "ask",
+  "kind": "prompt",
+  "text": "L",
+  "say": "Trova la lettera elle!",
+  "sources": [
+   "quiz_letter"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "ask",
+  "kind": "prompt",
+  "text": "M",
+  "say": "Trova la lettera emme!",
+  "sources": [
+   "quiz_letter"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "ask",
+  "kind": "prompt",
+  "text": "Marrone",
+  "say": "Trova il colore marrone!",
+  "sources": [
+   "quiz_color_brown"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "ask",
+  "kind": "prompt",
+  "text": "N",
+  "say": "Trova la lettera enne!",
+  "sources": [
+   "quiz_letter"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "ask",
+  "kind": "prompt",
+  "text": "O",
+  "say": "Trova la lettera o!",
+  "sources": [
+   "quiz_letter"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "ask",
+  "kind": "prompt",
+  "text": "P",
+  "say": "Trova la lettera pi!",
+  "sources": [
+   "quiz_letter"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "ask",
+  "kind": "prompt",
+  "text": "Q",
+  "say": "Trova la lettera cu!",
+  "sources": [
+   "quiz_letter"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "ask",
+  "kind": "prompt",
+  "text": "R",
+  "say": "Trova la lettera erre!",
+  "sources": [
+   "quiz_letter"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "ask",
+  "kind": "prompt",
+  "text": "Rosa",
+  "say": "Trova il colore rosa!",
+  "sources": [
+   "quiz_color_pink"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "ask",
+  "kind": "prompt",
+  "text": "Rosso",
+  "say": "Trova il colore rosso!",
+  "sources": [
+   "quiz_color_red"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "ask",
+  "kind": "prompt",
+  "text": "S",
+  "say": "Trova la lettera esse!",
+  "sources": [
+   "quiz_letter"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "ask",
+  "kind": "prompt",
+  "text": "T",
+  "say": "Trova la lettera ti!",
+  "sources": [
+   "quiz_letter"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "ask",
+  "kind": "prompt",
+  "text": "U",
+  "say": "Trova la lettera u!",
+  "sources": [
+   "quiz_letter"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "ask",
+  "kind": "prompt",
+  "text": "V",
+  "say": "Trova la lettera vu!",
+  "sources": [
+   "quiz_letter"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "ask",
+  "kind": "prompt",
+  "text": "Verde",
+  "say": "Trova il colore verde!",
+  "sources": [
+   "quiz_color_green"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "ask",
+  "kind": "prompt",
+  "text": "Viola",
+  "say": "Trova il colore viola!",
+  "sources": [
+   "quiz_color_purple"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "ask",
+  "kind": "prompt",
+  "text": "Z",
+  "say": "Trova la lettera zeta!",
+  "sources": [
+   "quiz_letter"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "card",
+  "kind": "prompt",
+  "text": "0",
+  "say": "Ecco il numero zero!",
+  "sources": [
+   "quiz_digit"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "card",
+  "kind": "prompt",
+  "text": "1",
+  "say": "Ecco il numero uno!",
+  "sources": [
+   "quiz_digit"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "card",
+  "kind": "prompt",
+  "text": "2",
+  "say": "Ecco il numero due!",
+  "sources": [
+   "quiz_digit"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "card",
+  "kind": "prompt",
+  "text": "3",
+  "say": "Ecco il numero tre!",
+  "sources": [
+   "quiz_digit"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "card",
+  "kind": "prompt",
+  "text": "4",
+  "say": "Ecco il numero quattro!",
+  "sources": [
+   "quiz_digit"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "card",
+  "kind": "prompt",
+  "text": "5",
+  "say": "Ecco il numero cinque!",
+  "sources": [
+   "quiz_digit"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "card",
+  "kind": "prompt",
+  "text": "6",
+  "say": "Ecco il numero sei!",
+  "sources": [
+   "quiz_digit"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "card",
+  "kind": "prompt",
+  "text": "7",
+  "say": "Ecco il numero sette!",
+  "sources": [
+   "quiz_digit"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "card",
+  "kind": "prompt",
+  "text": "8",
+  "say": "Ecco il numero otto!",
+  "sources": [
+   "quiz_digit"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "card",
+  "kind": "prompt",
+  "text": "9",
+  "say": "Ecco il numero nove!",
+  "sources": [
+   "quiz_digit"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "card",
+  "kind": "prompt",
+  "text": "A",
+  "say": "Ecco la lettera a!",
+  "sources": [
+   "quiz_letter"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "card",
+  "kind": "prompt",
+  "text": "Arancione",
+  "say": "Guarda, è il colore arancione!",
+  "sources": [
+   "quiz_color_orange"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "card",
+  "kind": "prompt",
+  "text": "B",
+  "say": "Ecco la lettera bi!",
+  "sources": [
+   "quiz_letter"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "card",
+  "kind": "prompt",
+  "text": "Blu",
+  "say": "Guarda, è il colore blu!",
+  "sources": [
+   "quiz_color_blue"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "card",
+  "kind": "prompt",
+  "text": "C",
+  "say": "Ecco la lettera ci!",
+  "sources": [
+   "quiz_letter"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "card",
+  "kind": "prompt",
+  "text": "D",
+  "say": "Ecco la lettera di!",
+  "sources": [
+   "quiz_letter"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "card",
+  "kind": "prompt",
+  "text": "E",
+  "say": "Ecco la lettera e!",
+  "sources": [
+   "quiz_letter"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "card",
+  "kind": "prompt",
+  "text": "F",
+  "say": "Ecco la lettera effe!",
+  "sources": [
+   "quiz_letter"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "card",
+  "kind": "prompt",
+  "text": "G",
+  "say": "Ecco la lettera gi!",
+  "sources": [
+   "quiz_letter"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "card",
+  "kind": "prompt",
+  "text": "Giallo",
+  "say": "Guarda, è il colore giallo!",
+  "sources": [
+   "quiz_color_yellow"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "card",
+  "kind": "prompt",
+  "text": "H",
+  "say": "Ecco la lettera acca!",
+  "sources": [
+   "quiz_letter"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "card",
+  "kind": "prompt",
+  "text": "I",
+  "say": "Ecco la lettera i!",
+  "sources": [
+   "quiz_letter"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "card",
+  "kind": "prompt",
+  "text": "L",
+  "say": "Ecco la lettera elle!",
+  "sources": [
+   "quiz_letter"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "card",
+  "kind": "prompt",
+  "text": "M",
+  "say": "Ecco la lettera emme!",
+  "sources": [
+   "quiz_letter"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "card",
+  "kind": "prompt",
+  "text": "Marrone",
+  "say": "Guarda, è il colore marrone!",
+  "sources": [
+   "quiz_color_brown"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "card",
+  "kind": "prompt",
+  "text": "N",
+  "say": "Ecco la lettera enne!",
+  "sources": [
+   "quiz_letter"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "card",
+  "kind": "prompt",
+  "text": "O",
+  "say": "Ecco la lettera o!",
+  "sources": [
+   "quiz_letter"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "card",
+  "kind": "prompt",
+  "text": "P",
+  "say": "Ecco la lettera pi!",
+  "sources": [
+   "quiz_letter"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "card",
+  "kind": "prompt",
+  "text": "Q",
+  "say": "Ecco la lettera cu!",
+  "sources": [
+   "quiz_letter"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "card",
+  "kind": "prompt",
+  "text": "R",
+  "say": "Ecco la lettera erre!",
+  "sources": [
+   "quiz_letter"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "card",
+  "kind": "prompt",
+  "text": "Rosa",
+  "say": "Guarda, è il colore rosa!",
+  "sources": [
+   "quiz_color_pink"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "card",
+  "kind": "prompt",
+  "text": "Rosso",
+  "say": "Guarda, è il colore rosso!",
+  "sources": [
+   "quiz_color_red"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "card",
+  "kind": "prompt",
+  "text": "S",
+  "say": "Ecco la lettera esse!",
+  "sources": [
+   "quiz_letter"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "card",
+  "kind": "prompt",
+  "text": "T",
+  "say": "Ecco la lettera ti!",
+  "sources": [
+   "quiz_letter"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "card",
+  "kind": "prompt",
+  "text": "U",
+  "say": "Ecco la lettera u!",
+  "sources": [
+   "quiz_letter"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "card",
+  "kind": "prompt",
+  "text": "V",
+  "say": "Ecco la lettera vu!",
+  "sources": [
+   "quiz_letter"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "card",
+  "kind": "prompt",
+  "text": "Verde",
+  "say": "Guarda, è il colore verde!",
+  "sources": [
+   "quiz_color_green"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "card",
+  "kind": "prompt",
+  "text": "Viola",
+  "say": "Guarda, è il colore viola!",
+  "sources": [
+   "quiz_color_purple"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "card",
+  "kind": "prompt",
+  "text": "Z",
+  "say": "Ecco la lettera zeta!",
+  "sources": [
+   "quiz_letter"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "papa",
+  "kind": "prompt",
+  "text": "Buon compleanno! Ho una torta per te!",
+  "say": "Buon compleanno! Ho una torta per te!",
+  "sources": [
+   "mascot_say_party_day"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "papa",
+  "kind": "prompt",
+  "text": "Facciamo le prove per il tuo compleanno!",
+  "say": "Facciamo le prove per il tuo compleanno!",
+  "sources": [
+   "mascot_say_party_try"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "papa",
+  "kind": "prompt",
+  "text": "Passa il dito sulle fiamme!",
+  "say": "Passa il dito sulle fiamme!",
+  "sources": [
+   "mascot_say_party_finger"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "papa",
+  "kind": "prompt",
+  "text": "Soffia forte sulle candeline!",
+  "say": "Soffia forte sulle candeline!",
+  "sources": [
+   "mascot_say_party_blow"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "papa",
+  "kind": "prompt",
+  "text": "Urrà! Tutte le candeline sono spente!",
+  "say": "Urrà! Tutte le candeline sono spente!",
+  "sources": [
+   "mascot_say_party_out"
   ]
  },
  {
@@ -58068,16 +61498,6 @@
   "lang": "it",
   "voice": "soft",
   "kind": "prompt",
-  "text": "Buon compleanno! Ho una torta per te!",
-  "say": "Buon compleanno! Ho una torta per te!",
-  "sources": [
-   "mascot_say_party_day"
-  ]
- },
- {
-  "lang": "it",
-  "voice": "soft",
-  "kind": "prompt",
   "text": "Buonasera! Ho un po' di sonno.",
   "say": "Buonasera! Ho un po' di sonno.",
   "sources": [
@@ -58798,16 +62218,6 @@
   "lang": "it",
   "voice": "soft",
   "kind": "prompt",
-  "text": "Facciamo le prove per il tuo compleanno!",
-  "say": "Facciamo le prove per il tuo compleanno!",
-  "sources": [
-   "mascot_say_party_try"
-  ]
- },
- {
-  "lang": "it",
-  "voice": "soft",
-  "kind": "prompt",
   "text": "Fai cadere la pioggia!",
   "say": "Fai cadere la pioggia!",
   "sources": [
@@ -58932,16 +62342,6 @@
   "say": "Giù nella valle, le luci si spengono una a una.",
   "sources": [
    "story"
-  ]
- },
- {
-  "lang": "it",
-  "voice": "soft",
-  "kind": "prompt",
-  "text": "Gli Amici Boing",
-  "say": "Gli Amici Boing.",
-  "sources": [
-   "activity_arena"
   ]
  },
  {
@@ -61558,16 +64958,6 @@
   "lang": "it",
   "voice": "soft",
   "kind": "prompt",
-  "text": "Passa il dito sulle fiamme!",
-  "say": "Passa il dito sulle fiamme!",
-  "sources": [
-   "mascot_say_party_finger"
-  ]
- },
- {
-  "lang": "it",
-  "voice": "soft",
-  "kind": "prompt",
   "text": "Passa la calamita sopra gli oggetti. Quali saltano?",
   "say": "Passa la calamita sopra gli oggetti. Quali saltano?",
   "sources": [
@@ -61882,16 +65272,6 @@
   "say": "Può dormire in piedi senza cadere.",
   "sources": [
    "mu_horse_legs"
-  ]
- },
- {
-  "lang": "it",
-  "voice": "soft",
-  "kind": "prompt",
-  "text": "Qual è andata più lontano?",
-  "say": "Qual è andata più lontano?",
-  "sources": [
-   "toss_which"
   ]
  },
  {
@@ -62282,16 +65662,6 @@
   "say": "Si tuffa a più di cinquecento metri di profondità.",
   "sources": [
    "mu_penguin_body"
-  ]
- },
- {
-  "lang": "it",
-  "voice": "soft",
-  "kind": "prompt",
-  "text": "Soffia forte sulle candeline!",
-  "say": "Soffia forte sulle candeline!",
-  "sources": [
-   "mascot_say_party_blow"
   ]
  },
  {
@@ -63338,16 +66708,6 @@
   "lang": "it",
   "voice": "soft",
   "kind": "prompt",
-  "text": "Urrà! Tutte le candeline sono spente!",
-  "say": "Urrà! Tutte le candeline sono spente!",
-  "sources": [
-   "mascot_say_party_out"
-  ]
- },
- {
-  "lang": "it",
-  "voice": "soft",
-  "kind": "prompt",
   "text": "Vai!",
   "say": "Vai!",
   "sources": [
@@ -64132,6 +67492,1036 @@
   "say": "Отлично!",
   "sources": [
    "vroum_cheer2"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "ask",
+  "kind": "prompt",
+  "text": "0",
+  "say": "Найди цифру ноль!",
+  "sources": [
+   "quiz_digit"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "ask",
+  "kind": "prompt",
+  "text": "1",
+  "say": "Найди цифру один!",
+  "sources": [
+   "quiz_digit"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "ask",
+  "kind": "prompt",
+  "text": "2",
+  "say": "Найди цифру два!",
+  "sources": [
+   "quiz_digit"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "ask",
+  "kind": "prompt",
+  "text": "3",
+  "say": "Найди цифру три!",
+  "sources": [
+   "quiz_digit"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "ask",
+  "kind": "prompt",
+  "text": "4",
+  "say": "Найди цифру четыре!",
+  "sources": [
+   "quiz_digit"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "ask",
+  "kind": "prompt",
+  "text": "5",
+  "say": "Найди цифру пять!",
+  "sources": [
+   "quiz_digit"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "ask",
+  "kind": "prompt",
+  "text": "6",
+  "say": "Найди цифру шесть!",
+  "sources": [
+   "quiz_digit"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "ask",
+  "kind": "prompt",
+  "text": "7",
+  "say": "Найди цифру семь!",
+  "sources": [
+   "quiz_digit"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "ask",
+  "kind": "prompt",
+  "text": "8",
+  "say": "Найди цифру восемь!",
+  "sources": [
+   "quiz_digit"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "ask",
+  "kind": "prompt",
+  "text": "9",
+  "say": "Найди цифру девять!",
+  "sources": [
+   "quiz_digit"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "ask",
+  "kind": "prompt",
+  "text": "Ё",
+  "say": "Найди букву ё!",
+  "sources": [
+   "quiz_letter"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "ask",
+  "kind": "prompt",
+  "text": "А",
+  "say": "Найди букву а!",
+  "sources": [
+   "quiz_letter"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "ask",
+  "kind": "prompt",
+  "text": "Б",
+  "say": "Найди букву бэ!",
+  "sources": [
+   "quiz_letter"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "ask",
+  "kind": "prompt",
+  "text": "В",
+  "say": "Найди букву вэ!",
+  "sources": [
+   "quiz_letter"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "ask",
+  "kind": "prompt",
+  "text": "Г",
+  "say": "Найди букву гэ!",
+  "sources": [
+   "quiz_letter"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "ask",
+  "kind": "prompt",
+  "text": "Д",
+  "say": "Найди букву дэ!",
+  "sources": [
+   "quiz_letter"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "ask",
+  "kind": "prompt",
+  "text": "Е",
+  "say": "Найди букву е!",
+  "sources": [
+   "quiz_letter"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "ask",
+  "kind": "prompt",
+  "text": "Ж",
+  "say": "Найди букву жэ!",
+  "sources": [
+   "quiz_letter"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "ask",
+  "kind": "prompt",
+  "text": "Жёлтый",
+  "say": "Найди жёлтый цвет!",
+  "sources": [
+   "quiz_color_yellow"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "ask",
+  "kind": "prompt",
+  "text": "З",
+  "say": "Найди букву зэ!",
+  "sources": [
+   "quiz_letter"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "ask",
+  "kind": "prompt",
+  "text": "Зелёный",
+  "say": "Найди зелёный цвет!",
+  "sources": [
+   "quiz_color_green"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "ask",
+  "kind": "prompt",
+  "text": "И",
+  "say": "Найди букву и!",
+  "sources": [
+   "quiz_letter"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "ask",
+  "kind": "prompt",
+  "text": "Й",
+  "say": "Найди букву и краткое!",
+  "sources": [
+   "quiz_letter"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "ask",
+  "kind": "prompt",
+  "text": "К",
+  "say": "Найди букву ка!",
+  "sources": [
+   "quiz_letter"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "ask",
+  "kind": "prompt",
+  "text": "Коричневый",
+  "say": "Найди коричневый цвет!",
+  "sources": [
+   "quiz_color_brown"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "ask",
+  "kind": "prompt",
+  "text": "Красный",
+  "say": "Найди красный цвет!",
+  "sources": [
+   "quiz_color_red"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "ask",
+  "kind": "prompt",
+  "text": "Л",
+  "say": "Найди букву эль!",
+  "sources": [
+   "quiz_letter"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "ask",
+  "kind": "prompt",
+  "text": "М",
+  "say": "Найди букву эм!",
+  "sources": [
+   "quiz_letter"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "ask",
+  "kind": "prompt",
+  "text": "Н",
+  "say": "Найди букву эн!",
+  "sources": [
+   "quiz_letter"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "ask",
+  "kind": "prompt",
+  "text": "О",
+  "say": "Найди букву о!",
+  "sources": [
+   "quiz_letter"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "ask",
+  "kind": "prompt",
+  "text": "Оранжевый",
+  "say": "Найди оранжевый цвет!",
+  "sources": [
+   "quiz_color_orange"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "ask",
+  "kind": "prompt",
+  "text": "П",
+  "say": "Найди букву пэ!",
+  "sources": [
+   "quiz_letter"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "ask",
+  "kind": "prompt",
+  "text": "Р",
+  "say": "Найди букву эр!",
+  "sources": [
+   "quiz_letter"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "ask",
+  "kind": "prompt",
+  "text": "Розовый",
+  "say": "Найди розовый цвет!",
+  "sources": [
+   "quiz_color_pink"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "ask",
+  "kind": "prompt",
+  "text": "С",
+  "say": "Найди букву эс!",
+  "sources": [
+   "quiz_letter"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "ask",
+  "kind": "prompt",
+  "text": "Синий",
+  "say": "Найди синий цвет!",
+  "sources": [
+   "quiz_color_blue"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "ask",
+  "kind": "prompt",
+  "text": "Т",
+  "say": "Найди букву тэ!",
+  "sources": [
+   "quiz_letter"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "ask",
+  "kind": "prompt",
+  "text": "У",
+  "say": "Найди букву у!",
+  "sources": [
+   "quiz_letter"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "ask",
+  "kind": "prompt",
+  "text": "Ф",
+  "say": "Найди букву эф!",
+  "sources": [
+   "quiz_letter"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "ask",
+  "kind": "prompt",
+  "text": "Фиолетовый",
+  "say": "Найди фиолетовый цвет!",
+  "sources": [
+   "quiz_color_purple"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "ask",
+  "kind": "prompt",
+  "text": "Х",
+  "say": "Найди букву ха!",
+  "sources": [
+   "quiz_letter"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "ask",
+  "kind": "prompt",
+  "text": "Ц",
+  "say": "Найди букву цэ!",
+  "sources": [
+   "quiz_letter"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "ask",
+  "kind": "prompt",
+  "text": "Ч",
+  "say": "Найди букву че!",
+  "sources": [
+   "quiz_letter"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "ask",
+  "kind": "prompt",
+  "text": "Ш",
+  "say": "Найди букву ша!",
+  "sources": [
+   "quiz_letter"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "ask",
+  "kind": "prompt",
+  "text": "Щ",
+  "say": "Найди букву ща!",
+  "sources": [
+   "quiz_letter"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "ask",
+  "kind": "prompt",
+  "text": "Ы",
+  "say": "Найди букву ы!",
+  "sources": [
+   "quiz_letter"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "ask",
+  "kind": "prompt",
+  "text": "Э",
+  "say": "Найди букву э!",
+  "sources": [
+   "quiz_letter"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "ask",
+  "kind": "prompt",
+  "text": "Ю",
+  "say": "Найди букву ю!",
+  "sources": [
+   "quiz_letter"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "ask",
+  "kind": "prompt",
+  "text": "Я",
+  "say": "Найди букву я!",
+  "sources": [
+   "quiz_letter"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "card",
+  "kind": "prompt",
+  "text": "0",
+  "say": "Вот цифра ноль!",
+  "sources": [
+   "quiz_digit"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "card",
+  "kind": "prompt",
+  "text": "1",
+  "say": "Вот цифра один!",
+  "sources": [
+   "quiz_digit"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "card",
+  "kind": "prompt",
+  "text": "2",
+  "say": "Вот цифра два!",
+  "sources": [
+   "quiz_digit"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "card",
+  "kind": "prompt",
+  "text": "3",
+  "say": "Вот цифра три!",
+  "sources": [
+   "quiz_digit"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "card",
+  "kind": "prompt",
+  "text": "4",
+  "say": "Вот цифра четыре!",
+  "sources": [
+   "quiz_digit"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "card",
+  "kind": "prompt",
+  "text": "5",
+  "say": "Вот цифра пять!",
+  "sources": [
+   "quiz_digit"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "card",
+  "kind": "prompt",
+  "text": "6",
+  "say": "Вот цифра шесть!",
+  "sources": [
+   "quiz_digit"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "card",
+  "kind": "prompt",
+  "text": "7",
+  "say": "Вот цифра семь!",
+  "sources": [
+   "quiz_digit"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "card",
+  "kind": "prompt",
+  "text": "8",
+  "say": "Вот цифра восемь!",
+  "sources": [
+   "quiz_digit"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "card",
+  "kind": "prompt",
+  "text": "9",
+  "say": "Вот цифра девять!",
+  "sources": [
+   "quiz_digit"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "card",
+  "kind": "prompt",
+  "text": "Ё",
+  "say": "Вот буква ё!",
+  "sources": [
+   "quiz_letter"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "card",
+  "kind": "prompt",
+  "text": "А",
+  "say": "Вот буква а!",
+  "sources": [
+   "quiz_letter"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "card",
+  "kind": "prompt",
+  "text": "Б",
+  "say": "Вот буква бэ!",
+  "sources": [
+   "quiz_letter"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "card",
+  "kind": "prompt",
+  "text": "В",
+  "say": "Вот буква вэ!",
+  "sources": [
+   "quiz_letter"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "card",
+  "kind": "prompt",
+  "text": "Г",
+  "say": "Вот буква гэ!",
+  "sources": [
+   "quiz_letter"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "card",
+  "kind": "prompt",
+  "text": "Д",
+  "say": "Вот буква дэ!",
+  "sources": [
+   "quiz_letter"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "card",
+  "kind": "prompt",
+  "text": "Е",
+  "say": "Вот буква е!",
+  "sources": [
+   "quiz_letter"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "card",
+  "kind": "prompt",
+  "text": "Ж",
+  "say": "Вот буква жэ!",
+  "sources": [
+   "quiz_letter"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "card",
+  "kind": "prompt",
+  "text": "Жёлтый",
+  "say": "Смотри, это жёлтый цвет!",
+  "sources": [
+   "quiz_color_yellow"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "card",
+  "kind": "prompt",
+  "text": "З",
+  "say": "Вот буква зэ!",
+  "sources": [
+   "quiz_letter"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "card",
+  "kind": "prompt",
+  "text": "Зелёный",
+  "say": "Смотри, это зелёный цвет!",
+  "sources": [
+   "quiz_color_green"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "card",
+  "kind": "prompt",
+  "text": "И",
+  "say": "Вот буква и!",
+  "sources": [
+   "quiz_letter"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "card",
+  "kind": "prompt",
+  "text": "Й",
+  "say": "Вот буква и краткое!",
+  "sources": [
+   "quiz_letter"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "card",
+  "kind": "prompt",
+  "text": "К",
+  "say": "Вот буква ка!",
+  "sources": [
+   "quiz_letter"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "card",
+  "kind": "prompt",
+  "text": "Коричневый",
+  "say": "Смотри, это коричневый цвет!",
+  "sources": [
+   "quiz_color_brown"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "card",
+  "kind": "prompt",
+  "text": "Красный",
+  "say": "Смотри, это красный цвет!",
+  "sources": [
+   "quiz_color_red"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "card",
+  "kind": "prompt",
+  "text": "Л",
+  "say": "Вот буква эль!",
+  "sources": [
+   "quiz_letter"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "card",
+  "kind": "prompt",
+  "text": "М",
+  "say": "Вот буква эм!",
+  "sources": [
+   "quiz_letter"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "card",
+  "kind": "prompt",
+  "text": "Н",
+  "say": "Вот буква эн!",
+  "sources": [
+   "quiz_letter"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "card",
+  "kind": "prompt",
+  "text": "О",
+  "say": "Вот буква о!",
+  "sources": [
+   "quiz_letter"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "card",
+  "kind": "prompt",
+  "text": "Оранжевый",
+  "say": "Смотри, это оранжевый цвет!",
+  "sources": [
+   "quiz_color_orange"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "card",
+  "kind": "prompt",
+  "text": "П",
+  "say": "Вот буква пэ!",
+  "sources": [
+   "quiz_letter"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "card",
+  "kind": "prompt",
+  "text": "Р",
+  "say": "Вот буква эр!",
+  "sources": [
+   "quiz_letter"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "card",
+  "kind": "prompt",
+  "text": "Розовый",
+  "say": "Смотри, это розовый цвет!",
+  "sources": [
+   "quiz_color_pink"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "card",
+  "kind": "prompt",
+  "text": "С",
+  "say": "Вот буква эс!",
+  "sources": [
+   "quiz_letter"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "card",
+  "kind": "prompt",
+  "text": "Синий",
+  "say": "Смотри, это синий цвет!",
+  "sources": [
+   "quiz_color_blue"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "card",
+  "kind": "prompt",
+  "text": "Т",
+  "say": "Вот буква тэ!",
+  "sources": [
+   "quiz_letter"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "card",
+  "kind": "prompt",
+  "text": "У",
+  "say": "Вот буква у!",
+  "sources": [
+   "quiz_letter"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "card",
+  "kind": "prompt",
+  "text": "Ф",
+  "say": "Вот буква эф!",
+  "sources": [
+   "quiz_letter"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "card",
+  "kind": "prompt",
+  "text": "Фиолетовый",
+  "say": "Смотри, это фиолетовый цвет!",
+  "sources": [
+   "quiz_color_purple"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "card",
+  "kind": "prompt",
+  "text": "Х",
+  "say": "Вот буква ха!",
+  "sources": [
+   "quiz_letter"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "card",
+  "kind": "prompt",
+  "text": "Ц",
+  "say": "Вот буква цэ!",
+  "sources": [
+   "quiz_letter"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "card",
+  "kind": "prompt",
+  "text": "Ч",
+  "say": "Вот буква че!",
+  "sources": [
+   "quiz_letter"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "card",
+  "kind": "prompt",
+  "text": "Ш",
+  "say": "Вот буква ша!",
+  "sources": [
+   "quiz_letter"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "card",
+  "kind": "prompt",
+  "text": "Щ",
+  "say": "Вот буква ща!",
+  "sources": [
+   "quiz_letter"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "card",
+  "kind": "prompt",
+  "text": "Ы",
+  "say": "Вот буква ы!",
+  "sources": [
+   "quiz_letter"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "card",
+  "kind": "prompt",
+  "text": "Э",
+  "say": "Вот буква э!",
+  "sources": [
+   "quiz_letter"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "card",
+  "kind": "prompt",
+  "text": "Ю",
+  "say": "Вот буква ю!",
+  "sources": [
+   "quiz_letter"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "card",
+  "kind": "prompt",
+  "text": "Я",
+  "say": "Вот буква я!",
+  "sources": [
+   "quiz_letter"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "papa",
+  "kind": "prompt",
+  "text": "Подуй посильнее на свечи!",
+  "say": "Подуй посильнее на свечи!",
+  "sources": [
+   "mascot_say_party_blow"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "papa",
+  "kind": "prompt",
+  "text": "Проведи пальцем по огонькам!",
+  "say": "Проведи пальцем по огонькам!",
+  "sources": [
+   "mascot_say_party_finger"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "papa",
+  "kind": "prompt",
+  "text": "Репетируем твой день рождения!",
+  "say": "Репетируем твой день рождения!",
+  "sources": [
+   "mascot_say_party_try"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "papa",
+  "kind": "prompt",
+  "text": "С днём рождения! У меня для тебя торт!",
+  "say": "С днём рождения! У меня для тебя торт!",
+  "sources": [
+   "mascot_say_party_day"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "papa",
+  "kind": "prompt",
+  "text": "Ура! Все свечи погасли!",
+  "say": "Ура! Все свечи погасли!",
+  "sources": [
+   "mascot_say_party_out"
   ]
  },
  {
@@ -74092,16 +78482,6 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "prompt",
-  "text": "Друзья-Попрыгуны",
-  "say": "Друзья-Попрыгуны.",
-  "sources": [
-   "activity_arena"
-  ]
- },
- {
-  "lang": "ru",
-  "voice": "soft",
-  "kind": "prompt",
   "text": "Его бивни — это два очень длинных зуба. Они растут всю жизнь.",
   "say": "Его бивни — это два очень длинных зуба. Они растут всю жизнь.",
   "sources": [
@@ -74876,16 +79256,6 @@
   "say": "Какой знак посередине?",
   "sources": [
    "maths_which_sign"
-  ]
- },
- {
-  "lang": "ru",
-  "voice": "soft",
-  "kind": "prompt",
-  "text": "Какой улетел дальше всех?",
-  "say": "Какой улетел дальше всех?",
-  "sources": [
-   "toss_which"
   ]
  },
  {
@@ -77062,16 +81432,6 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "prompt",
-  "text": "Подуй посильнее на свечи!",
-  "say": "Подуй посильнее на свечи!",
-  "sources": [
-   "mascot_say_party_blow"
-  ]
- },
- {
-  "lang": "ru",
-  "voice": "soft",
-  "kind": "prompt",
   "text": "Поиграем, заработаем монеток и вернёмся!",
   "say": "Поиграем, заработаем монеток и вернёмся!",
   "sources": [
@@ -77342,16 +81702,6 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "prompt",
-  "text": "Проведи пальцем по огонькам!",
-  "say": "Проведи пальцем по огонькам!",
-  "sources": [
-   "mascot_say_party_finger"
-  ]
- },
- {
-  "lang": "ru",
-  "voice": "soft",
-  "kind": "prompt",
   "text": "Прогулка подходит к концу. Зайчик идёт медленно, и веки у него тяжелеют.",
   "say": "Прогулка подходит к концу. Зайчик идёт медленно, и веки у него тяжелеют.",
   "sources": [
@@ -77532,16 +81882,6 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "prompt",
-  "text": "Репетируем твой день рождения!",
-  "say": "Репетируем твой день рождения!",
-  "sources": [
-   "mascot_say_party_try"
-  ]
- },
- {
-  "lang": "ru",
-  "voice": "soft",
-  "kind": "prompt",
   "text": "Рисунок под его хвостом неповторим, как твои отпечатки пальцев.",
   "say": "Рисунок под его хвостом неповторим, как твои отпечатки пальцев.",
   "sources": [
@@ -77556,16 +81896,6 @@
   "say": "Ручей напевает свою песенку, всё тише и тише.",
   "sources": [
    "story"
-  ]
- },
- {
-  "lang": "ru",
-  "voice": "soft",
-  "kind": "prompt",
-  "text": "С днём рождения! У меня для тебя торт!",
-  "say": "С днём рождения! У меня для тебя торт!",
-  "sources": [
-   "mascot_say_party_day"
   ]
  },
  {
@@ -79226,16 +83556,6 @@
   "say": "Ура! Вот это голова!",
   "sources": [
    "mascot_say_three1"
-  ]
- },
- {
-  "lang": "ru",
-  "voice": "soft",
-  "kind": "prompt",
-  "text": "Ура! Все свечи погасли!",
-  "say": "Ура! Все свечи погасли!",
-  "sources": [
-   "mascot_say_party_out"
   ]
  },
  {

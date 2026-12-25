@@ -17,6 +17,7 @@ import android.media.Image
 import android.media.ImageReader
 import android.os.Handler
 import android.os.HandlerThread
+import android.os.Looper
 import android.os.SystemClock
 import android.util.Log
 import android.util.Size
@@ -51,9 +52,9 @@ internal class Watcher {
  * La caméra arrière : une image à l'écran, et la même, lue en mémoire. Rien n'est enregistré ni envoyé, chaque image remplace la
  * précédente ; seul l'autocollant découpé quand l'enfant a trouvé la couleur est gardé (voir HuntFinds).
  */
-internal class HuntCamera(context: Context, private val watcher: Watcher) {
+internal class HuntCamera(context: Context, private val id: String?, private val watcher: Watcher) {
     private val manager = context.getSystemService(Context.CAMERA_SERVICE) as CameraManager
-    private val id = back(context); private val info = id?.let { try { manager.getCameraCharacteristics(it) } catch (_: Exception) { null } }
+    private val info = id?.let { try { manager.getCameraCharacteristics(it) } catch (_: Exception) { null } }
     private val turn = info?.get(CameraCharacteristics.SENSOR_ORIENTATION) ?: 90
     private val shown: Size; private val read: Size
     @Volatile var live = false; private set
@@ -95,15 +96,17 @@ internal class HuntCamera(context: Context, private val watcher: Watcher) {
 
     // ------------------------------------------------------------------ la caméra
     @Volatile private var wanted = false; private var thread: HandlerThread? = null
-    private var device: CameraDevice? = null; private var session: CameraCaptureSession? = null; private var reader: ImageReader? = null; private var no = 0
-    fun open() { wanted = true; failed = false; launch() }
+    private var device: CameraDevice? = null; private var session: CameraCaptureSession? = null; private var reader: ImageReader? = null; private var no = 0; private var tries = 0
+    fun open() { wanted = true; failed = false; tries = 0; launch() }
     fun close() { wanted = false; synchronized(lock) { shut() } }
     private fun shut() {
         no++; live = false; want = null
         try { session?.close() } catch (_: Exception) {}; try { device?.close() } catch (_: Exception) {}; try { reader?.close() } catch (_: Exception) {}
         session = null; device = null; reader = null; thread?.quitSafely(); thread = null
     }
-    private fun fail(why: String, k: Int) { synchronized(lock) { if (k != no) return; Log.w("HuntCamera", why); shut(); failed = true } }
+    private fun fail(why: String, k: Int) { synchronized(lock) { if (k != no) return; Log.w("HuntCamera", why); shut(); again(no) } }
+    /** Prise ailleurs un instant (un autre jeu qui se ferme, l'appareil qui s'éveille) : deux nouveaux essais avant de renoncer. */
+    private fun again(no: Int) { if (wanted && tries < 2) { tries++; Handler(Looper.getMainLooper()).postDelayed({ if (wanted && no == this.no) launch() }, 1100) } else failed = true }
 
     @SuppressLint("MissingPermission")      // (l'écran n'ouvre la caméra qu'une fois la permission donnée)
     private fun launch() = synchronized(lock) {
@@ -118,7 +121,7 @@ internal class HuntCamera(context: Context, private val watcher: Watcher) {
                 override fun onDisconnected(d: CameraDevice) { d.close(); fail("disconnected", k) }
                 override fun onError(d: CameraDevice, e: Int) { d.close(); fail("error $e", k) }
             }, h)
-        } catch (e: Exception) { Log.w("HuntCamera", "open", e); shut(); failed = true }
+        } catch (e: Exception) { Log.w("HuntCamera", "open", e); shut(); again(no) }
     }
     private fun begin(d: CameraDevice, out: Surface, r: ImageReader, h: Handler, k: Int) {
         try {
@@ -146,7 +149,7 @@ internal class HuntCamera(context: Context, private val watcher: Watcher) {
             val now = SystemClock.elapsedRealtime(); val w = want; if (w == null && now - last < 60) return; last = now
             val v = View(im, ((turn - 90 * rotation) % 360 + 360) % 360, aspect)
             if (w != null) { want = null; val p = v.photo(1); w(p, p.w / 2f, p.h * middle, min(p.w, p.h) * radius) }
-            else { val p = v.photo(max(1, min(v.w, v.h) / 120)); watcher.look(p, p.w / 2f, p.h * middle, min(p.w, p.h) * radius); live = true }
+            else { val p = v.photo(max(1, min(v.w, v.h) / 120)); watcher.look(p, p.w / 2f, p.h * middle, min(p.w, p.h) * radius); live = true; tries = 0 }
         } catch (e: Exception) { Log.w("HuntCamera", "image", e) } finally { im.close() }
     }
 
@@ -175,9 +178,5 @@ internal class HuntCamera(context: Context, private val watcher: Watcher) {
             }
             return p
         }
-    }
-
-    companion object {
-        fun back(c: Context): String? = try { val m = c.getSystemService(Context.CAMERA_SERVICE) as CameraManager; m.cameraIdList.firstOrNull { m.getCameraCharacteristics(it).get(CameraCharacteristics.LENS_FACING) == CameraCharacteristics.LENS_FACING_BACK } } catch (_: Exception) { null }
     }
 }

@@ -56,6 +56,7 @@ internal object StickerImages {
     private const val BACK_GAP = 48      // écart de couleur (somme des trois canaux) au-delà duquel ce n'est plus le fond
     private val cache = LruCache<String, ImageBitmap>(90)
     fun cached(key: String): ImageBitmap? = cache.get(key)
+    fun forget() = cache.evictAll()
 
     suspend fun drawable(context: Context, name: String): ImageBitmap? = get(name) {
         val id = context.resources.getIdentifier(name, "drawable", context.packageName)

@@ -21,13 +21,18 @@ data class GuitarType(
     val neckColor: Long       // couleur du manche selon le style
 ) {
     fun stringFrequencies(count: Int): List<Double> {
-        val out = ArrayList<Double>(count)
+        return stringNotes(count).map { 440.0 * 2.0.pow((it - 69) / 12.0) } // grave -> aigu
+    }
+
+    /** Notes MIDI des cordes à vide, du grave à l'aigu. */
+    fun stringNotes(count: Int): IntArray {
+        val out = IntArray(count)
         var midi = baseMidi
         for (i in 0 until count) {
-            out.add(440.0 * 2.0.pow((midi - 69) / 12.0))
+            out[i] = midi
             midi += intervals[i % intervals.size]
         }
-        return out // grave -> aigu
+        return out
     }
 }
 
