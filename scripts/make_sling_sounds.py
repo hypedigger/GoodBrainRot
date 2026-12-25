@@ -65,23 +65,22 @@ SOURCES = {
     "258040": ("dev", "CC BY", "Jagadamba", "Chopping Wood 01"),
     "320376": ("dev", "CC BY", "yadronoff", "Axe Chopping.wav"),
     "258042": ("dev", "CC BY", "Jagadamba", "Falling logs 01"),
-    "158199": ("dev", "CC BY", "davilca", "sfx-creaks-1.wav"),
+    "158199": ("eval", "CC BY", "davilca", "sfx-creaks-1.wav"),
     "386222": ("dev", "CC0", "ldezem", "Wood - Chopping 4"),
     "352207": ("dev", "CC BY", "InspectorJ", "Crunching, Wooden Fence, A.wav"),
     "164472": ("dev", "CC0", "Adam_N", "Crack of branch 3.wav"),
-    "248258": ("dev", "CC0", "stondi", "floorboards creaking"),
+    "248258": ("eval", "CC0", "stondi", "floorboards creaking"),
     "159645": ("dev", "CC0", "rightpurdy", "CHAIR,_WOODEN_SQUEAKS2.wav"),
     "426204": ("dev", "CC BY", "kev_durr", "Chipping Large Ice Block 2.wav"),
     "426205": ("dev", "CC BY", "kev_durr", "Chipping large Ice Block 1.wav"),
     "420876": ("dev", "CC BY", "InspectorJ", "Digging, Ice, Hammer, C.wav"),
     "420877": ("dev", "CC BY", "InspectorJ", "Digging, Ice, Hammer, B.wav"),
     "420878": ("dev", "CC BY", "InspectorJ", "Digging, Ice, Hammer, A.wav"),
-    "406073": ("dev", "CC0", "Anthousai", "water - ice - cooler - dropping a chunk of ice into cooler"),
-    "406074": ("dev", "CC0", "Anthousai", "water - ice - cooler - dropping a chunk of ice into cooler"),
-    "406076": ("dev", "CC0", "Anthousai", "water - ice - cooler - dropping a chunk of ice into cooler"),
+    "406073": ("dev", "CC0", "Anthousai", "water - ice - cooler - dropping a chunk of ice into cooler 01.wav"),
+    "406074": ("dev", "CC0", "Anthousai", "water - ice - cooler - dropping a chunk of ice into cooler 08.wav"),
+    "406076": ("dev", "CC0", "Anthousai", "water - ice - cooler - dropping a chunk of ice into cooler 06.wav"),
     "405632": ("dev", "CC0", "Anthousai", "footsteps - ice 03.wav"),
     "405633": ("dev", "CC0", "Anthousai", "footsteps - ice 02.wav"),
-    "405634": ("dev", "CC0", "Anthousai", "footsteps - ice 01.wav"),
     "28658": ("dev", "CC BY", "Corsica_S", "amy breaking ice.flac"),
     "342546": ("eval", "CC0", "timbreknight", "Ice cracking"),
     "70112": ("dev", "CC BY", "JustinBW", "Crack and Stress.wav"),
@@ -266,12 +265,12 @@ OUT = {}
 
 def put(name, x, lufs, top=9500, low=55, fade=.03, loop=False, ceil=.89, q=4, sr=SR):
     """Finition : coupe le grave inutile, adoucit l'aigu, règle la sonie (partie active), limite les crêtes."""
-    x = np.asarray(x, float)
+    x, low = np.asarray(x, float), max(low, 92)                                          # (un téléphone ne rend rien dessous : ce serait de la place perdue)
     if loop:
         y = np.tile(x, 3)
-        x = lp(hp(y, low), top)[len(x):2 * len(x)]
+        x = lp(hp(y, low, 3), top)[len(x):2 * len(x)]
     else:
-        x = lp(hp(x, low), top)
+        x = lp(hp(x, low, 3), top)
         e = np.abs(x)
         live = np.nonzero(e > e.max() * 10 ** (-54 / 20))[0]
         x = x[:live[-1] + 1]

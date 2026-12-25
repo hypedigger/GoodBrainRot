@@ -29,7 +29,7 @@ class SlingMixTest {
         for (i in 0 until 30) mix.hit(1000L + i, Mat.WOOD, 0.3f, 1f)
         assertTrue(tape.all.size <= 2)
         mix.hit(1031, Mat.WOOD, 1f, 1f)                       // un choc bien plus fort passe quand même
-        assertTrue(tape.all.last().volume > 0.5f || tape.of("wood").last().volume > 0.5f)
+        assertTrue(tape.of("wood").last().volume > 0.7f * SlingMix.MASTER)
     }
 
     @Test fun strongerThrowsAddLayers() {
@@ -48,7 +48,7 @@ class SlingMixTest {
         assertEquals(0f, SlingMix.level(40f, 0.5f), 0f); assertEquals(0f, SlingMix.level(1f, 6f), 0f)
         assertTrue(SlingMix.level(30f, 5f) < SlingMix.level(90f, 5f)); assertTrue(SlingMix.level(60f, 2f) < SlingMix.level(60f, 5f))
         val s = SlingScene(); s.stir[Mat.WOOD] = 90f; s.crowd = 8f; run(0, 500, s)
-        val loud = tape.live("rumble").single().now; assertTrue(loud > 0.8f)
+        val loud = tape.live("rumble").single().now; assertTrue(loud > 0.8f * SlingMix.MASTER)
         s.stir[Mat.WOOD] = 12f; s.crowd = 3f; run(500, 1100, s); assertTrue(tape.live("rumble").single().now < 0.5f * loud)
         s.stir[Mat.WOOD] = 0f; s.crowd = 0f; run(1100, 2600, s)
         assertTrue(tape.live("rumble").isEmpty()); assertEquals(1, tape.of("settle").size); assertEquals(1, tape.of("dust").size)

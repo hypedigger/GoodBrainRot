@@ -47,6 +47,8 @@ internal class SlingMix(private val out: SlingVoices, private val rnd: Random = 
         /** Priorités du SoundPool (20 flux) : une boucle volée laisserait un trou, un gros coup ne doit jamais manquer. */
         const val P_DUST = 0; const val P_LOW = 1; const val P_MID = 2; const val P_BIG = 3; const val P_LOOP = 4
         /** Creux autour d'un très gros coup : profondeur, tenue, retour. */
+        /** Niveau d'ensemble : les couches d'un gros coup s'additionnent, il faut leur laisser de la place. */
+        const val MASTER = 0.72f
         const val DUCK = 0.38f; const val DUCK_HOLD = 90L; const val DUCK_BACK = 0.26f
         /** Fruits : hauteur de ce qu'ils déplacent (le gros est grave), part de jus. */
         val WEIGHT = floatArrayOf(0.86f, 0.94f, 1.08f, 1.0f, 1.04f, 1.14f)
@@ -92,7 +94,7 @@ internal class SlingMix(private val out: SlingVoices, private val rnd: Random = 
     private var hold = 0L; private var duck = 1f; private var lastNow = 0L; private var ducked = false
 
     private fun shot(now: Long, key: String, volume: Float, rate: Float = 1f, priority: Int = P_LOW, over: Boolean = false): Int {
-        val v = volume.coerceIn(0f, 1f); if (v < 0.02f) return 0
+        val v = volume.coerceIn(0f, 1f) * MASTER; if (v < 0.015f) return 0
         val r = rate.coerceIn(0.5f, 2f)
         val id = out.play(PREFIX + key, if (over) v else v * duck, r, priority, false)
         if (id != 0) { val s = shots[shotI]; shotI = (shotI + 1) % shots.size; s.id = id; s.volume = v; s.rate = r; s.at = now; s.over = over }
@@ -103,7 +105,8 @@ internal class SlingMix(private val out: SlingVoices, private val rnd: Random = 
     private inner class Follow(val up: Float, val down: Float) {
         private var key = ""; private var id = 0; var volume = 0f; private set
         private var sent = -1f; private var sentR = -1f
-        fun to(name: String, want: Float, rate: Float, dt: Float) {
+        fun to(name: String, level: Float, rate: Float, dt: Float) {
+            val want = level * MASTER
             if (id != 0 && name != key && want > 0f) { out.stop(id); id = 0; volume = 0f }
             volume += (want - volume) * (1f - exp(-dt / (if (want > volume) up else down)))
             if (want <= 0f && volume < 0.012f) { hush(); return }
@@ -144,7 +147,7 @@ internal class SlingMix(private val out: SlingVoices, private val rnd: Random = 
         ambient.to("amb_${s.world}", AMBIENT[s.world], 1f, dt)
         // la victoire se prépare : timbale et cordes montent dès que la tour est vaincue
         if (s.beaten && !swelling && !over) { swelling = true; swellV = 0.62f; swell = shot(now, "swell", swellV, 1f, P_BIG, true) }
-        if (over && swell != 0) { swellV -= 1.6f * dt; if (swellV <= 0f) { out.stop(swell); swell = 0 } else out.set(swell, swellV, 1f) }
+        if (over && swell != 0) { swellV -= 1.6f * dt; if (swellV <= 0f) { out.stop(swell); swell = 0 } else out.set(swell, swellV * MASTER, 1f) }
         if (!s.beaten) { if (swell != 0 && !over) { out.stop(swell); swell = 0 }; swelling = false; over = false }
     }
 
