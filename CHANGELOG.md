@@ -1,5 +1,10 @@
 # Nouveautés — GoodBrainRot
 
+## 7.6 — 2026-12-25
+- **Nouveau, « Le musée vivant », dans Découvre : quatorze animaux en 3D**, de l'éléphant à la baleine, avec deux dinosaures. On les fait tourner du doigt, on s'approche, et chacun respire, bouge et réagit quand on le touche.
+- **On touche une oreille, une trompe, une patte :** l'animal la bouge et la voix raconte à quoi elle sert.
+- **« Sa taille »** pose l'animal à côté d'un enfant et d'une voiture, à la vraie échelle. On peut aussi les voir tous ensemble.
+
 ## 7.5 — 2026-12-25
 - **Nouveau jeu, « Ailes de braise » : l'enfant vole sur le dos d'un dragon.** Huit pays à traverser, d'une vallée de grands ponts à une nuit d'îles volantes, avec leurs cascades, leur volcan, leur forêt géante et leur cité sous l'orage. Un doigt posé : il bat des ailes. On glisse : il tourne. On ne peut pas perdre.
 - **On vole et on apprend :** des portes portent un nombre ou une lettre, et la bonne donne un élan. En chemin, on allume des feux, on passe dans des anneaux et on libère un petit dragon qui vient voler avec nous.
