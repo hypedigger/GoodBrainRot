@@ -178,7 +178,7 @@ internal class BallRenderer(private val stage: BallStage) : ToyRenderer(TAG) {
                 if (stage.burst < 0f && (vx * dx + vy * dy + vz * dz) / d < -0.30f - rel * 0.8f) continue             // (de l'autre côté de la boule)
                 val rr = k.reach * sc; if (!seen(x, y, z, rr)) continue
                 val scr = size / d * px; if (scr < tiny) continue
-                put(k.index, if (scr > fine) 0 else if (scr > MINI) 1 else 2, x, y, z, sc * fade, tq, o.tint[i], wob, if (t < 0.5f) 0.35f * (1f - 2f * t) else 0f); continue
+                put(k.index, if (scr > fine) 0 else if (scr > MINI) 1 else 2, x, y, z, sc * fade, tq, o.tint[i], wob, if (t < 0.5f) 0.35f * (1f - 2f * t) else 0f, true); continue
             }
             if (!stage.showTown) continue
             var y = o.y[i]; val x = o.x[i]; val z = o.z[i]; val deco = st == BallObjects.DECO

@@ -14,11 +14,13 @@ import kotlin.math.sqrt
 /**
  * Une boule (centre, trois rayons) ou un boudin (deux bouts, deux rayons), portée par l'os [bone] et fondue dans ce qui
  * précède sur l'épaisseur [k]. On ne décrit que le côté gauche de l'animal (x positif) : l'autre est son reflet.
+ * [cut] : au lieu de s'ajouter, il creuse (l'intérieur d'une oreille). [rot] : une boule penchée (les trois axes, à la suite).
  */
-internal class Prim(val bone: Int, val k: Float, val ball: Boolean, val a: Float, val b: Float, val c: Float, val d: Float, val e: Float, val f: Float, val r0: Float = 0f, val r1: Float = 0f) {
+internal class Prim(val bone: Int, val k: Float, val ball: Boolean, val a: Float, val b: Float, val c: Float, val d: Float, val e: Float, val f: Float, val r0: Float = 0f, val r1: Float = 0f, val cut: Boolean = false, val rot: FloatArray? = null) {
     fun dist(x: Float, y: Float, z: Float): Float {
-        val px = x - a; val py = y - b; val pz = z - c
+        var px = x - a; var py = y - b; var pz = z - c
         if (ball) {
+            rot?.let { m -> val ox = px; val oy = py; val oz = pz; px = ox * m[0] + oy * m[1] + oz * m[2]; py = ox * m[3] + oy * m[4] + oz * m[5]; pz = ox * m[6] + oy * m[7] + oz * m[8] }
             val ux = px / d; val uy = py / e; val uz = pz / f; val k0 = sqrt(ux * ux + uy * uy + uz * uz)
             val vx = ux / d; val vy = uy / e; val vz = uz / f; return k0 * (k0 - 1f) / (sqrt(vx * vx + vy * vy + vz * vz) + 1e-6f)
         }
@@ -31,11 +33,18 @@ internal class Prim(val bone: Int, val k: Float, val ball: Boolean, val a: Float
 internal fun ball(bone: Int, k: Float, x: Float, y: Float, z: Float, rx: Float, ry: Float, rz: Float) = Prim(bone, k, true, x, y, z, rx, ry, rz)
 internal fun roll(bone: Int, k: Float, ax: Float, ay: Float, az: Float, bx: Float, by: Float, bz: Float, r0: Float, r1: Float) = Prim(bone, k, false, ax, ay, az, bx, by, bz, r0, r1)
 
+/** Une boule penchée : tournée de [dx], [dy], [dz] degrés autour de chaque axe, dans cet ordre. */
+internal fun egg(bone: Int, k: Float, x: Float, y: Float, z: Float, rx: Float, ry: Float, rz: Float, dx: Float = 0f, dy: Float = 0f, dz: Float = 0f): Prim {
+    val m = FloatArray(16); M4.id(m); M4.rz(m, dz); M4.ry(m, dy); M4.rx(m, dx); return Prim(bone, k, true, x, y, z, rx, ry, rz, rot = floatArrayOf(m[0], m[1], m[2], m[4], m[5], m[6], m[8], m[9], m[10]))
+}
+/** La même, en creux. */
+internal fun cup(k: Float, x: Float, y: Float, z: Float, rx: Float, ry: Float, rz: Float, dx: Float = 0f, dy: Float = 0f, dz: Float = 0f) = egg(0, k, x, y, z, rx, ry, rz, dx, dy, dz).let { Prim(0, k, true, x, y, z, rx, ry, rz, cut = true, rot = it.rot) }
+
 internal fun smin(a: Float, b: Float, k: Float): Float { if (k <= 0f) return min(a, b); val h = max(k - abs(a - b), 0f) / k; return min(a, b) - h * h * k * 0.25f }
 internal fun smax(a: Float, b: Float, k: Float) = -smin(-a, -b, k)
 internal fun blend(p: List<Prim>, x: Float, y: Float, z: Float): Float {
     val ax = abs(x); var d = p[0].dist(ax, y, z)
-    for (i in 1 until p.size) { val q = p[i]; d = smin(d, q.dist(ax, y, z), q.k) }
+    for (i in 1 until p.size) { val q = p[i]; d = if (q.cut) smax(d, -q.dist(ax, y, z), q.k) else smin(d, q.dist(ax, y, z), q.k) }
     return d
 }
 
@@ -95,6 +104,17 @@ internal object Sculpt {
         return Skin(p.copyOf(n * 6), ix.copyOf(ni))
     }
 
+    /** Des fils (moustaches) : chacun passe par trois points (9 nombres) et s'affine de [r] à presque rien ; le côté droit est le reflet. */
+    fun threads(list: List<FloatArray>, r: Float): Skin {
+        val rows = 9; val cols = 5; val p = ArrayList<Float>(); val ix = ArrayList<Int>()
+        for (q in list) for (s in intArrayOf(1, -1)) { val base = p.size / 6
+            for (i in 0..rows) { val t = i.toFloat() / rows; val u = 1f - t; val c = FloatArray(3) { u * u * q[it] + 2f * u * t * q[3 + it] + t * t * q[6 + it] }; val d = FloatArray(3) { 2f * u * (q[3 + it] - q[it]) + 2f * t * (q[6 + it] - q[3 + it]) }
+                val l = sqrt(d[0] * d[0] + d[1] * d[1] + d[2] * d[2]); val h = sqrt(d[0] * d[0] + d[2] * d[2]); val ax = -d[2] / h; val az = d[0] / h; val bx = -d[1] * d[0] / (h * l); val by = h / l; val bz = -d[1] * d[2] / (h * l); val w = r * (1f - 0.75f * t)
+                for (j in 0 until cols) { val a = 6.2831853f * j / cols; val x = kotlin.math.cos(a); val y = kotlin.math.sin(a); val nx = ax * x + bx * y; val ny = by * y; val nz = az * x + bz * y; p += s * (c[0] + nx * w); p += c[1] + ny * w; p += c[2] + nz * w; p += s * nx; p += ny; p += nz } }
+            for (i in 0 until rows) for (j in 0 until cols) { val a = base + i * cols + j; val b = base + i * cols + (j + 1) % cols; ix += a; ix += b; ix += b + cols; ix += a; ix += b + cols; ix += a + cols } }
+        return Skin(p.toFloatArray(), ix.toIntArray())
+    }
+
     /** Pente du champ, normée (quatre mesures en tétraèdre). */
     fun slope(f: Field, x: Float, y: Float, z: Float, out: FloatArray) {
         val e = 0.0022f
@@ -109,7 +129,7 @@ internal object Sculpt {
         fun add(x: Float, y: Float, z: Float, rx: Float, ry: Float, rz: Float) {
             b[3] = max(b[3], abs(x) + rx); b[0] = min(b[0], -abs(x) - rx); b[1] = min(b[1], y - ry); b[4] = max(b[4], y + ry); b[2] = min(b[2], z - rz); b[5] = max(b[5], z + rz)
         }
-        for (q in p) if (q.ball) add(q.a, q.b, q.c, q.d, q.e, q.f) else { add(q.a, q.b, q.c, q.r0, q.r0, q.r0); add(q.d, q.e, q.f, q.r1, q.r1, q.r1) }
+        for (q in p) if (q.cut) continue else if (q.rot != null) { val r = max(q.d, max(q.e, q.f)); add(q.a, q.b, q.c, r, r, r) } else if (q.ball) add(q.a, q.b, q.c, q.d, q.e, q.f) else { add(q.a, q.b, q.c, q.r0, q.r0, q.r0); add(q.d, q.e, q.f, q.r1, q.r1, q.r1) }
         for (i in 0..2) { b[i] -= air; b[i + 3] += air }
         return b
     }
@@ -120,8 +140,8 @@ internal object Sculpt {
      */
     fun weights(p: List<Prim>, x: Float, y: Float, z: Float, out: FloatArray, sum: FloatArray) {
         java.util.Arrays.fill(sum, 0f); var near = 9f; val ax = abs(x)
-        for (q in p) near = min(near, q.dist(ax, y, z))
-        for (q in p) { val d = q.dist(ax, y, z) - near; if (d < 0.25f) sum[if (x < 0f) Bones.other(q.bone) else q.bone] += exp(-d / 0.034f) }
+        for (q in p) if (!q.cut) near = min(near, q.dist(ax, y, z))
+        for (q in p) { if (q.cut) continue; val d = q.dist(ax, y, z) - near; if (d < 0.25f) sum[if (x < 0f) Bones.other(q.bone) else q.bone] += exp(-d / 0.034f) }
         var tot = 0f
         for (k in 0..2) { var best = 0; for (i in sum.indices) if (sum[i] > sum[best]) best = i; out[k] = best.toFloat(); out[4 + k] = sum[best]; tot += sum[best]; sum[best] = 0f }
         for (k in 0..2) out[4 + k] /= tot
@@ -133,7 +153,9 @@ internal object Bones {
     const val HIPS = 0; const val CHEST = 1; const val NECK = 2          // 2, 3, 4
     const val HEAD = 5; const val JAW = 6; const val TAIL = 7            // 7 à 10
     const val LEG = 11                                                  // avant gauche 11-13, avant droite 14-16, arrière gauche 17-19, arrière droite 20-22
-    const val COUNT = 23
+    /** Oreilles (gauche 23, droite 24) ; le bout d'écharpe qui pend. Seulement pour les compagnons à poil ou à plumes. */
+    const val EAR = 23; const val LOOSE = 25
+    const val COUNT = 26
     fun leg(i: Int, part: Int) = LEG + i * 3 + part
-    fun other(b: Int): Int = when (b) { in 11..13 -> b + 3; in 17..19 -> b + 3; else -> b }
+    fun other(b: Int): Int = when (b) { in 11..13 -> b + 3; in 17..19 -> b + 3; EAR -> EAR + 1; else -> b }
 }

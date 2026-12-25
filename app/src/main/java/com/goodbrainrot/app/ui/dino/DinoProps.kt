@@ -18,10 +18,12 @@ import kotlin.math.min
 import kotlin.math.sin
 import kotlin.math.sqrt
 
-/** L'œuf, ses éclats, la branche de feuilles, le rond qui montre où on touche le sol. */
+/** L'œuf ou le carton, ses éclats, ce qu'on lui donne à manger, son jouet, le rond qui montre où on touche le sol. */
 internal class DinoProps(plan: Plan) {
+    /** Le carton des compagnons qui n'ont pas d'œuf ; leur jouet. */
+    val crate = if (plan.species.egg) null else Crate(plan); val toy = plaything(MB(), plan.species)
     val egg: SMesh; val cracks: List<SMesh>; val shard: SMesh
-    /** La branche avec trois, deux, une, zéro touffes. */
+    /** La branche (ou le repas de l'espèce) avec trois, deux, une, zéro bouchées. */
     val leaves: List<SMesh>
     val ring: SMesh; val ground: SMesh
 
@@ -50,7 +52,7 @@ internal class DinoProps(plan: Plan) {
             for (i in 0 until rows) for (j in 0 until cols) { val a = j * 2f * PI.toFloat() / (cols - 1); val q = i / 4f * 0.13f * (if (j % 2 == 0 || j == cols - 1) 1f else 0.72f); val o = (i * cols + j) * 3; p[o] = cos(a) * q; p[o + 2] = sin(a) * q; p[o + 1] = 0.05f - q * q * 1.9f; ref[o] = cos(a) * q * 3f; ref[o + 1] = 1f; ref[o + 2] = sin(a) * q * 3f }
             b.paint(shell); b.grid(rows, cols, p, uv, ref, null, true) }
         shard = b.build(); b.clear()
-        leaves = listOf(3, 2, 1, 0).map { n -> branch(b, n); b.build().also { b.clear() } }
+        leaves = listOf(3, 2, 1, 0).map { n -> if (plan.species.dino) branch(b, n) else meal(b, plan.species, n); b.build().also { b.clear() } }
         // ---- anneau à plat, et carré de sol pour l'ombre
         b.mat(0f, 0.5f) { b.paint(floatArrayOf(1f, 1f, 1f)); b.lathe(floatArrayOf(0.006f, 0.008f, 0.008f, 0.006f), floatArrayOf(0.30f, 0.315f, 0.345f, 0.36f), 48) }
         ring = b.build(); b.clear()

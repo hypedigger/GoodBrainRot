@@ -1,0 +1,16 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="96dp" android:height="96dp" android:viewportWidth="96" android:viewportHeight="96">
+    <path android:fillColor="#FFD98A" android:pathData="M12,50a36,36 0,1 0,72 0a36,36 0,1 0,-72 0z"/>
+    <path android:fillColor="#FFF1CF" android:pathData="M22,46a26,26 0,1 0,52 0a26,26 0,1 0,-52 0z"/>
+    <path android:fillColor="#E8702A" android:pathData="M45,46C40,26 24,12 4,10C10,18 10,24 7,32C14,31 18,34 19,41C25,38 30,41 32,49z"/>
+    <path android:fillColor="#F59A4A" android:pathData="M44,44C38,30 26,18 10,14C22,22 30,32 34,46z"/>
+    <path android:fillColor="#E8702A" android:pathData="M51,46C56,26 72,12 92,10C86,18 86,24 89,32C82,31 78,34 77,41C71,38 66,41 64,49z"/>
+    <path android:fillColor="#F59A4A" android:pathData="M52,44C58,30 70,18 86,14C74,22 66,32 62,46z"/>
+    <path android:fillColor="#1F6E7C" android:pathData="M40,42C40,34 56,34 56,42C62,52 58,62 52,68C48,74 52,80 60,80C66,80 70,76 72,72C74,82 66,90 56,89C44,88 40,78 43,70C36,62 34,52 40,42z"/>
+    <path android:fillColor="#E8C890" android:pathData="M43,46C44,41 52,41 53,46C57,54 54,60 50,64C48,66 46,66 45,63C41,58 40,52 43,46z"/>
+    <path android:fillColor="#E8702A" android:pathData="M71,75C70,68 74,62 82,60C81,64 82,67 85,69C82,75 77,78 71,75z"/>
+    <path android:fillColor="#1F6E7C" android:pathData="M38,26C38,16 58,16 58,26C58,34 54,42 48,42C42,42 38,34 38,26z"/>
+    <path android:strokeColor="#C98F52" android:strokeWidth="3" android:strokeLineCap="round" android:strokeLineJoin="round" android:pathData="M41,19C38,14 36,10 37,5M39,13L33,11M55,19C58,14 60,10 59,5M57,13L63,11"/>
+    <path android:fillColor="#FFC23A" android:pathData="M40.5,27a3.2,3.6 0,1 0,6.4 0a3.2,3.6 0,1 0,-6.4 0zM49.1,27a3.2,3.6 0,1 0,6.4 0a3.2,3.6 0,1 0,-6.4 0z"/>
+    <path android:fillColor="#17202B" android:pathData="M42.7,27a1.4,2.6 0,1 0,2.8 0a1.4,2.6 0,1 0,-2.8 0zM50.5,27a1.4,2.6 0,1 0,2.8 0a1.4,2.6 0,1 0,-2.8 0z"/>
+    <path android:fillColor="#17202B" android:pathData="M45,37.5a0.9,0.9 0,1 0,1.8 0a0.9,0.9 0,1 0,-1.8 0zM49.2,37.5a0.9,0.9 0,1 0,1.8 0a0.9,0.9 0,1 0,-1.8 0z"/>
+</vector>

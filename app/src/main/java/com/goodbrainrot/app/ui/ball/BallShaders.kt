@@ -87,8 +87,9 @@ layout(location=4) in vec4 iPos; layout(location=5) in vec4 iRot; layout(locatio
 """
     fun objVs() = HEAD + OBJ_IN + TURN + """
 uniform mat4 uVP; uniform mat4 uSh;
-out vec3 vP; out vec3 vN; out vec4 vC; out vec4 vM; out vec4 vS;
+out vec3 vP; out vec3 vN; out vec4 vC; out vec4 vM; out vec4 vS; out float vFree;
 void main() {
+  vFree = step(0.19, iTint.a);
   vec3 l = aPos * iPos.w; l.y *= 1.0 + iFx.x; l.xz *= 1.0 - iFx.x * 0.45;
   vec3 p = turn(iRot, l) + iPos.xyz; vec3 n = turn(iRot, aNrm.xyz);
   vP = p; vN = n;
@@ -101,15 +102,17 @@ void main() {
 
     /** [see] : variante des grands objets, qui deviennent un tamis quand ils cachent la boule. */
     fun objFs(soft: Boolean, see: Boolean) = HEAD + (if (soft) "#define SOFT\n" else "") + LIGHT + """
-in vec3 vP; in vec3 vN; in vec4 vC; in vec4 vM; in vec4 vS; out vec4 o; uniform float uNight;
+in vec3 vP; in vec3 vN; in vec4 vC; in vec4 vM; in vec4 vS; out vec4 o; uniform float uNight;${if (see) " in float vFree;" else ""}
 void main() {
 ${if (see) """
   vec3 ax = uBall.xyz - uEye; float al = length(ax); ax /= al; vec3 e = vP - uEye; float t = dot(e, ax);
-  if (t < al - uBall.w * 0.6) {
+  if (vFree > 0.5 && t < al - uBall.w * 0.6) {
     float r = length(e - ax * t); float w = uBall.w * 1.9 * mix(0.55, 1.0, t / al);
-    float hide = (1.0 - smoothstep(w * 0.55, w, r));
-    vec2 g = floor(mod(gl_FragCoord.xy, 4.0)); float b = mod(g.x * 5.0 + g.y * 9.0 + mod(g.y, 2.0) * 2.0, 16.0) / 16.0;
-    if (hide * 0.94 > b) discard;
+    // tout près de la caméra, il s'efface en entier : on ne traverse pas un lapin fantôme
+    float hide = max((1.0 - smoothstep(w * 0.55, w, r)) * 0.94, 1.0 - smoothstep(al * 0.42, al * 0.62, length(e)));
+    // un seuil par pixel, sans paliers : une trame de 4 x 4 dessinait des anneaux autour de la boule
+    float b = fract(52.9829189 * fract(dot(floor(gl_FragCoord.xy), vec2(0.06711056, 0.00583715))));
+    if (hide > b) discard;
   }""" else ""}
   vec3 n = normalize(vN);
   float occ = ballAo(vP, n);
