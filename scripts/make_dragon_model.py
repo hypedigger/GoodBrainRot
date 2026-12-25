@@ -253,7 +253,7 @@ def dragon():
             y += .012
         u = s / cu[-1]; big = (.40 * math.exp(-((u - .30) / .26) ** 2) + .13) * (1 - u ** 4 * .75); big *= .55 if -1.45 < q[2] < 0 else .62 if q[2] > .2 else 1.0           # shorter where the rider sits
         if -.98 < q[2] < .16: s += .1; continue
-        k = 9; uu = np.linspace(0, 1, k); L = big * (1.55 if u < .34 else 1.0); wd = np.sin(np.pi * np.clip(uu * .93 + .06, 0, 1) ** .72) * L * .30 + .004; V, N, T = tube(bezier([q + n * (y - .05), q + n * (y + L * .42) + d * L * .16, q + n * (y + L * .72) + d * L * .56, q + n * (y + L * .84) + d * L * 1.05], k), wd, 8, .20, up=(1, 0, 0)); al = np.concatenate([np.repeat(uu, 8), [1.0]])
+        k = 9; uu = np.linspace(0, 1, k); L = big * (1.55 if u < .34 else 1.0); wd = np.sin(np.pi * np.clip(uu * .93 + .06, 0, 1) ** .72) * L * .30 + .004; V, N, T = tube(bezier([q + n * (y - .05), q + n * (y + L * .42) + d * L * .16, q + n * (y + L * .72) + d * L * .56, q + n * (y + L * .84) + d * L * 1.05], k), wd, 8, .30, up=tuple(d)); al = np.concatenate([np.repeat(uu, 8), [1.0]])
         bb = NECK + 4 - i if i < 5 else CHEST if i == 5 else HIPS if i in (6, 7) else TAIL + i - 8; bb = CHEST if i == 6 and s - cu[6] < .5 else bb; rigid(V, N, T, bb, 1, .5 + .5 * np.clip(al * 2.5, 0, 1), al * .9, al, False); s += .13 + big * .62
     # claws
     for paw, tip, f in ((R(F_PAW), FT, -1), (R(H_PAW), HT, 1)):
