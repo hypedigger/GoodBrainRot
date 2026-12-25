@@ -212,7 +212,7 @@ internal fun WingHudLayer(hud: WingHud, band: Int, onFire: (Boolean) -> Unit) {
         if (band > 0 && (!hud.over || hud.perched)) FireButton(hud, Modifier.align(Alignment.BottomEnd).padding(end = 16.dp, bottom = if (land) 16.dp else 34.dp).size((if (land) 82.dp else 92.dp) * u), onFire)
         else if (hud.perched) FireButton(hud, Modifier.align(Alignment.BottomCenter).padding(bottom = 40.dp).size(118.dp * u), onFire)
     }
-    if (hud.hand == 1 && !hud.over) Hand()
+    if (hud.hand == 1 && hud.free && !hud.over) Hand()
 }
 
 /** Les perles ramassées : la barre se remplit vers la première, la deuxième et la troisième étoile. */
@@ -246,7 +246,7 @@ private fun DrawScope.arch() { val w = size.width; val h = size.height; val p = 
 
 @Composable
 private fun HowTo(hud: WingHud, u: Float, modifier: Modifier) {
-    if (hud.how == 0 || hud.ask != null) return; val text = stringResource(if (hud.how == 1) R.string.wing_how else R.string.wing_fire)
+    if (hud.how == 0 || !hud.free || hud.ask != null) return; val text = stringResource(if (hud.how == 1) R.string.wing_how else R.string.wing_fire)
     Box(modifier.quizPaper(13, 18.dp, color = Color(0xF5FFFDF6), lift = 4.dp).clickable(remember { MutableInteractionSource() }, null, role = Role.Button) { Tts.speak(text) }.padding(horizontal = 14.dp, vertical = 7.dp)) { QuizText(text, maxSp = 17f * u, minSp = 11f, maxLines = 3, weight = FontWeight.Bold) }
 }
 

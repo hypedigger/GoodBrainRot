@@ -93,9 +93,9 @@ private val MUSIC = intArrayOf(R.raw.vv_m_tropic, R.raw.vv_m_woods, R.raw.vv_m_f
 @Stable
 internal class WingHud {
     var orbs by mutableIntStateOf(0); var all by mutableIntStateOf(1); var progress by mutableFloatStateOf(0f)
-    var ask by mutableStateOf<Ask?>(null); var verdict by mutableIntStateOf(0); var close by mutableStateOf(false)
+    var ask by mutableStateOf<Ask?>(null); var verdict by mutableIntStateOf(0); var close by mutableStateOf(false); var free by mutableStateOf(false)
     var aim by mutableStateOf(false); var over by mutableStateOf(false); var perched by mutableStateOf(false); var hand by mutableIntStateOf(0); var how by mutableIntStateOf(0)
-    fun reset() { orbs = 0; all = 1; progress = 0f; ask = null; verdict = 0; close = false; aim = false; over = false; perched = false; hand = 0; how = 0 }
+    fun reset() { orbs = 0; all = 1; progress = 0f; ask = null; verdict = 0; close = false; free = false; aim = false; over = false; perched = false; hand = 0; how = 0 }
 }
 internal class WingResult(val level: Int, val stars: Int, val before: Int, val orbs: Int, val all: Int, val rings: Boolean, val lights: Boolean, val hasRings: Boolean, val hasLights: Boolean, val earned: Int, val newLook: Int, val newLevel: Boolean)
 
@@ -190,7 +190,7 @@ private suspend fun follow(context: Context, stage: WingStage, hud: WingHud, sou
     val first = stage.sim; if (stage.changing) { while (stage.changing) withFrameNanos { } }; val sim = stage.sim ?: first!!
     hud.all = sim.orbs.size.coerceAtLeast(1); hud.hand = 1; val t0 = ms(); var voice: Job? = null; var strokes = stage.strokes; var verdictAt = 0L; var rung = false; val s = context.resources
     fun speak(vararg w: String) { voice?.cancel(); voice = tell(*w) }
-    if (ChildData.int("wing_told", 0) < 2) { hud.how = 1; ChildData.put("wing_told" to ChildData.int("wing_told", 0) + 1); launch { delay(1300); speak(s.getString(R.string.wing_how)); delay(8500); if (hud.how == 1) hud.how = 0 } }
+    if (ChildData.int("wing_told", 0) < 2) { hud.how = 1; ChildData.put("wing_told" to ChildData.int("wing_told", 0) + 1); launch { delay(1300); speak(s.getString(R.string.wing_how)); delay(10500); if (hud.how == 1) hud.how = 0 } }
     fun askAloud(a: Ask) { when (a.kind) { Ask.SUM -> speak(s.getString(R.string.maths_how_many_together)); else -> speak(s.getString(R.string.wing_door), a.signs[a.right]) } }
     while (true) {
         withFrameNanos { }
@@ -198,6 +198,7 @@ private suspend fun follow(context: Context, stage: WingStage, hud: WingHud, sou
         val now = ms(); val fly = sim.state == WingSim.State.FLY || sim.state == WingSim.State.LAND
         sound.tone.speed = if (fly) (sim.speed / 46f).coerceIn(0.1f, 1f) else 0.12f; sound.tone.fire = if (sim.fire > 0.3f) 1f else 0f; sound.tone.rain = stage.wet; sound.tone.water = stage.near
         if (stage.strokes != strokes) { strokes = stage.strokes; sound.tone.stroke() }
+        hud.free = sim.hands // les conseils attendent que l'enfant tienne les rênes : ils cacheraient son visage au départ
         hud.close = stage.aspect < 1f && sim.asking.let { it != null && it.t - sim.t < 62f }
         while (true) {
             val e = sim.poll() ?: break
@@ -232,6 +233,6 @@ private suspend fun follow(context: Context, stage: WingStage, hud: WingHud, sou
         val aim = sim.aim != null && sim.fire < 0.3f; if (aim != hud.aim) hud.aim = aim
         if (aim && !rung && band > 0 && sim.aim!!.kind == Target.TORCH && ChildData.int("wing_fire", 0) < 2) { rung = true; ChildData.put("wing_fire" to ChildData.int("wing_fire", 0) + 1); hud.how = 2; speak(s.getString(R.string.wing_fire)); launch { delay(6000); if (hud.how == 2) hud.how = 0 } }
         if (hud.ask != null && hud.verdict != 0 && now - verdictAt > 1300) { hud.ask = null; hud.verdict = 0 }
-        if (hud.hand == 1 && now - t0 > 7000) hud.hand = 0
+        if (hud.hand == 1 && now - t0 > 10000) hud.hand = 0
     }
 }
