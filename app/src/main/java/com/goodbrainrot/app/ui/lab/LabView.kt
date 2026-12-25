@@ -37,9 +37,8 @@ internal class LabAssets(private val ctx: Context) : LabFiles {
 
 internal class LabGlView(ctx: Context, val renderer: LabRenderer) : PacedGlView(ctx) {
     init { setEGLContextClientVersion(3); setEGLConfigChooser(8, 8, 8, 8, 0, 0); setPreserveEGLContextOnPause(true); setRenderer(renderer); renderMode = RENDERMODE_CONTINUOUSLY }
-    /** On quitte le laboratoire : le fil de l'image rend ses objets. À appeler avant [onPause], qui lui retire le contexte. */
-    fun leave() { val done = CountDownLatch(1); queueEvent { renderer.release(); done.countDown() }; done.await(400, TimeUnit.MILLISECONDS) }
-    override fun onDetachedFromWindow() { leave(); super.onDetachedFromWindow() }
+    /** On quitte le laboratoire : le fil de l'image rend ses objets avant de s'arrêter. */
+    override fun onDetachedFromWindow() { val done = CountDownLatch(1); queueEvent { renderer.release(); done.countDown() }; done.await(300, TimeUnit.MILLISECONDS); super.onDetachedFromWindow() }
 }
 
 internal class LabRenderer(ctx: Context, val stage: LabStage) : GLSurfaceView.Renderer {
@@ -50,9 +49,14 @@ internal class LabRenderer(ctx: Context, val stage: LabStage) : GLSurfaceView.Re
     private val prefs = ctx.getSharedPreferences("lab_gl", Context.MODE_PRIVATE); private val files = LabAssets(ctx.applicationContext); private val engine = LabEngine(files) { Log.i(TAG, it) }; private var tier = prefs.getInt("tier", if (modest(ctx)) 1 else 2).coerceIn(0, 3)
     private var lastNs = 0L; private var frame = 0; private var slow = 0; private var quick = 0; private var ups = 0; private var warm = 0; private var sum = 0f; private var worst = 0f; private var step = 0f; private var count = 0
 
-    override fun onSurfaceCreated(gl: GL10?, c: EGLConfig?) { failed = false; gone = false; shown = false; lastNs = 0L; val t0 = System.nanoTime(); try { Props.warm(); val t1 = System.nanoTime(); engine.create(tier, LabRoom()); files.free(); Log.i(TAG, "warm ${(t1 - t0) / 1000000} ms, create ${(System.nanoTime() - t1) / 1000000} ms") } catch (e: Throwable) { Log.e(TAG, "create", e); failed = true } }
-    /** Sans contexte en cours (l'appli était cachée), il n'y a rien à rendre. */
-    fun release() { if (gone || failed) return; if (EGL14.eglGetCurrentContext() == EGL14.EGL_NO_CONTEXT) { Log.i(TAG, "no context to release"); return }; gone = true; engine.release(); Log.i(TAG, "released") }
+    override fun onSurfaceCreated(gl: GL10?, c: EGLConfig?) { failed = false; gone = false; display = EGL14.eglGetCurrentDisplay(); context = EGL14.eglGetCurrentContext(); shown = false; lastNs = 0L; val t0 = System.nanoTime(); try { Props.warm(); val t1 = System.nanoTime(); engine.create(tier, LabRoom()); files.free(); Log.i(TAG, "warm ${(t1 - t0) / 1000000} ms, create ${(System.nanoTime() - t1) / 1000000} ms") } catch (e: Throwable) { Log.e(TAG, "create", e); failed = true } }
+    private var display = EGL14.EGL_NO_DISPLAY; private var context = EGL14.EGL_NO_CONTEXT
+    /** La surface est déjà partie quand on quitte l'écran : le contexte est repris sans elle, juste le temps de tout rendre. */
+    fun release() {
+        if (gone || failed || context == EGL14.EGL_NO_CONTEXT) return; gone = true; val bare = EGL14.eglGetCurrentContext() == EGL14.EGL_NO_CONTEXT; val none = EGL14.EGL_NO_SURFACE
+        if (bare && !EGL14.eglMakeCurrent(display, none, none, context)) { Log.i(TAG, "context gone before release"); return }
+        engine.release(); GLES30.glFlush(); if (bare) EGL14.eglMakeCurrent(display, none, none, EGL14.EGL_NO_CONTEXT); context = EGL14.EGL_NO_CONTEXT; Log.i(TAG, "released, surface gone: $bare")
+    }
     override fun onSurfaceChanged(gl: GL10?, w: Int, h: Int) { stage.aspect = w / max(1, h).toFloat(); if (!failed) try { engine.resize(w, h) } catch (e: Throwable) { Log.e(TAG, "targets", e); failed = true } }
     override fun onDrawFrame(gl: GL10?) {
         val now = FramePacer.glTime(); val dt = if (lastNs == 0L) 0.016f else ((now - lastNs) / 1e9f).coerceIn(0.001f, 0.05f); lastNs = now
