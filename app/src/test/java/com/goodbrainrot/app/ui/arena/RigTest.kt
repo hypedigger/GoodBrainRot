@@ -28,4 +28,12 @@ class RigTest {
             }
         }
     }
+
+    @Test
+    fun a_scarf_stays_in_front_of_the_belly() {
+        for (kind in Kind.entries) { val n = Beast(Buddy(kind, 3, Hat.NONE, Foam.entries[0]), 1, 0.5f); val out = floatArrayOf(0f, n.a.waist, 2f); val far = floatArrayOf(out[0], out[1], out[2])
+            assertTrue("$kind : dehors, rien ne bouge", !n.drape(out, 0.045f) && out[2] == far[2])
+            for (x in listOf(-0.12f, 0f, 0.12f)) for (k in 1..8) { val p = floatArrayOf(x, n.a.waist * (0.5f + 0.1f * k), 0.05f); if (n.drape(p, 0.045f)) assertTrue("$kind : encore dedans", !n.drape(floatArrayOf(p[0] * 1.001f, p[1], p[2] * 1.001f), 0.045f)) }
+        }
+    }
 }
