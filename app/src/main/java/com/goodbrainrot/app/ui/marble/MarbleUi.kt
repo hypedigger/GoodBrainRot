@@ -142,7 +142,7 @@ private fun PhotoCard(i: Int, name: String, photo: ImageBitmap?, big: Boolean, m
 internal fun MarbleMenu(pics: Map<String, ImageBitmap>, onPick: (Int) -> Unit) {
     BoxWithConstraints(Modifier.fillMaxSize()) {
         val land = maxWidth > maxHeight; val big = minOf(maxWidth, maxHeight) >= 560.dp; val title = stringResource(R.string.activity_marble); val names = listOf(R.string.marble_build, R.string.marble_puzzles, R.string.marble_machines)
-        PaperTitle(title, Modifier.align(Alignment.TopCenter).padding(horizontal = 62.dp).padding(top = 5.dp).widthIn(max = 760.dp).fillMaxWidth().height(if (big) 112.dp else if (land) 56.dp else 74.dp))
+        PaperTitle(title, Modifier.align(Alignment.TopCenter).padding(start = 62.dp, end = if (land || big) 62.dp else 12.dp, top = 5.dp).widthIn(max = 760.dp).fillMaxWidth().height(if (big) 112.dp else if (land) 56.dp else 74.dp))
         Row(Modifier.align(Alignment.BottomCenter).padding(horizontal = 12.dp, vertical = 14.dp).widthIn(max = 860.dp).fillMaxWidth().height(if (land) (maxHeight * 0.48f).coerceIn(130.dp, 290.dp) else (maxWidth * 0.42f).coerceIn(130.dp, 300.dp)), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             for (i in 0..2) PhotoCard(i, stringResource(names[i]), pics["menu$i"], big, Modifier.weight(1f).fillMaxHeight(), { onPick(i) })
         }
@@ -226,7 +226,8 @@ private inline fun DrawScope.inside(k: Float, crossinline body: DrawScope.() -> 
 internal fun MarblePlayLayer(hud: MarbleHud, stage: MarbleStage, open: Opened, kit: List<Part>, pics: Map<String, ImageBitmap>, onTurn: () -> Unit) {
     val z = open.puzzle; val density = LocalDensity.current
     BoxWithConstraints(Modifier.fillMaxSize()) {
-        val land = maxWidth > maxHeight; val u = (minOf(maxWidth, maxHeight) / 384.dp).coerceIn(0.84f, 1.55f); val key = 54.dp * u; val goKey = 86.dp * u; val cell = 72.dp * u; val parts = z?.box?.map { it.first } ?: kit; val boxW = cell + 12.dp; val pads = if (hud.running) listOf(0f, 0f, 0f, 0f) else listOf(0f, (if (land) 12.dp else 62.dp) / maxHeight, if (land) (boxW + 16.dp) / maxWidth else 0f, if (land) 0.02f else (boxW + 20.dp) / maxHeight)
+        val land = maxWidth > maxHeight; val u = (minOf(maxWidth, maxHeight) / 384.dp).coerceIn(0.84f, 1.55f); val key = 54.dp * u; val goKey = 86.dp * u; val parts = z?.box?.map { it.first } ?: kit; val room = (if (land) maxHeight else maxWidth) - 26.dp; val cell = (72.dp * u).let { c -> if (c * parts.size <= room) c else room / ((room / c).toInt() + 0.5f) }  // une demi-pièce dépasse : la boîte défile
+        val boxW = cell + 12.dp; val pads = if (hud.running) listOf(0f, 0f, 0f, 0f) else listOf(0f, (if (land) 12.dp else 62.dp) / maxHeight, if (land) (boxW + 16.dp) / maxWidth else 0f, if (land) 0.02f else (boxW + 20.dp) / maxHeight)
         LaunchedEffect(pads) { stage.post { stage.padL = pads[0]; stage.padT = pads[1]; stage.padR = pads[2]; stage.padB = pads[3]; stage.refit() } }
         if (!hud.running) {
             PieceBox(hud, stage, parts, pics, cell, land, z, Modifier.align(if (land) Alignment.CenterEnd else Alignment.BottomCenter).padding(8.dp))
@@ -262,7 +263,7 @@ internal fun MarblePlayLayer(hud: MarbleHud, stage: MarbleStage, open: Opened, k
                 }
             }
         }
-        if (hud.hand && !hud.holding && !hud.running) Dragging(land, boxW, Modifier.fillMaxSize())
+        if (hud.hand && !hud.holding && !hud.running) Dragging(land, boxW, cell * parts.size <= room, Modifier.fillMaxSize())
     }
 }
 /** Ce que règle le second bouton : la note, le nombre de billes, la hauteur. */
@@ -298,8 +299,9 @@ private fun PieceCell(hud: MarbleHud, stage: MarbleStage, p: Part, dial: Int, le
                 val e = awaitPointerEvent(); val c = e.changes.firstOrNull { it.id == d.id } ?: break
                 if (!c.pressed) { if (!held && c.isConsumed) tap = false; c.consume(); break }
                 if (!held) {
-                    if (c.isConsumed) { tap = false; break }                 // (la boîte défile)
+                    if (c.isConsumed) { tap = false; break }
                     val m = c.position - from; val out = if (land) -m.x else -m.y; val along = if (land) abs(m.y) else abs(m.x)
+                    if (along > slop * 1.4f && out < along * 0.7f) { tap = false; break }                 // (la boîte défile)
                     if (out > slop && out > along * 0.7f || c.uptimeMillis - d.uptimeMillis > 260 && along < slop) { held = true; tap = false; val q = there(c.position); stage.post { stage.take(p, dial, q.x, q.y) } }
                 }
                 if (held) { c.consume(); val q = there(c.position); val bin = hud.overBox(q); stage.post { stage.drag(q.x, q.y, bin) } }
@@ -314,10 +316,10 @@ private fun PieceCell(hud: MarbleHud, stage: MarbleStage, p: Part, dial: Int, le
 
 /** Une main tire une pièce de la boîte vers le panneau, la toute première fois. */
 @Composable
-private fun Dragging(land: Boolean, box: Dp, modifier: Modifier) {
+private fun Dragging(land: Boolean, box: Dp, middle: Boolean, modifier: Modifier) {
     val t = remember { mutableFloatStateOf(0f) }; LaunchedEffect(Unit) { val t0 = withFrameNanos { it }; while (true) withFrameNanos { t.floatValue = (it - t0) / 1e9f } }
     Canvas(modifier) {
-        val k = (t.floatValue % 2.4f) / 2.4f; val u = size.minDimension; val b = box.toPx() * 0.5f; val a = if (land) Offset(size.width - b, size.height * 0.45f) else Offset(size.width * 0.22f, size.height - b); val c = if (land) Offset(size.width * 0.5f, size.height * 0.5f) else Offset(size.width * 0.45f, size.height * 0.5f)
+        val k = (t.floatValue % 2.4f) / 2.4f; val u = size.minDimension; val b = box.toPx() * 0.5f; val a = if (land) Offset(size.width - b, size.height * 0.45f) else Offset(size.width * (if (middle) 0.5f else 0.22f), size.height - b); val c = if (land) Offset(size.width * 0.5f, size.height * 0.5f) else Offset(size.width * 0.5f, size.height * 0.45f)
         val m = ((k - 0.18f) / 0.5f).coerceIn(0f, 1f).let { it * it * (3f - 2f * it) }; val p = a + (c - a) * m; val al = min(1f, min(k * 9f, (1f - k) * 6f)) * min(1f, t.floatValue)
         if (k in 0.1f..0.75f) drawCircle(Color.White.copy(alpha = 0.55f * al), u * 0.055f, p, style = Stroke(u * 0.012f)); finger(p, u * 0.15f, al)
     }

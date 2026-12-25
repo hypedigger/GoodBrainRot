@@ -283,6 +283,7 @@ internal class EastScene(val model: EastModel, private val sync: IslandSync) {
             }
             if (has(Slot.JUMP)) { for (i in 1..5) r.glow(EastWorld.X + EastWorld.TW_X, GRASS + 0.1f + (EastWorld.TW_H - 0.1f) * i / 5f, EastWorld.Z + EastWorld.TW_Z, 0.62f, 0.42f * k, 0.2f * k, 0.24f * k); r.glow(EastWorld.X + EastWorld.TW_X, GRASS + EastWorld.TW_H + 0.78f, EastWorld.Z + EastWorld.TW_Z, 0.75f, 0.6f * k, 0.45f * k, 0.15f * k) }
             if (has(Slot.ARENA)) for (g in -1..1 step 2) r.glow(EastWorld.X + Slot.ARENA.x + g * 1.42f, GRASS + 0.98f, EastWorld.Z + Slot.ARENA.z + 0.05f, 0.42f, 0.6f * k, 0.42f * k, 0.15f * k)
+            if (has(Slot.MARBLE)) { r.glow(EastWorld.X + Slot.MARBLE.x, 2.24f, EastWorld.Z + Slot.MARBLE.z, 0.6f, 0.8f * k, 0.55f * k, 0.22f * k); for (i in 0..5) { val u = (i + 0.5f) / 6f; val q = u * EastWorld.RUN_TURNS * TAU; r.glow(EastWorld.X + Slot.MARBLE.x + cos(q) * 0.58f, mixf(EastWorld.RUN_Y1, EastWorld.RUN_Y0, u) + 0.06f, EastWorld.Z + Slot.MARBLE.z + sin(q) * 0.58f, 0.2f, 0.7f * k, 0.46f * k, 0.18f * k) } }
             if (has(Slot.BALL)) for (g in -1..1 step 2) r.glow(EastWorld.X + Slot.BALL.x + g * 0.95f, GRASS + 0.57f, EastWorld.Z + Slot.BALL.z + 1.02f, 0.42f, 0.7f * k, 0.48f * k, 0.2f * k)
         }
         val fl = day.flies

@@ -156,9 +156,12 @@ internal object Looks {
     fun room(w: Int, h: Int): Mesh {
         val t = Turner(); val z = WALL_Z; var y = -0.4f; var k = 0; val rows = ((h + 1.1f) / 1.5f).toInt() + 1; val ph = (h + 1.1f) / rows
         while (k < rows) { t.w0 = y + ph / 2f; t.ink(intArrayOf(0xC4A988, 0xBFA382, 0xC9AF8E, 0xBC9F7E, 0xC2A785)[k * 3 % 5], Mat.BOARD); t.block(w / 2f, y + ph / 2f, z - 0.10f, w / 2f + 0.42f, ph / 2f - 0.004f, 0.10f, 0.022f); y += ph; k++ }
-        t.w0 = 0f; t.u0 = 3.3f; t.ink(0x9C6E48, Mat.BOARD); val fx = w / 2f + 0.62f; t.block(w / 2f - fx, h / 2f + 0.4f, z + 0.04f, 0.20f, h / 2f + 0.62f, 0.26f, 0.05f); t.u0 = 5.1f; t.block(w / 2f + fx, h / 2f + 0.4f, z + 0.04f, 0.20f, h / 2f + 0.62f, 0.26f, 0.05f); t.u0 = 7.7f; t.block(w / 2f, h + 0.86f, z + 0.045f, fx + 0.2f, 0.20f, 0.265f, 0.05f)
+        // du bois sombre au fond des joints : ni le mur ni le jour ne passent entre deux planches
+        t.w0 = 0f; t.ink(0x4A3320, Mat.BOARD); t.block(w / 2f, (h + 0.3f) / 2f, z - 0.13f, w / 2f + 0.40f, (h + 1.0f) / 2f, 0.06f, 0f)
+        t.u0 = 3.3f; t.ink(0x9C6E48, Mat.BOARD); val fx = w / 2f + 0.62f; t.block(w / 2f - fx, h / 2f + 0.4f, z + 0.04f, 0.20f, h / 2f + 0.62f, 0.26f, 0.05f); t.u0 = 5.1f; t.block(w / 2f + fx, h / 2f + 0.4f, z + 0.04f, 0.20f, h / 2f + 0.62f, 0.26f, 0.05f); t.u0 = 7.7f; t.block(w / 2f, h + 0.86f, z + 0.045f, fx + 0.2f, 0.20f, 0.265f, 0.05f)
         t.u0 = 0f; t.ink(0xC9CFC3, Mat.WALL); val a = t.v(-60f, -14f, z - 0.21f, 0f, 0f, 1f, -60f, -14f); val b = t.v(w + 60f, -14f, z - 0.21f, 0f, 0f, 1f, w + 60f, -14f); val c = t.v(w + 60f, 46f, z - 0.21f, 0f, 0f, 1f, w + 60f, 46f); val d = t.v(-60f, 46f, z - 0.21f, 0f, 0f, 1f, -60f, 46f); t.quad(a, b, c, d)
         // l'établi : de longues lames de noyer
+        t.ink(0x3A2415, Mat.TABLE); t.block(w / 2f, -0.29f, -0.55f + 2.5f * 1.45f, w / 2f + 15.9f, 0.23f, 3f * 1.45f - 0.03f, 0f)
         for (i in 0 until 6) { t.u0 = i * 4.7f; t.ink(intArrayOf(0x9A6A45, 0x8F613E, 0xA0714B, 0x946542, 0x9C6C47, 0x8B5E3C)[i], Mat.TABLE); t.block(w / 2f, -0.25f, -0.55f + i * 1.45f, w / 2f + 16f, 0.25f, 0.722f, 0.02f) }
         return t.build()
     }

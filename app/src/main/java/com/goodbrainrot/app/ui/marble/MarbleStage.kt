@@ -199,7 +199,8 @@ internal class MarbleStage {
         if (s != null) for (m in s.balls) { val b = f.ball(); b.x = mixf(m.px, m.x, frac); b.y = mixf(m.py, m.y, frac); b.z = mixf(m.pz, m.z, frac); m.q.copyInto(b.q); b.look = m.look }
         else { var n = 0; for (p in board.pieces) if (p.part == Part.GATE) { still(f, p.wx(MarbleSim.GATE_X), p.wy(-MarbleSim.GATE_X * SLOPE) + BR, n++) }; for (p in board.pieces) if (p.part == Part.START) repeat(Blueprints.COUNTS[p.dial]) { k -> still(f, p.wx(MarbleSim.START_X), p.wy(-MarbleSim.START_X * SLOPE) + BR + 0.02f + k * (2f * BR + 0.005f), n++) } }
         // la poussière dans le soleil
-        for (k in 0 until 26) { val u = k * 0.618034f % 1f; val v = k * 0.754877f % 1f; val x = u * board.w + sn(t * 0.21f + k) * 0.5f; val y = ((v * board.h + t * 0.10f + k) % board.h); f.spark(x, y, 0.6f + 1.8f * ((k * 0.37f) % 1f), 0.03f, 0xFFF1CF, 0.35f * (0.5f + 0.5f * sn(t * 0.7f + k * 2f)), 0f) }
+        for (k in 0 until 26) { val u = k * 0.618034f % 1f; val v = k * 0.754877f % 1f; val x = u * board.w + sn(t * 0.21f + k) * 0.5f; val y = ((v * board.h + t * 0.10f + k) % board.h); val z = 0.6f + 1.8f * ((k * 0.37f) % 1f)
+            val far = ((kotlin.math.sqrt((x - f.eye[0]) * (x - f.eye[0]) + (y - f.eye[1]) * (y - f.eye[1]) + (z - f.eye[2]) * (z - f.eye[2])) - 3f) / 3f).coerceIn(0f, 1f); if (far > 0f) f.spark(x, y, z, 0.03f, 0xFFF1CF, 0.35f * far * (0.5f + 0.5f * sn(t * 0.7f + k * 2f)), 0f) }  // (trop près de l'œil, un grain ferait une grosse tache)
         for (b in bits) { val q = b.age / b.life; val al = when (b.kind) { 1f -> (1f - q) * 0.9f; 2f -> min(1f, (1f - q) * 4f); else -> (1f - q) }; val sz = when (b.kind) { 1f -> b.size * (0.5f + 0.9f * q); 0f -> b.size * (0.7f + 0.8f * q); else -> b.size }; f.spark(b.x, b.y, b.z, sz, b.rgb, al, b.kind, if (b.kind == 2f) b.a + b.size * 90f else 0f, if (b.kind == 2f) abs(sn(b.a * 1.3f + b.size * 50f)) * 0.8f + 0.2f else 1f) }
         if (run) Unit
     }
