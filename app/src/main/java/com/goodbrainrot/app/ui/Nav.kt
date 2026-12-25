@@ -27,6 +27,7 @@ object Routes {
     const val SPLASH = "splash"
     const val WARNING = "warning"
     const val FILM = "film"
+    const val SETUP = "setup"
     const val HOME = "home"
 
     // Hubs
@@ -118,6 +119,7 @@ object Routes {
     const val SLING = "sling"
     const val BALL = "ball"
     const val HOLE = "hole"
+    const val MINE = "mine"
     const val DRAGON = "dragon"
     const val CUBES = "cubes"
     const val MARBLE = "marble"
@@ -170,13 +172,16 @@ private const val FADE_MS = 160
 
 /** Menus calmes : la cadence d'image y baisse vite quand on ne touche à rien (voir [FramePacer]). */
 private val CALM_ROUTES = setOf(
-    Routes.WARNING, Routes.HOME, Routes.HUB_MUSIC, Routes.HUB_GUESS, Routes.HUB_DEVINE, Routes.HUB_LISTEN, Routes.HUB_CREATE, Routes.HUB_LITTLE, Routes.HUB_LETTERS, Routes.HUB_MATHS,
+    Routes.WARNING, Routes.SETUP, Routes.HOME, Routes.HUB_MUSIC, Routes.HUB_GUESS, Routes.HUB_DEVINE, Routes.HUB_LISTEN, Routes.HUB_CREATE, Routes.HUB_LITTLE, Routes.HUB_LETTERS, Routes.HUB_MATHS,
     Routes.LEARN, Routes.LEARN_LIST, Routes.CONCERT, Routes.ANIMAL_SOUNDS, Routes.VEHICLES, Routes.TROPHIES, Routes.ALBUM, Routes.WARDROBE, Routes.PARENTS, Routes.OPTIONS,
     Routes.STORIES, Routes.BEDTIME
 )
 
-/** Après l'ouverture : le film, si on ne l'a jamais vu, sinon l'accueil. */
-private fun firstScreen(): String = if (com.goodbrainrot.app.Settings.filmDue()) Routes.FILM else Routes.HOME
+/** Le film d'ouverture : à la première ouverture, puis à chaque lancement tant qu'aucun enfant n'est enregistré. */
+private fun filmDue(): Boolean = com.goodbrainrot.app.Settings.filmDue() || com.goodbrainrot.app.data.Profiles.noChild()
+private fun firstScreen(): String = if (filmDue()) Routes.FILM else afterFilm()
+/** Après le film : l'âge et l'anniversaire de l'enfant, s'ils manquent, puis l'accueil. */
+private fun afterFilm(): String = if (com.goodbrainrot.app.data.Profiles.needsSetup()) Routes.SETUP else Routes.HOME
 
 @Composable
 fun AppNavHost() {
@@ -211,7 +216,7 @@ fun AppNavHost() {
     val babyMode by Settings.babyMode
     val currentEntry by navController.currentBackStackEntryAsState()
     val route = currentEntry?.destination?.route
-    androidx.compose.runtime.LaunchedEffect(route) { FramePacer.onScreen(menu = route in CALM_ROUTES); PaperFold.open = route in CALM_ROUTES || route == Routes.HUB_GAMES }
+    androidx.compose.runtime.LaunchedEffect(route) { FramePacer.onScreen(menu = route in CALM_ROUTES); com.goodbrainrot.app.audio.Sfx.inGame = route != null && route != Routes.SPLASH && route !in CALM_ROUTES; PaperFold.open = route in CALM_ROUTES || route == Routes.HUB_GAMES }
     BackHandler(enabled = babyMode && currentEntry != null && navController.previousBackStackEntry == null) { }
 
     // l'écran suivant est là tout de suite ; par-dessus, l'ancien se replie comme du papier (voir PaperFold), sinon un fondu très court
@@ -223,7 +228,7 @@ fun AppNavHost() {
     ) {
         composable(Routes.SPLASH) {
             // le film d'ouverture se prépare dès maintenant, pendant l'accueil et l'avis de santé
-            androidx.compose.runtime.LaunchedEffect(Unit) { if (com.goodbrainrot.app.Settings.filmDue()) com.goodbrainrot.app.ui.film.FilmScene.prewarm() }
+            androidx.compose.runtime.LaunchedEffect(Unit) { if (filmDue()) com.goodbrainrot.app.ui.film.FilmScene.prewarm() }
             SplashScreen(onDone = {
                 navController.navigate(if (com.goodbrainrot.app.Settings.healthNoticeDue()) Routes.WARNING else firstScreen()) {
                     popUpTo(Routes.SPLASH) { inclusive = true }
@@ -232,8 +237,9 @@ fun AppNavHost() {
             })
         }
         composable(Routes.WARNING) {
-            // l'île aux jeux en 3D se prépare en arrière-plan pendant qu'on lit : elle s'ouvre sans attente
-            androidx.compose.runtime.LaunchedEffect(Unit) { com.goodbrainrot.app.ui.mascot.MascotMeshes.prewarm(); com.goodbrainrot.app.ui.island.IslandModel.prewarm() }
+            // l'île aux jeux en 3D se prépare en arrière-plan pendant qu'on lit : elle s'ouvre sans attente ; si le film
+            // vient d'abord, elle attend qu'il soit fini (les deux à la fois prenaient trop de mémoire au premier lancement)
+            androidx.compose.runtime.LaunchedEffect(Unit) { if (!filmDue()) { com.goodbrainrot.app.ui.mascot.MascotMeshes.prewarm(); com.goodbrainrot.app.ui.island.IslandModel.prewarm() } }
             WarningScreen(onContinue = {
                 com.goodbrainrot.app.Settings.healthNoticeSeen()
                 // launchSingleTop : un double tap sur le bouton n'empile pas deux fois l'accueil
@@ -247,8 +253,13 @@ fun AppNavHost() {
             // la première fois, il mène à l'accueil ; revu depuis l'espace parents, il y revient
             com.goodbrainrot.app.ui.film.FilmScreen(onDone = {
                 if (navController.previousBackStackEntry != null) back()
-                else navController.navigate(Routes.HOME) { popUpTo(Routes.FILM) { inclusive = true }; launchSingleTop = true }
+                else navController.navigate(afterFilm()) { popUpTo(Routes.FILM) { inclusive = true }; launchSingleTop = true }
             })
+        }
+        composable(Routes.SETUP) {
+            // le film est fini : l'île se prépare pendant que l'enfant donne son âge
+            androidx.compose.runtime.LaunchedEffect(Unit) { com.goodbrainrot.app.ui.mascot.MascotMeshes.prewarm(); com.goodbrainrot.app.ui.island.IslandModel.prewarm() }
+            SetupScreen(onDone = { navController.navigate(Routes.HOME) { popUpTo(Routes.SETUP) { inclusive = true }; launchSingleTop = true } })
         }
         composable(Routes.HOME) {
             // (déjà lancé depuis l'avertissement, sauf si l'appli rouvre directement sur l'accueil ; sans effet si c'est prêt)
@@ -366,6 +377,7 @@ fun AppNavHost() {
         composable(Routes.BROOM) { com.goodbrainrot.app.ui.broom.BroomScreen(onBack = back, onOpenReward = openReward) }
         composable(Routes.BALL) { com.goodbrainrot.app.ui.ball.BallScreen(onBack = back, onOpenReward = openReward) }
         composable(Routes.HOLE) { com.goodbrainrot.app.ui.hole.HoleScreen(onBack = back, onOpenReward = openReward) }
+        composable(Routes.MINE) { com.goodbrainrot.app.ui.mine.MineScreen(onBack = back, onOpenReward = openReward) }
         composable(Routes.DRAGON) { com.goodbrainrot.app.ui.dragon.WingScreen(onBack = back, onOpenReward = openReward) }
         composable(Routes.JELLY) { com.goodbrainrot.app.ui.jelly.JellyScreen(onBack = back, onOpenReward = openReward) }
         composable(Routes.SLING) { com.goodbrainrot.app.ui.sling.SlingScreen(onBack = back, onOpenReward = openReward) }
@@ -401,6 +413,7 @@ fun AppNavHost() {
             OptionsScreen(
                 initialTab = backStackEntry.arguments?.getString("tab") ?: OptionsTab.GENERAL,
                 onOpenCredits = { openActivity(Routes.CREDITS) },
+                onOpenParents = { openActivity(Routes.PARENTS) },
                 onBack = back
             )
         }

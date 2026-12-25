@@ -45,7 +45,7 @@ class TossWorldTest {
     }
 
     @Test fun a_miss_costs_nothing_and_waiting_is_fine() {
-        val w = TossWorld(rules(AgeBand.AGE_7_PLUS), 2); w.start(); repeat(30) { w.step(1f / 60f) }; w.tap(); val out = ArrayList<TossEvent>(); drain(w, out)
+        val w = TossWorld(rules(AgeBand.AGE_7_PLUS), 2); w.start(); while (w.phase != TossPhase.WIND) w.step(1f / 60f); repeat(30) { w.step(1f / 60f) }; w.tap(); val out = ArrayList<TossEvent>(); drain(w, out)
         assertTrue(out.any { it === TossEvent.Whiff }); repeat(60 * 30) { w.step(1f / 60f) }
         assertEquals(TossPhase.WIND, w.phase); assertTrue(w.throws.isEmpty())
     }
@@ -80,13 +80,28 @@ class TossWorldTest {
         val c = TossWorld(r, 3); desk.load(c, false); desk.play(); assertTrue(!desk.go); assertTrue(desk.take() === c); assertTrue(desk.go)
     }
 
+    /** Entre deux lancers, la boule attend que l'image soit revenue : toucher trop tôt ne compte pas, et tout l'élan reste à voir. */
+    @Test fun the_ball_waits_for_the_picture_to_come_back() {
+        val w = TossWorld(rules(AgeBand.AGE_7_PLUS), 6); throwOnce(w, 0f); while (w.phase == TossPhase.STOP) w.step(1f / 60f)
+        assertEquals(TossPhase.BACK, w.phase); var t = 0f; var there = 0f
+        while (w.phase == TossPhase.BACK) { w.tap(); w.step(1f / 60f); t += 1f / 60f; if (w.travel < 1f) there = t; assertEquals(TossWorld.BASE_Y, w.y, 0.001f) }
+        assertEquals(TossPhase.WIND, w.phase); assertTrue("$t $there", t - there > 0.4f && t < 2.2f); assertTrue(w.sweet - w.t > 1f); assertTrue(w.whiff < 0f)
+    }
+
+    /** Des trampolines sur toutes les pistes, à tout âge, et qui servent. */
+    @Test fun trampolines_are_everywhere() {
+        for (b in AgeBand.entries) { var bounced = 0
+            for (seed in 1L..40L) { val w = TossWorld(rules(b), seed); assertEquals(SpotKind.DRUM, w.spots.first().kind); assertTrue(w.spots.count { it.kind == SpotKind.DRUM } * 2 >= w.spots.size)
+                val out = ArrayList<TossEvent>(); throwOnce(w, 0.1f * w.rules.window, out = out); if (out.any { it is TossEvent.Drum }) bounced++ }
+            assertTrue("$b $bounced", bounced >= 28) }
+    }
+
     @Test fun play_works_before_any_new_game_was_asked_for() { val desk = TossDesk(); assertTrue(!desk.go); assertTrue(desk.take() == null); desk.play(); assertTrue(desk.go) }
 
-    @Test fun three_throws_then_the_question() {
+    @Test fun three_throws_then_the_end() {
         val w = TossWorld(rules(AgeBand.AGE_5_6), 4); val out = ArrayList<TossEvent>()
-        for (e in listOf(0.2f, 0f, -0.1f)) { throwOnce(w, e * w.rules.window, out = out); repeat(200) { w.step(1f / 60f) }; drain(w, out) }
+        for (e in listOf(0.2f, 0f, -0.1f)) { throwOnce(w, e * w.rules.window, out = out); repeat(if (w.throws.size < 3) 60 else 200) { w.step(1f / 60f) }; drain(w, out) }
         assertEquals(TossPhase.DONE, w.phase); assertEquals(3, w.throws.size); assertEquals(1, out.count { it === TossEvent.Done })
-        val f = w.farthest(); if (f >= 0) assertEquals(w.throws.max(), w.throws[f])
     }
 
     @Test fun the_track_repeats_without_a_step_and_is_flat_at_the_start() {

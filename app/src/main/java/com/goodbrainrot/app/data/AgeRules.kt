@@ -16,6 +16,7 @@ enum class AgeBand(val code: String) {
 
         /** Relit un code enregistré ; absent (profil d'avant) ou inconnu = [UNSET]. */
         fun of(code: String?): AgeBand = entries.firstOrNull { it.code == code } ?: UNSET
+        fun ofYears(years: Int): AgeBand = if (years <= 4) AGE_3_4 else if (years <= 6) AGE_5_6 else AGE_7_PLUS
     }
 }
 
@@ -93,22 +94,22 @@ object AgeRules {
      * Le grand lancer. [window] : secondes d'écart permises autour du bon moment ; [patient] : touché trop tôt, le yéti
      * attend l'instant au lieu de rater ; [floor] : force du coup le moins bien ajusté. [metre] : longueur de piste d'une
      * unité affichée, [posts] : un panneau toutes les tant d'unités (1 : on compte les panneaux). [puffs] : coups de vent
-     * à donner en vol. [tricks] : glace et congères en plus des tambours. [bars] : la question montre aussi les longueurs.
+     * à donner en vol. [tricks] : glace et congères en plus des trampolines.
      */
     class Toss(
         val window: Float = 0.30f, val floor: Float = 0.35f, val patient: Boolean = false, val period: Float = 2.2f,
-        val metre: Float = 0.5f, val posts: Int = 10, val puffs: Int = 1, val tricks: Boolean = true, val bars: Boolean = true, val throws: Int = 3
+        val metre: Float = 0.5f, val posts: Int = 10, val puffs: Int = 1, val tricks: Boolean = true, val throws: Int = 3
     )
 
     /**
      * Saut vers les étoiles. [saves] : rattrapages par la montgolfière avant la fin (-1 : toujours). [goal] : nuage où
      * l'ascension s'achève sur la lune (0 : sans fin). [magnet] : aide à viser le nuage suivant (0 à 1). [half] :
-     * demi-largeur où l'on se pose. [forks] : deux nuages côte à côte, un seul porte le bon nombre. [tricks] : nuages
-     * qui voyagent ou qui fondent. [counts] : de combien en combien on compte, une ascension après l'autre.
+     * demi-largeur où l'on se pose. [forks] : deux nuages côte à côte, l'un facile, l'autre plein d'étoiles. [tricks] :
+     * nuages qui voyagent ou qui fondent.
      */
     class Jump(
         val saves: Int = 3, val goal: Int = 0, val magnet: Float = 0.5f, val half: Float = 1.15f, val gap: Float = 2.2f,
-        val forks: Boolean = true, val tricks: Boolean = false, val counts: List<Int> = listOf(1)
+        val forks: Boolean = true, val tricks: Boolean = false
     )
 
     private const val MAX = Int.MAX_VALUE
@@ -175,9 +176,9 @@ object AgeRules {
             arcadeSeconds = 30,
             stars = 0.6f to 0.9f,
             jelly = Jelly(kinds = 1, maxKinds = 6, goal = 1.3f, hint = 8f, luck = 0.16f),
-            jump = Jump(saves = 2, magnet = 0.2f, half = 1.05f, gap = 2.4f, tricks = true, counts = listOf(1, 2, 5, 10)),
+            jump = Jump(saves = 2, magnet = 0.2f, half = 1.05f, gap = 2.4f, tricks = true),
             hunt = Hunt(extras = 2),
-            toss = Toss(window = 0.20f, floor = 0.15f, period = 1.9f, puffs = 2, bars = false),
+            toss = Toss(window = 0.20f, floor = 0.15f, period = 1.9f, puffs = 2),
             broom = 2
         )
     )

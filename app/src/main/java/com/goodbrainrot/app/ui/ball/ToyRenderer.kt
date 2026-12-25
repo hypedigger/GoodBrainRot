@@ -95,6 +95,8 @@ internal abstract class ToyRenderer(private val tag: String) : GLSurfaceView.Ren
     private val tmp = FloatArray(MAXI * INST); private val slot = IntArray(MAXI); protected var nVis = 0; protected var cnt = IntArray(0); protected var start = IntArray(0); private var fillAt = IntArray(0)
     protected val proj = FloatArray(16); protected val view = FloatArray(16); protected val vp = FloatArray(16); private val far16 = FloatArray(16).also { it[12] = 10f; it[15] = 1f }
     protected val planes = FloatArray(24)
+    /** Le niveau le plus bas ne suffit pas : l'image rétrécit encore. */
+    private var spare = false
     private var lastNs = 0L; private var frameNo = 0; private var slow = 0; private var quick = 0; private var ups = 0
     /** Temps de calcul d'une image (ms) et niveau, pour les mesures. */
     @Volatile var workMs = 0f; private set
@@ -108,6 +110,8 @@ internal abstract class ToyRenderer(private val tag: String) : GLSurfaceView.Ren
     protected abstract fun frame(dt: Float)
     /** Une partie est à l'écran : le temps d'une image se mesure. */
     protected abstract val busy: Boolean
+    /** Au-delà de 20 ms par image, la qualité baisse trois fois plus vite. */
+    protected open val hasty: Boolean get() = false
     /** Change les ombres (douces ou non) sans arrêter le jeu : un programme par image. */
     protected abstract fun soften(soft: Boolean)
 
@@ -174,7 +178,7 @@ internal abstract class ToyRenderer(private val tag: String) : GLSurfaceView.Ren
             if (fboMs != 0) { GLES30.glDeleteFramebuffers(1, intArrayOf(fboMs), 0); GLES30.glDeleteRenderbuffers(2, intArrayOf(rbC, rbD), 0); fboMs = 0 }
         }
         // (jamais plus de deux millions de points, même sur une tablette)
-        val k = min(SCALE[tier], sqrt(2_000_000f / (viewW.toFloat() * viewH))); fbW = max(32, (viewW * k).toInt()); fbH = max(32, (viewH * k).toInt())
+        val k = min(SCALE[tier], sqrt(2_000_000f / (viewW.toFloat() * viewH))) * (if (tier == 0 && spare) 0.78f else 1f); fbW = max(32, (viewW * k).toInt()); fbH = max(32, (viewH * k).toInt())
         texScene = texture(fbW, fbH, null, false); fboScene = target(texScene); rbD1 = renderbuffer(GLES30.GL_DEPTH_COMPONENT24, fbW, fbH, 0); GLES30.glFramebufferRenderbuffer(GLES30.GL_FRAMEBUFFER, GLES30.GL_DEPTH_ATTACHMENT, GLES30.GL_RENDERBUFFER, rbD1); check("scene")
         if (MSAA[tier] > 0) {
             val id = IntArray(1); GLES30.glGenFramebuffers(1, id, 0); fboMs = id[0]; GLES30.glBindFramebuffer(GLES30.GL_FRAMEBUFFER, fboMs)
@@ -203,7 +207,9 @@ internal abstract class ToyRenderer(private val tag: String) : GLSurfaceView.Ren
 
     private fun adapt(ms: Float) {
         workMs = if (workMs == 0f) ms else workMs * 0.8f + ms * 0.2f
-        if (ms > 13.5f) { slow++; quick = 0 } else if (ms < 6.5f) { quick++; slow = 0 } else { slow = max(0, slow - 1); quick = 0 }
+        if (ms > 13.5f) { slow += if (hasty && ms > 20f) 3 else 1; quick = 0 } else if (ms < 6.5f) { quick++; slow = 0 } else { slow = max(0, slow - 1); quick = 0 }
+        // déjà au plus bas et encore trop lent : une image un peu plus petite, une seule fois
+        if (hasty && tier == 0 && slow >= 5 && !spare) { spare = true; Log.i(tag, "quality 0 -> smaller ($ms ms)"); targets(); return }
         val to = if (slow >= 5 && tier > 0) tier - 1 else if (quick >= 10 && tier < 3 && ups < 2) { ups++; tier + 1 } else return
         slow = 0; quick = 0; val was = tier; tier = to; goodTier = to; Log.i(tag, "quality $was -> $to (${ms} ms)")
         if ((was >= 1) != (to >= 1)) soften(to >= 1); targets()

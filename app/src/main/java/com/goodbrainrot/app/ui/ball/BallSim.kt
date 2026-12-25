@@ -51,6 +51,8 @@ internal class BallSim(val town: BallTown, private val questMax: Int = 5, seed: 
         const val START_R = 0.16f
         /** Durée visée d'une partie (s) : la courbe de taille que suit l'élastique. */
         const val PACE_T = 105f
+        /** Durée de l'aimant (s). */
+        const val RUSH = 6f
         const val CELL = 4f; const val GRID = 40
         const val STICK_T = 0.34f
         private const val CLEAR = 1e9f
@@ -71,6 +73,8 @@ internal class BallSim(val town: BallTown, private val questMax: Int = 5, seed: 
     /** Rayon de la boule qu'il faut pour chaque étape de l'échelle (voir [BallTown.steps]) ; [step] = la prochaine. */
     var step = 0
     // défi à compter
+    /** L'aimant : quelques secondes où tout colle plus facilement et où la boule file. Il récompense une collecte finie. */
+    var rush = 0f; private set
     var quest = -1; var questN = 0; var questHave = 0; var questsDone = 0; private var questWait = 5f
     /** L'objet final est à portée : on le signale par une colonne de lumière. */
     var beacon = false; private var beaconT = 0f
@@ -108,12 +112,12 @@ internal class BallSim(val town: BallTown, private val questMax: Int = 5, seed: 
     fun size(i: Int) = BallKinds.ALL[o.kind[i]].size * o.scale[i]
 
     /** Rien ne colle depuis longtemps (coincé, égaré) : la boule devient de plus en plus collante, tout finit par venir. */
-    private fun grip() = r * (1f + (0.05f * (time - lastPick - 7f)).coerceIn(0f, 0.6f))
+    private fun grip() = r * (if (rush > 0f) 1.4f else 1f) * (1f + (0.05f * (time - lastPick - 7f)).coerceIn(0f, 0.6f))
 
     fun step(dt: Float) {
-        time += dt
+        time += dt; rush = max(0f, rush - dt)
         // ---- la boule suit le doigt
-        val m = min(1f, sqrt(inX * inX + inY * inY)); val f = speed(rv)
+        val m = min(1f, sqrt(inX * inX + inY * inY)); val f = speed(rv) * (if (rush > 0f) 1.3f else 1f)
         val fx = sin(yaw); val fz = -cos(yaw); val sx = cos(yaw); val sz = sin(yaw)
         val wx = (sx * inX + fx * inY) * f; val wz = (sz * inX + fz * inY) * f
         val k = 1f - exp(-dt * (if (m > 0.02f) 4.2f else 1.7f))
@@ -258,7 +262,7 @@ internal class BallSim(val town: BallTown, private val questMax: Int = 5, seed: 
         if (biggest < 0 || k.need * s > need(biggest)) biggest = i
         if (o.kind[i] == quest) {
             questHave++; emit(BallEvent(BallEvent.QUEST_PICK, k.index, questHave, sz / r))
-            if (questHave >= questN) { questsDone++; emit(BallEvent(BallEvent.QUEST_DONE, k.index, questN)); quest = -1; questWait = 5f }
+            if (questHave >= questN) { questsDone++; emit(BallEvent(BallEvent.QUEST_DONE, k.index, questN)); quest = -1; questWait = RUSH + 5f; rush = RUSH }
         } else if (sz > 0.07f * r) emit(BallEvent(BallEvent.PICK, k.index, found[k.index]!!, sz / r))
         if (i == finalIndex) { doneIn = 1.5f }
     }

@@ -8,5 +8,4 @@
     <string name="broom_say_plus">Сколько будет %1$d плюс %2$d?</string>
     <string name="broom_say_minus">Сколько будет %1$d минус %2$d?</string>
     <string name="broom_say_hole">%1$d плюс сколько будет %2$d?</string>
-    <string name="place_broom">Старая башня</string>
 </resources>

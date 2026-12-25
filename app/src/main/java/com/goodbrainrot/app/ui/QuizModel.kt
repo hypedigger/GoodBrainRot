@@ -297,6 +297,7 @@ internal fun askQuestion(context: Context, type: QuizType, round: QuizRound) {
         QuizType.INSTRUMENT -> { Tts.stop(); EarInstrumentPlayer.play(context, round.target.id.removePrefix("in_")) }
         QuizType.COUNT -> if (round.countPhraseRes != 0) Tts.speak(context.getString(round.countPhraseRes))
         QuizType.MAMA -> Tts.speak(mamaPrompt(context, round))
+        QuizType.LETTER, QuizType.NUMBER, QuizType.COLOR -> Tts.speakIn(round.target.spoken, Tts.Voice.ASK)
         else -> Tts.speak(round.target.spoken)
     }
 }
@@ -304,5 +305,5 @@ internal fun askQuestion(context: Context, type: QuizType, round: QuizRound) {
 /** Dit le nom d'une réponse ; coupe d'abord le cri ou la phrase musicale en cours. */
 internal fun sayItem(item: QuizItem) {
     AnimalSoundPlayer.stop(); EarInstrumentPlayer.stop()
-    Tts.speak(item.spoken)
+    if (item.display is QuizDisplay.ColorTile || item.id.length == 2 && item.id[0] in "ln") Tts.speakIn(item.spoken, Tts.Voice.CARD) else Tts.speak(item.spoken)
 }

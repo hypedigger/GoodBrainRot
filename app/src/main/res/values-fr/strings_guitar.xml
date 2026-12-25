@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Airs joués par les guitares -->
+    <string name="tune_romance">Jeux interdits</string>
+    <string name="tune_susanna">Oh! Susanna</string>
+    <string name="tune_canon">Canon de Pachelbel</string>
+    <string name="tune_joy">Hymne à la joie</string>
+    <string name="tune_boogie">Boogie blues</string>
+    <string name="tune_saints">When the Saints</string>
+    <string name="tune_fifth">La 5e de Beethoven</string>
+    <string name="tune_tell">Guillaume Tell</string>
+    <string name="tune_toccata">Toccata</string>
+    <string name="tune_elise">Lettre à Élise</string>
+    <string name="tune_zarathustra">Zarathoustra</string>
+    <string name="tune_gymnopedie">Gymnopédie</string>
+    <string name="tune_aloha">Aloha ʻOe</string>
+    <string name="tune_cucaracha">La Cucaracha</string>
+    <string name="tune_hall">Le roi de la montagne</string>
+    <string name="tune_walk">Rock and roll</string>
+    <string name="tune_play">Écouter : %1$s</string>
+    <string name="tune_stop">Arrêter le morceau</string>
+</resources>

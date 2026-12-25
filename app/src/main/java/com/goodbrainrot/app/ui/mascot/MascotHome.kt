@@ -15,10 +15,13 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableLongStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.drawscope.inset
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -35,6 +38,7 @@ import com.goodbrainrot.app.ui.QuizText
 import com.goodbrainrot.app.ui.menuGlass
 import com.goodbrainrot.app.ui.party.rememberPartyDay
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import java.util.Calendar
 import kotlin.random.Random
 
@@ -102,9 +106,11 @@ internal fun MascotMoods(m: Mascot, talks: Boolean) {
 /**
  * La mascotte de l'accueil : elle accueille l'enfant d'un signe (et d'un mot à l'ouverture de l'appli), suit son doigt,
  * réagit quand on la touche, et s'occupe toute seule le reste du temps. [quiet] : une fenêtre est ouverte, elle attend.
+ * La toucher ouvre sa garde-robe ([onDress]), le temps d'un petit saut ; la chatouiller la fait rire. Le cintre à côté d'elle le
+ * dit, avec une pastille quand un costume gagné attend.
  */
 @Composable
-internal fun HomeMascot(size: Dp, quiet: Boolean, modifier: Modifier = Modifier) {
+internal fun HomeMascot(size: Dp, quiet: Boolean, modifier: Modifier = Modifier, onDress: () -> Unit) {
     val context = LocalContext.current
     val m = rememberMascot(if (MascotClock.evening()) Mascot.Mood.SLEEPY else Mascot.Mood.HAPPY)
     var spoke by remember { mutableLongStateOf(0L) }
@@ -119,28 +125,26 @@ internal fun HomeMascot(size: Dp, quiet: Boolean, modifier: Modifier = Modifier)
         if (!greeted) greeted = m.sayWhenQuiet(context, if (party) MascotLines.PARTY_DAY else if (MascotClock.evening()) MascotLines.EVENING else MascotLines.HELLO, patience = 8_000L)
     }
     if (!quiet) MascotMoods(m, talks = true)
-    MascotStage(m, size, modifier) { tickled ->
-        val now = System.currentTimeMillis()
-        // un mot de temps en temps ; entre deux, le petit bruit de cerveau pressé
-        if (now - spoke > (if (tickled) 5_000L else 9_000L) && m.say(context, MascotLines.TOUCH)) spoke = now
-        else if (!tickled && !Tts.isSpeaking) BrainRotSfx.squeeze(1)
-    }
-}
-
-/** Le bouton de la garde-robe, avec une pastille quand un costume gagné attend. */
-@Composable
-internal fun WardrobeButton(modifier: Modifier = Modifier, onClick: () -> Unit) {
-    val profile by Profiles.version; val stats = Stats.version.intValue; val change = Wardrobe.version.intValue
     val fresh = remember(profile, stats, change) { Wardrobe.fresh().isNotEmpty() }
+    val scope = rememberCoroutineScope(); var leaving by remember { mutableStateOf(false) }
     Box(modifier) {
-        Row(
-            Modifier.menuGlass(20.dp).clickable(remember { MutableInteractionSource() }, null, role = Role.Button, onClick = onClick).height(44.dp).padding(horizontal = 14.dp),
-            verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(7.dp)
-        ) {
-            Canvas(Modifier.size(26.dp)) { hanger(QuizInk) }
-            QuizText(stringResource(R.string.wardrobe_open), maxSp = 16f, weight = FontWeight.Bold)
+    MascotStage(m, size) { tickled ->
+        val now = System.currentTimeMillis()
+        if (!tickled) {
+            if (leaving) return@MascotStage
+            leaving = true; BrainRotSfx.squeeze(1); m.act(Mascot.Act.HOP)
+            scope.launch { delay(420); leaving = false; onDress() }
+            return@MascotStage
         }
-        if (fresh) Canvas(Modifier.align(Alignment.TopEnd).offset(3.dp, (-3).dp).size(17.dp)) { newDot() }
+        // un mot de temps en temps ; entre deux, le petit bruit de cerveau pressé
+        if (now - spoke > 5_000L && m.say(context, MascotLines.TOUCH)) spoke = now
+    }
+        // à côté d'elle, jamais dessus : la vue 3D passe devant tout le reste
+        val d = maxOf(size * 0.30f, 26.dp)
+        Box(Modifier.align(Alignment.TopEnd).offset(d * 0.72f, -d * 0.30f)) {
+            Canvas(Modifier.size(d)) { drawCircle(androidx.compose.ui.graphics.Color(0xF2FFFFFF)); inset(this.size.width * 0.17f) { hanger(QuizInk) } }
+            if (fresh) Canvas(Modifier.align(Alignment.TopEnd).offset(3.dp, (-3).dp).size(15.dp)) { newDot() }
+        }
     }
 }
 

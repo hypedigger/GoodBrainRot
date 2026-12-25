@@ -114,25 +114,28 @@ fun BroomScreen(onBack: () -> Unit, onOpenReward: (String) -> Unit) {
     fun menu() { bank(); ToyVoice.hush(); playing = false; result = null; asked = null; ending = false; renderer.start(fresh(), demo = true) }
     BackHandler(enabled = !playing && result != null) { menu() }
     val pause = rememberGamePause(playing && !ending); LaunchedEffect(pause.open) { renderer.hold = false; if (pause.open) ToyVoice.hush() }; KeepFullFrameRate(playing)
+    val flying = playing && !pause.open
+    LaunchedEffect(flying) { if (flying) try { while (true) { BroomSounds.wind(android.os.SystemClock.uptimeMillis(), renderer.hold); delay(90) } } finally { BroomSounds.calm() } }
 
     LaunchedEffect(renderer) {
-        var place = 0; var over = 0L
+        var place = 0; var over = 0L; var question = 0L
         while (true) {
             withFrameNanos { }
-            if (!playing) { over = 0L; place = 0; continue }
+            if (!playing) { over = 0L; place = 0; question = 0L; continue }
             if (stars != renderer.stars) stars = renderer.stars; if (metres != renderer.metres) metres = renderer.metres; if (spell != renderer.spell) spell = renderer.spell; val p = spell?.let { (renderer.left / it.secs * 40f).toInt() } ?: 0; if (p != part) part = p
             val now = FramePacer.playTime() / 1_000_000L
             while (true) {
                 val h = renderer.heard.poll() ?: break; if (h.run != renderer.run) continue
                 when (h.ev) {
                     BroomFlight.Ev.STAR -> { picked = h.n; BroomSounds.star(now) }
-                    BroomFlight.Ev.ASK -> renderer.ask?.let { asked = it; ToyVoice.say(it.said) }
+                    BroomFlight.Ev.ASK -> renderer.ask?.let { asked = it; BroomSounds.play(context, h.ev, place); question = now + 650L }
                     BroomFlight.Ev.RIGHT, BroomFlight.Ev.WRONG -> { val ok = h.ev == BroomFlight.Ev.RIGHT; asked?.answered(ok); if (ok) rights++; asked = null; renderer.ask = asker.next(); BroomSounds.play(context, h.ev, place) }
                     BroomFlight.Ev.PLACE -> { place = h.n; BroomSounds.play(context, h.ev, place) }
                     BroomFlight.Ev.OVER, BroomFlight.Ev.HOME -> { ending = true; asked = null; ToyVoice.hush(); BroomSounds.play(context, if (h.ev == BroomFlight.Ev.OVER) BroomFlight.Ev.BUMP else h.ev, place); over = now + (if (h.ev == BroomFlight.Ev.HOME) 3200L else 1700L) }
                     else -> BroomSounds.play(context, h.ev, place)
                 }
             }
+            if (question != 0L && now > question) { question = 0L; asked?.let { ToyVoice.say(it.said) } }
             if (asked != null && !renderer.asking) { asked = null; renderer.ask = asker.next() }
             if (over != 0L && now > over) { over = 0L; finish(renderer.home, true, metres, picked, rights); playing = false }
         }

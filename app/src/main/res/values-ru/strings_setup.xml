@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Premier lancement : l'âge et l'anniversaire de l'enfant (ui/SetupScreen) -->
+<resources>
+    <string name="setup_month">Когда день рождения?</string>
+    <string name="setup_day">Какого числа?</string>
+    <string name="setup_check">Всё верно?</string>
+    <string name="setup_birth">Дата рождения: %1$s</string>
+    <string name="setup_start">Поехали!</string>
+    <string name="setup_why">Дата рождения нужна только для праздничной анимации в день рождения. Она никогда не покидает это устройство.</string>
+    <plurals name="setup_years">
+        <item quantity="one">%d год</item>
+        <item quantity="few">%d года</item>
+        <item quantity="many">%d лет</item>
+        <item quantity="other">%d года</item>
+    </plurals>
+</resources>

@@ -50,6 +50,15 @@ internal object Birthday {
     fun party(birth: LocalDate, year: Int): LocalDate = LocalDate.of(year, birth.month, minOf(birth.dayOfMonth, birth.month.length(java.time.Year.isLeap(year.toLong()))))
     fun isDay(birth: LocalDate, day: LocalDate): Boolean = party(birth, day.year) == day && day.year > birth.year
     fun turning(birth: LocalDate, day: LocalDate): Int { val now = party(birth, day.year); return day.year - birth.year + (if (day.isAfter(now)) 1 else 0) }
+    /** La date de naissance d'un enfant de [age] ans fêté le [day]/[month] ; null si ce jour n'existe pas cette année-là. */
+    fun birthOf(age: Int, month: Int, day: Int, today: LocalDate): LocalDate? {
+        if (month !in 1..12 || day !in 1..31) return null
+        val late = party(LocalDate.of(2000, month, minOf(day, java.time.Month.of(month).maxLength())), today.year).isAfter(today)
+        val year = java.time.YearMonth.of(today.year - age - (if (late) 1 else 0), month)
+        return if (year.isValidDay(day)) year.atDay(day) else null
+    }
+    /** Le dernier jour possible de ce mois pour cet âge. */
+    fun lastDay(age: Int, month: Int, today: LocalDate): Int = (31 downTo 28).first { birthOf(age, month, it, today) != null }
     /** Une vraie date, même si l'on passe de janvier 31 à février. */
     fun safe(day: Int, month: Int, year: Int): LocalDate = LocalDate.of(year, month, minOf(day, java.time.YearMonth.of(year, month).lengthOfMonth()))
 }

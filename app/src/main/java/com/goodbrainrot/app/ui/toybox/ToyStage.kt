@@ -1,5 +1,18 @@
 package com.goodbrainrot.app.ui.toybox
 
+import kotlin.math.cos
+import com.goodbrainrot.app.ui.quizStar
+import com.goodbrainrot.app.ui.quizPaper
+import com.goodbrainrot.app.ui.QuizInk
+import com.goodbrainrot.app.ui.QuizFont
+import com.goodbrainrot.app.data.ScoreEntry
+import com.goodbrainrot.app.data.HighScores
+import androidx.compose.ui.unit.sp
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.material3.Text
+import androidx.compose.foundation.layout.width
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
@@ -85,8 +98,8 @@ import kotlin.math.sin
 @Composable
 internal fun ToyStage(renderer: ToyRenderer, sky: List<Color>, onFail: () -> Unit, onTouch: (Float, Float, Boolean) -> Unit): Boolean {
     val context = LocalContext.current
-    val view = remember { ToyView(context, renderer) }
-    DisposableEffect(view) { onDispose { view.onPause() } }
+    val view = remember { renderer.level = ToyLevel.recall(context); ToyView(context, renderer) }
+    DisposableEffect(view) { onDispose { view.onPause(); ToyLevel.keep(context, renderer.level) } }
     val owner = androidx.compose.ui.platform.LocalLifecycleOwner.current
     DisposableEffect(owner, view) {
         val obs = LifecycleEventObserver { _, e -> if (e == Lifecycle.Event.ON_PAUSE) view.onPause() else if (e == Lifecycle.Event.ON_RESUME) view.onResume() }
@@ -121,7 +134,8 @@ internal fun ToyStage(renderer: ToyRenderer, sky: List<Color>, onFail: () -> Uni
 internal object ToyVoice {
     private val lane = java.util.concurrent.Executors.newSingleThreadExecutor { r -> Thread(r, "toy-voice").apply { isDaemon = true } }
     private val turn = java.util.concurrent.atomic.AtomicInteger()
-    fun say(text: String) { val n = turn.incrementAndGet(); lane.execute { if (n == turn.get()) { Tts.speak(text); if (n != turn.get()) Tts.stop() } } }
+    /** Seulement nos voix enregistrées : un texte qui n'en a pas (« 247 mètres ») se tait, plutôt que de passer par la voix de l'appareil. */
+    fun say(text: String) { if (!Tts.recorded(text)) return; val n = turn.incrementAndGet(); lane.execute { if (n == turn.get()) { Tts.speak(text); if (n != turn.get()) Tts.stop() } } }
     fun hush() { turn.incrementAndGet(); Tts.stop() }
 }
 
@@ -210,4 +224,46 @@ internal fun ToyEnd(title: String, earned: Int, record: Boolean, onBack: () -> U
         }
         BackButton(onBack = onBack, modifier = Modifier.align(Alignment.TopStart).padding(start = 4.dp))
     }
+}
+
+/** Le bilan d'une partie : son score [top], et les cinq meilleurs, où elle est à la place [mine] (-1 : elle n'y est pas). */
+internal class ToyScores(val top: Int, val record: Boolean, val scores: List<ScoreEntry>, val mine: Int) {
+    companion object {
+        /** Enregistre [score] au tableau [board] et le relit. */
+        fun of(board: String, score: Int): ToyScores {
+            val old = HighScores.best(board); val record = HighScores.record(board, score) && old > 0; val top = HighScores.top(board).take(5); val today = HighScores.today()
+            return ToyScores(score, record, top, top.indexOfLast { it.score == score && it.name == today })
+        }
+    }
+}
+
+/** La fin : le score en très grand, puis les cinq meilleurs, où la partie du jour vient se glisser à sa place. */
+@Composable
+internal fun ToyBoard(r: ToyScores, metres: String, modifier: Modifier, unit: Dp) {
+    val said = "${r.top}$metres. " + stringResource(R.string.high_scores) + " : " + r.scores.joinToString(", ") { "${it.score}" }
+    val count = remember { Animatable(0f) }; val land = remember { Animatable(0f) }
+    LaunchedEffect(Unit) { count.animateTo(1f, tween(900)); land.animateTo(1f, spring(dampingRatio = 0.5f, stiffness = 240f)) }
+    Column(modifier.clearAndSetSemantics { contentDescription = said }.quizPaper(17, 26.dp, lift = 8.dp).padding(horizontal = 16.dp, vertical = unit * 0.18f), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(unit * 0.07f)) {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(unit * 0.12f)) {
+            Canvas(Modifier.size(unit * 0.8f).graphicsLayer { rotationZ = (1f - count.value) * -200f }) { quizStar(center, size.minDimension * 0.45f, true) }
+            Text("${(r.top * count.value).toInt()}$metres", fontSize = (unit.value * 0.72f).sp, fontFamily = QuizFont, fontWeight = FontWeight.Black, color = if (r.record) Color(0xFFD96A00) else QuizInk, maxLines = 1, softWrap = false)
+        }
+        r.scores.forEachIndexed { i, e -> val now = i == r.mine
+            Row(
+                Modifier.fillMaxWidth().height(unit * 0.50f).graphicsLayer { if (now) { alpha = land.value.coerceIn(0f, 1f); translationX = (1f - land.value) * size.width * 0.6f } }
+                    .then(if (now) Modifier.background(Color(0xFFFFE48A), RoundedCornerShape(50)) else Modifier).padding(start = unit * 0.06f, end = unit * 0.2f),
+                verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(unit * 0.14f)
+            ) {
+                Canvas(Modifier.size(unit * 0.42f)) { medal(MEDAL.getOrElse(i) { Color(0xFF9DB4DC) }) }
+                Text("${e.score}$metres", Modifier.weight(1f), fontSize = (unit.value * 0.32f).sp, fontFamily = QuizFont, fontWeight = FontWeight.Black, color = QuizInk, maxLines = 1, softWrap = false)
+                Text(e.name, fontSize = (unit.value * 0.19f).coerceAtLeast(12f).sp, fontFamily = QuizFont, fontWeight = FontWeight.Bold, color = Color(0xFF7A6E92), maxLines = 1, softWrap = false)
+            }
+        }
+    }
+}
+private val MEDAL = listOf(Color(0xFFFFC02E), Color(0xFFB9C4D6), Color(0xFFD98A4E))
+private fun DrawScope.medal(c: Color) {
+    val r = size.minDimension / 2f; drawCircle(lerp(c, Color.Black, 0.18f), r); drawCircle(Brush.radialGradient(listOf(lerp(c, Color.White, 0.55f), c), center - Offset(r * 0.35f, r * 0.4f), r * 1.5f), r * 0.86f)
+    val p = Path(); for (k in 0 until 10) { val a = k * 0.62832f - 1.5708f; val d = r * (if (k % 2 == 0) 0.52f else 0.23f); val x = center.x + cos(a) * d; val y = center.y + sin(a) * d; if (k == 0) p.moveTo(x, y) else p.lineTo(x, y) }
+    p.close(); drawPath(p, Color.White, alpha = 0.92f)
 }
