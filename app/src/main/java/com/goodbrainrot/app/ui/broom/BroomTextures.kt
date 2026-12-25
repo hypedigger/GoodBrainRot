@@ -83,12 +83,13 @@ internal object BroomTextures {
             }
         }
     }
-    private fun layer(l: Int): ByteBuffer {
-        val h = FloatArray(T * T); val tone = FloatArray(T * T); val cav = FloatArray(T * T); val o = FloatArray(3); val w = FloatArray(3)
+    /** Une trame, de [n] points de côté. */
+    internal fun layer(l: Int, n: Int = T): ByteBuffer {
+        val h = FloatArray(n * n); val tone = FloatArray(n * n); val cav = FloatArray(n * n); val o = FloatArray(3); val w = FloatArray(3)
         // (l'écorce se fend dans le sens de u, comme le fil du bois)
-        for (y in 0 until T) for (x in 0 until T) { if (l == Tex.BARK) point(l, y / T.toFloat(), x / T.toFloat(), o, w) else point(l, x / T.toFloat(), y / T.toFloat(), o, w); val i = y * T + x; tone[i] = o[0]; cav[i] = o[1]; h[i] = o[2] }
-        val b = ByteBuffer.allocateDirect(T * T * 4).order(ByteOrder.nativeOrder()); fun p(a: Float) { b.put((a.coerceIn(0f, 1f) * 255f).toInt().toByte()) }; val k = 0.55f
-        for (y in 0 until T) for (x in 0 until T) { val i = y * T + x; val dx = h[y * T + (x + 1) % T] - h[y * T + (x + T - 1) % T]; val dy = h[((y + 1) % T) * T + x] - h[((y + T - 1) % T) * T + x]; p(tone[i]); p(cav[i]); p(0.5f - dx * k); p(0.5f - dy * k) }
+        for (y in 0 until n) for (x in 0 until n) { if (l == Tex.BARK) point(l, y / n.toFloat(), x / n.toFloat(), o, w) else point(l, x / n.toFloat(), y / n.toFloat(), o, w); val i = y * n + x; tone[i] = o[0]; cav[i] = o[1]; h[i] = o[2] }
+        val b = ByteBuffer.allocateDirect(n * n * 4).order(ByteOrder.nativeOrder()); fun p(a: Float) { b.put((a.coerceIn(0f, 1f) * 255f).toInt().toByte()) }; val k = 0.55f * n / T
+        for (y in 0 until n) for (x in 0 until n) { val i = y * n + x; val dx = h[y * n + (x + 1) % n] - h[y * n + (x + n - 1) % n]; val dy = h[((y + 1) % n) * n + x] - h[((y + n - 1) % n) * n + x]; p(tone[i]); p(cav[i]); p(0.5f - dx * k); p(0.5f - dy * k) }
         b.position(0); return b
     }
 }

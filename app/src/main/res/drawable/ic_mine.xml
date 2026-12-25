@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Mine de rien : un wagonnet de bois plein de cristaux, un casque de cuivre et sa lampe (dessin original). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="96dp" android:height="96dp" android:viewportWidth="96" android:viewportHeight="96">
+    <path android:fillColor="#33203050" android:pathData="M6,84 a42,7 0 1,0 84,0 a42,7 0 1,0 -84,0z" />
+    <!-- les rails -->
+    <path android:fillColor="#6E4A30" android:pathData="M10,83 h9 v5 h-9z M29,83 h9 v5 h-9z M58,83 h9 v5 h-9z M77,83 h9 v5 h-9z" />
+    <path android:fillColor="#7C756E" android:pathData="M4,80 h88 v4 h-88z" />
+    <path android:fillColor="#A8A098" android:pathData="M4,80 h88 v1.4 h-88z" />
+    <!-- les cristaux -->
+    <path android:fillColor="#2C8FD0" android:pathData="M24,48 L18,26 L25,13 L33,24 L34,48z" />
+    <path android:fillColor="#7FD2F7" android:pathData="M24,48 L18,26 L25,29 L28,48z" />
+    <path android:fillColor="#C9F0FF" android:pathData="M18,26 L25,13 L25,29z" />
+    <path android:fillColor="#54B6EC" android:pathData="M25,13 L33,24 L25,29z" />
+    <path android:fillColor="#C8342E" android:pathData="M32,49 L31,38 L39,31 L48,34 L51,44 L48,50z" />
+    <path android:fillColor="#F0685A" android:pathData="M31,38 L39,31 L48,34 L41,39z" />
+    <path android:fillColor="#E04A40" android:pathData="M32,49 L31,38 L41,39 L42,50z" />
+    <!-- le casque de cuivre, posé sur le chargement -->
+    <path android:fillColor="#7E3A22" android:pathData="M43,42 q-1,-5 4,-5.5 h36 q5,0.5 4,5.5 q-1,3 -5,3 h-34 q-4,0 -5,-3z" />
+    <path android:pathData="M47,38 q0,-22 18,-22 q18,0 18,22z">
+        <aapt:attr name="android:fillColor">
+            <gradient android:startX="52" android:startY="17" android:endX="80" android:endY="40" android:type="linear">
+                <item android:offset="0" android:color="#FFE2946A" /><item android:offset="0.45" android:color="#FFBC5E38" /><item android:offset="1" android:color="#FF8A3E24" />
+            </gradient>
+        </aapt:attr>
+    </path>
+    <path android:fillColor="#9C482A" android:pathData="M62.5,16.2 q2.5,-0.4 5,0 l1.4,21.8 h-7.8z" />
+    <path android:fillColor="#4A4540" android:pathData="M43.5,27 a8,8 0 1,0 16,0 a8,8 0 1,0 -16,0z" />
+    <path android:fillColor="#FFF1C4" android:pathData="M46,27 a5.5,5.5 0 1,0 11,0 a5.5,5.5 0 1,0 -11,0z" />
+    <path android:fillColor="#FFFFFF" android:pathData="M48,25.4 a2.4,2.4 0 1,0 4.8,0 a2.4,2.4 0 1,0 -4.8,0z" />
+    <!-- la caisse -->
+    <path android:fillColor="#6E4428" android:pathData="M10,46 h76 l-7,28 h-62z" />
+    <path android:fillColor="#A06C40" android:pathData="M11,47 h74 l-2,8 h-70z" />
+    <path android:fillColor="#8E5C36" android:pathData="M13.4,56.4 h69.2 l-2,8 h-65.2z" />
+    <path android:fillColor="#7E5030" android:pathData="M15.8,65.8 h64.4 l-2,8 h-60.4z" />
+    <path android:fillColor="#B98050" android:pathData="M7,43 h82 q2,0 2,2 v3 q0,2 -2,2 h-82 q-2,0 -2,-2 v-3 q0,-2 2,-2z" />
+    <path android:fillColor="#5A544E" android:pathData="M22,50 h5 l3.4,24 h-5z M69,50 h5 l-3.4,24 h-5z" />
+    <!-- les roues -->
+    <path android:fillColor="#3E3A38" android:pathData="M18,76 a9,9 0 1,0 18,0 a9,9 0 1,0 -18,0z M60,76 a9,9 0 1,0 18,0 a9,9 0 1,0 -18,0z" />
+    <path android:fillColor="#8C847C" android:pathData="M22.6,76 a4.4,4.4 0 1,0 8.8,0 a4.4,4.4 0 1,0 -8.8,0z M64.6,76 a4.4,4.4 0 1,0 8.8,0 a4.4,4.4 0 1,0 -8.8,0z" />
+</vector>
