@@ -13,7 +13,7 @@ import kotlin.math.max
 /** La cloche du goûter : on tire la corde, elle fait « pof ». À la place du battant pend un papier tout blanc. */
 internal class BellPlace(st: TrailStage, private val party: Boolean = false) : Place(st) {
     private var pull = 0f; private var want = 0f; private var from = 0f; private var swing = 0f; private var speed = 0f; private var rung = 0; private var since = -1f; private var fall = -1f; private val m = FloatArray(16); private var low = false; private var told = false
-    override fun look(tall: Boolean) = if (tall) Look(0.1f, 2.45f, 0f, 9f, 2.15f, 2.75f, 36f, 2.2f) else Look(0.2f, 2.55f, 0f, 8f, 2.4f, 2.55f, 34f, 2.2f)
+    override fun look(tall: Boolean) = if (tall) Look(0.0f, 2.45f, 0f, 9f, 2.42f, 2.75f, 36f, 2.2f) else Look(0.2f, 2.55f, 0f, 8f, 2.4f, 2.55f, 34f, 2.2f)
     override fun enter() { if (!party) st.say(Line.PULL) }
     private val gripY get() = 1.62f - pull * 0.52f
     override fun down(x: Float, y: Float): Boolean { if (fall >= 0f || party) return false; if (st.gap(x, y, ROPE, gripY, 0.05f) < 62f || st.gap(x, y, ROPE, gripY + 0.8f, 0.05f) < 48f) { from = st.onWall(x, y, 0f)[1]; return true }; if (st.gap(x, y, 0f, 2.4f, 0.5f) < 90f) { st.cue(Noise.THUD, 0.4f); speed += 0.5f }; return false }
