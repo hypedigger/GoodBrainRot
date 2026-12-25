@@ -8634,6 +8634,16 @@
   "lang": "en",
   "voice": "soft",
   "kind": "prompt",
+  "text": "A ball of aluminium foil.",
+  "say": "A ball of aluminium foil.",
+  "sources": [
+   "lab_say_foil"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "A big whale comes up to say hello.",
   "say": "A big whale comes up to say hello.",
   "sources": [
@@ -8694,6 +8704,16 @@
   "lang": "en",
   "voice": "soft",
   "kind": "prompt",
+  "text": "A glass marble.",
+  "say": "A glass marble.",
+  "sources": [
+   "lab_say_marble"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "A little bell rings, very far away, and then it stops.",
   "say": "A little bell rings, very far away, and then it stops.",
   "sources": [
@@ -8724,10 +8744,30 @@
   "lang": "en",
   "voice": "soft",
   "kind": "prompt",
+  "text": "A plastic bottle cap.",
+  "say": "A plastic bottle cap.",
+  "sources": [
+   "lab_say_cap"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "A puppy sleeps a lot: up to eighteen hours a day!",
   "say": "A puppy sleeps a lot: up to eighteen hours a day!",
   "sources": [
    "dino_pup_4"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "A rainbow! All these colours were hiding in the white light.",
+  "say": "A rainbow! All these colours were hiding in the white light.",
+  "sources": [
+   "lab_say_colours"
   ]
  },
  {
@@ -8758,6 +8798,16 @@
   "say": "A tiger cub stays with its mum for about two years.",
   "sources": [
    "dino_tig_4"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "A tiny burp! Put in a little more to see.",
+  "say": "A tiny burp! Put in a little more to see.",
+  "sources": [
+   "lab_say_burp"
   ]
  },
  {
@@ -8814,6 +8864,16 @@
   "lang": "en",
   "voice": "soft",
   "kind": "prompt",
+  "text": "A wooden spinning top.",
+  "say": "A wooden spinning top.",
+  "sources": [
+   "lab_say_top"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Above the clouds, the sheep are fast asleep.",
   "say": "Above the clouds, the sheep are fast asleep.",
   "sources": [
@@ -8854,6 +8914,16 @@
   "lang": "en",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Aluminium shines like iron, but it does not stick!",
+  "say": "Aluminium shines like iron, but it does not stick!",
+  "sources": [
+   "lab_say_no_foil"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Among the reeds, a duckling cannot sleep. A small worry goes round and round in his head.",
   "say": "Among the reeds, a duckling cannot sleep. A small worry goes round and round in his head.",
   "sources": [
@@ -8888,6 +8958,46 @@
   "say": "Among the reeds, a duckling cannot sleep. It is a little too quiet for him.",
   "sources": [
    "story"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "An iron key.",
+  "say": "An iron key.",
+  "sources": [
+   "lab_say_key"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "An iron nail.",
+  "say": "An iron nail.",
+  "sources": [
+   "lab_say_nail"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "An iron nut.",
+  "say": "An iron nut.",
+  "sources": [
+   "lab_say_nut"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "An iron paper clip.",
+  "say": "An iron paper clip.",
+  "sources": [
+   "lab_say_clip"
   ]
  },
  {
@@ -9118,6 +9228,16 @@
   "say": "Clean up the honey!",
   "sources": [
    "jelly_say_honey"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Click! It’s iron: the magnet pulls it.",
+  "say": "Click! It’s iron: the magnet pulls it.",
+  "sources": [
+   "lab_say_iron"
   ]
  },
  {
@@ -9594,6 +9714,46 @@
   "lang": "en",
   "voice": "soft",
   "kind": "prompt",
+  "text": "For real, with a grown-up: fill a big bowl with water, and make a boat out of modelling clay!",
+  "say": "For real, with a grown-up: fill a big bowl with water, and make a boat out of modelling clay!",
+  "sources": [
+   "lab_say_home_tank"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "For real, with a grown-up: powder called baking soda, a drop of soap, then vinegar!",
+  "say": "For real, with a grown-up: powder called baking soda, a drop of soap, then vinegar!",
+  "sources": [
+   "lab_say_home_volcano"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "For real, with a grown-up: put a glass of water in the sun, on a white sheet of paper, and look for the colours!",
+  "say": "For real, with a grown-up: put a glass of water in the sun, on a white sheet of paper, and look for the colours!",
+  "sources": [
+   "lab_say_home_rainbow"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "For real, with a grown-up: take a fridge magnet, and look for what sticks at home!",
+  "say": "For real, with a grown-up: take a fridge magnet, and look for what sticks at home!",
+  "sources": [
+   "lab_say_home_magnet"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Forest",
   "say": "Forest.",
   "sources": [
@@ -9608,6 +9768,16 @@
   "say": "From its nose to the tip of its tail, it can measure three metres.",
   "sources": [
    "mu_tiger_size"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Glass does not stick.",
+  "say": "Glass does not stick.",
+  "sources": [
+   "lab_say_no_glass"
   ]
  },
  {
@@ -10068,6 +10238,16 @@
   "say": "It dives deeper than five hundred metres.",
   "sources": [
    "mu_penguin_body"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "It fizzes, then it goes down. With soap, the foam stays.",
+  "say": "It fizzes, then it goes down. With soap, the foam stays.",
+  "sources": [
+   "lab_say_fizz"
   ]
  },
  {
@@ -11014,6 +11194,16 @@
   "lang": "en",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Look, one paper clip holds another! It has become a little magnet too.",
+  "say": "Look, one paper clip holds another! It has become a little magnet too.",
+  "sources": [
+   "lab_say_chain"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Look: its open wings are almost twice as wide as a child is tall.",
   "say": "Look: its open wings are almost twice as wide as a child is tall.",
   "sources": [
@@ -11088,6 +11278,16 @@
   "say": "Mountain.",
   "sources": [
    "story"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Move the magnet over the objects. Which ones jump?",
+  "say": "Move the magnet over the objects. Which ones jump?",
+  "sources": [
+   "lab_say_magnet"
   ]
  },
  {
@@ -11398,6 +11598,16 @@
   "say": "Now!",
   "sources": [
    "arena_go"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Oh dear, it’s spilling everywhere! Take the sponge.",
+  "say": "Oh dear, it’s spilling everywhere! Take the sponge.",
+  "sources": [
+   "lab_say_flood"
   ]
  },
  {
@@ -11724,6 +11934,16 @@
   "lang": "en",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Plastic does not stick.",
+  "say": "Plastic does not stick.",
+  "sources": [
+   "lab_say_no_plastic"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Pop the balloons!",
   "say": "Pop the balloons!",
   "sources": [
@@ -11784,10 +12004,30 @@
   "lang": "en",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Put white powder in the volcano, then pour in the vinegar.",
+  "say": "Put white powder in the volcano, then pour in the vinegar.",
+  "sources": [
+   "lab_say_volcano"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Red blood cells carry oxygen from the air all around your body.",
   "say": "Red blood cells carry oxygen from the air all around your body.",
   "sources": [
    "body_say_blood"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Red, green and blue together make white light!",
+  "say": "Red, green and blue together make white light!",
+  "sources": [
+   "lab_say_white"
   ]
  },
  {
@@ -12134,6 +12374,16 @@
   "lang": "en",
   "voice": "soft",
   "kind": "prompt",
+  "text": "The apple floats: there is air inside it.",
+  "say": "The apple floats: there is air inside it.",
+  "sources": [
+   "lab_say_apple"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "The baby elephant's mommy",
   "say": "The baby elephant's mommy.",
   "sources": [
@@ -12158,6 +12408,16 @@
   "say": "The baby often holds on to its mum’s tail so as not to get lost.",
   "sources": [
    "mu_elephant_tail"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "The ball of clay sinks. Touch it to make a boat!",
+  "say": "The ball of clay sinks. Touch it to make a boat!",
+  "sources": [
+   "lab_say_lump"
   ]
  },
  {
@@ -12278,6 +12538,16 @@
   "say": "The clouds snuggle close together, and the sky falls asleep.",
   "sources": [
    "story"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "The cork floats, it is very light.",
+  "say": "The cork floats, it is very light.",
+  "sources": [
+   "lab_say_cork"
   ]
  },
  {
@@ -12408,6 +12678,26 @@
   "say": "The intestine keeps the best of the apple and gives it to the blood.",
   "sources": [
    "body_say_intestine"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "The iron filings draw the magnet’s invisible lines.",
+  "say": "The iron filings draw the magnet’s invisible lines.",
+  "sources": [
+   "lab_say_field"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "The iron key sinks.",
+  "say": "The iron key sinks.",
+  "sources": [
+   "lab_say_iron_key"
   ]
  },
  {
@@ -12718,6 +13008,16 @@
   "say": "The male sings long songs under the water.",
   "sources": [
    "mu_humpback_body"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "The marble is small, but it sinks!",
+  "say": "The marble is small, but it sinks!",
+  "sources": [
+   "lab_say_ball"
   ]
  },
  {
@@ -13094,10 +13394,30 @@
   "lang": "en",
   "voice": "soft",
   "kind": "prompt",
+  "text": "The pebble sinks.",
+  "say": "The pebble sinks.",
+  "sources": [
+   "lab_say_pebble"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "The penguins huddle close together to keep warm.",
   "say": "The penguins huddle close together to keep warm.",
   "sources": [
    "mu_penguin_head"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "The piece of wood floats.",
+  "say": "The piece of wood floats.",
+  "sources": [
+   "lab_say_block"
   ]
  },
  {
@@ -13118,6 +13438,16 @@
   "say": "The puppy's mommy.",
   "sources": [
    "find_mama_named:baby_dog"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "The same clay floats! A hollow boat pushes away lots of water, and the water holds it up.",
+  "say": "The same clay floats! A hollow boat pushes away lots of water, and the water holds it up.",
+  "sources": [
+   "lab_say_boat"
   ]
  },
  {
@@ -13314,6 +13644,16 @@
   "lang": "en",
   "voice": "soft",
   "kind": "prompt",
+  "text": "The white light goes through the glass and out come the colours. Turn the prism to make them dance!",
+  "say": "The white light goes through the glass and out come the colours. Turn the prism to make them dance!",
+  "sources": [
+   "lab_say_rainbow"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "The wind goes by on tiptoe.",
   "say": "The wind goes by on tiptoe.",
   "sources": [
@@ -13384,6 +13724,16 @@
   "lang": "en",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Too many marbles: the water gets in and the boat sinks!",
+  "say": "Too many marbles: the water gets in and the boat sinks!",
+  "sources": [
+   "lab_say_overload"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Touch the flame to light the fires.",
   "say": "Touch the flame to light the fires.",
   "sources": [
@@ -13428,6 +13778,16 @@
   "say": "Two islands! One is warm, the other is white with snow.",
   "sources": [
    "story"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Two lights together make a new colour!",
+  "say": "Two lights together make a new colour!",
+  "sources": [
+   "lab_say_mix"
   ]
  },
  {
@@ -13584,6 +13944,16 @@
   "lang": "en",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Water bends the light too, and colours appear at the edges.",
+  "say": "Water bends the light too, and colours appear at the edges.",
+  "sources": [
+   "lab_say_water"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Water cools the lava, and it turns into stone!",
   "say": "Water cools the lava, and it turns into stone!",
   "sources": [
@@ -13624,6 +13994,36 @@
   "lang": "en",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Well done, a real foam volcano!",
+  "say": "Well done, a real foam volcano!",
+  "sources": [
+   "lab_say_full"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Well done, you found everything made of iron!",
+  "say": "Well done, you found everything made of iron!",
+  "sources": [
+   "lab_say_all_iron"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Well done, you have tried everything!",
+  "say": "Well done, you have tried everything!",
+  "sources": [
+   "lab_say_all_wet"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "What a laugh!",
   "say": "What a laugh!",
   "sources": [
@@ -13638,6 +14038,16 @@
   "say": "What beautiful music!",
   "sources": [
    "mascot_say_song1"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "What floats, and what sinks? Put everything in the water!",
+  "say": "What floats, and what sinks? Put everything in the water!",
+  "sources": [
+   "lab_say_tank"
   ]
  },
  {
@@ -13838,6 +14248,16 @@
   "say": "With its wings open, it is wider than two metres.",
   "sources": [
    "mu_eagle_wings"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Wood does not stick.",
+  "say": "Wood does not stick.",
+  "sources": [
+   "lab_say_no_wood"
   ]
  },
  {
@@ -23591,6 +24011,16 @@
   "lang": "es",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Burbujea y luego baja. Con jabón, la espuma aguanta.",
+  "say": "Burbujea y luego baja. Con jabón, la espuma aguanta.",
+  "sources": [
+   "lab_say_fizz"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Cada noche, titila para ti, justo encima del tejado.",
   "say": "Cada noche, titila para ti, justo encima del tejado.",
   "sources": [
@@ -23921,6 +24351,46 @@
   "lang": "es",
   "voice": "soft",
   "kind": "prompt",
+  "text": "De verdad, con un adulto: bicarbonato, una gota de jabón y luego vinagre.",
+  "say": "De verdad, con un adulto: bicarbonato, una gota de jabón y luego vinagre.",
+  "sources": [
+   "lab_say_home_volcano"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "De verdad, con un adulto: coge un imán de la nevera y busca lo que se pega en casa.",
+  "say": "De verdad, con un adulto: coge un imán de la nevera y busca lo que se pega en casa.",
+  "sources": [
+   "lab_say_home_magnet"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "De verdad, con un adulto: llena un bol grande de agua y haz un barco de plastilina.",
+  "say": "De verdad, con un adulto: llena un bol grande de agua y haz un barco de plastilina.",
+  "sources": [
+   "lab_say_home_tank"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "De verdad, con un adulto: pon un vaso de agua al sol, sobre una hoja blanca, y busca los colores.",
+  "say": "De verdad, con un adulto: pon un vaso de agua al sol, sobre una hoja blanca, y busca los colores.",
+  "sources": [
+   "lab_say_home_rainbow"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Debajo de una hoja grande, el conejito encuentra una cajita de música. La abraza con cuidado.",
   "say": "Debajo de una hoja grande, el conejito encuentra una cajita de música. La abraza con cuidado.",
   "sources": [
@@ -24031,6 +24501,16 @@
   "lang": "es",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Demasiadas canicas: ¡entra el agua y el barco se hunde!",
+  "say": "Demasiadas canicas: ¡entra el agua y el barco se hunde!",
+  "sources": [
+   "lab_say_overload"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Dentro, la tarta está lista, y todos te esperaban.",
   "say": "Dentro, la tarta está lista, y todos te esperaban.",
   "sources": [
@@ -24075,6 +24555,26 @@
   "say": "El agua enfría la lava y se vuelve piedra.",
   "sources": [
    "fact_stone"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "El agua también desvía la luz, y aparecen colores en el borde.",
+  "say": "El agua también desvía la luz, y aparecen colores en el borde.",
+  "sources": [
+   "lab_say_water"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "El aluminio brilla como el hierro, ¡pero no se pega!",
+  "say": "El aluminio brilla como el hierro, ¡pero no se pega!",
+  "sources": [
+   "lab_say_no_foil"
   ]
  },
  {
@@ -24431,6 +24931,26 @@
   "lang": "es",
   "voice": "soft",
   "kind": "prompt",
+  "text": "El corcho flota, es muy ligero.",
+  "say": "El corcho flota, es muy ligero.",
+  "sources": [
+   "lab_say_cork"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "El cristal no se pega.",
+  "say": "El cristal no se pega.",
+  "sources": [
+   "lab_say_no_glass"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "El cuento termina aquí. La noche es suave.",
   "say": "El cuento termina aquí. La noche es suave.",
   "sources": [
@@ -24721,6 +25241,16 @@
   "lang": "es",
   "voice": "soft",
   "kind": "prompt",
+  "text": "El plástico no se pega.",
+  "say": "El plástico no se pega.",
+  "sources": [
+   "lab_say_no_plastic"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "El tigre es el felino más grande del mundo.",
   "say": "El tigre es el felino más grande del mundo.",
   "sources": [
@@ -24735,6 +25265,16 @@
   "say": "El tigrecito se queda con su mamá unos dos años.",
   "sources": [
    "dino_tig_4"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "El trozo de madera flota.",
+  "say": "El trozo de madera flota.",
+  "sources": [
+   "lab_say_block"
   ]
  },
  {
@@ -25291,6 +25831,16 @@
   "lang": "es",
   "voice": "soft",
   "kind": "prompt",
+  "text": "La bola de plastilina se hunde. ¡Tócala para hacer un barco!",
+  "say": "La bola de plastilina se hunde. ¡Tócala para hacer un barco!",
+  "sources": [
+   "lab_say_lump"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "La cajita de música toca sus tres notas. El corderito escucha, y apoya la cabeza en la nube.",
   "say": "La cajita de música toca sus tres notas. El corderito escucha, y apoya la cabeza en la nube.",
   "sources": [
@@ -25325,6 +25875,16 @@
   "say": "La cajita de música toca sus tres notas. La marmota escucha, y se hace una bolita.",
   "sources": [
    "story"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "La canica es pequeña, ¡pero se hunde!",
+  "say": "La canica es pequeña, ¡pero se hunde!",
+  "sources": [
+   "lab_say_ball"
   ]
  },
  {
@@ -25371,6 +25931,16 @@
   "lang": "es",
   "voice": "soft",
   "kind": "prompt",
+  "text": "La llave de hierro se hunde.",
+  "say": "La llave de hierro se hunde.",
+  "sources": [
+   "lab_say_iron_key"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "La luna ha desenrollado una larga escalera de plata.",
   "say": "La luna ha desenrollado una larga escalera de plata.",
   "sources": [
@@ -25405,6 +25975,26 @@
   "say": "La luna pasa detrás de una nube, y el mar se duerme.",
   "sources": [
    "story"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "La luz blanca atraviesa el cristal y salen los colores. ¡Gira el prisma para hacerlos bailar!",
+  "say": "La luz blanca atraviesa el cristal y salen los colores. ¡Gira el prisma para hacerlos bailar!",
+  "sources": [
+   "lab_say_rainbow"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "La madera no se pega.",
+  "say": "La madera no se pega.",
+  "sources": [
+   "lab_say_no_wood"
   ]
  },
  {
@@ -25551,6 +26141,16 @@
   "lang": "es",
   "voice": "soft",
   "kind": "prompt",
+  "text": "La manzana flota: tiene aire dentro.",
+  "say": "La manzana flota: tiene aire dentro.",
+  "sources": [
+   "lab_say_apple"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "La nieve es azul con la luz de la noche. Los abetos se han puesto su gorro blanco.",
   "say": "La nieve es azul con la luz de la noche. Los abetos se han puesto su gorro blanco.",
   "sources": [
@@ -25575,6 +26175,16 @@
   "say": "La parte de abajo de su cola es única, como tus huellas dactilares.",
   "sources": [
    "mu_humpback_tail"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "La piedra se hunde.",
+  "say": "La piedra se hunde.",
+  "sources": [
+   "lab_say_pebble"
   ]
  },
  {
@@ -25785,6 +26395,16 @@
   "say": "Las hojas se hablan bajito. Entre las ramas, la luna derrama un poco de plata.",
   "sources": [
    "story"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Las limaduras de hierro dibujan las líneas invisibles del imán.",
+  "say": "Las limaduras de hierro dibujan las líneas invisibles del imán.",
+  "sources": [
+   "lab_say_field"
   ]
  },
  {
@@ -26141,6 +26761,16 @@
   "lang": "es",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Pasea el imán por encima de los objetos. ¿Cuáles saltan?",
+  "say": "Pasea el imán por encima de los objetos. ¿Cuáles saltan?",
+  "sources": [
+   "lab_say_magnet"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Pero el faro hace girar su luz, y te enseña el camino.",
   "say": "Pero el faro hace girar su luz, y te enseña el camino.",
   "sources": [
@@ -26175,6 +26805,16 @@
   "say": "Pluma.",
   "sources": [
    "story"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Pon polvo blanco en el volcán y luego echa el vinagre.",
+  "say": "Pon polvo blanco en el volcán y luego echa el vinagre.",
+  "sources": [
+   "lab_say_volcano"
   ]
  },
  {
@@ -26871,6 +27511,26 @@
   "lang": "es",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Un clavo de hierro.",
+  "say": "Un clavo de hierro.",
+  "sources": [
+   "lab_say_nail"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Un clip de hierro.",
+  "say": "Un clip de hierro.",
+  "sources": [
+   "lab_say_clip"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Un peldaño, dos peldaños, tres peldaños: ya casi llegas.",
   "say": "Un peldaño, dos peldaños, tres peldaños: ya casi llegas.",
   "sources": [
@@ -26891,10 +27551,40 @@
   "lang": "es",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Un tapón de plástico.",
+  "say": "Un tapón de plástico.",
+  "sources": [
+   "lab_say_cap"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Una bola de papel de aluminio.",
+  "say": "Una bola de papel de aluminio.",
+  "sources": [
+   "lab_say_foil"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Una campanita suena, muy lejos, y luego se calla.",
   "say": "Una campanita suena, muy lejos, y luego se calla.",
   "sources": [
    "story"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Una canica de cristal.",
+  "say": "Una canica de cristal.",
+  "sources": [
+   "lab_say_marble"
   ]
  },
  {
@@ -26921,10 +27611,30 @@
   "lang": "es",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Una llave de hierro.",
+  "say": "Una llave de hierro.",
+  "sources": [
+   "lab_say_key"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Una noche, algo cae en el jardín. ¡Plin!",
   "say": "Una noche, algo cae en el jardín. ¡Plin!",
   "sources": [
    "story"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Una peonza de madera.",
+  "say": "Una peonza de madera.",
+  "sources": [
+   "lab_say_top"
   ]
  },
  {
@@ -26975,6 +27685,16 @@
   "say": "Una pluma blanca baja dando vueltas, lentamente. Se posa entre las orejas del conejito.",
   "sources": [
    "story"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Una tuerca de hierro.",
+  "say": "Una tuerca de hierro.",
+  "sources": [
+   "lab_say_nut"
   ]
  },
  {
@@ -27631,10 +28351,50 @@
   "lang": "es",
   "voice": "soft",
   "kind": "prompt",
+  "text": "¡Ay, ay, ay, se desborda por todas partes! Coge la esponja.",
+  "say": "¡Ay, ay, ay, se desborda por todas partes! Coge la esponja.",
+  "sources": [
+   "lab_say_flood"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "¡Baja los huevos a las cestas!",
   "say": "¡Baja los huevos a las cestas!",
   "sources": [
    "jelly_say_egg"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "¡Bravo, has encontrado todo lo que es de hierro!",
+  "say": "¡Bravo, has encontrado todo lo que es de hierro!",
+  "sources": [
+   "lab_say_all_iron"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "¡Bravo, lo has probado todo!",
+  "say": "¡Bravo, lo has probado todo!",
+  "sources": [
+   "lab_say_all_wet"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "¡Bravo, un volcán de espuma de verdad!",
+  "say": "¡Bravo, un volcán de espuma de verdad!",
+  "sources": [
+   "lab_say_full"
   ]
  },
  {
@@ -27811,6 +28571,16 @@
   "lang": "es",
   "voice": "soft",
   "kind": "prompt",
+  "text": "¡Clac! Es de hierro: el imán lo atrae.",
+  "say": "¡Clac! Es de hierro: el imán lo atrae.",
+  "sources": [
+   "lab_say_iron"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "¡Clic! La gran puerta se abre por fin.",
   "say": "¡Clic! La gran puerta se abre por fin.",
   "sources": [
@@ -27901,6 +28671,16 @@
   "lang": "es",
   "voice": "soft",
   "kind": "prompt",
+  "text": "¡Dos luces juntas forman un color nuevo!",
+  "say": "¡Dos luces juntas forman un color nuevo!",
+  "sources": [
+   "lab_say_mix"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "¡El agua caliente sube como vapor y cae como lluvia!",
   "say": "¡El agua caliente sube como vapor y cae como lluvia!",
   "sources": [
@@ -27945,6 +28725,16 @@
   "say": "¡El nenúfar vive en el agua!",
   "sources": [
    "fact_lily"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "¡El rojo, el verde y el azul juntos hacen luz blanca!",
+  "say": "¡El rojo, el verde y el azul juntos hacen luz blanca!",
+  "sources": [
+   "lab_say_white"
   ]
  },
  {
@@ -28201,6 +28991,16 @@
   "lang": "es",
   "voice": "soft",
   "kind": "prompt",
+  "text": "¡La misma plastilina flota! Un barco hueco empuja mucha agua, y el agua lo sostiene.",
+  "say": "¡La misma plastilina flota! Un barco hueco empuja mucha agua, y el agua lo sostiene.",
+  "sources": [
+   "lab_say_boat"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "¡Limpia la miel!",
   "say": "¡Limpia la miel!",
   "sources": [
@@ -28245,6 +29045,16 @@
   "say": "¡Mira! ¡Un disfraz nuevo!",
   "sources": [
    "mascot_say_costume_new"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "¡Mira, un clip atrapa a otro! También se ha vuelto un pequeño imán.",
+  "say": "¡Mira, un clip atrapa a otro! También se ha vuelto un pequeño imán.",
+  "sources": [
+   "lab_say_chain"
   ]
  },
  {
@@ -28781,10 +29591,30 @@
   "lang": "es",
   "voice": "soft",
   "kind": "prompt",
+  "text": "¡Un arcoíris! Todos estos colores se escondían en la luz blanca.",
+  "say": "¡Un arcoíris! Todos estos colores se escondían en la luz blanca.",
+  "sources": [
+   "lab_say_colours"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "¡Un dragoncito está encerrado! Echa fuego para liberarlo.",
   "say": "¡Un dragoncito está encerrado! Echa fuego para liberarlo.",
   "sources": [
    "wing_cage"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "¡Un eructo chiquitín! Pon un poco más, a ver qué pasa.",
+  "say": "¡Un eructo chiquitín! Pon un poco más, a ver qué pasa.",
+  "sources": [
+   "lab_say_burp"
   ]
  },
  {
@@ -29145,6 +29975,16 @@
   "say": "¿Quién duerme dónde?",
   "sources": [
    "little_say_cushions"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "¿Qué flota y qué se hunde? ¡Mete todo en el agua!",
+  "say": "¿Qué flota y qué se hunde? ¡Mete todo en el agua!",
+  "sources": [
+   "lab_say_tank"
   ]
  },
  {
@@ -38228,6 +39068,36 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Bravo, tu as tout essayé !",
+  "say": "Bravo, tu as tout essayé !",
+  "sources": [
+   "lab_say_all_wet"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Bravo, tu as trouvé tout ce qui est en fer !",
+  "say": "Bravo, tu as trouvé tout ce qui est en fer !",
+  "sources": [
+   "lab_say_all_iron"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Bravo, un vrai volcan de mousse !",
+  "say": "Bravo, un vrai volcan de mousse !",
+  "sources": [
+   "lab_say_full"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "C'est une longue écharpe rouge, assez longue pour deux !",
   "say": "C'est une longue écharpe rouge, assez longue pour deux !",
   "sources": [
@@ -38362,6 +39232,16 @@
   "say": "Chut ! Tu passes sur la pointe des pieds, sans un bruit.",
   "sources": [
    "story"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Clac ! C’est du fer : l’aimant l’attire.",
+  "say": "Clac ! C’est du fer : l’aimant l’attire.",
+  "sources": [
+   "lab_say_iron"
   ]
  },
  {
@@ -38802,6 +39682,16 @@
   "say": "Dedans, le gâteau est prêt, et tout le monde t'attendait.",
   "sources": [
    "story"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Deux lumières ensemble font une nouvelle couleur !",
+  "say": "Deux lumières ensemble font une nouvelle couleur !",
+  "sources": [
+   "lab_say_mix"
   ]
  },
  {
@@ -39618,6 +40508,26 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "prompt",
+  "text": "La bille est petite, mais elle coule !",
+  "say": "La bille est petite, mais elle coule !",
+  "sources": [
+   "lab_say_ball"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "La boule de pâte à modeler coule. Touche-la pour en faire un bateau !",
+  "say": "La boule de pâte à modeler coule. Touche-la pour en faire un bateau !",
+  "sources": [
+   "lab_say_lump"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "La boîte à musique joue ses trois notes. L'agneau écoute, et pose sa tête sur le nuage.",
   "say": "La boîte à musique joue ses trois notes. L'agneau écoute, et pose sa tête sur le nuage.",
   "sources": [
@@ -39652,6 +40562,16 @@
   "say": "La boîte à musique joue ses trois notes. Le hérisson écoute, et se roule en boule.",
   "sources": [
    "story"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "La clé en fer coule.",
+  "say": "La clé en fer coule.",
+  "sources": [
+   "lab_say_iron_key"
   ]
  },
  {
@@ -39768,6 +40688,26 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "prompt",
+  "text": "La limaille de fer dessine les lignes invisibles de l’aimant.",
+  "say": "La limaille de fer dessine les lignes invisibles de l’aimant.",
+  "sources": [
+   "lab_say_field"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "La lumière blanche traverse le verre, et voilà des couleurs. Tourne le prisme pour les faire danser !",
+  "say": "La lumière blanche traverse le verre, et voilà des couleurs. Tourne le prisme pour les faire danser !",
+  "sources": [
+   "lab_say_rainbow"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "La lune a déroulé une longue échelle d'argent.",
   "say": "La lune a déroulé une longue échelle d'argent.",
   "sources": [
@@ -39842,6 +40782,16 @@
   "say": "La mer devient lisse comme un drap. Les bateaux ne se balancent plus.",
   "sources": [
    "story"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "La même pâte flotte ! Un bateau creux pousse beaucoup d’eau, et l’eau le porte.",
+  "say": "La même pâte flotte ! Un bateau creux pousse beaucoup d’eau, et l’eau le porte.",
+  "sources": [
+   "lab_say_boat"
   ]
  },
  {
@@ -40028,6 +40978,16 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "prompt",
+  "text": "La pomme flotte : il y a de l’air dedans.",
+  "say": "La pomme flotte : il y a de l’air dedans.",
+  "sources": [
+   "lab_say_apple"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "La promenade se termine. La petite renarde marche lentement, et ses paupières deviennent lourdes.",
   "say": "La promenade se termine. La petite renarde marche lentement, et ses paupières deviennent lourdes.",
   "sources": [
@@ -40138,10 +41098,40 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Le bois ne colle pas.",
+  "say": "Le bois ne colle pas.",
+  "sources": [
+   "lab_say_no_wood"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Le bouchon de liège flotte, il est très léger.",
+  "say": "Le bouchon de liège flotte, il est très léger.",
+  "sources": [
+   "lab_say_cork"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Le bébé tigre reste avec sa maman pendant environ deux ans.",
   "say": "Le bébé tigre reste avec sa maman pendant environ deux ans.",
   "sources": [
    "dino_tig_4"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Le caillou coule.",
+  "say": "Le caillou coule.",
+  "sources": [
+   "lab_say_pebble"
   ]
  },
  {
@@ -40538,6 +41528,16 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Le morceau de bois flotte.",
+  "say": "Le morceau de bois flotte.",
+  "sources": [
+   "lab_say_block"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Le mâle chante de longues chansons sous l’eau.",
   "say": "Le mâle chante de longues chansons sous l’eau.",
   "sources": [
@@ -40698,10 +41698,30 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Le plastique ne colle pas.",
+  "say": "Le plastique ne colle pas.",
+  "sources": [
+   "lab_say_no_plastic"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Le plus grand d’abord !",
   "say": "Le plus grand d’abord !",
   "sources": [
    "little_say_tower"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Le rouge, le vert et le bleu ensemble font de la lumière blanche !",
+  "say": "Le rouge, le vert et le bleu ensemble font de la lumière blanche !",
+  "sources": [
+   "lab_say_white"
   ]
  },
  {
@@ -40762,6 +41782,16 @@
   "say": "Le vent passe sur la pointe des pieds.",
   "sources": [
    "story"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Le verre ne colle pas.",
+  "say": "Le verre ne colle pas.",
+  "sources": [
+   "lab_say_no_glass"
   ]
  },
  {
@@ -40948,6 +41978,26 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "prompt",
+  "text": "L’aluminium brille comme le fer, mais il ne colle pas !",
+  "say": "L’aluminium brille comme le fer, mais il ne colle pas !",
+  "sources": [
+   "lab_say_no_foil"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "L’eau aussi fait tourner la lumière, et des couleurs apparaissent au bord.",
+  "say": "L’eau aussi fait tourner la lumière, et des couleurs apparaissent au bord.",
+  "sources": [
+   "lab_say_water"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "L’estomac malaxe la pomme comme une pâte.",
   "say": "L’estomac malaxe la pomme comme une pâte.",
   "sources": [
@@ -41042,6 +42092,16 @@
   "say": "Mercure est la plus petite planète, tout près du Soleil.",
   "sources": [
    "space_say_mercury"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Mets de la poudre blanche dans le volcan, puis verse le vinaigre.",
+  "say": "Mets de la poudre blanche dans le volcan, puis verse le vinaigre.",
+  "sources": [
+   "lab_say_volcano"
   ]
  },
  {
@@ -41272,6 +42332,16 @@
   "say": "Oh là là ! J'adore ma maison !",
   "sources": [
    "mascot_say_house_thanks2"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Oh là là, ça déborde partout ! Prends l’éponge.",
+  "say": "Oh là là, ça déborde partout ! Prends l’éponge.",
+  "sources": [
+   "lab_say_flood"
   ]
  },
  {
@@ -41658,6 +42728,56 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Pour de vrai, avec un grand : du bicarbonate, une goutte de savon, puis du vinaigre !",
+  "say": "Pour de vrai, avec un grand : du bicarbonate, une goutte de savon, puis du vinaigre !",
+  "sources": [
+   "lab_say_home_volcano"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Pour de vrai, avec un grand : pose un verre d’eau au soleil, sur une feuille blanche, et cherche les couleurs !",
+  "say": "Pour de vrai, avec un grand : pose un verre d’eau au soleil, sur une feuille blanche, et cherche les couleurs !",
+  "sources": [
+   "lab_say_home_rainbow"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Pour de vrai, avec un grand : prends un aimant de frigo, et cherche ce qui colle dans la maison !",
+  "say": "Pour de vrai, avec un grand : prends un aimant de frigo, et cherche ce qui colle dans la maison !",
+  "sources": [
+   "lab_say_home_magnet"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Pour de vrai, avec un grand : remplis un saladier d’eau, et fais un bateau en pâte à modeler !",
+  "say": "Pour de vrai, avec un grand : remplis un saladier d’eau, et fais un bateau en pâte à modeler !",
+  "sources": [
+   "lab_say_home_tank"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Promène l’aimant au-dessus des objets. Lesquels sautent ?",
+  "say": "Promène l’aimant au-dessus des objets. Lesquels sautent ?",
+  "sources": [
+   "lab_say_magnet"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Psst ! On joue ?",
   "say": "Psst ! On joue ?",
   "sources": [
@@ -41768,6 +42888,16 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Qu’est-ce qui flotte, qu’est-ce qui coule ? Mets tout dans l’eau !",
+  "say": "Qu’est-ce qui flotte, qu’est-ce qui coule ? Mets tout dans l’eau !",
+  "sources": [
+   "lab_say_tank"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Range chacun dans le bon panier !",
   "say": "Range chacun dans le bon panier !",
   "sources": [
@@ -41812,6 +42942,16 @@
   "say": "Regarde où tu marches !",
   "sources": [
    "dino_watch"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Regarde, un trombone en attrape un autre ! Il est devenu un petit aimant, lui aussi.",
+  "say": "Regarde, un trombone en attrape un autre ! Il est devenu un petit aimant, lui aussi.",
+  "sources": [
+   "lab_say_chain"
   ]
  },
  {
@@ -42598,6 +43738,16 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Trop de billes : l’eau entre et le bateau coule !",
+  "say": "Trop de billes : l’eau entre et le bateau coule !",
+  "sources": [
+   "lab_say_overload"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Trouve la maman !",
   "say": "Trouve la maman !",
   "sources": [
@@ -42878,10 +44028,30 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Un arc-en-ciel ! Toutes ces couleurs se cachaient dans la lumière blanche.",
+  "say": "Un arc-en-ciel ! Toutes ces couleurs se cachaient dans la lumière blanche.",
+  "sources": [
+   "lab_say_colours"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Un barreau, deux barreaux, trois barreaux : tu y es presque.",
   "say": "Un barreau, deux barreaux, trois barreaux : tu y es presque.",
   "sources": [
    "story"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Un bouchon en plastique.",
+  "say": "Un bouchon en plastique.",
+  "sources": [
+   "lab_say_cap"
   ]
  },
  {
@@ -42978,6 +44148,16 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Un clou en fer.",
+  "say": "Un clou en fer.",
+  "sources": [
+   "lab_say_nail"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Un coquillage fredonne tout bas, pour lui tout seul.",
   "say": "Un coquillage fredonne tout bas, pour lui tout seul.",
   "sources": [
@@ -43048,6 +44228,26 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Un tout petit rot ! Mets-en un peu plus pour voir.",
+  "say": "Un tout petit rot ! Mets-en un peu plus pour voir.",
+  "sources": [
+   "lab_say_burp"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Un trombone en fer.",
+  "say": "Un trombone en fer.",
+  "sources": [
+   "lab_say_clip"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Un têtard cherche sa maman",
   "say": "Un têtard cherche sa maman.",
   "sources": [
@@ -43068,6 +44268,16 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Un écrou en fer.",
+  "say": "Un écrou en fer.",
+  "sources": [
+   "lab_say_nut"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Un éléphanteau cherche sa maman",
   "say": "Un éléphanteau cherche sa maman.",
   "sources": [
@@ -43078,10 +44288,40 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Une bille en verre.",
+  "say": "Une bille en verre.",
+  "sources": [
+   "lab_say_marble"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Une boule de papier d’aluminium.",
+  "say": "Une boule de papier d’aluminium.",
+  "sources": [
+   "lab_say_foil"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Une clochette tinte, très loin, puis se tait.",
   "say": "Une clochette tinte, très loin, puis se tait.",
   "sources": [
    "story"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Une clé en fer.",
+  "say": "Une clé en fer.",
+  "sources": [
+   "lab_say_key"
   ]
  },
  {
@@ -43172,6 +44412,16 @@
   "say": "Une plume blanche descend en tournant, lentement. Elle se pose sur le nez du petit ours.",
   "sources": [
    "story"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Une toupie en bois.",
+  "say": "Une toupie en bois.",
+  "sources": [
+   "lab_say_top"
   ]
  },
  {
@@ -43732,6 +44982,16 @@
   "say": "À elle seule, sa carapace peut mesurer plus d’un mètre.",
   "sources": [
    "mu_turtle_size"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Ça pétille, puis ça retombe. Avec du savon, la mousse tient.",
+  "say": "Ça pétille, puis ça retombe. Avec du savon, la mousse tient.",
+  "sources": [
+   "lab_say_fizz"
   ]
  },
  {
@@ -52665,6 +53925,16 @@
   "lang": "it",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Anche l’acqua piega la luce, e sul bordo appaiono dei colori.",
+  "say": "Anche l’acqua piega la luce, e sul bordo appaiono dei colori.",
+  "sources": [
+   "lab_say_water"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Ancora! Voglio ballare!",
   "say": "Ancora! Voglio ballare!",
   "sources": [
@@ -52749,6 +54019,36 @@
   "say": "Bosco.",
   "sources": [
    "story"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Bravo, hai provato tutto!",
+  "say": "Bravo, hai provato tutto!",
+  "sources": [
+   "lab_say_all_wet"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Bravo, hai trovato tutto quello che è di ferro!",
+  "say": "Bravo, hai trovato tutto quello che è di ferro!",
+  "sources": [
+   "lab_say_all_iron"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Bravo, un vero vulcano di schiuma!",
+  "say": "Bravo, un vero vulcano di schiuma!",
+  "sources": [
+   "lab_say_full"
   ]
  },
  {
@@ -52845,6 +54145,16 @@
   "lang": "it",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Che cosa galleggia e che cosa affonda? Metti tutto nell’acqua!",
+  "say": "Che cosa galleggia e che cosa affonda? Metti tutto nell’acqua!",
+  "sources": [
+   "lab_say_tank"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Che meraviglia! Adoro la mia casa!",
   "say": "Che meraviglia! Adoro la mia casa!",
   "sources": [
@@ -52889,6 +54199,16 @@
   "say": "Ciao! Giochiamo insieme?",
   "sources": [
    "mascot_say_hello1"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Clac! È di ferro: la calamita lo attira.",
+  "say": "Clac! È di ferro: la calamita lo attira.",
+  "sources": [
+   "lab_say_iron"
   ]
  },
  {
@@ -53285,6 +54605,16 @@
   "lang": "it",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Due luci insieme fanno un nuovo colore!",
+  "say": "Due luci insieme fanno un nuovo colore!",
+  "sources": [
+   "lab_say_mix"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Due porticine. Una sale, l'altra scende.",
   "say": "Due porticine. Una sale, l'altra scende.",
   "sources": [
@@ -53535,6 +54865,16 @@
   "lang": "it",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Frizza e poi si sgonfia. Con il sapone la schiuma resta.",
+  "say": "Frizza e poi si sgonfia. Con il sapone la schiuma resta.",
+  "sources": [
+   "lab_say_fizz"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Giochiamo, vinciamo delle monete e poi torniamo!",
   "say": "Giochiamo, vinciamo delle monete e poi torniamo!",
   "sources": [
@@ -53619,6 +54959,16 @@
   "say": "Guarda! Un nuovo costume!",
   "sources": [
    "mascot_say_costume_new"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Guarda, una graffetta ne prende un’altra! È diventata anche lei una piccola calamita.",
+  "say": "Guarda, una graffetta ne prende un’altra! È diventata anche lei una piccola calamita.",
+  "sources": [
+   "lab_say_chain"
   ]
  },
  {
@@ -54035,6 +55385,16 @@
   "lang": "it",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Il legno non si attacca.",
+  "say": "Il legno non si attacca.",
+  "sources": [
+   "lab_say_no_wood"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Il mare diventa liscio come un lenzuolo. Le barche non si dondolano più.",
   "say": "Il mare diventa liscio come un lenzuolo. Le barche non si dondolano più.",
   "sources": [
@@ -54085,6 +55445,16 @@
   "lang": "it",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Il pezzo di legno galleggia.",
+  "say": "Il pezzo di legno galleggia.",
+  "sources": [
+   "lab_say_block"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Il piccolo tiene spesso la coda della mamma per non perdersi.",
   "say": "Il piccolo tiene spesso la coda della mamma per non perdersi.",
   "sources": [
@@ -54109,6 +55479,16 @@
   "say": "Il ruscello canticchia la sua canzone, sempre più piano.",
   "sources": [
    "story"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Il sasso affonda.",
+  "say": "Il sasso affonda.",
+  "sources": [
+   "lab_say_pebble"
   ]
  },
  {
@@ -54395,6 +55775,16 @@
   "lang": "it",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Il tappo di sughero galleggia, è molto leggero.",
+  "say": "Il tappo di sughero galleggia, è molto leggero.",
+  "sources": [
+   "lab_say_cork"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Il tigrotto resta con la mamma per circa due anni.",
   "say": "Il tigrotto resta con la mamma per circa due anni.",
   "sources": [
@@ -54419,6 +55809,16 @@
   "say": "Il vento passa in punta di piedi.",
   "sources": [
    "story"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Il vetro non si attacca.",
+  "say": "Il vetro non si attacca.",
+  "sources": [
+   "lab_say_no_glass"
   ]
  },
  {
@@ -54605,10 +56005,30 @@
   "lang": "it",
   "voice": "soft",
   "kind": "prompt",
+  "text": "La biglia è piccola, ma affonda!",
+  "say": "La biglia è piccola, ma affonda!",
+  "sources": [
+   "lab_say_ball"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "La casa è tranquilla. Dietro la finestra, la notte si apre come un libro.",
   "say": "La casa è tranquilla. Dietro la finestra, la notte si apre come un libro.",
   "sources": [
    "story"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "La chiave di ferro affonda.",
+  "say": "La chiave di ferro affonda.",
+  "sources": [
+   "lab_say_iron_key"
   ]
  },
  {
@@ -54629,6 +56049,26 @@
   "say": "La coda pesante gli impediva di cadere in avanti.",
   "sources": [
    "mu_trex_tail"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "La limatura di ferro disegna le linee invisibili della calamita.",
+  "say": "La limatura di ferro disegna le linee invisibili della calamita.",
+  "sources": [
+   "lab_say_field"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "La luce bianca attraversa il vetro ed ecco i colori. Gira il prisma per farli ballare!",
+  "say": "La luce bianca attraversa il vetro ed ecco i colori. Gira il prisma per farli ballare!",
+  "sources": [
+   "lab_say_rainbow"
   ]
  },
  {
@@ -54705,6 +56145,16 @@
   "lang": "it",
   "voice": "soft",
   "kind": "prompt",
+  "text": "La mela galleggia: dentro c’è dell’aria.",
+  "say": "La mela galleggia: dentro c’è dell’aria.",
+  "sources": [
+   "lab_say_apple"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "La mongolfiera si gonfia, tonda come un'arancia, e ti porta via.",
   "say": "La mongolfiera si gonfia, tonda come un'arancia, e ti porta via.",
   "sources": [
@@ -54729,6 +56179,16 @@
   "say": "La ninfea vive sull'acqua!",
   "sources": [
    "fact_lily"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "La palla di plastilina affonda. Toccala per farne una barca!",
+  "say": "La palla di plastilina affonda. Toccala per farne una barca!",
+  "sources": [
+   "lab_say_lump"
   ]
  },
  {
@@ -54845,6 +56305,16 @@
   "lang": "it",
   "voice": "soft",
   "kind": "prompt",
+  "text": "La plastica non si attacca.",
+  "say": "La plastica non si attacca.",
+  "sources": [
+   "lab_say_no_plastic"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "La rana gira, gira sulla sua ninfea.",
   "say": "La rana gira, gira sulla sua ninfea.",
   "sources": [
@@ -54879,6 +56349,16 @@
   "say": "La stella nel giardino.",
   "sources": [
    "story"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "La stessa plastilina galleggia! Una barca cava sposta tanta acqua, e l’acqua la sostiene.",
+  "say": "La stessa plastilina galleggia! Una barca cava sposta tanta acqua, e l’acqua la sostiene.",
+  "sources": [
+   "lab_say_boat"
   ]
  },
  {
@@ -55495,6 +56975,16 @@
   "lang": "it",
   "voice": "soft",
   "kind": "prompt",
+  "text": "L’alluminio brilla come il ferro, ma non si attacca!",
+  "say": "L’alluminio brilla come il ferro, ma non si attacca!",
+  "sources": [
+   "lab_say_no_foil"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "L’esofago stringe e spinge il boccone fino allo stomaco.",
   "say": "L’esofago stringe e spinge il boccone fino allo stomaco.",
   "sources": [
@@ -55579,6 +57069,16 @@
   "say": "Metti il cerchio su un oggetto, poi non muoverti più!",
   "sources": [
    "hunt_say_how"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Metti la polvere bianca nel vulcano, poi versa l’aceto.",
+  "say": "Metti la polvere bianca nel vulcano, poi versa l’aceto.",
+  "sources": [
+   "lab_say_volcano"
   ]
  },
  {
@@ -55945,6 +57445,16 @@
   "lang": "it",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Oh no, trabocca dappertutto! Prendi la spugna.",
+  "say": "Oh no, trabocca dappertutto! Prendi la spugna.",
+  "sources": [
+   "lab_say_flood"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Oh! Stavo sognando!",
   "say": "Oh! Stavo sognando!",
   "sources": [
@@ -56005,6 +57515,16 @@
   "lang": "it",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Passa la calamita sopra gli oggetti. Quali saltano?",
+  "say": "Passa la calamita sopra gli oggetti. Quali saltano?",
+  "sources": [
+   "lab_say_magnet"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Passa per la porta…",
   "say": "Passa per la porta…",
   "sources": [
@@ -56019,6 +57539,46 @@
   "say": "Per bere deve allargare le sue lunghe zampe.",
   "sources": [
    "mu_giraffe_legs"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Per davvero, con un grande: bicarbonato, una goccia di sapone, poi aceto!",
+  "say": "Per davvero, con un grande: bicarbonato, una goccia di sapone, poi aceto!",
+  "sources": [
+   "lab_say_home_volcano"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Per davvero, con un grande: metti un bicchiere d’acqua al sole, su un foglio bianco, e cerca i colori!",
+  "say": "Per davvero, con un grande: metti un bicchiere d’acqua al sole, su un foglio bianco, e cerca i colori!",
+  "sources": [
+   "lab_say_home_rainbow"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Per davvero, con un grande: prendi una calamita del frigo e cerca che cosa si attacca in casa!",
+  "say": "Per davvero, con un grande: prendi una calamita del frigo e cerca che cosa si attacca in casa!",
+  "sources": [
+   "lab_say_home_magnet"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Per davvero, con un grande: riempi una ciotola d’acqua e fai una barca di plastilina!",
+  "say": "Per davvero, con un grande: riempi una ciotola d’acqua e fai una barca di plastilina!",
+  "sources": [
+   "lab_say_home_tank"
   ]
  },
  {
@@ -56595,6 +58155,16 @@
   "lang": "it",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Rosso, verde e blu insieme fanno la luce bianca!",
+  "say": "Rosso, verde e blu insieme fanno la luce bianca!",
+  "sources": [
+   "lab_say_white"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Sali cento gradini, fino in cima.",
   "say": "Sali cento gradini, fino in cima.",
   "sources": [
@@ -57125,6 +58695,16 @@
   "lang": "it",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Troppe biglie: l’acqua entra e la barca affonda!",
+  "say": "Troppe biglie: l’acqua entra e la barca affonda!",
+  "sources": [
+   "lab_say_overload"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Trova la mamma!",
   "say": "Trova la mamma!",
   "sources": [
@@ -57305,6 +58885,16 @@
   "lang": "it",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Un arcobaleno! Tutti questi colori erano nascosti nella luce bianca.",
+  "say": "Un arcobaleno! Tutti questi colori erano nascosti nella luce bianca.",
+  "sources": [
+   "lab_say_colours"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Un campanellino suona, lontano lontano, e poi tace.",
   "say": "Un campanellino suona, lontano lontano, e poi tace.",
   "sources": [
@@ -57325,6 +58915,16 @@
   "lang": "it",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Un chiodo di ferro.",
+  "say": "Un chiodo di ferro.",
+  "sources": [
+   "lab_say_nail"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Un cucciolo cerca la mamma",
   "say": "Un cucciolo cerca la mamma.",
   "sources": [
@@ -57339,6 +58939,16 @@
   "say": "Un cucciolo dorme tanto: fino a diciotto ore al giorno!",
   "sources": [
    "dino_pup_4"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Un dado di ferro.",
+  "say": "Un dado di ferro.",
+  "sources": [
+   "lab_say_nut"
   ]
  },
  {
@@ -57445,6 +59055,26 @@
   "lang": "it",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Un ruttino piccolo piccolo! Mettine un po’ di più e guarda.",
+  "say": "Un ruttino piccolo piccolo! Mettine un po’ di più e guarda.",
+  "sources": [
+   "lab_say_burp"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Un tappo di plastica.",
+  "say": "Un tappo di plastica.",
+  "sources": [
+   "lab_say_cap"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Un vitello cerca la mamma",
   "say": "Un vitello cerca la mamma.",
   "sources": [
@@ -57455,10 +59085,40 @@
   "lang": "it",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Una biglia di vetro.",
+  "say": "Una biglia di vetro.",
+  "sources": [
+   "lab_say_marble"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Una chiave di ferro.",
+  "say": "Una chiave di ferro.",
+  "sources": [
+   "lab_say_key"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Una conchiglia canticchia piano piano, tutta sola.",
   "say": "Una conchiglia canticchia piano piano, tutta sola.",
   "sources": [
    "story"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Una graffetta di ferro.",
+  "say": "Una graffetta di ferro.",
+  "sources": [
+   "lab_say_clip"
   ]
  },
  {
@@ -57479,6 +59139,16 @@
   "say": "Una notte, qualcosa cade nel giardino. Plin!",
   "sources": [
    "story"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Una pallina di carta d’alluminio.",
+  "say": "Una pallina di carta d’alluminio.",
+  "sources": [
+   "lab_say_foil"
   ]
  },
  {
@@ -57529,6 +59199,16 @@
   "say": "Una piuma bianca scende girando, lentamente. Si posa tra le orecchie della topolina.",
   "sources": [
    "story"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Una trottola di legno.",
+  "say": "Una trottola di legno.",
+  "sources": [
+   "lab_say_top"
   ]
  },
  {
@@ -67064,6 +68744,16 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Алюминий блестит, как железо, но не прилипает!",
+  "say": "Алюминий блестит, как железо, но не прилипает!",
+  "sources": [
+   "lab_say_no_foil"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Белое пёрышко медленно кружится и опускается вниз. Оно ложится тебе на ладонь.",
   "say": "Белое пёрышко медленно кружится и опускается вниз. Оно ложится тебе на ладонь.",
   "sources": [
@@ -67108,6 +68798,16 @@
   "say": "Белое пёрышко медленно кружится и опускается вниз. Оно садится мышке между ушей.",
   "sources": [
    "story"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Белый свет проходит сквозь стекло, и появляются цвета. Поверни призму, и они затанцуют!",
+  "say": "Белый свет проходит сквозь стекло, и появляются цвета. Поверни призму, и они затанцуют!",
+  "sources": [
+   "lab_say_rainbow"
   ]
  },
  {
@@ -67504,6 +69204,16 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Вода тоже преломляет свет, и по краям появляются цвета.",
+  "say": "Вода тоже преломляет свет, и по краям появляются цвета.",
+  "sources": [
+   "lab_say_water"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Возле своей норки сурок никак не может уснуть. Для него здесь слишком темно.",
   "say": "Возле своей норки сурок никак не может уснуть. Для него здесь слишком темно.",
   "sources": [
@@ -67714,6 +69424,16 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Два света вместе дают новый цвет!",
+  "say": "Два света вместе дают новый цвет!",
+  "sources": [
+   "lab_say_mix"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Две звезды, отлично!",
   "say": "Две звезды, отлично!",
   "sources": [
@@ -67738,6 +69458,36 @@
   "say": "Двух жирафов с одинаковыми пятнами не бывает.",
   "sources": [
    "mu_giraffe_body"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Дерево не прилипает.",
+  "say": "Дерево не прилипает.",
+  "sources": [
+   "lab_say_no_wood"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Деревянный брусок плавает.",
+  "say": "Деревянный брусок плавает.",
+  "sources": [
+   "lab_say_block"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Деревянный волчок.",
+  "say": "Деревянный волчок.",
+  "sources": [
+   "lab_say_top"
   ]
  },
  {
@@ -68284,6 +70034,66 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Железная гайка.",
+  "say": "Железная гайка.",
+  "sources": [
+   "lab_say_nut"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Железная скрепка.",
+  "say": "Железная скрепка.",
+  "sources": [
+   "lab_say_clip"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Железные опилки рисуют невидимые линии магнита.",
+  "say": "Железные опилки рисуют невидимые линии магнита.",
+  "sources": [
+   "lab_say_field"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Железный гвоздь.",
+  "say": "Железный гвоздь.",
+  "sources": [
+   "lab_say_nail"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Железный ключ тонет.",
+  "say": "Железный ключ тонет.",
+  "sources": [
+   "lab_say_iron_key"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Железный ключ.",
+  "say": "Железный ключ.",
+  "sources": [
+   "lab_say_key"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Желудок месит яблоко, как тесто.",
   "say": "Желудок месит яблоко, как тесто.",
   "sources": [
@@ -68554,6 +70364,16 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Камешек тонет.",
+  "say": "Камешек тонет.",
+  "sources": [
+   "lab_say_pebble"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Кишечник берёт из яблока всё полезное и отдаёт крови.",
   "say": "Кишечник берёт из яблока всё полезное и отдаёт крови.",
   "sources": [
@@ -68634,6 +70454,16 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Комок пластилина тонет. Коснись его, и получится лодка!",
+  "say": "Комок пластилина тонет. Коснись его, и получится лодка!",
+  "sources": [
+   "lab_say_lump"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Кот прыгает очень высоко: в пять раз выше себя!",
   "say": "Кот прыгает очень высоко: в пять раз выше себя!",
   "sources": [
@@ -68678,6 +70508,16 @@
   "say": "Красные клетки крови разносят кислород из воздуха по всему телу.",
   "sources": [
    "body_say_blood"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Красный, зелёный и синий вместе дают белый свет!",
+  "say": "Красный, зелёный и синий вместе дают белый свет!",
+  "sources": [
+   "lab_say_white"
   ]
  },
  {
@@ -69148,6 +70988,36 @@
   "say": "Молодец! Ты быстро учишься!",
   "sources": [
    "mascot_say_two1"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Молодец, всё железное найдено!",
+  "say": "Молодец, всё железное найдено!",
+  "sources": [
+   "lab_say_all_iron"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Молодец, всё проверено!",
+  "say": "Молодец, всё проверено!",
+  "sources": [
+   "lab_say_all_wet"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Молодец, настоящий пенный вулкан!",
+  "say": "Молодец, настоящий пенный вулкан!",
+  "sources": [
+   "lab_say_full"
   ]
  },
  {
@@ -69654,6 +71524,16 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Насыпь белый порошок в вулкан, а потом налей уксус.",
+  "say": "Насыпь белый порошок в вулкан, а потом налей уксус.",
+  "sources": [
+   "lab_say_volcano"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Небо очень высоко. Как забраться так далеко?",
   "say": "Небо очень высоко. Как забраться так далеко?",
   "sources": [
@@ -70028,6 +71908,16 @@
   "say": "Ой, какая прелесть!",
   "sources": [
    "mascot_say_costume2"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Ой-ой-ой, пена повсюду! Возьми губку.",
+  "say": "Ой-ой-ой, пена повсюду! Возьми губку.",
+  "sources": [
+   "lab_say_flood"
   ]
  },
  {
@@ -70434,10 +72324,70 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Пластмасса не прилипает.",
+  "say": "Пластмасса не прилипает.",
+  "sources": [
+   "lab_say_no_plastic"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Пластмассовая крышка.",
+  "say": "Пластмассовая крышка.",
+  "sources": [
+   "lab_say_cap"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "По льду пингвин скользит на животе, чтобы двигаться быстрее.",
   "say": "По льду пингвин скользит на животе, чтобы двигаться быстрее.",
   "sources": [
    "dino_pen_2"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "По-настоящему, вместе со взрослым: возьми магнит с холодильника и поищи дома, что прилипает!",
+  "say": "По-настоящему, вместе со взрослым: возьми магнит с холодильника и поищи дома, что прилипает!",
+  "sources": [
+   "lab_say_home_magnet"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "По-настоящему, вместе со взрослым: налей воды в миску и слепи лодку из пластилина!",
+  "say": "По-настоящему, вместе со взрослым: налей воды в миску и слепи лодку из пластилина!",
+  "sources": [
+   "lab_say_home_tank"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "По-настоящему, вместе со взрослым: поставь стакан воды на солнце, на белый лист бумаги, и поищи цвета!",
+  "say": "По-настоящему, вместе со взрослым: поставь стакан воды на солнце, на белый лист бумаги, и поищи цвета!",
+  "sources": [
+   "lab_say_home_rainbow"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "По-настоящему, вместе со взрослым: сода, капля мыла, а потом уксус!",
+  "say": "По-настоящему, вместе со взрослым: сода, капля мыла, а потом уксус!",
+  "sources": [
+   "lab_say_home_volcano"
   ]
  },
  {
@@ -70794,6 +72744,26 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Пробка плавает, она очень лёгкая.",
+  "say": "Пробка плавает, она очень лёгкая.",
+  "sources": [
+   "lab_say_cork"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Проведи магнитом над предметами. Какие подпрыгнут?",
+  "say": "Проведи магнитом над предметами. Какие подпрыгнут?",
+  "sources": [
+   "lab_say_magnet"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Проведи пальцем по огонькам!",
   "say": "Проведи пальцем по огонькам!",
   "sources": [
@@ -70938,6 +72908,16 @@
   "say": "Пёрышко касается ёжика. Маленькая тревога улетает прочь, над верхушками деревьев.",
   "sources": [
    "story"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Радуга! Все эти цвета прятались в белом свете.",
+  "say": "Радуга! Все эти цвета прятались в белом свете.",
+  "sources": [
+   "lab_say_colours"
   ]
  },
  {
@@ -71264,6 +73244,16 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Слишком много шариков: вода заливается, и лодка тонет!",
+  "say": "Слишком много шариков: вода заливается, и лодка тонет!",
+  "sources": [
+   "lab_say_overload"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Слонёнок часто держится за мамин хвост, чтобы не потеряться.",
   "say": "Слонёнок часто держится за мамин хвост, чтобы не потеряться.",
   "sources": [
@@ -71288,6 +73278,16 @@
   "say": "Смотри! Новый костюм!",
   "sources": [
    "mascot_say_costume_new"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Смотри, скрепка держит другую скрепку! Она тоже стала маленьким магнитом.",
+  "say": "Смотри, скрепка держит другую скрепку! Она тоже стала маленьким магнитом.",
+  "sources": [
+   "lab_say_chain"
   ]
  },
  {
@@ -71414,6 +73414,16 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Совсем маленькая отрыжка! Добавь побольше и посмотри.",
+  "say": "Совсем маленькая отрыжка! Добавь побольше и посмотри.",
+  "sources": [
+   "lab_say_burp"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Солнце — это звезда. Оно даёт нам свет и тепло.",
   "say": "Солнце — это звезда. Оно даёт нам свет и тепло.",
   "sources": [
@@ -71438,6 +73448,26 @@
   "say": "Спешить некуда. Сегодня вечером всё идёт тихонько.",
   "sources": [
    "story"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Стекло не прилипает.",
+  "say": "Стекло не прилипает.",
+  "sources": [
+   "lab_say_no_glass"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Стеклянный шарик.",
+  "say": "Стеклянный шарик.",
+  "sources": [
+   "lab_say_marble"
   ]
  },
  {
@@ -71588,6 +73618,16 @@
   "say": "Тигрёнок живёт с мамой около двух лет.",
   "sources": [
    "dino_tig_4"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Тот же пластилин плавает! Полая лодка вытесняет много воды, и вода её держит.",
+  "say": "Тот же пластилин плавает! Полая лодка вытесняет много воды, и вода её держит.",
+  "sources": [
+   "lab_say_boat"
   ]
  },
  {
@@ -72194,6 +74234,16 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Что плавает, а что тонет? Опусти всё в воду!",
+  "say": "Что плавает, а что тонет? Опусти всё в воду!",
+  "sources": [
+   "lab_say_tank"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Чтобы попить, ей приходится широко расставить длинные ноги.",
   "say": "Чтобы попить, ей приходится широко расставить длинные ноги.",
   "sources": [
@@ -72218,6 +74268,36 @@
   "say": "Шар надувается, круглый, как апельсин, и уносит тебя ввысь.",
   "sources": [
    "story"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Шарик из алюминиевой фольги.",
+  "say": "Шарик из алюминиевой фольги.",
+  "sources": [
+   "lab_say_foil"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Шарик маленький, но тонет!",
+  "say": "Шарик маленький, но тонет!",
+  "sources": [
+   "lab_say_ball"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Шипит, а потом оседает. С мылом пена держится.",
+  "say": "Шипит, а потом оседает. С мылом пена держится.",
+  "sources": [
+   "lab_say_fizz"
   ]
  },
  {
@@ -72288,6 +74368,16 @@
   "say": "Щёлк! Большая дверь наконец открывается.",
   "sources": [
    "story"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Щёлк! Это железо: магнит его притягивает.",
+  "say": "Щёлк! Это железо: магнит его притягивает.",
+  "sources": [
+   "lab_say_iron"
   ]
  },
  {
@@ -72398,6 +74488,16 @@
   "say": "Юпитер — самая большая планета. Перед ним рядом поместятся одиннадцать таких планет, как Земля!",
   "sources": [
    "space_say_jupiter"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Яблоко плавает: внутри него есть воздух.",
+  "say": "Яблоко плавает: внутри него есть воздух.",
+  "sources": [
+   "lab_say_apple"
   ]
  },
  {
