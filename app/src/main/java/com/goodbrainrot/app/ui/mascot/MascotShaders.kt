@@ -74,8 +74,6 @@ uniform vec4 uGaze;                // regard x, y, pupille, eclat
 uniform vec4 uBrow;                // hauteur et angle, gauche puis droite
 uniform vec4 uMouth;               // ouverture, largeur, sourire, arrondi
 uniform vec4 uCheek;               // force, strabisme, langue tiree, taille d'un pixel
-uniform vec4 uCoat;                // peau d'emprunt : couleur, force
-uniform float uShell;              // peau d'acier
 uniform vec4 uSleeve;              // couleur de manche, fin
 uniform vec4 uOcc0; uniform vec4 uOcc1;   // mains : centre, rayon (ombre douce sur le corps)
 uniform vec4 uTint;                // lumiere de l'endroit : teinte, force
@@ -101,8 +99,7 @@ void main() {
     float hgt = clamp(vW.y / 2.2, 0.0, 1.0);
     alb = mix(vec3(0.985, 0.560, 0.680), vec3(1.0, 0.725, 0.810), smoothstep(0.1, 0.9, hgt));
     deep = vec3(0.90, 0.36, 0.52);
-    alb = mix(alb, uCoat.rgb * mix(0.93, 1.07, smoothstep(0.1, 0.9, hgt)), uCoat.w); deep = mix(deep, uCoat.rgb * uCoat.rgb * 0.78, uCoat.w); metal = uShell;
-    gloss = 1.0;
+    metal = 0.0; gloss = 1.0;
     if (uSleeve.w > 0.01) { float s = smoothstep(uSleeve.w + 0.012, uSleeve.w - 0.012, vT); alb = mix(alb, uSleeve.rgb, s); deep = mix(deep, uSleeve.rgb * uSleeve.rgb * 0.75, s); }
     alb = mix(mix(deep, alb, 0.15), alb, occ);
   }
