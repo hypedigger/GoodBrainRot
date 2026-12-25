@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="activity_hole">Il buco goloso</string>
+    <string name="place_hole">Il buco senza fondo</string>
+    <string name="hole_place_castle">Il borgo del castello</string>
+    <string name="hole_place_beach">La spiaggia del faro</string>
+    <string name="hole_place_farm">La fattoria del mulino</string>
+    <string name="hole_places">I luoghi</string>
+    <string name="hole_end">È tornato tutto!</string>
+    <string name="hole_eaten">Ingoiati: %1$d</string>
+    <string name="hole_w_castle">Castello</string>
+    <string name="hole_w_lighthouse">Faro</string>
+    <string name="hole_w_palm">Palma</string>
+    <string name="hole_w_parasol">Ombrellone</string>
+    <string name="hole_w_sandcastle">Castello di sabbia</string>
+    <string name="hole_w_shell">Conchiglia</string>
+    <string name="hole_w_bucket">Secchiello</string>
+    <string name="hole_w_deckchair">Sedia a sdraio</string>
+    <string name="hole_w_pumpkin">Zucca</string>
+    <string name="hole_w_hay">Balla di fieno</string>
+    <string name="hole_w_corn">Mais</string>
+    <string name="hole_w_barn">Granaio</string>
+    <string name="hole_w_fence">Staccionata</string>
+</resources>

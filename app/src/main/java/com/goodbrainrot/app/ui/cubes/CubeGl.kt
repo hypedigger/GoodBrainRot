@@ -234,10 +234,39 @@ internal class CubeRenderer(private val stage: CubeStage, private val avatar: St
     private fun lights(p: Prog, vp: FloatArray, eye: FloatArray, sight: Float, air: Int) {
         p.use(); p.f3("uSun", sun); p.f3("uSunC", cSun); p.f3("uSky", cSky); p.f3("uGnd", cGnd); p.f3("uZen", cZen); p.f3("uHor", cHor); p.f3("uEye", eye); p.f4("uFog", cHor[0], cHor[1], cHor[2], 150f); p.f4("uFocus", sight + 9f, sight + 62f, 0.62f, sight * 0.22f)
         p.f3("uLampC", cLamp); p.f1("uExpo", expo); p.f1("uShP", 1f / shSize); p.i1("uShT", 3); p.i1("uAir", 4); p.i1("uCol", 5); p.i1("uBmp", 6); p.m4("uSh", sh); p.f1("uBias", shBias); p.m4("uVP", vp); p.f1("uNight", nightK); p.f1("uFar", 0f); p.f1("uTime", stage.clock)
-        GLES30.glUniform4fv(p["uShock[0]"], 3, stage.shock, 0); p.f4("uPop", 1f, 0f, 0f, 0f); val h = stage.hero; if (h != null && live) p.f4("uWho", h.x, h.y + 0.55f, h.z, 1.05f) else p.f4("uWho", 0f, 0f, 0f, 0f)
+        GLES30.glUniform4fv(p["uShock[0]"], 3, stage.shock, 0); p.f4("uPop", 1f, 0f, 0f, 0f); p.f1("uPass", 0f); val h = stage.hero; if (h != null && live && hidden) p.f4("uWho", h.x, h.y + 0.55f, h.z, 1.05f) else p.f4("uWho", 0f, 0f, 0f, 0f)
         GLES30.glActiveTexture(GLES30.GL_TEXTURE4); GLES30.glBindTexture(GLES30.GL_TEXTURE_3D, air); GLES30.glActiveTexture(GLES30.GL_TEXTURE0)
     }
     private var live = true
+    /** Quelque chose se dresse entre l'œil et le personnage : il faut le dessiner à part, transparent. */
+    private var hidden = false
+    /** Cherche des cubes dans le cône de vue du personnage (le même que dans le shader, un peu élargi). */
+    private fun covered(h: CubeStage.Hero, e: FloatArray): Boolean {
+        val w = stage.world ?: return false; val hy = h.y + 0.55f; var ax = h.x - e[0]; var ay = hy - e[1]; var az = h.z - e[2]; val al = sqrt(ax * ax + ay * ay + az * az); if (al < 0.5f) return false; ax /= al; ay /= al; az /= al
+        val n = 1f / sqrt(ax * ax + az * az).coerceAtLeast(1e-3f); val rx = -az * n; val rz = ax * n; val ux = -ay * rz; val uy = az * rx * -1f + ax * rz; val uz = ay * rx; var t = al - 0.35f
+        while (t > 0f) {
+            val r = 1.15f * (0.5f + 0.5f * t / al)
+            for (k in 0..16) {
+                val q = if (k == 0) 0f else if (k <= 8) r else r * 0.5f; val a = k * PI_F / 4f; val c = cos(a) * q; val s = sin(a) * q; val y = e[1] + ay * t + uy * s; if (y < h.y + 0.08f) continue
+                if (w.at(floor(e[0] + ax * t + rx * c + ux * s - CubeWorld.OX).toInt(), floor(y - CubeWorld.OY).toInt(), floor(e[2] + az * t + rz * c + uz * s - CubeWorld.OX).toInt()) != Cube.AIR) return true
+            }
+            t -= 0.4f
+        }
+        return false
+    }
+    /** Ce qui cache le personnage, vraiment transparent : d'abord la profondeur (on ne voit que la première face), puis la couleur. */
+    private fun veils(l: Land3, g: Gpu, on: Boolean, vp: FloatArray, eye: FloatArray, sight: Float) {
+        instBuf.position(0); instBuf.put(inst, 0, nVis * INST).position(0); GLES30.glBindBuffer(GLES30.GL_ARRAY_BUFFER, instVbo); GLES30.glBufferData(GLES30.GL_ARRAY_BUFFER, max(1, nVis) * INST * 4, instBuf, GLES30.GL_STREAM_DRAW)
+        GLES30.glDepthMask(true); GLES30.glBlendFunc(GLES30.GL_SRC_ALPHA, GLES30.GL_ONE_MINUS_SRC_ALPHA)
+        for (pass in 1..2) {
+            // (la netteté se mélange en gardant la plus faible : le canal alpha ne sert pas d'opacité)
+            if (pass == 1) { GLES30.glBlendEquationSeparate(GLES30.GL_FUNC_ADD, GLES30.GL_MIN); GLES30.glColorMask(false, false, false, true) } else { GLES30.glBlendEquation(GLES30.GL_FUNC_ADD); GLES30.glColorMask(true, true, true, false) }
+            lights(pFace, vp, eye, sight, l.air); pFace.f1("uPass", pass.toFloat()); faces(g, l.faces, 0, l.round); faces(plain, l.faces, l.round, l.flat)
+            if (on) for ((i, a) in stage.actors.withIndex()) if (a.kind != Cube.GLASS) { pFace.f4("uPop", a.pop[0], a.pop[1], a.pop[2], 0f); faces(g, actVbo, i * 6, 6) }
+            lights(pObj, vp, eye, sight, l.air); pObj.f1("uPass", pass.toFloat()); roof(l); objects(false, false)
+        }
+        GLES30.glBlendFunc(GLES30.GL_ONE, GLES30.GL_ONE_MINUS_SRC_ALPHA)
+    }
 
     private fun shadowBox(sight: Float, cx: Float, cy: Float, cz: Float) {
         val span0 = (sight * 0.52f + 2f).coerceIn(6.5f, 14.5f); val span = min(14.5f, 1.12f.pow(ceil(ln(span0) / ln(1.12f)))); val k = ((14.5f - span) / 8f).coerceIn(0f, 1f); val x = cx * k; val y = cy * k; val z = cz * k
@@ -250,7 +279,7 @@ internal class CubeRenderer(private val stage: CubeStage, private val avatar: St
     // ------------------------------------------------------------------ la scène
     /** [on] : le monde de l'enfant, avec ses habitants ; sinon une simple photo. */
     private fun scene(l: Land3, b: CubeBaked, night: Float, on: Boolean, eye: FloatArray, view: FloatArray, proj: FloatArray, vp: FloatArray, sight: Float) {
-        live = on; mood(night); eyeK = eye; val look = stage.look; shadowBox(sight, look[0], look[1], look[2]); gather(b, eye, on)
+        live = on; hidden = on && stage.hero?.let { covered(it, eye) } ?: false; mood(night); eyeK = eye; val look = stage.look; shadowBox(sight, look[0], look[1], look[2]); gather(b, eye, on)
         instBuf.position(0); instBuf.put(inst, 0, nVis * INST).position(0); GLES30.glBindBuffer(GLES30.GL_ARRAY_BUFFER, instVbo); GLES30.glBufferData(GLES30.GL_ARRAY_BUFFER, max(1, nVis) * INST * 4, instBuf, GLES30.GL_STREAM_DRAW)
         if (on && stage.actors.isNotEmpty()) { still.clear(); for (a in stage.actors) still.single(CubeWorld.x(a.cell), CubeWorld.y(a.cell), CubeWorld.z(a.cell), a.kind, a.glow); val d = still.bytes(); GLES30.glBindBuffer(GLES30.GL_ARRAY_BUFFER, actVbo); GLES30.glBufferData(GLES30.GL_ARRAY_BUFFER, d.limit(), d, GLES30.GL_STREAM_DRAW) }
         GLES30.glEnable(GLES30.GL_DEPTH_TEST); GLES30.glDepthFunc(GLES30.GL_LEQUAL); GLES30.glDepthMask(true); GLES30.glEnable(GLES30.GL_CULL_FACE); GLES30.glCullFace(GLES30.GL_BACK); GLES30.glDisable(GLES30.GL_BLEND); GLES30.glColorMask(true, true, true, true)
@@ -277,6 +306,7 @@ internal class CubeRenderer(private val stage: CubeStage, private val avatar: St
         if (l.glass > 0 || vit) { GLES30.glDepthMask(false); lights(pGlass, vp, eye, sight, l.air)
             // les faces du fond d'abord, puis celles de devant
             for (side in intArrayOf(GLES30.GL_FRONT, GLES30.GL_BACK)) { GLES30.glCullFace(side); pGlass.f4("uPop", 1f, 0f, 0f, 0f); faces(g, l.faces, l.round + l.flat, l.glass); if (vit) for ((i, a) in stage.actors.withIndex()) if (a.kind == Cube.GLASS) { pGlass.f4("uPop", a.pop[0], a.pop[1], a.pop[2], 0f); faces(g, actVbo, i * 6, 6) } }; GLES30.glCullFace(GLES30.GL_BACK) }
+        if (hidden) { veils(l, g, on, vp, eye, sight); hidden = false }
         flat(on, vp, view, true)
         GLES30.glColorMask(true, true, true, true); GLES30.glDisable(GLES30.GL_BLEND); GLES30.glDepthMask(true)
         if (fboMs != 0) {

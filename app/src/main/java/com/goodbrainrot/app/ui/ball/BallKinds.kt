@@ -100,13 +100,13 @@ private fun Clay.crown(col: Int, dark: Float, vararg p: Float) {     // houppier
 }
 
 /** Fenêtre à petits carreaux posée sur un mur qui regarde vers +z. */
-private fun Clay.window(x: Float, y: Float, z: Float, w: Float, h: Float, frame: Int = CREAM, warm: Float = 0.10f, sill: Boolean = true) {
+internal fun Clay.window(x: Float, y: Float, z: Float, w: Float, h: Float, frame: Int = CREAM, warm: Float = 0.10f, sill: Boolean = true) {
     c(frame).mat(0.5f); box(x, y, z, w + 0.1f, h + 0.1f, 0.07f, 0.05f)
     c(if (warm > 0.3f) 0xFFD37A else 0x7FC4EE).mat(1f, 1f).lit(warm); box(x, y, z + 0.03f, w, h, 0.06f, 0.03f)
     c(frame).mat(0.5f); box(x, y, z + 0.08f, 0.035f, h, 0.03f, 0.02f); box(x, y, z + 0.08f, w, 0.035f, 0.03f, 0.02f)
     if (sill) { c(WOODY).mat(0.4f); box(x, y - h - 0.16f, z + 0.16f, w + 0.16f, 0.09f, 0.2f, 0.05f); for (k in -2..2) { c(if (k % 2 == 0) 0xFF5F7E else 0xFFD13B).mat(0.4f); ball(x + k * w * 0.42f, y - h + 0.02f, z + 0.2f, 0.12f, lat = 5, lon = 8) } }
 }
-private fun Clay.door(x: Float, z: Float, w: Float, h: Float, col: Int) {
+internal fun Clay.door(x: Float, z: Float, w: Float, h: Float, col: Int) {
     c(CREAM).mat(0.5f); box(x, h, z, w + 0.12f, h + 0.1f, 0.08f, 0.06f)
     c(col).mat(0.75f, 0.6f); box(x, h, z + 0.05f, w, h, 0.08f, 0.06f)
     c(0xFFD75A).mat(1f, 1f); ball(x + w * 0.62f, h, z + 0.16f, 0.07f, lat = 5, lon = 8)
@@ -118,7 +118,7 @@ private fun Clay.awning(y: Float, z: Float, w: Float, a: Int, bb: Int) {        
         c(if (i % 2 == 0) a else bb).mat(0.45f); box(0f, 0f, 0.62f, w / n, 0.05f, 0.62f, 0.04f); ball(0f, -0.04f, 1.22f, w / n, 0.16f, 0.07f, 6, 10)
     }
 }
-private fun Clay.chimney(x: Float, y: Float, z: Float) { c(0xD9785F).mat(0.3f); box(x, y, z, 0.3f, 0.62f, 0.3f, 0.06f); c(CREAM); box(x, y + 0.62f, z, 0.37f, 0.09f, 0.37f, 0.05f) }
+internal fun Clay.chimney(x: Float, y: Float, z: Float) { c(0xD9785F).mat(0.3f); box(x, y, z, 0.3f, 0.62f, 0.3f, 0.06f); c(CREAM); box(x, y + 0.62f, z, 0.37f, 0.09f, 0.37f, 0.05f) }
 
 /** Maison à toit pointu (les murs prennent la couleur de l'exemplaire). */
 private fun Clay.house(w: Float, hh: Float, d: Float, roof: Int, doorC: Int, warm: Float, snow: Boolean = false, shop: Boolean = false) {
@@ -148,7 +148,7 @@ private fun Clay.house(w: Float, hh: Float, d: Float, roof: Int, doorC: Int, war
     for (s in intArrayOf(-1, 1)) at(s * w, 0f, 0f, ry = s * 90f) { window(-d * 0.45f, hh * 1.05f, 0f, 0.42f, 0.55f, warm = warm, sill = false); window(d * 0.45f, hh * 1.05f, 0f, 0.42f, 0.55f, warm = warm, sill = false) }
     at(0f, 0f, -d, ry = 180f) { window(-w * 0.45f, hh * 1.05f, 0f, 0.42f, 0.55f, warm = warm, sill = false); window(w * 0.45f, hh * 1.05f, 0f, 0.42f, 0.55f, warm = warm, sill = false) }
 }
-private fun Clay.fir(snow: Boolean) {
+internal fun Clay.fir(snow: Boolean) {
     c(0x9A6238).mat(0.25f); log(0f, 0f, 0f, 0.26f, 0.9f, 0.2f, seg = 10)
     for (i in 0..3) {
         val y = 0.7f + i * 0.86f; val rad = 1.42f - i * 0.31f
@@ -167,7 +167,10 @@ private fun Clay.balloonBunch(cols: IntArray) {
     c(0xFF5F7E).mat(0.8f); log(0f, 0f, 0f, 0.2f, 0.18f)
 }
 
-internal object BallKinds {
+/** Un catalogue d'objets : celui de Roulacolle ([BallKinds]), ou celui d'un jeu qui y ajoute les siens. */
+internal interface KindBook { val ALL: List<BallKind>; operator fun get(id: String): BallKind }
+
+internal object BallKinds : KindBook {
     // ------------------------------------------------------------------ minuscule
     private val TINY = listOf(
         BallKind("marble", "w:marble", tints = CANDY) { ct().mat(1f, 1f); ball(0f, 0.075f, 0f, 0.075f); c(0xFFFFFF).mat(1f, 1f); ring(0f, 0.075f, 0f, 0.0725f, 0.006f, 0.014f, 16, 5) },
@@ -386,9 +389,9 @@ internal object BallKinds {
         BallKind("moonlet", "", deco = true) { c(0xF6EBC8).mat(0.3f, 0.2f); ball(0f, 0f, 0f, 1f, lat = 14, lon = 20); c(0xD9C99C); for (i in 0..8) { val y = -0.8f + i * 0.2f; val a = i * 2.4f; val rr = sqrt(1f - y * y); ball(cos(a) * rr * 0.93f, y * 0.93f, sin(a) * rr * 0.93f, 0.16f + 0.05f * (i % 3), lat = 6, lon = 10) } },
         BallKind("sphere", "", deco = true) { ct().mat(0.6f, 0.4f); ball(0f, 0f, 0f, 1f, lat = 26, lon = 40) }
     )
-    val ALL: List<BallKind> = (TINY + SMALL + MEDIUM + LARGE + HUGE + GIANT + DECO).also { l -> l.forEachIndexed { i, k -> k.index = i } }
+    override val ALL: List<BallKind> = (TINY + SMALL + MEDIUM + LARGE + HUGE + GIANT + DECO).also { l -> l.forEachIndexed { i, k -> k.index = i } }
     private val byId = ALL.associateBy { it.id }
-    operator fun get(id: String): BallKind = byId.getValue(id)
+    override operator fun get(id: String): BallKind = byId.getValue(id)
 
     @Volatile var ready = false; private set
     /** Modèle tout (une fois par processus, hors du fil principal). */

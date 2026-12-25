@@ -1557,6 +1557,16 @@
   "lang": "en",
   "voice": "soft",
   "kind": "name",
+  "text": "Barn",
+  "say": "Barn.",
+  "sources": [
+   "hole_w_barn"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
   "text": "Barrel",
   "say": "Barrel.",
   "sources": [
@@ -1581,6 +1591,16 @@
   "say": "Bathtub.",
   "sources": [
    "house_w_tub"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Beach umbrella",
+  "say": "Beach umbrella.",
+  "sources": [
+   "hole_w_parasol"
   ]
  },
  {
@@ -1864,6 +1884,16 @@
   "lang": "en",
   "voice": "soft",
   "kind": "name",
+  "text": "Bucket",
+  "say": "Bucket.",
+  "sources": [
+   "hole_w_bucket"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
   "text": "Builder",
   "say": "Builder.",
   "sources": [
@@ -2020,6 +2050,16 @@
   "say": "Carpenter.",
   "sources": [
    "job_carpenter"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Castle",
+  "say": "Castle.",
+  "sources": [
+   "hole_w_castle"
   ]
  },
  {
@@ -2209,6 +2249,16 @@
   "lang": "en",
   "voice": "soft",
   "kind": "name",
+  "text": "Corn",
+  "say": "Corn.",
+  "sources": [
+   "hole_w_corn"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
   "text": "Costa Rica",
   "say": "Costa Rica.",
   "sources": [
@@ -2356,6 +2406,16 @@
   "say": "Dark green.",
   "sources": [
    "hunt_name_dark_green"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Deckchair",
+  "say": "Deckchair.",
+  "sources": [
+   "hole_w_deckchair"
   ]
  },
  {
@@ -2671,6 +2731,7 @@
   "text": "Fence",
   "say": "Fence.",
   "sources": [
+   "hole_w_fence",
    "cube_m_fence"
   ]
  },
@@ -3060,6 +3121,16 @@
   "say": "Haiti.",
   "sources": [
    "flag:ht"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Hay bale",
+  "say": "Hay bale.",
+  "sources": [
+   "hole_w_hay"
   ]
  },
  {
@@ -3558,6 +3629,16 @@
   "say": "Light green.",
   "sources": [
    "hunt_name_light_green"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Lighthouse",
+  "say": "Lighthouse.",
+  "sources": [
+   "hole_w_lighthouse"
   ]
  },
  {
@@ -4180,6 +4261,16 @@
   "lang": "en",
   "voice": "soft",
   "kind": "name",
+  "text": "Palm tree",
+  "say": "Palm tree.",
+  "sources": [
+   "hole_w_palm"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
   "text": "Panama",
   "say": "Panama.",
   "sources": [
@@ -4457,6 +4548,16 @@
   "lang": "en",
   "voice": "soft",
   "kind": "name",
+  "text": "Pumpkin",
+  "say": "Pumpkin.",
+  "sources": [
+   "hole_w_pumpkin"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
   "text": "Puppy",
   "say": "Puppy.",
   "sources": [
@@ -4673,6 +4774,16 @@
   "lang": "en",
   "voice": "soft",
   "kind": "name",
+  "text": "Sandcastle",
+  "say": "Sandcastle.",
+  "sources": [
+   "hole_w_sandcastle"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
   "text": "Saturn",
   "say": "Saturn.",
   "sources": [
@@ -4718,6 +4829,16 @@
   "say": "Seamstress.",
   "sources": [
    "job_tailor"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Seashell",
+  "say": "Seashell.",
+  "sources": [
+   "hole_w_shell"
   ]
  },
  {
@@ -17132,6 +17253,16 @@
   "lang": "es",
   "voice": "soft",
   "kind": "name",
+  "text": "Bala de paja",
+  "say": "Bala de paja.",
+  "sources": [
+   "hole_w_hay"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
   "text": "Ballena",
   "say": "Ballena.",
   "sources": [
@@ -17541,6 +17672,16 @@
   "lang": "es",
   "voice": "soft",
   "kind": "name",
+  "text": "Calabaza",
+  "say": "Calabaza.",
+  "sources": [
+   "hole_w_pumpkin"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
   "text": "Camarero",
   "say": "Camarero.",
   "sources": [
@@ -17676,6 +17817,26 @@
   "say": "Casa.",
   "sources": [
    "ball_w_house"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Castillo",
+  "say": "Castillo.",
+  "sources": [
+   "hole_w_castle"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Castillo de arena",
+  "say": "Castillo de arena.",
+  "sources": [
+   "hole_w_sandcastle"
   ]
  },
  {
@@ -17867,6 +18028,16 @@
   "lang": "es",
   "voice": "soft",
   "kind": "name",
+  "text": "Concha",
+  "say": "Concha.",
+  "sources": [
+   "hole_w_shell"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
   "text": "Conductor de autobús",
   "say": "Conductor de autobús.",
   "sources": [
@@ -18022,6 +18193,16 @@
   "say": "Cubo.",
   "sources": [
    "ball_w_block"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Cubo de playa",
+  "say": "Cubo de playa.",
+  "sources": [
+   "hole_w_bucket"
   ]
  },
  {
@@ -18834,6 +19015,16 @@
   "lang": "es",
   "voice": "soft",
   "kind": "name",
+  "text": "Faro",
+  "say": "Faro.",
+  "sources": [
+   "hole_w_lighthouse"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
   "text": "Farola",
   "say": "Farola.",
   "sources": [
@@ -19097,6 +19288,16 @@
   "say": "Grande.",
   "sources": [
    "little_size_big"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Granero",
+  "say": "Granero.",
+  "sources": [
+   "hole_w_barn"
   ]
  },
  {
@@ -20262,6 +20463,16 @@
   "lang": "es",
   "voice": "soft",
   "kind": "name",
+  "text": "Maíz",
+  "say": "Maíz.",
+  "sources": [
+   "hole_w_corn"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
   "text": "Mecánico",
   "say": "Mecánico.",
   "sources": [
@@ -20600,6 +20811,16 @@
   "say": "Palestina.",
   "sources": [
    "flag:ps"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Palmera",
+  "say": "Palmera.",
+  "sources": [
+   "hole_w_palm"
   ]
  },
  {
@@ -21260,6 +21481,16 @@
   "lang": "es",
   "voice": "soft",
   "kind": "name",
+  "text": "Sombrilla",
+  "say": "Sombrilla.",
+  "sources": [
+   "hole_w_parasol"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
   "text": "Sri Lanka",
   "say": "Sri Lanka.",
   "sources": [
@@ -21546,6 +21777,16 @@
   "lang": "es",
   "voice": "soft",
   "kind": "name",
+  "text": "Tumbona",
+  "say": "Tumbona.",
+  "sources": [
+   "hole_w_deckchair"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
   "text": "Turkmenistán",
   "say": "Turkmenistán.",
   "sources": [
@@ -21672,6 +21913,7 @@
   "text": "Valla",
   "say": "Valla.",
   "sources": [
+   "hole_w_fence",
    "cube_m_fence"
   ]
  },
@@ -32612,6 +32854,7 @@
   "text": "Barrière",
   "say": "Barrière.",
   "sources": [
+   "hole_w_fence",
    "cube_m_fence"
   ]
  },
@@ -32815,6 +33058,16 @@
   "say": "Botswana.",
   "sources": [
    "flag:bw"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Botte de paille",
+  "say": "Botte de paille.",
+  "sources": [
+   "hole_w_hay"
   ]
  },
  {
@@ -33135,6 +33388,16 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "name",
+  "text": "Chaise longue",
+  "say": "Chaise longue.",
+  "sources": [
+   "hole_w_deckchair"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
   "text": "Champignon",
   "say": "Champignon.",
   "sources": [
@@ -33250,11 +33513,41 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "name",
+  "text": "Château",
+  "say": "Château.",
+  "sources": [
+   "hole_w_castle"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Château de sable",
+  "say": "Château de sable.",
+  "sources": [
+   "hole_w_sandcastle"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
   "text": "Chèvre",
   "say": "Chèvre.",
   "sources": [
    "animal_goat",
    "animals:goat"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Citrouille",
+  "say": "Citrouille.",
+  "sources": [
+   "hole_w_pumpkin"
   ]
  },
  {
@@ -33367,6 +33660,16 @@
   "sources": [
    "animal_rooster",
    "animals:rooster"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Coquillage",
+  "say": "Coquillage.",
+  "sources": [
+   "hole_w_shell"
   ]
  },
  {
@@ -33875,6 +34178,16 @@
   "say": "Grande roue.",
   "sources": [
    "ball_w_bigwheel"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Grange",
+  "say": "Grange.",
+  "sources": [
+   "hole_w_barn"
   ]
  },
  {
@@ -35604,6 +35917,16 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "name",
+  "text": "Maïs",
+  "say": "Maïs.",
+  "sources": [
+   "hole_w_corn"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
   "text": "Menuisier",
   "say": "Menuisier.",
   "sources": [
@@ -35970,6 +36293,16 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "name",
+  "text": "Palmier",
+  "say": "Palmier.",
+  "sources": [
+   "hole_w_palm"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
   "text": "Panama",
   "say": "Panama.",
   "sources": [
@@ -36021,6 +36354,16 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "name",
+  "text": "Parasol",
+  "say": "Parasol.",
+  "sources": [
+   "hole_w_parasol"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
   "text": "Pastèque",
   "say": "Pastèque.",
   "sources": [
@@ -36056,6 +36399,16 @@
   "say": "Petit.",
   "sources": [
    "little_size_small"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Phare",
+  "say": "Phare.",
+  "sources": [
+   "hole_w_lighthouse"
   ]
  },
  {
@@ -36492,6 +36845,16 @@
   "say": "Scientifique.",
   "sources": [
    "job_scientist"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Seau",
+  "say": "Seau.",
+  "sources": [
+   "hole_w_bucket"
   ]
  },
  {
@@ -48130,6 +48493,16 @@
   "lang": "it",
   "voice": "soft",
   "kind": "name",
+  "text": "Balla di fieno",
+  "say": "Balla di fieno.",
+  "sources": [
+   "hole_w_hay"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
   "text": "Ballerina",
   "say": "Ballerina.",
   "sources": [
@@ -48597,6 +48970,26 @@
   "lang": "it",
   "voice": "soft",
   "kind": "name",
+  "text": "Castello",
+  "say": "Castello.",
+  "sources": [
+   "hole_w_castle"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Castello di sabbia",
+  "say": "Castello di sabbia.",
+  "sources": [
+   "hole_w_sandcastle"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
   "text": "Cavallo",
   "say": "Cavallo.",
   "sources": [
@@ -48743,6 +49136,16 @@
   "say": "Compsognato.",
   "sources": [
    "dinos:compsognathus"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Conchiglia",
+  "say": "Conchiglia.",
+  "sources": [
+   "hole_w_shell"
   ]
  },
  {
@@ -49145,6 +49548,16 @@
   "lang": "it",
   "voice": "soft",
   "kind": "name",
+  "text": "Faro",
+  "say": "Faro.",
+  "sources": [
+   "hole_w_lighthouse"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
   "text": "Figi",
   "say": "Figi.",
   "sources": [
@@ -49458,6 +49871,16 @@
   "say": "Gomma.",
   "sources": [
    "ball_w_eraser"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Granaio",
+  "say": "Granaio.",
+  "sources": [
+   "hole_w_barn"
   ]
  },
  {
@@ -50954,6 +51377,16 @@
   "lang": "it",
   "voice": "soft",
   "kind": "name",
+  "text": "Mais",
+  "say": "Mais.",
+  "sources": [
+   "hole_w_corn"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
   "text": "Malawi",
   "say": "Malawi.",
   "sources": [
@@ -51377,6 +51810,16 @@
   "lang": "it",
   "voice": "soft",
   "kind": "name",
+  "text": "Ombrellone",
+  "say": "Ombrellone.",
+  "sources": [
+   "hole_w_parasol"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
   "text": "Orso",
   "say": "Orso.",
   "sources": [
@@ -51483,6 +51926,16 @@
   "say": "Palloncini.",
   "sources": [
    "ball_w_balloons"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Palma",
+  "say": "Palma.",
+  "sources": [
+   "hole_w_palm"
   ]
  },
  {
@@ -52039,6 +52492,26 @@
   "lang": "it",
   "voice": "soft",
   "kind": "name",
+  "text": "Secchiello",
+  "say": "Secchiello.",
+  "sources": [
+   "hole_w_bucket"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Sedia a sdraio",
+  "say": "Sedia a sdraio.",
+  "sources": [
+   "hole_w_deckchair"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
   "text": "Senegal",
   "say": "Senegal.",
   "sources": [
@@ -52175,6 +52648,16 @@
   "say": "Sri Lanka.",
   "sources": [
    "flag:lk"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Staccionata",
+  "say": "Staccionata.",
+  "sources": [
+   "hole_w_fence"
   ]
  },
  {
@@ -52817,6 +53300,16 @@
   "say": "Zimbabwe.",
   "sources": [
    "flag:zw"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Zucca",
+  "say": "Zucca.",
+  "sources": [
+   "hole_w_pumpkin"
   ]
  },
  {
@@ -63419,6 +63912,16 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "name",
+  "text": "Амбар",
+  "say": "Амбар.",
+  "sources": [
+   "hole_w_barn"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
   "text": "Ангола",
   "say": "Ангола.",
   "sources": [
@@ -63876,6 +64379,7 @@
   "text": "Ведёрко",
   "say": "Ведёрко.",
   "sources": [
+   "hole_w_bucket",
    "marble_p_bucket"
   ]
  },
@@ -64508,6 +65012,7 @@
   "text": "Забор",
   "say": "Забор.",
   "sources": [
+   "hole_w_fence",
    "cube_m_fence"
   ]
  },
@@ -64528,6 +65033,7 @@
   "text": "Замок",
   "say": "Замок.",
   "sources": [
+   "hole_w_castle",
    "cube_plan_castle"
   ]
  },
@@ -65308,6 +65814,16 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "name",
+  "text": "Кукуруза",
+  "say": "Кукуруза.",
+  "sources": [
+   "hole_w_corn"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
   "text": "Курица",
   "say": "Курица.",
   "sources": [
@@ -65767,6 +66283,16 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "name",
+  "text": "Маяк",
+  "say": "Маяк.",
+  "sources": [
+   "hole_w_lighthouse"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
   "text": "Медведь",
   "say": "Медведь.",
   "sources": [
@@ -66216,6 +66742,16 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "name",
+  "text": "Пальма",
+  "say": "Пальма.",
+  "sources": [
+   "hole_w_palm"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
   "text": "Панама",
   "say": "Панама.",
   "sources": [
@@ -66337,6 +66873,16 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "name",
+  "text": "Песочный замок",
+  "say": "Песочный замок.",
+  "sources": [
+   "hole_w_sandcastle"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
   "text": "Петух",
   "say": "Петух.",
   "sources": [
@@ -66413,6 +66959,16 @@
   "say": "Плотник.",
   "sources": [
    "job_carpenter"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Пляжный зонт",
+  "say": "Пляжный зонт.",
+  "sources": [
+   "hole_w_parasol"
   ]
  },
  {
@@ -66661,6 +67217,16 @@
   "say": "Раковина.",
   "sources": [
    "house_w_sink"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Ракушка",
+  "say": "Ракушка.",
+  "sources": [
+   "hole_w_shell"
   ]
  },
  {
@@ -67583,6 +68149,26 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "name",
+  "text": "Тыква",
+  "say": "Тыква.",
+  "sources": [
+   "hole_w_pumpkin"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Тюк сена",
+  "say": "Тюк сена.",
+  "sources": [
+   "hole_w_hay"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
   "text": "Тёмно-зелёный",
   "say": "Тёмно-зелёный.",
   "sources": [
@@ -68035,6 +68621,16 @@
   "say": "Швея.",
   "sources": [
    "job_tailor"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Шезлонг",
+  "say": "Шезлонг.",
+  "sources": [
+   "hole_w_deckchair"
   ]
  },
  {

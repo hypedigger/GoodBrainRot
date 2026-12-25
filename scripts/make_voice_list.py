@@ -369,7 +369,7 @@ def build():
             add(lang, "soft", "prompt", s[r], source=r)
         for n, word in enumerate(TEENS[lang], 11):
             add(lang, "soft", "digit", str(n), say=word.capitalize() + ".", source="count")
-        for r in sorted(k for k in s if k.startswith("ball_w_")):        # « Roulacolle » : le nom de chaque objet ramassé
+        for r in sorted(k for k in s if k.startswith(("ball_w_", "hole_w_"))):   # « Roulacolle », « Le trou gourmand » : le nom de chaque objet ramassé
             add(lang, "soft", "name", s[r], source=r)
         for r in ("wing_how", "wing_fire", "wing_door", "wing_cage", "wing_free", "wing_beacon"):   # « Ailes de braise » : les consignes
             add(lang, "soft", "prompt", s[r], source=r)

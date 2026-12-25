@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="activity_hole">Le trou gourmand</string>
+    <string name="place_hole">Le trou sans fond</string>
+    <string name="hole_place_castle">Le bourg du château</string>
+    <string name="hole_place_beach">La plage du phare</string>
+    <string name="hole_place_farm">La ferme du moulin</string>
+    <string name="hole_places">Les lieux</string>
+    <string name="hole_end">Tout est revenu !</string>
+    <string name="hole_eaten">Avalés : %1$d</string>
+    <string name="hole_w_castle">Château</string>
+    <string name="hole_w_lighthouse">Phare</string>
+    <string name="hole_w_palm">Palmier</string>
+    <string name="hole_w_parasol">Parasol</string>
+    <string name="hole_w_sandcastle">Château de sable</string>
+    <string name="hole_w_shell">Coquillage</string>
+    <string name="hole_w_bucket">Seau</string>
+    <string name="hole_w_deckchair">Chaise longue</string>
+    <string name="hole_w_pumpkin">Citrouille</string>
+    <string name="hole_w_hay">Botte de paille</string>
+    <string name="hole_w_corn">Maïs</string>
+    <string name="hole_w_barn">Grange</string>
+    <string name="hole_w_fence">Barrière</string>
+</resources>

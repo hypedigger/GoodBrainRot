@@ -232,7 +232,7 @@ private val HOME = HOME_PLACES.size
 /** Nom du lieu (pas du jeu) de chaque emplacement de l'île d'à côté, dans l'ordre de EastWorld.Slot. */
 private val EAST_NAMES = intArrayOf(R.string.place_snow, R.string.place_star_tower, R.string.place_arena, R.string.place_toy_town, R.string.place_meadow, R.string.place_floating)
 /** Les mêmes, pour l'île aux merveilles, dans l'ordre de WonderWorld.Slot (0 : ce jeu n'existe pas encore). */
-private val WONDER_NAMES = intArrayOf(R.string.place_dragon, R.string.place_broom, R.string.place_duel, R.string.place_workshop, 0)
+private val WONDER_NAMES = intArrayOf(R.string.place_dragon, R.string.place_broom, R.string.place_duel, R.string.place_workshop, R.string.place_hole)
 /**
  * L'île d'à côté : un jeu y a sa place dès qu'il est dans le menu des jeux ([hubChildren]) et que sa route est celle d'un
  * emplacement de [com.goodbrainrot.app.ui.island.EastWorld.Slot]. Rien d'autre à écrire ; un jeu absent ne laisse ni étiquette ni trou.
@@ -822,6 +822,7 @@ private fun GamesIsland3D(onOpenActivity: (String) -> Unit, onBack: () -> Unit, 
             val balloonH = (if (landscape) 80f else 92f) * px
             val balloonX = if (landscape) w - rightI - 64f * px else w / 2f
             val balloonY = h - botI - (if (landscape) 10f else 12f) * px - balloonH / 2f
+            val touch = 112f * px
             val stickR = 44f * px
             val labelPadPx = (30f * pillScale + 7f * pillScale + 4f) * px
             val reservePx = if (landscape) 0f else balloonH + 18f * px
@@ -1167,7 +1168,6 @@ private fun GamesIsland3D(onOpenActivity: (String) -> Unit, onBack: () -> Unit, 
             }
 
             // ---- montgolfière : zone de toucher (le ballon est dessiné par la scène 3D) ----
-            val touch = 112f * px
             val balloonLabel = stringResource(R.string.island_balloon)
             Box(
                 Modifier
