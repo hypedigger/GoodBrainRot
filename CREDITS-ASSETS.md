@@ -401,8 +401,21 @@ repository, without AI.
 | Local file | Source | Author | License |
 |---|---|---|---|
 | `dino_home_icon.webp` | [Render of the app's own 3D triceratops](https://github.com/hypedigger/GoodBrainRot) | HypeDigger | [MIT](https://opensource.org/license/mit) |
+| `dino_pick_*.webp` (6) | [Renders of the app's own 3D animals](https://github.com/hypedigger/GoodBrainRot) | HypeDigger | [MIT](https://opensource.org/license/mit) |
 | `enemy_a.webp`, `enemy_b.webp` | [Pixel Shmup](https://kenney.nl/assets/pixel-shmup) | Kenney | CC0 |
 | `ic_story_popup.webp`, `ic_story_evening.webp` (menu icons of the story corner) | Original drawing (`scripts/make_story_icons.py`) | — | repository licence |
+
+## Ember Wings (dragon flight game)
+
+<!-- app: group=sprites dir=dragon changes=none -->
+
+The world, the dragon, its rider and the whales are sculpted and painted by scripts of this repository: no downloaded model,
+no photo, no AI. The pictures of the menu are renders of the game itself.
+
+| Local file | Source | Author | License |
+|---|---|---|---|
+| `*.jpg` | Original (`scripts/make_dragon_textures.py`, renders of the game) | — | repository licence |
+| `*.bin` | Original (`scripts/make_dragon_model.py`) | — | repository licence |
 
 ## AI-generated content
 
@@ -640,6 +653,18 @@ cross-faded into seamless loops; some effects are layered from two sources.
 | `sfx_bt_bubble.ogg` (glass) | [Interface Sounds](https://kenney.nl/assets/interface-sounds) (`glass_002.ogg`) | Kenney | CC0 |
 | `sfx_bt_start.ogg` (race start) | [airhorn-short.wav](https://freesound.org/people/guitarguy1985/sounds/68999/) | guitarguy1985 | CC0 |
 
+## Rolling ball game sounds (Kenney CC0 + app instruments)
+
+<!-- app: group=sounds section=arcade dir=raw changes=none -->
+
+`sfx_rl_*.ogg` are built by `scripts/make_ball_sounds.py`: a real material noise laid on a note played by the app's own
+sampled instruments (xylophone, nylon guitar, piano, see "Instrument samples"), plus original synthesis.
+
+| Local file | Source | Author | License |
+|---|---|---|---|
+| `sfx_rl_*.ogg` (impacts and footsteps) | [Impact Sounds](https://kenney.nl/assets/impact-sounds) | Kenney | CC0 |
+| `sfx_rl_*.ogg` (glass) | [Interface Sounds](https://kenney.nl/assets/interface-sounds) | Kenney | CC0 |
+
 ## Menu floating objects sounds (CC0 + original synthesis)
 
 <!-- app: group=sounds section=menus dir=raw changes=layered -->
@@ -828,3 +853,15 @@ Three small models that find a face and read its expression, run on the device b
 | `detector.tflite` | [MediaPipe Face Landmarker, BlazeFace short-range detector](https://huggingface.co/litert-community/MediaPipe-FaceLandmarker) | The MediaPipe Authors (Google) | [Apache 2.0](https://www.apache.org/licenses/LICENSE-2.0) |
 | `landmarks.tflite` | [MediaPipe Face Landmarker, face mesh](https://huggingface.co/litert-community/MediaPipe-FaceLandmarker) | The MediaPipe Authors (Google) | [Apache 2.0](https://www.apache.org/licenses/LICENSE-2.0) |
 | `expressions.tflite` | [MediaPipe Face Landmarker, blendshapes](https://huggingface.co/litert-community/MediaPipe-FaceLandmarker) | The MediaPipe Authors (Google) | [Apache 2.0](https://www.apache.org/licenses/LICENSE-2.0) |
+
+## Living museum (animals, landscapes, skins)
+
+Made for this app on the developer's own computer: reference pictures and landscapes by Z-Image Turbo, turned into volumes by
+TRELLIS.2, then rigged, retouched and animated by this repository's own code. The sizes and facts are checked in museums' and zoos' own pages.
+
+<!-- app: group=ai dir=museum changes=none -->
+
+| Local file | Source | Author | License |
+|---|---|---|---|
+| `*.mus`, `*_c.webp`, `*_n.webp` (the animals) | [TRELLIS.2](https://huggingface.co/microsoft/TRELLIS.2-4B) | Microsoft | Model: MIT |
+| `p_*.webp`, `g_*.webp`, `s_*.webp`, `c_*.webp` (landscapes, grounds, skins and trees) | [Z-Image Turbo](https://huggingface.co/Tongyi-MAI/Z-Image-Turbo) | Tongyi-MAI | Model: Apache 2.0 |
