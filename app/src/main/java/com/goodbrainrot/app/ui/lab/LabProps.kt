@@ -28,7 +28,7 @@ internal class Vessel(val shell: Mesh, val inside: Mesh, profile: FloatArray, va
 internal object Props {
     const val BACK = -2.4f
     /** Bord avant de l'établi : écran couché, écran debout (plus profond). */
-    const val EDGE_LOW = 2.72f; const val EDGE_TALL = 3.62f
+    const val EDGE_LOW = 2.72f; const val EDGE_TALL = 3.55f; const val SHELF_TALL = 2.72f; const val SHELF_LOW = 1.66f
     private fun lz(f: Shaper.() -> Unit) = lazy(LazyThreadSafetyMode.SYNCHRONIZED) { shape(f) }
 
     val benchLow by lz { bench(EDGE_LOW) }
@@ -39,8 +39,22 @@ internal object Props {
         val prof = ArrayList<FloatArray>(); for (k in 0..nz) { val z = mixf(BACK, EDGE - 0.07f, k / nz.toFloat()); prof.add(floatArrayOf(0f, z, z)) }; for (k in 1..6) { val a = k / 6f * PI.toFloat() / 2; prof.add(floatArrayOf(-0.07f + 0.07f * cs(a), EDGE - 0.07f + 0.07f * sn(a), EDGE - 0.07f + 0.11f * k / 6f)) }; for (k in 1..5) prof.add(floatArrayOf(-0.07f - 0.40f * k / 5, EDGE, EDGE + 0.04f + 0.40f * k / 5)); for (k in 1..3) prof.add(floatArrayOf(-0.47f - 0.01f * k, EDGE - 0.12f * k, EDGE + 0.44f + 0.1f * k))
         val nx = 36; val b = 0; for (q in prof) { ao = { _, y, _ -> if (y < -0.46f) 0.15f else if (y < -0.08f) 1f - 0.25f * (-y) else 1f }; for (i in 0..nx) p(-10.24f + 20.48f * i / nx, q[0], q[1], q[2]) }
         for (j in 0 until prof.size - 1) for (i in 0 until nx) { val a = b + j * (nx + 1) + i; quad(a + nx + 1, a + nx + 2, a + 1, a) }; done()
-        // le bandeau sous le plateau
-        ao = { _, y, _ -> 0.35f + 0.65f * ss(-0.45f, -1.5f, y) }; look(0x7A5030, Mat.WOOD, 0.62f, bump = 0.6f, tile = 0.5f); keep { move(0f, -1.25f, EDGE - 0.36f); box(20.4f, 1.6f, 0.2f, 0.02f) }; ao = null
+    }
+    /** Le devant de l'établi, qu'on voit écran debout. */
+    val front by lz {
+        // devant : un bandeau à trois tiroirs, avec leurs boutons de laiton
+        val z = EDGE_TALL - 0.16f; ao = { _, y, _ -> 0.70f + 0.30f * ss(-0.45f, -0.9f, y) }; look(0x7E5233, Mat.WOOD, 0.62f, bump = 0.6f, tile = 0.5f); keep { move(0f, -1.55f, z - 0.12f); box(20.4f, 2.2f, 0.2f, 0.02f) }
+        for (k in -2..2) { look(0x98663F, Mat.WOOD, 0.55f, bump = 0.6f, tile = 0.62f); keep { move(k * 3.05f, -1.22f, z); box(2.72f, 1.16f, 0.12f, 0.045f) }; look(0xA87349, Mat.WOOD, 0.5f, bump = 0.6f, tile = 0.62f); keep { move(k * 3.05f, -1.22f, z + 0.06f); box(2.36f, 0.82f, 0.06f, 0.028f) }
+            look(0xC79A4B, Mat.STEEL, 0.30f, 1f, 0.2f, 1.4f); keep { move(k * 3.05f, -1.22f, z + 0.08f); rotX(PI.toFloat() / 2); lathe(0f, 0f, 0.17f, 0f, 0.175f, 0.018f, 0.075f, 0.035f, 0.06f, 0.10f, 0.115f, 0.15f, 0.135f, 0.21f, 0.10f, 0.262f, 0f, 0.275f, seg = 32) } }
+        look(0x6A432A, Mat.WOOD, 0.62f, bump = 0.6f, tile = 0.5f); keep { move(0f, -2.05f, z); box(20.4f, 0.22f, 0.16f, 0.03f) }; ao = null
+    }
+    // ------------------------------------------------------------------ l'étagère des expériences
+    val shelfTall by lz { shelf(4.7f, SHELF_TALL) }
+    val shelfLow by lz { shelf(8.4f, SHELF_LOW) }
+    private fun Shaper.shelf(w: Float, y: Float) {
+        val z = LabStage.SHELF_Z; look(0x9A6A42, Mat.WOOD, 0.5f, bump = 0.6f, tile = 0.6f); keep { move(0f, y - 0.06f, z); box(w, 0.12f, 0.92f, 0.03f) }
+        for (s in intArrayOf(-1, 1)) { look(0x84562F, Mat.WOOD, 0.55f, bump = 0.6f, tile = 0.6f); keep { move(s * (w / 2 - 0.30f), y / 2 - 0.06f, z - 0.30f); box(0.16f, y - 0.12f, 0.16f, 0.03f) }
+            look(0xB78A45, Mat.STEEL, 0.34f, 1f, 0.2f, 1.4f); keep { move(s * (w / 2 - 0.30f), y - 0.12f, z - 0.22f); tube(floatArrayOf(0f, -0.62f, 0f, 0f, -0.40f, 0.05f, 0f, -0.16f, 0.22f, 0f, -0.07f, 0.42f), 10, 24) { 0.026f } } }
     }
 
     // ------------------------------------------------------------------ le volcan
@@ -73,43 +87,46 @@ internal object Props {
     val cup by lazy(LazyThreadSafetyMode.SYNCHRONIZED) {
         val inn = floatArrayOf(0f, 0f, 0.27f, 0f, 0.325f, 0.05f, 0.345f, 0.30f, 0.362f, 0.56f)
         Vessel(shape {
-            look(0xEFE6D2, Mat.CLAY, 0.24f, bump = 0.10f, tile = 0.7f); paint = { x, y, z -> val c = blend(0xF1E8D6, 0xD9CBB2, sat(fbm(x * 3, y * 3 + z * 3, 3, 4) * 1.2f + 0.25f)); val chip = fbm(x * 11, z * 11 + y * 7, 3, 77); if (y > 0.565f || y < -0.045f) blend(0x2C4A73, 0x18222E, ss(0.10f, 0.2f, chip)) else blend(c, 0x2B2622, ss(0.36f, 0.39f, chip) * ss(0.10f, 0f, y)) }
+            look(0xEFE6D2, Mat.CLAY, 0.24f, bump = 0.10f, tile = 0.7f); paint = { x, y, z -> val c = blend(0xF1E8D6, 0xD9CBB2, sat(fbm(x * 3, y * 3 + z * 3, 3, 4) * 1.2f + 0.25f)); val chip = fbm(x * 11, z * 11 + y * 7, 3, 77); if (y > 0.565f) blend(0x2C4A73, 0x18222E, ss(0.10f, 0.2f, chip)) else blend(c, 0x2B2622, ss(0.36f, 0.39f, chip) * ss(0.10f, 0f, y)) }
             ao = { x, y, z -> if (hypot(x, z) < 0.368f && y > 0.002f && y < 0.56f) 0.45f + 0.55f * ss(0f, 0.56f, y) else 0.6f + 0.4f * ss(-0.06f, 0.12f, y) }
             lathe(0f, -0.055f, 0.285f, -0.055f, 0.315f, -0.045f, 0.335f, -0.02f, 0.352f, 0.05f, 0.370f, 0.30f, 0.387f, 0.54f, 0.402f, 0.572f, 0.394f, 0.590f, 0.375f, 0.585f, 0.362f, 0.56f, 0.345f, 0.30f, 0.325f, 0.05f, 0.27f, 0f, 0f, 0f, seg = 64)
             ao = null; tube(floatArrayOf(-0.36f, 0.46f, 0f, -0.52f, 0.50f, 0f, -0.63f, 0.38f, 0f, -0.60f, 0.20f, 0f, -0.48f, 0.08f, 0f, -0.345f, 0.075f, 0f), 14, 40, flat = 1.7f) { 0.030f }; paint = null
         }, shape { look(0xFBF9F4, Mat.FIBRE, 0.95f, bump = 0.45f, tile = 1.3f); lathe(*inn.shrink(0.003f), 0f, inn.last(), seg = 48) }, inn, 0.40f, 0.58f)
     }
+    /** Adoucit un profil : quatre points pour un, par une courbe qui passe par tous ; le premier et le dernier tronçon restent droits. */
+    private fun soft(vararg p: Float): FloatArray { val n = p.size / 2; val o = ArrayList<Float>(); fun q(k: Int, c: Int) = p[2 * k.coerceIn(0, n - 1) + c]
+        for (k in 0 until n - 1) for (s in 0..3) { val f = s / 4f; for (c in 0..1) { val a = q(k - 1, c); val b = q(k, c); val d = q(k + 1, c); val e = q(k + 2, c); val g = 0.35f; val v = b + f * (g * (d - a) + f * (2 * g * a + (g - 3) * b + (3 - 2 * g) * d - g * e + f * (-g * a + (2 - g) * b + (g - 2) * d + g * e))); o.add(if (c == 0) max(0f, v) else v) } }; o.add(p[2 * n - 2]); o.add(p[2 * n - 1]); return o.toFloatArray() }
     private fun FloatArray.shrink(k: Float): FloatArray { val r = clone(); for (i in r.indices step 2) if (r[i] > 0f) r[i] -= k; r[1] += k; return r }
     /** La carafe de vinaigre. */
     val carafe by lazy(LazyThreadSafetyMode.SYNCHRONIZED) {
-        val inn = floatArrayOf(0f, 0f, 0.27f, 0.005f, 0.335f, 0.05f, 0.350f, 0.18f, 0.325f, 0.40f, 0.245f, 0.62f, 0.165f, 0.78f, 0.140f, 0.92f, 0.150f, 1.02f, 0.185f, 1.10f)
+        val inn = soft(0f, 0f, 0.27f, 0.005f, 0.335f, 0.05f, 0.350f, 0.18f, 0.325f, 0.40f, 0.245f, 0.62f, 0.165f, 0.78f, 0.140f, 0.92f, 0.150f, 1.02f, 0.185f, 1.10f)
         Vessel(shape {
             look(0xF2FAF6, Mat.DUST, 0.05f, bump = 0.05f); ao = { _, y, _ -> if (y < 0.02f) 1f else 0.85f }
-            lathe(0f, -0.06f, 0.30f, -0.06f, 0.355f, -0.035f, 0.372f, 0.05f, 0.378f, 0.18f, 0.352f, 0.41f, 0.268f, 0.63f, 0.187f, 0.79f, 0.163f, 0.92f, 0.172f, 1.02f, 0.208f, 1.105f, 0.200f, 1.118f, 0.186f, 1.105f, seg = 56) { a, y -> 1f + 0.42f * ss(0.98f, 1.11f, y) * Math.pow(max(0f, sn(a)).toDouble(), 10.0).toFloat() }
+            lathe(*soft(0f, -0.06f, 0.30f, -0.06f, 0.355f, -0.035f, 0.372f, 0.05f, 0.378f, 0.18f, 0.352f, 0.41f, 0.268f, 0.63f, 0.187f, 0.79f, 0.163f, 0.92f, 0.172f, 1.02f, 0.208f, 1.105f, 0.200f, 1.118f, 0.186f, 1.105f), seg = 56) { a, y -> 1f + 0.42f * ss(0.98f, 1.11f, y) * Math.pow(max(0f, sn(a)).toDouble(), 10.0).toFloat() }
             lathe(*inn, seg = 56) { a, y -> 1f + 0.42f * ss(0.98f, 1.11f, y) * Math.pow(max(0f, sn(a)).toDouble(), 10.0).toFloat() }
             tube(floatArrayOf(-0.165f, 0.98f, 0f, -0.30f, 1.02f, 0f, -0.45f, 0.90f, 0f, -0.49f, 0.68f, 0f, -0.45f, 0.44f, 0f, -0.335f, 0.33f, 0f), 14, 40, flat = 1.25f) { 0.034f }
         }, shape { look(0xFFFFFF, Mat.DUST, 0.05f); lathe(*inn.shrink(0.006f), 0f, inn.last(), seg = 48) }, inn, 0.275f, 1.10f)
     }
     /** Le flacon de liquide vaisselle, avec son long bec de métal. */
     val flask by lazy(LazyThreadSafetyMode.SYNCHRONIZED) {
-        val inn = floatArrayOf(0f, 0f, 0.20f, 0.005f, 0.245f, 0.045f, 0.250f, 0.30f, 0.225f, 0.42f, 0.13f, 0.52f, 0.085f, 0.58f)
-        Vessel(shape { look(0xEFFAF2, Mat.DUST, 0.05f, bump = 0.05f); lathe(0f, -0.05f, 0.215f, -0.05f, 0.262f, -0.03f, 0.272f, 0.03f, 0.276f, 0.30f, 0.250f, 0.43f, 0.150f, 0.54f, 0.105f, 0.60f, 0.105f, 0.66f, 0.088f, 0.66f, 0.085f, 0.58f, seg = 48); lathe(*inn, seg = 48) },
+        val inn = soft(0f, 0f, 0.20f, 0.005f, 0.245f, 0.045f, 0.250f, 0.30f, 0.225f, 0.42f, 0.13f, 0.52f, 0.085f, 0.58f)
+        Vessel(shape { look(0xEFFAF2, Mat.DUST, 0.05f, bump = 0.05f); lathe(*soft(0f, -0.05f, 0.215f, -0.05f, 0.262f, -0.03f, 0.272f, 0.03f, 0.276f, 0.30f, 0.250f, 0.43f, 0.150f, 0.54f, 0.105f, 0.60f, 0.105f, 0.66f, 0.088f, 0.66f, 0.085f, 0.58f), seg = 48); lathe(*inn, seg = 48) },
             shape { look(0xFFFFFF, Mat.DUST, 0.05f); lathe(*inn.shrink(0.006f), 0f, inn.last(), seg = 40) }, inn, 0.30f, 1.02f)
     }
     val spout by lz { look(0xC9C2B4, Mat.STEEL, 0.28f, 1f, 0.18f, 1.5f); lathe(0f, 0.64f, 0.112f, 0.64f, 0.116f, 0.655f, 0.116f, 0.735f, 0.105f, 0.752f, 0.045f, 0.765f, 0.032f, 0.79f, 0f, 0.79f, seg = 36); tube(floatArrayOf(0f, 0.77f, 0f, 0.01f, 0.86f, 0f, 0.09f, 0.95f, 0f, 0.20f, 0.995f, 0f, 0.30f, 1.02f, 0f), 14, 30) { mixf(0.030f, 0.017f, it) } }
     /** Fiole de colorant : verre, bouchon de liège, et le portoir de bois. */
     val vial by lazy(LazyThreadSafetyMode.SYNCHRONIZED) {
-        val inn = floatArrayOf(0f, 0f, 0.075f, 0.012f, 0.112f, 0.05f, 0.118f, 0.14f, 0.118f, 0.34f, 0.080f, 0.40f, 0.072f, 0.47f)
-        Vessel(shape { look(0xF4FAFA, Mat.DUST, 0.05f, bump = 0.03f); lathe(0f, -0.022f, 0.085f, -0.016f, 0.127f, 0.03f, 0.136f, 0.13f, 0.136f, 0.345f, 0.096f, 0.41f, 0.090f, 0.455f, 0.108f, 0.470f, 0.104f, 0.487f, 0.075f, 0.487f, 0.072f, 0.47f, seg = 40); lathe(*inn, seg = 40) },
+        val inn = soft(0f, 0f, 0.075f, 0.012f, 0.112f, 0.05f, 0.118f, 0.14f, 0.118f, 0.34f, 0.080f, 0.40f, 0.072f, 0.47f)
+        Vessel(shape { look(0xF4FAFA, Mat.DUST, 0.05f, bump = 0.03f); lathe(*soft(0f, -0.022f, 0.085f, -0.016f, 0.127f, 0.03f, 0.136f, 0.13f, 0.136f, 0.345f, 0.096f, 0.41f, 0.090f, 0.455f, 0.108f, 0.470f, 0.104f, 0.487f, 0.075f, 0.487f, 0.072f, 0.47f), seg = 40); lathe(*inn, seg = 40) },
             shape { look(0xFFFFFF, Mat.DUST, 0.05f); lathe(*inn.shrink(0.005f), 0f, inn.last(), seg = 32) }, inn, 0.105f, 0.48f)
     }
     val cork by lz { look(0xB98B5E, Mat.ROCK, 0.92f, bump = 0.55f, tile = 5f); lathe(0f, 0f, 0.064f, 0f, 0.068f, 0.012f, 0.084f, 0.135f, 0.078f, 0.150f, 0f, 0.152f, seg = 28) }
-    const val RACK = 0.345f
+    const val RACK = 0.52f
     val rack by lz {
         val w = RACK * 5 + 0.08f; look(0x9C6B40, Mat.WOOD, 0.55f, bump = 0.6f, tile = 0.9f); ao = { _, y, _ -> 0.55f + 0.45f * ss(0f, 0.12f, y) }; keep { move(0f, 0.045f, 0f); box(w, 0.09f, 0.42f, 0.022f) }; ao = null
         for (s in intArrayOf(-1, 1)) keep { move(s * (w / 2 - 0.035f), 0.165f, 0f); box(0.07f, 0.17f, 0.40f, 0.02f) }
         // la planchette percée : un cadre par fiole, le trou rond est sombre
-        look(0xA87547, Mat.WOOD, 0.55f, bump = 0.6f, tile = 0.9f); val x0 = -w / 2; val hole = 0.147f
+        look(0xA87547, Mat.WOOD, 0.55f, bump = 0.6f, tile = 0.9f); val x0 = -w / 2; val hole = 0.182f
         for (sd in intArrayOf(1, -1)) for (k in 0 until 5) { val cx = (k - 2) * RACK; val m = 40; val y = 0.25f + 0.022f * sd; val c = FloatArray(m * 4)
             for (i in 0..m) { val a = i * TAU / m; val dx = sn(a); val dz = cs(a); val l = min((if (k == 0 && dx < 0 || k == 4 && dx > 0) RACK / 2 + 0.04f else RACK / 2) / max(1e-4f, abs(dx)), 0.20f / max(1e-4f, abs(dz))); point(cx + dx * hole, y, dz * hole, cx + dx * hole, dz * hole); point(cx + dx * l, y, dz * l, cx + dx * l, dz * l) }
             val b = here - 2 * (m + 1); for (i in 0 until m) { val p = b + 2 * i; if (sd > 0) quad(p, p + 1, p + 3, p + 2) else quad(p + 2, p + 3, p + 1, p) }; done() }
@@ -121,5 +138,13 @@ internal object Props {
     /** Le mélange au fond du cratère. */
     val pool by lz { look(0xFFFFFF, Mat.FOAM, 0.6f, bump = 0.4f, tile = 2f); lathe(Cone.HOLE, 0f, Cone.HOLE * 0.6f, 0.01f, 0f, 0.016f, seg = 40) }
 
-    fun warm() { benchLow; benchTall; volcano; tree; pebble; cup; carafe; flask; spout; vial; cork; rack; blob; pool }
+    /** Une calotte de mousse, pour la miniature. */
+    val cap by lz { crease = -1f; look(0xF4F6FA, Mat.FOAM, 0.5f, bump = 0.5f, tile = 0.9f); val n = 34; paint = { x, y, z -> val a = kotlin.math.atan2(x, z); blend(0xF6F8FC, 0xE0244E, ss(-0.1f, 0.25f, sn(a * 5f + 1.5f * noise(y * 2f, a, 4)) + 0.3f) * ss(0.35f, 1.0f, y)) }
+        sheet(72, n) { u, v, o -> val a = u * TAU; val far = 1.02f + 0.36f * noise(cs(a) * 2.3f, sn(a) * 2.3f, 6) + 0.16f * sn(a * 6f); val r = far * v; val h = Cone.skin(-sn(a) * r, cs(a) * r); val y = if (r < Cone.HOLE * 1.2f) Cone.TOP + 0.10f else h; val t = 0.13f * sqrt(max(0f, 1f - v * v * v)) * (1f + 0.5f * noise(r * 5f, a * 4f, 8)); o[0] = -sn(a) * (r + t * 0.6f * v); o[1] = y + t - 0.02f; o[2] = cs(a) * (r + t * 0.6f * v); o[3] = o[0]; o[4] = o[2] + y }; paint = null }
+    /** Le liquide au fond du cratère. */
+    val pond by lz { look(0xFFFFFF, Mat.DUST, 0.10f, bump = 0.05f); lathe(Cone.HOLE, 0f, 0f, 0.004f, seg = 40) }
+    /** Un filet qui tombe : largeur 1 en haut, plus mince en bas, de 0 à 1 le long de y. */
+    val stream by lz { crease = -1f; look(0xFFFFFF, Mat.DUST, 0.05f); val p = FloatArray(26); for (k in 0..12) { val v = k / 12f; p[2 * k] = (1f - 0.42f * ss(0f, 0.8f, v)) * (1f + 0.03f * sn(v * 11f)); p[2 * k + 1] = v }; lathe(*p, seg = 14) }
+
+    fun warm() { front; shelfLow; shelfTall; cap; pond; stream; benchLow; benchTall; volcano; tree; pebble; cup; carafe; flask; spout; vial; cork; rack; blob; pool }
 }
