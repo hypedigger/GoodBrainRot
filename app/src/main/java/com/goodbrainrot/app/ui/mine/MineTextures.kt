@@ -66,9 +66,12 @@ internal object MineTextures {
                 o[0] = 0.54f + (a - 0.5f) * 0.42f + (b - 0.5f) * 0.18f + (f - 0.5f) * 0.10f - p * 0.18f; o[1] = 1f - p * 0.55f - st(0.55f, 0.75f, a) * 0.10f; o[2] = (a - 0.5f) * 2.0f + (b - 0.5f) * 1.2f + (f - 0.5f) * 0.30f - p * 0.8f
             }
             else -> {
-                // fentes : le rouge dit à quel moment de la casse le point se fend (0 : tout de suite, 1 : jamais) ; le vert, le milieu de la fente
-                val wx = (fbm(u, v, 9, 91, 3) - 0.5f) * 0.13f; val wy = (fbm(u, v, 9, 95, 3) - 0.5f) * 0.13f; cells(u + wx, v + wy, 3, 97, w); val a = w[1] - w[0]; cells(u + wx * 1.4f, v + wy * 1.4f, 7, 101, w); val b = w[1] - w[0]
-                val big = st(0f, 0.16f, a); val small = 0.42f + 0.58f * st(0f, 0.26f, b); val d = min(big, small); o[0] = d; o[1] = 1f - st(0f, 0.05f, min(a, 0.05f + b * 0.8f)); o[2] = min(big * 1.4f, small * 1.2f)
+                // fentes : une ou deux grandes fissures par face, des cheveux qui en partent. Rouge : distance à la fente, comptée en largeurs de fente (6 au
+                // plus) ; vert : à quel moment de la casse elle s'ouvre ; la pente du relief est celle des lèvres.
+                val wx = (fbm(u, v, 7, 91, 4) - 0.5f) * 0.22f; val wy = (fbm(u, v, 7, 95, 4) - 0.5f) * 0.22f; cells(u + wx, v + wy, 3, 97, w); val a = w[1] - w[0]; val ca = w[2]; cells(u + wx * 1.2f, v + wy * 1.2f, 8, 101, w); val b = w[1] - w[0]; val cb = w[2]
+                val n1 = fbm(u, v, 10, 107, 3); val n2 = fbm(u, v, 13, 113, 3); val wide = 0.026f + 0.052f * st(0.36f, 0.72f, n1); val hair = 0.030f + 0.030f * st(0.45f, 0.75f, n2)
+                val far = st(0.04f, 0.62f, a); val m = a / wide; val h = b / hair + 3f * st(0.58f, 0.74f, n2 * 0.5f + cb * 0.5f); val d = min(m, h)
+                o[0] = d / 6f; o[1] = if (m < h) 0.02f + 0.34f * st(0.25f, 0.75f, fbm(u, v, 3, 117, 2)) + 0.06f * ca else 0.34f + 0.52f * far + 0.12f * cb; o[2] = 0.75f * st(0.2f, 1.9f, d)
             }
         }
     }

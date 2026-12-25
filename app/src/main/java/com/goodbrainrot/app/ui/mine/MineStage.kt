@@ -27,6 +27,8 @@ internal class MineStage {
     /** Temps depuis l'arrivée dans ce lieu (s). */
     @Volatile var t = 0f; private set
     @Volatile var paused = false; @Volatile var broken = false; private set
+    /** Part des éclats et de la poussière à montrer (moins sur un appareil lent). */
+    var rich = 1f
     val fx = BallFx(); var clock = 0f; private set; val miner = MineMiner(); val chips = Array(260) { Chip() }; private var chipAt = 0
     /** Ce que le jeu annonce, relayé à l'écran (sons, points). */
     val news = ConcurrentLinkedQueue<MineEvent>()
@@ -75,6 +77,7 @@ internal class MineStage {
     }
 
     private fun adopt(s: MineScene) {
+        if (scene == null) fade = 0f // (l'écran se dévoile lui-même la première fois)
         scene = s; pending = null; mode = if (s.hall) Mode.HALL else Mode.PLAY; t = 0f; fx.clear(); for (c in chips) c.life = 0f; px = -1f; shake = 0f; pulse[3] = 0f; landed = 0; fast = false; news.clear(); s.sim?.let { cx = it.x; cz = it.z }; camera(s, 0f, true)
     }
     fun step(dt0: Float) {
@@ -94,7 +97,7 @@ internal class MineStage {
         miner.pose(sim.x, sim.z, sim.yaw, sim.walk, sim.speed, sim.working, sim.clear && sim.clearT in 0.15f..1.3f, sim.tool, clock, dt)
         // la poussière et les éclats qui jaillissent sous l'outil
         dustT -= dt; if (sim.working > 0f && dustT <= 0f) { dustT = 0.045f; val m = miner.point; val bx = -sin(sim.yaw); val bz = -cos(sim.yaw); shake = max(shake, 0.05f + 0.02f * sim.tool)
-            chip(m[0], m[1], m[2], bx * 1.6f, 1.9f, bz * 1.6f, 1.5f, 0.035f + 0.045f * r(), s.look.rock, 0.6f); if (r() < 0.6f) fx.add(BallFx.PUFF, m[0], m[1], m[2], bx * 0.5f + u() * 0.5f, 0.35f, bz * 0.5f + u() * 0.5f, 0.75f, 0.10f, 0.50f, dust(s), 0.20f, 0f, 1.6f); if (r() < 0.45f) fx.add(BallFx.SPARK, m[0], m[1], m[2], bx * 2f + u() * 2f, 1.6f * r() + 0.4f, bz * 2f + u() * 2f, 0.22f, 0.10f, 0.02f, 0xFFD890, 0.9f, 5f, 0.5f) }
+            chip(m[0], m[1], m[2], bx * 1.6f, 1.9f, bz * 1.6f, 1.5f, 0.035f + 0.045f * r(), s.look.rock, 0.6f); if (r() < 0.6f) puff(BallFx.PUFF, m[0], m[1], m[2], bx * 0.5f + u() * 0.5f, 0.35f, bz * 0.5f + u() * 0.5f, 0.75f, 0.10f, 0.50f, dust(s), 0.20f, 0f, 1.6f); if (r() < 0.45f) fx.add(BallFx.SPARK, m[0], m[1], m[2], bx * 2f + u() * 2f, 1.6f * r() + 0.4f, bz * 2f + u() * 2f, 0.22f, 0.10f, 0.02f, 0xFFD890, 0.9f, 5f, 0.5f) }
         // ce qui reste à trouver brille quand l'enfant hésite
         hintT -= dt; val b = sim.hint; if (b != null && hintT <= 0f && sim.working <= 0f) { hintT = 0.10f; val a = r() * TWO_PI; fx.add(BallFx.GLOW, b.x + cos(a) * 0.62f, 0.15f + 1.0f * r(), b.z + sin(a) * 0.62f, 0f, 0.55f, 0f, 0.8f, 0.11f, 0.02f, 0xFFD87A, 0.95f, 0f, 0f) }
         if (sim.opened && hintT <= 0f) { hintT = 0.08f; val k = (clock * 0.8f) % 1f; fx.add(BallFx.GLOW, sim.exitX + u() * 0.55f, 0.15f + 1.7f * r(), sim.exitZ + 0.5f - 1.2f * k, 0f, 0.15f, 0.5f, 0.9f, 0.12f, 0.03f, 0xFFE2A0, 0.8f, 0f, 0.5f) }
@@ -103,33 +106,35 @@ internal class MineStage {
         for (f in sim.finds) if (f.hide != Hide.CHEST && f.t in 0.3f..2.4f && r() < dt * 26f) { val a = r() * TWO_PI; fx.add(BallFx.GLOW, f.x + cos(a) * 0.7f, 1.0f + r(), f.z + sin(a) * 0.7f, 0f, 0.3f, 0f, 0.7f, 0.12f, 0.02f, 0xFFE6A8, 0.9f, 0f, 0f) }
     }
     private fun r() = fx.rnd.nextFloat(); private fun u() = fx.rnd.nextFloat() * 2f - 1f
+    /** De la poussière : moins de nuages, un peu plus gros, sur un appareil lent. */
+    private fun puff(k: Int, x: Float, y: Float, z: Float, vx: Float, vy: Float, vz: Float, life: Float, s0: Float, s1: Float, c: Int, a: Float, g: Float, d: Float) { if (rich >= 1f || r() < rich) fx.add(k, x, y, z, vx, vy, vz, life, s0, s1 * (1.25f - 0.25f * rich), c, a, g, d) }
     private fun dust(s: MineScene) = mix(s.look.rock, 0xFFFFFF, 0.04f)
     private fun mix(a: Int, b: Int, k: Float): Int { var o = 0; for (i in 0..2) { val p = (a shr (8 * i)) and 255; val q = (b shr (8 * i)) and 255; o = o or ((p + (q - p) * k).toInt() shl (8 * i)) }; return o }
     private fun chip(x: Float, y: Float, z: Float, vx: Float, vy: Float, vz: Float, wide: Float, size: Float, tint: Int, life: Float, kind: Int = 0) {
-        val c = chips[chipAt]; chipAt = (chipAt + 1) % chips.size; c.full = life * (0.8f + 0.5f * r()); c.life = c.full; c.x = x; c.y = y; c.z = z; c.vx = vx + u() * wide; c.vy = vy * (0.6f + 0.8f * r()); c.vz = vz + u() * wide; c.s = size; c.a = r() * TWO_PI; c.w = u() * 16f; c.tint = tint; c.kind = kind
+        if (rich < 1f && r() > rich) return; val c = chips[chipAt]; chipAt = (chipAt + 1) % chips.size; c.full = life * (0.8f + 0.5f * r()); c.life = c.full; c.x = x; c.y = y; c.z = z; c.vx = vx + u() * wide; c.vy = vy * (0.6f + 0.8f * r()); c.vz = vz + u() * wide; c.s = size; c.a = r() * TWO_PI; c.w = u() * 16f; c.tint = tint; c.kind = kind
     }
     private fun flash(x: Float, y: Float, z: Float, k: Float, c: Int) { if (k < pulse[3]) return; pulse[0] = x; pulse[1] = y; pulse[2] = z; pulse[3] = k; pulseColor = c }
 
     private fun show(s: MineScene, sim: MineSim, e: MineEvent) {
         val x = e.x; val z = e.z; val m = sim.times
         when (e.type) {
-            MineEvent.HIT -> { for (i in 0..5) chip(x + u() * 0.3f, 0.5f + 0.6f * r(), z + u() * 0.3f, 0f, 2.4f, 0f, 2.2f, 0.05f + 0.06f * r(), s.look.rock, 0.7f); for (i in 0..2) fx.add(BallFx.PUFF, x + u() * 0.4f, 0.6f, z + u() * 0.4f, u(), 0.5f, u(), 0.7f, 0.18f, 0.65f, dust(s), 0.24f, 0f, 1.5f); shake = max(shake, 0.12f) }
+            MineEvent.HIT -> { for (i in 0..5) chip(x + u() * 0.3f, 0.5f + 0.6f * r(), z + u() * 0.3f, 0f, 2.4f, 0f, 2.2f, 0.05f + 0.06f * r(), s.look.rock, 0.7f); for (i in 0..2) puff(BallFx.PUFF, x + u() * 0.4f, 0.6f, z + u() * 0.4f, u(), 0.5f, u(), 0.7f, 0.18f, 0.65f, dust(s), 0.24f, 0f, 1.5f); shake = max(shake, 0.12f) }
             MineEvent.BREAK -> {
                 val hard = e.a == Rock.HARD.ordinal; val shiny = e.a == Rock.VEIN.ordinal; val gold = e.a == Rock.ORE.ordinal; val n = 13 + 4 * m
                 for (i in 0 until n) { val a = r() * TWO_PI; val v = 1.4f + 2.2f * r(); chip(x + cos(a) * 0.35f, 0.2f + 0.9f * r(), z + sin(a) * 0.35f, cos(a) * v, 3.4f, sin(a) * v, 0.6f, 0.07f + 0.10f * r() * r() + 0.04f * r(), if (hard) s.look.hard else s.look.rock, 0.95f) }
-                for (i in 0..9) { val a = i * TWO_PI / 10f; fx.add(BallFx.PUFF, x + cos(a) * 0.3f, 0.35f + 0.5f * r(), z + sin(a) * 0.3f, cos(a) * 1.7f, 0.5f + 0.4f * r(), sin(a) * 1.7f, 0.9f + 0.4f * r(), 0.30f, 1.05f, dust(s), 0.30f, 0f, 2.2f) }
+                for (i in 0..9) { val a = i * TWO_PI / 10f; puff(BallFx.PUFF, x + cos(a) * 0.3f, 0.35f + 0.5f * r(), z + sin(a) * 0.3f, cos(a) * 1.7f, 0.5f + 0.4f * r(), sin(a) * 1.7f, 0.9f + 0.4f * r(), 0.30f, 1.05f, dust(s), 0.30f, 0f, 2.2f) }
                 if (shiny || gold) { val c = if (gold) 0xFFC040 else s.look.vein; for (i in 0..11) { val a = r() * TWO_PI; fx.add(BallFx.SPARK, x, 0.7f, z, cos(a) * 3f, 1.5f + 3f * r(), sin(a) * 3f, 0.55f, 0.26f, 0.04f, c, 1f, 6f, 0.8f) }; flash(x, 0.7f, z, 2.6f, c); if (shiny) for (i in 0..6) chip(x, 0.7f, z, u() * 2f, 3.5f, u() * 2f, 1f, 0.07f + 0.05f * r(), s.look.vein, 1.0f, 1) } else flash(x, 0.7f, z, 0.6f + 0.35f * m, 0xFFC880)
                 if (m >= 3) for (i in 0 until 3 * m) { val a = r() * TWO_PI; fx.add(BallFx.SPARK, x, 0.6f, z, cos(a) * (2f + m * 0.6f), 2f + 2.5f * r(), sin(a) * (2f + m * 0.6f), 0.5f, 0.20f, 0.03f, if (i % 2 == 0) 0xFFB648 else 0xFFE9B0, 1f, 7f, 0.6f) }
                 shake = max(shake, 0.30f + 0.09f * m); s.sim?.blocks?.minByOrNull { b -> if (b.alive) 1e9f else (b.x - x) * (b.x - x) + (b.z - z) * (b.z - z) }?.let { s.broke(it) }
             }
-            MineEvent.STREAK -> { for (i in 0 until 8 + 5 * m) { val a = i * TWO_PI / (8 + 5 * m); fx.add(BallFx.PUFF, x + cos(a) * 0.5f, 0.12f, z + sin(a) * 0.5f, cos(a) * (3f + m), 0.4f, sin(a) * (3f + m), 0.7f, 0.22f, 0.8f, dust(s), 0.30f, 0f, 2.8f) }; flash(x, 0.9f, z, 2.2f + 0.6f * m, 0xFFB850); shake = max(shake, 0.5f + 0.12f * m) }
-            MineEvent.LOAD -> if (e.a != Piece.STONE) fx.add(BallFx.SPARK, x, 0.95f, z, 0f, 0.8f, 0f, 0.35f, 0.24f, 0.03f, if (e.a == Piece.GOLD) 0xFFCC50 else if (e.a == Piece.JEWEL) 0xFF8A70 else s.look.vein, 1f, 0f, 0f) else fx.add(BallFx.PUFF, x, 0.9f, z, 0f, 0.4f, 0f, 0.4f, 0.08f, 0.28f, dust(s), 0.25f, 0f, 1f)
-            MineEvent.DROP -> { for (i in 0..5) { val a = i * TWO_PI / 6f; fx.add(BallFx.PUFF, x + cos(a) * 0.5f, 0.1f, z + sin(a) * 0.5f, cos(a) * 1.5f, 0.2f, sin(a) * 1.5f, 0.6f, 0.16f, 0.55f, dust(s), 0.32f, 0f, 2f) }; shake = max(shake, 0.30f) }
-            MineEvent.TIP -> { val k = if (sim.side > 0) 1 else 0; for (i in 0..11) fx.add(BallFx.PUFF, sim.plan.hopX[k] + u() * 0.5f, 0.5f, sim.plan.hopZ[k] + u() * 0.5f, u(), 0.9f, u(), 1.1f, 0.20f, 0.9f, dust(s), 0.26f, 0f, 1.5f); shake = max(shake, 0.18f) }
+            MineEvent.STREAK -> { for (i in 0 until 8 + 5 * m) { val a = i * TWO_PI / (8 + 5 * m); puff(BallFx.PUFF, x + cos(a) * 0.5f, 0.12f, z + sin(a) * 0.5f, cos(a) * (3f + m), 0.4f, sin(a) * (3f + m), 0.7f, 0.22f, 0.8f, dust(s), 0.30f, 0f, 2.8f) }; flash(x, 0.9f, z, 2.2f + 0.6f * m, 0xFFB850); shake = max(shake, 0.5f + 0.12f * m) }
+            MineEvent.LOAD -> if (e.a != Piece.STONE) fx.add(BallFx.SPARK, x, 0.95f, z, 0f, 0.8f, 0f, 0.35f, 0.24f, 0.03f, if (e.a == Piece.GOLD) 0xFFCC50 else if (e.a == Piece.JEWEL) 0xFF8A70 else s.look.vein, 1f, 0f, 0f) else puff(BallFx.PUFF, x, 0.9f, z, 0f, 0.4f, 0f, 0.4f, 0.08f, 0.28f, dust(s), 0.25f, 0f, 1f)
+            MineEvent.DROP -> { for (i in 0..5) { val a = i * TWO_PI / 6f; puff(BallFx.PUFF, x + cos(a) * 0.5f, 0.1f, z + sin(a) * 0.5f, cos(a) * 1.5f, 0.2f, sin(a) * 1.5f, 0.6f, 0.16f, 0.55f, dust(s), 0.32f, 0f, 2f) }; shake = max(shake, 0.30f) }
+            MineEvent.TIP -> { val k = if (sim.side > 0) 1 else 0; for (i in 0..11) puff(BallFx.PUFF, sim.plan.hopX[k] + u() * 0.5f, 0.5f, sim.plan.hopZ[k] + u() * 0.5f, u(), 0.9f, u(), 1.1f, 0.20f, 0.9f, dust(s), 0.26f, 0f, 1.5f); shake = max(shake, 0.18f) }
             MineEvent.FOUND -> { for (i in 0..15) { val a = i * TWO_PI / 16f; fx.add(BallFx.SPARK, x, 0.9f, z, cos(a) * 3.2f, 1.6f, sin(a) * 3.2f, 0.6f, 0.24f, 0.04f, 0xFFE4A0, 1f, 3f, 1.2f) }; flash(x, 1.2f, z, 3.4f, 0xFFDC90) }
             MineEvent.CHEST -> { for (i in 0..25) { val a = r() * TWO_PI; fx.add(BallFx.SPARK, x, 0.6f, z, cos(a) * 1.6f, 2.5f + 3f * r(), sin(a) * 1.6f, 0.8f, 0.24f, 0.04f, if (i % 3 == 0) 0xFF8468 else 0xFFD468, 1f, 5f, 0.6f) }; flash(x, 1f, z, 3.6f, 0xFFC050) }
             MineEvent.CLEAR -> { shake = 0.6f }
-            MineEvent.OPEN -> { for (i in 0..39) chip(e.x + u() * 0.7f, 1.8f * r() + 0.1f, e.z + 0.4f, u() * 1.2f, 2.8f, 2.6f * r() + 0.8f, 1f, 0.09f + 0.16f * r(), s.look.rock, 1.3f); for (i in 0..21) fx.add(BallFx.PUFF, e.x + u() * 0.8f, 0.2f + 1.4f * r(), e.z + 0.5f, u() * 1.2f, 0.5f * r(), 1.8f * r(), 1.4f, 0.4f, 1.5f, dust(s), 0.34f, 0f, 1.4f); flash(e.x, 1.1f, e.z + 0.6f, 4.5f, 0xFFD898); shake = 1f }
+            MineEvent.OPEN -> { for (i in 0..39) chip(e.x + u() * 0.7f, 1.8f * r() + 0.1f, e.z + 0.4f, u() * 1.2f, 2.8f, 2.6f * r() + 0.8f, 1f, 0.09f + 0.16f * r(), s.look.rock, 1.3f); for (i in 0..21) puff(BallFx.PUFF, e.x + u() * 0.8f, 0.2f + 1.4f * r(), e.z + 0.5f, u() * 1.2f, 0.5f * r(), 1.8f * r(), 1.4f, 0.4f, 1.5f, dust(s), 0.34f, 0f, 1.4f); flash(e.x, 1.1f, e.z + 0.6f, 4.5f, 0xFFD898); shake = 1f }
         }
     }
 
@@ -171,8 +176,8 @@ internal class MineStage {
             if (cut) { cx = gx; cz = gz } else { val k = 1f - exp(-dt * 3.2f); cx += (gx - cx) * k; cz += (gz - cz) * k }
             look[0] = cx; look[1] = 0.45f; look[2] = cz; eye[0] = cx; eye[1] = 0.45f + sin(pitch) * dist; eye[2] = cz + cos(pitch) * dist; focus = dist; span = max(hw, hh) * 1.08f
         } else {
-            fov = if (tall) 40f else 32f; val th = tan(fov * PI_F / 360f); val yaw = 0.14f * sin(clock * 0.16f); val pitch = 0.36f; val wide = if (menu) (if (tall) 5.6f else 8.4f) else (if (tall) 5.5f else 6.6f); val dist = max(wide / (2f * th * asp), (if (menu) 5.4f else 4.6f) / (2f * th)) * (1f + 0.06f * (1f - ease(t / 1.6f)))
-            val hw = dist * th * asp; val sx = if (tall) s.boneX + 0.25f else if (menu) s.boneX + hw * 0.30f else s.boneX + 0.7f; val sy = if (tall) 1.35f - (if (menu) 0.17f else 0.03f) * dist * th * 2f else 1.35f
+            fov = if (tall) 40f else 32f; val th = tan(fov * PI_F / 360f); val yaw = 0.14f * sin(clock * 0.16f); val pitch = 0.36f; val wide = if (menu) (if (tall) 5.6f else 8.4f) else (if (tall) 5.5f else 6.6f); val dist = max(wide / (2f * th * asp), (if (menu) 5.8f else 4.6f) / (2f * th)) * (1f + 0.06f * (1f - ease(t / 1.6f)))
+            val hw = dist * th * asp; val sx = if (tall) s.boneX + 0.25f else if (menu) s.boneX + hw * 0.30f else s.boneX + 0.7f; val sy = if (tall) 1.35f - (if (menu) 0.17f else 0.11f) * dist * th * 2f else if (menu) 1.12f else 1.35f
             look[0] = sx; look[1] = sy; look[2] = s.boneZ; eye[0] = sx + sin(yaw) * cos(pitch) * dist; eye[1] = sy + sin(pitch) * dist; eye[2] = s.boneZ + cos(yaw) * cos(pitch) * dist; focus = dist; span = 6.2f
         }
         if (shake > 0.01f) { val a = shake * 0.075f; look[0] += a * sin(clock * 67f); look[1] += a * 0.6f * sin(clock * 53f + 2f); look[2] += a * sin(clock * 59f + 1f) }

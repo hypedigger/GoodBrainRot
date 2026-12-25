@@ -42,7 +42,8 @@ internal class MineRenderer(private val stage: MineStage) : ToyRenderer("MineGl"
     private val lampP = FloatArray(32); private val lampC = FloatArray(24); private val c0 = FloatArray(3); private val cKey = FloatArray(3); private val cSky = FloatArray(3); private val cGnd = FloatArray(3); private val cFog = FloatArray(3); private val cVein = FloatArray(3)
     private val key = floatArrayOf(0.46f, 0.80f, 0.40f).also { val l = 1f / sqrt(it[0] * it[0] + it[1] * it[1] + it[2] * it[2]); for (i in 0..2) it[i] *= l }
     private var big = BooleanArray(0)
-    override val busy get() = stage.scene != null
+    private val headSize get() = if (tier >= 2) HEAD else if (tier == 1) 448 else 320
+    override val busy get() = stage.scene != null; override val hasty get() = true
 
     // ------------------------------------------------------------------ création
     override fun prepare() {
@@ -82,7 +83,7 @@ internal class MineRenderer(private val stage: MineStage) : ToyRenderer("MineGl"
     // ------------------------------------------------------------------ une image
     private fun lights(p: Prog, s: MineScene) {
         p.use(); val d = 1f - stage.fade; p.m4("uVP", vp); p.f3("uEye", stage.eye); p.f4("uFog", cFog[0], cFog[1], cFog[2], stage.focus * 1.12f); p.f4("uFocus", stage.focus, if (s.hall) 1.22f else 1.16f, if (s.hall) 1.3f else 1.9f, 0.74f); p.f2("uLook", 1f, 1.12f * d * d)
-        p.i1("uTex", 1); p.i1("uOcc", 2); p.i1("uShT", 3); p.i1("uHShT", 4); p.f4("uGrid", s.x0, s.z0, 1f / s.span, 1f / s.span); p.f3("uKey", key); p.f3("uKeyC", cKey); p.f3("uSkyC", cSky); p.f3("uGndC", cGnd); p.m4("uSh", sh); p.f4("uShP", 1f / shSize, 3.2f * stage.span / shSize + 0.012f, 0f, 0f)
+        p.i1("uTex", 1); p.i1("uOcc", 2); p.i1("uShT", 3); p.i1("uHShT", 4); p.f4("uGrid", s.x0, s.z0, 1f / s.span, 1f / s.span); p.f3("uKey", key); p.f3("uKeyC", cKey); p.f3("uSkyC", cSky); p.f3("uGndC", cGnd); p.m4("uSh", sh); p.f4("uShP", 1f / shSize, 3.2f * stage.span / shSize + 0.012f, headSize / HEAD.toFloat(), 0f)
         GLES30.glUniform4fv(p["uLampP"], nLamps, lampP, 0); GLES30.glUniform3fv(p["uLampC"], nLamps, lampC, 0)
         val m = stage.miner; val on = s.sim != null; p.f4("uHeadP", m.lamp[0], m.lamp[1], m.lamp[2], if (on) 9.5f else 0f); p.f4("uHeadD", m.beam[0], m.beam[1], m.beam[2], 0.80f); p.f3("uHeadC", 1.0f, 0.86f, 0.60f); p.m4("uHSh", hsh)
         hex(stage.pulseColor, c0); p.f4("uPulse", stage.pulse[0], stage.pulse[1], stage.pulse[2], stage.pulse[3]); p.f3("uPulseC", c0); p.f3("uVein", cVein); val v = s.look.vein; p.f3("uVeinS", ((v shr 16) and 255) / 255f, ((v shr 8) and 255) / 255f, (v and 255) / 255f); p.f3("uGold", 1.0f, 0.62f, 0.16f); p.f1("uTime", stage.clock)
@@ -107,7 +108,7 @@ internal class MineRenderer(private val stage: MineStage) : ToyRenderer("MineGl"
         for (i in 0..7) GLES30.glEnableVertexAttribArray(i); for (i in 4..7) GLES30.glVertexAttribDivisor(i, 1)
         // 1) ombres
         GLES30.glEnable(GLES30.GL_POLYGON_OFFSET_FILL); GLES30.glPolygonOffset(2f, 4f); pSh.use(); GLES30.glBindFramebuffer(GLES30.GL_FRAMEBUFFER, fboShadow); GLES30.glViewport(0, 0, shSize, shSize); GLES30.glClear(GLES30.GL_DEPTH_BUFFER_BIT); pSh.m4("uSh", sh); objects(true)
-        if (s.sim != null) { GLES30.glBindFramebuffer(GLES30.GL_FRAMEBUFFER, fboHead); GLES30.glViewport(0, 0, HEAD, HEAD); GLES30.glClear(GLES30.GL_DEPTH_BUFFER_BIT); pSh.m4("uSh", hsh); objects(true, true) }
+        if (s.sim != null) { GLES30.glBindFramebuffer(GLES30.GL_FRAMEBUFFER, fboHead); GLES30.glViewport(0, 0, headSize, headSize); GLES30.glClear(GLES30.GL_DEPTH_BUFFER_BIT); pSh.m4("uSh", hsh); objects(true, true) }
         GLES30.glDisable(GLES30.GL_POLYGON_OFFSET_FILL)
         // 2) scène
         GLES30.glBindFramebuffer(GLES30.GL_FRAMEBUFFER, if (fboMs != 0) fboMs else fboScene); GLES30.glViewport(0, 0, fbW, fbH); GLES30.glClearColor(0f, 0f, 0f, 0f); GLES30.glClear(GLES30.GL_COLOR_BUFFER_BIT or GLES30.GL_DEPTH_BUFFER_BIT)
@@ -119,7 +120,7 @@ internal class MineRenderer(private val stage: MineStage) : ToyRenderer("MineGl"
         val d = 1f - stage.fade
         if (s.sim != null) { val p = pBeam; p.use(); p.m4("uVP", vp); p.f3("uEye", e); p.f4("uA", m.lamp[0], m.lamp[1], m.lamp[2], 0.07f); p.f4("uB", m.lamp[0] + m.beam[0] * 3.6f, m.lamp[1] + m.beam[1] * 3.6f, m.lamp[2] + m.beam[2] * 3.6f, 1.45f); p.f4("uCol", 1f, 0.84f, 0.55f, 0.36f * d); p.i1("uTex", 1); p.f1("uTime", stage.clock); GLES30.glDrawArrays(GLES30.GL_TRIANGLE_STRIP, 0, 4) }
         for (i in 4..6) GLES30.glEnableVertexAttribArray(i); if (d > 0.4f) { pFx.use(); pFx.m4("uVP", vp); pFx.f3("uRight", view[0], view[4], view[8]); pFx.f3("uUp", view[1], view[5], view[9]); quads(fxArr, 0, nFx) }; GLES30.glDepthMask(true)
-        if (nVeil > 0) { lights(pSee, s); val q = s.sim!!; pSee.f4("uHero", q.x, 0.75f, q.z, 1.9f); veils(pSee) }
+        if (nVeil > 0) { lights(pSee, s); veils(pSee) }
         GLES30.glColorMask(true, true, true, true); GLES30.glDisable(GLES30.GL_BLEND); for (i in 4..7) { GLES30.glVertexAttribDivisor(i, 0); GLES30.glDisableVertexAttribArray(i) }
         if (fboMs != 0) { GLES30.glBindFramebuffer(GLES30.GL_READ_FRAMEBUFFER, fboMs); GLES30.glBindFramebuffer(GLES30.GL_DRAW_FRAMEBUFFER, fboScene); GLES30.glBlitFramebuffer(0, 0, fbW, fbH, 0, 0, fbW, fbH, GLES30.GL_COLOR_BUFFER_BIT, GLES30.GL_NEAREST); GLES30.glInvalidateFramebuffer(GLES30.GL_READ_FRAMEBUFFER, 2, gone2, 0) } else GLES30.glInvalidateFramebuffer(GLES30.GL_FRAMEBUFFER, 1, gone1, 0)
         // 3) flou, halo, écran
@@ -158,48 +159,73 @@ internal class MineRenderer(private val stage: MineStage) : ToyRenderer("MineGl"
     private fun tumble(a: Float, k: Float): FloatArray { val c = cos(a / 2f); val s = sin(a / 2f); val u = sin(k * 6f); val v = 0.45f; val w = cos(k * 6f); val l = s / sqrt(u * u + v * v + w * w); tq[0] = u * l; tq[1] = v * l; tq[2] = w * l; tq[3] = c; return tq }
     private val JEWELS = intArrayOf(0xF0242C, 0xFF9A1C, 0x32B4F4, 0x38D070, 0xC060F0, 0xFFD23C)
 
+    // ---- ce qui se dresse entre l'œil et le mineur, le wagonnet ou un coffre ouvert s'efface en douceur, et revient de même
+    private var seenOf: MineScene? = null; private var plain = FloatArray(0); private var fadeK = 0f; private var fadeT = 0f; private val aim = FloatArray(8 * 5); private var nAim = 0; private var camC = 0.7f; private var camS = 0.7f
+    private fun targets(s: MineScene, sim: MineSim?) {
+        val dt = (stage.clock - fadeT).coerceIn(0f, 0.1f); fadeT = stage.clock; fadeK = dt / 0.26f; nAim = 0; if (sim == null) return
+        if (seenOf !== s) { seenOf = s; plain = FloatArray(s.props.size + sim.blocks.size) { 1f }; fadeK = 9f }
+        run { val dy = stage.look[1] - stage.eye[1]; val dz = stage.look[2] - stage.eye[2]; val l = sqrt(dy * dy + dz * dz); camS = -dy / l; camC = -dz / l }
+        fun goal(x: Float, y: Float, z: Float, r: Float) { if (nAim >= 8) return; val o = nAim++ * 5; val e = stage.eye; val dx = x - e[0]; val dy = y - e[1]; val dz = z - e[2]; val l = sqrt(dx * dx + dy * dy + dz * dz); aim[o] = dx / l; aim[o + 1] = dy / l; aim[o + 2] = dz / l; aim[o + 3] = l; aim[o + 4] = r }
+        goal(sim.x, 0.70f, sim.z, if (sim.tool == 4) 0.62f else 0.46f); if (sim.cartSeen > 0.3f) goal(sim.cartX, 0.55f, sim.cartZ, 0.44f); for (f in sim.finds) if (f.hide == Hide.CHEST) goal(f.x, 0.40f, f.z, 0.42f) else goal(f.x, 1.2f, f.z, 0.40f)
+    }
+    /** Ce qu'on voit de l'objet [i] (1 : tout), dont le milieu est en (x, y, z), large de [r] et haut de [hh] de part et d'autre. */
+    private fun clear(i: Int, x: Float, y: Float, z: Float, r: Float, hh: Float): Float {
+        val e = stage.eye; val ax = x - e[0]; val ay = y - e[1]; val az = z - e[2]; val was = plain[i]; var to = 1f
+        for (k in 0 until nAim) {
+            val o = k * 5; val t = ax * aim[o] + ay * aim[o + 1] + az * aim[o + 2]; if (t > aim[o + 3] - 0.25f) continue
+            // les deux silhouettes à l'écran : il s'efface s'il en cache une bonne part, pas s'il n'en frôle que les pieds (le bloc qu'on creuse)
+            val sy = ay - aim[o + 1] * t; val sz = az - aim[o + 2] * t; val u = abs(ax - aim[o] * t); val v = abs(sy * camC - sz * camS); val m = if (was < 0.9f) 0.10f else 0f
+            if (u < r + aim[o + 4] * 0.65f - 0.15f + m && v < hh * camC + r * camS + aim[o + 4] - 0.38f + m) { to = 0.13f; break }
+        }
+        val v = if (to > was) min(to, was + fadeK) else max(to, was - fadeK); plain[i] = v; return v
+    }
+    /** Dessine un objet à demi effacé ; son ombre reste. */
+    private fun ghost(kind: Int, x: Float, y: Float, z: Float, s: Float, q: FloatArray, tint: Int, wob: Float, fx: Float, role: Int, op: Float, cast: Boolean = true): Boolean {
+        val e = stage.eye; val k = stage.look; val dx = k[0] - e[0]; val dy = k[1] - e[1]; val dz = k[2] - e[2]; val d = ((x - e[0]) * dx + (y - e[1]) * dy + (z - e[2]) * dz) / stage.focus
+        if (!seen(x, y, z, K.ALL[kind].reach * s)) return !cast; val a = op.coerceIn(0f, 1f); if (!veil(kind, 0, x, y, z, s, q, tint, wob, fx, max(0, role) + 0.99f * a * a * (3f - 2f * a), d)) return false; if (cast) add(kind, x, y, z, s, q, tint, wob, fx, -1f); return true
+    }
+    /** Le wagonnet et ce qu'il porte, qui s'effacent ensemble quand il change de côté. */
+    private var cartOp = 1f
+    private fun cart(kind: Int, x: Float, y: Float, z: Float, s: Float, q: FloatArray, tint: Int) { if (cartOp >= 0.995f) add(kind, x, y, z, s, q, tint) else if (cartOp > 0.01f) ghost(kind, x, y, z, s, q, tint, 0f, 0f, 0, cartOp, cartOp > 0.5f) }
+
     private fun gather(s: MineScene) {
-        nVis = 0; nVeil = 0; nFx = 0; cnt.fill(0); pxk = 2f / tan(stage.fov * PI_F / 360f); val sim = s.sim; val e = stage.eye
-        // la ligne de vue vers le mineur : ce qui s'y dresse s'efface
-        val hx = (sim?.x ?: 0f) - e[0]; val hy = 0.75f - e[1]; val hz = (sim?.z ?: 0f) - e[2]; val hl = sqrt(hx * hx + hy * hy + hz * hz)
-        for (p in s.props) {
-            if (sim != null && !s.hall) { val b = K.ALL[p.kind]; val cy = p.y + b.h * p.s * 0.5f; val ax = p.x - e[0]; val ay = cy - e[1]; val az = p.z - e[2]; val t = (ax * hx + ay * hy + az * hz) / hl; if (t < hl - 0.7f && b.h * p.s + p.y > 0.75f) { val side = sqrt(max(0f, ax * ax + ay * ay + az * az - t * t)); if (side < 1.9f * 0.8f + b.size * p.s) { veil(p.kind, 0, p.x, p.y, p.z, p.s, p.q, p.tint, 0f, 0f, 1f, t); add(p.kind, p.x, p.y, p.z, p.s, p.q, p.tint, role = -1f); continue } } }
+        stage.rich = if (tier >= 2) 1f else if (tier == 1) 0.7f else 0.45f; nVis = 0; nVeil = 0; nFx = 0; cnt.fill(0); pxk = 2f / tan(stage.fov * PI_F / 360f); val sim = s.sim
+        targets(s, sim); val np = s.props.size
+        for ((i, p) in s.props.withIndex()) {
+            if (sim != null) { val b = K.ALL[p.kind]; if (b.h * p.s + p.y > 0.75f) { val op = clear(i, p.x, p.y + b.h * p.s * 0.5f, p.z, max(b.hx, b.hz) * p.s, b.h * p.s * 0.5f); if (op < 0.995f && ghost(p.kind, p.x, p.y, p.z, p.s, p.q, p.tint, 0f, 0f, 0, op)) continue } }
             add(p.kind, p.x, p.y, p.z, p.s, p.q, p.tint, role = p.more, cast = p.s > 0.3f)
         }
-        val c = stage.clock; if (sim != null) gallery(s, sim, c, hx, hy, hz, hl) else hall(s, c)
+        val c = stage.clock; if (sim != null) gallery(s, sim, c, np) else hall(s, c)
         for (h in stage.chips) if (h.life > 0f) { val k = min(1f, h.life / h.full * 3f); add(if (h.kind == 1) iGem[2] else iChunk[(h.w * 10f).toInt().and(1)], h.x, h.y, h.z, h.s * k, tumble(h.a, h.w), h.tint, cast = false) }
         for ((i, g) in s.glows.withIndex()) if (g.halo > 0f) { val f = nFx * INST; fxArr[f] = g.x; fxArr[f + 1] = g.y; fxArr[f + 2] = g.z; fxArr[f + 3] = g.halo; fxArr[f + 4] = 5f; fxArr[f + 5] = 0f; fxArr[f + 6] = 1f; fxArr[f + 7] = 0f; stage.fx.color(fxArr, f + 8, g.color, 0.30f * flick(g, i) * (1f - stage.fade)); nFx++; if (nFx > 40) break }
         if (sim != null) { val m = stage.miner; val f = nFx * INST; fxArr[f] = m.lamp[0] + m.beam[0] * 0.05f; fxArr[f + 1] = m.lamp[1]; fxArr[f + 2] = m.lamp[2] + m.beam[2] * 0.05f; fxArr[f + 3] = 0.42f; fxArr[f + 4] = 5f; fxArr[f + 5] = 0f; fxArr[f + 6] = 1f; fxArr[f + 7] = 0f; stage.fx.color(fxArr, f + 8, 0xFFE2A8, 0.55f * (1f - stage.fade)); nFx++ }
         nFx = stage.fx.fill(fxArr, nFx, BallFx.N + 50); pack()
     }
-    private fun gallery(s: MineScene, sim: MineSim, c: Float, hx: Float, hy: Float, hz: Float, hl: Float) {
-        val e = stage.eye
-        for (b in sim.blocks) {
+    private fun gallery(s: MineScene, sim: MineSim, c: Float, np: Int) {
+        for ((bi, b) in sim.blocks.withIndex()) {
             if (!b.alive) continue; val k = when (b.spot.rock) { Rock.STONE -> iRock[b.look % iRock.size]; Rock.HARD -> iHard[b.look % 2]; Rock.VEIN -> iVein[b.look % 2]; Rock.ORE -> iOre }
             val j = b.shake * b.shake * 0.014f; val x = b.x + j * sin(c * 91f + b.look); val z = b.z + j * sin(c * 83f + b.look * 2f); val shade = 0.86f + 0.24f * b.shade; val tint = tone(if (b.spot.rock == Rock.HARD) s.look.hard else s.look.rock, shade)
             val role = if (b.spot.hide != Hide.NONE || b.spot.rock == Rock.ORE) 2f else if (b.spot.rock == Rock.VEIN) 1f else 0f; val fx = floor(b.crack * 60f) + min(0.95f, b.flash * 0.5f + (if (b === sim.hint) 0.10f + 0.10f * sin(c * 6f) else 0f))
-            // un bloc entre l'œil et le mineur
-            val ax = x - e[0]; val ay = b.y + 0.6f - e[1]; val az = z - e[2]; val t = (ax * hx + ay * hy + az * hz) / hl; val side = sqrt(max(0f, ax * ax + ay * ay + az * az - t * t))
-            if (t < hl - 0.65f && side < 1.25f && z > sim.z + 0.2f && b.y + 1.1f > 1.2f) { veil(k, 0, x, b.y, z, b.size, yaw(b.yaw), tint, 0f, fx, 1f, t); add(k, x, b.y, z, b.size, yaw(b.yaw), tint, 0f, fx, -1f); continue }
+            val op = clear(np + bi, b.x, b.y + 0.58f, b.z, 0.60f * b.size, 0.56f); if (op < 0.995f && ghost(k, x, b.y, z, b.size, yaw(b.yaw), tint, 0f, fx, role.toInt(), op)) continue
             add(k, x, b.y, z, b.size, yaw(b.yaw), tint, 0f, fx, role)
         }
         // le bouchon de la sortie
         if (!sim.opened) { val sh2 = if (sim.clear) 0.03f * sin(c * 80f) else 0f; val t = tone(s.look.rock, 0.92f); add(iRock[1], sim.exitX - 0.05f + sh2, -0.05f, sim.exitZ + 0.28f, 1.02f, yaw(0.7f), t); add(iRock[3], sim.exitX + 0.08f - sh2, 0.98f, sim.exitZ + 0.20f, 0.98f, yaw(2.1f), t) }
         miner(sim)
         // le wagonnet, son chargement et ce qui vole vers lui
-        val p = sim.plan; p.railAt(sim.cart, rail); val yw = kotlin.math.atan2(rail[2], rail[3]); val bob = 0.012f * sin(sim.cart * 9f) * min(1f, abs(sim.cartV)); val y0 = 0.166f; add(iBase, rail[0], y0 - 0.03f + bob, rail[1], 1f, yaw(yw), WHITE)
-        for (i in 0..3) { val f = if (i < 2) 0.36f else -0.36f; val r = if (i % 2 == 0) 0.36f else -0.36f; val wx = rail[0] + rail[2] * f + rail[3] * r; val wz = rail[1] + rail[3] * f - rail[2] * r; val a = sim.cart / 0.188f; val o = yw + (if (r < 0f) PI_F else 0f); val roll = if (r < 0f) -a else a; mul(0f, sin(o / 2f), 0f, cos(o / 2f), sin(roll / 2f), 0f, 0f, cos(roll / 2f), tq); add(iWag, wx, y0 + 0.188f, wz, 1f, tq, WHITE) }
+        val p = sim.plan; p.railAt(sim.cart, rail); val yw = kotlin.math.atan2(rail[2], rail[3]); val bob = 0.012f * sin(sim.cart * 9f) * min(1f, abs(sim.cartV)); val y0 = 0.166f; cartOp = sim.cartSeen; cart(iBase, rail[0], y0 - 0.03f + bob, rail[1], 1f, yaw(yw), WHITE)
+        for (i in 0..3) { val f = if (i < 2) 0.36f else -0.36f; val r = if (i % 2 == 0) 0.36f else -0.36f; val wx = rail[0] + rail[2] * f + rail[3] * r; val wz = rail[1] + rail[3] * f - rail[2] * r; val a = sim.cart / 0.188f; val o = yw + (if (r < 0f) PI_F else 0f); val roll = if (r < 0f) -a else a; mul(0f, sin(o / 2f), 0f, cos(o / 2f), sin(roll / 2f), 0f, 0f, cos(roll / 2f), tq); cart(iWag, wx, y0 + 0.188f, wz, 1f, tq, WHITE) }
         // la caisse bascule du côté de la trémie : au nord des rails
         val tilt = sim.tilt * 1.05f; val sg = if (-rail[2] < 0f) 1f else -1f; val by = 0.52f + bob - 0.012f * sim.bump; val pv = 0.34f * sg
         mul(0f, sin(yw / 2f), 0f, cos(yw / 2f), 0f, 0f, sin(-sg * tilt / 2f), cos(tilt / 2f), tq); val ca = cos(tilt); val sa = sin(tilt)
         // (le pivot est au bord bas de la caisse)
         val lx = pv - pv * ca; val ly = pv * sa * sg
-        add(iBox, rail[0] + rail[3] * lx, by + ly, rail[1] - rail[2] * lx, 1f + 0.03f * sim.bump, tq, WHITE)
+        cart(iBox, rail[0] + rail[3] * lx, by + ly, rail[1] - rail[2] * lx, 1f + 0.03f * sim.bump, tq, WHITE)
         for (q in sim.pieces) {
             if (q.state == Piece.NONE || (q.state == Piece.POUR && q.t < 0f)) continue; var x = q.x; var y = q.y; var z = q.z
             if (q.state == Piece.IN) { if (sim.tilt > 0.02f) { MineSim.slot(q.slot, slot); val ax = slot[0] - pv; val ay = slot[1]; val rx1 = pv + ax * ca + ay * sa * sg; val ry1 = -ax * sa * sg + ay * ca; x = rail[0] + rail[3] * rx1 + rail[2] * slot[2]; z = rail[1] - rail[2] * rx1 + rail[3] * slot[2]; y = by + ry1 } else { MineSim.slot(q.slot, slot); x = rail[0] + rail[3] * slot[0] + rail[2] * slot[2]; z = rail[1] - rail[2] * slot[0] + rail[3] * slot[2]; y = by + slot[1] } }
             val kind = when (q.kind) { Piece.STONE -> iChunk[q.look]; Piece.GOLD -> iNugget; Piece.GEM -> iGem[q.look]; else -> iGem[q.look % 2] }; val tint = when (q.kind) { Piece.STONE -> tone(s.look.rock, 0.9f + 0.3f * q.tint); Piece.GEM -> s.look.vein; Piece.JEWEL -> JEWELS[(q.tint * 5.99f).toInt()]; else -> WHITE }; val grow = if (q.state == Piece.FLY) min(1f, q.t * 9f) else 1f
-            add(kind, x, y, z, q.size * (if (q.kind == Piece.STONE) 1.25f else 1.15f) * grow, tumble(q.ang, q.tint), tint)
+            val sz = q.size * (if (q.kind == Piece.STONE) 1.25f else 1.15f) * grow; if (q.state == Piece.IN) cart(kind, x, y, z, sz, tumble(q.ang, q.tint), tint) else add(kind, x, y, z, sz, tumble(q.ang, q.tint), tint)
         }
         for (f in sim.finds) find(s, sim, f, c)
     }

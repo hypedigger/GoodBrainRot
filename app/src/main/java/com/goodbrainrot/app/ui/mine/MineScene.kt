@@ -152,7 +152,7 @@ internal class MineScene(val sim: MineSim?, val look: MineLook, @Volatile var ti
         put("planks", -3.7f, 0f, 0.9f, 1f, 1.2f); put("barrel", -4.0f, 0f, -1.0f, 1.1f); lamp(-4.0f, 1.48f, -1.0f, 0.9f); put("rope", 3.7f, 0f, 0.6f, 1f, 2f); put("shovel", -3.45f, 0f, -2.0f, 1f, 0.5f, -0.22f)
         crystals(-3.1f, -2.75f, 1.05f); crystals(4.35f, -0.75f, 0.95f); crystals(-4.3f, 2.3f, 0.9f); crystals(4.4f, 2.5f, 1.0f)
         // devant : le coffre ouvert et ses pierres, une lanterne sur un billot, un seau
-        run { val x = -0.75f; val z = 1.95f; val yw = 0.30f; val g = 1.15f; put("chest", x, 0f, z, g, yw); props.add(Prop(K.ix("lid"), x - sin(yw) * 0.29f * g, 0.435f * g, z - cos(yw) * 0.29f * g, g, quat(yw, -1.85f), 0xFFFFFF))
+        run { val x = -0.80f; val z = 1.62f; val yw = 0.30f; val g = 1.15f; put("chest", x, 0f, z, g, yw); props.add(Prop(K.ix("lid"), x - sin(yw) * 0.29f * g, 0.435f * g, z - cos(yw) * 0.29f * g, g, quat(yw, -1.85f), 0xFFFFFF))
             val c = intArrayOf(0xF0242C, 0xFF9A1C, 0x32B4F4, 0x38D070, 0xC060F0, 0xFFD23C); for (k in 0..13) { val u = ((k % 5) - 2) * 0.115f * g; val v = ((k / 5) - 1) * 0.13f * g; put("gem${k % 2}", x + u * cos(yw) + v * sin(yw), 0.36f * g + 0.05f * f(), z - u * sin(yw) + v * cos(yw), 0.20f + 0.05f * f(), f() * 6f, (f() - 0.5f) * 0.9f, tint = c[(k * 5 + k / 5) % 6]) }
             for (k in 0..4) put("gem${k % 2}", x - 0.55f + 0.33f * k, 0f, z + 0.52f + 0.16f * sin(k * 2.1f), 0.15f + 0.04f * f(), f() * 6f, tint = c[k]) }
         put("stump", -2.05f, 0f, 1.75f, 1.0f, 1f); lamp(-2.05f, 1.02f, 1.75f, 0.55f); put("bucket", 1.55f, 0f, 1.75f, 1f, 2f)
