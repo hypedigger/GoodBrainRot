@@ -1,5 +1,15 @@
 # Nouveautés — GoodBrainRot
 
+## 7.8 — 2026-12-25
+- **« Ailes de braise » embellie :** l'enfant est plus grand sur son dragon, les cheveux et l'écharpe au vent. Il lève les bras en passant les anneaux, et on le voit de face au décollage et à l'atterrissage.
+- **Couché, on voit le dragon en entier :** son corps ne sort plus du bas de l'écran.
+- **Les huit pays s'affichent plus vite sur la carte** et sont plus fluides en vol. Les arches trop proches s'effacent en douceur, sans petits points.
+
+## 7.7 — 2026-12-25
+- **Nouveau, « Le chasseur de couleurs », dans Découvre :** « Trouve-moi quelque chose de rouge ! » L'enfant se promène avec la caméra, pose le rond sur un objet et ne bouge plus. L'appli dit la couleur, découpe l'objet et le colle en autocollant dans son album. Les six couleurs de l'arc-en-ciel donnent une belle récompense.
+- **Sans caméra, ça marche aussi :** une maison dessinée, pleine d'objets à trouver. Les photos ne quittent jamais le téléphone et s'effacent depuis la page Parents.
+- **« Le perroquet farceur » a enfin un perroquet** sur sa tuile, au lieu d'un micro.
+
 ## 7.6 — 2026-12-25
 - **Nouveau, « Le musée vivant », dans Découvre : quatorze animaux en 3D**, de l'éléphant à la baleine, avec deux dinosaures. On les fait tourner du doigt, on s'approche, et chacun respire, bouge et réagit quand on le touche.
 - **On touche une oreille, une trompe, une patte :** l'animal la bouge et la voix raconte à quoi elle sert.
