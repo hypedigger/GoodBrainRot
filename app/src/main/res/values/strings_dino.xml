@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="activity_dino">A dinosaur at home</string>
-    <string name="dino_parent">For the grown-up: the camera shows your room behind the dinosaur. The picture never leaves this device.</string>
+    <string name="activity_dino">A friend at home</string>
+    <string name="dino_parent">For the grown-up: the camera shows your room behind the animal. The picture never leaves this device.</string>
     <string name="dino_use_camera">Use the camera</string>
     <string name="dino_room">Drawn living room</string>
     <string name="dino_watch">Look where you step!</string>
@@ -13,10 +13,10 @@
     <string name="dino_photo">Take a photo</string>
     <string name="dino_photos">My photos</string>
     <string name="dino_no_photo">Your photos will be here</string>
-    <string name="dino_new_egg">New egg</string>
+    <string name="dino_new_egg">Choose another friend</string>
     <string name="dino_hold">Hold to delete</string>
     <string name="dino_find">It is over there!</string>
-    <string name="dino_no_gl">This device cannot show the dinosaur.</string>
+    <string name="dino_no_gl">This device cannot show the animals.</string>
     <string name="dino_tri">Triceratops</string>
     <string name="dino_dip">Diplodocus</string>
     <string name="dino_egg">Baby dinosaurs came out of eggs, just like chicks!</string>
@@ -34,4 +34,30 @@
     <string name="dino_dip_5">Once grown up, it was as long as two buses.</string>
     <string name="dino_dip_6">Its head was very small for such a big body.</string>
     <string name="dino_dip_7">It lived 150 million years ago, long before the triceratops.</string>
+    <string name="dino_tap_box">Tap to put the box down</string>
+    <string name="dino_knock_box">Knock on the box!</string>
+    <string name="dino_biscuit">Give a biscuit</string>
+    <string name="dino_fish">Give fish</string>
+    <string name="dino_meat">Give meat</string>
+    <string name="dino_play">Play</string>
+    <string name="dino_pup">Puppy</string>
+    <string name="dino_cat">Cat</string>
+    <string name="dino_pen">Penguin</string>
+    <string name="dino_tig">Tiger cub</string>
+    <string name="dino_pup_1">When a dog wags its tail, it is often happy.</string>
+    <string name="dino_pup_2">A dog has a super nose: it can follow a smell for a very long way.</string>
+    <string name="dino_pup_3">Some dogs help rescuers find people lost in the snow.</string>
+    <string name="dino_pup_4">A puppy sleeps a lot: up to eighteen hours a day!</string>
+    <string name="dino_cat_1">A cat often purrs when it feels good.</string>
+    <string name="dino_cat_2">Its whiskers help it find its way in the dark.</string>
+    <string name="dino_cat_3">A cat can jump very high: five times its own height!</string>
+    <string name="dino_cat_4">A cat washes with its tongue, which is rough like a little brush.</string>
+    <string name="dino_pen_1">A penguin is a bird that swims very well, but cannot fly.</string>
+    <string name="dino_pen_2">On the ice, a penguin slides on its belly to go faster.</string>
+    <string name="dino_pen_3">The biggest penguins keep their egg warm on their feet.</string>
+    <string name="dino_pen_4">When it is very cold, penguins huddle together to keep warm.</string>
+    <string name="dino_tig_1">The tiger is the biggest cat in the world.</string>
+    <string name="dino_tig_2">Every tiger has its own stripes. No two are the same!</string>
+    <string name="dino_tig_3">Tigers love water, and they swim very well.</string>
+    <string name="dino_tig_4">A tiger cub stays with its mum for about two years.</string>
 </resources>
