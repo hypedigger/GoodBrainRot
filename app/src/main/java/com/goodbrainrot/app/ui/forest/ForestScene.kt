@@ -79,9 +79,9 @@ internal abstract class ForestScene(private val name: String, protected val pict
     override fun ahead() = beasts.draw(extra[1], extra[4], extra[2], gen, true) { lights(it, vp, eye[1]) }
     override fun solids() { beasts.draw(extra[1], extra[4], extra[2], gen, false) { lights(it, vp, eye[1]) } }
     /** Le fond peint, à dessiner au début de [solids] : seuls les pixels encore libres sont calculés. Son horizon se pose sur celui de la caméra, là où finit le sol. */
-    protected fun painted(f: Backdrop?, slide: Float, dim: Float) {
+    protected fun painted(f: Backdrop?, slide: Float, dim: Float, hue: FloatArray? = null) {
         if (f == null) return; val hz = 12f; val x = eye[0] - view[2] * hz; val z = eye[2] - view[10] * hz; val w = vp[3] * x + vp[7] * eye[1] + vp[11] * z + vp[15]; val y = (vp[1] * x + vp[5] * eye[1] + vp[9] * z + vp[13]) / w
-        tone.fill(dim); f.draw(extra[3], gen, viewW.toFloat() / viewH, 0.5f - y * 0.5f, slide, tone)
+        for (i in 0..2) tone[i] = dim * (hue?.get(i) ?: 1f); f.draw(extra[3], gen, viewW.toFloat() / viewH, 0.5f - y * 0.5f, slide, tone)
     }
     private val tone = FloatArray(3)
     /** Après la caméra : ce que tiennent les animaux s'écarte de cette ligne de vue. [top] : hauteur libre dans l'image (1 : le bord). */
