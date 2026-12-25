@@ -56,7 +56,7 @@ for ($i = 0; $i -lt 20; $i++) {
     $w = [regex]::Match($t, 'text="([^"]*(compris|understand|capito|entendido|понятно)[^"]*)"', 'IgnoreCase')
     if ($w.Success) { TapText $w.Groups[1].Value | Out-Null }
     # premier lancement : le film se passe d'un doigt, puis l'âge (8 ans : rien n'est masqué), le mois, le jour et « C'est parti ! »
-    if ($t -match '(content-desc|text)="(Passer le film|Skip the film)"') { A shell input tap $sx $syHigh | Out-Null }
+    if ($t -match '(content-desc|text)="(Passer|Skip|Salta|Saltar|Пропустить)"') { A shell input tap $sx $syHigh | Out-Null }
     foreach ($q in @(@('Quel âge|How old|Quanti anni|Cuántos años|Сколько лет', '8'), @('anniversaire \?|their birthday|suo compleanno|su cumpleaños|Когда день', '(mars|March|marzo|март)'), @('Quel jour|Which day|Che giorno|Qué día|Какого числа', '15'), @('bien ça|this right|È giusto|Está bien|Всё верно', "(C'est parti !|Let's go!|Si parte!|¡Vamos!|Поехали!)"))) {
         if ($t -match $q[0]) { $m = [regex]::Match($t.Replace('&apos;', "'").Replace('&#39;', "'"), 'text="' + $q[1] + '"[^>]*?bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', 'IgnoreCase')
             if ($m.Success) { $g = $m.Groups; $n = $g.Count; A shell input tap (([int]$g[$n - 4].Value + [int]$g[$n - 2].Value) / 2) (([int]$g[$n - 3].Value + [int]$g[$n - 1].Value) / 2) | Out-Null } }
