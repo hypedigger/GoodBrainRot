@@ -169,6 +169,7 @@ internal object HoleKinds : KindBook {
 
     @Volatile var ready = false; private set
     @Volatile var refined = false; private set
+    fun forget() = synchronized(close) { refined = false; close.fill(null) }
     /** Les modèles extra-fins, préparés après tout le reste : le jeu s'affiche sans les attendre. */
     fun refine() = synchronized(close) {      // (son propre verrou : un lieu qui s'ouvre n'attend pas)
         if (refined) return@synchronized
