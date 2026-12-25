@@ -1,5 +1,9 @@
 # Nouveautés — GoodBrainRot
 
+## 8.1 — 2026-12-25
+- **Le petit laboratoire :** quatre expériences à toucher, à rater et à recommencer. Le volcan de mousse, les aimants et la limaille de fer, l'arc-en-ciel du prisme, et ce qui flotte ou ce qui coule.
+- **À la maison :** une carte explique comment refaire certaines expériences pour de vrai, avec un grand.
+
 ## 8.0 — 2026-12-25
 - **Une troisième île, l'île aux merveilles.** Elle flotte au large, reliée par un chemin de galets : le nid du dragon y a déménagé, avec quatre nouveaux jeux autour de lui.
 - **Balai volant :** un jeune magicien traverse des ruines, des bois et des châteaux ; on garde le doigt posé pour monter, on le lève pour descendre.
