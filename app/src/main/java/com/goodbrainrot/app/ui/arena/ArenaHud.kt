@@ -50,6 +50,9 @@ import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.boundsInWindow
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -78,7 +81,7 @@ private val GOLD = Color(0xFFF0B63A)
 /** Tout ce qui se joue au-dessus de la scène ; [oneButton] : un seul bouton qui fait ce qu'il faut (petits) ; [teach] : premiers matchs, la voix dit quoi faire. */
 @Composable
 internal fun ArenaHud(scene: ArenaScene, mine: Buddy, foe: Buddy, oneButton: Boolean, teach: Boolean, wide: Boolean, room: Dp) {
-    val tick = remember { mutableLongStateOf(0L) }
+    val tick = remember { mutableLongStateOf(0L) }; val view = LocalView.current
     var banner by remember { mutableStateOf<Shout?>(null) }; var bannerId by remember { mutableIntStateOf(0) }
     var power by remember { mutableStateOf(Power.START) }; var phase by remember { mutableStateOf(Phase.INTRO) }
     LaunchedEffect(scene) { while (true) withFrameNanos { t ->
@@ -93,8 +96,8 @@ internal fun ArenaHud(scene: ArenaScene, mine: Buddy, foe: Buddy, oneButton: Boo
     val key: Dp = if (wide) minOf(112.dp, room * 0.30f) else if (room < 380.dp) 104.dp else if (room > 700.dp) 150.dp else 122.dp
     Box(Modifier.fillMaxSize()) {
         // les jauges, sous la barre du haut ; elles laissent la place à la fête
-        if (phase != Phase.PARTY) Row(Modifier.align(Alignment.TopCenter).padding(top = if (wide) 6.dp else 62.dp, start = if (wide) 70.dp else 12.dp, end = 12.dp).widthIn(max = if (wide) 860.dp else 640.dp).fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(if (wide) maxOf(110.dp, room * 0.42f) else 12.dp)) {
-            Giggle(mine, tick, { scene.laughMe }, { scene.energy }, false, Modifier.weight(1f)); Giggle(foe, tick, { scene.laughFoe }, { scene.foeEnergy }, true, Modifier.weight(1f))
+        if (phase != Phase.PARTY) Row(Modifier.align(Alignment.TopCenter).onGloballyPositioned { val all = view.height; if (all > 0) scene.roof = (it.boundsInWindow().bottom / all).coerceIn(0f, 0.4f) }.padding(top = if (wide) 2.dp else 62.dp, start = if (wide) 70.dp else 12.dp, end = 12.dp).widthIn(max = if (wide) 860.dp else 640.dp).fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(if (wide) maxOf(110.dp, room * 0.42f) else 12.dp)) {
+            Giggle(mine, tick, { scene.laughMe }, { scene.energy }, false, wide, Modifier.weight(1f)); Giggle(foe, tick, { scene.laughFoe }, { scene.foeEnergy }, true, wide, Modifier.weight(1f))
         }
         // l'annonce : de quel pouvoir il s'agit, et d'où il vient
         banner?.let { b -> key(bannerId) { Banner(b, if (wide) Modifier.align(Alignment.BottomCenter).padding(bottom = 14.dp, start = key * 1.3f, end = key * 1.3f) else Modifier.align(Alignment.TopCenter).padding(top = 128.dp, start = 14.dp, end = 14.dp)) } }
@@ -111,22 +114,34 @@ internal fun ArenaHud(scene: ArenaScene, mine: Buddy, foe: Buddy, oneButton: Boo
 
 /** La jauge de fou rire : elle monte et se met à trembler ; pleine, on s'envole. */
 @Composable
-private fun Giggle(who: Buddy, tick: State<Long>, laugh: () -> Float, energy: () -> Float, right: Boolean, modifier: Modifier) {
+private fun Giggle(who: Buddy, tick: State<Long>, laugh: () -> Float, energy: () -> Float, right: Boolean, slim: Boolean, modifier: Modifier) {
     val c = Color(COATS[who.coat].main or 0xFF000000)
-    Column(modifier.menuGlass(16.dp).padding(horizontal = 9.dp, vertical = 5.dp), horizontalAlignment = if (right) Alignment.End else Alignment.Start) {
-        QuizText(stringResource(who.kind.label), maxSp = 14f, color = ArenaInk, modifier = Modifier.heightIn(max = 20.dp))
-        Canvas(Modifier.fillMaxWidth().height(24.dp)) {
-            val t = tick.value / 1e9f; val k = laugh().coerceIn(0f, 1f); val h = 15.dp.toPx(); val hot = ((k - 0.62f) / 0.38f).coerceIn(0f, 1f); val y = (size.height - h) / 2f + hot * 1.4.dp.toPx() * sin(t * 46f); val mouth = 21.dp.toPx(); val w = size.width - mouth * 0.6f; val x0 = if (right) mouth * 0.6f else 0f
-            drawRoundRect(Color(0x33402A5C), Offset(x0, y), Size(w, h), CornerRadius(h / 2f)); val f = (w * k).coerceAtLeast(if (k > 0.01f) h else 0f)
-            if (f > 0f) { val x = if (right) x0 + w - f else x0; drawRoundRect(Brush.verticalGradient(listOf(lerp(Color(0xFFFFE27A), Color(0xFFFF9DB8), hot), lerp(Color(0xFFD99A2B), Color(0xFFFF4F7F), hot)), startY = y, endY = y + h), Offset(x, y), Size(f, h), CornerRadius(h / 2f)); drawRoundRect(Color(0x66FFFFFF), Offset(x + h * 0.35f, y + h * 0.18f), Size((f - h * 0.7f).coerceAtLeast(0f), h * 0.22f), CornerRadius(h)) }
-            drawRoundRect(Color.White, Offset(x0, y), Size(w, h), CornerRadius(h / 2f), style = Stroke(1.6.dp.toPx()))
-            // au bout, une bouche qui rit de plus en plus grand
-            val cx = if (right) mouth * 0.5f else size.width - mouth * 0.5f; val cy = size.height / 2f; val r = mouth * (0.44f + 0.10f * hot * abs(sin(t * 14f)))
-            drawCircle(Color.White, r + 1.6.dp.toPx(), Offset(cx, cy)); drawCircle(c, r, Offset(cx, cy)); val m = r * (0.35f + 0.5f * k)
-            drawPath(Path().apply { moveTo(cx - r * 0.62f, cy - r * 0.18f); lineTo(cx + r * 0.62f, cy - r * 0.18f); quadraticTo(cx + r * 0.55f, cy - r * 0.18f + m, cx, cy - r * 0.18f + m); quadraticTo(cx - r * 0.55f, cy - r * 0.18f + m, cx - r * 0.62f, cy - r * 0.18f); close() }, Color(0xFF7E1B2E))
-        }
-        Canvas(Modifier.fillMaxWidth().height(5.dp)) { val k = energy().coerceIn(0f, 1f); tick.value; val r = CornerRadius(size.height / 2f); drawRoundRect(Color(0x26402A5C), size = size, cornerRadius = r); val w = size.width * k; drawRoundRect(if (k >= 1f) GOLD else Color(0xFF5E9C78), Offset(if (right) size.width - w else 0f, 0f), Size(w, size.height), r) }
+    val name = stringResource(who.kind.label)
+    // écran couché : le nom à côté de la jauge, pour laisser la hauteur au jeu
+    if (slim) Row(modifier.menuGlass(14.dp).padding(horizontal = 9.dp, vertical = 2.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        if (!right) QuizText(name, maxSp = 14f, color = ArenaInk, modifier = Modifier.heightIn(max = 20.dp))
+        Column(Modifier.weight(1f)) { Bars(c, tick, laugh, energy, right) }
+        if (right) QuizText(name, maxSp = 14f, color = ArenaInk, modifier = Modifier.heightIn(max = 20.dp))
+    } else Column(modifier.menuGlass(16.dp).padding(horizontal = 9.dp, vertical = 5.dp), horizontalAlignment = if (right) Alignment.End else Alignment.Start) {
+        QuizText(name, maxSp = 14f, color = ArenaInk, modifier = Modifier.heightIn(max = 20.dp))
+        Bars(c, tick, laugh, energy, right)
     }
+}
+
+/** Le fou rire (grande barre et sa bouche), puis l'élan du pouvoir (filet). */
+@Composable
+private fun Bars(c: Color, tick: State<Long>, laugh: () -> Float, energy: () -> Float, right: Boolean) {
+    Canvas(Modifier.fillMaxWidth().height(24.dp)) {
+        val t = tick.value / 1e9f; val k = laugh().coerceIn(0f, 1f); val h = 15.dp.toPx(); val hot = ((k - 0.62f) / 0.38f).coerceIn(0f, 1f); val y = (size.height - h) / 2f + hot * 1.4.dp.toPx() * sin(t * 46f); val mouth = 21.dp.toPx(); val w = size.width - mouth * 0.6f; val x0 = if (right) mouth * 0.6f else 0f
+        drawRoundRect(Color(0x33402A5C), Offset(x0, y), Size(w, h), CornerRadius(h / 2f)); val f = (w * k).coerceAtLeast(if (k > 0.01f) h else 0f)
+        if (f > 0f) { val x = if (right) x0 + w - f else x0; drawRoundRect(Brush.verticalGradient(listOf(lerp(Color(0xFFFFE27A), Color(0xFFFF9DB8), hot), lerp(Color(0xFFD99A2B), Color(0xFFFF4F7F), hot)), startY = y, endY = y + h), Offset(x, y), Size(f, h), CornerRadius(h / 2f)); drawRoundRect(Color(0x66FFFFFF), Offset(x + h * 0.35f, y + h * 0.18f), Size((f - h * 0.7f).coerceAtLeast(0f), h * 0.22f), CornerRadius(h)) }
+        drawRoundRect(Color.White, Offset(x0, y), Size(w, h), CornerRadius(h / 2f), style = Stroke(1.6.dp.toPx()))
+        // au bout, une bouche qui rit de plus en plus grand
+        val cx = if (right) mouth * 0.5f else size.width - mouth * 0.5f; val cy = size.height / 2f; val r = mouth * (0.44f + 0.10f * hot * abs(sin(t * 14f)))
+        drawCircle(Color.White, r + 1.6.dp.toPx(), Offset(cx, cy)); drawCircle(c, r, Offset(cx, cy)); val m = r * (0.35f + 0.5f * k)
+        drawPath(Path().apply { moveTo(cx - r * 0.62f, cy - r * 0.18f); lineTo(cx + r * 0.62f, cy - r * 0.18f); quadraticTo(cx + r * 0.55f, cy - r * 0.18f + m, cx, cy - r * 0.18f + m); quadraticTo(cx - r * 0.55f, cy - r * 0.18f + m, cx - r * 0.62f, cy - r * 0.18f); close() }, Color(0xFF7E1B2E))
+    }
+    Canvas(Modifier.fillMaxWidth().height(5.dp)) { val k = energy().coerceIn(0f, 1f); tick.value; val r = CornerRadius(size.height / 2f); drawRoundRect(Color(0x26402A5C), size = size, cornerRadius = r); val w = size.width * k; drawRoundRect(if (k >= 1f) GOLD else Color(0xFF5E9C78), Offset(if (right) size.width - w else 0f, 0f), Size(w, size.height), r) }
 }
 
 /** Gros bouton rond : il réagit dès que le doigt se pose. */

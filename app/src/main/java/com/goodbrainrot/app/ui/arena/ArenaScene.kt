@@ -25,6 +25,8 @@ import kotlin.math.tan
 import kotlin.random.Random
 
 private const val TAU = 6.2831853f
+/** Hauteur du plus grand objet tenu à bout de bras. */
+private const val HELD = 2.27f
 
 /** Ce que l'écran montre au-dessus de la scène. */
 internal enum class Phase { PET, INTRO, FIGHT, PARTY }
@@ -52,6 +54,8 @@ internal class ArenaScene(first: Buddy, growth: Int, private val picture: (Strin
     @Volatile var petX = 0f; @Volatile var petY = 0f; @Volatile var petZoom = 1f
     /** Match : décalage vertical du sujet, pour laisser la place aux boutons. */
     @Volatile var fightY = 0f
+    /** Part de l'écran prise en haut par les jauges : ce qui se joue reste dessous. */
+    @Volatile var roof = 0f
     /** Pour les captures : fige le rythme. */
     @Volatile var tempo = 1f
     override val matter get() = ForestShaders.WILD_FS
@@ -314,7 +318,8 @@ internal class ArenaScene(first: Buddy, growth: Int, private val picture: (Strin
         if (s != null) { fx = (meRig.x + foeRig.x) * 0.5f * 0.6f; val hi = max(meRig.y, foeRig.y).coerceAtMost(2f); fy += hi * (if (asp > 1f) 0.62f else 0.16f); if (phase == Phase.PARTY) { val w = if (s.won) meRig else foeRig; val q = sstep(0.9f, 2.0f, party); val l = if (s.won) foeRig else meRig; fx = (w.x + (l.x - w.x) * 0.36f) * q; z = if (asp > 1f) 1.02f + 0.16f * q else 1.02f; fy = 1.02f } else { val gap = abs(meRig.x - foeRig.x); z = 0.93f + 0.07f * sstep(0.9f, 1.4f, gap) + 0.22f * sstep(1.45f, 2.1f, max(meRig.size, foeRig.size)); if (phase == Phase.INTRO) z = 1.12f - 0.12f * sstep(0f, 2.2f, intro) } }
         z *= show.wide
         // un numéro très haut : on recule juste assez pour le contenir, sans lâcher le sol
-        if (show.tall > 0f && k > 0.9f) { val h = max(1.70f / asp, 1.58f) * z; if (show.tall > fy + h * (1f - fightY)) { val low = 0.86f - 1.58f * (1f + fightY); val hh = (show.tall - low) / 2f; if (hh > h) z *= hh / h; fy = show.tall - max(hh, h) * (1f - fightY) } }
+        val held = if (phase == Phase.FIGHT || phase == Phase.INTRO) HELD * max(1f, max(meRig.size, foeRig.size)) + max(meRig.y, foeRig.y).coerceIn(0f, 2f) else 0f; val tall = max(show.tall, held)
+        if (tall > 0f && k > 0.9f) { val h = max(1.70f / asp, 1.58f) * z; val up = 1f - fightY - 2f * roof; if (tall > fy + h * up) { val low = 0.86f - 1.58f * (1f + fightY); val hh = (tall - low) / (up + 1f + fightY); if (hh > h) z *= hh / h; fy = tall - max(hh, h) * up } }
         focusX += (fx - focusX) * (1f - exp(-dt * 4f)); focusY += (fy - focusY) * (1f - exp(-dt * 4f)); zoom += (z - zoom) * (1f - exp(-dt * 5f))
         val dF = max(1.29f / (th * asp), 1.32f / th) * zoom
         val dP = max(0.98f / (th * asp), 1.05f / th) * petZoom

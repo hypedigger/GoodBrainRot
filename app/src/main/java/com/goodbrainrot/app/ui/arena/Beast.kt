@@ -26,12 +26,11 @@ import kotlin.math.pow
 import kotlin.math.sin
 import kotlin.math.sqrt
 
-/** Maillage à peau souple dont les [furry] premiers indices portent du poil : eux seuls sont dessinés en couches. */
+/** Maillage à peau souple dont les [long] puis [short] premiers indices portent du poil : eux seuls sont dessinés en couches. */
 internal class PeltMesh(v: FloatArray, ix: ShortArray, w: FloatArray, val long: Int, val short: Int, private val nude: Int) : SkinMesh(v, ix, w) {
     /** La peau (poilue ou nue), puis tout le reste : truffe, yeux, griffes, étoffe. */
     fun hide() { val c = long + short + nude; if (c > 0) GLES20.glDrawElements(GLES20.GL_TRIANGLES, c, GLES20.GL_UNSIGNED_SHORT, 0) }
     fun worn() { val c = long + short + nude; if (count > c) GLES20.glDrawElements(GLES20.GL_TRIANGLES, count - c, GLES20.GL_UNSIGNED_SHORT, c * 2) }
-    val furry get() = long + short
     /** Les [n] couches du poil long, ou du poil ras rangé derrière lui ; le maillage doit être lié. */
     fun shells(n: Int, ras: Boolean) { val c = if (ras) short else long; if (c > 0) GLES30.glDrawElementsInstanced(GLES20.GL_TRIANGLES, c, GLES20.GL_UNSIGNED_SHORT, if (ras) long * 2 else 0, n) }
 }

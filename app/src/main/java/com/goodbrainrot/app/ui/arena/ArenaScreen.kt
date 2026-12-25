@@ -176,6 +176,7 @@ fun ArenaScreen(onBack: () -> Unit, onOpenActivity: (String) -> Unit, onOpenRewa
     val pause = rememberGamePause(playing)
 
     val title = stringResource(R.string.activity_arena)
+    com.goodbrainrot.app.ui.DarkEdges()
     BoxWithConstraints(Modifier.fillMaxSize()) {
         val wide = maxWidth > maxHeight; val h = maxHeight; val w = maxWidth
         LaunchedEffect(page, wide) {
