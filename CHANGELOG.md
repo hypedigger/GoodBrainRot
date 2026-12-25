@@ -1,5 +1,10 @@
 # Nouveautés — GoodBrainRot
 
+## 7.9 — 2026-12-25
+- **L'arène change de monde.** Finis les jouets en plastique : de vrais animaux au pelage doux se retrouvent dans une clairière de forêt, au soleil, ou la nuit dans un jardin aux lanternes.
+- **Fougère, champignon, pomme de pin :** les copains se chamaillent avec ce qu'ils trouvent dans la forêt, et tout le monde finit par rire.
+- **Dix copains à habiller**, avec des écharpes, des couronnes de feuilles et des chapeaux de champignon.
+
 ## 7.8 — 2026-12-25
 - **« Ailes de braise » embellie :** l'enfant est plus grand sur son dragon, les cheveux et l'écharpe au vent. Il lève les bras en passant les anneaux, et on le voit de face au décollage et à l'atterrissage.
 - **Couché, on voit le dragon en entier :** son corps ne sort plus du bas de l'écran.
