@@ -59,4 +59,14 @@ class BroomFlightTest {
                 if (whole && (q.x - f.x) / f.speed < BroomFlight.seen(m.gentle)) first.getOrPut(q.n) { (q.x - f.x) / f.speed } else if (!whole && (q.x - f.x) / f.speed > 0.6f) first.remove(q.n) }
             assertTrue(first.size >= 3); for ((n, t) in first) assertTrue("asp $asp mode ${m.id} arches $n seen $t s before", t >= need) }
     }
+
+    /** Les calculs du vol : toujours du niveau de l'enfant, toujours connus de la voix, et assez variés. */
+    @Test fun sumsAreAllSpoken() {
+        val listed = (BroomSums.PLUS + " " + BroomSums.MINUS + " " + BroomSums.HOLE).split(" "); assertEquals(listed.size, listed.toSet().size)
+        val seen = HashSet<String>()
+        for (level in 1..3) { val rnd = kotlin.random.Random(level); val last = ArrayDeque<String>(); val here = HashSet<String>()
+            repeat(3000) { i -> val before = last.toList(); val k = BroomSums.key(BroomSums.next(level, i, last, rnd)); assertTrue(k, k in listed && k !in before); here += k }
+            assertTrue("level $level: ${here.size}", here.size >= 20); seen += here }
+        assertEquals(listed.toSet(), seen)
+    }
 }
