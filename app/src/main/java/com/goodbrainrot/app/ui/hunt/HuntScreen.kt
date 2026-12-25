@@ -98,6 +98,7 @@ import com.goodbrainrot.app.findActivity
 import com.goodbrainrot.app.ui.BackButton
 import com.goodbrainrot.app.ui.EndButton
 import com.goodbrainrot.app.ui.EndIcon
+import com.goodbrainrot.app.ui.EyeKey
 import com.goodbrainrot.app.ui.KeepFullFrameRate
 import com.goodbrainrot.app.ui.ParentSheet
 import com.goodbrainrot.app.ui.PurseChip
@@ -112,6 +113,7 @@ import com.goodbrainrot.app.ui.fx.Party
 import com.goodbrainrot.app.ui.fx.partyStage
 import com.goodbrainrot.app.ui.menuGlass
 import com.goodbrainrot.app.ui.quizPaper
+import com.goodbrainrot.app.ui.rememberEye
 import com.goodbrainrot.app.ui.shopGoals
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
@@ -141,9 +143,13 @@ fun HuntScreen(onBack: () -> Unit, onOpenActivity: (String) -> Unit) {
     val context = LocalContext.current; val owner = LocalLifecycleOwner.current; val scope = rememberCoroutineScope(); val root = LocalView.current
     val rules = remember { AgeRules.of(Profiles.current().age).hunt }
     val game = remember { HuntGame(rules) { Random.nextInt(it) }.also { it.next(HuntBook.found) } }
-    val watcher = remember { Watcher() }; val camera = remember { HuntCamera(context, watcher) }; val can = remember { HuntCamera.back(context) != null }
+    val watcher = remember { Watcher() }; val eye = rememberEye(front = false); val can = eye != null; val camera = remember(eye) { HuntCamera(context, eye, watcher) }
     var cam by remember { mutableStateOf(can && HuntBook.place == "cam" && granted(context)) }
-    var sheet by remember { mutableStateOf(if (can && !cam && HuntBook.place != "room" && !Settings.babyMode.value) Sheet.ASK else Sheet.NONE) }
+    fun propose() = if (can && !cam && HuntBook.place != "room" && !Settings.babyMode.value) Sheet.ASK else Sheet.NONE
+    var sheet by remember { mutableStateOf(propose()) }; var refused by remember { mutableStateOf(false) }
+    // (la liste des caméras a mis du temps à venir)
+    val late = remember { !can }; LaunchedEffect(can) { if (can && late) { if (HuntBook.place == "cam" && granted(context)) cam = true else sheet = propose() } }
+    LaunchedEffect(refused) { if (refused) { delay(9000); refused = false } }
     var asked by remember { mutableStateOf(0L) }; var front by remember { mutableStateOf(false) }
     var room by remember { mutableStateOf<HuntRoom?>(null) }; val pan = remember(room) { room?.let { RoomPan(it.w.toFloat(), it.h.toFloat()) } }
     var texture by remember { mutableStateOf<TextureView?>(null) }
@@ -167,14 +173,14 @@ fun HuntScreen(onBack: () -> Unit, onOpenActivity: (String) -> Unit) {
         sheet = if (silent) Sheet.BLOCKED else Sheet.NONE
     }
     fun useCamera() { if (granted(context)) { HuntBook.place = "cam"; cam = true; sheet = Sheet.NONE } else { asked = SystemClock.uptimeMillis(); ask.launch(Manifest.permission.CAMERA) } }
-    DisposableEffect(owner) {
+    DisposableEffect(owner, camera) {
         Sfx.prefer("vv_ui", "vv_pick", "vv_star", "gz_coin")
         val obs = LifecycleEventObserver { _, e ->
             if (e == Lifecycle.Event.ON_PAUSE) { front = false; camera.close(); Tts.stop() }
             if (e == Lifecycle.Event.ON_RESUME) { front = true; if (granted(context)) { if (sheet == Sheet.BLOCKED) useCamera() } else cam = false } }
         owner.lifecycle.addObserver(obs); onDispose { owner.lifecycle.removeObserver(obs); camera.close(); Tts.stop() }
     }
-    LaunchedEffect(cam, front) { watcher.forget(); live = false; if (cam && front) camera.open() else camera.close() }
+    LaunchedEffect(cam, front, camera) { watcher.forget(); live = false; if (cam && front) camera.open() else camera.close() }
     LaunchedEffect(cam) { game.drawn = !cam; root.keepScreenOn = cam; if (!cam && room == null) room = withContext(Dispatchers.IO) { HuntRoom.load(context.resources) } }
     DisposableEffect(Unit) { onDispose { root.keepScreenOn = false } }
     // le découpage tourne une fois à vide : le premier objet n'attend pas
@@ -222,7 +228,7 @@ fun HuntScreen(onBack: () -> Unit, onOpenActivity: (String) -> Unit) {
         var t0 = withFrameNanos { it }; var calm = 0f; var shown: Reading? = null; var turned = 0f
         while (true) {
             val t = withFrameNanos { it }; val dt = ((t - t0) / 1e9f).coerceIn(0f, 0.1f); t0 = t; clock.floatValue += dt
-            if (cam) { live = camera.live; if (camera.failed) { cam = false; continue }; turned += dt; if (turned > 0.5f) { turned = 0f; texture?.let { camera.fit(it) } } }     // (un demi-tour ne prévient personne)
+            if (cam) { live = camera.live; if (camera.failed) { cam = false; refused = true; continue }; turned += dt; if (turned > 0.5f) { turned = 0f; texture?.let { camera.fit(it) } } }     // (un demi-tour ne prévient personne)
             else if (pan != null) { pan.step(dt); ring.value = Offset(pan.sx, pan.sy); live = watcher.seen != null }
             watcher.wantsRound = game.quest.ask == Ask.ROUND
             if (!cam && pan?.moving == true && !busy) { warm.floatValue *= 0.9f; game.rest(dt); fill.floatValue = game.fill; continue }
@@ -238,7 +244,7 @@ fun HuntScreen(onBack: () -> Unit, onOpenActivity: (String) -> Unit) {
             if (r?.name != shown?.name || r?.maybe != shown?.maybe || r?.tone != shown?.tone) { calm += dt; if (calm > 0.16f) { shown = r; calm = 0f } } else calm = 0f
             val s = shown; val text = if (s?.name != null) context.getString(labelOf(s.name, s.tone)) else s?.maybe?.let { m -> context.getString(R.string.hunt_or, names[m.first], (names[m.second] ?: "").lowercase()) }
             if (text != chip.first || text != null && r != null && r.rgb != chip.second) chip = text to (r?.rgb ?: 0)
-            val hint = when { game.dark > 1.5f -> R.string.hunt_dark; !cam && !moved -> R.string.hunt_drag; cam && game.lost > 5f -> if (game.quest.ask == Ask.ROUND) R.string.hunt_front else R.string.hunt_closer; else -> null }
+            val hint = when { refused -> R.string.cam_busy; game.dark > 1.5f -> R.string.hunt_dark; !cam && !moved -> R.string.hunt_drag; cam && game.lost > 5f -> if (game.quest.ask == Ask.ROUND) R.string.hunt_front else R.string.hunt_closer; else -> null }
             if (hint != tip) tip = hint
             if (caught) take()
         }
@@ -278,7 +284,7 @@ fun HuntScreen(onBack: () -> Unit, onOpenActivity: (String) -> Unit) {
                     // téléphone couché : la place manque dessous, le nom se met à côté du rond
                     if (lie && !large) { val at = ring.value.x + r * 1.25f; translationX = if (at + size.width < wpx * 0.84f) at else ring.value.x - r * 1.25f - size.width; translationY = -size.height / 2f }
                     else translationX = (ring.value.x - size.width / 2f).coerceIn(0f, (wpx - size.width).coerceAtLeast(0f)) }.menuGlass(16.dp).padding(start = if (advice != null) 14.dp else 8.dp, end = 14.dp, top = 5.dp, bottom = 5.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    if (advice == null) Canvas(Modifier.size(24.dp)) { drawCircle(Color.White); drawCircle(Color(chip.second), size.minDimension * 0.42f) }; QuizText(under, 19f, color = INK) } }
+                    if (advice == null) Canvas(Modifier.size(24.dp)) { drawCircle(Color.White); drawCircle(Color(chip.second), size.minDimension * 0.42f) }; QuizText(under, 19f, Modifier.weight(1f, fill = false), maxLines = if (advice != null) 2 else 1, color = INK) } }
             if (flash.value > 0.01f) Box(Modifier.fillMaxSize().alpha(flash.value).background(Color.White))
             fresh?.let { f -> Sticker(f, r) { home.value - stage.value } }
         }
@@ -290,7 +296,8 @@ fun HuntScreen(onBack: () -> Unit, onOpenActivity: (String) -> Unit) {
                 BackButton(onBack = onBack)
                 Box(Modifier.weight(1f), contentAlignment = Alignment.Center) { if (room1 && !paused) Banner(game, line, no, low, big) }
                 PurseChip(height = 42.dp) { onOpenActivity(Routes.album()) }
-                if (can) Small(stringResource(if (cam) R.string.hunt_room else R.string.hunt_use_camera), { SoundEngine.playUi(); if (cam) { HuntBook.place = "room"; cam = false } else if (granted(context)) useCamera() else sheet = Sheet.ASK }) { if (cam) house() else lens() }
+                if (can) { if (cam) Small(stringResource(R.string.hunt_room), { SoundEngine.playUi(); HuntBook.place = "room"; cam = false }) { house() }
+                    else EyeKey(stringResource(R.string.hunt_use_camera), { SoundEngine.playUi(); refused = false; if (granted(context)) useCamera() else sheet = Sheet.ASK }) { lens() } }
             }
             if (!paused) {
                 if (!room1) Box(Modifier.fillMaxWidth().padding(top = 60.dp, start = 14.dp, end = 14.dp), contentAlignment = Alignment.TopCenter) { Banner(game, line, no, low, big) }

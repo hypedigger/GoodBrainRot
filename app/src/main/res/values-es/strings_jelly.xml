@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="activity_jelly">Los Gominimales</string>
-    <string name="place_jelly">Gominimales</string>
     <string name="jelly_level">Nivel %1$d</string>
     <string name="jelly_calm">Modo tranquilo</string>
     <string name="jelly_next">Siguiente</string>

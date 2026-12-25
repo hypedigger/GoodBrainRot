@@ -40,6 +40,8 @@ internal class TossScene(first: TossWorld) : ToyScene {
     private val spring = FloatArray(8); private val speed = FloatArray(8)
     private var time = 0f; private var fresh = true; private var play = 0f
     private var cx = 0f; private var cy = 1.4f; private var cd = 8f; private var blink = 2f; private var joy = 0f; private var twist = 0f; private var crumb = 0f; private var squash = 0f
+    /** D'où part l'image quand elle revient au yéti, et de quel côté elle regarde. */
+    private var bx = 0f; private var by = 0f; private var bd = 0f; private var from = TossPhase.READY; private var side = 0.10f
 
     override fun build() = TossArt.jobs()
     override fun ready(m: List<ToyMesh>) { this.m = m }
@@ -74,10 +76,17 @@ internal class TossScene(first: TossWorld) : ToyScene {
         // écran debout : le sujet descend un peu, le bas de l'image ne reste pas vide
         tall = aspect < 1f; val high = ty + if (tall && !ready) td * 0.05f else 0f
         val r = if (w.phase == TossPhase.FLY) 6.5f else 2.6f
-        if (fresh) { cx = tx; cy = high; cd = td } else { cx = ease(cx, tx, r, dt); cy = ease(cy, high, if (fly) 4.5f else 3f, dt); cd = ease(cd, td, 2.4f, dt) }
+        val lean = if (fly) -0.20f else 0.10f; side = if (fresh) lean else ease(side, lean, 4f, dt)
+        if (fresh) { cx = tx; cy = high; cd = td }
+        if (w.phase == TossPhase.BACK && from != TossPhase.BACK) { bx = cx; by = cy; bd = cd }
+        from = w.phase
+        if (w.phase == TossPhase.BACK) {
+            // un seul geste, doux au départ et à l'arrivée, qui finit pile à sa place quelle que soit la distance
+            val u = w.travel; val k = u * u * u * (u * (6f * u - 15f) + 10f); cx = bx + (tx - bx) * k; cy = by + (high - by) * k; cd = bd + (td - bd) * k
+        } else if (!fresh) { cx = ease(cx, tx, r, dt); cy = ease(cy, high, if (fly) 4.5f else 3f, dt); cd = ease(cd, td, 2.4f, dt) }
         fresh = false
         val cam = g.cam; cam.fov = FOV; cam.at[0] = cx; cam.at[1] = cy; cam.at[2] = 0f
-        cam.eye[0] = cx + cd * (if (fly) -0.20f else 0.10f) + 0.15f * sin(time * 0.4f); cam.eye[1] = max(cy + cd * 0.13f, 1.3f); cam.eye[2] = cd * 0.985f; cam.solve(aspect); span = cd * t * aspect * 1.25f + 2f
+        cam.eye[0] = cx + cd * side + 0.15f * sin(time * 0.4f); cam.eye[1] = max(cy + cd * 0.13f, 1.3f); cam.eye[2] = cd * 0.985f; cam.solve(aspect); span = cd * t * aspect * 1.25f + 2f
         light(g); pose(dt, g); trail(dt, g)
     }
 
@@ -167,8 +176,8 @@ internal class TossScene(first: TossWorld) : ToyScene {
     private fun ball(g: ToyGfx) {
         if (w.phase == TossPhase.READY) { at(TossWorld.START_X - ASIDE, 0.74f + 0.03f * sin(time * 2f), 0.7f); Matrix.rotateM(a, 0, time * 14f, 0f, 1f, 0f); sc(a, 0.42f); g.draw(m[TMesh.BALL], a); return }
         if (w.whiff > 0.75f) return
-        val s = w.radius * (if (w.phase == TossPhase.WIND) min(1f, w.t / 0.12f) else 1f); val q = if (w.phase == TossPhase.FLY) 1f - 0.24f * squash * sin(squash * PI.toFloat()) else 1f
-        at(w.x - (if (w.phase == TossPhase.WIND) ASIDE * (1f - play) else 0f), w.y, if (w.phase == TossPhase.WIND) 0.7f * (1f - play) else 0f); Matrix.scaleM(a, 0, 1f / q, q, 1f / q); Matrix.rotateM(a, 0, -w.spin * 57.3f % 360f, 0f, 0f, 1f); sc(a, s); g.draw(m[TMesh.BALL], a)
+        val s = w.radius * (if (w.phase == TossPhase.BACK && w.t < TossWorld.TRAVEL) 0f else if (w.phase == TossPhase.BACK) min(1f, (w.t - TossWorld.TRAVEL) / 0.25f) else 1f).coerceAtLeast(0.01f); val q = if (w.phase == TossPhase.FLY) 1f - 0.24f * squash * sin(squash * PI.toFloat()) else 1f
+        at(w.x - (if (w.phase == TossPhase.WIND || w.phase == TossPhase.BACK) ASIDE * (1f - play) else 0f), w.y, if (w.phase == TossPhase.WIND || w.phase == TossPhase.BACK) 0.7f * (1f - play) else 0f); Matrix.scaleM(a, 0, 1f / q, q, 1f / q); Matrix.rotateM(a, 0, -w.spin * 57.3f % 360f, 0f, 0f, 1f); sc(a, s); g.draw(m[TMesh.BALL], a)
     }
     private fun at(x: Float, y: Float, z: Float) { Matrix.setIdentityM(a, 0); Matrix.translateM(a, 0, x, y, z) }
     private fun sc(q: FloatArray, s: Float) = Matrix.scaleM(q, 0, s, s, s)

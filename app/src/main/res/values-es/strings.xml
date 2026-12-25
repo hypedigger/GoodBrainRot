@@ -17,7 +17,7 @@
     <string name="activity_shape">Las formas</string>
     <string name="activity_mama">Mamá y bebé</string>
     <string name="activity_bubbles">Las burbujas</string>
-    <string name="activity_boat">Turbo Ola</string>
+    <string name="activity_boat">Turbo Lancha</string>
     <string name="boat_minimap">Minimapa</string>
     <string name="boat_starfish_count">Estrellas de mar: %1$d de %2$d</string>
     <string name="boat_minimap_desc">Mapa del circuito</string>
@@ -29,15 +29,8 @@
     <string name="boat_dpad_desc">Cruceta: izquierda y derecha</string>
     <string name="boat_btn_drift_desc">Botón Derrapa: mantén para derrapar, suelta para el turbo</string>
     <string name="activity_stars">Lluvia de estrellas</string>
-    <string name="activity_jump">Salto a las estrellas</string>
-    <string name="jump_result">Nube alcanzada: %1$d. Estrellas atrapadas: %2$d.</string>
-    <string name="activity_toss">El gran lanzamiento</string>
-    <string name="toss_which">¿Cuál llegó más lejos?</string>
-    <plurals name="toss_metres">
-        <item quantity="one">%d metro</item>
-        <item quantity="many">%d metros</item>
-        <item quantity="other">%d metros</item>
-    </plurals>
+    <string name="activity_jump">La rana saltarina</string>
+    <string name="activity_toss">El lanzamiento del yeti</string>
     <string name="activity_shmup">Crimson Sky</string>
     <string name="activity_vroum">Vroum Vrouuuuuuum</string>
     <string name="activity_garden">Jardinero Zen</string>
@@ -135,7 +128,7 @@
     <string name="tab_general">General</string>
     <string name="language_label">Idioma</string>
     <string name="baby_mode_label">Modo bebé</string>
-    <string name="baby_mode_desc">Bloquea la aplicación en pantalla completa (fijación de pantalla). Para salir de la aplicación: desliza desde abajo hacia arriba y mantén. Para abrir las Opciones desde la pantalla de inicio: mantén pulsado el botón durante 3 segundos.</string>
+    <string name="baby_mode_desc">Bloquea la aplicación en pantalla completa (fijación de pantalla). Para salir de la aplicación: desliza desde abajo hacia arriba y mantén. Para abrir las Opciones desde la pantalla de inicio: mantén pulsado el engranaje durante 3 segundos.</string>
     <string name="parent_gate_hint">Mantén pulsado el botón 3 segundos para abrir las Opciones</string>
     <string name="profile_who_plays">¿Quién juega?</string>
     <string name="profile_add">Añadir un niño</string>
@@ -580,23 +573,9 @@
 
     <!-- Île aux jeux (menu des jeux) -->
     <string name="island_title">La isla de los juegos</string>
-    <string name="island_balloon">Globo aerostático: arrástralo para girar la isla, toca dos veces para volver a la vista inicial</string>
     <string name="island_play">Jugar</string>
-    <string name="place_airport">Aeropuerto</string>
-    <string name="place_circuit">Circuito</string>
-    <string name="place_observatory">Observatorio</string>
-    <string name="place_zen_garden">Jardín zen</string>
-    <string name="place_lagoon">Laguna</string>
-    <string name="place_port">Puerto</string>
-    <string name="place_lighthouse">Faro</string>
     <string name="island_title_2">La isla de las sorpresas</string>
     <string name="island_title_3">La isla de las maravillas</string>
-    <string name="place_snow">Monte de nieve</string>
-    <string name="place_star_tower">Torre de estrellas</string>
-    <string name="place_arena">Arena</string>
-    <string name="place_toy_town">Pueblo</string>
-    <string name="place_meadow">Pradera</string>
-    <string name="place_floating">Isla flotante</string>
     <!-- Jardinier Zen : Atelier (descriptions des outils, caractéristiques) -->
     <string name="gz_ws_d0">Diminuto, pero lo hace lo mejor que puede.</string>
     <string name="gz_ws_d1">Prestadas de la cocina… ¡chis!</string>
@@ -651,7 +630,7 @@
     <string name="learn_level_medium">Medio</string>
     <string name="learn_level_hard">Difícil</string>
     <!-- arena -->
-    <string name="activity_arena">Los Amigos Boing</string>
+    <string name="activity_arena">La arena de los amigos</string>
     <string name="arena_fight">¡A la pista!</string>
     <string name="arena_next_match">Otro combate</string>
     <string name="arena_big_match">¡Gran combate!</string>

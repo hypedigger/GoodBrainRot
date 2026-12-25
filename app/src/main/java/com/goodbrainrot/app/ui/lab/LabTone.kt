@@ -16,8 +16,6 @@ import kotlin.math.sin
 internal class LabTone(private val sr: Int = SR) {
     companion object {
         const val SR = 32000
-        /** Sons nouveaux : muets tant qu'ils n'ont pas été écoutés et acceptés. */
-        const val HEARD = false
         private const val N = 72
     }
     private class Band { var lo = 0f; var ba = 0f; fun run(x: Float, f: Float, q: Float): Float { lo += f * ba; val hi = x - lo - q * ba; ba += f * hi; return ba } }

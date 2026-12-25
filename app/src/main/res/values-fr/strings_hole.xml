@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="activity_hole">Le trou gourmand</string>
-    <string name="place_hole">Le trou sans fond</string>
     <string name="hole_place_castle">Le bourg du château</string>
     <string name="hole_place_beach">La plage du phare</string>
     <string name="hole_place_farm">La ferme du moulin</string>

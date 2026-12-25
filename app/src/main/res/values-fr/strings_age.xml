@@ -12,7 +12,6 @@
     <string name="age_change">Changer l\'âge ou les activités masquées</string>
     <string name="age_no_thanks">Non merci</string>
     <string name="age_done">Terminé</string>
-    <string name="age_remove">Ne pas préciser l\'âge</string>
     <string name="age_hold_short">Maintenir 3 secondes</string>
     <string name="age_hold_hint">Pour les parents : maintenez le bouton 3 secondes</string>
     <string name="age_effect_unset">Toutes les activités sont affichées, avec la difficulté habituelle.</string>

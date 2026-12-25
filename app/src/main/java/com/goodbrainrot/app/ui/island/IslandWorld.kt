@@ -337,7 +337,7 @@ internal class IslandSync {
     @Volatile var tapAt = 0L
     @Volatile var failed = false
 
-    /** Point de vue choisi avec la montgolfière (degrés) : tour autour de l'île, hauteur du regard. */
+    /** Point de vue (degrés) : tour autour de l'île, hauteur du regard. */
     @Volatile var yaw = 0f
     @Volatile var pitch = IslandCam.PITCH
     /** Téléphone penché (-1..1, voir fx.Tilt) : la caméra tourne de quelques degrés autour de l'île, les étiquettes restent en place. */
@@ -345,19 +345,9 @@ internal class IslandSync {
     @Volatile var tiltY = 0f
     /** Lumière de l'heure qu'il est (réglée par l'interface, une fois par seconde). */
     val day = IslandDay().also { it.set(IslandDay.now()) }
-    /** Hauteur d'une étiquette au-dessus de sa pointe, et bande du bas laissée à la montgolfière (fractions de la hauteur de la vue). */
+    /** Hauteur d'une étiquette au-dessus de sa pointe, et bande du bas laissée à la flèche vers l'île voisine (fractions de la hauteur de la vue). */
     @Volatile var labelPad = 0f
     @Volatile var reserve = 0f
-
-    /**
-     * Montgolfière (posée à l'écran) : centre au repos (x en fraction de la largeur, y en fraction de la hauteur), hauteur,
-     * déplacement du doigt (fractions de la hauteur), roulis et tangage (degrés), brûleur (0..1).
-     */
-    @Volatile var balloonOn = false
-    @Volatile var bX = 0.5f; @Volatile var bY = 0.9f; @Volatile var bH = 0.1f
-    @Volatile var bDx = 0f; @Volatile var bDy = 0f; @Volatile var bRoll = 0f; @Volatile var bTilt = 0f; @Volatile var bBurn = 0f
-    @Volatile var bHopAt = 0L
-    @Volatile var dragging = false
 
     /** Décor touché : instant de la dernière tape de chaque élément de [IslandFun.TAPS] (0 = jamais). */
     val decorAt = LongArray(IslandFun.TAPS.size)
@@ -377,12 +367,12 @@ internal class IslandSync {
 }
 
 /**
- * Caméra de l'île : plongée à 3/4, tournée autour du centre de l'île selon le point de vue choisi (montgolfière) ;
+ * Caméra de l'île : plongée à 3/4, tournée autour du centre de l'île selon le point de vue ;
  * distance et décentrage optique calculés pour que l'île tienne dans la zone demandée ; respiration lente et entrée
  * par-dessus. Sans allocation par image.
  *
  * Cadrage : au point de vue d'origine, la boîte utile de l'illustration (inchangé) ; dès qu'on tourne, le plus gros
- * possible tant que les lieux de jeu (zones de toucher et étiquettes) restent à l'écran, au-dessus de la montgolfière,
+ * possible tant que les lieux de jeu (zones de toucher et étiquettes) restent à l'écran, au-dessus de la bande du bas,
  * et l'île (son contour) centrée dans la place libre — les deux cadrages se fondent sur les premiers degrés. Distance
  * et décentrage suivent leur cible en douceur (~0,25 s) : pas de saut de zoom en tournant.
  */
@@ -479,7 +469,7 @@ internal class IslandCam {
         for (i in 0 until site.framed) {
             val pk = places[i].pick
             // en largeur, le cœur de la zone de toucher suffit (l'île remplit l'écran même vue de côté) ; en hauteur,
-            // la zone plus large (la montgolfière et le titre ne doivent pas la masquer)
+            // la zone plus large (la flèche et le titre ne doivent pas la masquer)
             for (c in 0 until 8) {
                 val r = pk[3] * (if (c < 4) 0.12f else 0.6f)
                 val q = c % 4

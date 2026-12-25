@@ -24,6 +24,7 @@ internal object CubeTextures {
     class Layer { val color: ByteBuffer = ByteBuffer.allocateDirect(T * T * 4).order(ByteOrder.nativeOrder()); val bump: ByteBuffer = ByteBuffer.allocateDirect(T * T * 4).order(ByteOrder.nativeOrder()) }
     val layers = arrayOfNulls<Layer>(LAYERS)
     @Volatile var ready = false; private set
+    @Synchronized fun forget() { ready = false; layers.fill(null) }
     @Synchronized fun build() {
         if (ready) return
         val pool = java.util.concurrent.Executors.newFixedThreadPool(3)

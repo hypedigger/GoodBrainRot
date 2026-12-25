@@ -124,7 +124,7 @@ internal class CubeRenderer(private val stage: CubeStage, private val avatar: St
     private fun load(): Boolean {
         if (todo.isEmpty()) {
             if (loaded) return false
-            if (!warm) return true
+            if (!warm || !CubeTextures.ready) return true
             todo += { texCol = layers(); texBmp = layers() }
             for (k in 0 until CubeTextures.LAYERS) todo += { val l = CubeTextures.layers[k]!!; layer(texCol, k, l.color); layer(texBmp, k, l.bump) }
             todo += { for (t in intArrayOf(texCol, texBmp)) { GLES30.glBindTexture(GLES30.GL_TEXTURE_2D_ARRAY, t); GLES30.glGenerateMipmap(GLES30.GL_TEXTURE_2D_ARRAY) } }

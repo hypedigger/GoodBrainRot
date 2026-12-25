@@ -235,6 +235,21 @@ def number_word(lang, n):
 
 
 # Nom de chaque lettre, écrit comme il se prononce dans la langue (un « B. » isolé est trop ambigu pour le moteur).
+# Une lettre, un chiffre ou une couleur dits tout seuls sonnent faux : le quiz les dit dans une petite phrase,
+# la question (« ask ») et la réponse (« card »). Tts.speakIn les retrouve par le mot seul.
+CARRIERS = {
+    "en": {"letter": ("Find the letter {}!", "Here is the letter {}!"), "digit": ("Find the number {}!", "Here is the number {}!"),
+           "color": ("Find the colour {}!", "Look, this is the colour {}!")},
+    "fr": {"letter": ("Trouve la lettre {} !", "Voilà la lettre {} !"), "digit": ("Trouve le chiffre {} !", "Voilà le chiffre {} !"),
+           "color": ("Trouve la couleur {} !", "Regarde, c'est la couleur {} !")},
+    "it": {"letter": ("Trova la lettera {}!", "Ecco la lettera {}!"), "digit": ("Trova il numero {}!", "Ecco il numero {}!"),
+           "color": ("Trova il colore {}!", "Guarda, è il colore {}!")},
+    "es": {"letter": ("¡Busca la letra {}!", "¡Esta es la letra {}!"), "digit": ("¡Busca el número {}!", "¡Este es el número {}!"),
+           "color": ("¡Busca el color {}!", "¡Mira, es el color {}!")},
+    "ru": {"letter": ("Найди букву {}!", "Вот буква {}!"), "digit": ("Найди цифру {}!", "Вот цифра {}!"),
+           "color": ("Найди {} цвет!", "Смотри, это {} цвет!")},
+}
+
 LETTERS = {
     "en": dict(zip("ABCDEFGHIJKLMNOPQRSTUVWXYZ", [
         "A", "bee", "see", "dee", "E", "eff", "gee", "aitch", "I", "jay", "kay", "ell", "em", "en", "oh", "pee",
@@ -371,7 +386,7 @@ def build():
             add(lang, "soft", "digit", str(n), say=word.capitalize() + ".", source="count")
         for r in sorted(k for k in s if k.startswith(("ball_w_", "hole_w_"))):   # « Roulacolle », « Le trou gourmand » : le nom de chaque objet ramassé
             add(lang, "soft", "name", s[r], source=r)
-        for r in ("wing_how", "wing_fire", "wing_door", "wing_cage", "wing_free", "wing_beacon"):   # « Ailes de braise » : les consignes
+        for r in ("wing_how", "wing_fire", "wing_door", "wing_cage", "wing_free", "wing_beacon"):   # « Le vol du dragon » : les consignes
             add(lang, "soft", "prompt", s[r], source=r)
         for r in ("marble_help_build", "marble_help_puzzle", "marble_help_notes", "marble_retry"):   # « La machine à billes » : les consignes
             add(lang, "soft", "prompt", s[r], source=r)
@@ -381,8 +396,8 @@ def build():
             add(lang, "soft", "name" if r.count("_") == 1 or r == "mu_polar_bear" else "prompt", s[r], source=r)
         for r in sorted(k for k in s if k.startswith("house_w_")):       # la maison de BrainRot : le nom de chaque meuble
             add(lang, "soft", "name", s[r], source=r)
-        # « Les Copains Boing » : le titre, les mots du match, et chaque pouvoir gagné ou renforcé
-        for r in ("activity_arena", "arena_hop", "arena_go", "arena_won", "arena_lost", "arena_grown"):
+        # « Les Copains Boing » : les mots du match, et chaque pouvoir gagné ou renforcé
+        for r in ("arena_hop", "arena_go", "arena_won", "arena_lost", "arena_grown"):
             add(lang, "soft", "prompt", s[r], source=r)
         for r in sorted(k for k in s if k.startswith("arena_p_")):
             for t in ("arena_new_power", "arena_stronger"):
@@ -396,7 +411,7 @@ def build():
         for r in sorted(k for k in s if k.startswith(("cube_m_", "cube_plan_"))):   # « Cubidou » : matières et plans
             add(lang, "soft", "name", s[r], source=r)
         for r in sorted(k for k in s if k.startswith("mascot_say_")):   # BrainRot, la mascotte (res/values*/mascot.xml)
-            add(lang, "soft", "prompt", s[r], say=normalize(s[r]), source=r)
+            add(lang, "papa" if r.startswith("mascot_say_party_") else "soft", "prompt", s[r], say=normalize(s[r]), source=r)
         for r in sorted(k for k in s if k.startswith("space_say_")):        # « Le voyage dans l'espace » : un secret par astre
             add(lang, "soft", "prompt", s[r], source=r)
         for r in sorted(k for k in s if k.startswith("lab_say_")):          # « Le petit laboratoire » : consignes, découvertes, « pour de vrai »
@@ -413,7 +428,6 @@ def build():
             for x, y in listed:
                 say = s[r].replace("%1$d", number_word(lang, x)).replace("%2$d", number_word(lang, y))
                 add(lang, "soft", "prompt", s[r].replace("%1$d", str(x)).replace("%2$d", str(y)), say=normalize(say[0].upper() + say[1:] if say[0] != "¿" else "¿" + say[1].upper() + say[2:]), source=f"{r}:{x},{y}")
-        add(lang, "soft", "prompt", s["toss_which"], source="toss_which")   # « Le grand lancer » : la question de fin
         for r in sorted(k for k in s if k.startswith("body_say_")):         # « Le voyage dans le corps » : ce que fait chaque organe
             add(lang, "soft", "prompt", s[r], source=r)
         for r in ("mouth", "throat", "stomach", "intestine", "blood", "heart", "lungs", "brain"):
@@ -422,6 +436,14 @@ def build():
             add(lang, "soft", "digit", str(d), say=DIGITS[lang][d].capitalize() + ".", source="digit")
         for d in range(11, 101):                               # « Les nombres » : compter loin, comparer, payer
             add(lang, "soft", "digit", str(d), say=number_word(lang, d).capitalize() + ".", source="number")
+        colours = res_names(kotlin_block(quiz, "val QUIZ_COLOR_ITEMS"), "color_")
+        for voice, k in (("ask", 0), ("card", 1)):             # quiz : le mot dans sa petite phrase
+            for letter in letters[lang]:
+                add(lang, voice, "prompt", letter, say=CARRIERS[lang]["letter"][k].format(letter if lang == "fr" else LETTERS[lang][letter]), source="quiz_letter")
+            for d in range(10):
+                add(lang, voice, "prompt", str(d), say=CARRIERS[lang]["digit"][k].format(DIGITS[lang][d]), source="quiz_digit")
+            for r in colours:
+                add(lang, voice, "prompt", s[r], say=CARRIERS[lang]["color"][k].format(s[r].lower()), source="quiz_" + r)
         for r in maths_res:
             add(lang, "soft", "prompt", s[r], source=r)
         for i, t in enumerate(times[lang]):                    # l'heure : pile, et quart, et demie, moins le quart
@@ -439,6 +461,8 @@ def build():
     # deux voix pour un même texte dans une langue : l'appli ne saurait pas laquelle jouer sans qu'on le lui dise
     seen = {}
     for e in out:
+        if e["voice"] in ("ask", "card"):                      # demandées par leur nom (Tts.speakIn), jamais au hasard
+            continue
         k = (e["lang"], key_of(e["text"]))
         assert k not in seen or seen[k] == e["voice"], f"même texte dans deux voix : {e['lang']} {e['text']!r}"
         seen[k] = e["voice"]

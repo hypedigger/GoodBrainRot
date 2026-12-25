@@ -17,11 +17,17 @@ class LabStageTest {
 
     /** Écran debout : l'étagère passe sous les boutons, et le premier rang au-dessus de la phrase, posée sur le tiroir. */
     @Test fun uprightTheSentenceCoversNothing() {
-        for ((n, f) in mapOf("téléphone" to floatArrayOf(1080f / 2340, 0.141f, 0.188f), "petit téléphone" to floatArrayOf(0.5625f, 0.181f, 0.256f), "tablette" to floatArrayOf(0.625f, 0.099f, 0.134f))) for (l in Lab.entries) {
+        for ((n, f) in mapOf("téléphone" to floatArrayOf(1080f / 2340, 0.141f, 0.188f), "petit téléphone" to floatArrayOf(0.5625f, 0.181f, 0.256f), "tablette" to floatArrayOf(0.625f, 0.099f, 0.170f))) for (l in Lab.entries) {
             val s = stage(l, f[0], f[1], f[2]); val c = s.shot; val hi = at(c, f[0], 0f, Props.SHELF_TALL + 0.55f, LabStage.SHELF_Z).second; assertTrue("$n $l étagère $hi", hi >= f[1] - 0.012f)
             val low = at(c, f[0], 0f, 0f, 3.50f).second; assertTrue("$n $l premier rang $low", low <= 1f - f[2] + 0.012f)
             for (x in floatArrayOf(-2.1f, 2.1f)) { val q = at(c, f[0], x, Props.SHELF_TALL, LabStage.SHELF_Z).first; assertTrue("$n $l étagère coupée $q", q in 0f..1f) }
         }
+    }
+
+    /** Tablette couchée : la phrase, plus grande, reste au-dessus de l'étagère, et le premier rang au-dessus de la barre. */
+    @Test fun lyingTabletKeepsTheShelfFree() {
+        for (l in Lab.entries) { val c = stage(l, 1.6f, 0.199f, 0.070f).shot; val hi = at(c, 1.6f, 0f, Props.SHELF_LOW + 0.55f, LabStage.SHELF_Z).second; assertTrue("$l étagère $hi", hi >= 0.199f - 0.012f)
+            val low = at(c, 1.6f, 0f, 0f, 2.30f).second; assertTrue("$l premier rang $low", low <= 0.93f + 0.012f) }
     }
 
     /** Aux niveaux bas, chaque scène demande nettement moins de facettes ; aucun modèle léger n'est vide ni d'une autre taille. */

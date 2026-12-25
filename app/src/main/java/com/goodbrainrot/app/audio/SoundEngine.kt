@@ -1,11 +1,7 @@
 package com.goodbrainrot.app.audio
 
-import android.media.AudioAttributes
-import android.media.AudioFormat
-import android.media.AudioTrack
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -107,12 +103,17 @@ object SoundEngine {
         val buf = DoubleArray(n)
         fun partial(f: Double, amp: Double, tau: Double) {
             if (f > 14000.0 || amp <= 0.0) return
+            // sinus amorti calculé de proche en proche : bien plus rapide qu'un sinus par échantillon, sur une tablette lente
             val step = 2 * PI * f / SAMPLE_RATE
             val k = exp(-1.0 / (tau * SAMPLE_RATE))
-            var env = amp
+            val back = -k * k
+            val turn = 2 * k * cos(step)
+            var y0 = 0.0
+            var y1 = amp * k * sin(step)
             for (i in 0 until n) {
-                buf[i] += env * sin(step * i)
-                env *= k
+                buf[i] += y0
+                val y2 = turn * y1 + back * y0
+                y0 = y1; y1 = y2
             }
         }
         // les notes graves résonnent plus longtemps que les aiguës
@@ -198,12 +199,9 @@ object SoundEngine {
         return data
     }
 
-    /** Plafond de voix synthétisées simultanées : au-delà, la plus ancienne est coupée. */
-    private const val MAX_SYNTH_VOICES = 24
-
-    // Pistes en cours, de la plus ancienne à la plus récente (ordre d'insertion), avec la
-    // coroutine qui les porte : l'annuler libère la piste tout de suite. Accès sous verrou.
-    private val activeTracks = LinkedHashMap<AudioTrack, Job?>()
+    // Une seule sortie audio pour tous les sons fabriqués : ils y sont mélangés (voir [LiveOut]).
+    private val mixer = SynthMixer(LiveOut.nativeRate(), SAMPLE_RATE)
+    private val out = LiveOut("Synth-audio", LiveOut.nativeRate(), { mixer.busy }, { b, n -> mixer.render(b, n) })
 
     // Incrémenté à chaque stopAll : les sons différés (écho, strum) lancés avant ne partent plus.
     @Volatile private var stopGeneration = 0
@@ -214,12 +212,7 @@ object SoundEngine {
      */
     fun stopAll() {
         stopGeneration++
-        synchronized(activeTracks) {
-            for (t in activeTracks.keys.toList()) {
-                try { t.pause() } catch (_: Exception) {}
-                try { t.flush() } catch (_: Exception) {}
-            }
-        }
+        mixer.silence()
         try { Sfx.stopAll() } catch (_: Exception) {}
         try { SamplePool.stopAll() } catch (_: Exception) {}
     }
@@ -231,52 +224,8 @@ object SoundEngine {
 
     private fun play(pcm: ShortArray, durationMs: Int, volume: Float) {
         if (muted || appPaused) return
-        scope.launch {
-            val track = try {
-                AudioTrack.Builder()
-                    .setAudioAttributes(
-                        AudioAttributes.Builder()
-                            .setUsage(AudioAttributes.USAGE_MEDIA)
-                            .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC)
-                            .build()
-                    )
-                    .setAudioFormat(
-                        AudioFormat.Builder()
-                            .setSampleRate(SAMPLE_RATE)
-                            .setEncoding(AudioFormat.ENCODING_PCM_16BIT)
-                            .setChannelMask(AudioFormat.CHANNEL_OUT_MONO)
-                            .build()
-                    )
-                    .setTransferMode(AudioTrack.MODE_STATIC)
-                    .setBufferSizeInBytes(pcm.size * 2)
-                    .build()
-            } catch (e: Exception) {
-                return@launch
-            }
-            val self = coroutineContext[Job]
-            synchronized(activeTracks) {
-                // plafond de voix : la plus ancienne est libérée (taper très vite n'épuise plus
-                // les pistes audio et ne sature plus le mixeur)
-                while (activeTracks.size >= MAX_SYNTH_VOICES) {
-                    val oldest = activeTracks.keys.first()
-                    val oldestJob = activeTracks.remove(oldest)
-                    try { oldest.pause() } catch (_: Exception) {}
-                    oldestJob?.cancel()   // → son bloc finally relâche la piste
-                }
-                activeTracks[track] = self
-            }
-            try {
-                track.write(pcm, 0, pcm.size)
-                track.setVolume(volume)
-                track.play()
-                delay(durationMs.toLong() + 100)
-            } catch (_: IllegalStateException) {
-                // piste perdue (service audio redémarré) : ce son est simplement sauté
-            } finally {
-                synchronized(activeTracks) { activeTracks.remove(track) }
-                try { track.release() } catch (_: Exception) {}
-            }
-        }
+        mixer.play(pcm, SAMPLE_RATE * (durationMs + 100) / 1000, volume)
+        out.wake()
     }
 
     private fun cached(key: String, builder: () -> ShortArray): ShortArray =
@@ -488,8 +437,8 @@ object SoundEngine {
         playXylo(notes.random(), 900, 0.8f)
     }
 
-    /** Bonne réponse : arpège de célesta do-mi-sol-do, rendu d'un seul tenant avec sa réverbération. */
-    fun playVictory() = playCached("success", SUCCESS_MS, 0.9f) { synthSuccess() }
+    /** Bonne réponse (un peu sous le niveau de la voix, qui parle juste après) : arpège de célesta do-mi-sol-do, rendu d'un seul tenant avec sa réverbération. */
+    fun playVictory() = playCached("success", SUCCESS_MS, 0.45f) { synthSuccess() }
 
     private const val SUCCESS_MS = 1600
 
@@ -1217,6 +1166,14 @@ object SoundEngine {
                 delay(190); if (gen == stopGeneration) play(pcm, durationMs, volume * 0.28f)
             }
         }
+    }
+
+    /** Corde fabriquée SANS saturation (c'est l'ampli de l'écran guitare qui s'en charge), rendue à [use], tout de suite si elle est prête. */
+    internal fun withGuitarString(freq: Double, timbre: GuitarTimbre, use: (ShortArray) -> Unit) {
+        val key = "gs:$freq:${timbre.id}"
+        val ready = pcmCache[key]
+        if (ready != null) use(ready)
+        else scope.launch { use(cached(key) { synthGuitar(freq, 1800, timbre.copy(distortion = 1.0)) }) }
     }
 
     /** Strum de guitare : joue les fréquences en séquence rapide (grave→aigu ou inverse). */

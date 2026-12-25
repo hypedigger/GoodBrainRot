@@ -23,7 +23,7 @@ import kotlin.math.sqrt
 // d'un gué de pierres qui flottent dans l'air. Mousse bleu-vert, bruyère mauve,
 // falaises en colonnes de pierre, sable de perle, mer d'un bleu profond ; au
 // milieu, une sphère d'anneaux d'or tourne autour d'une pierre de lune.
-// Cinq emplacements ([WonderWorld.Slot]), liés chacun à la route d'un jeu, comme
+// Six emplacements ([WonderWorld.Slot]), liés chacun à la route d'un jeu, comme
 // sur l'île d'à côté : un jeu absent laisse la place à un coin sauvage (cristaux,
 // ronde de champignons, pierres levées…), sans chemin ni étiquette.
 // Tout est construit dans le repère de l'île ; le rendu la pose en (X, Z).
@@ -46,14 +46,16 @@ internal object WonderWorld {
         /** L'atelier : la tour à billes. */
         MARBLE("marble", -2.4f, 1.65f, 1.15f, 2.7f, 1.45f, 1.2f),
         /** Le trou sans fond. */
-        HOLE("hole", 2.4f, 1.7f, 1.05f, 1.15f, 1.15f, 0.55f);
+        HOLE("hole", 2.55f, 2.35f, 1.05f, 0.95f, 1.9f, 0.55f),
+        /** L'entrée de la mine, dans son rocher, et son wagonnet. */
+        MINE("mine", 2.3f, -0.85f, 0.95f, 1.75f, -0.95f, 0.75f);
         val bit get() = 1 shl ordinal
     }
     fun slotOf(route: String): Slot? = Slot.entries.firstOrNull { it.route == route }
     /** Étiquette, légende, zone de toucher et rebond de chaque emplacement (monde). */
     val PLACES = Array(Slot.entries.size) { i ->
         val s = Slot.entries[i]
-        IslandWorld.Place(floatArrayOf(X + s.x - (if (s == Slot.MARBLE) 0.22f else 0f), s.tipY, Z + s.tipZ),   // (son nom reste à l'écart de la sphère)
+        IslandWorld.Place(floatArrayOf(X + s.x - (if (s == Slot.MARBLE || s == Slot.DUEL) 0.22f else 0f), s.tipY, Z + s.tipZ),   // (leurs noms restent à l'écart de la sphère et du trou)
              floatArrayOf(X + s.x * 1.04f, s.dotY, Z + s.z),
             floatArrayOf(X + s.x, GRASS, Z + s.z, s.r), floatArrayOf(s.x, GRASS, s.z))
     }
@@ -160,6 +162,7 @@ internal class WonderModel private constructor(override val mask: Int) : IsleMod
     companion object {
         @Volatile private var cached: WonderModel? = null
         private val lock = Any()
+        fun forget() { cached = null }
         fun ready(mask: Int): WonderModel? = cached?.takeIf { it.mask == mask }
         fun obtain(mask: Int): WonderModel {
             ready(mask)?.let { return it }
@@ -188,6 +191,7 @@ internal class WonderModel private constructor(override val mask: Int) : IsleMod
         if (has(WonderWorld.Slot.DUEL)) duel(s[WonderWorld.Slot.DUEL.ordinal])
         if (has(WonderWorld.Slot.MARBLE)) marbleRun(s[WonderWorld.Slot.MARBLE.ordinal])
         if (has(WonderWorld.Slot.HOLE)) pitfall(s[WonderWorld.Slot.HOLE.ordinal])
+        if (has(WonderWorld.Slot.MINE)) adit(s[WonderWorld.Slot.MINE.ordinal])
         kit.bakeAll(listOf(g, d, lk) + s + mu + cr)
         hm.get(); mv.get(); kit.dismiss()
         ground = g.build(); decor = d.build(); link = lk.build()
@@ -220,7 +224,8 @@ internal class WonderModel private constructor(override val mask: Int) : IsleMod
         if (has(WonderWorld.Slot.BROOM)) p(1.0f, -1.65f, 1.95f, -3.0f)
         if (has(WonderWorld.Slot.DUEL)) p(0f, 0.85f, -0.05f, 3.7f)
         if (has(WonderWorld.Slot.MARBLE)) p(-1.1f, 0.3f, -1.75f, 1.0f)
-        if (has(WonderWorld.Slot.HOLE)) p(1.1f, 0.3f, 1.8f, 1.1f)
+        if (has(WonderWorld.Slot.HOLE)) p(1.1f, 0.3f, 1.95f, 1.7f)
+        if (has(WonderWorld.Slot.MINE)) p(1.35f, -0.55f, 1.95f, -0.45f)
         o
     }
     private fun onPath(x: Float, z: Float): Float {
@@ -418,6 +423,7 @@ internal class WonderModel private constructor(override val mask: Int) : IsleMod
             WonderWorld.Slot.BROOM -> for (k in 0 until 6) { val a = k / 6f * TAU + 0.3f; val q = occ.newId(); b.owner = q; b.contact = true; val x = s.x + cos(a) * 0.8f; val z = s.z + sin(a) * 0.75f; val h = 0.55f + 0.4f * hash01(k, 265)
                 b.mat(fuzz = 0.3f); b.hex(if (k % 2 == 0) 0xB4AEC7 else 0xA7A1BD); b.push(); b.translate(x, gy(x, z) + h * 0.45f, z); b.rotate(-a * 57.3f, 0f, 1f, 0f); b.rotate(6f * (hash01(k, 266) - 0.5f), 0f, 0f, 1f); b.rbox(0.09f, h / 2f, 0.17f, 0.07f, 3); b.pop(); b.mat(); occ.capsule(x, GRASS, z, x, GRASS + h * 0.8f, z, 0.13f, q) }
             WonderWorld.Slot.DRAGON -> { crystalPatch(b, s.x, s.z, 1.3f, 1); kit.rock(b, s.x + 0.6f, s.z + 0.2f, 0.4f, 0xA7A1BD, 267, 0.9f); kit.rock(b, s.x - 0.6f, s.z - 0.1f, 0.5f, 0x9C96B6, 268, 1f) }
+            WonderWorld.Slot.MINE -> { kit.rock(b, s.x, s.z, 0.42f, 0xA7A1BD, 271, 0.9f); crystalPatch(b, s.x - 0.45f, s.z + 0.35f, 0.7f, 1) }
             WonderWorld.Slot.DUEL -> { kit.roundTree(b, s.x, s.z, 0.5f, 0xE5A3C6, 269); val q = occ.newId(); b.owner = q; b.contact = true; shroom(b, s.x + 0.7f, s.z + 0.3f, 0.34f, 0.22f, CAPS[0], 0.04f, 0f); shroom(b, s.x - 0.65f, s.z + 0.4f, 0.28f, 0.18f, CAPS[2], -0.04f, 0f) }
         }
         for (i in 0 until 12) { val a = i * 2.4f + k0; val d = s.r * sqrt((i + 1) / 12f); heather(b, s.x + cos(a) * d, s.z + sin(a) * d * 0.95f, HEATH[(i + k0) % HEATH.size], 1.15f) }
@@ -542,6 +548,27 @@ internal class WonderModel private constructor(override val mask: Int) : IsleMod
         b.push(); b.translate(0.50f, 0.07f, -0.26f); b.rotate(26f, 0.35f, 0f, 1f); b.hex(0x9A6A3E); b.tube(0f, 0f, 0f, 0f, 0.30f, 0f, 0.045f, 0.035f, 8, false); b.hex(0x5BAA48); b.sphere(0f, 0.44f, 0f, 0.20f, 12, 16); b.hex(0x72BE58); b.sphere(-0.06f, 0.54f, 0.05f, 0.13f, 10, 14); b.pop()
         b.pop()
         occ.capsule(s.x - 0.55f, GRASS + 0.2f, s.z - 0.1f, s.x - 0.3f, GRASS + 0.2f, s.z - 0.1f, 0.16f, id)
+    }
+
+    /** Mine de rien : un rocher percé d'une entrée étayée, une lanterne, des rails et un wagonnet de cristaux. */
+    private fun adit(b: IB) {
+        val s = WonderWorld.Slot.MINE; val id = occ.newId(); b.owner = id; b.contact = true
+        kit.rock(b, s.x + 0.05f, s.z - 0.38f, 0.62f, 0x9C8E80, 281, 1.05f); kit.rock(b, s.x - 0.50f, s.z - 0.16f, 0.34f, 0xAB9C8C, 282, 1.0f); kit.rock(b, s.x + 0.56f, s.z - 0.14f, 0.36f, 0x93867A, 283, 1.1f)
+        b.push(); b.translate(s.x, GRASS, s.z); b.contact = false; b.mat(fuzz = 0.12f)
+        // le noir de la galerie, puis les étais
+        b.hex(0x1A1210); b.push(); b.translate(0f, 0.27f, 0.13f); b.rbox(0.21f, 0.27f, 0.06f, 0.03f, 2); b.pop()
+        for (k in -1..1 step 2) { b.hex(0x8A5C38); b.push(); b.translate(k * 0.25f, 0.29f, 0.20f); b.rotate(k * 4f, 0f, 0f, 1f); b.rbox(0.050f, 0.30f, 0.055f, 0.02f, 2); b.pop() }
+        b.hex(0x9C6B42); b.push(); b.translate(0f, 0.60f, 0.21f); b.rotate(-2f, 0f, 0f, 1f); b.rbox(0.37f, 0.055f, 0.065f, 0.025f, 2); b.pop()
+        b.hex(0x3E3936); b.sphere(0.31f, 0.50f, 0.27f, 0.035f, 6, 10); b.hex(0xFFD98A); b.sphere(0.31f, 0.435f, 0.27f, 0.050f, 8, 12); b.hex(0x3E3936); b.sphere(0.31f, 0.385f, 0.27f, 0.032f, 6, 10)
+        // les rails sortent vers nous
+        for (k in 0..4) { b.hex(0x6E4A30); b.push(); b.translate(0f, 0.018f, 0.24f + k * 0.125f); b.rbox(0.17f, 0.014f, 0.028f, 0.008f, 1); b.pop() }
+        for (k in -1..1 step 2) { b.hex(0x8C857E); b.push(); b.translate(k * 0.11f, 0.045f, 0.50f); b.rbox(0.013f, 0.013f, 0.31f, 0.006f, 1); b.pop() }
+        // le wagonnet et son chargement
+        b.push(); b.translate(0f, 0.06f, 0.55f); b.hex(0x35302E); for (k in -1..1 step 2) for (j in -1..1 step 2) b.sphere(k * 0.115f, 0.035f, j * 0.085f, 0.042f, 6, 10)
+        b.hex(0x9A683E); b.push(); b.translate(0f, 0.135f, 0f); b.rbox(0.125f, 0.075f, 0.155f, 0.02f, 2); b.pop(); b.hex(0xB47C4C); b.push(); b.translate(0f, 0.205f, 0f); b.rbox(0.145f, 0.018f, 0.175f, 0.012f, 1); b.pop(); b.mat()
+        val gems = intArrayOf(0x3FB4F0, 0xF0533E, 0xFFB52E, 0x4FC4F5, 0xE8452F, 0x57C97A); for (k in 0 until 6) { b.hex(gems[k]); b.push(); b.translate(((k % 2) - 0.5f) * 0.12f, 0.235f + 0.012f * (k % 3), (k / 2 - 1) * 0.095f); b.rotate(k * 37f, 0.4f, 1f, 0.2f); b.rbox(0.043f, 0.043f, 0.043f, 0.012f, 1); b.pop() }
+        b.pop(); b.pop(); b.mat()
+        crystalPatch(b, s.x - 0.62f, s.z + 0.30f, 0.55f, 1); occ.capsule(s.x - 0.1f, GRASS + 0.1f, s.z + 0.55f, s.x + 0.1f, GRASS + 0.1f, s.z + 0.55f, 0.15f, id)
     }
 
     // ------------------------------------------------------------------ pièces animées

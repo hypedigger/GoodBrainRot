@@ -28,6 +28,7 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -40,6 +41,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
@@ -94,6 +96,7 @@ import com.goodbrainrot.app.data.Animals
 import com.goodbrainrot.app.findActivity
 import com.goodbrainrot.app.ui.BackButton
 import com.goodbrainrot.app.ui.DarkEdges
+import com.goodbrainrot.app.ui.EyeKey
 import com.goodbrainrot.app.ui.KeepFullFrameRate
 import com.goodbrainrot.app.ui.QuizText
 import com.goodbrainrot.app.ui.bleed
@@ -103,6 +106,7 @@ import com.goodbrainrot.app.ui.menuGlass
 import com.goodbrainrot.app.ui.ParentSheet
 import com.goodbrainrot.app.ui.parrot.pressed
 import com.goodbrainrot.app.ui.quizPaper
+import com.goodbrainrot.app.ui.rememberEye
 import com.goodbrainrot.app.ui.unbleed
 import kotlinx.coroutines.delay
 import java.io.File
@@ -123,8 +127,9 @@ private fun camAllowed(c: Context) = ContextCompat.checkSelfPermission(c, Manife
 @Composable
 internal fun MirrorScreen(onBack: () -> Unit) {
     val context = LocalContext.current; val owner = LocalLifecycleOwner.current
-    val camera = remember { MirrorCamera(context) }
+    val eye = rememberEye(front = true); val camera = remember(eye) { MirrorCamera(context, eye) }
     val stage = remember { MascotMeshes.store = File(context.cacheDir, "mascot_${BuildConfig.VERSION_NAME}_3"); MirrorStage().also { it.face = camera::face } }
+    remember(camera) { stage.face = camera::face; true }
     val view = remember { MirrorGlView(context, stage) }
     var allowed by remember { mutableStateOf(camAllowed(context)) }
     var wanted by remember { mutableStateOf(true) }              // (un parent peut couper la caméra d'un doigt)
@@ -132,6 +137,9 @@ internal fun MirrorScreen(onBack: () -> Unit) {
     var sheet by remember { mutableStateOf(CamSheet.NONE) }
     var asked by remember { mutableLongStateOf(0L) }
     var broken by remember { mutableStateOf(false) }             // (caméra prise ailleurs, ou processeur non pris en charge)
+    var tries by remember { mutableIntStateOf(0) }
+    // (prise ailleurs un instant : deux nouveaux essais avant de le dire)
+    LaunchedEffect(broken) { if (broken) { if (tries < 2) { tries++; delay(1200); broken = false } else { delay(9000); tries = 3 } } }
     var sees by remember { mutableStateOf(false) }; var alone by remember { mutableStateOf(false) }
     val watching = camera.exists && allowed && wanted && !broken
 
@@ -156,11 +164,11 @@ internal fun MirrorScreen(onBack: () -> Unit) {
         val silent = !ok && SystemClock.uptimeMillis() - asked < 400 && context.findActivity()?.let { !ActivityCompat.shouldShowRequestPermissionRationale(it, Manifest.permission.CAMERA) } == true
         sheet = if (silent) CamSheet.BLOCKED else CamSheet.NONE
     }
-    LaunchedEffect(Unit) {
+    LaunchedEffect(camera) {
         delay(500)
         if (camera.exists && !allowed && !Settings.camAsked() && !Settings.babyMode.value) { Settings.setCamAsked(); sheet = CamSheet.ASK }
     }
-    DisposableEffect(owner) {
+    DisposableEffect(owner, camera) {
         val watch = LifecycleEventObserver { _, e ->
             when (e) {
                 Lifecycle.Event.ON_START -> view.onResume()
@@ -173,12 +181,13 @@ internal fun MirrorScreen(onBack: () -> Unit) {
         owner.lifecycle.addObserver(watch)
         onDispose { owner.lifecycle.removeObserver(watch); camera.stop(); AnimalSoundPlayer.stop(); view.onPause() }
     }
-    LaunchedEffect(watching, front) { if (watching && front) camera.start() else camera.stop() }
-    LaunchedEffect(Unit) {
+    LaunchedEffect(watching, front, camera) { if (watching && front) camera.start() else camera.stop() }
+    LaunchedEffect(camera) {
         val f = FloatArray(FaceMood.COUNT); var away = 0
         while (true) {
             @Suppress("DEPRECATION") view.display?.let { camera.turned(it.rotation) }      // (un demi-tour ne prévient personne)
             if (camera.failed && !broken) broken = true
+            if (camera.open) tries = 0
             sees = watching && stage.face(f); away = if (!watching || sees) 0 else away + 200; alone = away > 2_600
             delay(200)
         }
@@ -250,13 +259,14 @@ internal fun MirrorScreen(onBack: () -> Unit) {
                     }
                     val hint = when {
                         sheet != CamSheet.NONE -> 0
+                        broken && tries == 2 -> R.string.cam_busy
                         watching && alone -> R.string.mirror_where
                         watching && wish != null -> R.string.mirror_turn
                         watching && sees && done.size < 2 -> R.string.mirror_hint
                         !watching && !touched -> R.string.mirror_hint_touch
                         else -> 0
                     }
-                    if (hint != 0) Box(Modifier.align(Alignment.TopCenter).padding(top = 10.dp, start = if (land && camera.exists) 122.dp else 62.dp, end = if (land) 12.dp else 62.dp).menuGlass(20.dp).height(42.dp).padding(horizontal = 16.dp), contentAlignment = Alignment.Center) { QuizText(stringResource(hint), maxSp = 19f) }
+                    if (hint != 0) Box(Modifier.align(Alignment.TopCenter).padding(top = 10.dp, start = if (land && camera.exists) (if (watching) 122.dp else 198.dp) else 62.dp, end = if (land) 12.dp else if (camera.exists && !watching) 150.dp else 62.dp).menuGlass(20.dp).heightIn(min = 42.dp).padding(horizontal = 16.dp, vertical = 4.dp), contentAlignment = Alignment.Center) { QuizText(stringResource(hint), maxSp = 19f, maxLines = if (watching) 1 else 2) }
                 }
             }
             if (land) Row(Modifier.fillMaxSize()) {
@@ -267,8 +277,10 @@ internal fun MirrorScreen(onBack: () -> Unit) {
                 keys(Modifier.widthIn(max = 720.dp).fillMaxWidth().height(minOf(high * 0.47f, wide * 0.98f, 640.dp)).padding(start = 10.dp, end = 10.dp, bottom = 10.dp))
             }
             BackButton(onBack = onBack)
-            if (camera.exists) CamKey(watching, Modifier.align(if (land) Alignment.TopStart else Alignment.TopEnd).padding(start = if (land) 58.dp else 0.dp)) {
-                if (!allowed) sheet = CamSheet.ASK else if (broken) { broken = false; wanted = true } else { wanted = !wanted; wish = null }
+            if (camera.exists) {
+                val place = Modifier.align(if (land) Alignment.TopStart else Alignment.TopEnd).padding(start = if (land) 58.dp else 0.dp)
+                val press = { tries = 0; if (!allowed) sheet = CamSheet.ASK else if (broken) { broken = false; wanted = true } else { wanted = !wanted; wish = null } }
+                if (watching) CamKey(true, place, press) else EyeKey(stringResource(R.string.mirror_cam_off), press, place.padding(top = 6.dp, start = 6.dp, end = 10.dp)) { camIcon(false) }
             }
         }
         if (sheet != CamSheet.NONE) {

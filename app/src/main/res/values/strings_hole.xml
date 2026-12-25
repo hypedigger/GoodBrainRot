@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="activity_hole">Gulp Town</string>
-    <string name="place_hole">The bottomless hole</string>
+    <string name="activity_hole">The Hungry Hole</string>
     <string name="hole_place_castle">The castle town</string>
     <string name="hole_place_beach">The lighthouse beach</string>
     <string name="hole_place_farm">The windmill farm</string>

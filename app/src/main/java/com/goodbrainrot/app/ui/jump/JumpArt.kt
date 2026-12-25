@@ -142,11 +142,11 @@ internal object JumpArt {
         { ToyMesh.sculpt(ToyParts.cloud(3), 0.06f, 0.34f) }, { ToyMesh.sculpt(ToyParts.cloud(11), 0.06f, 0.34f) }, { ToyMesh.sculpt(ToyParts.balloon(), 0.062f, 0.3f, ToyParts::balloonPaint) },
         { ToyMesh.sculpt(tower(), 0.085f, 0.2f) }, { ToyMesh.sculpt(lantern(), 0.10f, 0.3f) }, { ToyMesh.sculpt(moon(), 0.09f, 0.3f) }, { ToyMesh.sculpt(jelly(), 0.035f, 0.15f) },
         { ToyMesh.sculpt(propeller(), 0.025f, 0.08f) }, { ToyMesh.sculpt(flag(), 0.03f, 0.1f) }, { ToyMesh.sculpt(saturn(), 0.08f, 0.2f) }, { ToyMesh.sculpt(ToyParts.star(0xFFD34E, 0.30f), 0.045f, 0.2f) }
-    ) + (0..9).map { d -> { ToyMesh.sculpt(ToyParts.digit(d), 0.042f, 0.12f) } } + { ToyMesh.sculpt(ToyParts.cloud(3), 0.105f, 0.34f) } + { ToyMesh.sculpt(ToyParts.cloud(11), 0.105f, 0.34f) }
+    ) + { ToyMesh.sculpt(ToyParts.cloud(3), 0.105f, 0.34f) } + { ToyMesh.sculpt(ToyParts.cloud(11), 0.105f, 0.34f) }
 }
 
 /** Rang de chaque maillage dans [JumpArt.jobs]. */
 internal object Mesh {
     const val FROG = 0; const val SMILE = 1; const val MOUTH = 2; const val GLOBE = 3; const val CLOUD = 4; const val BALLOON = 6; const val TOWER = 7; const val LANTERN = 8; const val MOON = 9
-    const val JELLY = 10; const val PROP = 11; const val FLAG = 12; const val SATURN = 13; const val STAR = 14; const val DIGIT = 15; const val FAR_CLOUD = 25
+    const val JELLY = 10; const val PROP = 11; const val FLAG = 12; const val SATURN = 13; const val STAR = 14; const val FAR_CLOUD = 15
 }

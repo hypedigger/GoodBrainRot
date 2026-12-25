@@ -12,6 +12,10 @@ import kotlin.math.pow
  */
 private val PITCH_FIX = mapOf("nylon/74" to 75)
 
+/** Fréquence réelle du fichier [named] (sa note MIDI) de l'instrument [folder]. */
+internal fun instrumentFrequency(folder: String, named: Int): Double =
+    440.0 * 2.0.pow(((PITCH_FIX["$folder/$named"] ?: named) - 69) / 12.0)
+
 /**
  * Instrument joué à partir d'échantillons accordés (piano/guitare/xylophone).
  * Les fichiers d'assets sont nommés par leur note MIDI : assets/instruments/<inst>/<midi>.(mp3|ogg|wav).

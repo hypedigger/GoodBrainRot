@@ -1,7 +1,6 @@
 package com.goodbrainrot.app.ui.sling
 
 import com.goodbrainrot.app.audio.Haptics
-import java.util.concurrent.Executors
 import kotlin.math.PI
 import kotlin.math.abs
 import kotlin.math.atan2
@@ -20,11 +19,10 @@ import kotlin.math.tan
 // ===========================================================================
 internal class SlingGame {
     companion object {
-        const val MENU = 0; const val BUILD = 1; const val AIM = 2; const val FLY = 3; const val CRASH = 4; const val COUNT = 5; const val PARTY = 6; const val WON = 7
+        const val MENU = 0; const val BUILD = 1; const val AIM = 2; const val FLY = 3; const val CRASH = 4; const val PARTY = 6; const val WON = 7
         /** On compte à voix haute jusque-là, un par un ; au-delà, plus vite, puis le total. */
-        const val SPOKEN = 10
-        private const val BEAT = 0.66f
-        private const val BEAT_FAST = 0.13f
+        /** Compter ne fait jamais attendre : tout ce qui vient de tomber défile en une demi-seconde, pendant qu'on revise. */
+        private const val BEAT = 0.09f; private const val TALLY = 0.55f
         const val TIP_X = 0.86f; const val TIP_Y = 2.78f
         const val PATH = 46
         val JUICE = intArrayOf(0xFF3B4E, 0xFF9A3D, 0x9A3FD0, 0xFFC62E, 0xFFF6E6, 0xFFE04A)
@@ -46,16 +44,11 @@ internal class SlingGame {
     /** Cubes comptés jusqu'ici, et compteur d'annonces (l'écran dit le nombre à chaque changement). */
     @Volatile var counted = 0; private set
     @Volatile var countSeq = 0; private set
-    /** Le total à redire quand on a compté au-delà de [SPOKEN] (0 : rien). */
-    @Volatile var countDone = 0; private set
     /** Meilleur tir de la partie (cubes tombés d'un coup). */
     @Volatile var bestThrow = 0; private set
     @Volatile var wonSeq = 0; private set
     @Volatile var buildSeq = 0; private set
-    /** Image ralentie (0..1), pour l'habillage de l'écran. */
-    @Volatile var slow = 0f; private set
     /** Dernier cube compté, à l'écran (fractions ; hors de 0..1 : pas de place). */
-    @Volatile var countX = -1f; @Volatile var countY = -1f
     /** Fruit dans la fronde, à l'écran (fractions) : la main du mode d'emploi s'y pose. */
     @Volatile var heldSx = 0.5f; @Volatile var heldSy = 0.7f
     @Volatile var hint = 0f; private set
@@ -111,42 +104,13 @@ internal class SlingGame {
 
     // déroulement
     private var acc = 0f; private var st = 0f; private var simT = 0f
-    private var scale = 1f; private var slowLeft = 0f; private var slowUsed = false
     private var fallenBefore = 0
     private val done = BooleanArray(SlingSim.MAX_BLOCKS)
     private val order = IntArray(SlingSim.MAX_BLOCKS); private var orderN = 0; private var orderI = 0; private var beat = 0f
-    private var countFrom = 0; private var spoken = false
-    private var focus = -1
+    private var fallAt = 0f; private var fallSeen = 0
     private var partied = false
     private var lastX = 0f; private var lastY = 0f; private var lastZ = 0f
     private var buildLen = 0f
-
-    // ------------------------------------------------------------------ l'oracle : la suite du tir, jouée d'avance
-    private val oracle = Executors.newSingleThreadExecutor { r -> Thread(r, "sling-oracle").apply { isDaemon = true; priority = Thread.NORM_PRIORITY - 1 } }
-    private val ahead = SlingSim()
-    @Volatile private var oracleBusy = false
-    @Volatile private var oracleFor = -1
-    @Volatile private var oracleGain = 0
-    private var shot = 0
-
-    private fun askOracle() {
-        val id = ++shot
-        if (oracleBusy) return
-        oracleBusy = true
-        ahead.copyFrom(sim)
-        val before = sim.fallenN
-        try {
-            oracle.execute {
-                try {
-                    var k = 0
-                    while (k < 330 && (k < 80 || !ahead.calm())) { ahead.step(); k++ }
-                    oracleGain = ahead.fallenN - before; oracleFor = id
-                } finally { oracleBusy = false }
-            }
-        } catch (_: Exception) { oracleBusy = false }
-    }
-
-    fun close() { oracle.shutdownNow() }
 
     // ------------------------------------------------------------------ commandes (fil de l'écran)
     /** Vitrine du menu : une tour du décor, la caméra tourne autour. */
@@ -157,7 +121,7 @@ internal class SlingGame {
 
     @Synchronized fun play(t: Tower) {
         world = t.world; load(t); state = BUILD; st = 0f; held = -1
-        throws = 0; bestThrow = 0; counted = 0; countDone = 0
+        throws = 0; bestThrow = 0; counted = 0
         buildLen = 0.9f + 0.02f * t.blocks.size
         for (i in 0 until sim.blocks) size[i] = 0f
         buildSeq++
@@ -173,7 +137,7 @@ internal class SlingGame {
         fx.clear(); fx.groundR = if (r > 0f) r else 1e9f
         for (i in 0 until N) { had[i] = false; wobS[i] = 0f; wobX[i] = 0f; wobZ[i] = 0f; wvS[i] = 0f; wvX[i] = 0f; wvZ[i] = 0f; flash[i] = 0f; size[i] = 1f; lift[i] = 0f }
         done.fill(false); fallen = 0; total = sim.blocks; need = sim.need; counted = 0
-        acc = 0f; scale = 1f; slowLeft = 0f; slow = 0f; orbit = 0f; orbitV = 0f; pulling = false; pullX = 0f; pullY = 0f; countX = -1f; partied = false; powerReady = false
+        acc = 0f; orbit = 0f; orbitV = 0f; pulling = false; pullX = 0f; pullY = 0f; orderI = 0; orderN = 0; partied = false; powerReady = false
         remember()
     }
 
@@ -181,9 +145,8 @@ internal class SlingGame {
     @Synchronized fun touch(): Boolean {
         idle = 0f; hint = 0f
         when (state) {
-            FLY -> { if (sim.trigger()) { oracleFor = -1; events() } }
-            CRASH -> if (sim.trigger()) events() else if (st > 1.8f && slowLeft <= 0f) settle()
-            COUNT -> { finishCount(); if (state == AIM) { pulling = true; return true } }
+            FLY -> { if (sim.trigger()) { events() } }
+            CRASH -> if (sim.trigger()) events() else if (st > 0.7f) settle()
             AIM -> { pulling = true; lastTick = 0f; return true }
         }
         return false
@@ -218,12 +181,11 @@ internal class SlingGame {
         // (le fruit part du repos de la fronde : la ligne de points dit exactement où il va)
         sim.launch(k, 0f, SlingSim.SLING_Y, SlingSim.SLING_Z, vel[0], vel[1], vel[2])
         for (i in sim.blocks until N) { had[i] = false; size[i] = 1f }
-        askOracle()
         throws++; need = sim.need
         held = -1; heldS = 0f
         pvX = vel[0] * 1.1f; pvY = vel[1] * 1.1f; pvZ = vel[2] * 1.1f
         pullX = 0f; pullY = 0f
-        state = FLY; st = 0f; simT = 0f; slowUsed = false; focus = -1
+        state = FLY; st = 0f; simT = 0f; fallAt = 0f; fallSeen = sim.fallenN
         powerReady = k == Fruit.MELON || k == Fruit.GRAPES || k == Fruit.PINEAPPLE || k == Fruit.BANANA
         orbitDir = if (vel[0] >= 0f) -1f else 1f
         SlingSound.launch(p); Haptics.medium()
@@ -261,10 +223,7 @@ internal class SlingGame {
         val dt = if (paused) 0f else dt0
         time += dt; st += dt
         // ralenti : il tombe net, puis le temps revient doucement
-        if (slowLeft > 0f) { slowLeft -= dt; scale += (0.13f - scale) * min(1f, dt * 26f) } else scale += (1f - scale) * min(1f, dt * 3.2f)
-        slow = ((1f - scale) / 0.87f).coerceIn(0f, 1f)
-        val gdt = dt * scale
-        acc += gdt; simT += gdt
+        acc += dt; simT += dt
         var k = 0
         while (acc >= Phys.DT) {
             acc -= Phys.DT
@@ -276,8 +235,8 @@ internal class SlingGame {
         blend(acc / Phys.DT)
         flow(dt)
         sling(dt)
-        fx.update(gdt)
-        extras(gdt)
+        fx.update(dt)
+        extras(dt)
         for (i in 0 until N) if (flash[i] > 0f) flash[i] = max(0f, flash[i] - dt * 1.9f)
         camera(dt)
         fallen = sim.fallenN
@@ -332,8 +291,6 @@ internal class SlingGame {
     }
 
     // ------------------------------------------------------------------ ce qui vient de se passer dans le moteur
-    private fun slowMotion(sec: Float) { if (slowUsed) return; slowUsed = true; slowLeft = sec; SlingSound.slowmo() }
-
     private fun events() {
         val s = sim; val kind = s.kind
         for (e in 0 until s.evN) {
@@ -356,9 +313,6 @@ internal class SlingGame {
                     fx.juice(x, y, z, JUICE[kind], 16, 6f); fx.ring(x, y, z, 0xFFFFFF, 2.6f); fx.sparks(x, y, z, 0xFFFFFF, 9, 7f, 0.34f)
                     for (q in 0 until 5) fx.chips(x, y, z, BRICK[(q * 3) % 8], 1, 6f, 0.09f)
                     SlingSound.splat(k); Haptics.heavy(); shake = max(shake, 0.2f)
-                    // le beau coup : l'oracle a déjà vu la suite ; s'il n'a pas répondu, on se fie à la force du choc
-                    val great = if (oracleFor == shot) oracleGain >= max(3, (s.blocks - fallenBefore) * 2 / 5) || fallenBefore + oracleGain >= s.need else k > 0.75f
-                    if (great) slowMotion(1.25f)
                 }
                 SlingSim.E_BURST -> {
                     if (state == FLY) { state = CRASH; st = 0f; simT = 0f }
@@ -366,7 +320,6 @@ internal class SlingGame {
                     fx.juice(x, y, z, JUICE[Fruit.MELON], 46, 11f); fx.juice(x, y, z, 0xFFD9A0, 14, 8f); fx.chips(x, y, z, RIND[Fruit.MELON], 22, 10f, 0.24f)
                     fx.ring(x, y, z, 0xFFE3B0, 5.5f, 0.5f, 0.9f); fx.puff(x, y, z, 0xFFC27A, 8, 1.6f, 0.45f)
                     SlingSound.burst(); Haptics.heavy(); shake = max(shake, 0.4f)
-                    if (oracleFor != shot || oracleGain >= max(3, (s.blocks - fallenBefore) * 2 / 5) || fallenBefore + oracleGain >= s.need) slowMotion(1.25f)
                 }
                 SlingSim.E_SPLIT -> { powerReady = false; fx.juice(x, y, z, JUICE[Fruit.GRAPES], 10, 4f); fx.ring(x, y, z, 0xE0B0FF, 2.2f); fx.chips(x, y, z, 0x4FA03A, 8, 4f, 0.16f); SlingSound.split(); Haptics.light() }
                 SlingSim.E_CRACK -> { fx.juice(x, y, z, JUICE[0], 34, 7f); fx.chips(x, y, z, 0x1A1A1A, 12, 6f, 0.07f); fx.chips(x, y, z, RIND[0], 8, 5f, 0.18f); fx.splat(x, z, 0xFF5566, 1.5f); SlingSound.splat(1f); Haptics.medium(); lastX = x; lastY = y; lastZ = z }
@@ -388,6 +341,8 @@ internal class SlingGame {
             BUILD -> build()
             AIM -> {
                 idle += dt
+                // un cube qui bascule après coup compte aussi
+                if (!pulling && !partied && sim.fallenN >= sim.need) settle() else if (orderI >= orderN && sim.fallenN > counted) startCount()
                 heldS += (1f - heldS) * min(1f, dt * 9f)
                 // mode d'emploi : la fronde montre le geste tant que l'enfant n'a pas essayé
                 hint = if (!pulling && ((throws == 0 && idle > 1.6f) || idle > 9f)) { val c = ((idle - 1.6f) % 3f) / 3f; if (c < 0.6f) smooth(c / 0.45f) else max(0f, 1f - (c - 0.6f) * 9f) } else 0f
@@ -395,14 +350,17 @@ internal class SlingGame {
             FLY -> {
                 val f = sim.fruit
                 if (f >= 0) { lastX = rx[f]; lastY = ry[f]; lastZ = rz[f] }
-                if (simT > 3.4f || (simT > 0.6f && (f < 0 || sim.calm())) || (f >= 0 && ry[f] < -5f)) settle()
+                if (simT > 2.6f || (simT > 0.5f && (f < 0 || sim.calm())) || (f >= 0 && ry[f] < -5f)) settle()
             }
             CRASH -> {
-                if (slowLeft <= 0f && simT > 1.1f && (sim.calm() || simT > 6.2f)) settle()
+                // plus rien ne tombe : on n'attend pas que le dernier cube ait fini de rouler
+                if (sim.fallenN != fallSeen) { fallSeen = sim.fallenN; fallAt = simT }
+                val still = simT - fallAt; val beaten = sim.fallenN >= sim.need
+                if (simT > 0.8f && (sim.calm() || simT > 3.2f || still > (if (beaten) 0.45f else 1.1f) || sim.fallenN == sim.blocks)) settle()
             }
-            COUNT -> counting(dt)
-            PARTY -> if (st > 1.9f) { startCount() }
+            PARTY -> if (st > 1.0f && orderI >= orderN) win()
         }
+        if (orderI < orderN) { beat -= dt; while (beat <= 0f && orderI < orderN) { countOne(); beat += min(BEAT, TALLY / orderN) } }
         if (sim.used) powerReady = false
     }
 
@@ -427,18 +385,19 @@ internal class SlingGame {
         }
     }
 
-    private fun toAim() { state = AIM; st = 0f; idle = 0f; held = basket; heldS = 0f; focus = -1; countX = -1f; orbitV = 0f }
+    private fun toAim() { state = AIM; st = 0f; idle = 0f; held = basket; heldS = 0f; orbitV = 0f }
 
     /** Le calme est revenu : on compte ce qui vient de tomber, on fait la fête si la tour est vaincue, sinon on recommence. */
     private fun settle() {
         val got = sim.fallenN - fallenBefore
         if (got > bestThrow) bestThrow = got
-        slowLeft = 0f; powerReady = false
+        powerReady = false
         if (sim.fallenN >= sim.need && !partied) {
             partied = true; state = PARTY; st = 0f
             sim.party(); SlingSound.party(); Haptics.medium()
             for (q in 0 until 5) fx.confetti((q - 2) * 1.8f, 1f + sim.top * 0.5f, 1f, 22, 9f)
-        } else startCount()
+            startCount()
+        } else { startCount(); toAim() }
     }
 
     private fun startCount() {
@@ -446,42 +405,23 @@ internal class SlingGame {
         for (i in 0 until sim.blocks) if ((sim.fallen[i] || partied) && !done[i]) order[orderN++] = i
         // de gauche à droite pour l'œil (tri simple : quelques dizaines de cubes) ; ceux qui ont disparu à la fin
         for (a in 1 until orderN) { val v = order[a]; val kv = key(v); var b = a - 1; while (b >= 0 && key(order[b]) > kv) { order[b + 1] = order[b]; b-- }; order[b + 1] = v }
-        if (orderN == 0) { next(); return }
+        orderI = 0; beat = 0f
         spread = 3f; for (k in 0 until orderN) { val i = order[k]; if (sim.p.alive[i]) spread = max(spread, min(11f, len3(sim.p.px[i], 0f, sim.p.pz[i]))) }
-        state = COUNT; st = 0f; orderI = 0; beat = 0.25f; countFrom = counted; spoken = false; countDone = 0
     }
 
     private fun key(i: Int): Float { if (!sim.p.alive[i]) return 1000f + i; val a = orbit; return sim.p.px[i] * cos(a) - sim.p.pz[i] * sin(a) }
 
-    private fun counting(dt: Float) {
-        beat -= dt
-        if (beat > 0f) return
-        if (orderI < orderN) { countOne(); beat = if (counted <= SPOKEN) BEAT else BEAT_FAST; if (orderI == orderN) beat = if (counted > SPOKEN) 0.35f else 0.8f }
-        else if (counted > SPOKEN && !spoken) { spoken = true; countDone = counted; countSeq++; beat = 1.1f }
-        else next()
-    }
-
     private fun countOne() {
         val i = order[orderI++]
         done[i] = true; counted++
-        focus = if (sim.p.alive[i]) i else -1
-        if (focus >= 0) { flash[i] = 1f; fx.sparks(rx[i], ry[i] + 0.6f, rz[i], 0xFFF2A8, 4, 3f, 0.26f) } else countX = -1f
+        if (sim.p.alive[i]) { flash[i] = 1f; fx.sparks(rx[i], ry[i] + 0.6f, rz[i], 0xFFF2A8, 4, 3f, 0.26f) }
         countSeq++
-        SlingSound.count(counted, counted <= SPOKEN)
+        SlingSound.count(counted)
     }
 
-    private fun finishCount() {
-        while (orderI < orderN) { done[order[orderI]] = true; counted++; orderI++ }
-        countDone = 0; countSeq++
-        next()
-    }
-
-    private fun next() {
-        countX = -1f; focus = -1
-        if (partied) {
-            state = WON; st = 0f; wonSeq++
-            SlingSound.win(); for (q in 0 until 3) fx.confetti((q - 1) * 3f, 6f, 2f, 26, 7f)
-        } else toAim()
+    private fun win() {
+        state = WON; st = 0f; wonSeq++
+        SlingSound.win(); for (q in 0 until 3) fx.confetti((q - 1) * 3f, 6f, 2f, 26, 7f)
     }
 
     // ------------------------------------------------------------------ la fronde
@@ -509,7 +449,7 @@ internal class SlingGame {
 
     // ------------------------------------------------------------------ vignettes d'une seule image
     private var trailT = 0f; private var ambT = 0f
-    private fun extras(gdt: Float) {
+    private fun extras(dt: Float) {
         // ligne de visée : de petites perles qui avancent, et une cible là où le fruit arrivera
         if (pathN > 1) {
             val off = (time * 1.6f) % 1f; val a = min(1f, sPullY * 5f)
@@ -524,7 +464,7 @@ internal class SlingGame {
         }
         val p = sim.p
         // traînée du fruit
-        trailT += gdt
+        trailT += dt
         val emit = trailT > 0.016f
         if (emit) trailT = 0f
         for (i in sim.blocks until p.n) if (p.alive[i] && (sim.role[i] == SlingSim.R_FRUIT || sim.role[i] == SlingSim.R_GRAPE)) {
@@ -541,7 +481,7 @@ internal class SlingGame {
             if (emit && sim.kind == Fruit.BANANA && sim.used) fx.sparks(rx[i], ry[i], rz[i], 0xFFF3A0, 1, 1f, 0.3f)
         }
         // l'air du décor : flocons, pollen, petites étoiles
-        ambT += gdt
+        ambT += dt
         if (ambT > (if (world == Worlds.SNOW) 0.03f else 0.16f)) {
             ambT = 0f
             val x = fx.s() * 11f; val z = -6f + fx.f() * 24f
@@ -587,19 +527,15 @@ internal class SlingGame {
                 px = lastX * 0.6f - orbitDir * (1.2f + 0.10f * (SlingSim.SLING_Z - z)); py = max(lastY + 1.3f, 3.2f) + 0.6f * tall; pz = z + 5.6f + 3.4f * tall
                 tx = lastX * 0.45f; ty = (lastY + top * 0.45f) * 0.5f; tz = min(z - 6f, 0f) ; tm = 0.30f; f = wantFov + 5f
             }
-            CRASH, PARTY, COUNT -> {
+            CRASH, PARTY -> {
                 // on tourne autour de l'écroulement ; au ralenti la caméra, elle, garde son allure
-                val goal = when (state) { CRASH -> if (slowLeft > 0f) 0.62f else 0.42f; PARTY -> 0.5f; else -> 0.07f }
+                val goal = when (state) { CRASH -> 0.42f; PARTY -> 0.5f; else -> 0f }
                 orbitV += (goal - orbitV) * min(1f, dt * 3f)
                 orbit += orbitV * orbitDir * -1f * dt
-                val near = if (slowLeft > 0f) 0.80f else 1f
-                // compter : tous les cubes tombés tiennent à l'écran, même les plus lointains
-                val r = if (state == COUNT) max(fit * 0.94f, (spread + 1.2f) / min(hw, hh)).coerceAtMost(30f) else fit * near
-                px = sin(orbit) * r; pz = cos(orbit) * r; py = (if (state == COUNT) 4.4f + r * 0.30f else 2.4f + r * 0.14f)
+                val r = fit
+                px = sin(orbit) * r; pz = cos(orbit) * r; py = 2.4f + r * 0.14f
                 val h = sim.height()
-                tx = 0f; ty = if (state == COUNT) 1f + h * 0.2f else max(h, top * 0.45f) * 0.42f; tz = 0f
-                if (state == COUNT && focus >= 0) { tx = rx[focus].coerceIn(-8f, 8f) * 0.25f; tz = rz[focus].coerceIn(-8f, 8f) * 0.25f }
-                if (state == CRASH && slowLeft > 0f) { tx = lastX * 0.5f; ty = ty * 0.5f + lastY * 0.5f; tz = lastZ * 0.4f }
+                tx = 0f; ty = max(h, top * 0.45f) * 0.42f; tz = 0f
                 tm = if (state == CRASH) 0.42f else 0.6f
             }
             else -> {
@@ -630,14 +566,8 @@ internal class SlingGame {
         shake *= exp(-dt * 7f)
     }
 
-    /** Place à l'écran (fractions) ce que l'interface montre : numéro du cube compté, fruit de la fronde. [m] : vue-projection. */
+    /** Place à l'écran (fractions) ce que l'interface montre : le fruit de la fronde. [m] : vue-projection. */
     fun project(m: FloatArray) {
-        if (state == COUNT && focus >= 0) {
-            val i = focus
-            val x = rx[i]; val y = ry[i] + 0.9f; val z = rz[i]
-            val w = m[3] * x + m[7] * y + m[11] * z + m[15]
-            if (w > 0.1f) { countX = 0.5f + 0.5f * (m[0] * x + m[4] * y + m[8] * z + m[12]) / w; countY = 0.5f - 0.5f * (m[1] * x + m[5] * y + m[9] * z + m[13]) / w }
-        }
         val w = m[3] * heldX + m[7] * heldY + m[11] * heldZ + m[15]
         if (w > 0.1f) { heldSx = 0.5f + 0.5f * (m[0] * heldX + m[4] * heldY + m[8] * heldZ + m[12]) / w; heldSy = 0.5f - 0.5f * (m[1] * heldX + m[5] * heldY + m[9] * heldZ + m[13]) / w }
     }

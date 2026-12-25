@@ -45,6 +45,7 @@ import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
@@ -172,6 +173,7 @@ fun hubChildren(hubRoute: String): List<MenuEntry> = when (hubRoute) {
         MenuEntry(Routes.BALL, "", R.string.activity_ball, iconRes = R.drawable.ic_ball),
         MenuEntry(Routes.BROOM, "", R.string.activity_broom, iconRes = R.drawable.ic_broom),
         MenuEntry(Routes.HOLE, "", R.string.activity_hole, iconRes = R.drawable.ic_hole),
+        MenuEntry(Routes.MINE, "", R.string.activity_mine, iconRes = R.drawable.ic_mine),
         MenuEntry(Routes.CUBES, "", R.string.activity_cubes, iconRes = R.drawable.ic_cubes),
         MenuEntry(Routes.MARBLE, "", R.string.activity_marble, iconRes = R.drawable.ic_marble),
         MenuEntry(Routes.JELLY, "", R.string.activity_jelly, iconRes = R.drawable.ic_jelly),
@@ -358,6 +360,8 @@ fun MenuCard(
     iconSize: Dp = 84.dp,
     labelSize: TextUnit = 17.sp,
     index: Int = 0,
+    /** Décalage du dessin dans la tuile : la grande tuile de l'accueil laisse de la place à la mascotte. */
+    iconShift: androidx.compose.ui.unit.DpOffset = androidx.compose.ui.unit.DpOffset.Zero,
     onClick: () -> Unit
 ) {
     val interaction = remember { MutableInteractionSource() }
@@ -416,7 +420,7 @@ fun MenuCard(
                 androidx.compose.foundation.Image(
                     painter = androidx.compose.ui.res.painterResource(entry.iconRes),
                     contentDescription = null,
-                    modifier = Modifier.align(Alignment.Center).size(iconSize).graphicsLayer {
+                    modifier = Modifier.align(Alignment.Center).offset(iconShift.x, iconShift.y).size(iconSize).graphicsLayer {
                         translationX = -Tilt.x.floatValue * 9f * density
                         translationY = (bob * 2.5f - Tilt.y.floatValue * 7f) * density
                     }

@@ -67,7 +67,11 @@ internal class FloorTracker(val w: Int, val h: Int, private val focal: Float) {
 
     /** L'image actuelle devient la référence : on note où tombent ses points sur le sol. */
     private fun keep() {
-        val t = key; key = now; now = t; key.x = x; key.y = y; key.z = z; count = 0; val m = key.m; var sum = 0f; var sq = 0f
+        val t = key; key = now; now = t; key.x = x; key.y = y; key.z = z; lay()
+    }
+    /** Où les points de la référence tombent sur le sol. */
+    private fun lay() {
+        count = 0; val m = key.m; val x = key.x; val y = key.y; val z = key.z; var sum = 0f; var sq = 0f
         for (r in 0 until ROWS) for (c in 0 until COLS) {
             val u = (c + 0.5f) / COLS * w; val v = (r + 0.5f) / ROWS * h; val a = u - w * 0.5f; val b = v - h * 0.5f
             val dx = m[0] * a + m[1] * b + m[2] * focal; val dy = m[3] * a + m[4] * b + m[5] * focal; val dz = m[6] * a + m[7] * b + m[8] * focal; val l = sqrt(dx * dx + dy * dy + dz * dz)
@@ -79,6 +83,93 @@ internal class FloorTracker(val w: Int, val h: Int, private val focal: Float) {
         }
         texture = if (count > 40) sqrt(max(0f, sq / count - (sum / count) * (sum / count))) else 0f; hasKey = true
     }
+
+    // ------------------------------------------------------------------ sans gyroscope : la rotation aussi vient de l'image
+    /** La rotation image -> monde trouvée par [loose]. */
+    val turn = FloatArray(9)
+    private val am6 = Array(6) { FloatArray(7) }; private val j6 = FloatArray(6); private val mean6 = FloatArray(6); private val rk = FloatArray(MAX * 6); private val best = FloatArray(3); private val try6 = FloatArray(9); private val e6 = FloatArray(9)
+    /**
+     * Comme [feed], mais l'orientation n'est qu'une idée de départ ([a], et une seconde, [b]) : on cherche la rotation et le
+     * déplacement ensemble. Vu de haut, un tapis les distingue bien : en tournant, le lointain bouge plus que le proche.
+     */
+    fun loose(lum: FloatArray, a: FloatArray, b: FloatArray?, dt: Float): Boolean {
+        System.arraycopy(a, 0, now.m, 0, 9); System.arraycopy(a, 0, turn, 0, 9); blur(lum, now.l[0]); half(now.l[0], w, h, now.l[1]); half(now.l[1], w shr 1, h shr 1, now.l[2])
+        if (!hasKey) { keep(); return false }
+        reach = (0.20f + 1.6f * max(0f, dt - 0.033f)).coerceAtMost(0.50f); rise = 0.03f + 0.9f * dt
+        var good = solve6(x + vx * dt, y + vy * dt, z + vz * dt, a); var m1 = match; var s1 = seen
+        if (good) { sol.copyInto(best); try6.copyInto(turn) }
+        if ((!good || m1 < 0.90f) && b != null && solve6(x, y, z, b) && (!good || match > m1)) { good = true; m1 = match; s1 = seen; sol.copyInto(best); try6.copyInto(turn) }
+        match = m1; seen = s1
+        if (good) {
+            val k = 1f / max(dt, 0.008f); vx += ((best[0] - x) * k - vx) * 0.45f; vy += ((best[1] - y) * k - vy) * 0.45f; vz += ((best[2] - z) * k - vz) * 0.45f
+            x = best[0]; y = best[1]; z = best[2]; trust += (min(1f, (match - 0.45f) / 0.35f) * min(1f, texture / 5f) - trust) * 0.2f
+        } else { vx *= 0.6f; vy *= 0.6f; vz *= 0.6f; trust *= 0.88f; y += (START - y) * min(1f, dt * 1.5f) }
+        System.arraycopy(turn, 0, now.m, 0, 9); val dx = x - key.x; val dz = z - key.z
+        fresh = good && (seen < 0.62f || match < 0.72f || dx * dx + dz * dz > 0.30f * 0.30f * (y * y))
+        return good
+    }
+    private var fresh = false
+    /**
+     * Le monde se redresse de [c], autour du sol que l'on regarde : ce qui est posé là ne bouge pas dans l'image, c'est l'œil qui
+     * change un peu de place. [m] : la rotation finale de l'image ; [lost] : tout reprendre d'ici.
+     */
+    fun tip(c: FloatArray, m: FloatArray, lost: Boolean) {
+        if (!lost) {
+            val s = if (turn[5] < -0.25f) -y / turn[5] else 0f; val ox = x + turn[2] * s; val oz = z + turn[8] * s; val oy = y + turn[5] * s
+            val dx = x - ox; val dy = y - oy; val dz = z - oz; x = ox + c[0] * dx + c[1] * dy + c[2] * dz; z = oz + c[6] * dx + c[7] * dy + c[8] * dz; y = if (free) (oy + c[3] * dx + c[4] * dy + c[5] * dz).coerceIn(LOW, HIGH) else START
+            val ex = key.x - ox; val ey = key.y - oy; val ez = key.z - oz; key.x = ox + c[0] * ex + c[1] * ey + c[2] * ez; key.z = oz + c[6] * ex + c[7] * ey + c[8] * ez; if (free) key.y = oy + c[3] * ex + c[4] * ey + c[5] * ez
+        }
+        System.arraycopy(m, 0, now.m, 0, 9)
+        if (lost || fresh) keep() else { Spin.mul(c, key.m, e6); e6.copyInto(key.m); Spin.tidy(key.m); lay() }
+        fresh = false
+    }
+    /** [solve], avec trois inconnues de plus : une petite rotation du monde autour de l'œil. */
+    private fun solve6(x0: Float, y0: Float, z0: Float, start: FloatArray): Boolean {
+        val share = count.toFloat() / MAX; if (share < 0.18f || texture < 1.6f) return false
+        val lift = free && share > 0.35f; val m = try6; start.copyInto(m); val f = focal; var cx = x0; var cy = y0; var cz = z0; var tx = 0f; var tz = 0f; var ty = 0f
+        for (level in 2 downTo 0) {
+            val s = 1f / (1 shl level); val lw = w shr level; val lh = h shr level; val img = now.l[level]; val kk = kv[level]
+            for (iter in 0 until (if (level == 2) 10 else 5)) {
+                var n = 0; var mi = 0f; var mk = 0f; java.util.Arrays.fill(mean6, 0f)
+                for (i in 0 until count) {
+                    val dx = px[i] - cx; val dy = -cy; val dz = pz[i] - cz
+                    val ex = m[0] * dx + m[3] * dy + m[6] * dz; val ey = m[1] * dx + m[4] * dy + m[7] * dz; val ez = m[2] * dx + m[5] * dy + m[8] * dz
+                    if (ez < 0.05f) continue
+                    val u = (f * ex / ez + w * 0.5f) * s; val v = (f * ey / ez + h * 0.5f) * s
+                    if (u < 1.5f || v < 1.5f || u > lw - 2.5f || v > lh - 2.5f) continue
+                    val value = sample2(img, lw, u, v); val g = f * s / ez; val ax = gx * g; val ay = gy * g; val az = -(gx * ex + gy * ey) * g / ez
+                    // la pente, dans le monde ; puis son effet quand l'œil avance, et quand le monde tourne autour de lui
+                    val a = ax * m[0] + ay * m[1] + az * m[2]; val b = ax * m[3] + ay * m[4] + az * m[5]; val c = ax * m[6] + ay * m[7] + az * m[8]; val o = n * 6
+                    rk[o] = -a; rk[o + 1] = -b; rk[o + 2] = -c; rk[o + 3] = b * dz - c * dy; rk[o + 4] = c * dx - a * dz; rk[o + 5] = a * dy - b * dx
+                    for (q in 0..5) mean6[q] += rk[o + q]; iv[n] = value; ok[n] = i; n++; mi += value; mk += kk[i]
+                }
+                seen = n.toFloat() / count; if (n < 50 || seen < 0.25f) return false
+                mi /= n; mk /= n; for (q in 0..5) mean6[q] /= n.toFloat(); var si = 0f; var sk = 0f; var ik = 0f
+                for (q in 0 until n) { val a = iv[q] - mi; val b = kk[ok[q]] - mk; si += a * a; sk += b * b; ik += a * b }
+                if (si < 1e-3f || sk < 1e-3f) return false
+                match = ik / sqrt(si * sk); val gain = sqrt(sk / si).coerceIn(0.6f, 1.7f); var mean = 0f
+                for (q in 0 until n) { val r = gain * (iv[q] - mi) - (kk[ok[q]] - mk); rs[q] = r; mean += abs(r) }
+                val hub = 1.4f * mean / n + 0.4f; for (r in am6) java.util.Arrays.fill(r, 0f)
+                for (q in 0 until n) {
+                    val r = rs[q]; val wt = if (abs(r) <= hub) 1f else hub / abs(r); for (c in 0..5) j6[c] = gain * (rk[q * 6 + c] - mean6[c])
+                    for (a in 0..5) { val k = wt * j6[a]; val row = am6[a]; for (b in a..5) row[b] += k * j6[b]; row[6] -= k * r }
+                }
+                for (a in 1..5) for (b in 0 until a) am6[a][b] = am6[b][a]
+                val soft = n * 2f; am6[0][0] += soft; am6[1][1] += soft * 3f; am6[2][2] += soft
+                // l'inclinaison de départ vient du mouvement et de la pesanteur : on ne la quitte que si l'image l'exige
+                val stiff = n * STIFF; am6[3][3] += stiff; am6[5][5] += stiff; am6[4][4] += stiff * 0.2f; am6[3][6] -= stiff * tx; am6[4][6] -= stiff * 0.2f * ty; am6[5][6] -= stiff * tz
+                if (!lift) { for (q in 0..5) { am6[1][q] = 0f; am6[q][1] = 0f }; am6[1][1] = 1f; am6[1][6] = 0f }
+                if (!PicturePose.solve(am6, 6)) return false
+                cx += am6[0][6].coerceIn(-0.12f, 0.12f); cy = (cy + am6[1][6].coerceIn(-0.08f, 0.08f)).coerceIn(LOW, HIGH); cz += am6[2][6].coerceIn(-0.12f, 0.12f)
+                val a = am6[3][6].coerceIn(-0.1f, 0.1f); val b = am6[4][6].coerceIn(-0.1f, 0.1f); val c = am6[5][6].coerceIn(-0.1f, 0.1f); tx += a; ty += b; tz += c
+                Spin.exp(a, b, c, e6); Spin.mul(e6, m, r6); r6.copyInto(m)
+                var all = 0f; for (q in 0..5) all += abs(am6[q][6]); if (all < 0.0006f) break
+            }
+        }
+        sol[0] = cx; sol[1] = cy; sol[2] = cz; val jump = (cx - x) * (cx - x) + (cy - y) * (cy - y) + (cz - z) * (cz - z)
+        return match > 0.55f && jump < reach * reach && abs(cy - y) < rise && abs(tx) + abs(ty) + abs(tz) < 0.35f
+    }
+    private val r6 = FloatArray(9)
 
     private val sol = FloatArray(3); private val am = Array(3) { FloatArray(4) }; private var gx = 0f; private var gy = 0f
     /** Fait coïncider l'image actuelle avec la référence, en partant de cette position. */
@@ -163,6 +254,7 @@ internal class FloorTracker(val w: Int, val h: Int, private val focal: Float) {
         const val START = 1.05f
         /** Accroupi, ou bras levés : au-delà, c'est la mesure qui se trompe. */
         private const val LOW = 0.50f; private const val HIGH = 1.65f
+        private const val STIFF = 40f
         private const val COLS = 32; private const val ROWS = 26; private const val MAX = COLS * ROWS
     }
 }

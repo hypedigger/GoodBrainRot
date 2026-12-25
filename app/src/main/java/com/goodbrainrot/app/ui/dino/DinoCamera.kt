@@ -15,6 +15,7 @@ import android.media.Image
 import android.media.ImageReader
 import android.os.Handler
 import android.os.HandlerThread
+import android.os.Looper
 import android.os.SystemClock
 import android.util.Log
 import android.util.Size
@@ -29,9 +30,9 @@ import kotlin.math.pow
  * Rien n'est enregistré ni envoyé : chaque image remplace la précédente en mémoire. La photo, elle, est prise à l'écran,
  * seulement quand l'enfant appuie (voir DinoAlbum).
  */
-internal class DinoCamera(context: Context) {
+internal class DinoCamera(context: Context, private val id: String?) {
     private val manager = context.getSystemService(Context.CAMERA_SERVICE) as CameraManager
-    private val id = back(context); private val info = id?.let { try { manager.getCameraCharacteristics(it) } catch (_: Exception) { null } }
+    private val info = id?.let { try { manager.getCameraCharacteristics(it) } catch (_: Exception) { null } }
     /** De combien tourner l'image du capteur pour qu'elle soit droite, téléphone dans son sens naturel. */
     val sensorTurn = info?.get(CameraCharacteristics.SENSOR_ORIENTATION) ?: 90
     private val size: Size; private val small: Size
@@ -73,10 +74,10 @@ internal class DinoCamera(context: Context) {
         synchronized(lock) { shut(); texture = SurfaceTexture(tex).also { it.setDefaultBufferSize(size.width, size.height); target = Surface(it) } }
         if (wanted) launch()
     }
-    /** Prend la dernière image ; rend l'instant où elle a été vue (même horloge que les capteurs), ou 0. */
-    fun shown(): Long {
+    /** Prend la dernière image ; rend l'instant où elle a été vue (même horloge que les capteurs), ou 0. Sans [take], on garde celle d'avant. */
+    fun shown(take: Boolean = true): Long {
         val t = texture ?: return 0L
-        try { t.updateTexImage(); t.getTransformMatrix(matrix) } catch (_: Exception) { return 0L }
+        if (take) try { t.updateTexImage(); t.getTransformMatrix(matrix) } catch (_: Exception) { return 0L }
         return clock(t.timestamp)
     }
     private fun clock(t: Long): Long {
@@ -95,15 +96,17 @@ internal class DinoCamera(context: Context) {
 
     // ---- la caméra
     @Volatile private var wanted = false; private var thread: HandlerThread? = null; private var handler: Handler? = null
-    private var device: CameraDevice? = null; private var session: CameraCaptureSession? = null; private var reader: ImageReader? = null; private var turnNo = 0
-    fun open() { wanted = true; failed = false; launch() }
+    private var device: CameraDevice? = null; private var session: CameraCaptureSession? = null; private var reader: ImageReader? = null; private var turnNo = 0; private var tries = 0
+    fun open() { wanted = true; failed = false; tries = 0; launch() }
     fun close() { wanted = false; synchronized(lock) { shut() } }
     private fun shut() {
         turnNo++; live = false
         try { session?.close() } catch (_: Exception) {}; try { device?.close() } catch (_: Exception) {}; try { reader?.close() } catch (_: Exception) {}
         session = null; device = null; reader = null; thread?.quitSafely(); thread = null; handler = null
     }
-    private fun fail(why: String, no: Int) { synchronized(lock) { if (no != turnNo) return; Log.w("DinoCamera", why); shut(); failed = true } }
+    private fun fail(why: String, no: Int) { synchronized(lock) { if (no != turnNo) return; Log.w("DinoCamera", why); shut(); again(turnNo) } }
+    /** Prise ailleurs un instant (un autre jeu qui se ferme, l'appareil qui s'éveille) : deux nouveaux essais avant de renoncer. */
+    private fun again(no: Int) { if (wanted && tries < 2) { tries++; Handler(Looper.getMainLooper()).postDelayed({ if (wanted && no == turnNo) launch() }, 1100) } else failed = true }
 
     @SuppressLint("MissingPermission")      // (l'écran n'ouvre la caméra qu'une fois la permission donnée)
     private fun launch() = synchronized(lock) {
@@ -119,7 +122,7 @@ internal class DinoCamera(context: Context) {
                 override fun onDisconnected(d: CameraDevice) { d.close(); fail("disconnected", no) }
                 override fun onError(d: CameraDevice, e: Int) { d.close(); fail("error $e", no) }
             }, h)
-        } catch (e: Exception) { Log.w("DinoCamera", "open", e); shut(); failed = true }
+        } catch (e: Exception) { Log.w("DinoCamera", "open", e); shut(); again(turnNo) }
     }
     private fun begin(d: CameraDevice, out: Surface, r: ImageReader, h: Handler, no: Int) {
         try {
@@ -158,7 +161,7 @@ internal class DinoCamera(context: Context) {
             }
             fun chroma(p: Image.Plane): Float { val b = p.buffer; var s = 0; var n = 0; var j = im.height / 8; while (j < im.height * 3 / 8) { var i = im.width / 8; while (i < im.width * 3 / 8) { val at = j * p.rowStride + i * p.pixelStride; if (at < b.limit()) { s += (b.get(at).toInt() and 255) - 128; n++ }; i += 9 }; j += 7 }; return if (n > 0) s.toFloat() / n else 0f }
             shine(sum / (w * h), chroma(im.planes[1]), chroma(im.planes[2]))
-            onImage?.invoke(acc, w, h, focal * im.width / size.width / step, clock(im.timestamp)); live = true
+            onImage?.invoke(acc, w, h, focal * im.width / size.width / step, clock(im.timestamp)); live = true; tries = 0
         } catch (e: Exception) { Log.w("DinoCamera", "image", e) } finally { im.close() }
     }
     /** Lumière de la pièce, d'après la clarté et la teinte moyennes de l'image ; elle change en douceur. */
@@ -168,11 +171,5 @@ internal class DinoCamera(context: Context) {
             val c = (m + (when (i) { 0 -> 1.402f * v; 1 -> -0.344f * u - 0.714f * v; else -> 1.772f * u })) / m; val tint = c.coerceIn(0.5f, 1.6f).pow(0.45f)
             light[i] += (b * tint - light[i]) * 0.06f; light[3 + i] += (b * c.coerceIn(0.4f, 1.8f).pow(0.9f) * 0.55f - light[3 + i]) * 0.06f
         }
-    }
-
-    companion object {
-        fun back(c: Context): String? = try {
-            val m = c.getSystemService(Context.CAMERA_SERVICE) as CameraManager; m.cameraIdList.firstOrNull { m.getCameraCharacteristics(it).get(CameraCharacteristics.LENS_FACING) == CameraCharacteristics.LENS_FACING_BACK }
-        } catch (_: Exception) { null }
     }
 }

@@ -1,7 +1,7 @@
 """« Balai volant » : les sons du vol, tous fabriqués ici (bruit filtré, cloches et cordes calculées ; aucun enregistrement).
 
-Rien n'entre dans l'appli : le script écrit les sons dans un dossier de travail, et une seule bande à écouter où ils se
-suivent, séparés par un silence. Ils ne rejoindront res/raw qu'une fois écoutés et choisis.
+Le script écrit les sons dans un dossier de travail, et une seule bande à écouter où ils se suivent, séparés par un
+silence. Écoutés et acceptés, ils sont dans res/raw (sfx_bv_*.ogg).
 
 Usage : python scripts/make_broom_sounds.py [dossier de sortie]      (ffmpeg doit être dans le PATH)
 """

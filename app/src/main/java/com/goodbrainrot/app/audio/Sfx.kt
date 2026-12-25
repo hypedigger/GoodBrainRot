@@ -133,6 +133,9 @@ object Sfx {
         "gz_chew" to R.raw.sfx_gz_chew, "gz_chew_2" to R.raw.sfx_gz_chew_2, "gz_chew_3" to R.raw.sfx_gz_chew_3, "gz_chew_4" to R.raw.sfx_gz_chew_4,
         "gz_combo3" to R.raw.sfx_gz_combo3,
         "gz_combo4" to R.raw.sfx_gz_combo4,
+        // le balai volant
+        "bv_arches" to R.raw.sfx_bv_arches, "bv_bird" to R.raw.sfx_bv_bird, "bv_bump" to R.raw.sfx_bv_bump, "bv_cauldron" to R.raw.sfx_bv_cauldron, "bv_fizzle" to R.raw.sfx_bv_fizzle, "bv_forest" to R.raw.sfx_bv_forest, "bv_pages" to R.raw.sfx_bv_pages,
+        "bv_rise" to R.raw.sfx_bv_rise, "bv_shield" to R.raw.sfx_bv_shield, "bv_spell" to R.raw.sfx_bv_spell, "bv_stairs" to R.raw.sfx_bv_stairs, "bv_whale" to R.raw.sfx_bv_whale, "bv_wind" to R.raw.sfx_bv_wind, "mb_roll_wood" to R.raw.sfx_mb_roll_wood, "mb_roll_metal" to R.raw.sfx_mb_roll_metal, "mb_roll_glass" to R.raw.sfx_mb_roll_glass,
         "gz_combo5" to R.raw.sfx_gz_combo5,
         "gz_combo6" to R.raw.sfx_gz_combo6,
         "gz_combo7" to R.raw.sfx_gz_combo7,
@@ -191,25 +194,48 @@ object Sfx {
         val app = context.applicationContext
         synchronized(waiting) { waiting.addAll(RES.keys) }
         Thread({
+            val began = System.nanoTime(); var gentle = 0
             while (true) {
-                val key = synchronized(waiting) { waiting.removeFirstOrNull() } ?: break
+                val soft = inGame && urgent <= 0
+                val key = synchronized(waiting) { waiting.removeFirstOrNull()?.also { if (urgent > 0) urgent-- } } ?: break
+                val t0 = System.nanoTime()
                 // peu de sons en route à la fois : ceux d'un jeu qu'on vient d'ouvrir passent devant (voir [prefer])
                 loading.tryAcquire(LOAD_PATIENCE_S, java.util.concurrent.TimeUnit.SECONDS)
                 val id = try { p.load(app, RES.getValue(key), 1) } catch (_: Exception) { 0 }
                 if (id != 0) ids[key] = id else loading.release()
+                if (soft) { gentle++; breathe(t0) }
             }
+            android.util.Log.i("Sfx", "${RES.size} sounds handed over in ${(System.nanoTime() - began) / 1_000_000} ms, $gentle of them gently")
         }, "sfx-load").apply { priority = Thread.NORM_PRIORITY - 1 }.start()
     }
+
+    /** Un jeu est à l'écran : les sons des AUTRES jeux se décodent un par un, avec de longues pauses (il lui faut le processeur). */
+    @Volatile var inGame = false
+    /** Combien de sons en tête de file sont attendus tout de suite. */
+    @Volatile private var urgent = 0
+
+    /** Attend la fin du son confié à [since], puis se repose [REST] fois ce temps ; s'arrête dès qu'un son est attendu. */
+    private fun breathe(since: Long) {
+        fun idle() = inGame && urgent <= 0
+        while (idle() && loading.availablePermits() < IN_FLIGHT && System.nanoTime() - since < 2_000_000_000L) Thread.sleep(5)
+        val until = System.nanoTime() + (System.nanoTime() - since) * REST
+        while (idle() && System.nanoTime() < until) Thread.sleep(20)
+    }
+
+    /** Le son [key] est demandé alors qu'il n'est pas prêt : il passe devant tous les autres. */
+    private fun ask(key: String) = synchronized(waiting) { if (waiting.remove(key)) { waiting.addFirst(key); urgent++ } }
 
     /** Clés pas encore confiées au SoundPool, dans l'ordre de chargement. */
     private val waiting = ArrayDeque<String>()
     private const val LOAD_PATIENCE_S = 10L
-    private val loading = java.util.concurrent.Semaphore(6)
+    private const val IN_FLIGHT = 6
+    private const val REST = 6
+    private val loading = java.util.concurrent.Semaphore(IN_FLIGHT)
 
     /** Charge en priorité les sons dont la clé commence par l'un des [prefixes] (à l'ouverture d'un jeu). */
     fun prefer(vararg prefixes: String) = synchronized(waiting) {
         val (first, rest) = waiting.partition { k -> prefixes.any { k.startsWith(it) } }
-        if (first.isNotEmpty()) { waiting.clear(); waiting.addAll(first); waiting.addAll(rest) }
+        if (first.isNotEmpty()) { waiting.clear(); waiting.addAll(first); waiting.addAll(rest); urgent = first.size }
     }
 
     fun has(key: String): Boolean = RES.containsKey(key)
@@ -221,7 +247,7 @@ object Sfx {
     fun play(key: String, volume: Float = 1f, rate: Float = 1f): Boolean {
         if (SoundEngine.muted || SoundEngine.appPaused) return false
         val p = pool ?: return false
-        val id = ids[key] ?: return false
+        val id = ids[key] ?: run { ask(key); return false }
         synchronized(ready) { if (!ready.contains(id)) return false }
         return try {
             p.play(id, volume, volume, 1, 0, rate.coerceIn(0.5f, 2f))
@@ -233,7 +259,7 @@ object Sfx {
     fun loop(key: String, volume: Float = 1f, rate: Float = 1f): Int {
         if (SoundEngine.muted || SoundEngine.appPaused) return 0
         val p = pool ?: return 0
-        val id = ids[key] ?: return 0
+        val id = ids[key] ?: run { ask(key); return 0 }
         synchronized(ready) { if (!ready.contains(id)) return 0 }
         return try { p.play(id, volume, volume, 1, -1, rate.coerceIn(0.5f, 2f)) } catch (_: Exception) { 0 }
     }
@@ -254,7 +280,7 @@ object Sfx {
     fun playEx(key: String, volume: Float = 1f, rate: Float = 1f, priority: Int = 1, loop: Boolean = false): Int {
         if (SoundEngine.muted || SoundEngine.appPaused) return 0
         val p = pool ?: return 0
-        val id = ids[key] ?: return 0
+        val id = ids[key] ?: run { ask(key); return 0 }
         synchronized(ready) { if (!ready.contains(id)) return 0 }
         return try { p.play(id, volume, volume, priority, if (loop) -1 else 0, rate.coerceIn(0.5f, 2f)) } catch (_: Exception) { 0 }
     }

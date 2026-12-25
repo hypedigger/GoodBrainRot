@@ -221,7 +221,7 @@ fun ArenaScreen(onBack: () -> Unit, onOpenActivity: (String) -> Unit, onOpenRewa
         val p = party
         if (p != null && ready && page == Page.HOME) PartyCard(p, wide) { party = parties.removeFirstOrNull(); if (party == null) ArenaProgress.celebrated(learning); scene.poke() }
     }
-    LaunchedEffect(ready) { if (ready && party == null) { ArenaProgress.celebrated(learning); Tts.speak(title) } }
+    LaunchedEffect(ready) { if (ready && party == null) { ArenaProgress.celebrated(learning) } }
 }
 
 /** Tout ce que dessine [content], [k] fois plus grand. */

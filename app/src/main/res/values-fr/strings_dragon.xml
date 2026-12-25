@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="activity_dragon">Ailes de braise</string>
+    <string name="activity_dragon">Le vol du dragon</string>
     <string name="wing_l0">La vallée des ponts</string>
     <string name="wing_l1">La forêt géante</string>
     <string name="wing_l2">Les pics de glace</string>
@@ -23,5 +23,4 @@
     <string name="wing_free">Il est libre ! Il vient avec nous.</string>
     <string name="wing_beacon">Allume le grand feu !</string>
     <string name="wing_medals">Médailles</string>
-    <string name="place_dragon">Le nid du dragon</string>
 </resources>
