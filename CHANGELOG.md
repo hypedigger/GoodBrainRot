@@ -1,5 +1,23 @@
 # Nouveautés — GoodBrainRot
 
+## 8.3 — 2026-12-25
+- **Accueil :** nouvelle disposition. Une très grande tuile pour les jeux, avec BrainRot dessus, et les autres en mosaïque. On touche BrainRot pour l'habiller ; le mode bébé et l'espace parents sont dans les réglages, derrière le rouage.
+- **L'île des jeux :** la montgolfière n'y est plus, le paysage est dégagé.
+- **Un seul nom par jeu :** le nom sur l'île, dans le jeu et dans les trophées est maintenant le même. « L'atelier » s'appelle partout « La machine à billes ». Cinq jeux ont un nom plus clair : Le lancer du yéti, La grenouille sauteuse, Turbo Bateau, Le vol du dragon et L'arène des copains.
+- **Le lancer du yéti :** les trampolines sont de retour, la boule ne tombe qu'une fois la caméra revenue, plus de voix ni de statistiques : le score, les records et un bouton pour rejouer. Plus léger sur tablette.
+- **La grenouille sauteuse :** plus aucun nombre. La grenouille attrape les étoiles avec la langue ; cinq étoiles allument sa fusée.
+- **Badaboum Pastèque :** plus de voix ni de décompte ni de ralenti, on relance tout de suite et la partie suivante arrive plus vite.
+- **Le trou gourmand et Roulacolle :** plus de nombres ni de noms dits. Une collection terminée donne six secondes de folie, plus grand et plus rapide.
+- **Quiz :** le carillon de réussite est moins fort, il ne couvre plus la voix.
+- **Mémoire :** chaque jeu en 3D rend maintenant toute la mémoire qu'il a prise en se fermant. Elle ne monte plus quand on enchaîne les jeux.
+- **Premier lancement :** l'île des jeux se prépare après le film et non plus en même temps, ce qui demande moins de mémoire au démarrage.
+- **Sons :** les sons du jeu ouvert sont chargés en premier.
+- **Le petit laboratoire :** la phrase, le haut-parleur et les pièces sont plus grands sur tablette.
+- **Lettres, chiffres et couleurs :** le quiz pose une vraie question (« Trouve la lettre X ! ») au lieu de dire un mot tout seul, avec une voix plus nette, au même volume que le reste. X et Q sont enfin bien prononcées.
+- **Anniversaire :** les phrases du gâteau ont une nouvelle voix, plus joyeuse.
+- **Nouveaux sons :** le vol en balai, le petit laboratoire, les billes qui roulent sur le bois, le métal et le verre, le vent et les ailes du dragon.
+- **Jeux avec la caméra :** proposés aussi sur les tablettes.
+
 ## 8.2 — 2026-12-25
 - **Premier lancement :** tant qu'aucun enfant n'est enregistré, l'appli s'ouvre toujours sur le film, puis demande l'âge de l'enfant et sa date d'anniversaire. La date sert seulement à l'animation de son anniversaire et ne quitte jamais l'appareil.
 - **L'arène :** les objets tenus ne passent plus devant les visages, les écharpes tombent bien, et les textes sont plus grands sur tablette.
