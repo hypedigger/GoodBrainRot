@@ -30,8 +30,8 @@ internal class VolcanoPlay(st: LabStage) : Play(st) {
     init {
         val tall = st.tall; val rx = if (tall) 0f else 1.86f; val rz = if (tall) 3.24f else 1.98f; rackX = rx; rackZ = rz
         tools = listOf(
-            if (tall) Tool(What.SODA, Props.cup, -1.40f, 1.58f, 0.055f, 0.86f, 1.95f, 2.5f) else Tool(What.SODA, Props.cup, -3.05f, -0.45f, 0.055f, 0.86f, 1.95f, 0.25f),
-            if (tall) Tool(What.VINEGAR, Props.carafe, 0.02f, 1.84f, 0.06f, 0.66f, 1.85f, -0.4f, 0xFFD24A) else Tool(What.VINEGAR, Props.carafe, -2.12f, 1.72f, 0.06f, 0.66f, 1.85f, -0.3f, 0xFFD24A),
+            if (tall) Tool(What.SODA, Props.cup, -1.40f, 1.58f, 0.055f, 0.86f, 1.95f, 2.5f) else Tool(What.SODA, Props.cup, -3.35f, -0.35f, 0.055f, 0.86f, 1.95f, 0.25f),
+            if (tall) Tool(What.VINEGAR, Props.carafe, 0.02f, 1.84f, 0.06f, 0.66f, 1.85f, -0.4f, 0xFFD24A) else Tool(What.VINEGAR, Props.carafe, -2.05f, 1.68f, 0.06f, 0.66f, 1.85f, -0.3f, 0xFFD24A),
             if (tall) Tool(What.SOAP, Props.flask, 1.40f, 1.58f, 0.05f, 0.74f, 1.25f, 2.4f, 0x7FD66A) else Tool(What.SOAP, Props.flask, 2.80f, -0.15f, 0.05f, 0.74f, 1.25f, 2.6f, 0x7FD66A)
         ) + DYES.mapIndexed { k, c -> Tool(What.DYE, Props.vial, rx + (k - 2) * Props.RACK, rz, 0.150f, 0.80f, 2.1f, PI.toFloat() / 2, c, VIAL) }
         for (a in tools) a.pose()
