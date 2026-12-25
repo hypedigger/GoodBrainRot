@@ -169,6 +169,7 @@ internal class EastModel private constructor(override val mask: Int) : IsleModel
             }
         }
         private val BRICKS = intArrayOf(0xF0483E, 0x3E8EF0, 0xFFC531, 0x45C15A)
+        private val STONES = intArrayOf(0x9C9A90, 0x868B86, 0xAAA496); private val FURS = intArrayOf(0x8A6448, 0xB98A5C, 0x8C93A0, 0xDDCDB2, 0xA85C36, 0x6B5145); private val LOGS = intArrayOf(0x8A6444, 0x7C9A4C, 0x96704C, 0x6E8C44)
         private val PASTEL = intArrayOf(0xFF8FA8, 0x7FD6C8, 0xB79BF2, 0xFFD166, 0x7FB8F5, 0xFFA673)
     }
 
@@ -435,26 +436,27 @@ internal class EastModel private constructor(override val mask: Int) : IsleModel
         for ((k, c) in q.withIndex()) { puff(b, c[0], GRASS + c[2] * 0.33f, c[1], c[2], 7 + k); occ.sphere(c[0], GRASS + c[2] * 0.3f, c[1], c[2] * 0.62f, pid, 0.6f) }
     }
 
-    // ------------------------------------------------------------------ l'arène : piste de mousse, gradins pastel
+    // ------------------------------------------------------------------ l'arène : un rond de terre battue bordé de pierres, des bûches moussues pour s'asseoir, deux lanternes
     private fun arena(b: IB) {
         val s = EastWorld.Slot.ARENA; val id = occ.newId(); b.owner = id; b.contact = true
         b.push(); b.translate(s.x, GRASS, s.z)
         val r = EastWorld.ARENA_R
         b.lathe(floatArrayOf(-0.02f, 0.04f, 0.1f, 0.13f, 0.13f, 0.125f), floatArrayOf(r + 0.1f, r + 0.12f, r + 0.1f, r + 0.02f, r - 0.05f, 0f), 44) { u, v, _ ->
-            if (v > 0.7f) b.hex(0xFFD863) else if ((u * 22f).toInt() % 2 == 0) b.hex(0xFF8FA8) else b.hex(0xFFF4EC); b.fuzz = 0.2f; b.ao = 1f }
-        b.mat(); b.hex(0xFFF0B8); ringFlat(b, 0.5f, 0.56f, 0.134f)
+            if (v > 0.7f) b.hex(0xC29262) else b.hex(0x8FA05A); b.fuzz = 0.2f; b.ao = 1f }
+        b.mat(); b.hex(0xAE7F52); ringFlat(b, 0.5f, 0.54f, 0.134f)
+        for (k in 0 until 20) { val a = k / 20f * TAU; b.hex(STONES[k * 7 % 3]); b.push(); b.translate(cos(a) * (r + 0.05f), 0.11f, sin(a) * (r + 0.05f)); b.rotate(Math.toDegrees(-a.toDouble()).toFloat(), 0f, 1f, 0f); b.rbox(0.075f, 0.045f + 0.012f * (k % 3), 0.135f, 0.04f, 2); b.pop() }
         // gradins en arc derrière la piste
         for (row in 0..1) {
             val rr = r + 0.3f + 0.26f * row; val hh = 0.15f + 0.17f * row; val seg = 11 + row * 2
             for (k in 0 until seg) {
                 val a = PI.toFloat() * (1.06f + 0.88f * (k + 0.5f) / seg); val wd = PI.toFloat() * 0.88f / seg * rr / 2f * 0.98f
-                b.hex(PASTEL[(k + row * 2) % 3 + (if (row == 0) 0 else 3)]); b.push(); b.rotate(Math.toDegrees(-a.toDouble()).toFloat(), 0f, 1f, 0f); b.translate(rr, hh / 2f, 0f); b.rbox(0.13f, hh / 2f, wd, 0.045f, 2); b.pop()
+                b.hex(LOGS[(k * 5 + row * 2) % 4]); b.push(); b.rotate(Math.toDegrees(-a.toDouble()).toFloat(), 0f, 1f, 0f); b.translate(rr, hh / 2f, 0f); b.rbox(0.13f, hh / 2f, wd, 0.045f, 2); b.pop()
             }
         }
-        // deux mâts à étoiles
+        // deux lanternes sur leur perche
         for (sg in -1..1 step 2) {
-            b.hex(0xFFF4EC); b.tube(sg * 1.42f, 0f, 0.05f, sg * 1.42f, 0.85f, 0.05f, 0.04f, 0.035f, 10, false)
-            b.push(); b.translate(sg * 1.42f, 0.98f, 0.05f); b.scale(0.17f, 0.17f, 0.17f); starShape(b, 0xFFD33D, IslandModel.GLASS); b.pop()
+            b.hex(0x8A6242); b.tube(sg * 1.42f, 0f, 0.05f, sg * 1.42f, 0.85f, 0.05f, 0.04f, 0.035f, 10, false)
+            b.hex(0x5A3F2C); b.sphere(sg * 1.42f, 1.13f, 0.05f, 0.055f, 6, 12); b.hex(0xFFC65A); b.paint = IslandModel.GLASS; b.push(); b.translate(sg * 1.42f, 0.98f, 0.05f); b.scale(0.12f, 0.16f, 0.12f); b.sphere(0f, 0f, 0f, 1f, 10, 16); b.pop(); b.paint = 0f
         }
         b.pop()
         for (k in 0 until 9) { val a = PI.toFloat() * (1.06f + 0.88f * k / 8f); val c = r + 0.45f; occ.sphere(s.x + cos(a) * c, GRASS + 0.08f, s.z + sin(a) * c, 0.24f, id, 0.7f) }
@@ -563,10 +565,11 @@ internal class EastModel private constructor(override val mask: Int) : IsleModel
         b.hex(belly); b.blob(0f, 0.28f, 0.062f, 0.165f, 0.19f, 0.155f, 0, 0f, 9, 14)
         b.hex(head); b.blob(0f, 0.7f, 0f, 0.3f, 0.26f, 0.26f, 0, 0f, 14, 20)
         for (sg in -1..1 step 2) {
-            b.hex(if (kind == 1) 0xFF9A3D else head); b.blob(sg * 0.12f, 0.045f, 0.05f, 0.095f, 0.055f, 0.13f, 0, 0f, 7, 10)
+            b.hex(head); b.blob(sg * 0.12f, 0.045f, 0.05f, 0.095f, 0.055f, 0.13f, 0, 0f, 7, 10)
             b.hex(if (kind == 2) head else body); b.tube(sg * 0.2f, 0.42f, 0.02f, sg * 0.33f, 0.36f, 0.14f, 0.07f, 0.075f, 9)
             when (kind) {
                 0 -> { b.hex(head); b.sphere(sg * 0.21f, 0.92f, 0f, 0.095f, 8, 12); b.hex(belly); b.sphere(sg * 0.21f, 0.92f, 0.045f, 0.06f, 7, 10) }
+                1 -> { b.hex(head); b.blob(sg * 0.13f, 1.10f, -0.03f, 0.068f, 0.21f, 0.045f, 0, 0f, 9, 12); b.hex(0xD9A28E); b.blob(sg * 0.13f, 1.10f, 0.002f, 0.040f, 0.155f, 0.030f, 0, 0f, 8, 10) }
                 2 -> { b.hex(head); b.sphere(sg * 0.15f, 0.93f, 0.05f, 0.115f, 9, 12) }
             }
             val ex = if (kind == 2) 0.155f else 0.115f; val ey = if (kind == 2) 0.95f else 0.73f; val ez = if (kind == 2) 0.12f else 0.232f
@@ -577,24 +580,25 @@ internal class EastModel private constructor(override val mask: Int) : IsleModel
         }
         when (kind) {
             0 -> { b.hex(belly); b.blob(0f, 0.65f, 0.22f, 0.095f, 0.07f, 0.06f, 0, 0f, 7, 10); b.hex(0x4A2F28); b.sphere(0f, 0.68f, 0.275f, 0.028f, 6, 8) }
-            1 -> { b.hex(0xFF9A3D); b.blob(0f, 0.665f, 0.27f, 0.06f, 0.035f, 0.07f, 0, 0f, 6, 9); b.hex(head); b.tube(0f, 0.93f, 0f, 0.05f, 1.04f, -0.03f, 0.035f, 0.015f, 6) }
+            1 -> { b.hex(belly); b.blob(0f, 0.645f, 0.215f, 0.085f, 0.06f, 0.055f, 0, 0f, 7, 10); b.hex(0xB9766E); b.sphere(0f, 0.675f, 0.268f, 0.022f, 6, 8) }
             else -> { b.hex(0x3D7F3A); b.blob(0f, 0.62f, 0.245f, 0.1f, 0.01f, 0.02f, 0, 0f, 5, 10); b.hex(0xE8EDF4); b.push(); b.translate(0f, 0.36f, -0.24f); b.rbox(0.15f, 0.17f, 0.08f, 0.05f, 2); b.pop() }
         }
     }
 
     private fun movers() {
-        bear = IB().run { critter(this, 0xF2705E, 0xFFE3D3, 0xF2705E, 0); build() }
-        chick = IB().run { critter(this, 0xFFD34E, 0xFFF3CF, 0xFFD34E, 1); build() }
+        bear = IB().run { critter(this, 0x7A5238, 0xE3C49C, 0x855A3E, 0); build() }
+        chick = IB().run { critter(this, 0x7F8CA8, 0xEDE6DA, 0x8A97B2, 1); build() }
         frog = IB().run { critter(this, 0xF7F9FC, 0xDCE6F2, 0x63C653, 2); build() }
-        bat = IB().run { hex(0x3A3D44); tube(0f, 0f, 0f, 0f, 0.12f, 0f, 0.03f, 0.03f, 8); paint = 1f; hex(0xFFFFFF); tube(0f, 0.12f, 0f, 0f, 0.55f, 0f, 0.07f, 0.08f, 12); build() }
+        bat = IB().run { hex(0x7A9A48); tube(0f, 0f, 0f, 0f, 0.26f, 0f, 0.018f, 0.016f, 8); paint = 1f; hex(0xFFFFFF); blob(0f, 0.42f, 0f, 0.105f, 0.20f, 0.022f, 0, 0f, 8, 14); build() }
         // public : bonshommes gommes en deux groupes qui sautent en décalé
         fun crowd(which: Int) = IB().run {
             val s = EastWorld.Slot.ARENA
             for (row in 0..1) { val n = 10 + row * 2; for (k in 0 until n) if ((k + row) % 2 == which) {
                 val a = PI.toFloat() * (1.08f + 0.84f * (k + 0.5f) / n); val rr = EastWorld.ARENA_R + 0.3f + 0.26f * row; val y = GRASS + 0.15f + 0.17f * row; val x = s.x + cos(a) * rr; val z = s.z + sin(a) * rr
-                hex(PASTEL[(k * 5 + row) % PASTEL.size]); blob(x, y + 0.1f, z, 0.085f, 0.125f, 0.08f, 0, 0f, 8, 12); hex(0x2B2D36)
+                hex(FURS[(k * 5 + row) % FURS.size]); blob(x, y + 0.1f, z, 0.085f, 0.125f, 0.08f, 0, 0f, 8, 12)
                 val fx = -cos(a); val fz = -sin(a)
-                for (sg in -1..1 step 2) sphere(x + fx * 0.074f - fz * 0.028f * sg, y + 0.14f, z + fz * 0.074f + fx * 0.028f * sg, 0.012f, 4, 6)
+                for (sg in -1..1 step 2) sphere(x - fz * 0.055f * sg, y + 0.215f, z + fx * 0.055f * sg, 0.030f, 5, 7)
+                hex(0x2B2D36); for (sg in -1..1 step 2) sphere(x + fx * 0.074f - fz * 0.028f * sg, y + 0.14f, z + fz * 0.074f + fx * 0.028f * sg, 0.012f, 4, 6)
             } }
             build()
         }

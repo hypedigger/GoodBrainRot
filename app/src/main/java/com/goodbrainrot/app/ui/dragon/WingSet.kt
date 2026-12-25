@@ -52,6 +52,8 @@ internal class WingSet {
 
     private fun fp(x: Float, y: Float, z: Float, u: Float, v: Float, k: Float) { if (nFall * 6 + 6 > falls.size) falls = falls.copyOf(falls.size * 2); val o = nFall++ * 6; falls[o] = x; falls[o + 1] = y; falls[o + 2] = z; falls[o + 3] = u; falls[o + 4] = v; falls[o + 5] = k }
     /** L'eau part de (x, t), roule sur la pente et saute dans le vide ; elle s'arrête à l'eau [foot]. */
+    /** Vrai si une cascade passe à moins de [r] mètres de ce point. */
+    fun splash(x: Float, t: Float, r: Float): Boolean { var i = 0; while (i < nFall) { val a = falls[i * 6] - x; val b = -falls[i * 6 + 2] - t; if (a * a + b * b < r * r) return true; i++ }; return false }
     fun cascade(l: Land, x0: Float, t0: Float, dirX: Float, dirT: Float, width: Float, foot: Float, top: Float = 0f) {
         var x = x0; var t = t0; var y = l.at(x, t) + 0.5f + top; var vx = dirX * 5f; var vt = dirT * 5f; var vy = 0f; val pts = ArrayList<FloatArray>(); val sl = FloatArray(2); val dt = 0.05f; var len = 0f; var steps = 0; var since = 9f
         while (steps++ < 900 && y > foot + 0.1f) {
@@ -64,7 +66,7 @@ internal class WingSet {
         pts += floatArrayOf(x, y, t, vx, vt, len); val n = pts.size; if (n < 3) return
         // trois voiles côte à côte, pour l'épaisseur
         for (layer in 0..1) for (i in 0 until n - 1) {
-            fun c(k: Int, u: Float, o: FloatArray) { val p = pts[k]; val a = pts[max(0, k - 1)]; val b = pts[min(n - 1, k + 1)]; var sx = -(b[2] - a[2]); var st = b[0] - a[0]; val q = 1f / sqrt(sx * sx + st * st + 0.02f); sx *= q; st *= q; val w = width * (0.72f + 0.55f * k / n) * (if (layer == 0) 1f else 0.62f) * 0.5f; val lift = layer * 0.7f + 0.35f * sin(k * 0.9f + u); o[0] = p[0] + sx * u * w + st * 0.02f + (b[0] - a[0]) * q * lift; o[1] = p[1] + lift * 0.4f; o[2] = -(p[2] + st * u * w + (b[2] - a[2]) * q * lift); o[3] = sat(k / 3f) * (if (layer == 0) 1f else 0.8f) * sat((a[1] - b[1]) / (b[5] - a[5] + 0.01f) * 2.4f).coerceAtLeast(0.10f) }
+            fun c(k: Int, u: Float, o: FloatArray) { val p = pts[k]; val a = pts[max(0, k - 1)]; val b = pts[min(n - 1, k + 1)]; var sx = -(b[2] - a[2]); var st = b[0] - a[0]; val q = 1f / sqrt(sx * sx + st * st + 0.02f); sx *= q; st *= q; val w = width * (0.72f + 0.55f * k / n) * (if (layer == 0) 1f else 0.62f) * 0.5f; val lift = layer * 0.7f + 0.35f * sin(k * 0.9f + u); o[0] = p[0] + sx * u * w + st * 0.02f + (b[0] - a[0]) * q * lift; o[1] = p[1] + lift * 0.4f; o[2] = -(p[2] + st * u * w + (b[2] - a[2]) * q * lift); o[3] = sat(k / 3f) * (if (layer == 0) 1f else 0.8f) * sat((a[1] - b[1]) / (b[5] - a[5] + 0.01f) * 2.4f).coerceAtLeast(0.10f) * sat((n - 1 - k) / 3f) }
             // la nappe épouse la roche sur toute sa largeur
             val a = FloatArray(4); val b = FloatArray(4); val c = FloatArray(4); val d = FloatArray(4); val v0 = pts[i][5] + layer * 7f; val v1 = pts[i + 1][5] + layer * 7f; val m = (width / 5f).toInt().coerceIn(2, 8)
             fun g(k: Int, u: Float, o: FloatArray) { c(k, u, o); val q0 = pts[max(0, k - 1)]; val q1 = pts[min(n - 1, k + 1)]; val ex = q1[0] - q0[0]; val et = q1[2] - q0[2]; val e = 1.3f / sqrt(ex * ex + et * et + 0.02f); val hx = ex * e; val ht = et * e // et passe devant les pointes de rocher

@@ -136,12 +136,12 @@ internal object Sculpt {
 
     /**
      * Les trois os qui portent le mieux ce point, et leurs poids : la peau suit la boule la plus proche, et se partage en
-     * douceur aux articulations. [right] : décalage d'os du côté droit, pour les os doubles (voir [Bones.other]).
+     * douceur aux articulations. [other] : l'os du côté droit, pour les os doubles.
      */
-    fun weights(p: List<Prim>, x: Float, y: Float, z: Float, out: FloatArray, sum: FloatArray) {
+    fun weights(p: List<Prim>, x: Float, y: Float, z: Float, out: FloatArray, sum: FloatArray, other: (Int) -> Int = Bones::other) {
         java.util.Arrays.fill(sum, 0f); var near = 9f; val ax = abs(x)
         for (q in p) if (!q.cut) near = min(near, q.dist(ax, y, z))
-        for (q in p) { if (q.cut) continue; val d = q.dist(ax, y, z) - near; if (d < 0.25f) sum[if (x < 0f) Bones.other(q.bone) else q.bone] += exp(-d / 0.034f) }
+        for (q in p) { if (q.cut) continue; val d = q.dist(ax, y, z) - near; if (d < 0.25f) sum[if (x < 0f) other(q.bone) else q.bone] += exp(-d / 0.034f) }
         var tot = 0f
         for (k in 0..2) { var best = 0; for (i in sum.indices) if (sum[i] > sum[best]) best = i; out[k] = best.toFloat(); out[4 + k] = sum[best]; tot += sum[best]; sum[best] = 0f }
         for (k in 0..2) out[4 + k] /= tot
