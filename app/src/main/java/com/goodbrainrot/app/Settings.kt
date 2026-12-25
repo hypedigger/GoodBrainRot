@@ -549,6 +549,10 @@ object Settings {
         sp.edit().putInt("guitar_type", value).apply()
     }
 
+    /** Bouton [k] de la guitare [type], tel que l'enfant l'a laissé ; [start] s'il n'y a jamais touché. */
+    fun guitarKnob(type: String, k: Int, start: Float): Float = sp.getFloat("guitar_knob_${type}_$k", start)
+    fun setGuitarKnob(type: String, k: Int, value: Float) = sp.edit().putFloat("guitar_knob_${type}_$k", value).apply()
+
     fun setGuitarStrings(value: Int) {
         guitarStrings.intValue = value
         sp.edit().putInt("guitar_strings", value).apply()
