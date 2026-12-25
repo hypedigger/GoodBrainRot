@@ -136,6 +136,8 @@ internal class IslandModel(private val land: (Float, Float) -> Float = IslandWor
                 val m = IslandModel(); m.build(); cached = m; return m
             }
         }
+        /** La mémoire manque : une île affichée garde son modèle, la prochaine le refera. */
+        fun forget() { cached = null }
         /** Prépare la scène en arrière-plan (dès l'accueil) : l'île s'ouvre alors sans attente. */
         fun prewarm() {
             if (cached != null || warming) return

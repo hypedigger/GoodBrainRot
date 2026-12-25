@@ -30,6 +30,7 @@ internal object BroomTextures {
         o[0] = sqrt(a); o[1] = sqrt(b); o[2] = id
     }
 
+    @Synchronized fun forget() { layers = null }
     @Synchronized fun build() {
         if (layers != null) return; val out = arrayOfNulls<ByteBuffer>(Tex.COUNT); val next = java.util.concurrent.atomic.AtomicInteger()
         val th = List(min(4, max(2, Runtime.getRuntime().availableProcessors() - 2))) { k -> Thread({ while (true) { val l = next.getAndIncrement(); if (l >= Tex.COUNT) break; out[l] = layer(l) } }, "broom-tex-$k").apply { priority = Thread.NORM_PRIORITY - 1; start() } }

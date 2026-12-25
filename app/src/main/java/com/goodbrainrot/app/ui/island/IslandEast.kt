@@ -160,6 +160,7 @@ internal class EastModel private constructor(override val mask: Int) : IsleModel
     companion object {
         @Volatile private var cached: EastModel? = null
         private val lock = Any()
+        fun forget() { cached = null }
         fun ready(mask: Int): EastModel? = cached?.takeIf { it.mask == mask }
         fun obtain(mask: Int): EastModel {
             ready(mask)?.let { return it }

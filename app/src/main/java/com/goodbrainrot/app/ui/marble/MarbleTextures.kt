@@ -24,6 +24,7 @@ internal object MarbleTextures {
     }
     private fun fbm(x: Float, y: Float, px: Int, py: Int, s: Int, oct: Int): Float { var a = 0f; var k = 0.5f; var f = 1; for (i in 0 until oct) { a += k * noise(x * f, y * f, px * f, py * f, s + i * 7); k *= 0.5f; f *= 2 }; return a / (1f - 2f * k * 0.5f) }
 
+    @Synchronized fun forget() { layers = null }
     @Synchronized fun build() {
         if (layers != null) return; val out = arrayOfNulls<ByteBuffer>(LAYERS)
         val th = List(LAYERS) { l -> Thread({ out[l] = if (l == 3) plaster() else wood(l) }, "marble-wood-$l").apply { priority = Thread.NORM_PRIORITY - 1; start() } }; th.forEach { it.join() }; layers = Array(LAYERS) { out[it]!! }

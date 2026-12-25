@@ -160,6 +160,7 @@ internal class WonderModel private constructor(override val mask: Int) : IsleMod
     companion object {
         @Volatile private var cached: WonderModel? = null
         private val lock = Any()
+        fun forget() { cached = null }
         fun ready(mask: Int): WonderModel? = cached?.takeIf { it.mask == mask }
         fun obtain(mask: Int): WonderModel {
             ready(mask)?.let { return it }

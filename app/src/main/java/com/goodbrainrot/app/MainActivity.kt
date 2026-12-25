@@ -123,6 +123,9 @@ class MainActivity : AppCompatActivity() {
         pinHandler.postDelayed(saveTime, SAVE_TIME_MS)
     }
 
+    /** Le téléphone manque de mémoire : on rend tout ce qui peut se refaire. */
+    override fun onTrimMemory(level: Int) { super.onTrimMemory(level); com.goodbrainrot.app.ui.SpareMemory.trim(level) }
+
     override fun onPause() {
         super.onPause()
         pinHandler.removeCallbacks(pinWatch)

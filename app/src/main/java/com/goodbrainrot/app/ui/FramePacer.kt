@@ -23,7 +23,10 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.MonotonicFrameClock
 import kotlinx.coroutines.CancellableContinuation
 import kotlinx.coroutines.suspendCancellableCoroutine
+import java.util.Collections
+import java.util.WeakHashMap
 import java.util.concurrent.CopyOnWriteArrayList
+import java.util.concurrent.Executors
 import java.util.concurrent.atomic.AtomicInteger
 import javax.microedition.khronos.egl.EGL10
 import javax.microedition.khronos.egl.EGLConfig
@@ -244,6 +247,8 @@ internal open class PacedGlView(ctx: Context) : GLSurfaceView(ctx) {
     private var attached = false
     private var shown = false
 
+    init { open.add(this) }
+
     private fun sync() { if (animated && attached && shown && !paused) FramePacer.GlDriver.add(this) else FramePacer.GlDriver.remove(this) }
 
     override fun setRenderMode(mode: Int) {
@@ -253,17 +258,22 @@ internal open class PacedGlView(ctx: Context) : GLSurfaceView(ctx) {
     }
     override fun onPause() { paused = true; sync(); super.onPause() }
     override fun onResume() { super.onResume(); paused = false; sync() }
-    override fun onAttachedToWindow() { super.onAttachedToWindow(); attached = true; sync() }
-    override fun onDetachedFromWindow() { attached = false; sync(); super.onDetachedFromWindow() }
+    override fun onAttachedToWindow() { super.onAttachedToWindow(); attached = true; open.add(this); sync() }
+    override fun onDetachedFromWindow() { attached = false; open.remove(this); sync(); super.onDetachedFromWindow() }
     override fun onWindowVisibilityChanged(visibility: Int) { super.onWindowVisibilityChanged(visibility); shown = visibility == VISIBLE; sync() }
 
-    // ---- tout ce qu'un jeu a mis sur la carte graphique est effacé AVANT la fin de son contexte : certains pilotes ne le
-    // rendent pas d'eux-mêmes (sur l'émulateur, chaque ouverture d'un jeu gardait ses maillages jusqu'à la fin de l'appli)
+    // ---- la fin du contexte 3D est confiée à [GlSweep] : l'écran suivant s'ouvre sans attendre
     private var version = 2
     override fun setEGLContextClientVersion(version: Int) { this.version = version; super.setEGLContextClientVersion(version) }
 
-    /** Faux tant qu'un autre fil se sert encore des objets de ce contexte (contexte partagé) : ils partent alors avec lui. */
-    protected open fun mayFree(): Boolean = true
+    /** Autre fil qui se sert des objets de ce contexte (contexte partagé) : rien n'est effacé avant sa fin. */
+    protected open fun helper(): Thread? = null
+
+    companion object {
+        /** Vues 3D en service, de leur création à leur départ de l'écran (fil principal). */
+        private val open: MutableSet<PacedGlView> = Collections.newSetFromMap(WeakHashMap())
+        fun isOpen(kind: Class<out PacedGlView>) = open.any { kind.isInstance(it) }
+    }
 
     init {
         setEGLContextFactory(object : EGLContextFactory {
@@ -272,24 +282,7 @@ internal open class PacedGlView(ctx: Context) : GLSurfaceView(ctx) {
                 this.config = config
                 return egl.eglCreateContext(display, config, EGL10.EGL_NO_CONTEXT, intArrayOf(EGL14.EGL_CONTEXT_CLIENT_VERSION, version, EGL10.EGL_NONE))
             }
-            override fun destroyContext(egl: EGL10, display: EGLDisplay, context: EGLContext) {
-                if (mayFree()) try { free(egl, display, context) } catch (t: Throwable) { Log.w("PacedGlView", "free", t) }
-                if (!egl.eglDestroyContext(display, context)) Log.w("PacedGlView", "context not destroyed: ${egl.eglGetError()}")
-            }
-            /** La surface n'existe déjà plus ici : le contexte reprend la main sans surface, ou sur une surface d'un point. */
-            private fun free(egl: EGL10, display: EGLDisplay, context: EGLContext) {
-                val none = EGL10.EGL_NO_SURFACE; var dot: EGLSurface? = null
-                try {
-                    if (!egl.eglMakeCurrent(display, none, none, context)) {
-                        dot = egl.eglCreatePbufferSurface(display, config, intArrayOf(EGL10.EGL_WIDTH, 1, EGL10.EGL_HEIGHT, 1, EGL10.EGL_NONE))
-                        if (dot == null || dot == none || !egl.eglMakeCurrent(display, dot, dot, context)) return
-                    }
-                    GlSweep.all(version)
-                } finally {
-                    egl.eglMakeCurrent(display, none, none, EGL10.EGL_NO_CONTEXT)
-                    if (dot != null && dot != none) egl.eglDestroySurface(display, dot)
-                }
-            }
+            override fun destroyContext(egl: EGL10, display: EGLDisplay, context: EGLContext) = GlSweep.end(egl, display, context, config, version, helper())
         })
     }
 
@@ -301,16 +294,50 @@ internal open class PacedGlView(ctx: Context) : GLSurfaceView(ctx) {
 }
 
 /**
- * Efface tous les objets du contexte courant. Les pilotes donnent les numéros à la suite : un objet neuf dit jusqu'où aller,
- * et un numéro qui n'existe pas est ignoré. (Seulement juste avant la fin du contexte.)
+ * Fin d'un contexte 3D, sur un fil à part : tout ce que le jeu a mis sur la carte graphique est effacé, puis le contexte est
+ * détruit. Certains pilotes ne rendent pas d'eux-mêmes ce qu'on n'a pas effacé (sur l'émulateur, chaque ouverture d'un jeu
+ * gardait ses maillages jusqu'à la fin de l'appli).
  */
 private object GlSweep {
-    private const val MOST = 16_384
-    private inline fun names(gen: (IntArray) -> Unit, delete: (Int, IntArray) -> Unit) {
-        val top = IntArray(1); gen(top)
-        val n = top[0].coerceIn(0, MOST); if (n > 0) delete(n, IntArray(n) { it + 1 })
+    private const val LEAST = 4_096; private const val MOST = 16_384
+    private const val HELPER_MS = 10_000L
+    private val worker by lazy { Executors.newSingleThreadExecutor { r -> Thread(r, "gl-sweep").apply { isDaemon = true } } }
+
+    /** Depuis le fil de rendu, qui a déjà lâché le contexte et sa surface. */
+    fun end(egl: EGL10, display: EGLDisplay, context: EGLContext, config: EGLConfig?, version: Int, helper: Thread?) {
+        // (la GLSurfaceView referme l'affichage juste après : cette ouverture-ci le garde jusqu'à la fin du ménage)
+        val held = egl.eglInitialize(display, IntArray(2))
+        worker.execute {
+            try {
+                helper?.join(HELPER_MS)
+                if (helper?.isAlive != true) free(egl, display, context, config, version)
+            } catch (t: Throwable) { Log.w("GlSweep", "free", t) }
+            if (!egl.eglDestroyContext(display, context)) Log.w("GlSweep", "context not destroyed: ${egl.eglGetError()}")
+            if (held) egl.eglTerminate(display)
+        }
     }
-    fun all(version: Int) {
+
+    /** Le contexte reprend la main sans surface ou, si le pilote en veut une, sur une surface d'un point. */
+    private fun free(egl: EGL10, display: EGLDisplay, context: EGLContext, config: EGLConfig?, version: Int) {
+        val none = EGL10.EGL_NO_SURFACE; var dot: EGLSurface? = null
+        try {
+            if (!egl.eglMakeCurrent(display, none, none, context)) {
+                dot = egl.eglCreatePbufferSurface(display, config, intArrayOf(EGL10.EGL_WIDTH, 1, EGL10.EGL_HEIGHT, 1, EGL10.EGL_NONE))
+                if (dot == null || dot == none || !egl.eglMakeCurrent(display, dot, dot, context)) return
+            }
+            sweep(version)
+        } finally {
+            egl.eglMakeCurrent(display, none, none, EGL10.EGL_NO_CONTEXT)
+            if (dot != null && dot != none) egl.eglDestroySurface(display, dot)
+        }
+    }
+
+    /**
+     * Efface tous les objets du contexte courant. Les pilotes donnent les numéros à la suite : un objet neuf dit jusqu'où
+     * aller ; [LEAST] au moins, car certains redonnent d'abord les numéros rendus. Un numéro qui n'existe pas (ou plus) est
+     * ignoré : un jeu peut avoir déjà effacé les siens.
+     */
+    private fun sweep(version: Int) {
         GLES20.glUseProgram(0)
         GLES20.glBindFramebuffer(GLES20.GL_FRAMEBUFFER, 0)
         names({ GLES20.glGenFramebuffers(1, it, 0) }) { n, a -> GLES20.glDeleteFramebuffers(n, a, 0) }
@@ -319,8 +346,11 @@ private object GlSweep {
         if (version >= 3) { GLES30.glBindVertexArray(0); names({ GLES30.glGenVertexArrays(1, it, 0) }) { n, a -> GLES30.glDeleteVertexArrays(n, a, 0) } }
         names({ GLES20.glGenBuffers(1, it, 0) }) { n, a -> GLES20.glDeleteBuffers(n, a, 0) }
         // (programmes et shaders se partagent les mêmes numéros)
-        for (i in 1..GLES20.glCreateProgram().coerceIn(0, 2_048)) if (GLES20.glIsProgram(i)) GLES20.glDeleteProgram(i) else if (GLES20.glIsShader(i)) GLES20.glDeleteShader(i)
-        GLES20.glFinish()
+        for (i in 1..GLES20.glCreateProgram().coerceIn(256, 2_048)) if (GLES20.glIsProgram(i)) GLES20.glDeleteProgram(i) else if (GLES20.glIsShader(i)) GLES20.glDeleteShader(i)
+    }
+    private inline fun names(gen: (IntArray) -> Unit, delete: (Int, IntArray) -> Unit) {
+        val top = IntArray(1); gen(top)
+        val n = top[0].coerceIn(LEAST, MOST); delete(n, IntArray(n) { it + 1 })
     }
 }
 
