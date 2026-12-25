@@ -27,4 +27,10 @@
     <string name="lab_say_no_foil">El aluminio brilla como el hierro, ¡pero no se pega!</string>
     <string name="lab_say_no_glass">El cristal no se pega.</string>
     <string name="lab_say_home_magnet">De verdad, con un adulto: coge un imán de la nevera y busca lo que se pega en casa.</string>
+    <string name="lab_say_rainbow">Gira el prisma de cristal en la luz. ¿Encuentras el arcoíris?</string>
+    <string name="lab_say_colours">¡Un arcoíris! Todos estos colores se escondían en la luz blanca.</string>
+    <string name="lab_say_water">El agua también desvía la luz, y aparecen colores en el borde.</string>
+    <string name="lab_say_mix">¡Dos luces juntas forman un color nuevo!</string>
+    <string name="lab_say_white">¡El rojo, el verde y el azul juntos hacen luz blanca!</string>
+    <string name="lab_say_home_rainbow">De verdad, con un adulto: pon un vaso de agua al sol, sobre una hoja blanca, y busca los colores.</string>
 </resources>

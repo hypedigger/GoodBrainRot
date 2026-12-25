@@ -12,25 +12,25 @@ import kotlin.math.min
  */
 internal class MagnetPlay(st: LabStage) : Play(st) {
     override val lab = Lab.MAGNET
-    override fun look(tall: Boolean) = if (tall) Look(0f, 1.05f, 0.80f, 38f, 2.20f, 2.9f, 44f, 2.9f) else Look(0f, 0.74f, 0.20f, 29f, 4.25f, 2.12f, 34f, 2.4f)
+    override fun look(tall: Boolean) = if (tall) Look(0f, 1.16f, 0.98f, 47f, 2.12f, 2.9f, 44f, 3.1f) else Look(0f, 0.80f, 0.20f, 29f, 4.25f, 2.12f, 34f, 2.4f)
 
     private class Item(val p: Piece, val mesh: Mesh, val name: Word, val no: Word? = null) { var told = false; var near = 0f }
     private val items: List<Item>; private val tall = st.tall
     // ---- l'aimant : son milieu entre les pôles
-    private val px = if (tall) -1.05f else -3.05f; private val pz = if (tall) -0.95f else -0.55f; private val py = MagnetProps.hookY(tall) - MagnetProps.HOOK + 0.02f
+    private val px = if (tall) -1.05f else -3.12f; private val pz = if (tall) -0.95f else 1.05f; private val py = MagnetProps.hookY(tall) - MagnetProps.HOOK + 0.02f
     private var mx = px; private var my = py; private var mz = pz; private var wx = px; private var wy = py; private var wz = pz; private var lx = px; private var lz = pz; private var vx = 0f; private var vz = 0f; private var ax = 0f; private var az = 0f; private var roll = 0f; private var tilt = 0f; private var away = true; private val mm = FloatArray(16)
     private var held = false; private var carry: Item? = null; private var fx = 0f; private var fy = 0f; private var used = false; private var shake = 0f
     // ---- la limaille
-    private val tw = if (tall) MagnetProps.TALL_W else MagnetProps.LOW_W; private val td = if (tall) MagnetProps.TALL_D else MagnetProps.LOW_D; private val tx = if (tall) 0f else 2.42f; private val tz = if (tall) 2.72f else 1.10f
-    private val dust = Filings(3800, tw - 0.12f, td - 0.12f); private val fuzz = Fuzz(dust.n, 0.037f); private var fresh = true; private var chained = false; private var seenLines = false; private var all = false; private var first = false
+    private val tw = if (tall) MagnetProps.TALL_W else MagnetProps.LOW_W; private val td = if (tall) MagnetProps.TALL_D else MagnetProps.LOW_D; private val tx = if (tall) 0f else 2.42f; private val tz = if (tall) 2.60f else 1.10f
+    private val dust = Filings(if (tall) 6000 else 3800, tw - 0.12f, td - 0.12f); private val fuzz = Fuzz(dust.n, 0.037f); private var fresh = true; private var chained = false; private var seenLines = false; private var all = false; private var first = false
     private val o3 = FloatArray(3)
 
     init {
         val P = MagnetProps; val lie = { yaw: Float -> Q.euler(yaw, -PI.toFloat() / 2) }
         fun iron(m: Mesh, w: Word, x: Float, z: Float, yaw: Float, half: Float, rest: Float, chain: Boolean = false) = Item(Piece(Matter.IRON, x, z, half * SIZE, rest * SIZE, lie(yaw), chain), m, w)
         fun other(mt: Matter, m: Mesh, w: Word, no: Word, x: Float, z: Float, half: Float, rest: Float, q: FloatArray) = Item(Piece(mt, x, z, half * SIZE, rest * SIZE, q), m, w, no)
-        val s = if (tall) floatArrayOf(0.30f, -0.45f, 1.45f, -0.55f, -1.62f, 0.55f, -0.55f, 0.42f, 0.62f, 0.62f, 1.62f, 0.50f, -1.25f, 1.42f, -0.10f, 1.42f, 0.72f, 1.45f, 1.55f, 1.40f)
-            else floatArrayOf(-1.55f, -0.55f, 0.45f, -0.75f, -0.55f, -0.62f, 1.55f, -0.62f, -0.85f, 0.45f, 0.10f, 0.52f, -2.05f, 0.62f, -1.45f, 1.55f, -0.30f, 1.50f, 0.75f, 1.45f)
+        val s = if (tall) floatArrayOf(0.30f, -0.60f, 1.45f, -0.70f, -1.66f, 0.26f, -0.55f, 0.25f, 0.62f, 0.42f, 1.62f, 0.30f, -1.14f, 1.20f, -0.05f, 1.18f, 0.72f, 1.20f, 1.55f, 1.14f)
+            else floatArrayOf(-1.55f, -0.55f, 0.45f, -0.75f, -0.55f, -0.62f, 1.55f, -0.62f, -0.85f, 0.45f, 0.10f, 0.52f, -1.90f, 0.66f, -1.45f, 1.55f, -0.30f, 1.50f, 0.75f, 1.45f)
         items = listOf(
             other(Matter.WOOD, P.top, Word.TOP, Word.NO_WOOD, s[0], s[1], 0.24f, 0.15f, LEAN), other(Matter.FOIL, P.foil, Word.FOIL, Word.NO_FOIL, s[2], s[3], 0.2f, 0.175f, Q.euler(0.6f)),
             iron(P.clip, Word.CLIP, s[4], s[5], 0.5f, 0.30f, 0.018f, true), iron(P.key, Word.KEY, s[6], s[7], -0.6f, 0.42f, 0.040f), other(Matter.GLASS, P.marble, Word.MARBLE, Word.NO_GLASS, s[8], s[9], 0.2f, 0.2f, Q.euler(0.4f, 0.5f, 0.6f)),
@@ -112,7 +112,7 @@ internal class MagnetPlay(st: LabStage) : Play(st) {
         st.put(if (tall) P.trayTall else P.trayLow, How.SOLID, tx, 0f, tz); s.fuzz = fuzz; st.put(if (tall) P.paneTall else P.paneLow, How.GLASS, tx, P.TRAY_H - 0.012f, tz)
         if (hintK > 0f) { M4.apply(mm, 0.2f, 0.95f, 0.16f, o3); s.bit(Shot.HALO, o3[0], o3[1], o3[2], 0.30f, 0xFFE9BE, 0.5f * hintK); s.bit(Shot.HALO, o3[0], o3[1], o3[2], 0.035f, 0xFFFFFF, hintK, 0.6f, 9f); s.bit(Shot.HALO, o3[0], o3[1], o3[2], 0.035f, 0xFFFFFF, hintK, 2.17f, 9f) }
     }
-    override fun mini(s: Shot, x: Float, y: Float, z: Float, k: Float) { val q = 0.60f * k; val t = s.put(MagnetProps.horseshoe); M4.set(t.m, x, y + 0.004f, z, q, 0.35f, 0f, 0f); val c = s.put(MagnetProps.clip); M4.set(c.m, x + 0.05f * k, y + 0.012f, z + 0.27f * k, q * 0.9f, 1.1f, -1.5708f) }
+    override fun mini(s: Shot, x: Float, y: Float, z: Float, k: Float) { val q = 0.52f * k; val t = s.put(MagnetProps.horseshoe); M4.set(t.m, x, y + 0.004f, z, q, 0.35f, 0f, 0f); val c = s.put(MagnetProps.clip); M4.set(c.m, x + 0.05f * k, y + 0.012f, z + 0.27f * k, q * 0.9f, 1.1f, -1.5708f) }
 
     companion object {
         private const val SIZE = 1.2f

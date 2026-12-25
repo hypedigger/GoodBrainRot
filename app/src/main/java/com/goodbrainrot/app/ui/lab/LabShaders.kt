@@ -20,9 +20,9 @@ vec3 film(vec3 c) { vec3 t = (c * (2.40 * c + 0.05)) / (c * (2.30 * c + 0.60) + 
 """
     /** La pièce, vue comme lumière. */
     private const val ENV = """
-uniform samplerCube uEnv; uniform vec4 uSH[9];
-vec3 env(vec3 d, float rough) { vec3 c = textureLod(uEnv, d, rough * 5.0).rgb; return c * c * $ENV_MAX; }
-vec3 sky(vec3 n) { return max(uSH[0].rgb + uSH[1].rgb * n.y + uSH[2].rgb * n.z + uSH[3].rgb * n.x + uSH[4].rgb * (n.x * n.y) + uSH[5].rgb * (n.y * n.z) + uSH[6].rgb * (3.0 * n.z * n.z - 1.0) + uSH[7].rgb * (n.x * n.z) + uSH[8].rgb * (n.x * n.x - n.y * n.y), 0.0); }
+uniform samplerCube uEnv; uniform vec4 uSH[9]; uniform float uRoom;
+vec3 env(vec3 d, float rough) { vec3 c = textureLod(uEnv, d, rough * 5.0).rgb; return c * c * ($ENV_MAX * uRoom); }
+vec3 sky(vec3 n) { return uRoom * max(uSH[0].rgb + uSH[1].rgb * n.y + uSH[2].rgb * n.z + uSH[3].rgb * n.x + uSH[4].rgb * (n.x * n.y) + uSH[5].rgb * (n.y * n.z) + uSH[6].rgb * (3.0 * n.z * n.z - 1.0) + uSH[7].rgb * (n.x * n.z) + uSH[8].rgb * (n.x * n.x - n.y * n.y), 0.0); }
 """
     private const val LIT = """
 uniform sampler2DShadow uShT; uniform sampler2D uShD; uniform sampler2D uAoN; uniform sampler2D uAoW;
@@ -182,7 +182,7 @@ void main() { vec2 p = vUv * 2.0 - 1.0; vec3 d = normalize(uFace[0].xyz + uFace[
   for (int i = 0; i < n; i++) { float a = float(i) * 2.399963; float r = sqrt((float(i) + 0.5) / float(n)) * uK.x; float g = uK.w > 0.5 ? exp(-2.0 * float(i) / float(n)) : 1.0; vec3 q = d + (x * cos(a) + y * sin(a)) * r; vec3 c = textureLod(uEnv, q, uK.z).rgb; c = c * c; s += c * g; w += g; } o = vec4(sqrt(s / w), 1.0); }
 """
     const val BACK_VS = HEAD + "layout(location = 0) in vec2 aP; uniform vec4 uFace[3]; out vec3 vD; void main() { vD = uFace[0].xyz + uFace[1].xyz * aP.x + uFace[2].xyz * aP.y; gl_Position = vec4(aP, 0.99999, 1.0); }"
-    const val BACK_FS = HEAD + FRAME + "uniform samplerCube uEnv; in vec3 vD; out vec4 o; void main() { vec3 c = texture(uEnv, vD).rgb; o = vec4(film(c * c * $ENV_MAX), 0.0); }"
+    const val BACK_FS = HEAD + FRAME + "uniform samplerCube uEnv; uniform float uRoom; in vec3 vD; out vec4 o; void main() { vec3 c = texture(uEnv, vD).rgb; o = vec4(film(c * c * ($ENV_MAX * uRoom)), 0.0); }"
 
     // ------------------------------------------------------------------ petites choses qui volent
     /** Grains, gouttes, éclats : carrés face à l'œil. */
@@ -214,6 +214,9 @@ uniform vec4 uFlat; in vec3 vW; in vec3 vT; in vec2 vK; out vec4 o;
 void main() { if (uFlat.w > 0.5) { o = vec4(0.0, 0.0, 0.0, 0.34 * (1.0 - abs(vK.y))); return; }
   vec3 V = normalize(uEye - vW); vec3 T = normalize(vT); vec3 N = normalize(V - T * dot(V, T) + cross(T, V) * vK.y * 0.7); vec3 L = uKey.xyz; vec3 H = normalize(L + V); float th = dot(T, H); float sp = pow(max(1.0 - th * th, 0.0), 24.0); vec3 key = uKeyC * pool(vW) * shade(vW, vec3(0.0, 1.0, 0.0)); vec3 alb = vec3(0.030, 0.031, 0.035) * (0.6 + 1.1 * vK.x); vec3 c = alb * (key * max(dot(N, L), 0.0) + sky(N)) + key * sp * 0.10 * vK.x + env(reflect(-V, N), 0.4) * 0.05; o = vec4(film(c), coc(vW)); }
 """
+    // ------------------------------------------------------------------ les faisceaux : de la lumière qui s'ajoute à ce qui est déjà peint
+    const val RAYS_VS = HEAD + "layout(location = 0) in vec4 aP; layout(location = 1) in vec4 aC; uniform mat4 uVP; out vec4 vC; out float vE; void main() { vC = aC; vE = aP.w; gl_Position = uVP * vec4(aP.xyz, 1.0); }"
+    const val RAYS_FS = HEAD + "in vec4 vC; in float vE; out vec4 o; void main() { float e = 1.0 - smoothstep(0.62, 1.0, abs(vE)); float n = fract(52.9829189 * fract(dot(gl_FragCoord.xy + vC.rg * 700.0, vec2(0.06711056, 0.00583715)))); vec3 c = vC.rgb * vC.a * e; o = vec4(c + (n - 0.5) / 255.0 * step(0.0005, c), 0.0); }"
     // ------------------------------------------------------------------ la photo
     const val HALF_FS = HEAD + """
 in vec2 vUv; uniform sampler2D uSrc; uniform vec2 uPx; out vec4 o;

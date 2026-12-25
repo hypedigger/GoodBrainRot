@@ -63,12 +63,12 @@ internal object MagnetProps {
         look(0xB98350, Mat.WOOD, 0.5f, bump = 0.45f, tile = 0.8f); val t = 0.085f; for (s in intArrayOf(-1, 1)) { keep { move(0f, TRAY_H / 2, s * (d / 2 + t / 2)); box(w + 2 * t, TRAY_H, t, 0.018f) }; keep { move(s * (w / 2 + t / 2), TRAY_H / 2, 0f); box(t, TRAY_H - 0.003f, d, 0.016f) } }
         look(0xEFEAE0, Mat.FIBRE, 0.9f, bump = 0.25f, tile = 0.8f); ao = { x, _, z -> 0.72f + 0.28f * ss(0f, 0.12f, min(w / 2 - abs(x), d / 2 - abs(z))) }; keep { move(0f, 0.02f, 0f); box(w, 0.03f, d, 0.004f, fine = 6) }; ao = null
     }
-    const val TALL_W = 2.95f; const val TALL_D = 1.10f; const val LOW_W = 2.10f; const val LOW_D = 1.40f
+    const val TALL_W = 3.50f; const val TALL_D = 1.62f; const val LOW_W = 2.10f; const val LOW_D = 1.40f
     val trayTall by lz { tray(TALL_W, TALL_D) }; val trayLow by lz { tray(LOW_W, LOW_D) }
     val paneTall by lz { look(0xFFFFFF, Mat.DUST, 0.05f, bump = 0f); box(TALL_W, 0.012f, TALL_D, 0.004f) }; val paneLow by lz { look(0xFFFFFF, Mat.DUST, 0.05f, bump = 0f); box(LOW_W, 0.012f, LOW_D, 0.004f) }
 
     /** Hauteur du crochet : plus haut quand l'écran est debout, une chaîne de trombones y pend sans toucher le bois. */
-    fun hookY(tall: Boolean) = if (tall) 2.24f else 1.98f
+    fun hookY(tall: Boolean) = if (tall) 2.24f else 1.80f
     const val ARM = 0.80f
     /** Le portant : un pied en bois tourné et un crochet de laiton qui passe sous l'arche. Le crochet est au-dessus de l'origine. */
     private fun Shaper.stand(h: Float) {

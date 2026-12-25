@@ -27,4 +27,10 @@
     <string name="lab_say_no_foil">Aluminium shines like iron, but it does not stick!</string>
     <string name="lab_say_no_glass">Glass does not stick.</string>
     <string name="lab_say_home_magnet">For real, with a grown-up: take a fridge magnet, and look for what sticks at home!</string>
+    <string name="lab_say_rainbow">Turn the glass prism in the light. Can you find the rainbow?</string>
+    <string name="lab_say_colours">A rainbow! All these colours were hiding in the white light.</string>
+    <string name="lab_say_water">Water bends the light too, and colours appear at the edges.</string>
+    <string name="lab_say_mix">Two lights together make a new colour!</string>
+    <string name="lab_say_white">Red, green and blue together make white light!</string>
+    <string name="lab_say_home_rainbow">For real, with a grown-up: put a glass of water in the sun, on a white sheet of paper, and look for the colours!</string>
 </resources>

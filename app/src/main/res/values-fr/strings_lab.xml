@@ -27,4 +27,10 @@
     <string name="lab_say_no_foil">L’aluminium brille comme le fer, mais il ne colle pas !</string>
     <string name="lab_say_no_glass">Le verre ne colle pas.</string>
     <string name="lab_say_home_magnet">Pour de vrai, avec un grand : prends un aimant de frigo, et cherche ce qui colle dans la maison !</string>
+    <string name="lab_say_rainbow">Fais tourner le prisme de verre dans la lumière. Trouves-tu l’arc-en-ciel ?</string>
+    <string name="lab_say_colours">Un arc-en-ciel ! Toutes ces couleurs se cachaient dans la lumière blanche.</string>
+    <string name="lab_say_water">L’eau aussi fait tourner la lumière, et des couleurs apparaissent au bord.</string>
+    <string name="lab_say_mix">Deux lumières ensemble font une nouvelle couleur !</string>
+    <string name="lab_say_white">Le rouge, le vert et le bleu ensemble font de la lumière blanche !</string>
+    <string name="lab_say_home_rainbow">Pour de vrai, avec un grand : pose un verre d’eau au soleil, sur une feuille blanche, et cherche les couleurs !</string>
 </resources>
