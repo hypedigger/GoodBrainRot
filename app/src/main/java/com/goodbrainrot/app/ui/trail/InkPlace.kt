@@ -17,8 +17,8 @@ import kotlin.math.max
 import kotlin.math.min
 
 /** L'encre invisible : la lanterne chauffe le papier, et le signe vient trait par trait, là où elle passe. */
-internal class InkPlace(st: TrailStage) : Place(st) {
-    private val sign = (st.plan.puzzles.first { it is Puzzle.Ink } as Puzzle.Ink).sign
+internal class InkPlace(st: TrailStage, i: Int) : Place(st) {
+    private val sign = (st.plan.puzzles[i] as Puzzle.Ink).sign
     private class Bit(val mesh: Mesh, val x: Float, val y: Float) { var heat = 0f }
     private val bits: List<Bit> = Relief.runs(sign).flatMap { r -> val n = r.p.size / 2; val out = ArrayList<Bit>(); var a = 0; while (a < n - 1) { val b = min(n - 1, a + 2); val span = b - a; val q = FloatArray((b - a + 1) * 3) { i -> if (i % 3 == 2) 0f else r.p[(a + i / 3) * 2 + i % 3] * H }; val key = "$sign${r.p[0]}${r.p[1]}$a"; out += Bit(Relief.mesh(key, "ink") { look(0xFFFFFF, Mat.FIBRE, 0.95f, bump = 0.4f); keep { scale(1f, 1f, 0.10f); tube(q, 10, span * 3, caps = false) { WIDE }; for (e in intArrayOf(0, span)) keep { move(q[e * 3], q[e * 3 + 1], 0f); ball(WIDE, WIDE, WIDE, 14) } } }, (q[0] + q[q.size - 3]) / 2, (q[1] + q[q.size - 2]) / 2); a = b }; out }
     private var lx = 1.35f; private var ly = 0.35f; private var wx = lx; private var wy = ly; private var held = false; private var done = -1f; private val m = FloatArray(16); private var hint = 0f

@@ -14,7 +14,7 @@ import kotlin.math.max
 internal class BellPlace(st: TrailStage, private val party: Boolean = false) : Place(st) {
     private var pull = 0f; private var want = 0f; private var from = 0f; private var swing = 0f; private var speed = 0f; private var rung = 0; private var since = -1f; private var fall = -1f; private val m = FloatArray(16); private var low = false; private var told = false
     override fun look(tall: Boolean) = if (tall) Look(0.0f, 2.45f, 0f, 9f, 2.42f, 2.75f, 36f, 2.2f) else Look(0.2f, 2.55f, 0f, 8f, 2.4f, 2.55f, 34f, 2.2f)
-    override fun enter() { if (!party) st.say(Line.PULL) }
+    override fun enter() { if (!party) st.say(Line.RIDDLE) }
     private val gripY get() = 1.62f - pull * 0.52f
     override fun down(x: Float, y: Float): Boolean { if (fall >= 0f || party) return false; if (st.gap(x, y, ROPE, gripY, 0.05f) < 62f || st.gap(x, y, ROPE, gripY + 0.8f, 0.05f) < 48f) { from = st.onWall(x, y, 0f)[1]; return true }; if (st.gap(x, y, 0f, 2.4f, 0.5f) < 90f) { st.cue(Noise.THUD, 0.4f); speed += 0.5f }; return false }
     override fun move(x: Float, y: Float) { want = ((from - st.onWall(x, y, 0f)[1]) / 0.52f).coerceIn(0f, 1f) }
@@ -26,11 +26,11 @@ internal class BellPlace(st: TrailStage, private val party: Boolean = false) : P
         if (party) { val w = want; want = if (age > 1.6f && (age - 1.6f) % 1.5f < 0.55f && age < 7f) 1f else 0f; if (w == 0f && want == 1f) { speed += 2.8f; st.cue(Noise.BELL); if (!told) { told = true; st.say(Line.SOLVED) } }; if (age > 8f) st.go(99) }
         pull += (want - pull) * (1f - kotlin.math.exp(-14f * dt)); if (!party && pull > 0.72f && !low) { low = true; st.cue(Noise.ROPE); ring() }; if (pull < 0.3f) low = false
         speed += (-22f * swing - 1.5f * speed) * dt; swing += speed * dt
-        if (since >= 0f) { since += dt; if (since > 1.5f && fall < 0f) { fall = 0f; st.say(Line.PAPER); st.cue(Noise.PAPER) } }
+        if (since >= 0f) { since += dt; if (since > 1.5f && fall < 0f) { fall = 0f; st.say(Line.CLUE); st.cue(Noise.PAPER) } }
         if (fall >= 0f) { fall += dt; if (fall > 4.2f) st.go() }
     }
     override fun draw(s: Shot) {
-        st.lawn { x, z -> abs(abs(x) - 1.32f) < 0.35f && abs(z) < 0.4f || abs(x) < 0.55f && z > -1.5f }; for (k in 0..3) st.put(Garden.slab, 0.25f * sn(k * 2.1f), 0f, 3.1f - k * 1.05f, 0.95f, k * 1.7f)
+        st.land { x, z -> abs(abs(x) - 1.32f) < 0.35f && abs(z) < 0.4f || abs(x) < 0.55f && z > -1.5f }; for (k in 0..3) st.put(Garden.slab, 0.25f * sn(k * 2.1f), 0f, 3.1f - k * 1.05f, 0.95f, k * 1.7f)
         st.put(TrailProps.gallows, 0f, 0f, 0f); M4.set(m, 0f, TrailProps.PIVOT, 0f, 1f, 0f, 0f, swing * 0.34f); st.on(m, TrailProps.bell, 0f, 0f, 0f)
         // la corde part du levier et descend droit
         val tx = m[0] * 1.12f + m[12]; val ty = m[1] * 1.12f + m[13] - 0.05f; val y1 = gripY + 0.12f; val t = st.put(TrailProps.rope, tx + (ROPE - tx) * 0.5f, ty, 0f); st.stretch(t, 1f, max(0.2f, ty - y1), 1f); t.m[4] = -(ROPE - tx) * 0.5f * -1f; st.put(TrailProps.grip, ROPE, gripY, 0f, 1.15f, 0f, 0f, 0.05f * sn(st.time * 1.4f))

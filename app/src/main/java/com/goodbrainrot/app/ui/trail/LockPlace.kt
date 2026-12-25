@@ -12,10 +12,10 @@ import kotlin.math.floor
 import kotlin.math.roundToInt
 
 /** Le coffre : chaque roue porte une forme ; son chiffre est caché dans le jardin, à côté de la même forme. */
-internal class LockPlace(st: TrailStage) : Place(st) {
-    private val p = st.plan.puzzles.first { it is Puzzle.Padlock } as Puzzle.Padlock; private val n = p.shapes.size; private val count = p.top + 1; private val misses = List(n) { Misses(st) }
+internal class LockPlace(st: TrailStage, i: Int) : Mech<Puzzle.Padlock>(st, i) {
+    private val p = z; private val n = p.shapes.size; private val count = p.top + 1; private val misses = List(n) { Misses(st) }
     private val turn = FloatArray(n) { ((p.digits[it] + 2) % count).toFloat() }; private val goal = FloatArray(n) { turn[it] }; private var wheel = -1; private var fromY = 0f; private var fromT = 0f; private var moved = false; private var still = -1f; private var shake = 9f
-    private val seen = FloatArray(TrailMaker.SPOTS) { -1f }; private var won = -1f; private val m = FloatArray(16); private val lk = FloatArray(16); private val who = (st.plan.seed % 3 + 3).toInt()
+    private val seen = FloatArray(TrailMaker.SPOTS) { -1f }; private val lk = FloatArray(16); private val who = (st.plan.seed % 3 + 3).toInt()
     private class At(val x: Float, val y: Float, val z: Float, val k: Float, val yaw: Float)
     private val tallAt = arrayOf(At(-1.55f, 0f, 2.35f, 1.05f, 0.2f), At(1.55f, 0f, 2.75f, 1.0f, -0.2f), At(-1.42f, 0f, -1.95f, 1.0f, 0.15f), At(1.30f, 0f, -1.85f, 1.0f, 0f), At(-0.02f, 0f, -3.25f, 1.1f, 0f), At(0.0f, 0f, 3.22f, 1.0f, 0f))
     private val wideAt = arrayOf(At(-1.92f, 0f, 1.40f, 0.92f, 0.2f), At(1.92f, 0f, 1.40f, 0.92f, -0.2f), At(-2.15f, 0f, -2.30f, 0.95f, 0.2f), At(2.15f, 0f, -2.10f, 0.95f, 0f), At(-3.40f, 0f, 0.55f, 0.95f, 0.2f), At(3.40f, 0f, 0.55f, 0.95f, -0.2f))
@@ -44,13 +44,13 @@ internal class LockPlace(st: TrailStage) : Place(st) {
     private fun right(i: Int) = digit(goal[i]) == p.digits[i]
     override fun step(dt: Float) {
         for (i in 0 until n) turn[i] += (goal[i] - turn[i]) * (1f - exp(-(if (wheel == i) 26f else 13f) * dt)); for (i in seen.indices) if (seen[i] >= 0f) seen[i] += dt; shake += dt
-        if (won < 0f && wheel < 0 && (0 until n).all { right(it) } && moved) { won = 0f; st.cue(Noise.UNLOCK) }
+        if (won < 0f && wheel < 0 && (0 until n).all { right(it) } && moved) { win(); st.cue(Noise.UNLOCK) }
         // on a tourné, puis on attend : le coffre tremble, et la première roue à revoir compte une erreur
         if (won < 0f && still >= 0f && wheel < 0) { still += dt; if (still > 2.6f) { still = -1f; if (p.spots.all { seen[it] >= 0f }) { val i = (0 until n).first { !right(it) }; shake = 0f; st.cue(Noise.RATTLE); misses[i].miss("${p.digits[i]}") } } }
-        if (won >= 0f) { val a = won; won += dt; if (a < 1.9f && won >= 1.9f) st.say(Line.FOUND); if (won > 5.4f) st.go() }
+        after(dt, 1.9f)
     }
     override fun draw(s: Shot) {
-        st.lawn { x, z -> abs(x) < 1.6f && abs(z) < 1.25f || (0 until TrailMaker.SPOTS).any { val a = at(it); abs(x - a.x) < 0.62f && z > a.z - 0.55f && z < a.z + 0.75f } }
+        st.land { x, z -> abs(x) < 1.6f && abs(z) < 1.25f || (0 until TrailMaker.SPOTS).any { val a = at(it); abs(x - a.x) < 0.62f && z > a.z - 0.55f && z < a.z + 0.75f } }
         if (st.tall) st.put(Garden.hedge, 0f, 0f, 0f, cast = 0f)
         val sh = 0.02f * TrailStage.wobble(shake); val op = TrailStage.back(ss(0.7f, 1.7f, won)) * (if (won < 0f) 0f else 1f); st.put(TrailProps.chest, sh, 0f, 0f); st.put(TrailProps.lid, sh, TrailProps.CHEST_H, -TrailProps.CHEST_D / 2, 1f, 0f, -1.9f * op)
         // le cadenas et ses roues ; une fois ouvert, il tombe doucement
@@ -60,7 +60,7 @@ internal class LockPlace(st: TrailStage) : Place(st) {
             val base = floor(turn[i] + 0.5f).toInt(); for (d in -1..1) { val v = base + d; val a = (v - turn[i]) * STEP; M4.set(m, 0f, 0f, 0f); val c = digit(v.toFloat()); val t = st.on(lk, TrailStage.bold("$c"), x, -0.11f - TrailProps.WHEEL * sn(a), TrailProps.WHEEL * kotlin.math.cos(a), 0.47f, 0f, a, 0f, tint = 0x26304A, cast = 0f); if (misses[i].glow && c == p.digits[i] && won < 0f) { val g = 0.4f + 0.3f * sn(st.time * 4f); t.glow[0] = 1f; t.glow[1] = 0.6f; t.glow[2] = 0.2f; t.glow[3] = g } }
             val f = st.on(lk, TrailProps.shapes.getValue(p.shapes[i]), x, TrailProps.LOCK_H / 2 - 0.20f, 0.20f, 0.27f, tint = COL[p.shapes[i].ordinal], cast = 0f); if (right(i) && moved && won < 0f) { f.glow[0] = 0.9f; f.glow[1] = 0.8f; f.glow[2] = 0.5f; f.glow[3] = 0.25f } }
         for (i in 0 until TrailMaker.SPOTS) hide(s, i)
-        if (won > 0.8f) { val a = ss(0.9f, 2.3f, won); val y = 0.55f + 1.55f * a; st.put(TrailProps.clapper, 0f, y + 0.55f, 0.35f * a, 1.0f, st.time * 0.8f, 0f, 0.10f * sn(st.time * 1.7f)); s.lamp(1, 0f, 1.1f, 0.2f, 2.4f, 4.2f * a, 2.9f * a, 1.3f * a); s.bit(Shot.HALO, 0f, 1.25f, -0.1f, 1.6f, 0xFFC16A, 0.30f * a) }
+        if (won > 0.8f) { val a = ss(0.9f, 2.3f, won); gift(s, 0f, 0.9f, 0f, 0.9f); s.lamp(1, 0f, 1.1f, 0.2f, 2.4f, 4.2f * a, 2.9f * a, 1.3f * a); s.bit(Shot.HALO, 0f, 1.25f, -0.1f, 1.6f, 0xFFC16A, 0.30f * a) }
         s.lamp(0, 0f, 2.6f, 2.6f, 3.6f, 1.5f, 1.15f, 0.75f)
     }
     private fun hide(s: Shot, i: Int) {

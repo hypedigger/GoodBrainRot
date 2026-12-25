@@ -17,7 +17,7 @@ import kotlin.math.sqrt
 
 /** Les objets de la piste : bois, laiton, papier, émail. Même facture que ceux du petit laboratoire. */
 internal object TrailProps {
-    private fun lz(f: Shaper.() -> Unit) = lazy(LazyThreadSafetyMode.SYNCHRONIZED) { shape(f) }
+    private fun lz(f: Shaper.() -> Unit) = Piece { shape(f) }
     private fun Shaper.wood(c: Int, r: Float = 0.62f) = look(c, Mat.WOOD, r, bump = 0.7f, tile = 0.6f)
     private fun Shaper.brass(r: Float = 0.34f, c: Int = 0xB78A45) = look(c, Mat.STEEL, r, 1f, 0.2f, 1.4f)
     private fun Shaper.iron() = look(0x4A4642, Mat.STEEL, 0.55f, 0.85f, 0.5f, 1.2f)
@@ -133,7 +133,7 @@ internal object TrailProps {
     /** Une roue d'ivoire cannelée sur les côtés ; son axe suit x. */
     val drum by lz { look(0xEFE4CB, Mat.DUST, 0.42f, bump = 0.2f, tile = 0.8f); keep { rotZ(PIF / 2); lathe(0f, -0.31f, WHEEL - 0.05f, -0.31f, WHEEL, -0.27f, WHEEL, 0.27f, WHEEL - 0.05f, 0.31f, 0f, 0.31f, seg = 64) }; brass(0.32f); for (s in intArrayOf(-1, 1)) keep { move(s * 0.285f, 0f, 0f); rotZ(PIF / 2); lathe(WHEEL - 0.02f, -0.022f, WHEEL + 0.022f, -0.018f, WHEEL + 0.022f, 0.018f, WHEEL - 0.02f, 0.022f, seg = 72) { a, _ -> 1f + 0.012f * (if (sn(a * 36f) > 0) 1f else -1f) } } }
     /** Les trois formes, gravées ou peintes : contour épais, hauteur 1. */
-    val shapes: Map<Shape, Mesh> by lazy(LazyThreadSafetyMode.SYNCHRONIZED) { Shape.entries.associateWith { f -> shape { look(0xFFFFFF, Mat.DUST, 0.55f, bump = 0.1f); val p = when (f) { Shape.CIRCLE -> FloatArray(72) { val a = (it / 2) * 2 * PIF / 36; if (it % 2 == 0) cs(a) * 0.5f else sn(a) * 0.5f }; Shape.SQUARE -> soft(floatArrayOf(-0.46f, -0.46f, 0.46f, -0.46f, 0.46f, 0.46f, -0.46f, 0.46f)); Shape.TRIANGLE -> soft(floatArrayOf(-0.56f, -0.46f, 0.56f, -0.46f, 0f, 0.52f)) }; plate(p, 0.10f, 0.03f) } } }
+    val shapes: Map<Shape, Mesh> by Piece { Shape.entries.associateWith { f -> shape { look(0xFFFFFF, Mat.DUST, 0.55f, bump = 0.1f); val p = when (f) { Shape.CIRCLE -> FloatArray(72) { val a = (it / 2) * 2 * PIF / 36; if (it % 2 == 0) cs(a) * 0.5f else sn(a) * 0.5f }; Shape.SQUARE -> soft(floatArrayOf(-0.46f, -0.46f, 0.46f, -0.46f, 0.46f, 0.46f, -0.46f, 0.46f)); Shape.TRIANGLE -> soft(floatArrayOf(-0.56f, -0.46f, 0.56f, -0.46f, 0f, 0.52f)) }; plate(p, 0.10f, 0.03f) } } }
     /** Un contour dont les coins sont arrondis. */
     private fun soft(c: FloatArray): FloatArray { val n = c.size / 2; val o = ArrayList<Float>(); for (k in 0 until n) {
         fun q(i: Int, e: Int): Float { return c[((i + n) % n) * 2 + e] }

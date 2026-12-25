@@ -28,7 +28,7 @@ internal class LineupPlace(st: TrailStage) : Place(st) {
     private val hx get() = if (st.tall) 0f else -2.80f; private val hy get() = if (st.tall) TrailProps.LINE - 0.02f else 2.55f; private val hz get() = if (st.tall) -0.55f else 0.2f
     override fun draw(s: Shot) {
         if (st.forest) { s.veil = 1f; return }
-        st.lawn { x, z -> abs(x) < 2.4f && z > -0.6f && z < 0.9f }
+        st.land { x, z -> abs(x) < 2.4f && z > -0.6f && z < 0.9f }
         if (st.tall) st.put(TrailProps.wire, 0f, 0f, hz) else { val t = st.put(TrailProps.wire, hx, 0f, hz); st.stretch(t, 0.52f, 0.685f, 1f) }
         M4.set(m, hx, hy, hz, 1f, 0f, 0.05f * sn(st.time * 1.2f)); st.on(m, TrailProps.hanky, 0f, 0f, 0f); val g = if (choice.glow) 0.35f + 0.3f * sn(st.time * 4f) else 0f; st.sign(m, letter, 0f, -0.80f, 0.045f, 1.02f, 0x8E3340, g); if (g > 0f) s.lamp(1, hx, hy - 0.7f, hz + 1f, 1.6f, 3f * g, 2f * g, 0.9f * g)
         for (i in 0..2) { val q = plan.suspects[i]; val lit = choice.glow && i == plan.culprit; val out = if (i == plan.culprit && won >= 0f) ss(0f, 0.7f, won) else 0f; M4.set(m, x(i) + 0.05f * TrailStage.wobble(no[i]), 1.02f, 0.62f + 0.5f * out, if (st.tall) 1.0f else 1.2f, 0f, -0.10f, 0.03f * sn(st.time * 1.5f + i)); st.on(m, TrailProps.badge, 0f, 0f, 0f); val t = st.on(m, Relief.name(q.name), 0f, 0f, 0.045f, tint = 0x26304A, cast = 0f); if (lit) { t.glow[0] = 1f; t.glow[1] = 0.6f; t.glow[2] = 0.2f; t.glow[3] = 0.2f + 0.2f * sn(st.time * 4f) } }
