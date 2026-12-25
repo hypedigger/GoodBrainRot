@@ -108,6 +108,11 @@ internal class DinoMesh(val v: FloatArray, val w: FloatArray, val ix: ShortArray
                         Hold.BODY -> { Sculpt.weights(p.body, x, y, z, bw, sum); bw[3] = 0f; bw[7] = if (q.furry) 1f + len else dab.band.coerceIn(-0.4f, 0.4f); System.arraycopy(bw, 0, w, i * 8, 8) }
                         Hold.HEAD -> { Sculpt.weights(p.head, x, y, z, bw, sum); var e = 0f; for (t in 0..2) if (bw[t] >= Bones.EAR) e += bw[4 + t]
                             val j = p.face.jaw(x, y, z) * (1f - e); one(i, HEAD, if (q.furry) 2f + len else dab.band.coerceIn(-0.4f, 0.4f)); val o = i * 8; w[o + 1] = JAW.toFloat(); w[o + 2] = (if (x < 0f) Bones.other(Bones.EAR) else Bones.EAR).toFloat(); w[o + 4] = 1f - j - e; w[o + 5] = j; w[o + 6] = e }
+                        Hold.SOFT -> {
+                            if (q.face) spine(p, y, bw) else { Sculpt.weights(q.own, x, y, z, bw, sum); bw[3] = 0f; bw[7] = dab.band.coerceIn(-0.4f, 0.4f) }
+                            // le visage prend le repère de la tête, et la mâchoire sa part
+                            if (q.face) { bw[7] = if (bw[0] == HEAD.toFloat() && z > 0f) 2f else 1f; val j = if (bw[0] == HEAD.toFloat()) p.face.jaw(x, y, z) * smooth(p.face.mouth[1] - 0.30f, p.face.mouth[1] - 0.10f, y) else 0f; if (j > 0f) { bw[2] = JAW.toFloat(); bw[6] = bw[4] * j; bw[4] *= 1f - j } }
+                            System.arraycopy(bw, 0, w, i * 8, 8) }
                         Hold.BONE -> one(i, if (x < 0f) Bones.other(q.bone) else q.bone, if (q.furry) 1f + len else dab.band.coerceIn(-0.4f, 0.4f))
                     }
                 }
@@ -126,3 +131,10 @@ internal class DinoMesh(val v: FloatArray, val w: FloatArray, val ix: ShortArray
         }
     }
 }
+
+/** Un corps tout d'une pièce : à chaque hauteur, l'étage du dessous et celui du dessus, mêlés très doucement. La tête d'abord dès qu'elle compte. */
+private fun spine(p: Plan, y: Float, bw: FloatArray) {
+    val lo = 0.30f; val hi = p.pivot[1] + 0.09f; val u = ((y - lo) / (hi - lo)).coerceIn(0f, 1f) * 3f; val i = u.toInt().coerceAtMost(2); val k = smooth(0f, 1f, u - i); java.util.Arrays.fill(bw, 0f)
+    val a = CHAIN[i].toFloat(); val b = CHAIN[i + 1].toFloat(); if (i == 2 && k > 0f) { bw[0] = b; bw[1] = a; bw[4] = k; bw[5] = 1f - k } else { bw[0] = a; bw[1] = b; bw[4] = 1f - k; bw[5] = k }; bw[2] = bw[1]
+}
+private val CHAIN = intArrayOf(Bones.HIPS, Bones.CHEST, Bones.NECK, HEAD)
