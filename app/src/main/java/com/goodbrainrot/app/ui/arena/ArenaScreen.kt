@@ -181,10 +181,10 @@ fun ArenaScreen(onBack: () -> Unit, onOpenActivity: (String) -> Unit, onOpenRewa
         val wide = maxWidth > maxHeight; val h = maxHeight; val w = maxWidth
         LaunchedEffect(page, wide) {
             // la place du compagnon : à gauche si l'écran est couché, au-dessus du panneau sinon
-            scene.petX = if (wide) (if (page == Page.BOOK || (page == Page.END && w < 700.dp)) -0.62f else -0.46f) else 0f
+            scene.petX = if (wide) (if (page == Page.BOOK) -0.62f else if (page == Page.END && w < 700.dp) -0.56f else -0.46f) else 0f
             scene.petY = if (wide) -0.07f else when (page) { Page.DRESS -> 0.42f; Page.BOOK -> if (h < 700.dp) 0.46f else 0.62f; else -> 0.22f }
             scene.petZoom = if (wide) 1.26f else when (page) { Page.DRESS -> 1.42f; Page.BOOK -> if (h < 700.dp) 2.0f else 2.6f; else -> 1.12f }
-            scene.fightY = if (wide) -0.14f else -0.02f
+            scene.fightY = if (wide) -0.14f else if (page == Page.END && h < 700.dp) 0.30f else -0.02f      // petit écran : le vainqueur remonte au-dessus du titre
         }
         Box(Modifier.bleed().fillMaxSize().background(Brush.verticalGradient(listOf(Color(0xFF16343A), Color(0xFF3E5A48), Color(0xFF9A7A4E))))) {
             if (!failed) AndroidView(factory = { view.also { it.onResume() } }, modifier = Modifier.fillMaxSize())
