@@ -91,6 +91,7 @@ fun MineScreen(onBack: () -> Unit, onOpenReward: (String) -> Unit) {
     var run by remember { mutableStateOf(MineRun(deepest, book)) }
     var result by remember { mutableStateOf<MineResult?>(null) }
     var failed by remember { mutableStateOf(false) }
+    var seen by remember { mutableStateOf(false) }
 
     /** La salle, telle que l'enfant l'a remplie ; [bones] et [fossils] viennent s'y poser. */
     fun showBook(bones: List<Int>, fossils: List<Int>) { stage.dino = if (bones.isEmpty()) book.shown else bones[0] / MineBones.PARTS; stage.bones = book.bones.copyOf(); stage.fossils = book.fossils; stage.arriving = bones.map { it % MineBones.PARTS }.toIntArray(); stage.arrivingFossils = fossils.toIntArray() }
@@ -107,6 +108,7 @@ fun MineScreen(onBack: () -> Unit, onOpenReward: (String) -> Unit) {
         lifecycle.lifecycle.addObserver(obs)
         onDispose { lifecycle.lifecycle.removeObserver(obs); view.onPause(); GameMusic.stop(); if (phase == MinePhase.PLAY) close() }
     }
+    LaunchedEffect(Unit) { while (stage.scene == null) withFrameNanos { }; repeat(3) { withFrameNanos { } }; seen = true }
     LaunchedEffect(Unit) { MineSounds.load(); hall(); while (true) { delay(300); if (renderer.failed || stage.broken) failed = true } }
     // pendant qu'on regarde la salle, la première galerie se prépare : le jeu commence dès qu'on touche Jouer
     LaunchedEffect(run, phase) { if (phase == MinePhase.MENU) { while (stage.scene?.hall != true || !stage.current) delay(60); run.prepare(stage) } }
@@ -120,6 +122,8 @@ fun MineScreen(onBack: () -> Unit, onOpenReward: (String) -> Unit) {
     DarkEdges(true)
     Box(Modifier.bleed().fillMaxSize().background(Color(0xFF0B0806))) {
         AndroidView(factory = { view }, modifier = Modifier.fillMaxSize())
+        // tant que rien n'est dessiné, le noir de la mine
+        if (!seen) Box(Modifier.fillMaxSize().background(Color(0xFF0B0806)))
         if (phase == MinePhase.PLAY) Box(Modifier.fillMaxSize().pointerInput(run) {
             awaitPointerEventScope {
                 while (true) {
