@@ -105,13 +105,15 @@ import kotlin.random.Random
 /** Les moments d'une enquête. */
 private enum class Scene { INTRO, MYSTERY, HINT, SURPRISE, CLUE, BOOK, CAUGHT, LETTER, CAKE, PARTY, QUESTION, END }
 private val LEAF = Brush.verticalGradient(listOf(Color(0xFF86AC52), Color(0xFF55853A))); private val PAPER = Color(0xFFFBF1DA)
+/** Un échelon imposé, pour les essais automatiques seulement (adb shell setprop log.tag.SleuthLevel3 DEBUG). */
+private val tried: Int? get() = (2..3).firstOrNull { android.util.Log.isLoggable("SleuthLevel$it", android.util.Log.DEBUG) }
 private val TAPS get() = MutableInteractionSource()
 
 /** Drôles d'enquêtes : un gâteau a disparu ; ce que l'enfant lit lui dit où chercher et qui écarter. */
 @Composable
 fun SleuthScreen(onBack: () -> Unit, onOpenReward: (String) -> Unit) {
     val context = LocalContext.current; val talk: Speech = French; val scope = rememberCoroutineScope()
-    var level by remember { mutableIntStateOf(SleuthProgress.level) }
+    var level by remember { mutableIntStateOf(tried ?: SleuthProgress.level) }
     fun draw(): Case { val r = Random(System.nanoTime()); var c = Case.of(level, r.nextInt(1_000_000).toLong()); while (c.suspects[c.culprit].folk.name == SleuthProgress.last) c = Case.of(level, r.nextInt(1_000_000).toLong()); return c }
     var case by remember { mutableStateOf(draw()) }
     var at by remember { mutableStateOf(Scene.INTRO) }; var step by remember { mutableIntStateOf(0) }; var known by remember { mutableIntStateOf(0) }      // known : indices déjà lus
@@ -206,7 +208,7 @@ fun SleuthScreen(onBack: () -> Unit, onOpenReward: (String) -> Unit) {
             Row(Modifier.widthIn(max = if (big) 860.dp else 620.dp).then(if (wide) Modifier else Modifier.fillMaxWidth()).onGloballyPositioned { if (all.height > 0) scene.room = floatArrayOf(0f, 0f, 1f, (it.boundsInWindow().top / all.height).coerceIn(0.5f, 1f)) }
                 .heightIn(min = if (big) 112.dp else if (low) 74.dp else 92.dp).quizPaper(if (bubble) 211 else 207, 24.dp, color = if (bubble) Color(0xFFFFFDF6) else PAPER, lift = 6.dp).padding(horizontal = if (big) 20.dp else 13.dp, vertical = if (low) 6.dp else 12.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(if (big) 18.dp else 12.dp)) {
                 SayButton(if (big) 64.dp else 48.dp, stringResource(R.string.sleuth_listen)) { reader.line(text); idle = 0 }
-                ReadText(text, reader, colours, sp, Modifier.weight(1f, fill = !wide), floor, if (low) 2 else 3, keys)
+                ReadText(text, reader, colours, sp, Modifier.weight(1f, fill = !wide), floor, if (low || text.length <= 22) 2 else 3, keys)
                 if (onNext != null) Next(if (big) 72.dp else 56.dp, stringResource(R.string.sleuth_next), onNext)
             }
         }
@@ -220,13 +222,13 @@ fun SleuthScreen(onBack: () -> Unit, onOpenReward: (String) -> Unit) {
             Scene.BOOK -> Notebook(case, talk, reader, colours, known, folded, relit, idle >= 15, wide, big, low, small, (if (big) 34f else 24f), scene, if (solved() && known < case.clues.size || peek) ({ next() }) else null, known == case.clues.size && solved(), ::tapCard)
             Scene.LETTER -> Letter(letter(), reader, colours, sp * 0.92f, if (big) 30f else 20f, wide, big, scene) { next() }
             Scene.QUESTION -> Question(case, talk, hidden, opened, reader, colours, sp, floor, wide, big, low, scene, ::answer)
-            Scene.END -> End(stars, coins, wide, scene, onAgain = { level = SleuthProgress.level; case = draw() }, onBack = onBack, onOpenReward = onOpenReward)
+            Scene.END -> End(stars, coins, wide, scene, onAgain = { level = tried ?: SleuthProgress.level; case = draw() }, onBack = onBack, onOpenReward = onOpenReward)
         }
         Row(Modifier.fillMaxWidth().padding(end = 12.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
             BackButton(onBack = { if (peek) next() else onBack() })
             if (at != Scene.END && ready) Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                if (at == Scene.HINT && known > 0) { val l = stringResource(R.string.sleuth_notebook); Box(Modifier.menuGlass(14.dp).size(48.dp).clickable(remember { TAPS }, null, role = Role.Button) { reader.stop(); peek = true; openBook() }.semantics { contentDescription = l }, contentAlignment = Alignment.Center) { Canvas(Modifier.size(28.dp)) { notebook() } } }
-                val l = stringResource(R.string.sleuth_colours); Box(Modifier.menuGlass(14.dp).size(48.dp).clickable(remember { TAPS }, null, role = Role.Switch) { colours = !colours; SleuthProgress.colours = colours }.semantics { contentDescription = l }, contentAlignment = Alignment.Center) { Syllables(colours) }
+                if (at == Scene.HINT && known > 0) { val l = stringResource(R.string.sleuth_notebook); Box(Modifier.menuGlass(14.dp).size(42.dp).clickable(remember { TAPS }, null, role = Role.Button) { reader.stop(); peek = true; openBook() }.semantics { contentDescription = l }, contentAlignment = Alignment.Center) { Canvas(Modifier.size(25.dp)) { notebook() } } }
+                val l = stringResource(R.string.sleuth_colours); Box(Modifier.menuGlass(14.dp).size(42.dp).clickable(remember { TAPS }, null, role = Role.Switch) { colours = !colours; SleuthProgress.colours = colours }.semantics { contentDescription = l }, contentAlignment = Alignment.Center) { Syllables(colours) }
             }
         }
     }
@@ -247,7 +249,7 @@ private fun Notebook(case: Case, talk: Speech, reader: Reader, colours: Boolean,
         for (y in 0 until rows) Row(Modifier.weight(1f).fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp, Alignment.CenterHorizontally)) {
             for (x in 0 until cols) { val i = y * cols + x; if (i >= n) { if (rows > 1 && n % cols != 0) Unit; continue }; val name = talk.folk(case.suspects[i].folk); val down = folded.getOrNull(i) == true
                 Column(Modifier.weight(1f, fill = false).fillMaxHeight(), horizontalAlignment = Alignment.CenterHorizontally) {
-                    BoxWithConstraints(Modifier.weight(1f), contentAlignment = Alignment.Center) { val s = minOf(maxWidth, maxHeight * 0.96f)
+                    BoxWithConstraints(Modifier.weight(1f), contentAlignment = Alignment.Center) { val s = minOf(maxWidth, maxHeight * 1.12f)
                         Box(Modifier.size(s, minOf(maxHeight, s * 1.18f)).onGloballyPositioned { val b = frac(it.boundsInWindow()); slots[i] = floatArrayOf((b[0] + b[2]) / 2f, (b[1] + b[3]) / 2f, (b[2] - b[0]) / 2f, (b[3] - b[1]) / 2f); send() }.clickable(remember { TAPS }, null, role = Role.Button) { onCard(i) }.semantics { contentDescription = name }) }
                     ReadText(name, reader, colours, if (big) 26f else if (low || small) 17f else 19f, Modifier.alpha(if (down) 0.42f else 1f).padding(top = 1.dp), 13f, 1) } } } }
     @Composable fun Clues(m: Modifier) = Column(m, verticalArrangement = Arrangement.spacedBy(if (big) 14.dp else if (low) 5.dp else 8.dp, Alignment.CenterVertically)) {
@@ -257,7 +259,7 @@ private fun Notebook(case: Case, talk: Speech, reader: Reader, colours: Boolean,
                 ReadText(t, reader, colours, sp, Modifier.weight(1f), if (low || small) 17f else 20f, 2, if (lit) talk.keys(q) else emptyList(), TextAlign.Start) } }
         Row(Modifier.fillMaxWidth().height(if (big) 76.dp else if (low) 54.dp else 60.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center) {
             if (relit >= 0 && onNext == null && !last) { val again = stringResource(R.string.sleuth_reread); QuizText(again, maxSp = if (big) 28f else 21f, color = Color(0xFFA2391A)) }
-            if (last) { val i = case.culprit; Row(Modifier.shadow(5.dp, RoundedCornerShape(50)).background(LEAF, RoundedCornerShape(50)).border(3.dp, Color.White, RoundedCornerShape(50)).clickable(remember { TAPS }, null, role = Role.Button) { onCard(i) }.padding(horizontal = 26.dp, vertical = if (low) 6.dp else 9.dp)) { androidx.compose.material3.Text(talk.you, fontFamily = SchoolFont, fontSize = androidx.compose.ui.unit.TextUnit(if (big) 36f else 26f, androidx.compose.ui.unit.TextUnitType.Sp), color = Color.White, maxLines = 1) } }
+            if (last) { val i = case.culprit; Row(Modifier.shadow(5.dp, RoundedCornerShape(50)).background(LEAF, RoundedCornerShape(50)).border(3.dp, Color.White, RoundedCornerShape(50)).clickable(remember { TAPS }, null, role = Role.Button) { onCard(i) }.padding(horizontal = if (low || small) 16.dp else 26.dp, vertical = if (low) 6.dp else 9.dp)) { androidx.compose.material3.Text(talk.you, fontFamily = SchoolFont, fontSize = androidx.compose.ui.unit.TextUnit(if (big) 36f else if (low || small) 23f else 26f, androidx.compose.ui.unit.TextUnitType.Sp), color = Color.White, maxLines = 1, softWrap = false) } }
             else if (onNext != null) Next(if (big) 72.dp else 54.dp, stringResource(R.string.sleuth_next), onNext) } }
     fun Modifier.page(k: Int) = onGloballyPositioned { pages[k] = frac(it.boundsInWindow()); send() }
     val top = if (low) 8.dp else if (wide) 56.dp else 62.dp
@@ -272,11 +274,11 @@ private fun Notebook(case: Case, talk: Speech, reader: Reader, colours: Boolean,
 private fun Letter(lines: List<String>, reader: Reader, colours: Boolean, sp: Float, floor: Float, wide: Boolean, big: Boolean, scene: SleuthScene, onNext: () -> Unit) {
     val rise = remember { Animatable(0f) }; LaunchedEffect(Unit) { rise.animateTo(1f, spring(dampingRatio = 0.7f, stiffness = 220f)) }; val view = LocalView.current
     Box(Modifier.fillMaxSize().padding(12.dp), contentAlignment = if (wide) Alignment.CenterStart else Alignment.BottomCenter) {
-        Column((if (wide) Modifier.fillMaxWidth(0.54f).widthIn(max = 640.dp).padding(top = 40.dp) else Modifier.fillMaxWidth().widthIn(max = 640.dp)).onGloballyPositioned { val b = it.boundsInWindow(); if (view.width > 0) scene.room = if (wide) floatArrayOf((b.right / view.width - 0.04f).coerceIn(0f, 0.6f), 0f, 1f, 1f) else floatArrayOf(0f, 0f, 1f, (b.top / view.height).coerceIn(0.4f, 1f)) }
-            .graphicsLayer { translationY = (1f - rise.value) * 300f; alpha = rise.value.coerceIn(0f, 1f); rotationZ = -1.2f * rise.value }.quizPaper(223, 14.dp, color = Color(0xFFFFFBEF), lift = 9.dp).padding(horizontal = if (big) 28.dp else 16.dp, vertical = if (big) 22.dp else 12.dp), verticalArrangement = Arrangement.spacedBy(if (big) 16.dp else 8.dp)) {
-            for (l in lines) Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) { SayButton(if (big) 50.dp else 38.dp, stringResource(R.string.sleuth_listen)) { reader.line(l) }; ReadText(l, reader, colours, sp, Modifier.weight(1f), floor, 2, align = TextAlign.Start) }
-            Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.CenterEnd) { Next(if (big) 72.dp else 54.dp, stringResource(R.string.sleuth_next), onNext) }
+        Box((if (wide) Modifier.fillMaxWidth(0.54f).widthIn(max = 640.dp).padding(top = 40.dp) else Modifier.fillMaxWidth().widthIn(max = 640.dp)).onGloballyPositioned { val b = it.boundsInWindow(); if (view.width > 0) scene.room = if (wide) floatArrayOf((b.right / view.width - 0.04f).coerceIn(0f, 0.6f), 0f, 1f, 1f) else floatArrayOf(0f, 0f, 1f, (b.top / view.height).coerceIn(0.4f, 1f)) }
+            .graphicsLayer { translationY = (1f - rise.value) * 300f; alpha = rise.value.coerceIn(0f, 1f); rotationZ = -1.2f * rise.value }.quizPaper(223, 14.dp, color = Color(0xFFFFFBEF), lift = 9.dp).padding(horizontal = if (big) 28.dp else 16.dp, vertical = if (big) 22.dp else 12.dp), contentAlignment = Alignment.BottomEnd) { Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(if (big) 16.dp else 8.dp)) {
+            for ((k, l) in lines.withIndex()) Row(Modifier.padding(end = if (k == lines.lastIndex) (if (big) 84.dp else 62.dp) else 0.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) { SayButton(if (big) 50.dp else 38.dp, stringResource(R.string.sleuth_listen)) { reader.line(l) }; ReadText(l, reader, colours, sp, Modifier.weight(1f), floor, 2, align = TextAlign.Start) }
         }
+        Next(if (big) 72.dp else 54.dp, stringResource(R.string.sleuth_next), onNext) }
     }
 }
 
@@ -285,7 +287,7 @@ private fun Letter(lines: List<String>, reader: Reader, colours: Boolean, sp: Fl
 private fun Question(case: Case, talk: Speech, cake: Spot?, opened: List<Spot>, reader: Reader, colours: Boolean, sp: Float, floor: Float, wide: Boolean, big: Boolean, low: Boolean, scene: SleuthScene, onAnswer: (Boolean) -> Unit) {
     val answers = remember(case) { val r = Random(case.culprit * 7 + case.suspects.size); val others = Spot.entries.filter { it != cake && (case.level > 1 || (it != Spot.CURTAIN && it != Spot.DRAWER)) }.shuffled(r).take(2); (others + cake).shuffled(r) }; val out = remember(case) { mutableStateListOf<Spot?>() }; val view = LocalView.current
     @Composable fun One(a: Spot?, m: Modifier) { val gone = a in out; val shake = remember { Animatable(0f) }; val scope = rememberCoroutineScope(); val t = talk.place(a)
-        Row(m.graphicsLayer { translationX = shake.value; alpha = if (gone) 0.40f else 1f }.heightIn(min = if (big) 84.dp else if (low) 52.dp else 60.dp).quizPaper(231 + (a?.ordinal ?: 9), 18.dp, color = Color(0xFFF1E3BE), lift = 4.dp).clickable(remember { TAPS }, null, role = Role.Button) { if (!gone) { if (a == cake) onAnswer(true) else { out.add(a); onAnswer(false); Sfx.play("br_squeeze", 0.3f, 1.2f); scope.launch { for (k in 0..3) shake.animateTo(if (k % 2 == 0) 14f else -14f, tween(60)); shake.animateTo(0f) } } } }.padding(horizontal = 10.dp, vertical = 5.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Row(m.graphicsLayer { translationX = shake.value; alpha = if (gone) 0.40f else 1f }.heightIn(min = if (wide) (sp * 2.5f).dp else if (big) 84.dp else 60.dp).quizPaper(231 + (a?.ordinal ?: 9), 18.dp, color = Color(0xFFF1E3BE), lift = 4.dp).clickable(remember { TAPS }, null, role = Role.Button) { if (!gone) { if (a == cake) onAnswer(true) else { out.add(a); onAnswer(false); Sfx.play("br_squeeze", 0.3f, 1.2f); scope.launch { for (k in 0..3) shake.animateTo(if (k % 2 == 0) 14f else -14f, tween(60)); shake.animateTo(0f) } } } }.padding(horizontal = 10.dp, vertical = 5.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             SayButton(if (big) 46.dp else 36.dp, stringResource(R.string.sleuth_listen)) { reader.line(t) }; ReadText(t, reader, colours, sp * 0.86f, Modifier.weight(1f), if (big) 26f else 17f, if (wide) 2 else 1, tappable = false) } }
     Box(Modifier.fillMaxSize().padding(10.dp), contentAlignment = Alignment.BottomCenter) {
         Column(Modifier.fillMaxWidth().widthIn(max = if (wide) 940.dp else 620.dp).onGloballyPositioned { if (view.height > 0) scene.room = floatArrayOf(0f, 0f, 1f, (it.boundsInWindow().top / view.height).coerceIn(0.4f, 1f)) }.quizPaper(207, 24.dp, color = PAPER, lift = 6.dp).padding(horizontal = 14.dp, vertical = if (low) 7.dp else 13.dp), verticalArrangement = Arrangement.spacedBy(if (low) 6.dp else 11.dp)) {

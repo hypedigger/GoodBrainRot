@@ -126,8 +126,8 @@ internal abstract class ForestScene(private val name: String, protected val pict
         l.set(l.keyDir, -0.50f, 0.62f, 0.60f); l.set(l.keyCol, 2.9f * lit, 2.55f * lit, 2.05f * lit); l.set(l.sky, 0.50f * lit, 0.56f * lit, 0.64f * lit); l.set(l.ground, 0.34f * lit, 0.27f * lit, 0.21f * lit); l.set(l.rim, 1.5f * lit, 1.2f * lit, 0.9f * lit); l.expo = 0.66f; back[3] = 0f
         val a = c.actor; a.y = ALOFT; a.x = 0f; a.z = 0f; a.act(dt); alone.clear(); alone.layers = c.layers; alone.add(a.rig, b, null, 1f)
         // il tient dans le cadre du haut de sa coiffe jusqu'à l'écharpe ; les grands prennent un peu plus de recul
-        val top = b.a.crown * a.rig.scaleOf(b); val half = max(top * 0.56f, 0.46f) / c.zoom; val ty = ALOFT + top * 0.86f + 0.02f; val d = 3.4f; val fov = Math.toDegrees(2.0 * kotlin.math.atan(half / d.toDouble())).toFloat()
-        Matrix.perspectiveM(pp, 0, fov, asp, 1f, 9f); Matrix.setLookAtM(pv, 0, 0.30f, ty + 0.12f, d, 0f, ty, 0f, 0f, 1f, 0f); Matrix.multiplyMM(pp, 0, pp.copyOf(), 0, pv, 0); Matrix.multiplyMM(vp, 0, m, 0, pp, 0); eye[0] = 0.30f; eye[1] = ty + 0.12f; eye[2] = d
+        val top = b.a.crown * a.rig.scaleOf(b); val half = max(top * 0.56f, 0.46f) / c.zoom; val ty = ALOFT + top * c.aim + 0.02f; val tx = c.aside * half; val d = 3.4f; val fov = Math.toDegrees(2.0 * kotlin.math.atan(half / d.toDouble())).toFloat()
+        Matrix.perspectiveM(pp, 0, fov, asp, 1f, 9f); Matrix.setLookAtM(pv, 0, 0.30f + tx, ty + 0.12f, d, tx, ty, 0f, 0f, 1f, 0f); Matrix.multiplyMM(pp, 0, pp.copyOf(), 0, pv, 0); Matrix.multiplyMM(vp, 0, m, 0, pp, 0); eye[0] = 0.30f + tx; eye[1] = ty + 0.12f; eye[2] = d
         System.arraycopy(vp, 0, a.sight.vp, 0, 16); System.arraycopy(eye, 0, a.sight.eye, 0, 3)
         alone.draw(extra[1], extra[4], extra[2], gen, true) { lights(it, vp, eye[1]) }
         System.arraycopy(keep, 0, vp, 0, 16); System.arraycopy(oldEye, 0, eye, 0, 3); System.arraycopy(kept, 0, l.keyDir, 0, 3); System.arraycopy(kept, 3, l.keyCol, 0, 3); System.arraycopy(kept, 6, l.sky, 0, 3); System.arraycopy(kept, 9, l.ground, 0, 3); System.arraycopy(kept, 12, l.rim, 0, 3); l.expo = kept[15]; System.arraycopy(backW, 0, back, 0, 4)
@@ -229,6 +229,8 @@ internal class Portrait(val actor: Actor) {
     /** 0 debout, 1 rabattu. */
     var fold = 0f
     var oval = false; var zoom = 1f; var light = 1f
+    /** Ce que regarde l'objectif : la hauteur (part de la taille de l'animal) et le côté (vers la main qui tient quelque chose, si positif). */
+    var aim = 0.86f; var aside = 0f
     /** Couches de poils : un petit portrait n'en montre pas plus. */
     var layers = 7
     /** Couleur du fond, derrière l'animal. */
