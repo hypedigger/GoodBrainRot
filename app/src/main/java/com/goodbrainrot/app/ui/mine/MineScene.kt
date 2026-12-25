@@ -106,7 +106,8 @@ internal class MineScene(val sim: MineSim?, val look: MineLook, @Volatile var ti
     /** Un portique contre un mur : deux montants, une poutre, des lanternes. */
     private fun frame(ax: Float, az: Float, bx: Float, bz: Float, top: Float) {
         val dx = bx - ax; val dz = bz - az; val l = sqrt(dx * dx + dz * dz); val yaw = atan2(-dz, dx); val s = top / 3.2f; for (e in 0..1) put("post", if (e == 0) ax else bx, -0.05f, if (e == 0) az else bz, s, yaw)
-        val n = max(1, kotlin.math.ceil(l / 1.9f).toInt()); val step = l / n; for (k in 0 until n) { val t = (k + 0.5f) * step / l; put("beam", ax + dx * t, top + 0.12f - 0.012f * (k % 2), az + dz * t, step / 2f * 1.05f, yaw) }
+        // les poutres se touchent bout à bout (1,025 : demi-longueur du modèle) : si elles se recouvraient, leurs faces se disputeraient l'image
+        val n = max(1, kotlin.math.ceil(l / 1.9f).toInt()); val step = (l + 0.14f) / n; for (k in 0 until n) { val t = ((k + 0.5f) * step - 0.07f) / l; put("beam", ax + dx * t, top + 0.12f, az + dz * t, step / 2f / 1.025f, yaw) }
         val m = max(1, (l / 2.9f).toInt()); for (k in 0 until m) { val t = (k + 0.5f) / m; val ox = sin(yaw); val oz = cos(yaw); lamp(ax + dx * t + ox * 0.05f, top - 0.03f, az + dz * t + oz * 0.05f, if (m > 1) 0.85f else 1f) }
     }
 
