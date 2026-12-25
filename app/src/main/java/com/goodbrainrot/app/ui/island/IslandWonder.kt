@@ -305,7 +305,7 @@ internal class WonderModel private constructor(override val mask: Int) : IsleMod
                 if (sea > 0.42f - 0.05f * row || s > 0.8f) continue
                 val toWest = abs(a - PI.toFloat() - 0.1f); if (toWest < 0.2f) continue                          // (l'arrivée du gué)
                 val n = SN.fbm(cos(a) * 3.1f + 3f, sin(a) * 3.1f, 3, 171); val h1 = hash01((a * 100f).toInt(), 60 + row)
-                if (n < 0.40f + 0.06f * row + 0.05f * h1) continue
+                if (n < 0.40f + 0.06f * row + 0.05f * h1 && s > -0.93f) continue                                       // (au nord, le rang est sans trou)
                 val x = cos(a) * r + 0.03f * (h1 - 0.5f); val z = sin(a) * r; val north = sstep(0.1f, -0.8f, s)
                 val top = when (row) { 0 -> GRASS + 0.03f + 0.16f * h1 + 0.30f * north * n; 1 -> 0.26f + 0.14f * h1 + 0.24f * north; else -> 0.08f + 0.12f * h1 + 0.1f * north }
                 val id = occ.newId(); b.owner = id; b.contact = false; b.mat(fuzz = 0.25f)
