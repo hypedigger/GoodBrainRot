@@ -62,6 +62,12 @@ vec3 pattern(vec3 c) {
   } else if (uPat.x < 6.5) {       // etoiles
     vec2 g = q; float r = floor(g.y); g.x += 0.5 * mod(r, 2.0); g = fract(g) - 0.5; float t = atan(g.x, g.y); float k = abs(fract(t / 1.2566 + 0.5) - 0.5) * 2.0;
     a = 1.0 - edge(length(g) - mix(0.23, 0.10, 1.0 - k), w);
+  } else if (uPat.x > 7.5) {       // terre en coupe : des couches, des cailloux
+    float wob = 0.10 * sin(vL.x * 0.9) + 0.05 * sin(vL.x * 2.3 + 1.0); float y = vL.y + wob;
+    c = mix(c, c * vec3(0.78, 0.74, 0.74), smoothstep(-1.55, -1.65, y)); c = mix(c, c * vec3(0.80, 0.80, 0.86), smoothstep(-3.35, -3.5, y)); c *= 1.0 - 0.30 * smoothstep(-4.0, -9.0, y);
+    vec2 g = vL.xy * vec2(1.25, 1.55); g.x += 0.5 * mod(floor(g.y), 2.0); vec2 id = floor(g); float n = fract(sin(dot(id, vec2(12.9, 78.2))) * 437.5); float m = fract(n * 57.3);
+    vec2 k = (fract(g) - vec2(0.3 + 0.4 * n, 0.3 + 0.4 * m)) * vec2(1.0, 1.35); float s = 0.06 + 0.13 * fract(n * 91.7); float d = length(k) - s;
+    float st = (1.0 - smoothstep(-0.018, 0.018, d)) * step(0.45, m); return mix(c * (1.0 - 0.16 * (1.0 - smoothstep(0.0, 0.10, d)) * step(0.45, m)), uPatC.rgb * (0.92 + 0.45 * (k.y - k.x * 0.4) / s * 0.30), st * uPatC.a);
   } else {                         // nuages et collines : papier peint du jardin
     float h = 0.35 + 0.10 * sin(q.x * 2.1) + 0.05 * sin(q.x * 5.3 + 1.0); a = 1.0 - edge(q.y - h, w);
   }
@@ -179,6 +185,40 @@ void main() {
     float s = max(abs(q.x - 0.06) - 0.055, abs(q.y - 0.10) - 0.65); vec2 f = q - vec2(0.06, 0.75); float t = clamp(f.x / 0.5, 0.0, 1.0); float g = max(max(-f.x, f.x - 0.5), abs(f.y + 0.55 * t * t + 0.14) - 0.16 * (1.0 - 0.6 * t));
     a = 1.0 - smoothstep(0.0, 0.06, min(min(n * 0.3, s), g)); }
   a *= vC.a; gl_FragColor = vec4(c * a, a * (1.0 - add));
+}
+"""
+
+    /** Une vitre ou de l'eau. uPane : genre (0 surface de l'eau, 1 eau en coupe, 2 lumières au fond, 3 vitre, 4 lueur sous l'eau), temps, force, niveau. */
+    const val PANE_VERT = """
+precision highp float;
+attribute vec3 aP; uniform mat4 uVP; uniform mat4 uM; varying vec3 vW; varying vec2 vQ;
+void main() { vec4 w = uM * vec4(aP, 1.0); vW = w.xyz; vQ = aP.xz; gl_Position = uVP * w; }
+"""
+    const val PANE_FRAG = """
+precision highp float;
+varying vec3 vW; varying vec2 vQ;
+uniform vec4 uPane; uniform vec4 uShade; uniform vec4 uDeep;   // couleurs ; uShade.a : lumiere du jour, uDeep.a : fond du bassin
+uniform vec4 uDrop; uniform vec3 uEye;                         // le dernier plouf : x, z, age, force
+float ring(vec2 p) { if (uDrop.w <= 0.0) return 0.0; float d = length(p - uDrop.xy) - uDrop.z * 1.15; return uDrop.w * exp(-uDrop.z * 1.5) * sin(d * 11.0) * exp(-d * d * 3.0); }
+float net(vec2 p, float t) {       // le filet de lumiere que fait l'eau
+  vec2 q = p + 0.34 * sin(p.yx * 1.9 + t * vec2(0.8, 1.0)); q += 0.16 * sin(q.yx * 4.1 - t * vec2(1.1, 0.7));
+  float a = abs(sin(q.x * 2.3 + 0.4 * t) + sin(q.y * 2.6 - 0.3 * t) + sin((q.x + q.y) * 1.7 + 0.5 * t)) * 0.45; return pow(clamp(1.0 - a, 0.0, 1.0), 4.0);
+}
+void main() {
+  float k = uPane.x; float t = uPane.y; vec3 c = uShade.rgb; float a = 0.0; float add = 0.0;
+  if (k < 0.5) {
+    vec2 p = vW.xz * vec2(1.0, 1.7); float w = sin(p.x * 3.1 + t * 1.3 + 1.6 * sin(p.y * 2.0 + t * 0.6)) + sin(p.y * 6.0 - t * 1.7 + 1.2 * sin(p.x * 1.7 - t * 0.5)) + 5.0 * ring(vW.xz);
+    float g = smoothstep(1.15, 1.85, w); c = mix(uDeep.rgb, uShade.rgb, 0.62 + 0.16 * w * 0.5); c += vec3(0.34) * g * uShade.a; a = uPane.z;
+  } else if (k < 1.5) {
+    float h = 0.016 * sin(vW.x * 3.3 + t * 1.6) + 0.011 * sin(vW.x * 6.1 - t * 2.2) + 0.10 * ring(vec2(vW.x, uDrop.y + 0.25)); float d = uPane.w + h - vW.y; float e = clamp(d / (uPane.w - uDeep.a), 0.0, 1.0);
+    float ray = 0.5 + 0.5 * sin(vW.x * 2.6 + vW.y * 1.1 + 0.8 * sin(t * 0.35)) * sin(vW.x * 1.1 - 0.5 * t * 0.4); c = mix(uShade.rgb, uDeep.rgb, smoothstep(0.0, 1.0, e)) + 0.10 * ray * (1.0 - e) * uShade.a;
+    a = uPane.z * mix(0.72, 1.25, e); float rim = 1.0 - smoothstep(0.012, 0.045, d); c = mix(c, vec3(1.0) * mix(0.62, 1.0, uShade.a), rim * 0.75); a = mix(a, 0.80, rim); a *= smoothstep(0.0, 0.010, d);
+  } else if (k < 2.5) { float n = net(abs(vW.z - uDeep.a) < 0.02 ? vW.xy * vec2(1.5, 1.5) : vW.xz * vec2(1.5, 2.2), t); a = n * uPane.z * smoothstep(0.0, 0.10, uPane.w - vW.y); add = 1.0; }
+  else if (k < 3.5) {              // deux reflets en biais, qui glissent quand on se deplace
+    float s = vW.x * 0.8 + vW.y * 0.55 - uEye.x * 0.35; float f = fract(s * 0.42); float b = smoothstep(0.10, 0.18, f) * (1.0 - smoothstep(0.34, 0.42, f)) + 0.6 * smoothstep(0.50, 0.53, f) * (1.0 - smoothstep(0.57, 0.60, f));
+    a = uPane.z * (0.30 + b * (0.55 + 0.45 * vQ.y)) + 0.10 * uPane.z * smoothstep(0.6, 1.0, max(abs(vQ.x), abs(vQ.y)));
+  } else { vec2 q = abs(vQ); a = uPane.z * (1.0 - smoothstep(0.0, 1.0, length(q))); add = 1.0; }
+  gl_FragColor = vec4(min(c, vec3(1.0)) * a, a * (1.0 - add));
 }
 """
 }

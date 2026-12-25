@@ -67,7 +67,7 @@ internal open class MascotGl : MascotSink {
     private class Prog(val id: Int) { val loc = HashMap<String, Int>(); fun u(n: String): Int { var l = loc[n]; if (l == null) { l = GLES20.glGetUniformLocation(id, n); loc[n] = l }; return l } }
     private class Buf(val v: Int, val i: Int, val n: Int)
 
-    private val progs = arrayOfNulls<Prog>(8)
+    private val progs = arrayOfNulls<Prog>(10)
     private val bufs = HashMap<String, Buf>()
     private var prog: Prog? = null
     private var bound: Buf? = null
