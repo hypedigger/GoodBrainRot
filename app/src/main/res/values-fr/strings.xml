@@ -704,6 +704,16 @@
     <string name="arena_k_drop">Glouby</string>
     <string name="arena_k_astro">Astrou</string>
     <!-- /arena -->
+    <!-- sleuth -->
+    <string name="activity_sleuth">Drôles d\'enquêtes</string>
+    <string name="sleuth_listen">Écouter</string>
+    <string name="sleuth_next">Suite</string>
+    <string name="sleuth_notebook">Carnet</string>
+    <string name="sleuth_colours">Syllabes en couleurs</string>
+    <string name="sleuth_reread">Relis</string>
+    <string name="sleuth_solved">Mystère résolu !</string>
+    <string name="sleuth_again">Autre enquête</string>
+    <!-- /sleuth -->
     <!-- Pop-up books and evening story -->
     <string name="stories_title">Livres animés</string>
     <string name="bedtime_title">Histoire du soir</string>

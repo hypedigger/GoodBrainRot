@@ -704,6 +704,16 @@
     <string name="arena_k_drop">Glubi</string>
     <string name="arena_k_astro">Astrù</string>
     <!-- /arena -->
+    <!-- sleuth -->
+    <string name="activity_sleuth">Buffi misteri</string>
+    <string name="sleuth_listen">Ascolta</string>
+    <string name="sleuth_next">Avanti</string>
+    <string name="sleuth_notebook">Taccuino</string>
+    <string name="sleuth_colours">Sillabe a colori</string>
+    <string name="sleuth_reread">Rileggi</string>
+    <string name="sleuth_solved">Mistero risolto!</string>
+    <string name="sleuth_again">Un altro mistero</string>
+    <!-- /sleuth -->
     <!-- Pop-up books and evening story -->
     <string name="stories_title">Libri animati</string>
     <string name="bedtime_title">Storia della sera</string>

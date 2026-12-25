@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Drôles d'enquêtes : une loupe de laiton sur une empreinte de patte. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="96dp" android:height="96dp" android:viewportWidth="96" android:viewportHeight="96">
+    <path android:pathData="M60,60 L83,83" android:strokeWidth="14" android:strokeLineCap="round" android:strokeColor="#6E3B22" />
+    <path android:pathData="M61,60 L82,81" android:strokeWidth="8" android:strokeLineCap="round" android:strokeColor="#B4693A" />
+    <path android:pathData="M40,8 A32,32 0 1,1 39.9,8 Z" android:fillColor="#FBF1DA" />
+    <path android:pathData="M40,36 C48,36 55,44 53,51 C51,57 45,54 40,54 C35,54 29,57 27,51 C25,44 32,36 40,36 Z" android:fillColor="#8A4A2C" />
+    <path android:pathData="M24,30 a5,6.5 0 1,0 0.1,0 Z M34,21 a5,6.5 0 1,0 0.1,0 Z M46,21 a5,6.5 0 1,0 0.1,0 Z M56,30 a5,6.5 0 1,0 0.1,0 Z" android:fillColor="#8A4A2C" />
+    <path android:pathData="M40,8 A32,32 0 1,1 39.9,8 Z" android:strokeWidth="8" android:strokeColor="#A8742C" />
+    <path android:pathData="M40,8 A32,32 0 1,1 39.9,8 Z" android:strokeWidth="5" android:strokeColor="#E8B955" />
+    <path android:pathData="M20,30 A24,24 0 0,1 32,18" android:strokeWidth="4" android:strokeLineCap="round" android:strokeColor="#FFFFFF" android:strokeAlpha="0.85" />
+</vector>

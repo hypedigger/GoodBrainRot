@@ -62,6 +62,8 @@ object Rewards {
      * plafond. À durée égale, un quiz rapporte toujours nettement plus.
      */
     fun arena(won: Boolean, bravos: Int): Int = 18 + (bravos / 8).coerceIn(0, 18) + (if (won) 8 else 0)
+    /** Une enquête résolue : [alone] phrases lues sans aide (4 à 6 minutes de lecture). */
+    fun sleuth(alone: Int): Int = 40 + 4 * alone.coerceIn(0, 12)
     /** Une boule finie : [things] objets collés, [counted] défis « compte avec moi » réussis (autant qu'une course de Vroum). */
     fun ball(things: Int, counted: Int): Int = 40 + (things / 10).coerceAtMost(40) + 8 * counted.coerceAtMost(6)
     /** Un lieu avalé tout entier (Le trou gourmand) : autant que Roulacolle, pour une partie aussi longue. */
