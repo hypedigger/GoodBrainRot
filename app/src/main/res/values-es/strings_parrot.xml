@@ -2,18 +2,13 @@
 <!-- Copycat BrainRot: the mascot repeats what the child says with a funny voice. Nothing here is spoken aloud. -->
 <resources>
     <string name="activity_parrot">BrainRot el loro</string>
-    <string name="parrot_mouse">Ratón</string>
-    <string name="parrot_robot">Robot</string>
-    <string name="parrot_bear">Oso</string>
-    <string name="parrot_giant">Gigante</string>
-    <string name="parrot_helium">Helio</string>
-    <string name="parrot_echo">Eco</string>
     <string name="parrot_hint">¡Di algo!</string>
-    <string name="parrot_hint_touch">¡Toca una voz!</string>
+    <string name="parrot_hint_touch">¡Toca a BrainRot!</string>
     <string name="parrot_listening">Te escucho…</string>
     <string name="parrot_again">¡Otra vez!</string>
     <string name="parrot_game">Juego de animales</string>
     <string name="parrot_turn">¡Te toca!</string>
+    <string name="parrot_mine">¡Me toca!</string>
     <string name="parrot_parents">Para los padres</string>
     <string name="parrot_why">Para que BrainRot repita lo que dice tu hijo, la aplicación necesita el micrófono. El sonido se queda en la memoria del teléfono mientras se juega: nunca se guarda ni se envía.</string>
     <string name="parrot_allow">Permitir el micrófono</string>
