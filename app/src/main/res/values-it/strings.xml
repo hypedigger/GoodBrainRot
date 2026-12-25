@@ -782,4 +782,16 @@
     <string name="vroum_3d_rainbow">L\'isola arcobaleno</string>
     <string name="vroum_3d_night">La notte delle lanterne</string>
     <string name="vroum_3d_sunset">Le cime del tramonto</string>
+    <string name="activity_trail">La pista segreta</string>
+    <string name="trail_say_pull">La campana della merenda non suona più! Tira la corda e vediamo.</string>
+    <string name="trail_say_paper">Oh! Manca il batacchio. C\'è solo un foglio tutto bianco.</string>
+    <string name="trail_say_lamp">Passa la lampada sul foglio.</string>
+    <string name="trail_say_door">Una lettera! Trova la stessa su una porta.</string>
+    <string name="trail_say_wool">Un filo di lana! Tienilo bene.</string>
+    <string name="trail_say_chest">Il forziere è chiuso. Cerca i numeri nascosti vicino alle forme.</string>
+    <string name="trail_say_found">Il batacchio! E un fazzoletto.</string>
+    <string name="trail_say_hanky">Guarda la lettera sul fazzoletto. Di chi è?</string>
+    <string name="trail_say_wrong">Guarda bene la prima lettera del nome.</string>
+    <string name="trail_say_why">Era per non svegliare l\'uccellino, che dormiva nella campana!</string>
+    <string name="trail_say_solved">Caso risolto!</string>
 </resources>

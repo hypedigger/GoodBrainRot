@@ -782,4 +782,16 @@
     <string name="vroum_3d_rainbow">L\'île arc-en-ciel</string>
     <string name="vroum_3d_night">La nuit des lanternes</string>
     <string name="vroum_3d_sunset">Les pics du couchant</string>
+    <string name="activity_trail">La piste secrète</string>
+    <string name="trail_say_pull">La cloche du goûter ne sonne plus ! Tire la corde, pour voir.</string>
+    <string name="trail_say_paper">Oh ! Il manque le battant. Il y a juste un papier tout blanc.</string>
+    <string name="trail_say_lamp">Passe la lampe sur le papier.</string>
+    <string name="trail_say_door">Une lettre ! Trouve la même sur une porte.</string>
+    <string name="trail_say_wool">Un brin de laine ! Garde-le bien.</string>
+    <string name="trail_say_chest">Le coffre est fermé. Cherche les chiffres cachés près des formes.</string>
+    <string name="trail_say_found">Le battant ! Et un mouchoir.</string>
+    <string name="trail_say_hanky">Regarde la lettre du mouchoir. À qui est-il ?</string>
+    <string name="trail_say_wrong">Regarde bien la première lettre du prénom.</string>
+    <string name="trail_say_why">C\'était pour ne pas réveiller le petit oiseau, qui dormait dans la cloche !</string>
+    <string name="trail_say_solved">Affaire résolue !</string>
 </resources>
