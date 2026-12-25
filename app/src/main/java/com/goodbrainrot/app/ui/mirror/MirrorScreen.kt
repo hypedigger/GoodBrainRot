@@ -11,6 +11,8 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
@@ -22,7 +24,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -32,6 +33,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -40,14 +44,19 @@ import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.BlendMode
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
@@ -61,6 +70,7 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.boundsInWindow
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -77,6 +87,7 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.goodbrainrot.app.BuildConfig
 import com.goodbrainrot.app.R
 import com.goodbrainrot.app.Settings
+import com.goodbrainrot.app.audio.Sfx
 import com.goodbrainrot.app.audio.SoundEngine
 import com.goodbrainrot.app.data.AnimalSoundPlayer
 import com.goodbrainrot.app.data.Animals
@@ -98,13 +109,14 @@ import java.io.File
 import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.sin
+import kotlinx.coroutines.launch
 
 private enum class CamSheet { NONE, ASK, BLOCKED }
 
 private fun camAllowed(c: Context) = ContextCompat.checkSelfPermission(c, Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED
 
 /**
- * Le miroir magique : un lion ou un renard fait les mêmes grimaces que l'enfant, en même temps que lui. Rien à réussir : une
+ * Le miroir magique : un animal ou un dinosaure, au choix, fait les mêmes grimaces que l'enfant, en même temps que lui. Rien à réussir : une
  * grimace reconnue fait jaillir des étoiles. Sans caméra (refusée, coupée ou absente), on touche une grimace et l'animal la
  * fait ; à l'enfant de l'imiter. L'image de la caméra n'est jamais montrée, gardée ni envoyée (voir MirrorCamera).
  */
@@ -130,8 +142,12 @@ internal fun MirrorScreen(onBack: () -> Unit) {
     val again = remember { mutableStateMapOf<Funny, Int>() }
     var touched by remember { mutableStateOf(false) }
     val pictures = remember { mutableStateMapOf<Pair<Beast, Funny>, ImageBitmap>() }
-    val lion = remember { Animals.ALL.firstOrNull { it.key == "lion" } }
-    fun roar() { if (kind == Beast.LION && lion != null) AnimalSoundPlayer.play(context, lion, sayNameAfter = false, speakIfMissing = false) }
+    remember { Sfx.prefer("vv_roar"); true }
+    /** Son cri à lui ; le renard n'en a pas. */
+    fun roar() {
+        val cry = kind.cry ?: return
+        if (cry == ROAR) { AnimalSoundPlayer.stop(); Sfx.play("vv_roar", 0.9f, kind.rate) } else Animals.byKey(cry)?.let { AnimalSoundPlayer.play(context, it, sayNameAfter = false, speakIfMissing = false) }
+    }
 
     // ---- la caméra : l'explication aux parents d'abord, la question du téléphone ensuite, une seule fois
     val ask = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { ok ->
@@ -183,9 +199,11 @@ internal fun MirrorScreen(onBack: () -> Unit) {
         }
         again[f] = (again[f] ?: 0) + 1
     }
+    // (en attendant les images du nouvel animal, celles d'avant restent)
+    val last = remember { mutableStateMapOf<Funny, ImageBitmap>() }
     remember {
         stage.onMade = { f -> view.post { made(f) } }
-        stage.onPicture = { b, f, p -> view.post { pictures[b to f] = p.asImageBitmap() } }
+        stage.onPicture = { b, f, p -> view.post { val i = p.asImageBitmap(); pictures[b to f] = i; last[f] = i } }
         true
     }
     fun pick(f: Funny) {
@@ -214,14 +232,12 @@ internal fun MirrorScreen(onBack: () -> Unit) {
                         val fit = remember(maxWidth, maxHeight) { fitGrid(6, maxWidth.value, maxHeight.value, gap.value, 0.94f, 210f, 2) }
                         Column(verticalArrangement = Arrangement.spacedBy(gap)) {
                             Funny.entries.chunked(fit.cols).forEach { row ->
-                                Row(horizontalArrangement = Arrangement.spacedBy(gap)) { for (f in row) FunnyKey(f, pictures[kind to f], fit.w.dp, fit.h.dp, wish == f, done[f] == true, again[f] ?: 0) { pick(f) } }
+                                Row(horizontalArrangement = Arrangement.spacedBy(gap)) { for (f in row) FunnyKey(f, pictures[kind to f] ?: last[f], fit.w.dp, fit.h.dp, wish == f, done[f] == true, again[f] ?: 0) { pick(f) } }
                             }
                         }
                     }
-                    Row(Modifier.widthIn(max = 460.dp).fillMaxWidth().height(if (low) 48.dp else 58.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                        for (b in Beast.entries) BeastKey(b, pictures[b to Funny.WINK], kind == b, Modifier.weight(1f).fillMaxHeight()) {
-                            touched = true; if (kind != b) { kind = b; stage.kind = b; SoundEngine.playWhoosh() } else stage.party(1)
-                        }
+                    BeastShelf(kind, low, wide >= 600.dp && high >= 600.dp, waiting = Funny.entries.none { (kind to it) in pictures }) { b ->
+                        touched = true; if (kind != b) { AnimalSoundPlayer.stop(); kind = b; stage.kind = b; SoundEngine.playWhoosh() } else stage.party(1)
                     }
                 }
             }
@@ -248,7 +264,7 @@ internal fun MirrorScreen(onBack: () -> Unit) {
                 keys(Modifier.width(minOf(wide * 0.44f, 520.dp)).fillMaxHeight().padding(end = 10.dp, top = 10.dp, bottom = 10.dp))
             } else Column(Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally) {
                 scene(Modifier.weight(1f).fillMaxWidth())
-                keys(Modifier.widthIn(max = 720.dp).fillMaxWidth().height(minOf(high * 0.45f, wide * 0.90f, 580.dp)).padding(start = 10.dp, end = 10.dp, bottom = 10.dp))
+                keys(Modifier.widthIn(max = 720.dp).fillMaxWidth().height(minOf(high * 0.47f, wide * 0.98f, 640.dp)).padding(start = 10.dp, end = 10.dp, bottom = 10.dp))
             }
             BackButton(onBack = onBack)
             if (camera.exists) CamKey(watching, Modifier.align(if (land) Alignment.TopStart else Alignment.TopEnd).padding(start = if (land) 58.dp else 0.dp)) {
@@ -304,16 +320,43 @@ private fun FunnyKey(f: Funny, picture: ImageBitmap?, w: Dp, h: Dp, wanted: Bool
     }
 }
 
+/** Tous les animaux : deux rangées quand il y a la place, sinon une seule qui se fait glisser, fondue aux bords. */
 @Composable
-private fun BeastKey(b: Beast, picture: ImageBitmap?, picked: Boolean, modifier: Modifier, onPick: () -> Unit) {
-    val touch = remember { MutableInteractionSource() }; val press = pressed(touch); val name = stringResource(if (b == Beast.LION) R.string.animal_lion else R.string.mirror_fox)
-    Row(
-        modifier.graphicsLayer { scaleX = press; scaleY = press }.quizPaper(41 + b.ordinal * 7, 20.dp, color = if (picked) Color(0xFFFFDC6E) else Color(0xFFF3ECFA), lift = if (picked) 5.dp else 2.dp)
-            .clickable(touch, null, role = Role.Button, onClick = onPick).semantics { contentDescription = name; selected = picked }.padding(horizontal = 7.dp, vertical = 4.dp),
-        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp, Alignment.CenterHorizontally)
+private fun BeastShelf(kind: Beast, low: Boolean, roomy: Boolean, waiting: Boolean, onPick: (Beast) -> Unit) {
+    val gap = if (low) 6.dp else 8.dp
+    if (roomy) Column(Modifier.widthIn(max = 700.dp).fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(gap)) {
+        Beast.entries.chunked(6).forEach { row -> Row(Modifier.fillMaxWidth().height(94.dp), horizontalArrangement = Arrangement.spacedBy(gap)) { for (b in row) BeastKey(b, kind == b, waiting, Modifier.weight(1f).fillMaxHeight()) { onPick(b) } } }
+    } else {
+        val at = rememberLazyListState(); val scope = rememberCoroutineScope(); val tall = if (low) 64.dp else 84.dp
+        LazyRow(
+            Modifier.fillMaxWidth().height(tall).graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }.drawWithContent {
+                drawContent(); val w = 22.dp.toPx() / size.width
+                drawRect(Brush.horizontalGradient(0f to if (at.canScrollBackward) Color.Transparent else Color.Black, w to Color.Black, 1f - w to Color.Black, 1f to if (at.canScrollForward) Color.Transparent else Color.Black), blendMode = BlendMode.DstIn)
+            }, at, horizontalArrangement = Arrangement.spacedBy(gap)
+        ) {
+            items(Beast.entries, key = { it.name }) { b ->
+                BeastKey(b, kind == b, waiting, Modifier.width(tall * 1.10f).fillMaxHeight()) {
+                    // (à moitié caché au bord : il vient se montrer en entier)
+                    scope.launch { val i = at.layoutInfo.visibleItemsInfo.firstOrNull { it.index == b.ordinal } ?: return@launch; val end = at.layoutInfo.viewportEndOffset; if (i.offset < 0 || i.offset + i.size > end) at.animateScrollToItem(b.ordinal, -(end - i.size) / 2) }
+                    onPick(b)
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun BeastKey(b: Beast, picked: Boolean, waiting: Boolean, modifier: Modifier, onPick: () -> Unit) {
+    val touch = remember { MutableInteractionSource() }; val press = pressed(touch); val name = stringResource(b.title)
+    // (le temps de sculpter le nouvel animal, son image respire)
+    val breath by animateFloatAsState(if (picked && waiting) 0.86f else 1f, if (picked && waiting) infiniteRepeatable(tween(420), RepeatMode.Reverse) else tween(200), label = "breath")
+    Column(
+        modifier.graphicsLayer { scaleX = press; scaleY = press }.quizPaper(41 + b.ordinal * 7, 18.dp, color = if (picked) Color(0xFFFFDC6E) else Color(0xFFF3ECFA), lift = if (picked) 4.dp else 2.dp)
+            .clickable(touch, null, role = Role.Button, onClick = onPick).semantics { contentDescription = name; selected = picked }.padding(horizontal = 3.dp, vertical = 4.dp),
+        horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        Box(Modifier.fillMaxHeight().aspectRatio(0.88f)) { if (picture != null) Image(picture, null, Modifier.fillMaxSize(), contentScale = ContentScale.Fit) }
-        QuizText(name, maxSp = 20f, minSp = 8f, modifier = Modifier.weight(1f, fill = false))
+        Image(painterResource(b.icon), null, Modifier.weight(1f).fillMaxWidth().graphicsLayer { scaleX = breath; scaleY = breath }, contentScale = ContentScale.Fit)
+        Box(Modifier.fillMaxWidth().height(16.dp), contentAlignment = Alignment.Center) { QuizText(name, maxSp = 13f, minSp = 6f, modifier = Modifier.padding(horizontal = 2.dp)) }
     }
 }
 

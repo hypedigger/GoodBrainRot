@@ -66,7 +66,7 @@ internal class EastScene(val model: EastModel, private val sync: IslandSync) {
             val m = spot[i]; System.arraycopy(base, 0, m, 0, 16)
             if (on) {
                 val sy = 1f - 0.17f * sin(d * 22f) * exp(-d * 5f); val sx = 1f / sqrt(sy)
-                val yb = if (s == Slot.CUBES) EastWorld.FL_Y else if (s == Slot.MARBLE) 0f else GRASS
+                val yb = if (s == Slot.CUBES) EastWorld.FL_Y else if (s == Slot.DRAGON || s == Slot.MARBLE) 0f else GRASS
                 Matrix.translateM(m, 0, s.x, yb, s.z); Matrix.scaleM(m, 0, sx, sy, sx); Matrix.translateM(m, 0, -s.x, -yb, -s.z)
             }
         }
@@ -107,6 +107,7 @@ internal class EastScene(val model: EastModel, private val sync: IslandSync) {
         if (has(Slot.BALL)) roller(r, p, clock[Slot.BALL.ordinal])
         if (has(Slot.SLING)) shooter(r, p, clock[Slot.SLING.ordinal])
         if (has(Slot.CUBES)) floater(r, p, clock[Slot.CUBES.ordinal])
+        if (has(Slot.DRAGON)) dragon(r, p, clock[Slot.DRAGON.ordinal])
         if (has(Slot.MARBLE)) descent(r, p, clock[Slot.MARBLE.ordinal])
         r.paint(p, ROPE)
     }
@@ -242,6 +243,15 @@ internal class EastScene(val model: EastModel, private val sync: IslandSync) {
         if (sync.trip > 0.4f && r.rnd() < 0.35f) r.emit(EastWorld.X + s.x + 0.14f + 0.2f * (r.rnd() - 0.5f), EastWorld.FL_Y - 0.5f + y, EastWorld.Z + s.z + 1.1f, 0f, -0.4f, 0.1f, 0.4f, 0.06f, 0.6f, 0.85f, 0.9f, 0)
     }
 
+    // ------------------------------------------------------------------ le nid du dragon : il tourne autour de son rocher, plane puis bat des ailes
+    private fun dragon(r: IslandRenderer, p: GProg, t: Float) {
+        val s = Slot.DRAGON; val q = t * 0.75f; val x = s.x + 1.0f * cos(q); val z = s.z + 0.62f * sin(q); val y = 1.62f + 0.16f * sin(q * 2f + 0.6f); val beat = step1(0.5f + 0.9f * sin(t * 0.8f)); val f = 26f * beat * sin(t * 8.5f) + 9f
+        val yaw = Math.toDegrees(atan2(sin(q) * 1.0f, -cos(q) * 0.62f).toDouble()).toFloat()
+        place(b, s, x, y + 0.02f * sin(t * 8.5f + 1.4f) * beat, z, yaw, 1.12f); Matrix.rotateM(b, 0, 17f, 0f, 0f, 1f); r.drawLit(p, model.wyrm, b, 0f, nowT)
+        for (g in -1..1 step 2) { Matrix.translateM(a, 0, b, 0, g * 0.07f, 0.05f, -0.06f); Matrix.rotateM(a, 0, g * f, 0f, 0f, 1f); r.drawLit(p, if (g < 0) model.wingL else model.wingR, a, 0f, nowT) }
+        shade(x, y, z, 0.34f, 0.24f); if (sync.trip > 0.4f && r.rnd() < 0.30f) r.emit(EastWorld.X + s.x + 0.12f * (r.rnd() - 0.5f), 1.28f, EastWorld.Z + s.z + 0.1f * (r.rnd() - 0.5f), 0f, 0.45f, 0f, 0.6f, 0.06f, 1f, 0.62f, 0.2f, 0)
+    }
+
     // ------------------------------------------------------------------ tour à billes : trois billes se suivent sur le toboggan
     private fun descent(r: IslandRenderer, p: GProg, t: Float) {
         val s = Slot.MARBLE; val w = EastWorld
@@ -282,6 +292,7 @@ internal class EastScene(val model: EastModel, private val sync: IslandSync) {
                 r.glow(EastWorld.X + x, EastWorld.bridgeY(x) + 0.46f, EastWorld.Z + EastWorld.BR_Z + g * (EastWorld.BR_HW + 0.02f), 0.28f, 0.75f * f, 0.46f * f, 0.17f * f)
             }
             if (has(Slot.JUMP)) { for (i in 1..5) r.glow(EastWorld.X + EastWorld.TW_X, GRASS + 0.1f + (EastWorld.TW_H - 0.1f) * i / 5f, EastWorld.Z + EastWorld.TW_Z, 0.62f, 0.42f * k, 0.2f * k, 0.24f * k); r.glow(EastWorld.X + EastWorld.TW_X, GRASS + EastWorld.TW_H + 0.78f, EastWorld.Z + EastWorld.TW_Z, 0.75f, 0.6f * k, 0.45f * k, 0.15f * k) }
+            if (has(Slot.DRAGON)) r.glow(EastWorld.X + Slot.DRAGON.x, 1.32f, EastWorld.Z + Slot.DRAGON.z, 0.6f, 0.9f * k, 0.5f * k, 0.16f * k)
             if (has(Slot.ARENA)) for (g in -1..1 step 2) r.glow(EastWorld.X + Slot.ARENA.x + g * 1.42f, GRASS + 0.98f, EastWorld.Z + Slot.ARENA.z + 0.05f, 0.42f, 0.6f * k, 0.42f * k, 0.15f * k)
             if (has(Slot.MARBLE)) { r.glow(EastWorld.X + Slot.MARBLE.x, 2.24f, EastWorld.Z + Slot.MARBLE.z, 0.6f, 0.8f * k, 0.55f * k, 0.22f * k); for (i in 0..5) { val u = (i + 0.5f) / 6f; val q = u * EastWorld.RUN_TURNS * TAU; r.glow(EastWorld.X + Slot.MARBLE.x + cos(q) * 0.58f, mixf(EastWorld.RUN_Y1, EastWorld.RUN_Y0, u) + 0.06f, EastWorld.Z + Slot.MARBLE.z + sin(q) * 0.58f, 0.2f, 0.7f * k, 0.46f * k, 0.18f * k) } }
             if (has(Slot.BALL)) for (g in -1..1 step 2) r.glow(EastWorld.X + Slot.BALL.x + g * 0.95f, GRASS + 0.57f, EastWorld.Z + Slot.BALL.z + 1.02f, 0.42f, 0.7f * k, 0.48f * k, 0.2f * k)
