@@ -148,7 +148,7 @@ internal class MarbleStage {
     private fun spark(x: Float, y: Float, z: Float, rgb: Int, kind: Float) { if (bits.size > 260) return; val a = rnd() * 2f * PIF; val v = 0.7f + 1.4f * rnd(); bits += Bit(x, y, z, sn(a) * v, cs(a) * v + 0.4f, 0.4f * rnd(), rgb, kind, 0.10f + 0.10f * rnd(), 0.45f + 0.35f * rnd()) }
     private fun puff(x: Float, y: Float, n: Int = 5) { bits += Bit(x, y, 0.45f, 0f, 0f, 0f, 0xFFE9B0, 1f, 0.55f, 0.35f); for (k in 0 until n) spark(x, y, 0.4f, 0xFFE9B0, 3f) }
     /** La fête : des papiers de couleur tombent devant la machine. */
-    fun party() { val s = sim; val b = s?.pieces?.firstOrNull { it.part == Part.BUCKET }; val x = b?.x ?: at[0]; val y = (b?.y ?: at[1]) + 0.5f; for (k in 0 until 90) {
+    fun party() { val s = sim; val b = s?.pieces?.firstOrNull { it.part == Part.BUCKET }; val x = b?.x ?: at[0]; val y = (b?.y ?: at[1]) + 0.12f; for (k in 0 until 90) {
         // en gerbe, tout de suite ouverte : chaque papier part d'un point déjà avancé sur sa route, et pas tous à la fois
         val a = (rnd() - 0.5f) * 2.3f; val v = 3.2f + 6.2f * rnd(); val go = 0.10f + 0.95f * rnd(); bits += Bit(x + sn(a) * go + (rnd() - 0.5f) * 0.6f, y + cs(a) * go, 0.4f + 0.4f * rnd(), sn(a) * v, cs(a) * v, 0.6f + 1.5f * rnd(), Looks.NOTE[k % 8], 2f, 0.045f + 0.035f * rnd(), 2.2f + rnd()).also { it.age = -0.32f * k / 90f; it.a = 6f * rnd() } }
     }
