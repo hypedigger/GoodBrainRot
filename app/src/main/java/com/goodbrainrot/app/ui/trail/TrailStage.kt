@@ -113,7 +113,7 @@ internal class TrailStage(plan: Plan, start: Int = 0) : Filmed {
         while (true) { val e = synchronized(touches) { touches.removeFirstOrNull() } ?: break; if (next >= 0 || veil > 0.5f) { if (e.kind == 2) pressed = false; continue }
             when (e.kind) { 0 -> { pressed = true; tx = e.x; ty = e.y; far = 0f; since = time; held = place.down(e.x, e.y) }; 1 -> if (pressed) { far = max(far, hypot(e.x - tx, (e.y - ty) / aspect) / dp); if (held) place.move(e.x, e.y) }; else -> if (pressed) { pressed = false; if (held) place.up(far <= 10f && time - since < 0.6f); held = false } } }
         place.step(dt)
-        if (next >= 0) { veil = min(1f, veil + dt * 3.4f); if (veil >= 1f) { at = next; next = -1; begun = true; place = places[at](this); hold = 0.12f; aim(place.look(tall)); place.enter() } } else if (hold > 0f) { hold -= dt; if (hold <= 0f && !begun) { begun = true; place.enter() } } else veil = max(0f, veil - dt * 2.2f)
+        if (next >= 0) { veil = if (forest && at == LINEUP) 1f else min(1f, veil + dt * 3.4f); if (veil >= 1f) { at = next; next = -1; begun = true; place = places[at](this); hold = 0.12f; aim(place.look(tall)); place.enter() } } else if (hold > 0f) { hold -= dt; if (hold <= 0f && !begun) { begun = true; place.enter() } } else veil = max(0f, veil - dt * 2.2f)
         s.clear(); s.farBlur = 0.09f; s.nearBlur = 0.12f; s.veil = ss(0f, 1f, veil); s.key[0] = -0.58f; s.key[1] = 0.66f; s.key[2] = 0.48f; s.keyC[0] = 2.35f; s.keyC[1] = 1.66f; s.keyC[2] = 1.02f; place.draw(s)
     }
 
