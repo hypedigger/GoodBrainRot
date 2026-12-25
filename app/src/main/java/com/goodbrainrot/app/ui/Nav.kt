@@ -54,6 +54,7 @@ object Routes {
     const val ADVENTURE = "adventure"
     const val SPACE = "space"
     const val BODY = "body"
+    const val MUSEUM = "museum"
     // Musique › Le concert : les affiches → la scène
     const val CONCERT = "concert"
     const val CONCERT_PLAY = "concert/{inst}/{song}"
@@ -285,6 +286,7 @@ fun AppNavHost() {
         }
         composable(Routes.ADVENTURE) { com.goodbrainrot.app.ui.adventure.AdventureScreen(openActivity, back) }
         composable(Routes.SPACE) { com.goodbrainrot.app.ui.space.SpaceScreen(openActivity, back) }
+        composable(Routes.MUSEUM) { com.goodbrainrot.app.ui.museum.MuseumScreen(back) }
         composable(Routes.BODY) { com.goodbrainrot.app.ui.body.BodyScreen(openActivity, back) }
         composable(Routes.CONCERT) {
             com.goodbrainrot.app.ui.concert.ConcertListScreen(
