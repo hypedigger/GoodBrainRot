@@ -707,7 +707,7 @@ private fun GamesIsland3D(onOpenActivity: (String) -> Unit, onBack: () -> Unit, 
     fun maskOf(k: Int): Int { var m = 0; for (i in PLACES.indices) if (shown[i] && ISLE[i] == k) m = m or (1 shl SLOTS[i]); return m }
     val wonderMask = remember(shown) { maskOf(2) }
     val eastMask = remember(shown) { maskOf(1).let { if (it != 0 && wonderMask != 0) it or com.goodbrainrot.app.ui.island.EastWorld.LINK else it } }
-    val trip = remember { IslandTrip(lastIsle(shown).toFloat()).also { sync.trip = it.pos } }
+    val trip = remember { IslandTrip(lastIsle(shown).toFloat()).also { sync.trip = it.pos; day.mood = (it.pos - 1f).coerceIn(0f, 1f) } }
     trip.east = eastMask != 0; trip.wonder = wonderMask != 0
     sync.eastMask = eastMask; sync.wonderMask = wonderMask
     val islands = eastMask or wonderMask != 0
@@ -989,6 +989,8 @@ private fun GamesIsland3D(onOpenActivity: (String) -> Unit, onBack: () -> Unit, 
             // Ciel lointain : quand le regard descend et que l'île laisse du vide en haut, un horizon brumeux (ciel pâle,
             // brume qui se fond dans la mer, petits nuages qui glissent quand on tourne) remplit cet espace.
             val sky = com.goodbrainrot.app.ui.island.IslandDay
+            // (la mer de l'île aux merveilles est bleue, jusque sous l'enseigne)
+            val seaTop by androidx.compose.animation.animateColorAsState(if (here == 2 || (here < 0 && trip.goal > 1.5f)) Color(0xFF5B97D2) else SEA_TOP, androidx.compose.animation.core.tween(700), label = "seaTop")
             val skyBrush = remember(hourTick, here) { Brush.verticalGradient(listOf(day.color(sky.TOP), day.color(sky.MID), day.color(sky.HAZE)), 0f, 1000f) }
             val hazeBrush = remember(hourTick, here) {
                 val tint = day.shade()
@@ -1032,7 +1034,7 @@ private fun GamesIsland3D(onOpenActivity: (String) -> Unit, onBack: () -> Unit, 
             // Voile de mer sous la barre d'état (les icônes système restent lisibles).
             Box(
                 Modifier.fillMaxWidth().height(with(density) { (topI + 18f * px).toDp() })
-                    .background(remember(hourTick) { (if (dark) day.color(sky.TOP) else SEA_TOP).let { Brush.verticalGradient(listOf(it.copy(alpha = 0.55f), it.copy(alpha = 0f))) } })
+                    .background(remember(hourTick, seaTop) { (if (dark) day.color(sky.TOP) else seaTop).let { Brush.verticalGradient(listOf(it.copy(alpha = 0.55f), it.copy(alpha = 0f))) } })
             )
 
             // Nuages qui flottent sur la mer tant que l'île se prépare, puis s'écartent pour la découvrir.

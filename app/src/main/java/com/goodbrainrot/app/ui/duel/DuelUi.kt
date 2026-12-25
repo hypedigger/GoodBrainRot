@@ -171,12 +171,12 @@ private fun AskText(p: DuelPlan, s: DuelSide, ask: DuelAsk) {
         Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.CenterStart) {
             val q = s.sum
             when {
-                q != null -> SumView(q, 1f + 0.55f * p.big, dots = s.level == DuelLevel.TINY || s.level == DuelLevel.SMALL)
+                q != null -> SumView(q, 1f + 0.8f * p.big, dots = s.level == DuelLevel.TINY || s.level == DuelLevel.SMALL)
                 // sans son, la demande se voit
                 ask.task.heard && !ask.audible && ask.item != null -> Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     QuizTileContent(ask.item, Modifier.fillMaxHeight().width(with(d) { ((54f + 8f * p.big) * p.px).toDp() }).clip(RoundedCornerShape(12.dp))); QuizText(ask.item.spoken, maxSp = (22f + 10f * p.big) * p.u, color = Ink, modifier = Modifier.weight(1f, fill = false))
                 }
-                else -> QuizText(ask.text, maxSp = (if (ask.task == DuelTask.COLOUR) 27f + 12f * p.big else 21f + 12f * p.big) * p.u, maxLines = 2, color = Ink, align = androidx.compose.ui.text.style.TextAlign.Start)
+                else -> QuizText(ask.text, maxSp = (if (ask.task == DuelTask.COLOUR) 27f + 20f * p.big else 21f + 17f * p.big) * p.u, maxLines = 2, color = Ink, align = androidx.compose.ui.text.style.TextAlign.Start)
             }
         }
         Pips(p, s)
@@ -282,8 +282,8 @@ private fun Lobby(p: DuelPlan, s: DuelSide, pulse: Int, onSay: () -> Unit, onLev
     val d = LocalDensity.current; val tint = duelTint(s.index)
     AskPaper(p, s, Modifier.at(p.paper, d), pulse, onSay) {
         Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.Center) {
-            QuizText(stringResource(if (s.index == SUN) R.string.duel_sun else R.string.duel_moon), maxSp = 14f * p.u + 1f, color = tint)
-            QuizText(stringResource(R.string.duel_age), maxSp = 21f * p.u, maxLines = 2, color = Ink, align = androidx.compose.ui.text.style.TextAlign.Start)
+            QuizText(stringResource(if (s.index == SUN) R.string.duel_sun else R.string.duel_moon), maxSp = (14f + 7f * p.big) * p.u + 1f, color = tint)
+            QuizText(stringResource(R.string.duel_age), maxSp = (21f + 14f * p.big) * p.u, maxLines = 2, color = Ink, align = androidx.compose.ui.text.style.TextAlign.Start)
         }
     }
     val z = p.zone; val gap = 10f * p.px; val bh = min(74f * p.px, z.height * 0.34f); val mid = z.height - bh - 14f * p.px; val cw = min((z.width - 3 * gap) / 4f, 150f * p.px); val ch = min(mid, cw * 1.18f); val total = ch + 16f * p.px + bh; val y0 = z.top + (z.height - total) / 2f
@@ -292,7 +292,7 @@ private fun Lobby(p: DuelPlan, s: DuelSide, pulse: Int, onSay: () -> Unit, onLev
         val on = s.level == l; val grow by animateFloatAsState(if (on) 1.05f else 0.96f, spring(dampingRatio = 0.45f, stiffness = 500f), label = "age")
         Column(Modifier.at(Rect(Offset(x0 + i * (cw + gap), y0), Size(cw, ch)), d).graphicsLayer { scaleX = grow; scaleY = grow }.quizPaper(60 + i, with(d) { (20f * p.px).toDp() }, color = if (on) tint else QuizPaper, lift = if (on) 7.dp else 4.dp)
             .clickable(remember { MutableInteractionSource() }, null, role = Role.Button) { onLevel(l) }.semantics(mergeDescendants = true) { selected = on }.padding(4.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
-            QuizText(AGES[i], maxSp = 25f * p.u, color = if (on) Color.White else Ink); QuizText(years, maxSp = 14f * p.u + 1f, color = (if (on) Color.White else Ink).copy(alpha = 0.85f))
+            QuizText(AGES[i], maxSp = (25f + 12f * p.big) * p.u, color = if (on) Color.White else Ink); QuizText(years, maxSp = (14f + 5f * p.big) * p.u + 1f, color = (if (on) Color.White else Ink).copy(alpha = 0.85f))
         }
     }
     val bw = min(z.width, 300f * p.px); val pill = RoundedCornerShape(50); val touch = remember { MutableInteractionSource() }
