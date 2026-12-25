@@ -65,6 +65,13 @@ internal open class SkinMesh(v: FloatArray, ix: ShortArray, private val w: Float
         for (k in 0..1) { GLES20.glEnableVertexAttribArray(5 + k); GLES20.glVertexAttribPointer(5 + k, 4, GLES20.GL_FLOAT, false, 32, k * 16) }
     }
     override fun draw() { super.draw(); GLES20.glDisableVertexAttribArray(5); GLES20.glDisableVertexAttribArray(6) }
+    /** Combien d'indices, au début, portent du poil ; [fur] les dessine [layers] fois, [each] règle chaque couche (0 exclu … 1). */
+    var furry = 0
+    inline fun fur(g: Int, layers: Int, each: (Float) -> Unit) {
+        if (furry == 0) return
+        bind(g); for (k in 1..layers) { each(k.toFloat() / layers); GLES20.glDrawElements(GLES20.GL_TRIANGLES, furry, GLES20.GL_UNSIGNED_SHORT, 0) }
+        GLES20.glDisableVertexAttribArray(5); GLES20.glDisableVertexAttribArray(6)
+    }
 }
 
 /** Programme et ses uniformes, relevés une fois. */
@@ -214,6 +221,8 @@ internal abstract class ToyScene(private val tag: String) : GLSurfaceView.Render
         val wave = FloatArray(4)
         /** Os d'une peau souple (matrices 4x4 à la suite), ou null. */
         var bones: FloatArray? = null
+        /** Couches de poils par-dessus la peau (voir ToyShaders, « COAT ») ; 0 : aucune. */
+        var layers = 0
         var casts = true; var mirrored = true; var twoSided = false
         /** Forme fermée : ses faces arrière ne sont pas calculées. */
         var closed = false
@@ -228,7 +237,7 @@ internal abstract class ToyScene(private val tag: String) : GLSurfaceView.Render
         val i = items[count++]
         i.mesh = mesh; System.arraycopy(m, 0, i.m, 0, 16)
         i.tint[0] = 1f; i.tint[1] = 1f; i.tint[2] = 1f; i.tint[3] = 1f
-        i.gloss = 1f; i.glow = 0f; i.sss = sss; i.kind = 0f; i.hose = false; i.wave[0] = 0f; i.casts = casts; i.mirrored = mirrored; i.twoSided = false; i.closed = false; i.bones = null
+        i.gloss = 1f; i.glow = 0f; i.sss = sss; i.kind = 0f; i.hose = false; i.wave[0] = 0f; i.casts = casts; i.mirrored = mirrored; i.twoSided = false; i.closed = false; i.bones = null; i.layers = 0
         return i
     }
     /** Tuyau souple de A à C, tiré vers B ; rayons [r0] -> [r1], couleur, brillance. */
@@ -374,6 +383,10 @@ internal abstract class ToyScene(private val tag: String) : GLSurfaceView.Render
         for (k in 0 until count) { val i = items[k]; if (i.tint[3] > 0.99f && i.kind != 1f && i.kind != WATER) { if (i.closed) GLES20.glEnable(GLES20.GL_CULL_FACE); draw(p, i); if (i.closed) GLES20.glDisable(GLES20.GL_CULL_FACE) } }
         solids()
         if (matter != null) { p.use(); for (i in 0..3) GLES20.glEnableVertexAttribArray(i) }
+        // les poils : chaque couche ne couvre qu'une partie des échantillons de l'antialiasing, d'où leurs bords doux ; le masque des lueurs ne change pas
+        if (skinned) for (k in 0 until count) { val i = items[k]; val e = i.mesh as? SkinMesh ?: continue; if (i.layers == 0) continue
+            GLES20.glEnable(GLES20.GL_SAMPLE_ALPHA_TO_COVERAGE); GLES20.glColorMask(true, true, true, false); prepare(p, i)
+            e.fur(gen, i.layers) { h -> hair(p, h) }; hair(p, 0f); GLES20.glColorMask(true, true, true, true); GLES20.glDisable(GLES20.GL_SAMPLE_ALPHA_TO_COVERAGE) }
         // sols vernis et objets translucides : mélangés, sans toucher au masque des lueurs
         GLES20.glEnable(GLES20.GL_BLEND); GLES20.glBlendFuncSeparate(GLES20.GL_SRC_ALPHA, GLES20.GL_ONE_MINUS_SRC_ALPHA, GLES20.GL_ZERO, GLES20.GL_ONE)
         for (k in 0 until count) { val i = items[k]; if (i.kind == 1f) draw(p, i) }
@@ -423,13 +436,15 @@ internal abstract class ToyScene(private val tag: String) : GLSurfaceView.Render
         GLES20.glUniform1f(p.u("uHose"), if (i.hose) 1f else 0f)
         if (i.hose) { GLES20.glUniform3fv(p.u("uH0"), 1, i.h, 0); GLES20.glUniform3fv(p.u("uH1"), 1, i.h, 3); GLES20.glUniform3fv(p.u("uH2"), 1, i.h, 6); GLES20.glUniform2f(p.u("uHR"), i.h[9], i.h[10]) }
         GLES20.glUniform4fv(p.u("uWave"), 1, i.wave, 0)
-        if (skinned) { val b = i.bones; GLES20.glUniform1f(p.u("uSkin"), if (b != null) 1f else 0f); if (b != null) { GLES20.glUniformMatrix4fv(p.u("uBone"), b.size / 16, false, b, 0); skin(p, i) } }
+        if (skinned) { val b = i.bones; GLES20.glUniform1f(p.u("uSkin"), if (b != null) 1f else 0f); if (b != null) { GLES20.glUniformMatrix4fv(p.u("uBone"), b.size / 16, false, b, 0); skin(p, i) } else GLES20.glUniform4f(p.u("uCoat"), 0f, 0f, 0f, 0f) }
     }
-    private fun draw(p: ToyProg, i: Item) {
+    /** Hauteur de la couche de poils qu'on va dessiner (0 : la peau). */
+    protected open fun hair(p: ToyProg, h: Float) {}
+    private fun draw(p: ToyProg, i: Item) { prepare(p, i); i.mesh.bind(gen); i.mesh.draw() }
+    private fun prepare(p: ToyProg, i: Item) {
         shape(p, i)
         GLES20.glUniform4fv(p.u("uTint"), 1, i.tint, 0)
         GLES20.glUniform4f(p.u("uMat"), i.gloss, i.glow, i.sss, if (i.twoSided) 1f else 0f); GLES20.glUniform1f(p.u("uKind"), i.kind)
-        i.mesh.bind(gen); i.mesh.draw()
     }
     protected fun lights(p: ToyProg, m: FloatArray, eyeY: Float) {
         val l = light
