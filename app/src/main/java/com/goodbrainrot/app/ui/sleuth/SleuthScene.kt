@@ -48,8 +48,11 @@ internal class SleuthScene(picture: (String) -> STex?) : ForestScene("Sleuth", p
     // ------------------------------------------------------------------ la distribution
     private class Cast(val case: Case, val suspects: List<Actor>, val witness: Actor, val sleeper: Actor) { val cards = suspects.map { Portrait(it) }; val all = suspects + witness + sleeper }
     @Volatile private var cast: Cast? = null
+    /** L'affaire demandée : tant que ses acteurs ne sont pas là, ceux de la précédente ne comptent pas. */
+    @Volatile private var due: Case? = null
     /** Une nouvelle affaire : son lieu puis ses acteurs se fabriquent en arrière-plan, les deux amis d'abord. */
     fun play(c: Case) {
+        due = c
         val new = Cast(c, c.suspects.map { it.actor(0.85f) }, Suspect(c.witness, Head.NONE, Neck.NONE, Hand.NONE).actor(), Suspect(c.sleeper, Head.NONE, Neck.NONE, Hand.NONE).actor())
         for (a in new.suspects) a.extra = { r, _ -> if (mode == BOOK && a.holds && !a.busy) { r.hx = 0.28f; r.hy = 0.62f; r.hz = 0.36f; r.hout = 6f }; bend(a, r) }
         for (a in listOf(new.witness, new.sleeper)) a.extra = { r, _ -> bend(a, r) }
@@ -63,8 +66,8 @@ internal class SleuthScene(picture: (String) -> STex?) : ForestScene("Sleuth", p
     private var guests: List<Actor> = emptyList()
     private fun bend(a: Actor, r: Rig) { if (mode == PLACE && act == Act.FEAST) { val i = guests.indexOf(a); if (i >= 0) tale?.pose(this, a, i, r, t) } }
     /** Les deux amis sont là : l'histoire peut commencer. */
-    val present: Boolean get() = cast?.let { it.witness.beast != null && it.sleeper.beast != null && (tale?.crowded != true || everybody) } == true && frames > 2
-    val everybody: Boolean get() = cast?.all?.all { it.beast != null } == true
+    val present: Boolean get() = cast?.let { it.case === due && it.witness.beast != null && it.sleeper.beast != null && (tale?.crowded != true || everybody) } == true && frames > 2
+    val everybody: Boolean get() = cast?.let { c -> c.case === due && c.all.all { it.beast != null } } == true
 
     // ------------------------------------------------------------------ l'histoire
     private enum class Act { WAIT, INTRO, SEEK, TALK, REVEAL, FEAST }

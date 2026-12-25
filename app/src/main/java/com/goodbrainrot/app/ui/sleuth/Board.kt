@@ -50,6 +50,7 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInParent
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -77,10 +78,11 @@ private val GEAR = intArrayOf(R.drawable.sleuth_g_glass, R.drawable.sleuth_g_hat
 @Composable
 internal fun Board(talk: Speech, reader: Reader, colours: Boolean, wide: Boolean, big: Boolean, low: Boolean, small: Boolean, onOpen: (Affair) -> Unit) {
     val scroll: ScrollState = rememberScrollState(); val next = SleuthProgress.next; val gap = if (big) 18.dp else 10.dp; var goal by remember { mutableIntStateOf(-1) }
-    // le tableau s'ouvre sur le chapitre en cours
-    LaunchedEffect(goal) { if (goal > 0) scroll.scrollTo(goal) }
+    val top = if (low) 8.dp else 58.dp; val clear = with(LocalDensity.current) { top.roundToPx() }
+    // le tableau s'ouvre sur le chapitre en cours, son titre sous les boutons du haut
+    LaunchedEffect(goal) { if (goal > clear) scroll.scrollTo(goal - clear) }
     Column(Modifier.fillMaxSize().verticalScroll(scroll).padding(horizontal = if (wide && low) 58.dp else if (big) 28.dp else 12.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-        Spacer(Modifier.height(if (low) 8.dp else 58.dp))
+        Spacer(Modifier.height(top))
         for (ch in 0 until 3) Column(Modifier.widthIn(max = if (wide) 1180.dp else 720.dp).fillMaxWidth().onGloballyPositioned { if (goal < 0 && (next ?: Affair.CAKE).chapter == ch) goal = it.positionInParent().y.toInt() }.padding(bottom = if (big) 26.dp else 14.dp), verticalArrangement = Arrangement.spacedBy(gap)) {
             Header(ch, big, low)
             val all = Affair.entries.filter { it.chapter == ch }; val cols = if (wide) 4 else 2

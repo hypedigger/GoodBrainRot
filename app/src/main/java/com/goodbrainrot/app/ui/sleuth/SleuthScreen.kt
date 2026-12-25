@@ -149,7 +149,8 @@ fun SleuthScreen(onBack: () -> Unit, onOpenReward: (String) -> Unit) {
         ready = false; at = Scene.INTRO; step = 0; known = 0; wrong = 0; peek = false; relit = -1; hidden = null; first = true; opened.clear(); helped.clear(); read.clear(); folded.clear(); repeat(case.suspects.size) { folded.add(false) }
         scene.chosen = -1; scene.unfoldAll(); scene.play(case); var w = 0; while (!scene.failed && !scene.present && w < 25000) { delay(40); w += 40 }
         failed = scene.failed; ready = true; if (failed) return@LaunchedEffect
-        scene.intro(); while (!scene.gone && at == Scene.INTRO) delay(60); if (at == Scene.INTRO) at = Scene.MYSTERY
+        scene.intro(); var shown = 0; while (!scene.gone && at == Scene.INTRO && shown < 15000) { delay(60); shown += 60 }
+        if (at == Scene.INTRO) { if (!scene.gone) android.util.Log.w("Sleuth", "intro cut short: ${case.affair}"); at = Scene.MYSTERY }     // jamais un enfant devant une scène muette
     }
     LaunchedEffect(at, step, run) { idle = 0; while (true) { delay(1000); idle++ } }
 
