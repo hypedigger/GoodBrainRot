@@ -123,6 +123,7 @@ fun SleuthScreen(onBack: () -> Unit, onOpenReward: (String) -> Unit) {
     val context = LocalContext.current; val talk: Speech = French; val scope = rememberCoroutineScope()
     var level by remember { mutableIntStateOf(tried ?: SleuthProgress.level) }
     fun draw(a: Affair): Case { val r = Random(System.nanoTime()); val last = SleuthProgress.last(a); while (true) { val c = Case.of(level, r.nextInt(1_000_000).toLong(), a); if (c.suspects[c.culprit].folk.name != last) return c } }
+    remember { if (android.util.Log.isLoggable("SleuthAlmost", android.util.Log.DEBUG)) SleuthProgress.almost() }
     // la toute première fois, on entre droit dans l'histoire ; ensuite, le tableau des enquêtes
     val fresh = remember { SleuthProgress.cases == 0 && !everything }; var run by remember { mutableIntStateOf(if (fresh) 1 else 0) }; var case by remember { mutableStateOf(draw(Affair.CAKE)) }; var won by remember { mutableIntStateOf(-1) }
     var at by remember { mutableStateOf(if (fresh) Scene.INTRO else Scene.BOARD) }; var step by remember { mutableIntStateOf(0) }; var known by remember { mutableIntStateOf(0) }      // known : indices déjà lus

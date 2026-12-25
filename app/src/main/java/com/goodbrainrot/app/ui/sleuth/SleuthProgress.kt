@@ -37,6 +37,8 @@ internal object SleuthProgress {
         if ((wrong >= 7 || alone < 0.15f) && level > 1) return level - 1 to 0
         return level to 0
     }
+    /** Pour les essais : il ne manque que la dernière affaire de chaque chapitre. */
+    fun almost() { if (cases == 0) ChildData.put(CASES to 0x777) }
     /** Range l'enquête finie ; renvoie le chapitre qu'elle termine pour la première fois, -1 sinon. */
     fun finish(a: Affair, stars: Int, wrong: Int, alone: Float, joker: Folk): Int {
         val (l, e) = next(level, ChildData.int(EASY, 0), wrong, alone); val before = cases; val after = before or (1 shl a.ordinal); val s = 2 * a.ordinal; val best = maxOf(stars, harvest shr s and 3)
