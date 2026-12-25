@@ -106,7 +106,7 @@ fun MineScreen(onBack: () -> Unit, onOpenReward: (String) -> Unit) {
 
     val lifecycle = androidx.compose.ui.platform.LocalLifecycleOwner.current
     DisposableEffect(lifecycle, view) {
-        val obs = LifecycleEventObserver { _, e -> if (e == Lifecycle.Event.ON_PAUSE) { stage.release(); view.onPause() } else if (e == Lifecycle.Event.ON_RESUME) view.onResume() }
+        val obs = LifecycleEventObserver { _, e -> if (e == Lifecycle.Event.ON_PAUSE) { stage.release(); MineSounds.hush(); view.onPause() } else if (e == Lifecycle.Event.ON_RESUME) view.onResume() }
         lifecycle.lifecycle.addObserver(obs)
         onDispose { lifecycle.lifecycle.removeObserver(obs); view.onPause(); GameMusic.stop(); if (phase == MinePhase.PLAY) close() }
     }
@@ -116,9 +116,9 @@ fun MineScreen(onBack: () -> Unit, onOpenReward: (String) -> Unit) {
     LaunchedEffect(run, phase) { if (phase == MinePhase.MENU) { while (stage.scene?.hall != true || !stage.current) delay(60); run.prepare(stage) } }
     BackHandler(enabled = phase == MinePhase.END) { menu() }
     val pause = rememberGamePause(phase == MinePhase.PLAY && !failed)
-    LaunchedEffect(pause.open) { stage.release() }
+    LaunchedEffect(pause.open) { stage.release(); if (pause.open) MineSounds.hush() }
     KeepFullFrameRate(phase != MinePhase.MENU)
-    LaunchedEffect(phase, run) { if (phase == MinePhase.PLAY) follow(context, stage, hud, run, book, ::showBook) }
+    LaunchedEffect(phase, run) { if (phase == MinePhase.PLAY) try { follow(context, stage, hud, run, book, ::showBook) } finally { MineSounds.hush() } }
 
     DarkEdges(true)
     Box(Modifier.bleed().fillMaxSize().background(Color(0xFF0B0806))) {
@@ -164,29 +164,29 @@ private suspend fun follow(context: android.content.Context, stage: MineStage, h
                 MineEvent.BREAK -> { MineSounds.burst(now, Rock.entries[e.a], streak++, sim?.times ?: 1); tap(now) }
                 MineEvent.STREAK -> { MineSounds.streak(e.a); Haptics.success(context); hud.bang++ }
                 MineEvent.LOAD -> MineSounds.load(now, e.a)
-                MineEvent.DROP -> SoundEngine.playLand()
-                MineEvent.LEAVE -> SoundEngine.playWhoosh()
-                MineEvent.TIP -> { SoundEngine.playSmash(); hud.bang++ }
+                MineEvent.DROP -> MineSounds.drop()
+                MineEvent.LEAVE -> MineSounds.leave()
+                MineEvent.BACK -> MineSounds.back()
+                MineEvent.TIP -> { MineSounds.tip(); hud.bang++ }
                 MineEvent.FOUND -> {
                     val what = e.a % 100; when (e.a / 100) { Hide.BONE -> if (!book.has(what)) { book.keep(what); run.bones.add(what); keep() }; Hide.FOSSIL -> if (book.fossils shr what and 1 == 0) { book.keepFossil(what); run.fossils.add(what); keep() } }
-                    SoundEngine.playTreasureBurst(); Haptics.success(context)
+                    MineSounds.found(e.a / 100 == Hide.CHEST); Haptics.success(context)
                 }
-                MineEvent.CHEST -> SoundEngine.playMagic()
-                MineEvent.JEWEL -> MineSounds.note(e.a % 10, 0.22f, 160)
+                MineEvent.JEWEL -> MineSounds.jewel(e.a)
                 MineEvent.CLEAR -> { SoundEngine.playVvYahoo(); if (run.bones.isEmpty() && run.fossils.isEmpty()) Unit else stage.prepare("hall", ::hallScene) }
-                MineEvent.OPEN -> { SoundEngine.playExplosion(true); Haptics.success(context) }
+                MineEvent.OPEN -> { MineSounds.opens(); Haptics.success(context) }
                 MineEvent.DONE -> {
                     val s = stage.scene?.sim; if (s != null) run.bank(s); streak = 0; ready = false; ChildData.put("mine_depth" to maxOf(run.depth, ChildData.int("mine_depth", 0))); SoundEngine.playWhoosh(); stage.release()
                     if (run.bones.isEmpty() && run.fossils.isEmpty()) run.enter(stage) else { show(run.bones, run.fossils); run.bones.clear(); run.fossils.clear(); hall = true; stage.menu = false; stage.enter("hall", ::hallScene) }
                 }
-                MineStage.LANDED -> { SoundEngine.playLand(); MineSounds.note(2 + e.a * 2, 0.45f, 420); Haptics.tap(context) }
-                MineStage.WHOLE -> { SoundEngine.playFanfare(); SoundEngine.playMagic(); Haptics.success(context) }
+                MineStage.LANDED -> { MineSounds.lands(e.a); Haptics.tap(context) }
+                MineStage.WHOLE -> { MineSounds.whole(); Haptics.success(context) }
             }
         }
         // la salle : la galerie suivante se prépare pendant que les os se posent
         if (hall && here && stage.scene?.hall == true) { if (!ready) { ready = true; run.prepare(stage) } else if (stage.settled) { hall = false; run.enter(stage) } }
+        MineSounds.work(now, sim != null && sim.working > 0f && !sim.done, sim?.tool ?: 0)
         if (sim != null) {
-            if (sim.working > 0f) MineSounds.work(now, sim.tool)
             val m = sim.times; if (hud.times != m) hud.times = m; if (sim.streak == 0) streak = 0
             val hand = !sim.done && stage.t > 1.0f && now - hud.touched > (if (sim.broken == 0 && run.done == 0) 1500 else 6500) && sim.working <= 0f; if (hand != hud.hand) hud.hand = hand
         } else { if (hud.hand) hud.hand = false; if (hud.times != 1) hud.times = 1; hud.touched = now }
