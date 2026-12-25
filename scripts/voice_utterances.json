@@ -5359,6 +5359,26 @@
   "lang": "en",
   "voice": "soft",
   "kind": "name",
+  "text": "The bell",
+  "say": "The bell.",
+  "sources": [
+   "marble_p_bell"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
+  "text": "The bend",
+  "say": "The bend.",
+  "sources": [
+   "marble_p_turn"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
   "text": "The big stairs",
   "say": "The big stairs.",
   "sources": [
@@ -5389,10 +5409,30 @@
   "lang": "en",
   "voice": "soft",
   "kind": "name",
+  "text": "The bucket",
+  "say": "The bucket.",
+  "sources": [
+   "marble_p_bucket"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
   "text": "The castle",
   "say": "The castle.",
   "sources": [
    "cube_plan_castle"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
+  "text": "The dominoes",
+  "say": "The dominoes.",
+  "sources": [
+   "marble_p_domino"
   ]
  },
  {
@@ -5419,10 +5459,30 @@
   "lang": "en",
   "voice": "soft",
   "kind": "name",
+  "text": "The funnel",
+  "say": "The funnel.",
+  "sources": [
+   "marble_p_funnel"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
   "text": "The giraffe",
   "say": "The giraffe.",
   "sources": [
    "mu_giraffe"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
+  "text": "The glass tube",
+  "say": "The glass tube.",
+  "sources": [
+   "marble_p_tube"
   ]
  },
  {
@@ -5489,6 +5549,26 @@
   "lang": "en",
   "voice": "soft",
   "kind": "name",
+  "text": "The jump",
+  "say": "The jump.",
+  "sources": [
+   "marble_p_jump"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
+  "text": "The lift",
+  "say": "The lift.",
+  "sources": [
+   "marble_p_lift"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
   "text": "The lion",
   "say": "The lion.",
   "sources": [
@@ -5509,10 +5589,40 @@
   "lang": "en",
   "voice": "soft",
   "kind": "name",
+  "text": "The long rail",
+  "say": "The long rail.",
+  "sources": [
+   "marble_p_long"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
+  "text": "The loop",
+  "say": "The loop.",
+  "sources": [
+   "marble_p_loop"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
   "text": "The lungs",
   "say": "The lungs.",
   "sources": [
    "body_lungs"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
+  "text": "The marble tower",
+  "say": "The marble tower.",
+  "sources": [
+   "marble_p_start"
   ]
  },
  {
@@ -5539,6 +5649,16 @@
   "lang": "en",
   "voice": "soft",
   "kind": "name",
+  "text": "The peg",
+  "say": "The peg.",
+  "sources": [
+   "marble_p_peg"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
   "text": "The polar bear",
   "say": "The polar bear.",
   "sources": [
@@ -5553,6 +5673,56 @@
   "say": "The pyramid.",
   "sources": [
    "cube_plan_pyramid"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
+  "text": "The seesaw",
+  "say": "The seesaw.",
+  "sources": [
+   "marble_p_seesaw"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
+  "text": "The sleeping marble",
+  "say": "The sleeping marble.",
+  "sources": [
+   "marble_p_gate"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
+  "text": "The slide",
+  "say": "The slide.",
+  "sources": [
+   "marble_p_ramp"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
+  "text": "The small rail",
+  "say": "The small rail.",
+  "sources": [
+   "marble_p_rail"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
+  "text": "The spiral",
+  "say": "The spiral.",
+  "sources": [
+   "marble_p_spiral"
   ]
  },
  {
@@ -5579,6 +5749,16 @@
   "lang": "en",
   "voice": "soft",
   "kind": "name",
+  "text": "The switch",
+  "say": "The switch.",
+  "sources": [
+   "marble_p_split"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
   "text": "The tiger",
   "say": "The tiger.",
   "sources": [
@@ -5599,10 +5779,50 @@
   "lang": "en",
   "voice": "soft",
   "kind": "name",
+  "text": "The trampoline",
+  "say": "The trampoline.",
+  "sources": [
+   "marble_p_tramp"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
   "text": "The wall",
   "say": "The wall.",
   "sources": [
    "cube_plan_wall"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
+  "text": "The windmill",
+  "say": "The windmill.",
+  "sources": [
+   "marble_p_mill"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
+  "text": "The xylophone bar",
+  "say": "The xylophone bar.",
+  "sources": [
+   "marble_p_bar"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
+  "text": "The xylophone stairs",
+  "say": "The xylophone stairs.",
+  "sources": [
+   "marble_p_chimes"
   ]
  },
  {
@@ -9694,6 +9914,16 @@
   "lang": "en",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Bring the marble to the bucket.",
+  "say": "Bring the marble to the bucket.",
+  "sources": [
+   "marble_help_puzzle"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "But the lighthouse turns its light, and shows you the way.",
   "say": "But the lighthouse turns its light, and shows you the way.",
   "sources": [
@@ -11664,6 +11894,16 @@
   "lang": "en",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Make the notes ring, then reach the bucket.",
+  "say": "Make the notes ring, then reach the bucket.",
+  "sources": [
+   "marble_help_notes"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Make the water green!",
   "say": "Make the water green!",
   "sources": [
@@ -11908,6 +12148,16 @@
   "say": "Nobody knows what colour it was, or what sound it made.",
   "sources": [
    "mu_trex_body"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Not yet. Move a piece and try again.",
+  "say": "Not yet. Move a piece and try again.",
+  "sources": [
+   "marble_retry"
   ]
  },
  {
@@ -12328,6 +12578,16 @@
   "say": "Pay the exact price.",
   "sources": [
    "maths_pay"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Place the pieces on the board, then release the marbles.",
+  "say": "Place the pieces on the board, then release the marbles.",
+  "sources": [
+   "marble_help_build"
   ]
  },
  {
@@ -17951,6 +18211,26 @@
   "lang": "es",
   "voice": "soft",
   "kind": "name",
+  "text": "El ascensor",
+  "say": "El ascensor.",
+  "sources": [
+   "marble_p_lift"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
+  "text": "El balancín",
+  "say": "El balancín.",
+  "sources": [
+   "marble_p_seesaw"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
   "text": "El baño de espuma",
   "say": "El baño de espuma.",
   "sources": [
@@ -18041,10 +18321,60 @@
   "lang": "es",
   "voice": "soft",
   "kind": "name",
+  "text": "El cubo",
+  "say": "El cubo.",
+  "sources": [
+   "marble_p_bucket"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
+  "text": "El depósito de canicas",
+  "say": "El depósito de canicas.",
+  "sources": [
+   "marble_p_start"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
+  "text": "El desvío",
+  "say": "El desvío.",
+  "sources": [
+   "marble_p_split"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
+  "text": "El dominó",
+  "say": "El dominó.",
+  "sources": [
+   "marble_p_domino"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
   "text": "El elefante africano",
   "say": "El elefante africano.",
   "sources": [
    "mu_elephant"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
+  "text": "El embudo",
+  "say": "El embudo.",
+  "sources": [
+   "marble_p_funnel"
   ]
  },
  {
@@ -18141,6 +18471,16 @@
   "lang": "es",
   "voice": "soft",
   "kind": "name",
+  "text": "El molino",
+  "say": "El molino.",
+  "sources": [
+   "marble_p_mill"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
   "text": "El muro",
   "say": "El muro.",
   "sources": [
@@ -18181,10 +18521,50 @@
   "lang": "es",
   "voice": "soft",
   "kind": "name",
+  "text": "El raíl corto",
+  "say": "El raíl corto.",
+  "sources": [
+   "marble_p_rail"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
+  "text": "El raíl largo",
+  "say": "El raíl largo.",
+  "sources": [
+   "marble_p_long"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
   "text": "El reloj",
   "say": "El reloj.",
   "sources": [
    "house_w_clock"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
+  "text": "El rizo",
+  "say": "El rizo.",
+  "sources": [
+   "marble_p_loop"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
+  "text": "El salto",
+  "say": "El salto.",
+  "sources": [
+   "marble_p_jump"
   ]
  },
  {
@@ -18225,6 +18605,36 @@
   "say": "El tiranosaurio.",
   "sources": [
    "mu_trex"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
+  "text": "El tobogán",
+  "say": "El tobogán.",
+  "sources": [
+   "marble_p_ramp"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
+  "text": "El tope",
+  "say": "El tope.",
+  "sources": [
+   "marble_p_peg"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
+  "text": "El tubo de vidrio",
+  "say": "El tubo de vidrio.",
+  "sources": [
+   "marble_p_tube"
   ]
  },
  {
@@ -19190,6 +19600,36 @@
   "lang": "es",
   "voice": "soft",
   "kind": "name",
+  "text": "La cama elástica",
+  "say": "La cama elástica.",
+  "sources": [
+   "marble_p_tramp"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
+  "text": "La campana",
+  "say": "La campana.",
+  "sources": [
+   "marble_p_bell"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
+  "text": "La canica que espera",
+  "say": "La canica que espera.",
+  "sources": [
+   "marble_p_gate"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
   "text": "La casita",
   "say": "La casita.",
   "sources": [
@@ -19220,6 +19660,16 @@
   "lang": "es",
   "voice": "soft",
   "kind": "name",
+  "text": "La curva",
+  "say": "La curva.",
+  "sources": [
+   "marble_p_turn"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
   "text": "La escalera",
   "say": "La escalera.",
   "sources": [
@@ -19230,10 +19680,30 @@
   "lang": "es",
   "voice": "soft",
   "kind": "name",
+  "text": "La escalera del xilófono",
+  "say": "La escalera del xilófono.",
+  "sources": [
+   "marble_p_chimes"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
   "text": "La escalera grande",
   "say": "La escalera grande.",
   "sources": [
    "cube_plan_steps"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
+  "text": "La espiral",
+  "say": "La espiral.",
+  "sources": [
+   "marble_p_spiral"
   ]
  },
  {
@@ -19264,6 +19734,16 @@
   "say": "La lavadora.",
   "sources": [
    "house_w_washer"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
+  "text": "La lámina del xilófono",
+  "say": "La lámina del xilófono.",
+  "sources": [
+   "marble_p_bar"
   ]
  },
  {
@@ -24301,6 +24781,16 @@
   "lang": "es",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Coloca las piezas en el panel y suelta las canicas.",
+  "say": "Coloca las piezas en el panel y suelta las canicas.",
+  "sources": [
+   "marble_help_build"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Con la cabeza levantada era tan alto como una casa de cuatro pisos.",
   "say": "Con la cabeza levantada era tan alto como una casa de cuatro pisos.",
   "sources": [
@@ -25901,6 +26391,16 @@
   "lang": "es",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Haz sonar las notas y llega hasta el cubo.",
+  "say": "Haz sonar las notas y llega hasta el cubo.",
+  "sources": [
+   "marble_help_notes"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Huele a ropa limpia y a verano.",
   "say": "Huele a ropa limpia y a verano.",
   "sources": [
@@ -26485,6 +26985,16 @@
   "say": "Llamas a la gran puerta. ¡Toc, toc, toc!",
   "sources": [
    "story"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Lleva la canica hasta el cubo.",
+  "say": "Lleva la canica hasta el cubo.",
+  "sources": [
+   "marble_help_puzzle"
   ]
  },
  {
@@ -27425,6 +27935,16 @@
   "say": "Todavía no tiene mucho sueño. Tiene ganas de dar unos pasos, muy despacito.",
   "sources": [
    "story"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Todavía no. Mueve una pieza y prueba otra vez.",
+  "say": "Todavía no. Mueve una pieza y prueba otra vez.",
+  "sources": [
+   "marble_retry"
   ]
  },
  {
@@ -33870,6 +34390,16 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "name",
+  "text": "La balançoire",
+  "say": "La balançoire.",
+  "sources": [
+   "marble_p_seesaw"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
   "text": "La baleine à bosse",
   "say": "La baleine à bosse.",
   "sources": [
@@ -33880,10 +34410,30 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "name",
+  "text": "La bille qui attend",
+  "say": "La bille qui attend.",
+  "sources": [
+   "marble_p_gate"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
   "text": "La bouche",
   "say": "La bouche.",
   "sources": [
    "body_mouth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "La cloche",
+  "say": "La cloche.",
+  "sources": [
+   "marble_p_bell"
   ]
  },
  {
@@ -33924,6 +34474,16 @@
   "say": "La girafe.",
   "sources": [
    "mu_giraffe"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "La lame de xylophone",
+  "say": "La lame de xylophone.",
+  "sources": [
+   "marble_p_bar"
   ]
  },
  {
@@ -34004,6 +34564,26 @@
   "say": "La pyramide.",
   "sources": [
    "cube_plan_pyramid"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "La réserve de billes",
+  "say": "La réserve de billes.",
+  "sources": [
+   "marble_p_start"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "La spirale",
+  "say": "La spirale.",
+  "sources": [
+   "marble_p_spiral"
   ]
  },
  {
@@ -34212,6 +34792,16 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "name",
+  "text": "Le grand rail",
+  "say": "Le grand rail.",
+  "sources": [
+   "marble_p_long"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
   "text": "Le grand requin blanc",
   "say": "Le grand requin blanc.",
   "sources": [
@@ -34262,6 +34852,16 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "name",
+  "text": "Le looping",
+  "say": "Le looping.",
+  "sources": [
+   "marble_p_loop"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
   "text": "Le lustre",
   "say": "Le lustre.",
   "sources": [
@@ -34292,6 +34892,16 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "name",
+  "text": "Le moulin",
+  "say": "Le moulin.",
+  "sources": [
+   "marble_p_mill"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
   "text": "Le mur",
   "say": "Le mur.",
   "sources": [
@@ -34302,10 +34912,30 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "name",
+  "text": "Le petit rail",
+  "say": "Le petit rail.",
+  "sources": [
+   "marble_p_rail"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
   "text": "Le piano",
   "say": "Le piano.",
   "sources": [
    "house_w_piano"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Le plot",
+  "say": "Le plot.",
+  "sources": [
+   "marble_p_peg"
   ]
  },
  {
@@ -34362,6 +34992,16 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "name",
+  "text": "Le seau",
+  "say": "Le seau.",
+  "sources": [
+   "marble_p_bucket"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
   "text": "Le tambour",
   "say": "Le tambour.",
   "sources": [
@@ -34402,6 +35042,46 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "name",
+  "text": "Le toboggan",
+  "say": "Le toboggan.",
+  "sources": [
+   "marble_p_ramp"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Le trampoline",
+  "say": "Le trampoline.",
+  "sources": [
+   "marble_p_tramp"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Le tremplin",
+  "say": "Le tremplin.",
+  "sources": [
+   "marble_p_jump"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Le tube de verre",
+  "say": "Le tube de verre.",
+  "sources": [
+   "marble_p_tube"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
   "text": "Le tyrannosaure",
   "say": "Le tyrannosaure.",
   "sources": [
@@ -34422,6 +35102,16 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "name",
+  "text": "Le virage",
+  "say": "Le virage.",
+  "sources": [
+   "marble_p_turn"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
   "text": "Les cailloux",
   "say": "Les cailloux.",
   "sources": [
@@ -34436,6 +35126,16 @@
   "say": "Les couleurs.",
   "sources": [
    "matter_dye"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Les dominos",
+  "say": "Les dominos.",
+  "sources": [
+   "marble_p_domino"
   ]
  },
  {
@@ -34608,6 +35308,46 @@
   "say": "Luxembourg.",
   "sources": [
    "flag:lu"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "L’aiguillage",
+  "say": "L’aiguillage.",
+  "sources": [
+   "marble_p_split"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "L’ascenseur",
+  "say": "L’ascenseur.",
+  "sources": [
+   "marble_p_lift"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "L’entonnoir",
+  "say": "L’entonnoir.",
+  "sources": [
+   "marble_p_funnel"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "L’escalier de xylophone",
+  "say": "L’escalier de xylophone.",
+  "sources": [
+   "marble_p_chimes"
   ]
  },
  {
@@ -39818,6 +40558,16 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Amène la bille dans le seau.",
+  "say": "Amène la bille dans le seau.",
+  "sources": [
+   "marble_help_puzzle"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Au bout de la mer, un petit ours ouvre le colis.",
   "say": "Au bout de la mer, un petit ours ouvre le colis.",
   "sources": [
@@ -41042,6 +41792,16 @@
   "say": "Fais pousser une fleur !",
   "sources": [
    "wonder_flower"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Fais sonner les notes, puis va jusqu’au seau.",
+  "say": "Fais sonner les notes, puis va jusqu’au seau.",
+  "sources": [
+   "marble_help_notes"
   ]
  },
  {
@@ -43278,6 +44038,16 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Pas encore. Change une pièce et réessaie.",
+  "say": "Pas encore. Change une pièce et réessaie.",
+  "sources": [
+   "marble_retry"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Passe par la porte…",
   "say": "Passe par la porte…",
   "sources": [
@@ -43532,6 +44302,16 @@
   "say": "Plus fort ! Ventre géant.",
   "sources": [
    "arena_stronger:arena_p_giant"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Pose des pièces sur le panneau, puis lâche les billes.",
+  "say": "Pose des pièces sur le panneau, puis lâche les billes.",
+  "sources": [
+   "marble_help_build"
   ]
  },
  {
@@ -48997,6 +49777,16 @@
   "lang": "it",
   "voice": "soft",
   "kind": "name",
+  "text": "Il domino",
+  "say": "Il domino.",
+  "sources": [
+   "marble_p_domino"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
   "text": "Il frigorifero",
   "say": "Il frigorifero.",
   "sources": [
@@ -49021,6 +49811,16 @@
   "say": "Il gabinetto.",
   "sources": [
    "house_w_toilet"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Il giro della morte",
+  "say": "Il giro della morte.",
+  "sources": [
+   "marble_p_loop"
   ]
  },
  {
@@ -49087,6 +49887,16 @@
   "lang": "it",
   "voice": "soft",
   "kind": "name",
+  "text": "Il mulino",
+  "say": "Il mulino.",
+  "sources": [
+   "marble_p_mill"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
   "text": "Il muro",
   "say": "Il muro.",
   "sources": [
@@ -49117,6 +49927,16 @@
   "lang": "it",
   "voice": "soft",
   "kind": "name",
+  "text": "Il piolo",
+  "say": "Il piolo.",
+  "sources": [
+   "marble_p_peg"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
   "text": "Il razzo",
   "say": "Il razzo.",
   "sources": [
@@ -49131,6 +49951,26 @@
   "say": "Il sangue.",
   "sources": [
    "body_blood"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Il secchiello",
+  "say": "Il secchiello.",
+  "sources": [
+   "marble_p_bucket"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Il serbatoio di biglie",
+  "say": "Il serbatoio di biglie.",
+  "sources": [
+   "marble_p_start"
   ]
  },
  {
@@ -49167,6 +50007,16 @@
   "lang": "it",
   "voice": "soft",
   "kind": "name",
+  "text": "Il tappeto elastico",
+  "say": "Il tappeto elastico.",
+  "sources": [
+   "marble_p_tramp"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
   "text": "Il tavolo",
   "say": "Il tavolo.",
   "sources": [
@@ -49191,6 +50041,26 @@
   "say": "Il tostapane.",
   "sources": [
    "house_w_toaster"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Il trampolino di lancio",
+  "say": "Il trampolino di lancio.",
+  "sources": [
+   "marble_p_jump"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Il tubo di vetro",
+  "say": "Il tubo di vetro.",
+  "sources": [
+   "marble_p_tube"
   ]
  },
  {
@@ -49450,10 +50320,40 @@
   "lang": "it",
   "voice": "soft",
   "kind": "name",
+  "text": "La barra dello xilofono",
+  "say": "La barra dello xilofono.",
+  "sources": [
+   "marble_p_bar"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
+  "text": "La biglia che aspetta",
+  "say": "La biglia che aspetta.",
+  "sources": [
+   "marble_p_gate"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
   "text": "La bocca",
   "say": "La bocca.",
   "sources": [
    "body_mouth"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
+  "text": "La campana",
+  "say": "La campana.",
+  "sources": [
+   "marble_p_bell"
   ]
  },
  {
@@ -49474,6 +50374,16 @@
   "say": "La cucina.",
   "sources": [
    "house_w_stove"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
+  "text": "La curva",
+  "say": "La curva.",
+  "sources": [
+   "marble_p_turn"
   ]
  },
  {
@@ -49570,6 +50480,26 @@
   "lang": "it",
   "voice": "soft",
   "kind": "name",
+  "text": "La rotaia corta",
+  "say": "La rotaia corta.",
+  "sources": [
+   "marble_p_rail"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
+  "text": "La rotaia lunga",
+  "say": "La rotaia lunga.",
+  "sources": [
+   "marble_p_long"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
   "text": "La sabbia",
   "say": "La sabbia.",
   "sources": [
@@ -49600,10 +50530,30 @@
   "lang": "it",
   "voice": "soft",
   "kind": "name",
+  "text": "La scala dello xilofono",
+  "say": "La scala dello xilofono.",
+  "sources": [
+   "marble_p_chimes"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
   "text": "La scala grande",
   "say": "La scala grande.",
   "sources": [
    "cube_plan_steps"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
+  "text": "La spirale",
+  "say": "La spirale.",
+  "sources": [
+   "marble_p_spiral"
   ]
  },
  {
@@ -49782,6 +50732,26 @@
   "lang": "it",
   "voice": "soft",
   "kind": "name",
+  "text": "Lo scambio",
+  "say": "Lo scambio.",
+  "sources": [
+   "marble_p_split"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Lo scivolo",
+  "say": "Lo scivolo.",
+  "sources": [
+   "marble_p_ramp"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
   "text": "Lo specchio",
   "say": "Lo specchio.",
   "sources": [
@@ -49833,10 +50803,30 @@
   "lang": "it",
   "voice": "soft",
   "kind": "name",
+  "text": "L’altalena",
+  "say": "L’altalena.",
+  "sources": [
+   "marble_p_seesaw"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
   "text": "L’aquila di mare testabianca",
   "say": "L’aquila di mare testabianca.",
   "sources": [
    "mu_eagle"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
+  "text": "L’ascensore",
+  "say": "L’ascensore.",
+  "sources": [
+   "marble_p_lift"
   ]
  },
  {
@@ -49857,6 +50847,16 @@
   "say": "L’esofago.",
   "sources": [
    "body_throat"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
+  "text": "L’imbuto",
+  "say": "L’imbuto.",
+  "sources": [
+   "marble_p_funnel"
   ]
  },
  {
@@ -56055,6 +57055,16 @@
   "lang": "it",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Fai suonare le note, poi arriva al secchiello.",
+  "say": "Fai suonare le note, poi arriva al secchiello.",
+  "sources": [
+   "marble_help_notes"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Giochiamo, vinciamo delle monete e poi torniamo!",
   "say": "Giochiamo, vinciamo delle monete e poi torniamo!",
   "sources": [
@@ -58105,6 +59115,16 @@
   "lang": "it",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Metti i pezzi sul pannello, poi lancia le biglie.",
+  "say": "Metti i pezzi sul pannello, poi lancia le biglie.",
+  "sources": [
+   "marble_help_build"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Metti il cerchio su un oggetto, poi non muoverti più!",
   "say": "Metti il cerchio su un oggetto, poi non muoverti più!",
   "sources": [
@@ -58209,6 +59229,16 @@
   "say": "Nettuno è il più lontano dal Sole. Lì soffiano i venti più forti.",
   "sources": [
    "space_say_neptune"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Non ancora. Sposta un pezzo e riprova.",
+  "say": "Non ancora. Sposta un pezzo e riprova.",
+  "sources": [
+   "marble_retry"
   ]
  },
  {
@@ -58729,6 +59759,16 @@
   "say": "Più forte! Urlo dell'alfabeto.",
   "sources": [
    "arena_stronger:arena_p_letters"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Porta la biglia nel secchiello.",
+  "say": "Porta la biglia nel secchiello.",
+  "sources": [
+   "marble_help_puzzle"
   ]
  },
  {
@@ -62539,6 +63579,16 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "name",
+  "text": "Батут",
+  "say": "Батут.",
+  "sources": [
+   "marble_p_tramp"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
   "text": "Бахрейн",
   "say": "Бахрейн.",
   "sources": [
@@ -62554,6 +63604,16 @@
   "sources": [
    "ball_w_tower",
    "cube_plan_tower"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Башня с шариками",
+  "say": "Башня с шариками.",
+  "sources": [
+   "marble_p_start"
   ]
  },
  {
@@ -62813,6 +63873,16 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "name",
+  "text": "Ведёрко",
+  "say": "Ведёрко.",
+  "sources": [
+   "marble_p_bucket"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
   "text": "Великобритания",
   "say": "Великобритания.",
   "sources": [
@@ -62963,6 +64033,16 @@
   "sources": [
    "animal_crow",
    "animals:crow"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Воронка",
+  "say": "Воронка.",
+  "sources": [
+   "marble_p_funnel"
   ]
  },
  {
@@ -63151,6 +64231,16 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "name",
+  "text": "Горка",
+  "say": "Горка.",
+  "sources": [
+   "marble_p_ramp"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
   "text": "Гренада",
   "say": "Гренада.",
   "sources": [
@@ -63285,6 +64375,16 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "name",
+  "text": "Длинный жёлоб",
+  "say": "Длинный жёлоб.",
+  "sources": [
+   "marble_p_long"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
   "text": "Дом",
   "say": "Дом.",
   "sources": [
@@ -63319,6 +64419,16 @@
   "say": "Доминикана.",
   "sources": [
    "flag:do"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Домино",
+  "say": "Домино.",
+  "sources": [
+   "marble_p_domino"
   ]
  },
  {
@@ -63741,6 +64851,16 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "name",
+  "text": "Качели",
+  "say": "Качели.",
+  "sources": [
+   "marble_p_seesaw"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
   "text": "Квадрат",
   "say": "Квадрат.",
   "sources": [
@@ -63924,6 +65044,16 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "name",
+  "text": "Колышек",
+  "say": "Колышек.",
+  "sources": [
+   "marble_p_peg"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
   "text": "Коморы",
   "say": "Коморы.",
   "sources": [
@@ -63989,6 +65119,16 @@
   "sources": [
    "animal_cow",
    "animals:cow"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Короткий жёлоб",
+  "say": "Короткий жёлоб.",
+  "sources": [
+   "marble_p_rail"
   ]
  },
  {
@@ -64291,6 +65431,16 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "name",
+  "text": "Лесенка ксилофона",
+  "say": "Лесенка ксилофона.",
+  "sources": [
+   "marble_p_chimes"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
   "text": "Лесоруб",
   "say": "Лесоруб.",
   "sources": [
@@ -64345,6 +65495,16 @@
   "say": "Литва.",
   "sources": [
    "flag:lt"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Лифт",
+  "say": "Лифт.",
+  "sources": [
+   "marble_p_lift"
   ]
  },
  {
@@ -64641,7 +65801,8 @@
   "text": "Мельница",
   "say": "Мельница.",
   "sources": [
-   "ball_w_windmill"
+   "ball_w_windmill",
+   "marble_p_mill"
   ]
  },
  {
@@ -64793,6 +65954,16 @@
   "say": "Мяч.",
   "sources": [
    "ball_w_ball"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Мёртвая петля",
+  "say": "Мёртвая петля.",
+  "sources": [
+   "marble_p_loop"
   ]
  },
  {
@@ -65218,6 +66389,16 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "name",
+  "text": "Пластинка ксилофона",
+  "say": "Пластинка ксилофона.",
+  "sources": [
+   "marble_p_bar"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
   "text": "Плита",
   "say": "Плита.",
   "sources": [
@@ -65242,6 +66423,16 @@
   "say": "Повар.",
   "sources": [
    "job_cook"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Поворот",
+  "say": "Поворот.",
+  "sources": [
+   "marble_p_turn"
   ]
  },
  {
@@ -65996,10 +67187,30 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "name",
+  "text": "Спираль",
+  "say": "Спираль.",
+  "sources": [
+   "marble_p_spiral"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
   "text": "Спрятанные кубики",
   "say": "Спрятанные кубики.",
   "sources": [
    "cube_plan_hidden"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Спящий шарик",
+  "say": "Спящий шарик.",
+  "sources": [
+   "marble_p_gate"
   ]
  },
  {
@@ -66030,6 +67241,16 @@
   "say": "Стекло.",
   "sources": [
    "cube_m_glass"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Стеклянная труба",
+  "say": "Стеклянная труба.",
+  "sources": [
+   "marble_p_tube"
   ]
  },
  {
@@ -66070,6 +67291,16 @@
   "say": "Стоматолог.",
   "sources": [
    "job_dentist"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Стрелка",
+  "say": "Стрелка.",
+  "sources": [
+   "marble_p_split"
   ]
  },
  {
@@ -66264,6 +67495,16 @@
   "sources": [
    "vehicle_tractor",
    "vehicles:tractor"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Трамплин",
+  "say": "Трамплин.",
+  "sources": [
+   "marble_p_jump"
   ]
  },
  {
@@ -67936,7 +69177,8 @@
   "text": "колокольчик",
   "say": "колокольчик.",
   "sources": [
-   "flowers:bellflower"
+   "flowers:bellflower",
+   "marble_p_bell"
   ]
  },
  {
@@ -70704,6 +71946,16 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Ещё нет. Передвинь деталь и попробуй снова.",
+  "say": "Ещё нет. Передвинь деталь и попробуй снова.",
+  "sources": [
+   "marble_retry"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Ещё сильнее! Великанский животик",
   "say": "Ещё сильнее! Великанский животик.",
   "sources": [
@@ -71088,6 +72340,16 @@
   "say": "Заплати за оба сразу.",
   "sources": [
    "maths_pay_both"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Заставь ноты звучать и доберись до ведёрка.",
+  "say": "Заставь ноты звучать и доберись до ведёрка.",
+  "sources": [
+   "marble_help_notes"
   ]
  },
  {
@@ -73444,6 +74706,16 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Приведи шарик в ведёрко.",
+  "say": "Приведи шарик в ведёрко.",
+  "sources": [
+   "marble_help_puzzle"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Привет! Поиграем вместе?",
   "say": "Привет! Поиграем вместе?",
   "sources": [
@@ -73668,6 +74940,16 @@
   "say": "Ракушка тихонько напевает, сама для себя.",
   "sources": [
    "story"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Расставь детали на доске и запусти шарики.",
+  "say": "Расставь детали на доске и запусти шарики.",
+  "sources": [
+   "marble_help_build"
   ]
  },
  {

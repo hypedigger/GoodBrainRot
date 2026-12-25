@@ -23,7 +23,7 @@ class IslandsTest {
         assertEquals(east.size + wonder.size, (east + wonder).toSet().size)
         assertTrue(east.all { it in games })
         // les lieux dont le jeu existe déjà
-        for (r in listOf(Routes.DRAGON, Routes.BROOM, Routes.DUEL)) { assertTrue(r in games); assertTrue(r in wonder) }
+        for (r in listOf(Routes.DRAGON, Routes.BROOM, Routes.DUEL, Routes.MARBLE)) { assertTrue(r in games); assertTrue(r in wonder) }
         for (s in WonderWorld.Slot.entries) assertEquals(s, WonderWorld.slotOf(s.route))
     }
 
