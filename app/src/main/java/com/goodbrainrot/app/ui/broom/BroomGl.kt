@@ -105,7 +105,7 @@ internal class BroomEngine(private val say: (String) -> Unit = {}) {
 
     // ------------------------------------------------------------------ création
     fun create(t: Int) {
-        tier = t; ready = false; gpu.clear(); todo.clear(); fboScene = 0; fboMs = 0; fboSh = 0; tex = 0; capeVao = 0; val n = Props.ALL.size; cnt = IntArray(n * 4); start = IntArray(n * 4); fill = IntArray(n * 4)
+        tier = t; ready = false; full = false; bornNs = System.nanoTime(); gpu.clear(); todo.clear(); fboScene = 0; fboMs = 0; fboSh = 0; tex = 0; capeVao = 0; val n = Props.ALL.size; cnt = IntArray(n * 4); start = IntArray(n * 4); fill = IntArray(n * 4)
         val q = floats(8).also { it.put(floatArrayOf(-1f, -1f, 1f, -1f, -1f, 1f, 1f, 1f)).position(0) }; val quad = buffer(GLES30.GL_ARRAY_BUFFER, q, 32); fxVbo = buffer(GLES30.GL_ARRAY_BUFFER, null, Shot.FX * 48); beamVbo = buffer(GLES30.GL_ARRAY_BUFFER, null, Shot.BEAMS * 48); instVbo = buffer(GLES30.GL_ARRAY_BUFFER, null, 64)
         fun quads(vbo: Int): Int { val a = vao(); GLES30.glBindBuffer(GLES30.GL_ARRAY_BUFFER, quad); GLES30.glEnableVertexAttribArray(0); GLES30.glVertexAttribPointer(0, 2, GLES30.GL_FLOAT, false, 8, 0); if (vbo != 0) { GLES30.glBindBuffer(GLES30.GL_ARRAY_BUFFER, vbo); for (i in 0..2) { GLES30.glEnableVertexAttribArray(i + 1); GLES30.glVertexAttribPointer(i + 1, 4, GLES30.GL_FLOAT, false, 48, i * 16); GLES30.glVertexAttribDivisor(i + 1, 1) } }; GLES30.glBindVertexArray(0); return a }
         quadVao = quads(0); fxVao = quads(fxVbo); beamVao = quads(beamVbo)
@@ -120,9 +120,12 @@ internal class BroomEngine(private val say: (String) -> Unit = {}) {
         while (todo.isNotEmpty()) { todo.removeFirst()(); if (System.nanoTime() - t0 > budget) return true }
         if (tex == 0) { val l = BroomTextures.layers ?: return true; tex = textures(l); return true }
         while (System.nanoTime() - t0 < budget) { val m = waiting() ?: break; up(m) }
-        if (!Props.warm || waiting() != null) return true
-        ready = true; say("engine ready, tier $tier, ${GLES30.glGetString(GLES30.GL_RENDERER)}"); return false
+        if (!Props.begun || waiting() != null) return true
+        ready = true; say("engine ready in ${(System.nanoTime() - bornNs) / 1_000_000} ms, tier $tier, ${GLES30.glGetString(GLES30.GL_RENDERER)}"); return false
     }
+    /** La suite des lieux arrive pendant le vol, un modèle par image ; vrai tant qu'il en manque. */
+    fun trickle(): Boolean { if (full) return false; val m = waiting(); if (m != null) up(m) else if (Props.warm) { full = true; say("all models after ${(System.nanoTime() - bornNs) / 1_000_000} ms") }; return !full }
+    private var full = false; private var bornNs = 0L
     /** Un modèle calculé qui n'est pas encore sur la carte graphique. */
     private fun waiting(): BMesh? { for (k in Props.ALL) { val a = k.near ?: continue; if (a !in gpu) return a; val b = k.far ?: continue; if (b !in gpu) return b }; return null }
     fun quality(t: Int) { if (t == tier) return; val old = listOf(pSolid, pCape, pFinal); tier = t; for (f in lit(t)) f(); for (p in old) GLES30.glDeleteProgram(p.id); targets() }
@@ -183,7 +186,7 @@ internal class BroomEngine(private val say: (String) -> Unit = {}) {
     private fun gather(f: Shot) {
         cnt.fill(0); val r = f.shR * 1.05f; val a = f.mood.a
         for (i in 0 until f.ni) {
-            val o = i * Shot.INST; val k = Props.ALL[f.kind[i]]; val m = k.near; slot[i] = -1; sslot[i] = -1; if (m == null || m !in gpu) continue; val x = f.inst[o]; val y = f.inst[o + 1]; val z = f.inst[o + 2]; val s = f.inst[o + 3] * max(1f, f.inst[o + 9]); val rr = m.reach * s
+            val o = i * Shot.INST; val k = Props.ALL[f.kind[i]]; val m = k.near; slot[i] = -1; sslot[i] = -1; if (m == null || m !in gpu || k.far == null) continue; val x = f.inst[o]; val y = f.inst[o + 1]; val z = f.inst[o + 2]; val s = f.inst[o + 3] * max(1f, f.inst[o + 9]); val rr = m.reach * s
             val dx = x - f.eye[0]; val dy = y - f.eye[1]; val dz = z - f.eye[2]; val d = sqrt(dx * dx + dy * dy + dz * dz)
             if (seen(x, y, z, rr)) { val l = if (k.hero || k.far === m || d - rr * 0.5f < k.farAt * NEAR_K[tier]) 0 else 1; slot[i] = k.index * 4 + l; cnt[slot[i]]++ }
             if (k.cast) { val ex = x - f.shAt[0]; val ey = y - f.shAt[1]; val ez = z - f.shAt[2]; val t = ex * a[0] + ey * a[1] + ez * a[2]; val q = ex * ex + ey * ey + ez * ez - t * t; val b = r + rr; if (q < b * b && t > -r * 2.2f && t < 24f) { sslot[i] = k.index * 4 + 2; cnt[sslot[i]]++ } }
