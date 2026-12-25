@@ -109,7 +109,7 @@ internal fun MineMenu(deepest: Int, picked: Int, onPick: (Int) -> Unit, onPlay: 
     BoxWithConstraints(Modifier.fillMaxSize()) {
         val land = maxWidth > maxHeight; val big = minOf(maxWidth, maxHeight) >= 560.dp; val u = (minOf(maxWidth, maxHeight) / 384.dp).coerceIn(0.84f, 1.6f)
         val title = stringResource(R.string.activity_mine)
-        if (land) PaperTitle(title, Modifier.align(Alignment.TopStart).padding(start = 62.dp, top = 2.dp).width(maxWidth * 0.50f).height(if (big) 112.dp else 64.dp))
+        if (land) PaperTitle(title, Modifier.align(Alignment.TopEnd).padding(end = 18.dp, top = 6.dp).width(minOf(maxWidth * 0.42f, 440.dp * u)).height(if (big) 112.dp else 72.dp))
         else PaperTitle(title, Modifier.align(Alignment.TopCenter).padding(horizontal = 62.dp).padding(top = 6.dp).fillMaxWidth().height(if (big) 116.dp else 76.dp))
         val stops = remember(deepest) { val n = MineLook.ALL.size; if (deepest < n) (0..deepest).toList() else (0 until n - 1).toList() + deepest }
         Column((if (land) Modifier.align(Alignment.BottomEnd).padding(end = 18.dp, bottom = 14.dp).width(minOf(maxWidth * 0.42f, 440.dp * u)) else Modifier.align(Alignment.BottomCenter).padding(horizontal = 18.dp, vertical = 18.dp).widthIn(max = 560.dp).fillMaxWidth()), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(11.dp * u)) {

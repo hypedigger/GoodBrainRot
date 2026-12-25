@@ -26,7 +26,7 @@ private const val WOODY = 0x7C5638
 private const val OAK = 0x8C6646
 private const val IRONC = 0x4A4540
 private const val BRASS = 0xC9943A
-private const val COPPER = 0x8C4A30
+private const val COPPER = 0x96603E
 private const val TEAL = 0x2E8C82
 private const val LEATHERC = 0x8E4A26
 private const val SKINC = 0xF0B48C
@@ -147,7 +147,7 @@ internal object MineKinds : KindBook {
         List(2) { i -> k("hard$i") { rock(71 + i * 13, 0.66f, 0.63f, 0.66f, 12, 38f, 0.7f, 18, 0.50f) } } +
         List(2) { i -> k("vein$i") { rock(131 + i * 17, 0.65f, 0.58f, 0.64f, 7); val r = Random(i + 3); val b = Boulder(131 + i * 17, 0.65f, 0.58f, 0.64f, 7, 30f, 0.55f); val low = b.radius(0f, -1f, 0f) * 0.97f
             // des bouquets d'aiguilles plantés dans la pierre, bien perpendiculaires à elle ; les plus grands sur le dessus
-            for (j in 0..9) { val a = j * 2.4f + i; val e = if (j < 3) 1.05f + 0.3f * r.nextFloat() else 0.05f + 0.85f * r.nextFloat(); val big = j < 3; val dx = cos(a) * cos(e); val dy = sin(e); val dz = sin(a) * cos(e); val d = b.radius(dx, dy, dz) * 0.90f
+            for (j in 0..6) { val a = j * 2.4f + i; val e = if (j < 3) 1.05f + 0.3f * r.nextFloat() else 0.05f + 0.85f * r.nextFloat(); val big = j < 3; val dx = cos(a) * cos(e); val dy = sin(e); val dz = sin(a) * cos(e); val d = b.radius(dx, dy, dz) * 0.90f
                 at(dx * d, low + dy * d, dz * d, ry = -a * 57.3f, rz = -(90f - e * 57.3f)) { for (m in 0..2) shard((m - 1) * 0.085f, 0f, (m % 2) * 0.07f, (m % 2) * 16f - 4f, (m - 1) * -19f, (if (big) 0.42f else 0.24f) * (if (m == 1) 1.15f else 0.72f) + 0.10f * r.nextFloat(), (if (big) 0.098f else 0.062f) + 0.015f * r.nextFloat(), j * 3 + m + 7, 0.62f) } } } } +
         listOf(k("ore0") { rock(171, 0.66f, 0.60f, 0.64f, 7); val o = Boulder(171, 0.66f, 0.60f, 0.64f, 7, 30f, 0.55f); val low = o.radius(0f, -1f, 0f) * 0.97f; c(0xE8A93A).mt(Mat.METAL, 0.55f); val r = Random(8); for (j in 0..15) { val a = j * 2.4f; val e = -0.1f + 1.3f * r.nextFloat(); val s = 0.05f + 0.06f * r.nextFloat(); val d = o.radius(cos(a) * cos(e), sin(e), sin(a) * cos(e)) * 0.985f; ball(cos(a) * cos(e) * d, low + d * sin(e), sin(a) * cos(e) * d, s, s * 0.8f, s * 0.9f, 6, 8) } }) +
         List(CHUNKS) { i -> k("chunk$i") { rock(211 + i * 5, 0.5f, 0.38f + 0.06f * i, 0.42f, 6, 17f, 1f, 6) } } +
@@ -230,9 +230,9 @@ internal object MineKinds : KindBook {
             c(LEATHERC).mt(Mat.LEATHER, 0.28f); wrap(-0.150f, 0.285f, -58f, 58f, 0.022f, 7, 12) { y, a -> body(y) - 0.02f * abs(a) * (if (y > 0.18f) 1.0f else 0f) }; c(0x6E3519); ring(0f, 0.075f, 0f, 0.213f, 0.020f, 0.030f, 24, 6); pop()
             c(BRASS).mt(Mat.METAL, 0.6f); box(0f, 0.076f, 0.212f, 0.036f, 0.034f, 0.012f, 0.010f); c(0x6E3519).mt(Mat.LEATHER, 0.25f); box(0f, 0.076f, 0.222f, 0.018f, 0.017f, 0.008f, 0.004f)
             c(0x7A3E1E).mt(Mat.LEATHER, 0.25f); for (s in intArrayOf(-1, 1)) worm(floatArrayOf(s * 0.105f, 0.27f, 0.155f, s * 0.115f, 0.34f, 0.105f, s * 0.115f, 0.385f, 0.02f, s * 0.115f, 0.35f, -0.08f, s * 0.12f, 0.24f, -0.165f), 0.022f, seg = 7)
-            c(0x9A5228).mt(Mat.LEATHER, 0.22f); box(0f, 0.200f, -0.235f, 0.125f, 0.125f, 0.070f, 0.040f); c(0x7A3E1E); box(0f, 0.265f, -0.245f, 0.130f, 0.065f, 0.074f, 0.036f); c(BRASS).mt(Mat.METAL, 0.6f); box(0f, 0.205f, -0.318f, 0.022f, 0.026f, 0.010f, 0.008f)
-            c(0xA8402E).mt(Mat.CLOTH, 0.05f); at(0f, 0.360f, -0.225f, rz = -90f) { log(0f, -0.150f, 0f, 0.058f, 0.30f, bevel = 0.02f, seg = 14) }; c(0x6E3519).mt(Mat.LEATHER, 0.25f); for (s in intArrayOf(-1, 1)) at(s * 0.075f, 0.360f, -0.225f, rz = -90f) { ring(0f, 0f, 0f, 0.058f, 0.009f, 0.014f, 14, 5) }
-            c(0x9A5228).mt(Mat.LEATHER, 0.22f); box(0.205f, 0.02f, 0.04f, 0.040f, 0.058f, 0.060f, 0.022f)
+            c(0x8A5C3A).mt(Mat.LEATHER, 0.22f); box(0f, 0.200f, -0.235f, 0.125f, 0.125f, 0.070f, 0.040f); c(0x7A3E1E); box(0f, 0.265f, -0.245f, 0.130f, 0.065f, 0.074f, 0.036f); c(BRASS).mt(Mat.METAL, 0.6f); box(0f, 0.205f, -0.318f, 0.022f, 0.026f, 0.010f, 0.008f)
+            c(0x9C5A44).mt(Mat.CLOTH, 0.05f); at(0f, 0.360f, -0.225f, rz = -90f) { log(0f, -0.150f, 0f, 0.058f, 0.30f, bevel = 0.02f, seg = 14) }; c(0x6E3519).mt(Mat.LEATHER, 0.25f); for (s in intArrayOf(-1, 1)) at(s * 0.075f, 0.360f, -0.225f, rz = -90f) { ring(0f, 0f, 0f, 0.058f, 0.009f, 0.014f, 14, 5) }
+            c(0x8A5C3A).mt(Mat.LEATHER, 0.22f); box(0.205f, 0.02f, 0.04f, 0.040f, 0.058f, 0.060f, 0.022f)
             c(SCARF).mt(Mat.CLOTH, 0.05f); ring(0f, 0.385f, 0.005f, 0.112f, 0.045f, 0.038f, 20, 8); at(0f, 0.355f, 0.150f, rx = 12f) { ball(0f, 0f, 0f, 0.034f, 0.030f, 0.028f, 6, 10); for (s in intArrayOf(-1, 1)) at(0f, 0f, 0.004f, rz = s * 24f) { box(0f, -0.065f, 0f, 0.028f, 0.050f, 0.012f, 0.010f, 0.6f, 1f) } }
         },
         k("head") {    // (l'origine : la base du cou)
@@ -242,10 +242,10 @@ internal object MineKinds : KindBook {
             c(HAIR).mt(Mat.CLOTH, 0.15f); ball(0f, 0.245f, -0.035f, 0.240f, 0.215f, 0.215f, 10, 18); for (s in intArrayOf(-1, 1)) { ball(s * 0.205f, 0.265f, 0.055f, 0.042f, 0.075f, 0.045f, 7, 9); at(s * 0.085f, 0.268f, 0.212f, rz = s * -10f) { box(0f, 0f, 0f, 0.038f, 0.0105f, 0.012f, 0.009f) } }
             for (j in 0..4) at(-0.10f + j * 0.05f, 0.085f + 0.012f * (j % 2), -0.185f, rx = 28f) { ball(0f, 0f, 0f, 0.035f, 0.060f, 0.030f, 6, 8) }
             at(0f, 0.300f, 0f, rx = -5f) {
-                c(COPPER).mt(Mat.METAL, 0.62f); pot(0.266f, 0.020f, 0.272f, 0.060f, 0.262f, 0.130f, 0.225f, 0.200f, 0.155f, 0.252f, 0.075f, 0.276f, 0f, 0.282f, seg = 28)
-                pot(0.262f, 0.018f, 0.318f, -0.010f, 0.330f, -0.004f, 0.326f, 0.010f, 0.270f, 0.040f, seg = 28); c(COPPER, 0.72f).mt(Mat.METAL, 0.5f); pot(0.318f, -0.010f, 0.225f, 0.004f, seg = 24)
-                at(0f, 0f, 0f, ry = 90f) { c(COPPER, 0.86f).mt(Mat.METAL, 0.55f); val m = 16; worm(FloatArray((m + 1) * 3).also { for (i in 0..m) { val t = (8f + 164f * i / m) * PI_F / 180f; it[i * 3] = cos(t) * 0.268f; it[i * 3 + 1] = 0.030f + sin(t) * 0.252f; it[i * 3 + 2] = 0f } }, 0.017f, seg = 7) }
-                c(0xD8894E).mt(Mat.METAL, 0.7f); for (j in 0 until 10) { val a = j * TWO_PI / 10f + 0.31f; ball(sin(a) * 0.274f, 0.052f, cos(a) * 0.274f, 0.0145f, lat = 5, lon = 8) }
+                c(COPPER).mt(Mat.METAL, 0.40f); pot(0.266f, 0.020f, 0.272f, 0.060f, 0.262f, 0.130f, 0.225f, 0.200f, 0.155f, 0.252f, 0.075f, 0.276f, 0f, 0.282f, seg = 28)
+                pot(0.262f, 0.018f, 0.318f, -0.010f, 0.330f, -0.004f, 0.326f, 0.010f, 0.270f, 0.040f, seg = 28); c(COPPER, 0.72f).mt(Mat.METAL, 0.36f); pot(0.318f, -0.010f, 0.225f, 0.004f, seg = 24)
+                at(0f, 0f, 0f, ry = 90f) { c(COPPER, 0.80f).mt(Mat.METAL, 0.40f); val m = 16; worm(FloatArray((m + 1) * 3).also { for (i in 0..m) { val t = (8f + 164f * i / m) * PI_F / 180f; it[i * 3] = cos(t) * 0.268f; it[i * 3 + 1] = 0.030f + sin(t) * 0.252f; it[i * 3 + 2] = 0f } }, 0.017f, seg = 7) }
+                c(0xC08A58).mt(Mat.METAL, 0.55f); for (j in 0 until 10) { val a = j * TWO_PI / 10f + 0.31f; ball(sin(a) * 0.274f, 0.052f, cos(a) * 0.274f, 0.0145f, lat = 5, lon = 8) }
                 c(0x5A3220).mt(Mat.LEATHER, 0.25f); box(0f, 0.105f, 0.268f, 0.060f, 0.060f, 0.020f, 0.016f)
                 along(0f, 0.110f, 0.268f) { iron(0.9f); pot(0f, 0f, 0.060f, 0f, 0.070f, 0.02f, 0.080f, 0.075f, 0.092f, 0.095f, 0.092f, 0.112f, 0.074f, 0.112f, 0.070f, 0.098f, seg = 20); c(0xFFF2CC).mt(Mat.LAMP).lit(1f); pot(0.074f, 0.100f, 0.050f, 0.112f, 0f, 0.116f, seg = 18) }
             }
