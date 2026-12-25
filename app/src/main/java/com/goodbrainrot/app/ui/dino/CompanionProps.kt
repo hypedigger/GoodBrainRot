@@ -3,6 +3,7 @@ package com.goodbrainrot.app.ui.dino
 import com.goodbrainrot.app.ui.garden.MB
 import com.goodbrainrot.app.ui.garden.SMesh
 import com.goodbrainrot.app.ui.toy.brick
+import com.goodbrainrot.app.ui.toy.drum
 import com.goodbrainrot.app.ui.toy.mat
 import com.goodbrainrot.app.ui.toy.paint
 import com.goodbrainrot.app.ui.toy.paintMix
@@ -45,7 +46,7 @@ internal class Crate(plan: Plan) {
 
 /** Ce qu'on tend au bout du bâton (il en reste [n] bouchées) et la couleur de ses miettes. */
 internal fun meal(b: MB, s: Species, n: Int) {
-    b.mat(0.3f) { b.paint(rgb(0x8A6A3C)); b.tube(0f, -0.42f, 0f, 0f, if (s == Species.PEN && n > 0) 0.06f else -0.05f, 0f, 0.024f, 0.017f, 10) }
+    b.mat(0.3f) { b.paint(rgb(0x8A6A3C)); b.tube(0f, -0.42f, 0f, 0f, if (s == Species.PEN && n > 0) 0.06f else if (s == Species.BAN) -0.14f else -0.05f, 0f, 0.024f, 0.017f, 10) }
     when (s) {
         Species.PUP -> { // un biscuit en forme d'os
             val gold = rgb(0xE3A65C); val bake = rgb(0xB97334); val crumb = rgb(0xF6D9A2)
@@ -74,6 +75,23 @@ internal fun meal(b: MB, s: Species, n: Int) {
                 b.paint(fin); for (s2 in intArrayOf(-1, 1)) { b.push(); b.translate(s2 * 0.015f, -0.073f, 0f); b.rotate(s2 * 32f, 0f, 0f, 1f); b.pebble(0f, 0f, 0f, 0.013f, 0.034f, 0.006f, 10, 14); b.pop() }
                 b.paint(rgb(0x23303C)); for (z in intArrayOf(-1, 1)) b.pebble(0.006f, 0.108f, z * 0.019f, 0.008f, 0.008f, 0.005f, 8, 12); b.pop() } }
         }
+        Species.DRA -> { // une grappe de fruits rouges, encore à leur tige
+            val red = rgb(0xC93A4B); val lit = rgb(0xEE7A78); val deep = rgb(0x8E2238); val green = rgb(0x6FA64E); val at = listOf(floatArrayOf(-0.062f, 0.020f, 0.010f), floatArrayOf(0.066f, 0.050f, -0.008f), floatArrayOf(0f, 0.165f, 0f))
+            b.mat(0.28f) { for (i in 0 until n) { val q = at[i]
+                b.paintMix(deep, red, 0.5f); b.pebble(q[0], q[1], q[2], 0.058f, 0.068f, 0.058f, 12, 18, 2f)
+                // chaque framboise : des petites perles serrées
+                for (k in 0 until 54) { val v = 1f - 2f * (k + 0.5f) / 54f; val a = k * 2.39996f; val w = sqrt(1f - v * v); b.paintMix(red, lit, 0.12f + 0.45f * smooth(-0.4f, 1f, v)); b.pebble(q[0] + cos(a) * w * 0.060f, q[1] + v * 0.070f, q[2] + sin(a) * w * 0.060f, 0.0165f, 0.0165f, 0.0165f, 6, 9, 2f) } } }
+            b.mat(0.05f) { for (i in 0 until n) { val q = at[i]; for (k in 0..4) { b.push(); b.translate(q[0], q[1] + 0.070f, q[2]); b.rotate(k * 72f, 0f, 1f, 0f); b.rotate(74f, 1f, 0f, 0f); b.paint(green); b.leaf(0.070f, 0.018f, 0.2f, 0.3f); b.pop() } }
+                b.paint(green, 0.85f); b.tube(0f, -0.05f, 0f, 0.0f, 0.02f + 0.02f * n, 0f, 0.012f, 0.009f, 8); if (n == 0) for (s2 in intArrayOf(-1, 1)) { b.push(); b.translate(0f, -0.02f, 0f); b.rotate(s2 * 50f, 0f, 0f, 1f); b.paint(green); b.leaf(0.15f, 0.045f, 0.3f, 0.2f); b.pop() } }
+        }
+        Species.BAN -> { // un grand verre de lait, avec sa paille
+            val glass = rgb(0xDDEFF2); val milk = rgb(0xFFFBF0); val coral = rgb(0xEE6B55); val linen = rgb(0xFFF1D6); val top = floatArrayOf(-0.100f, -0.030f, 0.055f, 0.130f)[n]
+            b.mat(0.10f) { b.paint(milk); b.drum(0f, -0.115f, 0f, 0.083f, top + 0.115f, 0.010f, 36) }
+            b.mat(0.75f) { b.paint(glass); b.drum(0f, -0.150f, 0f, 0.096f, 0.036f, 0.012f, 36); b.lathe(floatArrayOf(0.165f, 0.172f, 0.180f, 0.172f, 0.165f), floatArrayOf(0.088f, 0.086f, 0.092f, 0.099f, 0.097f), 36)
+                // le verre lui-même : quelques reflets, pour voir le lait au travers
+                for (a in floatArrayOf(0.5f, 1.1f, 2.7f, 3.9f, 5.2f)) b.tube(sin(a) * 0.092f, -0.12f, cos(a) * 0.092f, sin(a) * 0.092f, 0.165f, cos(a) * 0.092f, 0.0045f, 0.0045f, 6) }
+            b.mat(0.12f) { for (k in 0..9) { b.paint(if (k % 2 == 0) coral else linen); val u0 = k / 10f; val u1 = (k + 1) / 10f; b.tube(-0.045f + 0.10f * u0, -0.10f + 0.42f * u0, 0f, -0.045f + 0.10f * u1, -0.10f + 0.42f * u1, 0f, 0.0125f, 0.0125f, 10) } }
+        }
         else -> { // un pilon bien doré, autour de son os
             val roast = rgb(0xB5622E); val gold = rgb(0xE39A4C); val inside = rgb(0xF3C39A); val bone = rgb(0xFFF3DC)
             b.mat(0.25f) { b.paint(bone); b.tube(0f, -0.20f, 0f, 0f, 0.20f, 0f, 0.022f, 0.022f, 14); for (x in floatArrayOf(-0.020f, 0.020f)) b.pebble(x, -0.205f, 0f, 0.028f, 0.028f, 0.026f, 12, 18); for (x in floatArrayOf(-0.018f, 0.018f)) if (n < 2) b.pebble(x, 0.205f, 0f, 0.026f, 0.026f, 0.024f, 12, 18) }
@@ -83,7 +101,7 @@ internal fun meal(b: MB, s: Species, n: Int) {
         }
     }
 }
-internal fun crumbColour(s: Species): FloatArray? = when (s) { Species.PUP -> rgb(0xE3A65C); Species.CAT -> rgb(0xF59A78); Species.PEN -> rgb(0xA9C8DE); Species.TIG -> rgb(0xC98044); else -> null }
+internal fun crumbColour(s: Species): FloatArray? = when (s) { Species.PUP -> rgb(0xE3A65C); Species.CAT -> rgb(0xF59A78); Species.PEN -> rgb(0xA9C8DE); Species.TIG -> rgb(0xC98044); Species.DRA -> rgb(0xD04A58); Species.BAN -> rgb(0xFFFBF0); else -> null }
 
 /** Un brin de laine : un anneau d'axe vertical, à la hauteur [h]. */
 private fun MB.strand(c: Float, h: Float, r: Float) {
@@ -92,19 +110,21 @@ private fun MB.strand(c: Float, h: Float, r: Float) {
     grid(rows, cols, p, uv, ref, null, true)
 }
 
-/** La balle du chiot, la pelote du chat ; les autres jouent sans jouet. */
-internal fun plaything(b: MB, s: Species): SMesh? {
-    val r = Toy.RADIUS
+/** La balle, la pelote des félins, le caillou du manchot. */
+internal fun plaything(b: MB, s: Species, all: Boolean = FRIENDS_NEW): SMesh? {
+    val r = Toy.RADIUS; if (!all && s != Species.PUP && s != Species.CAT) return null
     when (s) {
-        Species.PUP -> { val teal = rgb(0x2FA79C); val linen = rgb(0xFFF1D6); val coral = rgb(0xEE6B55)
+        Species.PEN -> { val slate = rgb(0x7F93A6); val pale = rgb(0xC3CFD8); val vein = rgb(0xF3F0E6)
+            b.mat(0.20f) { b.pebble(0f, 0f, 0f, r * 0.98f, r * 0.86f, r, 40, 56, 2.1f) { x, y, z -> val w = sin(x * 5f + 2f * sin(z * 4f)) + 0.6f * sin(y * 9f + z * 3f); b.paintMix(slate, pale, 0.45f + 0.28f * w); if (abs(x * 0.7f + y - 0.25f + 0.08f * sin(z * 6f)) < 0.055f) b.paint(vein) } } }
+        Species.PUP, Species.TRI, Species.DIP, Species.DRA -> { val teal = rgb(0x2FA79C); val linen = rgb(0xFFF1D6); val coral = rgb(0xEE6B55)
             b.mat(0.12f) { b.pebble(0f, 0f, 0f, r, r, r, 48, 64, 2f) { _, y, _ -> b.paint(if (abs(y) < 0.17f) coral else if (abs(y) < 0.30f) linen else teal) } } }
-        Species.CAT -> { val wool = rgb(0xB8527F); val lit = rgb(0xD97FA4); val deep = rgb(0x84365E); val rnd = java.util.Random(4)
+        Species.CAT, Species.TIG -> { val wool = rgb(0xB8527F); val lit = rgb(0xD97FA4); val deep = rgb(0x84365E); val rnd = java.util.Random(4)
             b.mat(0.02f) { b.paint(deep); b.pebble(0f, 0f, 0f, r * 0.93f, r * 0.93f, r * 0.93f, 20, 28, 2f)
                 // des tours de laine, par paquets de quatre brins
                 for (k in 0 until 13) { b.push(); b.rotate(rnd.nextFloat() * 360f, 0f, 1f, 0f); b.rotate(rnd.nextFloat() * 180f, 1f, 0f, 0f)
                     for (q in 0..3) { val h = (q - 1.5f) * 0.0165f + (rnd.nextFloat() - 0.5f) * 0.03f; val c = sqrt(max(0f, (r - 0.007f) * (r - 0.007f) - h * h)); b.paintMix(wool, lit, 0.15f + 0.7f * rnd.nextFloat()); b.strand(c, h, 0.0088f) }
                     b.pop() } } }
-        else -> return null
+        Species.BAN -> return null
     }
     return b.build().also { b.clear() }
 }

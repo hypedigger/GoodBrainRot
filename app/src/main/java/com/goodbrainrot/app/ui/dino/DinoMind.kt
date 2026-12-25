@@ -10,14 +10,18 @@ import kotlin.math.sqrt
 import kotlin.random.Random
 
 internal enum class Mood { EGG, HATCH, IDLE, WALK, COME, EAT, PET, SLEEP, WAKE, JOY, POSE, PLAY }
+/** L'endroit caressé. */
+internal enum class Zone { HEAD, CHIN, BACK, BELLY, TAIL }
 /** Ce que l'écran fait entendre ou raconte. FACT : c'est un bon moment pour une chose vraie sur lui ; CRY : son cri. */
-internal enum class Cue { KNOCK, CRACK, HATCHED, STEP, SNIFF, MUNCH, YUM, COO, HOP, YAWN, SHAKE, FACT, SMILE, CRY, THROW, BOUNCE, SLIDE }
+internal enum class Cue { KNOCK, CRACK, HATCHED, STEP, SNIFF, MUNCH, YUM, COO, HOP, YAWN, SHAKE, FACT, SMILE, CRY, THROW, BOUNCE, SLIDE,
+    // les tours et les caresses ([FRIENDS_NEW])
+    HAPPY, LEAVES, DIG, SCRATCH, LAP, PURR, BOX, RUSTLE, LAND, DOT, THUD, SPLASH, SPLASHBIG, FOAM, DRIP, WET, BEAT, HUM, ROAR, FLAP, PUFF, SPARKLE, OH, GIGGLE, STROKE }
 
 /**
  * L'esprit du petit : ce qu'il a envie de faire. Il vient quand on l'appelle, mange dans la main, ferme les yeux quand on le
  * gratte, explore un peu, et s'endort si plus rien ne se passe. Jamais triste, jamais malade : rien n'est à « entretenir ».
  */
-internal class DinoMind(val body: DinoBody, private val rnd: Random = Random(System.nanoTime())) {
+internal class DinoMind(val body: DinoBody, private val rnd: Random = Random(System.nanoTime()), private val fresh: Boolean = FRIENDS_NEW) {
     @Volatile var mood = Mood.EGG; private set
     var age = 0f; private set                 // secondes depuis le début de cette humeur
     /** L'enfant (l'œil de la caméra), en unités ; le coin de sol où le petit se promène. */
@@ -43,7 +47,7 @@ internal class DinoMind(val body: DinoBody, private val rnd: Random = Random(Sys
 
     private val rig = body.plan.rig; private val furry = body.plan.coat != null; private var special = 0
     /** Son jeu et son jouet (les dinosaures n'en ont pas). */
-    val game = if (furry) CompanionPlay(this, rnd) else null
+    val game: CompanionPlay? = if (fresh) FriendActs(this, rnd) else if (furry) CompanionPlay(this, rnd) else null; val acts = game as? FriendActs
     private val held get() = mood == Mood.PLAY && game?.locked == true; private var later: Mood? = null
 
     init { body.onStep = { _, _, f -> if (f > 0.25f) cue(Cue.STEP) } }
@@ -60,6 +64,8 @@ internal class DinoMind(val body: DinoBody, private val rnd: Random = Random(Sys
     /** Il change d'activité : tout de suite, après s'être réveillé, ou quand il aura les pattes au sol. */
     private fun go(m: Mood) { if (held) { later = m; return }; awake(); if (mood != Mood.WAKE) set(m) else after = m }
     fun play() { if (game == null || mood == Mood.EGG || mood == Mood.HATCH || mood == Mood.PLAY || leaf) return; go(Mood.PLAY) }
+    /** Un tour choisi par l'enfant ; pendant un autre tour, il enchaîne dès qu'il a les pattes au sol. */
+    fun play(a: Act) { val g = acts ?: return; if (mood == Mood.EGG || mood == Mood.HATCH || leaf || a !in body.plan.species.acts || mood == Mood.PLAY && g.doing == a) return; g.want(a); go(Mood.PLAY) }
     fun goTo(x: Float, z: Float) { if (mood == Mood.EGG || mood == Mood.HATCH || leaf) return; goalX = x; goalZ = z; go(Mood.WALK) }
     /** On le prend en photo : il se tourne vers l'enfant et sourit ; [Cue.SMILE] dit quand appuyer. Faux : tel qu'il est (il dort, il mange). */
     fun pose(): Boolean { if (mood == Mood.EGG || mood == Mood.HATCH || mood == Mood.SLEEP || mood == Mood.WAKE || leaf || held) return false; quiet = 0f; set(Mood.POSE); return true }
@@ -68,11 +74,20 @@ internal class DinoMind(val body: DinoBody, private val rnd: Random = Random(Sys
     fun pet(amount: Float, px: Float) { if (mood == Mood.EGG || mood == Mood.HATCH || held) return; petHeat = min(1f, petHeat + amount); petIdle = 0f; side = if (px < 0f) -1f else 1f; quiet = 0f
         if (mood != Mood.PET && mood != Mood.WAKE) { if (mood == Mood.SLEEP) { awake(); after = Mood.PET } else if (petHeat > 0.12f) set(Mood.PET) } }
     private var after = Mood.IDLE
+    /** La main posée sur lui : où elle est, de quel côté de son corps (1 : gauche), depuis combien de temps elle caresse. */
+    var zone = Zone.HEAD; private set
+    private var flank = 1f; private var stroked = 0f; private var kick = 0f; private var strokeAt = 0f
+    /** Une caresse : la main glisse de [amount] sur cette partie de lui. Il ne quitte pas un saut ou une roulade en cours. */
+    fun stroke(z: Zone, sideOf: Float, amount: Float, px: Float) {
+        if (mood == Mood.EGG || mood == Mood.HATCH || held || leaf) return
+        if (z != zone && petHeat > 0.1f) kick = 0f; zone = z; flank = if (sideOf < 0f) -1f else 1f; stroked = 1f; pet(amount * 1.4f, px)
+        strokeAt += amount; if (strokeAt > 0.085f) { strokeAt = 0f; cue(Cue.STROKE) }
+    }
 
     fun update(dt: Float) {
         age += dt; actT += dt; quiet += dt; petIdle += dt; petHeat = max(0f, petHeat - dt * 0.35f); wobble = max(0f, wobble - dt * 1.1f)
         val b = body; b.nod = 0f; b.tilt = 0f; b.lean = 0f; b.jaw = 0f; b.wantSpeed = 0f; b.squash = 1f; b.hop = 0f; b.shake = 0f; b.drowsy = 0f; b.squint = 0f; b.turnMax = 95f
-        b.crouch = 0f; b.sit = 0f; b.bow = 0f; b.loose = 0f; b.leap = 0f; b.curl = 0f; b.roll3 = 0f; b.tip = 0f; b.earBack = 0f; b.flap = 0f; b.dash = 1f; b.lie = 0f
+        b.crouch = 0f; b.sit = 0f; b.bow = 0f; b.loose = 0f; b.leap = 0f; b.curl = 0f; b.roll3 = 0f; b.tip = 0f; b.earBack = 0f; b.flap = 0f; b.dash = 1f; b.lie = 0f; b.calm()
         var happy = 0f; var lie = 0f; var look = 1f
         // le regard : l'enfant, sauf quand autre chose l'intéresse
         b.lookX = childX; b.lookY = childY; b.lookZ = childZ
@@ -97,7 +112,7 @@ internal class DinoMind(val body: DinoBody, private val rnd: Random = Random(Sys
             }
             Mood.EAT -> happy = eat(dt)
             Mood.PLAY -> { val j = game?.update(dt) ?: -1f; quiet = 0f; if (j < 0f) { set(Mood.JOY); cue(Cue.FACT) } else { happy = j; lie = b.lie; if (!held) later?.let { set(it) } } }
-            Mood.PET -> {
+            Mood.PET -> if (stroked > 0f) { val h = cuddle(dt); happy = h[0]; look = h[1]; stroked = max(0f, stroked - dt * 0.7f); if (petIdle > 1.6f) { stroked = 0f; set(Mood.JOY); cue(Cue.FACT) } } else {
                 happy = smooth(0f, 0.4f, petHeat); b.squint = smooth(0.40f, 0.80f, petHeat); b.tilt = -side * 13f * happy; b.lean = side * 4.5f * happy; b.nod = 7f * happy; look = 1f - 0.5f * happy
                 cooAt -= dt; if (cooAt < 0f && happy > 0.5f) { cooAt = 2.6f + rnd.nextFloat(); cue(Cue.COO) }
                 if (petIdle > 1.6f) { set(Mood.JOY); cue(Cue.FACT) }
@@ -105,7 +120,7 @@ internal class DinoMind(val body: DinoBody, private val rnd: Random = Random(Sys
             Mood.JOY -> {
                 happy = 1f; b.jaw = 0.72f * smooth(0f, 0.25f, age) * (1f - smooth(1.4f, 1.9f, age)); val u = age / 0.42f; val n = if (body.plan.species == Species.TRI) 3 else 2
                 if (u < n) { val s = sin(PI.toFloat() * (u - kotlin.math.floor(u))); b.hop = 0.13f * s; b.squash = 1f + 0.07f * s - 0.09f * (1f - s) * smooth(0f, 0.3f, u) }
-                if (rig.biped) game?.let { b.flap = it.flutter(age) }
+                if (rig.arms) { val k = bump(age, 1.7f); for (a in b.arm) { a[0] = 140f * k; a[3] = 22f * sin(age * 15f) * k }; b.browUp = k } else if (rig.biped) game?.let { b.flap = it.flutter(age) }; if (rig.wing != null) { val k = bump(age, 1.5f); b.spread = k; b.wing = (18f + 34f * sin(age * 19f)) * k }
                 b.wantYaw = toChild(b.x, b.z); if (age > 1.9f) set(Mood.IDLE)
             }
             Mood.POSE -> {
@@ -137,6 +152,27 @@ internal class DinoMind(val body: DinoBody, private val rnd: Random = Random(Sys
         return d
     }
 
+    /** Caressé : chaque endroit a sa réponse. Rend sa joie, puis l'attention qu'il garde pour l'enfant. */
+    private fun cuddle(dt: Float): FloatArray {
+        val b = body; val k = smooth(0f, 0.4f, petHeat); val f = flank; kick += dt; cooAt -= dt; var look = 1f - 0.6f * k; val deep = smooth(0.35f, 0.75f, petHeat); val man = rig.arms
+        when {
+            man && zone != Zone.HEAD -> { // la banane est très chatouilleuse
+                b.waist = 9f * sin(kick * 17f) * k; b.lean = f * 5f * k; b.squint = 0.9f * deep; b.jaw = (0.55f + 0.25f * sin(kick * 23f)) * k; b.browUp = 0.8f * k; b.hop = 0.035f * abs(sin(kick * 8.5f)) * deep; for (a in b.arm) { a[0] = 12f * k; a[1] = 40f * k; a[2] = 78f * k; a[3] = -50f * k }; if (cooAt < 0f && k > 0.4f) { cooAt = 1.5f + rnd.nextFloat() * 0.6f; cue(Cue.GIGGLE) } }
+            zone == Zone.CHIN -> { b.nod = -24f * k; b.squint = deep; b.tilt = f * 6f * sin(kick * 1.6f) * k; b.earBack = 0.4f * k }
+            zone == Zone.BACK -> { // il monte le dos vers la main, la queue en l'air
+                b.bow = 11f * deep; b.nod = -10f * k; b.squint = 0.75f * deep; b.lean = f * 4f * k; b.earBack = 0.3f * k; b.flap = 12f * k; b.squash = 1f + 0.035f * k * (0.5f + 0.5f * sin(kick * 3f)); if (rig.wing != null) { b.spread = 0.75f * deep; b.wing = (10f + 9f * sin(kick * 9f)) * deep } }
+            zone == Zone.BELLY -> { // la patte de derrière part toute seule
+                b.lean = f * 7f * k; b.tilt = f * 12f * k; b.nod = 8f * k; b.squint = 0.55f * deep; b.jaw = 0.55f * k; b.flap = 26f * abs(sin(kick * 9f)) * k
+                if (!rig.biped) b.lift(if (f > 0f) 2 else 3, smooth(0.2f, 0.5f, petHeat), 0.05f, 0.16f + 0.045f * sin(kick * 38f), 0.09f + 0.05f * sin(kick * 38f), 18f + 14f * sin(kick * 38f)) }
+            zone == Zone.TAIL -> { // qui est là ?
+                val a = (b.yaw + f * 130f) * RAD; b.lookX = b.x + sin(a) * 1.6f; b.lookY = 0.5f; b.lookZ = b.z + kotlin.math.cos(a) * 1.6f; look = 1f; b.tilt = -f * 12f * k; b.jaw = 0.4f * k; b.crouch = 0.25f * k }
+            else -> { // sur la tête : il pousse le front dans la main, les yeux fermés
+                b.tilt = -side * 13f * k; b.lean = side * 4.5f * k; b.nod = (-5f + 5f * sin(kick * 2.4f)) * k; b.squint = deep; b.earBack = 0.85f * k; b.squash = 1f + 0.02f * k; b.browUp = 0.5f * k; b.browTilt = -0.12f * k; if (man) b.waist = 4f * sin(kick * 2f) * k }
+        }
+        if (cooAt < 0f && k > 0.5f) { cooAt = 2.3f + rnd.nextFloat(); cue(if (zone == Zone.BELLY || zone == Zone.TAIL) Cue.HAPPY else Cue.PURR) }
+        return floatArrayOf(k, look)
+    }
+
     /** Rien de spécial : il regarde l'enfant, penche la tête, renifle, sautille, va voir un peu plus loin. */
     private fun idle(dt: Float): Float {
         val b = body; next -= dt; var look = 1f
@@ -156,7 +192,7 @@ internal class DinoMind(val body: DinoBody, private val rnd: Random = Random(Sys
             6 -> look = whim(actT)
         }
         // il se tourne vers l'enfant quand celui-ci passe derrière lui
-        val t = toChild(b.x, b.z); if (abs(wrap(t - b.yaw)) > 62f) b.wantYaw = t
+        val t = toChild(b.x, b.z); if (abs(wrap(t - b.yaw)) > (if (rig.arms) 28f else 62f)) b.wantYaw = t
         if (quiet > SLEEPY) set(Mood.SLEEP)
         return look
     }
@@ -178,6 +214,8 @@ internal class DinoMind(val body: DinoBody, private val rnd: Random = Random(Sys
             Species.PUP -> if (special == 0) { b.sit = rest; b.tilt = side * 13f * bump(t - 1f, 1.8f); b.jaw = 0.35f * rest } else { b.bow = 24f * bump(t, 1.6f); b.jaw = 0.5f * bump(t, 1.6f) }
             Species.CAT -> if (special == 0) game?.stretch(t) else { b.sit = rest; b.squint = 0.9f * bump(t - 1.4f, 1.3f) }
             Species.TIG -> if (special == 0) { b.sit = rest; val y = bump(t - 1f, 1.7f); b.jaw = y; b.nod = -16f * y; b.squint = y } else { b.lie = rest; b.tilt = side * 8f * bump(t - 1.2f, 1.6f) }
+            Species.DRA -> if (special == 0) { b.sit = rest; val k = bump(t - 1f, 1.6f); b.spread = k; b.wing = (14f + 18f * sin(t * 13f)) * k; b.tilt = side * 9f * k } else game?.stretch(t)
+            Species.BAN -> { b.browUp = 0.6f * rest; b.browOdd = side * 0.7f * bump(t - 1f, 1.6f); if (special == 0) { for (a in b.arm) { a[0] = 34f * rest; a[2] = 58f * rest; a[3] = -52f * rest }; b.waist = 5f * sin(t * 3.1f) * rest; b.tilt = side * 9f * rest } else { b.waist = side * 8f * rest; b.bow3 = 1f - rest * (1f + side); b.arm[if (side > 0f) 0 else 1][0] = 150f * bump(t - 0.4f, 2.4f) } }
             else -> if (special == 0) game?.let { b.flap = it.flutter(t) } else { b.shake = 0.8f * bump(t, 1f); b.flap = 18f * bump(t, 1f) }
         }
         return 1f

@@ -20,6 +20,13 @@ import kotlin.math.sqrt
 import kotlin.math.tan
 import kotlin.random.Random
 
+/** Le visage de [q] à cet instant, tel que le nuanceur l'attend (uFace : onze fois quatre nombres). */
+internal fun faceLook(q: Plan, b: DinoBody, look: FloatArray) {
+    val f = q.face; java.util.Arrays.fill(look, 0f); fun put(k: Int, v: FloatArray, n: Int = v.size, from: Int = 0) { for (s in 0 until n) look[k * 4 + s] = v[from + s] }
+    put(0, f.eye); put(1, f.axis); look[7] = f.brow[4] + b.tiltNow; put(2, f.eyeR); look[10] = f.brow[5]; put(3, f.iris); put(4, f.cheek); put(5, f.nose); put(6, f.brow, 4); put(7, f.mouth); put(8, f.open); put(9, b.face, 4); put(10, b.face, 4, 4)
+    if (q.coat != null) look[11] = 0.42f
+}
+
 /** Où l'on en est, vu de l'écran : on cherche le sol, on peut poser l'œuf (ou le carton), il est là, l'animal est là. */
 internal enum class Stage { SEEK, AIM, EGG, ALIVE }
 
@@ -56,24 +63,54 @@ internal class DinoScene(@Volatile private var species: Species, private val kno
     fun again() { todo.add { restart() } }
     fun call() { todo.add { mind?.call() } }
     fun play() { todo.add { mind?.play() } }
+    fun play(a: Act) { todo.add { mind?.play(a) } }
+    /** Ce que les boutons cachent de l'image, en bas et à droite (fractions) : le salon se décale d'autant. */
+    @Volatile var veilX = 0f; @Volatile var veilY = 0f
     fun leaf(on: Boolean) { todo.add { leafAt[0] = 0.5f; leafAt[1] = if (pose == null) 0.60f else 0.62f; mind?.offer(on) } }
     private fun restart() { stage = Stage.SEEK; mind = null; bits.forEach { it.life = 0f }; yawV = 0f }
 
     // ---- doigts (fractions de l'écran, y vers le bas)
     private var grab = 0          // 0 rien, 1 l'animal, 2 le décor, 3 la branche
     private var moved = 0f; private var tx = 0f; private var ty = 0f; private val leafAt = floatArrayOf(0.5f, 0.6f)
-    fun down(x: Float, y: Float) { todo.add { tx = x; ty = y; moved = 0f; grab = if (mind?.leaf == true) 3 else if (stage == Stage.ALIVE && onSkin(x, y)) 1 else 2 } }
+    fun down(x: Float, y: Float) { todo.add { tx = x; ty = y; moved = 0f; grab = if (mind?.leaf == true) 3 else if (stage == Stage.ALIVE && onSkin(x, y)) 1 else 2; palm = false } }
     fun move(x: Float, y: Float) { todo.add {
         val dx = x - tx; val dy = y - ty; tx = x; ty = y; val d = sqrt(dx * dx + dy * dy); moved += d
-        when (grab) { 1 -> if (onSkin(x, y)) { mind?.pet(d * 1.1f, x - 0.5f); if (d > 0.004f) puff(x, y) }
+        when (grab) { 1 -> if (FRIENDS_NEW) stroke(x, y, dx, dy, d) else if (onSkin(x, y)) { mind?.pet(d * 1.1f, x - 0.5f); if (d > 0.004f) puff(x, y) }
             3 -> { leafAt[0] = x.coerceIn(0.1f, 0.9f); leafAt[1] = y.coerceIn(0.2f, 0.85f) }
             2 -> if (pose == null) { val w = min(1.6f, viewW.toFloat() / viewH); yawV = -dx * 2300f * w; yaw -= dx * 150f * w; pitch = (pitch + dy * 60f).coerceIn(5f, 52f) } }
     } }
-    fun up(x: Float, y: Float) { todo.add { if (moved < 0.03f) tap(x, y); grab = 0 } }
+    fun up(x: Float, y: Float) { todo.add { if (moved < 0.03f) tap(x, y); grab = 0; palm = false } }
     /** Une photo : il se tourne et sourit si on le voit ; la réponse arrive par [Cue.SMILE], ou tout de suite. */
     fun smile() { todo.add { if (away.isNaN() && mind?.pose() == true) near = 1f else cues.add(Cue.SMILE) } }
     private var near = 0f; private var nearS = 0f
     fun pinch(k: Float) { todo.add { if (pose == null) zoom = (zoom * k).coerceIn(0.72f, 1.6f); moved = 1f } }
+
+    // ---- la main qui caresse : elle suit le doigt, couchée sur la peau
+    private var palm = false; private var palmK = 0f; private var palmT = 0f; private val spotAt = FloatArray(9); private val palmAt = FloatArray(3); private val palmN = floatArrayOf(0f, 1f, 0f); private val palmD = floatArrayOf(0f, 0f, 1f); private val goalN = floatArrayOf(0f, 1f, 0f); private val goalD = floatArrayOf(0f, 0f, 1f)
+    private fun stroke(x: Float, y: Float, dx: Float, dy: Float, d: Float) {
+        val b = mind?.body ?: return; ray(vm, fov, viewW.toFloat() / viewH, x, y, r3); val bone = b.hit(e3, r3, spotAt); if (bone < 0) { palm = false; return }
+        if (moved < 0.014f) return
+        for (i in 0..2) goalN[i] = spotAt[3 + i]
+        // les doigts vers le haut de l'écran, tournés un peu vers là où va la main
+        val asp = viewW.toFloat() / viewH; val gx = dx * asp; val gy = -dy; val l = sqrt(gx * gx + gy * gy); val k = if (l > 0.002f) 0.55f / l else 0f
+        for (i in 0..2) { val up = vm[1 + i * 4]; val rt = vm[i * 4]; val g = up + (rt * gx + up * max(0f, gy)) * k; goalD[i] += (g - goalD[i]) * min(1f, 0.10f + d * 6f) }
+        if (!palm && palmK < 0.05f) { for (i in 0..2) { palmAt[i] = spotAt[i]; palmN[i] = goalN[i]; goalD[i] = vm[1 + i * 4]; palmD[i] = goalD[i] } }
+        palm = true; palmT = 0f; mind?.stroke(b.zone(bone, spotAt[6], spotAt[7], spotAt[8]), spotAt[6], d * 1.1f, x - 0.5f)
+        if (d > 0.004f && clock - puffAt > 0.45f) { puffAt = clock; burst(spotAt[0] + spotAt[3] * 0.1f, spotAt[1] + spotAt[4] * 0.1f + 0.05f, spotAt[2] + spotAt[5] * 0.1f, 1, 0.35f) }
+    }
+    private fun palms(dt: Float) {
+        palmT += dt; val k = ease(26f, dt); val n = ease(12f, dt); palmK += ((if (palm) 1f else 0f) - palmK) * ease(if (palm) 16f else 9f, dt); if (palmK < 0.02f) { if (!palm) palmK = 0f; if (palmK == 0f) return }
+        if (palm) for (i in 0..2) palmAt[i] += (spotAt[i] - palmAt[i]) * k
+        for (i in 0..2) { palmN[i] += (goalN[i] - palmN[i]) * n; palmD[i] += (goalD[i] - palmD[i]) * n }
+        fun unit(v: FloatArray) { val l = sqrt(v[0] * v[0] + v[1] * v[1] + v[2] * v[2]).coerceAtLeast(1e-4f); for (i in 0..2) v[i] /= l }
+        unit(palmN); val dot = palmN[0] * palmD[0] + palmN[1] * palmD[1] + palmN[2] * palmD[2]; for (i in 0..2) p3[i] = palmD[i] - palmN[i] * dot; unit(p3)
+        val s = HAND * (0.55f + 0.45f * palmK); val lift = 0.006f + 0.10f * (1f - palmK); val u = palmN
+        // x = y × z ; y : la normale ; z : les doigts
+        m[0] = (u[1] * p3[2] - u[2] * p3[1]) * s; m[1] = (u[2] * p3[0] - u[0] * p3[2]) * s; m[2] = (u[0] * p3[1] - u[1] * p3[0]) * s; m[3] = 0f; for (i in 0..2) { m[4 + i] = u[i] * s; m[8 + i] = p3[i] * s; m[12 + i] = palmAt[i] + u[i] * lift - p3[i] * 0.04f }; m[7] = 0f; m[11] = 0f; m[15] = 1f
+        val h = kit ?: return; put(h.hand, m, 0.7f).tint[3] = 1f
+    }
+    /** Les objets des tours et leur mise en place ; seulement avec les nouveautés. */
+    @Volatile private var kit: FriendProps? = null; private val stages = HashMap<Species, FriendStage>()
 
     // ---- ce qui vit
     private var mind: DinoMind? = null; private var plan = Plan.of(species); private var layers = MANY; private var weigh = 0f; private val skins = HashMap<Species, SkinMesh>(); private val props = HashMap<Species, DinoProps>(); private lateinit var room: DinoRoom
@@ -84,11 +121,11 @@ internal class DinoScene(@Volatile private var species: Species, private val kno
 
     init { load() }
     override fun build() {
-        room = DinoRoom(); sculpt(species)
+        room = DinoRoom(); sculpt(species); if (FRIENDS_NEW) kit = FriendProps()
     }
     private fun sculpt(s: Species) { if (synchronized(skins) { s in skins }) return; val t0 = System.nanoTime(); val p = Plan.of(s); val k = DinoMesh.of(s).mesh; val e = DinoProps(p); synchronized(skins) { spots[s] = FloatArray(56).also { a -> p.spots.copyInto(a, 0, 0, min(56, p.spots.size)) }; props[s] = e; skins[s] = k; able = skins.keys.toSet() }; android.util.Log.i("dino", "${s.key} sculpted in ${(System.nanoTime() - t0) / 1_000_000} ms") }
     /** Les autres, une fois la question de la caméra passée : sculpter prend de la mémoire, qui manque aux petits téléphones. */
-    fun spare() { for (s in Species.entries) want(s, false) }
+    fun spare() { for (s in Species.shown) want(s, false) }
     private val line = ArrayDeque<Species>(); private var busy = false
     /** À sculpter en arrière-plan, l'un après l'autre ; [first] : l'enfant l'attend. */
     private fun want(s: Species, first: Boolean) {
@@ -125,13 +162,13 @@ internal class DinoScene(@Volatile private var species: Species, private val kno
         GLES20.glEnable(GLES20.GL_DEPTH_TEST); GLES20.glDepthMask(true)
     }
     override fun skin(p: ToyProg, i: Item) {
-        val q = plan; val f = q.face; val b = mind?.body ?: return; val o = q.coat; java.util.Arrays.fill(look, 0f); GLES20.glUniform4fv(p.u("uSpot"), 14, spots[q.species]!!, 0)
+        val q = plan; val f = q.face; val b = mind?.body ?: return; val o = q.coat; faceLook(q, b, look); GLES20.glUniform4fv(p.u("uSpot"), 14, spots[q.species]!!, 0)
         fun c(n: String, h: Long) = GLES20.glUniform3f(p.u(n), ((h shr 16) and 255) / 255f, ((h shr 8) and 255) / 255f, (h and 255) / 255f)
         c("uSpotA", q.dark); c("uSpotB", q.light); c("uInk", q.ink); c("uBrowInk", q.brow)
-        fun put(k: Int, v: FloatArray, n: Int = v.size, from: Int = 0) { for (s in 0 until n) look[k * 4 + s] = v[from + s] }
-        put(0, f.eye); put(1, f.axis); look[7] = f.brow[4]; put(2, f.eyeR); look[10] = f.brow[5]; put(3, f.iris); put(4, f.cheek); put(5, f.nose); put(6, f.brow, 4); put(7, f.mouth); put(8, f.open); put(9, b.face, 4); put(10, b.face, 4, 4)
-        if (o != null) { look[11] = 0.42f; c("uMark", o.mark); c("uTrimA", o.trimA); c("uTrimB", o.trimB); GLES20.glUniform1f(p.u("uRoot"), 0.84f); GLES20.glUniform4f(p.u("uMuzzle"), 0f, f.mouth[1] + 0.06f, f.nose[2] - 0.12f, f.lip) } else GLES20.glUniform4f(p.u("uMuzzle"), 0f, 0f, 0f, 0f)
+        if (o != null) { c("uMark", o.mark); c("uTrimA", o.trimA); c("uTrimB", o.trimB); GLES20.glUniform1f(p.u("uRoot"), 0.84f); GLES20.glUniform4f(p.u("uMuzzle"), 0f, f.mouth[1] + 0.06f, f.nose[2] - 0.12f, f.lip) } else GLES20.glUniform4f(p.u("uMuzzle"), 0f, 0f, 0f, 0f)
         hair(p, 0f)
+        // la peau cède un peu sous la main
+        val press = if (palm) palmK else 0f; GLES20.glUniform4f(p.u("uPress"), palmAt[0], palmAt[1], palmAt[2], if (press > 0.05f) 0.13f else 0f); GLES20.glUniform3f(p.u("uPressN"), -palmN[0] * 0.026f * press, -palmN[1] * 0.026f * press, -palmN[2] * 0.026f * press)
         GLES20.glUniform4fv(p.u("uFace"), 11, look, 0)
     }
     override fun hair(p: ToyProg, h: Float) { val o = plan.coat; if (o == null) GLES20.glUniform4f(p.u("uCoat"), 0f, 0f, 0f, 0f) else GLES20.glUniform4f(p.u("uCoat"), o.long, o.fine, h, o.lay) }
@@ -151,7 +188,7 @@ internal class DinoScene(@Volatile private var species: Species, private val kno
         aimed = false
         if (mind == null && skin != null) { aimed = spot(0.5f, 0.56f, asp, aim); stage = if (aimed) Stage.AIM else Stage.SEEK }
         val md = mind
-        if (md != null) { live(md, dt, asp); drawAnimal(md, skin!!) } else away = Float.NaN
+        if (md != null) { live(md, dt, asp); drawAnimal(md, skin!!); if (FRIENDS_NEW) { palms(dt); md.acts?.let { a -> val h = kit; if (h != null) stages.getOrPut(species) { FriendStage(h, props[species]!!.crate) }.set(a, md.body, clock) { s, f, g -> put(s, f, g) } } } } else away = Float.NaN
         lighting(md)
         if (!real) drawRoom()
         if (aimed) { val k = 1f + 0.06f * sin(clock * 3.4f); M4.id(m); M4.move(m, aim[0], 0.004f, aim[2]); M4.size(m, 1.25f * k); put(props[species]!!.ring, m, casts = false).also { it.tint[0] = 1f; it.tint[1] = 0.52f; it.tint[2] = 0.16f; it.tint[3] = 1f } }
@@ -185,10 +222,14 @@ internal class DinoScene(@Volatile private var species: Species, private val kno
         if (sx > 0.01f) d = min(d, (4.2f - follow[0]) / sx) else if (sx < -0.01f) d = min(d, (-5.6f - follow[0]) / sx); if (sz > 0.01f) d = min(d, (5.2f - follow[2]) / sz) else if (sz < -0.01f) d = min(d, (zMin - follow[2]) / sz)
         d = max(1.8f, d); fov = (2f * atan(tan(f0 * 0.5f * RAD) * want / d) / RAD).coerceIn(20f, 84f); fov = min(fov, 2f * atan(tan(f0 * 0.5f * RAD) * 1.45f) / RAD)
         e3[0] = follow[0] + sx * d; e3[1] = follow[1] + sy * d; e3[2] = follow[2] + sz * d
+        // les boutons prennent de la place : l'image glisse pour que l'animal reste au milieu de ce qui se voit
+        if (veilX != 0f || veilY != 0f) { val h = tan(fov * 0.5f * RAD) * d; panX += ((if (mind != null) veilX else 0f) - panX) * ease(3f, dt); panY += ((if (mind != null) veilY else 0f) - panY) * ease(3f, dt); val a = (yaw + sway) * RAD; val gx = panX * h * asp; val gy = -panY * h
+            e3[0] += cos(a) * gx; e3[2] -= sin(a) * gx; e3[1] += gy; camera(e3[0], e3[1], e3[2], follow[0] + cos(a) * gx, follow[1] + gy, follow[2] - sin(a) * gx, fov, 0.12f, 40f); System.arraycopy(view, 0, vm, 0, 16); return true }
         camera(e3[0], e3[1], e3[2], follow[0], follow[1], follow[2], fov, 0.12f, 40f); System.arraycopy(view, 0, vm, 0, 16)
         return true
     }
 
+    private var panX = 0f; private var panY = 0f
     /** Le point du sol sous ce point de l'écran ; faux s'il est trop loin, trop près ou hors du tapis. */
     private fun spot(x: Float, y: Float, asp: Float, out: FloatArray): Boolean {
         if (!touch(vm, e3, fov, asp, x, y, 0f, out)) return false
@@ -239,7 +280,7 @@ internal class DinoScene(@Volatile private var species: Species, private val kno
         val before = md.mood; md.update(dt); mood = md.mood; knocked = md.knocks; leafOut = md.leaf; if (md.mood != Mood.EGG) stage = Stage.ALIVE
         if (before == Mood.EGG && md.mood == Mood.HATCH) { if (plan.species.egg) shells(b); burst(b.x, 0.5f, b.z, 14, 1.4f) }
         while (true) { val c = md.poll() ?: break
-            when (c) { Cue.MUNCH -> crumbs(b.snout); Cue.COO, Cue.HATCHED, Cue.YUM -> burst(b.crown[0], b.crown[1], b.crown[2], 6, 0.8f); else -> {} }
+            when (c) { Cue.MUNCH -> crumbs(b.snout); Cue.COO, Cue.HATCHED, Cue.YUM -> burst(b.crown[0], b.crown[1], b.crown[2], 6, 0.8f); else -> if (FRIENDS_NEW) effect(c, md) }
             if (cues.size < 40) cues.add(c) }
         // hors de l'image ? une flèche dira de quel côté tourner
         val h = b.belly; val x = vm[0] * h[0] + vm[4] * h[1] + vm[8] * h[2] + vm[12]; val y = vm[1] * h[0] + vm[5] * h[1] + vm[9] * h[2] + vm[13]; val z = -(vm[2] * h[0] + vm[6] * h[1] + vm[10] * h[2] + vm[14]); val t = tan(fov * 0.5f * RAD)
@@ -302,32 +343,59 @@ internal class DinoScene(@Volatile private var species: Species, private val kno
 
     // ---- éclats : coquilles, miettes du repas, étincelles
     private class Bit { var x = 0f; var y = 0f; var z = 0f; var vx = 0f; var vy = 0f; var vz = 0f; var a = 0f; var va = 0f; var life = 0f; var all = 1f; var s = 1f; var kind = 0; var r = 1f; var g = 1f; var b = 1f }
-    private val bits = Array(80) { Bit() }; private var at = 0; private val rnd = Random(3)
+    private val bits = Array(if (FRIENDS_NEW) 140 else 80) { Bit() }; private var at = 0; private val rnd = Random(3)
     private fun bit(kind: Int, x: Float, y: Float, z: Float, life: Float, s: Float): Bit { val b = bits[at]; at = (at + 1) % bits.size; b.kind = kind; b.x = x; b.y = y; b.z = z; b.life = life; b.all = life; b.s = s; b.a = rnd.nextFloat() * 360f; b.va = (rnd.nextFloat() - 0.5f) * 700f; return b }
     private fun shells(b: DinoBody) { for (i in 0 until 16) { val a = i * 2.4f; val h = 0.15f + 0.75f * ((i * 7) % 16) / 16f; val r = DinoProps.radius(h); val q = bit(0, b.x + cos(a) * r, h, b.z + sin(a) * r, 5f, 1.15f + rnd.nextFloat() * 0.6f); val v = 0.9f + rnd.nextFloat() * 0.8f; q.vx = cos(a) * v; q.vz = sin(a) * v; q.vy = 1.6f + rnd.nextFloat() * 1.8f } }
     private fun crumbs(p: FloatArray) { for (i in 0 until 7) { val q = bit(1, p[0], p[1], p[2], 1.1f, 0.045f + rnd.nextFloat() * 0.03f); q.vx = (rnd.nextFloat() - 0.5f) * 1.6f; q.vz = (rnd.nextFloat() - 0.5f) * 1.6f; q.vy = 0.5f + rnd.nextFloat(); val c = crumb; if (c == null) { q.r = 0.45f + rnd.nextFloat() * 0.2f; q.g = 0.80f; q.b = 0.32f } else { val k = 0.85f + rnd.nextFloat() * 0.35f; q.r = c[0] * k; q.g = c[1] * k; q.b = c[2] * k } } }
     private val crumb get() = crumbColour(plan.species)
     private fun burst(x: Float, y: Float, z: Float, n: Int, v: Float) { for (i in 0 until n) { val a = rnd.nextFloat() * 6.28f; val q = bit(2, x, y, z, 0.7f + rnd.nextFloat() * 0.5f, 0.11f + rnd.nextFloat() * 0.09f); q.vx = cos(a) * v * (0.4f + rnd.nextFloat()); q.vz = sin(a) * v * (0.4f + rnd.nextFloat()); q.vy = v * (0.6f + rnd.nextFloat()); q.r = 1f; q.g = 0.86f; q.b = 0.45f } }
+    /** Ce que les tours font voler : feuilles, gouttes, bulles, nuage. */
+    private fun effect(c: Cue, md: DinoMind) {
+        val a = md.acts ?: return; val b = md.body; val s = sin(b.yaw * RAD); val k = cos(b.yaw * RAD); fun r() = rnd.nextFloat() - 0.5f
+        val x = a.thingX; val z = a.thingZ
+        fun drops(n: Int, px: Float, py: Float, pz: Float, out: Float, up: Float, wide: Float) { for (i in 0 until n) { val g = rnd.nextFloat() * 6.28f; val q = bit(4, px + cos(g) * wide, py, pz + sin(g) * wide, 1.6f, 0.016f + rnd.nextFloat() * 0.022f); val v = out * (0.4f + rnd.nextFloat()); q.vx = cos(g) * v; q.vz = sin(g) * v; q.vy = up * (0.5f + rnd.nextFloat() * 0.8f) } }
+        when (c) {
+            Cue.LEAVES -> for (i in 0 until 12) { val q = bit(3, x + r() * 0.8f, 0.9f + rnd.nextFloat() * 0.7f, z + r() * 0.8f, 3f, 0.9f + rnd.nextFloat() * 0.4f); q.vy = -0.4f; q.vx = r() * 0.5f; q.vz = r() * 0.5f }
+            Cue.DIG -> for (i in 0 until (if (a.leafy) 1 else 5)) { val q = bit(3, x + r() * 0.4f, 0.22f, z + r() * 0.4f, 2.6f, 0.9f + rnd.nextFloat() * 0.5f); val v = 0.6f + rnd.nextFloat() * 1.3f; q.vx = -s * v + r() * 1.6f; q.vz = -k * v + r() * 1.6f; q.vy = 1.9f + rnd.nextFloat() * 1.5f }
+            Cue.SPLASH -> drops(9, x, 0.30f, z, 0.9f, 1.9f, 0.4f); Cue.SPLASHBIG -> drops(34, x, 0.32f, z, 1.5f, 2.9f, 0.55f); Cue.DRIP -> drops(12, b.x, 0.45f, b.z, 0.4f, 0.8f, 0.25f)
+            Cue.WET -> drops(26, b.x, 0.55f, b.z, 2.1f, 1.7f, 0.2f)
+            Cue.FOAM -> for (i in 0 until 6) { val q = bit(5, x + r() * 0.9f, 0.4f, z + r() * 0.9f, 2.2f + rnd.nextFloat(), 0.05f + rnd.nextFloat() * 0.05f); q.vx = r() * 0.3f; q.vz = r() * 0.3f; q.vy = 0.35f + rnd.nextFloat() * 0.3f }
+            Cue.PUFF -> { val p = b.snout; for (i in 0 until 5) { val q = bit(6, p[0] + s * 0.05f, p[1] - 0.02f, p[2] + k * 0.05f, 2.1f + i * 0.12f, 0.075f + 0.035f * rnd.nextFloat()); val v = 0.95f - i * 0.15f; q.vx = s * v + r() * 0.35f; q.vz = k * v + r() * 0.35f; q.vy = 0.10f + rnd.nextFloat() * 0.15f; q.va *= 0.06f } }
+            Cue.SPARKLE -> { val p = b.snout; burst(p[0] + s * 0.1f, p[1], p[2] + k * 0.1f, 14, 0.9f) }
+            Cue.THUD, Cue.HAPPY -> burst(b.crown[0], b.crown[1], b.crown[2], if (c == Cue.THUD) 7 else 3, 0.7f)
+            else -> {}
+        }
+    }
     private var puffAt = 0f
     private fun puff(x: Float, y: Float) { if (clock - puffAt < 0.09f) return; puffAt = clock; val b = mind?.body ?: return; ray(vm, fov, viewW.toFloat() / viewH, x, y, r3); val dx = b.belly[0] - e3[0]; val dy = b.belly[1] - e3[1]; val dz = b.belly[2] - e3[2]; val d = sqrt(dx * dx + dy * dy + dz * dz) - 0.55f; burst(e3[0] + r3[0] * d, e3[1] + r3[1] * d, e3[2] + r3[2] * d, 1, 0.35f) }
     private fun fly(dt: Float) {
-        for (b in bits) { if (b.life <= 0f) continue; b.life -= dt; val g = if (b.kind == 2) 0.6f else 7f; b.vy -= g * dt; b.x += b.vx * dt; b.y += b.vy * dt; b.z += b.vz * dt; b.a += b.va * dt
-            if (b.kind != 2 && b.y < 0.02f && b.vy < 0f) { b.y = 0.02f; b.vy = if (b.vy < -1f) -b.vy * 0.3f else 0f; b.vx *= 0.5f; b.vz *= 0.5f; b.va *= 0.3f; if (abs(b.vy) < 0.1f) { b.vx = 0f; b.vz = 0f; b.va = 0f } }
+        for (b in bits) { if (b.life <= 0f) continue; b.life -= dt; val g = when (b.kind) { 2 -> 0.6f; 3 -> 2.6f; 5 -> 0f; 6 -> -0.22f; else -> 7f }; b.vy -= g * dt; if (b.kind == 3) { val h = 1f - min(1f, dt * 1.5f); b.vx *= h; b.vz *= h; b.vy = max(b.vy, -0.9f) } else if (b.kind == 6) { val h = 1f - min(1f, dt * 2.3f); b.vx *= h; b.vz *= h }; b.x += b.vx * dt; b.y += b.vy * dt; b.z += b.vz * dt; b.a += b.va * dt
+            if (b.kind == 4 && b.y < 0.02f && b.vy < 0f) { b.life = 0f; continue }
+            if ((b.kind < 2 || b.kind == 3) && b.y < 0.02f && b.vy < 0f) { b.y = 0.02f; b.vy = if (b.vy < -1f) -b.vy * 0.3f else 0f; b.vx *= 0.5f; b.vz *= 0.5f; b.va *= 0.3f; if (abs(b.vy) < 0.1f) { b.vx = 0f; b.vz = 0f; b.va = 0f } }
             if (b.kind == 0) { val s = b.s * min(1f, b.life / 0.6f); if (s > 0.01f) { val flat = if (b.vy == 0f && b.y <= 0.021f) 0f else 1f; M4.id(m); M4.move(m, b.x, b.y, b.z); M4.ry(m, b.a); M4.rx(m, b.a * 0.7f * flat); M4.size(m, s); put(props[species]!!.shard, m, 0.6f).twoSided = true } }
+            val h = kit; if (h != null && b.kind >= 3 && b.kind != 5) { val u = 1f - b.life / b.all; M4.id(m); M4.move(m, b.x, b.y, b.z); M4.ry(m, b.a)
+                when (b.kind) { 3 -> { val on = b.vy == 0f && b.y <= 0.021f; M4.rx(m, if (on) 86f else b.a * 0.8f); M4.size(m, b.s * min(1f, b.life / 0.5f)); put(h.leaf[(b.s * 97f).toInt() and 3], m, 0.6f).twoSided = true }
+                    4 -> { M4.size(m, b.s, b.s * 1.25f, b.s); put(h.drop, m, 0.6f, casts = false) }
+                    else -> { M4.size(m, b.s * smooth(0f, 0.18f, u) * (1f + 0.9f * u) * (1f - smooth(0.62f, 1f, u))); put(h.cloud, m, 0.9f, casts = false) } } }
         }
     }
     override fun glow() {
         var any = false
-        for (b in bits) { if (b.life <= 0f || b.kind == 0) continue; any = true; val k = min(1f, b.life / b.all * 1.6f)
-            if (b.kind == 1) { val a = b.a * RAD; val s = b.s; solid.quad(b.x, b.y, b.z, right[0] * cos(a) * s, sin(a) * s, right[2] * cos(a) * s, up[0] * s * 0.5f, 0.35f * s, up[2] * s * 0.5f, 0f, 1f, 0f, 0f, 0f, 1f, 1f, b.r, b.g, b.b, k, 4f) } else sprite(b.x, b.y, b.z, b.s * (0.6f + 0.4f * k), b.r, b.g, b.b, 0.9f * k, 3f, b.a * RAD * 0.2f) }
+        for (b in bits) { if (b.life <= 0f || b.kind == 0 || b.kind == 3 || b.kind == 4 || b.kind == 6) continue; any = true; val k = min(1f, b.life / b.all * 1.6f)
+            if (b.kind == 5) sprite(b.x + 0.03f * sin(b.life * 5f + b.a), b.y, b.z, b.s, 0.92f, 0.97f, 1f, 0.75f * k, 1f)
+            else if (b.kind == 1) { val a = b.a * RAD; val s = b.s; solid.quad(b.x, b.y, b.z, right[0] * cos(a) * s, sin(a) * s, right[2] * cos(a) * s, up[0] * s * 0.5f, 0.35f * s, up[2] * s * 0.5f, 0f, 1f, 0f, 0f, 0f, 1f, 1f, b.r, b.g, b.b, k, 4f) } else sprite(b.x, b.y, b.z, b.s * (0.6f + 0.4f * k), b.r, b.g, b.b, 0.9f * k, 3f, b.a * RAD * 0.2f) }
         val md = mind
         // il dort : de petites bulles de souffle
         if (md != null && md.mood == Mood.SLEEP && md.age > 3f) { val h = md.body.snout; for (i in 0..1) { val u = ((clock * 0.28f + i * 0.5f) % 1f); sprite(h[0] + right[0] * 0.12f * u + 0.04f * sin(u * 7f), h[1] + 0.06f + u * 0.55f, h[2] + right[2] * 0.12f * u, 0.05f + 0.07f * u, 0.85f, 0.93f, 1f, 0.55f * sin(u * PI.toFloat()), 1f); any = true } }
+        // le point rouge, à plat sur le tapis
+        md?.acts?.let { a -> if (a.thing == Thing.DOT && a.show > 0f) { any = true; for (i in 0..1) { val s = (if (i == 0) 0.15f else 0.055f) * a.show * (1f + 0.08f * sin(clock * 13f)); soft.quad(a.thingX, 0.012f + 0.004f * i, a.thingZ, s, 0f, 0f, 0f, 0f, -s, 0f, 1f, 0f, 0f, 0f, 1f, 1f, 1f, if (i == 0) 0.10f else 0.62f, if (i == 0) 0.10f else 0.55f, if (i == 0) 0.85f else 1f, 1f) } } }
         if (any) drawFx()
     }
 
     companion object { /** Rayon du tapis où l'on peut poser l'œuf ou l'envoyer. */ const val ROAM = 1.7f
         /** Couches de poils : au mieux, au moins. */
+        /** Longueur de la main, en unités. */
+        private const val HAND = 0.44f
         private const val MANY = 11; private const val FEW = 5
         /** L'image de la caméra a sa propre place : la carte d'ombre garde la première, sans se gêner. */
         private const val CAM = GLES20.GL_TEXTURE4
