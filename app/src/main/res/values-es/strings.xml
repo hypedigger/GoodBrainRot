@@ -128,7 +128,7 @@
     <string name="tab_general">General</string>
     <string name="language_label">Idioma</string>
     <string name="baby_mode_label">Modo bebé</string>
-    <string name="baby_mode_desc">Bloquea la aplicación en pantalla completa (fijación de pantalla). Para salir de la aplicación: desliza desde abajo hacia arriba y mantén. Para abrir las Opciones desde la pantalla de inicio: mantén pulsado el botón durante 3 segundos.</string>
+    <string name="baby_mode_desc">Bloquea la aplicación en pantalla completa (fijación de pantalla). Para salir de la aplicación: desliza desde abajo hacia arriba y mantén. Para abrir las Opciones desde la pantalla de inicio: mantén pulsado el engranaje durante 3 segundos.</string>
     <string name="parent_gate_hint">Mantén pulsado el botón 3 segundos para abrir las Opciones</string>
     <string name="profile_who_plays">¿Quién juega?</string>
     <string name="profile_add">Añadir un niño</string>
@@ -573,7 +573,6 @@
 
     <!-- Île aux jeux (menu des jeux) -->
     <string name="island_title">La isla de los juegos</string>
-    <string name="island_balloon">Globo aerostático: arrástralo para girar la isla, toca dos veces para volver a la vista inicial</string>
     <string name="island_play">Jugar</string>
     <string name="island_title_2">La isla de las sorpresas</string>
     <string name="island_title_3">La isla de las maravillas</string>

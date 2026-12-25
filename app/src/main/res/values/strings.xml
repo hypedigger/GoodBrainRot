@@ -130,7 +130,7 @@
     <string name="tab_general">General</string>
     <string name="language_label">Language</string>
     <string name="baby_mode_label">Baby mode</string>
-    <string name="baby_mode_desc">Locks the app full screen (screen pinning). To leave the app: swipe up from the bottom and hold. To open Options from the home screen: press and hold the button for 3 seconds.</string>
+    <string name="baby_mode_desc">Locks the app full screen (screen pinning). To leave the app: swipe up from the bottom and hold. To open Options from the home screen: press and hold the gear for 3 seconds.</string>
     <string name="parent_gate_hint">Hold the button for 3 seconds to open Options</string>
     <string name="profile_who_plays">Who is playing?</string>
     <string name="profile_add">Add a child</string>
@@ -582,7 +582,6 @@
 
     <!-- Île aux jeux (menu des jeux) -->
     <string name="island_title">Game Island</string>
-    <string name="island_balloon">Hot-air balloon: drag it to turn the island, double-tap to go back to the start view</string>
     <string name="island_play">Play</string>
     <string name="island_title_2">Surprise Island</string>
     <string name="island_title_3">Wonder Island</string>

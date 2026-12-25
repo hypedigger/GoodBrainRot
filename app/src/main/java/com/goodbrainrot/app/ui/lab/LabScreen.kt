@@ -258,8 +258,8 @@ private class LabNoise {
     private fun one(name: String, n: Int, v: Float, lo: Float = 0.94f, hi: Float = 1.08f) { var k = 1 + Random.nextInt(n); if (k == last && n > 1) k = k % n + 1; last = k; Sfx.play("${name}_$k", v, lo + (hi - lo) * Random.nextFloat()) }
     fun play(c: Cue, v: Float) { water.play(c, v); when (c) {
         Cue.GRAB -> one("rl_wood", 3, 0.18f, 1.2f, 1.35f); Cue.CLINK -> one("rl_glass", 3, 0.22f * v); Cue.CORK -> SoundEngine.playBubblePopRising(4); Cue.DROP -> one("rl_pearl", 3, 0.20f)
-        Cue.POWDER -> one("rl_snow", 3, 0.22f * v, 1.1f, 1.3f); Cue.STREAM, Cue.FIZZ, Cue.GUSH -> {}   // sons nouveaux : à écouter d'abord ([LabTone])
-        Cue.POP -> one("rl_pearl", 3, 0.10f, 1.2f, 1.5f); Cue.PLOP -> SoundEngine.playBubblePopRising(1); Cue.BURP -> SoundEngine.playBubblePopRising(0); Cue.SPLASH -> if (!LabTone.HEARD) Sfx.play("vv_splash", 0.25f)
+        Cue.POWDER -> one("rl_snow", 3, 0.22f * v, 1.1f, 1.3f); Cue.STREAM, Cue.FIZZ, Cue.GUSH -> {}   // fabriqués au vol ([LabTone])
+        Cue.POP -> one("rl_pearl", 3, 0.10f, 1.2f, 1.5f); Cue.PLOP -> SoundEngine.playBubblePopRising(1); Cue.BURP -> SoundEngine.playBubblePopRising(0); Cue.SPLASH -> {}
         Cue.TICK -> one("rl_wood", 3, 0.20f); Cue.SNAP -> one("rl_metal", 3, 0.40f * v); Cue.SLIDE -> Sfx.play("gz_swish", 0.3f); Cue.SQUISH -> Sfx.play("br_squeeze", 0.35f * v); Cue.TINK -> one("rl_metal", 3, 0.20f * v, 1.25f, 1.45f)
     } }
 }

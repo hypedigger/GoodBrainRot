@@ -261,11 +261,11 @@ private fun Tracing(text: String, onBack: () -> Unit, onNext: () -> Unit, onCase
     fun sayAll() {
         party[0]?.cancel(); pulse++
         party[0] = scope.launch {
-            Tts.speak(text)
+            Tts.speakIn(text, Tts.Voice.CARD)
             word?.let { w -> if (finished) { awaitVoice(500, 1800); delay(120); Tts.speak(w.spoken) } }
         }
     }
-    LaunchedEffect(turn) { delay(450); if (!finished) { pulse++; Tts.speak(text) } }
+    LaunchedEffect(turn) { delay(450); if (!finished) { pulse++; Tts.speakIn(text, Tts.Voice.CARD) } }
 
     fun done() {
         finished = true
@@ -281,7 +281,7 @@ private fun Tracing(text: String, onBack: () -> Unit, onNext: () -> Unit, onCase
         party[0]?.cancel()
         party[0] = scope.launch {
             val guest = living
-            delay(300); pulse++; Tts.speak(text)
+            delay(300); pulse++; Tts.speakIn(text, Tts.Voice.CARD)
             delay((DANCE_S * 1000).toLong() - 300)
             if (guest != null) {
                 SoundEngine.playSweep(420.0, 1300.0, 700, 0.22f)

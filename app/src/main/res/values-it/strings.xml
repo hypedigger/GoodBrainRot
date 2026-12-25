@@ -128,7 +128,7 @@
     <string name="tab_general">Generale</string>
     <string name="language_label">Lingua</string>
     <string name="baby_mode_label">Modalità bebè</string>
-    <string name="baby_mode_desc">Blocca l\'app a schermo intero (blocco su schermo). Per uscire dall\'app: scorri dal basso verso l\'alto e tieni premuto. Per aprire le Opzioni dalla schermata iniziale: tieni premuto il pulsante per 3 secondi.</string>
+    <string name="baby_mode_desc">Blocca l\'app a schermo intero (blocco su schermo). Per uscire dall\'app: scorri dal basso verso l\'alto e tieni premuto. Per aprire le Opzioni dalla schermata iniziale: tieni premuto l\'ingranaggio per 3 secondi.</string>
     <string name="parent_gate_hint">Tieni premuto il pulsante per 3 secondi per aprire le Opzioni</string>
     <string name="profile_who_plays">Chi gioca?</string>
     <string name="profile_add">Aggiungi un bambino</string>
@@ -573,7 +573,6 @@
 
     <!-- Île aux jeux (menu des jeux) -->
     <string name="island_title">L’isola dei giochi</string>
-    <string name="island_balloon">Mongolfiera: trascinala per far girare l’isola, tocca due volte per tornare alla vista iniziale</string>
     <string name="island_play">Gioca</string>
     <string name="island_title_2">L’isola delle sorprese</string>
     <string name="island_title_3">L’isola delle meraviglie</string>

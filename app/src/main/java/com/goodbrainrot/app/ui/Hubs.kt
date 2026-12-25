@@ -45,6 +45,7 @@ import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
@@ -356,6 +357,8 @@ fun MenuCard(
     iconSize: Dp = 84.dp,
     labelSize: TextUnit = 17.sp,
     index: Int = 0,
+    /** Décalage du dessin dans la tuile : la grande tuile de l'accueil laisse de la place à la mascotte. */
+    iconShift: androidx.compose.ui.unit.DpOffset = androidx.compose.ui.unit.DpOffset.Zero,
     onClick: () -> Unit
 ) {
     val interaction = remember { MutableInteractionSource() }
@@ -414,7 +417,7 @@ fun MenuCard(
                 androidx.compose.foundation.Image(
                     painter = androidx.compose.ui.res.painterResource(entry.iconRes),
                     contentDescription = null,
-                    modifier = Modifier.align(Alignment.Center).size(iconSize).graphicsLayer {
+                    modifier = Modifier.align(Alignment.Center).offset(iconShift.x, iconShift.y).size(iconSize).graphicsLayer {
                         translationX = -Tilt.x.floatValue * 9f * density
                         translationY = (bob * 2.5f - Tilt.y.floatValue * 7f) * density
                     }

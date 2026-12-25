@@ -67,8 +67,6 @@ internal class IslandModel(private val land: (Float, Float) -> Float = IslandWor
     lateinit var leaf: IMesh
     /** Petites fêtes : citrouille et œuf (posés sur y = 0), ampoule de guirlande. */
     lateinit var pumpkin: IMesh; lateinit var egg: IMesh; lateinit var bead: IMesh
-    /** Montgolfière (posée à l'écran, dessinée par-dessus la scène). */
-    lateinit var balloon: IMesh
     lateinit var noise: ByteBuffer
     lateinit var heights: ByteBuffer
     lateinit var sprites: ByteBuffer
@@ -100,10 +98,6 @@ internal class IslandModel(private val land: (Float, Float) -> Float = IslandWor
         val BOAT_X = -2.32f; val BOAT_Z = 6.78f
         const val LH_TOP = 2.62f   // hauteur de la lanterne au-dessus de l'îlot
         const val COCO_R = IslandFun.COCO_R
-        /** Montgolfière : hauteur totale (du fond de la nacelle au sommet), centre du maillage au milieu. */
-        const val BALLOON_H = 1.42f
-        /** Brûleur de la montgolfière (repère du maillage). */
-        const val BURNER_Y = -0.4f
 
         /** Peinture d'une vitre : elle s'éclaire de l'intérieur à la nuit tombée (voir LIT_FS). */
         const val GLASS = -1f
@@ -214,7 +208,7 @@ internal class IslandModel(private val land: (Float, Float) -> Float = IslandWor
         var tris = ground.tris + lagoonGround.tris + zen.tris + islets.tris + decor.tris
         for (p in places) tris += p?.tris ?: 0
         for (a in arrayOf(palms, trees, mounds, pebbles)) for (q in a) tris += q.tris
-        tris += spyTube.tris + stump.tris + crab.tris + crabClaw.tris * 2 + balloon.tris
+        tris += spyTube.tris + stump.tris + crab.tris + crabClaw.tris * 2
         tris += car.tris * 4 + plane.tris + prop.tris + sock.tris + dome.tris + scope.tris + boat.tris + bubble.tris * 5 + (gullBody.tris + gullWing.tris * 2) * 2
         triangles = tris
         buildMs = (System.nanoTime() - t0) / 1_000_000
@@ -236,7 +230,7 @@ internal class IslandModel(private val land: (Float, Float) -> Float = IslandWor
             build()
         }
         bead = IB().run { mat(paint = 1f); hex(0xFFFFFF); sphere(0f, 0f, 0f, 1f, 6, 8); build() }
-        crab = buildCrab(); crabClaw = buildCrabClaw(); dolphin = buildDolphin(); balloon = buildBalloon()
+        crab = buildCrab(); crabClaw = buildCrabClaw(); dolphin = buildDolphin()
         car = buildCar(); plane = buildPlane(); prop = buildProp(); sock = buildSock(); dome = buildDome(); scope = buildScope()
         boat = buildBoat(); lamp = IB().run { mat(); hex(0xFFE7A0); sphere(0f, 0f, 0f, 1f, 8, 12); build() }
         bubble = IB().run { sphere(0f, 0f, 0f, 1f, 14, 22); build() }
@@ -1277,63 +1271,6 @@ internal class IslandModel(private val land: (Float, Float) -> Float = IslandWor
         b.push(); b.translate(-0.04f, 0.1f, 0f); b.rotate(-28f, 0f, 0f, 1f); b.blob(0f, 0.05f, 0f, 0.07f, 0.065f, 0.016f, 0, 0f, 6, 10); b.pop()
         for (side in -1..1 step 2) { b.push(); b.translate(0.12f, -0.07f, side * 0.1f); b.rotate(side * 25f, 1f, 0f, 0f); b.blob(0f, 0f, 0f, 0.065f, 0.014f, 0.04f, 0, 0f, 5, 10); b.pop() }
         b.blob(-0.47f, 0f, 0f, 0.055f, 0.013f, 0.14f, 0, 0f, 5, 12)
-        return b.build()
-    }
-
-    /**
-     * Montgolfière (repère : centre de l'objet à l'origine, y en haut, hauteur [BALLOON_H]) : enveloppe en douze fuseaux
-     * bombés aux couleurs de l'île, jupe, cordes, brûleur, nacelle tressée et deux sacs de lest.
-     */
-    private fun buildBalloon(): IMesh {
-        val b = IB()
-        // profil de l'enveloppe, de la bouche au sommet
-        val ys = floatArrayOf(-0.27f, -0.23f, -0.17f, -0.09f, 0.01f, 0.13f, 0.25f, 0.36f, 0.46f, 0.55f, 0.62f, 0.67f, 0.70f, 0.71f)
-        val rs = floatArrayOf(0.13f, 0.16f, 0.22f, 0.31f, 0.39f, 0.45f, 0.47f, 0.465f, 0.43f, 0.37f, 0.29f, 0.2f, 0.1f, 0f)
-        val gores = 12; val gc = 5
-        val cols = intArrayOf(0xF2705E, 0xFFF3DD, 0x3BB7AE, 0xFFF3DD, 0xF6C54A, 0xFFF3DD)
-        val rows = ys.size
-        for (g in 0 until gores) {
-            val p = FloatArray(rows * gc * 3); val ref = FloatArray(rows * gc * 3)
-            val c = rgb(cols[g % cols.size])
-            for (i in 0 until rows) {
-                val v = i / (rows - 1f)
-                for (j in 0 until gc) {
-                    val u = j / (gc - 1f)
-                    val a = (g + u) / gores * TAU
-                    // (sin(π) est un tout petit négatif en flottant : sans le plancher, la puissance donnerait NaN au sommet)
-                    val puff = 1f + 0.05f * sin(PI.toFloat() * u) * sin(PI.toFloat() * v).coerceAtLeast(0f).pow(0.6f)
-                    val r = rs[i] * puff
-                    val q = i * gc + j
-                    p[q * 3] = cos(a) * r; p[q * 3 + 1] = ys[i]; p[q * 3 + 2] = sin(a) * r
-                    // normale de référence : pente du profil (vers le haut au sommet)
-                    val dyp = ys[min(rows - 1, i + 1)] - ys[max(0, i - 1)]; val drp = rs[min(rows - 1, i + 1)] - rs[max(0, i - 1)]
-                    var nr = dyp; var ny = -drp
-                    if (rs[i] < 1e-5f) { nr = 0f; ny = 1f }
-                    ref[q * 3] = cos(a) * nr; ref[q * 3 + 1] = ny; ref[q * 3 + 2] = sin(a) * nr
-                }
-            }
-            b.col(c[0], c[1], c[2]); b.ao = 1f
-            b.grid(rows, gc, p, ref, null, false)
-        }
-        // couronne, jupe, cordes, brûleur
-        b.hex(0xFFF3DD); b.blob(0f, 0.705f, 0f, 0.07f, 0.025f, 0.07f, 0, 0f, 5, 12)
-        b.hex(0xD9574A); b.lathe(floatArrayOf(-0.335f, -0.3f, -0.265f), floatArrayOf(0.115f, 0.125f, 0.135f), 16)
-        b.hex(0x6B4A2E)
-        for (k in 0 until 4) {
-            val a = PI.toFloat() / 4f + k * PI.toFloat() / 2f
-            b.tube(cos(a) * 0.115f, -0.33f, sin(a) * 0.115f, cos(a) * 0.11f, -0.5f, sin(a) * 0.11f, 0.008f, 0.008f, 5, false)
-        }
-        b.hex(0x5A5F69); b.lathe(floatArrayOf(BURNER_Y - 0.03f, BURNER_Y, BURNER_Y + 0.025f), floatArrayOf(0.03f, 0.04f, 0.028f), 12)
-        // nacelle tressée et son rebord
-        b.mat(fuzz = 0.6f)
-        b.push(); b.translate(0f, -0.6f, 0f)
-        b.rbox(0.12f, 0.09f, 0.12f, 0.03f, 3) { _, y, _ -> if (((y + 0.1f) * 55f).toInt() % 2 == 0) b.hex(0xCB8C4F) else b.hex(0xB67641); b.ao = 1f }
-        b.pop()
-        b.mat()
-        b.hex(0x8A5530); b.push(); b.translate(0f, -0.505f, 0f); b.rbox(0.13f, 0.018f, 0.13f, 0.016f, 2); b.pop()
-        b.hex(0xE8D5A6); b.mat(fuzz = 0.4f)
-        for (side in -1..1 step 2) b.blob(side * 0.138f, -0.585f, 0.02f, 0.03f, 0.042f, 0.03f, 9, 0.05f, 6, 10)
-        b.mat()
         return b.build()
     }
 

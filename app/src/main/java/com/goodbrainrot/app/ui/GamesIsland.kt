@@ -536,8 +536,7 @@ private fun GamesIsland2D(onOpenActivity: (String) -> Unit, onBack: () -> Unit) 
 // ---------------------------------------------------------------------------------------------------------------
 // L'île aux jeux en 3D : la même île, en vraie 3D animée (voir ui/island). Les étiquettes restent celles de Compose ; elles
 // suivent la projection de leur lieu à chaque image. Toucher l'île vise le lieu (rayon jusqu'au sol), il rebondit,
-// étincelle, puis le jeu s'ouvre. Une montgolfière posée en bas de l'écran sert de manette : la tirer fait tourner l'île
-// autour de son centre (gauche / droite) et monter ou descendre le regard (haut / bas). Le décor réagit au doigt.
+// étincelle, puis le jeu s'ouvre. Le point de vue ne bouge pas. Le décor réagit au doigt.
 // ---------------------------------------------------------------------------------------------------------------
 
 /** [stackColumn] sans allocation (appelée à chaque image) : [order] sert de tableau de travail ; [n] premiers de [idx]. */
@@ -548,75 +547,6 @@ private fun stackColumnInPlace(ys: FloatArray, idx: IntArray, n: Int, order: Int
     for (k in 0 until n) { val i = order[k]; ys[i] = maxOf(ys[i], minY, prev + gap); prev = ys[i] }
     var next = Float.POSITIVE_INFINITY
     for (k in n - 1 downTo 0) { val i = order[k]; ys[i] = minOf(ys[i], maxY, next - gap); next = ys[i] }
-}
-
-/**
- * Manette « montgolfière » : décalage du doigt (pixels), position affichée du ballon (ressort au lâcher), vitesses de
- * rotation (degrés/s) avec accélération et inertie, brûleur, retour au point de vue d'origine (double tape).
- */
-private class IslandOrbit {
-    var dragging = false
-    var rawX = 0f; var rawY = 0f
-    var offX = 0f; var offY = 0f; var velX = 0f; var velY = 0f
-    // (chaque retour sur l'île repart de la vue d'origine : le point de vue n'est pas gardé)
-    var yaw = 0f
-    var pitch = com.goodbrainrot.app.ui.island.IslandCam.PITCH
-    var yawVel = 0f; var pitchVel = 0f
-    var burn = 0f; var puffAt = 0L
-    var resetAt = 0L; var resetYaw = 0f; var resetPitch = 0f
-    var last = 0L
-
-    /** Avance d'une image ([now] en ms) ; [radius] : course maximale du ballon (pixels). */
-    fun step(now: Long, radius: Float) {
-        val dt = if (last == 0L) 0.016f else ((now - last) / 1000f).coerceIn(0f, 0.05f)
-        last = now
-        if (dragging) {
-            // course élastique : le ballon suit le doigt puis résiste au bord
-            val len = kotlin.math.sqrt(rawX * rawX + rawY * rawY)
-            val k = if (len > 1e-3f) radius * kotlin.math.tanh(len / radius) / len else 0f
-            offX = rawX * k; offY = rawY * k; velX = 0f; velY = 0f
-        } else {
-            // retour au repos : ressort un peu rebondissant
-            val ks = 130f; val c = 2f * 0.55f * kotlin.math.sqrt(ks)
-            velX += (-ks * offX - c * velX) * dt; velY += (-ks * offY - c * velY) * dt
-            offX += velX * dt; offY += velY * dt
-        }
-        val vx = offX / radius; val vy = offY / radius
-        fun shape(v: Float): Float {
-            val a = ((kotlin.math.abs(v) - 0.1f) / 0.85f).coerceIn(0f, 1f)
-            return kotlin.math.sign(v) * a.toDouble().pow(1.35).toFloat()
-        }
-        val tYaw = if (dragging) -shape(vx) * 90f else 0f
-        val tPitch = if (dragging) -shape(vy) * 50f else 0f
-        val tau = if (dragging) 0.16f else 0.5f
-        val f = 1f - kotlin.math.exp(-dt / tau)
-        yawVel += (tYaw - yawVel) * f; pitchVel += (tPitch - pitchVel) * f
-        if (resetAt != 0L) {
-            val u = ((now - resetAt) / 850f).coerceIn(0f, 1f)
-            val e = u * u * (3f - 2f * u)
-            yaw = resetYaw * (1f - e)
-            pitch = resetPitch + (com.goodbrainrot.app.ui.island.IslandCam.PITCH - resetPitch) * e
-            yawVel = 0f; pitchVel = 0f
-            if (u >= 1f) resetAt = 0L
-        } else {
-            yaw += yawVel * dt; pitch += pitchVel * dt
-        }
-        val pMin = com.goodbrainrot.app.ui.island.IslandCam.PITCH_MIN; val pMax = com.goodbrainrot.app.ui.island.IslandCam.PITCH_MAX
-        if (pitch < pMin) { pitch = pMin; if (pitchVel < 0f) pitchVel = 0f }
-        if (pitch > pMax) { pitch = pMax; if (pitchVel > 0f) pitchVel = 0f }
-        if (yaw > 180f) yaw -= 360f
-        if (yaw < -180f) yaw += 360f
-        // brûleur : flamme pendant qu'on tire, petite bouffée à la tape
-        val mag = kotlin.math.sqrt(vx * vx + vy * vy)
-        var tb = if (dragging && mag > 0.15f) 0.55f + 0.45f * kotlin.math.min(1f, mag) else 0f
-        if (puffAt != 0L && now - puffAt < 380L) tb = maxOf(tb, 1f)
-        burn += (tb - burn) * (1f - kotlin.math.exp(-dt / (if (tb > burn) 0.06f else 0.35f)))
-    }
-
-    fun startReset(now: Long) {
-        var y = yaw % 360f; if (y > 180f) y -= 360f; if (y < -180f) y += 360f
-        resetYaw = y; resetPitch = pitch; resetAt = now
-    }
 }
 
 private fun distToSegment(px: Float, py: Float, ax: Float, ay: Float, bx: Float, by: Float): Float {
@@ -739,7 +669,6 @@ private fun GamesIsland3D(onOpenActivity: (String) -> Unit, onBack: () -> Unit, 
         if (selected < 0) { trip.go(to, android.os.SystemClock.uptimeMillis()); com.goodbrainrot.app.Haptics.tap(context); com.goodbrainrot.app.audio.Sfx.play("gz_swish", 0.35f, 0.8f) }
     }
     val sailNow by rememberUpdatedState(sail)
-    val orbit = remember { IslandOrbit() }
     com.goodbrainrot.app.ui.fx.UseTilt()
 
     // l'heure du téléphone donne la lumière de l'île (voir IslandDay) ; elle change si lentement qu'on la relit de temps en temps
@@ -775,7 +704,6 @@ private fun GamesIsland3D(onOpenActivity: (String) -> Unit, onBack: () -> Unit, 
     ) {
         BoxWithConstraints(Modifier.fillMaxSize().pointerInput(Unit) {
             // glisser de côté, même en partant d'une étiquette ou de la flèche : on passe d'une île à l'autre
-            // (la montgolfière garde son geste à elle)
             // (jamais relancé en route : un doigt posé pendant qu'une île se prépare resterait « tenu », et les lieux ne répondraient plus)
             var sum = 0f; var held = false
             detectHorizontalDragGestures(
@@ -814,21 +742,13 @@ private fun GamesIsland3D(onOpenActivity: (String) -> Unit, onBack: () -> Unit, 
                 leftEdge = maxOf(reg[0], cx - isl - 14f * px) + slide; rightEdge = minOf(reg[2], cx + isl + 14f * px) + slide
                 pillMinX = areaL + 6f * px; pillMaxX = areaR - 6f * px
             }
-            // montgolfière : en bas au milieu (portrait), en bas à droite dans la mer libre (paysage), au-dessus de la barre de gestes
-            val balloonH = (if (landscape) 80f else 92f) * px
-            val balloonX = if (landscape) w - rightI - 64f * px else w / 2f
-            val balloonY = h - botI - (if (landscape) 10f else 12f) * px - balloonH / 2f
-            val touch = 112f * px
-            val stickR = 44f * px
             val labelPadPx = (30f * pillScale + 7f * pillScale + 4f) * px
-            val reservePx = if (landscape) 0f else balloonH + 18f * px
+            val reservePx = if (landscape) 0f else 74f * px   // en bas, la flèche en bois vers l'île voisine
             androidx.compose.runtime.SideEffect {
                 sync.region = floatArrayOf(reg[0] / w, reg[1] / h, reg[2] / w, reg[3] / h)
                 sync.landscape = landscape
                 sync.labelPad = labelPadPx / h
                 sync.reserve = reservePx / h
-                sync.bX = balloonX / w; sync.bY = balloonY / h; sync.bH = balloonH / h
-                sync.balloonOn = true
             }
 
             // ---- projection des lieux (une fois par image, partagée par les étiquettes et le toucher) ----
@@ -886,9 +806,7 @@ private fun GamesIsland3D(onOpenActivity: (String) -> Unit, onBack: () -> Unit, 
                         // (un peu plus d'air autour des flèches, s'il y a la place)
                         fun air(n: Int, y0: Float, y1: Float) = if (k == 0 || n < 2) gap else (gap + 9f * px).coerceAtMost(maxOf(gap, (y1 - y0) / (n - 1)))
                         stackColumnInPlace(labelYs, colL, nl, order, air(nl, areaT + 98f * px + half, areaB - half - 4f * px), areaT + (if (k > 0) (if (w / px < 720f) 76f else 98f) else 58f) * px + half, areaB - half - 4f * px)
-                        // (loin de la première île, une étiquette qui atteindrait la montgolfière s'arrête au-dessus de sa zone de toucher)
-                        val clear = k > 0 && rightEdge + 180f * px * pillScale > balloonX - 56f * px
-                        val low = if (clear) balloonY - 56f * px - half else areaB - half - 4f * px
+                        val low = areaB - half - 4f * px
                         stackColumnInPlace(labelYs, colR, nr, order, air(nr, areaT + half + 6f * px, low), areaT + half + 6f * px, low)
                     }
                     // étiquettes posées sur l'île : de la plus proche à la plus lointaine, chacune monte au-dessus de celles
@@ -945,7 +863,7 @@ private fun GamesIsland3D(onOpenActivity: (String) -> Unit, onBack: () -> Unit, 
                 // (calculé DANS l'image : les étiquettes se posent à l'instant où la scène 3D dessine)
                 while (true) androidx.compose.runtime.withFrameMillis {
                     val now = android.os.SystemClock.uptimeMillis()
-                    orbit.step(now, stickR); trip.step(now)
+                    trip.step(now)
                     sync.trip = if (islands) trip.pos else 0f
                     day.mood = (trip.pos - 1f).coerceIn(0f, 1f).let { it * it * (3f - 2f * it) }
                     val bits = (if (sync.eastReady) 2 else 0) or (if (sync.wonderReady) 4 else 0)
@@ -953,11 +871,7 @@ private fun GamesIsland3D(onOpenActivity: (String) -> Unit, onBack: () -> Unit, 
                     val at = if (trip.still || kotlin.math.abs(trip.pos - trip.goal) < 0.015f) trip.isle else -1
                     if (at != here) here = at
                     sync.tiltX = com.goodbrainrot.app.ui.fx.Tilt.x.floatValue; sync.tiltY = com.goodbrainrot.app.ui.fx.Tilt.y.floatValue
-                    sync.yaw = orbit.yaw; sync.pitch = orbit.pitch
                     // (vers le bas, le ballon ne descend que de 3 dp : la nacelle reste au-dessus de la barre de gestes)
-                    sync.bDx = orbit.offX / h; sync.bDy = (if (orbit.offY > 0f) minOf(orbit.offY * 0.3f, 3f * px) else orbit.offY) / h
-                    sync.bRoll = -16f * orbit.offX / stickR; sync.bTilt = 9f * orbit.offY / stickR
-                    sync.bBurn = orbit.burn; sync.dragging = orbit.dragging
                     tick.value = now
                     if (!introDone && sync.readyAt != 0L && sync.intro(now) >= 0.72f) introDone = true
                     if (!mistGone && sync.readyAt != 0L && sync.intro(now) >= 1f) mistGone = true
@@ -1162,57 +1076,6 @@ private fun GamesIsland3D(onOpenActivity: (String) -> Unit, onBack: () -> Unit, 
                     ) { sail(to.toFloat()) }
                 }
             }
-
-            // ---- montgolfière : zone de toucher (le ballon est dessiné par la scène 3D) ----
-            val balloonLabel = stringResource(R.string.island_balloon)
-            Box(
-                Modifier
-                    .offset { IntOffset((balloonX - touch / 2f).roundToInt(), (balloonY - touch / 2f).roundToInt()) }
-                    .size(with(density) { touch.toDp() })
-                    .semantics { contentDescription = balloonLabel }
-                    .pointerInput(Unit) {
-                        var lastUp = 0L
-                        awaitEachGesture {
-                            val down = awaitFirstDown(requireUnconsumed = false)
-                            down.consume()
-                            val t0 = android.os.SystemClock.uptimeMillis()
-                            if (sync.readyAt == 0L || sync.intro(t0) < 1f) {
-                                if (sync.readyAt != 0L && sync.skipAt == 0L) sync.skipAt = t0
-                                return@awaitEachGesture
-                            }
-                            var moved = false
-                            orbit.rawX = 0f; orbit.rawY = 0f
-                            while (true) {
-                                val ev = awaitPointerEvent()
-                                val c = ev.changes.firstOrNull { it.id == down.id } ?: break
-                                if (!c.pressed) { c.consume(); break }
-                                val dx = c.position.x - down.position.x; val dy = c.position.y - down.position.y
-                                if (!moved && dx * dx + dy * dy > viewConfiguration.touchSlop * viewConfiguration.touchSlop) {
-                                    moved = true
-                                    orbit.dragging = true; orbit.resetAt = 0L
-                                    com.goodbrainrot.app.Haptics.tap(context)
-                                    com.goodbrainrot.app.audio.Sfx.play("gt_flame_ignite", 0.22f, 1.15f)
-                                }
-                                if (moved) { orbit.rawX = dx; orbit.rawY = dy }
-                                c.consume()
-                            }
-                            orbit.dragging = false
-                            val now = android.os.SystemClock.uptimeMillis()
-                            if (!moved && now - t0 < 450L) {
-                                com.goodbrainrot.app.Haptics.tap(context)
-                                orbit.puffAt = now; sync.bHopAt = now
-                                if (now - lastUp < 380L) {
-                                    // double tape : retour au point de vue d'origine
-                                    orbit.startReset(now); lastUp = 0L
-                                    com.goodbrainrot.app.audio.Sfx.play("gz_swish", 0.3f, 0.9f)
-                                } else {
-                                    lastUp = now
-                                    com.goodbrainrot.app.audio.Sfx.play("gt_flame_ignite", 0.18f, 1.3f)
-                                }
-                            }
-                        }
-                    }
-            )
 
             // ---- En-tête : bouton retour, enseigne en bois ----
             Row(

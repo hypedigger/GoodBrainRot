@@ -10,12 +10,10 @@ import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.material3.Switch
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -31,7 +29,6 @@ import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.SpanStyle
@@ -40,28 +37,22 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.ui.zIndex
-import com.goodbrainrot.app.MainActivity
 import com.goodbrainrot.app.R
 import com.goodbrainrot.app.data.Profiles
 import com.goodbrainrot.app.Settings
-import com.goodbrainrot.app.applyBabyMode
 import com.goodbrainrot.app.audio.BrainRotSfx
-import com.goodbrainrot.app.findActivity
 import com.goodbrainrot.app.ui.theme.CreepsterFamily
 import com.goodbrainrot.app.ui.theme.DeepRainbow
 import kotlinx.coroutines.TimeoutCancellationException
 import com.goodbrainrot.app.ui.mascot.HomeMascot
 import com.goodbrainrot.app.ui.party.Birthday
 import com.goodbrainrot.app.ui.party.PartyReveal
-import com.goodbrainrot.app.ui.mascot.WardrobeButton
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withTimeout
 
 @Composable
 fun HomeScreen(onOpenActivity: (String) -> Unit, onOpenOptions: () -> Unit) {
     val babyMode by Settings.babyMode
-    val activity = LocalContext.current.findActivity()
     var showProfile by remember { mutableStateOf(false) }
     val profileVersion by Profiles.version
     val party = com.goodbrainrot.app.ui.party.rememberPartyDay()      // son anniversaire : le gâteau passe devant tout
@@ -101,159 +92,28 @@ fun HomeScreen(onOpenActivity: (String) -> Unit, onOpenOptions: () -> Unit) {
             )
         }
     }
-    // Espace parents (partie à part) : icône à droite du titre
-    val parents: @Composable () -> Unit = {
-        HoldGate(
-            requireHold = babyMode,
-            hint = stringResource(R.string.parent_gate_hint_parents),
-            onActivate = { onOpenActivity(Routes.PARENTS) },
-            modifier = Modifier.size(48.dp)
-        ) {
-            Image(
-                painter = painterResource(R.drawable.ic_chart),
-                contentDescription = stringResource(R.string.parents_title),
-                modifier = Modifier.size(34.dp)
-            )
-        }
-    }
-    // Interrupteur baby mode (tap pour activer, appui long 3 s pour désactiver).
-    // Zone tactile de 48 dp de haut (l'interrupteur seul n'en fait que 32).
-    val babySwitch: @Composable (Modifier, Boolean) -> Unit = { m, showLabel ->
-        HoldGate(
-            requireHold = babyMode,
-            hint = stringResource(R.string.baby_mode_off_hint),
-            onActivate = {
-                val newValue = !Settings.babyMode.value
-                val main = activity as? MainActivity
-                if (main != null) {
-                    // l'activité suit l'épinglage réel et prévient si la demande n'aboutit pas
-                    main.setBabyModeFromUi(newValue)
-                } else {
-                    Settings.setBabyMode(newValue)
-                    activity?.applyBabyMode(newValue)
-                }
-            },
-            modifier = m.heightIn(min = 48.dp)
-        ) {
-            val zombie by ZombieState.active
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Image(
-                    painter = painterResource(if (zombie) R.drawable.zombie_brain else R.drawable.ic_baby),
-                    contentDescription = if (showLabel) null else stringResource(R.string.baby_mode_label),
-                    modifier = Modifier.padding(end = 6.dp).size(26.dp)
-                )
-                if (showLabel) Text(
-                    text = stringResource(R.string.baby_mode_label), maxLines = 1,
-                    fontSize = if (androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp < 370) 14.sp else 18.sp     // petit téléphone : le russe est long
-                )
-                Switch(
-                    checked = babyMode,
-                    onCheckedChange = null,
-                    modifier = Modifier.padding(start = if (showLabel) 12.dp else 4.dp)
-                )
-            }
-        }
-    }
-    // Numéro de version, sur l'écran de démarrage (pour vérifier la version installée).
-    val version: @Composable (Modifier) -> Unit = { m ->
-        Text(
-            text = "v${com.goodbrainrot.app.BuildConfig.VERSION_NAME}",
-            fontSize = 12.sp / LocalDensity.current.fontScale,   // un repère, pas un texte à lire : il ne grandit pas avec la police
-            color = Color(0xFF7A7286),
-            maxLines = 1, softWrap = false,
-            modifier = m
-        )
-    }
-
     // Décor du matin au crayon + ballons qui montent (on peut les éclater) : voir MenuBackdrop.
     MenuBackdrop(MenuTheme.HOME) { BoxWithConstraints(Modifier.fillMaxSize()) {
-        val compact = minOf(maxWidth, maxHeight) < 370.dp   // petit téléphone
-        val wide = maxWidth > maxHeight && maxWidth >= 900.dp   // tablette couchée : la mascotte dans la marge, à gauche des tuiles
-        val large = maxWidth >= 600.dp      // tablette : les tuiles au milieu de l'écran
-        if (maxWidth > maxHeight && maxHeight < 500.dp) {
-            // Téléphone tenu en paysage : tout l'en-tête sur UNE ligne (réglages, titre, profil, mode bébé, parents),
-            // pour laisser la hauteur aux six tuiles (empilé comme en portrait, il n'en restait que des bandes).
-            // Le prénom de l'enfant garde toujours sa place : « Mode bébé » se réduit d'abord à son dessin, puis le titre au logo.
-            val showTitle = maxWidth >= 690.dp
-            val showLabel = maxWidth >= 860.dp
-            Column(modifier = Modifier.fillMaxSize().padding(horizontal = 16.dp, vertical = 8.dp)) {
-                Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp).menuGlass(20.dp).padding(horizontal = 6.dp, vertical = 2.dp)) {
-                    gear()
-                    BrainHeader(modifier = Modifier.padding(start = 4.dp), showTitle = showTitle)
-                    ProfileBar(onClick = { showProfile = true }, modifier = Modifier.weight(1f).padding(start = 12.dp))
-                    PurseChip(Modifier.padding(horizontal = 10.dp)) { onOpenActivity(Routes.album()) }
-                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                        babySwitch(Modifier, showLabel)
-                        version(Modifier)
-                    }
-                    parents()
+        // Une seule ligne en haut (l'enfant, sa bourse, le rouage), et toute la place aux tuiles. Le mode bébé et l'espace
+        // parents sont dans les réglages ; la garde-robe s'ouvre en touchant la mascotte.
+        val roomy = maxWidth >= 760.dp      // le titre de l'appli, quand il y a la place
+        val large = minOf(maxWidth, maxHeight) >= 600.dp
+        val edge = if (large) 24.dp else if (maxHeight < 370.dp) 8.dp else 14.dp
+        Column(Modifier.fillMaxSize().padding(horizontal = edge, vertical = if (maxWidth > maxHeight && !large) 6.dp else edge)) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth().padding(bottom = if (large) 14.dp else 6.dp)) {
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.weight(1f)) {
+                    ProfileBar(onClick = { showProfile = true }, modifier = Modifier.weight(1f, fill = false).widthIn(max = 300.dp))
+                    PurseChip(height = if (large) 60.dp else 50.dp) { onOpenActivity(Routes.album()) }
                 }
-                Row(Modifier.fillMaxWidth().weight(1f), verticalAlignment = Alignment.Bottom) {
-                    Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.padding(end = 10.dp)) {
-                        // (assez haut pour le chapeau le plus grand : l'image 3D passe devant les boutons)
-                        WardrobeButton(Modifier.padding(bottom = if (compact) 40.dp else 56.dp)) { onOpenActivity(Routes.WARDROBE) }
-                        HomeMascot(size = if (compact) 92.dp else 112.dp, quiet = quiet)
-                    }
-                    MenuGrid(
-                        entries = hubs, centerLastRow = true,
-                        modifier = Modifier.weight(1f).fillMaxHeight(),
-                        centerVertically = true,
-                        arriving = if (docked) null else Routes.PARTY, onPlace = { place = it },
-                        onOpen = onOpenActivity
-                    )
-                }
+                if (roomy) BrainHeader()
+                Box(Modifier.menuGlass(26.dp)) { gear() }
             }
-        } else Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(16.dp)
-        ) {
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(bottom = 8.dp)
-                    .menuGlass(20.dp)
-                    .padding(horizontal = 4.dp, vertical = 2.dp)
-            ) {
-                Box(Modifier.align(Alignment.CenterStart)) { gear() }
-                BrainHeader(modifier = Modifier.align(Alignment.Center))
-                Box(Modifier.align(Alignment.CenterEnd)) { parents() }
-            }
-
-            // l'enfant qui joue, et sa bourse à côté de son prénom (elle ouvre l'album)
-            Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth().padding(bottom = 10.dp)) {
-                ProfileBar(onClick = { showProfile = true }, modifier = Modifier.weight(1f))
-                PurseChip(Modifier.padding(start = 10.dp), height = 56.dp) { onOpenActivity(Routes.album()) }
-            }
-
-            // Les six tuiles tiennent toujours au-dessus de la barre du bas : elles rétrécissent
-            // au lieu de défiler quand la hauteur manque (petit écran, grande police).
-            MenuGrid(
-                entries = hubs, centerLastRow = true,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .weight(1f)
-                    .padding(start = if (wide) 205.dp else 0.dp),     // tablette couchée : la mascotte garde sa marge, elle ne couvre aucune tuile
-                centerVertically = large,
+            HomeTiles(
+                hubs = hubs, star = Routes.HUB_GAMES, modifier = Modifier.fillMaxWidth().weight(1f),
                 arriving = if (docked) null else Routes.PARTY, onPlace = { place = it },
+                mascot = { size, m -> HomeMascot(size = size, quiet = quiet, modifier = m) { onOpenActivity(Routes.WARDROBE) } },
                 onOpen = onOpenActivity
             )
-
-            // la mascotte, debout à côté de la barre du bas (elle ne couvre rien)
-            Row(verticalAlignment = Alignment.Bottom, modifier = Modifier.align(Alignment.CenterHorizontally).padding(top = 6.dp)) {
-                if (!wide) HomeMascot(size = if (large) 150.dp else if (compact) 88.dp else 104.dp, quiet = quiet, modifier = Modifier.padding(end = 12.dp))
-                Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(5.dp), modifier = Modifier.zIndex(1f)) {
-                    if (!wide) WardrobeButton { onOpenActivity(Routes.WARDROBE) }
-                    Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.menuGlass(24.dp).padding(horizontal = 14.dp).padding(bottom = 5.dp)) {
-                        babySwitch(Modifier, true)
-                        version(Modifier)
-                    }
-                }
-            }
-        }
-        if (wide && maxHeight >= 500.dp) Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.align(Alignment.BottomStart).padding(start = 30.dp, bottom = 12.dp)) {
-            WardrobeButton(Modifier.padding(bottom = 88.dp)) { onOpenActivity(Routes.WARDROBE) }
-            HomeMascot(size = 190.dp, quiet = quiet)
         }
         if (reveal) PartyReveal(hubs.first(), { place }, onDock = { docked = true }, onDone = { Birthday.seen(); reveal = false })
     } }
@@ -261,7 +121,7 @@ fun HomeScreen(onOpenActivity: (String) -> Unit, onOpenOptions: () -> Unit) {
 
 /** Logo + titre, avec l'easter egg « zombie » au bout de 10 tapes. */
 @Composable
-private fun BrainHeader(modifier: Modifier = Modifier, showTitle: Boolean = true) {
+internal fun BrainHeader(modifier: Modifier = Modifier, showTitle: Boolean = true) {
     val zombie by ZombieState.active
     var taps by remember { mutableIntStateOf(0) }
     val shrink by animateFloatAsState(

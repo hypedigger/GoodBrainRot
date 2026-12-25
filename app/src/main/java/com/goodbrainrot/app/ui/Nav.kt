@@ -409,6 +409,7 @@ fun AppNavHost() {
             OptionsScreen(
                 initialTab = backStackEntry.arguments?.getString("tab") ?: OptionsTab.GENERAL,
                 onOpenCredits = { openActivity(Routes.CREDITS) },
+                onOpenParents = { openActivity(Routes.PARENTS) },
                 onBack = back
             )
         }
