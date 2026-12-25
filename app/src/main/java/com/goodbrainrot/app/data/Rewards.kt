@@ -66,6 +66,8 @@ object Rewards {
     fun ball(things: Int, counted: Int): Int = 40 + (things / 10).coerceAtMost(40) + 8 * counted.coerceAtMost(6)
     /** Un lieu avalé tout entier (Le trou gourmand) : autant que Roulacolle, pour une partie aussi longue. */
     fun hole(things: Int, counted: Int): Int = 40 + (things / 6).coerceAtMost(40) + 8 * counted.coerceAtMost(6)
+    /** Mine de rien : une descente ; surtout les galeries finies, un peu le score. */
+    fun mine(score: Int, galleries: Int): Int = 10 + (score / 150).coerceAtMost(40) + 20 * galleries.coerceAtMost(4)
     /** Boîte à matières : une réaction découverte, payée une seule fois par enfant. Le reste du jeu ne rapporte rien. */
     const val WONDER = 20
     /** Un dinosaure à la maison : première éclosion d'une espèce, puis chaque chose apprise ; une seule fois par enfant. */
