@@ -20,10 +20,10 @@ vec2 pit(vec3 p) {
 """
     fun objVs() = BallShaders.HEAD + """
 layout(location=0) in vec3 aPos; layout(location=1) in vec4 aNrm; layout(location=2) in vec4 aCol; layout(location=3) in vec4 aMat;
-layout(location=4) in vec4 iPos; layout(location=5) in vec4 iRot; layout(location=6) in vec4 iTint; layout(location=7) in vec2 iFx;
+layout(location=4) in vec4 iPos; layout(location=5) in vec4 iRot; layout(location=6) in vec4 iTint; layout(location=7) in vec3 iFx;
 """ + BallShaders.TURN + """
 uniform mat4 uVP; uniform mat4 uSh; uniform float uBias;
-out vec3 vP; out vec3 vN; out vec4 vC; out vec4 vM; out vec4 vS; out vec3 vL; out vec3 vK;
+out vec3 vP; out vec3 vN; out vec4 vC; out vec4 vM; out vec4 vS; out vec3 vL; out vec3 vK; out float vA;
 void main() {
   vec3 l = aPos * iPos.w; l.y *= 1.0 + iFx.x; l.xz *= 1.0 - iFx.x * 0.45;
   vec3 p = turn(iRot, l) + iPos.xyz; vec3 n = turn(iRot, aNrm.xyz);
@@ -31,20 +31,22 @@ void main() {
   vec3 c = aCol.rgb * mix(vec3(1.0), iTint.rgb, aMat.x);
   vC = vec4(c * c, aCol.a); vM = vec4(aNrm.w, aMat.z, aMat.y, iFx.y);
   vS = uSh * vec4(p + n * uBias, 1.0);
-  gl_Position = uVP * vec4(p, 1.0);
+  // iFx.z : 0, dessiné comme les autres ; -1, à part (ici, seule son ombre compte) ; au-dessus, son opacité
+  vA = iFx.z; gl_Position = iFx.z < 0.0 ? vec4(2.0, 2.0, 2.0, 1.0) : uVP * vec4(p, 1.0);
 }
 """
-    /** [see] : variante des grands objets, qui deviennent un tamis quand ils cachent le trou. */
+    /** [see] : variante des grands objets qui cachent le trou, vraiment transparents. uPass 0 : profondeur et netteté ; 1 : couleur, o.a = opacité. */
     fun objFs(soft: Boolean, see: Boolean) = top(soft) + """
-in vec3 vP; in vec3 vN; in vec4 vC; in vec4 vM; in vec4 vS; in vec3 vL; in vec3 vK; out vec4 o; uniform float uNight; uniform sampler2D uTex;
+in vec3 vP; in vec3 vN; in vec4 vC; in vec4 vM; in vec4 vS; in vec3 vL; in vec3 vK; out vec4 o; uniform float uNight; uniform sampler2D uTex;${if (see) " in float vA; uniform float uPass; uniform float uSeeK;" else ""}
 void main() {
 ${if (see) """
-  vec3 ax = uBall.xyz - uEye; float al = length(ax); ax /= al; vec3 e = vP - uEye; float t = dot(e, ax);
-  if (vM.w < 1.5 && vP.y > 0.0 && t < al - uBall.w * 0.4) {
-    float r = length(e - ax * t); float w = uBall.w * 1.9 * mix(0.6, 1.0, t / al); float hide = max((1.0 - smoothstep(w * 0.55, w, r)) * smoothstep(0.4, 2.2, (al - t) / uBall.w), 1.0 - smoothstep(0.50, 0.68, t / al));
-    float b = fract(52.9829189 * fract(dot(floor(gl_FragCoord.xy), vec2(0.06711056, 0.00583715))));   // bruit sans motif : pas d'anneaux
-    if (hide * 1.02 > b) discard;
-  }""" else ""}
+  float op = vA;
+  if (uSeeK > 0.0) {
+    vec3 ax = uBall.xyz - uEye; float al = length(ax); ax /= al; vec3 e = vP - uEye; float t = dot(e, ax); float r = length(e - ax * t); float w = uBall.w * 1.9 * mix(0.6, 1.0, t / al);
+    op *= 1.0 - uSeeK * max((1.0 - smoothstep(w * 0.55, w, r)) * smoothstep(0.4, 2.2, (al - t) / uBall.w), 1.0 - smoothstep(0.50, 0.68, t / al));
+  }
+  if (op < 0.01) discard;
+  if (uPass < 0.5) { o = vec4(0.0, 0.0, 0.0, mix(1.0, finish(vec3(0.0), vP).a, op)); return; }""" else ""}
   vec3 k = abs(vK); float dist = length(vP - uEye) / uFocus.x;
   vec2 uv = k.y > max(k.x, k.z) ? vL.xz : (k.x > k.z ? vL.zy : vL.xy);
   vec4 g0 = texture(uTex, uv * 0.55); vec4 g1 = texture(uTex, uv * 2.3 + 0.37);
@@ -55,7 +57,7 @@ ${if (see) """
   vec3 c = light(alb, n, vP, vC.a * q.y, vM.x * 0.42, vM.y * 0.22, shade(vS) * q.x, 0.0, vM.z * mix(0.45, 1.0, uNight));
   c *= mix(1.0, 0.55 + 0.45 * q.x, step(0.0001, deep)) * exp(-deep * 0.62);
   c += (alb * 0.6 + 0.10) * (vM.w > 1.5 ? vM.w - 2.0 : vM.w) * uSunC;
-  o = finish(c, vP); o.a = mix(o.a, 1.0, smoothstep(0.0, 0.3, deep));
+  o = finish(c, vP); o.a = mix(o.a, 1.0, smoothstep(0.0, 0.3, deep));${if (see) " o.a = op;" else ""}
 }
 """
     // ------------------------------------------------------------------ le bord et la paroi du trou (maillage de rayon 1)
