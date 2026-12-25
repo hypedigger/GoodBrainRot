@@ -27,7 +27,7 @@ UA = {"User-Agent": "Mozilla/5.0"}
 FREESOUND = {
     "pillow1": 388035, "pillow2": 872227, "pillow3": 582114, "pillow4": 728541, "pillow5": 640869, "pillow6": 640870,
     "splat": 495118, "steps_out": 624169, "steps_in": 326543, "drop": 792927,
-    "elastic": 708182, "gymband": 689246, "trampoline": 593480, "swish": 496188, "slow_swish": 349698,
+    "elastic": 708182, "gymband": 689246, "trampoline": 593480, "swish": 496188,
     "frog_small": 802737, "frog_deep": 251938, "frog_ribbit": 536759,
     "burner": 243763, "fire": 260555, "cloth": 391945, "unfurl": 637534, "canopy": 393056, "creak": 664929,
     "slurp": 728585, "tongue": 691911, "fizz": 382634, "falling": 842984, "gust": 726317,
@@ -179,7 +179,7 @@ def play(table, kind, midi, seconds, cents=0.0, db=0.0, attack=.004, release=.25
 
 def harp(n, s=1.6, db=0., dark=5200): return play(HARP, "harp", n, s, 8, db, .001, s * .6, dark)
 def pizz(n, s=1.0, db=0., dark=3600): return play(PIZZ, "pizz", n, s, 0, db, .001, s * .6, dark)
-def bow(table, kind, n, s, db=0., rise=.35, fall=.6, dark=4200): return play(table, kind, n, s, 0, db, rise, fall, dark)
+def bow(table, kind, n, s, db=0., rise=.35, fall=.6, dark=4200): return play(table, kind, n, s, -17 if table is CELLI and n in (50, 51, 52, 53) else 0, db, rise, fall, dark)
 
 
 # mi bémol 4 = 63 ; gamme du jeu : mi b, fa, sol, si b, do
@@ -210,7 +210,7 @@ def lands():
         m = Mix(.42); m.put(unit(cushion(k)), 0, 0)
         d = tune(vs("drum", "rr1" if k % 2 else "rr2"), 12 + [0, 1, 0, 2, 1, 2][k])[:int(.26 * R)]      # la peau grave d'un tambour, montée d'une octave : le poids que les petits haut-parleurs rendent
         m.put(fade(lp(unit(d), 700), .003, .18), .002, -6); m.put(feet(k), .001, -11)
-        puff = lp(hp(unit(tune(fs("slow_swish", .5 + .12 * k, .95 + .12 * k), -2 + k % 3)), 220), 1700); m.put(shape(puff, [(0, 0), (.05, 1), (.14, .6), (.34, 0)]), .006, -9)      # l'air chassé du coussin
+        puff = lp(hp(unit(tune(fs(*[("cloth", .1, .55), ("unfurl", 1.2, 1.65), ("falling", 1.6, 2.05)][k % 3]), -2 + k % 4)), 220), 1700); m.put(shape(puff, [(0, 0), (.05, 1), (.14, .6), (.34, 0)]), .006, -9)      # l'air chassé du coussin
         if k in (1, 4): m.put(lp(unit(fs("drop", .085, .2), .01), 3000), .05, -17)
         save(f"land_{k + 1}", m, -25, q=2, top=7000)
 
@@ -220,7 +220,7 @@ def pushes():
     for k, n in enumerate((EB3, G3, F3, BB3 - 0, EB3, G3)):
         m = Mix(.52); e = fs("elastic", 0, .5); e = bend(tune(e, n - 48), [-5, 0, 1.5, 2.5, 3]); e = lp(hp(unit(e), 110), [1500, 1300, 1700, 1200, 1800, 1400][k])
         m.put(shape(e, [(0, 0), (.012, 1), (.07, .62), (.20, .16), (.34, 0)]), .045, -1.5)
-        w = fs(*[("swish", 0, .45), ("slow_swish", .55, 1.05), ("cloth", .12, .55), ("slow_swish", .85, 1.35), ("swish", .02, .45), ("slow_swish", .35, .85)][k])
+        w = fs(*[("swish", 0, .45), ("unfurl", 1.12, 1.6), ("cloth", .12, .55), ("falling", 1.0, 1.45), ("canopy", .30, .72), ("falling", 2.6, 3.05)][k])
         w = lp(hp(unit(w), 260), 3400); m.put(shape(w, [(0, 0), (.06, .5), (.13, 1), (.24, .45), (.40, 0)]), .05, [-7, -8, -7, -9, -8, -8][k])
         save(f"push_{k + 1}", m, -22, q=2, top=6500)
 
@@ -269,7 +269,7 @@ def spring():
     for k in (0, 1):
         m = Mix(1.7, True); m.put(unit(cushion(3 + 2 * k)), 0, -1); b = bend(tune(fs("gymband", 0, .9), 10 + 2 * k), [-6, -1, 2, 5, 8, 10]); m.put(shape(lp(hp(unit(b), 95), 1500), [(0, .4), (.03, 1), (.3, .6), (.6, 0)]), .03, -1)
         t = fs("trampoline", *((1.05, 1.6) if k == 0 else (3.0, 3.55))); m.put(lp(hp(unit(onset(t)), 200), 3000), .02, -11, .2)
-        w = bend(fs("slow_swish", .2, 1.7), [0, 5, 10, 12]); m.put(shape(lp(hp(unit(w), 300), 3800), [(0, 0), (.22, 1), (.5, .5), (.9, 0)]), .06, -7, -.2)
+        w = bend(fs("falling", .5, 2.2), [0, 5, 10, 12]); m.put(shape(lp(hp(unit(w), 300), 3800), [(0, 0), (.22, 1), (.5, .5), (.9, 0)]), .06, -7, -.2)
         for i, n in enumerate((EB4, G4, BB4, C5, EB5) if k == 0 else (F4, BB4, C5, EB5, F5)): m.put(harp(n, 1.2), .10 + .055 * i, -5.5 + .7 * i, -.5 + .22 * i)
         save(f"spring_{k + 1}", m.air(.7, .14), -16, top=8000, ends=(.002, .4))
 
@@ -295,8 +295,8 @@ def rocket():
 
 
 def clouds():
-    m = Mix(.95); f = fs("fizz", 1.2, 2.3); m.put(shape(lp(hp(unit(f), 500), 4800), [(0, 0), (.05, 1), (.3, .5), (.9, 0)]), 0, -3); m.put(shape(bend(lp(hp(unit(fs("slow_swish", .5, 1.5)), 200), 2200), [0, -3, -8]), [(0, 0), (.12, 1), (.6, 0)]), .02, -1); save("melt", m, -24, q=2, top=6500, ends=(.004, .25))
-    m = Mix(.95); w = bend(fs("slow_swish", .3, 1.3), [-2, 2, -1]); m.put(shape(lp(hp(unit(w), 180), 2400), [(0, 0), (.25, 1), (.8, 0)]), 0, 0); m.put(shape(unit(fs("creak", .75, 1.6)), [(0, 0), (.1, 1), (.6, 0)]), .05, -16); save("drift", m, -25, q=2, top=5000, ends=(.01, .3))
+    m = Mix(.95); f = fs("fizz", 1.2, 2.3); m.put(shape(lp(hp(unit(f), 500), 4800), [(0, 0), (.05, 1), (.3, .5), (.9, 0)]), 0, -3); m.put(shape(bend(lp(hp(unit(fs("falling", 1.5, 2.6)), 200), 2200), [0, -3, -8]), [(0, 0), (.12, 1), (.6, 0)]), .02, -1); save("melt", m, -24, q=2, top=6500, ends=(.004, .25))
+    m = Mix(.95); w = bend(fs("falling", 3.0, 4.2), [-2, 4, -1]); m.put(shape(lp(hp(unit(w), 180), 2400), [(0, 0), (.25, 1), (.8, 0)]), 0, 0); save("drift", m, -25, q=2, top=5000, ends=(.01, .3))
 
 
 def station():
