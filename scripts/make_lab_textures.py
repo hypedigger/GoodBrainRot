@@ -130,8 +130,17 @@ def froth():
     wall = np.clip((w1 - w0) / (2.2 * R * R) * 2.2, 0, 1).reshape(n, n); dome = np.sqrt(np.clip(1 - (d0 / (R * 1.25)) ** 2, 0, 1)).reshape(n, n); lift = R.reshape(n, n); H = lift * dome * 1.0 + 0.5 * lift * np.clip(wall * 3, 0, 1) ** 0.5; H = ndi.gaussian_filter(H, 0.7, mode="wrap"); g = slope(H, 0.62); B = np.clip(np.clip(wall * 2.4, 0, 1) ** 0.6 * (0.35 + 0.65 * dome), 0, 1); B = ndi.gaussian_filter(B, 0.5, mode="wrap")
     out("froth", [g[0], g[1], B], 90); q = np.stack([g[0], g[1], B], -1).reshape(512, 2, 512, 2, 3).mean((1, 3)); out("foam", [q[..., 0], q[..., 1], q[..., 2]], 90)
 
+def billow():
+    """Soft overlapping lumps, like whipped cream: the union of round domes of three sizes. R, G: slope, B: height."""
+    n = 512; r = rng(307); H = np.zeros((n, n)); yy, xx = np.mgrid[0:n, 0:n]
+    for R, want, up in ((74, 26, 1.0), (46, 70, 0.92), (27, 190, 0.80)):
+        for _ in range(want):
+            x, y, k = r.random() * n, r.random() * n, R * (0.8 + 0.45 * r.random()); dx = (xx - x + n / 2) % n - n / 2; dy = (yy - y + n / 2) % n - n / 2; d = np.hypot(dx, dy * (0.85 + 0.3 * r.random())) / k; h = up * (0.55 + 0.45 * k / 90) * np.sqrt(np.clip(1 - d * d, 0, 1)); H = np.maximum(H, h) + 0.05 * np.minimum(H, h)
+    H = ndi.gaussian_filter(H, 3.2, mode="wrap"); H = norm(H, 0.2, 99.9); g = [(np.roll(H, -1, a) - np.roll(H, 1, a)) * 0.5 * n / 2.4 * 0.15 / 4 + 0.5 for a in (1, 0)]; print("billow slope", np.abs(g[0] - 0.5).max()); out("billow", [g[0], g[1], H], 92)
+
 if __name__ == "__main__":
     os.makedirs(OUT, exist_ok=True)
     if not ONLY or "bench" in ONLY: bench()
     if not ONLY or "small" in ONLY: small()
     if not ONLY or "froth" in ONLY: froth()
+    if not ONLY or "billow" in ONLY: billow()

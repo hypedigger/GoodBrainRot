@@ -104,10 +104,15 @@ vec4 cubic(sampler2D m, vec2 u) { vec2 s = vec2(textureSize(m, 0)); vec2 p = u *
   return (textureLod(m, a, 0.0) * g0.x + textureLod(m, vec2(b.x, a.y), 0.0) * g1.x) * g0.y + (textureLod(m, vec2(a.x, b.y), 0.0) * g0.x + textureLod(m, b, 0.0) * g1.x) * g1.y; }
 """
     /** Un quadrillage posé sur l'établi et le volcan : [uBase] donne le relief dessous (normale, hauteur), [uFoam] l'épaisseur montrée (négative : rien), sa pente, la trace mouillée. */
-    const val FOAM_VS = HEAD + CUBIC + """
-layout(location = 0) in vec2 aG; uniform mat4 uVP; uniform vec4 uGrid; uniform vec4 uFoamK; uniform sampler2D uFoam; uniform sampler2D uBase; out vec3 vW; out vec2 vG; out float vH; out vec3 vB;
+    private const val PUFF = """
+uniform sampler2D uBillow; uniform sampler2D uFlow;
+/** Les gros bourrelets : pente (xy) et hauteur (z, en dm). Ils avancent avec le courant et s'arrêtent avec lui. */
+vec3 puffs(vec2 q, vec2 g, float thick, float t) { vec2 v = (texture(uFlow, g).rg - 0.5) * 2.0; v = sign(v) * max(abs(v) - 0.01, 0.0) * 0.75; float ph = t * 0.8; float a = fract(ph), b = fract(ph + 0.5); float w = abs(2.0 * a - 1.0); vec3 p = textureLod(uBillow, (q - v * (a - 0.5)) / 2.4, 0.0).rgb, r = textureLod(uBillow, (q - v * (b - 0.5)) / 2.4, 0.0).rgb; vec3 m = mix(p, r, smoothstep(-0.35, 0.35, (2.0 * w - 1.0) * 1.35 + (r.b - p.b) * 0.8)); float k = smoothstep(0.0, 0.16, thick); return vec3((m.rg - 0.5) * 7.4 * k, (m.b - 0.30) * 0.278 * k); }
+"""
+    const val FOAM_VS = HEAD + CUBIC + PUFF + """
+layout(location = 0) in vec2 aG; uniform mat4 uVP; uniform vec4 uGrid; uniform vec4 uFoamK; uniform float uTime; uniform sampler2D uFoam; uniform sampler2D uBase; out vec3 vW; out vec2 vG; out float vH; out vec3 vB;
 void main() {
-  vG = aG; vec4 b = textureLod(uBase, aG, 0.0); vec2 q = uGrid.xy + aG / uGrid.zw; vec3 n = normalize(b.xyz); vec3 p = q.y <= uFoamK.x ? vec3(q.x, b.w, q.y) : vec3(q.x, uFoamK.x - q.y, uFoamK.x + b.w); float d = cubic(uFoam, aG).r; vH = d; vB = n; vW = p + n * d; gl_Position = uVP * vec4(vW, 1.0);
+  vG = aG; vec4 b = textureLod(uBase, aG, 0.0); vec2 q = uGrid.xy + aG / uGrid.zw; vec3 n = normalize(b.xyz); vec3 p = q.y <= uFoamK.x ? vec3(q.x, b.w, q.y) : vec3(q.x, uFoamK.x - q.y, uFoamK.x + b.w); float d = cubic(uFoam, aG).r; vH = d; if (d > 0.0) d += puffs(q, aG, d, uTime).z; vB = n; vW = p + n * d; gl_Position = uVP * vec4(vW, 1.0);
 }
 """
     /**
@@ -115,28 +120,28 @@ void main() {
      * fait bulle par bulle (la plus bombée l'emporte), on les voit donc éclater et se reformer. Laiteuse, la lumière y entre : le relief des
      * bulles compte pour les reflets, à peine pour l'ombre. La couleur se tient dans les creux.
      */
-    fun foamFs(soft: Boolean) = HEAD + (if (soft) "#define SOFT\n" else "") + CUBIC + FRAME + ENV + LIT + """
-const float K = 0.72, J = 1.65; uniform sampler2D uDye; uniform sampler2D uFlow; uniform sampler2D uFoam; uniform sampler2D uFroth; uniform vec4 uFoamK; in vec3 vW; in vec2 vG; in float vH; in vec3 vB; out vec4 o;
+    fun foamFs(soft: Boolean) = HEAD + (if (soft) "#define SOFT\n" else "") + CUBIC + PUFF + FRAME + ENV + LIT + """
+const float K = 1.35, J = 2.1; uniform sampler2D uDye; uniform sampler2D uFoam; uniform sampler2D uFroth; uniform vec4 uFoamK; in vec3 vW; in vec2 vG; in float vH; in vec3 vB; out vec4 o;
 vec3 relay(vec2 a, vec2 b, float w) { vec3 p = texture(uFroth, a).rgb, q = texture(uFroth, b).rgb; return mix(p, q, smoothstep(-0.16, 0.16, (2.0 * w - 1.0) * 1.2 + (q.b - p.b) * 0.5)); }
 void main() {
-  if (vH < -0.045) discard; vec4 f = cubic(uFoam, vG); vec3 nb = normalize(vB); vec3 T1 = normalize(vec3(1.0, 0.0, 0.0) - nb * nb.x); vec3 T2 = cross(T1, nb); vec3 g = normalize(nb - T1 * f.g - T2 * f.b);
-  vec3 col = texture(uDye, vG).rgb; vec4 fl = texture(uFlow, vG); vec2 v = (fl.rg - 0.5) * 2.0; v = sign(v) * max(abs(v) - 0.01, 0.0); float age = fl.b;
-  float ph = uTime * 0.55; vec3 V3 = (T1 * v.x + T2 * v.y) * 0.42; float a = fract(ph), b = fract(ph + 0.5); float w = abs(2.0 * a - 1.0); w += 4.0 * w * (1.0 - w) * (texture(uFroth, vW.xz * 0.045 + vW.y * 0.031).b - 0.62 + 0.25 * (1.0 - age)); float ia = floor(ph) * 0.37, ib = floor(ph + 0.5) * 0.37 + 0.18;
+  if (vH < -0.035) discard; vec4 f = cubic(uFoam, vG); vec2 gq = uGrid.xy + vG / uGrid.zw; vec3 pf = puffs(gq, vG, max(f.r, 0.0), uTime); vec3 nb = normalize(vB); vec3 T1 = normalize(vec3(1.0, 0.0, 0.0) - nb * nb.x); vec3 T2 = cross(T1, nb); vec3 g = normalize(nb - T1 * (f.g + pf.x) - T2 * (f.b + pf.y)); float puff = clamp(pf.z / 0.278 + 0.30, 0.0, 1.0);
+  vec3 col = texture(uDye, vG).rgb; col *= col; vec4 fl = texture(uFlow, vG); vec2 v = (fl.rg - 0.5) * 2.0; v = sign(v) * max(abs(v) - 0.01, 0.0); float age = fl.b;
+  float ph = uTime * 0.45; vec3 V3 = (T1 * v.x + T2 * v.y) * 0.42; float a = fract(ph), b = fract(ph + 0.5); float w = abs(2.0 * a - 1.0); float ia = floor(ph) * 0.37, ib = floor(ph + 0.5) * 0.37 + 0.18;
   vec3 p1 = vW - V3 * (a - 0.5) + ia, p2 = vW - V3 * (b - 0.5) + ib; vec3 pw = pow(abs(g), vec3(7.0)); pw = max(pw / (pw.x + pw.y + pw.z) - 0.10, 0.0); pw /= pw.x + pw.y + pw.z;
   vec3 slo = vec3(0.0); float dome = 0.0;
   if (pw.x > 0.0) { vec3 t = relay(p1.zy * K, p2.zy * J, w); vec2 s = t.rg - 0.5; slo += vec3(0.0, s.y, s.x) * pw.x; dome += t.b * pw.x; }
   if (pw.y > 0.0) { vec3 t = relay(p1.xz * K, p2.xz * J, w); vec2 s = t.rg - 0.5; slo += vec3(s.x, 0.0, s.y) * pw.y; dome += t.b * pw.y; }
   if (pw.z > 0.0) { vec3 t = relay(p1.xy * K, p2.xy * J, w); vec2 s = t.rg - 0.5; slo += vec3(s.x, s.y, 0.0) * pw.z; dome += t.b * pw.z; }
-  if (vH < -0.045 + 0.060 * (1.0 - dome)) discard;                                    // le bord finit par des bulles entières
-  float fp = length(fwidth(vW)) * 34.0; slo /= 1.0 + fp * fp;
-  vec3 n = normalize(g - slo * 2.4); vec3 nd = normalize(g - slo * 0.75); float gap = 1.0 - smoothstep(0.22, 0.86, dome); float thin = 1.0 - smoothstep(0.02, 0.13, f.r);
-  col *= col; vec3 milk = mix(vec3(0.90, 0.885, 0.86), col, 0.40 + 0.14 * thin); vec3 deep = mix(milk, col * 0.92, 0.72); vec3 alb = mix(milk, deep, clamp(gap * 0.80 + 0.08 * age, 0.0, 1.0));
-  float ao = (0.62 + 0.38 * smoothstep(0.0, 0.75, dome)) * (0.60 + 0.40 * smoothstep(-0.02, 0.12, f.r)); float tight; vec4 by = near4(vW, tight);
-  vec3 V = normalize(uEye - vW), L = uKey.xyz, H = normalize(L + V); float nl = dot(nd, L); float sh = shade(vW, g); vec3 key = uKeyC * pool(vW); float wrap = max((nl + 0.45) / 1.45, 0.0); wrap *= wrap;
-  vec3 c = alb * (key * wrap * mix(0.12, 1.0, sh) * (0.72 + 0.28 * dome) * 0.66 + sky(nd) * ao * 0.95 + lamps(vW, nd, 0.4));
-  // la lumière traverse les bords minces et ressort teintée
-  float through = pow(max(dot(V, -normalize(L + g * 0.5)), 0.0), 2.0) * 0.30 + thin * 0.20 * max(dot(g, L) * 0.5 + 0.5, 0.0); c += mix(col, milk, 0.35) * key * through * (0.35 + 0.65 * sh);
-  float nv = max(dot(n, V), 0.16); float F = 0.028 + 0.75 * pow(1.0 - nv, 5.0); c += env(reflect(-V, n), 0.10) * F * ao * 1.7; float nh = max(dot(n, H), 0.0); c += key * sh * (pow(nh, 140.0) * 0.55 + pow(nh, 22.0) * 0.05) * smoothstep(0.3, 0.8, dome);
+  float fp = length(fwidth(vW)) * 30.0; slo /= 1.0 + fp * fp; vec3 n = normalize(g - slo * 2.2); vec3 nd = normalize(g - slo * 0.95);
+  // blanche ; le colorant court en rubans et en marbrures, plus larges près du cratère, et se perd dans le blanc vers les bords
+  vec2 mq = gq - v * 0.42 * (a - 0.5); vec3 m1 = texture(uBillow, mq / 1.35 + 0.3).rgb; vec3 m2 = texture(uBillow, mq / 0.62 + (m1.rg - 0.5) * 0.9).rgb; float ink = texture(uFlow, vG + (m1.rg - 0.5) * 0.55 * uGrid.zw).a; ink *= smoothstep(0.02, 0.16, ink) ; float mar = (m1.b - 0.5) * 0.42 + (m2.b - 0.5) * 0.30; float bead = (0.62 - dome) * 0.34;
+  float ri = smoothstep(0.40, 0.60, ink + mar + bead); ri *= smoothstep(0.03, 0.12, ink); float halo = smoothstep(0.10, 0.60, ink + mar * 0.5) * 0.13;
+  vec3 white = vec3(0.80, 0.86, 0.95); vec3 dye = mix(white, max(col * 1.04 - 0.012, 0.004), mix(0.90, 1.0, smoothstep(0.9, 0.3, dome))); vec3 alb = mix(mix(white, white * mix(vec3(1.0), col, 0.8), halo), dye, ri);
+  float thin = 1.0 - smoothstep(0.02, 0.13, f.r); float ao = (0.74 + 0.26 * smoothstep(0.0, 0.75, dome)) * (0.62 + 0.38 * smoothstep(-0.02, 0.12, f.r)) * (0.40 + 0.60 * smoothstep(0.02, 0.60, puff)); float tight; vec4 by = near4(vW, tight);
+  vec3 V = normalize(uEye - vW), L = uKey.xyz, H = normalize(L + V); float nl = dot(nd, L); float sh = shade(vW, g); vec3 key = uKeyC * pool(vW) * vec3(0.90, 1.0, 1.12); float wrap = max((nl + 0.35) / 1.35, 0.0); wrap *= wrap;
+  vec3 c = alb * (key * wrap * mix(0.10, 1.0, sh) * (0.66 + 0.34 * dome) * 0.64 + sky(nd) * ao * 0.95 + lamps(vW, nd, 0.4));
+  float through = pow(max(dot(V, -normalize(L + g * 0.5)), 0.0), 2.0) * 0.22 + thin * 0.10 * max(dot(g, L) * 0.5 + 0.5, 0.0); c += alb * key * through * (0.35 + 0.65 * sh);
+  float nv = max(dot(n, V), 0.16); float F = 0.028 + 0.75 * pow(1.0 - nv, 5.0); c += env(reflect(-V, n), 0.10) * F * ao * 1.3; float nh = max(dot(n, H), 0.0); c += key * sh * (pow(nh, 160.0) * 0.32 + pow(nh, 22.0) * 0.02) * smoothstep(0.3, 0.8, dome);
   o = vec4(film(c), coc(vW));
 }
 """
@@ -191,8 +196,8 @@ void main() {
   float r = length(vP); int k = int(vK.x + 0.5); if (r > 1.0) discard; vec3 n = vec3(vP, sqrt(max(1.0 - r * r, 0.0))); vec3 fw = normalize(cross(uRt, uUp)); vec3 N = normalize(uRt * n.x + uUp * n.y + fw * n.z); vec3 col = vC.rgb * vC.rgb; float e = smoothstep(1.0, 0.86, r);
   if (k == 0) { vec3 c = col * (sky(N) + uKeyC * max(dot(N, uKey.xyz) * 0.7 + 0.3, 0.0)); o = vec4(film(c), 1.0) * e * vC.a; }                                                              // grain, mousse
   else if (k == 1) { vec3 V = normalize(uEye - vW); vec3 R = reflect(-V, N); float F = 0.05 + 0.95 * pow(1.0 - max(dot(N, V), 0.0), 4.0); vec3 c = col * (sky(N) * 0.6 + uKeyC * 0.25) + env(R, 0.05) * F + uKeyC * pow(max(dot(N, normalize(uKey.xyz + V)), 0.0), 160.0) * 3.0; o = vec4(film(c), 0.55 + 0.45 * F) * e * vC.a; o.rgb = film(c) * (0.55 + 0.45 * F) * e * vC.a; }  // goutte
-  else if (k == 2) { vec3 V = normalize(uEye - vW); float nv = n.z; float F = 0.03 + 0.97 * pow(1.0 - nv, 2.6); vec3 fr = 0.72 + 0.28 * cos(6.2832 * (vec3(0.0, 0.33, 0.67) + 1.1 * nv + 0.35 * vP.y)); vec3 c = env(reflect(-V, N), 0.03) * F * fr * 1.5 + sky(N) * F * mix(vec3(1.0), col, 0.5) * 0.7; float s1 = pow(max(dot(N, normalize(uKey.xyz + V)), 0.0), 260.0), s2 = pow(max(dot(vec3(-N.x, -N.y, N.z), normalize(uKey.xyz + V)), 0.0), 120.0); c += uKeyC * (s1 * 3.0 + s2 * 0.35); float a = clamp(F * 0.62 + 0.05 + s1, 0.0, 1.0); c += vK.w * mix(vec3(0.9), col, 0.35) * (sky(N) + uKeyC * 0.42) * 0.62; o = vec4(film(c) * clamp(a + 0.45 * F + s2, 0.0, 1.0), a) * e * vC.a; }  // bulle
-  else if (k == 4) { vec3 t = texture(uMat, vec3(vP * 0.13 + vK.w, 3.0)).rgb; float q = r + 0.10 * sin(atan(vP.y, vP.x) * 3.0 + vK.w * 40.0) + 0.05 * sin(atan(vP.y, vP.x) * 7.0 + vK.w * 90.0) + (0.6 - t.b) * 0.14; float cover = 1.0 - smoothstep(0.80, 0.90, q); if (cover <= 0.0) discard; N = normalize(N - uRt * (t.r - 0.5) * 0.7 - uUp * (t.g - 0.5) * 0.7); vec3 V = normalize(uEye - vW); vec3 milk = mix(vec3(0.90, 0.885, 0.86), col, 0.42); vec3 alb = mix(milk, col * 0.9, 0.45 * (1.0 - smoothstep(0.2, 0.8, t.b))); float wr = max((dot(N, uKey.xyz) + 0.45) / 1.45, 0.0); vec3 c = alb * (uKeyC * wr * wr * 0.66 + sky(N) * 0.95) + env(reflect(-V, N), 0.12) * 0.05 + uKeyC * pow(max(dot(N, normalize(uKey.xyz + V)), 0.0), 90.0) * 0.4; o = vec4(film(c), 1.0) * cover * vC.a; }  // écume
+  else if (k == 2) { vec3 V = normalize(uEye - vW); float nv = n.z; float F = 0.04 + 0.96 * pow(1.0 - nv, 2.2); float th = 1.5 * nv + 0.55 * vP.y + 0.25 * sin(vP.x * 3.0 + vK.w * 9.0) + vK.w * 3.0; vec3 fr = 0.5 + 0.5 * cos(6.2832 * (th + vec3(0.0, 0.33, 0.67))); vec3 c = env(reflect(-V, N), 0.03) * F * (0.35 + 1.3 * fr) * 1.5 + (sky(N) + uKeyC * 0.10) * F * mix(vec3(0.75), fr * 1.4, 0.60) * 0.9; vec3 H = normalize(uKey.xyz + V); float s1 = pow(max(dot(N, H), 0.0), 240.0), s2 = pow(max(dot(vec3(-N.x, -N.y, N.z), H), 0.0), 90.0); vec2 wq = (vP - vec2(-0.42, 0.44)) * mat2(0.92, 0.38, -0.38, 0.92); float win = smoothstep(0.17, 0.13, abs(wq.x)) * smoothstep(0.13, 0.09, abs(wq.y)) * smoothstep(0.012, 0.03, abs(wq.x)); c += uKeyC * (s1 * 3.0 + s2 * 0.45) + vec3(0.9, 1.0, 1.2) * win * 0.55; float rim = smoothstep(0.80, 0.93, r) * smoothstep(1.0, 0.95, r); float a = clamp(F * 0.80 + 0.10 + rim * 0.25 + s1 + win * 0.40, 0.0, 1.0); o = vec4(film(c + sky(N) * 0.05) * clamp(a + 0.22 * F + s2 * 0.5, 0.0, 1.0), a) * e * vC.a; }  // bulle
+  else if (k == 4) { vec3 t = texture(uMat, vec3(vP * 0.13 + vK.w, 3.0)).rgb; float q = r + 0.10 * sin(atan(vP.y, vP.x) * 3.0 + vK.w * 40.0) + 0.05 * sin(atan(vP.y, vP.x) * 7.0 + vK.w * 90.0) + (0.6 - t.b) * 0.14; float cover = 1.0 - smoothstep(0.80, 0.90, q); if (cover <= 0.0) discard; N = normalize(N - uRt * (t.r - 0.5) * 0.7 - uUp * (t.g - 0.5) * 0.7); vec3 V = normalize(uEye - vW); vec3 alb = mix(vec3(0.80, 0.86, 0.95), col * 0.95, fract(vK.w * 7.3) < 0.45 ? 0.92 : 0.05); float wr = max((dot(N, uKey.xyz) + 0.45) / 1.45, 0.0); vec3 c = alb * (uKeyC * wr * wr * 0.66 + sky(N) * 0.95) + env(reflect(-V, N), 0.12) * 0.05 + uKeyC * pow(max(dot(N, normalize(uKey.xyz + V)), 0.0), 90.0) * 0.4; o = vec4(film(c), 1.0) * cover * vC.a; }  // écume
   else { float g = exp(-r * r * 4.0) - 0.0183; o = vec4(vC.rgb * g * vC.a, 0.0); }                                                                                                                 // lueur
 }
 """
