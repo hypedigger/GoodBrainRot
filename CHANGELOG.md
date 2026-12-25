@@ -1,5 +1,17 @@
 # Nouveautés — GoodBrainRot
 
+## 8.1 — 2026-12-25
+- **Le petit laboratoire :** quatre expériences à toucher, à rater et à recommencer. Le volcan de mousse, les aimants et la limaille de fer, l'arc-en-ciel du prisme, et ce qui flotte ou ce qui coule.
+- **À la maison :** une carte explique comment refaire certaines expériences pour de vrai, avec un grand.
+
+## 8.0 — 2026-12-25
+- **Une troisième île, l'île aux merveilles.** Elle flotte au large, reliée par un chemin de galets : le nid du dragon y a déménagé, avec quatre nouveaux jeux autour de lui.
+- **Balai volant :** un jeune magicien traverse des ruines, des bois et des châteaux ; on garde le doigt posé pour monter, on le lève pour descendre.
+- **Soleil et Lune :** deux joueurs face à face sur le même écran, chacun avec des questions à son niveau.
+- **La machine à billes :** on pose des rails et des tambours, on lâche la bille et on regarde.
+- **Le trou gourmand :** un trou qui avale la ville, des miettes jusqu'au château, et tout revient à la fin.
+- **Cubidoo et Roulacolle :** ce qui cache le personnage ou la boule devient transparent en douceur, sans petits points.
+
 ## 7.9 — 2026-12-25
 - **L'arène change de monde.** Finis les jouets en plastique : de vrais animaux au pelage doux se retrouvent dans une clairière de forêt, au soleil, ou la nuit dans un jardin aux lanternes.
 - **Fougère, champignon, pomme de pin :** les copains se chamaillent avec ce qu'ils trouvent dans la forêt, et tout le monde finit par rire.
