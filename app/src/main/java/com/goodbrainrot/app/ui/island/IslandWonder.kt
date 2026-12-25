@@ -53,7 +53,8 @@ internal object WonderWorld {
     /** Étiquette, légende, zone de toucher et rebond de chaque emplacement (monde). */
     val PLACES = Array(Slot.entries.size) { i ->
         val s = Slot.entries[i]
-        IslandWorld.Place(floatArrayOf(X + s.x, s.tipY, Z + s.tipZ), floatArrayOf(X + s.x * 1.04f, s.dotY, Z + s.z),
+        IslandWorld.Place(floatArrayOf(X + s.x - (if (s == Slot.MARBLE) 0.22f else 0f), s.tipY, Z + s.tipZ),   // (son nom reste à l'écart de la sphère)
+             floatArrayOf(X + s.x * 1.04f, s.dotY, Z + s.z),
             floatArrayOf(X + s.x, GRASS, Z + s.z, s.r), floatArrayOf(s.x, GRASS, s.z))
     }
 
