@@ -209,7 +209,7 @@ fun AppNavHost() {
     val babyMode by Settings.babyMode
     val currentEntry by navController.currentBackStackEntryAsState()
     val route = currentEntry?.destination?.route
-    androidx.compose.runtime.LaunchedEffect(route) { FramePacer.onScreen(menu = route in CALM_ROUTES); PaperFold.open = route in CALM_ROUTES || route == Routes.HUB_GAMES }
+    androidx.compose.runtime.LaunchedEffect(route) { FramePacer.onScreen(menu = route in CALM_ROUTES); com.goodbrainrot.app.audio.Sfx.inGame = route != null && route != Routes.SPLASH && route !in CALM_ROUTES; PaperFold.open = route in CALM_ROUTES || route == Routes.HUB_GAMES }
     BackHandler(enabled = babyMode && currentEntry != null && navController.previousBackStackEntry == null) { }
 
     // l'écran suivant est là tout de suite ; par-dessus, l'ancien se replie comme du papier (voir PaperFold), sinon un fondu très court
