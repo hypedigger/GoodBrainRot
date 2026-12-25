@@ -11,8 +11,8 @@ import kotlin.math.sin
 private const val TAU = 6.2831853f
 
 /** La monture de la loupe : un anneau de laiton, une bague et un manche de bois tourné, vers le bas à droite. Le verre a pour rayon 1. */
-internal fun loupe(b: MB = MB()): SMesh {
-    b.clear(); val brass = rgb(0xC79A4A); val dark = rgb(0x8C6428); val wood = rgb(0x8A5230)
+internal fun loupe(b: MB = MB(), brass: FloatArray = rgb(0xC79A4A), wood: FloatArray = rgb(0x8A5230)): SMesh {
+    b.clear(); val dark = rgb(0x8C6428)
     fun ring(r: Float, w: Float, z: Float, c: FloatArray, gloss: Float) { val n = 72; val p = FloatArray((n + 1) * 3); for (i in 0..n) { val a = i * TAU / n; p[i * 3] = cos(a) * r; p[i * 3 + 1] = sin(a) * r; p[i * 3 + 2] = z }; b.wild(SMOOTH, gloss) { b.paint(c); b.rope(p, w, w, 14, 1) } }
     ring(1.045f, 0.075f, 0f, brass, 0.55f); ring(0.985f, 0.030f, 0.055f, dark, 0.45f); ring(1.095f, 0.028f, 0.055f, rgb(0xDDB668), 0.55f)
     b.push(); b.rotate(-132f, 0f, 0f, 1f); b.translate(0f, 1.10f, 0f)

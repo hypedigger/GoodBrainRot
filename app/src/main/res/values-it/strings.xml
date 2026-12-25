@@ -692,6 +692,11 @@
     <string name="sleuth_reread">Rileggi</string>
     <string name="sleuth_solved">Mistero risolto!</string>
     <string name="sleuth_again">Un altro mistero</string>
+    <string name="sleuth_chapter">Capitolo %1$d</string>
+    <string name="sleuth_locked">Non ancora aperto</string>
+    <string name="sleuth_gift_glass">Una bella lente!</string>
+    <string name="sleuth_gift_hat">Un cappello da detective!</string>
+    <string name="sleuth_gift_badge">Un distintivo da detective!</string>
     <!-- /sleuth -->
     <!-- Pop-up books and evening story -->
     <string name="stories_title">Libri animati</string>

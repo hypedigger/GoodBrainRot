@@ -40,7 +40,7 @@ internal sealed class Touch { data class At(val spot: Spot) : Touch(); data obje
  * l'histoire ; ici on la joue. Toutes les demandes passent par [ask], pour n'arriver qu'entre deux images.
  */
 internal class SleuthScene(picture: (String) -> STex?) : ForestScene("Sleuth", picture) {
-    private lateinit var trifles: Trifles; private lateinit var glass: SMesh; private lateinit var desk: SMesh; private lateinit var tools: SMesh
+    private lateinit var trifles: Trifles; private lateinit var glass: SMesh; private lateinit var gear: Gear; private lateinit var desk: SMesh; private lateinit var tools: SMesh
     @Volatile private var place: Place? = null; @Volatile private var tale: Tale? = null; private var far: Backdrop? = null; private val fars = HashMap<String, Backdrop>()
     private val asked = ConcurrentLinkedQueue<() -> Unit>()
     private fun ask(block: () -> Unit) { asked.add(block) }
@@ -56,8 +56,8 @@ internal class SleuthScene(picture: (String) -> STex?) : ForestScene("Sleuth", p
         ask { cast = null }
         later { val b = MB(); val old = place; val oldTale = tale; val home = if (old?.site == c.affair.site && old.site != Site.POND) old else site(b, c.affair.site, c.affair); val story = stage(b, c.affair, home); val f = synchronized(fars) { fars.getOrPut(home.painting) { Backdrop(picture, home.painting, home.horizon) } }
             if (home !== old) warm(home.all); warm(story.all)
-            ask { if (old != null && old !== home) old.all.forEach { it.free(gen) }; oldTale?.all?.forEach { it.free(gen) }; place = home; tale = story; far = f; cast = new; mode = PLACE; act = Act.WAIT; sorry = false; t = 0f; lit = 1f; open.fill(0f); goal.fill(0f); from = null; joke = null; note = 0f; sweep()
-                if (viewH > viewW) home.marks.friendTall.let { wx = it[0]; wz = it[1] } else home.marks.friend.let { wx = it[0]; wz = it[1] } } }
+            ask { if (old != null && old !== home) old.all.forEach { it.free(gen) }; oldTale?.all?.forEach { it.free(gen) }; place = home; tale = story; far = f; cast = new; mode = PLACE; act = Act.WAIT; sorry = false; gift = -1; t = 0f; lit = 1f; open.fill(0f); goal.fill(0f); from = null; joke = null; note = 0f; sweep()
+                if (viewH > viewW) story.marks.friendTall.let { wx = it[0]; wz = it[1] } else story.marks.friend.let { wx = it[0]; wz = it[1] } } }
         hire(new.witness, new.sleeper, *new.suspects.toTypedArray())
     }
     private var guests: List<Actor> = emptyList()
@@ -101,7 +101,7 @@ internal class SleuthScene(picture: (String) -> STex?) : ForestScene("Sleuth", p
     /** Le farceur arrive, tout penaud. */
     fun reveal() = ask { mode = PLACE; phase = Phase.GONE; go(Act.REVEAL); focus = null; joke = null; note = 0f; goal.fill(0f); who = null }
     /** La chose sort de sa cachette ([s] null : le farceur la tenait) et revient à sa place. */
-    fun feast(s: Spot?) = ask { val k = place ?: return@ask; mode = PLACE; go(Act.FEAST); phase = Phase.HOME; goal.fill(0f); if (s != null) goal[s.ordinal] = 1f; focus = null; joke = null; note = 0f; from = if (s != null) k.mouth(s) else floatArrayOf(k.marks.feast[0], 0.6f, k.marks.feast[1] + 0.25f); round = 0; snd("gz_swish", 0.6f, 0.9f) }
+    fun feast(s: Spot?) = ask { val k = place ?: return@ask; mode = PLACE; go(Act.FEAST); phase = Phase.HOME; goal.fill(0f); if (s != null) goal[s.ordinal] = 1f; focus = null; joke = null; note = 0f; from = if (s != null) k.mouth(s) else (tale?.marks ?: k.marks).feast.let { floatArrayOf(it[0], 0.6f, it[1] + 0.25f) }; round = 0; snd("gz_swish", 0.6f, 0.9f) }
     private var round = 0
 
     // ------------------------------------------------------------------ le carnet
@@ -116,6 +116,12 @@ internal class SleuthScene(picture: (String) -> STex?) : ForestScene("Sleuth", p
     fun protest(i: Int, p: com.goodbrainrot.app.ui.sleuth.Part) = ask { foldTo[i] = 0f; val a = cast?.suspects?.getOrNull(i) ?: return@ask; a.play(when (p) { com.goodbrainrot.app.ui.sleuth.Part.HEAD -> Actor.Do.HAT; com.goodbrainrot.app.ui.sleuth.Part.NECK -> Actor.Do.SCARF; com.goodbrainrot.app.ui.sleuth.Part.HAND -> Actor.Do.HAND }, 2.6f); snd("rl_paper_3", 0.7f, 1.1f) }
     /** Un pli léger du doigt : la carte frémit avant de se rabattre. */
     fun nudge(i: Int) = ask { foldV[i] += 1.6f }
+    /** La table seule, sous le tableau des enquêtes. */
+    fun rest() { gift = -1; ask { mode = DESK; act = Act.WAIT; focus = null } }
+    /** L'enfant a gagné la belle loupe : c'est elle qui grossit. */
+    @Volatile var golden = false
+    /** Ce que gagne la fin d'un chapitre (0 à 2) : il tourne dans la lumière au-dessus de la fête ; -1 : rien. */
+    @Volatile var gift = -1; private var giftT = 0f
     /** Celui qu'on a démasqué : sa carte grandit et il a l'air surpris. */
     @Volatile var chosen = -1
     fun caught(i: Int) = ask { cast?.suspects?.getOrNull(i)?.let { it.stop(); it.play(Actor.Do.WOW, 1.6f) }; snd("vv_pick3", 0.6f, 1f) }
@@ -142,12 +148,11 @@ internal class SleuthScene(picture: (String) -> STex?) : ForestScene("Sleuth", p
     // ------------------------------------------------------------------ fabrication
     init { light.expo = 0.6f; load() }
     override fun build() {
-        earth(); val b = MB(); trifles = Trifles(b); glass = loupe(b)
+        earth(); val b = MB(); trifles = Trifles(b); glass = loupe(b); gear = Gear(b)
         desk = take(b) { val r = Random(5); for (i in 0 until 11) { var x = -7.2f + r.nextFloat(); while (x < 7f) { val l = 4.5f + 3f * r.nextFloat(); b.wild(WOOD, 0.14f) { b.paint(rgb(0x7A5238), 0.80f + 0.30f * r.nextFloat()); b.brick(x + l / 2f, -0.10f, -2.75f + i * 0.55f, l / 2f - 0.004f, 0.10f, 0.272f, 0.02f) }; x += l } } }
         tools = take(b) { // un crayon, un gland : posés au bord de la table
             b.push(); b.rotate(78f, 0f, 1f, 0f); b.wild(WOOD, 0.22f) { b.paint(rgb(0xD0702E)); b.rope(floatArrayOf(-0.75f, 0.055f, 0f, 0.62f, 0.055f, 0f), 0.052f, 0.052f, 6, 1); b.paint(rgb(0xE8C99A)); b.rope(floatArrayOf(0.62f, 0.055f, 0f, 0.80f, 0.040f, 0f), 0.050f, 0.014f, 12, 2); b.paint(rgb(0x2C2A2C)); b.rope(floatArrayOf(0.79f, 0.040f, 0f, 0.84f, 0.036f, 0f), 0.016f, 0.004f, 8, 1) }; b.wild(SMOOTH, 0.4f) { b.paint(rgb(0xC79A4A)); b.rope(floatArrayOf(-0.86f, 0.055f, 0f, -0.75f, 0.055f, 0f), 0.056f, 0.056f, 14, 1); b.paint(rgb(0xC9685E)); b.pebble(-0.90f, 0.055f, 0f, 0.07f, 0.052f, 0.052f, 10, 14) }; b.pop() }
-        warm(trifles.all); warm(listOf(glass, desk, tools))
-
+        warm(trifles.all); warm(listOf(glass, desk, tools)); warm(gear.all)
     }
     private fun site(b: MB, s: Site, a: Affair): Place = when (s) { Site.KITCHEN -> Kitchen(b); Site.MARKET -> Market(b); Site.SNOW -> Snow(b); Site.ATTIC -> Attic(b); Site.GARDEN -> Garden(b); Site.POND -> Pond(b, a == Affair.GHOST) }
     private fun stage(b: MB, a: Affair, p: Place): Tale = when (a) { Affair.CAKE -> CakeTale(b, p); Affair.CARROTS -> CarrotTale(b, p); Affair.LETTER -> LetterTale(b, p); Affair.SCARF -> ScarfTale(b, p); Affair.SNOWMAN -> GreenTale(b, p); Affair.TEDDY -> TeddyTale(b, p); Affair.LIBRARY -> LibraryTale(b, p); Affair.BELL -> BellTale(b, p); Affair.LANTERNS -> LanternTale(b, p); Affair.GHOST -> GhostTale(b, p); Affair.SOCKS -> SocksTale(b, p); Affair.PARTY -> PartyTale(b, p) }
@@ -189,8 +194,13 @@ internal class SleuthScene(picture: (String) -> STex?) : ForestScene("Sleuth", p
         val hh = 6f * tan(Math.toRadians(15.0)).toFloat(); val hw = hh * viewW / max(1, viewH); camera(0f, 6f, 0f, 0f, 0f, 0f, 30f, 1f, 9f, 0f, 0f, 0f, 0f, -1f); shadowBox(0f, 0f, 0f, max(hw, hh) + 0.3f)
         bind(hw, hh); Matrix.setIdentityM(m, 0); if (viewH > viewW) Matrix.rotateM(m, 0, 90f, 0f, 1f, 0f); put(desk, m, 0f, false, false); paper?.let { Matrix.setIdentityM(m, 0); put(it, m, 0f, true, false).twoSided = true }
         val p = sheets.firstOrNull(); if (p != null) { Matrix.setIdentityM(m, 0); Matrix.translateM(m, 0, (sheets.last()[2] * 2f - 1f) * hw + 0.20f, 0f, 0.15f * hh); put(tools, m, 0f, true, false) }
+        if (mode == DESK && gift >= 0) prize(0f, 0.05f, 0f, dt, true)
         look(1f)
     }
+    private fun prize(x: Float, y: Float, z: Float, dt: Float, flat: Boolean) { giftT += dt; val q = min(1f, giftT * 1.6f); val pop = q * (1f + 0.35f * sin(q * 3.1416f)); Matrix.setIdentityM(m, 0); Matrix.translateM(m, 0, x, y, z)
+        if (flat) { Matrix.rotateM(m, 0, if (gift == 1) -42f else -90f, 1f, 0f, 0f); if (gift == 1) Matrix.rotateM(m, 0, 30f, 0f, 1f, 0f); val k = floatArrayOf(0.42f, 1.55f, 3.0f)[gift]; Matrix.scaleM(m, 0, k, k, k); if (gift == 0) Matrix.translateM(m, 0, -0.50f, 0.50f, 0.1f) } else { Matrix.rotateM(m, 0, 30f * sin(clock * 1.4f) + 360f * (1f - q), 0f, 1f, 0f); if (gift == 1) Matrix.rotateM(m, 0, 10f, 1f, 0f, 0f); val k = floatArrayOf(0.25f, 1.05f, 1.35f)[gift] * pop; Matrix.scaleM(m, 0, k, k, k); if (gift == 0) Matrix.translateM(m, 0, -0.45f, 0.45f, 0f) }
+        put(gear.all[gift], m, 0f, true, false).also { it.twoSided = true; if (!flat) it.glow = 0.08f }
+        if (!flat) { if (giftT - dt <= 0f) { snd("vv_fanfare", 0.45f, 1f); stars(x, y, z + 0.2f, 14, 1.3f) }; if (rnd.nextFloat() < dt * 14f) glow(x + rf(-0.35f, 0.35f), y + rf(-0.2f, 0.4f), z + 0.1f, rf(0.014f, 0.032f), 1f, 0.85f, 0.4f, rf(-0.2f, 0.2f), rf(0f, 0.3f), 0f, 1.2f) } }
 
     private fun room(k: Place, s: Tale, dt: Float) {
         val c = cast; val tall = viewH > viewW; lit += (s.lamp(phase, t) - lit) * (1f - exp(-dt * 22f)); k.light(light, camD, lit, clock); back[3] = k.dapple
@@ -202,14 +212,14 @@ internal class SleuthScene(picture: (String) -> STex?) : ForestScene("Sleuth", p
             Act.INTRO -> { val u = min(1f, t / 1.6f); val l = s.look; if (t < s.span - 0.3f) { ax = l[0]; ay = l[1]; az = l[2]; wide = l[3] + 0.4f * (1f - u); high = l[4] + 0.3f * (1f - u) }; follow = 2.2f }
             Act.SEEK -> focus?.let { val p = k.spot(it); if (focusT > 0.35f) { ax = p[0] * 0.75f; ay = max(0.75f, p[1] * 0.7f + 0.35f); az = p[2] * 0.6f; wide = 2.6f; high = 1.9f } }
             Act.TALK -> who?.let { ax = it.x * 0.8f; ay = 0.75f; az = it.z * 0.6f; wide = 2.3f; high = 1.7f }
-            Act.REVEAL -> { ax = k.marks.joker[0] - 0.27f; ay = 0.80f; az = 0.2f; wide = 2.7f; high = 1.9f; follow = 3f }
-            Act.FEAST -> { val q = from; if (t < 1.0f && q != null) { ax = q[0] * 0.7f; ay = 0.95f; az = -0.4f; wide = 3.2f; high = 2.4f } else { ax = 0.05f; ay = 0.95f; az = -0.2f; wide = if (tall) 3.55f else (room[2] - room[0]).let { r -> min(4.5f, 5.9f * r / (1f - r * 0.5f)) }      // pas plus loin que les arbres du bord
+            Act.REVEAL -> { ax = s.marks.joker[0] - 0.27f; ay = 0.80f; az = 0.2f; wide = 2.7f; high = 1.9f; follow = 3f }
+            Act.FEAST -> { val q = from; val near = s.view(t); if (near != null) { ax = near[0]; ay = near[1]; az = near[2]; wide = near[3]; high = near[4] } else if (t < 1.0f && q != null) { ax = q[0] * 0.7f; ay = 0.95f; az = -0.4f; wide = 3.2f; high = 2.4f } else { ax = 0.05f; ay = 0.95f; az = -0.2f; wide = if (tall) 3.55f else (room[2] - room[0]).let { r -> min(4.5f, 5.9f * r / (1f - r * 0.5f)) }      // pas plus loin que les arbres du bord
                 high = if (tall) 2.4f else if (room[2] < 0.7f) 2.3f else 2.75f }; follow = 3f }
         }
         wideNow = near(wideNow, wide, dt, follow); tallNow = near(tallNow, high, dt, follow); orbit.pace = follow; orbit.aim(ax, ay, az); if (act == Act.REVEAL || act == Act.FEAST) orbit.pose(0f, 11f)
         diorama(orbit, dt, wideNow, tallNow); shadowBox(0f, 1.0f, -0.4f, 3.0f)
         if (c != null) people(k, s, c, dt)
-        k.draw(this, clock, open, lit, !tall); s.draw(this, phase, t, from); things(k, s, dt); k.air(this, dt, lit)
+        k.draw(this, clock, open, lit, !tall); s.draw(this, phase, t, from); things(k, s, dt); k.air(this, dt, lit); if (gift in 0..1 && act == Act.FEAST) prize(0.02f, if (gift == 0) 1.78f else 1.70f, 0.25f, dt, false) else if (gift < 0) giftT = 0f
         // la loupe : sous le doigt, ou posée sur ce qui vient de s'ouvrir
         val on = held && act != Act.INTRO; lens = near(lens, if (on) 1f else 0f, dt, if (on) 14f else 7f); if (on) { lx = near(lx, fx, dt, 22f); ly = near(ly, fy - (if (tall) 0.05f else 0.10f), dt, 22f) }
         if (lens < 0.05f && held) { lx = fx; ly = fy - (if (tall) 0.05f else 0.10f) }
@@ -218,7 +228,7 @@ internal class SleuthScene(picture: (String) -> STex?) : ForestScene("Sleuth", p
     /** Où se tient chacun, et ce qu'il fait à ce moment de l'histoire. */
     private var aside = false; private var wx = -1.4f; private var wz = 0.55f
     private fun people(k: Place, story: Tale, c: Cast, dt: Float) {
-        val w = c.witness; val s = c.sleeper; val bad = c.suspects[c.case.culprit]; val tall = viewH > viewW; val mk = k.marks; val fr = if (tall) mk.friendTall else mk.friend; val ot = if (tall) mk.otherTall else mk.other; val hx = k.hero[0]; val hz = k.hero[2]
+        val w = c.witness; val s = c.sleeper; val bad = c.suspects[c.case.culprit]; val tall = viewH > viewW; val mk = story.marks; val fr = if (tall) mk.friendTall else mk.friend; val ot = if (tall) mk.otherTall else mk.other; val hx = k.hero[0]; val hz = k.hero[2]
         w.y = 0f; w.yaw = fr[2]; s.x = ot[0]; s.y = 0f; s.z = ot[1]; s.yaw = ot[2]
         // devant ce qu'on ouvre, il se pousse d'un petit saut
         val off = focus?.let { mk.aside[it] }; if (off != null && !aside) w.hop(); aside = off != null; wx = near(wx, off?.get(0) ?: fr[0], dt, 7f); wz = near(wz, off?.get(1) ?: fr[1], dt, 7f); w.x = wx; w.z = wz
@@ -259,13 +269,13 @@ internal class SleuthScene(picture: (String) -> STex?) : ForestScene("Sleuth", p
             if (j != Joke.FLOUR && j != Joke.SNOW) trifles.drawJoke(this, j, p[0], y + b + (if (low) 0f else 0.02f), z, 12f * sin(clock * 2f) + (if (j == Joke.SNAIL || j == Joke.FISH) -20f else 0f), 10f * hop, 1.25f * min(1f, u * 6f), clock) }
     }
 
-    override fun solids() { val p = place; if (mode == PLACE && p != null) painted(far, 0f, 1f, p.tone); super.solids() }
-    private val dtMean = 1f / 60f; private var lastClock = 0f
+    override fun solids() { val p = place; if (mode == PLACE && p != null) { val q = if (p.site == Site.GARDEN) 0.42f + 0.58f * lit else 1f; for (i in 0..2) hue[i] = p.tone[i] * q; painted(far, 0f, 1f, hue) }; super.solids() }
+    private val hue = FloatArray(3); private var lastClock = 0f
     override fun inset() {
         val dt = (clock - lastClock).coerceIn(0f, 0.05f); lastClock = clock
         if (mode == BOOK) { val c = cast ?: return; if (paper == null) return
             for ((i, p) in c.cards.withIndex()) { val s = slots.getOrNull(i) ?: continue; if (fold[i] > 0.985f && foldTo[i] == 1f) { shut(p, s); continue }; val grow = if (chosen == i) 1.05f + 0.02f * sin(clock * 5f) else 1f; p.x = s[0]; p.y = s[1]; p.w = s[2] * 2f * grow; p.h = s[3] * 2f * grow; p.fold = min(1f, fold[i]); p.zoom = 0.80f * (if (p.actor.holds) min(1f, s[2] * viewW / (s[3] * viewH * 0.94f)) else 1f); p.aim = 0.74f; p.aside = if (p.actor.holds) 0.20f else 0f; p.layers = if (c.cards.size > 4) 6 else 7; p.actor.mood = if (foldTo[i] == 1f) Mood.WOW else Mood.CALM; portrait(p, dt) } }
-        else if (mode == PLACE && lens > 0.03f) magnify(lx, ly, 0.17f * lens * (if (viewH > viewW) 0.62f else 1f), 1.9f, glass, 0f)
+        else if (mode == PLACE && lens > 0.03f) magnify(lx, ly, 0.17f * lens * (if (viewH > viewW) 0.62f else 1f), 1.9f, if (golden) gear.glass else glass, 0f)
     }
     private fun shut(p: Portrait, s: FloatArray) { p.x = s[0]; p.y = s[1]; p.w = s[2] * 2f; p.h = s[3] * 2f; p.fold = 1f }
 
