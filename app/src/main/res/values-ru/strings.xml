@@ -128,7 +128,7 @@
     <string name="tab_general">Общие</string>
     <string name="language_label">Язык</string>
     <string name="baby_mode_label">Режим малыша</string>
-    <string name="baby_mode_desc">Блокирует приложение в полноэкранном режиме (закрепление экрана). Чтобы выйти из приложения: проведите снизу вверх и удерживайте. Чтобы открыть Настройки с главного экрана: удерживайте кнопку 3 секунды.</string>
+    <string name="baby_mode_desc">Блокирует приложение в полноэкранном режиме (закрепление экрана). Чтобы выйти из приложения: проведите снизу вверх и удерживайте. Чтобы открыть Настройки с главного экрана: удерживайте шестерёнку 3 секунды.</string>
     <string name="parent_gate_hint">Удерживайте кнопку 3 секунды, чтобы открыть Настройки</string>
     <string name="profile_who_plays">Кто играет?</string>
     <string name="profile_add">Добавить ребёнка</string>
@@ -573,7 +573,6 @@
 
     <!-- Île aux jeux (menu des jeux) -->
     <string name="island_title">Остров игр</string>
-    <string name="island_balloon">Воздушный шар: потяни, чтобы повернуть остров; коснись дважды, чтобы вернуть вид</string>
     <string name="island_play">Играть</string>
     <string name="island_title_2">Остров сюрпризов</string>
     <string name="island_title_3">Остров чудес</string>

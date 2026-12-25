@@ -411,8 +411,6 @@ internal class IslandRenderer(private val sync: IslandSync) : GLSurfaceView.Rend
         if (sync.trip == 0f || (sync.trip == 2f && docks[1].seen)) twinkle(t, now, intro)
         sprites.flush(gen)
         GLES20.glEnableVertexAttribArray(3)
-        // montgolfière posée à l'écran, par-dessus la scène
-        drawBalloon(pl, ps, m, t, now, intro)
         GLES20.glDepthMask(true); GLES20.glDisable(GLES20.GL_BLEND)
         for (i in 0..3) GLES20.glDisableVertexAttribArray(i)
         GLES20.glBindBuffer(GLES20.GL_ARRAY_BUFFER, 0); GLES20.glBindBuffer(GLES20.GL_ELEMENT_ARRAY_BUFFER, 0)
@@ -1212,7 +1210,7 @@ internal class IslandRenderer(private val sync: IslandSync) : GLSurfaceView.Rend
     /** De temps en temps, une petite étoile scintille sur un élément touchable : on devine qu'il réagit. */
     private fun twinkle(t: Float, now: Long, intro: Float) {
         if (intro < 1f) return
-        if (twK < 0 && t > nextTw && !sync.dragging) {
+        if (twK < 0 && t > nextTw ) {
             twFar = sync.trip > 1f; val n = (if (twFar) WonderWorld.TAPS else IslandFun.TAPS).size
             val k = (rnd() * n).toInt().coerceIn(0, n - 1)
             if (if (twFar) now - sync.wonderAt[k] > 6000L else age(k, now) > 6f) { twK = k; twT0 = t }
@@ -1232,96 +1230,6 @@ internal class IslandRenderer(private val sync: IslandSync) : GLSurfaceView.Rend
         sprites.quad(b[0], b[1] + 0.14f, b[2], ax, ay, az, bx, by, bz, 1, 1f * k, 0.95f * k, 0.72f * k, 0f)
         val g = 0.5f * s
         sprites.quad(b[0], b[1] + 0.14f, b[2], r[0] * g * 2f, r[1] * g * 2f, r[2] * g * 2f, up[0] * g * 2f, up[1] * g * 2f, up[2] * g * 2f, 0, 0.45f * k, 0.4f * k, 0.25f * k, 0f)
-    }
-
-    // ------------------------------------------------------------------ montgolfière (posée à l'écran)
-    private val hudView = FloatArray(16); private val hudProj = FloatArray(16); private val hudVP = FloatArray(16)
-    private val hudTmp = FloatArray(16); private val hudShift = FloatArray(16); private val hudM = FloatArray(16); private val hudF = FloatArray(16)
-
-    private fun drawBalloon(pl: GProg, ps: GProg, m: IslandModel, t: Float, now: Long, intro: Float) {
-        if (!sync.balloonOn) return
-        val appear = sstepF(0.35f, 1f, intro)
-        if (appear <= 0f) return
-        val fov = 20f
-        val tanH = tan(Math.toRadians(fov / 2.0)).toFloat()
-        val bh = sync.bH.coerceAtLeast(0.01f)
-        val dist = IslandModel.BALLOON_H / (bh * 2f * tanH)
-        val el = Math.toRadians(12.0).toFloat()
-        val eyY = dist * sin(el); val eyZ = dist * cos(el)
-        Matrix.setLookAtM(hudView, 0, 0f, eyY, eyZ, 0f, 0f, 0f, 0f, 1f, 0f)
-        Matrix.perspectiveM(hudProj, 0, fov, w.toFloat() / h, dist * 0.6f, dist * 1.5f)
-        Matrix.multiplyMM(hudTmp, 0, hudProj, 0, hudView, 0)
-        Matrix.setIdentityM(hudShift, 0); hudShift[12] = sync.bX * 2f - 1f; hudShift[13] = 1f - sync.bY * 2f
-        Matrix.multiplyMM(hudVP, 0, hudShift, 0, hudTmp, 0)
-        val upp = 2f * dist * tanH
-        val ox = sync.bDx * upp; val oy = -sync.bDy * upp
-        val hopD = (now - sync.bHopAt) / 1000f
-        val hop = if (sync.bHopAt != 0L && hopD in 0f..0.6f) 0.16f * sin(Math.PI.toFloat() * hopD / 0.6f) else 0f
-        val enter = (1f - appear) * (1f - appear)
-        val y = oy + 0.03f * sin(t * 1.5f) + hop - enter * 1.4f
-        val burn = sync.bBurn
-
-        GLES20.glDepthMask(true)
-        GLES20.glClear(GLES20.GL_DEPTH_BUFFER_BIT)
-        // ombre douce sur l'eau (reste à la surface quand on tire le ballon vers le haut)
-        GLES20.glDisable(GLES20.GL_DEPTH_TEST)
-        GLES20.glEnable(GLES20.GL_BLEND); GLES20.glBlendFunc(GLES20.GL_ONE, GLES20.GL_ONE_MINUS_SRC_ALPHA); GLES20.glDepthMask(false)
-        ps.use()
-        GLES20.glUniformMatrix4fv(ps.u("uVP"), 1, false, hudVP, 0)
-        GLES20.glBindTexture(GLES20.GL_TEXTURE_2D, texSprite); GLES20.glUniform1i(ps.u("uTex"), 0)
-        GLES20.glDisableVertexAttribArray(3)
-        val lift = (oy / 0.6f).coerceIn(0f, 1f)
-        val sa = 0.22f * appear * (1f - 0.55f * lift)
-        val ss = 1f + 0.35f * lift
-        val shY = min(-IslandModel.BALLOON_H * 0.5f - 0.18f, y - IslandModel.BALLOON_H * 0.5f - 0.06f)
-        sprites.quad(ox, shY, 0f, 0.3f * ss, 0f, 0f, 0f, 0f, 0.3f * ss, 0, 0.02f * sa, 0.1f * sa, 0.14f * sa, sa)
-        sprites.flush(gen)
-
-        // ballon
-        GLES20.glEnable(GLES20.GL_DEPTH_TEST); GLES20.glDepthMask(true); GLES20.glDisable(GLES20.GL_BLEND)
-        GLES20.glEnableVertexAttribArray(3)
-        pl.use()
-        GLES20.glUniformMatrix4fv(pl.u("uVP"), 1, false, hudVP, 0)
-        val lk = 1f / sqrt(0.5f * 0.5f + 0.8f * 0.8f + 0.55f * 0.55f)
-        GLES20.glUniform3f(pl.u("uKey"), -0.5f * lk, 0.8f * lk, 0.55f * lk)
-        day3(pl, "uKeyCol", IslandDay.KEY); day3(pl, "uSky", IslandDay.SKY)
-        GLES20.glUniform3f(pl.u("uGnd"), day[IslandDay.GND] * 1.2f, day[IslandDay.GND + 1] * 1.5f, day[IslandDay.GND + 2] * 1.7f)
-        GLES20.glUniform1f(pl.u("uLampK"), 0f); GLES20.glUniform3f(pl.u("uMist"), 0f, 0f, 0f)
-        GLES20.glUniform3f(pl.u("uEye"), 0f, eyY, eyZ)
-        GLES20.glUniform3f(pl.u("uCloud"), 0f, 0f, 0f)
-        GLES20.glUniform1f(pl.u("uExpo"), day.expo)
-        GLES20.glUniform3f(pl.u("uPaint"), 1f, 1f, 1f)
-        GLES20.glUniform4f(pl.u("uMat"), 36f, 0.32f, 0.3f, 0f)
-        GLES20.glUniform4f(pl.u("uGarden"), 0f, 0f, 0f, 0f)
-        Matrix.setIdentityM(hudM, 0)
-        Matrix.translateM(hudM, 0, ox, y, 0f)
-        Matrix.rotateM(hudM, 0, sync.bRoll + 2.2f * sin(t * 1.1f), 0f, 0f, 1f)
-        Matrix.rotateM(hudM, 0, sync.bTilt + 1.5f * sin(t * 0.9f + 1f), 1f, 0f, 0f)
-        Matrix.rotateM(hudM, 0, 20f + 14f * sin(t * 0.3f), 0f, 1f, 0f)
-        // (la nuit, la toile s'éclaire de l'intérieur comme un lampion)
-        drawLit(pl, m.balloon, hudM, 0f, t, day.lamp * (0.85f + 0.6f * burn + 0.05f * sin(t * 2.3f)))
-        // flamme du brûleur
-        val fl = 0.035f + 0.075f * burn * (0.85f + 0.15f * sin(t * 37f))
-        Matrix.translateM(hudF, 0, hudM, 0, 0f, IslandModel.BURNER_Y + 0.03f + fl * 0.8f, 0f)
-        Matrix.scaleM(hudF, 0, 0.024f + 0.012f * burn, fl, 0.024f + 0.012f * burn)
-        drawLit(pl, m.lamp, hudF, 0f, t, 1.6f + 1.4f * burn)
-        // lueur (additive)
-        GLES20.glEnable(GLES20.GL_BLEND); GLES20.glDepthMask(false)
-        ps.use()
-        GLES20.glUniformMatrix4fv(ps.u("uVP"), 1, false, hudVP, 0)
-        GLES20.glBindTexture(GLES20.GL_TEXTURE_2D, texSprite)
-        GLES20.glDisableVertexAttribArray(3)
-        fv[0] = 0f; fv[1] = IslandModel.BURNER_Y + 0.05f + fl; fv[2] = 0f; fv[3] = 1f
-        Matrix.multiplyMV(fo, 0, hudM, 0, fv, 0)
-        val gs = 0.07f + 0.13f * burn
-        val gk = (0.35f + 0.65f * burn) * appear
-        sprites.quad(fo[0], fo[1], fo[2] + 0.2f, gs, 0f, 0f, 0f, gs, 0f, 0, 1f * gk, 0.6f * gk, 0.25f * gk, 0f)
-        if (burn > 0.02f) {
-            val g2 = 0.28f * burn
-            sprites.quad(fo[0], fo[1] + 0.12f, fo[2] + 0.3f, g2, 0f, 0f, 0f, g2 * 1.1f, 0f, 0, 0.35f * burn, 0.18f * burn, 0.06f * burn, 0f)
-        }
-        sprites.flush(gen)
-        GLES20.glEnableVertexAttribArray(3)
     }
 
     // ------------------------------------------------------------------ la saison et les petites fêtes (voir Seasons)
@@ -1445,7 +1353,7 @@ internal class IslandRenderer(private val sync: IslandSync) : GLSurfaceView.Rend
         }
         var rad = 0f
         if (day.moon > 0.01f) {
-            // en pleine mer : à droite de l'île (paysage), à gauche de la montgolfière (portrait)
+            // en pleine mer : à droite de l'île (paysage), en bas (portrait)
             val r = min(w, h) * (if (sync.landscape) 0.08f else 0.07f)
             val sx = w * (if (sync.landscape) 0.85f else 0.32f)
             val sy = if (sync.landscape) h * 0.32f else min(h * (1f - sync.reserve * 0.42f), h - 1.2f * r)

@@ -128,7 +128,7 @@
     <string name="tab_general">Général</string>
     <string name="language_label">Langue</string>
     <string name="baby_mode_label">Mode bébé</string>
-    <string name="baby_mode_desc">Verrouille l\'application en plein écran (épinglage d\'écran). Pour quitter l\'application : balayer du bas vers le haut et maintenir. Pour ouvrir les Options depuis l\'accueil : maintenir le bouton appuyé 3 secondes.</string>
+    <string name="baby_mode_desc">Verrouille l\'application en plein écran (épinglage d\'écran). Pour quitter l\'application : balayer du bas vers le haut et maintenir. Pour ouvrir les Options depuis l\'accueil : garder le doigt sur le rouage pendant 3 secondes.</string>
     <string name="parent_gate_hint">Maintenez le bouton 3 secondes pour ouvrir les Options</string>
     <string name="profile_who_plays">Qui joue ?</string>
     <string name="profile_add">Ajouter un enfant</string>
@@ -573,7 +573,6 @@
 
     <!-- Île aux jeux (menu des jeux) -->
     <string name="island_title">L’île aux jeux</string>
-    <string name="island_balloon">Montgolfière : la faire glisser pour tourner l’île, toucher deux fois pour revenir à la vue de départ</string>
     <string name="island_play">Jouer</string>
     <string name="island_title_2">L’île aux surprises</string>
     <string name="island_title_3">L’île aux merveilles</string>

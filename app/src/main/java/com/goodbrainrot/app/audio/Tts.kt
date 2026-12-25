@@ -29,9 +29,10 @@ import java.util.Locale
 object Tts {
     /**
      * Les voix enregistrées : la voix douce de toute l'appli ; pour les acclamations de la course, l'annonceur
-     * d'arcade, ou le pasteur gospel en anglais.
+     * d'arcade, ou le pasteur gospel en anglais ; pour les phrases du gâteau d'anniversaire, la voix de papa.
+     * ASK et CARD : la voix douce encore, pour une lettre, un chiffre ou une couleur dits dans une petite phrase (voir [speakIn]).
      */
-    enum class Voice(internal val prefix: String) { SOFT("s"), ARCADE("a"), GOSPEL("g") }
+    enum class Voice(internal val prefix: String) { SOFT("s"), ARCADE("a"), GOSPEL("g"), PAPA("p"), ASK("q"), CARD("k") }
 
     private const val CLIP_ROOT = "voice"
     private const val FALLBACK_LANG = "en"   // langue des textes quand la langue du téléphone n'est pas traduite
@@ -246,6 +247,14 @@ object Tts {
         voiced = true
         return engine.speak(text, TextToSpeech.QUEUE_FLUSH, null, utterance) == TextToSpeech.SUCCESS
     }
+
+    /**
+     * Dit [word] (lettre, chiffre, couleur) dans une petite phrase : la question du quiz ([Voice.ASK], « Trouve la lettre X ! »)
+     * ou la réponse ([Voice.CARD], « Voilà la lettre X ! »). Un mot aussi court, dit tout seul, sonne faux. Sans phrase
+     * enregistrée, le mot seul.
+     */
+    fun speakIn(word: String, voice: Voice): Boolean =
+        if ("${voice.prefix}_${clipKey(word)}" in clips(clipLang())) speak(word, voice) else speak(word)
 
     // ---------------------------------------------------------------------------------------------
     // Histoires racontées : la même voix, plus ou moins vite et fort, et l'endroit où elle en est

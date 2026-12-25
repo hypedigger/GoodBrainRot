@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
@@ -43,6 +44,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.appcompat.app.AppCompatDelegate
 import androidx.core.os.LocaleListCompat
+import com.goodbrainrot.app.findActivity
+import com.goodbrainrot.app.applyBabyMode
 import com.goodbrainrot.app.R
 import com.goodbrainrot.app.Settings
 import com.goodbrainrot.app.data.HighScores
@@ -68,7 +71,7 @@ private val LANGUAGES = listOf(
 )
 
 @Composable
-fun OptionsScreen(initialTab: String, onOpenCredits: () -> Unit, onBack: () -> Unit) {
+fun OptionsScreen(initialTab: String, onOpenCredits: () -> Unit, onOpenParents: () -> Unit, onBack: () -> Unit) {
     var selectedTab by rememberSaveable {
         mutableIntStateOf(TABS.indexOfFirst { it.key == initialTab }.coerceAtLeast(0))
     }
@@ -78,7 +81,7 @@ fun OptionsScreen(initialTab: String, onOpenCredits: () -> Unit, onBack: () -> U
         title = stringResource(R.string.options), onBack = onBack, iconRes = R.drawable.ic_gear, scrollKey = tab, left = 1,
         header = { SettingsTabs(TABS.map { stringResource(it.labelRes) }, selectedTab) { selectedTab = it } },
         cards = when (tab) {
-            OptionsTab.GENERAL -> listOf({ LanguageSheet() }, { BabySheet() }, { AboutSheet(onOpenCredits) })
+            OptionsTab.GENERAL -> listOf({ BabySheet() }, { ParentsSheet(onOpenParents) }, { LanguageSheet() }, { AboutSheet(onOpenCredits) })
             OptionsTab.QUIZ -> listOf({ QuizLevelSheet() }, { QuizDisplaySheet() }, { QuizCountSheet() })
             else -> listOf({ SheetTitle(stringResource(R.string.trophies_title), R.drawable.ic_trophy); GameRecords() }, { ResetSheet() })
         }
@@ -124,10 +127,35 @@ private fun LanguageSheet() {
 
 }
 
-/** Rappel du fonctionnement du baby mode (l'interrupteur est sur l'accueil). */
+/** L'espace parents : temps de jeu, suivi, limites. */
+@Composable
+private fun ParentsSheet(onOpen: () -> Unit) {
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(Color(0xFFD9F2DF)).clickable(onClick = onOpen).padding(horizontal = 16.dp, vertical = 10.dp)
+    ) {
+        androidx.compose.foundation.Image(androidx.compose.ui.res.painterResource(R.drawable.ic_chart), null, Modifier.size(44.dp))
+        Text(stringResource(R.string.parents_title), color = InkColor, fontWeight = FontWeight.Bold, fontSize = 18.sp, modifier = Modifier.padding(start = 14.dp))
+    }
+}
+
+/** Le mode bébé : son interrupteur, et ce qu'il fait. On n'arrive ici en mode bébé qu'en tenant le rouage 3 secondes. */
 @Composable
 private fun BabySheet() {
     SheetTitle(stringResource(R.string.baby_mode_label), R.drawable.ic_baby)
+    val on by Settings.babyMode; val activity = LocalContext.current.findActivity()
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = Modifier.fillMaxWidth().padding(bottom = 10.dp).heightIn(min = 48.dp)
+            .toggleable(value = on, role = androidx.compose.ui.semantics.Role.Switch, onValueChange = { v ->
+                // l'activité suit l'épinglage réel et prévient si la demande n'aboutit pas
+                val main = activity as? com.goodbrainrot.app.MainActivity
+                if (main != null) main.setBabyModeFromUi(v) else { Settings.setBabyMode(v); activity?.applyBabyMode(v) }
+            })
+    ) {
+        Switch(checked = on, onCheckedChange = null)
+        Text(stringResource(R.string.baby_mode_label), fontSize = 17.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(start = 12.dp))
+    }
     Text(text = stringResource(R.string.baby_mode_desc), fontSize = 15.sp, lineHeight = 21.sp, color = InkColor)
     val talks by Settings.mascotTalksToBaby
     Row(
@@ -144,6 +172,7 @@ private fun BabySheet() {
 /** Soutien (Ko-fi), auteurs et licences, version. */
 @Composable
 private fun AboutSheet(onOpenCredits: () -> Unit) {
+    BrainHeader(Modifier.padding(bottom = 10.dp))
     SupportButton()
     Column(
         modifier = Modifier

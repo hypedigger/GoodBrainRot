@@ -5,12 +5,12 @@ import android.media.AudioFormat
 import android.media.AudioTrack
 import com.goodbrainrot.app.audio.SoundEngine
 
-/** Joue [LabTone]. Tant que ces sons ne sont pas acceptés ([LabTone.HEARD]), rien ne démarre. */
+/** Joue [LabTone], tant que le laboratoire est à l'écran. */
 internal class LabSound {
     private val tone = LabTone(); @Volatile private var alive = false; private var thread: Thread? = null
-    fun play(c: Cue, v: Float) { if (LabTone.HEARD) tone.play(c, v) }
+    fun play(c: Cue, v: Float) { tone.play(c, v) }
     fun start() {
-        if (!LabTone.HEARD || alive) return; alive = true
+        if (alive) return; alive = true
         thread = Thread({
             var a: AudioTrack? = null
             try {

@@ -133,6 +133,9 @@ object Sfx {
         "gz_chew" to R.raw.sfx_gz_chew, "gz_chew_2" to R.raw.sfx_gz_chew_2, "gz_chew_3" to R.raw.sfx_gz_chew_3, "gz_chew_4" to R.raw.sfx_gz_chew_4,
         "gz_combo3" to R.raw.sfx_gz_combo3,
         "gz_combo4" to R.raw.sfx_gz_combo4,
+        // le balai volant
+        "bv_arches" to R.raw.sfx_bv_arches, "bv_bird" to R.raw.sfx_bv_bird, "bv_bump" to R.raw.sfx_bv_bump, "bv_cauldron" to R.raw.sfx_bv_cauldron, "bv_fizzle" to R.raw.sfx_bv_fizzle, "bv_forest" to R.raw.sfx_bv_forest, "bv_pages" to R.raw.sfx_bv_pages,
+        "bv_rise" to R.raw.sfx_bv_rise, "bv_shield" to R.raw.sfx_bv_shield, "bv_spell" to R.raw.sfx_bv_spell, "bv_stairs" to R.raw.sfx_bv_stairs, "bv_whale" to R.raw.sfx_bv_whale, "bv_wind" to R.raw.sfx_bv_wind, "mb_roll_wood" to R.raw.sfx_mb_roll_wood, "mb_roll_metal" to R.raw.sfx_mb_roll_metal, "mb_roll_glass" to R.raw.sfx_mb_roll_glass,
         "gz_combo5" to R.raw.sfx_gz_combo5,
         "gz_combo6" to R.raw.sfx_gz_combo6,
         "gz_combo7" to R.raw.sfx_gz_combo7,
