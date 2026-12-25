@@ -42,6 +42,23 @@ vec3 sunlit(vec3 base, vec3 n, vec3 wp, float ao, float gloss, float trans, floa
     }
     return c;
 }
+/** La même lumière pour la terre et la mousse, qui n'ont ni reflet ni transparence : le sol couvre la moitié de l'image. */
+vec3 sunlitGround(vec3 base, vec3 n, vec3 wp, float ao, float sh) {
+    vec3 c = base * (uKeyCol * max((dot(n, uKeyDir) + 0.18) / 1.18, 0.0) * sh * (0.6 + 0.4 * ao) + mix(uGround, uSky, n.y * 0.5 + 0.5) * ao);
+    float e = 1.0 - max(dot(n, normalize(uEye - wp)), 0.0); c += uRim * e * e * e * max(dot(n, uBack.xyz) + 0.25, 0.0) * mix(base, vec3(1.0), 0.25) * ao * 0.12;
+    for (int i = 0; i < 4; i++) {
+        if (uSpotCol[i].r + uSpotCol[i].g + uSpotCol[i].b <= 0.0) continue;
+        vec3 d = uSpotPos[i].xyz - wp; d /= length(d);
+        c += base * uSpotCol[i] * smoothstep(uSpotDir[i].w, mix(uSpotDir[i].w, 1.0, 0.55), dot(-d, uSpotDir[i].xyz)) * max((dot(n, d) + 0.25) / 1.25, 0.0) * (0.5 + 0.5 * ao);
+    }
+    return c;
+}
+/** L'ombre au sol en quatre lectures, chacune déjà adoucie par la carte graphique. */
+float shadowSoft(vec3 s) {
+    if (s.x < 0.0 || s.x > 1.0 || s.y < 0.0 || s.y > 1.0 || s.z > 1.0) return 1.0;
+    float z = s.z - 0.0012; vec2 a = vec2(1.55, 0.60) * uShadowPx; vec2 b = vec2(-a.y, a.x);
+    return (texture(uShadow, vec3(s.xy + a, z)) + texture(uShadow, vec3(s.xy - a, z)) + texture(uShadow, vec3(s.xy + b, z)) + texture(uShadow, vec3(s.xy - b, z))) * 0.25;
+}
 /** Matière [m] : 0 lisse, 1 bois, 2 pierre moussue, 3 feuille, 4 tissu, 5 écorce, 6 mousse, 7 cuir de dino. Couleur, normale et occlusion en ressortent. */
 void matter(int m, vec3 o, vec3 on, inout vec3 b, inout vec3 n, inout float ao, inout float trans) {
     float fine = smoothstep(0.0040, 0.0012, length(fwidth(vWp)));      // le grain fin n'a de relief que vu de très près
@@ -94,14 +111,14 @@ void main() {
             vec3 slab = mix(vec3(0.062, 0.057, 0.070), vec3(0.136, 0.122, 0.138), tone * 0.55 + a.r * 0.45) * (0.72 + 0.56 * d.g) * (1.0 - 0.55 * carve); earth = mix(slab, moss * 0.45, joint * (0.55 + 0.45 * b.r)); earth = mix(earth, moss * 0.6, smoothstep(0.62, 0.78, b.r * 0.6 + a.g * 0.5) * 0.45); pave = max(joint, carve); } crumbs = 0.0; gloss = 0.0;
         }
         base = mix(uKind > 6.1 ? moss * vec3(0.34, 0.44, 0.60) : moss, earth, e); float h = mix(b.g * 0.05 + d.g * 0.03, b.r * 0.030 + d.g * 0.010 - crumbs * 0.012 - pave * 0.020 * smoothstep(0.012, 0.004, length(fwidth(p))), e); n = bump(n, h, 0.28 / (1.0 + 60.0 * length(fwidth(p)))); trans = 0.0; gloss = 0.0;
-        sh = dapple(vWp); if (dot(p, p) < 12.0) { sh *= shadowAt(vSh); ao *= contact(vWp, vec3(0.0, 1.0, 0.0)); }      // au-delà du rond, aucune ombre d'animal
+        sh = dapple(vWp); if (dot(p, p) < 12.0) { sh *= shadowSoft(vSh); ao *= contact(vWp, vec3(0.0, 1.0, 0.0)); }      // au-delà du rond, aucune ombre d'animal
     } else {
         if (m == 3 || m == 4) n = faceforward(n, vWp - uEye, n); else if (!gl_FrontFacing && uMat.w > 0.5) n = -n;
         matter(m, ob, abs(normalize(vN)), base, n, ao, trans);
         sh = (uKind > 4.5 ? 1.0 : shadowAt(vSh)) * dapple(vWp);
         if (uKind < 4.5) ao *= 0.35 + 0.65 * contact(vWp, n);
     }
-    vec3 c = sunlit(base, n, vWp, ao, gloss, trans, sh, uKind > 5.5 ? 0.12 : 1.0); float em = vUV.y + uMat.y;
+    vec3 c = uKind > 5.5 ? sunlitGround(base, n, vWp, ao, sh) : sunlit(base, n, vWp, ao, gloss, trans, sh, 1.0); float em = vUV.y + uMat.y;
     c += vCol.rgb * vCol.rgb * uTint.rgb * em * 2.2; c = fogged(c, vWp);
     frag = vec4(sqrt(aces(c)), uTint.a < 0.999 ? uTint.a : clamp(em * 0.55, 0.0, 1.0));
 }
@@ -185,10 +202,13 @@ out vec4 frag;
 """ + STRANDS + """
 void main() {
     if (vLen < 0.003) discard;
-    vec2 f = texture(uFur, vObj * uFine).rg; float tuft = mix(0.62, texture(uFur, vObj * uFine * 0.23 + 0.37).r, smoothstep(0.018, 0.050, vLen)); float few = smoothstep(9.0, 4.0, uShells);      // un poil ras ne fait pas de touffes ; peu de couches : on gomme leurs marches
+    vec2 f = texture(uFur, vObj * uFine).rg; vec3 ox = dFdx(vObj) * uFine * 0.23; vec3 oy = dFdy(vObj) * uFine * 0.23; float fw = max(fwidth(f.r), 0.04); float fo = length(fwidth(vObj));
+    // entre deux poils, même dans la touffe la plus haute : rien à dessiner, le reste du calcul est inutile
+    if (f.r - 0.16 - 0.62 * vH / (0.92 + 0.28 * f.g) + 0.075 * (14.0 / uShells - 1.0) + 0.05 < -0.49 * fw) discard;
+    float tuft = mix(0.62, textureGrad(uFur, vObj * uFine * 0.23 + 0.37, ox, oy).r, smoothstep(0.018, 0.050, vLen)); float few = smoothstep(9.0, 4.0, uShells);      // un poil ras ne fait pas de touffes ; peu de couches : on gomme leurs marches
     float h = vH / (0.50 + 0.28 * f.g + 0.42 * tuft);
-    float far = smoothstep(0.0045, 0.0095, length(fwidth(vObj)));      // poils plus fins que le pixel : on tend vers leur teinte moyenne, sans piquetis
-    float e = f.r - (0.16 + 0.62 * h) + 0.075 * (14.0 / uShells - 1.0) + 0.05 * far; float a = clamp(e / max(fwidth(f.r), 0.04) * 0.9 + 0.5, 0.0, 1.0) * step(h, 1.0);
+    float far = smoothstep(0.0045, 0.0095, fo);      // poils plus fins que le pixel : on tend vers leur teinte moyenne, sans piquetis
+    float e = f.r - (0.16 + 0.62 * h) + 0.075 * (14.0 / uShells - 1.0) + 0.05 * far; float a = clamp(e / fw * 0.9 + 0.5, 0.0, 1.0) * step(h, 1.0);
     if (a < 0.06) discard;
     vec3 b = vCol.rgb * vCol.rgb * uTint.rgb * (1.0 - 0.62 * brow(vObj)); float root = mix(mix(0.42, 1.12, smoothstep(0.0, 0.85, vH)), 0.84, max(0.75 * far, 0.65 * few));
     vec3 c = b * vLit * root * mix(0.80 + 0.42 * f.g, 0.72 + 0.50 * tuft, 0.7 * far) + mix(b, vec3(dot(b, vec3(0.4))), 0.15) * vEdge * (0.4 + 1.2 * mix(vH, 0.55, 0.6 * far)) * 2.2 + vEdge * 0.045 * vH;

@@ -56,6 +56,8 @@ internal class ArenaScene(first: Buddy, growth: Int, private val picture: (Strin
     @Volatile var fightY = 0f
     /** Part de l'écran prise en haut par les jauges : ce qui se joue reste dessous. */
     @Volatile var roof = 0f
+    /** De même pour la barre du haut (retour, titre, bourse), hors des matchs. */
+    @Volatile var bar = 0f
     /** Écran debout, à la fin : où commencent les récompenses (part de l'écran, depuis le haut) ; le vainqueur danse au-dessus. 0 : rien. */
     @Volatile var sill = 0f
     /** Pour les captures : fige le rythme. */
@@ -336,7 +338,7 @@ internal class ArenaScene(first: Buddy, growth: Int, private val picture: (Strin
         val sh = (petY * (1f - k) + lift * k); val rest = if (phase == Phase.PARTY && asp > 1f) sstep(1.5f, 2.6f, party) else 0f; val hx = petX * (1f - k + k * rest)
         val ca = cos(a); val sa = sin(a); val off = -hx * d * th * asp                      // le compagnon se range d'un côté quand le menu occupe l'autre
         camera(tx + off * ca + sa * cos(el) * d + sx * ca, ty + sin(el) * d + sy, ca * cos(el) * d - off * sa, tx + off * ca + sx * 0.5f, ty + sy * 0.5f, -off * sa, fov, 0.4f, 90f, -sh)
-        for (i in 0..2) sight.eye[i] = eye[i]; System.arraycopy(vp, 0, sight.vp, 0, 16); sight.top = 1f - 2f * (if (phase == Phase.PET || roof <= 0f) 0.13f else roof) - 0.07f
+        for (i in 0..2) sight.eye[i] = eye[i]; System.arraycopy(vp, 0, sight.vp, 0, 16); sight.top = 1f - 2f * (if (phase == Phase.PET) max(bar, 0.13f) else if (roof <= 0f) 0.18f else roof) - 0.07f
         light.focusNear = max(d - 2.9f, d * 0.45f); light.focusFar = d + 1.9f + 1.4f * k; light.blurNear = 1.45f / (light.focusNear - d * 0.17f); light.blurFar = 0.16f; light.blurMax = 0.50f      // au-delà, les grands troncs resteraient illisibles
     }
     private fun lighting() {

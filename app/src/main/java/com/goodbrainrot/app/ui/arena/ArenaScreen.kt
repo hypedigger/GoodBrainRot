@@ -208,7 +208,8 @@ fun ArenaScreen(onBack: () -> Unit, onOpenActivity: (String) -> Unit, onOpenRewa
             }, onQuiz = onOpenActivity)
             Page.END -> done?.let { End(it, learning, wide, { y -> scene.sill = y }, onAgain = { start() }, onHome = { home() }, onOpenReward = onOpenReward, onQuiz = onOpenActivity) }
         }
-        Row(Modifier.fillMaxWidth().padding(end = 12.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        val view = androidx.compose.ui.platform.LocalView.current
+        Row(Modifier.fillMaxWidth().onGloballyPositioned { val all = view.height; if (all > 0) scene.bar = (it.boundsInWindow().bottom / all).coerceIn(0f, 0.4f) }.padding(end = 12.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             BackButton(onBack = { if (playing) pause.show() else if (page == Page.HOME) onBack() else if (page == Page.MATCH || page == Page.END) home() else page = Page.HOME })
             if (page != Page.MATCH && page != Page.END) {
                 Box(Modifier.weight(1f)) { Box(Modifier.menuGlass(14.dp).height(42.dp).padding(horizontal = 14.dp), contentAlignment = Alignment.Center) { QuizText(stringResource(when (page) { Page.DRESS -> R.string.arena_dress; Page.BOOK -> R.string.arena_powers; else -> R.string.activity_arena }), maxSp = 21f, color = ArenaInk) } }
@@ -314,7 +315,7 @@ private fun Dress(wide: Boolean, low: Boolean, b: Buddy, games: Int, onChange: (
 @Composable
 private fun Choice(title: String, value: String?, onLeft: () -> Unit, onRight: () -> Unit, at: Int = 0, of: Int = 0) {
     Row(Modifier.fillMaxWidth().height(50.dp), verticalAlignment = Alignment.CenterVertically) {
-        for (k in 0..1) { if (k == 1) Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) { QuizText(title, maxSp = 12f, color = ArenaInk.copy(alpha = 0.65f)); if (value != null) QuizText(value, maxSp = 19f, color = ArenaInk)
+        for (k in 0..1) { if (k == 1) Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) { QuizText(title, maxSp = 14f, color = ArenaInk.copy(alpha = 0.70f)); if (value != null) QuizText(value, maxSp = 19f, color = ArenaInk)
                 else Canvas(Modifier.padding(top = 6.dp).size(width = (of * 15).dp, height = 14.dp)) { val r = size.height / 2f; for (i in 0 until of) drawCircle(if (i == at) Color(0xFFD27A2A) else Color(0x403B2C20), r * (if (i == at) 0.92f else 0.55f), Offset(size.width * (i + 0.5f) / of, r)) } }
             Canvas(Modifier.size(48.dp).semantics { contentDescription = title + if (k == 0) " <" else " >" }.clickable(remember { TAPS }, null, role = Role.Button, onClick = if (k == 0) onLeft else onRight)) { val r = size.minDimension / 2f; drawCircle(Color(0xFF3F8A6B), r * 0.92f); val d = if (k == 0) -1f else 1f; drawPath(Path().apply { moveTo(center.x - d * r * 0.18f, center.y - r * 0.38f); lineTo(center.x + d * r * 0.22f, center.y); lineTo(center.x - d * r * 0.18f, center.y + r * 0.38f) }, Color.White, style = Stroke(r * 0.2f, cap = StrokeCap.Round, join = StrokeJoin.Round)) } }
     }
