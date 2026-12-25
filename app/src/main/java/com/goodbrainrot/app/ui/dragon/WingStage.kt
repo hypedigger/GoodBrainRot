@@ -26,30 +26,42 @@ internal class WingStage {
 
     // ------------------------------------------------------------------ chargement
     private class Want(val level: Int, val show: Boolean, val band: Int, val seed: Int, val letters: String, val token: Int)
-    private var token = 0; @Volatile private var ready: WingSim? = null; @Volatile var opened = 0; private set
-    private val kept = LinkedHashMap<Int, Land>()
+    @Volatile private var token = 0; @Volatile private var ready: WingSim? = null; @Volatile var opened = 0; private set
+    private val kept = LinkedHashMap<Int, Land>(); private val building = Any()
     /** Prépare un pays sur un autre fil ; l'ancien continue de vivre jusque-là. */
     fun open(level: Int, show: Boolean, band: Int, seed: Int, letters: String): Int {
         val w = Want(level, show, band, seed, letters, ++token)
-        Thread({ try { val l = synchronized(kept) { kept[level] } ?: Land(WingPlans.of(level)).also { synchronized(kept) { if (kept.size >= 2) kept.remove(kept.keys.first()); kept[level] = it } }; val s = WingSim(l.plan, l, w.band, w.show, w.seed, w.letters); if (w.token == token) { ready = s; opened = w.token } } catch (e: Throwable) { if (w.token == token) broken = true; android.util.Log.e("WingStage", "open", e) } }, "wing-open").apply { priority = Thread.NORM_PRIORITY - 1; start() }
+        Thread({ try {
+            // (un enfant qui fait défiler les pays n'en fait construire qu'un : le dernier)
+            if (show && sim != null && synchronized(kept) { kept[level] } == null) Thread.sleep(140)
+            val l = synchronized(building) { if (w.token != token) return@Thread; synchronized(kept) { kept[level] } ?: Land(WingPlans.of(level)).also { synchronized(kept) { if (kept.size >= 2) kept.remove(kept.keys.first()); kept[level] = it } } }; val s = WingSim(l.plan, l, w.band, w.show, w.seed, w.letters).also { it.index = level }; if (w.token == token) { ready = s; opened = w.token } } catch (e: Throwable) { if (w.token == token) broken = true; android.util.Log.e("WingStage", "open", e) } }, "wing-open").apply { priority = Thread.NORM_PRIORITY - 1; start() }
         return token
     }
+    /** Vrai quand la photo du pays choisi cache entièrement la scène : on peut changer de pays d'un coup. */
+    @Volatile var covered = false
+    /** La scène ne se voit pas en ce moment : c'est là que la qualité change. */
+    val hidden: Boolean get() = covered || swap > 0.97f
+    /** Le moteur prépare quelque chose : le fondu attend. */
+    var hold = false
     val changing: Boolean get() = ready != null
     /** Pluie autour, cascade ou mer toute proche : pour le son. */
     @Volatile var wet = 0f; @Volatile var near = 0f
     /** Petit fondu entre deux pays. */
-    private var swap = 0f
-    private fun adopt(s: WingSim) { wet = 0f; near = 0f; for (h in s.land.set.hearths) { h.lit = h.lit0; h.glow = h.lit0 }; for (q in s.targets) q.row?.size(q.at, q.full); land = s.land; sim = s; fx.clear(); air = WingAir(s, this); camSet = false; palOn = 0f; val d = dragon; if (d != null) { d.land = 0f; d.shake = 0f; d.joy = 0f; d.fire = 0f }; orbit = 0f; if (ready === s) ready = null }
+    private var swap = 0f; private var wasRing = 0; private var wasLight = 0
+    private fun adopt(s: WingSim) { wet = 0f; near = 0f; for (h in s.land.set.hearths) { h.lit = h.lit0; h.glow = h.lit0 }; for (q in s.targets) q.row?.size(q.at, q.full); land = s.land; sim = s; fx.clear(); air = WingAir(s, this); camSet = false; lead = 0f; palOn = 0f; val d = dragon; if (d != null) { d.land = 0f; d.shake = 0f; d.joy = 0f; d.fire = 0f }; orbit = 0f; wasRing = 0; wasLight = 0; if (ready === s) ready = null }
     var air: WingAir? = null; private set
 
     // ------------------------------------------------------------------ une image
     fun update(dt: Float) {
         clock += dt; val r = ready
-        if (r != null) { swap = min(1f, swap + dt * (if (sim == null) 99f else 3.4f)); if (swap >= 1f) adopt(r) } else if (sim != null) swap = max(0f, swap - dt * 1.7f); fade = swap * swap * (3f - 2f * swap); val s = sim ?: return; val b = beast ?: return
+        if (r != null && covered) { swap = 0f; adopt(r) } else if (r != null) { swap = min(1f, swap + dt * (if (sim == null) 99f else 3.4f)); if (swap >= 1f) adopt(r) } else if (sim != null && !hold) swap = max(0f, swap - dt * 1.7f); fade = swap * swap * (3f - 2f * swap); val s = sim ?: return; val b = beast ?: return
         val d = dragon ?: Flight(b).also { dragon = it }
         var q = dt; while (q > 1e-5f) { val h = min(q, 0.02f); s.step(h); q -= h }
-        d.pos.set(s.x, s.y, -s.t); d.yaw = approach(d.yaw, s.yaw(), 6f, dt); d.pitch = approach(d.pitch, s.pitch(), 5f, dt); d.roll = approach(d.roll, s.roll(), 5f, dt); d.beat = s.beat; d.fold = s.fold; d.fire = if (s.fire > 0.3f) 1f else 0f; d.land = s.landing; d.shake = s.shake
+        if (s.show && s.t > s.plan.post[1] && r == null) ready = WingSim(s.plan, s.land, s.band, true, 1).also { it.index = s.index }
+        d.pos.set(s.x, s.y, -s.t); d.yaw = approach(d.yaw, s.yaw(), 6f, dt); d.pitch = approach(d.pitch, s.pitch(), 5f, dt); d.roll = approach(d.roll, s.roll(), 5f, dt); d.beat = s.beat; d.fold = if (s.state == WingSim.State.WAIT || s.state == WingSim.State.FEAST) 0.75f else s.fold; d.fire = if (s.fire > 0.3f) 1f else 0f; d.land = s.landing; d.shake = s.shake
         val g = s.asking; d.lookX = (-s.vx * -0.05f).coerceIn(-0.8f, 0.8f); d.lookY = (s.vy * 0.04f).coerceIn(-0.6f, 0.6f); d.joy = if (s.state == WingSim.State.FEAST) 1f else if (s.boost > 1f) 0.7f else 0f; val aim = s.aim; if (aim != null && s.fire > 0.3f) d.lookX = ((aim.x - s.x) / (aim.t - s.t + 4f)).coerceIn(-1.2f, 1.2f)
+        val rings = s.ringN + s.hardN; if (rings > wasRing) d.cheer(); wasRing = rings; if (s.state == WingSim.State.WAIT && s.since < 1.2f) d.cheer(0.3f)
+        if (s.lightN > wasLight) d.turnBack(if (s.targets.lastOrNull { it.kind == Target.TORCH && it.done }.let { (it?.x ?: s.x) >= s.x }) 1f else -1f); wasLight = s.lightN
         d.step(dt); if (d.stroke && !s.show) strokes++
         friend(s, b, dt); camera(s, d, dt)
         sprites.clear(); flame(s, d, dt); air?.update(dt); goods(s, dt); fx.step(dt, s.land); fx.draw(sprites); lamps(s, dt)
@@ -60,29 +72,39 @@ internal class WingStage {
 
     // ------------------------------------------------------------------ caméra
     private var camSet = false; private val ce = Vec(); private val cl = Vec(); private var kick = 0f; private var orbit = 0f
+    private companion object { const val LEAD = 3.6f }
     /** Pour les images d'essai : la caméra est posée à la main. */
     var free = false
     /** En vol, ce qui passe entre l'œil et le dragon s'efface en deçà de cette distance. */
     var thin = 0f; private set
     private fun camera(s: WingSim, d: Flight, dt: Float) {
         if (free) return
-        val tall = aspect < 1f; val p = s.plan; val slim = if (tall) sat((0.62f - aspect) / 0.16f) else 0f; val back = if (tall) mix(17.5f, 24f, slim) else 11.2f; val high = if (tall) mix(5.2f, 6.6f, slim) else 3.7f; val near = if (tall) mix(0.86f, 0.98f, slim) else 0.80f; thin = if (s.state == WingSim.State.FLY && !s.show) back - 1.5f else 0f; kick = approach(kick, if (s.boost > 0.3f) 1f else 0f, 3f, dt)
+        val tall = aspect < 1f; val p = s.plan; val slim = if (tall) sat((0.62f - aspect) / 0.16f) else 0f; val back = if (tall) mix(17.5f, 24f, slim) else 12.6f; val high = if (tall) mix(5.2f, 6.6f, slim) else 3.5f; /* couché, il y a moins de hauteur : l'œil descend avec le dragon */ val dip = if (tall) 0.78f else 0.90f; val near = if (tall) mix(0.86f, 0.98f, slim) else 0.80f; thin = if (s.state == WingSim.State.FLY && !s.show) back - 1.5f else 0f; kick = approach(kick, if (s.boost > 0.3f) 1f else 0f, 3f, dt)
         when {
-            s.show -> { // le menu : on tourne lentement autour du dragon
-                val a0 = clock * 0.11f; val r = if (tall) 21f else 17f; val sx = sin(a0) * r; val sz = cos(a0) * r; a.set(s.x + sx, s.y + 2.5f + 2.6f * sin(clock * 0.17f), -s.t + sz); ce.set(a); val sh = if (tall) -3.4f else -0.9f; cl.set(s.x, s.y + sh, -s.t); fov = if (tall) 62f else 50f
+            s.show -> { // le menu : la caméra se balance doucement autour du dragon, du côté où ce pays est le plus beau
+                orbit += dt; val m = p.post; val a0 = m[2] + m[3] * sin(orbit * 0.16f); val r = if (tall) 21f else 17f; val sx = sin(a0) * r; val sz = cos(a0) * r; a.set(s.x + sx, s.y + 2.9f + 1.5f * sin(orbit * 0.13f), -s.t + sz); ce.set(a); val sh = if (tall) -3.4f else -0.9f; cl.set(s.x, s.y + sh, -s.t); fov = if (tall) 62f else 50f
             }
             s.state == WingSim.State.FLY || s.state == WingSim.State.LAND -> {
                 val k = if (s.state == WingSim.State.LAND) step01(2.2f, 5.4f, s.since) else 0f; val c = s.t - back - 2.5f * kick
-                val x = mix(p.px(c), p.px(s.t), 0.5f * slim) + s.ox * near; val y = mix(p.py(c + 6f) + s.oy * 0.78f, s.y, if (s.state == WingSim.State.LAND) 1f else 0f) + high; val intro = if (s.state == WingSim.State.FLY) 1f - step01(0f, 3.4f, s.since) else 0f
-                val ex = mix(x, s.x + (if (tall) 5f else 13f), k); val ey = mix(y, s.perchY + (if (tall) 8.5f else 6.5f), k) + 26f * intro * intro; val et = mix(c, s.perchT - 21f, k) - 16f * intro
-                val lt = s.t + 26f; val lx = mix(p.px(lt) + s.ox * (near - 0.17f), s.x, k); val ly = mix(p.py(lt) + s.oy * 0.55f + (if (tall) -0.4f else 0.2f), s.y + 2.4f, k); val lz = mix(lt, s.perchT + 3f, k); val rate = if (s.state == WingSim.State.LAND) 3f else 7f
+                val x = mix(p.px(c), p.px(s.t), 0.5f * slim) + s.ox * near; val y = mix(p.py(c + 6f) + s.oy * dip, s.y, if (s.state == WingSim.State.LAND) 1f else 0f) + high; 
+                val ex = mix(x, s.x + (if (tall) 5f else 13f), k); val ey = mix(y, s.perchY + (if (tall) 8.5f else 6.5f), k); val et = mix(c, s.perchT - 21f, k)
+                val lt = s.t + 26f; val lx = mix(p.px(lt) + s.ox * (near - 0.17f), s.x, k); val ly = mix(p.py(lt) + s.oy * (dip - 0.23f) + (if (tall) -0.4f else -0.7f), s.y + 2.4f, k); val lz = mix(lt, s.perchT + 3f, k); val rate = if (s.state == WingSim.State.LAND) 3f else 7f
                 if (!camSet) { ce.set(ex, ey, -et); cl.set(lx, ly, -lz); camSet = true } else { ce.x = approach(ce.x, ex, rate, dt); ce.y = approach(ce.y, ey, rate * 0.75f, dt); ce.z = -et; cl.x = approach(cl.x, lx, rate, dt); cl.y = approach(cl.y, ly, rate * 0.7f, dt); cl.z = -lz }
                 if (s.state == WingSim.State.LAND) { // le regard reste sur le dragon jusqu'à ce qu'il soit posé
                     val g = step01(0f, 1.2f, s.since) * (1f - 0.55f * k); val dz = max(4f, ce.z + s.t); val far = max(4f, ce.z - cl.z); val qx = ce.x + (s.x - ce.x) * far / dz; val qy = ce.y + (s.y + (if (tall) 2.2f else 1.6f) - ce.y) * far / dz; cl.x = mix(cl.x, qx, g); cl.y = mix(cl.y, qy, g * 0.8f) }
                 fov = (if (tall) 68f else 58f) + 9f * kick
+                // le départ, vu de face : l'enfant sourit, puis la caméra passe derrière lui et lui laisse les rênes
+                if (s.state == WingSim.State.FLY && lead < LEAD) {
+                    lead += dt * (if (s.holding) 1.7f else 1f); val u = sat(lead / LEAD); val w = step01(0.38f, 0.90f, u); val a0 = 2.62f * (1f - w); val r = mix(if (tall) 10.8f else 8.4f, back, w); val q = step01(0.72f, 1f, u); val h = mix(1.5f + 1.2f * u, high, w)
+                    ce.x = mix(s.x + sin(a0) * r, ce.x, q); ce.y = mix(s.y + h, ce.y, q); ce.z = mix(-s.t + cos(a0) * r, -c, q); val g = step01(0.78f, 1f, u); cl.x = mix(s.x, cl.x, g); cl.y = mix(s.y + (if (tall) 0.3f else 0.7f), cl.y, g); cl.z = mix(-s.t - 0.3f, cl.z, g); fov = mix(if (tall) 58f else 50f, fov, w); thin = if (u < 0.9f) 0f else thin
+                }
+                s.hands = lead >= LEAD * 0.86f
+                // l'arrivée, vue de face : le dragon vient vers nous et se pose
+                if (s.state == WingSim.State.LAND) { val w = step01(1.5f, 3.9f, s.since); front(s, tall, w) }
             }
+            s.state == WingSim.State.WAIT && s.since < 1.7f -> front(s, tall, 1f)
             else -> { // la fête : on s'éloigne en tournant, le pays entier apparaît
-                orbit += dt * (if (s.state == WingSim.State.WAIT) 0.08f else 0.17f); val u = if (s.state == WingSim.State.FEAST) step01(0.6f, 7f, s.since) else 0f; val r = if (tall) mix(19f, 20.5f, u) else mix(12.5f, 17f, u); val a0 = if (tall) 0.26f + 0.30f * sin(orbit) else mix(0.58f, 0.10f, u) + mix(1.05f, 0.48f, u) * sin(orbit); val tx = s.x + sin(a0) * r; val ty = s.perchY + (if (tall) 8.5f else mix(4.2f, 5.6f, u)); val tz = -s.perchT + cos(a0) * r
+                orbit += dt * (if (s.state == WingSim.State.WAIT) 0.08f else 0.17f); val u = if (s.state == WingSim.State.FEAST) step01(0.6f, 7f, s.since) else 0f; val r = if (tall) mix(19f, 20.5f, u) else mix(12.5f, 17f, u); val a0 = if (tall) 0.26f + 0.30f * sin(orbit) else mix(0.58f, 0.10f, u) + mix(1.05f, 0.48f, u) * sin(orbit); val tx = s.x + sin(a0) * r; val ty = s.perchY + (if (tall) 8.5f else mix(5.6f, 7.6f, u)); val tz = -s.perchT + cos(a0) * r
                 ce.x = approach(ce.x, tx, 2f, dt); ce.y = approach(ce.y, ty, 2f, dt); ce.z = approach(ce.z, tz, 2f, dt); val aside = if (tall) 0f else 3.9f * aspect.coerceAtMost(2.2f) * u; cl.x = approach(cl.x, s.x - (if (tall) 1.5f else 0f) + cos(a0) * aside, 2.5f, dt); // couché, le panneau tient la droite : le dragon passe à gauche
                  cl.y = approach(cl.y, s.perchY + mix(2.6f, 4.4f, u) - (if (tall) 3f * u else 0f), 2.5f, dt); cl.z = approach(cl.z, -s.perchT - 3f - sin(a0) * aside, 2.5f, dt); fov = approach(fov, if (tall) 64f else 58f, 2f, dt)
             }
@@ -92,6 +114,12 @@ internal class WingStage {
         val j = s.shake * 0.35f + kick * 0.03f + quake * 0.25f; quake = max(0f, quake - dt * 0.9f); eye.set(ce.x + sin(clock * 41f) * j, ce.y + sin(clock * 53f + 1f) * j, ce.z); look.set(cl); val r = if (s.show) 0f else d.roll * 0.16f; up.set(-sin(r), cos(r), 0f)
     }
     var quake = 0f
+    /** Vue de face de l'arrivée, au bord du perchoir. */
+    private fun front(s: WingSim, tall: Boolean, w: Float) {
+        val v = if (s.state == WingSim.State.LAND) step01(0.2f, 1.6f, s.since) else 1f; val ex = s.x + (if (tall) 6.6f else 7.2f); val ey = s.perchY + (if (tall) 4.4f else 3.6f); val ez = -s.perchT - (if (tall) 10.5f else 7.2f)
+        ce.x = mix(ce.x, ex + 5f * sin(w * PI_F), w); ce.y = mix(ce.y, ey, w); ce.z = mix(ce.z, ez, w); cl.x = mix(cl.x, s.x, v); cl.y = mix(cl.y, s.y + (if (tall) 0.2f else 0.9f), v); cl.z = mix(cl.z, -s.t, v); fov = mix(fov, if (tall) 60f else 52f, w)
+    }
+    private var lead = 0f
 
     // ------------------------------------------------------------------ feu
     private fun flame(s: WingSim, d: Flight, dt: Float) {

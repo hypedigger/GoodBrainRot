@@ -234,8 +234,10 @@ private fun DrawScope.pearl(c: Offset, r: Float) { drawCircle(Color(0xFFE2912E),
 @Composable
 private fun AskCard(hud: WingHud, u: Float, modifier: Modifier) {
     val a = hud.ask ?: return; val door = stringResource(R.string.wing_door); val sum = stringResource(R.string.maths_how_many_together); val pop = remember(a) { Animatable(0f) }; LaunchedEffect(a) { pop.animateTo(1f, spring(dampingRatio = 0.5f, stiffness = 300f)) }
+    // debout, la question s'efface quand les vrais signes, devenus grands, passent derrière elle
+    val seen by animateFloatAsState(if (hud.close && hud.verdict == 0) 0f else 1f, tween(260), label = "ask")
     val tone = when (hud.verdict) { 1 -> Color(0xFFDDF5D2); 2 -> Color(0xFFFFF6E4); else -> Color(0xF9FFFDF6) }; val sign = if (a.kind == Ask.SUM) "${a.a} + ${a.b}" else a.signs[a.right]
-    Row(modifier.graphicsLayer { val s = pop.value; scaleX = s; scaleY = s; alpha = s.coerceIn(0f, 1f) }.quizPaper(29, 22.dp, color = tone, lift = 5.dp).clickable(remember { MutableInteractionSource() }, null) { if (a.kind == Ask.SUM) Tts.speak(sum) else Tts.speak(sign) }.padding(horizontal = 14.dp, vertical = 5.dp).clearAndSetSemantics { contentDescription = "$door $sign" }, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(9.dp)) {
+    Row(modifier.graphicsLayer { val s = pop.value; scaleX = s; scaleY = s; alpha = s.coerceIn(0f, 1f) * seen }.quizPaper(29, 22.dp, color = tone, lift = 5.dp).clickable(remember { MutableInteractionSource() }, null) { if (a.kind == Ask.SUM) Tts.speak(sum) else Tts.speak(sign) }.padding(horizontal = 14.dp, vertical = 5.dp).clearAndSetSemantics { contentDescription = "$door $sign" }, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(9.dp)) {
         Canvas(Modifier.size(36.dp * u)) { arch() }
         Text(if (hud.verdict != 0 && a.kind == Ask.SUM) "$sign = ${a.a + a.b}" else sign, fontSize = (40f * u).sp, lineHeight = (46f * u).sp, fontWeight = FontWeight.Black, fontFamily = QuizFont, color = if (hud.verdict == 1) Color(0xFF2E8B4A) else Ember, maxLines = 1)
     }
