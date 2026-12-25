@@ -116,6 +116,7 @@ fun hubChildren(hubRoute: String): List<MenuEntry> = when (hubRoute) {
         MenuEntry(Routes.QUIZ_IMG_VEHICLE, "🚗", R.string.activity_vehicles, iconRes = R.drawable.ic_car),
         MenuEntry(Routes.QUIZ_IMG_DINO, "🦖", R.string.album_dinos, iconRes = R.drawable.ic_dino),
         MenuEntry(Routes.QUIZ_IMG_FLOWER, "🌷", R.string.album_flowers, iconRes = R.drawable.ic_flower),
+        MenuEntry(Routes.QUIZ_IMG_TREE, "🌳", R.string.album_trees, iconRes = R.drawable.ic_tree),
         MenuEntry(Routes.QUIZ_SOUND, "🔊", R.string.activity_sound_quiz, iconRes = R.drawable.ic_hub_listen),
         MenuEntry(Routes.QUIZ_INSTRUMENT, "🥁", R.string.activity_instruments, iconRes = R.drawable.ic_drum),
         MenuEntry(Routes.QUIZ_MAMA, "🐥", R.string.activity_mama, iconRes = R.drawable.ic_chick),

@@ -11,7 +11,7 @@ import org.junit.Test
 
 /** Règles d'âge : un profil d'avant ne change en rien, et chaque tranche a les valeurs prévues. */
 class AgeRulesTest {
-    private val images = listOf(QuizType.IMG_ANIMAL, QuizType.IMG_VEHICLE, QuizType.IMG_DINO, QuizType.IMG_FLOWER, QuizType.IMG_MIXED)
+    private val images = listOf(QuizType.IMG_ANIMAL, QuizType.IMG_VEHICLE, QuizType.IMG_DINO, QuizType.IMG_FLOWER, QuizType.IMG_TREE, QuizType.IMG_MIXED)
     private val everyRoute = TOP_HUBS.flatMap { hubChildren(it.route) }.map { it.route }
 
     // ---- profils existants ----

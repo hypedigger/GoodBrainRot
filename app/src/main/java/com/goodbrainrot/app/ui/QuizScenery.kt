@@ -98,6 +98,7 @@ private fun quizDecor(type: QuizType): Pair<Int, Int> = when (type) {
     QuizType.IMG_VEHICLE -> R.drawable.quiz_bg_vehicles_p to R.drawable.quiz_bg_vehicles_l
     QuizType.IMG_DINO -> R.drawable.quiz_bg_dinos_p to R.drawable.quiz_bg_dinos_l
     QuizType.IMG_FLOWER -> R.drawable.quiz_bg_flowers_p to R.drawable.quiz_bg_flowers_l
+    QuizType.IMG_TREE -> R.drawable.quiz_bg_trees_p to R.drawable.quiz_bg_trees_l
     QuizType.IMG_MIXED -> R.drawable.quiz_bg_mixed_p to R.drawable.quiz_bg_mixed_l
     QuizType.MAMA -> R.drawable.quiz_bg_mama_p to R.drawable.quiz_bg_mama_l
     QuizType.FLAG -> R.drawable.quiz_bg_flags_p to R.drawable.quiz_bg_flags_l
