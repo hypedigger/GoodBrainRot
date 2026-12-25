@@ -81,7 +81,7 @@ internal object Lineup {
     /** Le haut du corps ; ceux qui nagent ou volent flottent juste au-dessus du sol. */
     private fun top(g: Guest) = g.life.height + if (g.life.grounded) 0f else 0.05f * g.life.size
     private fun gap(g: Guest) = 0.30f + g.life.size * 0.05f
-    private fun tilt(n: Int) = if (n < 2) 0.10f else if (n == 2) 0.27f else 0.40f
+    private fun tilt(n: Int) = if (n < 2) 0.24f else if (n == 2) 0.27f else 0.40f
     private fun pack(all: List<Guest>, max: Float): List<List<Guest>> { val r = ArrayList<ArrayList<Guest>>(); var x = 0f
         for (g in all) { val l = long(g) + gap(g); if (r.isEmpty() || x + l > max) { r.add(ArrayList()); x = 0f }; r.last().add(g); x += l }; return r }
     /** Pose tout le monde ; [aspect] : largeur sur hauteur de la place libre à l'écran. */

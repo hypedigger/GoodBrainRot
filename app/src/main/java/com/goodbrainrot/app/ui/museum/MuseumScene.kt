@@ -48,10 +48,9 @@ internal class MuseumScene(private val ctx: Context) : GLSurfaceView.Renderer {
     @Volatile var held = false
     private var yawV = 0f; private var yaw = 0.62f; private var pitch = 0.10f; private var zoom = 1f; private var pan = 0f; private var panV = 0f
     @Volatile private var dYaw = 0f; @Volatile private var dPitch = 0f; @Volatile private var dZoom = 1f; @Volatile private var dPan = 0f; @Volatile private var dRise = 0f; private var rise = 0f
-    /** La place libre autour d'un animal seul. */
+    /** La place libre à l'écran, ce que l'interface ne couvre pas. */
     @Volatile var room = Room(0.04f, 0.14f, 0.96f, 0.76f)
-    /** Dans la galerie : décalage du centre, et part de l'écran laissée libre (largeur, hauteur). */
-    @Volatile var offX = 0f; @Volatile var offY = 0f; @Volatile var freeW = 1f; @Volatile var freeH = 1f
+    private var offX = 0f; private var offY = 0f
     private val tap = AtomicReference<FloatArray?>(null)
     /** Le toucher a rencontré l'animal : point de la peau au repos, os. Appelé sur le fil de rendu. */
     @Volatile var onTouch: ((Kind, FloatArray, String) -> Unit)? = null
@@ -176,9 +175,10 @@ internal class MuseumScene(private val ctx: Context) : GLSurfaceView.Renderer {
         val k = 5f * dt; val y0 = dYaw; val p0 = dPitch; dYaw = 0f; dPitch = 0f; val z0 = dZoom; dZoom = 1f; val n0 = dPan; dPan = 0f; val r0 = dRise; dRise = 0f
         zoom = (zoom * z0).coerceIn(0.32f, 1.35f)
         if (s.sizes) {
+            val free = room; val freeW = free.right - free.left; val freeH = free.bottom - free.top; offX = 1f - free.left - free.right; offY = free.top + free.bottom - 1f
             val shape = wide * freeW / (tall * freeH); val all = everyone && guests.size == Kind.entries.size; val new = castShape == 0f || all != castAll; val one = guests.firstOrNull { it.kind == s.kind } ?: return
             if (new || abs(shape - castShape) > 0.02f) { val was = lens; castAll = all; castShape = shape; cast.clear(); for (g in guests) if (all || g === one || g.kind.people) cast += g; Lineup.set(cast, shape); for (g in cast) g.life.stand(g.x, g.z, g.turn)
-                lens = if (Lineup.rows < 2) 0.6f else 0.24f; pan = 0f; rise = 0f; zoom = 1f; if (focus > 0f && new) { focus *= was / lens; ax = one.x; ay = one.life.height * 0.5f; az = one.z } else focus = -1f }
+                lens = 0.24f; pan = 0f; rise = 0f; zoom = 1f; if (focus > 0f && new) { focus *= was / lens; ax = one.x; ay = one.life.height * 0.5f; az = one.z } else focus = -1f }
             val g = Lineup; val sn = sin(g.tilt); val cs = cos(g.tilt); wide *= lens; tall *= lens
             val dist = max(g.wide * 0.52f / (wide * freeW), g.high * 0.53f / (tall * freeH)) + g.deep * cs * 0.3f; if (focus < 0f) { focus = dist; ax = 0f; ay = cs * g.high / 2f; az = -sn * g.high / 2f } else focus = chase(focus, dist, 2.2f, dt); val d = focus * zoom; far = d
             // en gros plan, l'image se promène d'un bout à l'autre de la photo
