@@ -106,6 +106,8 @@ private const val WRONG_MS = 1100L
 private const val RIGHT_MS = 1600L
 /** Après [MISTAKES_BEFORE_HELP] erreurs : une mauvaise case de moins à chaque fois. */
 private const val FADE_EVERY_MS = 1500L
+/** Les quiz dont la question dit déjà le nom : une fois la réponse trouvée, on ne le redit pas. */
+private val NAMED_BY_QUESTION = setOf(QuizType.LETTER, QuizType.NUMBER, QuizType.COLOR, QuizType.IMG_VEHICLE, QuizType.IMG_DINO, QuizType.IMG_FLOWER, QuizType.IMG_MIXED, QuizType.FLAG, QuizType.JOB)
 private const val MISTAKES_BEFORE_HELP = 2
 
 /** Attend la fin de la phrase en cours : au moins [min] ms, au plus [max]. */
@@ -322,8 +324,8 @@ fun QuizScreen(type: QuizType, onBack: () -> Unit, onOpenReward: (String) -> Uni
                     Tts.speak("$k")
                     awaitVoice(380, 1200)
                 }
-            } else if (round.target.display is QuizDisplay.ColorTile) {
-                // une couleur trouvée : le son de réussite suffit, la question vient de la nommer
+            } else if (type in NAMED_BY_QUESTION && !round.target.isAnimal) {
+                // la question vient de nommer la réponse : le son de réussite suffit
                 delay(300)
             } else if (round.target.isAnimal && type != QuizType.MAMA && type != QuizType.SOUND) {
                 // le nom vient d'être annoncé par la question : on ne le redit pas, on laisse l'animal finir son cri
