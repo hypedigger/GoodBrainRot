@@ -13,7 +13,7 @@ import kotlin.math.sqrt
  */
 internal class VolcanoPlay(st: LabStage) : Play(st) {
     override val lab = Lab.VOLCANO
-    override fun look(tall: Boolean) = if (tall) Look(0f, 1.22f, 0.62f, 31f, 2.20f, 2.9f, 44f, 2.7f) else Look(0.35f, 0.86f, 0.16f, 24f, 4.35f, 2.12f, 34f, 2.2f)
+    override fun look(tall: Boolean) = if (tall) Look(0f, 1.10f, 0.74f, 37f, 2.14f, 2.9f, 44f, 2.7f) else Look(0.35f, 0.86f, 0.16f, 24f, 4.35f, 2.12f, 34f, 2.2f)
 
     private enum class What { SODA, VINEGAR, SOAP, DYE }
     private class Tool(val what: What, val v: Vessel, val hx: Float, val hz: Float, val sole: Float, val full: Float, val steep: Float, val yaw0: Float, val rgb: Int = 0xFFFFFF, val size: Float = 1f, val ax: Float = hx, val az: Float = hz) {

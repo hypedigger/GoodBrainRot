@@ -27,4 +27,10 @@
     <string name="lab_say_no_foil">L’alluminio brilla come il ferro, ma non si attacca!</string>
     <string name="lab_say_no_glass">Il vetro non si attacca.</string>
     <string name="lab_say_home_magnet">Per davvero, con un grande: prendi una calamita del frigo e cerca che cosa si attacca in casa!</string>
+    <string name="lab_say_rainbow">Gira il prisma di vetro nella luce. Trovi l’arcobaleno?</string>
+    <string name="lab_say_colours">Un arcobaleno! Tutti questi colori erano nascosti nella luce bianca.</string>
+    <string name="lab_say_water">Anche l’acqua piega la luce, e sul bordo appaiono dei colori.</string>
+    <string name="lab_say_mix">Due luci insieme fanno un nuovo colore!</string>
+    <string name="lab_say_white">Rosso, verde e blu insieme fanno la luce bianca!</string>
+    <string name="lab_say_home_rainbow">Per davvero, con un grande: metti un bicchiere d’acqua al sole, su un foglio bianco, e cerca i colori!</string>
 </resources>

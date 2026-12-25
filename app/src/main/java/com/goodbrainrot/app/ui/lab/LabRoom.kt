@@ -9,7 +9,7 @@ import kotlin.math.PI
 internal class LabRoom {
     val things = ArrayList<Thing>(); val lampP = FloatArray(24); val lampC = FloatArray(24); val fill = floatArrayOf(0.13f, 0.14f, 0.19f)
     /** Largeur du flou du fond ; force de la lumière ambiante. */
-    val blur = 0.021f; val lift = 1.0f
+    val blur = 0.021f; val lift = 1.3f
     /** Teinte des creux : la pièce est chaude, mais l'ombre doit rester fraîche. */
     val cool = floatArrayOf(0.62f, 0.98f, 1.75f)
     private var nl = 0

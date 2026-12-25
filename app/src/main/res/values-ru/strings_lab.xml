@@ -27,4 +27,10 @@
     <string name="lab_say_no_foil">Алюминий блестит, как железо, но не прилипает!</string>
     <string name="lab_say_no_glass">Стекло не прилипает.</string>
     <string name="lab_say_home_magnet">По-настоящему, вместе со взрослым: возьми магнит с холодильника и поищи дома, что прилипает!</string>
+    <string name="lab_say_rainbow">Поверни стеклянную призму в луче света. Найдёшь радугу?</string>
+    <string name="lab_say_colours">Радуга! Все эти цвета прятались в белом свете.</string>
+    <string name="lab_say_water">Вода тоже преломляет свет, и по краям появляются цвета.</string>
+    <string name="lab_say_mix">Два света вместе дают новый цвет!</string>
+    <string name="lab_say_white">Красный, зелёный и синий вместе дают белый свет!</string>
+    <string name="lab_say_home_rainbow">По-настоящему, вместе со взрослым: поставь стакан воды на солнце, на белый лист бумаги, и поищи цвета!</string>
 </resources>

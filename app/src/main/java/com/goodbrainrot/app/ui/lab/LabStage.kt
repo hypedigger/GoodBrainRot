@@ -8,10 +8,10 @@ import kotlin.math.min
 import kotlin.math.tan
 
 /** Les expériences, dans l'ordre de l'étagère. */
-internal enum class Lab { VOLCANO, MAGNET }
+internal enum class Lab { VOLCANO, MAGNET, RAINBOW }
 
 /** Une découverte à raconter. Chacune ne rapporte ses pièces qu'une fois. */
-internal enum class Find(val lab: Lab) { BURP(Lab.VOLCANO), VOLCANO(Lab.VOLCANO), FLOOD(Lab.VOLCANO), FIZZ(Lab.VOLCANO), IRON(Lab.MAGNET), CHAIN(Lab.MAGNET), ALL_IRON(Lab.MAGNET), FIELD(Lab.MAGNET) }
+internal enum class Find(val lab: Lab) { BURP(Lab.VOLCANO), VOLCANO(Lab.VOLCANO), FLOOD(Lab.VOLCANO), FIZZ(Lab.VOLCANO), IRON(Lab.MAGNET), CHAIN(Lab.MAGNET), ALL_IRON(Lab.MAGNET), FIELD(Lab.MAGNET), RAINBOW(Lab.RAINBOW), WATER(Lab.RAINBOW), MIX(Lab.RAINBOW), WHITE(Lab.RAINBOW) }
 
 /** Un nom, ou une petite remarque, à dire tout de suite ; cela ne rapporte rien. */
 internal enum class Word { CLIP, KEY, NAIL, NUT, TOP, CAP, FOIL, MARBLE, NO_WOOD, NO_PLASTIC, NO_FOIL, NO_GLASS }
@@ -51,7 +51,7 @@ internal class LabStage(start: Lab = Lab.VOLCANO) {
     private val plays = HashMap<Lab, Play>(); private var wasTall: Boolean? = null
     @Volatile var lab = start; private set
     private var next: Lab? = null; private var veil = 1f; private var hold = 0.15f
-    private fun of(l: Lab): Play = plays.getOrPut(l) { when (l) { Lab.VOLCANO -> VolcanoPlay(this); Lab.MAGNET -> MagnetPlay(this) } }
+    private fun of(l: Lab): Play = plays.getOrPut(l) { when (l) { Lab.VOLCANO -> VolcanoPlay(this); Lab.MAGNET -> MagnetPlay(this); Lab.RAINBOW -> RainbowPlay(this) } }
     val play: Play get() = of(lab)
     private val finds = ArrayDeque<Find>(); private val cues = ArrayDeque<Pair<Cue, Float>>()
     fun find(f: Find) { synchronized(finds) { finds.addLast(f) } }
