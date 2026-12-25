@@ -29,14 +29,14 @@ import kotlin.math.tan
 // « Le trou gourmand » — rendu OpenGL ES 3.0, sur le moteur de Roulacolle (ToyRenderer).
 //
 // Une image : 1) les ombres ; 2) les objets, un tracé par sorte ; la paroi et le bord du trou ; le sol, percé ; le ciel, les
-// taches au sol, les particules ; 3) flou de profondeur, halo, image finale. Aucune allocation par image.
+// taches au sol, les particules ; puis, du plus loin au plus près, les grands objets transparents qui cachaient le trou ; 3) flou de profondeur, halo, image finale. Aucune allocation par image.
 // ===========================================================================
 internal class HoleRenderer(private val stage: HoleStage) : ToyRenderer("HoleGl") {
     companion object {
         @Volatile private var warm = false
         /** Prépare les modèles pendant que l'écran s'ouvre. */
         fun prewarm() { Thread({ HoleKinds.build(); noise.capacity(); warm = true; HoleKinds.refine() }, "hole-prewarm").apply { priority = Thread.NORM_PRIORITY - 1 }.start() }
-        private const val STONES = 24
+        private const val STONES = 24; private const val VEILS = 120
         private val CLOSE = floatArrayOf(9f, 0.30f, 0.19f, 0.15f)
     }
     private lateinit var pObj: Prog; private lateinit var pSee: Prog; private lateinit var pSh: Prog; private lateinit var pPit: Prog; private lateinit var pGround: Prog; private lateinit var pSpot: Prog; private lateinit var pFx: Prog; private lateinit var pSky: Prog
@@ -45,6 +45,10 @@ internal class HoleRenderer(private val stage: HoleStage) : ToyRenderer("HoleGl"
     private var close = arrayOfNulls<GpuMesh>(0); private var top = FloatArray(0); private var fine = 0
     private val spots = FloatArray(1000 * INST); private var nDark = 0; private val fxArr = FloatArray((BallFx.N + 20) * INST); private var nFx = 0
     private val sh = FloatArray(16); private val tq = FloatArray(4); private var shBias = 0.01f
+    // les objets à demi transparents de l'image : exemplaire, sorte et finesse, distance, ordre
+    private val veil = FloatArray(VEILS * INST); private val veilB = IntArray(VEILS); private val veilD = FloatArray(VEILS); private val veilO = IntArray(VEILS); private var nVeil = 0; private var seeK = 1f
+    /** À la fin : opacité de chaque objet (ce qui se dresse devant la scène s'efface). */
+    private var clear = FloatArray(0); private var step = 0f
     override val busy get() = stage.scene != null
 
     // ------------------------------------------------------------------ création
@@ -114,7 +118,7 @@ internal class HoleRenderer(private val stage: HoleStage) : ToyRenderer("HoleGl"
     }
 
     override fun frame(dt: Float) {
-        stage.w = viewW.toFloat(); stage.h = viewH.toFloat(); stage.adopt(); stage.step(dt)
+        stage.w = viewW.toFloat(); stage.h = viewH.toFloat(); stage.adopt(); stage.step(dt); step = dt
         GLES30.glActiveTexture(GLES30.GL_TEXTURE1); GLES30.glBindTexture(GLES30.GL_TEXTURE_2D, texNoise); GLES30.glActiveTexture(GLES30.GL_TEXTURE0)
         pObj.use(); pObj.i1("uTex", 1); pObj.f4("uHole", 1e4f, 1e4f, 0f, 1f); photos(HoleKinds, pObj)
         val s = stage.scene; if (s == null) { blank(); return }
@@ -143,20 +147,20 @@ internal class HoleRenderer(private val stage: HoleStage) : ToyRenderer("HoleGl"
         for (i in 0..7) GLES30.glEnableVertexAttribArray(i); for (i in 4..7) GLES30.glVertexAttribDivisor(i, 1)
         // 1) ombres
         GLES30.glBindFramebuffer(GLES30.GL_FRAMEBUFFER, fboShadow); GLES30.glViewport(0, 0, shSize, shSize); GLES30.glClear(GLES30.GL_DEPTH_BUFFER_BIT); GLES30.glEnable(GLES30.GL_POLYGON_OFFSET_FILL); GLES30.glPolygonOffset(2f, 4f)
-        pSh.use(); pSh.m4("uSh", sh); objects(true, false)
+        pSh.use(); pSh.m4("uSh", sh); objects(true)
         GLES30.glDisable(GLES30.GL_POLYGON_OFFSET_FILL)
         // 2) scène
         GLES30.glBindFramebuffer(GLES30.GL_FRAMEBUFFER, if (fboMs != 0) fboMs else fboScene); GLES30.glViewport(0, 0, fbW, fbH); GLES30.glClearColor(cHor[0], cHor[1], cHor[2], 0f); GLES30.glClear(GLES30.GL_COLOR_BUFFER_BIT or GLES30.GL_DEPTH_BUFFER_BIT)
         GLES30.glActiveTexture(GLES30.GL_TEXTURE3); GLES30.glBindTexture(GLES30.GL_TEXTURE_2D, texShadow); GLES30.glActiveTexture(GLES30.GL_TEXTURE1); GLES30.glBindTexture(GLES30.GL_TEXTURE_2D, texNoise); GLES30.glActiveTexture(GLES30.GL_TEXTURE0)
-        lights(pObj, m); objects(false, false); lights(pSee, m); objects(false, true)
+        lights(pObj, m); objects(false)
         GLES30.glDisable(GLES30.GL_CULL_FACE); if (hole[2] > 0f) drawPit(m); drawGround(s, m); drawSky(m)
         // taches au sol, particules : le canal de netteté n'est pas touché
         GLES30.glColorMask(true, true, true, false); GLES30.glEnable(GLES30.GL_BLEND); GLES30.glBlendFunc(GLES30.GL_ONE, GLES30.GL_ONE_MINUS_SRC_ALPHA); GLES30.glDepthMask(false)
         for (i in 4..6) GLES30.glEnableVertexAttribArray(i); for (i in 1..3) GLES30.glDisableVertexAttribArray(i); GLES30.glDisableVertexAttribArray(7)
         GLES30.glBindBuffer(GLES30.GL_ARRAY_BUFFER, quad); GLES30.glVertexAttribPointer(0, 2, GLES30.GL_FLOAT, false, 8, 0)
         pSpot.use(); pSpot.m4("uVP", vp); pSpot.f4("uHole", hole[0], hole[1], hole[2], hole[3]); quads(spots, 0, nDark)
-        pFx.use(); pFx.m4("uVP", vp); pFx.f3("uRight", view[0], view[4], view[8]); pFx.f3("uUp", view[1], view[5], view[9]); quads(fxArr, 0, nFx)
-        GLES30.glColorMask(true, true, true, true); GLES30.glDisable(GLES30.GL_BLEND); GLES30.glDepthMask(true)
+        pFx.use(); pFx.m4("uVP", vp); pFx.f3("uRight", view[0], view[4], view[8]); pFx.f3("uUp", view[1], view[5], view[9]); quads(fxArr, 0, nFx); GLES30.glDepthMask(true); if (nVeil > 0) veils(m)
+        GLES30.glColorMask(true, true, true, true); GLES30.glDisable(GLES30.GL_BLEND)
         for (i in 4..7) { GLES30.glVertexAttribDivisor(i, 0); GLES30.glDisableVertexAttribArray(i) }
         if (fboMs != 0) {
             GLES30.glBindFramebuffer(GLES30.GL_READ_FRAMEBUFFER, fboMs); GLES30.glBindFramebuffer(GLES30.GL_DRAW_FRAMEBUFFER, fboScene); GLES30.glBlitFramebuffer(0, 0, fbW, fbH, 0, 0, fbW, fbH, GLES30.GL_COLOR_BUFFER_BIT, GLES30.GL_NEAREST)
@@ -170,8 +174,11 @@ internal class HoleRenderer(private val stage: HoleStage) : ToyRenderer("HoleGl"
     // ------------------------------------------------------------------ objets
     /** Choisit ce qui se voit, à quelle finesse, et range les exemplaires par sorte. */
     private fun gather(s: HoleScene, r: Float, span: Float, dist: Float) {
-        nVis = 0; nDark = 0; nFx = 0; cnt.fill(0); top.fill(0f); val sim = s.sim; val o = sim.o; val e = stage.eye; val clock = stage.clock; val playing = stage.mode == HoleStage.Mode.PLAY; val hx = stage.x; val hz = stage.z; val rr0 = max(r, 0.2f)
+        nVis = 0; nDark = 0; nFx = 0; nVeil = 0; cnt.fill(0); top.fill(0f); val sim = s.sim; val o = sim.o; val e = stage.eye; val clock = stage.clock; val playing = stage.mode == HoleStage.Mode.PLAY; val hx = stage.x; val hz = stage.z; val rr0 = max(r, 0.2f)
         val px = 2f / tan(stage.fov * PI_F / 360f); val tiny = 0.0055f; val fine = NEAR[tier]; val lift = 0.0030f * dist; val back = stage.back
+        // la ligne de vue vers le trou ; à la fin, vers le milieu de la scène
+        val end = stage.mode == HoleStage.Mode.FINALE; val limit = rr0 * 1.1f; seeK = if (end) (1f - stage.t / 0.5f).coerceIn(0f, 1f) else 1f; if (!end) clear = FloatArray(0) else if (clear.size != o.n) clear = FloatArray(o.n) { 1f }
+        val gx = (if (end) stage.look[0] else hx) - e[0]; val gy = (if (end) stage.look[1] else 0f) - e[1]; val gz = (if (end) stage.look[2] else hz) - e[2]; val al = sqrt(gx * gx + gy * gy + gz * gz).coerceAtLeast(1e-3f); val ball = stage.rad
         for (i in 0 until o.n) {
             val st = o.state[i]; if (st == BallObjects.GONE) continue
             val k = HoleKinds.ALL[o.kind[i]]; var sc = o.scale[i]; if (i < back.size) sc *= back[i]; if (sc <= 0f) continue
@@ -194,9 +201,23 @@ internal class HoleRenderer(private val stage: HoleStage) : ToyRenderer("HoleGl"
                 if (lx == 0f && lz == 0f) { tq[0] = 0f; tq[1] = sy; tq[2] = 0f; tq[3] = cy } else { val n = 1f / sqrt(1f + (lx * lx + lz * lz) / 4f); mul(lz / 2f * n, 0f, -lx / 2f * n, n, 0f, sy, 0f, cy, tq) }
             }
             if (vis && scr > top[k.index]) top[k.index] = scr
-            // (+ 2 : ce qui bascule ou se mange ne se perce jamais pour laisser voir le trou)
-            if (stage.mode == HoleStage.Mode.FINALE || mode != HoleSim.REST || flat || sim.fit(i) < rr0) flash += 2f
-            put(k.index, if (!vis) 2 else if (scr > fine || (scr > 0.022f && k.near.count < 3000)) 0 else if (scr > MINI) 1 else 2, x, y, z, sc, tq, o.tint[i], wob, flash)
+            val lod = if (!vis) 2 else if (scr > fine || (scr > 0.022f && k.near.count < 3000)) 0 else if (scr > MINI) 1 else 2; var apart = 0f; val hy = k.h * sc
+            if (vis && (end || !k.deco)) {
+                // où il est sur la ligne de vue : [tc] de l'œil, [side] de côté
+                val cx = -vx; val cy = hy * 0.5f - vy; val cz = -vz; val tc = (cx * gx + cy * gy + cz * gz) / al; val side = sqrt(max(0f, cx * cx + cy * cy + cz * cz - tc * tc)); var a = 1f
+                if (end) {
+                    // la fin : ce qui se dresse entre l'œil et la scène s'efface tout à fait
+                    val out = i != sim.finalIndex && mode == HoleSim.REST && !flat && hy > 1.2f && tc < al * (if (clear[i] < 0.5f) 0.76f else 0.73f)
+                    clear[i] = (clear[i] + (if (out) -step else step) / 0.45f).coerceIn(0f, 1f); a = clear[i]; a *= a * (3f - 2f * a); if (a < 0.01f) continue
+                }
+                // (ce qui bascule ou se mange reste toujours plein)
+                val hides = !k.deco && seeK > 0f && hy > limit && mode == HoleSim.REST && !flat && sim.fit(i) >= rr0 && (tc - rr < al * 0.68f || (tc - rr < al - 0.4f * ball && side - rr < 1.9f * ball))
+                if ((hides || a < 1f) && nVeil < VEILS) {
+                    apart = -1f; val v = nVeil * INST; veil[v] = x; veil[v + 1] = y; veil[v + 2] = z; veil[v + 3] = sc; for (j in 0..3) veil[v + 4 + j] = tq[j]
+                    val c = o.tint[i]; veil[v + 8] = Float.fromBits(((c shr 16) and 255) or (c and 0xFF00) or ((c and 255) shl 16) or (0x3F shl 24)); veil[v + 9] = wob; veil[v + 10] = flash; veil[v + 11] = a; veilB[nVeil] = k.index * 3 + lod; veilD[nVeil] = tc; nVeil++
+                }
+            }
+            put(k.index, lod, x, y, z, sc, tq, o.tint[i], wob, flash, more = apart)
             if (deco || mode == HoleSim.EATEN || flat) continue
             // ombre de contact, douce, sous chaque objet
             if (vis && scr > 0.012f && nDark < 990) { val a = nDark * INST; val g = if (k.boxy) 1.36f else 1.22f; val up = y / (size + 1e-3f); val al = (0.46f - 0.4f * up) * fade; if (al < 0.03f) continue
@@ -208,14 +229,31 @@ internal class HoleRenderer(private val stage: HoleStage) : ToyRenderer("HoleGl"
         pack()
     }
 
-    /** [shadow] : silhouettes légères ; [tall] : seulement les grands objets (qui peuvent cacher le trou), ou seulement les autres. */
-    private fun objects(shadow: Boolean, tall: Boolean) {
-        val limit = max(stage.rad, 0.2f) * 1.1f
+    /** Le modèle d'une sorte, à la finesse [l]. */
+    private fun model(k: Int, l: Int) = (if (l == 0) (if (top[k] > CLOSE[tier] && close[k] != null) close else near) else if (l == 1) far else mini)[k]!!
+    /** Les grands objets qui cachent le trou, vraiment transparents : du plus loin au plus près, d'abord la profondeur (on ne voit que leur face), puis la couleur. */
+    private fun veils(m: BallMood) {
+        for (i in 0 until nVeil) { var b = i; while (b > 0 && veilD[veilO[b - 1]] < veilD[i]) { veilO[b] = veilO[b - 1]; b-- }; veilO[b] = i }
+        instBuf.position(0); instBuf.put(veil, 0, nVeil * INST).position(0); GLES30.glBindBuffer(GLES30.GL_ARRAY_BUFFER, instVbo); GLES30.glBufferData(GLES30.GL_ARRAY_BUFFER, nVeil * INST * 4, instBuf, GLES30.GL_STREAM_DRAW)
+        for (i in 0..7) GLES30.glEnableVertexAttribArray(i); GLES30.glEnable(GLES30.GL_CULL_FACE); lights(pSee, m); pSee.f1("uSeeK", seeK)
+        GLES30.glBlendFunc(GLES30.GL_SRC_ALPHA, GLES30.GL_ONE_MINUS_SRC_ALPHA)
+        for (j in 0 until nVeil) {
+            val i = veilO[j]; val g = model(veilB[i] / 3, veilB[i] % 3); attribs(g, i)
+            // (la netteté se mélange en gardant la plus faible : le canal alpha ne sert pas d'opacité)
+            GLES30.glBlendEquationSeparate(GLES30.GL_FUNC_ADD, GLES30.GL_MIN); GLES30.glColorMask(false, false, false, true); pSee.f1("uPass", 0f); GLES30.glDrawElementsInstanced(GLES30.GL_TRIANGLES, g.count, GLES30.GL_UNSIGNED_SHORT, 0, 1)
+            GLES30.glBlendEquation(GLES30.GL_FUNC_ADD); GLES30.glColorMask(true, true, true, false); pSee.f1("uPass", 1f); GLES30.glDrawElementsInstanced(GLES30.GL_TRIANGLES, g.count, GLES30.GL_UNSIGNED_SHORT, 0, 1)
+        }
+        // (le rectangle de l'image finale reprend sa place : elle se dessine avec lui, sans le redemander)
+        for (i in 1..3) GLES30.glDisableVertexAttribArray(i); GLES30.glBindBuffer(GLES30.GL_ARRAY_BUFFER, quad); GLES30.glVertexAttribPointer(0, 2, GLES30.GL_FLOAT, false, 8, 0)
+        GLES30.glDisable(GLES30.GL_CULL_FACE)
+    }
+
+    /** [shadow] : silhouettes légères. */
+    private fun objects(shadow: Boolean) {
         for (k in HoleKinds.ALL) {
             val b = k.index * 3; val all = cnt[b] + cnt[b + 1] + cnt[b + 2]; if (all == 0) continue
             if (shadow) { if (k.id == "cloud") continue; val g = (if (tier >= 2 && top[k.index] > 0.13f) far else mini)[k.index]!!; attribs(g, start[b]); GLES30.glDrawElementsInstanced(GLES30.GL_TRIANGLES, g.count, GLES30.GL_UNSIGNED_SHORT, 0, all); continue }
-            if ((k.h > limit && !k.deco) != tall) continue
-            for (l in 0..2) { val n = cnt[b + l]; if (n == 0) continue; val g = (if (l == 0) (if (top[k.index] > CLOSE[tier] && close[k.index] != null) close else near) else if (l == 1) far else mini)[k.index]!!; attribs(g, start[b + l]); GLES30.glDrawElementsInstanced(GLES30.GL_TRIANGLES, g.count, GLES30.GL_UNSIGNED_SHORT, 0, n) }
+            for (l in 0..2) { val n = cnt[b + l]; if (n == 0) continue; val g = model(k.index, l); attribs(g, start[b + l]); GLES30.glDrawElementsInstanced(GLES30.GL_TRIANGLES, g.count, GLES30.GL_UNSIGNED_SHORT, 0, n) }
         }
     }
 

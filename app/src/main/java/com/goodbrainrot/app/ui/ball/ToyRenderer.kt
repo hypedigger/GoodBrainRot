@@ -233,11 +233,11 @@ internal abstract class ToyRenderer(private val tag: String) : GLSurfaceView.Ren
     }
 
     // ------------------------------------------------------------------ objets
-    /** [lod] : 0 de près, 1 de loin, 2 minuscule. [stuck] : collé à la boule, il reste plein même devant elle (dit au shader par l'opacité de la teinte). */
-    protected fun put(kind: Int, lod: Int, x: Float, y: Float, z: Float, s: Float, q: FloatArray, tint: Int, wob: Float, flash: Float, stuck: Boolean = false) {
+    /** [lod] : 0 de près, 1 de loin, 2 minuscule. [stuck] : collé à la boule, il reste plein même devant elle (dit au shader par l'opacité de la teinte). [more] : troisième nombre de iFx, au choix du jeu. */
+    protected fun put(kind: Int, lod: Int, x: Float, y: Float, z: Float, s: Float, q: FloatArray, tint: Int, wob: Float, flash: Float, stuck: Boolean = false, more: Float = 0f) {
         if (nVis >= MAXI) return
         val o = nVis * INST; tmp[o] = x; tmp[o + 1] = y; tmp[o + 2] = z; tmp[o + 3] = s; tmp[o + 4] = q[0]; tmp[o + 5] = q[1]; tmp[o + 6] = q[2]; tmp[o + 7] = q[3]
-        tmp[o + 8] = Float.fromBits(((tint shr 16) and 255) or (tint and 0xFF00) or ((tint and 255) shl 16) or ((if (stuck) 0x20 else 0x3F) shl 24)); tmp[o + 9] = wob; tmp[o + 10] = flash; tmp[o + 11] = 0f
+        tmp[o + 8] = Float.fromBits(((tint shr 16) and 255) or (tint and 0xFF00) or ((tint and 255) shl 16) or ((if (stuck) 0x20 else 0x3F) shl 24)); tmp[o + 9] = wob; tmp[o + 10] = flash; tmp[o + 11] = more
         val b = kind * 3 + lod; slot[nVis++] = b; cnt[b]++
     }
     protected fun seen(x: Float, y: Float, z: Float, r: Float): Boolean { for (i in 0..5) if (planes[i * 4] * x + planes[i * 4 + 1] * y + planes[i * 4 + 2] * z + planes[i * 4 + 3] < -r) return false; return true }
