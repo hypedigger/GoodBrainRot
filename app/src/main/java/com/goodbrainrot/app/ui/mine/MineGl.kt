@@ -169,15 +169,20 @@ internal class MineRenderer(private val stage: MineStage) : ToyRenderer("MineGl"
         goal(sim.x, 0.70f, sim.z, if (sim.tool == 4) 0.62f else 0.46f); if (sim.cartSeen > 0.3f) goal(sim.cartX, 0.55f, sim.cartZ, 0.44f); for (f in sim.finds) if (f.hide == Hide.CHEST) goal(f.x, 0.40f, f.z, 0.42f) else goal(f.x, 1.2f, f.z, 0.40f)
     }
     /** Ce qu'on voit de l'objet [i] (1 : tout), dont le milieu est en (x, y, z), large de [r] et haut de [hh] de part et d'autre. */
-    private fun clear(i: Int, x: Float, y: Float, z: Float, r: Float, hh: Float): Float {
-        val e = stage.eye; val ax = x - e[0]; val ay = y - e[1]; val az = z - e[2]; val was = plain[i]; var to = 1f
+    private fun clear(i: Int, x: Float, y: Float, z: Float, r: Float, hh: Float, level: Int = 0): Float {
+        // un bloc posé sur un autre qui s'efface le suit : rien ne reste suspendu
+        val was = plain[i]; var hides = false; for (k in 0..level) if (hides(x, y - k * MinePlan.STEP, z, r, hh, if (was < 0.9f) 0.10f else 0f)) { hides = true; break }
+        val to = if (hides) 0.13f else 1f; val v = if (to > was) min(to, was + fadeK) else max(to, was - fadeK); plain[i] = v; return v
+    }
+    private fun hides(x: Float, y: Float, z: Float, r: Float, hh: Float, m: Float): Boolean {
+        val e = stage.eye; val ax = x - e[0]; val ay = y - e[1]; val az = z - e[2]
         for (k in 0 until nAim) {
             val o = k * 5; val t = ax * aim[o] + ay * aim[o + 1] + az * aim[o + 2]; if (t > aim[o + 3] - 0.25f) continue
             // les deux silhouettes à l'écran : il s'efface s'il en cache une bonne part, pas s'il n'en frôle que les pieds (le bloc qu'on creuse)
-            val sy = ay - aim[o + 1] * t; val sz = az - aim[o + 2] * t; val u = abs(ax - aim[o] * t); val v = abs(sy * camC - sz * camS); val m = if (was < 0.9f) 0.10f else 0f
-            if (u < r + aim[o + 4] * 0.65f - 0.15f + m && v < hh * camC + r * camS + aim[o + 4] - 0.38f + m) { to = 0.13f; break }
+            val sy = ay - aim[o + 1] * t; val sz = az - aim[o + 2] * t; val u = abs(ax - aim[o] * t); val v = abs(sy * camC - sz * camS)
+            if (u < r + aim[o + 4] * 0.65f - 0.15f + m && v < hh * camC + r * camS + aim[o + 4] - 0.38f + m) return true
         }
-        val v = if (to > was) min(to, was + fadeK) else max(to, was - fadeK); plain[i] = v; return v
+        return false
     }
     /** Dessine un objet à demi effacé ; son ombre reste. */
     private fun ghost(kind: Int, x: Float, y: Float, z: Float, s: Float, q: FloatArray, tint: Int, wob: Float, fx: Float, role: Int, op: Float, cast: Boolean = true): Boolean {
@@ -206,7 +211,7 @@ internal class MineRenderer(private val stage: MineStage) : ToyRenderer("MineGl"
             if (!b.alive) continue; val k = when (b.spot.rock) { Rock.STONE -> iRock[b.look % iRock.size]; Rock.HARD -> iHard[b.look % 2]; Rock.VEIN -> iVein[b.look % 2]; Rock.ORE -> iOre }
             val j = b.shake * b.shake * 0.014f; val x = b.x + j * sin(c * 91f + b.look); val z = b.z + j * sin(c * 83f + b.look * 2f); val shade = 0.86f + 0.24f * b.shade; val tint = tone(if (b.spot.rock == Rock.HARD) s.look.hard else s.look.rock, shade)
             val role = if (b.spot.hide != Hide.NONE || b.spot.rock == Rock.ORE) 2f else if (b.spot.rock == Rock.VEIN) 1f else 0f; val fx = floor(b.crack * 60f) + min(0.95f, b.flash * 0.5f + (if (b === sim.hint) 0.10f + 0.10f * sin(c * 6f) else 0f))
-            val op = clear(np + bi, b.x, b.y + 0.58f, b.z, 0.60f * b.size, 0.56f); if (op < 0.995f && ghost(k, x, b.y, z, b.size, yaw(b.yaw), tint, 0f, fx, role.toInt(), op)) continue
+            val op = clear(np + bi, b.x, b.y + 0.58f, b.z, 0.60f * b.size, 0.56f, b.level); if (op < 0.995f && ghost(k, x, b.y, z, b.size, yaw(b.yaw), tint, 0f, fx, role.toInt(), op)) continue
             add(k, x, b.y, z, b.size, yaw(b.yaw), tint, 0f, fx, role)
         }
         // le bouchon de la sortie
