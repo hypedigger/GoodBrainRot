@@ -31,7 +31,9 @@ float shade(vec3 p, vec3 n) {
   a += texture(uShT, vec3(c.xy + vec2(-2.6, -2.4) * t, c.z)); a += texture(uShT, vec3(c.xy + vec2(2.4, -2.6) * t, c.z)); a += texture(uShT, vec3(c.xy + vec2(2.6, 2.4) * t, c.z)); a += texture(uShT, vec3(c.xy + vec2(-2.4, 2.6) * t, c.z)); a += texture(uShT, vec3(c.xy, c.z));
   a /= 9.0;
 #else
-  a += texture(uShT, vec3(c.xy + vec2(-0.6, -0.9) * t, c.z)); a += texture(uShT, vec3(c.xy + vec2(0.9, 0.6) * t, c.z)); a *= 0.5;
+  // quatre lectures bien placées valent une tente de trois cases sur trois : le bord reste lisse, sans marches
+  vec2 uv = c.xy / t; vec2 b = floor(uv + 0.5); vec2 st = uv + 0.5 - b; b = (b - 0.5) * t; vec2 w0 = 3.0 - 2.0 * st; vec2 w1 = 1.0 + 2.0 * st; vec2 o0 = ((2.0 - st) / w0 - 1.0) * t; vec2 o1 = (st / w1 + 1.0) * t;
+  a = (w0.x * w0.y * texture(uShT, vec3(b + o0, c.z)) + w1.x * w0.y * texture(uShT, vec3(b + vec2(o1.x, o0.y), c.z)) + w0.x * w1.y * texture(uShT, vec3(b + vec2(o0.x, o1.y), c.z)) + w1.x * w1.y * texture(uShT, vec3(b + o1, c.z))) / 16.0;
 #endif
   return mix(1.0, a, edge);
 }
@@ -61,7 +63,7 @@ uniform mat4 uVp; uniform mat4 uM; uniform vec4 uTint;
 out vec3 vP; out vec3 vN; out vec2 vUv; out vec3 vC; out float vA; flat out int vMat; out vec3 vG;
 void main() { vec4 p = uM * vec4(aP, 1.0); vP = p.xyz; vN = mat3(uM) * aN.xyz; vUv = aUv; vMat = int(aC.a * 255.0 + 0.5); vC = aC.rgb; if (uTint.a > 0.5 && aC.r > 0.99 && aC.g > 0.99 && aC.b > 0.99) vC = uTint.rgb; vA = aX.x; vG = mat3(uM) * vec3(1.0, 0.0, 0.0); gl_Position = uVp * p; }
 """
-    fun solidFs(soft: Boolean, bump: Boolean) = HEAD + (if (soft) "#define SOFT\n" else "") + (if (bump) "#define BUMP\n" else "") + LIGHT + TONE + """
+    fun solidFs(soft: Boolean, bump: Boolean) = HEAD + "#define WALLZ (${WALL_Z})\n" + (if (soft) "#define SOFT\n" else "") + (if (bump) "#define BUMP\n" else "") + LIGHT + TONE + """
 in vec3 vP; in vec3 vN; in vec2 vUv; in vec3 vC; in float vA; flat in int vMat; in vec3 vG;
 uniform sampler2DArray uTex; uniform vec4 uGlow; uniform float uAlpha;
 out vec4 o;
@@ -70,7 +72,10 @@ vec4 grain(vec2 q, float l) { float px = max(length(dFdx(q)), length(dFdy(q))) *
 void main() {
   vec3 n = normalize(vN); vec3 v = normalize(uEye - vP); if (dot(n, v) < 0.0 && uAlpha > 1.5) n = -n; vec3 col = lin(vC); float rough = 0.6; float metal = 0.0; float relief = 0.0; vec4 t; float dist = length(uEye - vP);
   if (vMat == 0) { t = grain(vUv * vec2(0.17, 0.46), 0.0); col *= mix(vec3(0.60, 0.47, 0.35), vec3(1.12, 1.10, 1.06), t.r * 1.40 - 0.14); col *= 1.0 - 0.26 * t.b; rough = 0.52; relief = 0.0045; }
-  else if (vMat == 4) { vec2 q = vUv + vec2(0.9 * sin(vUv.y * 0.43), 0.16 * sin(vUv.x * 0.37 + 0.8) + 0.10 * sin(vUv.x * 0.83)); t = grain(q * vec2(0.072, 0.21), 1.0); col *= mix(vec3(0.60, 0.48, 0.37), vec3(1.15, 1.12, 1.06), t.r * 1.35 - 0.12); col *= 1.0 - 0.18 * t.b; rough = 0.60; relief = 0.007; }
+  else if (vMat == 4) { vec2 q = vUv + vec2(0.9 * sin(vUv.y * 0.43), 0.16 * sin(vUv.x * 0.37 + 0.8) + 0.10 * sin(vUv.x * 0.83)); t = grain(q * vec2(0.072, 0.21), 1.0); col *= mix(vec3(0.60, 0.48, 0.37), vec3(1.15, 1.12, 1.06), t.r * 1.35 - 0.12); col *= 1.0 - 0.18 * t.b; rough = 0.60; relief = 0.007;
+    // le joint entre deux planches : plus fin qu'un pixel, il s'éclaircit au lieu de se hacher
+    if (vP.z < WALLZ + 0.004) { float ph = (uRoom.y + 1.1) / (floor((uRoom.y + 1.1) / 1.5) + 1.0); float j = abs(fract((vP.y + 0.4) / ph + 0.5) - 0.5) * ph; float px = max(length(vec2(dFdx(vP.y), dFdy(vP.y))), 1e-4) * 1.4; float g = 0.026 + px; col *= (1.0 - 0.86 * clamp((0.007 + 0.5 * px - j) / px, 0.0, min(1.0, 0.014 / px))) * (1.0 - 0.30 * (1.0 - smoothstep(0.0, g, j)) * min(1.0, 0.030 / g)); }
+  }
   else if (vMat == 5) { t = grain(vUv * vec2(0.075, 0.24), 2.0); col *= mix(vec3(0.42, 0.32, 0.25), vec3(1.30, 1.22, 1.12), t.r * 1.5 - 0.15); col *= 1.0 - 0.22 * t.b; rough = 0.44; relief = 0.006; }
   else if (vMat == 6) { t = texture(uTex, vec3(vP.xy * 0.11, 3.0)); col *= 0.90 + 0.20 * t.r; rough = 0.95; relief = 0.012; }
   else if (vMat == 1) { t = grain(vUv * vec2(0.24, 0.8), 0.0); col *= 0.95 + 0.14 * (t.a - 0.5) + 0.26 * (t.r - 0.45); rough = 0.74; relief = 0.0030;
