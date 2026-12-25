@@ -40,7 +40,7 @@ internal class Shot {
     fun put(mesh: Mesh, how: How = How.SOLID, tint: Int = 0xFFFFFF, cast: Float = 1f): Thing { val t = things[min(n, things.size - 1)]; if (n < things.size) n++; t.mesh = mesh; t.how = how; t.cast = cast; for (k in 0..2) t.tint[k] = ((tint shr (16 - 8 * k)) and 255) / 255f; t.tint[3] = 1f; t.glow.fill(0f); t.cut.fill(0f); t.cut[3] = 1f; if (how == How.CLEAR) { t.glow[0] = 1.33f; t.tint[3] = 0.5f }; return t }
     fun lamp(i: Int, x: Float, y: Float, z: Float, reach: Float, r: Float, g: Float, b: Float) { val o = i * 4; lampP[o] = x; lampP[o + 1] = y; lampP[o + 2] = z; lampP[o + 3] = 1f / (reach * reach); lampC[o] = r; lampC[o + 1] = g; lampC[o + 2] = b }
     fun bit(kind: Int, x: Float, y: Float, z: Float, s: Float, rgb: Int, a: Float, angle: Float = 0f, long: Float = 1f, seed: Float = 0f) { if (nb >= MAXB || a <= 0.003f) return; val o = nb++ * 12; bits[o] = x; bits[o + 1] = y; bits[o + 2] = z; bits[o + 3] = s; for (k in 0..2) bits[o + 4 + k] = ((rgb shr (16 - 8 * k)) and 255) / 255f; bits[o + 7] = a; bits[o + 8] = kind.toFloat(); bits[o + 9] = angle; bits[o + 10] = long; bits[o + 11] = seed }
-    companion object { const val MAXB = 1600; const val GRAIN = 0; const val DROP = 1; const val BUBBLE = 2; const val HALO = 3; const val FROTH = 4 }
+    companion object { const val MAXB = 1600; const val GRAIN = 0; const val DROP = 1; const val BUBBLE = 2; const val HALO = 3; const val FROTH = 4; const val CLOUD = 5 }
 }
 /** Faisceaux colorés, tracés point par point (x, y, z, r, v, b, force, bord). */
 internal class Spectrum(max: Int) { val v: java.nio.FloatBuffer = ByteBuffer.allocateDirect(max * 32).order(ByteOrder.nativeOrder()).asFloatBuffer(); var n = 0 }

@@ -87,7 +87,7 @@ internal object Props {
     val cup by lazy(LazyThreadSafetyMode.SYNCHRONIZED) {
         val inn = floatArrayOf(0f, 0f, 0.27f, 0f, 0.325f, 0.05f, 0.345f, 0.30f, 0.362f, 0.56f)
         Vessel(shape {
-            look(0xEFE6D2, Mat.CLAY, 0.24f, bump = 0.10f, tile = 0.7f); paint = { x, y, z -> val c = blend(0xF1E8D6, 0xD9CBB2, sat(fbm(x * 3, y * 3 + z * 3, 3, 4) * 1.2f + 0.25f)); val chip = fbm(x * 11, z * 11 + y * 7, 3, 77); if (y > 0.565f) blend(0x2C4A73, 0x18222E, ss(0.10f, 0.2f, chip)) else blend(c, 0x2B2622, ss(0.36f, 0.39f, chip) * ss(0.10f, 0f, y)) }
+            look(0xEFE6D2, Mat.CLAY, 0.24f, bump = 0.10f, tile = 0.7f); paint = { x, y, z -> val c = blend(0xF1E8D6, 0xD9CBB2, sat(fbm(x * 3, y * 3 + z * 3, 3, 4) * 1.2f + 0.25f)); val chip = fbm(x * 11, z * 11 + y * 7, 3, 77); if (y > 0.565f) blend(0x2C4A73, 0x18222E, ss(0.10f, 0.2f, chip)) else c }
             ao = { x, y, z -> if (hypot(x, z) < 0.368f && y > 0.002f && y < 0.56f) 0.45f + 0.55f * ss(0f, 0.56f, y) else 0.6f + 0.4f * ss(-0.06f, 0.12f, y) }
             lathe(0f, -0.055f, 0.285f, -0.055f, 0.315f, -0.045f, 0.335f, -0.02f, 0.352f, 0.05f, 0.370f, 0.30f, 0.387f, 0.54f, 0.402f, 0.572f, 0.394f, 0.590f, 0.375f, 0.585f, 0.362f, 0.56f, 0.345f, 0.30f, 0.325f, 0.05f, 0.27f, 0f, 0f, 0f, seg = 64)
             ao = null; tube(floatArrayOf(-0.36f, 0.46f, 0f, -0.52f, 0.50f, 0f, -0.63f, 0.38f, 0f, -0.60f, 0.20f, 0f, -0.48f, 0.08f, 0f, -0.345f, 0.075f, 0f), 14, 40, flat = 1.7f) { 0.030f }; paint = null
@@ -121,14 +121,17 @@ internal object Props {
             shape { look(0xFFFFFF, Mat.DUST, 0.05f); lathe(*inn.shrink(0.005f), 0f, inn.last(), seg = 32) }, inn, 0.105f, 0.48f)
     }
     val cork by lz { look(0xB98B5E, Mat.ROCK, 0.92f, bump = 0.55f, tile = 5f); lathe(0f, 0f, 0.064f, 0f, 0.068f, 0.012f, 0.084f, 0.135f, 0.078f, 0.150f, 0f, 0.152f, seg = 28) }
-    const val RACK = 0.52f
-    val rack by lz {
+    /** Écart des fioles : écran couché, écran debout. */
+    const val RACK_LOW = 0.49f; const val RACK_TALL = 0.60f
+    val rackLow by lz { rack(RACK_LOW) }
+    val rackTall by lz { rack(RACK_TALL) }
+    private fun Shaper.rack(RACK: Float) {
         val w = RACK * 5 + 0.08f; look(0x9C6B40, Mat.WOOD, 0.55f, bump = 0.6f, tile = 0.9f); ao = { _, y, _ -> 0.55f + 0.45f * ss(0f, 0.12f, y) }; keep { move(0f, 0.045f, 0f); box(w, 0.09f, 0.42f, 0.022f) }; ao = null
         for (s in intArrayOf(-1, 1)) keep { move(s * (w / 2 - 0.035f), 0.165f, 0f); box(0.07f, 0.17f, 0.40f, 0.02f) }
         // la planchette percée : un cadre par fiole, le trou rond est sombre
-        look(0xA87547, Mat.WOOD, 0.55f, bump = 0.6f, tile = 0.9f); val x0 = -w / 2; val hole = 0.182f
-        for (sd in intArrayOf(1, -1)) for (k in 0 until 5) { val cx = (k - 2) * RACK; val m = 40; val y = 0.25f + 0.022f * sd; val c = FloatArray(m * 4)
-            for (i in 0..m) { val a = i * TAU / m; val dx = sn(a); val dz = cs(a); val l = min((if (k == 0 && dx < 0 || k == 4 && dx > 0) RACK / 2 + 0.04f else RACK / 2) / max(1e-4f, abs(dx)), 0.20f / max(1e-4f, abs(dz))); point(cx + dx * hole, y, dz * hole, cx + dx * hole, dz * hole); point(cx + dx * l, y, dz * l, cx + dx * l, dz * l) }
+        look(0xA87547, Mat.WOOD, 0.55f, bump = 0.6f, tile = 0.9f); val x0 = -w / 2; val hole = 0.176f
+        for (sd in intArrayOf(1, -1)) for (k in 0 until 5) { val cx = (k - 2) * RACK; val m = 40; val y = 0.25f + 0.022f * sd; val an = FloatArray(m + 1) { it * TAU / m }; val hl = if (k == 0) RACK / 2 + 0.04f else RACK / 2; val hr = if (k == 4) RACK / 2 + 0.04f else RACK / 2; for (q in floatArrayOf(kotlin.math.atan2(hr, 0.20f), kotlin.math.atan2(hr, -0.20f), kotlin.math.atan2(-hl, -0.20f) + TAU, kotlin.math.atan2(-hl, 0.20f) + TAU)) an[Math.round(q / TAU * m)] = q
+            for (i in 0..m) { val a = an[i]; val dx = sn(a); val dz = cs(a); val l = min((if (k == 0 && dx < 0 || k == 4 && dx > 0) RACK / 2 + 0.04f else RACK / 2) / max(1e-4f, abs(dx)), 0.20f / max(1e-4f, abs(dz))); point(cx + dx * hole, y, dz * hole, cx + dx * hole, dz * hole); point(cx + dx * l, y, dz * l, cx + dx * l, dz * l) }
             val b = here - 2 * (m + 1); for (i in 0 until m) { val p = b + 2 * i; if (sd > 0) quad(p, p + 1, p + 3, p + 2) else quad(p + 2, p + 3, p + 1, p) }; done() }
         for (k in 0 until 5) keep { move((k - 2) * RACK, 0f, 0f); lathe(hole, 0.272f, hole, 0.228f, seg = 40) }
         for (z in intArrayOf(-1, 1)) keep { move(0f, 0.25f, z * 0.20f); rotY(if (z < 0) PI.toFloat() else 0f); sheet(8, 1) { u, v, o -> o[0] = (u - 0.5f) * w; o[1] = (v - 0.5f) * 0.044f; o[2] = 0f; o[3] = o[0]; o[4] = o[1] } }
@@ -143,8 +146,15 @@ internal object Props {
         sheet(72, n) { u, v, o -> val a = u * TAU; val far = 1.02f + 0.36f * noise(cs(a) * 2.3f, sn(a) * 2.3f, 6) + 0.16f * sn(a * 6f); val r = far * v; val h = Cone.skin(-sn(a) * r, cs(a) * r); val y = if (r < Cone.HOLE * 1.2f) Cone.TOP + 0.10f else h; val t = 0.13f * sqrt(max(0f, 1f - v * v * v)) * (1f + 0.5f * noise(r * 5f, a * 4f, 8)); o[0] = -sn(a) * (r + t * 0.6f * v); o[1] = y + t - 0.02f; o[2] = cs(a) * (r + t * 0.6f * v); o[3] = o[0]; o[4] = o[2] + y }; paint = null }
     /** Le liquide au fond du cratère. */
     val pond by lz { look(0xFFFFFF, Mat.DUST, 0.10f, bump = 0.05f); lathe(Cone.HOLE, 0f, 0f, 0.004f, seg = 40) }
+    /** L'éponge : pour tout recommencer. Mate, des trous de toutes les tailles. */
+    val sponge by lz { crease = -1f; look(0xE2B04A, Mat.DUST, 0.97f, bump = 0.10f, tile = 1.7f); val n = 330; val hx = FloatArray(n * 4)
+        fun boxy(x: Float, y: Float, z: Float): Float { fun p6(t: Float): Float { val q = t * t; return q * q * q }; return 1f / Math.pow((p6(x) + p6(y) + p6(z)).toDouble(), 1.0 / 6).toFloat() }
+        for (i in 0 until n) { val v = rnd(i, 1) * 2 - 1; val a = rnd(i, 2) * TAU; val q = sqrt(1 - v * v); val k = boxy(q * cs(a), v, q * sn(a)); hx[i * 4] = q * cs(a) * k * 0.32f; hx[i * 4 + 1] = v * k * 0.13f; hx[i * 4 + 2] = q * sn(a) * k * 0.22f; hx[i * 4 + 3] = 0.011f + 0.034f * rnd(i, 3) * rnd(i, 4) }
+        fun hole(x: Float, y: Float, z: Float): Float { var m = 0f; for (i in 0 until n) { val a = x - hx[i * 4]; val b = y - hx[i * 4 + 1]; val c = z - hx[i * 4 + 2]; val d = sqrt(a * a + b * b + c * c) / hx[i * 4 + 3]; if (d < 1f) m = max(m, 1f - d * d * d) }; return m }
+        paint = { x, y, z -> blend(blend(0xE2AE48, 0xC98F34, 0.5f + 1.3f * fbm(x * 9f, z * 9f + y * 5f, 2, 3)), 0x5E3A12, 0.85f * hole(x, y, z)) }; ao = { _, y, _ -> 0.55f + 0.45f * ss(-0.13f, 0.02f, y) }
+        ball(0.32f, 0.13f, 0.22f, 120) { x, y, z -> val k = boxy(x, y, z); k * (1f - 0.09f * hole(x * k * 0.32f, y * k * 0.13f, z * k * 0.22f)) }; paint = null; ao = null }
     /** Un filet qui tombe : largeur 1 en haut, plus mince en bas, de 0 à 1 le long de y. */
-    val stream by lz { crease = -1f; look(0xFFFFFF, Mat.DUST, 0.05f); val p = FloatArray(26); for (k in 0..12) { val v = k / 12f; p[2 * k] = (1f - 0.42f * ss(0f, 0.8f, v)) * (1f + 0.03f * sn(v * 11f)); p[2 * k + 1] = v }; lathe(*p, seg = 14) }
+    val stream by lz { crease = -1f; look(0xFFFFFF, Mat.DUST, 0.05f); val p = FloatArray(26); for (k in 0..12) { val v = k / 12f; p[2 * k] = (1f - 0.55f * ss(0f, 0.7f, v)) * (1f + 0.03f * sn(v * 11f)); p[2 * k + 1] = v }; lathe(*p, seg = 14) }
 
-    fun warm() { front; shelfLow; shelfTall; cap; pond; stream; benchLow; benchTall; volcano; tree; pebble; cup; carafe; flask; spout; vial; cork; rack; blob; pool }
+    fun warm() { front; shelfLow; shelfTall; cap; pond; stream; benchLow; benchTall; volcano; tree; pebble; cup; carafe; flask; spout; vial; cork; rackLow; rackTall; sponge; blob; pool }
 }

@@ -38,13 +38,13 @@ internal class VolcanoMix {
     fun step(dt: Float): Float {
         val both = min(soda, vinegar); if (both <= 1e-4f) { soda = if (soda < 1e-4f) 0f else soda; rate *= 0.85f; if (rate < 1e-3f) rate = 0f; return 0f }
         // ça démarre vite, puis s'essouffle à mesure que les deux s'épuisent
-        val used = min(both, dt * (0.05f + 0.27f * both)); soda -= used; vinegar -= used; spent += used; val v = used * (THIN + (RICH - THIN) * body); made += v; rate += (v / dt - rate) * min(1f, dt * 8f); return v
+        val used = min(both, dt * (0.05f + 0.21f * both + 0.16f * both * both)); soda -= used; vinegar -= used; spent += used; val v = used * (THIN + (RICH - THIN) * body); made += v; rate += (v / dt - rate) * min(1f, dt * 8f); return v
     }
     companion object {
         const val MAX = 3f; const val SOAP_MAX = 2f
         /** Volume de mousse pour une dose, sans puis avec liquide vaisselle. */
         const val THIN = 0.26f; const val RICH = 1.05f
         /** En dessous : un petit rot ; au-dessus de [FLOOD] : l'établi est recouvert. */
-        const val BURP = 0.42f; const val FLOOD = 1.75f
+        const val BURP = 0.30f; const val FLOOD = 1.35f
     }
 }
