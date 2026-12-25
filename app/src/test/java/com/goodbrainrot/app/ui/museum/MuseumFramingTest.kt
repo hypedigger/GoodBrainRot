@@ -53,4 +53,15 @@ class MuseumFramingTest {
         for (k in Kind.ANIMALS) { val m = Model(File("src/main/assets/museum/${k.id}.mus").readBytes())
             for (s in screens) { var best = 0f; val r = s.room(false); film(k, s, 1.9f, m, 0f, null) { _, _, b, _ -> best = max(best, max((b[2] - b[0]) / (r.right - r.left), (b[3] - b[1]) / (r.bottom - r.top))) }; assertTrue("${k.id} small on ${s.name}: $best", best > 0.72f) } }
     }
+    /** La photo des tailles : personne sous la phrase ni derrière les boutons, jusqu'aux roues côté spectateur, sur chaque écran. */
+    @Test fun nothingHidesTheSizes() {
+        val all = Kind.entries.map { Guest(it, Model(File("src/main/assets/museum/${it.id}.mus").readBytes()), null, null) }; val q = FloatArray(3)
+        for (s in screens) for (k in listOf<Kind?>(null) + Kind.ANIMALS) {
+            val cast = if (k == null) all else all.filter { it.kind == k || it.kind.people }; val r = Room.of(s.w, s.h, false, s.at, s.plaque(true), s.low, 1f); val asp = s.w / s.h; val t = tan(0.31f); val tall = (if (asp < 1f) t * 1.12f else t * 0.92f) * 0.24f; val wide = tall * asp
+            val fw = r.right - r.left; val fh = r.bottom - r.top; Lineup.set(cast, wide * fw / (tall * fh)); val d = Lineup.far(wide * fw, tall * fh); val sn = sin(Lineup.tilt); val cs = cos(Lineup.tilt)
+            for (g in cast) { g.life.stand(g.x, g.z, g.turn); g.life.step(1 / 60f)
+                for (v in 0 until g.model.nv step 9) { Outline.skin(g.model, g.life.rig, v, q, 0); val y = q[1] - cs * Lineup.mid; val z = q[2] + sn * Lineup.mid; val n = d - (y * sn + z * cs)
+                    val x = (q[0] / (n * wide) + r.left + r.right) / 2f; val h = (r.top + r.bottom - (y * cs - z * sn) / (n * tall)) / 2f; val name = "${g.kind.id} with ${k?.id}, ${s.name}: $x $h"
+                    assertTrue("under the sentence: $name", h >= s.plaque(true) / s.h); assertTrue("under the buttons: $name", h <= s.low / s.h); assertTrue("off the sides: $name", x in 0f..1f) } } }
+    }
 }

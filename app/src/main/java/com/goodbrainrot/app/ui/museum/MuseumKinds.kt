@@ -76,6 +76,11 @@ internal enum class Kind(
 internal object Lineup {
     /** Taille de la photo, en mètres dans le plan de l'image ; plongée ; profondeur du dernier rang. */
     var wide = 1f; private set; var high = 1f; private set; var tilt = 0f; private set; var deep = 0f; private set; var rows = 1; private set
+    /** Ce que la largeur du premier rang (le flanc et les roues côté spectateur) prend sous la ligne du sol, déjà compté dans [high]. */
+    var base = 0f; private set
+    /** Milieu de la photo au-dessus de la ligne du sol, et recul qui la fait tenir dans la place libre ([wide] et [tall] : ses demi-ouvertures). */
+    val mid get() = high / 2f - base
+    fun far(w: Float, t: Float) = max(wide * 0.52f / w, high * 0.53f / t) + deep * cos(tilt) * 0.3f
     private fun long(g: Guest) = if (g.kind == Kind.CHILD) g.life.wide else g.life.half * 2f
     private fun side(g: Guest) = if (g.kind == Kind.CHILD) 0.6f else g.life.wide
     /** Le haut du corps ; ceux qui nagent ou volent flottent juste au-dessus du sol. */
@@ -100,6 +105,6 @@ internal object Lineup {
             val len = row.sumOf { (long(it) + gap(it)).toDouble() }.toFloat(); val more = min((room - len) / (row.size + 1), 0.6f + len * 0.10f); var x = -(len + more * (row.size - 1)) / 2f
             for (g in row) { x += gap(g) / 2f; g.x = x + long(g) / 2f; g.z = z; g.turn = if (g.kind == Kind.CHILD) 0.25f else -1.5707964f; x += long(g) + gap(g) / 2f + more; if (!g.life.grounded) g.life.lifted = -g.life.midY + g.life.height / 2 + 0.05f * g.life.size; high = max(high, -z * sn + top(g) * cs + side(g) / 2f * sn) }
         }
-        wide = room; tilt = a; deep = -z; rows = r.size
+        base = r[0].maxOf { side(it) } / 2f * sn; high += base; wide = room; tilt = a; deep = -z; rows = r.size
     }
 }
