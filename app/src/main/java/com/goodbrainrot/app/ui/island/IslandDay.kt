@@ -17,7 +17,9 @@ internal class IslandDay {
     var hour = 12f; private set
     private val v = NOON.copyOf()
 
-    operator fun get(k: Int) = v[k]
+    /** Chaque île a son air : 0 = la lumière ordinaire, 1 = celle de l'île aux merveilles (ciel lavande, lumière abricot). */
+    @Volatile var mood = 0f
+    operator fun get(k: Int): Float { val m = mood; return if (m <= 0f || k >= MOOD.size) v[k] else v[k] * (1f + (MOOD[k] - 1f) * m) }
     /** 0 en plein jour, 1 quand tout est allumé. */
     val lamp get() = v[LAMP]
     val stars get() = v[STARS]
@@ -36,10 +38,10 @@ internal class IslandDay {
 
     /** Teinte à multiplier sur une image ou une couleur de jour (blanc en plein jour). */
     fun shade(k: Float = 1f): androidx.compose.ui.graphics.Color {
-        fun c(n: Int) = 1f + (sqrt((v[KEY + n] * 0.6f + v[SKY + n]).coerceAtMost(1f)) - 1f) * k
+        fun c(n: Int) = 1f + (sqrt((get(KEY + n) * 0.6f + get(SKY + n)).coerceAtMost(1f)) - 1f) * k
         return androidx.compose.ui.graphics.Color(c(0), c(1), c(2))
     }
-    fun color(k: Int, alpha: Float = 1f) = androidx.compose.ui.graphics.Color(v[k], v[k + 1], v[k + 2], alpha)
+    fun color(k: Int, alpha: Float = 1f) = androidx.compose.ui.graphics.Color(get(k).coerceIn(0f, 1f), get(k + 1).coerceIn(0f, 1f), get(k + 2).coerceIn(0f, 1f), alpha)
 
     fun set(h: Float) {
         hour = ((h % 24f) + 24f) % 24f
@@ -74,6 +76,14 @@ internal class IslandDay {
         const val LAMP = 24; const val STARS = 25; const val MIST = 26; const val BIRDS = 27; const val FLIES = 28
         const val TOP = 29; const val MID = 32; const val HAZE = 35; const val SUN = 38; const val MOON = 39
         const val SIZE = 40
+
+        /** L'air de l'île aux merveilles : ce qui multiplie chaque réglage (dans l'ordre des rangs, jusqu'à HAZE compris). */
+        private val MOOD = FloatArray(38) { 1f }.also { m ->
+            fun put(k: Int, r: Float, g: Float, b: Float) { m[k] = r; m[k + 1] = g; m[k + 2] = b }
+            put(KEY, 1.05f, 0.96f, 0.94f); put(SKY, 1.14f, 0.96f, 1.16f); put(GND, 1.12f, 0.94f, 1.40f)
+            put(SEA, 0.92f, 0.62f, 1.0f); put(WSKY, 1.22f, 0.94f, 1.18f)
+            put(TOP, 1.15f, 0.83f, 1.0f); put(MID, 1.08f, 0.89f, 1.0f); put(HAZE, 1.06f, 0.91f, 0.98f)
+        }
 
         private val NOON = floatArrayOf(
             1.08f, 1.0f, 0.88f, 0.40f, 0.52f, 0.64f, 0.30f, 0.33f, 0.22f, 1.55f, 0.2f, 0f,
