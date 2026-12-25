@@ -115,6 +115,11 @@ internal class Foam(val nx: Int, val nz: Int, val dx: Float, val x0: Float, val 
     var live = 0; private set
     /** Tout s'affaisse : on recommence. */
     fun shrink(k: Float) { for (c in 0 until n) { val l = lift[c]; h[c] = if (h[c] > l) l * mixf(k, 1f, min(1f, (h[c] - l) * 20f)) + (h[c] - l) * k else h[c] * k; wet[c] *= k }; rev++ }
+    /** Essuie un rond de rayon [r] : la mousse et la trace mouillée s'en vont. */
+    fun wipe(x: Float, s: Float, r: Float, k: Float) {
+        val a = max(0, ((x - r - x0) / dx).toInt()); val c = min(nx - 1, ((x + r - x0) / dx).toInt()); val d = max(0, ((s - r - z0) / dx).toInt()); val e = min(nz - 1, ((s + r - z0) / dx).toInt())
+        for (j in d..e) for (i in a..c) { val g = bell(i, j, x, s, r); if (g <= 0f) continue; val o = j * nx + i; val q = 1f - k * min(1f, g * 2.2f); h[o] = if (h[o] * q < 0.004f) 0f else h[o] * q; wet[o] *= mixf(q, 1f, 0.6f) }; rev++
+    }
     private fun bump(x: Float, m: Float, w: Float) = max(0f, 1f - (x - m) * (x - m) / (w * w))
     private fun bell(i: Int, j: Int, x: Float, z: Float, r: Float): Float { val p = x0 + (i + 0.5f) * dx - x; val q = z0 + (j + 0.5f) * dx - z; return max(0f, 1f - (p * p + q * q) / (r * r)) }
     private fun pour(c: Int, p: Float, r: Float, g: Float, bl: Float, a: Float, t: Float, w: Float) { val o = h[c]; val s = o + p; val k = p / s; if (o < 1e-6f) { cr[c] = r; cg[c] = g; cb[c] = bl; age[c] = a; born[c] = t; ink[c] = w } else { born[c] += (t - born[c]) * k; cr[c] += (r - cr[c]) * k; cg[c] += (g - cg[c]) * k; cb[c] += (bl - cb[c]) * k; age[c] += (a - age[c]) * k; ink[c] += (w - ink[c]) * k }; h[c] = s }
