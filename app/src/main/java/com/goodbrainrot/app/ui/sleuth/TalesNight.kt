@@ -196,7 +196,7 @@ internal class GhostTale(b: MB, p: Place) : Tale(b, p) {
 internal class SocksTale(b: MB, p: Place) : Tale(b, p) {
     private val poles: SMesh; private val line: SMesh; private val socks: List<SMesh>; private val puppets: List<SMesh>; private val booth: SMesh; private val drapes: SMesh; private val peg: SMesh; override val trace: SMesh; override val all: List<SMesh>
     override val look = floatArrayOf(-0.42f, 0.90f, -0.6f, 2.9f, 2.0f); override val shock = 1.6f; override val span = 5.0f; override val show = 2.8f
-    override val marks = p.marks.copy(other = floatArrayOf(0.00f, -0.24f, -10f), guests = listOf(floatArrayOf(-1.20f, 0.24f), floatArrayOf(1.24f, 0.78f), floatArrayOf(0.74f, 1.00f)), guestsTall = listOf(floatArrayOf(-1.16f, 0.24f), floatArrayOf(1.16f, 0.72f), floatArrayOf(0.70f, 1.00f)), feast = floatArrayOf(0.28f, 0.60f), feastTall = floatArrayOf(0.28f, 0.60f), otherFeast = floatArrayOf(-0.62f, 0.78f), otherFeastTall = floatArrayOf(-0.66f, 0.80f))
+    override val marks = p.marks.copy(other = floatArrayOf(0.00f, -0.24f, -10f), guests = listOf(floatArrayOf(-1.20f, 0.24f), floatArrayOf(1.24f, 0.78f), floatArrayOf(0.74f, 1.00f)), guestsTall = listOf(floatArrayOf(-1.16f, 0.24f), floatArrayOf(1.00f, 0.58f), floatArrayOf(0.58f, 1.02f)), feast = floatArrayOf(0.28f, 0.60f), feastTall = floatArrayOf(0.12f, 0.56f), otherFeast = floatArrayOf(-0.62f, 0.78f), otherFeastTall = floatArrayOf(-0.66f, 0.80f))
     override fun view(t: Float) = if (t in 1.5f..6.4f) floatArrayOf(hx + 0.22f, 0.92f, -0.3f, 3.1f, 2.1f) else null
     private val main = hue(0xB8443A, 0x3568B4, 0x4F8C3C, 0xE0A62A); private val band = hue(0xF0E2C6, 0xF0C24A, 0xF0E2C6, 0x7A4F78)
     /** Une chaussette pendue par le bord, la pointe vers la droite. */
