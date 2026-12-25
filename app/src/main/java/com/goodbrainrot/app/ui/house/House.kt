@@ -59,11 +59,11 @@ internal enum class Piece(price: Int, val room: Room, val nameRes: Int, val x: F
     CHIME(60, Room.VERANDA, R.string.house_w_chime, 1.02f, 2.46f, -0.10f, 0.17f, -0.80f, -0.05f, 4),
 
     // la piscine
-    RING(0, Room.POOL, R.string.house_w_ring, 1.52f, HouseRooms.WATER, 0.10f, 0.47f, -0.10f, 0.20f, 0, seat = -0.10f),
+    RING(0, Room.POOL, R.string.house_w_ring, 1.52f, HouseRooms.WATER, -0.12f, 0.47f, -0.10f, 0.20f, 0, seat = -0.10f),
     SUNBED(130, Room.POOL, R.string.house_w_sunbed, -1.72f, 0f, -0.30f, 0.62f, 0f, 0.80f, 2, seat = 0.35f),
     PARASOL(90, Room.POOL, R.string.house_w_parasol, -1.86f, 0f, -0.86f, 0.74f, 1.44f, 2.06f, 0),
     SLIDE(240, Room.POOL, R.string.house_w_slide, -0.44f, 0f, -0.72f, 0.56f, 0.10f, 1.32f, 3),
-    BALLOON(60, Room.POOL, R.string.house_w_balloon, 0.62f, HouseRooms.WATER, 0.62f, 0.20f, -0.08f, 0.32f, 1),
+    BALLOON(60, Room.POOL, R.string.house_w_balloon, 1.98f, HouseRooms.WATER, 0.64f, 0.20f, -0.08f, 0.32f, 1),
 
     // le garage
     CITY(0, Room.GARAGE, R.string.house_w_city, 0.98f, 0f, HouseRoad.SLOT, 0.68f, 0f, 0.66f, 2),
