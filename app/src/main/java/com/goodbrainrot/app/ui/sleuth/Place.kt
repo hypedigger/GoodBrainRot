@@ -33,6 +33,7 @@ import kotlin.math.atan2
 import kotlin.math.cos
 import kotlin.math.exp
 import kotlin.math.max
+import kotlin.math.min
 import kotlin.math.pow
 import kotlin.math.sin
 import kotlin.math.sqrt
@@ -78,6 +79,12 @@ internal abstract class Props(protected val b: MB, seed: Int) {
     protected fun scl(x: Float, y: Float = x, z: Float = x) = Matrix.scaleM(m, 0, x, y, z)
     /** Couleur prise dans une liste, pour les séries. */
     protected fun hue(vararg c: Long) = List(c.size) { rgb(c[it]) }
+    /** Un jeune arbre : le tronc et deux branches ; son houppier ; un buisson de fougère. */
+    protected fun MB.sapling() {  wild(BARK, 0.02f) { val n = 16; spun(FloatArray(n) { 3.6f * (it / (n - 1f)).pow(1.3f) }, FloatArray(n) { val y = 3.6f * (it / (n - 1f)).pow(1.3f); 0.150f * (1f + 0.75f * exp(-y / 0.14f) - 0.10f * y) }, 40, { u, v -> 1f + 0.10f * (SN.fbm(u * 7f, v * 6f, 3, 8, 7, 0) - 0.5f) * 2f + exp(-v * 14f) * 0.25f * sin(u * TAU * 4f) }) { _, _ -> paint(rgb(0xAF8A70)) } }
+            wild(BARK, 0.02f) { paint(rgb(0xAF8A70)); rope(floatArrayOf(0f, 1.75f, 0f, 0.28f, 2.10f, 0.08f, 0.62f, 2.34f, 0.12f), 0.055f, 0.022f, 10, 4); rope(floatArrayOf(0f, 2.05f, 0f, -0.22f, 2.36f, 0.12f, -0.42f, 2.70f, 0.18f), 0.048f, 0.022f, 10, 4) } }
+    protected fun MB.foliage(lite: FloatArray, deep: FloatArray, n: Int = 420) {  wild(LEAF, 0.12f) { for (i in 0 until n) { val k = i % 5; val c = listOf(floatArrayOf(0.62f, 2.46f, 0.14f, 0.40f), floatArrayOf(-0.42f, 2.78f, 0.18f, 0.44f), floatArrayOf(0.12f, 2.95f, 0.05f, 0.52f), floatArrayOf(0.95f, 2.72f, 0.0f, 0.38f), floatArrayOf(-0.05f, 2.62f, 0.28f, 0.34f))[k]; val h = 1f - 2f * rnd.nextFloat(); val a = rnd.nextFloat() * TAU; val q = sqrt(1f - h * h); val r = c[3] * (0.72f + 0.28f * rnd.nextFloat())
+                push(); translate(c[0] + q * sin(a) * r, c[1] + h * r * 0.72f, c[2] + q * cos(a) * r); rotate(a * 57.3f, 0f, 1f, 0f); rotate(100f + 60f * rnd.nextFloat(), 1f, 0f, 0f); paintMix(deep, lite, (0.45f + 0.4f * h + 0.35f * rnd.nextFloat()).coerceIn(0f, 1f)); leaflet(0.13f + 0.05f * rnd.nextFloat(), 0.050f, 0.3f, 0.4f); pop() } } }
+    protected fun MB.thicket(lf: FloatArray, df: FloatArray) {  for (i in 0 until 13) { push(); rotate(i * 47f, 0f, 1f, 0f); rotate(18f + 34f * SN.hash(i, 2, 7), 1f, 0f, 0f); frond(0.46f + 0.20f * SN.hash(i, 3, 7), 0.15f, 12, 2, 0.40f, 0.05f, lf, df, 0.12f, 0.007f, i); pop() } }
     /** Anneau de corde dans le plan (x, z), à la hauteur [y]. */
     protected fun MB.hoop(r: Float, y: Float, w: Float, seg: Int = 8, n: Int = 40) { val p = FloatArray((n + 1) * 3); for (i in 0..n) { val a = i * TAU / n; p[i * 3] = sin(a) * r; p[i * 3 + 1] = y; p[i * 3 + 2] = cos(a) * r }; rope(p, w, w, seg, 1) }
     /** Un tas aplati (neige, mousse, étoffe jetée) : le dessus de [h], les bords mêlés au sol. */

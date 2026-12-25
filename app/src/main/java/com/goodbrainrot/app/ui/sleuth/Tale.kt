@@ -40,6 +40,8 @@ import kotlin.math.sqrt
 import kotlin.random.Random
 
 import com.goodbrainrot.app.ui.forest.Actor
+import com.goodbrainrot.app.ui.forest.Bone
+import com.goodbrainrot.app.ui.forest.Rig
 
 private const val TAU = 6.2831853f
 
@@ -70,6 +72,10 @@ internal abstract class Tale(b: MB, protected val p: Place) : Props(b, 17) {
     open fun reveal(g: SleuthScene, t: Float, was: Float, bad: Actor) {}
     /** La fête ; [guests] : tout le monde, le farceur en premier. */
     open fun party(g: SleuthScene, t: Float, was: Float, guests: List<Actor>) {}
+    /** À la fête, une posture particulière pour l'invité [i] (le farceur en 0), juste avant le squelette ; renvoie vrai s'il ne fait plus que cela. */
+    open fun pose(g: SleuthScene, a: Actor, i: Int, r: Rig, t: Float) {}
+    /** À partir de là, les invités ne sautent plus : ils suivent [pose]. */
+    open val show = 1e9f
     /** Le petit reste que le farceur a laissé près de son mot ; null : rien. */
     open val trace: SMesh? = null
 
@@ -77,7 +83,18 @@ internal abstract class Tale(b: MB, protected val p: Place) : Props(b, 17) {
     /** De la cachette à sa place, par un arc : x, y, z, avancée (0..1), taille. */
     protected fun fly(t: Float, from: FloatArray?, x: Float, y: Float, z: Float, lift: Float = 0.52f, late: Float = 0.75f, long: Float = 0.75f): FloatArray { val f = from ?: p.mouth(p.site.spots[0]); val u = ((t - late) / long).coerceIn(0f, 1f); val e = u * u * (3f - 2f * u)
         way[0] = f[0] + (x - f[0]) * e; way[1] = (f[1] - 0.05f) * (1f - e) + y * e + lift * 4f * e * (1f - e); way[2] = f[2] + (z - f[2]) * e; way[3] = e; way[4] = (if (u <= 0f) 0.72f else 0.72f + 0.28f * e) * min(1f, max(0f, t - late + 0.5f) * 5f); return way }
-    companion object { /** La chose est revenue à sa place, à la fête. */ const val HOME = 1.5f }
+    // ---- ce qui se pose sur un animal : dans le repère de sa tête, au ras de la gueule
+    private val on = FloatArray(16)
+    /** Le repère de la gueule, tourné comme la tête ; [y], [z] : décalage depuis le museau, à la taille de l'animal. */
+    protected fun face(a: Actor, x: Float = 0f, y: Float = 0f, z: Float = 0f): FloatArray { val n = a.beast?.a?.nose ?: return on.also { Matrix.setIdentityM(it, 0) }; System.arraycopy(a.rig.bones, Bone.HEAD * 16, on, 0, 16); Matrix.translateM(on, 0, x, n[0] + y, n[1] + z); return on }
+    protected fun ease(t: Float, a: Float, b: Float): Float { val u = ((t - a) / (b - a)).coerceIn(0f, 1f); return u * u * (3f - 2f * u) }
+    /** Un petit rebond d'arrivée : 0, dépasse 1, puis 1. */
+    protected fun pop(t: Float, a: Float, d: Float = 0.45f): Float { val u = ((t - a) / d).coerceIn(0f, 1f); return if (u <= 0f) 0f else 1f + 2.4f * (u - 1f).pow(3) + 1.4f * (u - 1f).pow(2) }
+    protected fun SMesh.show(g: SleuthScene, m: FloatArray, shade: Boolean = true) = g.put(this, m, 0f, shade, p.mirror == p.mirror).also { it.twoSided = true }
+    /** L'air [song] : hauteur (Hz) et durée de chaque note, à partir de [at]. */
+    protected fun play(g: SleuthScene, was: Float, t: Float, at: Float, beat: Float, song: IntArray, each: (Int) -> Unit) { var x = at; var i = 0; while (i < song.size) { if (song[i] > 0 && hit(was, t, x)) { g.snd("note", 0.55f, 440f * 2f.pow((song[i] - 69) / 12f)); each(i / 2) }; x += beat * song[i + 1]; i += 2 } }
+    companion object { /** « Au clair de la lune », air traditionnel. */ val MOON = intArrayOf(72, 1, 72, 1, 72, 1, 74, 1, 76, 2, 74, 2, 72, 1, 76, 1, 74, 1, 74, 1, 72, 4)
+        /** La chose est revenue à sa place, à la fête. */ const val HOME = 1.5f }
 }
 
 // ------------------------------------------------------------------ 1. le gâteau disparu
