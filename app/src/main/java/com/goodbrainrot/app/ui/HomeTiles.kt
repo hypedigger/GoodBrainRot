@@ -22,10 +22,11 @@ internal class HomePlace(val x: Float, val y: Float, val w: Float, val h: Float)
 /**
  * Disposition « les jeux en vedette » : une très grande tuile pour les jeux, les autres en mosaïque à côté (écran couché)
  * ou dessous (écran debout), en rangées de deux ou trois. La première place est celle des jeux ; [rest] : les autres tuiles.
+ * [flat] : écran couché très bas (un téléphone), deux rangées seulement, pour des tuiles bien hautes.
  */
-internal fun homePlaces(rest: Int, wide: Boolean): List<HomePlace> {
+internal fun homePlaces(rest: Int, wide: Boolean, flat: Boolean = false): List<HomePlace> {
     // 7 tuiles : 2 + 3 + 2 ; le jour de l'anniversaire, le gâteau entre dans la première rangée
-    val rows = when { rest <= 3 -> listOf(rest); rest <= 5 -> listOf(2, rest - 2); rest == 6 -> listOf(2, 2, 2); rest == 7 -> listOf(2, 3, 2); rest == 8 -> listOf(3, 3, 2); else -> List((rest + 2) / 3) { i -> minOf(3, rest - i * 3) } }.filter { it > 0 }
+    val rows = when { wide && flat && rest > 3 -> listOf(rest / 2, rest - rest / 2); rest <= 3 -> listOf(rest); rest <= 5 -> listOf(2, rest - 2); rest == 6 -> listOf(2, 2, 2); rest == 7 -> listOf(2, 3, 2); rest == 8 -> listOf(3, 3, 2); else -> List((rest + 2) / 3) { i -> minOf(3, rest - i * 3) } }.filter { it > 0 }
     val out = ArrayList<HomePlace>()
     if (wide) out += HomePlace(0f, 0f, 0.40f, 1f) else out += HomePlace(0f, 0f, 1f, 0.325f)
     val x0 = if (wide) 0.40f else 0f; val y0 = if (wide) 0f else 0.325f
@@ -56,7 +57,7 @@ internal fun HomeTiles(
         val h = minOf(maxHeight, if (wide) maxWidth * 0.62f else maxWidth * 1.9f)
         val gap = if (minOf(maxWidth, maxHeight) < 330.dp) 6.dp else 10.dp
         val order = hubs.filter { it.route == star } + hubs.filter { it.route != star }
-        val places = homePlaces(order.size - 1, wide)
+        val places = homePlaces(order.size - 1, wide, flat = h < 420.dp)
         Box(Modifier.size(w, h)) {
             order.forEachIndexed { i, hub ->
                 val p = places[i]; val big = i == 0
@@ -64,7 +65,7 @@ internal fun HomeTiles(
                 val color = hubs.filter { it.route != Routes.PARTY }.indexOf(hub).let { if (it < 0) 2 else it }      // (sa couleur ne change pas le jour du gâteau)
                 val side = minOf(tw, th)
                 val scale = (side / 143.dp).coerceIn(0.5f, 1.9f)
-                val label = if (big) menuTileLabel(minOf(scale * 1.15f, 2f)) else menuTileLabel(minOf(scale * 1.05f, tw / 128.dp))
+                val label = if (big) menuTileLabel(minOf(side / 143.dp, 2.8f) * 1.1f) else menuTileLabel(minOf(scale * 1.05f, tw / 128.dp))
                 val room = th - label.value.dp * 0.9f        // la découpe de papier, sans la moitié d'étiquette qui dépasse
                 val icon = when { big && wide -> minOf(tw * 0.80f, room * 0.62f); big -> minOf(tw * 0.50f, room * 1.02f); else -> minOf(tw * 0.92f, room * 0.92f) }
                 MenuCard(

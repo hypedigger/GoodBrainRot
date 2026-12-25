@@ -78,17 +78,17 @@ fun HomeScreen(onOpenActivity: (String) -> Unit, onOpenOptions: () -> Unit) {
     if (showSupport) SupportDialog(onClose = { optOut -> showSupport = false; Settings.dismissSupportPrompt(optOut) })
 
     // Morceaux communs aux deux dispositions (portrait / téléphone en paysage)
-    val gear: @Composable () -> Unit = {
+    val gear: @Composable (androidx.compose.ui.unit.Dp) -> Unit = { size ->
         HoldGate(
             requireHold = babyMode,
             hint = stringResource(R.string.parent_gate_hint),
             onActivate = onOpenOptions,
-            modifier = Modifier.size(48.dp)
+            modifier = Modifier.size(size)
         ) {
             Image(
                 painter = painterResource(R.drawable.ic_gear),
                 contentDescription = stringResource(R.string.options),
-                modifier = Modifier.size(34.dp)
+                modifier = Modifier.size(size * 0.7f)
             )
         }
     }
@@ -102,11 +102,11 @@ fun HomeScreen(onOpenActivity: (String) -> Unit, onOpenOptions: () -> Unit) {
         Column(Modifier.fillMaxSize().padding(horizontal = edge, vertical = if (maxWidth > maxHeight && !large) 6.dp else edge)) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth().padding(bottom = if (large) 14.dp else 6.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.weight(1f)) {
-                    ProfileBar(onClick = { showProfile = true }, modifier = Modifier.weight(1f, fill = false).widthIn(max = 300.dp))
-                    PurseChip(height = if (large) 60.dp else 50.dp) { onOpenActivity(Routes.album()) }
+                    ProfileBar(onClick = { showProfile = true }, modifier = Modifier.weight(1f, fill = false).widthIn(max = if (large) 320.dp else 240.dp), large = large)
+                    PurseChip(height = if (large) 68.dp else 50.dp) { onOpenActivity(Routes.album()) }
                 }
                 if (roomy) BrainHeader()
-                Box(Modifier.menuGlass(26.dp)) { gear() }
+                Box(Modifier.menuGlass(34.dp)) { gear(if (large) 64.dp else 48.dp) }
             }
             HomeTiles(
                 hubs = hubs, star = Routes.HUB_GAMES, modifier = Modifier.fillMaxWidth().weight(1f),
