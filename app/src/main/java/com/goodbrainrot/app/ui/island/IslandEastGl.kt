@@ -25,7 +25,7 @@ import kotlin.math.sqrt
 // Les positions sont dans le repère de l'île ; [at] les pose dans le monde.
 // ===========================================================================
 
-internal class EastScene(val model: EastModel, private val sync: IslandSync) {
+internal class EastScene(override val model: EastModel, private val sync: IslandSync) : IsleScene {
     private val day = sync.day
     private val base = FloatArray(16).also { Matrix.setIdentityM(it, 0); Matrix.translateM(it, 0, EastWorld.X, 0f, EastWorld.Z) }
     private val spot = Array(Slot.entries.size) { FloatArray(16) }
@@ -57,7 +57,7 @@ internal class EastScene(val model: EastModel, private val sync: IslandSync) {
     private fun step1(u: Float) = u.coerceIn(0f, 1f).let { it * it * (3f - 2f * it) }
     private fun burst(r: IslandRenderer, x: Float, y: Float, z: Float, n: Int, v: Float, cr: Float, cg: Float, cb: Float, s: Float) = r.burst(EastWorld.X + x, y, EastWorld.Z + z, n, v, cr, cg, cb, s)
 
-    fun step(r: IslandRenderer, t: Float, dt: Float, now: Long) {
+    override fun step(r: IslandRenderer, t: Float, dt: Float, now: Long) {
         val hit = sync.eastTapAt; val which = sync.eastTap
         val d = (now - hit) / 1000f
         for (s in Slot.entries) {
@@ -66,7 +66,7 @@ internal class EastScene(val model: EastModel, private val sync: IslandSync) {
             val m = spot[i]; System.arraycopy(base, 0, m, 0, 16)
             if (on) {
                 val sy = 1f - 0.17f * sin(d * 22f) * exp(-d * 5f); val sx = 1f / sqrt(sy)
-                val yb = if (s == Slot.CUBES) EastWorld.FL_Y else if (s == Slot.DRAGON) 0f else GRASS
+                val yb = if (s == Slot.CUBES) EastWorld.FL_Y else GRASS
                 Matrix.translateM(m, 0, s.x, yb, s.z); Matrix.scaleM(m, 0, sx, sy, sx); Matrix.translateM(m, 0, -s.x, -yb, -s.z)
             }
         }
@@ -76,11 +76,12 @@ internal class EastScene(val model: EastModel, private val sync: IslandSync) {
         }
         // jet de la fontaine
         drop -= dt
-        if (drop <= 0f && sync.trip > 0.4f) { drop = 0.07f; val q = r.rnd() * TAU; val v = 0.22f + 0.12f * r.rnd()
+        if (drop <= 0f && near) { drop = 0.07f; val q = r.rnd() * TAU; val v = 0.22f + 0.12f * r.rnd()
             r.emit(EastWorld.X, GRASS + 0.42f, EastWorld.Z + EastWorld.SQ_Z, cos(q) * v, 1.15f + 0.3f * r.rnd(), sin(q) * v, 0.75f, 0.045f, 0.55f, 0.8f, 0.85f, 0) }
         nowT = t
     }
     private var nowT = 0f
+    private val near get() = sync.trip > 0.4f && sync.trip < 1.6f
 
     /** Pose [m] dans le repère de l'emplacement [s] : position, cap (degrés, 0 = vers +z), échelle. */
     private fun place(m: FloatArray, s: Slot, x: Float, y: Float, z: Float, yaw: Float, k: Float) {
@@ -94,7 +95,7 @@ internal class EastScene(val model: EastModel, private val sync: IslandSync) {
         r.drawLit(p, model.stick, c, 0f, nowT)
     }
 
-    fun draw(r: IslandRenderer, p: GProg, t: Float, now: Long) {
+    override fun draw(r: IslandRenderer, p: GProg, t: Float, now: Long) {
         shN = 0
         val m = model
         r.seasoned(p, true)
@@ -107,7 +108,6 @@ internal class EastScene(val model: EastModel, private val sync: IslandSync) {
         if (has(Slot.BALL)) roller(r, p, clock[Slot.BALL.ordinal])
         if (has(Slot.SLING)) shooter(r, p, clock[Slot.SLING.ordinal])
         if (has(Slot.CUBES)) floater(r, p, clock[Slot.CUBES.ordinal])
-        if (has(Slot.DRAGON)) dragon(r, p, clock[Slot.DRAGON.ordinal])
         r.paint(p, ROPE)
     }
 
@@ -239,21 +239,12 @@ internal class EastScene(val model: EastModel, private val sync: IslandSync) {
         val q = t * 0.5f; val hop = 0.07f * abs(sin(t * 4.5f)); Matrix.translateM(a, 0, b, 0, -0.3f + 0.28f * cos(q), EastWorld.FL_Y + hop, 0.62f + 0.12f * sin(q)); Matrix.rotateM(a, 0, Math.toDegrees(atan2(-sin(q) * 0.28f, cos(q) * 0.12f).toDouble()).toFloat(), 0f, 1f, 0f)
         Matrix.scaleM(a, 0, 0.9f, 0.9f, 0.9f); r.drawLit(p, model.sheep, a, 0f, nowT)
         // gouttes de la cascade
-        if (sync.trip > 0.4f && r.rnd() < 0.35f) r.emit(EastWorld.X + s.x + 0.14f + 0.2f * (r.rnd() - 0.5f), EastWorld.FL_Y - 0.5f + y, EastWorld.Z + s.z + 1.1f, 0f, -0.4f, 0.1f, 0.4f, 0.06f, 0.6f, 0.85f, 0.9f, 0)
-    }
-
-    // ------------------------------------------------------------------ le nid du dragon : il tourne autour de son rocher, plane puis bat des ailes
-    private fun dragon(r: IslandRenderer, p: GProg, t: Float) {
-        val s = Slot.DRAGON; val q = t * 0.75f; val x = s.x + 1.0f * cos(q); val z = s.z + 0.62f * sin(q); val y = 1.62f + 0.16f * sin(q * 2f + 0.6f); val beat = step1(0.5f + 0.9f * sin(t * 0.8f)); val f = 26f * beat * sin(t * 8.5f) + 9f
-        val yaw = Math.toDegrees(atan2(sin(q) * 1.0f, -cos(q) * 0.62f).toDouble()).toFloat()
-        place(b, s, x, y + 0.02f * sin(t * 8.5f + 1.4f) * beat, z, yaw, 1.12f); Matrix.rotateM(b, 0, 17f, 0f, 0f, 1f); r.drawLit(p, model.wyrm, b, 0f, nowT)
-        for (g in -1..1 step 2) { Matrix.translateM(a, 0, b, 0, g * 0.07f, 0.05f, -0.06f); Matrix.rotateM(a, 0, g * f, 0f, 0f, 1f); r.drawLit(p, if (g < 0) model.wingL else model.wingR, a, 0f, nowT) }
-        shade(x, y, z, 0.34f, 0.24f); if (sync.trip > 0.4f && r.rnd() < 0.30f) r.emit(EastWorld.X + s.x + 0.12f * (r.rnd() - 0.5f), 1.28f, EastWorld.Z + s.z + 0.1f * (r.rnd() - 0.5f), 0f, 0.45f, 0f, 0.6f, 0.06f, 1f, 0.62f, 0.2f, 0)
+        if (near && r.rnd() < 0.35f) r.emit(EastWorld.X + s.x + 0.14f + 0.2f * (r.rnd() - 0.5f), EastWorld.FL_Y - 0.5f + y, EastWorld.Z + s.z + 1.1f, 0f, -0.4f, 0.1f, 0.4f, 0.06f, 0.6f, 0.85f, 0.9f, 0)
     }
 
     // ------------------------------------------------------------------ ombres mobiles, lueurs de nuit
     /** Lampes qui éclairent l'île la nuit (huit au plus ; de la 3e à la 5e, elles font aussi une traînée sur la mer). */
-    fun lamps(r: IslandRenderer, t: Float) {
+    override fun lamps(r: IslandRenderer, t: Float) {
         fun l(x: Float, y: Float, z: Float, reach: Float, cr: Float, cg: Float, cb: Float) = r.lamp(EastWorld.X + x, y, EastWorld.Z + z, reach, cr, cg, cb)
         l(0f, GRASS + 0.75f, EastWorld.SQ_Z, 1.9f, 1.7f, 1.2f, 0.65f)
         if (has(Slot.JUMP)) l(EastWorld.TW_X, GRASS + 1.3f, EastWorld.TW_Z + 0.55f, 2.7f, 2.9f, 1.5f, 1.7f) else l(1.8f, 1.2f, -3.4f, 1.6f, 1.2f, 0.8f, 0.4f)
@@ -265,7 +256,7 @@ internal class EastScene(val model: EastModel, private val sync: IslandSync) {
         if (has(Slot.CUBES)) l(Slot.CUBES.x, EastWorld.FL_Y + 0.85f, Slot.CUBES.z + 0.8f, 1.9f, 2.3f, 1.5f, 0.7f) else if (has(Slot.SLING)) l(Slot.SLING.x, GRASS + 0.9f, Slot.SLING.z + 0.4f, 1.9f, 1.9f, 1.3f, 0.65f)
     }
 
-    fun lights(r: IslandRenderer, t: Float) {
+    override fun lights(r: IslandRenderer, t: Float) {
         for (i in 0 until shN) {
             val gx = shX[i]; val gz = shZ[i]; var gy = ground(gx, gz)
             val k = ((shY[i] - gy) / IslandModel.LY).coerceAtLeast(0f); val x = gx - IslandModel.LX * k; val z = gz - IslandModel.LZ * k; gy = ground(x, z)
@@ -280,7 +271,6 @@ internal class EastScene(val model: EastModel, private val sync: IslandSync) {
                 r.glow(EastWorld.X + x, EastWorld.bridgeY(x) + 0.46f, EastWorld.Z + EastWorld.BR_Z + g * (EastWorld.BR_HW + 0.02f), 0.28f, 0.75f * f, 0.46f * f, 0.17f * f)
             }
             if (has(Slot.JUMP)) { for (i in 1..5) r.glow(EastWorld.X + EastWorld.TW_X, GRASS + 0.1f + (EastWorld.TW_H - 0.1f) * i / 5f, EastWorld.Z + EastWorld.TW_Z, 0.62f, 0.42f * k, 0.2f * k, 0.24f * k); r.glow(EastWorld.X + EastWorld.TW_X, GRASS + EastWorld.TW_H + 0.78f, EastWorld.Z + EastWorld.TW_Z, 0.75f, 0.6f * k, 0.45f * k, 0.15f * k) }
-            if (has(Slot.DRAGON)) r.glow(EastWorld.X + Slot.DRAGON.x, 1.32f, EastWorld.Z + Slot.DRAGON.z, 0.6f, 0.9f * k, 0.5f * k, 0.16f * k)
             if (has(Slot.ARENA)) for (g in -1..1 step 2) r.glow(EastWorld.X + Slot.ARENA.x + g * 1.42f, GRASS + 0.98f, EastWorld.Z + Slot.ARENA.z + 0.05f, 0.42f, 0.6f * k, 0.42f * k, 0.15f * k)
             if (has(Slot.BALL)) for (g in -1..1 step 2) r.glow(EastWorld.X + Slot.BALL.x + g * 0.95f, GRASS + 0.57f, EastWorld.Z + Slot.BALL.z + 1.02f, 0.42f, 0.7f * k, 0.48f * k, 0.2f * k)
         }

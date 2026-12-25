@@ -113,15 +113,18 @@ object Routes {
     const val STARS = "stars"
     const val JUMP = "jump"
     const val TOSS = "throw"
+    const val BROOM = "broom"
     const val SLING = "sling"
     const val BALL = "ball"
     const val HOLE = "hole"
     const val DRAGON = "dragon"
     const val CUBES = "cubes"
+    const val MARBLE = "marble"
     const val SHMUP = "shmup"
     const val VROUM = "vroum"
     const val GARDEN = "garden"
     const val ARENA = "arena"
+    const val DUEL = "duel"
     const val JELLY = "jelly"
     const val TROPHIES = "trophies"
     const val DRAWING = "drawing"
@@ -350,10 +353,13 @@ fun AppNavHost() {
         composable(Routes.BUBBLES) { BubblesScreen(onBack = back) }
         composable(Routes.BOAT) { com.goodbrainrot.app.ui.boat.BoatScreen(onBack = back) }
         composable(Routes.ARENA) { com.goodbrainrot.app.ui.arena.ArenaScreen(onBack = back, onOpenActivity = openActivity, onOpenReward = openReward) }
+        composable(Routes.DUEL) { com.goodbrainrot.app.ui.duel.DuelScreen(onBack = back) }
         composable(Routes.STARS) { StarsScreen(onBack = back) }
         composable(Routes.CUBES) { com.goodbrainrot.app.ui.cubes.CubeScreen(onBack = back, onOpenReward = openReward) }
+        composable(Routes.MARBLE) { com.goodbrainrot.app.ui.marble.MarbleScreen(onBack = back, onOpenReward = openReward) }
         composable(Routes.JUMP) { com.goodbrainrot.app.ui.jump.JumpScreen(onBack = back, onOpenReward = openReward) }
         composable(Routes.TOSS) { com.goodbrainrot.app.ui.toss.TossScreen(onBack = back, onOpenReward = openReward) }
+        composable(Routes.BROOM) { com.goodbrainrot.app.ui.broom.BroomScreen(onBack = back, onOpenReward = openReward) }
         composable(Routes.BALL) { com.goodbrainrot.app.ui.ball.BallScreen(onBack = back, onOpenReward = openReward) }
         composable(Routes.HOLE) { com.goodbrainrot.app.ui.hole.HoleScreen(onBack = back, onOpenReward = openReward) }
         composable(Routes.DRAGON) { com.goodbrainrot.app.ui.dragon.WingScreen(onBack = back, onOpenReward = openReward) }

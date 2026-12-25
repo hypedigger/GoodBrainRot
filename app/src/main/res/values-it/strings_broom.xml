@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- « Balai volant » (ui/broom). -->
+    <string name="activity_broom">Scopa volante</string>
+    <string name="broom_status">%1$d metri, %2$d stelle</string>
+    <string name="broom_metres">%d m</string>
+    <string name="broom_best">Record: %d m</string>
+    <string name="broom_say_plus">%1$d più %2$d?</string>
+    <string name="broom_say_minus">%1$d meno %2$d?</string>
+    <string name="broom_say_hole">%1$d più quanto fa %2$d?</string>
+    <string name="place_broom">Vecchia torre</string>
+</resources>

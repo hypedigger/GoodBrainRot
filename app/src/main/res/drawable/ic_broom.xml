@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Balai volant : le balai tordu, sa lanterne et le chapeau de lune (dessin original). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="96dp" android:height="96dp" android:viewportWidth="96" android:viewportHeight="96">
+    <path android:pathData="M8,46 a40,40 0 1,0 80,0 a40,40 0 1,0 -80,0z">
+        <aapt:attr name="android:fillColor"><gradient android:startX="30" android:startY="8" android:endX="60" android:endY="86" android:startColor="#FF3A4A9C" android:endColor="#FF1B1F4E" /></aapt:attr>
+    </path>
+    <path android:fillColor="#FFF2C4" android:pathData="M22,24 l1.4,3.2 l3.2,1.4 l-3.2,1.4 l-1.4,3.2 l-1.4,-3.2 l-3.2,-1.4 l3.2,-1.4z M33,13 l0.9,2.1 l2.1,0.9 l-2.1,0.9 l-0.9,2.1 l-0.9,-2.1 l-2.1,-0.9 l2.1,-0.9z" />
+    <!-- la lueur de la lanterne -->
+    <path android:pathData="M56,56 a20,20 0 1,0 40,0 a20,20 0 1,0 -40,0z">
+        <aapt:attr name="android:fillColor"><gradient android:type="radial" android:centerX="76" android:centerY="56" android:gradientRadius="20" android:startColor="#99FFC45A" android:endColor="#00FFC45A" /></aapt:attr>
+    </path>
+    <!-- la brosse, trois mèches -->
+    <path android:fillColor="#B9772E" android:pathData="M38,60 C28,60 14,66 4,80 C10,80 12,81 13,84 C17,82 20,83 21,87 C32,82 43,76 45,68z" />
+    <path android:fillColor="#E0A24A" android:pathData="M37,60 C28,61 15,67 5,79 C13,77 17,79 18,82 C28,78 38,72 42,66z" />
+    <path android:strokeColor="#9A5F22" android:strokeWidth="1.4" android:strokeLineCap="round" android:pathData="M36,63 C28,66 19,71 13,77 M39,67 C32,72 26,76 21,80" />
+    <!-- le manche tordu -->
+    <path android:strokeColor="#5C3519" android:strokeWidth="7" android:strokeLineCap="round" android:pathData="M39,64 C48,58 52,60 59,52 C66,44 72,44 82,34" />
+    <path android:strokeColor="#96602F" android:strokeWidth="3.6" android:strokeLineCap="round" android:pathData="M39,63 C48,57 52,59 59,51 C66,43 72,43 82,33" />
+    <path android:strokeColor="#D8524A" android:strokeWidth="4.5" android:strokeLineCap="round" android:pathData="M36,58 L45,69" />
+    <path android:strokeColor="#F08A6A" android:strokeWidth="1.6" android:strokeLineCap="round" android:pathData="M39,58 L47,68" />
+    <!-- la lanterne -->
+    <path android:strokeColor="#3B2A20" android:strokeWidth="1.8" android:pathData="M76,40 L76,47" />
+    <path android:fillColor="#3B2A20" android:pathData="M70,50 L76,45 L82,50z M70,64 h12 v3 h-12z" />
+    <path android:pathData="M71,50 h10 l1.5,14 h-13z">
+        <aapt:attr name="android:fillColor"><gradient android:type="radial" android:centerX="76" android:centerY="58" android:gradientRadius="9" android:startColor="#FFFFF6D0" android:endColor="#FFFFA92E" /></aapt:attr>
+    </path>
+    <path android:strokeColor="#3B2A20" android:strokeWidth="1.5" android:pathData="M76,50 V64" />
+    <!-- le chapeau, dont la pointe est une lune -->
+    <path android:fillColor="#4A2F86" android:pathData="M24,48 C30,42 34,30 37,22 C39,13 50,8 58,14 C52,14 48,19 51,25 C54,32 58,38 64,42z" />
+    <path android:fillColor="#6A49B4" android:pathData="M28,46 C34,40 37,31 40,23 C42,16 48,12 54,12.6 C47,15 45,21 47,27 C49,34 50,40 52,44z" />
+    <path android:fillColor="#FFC94A" android:pathData="M27.5,43 C40,46 52,43 61,37 L64.5,42 C53,49 38,51 24,48.500z" />
+    <path android:fillColor="#38236B" android:pathData="M14,51 C24,45 58,42 72,38 C76,43 60,51 44,54 C30,56.500 16,56 14,51z" />
+    <path android:fillColor="#5B3FA0" android:pathData="M16,50.500 C28,45.500 58,42.500 71,39 C72,42 58,48 43,50.700 C30,53 18,53 16,50.500z" />
+    <path android:fillColor="#FFE08A" android:pathData="M58,14 a6.500,6.500 0 1,0 4,9 a5.200,5.200 0 1,1 -4,-9z" />
+</vector>
