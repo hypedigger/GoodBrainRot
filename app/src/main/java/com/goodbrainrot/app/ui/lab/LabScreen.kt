@@ -158,7 +158,7 @@ fun LabScreen(onBack: () -> Unit) {
     DisposableEffect(owner, view) {
         GameMusic.playRes(context, R.raw.gz_lofi)
         val obs = LifecycleEventObserver { _, e -> if (e == Lifecycle.Event.ON_PAUSE) { view.onPause(); noise.water.stop() }; if (e == Lifecycle.Event.ON_RESUME) { view.onResume(); noise.water.start() } }
-        owner.lifecycle.addObserver(obs); onDispose { owner.lifecycle.removeObserver(obs); view.leave(); view.onPause(); noise.water.stop(); GameMusic.stop(); Tts.stop() }
+        owner.lifecycle.addObserver(obs); onDispose { owner.lifecycle.removeObserver(obs); view.onPause(); noise.water.stop(); GameMusic.stop(); Tts.stop() }
     }
     BackHandler(card) { card = false }
 
