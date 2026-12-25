@@ -91,9 +91,23 @@ internal class LabStage(start: Lab = Lab.VOLCANO) {
     /** Écart à l'écran entre le doigt et un point, en dp. */
     fun gap(px: Float, py: Float, x: Float, y: Float, z: Float): Float { project(x, y, z); return hypot(px - at[0], (py - at[1]) / aspect) / dp }
 
+    private var lift = 0f
+    /**
+     * Le recul de l'œil : l'expérience tient en largeur, l'étagère entière passe sous [top] et le premier rang au-dessus de [bottom].
+     * L'œil monte d'abord ([lift]) s'il reste de la place, et ne recule que s'il le faut.
+     */
+    private fun room(l: Look, t: Float, a: Float): Float {
+        var d = max(l.halfW / (aspect * t), l.halfH / t); val z1 = if (tall) 3.50f else 2.30f; val sy = shelfY + 0.60f - l.y; val sz = SHELF_Z - l.z; val fz = z1 - l.z
+        for (k in 0 until 60) {
+            val least = sy * cs(a) - sz * sn(a) - (1f - 2f * top) * (d - sy * sn(a) - sz * cs(a)) * t; val most = -l.y * cs(a) - fz * sn(a) + (1f - 2f * bottom) * (d + l.y * sn(a) - fz * cs(a)) * t
+            if (least <= most || least <= 0f) { lift = max(0f, least); return d }; lift = max(0f, (least + most) / 2); d *= 1.015f
+        }
+        return d
+    }
+
     fun update(dt: Float) {
         time += dt; idle += dt; val s = shot; s.time = time; if (wasTall != tall) { wasTall = tall; plays.clear() }
-        val p = play; val l = p.look(tall); val t = tan(l.fov * PI.toFloat() / 360f); val up = if (tall) 1.17f else 0.92f; val low = if (tall) 1.13f else 1f; val d = max(l.halfW / (aspect * t), l.halfH / (t * min(1f, (2f - 2f * top - 2f * bottom) / (up + low)))); val hh = l.halfH / (t * d); val lift = max(0f, min(up * hh - 1f + 2f * top, 1f - 2f * bottom - low * hh)) * d * t; val a = l.pitch * PI.toFloat() / 180f; val sway = 0.012f * sn(time * 0.31f)
+        val p = play; val l = p.look(tall); val t = tan(l.fov * PI.toFloat() / 360f); val a = l.pitch * PI.toFloat() / 180f; val d = room(l, t, a); val sway = 0.012f * sn(time * 0.31f)
         s.fov = l.fov; s.look[0] = l.x; s.look[1] = l.y + lift * cs(a); s.look[2] = l.z - lift * sn(a); s.eye[0] = l.x + sway * d; s.eye[1] = s.look[1] + d * sn(a); s.eye[2] = s.look[2] + d * cs(a); s.focus = d; s.free = l.free
         s.shAt[0] = 0f; s.shAt[1] = 0.5f; s.shAt[2] = if (tall) 0.7f else 0.3f; s.shR = if (tall) 4f else 3.9f; LabEngine.camera(s, aspect, pr, vw, vp)
         while (true) { val e = synchronized(touches) { touches.removeFirstOrNull() } ?: break; if (next != null || veil > 0.6f) { if (e.kind == 2) pressed = false; continue }
