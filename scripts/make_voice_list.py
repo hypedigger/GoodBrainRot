@@ -366,6 +366,10 @@ def build():
             add(lang, "soft", "name", s[r], source=r)
         for r in ("wing_how", "wing_fire", "wing_door", "wing_cage", "wing_free", "wing_beacon"):   # « Ailes de braise » : les consignes
             add(lang, "soft", "prompt", s[r], source=r)
+        for r in ("marble_help_build", "marble_help_puzzle", "marble_help_notes", "marble_retry"):   # « La machine à billes » : les consignes
+            add(lang, "soft", "prompt", s[r], source=r)
+        for r in sorted(k for k in s if k.startswith("marble_p_")):      # le nom de chaque pièce
+            add(lang, "soft", "name", s[r], source=r)
         for r in sorted(k for k in s if k.startswith("house_w_")):       # la maison de BrainRot : le nom de chaque meuble
             add(lang, "soft", "name", s[r], source=r)
         # « Les Copains Boing » : le titre, les mots du match, et chaque pouvoir gagné ou renforcé
