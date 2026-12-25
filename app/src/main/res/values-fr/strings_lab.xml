@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="activity_lab">Le petit laboratoire</string>
+    <string name="lab_home">À faire à la maison</string>
+    <string name="lab_replay">Réécouter</string>
+    <string name="lab_say_volcano">Mets de la poudre blanche dans le volcan, puis verse le vinaigre.</string>
+    <string name="lab_say_burp">Un tout petit rot ! Mets-en un peu plus pour voir.</string>
+    <string name="lab_say_full">Bravo, un vrai volcan de mousse !</string>
+    <string name="lab_say_flood">Oh là là, ça déborde partout ! Prends l’éponge.</string>
+    <string name="lab_say_fizz">Ça pétille, puis ça retombe. Avec du savon, la mousse tient.</string>
+    <string name="lab_say_home_volcano">Pour de vrai, avec un grand : du bicarbonate, une goutte de savon, puis du vinaigre !</string>
+    <string name="lab_say_magnet">Promène l’aimant au-dessus des objets. Lesquels sautent ?</string>
+    <string name="lab_say_iron">Clac ! C’est du fer : l’aimant l’attire.</string>
+    <string name="lab_say_chain">Regarde, un trombone en attrape un autre ! Il est devenu un petit aimant, lui aussi.</string>
+    <string name="lab_say_all_iron">Bravo, tu as trouvé tout ce qui est en fer !</string>
+    <string name="lab_say_field">La limaille de fer dessine les lignes invisibles de l’aimant.</string>
+    <string name="lab_say_clip">Un trombone en fer.</string>
+    <string name="lab_say_key">Une clé en fer.</string>
+    <string name="lab_say_nail">Un clou en fer.</string>
+    <string name="lab_say_nut">Un écrou en fer.</string>
+    <string name="lab_say_top">Une toupie en bois.</string>
+    <string name="lab_say_cap">Un bouchon en plastique.</string>
+    <string name="lab_say_foil">Une boule de papier d’aluminium.</string>
+    <string name="lab_say_marble">Une bille en verre.</string>
+    <string name="lab_say_no_wood">Le bois ne colle pas.</string>
+    <string name="lab_say_no_plastic">Le plastique ne colle pas.</string>
+    <string name="lab_say_no_foil">L’aluminium brille comme le fer, mais il ne colle pas !</string>
+    <string name="lab_say_no_glass">Le verre ne colle pas.</string>
+    <string name="lab_say_home_magnet">Pour de vrai, avec un grand : prends un aimant de frigo, et cherche ce qui colle dans la maison !</string>
+</resources>

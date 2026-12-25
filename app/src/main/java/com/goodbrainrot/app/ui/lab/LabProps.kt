@@ -93,6 +93,8 @@ internal object Props {
             ao = null; tube(floatArrayOf(-0.36f, 0.46f, 0f, -0.52f, 0.50f, 0f, -0.63f, 0.38f, 0f, -0.60f, 0.20f, 0f, -0.48f, 0.08f, 0f, -0.345f, 0.075f, 0f), 14, 40, flat = 1.7f) { 0.030f }; paint = null
         }, shape { look(0xFBF9F4, Mat.FIBRE, 0.95f, bump = 0.45f, tile = 1.3f); lathe(*inn.shrink(0.003f), 0f, inn.last(), seg = 48) }, inn, 0.40f, 0.58f)
     }
+    /** Le petit tas de poudre qui dépasse de la tasse ; au ras du bord il est à zéro. */
+    val mound by lz { crease = -1f; look(0xFDFBF6, Mat.FIBRE, 0.95f, bump = 0.55f, tile = 1.6f); sheet(48, 14) { u, v, o -> val a = u * TAU; val r = 0.361f * (1f - v); val x = sn(a) * r; val z = cs(a) * r; val k = r / 0.361f; o[0] = x; o[2] = z; o[1] = 0.022f + 0.115f * (1f - k * k) * (1f + 0.5f * fbm(x * 5f + 2f, z * 5f, 3, 9)) + 0.010f * fbm(x * 22f, z * 22f, 2, 5) * (1f - k); o[3] = x; o[4] = z } }
     /** Adoucit un profil : quatre points pour un, par une courbe qui passe par tous ; le premier et le dernier tronçon restent droits. */
     private fun soft(vararg p: Float): FloatArray { val n = p.size / 2; val o = ArrayList<Float>(); fun q(k: Int, c: Int) = p[2 * k.coerceIn(0, n - 1) + c]
         for (k in 0 until n - 1) for (s in 0..3) { val f = s / 4f; for (c in 0..1) { val a = q(k - 1, c); val b = q(k, c); val d = q(k + 1, c); val e = q(k + 2, c); val g = 0.35f; val v = b + f * (g * (d - a) + f * (2 * g * a + (g - 3) * b + (3 - 2 * g) * d - g * e + f * (-g * a + (2 - g) * b + (g - 2) * d + g * e))); o.add(if (c == 0) max(0f, v) else v) } }; o.add(p[2 * n - 2]); o.add(p[2 * n - 1]); return o.toFloatArray() }
@@ -156,5 +158,5 @@ internal object Props {
     /** Un filet qui tombe : largeur 1 en haut, plus mince en bas, de 0 à 1 le long de y. */
     val stream by lz { crease = -1f; look(0xFFFFFF, Mat.DUST, 0.05f); val p = FloatArray(26); for (k in 0..12) { val v = k / 12f; p[2 * k] = (1f - 0.55f * ss(0f, 0.7f, v)) * (1f + 0.03f * sn(v * 11f)); p[2 * k + 1] = v }; lathe(*p, seg = 14) }
 
-    fun warm() { front; shelfLow; shelfTall; cap; pond; stream; benchLow; benchTall; volcano; tree; pebble; cup; carafe; flask; spout; vial; cork; rackLow; rackTall; sponge; blob; pool }
+    fun warm() { front; shelfLow; shelfTall; cap; pond; stream; benchLow; benchTall; volcano; tree; pebble; cup; carafe; flask; spout; vial; cork; rackLow; rackTall; MagnetProps.warm(); mound; sponge; blob; pool }
 }

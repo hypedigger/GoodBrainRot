@@ -8,13 +8,16 @@ import kotlin.math.min
 import kotlin.math.tan
 
 /** Les expériences, dans l'ordre de l'étagère. */
-internal enum class Lab { VOLCANO }
+internal enum class Lab { VOLCANO, MAGNET }
 
 /** Une découverte à raconter. Chacune ne rapporte ses pièces qu'une fois. */
-internal enum class Find(val lab: Lab) { BURP(Lab.VOLCANO), VOLCANO(Lab.VOLCANO), FLOOD(Lab.VOLCANO), FIZZ(Lab.VOLCANO) }
+internal enum class Find(val lab: Lab) { BURP(Lab.VOLCANO), VOLCANO(Lab.VOLCANO), FLOOD(Lab.VOLCANO), FIZZ(Lab.VOLCANO), IRON(Lab.MAGNET), CHAIN(Lab.MAGNET), ALL_IRON(Lab.MAGNET), FIELD(Lab.MAGNET) }
+
+/** Un nom, ou une petite remarque, à dire tout de suite ; cela ne rapporte rien. */
+internal enum class Word { CLIP, KEY, NAIL, NUT, TOP, CAP, FOIL, MARBLE, NO_WOOD, NO_PLASTIC, NO_FOIL, NO_GLASS }
 
 /** Les petits bruits de l'établi. */
-internal enum class Cue { GRAB, CLINK, POWDER, STREAM, DROP, CORK, FIZZ, POP, BURP, GUSH, SPLASH, TICK, SNAP, SLIDE, PLOP, SQUISH }
+internal enum class Cue { GRAB, CLINK, POWDER, STREAM, DROP, CORK, FIZZ, POP, BURP, GUSH, SPLASH, TICK, SNAP, SLIDE, PLOP, SQUISH, TINK }
 
 /** Un regard : le point visé, l'inclinaison, et ce qui doit tenir dans l'image (demi-largeur, demi-hauteur). */
 internal class Look(val x: Float, val y: Float, val z: Float, val pitch: Float, val halfW: Float, val halfH: Float, val fov: Float, val free: Float = 1.6f)
@@ -48,11 +51,14 @@ internal class LabStage(start: Lab = Lab.VOLCANO) {
     private val plays = HashMap<Lab, Play>(); private var wasTall: Boolean? = null
     @Volatile var lab = start; private set
     private var next: Lab? = null; private var veil = 1f; private var hold = 0.15f
-    private fun of(l: Lab): Play = plays.getOrPut(l) { when (l) { Lab.VOLCANO -> VolcanoPlay(this) } }
+    private fun of(l: Lab): Play = plays.getOrPut(l) { when (l) { Lab.VOLCANO -> VolcanoPlay(this); Lab.MAGNET -> MagnetPlay(this) } }
     val play: Play get() = of(lab)
     private val finds = ArrayDeque<Find>(); private val cues = ArrayDeque<Pair<Cue, Float>>()
     fun find(f: Find) { synchronized(finds) { finds.addLast(f) } }
     fun cue(c: Cue, v: Float = 1f) { synchronized(cues) { if (cues.size < 24) cues.addLast(c to v) } }
+    private val words = ArrayDeque<Word>()
+    fun say(w: Word) { synchronized(words) { words.clear(); words.addLast(w) } }
+    fun takeWord(): Word? = synchronized(words) { words.removeFirstOrNull() }
     fun takeFind(): Find? = synchronized(finds) { finds.removeFirstOrNull() }
     fun takeCue(): Pair<Cue, Float>? = synchronized(cues) { cues.removeFirstOrNull() }
     @Volatile var messy = false; private set

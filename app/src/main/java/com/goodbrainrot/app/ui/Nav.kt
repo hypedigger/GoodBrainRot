@@ -52,6 +52,8 @@ object Routes {
     fun learnLesson(inst: String, song: String) = "learn_lesson/$inst/$song"
     // Deviner › L'aventure : le chemin d'îles qui relie les activités
     const val ADVENTURE = "adventure"
+    const val LAB = "lab"
+    const val LAB = "lab"
     const val SPACE = "space"
     const val BODY = "body"
     // Musique › Le concert : les affiches → la scène
@@ -284,6 +286,8 @@ fun AppNavHost() {
             LearnLessonScreen(inst, song, onBack = back, onOpenReward = openReward, onStage = { openReward(Routes.concert(inst.key, song.id)) })
         }
         composable(Routes.ADVENTURE) { com.goodbrainrot.app.ui.adventure.AdventureScreen(openActivity, back) }
+        composable(Routes.LAB) { com.goodbrainrot.app.ui.lab.LabScreen(back) }
+        composable(Routes.LAB) { com.goodbrainrot.app.ui.lab.LabScreen(back) }
         composable(Routes.SPACE) { com.goodbrainrot.app.ui.space.SpaceScreen(openActivity, back) }
         composable(Routes.BODY) { com.goodbrainrot.app.ui.body.BodyScreen(openActivity, back) }
         composable(Routes.CONCERT) {

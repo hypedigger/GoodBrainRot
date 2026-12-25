@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="activity_lab">Il piccolo laboratorio</string>
+    <string name="lab_home">Da fare a casa</string>
+    <string name="lab_replay">Riascolta</string>
+    <string name="lab_say_volcano">Metti la polvere bianca nel vulcano, poi versa l’aceto.</string>
+    <string name="lab_say_burp">Un ruttino piccolo piccolo! Mettine un po’ di più e guarda.</string>
+    <string name="lab_say_full">Bravo, un vero vulcano di schiuma!</string>
+    <string name="lab_say_flood">Oh no, trabocca dappertutto! Prendi la spugna.</string>
+    <string name="lab_say_fizz">Frizza e poi si sgonfia. Con il sapone la schiuma resta.</string>
+    <string name="lab_say_home_volcano">Per davvero, con un grande: bicarbonato, una goccia di sapone, poi aceto!</string>
+    <string name="lab_say_magnet">Passa la calamita sopra gli oggetti. Quali saltano?</string>
+    <string name="lab_say_iron">Clac! È di ferro: la calamita lo attira.</string>
+    <string name="lab_say_chain">Guarda, una graffetta ne prende un’altra! È diventata anche lei una piccola calamita.</string>
+    <string name="lab_say_all_iron">Bravo, hai trovato tutto quello che è di ferro!</string>
+    <string name="lab_say_field">La limatura di ferro disegna le linee invisibili della calamita.</string>
+    <string name="lab_say_clip">Una graffetta di ferro.</string>
+    <string name="lab_say_key">Una chiave di ferro.</string>
+    <string name="lab_say_nail">Un chiodo di ferro.</string>
+    <string name="lab_say_nut">Un dado di ferro.</string>
+    <string name="lab_say_top">Una trottola di legno.</string>
+    <string name="lab_say_cap">Un tappo di plastica.</string>
+    <string name="lab_say_foil">Una pallina di carta d’alluminio.</string>
+    <string name="lab_say_marble">Una biglia di vetro.</string>
+    <string name="lab_say_no_wood">Il legno non si attacca.</string>
+    <string name="lab_say_no_plastic">La plastica non si attacca.</string>
+    <string name="lab_say_no_foil">L’alluminio brilla come il ferro, ma non si attacca!</string>
+    <string name="lab_say_no_glass">Il vetro non si attacca.</string>
+    <string name="lab_say_home_magnet">Per davvero, con un grande: prendi una calamita del frigo e cerca che cosa si attacca in casa!</string>
+</resources>

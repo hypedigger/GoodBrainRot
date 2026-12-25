@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="activity_lab">The little laboratory</string>
+    <string name="lab_home">Do it at home</string>
+    <string name="lab_replay">Listen again</string>
+    <string name="lab_say_volcano">Put white powder in the volcano, then pour in the vinegar.</string>
+    <string name="lab_say_burp">A tiny burp! Put in a little more to see.</string>
+    <string name="lab_say_full">Well done, a real foam volcano!</string>
+    <string name="lab_say_flood">Oh dear, it’s spilling everywhere! Take the sponge.</string>
+    <string name="lab_say_fizz">It fizzes, then it goes down. With soap, the foam stays.</string>
+    <string name="lab_say_home_volcano">For real, with a grown-up: powder called baking soda, a drop of soap, then vinegar!</string>
+    <string name="lab_say_magnet">Move the magnet over the objects. Which ones jump?</string>
+    <string name="lab_say_iron">Click! It’s iron: the magnet pulls it.</string>
+    <string name="lab_say_chain">Look, one paper clip holds another! It has become a little magnet too.</string>
+    <string name="lab_say_all_iron">Well done, you found everything made of iron!</string>
+    <string name="lab_say_field">The iron filings draw the magnet’s invisible lines.</string>
+    <string name="lab_say_clip">An iron paper clip.</string>
+    <string name="lab_say_key">An iron key.</string>
+    <string name="lab_say_nail">An iron nail.</string>
+    <string name="lab_say_nut">An iron nut.</string>
+    <string name="lab_say_top">A wooden spinning top.</string>
+    <string name="lab_say_cap">A plastic bottle cap.</string>
+    <string name="lab_say_foil">A ball of aluminium foil.</string>
+    <string name="lab_say_marble">A glass marble.</string>
+    <string name="lab_say_no_wood">Wood does not stick.</string>
+    <string name="lab_say_no_plastic">Plastic does not stick.</string>
+    <string name="lab_say_no_foil">Aluminium shines like iron, but it does not stick!</string>
+    <string name="lab_say_no_glass">Glass does not stick.</string>
+    <string name="lab_say_home_magnet">For real, with a grown-up: take a fridge magnet, and look for what sticks at home!</string>
+</resources>

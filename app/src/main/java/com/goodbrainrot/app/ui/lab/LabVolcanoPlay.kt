@@ -26,7 +26,7 @@ internal class VolcanoPlay(st: LabStage) : Play(st) {
     }
     private val tools: List<Tool>; private val rackX: Float; private val rackZ: Float
     private val mix = VolcanoMix(); private val foam: Foam; private val fizz: Fizz
-    private var grab: Tool? = null; private var fx = 0f; private var fy = 0f; private var quiet = 0f; private var told = true; private var wiping = 0f; private var tossed = 0f; private var beat = 0f; private var gurgle = 0f; private var puff = 0f; private var fresh = 0f
+    private var grab: Tool? = null; private var fx = 0f; private var fy = 0f; private var quiet = 0f; private var told = true; private var wiping = 0f; private var tossed = 0f; private var beat = 0f; private var gurgle = 0f; private var puff = 0f; private var fresh = 0f; private var said = VolcanoMix.Size.NONE
     /** Ce qui tombe d'un récipient : place, vitesse, taille ; sorte et couleur à part. */
     private val fall = FloatArray(460 * 7); private val kinds = IntArray(460); private val tints = IntArray(460); private var nf = 0; private var seq = 0; private val o3 = FloatArray(3)
 
@@ -126,14 +126,16 @@ internal class VolcanoPlay(st: LabStage) : Play(st) {
         val y1 = brim(); var i = 0
         while (i < nf) { val o = i * 7; fall[o + 4] -= 9.8f * dt; for (k in 0..2) fall[o + k] += fall[o + 3 + k] * dt; if (fall[o + 1] >= y1) { i++; continue }
             if (kinds[i] == SPLASH) {} else if (kinds[i] == SOAP) { mix.addSoap(0.34f); st.cue(Cue.PLOP, 0.5f) } else if (kinds[i] == DYE) { mix.addDye(tints[i], 0.34f); st.cue(Cue.PLOP, 0.5f) }; nf--; System.arraycopy(fall, nf * 7, fall, o, 7); kinds[i] = kinds[nf]; tints[i] = tints[nf] }
-        if (wiping > 0f) { wiping -= dt; foam.shrink(1f - min(1f, dt * 9f)); if (wiping <= 0f) { foam.clear(); fizz.clear(); mix.reset(); told = true; quiet = 0f } }
+        if (wiping > 0f) { wiping -= dt; foam.shrink(1f - min(1f, dt * 9f)); if (wiping <= 0f) { foam.clear(); fizz.clear(); mix.reset(); said = VolcanoMix.Size.NONE; told = true; quiet = 0f } }
         else {
             val made = mix.step(dt); foam.body = mix.body; foam.busy = mix.busy; foam.dyed = mix.coloured; if (made > 0f) { foam.well(made, mix.rgb); told = false; quiet = 0f }
             // une grosse dose lance de courtes gerbes
             val rush = ss(0.26f, 0.46f, mix.rate) * mix.body; val pulse = 0.86f + 0.16f * sn(st.time * 6.1f) * sn(st.time * 2.3f + 1f); tossed += dt * rush * 560f; while (tossed > 1f) { tossed -= 1f; fizz.toss((0.80f + 0.24f * rush) * pulse, 0.00024f, mix.rgb) }
             beat -= dt; if (mix.busy && beat <= 0f) { beat = 0.22f; st.cue(if (rush > 0.05f) Cue.GUSH else Cue.FIZZ, min(1f, 0.3f + mix.rate)) }
             if (foam.fell > 0.004f) { foam.fell = 0f; fizz.drip(foam.fellX, -(foam.z0 + foam.nz * foam.dx - foam.edge), foam.edge + 0.05f, mix.rgb) }
-            if (!mix.busy && !told) { quiet += dt; if (quiet > 0.7f) { told = true; fresh = 2.2f; if (mix.size == VolcanoMix.Size.BURP) { fizz.blop(brim() + 0.02f, mix.rgb); fresh = 0f }; st.find(when { mix.size == VolcanoMix.Size.FLOOD -> Find.FLOOD; mix.size == VolcanoMix.Size.VOLCANO -> Find.VOLCANO; mix.body < 0.3f && mix.spent > 0.7f -> Find.FIZZ; else -> Find.BURP }) } }
+            if (!mix.busy && !told) { quiet += dt; if (quiet > 0.7f) { told = true; fresh = 2.2f; if (mix.size == VolcanoMix.Size.BURP) { fizz.blop(brim() + 0.02f, mix.rgb); fresh = 0f }; if (mix.size > said) { said = mix.size; st.find(when { mix.size == VolcanoMix.Size.VOLCANO -> Find.VOLCANO; mix.body < 0.3f && mix.spent > 0.7f -> Find.FIZZ; else -> Find.BURP }) } } }
+            // la grande coulée se voit tout de suite : on n'attend pas la dernière bulle pour en parler
+            if (mix.size == VolcanoMix.Size.FLOOD && said != mix.size) { said = mix.size; st.find(Find.FLOOD) }
         }
         foam.step(dt); fizz.step(dt, mix.rate, mix.body, mix.rgb); if (fizz.burst) { fizz.burst = false; st.cue(Cue.BURP) }; if (fizz.pops > 0) { fizz.pops = 0; st.cue(Cue.POP, 0.3f) }
         // personne ne touche : le prochain objet utile se dandine et brille
@@ -151,7 +153,7 @@ internal class VolcanoPlay(st: LabStage) : Play(st) {
         for (i in 0 until 5) { val a = TREES[i * 2]; st.put(Props.tree, How.SOLID, Cone.X + sn(a) * 1.64f, Cone.BOARD, Cone.Z + cs(a) * 1.64f, TREES[i * 2 + 1], i * 1.3f) }
         for (i in 0 until 6) { val a = STONES[i]; val r = 1.60f + 0.06f * rnd(i, 1); st.put(Props.pebble, How.SOLID, Cone.X + sn(a) * r, Cone.BOARD + 0.02f, Cone.Z + cs(a) * r, 0.6f + 0.7f * rnd(i, 2), i * 2f) }
         for (t in tools) {
-            if (t.what == What.SODA) { copy(s.put(t.v.shell), t); val c = copy(s.put(t.v.inside), t); heap(t, c); c.glow[0] = 1f; c.glow[1] = 0.95f; c.glow[2] = 0.88f; c.glow[3] = 0.16f }
+            if (t.what == What.SODA) { copy(s.put(t.v.shell), t); val c = copy(s.put(t.v.inside), t); heap(t, c); c.glow[0] = 1f; c.glow[1] = 0.95f; c.glow[2] = 0.88f; c.glow[3] = 0.16f; val f = 1f - t.n * 7f; if (f > 0.02f && t.fill > 0.15f) { val w = s.put(Props.mound); t.m.copyInto(w.m); val y = (c.cut[3] - t.y) / t.size; val g = min(1f, 0.825f + 0.36f * y); M4.apply(t.m, 0f, y - 0.004f, 0f, o3); for (k in 0..2) { w.m[k] *= g; w.m[8 + k] *= g; w.m[4 + k] *= f; w.m[12 + k] = o3[k] }; w.glow[0] = 1f; w.glow[1] = 0.95f; w.glow[2] = 0.88f; w.glow[3] = 0.10f } }
             else { copy(s.put(t.v.shell, How.GLASS), t); val c = copy(s.put(t.v.inside, How.CLEAR, t.rgb), t); c.cut[1] = 1f; c.cut[3] = level(t); c.tint[3] = if (t.what == What.VINEGAR) 0.55f else 0.7f; c.glow[1] = if (t.what == What.DYE) 0.72f else if (t.what == What.SOAP) 0.40f else 0.40f; c.glow[2] = 0.030f }
             if (t.what == What.SOAP) copy(s.put(Props.spout), t); if (t.what == What.VINEGAR && t.ran > 0f) stream(s, t)
             if (t.what == What.DYE) { // le bouchon attend devant pendant qu'on verse

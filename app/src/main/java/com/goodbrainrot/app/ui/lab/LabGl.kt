@@ -44,8 +44,8 @@ internal class Shot {
 }
 /** Faisceaux colorés, tracés point par point (x, y, z, r, v, b, force, bord). */
 internal class Spectrum(max: Int) { val v: java.nio.FloatBuffer = ByteBuffer.allocateDirect(max * 32).order(ByteOrder.nativeOrder()).asFloatBuffer(); var n = 0 }
-/** Beaucoup de brindilles semblables : place, angle, taille. */
-internal class Fuzz(val mesh: Mesh, val max: Int) { val v: java.nio.FloatBuffer = ByteBuffer.allocateDirect(max * 32).order(ByteOrder.nativeOrder()).asFloatBuffer(); var n = 0 }
+/** Beaucoup de brindilles semblables : place (x, y, z), largeur, axe (x, y, z), teinte ; [floor] : le papier où tombe leur ombre. */
+internal class Fuzz(val max: Int, val floor: Float) { val v: java.nio.FloatBuffer = ByteBuffer.allocateDirect(max * 32).order(ByteOrder.nativeOrder()).asFloatBuffer(); var n = 0 }
 
 internal class LabEngine(private val files: LabFiles, private val say: (String) -> Unit = {}) {
     private class Prog(val id: Int) {
@@ -146,6 +146,7 @@ internal class LabEngine(private val files: LabFiles, private val say: (String) 
         common(pBench, s, ax, az, kx, ky, kz); foamInto(pBench, fg); pBench.i("uTop", 6); pBench.i("uTopN", 7); for (i in 0 until s.n) { val t = s.things[i]; if (t.how == How.BENCH) one(pBench, t) }
         if (fg != null) { common(pFoam, s, ax, az, kx, ky, kz); fg.bindTo(pFoam, 8); bind(12, GLES30.GL_TEXTURE_2D, tFroth); pFoam.i("uFroth", 12); bind(13, GLES30.GL_TEXTURE_2D, tBillow); pFoam.i("uBillow", 13); pFoam.f4("uFoamK", fg.foam.edge, 0f, 0f, 1f); fg.draw(); tris += fg.count / 3 }
         val th = tan(s.fov * 0.5f * (Math.PI / 180).toFloat()); val asp = w / h.toFloat(); pBack.use(); for (k in 0..2) { face[k] = fw[k]; face[4 + k] = rt[k] * th * asp; face[8 + k] = up[k] * th }; pBack.v4("uFace", face, 3); bind(1, GLES30.GL_TEXTURE_CUBE_MAP, tBack); pBack.i("uEnv", 1); GLES30.glDepthMask(false); GLES30.glBindVertexArray(quadVao); GLES30.glDrawArrays(GLES30.GL_TRIANGLE_STRIP, 0, 4); bind(1, GLES30.GL_TEXTURE_CUBE_MAP, tEnv)
+        s.fuzz?.let { needles(it, s, ax, az, kx, ky, kz) }
         // ce qu'on voit au travers
         no = 0; for (i in 0 until s.n) { val t = s.things[i]; if (t.how == How.CLEAR || t.how == How.GLASS) { val dx = t.m[12] - s.eye[0]; val dy = t.m[13] - s.eye[1]; val dz = t.m[14] - s.eye[2]; t.depth = dx * fw[0] + dy * fw[1] + dz * fw[2] - (if (t.how == How.GLASS) 0.01f else 0f); var k = no++; while (k > 0 && order[k - 1]!!.depth < t.depth) { order[k] = order[k - 1]; k-- }; order[k] = t } }
         if (no > 0) {
@@ -163,6 +164,15 @@ internal class LabEngine(private val files: LabFiles, private val say: (String) 
         pLens.use(); pLens.i("uSrc", 0); val r = 0.020f; pLens.f4("uK", r * h / w * (if (w > h) 0.75f else 0.62f), r * (if (w > h) 0.75f else 0.62f), 0f, 0f); full(ln, hf.tex)
         pGlow.use(); pGlow.i("uSrc", 0); pGlow.f1("uCut", 0.80f); pGlow.f2("uPx", 1f / g1!!.w, 0f); full(g1b!!, ln.tex); pGlow.f1("uCut", 0f); pGlow.f2("uPx", 0f, 1f / g1!!.h); full(g1!!, g1b!!.tex); pGlow.f2("uPx", 1f / g2!!.w, 0f); full(g2b!!, g1!!.tex); pGlow.f2("uPx", 0f, 1f / g2!!.h); full(g2!!, g2b!!.tex)
         GLES30.glBindFramebuffer(GLES30.GL_FRAMEBUFFER, 0); GLES30.glViewport(0, 0, fullW, fullH); pLast.use(); bind(0, GLES30.GL_TEXTURE_2D, sc.tex); bind(1, GLES30.GL_TEXTURE_2D, ln.tex); bind(2, GLES30.GL_TEXTURE_2D, g1!!.tex); bind(3, GLES30.GL_TEXTURE_2D, g2!!.tex); pLast.i("uSrc", 0); pLast.i("uLens", 1); pLast.i("uGlow1", 2); pLast.i("uGlow2", 3); pLast.f4("uK", 1f, 0.42f, (s.time * 60f) % 97f, s.veil); pLast.f3("uVeil", 0.115f, 0.075f, 0.050f); GLES30.glDrawArrays(GLES30.GL_TRIANGLE_STRIP, 0, 4); GLES30.glBindVertexArray(0)
+    }
+    // ------------------------------------------------------------------ la limaille
+    private var pFuzz: Prog? = null; private var fuzzGen = 0; private var fuzzVao = 0; private var fuzzBuf = 0; private var fuzzMax = 0
+    private fun needles(f: Fuzz, s: Shot, ax: Float, az: Float, kx: Float, ky: Float, kz: Float) {
+        if (f.n <= 0) return; if (fuzzGen != gen) { fuzzGen = gen; pFuzz = link(LabShaders.FUZZ_VS, LabShaders.FUZZ_FS); fuzzVao = 0; fuzzMax = 0 }
+        if (fuzzVao == 0 || fuzzMax < f.max) { fuzzMax = f.max; fuzzVao = vao(); GLES30.glGenBuffers(1, tmp, 0); fuzzBuf = tmp[0]; GLES30.glBindBuffer(GLES30.GL_ARRAY_BUFFER, fuzzBuf); GLES30.glBufferData(GLES30.GL_ARRAY_BUFFER, f.max * 32, null, GLES30.GL_DYNAMIC_DRAW); for (k in 0..1) { GLES30.glEnableVertexAttribArray(k); GLES30.glVertexAttribPointer(k, 4, GLES30.GL_FLOAT, false, 32, k * 16); GLES30.glVertexAttribDivisor(k, 1) } }
+        val p = pFuzz!!; common(p, s, ax, az, kx, ky, kz); GLES30.glBindVertexArray(fuzzVao); GLES30.glBindBuffer(GLES30.GL_ARRAY_BUFFER, fuzzBuf); f.v.position(0); f.v.limit(f.n * 8); GLES30.glBufferSubData(GLES30.GL_ARRAY_BUFFER, 0, f.n * 32, f.v); f.v.clear()
+        GLES30.glEnable(GLES30.GL_BLEND); GLES30.glBlendFunc(GLES30.GL_ONE, GLES30.GL_ONE_MINUS_SRC_ALPHA); GLES30.glColorMask(true, true, true, false); GLES30.glDepthMask(false); p.f4("uFlat", kx / ky, kz / ky, f.floor, 1f); GLES30.glDrawArraysInstanced(GLES30.GL_TRIANGLE_STRIP, 0, 6, f.n)
+        GLES30.glColorMask(true, true, true, true); GLES30.glDepthMask(true); GLES30.glDisable(GLES30.GL_BLEND); p.f4("uFlat", 0f, 0f, f.floor, 0f); GLES30.glDrawArraysInstanced(GLES30.GL_TRIANGLE_STRIP, 0, 6, f.n); GLES30.glDepthMask(false); tris += f.n * 8
     }
     private fun resolve(t: Target) { GLES30.glBindFramebuffer(GLES30.GL_READ_FRAMEBUFFER, msFb); GLES30.glBindFramebuffer(GLES30.GL_DRAW_FRAMEBUFFER, t.fb); GLES30.glBlitFramebuffer(0, 0, w, h, 0, 0, w, h, GLES30.GL_COLOR_BUFFER_BIT, GLES30.GL_NEAREST) }
     private fun full(t: Target, src: Int) { GLES30.glBindFramebuffer(GLES30.GL_FRAMEBUFFER, t.fb); GLES30.glViewport(0, 0, t.w, t.h); bind(0, GLES30.GL_TEXTURE_2D, src); GLES30.glDrawArrays(GLES30.GL_TRIANGLE_STRIP, 0, 4) }

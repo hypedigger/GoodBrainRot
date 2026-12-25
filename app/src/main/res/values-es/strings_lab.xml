@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="activity_lab">El pequeño laboratorio</string>
+    <string name="lab_home">Para hacer en casa</string>
+    <string name="lab_replay">Escuchar otra vez</string>
+    <string name="lab_say_volcano">Pon polvo blanco en el volcán y luego echa el vinagre.</string>
+    <string name="lab_say_burp">¡Un eructo chiquitín! Pon un poco más, a ver qué pasa.</string>
+    <string name="lab_say_full">¡Bravo, un volcán de espuma de verdad!</string>
+    <string name="lab_say_flood">¡Ay, ay, ay, se desborda por todas partes! Coge la esponja.</string>
+    <string name="lab_say_fizz">Burbujea y luego baja. Con jabón, la espuma aguanta.</string>
+    <string name="lab_say_home_volcano">De verdad, con un adulto: bicarbonato, una gota de jabón y luego vinagre.</string>
+    <string name="lab_say_magnet">Pasea el imán por encima de los objetos. ¿Cuáles saltan?</string>
+    <string name="lab_say_iron">¡Clac! Es de hierro: el imán lo atrae.</string>
+    <string name="lab_say_chain">¡Mira, un clip atrapa a otro! También se ha vuelto un pequeño imán.</string>
+    <string name="lab_say_all_iron">¡Bravo, has encontrado todo lo que es de hierro!</string>
+    <string name="lab_say_field">Las limaduras de hierro dibujan las líneas invisibles del imán.</string>
+    <string name="lab_say_clip">Un clip de hierro.</string>
+    <string name="lab_say_key">Una llave de hierro.</string>
+    <string name="lab_say_nail">Un clavo de hierro.</string>
+    <string name="lab_say_nut">Una tuerca de hierro.</string>
+    <string name="lab_say_top">Una peonza de madera.</string>
+    <string name="lab_say_cap">Un tapón de plástico.</string>
+    <string name="lab_say_foil">Una bola de papel de aluminio.</string>
+    <string name="lab_say_marble">Una canica de cristal.</string>
+    <string name="lab_say_no_wood">La madera no se pega.</string>
+    <string name="lab_say_no_plastic">El plástico no se pega.</string>
+    <string name="lab_say_no_foil">El aluminio brilla como el hierro, ¡pero no se pega!</string>
+    <string name="lab_say_no_glass">El cristal no se pega.</string>
+    <string name="lab_say_home_magnet">De verdad, con un adulto: coge un imán de la nevera y busca lo que se pega en casa.</string>
+</resources>

@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="activity_lab">Маленькая лаборатория</string>
+    <string name="lab_home">Сделай дома</string>
+    <string name="lab_replay">Послушать ещё раз</string>
+    <string name="lab_say_volcano">Насыпь белый порошок в вулкан, а потом налей уксус.</string>
+    <string name="lab_say_burp">Совсем маленькая отрыжка! Добавь побольше и посмотри.</string>
+    <string name="lab_say_full">Молодец, настоящий пенный вулкан!</string>
+    <string name="lab_say_flood">Ой-ой-ой, пена повсюду! Возьми губку.</string>
+    <string name="lab_say_fizz">Шипит, а потом оседает. С мылом пена держится.</string>
+    <string name="lab_say_home_volcano">По-настоящему, вместе со взрослым: сода, капля мыла, а потом уксус!</string>
+    <string name="lab_say_magnet">Проведи магнитом над предметами. Какие подпрыгнут?</string>
+    <string name="lab_say_iron">Щёлк! Это железо: магнит его притягивает.</string>
+    <string name="lab_say_chain">Смотри, скрепка держит другую скрепку! Она тоже стала маленьким магнитом.</string>
+    <string name="lab_say_all_iron">Молодец, всё железное найдено!</string>
+    <string name="lab_say_field">Железные опилки рисуют невидимые линии магнита.</string>
+    <string name="lab_say_clip">Железная скрепка.</string>
+    <string name="lab_say_key">Железный ключ.</string>
+    <string name="lab_say_nail">Железный гвоздь.</string>
+    <string name="lab_say_nut">Железная гайка.</string>
+    <string name="lab_say_top">Деревянный волчок.</string>
+    <string name="lab_say_cap">Пластмассовая крышка.</string>
+    <string name="lab_say_foil">Шарик из алюминиевой фольги.</string>
+    <string name="lab_say_marble">Стеклянный шарик.</string>
+    <string name="lab_say_no_wood">Дерево не прилипает.</string>
+    <string name="lab_say_no_plastic">Пластмасса не прилипает.</string>
+    <string name="lab_say_no_foil">Алюминий блестит, как железо, но не прилипает!</string>
+    <string name="lab_say_no_glass">Стекло не прилипает.</string>
+    <string name="lab_say_home_magnet">По-настоящему, вместе со взрослым: возьми магнит с холодильника и поищи дома, что прилипает!</string>
+</resources>

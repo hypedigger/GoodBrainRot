@@ -80,6 +80,10 @@ object Rewards {
     const val ADVENTURE_GIFT = 150
     /** Tous les astres du voyage rencontrés : une seule fois. */
     const val SPACE_TRIP = 120
+    /** Le petit laboratoire : une découverte, payée une seule fois par enfant. */
+    const val LAB_FIND = 15
+    /** Le petit laboratoire : une découverte, payée une seule fois par enfant. */
+    const val LAB_FIND = 15
     /** Tous les lieux du corps visités : une seule fois. */
     const val BODY_TRIP = 100
 
