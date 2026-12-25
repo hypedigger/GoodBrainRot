@@ -46,7 +46,7 @@ internal class GiantsPlan : WingPlan("giants", 23, 2800f), WingAlive {
 
 /** 3. Les pics de glace : un canyon de neige, une montée à travers les nuages jusqu'au soleil, des murs de glace à faire fondre. */
 internal class PeaksPlan : WingPlan("peaks", 37, 2900f) {
-    override val post = floatArrayOf(1620f, 1810f, 2.75f, 0.35f)
+    override val post = floatArrayOf(1620f, 1810f, 2.45f, 0.30f)
     override val mood = WingMood(yaw = -0.70f, pitch = 0.40f, sunC = lin(0xFFE6C4, 3.5f), skyC = lin(0x88B4F0, 0.86f), gndC = lin(0xA4BCDC, 0.46f), zenith = lin(0x2C66B8, 0.9f), horizon = lin(0xC4DCF2, 1.0f), glow = lin(0xFFD6A0, 1.7f), air = floatArrayOf(0.00105f, 0.0050f, 0f, 1f), clouds = floatArrayOf(0.42f, 0.22f), sea = floatArrayOf(118f, 62f, 0.80f), expo = 0.80f, grade = floatArrayOf(1.14f, 1.14f, 0.025f, 0.045f))
     override val soil = Soil(lin(0x7A8A70), lin(0xA0A890), lin(0x4C5666), lin(0x9AA4B2), lin(0xF2F7FF), lin(0xC8D4E2), lin(0x24463C), lin(0x4A6A50), 2f, 26f, lin(0x1C4A66), lin(0x7CC4DC)); override val grove = Grove(46, 0.6f, 1.5f); override val drift = WingAir.SNOW; override val water = -1.5f
     override fun px(t: Float) = 88f * sin(t * 0.0037f) + 26f * sin(t * 0.0098f + 1f); private fun up(t: Float) = step01(1330f, 1720f, t) * (1f - step01(2010f, 2300f, t)); override fun py(t: Float) = 34f + 7f * sin(t * 0.0061f + 1f) + 176f * up(t)
@@ -69,7 +69,7 @@ internal class PeaksPlan : WingPlan("peaks", 37, 2900f) {
 
 /** 4. La montagne creuse : on entre dans la roche, entre des piliers taillés à facettes, au-dessus d'un fleuve de métal fondu. */
 internal class HallsPlan : WingPlan("halls", 41, 2700f), WingAlive {
-    override val post = floatArrayOf(430f, 800f, 3.14f, 0.28f)
+    override val post = floatArrayOf(430f, 800f, 2.76f, 0.18f)
     private val lvl = 60f; private val a0 = 330f; private val a1 = 960f; private val b1 = 1860f; private val c1 = 2220f
     override val mood = WingMood(yaw = 2.75f, pitch = 0.42f, sunC = lin(0xFFB47C, 2.8f), skyC = lin(0x8496D8, 0.95f), gndC = lin(0xFF9A44, 1.15f), zenith = lin(0x1E2C5E, 0.8f), horizon = lin(0xB88494, 0.95f), glow = lin(0xFFB070, 1.0f), air = floatArrayOf(0.0021f, 0.010f, 40f, 1f), clouds = floatArrayOf(0.45f, 0.25f), sea = floatArrayOf(0f, 1f, 0f), expo = 1.12f, stars = 0.35f, grade = floatArrayOf(1.12f, 1.12f, 0.05f, 0.03f))
     override val soil = Soil(lin(0x4A4A3A), lin(0x6A6046), lin(0x56505A), lin(0x9C8C88), lin(0xDCE0F0), lin(0x5A4A40), lin(0x24362C), lin(0x46543A), 330f, 60f, lin(0x40100A), lin(0xFF8A26), 0.97f); override val drift = WingAir.SPARKS; override val water = lvl - 22f
@@ -164,7 +164,7 @@ internal class HarbourPlan : WingPlan("harbour", 61, 2700f), WingAlive {
 
 /** 7. Le grand volcan : orgues de basalte, fleuve de lave, braises ; au bout, la montagne gronde. */
 internal class FirePlan : WingPlan("fire", 71, 2800f), WingAlive {
-    override val post = floatArrayOf(2250f, 2470f, 3.05f, 0.28f)
+    override val post = floatArrayOf(2250f, 2400f, 2.83f, 0.16f)
     override val mood = WingMood(yaw = -0.35f, pitch = 0.16f, sunC = lin(0xFF9A5A, 1.9f), skyC = lin(0x9A90C8, 1.35f), gndC = lin(0xFF6A26, 1.15f), zenith = lin(0x2A2A4C, 0.85f), horizon = lin(0x9C5A6C, 0.80f), glow = lin(0xFF8A40, 1.0f), air = floatArrayOf(0.0010f, 0.0050f, 0f, 1f), clouds = floatArrayOf(0.80f, 0.28f), sea = floatArrayOf(0f, 1f, 0f), expo = 1.04f, grade = floatArrayOf(1.12f, 1.14f, 0.045f, 0.03f))
     override val soil = Soil(lin(0x4C4442), lin(0x6A5E54), lin(0x423A3C), lin(0x8A786C), lin(0xE8E0DC), lin(0x4A342C), lin(0x2A2A24), lin(0x3E3A2C), 1500f, 60f, lin(0x40100A), lin(0xFF7A20), 1f); override val drift = WingAir.EMBERS; override val water = 0f
     private val vx = 40f; private val vt = 4050f; private fun river(t: Float) = px(t) + 12f * sin(t * 0.012f)
