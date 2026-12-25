@@ -83,6 +83,8 @@ internal enum class Piece(price: Int, val room: Room, val nameRes: Int, val x: F
     val item = Rewards.Item("house_" + name.lowercase(), price)
     val price: Int get() = item.price
     val gift: Boolean get() = price == 0
+    /** La mascotte peut s'y installer. */
+    val sits: Boolean get() = seat > -0.9f
 }
 
 /** Un papier peint : couleur du fond, motif (voir ToyShaders), pas, couleur et force du motif, couleur de la plinthe et du plafond. */

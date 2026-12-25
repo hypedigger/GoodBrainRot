@@ -47,9 +47,9 @@ vec3 pattern(vec3 c) {
   vec2 q = uPat.z < 0.5 ? vL.xz : (uPat.z < 1.5 ? vL.xy : vL.zy);
   q /= uPat.y; float w = 0.012 / uPat.y; float a = 0.0;
   if (uPat.x < 1.5) {              // lames de parquet, decalees d'une rangee a l'autre
-    float row = floor(q.y); float x = q.x * 0.22 + fract(row * 0.37) ; float col = floor(x);
+    float row = floor(q.y); float n0 = 0.22 / (1.0 + uPat.w); float x = q.x * n0 + fract(row * 0.37); float col = floor(x);
     float n = fract(sin(row * 12.9 + col * 78.2) * 437.5);
-    float f = min(fract(q.y), 1.0 - fract(q.y)); float g = min(fract(x), 1.0 - fract(x)) / 0.22;
+    float f = min(fract(q.y), 1.0 - fract(q.y)); float g = min(fract(x), 1.0 - fract(x)) / n0;
     a = (1.0 - smoothstep(0.0, w * 2.5, min(f, g))) * 0.9 + (n - 0.5) * 0.45 + 0.10 * sin(q.x * 3.0 + n * 40.0 + 2.0 * sin(q.y * 6.28));
   } else if (uPat.x < 2.5) {       // rayures
     a = edge(abs(fract(q.x) - 0.5) - 0.25, w);

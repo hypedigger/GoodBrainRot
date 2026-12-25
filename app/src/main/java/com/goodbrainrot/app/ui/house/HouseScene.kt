@@ -103,10 +103,10 @@ internal class HouseScene(val mascot: Mascot, hues: IntArray, walls: IntArray, i
     fun more(side: Int): Boolean { if (focus >= 0 || wide()) return false; val half = camT * aspect / 2f; return if (side < 0) camX - half > HouseRooms.LEFT + 0.8f else camX + half < HouseRooms.RIGHT - 0.8f }
     private fun aim(o: FloatArray) {
         if (focus < 0) { far(o); return }
-        val r = Room.entries[focus]; val free = (1f - top - bottom).coerceIn(0.4f, 1f); val w = 2 * r.hw + 0.34f; val h = r.hh + (if (r == Room.POOL) 1.75f else 0.42f); val t = max(h / free, w / aspect)
+        val r = Room.entries[focus]; val free = (1f - top - bottom).coerceIn(0.4f, 1f); val w = 2 * r.hw + 0.34f; val h = r.hh + (when (r) { Room.POOL -> 1.75f; Room.CABIN -> 1.62f; else -> 0.42f }); val t = max(h / free, w / aspect)
         // debout, il reste de la place : la maison la remplit, plutôt que la terre ou le ciel
         val low = when { r.row != 0 -> -3.5f; r == Room.POOL -> -2.3f; r.col in 0..1 -> -3.5f; else -> -1.5f }
-        val mid = r.y + r.hh / 2f - (if (r == Room.POOL) 0.62f else 0.02f) + (top - bottom) * 0.5f * t
+        val mid = r.y + r.hh / 2f - (when (r) { Room.POOL -> 0.62f; Room.CABIN -> -0.60f; else -> 0.02f }) + (top - bottom) * 0.5f * t
         o[0] = r.x; o[1] = if (t * free > h * 1.3f) max(mid, min(low + t * (0.5f - bottom), mid + 0.30f * t)) else mid; o[2] = t
     }
     private fun camera(dt: Float) {
@@ -212,7 +212,7 @@ internal class HouseScene(val mascot: Mascot, hues: IntArray, walls: IntArray, i
     private fun visit(t: Thing) { if (on === t) { mascot.act(Mascot.Act.HOP); stay = 0f; return }; using = t; goal = beside(t); dive = Float.NaN }
     /** Où se tenir pour s'en servir sans le cacher : à côté, du côté du milieu de la pièce ; derrière une voiture, qui part vers la gauche. */
     private fun beside(t: Thing): Float { val r = t.p.room; val lo = r.x + r.lo; val hi = r.x + r.hi
-        if (t.p in CARS) return (t.cx + t.p.a + 0.30f).coerceIn(lo, hi); if (t.p.seat >= 0f || t.p == Piece.RUG || t.p == Piece.MAT || r == Room.POOL) return t.cx.coerceIn(lo, hi)
+        if (t.p in CARS) return (t.cx + t.p.a + 0.30f).coerceIn(lo, hi); if (t.p.sits || t.p == Piece.RUG || t.p == Piece.MAT || r == Room.POOL) return t.cx.coerceIn(lo, hi)
         val side = if (t.p.x > 0f) -1f else 1f; return (t.cx + side * (t.p.a + 0.36f)).coerceIn(lo, hi) }
     /** La voiture qui roule, ou qui attend que la voie soit libre. */
     private fun busy(): Thing? = things.firstOrNull { it.trip >= 0f || it.wants }
@@ -236,7 +236,7 @@ internal class HouseScene(val mascot: Mascot, hues: IntArray, walls: IntArray, i
         if (jump >= 0f) {
             val l = hypot(tx - jx, ty - jy); jump += dt / (0.42f + 0.10f * l); val k = min(1f, jump); val e = smooth(k); mx = jx + (tx - jx) * (if (l > 1.2f) k else e); mz = jz + (tz - jz) * e; my = jy + (ty - jy) * k + (0.43f + 0.10f * l) * 4f * k * (1f - k); mascot.walk = 0f
             yaw += ((if (l > 1.2f) (if (tx > jx) 0.5f else -0.5f) else 0f) - yaw) * (1f - exp(-dt * 9f))
-            if (k >= 1f) { jump = -1f; my = ty; here = Room.at(here.row, mx); val q = on
+            if (k >= 1f) { jump = -1f; my = ty; if (on != null) goal = mx; here = Room.at(here.row, mx); val q = on
                 if (q?.p == Piece.SLIDE) { on = null; ride = 0f } else if (q != null) { q.sqV -= 3.2f; q.since = 0f; stay = 0f; if (q.p == Piece.RING) plouf(0.5f) } else if (tx > HouseRooms.BASIN_L + 0.3f && here == Room.POOL) { wet = true; stay = 0f; plouf(1f); if (dive.isNaN()) dive = mx } }
             return
         }
@@ -264,11 +264,11 @@ internal class HouseScene(val mascot: Mascot, hues: IntArray, walls: IntArray, i
         }
         mascot.walk = max(0f, mascot.walk - dt * 6f)
         if (!dive.isNaN() && r == Room.POOL) { leap(max(HouseRooms.BASIN_L + 0.65f, min(dive, mx + 1.3f)), HouseRooms.WATER + SUNK, 0.10f); return }
-        val face = if (u != null && u.p.seat < 0f) ((u.cx - mx) * 0.9f).coerceIn(-0.6f, 0.6f) else 0f; yaw += (face - yaw) * (1f - exp(-dt * 7f))
+        val face = if (u != null && !u.p.sits) ((u.cx - mx) * 0.9f).coerceIn(-0.6f, 0.6f) else 0f; yaw += (face - yaw) * (1f - exp(-dt * 7f))
         if (u != null) {
             using = null; stay = 0f
             if (u.p == Piece.SLIDE) { on = u; leap(u.cx - 0.48f, u.cy + 1.07f, u.p.z + 0.02f) }
-            else if (u.p.seat >= 0f) { on = u; seat(u) }
+            else if (u.p.sits) { on = u; seat(u) }
             else { mascot.look(((u.cx - mx) / 1.2f), 0.2f); mascot.act(when (u.p) { Piece.RUG, Piece.MAT, Piece.JUKEBOX, Piece.CHIME -> Mascot.Act.SPIN; Piece.CLOCK, Piece.GLOBE, Piece.SCOPE, Piece.PEGBOARD, Piece.CLAW -> Mascot.Act.THINK; Piece.TANK, Piece.PLANT, Piece.PALM, Piece.HANGPOT, Piece.CITY, Piece.OFFROAD, Piece.RACER -> Mascot.Act.WAVE; Piece.ROCKET, Piece.TOASTER, Piece.CHEST, Piece.PANNIER, Piece.BALLOON -> Mascot.Act.CLAP; else -> Mascot.Act.CHEER }) }
         } else if (idle > 7f && stay > 6f) {        // personne ne touche : elle se promène chez elle
             stay = 0f; val at = if (focus >= 0) focus else position; val some = things.filter { it.hue >= 0 && it.p.room.ordinal == at && it !== on && it.p !in CARS }
@@ -295,6 +295,7 @@ internal class HouseScene(val mascot: Mascot, hues: IntArray, walls: IntArray, i
         g.project(r.x - r.hw, r.y - (if (r == Room.POOL) 1.5f else if (r == Room.CABIN) 0.4f else 0.1f), HD, o); val l = o[0]; val b = o[1]; g.project(r.x + r.hw, r.y + r.hh + 0.6f, HD, o); return o[0] > -0.02f && l < 1.02f && b > -0.02f && o[1] < 1.02f
     }
     @Synchronized override fun draw(s: ToySink) {
+        g.coarse = focus < 0
         // dehors : le ciel, la pelouse
         s.program(ToySink.BACK); g.project(0f, 0f, -9f, o); val horizon = 1f - 2f * o[1]
         rgb(s, "uTop", if (night) 0x2E3A86 else 0x7CC6F7, horizon); rgb(s, "uMid", if (night) 0x8E86D8 else 0xDDF3FF, 0.05f); rgb(s, "uLow", if (night) 0x4F8F86 else 0xA6DE86, aspect); rgb(s, "uFront", if (night) 0x33695E else 0x74C062, 0f)
@@ -312,7 +313,7 @@ internal class HouseScene(val mascot: Mascot, hues: IntArray, walls: IntArray, i
         g.begin(s, ToySink.TOY); tint(dusk)
         wings.outside(s); for (k in TREES.indices step 3) { g.at(TREES[k], -0.15f, TREES[k + 1], k * 0.7f, TREES[k + 2]); g.toy(s, HouseToys.TREE, TREE_PAL) }
         for (k in 0 until BUSHES.size / 3) { g.at(BUSHES[k * 3], -0.17f, BUSHES[k * 3 + 1], k * 0.4f, BUSHES[k * 3 + 2]); g.toy(s, HouseToys.BUSH, BUSH_PALS[k % 2]) }
-        g.at(0f, 2 * STOREY - 0.02f, 0f); g.toy(s, HouseToys.ROOF, ROOF_PAL); g.toy(s, HouseToys.TILES, ROOF_PAL); g.at(0f, 2 * STOREY + 0.78f, HD - 0.08f); g.toy(s, HouseToys.ATTIC, ROOF_PAL); for (c in intArrayOf(-1, 1)) { g.at(c * (HW + HouseToys.GAP), 2 * STOREY, 0f); g.toy(s, HouseToys.FLOOR, SIDE_PAL) }; g.at(CHIM_X, 2 * STOREY + 0.58f, 0.1f); g.toy(s, HouseToys.CHIMNEY, CHIMNEY_PAL)
+        g.at(0f, 2 * STOREY - 0.02f, 0f); val far = g.coarse; g.coarse = false; g.toy(s, HouseToys.ROOF, ROOF_PAL); g.coarse = far; g.toy(s, HouseToys.TILES, ROOF_PAL); g.at(0f, 2 * STOREY + 0.78f, HD - 0.08f); g.toy(s, HouseToys.ATTIC, ROOF_PAL); for (c in intArrayOf(-1, 1)) { g.at(c * (HW + HouseToys.GAP), 2 * STOREY, 0f); g.toy(s, HouseToys.FLOOR, SIDE_PAL) }; g.at(CHIM_X, 2 * STOREY + 0.58f, 0.1f); g.toy(s, HouseToys.CHIMNEY, CHIMNEY_PAL)
         for (row in -1..1) for (side in intArrayOf(-1, 1)) { g.at(side * (2 * HW + 0.15f), row * STOREY, 0f); g.toy(s, if (row == 0) HouseToys.ARCH else HouseToys.SIDE, SIDE_PAL) }        // (au rez-de-chaussée, on passe au garage et à la véranda)
         // chaque pièce : murs, sol, fenêtre, meubles, avec ses lampes
         for (r in Room.entries) if (seen[r.ordinal]) room(s, r, dusk)
@@ -431,7 +432,7 @@ internal class HouseScene(val mascot: Mascot, hues: IntArray, walls: IntArray, i
         /** Quand elle nage : ses pieds sous l'eau, sa tête au-dessus. */
         private const val SUNK = -0.44f
         val CARS = java.util.EnumSet.of(Piece.CITY, Piece.OFFROAD, Piece.RACER)
-        private val TREES = floatArrayOf(-15.6f, -1.9f, 1.55f, -19.2f, -2.8f, 1.9f, 7.4f, -3.2f, 1.45f, 15.9f, -2.0f, 1.7f, 20.2f, -3.0f, 1.9f, -8.4f, -3.6f, 1.75f)
+        private val TREES = floatArrayOf(-16.5f, -2.1f, 1.55f, -19.2f, -2.8f, 1.9f, 16.9f, -2.3f, 1.7f, 20.2f, -3.0f, 1.9f, -8.4f, -3.6f, 1.75f)
         /** Au clair de la lune, sur le piano. */
         private val NOTES = intArrayOf(60, 60, 60, 62, 64, 62, 60, 64, 62, 62, 60)
         private val CLOUD = floatArrayOf(0f, 0f, 0.62f, -0.70f, -0.12f, 0.46f, 0.72f, -0.10f, 0.50f, 0.15f, 0.22f, 0.48f)
@@ -446,8 +447,8 @@ internal class HouseScene(val mascot: Mascot, hues: IntArray, walls: IntArray, i
         private val SIDE_PAL = palette(0xFFF1DA to 0.45f, 0xFFFFFF to 0.6f)
         private val WIN_DAY = palette(0xFF9FB3 to 0.4f, 0xFFFFFF to 0.5f, 0xFFFFFF to 0.8f, 0xD69A5E to 0.6f, 0x4B4460 to 0.5f, 0xDCE1EC to 1f, 0x9ADBFF to glow(1f))
         private val WIN_NIGHT = palette(0xC58FD8 to 0.4f, 0xFFFFFF to 0.5f, 0xFFFFFF to 0.8f, 0xD69A5E to 0.6f, 0x4B4460 to 0.5f, 0xDCE1EC to 1f, 0x3C4BA0 to glow(1f))
-        private val TREE_PAL = palette(0x6CC46A to 0.45f, 0xFF7A6A to 0.8f, 0xFFFFFF to 0.5f, 0xB07A4E to 0.35f)
-        private val BUSH_PALS = arrayOf(palette(0x5DBB62 to 0.45f, 0xFFD24A to 0.7f, 0xFFFFFF to 0.7f), palette(0x79CC6E to 0.45f, 0xFF8FB0 to 0.7f, 0xFFFFFF to 0.7f))
+        private val TREE_PAL = palette(0x6CC46A to 0.16f, 0xF2705E to 0.35f, 0xFFFFFF to 0.5f, 0xB07A4E to 0.35f)
+        private val BUSH_PALS = arrayOf(palette(0x5DBB62 to 0.16f, 0xFFD24A to 0.3f, 0xFFFFFF to 0.3f), palette(0x79CC6E to 0.16f, 0xFF8FB0 to 0.3f, 0xFFFFFF to 0.3f))
         private val COIN_PAL = palette(0xFFC93A to 1.2f, 0xFFE68A to 1.2f)
         private val GHOST = palette(0xFFFFFF to glow(0.35f), 0xF1F0FF to glow(0.3f), 0xFFFFFF to glow(0.35f), 0xE9ECFF to glow(0.3f), 0xC9C6EE to glow(0.3f), 0xF0F2FF to glow(0.3f), 0xF4F2FF to glow(0.3f), 0xE4E4FB to glow(0.3f))
         private val WATER_PAL = palette(0x8FDCFF to 1.2f)
