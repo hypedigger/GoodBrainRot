@@ -195,7 +195,7 @@ internal class WonderScene(override val model: WonderModel, private val sync: Is
         val k = day.lamp
         if (k > 0.02f) {
             for (i in 0 until WonderWorld.LK_N step 4) { val x = mixf(WonderWorld.LK_X0, WonderWorld.LK_X1, i / (WonderWorld.LK_N - 1f)); val f = k * (0.85f + 0.15f * sin(t * 2.1f + i))
-                for (g in -1..1 step 2) r.glow(WonderWorld.X + x, WonderWorld.linkY(x) + 0.12f, WonderWorld.Z + WonderWorld.linkZ(x) + g * 0.36f, 0.3f, 0.25f * f, 0.55f * f, 0.75f * f) }
+                r.glow(WonderWorld.X + x, WonderWorld.linkY(x) + 0.14f, WonderWorld.Z + WonderWorld.linkZ(x) - 0.36f, 0.34f, 0.25f * f, 0.55f * f, 0.75f * f) }
             for (i in WonderWorld.CRYSTALS.indices) { val q = WonderWorld.CRYSTALS[i]; val p = COOL[i % 3]; val f = k * (0.4f + 0.08f * sin(t * 1.7f + i * 2f)); r.glow(WonderWorld.X + q[0], GRASS + 0.45f * q[2], WonderWorld.Z + q[1], 0.75f * q[2], p[0] * f, p[1] * f, p[2] * f) }
             if (!has(Slot.MARBLE)) r.glow(WonderWorld.X + Slot.MARBLE.x, GRASS + 0.6f, WonderWorld.Z + Slot.MARBLE.z - 0.2f, 1.0f, 0.26f * k, 0.22f * k, 0.45f * k)
             if (has(Slot.DRAGON)) r.glow(WonderWorld.X + Slot.DRAGON.x, WonderWorld.foot(Slot.DRAGON) + 1.32f, WonderWorld.Z + Slot.DRAGON.z, 0.6f, 0.9f * k, 0.5f * k, 0.16f * k)

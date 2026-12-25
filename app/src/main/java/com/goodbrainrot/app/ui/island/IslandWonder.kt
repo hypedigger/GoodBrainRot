@@ -68,8 +68,8 @@ internal object WonderWorld {
     const val OR_X = 0f; const val OR_Z = -0.6f; const val OR_Y = GRASS + 1.42f
 
     /** Boîtes à cadrer (monde), comme celles des autres îles. */
-    val FIT_PORTRAIT = floatArrayOf(X - 4.05f, X + 4.05f, Z - 6.0f, Z + 9.0f)
-    val FIT_LANDSCAPE = floatArrayOf(X - 3.9f - 2f * EastWorld.SLIDE, X + 3.9f, Z - 6.0f, Z + 6.6f)
+    val FIT_PORTRAIT = floatArrayOf(X - 4.05f, X + 4.05f, Z - 7.0f, Z + 9.1f)
+    val FIT_LANDSCAPE = floatArrayOf(X - 3.9f - 2f * EastWorld.SLIDE, X + 3.9f, Z - 6.0f, Z + 6.95f)
 
     // ---- contour : trois pointes au sud, séparées par deux criques ----
     private const val NA = 1024
@@ -327,7 +327,7 @@ internal class WonderModel private constructor(override val mask: Int) : IsleMod
             b.hex(0x8D87A8); b.blob(x + 0.04f * (h - 0.5f), y - 0.2f, z, 0.18f, 0.15f, 0.25f, 210 + i, 0.16f, 8, 12)
             b.hex(MOSS); b.mat(fuzz = 1f, sway = 0.5f); if (i % 2 == 0) b.blob(x + 0.1f * (h - 0.5f), y - 0.02f, z + (if (h > 0.5f) 0.24f else -0.24f), 0.13f, 0.035f, 0.1f, i, 0.1f, 6, 10)
             occ.capsule(x, y - 0.1f, z - 0.2f, x, y - 0.1f, z + 0.2f, 0.17f, id, 0.5f)
-            if (i % 4 == 0) for (g in -1..1 step 2) { b.mat(sway = 0.5f); crystal(b, x, y - 0.05f, z + g * 0.36f, 0.05f, 0.16f, g * 12f, 0f, 0xBFE3F2) }
+            if (i % 4 == 0) { b.mat(sway = 0.5f); crystal(b, x, y - 0.05f, z - 0.36f, 0.05f, 0.18f, -12f, 0f, 0xBFE3F2) }
         }
         b.mat()
     }
