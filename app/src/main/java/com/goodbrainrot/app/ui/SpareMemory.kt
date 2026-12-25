@@ -13,6 +13,7 @@ import com.goodbrainrot.app.ui.island.IslandModel
 import com.goodbrainrot.app.ui.island.WonderModel
 import com.goodbrainrot.app.ui.marble.MarbleGlView
 import com.goodbrainrot.app.ui.marble.MarbleTextures
+import com.goodbrainrot.app.ui.mine.MineTextures
 
 /**
  * Ce que l'appli garde d'un écran à l'autre pour rouvrir vite, et qu'elle sait refaire : images décodées, îles, matières et
@@ -23,7 +24,7 @@ internal object SpareMemory {
         if (level >= ComponentCallbacks2.TRIM_MEMORY_UI_HIDDEN || low(level)) { StickerImages.forget(); QuizPhotos.forget() }
         if (level < ComponentCallbacks2.TRIM_MEMORY_BACKGROUND && !low(level)) return
         IslandModel.forget(); EastModel.forget(); WonderModel.forget()
-        if (!PacedGlView.isOpen(BallGlView::class.java)) HoleKinds.forget()   // (la même vue que Roulacolle)
+        if (!PacedGlView.isOpen(BallGlView::class.java)) { HoleKinds.forget(); MineTextures.forget() }   // (la même vue que Roulacolle)
         if (!PacedGlView.isOpen(CubeGlView::class.java)) CubeTextures.forget()
         if (!PacedGlView.isOpen(BroomGlView::class.java)) BroomTextures.forget()
         if (!PacedGlView.isOpen(MarbleGlView::class.java)) MarbleTextures.forget()

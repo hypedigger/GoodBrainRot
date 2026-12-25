@@ -59,10 +59,10 @@ internal object MineBones {
         }
         // le bréchet, et les omoplates
         ivory(0.92f); val a = sp.z(from + (to - from) * 0.10f) + 0.08f; val b = sp.z(from + (to - from) * 0.62f) + 0.1f; val ya = sp.y(from) - deep * 0.80f; rod(0f, ya + 0.02f, a, 0f, ya - deep * 0.12f, b, r * 1.5f, r * 1.0f, 9)
-        ivory(); for (s in intArrayOf(-1, 1)) at(s * wide * 0.92f, sp.y(from) - deep * 0.28f, sp.z(from) - 0.02f, rx = -26f, rz = s * 12f) { box(0f, 0f, 0f, r * 0.7f, deep * 0.34f, wide * 0.24f, r * 0.6f, 1f, 0.6f) }
+        ivory(); for (s in intArrayOf(-1, 1)) at(s * wide * 0.92f, sp.y(from) - deep * 0.28f, sp.z(from) - 0.02f, rx = -26f, rz = s * 12f) { ball(0f, 0f, 0f, r * 0.75f, deep * 0.36f, wide * 0.19f, 9, 14); ball(0f, deep * 0.24f, 0f, r * 0.62f, deep * 0.12f, wide * 0.25f, 7, 12); ball(0f, -deep * 0.32f, 0.01f, r * 1.1f, r * 1.2f, wide * 0.14f, 7, 10) }
     }
     private fun Clay.pelvis(sp: Spine, t: Float, w: Float, h: Float) {
-        val y = sp.y(t); val z = sp.z(t); ivory(); for (s in intArrayOf(-1, 1)) { at(s * w * 0.62f, y - h * 0.02f, z, rz = s * 10f) { box(0f, 0f, 0f, w * 0.13f, h * 0.36f, h * 0.62f, w * 0.12f, 1f, 1.12f) }; ivory(0.9f); at(s * w * 0.70f, y - h * 0.34f, z, rz = -90f) { ring(0f, 0f, 0f, h * 0.17f, h * 0.075f, n = 18, m0 = 7) }; ivory(); rod(s * w * 0.62f, y - h * 0.30f, z + h * 0.10f, s * w * 0.12f, y - h * 1.02f, z + h * 0.52f, h * 0.095f, h * 0.085f, 9); rod(s * w * 0.62f, y - h * 0.30f, z - h * 0.12f, s * w * 0.14f, y - h * 0.98f, z - h * 0.62f, h * 0.085f, h * 0.070f, 9) }
+        val y = sp.y(t); val z = sp.z(t); ivory(); for (s in intArrayOf(-1, 1)) { at(s * w * 0.62f, y - h * 0.02f, z, rz = s * 10f) { ball(0f, h * 0.06f, 0f, w * 0.13f, h * 0.30f, h * 0.56f, 9, 16); ball(0f, h * 0.20f, h * 0.24f, w * 0.10f, h * 0.17f, h * 0.36f, 7, 12); ball(0f, h * 0.16f, -h * 0.28f, w * 0.10f, h * 0.17f, h * 0.30f, 7, 12); ball(0f, -h * 0.18f, 0f, w * 0.17f, h * 0.22f, h * 0.22f, 7, 12) }; ivory(0.9f); at(s * w * 0.70f, y - h * 0.34f, z, rz = -90f) { ring(0f, 0f, 0f, h * 0.17f, h * 0.075f, n = 18, m0 = 7) }; ivory(); rod(s * w * 0.62f, y - h * 0.30f, z + h * 0.10f, s * w * 0.12f, y - h * 1.02f, z + h * 0.52f, h * 0.095f, h * 0.085f, 9); rod(s * w * 0.62f, y - h * 0.30f, z - h * 0.12f, s * w * 0.14f, y - h * 0.98f, z - h * 0.62f, h * 0.085f, h * 0.070f, 9) }
         ball(0f, y - h * 1.02f, z + h * 0.52f, w * 0.20f, h * 0.10f, h * 0.16f, 6, 10)
     }
     /** Orbite sombre dans un bourrelet d'os. */

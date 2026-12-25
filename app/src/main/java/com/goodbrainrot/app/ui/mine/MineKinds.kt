@@ -22,11 +22,11 @@ import kotlin.random.Random
 // ===========================================================================
 internal fun Clay.mt(m: Int, gloss: Float = 0.15f): Clay = mat(gloss, m / 255f)
 
-private const val WOODY = 0x8A5630
-private const val OAK = 0x9C6A3E
+private const val WOODY = 0x7C5638
+private const val OAK = 0x8C6646
 private const val IRONC = 0x4A4540
 private const val BRASS = 0xC9943A
-private const val COPPER = 0xB4532E
+private const val COPPER = 0x8C4A30
 private const val TEAL = 0x2E8C82
 private const val LEATHERC = 0x8E4A26
 private const val SKINC = 0xF0B48C
@@ -34,7 +34,7 @@ private const val HAIR = 0x4A2C1C
 private const val SCARF = 0xE0A02E
 private const val TROUSERS = 0x6E4632
 private const val BOOTS = 0x4A3226
-private const val WARM = 0xFFD9A0
+private const val WARM = 0xFFC46C
 
 // ------------------------------------------------------------------ bruit
 private fun h3(x: Int, y: Int, z: Int, s: Int): Float { var h = x * 374761393 + y * 668265263 + z * 1440662683 + s * 974711; h = (h xor (h ushr 13)) * 1274126177; return ((h xor (h ushr 16)) and 0xFFFF) / 65535f }
@@ -51,10 +51,10 @@ internal class Boulder(seed: Int, private val hx: Float, private val hy: Float, 
     init {
         val r = Random(seed)
         fun plane(x: Float, y: Float, z: Float, cut: Float) { val l = 1f / sqrt(x * x + y * y + z * z); val a = x * l; val b = y * l; val c = z * l; val d = sqrt(a * a * hx * hx + b * b * hy * hy + c * c * hz * hz) * cut; n.add(floatArrayOf(a / d, b / d, c / d, r.nextFloat())) }
-        fun j() = (r.nextFloat() - 0.5f) * 0.42f
+        fun j() = (r.nextFloat() - 0.5f) * 0.56f
         for (s in intArrayOf(-1, 1)) { plane(s.toFloat(), j(), j(), 0.94f + 0.06f * r.nextFloat()); plane(j(), j(), s.toFloat(), 0.94f + 0.06f * r.nextFloat()) }
         plane(j() * 0.7f, 1f, j() * 0.7f, 0.95f); plane(0f, -1f, 0f, 1f)
-        for (i in 0 until chips) { val y = -0.35f + 1.3f * r.nextFloat(); val a = (i + r.nextFloat() * 0.8f) * TWO_PI / chips; plane(cos(a), y, sin(a), 1.02f + 0.20f * r.nextFloat()) }
+        for (i in 0 until chips) { val y = -0.35f + 1.3f * r.nextFloat(); val a = (i + r.nextFloat() * 0.8f) * TWO_PI / chips; plane(cos(a), y, sin(a), 0.93f + 0.20f * r.nextFloat()) }
     }
     var face = 0f; private set
     /** Distance au centre dans la direction (x, y, z), de longueur 1. */
@@ -83,7 +83,7 @@ internal fun Clay.boulder(b: Boulder, n: Int, lift: Float, tone: Float = 0.80f, 
         for (i in 0 until m) for (j in 0 until m) { val c = base + i * (m + 1) + j; tri(c, c + m + 1, c + m + 2); tri(c, c + m + 2, c + 1) }
     }
 }
-private fun Clay.rock(seed: Int, hx: Float, hy: Float, hz: Float, chips: Int = 7, k: Float = 15f, rough: Float = 1f, n: Int = 14, wear: Float = 0.26f) { ct().mt(Mat.ROCK, 0.10f); boulder(Boulder(seed, hx, hy, hz, chips, k, rough), n, 0.97f, wear = wear) }
+private fun Clay.rock(seed: Int, hx: Float, hy: Float, hz: Float, chips: Int = 7, k: Float = 30f, rough: Float = 0.55f, n: Int = 16, wear: Float = 0.42f) { ct().mt(Mat.ROCK, 0.10f); boulder(Boulder(seed, hx, hy, hz, chips, k, rough), n, 0.97f, wear = wear) }
 
 /** Facette plate : trois ou quatre points, dans l'ordre. */
 private fun Clay.flat(vararg p: FloatArray, cx: Float = 0f, cy: Float = 0f, cz: Float = 0f) {
@@ -96,10 +96,10 @@ private fun Clay.shard(x: Float, y: Float, z: Float, rx: Float, rz: Float, h: Fl
     val rn = Random(seed); val a = Array(6) { val t = it * TWO_PI / 6f + (rn.nextFloat() - 0.5f) * 0.22f; floatArrayOf(cos(t), sin(t), 0.92f + 0.16f * rn.nextFloat()) }; val tip = h * (0.70f + 0.08f * rn.nextFloat()); val ox = (rn.nextFloat() - 0.5f) * rad * 0.5f; val oz = (rn.nextFloat() - 0.5f) * rad * 0.5f
     fun p(i: Int, k: Float, yy: Float) = a[i % 6].let { floatArrayOf(it[0] * rad * k * it[2], yy, it[1] * rad * k * it[2]) }
     for (i in 0 until 6) {
-        val t = 0.86f + 0.24f * rn.nextFloat()
-        ct(0.62f * t).mt(Mat.CRYSTAL, 0.75f).lit(light * 0.35f); val lo = floatArrayOf(0f, 0f); flat(p(i, 0.80f, lo[0]), p(i + 1, 0.80f, lo[1]), p(i + 1, 0.96f, tip * 0.5f), p(i, 0.96f, tip * 0.5f))
-        ct(0.82f * t).lit(light * 0.7f); flat(p(i, 0.96f, tip * 0.5f), p(i + 1, 0.96f, tip * 0.5f), p(i + 1, 0.90f, tip), p(i, 0.90f, tip))
-        ct(min(1f, 1.02f * t)).lit(light); flat(p(i, 0.90f, tip), p(i + 1, 0.90f, tip), floatArrayOf(ox, h, oz))
+        val t = 0.62f + 0.62f * rn.nextFloat()
+        ct(0.40f * t).mt(Mat.CRYSTAL, 0.75f).lit(light * 0.35f); val lo = floatArrayOf(0f, 0f); flat(p(i, 0.80f, lo[0]), p(i + 1, 0.80f, lo[1]), p(i + 1, 0.96f, tip * 0.5f), p(i, 0.96f, tip * 0.5f))
+        ct(0.72f * t).lit(light * 0.7f); flat(p(i, 0.96f, tip * 0.5f), p(i + 1, 0.96f, tip * 0.5f), p(i + 1, 0.90f, tip), p(i, 0.90f, tip))
+        ct(min(1.25f, 1.12f * t)).lit(light); flat(p(i, 0.90f, tip), p(i + 1, 0.90f, tip), floatArrayOf(ox, h, oz))
     }
 }
 /** Pierre précieuse taillée : table, couronne, culasse. */
@@ -137,16 +137,19 @@ private fun Clay.helix(z0: Float, z1: Float, r0: Float, r1: Float, th: Float, tu
 private fun Clay.grip(x: Float, y: Float, z: Float, w: Float) { c(0x3A2A22).mt(Mat.LEATHER, 0.2f); at(x, y, z, rz = -90f) { log(0f, -w, 0f, 0.030f, 2f * w, seg = 10) }; c(0x55402F); for (k in -1..1) at(x + k * w * 0.55f, y, z, rz = -90f) { ring(0f, 0f, 0f, 0.030f, 0.005f, n = 10, m0 = 5) } }
 /** Une dalle de pierre qui porte un fossile. */
 private fun Clay.slab(seed: Int) { ct(0.78f).mt(Mat.ROCK, 0.08f); push(); size(1f, 1f, 1f); boulder(Boulder(seed, 0.40f, 0.12f, 0.36f, 9, 22f, 0.8f), 12, 0.97f, 0.86f, 0.14f); pop() }
-private fun Clay.bone(k: Float = 1f): Clay = c(0xEBD9B0, k).mt(Mat.BONE, 0.22f)
+private fun Clay.bone(k: Float = 1f): Clay = c(0xDCC594, k).mt(Mat.BONE, 0.22f)
 
 internal object MineKinds : KindBook {
     const val ROCKS = 5; const val CHUNKS = 3; const val GEMS = 3; const val TOOLS = 5; const val FOSSILS = 5
     private fun k(id: String, make: Clay.() -> Unit) = BallKind(id, "", deco = true, make = make)
 
-    private val STONES = List(ROCKS) { i -> k("rock$i") { rock(11 + i * 7, 0.66f + 0.02f * (i % 3), 0.60f + 0.03f * (i % 2), 0.65f, 6 + i % 3) } } +
-        List(2) { i -> k("hard$i") { rock(71 + i * 13, 0.64f, 0.63f, 0.64f, 11, 26f, 0.7f, 15, 0.34f); ct(1.25f).mt(Mat.ROCK, 0.18f); for (j in 0..1) at(0f, 0.36f + j * 0.42f, 0f, rx = 8f - 14f * j, rz = 9f * (i * 2 - 1)) { val b = Boulder(71 + i * 13, 0.655f, 0.05f, 0.655f, 9, 20f, 0.4f); push(); boulder(b, 9, 0f, 0.95f, 0.1f); pop() } } } +
-        List(2) { i -> k("vein$i") { rock(131 + i * 17, 0.65f, 0.58f, 0.64f, 7); val r = Random(i + 3); for (j in 0..8) { val a = j * 2.4f + i; val e = 0.25f + 0.95f * r.nextFloat(); at(cos(a) * cos(e) * 0.47f, 0.58f + 0.46f * sin(e), sin(a) * cos(e) * 0.47f, ry = -a * 57.3f, rz = -(90f - e * 57.3f)) { for (m in 0..2) shard((m - 1) * 0.07f, 0f, (m % 2) * 0.06f, (m - 1) * 14f, (m - 1) * -16f, 0.24f + 0.12f * r.nextFloat(), 0.055f + 0.02f * r.nextFloat(), j * 3 + m + 7, 0.62f) } } } } +
-        listOf(k("ore0") { rock(171, 0.66f, 0.60f, 0.64f, 7); c(0xE8A93A).mt(Mat.METAL, 0.55f); val r = Random(8); for (j in 0..15) { val a = j * 2.4f; val e = -0.1f + 1.3f * r.nextFloat(); val s = 0.05f + 0.06f * r.nextFloat(); ball(cos(a) * cos(e) * 0.62f, 0.58f + 0.55f * sin(e), sin(a) * cos(e) * 0.61f, s, s * 0.8f, s * 0.9f, 6, 8) } }) +
+    private val STONES = List(ROCKS) { i -> k("rock$i") { rock(11 + i * 7, 0.66f + 0.02f * (i % 3), 0.60f + 0.03f * (i % 2), 0.65f, 7 + i % 3) } } +
+        List(2) { i -> k("hard$i") { rock(71 + i * 13, 0.66f, 0.63f, 0.66f, 12, 38f, 0.7f, 18, 0.50f) } } +
+        List(2) { i -> k("vein$i") { rock(131 + i * 17, 0.65f, 0.58f, 0.64f, 7); val r = Random(i + 3); val b = Boulder(131 + i * 17, 0.65f, 0.58f, 0.64f, 7, 30f, 0.55f); val low = b.radius(0f, -1f, 0f) * 0.97f
+            // des bouquets d'aiguilles plantés dans la pierre, bien perpendiculaires à elle ; les plus grands sur le dessus
+            for (j in 0..9) { val a = j * 2.4f + i; val e = if (j < 3) 1.05f + 0.3f * r.nextFloat() else 0.05f + 0.85f * r.nextFloat(); val big = j < 3; val dx = cos(a) * cos(e); val dy = sin(e); val dz = sin(a) * cos(e); val d = b.radius(dx, dy, dz) * 0.90f
+                at(dx * d, low + dy * d, dz * d, ry = -a * 57.3f, rz = -(90f - e * 57.3f)) { for (m in 0..2) shard((m - 1) * 0.085f, 0f, (m % 2) * 0.07f, (m % 2) * 16f - 4f, (m - 1) * -19f, (if (big) 0.42f else 0.24f) * (if (m == 1) 1.15f else 0.72f) + 0.10f * r.nextFloat(), (if (big) 0.098f else 0.062f) + 0.015f * r.nextFloat(), j * 3 + m + 7, 0.62f) } } } } +
+        listOf(k("ore0") { rock(171, 0.66f, 0.60f, 0.64f, 7); val o = Boulder(171, 0.66f, 0.60f, 0.64f, 7, 30f, 0.55f); val low = o.radius(0f, -1f, 0f) * 0.97f; c(0xE8A93A).mt(Mat.METAL, 0.55f); val r = Random(8); for (j in 0..15) { val a = j * 2.4f; val e = -0.1f + 1.3f * r.nextFloat(); val s = 0.05f + 0.06f * r.nextFloat(); val d = o.radius(cos(a) * cos(e), sin(e), sin(a) * cos(e)) * 0.985f; ball(cos(a) * cos(e) * d, low + d * sin(e), sin(a) * cos(e) * d, s, s * 0.8f, s * 0.9f, 6, 8) } }) +
         List(CHUNKS) { i -> k("chunk$i") { rock(211 + i * 5, 0.5f, 0.38f + 0.06f * i, 0.42f, 6, 17f, 1f, 6) } } +
         listOf(k("pebble") { rock(251, 0.5f, 0.30f, 0.42f, 5, 7f, 0.6f, 6, 0.05f) }) +
         listOf(k("gem0") { gem(0.5f, 0.86f, 8, 0.42f) }, k("gem1") { gem(0.46f, 1.05f, 6, 0.42f) }, k("gem2") { shard(0f, 0f, 0f, 0f, 0f, 1.0f, 0.34f, 5, 0.42f) }, k("nugget") { c(0xF0B23E).mt(Mat.METAL, 0.6f); boulder(Boulder(261, 0.42f, 0.32f, 0.36f, 7, 8f, 1.6f), 7, 0.97f, 0.9f, 0.12f) }) +

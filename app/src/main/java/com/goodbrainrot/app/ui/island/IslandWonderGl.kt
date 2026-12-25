@@ -89,7 +89,7 @@ internal class WonderScene(override val model: WonderModel, private val sync: Is
         r.seasoned(p, true)
         r.drawLit(p, m.ground, base, 0f, t); r.drawLit(p, m.decor, base, 1f, t); r.drawLit(p, m.link, base, 2.4f, t)
         // (la table, la tour à billes et le trou gardent leurs couleurs sous la neige : blancs, on ne les reconnaît plus)
-        for (s in Slot.entries) m.still[s.ordinal]?.let { val own = s == Slot.DUEL || s == Slot.MARBLE || s == Slot.HOLE; if (own) r.seasoned(p, false); r.drawLit(p, it, spot[s.ordinal], 0.5f, t); if (own) r.seasoned(p, true) }
+        for (s in Slot.entries) m.still[s.ordinal]?.let { val own = s == Slot.DUEL || s == Slot.MARBLE || s == Slot.HOLE || s == Slot.MINE; if (own) r.seasoned(p, false); r.drawLit(p, it, spot[s.ordinal], 0.5f, t); if (own) r.seasoned(p, true) }
         r.seasoned(p, false)
         for (i in m.shrooms.indices) { val q = WonderWorld.SHROOMS[i]; val d = age(1 + i, now); squash(q[0], q[1], if (d < 1.4f) 0.30f * sin(d * 15f) * exp(-d * 3.6f) else 0f); r.drawLit(p, m.shrooms[i], a, 0f, t) }
         for (i in m.crystals.indices) { val q = WonderWorld.CRYSTALS[i]; val d = age(1 + m.shrooms.size + i, now); val g = if (d < 1.8f) step1(d / 0.12f) * (1f - step1((d - 0.3f) / 1.5f)) else 0f

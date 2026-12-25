@@ -33,9 +33,9 @@ internal class MineEvent(val type: Int, val a: Int, val x: Float, val z: Float) 
 internal class MineSim(val plan: MinePlan, val tool: Int, seed: Int = 1) {
     companion object {
         /** Force, largeur du geste et rayon du mineur, outil par outil. */
-        val POWER = floatArrayOf(1f, 1.45f, 1.95f, 2.6f, 3.4f); val WIDE = floatArrayOf(0.30f, 0.30f, 0.62f, 0.55f, 1f); val BODY = floatArrayOf(0.34f, 0.34f, 0.34f, 0.36f, 0.50f); val SPEED = floatArrayOf(3.3f, 3.4f, 3.5f, 3.6f, 3.9f)
+        val POWER = floatArrayOf(1f, 1.45f, 1.95f, 2.6f, 3.4f); val WIDE = floatArrayOf(0.30f, 0.30f, 0.62f, 0.55f, 1f); val BODY = floatArrayOf(0.36f, 0.36f, 0.36f, 0.38f, 0.52f); val SPEED = floatArrayOf(3.3f, 3.4f, 3.5f, 3.6f, 3.9f)
         /** Longueur de l'outil devant lui : il s'arrête à cette distance du bloc qu'il attaque. */
-        val FRONT = floatArrayOf(0.34f, 0.40f, 0.42f, 0.44f, 0.62f)
+        val FRONT = floatArrayOf(0.42f, 0.48f, 0.50f, 0.52f, 0.70f)
         /** Casses d'affilée pour passer à deux, trois, quatre et cinq fois les points. */
         val STEPS = intArrayOf(4, 9, 16, 26)
         /** À cette distance des rails, le wagonnet passe à côté du mineur. */

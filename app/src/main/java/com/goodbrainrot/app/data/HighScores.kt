@@ -96,7 +96,9 @@ object HighScores {
         const val BROOM = "broom_"
         /** Le trou gourmand : le plus d'objets avalés, une clé par lieu (« hole_castle »…). */
         const val HOLE = "hole_"
+        /** Mine de rien : le score d'une descente, de galerie en galerie. */
+        const val MINE = "mine"
         const val JELLY_CALM = "jelly_calm"
-        val ALL = listOf(BUBBLES, STARS, JUMP, TOSS, TOSS_SMALL, SHMUP, SHMUP_HARD, SHMUP_TIMED, SHMUP_BOSSRUSH, VROUM, VROUM_ENDLESS, GARDEN_ZEN, GARDEN_RUSH, GARDEN_SLICE, JELLY_CALM, ARENA)
+        val ALL = listOf(BUBBLES, STARS, JUMP, TOSS, TOSS_SMALL, SHMUP, SHMUP_HARD, SHMUP_TIMED, SHMUP_BOSSRUSH, VROUM, VROUM_ENDLESS, GARDEN_ZEN, GARDEN_RUSH, GARDEN_SLICE, JELLY_CALM, ARENA, MINE)
     }
 }

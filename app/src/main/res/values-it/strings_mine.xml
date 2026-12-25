@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="activity_mine">Miniera di sorprese</string>
+    <string name="mine_gallery">Galleria %1$d</string>
+    <string name="mine_galleries">Le gallerie</string>
+</resources>

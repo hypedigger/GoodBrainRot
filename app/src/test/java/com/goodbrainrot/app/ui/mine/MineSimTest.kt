@@ -68,6 +68,14 @@ class MineSimTest {
             play(sim); assertTrue("coincé après la poursuite, tirage $seed${sim.map()}", sim.done)
         }
     }
+    /** Un doigt posé loin, de l'autre côté d'un mur : le mineur fait le tour tout seul. */
+    @Test fun aFarFingerIsAlwaysReached() {
+        for (depth in 1..6) for (seed in 1..4) {
+            val sim = MineSim(plan(depth, seed), minOf(depth, 4), seed); val p = sim.plan; val far = p.spots.maxByOrNull { hypot(p.x(it.i) - sim.x, p.z(it.j) - sim.z) }!!; val gx = p.x(far.i); val gz = p.z(far.j); var t = 0f; var near = 99f
+            while (t < 120f && near > 1.7f) { sim.goTo(gx, gz); sim.step(dt); sim.drain(); t += dt; near = minOf(near, hypot(sim.x - gx, sim.z - gz)) }
+            assertTrue("galerie $depth, tirage $seed : resté à $near${sim.map()}", near <= 1.7f)
+        }
+    }
     @Test fun aLongStreakIsWorthMore() {
         val sim = MineSim(plan(3, 2), 3, 1); var best = 1; play(sim) { if (it.type == MineEvent.STREAK) best = maxOf(best, it.a) }
         assertTrue("suite jamais montée", best >= 3); assertTrue(sim.score > sim.total * 10)

@@ -46,9 +46,9 @@ internal object MineTextures {
                 val wx = (fbm(u, v, 4, 5, 3) - 0.5f) * 0.10f; val wy = (fbm(u, v, 4, 9, 3) - 0.5f) * 0.10f; cells(u + wx, v + wy, 7, 13, w); val e = w[1] - w[0]; val plate = w[2]; val edge = st(0f, 0.10f, e)
                 val a = fbm(u, v, 5, 17, 5); val b = fbm(u, v, 14, 23, 4); val g = noise(u * 190f, v * 190f, 190, 190, 29); val r = 1f - abs(fbm(u, v, 9, 31, 4) - 0.5f) * 2f; val ridge = st(0.90f, 1f, r)
                 cells(u, v, 26, 37, w); val pit = st(0.30f, 0.06f, w[0]) * (if (w[2] > 0.7f) 1f else 0f)
-                o[0] = 0.50f + (a - 0.5f) * 0.62f + (b - 0.5f) * 0.42f + (plate - 0.5f) * 0.10f + (g - 0.5f) * 0.14f - ridge * 0.09f - pit * 0.14f - (1f - edge) * 0.05f
-                o[1] = 1f - ridge * 0.35f - pit * 0.55f - (1f - edge) * 0.22f
-                o[2] = (a - 0.5f) * 5.2f + (b - 0.5f) * 3.0f + plate * 0.8f * edge + (g - 0.5f) * 0.42f - ridge * 0.7f - pit * 1.0f
+                o[0] = 0.50f + (a - 0.5f) * 0.46f + (b - 0.5f) * 0.36f + (plate - 0.5f) * 0.10f + (g - 0.5f) * 0.14f - ridge * 0.09f - pit * 0.05f - (1f - edge) * 0.05f
+                o[1] = 1f - ridge * 0.35f - pit * 0.25f - (1f - edge) * 0.22f
+                o[2] = (a - 0.5f) * 5.2f + (b - 0.5f) * 3.0f + plate * 0.8f * edge + (g - 0.5f) * 0.42f - ridge * 0.7f - pit * 0.6f
             }
             DIRT -> {
                 // terre battue : bosses douces, sable, gravillons enfoncés

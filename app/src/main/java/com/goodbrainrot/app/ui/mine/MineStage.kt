@@ -103,7 +103,7 @@ internal class MineStage {
         for (f in sim.finds) if (f.hide != Hide.CHEST && f.t in 0.3f..2.4f && r() < dt * 26f) { val a = r() * TWO_PI; fx.add(BallFx.GLOW, f.x + cos(a) * 0.7f, 1.0f + r(), f.z + sin(a) * 0.7f, 0f, 0.3f, 0f, 0.7f, 0.12f, 0.02f, 0xFFE6A8, 0.9f, 0f, 0f) }
     }
     private fun r() = fx.rnd.nextFloat(); private fun u() = fx.rnd.nextFloat() * 2f - 1f
-    private fun dust(s: MineScene) = mix(s.look.rock, 0xFFFFFF, 0.25f)
+    private fun dust(s: MineScene) = mix(s.look.rock, 0xFFFFFF, 0.04f)
     private fun mix(a: Int, b: Int, k: Float): Int { var o = 0; for (i in 0..2) { val p = (a shr (8 * i)) and 255; val q = (b shr (8 * i)) and 255; o = o or ((p + (q - p) * k).toInt() shl (8 * i)) }; return o }
     private fun chip(x: Float, y: Float, z: Float, vx: Float, vy: Float, vz: Float, wide: Float, size: Float, tint: Int, life: Float, kind: Int = 0) {
         val c = chips[chipAt]; chipAt = (chipAt + 1) % chips.size; c.full = life * (0.8f + 0.5f * r()); c.life = c.full; c.x = x; c.y = y; c.z = z; c.vx = vx + u() * wide; c.vy = vy * (0.6f + 0.8f * r()); c.vz = vz + u() * wide; c.s = size; c.a = r() * TWO_PI; c.w = u() * 16f; c.tint = tint; c.kind = kind
@@ -163,15 +163,15 @@ internal class MineStage {
     private fun camera(s: MineScene, dt: Float, cut: Boolean) {
         val tall = h > w; val asp = w / h; val sim = s.sim
         if (sim != null) {
-            fov = 34f; val th = tan(fov * PI_F / 360f); val pitch = if (tall) 0.86f else 0.80f; val dist0 = max((if (tall) 6.5f else 8.6f) / (2f * th * asp), 6.9f / (2f * th)); val dist = dist0 * (1f + 0.10f * (1f - ease(t / 1.2f)))
+            fov = 34f; val th = tan(fov * PI_F / 360f); val pitch = if (tall) 0.80f else 0.74f; val dist0 = max((if (tall) 5.7f else 7.8f) / (2f * th * asp), 5.9f / (2f * th)); val dist = dist0 * (1f + 0.10f * (1f - ease(t / 1.2f)))
             // elle suit le mineur, un peu en avance, et ne montre pas trop de roche nue
-            val hw = dist * th * asp; val minX = s.cx(1) - 0.9f + hw * 0.80f; val maxX = s.cx(s.w - 2) + 0.9f - hw * 0.80f; val hh = dist * th / sin(pitch); val minZ = s.cz(1) - 1.6f + hh * 0.72f; val maxZ = s.cz(s.h - 2) + 1.0f - hh * 0.62f
+            val hw = dist * th * asp; val minX = s.cx(1) - 0.9f + hw * 0.80f; val maxX = s.cx(s.w - 2) + 0.9f - hw * 0.80f; val hh = dist * th / sin(pitch); val minZ = s.cz(1) - 1.6f + hh * 0.72f; val maxZ = s.cz(s.h - 2) + 0.7f - hh * 0.70f
             var gx = sim.x + sin(sim.yaw) * 0.5f * min(1f, sim.speed); var gz = sim.z + cos(sim.yaw) * 0.5f * min(1f, sim.speed) - 0.2f; if (sim.clear && sim.clearT > 0.35f && sim.idle > 0.3f && sim.clearT < 2.6f) { gx = (gx + sim.exitX) / 2f; gz = (gz + sim.exitZ) / 2f }
             gx = if (minX < maxX) gx.coerceIn(minX, maxX) else (minX + maxX) / 2f; gz = if (minZ < maxZ) gz.coerceIn(minZ, maxZ) else (minZ + maxZ) / 2f
             if (cut) { cx = gx; cz = gz } else { val k = 1f - exp(-dt * 3.2f); cx += (gx - cx) * k; cz += (gz - cz) * k }
             look[0] = cx; look[1] = 0.45f; look[2] = cz; eye[0] = cx; eye[1] = 0.45f + sin(pitch) * dist; eye[2] = cz + cos(pitch) * dist; focus = dist; span = max(hw, hh) * 1.08f
         } else {
-            fov = if (tall) 40f else 32f; val th = tan(fov * PI_F / 360f); val yaw = 0.14f * sin(clock * 0.16f); val pitch = 0.36f; val wide = if (menu) (if (tall) 5.6f else 8.4f) else (if (tall) 5.3f else 6.6f); val dist = max(wide / (2f * th * asp), (if (menu) 5.4f else 4.6f) / (2f * th)) * (1f + 0.06f * (1f - ease(t / 1.6f)))
+            fov = if (tall) 40f else 32f; val th = tan(fov * PI_F / 360f); val yaw = 0.14f * sin(clock * 0.16f); val pitch = 0.36f; val wide = if (menu) (if (tall) 5.6f else 8.4f) else (if (tall) 5.5f else 6.6f); val dist = max(wide / (2f * th * asp), (if (menu) 5.4f else 4.6f) / (2f * th)) * (1f + 0.06f * (1f - ease(t / 1.6f)))
             val hw = dist * th * asp; val sx = if (tall) s.boneX + 0.25f else if (menu) s.boneX + hw * 0.30f else s.boneX + 0.7f; val sy = if (tall) 1.35f - (if (menu) 0.17f else 0.03f) * dist * th * 2f else 1.35f
             look[0] = sx; look[1] = sy; look[2] = s.boneZ; eye[0] = sx + sin(yaw) * cos(pitch) * dist; eye[1] = sy + sin(pitch) * dist; eye[2] = s.boneZ + cos(yaw) * cos(pitch) * dist; focus = dist; span = 6.2f
         }
