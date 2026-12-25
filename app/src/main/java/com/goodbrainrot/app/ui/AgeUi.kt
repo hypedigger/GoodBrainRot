@@ -264,10 +264,6 @@ fun AgeSettingsDialog(childId: String, onDismiss: () -> Unit) {
                         .clickable(role = Role.Button, onClick = onDismiss)
                         .heightIn(min = 48.dp).padding(horizontal = 24.dp, vertical = 12.dp)
                 ) { Text(stringResource(R.string.age_done), color = Color.White, fontWeight = FontWeight.Bold, fontSize = 16.sp) }
-                if (child.age != AgeBand.UNSET) TextButton(
-                    onClick = { Profiles.setAge(child.id, AgeBand.UNSET) },
-                    modifier = Modifier.align(Alignment.CenterHorizontally)
-                ) { Text(stringResource(R.string.age_remove), fontSize = 14.sp, color = InkColor, textAlign = TextAlign.Center) }
             }
         }
     }

@@ -191,6 +191,11 @@ object Profiles {
         version.value++
     }
 
+    /** L'âge n'a encore été donné pour aucun enfant : il se demande à l'ouverture, sans pouvoir passer. */
+    fun needsSetup(): Boolean = list.none { it.age != AgeBand.UNSET }
+    /** Aucun enfant enregistré : rien que le profil créé d'office, sans âge, et qui n'a rien appris. */
+    fun noChild(): Boolean = needsSetup() && list.none { it.xp > 0 }
+
     fun current(): ChildProfile =
         list.firstOrNull { it.id == currentId.value } ?: list.firstOrNull()
         ?: ChildProfile("default", defaultChildName, "🐣", 0, 0)
