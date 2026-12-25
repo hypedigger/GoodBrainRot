@@ -27,10 +27,22 @@
     <string name="lab_say_no_foil">Алюминий блестит, как железо, но не прилипает!</string>
     <string name="lab_say_no_glass">Стекло не прилипает.</string>
     <string name="lab_say_home_magnet">По-настоящему, вместе со взрослым: возьми магнит с холодильника и поищи дома, что прилипает!</string>
-    <string name="lab_say_rainbow">Поверни стеклянную призму в луче света. Найдёшь радугу?</string>
+    <string name="lab_say_rainbow">Белый свет проходит сквозь стекло, и появляются цвета. Поверни призму, и они затанцуют!</string>
     <string name="lab_say_colours">Радуга! Все эти цвета прятались в белом свете.</string>
     <string name="lab_say_water">Вода тоже преломляет свет, и по краям появляются цвета.</string>
     <string name="lab_say_mix">Два света вместе дают новый цвет!</string>
     <string name="lab_say_white">Красный, зелёный и синий вместе дают белый свет!</string>
     <string name="lab_say_home_rainbow">По-настоящему, вместе со взрослым: поставь стакан воды на солнце, на белый лист бумаги, и поищи цвета!</string>
+    <string name="lab_say_tank">Что плавает, а что тонет? Опусти всё в воду!</string>
+    <string name="lab_say_cork">Пробка плавает, она очень лёгкая.</string>
+    <string name="lab_say_apple">Яблоко плавает: внутри него есть воздух.</string>
+    <string name="lab_say_block">Деревянный брусок плавает.</string>
+    <string name="lab_say_pebble">Камешек тонет.</string>
+    <string name="lab_say_iron_key">Железный ключ тонет.</string>
+    <string name="lab_say_ball">Шарик маленький, но тонет!</string>
+    <string name="lab_say_lump">Комок пластилина тонет. Коснись его, и получится лодка!</string>
+    <string name="lab_say_boat">Тот же пластилин плавает! Полая лодка вытесняет много воды, и вода её держит.</string>
+    <string name="lab_say_overload">Слишком много шариков: вода заливается, и лодка тонет!</string>
+    <string name="lab_say_all_wet">Молодец, всё проверено!</string>
+    <string name="lab_say_home_tank">По-настоящему, вместе со взрослым: налей воды в миску и слепи лодку из пластилина!</string>
 </resources>

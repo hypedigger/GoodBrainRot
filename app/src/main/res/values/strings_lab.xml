@@ -27,10 +27,22 @@
     <string name="lab_say_no_foil">Aluminium shines like iron, but it does not stick!</string>
     <string name="lab_say_no_glass">Glass does not stick.</string>
     <string name="lab_say_home_magnet">For real, with a grown-up: take a fridge magnet, and look for what sticks at home!</string>
-    <string name="lab_say_rainbow">Turn the glass prism in the light. Can you find the rainbow?</string>
+    <string name="lab_say_rainbow">The white light goes through the glass and out come the colours. Turn the prism to make them dance!</string>
     <string name="lab_say_colours">A rainbow! All these colours were hiding in the white light.</string>
     <string name="lab_say_water">Water bends the light too, and colours appear at the edges.</string>
     <string name="lab_say_mix">Two lights together make a new colour!</string>
     <string name="lab_say_white">Red, green and blue together make white light!</string>
     <string name="lab_say_home_rainbow">For real, with a grown-up: put a glass of water in the sun, on a white sheet of paper, and look for the colours!</string>
+    <string name="lab_say_tank">What floats, and what sinks? Put everything in the water!</string>
+    <string name="lab_say_cork">The cork floats, it is very light.</string>
+    <string name="lab_say_apple">The apple floats: there is air inside it.</string>
+    <string name="lab_say_block">The piece of wood floats.</string>
+    <string name="lab_say_pebble">The pebble sinks.</string>
+    <string name="lab_say_iron_key">The iron key sinks.</string>
+    <string name="lab_say_ball">The marble is small, but it sinks!</string>
+    <string name="lab_say_lump">The ball of clay sinks. Touch it to make a boat!</string>
+    <string name="lab_say_boat">The same clay floats! A hollow boat pushes away lots of water, and the water holds it up.</string>
+    <string name="lab_say_overload">Too many marbles: the water gets in and the boat sinks!</string>
+    <string name="lab_say_all_wet">Well done, you have tried everything!</string>
+    <string name="lab_say_home_tank">For real, with a grown-up: fill a big bowl with water, and make a boat out of modelling clay!</string>
 </resources>
