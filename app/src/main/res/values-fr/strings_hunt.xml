@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Color Hunter: the camera reads the colors of things at home and cuts them out as stickers. Spoken aloud: hunt_say_* and hunt_name_* -->
+<resources>
+    <string name="activity_hunt">Le chasseur de couleurs</string>
+    <string name="hunt_say_red">Trouve-moi quelque chose de rouge !</string>
+    <string name="hunt_say_orange">Trouve-moi quelque chose d’orange !</string>
+    <string name="hunt_say_yellow">Trouve-moi quelque chose de jaune !</string>
+    <string name="hunt_say_green">Trouve-moi quelque chose de vert !</string>
+    <string name="hunt_say_blue">Trouve-moi quelque chose de bleu !</string>
+    <string name="hunt_say_purple">Trouve-moi quelque chose de violet !</string>
+    <string name="hunt_say_pink">Trouve-moi quelque chose de rose !</string>
+    <string name="hunt_say_brown">Trouve-moi quelque chose de marron !</string>
+    <string name="hunt_say_then_red">Et maintenant, quelque chose de rouge !</string>
+    <string name="hunt_say_then_orange">Et maintenant, quelque chose d’orange !</string>
+    <string name="hunt_say_then_yellow">Et maintenant, quelque chose de jaune !</string>
+    <string name="hunt_say_then_green">Et maintenant, quelque chose de vert !</string>
+    <string name="hunt_say_then_blue">Et maintenant, quelque chose de bleu !</string>
+    <string name="hunt_say_then_purple">Et maintenant, quelque chose de violet !</string>
+    <string name="hunt_say_then_pink">Et maintenant, quelque chose de rose !</string>
+    <string name="hunt_say_then_brown">Et maintenant, quelque chose de marron !</string>
+    <string name="hunt_say_light_blue">Trouve-moi quelque chose de bleu clair !</string>
+    <string name="hunt_say_dark_blue">Trouve-moi quelque chose de bleu foncé !</string>
+    <string name="hunt_say_light_green">Trouve-moi quelque chose de vert clair !</string>
+    <string name="hunt_say_dark_green">Trouve-moi quelque chose de vert foncé !</string>
+    <string name="hunt_say_round">Trouve-moi quelque chose de rond !</string>
+    <string name="hunt_say_how">Mets le rond sur un objet, puis ne bouge plus !</string>
+    <string name="hunt_say_rainbow">Tu as trouvé toutes les couleurs de l’arc-en-ciel !</string>
+    <string name="hunt_name_light_blue">Bleu clair</string>
+    <string name="hunt_name_dark_blue">Bleu foncé</string>
+    <string name="hunt_name_light_green">Vert clair</string>
+    <string name="hunt_name_dark_green">Vert foncé</string>
+    <string name="hunt_or">%1$s ou %2$s ?</string>
+    <string name="hunt_dark">Allume la lumière !</string>
+    <string name="hunt_closer">Approche-toi un peu</string>
+    <string name="hunt_front">Regarde-le bien en face</string>
+    <string name="hunt_drag">Fais glisser le rond</string>
+    <string name="hunt_finds">Mes trouvailles</string>
+    <string name="hunt_empty">Tes trouvailles seront ici</string>
+    <string name="hunt_full">L’album est plein. Efface quelques autocollants pour faire de la place.</string>
+    <string name="hunt_round">Rond</string>
+    <string name="hunt_why">Votre enfant vise des objets de la maison avec la caméra et en fait des autocollants. Les images restent sur cet appareil : rien n’est envoyé.</string>
+    <string name="hunt_use_camera">Utiliser la caméra</string>
+    <string name="hunt_parent">La caméra sert seulement à lire les couleurs et à découper les autocollants : ils restent dans l’appli, sur cet appareil, et rien n’est envoyé.</string>
+    <string name="hunt_count">Autocollants gardés : %1$d</string>
+    <string name="hunt_delete">Effacer ces autocollants</string>
+    <string name="hunt_delete_text">Tous les autocollants du chasseur de couleurs de %1$s seront effacés. Cette action est irréversible.</string>
+    <string name="hunt_progress">Arc-en-ciel : %1$d sur %2$d</string>
+    <string name="hunt_room">Maison dessinée</string>
+    <string name="hunt_other">Autre chose</string>
+</resources>
