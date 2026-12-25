@@ -314,6 +314,8 @@ internal fun QuizText(
 internal const val TRAIL_TODO = 0
 internal const val TRAIL_FIRST = 1
 internal const val TRAIL_LATER = 2
+/** Trouvée pendant la lumière dorée : un éclair à la place de l'étoile. */
+internal const val TRAIL_FAST = 3
 
 /** Une étoile par question : dorée (du premier coup), pâle (trouvée ensuite), ou un point pour celles qui restent. */
 @Composable
@@ -334,6 +336,7 @@ internal fun QuizTrail(results: List<Int>, current: Int, modifier: Modifier = Mo
             val c = Offset(x0 + i * step, center.y)
             when {
                 results[i] == TRAIL_FIRST -> scale(if (i == done - 1) pop.value else 1f, c) { quizStar(c, r, true) }
+                results[i] == TRAIL_FAST -> scale(if (i == done - 1) pop.value else 1f, c) { drawBolt(c, r * 1.12f) }
                 results[i] == TRAIL_LATER -> scale(if (i == done - 1) pop.value else 1f, c) { quizStar(c, r * 0.92f, false) }
                 i == current -> {
                     drawCircle(Color.White, r * 0.80f * beat, c)

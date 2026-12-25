@@ -274,11 +274,11 @@ private fun WideKey(label: String, color: Color, seed: Int, enabled: Boolean, on
     val touch = remember { MutableInteractionSource() }; val press = pressed(touch); val fade by animateFloatAsState(if (enabled) 1f else 0.50f, label = "on")
     Column(
         modifier.graphicsLayer { scaleX = press; scaleY = press; alpha = fade }.quizPaper(seed, 26.dp, color = color, lift = if (on) 1.dp else 5.dp)
-            .clickable(touch, null, enabled, role = Role.Button, onClick = onClick).semantics { selected = on }.padding(horizontal = 12.dp, vertical = 8.dp),
+            .clickable(touch, null, enabled, role = Role.Button, onClick = onClick).semantics { selected = on }.padding(horizontal = 7.dp, vertical = 8.dp),
         horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(2.dp, Alignment.CenterVertically)
     ) {
         Canvas(Modifier.weight(1f).aspectRatio(1f)) { icon() }
-        QuizText(label, maxSp = 21f, minSp = 9f, color = Color.White)
+        QuizText(label, maxSp = 21f, minSp = 6.5f, color = Color.White)
     }
 }
 

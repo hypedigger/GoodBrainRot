@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="quiz_flash">¡Rayo!</string>
+    <string name="quiz_medal_title">¡Muy fácil!</string>
+    <string name="quiz_medal_text">Estos ya te los sabes de memoria</string>
+    <string name="quiz_medal_next">Seguir</string>
+</resources>

@@ -536,6 +536,7 @@ The Kenney and rubberduck files are byte-identical to the ones of the packs name
 | `sfx_explosion_big.ogg` | [Sci-Fi Sounds](https://kenney.nl/assets/sci-fi-sounds) (`lowFrequency_explosion_000.ogg`) | Kenney | CC0 |
 | `sfx_debris.ogg` | [Sci-Fi Sounds](https://kenney.nl/assets/sci-fi-sounds) (`explosionCrunch_004.ogg`) | Kenney | CC0 |
 | `sfx_rumble.ogg`, `sfx_bomb.ogg` | [Sci-Fi Sounds](https://kenney.nl/assets/sci-fi-sounds) (`lowFrequency_explosion_001.ogg`) | Kenney | CC0 |
+| `sfx_sp_liftoff.ogg` (space trip take-off) | [Historical sounds, STS-131 launch](https://www.nasa.gov/historical-sounds/) | NASA | Public domain |
 | `sfx_powerup.ogg` | [Sci-Fi Sounds](https://kenney.nl/assets/sci-fi-sounds) (`forceField_000.ogg`) | Kenney | CC0 |
 | `sfx_vv_lane.ogg` | [Interface Sounds](https://kenney.nl/assets/interface-sounds) (`click_002.ogg`) | Kenney | CC0 |
 | `sfx_vv_gameover.ogg` | [Music Jingles](https://kenney.nl/assets/music-jingles) (`jingles_STEEL13.ogg`) | Kenney | CC0 |
