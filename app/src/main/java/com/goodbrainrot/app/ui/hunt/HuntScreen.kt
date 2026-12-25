@@ -311,9 +311,9 @@ fun HuntScreen(onBack: () -> Unit, onOpenActivity: (String) -> Unit) {
         if (rainbow > 0) RainbowEnd(rainbow, { rainbow = 0; found = HuntBook.found; game.next(found); no++ }, { rainbow = 0; found = HuntBook.found; game.next(found); no++; album = true }, onOpenActivity)
         if (album) HuntAlbum(full, { count = HuntFinds.list().size; last = null }) { album = false; full = false; count = HuntFinds.list().size }
         if (sheet != Sheet.NONE) { val blocked = sheet == Sheet.BLOCKED
-            ParentSheet(stringResource(if (blocked) R.string.mirror_blocked else R.string.hunt_why), stringResource(if (blocked) R.string.parrot_settings else R.string.hunt_use_camera), stringResource(R.string.hunt_room), canYes = true, icon = { lens() }, onYes = {
+            Box(Modifier.bleed().fillMaxSize()) { ParentSheet(stringResource(if (blocked) R.string.mirror_blocked else R.string.hunt_why), stringResource(if (blocked) R.string.parrot_settings else R.string.hunt_use_camera), stringResource(R.string.hunt_room), canYes = true, icon = { lens() }, onYes = {
                 if (blocked) try { context.startActivity(Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", context.packageName, null))) } catch (_: Exception) { sheet = Sheet.NONE } else useCamera()
-            }, onNo = { HuntBook.place = "room"; cam = false; sheet = Sheet.NONE }) }
+            }, onNo = { HuntBook.place = "room"; cam = false; sheet = Sheet.NONE }) } }
         BackHandler(sheet != Sheet.NONE || rainbow > 0) { if (sheet != Sheet.NONE) { HuntBook.place = "room"; sheet = Sheet.NONE } else { rainbow = 0; found = HuntBook.found; game.next(found); no++ } }
     }
 }
