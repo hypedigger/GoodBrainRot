@@ -36,12 +36,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -62,18 +61,16 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Text
 import com.goodbrainrot.app.Haptics
 import com.goodbrainrot.app.Settings
-import com.goodbrainrot.app.audio.GuitarSound
+import com.goodbrainrot.app.audio.Instruments
 import com.goodbrainrot.app.audio.SoundEngine
-import com.goodbrainrot.app.data.GuitarTune
-import com.goodbrainrot.app.data.GuitarTunes
-import com.goodbrainrot.app.data.GuitarType
 import com.goodbrainrot.app.data.GuitarTypes
-import com.goodbrainrot.app.data.TuneFingering
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.cancelChildren
 import kotlinx.coroutines.delay
-import kotlin.math.abs
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import kotlin.math.max
 import kotlin.math.pow
-import kotlin.math.roundToInt
 import kotlin.math.sqrt
 
 /**
@@ -93,56 +90,44 @@ fun GuitarScreen(onBack: () -> Unit) {
     val frets = Settings.guitarFrets.intValue.coerceIn(6, 20)
     val openFreqs = remember(type.id, strings) { type.stringFrequencies(strings) }
     val realistic by Settings.realisticInstruments
+    val scope = rememberCoroutineScope()
     val fx = remember { GuitarFx() }
     val geom = remember { GuitarGeom() }
 
-    val sound = remember { GuitarSound() }
-    // ce que l'enfant a réglé sur CETTE guitare ; l'ampli le suit à chaque changement de style
-    val panel = remember(type.id) { GuitarPanel(type.id) }
-    LaunchedEffect(panel) { panel.apply(sound.amp) }
+    val sampleSet = remember(type.sampleSet) { Instruments.guitarSet(type.sampleSet) }
     // Les échantillons sont chargés AVANT d'autoriser le jeu : sinon les premières notes sortaient
     // en synthèse, puis le timbre changeait d'un coup une fois le décodage terminé.
-    val samplesReady = remember(type.sampleSet) { mutableStateOf(false) }
+    val samplesReady = remember(type.sampleSet) { mutableStateOf(sampleSet.isReady) }
     LaunchedEffect(type.sampleSet) {
-        sound.silence()
-        sound.load(context, type.sampleSet)
+        withContext(Dispatchers.IO) { sampleSet.preload(context) }
+        var waited = 0
+        while (!sampleSet.isReady && waited < 4000) {   // borné : au pire on joue quand même
+            delay(40)
+            waited += 40
+        }
         samplesReady.value = true
-        // puis les cordes des autres guitares, sans attendre : changer de modèle ne fait plus patienter
-        for (other in GuitarTypes.ALL) sound.warm(context, other.sampleSet)
     }
     val loading = realistic && !samplesReady.value
     // changement de style ou de réglage : plus rien ne vibre ni ne brille de l'instrument précédent
     LaunchedEffect(type.id, strings, frets) { fx.reset() }
 
-    // l'air qui se joue tout seul (-1 = aucun), et le chemin parcouru
-    val tunes = remember(type.id) { GuitarTunes.of(type.id) }
-    var tune by remember(type.id) { mutableIntStateOf(-1) }
-    val tuneProgress = remember { mutableFloatStateOf(0f) }
-
-    // Notes coupées en quittant l'écran ou l'app.
-    StopInstrumentSoundsOnLeave { tune = -1; sound.silence() }
-    DisposableEffect(Unit) { onDispose { sound.close() } }
+    // Notes coupées en quittant l'écran ou l'app (les échantillons durent jusqu'à 18 s).
+    StopInstrumentSoundsOnLeave { scope.coroutineContext.cancelChildren() }
 
     fun freqAt(fretRow: Int, stringCol: Int): Double =
         openFreqs[stringCol] * 2.0.pow(fretRow / 12.0)
 
-    fun pluck(string: Int, freq: Double) = sound.pluck(string, freq, type.timbre, realistic)
-
-    LaunchedEffect(tune, strings, frets, realistic) {
-        val t = tunes.getOrNull(tune) ?: return@LaunchedEffect
-        while (realistic && !samplesReady.value || geom.n != strings || geom.frets != frets) delay(30)
-        playTune(t, TuneFingering(t, type.stringNotes(strings), frets - 1), sound, type, realistic, geom, fx) { tuneProgress.floatValue = it }
-        tune = -1
-    }
-
-    /** Un bouton tourné dans le silence : un accord, pour entendre ce qu'il fait. */
-    fun showOff() {
-        if (sound.amp.sounding || realistic && !samplesReady.value) return
-        val shape = when { strings == 6 && type.intervals.size == 5 -> intArrayOf(0, 2, 2, 1, 0, 0); type.id == "bass" -> intArrayOf(0); else -> intArrayOf(0, 2, 2) }
-        for (c in shape.indices) {
-            if (c >= strings) break
-            sound.pluck(c, freqAt(shape[c], c), type.timbre, realistic, 0.85f, sound.amp.time + (c * 0.022 * sound.amp.rate).toLong())
-            fx.pluck(geom, c, if (shape[c] == 0) geom.uNut else geom.fretU(shape[c] + 1), geom.uBridge, geom.stringV(c, geom.uBridge))
+    fun pluck(freq: Double) {
+        if (realistic && sampleSet.play(freq)) {
+            // l'écho du style psyché s'applique aussi aux échantillons (comme en synthèse)
+            if (type.timbre.echo) {
+                scope.launch {
+                    delay(190); sampleSet.play(freq, 0.5f)
+                    delay(190); sampleSet.play(freq, 0.28f)
+                }
+            }
+        } else {
+            SoundEngine.playGuitar(freq, type.timbre)
         }
     }
 
@@ -244,13 +229,9 @@ fun GuitarScreen(onBack: () -> Unit) {
             Box(
                 modifier = Modifier
                     .fillMaxSize()
-                    .pointerInput(strings, frets, type.id, realistic) {
-                        val ids = LongArray(GUITAR_TOUCHES) { Long.MIN_VALUE }
-                        val cells = IntArray(GUITAR_TOUCHES) { -1 }
-                        // doigts posés sur un bouton : lequel, d'où il est parti, s'il a bougé
-                        val held = IntArray(GUITAR_TOUCHES) { -1 }
-                        val fromX = FloatArray(GUITAR_TOUCHES); val fromY = FloatArray(GUITAR_TOUCHES); val from = FloatArray(GUITAR_TOUCHES)
-                        val turned = BooleanArray(GUITAR_TOUCHES)
+                    .pointerInput(strings, frets, type.id) {
+                        val ids = LongArray(GUITAR_MAX_FINGERS) { Long.MIN_VALUE }
+                        val cells = IntArray(GUITAR_MAX_FINGERS) { -1 }
                         awaitPointerEventScope {
                             while (true) {
                                 val event = awaitPointerEvent()
@@ -273,28 +254,6 @@ fun GuitarScreen(onBack: () -> Unit) {
                                         }
                                         val u = geom.uOf(change.position.x, change.position.y)
                                         val v = geom.vOf(change.position.x, change.position.y)
-                                        if (fresh) {
-                                            held[slot] = geom.panel.at(geom, u, v)
-                                            val k = held[slot]
-                                            if (k >= 0) {
-                                                fromX[slot] = change.position.x; fromY[slot] = change.position.y; turned[slot] = false
-                                                if (k == GuitarPanelPlace.LEVER) { panel.flip(sound.amp); Haptics.tap(context); showOff() } else from[slot] = panel.value(k)
-                                            }
-                                        }
-                                        if (held[slot] >= 0) {
-                                            val k = held[slot]
-                                            if (k < GuitarPanelPlace.LEVER) {
-                                                // vers le haut ou la droite : plus fort
-                                                val go = (change.position.x - fromX[slot]) - (change.position.y - fromY[slot])
-                                                if (abs(go) > 9f * density) turned[slot] = true
-                                                if (turned[slot]) {
-                                                    val before = (panel.value(k) * 8).roundToInt()
-                                                    panel.set(k, from[slot] + go / (130f * density), sound.amp)
-                                                    if ((panel.value(k) * 8).roundToInt() != before) { Haptics.tap(context); showOff() }
-                                                }
-                                            }
-                                            continue
-                                        }
                                         val col = geom.colAt(u, v)
                                         val zone = geom.zoneAt(u)
                                         val id = zone * strings + col
@@ -318,7 +277,7 @@ fun GuitarScreen(onBack: () -> Unit) {
                                                         if (s != slot && cs >= 0 && cs % strings == c && cs / strings < frets) row = max(row, cs / strings)
                                                     }
                                                 }
-                                                pluck(c, freqAt(row, c))
+                                                pluck(freqAt(row, c))
                                                 val node = if (row == 0) geom.uNut else geom.fretU(row + 1)
                                                 fx.pluck(geom, c, node, u, geom.stringV(c, u))
                                                 if (c == col) break
@@ -327,13 +286,6 @@ fun GuitarScreen(onBack: () -> Unit) {
                                             Haptics.tap(context)
                                         }
                                         fx.finger(slot, col, zone, u, v, fresh)
-                                    } else if (slot >= 0 && held[slot] >= 0) {
-                                        val k = held[slot]
-                                        if (k < GuitarPanelPlace.LEVER) {
-                                            if (!turned[slot]) { panel.next(k, sound.amp); Haptics.tap(context); showOff() }
-                                            panel.save()
-                                        }
-                                        held[slot] = -1; ids[slot] = Long.MIN_VALUE
                                     } else if (slot >= 0) {
                                         ids[slot] = Long.MIN_VALUE
                                         cells[slot] = -1
@@ -345,14 +297,9 @@ fun GuitarScreen(onBack: () -> Unit) {
                     }
             ) {
                 GuitarStage(
-                    look = look, typeId = type.id, strings = strings, frets = frets, fx = fx, geom = geom, panel = panel,
+                    look = look, typeId = type.id, strings = strings, frets = frets, fx = fx, geom = geom,
                     modifier = Modifier.fillMaxSize().graphicsLayer { alpha = if (smashing) 0.22f else 1f }
                 )
-                if (!smashing) GuitarTuneButtons(tunes, look, tune, { tuneProgress.floatValue }) { i ->
-                    Haptics.tap(context)
-                    tuneProgress.floatValue = 0f
-                    if (tune == i) { tune = -1; sound.silence() } else { if (tune >= 0) sound.silence(); tune = i }
-                }
                 if (smashing) {
                     BoxWithConstraints(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                         val wide = maxWidth > maxHeight
@@ -380,48 +327,6 @@ fun GuitarScreen(onBack: () -> Unit) {
                 OptSoundChoice(real = realistic) { Settings.setRealisticInstruments(it) }
             }
         }
-    }
-}
-
-/**
- * Joue [tune] : les notes partent un peu en avance dans l'ampli, à l'échantillon près ; les doigts et les cordes
- * s'allument sur le manche au moment où on les entend, pour que l'enfant puisse les refaire.
- */
-private suspend fun playTune(
-    tune: GuitarTune, fingers: TuneFingering, sound: GuitarSound, type: GuitarType, real: Boolean,
-    geom: GuitarGeom, fx: GuitarFx, onProgress: (Float) -> Unit
-) {
-    val notes = tune.notes
-    val rate = sound.amp.rate.toDouble()
-    // un accord s'égrène du grave à l'aigu, d'un geste
-    val at = DoubleArray(notes.size) { i -> tune.seconds(notes[i].beat) + notes.count { it.beat == notes[i].beat && it.midi < notes[i].midi } * 0.012 }
-    val order = notes.indices.sortedBy { at[it] }
-    val until = DoubleArray(GUITAR_MAX_STRINGS) { -1.0 }
-    val total = tune.seconds(tune.length)
-    val start = sound.amp.time + (0.15 * rate).toLong()
-    var sent = 0; var shown = 0
-    sound.playing = true
-    try {
-        while (true) {
-            val now = (sound.amp.time - start) / rate
-            while (sent < order.size && at[order[sent]] < now + 0.20) {
-                val i = order[sent++]; val n = notes[i]
-                sound.pluck(fingers.string[i], 440.0 * 2.0.pow((n.midi - 69) / 12.0), type.timbre, real, n.gain, start + (at[i] * rate).toLong(), tune.seconds(n.beats))
-            }
-            for (s in until.indices) if (until[s] >= 0 && now > until[s]) { until[s] = -1.0; fx.lift(GUITAR_TOUCHES + s) }
-            while (shown < order.size && at[order[shown]] <= now) {
-                val i = order[shown++]; val s = fingers.string[i]; val f = fingers.fret[i]
-                val u = if (f < 0) geom.uBridge else geom.fretU(f) + geom.fretH * 0.5f
-                fx.pluck(geom, s, if (f <= 0) geom.uNut else geom.fretU(f + 1), u, geom.stringV(s, u), light = true)
-                if (f >= 0) { fx.lift(GUITAR_TOUCHES + s); fx.finger(GUITAR_TOUCHES + s, s, f, u, geom.stringV(s, u), true); until[s] = at[i] + max(0.16, tune.seconds(notes[i].beats) * 0.8) }
-            }
-            onProgress((now / total).toFloat())
-            if (now > total + 0.4) break
-            withFrameNanos { }
-        }
-    } finally {
-        sound.playing = false
-        for (s in 0 until GUITAR_MAX_STRINGS) fx.lift(GUITAR_TOUCHES + s)
     }
 }
 

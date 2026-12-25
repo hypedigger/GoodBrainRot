@@ -10,12 +10,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.platform.LocalDensity
-import com.goodbrainrot.app.data.GuitarControls
 import kotlin.math.abs
 import kotlin.math.cos
 import kotlin.math.exp
@@ -38,9 +35,7 @@ import kotlin.math.sin
 // ---------------------------------------------------------------------------------------------
 
 internal const val GUITAR_MAX_STRINGS = 6
-/** Doigts de l'enfant, puis ceux de l'air qui se joue tout seul (un par corde). */
-internal const val GUITAR_TOUCHES = 10
-internal const val GUITAR_MAX_FINGERS = GUITAR_TOUCHES + GUITAR_MAX_STRINGS
+internal const val GUITAR_MAX_FINGERS = 10
 internal const val GUITAR_TRAIL = 14
 internal const val GUITAR_PARTS = 140
 internal const val GUITAR_RINGS = 20
@@ -87,10 +82,9 @@ internal class GuitarGeom {
     /** « Vers le haut de l'écran », dans le repère de l'instrument. */
     var upU = -1f; private set
     var upV = 0f; private set
-    val panel = GuitarPanelPlace()
     var stamp = 0; private set
 
-    fun set(cw: Float, ch: Float, n: Int, frets: Int, dp: Float, look: GuitarLook, controls: GuitarControls): Boolean {
+    fun set(cw: Float, ch: Float, n: Int, frets: Int, dp: Float, look: GuitarLook): Boolean {
         if (cw == this.cw && ch == this.ch && n == this.n && frets == this.frets && dp == this.dp && look === lastLook) return false
         lastLook = look
         this.cw = cw; this.ch = ch; this.dp = dp
@@ -142,7 +136,6 @@ internal class GuitarGeom {
             postV[i] = edge + (if (left) -1f else 1f) * (5f + 4f * kk) * dp
         }
         for (i in 0 until k) ampMax[i] = min(spacing * 0.30f, (4.5f * dp + thick[i] * 1.1f))
-        panel.set(this, controls)
         stamp++
         return true
     }
@@ -159,8 +152,6 @@ internal class GuitarGeom {
 
     fun uOf(x: Float, y: Float): Float = if (land) x else y
     fun vOf(x: Float, y: Float): Float = if (land) w - y else x
-    fun xOf(u: Float, v: Float): Float = if (land) u else v
-    fun yOf(u: Float, v: Float): Float = if (land) w - v else u
 
     /** Corde la plus proche : tout l'écran joue, il n'y a pas de zone morte à côté du manche. */
     fun colAt(u: Float, v: Float): Int {
@@ -269,21 +260,17 @@ internal class GuitarFx {
 
     fun liftAll() { fOn.fill(false) }
 
-    private var quiet = 0
-
-    /** La corde [col] est pincée en ([u], [v]) ; elle vibre de [node] au chevalet. [light] : un air joué tout seul, bien moins d'étincelles. */
-    fun pluck(g: GuitarGeom, col: Int, node: Float, u: Float, v: Float, light: Boolean = false) {
+    /** La corde [col] est pincée en ([u], [v]) ; elle vibre de [node] au chevalet. */
+    fun pluck(g: GuitarGeom, col: Int, node: Float, u: Float, v: Float) {
         if (col !in 0 until g.n) return
         amp[col] = g.ampMax[col]
         vibMask = vibMask or (1 shl col)
         nodeU[col] = node
         pluckU[col] = u.coerceIn(node, g.uBridge)
         flash[col] = 1f
-        energy = min(1.3f, energy + if (light) 0.14f else 0.38f)
+        energy = min(1.3f, energy + 0.38f)
         val d = g.dp
         addRing(u, v, 0f, 0.34f, 30f * d, 6, false)
-        upG = g
-        if (light && ++quiet % 4 != 0) { if (fxKind == GF_BOLTS) bAge[col] = 0f; return }
         when (fxKind) {
             GF_MOTES -> for (k in 0 until 5) {
                 val a = rnd() * 6.2832f
@@ -454,7 +441,7 @@ internal class GuitarFx {
 
 /** L'instrument complet, animé par [fx]. [geom] est partagé avec le toucher. */
 @Composable
-internal fun GuitarStage(look: GuitarLook, typeId: String, strings: Int, frets: Int, fx: GuitarFx, geom: GuitarGeom, panel: GuitarPanel, modifier: Modifier = Modifier) {
+internal fun GuitarStage(look: GuitarLook, typeId: String, strings: Int, frets: Int, fx: GuitarFx, geom: GuitarGeom, modifier: Modifier = Modifier) {
     val density = LocalDensity.current.density
     val skin = remember { GuitarSkin() }
     fx.fxKind = look.fx
@@ -487,17 +474,6 @@ internal fun GuitarStage(look: GuitarLook, typeId: String, strings: Int, frets: 
         Canvas(Modifier.matchParentSize().graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }) {
             skin.ensure(geom, size.width, size.height, strings, frets, density, look, typeId)
             with(skin) { drawOver() }
-        }
-        // boutons et sélecteur : redessinés seulement quand on y touche
-        Canvas(Modifier.matchParentSize()) {
-            skin.ensure(geom, size.width, size.height, strings, frets, density, look, typeId)
-            val at = geom.panel
-            for (k in 0 until at.count) drawGuitarKnob(Offset(geom.xOf(at.u[k], at.v[k]), geom.yOf(at.u[k], at.v[k])), at.r, density, look, panel.controls.knobs[k].effect, panel.value(k))
-            if (at.hasLever) {
-                val c = Offset(geom.xOf(at.leverU, at.leverV), geom.yOf(at.leverU, at.leverV))
-                // couché, la bande sous les cordes est basse : la tirette se couche aussi
-                if (geom.land) rotate(90f, c) { drawGuitarLever(c, density, look, panel.lever) } else drawGuitarLever(c, density, look, panel.lever)
-            }
         }
         Canvas(Modifier.matchParentSize().graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }) {
             val mask = fx.vibMask

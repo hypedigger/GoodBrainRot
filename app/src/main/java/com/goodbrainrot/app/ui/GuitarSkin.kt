@@ -28,7 +28,6 @@ import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
-import com.goodbrainrot.app.data.GuitarControls
 import kotlin.math.abs
 import kotlin.math.cos
 import kotlin.math.max
@@ -136,7 +135,7 @@ internal class GuitarSkin {
     }
 
     fun ensure(geom: GuitarGeom, cw: Float, ch: Float, n: Int, frets: Int, density: Float, look: GuitarLook, typeId: String) {
-        geom.set(cw, ch, n, frets, density, look, GuitarControls.of(typeId))
+        geom.set(cw, ch, n, frets, density, look)
         if (stamp == geom.stamp && this.typeId == typeId) return
         stamp = geom.stamp
         this.typeId = typeId
@@ -799,6 +798,45 @@ internal class GuitarSkin {
         drawLine(Color.Black, Offset(v - r * 0.6f, u - r * 0.35f), Offset(v + r * 0.6f, u + r * 0.35f), strokeWidth = max(0.8f * dp, r * 0.22f), alpha = 0.55f)
     }
 
+    // emplacement libre à droite des cordes, calculé par rightSlot()
+    private var slotV = 0f
+    private var slotR = 0f
+
+    /**
+     * Place un bouton à droite des cordes : jamais coupé par le bord de l'écran ni posé sur un
+     * micro ou le chevalet (couché, la caisse est étroite) ; rétréci s'il le faut, omis s'il
+     * n'y a vraiment pas la place.
+     */
+    private fun rightSlot(v0: Float, u: Float, r: Float): Boolean {
+        val inner = max(g.stringV(g.n - 1, u), g.stringV(g.n - 1, g.uEnd)) + 24f * dp
+        val outer = g.w - 6f * dp
+        val rr = min(r, (outer - inner) / 2f)
+        if (rr < 9f * dp) return false
+        slotR = rr
+        slotV = v0.coerceIn(inner + rr, outer - rr)
+        return true
+    }
+
+    private fun DrawScope.knob(v0: Float, u: Float, r0: Float, base: Color, hat: Boolean) {
+        if (!rightSlot(v0, u, r0)) return
+        val v = slotV
+        val r = slotR
+        val c = Offset(v, u)
+        drawCircle(Color.Black, r * 1.06f, Offset(v + g.shV * 3.5f * dp, u + g.shU * 3.5f * dp), alpha = 0.42f)
+        // jupe crantée
+        drawCircle(Brush.radialGradient(0f to base, 0.7f to dark(base, 0.25f), 1f to dark(base, 0.60f), center = c, radius = r), r, c)
+        for (k in 0 until 28) {
+            val a = k * 6.2832f / 28f
+            drawLine(Color.Black, Offset(v + cos(a) * r * 0.80f, u + sin(a) * r * 0.80f), Offset(v + cos(a) * r, u + sin(a) * r), strokeWidth = 1.1f * dp, alpha = 0.30f)
+        }
+        // dessus bombé
+        val rr = r * (if (hat) 0.62f else 0.74f)
+        drawCircle(Brush.radialGradient(0f to light(base, 0.85f), 0.45f to light(base, 0.20f), 1f to dark(base, 0.30f), center = Offset(v + rr * 0.35f * g.lv, u - rr * 0.35f), radius = rr * 1.5f), rr, c)
+        drawCircle(Color.White, rr, c, alpha = 0.35f, style = Stroke(1f * dp))
+        val a = -2.2f
+        drawLine(if (base.red + base.green + base.blue > 1.6f) Color(0xFF2A2A2E) else Color.White, Offset(v + cos(a) * rr * 0.25f, u + sin(a) * rr * 0.25f), Offset(v + cos(a) * rr * 0.92f, u + sin(a) * rr * 0.92f), strokeWidth = 2f * dp, cap = StrokeCap.Round, alpha = 0.9f)
+    }
+
     private fun DrawScope.singleCoil(u: Float, hp: Float, cover: Color, poles: Boolean) {
         val v0 = g.stringV(0, u) - 13f * dp
         val v1 = g.stringV(g.n - 1, u) + 13f * dp
@@ -857,6 +895,7 @@ internal class GuitarSkin {
         val cx = g.cx
         val n = g.n
         val hard = look.hardware
+        val kr = min(min(0.058f * g.w, 24f * dp), b * 0.17f)
         val vL = g.sBr[0]
         val vR = g.sBr[n - 1]
         when (look.pickups) {
@@ -865,6 +904,11 @@ internal class GuitarSkin {
                 singleCoil(uJ + 0.20f * b, hp, look.pickupColor, true)
                 singleCoil(uJ + 0.40f * b, hp, look.pickupColor, true)
                 singleCoil(uJ + 0.60f * b, hp, look.pickupColor, true)
+                knob(cx + hw * 0.83f, uJ + 0.46f * b, kr, look.knob, false)
+                knob(cx + hw * 0.78f, uJ + 0.83f * b, kr, look.knob, false)
+                // sélecteur
+                drawLine(Color(0xFF2A2A2E), Offset(cx - hw * 0.86f, uJ + 0.60f * b), Offset(cx - hw * 0.80f, uJ + 0.78f * b), strokeWidth = 5f * dp, cap = StrokeCap.Round, alpha = 0.8f)
+                drawCircle(Brush.radialGradient(0f to Color.White, 1f to Color(0xFFCFC8BC), center = Offset(cx - hw * 0.845f, uJ + 0.655f * b), radius = 7f * dp), 6.5f * dp, Offset(cx - hw * 0.84f, uJ + 0.66f * b))
                 plate(vL - 17f * dp, g.uBridge - 0.035f * b, vR + 17f * dp, g.uEnd + 7f * dp, 4f * dp, metal(hard, g.uBridge - 0.035f * b, g.uEnd + 7f * dp))
                 saddles(g.uBridge, g.uEnd - g.uBridge - 2f * dp, hard)
             }
@@ -880,8 +924,13 @@ internal class GuitarSkin {
                 singleCoil(uJ + 0.64f * b, hp, look.pickupColor, true)
                 saddles(g.uBridge, g.uEnd - g.uBridge - 2f * dp, Color(0xFFD9B36A))
                 // plaque de contrôle
-                val p = g.panel
-                plate(p.v[0] - p.r * 1.12f, p.u[0] - p.r * 1.2f, p.v[0] + p.r * 1.12f, g.l + 30f * dp, p.r * 1.12f, Brush.horizontalGradient(0f to dark(hard, 0.3f), 0.35f to light(hard, 0.7f), 0.7f to hard, 1f to dark(hard, 0.4f), startX = p.v[0] - p.r * 1.12f, endX = p.v[0] + p.r * 1.12f))
+                if (rightSlot(cx + hw * 0.80f, g.uBridge, kr * 0.86f)) {
+                    val pv = slotV
+                    val pr = slotR * 0.93f
+                    plate(pv - pr, uJ + 0.34f * b, pv + pr, g.l + 30f * dp, pr, Brush.horizontalGradient(0f to dark(hard, 0.3f), 0.35f to light(hard, 0.7f), 0.7f to hard, 1f to dark(hard, 0.4f), startX = pv - pr, endX = pv + pr))
+                    knob(pv, uJ + 0.56f * b, kr * 0.86f, look.knob, false)
+                    knob(pv, uJ + 0.88f * b, kr * 0.86f, look.knob, false)
+                }
             }
             GP_HUM -> {
                 val hh = (0.17f * b).coerceIn(26f * dp, 42f * dp)
@@ -895,11 +944,28 @@ internal class GuitarSkin {
                     for (i in 0 until n) drawLine(Color.Black, Offset(g.sBr[i], g.uBridge - 4f * dp), Offset(g.sBr[i], g.uBridge + 5f * dp), strokeWidth = 5f * dp, alpha = 0.25f)
                     plate(vL - 13f * dp, g.uEnd - 2f * dp, vR + 13f * dp, g.uEnd + 12f * dp, 7f * dp, metal(hard, g.uEnd - 2f * dp, g.uEnd + 12f * dp))
                     screw(vL - 24f * dp, g.uBridge, 4f * dp, hard); screw(vR + 24f * dp, g.uBridge, 4f * dp, hard)
+                    knob(cx + hw * 0.84f, uJ + 0.46f * b, kr, look.knob, true)
+                    knob(cx + hw * 0.78f, uJ + 0.83f * b, kr, look.knob, true)
+                    // sélecteur sur l'épaule
+                    val sv = cx - hw * 0.86f
+                    val su = uJ + 0.10f * b
+                    // rondelle crème, écrou chromé, levier fin et embout crème
+                    drawCircle(Color.Black, 13f * dp, Offset(sv + g.shV * 2f * dp, su + g.shU * 2f * dp), alpha = 0.35f)
+                    drawCircle(Brush.radialGradient(0f to Color(0xFFFBF1DA), 1f to Color(0xFFD9C79E), center = Offset(sv - 3f * dp * g.lv, su - 3f * dp), radius = 15f * dp), 12.5f * dp, Offset(sv, su))
+                    drawCircle(Color(0xFF8A7650), 9.5f * dp, Offset(sv, su), alpha = 0.45f, style = Stroke(0.8f * dp))
+                    drawCircle(metal(hard, su - 5f * dp, su + 5f * dp), 5f * dp, Offset(sv, su))
+                    val tv = sv + 4f * dp
+                    val tu = su + 13f * dp
+                    drawLine(Color.Black, Offset(sv + g.shV * 2f * dp, su + g.shU * 2f * dp), Offset(tv + g.shV * 3f * dp, tu + g.shU * 3f * dp), strokeWidth = 2.6f * dp, cap = StrokeCap.Round, alpha = 0.35f)
+                    drawLine(Color(0xFFC9CED8), Offset(sv, su), Offset(tv, tu), strokeWidth = 2.4f * dp, cap = StrokeCap.Round)
+                    drawCircle(Color.Black, 4.8f * dp, Offset(tv + g.shV * 2f * dp, tu + g.shU * 2f * dp), alpha = 0.4f)
+                    drawCircle(Brush.radialGradient(0f to Color.White, 0.6f to Color(0xFFF3E6C4), 1f to Color(0xFFB9A57A), center = Offset(tv - 1.5f * dp * g.lv, tu - 1.5f * dp), radius = 6f * dp), 4.6f * dp, Offset(tv, tu))
                 } else {
                     // vibrato à blocage : plaque noire, pontets, molettes
                     plate(vL - 18f * dp, g.uBridge - 0.04f * b, vR + 18f * dp, g.uEnd + 12f * dp, 3f * dp, metal(hard, g.uBridge - 0.04f * b, g.uEnd + 12f * dp))
                     saddles(g.uBridge, g.uEnd - g.uBridge - 2f * dp, Color(0xFF5A5E6A))
                     for (i in 0 until n) screwless(g.stringV(i, g.uEnd + 6f * dp), g.uEnd + 6f * dp, 3.4f * dp)
+                    knob(cx + hw * 0.82f, uJ + 0.62f * b, kr, look.knob, false)
                     // voyant
                     val lv = cx - hw * 0.84f
                     val lu = uJ + 0.50f * b
@@ -917,8 +983,13 @@ internal class GuitarSkin {
                 if (n > nl) halfCoil(nl, n - 1, uB2, hp)
                 plate(vL - 20f * dp, g.uBridge - 0.04f * b, vR + 20f * dp, g.uEnd + 12f * dp, 4f * dp, metal(hard, g.uBridge - 0.04f * b, g.uEnd + 12f * dp))
                 saddles(g.uBridge, g.uEnd - g.uBridge, hard)
-                val p = g.panel
-                plate(p.v[0] - p.r * 1.12f, p.u[0] - p.r * 1.2f, p.v[0] + p.r * 1.12f, g.l + 30f * dp, p.r * 1.12f, Brush.horizontalGradient(0f to dark(hard, 0.3f), 0.35f to light(hard, 0.7f), 0.7f to hard, 1f to dark(hard, 0.4f), startX = p.v[0] - p.r * 1.12f, endX = p.v[0] + p.r * 1.12f))
+                if (rightSlot(cx + hw * 0.80f, g.uBridge, kr * 0.86f)) {
+                    val pv = slotV
+                    val pr = slotR * 0.93f
+                    plate(pv - pr, uJ + 0.36f * b, pv + pr, g.l + 30f * dp, pr, Brush.horizontalGradient(0f to dark(hard, 0.3f), 0.35f to light(hard, 0.7f), 0.7f to hard, 1f to dark(hard, 0.4f), startX = pv - pr, endX = pv + pr))
+                    knob(pv, uJ + 0.56f * b, kr * 0.86f, look.knob, false)
+                    knob(pv, uJ + 0.88f * b, kr * 0.86f, look.knob, false)
+                }
             }
             else -> {
                 // chevalet de bois, sillet d'os, chevilles
