@@ -4,6 +4,10 @@ package com.goodbrainrot.app.ui.sleuth
 // Les phrases des enquêtes. Chacune se lit, se touche et s'écoute ; aucune n'est doublée d'une image qui dirait la réponse.
 // ===========================================================================
 
+private val CUT = Regex("(?<=\\.) |(?<=,) (?=pas )")
+/** Les morceaux d'une phrase que la voix enregistre à part : « Ce n'est pas sous la table. » puis « Regarde dans le panier. ». */
+internal fun pieces(t: String): List<String> = t.split(CUT)
+
 /** Les phrases d'une langue. */
 internal interface Speech {
     val words: Lexicon

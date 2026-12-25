@@ -64,6 +64,8 @@ internal class Reader(val words: Lexicon, private val scope: CoroutineScope, pri
     private var job: Job? = null
     /** Seulement nos voix enregistrées ; sans elles, le mot s'éclaire en silence. */
     private fun tell(t: String) = Tts.recorded(t) && Tts.speak(t)
+    /** Une longue phrase se dit par morceaux, chacun enregistré une seule fois. */
+    private suspend fun tellAll(t: String) { var heard = false; for (p in if (Tts.recorded(t)) listOf(t) else pieces(t)) if (tell(p)) { heard = true; hush(7000); delay(110) }; if (!heard) delay(900) }
     private suspend fun hush(most: Long) { delay(220); var w = 220L; while (Tts.isSpeaking && w < most) { delay(40); w += 40 } }
     /** Ce qui se prononce d'une syllabe : sans ses lettres muettes, sauf un « e » final, que la voix sait taire. */
     private fun heard(s: Syllable): String { val b = StringBuilder(); s.text.forEachIndexed { i, c -> if (!s.mute[i] || c == 'e') b.append(c) }; return b.toString().lowercase() }
@@ -72,7 +74,7 @@ internal class Reader(val words: Lexicon, private val scope: CoroutineScope, pri
         if (tell(bit.text.lowercase())) hush(1600) else delay(700) } }
     fun line(text: String) { onHelp(text); say(text) }
     /** Dit la phrase sans que ce soit une aide (la mise en scène, la fête). */
-    fun say(text: String) = start(text) { if (tell(text)) hush(7000) else delay(900) }
+    fun say(text: String) = start(text) { tellAll(text) }
     private fun start(text: String, block: suspend () -> Unit) { job?.cancel(); line = text; word = -1; syllable = -1; job = scope.launch { try { block() } finally { if (line == text) { line = null; word = -1; syllable = -1 } } } }
     fun stop() { job?.cancel(); line = null; word = -1; syllable = -1; Tts.stop() }
 }
