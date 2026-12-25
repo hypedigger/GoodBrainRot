@@ -75,6 +75,35 @@ class VoiceFxTest {
         c.drop(); assertTrue(!c.speaking); assertNull(c.push(FloatArray(c.block))); assertNotNull(c)
     }
 
+    // ------------------------------------------------------------------ les déguisements
+    /** La hauteur d'une voyelle, par autocorrélation, au milieu du son. */
+    private fun pitch(x: FloatArray): Double {
+        val from = x.size / 2; val n = 4_000; val lags = 60..900
+        fun c(l: Int): Double { var s = 0.0; for (i in from until from + n) s += x[i] * x[i + l]; return s }
+        val top = lags.maxOf { c(it) }; return rate.toDouble() / lags.first { c(it) > top * 0.93 && c(it) >= c(it - 1) && c(it) >= c(it + 1) }
+    }
+    @Test fun withoutDisguiseNothingChanges() {
+        val x = vowel(280f, 1f); assertTrue(VoiceFx.speak(x, rate).pcm.contentEquals(VoiceFx.speak(x, rate, true, VoiceMask.PLAIN).pcm))
+    }
+    @Test fun theMouseIsHigherAndTheGiantLower() {
+        val x = vowel(280f, 1.2f); val p = pitch(x)
+        assertEquals(1.62, pitch(VoiceMask.MOUSE.apply(x, rate)) / p, 0.06); assertEquals(0.62, pitch(VoiceMask.GIANT.apply(x, rate)) / p, 0.04)
+        for (m in listOf(VoiceMask.MOUSE, VoiceMask.GIANT)) assertEquals(1.0, m.apply(x, rate).size / x.size.toDouble(), 0.15)   // ni pressée, ni traînante
+    }
+    /** Quelle que soit la note chantée, la voix bat au rythme fixe du robot (105 fois par seconde). */
+    @Test fun theRobotLosesTheMelody() {
+        fun beat(x: FloatArray): Double { val a = x.size / 2; var s = 0.0; var e = 0.0; for (i in a until a + 8_000) { s += x[i] * x[i + rate / 105]; e += x[i] * x[i] }; return s / e }
+        for (hz in floatArrayOf(250f, 280f, 330f)) assertTrue("$hz ${beat(VoiceMask.ROBOT.apply(vowel(hz, 1.2f), rate))}", beat(VoiceMask.ROBOT.apply(vowel(hz, 1.2f), rate)) > 0.9)
+    }
+    @Test fun everyDisguiseIsSafeToHear() {
+        for (m in VoiceMask.entries) for (s in floatArrayOf(0.02f, 0.3f, 2f)) {
+            val x = vowel(280f, s); val kept = x.copyOf(); val l = VoiceFx.speak(x, rate, true, m)
+            assertTrue("$m", l.pcm.all { it.isFinite() && abs(it) <= VoiceFx.CEILING + 1e-4f }); assertTrue("$m", x.contentEquals(kept))
+            if (s >= 0.3f) assertTrue("$m ${VoiceFx.loudness(l.pcm, rate)}", VoiceFx.loudness(l.pcm, rate) in 0.08f..0.16f)
+        }
+    }
+    @Test fun allVoicesComeBackToTheChilds() { var m = VoiceMask.PLAIN; repeat(VoiceMask.KEPT.size) { m = m.next() }; assertEquals(VoiceMask.PLAIN, m) }
+
     // ------------------------------------------------------------------ extraits à écouter (seulement si les fichiers sont là)
     /** Dossier local (jamais commité) : des .wav 16 bits mono en entrée, ce que la mascotte répète en sortie. */
     @Test fun writesExtractsToListenTo() {
