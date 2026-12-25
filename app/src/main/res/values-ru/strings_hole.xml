@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="activity_hole">Ямка-обжорка</string>
-    <string name="place_hole">Бездонная ямка</string>
     <string name="hole_place_castle">Городок у замка</string>
     <string name="hole_place_beach">Пляж с маяком</string>
     <string name="hole_place_farm">Ферма с мельницей</string>

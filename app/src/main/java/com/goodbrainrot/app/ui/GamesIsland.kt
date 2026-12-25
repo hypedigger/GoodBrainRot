@@ -200,8 +200,8 @@ private const val CALLOUT_RIGHT = 792f
  */
 private class IslandPlace(
     val route: String,
-    val placeRes: Int,
-    val gameRes: Int,
+    /** Le nom du jeu : le même sur l'île, dans le jeu et dans les trophées. */
+    val nameRes: Int,
     val iconRes: Int,
     val tint: Color,
     val tipX: Float, val tipY: Float,
@@ -217,33 +217,29 @@ private fun rememberOpenPlaces(): BooleanArray {
 }
 
 private val HOME_PLACES = listOf(
-    IslandPlace(Routes.SHMUP, R.string.place_airport, R.string.activity_shmup, R.drawable.ic_shmup, Color(0xFFFFD5DB), 212f, 250f, 215f, 318f, 100f, -1, 200f, 325f),
-    IslandPlace(Routes.VROUM, R.string.place_circuit, R.string.activity_vroum, R.drawable.ic_vroum, Color(0xFFFFE6A6), 612f, 228f, 610f, 385f, 130f, 1, 745f, 400f),
+    IslandPlace(Routes.SHMUP, R.string.activity_shmup, R.drawable.ic_shmup, Color(0xFFFFD5DB), 212f, 250f, 215f, 318f, 100f, -1, 200f, 325f),
+    IslandPlace(Routes.VROUM, R.string.activity_vroum, R.drawable.ic_vroum, Color(0xFFFFE6A6), 612f, 228f, 610f, 385f, 130f, 1, 745f, 400f),
     // (au centre de l'île : son étiquette y reste, un trait vers une colonne traverserait la piste ou le circuit)
-    IslandPlace(Routes.STARS, R.string.place_observatory, R.string.activity_stars, R.drawable.ic_star, Color(0xFFDCD5FF), 425f, 396f, 425f, 500f, 110f, 0, 425f, 396f),
-    IslandPlace(Routes.GARDEN, R.string.place_zen_garden, R.string.activity_garden, R.drawable.ic_garden, Color(0xFFD3F0C8), 200f, 622f, 195f, 720f, 125f, -1, 150f, 720f),
-    IslandPlace(Routes.BUBBLES, R.string.place_lagoon, R.string.activity_bubbles, R.drawable.ic_bubbles, Color(0xFFCCEBFF), 590f, 624f, 590f, 760f, 140f, 1, 690f, 760f),
-    IslandPlace(Routes.BOAT, R.string.place_port, R.string.activity_boat, R.drawable.ic_boat, Color(0xFFC4ECE8), 335f, 912f, 300f, 1010f, 120f, -1, 250f, 1000f),
-    IslandPlace(Routes.TROPHIES, R.string.place_lighthouse, R.string.trophies_title, R.drawable.ic_trophy, Color(0xFFFFEBB0), 695f, 892f, 695f, 1040f, 80f, 1, 700f, 1020f),
-    IslandPlace(Routes.JELLY, R.string.place_jelly, R.string.activity_jelly, R.drawable.ic_jelly, Color(0xFFFFE0B8), 105f, 1090f, 100f, 1160f, 110f, -1, 100f, 1140f)
+    IslandPlace(Routes.STARS, R.string.activity_stars, R.drawable.ic_star, Color(0xFFDCD5FF), 425f, 396f, 425f, 500f, 110f, 0, 425f, 396f),
+    IslandPlace(Routes.GARDEN, R.string.activity_garden, R.drawable.ic_garden, Color(0xFFD3F0C8), 200f, 622f, 195f, 720f, 125f, -1, 150f, 720f),
+    IslandPlace(Routes.BUBBLES, R.string.activity_bubbles, R.drawable.ic_bubbles, Color(0xFFCCEBFF), 590f, 624f, 590f, 760f, 140f, 1, 690f, 760f),
+    IslandPlace(Routes.BOAT, R.string.activity_boat, R.drawable.ic_boat, Color(0xFFC4ECE8), 335f, 912f, 300f, 1010f, 120f, -1, 250f, 1000f),
+    IslandPlace(Routes.TROPHIES, R.string.trophies_title, R.drawable.ic_trophy, Color(0xFFFFEBB0), 695f, 892f, 695f, 1040f, 80f, 1, 700f, 1020f),
+    IslandPlace(Routes.JELLY, R.string.activity_jelly, R.drawable.ic_jelly, Color(0xFFFFE0B8), 105f, 1090f, 100f, 1160f, 110f, -1, 100f, 1140f)
 )
 /** Lieux de l'île principale ; les suivants de [PLACES] sont sur l'île d'à côté, puis sur l'île aux merveilles. */
 private val HOME = HOME_PLACES.size
-/** Nom du lieu (pas du jeu) de chaque emplacement de l'île d'à côté, dans l'ordre de EastWorld.Slot. */
-private val EAST_NAMES = intArrayOf(R.string.place_snow, R.string.place_star_tower, R.string.place_arena, R.string.place_toy_town, R.string.place_meadow, R.string.place_floating)
-/** Les mêmes, pour l'île aux merveilles, dans l'ordre de WonderWorld.Slot (0 : ce jeu n'existe pas encore). */
-private val WONDER_NAMES = intArrayOf(R.string.place_dragon, R.string.place_broom, R.string.place_duel, R.string.place_workshop, R.string.place_hole)
 /**
  * L'île d'à côté : un jeu y a sa place dès qu'il est dans le menu des jeux ([hubChildren]) et que sa route est celle d'un
  * emplacement de [com.goodbrainrot.app.ui.island.EastWorld.Slot]. Rien d'autre à écrire ; un jeu absent ne laisse ni étiquette ni trou.
  */
 private val EAST_PLACES = hubChildren(Routes.HUB_GAMES).mapNotNull { e ->
     val s = com.goodbrainrot.app.ui.island.EastWorld.slotOf(e.route) ?: return@mapNotNull null
-    IslandPlace(e.route, EAST_NAMES[s.ordinal], e.labelRes, e.iconRes ?: R.drawable.ic_star, Color(0xFFFFE6A6), 0f, 0f, 0f, 0f, 0f, if (s.x < 0f) -1 else 1, 0f, 0f)
+    IslandPlace(e.route, e.labelRes, e.iconRes ?: R.drawable.ic_star, Color(0xFFFFE6A6), 0f, 0f, 0f, 0f, 0f, if (s.x < 0f) -1 else 1, 0f, 0f)
 }
 private val WONDER_PLACES = hubChildren(Routes.HUB_GAMES).mapNotNull { e ->
-    val s = com.goodbrainrot.app.ui.island.WonderWorld.slotOf(e.route)?.takeIf { WONDER_NAMES[it.ordinal] != 0 } ?: return@mapNotNull null
-    IslandPlace(e.route, WONDER_NAMES[s.ordinal], e.labelRes, e.iconRes ?: R.drawable.ic_star, Color(0xFFE4D6FF), 0f, 0f, 0f, 0f, 0f, if (s.x < 0f) -1 else 1, 0f, 0f)
+    val s = com.goodbrainrot.app.ui.island.WonderWorld.slotOf(e.route) ?: return@mapNotNull null
+    IslandPlace(e.route, e.labelRes, e.iconRes ?: R.drawable.ic_star, Color(0xFFE4D6FF), 0f, 0f, 0f, 0f, 0f, if (s.x < 0f) -1 else 1, 0f, 0f)
 }
 private val PLACES = HOME_PLACES + EAST_PLACES + WONDER_PLACES
 /** Île du lieu [i] : 0 l'île aux jeux, 1 l'île d'à côté, 2 l'île aux merveilles ; et son emplacement là-bas (-1 sur la première). */
@@ -1354,8 +1350,7 @@ private fun IslandPill(
     val ptrH = with(dens) { 7.dp.toPx() } * scale
     val ptrW = with(dens) { 16.dp.toPx() } * scale
     val shape = RoundedCornerShape(50)
-    val label = stringResource(place.placeRes)
-    val a11y = label + " — " + stringResource(place.gameRes)
+    val label = stringResource(place.nameRes)
     val pointer = remember { Path() }
     val interaction = remember { MutableInteractionSource() }
     val pressed by interaction.collectIsPressedAsState()
@@ -1378,7 +1373,7 @@ private fun IslandPill(
                     .background(fill)
                     .border(1.dp, if (selected) Color(0x66FFFFFF) else Color(0x1A5D4E6D), shape)
                     .clickable(interactionSource = interaction, indication = null, onClick = onClick)
-                    .semantics { role = Role.Button; contentDescription = a11y }
+                    .semantics { role = Role.Button; contentDescription = label }
                     .padding(start = 5.dp * scale, end = 11.dp * scale, top = 4.dp * scale, bottom = 4.dp * scale)
             ) {
                 Image(
@@ -1555,12 +1550,12 @@ private fun EastCards(places: List<Int>, selected: Int, modifier: Modifier, onTa
             maxItemsInEachRow = if (androidx.compose.ui.platform.LocalConfiguration.current.let { it.screenWidthDp > it.screenHeightDp }) 6 else 2
         ) {
             for (i in places) {
-                val shape = RoundedCornerShape(26.dp); val name = stringResource(PLACES[i].placeRes); val game = stringResource(PLACES[i].gameRes)
+                val shape = RoundedCornerShape(26.dp); val name = stringResource(PLACES[i].nameRes)
                 androidx.compose.foundation.layout.Column(
                     horizontalAlignment = Alignment.CenterHorizontally,
                     modifier = Modifier.width(132.dp).shadow(7.dp, shape, clip = false, spotColor = Color(0x66000000)).clip(shape)
                         .background(if (i == selected) PILL_RED else Color(0xF5FFFFFF)).clickable { onTap(i) }
-                        .semantics { role = Role.Button; contentDescription = "$name — $game" }.padding(horizontal = 8.dp, vertical = 12.dp)
+                        .semantics { role = Role.Button; contentDescription = name }.padding(horizontal = 8.dp, vertical = 12.dp)
                 ) {
                     Image(painterResource(PLACES[i].iconRes), null, Modifier.size(66.dp))
                     Spacer(Modifier.height(6.dp))

@@ -371,7 +371,7 @@ def build():
             add(lang, "soft", "digit", str(n), say=word.capitalize() + ".", source="count")
         for r in sorted(k for k in s if k.startswith(("ball_w_", "hole_w_"))):   # « Roulacolle », « Le trou gourmand » : le nom de chaque objet ramassé
             add(lang, "soft", "name", s[r], source=r)
-        for r in ("wing_how", "wing_fire", "wing_door", "wing_cage", "wing_free", "wing_beacon"):   # « Ailes de braise » : les consignes
+        for r in ("wing_how", "wing_fire", "wing_door", "wing_cage", "wing_free", "wing_beacon"):   # « Le vol du dragon » : les consignes
             add(lang, "soft", "prompt", s[r], source=r)
         for r in ("marble_help_build", "marble_help_puzzle", "marble_help_notes", "marble_retry"):   # « La machine à billes » : les consignes
             add(lang, "soft", "prompt", s[r], source=r)
@@ -381,8 +381,8 @@ def build():
             add(lang, "soft", "name" if r.count("_") == 1 or r == "mu_polar_bear" else "prompt", s[r], source=r)
         for r in sorted(k for k in s if k.startswith("house_w_")):       # la maison de BrainRot : le nom de chaque meuble
             add(lang, "soft", "name", s[r], source=r)
-        # « Les Copains Boing » : le titre, les mots du match, et chaque pouvoir gagné ou renforcé
-        for r in ("activity_arena", "arena_hop", "arena_go", "arena_won", "arena_lost", "arena_grown"):
+        # « Les Copains Boing » : les mots du match, et chaque pouvoir gagné ou renforcé
+        for r in ("arena_hop", "arena_go", "arena_won", "arena_lost", "arena_grown"):
             add(lang, "soft", "prompt", s[r], source=r)
         for r in sorted(k for k in s if k.startswith("arena_p_")):
             for t in ("arena_new_power", "arena_stronger"):
@@ -413,7 +413,6 @@ def build():
             for x, y in listed:
                 say = s[r].replace("%1$d", number_word(lang, x)).replace("%2$d", number_word(lang, y))
                 add(lang, "soft", "prompt", s[r].replace("%1$d", str(x)).replace("%2$d", str(y)), say=normalize(say[0].upper() + say[1:] if say[0] != "¿" else "¿" + say[1].upper() + say[2:]), source=f"{r}:{x},{y}")
-        add(lang, "soft", "prompt", s["toss_which"], source="toss_which")   # « Le grand lancer » : la question de fin
         for r in sorted(k for k in s if k.startswith("body_say_")):         # « Le voyage dans le corps » : ce que fait chaque organe
             add(lang, "soft", "prompt", s[r], source=r)
         for r in ("mouth", "throat", "stomach", "intestine", "blood", "heart", "lungs", "brain"):

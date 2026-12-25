@@ -85,8 +85,9 @@ internal class ToyLight {
 }
 
 internal class ToyRenderer(private val scene: ToyScene, private val cache: ToyCache? = null) : GLSurfaceView.Renderer {
-    /** Appareil trop lent une dizaine de secondes : la scène se dessine un cran moins fine, puis s'étire à l'écran. */
-    private var slow = 0; private var level = 0; private var sharpen = false
+    /** Finesse de la scène, voir [ToyLevel] : elle suit le temps de dessin mesuré, et l'appareil la retrouve à la visite suivante. */
+    @Volatile var level = 0
+    private var slow = 0; private var quick = 0; private var ups = 0; private var frameNo = 0; private var sharpen = false
     @Volatile var failed = false; private set
     /** Vrai dès que des images complètes sont à l'écran. */
     @Volatile var ready = false; private set
@@ -142,7 +143,7 @@ internal class ToyRenderer(private val scene: ToyScene, private val cache: ToyCa
             if (!gfx.sized) {
                 // nouvelle taille : une image de travail à la fois, jamais plus de quelques millisecondes d'affilée ;
                 // simple changement de finesse en jeu : d'un coup, pour ne pas montrer d'image vide
-                val all = sharpen; val t0 = System.nanoTime(); val s = sizing ?: gfx.resize(w, h, SHARP[level]).also { sizing = it }
+                val all = sharpen; val t0 = System.nanoTime(); val s = sizing ?: gfx.resize(w, h, level).also { sizing = it }
                 while (s.isNotEmpty() && (all || System.nanoTime() - t0 < 5_000_000L)) s.removeFirst()()
                 if (s.isNotEmpty()) { clear(); return }
                 sizing = null; sharpen = false
@@ -152,20 +153,41 @@ internal class ToyRenderer(private val scene: ToyScene, private val cache: ToyCa
             last = now
             gfx.time += dt
             scene.update(dt, w.toFloat() / h, gfx)
+            // une image sur vingt, on attend la carte graphique pour connaître le vrai temps de travail
+            val probe = shown > 20 && ++frameNo % 20 == 0; var t0 = 0L
+            if (probe) { GLES30.glFinish(); t0 = System.nanoTime() }
             gfx.frame(scene, dt)
+            if (probe) { GLES30.glFinish(); adapt((System.nanoTime() - t0) / 1e6f) }
             if (backAt != 0L) { Log.i(TAG, "back after a pause: first image drawn in ${(System.nanoTime() - backAt) / 1_000_000} ms"); backAt = 0L }
         } catch (t: Throwable) { Log.e(TAG, "frame", t); failed = true }
         if (++shown == 3) { ready = true; Log.i(TAG, "ready ${(System.nanoTime() - born) / 1_000_000} ms after the surface") }
         stN++; if (stT == 0L) stT = now
         if (now - stT > 5_000_000_000L) {
-            val fps = stN * 1e9f / (now - stT); Log.i(TAG, "%.1f fps %dx%d x%.2f, objects %s, thousands of triangles %s (shadow, far, scene)".format(java.util.Locale.ROOT, fps, w, h, SHARP[level], gfx.draws.joinToString("+"), gfx.tris.joinToString("+") { "${it / 1000}" })); stN = 0; stT = now
-            slow = if (fps < 40f && !FramePacer.calm) slow + 1 else 0
-            if (slow == 2) { slow = 0; if (level < SHARP.size - 1) { level++; sharpen = true; gfx.sized = false } }
+            val fps = stN * 1e9f / (now - stT); Log.i(TAG, "%.1f fps %dx%d x%.2f, objects %s, thousands of triangles %s (shadow, far, scene)".format(java.util.Locale.ROOT, fps, w, h, ToyLevel.SCALE[level], gfx.draws.joinToString("+"), gfx.tris.joinToString("+") { "${it / 1000}" })); stN = 0; stT = now
         }
+    }
+    /** Moins d'une seconde trop lente suffit pour alléger ; il faut plusieurs secondes très à l'aise pour affiner, et une seule fois. */
+    private fun adapt(ms: Float) {
+        if (ms > 12.5f) { slow += if (ms > 24f) 2 else 1; quick = 0 } else if (ms < 5f) { quick++; slow = 0 } else { slow = max(0, slow - 1); quick = 0 }
+        val to = if (slow >= 3 && level < ToyLevel.LAST) level + 1 else if (quick >= 12 && level > 0 && ups < 1) { ups++; level - 1 } else return
+        Log.i(TAG, "level $level -> $to ($ms ms)"); slow = 0; quick = 0; level = to; sharpen = true; gfx.sized = false
     }
     private fun clear() { GLES30.glBindFramebuffer(GLES30.GL_FRAMEBUFFER, 0); GLES30.glClearColor(0.13f, 0.12f, 0.3f, 1f); GLES30.glClear(GLES30.GL_COLOR_BUFFER_BIT) }
 
-    companion object { const val TAG = "Toy"; private val SHARP = floatArrayOf(1f, 0.8f, 0.62f) }
+    companion object { const val TAG = "Toy" }
+}
+
+/** Les niveaux de finesse, du plus beau au plus léger ; le dernier qui convenait à cet appareil est gardé d'une visite à l'autre. */
+internal object ToyLevel {
+    val SCALE = floatArrayOf(1f, 0.82f, 0.70f, 0.60f, 0.50f)
+    val SAMPLES = intArrayOf(4, 4, 2, 2, 0)
+    /** Part des coques de fourrure dessinées. */
+    val FUR = floatArrayOf(1f, 0.85f, 0.70f, 0.55f, 0.45f)
+    const val LAST = 4
+    private fun modest(c: Context): Boolean { val a = c.getSystemService(Context.ACTIVITY_SERVICE) as? android.app.ActivityManager ?: return false; val i = android.app.ActivityManager.MemoryInfo(); a.getMemoryInfo(i); return a.isLowRamDevice || i.totalMem < 4_300_000_000L }
+    private fun prefs(c: Context) = c.getSharedPreferences("toybox", Context.MODE_PRIVATE)
+    fun recall(c: Context): Int = prefs(c).getInt("level", -1).let { if (it in 0..LAST) it else if (modest(c)) 2 else 0 }
+    fun keep(c: Context, level: Int) = prefs(c).edit().putInt("level", level).apply()
 }
 
 private class Prog(val id: Int) {
@@ -277,14 +299,17 @@ internal class ToyGfx {
         return t[0]
     }
 
-    /** [k] : finesse de la scène ; seul l'assemblage final est à la taille de l'écran. */
-    fun resize(nw: Int, nh: Int, k: Float): ArrayDeque<() -> Unit> { val q = ArrayDeque<() -> Unit>(); q.addLast {
+    /** Niveau de finesse en cours (voir [ToyLevel]) : une scène peut alléger ses objets avec lui. */
+    var level = 0; private set
+    /** Seul l'assemblage final est à la taille de l'écran. */
+    fun resize(nw: Int, nh: Int, lv: Int): ArrayDeque<() -> Unit> { val q = ArrayDeque<() -> Unit>(); q.addLast {
+        level = lv; val k = ToyLevel.SCALE[lv]
         fullW = nw; fullH = nh; w = max(2, (nw * k).toInt()); h = max(2, (nh * k).toInt())
         if (fbs[0] != 0) { GLES30.glDeleteFramebuffers(8, fbs, 0); GLES30.glDeleteTextures(8, tex, 0); GLES30.glDeleteRenderbuffers(4, rbs, 0) }
         GLES30.glGenFramebuffers(8, fbs, 0); GLES30.glGenTextures(8, tex, 0); GLES30.glGenRenderbuffers(4, rbs, 0)
         // 0 net (multi-échantillonné), 1 net résolu, 2-3 lointain, 4-5 lueur proche, 6-7 lueur large
         val dv = intArrayOf(1, 1, 3, 3, 4, 4, 12, 12)
-        val m = IntArray(1); GLES30.glGetIntegerv(GLES30.GL_MAX_SAMPLES, m, 0); samples = m[0].coerceAtMost(4)
+        val m = IntArray(1); GLES30.glGetIntegerv(GLES30.GL_MAX_SAMPLES, m, 0); samples = m[0].coerceAtMost(ToyLevel.SAMPLES[lv])
         for (i in 0..7) { tw[i] = max(2, w / dv[i]); th[i] = max(2, h / dv[i]) }
         }
         for (i in 0..7) q.addLast {
@@ -419,7 +444,8 @@ internal class ToyGfx {
         val p = begin(P_FUR)
         GLES30.glUniformMatrix4fv(p.u("uModel"), 1, false, model, 0); GLES30.glUniform4fv(p.u("uBone"), rig.n * 3, rig.rows, 0)
         look(p); GLES30.glUniform1f(p.u("uFurScale"), scale); GLES30.glUniform3fv(p.u("uSway"), 1, sway, 0)
-        for (i in 0..layers) { GLES30.glUniform4f(p.u("uShell"), i / layers.toFloat(), length, 0f, droop); put(m) }
+        val n = max(5, Math.round(layers * ToyLevel.FUR[level]))
+        for (i in 0..n) { GLES30.glUniform4f(p.u("uShell"), i / n.toFloat(), length, 0f, droop); put(m) }
         rest()
     }
 

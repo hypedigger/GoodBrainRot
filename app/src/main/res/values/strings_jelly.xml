@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="activity_jelly">The Gumbeasties</string>
-    <string name="place_jelly">Gumbeasties</string>
     <string name="jelly_level">Level %1$d</string>
     <string name="jelly_calm">Calm mode</string>
     <string name="jelly_next">Next</string>

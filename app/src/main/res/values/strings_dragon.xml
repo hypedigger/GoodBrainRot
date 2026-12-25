@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="activity_dragon">Ember Wings</string>
+    <string name="activity_dragon">Dragon Flight</string>
     <string name="wing_l0">The valley of bridges</string>
     <string name="wing_l1">The giant forest</string>
     <string name="wing_l2">The ice peaks</string>
@@ -23,5 +23,4 @@
     <string name="wing_free">It’s free! It’s coming with us.</string>
     <string name="wing_beacon">Light the great fire!</string>
     <string name="wing_medals">Medals</string>
-    <string name="place_dragon">Dragon’s nest</string>
 </resources>

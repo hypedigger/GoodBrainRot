@@ -56,14 +56,13 @@ internal object SlingSound {
     fun drill() = run { bank("gt_mini_cut", 3, 0.7f, 1.1f, 2) }
     fun turn() = run { bank("gt_axe_swing", 3, 0.9f, 1.15f, 2) }
     fun boing(k: Float) = run { if (gap("boing", 60)) bank("gz_bamboo", 4, 0.6f + 0.4f * k, 0.55f, 2) }
-    fun slowmo() = run { bank("gz_slowmo", 2, 0.75f, 1f, 3) }
     fun ground(k: Float) = run { if (gap("ground", 45)) Sfx.playEx("vv_land", 0.2f + 0.5f * k, 0.8f + 0.4f * Random.nextFloat(), 0) }
 
     /** Le [n]-ième cube compté : une note de plus en plus haute. */
-    fun count(n: Int, soft: Boolean) = run {
+    fun count(n: Int) = run {
         val scale = doubleArrayOf(523.25, 587.33, 659.26, 783.99, 880.0)
         val i = (n - 1) % 15
-        SoundEngine.playXylo(scale[i % 5] * (1 shl (i / 5)), 260, if (soft) 0.22f else 0.42f)
+        SoundEngine.playXylo(scale[i % 5] * (1 shl (i / 5)), 220, 0.42f)
     }
     fun party() = run { SoundEngine.playMagic() }
     fun win() = run { SoundEngine.playVictory() }

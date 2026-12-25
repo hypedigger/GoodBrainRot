@@ -184,6 +184,9 @@ object Tts {
         return if (name in clips(lang)) "$CLIP_ROOT/$lang/$name.ogg" else null
     }
 
+    /** [text] existe-t-il dans nos voix enregistrées ? Sinon c'est la voix de l'appareil qui le dirait. */
+    fun recorded(text: String): Boolean { val names = clips(clipLang()); val key = clipKey(text); return Voice.values().any { "${it.prefix}_$key" in names } }
+
     /** Joue l'enregistrement de [text] s'il existe ; renvoie false sinon (ou si la lecture ne démarre pas). */
     private fun playClip(text: String, voice: Voice?, story: Narration? = null): Boolean {
         val ctx = appContext ?: return false
