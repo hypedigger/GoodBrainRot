@@ -203,7 +203,7 @@ internal class DuelScene(private val stage: DuelStage) : GLSurfaceView.Renderer 
         if (finW == viewW && finH == viewH) return
         if (finW != 0) { GLES20.glDeleteFramebuffers(2, fin, 0); GLES20.glDeleteRenderbuffers(2, finRb, 0); GLES20.glDeleteTextures(1, finTex, 0) }
         finW = viewW; finH = viewH
-        val most = IntArray(1); GLES20.glGetIntegerv(GLES30.GL_MAX_SAMPLES, most, 0); val n = min(4, most[0])
+        val most = IntArray(1); GLES20.glGetIntegerv(GLES30.GL_MAX_SAMPLES, most, 0); val n = min(if (finW.toLong() * finH > 3_000_000L) 2 else 4, most[0])
         GLES20.glGenFramebuffers(2, fin, 0); GLES20.glGenRenderbuffers(2, finRb, 0); GLES20.glBindFramebuffer(GLES20.GL_FRAMEBUFFER, fin[0])
         for ((k, f) in intArrayOf(GLES30.GL_RGBA8, GLES30.GL_DEPTH_COMPONENT24).withIndex()) { GLES20.glBindRenderbuffer(GLES20.GL_RENDERBUFFER, finRb[k]); GLES30.glRenderbufferStorageMultisample(GLES20.GL_RENDERBUFFER, n, f, finW, finH); GLES20.glFramebufferRenderbuffer(GLES20.GL_FRAMEBUFFER, DROP[k], GLES20.GL_RENDERBUFFER, finRb[k]) }
         check(GLES20.glCheckFramebufferStatus(GLES20.GL_FRAMEBUFFER) == GLES20.GL_FRAMEBUFFER_COMPLETE) { "final buffer" }
