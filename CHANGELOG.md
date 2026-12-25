@@ -1,5 +1,9 @@
 # Nouveautés — GoodBrainRot
 
+## 8.5 — 2026-12-25
+- **Nouveau, Le concert :** dans Musique. L'enfant joue la mélodie sur scène, et cinq animaux l'accompagnent avec de vrais instruments enregistrés. La touche à jouer s'allume, l'orchestre attend toujours l'enfant, et tous les morceaux se jouent tout de suite, sans leçon à faire avant.
+- **Mine de rien :** ses propres bruits : les outils, la roche, les cristaux, le wagonnet, les coffres et les os. Les poutres de la galerie ne scintillent plus sur tablette.
+
 ## 8.4 — 2026-12-25
 - **Nouveau jeu, Mine de rien :** un mineur casse les blocs de sa galerie, trouve des cristaux, des coffres et des os qui complètent un squelette. Le wagonnet emporte les trésors ; les outils et la galerie changent en descendant. Score, records, et on rejoue tout de suite.
 - **Guitares :** les boutons servent enfin. On les tourne et le son change tout de suite : saturation, écho, tremblement, tourbillon, scintillement, « ouah ». Une tirette rend le son plus brillant ou plus rond. Les réglages sont gardés pour chaque guitare.
