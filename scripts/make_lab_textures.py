@@ -100,17 +100,6 @@ def small():
     # painted plaster rock: brush lines, lumps, pits and cracks
     a = fbm(u, v, 3, 3, 6, 61); q = u + 0.05 * a; p = v + 0.05 * fbm(u, v, 3, 3, 4, 71); rd = norm(fbm(q, p, 4, 4, 6, 81, ridge=True)); f1, f2, c = cells(q, p, 9, 5); pit = 1 - st(0.10, 0.35, cells(q, p, 34, 8)[0]); crack = 1 - st(0.0, 0.05, f2 - f1)
     h = norm(0.55 * rd + 0.32 * norm(a) + 0.16 * c + 0.22 * norm(fbm(u, v, 20, 20, 4, 91)) - 0.16 * pit - 0.10 * crack); tile("rock", h, 3.6)
-    # foam: bubbles of three sizes, each one a dome, thin walls between them
-    wx = u + 0.006 * fbm(u, v, 8, 8, 2, 101); wy = v + 0.006 * fbm(u, v, 8, 8, 2, 103)
-    # round domes: a tight froth of small bubbles, some larger ones, a few big ones alone
-    def dome(per, seed, keep, fat, a, b):
-        g = rng(seed).random((per, per, 4)); x = (a % 1) * per; y = (b % 1) * per; i = np.floor(x).astype(int); j = np.floor(y).astype(int); best = np.zeros(x.shape); rim = np.zeros(x.shape)
-        for dj in (-1, 0, 1):
-            for di in (-1, 0, 1):
-                ci = (i + di) % per; cj = (j + dj) % per; R = fat * (0.55 + 0.45 * g[cj, ci, 3]) * (g[cj, ci, 2] < keep); d = np.hypot(i + di + 0.5 + (g[cj, ci, 0] - 0.5) * 0.8 - x, j + dj + 0.5 + (g[cj, ci, 1] - 0.5) * 0.8 - y); q = d / np.maximum(R, 1e-4); h = np.where(q < 1, np.sqrt(np.clip(1 - q * q, 0, 1)) * R, 0); best = np.maximum(best, h)
-        return best / fat
-    A = dome(92, 111, 1.0, 0.72, wx, wy); B = dome(44, 113, 0.60, 0.62, wx, wy); C = dome(19, 117, 0.26, 0.40, wx, wy); D = dome(150, 119, 1.0, 0.75, wx, wy)
-    H = 0.30 * A + 0.10 * D; H = np.maximum(H, 0.62 * B * (B > 0) + 0.02); H = np.maximum(H, 0.95 * C + 0.10 * A * (C <= 0)); H = H + 0.12 * norm(fbm(u, v, 5, 5, 4, 107)); H = ndi.gaussian_filter(H, 0.55, mode="wrap"); tile("foam", norm(H, 0.5, 99.8), 2.6, np.clip(0.25 + 0.85 * norm(H, 0.5, 99.8) ** 0.7, 0, 1), 92)
     # paper / felt: crossed fibres
     F = np.zeros((N, N)); r = rng(12)
     for k in range(7):
@@ -126,7 +115,23 @@ def small():
     # moss: tufts
     t1, _, tc = cells(u, v, 30, 8); t2, _, td = cells(u, v, 71, 9); h = norm((1 - t1) * (0.6 + 0.4 * tc) + 0.7 * (1 - t2) * (0.5 + 0.5 * td) + 0.7 * norm(fbm(u, v, 6, 6, 5, 171))); tile("moss", h, 3.4, 0.6 * h + 0.4 * norm(fbm(u, v, 5, 5, 5, 177)))
 
+def froth():
+    """Real packed bubbles of mixed sizes: big ones first, smaller ones in what is left; each pixel belongs to the bubble that covers it best."""
+    from scipy.spatial import cKDTree
+    n = 1024; r = rng(211); free = np.full((n, n), 99.0); P = []; Q = []; yy, xx = np.mgrid[0:n, 0:n]
+    for R, want in ((31, 5), (25, 12), (20, 34), (16, 80), (12.5, 190), (9.5, 480), (7.2, 1300), (5.4, 3600), (4.1, 9000)):
+        for _ in range(want):
+            for _t in range(14):
+                x, y = int(r.integers(n)), int(r.integers(n))
+                if free[y, x] > R * 0.93: break
+            else: continue
+            k = R * (0.9 + 0.2 * r.random()); P.append((x, y)); Q.append(k); w = int(k + 34); X = (np.arange(x - w, x + w + 1)) % n; Y = (np.arange(y - w, y + w + 1)) % n; d = np.hypot(np.arange(-w, w + 1)[None], np.arange(-w, w + 1)[:, None]) - k; ix = np.ix_(Y, X); free[ix] = np.minimum(free[ix], d)
+    P = np.array(P, float); Q = np.array(Q); print("froth", len(P)); T = cKDTree(P, boxsize=n); d, i = T.query(np.stack([xx.ravel(), yy.ravel()], 1), k=14); w = d * d - (Q[i] * 1.12) ** 2; o = np.argsort(w, 1)[:, :2]; m = np.arange(n * n); b0 = i[m, o[:, 0]]; w0 = w[m, o[:, 0]]; w1 = w[m, o[:, 1]]; d0 = d[m, o[:, 0]]; R = Q[b0] * 1.12
+    wall = np.clip((w1 - w0) / (2.2 * R * R) * 2.2, 0, 1).reshape(n, n); dome = np.sqrt(np.clip(1 - (d0 / (R * 1.25)) ** 2, 0, 1)).reshape(n, n); lift = R.reshape(n, n); H = lift * dome * 1.0 + 0.5 * lift * np.clip(wall * 3, 0, 1) ** 0.5; H = ndi.gaussian_filter(H, 0.7, mode="wrap"); g = slope(H, 0.62); B = np.clip(np.clip(wall * 2.4, 0, 1) ** 0.6 * (0.35 + 0.65 * dome), 0, 1); B = ndi.gaussian_filter(B, 0.5, mode="wrap")
+    out("froth", [g[0], g[1], B], 90); q = np.stack([g[0], g[1], B], -1).reshape(512, 2, 512, 2, 3).mean((1, 3)); out("foam", [q[..., 0], q[..., 1], q[..., 2]], 90)
+
 if __name__ == "__main__":
     os.makedirs(OUT, exist_ok=True)
     if not ONLY or "bench" in ONLY: bench()
     if not ONLY or "small" in ONLY: small()
+    if not ONLY or "froth" in ONLY: froth()
