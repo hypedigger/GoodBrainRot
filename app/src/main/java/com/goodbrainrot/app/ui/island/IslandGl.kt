@@ -21,6 +21,7 @@ import kotlin.math.abs
 import kotlin.math.atan2
 import kotlin.math.cos
 import kotlin.math.exp
+import kotlin.math.floor
 import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.pow
@@ -184,11 +185,22 @@ internal class IslandRenderer(private val sync: IslandSync) : GLSurfaceView.Rend
     private val pr = FloatArray(PN); private val pg = FloatArray(PN); private val pb = FloatArray(PN); private val pCell = IntArray(PN)
     private var pNext = 0
     /** L'île d'à côté (nulle tant qu'elle n'est pas prête, ou sans aucun jeu à y mettre). */
-    private var east: EastScene? = null
-    @Volatile private var eastModel: EastModel? = null
-    @Volatile private var eastWanted = 0
-    private var texEast = 0; private var texEastOf: EastModel? = null; private var texEastGen = -1
-    private var mainSeen = true; private var eastSeen = false
+    private inner class Dock(val n: Int, val x: Float, val z: Float, val seam: Float, val done: (Int) -> IsleModel?, val make: (Int) -> IsleModel, val stage: (IsleModel) -> IsleScene) {
+        var scene: IsleScene? = null
+        @Volatile var model: IsleModel? = null
+        @Volatile var wanted = 0
+        var tex = 0; var texOf: IsleModel? = null; var texGen = -1
+        var seen = false
+    }
+    private val docks = arrayOf(
+        Dock(1, EastWorld.X, EastWorld.Z, EastWorld.SEAM, { EastModel.ready(it) }, { EastModel.obtain(it) }, { EastScene(it as EastModel, sync) }),
+        Dock(2, WonderWorld.X, WonderWorld.Z, WonderWorld.SEAM, { WonderModel.ready(it) }, { WonderModel.obtain(it) }, { WonderScene(it as WonderModel, sync) }))
+    /** La mer en bandes : jusqu'à la première couture, entre les deux, au-delà de la première, au-delà de la seconde. */
+    private val seas = arrayOf(floatArrayOf(-70f, EastWorld.SEAM), floatArrayOf(EastWorld.SEAM, WonderWorld.SEAM), floatArrayOf(EastWorld.SEAM, 90f), floatArrayOf(WonderWorld.SEAM, 110f))
+        .map { q -> IB().run { flatQuad((q[0] + q[1]) / 2f, 0f, 2f, (q[1] - q[0]) / 2f, 0f, 0f, 70f); build() } }
+    private var mainSeen = true
+    /** Île la plus proche : 0, 1 ou 2. */
+    private fun isle() = (sync.trip + 0.5f).toInt().coerceIn(0, 2)
     private var seed = 1234567
 
     // bulles du lagon
@@ -267,9 +279,11 @@ internal class IslandRenderer(private val sync: IslandSync) : GLSurfaceView.Rend
         val t0 = System.nanoTime()
         val now = SystemClock.uptimeMillis()
         val m = model
-        readyEast(m != null)
+        // (d'abord l'île où l'on est, puis l'autre : une seule se construit à la fois)
+        val dk = if (isle() == 2) docks[1] else docks[0]; val dl = if (dk === docks[0]) docks[1] else docks[0]
+        ready(dk, m != null); ready(dl, m != null && (sync.mask(dk.n) == 0 || dk.scene != null))
         val pl = lit; val pw = water; val pbb = bub; val ps = spr
-        if (m == null || (sync.trip > 0f && sync.eastMask != 0 && east == null) || failed || pl == null || pw == null || pbb == null || ps == null) {
+        if (m == null || (isle() > 0 && sync.mask(dk.n) != 0 && dk.scene == null) || failed || pl == null || pw == null || pbb == null || ps == null) {
             GLES20.glClearColor(day[IslandDay.SEA], day[IslandDay.SEA + 1], day[IslandDay.SEA + 2], 1f)
             GLES20.glClear(GLES20.GL_COLOR_BUFFER_BIT or GLES20.GL_DEPTH_BUFFER_BIT)
             return
@@ -293,9 +307,8 @@ internal class IslandRenderer(private val sync: IslandSync) : GLSurfaceView.Rend
         // caméra (même calcul que l'interface)
         val rg = sync.region
         region[0] = rg[0] * w; region[1] = rg[1] * h; region[2] = rg[2] * w; region[3] = rg[3] * h
-        cam.update(w.toFloat(), h.toFloat(), region, sync.landscape, t, intro, sync.yaw, sync.pitch, sync.labelPad, sync.reserve, sync.tiltX, sync.tiltY, if (sync.eastMask != 0) sync.trip else 0f)
-        val es = east
-        mainSeen = cam.sees(0f, 1f, 9.5f); eastSeen = es != null && (cam.sees(EastWorld.X, EastWorld.Z, 7.5f) || cam.sees(EastWorld.SEAM, 0f, 5.5f))
+        cam.update(w.toFloat(), h.toFloat(), region, sync.landscape, t, intro, sync.yaw, sync.pitch, sync.labelPad, sync.reserve, sync.tiltX, sync.tiltY, if (sync.eastMask or sync.wonderMask != 0) sync.trip else 0f)
+        mainSeen = cam.sees(0f, 1f, 9.5f); for (d in docks) d.seen = d.scene != null && (cam.sees(d.x, d.z, 7.5f) || cam.sees(d.seam, 0f, 5.5f))
 
         // lieux : rebond du lieu touché, étincelles au premier passage
         val tapAt = sync.tapAt; val tapIdx = sync.tapPlace
@@ -306,7 +319,7 @@ internal class IslandRenderer(private val sync: IslandSync) : GLSurfaceView.Rend
             burst(tp[0], tp[1] - 0.25f, tp[2], 8, 1.1f, 1f, 1f, 1f, 0.12f)
         }
         for (i in mPlace.indices) placeMatrix(i, now, mPlace[i])
-        es?.step(this, t, dt, now)
+        for (d in docks) d.scene?.step(this, t, dt, now)
         nightLights(t)
 
         GLES20.glClearColor(day[IslandDay.SEA], day[IslandDay.SEA + 1], day[IslandDay.SEA + 2], 1f)
@@ -336,7 +349,7 @@ internal class IslandRenderer(private val sync: IslandSync) : GLSurfaceView.Rend
         drawMovers(pl, m, t, now)
         drawFun(pl, m, t, now, dt)
         }
-        if (es != null && eastSeen) es.draw(this, pl, t, now)
+        for (d in docks) if (d.seen) d.scene?.draw(this, pl, t, now)
         seasonThings(pl, m, t)
         drawDolphin(pl, m, t, now)
 
@@ -360,13 +373,14 @@ internal class IslandRenderer(private val sync: IslandSync) : GLSurfaceView.Rend
         GLES20.glUniform4f(pw.u("uBoat"), boatX, boatZ, 1f, 0f)
         GLES20.glUniform1f(pw.u("uLevel"), 0f); GLES20.glUniform1f(pw.u("uLagoon"), 0f)
         GLES20.glUniformMatrix4fv(pw.u("uModel"), 1, false, ident, 0)
-        if (es == null) { m.sea.bind(gen); m.sea.draw() }
+        val e1 = docks[0].scene != null; val e2 = docks[1].scene != null
+        GLES20.glUniform1f(pw.u("uWonder"), if (e2) WonderWorld.SEAM else 999f)
+        if (!e1 && !e2) { m.sea.bind(gen); m.sea.draw() }
         else {
-            // la mer en deux moitiés : chacune connaît le relief de son île
-            es.model.seaW.bind(gen); es.model.seaW.draw()
-            GLES20.glActiveTexture(GLES20.GL_TEXTURE1); GLES20.glBindTexture(GLES20.GL_TEXTURE_2D, texEast); GLES20.glActiveTexture(GLES20.GL_TEXTURE0)
-            GLES20.glUniform4f(pw.u("uHMap"), EastWorld.SEAM, IslandModel.HMAP_Z0, 1f / IslandModel.HMAP_SX, 1f / IslandModel.HMAP_SZ)
-            es.model.seaE.bind(gen); es.model.seaE.draw()
+            // la mer en bandes : chacune connaît le relief de son île
+            seas[0].bind(gen); seas[0].draw()
+            if (e1) seaOf(pw, docks[0], if (e2) seas[1] else seas[2])
+            if (e2) seaOf(pw, docks[1], if (e1) seas[3] else seas[2])
             GLES20.glActiveTexture(GLES20.GL_TEXTURE1); GLES20.glBindTexture(GLES20.GL_TEXTURE_2D, texHeight); GLES20.glActiveTexture(GLES20.GL_TEXTURE0)
             GLES20.glUniform4f(pw.u("uHMap"), IslandModel.HMAP_X0, IslandModel.HMAP_Z0, 1f / IslandModel.HMAP_SX, 1f / IslandModel.HMAP_SZ)
         }
@@ -384,7 +398,7 @@ internal class IslandRenderer(private val sync: IslandSync) : GLSurfaceView.Rend
         GLES20.glDisableVertexAttribArray(3)
         if (mainSeen) shadowsAndGlows(t)
         rings(t)
-        if (es != null && eastSeen) es.lights(this, t)
+        for (d in docks) if (d.seen) d.scene?.lights(this, t)
         sprites.flush(gen)
         GLES20.glEnableVertexAttribArray(3)
         if (mainSeen) drawBubbles(pbb, m, t)
@@ -394,7 +408,7 @@ internal class IslandRenderer(private val sync: IslandSync) : GLSurfaceView.Rend
         GLES20.glDisableVertexAttribArray(3)
         sparks(dt)
         seasonLights(t)
-        if (mainSeen && sync.trip == 0f) twinkle(t, now, intro)
+        if (sync.trip == 0f || (sync.trip == 2f && docks[1].seen)) twinkle(t, now, intro)
         sprites.flush(gen)
         GLES20.glEnableVertexAttribArray(3)
         // montgolfière posée à l'écran, par-dessus la scène
@@ -413,24 +427,31 @@ internal class IslandRenderer(private val sync: IslandSync) : GLSurfaceView.Rend
         }
     }
 
-    /** Prépare l'île d'à côté en arrière-plan (après l'île principale), ou la remplace si les jeux présents ont changé. */
-    private fun readyEast(mainReady: Boolean) {
-        val mask = sync.eastMask
-        if (!mainReady || mask == 0) { if (mask == 0 && east != null) { east = null; sync.eastReady = false }; return }
-        var em = eastModel
+    private fun seaOf(pw: GProg, d: Dock, sea: IMesh) {
+        GLES20.glActiveTexture(GLES20.GL_TEXTURE1); GLES20.glBindTexture(GLES20.GL_TEXTURE_2D, d.tex); GLES20.glActiveTexture(GLES20.GL_TEXTURE0)
+        GLES20.glUniform4f(pw.u("uHMap"), d.seam, IslandModel.HMAP_Z0, 1f / IslandModel.HMAP_SX, 1f / IslandModel.HMAP_SZ)
+        sea.bind(gen); sea.draw()
+    }
+
+    /** Prépare l'île [d] en arrière-plan (après l'île principale), ou la remplace si les jeux présents ont changé. */
+    private fun ready(d: Dock, go: Boolean) {
+        val mask = sync.mask(d.n)
+        fun say(on: Boolean) { if (d.n == 1) sync.eastReady = on else sync.wonderReady = on }
+        if (!go || mask == 0) { if (mask == 0 && d.scene != null) { d.scene = null; say(false) }; return }
+        var em = d.model
         if (em == null || em.mask != mask) {
-            em = EastModel.ready(mask); eastModel = em
+            em = d.done(mask); d.model = em
             if (em == null) {
-                if (eastWanted != mask) {
-                    eastWanted = mask
-                    Thread({ try { eastModel = EastModel.obtain(mask) } catch (t: Throwable) { Log.e(IslandModel.TAG, "east failed", t); sync.eastMask = 0 } }, "island-east").apply { isDaemon = true; priority = Thread.NORM_PRIORITY - 1; start() }
+                if (d.wanted != mask) {
+                    d.wanted = mask
+                    Thread({ try { d.model = d.make(mask) } catch (t: Throwable) { Log.e(IslandModel.TAG, "island ${d.n} failed", t); if (d.n == 1) sync.eastMask = 0 else sync.wonderMask = 0 } }, "island-${d.n}").apply { isDaemon = true; priority = Thread.NORM_PRIORITY - 1; start() }
                 }
                 return
             }
         }
-        if (east?.model !== em) { east = EastScene(em, sync); }
-        if (texEastOf !== em || texEastGen != gen) { texEast = tex(em.heights, IslandModel.HMAP_N, false, false); texEastOf = em; texEastGen = gen }
-        sync.eastReady = true
+        if (d.scene?.model !== em) d.scene = d.stage(em)
+        if (d.texOf !== em || d.texGen != gen) { d.tex = tex(em.heights, IslandModel.HMAP_N, false, false); d.texOf = em; d.texGen = gen }
+        say(true)
     }
 
     private fun placeMatrix(i: Int, now: Long, out: FloatArray) {
@@ -806,13 +827,13 @@ internal class IslandRenderer(private val sync: IslandSync) : GLSurfaceView.Rend
     private var rgNext = 0
 
     // scintillement discret d'un élément touchable, de temps en temps
-    private var twK = -1; private var twT0 = -99f; private var nextTw = 9f
+    private var twK = -1; private var twFar = false; private var twT0 = -99f; private var nextTw = 9f
 
     // goéland perché, crabe : positions courantes (ombres)
     private var pgX = 0f; private var pgY = 0f; private var pgZ = 0f
     private var crX = 0f; private var crZ = 0f
 
-    private fun ring(x: Float, z: Float, size: Float, t: Float) {
+    internal fun ring(x: Float, z: Float, size: Float, t: Float) {
         val i = rgNext; rgNext = (rgNext + 1) % RN
         rgX[i] = x; rgZ[i] = z; rgT[i] = t; rgS[i] = size
     }
@@ -1192,15 +1213,15 @@ internal class IslandRenderer(private val sync: IslandSync) : GLSurfaceView.Rend
     private fun twinkle(t: Float, now: Long, intro: Float) {
         if (intro < 1f) return
         if (twK < 0 && t > nextTw && !sync.dragging) {
-            val n = IslandFun.TAPS.size
+            twFar = sync.trip > 1f; val n = (if (twFar) WonderWorld.TAPS else IslandFun.TAPS).size
             val k = (rnd() * n).toInt().coerceIn(0, n - 1)
-            if (age(k, now) > 6f) { twK = k; twT0 = t }
+            if (if (twFar) now - sync.wonderAt[k] > 6000L else age(k, now) > 6f) { twK = k; twT0 = t }
             nextTw = t + 5.5f + rnd() * 5f
         }
         if (twK < 0) return
         val u = (t - twT0) / 1.1f
-        if (u >= 1f) { twK = -1; return }
-        val b = IslandFun.TAPS[twK].b
+        if (u >= 1f || twFar != sync.trip > 1f) { twK = -1; return }
+        val b = (if (twFar) WonderWorld.TAPS else IslandFun.TAPS)[twK].b
         val s = 0.24f * sin(Math.PI.toFloat() * u)
         val ang = t * 2.2f
         val c = cos(ang); val sn = sin(ang)
@@ -1394,8 +1415,8 @@ internal class IslandRenderer(private val sync: IslandSync) : GLSurfaceView.Rend
         beamA = t * 1.15f
         if (day.lamp <= 0f) return
         lampN = 0
-        val es = east
-        if (es != null && sync.trip > 0.5f) { es.lamps(this, t); while (lampN < LAMPS) lamp(0f, -99f, 0f, 0.01f, 0f, 0f, 0f); return }
+        val es = isle().let { if (it > 0) docks[it - 1].scene else null }
+        if (es != null) { es.lamps(this, t); while (lampN < LAMPS) lamp(0f, -99f, 0f, 0.01f, 0f, 0f, 0f); return }
         lamp(IslandModel.TOWER_X, towerY, IslandModel.TOWER_Z, 2.7f, 3.0f, 1.9f, 0.85f)
         lamp(IslandWorld.HILL_X, IslandModel.DOME_Y + 0.45f, IslandWorld.HILL_Z + 0.35f, 2.4f, 2.8f, 1.75f, 0.8f)
         lamp(IslandWorld.LH_X, lhY, IslandWorld.LH_Z, 3.6f, 2.6f, 1.75f, 0.85f)
@@ -1409,8 +1430,8 @@ internal class IslandRenderer(private val sync: IslandSync) : GLSurfaceView.Rend
         }
     }
 
-    /** À mi-chemin entre les deux îles, les lampes de l'une s'éteignent et celles de l'autre s'allument. */
-    private fun lampFade() = min(1f, abs(sync.trip - 0.5f) * 5f)
+    /** À mi-chemin entre deux îles, les lampes de l'une s'éteignent et celles de l'autre s'allument. */
+    private fun lampFade(): Float { val u = max(0f, sync.trip); return min(1f, abs(u - floor(u) - 0.5f) * 5f) }
 
     private val moonAt = FloatArray(2); private val moonTo = FloatArray(2)
 
@@ -1687,7 +1708,7 @@ private const val WATER_FS = """
 uniform sampler2D uNoise; uniform sampler2D uHeight; uniform vec4 uHMap; uniform float uLevel; uniform float uTime;
 uniform vec3 uEye; uniform vec3 uKey; uniform vec3 uSky; uniform vec3 uCloud; uniform vec4 uBoat; uniform float uLagoon; uniform float uExpo;
 uniform vec3 uTint; uniform vec3 uGlint; uniform vec3 uFoam; uniform float uStar; uniform vec4 uMoon; uniform vec3 uMoonA;
-uniform vec4 uLamp[3]; uniform vec3 uLampC[3]; uniform float uLampK; uniform vec4 uBeam; uniform vec3 uMist;
+uniform vec4 uLamp[3]; uniform vec3 uLampC[3]; uniform float uLampK; uniform vec4 uBeam; uniform vec3 uMist; uniform float uWonder;
 varying vec3 vWp;
 void main() {
     vec2 p = vWp.xz;
@@ -1704,11 +1725,15 @@ void main() {
     vec3 shallow = mix(vec3(0.56, 0.91, 0.86), vec3(0.55, 0.95, 0.95), uLagoon);
     vec3 mid = mix(vec3(0.30, 0.79, 0.80), vec3(0.24, 0.82, 0.88), uLagoon);
     vec3 deep = mix(vec3(0.18, 0.62, 0.72), vec3(0.17, 0.70, 0.82), uLagoon);
+    vec3 bed = vec3(0.93, 0.85, 0.66);
+    // vers l'île aux merveilles, la mer passe du turquoise au bleu profond, et le sable à la perle
+    float wo = smoothstep(uWonder - 6.0, uWonder + 2.5, p.x);
+    shallow = mix(shallow, vec3(0.66, 0.90, 0.97), wo); mid = mix(mid, vec3(0.36, 0.67, 0.90), wo); deep = mix(deep, vec3(0.25, 0.44, 0.75), wo); bed = mix(bed, vec3(0.88, 0.84, 0.93), wo);
     float d1 = smoothstep(0.0, 0.45, depth);
     float d2 = smoothstep(0.4, 1.4, depth);
     vec3 col = mix(shallow, mid, d1);
     col = mix(col, deep, d2);
-    col = mix(vec3(0.93, 0.85, 0.66), col, smoothstep(0.0, 0.1, depth) * 0.75 + 0.25);
+    col = mix(bed, col, smoothstep(0.0, 0.1, depth) * 0.75 + 0.25);
     vec2 cp = p * 0.42 + sl * 0.06;
     float ca = texture2D(uNoise, cp + uTime * vec2(0.013, 0.008)).a;
     float cb = texture2D(uNoise, cp * 1.13 + vec2(0.37, 0.71) - uTime * vec2(0.010, 0.014)).a;
@@ -1720,7 +1745,17 @@ void main() {
     float fr = 0.02 + 0.98 * pow(1.0 - max(dot(n, v), 0.0), 5.0);
     col = mix(col, uSky * 1.4, fr * 0.6);
     vec3 r = reflect(-v, n);
-    col += uGlint * pow(max(dot(r, uKey), 0.0), 220.0);
+    // éclats de soleil ; vers l'île aux merveilles, de petites lueurs rondes et douces, bien plus rares
+    float gl = wo < 0.99 ? pow(max(dot(r, uKey), 0.0), 220.0) * (1.0 - wo) : 0.0;
+    if (wo > 0.01) {
+        float lobe = pow(max(dot(reflect(-v, normalize(vec3(sl.x * 0.07, 1.0, sl.y * 0.07))), uKey), 0.0), 26.0);
+        vec2 gq = p * vec2(1.7, 2.1) + sl * 0.8;
+        vec2 gc = floor(gq);
+        float gh = fract(sin(dot(gc, vec2(12.9898, 78.233))) * 437.585);
+        float gd = length((gq - gc - 0.3 - 0.4 * vec2(fract(gh * 91.7), fract(gh * 37.3))) * vec2(0.75, 1.25));
+        gl += wo * lobe * (0.012 + 0.10 * smoothstep(0.2, 0.0, gd) * step(0.5, gh) * max(sin(uTime * (0.5 + fract(gh * 53.0)) + gh * 40.0), 0.0));
+    }
+    col += uGlint * gl;
     if (uStar > 0.01) {
         // étoiles : le ciel, vu dans la mer calme
         vec3 rs = reflect(-v, normalize(vec3(sl.x * 0.03, 1.0, sl.y * 0.03)));

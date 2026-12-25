@@ -9574,6 +9574,16 @@
   "lang": "en",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Find the odd one out!",
+  "say": "Find the odd one out!",
+  "sources": [
+   "duel_odd"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Find the pairs!",
   "say": "Find the pairs!",
   "sources": [
@@ -11764,6 +11774,16 @@
   "lang": "en",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Put the phone flat between you, and sit face to face. Listen, then touch the right answer. The quickest one sends a wave to the other side!",
+  "say": "Put the phone flat between you, and sit face to face. Listen, then touch the right answer. The quickest one sends a wave to the other side!",
+  "sources": [
+   "duel_intro"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Put the picture back together!",
   "say": "Put the picture back together!",
   "sources": [
@@ -12094,6 +12114,16 @@
   "lang": "en",
   "voice": "soft",
   "kind": "prompt",
+  "text": "The Moon wins! Well done, both of you!",
+  "say": "The Moon wins! Well done, both of you!",
+  "sources": [
+   "duel_moon_wins"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "The Parcel at the End of the Sea",
   "say": "The Parcel at the End of the Sea.",
   "sources": [
@@ -12118,6 +12148,16 @@
   "say": "The Sun is a star. It gives us light and warmth.",
   "sources": [
    "space_say_sun"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "The Sun wins! Well done, both of you!",
+  "say": "The Sun wins! Well done, both of you!",
+  "sources": [
+   "duel_sun_wins"
   ]
  },
  {
@@ -26181,6 +26221,16 @@
   "lang": "es",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Poned el teléfono plano entre los dos, cara a cara. Escucha y toca la respuesta correcta. ¡El más rápido manda una ola al otro lado!",
+  "say": "Poned el teléfono plano entre los dos, cara a cara. Escucha y toca la respuesta correcta. ¡El más rápido manda una ola al otro lado!",
+  "sources": [
+   "duel_intro"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Pones la estrella en su sitio, y brilla más que nunca.",
   "say": "Pones la estrella en su sitio, y brilla más que nunca.",
   "sources": [
@@ -27971,6 +28021,16 @@
   "lang": "es",
   "voice": "soft",
   "kind": "prompt",
+  "text": "¡Encuentra el intruso!",
+  "say": "¡Encuentra el intruso!",
+  "sources": [
+   "duel_odd"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "¡Encuentra las parejas!",
   "say": "¡Encuentra las parejas!",
   "sources": [
@@ -28035,6 +28095,26 @@
   "say": "¡Fsss! Te ducha de la cabeza a los pies.",
   "sources": [
    "story"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "¡Gana el Sol! ¡Muy bien los dos!",
+  "say": "¡Gana el Sol! ¡Muy bien los dos!",
+  "sources": [
+   "duel_sun_wins"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "¡Gana la Luna! ¡Muy bien los dos!",
+  "say": "¡Gana la Luna! ¡Muy bien los dos!",
+  "sources": [
+   "duel_moon_wins"
   ]
  },
  {
@@ -39608,6 +39688,16 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "prompt",
+  "text": "La Lune gagne ! Bravo à vous deux !",
+  "say": "La Lune gagne ! Bravo à vous deux !",
+  "sources": [
+   "duel_moon_wins"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "La Lune tourne autour de la Terre. C’est le Soleil qui l’éclaire.",
   "say": "La Lune tourne autour de la Terre. C’est le Soleil qui l’éclaire.",
   "sources": [
@@ -40112,6 +40202,16 @@
   "say": "Le Soleil est une étoile. Il nous donne sa lumière et sa chaleur.",
   "sources": [
    "space_say_sun"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Le Soleil gagne ! Bravo à vous deux !",
+  "say": "Le Soleil gagne ! Bravo à vous deux !",
+  "sources": [
+   "duel_sun_wins"
   ]
  },
  {
@@ -41648,6 +41748,16 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Posez le téléphone à plat entre vous, face à face. Écoute, puis touche la bonne réponse. Le plus rapide envoie une vague chez l’autre !",
+  "say": "Posez le téléphone à plat entre vous, face à face. Écoute, puis touche la bonne réponse. Le plus rapide envoie une vague chez l’autre !",
+  "sources": [
+   "duel_intro"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Pour boire, elle doit écarter ses longues pattes.",
   "say": "Pour boire, elle doit écarter ses longues pattes.",
   "sources": [
@@ -42602,6 +42712,16 @@
   "say": "Trouve la maman !",
   "sources": [
    "find_mama"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Trouve l’intrus !",
+  "say": "Trouve l’intrus !",
+  "sources": [
+   "duel_odd"
   ]
  },
  {
@@ -55575,6 +55695,16 @@
   "lang": "it",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Mettete il telefono in piano tra voi, uno di fronte all’altro. Ascolta, poi tocca la risposta giusta. Il più veloce manda un’onda dall’altra parte!",
+  "say": "Mettete il telefono in piano tra voi, uno di fronte all’altro. Ascolta, poi tocca la risposta giusta. Il più veloce manda un’onda dall’altra parte!",
+  "sources": [
+   "duel_intro"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Metti il cerchio su un oggetto, poi non muoverti più!",
   "say": "Metti il cerchio su un oggetto, poi non muoverti più!",
   "sources": [
@@ -57145,6 +57275,16 @@
   "lang": "it",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Trova l’intruso!",
+  "say": "Trova l’intruso!",
+  "sources": [
+   "duel_odd"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Trovami qualcosa di arancione!",
   "say": "Trovami qualcosa di arancione!",
   "sources": [
@@ -57609,6 +57749,26 @@
   "say": "Venere è il pianeta più caldo.",
   "sources": [
    "space_say_venus"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Vince il Sole! Bravi tutti e due!",
+  "say": "Vince il Sole! Bravi tutti e due!",
+  "sources": [
+   "duel_sun_wins"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Vince la Luna! Bravi tutti e due!",
+  "say": "Vince la Luna! Bravi tutti e due!",
+  "sources": [
+   "duel_moon_wins"
   ]
  },
  {
@@ -68834,6 +68994,16 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Луна победила! Вы оба молодцы!",
+  "say": "Луна победила! Вы оба молодцы!",
+  "sources": [
+   "duel_moon_wins"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Луна прячется за вершину, и гора засыпает.",
   "say": "Луна прячется за вершину, и гора засыпает.",
   "sources": [
@@ -69488,6 +69658,16 @@
   "say": "Нажми на сияющего друга!",
   "sources": [
    "jelly_tap_power"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Найди лишнее!",
+  "say": "Найди лишнее!",
+  "sources": [
+   "duel_odd"
   ]
  },
  {
@@ -70594,6 +70774,16 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Положите телефон между собой и сядьте лицом друг к другу. Послушай и нажми на правильный ответ. Кто быстрее, тот отправит волну на другую сторону!",
+  "say": "Положите телефон между собой и сядьте лицом друг к другу. Послушай и нажми на правильный ответ. Кто быстрее, тот отправит волну на другую сторону!",
+  "sources": [
+   "duel_intro"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Последняя страница перевёрнута. За окном сияют звёзды.",
   "say": "Последняя страница перевёрнута. За окном сияют звёзды.",
   "sources": [
@@ -71408,6 +71598,16 @@
   "say": "Собери четырёх друзей в ряд!",
   "sources": [
    "jelly_say_power"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Солнце победило! Вы оба молодцы!",
+  "say": "Солнце победило! Вы оба молодцы!",
+  "sources": [
+   "duel_sun_wins"
   ]
  },
  {

@@ -427,3 +427,25 @@ internal class Occluders {
 
 /** Petit ressort mathématique : valeur pseudo-aléatoire stable (0..1) pour un entier. */
 internal fun hash01(i: Int, s: Int = 0): Float = SN.hash(i, s, 977)
+
+/** Anneau plat (normale +y), de [r0] à [r1]. */
+internal fun ringFlat(b: IB, r0: Float, r1: Float, y: Float) {
+    val n = 40; val f = b.nv
+    for (j in 0..n) { val a = j / n.toFloat() * TAU; b.vtx(cos(a) * r0, y, sin(a) * r0, 0f, 1f, 0f); b.vtx(cos(a) * r1, y, sin(a) * r1, 0f, 1f, 0f) }
+    for (j in 0 until n) { val q = f + j * 2; b.tri(q, q + 2, q + 1); b.tri(q + 1, q + 2, q + 3) }
+}
+
+/** Étoile à facettes, deux faces, rayon 1. */
+internal fun starShape(b: IB, c: Int, paint: Float = 0f) {
+    b.hex(c); b.paint = paint
+    for (side in -1..1 step 2) for (k in 0 until 10) {
+        val a0 = k / 10f * TAU + PI.toFloat() / 2f; val a1 = (k + 1) / 10f * TAU + PI.toFloat() / 2f; val r0 = if (k % 2 == 0) 1f else 0.52f; val r1 = if (k % 2 == 0) 0.52f else 1f
+        val x0 = cos(a0) * r0; val y0 = sin(a0) * r0; val x1 = cos(a1) * r1; val y1 = sin(a1) * r1; val zc = 0.42f * side
+        var nx = (y0 - 0f) * (0f - zc) - (0f - zc) * (y1 - 0f); var ny = (0f - zc) * (x1 - 0f) - (x0 - 0f) * (0f - zc); var nz = x0 * y1 - y0 * x1
+        if (nz * side < 0f) { nx = -nx; ny = -ny; nz = -nz }
+        // (normales adoucies vers la face : l'étoile paraît gonflée, pas coupée au couteau)
+        nz += side * 0.25f
+        b.tri(b.vtx(0f, 0f, zc, nx, ny, nz + side * 0.5f), b.vtx(x0, y0, 0f, nx + x0 * 0.3f, ny + y0 * 0.3f, nz), b.vtx(x1, y1, 0f, nx + x1 * 0.3f, ny + y1 * 0.3f, nz))
+    }
+    b.paint = 0f
+}
