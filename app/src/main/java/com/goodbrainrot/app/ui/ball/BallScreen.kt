@@ -148,6 +148,9 @@ fun BallScreen(onBack: () -> Unit, onOpenReward: (String) -> Unit) {
     }
 }
 
+/** Les notes d'une collecte : elles montent jusqu'à l'aimant. */
+private val CATCH = doubleArrayOf(523.25, 659.26, 783.99, 1046.5, 1318.5, 1568.0, 1760.0, 2093.0, 2349.3, 2637.0)
+
 /** Heure de jeu (ms) : elle s'arrête pendant la pause. */
 private fun playMs() = FramePacer.playTime() / 1_000_000L
 
@@ -172,8 +175,7 @@ private suspend fun follow(context: android.content.Context, stage: BallStage, h
                     if (now - lastSound > 55) { lastSound = now; BallSounds.pick(e.kind, combo) }
                     if (e.v > 0.5f) Haptics.tap(context)
                     if (e.type == BallEvent.QUEST_PICK) {
-                        // on compte ensemble : un, deux, trois…
-                        hud.questHave = e.n; if (e.n <= 10) { AnimalSoundPlayer.stop(); Tts.speak("${e.n}") }
+                        hud.questHave = e.n; SoundEngine.playXylo(CATCH[(e.n - 1) % CATCH.size], 260, 0.42f)
                     } else {
                         // pas de nom : chaque objet se fait entendre
                         val horn = BallWords.horn(e.kind); if (horn >= 0 && now - lastCry > (if (e.n == 1) 1500 else 4000)) { lastCry = now; SoundEngine.playHorn(horn) }
@@ -183,7 +185,7 @@ private suspend fun follow(context: android.content.Context, stage: BallStage, h
                 BallEvent.BUMP -> { SoundEngine.playBump(); Haptics.tap(context) }
                 BallEvent.STEP -> { BallSounds.grow(); Haptics.success(context); show(e.kind); hud.step = sim.step.coerceAtMost(steps.size); stage.grow() }
                 BallEvent.QUEST -> { renderer.wantIcon(e.kind); hud.quest = e.kind; hud.questN = e.n; hud.questHave = 0; wonAt = 0L; SoundEngine.playVvUiConfirm() }
-                BallEvent.QUEST_DONE -> { hud.questWon++; wonAt = now; SoundEngine.playChime(); Haptics.success(context) }
+                BallEvent.QUEST_DONE -> { hud.questWon++; wonAt = now; SoundEngine.playVvYahoo(); SoundEngine.playSweep(260.0, 1040.0, 520, 0.30f); Haptics.success(context); stage.grow() }
                 BallEvent.BEACON -> { hud.beacon = true; SoundEngine.playMagic(); show(e.kind) }
                 BallEvent.FINISH -> { over = true; SoundEngine.playVictory(); Haptics.success(context) }
             }

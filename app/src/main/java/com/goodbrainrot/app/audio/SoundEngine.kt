@@ -488,8 +488,8 @@ object SoundEngine {
         playXylo(notes.random(), 900, 0.8f)
     }
 
-    /** Bonne réponse : arpège de célesta do-mi-sol-do, rendu d'un seul tenant avec sa réverbération. */
-    fun playVictory() = playCached("success", SUCCESS_MS, 0.9f) { synthSuccess() }
+    /** Bonne réponse (un peu sous le niveau de la voix, qui parle juste après) : arpège de célesta do-mi-sol-do, rendu d'un seul tenant avec sa réverbération. */
+    fun playVictory() = playCached("success", SUCCESS_MS, 0.45f) { synthSuccess() }
 
     private const val SUCCESS_MS = 1600
 

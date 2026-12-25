@@ -63,7 +63,7 @@ import com.goodbrainrot.app.Haptics
 import com.goodbrainrot.app.R
 import com.goodbrainrot.app.Settings
 import com.goodbrainrot.app.audio.SoundEngine
-import com.goodbrainrot.app.audio.Tts
+import com.goodbrainrot.app.data.AnimalSoundPlayer
 import com.goodbrainrot.app.data.HighScores
 import com.goodbrainrot.app.data.Rewards
 import com.goodbrainrot.app.ui.EndButton
@@ -320,7 +320,7 @@ private fun Found(r: TownTally, icons: Map<Int, ImageBitmap>, want: (Int) -> Uni
         Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(5.dp), verticalAlignment = Alignment.CenterVertically) {
             val u = k; for ((k, n) in r.found) {
                 val label = BallWords.of(context, k, r.book)
-                Column(Modifier.width(unit * 0.86f).clickable(remember { MutableInteractionSource() }, null, role = Role.Button, onClickLabel = label) { Haptics.tap(context); Tts.speak(label) }, horizontalAlignment = Alignment.CenterHorizontally) {
+                Column(Modifier.width(unit * 0.86f).clickable(remember { MutableInteractionSource() }, null, role = Role.Button, onClickLabel = label) { Haptics.tap(context); val a = BallWords.animal(k, r.book); val horn = BallWords.horn(k, r.book); AnimalSoundPlayer.stop(); if (a != null) AnimalSoundPlayer.play(context, a, sayNameAfter = false, speakIfMissing = false) else if (horn >= 0) SoundEngine.playHorn(horn) else BallSounds.pick(k, 0, r.book) }, horizontalAlignment = Alignment.CenterHorizontally) {
                     BallIcon(k, icons, want, Modifier.size(unit * 0.70f)); QuizText("× $n", maxSp = 15f * u, weight = FontWeight.Bold)
                 }
             }

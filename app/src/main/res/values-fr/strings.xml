@@ -17,7 +17,7 @@
     <string name="activity_shape">Les formes</string>
     <string name="activity_mama">Maman et bébé</string>
     <string name="activity_bubbles">Les bulles</string>
-    <string name="activity_boat">Turbo Glisse</string>
+    <string name="activity_boat">Turbo Bateau</string>
     <string name="boat_minimap">Mini-carte</string>
     <string name="boat_starfish_count">Étoiles de mer : %1$d sur %2$d</string>
     <string name="boat_minimap_desc">Carte du circuit</string>
@@ -29,15 +29,8 @@
     <string name="boat_dpad_desc">Croix directionnelle : gauche et droite</string>
     <string name="boat_btn_drift_desc">Bouton Glisser : maintiens pour déraper, lâche pour le turbo</string>
     <string name="activity_stars">Pluie d\'étoiles</string>
-    <string name="activity_jump">Saut vers les étoiles</string>
-    <string name="jump_result">Nuage atteint : %1$d. Étoiles attrapées : %2$d.</string>
-    <string name="activity_toss">Le grand lancer</string>
-    <string name="toss_which">Laquelle est allée le plus loin ?</string>
-    <plurals name="toss_metres">
-        <item quantity="one">%d mètre</item>
-        <item quantity="many">%d mètres</item>
-        <item quantity="other">%d mètres</item>
-    </plurals>
+    <string name="activity_jump">La grenouille sauteuse</string>
+    <string name="activity_toss">Le lancer du yéti</string>
     <string name="activity_shmup">Crimson Sky</string>
     <string name="activity_vroum">Vroum Vrouuuuuuum</string>
     <string name="activity_garden">Jardinier Zen</string>
@@ -582,21 +575,8 @@
     <string name="island_title">L’île aux jeux</string>
     <string name="island_balloon">Montgolfière : la faire glisser pour tourner l’île, toucher deux fois pour revenir à la vue de départ</string>
     <string name="island_play">Jouer</string>
-    <string name="place_airport">Aéroport</string>
-    <string name="place_circuit">Circuit</string>
-    <string name="place_observatory">Observatoire</string>
-    <string name="place_zen_garden">Jardin zen</string>
-    <string name="place_lagoon">Lagon</string>
-    <string name="place_port">Port</string>
-    <string name="place_lighthouse">Phare</string>
     <string name="island_title_2">L’île aux surprises</string>
     <string name="island_title_3">L’île aux merveilles</string>
-    <string name="place_snow">Mont de neige</string>
-    <string name="place_star_tower">Tour des étoiles</string>
-    <string name="place_arena">Arène</string>
-    <string name="place_toy_town">Village</string>
-    <string name="place_meadow">Prairie</string>
-    <string name="place_floating">Île volante</string>
     <!-- Jardinier Zen : Atelier (descriptions des outils, caractéristiques) -->
     <string name="gz_ws_d0">Minuscule, mais il fait de son mieux.</string>
     <string name="gz_ws_d1">Empruntés en cuisine… chut !</string>
@@ -651,7 +631,7 @@
     <string name="learn_level_medium">Moyen</string>
     <string name="learn_level_hard">Difficile</string>
     <!-- arena -->
-    <string name="activity_arena">Les Copains Boing</string>
+    <string name="activity_arena">L’arène des copains</string>
     <string name="arena_fight">En piste !</string>
     <string name="arena_next_match">Match suivant</string>
     <string name="arena_big_match">Grand match !</string>

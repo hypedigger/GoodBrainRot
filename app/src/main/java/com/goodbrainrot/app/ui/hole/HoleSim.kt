@@ -30,6 +30,8 @@ internal class HoleSim(val town: HoleTown, private val questMax: Int = 5, seed: 
         const val PACE_T = 100f
         const val CELL = 4f; const val GRID = 32
         private const val GAIN = 0.135f
+        /** Durée de la fringale (s). */
+        const val RUSH = 6f
         const val REST: Byte = 0; const val LOOSE: Byte = 1; const val EATEN: Byte = 2
         /** Profondeur du trou, en rayons : plus bas, tout est noir. */
         const val DEEP = 2.4f
@@ -63,6 +65,9 @@ internal class HoleSim(val town: HoleTown, private val questMax: Int = 5, seed: 
     var done = false; private var doneIn = -1f
     /** Commande : droite / haut de l'écran, longueur 0..1. */
     @Volatile var inX = 0f; @Volatile var inY = 0f
+    /** La fringale : quelques secondes où le trou s'élargit et file. Elle récompense une collecte finie. */
+    var rush = 0f; private set
+    private var wide = 1f
     var quest = -1; var questN = 0; var questHave = 0; var questsDone = 0; private var questWait = 3f
     /** Le monument est à la taille du trou. */
     var beacon = false; private var beaconT = 0f
@@ -98,6 +103,7 @@ internal class HoleSim(val town: HoleTown, private val questMax: Int = 5, seed: 
 
     fun step(dt: Float) {
         time += dt
+        rush = max(0f, rush - dt); val w = if (level < town.steps.size - 1) 1f + 0.42f * min(1f, rush / 0.5f) else 1f; if (w != wide) { r *= w / wide; wide = w }
         drive(dt)
         rvV += ((r - rv) * 90f - rvV * 12f) * dt; rv += rvV * dt
         gulpV += (-gulp * 160f - gulpV * 14f) * dt; gulp += gulpV * dt
@@ -115,13 +121,13 @@ internal class HoleSim(val town: HoleTown, private val questMax: Int = 5, seed: 
     }
 
     private fun grow() {
-        val k = town.steps[level]; level++; fill = 0f; r = town.radii[level]; emit(BallEvent.STEP, k)
+        val k = town.steps[level]; level++; fill = 0f; r = town.radii[level] * wide; emit(BallEvent.STEP, k)
         for (i in 0 until n) if (world(i) && o.kind[i] == k) o.hop[i] = 1f + rnd.nextFloat() * 0.25f
         if (level == town.steps.size) { beacon = true; beaconT = 0f; emit(BallEvent.BEACON, k) }
     }
 
     private fun drive(dt: Float) {
-        val f = speed(rv); var ax = inX * f; var az = -inY * f; val m = sqrt(inX * inX + inY * inY)
+        val f = speed(rv) * (if (rush > 0f) 1.35f else 1f); var ax = inX * f; var az = -inY * f; val m = sqrt(inX * inX + inY * inY)
         // le monument appelle le trou, de plus en plus fort : la fête arrive toujours
         if (beacon && finalIndex >= 0 && mode[finalIndex] != EATEN) {
             val dx = o.x[finalIndex] - x; val dz = o.z[finalIndex] - z; val d = sqrt(dx * dx + dz * dz); val k = ((beaconT - 14f) / 10f).coerceIn(0f, 1f) * min(1f, d / r) * f * 0.9f
@@ -291,7 +297,7 @@ internal class HoleSim(val town: HoleTown, private val questMax: Int = 5, seed: 
         if (biggest < 0 || fit(i) > fit(biggest)) biggest = i
         if (k == quest) {
             questHave++; emit(BallEvent.QUEST_PICK, k, questHave, rel)
-            if (questHave >= questN) { questsDone++; emit(BallEvent.QUEST_DONE, k, questN); quest = -1; questWait = 2.5f }
+            if (questHave >= questN) { questsDone++; emit(BallEvent.QUEST_DONE, k, questN); quest = -1; questWait = RUSH + 2.5f; rush = RUSH }
         } else if (rel > 0.05f) emit(BallEvent.PICK, k, found[k]!!, rel)
         if (i == finalIndex) { doneIn = 1.1f; hint = -1 }
     }

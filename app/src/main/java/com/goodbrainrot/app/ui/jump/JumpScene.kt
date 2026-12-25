@@ -29,6 +29,7 @@ internal class JumpScene(first: JumpWorld) : ToyScene {
     // ce que l'affichage lit
     @Volatile var best = 0; private set
     @Volatile var starCount = 0; private set
+    @Volatile var fuel = 0; private set
     @Volatile var saves = 0; private set
 
     /** Nouvelle ascension ; [now] : part tout de suite, sans l'accueil. */
@@ -62,15 +63,15 @@ internal class JumpScene(first: JumpWorld) : ToyScene {
         val point = held || (f != shown && !f.isNaN()); shown = f
         worldX = if (!point || f.isNaN() || w.phase == JumpPhase.READY) Float.NaN else camX + f * t * aspect * dist(aspect, 1f)
         w.step(dt, worldX)
-        best = w.best; starCount = w.starCount; saves = w.saves          // (avant de raconter : l'écran lit ces nombres en entendant l'événement)
+        best = w.best; fuel = w.fuel; starCount = w.starCount; saves = w.saves          // (avant de raconter : l'écran lit ces nombres en entendant l'événement)
         while (w.events.isNotEmpty()) { val e = w.events.removeFirst(); show(e, g); heard.add(e) }
         wind += dt; cheer = max(0f, cheer - dt); oops = max(0f, oops - dt)
 
         // la caméra suit l'ascension, jamais les rebonds
         val ready = w.phase == JumpPhase.READY
         play = if (fresh) (if (ready) 0f else 1f) else ease(play, if (ready) 0f else 1f, 2.6f, dt)
-        val aimY = when (w.phase) { JumpPhase.OVER -> w.y + 1.2f; else -> max(w.homeCloud.y, min(w.y, w.homeCloud.y + w.rules.gap)) + LEAD }
-        camY = if (fresh) aimY else ease(camY, aimY, if (w.phase == JumpPhase.PLAY && w.y > camY + 1f) 6f else 2.8f, dt)
+        val aimY = when (w.phase) { JumpPhase.OVER -> w.y + 1.2f; JumpPhase.ZOOM -> w.y + 1.6f; else -> max(w.homeCloud.y, min(w.y, w.homeCloud.y + w.rules.gap)) + LEAD }
+        camY = if (fresh) aimY else ease(camY, aimY, if (w.phase == JumpPhase.ZOOM) 7f else if (w.phase == JumpPhase.PLAY && w.y > camY + 1f) 6f else 2.8f, dt)
         camX = if (fresh) 0f else ease(camX, w.x * 0.22f, 3f, dt)
         fresh = false
         val p = play * play * (3f - 2f * play); val d = dist(aspect, p)
@@ -86,8 +87,16 @@ internal class JumpScene(first: JumpWorld) : ToyScene {
         }
         // les nuages à venir se gonflent juste sous les compteurs, jamais derrière
         ceiling = c.at[1] + d * c.tanV * (if (aspect < 1f) 0.36f + 0.24f * p else 0.94f)
-        pose(dt, g)
+        pose(dt, g); if (w.phase == JumpPhase.ZOOM) flames(dt, g)
     }
+    /** Le feu du sac à dos, et la traîne arc-en-ciel qu'il laisse. */
+    private fun flames(dt: Float, g: ToyGfx) {
+        burn += dt * 95f; val fx = g.fx
+        while (burn > 1f) { burn -= 1f; val back = fx.rnd() * dt; val y = w.y + 0.35f - w.vy * back; val x = w.x - w.vx * back
+            if (fx.rnd() < 0.55f) fx.emit(0, x + fx.rnd(-0.22f, 0.22f), y, -0.25f, fx.rnd(-0.5f, 0.5f), w.vy * 0.2f - 3f, 0f, 0.38f, fx.rnd(0.3f, 0.5f), 1f, fx.rnd(0.45f, 0.85f), 0.2f, 1f, 0f, -0.3f)
+            else { val c = INKS[fx.rnd(0f, INKS.size - 0.01f).toInt()]; fx.emit(3, x + fx.rnd(-0.35f, 0.35f), y - 0.3f, -0.35f, fx.rnd(-0.3f, 0.3f), 0f, 0f, 1.1f, fx.rnd(0.22f, 0.36f), ((c shr 16) and 255) / 255f, ((c shr 8) and 255) / 255f, (c and 255) / 255f, 0f, 0f, -0.08f) } }
+    }
+    private var burn = 0f
     private var ceiling = 99f
 
     private fun dist(aspect: Float, p: Float): Float {
@@ -118,8 +127,9 @@ internal class JumpScene(first: JumpWorld) : ToyScene {
                 repeat(if (e.fresh) 9 else 5) { val s = fx.rnd(-1f, 1f); fx.emit(3, w.x + s * 0.4f, c.y + 0.02f, 0.45f, s * 2.4f, fx.rnd(0.2f, 1.2f), fx.rnd(0f, 0.8f), 0.55f, 0.20f, 1f, 0.97f, 1f, 0f, 0f, 0.7f) }
                 if (e.fresh) { fx.burst(7, c.x, c.y + 0.1f, 0.9f, 2.6f, 0.19f, 1f, 0.92f, 0.6f); cheer = max(cheer, 0.45f) }
             }
-            is JumpEvent.Wrong -> { oops = 0.8f; repeat(14) { fx.emit(3, e.cloud.x + fx.rnd(-1f, 1f), e.cloud.y - fx.rnd(0f, 0.7f), 0.3f, fx.rnd(-1.4f, 1.4f), fx.rnd(-0.4f, 1.2f), 0.3f, 0.9f, 0.42f, 0.80f, 0.80f, 0.95f, 0f, 0f, 0.5f) } }
             is JumpEvent.Star -> { fx.burst(12, e.x, e.y, 0.2f, 3.4f, 0.21f, 1f, 0.84f, 0.35f); fx.emit(2, e.x, e.y, 0.2f, 0f, 0f, 0f, 0.4f, 0.4f, 1f, 0.9f, 0.6f, 1f, 0f, 3f); cheer = max(cheer, 0.5f) }
+            JumpEvent.Blast -> { cheer = JumpWorld.ZOOM + 0.6f; fx.burst(40, w.x, w.y + 0.4f, 0.3f, 7f, 0.26f, 1f, 0.75f, 0.35f); fx.emit(2, w.x, w.y + 0.5f, 0.3f, 0f, 0f, 0f, 0.6f, 0.7f, 1f, 0.85f, 0.5f, 1f, 0f, 7f) }
+            is JumpEvent.Zoom -> { val c = INKS[e.step % INKS.size]; fx.burst(18, (if (e.step % 2 == 0) 1f else -1f) * fx.rnd(1.2f, 2.4f), w.y + fx.rnd(1.5f, 3.5f), -0.6f, 4.6f, 0.24f, ((c shr 16) and 255) / 255f, ((c shr 8) and 255) / 255f, (c and 255) / 255f) }
             is JumpEvent.Spring -> { fx.emit(2, e.cloud.x, e.cloud.y + 0.2f, 0.3f, 0f, 0f, 0f, 0.5f, 0.5f, 1f, 0.6f, 0.85f, 1f, 0f, 4f); fx.burst(16, e.cloud.x, e.cloud.y + 0.2f, 0.3f, 4.5f, 0.2f, 1f, 0.6f, 0.85f); cheer = 1.4f }
             is JumpEvent.Station -> { fx.confetti(60, e.cloud.x, e.cloud.y + 1f, 0.6f, 8.5f, 0.13f); cheer = 1.6f }
             is JumpEvent.Caught -> { oops = 0.6f; ballX = w.x + 3.5f; ballY = w.y - 2f; ballOut = 0f }
@@ -131,7 +141,7 @@ internal class JumpScene(first: JumpWorld) : ToyScene {
     private fun pose(dt: Float, g: ToyGfx) {
         val t = wind; val r = rig; r.reset()
         val ready = w.phase == JumpPhase.READY; val ride = w.phase == JumpPhase.RIDE; val chute = w.phase == JumpPhase.OVER && cheer < 50f
-        val u = (w.vy / 8.5f).coerceIn(-1.2f, 1.2f); val air = if (ready || ride) 0f else 1f
+        val u = (w.vy / 8.5f).coerceIn(-1.2f, 1.2f); val rocket = w.phase == JumpPhase.ZOOM; val air = if (ready || ride) 0f else 1f
         val up = max(0f, u); val down = max(0f, -u); val top = max(0f, 1f - abs(u) * 1.7f) * air
         // tassement au rebond, étirement en montée : un ressort, pas une courbe
         val press = if (air > 0f && w.since < 0.09f) 1f - w.since / 0.09f else 0f
@@ -140,14 +150,14 @@ internal class JumpScene(first: JumpWorld) : ToyScene {
         yaw = ease(yaw, wantYaw, 9f, dt)
         val lean = toward(1, if (ready || ride) 0f else (-w.vx * 0.055f).coerceIn(-0.35f, 0.35f), 120f, 13f, dt)
         // bras : loin derrière le mouvement, avec un petit rebond
-        val armUp = toward(2, when { ready -> 0.05f; ride || chute -> 1.75f; cheer > 0.1f -> 1.9f; else -> -0.35f * up + 1.25f * down + 0.75f * top }, 150f, 11f, dt)
+        val armUp = toward(2, when { ready -> 0.05f; rocket -> 2.35f; ride || chute -> 1.75f; cheer > 0.1f -> 1.9f; else -> -0.35f * up + 1.25f * down + 0.75f * top }, 150f, 11f, dt)
         val flap = if (cheer > 0.1f) 0.22f * sin(t * 22f) else 0f
         for (s in 0..1) {
             val k = if (s == 0) 1f else -1f
             if (ready && s == 0) { r.rot(JumpArt.arm(s), 0f, 0f, 1.15f + 0.05f * sin(t * 6.4f)); r.rot(JumpArt.hand(s), -0.15f, 0f, 0.95f + 0.42f * sin(t * 6.4f)) }
             else if (ready) { r.rot(JumpArt.arm(s), -0.30f, 0f, k * -0.28f); r.rot(JumpArt.hand(s), -0.35f, 0f, k * -0.45f) }
             else { r.rot(JumpArt.arm(s), -0.10f * up, 0f, k * (armUp + flap)); r.rot(JumpArt.hand(s), 0f, 0f, k * (0.30f * armUp + 0.12f - 0.4f * up)) }
-            val tuck = toward(3 + s, when { ready -> 1.18f; ride || chute -> 0.55f + 0.15f * sin(t * 5f + s * 3f); else -> 0.95f * top + 0.40f * down + 1.0f * press - 0.12f * up }, 210f, 15f, dt)
+            val tuck = toward(3 + s, when { ready -> 1.18f; rocket -> 0.05f + 0.08f * sin(t * 24f + s * 3f); ride || chute -> 0.55f + 0.15f * sin(t * 5f + s * 3f); else -> 0.95f * top + 0.40f * down + 1.0f * press - 0.12f * up }, 210f, 15f, dt)
             r.rot(JumpArt.thigh(s), -tuck, k * 0.12f * tuck, k * 0.24f * tuck)
             r.rot(JumpArt.shin(s), (if (ready) 0.72f else 1.45f) * tuck * 0.8f + 0.2f * up, 0f, 0f)
             r.rot(JumpArt.foot(s), if (ready) 0.35f else 0.85f * up * air - 0.35f * tuck - 0.3f * down * air, 0f, 0f)
@@ -165,7 +175,7 @@ internal class JumpScene(first: JumpWorld) : ToyScene {
         frogZ = ease(frogZ, if (onMoon) MOON_Z else 0.12f, 9f, dt)
         val hang = if (ready) -0.30f else if (ride || chute) 0.02f else 0f
         Matrix.setIdentityM(root, 0); Matrix.translateM(root, 0, w.x, w.y + hang, frogZ)
-        Matrix.rotateM(root, 0, lean * 57.3f, 0f, 0f, 1f); Matrix.rotateM(root, 0, yaw * 57.3f, 0f, 1f, 0f)
+        Matrix.rotateM(root, 0, lean * 57.3f, 0f, 0f, 1f); Matrix.rotateM(root, 0, yaw * 57.3f + (if (rocket) { val q = ((w.zoomT - 0.45f) / 1.1f).coerceIn(0f, 1f); 720f * q * q * (3f - 2f * q) } else 0f), 0f, 1f, 0f)
         val wide = 1f / kotlin.math.sqrt(sq.coerceIn(0.5f, 1.5f)); Matrix.scaleM(root, 0, wide, sq.coerceIn(0.5f, 1.5f), wide)
     }
 
@@ -180,14 +190,33 @@ internal class JumpScene(first: JumpWorld) : ToyScene {
             g.lid[0] = 0.40f; g.lid[1] = 0.78f; g.lid[2] = 0.20f; g.lid[3] = 1.15f - 1.75f * lidDown
             g.draw(m[Mesh.GLOBE], b)
         }
-        val open = when { oops > 0f -> 0.55f; cheer > 0.05f -> 1f; w.phase == JumpPhase.PLAY && w.vy < -4f -> 0.45f; else -> 0f }
+        val licking = tongue(g)
+        val open = when { licking -> 0.9f; oops > 0f -> 0.55f; cheer > 0.05f -> 1f; w.phase == JumpPhase.PLAY && w.vy < -4f -> 0.45f; else -> 0f }
         val o = toward(6, open, 260f, 20f, 1f / 60f)
         if (o > 0.08f) { Matrix.translateM(b, 0, a, 0, 0f, 1.235f - 0.02f * o, mouthZ - 0.035f); Matrix.scaleM(b, 0, 0.30f + 0.10f * o, 0.42f * o, 0.62f); g.draw(m[Mesh.MOUTH], b) }
         else g.draw(m[Mesh.SMILE], a)
     }
 
-    // ------------------------------------------------------------------ nuages et chiffres
-    private var thick = 1f; private var grown = 1f
+    private val tip = FloatArray(4); private val root4 = floatArrayOf(0f, 1.235f, 0f, 1f); private val from = FloatArray(4)
+    /** Coup de langue : elle file jusqu'à l'étoile, colle, et la ramène à la bouche. [a] : repère de la tête. */
+    private fun tongue(g: ToyGfx): Boolean {
+        val s = w.licked ?: return false; val q = w.lick / JumpWorld.LICK; if (q >= 1f) return false
+        root4[2] = mouthZ - 0.04f; Matrix.multiplyMV(from, 0, a, 0, root4, 0)
+        val k = if (q < 0.35f) q / 0.35f else 1f - (q - 0.35f) / 0.65f
+        tip[0] = from[0] + (s.x - from[0]) * k; tip[1] = from[1] + (s.y - from[1]) * k; tip[2] = from[2] + (0.25f - from[2]) * k
+        val dx = tip[0] - from[0]; val dy = tip[1] - from[1]; val dz = tip[2] - from[2]; val len = kotlin.math.sqrt(dx * dx + dy * dy + dz * dz)
+        if (len > 0.05f) {
+            // un ellipsoïde étiré de la bouche au bout : colonne x le long de la langue
+            val ux = dx / len; val uy = dy / len; val r = 0.075f
+            Matrix.setIdentityM(b, 0); Matrix.translateM(b, 0, (from[0] + tip[0]) / 2f, (from[1] + tip[1]) / 2f, (from[2] + tip[2]) / 2f + 0.03f); Matrix.rotateM(b, 0, kotlin.math.atan2(uy, ux) * 57.3f, 0f, 0f, 1f); Matrix.scaleM(b, 0, len * 0.54f, r, r)
+            g.tint(0xFF6F8F); g.draw(m[Mesh.GLOBE], b)
+        }
+        Matrix.setIdentityM(b, 0); Matrix.translateM(b, 0, tip[0], tip[1], tip[2] + 0.04f); Matrix.scaleM(b, 0, 0.13f, 0.13f, 0.13f); g.tint(0xFF6F8F); g.draw(m[Mesh.GLOBE], b)
+        if (q >= 0.35f) { val z = 0.34f * (0.35f + 0.65f * k); Matrix.setIdentityM(b, 0); Matrix.translateM(b, 0, tip[0], tip[1], tip[2] + 0.12f); Matrix.rotateM(b, 0, wind * 500f % 360f, 0f, 1f, 0f); Matrix.scaleM(b, 0, z, z, z); g.draw(m[Mesh.STAR], b) }
+        return true
+    }
+
+    // ------------------------------------------------------------------ nuages
     private fun cloudAt(c: Cloud): Boolean {
         val gone = if (c.gone >= 0f) c.gone / 0.35f else 0f; if (gone >= 1f || c.kind == CloudKind.MOON) return false
         // tassement sous les pieds, puis retour en gelée ; les nouveaux venus arrivent en gonflant
@@ -196,13 +225,13 @@ internal class JumpScene(first: JumpWorld) : ToyScene {
         val s = c.half / 1.22f * (1f - gone) * grow; if (s < 0.03f) return false
         val bob = sin(wind * 1.1f + c.phase * 6.28f) * 0.05f
         Matrix.setIdentityM(a, 0); Matrix.translateM(a, 0, c.x, c.y + 0.03f + bob - 0.30f * j * (1f - gone), -1.9f * c.back)
-        thick = min(s, 1.3f); grown = grow; Matrix.scaleM(a, 0, s * (1f + 0.10f * j), min(s, 1.25f) * (1f - 0.22f * j), min(s, 1.3f) * (1f + 0.06f * j)); return true
+        Matrix.scaleM(a, 0, s * (1f + 0.10f * j), min(s, 1.25f) * (1f - 0.22f * j), min(s, 1.3f) * (1f + 0.06f * j)); return true
     }
     private fun clouds(g: ToyGfx, shadow: Boolean) {
         for (c in w.clouds) {
             // l'ombre ne couvre que les abords de la grenouille ; la scène, que ce qui se voit
             if (if (shadow) abs(c.y - w.y) > SHADE else !g.seesY(c.y, 0f, 1.5f)) continue
-            if (c.kind == CloudKind.MOON) { Matrix.setIdentityM(a, 0); Matrix.translateM(a, 0, c.x, c.y + 0.02f, MOON_Z - 1.6f * c.back); Matrix.scaleM(a, 0, 0.6f, 0.6f, 0.6f); g.draw(m[Mesh.MOON], a); if (!shadow) number(g, c, 0.62f, -1.45f, MOON_Z + 1.55f - 1.6f * c.back); continue }
+            if (c.kind == CloudKind.MOON) { Matrix.setIdentityM(a, 0); Matrix.translateM(a, 0, c.x, c.y + 0.02f, MOON_Z - 1.6f * c.back); Matrix.scaleM(a, 0, 0.6f, 0.6f, 0.6f); g.draw(m[Mesh.MOON], a); continue }
             if (!cloudAt(c)) continue
             if (!shadow) when (c.kind) {
                 CloudKind.MELTING -> g.tint(0xB9CDF7); CloudKind.SPRING -> g.tint(0xFFE0EF); CloudKind.MOVING -> g.tint(0xE6F4FF); CloudKind.WIDE -> g.tint(0xFFF3E6)
@@ -214,20 +243,6 @@ internal class JumpScene(first: JumpWorld) : ToyScene {
             if (shadow) continue
             if (c.kind == CloudKind.MOVING) for (s in intArrayOf(1, -1)) { Matrix.translateM(b, 0, a, 0, s * 1.42f, -0.35f, 0.1f); Matrix.rotateM(b, 0, s * 62f, 0f, 1f, 0f); Matrix.rotateM(b, 0, (wind * 620f) % 360f, 0f, 0f, 1f); g.draw(m[Mesh.PROP], b) }
             if (c.kind == CloudKind.WIDE && c.step > 0) { Matrix.translateM(b, 0, a, 0, 0.92f, 0f, -0.1f); Matrix.rotateM(b, 0, 8f * sin(wind * 2.6f), 0f, 1f, 0f); g.draw(m[Mesh.FLAG], b) }
-            if (c.step > 0) number(g, c, 0.48f * min(1.2f, c.half / 1.05f) * grown, -0.42f * thick, 1.06f * thick - 1.9f * c.back)
-        }
-    }
-    private fun number(g: ToyGfx, c: Cloud, size: Float, dy: Float, z: Float) {
-        val pop = if (c.visited && c.hit in 0f..0.9f && c.step == w.best) 1f + 0.45f * sin(min(1f, c.hit / 0.35f) * PI.toFloat()) else 1f
-        val s = size * pop; var n = c.number; var len = 1; var q = n; while (q >= 10) { q /= 10; len++ }
-        val j = if (c.hit in 0f..1.4f) sin(c.hit * 17f) * exp(-c.hit * 4.2f) else 0f
-        val col = INKS[c.step % INKS.size]; val isNext = c.right && c.step == w.best + 1 && !w.rules.forks && w.phase == JumpPhase.PLAY
-        val gone = if (c.gone >= 0f) (1f - c.gone / 0.3f) else 1f; if (gone <= 0f) return
-        for (i in len - 1 downTo 0) {
-            val d = n % 10; n /= 10; val ox = (i - (len - 1) / 2f) * 1.02f
-            Matrix.setIdentityM(b, 0); Matrix.translateM(b, 0, c.x + ox * s, c.y + dy - 0.28f * j + 0.05f * sin(wind * 1.1f + c.phase * 6.28f), z)
-            Matrix.rotateM(b, 0, -4f + 3f * sin(wind * 1.7f + c.step), 0f, 0f, 1f); Matrix.scaleM(b, 0, s * gone, s * gone, s * gone)
-            g.tint(col); if (isNext) g.glow(0.10f + 0.10f * sin(wind * 6f), 0.4f); g.draw(m[Mesh.DIGIT + d], b)
         }
     }
 
@@ -245,7 +260,7 @@ internal class JumpScene(first: JumpWorld) : ToyScene {
         frog(g, false); clouds(g, false)
         if (balloonAt()) g.draw(m[Mesh.BALLOON], a)
         for (s in w.stars) {
-            if (s.taken >= 0f || !g.seesY(s.y, 0f, 0.6f)) continue
+            if (s.taken >= 0f && (s !== w.licked || w.lick > 0.35f * JumpWorld.LICK) || !g.seesY(s.y, 0f, 0.6f)) continue
             val p = (1f + 0.08f * sin(wind * 4f + s.y)) * ((ceiling - s.y) / 0.8f).coerceIn(0f, 1f); if (p < 0.05f) continue; Matrix.setIdentityM(a, 0); Matrix.translateM(a, 0, s.x, s.y + 0.08f * sin(wind * 2f + s.x), 0f); Matrix.rotateM(a, 0, 28f * sin(wind * 1.8f + s.y), 0f, 1f, 0f); Matrix.scaleM(a, 0, 0.34f * p, 0.34f * p, 0.34f * p)
             g.draw(m[Mesh.STAR], a); g.sprite(s.x, s.y, -0.2f, 0.95f, 0, 1f, 0.78f, 0.35f, 0.30f)
         }

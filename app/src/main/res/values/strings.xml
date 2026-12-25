@@ -19,7 +19,7 @@
     <string name="activity_shape">Shapes</string>
     <string name="activity_mama">Mommy and baby</string>
     <string name="activity_bubbles">Bubbles</string>
-    <string name="activity_boat">Turbo Glide</string>
+    <string name="activity_boat">Turbo Boat</string>
     <string name="boat_minimap">Mini-map</string>
     <string name="boat_starfish_count">Starfish: %1$d of %2$d</string>
     <string name="boat_minimap_desc">Circuit map</string>
@@ -31,14 +31,8 @@
     <string name="boat_dpad_desc">Direction pad: left and right</string>
     <string name="boat_btn_drift_desc">Drift button: hold to drift, let go for a turbo</string>
     <string name="activity_stars">Star rain</string>
-    <string name="activity_jump">Jump to the Stars</string>
-    <string name="jump_result">Cloud reached: %1$d. Stars caught: %2$d.</string>
-    <string name="activity_toss">The Big Throw</string>
-    <string name="toss_which">Which went farthest?</string>
-    <plurals name="toss_metres">
-        <item quantity="one">%d meter</item>
-        <item quantity="other">%d meters</item>
-    </plurals>
+    <string name="activity_jump">Jumping Frog</string>
+    <string name="activity_toss">Yeti Throw</string>
     <string name="activity_shmup">Crimson Sky</string>
     <string name="activity_vroum">Vroum Vrouuuuuuum</string>
     <string name="activity_garden">Zen Gardener</string>
@@ -590,21 +584,8 @@
     <string name="island_title">Game Island</string>
     <string name="island_balloon">Hot-air balloon: drag it to turn the island, double-tap to go back to the start view</string>
     <string name="island_play">Play</string>
-    <string name="place_airport">Airport</string>
-    <string name="place_circuit">Race track</string>
-    <string name="place_observatory">Observatory</string>
-    <string name="place_zen_garden">Zen garden</string>
-    <string name="place_lagoon">Lagoon</string>
-    <string name="place_port">Harbor</string>
-    <string name="place_lighthouse">Lighthouse</string>
     <string name="island_title_2">Surprise Island</string>
     <string name="island_title_3">Wonder Island</string>
-    <string name="place_snow">Snowy hill</string>
-    <string name="place_star_tower">Star tower</string>
-    <string name="place_arena">Arena</string>
-    <string name="place_toy_town">Toy town</string>
-    <string name="place_meadow">Meadow</string>
-    <string name="place_floating">Floating isle</string>
     <!-- Jardinier Zen : Atelier (descriptions des outils, caractéristiques) -->
     <string name="gz_ws_d0">Tiny, but it does its best.</string>
     <string name="gz_ws_d1">Borrowed from the kitchen… shh!</string>
@@ -658,7 +639,7 @@
     <string name="learn_level_medium">Medium</string>
     <string name="learn_level_hard">Hard</string>
     <!-- arena -->
-    <string name="activity_arena">Boing Buddies</string>
+    <string name="activity_arena">Buddy Arena</string>
     <string name="arena_fight">Into the ring!</string>
     <string name="arena_next_match">Next match</string>
     <string name="arena_big_match">Big match!</string>
