@@ -139,11 +139,13 @@ private fun PhotoCard(i: Int, name: String, photo: ImageBitmap?, big: Boolean, m
 
 // ------------------------------------------------------------------ les trois façons de jouer
 @Composable
-internal fun MarbleMenu(pics: Map<String, ImageBitmap>, onPick: (Int) -> Unit) {
+internal fun MarbleMenu(stage: MarbleStage, pics: Map<String, ImageBitmap>, onPick: (Int) -> Unit) {
     BoxWithConstraints(Modifier.fillMaxSize()) {
-        val land = maxWidth > maxHeight; val big = minOf(maxWidth, maxHeight) >= 560.dp; val title = stringResource(R.string.activity_marble); val names = listOf(R.string.marble_build, R.string.marble_puzzles, R.string.marble_machines)
+        val land = maxWidth > maxHeight; val big = minOf(maxWidth, maxHeight) >= 560.dp; val title = stringResource(R.string.activity_marble); val names = listOf(R.string.marble_build, R.string.marble_puzzles, R.string.marble_machines); val row = if (land) (maxHeight * 0.48f).coerceIn(130.dp, 290.dp) else (maxWidth * 0.42f).coerceIn(130.dp, 300.dp)
+        // debout, la machine tient entre le titre et les cartes
+        LaunchedEffect(land, row) { val t = if (land) 0f else 84.dp / maxHeight; val b = if (land) 0f else (row + 18.dp) / maxHeight; stage.post { stage.padT = t; stage.padB = b; stage.refit() } }
         PaperTitle(title, Modifier.align(Alignment.TopCenter).padding(start = 62.dp, end = if (land || big) 62.dp else 12.dp, top = 5.dp).widthIn(max = 760.dp).fillMaxWidth().height(if (big) 112.dp else if (land) 56.dp else 74.dp))
-        Row(Modifier.align(Alignment.BottomCenter).padding(horizontal = 12.dp, vertical = 14.dp).widthIn(max = 860.dp).fillMaxWidth().height(if (land) (maxHeight * 0.48f).coerceIn(130.dp, 290.dp) else (maxWidth * 0.42f).coerceIn(130.dp, 300.dp)), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+        Row(Modifier.align(Alignment.BottomCenter).padding(horizontal = 12.dp, vertical = 14.dp).widthIn(max = 860.dp).fillMaxWidth().height(row), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             for (i in 0..2) PhotoCard(i, stringResource(names[i]), pics["menu$i"], big, Modifier.weight(1f).fillMaxHeight(), { onPick(i) })
         }
     }
@@ -227,7 +229,7 @@ internal fun MarblePlayLayer(hud: MarbleHud, stage: MarbleStage, open: Opened, k
     val z = open.puzzle; val density = LocalDensity.current
     BoxWithConstraints(Modifier.fillMaxSize()) {
         val land = maxWidth > maxHeight; val u = (minOf(maxWidth, maxHeight) / 384.dp).coerceIn(0.84f, 1.55f); val key = 54.dp * u; val goKey = 86.dp * u; val parts = z?.box?.map { it.first } ?: kit; val room = (if (land) maxHeight else maxWidth) - 26.dp; val cell = (72.dp * u).let { c -> if (c * parts.size <= room) c else room / ((room / c).toInt() + 0.5f) }  // une demi-pièce dépasse : la boîte défile
-        val boxW = cell + 12.dp; val pads = if (hud.running) listOf(0f, 0f, 0f, 0f) else listOf(0f, (if (land) 12.dp else 62.dp) / maxHeight, if (land) (boxW + 16.dp) / maxWidth else 0f, if (land) 0.02f else (boxW + 20.dp) / maxHeight)
+        val boxW = cell + 12.dp; val pads = if (hud.running) listOf(0f, 0f, 0f, 0f) else listOf(0f, (if (land && z == null) 12.dp else 66.dp) / maxHeight, if (land) (boxW + 16.dp) / maxWidth else 0f, if (land) 0.02f else (boxW + 20.dp) / maxHeight)
         LaunchedEffect(pads) { stage.post { stage.padL = pads[0]; stage.padT = pads[1]; stage.padR = pads[2]; stage.padB = pads[3]; stage.refit() } }
         if (!hud.running) {
             PieceBox(hud, stage, parts, pics, cell, land, z, Modifier.align(if (land) Alignment.CenterEnd else Alignment.BottomCenter).padding(8.dp))
