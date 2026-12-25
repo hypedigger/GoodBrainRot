@@ -64,6 +64,10 @@ internal class LabStage(start: Lab = Lab.VOLCANO) {
     @Volatile var messy = false; private set
     /** Sans rien faire depuis (secondes). */
     var idle = 0f
+    /** Part du haut de l'écran à laisser libre : barre du système (elle avale les touchers), et bandeau quand l'écran est debout. */
+    @Volatile var top = 0f
+    /** Et du bas : la barre de navigation. */
+    @Volatile var bottom = 0f
 
     // ---- le doigt : posé par le fil de l'écran, lu par celui de l'image
     private class Touch(val kind: Int, val x: Float, val y: Float); private val touches = ArrayDeque<Touch>()
@@ -89,8 +93,8 @@ internal class LabStage(start: Lab = Lab.VOLCANO) {
 
     fun update(dt: Float) {
         time += dt; idle += dt; val s = shot; s.time = time; if (wasTall != tall) { wasTall = tall; plays.clear() }
-        val p = play; val l = p.look(tall); val t = tan(l.fov * PI.toFloat() / 360f); val d = max(l.halfW / (aspect * t), l.halfH / t); val a = l.pitch * PI.toFloat() / 180f; val sway = 0.012f * sn(time * 0.31f)
-        s.fov = l.fov; s.look[0] = l.x; s.look[1] = l.y; s.look[2] = l.z; s.eye[0] = l.x + sway * d; s.eye[1] = l.y + d * sn(a); s.eye[2] = l.z + d * cs(a); s.focus = d; s.free = l.free
+        val p = play; val l = p.look(tall); val t = tan(l.fov * PI.toFloat() / 360f); val up = if (tall) 1.17f else 0.92f; val low = if (tall) 1.13f else 1f; val d = max(l.halfW / (aspect * t), l.halfH / (t * min(1f, (2f - 2f * top - 2f * bottom) / (up + low)))); val hh = l.halfH / (t * d); val lift = max(0f, min(up * hh - 1f + 2f * top, 1f - 2f * bottom - low * hh)) * d * t; val a = l.pitch * PI.toFloat() / 180f; val sway = 0.012f * sn(time * 0.31f)
+        s.fov = l.fov; s.look[0] = l.x; s.look[1] = l.y + lift * cs(a); s.look[2] = l.z - lift * sn(a); s.eye[0] = l.x + sway * d; s.eye[1] = s.look[1] + d * sn(a); s.eye[2] = s.look[2] + d * cs(a); s.focus = d; s.free = l.free
         s.shAt[0] = 0f; s.shAt[1] = 0.5f; s.shAt[2] = if (tall) 0.7f else 0.3f; s.shR = if (tall) 4f else 3.9f; LabEngine.camera(s, aspect, pr, vw, vp)
         while (true) { val e = synchronized(touches) { touches.removeFirstOrNull() } ?: break; if (next != null || veil > 0.6f) { if (e.kind == 2) pressed = false; continue }
             when (e.kind) {

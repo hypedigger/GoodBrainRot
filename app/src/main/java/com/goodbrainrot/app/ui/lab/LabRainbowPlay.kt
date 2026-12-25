@@ -30,8 +30,10 @@ internal class RainbowPlay(st: LabStage) : Play(st) {
     init {
         val l = hypot(sx, sz - cz); dx = -sx / l; dz = (cz - sz) / l
         // on commence avec un large arc-en-ciel bien clair, au milieu de l'écran
-        var best = -9f; for (k in 0 until 360) { prism.x = 0f; prism.z = cz; prism.turn = k * TAU / 360; fan.trace(prism, sx, sz, dx, dz, WIDE, 0f, cz, R); var on = 0; var mid = 0f; val m = fan.rays / 2; for (c in 0 until fan.colours) { val p = fan.paths[c][m]; val a = angle(p.x[p.n - 1], p.z[p.n - 1]); if (p.n == 4 && p.power > 0.35f && abs(a) < 0.95f && fan.paths[c][0].n == 4 && fan.paths[c][fan.rays - 1].n == 4) { on++; mid += a / fan.colours } }
-            if (on < fan.colours) continue; val q = min(spread(), 0.62f) + 0.30f * fan.bright - 0.12f * abs(mid); if (q > best) { best = q; rest = prism.turn } }
+        // et de la marge des deux côtés : un petit mouvement ne doit pas l'éteindre d'un coup
+        val good = FloatArray(360); for (k in 0 until 360) { prism.x = 0f; prism.z = cz; prism.turn = k * TAU / 360; fan.trace(prism, sx, sz, dx, dz, WIDE, 0f, cz, R); var on = 0; var mid = 0f; val m = fan.rays / 2; for (c in 0 until fan.colours) { val p = fan.paths[c][m]; val a = angle(p.x[p.n - 1], p.z[p.n - 1]); if (p.n == 4 && p.power > 0.35f && abs(a) < 0.95f && fan.paths[c][0].n == 4 && fan.paths[c][fan.rays - 1].n == 4) { on++; mid += a / fan.colours } }
+            good[k] = if (on < fan.colours) -1f else min(spread(), 0.62f) + 0.30f * fan.bright - 0.12f * abs(mid) }
+        var best = -9f; for (k in 0 until 360) { if (good[k] < 0f) continue; var q = good[k]; for (e in 1..MARGIN) { if (good[(k + e) % 360] < 0f || good[(k + 360 - e) % 360] < 0f) q -= 0.5f / MARGIN * (MARGIN + 1 - e) }; if (q > best) { best = q; rest = k * TAU / 360 } }
         prism.turn = rest; light()
     }
     override val messy: Boolean get() = on.any { it } || round
@@ -69,7 +71,7 @@ internal class RainbowPlay(st: LabStage) : Play(st) {
     // ------------------------------------------------------------------ le temps qui passe
     override fun step(dt: Float) {
         kp = (kp + (if (round) -dt else dt) * 1.7f).coerceIn(0f, 1f); kg = (kg + (if (round) dt else -dt) * 1.7f).coerceIn(0f, 1f); if (push > 0f) { val d = min(push, dt * 1.6f); push -= d; prism.turn += d }
-        hint = if (st.idle > 4f && !used && !round) { val p = (st.idle - 4f) % 3.6f; 0.16f * sn(p * 5f) * ss(0f, 0.2f, p) * ss(1.5f, 0.9f, p) } else 0f
+        hint = if (st.idle > 4f && !used && !round) { val p = (st.idle - 4f) % 3.6f; 0.055f * sn(p * 5f) * ss(0f, 0.2f, p) * ss(1.5f, 0.9f, p) } else 0f
         val turn = prism.turn; prism.turn += hint; val a = ss(0f, 1f, kp); val b = ss(0f, 1f, kg); prism.x = parkX * (1 - a); prism.z = mixf(parkZ, cz, a); val u = slide * b; glass.x = parkX * (1 - b) - dz * u; glass.z = mixf(parkZ, cz, b) + dx * u; light(); drawnTurn = prism.turn; prism.turn = turn
         val open = if (round) reach > 0.065f && kg > 0.99f else reach > 0.24f && kp > 0.99f; got = if (open && fan.bright > 0.45f && used) got + dt else 0f; if (got > 0.35f && got < 9f) { got = 10f; st.find(if (round) Find.WATER else Find.RAINBOW); st.cue(Cue.CLINK, 0.6f) }
         for (k in 0..2) { glow[k] = ease(glow[k], if (on[k]) 1f else 0f, 12f, dt); flat[k] = ang[k] * R }
@@ -153,7 +155,7 @@ internal class RainbowPlay(st: LabStage) : Play(st) {
 
     companion object {
         /** Largeur du faisceau ; rayon des ronds de couleur ; ce qui reste de la grande lampe quand on joue avec la lumière. */
-        const val WIDE = 0.10f; const val SPOT = 0.42f; const val DARK = 0.24f; const val LEVEL = 0.60f
+        const val MARGIN = 8; const val WIDE = 0.10f; const val SPOT = 0.42f; const val DARK = 0.24f; const val LEVEL = 0.60f
         private const val NONE = 0; private const val OPTIC = 1; private const val DISC = 2; private const val TORCH = 3; private const val PARK = 4; private val PAINT = intArrayOf(0xB01E1C, 0x1F8A3A, 0x2450B4)
     }
 }

@@ -179,7 +179,7 @@ internal class VolcanoPlay(st: LabStage) : Play(st) {
         val f = (st.time * 60).toInt(); for (k in 0..3) { val q = ((st.time * 2.4f + k * 0.25f) % 1f); val y = mixf(y0, y1, q * q); s.bit(Shot.DROP, t.lip[0] + ex * q * q + 0.022f * sn(k * 2.4f + f * 0.02f), y, t.lip[2] + ez * q * q + 0.022f, 0.008f + 0.005f * rnd(k, 4), t.rgb, 0.85f, 0f, 1.5f) }
         if (t.ran > 0.28f && f % 2 == 0) { seq++; val a = rnd(seq, 1) * TAU; val v = 0.35f + 0.5f * rnd(seq, 2); spill(t.lip[0] + ex, y1 + 0.03f, t.lip[2] + ez, sn(a) * v, 0.9f + 0.9f * rnd(seq, 3), cs(a) * v, 0.008f + 0.009f * rnd(seq, 4), SPLASH, t.rgb) }
     }
-    override fun mini(s: Shot, x: Float, y: Float, z: Float, k: Float) { val q = 0.27f * k; st.put(Props.volcano, How.SOLID, x, y, z, q); st.put(Props.cap, How.SOLID, x, y, z, q); for (i in 0..2) { val a = TREES[i * 2]; st.put(Props.tree, How.SOLID, x + sn(a) * 1.64f * q, y + Cone.BOARD * q, z + cs(a) * 1.64f * q, q * 1.2f) } }
+    override fun mini(s: Shot, x: Float, y: Float, z: Float, k: Float) { val q = 0.27f * k; st.put(Props.volcanoMini, How.SOLID, x, y, z, q); st.put(Props.cap, How.SOLID, x, y, z, q); for (i in 0..2) { val a = TREES[i * 2]; st.put(Props.tree, How.SOLID, x + sn(a) * 1.64f * q, y + Cone.BOARD * q, z + cs(a) * 1.64f * q, q * 1.2f) } }
 
     companion object {
         private const val HOME = 0; private const val HELD = 1; private const val AUTO = 2; private const val BACK = 3; private const val GRAIN = 0; private const val SOAP = 1; private const val DYE = 2; private const val SPLASH = 3; private const val SPONGE = 9; private const val REST = 0.13f; private const val SWEEP = 1.5f; const val VIAL = 1.22f

@@ -17,6 +17,9 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
@@ -154,7 +157,7 @@ fun LabScreen(onBack: () -> Unit) {
     Box(Modifier.fillMaxSize()) {
         Box(Modifier.bleed().fillMaxSize().background(ROOM))
         BoxWithConstraints(Modifier.bleed().fillMaxSize()) {
-            val w = constraints.maxWidth.toFloat(); val h = constraints.maxHeight.toFloat(); stage.dp = 1f / maxWidth.value
+            val w = constraints.maxWidth.toFloat(); val h = constraints.maxHeight.toFloat(); stage.dp = 1f / maxWidth.value; stage.top = (WindowInsets.safeDrawing.getTop(LocalDensity.current) + with(LocalDensity.current) { (if (w > h) 2.dp else 78.dp).toPx() }) / h; stage.bottom = if (w > h) 0f else WindowInsets.safeDrawing.getBottom(LocalDensity.current) / h
             if (!flat) AndroidView(factory = { view.also { it.onResume() } }, modifier = Modifier.fillMaxSize()) else Image(painterResource(lab.picture), null, Modifier.align(Alignment.Center).widthIn(max = 620.dp).fillMaxWidth(0.9f).aspectRatio(1.6f).clip(RoundedCornerShape(28.dp)), contentScale = ContentScale.Crop)
             Box(Modifier.fillMaxSize().pointerInput(stage, w, h) {
                 awaitEachGesture {
@@ -170,8 +173,8 @@ fun LabScreen(onBack: () -> Unit) {
         BackButton(onBack = onBack)
         if (shown) {
             val side = if (land) (if (tablet) 420.dp else 330.dp) else if (tablet) 520.dp else 430.dp
-            Row(Modifier.align(Alignment.TopCenter).padding(horizontal = 66.dp).heightIn(min = 56.dp), verticalAlignment = Alignment.CenterVertically) { Banner(stringResource(line), open, won, tablet, Modifier.widthIn(max = side)) { tell(line) } }
-            AnimatedVisibility(seen.any { s -> Find.entries.any { it.name == s && it.lab == lab && it.whole } }, Modifier.align(Alignment.TopEnd).padding(4.dp), enter = scaleIn() + fadeIn(), exit = fadeOut()) { HomeButton(call, tablet) { call = -1f; card = true; Haptics.tap(context); Tts.speak(context.getString(lab.home)) } }
+            Row(Modifier.align(Alignment.TopCenter).padding(horizontal = 70.dp).heightIn(min = 56.dp), verticalAlignment = Alignment.CenterVertically) { Banner(stringResource(line), open, won, tablet, Modifier.widthIn(max = side)) { tell(line) } }
+            AnimatedVisibility(seen.any { s -> Find.entries.any { it.name == s && it.lab == lab && it.whole } }, Modifier.align(Alignment.TopEnd).padding(top = 4.dp, end = 10.dp), enter = scaleIn() + fadeIn(), exit = fadeOut()) { HomeButton(call, tablet) { call = -1f; card = true; Haptics.tap(context); Tts.speak(context.getString(lab.home)) } }
         }
         AnimatedVisibility(card, enter = fadeIn(), exit = fadeOut()) { HomeCard(lab, land, tablet) { card = false; Tts.stop() } }
     }
@@ -184,7 +187,7 @@ private fun Banner(text: String, open: Boolean, won: Int, tablet: Boolean, modif
     val again = stringResource(R.string.lab_replay)
     Row(modifier.menuGlass(22.dp).clickable(role = Role.Button, onClick = onClick).semantics { contentDescription = "$again : $text" }.animateContentSize(tween(260)).padding(horizontal = if (open) 16.dp else 14.dp, vertical = if (open) 8.dp else 14.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
         Speaker()
-        if (open) QuizText(text, maxSp = if (tablet) 21f else 16f, maxLines = 4, modifier = Modifier.weight(1f, fill = false))
+        if (open) QuizText(text, maxSp = if (tablet) 21f else 16f, maxLines = if (won > 0 && !tablet) 5 else 4, modifier = Modifier.weight(1f, fill = false))
         if (won > 0) CoinChip(won, plus = true, dark = false)
     }
 }
@@ -216,7 +219,7 @@ private fun BoxScope.HomeCard(lab: Lab, land: Boolean, tablet: Boolean, onClose:
         val picture = @Composable { m: Modifier -> Image(painterResource(lab.picture), null, m.aspectRatio(1.6f).clip(RoundedCornerShape(20.dp)), contentScale = ContentScale.Crop) }
         val words = @Composable { m: Modifier -> Row(m.clip(RoundedCornerShape(18.dp)).clickable(role = Role.Button) { Tts.speak(context.getString(lab.home)) }.padding(8.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             Canvas(Modifier.size(if (tablet) 84.dp else 62.dp)) { pair() }; QuizText(text, maxSp = if (tablet) 26f else 19f, maxLines = 6, modifier = Modifier.weight(1f, fill = false)); Speaker() } }
-        val paper = Modifier.padding(16.dp).widthIn(max = if (tablet) 760.dp else if (land) 700.dp else 460.dp).quizPaper(17, 28.dp, lift = 8.dp).clickable(remember { MutableInteractionSource() }, null) {}.padding(14.dp)
+        val paper = Modifier.padding(horizontal = if (land) 68.dp else 16.dp, vertical = 16.dp).widthIn(max = if (tablet) 760.dp else if (land) 700.dp else 460.dp).quizPaper(17, 28.dp, lift = 8.dp).clickable(remember { MutableInteractionSource() }, null) {}.padding(14.dp)
         if (land && !tablet) Row(paper, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) { picture(Modifier.weight(1.1f)); words(Modifier.weight(1f)) }
         else Column(paper, horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) { picture(Modifier.fillMaxWidth()); words(Modifier.fillMaxWidth()) }
     }

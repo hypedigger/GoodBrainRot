@@ -11194,8 +11194,8 @@
   "lang": "en",
   "voice": "soft",
   "kind": "prompt",
-  "text": "Look, one paper clip holds another! It has become a little magnet too.",
-  "say": "Look, one paper clip holds another! It has become a little magnet too.",
+  "text": "Look, one paper clip holds another! It has become a little magnet.",
+  "say": "Look, one paper clip holds another! It has become a little magnet.",
   "sources": [
    "lab_say_chain"
   ]
@@ -13444,8 +13444,8 @@
   "lang": "en",
   "voice": "soft",
   "kind": "prompt",
-  "text": "The same clay floats! A hollow boat pushes away lots of water, and the water holds it up.",
-  "say": "The same clay floats! A hollow boat pushes away lots of water, and the water holds it up.",
+  "text": "The same clay floats! A hollow boat pushes away lots of water.",
+  "say": "The same clay floats! A hollow boat pushes away lots of water.",
   "sources": [
    "lab_say_boat"
   ]
@@ -28991,8 +28991,8 @@
   "lang": "es",
   "voice": "soft",
   "kind": "prompt",
-  "text": "¡La misma plastilina flota! Un barco hueco empuja mucha agua, y el agua lo sostiene.",
-  "say": "¡La misma plastilina flota! Un barco hueco empuja mucha agua, y el agua lo sostiene.",
+  "text": "¡La misma plastilina flota! Un barco hueco empuja mucha agua.",
+  "say": "¡La misma plastilina flota! Un barco hueco empuja mucha agua.",
   "sources": [
    "lab_say_boat"
   ]
@@ -29051,8 +29051,8 @@
   "lang": "es",
   "voice": "soft",
   "kind": "prompt",
-  "text": "¡Mira, un clip atrapa a otro! También se ha vuelto un pequeño imán.",
-  "say": "¡Mira, un clip atrapa a otro! También se ha vuelto un pequeño imán.",
+  "text": "¡Mira, un clip atrapa a otro! Se ha vuelto un pequeño imán.",
+  "say": "¡Mira, un clip atrapa a otro! Se ha vuelto un pequeño imán.",
   "sources": [
    "lab_say_chain"
   ]
@@ -40788,8 +40788,8 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "prompt",
-  "text": "La même pâte flotte ! Un bateau creux pousse beaucoup d’eau, et l’eau le porte.",
-  "say": "La même pâte flotte ! Un bateau creux pousse beaucoup d’eau, et l’eau le porte.",
+  "text": "La même pâte flotte ! Un bateau creux pousse beaucoup d’eau.",
+  "say": "La même pâte flotte ! Un bateau creux pousse beaucoup d’eau.",
   "sources": [
    "lab_say_boat"
   ]
@@ -42948,8 +42948,8 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "prompt",
-  "text": "Regarde, un trombone en attrape un autre ! Il est devenu un petit aimant, lui aussi.",
-  "say": "Regarde, un trombone en attrape un autre ! Il est devenu un petit aimant, lui aussi.",
+  "text": "Regarde, un trombone en attrape un autre ! Il est devenu un petit aimant.",
+  "say": "Regarde, un trombone en attrape un autre ! Il est devenu un petit aimant.",
   "sources": [
    "lab_say_chain"
   ]
@@ -54965,8 +54965,8 @@
   "lang": "it",
   "voice": "soft",
   "kind": "prompt",
-  "text": "Guarda, una graffetta ne prende un’altra! È diventata anche lei una piccola calamita.",
-  "say": "Guarda, una graffetta ne prende un’altra! È diventata anche lei una piccola calamita.",
+  "text": "Guarda, una graffetta ne prende un’altra! È diventata una piccola calamita.",
+  "say": "Guarda, una graffetta ne prende un’altra! È diventata una piccola calamita.",
   "sources": [
    "lab_say_chain"
   ]
@@ -56355,8 +56355,8 @@
   "lang": "it",
   "voice": "soft",
   "kind": "prompt",
-  "text": "La stessa plastilina galleggia! Una barca cava sposta tanta acqua, e l’acqua la sostiene.",
-  "say": "La stessa plastilina galleggia! Una barca cava sposta tanta acqua, e l’acqua la sostiene.",
+  "text": "La stessa plastilina galleggia! Una barca cava sposta tanta acqua.",
+  "say": "La stessa plastilina galleggia! Una barca cava sposta tanta acqua.",
   "sources": [
    "lab_say_boat"
   ]
@@ -73284,8 +73284,8 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "prompt",
-  "text": "Смотри, скрепка держит другую скрепку! Она тоже стала маленьким магнитом.",
-  "say": "Смотри, скрепка держит другую скрепку! Она тоже стала маленьким магнитом.",
+  "text": "Смотри, скрепка держит другую! Она стала маленьким магнитом.",
+  "say": "Смотри, скрепка держит другую! Она стала маленьким магнитом.",
   "sources": [
    "lab_say_chain"
   ]
@@ -73624,8 +73624,8 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "prompt",
-  "text": "Тот же пластилин плавает! Полая лодка вытесняет много воды, и вода её держит.",
-  "say": "Тот же пластилин плавает! Полая лодка вытесняет много воды, и вода её держит.",
+  "text": "Тот же пластилин плавает! Полая лодка вытесняет много воды.",
+  "say": "Тот же пластилин плавает! Полая лодка вытесняет много воды.",
   "sources": [
    "lab_say_boat"
   ]

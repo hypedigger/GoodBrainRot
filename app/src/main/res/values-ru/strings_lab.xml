@@ -11,7 +11,7 @@
     <string name="lab_say_home_volcano">По-настоящему, вместе со взрослым: сода, капля мыла, а потом уксус!</string>
     <string name="lab_say_magnet">Проведи магнитом над предметами. Какие подпрыгнут?</string>
     <string name="lab_say_iron">Щёлк! Это железо: магнит его притягивает.</string>
-    <string name="lab_say_chain">Смотри, скрепка держит другую скрепку! Она тоже стала маленьким магнитом.</string>
+    <string name="lab_say_chain">Смотри, скрепка держит другую! Она стала маленьким магнитом.</string>
     <string name="lab_say_all_iron">Молодец, всё железное найдено!</string>
     <string name="lab_say_field">Железные опилки рисуют невидимые линии магнита.</string>
     <string name="lab_say_clip">Железная скрепка.</string>
@@ -41,7 +41,7 @@
     <string name="lab_say_iron_key">Железный ключ тонет.</string>
     <string name="lab_say_ball">Шарик маленький, но тонет!</string>
     <string name="lab_say_lump">Комок пластилина тонет. Коснись его, и получится лодка!</string>
-    <string name="lab_say_boat">Тот же пластилин плавает! Полая лодка вытесняет много воды, и вода её держит.</string>
+    <string name="lab_say_boat">Тот же пластилин плавает! Полая лодка вытесняет много воды.</string>
     <string name="lab_say_overload">Слишком много шариков: вода заливается, и лодка тонет!</string>
     <string name="lab_say_all_wet">Молодец, всё проверено!</string>
     <string name="lab_say_home_tank">По-настоящему, вместе со взрослым: налей воды в миску и слепи лодку из пластилина!</string>
