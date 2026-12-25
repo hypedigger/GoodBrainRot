@@ -18,19 +18,6 @@ import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.sin
 
-/** Où est le visage sur la tête (repère de la tête, z vers l'enfant) et de quelles couleurs. */
-internal class FacePlan(
-    val eyeX: Float, val eyeY: Float, val eyeRX: Float, val eyeRY: Float,
-    val mouthY: Float, val mouthW: Float, val mouthZ: Float, val noseY: Float,
-    val browX: Float, val browY: Float, val brow: FloatArray, val whiskers: Float
-)
-
-internal enum class Beast(val head: String, val body: String, val arm: String, val tail: String, val mane: String?) {
-    LION("mi_lion_head", "mi_lion_body", "mi_lion_arm", "mi_lion_tail", "mi_lion_mane"),
-    FOX("mi_fox_head", "mi_fox_body", "mi_fox_arm", "mi_fox_tail", null);
-    val meshes get() = listOfNotNull(head, body, arm, tail, mane)
-}
-
 /** Le lion, le renard et leur petite scène, sculptés par le calcul (aucun modèle importé), comme la mascotte. */
 internal object BeastGeo {
     const val TONGUE = "mi_tongue"; const val FRAME = "mi_frame"; const val STAGE = "mi_stage"; const val STAR = "mi_star"; const val FEATHER = "mi_feather"
@@ -40,41 +27,34 @@ internal object BeastGeo {
     const val RING = 1.62f; const val RING_Y = 1.72f
 
     init {
-        MascotDraw.learn(Beast.LION.head) { MascotGeo.mesh(LionHead, -0.92f, -0.72f, -0.72f, 0.92f, 0.86f, 0.98f, 0.0205f) }
-        MascotDraw.learn(Beast.LION.mane!!) { MascotGeo.mesh(Mane, -1.32f, -1.22f, -1.02f, 1.32f, 1.34f, 0.62f, 0.025f) }
-        MascotDraw.learn(Beast.LION.body) { MascotGeo.mesh(LionBody, -0.66f, -0.02f, -0.62f, 0.66f, 1.40f, 0.66f, 0.023f) }
-        MascotDraw.learn(Beast.LION.arm) { MascotGeo.mesh(Arm(true), -0.30f, -0.24f, -0.26f, 0.30f, 0.86f, 0.28f, 0.0165f) }
-        MascotDraw.learn(Beast.LION.tail) { MascotGeo.mesh(LionTail, -0.24f, -0.14f, -0.24f, 1.02f, 1.12f, 0.24f, 0.019f) }
-        MascotDraw.learn(Beast.FOX.head) { MascotGeo.mesh(FoxHead, -1.02f, -0.72f, -0.72f, 1.02f, 1.32f, 1.08f, 0.0215f) }
-        MascotDraw.learn(Beast.FOX.body) { MascotGeo.mesh(FoxBody, -0.62f, -0.02f, -0.60f, 0.62f, 1.44f, 0.66f, 0.022f) }
-        MascotDraw.learn(Beast.FOX.arm) { MascotGeo.mesh(Arm(false), -0.30f, -0.24f, -0.26f, 0.30f, 0.86f, 0.28f, 0.0165f) }
-        MascotDraw.learn(Beast.FOX.tail) { MascotGeo.mesh(FoxTail, -0.34f, -0.30f, -0.40f, 1.24f, 1.52f, 0.40f, 0.025f) }
+        MascotDraw.learn("mi_lion_head") { MascotGeo.mesh(LionHead, -0.92f, -0.72f, -0.72f, 0.92f, 0.86f, 0.98f, 0.0205f) }
+        MascotDraw.learn("mi_lion_mane") { MascotGeo.mesh(Mane, -1.32f, -1.22f, -1.02f, 1.32f, 1.34f, 0.62f, 0.025f) }
+        MascotDraw.learn("mi_lion_body") { MascotGeo.mesh(LionBody, -0.66f, -0.02f, -0.62f, 0.66f, 1.40f, 0.66f, 0.023f) }
+        MascotDraw.learn("mi_lion_arm") { MascotGeo.mesh(Arm(true), -0.30f, -0.24f, -0.26f, 0.30f, 0.86f, 0.28f, 0.0165f) }
+        MascotDraw.learn("mi_lion_tail") { MascotGeo.mesh(LionTail, -0.24f, -0.14f, -0.24f, 1.02f, 1.12f, 0.24f, 0.019f) }
+        MascotDraw.learn("mi_fox_head") { MascotGeo.mesh(FoxHead, -1.02f, -0.72f, -0.72f, 1.02f, 1.32f, 1.08f, 0.0215f) }
+        MascotDraw.learn("mi_fox_body") { MascotGeo.mesh(FoxBody, -0.62f, -0.02f, -0.60f, 0.62f, 1.44f, 0.66f, 0.022f) }
+        MascotDraw.learn("mi_fox_arm") { MascotGeo.mesh(Arm(false), -0.30f, -0.24f, -0.26f, 0.30f, 0.86f, 0.28f, 0.0165f) }
+        MascotDraw.learn("mi_fox_tail") { MascotGeo.mesh(FoxTail, -0.34f, -0.30f, -0.40f, 1.24f, 1.52f, 0.40f, 0.025f) }
         MascotDraw.learn(TONGUE) { MascotGeo.mesh(Tongue, -0.17f, -0.42f, -0.10f, 0.17f, 0.10f, 0.36f, 0.0125f) }
         MascotDraw.learn(FRAME) { MascotGeo.mesh(Frame3, -2.06f, -2.06f, -0.22f, 2.06f, 2.06f, 0.24f, 0.0265f) }
         MascotDraw.learn(STAGE) { MascotGeo.mesh(Stage3, -1.56f, -0.24f, -1.56f, 1.56f, 0.03f, 1.56f, 0.0265f) }
         MascotDraw.learn(STAR) { MascotGeo.mesh(Star, -1.12f, -1.12f, -0.36f, 1.12f, 1.12f, 0.36f, 0.040f) }
         MascotDraw.learn(FEATHER) { MascotGeo.mesh(Feather, -0.42f, -1.06f, -0.10f, 0.62f, 1.12f, 0.34f, 0.0175f) }
+        BeastZoo.learn(); BeastDinos.learn()
     }
     val DECOR = listOf(STAGE, FRAME, STAR, FEATHER)
 
-    // ------------------------------------------------------------------ couleurs (brillance > 2,6 : métal ; négative : lumière)
-    private fun pal(vararg c: Pair<Int, Float>): FloatArray {
+    // ------------------------------------------------------------------ couleurs (brillance > 2,6 : métal ; négative : lumière ; sous 1,15 : pelage mat)
+    fun pal(vararg c: Pair<Int, Float>): FloatArray {
         val o = FloatArray(32)
         for ((i, x) in c.withIndex()) { o[i * 4] = (x.first shr 16 and 255) / 255f; o[i * 4 + 1] = (x.first shr 8 and 255) / 255f; o[i * 4 + 2] = (x.first and 255) / 255f; o[i * 4 + 3] = x.second }
         return o
     }
-    private val LION_SKIN = pal(0xFFC23C to 0.9f, 0xFFE3AE to 0.7f, 0x5A2A20 to 1.5f, 0xF09A3A to 0.6f, 0x8E3A1E to 0.8f)
-    private val LION_MANE = pal(0xE2551E to 1.0f)
-    private val FOX_SKIN = pal(0xFF7426 to 0.9f, 0xFFF6EC to 0.7f, 0x3A2226 to 1.4f, 0xFFD9CC to 0.5f, 0x27B4C6 to 0.8f)
-    fun palette(b: Beast) = if (b == Beast.LION) LION_SKIN else FOX_SKIN
-    val MANE_COLORS = LION_MANE
-    val TONGUE_COLORS = pal(0xFF6F86 to 1.2f, 0xD9425F to 0.8f)
+    val TONGUE_COLORS = pal(0xFF6F86 to 0.45f, 0xD9425F to 0.35f)
     val GOLD = pal(0xFFC45A to 3f, 0xE89A34 to 3f, 0x2A2150 to 1.6f, 0xFFE6A8 to 3f)
     val STAR_COLORS = pal(0xFFCB2E to 1.8f)
     val FEATHER_COLORS = pal(0xFFE3D8 to 0.7f, 0xF6B8AA to 0.6f)
-
-    fun plan(b: Beast) = if (b == Beast.LION) FacePlan(0.255f, 0.135f, 0.092f, 0.122f, -0.245f, 0.250f, 0.72f, -0.075f, 0.265f, 0.365f, floatArrayOf(0.42f, 0.17f, 0.10f), 1f)
-    else FacePlan(0.300f, 0.085f, 0.092f, 0.120f, -0.250f, 0.235f, 0.74f, -0.120f, 0.290f, 0.320f, floatArrayOf(0.30f, 0.13f, 0.12f), 0f)
 
     // ------------------------------------------------------------------ le lion
     private object LionHead : Solid {
@@ -161,7 +141,7 @@ internal object BeastGeo {
             for (k in 0..3) { val a = (k - 1.5f) * 0.46f; d = min(d, ell(x - sin(a) * 0.168f, y - ARM - 0.145f - cos(a) * 0.135f, z - 0.068f, 0.034f, 0.040f, 0.022f)) }
             return d
         }
-        override fun mat(x: Float, y: Float, z: Float) = if (z > 0.03f && pads(x, y, z) < 0.006f) (if (lion) 4 else 3) else if (!lion && y > 0.27f + 0.03f * sin(atan2(z, x) * 5f)) 2 else 0
+        override fun mat(x: Float, y: Float, z: Float) = if (z > 0.03f && pads(x, y, z) < 0.006f) (if (lion) 4 else 3) else if (!lion && y > 0.27f + 0.03f * sin(atan2(z, x) * 5f)) 5 else 0
     }
     private object LionTail : Solid {
         override fun d(x: Float, y: Float, z: Float) = min(chain(x, y, z, CURVE, 0.058f, 0.052f), tuft(x, y, z))
@@ -198,7 +178,7 @@ internal object BeastGeo {
         override fun mat(x: Float, y: Float, z: Float): Int {
             val ax = abs(x)
             if (nose(x, y, z) < 0.005f) return 2
-            if (y > 0.46f) { if (z > -0.03f && local(ax, y, true) < 0.012f) return 1; if (y > 0.80f + 0.10f * (ax - 0.6f)) return 2 }
+            if (y > 0.46f) { if (z > -0.03f && local(ax, y, true) < 0.012f) return 1; if (y > 0.80f + 0.10f * (ax - 0.6f)) return 5 }
             // le masque blanc : joues et museau, avec la pointe orange qui descend entre les yeux
             val line = -0.045f - 0.19f * max(0f, 1f - ax / 0.23f) * smooth((0.86f - z) * 3f) + 0.035f * sin(ax * 7f) - (if (ax > 0.60f) (ax - 0.60f) * 0.25f else 0f)
             return if (z > -0.10f - 0.2f * (ax - 0.5f) && y < line) 1 else 0
@@ -220,7 +200,7 @@ internal object BeastGeo {
         private fun pan(x: Float, y: Float, z: Float, lean: Float): Float { val v = 1.07f - y; return smax(ell(x - lean * v, v - 0.13f, z - 0.395f - 0.05f * v, 0.075f + 0.10f * v.coerceIn(0f, 0.3f), 0.165f, 0.040f), v - 0.27f, 0.03f) }
         override fun mat(x: Float, y: Float, z: Float): Int {
             if (scarf(x, y, z) < 0.010f) return 4
-            if (y < 0.27f + 0.02f * sin(atan2(z, abs(x) - 0.22f) * 5f)) return 2
+            if (y < 0.27f + 0.02f * sin(atan2(z, abs(x) - 0.22f) * 5f)) return 5
             return if (z > 0f && len2(x / 0.245f, (y - 0.76f) / 0.36f) < 1f) 1 else 0
         }
     }
@@ -247,13 +227,13 @@ internal object BeastGeo {
         override fun d(x: Float, y: Float, z: Float): Float {
             var best = 9f; var at = 0f; var run = 0f
             for (i in 0 until C.size / 3 - 1) {
-                val a = i * 3; val v = C[a + 4] - C[a + 1]; val w = C[a + 5] - C[a + 2]; val l = len2(v, w); val t = (((y - C[a + 1]) * v + (z - C[a + 2]) * w) / (l * l)).coerceIn(0f, 1f)
+                val a = i * 3; val v = C[a + 4] - C[a + 1]; val w = C[a + 5] - C[a + 2]; val l = len2(v, w); val t = (((y - C[a + 1]) * v + (z - C[a + 2]) * w) / (l * l)).coerceIn(0f, if (i == C.size / 3 - 2) 2f else 1f)
                 val d = len2(y - C[a + 1] - v * t, z - C[a + 2] - w * t); if (d < best) { best = d; at = run + l * t }
                 run += l
             }
-            val e = ((at - run + 0.135f) / 0.135f).coerceIn(0f, 0.985f); val wide = WIDE * kotlin.math.sqrt(1f - e * e); val thick = THICK * (1f - 0.35f * e * e)
+            val e = ((at - run + 0.135f) / 0.135f).coerceAtLeast(0f); val thick = THICK * (1f - 0.25f * min(1f, e * e))
             val groove = 0.010f * smooth(1f - abs(x) / 0.030f) * smooth((run - at - 0.07f) * 14f) * smooth(at * 10f)
-            return (len2(x / wide, best / thick) - 1f) * thick * 0.8f + groove
+            return (len(x / WIDE, e, best / thick) - 1f) * thick * 0.8f + groove
         }
     }
     private object Frame3 : Solid {

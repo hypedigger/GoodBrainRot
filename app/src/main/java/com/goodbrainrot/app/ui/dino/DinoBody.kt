@@ -36,6 +36,15 @@ internal class DinoBody(val plan: Plan, private val rnd: Random = Random(7)) {
     var nod = 0f; var tilt = 0f; var lean = 0f; var squash = 1f; var hop = 0f
     /** Taille (il sort petit de l'œuf) ; ébrouement 0..1. */
     var size = 1f; var shake = 0f
+    // ---- pour les compagnons à poil et à plumes (0 : rien) ; les dinosaures ne s'en servent pas
+    /** Tapi 0..1 ; assis 0..1 ; étiré : l'avant s'abaisse de tant de degrés, l'arrière reste haut. */
+    var crouch = 0f; var sit = 0f; var bow = 0f
+    /** Les pattes quittent le sol et suivent le corps 0..1 ; en plein bond, tendues devant et derrière 0..1 ; repliées en l'air 0..1. */
+    var loose = 0f; var leap = 0f; var curl = 0f
+    /** Le corps entier : roulé sur le côté, basculé vers l'avant (degrés). Il touche alors toujours le sol, jamais dessous. */
+    var roll3 = 0f; var tip = 0f
+    /** Oreilles couchées 0..1 ; ailerons écartés (degrés) ; il accélère plus fort. */
+    var earBack = 0f; var flap = 0f; var dash = 1f
     /** Rappelé quand un pied se pose : x, z, force. */
     var onStep: (Float, Float, Float) -> Unit = { _, _, _ -> }
 
@@ -47,13 +56,17 @@ internal class DinoBody(val plan: Plan, private val rnd: Random = Random(7)) {
     private val headYaw = Spring(0f, 1.5f, 0.85f); private val headPitch = Spring(0f, 1.6f, 0.9f); private val roll = Spring(0f, 2.2f, 0.7f); private val down = Spring(0f, 1.6f, 0.9f)
     private val nodS = Spring(0f, 1.8f, 0.85f); private val tiltS = Spring(0f, 1.6f, 0.6f); private val leanS = Spring(0f, 1.4f, 0.6f); private val jawS = Spring(0f, 5f, 0.8f); private val bend = Spring(0f, 1.6f, 0.8f)
     private val tailYaw = Array(4) { Spring(0f, 1.9f - it * 0.22f, 0.45f) }; private val tailPitch = Array(4) { Spring(0f, 1.8f - it * 0.2f, 0.5f) }
+    private val crouchS = Spring(0f, 2.6f, 0.9f); private val sitS = Spring(0f, 1.7f, 0.85f); private val bowS = Spring(0f, 1.5f, 0.85f); private val flapS = Spring(0f, 3f, 0.5f); private val curlS = Spring(0f, 2.2f, 0.8f); private val napS = Spring(0f, 1.1f, 1f)
+    private val earOut = Array(2) { Spring(0f, 3.2f, 0.32f) }; private val earAlong = Array(2) { Spring(0f, 2.6f, 0.35f) }; private val endOut = Spring(0f, 1.7f, 0.35f); private val endAlong = Spring(0f, 1.6f, 0.4f)
+    private var headY = Float.NaN; private var twitchAt = 2f; private var twitch = 0f; private var twitchSide = 0; private val chance = Random(11)
+    private val rig = plan.rig; private val legs = if (rig.biped) 2..3 else 0..3; private val swing = if (rig.biped) 0.40f else if (rig.trot) 0.44f else 0.36f; private val offset = if (rig.biped) PAIR else if (rig.trot) TROT else OFFSET
     private var blinkAt = 1.5f; private var blink = 0f; private var lid = 0f; private var arc = 0f; private var gx = 0f; private var gy = 0f; private var gazeAt = 0f; private var driftX = 0f; private var driftY = 0f; private var wag = 0f
 
     val bones = FloatArray(16 * Bones.COUNT)
     private val root = FloatArray(16); private val hips = FloatArray(16); private val chest = FloatArray(16); private val neck = Array(3) { FloatArray(16) }; val head = FloatArray(16); private val tail = Array(4) { FloatArray(16) }
     private val a = FloatArray(16); private val b = FloatArray(16); private val c = FloatArray(16); private val u = FloatArray(3); private val q = FloatArray(3); private val k = FloatArray(3)
-    private val hipPivot = floatArrayOf(0f, plan.body[0].b + 0.02f, -0.28f); private val chestPivot = floatArrayOf(0f, plan.body[0].b + 0.03f, 0.04f)
-    private val jawPivot = floatArrayOf(0f, plan.face.mouth[1] + 0.05f, plan.face.mouth[0] - 0.06f)
+    private val hipPivot = plan.rig.hips ?: floatArrayOf(0f, plan.body[0].b + 0.02f, -0.28f); private val chestPivot = plan.rig.chest ?: floatArrayOf(0f, plan.body[0].b + 0.03f, 0.04f)
+    private val jawPivot = plan.rig.hinge ?: floatArrayOf(0f, plan.face.mouth[1] + 0.05f, plan.face.mouth[0] - 0.06f)
     /** Des points utiles, dans le monde : centre du corps, bout du museau, sommet de la tête. */
     val belly = FloatArray(3); val snout = FloatArray(3); val crown = FloatArray(3)
 
@@ -67,7 +80,7 @@ internal class DinoBody(val plan: Plan, private val rnd: Random = Random(7)) {
     private fun home(f: Foot, ahead: Float, out: FloatArray) {
         val r = if (f.front) plan.front[2] else plan.rear[2]; val yw = yaw + turn * ahead; val s = sin(yw * RAD); val c = cos(yw * RAD)
         // couché : les pattes avant s'allongent devant, les pattes arrière s'écartent
-        val hx = (if (f.left) r[0] else -r[0]) * (1f + 0.28f * lie) * size; val hz = (r[2] + lie * (if (f.front) 0.15f else 0.06f)) * size
+        val hx = (if (f.left) r[0] else -r[0]) * (1f + 0.28f * lie + (if (f.front) 0f else 0.30f * sitS.x)) * size; val hz = (r[2] + lie * (if (f.front) 0.15f else 0.06f) + (if (f.front) 0.0052f * bowS.x else 0.15f * sitS.x)) * size
         out[0] = x + s * speed * ahead + hx * c + hz * s; out[1] = 0f; out[2] = z + c * speed * ahead - hx * s + hz * c
     }
 
@@ -78,7 +91,7 @@ internal class DinoBody(val plan: Plan, private val rnd: Random = Random(7)) {
 
     private fun move(dt: Float) {
         val off = wrap(wantYaw - yaw); val brake = if (abs(off) > 70f) 0.15f else if (abs(off) > 30f) 0.55f else 1f
-        val goal = wantSpeed * brake; val rate = if (goal > speed) 1.5f else 2.6f
+        val goal = wantSpeed * brake; val rate = (if (goal > speed) 1.5f else 2.6f) * dash
         speed += (goal - speed).coerceIn(-rate * dt, rate * dt); if (abs(speed) < 0.004f && goal == 0f) speed = 0f
         val still = lie > 0.05f; val tg = if (still) 0f else (off * 2.6f).coerceIn(-turnMax, turnMax) * (if (abs(off) < 1.5f) 0f else 1f)
         turn += (tg - turn) * ease(7f, dt); if (abs(turn) < 0.5f && tg == 0f) turn = 0f
@@ -86,24 +99,28 @@ internal class DinoBody(val plan: Plan, private val rnd: Random = Random(7)) {
     }
 
     private fun walk(dt: Float) {
-        val v = abs(speed) + abs(turn) * RAD * 0.30f; val going = v > 0.05f && lie < 0.05f
+        val v = abs(speed) + abs(turn) * RAD * 0.30f; val going = v > 0.05f && lie < 0.05f && loose < 0.02f
         gait += ((if (going) 1f else 0f) - gait) * ease(6f, dt)
         // le pas s'allonge et s'accélère à la fois avec la vitesse ; une patte reste au sol 64 % du temps
-        val freq = (1.05f + 0.85f * v) * plan.pace / sqrt(size.coerceAtLeast(0.4f)); val swing = 0.36f
+        val freq = (1.05f + 0.85f * v) * plan.pace * rig.quick / sqrt(size.coerceAtLeast(0.4f))
         if (going) {
             val before = phase; phase += dt * freq
-            for ((i, f) in feet.withIndex()) {
-                val o = OFFSET[i]; val was = frac(before + o); val now = frac(phase + o)
+            for (i in legs) {
+                val f = feet[i]; val o = offset[i]; val was = frac(before + o); val now = frac(phase + o)
                 if (now < was && f.down) begin(f, swing / freq, 0.05f + 0.05f * min(1f, v))
             }
             if (phase > 1000f) phase -= 1000f
+        } else if (loose > 0.02f) {
+            // en l'air ou sur le dos : la place au sol suit le corps, prête pour la réception
+            for (i in legs) { val f = feet[i]; home(f, 0f, u); val k = ease(14f * loose, dt); f.step = -1f; f.x += (u[0] - f.x) * k; f.z += (u[2] - f.z) * k; f.yaw += wrap(yaw - f.yaw) * k }
         } else if (feet.all { it.down }) {
             // à l'arrêt, un pied mal placé fait un petit pas de plus, un seul à la fois
             var worst: Foot? = null; var far = 0.055f * size
-            for (f in feet) { home(f, 0f, u); val d = sqrt((u[0] - f.x) * (u[0] - f.x) + (u[2] - f.z) * (u[2] - f.z)) + abs(wrap(yaw - f.yaw)) * 0.002f; if (d > far) { far = d; worst = f } }
+            for (i in legs) { val f = feet[i]; home(f, 0f, u); val d = sqrt((u[0] - f.x) * (u[0] - f.x) + (u[2] - f.z) * (u[2] - f.z)) + abs(wrap(yaw - f.yaw)) * 0.002f; if (d > far) { far = d; worst = f } }
             worst?.let { begin(it, 0.24f, 0.05f) }
         }
-        for (f in feet) {
+        for (i in legs) {
+            val f = feet[i]
             if (f.down) { f.y = 0f; f.pitch = 0f; continue }
             f.step += dt / f.dur; val s = min(1f, f.step)
             // le pied vise l'endroit où il sera au milieu de son prochain appui
@@ -133,14 +150,18 @@ internal class DinoBody(val plan: Plan, private val rnd: Random = Random(7)) {
         val beat = phase * 2f * PI.toFloat(); val w = gait * min(1f, 0.35f + speed); val sleepy = lie * drowsy
         val br = sin(t * (if (sleepy > 0.5f) 1.35f else 2.1f)); val breath = br * (0.010f + 0.014f * sleepy)
         val drop = down.to(lie, dt); val sh = if (shake > 0f) sin(t * 46f) * shake else 0f
+        curlS.to(curl, dt)
+        // endormi, l'animal à poil se pose pour de bon : le ventre au sol, la queue enroulée contre lui
+        val nap = if (rig.nap != null) napS.to(drop * drowsy, dt).coerceIn(0f, 1f) else 0f; var laidBy = 0f
         // ---- bassin : monte et descend deux fois par foulée, roule vers la patte d'appui
-        M4.id(root); M4.move(root, x, hop, z); M4.ry(root, yaw); M4.size(root, size * (1f / sqrt(squash)), size * squash, size * (1f / sqrt(squash)))
-        M4.copy(root, hips); val lift = (0.011f * cos(beat * 2f) - 0.018f) * w - (plan.body[0].b - plan.body[0].e - 0.045f) * drop
+        M4.id(root); M4.move(root, x, hop, z); M4.ry(root, yaw); val rolled = abs(wrap(roll3)); val free = rolled > 0.01f || tip != 0f || loose > 0f; if (free) { val c0 = plan.body[0].b * size; M4.move(root, 0f, c0, 0f); M4.rx(root, tip); M4.rz(root, roll3); M4.move(root, 0f, -c0, 0f) }
+        M4.size(root, size * (1f / sqrt(squash)), size * squash, size * (1f / sqrt(squash)))
+        M4.copy(root, hips); val cr = crouchS.to(crouch, dt); val si = sitS.to(sit, dt); val bo = bowS.to(bow, dt); val lift = (0.011f * rig.bob * cos(beat * 2f) - 0.018f) * w - (plan.body[0].b - plan.body[0].e - 0.045f) * drop - 0.034f * nap - rig.low * cr - (hipPivot[1] - 0.215f) * si
         M4.move(hips, 0.012f * sin(beat) * w + leanS.x * 0.0016f, hipPivot[1] + lift, hipPivot[2])
-        M4.ry(hips, 3.6f * sin(beat + 0.6f) * w); M4.rx(hips, 1.2f * sin(beat * 2f + 0.5f) * w - 2f * drop); M4.rz(hips, roll.to(3.4f * sin(beat) * w - turn * 0.035f, dt) + leanS.to(lean, dt) + sh * 6f)
+        M4.ry(hips, 3.6f * sin(beat + 0.6f) * w); M4.rx(hips, 1.2f * sin(beat * 2f + 0.5f) * w - 2f * drop + bo * 0.72f - 36f * si); M4.rz(hips, roll.to(3.4f * rig.sway * sin(beat) * w - turn * 0.035f, dt) + leanS.to(lean, dt) + sh * 6f)
         skin(Bones.HIPS, hips, hipPivot, 1f + breath * 0.5f)
         // ---- poitrine : se courbe dans les virages
-        child(chest, hips, hipPivot, chestPivot); M4.ry(chest, bend.to((turn * 0.16f).coerceIn(-15f, 15f), dt) - 5.5f * sin(beat + 0.6f) * w); M4.rx(chest, -1.4f * sin(beat * 2f + 0.5f) * w); M4.rz(chest, -4.5f * sin(beat) * w - sh * 9f)
+        child(chest, hips, hipPivot, chestPivot); M4.ry(chest, bend.to((turn * 0.16f).coerceIn(-15f, 15f), dt) - 5.5f * sin(beat + 0.6f) * w); M4.rx(chest, -1.4f * sin(beat * 2f + 0.5f) * w + bo * 0.45f + 6f * si); M4.rz(chest, -4.5f * sin(beat) * w - sh * 9f)
         skin(Bones.CHEST, chest, chestPivot, 1f + breath, 1f + breath * 0.8f)
 
         // ---- cou et tête : ce qu'il regarde, vu de sa poitrine
@@ -165,15 +186,65 @@ internal class DinoBody(val plan: Plan, private val rnd: Random = Random(7)) {
         val fc = plan.face; M4.point(a, 0f, fc.mouth[1] + 0.02f - nb[1], fc.nose[2] - nb[2] + 0.05f, snout); M4.point(a, 0f, fc.eye[1] + 0.22f - nb[1], fc.eye[2] - 0.12f - nb[2], crown)
 
         // ---- queue : chaque morceau suit le précédent avec un peu de retard
-        val wg = max(happy, 0.15f + 0.25f * w) * (1f - 0.85f * drowsy); wag += dt * (4.2f + 6.5f * happy); val tj = plan.tail
+        val wg = max(happy, 0.15f + 0.25f * w) * (1f - 0.85f * drowsy); wag += dt * (4.2f + 6.5f * happy) * rig.wag; val tj = plan.tail
         for (i in 0..3) {
             child(tail[i], if (i == 0) hips else tail[i - 1], if (i == 0) hipPivot else tj[i - 1], tj[i])
-            val yg = sin(wag - i * 0.75f) * (5f + 13f * happy) * wg - turn * 0.10f - 3f * sin(beat + 0.6f - i * 0.5f) * w + drop * drowsy * 24f
-            val up = 2.5f * sin(t * 1.3f - i * 0.6f) + 1.5f * sin(beat * 2f - i * 0.6f) * w + happy * 4f - drop * 2f
+            val yg = sin(wag - i * 0.75f) * (5f + 13f * happy) * wg - turn * 0.10f - 3f * sin(beat + 0.6f - i * 0.5f) * w + (drop * drowsy - nap) * 24f
+            val up = 2.5f * sin(t * 1.3f - i * 0.6f) + 1.5f * sin(beat * 2f - i * 0.6f) * w + happy * 4f - drop * 2f - 26f * curlS.x * min(1f, rolled / 60f)
+            // la queue de l'endormi : elle tourne autour de la verticale, à plat sur le sol
+            rig.nap?.let { M4.ry(tail[i], nap * NAP * cos(laidBy * RAD)); M4.rz(tail[i], nap * NAP * sin(laidBy * RAD)); M4.rx(tail[i], -nap * it[i]); laidBy += nap * it[i] }
             M4.ry(tail[i], tailYaw[i].to(yg, dt)); M4.rx(tail[i], tailPitch[i].to(up, dt) + sh * 4f); skin(Bones.TAIL + i, tail[i], tj[i])
         }
-        for (i in 0..3) leg(i)
+        if (plan.coat != null) { extras(dt, w, beat, sh); if (free) land() }
+        for (i in legs) leg(i)
         M4.point(hips, 0f, 0f, 0.28f, belly)
+    }
+
+    /** Oreilles, ailerons, bout d'écharpe : tout ce qui suit le mouvement avec un temps de retard. */
+    private fun extras(dt: Float, w: Float, beat: Float, sh: Float) {
+        val fall = if (headY.isNaN()) 0f else ((head[13] - headY) / max(dt, 0.001f)).coerceIn(-3f, 3f); headY = head[13]; val nb = plan.pivot; val over = max(abs(wrap(roll3)) / 180f, tip / 90f).coerceIn(0f, 1f)
+        rig.ear?.let { e ->
+            twitchAt -= dt; if (twitchAt < 0f) { twitchAt = 1.6f + chance.nextFloat() * 4f; twitch = 1f; twitchSide = chance.nextInt(2) }; twitch = max(0f, twitch - dt / 0.28f)
+            for (i in 0..1) { val s = if (i == 0) 1f else -1f; e.copyInto(q); q[0] *= s; M4.copy(a, c); M4.move(c, q[0] - nb[0], q[1] - nb[1], q[2] - nb[2])
+                if (rig.flop) { val o = earOut[i].to((-fall * 20f + abs(sh) * 34f).coerceIn(-4f, 38f) + 20f * over, dt); val l = earAlong[i].to((headPitch.v * 0.10f - speed * 9f).coerceIn(-26f, 26f), dt); M4.rz(c, s * max(o, -3f)); M4.rx(c, -l * 0.6f) }
+                else { val tw = if (twitchSide == i) sin(PI.toFloat() * twitch) else 0f; val k = earOut[i].to(earBack + 0.35f * tw, dt); M4.rx(c, earAlong[i].to(-fall * 5f, dt) - 16f * k + sh * 12f); M4.rz(c, -s * 20f * k); M4.ry(c, s * 16f * k) }
+                skin(Bones.EAR + i, c, q) }
+        }
+        if (rig.biped) {
+            val f = flapS.to(flap, dt); val r = plan.front
+            for (i in 0..1) { val s = if (i == 0) 1f else -1f; val out = 5f + 9f * w + f + 2.5f * sin(t * 1.7f + i) + 5f * sin(beat + i * PI.toFloat()) * w
+                r[0].copyInto(q); q[0] *= s; child(c, chest, chestPivot, q); M4.rx(c, 34f * over + 6f * w); M4.rz(c, s * out); skin(Bones.leg(i, 0), c, q)
+                q.copyInto(k3); r[1].copyInto(q); q[0] *= s; M4.move(c, q[0] - k3[0], q[1] - k3[1], q[2] - k3[2]); M4.rz(c, s * (f * 0.22f + 4f * w)); M4.ry(c, s * 6f * w); skin(Bones.leg(i, 1), c, q); skin(Bones.leg(i, 2), c, q) }
+        }
+        rig.loose?.let { e -> child(c, chest, chestPivot, e); val al = endAlong.to((-3f - 9f * w - fall * 9f).coerceIn(-55f, 1f) * (1f - over), dt); val ou = endOut.to((-roll.x * 0.9f + 1.5f * sin(t * 1.4f)) * (1f - over) + 96f * over, dt); M4.rz(c, ou); M4.rx(c, al); skin(Bones.LOOSE, c, e) }
+    }
+    private val k3 = FloatArray(3)
+
+    /** Couché, roulé ou basculé : le point le plus bas du corps et de la tête touche le sol ; en plein bond, il ne passe pas dessous. */
+    private fun land() {
+        val rest = (max(abs(wrap(roll3)) / 40f, tip / 40f)).coerceIn(0f, 1f); lowest()
+        // sur le dos, la grosse tête touche avant la croupe : tout le corps s'incline jusqu'à poser les deux
+        var turned = 0f
+        if (rest > 0f) for (again in 0..3) {
+            val dx = lowAt[4] - lowAt[2]; val dz = lowAt[5] - lowAt[3]; val l = sqrt(dx * dx + dz * dz).coerceAtLeast(0.2f); val ux = dx / l; val uz = dz / l; val a = max(kotlin.math.atan((lowAt[1] - lowAt[0]) / l) * rest, -turned); if (abs(a) < 0.003f) break; turned += a; val c0 = cos(a); val s0 = sin(a); val px = lowAt[2]; val py = lowAt[0]; val pz = lowAt[3]
+            fun turn(m: FloatArray, o: Int, w: Float) { val x0 = m[o] - w * px; val y0 = m[o + 1] - w * py; val z0 = m[o + 2] - w * pz; val f = x0 * ux + z0 * uz; val g = f * c0 + y0 * s0 - f; m[o] += g * ux; m[o + 2] += g * uz; m[o + 1] = y0 * c0 - f * s0 + w * py }
+            for (b in 0 until Bones.COUNT) for (c in 0..3) turn(bones, b * 16 + c * 4, if (c == 3) 1f else 0f)
+            for (m in arrayOf(hips, chest, head)) for (c in 0..3) turn(m, c * 4, if (c == 3) 1f else 0f)
+            turn(snout, 0, 1f); turn(crown, 0, 1f); lowest()
+        }
+        val low = min(lowAt[0], min(lowAt[1], lowAt[6])); val up = if (low < 0.012f) 0.012f - low else (0.012f - low) * rest * (if (hop > 0.02f) 0f else 1f)
+        for (b in 0 until Bones.COUNT) bones[b * 16 + 13] += up
+        for (m in arrayOf(hips, chest, head)) m[13] += up
+        snout[1] += up; crown[1] += up
+    }
+    /** Les points les plus bas : de la tête, de la croupe (hauteurs, puis x et z de chacun), et la hauteur du reste. */
+    private val lowAt = FloatArray(7)
+    private fun lowest() {
+        lowAt[0] = 9f; lowAt[1] = 9f; lowAt[6] = 9f
+        for (h in 0..1) for (p in if (h == 0) plan.head else plan.body) { if (p.cut || p.bone >= Bones.TAIL) continue; val o = p.bone * 16
+            fun at(px: Float, py: Float, pz: Float, rx: Float, ry: Float, rz: Float) { val m0 = bones[o + 1]; val m1 = bones[o + 5]; val m2 = bones[o + 9]; val y = m0 * px + m1 * py + m2 * pz + bones[o + 13] - sqrt(m0 * m0 * rx * rx + m1 * m1 * ry * ry + m2 * m2 * rz * rz)
+                if (h == 1 && p.bone != Bones.HIPS) lowAt[6] = min(lowAt[6], y) else if (y < lowAt[h]) { lowAt[h] = y; lowAt[2 + h * 2] = bones[o] * px + bones[o + 4] * py + bones[o + 8] * pz + bones[o + 12]; lowAt[3 + h * 2] = bones[o + 2] * px + bones[o + 6] * py + bones[o + 10] * pz + bones[o + 14] } }
+            for (s in 0..1) { val g = if (s == 0) 1f else -1f; if (p.ball) at(p.a * g, p.b, p.c, p.d, p.e, p.f) else { at(p.a * g, p.b, p.c, p.r0, p.r0, p.r0); at(p.d * g, p.e, p.f, p.r1, p.r1, p.r1) } } }
     }
 
     /** L'œil part le premier, la tête le rattrape ; en rêvant, il glisse un peu. Regard : -1..1 à droite, en haut. */
@@ -187,7 +258,13 @@ internal class DinoBody(val plan: Plan, private val rnd: Random = Random(7)) {
     private fun leg(i: Int) {
         val f = feet[i]; val r = if (f.front) plan.front else plan.rear; val s = if (f.left) 1f else -1f; val body = if (f.front) chest else hips; val bp = if (f.front) chestPivot else hipPivot
         // le pied
-        M4.id(c); M4.move(c, f.x, f.y + hop, f.z); M4.ry(c, f.yaw + s * (4f + 10f * lie)); M4.rx(c, f.pitch); M4.size(c, size); u[0] = r[2][0] * s; u[1] = 0f; u[2] = r[2][2]; skin(Bones.leg(i, 2), c, u)
+        M4.id(c); M4.move(c, f.x, f.y + hop, f.z); M4.ry(c, f.yaw + s * (4f + 10f * lie)); M4.rx(c, f.pitch); M4.size(c, size); u[0] = r[2][0] * s; u[1] = 0f; u[2] = r[2][2]
+        if (loose > 0f) {
+            // la patte suit le corps : tendue dans le bond, repliée sur le dos
+            val fr = if (f.front) 1f else -1f; val cu = curlS.x; M4.copy(body, a); M4.move(a, r[2][0] * s * (1f + 0.12f * cu) - bp[0], leap * 0.07f + cu * (0.085f + 0.022f * sin(t * 8f + i * 1.9f)) - bp[1], r[2][2] + fr * (0.17f * leap - 0.02f * cu) + cu * 0.035f * sin(t * 6.3f + i * 2.4f) - bp[2])
+            M4.rx(a, if (rig.biped) 74f * (tip / 80f).coerceIn(0f, 1f) else 30f * cu + 34f * leap * fr); M4.blend(c, a, smooth(0f, 1f, loose), size)
+        }
+        skin(Bones.leg(i, 2), c, u)
         M4.point(c, 0f, r[2][1], 0f, k)
         val ax = k[0]; val ay = k[1]; val az = k[2]
         M4.point(body, r[0][0] * s - bp[0], r[0][1] - bp[1], r[0][2] - bp[2], k); val hx = k[0]; val hy = k[1]; val hz = k[2]
@@ -199,7 +276,9 @@ internal class DinoBody(val plan: Plan, private val rnd: Random = Random(7)) {
             val m = ((d * d + l1 * l1 - l2 * l2) / (2f * d)).coerceIn(-l1, l1); val h = sqrt(max(0f, l1 * l1 - m * m))
             // le coude plie vers l'arrière, le genou vers l'avant, tous deux un peu vers l'extérieur
             val sy = sin(yaw * RAD); val cy = cos(yaw * RAD); val fw = if (f.front) -0.8f else 0.9f; val o = s * (0.35f + 0.75f * lie)
-            var px = sy * fw + cy * o; var py = 0.15f * lie; var pz = cy * fw - sy * o; val dt = px * dx + py * dy + pz * dz; px -= dx * dt; py -= dy * dt; pz -= dz * dt; val pl = sqrt(px * px + py * py + pz * pz).coerceAtLeast(1e-4f)
+            var px = sy * fw + cy * o; var py = 0.15f * lie; var pz = cy * fw - sy * o
+            if (loose > 0f) { val n = 1f / size; px = (body[8] * fw + body[0] * o) * n; py = (body[9] * fw + body[1] * o) * n; pz = (body[10] * fw + body[2] * o) * n }
+             val dt = px * dx + py * dy + pz * dz; px -= dx * dt; py -= dy * dt; pz -= dz * dt; val pl = sqrt(px * px + py * py + pz * pz).coerceAtLeast(1e-4f)
             kx = hx + dx * m + px / pl * h; ky = hy + dy * m + py / pl * h; kz = hz + dz * m + pz / pl * h
         }
         fun bone(part: Int, ox: Float, oy: Float, oz: Float, tx: Float, ty: Float, tz: Float) {
@@ -210,8 +289,12 @@ internal class DinoBody(val plan: Plan, private val rnd: Random = Random(7)) {
     }
 
     private companion object {
+        /** De combien chaque morceau de la queue s'enroule, en dormant. */
+        const val NAP = 34f
         /** Amble tranquille : arrière gauche, avant gauche, arrière droite, avant droite. */
         val OFFSET = floatArrayOf(0.75f, 0.25f, 0f, 0.5f)
+        /** Trot : les pattes en diagonale ; à deux pattes : l'une, puis l'autre. */
+        val TROT = floatArrayOf(0f, 0.5f, 0.5f, 0f); val PAIR = floatArrayOf(0f, 0f, 0f, 0.5f)
         fun frac(v: Float) = v - kotlin.math.floor(v)
     }
 }

@@ -3,6 +3,11 @@
 <resources>
     <string name="activity_mirror">Волшебное зеркало</string>
     <string name="mirror_fox">Лиса</string>
+    <string name="mirror_panda">Панда</string>
+    <string name="mirror_trex">Тираннозавр</string>
+    <string name="mirror_triceratops">Трицератопс</string>
+    <string name="mirror_stegosaurus">Стегозавр</string>
+    <string name="mirror_brachiosaurus">Брахиозавр</string>
     <string name="mirror_roar">Р-р-р!</string>
     <string name="mirror_smile">Улыбка</string>
     <string name="mirror_tongue">Язык</string>

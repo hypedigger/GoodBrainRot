@@ -6,7 +6,7 @@ import android.media.AudioTimestamp
 import android.media.AudioTrack
 import kotlin.concurrent.thread
 
-/** Joue une phrase transformée ([VoiceFx]) et sait, à chaque image, où elle en est : les lèvres suivent le son réel. */
+/** Joue une phrase ([VoiceFx]) et sait, à chaque image, où elle en est : les lèvres suivent le son réel. */
 internal object FunPlayer {
     private class Run(val line: VoiceFx.Line, val track: AudioTrack) { @Volatile var alive = true; @Volatile var startNs = 0L; var syncNs = 0L; val stamp = AudioTimestamp() }
     @Volatile private var now: Run? = null
@@ -46,17 +46,15 @@ internal object FunPlayer {
     fun stop() { now?.alive = false; now = null }
     val playing: Boolean get() = now != null
 
-    /** Remplit [o] (ouverture, largeur des lèvres), [lateMs] millisecondes en retard pour les échos ; faux quand rien ne se dit. */
-    fun read(lateMs: Float, o: FloatArray): Boolean {
+    /** Remplit [o] (ouverture, largeur des lèvres) ; faux quand rien ne se dit. */
+    fun read(o: FloatArray): Boolean {
         o[0] = 0f; o[1] = 0f
         val run = now ?: return false
-        val t = ms(run) + LEAD_MS - lateMs
+        val t = ms(run) + LEAD_MS
         val end = run.line.lips.count * VoiceShape.HOP_MS
-        if (t < 0f || t > end) return lateMs == 0f && t <= end + 40f
+        if (t < 0f || t > end) return t <= end + 40f
         o[0] = run.line.lips.openAt(t); o[1] = run.line.lips.wideAt(t); return true
     }
-    /** L'écart entre deux échos de la phrase en cours ; 0 : pas d'écho. */
-    val echoMs: Int get() = now?.line?.echoMs ?: 0
 
     private fun ms(run: Run): Float {
         val n = System.nanoTime()

@@ -1,6 +1,5 @@
 package com.goodbrainrot.app.ui.parrot
 
-import com.goodbrainrot.app.audio.FunVoice
 import com.goodbrainrot.app.ui.mascot.Costume
 import com.goodbrainrot.app.ui.mascot.Disguise
 import com.goodbrainrot.app.ui.mascot.MascotDraw
@@ -17,32 +16,25 @@ import kotlin.math.abs
 import kotlin.math.max
 import kotlin.math.min
 
-/** Ce que devient la mascotte avec chaque voix : sa peau, ses accessoires, sa taille. */
-internal class VoiceLook(val disguise: Disguise, val scale: Float)
-
 /**
- * Les objets du petit studio et les déguisements des voix, sculptés par le calcul comme la mascotte elle-même.
+ * Les objets du petit studio et le costume de perroquet, sculptés par le calcul comme la mascotte elle-même.
  * Brillance d'une matière : au-delà de 2,6, du métal poli ; négative, une lampe allumée (voir MascotShaders).
  */
 internal object ParrotProps {
-    const val MIC = "pr_mic"; const val SPEAKER = "pr_speaker"; const val VILLAGE = "pr_village"
-    private const val PHONES = "pr_phones"; private const val MOUSE = "pr_mouse"; private const val WHISKERS = "pr_whiskers"
-    private const val ROBOT = "pr_robot"; private const val BEAR = "pr_bear"; private const val BALLOONS = "pr_balloons"
+    const val MIC = "pr_mic"; const val SPEAKER = "pr_speaker"
+    private const val PHONES = "pr_phones"; private const val CREST = "pr_crest"; private const val WINGS = "pr_wings"; private const val TAIL = "pr_tail"
 
     init {
         MascotDraw.learn(PHONES) { Costume.HEADPHONES.cloth() }
         MascotDraw.learn(MIC) { MascotGeo.mesh(Mic, -0.66f, -0.02f, -0.50f, 0.66f, 2.16f, 0.50f, 0.021f) }
         MascotDraw.learn(SPEAKER) { MascotGeo.mesh(Speaker, -0.48f, -0.03f, -0.42f, 0.48f, 1.12f, 0.46f, 0.024f) }
-        MascotDraw.learn(VILLAGE) { MascotGeo.mesh(Village, -2.05f, -0.03f, -0.10f, 2.05f, 0.64f, 1.40f, 0.024f) }
-        MascotDraw.learn(MOUSE) { MascotGeo.mesh(MouseEars, -1.36f, -0.10f, -0.22f, 1.36f, 1.70f, 1.30f, 0.026f) }
-        MascotDraw.learn(WHISKERS) { MascotGeo.mesh(Whiskers, -1.14f, -0.22f, 0.88f, 1.14f, 0.26f, 1.30f, 0.0135f) }
-        MascotDraw.learn(ROBOT) { MascotGeo.mesh(RobotBits, -0.62f, 0.50f, -0.40f, 0.62f, 1.62f, 1.12f, 0.022f) }
-        MascotDraw.learn(BEAR) { MascotGeo.mesh(BearBits, -1.16f, -0.06f, -0.24f, 1.16f, 1.38f, 1.32f, 0.026f) }
-        MascotDraw.learn(BALLOONS) { MascotGeo.mesh(Balloons, -0.98f, 0.86f, -0.52f, 0.98f, 2.12f, 0.46f, 0.024f) }
+        MascotDraw.learn(CREST) { MascotGeo.mesh(Crest, -0.62f, -0.16f, -0.46f, 0.62f, 1.86f, 1.42f, 0.0235f) }
+        MascotDraw.learn(WINGS) { MascotGeo.mesh(Wings, -1.86f, -0.86f, -0.62f, 1.86f, 0.46f, 0.10f, 0.0245f) }
+        MascotDraw.learn(TAIL) { MascotGeo.mesh(Tail, -0.10f, -0.98f, -1.36f, 1.98f, 0.30f, -0.62f, 0.0225f) }
     }
 
     /** Tous les maillages, dans l'ordre où l'on en a besoin. */
-    val ALL = listOf(PHONES, MIC, MOUSE, WHISKERS, SPEAKER, ROBOT, BEAR, BALLOONS, VILLAGE)
+    val ALL = listOf(PHONES, CREST, WINGS, MIC, TAIL, SPEAKER)
 
     // ------------------------------------------------------------------ couleurs
     private fun pal(vararg c: Pair<Int, Float>): FloatArray {
@@ -50,28 +42,18 @@ internal object ParrotProps {
         for ((i, x) in c.withIndex()) { o[i * 4] = (x.first shr 16 and 255) / 255f; o[i * 4 + 1] = (x.first shr 8 and 255) / 255f; o[i * 4 + 2] = (x.first and 255) / 255f; o[i * 4 + 3] = x.second }
         return o
     }
-    private fun rgb(c: Int) = floatArrayOf((c shr 16 and 255) / 255f, (c shr 8 and 255) / 255f, (c and 255) / 255f)
 
     /** Casque : coques d'acier sombre, coussins noirs, et une pastille qui s'allume avec la voix (matière 2). */
     fun phones() = pal(0x7C7F96 to 3f, 0x26222F to 0.7f, 0x5BE0C0 to 0.8f)
     /** Micro : acier, creux noirs, bague lumineuse (matière 2), socle. */
     fun mic() = pal(0xD9D6E4 to 3f, 0x1B1622 to 0.5f, 0x5BE0C0 to 0.8f, 0x3A3548 to 1.5f)
     val SPEAKER_COLORS = pal(0x5A3F8C to 1.2f, 0x201A2E to 0.8f, 0xB9A6E8 to 1.4f, 0xC9C4DA to 3f)
-    val VILLAGE_COLORS = pal(0x57B368 to 0.7f, 0x3F8F55 to 0.7f, 0xFFF1D6 to 0.6f, 0xE8574F to 1.0f, 0x8A5A3A to 0.5f, 0x5FA8E8 to 1.4f)
 
-    // ------------------------------------------------------------------ les déguisements
-    /** [phones] : la palette vivante du casque de CETTE mascotte. */
-    fun look(v: FunVoice, phones: FloatArray): VoiceLook {
-        val p = MascotExtra(PHONES, phones)
-        return when (v) {
-            FunVoice.MOUSE -> VoiceLook(Disguise(rgb(0xB9B1C9), extras = arrayOf(p, MascotExtra(MOUSE, pal(0xB0A7C2 to 1f, 0xFF9DB8 to 0.8f, 0xFF6F93 to 1.4f)), MascotExtra(WHISKERS, pal(0x4A3E58 to 0.6f)))), 0.80f)
-            FunVoice.ROBOT -> VoiceLook(Disguise(rgb(0xA9BFDC), metal = 0.85f, extras = arrayOf(p, MascotExtra(ROBOT, pal(0xD5DCEA to 3f, 0x5B6684 to 3f, 0xFF5A4A to -1f)))), 1f)
-            FunVoice.BEAR -> VoiceLook(Disguise(rgb(0xB67B4C), extras = arrayOf(p, MascotExtra(BEAR, pal(0xA86C40 to 0.8f, 0xF0C99A to 0.6f, 0x33201C to 1.7f)))), 1.08f)
-            FunVoice.GIANT -> VoiceLook(Disguise(extras = arrayOf(p)), 1.22f)
-            FunVoice.HELIUM -> VoiceLook(Disguise(extras = arrayOf(p, MascotExtra(BALLOONS, pal(0xFF4F72 to 1.9f, 0xFFC52E to 1.9f, 0x3FB4F2 to 1.9f, 0xF4ECFA to 0.5f))), hover = 0.24f, puff = 1f), 0.94f)
-            FunVoice.ECHO -> VoiceLook(Disguise(extras = arrayOf(p)), 0.84f)
-        }
-    }
+    /** Plumes de perroquet, mates : rouge, jaune, bleu ; le bec d'ambre, un peu plus luisant. */
+    private val FEATHERS = pal(0xE8433F to 0.10f, 0xFFC23C to 0.10f, 0x2F86D8 to 0.10f, 0xF2A02E to 0.8f, 0x36AE72 to 0.10f)
+
+    /** Le costume : le casque ([phones], sa palette vivante), la huppe et le petit bec, les ailes, la queue. */
+    fun suit(phones: FloatArray) = Disguise(arrayOf(MascotExtra(PHONES, phones), MascotExtra(CREST, FEATHERS), MascotExtra(WINGS, FEATHERS), MascotExtra(TAIL, FEATHERS)))
 
     // ------------------------------------------------------------------ les formes
     private fun box(x: Float, y: Float, z: Float, a: Float, b: Float, c: Float, r: Float): Float {
@@ -127,98 +109,46 @@ internal object ParrotProps {
         }
     }
 
-    /** Le pays minuscule aux pieds du géant : sapins ronds et maisons de poupée. */
-    private object Village : Solid {
-        private val PINES = arrayOf(floatArrayOf(-1.78f, 0.55f, 1f), floatArrayOf(-1.42f, 1.02f, 0.76f), floatArrayOf(1.30f, 1.08f, 0.80f), floatArrayOf(1.84f, 0.42f, 1.05f), floatArrayOf(-0.95f, 1.24f, 0.62f), floatArrayOf(0.62f, 1.24f, 0.58f))
-        private val HOMES = arrayOf(floatArrayOf(-1.86f, 1.06f), floatArrayOf(1.72f, 0.96f), floatArrayOf(0.02f, 1.22f))
-        private var kind = 0
-        private fun pine(x: Float, y: Float, z: Float, p: FloatArray): Float {
-            val k = p[2]; val a = (x - p[0]) / k; val b = y / k; val c = (z - p[1]) / k; val r = len2(a, c)
-            var d = 9f
-            for (i in 0..2) { val y0 = 0.10f + 0.135f * i; val h = 0.20f; val w = 0.165f - 0.036f * i; val t = ((b - y0) / h).coerceIn(0f, 1f); d = smin(d, max(len2(max(r - w * (1f - t), 0f), b - y0 - h * t), 0f) - 0.030f, 0.012f) }
-            val trunk = capsule(a, b, c, 0f, 0f, 0f, 0f, 0.10f, 0f, 0.042f)
-            kind = if (trunk < d) 4 else if (b > 0.30f) 0 else 1
-            return min(d, trunk) * k
+    /** Une plume : du pied (a) à la pointe (b), large au milieu, plate dans l'épaisseur, un sillon le long de la tige. */
+    private class Plume(ax: Float, ay: Float, az: Float, bx: Float, by: Float, bz: Float, private val wide: Float, val mat: Int, private val thick: Float = 0.052f) {
+        private val o = floatArrayOf((ax + bx) / 2f, (ay + by) / 2f, (az + bz) / 2f); private val l = len(bx - ax, by - ay, bz - az)
+        private val u = floatArrayOf((bx - ax) / l, (by - ay) / l, (bz - az) / l)
+        /** Le plat de la plume regarde l'enfant. */
+        private val v: FloatArray; private val n: FloatArray
+        init { val k = len2(u[1], u[0]); v = floatArrayOf(u[1] / k, -u[0] / k, 0f); n = floatArrayOf(u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]) }
+        fun d(x: Float, y: Float, z: Float): Float {
+            val a = x - o[0]; val b = y - o[1]; val c = z - o[2]
+            val s = a * u[0] + b * u[1] + c * u[2]; val w = a * v[0] + b * v[1] + c * v[2]; val h = a * n[0] + b * n[1] + c * n[2] + 0.9f * w * w
+            return ell(s, w / (1f + 0.45f * s / l), h, l * 0.54f, wide, thick) * 0.85f + 0.007f * max(0f, 1f - abs(w) / 0.022f)
         }
-        private fun home(x: Float, y: Float, z: Float, p: FloatArray): Float {
-            val a = x - p[0]; val c = z - p[1]
-            val wall = box(a, y - 0.11f, c, 0.125f, 0.12f, 0.10f, 0.02f)
-            val roof = smax(max(abs(a) * 0.72f + (y - 0.36f) * 0.69f, 0.20f - y), abs(c) - 0.135f, 0.02f) - 0.015f
-            val door = box(a, y - 0.065f, c - 0.10f, 0.036f, 0.06f, 0.018f, 0.012f); val pane = box(abs(a) - 0.080f, y - 0.135f, c - 0.10f, 0.022f, 0.024f, 0.014f, 0.006f)
-            val d = min(min(wall, roof), min(door, pane))
-            kind = if (d == roof) 3 else if (d == door) 4 else if (d == pane) 5 else 2
-            return d
-        }
-        private fun all(x: Float, y: Float, z: Float): Float {
-            var best = 9f; var k = 0
-            for (p in PINES) { val d = pine(x, y, z, p); if (d < best) { best = d; k = kind } }
-            for (p in HOMES) { val d = home(x, y, z, p); if (d < best) { best = d; k = kind } }
-            kind = k; return best
-        }
-        override fun d(x: Float, y: Float, z: Float) = all(x, y, z)
-        override fun mat(x: Float, y: Float, z: Float): Int { all(x, y, z); return kind }
+    }
+    private abstract class Plumes(private val p: List<Plume>, private val k: Float) : Solid {
+        override fun d(x: Float, y: Float, z: Float): Float { var d = 9f; for (q in p) d = smin(d, q.d(x, y, z), k); return d }
+        override fun mat(x: Float, y: Float, z: Float): Int { var d = 9f; var m = 0; for (q in p) { val e = q.d(x, y, z); if (e < d) { d = e; m = q.mat } }; return m }
     }
 
-    /** Deux grandes oreilles rondes et un petit nez. */
-    private object MouseEars : Solid {
-        private fun ear(x: Float, y: Float, z: Float): Float {
-            val a = abs(x) - 0.86f; val b = y - 1.17f; val c = z - 0.02f + 0.10f * a
-            val hollow = ell(a, b, c - 0.21f, 0.35f, 0.36f, 0.16f)
-            return smin(smax(ell(a, b, c, 0.43f, 0.45f, 0.13f), -hollow, 0.03f), capsule(abs(x), y, z, 0.66f, 0.74f, 0f, 0.76f, 0.94f, 0f, 0.13f), 0.10f)
+    /** La huppe, en éventail au sommet du crâne, et un petit bec crochu au-dessus de la bouche. */
+    private object Crest : Solid {
+        private val fan = object : Plumes(listOf(
+            Plume(0f, 0.80f, 0.16f, 0f, 1.76f, 0.02f, 0.150f, 0), Plume(-0.05f, 0.80f, 0.20f, -0.30f, 1.58f, 0.14f, 0.130f, 1), Plume(0.05f, 0.80f, 0.20f, 0.30f, 1.58f, 0.14f, 0.130f, 2),
+            Plume(-0.08f, 0.80f, 0.22f, -0.50f, 1.30f, 0.22f, 0.110f, 4), Plume(0.08f, 0.80f, 0.22f, 0.50f, 1.30f, 0.22f, 0.110f, 4)), 0.012f) {}
+        private fun beak(x: Float, y: Float, z: Float): Float {
+            val t = ((0.115f - y) / 0.19f).coerceIn(0f, 1f); val cz = 1.10f + 0.17f * t - 0.10f * t * t
+            return smax(len(x, y - 0.115f + 0.19f * t, z - cz) - (0.105f - 0.075f * t * t), abs(x) - 0.10f, 0.04f)
         }
-        private fun nose(x: Float, y: Float, z: Float) = ell(x, y - 0.055f, z - 1.135f, 0.082f, 0.064f, 0.075f)
-        override fun d(x: Float, y: Float, z: Float) = min(ear(x, y, z), nose(x, y, z))
-        override fun mat(x: Float, y: Float, z: Float): Int {
-            if (nose(x, y, z) < ear(x, y, z)) return 2
-            val a = abs(x) - 0.86f; val b = y - 1.17f; val c = z - 0.02f + 0.10f * a
-            return if (c > 0f && len2(a / 0.31f, b / 0.32f) < 1f) 1 else 0
-        }
+        override fun d(x: Float, y: Float, z: Float) = min(fan.d(x, y, z), beak(x, y, z))
+        override fun mat(x: Float, y: Float, z: Float) = if (z > 0.75f) 3 else fan.mat(x, y, z)
     }
-    private object Whiskers : Solid {
-        override fun d(x: Float, y: Float, z: Float): Float {
-            val a = abs(x); var d = 9f
-            for (k in -1..1) d = min(d, min(capsule(a, y, z, 0.36f, 0.025f + 0.030f * k, 1.105f, 0.72f, 0.030f + 0.070f * k, 1.13f, 0.0155f), capsule(a, y, z, 0.72f, 0.030f + 0.070f * k, 1.13f, 1.04f, 0.005f + 0.115f * k, 1.08f, 0.0135f)))
-            return d
-        }
+    /** Deux petites ailes ouvertes derrière les bras : trois rangs de plumes. */
+    private object Wings : Solid {
+        private val side = object : Plumes(listOf(
+            Plume(0.92f, 0.10f, -0.34f, 1.74f, 0.16f, -0.46f, 0.150f, 2), Plume(0.92f, 0.04f, -0.36f, 1.72f, -0.16f, -0.48f, 0.150f, 2), Plume(0.90f, -0.02f, -0.38f, 1.58f, -0.46f, -0.50f, 0.145f, 2), Plume(0.88f, -0.08f, -0.40f, 1.36f, -0.70f, -0.50f, 0.135f, 2),
+            Plume(0.90f, 0.12f, -0.27f, 1.50f, 0.10f, -0.36f, 0.140f, 1), Plume(0.90f, 0.04f, -0.28f, 1.46f, -0.18f, -0.38f, 0.140f, 1), Plume(0.88f, -0.04f, -0.30f, 1.32f, -0.42f, -0.40f, 0.130f, 1),
+            Plume(0.86f, 0.14f, -0.20f, 1.30f, 0.12f, -0.28f, 0.140f, 0), Plume(0.86f, 0.02f, -0.21f, 1.24f, -0.16f, -0.30f, 0.135f, 0)), 0.010f) {}
+        override fun d(x: Float, y: Float, z: Float) = side.d(abs(x), y, z)
+        override fun mat(x: Float, y: Float, z: Float) = side.mat(abs(x), y, z)
     }
-
-    /** L'antenne à lampe rouge et une plaque rivée sur le front. */
-    private object RobotBits : Solid {
-        private fun rod(x: Float, y: Float, z: Float): Float {
-            var d = smin(disc(x, y - 0.955f, z, 0.17f, 0.055f, 0.03f), capsule(x, y, z, 0f, 0.98f, 0f, 0f, 1.40f, 0f, 0.030f), 0.04f)
-            for (k in 0..2) d = smin(d, len2(len2(x, z) - 0.045f, y - 1.10f - 0.075f * k) - 0.026f, 0.012f)
-            return d
-        }
-        private fun lamp(x: Float, y: Float, z: Float) = len(x, y - 1.47f, z) - 0.095f
-        /** Les rivets suivent l'arrondi du front. */
-        private fun rivets(x: Float, y: Float, z: Float) = min(len(abs(x) - 0.30f, y - 0.735f, z - 0.780f) - 0.052f, len(abs(x) - 0.105f, y - 0.790f, z - 0.735f) - 0.052f)
-        override fun d(x: Float, y: Float, z: Float) = min(rod(x, y, z), min(lamp(x, y, z), rivets(x, y, z)))
-        override fun mat(x: Float, y: Float, z: Float): Int { val r = rod(x, y, z); val l = lamp(x, y, z); val v = rivets(x, y, z); return if (l < min(r, v)) 2 else if (v < r) 1 else 0 }
-    }
-
-    private object BearBits : Solid {
-        private fun ear(x: Float, y: Float, z: Float): Float {
-            val a = abs(x) - 0.76f; val b = y - 1.02f; val c = z - 0.03f
-            return smax(ell(a, b, c, 0.30f, 0.29f, 0.17f), -ell(a, b - 0.01f, c - 0.25f, 0.21f, 0.20f, 0.13f), 0.04f)
-        }
-        private fun nose(x: Float, y: Float, z: Float) = smin(ell(x, y - 0.075f, z - 1.125f, 0.125f, 0.075f, 0.085f), ell(x, y - 0.045f, z - 1.125f, 0.07f, 0.07f, 0.075f), 0.04f)
-        override fun d(x: Float, y: Float, z: Float) = min(ear(x, y, z), nose(x, y, z))
-        override fun mat(x: Float, y: Float, z: Float): Int {
-            if (nose(x, y, z) < ear(x, y, z)) return 2
-            val a = abs(x) - 0.76f; val b = y - 1.02f
-            return if (z > 0.06f && len2(a / 0.19f, (b - 0.01f) / 0.18f) < 1f) 1 else 0
-        }
-    }
-
-    /** Trois ballons gonflés à l'hélium, noués au sommet du crâne. */
-    private object Balloons : Solid {
-        private val B = arrayOf(floatArrayOf(-0.58f, 1.58f, 0f), floatArrayOf(0.03f, 1.76f, -0.14f), floatArrayOf(0.60f, 1.56f, 0.04f))
-        private fun ball(x: Float, y: Float, z: Float, b: FloatArray): Float {
-            val a = x - b[0]; val v = y - b[1]; val c = z - b[2]; val k = if (v < 0f) 1f + v * 0.32f else 1f
-            return smin(ell(a / k, v, c / k, 0.290f, 0.335f, 0.290f) * 0.9f, len(a, v + 0.355f, c) - 0.032f, 0.03f)
-        }
-        private fun strings(x: Float, y: Float, z: Float): Float { var d = 9f; for (b in B) d = min(d, capsule(x, y, z, 0f, 0.93f, 0f, b[0], b[1] - 0.36f, b[2], 0.0165f)); return min(d, len(x, y - 0.95f, z) - 0.06f) }
-        override fun d(x: Float, y: Float, z: Float) = min(min(ball(x, y, z, B[0]), ball(x, y, z, B[1])), min(ball(x, y, z, B[2]), strings(x, y, z)))
-        override fun mat(x: Float, y: Float, z: Float): Int { var m = 3; var d = strings(x, y, z); for (i in 0..2) { val q = ball(x, y, z, B[i]); if (q < d) { d = q; m = i } }; return m }
-    }
+    /** Une longue queue qui dépasse d'un côté. */
+    private object Tail : Plumes(listOf(
+        Plume(0.10f, -0.36f, -0.84f, 1.88f, -0.62f, -1.10f, 0.125f, 0), Plume(0.10f, -0.42f, -0.88f, 1.70f, -0.86f, -1.16f, 0.120f, 2), Plume(0.10f, -0.30f, -0.80f, 1.66f, -0.38f, -1.04f, 0.115f, 1)), 0.012f)
 }
