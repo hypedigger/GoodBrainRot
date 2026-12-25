@@ -82,6 +82,7 @@ private class CreditGroup(val key: String, @StringRes val title: Int, @StringRes
 private val GROUPS = listOf(
     CreditGroup("animals", R.string.credits_animals, R.string.credits_photos_intro),
     CreditGroup("flowers", R.string.credits_flowers, R.string.credits_photos_intro),
+    CreditGroup("trees", R.string.credits_trees, R.string.credits_photos_intro),
     CreditGroup("vehicles", R.string.credits_vehicles, R.string.credits_photos_intro),
     CreditGroup("dinos", R.string.credits_dinos, R.string.credits_dinos_intro),
     CreditGroup("flags", R.string.credits_flags, R.string.credits_flags_intro),

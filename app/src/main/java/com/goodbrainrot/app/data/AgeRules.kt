@@ -113,7 +113,7 @@ object AgeRules {
     )
 
     private const val MAX = Int.MAX_VALUE
-    private val IMAGE_TYPES = listOf(QuizType.IMG_ANIMAL, QuizType.IMG_VEHICLE, QuizType.IMG_DINO, QuizType.IMG_FLOWER, QuizType.IMG_MIXED)
+    private val IMAGE_TYPES = listOf(QuizType.IMG_ANIMAL, QuizType.IMG_VEHICLE, QuizType.IMG_DINO, QuizType.IMG_FLOWER, QuizType.IMG_TREE, QuizType.IMG_MIXED)
     private fun images(w: Window) = IMAGE_TYPES.associateWith { w }
 
     /** Le comportement d'origine de l'appli. */
