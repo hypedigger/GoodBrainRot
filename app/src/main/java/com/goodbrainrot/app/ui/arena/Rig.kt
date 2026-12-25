@@ -9,6 +9,9 @@ import kotlin.math.min
 import kotlin.math.sin
 import kotlin.math.sqrt
 
+/** D'où l'on regarde : ce que tiennent les compagnons s'écarte de cette ligne. [top] : hauteur libre dans l'image (1 : le bord). */
+internal class Sight { val eye = FloatArray(3); val vp = FloatArray(16); var top = 1f }
+
 /** Ressort amorti : la valeur court après [to], dépasse un peu, revient. */
 internal class Spring(var k: Float, var damp: Float, var v: Float = 0f) {
     var d = 0f; var to = v
@@ -38,6 +41,10 @@ internal class Rig(val hs: Int) {
     var shift = 0f; var crouch = 0f; var stagger = 0f; var heels = 0f; var bob = 0f
     var mood = Mood.CALM; var quick = 14f
     var armed = true; var visible = true
+    /** Ce qu'il tient s'écarte de son visage (1), ou suit la main sans détour (0 : l'instant du coup). */
+    var polite = 1f
+    /** L'œil de la scène ; null : personne ne regarde de près. */
+    var sight: Sight? = null
     /** Gonflement des joues et du corps (grand cri, géant). */
     var puff = 1f
     // ---- états souples
@@ -68,7 +75,7 @@ internal class Rig(val hs: Int) {
         leanTo = 4f; twistTo = 0f; rollTo = 0f; squashTo = 1f + 0.010f * b
         hx = 0.48f; hy = 0.50f + 0.02f * b; hz = 0.22f; ha = 22f + 5f * b; hout = 30f; ox = 0.40f; oy = 0.44f - 0.02f * b; oz = 0.20f
         headTurn = 0f; headNod = 0f; headTilt = 2f * b; gazeX = 0f; gazeY = 0f; eyeWide = 1f; talk = 0f
-        stepL = 0f; stepR = 0f; tuck = 0f; spread = 0f; shift = 0f; crouch = 0f; stagger = 0f; heels = 0f; bob = 0f; mood = Mood.CALM; quick = 14f; armed = true; puff = 1f; size = 1f; headSize = 1f; flip = 0f; wheel = 0f; spin = 0f
+        stepL = 0f; stepR = 0f; tuck = 0f; spread = 0f; shift = 0f; crouch = 0f; stagger = 0f; heels = 0f; bob = 0f; mood = Mood.CALM; quick = 14f; armed = true; polite = 1f; puff = 1f; size = 1f; headSize = 1f; flip = 0f; wheel = 0f; spin = 0f
     }
     fun bump(v: Float) { squash.d += v }
 
@@ -145,6 +152,7 @@ internal class Rig(val hs: Int) {
             if (k == 1 || !armed) { m[12] = od[0]; m[13] = od[1]; m[14] = od[2]; bone(i + 2, m, sd * b.hand[0], b.hand[1], b.hand[2]) }
             if (k == 0) { // la main se referme autour du manche : axe du manche, puis avant-bras
                 M4.id(m2); m2[12] = od[0]; m2[13] = od[1]; m2[14] = od[2]; M4.rz(m2, -sd * out); M4.rx(m2, a)
+                M4.mul(wm, 0, root, m2); val si = sight; if (armed && si != null) { aside(n, n.weapon, s, dt, si); M4.local(root, wm[12] + wm[4], wm[13] + wm[5], wm[14] + wm[6], v); for (q in 0..2) m2[4 + q] = v[q] - od[q] }
                 if (armed) fist(n, sd, i + 2)
                 weapon(n, s, dt) } }
         // ---- jambes : pieds au sol tant qu'il ne saute pas
@@ -168,10 +176,33 @@ internal class Rig(val hs: Int) {
         frame(sd * (b.hand[0] - b.elbow[0]), b.hand[1] - b.elbow[1], b.hand[2] - b.elbow[2], sd * b.grip[0], b.grip[1], b.grip[2], fr); frame(od[0] - el[0], od[1] - el[1], od[2] - el[2], m2[4], m2[5], m2[6], ft)
         M4.id(m); for (c in 0..2) for (r in 0..2) m[c * 4 + r] = ft[r] * fr[c] + ft[3 + r] * fr[3 + c] + ft[6 + r] * fr[6 + c]; m[12] = od[0]; m[13] = od[1]; m[14] = od[2]; bone(i, m, sd * b.hand[0], b.hand[1], b.hand[2]) }
 
+    // ---- ce qu'il tient ne passe ni devant son visage, ni derrière les panneaux du haut, ni hors de l'image
+    private var veer = 0f; private val face3 = FloatArray(3); private val pr = FloatArray(3); private val pu = FloatArray(3); private val pn = FloatArray(3); private val wm = FloatArray(16)
+    /** Tourne l'objet autour de l'axe du regard, juste assez ; [wm] est son repère dans le monde. */
+    private fun aside(n: Beast, q: Weapon, s: Float, dt: Float, si: Sight) { val b = n.a
+        run { val o = Bone.HEAD * 16; val y = (b.eye[1] + b.mouth[0]) * 0.5f; val z = b.eye[2] - b.girth * 0.35f; for (i in 0..2) face3[i] = bones[o + 4 + i] * y + bones[o + 8 + i] * z + bones[o + 12 + i] }
+        var l = 0f; for (i in 0..2) { pn[i] = si.eye[i] - face3[i]; l += pn[i] * pn[i] }; l = sqrt(l).coerceAtLeast(1e-4f); for (i in 0..2) pn[i] /= l
+        val rl = sqrt(pn[2] * pn[2] + pn[0] * pn[0]).coerceAtLeast(1e-4f); pr[0] = pn[2] / rl; pr[1] = 0f; pr[2] = -pn[0] / rl
+        pu[0] = pn[1] * pr[2] - pn[2] * pr[1]; pu[1] = pn[2] * pr[0] - pn[0] * pr[2]; pu[2] = pn[0] * pr[1] - pn[1] * pr[0]
+        fun on(a: FloatArray, x: Float, y: Float, z: Float) = a[0] * x + a[1] * y + a[2] * z
+        val kx = wm[12] - face3[0]; val ky = wm[13] - face3[1]; val kz = wm[14] - face3[2]; val hx = on(pr, kx, ky, kz); val hy = on(pu, kx, ky, kz); val hz = on(pn, kx, ky, kz)
+        val ax = on(pr, wm[4], wm[5], wm[6]); val ay = on(pu, wm[4], wm[5], wm[6]); val az = on(pn, wm[4], wm[5], wm[6])      // (l'axe porte déjà l'échelle)
+        val room = b.girth * 1.02f * s + q.wide * s; var best = 9e9f; var to = 0f
+        for (i in -18..18) { val t = i * 9f; val e = t * 0.0174533f; val c = cos(e); val sn = sin(e); val dx = ax * c - ay * sn; val dy = ax * sn + ay * c; var cost = 0f
+            // le point le plus proche du visage, parmi ce qui est devant lui
+            for (k in 0..6) { val u = q.from + (q.len - q.from) * k / 6f; if (hz + az * u < -0.02f) continue; val x = hx + dx * u; val y = hy + dy * u; val r = sqrt(x * x + y * y); cost = max(cost, (room - r) / room) }; cost *= 3f
+            for (k in 0..1) { val u = q.len * (1f - 0.35f * k); val x = wm[12] + (pr[0] * dx + pu[0] * dy + pn[0] * az) * u; val y = wm[13] + (pr[1] * dx + pu[1] * dy + pn[1] * az) * u; val z = wm[14] + (pr[2] * dx + pu[2] * dy + pn[2] * az) * u; val v = si.vp
+                val w = v[3] * x + v[7] * y + v[11] * z + v[15]; if (w > 0.1f) { val px = (v[0] * x + v[4] * y + v[8] * z + v[12]) / w; val py = (v[1] * x + v[5] * y + v[9] * z + v[13]) / w; cost += 5f * max(0f, py - si.top) + 0.8f * max(0f, abs(px) - 1f) } }
+            cost += 0.55f * max(0f, -dy) / s + abs(t) * 0.0022f + abs(t - veer) * 0.0022f      // tête en bas : seulement faute de mieux
+            if (cost < best) { best = cost; to = t } }
+        veer = if (first || dt <= 0f) to * polite else go(veer, to * polite, dt, if (polite < 0.5f) 40f else 13f)
+        if (abs(veer) > 0.5f) { val e = veer * 0.0174533f; val c = cos(e); val sn = sin(e); val o = 1f - c
+            for (k in 0..2) { val i = k * 4; val x = wm[i]; val y = wm[i + 1]; val z = wm[i + 2]; val d = on(pn, x, y, z) * o; wm[i] = x * c + (pn[1] * z - pn[2] * y) * sn + pn[0] * d; wm[i + 1] = y * c + (pn[2] * x - pn[0] * z) * sn + pn[1] * d; wm[i + 2] = z * c + (pn[0] * y - pn[1] * x) * sn + pn[2] * d } } }
+
     // ---- ce qu'il tient ploie : son bout suit avec du retard
     private val tp = FloatArray(3); private val tv = FloatArray(3); private var loose = true
     private fun weapon(n: Beast, s: Float, dt: Float) { val q = n.weapon
-        M4.mul(m, 0, root, m2); if (q.flat) M4.ry(m, -(yaw + spin) * 0.80f); M4.point(m, 0f, q.len, 0f, w); if (loose || dt <= 0f || len(w, tp) > 1.6f * s) { for (i in 0..2) { tp[i] = w[i]; tv[i] = 0f }; loose = false }
+        M4.copy(wm, m); if (q.flat) M4.ry(m, -(yaw + spin) * 0.80f); M4.point(m, 0f, q.len, 0f, w); if (loose || dt <= 0f || len(w, tp) > 1.6f * s) { for (i in 0..2) { tp[i] = w[i]; tv[i] = 0f }; loose = false }
         var left = dt; while (left > 0f) { val e = min(left, 0.008f); for (i in 0..2) { tv[i] += ((w[i] - tp[i]) * 300f - tv[i] * 13f) * e; tp[i] += tv[i] * e }; left -= e }
         M4.local(m, tp[0], tp[1], tp[2], v); val lim = 0.62f * q.soft; val bx = (v[2] / q.len * q.soft).coerceIn(-lim, lim) * 57.3f; val bz = (-v[0] / q.len * q.soft).coerceIn(-lim, lim) * 57.3f; val st = q.len / 4f
         for (i in 0..3) { if (i > 0) { M4.move(m, 0f, st, 0f); M4.rx(m, bx * 0.42f); M4.rz(m, bz * 0.42f) }; M4.copy(m, mm); M4.move(mm, 0f, -i * st, 0f); System.arraycopy(mm, 0, grip, i * 16, 16) }

@@ -109,7 +109,7 @@ internal fun MB.blot(cy: Float, seg: Int, rings: Int, cup: Float, light: FloatAr
 }
 
 /** Ce que l'on tient à la main, du manche (origine) vers +y : quatre os le font ployer. */
-internal class Weapon(val mesh: PeltMesh, val len: Float, val soft: Float, val flat: Boolean) {
+internal class Weapon(val mesh: PeltMesh, val len: Float, val soft: Float, val flat: Boolean, /** Ce qui cache la vue : à partir de quelle hauteur, et sur quelle demi-largeur. */ val from: Float, val wide: Float) {
     companion object {
         private val done = HashMap<Foam, Weapon>()
         /** Os k : attache à la hauteur k * len / 4. */
@@ -130,7 +130,8 @@ internal class Weapon(val mesh: PeltMesh, val len: Float, val soft: Float, val f
                     for (s in intArrayOf(-1, 1)) { b.push(); b.translate(0.13f, 0.74f, 0.02f); b.rotate(-s * 48f, 0f, 0f, 1f); b.wild(LEAF, 0.2f) { b.paint(rgb(0x9CCB4B)); b.leaf(0.15f, 0.042f, 0.3f, 0.25f) }; b.pop() }; b.push(); b.translate(-0.045f, 0.60f, 0.025f); b.rotate(58f, 0f, 0f, 1f); b.shroom(0.09f, 0.045f, rgb(0xD88A3C), false, 14); b.pop() }
             }
             val k = PeltMaker(); k.add(b, 0) { _, y, _, w -> val t = (y / len * 4f).coerceIn(0f, 3f); val i = t.toInt().coerceAtMost(2); val q = t - i; w[0] = i.toFloat(); w[1] = i + 1f; w[2] = 0f; w[4] = 1f - q; w[5] = q; w[6] = 0f }
-            return Weapon(k.build(), len, soft, flat)
+            val (from, wide) = when (f) { Foam.NOODLE -> 0.10f to 0.20f; Foam.PILLOW -> 0.80f to 0.24f; Foam.MALLET -> 0.62f to 0.26f; Foam.HAND -> 0.40f to 0.32f; Foam.LOLLY -> 0.50f to 0.17f; Foam.FISH -> 0.30f to 0.10f }
+            return Weapon(k.build(), len, soft, flat, from, wide)
         }
     }
 }
