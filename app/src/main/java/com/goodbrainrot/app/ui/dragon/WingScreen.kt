@@ -93,9 +93,9 @@ private val MUSIC = intArrayOf(R.raw.vv_m_tropic, R.raw.vv_m_woods, R.raw.vv_m_f
 @Stable
 internal class WingHud {
     var orbs by mutableIntStateOf(0); var all by mutableIntStateOf(1); var progress by mutableFloatStateOf(0f)
-    var ask by mutableStateOf<Ask?>(null); var verdict by mutableIntStateOf(0)
+    var ask by mutableStateOf<Ask?>(null); var verdict by mutableIntStateOf(0); var close by mutableStateOf(false)
     var aim by mutableStateOf(false); var over by mutableStateOf(false); var perched by mutableStateOf(false); var hand by mutableIntStateOf(0); var how by mutableIntStateOf(0)
-    fun reset() { orbs = 0; all = 1; progress = 0f; ask = null; verdict = 0; aim = false; over = false; perched = false; hand = 0; how = 0 }
+    fun reset() { orbs = 0; all = 1; progress = 0f; ask = null; verdict = 0; close = false; aim = false; over = false; perched = false; hand = 0; how = 0 }
 }
 internal class WingResult(val level: Int, val stars: Int, val before: Int, val orbs: Int, val all: Int, val rings: Boolean, val lights: Boolean, val hasRings: Boolean, val hasLights: Boolean, val earned: Int, val newLook: Int, val newLevel: Boolean)
 
@@ -198,6 +198,7 @@ private suspend fun follow(context: Context, stage: WingStage, hud: WingHud, sou
         val now = ms(); val fly = sim.state == WingSim.State.FLY || sim.state == WingSim.State.LAND
         sound.tone.speed = if (fly) (sim.speed / 46f).coerceIn(0.1f, 1f) else 0.12f; sound.tone.fire = if (sim.fire > 0.3f) 1f else 0f; sound.tone.rain = stage.wet; sound.tone.water = stage.near
         if (stage.strokes != strokes) { strokes = stage.strokes; sound.tone.stroke() }
+        hud.close = stage.aspect < 1f && sim.asking.let { it != null && it.t - sim.t < 62f }
         while (true) {
             val e = sim.poll() ?: break
             when (e.type) {
