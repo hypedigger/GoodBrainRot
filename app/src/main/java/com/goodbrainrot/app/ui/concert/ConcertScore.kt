@@ -93,9 +93,9 @@ private val CHARTS: Map<String, Chart> = mapOf(
     "mary" to Chart(Groove.POP, Colour.PICNIC, listOf("C:4 | C:4 | G7:4 | C:4 | C:4 | Am:4 | G7:4 | C:4"),
         "-:6 G3 A3 | B3:2 G3:2 E3:2 G3:2 | G3:2 E3:2 C4:2 A3:2 | B3:2 G3:2 E3:2 G3 E3"),
     // un canon : la clarinette entre deux mesures après l'enfant, avec le même air
-    "frere" to Chart(Groove.POP, Colour.BRUSHES, listOf("C:1 G:1 C:2 | C:1 G:1 Am:2 | C:1 G7:1 C:2 | C:1 G7:1 C:2 | C:1 G7:1 C:2 | C:1 G7:1 C:2 | C:1 G:1 C:2 | C:1 G:1 C:2"),
+    "frere" to Chart(Groove.POP, Colour.PICNIC, listOf("C:1 G:1 C:2 | C:1 G:1 Am:2 | C:1 G7:1 C:2 | C:1 G7:1 C:2 | C:1 G7:1 C:2 | C:1 G7:1 C:2 | C:1 G:1 C:2 | C:1 G:1 C:2"),
         "-:8 | C4 D4 E4 C4 C4 D4 E4 C4 | E4 F4 G4:2 E4 F4 G4:2 | G4:.5 A4:.5 G4:.5 F4:.5 E4 C4 G4:.5 A4:.5 G4:.5 F4:.5 E4 C4", fixed = true),
-    "ode" to Chart(Groove.POP, Colour.BRUSHES, listOf("C:4 | G7:4 | Am:4 | C:2 G:2 | C:4 | G7:4 | F:2 G:1 C:1 | G7:2 C:2"),
+    "ode" to Chart(Groove.POP, Colour.PICNIC, listOf("C:4 | G7:4 | Am:4 | C:2 G:2 | C:4 | G7:4 | F:2 G:1 C:1 | G7:2 C:2"),
         "-:8 | A3:2 B3 C4 C4:2 B3:2 | G3:2 A3 C4 B3:2 C4 B3 | A3:2 B3 G3 F3:2 E3:2"),
     "old_mac" to Chart(Groove.POP, Colour.PICNIC, listOf("F:4 | Bb:2 F:2 | F:2 C7:2 | F:4 | F:4 | Bb:2 F:2 | F:2 C7:2 | F:3"),
         "-:6 F3 A3 | C4:2 A#3:2 A3:2 F3 - | A3:4 A#3:2 A3:2 | C4:2 A#3:2 A3:3"),
@@ -130,7 +130,7 @@ private val UKULELE = mapOf(
  * [xylophone] : les lames sonnent une octave au-dessus du piano, le contre-chant monte avec elles.
  */
 class ConcertScore(val song: LearnSong, val xylophone: Boolean = false, colour: Colour? = null) {
-    private val chart = CHARTS[song.id] ?: Chart(Groove.POP, Colour.BRUSHES, listOf(defaultChart(song)), "-:${song.beats.sum()}")
+    private val chart = CHARTS[song.id] ?: Chart(Groove.POP, Colour.PICNIC, listOf(defaultChart(song)), "-:${song.beats.sum()}")
     val groove = chart.groove
     val colour = colour ?: chart.colour
     val passes = chart.passes.size
