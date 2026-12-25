@@ -1,5 +1,12 @@
 # Nouveautés — GoodBrainRot
 
+## 8.4 — 2026-12-25
+- **Nouveau jeu, Mine de rien :** un mineur casse les blocs de sa galerie, trouve des cristaux, des coffres et des os qui complètent un squelette. Le wagonnet emporte les trésors ; les outils et la galerie changent en descendant. Score, records, et on rejoue tout de suite.
+- **Guitares :** les boutons servent enfin. On les tourne et le son change tout de suite : saturation, écho, tremblement, tourbillon, scintillement, « ouah ». Une tirette rend le son plus brillant ou plus rond. Les réglages sont gardés pour chaque guitare.
+- **Seize airs à la guitare :** deux par modèle, à lancer d'une touche. Les cases s'allument sur le manche pendant que l'air joue.
+- **Le vol du dragon :** son souffle de feu gronde et crépite.
+- **Piano :** avec les sons de jouet, glisser le doigt devrait maintenant jouer toutes les notes sur les tablettes. Les sons fabriqués par l'appli passent par une seule sortie audio au lieu d'une par note.
+
 ## 8.3 — 2026-12-25
 - **Accueil :** nouvelle disposition. Une très grande tuile pour les jeux, avec BrainRot dessus, et les autres en mosaïque. On touche BrainRot pour l'habiller ; le mode bébé et l'espace parents sont dans les réglages, derrière le rouage.
 - **L'île des jeux :** la montgolfière n'y est plus, le paysage est dégagé.
