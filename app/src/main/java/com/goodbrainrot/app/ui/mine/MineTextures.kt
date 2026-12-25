@@ -1,0 +1,90 @@
+package com.goodbrainrot.app.ui.mine
+
+import com.goodbrainrot.app.ui.broom.BroomTextures
+import com.goodbrainrot.app.ui.broom.Tex
+import java.nio.ByteBuffer
+import java.nio.ByteOrder
+import kotlin.math.abs
+import kotlin.math.floor
+import kotlin.math.max
+import kotlin.math.min
+import kotlin.math.sqrt
+
+/** Matières de la mine : numéro porté par chaque sommet (voir [mt]), le shader en tire la trame et la façon de prendre la lumière. */
+internal object Mat {
+    const val ROCK = 0; const val DIRT = 1; const val WOOD = 2; const val WOOD_Y = 3; const val WOOD_Z = 4; const val CLOTH = 5; const val LEATHER = 6; const val SKIN = 7; const val METAL = 8; const val BONE = 9; const val CRYSTAL = 10; const val PAINT = 11; const val LAMP = 12; const val GEM = 13; const val IRON = 14
+}
+
+// ===========================================================================
+// « Mine de rien » — les trames, calculées une fois pendant que l'écran s'ouvre ; chacune se raccorde à elle-même.
+// Rouge : clair et foncé ; vert : creux ; bleu et alpha : pente du relief. Le bois, la toile, le cuir et la peau viennent du balai volant.
+// ===========================================================================
+internal object MineTextures {
+    const val T = 512
+    const val ROCK = 0; const val DIRT = 1; const val WOOD = 2; const val CLOTH = 3; const val LEATHER = 4; const val SKIN = 5; const val METAL = 6; const val BONE = 7; const val CRACK = 8; const val COUNT = 9
+    @Volatile var layers: Array<ByteBuffer>? = null; private set
+
+    fun hash(x: Int, y: Int, s: Int): Float { var h = x * 374761393 + y * 668265263 + s * 974711; h = (h xor (h ushr 13)) * 1274126177; return ((h xor (h ushr 16)) and 0xFFFF) / 65535f }
+    private fun noise(x: Float, y: Float, p: Int, q: Int, s: Int): Float {
+        val ix = floor(x).toInt(); val iy = floor(y).toInt(); val fx = x - ix; val fy = y - iy; val u = fx * fx * (3 - 2 * fx); val v = fy * fy * (3 - 2 * fy); val x0 = Math.floorMod(ix, p); val x1 = (x0 + 1) % p; val y0 = Math.floorMod(iy, q); val y1 = (y0 + 1) % q
+        val a = hash(x0, y0, s); val b = hash(x1, y0, s); val c = hash(x0, y1, s); val d = hash(x1, y1, s); return a + (b - a) * u + (c - a) * v + (a - b - c + d) * u * v
+    }
+    private fun fbm(u: Float, v: Float, p: Int, s: Int, oct: Int): Float { var a = 0f; var k = 0.5f; var w = 0f; var f = 1; for (i in 0 until oct) { a += k * noise(u * p * f, v * p * f, p * f, p * f, s + i * 7); w += k; k *= 0.5f; f *= 2 }; return a / w }
+    /** Cellules : [o] reçoit la distance au point le plus proche, au suivant, et le numéro de la cellule. */
+    private fun cells(u: Float, v: Float, p: Int, s: Int, o: FloatArray) {
+        val x = u * p; val y = v * p; val ix = floor(x).toInt(); val iy = floor(y).toInt(); var a = 9f; var b = 9f; var id = 0f
+        for (j in -1..1) for (i in -1..1) { val cx = Math.floorMod(ix + i, p); val cy = Math.floorMod(iy + j, p); val dx = ix + i + 0.1f + 0.8f * hash(cx, cy, s) - x; val dy = iy + j + 0.1f + 0.8f * hash(cx, cy, s + 1) - y; val d = dx * dx + dy * dy; if (d < a) { b = a; a = d; id = hash(cx, cy, s + 2) } else if (d < b) b = d }
+        o[0] = sqrt(a); o[1] = sqrt(b); o[2] = id
+    }
+    private fun st(a: Float, b: Float, x: Float): Float { val t = ((x - a) / (b - a)).coerceIn(0f, 1f); return t * t * (3f - 2f * t) }
+
+    /** [o] reçoit ton, creux et hauteur du point. */
+    private fun point(l: Int, u: Float, v: Float, o: FloatArray, w: FloatArray) {
+        when (l) {
+            ROCK -> {
+                // roche éclatée : facettes, strates, grain et petits trous
+                val wx = (fbm(u, v, 4, 5, 3) - 0.5f) * 0.10f; val wy = (fbm(u, v, 4, 9, 3) - 0.5f) * 0.10f; cells(u + wx, v + wy, 7, 13, w); val e = w[1] - w[0]; val plate = w[2]; val edge = st(0f, 0.10f, e)
+                val a = fbm(u, v, 5, 17, 5); val b = fbm(u, v, 14, 23, 4); val g = noise(u * 190f, v * 190f, 190, 190, 29); val r = 1f - abs(fbm(u, v, 9, 31, 4) - 0.5f) * 2f; val ridge = st(0.90f, 1f, r)
+                cells(u, v, 26, 37, w); val pit = st(0.30f, 0.06f, w[0]) * (if (w[2] > 0.7f) 1f else 0f)
+                o[0] = 0.50f + (a - 0.5f) * 0.62f + (b - 0.5f) * 0.42f + (plate - 0.5f) * 0.10f + (g - 0.5f) * 0.14f - ridge * 0.09f - pit * 0.14f - (1f - edge) * 0.05f
+                o[1] = 1f - ridge * 0.35f - pit * 0.55f - (1f - edge) * 0.22f
+                o[2] = (a - 0.5f) * 5.2f + (b - 0.5f) * 3.0f + plate * 0.8f * edge + (g - 0.5f) * 0.42f - ridge * 0.7f - pit * 1.0f
+            }
+            DIRT -> {
+                // terre battue : bosses douces, sable, gravillons enfoncés
+                val a = fbm(u, v, 4, 41, 5); val b = fbm(u, v, 22, 43, 3); val g = noise(u * 220f, v * 220f, 220, 220, 47); cells(u, v, 30, 53, w); val big = w[2] > 0.80f; val r = 0.14f + 0.20f * ((w[2] * 37f) % 1f); val s = if (big) st(r, r * 0.72f, w[0]) else 0f; val dome = if (big) sqrt(max(0f, 1f - (w[0] / r) * (w[0] / r))) else 0f
+                o[0] = 0.47f + (a - 0.5f) * 0.55f + (b - 0.5f) * 0.32f + (g - 0.5f) * 0.18f + s * (0.10f + 0.16f * ((w[2] * 91f) % 1f)); o[1] = 1f - (if (big) st(r * 1.45f, r, w[0]) * (1f - s) * 0.5f else 0f) - (1f - b) * 0.10f
+                o[2] = (a - 0.5f) * 3.6f + (b - 0.5f) * 1.6f + (g - 0.5f) * 0.40f + dome * 1.5f
+            }
+            METAL -> {
+                // cuivre martelé, un peu usé
+                cells(u, v, 20, 61, w); val dent = min(1f, w[0] / 0.55f); val a = fbm(u, v, 5, 67, 4); val sc = noise(u * 12f, v * 180f, 12, 180, 71); val spot = st(0.60f, 0.74f, fbm(u, v, 11, 73, 3))
+                o[0] = 0.52f + (a - 0.5f) * 0.46f + (sc - 0.5f) * 0.10f - spot * 0.16f; o[1] = 1f - spot * 0.45f; o[2] = dent * dent * 0.55f + (a - 0.5f) * 0.9f + (sc - 0.5f) * 0.08f
+            }
+            BONE -> {
+                val a = fbm(u, v, 4, 81, 4); val b = fbm(u, v, 18, 83, 3); val f = noise(u * 8f, v * 110f, 8, 110, 87); cells(u, v, 40, 89, w); val p = st(0.22f, 0.05f, w[0]) * (if (w[2] > 0.78f) 1f else 0f)
+                o[0] = 0.54f + (a - 0.5f) * 0.42f + (b - 0.5f) * 0.18f + (f - 0.5f) * 0.10f - p * 0.18f; o[1] = 1f - p * 0.55f - st(0.55f, 0.75f, a) * 0.10f; o[2] = (a - 0.5f) * 2.0f + (b - 0.5f) * 1.2f + (f - 0.5f) * 0.30f - p * 0.8f
+            }
+            else -> {
+                // fentes : le rouge dit à quel moment de la casse le point se fend (0 : tout de suite, 1 : jamais) ; le vert, le milieu de la fente
+                val wx = (fbm(u, v, 9, 91, 3) - 0.5f) * 0.13f; val wy = (fbm(u, v, 9, 95, 3) - 0.5f) * 0.13f; cells(u + wx, v + wy, 3, 97, w); val a = w[1] - w[0]; cells(u + wx * 1.4f, v + wy * 1.4f, 7, 101, w); val b = w[1] - w[0]
+                val big = st(0f, 0.16f, a); val small = 0.42f + 0.58f * st(0f, 0.26f, b); val d = min(big, small); o[0] = d; o[1] = 1f - st(0f, 0.05f, min(a, 0.05f + b * 0.8f)); o[2] = min(big * 1.4f, small * 1.2f)
+            }
+        }
+    }
+    private fun layer(l: Int): ByteBuffer {
+        val h = FloatArray(T * T); val tone = FloatArray(T * T); val cav = FloatArray(T * T); val o = FloatArray(3); val w = FloatArray(3)
+        for (y in 0 until T) for (x in 0 until T) { point(l, x / T.toFloat(), y / T.toFloat(), o, w); val i = y * T + x; tone[i] = o[0]; cav[i] = o[1]; h[i] = o[2] }
+        val b = ByteBuffer.allocateDirect(T * T * 4).order(ByteOrder.nativeOrder()); fun p(a: Float) { b.put((a.coerceIn(0f, 1f) * 255f).toInt().toByte()) }; val k = 0.55f
+        for (y in 0 until T) for (x in 0 until T) { val i = y * T + x; val dx = h[y * T + (x + 1) % T] - h[y * T + (x + T - 1) % T]; val dy = h[((y + 1) % T) * T + x] - h[((y + T - 1) % T) * T + x]; p(tone[i]); p(cav[i]); p(0.5f - dx * k); p(0.5f - dy * k) }
+        b.position(0); return b
+    }
+
+    @Synchronized fun forget() { layers = null }
+    @Synchronized fun build() {
+        if (layers != null) return; val out = arrayOfNulls<ByteBuffer>(COUNT); val next = java.util.concurrent.atomic.AtomicInteger()
+        val from = mapOf(WOOD to Tex.WOOD, CLOTH to Tex.CLOTH, LEATHER to Tex.PAPER, SKIN to Tex.SKIN)
+        val th = List(min(4, max(2, Runtime.getRuntime().availableProcessors() - 2))) { k -> Thread({ while (true) { val l = next.getAndIncrement(); if (l >= COUNT) break; out[l] = from[l]?.let { BroomTextures.layer(it) } ?: layer(l) } }, "mine-tex-$k").apply { priority = Thread.NORM_PRIORITY - 1; start() } }
+        th.forEach { it.join() }; layers = Array(COUNT) { out[it]!! }
+    }
+}
