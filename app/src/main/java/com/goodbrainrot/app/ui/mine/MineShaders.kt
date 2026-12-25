@@ -101,7 +101,7 @@ ${if (see) """
     float dust = smoothstep(0.45, 0.95, g.y) * smoothstep(0.35, 0.65, tx.r); col = mix(col, col * 1.30 + 0.012, dust * 0.55);
     if (vK.x > 0.0) {
       vec3 cn; vec4 cr = tri(vL * 0.62, lg, 8.0, 0.0, cn); float w = cr.r - vK.x * 0.52; float line = 1.0 - smoothstep(-0.015, 0.045, w); float lip = smoothstep(0.16, 0.03, w) * (1.0 - line); col *= 1.0 - 0.80 * line; col += lip * 0.035 * vK.x; ao *= 1.0 - 0.7 * line; gloss *= 1.0 - line;
-      vec3 vein = role > 1.5 ? uGold : uVein; if (role > 0.5 && role < 2.5) glow += vein * line * (0.10 + 1.5 * vK.x * vK.x) * (0.85 + 0.15 * sin(uTime * 9.0));
+      vec3 vein = role > 1.5 ? uGold : uVein; if (role > 0.5 && role < 2.5) glow += vein * line * line * (0.06 + 0.80 * vK.x * vK.x) * (0.25 + 1.3 * tx.g) * (0.85 + 0.15 * sin(uTime * 9.0));
     }
   }
   float nv = clamp(dot(n, v), 0.0, 1.0); float thin = id == 10 || id == 13 ? 0.45 : id == 7 ? 0.20 : id == 9 ? 0.12 : 0.0; Lit li = lamps(vP, n, g, v, ao, gloss, thin); vec3 c;
