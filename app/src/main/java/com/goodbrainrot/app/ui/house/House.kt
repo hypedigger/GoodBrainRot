@@ -44,7 +44,7 @@ internal enum class Piece(price: Int, val room: Room, val nameRes: Int, val x: F
     BEANBAG(0, Room.GAMES, R.string.house_w_beanbag, 1.62f, 0f, -0.46f, 0.42f, 0f, 0.74f, 1, seat = 0.33f),
     FOOSBALL(160, Room.GAMES, R.string.house_w_foosball, -0.44f, 0f, -0.46f, 0.58f, 0f, 0.84f, 2),
     HOCKEY(200, Room.GAMES, R.string.house_w_hockey, 0.72f, 0f, -0.46f, 0.50f, 0f, 1.18f, 0),
-    NEON(90, Room.GAMES, R.string.house_w_neon, -0.36f, 1.74f, -1.10f, 0.56f, -0.30f, 0.30f, 4),
+    NEON(90, Room.GAMES, R.string.house_w_neon, -0.36f, 1.60f, -1.10f, 0.56f, -0.30f, 0.30f, 4),
     CABINET(0, Room.ARCADE, R.string.house_w_cabinet, -1.56f, 0f, -0.72f, 0.36f, 0f, 1.64f, 0),
     PINBALL(260, Room.ARCADE, R.string.house_w_pinball, -0.58f, 0f, -0.52f, 0.36f, 0f, 1.50f, 2),
     CLAW(220, Room.ARCADE, R.string.house_w_claw, 0.48f, 0f, -0.72f, 0.43f, 0f, 1.77f, 4),
