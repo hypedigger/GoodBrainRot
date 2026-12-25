@@ -19,6 +19,8 @@ jobs:
         with: { distribution: temurin, java-version: 17 }
       - uses: gradle/actions/setup-gradle@v4
       - run: chmod +x gradlew
+      # the app no longer compiles within the project's 3 GB; the runner has 16 GB
+      - run: mkdir -p ~/.gradle && printf "org.gradle.jvmargs=-Xmx4g -Dfile.encoding=UTF-8\nkotlin.daemon.jvmargs=-Xmx7g\n" >> ~/.gradle/gradle.properties
       - name: Unit tests
         run: ./gradlew :app:testDebugUnitTest :updater:testDebugUnitTest --stacktrace
       - name: Debug builds
