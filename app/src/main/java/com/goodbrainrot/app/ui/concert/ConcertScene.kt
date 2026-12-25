@@ -387,6 +387,7 @@ internal class ConcertScene(private val whites: IntRange, private val xylophone:
         val c = cos(TILT); val s = sin(TILT); out[0] = x; out[1] = IY + y * c - z * s; out[2] = IZ + y * s + z * c
     }
 
+    private val dp = android.content.res.Resources.getSystem()?.displayMetrics?.density ?: 1f
     private fun view(over: Float) {
         val asp = viewW.toFloat() / max(1, viewH); val d = 7.6f
         // le cadre tient toujours les quatre musiciens ; très large, il se resserre en hauteur
@@ -394,7 +395,7 @@ internal class ConcertScene(private val whites: IntRange, private val xylophone:
         val half = max(1.66f - 0.10f * wide, 2.18f / asp)
         val sway = sin(clock * 0.23f) * 0.22f; val push = (if (viewW > viewH) 0.14f else 0.05f) * ease(over / 4f)
         // petit téléphone debout : la scène descend un peu, pour que le titre ne couvre pas les musiciens du fond
-        val short = sstep(0.78f, 0.92f, asp) * (1f - sstep(1.1f, 1.3f, asp))
+        val short = sstep(0.78f, 0.92f, asp) * (1f - sstep(1.1f, 1.3f, asp)) * (1f - sstep(440f, 560f, viewH / dp))
         val ty = 1.14f + 0.20f * (half - 1.6f).coerceIn(0f, 1.6f) + 0.30f * short
         camera(sway, 2.15f + 0.08f * sin(clock * 0.17f), d - 0.3f, sway * 0.25f, ty, 0f, 2f * atan(half * (1f - push) / d) * 57.29578f, 0.4f, 40f)
         val h = half * (1f - push); val ez = d - 0.3f; val dz = ez - FANZ
