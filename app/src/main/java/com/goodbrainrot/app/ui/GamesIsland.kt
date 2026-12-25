@@ -839,7 +839,7 @@ private fun GamesIsland3D(onOpenActivity: (String) -> Unit, onBack: () -> Unit, 
             val near = remember { IntArray(PLACES.size) }
             val onIslandScale = if (landscape) pillScale * 0.85f else pillScale
             val ptrHpx = 7f * px * onIslandScale
-            val topLimit = topI + 62f * px
+            val topLimit = topI + (if (landscape) 62f else 66f) * px
             val last = remember { LongArray(1) }
             androidx.compose.runtime.SideEffect { last[0] = -1L }
             val half = 17f * px * pillScale
@@ -876,6 +876,8 @@ private fun GamesIsland3D(onOpenActivity: (String) -> Unit, onBack: () -> Unit, 
                     // déjà placées qu'elle recouvrirait ; le soulèvement affiché suit en douceur
                     for (i in PLACES.indices) near[i] = i
                     for (a in 1 until PLACES.size) { var b = a; while (b > 0 && depth[near[b - 1]] > depth[near[b]]) { val s = near[b]; near[b] = near[b - 1]; near[b - 1] = s; b-- } }
+                    // debout, celles que l'enseigne retient passent d'abord : elles ne peuvent pas monter, les autres s'écartent
+                    if (!landscape) { var top = 0; for (o in PLACES.indices) { val i = near[o]; if (proj[i * 4 + 1] - ptrHpx - pillSize[i * 2 + 1] < topLimit) { for (b in o downTo top + 1) near[b] = near[b - 1]; near[top++] = i } } }
                     var np = 0
                     val gapPx = 3f * px
                     for (o in PLACES.indices) {
@@ -896,7 +898,7 @@ private fun GamesIsland3D(onOpenActivity: (String) -> Unit, onBack: () -> Unit, 
                             }
                             if (!moved) break
                         }
-                        bottom = maxOf(bottom, topLimit + ph).coerceAtMost(base)
+                        bottom = maxOf(bottom, topLimit + ph).let { if (landscape) it.coerceAtMost(base) else it }
                         // plus de place sous l'enseigne : elle passe sous celles qu'elle recouvrirait
                         var down = bottom
                         for (pass in 0 until 5) {
@@ -1108,7 +1110,7 @@ private fun GamesIsland3D(onOpenActivity: (String) -> Unit, onBack: () -> Unit, 
                     minX = pillMinX, maxX = pillMaxX,
                     scale = if (landscape) pillScale * 0.85f else pillScale,
                     bob = bob, onClick = { tapPlace(i) }, delayMs = if (i < HOME) 0L else -70L * HOME,
-                    lift = { anchors(); liftS[i] }, sizeOut = pillSize, minY = if (landscape) 0f else topI + 72f * px
+                    lift = { anchors(); liftS[i] }, sizeOut = pillSize, minY = if (landscape) 0f else topLimit
                 )
             }
 
