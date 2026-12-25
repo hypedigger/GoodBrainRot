@@ -1,4 +1,4 @@
-package com.goodbrainrot.app.ui.arena
+package com.goodbrainrot.app.ui.forest
 
 import com.goodbrainrot.app.ui.dino.Prim
 import com.goodbrainrot.app.ui.dino.ball
