@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Color Hunter: the camera reads the colors of things at home and cuts them out as stickers. Spoken aloud: hunt_say_* and hunt_name_* -->
+<resources>
+    <string name="activity_hunt">Color Hunter</string>
+    <string name="hunt_say_red">Find me something red!</string>
+    <string name="hunt_say_orange">Find me something orange!</string>
+    <string name="hunt_say_yellow">Find me something yellow!</string>
+    <string name="hunt_say_green">Find me something green!</string>
+    <string name="hunt_say_blue">Find me something blue!</string>
+    <string name="hunt_say_purple">Find me something purple!</string>
+    <string name="hunt_say_pink">Find me something pink!</string>
+    <string name="hunt_say_brown">Find me something brown!</string>
+    <string name="hunt_say_then_red">And now, something red!</string>
+    <string name="hunt_say_then_orange">And now, something orange!</string>
+    <string name="hunt_say_then_yellow">And now, something yellow!</string>
+    <string name="hunt_say_then_green">And now, something green!</string>
+    <string name="hunt_say_then_blue">And now, something blue!</string>
+    <string name="hunt_say_then_purple">And now, something purple!</string>
+    <string name="hunt_say_then_pink">And now, something pink!</string>
+    <string name="hunt_say_then_brown">And now, something brown!</string>
+    <string name="hunt_say_light_blue">Find me something light blue!</string>
+    <string name="hunt_say_dark_blue">Find me something dark blue!</string>
+    <string name="hunt_say_light_green">Find me something light green!</string>
+    <string name="hunt_say_dark_green">Find me something dark green!</string>
+    <string name="hunt_say_round">Find me something round!</string>
+    <string name="hunt_say_how">Put the ring on something, then hold still!</string>
+    <string name="hunt_say_rainbow">You found every color of the rainbow!</string>
+    <string name="hunt_name_light_blue">Light blue</string>
+    <string name="hunt_name_dark_blue">Dark blue</string>
+    <string name="hunt_name_light_green">Light green</string>
+    <string name="hunt_name_dark_green">Dark green</string>
+    <string name="hunt_or">%1$s or %2$s?</string>
+    <string name="hunt_dark">Turn on the light!</string>
+    <string name="hunt_closer">Move a little closer</string>
+    <string name="hunt_front">Look at it straight on</string>
+    <string name="hunt_drag">Slide the ring</string>
+    <string name="hunt_finds">My finds</string>
+    <string name="hunt_empty">Your finds will go here</string>
+    <string name="hunt_full">The album is full. Erase a few stickers to make room.</string>
+    <string name="hunt_round">Round</string>
+    <string name="hunt_why">Your child points the camera at things around the house and turns them into stickers. The pictures stay on this device: nothing is ever sent.</string>
+    <string name="hunt_use_camera">Use the camera</string>
+    <string name="hunt_parent">The camera only reads colors and makes the stickers: they stay inside this app, on this device, and nothing is ever sent.</string>
+    <string name="hunt_count">Stickers kept: %1$d</string>
+    <string name="hunt_delete">Erase these stickers</string>
+    <string name="hunt_delete_text">All the Color Hunter stickers of %1$s will be erased. This cannot be undone.</string>
+    <string name="hunt_progress">Rainbow: %1$d of %2$d</string>
+    <string name="hunt_room">Drawn house</string>
+    <string name="hunt_other">Something else</string>
+</resources>

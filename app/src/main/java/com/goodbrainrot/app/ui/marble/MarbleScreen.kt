@@ -80,9 +80,12 @@ internal class MarbleHud {
 
 /** Les machines d'un enfant et ses défis réussis, sur le disque. */
 internal object MarbleStore {
-    const val SLOTS = 6
+    const val SLOTS = 12
     fun code(key: String): String? = ChildData.text("marble_m$key")?.takeIf { it.isNotEmpty() }
-    fun save(key: String, code: String) { if (code(key) != code) ChildData.put("marble_m$key" to code) }
+    /** Rangées de l'enfant qui ont une machine, la dernière touchée en tête. */
+    val mine: List<Int> get() { val l = recent; return (l + (0 until SLOTS).filter { it !in l }).filter { code("$it") != null } }
+    private val recent: List<Int> get() = (ChildData.text("marble_recent") ?: "").split(",").mapNotNull { it.toIntOrNull() }.filter { it in 0 until SLOTS }.distinct()
+    fun save(key: String, code: String) { if (code(key) == code) return; ChildData.put("marble_m$key" to code); key.toIntOrNull()?.let { k -> ChildData.put("marble_recent" to (listOf(k) + (recent - k)).joinToString(",")) } }
     fun forget(key: String) = ChildData.put("marble_m$key" to null)
     val done: Set<Int> get() = ChildData.set("marble_done").mapNotNull { it.toIntOrNull() }.toSet()
     fun win(i: Int) = ChildData.put("marble_done" to ChildData.set("marble_done") + "$i")
@@ -119,8 +122,8 @@ fun MarbleScreen(onBack: () -> Unit, onOpenReward: (String) -> Unit) {
     fun photos(p: MarblePhase) {
         renderer.forgetPhotos()
         when (p) {
-            MarblePhase.MENU -> { renderer.photo("menu0", (0 until MarbleStore.SLOTS).firstNotNullOfOrNull { MarbleStore.code("$it") }?.let { Board.decode(it) } ?: Machines.ALL[3].board()); renderer.photo("menu1", Puzzles.ALL[9].solved()); renderer.photo("menu2", Machines.ALL[5].board()) }
-            MarblePhase.MINE -> for (i in 0 until MarbleStore.SLOTS) MarbleStore.code("$i")?.let { renderer.photo("m$i", Board.decode(it)) }
+            MarblePhase.MENU -> { renderer.photo("menu0", MarbleStore.mine.firstOrNull()?.let { MarbleStore.code("$it") }?.let { Board.decode(it) } ?: Machines.ALL[3].board()); renderer.photo("menu1", Puzzles.ALL[9].solved()); renderer.photo("menu2", Machines.ALL[5].board()) }
+            MarblePhase.MINE -> for (i in MarbleStore.mine) MarbleStore.code("$i")?.let { renderer.photo("m$i", Board.decode(it)) }
             MarblePhase.MACHINES -> for (m in Machines.ALL) renderer.photo("r_${m.id}", MarbleStore.code("r_${m.id}")?.let { Board.decode(it) } ?: m.board())
             MarblePhase.PUZZLES -> for (z in MarbleStore.open(rules.kit)) renderer.photo("z${z.index}", z.board())
             else -> {}

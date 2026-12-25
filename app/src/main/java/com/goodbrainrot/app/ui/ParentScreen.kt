@@ -213,6 +213,7 @@ fun ParentScreen(onBack: () -> Unit, onOpenActivity: (String) -> Unit) {
         },
         { com.goodbrainrot.app.ui.party.BirthdayCard { com.goodbrainrot.app.ui.party.Birthday.rehearse(); onBack() } },
         { com.goodbrainrot.app.ui.film.FilmCard { onOpenActivity(Routes.FILM) } },
+        { com.goodbrainrot.app.ui.hunt.HuntCard(child.name) },
         {
             Text(stringResource(R.string.parents_screen_time), fontSize = 18.sp, fontWeight = FontWeight.Bold)
             Text(
