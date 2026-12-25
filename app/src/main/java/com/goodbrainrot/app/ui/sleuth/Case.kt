@@ -27,7 +27,7 @@ internal enum class Folk(val kind: Kind, val coat: Int) { RABBIT(Kind.FLOP, 3), 
 internal data class Suspect(val folk: Folk, val head: Head, val neck: Neck, val hand: Hand, /** Chapeau de champignon (vrai) ou de campanule. */ val round: Boolean = true) {
     /** L'animal qui porte exactement cela : ce que disent les phrases se vérifie ici. */
     val hat: Hat get() = when (head) { Head.NONE -> Hat.NONE; Head.CROWN -> Hat.CROWN; Head.FLOWER -> Hat.FLOWER; Head.GLASSES -> Hat.GLASSES; else -> if (round) Hat.COOK else Hat.WIZARD }
-    val dress: Dress get() = Dress(scarf = neck.tint?.scarf, hat = head.tint?.hat, scarfless = neck == Neck.NONE)
+    val dress: Dress get() = Dress(scarf = neck.tint?.scarf, hat = if (head == Head.GLASSES) 0x35C4BC else head.tint?.hat, scarfless = neck == Neck.NONE)
     fun actor(fine: Float = 1f) = Actor(Buddy(folk.kind, folk.coat, hat, hand.foam), dress, 1, fine).also { it.holds = hand != Hand.NONE }
 }
 
