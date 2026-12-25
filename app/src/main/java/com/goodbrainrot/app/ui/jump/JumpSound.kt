@@ -55,7 +55,7 @@ internal class JumpEar(private val desk: JumpDesk, private val rnd: Random = Ran
     private val meadow = Held("meadow", 2, 1.6f); private val wind = Held("wind", 2, 5f); private val shimmer = Held("shimmer", 2, 0.8f); private val rush = Held("rush", 3, 9f)
     private val held = listOf(meadow, wind, shimmer, rush)
     private var clock = 0f; private var phase = JumpPhase.READY; private var best = 0; private var fuel = 0; private var flown = 0; private var idle = 0
-    private var falling = 0; private var fallen = 1f; private var finale = 0; private var croaked = -99f
+    private var falling = 0; private var fallen = 1f; private var finale = 0; private var croaked = -99f; private var gulped = -9f
     /** Nuages gagnés à la suite, sans rebondir deux fois sur place ni tomber. */
     var series = 0; private set
 
@@ -73,7 +73,7 @@ internal class JumpEar(private val desk: JumpDesk, private val rnd: Random = Ran
     private fun croak(k: Int, volume: Float, wait: Float, must: Boolean = false) { if (!must && clock + wait - croaked < CROAK) return; croaked = clock + wait; soon(wait, "frog_$k", volume, near(), 2) }
 
     fun start(now: Float) {
-        hush(); clock = now; series = 0; best = 0; fuel = 0; flown = 0; idle = 0; phase = JumpPhase.READY
+        hush(); clock = now; croaked = -99f; gulped = -9f; series = 0; best = 0; fuel = 0; flown = 0; idle = 0; phase = JumpPhase.READY
         play(take("push", 6), 0.9f); for (k in 0..2) note(k, 0.55f, 0.02f + 0.10f * k); croak(1 + rnd.nextInt(2), 0.55f, 0.42f, true)
     }
 
@@ -82,8 +82,8 @@ internal class JumpEar(private val desk: JumpDesk, private val rnd: Random = Ran
         when (e) {
             is JumpEvent.Land -> land(e)
             JumpEvent.Blast -> { hold(); fuel = 0; flown = 0; play("blast", 1f, 1f, 3); croak(5, 0.60f, 0.22f, true) }
-            is JumpEvent.Zoom -> { best = e.step; play(take("puff", 2), 0.55f, 0.92f + 0.05f * flown); note(1 + flown, 0.62f + 0.03f * flown); flown++ }
-            is JumpEvent.Star -> if (phase == JumpPhase.ZOOM) play("star_${1 + rnd.nextInt(4)}", 0.42f) else { if (fuel < JumpWorld.FUEL) fuel++; play(take("lick", 3), 0.70f, near()); play("star_$fuel", 0.72f + 0.04f * fuel, 1f, 2) }
+            is JumpEvent.Zoom -> { best = e.step; if (flown % 2 == 0) play(take("puff", 2), 0.55f, 0.92f + 0.05f * flown, 0); note(1 + flown, 0.62f + 0.03f * flown); flown++ }
+            is JumpEvent.Star -> if (phase == JumpPhase.ZOOM) { if (now - gulped > 0.4f) { gulped = now; play("star_${1 + rnd.nextInt(4)}", 0.42f) } } else { if (fuel < JumpWorld.FUEL) fuel++; play(take("lick", 3), 0.70f, near()); play("star_$fuel", 0.72f + 0.04f * fuel, 1f, 2) }
             is JumpEvent.Spring -> { play(take("spring", 2), 0.86f, 1f, 3); croak(1 + rnd.nextInt(2), 0.60f, 0.40f) }
             is JumpEvent.Station -> play("station", 0.80f, 1f, 3)
             is JumpEvent.Caught -> { hold(); series = 0; idle = 0; play("caught", 0.95f, 1f, 3); croak(5, 0.62f, 0.05f, true) }

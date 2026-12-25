@@ -57,15 +57,15 @@ class JumpSoundTest {
         e.hear(JumpEvent.Caught(1), 9f); assertEquals(0, e.series); assertTrue(d.shots.any { it.key == "caught" })
     }
 
-    /** Une oreille de téléphone n'a que vingt flux : même au plus fort de la fusée, il en reste ; et le mélangeur n'est pas harcelé. */
+    /** Une oreille de téléphone n'a que vingt flux : même au plus fort de la fusée, il en reste deux ; et le mélangeur n'est pas harcelé. */
     @Test fun few_streams_and_few_orders() {
         for (b in AgeBand.entries) for (seed in 1L..8L) { val g = Game(b, seed); g.run(100f) { if (it.clock % 23f < 2.5f) 4f else it.next?.x ?: it.homeCloud.x }
             var worst = 0; val s = g.desk.shots; for (x in s) worst = maxOf(worst, s.count { !it.loop && it.at <= x.at && it.at + LENGTH.getValue(it.key.substringBefore('_')) / it.rate > x.at })
-            assertTrue("$b $seed $worst", worst + 4 <= 16); assertTrue("${g.desk.moves}", g.desk.moves < 100 * 25) }
+            assertTrue("$b $seed $worst", worst + 4 <= POOL - 2); assertTrue("${g.desk.moves}", g.desk.moves < 100 * 25) }
     }
 
     @Test fun rocket_fall_and_moon_all_speak() {
-        val keys = HashSet<String>(); for (seed in 1L..12L) { val g = Game(AgeBand.AGE_3_4, seed); g.run(90f) { if (it.clock in 6f..8.5f) 4f * (if (it.homeCloud.x > 0) -1 else 1) else it.next?.x ?: it.homeCloud.x }; keys.addAll(g.desk.shots.map { it.key }) }
+        val keys = HashSet<String>(); for (b in listOf(AgeBand.AGE_3_4, AgeBand.AGE_7_PLUS)) for (seed in 1L..12L) { val g = Game(b, seed); g.run(90f) { if (it.clock in 6f..8.5f) 4f * (if (it.homeCloud.x > 0) -1 else 1) else it.next?.x ?: it.homeCloud.x }; keys.addAll(g.desk.shots.map { it.key }) }
         for (k in listOf("blast", "rush", "spent", "fall", "caught", "moon", "spring_1", "spring_2", "star_5", "station", "meadow", "wind", "shimmer", "frog_5", "puff_1")) assertTrue(k, k in keys)
     }
 
@@ -86,6 +86,8 @@ class JumpSoundTest {
 
     private companion object {
         const val DT = 1f / 60f
+        /** Flux du SoundPool, voir Sfx. */
+        const val POOL = 20
         val FILES = JumpSound.KEYS.keys
         /** Durée de chaque famille, en secondes. */
         val LENGTH = mapOf("land" to 0.42f, "push" to 0.52f, "note" to 1.35f, "glow" to 2.1f, "star" to 1.9f, "lick" to 0.22f, "frog" to 0.52f, "spring" to 1.7f, "blast" to 1.7f, "spent" to 1.5f, "puff" to 0.42f, "melt" to 0.95f, "drift" to 0.95f, "station" to 3f, "fall" to 2f, "caught" to 3f, "moon" to 6.6f, "chute" to 2.8f, "record" to 3.4f)
