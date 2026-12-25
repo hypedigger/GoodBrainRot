@@ -80,6 +80,9 @@ object Rewards {
     /** Le grand lancer : [throws] lancers, et un petit plus pour avoir trouvé le plus long du premier coup. */
     fun toss(throws: Int, right: Boolean): Int = throws * 22 + (if (right) 18 else 0)
 
+    /** Un vol en balai : [metres] parcourus, [stars] étoiles, [right] bonnes arches (autant qu'une course de Vroum, au plus). */
+    fun broom(metres: Int, stars: Int, right: Int): Int = if (metres < 30) 0 else (12 + metres / 14 + stars / 3 + right * 6).coerceAtMost(110)
+
     /** Un morceau de difficulté [level] (1 à 3) joué en entier ; [first] : l'enfant ne le savait pas encore. */
     fun song(level: Int, first: Boolean): Int = SONG[(level - 1).coerceIn(0, 2)] + (if (first) NEW_SONG else 0)
     fun concert(level: Int): Int = CONCERT[(level - 1).coerceIn(0, 2)]

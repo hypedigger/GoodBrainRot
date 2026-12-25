@@ -105,6 +105,7 @@ fun TrophiesScreen(onOpenActivity: (String) -> Unit, onBack: () -> Unit) {
         Triple(Routes.STARS, R.string.activity_stars, 0) to (Routes.STARS !in records),
         Triple(Routes.JUMP, R.string.activity_jump, R.drawable.ic_jump) to (Routes.JUMP !in records),
         Triple(Routes.TOSS, R.string.activity_toss, R.drawable.ic_toss) to (Routes.TOSS !in records),
+        Triple(Routes.BROOM, R.string.activity_broom, R.drawable.ic_broom) to (Routes.BROOM !in records),
         Triple(Routes.BALL, R.string.activity_ball, R.drawable.ic_ball) to (Routes.BALL !in records),
         Triple(Routes.JELLY, R.string.activity_jelly, R.drawable.ic_jelly) to (jelly == 0 && Routes.JELLY !in records),
         Triple(Routes.BOAT, R.string.activity_boat, R.drawable.ic_motorboat) to (boat.first == 0),
@@ -157,7 +158,7 @@ fun TrophiesScreen(onOpenActivity: (String) -> Unit, onBack: () -> Unit) {
                         for (r in records[Routes.GARDEN].orEmpty()) RecordRow(r)
                     }
                 }
-                for ((route, name) in listOf(Routes.BUBBLES to R.string.activity_bubbles, Routes.STARS to R.string.activity_stars, Routes.JUMP to R.string.activity_jump, Routes.TOSS to R.string.activity_toss, Routes.BALL to R.string.activity_ball, Routes.SHMUP to R.string.activity_shmup)) {
+                for ((route, name) in listOf(Routes.BUBBLES to R.string.activity_bubbles, Routes.STARS to R.string.activity_stars, Routes.JUMP to R.string.activity_jump, Routes.TOSS to R.string.activity_toss, Routes.BROOM to R.string.activity_broom, Routes.BALL to R.string.activity_ball, Routes.SHMUP to R.string.activity_shmup)) {
                     val list = records[route] ?: continue
                     item(key = route) {
                         Shelf(route.length * 3, stringResource(name), { GameIcon(route, 34) }, onPlay = { onOpenActivity(route) }) { for (r in list) RecordRow(r) }
@@ -422,6 +423,7 @@ private fun GameIcon(route: String, side: Int, icon: Int = R.drawable.ic_shmup) 
     }
     Routes.JUMP -> Image(painterResource(R.drawable.ic_jump), null, Modifier.size(side.dp))
     Routes.TOSS -> Image(painterResource(R.drawable.ic_toss), null, Modifier.size(side.dp))
+    Routes.BROOM -> Image(painterResource(R.drawable.ic_broom), null, Modifier.size(side.dp))
     else -> Image(painterResource(if (route == Routes.BALL) R.drawable.ic_ball else icon), null, Modifier.size(side.dp))
 }
 
@@ -491,7 +493,7 @@ private fun gameRecords(all: Boolean): List<GameRecord> {
         Board(HighScores.Games.JUMP, Routes.JUMP, stringResource(R.string.activity_jump), R.drawable.ic_jump),
         Board(HighScores.Games.TOSS, Routes.TOSS, stringResource(R.string.activity_toss), R.drawable.ic_toss),
         Board(HighScores.Games.TOSS_SMALL, Routes.TOSS, stringResource(R.string.activity_toss) + " · 1 2 3", R.drawable.ic_toss)
-    ) + timed + com.goodbrainrot.app.ui.ball.TOWN_KEYS.mapIndexed { i, k ->
+    ) + timed + listOf(1 to "", 0 to " · 1 2 3", 2 to " · $hard").map { (m, suffix) -> Board(HighScores.Games.BROOM + m, Routes.BROOM, stringResource(R.string.activity_broom) + suffix, R.drawable.ic_broom) } + com.goodbrainrot.app.ui.ball.TOWN_KEYS.mapIndexed { i, k ->
         Board(HighScores.Games.BALL + k, Routes.BALL, stringResource(R.string.activity_ball) + " · " + stringResource(com.goodbrainrot.app.ui.ball.TOWN_NAMES[i]), R.drawable.ic_ball)
     }
     return boards.filter { all || child.shows(it.route) }
