@@ -24,7 +24,7 @@ internal class DoorsPlace(st: TrailStage) : Place(st) {
     }
     override fun next(): Gesture? = if (won < 0f) st.tap(x(z.at), 0.75f, 0.05f) else null
     override fun step(dt: Float) {
-        for (i in 0 until n) { knock[i] += dt; peep[i] += dt; val o = if (i == z.at && won > 0.35f) 1f else if (peep[i] in 0.25f..1.9f) 0.52f else 0f; open[i] += (o - open[i]) * (1f - kotlin.math.exp(-(if (o > open[i]) 5.5f else 8f) * dt)) }
+        for (i in 0 until n) { knock[i] += dt; peep[i] += dt; val o = if (i == z.at && won > 0.35f) 1f else if (peep[i] in 0.25f..2.4f) 0.88f else 0f; open[i] += (o - open[i]) * (1f - kotlin.math.exp(-(if (o > open[i]) 5.5f else 8f) * dt)) }
         if (won >= 0f) { val a = won; won += dt; if (a < 1.6f && won >= 1.6f) { st.say(Line.WOOL); st.cue(Noise.ROLL) }; if (won > 5.6f) st.go() }
     }
     override fun draw(s: Shot) {
@@ -34,7 +34,7 @@ internal class DoorsPlace(st: TrailStage) : Place(st) {
             val kn = TrailStage.wobble(knock[i]) * (if (i == z.at) 0f else 0.03f); M4.set(m, cx - TrailProps.DOOR_W / 2, 0.02f, 0.02f, 1f, -open[i] * 1.95f + kn); st.on(m, TrailProps.door, 0f, 0f, 0f, tint = col[(i + (st.plan.seed and 3).toInt()) % 4])
             val lit = misses.glow && i == z.at && won < 0f; val g = if (lit) 0.35f + 0.30f * sn(st.time * 4f) else 0f; val bx = TrailProps.DOOR_W / 2; st.on(m, TrailProps.plaque, bx, 1.08f, 0.022f, 1.05f); st.sign(m, z.signs[i], bx, 1.08f, 0.072f, 0.60f, 0x26304A, g)
             // quelqu'un derrière la porte
-            if (peep[i] < 2.3f && i != z.at) { val a = ss(0.15f, 0.55f, peep[i]) * ss(2.2f, 1.7f, peep[i]); val hop = 0.05f * abs(sn(peep[i] * 7f)); st.put(guest(i), cx + 0.22f - 0.10f * (1f - a), 0.30f + hop, -0.62f + 0.42f * a, 1.25f, 0.25f, 0f, 0.10f * sn(peep[i] * 5f)) }
+            if (peep[i] < 2.6f && i != z.at) { val a = ss(0.35f, 0.85f, peep[i]) * ss(2.55f, 2.05f, peep[i]); val hop = 0.05f * abs(sn(peep[i] * 7f)); st.put(guest(i), cx + 0.12f, 0.30f + hop, -0.62f + 0.95f * a, 1.35f, 0.25f, 0f, 0.10f * sn(peep[i] * 5f)) }
             if (lit) s.lamp(1, cx, 1.3f, 0.9f, 1.5f, 3f * g, 2.1f * g, 0.9f * g) }
         // la feuille trouvée reste accrochée sous le toit : on peut toujours la regarder
         M4.set(m, noteX, noteY, 0.42f, if (st.tall) 0.92f else 1.05f, 0f, -0.10f, 0.05f * sn(st.time * 1.1f)); if (!st.tall) st.put(TrailProps.post, noteX, 0f, 0.36f); st.on(m, TrailProps.note, 0f, -0.05f, 0f); st.sign(m, z.key, 0f, -0.08f, 0.02f, 0.66f, 0x4A2A18)
