@@ -11,7 +11,7 @@
     <string name="lab_say_home_volcano">For real, with a grown-up: powder called baking soda, a drop of soap, then vinegar!</string>
     <string name="lab_say_magnet">Move the magnet over the objects. Which ones jump?</string>
     <string name="lab_say_iron">Click! It’s iron: the magnet pulls it.</string>
-    <string name="lab_say_chain">Look, one paper clip holds another! It has become a little magnet too.</string>
+    <string name="lab_say_chain">Look, one paper clip holds another! It has become a little magnet.</string>
     <string name="lab_say_all_iron">Well done, you found everything made of iron!</string>
     <string name="lab_say_field">The iron filings draw the magnet’s invisible lines.</string>
     <string name="lab_say_clip">An iron paper clip.</string>
@@ -41,7 +41,7 @@
     <string name="lab_say_iron_key">The iron key sinks.</string>
     <string name="lab_say_ball">The marble is small, but it sinks!</string>
     <string name="lab_say_lump">The ball of clay sinks. Touch it to make a boat!</string>
-    <string name="lab_say_boat">The same clay floats! A hollow boat pushes away lots of water, and the water holds it up.</string>
+    <string name="lab_say_boat">The same clay floats! A hollow boat pushes away lots of water.</string>
     <string name="lab_say_overload">Too many marbles: the water gets in and the boat sinks!</string>
     <string name="lab_say_all_wet">Well done, you have tried everything!</string>
     <string name="lab_say_home_tank">For real, with a grown-up: fill a big bowl with water, and make a boat out of modelling clay!</string>

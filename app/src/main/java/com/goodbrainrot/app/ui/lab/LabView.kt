@@ -48,7 +48,7 @@ internal class LabRenderer(ctx: Context, val stage: LabStage) : GLSurfaceView.Re
     }
     /** Temps d'une image, mesuré de temps en temps : la qualité descend vite, remonte prudemment. */
     private fun adapt(ms: Float) {
-        sum += ms; worst = max(worst, ms); if (++count == 10) { Log.i(TAG, "frame %.1f ms (worst %.1f, scene %.1f), tier %d, %s, %d triangles".format(sum / 10, worst, step, tier, stage.lab, engine.tris)); sum = 0f; worst = 0f; count = 0 }
+        sum += ms; worst = max(worst, ms); if (++count == 10) { Log.i(TAG, "frame %.1f ms (worst %.1f, scene %.1f), tier %d, %s, %d triangles, top %.3f bottom %.3f".format(sum / 10, worst, step, tier, stage.lab, engine.tris, stage.top, stage.bottom)); sum = 0f; worst = 0f; count = 0 }
         if (ms > 13.5f) { slow++; quick = 0 } else if (ms < 6.0f) { quick++; slow = 0 } else { slow = max(0, slow - 1); quick = 0 }
         val to = if (slow >= 4 && tier > 0) tier - 1 else if (quick >= 12 && tier < 3 && ups < 1) { ups++; tier + 1 } else return
         slow = 0; quick = 0; Log.i(TAG, "quality $tier -> $to ($ms ms)"); tier = to; engine.quality(to); prefs.edit().putInt("tier", to).apply()

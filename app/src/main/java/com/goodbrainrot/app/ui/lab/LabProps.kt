@@ -58,7 +58,10 @@ internal object Props {
     }
 
     // ------------------------------------------------------------------ le volcan
-    val volcano by lz {
+    val volcano by lz { mountain(190, 52) }
+    /** Le même, en miniature sur l'étagère : bien moins de facettes. */
+    val volcanoMini by lz { mountain(76, 18) }
+    private fun Shaper.mountain(round: Int, down: Int) {
         crease = 0.2f; look(0x7B5A45, Mat.ROCK, 0.92f, bump = 0.95f, tile = 0.55f)
         paint = { x, y, z ->
             val r = hypot(x, z); val a = kotlin.math.atan2(x, z); val f = fbm(x * 2.1f, z * 2.1f + y, 4, 61); val t = (y - Cone.BOARD) / (Cone.TOP - Cone.BOARD)
@@ -67,8 +70,8 @@ internal object Props {
             val g = 0.5f + 0.5f * sn(a * 9f + 2.2f * fbm(a * 1.3f, r * 1.7f, 2, 11) + r * 1.1f); c = blend(c, 0x3E2A22, g * g * 0.45f * ss(0.98f, 0.7f, t)); blend(c, 0x4C5230, ss(0.17f, 0.0f, t + f * 0.45f) * 0.62f) }
         ao = { x, y, z -> val r = hypot(x, z); val a = kotlin.math.atan2(x, z); val g = 0.5f + 0.5f * sn(a * 9f + 2.2f * fbm(a * 1.3f, r * 1.7f, 2, 11) + r * 1.1f); if (r < Cone.HOLE * 0.99f) 0.25f + 0.75f * ss(Cone.TOP - 0.40f, Cone.TOP, y) else (1f - 0.26f * g * g) * (0.68f + 0.32f * ss(Cone.BOARD, Cone.BOARD + 0.28f, y)) }
         // des anneaux serrés au bord du cratère, plus lâches en bas
-        val rs = ArrayList<Float>(); for (k in 0..4) rs.add(Cone.HOLE * 0.80f * k / 4f); for (k in 1..9) rs.add(Cone.HOLE * mixf(0.80f, 1.17f, k / 9f)); for (k in 1..6) rs.add(Cone.HOLE * mixf(1.17f, 1.45f, k / 6f)); val s0 = rs.last(); for (k in 1..52) rs.add(-(k / 52f)); val n = rs.size - 1
-        sheet(190, n) { u, v, o -> val a = u * TAU; val q = rs[Math.round(v * n)]; val r = if (q >= 0f && v * n < 20) q else mixf(s0, Cone.wide(a) + 0.05f, Math.pow((-q).toDouble(), 0.9).toFloat()); val x = -sn(a) * r; val z = cs(a) * r; o[0] = x; o[1] = Cone.skin(x, z); o[2] = z; o[3] = u * 14f; o[4] = v * 3.4f + 0.2f * sn(a * 2) }
+        val rs = ArrayList<Float>(); for (k in 0..4) rs.add(Cone.HOLE * 0.80f * k / 4f); for (k in 1..9) rs.add(Cone.HOLE * mixf(0.80f, 1.17f, k / 9f)); for (k in 1..6) rs.add(Cone.HOLE * mixf(1.17f, 1.45f, k / 6f)); val s0 = rs.last(); for (k in 1..down) rs.add(-(k / down.toFloat())); val n = rs.size - 1
+        sheet(round, n) { u, v, o -> val a = u * TAU; val q = rs[Math.round(v * n)]; val r = if (q >= 0f && v * n < 20) q else mixf(s0, Cone.wide(a) + 0.05f, Math.pow((-q).toDouble(), 0.9).toFloat()); val x = -sn(a) * r; val z = cs(a) * r; o[0] = x; o[1] = Cone.skin(x, z); o[2] = z; o[3] = u * 14f; o[4] = v * 3.4f + 0.2f * sn(a * 2) }
         paint = null; ao = null; crease = 0.72f
         // une tranche de tronc pour la poser, avec son écorce
         val e = Cone.BOARD; look(0xAD845C, Mat.WOOD, 0.68f, bump = 0.55f, tile = 0.8f); lathe(Cone.BOARD_R - 0.06f, e, 0.9f, e, seg = 96) { a, _ -> 1f + 0.02f * fbm(cs(a) * 2, sn(a) * 2, 2, 8) }

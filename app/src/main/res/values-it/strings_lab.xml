@@ -11,7 +11,7 @@
     <string name="lab_say_home_volcano">Per davvero, con un grande: bicarbonato, una goccia di sapone, poi aceto!</string>
     <string name="lab_say_magnet">Passa la calamita sopra gli oggetti. Quali saltano?</string>
     <string name="lab_say_iron">Clac! È di ferro: la calamita lo attira.</string>
-    <string name="lab_say_chain">Guarda, una graffetta ne prende un’altra! È diventata anche lei una piccola calamita.</string>
+    <string name="lab_say_chain">Guarda, una graffetta ne prende un’altra! È diventata una piccola calamita.</string>
     <string name="lab_say_all_iron">Bravo, hai trovato tutto quello che è di ferro!</string>
     <string name="lab_say_field">La limatura di ferro disegna le linee invisibili della calamita.</string>
     <string name="lab_say_clip">Una graffetta di ferro.</string>
@@ -41,7 +41,7 @@
     <string name="lab_say_iron_key">La chiave di ferro affonda.</string>
     <string name="lab_say_ball">La biglia è piccola, ma affonda!</string>
     <string name="lab_say_lump">La palla di plastilina affonda. Toccala per farne una barca!</string>
-    <string name="lab_say_boat">La stessa plastilina galleggia! Una barca cava sposta tanta acqua, e l’acqua la sostiene.</string>
+    <string name="lab_say_boat">La stessa plastilina galleggia! Una barca cava sposta tanta acqua.</string>
     <string name="lab_say_overload">Troppe biglie: l’acqua entra e la barca affonda!</string>
     <string name="lab_say_all_wet">Bravo, hai provato tutto!</string>
     <string name="lab_say_home_tank">Per davvero, con un grande: riempi una ciotola d’acqua e fai una barca di plastilina!</string>

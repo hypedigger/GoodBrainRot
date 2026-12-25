@@ -11,7 +11,7 @@
     <string name="lab_say_home_volcano">De verdad, con un adulto: bicarbonato, una gota de jabón y luego vinagre.</string>
     <string name="lab_say_magnet">Pasea el imán por encima de los objetos. ¿Cuáles saltan?</string>
     <string name="lab_say_iron">¡Clac! Es de hierro: el imán lo atrae.</string>
-    <string name="lab_say_chain">¡Mira, un clip atrapa a otro! También se ha vuelto un pequeño imán.</string>
+    <string name="lab_say_chain">¡Mira, un clip atrapa a otro! Se ha vuelto un pequeño imán.</string>
     <string name="lab_say_all_iron">¡Bravo, has encontrado todo lo que es de hierro!</string>
     <string name="lab_say_field">Las limaduras de hierro dibujan las líneas invisibles del imán.</string>
     <string name="lab_say_clip">Un clip de hierro.</string>
@@ -41,7 +41,7 @@
     <string name="lab_say_iron_key">La llave de hierro se hunde.</string>
     <string name="lab_say_ball">La canica es pequeña, ¡pero se hunde!</string>
     <string name="lab_say_lump">La bola de plastilina se hunde. ¡Tócala para hacer un barco!</string>
-    <string name="lab_say_boat">¡La misma plastilina flota! Un barco hueco empuja mucha agua, y el agua lo sostiene.</string>
+    <string name="lab_say_boat">¡La misma plastilina flota! Un barco hueco empuja mucha agua.</string>
     <string name="lab_say_overload">Demasiadas canicas: ¡entra el agua y el barco se hunde!</string>
     <string name="lab_say_all_wet">¡Bravo, lo has probado todo!</string>
     <string name="lab_say_home_tank">De verdad, con un adulto: llena un bol grande de agua y haz un barco de plastilina.</string>

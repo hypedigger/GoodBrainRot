@@ -12,7 +12,7 @@ import kotlin.math.min
  */
 internal class MagnetPlay(st: LabStage) : Play(st) {
     override val lab = Lab.MAGNET
-    override fun look(tall: Boolean) = if (tall) Look(0f, 1.16f, 0.98f, 47f, 2.12f, 2.9f, 44f, 3.1f) else Look(0f, 0.80f, 0.20f, 29f, 4.25f, 2.12f, 34f, 2.4f)
+    override fun look(tall: Boolean) = if (tall) Look(0f, 1.16f, 0.98f, 47f, 2.12f, 2.9f, 44f, 3.1f) else Look(0f, 0.80f, 0.20f, 29f, 4.42f, 2.12f, 34f, 2.4f)
 
     private class Item(val p: Piece, val mesh: Mesh, val name: Word, val no: Word? = null) { var told = false; var near = 0f }
     private val items: List<Item>; private val tall = st.tall

@@ -11,7 +11,7 @@
     <string name="lab_say_home_volcano">Pour de vrai, avec un grand : du bicarbonate, une goutte de savon, puis du vinaigre !</string>
     <string name="lab_say_magnet">Promène l’aimant au-dessus des objets. Lesquels sautent ?</string>
     <string name="lab_say_iron">Clac ! C’est du fer : l’aimant l’attire.</string>
-    <string name="lab_say_chain">Regarde, un trombone en attrape un autre ! Il est devenu un petit aimant, lui aussi.</string>
+    <string name="lab_say_chain">Regarde, un trombone en attrape un autre ! Il est devenu un petit aimant.</string>
     <string name="lab_say_all_iron">Bravo, tu as trouvé tout ce qui est en fer !</string>
     <string name="lab_say_field">La limaille de fer dessine les lignes invisibles de l’aimant.</string>
     <string name="lab_say_clip">Un trombone en fer.</string>
@@ -41,7 +41,7 @@
     <string name="lab_say_iron_key">La clé en fer coule.</string>
     <string name="lab_say_ball">La bille est petite, mais elle coule !</string>
     <string name="lab_say_lump">La boule de pâte à modeler coule. Touche-la pour en faire un bateau !</string>
-    <string name="lab_say_boat">La même pâte flotte ! Un bateau creux pousse beaucoup d’eau, et l’eau le porte.</string>
+    <string name="lab_say_boat">La même pâte flotte ! Un bateau creux pousse beaucoup d’eau.</string>
     <string name="lab_say_overload">Trop de billes : l’eau entre et le bateau coule !</string>
     <string name="lab_say_all_wet">Bravo, tu as tout essayé !</string>
     <string name="lab_say_home_tank">Pour de vrai, avec un grand : remplis un saladier d’eau, et fais un bateau en pâte à modeler !</string>
