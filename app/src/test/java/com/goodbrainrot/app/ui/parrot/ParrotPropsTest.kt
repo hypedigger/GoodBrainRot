@@ -1,6 +1,5 @@
 package com.goodbrainrot.app.ui.parrot
 
-import com.goodbrainrot.app.audio.FunVoice
 import com.goodbrainrot.app.ui.mascot.Mascot
 import com.goodbrainrot.app.ui.mascot.MascotDraw
 import com.goodbrainrot.app.ui.mascot.MascotMeshes
@@ -19,18 +18,16 @@ class ParrotPropsTest {
         }
     }
 
-    @Test fun everyVoiceHasItsOwnLook() {
-        val looks = FunVoice.entries.map { ParrotProps.look(it, ParrotProps.phones()) }
-        for (l in looks) for (e in l.disguise.extras) { assertTrue(e.mesh in ParrotProps.ALL); assertEquals(32, e.palette.size) }
-        assertEquals(looks.size, looks.map { l -> l.disguise.extras.map { it.mesh } to l.scale }.distinct().size)
+    @Test fun theSuitIsMadeOfKnownPieces() {
+        val s = ParrotProps.suit(ParrotProps.phones()); assertTrue(s.extras.size >= 4)
+        for (e in s.extras) { assertTrue(e.mesh in ParrotProps.ALL); assertEquals(32, e.palette.size) }
     }
 
-    @Test fun listeningFacesAndDisguisesKeepItInOnePiece() {
-        val m = Mascot(3); m.enter()
-        for (v in FunVoice.entries) for (a in ParrotBrain.FACES) {
-            m.disguise = ParrotProps.look(v, ParrotProps.phones()).disguise; m.act(a)
+    @Test fun listeningAndFacesKeepItInOnePiece() {
+        val m = Mascot(3); m.enter(); m.disguise = ParrotProps.suit(ParrotProps.phones())
+        for (a in ParrotBrain.FACES) {
+            m.act(a)
             repeat(240) { i -> m.listen(if (i % 90 < 60) (i % 30) / 30f else -1f); m.update(1f / 60f); for (x in m.cur) assertTrue(x.isFinite() && kotlin.math.abs(x) < 12f) }
         }
-        assertTrue(m.hover < 0.6f)
     }
 }

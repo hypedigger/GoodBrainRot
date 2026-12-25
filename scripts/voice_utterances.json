@@ -2030,7 +2030,8 @@
   "say": "Cat.",
   "sources": [
    "animal_cat",
-   "animals:cat"
+   "animals:cat",
+   "dino_cat"
   ]
  },
  {
@@ -4416,6 +4417,16 @@
   "lang": "en",
   "voice": "soft",
   "kind": "name",
+  "text": "Puppy",
+  "say": "Puppy.",
+  "sources": [
+   "dino_pup"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
   "text": "Purple",
   "say": "Purple.",
   "sources": [
@@ -5198,10 +5209,30 @@
   "lang": "en",
   "voice": "soft",
   "kind": "name",
+  "text": "The African elephant",
+  "say": "The African elephant.",
+  "sources": [
+   "mu_elephant"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
   "text": "The Bahamas",
   "say": "The Bahamas.",
   "sources": [
    "flag:bs"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
+  "text": "The Brachiosaurus",
+  "say": "The Brachiosaurus.",
+  "sources": [
+   "mu_brachio"
   ]
  },
  {
@@ -5238,6 +5269,16 @@
   "lang": "en",
   "voice": "soft",
   "kind": "name",
+  "text": "The Nile crocodile",
+  "say": "The Nile crocodile.",
+  "sources": [
+   "mu_crocodile"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
   "text": "The Sun",
   "say": "The Sun.",
   "sources": [
@@ -5248,10 +5289,30 @@
   "lang": "en",
   "voice": "soft",
   "kind": "name",
+  "text": "The Tyrannosaurus",
+  "say": "The Tyrannosaurus.",
+  "sources": [
+   "mu_trex"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
   "text": "The arch",
   "say": "The arch.",
   "sources": [
    "cube_plan_arch"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
+  "text": "The bald eagle",
+  "say": "The bald eagle.",
+  "sources": [
+   "mu_eagle"
   ]
  },
  {
@@ -5298,10 +5359,50 @@
   "lang": "en",
   "voice": "soft",
   "kind": "name",
+  "text": "The emperor penguin",
+  "say": "The emperor penguin.",
+  "sources": [
+   "mu_penguin"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
   "text": "The food pipe",
   "say": "The food pipe.",
   "sources": [
    "body_throat"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
+  "text": "The giraffe",
+  "say": "The giraffe.",
+  "sources": [
+   "mu_giraffe"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
+  "text": "The great white shark",
+  "say": "The great white shark.",
+  "sources": [
+   "mu_shark"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
+  "text": "The green sea turtle",
+  "say": "The green sea turtle.",
+  "sources": [
+   "mu_turtle"
   ]
  },
  {
@@ -5318,10 +5419,40 @@
   "lang": "en",
   "voice": "soft",
   "kind": "name",
+  "text": "The horse",
+  "say": "The horse.",
+  "sources": [
+   "mu_horse"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
+  "text": "The humpback whale",
+  "say": "The humpback whale.",
+  "sources": [
+   "mu_humpback"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
   "text": "The intestine",
   "say": "The intestine.",
   "sources": [
    "body_intestine"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
+  "text": "The lion",
+  "say": "The lion.",
+  "sources": [
+   "mu_lion"
   ]
  },
  {
@@ -5368,6 +5499,16 @@
   "lang": "en",
   "voice": "soft",
   "kind": "name",
+  "text": "The polar bear",
+  "say": "The polar bear.",
+  "sources": [
+   "mu_polar_bear"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
   "text": "The pyramid",
   "say": "The pyramid.",
   "sources": [
@@ -5392,6 +5533,16 @@
   "say": "The stomach.",
   "sources": [
    "body_stomach"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
+  "text": "The tiger",
+  "say": "The tiger.",
+  "sources": [
+   "mu_tiger"
   ]
  },
  {
@@ -5423,6 +5574,16 @@
   "sources": [
    "animal_tiger",
    "animals:tiger"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Tiger cub",
+  "say": "Tiger cub.",
+  "sources": [
+   "dino_tig"
   ]
  },
  {
@@ -7645,7 +7806,8 @@
   "text": "penguin",
   "say": "penguin.",
   "sources": [
-   "animals:penguin"
+   "animals:penguin",
+   "dino_pen"
   ]
  },
  {
@@ -8442,10 +8604,90 @@
   "lang": "en",
   "voice": "soft",
   "kind": "prompt",
+  "text": "A cat can jump very high: five times its own height!",
+  "say": "A cat can jump very high: five times its own height!",
+  "sources": [
+   "dino_cat_3"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "A cat often purrs when it feels good.",
+  "say": "A cat often purrs when it feels good.",
+  "sources": [
+   "dino_cat_1"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "A cat washes with its tongue, which is rough like a little brush.",
+  "say": "A cat washes with its tongue, which is rough like a little brush.",
+  "sources": [
+   "dino_cat_4"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "A dog has a super nose: it can follow a smell for a very long way.",
+  "say": "A dog has a super nose: it can follow a smell for a very long way.",
+  "sources": [
+   "dino_pup_2"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "A foal can stand up about an hour after it is born.",
+  "say": "A foal can stand up about an hour after it is born.",
+  "sources": [
+   "mu_horse_body"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "A little bell rings, very far away, and then it stops.",
   "say": "A little bell rings, very far away, and then it stops.",
   "sources": [
    "story"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "A little dragon is trapped! Breathe fire to free it.",
+  "say": "A little dragon is trapped! Breathe fire to free it.",
+  "sources": [
+   "wing_cage"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "A penguin is a bird that swims very well, but cannot fly.",
+  "say": "A penguin is a bird that swims very well, but cannot fly.",
+  "sources": [
+   "dino_pen_1"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "A puppy sleeps a lot: up to eighteen hours a day!",
+  "say": "A puppy sleeps a lot: up to eighteen hours a day!",
+  "sources": [
+   "dino_pup_4"
   ]
  },
  {
@@ -8466,6 +8708,16 @@
   "say": "A seed drinks water, and a flower grows!",
   "sources": [
    "fact_flower"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "A tiger cub stays with its mum for about two years.",
+  "say": "A tiger cub stays with its mum for about two years.",
+  "sources": [
+   "dino_tig_4"
   ]
  },
  {
@@ -8922,6 +9174,26 @@
   "lang": "en",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Every tiger has its own stripes. No two are alike.",
+  "say": "Every tiger has its own stripes. No two are alike.",
+  "sources": [
+   "mu_tiger_head"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Every tiger has its own stripes. No two are the same!",
+  "say": "Every tiger has its own stripes. No two are the same!",
+  "sources": [
+   "dino_tig_2"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Far away, an owl says: hoo, hoo.",
   "say": "Far away, an owl says: hoo, hoo.",
   "sources": [
@@ -9062,10 +9334,30 @@
   "lang": "en",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Fly through the door…",
+  "say": "Fly through the door…",
+  "sources": [
+   "wing_door"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Forest",
   "say": "Forest.",
   "sources": [
    "story"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "From its nose to the tip of its tail, it can measure three metres.",
+  "say": "From its nose to the tip of its tail, it can measure three metres.",
+  "sources": [
+   "mu_tiger_size"
   ]
  },
  {
@@ -9392,6 +9684,16 @@
   "lang": "en",
   "voice": "soft",
   "kind": "prompt",
+  "text": "In each bump on its head, there is a hair.",
+  "say": "In each bump on its head, there is a hair.",
+  "sources": [
+   "mu_humpback_head"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "In front of her burrow, a marmot cannot sleep. A small worry goes round and round in her head.",
   "say": "In front of her burrow, a marmot cannot sleep. A small worry goes round and round in her head.",
   "sources": [
@@ -9462,6 +9764,16 @@
   "lang": "en",
   "voice": "soft",
   "kind": "prompt",
+  "text": "In the water, its strong tail pushes it forward.",
+  "say": "In the water, its strong tail pushes it forward.",
+  "sources": [
+   "mu_crocodile_tail"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "In the whole forest, nothing moves anymore. Even the leaves are dreaming.",
   "say": "In the whole forest, nothing moves anymore. Even the leaves are dreaming.",
   "sources": [
@@ -9476,6 +9788,86 @@
   "say": "Inside, the cake is ready, and everyone was waiting for you.",
   "sources": [
    "story"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "It builds a gigantic nest, wider than your bed.",
+  "say": "It builds a gigantic nest, wider than your bed.",
+  "sources": [
+   "mu_eagle_body"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "It can sleep standing up without falling over.",
+  "say": "It can sleep standing up without falling over.",
+  "sources": [
+   "mu_horse_legs"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "It dives deeper than five hundred metres.",
+  "say": "It dives deeper than five hundred metres.",
+  "sources": [
+   "mu_penguin_body"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "It has about three hundred teeth, in several rows.",
+  "say": "It has about three hundred teeth, in several rows.",
+  "sources": [
+   "mu_shark_head"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "It has no bones: its skeleton is made of cartilage, like the tip of your ear.",
+  "say": "It has no bones: its skeleton is made of cartilage, like the tip of your ear.",
+  "sources": [
+   "mu_shark_body"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "It has soft pads under its paws. It walks without a sound.",
+  "say": "It has soft pads under its paws. It walks without a sound.",
+  "sources": [
+   "mu_tiger_paws"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "It hatched from an egg, like all the dinosaurs.",
+  "say": "It hatched from an egg, like all the dinosaurs.",
+  "sources": [
+   "mu_brachio_tail"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "It is a champion napper: it can sleep twenty hours a day.",
+  "say": "It is a champion napper: it can sleep twenty hours a day.",
+  "sources": [
+   "mu_lion_body"
   ]
  },
  {
@@ -9502,10 +9894,50 @@
   "lang": "en",
   "voice": "soft",
   "kind": "prompt",
+  "text": "It is as long as three or four cars in a row.",
+  "say": "It is as long as three or four cars in a row.",
+  "sources": [
+   "mu_humpback_size"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "It is for someone who lives at the end of the sea. Off you go!",
   "say": "It is for someone who lives at the end of the sea. Off you go!",
   "sources": [
    "story"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "It is longer than a small car.",
+  "say": "It is longer than a small car.",
+  "sources": [
+   "mu_crocodile_size"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "It is longer than the car!",
+  "say": "It is longer than the car!",
+  "sources": [
+   "mu_shark_size"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "It is more than three metres tall at the shoulder: almost three children standing on top of each other.",
+  "say": "It is more than three metres tall at the shoulder: almost three children standing on top of each other.",
+  "sources": [
+   "mu_elephant_size"
   ]
  },
  {
@@ -9532,10 +9964,60 @@
   "lang": "en",
   "voice": "soft",
   "kind": "prompt",
+  "text": "It is the biggest bear in the world. Standing up, it can reach three metres.",
+  "say": "It is the biggest bear in the world. Standing up, it can reach three metres.",
+  "sources": [
+   "mu_polar_bear_size"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "It is the biggest penguin: almost as tall as a six-year-old child.",
+  "say": "It is the biggest penguin: almost as tall as a six-year-old child.",
+  "sources": [
+   "mu_penguin_size"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "It is the only big cat with a tuft at the end of its tail.",
+  "say": "It is the only big cat with a tuft at the end of its tail.",
+  "sources": [
+   "mu_lion_tail"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "It is the tallest animal in the world. It could look in at an upstairs window!",
+  "say": "It is the tallest animal in the world. It could look in at an upstairs window!",
+  "sources": [
+   "mu_giraffe_size"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "It is warm, as if the sun had slept in it.",
   "say": "It is warm, as if the sun had slept in it.",
   "sources": [
    "story"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "It lays its eggs in a hole, and the mother guards them.",
+  "say": "It lays its eggs in a hole, and the mother guards them.",
+  "sources": [
+   "mu_crocodile_legs"
   ]
  },
  {
@@ -9612,10 +10094,230 @@
   "lang": "en",
   "voice": "soft",
   "kind": "prompt",
+  "text": "It walked on two legs, like the birds, its cousins.",
+  "say": "It walked on two legs, like the birds, its cousins.",
+  "sources": [
+   "mu_trex_legs"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "It walks on tiptoe, with a soft cushion under its heel.",
+  "say": "It walks on tiptoe, with a soft cushion under its heel.",
+  "sources": [
+   "mu_elephant_feet"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "It was twelve metres long: three cars in a row.",
+  "say": "It was twelve metres long: three cars in a row.",
+  "sources": [
+   "mu_trex_size"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "It weighed as much as several elephants.",
+  "say": "It weighed as much as several elephants.",
+  "sources": [
+   "mu_brachio_body"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Its arms were tiny, but very strong.",
+  "say": "Its arms were tiny, but very strong.",
+  "sources": [
+   "mu_trex_arms"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Its back is covered in hard plates, like a suit of armour.",
+  "say": "Its back is covered in hard plates, like a suit of armour.",
+  "sources": [
+   "mu_crocodile_body"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Its back is higher than a six-year-old child.",
+  "say": "Its back is higher than a six-year-old child.",
+  "sources": [
+   "mu_horse_size"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Its big ears work like fans: they keep it cool.",
+  "say": "Its big ears work like fans: they keep it cool.",
+  "sources": [
+   "mu_elephant_ears"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Its big paws are paddles in the water and snowshoes on the snow.",
+  "say": "Its big paws are paddles in the water and snowshoes on the snow.",
+  "sources": [
+   "mu_polar_bear_paws"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Its claws hide inside its paws, like a cat’s.",
+  "say": "Its claws hide inside its paws, like a cat’s.",
+  "sources": [
+   "mu_lion_paws"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Its ears are tiny, so they lose very little heat.",
+  "say": "Its ears are tiny, so they lose very little heat.",
+  "sources": [
+   "mu_polar_bear_ears"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Its ears turn towards the sounds it hears.",
+  "say": "Its ears turn towards the sounds it hears.",
+  "sources": [
+   "mu_horse_ears"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Its eyes are far sharper than ours: it spots a fish from high up.",
+  "say": "Its eyes are far sharper than ours: it spots a fish from high up.",
+  "sources": [
+   "mu_eagle_head"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Its eyes are on the sides: it sees almost all around it.",
+  "say": "Its eyes are on the sides: it sees almost all around it.",
+  "sources": [
+   "mu_horse_head"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Its fins steer it, like the wings of a plane.",
+  "say": "Its fins steer it, like the wings of a plane.",
+  "sources": [
+   "mu_shark_fins"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Its flippers are like two long oars.",
+  "say": "Its flippers are like two long oars.",
+  "sources": [
+   "mu_turtle_flippers"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Its flippers are the longest of all whales: almost five metres!",
+  "say": "Its flippers are the longest of all whales: almost five metres!",
+  "sources": [
+   "mu_humpback_fins"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Its front legs were longer than its back legs.",
+  "say": "Its front legs were longer than its back legs.",
+  "sources": [
+   "mu_brachio_legs"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Its head and tail turn white when it is about five years old.",
+  "say": "Its head and tail turn white when it is about five years old.",
+  "sources": [
+   "mu_eagle_tail"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Its head was tiny compared to its body.",
+  "say": "Its head was tiny compared to its body.",
+  "sources": [
+   "mu_brachio_head"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Its head was very small for such a big body.",
   "say": "Its head was very small for such a big body.",
   "sources": [
    "dino_dip_6"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Its heavy tail kept it from tipping forward.",
+  "say": "Its heavy tail kept it from tipping forward.",
+  "sources": [
+   "mu_trex_tail"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Its hooves are like your nails: they never stop growing.",
+  "say": "Its hooves are like your nails: they never stop growing.",
+  "sources": [
+   "mu_horse_hooves"
   ]
  },
  {
@@ -9662,10 +10364,150 @@
   "lang": "en",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Its long neck has only seven bones, just like yours. But they are huge!",
+  "say": "Its long neck has only seven bones, just like yours. But they are huge!",
+  "sources": [
+   "mu_giraffe_neck"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Its long tail helps it keep its balance when it turns quickly.",
+  "say": "Its long tail helps it keep its balance when it turns quickly.",
+  "sources": [
+   "mu_tiger_tail"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Its shell alone can be more than a metre long.",
+  "say": "Its shell alone can be more than a metre long.",
+  "sources": [
+   "mu_turtle_size"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Its shell is part of its body: it can never take it off.",
+  "say": "Its shell is part of its body: it can never take it off.",
+  "sources": [
+   "mu_turtle_shell"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Its shoulder is as high as a six-year-old child.",
+  "say": "Its shoulder is as high as a six-year-old child.",
+  "sources": [
+   "mu_lion_size"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Its skin is striped too, under the fur.",
+  "say": "Its skin is striped too, under the fur.",
+  "sources": [
+   "mu_tiger_body"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Its tail beats from side to side to push it forward.",
+  "say": "Its tail beats from side to side to push it forward.",
+  "sources": [
+   "mu_shark_tail"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Its tail was even longer than its neck.",
   "say": "Its tail was even longer than its neck.",
   "sources": [
    "dino_dip_3"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Its teeth were as big as bananas.",
+  "say": "Its teeth were as big as bananas.",
+  "sources": [
+   "mu_trex_head"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Its tongue is purple, and as long as your arm.",
+  "say": "Its tongue is purple, and as long as your arm.",
+  "sources": [
+   "mu_giraffe_head"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Its tusks are two very long teeth. They grow all its life.",
+  "say": "Its tusks are two very long teeth. They grow all its life.",
+  "sources": [
+   "mu_elephant_tusks"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Its whiskers help it find its way in the dark.",
+  "say": "Its whiskers help it find its way in the dark.",
+  "sources": [
+   "dino_cat_2"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Its wings cannot fly: they swim.",
+  "say": "Its wings cannot fly: they swim.",
+  "sources": [
+   "mu_penguin_wings"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Its wrinkles hold water and mud. That keeps it cool.",
+  "say": "Its wrinkles hold water and mud. That keeps it cool.",
+  "sources": [
+   "mu_elephant_body"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "It’s free! It’s coming with us.",
+  "say": "It’s free! It’s coming with us.",
+  "sources": [
+   "wing_free"
   ]
  },
  {
@@ -9702,6 +10544,16 @@
   "lang": "en",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Keep your finger down: your dragon beats its wings. Slide to turn.",
+  "say": "Keep your finger down: your dragon beats its wings. Slide to turn.",
+  "sources": [
+   "wing_how"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Let's play and win some coins, then we'll come back!",
   "say": "Let's play and win some coins, then we'll come back!",
   "sources": [
@@ -9716,6 +10568,16 @@
   "say": "Let's practice for your birthday!",
   "sources": [
    "mascot_say_party_try"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Light the great fire!",
+  "say": "Light the great fire!",
+  "sources": [
+   "wing_beacon"
   ]
  },
  {
@@ -9896,6 +10758,16 @@
   "say": "Look! A new costume!",
   "sources": [
    "mascot_say_costume_new"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Look: its open wings are almost twice as wide as a child is tall.",
+  "say": "Look: its open wings are almost twice as wide as a child is tall.",
+  "sources": [
+   "mu_eagle_size"
   ]
  },
  {
@@ -10152,10 +11024,30 @@
   "lang": "en",
   "voice": "soft",
   "kind": "prompt",
+  "text": "No two giraffes have the same spots.",
+  "say": "No two giraffes have the same spots.",
+  "sources": [
+   "mu_giraffe_body"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Nobody answers, and the door is locked.",
   "say": "Nobody answers, and the door is locked.",
   "sources": [
    "story"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Nobody knows what colour it was, or what sound it made.",
+  "say": "Nobody knows what colour it was, or what sound it made.",
+  "sources": [
+   "mu_trex_body"
   ]
  },
  {
@@ -10316,6 +11208,16 @@
   "say": "On a low branch, you find a blanket, light as a cloud. You put it over your shoulder.",
   "sources": [
    "story"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "On the ice, a penguin slides on its belly to go faster.",
+  "say": "On the ice, a penguin slides on its belly to go faster.",
+  "sources": [
+   "dino_pen_2"
   ]
  },
  {
@@ -10532,6 +11434,16 @@
   "lang": "en",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Only the male has a big mane. It gets darker as he grows older.",
+  "say": "Only the male has a big mane. It gets darker as he grows older.",
+  "sources": [
+   "mu_lion_mane"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Ooh, I love it!",
   "say": "Ooh, I love it!",
   "sources": [
@@ -10676,6 +11588,16 @@
   "say": "Shhh, says the wave. Shhh, answers the sand.",
   "sources": [
    "story"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Some dogs help rescuers find people lost in the snow.",
+  "say": "Some dogs help rescuers find people lost in the snow.",
+  "sources": [
+   "dino_pup_3"
   ]
  },
  {
@@ -10942,6 +11864,16 @@
   "lang": "en",
   "voice": "soft",
   "kind": "prompt",
+  "text": "The adult eats mostly sea grass and algae.",
+  "say": "The adult eats mostly sea grass and algae.",
+  "sources": [
+   "mu_turtle_head"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "The baby elephant's mommy",
   "say": "The baby elephant's mommy.",
   "sources": [
@@ -10956,6 +11888,16 @@
   "say": "The baby goat's mommy.",
   "sources": [
    "find_mama_named:baby_goat"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "The baby often holds on to its mum’s tail so as not to get lost.",
+  "say": "The baby often holds on to its mum’s tail so as not to get lost.",
+  "sources": [
+   "mu_elephant_tail"
   ]
  },
  {
@@ -11016,6 +11958,16 @@
   "say": "The biggest one first!",
   "sources": [
    "little_say_tower"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "The biggest penguins keep their egg warm on their feet.",
+  "say": "The biggest penguins keep their egg warm on their feet.",
+  "sources": [
+   "dino_pen_3"
   ]
  },
  {
@@ -11086,6 +12038,16 @@
   "say": "The duckling's mommy.",
   "sources": [
    "find_mama_named:baby_duck"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "The father keeps the egg warm on his feet for two months.",
+  "say": "The father keeps the egg warm on his feet for two months.",
+  "sources": [
+   "mu_penguin_feet"
   ]
  },
  {
@@ -11482,6 +12444,26 @@
   "lang": "en",
   "voice": "soft",
   "kind": "prompt",
+  "text": "The long hairs on its tail chase the flies away.",
+  "say": "The long hairs on its tail chase the flies away.",
+  "sources": [
+   "mu_giraffe_tail"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "The male sings long songs under the water.",
+  "say": "The male sings long songs under the water.",
+  "sources": [
+   "mu_humpback_body"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "The moon has let down a long silver ladder.",
   "say": "The moon has let down a long silver ladder.",
   "sources": [
@@ -11516,6 +12498,16 @@
   "say": "The moon slips behind the peak, and the mountain falls asleep.",
   "sources": [
    "story"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "The mother comes back to lay her eggs near the beach where she was born.",
+  "say": "The mother comes back to lay her eggs near the beach where she was born.",
+  "sources": [
+   "mu_turtle_tail"
   ]
  },
  {
@@ -11842,6 +12834,16 @@
   "lang": "en",
   "voice": "soft",
   "kind": "prompt",
+  "text": "The penguins huddle close together to keep warm.",
+  "say": "The penguins huddle close together to keep warm.",
+  "sources": [
+   "mu_penguin_head"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "The piglet's mommy",
   "say": "The piglet's mommy.",
   "sources": [
@@ -11962,10 +12964,30 @@
   "lang": "en",
   "voice": "soft",
   "kind": "prompt",
+  "text": "The tiger is the biggest cat in the world.",
+  "say": "The tiger is the biggest cat in the world.",
+  "sources": [
+   "dino_tig_1"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "The toy is light, so it floats!",
   "say": "The toy is light, so it floats!",
   "sources": [
    "fact_float"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "The underside of its tail is unique, like your fingerprints.",
+  "say": "The underside of its tail is unique, like your fingerprints.",
+  "sources": [
+   "mu_humpback_tail"
   ]
  },
  {
@@ -12082,6 +13104,36 @@
   "lang": "en",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Tigers love water, and they swim very well.",
+  "say": "Tigers love water, and they swim very well.",
+  "sources": [
+   "dino_tig_3"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "To drink, it has to spread its long legs wide apart.",
+  "say": "To drink, it has to spread its long legs wide apart.",
+  "sources": [
+   "mu_giraffe_legs"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Touch the flame to light the fires.",
+  "say": "Touch the flame to light the fires.",
+  "sources": [
+   "wing_fire"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Triceratops means: a face with three horns.",
   "say": "Triceratops means: a face with three horns.",
   "sources": [
@@ -12186,6 +13238,16 @@
   "say": "Under a big leaf, you find a small music box. You hold it close to you.",
   "sources": [
    "story"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Under its white fur, its skin is all black.",
+  "say": "Under its white fur, its skin is all black.",
+  "sources": [
+   "mu_polar_bear_body"
   ]
  },
  {
@@ -12332,10 +13394,40 @@
   "lang": "en",
   "voice": "soft",
   "kind": "prompt",
+  "text": "When a dog wags its tail, it is often happy.",
+  "say": "When a dog wags its tail, it is often happy.",
+  "sources": [
+   "dino_pup_1"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "When it brushes a cheek, worries fly away.",
   "say": "When it brushes a cheek, worries fly away.",
   "sources": [
    "story"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "When it is very cold, penguins huddle together to keep warm.",
+  "say": "When it is very cold, penguins huddle together to keep warm.",
+  "sources": [
+   "dino_pen_4"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "When it loses a tooth, a new one grows in its place.",
+  "say": "When it loses a tooth, a new one grows in its place.",
+  "sources": [
+   "mu_crocodile_head"
   ]
  },
  {
@@ -12432,6 +13524,66 @@
   "lang": "en",
   "voice": "soft",
   "kind": "prompt",
+  "text": "With its head up, it was as tall as a four-storey house.",
+  "say": "With its head up, it was as tall as a four-storey house.",
+  "sources": [
+   "mu_brachio_size"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "With its long neck, it ate the leaves at the very top of the trees.",
+  "say": "With its long neck, it ate the leaves at the very top of the trees.",
+  "sources": [
+   "mu_brachio_neck"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "With its nose, it finds seals hidden under the snow.",
+  "say": "With its nose, it finds seals hidden under the snow.",
+  "sources": [
+   "mu_polar_bear_head"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "With its tail, it chases the flies away.",
+  "say": "With its tail, it chases the flies away.",
+  "sources": [
+   "mu_horse_tail"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "With its trunk, it breathes, smells, grabs things and sucks up water.",
+  "say": "With its trunk, it breathes, smells, grabs things and sucks up water.",
+  "sources": [
+   "mu_elephant_trunk"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "With its wings open, it is wider than two metres.",
+  "say": "With its wings open, it is wider than two metres.",
+  "sources": [
+   "mu_eagle_wings"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Wow! I love my house!",
   "say": "Wow! I love my house!",
   "sources": [
@@ -12486,6 +13638,16 @@
   "say": "You breathe in slowly. The evening smells of grass and warm bread.",
   "sources": [
    "story"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "You can hear its roar from eight kilometres away.",
+  "say": "You can hear its roar from eight kilometres away.",
+  "sources": [
+   "mu_lion_head"
   ]
  },
  {
@@ -15879,6 +17041,26 @@
   "lang": "es",
   "voice": "soft",
   "kind": "name",
+  "text": "El braquiosaurio",
+  "say": "El braquiosaurio.",
+  "sources": [
+   "mu_brachio"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
+  "text": "El caballo",
+  "say": "El caballo.",
+  "sources": [
+   "mu_horse"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
   "text": "El castillo",
   "say": "El castillo.",
   "sources": [
@@ -15899,6 +17081,16 @@
   "lang": "es",
   "voice": "soft",
   "kind": "name",
+  "text": "El cocodrilo del Nilo",
+  "say": "El cocodrilo del Nilo.",
+  "sources": [
+   "mu_crocodile"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
   "text": "El cohete",
   "say": "El cohete.",
   "sources": [
@@ -15913,6 +17105,16 @@
   "say": "El corazón.",
   "sources": [
    "body_heart"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
+  "text": "El elefante africano",
+  "say": "El elefante africano.",
+  "sources": [
+   "mu_elephant"
   ]
  },
  {
@@ -15969,6 +17171,16 @@
   "lang": "es",
   "voice": "soft",
   "kind": "name",
+  "text": "El gran tiburón blanco",
+  "say": "El gran tiburón blanco.",
+  "sources": [
+   "mu_shark"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
   "text": "El intestino",
   "say": "El intestino.",
   "sources": [
@@ -15989,6 +17201,16 @@
   "lang": "es",
   "voice": "soft",
   "kind": "name",
+  "text": "El león",
+  "say": "El león.",
+  "sources": [
+   "mu_lion"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
   "text": "El muro",
   "say": "El muro.",
   "sources": [
@@ -15999,10 +17221,30 @@
   "lang": "es",
   "voice": "soft",
   "kind": "name",
+  "text": "El oso polar",
+  "say": "El oso polar.",
+  "sources": [
+   "mu_polar_bear"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
   "text": "El piano",
   "say": "El piano.",
   "sources": [
    "house_w_piano"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
+  "text": "El pingüino emperador",
+  "say": "El pingüino emperador.",
+  "sources": [
+   "mu_penguin"
   ]
  },
  {
@@ -16039,6 +17281,26 @@
   "lang": "es",
   "voice": "soft",
   "kind": "name",
+  "text": "El tigre",
+  "say": "El tigre.",
+  "sources": [
+   "mu_tiger"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
+  "text": "El tiranosaurio",
+  "say": "El tiranosaurio.",
+  "sources": [
+   "mu_trex"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
   "text": "El viento helado",
   "say": "El viento helado.",
   "sources": [
@@ -16053,6 +17315,16 @@
   "say": "El váter.",
   "sources": [
    "house_w_toilet"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
+  "text": "El águila calva",
+  "say": "El águila calva.",
+  "sources": [
+   "mu_eagle"
   ]
  },
  {
@@ -16412,7 +17684,8 @@
   "say": "Gato.",
   "sources": [
    "animal_cat",
-   "animals:cat"
+   "animals:cat",
+   "dino_cat"
   ]
  },
  {
@@ -16947,6 +18220,16 @@
   "lang": "es",
   "voice": "soft",
   "kind": "name",
+  "text": "La ballena jorobada",
+  "say": "La ballena jorobada.",
+  "sources": [
+   "mu_humpback"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
   "text": "La bañera",
   "say": "La bañera.",
   "sources": [
@@ -17021,6 +18304,16 @@
   "say": "La escalera grande.",
   "sources": [
    "cube_plan_steps"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
+  "text": "La jirafa",
+  "say": "La jirafa.",
+  "sources": [
+   "mu_giraffe"
   ]
  },
  {
@@ -17141,6 +18434,16 @@
   "say": "La torre.",
   "sources": [
    "cube_plan_tower"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
+  "text": "La tortuga verde",
+  "say": "La tortuga verde.",
+  "sources": [
+   "mu_turtle"
   ]
  },
  {
@@ -18088,6 +19391,16 @@
   "lang": "es",
   "voice": "soft",
   "kind": "name",
+  "text": "Perrito",
+  "say": "Perrito.",
+  "sources": [
+   "dino_pup"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
   "text": "Perro",
   "say": "Perro.",
   "sources": [
@@ -18694,6 +20007,16 @@
   "sources": [
    "animal_tiger",
    "animals:tiger"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Tigrecito",
+  "say": "Tigrecito.",
+  "sources": [
+   "dino_tig"
   ]
  },
  {
@@ -21050,7 +22373,8 @@
   "text": "pingüino",
   "say": "pingüino.",
   "sources": [
-   "animals:penguin"
+   "animals:penguin",
+   "dino_pen"
   ]
  },
  {
@@ -21867,6 +23191,26 @@
   "lang": "es",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Al tigre le encanta el agua y nada muy bien.",
+  "say": "Al tigre le encanta el agua y nada muy bien.",
+  "sources": [
+   "dino_tig_3"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Algunos perros ayudan a encontrar a personas perdidas en la nieve.",
+  "say": "Algunos perros ayudan a encontrar a personas perdidas en la nieve.",
+  "sources": [
+   "dino_pup_3"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Allá abajo, tu casa es pequeña como un botón.",
   "say": "Allá abajo, tu casa es pequeña como un botón.",
   "sources": [
@@ -21917,6 +23261,16 @@
   "lang": "es",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Bajo su pelo blanco, su piel es toda negra.",
+  "say": "Bajo su pelo blanco, su piel es toda negra.",
+  "sources": [
+   "mu_polar_bear_body"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Bosque",
   "say": "Bosque.",
   "sources": [
@@ -21937,10 +23291,40 @@
   "lang": "es",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Cada tigre tiene sus propias rayas. No hay dos iguales.",
+  "say": "Cada tigre tiene sus propias rayas. No hay dos iguales.",
+  "sources": [
+   "mu_tiger_head"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Cada tigre tiene sus propias rayas. ¡No hay dos iguales!",
+  "say": "Cada tigre tiene sus propias rayas. ¡No hay dos iguales!",
+  "sources": [
+   "dino_tig_2"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Cajita de música",
   "say": "Cajita de música.",
   "sources": [
    "story"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Camina de puntillas, con un cojín blando bajo el talón.",
+  "say": "Camina de puntillas, con un cojín blando bajo el talón.",
+  "sources": [
+   "mu_elephant_feet"
   ]
  },
  {
@@ -21957,10 +23341,110 @@
   "lang": "es",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Caminaba sobre dos patas, como las aves, sus primas.",
+  "say": "Caminaba sobre dos patas, como las aves, sus primas.",
+  "sources": [
+   "mu_trex_legs"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Con la cabeza levantada era tan alto como una casa de cuatro pisos.",
+  "say": "Con la cabeza levantada era tan alto como una casa de cuatro pisos.",
+  "sources": [
+   "mu_brachio_size"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Con la cola espanta las moscas.",
+  "say": "Con la cola espanta las moscas.",
+  "sources": [
+   "mu_horse_tail"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Con la trompa respira, huele, agarra cosas y aspira agua.",
+  "say": "Con la trompa respira, huele, agarra cosas y aspira agua.",
+  "sources": [
+   "mu_elephant_trunk"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Con las alas abiertas mide más de dos metros de ancho.",
+  "say": "Con las alas abiertas mide más de dos metros de ancho.",
+  "sources": [
+   "mu_eagle_wings"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Con su largo cuello comía las hojas de lo más alto de los árboles.",
+  "say": "Con su largo cuello comía las hojas de lo más alto de los árboles.",
+  "sources": [
+   "mu_brachio_neck"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Con su nariz encuentra focas escondidas bajo la nieve.",
+  "say": "Con su nariz encuentra focas escondidas bajo la nieve.",
+  "sources": [
+   "mu_polar_bear_head"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Conejito",
   "say": "Conejito.",
   "sources": [
    "story"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Construye un nido gigante, más ancho que tu cama.",
+  "say": "Construye un nido gigante, más ancho que tu cama.",
+  "sources": [
+   "mu_eagle_body"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Cuando hace mucho frío, los pingüinos se juntan para darse calor.",
+  "say": "Cuando hace mucho frío, los pingüinos se juntan para darse calor.",
+  "sources": [
+   "dino_pen_4"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Cuando pierde un diente, le sale otro en su lugar.",
+  "say": "Cuando pierde un diente, le sale otro en su lugar.",
+  "sources": [
+   "mu_crocodile_head"
   ]
  },
  {
@@ -21981,6 +23465,16 @@
   "say": "Cuando se abre la tapa, suenan tres notas, ligeras como gotas de agua.",
   "sources": [
    "story"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Cuando un perro mueve la cola, muchas veces está contento.",
+  "say": "Cuando un perro mueve la cola, muchas veces está contento.",
+  "sources": [
+   "dino_pup_1"
   ]
  },
  {
@@ -22087,6 +23581,16 @@
   "lang": "es",
   "voice": "soft",
   "kind": "prompt",
+  "text": "De adulta come sobre todo hierba marina y algas.",
+  "say": "De adulta come sobre todo hierba marina y algas.",
+  "sources": [
+   "mu_turtle_head"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "De mayor era tan largo como dos autobuses.",
   "say": "De mayor era tan largo como dos autobuses.",
   "sources": [
@@ -22151,6 +23655,26 @@
   "say": "Debajo de una hoja grande, la zorrita encuentra una cajita de música. La abraza con cuidado.",
   "sources": [
    "story"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Deja el dedo puesto: tu dragón bate las alas. Desliza para girar.",
+  "say": "Deja el dedo puesto: tu dragón bate las alas. Desliza para girar.",
+  "sources": [
+   "wing_how"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Del hocico a la punta de la cola puede medir tres metros.",
+  "say": "Del hocico a la punta de la cola puede medir tres metros.",
+  "sources": [
+   "mu_tiger_size"
   ]
  },
  {
@@ -22637,6 +24161,36 @@
   "lang": "es",
   "voice": "soft",
   "kind": "prompt",
+  "text": "El gato salta muy alto: ¡cinco veces su altura!",
+  "say": "El gato salta muy alto: ¡cinco veces su altura!",
+  "sources": [
+   "dino_cat_3"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "El gato se lava con la lengua, que rasca como un cepillito.",
+  "say": "El gato se lava con la lengua, que rasca como un cepillito.",
+  "sources": [
+   "dino_cat_4"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "El gato suele ronronear cuando se siente bien.",
+  "say": "El gato suele ronronear cuando se siente bien.",
+  "sources": [
+   "dino_cat_1"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "El globo se hincha, redondo como una naranja, y te lleva.",
   "say": "El globo se hincha, redondo como una naranja, y te lleva.",
   "sources": [
@@ -22671,6 +24225,16 @@
   "say": "El juguete es ligero: ¡flota!",
   "sources": [
    "fact_float"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "El macho canta largas canciones bajo el agua.",
+  "say": "El macho canta largas canciones bajo el agua.",
+  "sources": [
+   "mu_humpback_body"
   ]
  },
  {
@@ -22757,6 +24321,16 @@
   "lang": "es",
   "voice": "soft",
   "kind": "prompt",
+  "text": "El papá mantiene el huevo caliente sobre sus pies durante dos meses.",
+  "say": "El papá mantiene el huevo caliente sobre sus pies durante dos meses.",
+  "sources": [
+   "mu_penguin_feet"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "El paquete del final del mar",
   "say": "El paquete del final del mar.",
   "sources": [
@@ -22817,10 +24391,70 @@
   "lang": "es",
   "voice": "soft",
   "kind": "prompt",
+  "text": "El perro tiene una supernariz: puede seguir un olor muy lejos.",
+  "say": "El perro tiene una supernariz: puede seguir un olor muy lejos.",
+  "sources": [
+   "dino_pup_2"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "El pingüino es un ave que nada muy bien, pero no vuela.",
+  "say": "El pingüino es un ave que nada muy bien, pero no vuela.",
+  "sources": [
+   "dino_pen_1"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "El tigre es el felino más grande del mundo.",
+  "say": "El tigre es el felino más grande del mundo.",
+  "sources": [
+   "dino_tig_1"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "El tigrecito se queda con su mamá unos dos años.",
+  "say": "El tigrecito se queda con su mamá unos dos años.",
+  "sources": [
+   "dino_tig_4"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "El viento pasa de puntillas.",
   "say": "El viento pasa de puntillas.",
   "sources": [
    "story"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "En cada bulto de su cabeza hay un pelo.",
+  "say": "En cada bulto de su cabeza hay un pelo.",
+  "sources": [
+   "mu_humpback_head"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "En el agua, su fuerte cola lo empuja hacia delante.",
+  "say": "En el agua, su fuerte cola lo empuja hacia delante.",
+  "sources": [
+   "mu_crocodile_tail"
   ]
  },
  {
@@ -23087,6 +24721,56 @@
   "lang": "es",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Es el animal más alto del mundo. ¡Podría mirar por la ventana del primer piso!",
+  "say": "Es el animal más alto del mundo. ¡Podría mirar por la ventana del primer piso!",
+  "sources": [
+   "mu_giraffe_size"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Es el oso más grande del mundo. De pie puede llegar a tres metros.",
+  "say": "Es el oso más grande del mundo. De pie puede llegar a tres metros.",
+  "sources": [
+   "mu_polar_bear_size"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Es el pingüino más grande: casi tan alto como un niño de seis años.",
+  "say": "Es el pingüino más grande: casi tan alto como un niño de seis años.",
+  "sources": [
+   "mu_penguin_size"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Es el único felino con un mechón en la punta de la cola.",
+  "say": "Es el único felino con un mechón en la punta de la cola.",
+  "sources": [
+   "mu_lion_tail"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Es más largo que un coche pequeño.",
+  "say": "Es más largo que un coche pequeño.",
+  "sources": [
+   "mu_crocodile_size"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Es para alguien que vive donde termina el mar. ¡En marcha!",
   "say": "Es para alguien que vive donde termina el mar. ¡En marcha!",
   "sources": [
@@ -23097,10 +24781,30 @@
   "lang": "es",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Es tan larga como tres o cuatro coches en fila.",
+  "say": "Es tan larga como tres o cuatro coches en fila.",
+  "sources": [
+   "mu_humpback_size"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Es tan ligera que basta un soplo para llevarla.",
   "say": "Es tan ligera que basta un soplo para llevarla.",
   "sources": [
    "story"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Es un campeón de la siesta: puede dormir veinte horas al día.",
+  "say": "Es un campeón de la siesta: puede dormir veinte horas al día.",
+  "sources": [
+   "mu_lion_body"
   ]
  },
  {
@@ -23327,6 +25031,16 @@
   "lang": "es",
   "voice": "soft",
   "kind": "prompt",
+  "text": "La cría suele agarrarse a la cola de su mamá para no perderse.",
+  "say": "La cría suele agarrarse a la cola de su mamá para no perderse.",
+  "sources": [
+   "mu_elephant_tail"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "La estrella del jardín",
   "say": "La estrella del jardín.",
   "sources": [
@@ -23507,6 +25221,26 @@
   "lang": "es",
   "voice": "soft",
   "kind": "prompt",
+  "text": "La mamá pone los huevos en un hoyo y luego los vigila.",
+  "say": "La mamá pone los huevos en un hoyo y luego los vigila.",
+  "sources": [
+   "mu_crocodile_legs"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "La mamá vuelve a poner sus huevos cerca de la playa donde nació.",
+  "say": "La mamá vuelve a poner sus huevos cerca de la playa donde nació.",
+  "sources": [
+   "mu_turtle_tail"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "La nieve es azul con la luz de la noche. Los abetos se han puesto su gorro blanco.",
   "say": "La nieve es azul con la luz de la noche. Los abetos se han puesto su gorro blanco.",
   "sources": [
@@ -23521,6 +25255,16 @@
   "say": "La nube grande retumba, y empieza a llover.",
   "sources": [
    "story"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "La parte de abajo de su cola es única, como tus huellas dactilares.",
+  "say": "La parte de abajo de su cola es única, como tus huellas dactilares.",
+  "sources": [
+   "mu_humpback_tail"
   ]
  },
  {
@@ -23847,6 +25591,36 @@
   "lang": "es",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Los pelos largos de su cola espantan las moscas.",
+  "say": "Los pelos largos de su cola espantan las moscas.",
+  "sources": [
+   "mu_giraffe_tail"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Los pingüinos más grandes calientan su huevo sobre las patas.",
+  "say": "Los pingüinos más grandes calientan su huevo sobre las patas.",
+  "sources": [
+   "dino_pen_3"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Los pingüinos se juntan mucho para darse calor.",
+  "say": "Los pingüinos se juntan mucho para darse calor.",
+  "sources": [
+   "mu_penguin_head"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Manta",
   "say": "Manta.",
   "sources": [
@@ -23887,10 +25661,40 @@
   "lang": "es",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Medía doce metros de largo: tres coches en fila.",
+  "say": "Medía doce metros de largo: tres coches en fila.",
+  "sources": [
+   "mu_trex_size"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Mercurio es el planeta más pequeño, muy cerca del Sol.",
   "say": "Mercurio es el planeta más pequeño, muy cerca del Sol.",
   "sources": [
    "space_say_mercury"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Mide más de tres metros hasta el hombro: casi tres niños de pie uno encima de otro.",
+  "say": "Mide más de tres metros hasta el hombro: casi tres niños de pie uno encima de otro.",
+  "sources": [
+   "mu_elephant_size"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Mira: sus alas abiertas miden casi el doble que un niño.",
+  "say": "Mira: sus alas abiertas miden casi el doble que un niño.",
+  "sources": [
+   "mu_eagle_size"
   ]
  },
  {
@@ -23917,6 +25721,16 @@
   "lang": "es",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Nadie sabe de qué color era ni qué sonido hacía.",
+  "say": "Nadie sabe de qué color era ni qué sonido hacía.",
+  "sources": [
+   "mu_trex_body"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Neptuno es el más alejado del Sol. Allí soplan los vientos más fuertes.",
   "say": "Neptuno es el más alejado del Sol. Allí soplan los vientos más fuertes.",
   "sources": [
@@ -23927,10 +25741,30 @@
   "lang": "es",
   "voice": "soft",
   "kind": "prompt",
+  "text": "No hay dos jirafas con las mismas manchas.",
+  "say": "No hay dos jirafas con las mismas manchas.",
+  "sources": [
+   "mu_giraffe_body"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "No hay prisa. Esta noche, todo va despacito.",
   "say": "No hay prisa. Esta noche, todo va despacito.",
   "sources": [
    "story"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "No tiene huesos: su esqueleto es de cartílago, como la punta de tu oreja.",
+  "say": "No tiene huesos: su esqueleto es de cartílago, como la punta de tu oreja.",
+  "sources": [
+   "mu_shark_body"
   ]
  },
  {
@@ -23977,6 +25811,26 @@
   "lang": "es",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Para beber tiene que separar sus largas patas.",
+  "say": "Para beber tiene que separar sus largas patas.",
+  "sources": [
+   "mu_giraffe_legs"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Pasa por la puerta…",
+  "say": "Pasa por la puerta…",
+  "sources": [
+   "wing_door"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Pero el faro hace girar su luz, y te enseña el camino.",
   "say": "Pero el faro hace girar su luz, y te enseña el camino.",
   "sources": [
@@ -23991,6 +25845,16 @@
   "say": "Pero la estrella quiere volver a casa, allá arriba.",
   "sources": [
    "story"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Pesaba tanto como varios elefantes.",
+  "say": "Pesaba tanto como varios elefantes.",
+  "sources": [
+   "mu_brachio_body"
   ]
  },
  {
@@ -24021,6 +25885,16 @@
   "say": "Por la noche, el castillo se enciende, ventana a ventana.",
   "sources": [
    "story"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Puede dormir de pie sin caerse.",
+  "say": "Puede dormir de pie sin caerse.",
+  "sources": [
+   "mu_horse_legs"
   ]
  },
  {
@@ -24087,10 +25961,40 @@
   "lang": "es",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Salía de un huevo, como todos los dinosaurios.",
+  "say": "Salía de un huevo, como todos los dinosaurios.",
+  "sources": [
+   "mu_brachio_tail"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Se sumerge a más de quinientos metros de profundidad.",
+  "say": "Se sumerge a más de quinientos metros de profundidad.",
+  "sources": [
+   "mu_penguin_body"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Shhh, dice la ola. Shhh, responde la arena.",
   "say": "Shhh, dice la ola. Shhh, responde la arena.",
   "sources": [
    "story"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Sobre el hielo, el pingüino se desliza sobre la barriga para ir más rápido.",
+  "say": "Sobre el hielo, el pingüino se desliza sobre la barriga para ir más rápido.",
+  "sources": [
+   "dino_pen_2"
   ]
  },
  {
@@ -24107,10 +26011,50 @@
   "lang": "es",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Solo el macho tiene una gran melena. Se oscurece cuando se hace mayor.",
+  "say": "Solo el macho tiene una gran melena. Se oscurece cuando se hace mayor.",
+  "sources": [
+   "mu_lion_mane"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Solo su caparazón puede medir más de un metro.",
+  "say": "Solo su caparazón puede medir más de un metro.",
+  "sources": [
+   "mu_turtle_size"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Su cabeza era diminuta comparada con su cuerpo.",
+  "say": "Su cabeza era diminuta comparada con su cuerpo.",
+  "sources": [
+   "mu_brachio_head"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Su cabeza era muy pequeña para un cuerpo tan grande.",
   "say": "Su cabeza era muy pequeña para un cuerpo tan grande.",
   "sources": [
    "dino_dip_6"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Su cabeza y su cola se vuelven blancas hacia los cinco años.",
+  "say": "Su cabeza y su cola se vuelven blancas hacia los cinco años.",
+  "sources": [
+   "mu_eagle_tail"
   ]
  },
  {
@@ -24127,10 +26071,90 @@
   "lang": "es",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Su caparazón es parte de su cuerpo: no se lo puede quitar.",
+  "say": "Su caparazón es parte de su cuerpo: no se lo puede quitar.",
+  "sources": [
+   "mu_turtle_shell"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Su cola era todavía más larga que su cuello.",
   "say": "Su cola era todavía más larga que su cuello.",
   "sources": [
    "dino_dip_3"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Su cola se mueve de un lado a otro para avanzar.",
+  "say": "Su cola se mueve de un lado a otro para avanzar.",
+  "sources": [
+   "mu_shark_tail"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Su espalda está cubierta de placas duras, como una armadura.",
+  "say": "Su espalda está cubierta de placas duras, como una armadura.",
+  "sources": [
+   "mu_crocodile_body"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Su hombro llega a la altura de un niño de seis años.",
+  "say": "Su hombro llega a la altura de un niño de seis años.",
+  "sources": [
+   "mu_lion_size"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Su larga cola le ayuda a mantener el equilibrio cuando gira rápido.",
+  "say": "Su larga cola le ayuda a mantener el equilibrio cuando gira rápido.",
+  "sources": [
+   "mu_tiger_tail"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Su largo cuello solo tiene siete huesos, como el tuyo. ¡Pero son enormes!",
+  "say": "Su largo cuello solo tiene siete huesos, como el tuyo. ¡Pero son enormes!",
+  "sources": [
+   "mu_giraffe_neck"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Su lengua es morada y tan larga como tu brazo.",
+  "say": "Su lengua es morada y tan larga como tu brazo.",
+  "sources": [
+   "mu_giraffe_head"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Su lomo es más alto que un niño de seis años.",
+  "say": "Su lomo es más alto que un niño de seis años.",
+  "sources": [
+   "mu_horse_size"
   ]
  },
  {
@@ -24157,10 +26181,210 @@
   "lang": "es",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Su pesada cola evitaba que se cayera hacia delante.",
+  "say": "Su pesada cola evitaba que se cayera hacia delante.",
+  "sources": [
+   "mu_trex_tail"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Su piel también tiene rayas, debajo del pelo.",
+  "say": "Su piel también tiene rayas, debajo del pelo.",
+  "sources": [
+   "mu_tiger_body"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Su rugido se oye hasta a ocho kilómetros.",
+  "say": "Su rugido se oye hasta a ocho kilómetros.",
+  "sources": [
+   "mu_lion_head"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Subes cien escalones, hasta lo más alto.",
   "say": "Subes cien escalones, hasta lo más alto.",
   "sources": [
    "story"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Sus alas no sirven para volar, sino para nadar.",
+  "say": "Sus alas no sirven para volar, sino para nadar.",
+  "sources": [
+   "mu_penguin_wings"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Sus aletas lo guían, como las alas de un avión.",
+  "say": "Sus aletas lo guían, como las alas de un avión.",
+  "sources": [
+   "mu_shark_fins"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Sus aletas son como dos largos remos.",
+  "say": "Sus aletas son como dos largos remos.",
+  "sources": [
+   "mu_turtle_flippers"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Sus aletas son las más largas de todas las ballenas: ¡casi cinco metros!",
+  "say": "Sus aletas son las más largas de todas las ballenas: ¡casi cinco metros!",
+  "sources": [
+   "mu_humpback_fins"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Sus arrugas guardan el agua y el barro. Así está fresco.",
+  "say": "Sus arrugas guardan el agua y el barro. Así está fresco.",
+  "sources": [
+   "mu_elephant_body"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Sus bigotes le ayudan a encontrar el camino en la oscuridad.",
+  "say": "Sus bigotes le ayudan a encontrar el camino en la oscuridad.",
+  "sources": [
+   "dino_cat_2"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Sus brazos eran muy pequeños, pero muy fuertes.",
+  "say": "Sus brazos eran muy pequeños, pero muy fuertes.",
+  "sources": [
+   "mu_trex_arms"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Sus cascos son como tus uñas: nunca dejan de crecer.",
+  "say": "Sus cascos son como tus uñas: nunca dejan de crecer.",
+  "sources": [
+   "mu_horse_hooves"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Sus colmillos son dos dientes muy largos. Crecen toda su vida.",
+  "say": "Sus colmillos son dos dientes muy largos. Crecen toda su vida.",
+  "sources": [
+   "mu_elephant_tusks"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Sus dientes eran grandes como plátanos.",
+  "say": "Sus dientes eran grandes como plátanos.",
+  "sources": [
+   "mu_trex_head"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Sus garras se esconden en las patas, como las del gato.",
+  "say": "Sus garras se esconden en las patas, como las del gato.",
+  "sources": [
+   "mu_lion_paws"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Sus grandes orejas son como abanicos: lo refrescan.",
+  "say": "Sus grandes orejas son como abanicos: lo refrescan.",
+  "sources": [
+   "mu_elephant_ears"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Sus grandes patas son remos en el agua y raquetas en la nieve.",
+  "say": "Sus grandes patas son remos en el agua y raquetas en la nieve.",
+  "sources": [
+   "mu_polar_bear_paws"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Sus ojos ven mucho mejor que los nuestros: descubre un pez desde muy alto.",
+  "say": "Sus ojos ven mucho mejor que los nuestros: descubre un pez desde muy alto.",
+  "sources": [
+   "mu_eagle_head"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Sus orejas se giran hacia los ruidos que oye.",
+  "say": "Sus orejas se giran hacia los ruidos que oye.",
+  "sources": [
+   "mu_horse_ears"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Sus orejas son muy pequeñas: pierden muy poco calor.",
+  "say": "Sus orejas son muy pequeñas: pierden muy poco calor.",
+  "sources": [
+   "mu_polar_bear_ears"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Sus patas delanteras eran más largas que las traseras.",
+  "say": "Sus patas delanteras eran más largas que las traseras.",
+  "sources": [
+   "mu_brachio_legs"
   ]
  },
  {
@@ -24181,6 +26405,46 @@
   "say": "Te sientas muy cerca, sin decir nada. A veces, con eso basta.",
   "sources": [
    "story"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Tiene almohadillas blandas bajo las patas. Camina sin hacer ruido.",
+  "say": "Tiene almohadillas blandas bajo las patas. Camina sin hacer ruido.",
+  "sources": [
+   "mu_tiger_paws"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Tiene los ojos a los lados: ve casi todo a su alrededor.",
+  "say": "Tiene los ojos a los lados: ve casi todo a su alrededor.",
+  "sources": [
+   "mu_horse_head"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Tiene unos trescientos dientes, en varias filas.",
+  "say": "Tiene unos trescientos dientes, en varias filas.",
+  "sources": [
+   "mu_shark_head"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Toca la llama para encender los fuegos.",
+  "say": "Toca la llama para encender los fuegos.",
+  "sources": [
+   "wing_fire"
   ]
  },
  {
@@ -24287,10 +26551,30 @@
   "lang": "es",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Un cachorro duerme mucho: ¡hasta dieciocho horas al día!",
+  "say": "Un cachorro duerme mucho: ¡hasta dieciocho horas al día!",
+  "sources": [
+   "dino_pup_4"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Un peldaño, dos peldaños, tres peldaños: ya casi llegas.",
   "say": "Un peldaño, dos peldaños, tres peldaños: ya casi llegas.",
   "sources": [
    "story"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Un potro se pone de pie más o menos una hora después de nacer.",
+  "say": "Un potro se pone de pie más o menos una hora después de nacer.",
+  "sources": [
+   "mu_horse_body"
   ]
  },
  {
@@ -25227,6 +27511,16 @@
   "lang": "es",
   "voice": "soft",
   "kind": "prompt",
+  "text": "¡Enciende el gran fuego!",
+  "say": "¡Enciende el gran fuego!",
+  "sources": [
+   "wing_beacon"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "¡Encuentra a la mamá!",
   "say": "¡Encuentra a la mamá!",
   "sources": [
@@ -25247,10 +27541,30 @@
   "lang": "es",
   "voice": "soft",
   "kind": "prompt",
+  "text": "¡Es más largo que el coche!",
+  "say": "¡Es más largo que el coche!",
+  "sources": [
+   "mu_shark_size"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "¡Esta es mi casa!",
   "say": "¡Esta es mi casa!",
   "sources": [
    "mascot_say_house_hello"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "¡Está libre! Se viene con nosotros.",
+  "say": "¡Está libre! Se viene con nosotros.",
+  "sources": [
+   "wing_free"
   ]
  },
  {
@@ -26001,6 +28315,16 @@
   "say": "¡Tu música me hace bailar!",
   "sources": [
    "mascot_say_dance1"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "¡Un dragoncito está encerrado! Echa fuego para liberarlo.",
+  "say": "¡Un dragoncito está encerrado! Echa fuego para liberarlo.",
+  "sources": [
+   "wing_cage"
   ]
  },
  {
@@ -28299,6 +30623,16 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "name",
+  "text": "Bébé tigre",
+  "say": "Bébé tigre.",
+  "sources": [
+   "dino_tig"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
   "text": "Bénin",
   "say": "Bénin.",
   "sources": [
@@ -28475,7 +30809,8 @@
   "say": "Chat.",
   "sources": [
    "animal_cat",
-   "animals:cat"
+   "animals:cat",
+   "dino_cat"
   ]
  },
  {
@@ -28529,6 +30864,16 @@
   "sources": [
    "flag_cn",
    "flag:cn"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Chiot",
+  "say": "Chiot.",
+  "sources": [
+   "dino_pup"
   ]
  },
  {
@@ -29685,6 +32030,16 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "name",
+  "text": "La baleine à bosse",
+  "say": "La baleine à bosse.",
+  "sources": [
+   "mu_humpback"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
   "text": "La bouche",
   "say": "La bouche.",
   "sources": [
@@ -29719,6 +32074,16 @@
   "say": "La fusée.",
   "sources": [
    "house_w_rocket"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "La girafe",
+  "say": "La girafe.",
+  "sources": [
+   "mu_giraffe"
   ]
  },
  {
@@ -29815,6 +32180,16 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "name",
+  "text": "La tortue verte",
+  "say": "La tortue verte.",
+  "sources": [
+   "mu_turtle"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
   "text": "La tour",
   "say": "La tour.",
   "sources": [
@@ -29887,6 +32262,16 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "name",
+  "text": "Le brachiosaure",
+  "say": "Le brachiosaure.",
+  "sources": [
+   "mu_brachio"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
   "text": "Le canapé",
   "say": "Le canapé.",
   "sources": [
@@ -29907,6 +32292,16 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "name",
+  "text": "Le cheval",
+  "say": "Le cheval.",
+  "sources": [
+   "mu_horse"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
   "text": "Le château",
   "say": "Le château.",
   "sources": [
@@ -29921,6 +32316,16 @@
   "say": "Le coffre à jouets.",
   "sources": [
    "house_w_chest"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Le crocodile du Nil",
+  "say": "Le crocodile du Nil.",
+  "sources": [
+   "mu_crocodile"
   ]
  },
  {
@@ -29967,6 +32372,16 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "name",
+  "text": "Le grand requin blanc",
+  "say": "Le grand requin blanc.",
+  "sources": [
+   "mu_shark"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
   "text": "Le grille-pain",
   "say": "Le grille-pain.",
   "sources": [
@@ -29987,6 +32402,16 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "name",
+  "text": "Le lion",
+  "say": "Le lion.",
+  "sources": [
+   "mu_lion"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
   "text": "Le lit",
   "say": "Le lit.",
   "sources": [
@@ -30001,6 +32426,16 @@
   "say": "Le lustre.",
   "sources": [
    "house_w_pendant"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Le manchot empereur",
+  "say": "Le manchot empereur.",
+  "sources": [
+   "mu_penguin"
   ]
  },
  {
@@ -30031,6 +32466,16 @@
   "say": "Le piano.",
   "sources": [
    "house_w_piano"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Le pygargue à tête blanche",
+  "say": "Le pygargue à tête blanche.",
+  "sources": [
+   "mu_eagle"
   ]
  },
  {
@@ -30101,6 +32546,26 @@
   "say": "Le tapis de bain.",
   "sources": [
    "house_w_mat"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Le tigre",
+  "say": "Le tigre.",
+  "sources": [
+   "mu_tiger"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Le tyrannosaure",
+  "say": "Le tyrannosaure.",
+  "sources": [
+   "mu_trex"
   ]
  },
  {
@@ -30323,6 +32788,26 @@
   "say": "L’intestin.",
   "sources": [
    "body_intestine"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "L’ours polaire",
+  "say": "L’ours polaire.",
+  "sources": [
+   "mu_polar_bear"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "L’éléphant d’Afrique",
+  "say": "L’éléphant d’Afrique.",
+  "sources": [
+   "mu_elephant"
   ]
  },
  {
@@ -33462,7 +35947,8 @@
   "text": "manchot",
   "say": "manchot.",
   "sources": [
-   "animals:penguin"
+   "animals:penguin",
+   "dino_pen"
   ]
  },
  {
@@ -34862,6 +37348,16 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Allume le grand feu !",
+  "say": "Allume le grand feu !",
+  "sources": [
+   "wing_beacon"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Au bout de la mer, un petit ours ouvre le colis.",
   "say": "Au bout de la mer, un petit ours ouvre le colis.",
   "sources": [
@@ -35022,6 +37518,16 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Aucune girafe n’a les mêmes taches qu’une autre.",
+  "say": "Aucune girafe n’a les mêmes taches qu’une autre.",
+  "sources": [
+   "mu_giraffe_body"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Avec la clé, la souris coupait son fromage !",
   "say": "Avec la clé, la souris coupait son fromage !",
   "sources": [
@@ -35036,6 +37542,46 @@
   "say": "Avec la clé, le hibou berçait son nid !",
   "sources": [
    "story"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Avec sa queue, il chasse les mouches.",
+  "say": "Avec sa queue, il chasse les mouches.",
+  "sources": [
+   "mu_horse_tail"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Avec sa trompe, il respire, il sent, il attrape et il aspire l’eau.",
+  "say": "Avec sa trompe, il respire, il sent, il attrape et il aspire l’eau.",
+  "sources": [
+   "mu_elephant_trunk"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Avec son long cou, il mangeait les feuilles tout en haut des arbres.",
+  "say": "Avec son long cou, il mangeait les feuilles tout en haut des arbres.",
+  "sources": [
+   "mu_brachio_neck"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Avec son nez, il trouve les phoques cachés sous la neige.",
+  "say": "Avec son nez, il trouve les phoques cachés sous la neige.",
+  "sources": [
+   "mu_polar_bear_head"
   ]
  },
  {
@@ -35142,6 +37688,16 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Certains chiens aident les secouristes à retrouver des gens perdus dans la neige.",
+  "say": "Certains chiens aident les secouristes à retrouver des gens perdus dans la neige.",
+  "sources": [
+   "dino_pup_3"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Change la lave en pierre !",
   "say": "Change la lave en pierre !",
   "sources": [
@@ -35186,6 +37742,26 @@
   "say": "Chaque nuit, elle scintille pour toi, juste au-dessus du toit.",
   "sources": [
    "story"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Chaque tigre a ses propres rayures. Il n’y en a pas deux pareils.",
+  "say": "Chaque tigre a ses propres rayures. Il n’y en a pas deux pareils.",
+  "sources": [
+   "mu_tiger_head"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Chaque tigre a ses rayures à lui. Il n’y en a pas deux pareils !",
+  "say": "Chaque tigre a ses rayures à lui. Il n’y en a pas deux pareils !",
+  "sources": [
+   "dino_tig_2"
   ]
  },
  {
@@ -35492,10 +38068,70 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "prompt",
+  "text": "C’est le plus grand des manchots : presque aussi grand qu’un enfant de six ans.",
+  "say": "C’est le plus grand des manchots : presque aussi grand qu’un enfant de six ans.",
+  "sources": [
+   "mu_penguin_size"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "C’est le plus gros ours du monde. Debout, il peut atteindre trois mètres.",
+  "say": "C’est le plus gros ours du monde. Debout, il peut atteindre trois mètres.",
+  "sources": [
+   "mu_polar_bear_size"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "C’est le seul félin avec une touffe de poils au bout de la queue.",
+  "say": "C’est le seul félin avec une touffe de poils au bout de la queue.",
+  "sources": [
+   "mu_lion_tail"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "C’est l’animal le plus haut du monde. Elle pourrait regarder par la fenêtre du premier étage !",
+  "say": "C’est l’animal le plus haut du monde. Elle pourrait regarder par la fenêtre du premier étage !",
+  "sources": [
+   "mu_giraffe_size"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "C’est trop",
   "say": "C’est trop.",
   "sources": [
    "maths_too_much"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "C’est un champion de la sieste : il peut dormir vingt heures par jour.",
+  "say": "C’est un champion de la sieste : il peut dormir vingt heures par jour.",
+  "sources": [
+   "mu_lion_body"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Dans chaque bosse de sa tête, il y a un poil.",
+  "say": "Dans chaque bosse de sa tête, il y a un poil.",
+  "sources": [
+   "mu_humpback_head"
   ]
  },
  {
@@ -35556,6 +38192,16 @@
   "say": "Dans les roseaux, un caneton n'arrive pas à dormir. Un petit souci tourne, tourne dans sa tête.",
   "sources": [
    "story"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Dans l’eau, c’est sa queue puissante qui le fait avancer.",
+  "say": "Dans l’eau, c’est sa queue puissante qui le fait avancer.",
+  "sources": [
+   "mu_crocodile_tail"
   ]
  },
  {
@@ -35652,10 +38298,30 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Du museau au bout de la queue, il peut mesurer trois mètres.",
+  "say": "Du museau au bout de la queue, il peut mesurer trois mètres.",
+  "sources": [
+   "mu_tiger_size"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Déjà une étoile ! On en gagne une autre ?",
   "say": "Déjà une étoile ! On en gagne une autre ?",
   "sources": [
    "mascot_say_one2"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Elle est longue comme trois ou quatre voitures à la file.",
+  "say": "Elle est longue comme trois ou quatre voitures à la file.",
+  "sources": [
+   "mu_humpback_size"
   ]
  },
  {
@@ -35902,6 +38568,26 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Il a des coussinets doux sous les pattes. Il marche sans bruit.",
+  "say": "Il a des coussinets doux sous les pattes. Il marche sans bruit.",
+  "sources": [
+   "mu_tiger_paws"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Il a environ trois cents dents, sur plusieurs rangées.",
+  "say": "Il a environ trois cents dents, sur plusieurs rangées.",
+  "sources": [
+   "mu_shark_head"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Il a grandi !",
   "say": "Il a grandi !",
   "sources": [
@@ -35916,6 +38602,46 @@
   "say": "Il avalait les feuilles sans les mâcher !",
   "sources": [
    "dino_dip_2"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Il construit un nid géant, plus large que ton lit.",
+  "say": "Il construit un nid géant, plus large que ton lit.",
+  "sources": [
+   "mu_eagle_body"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Il est libre ! Il vient avec nous.",
+  "say": "Il est libre ! Il vient avec nous.",
+  "sources": [
+   "wing_free"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Il est plus long que la voiture !",
+  "say": "Il est plus long que la voiture !",
+  "sources": [
+   "mu_shark_size"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Il est plus long qu’une petite voiture.",
+  "say": "Il est plus long qu’une petite voiture.",
+  "sources": [
+   "mu_crocodile_size"
   ]
  },
  {
@@ -35942,10 +38668,50 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Il marchait sur deux pattes, comme les oiseaux, ses cousins.",
+  "say": "Il marchait sur deux pattes, comme les oiseaux, ses cousins.",
+  "sources": [
+   "mu_trex_legs"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Il marchait à quatre pattes, comme un éléphant.",
   "say": "Il marchait à quatre pattes, comme un éléphant.",
   "sources": [
    "dino_dip_4"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Il marche sur la pointe des pieds, avec un coussin moelleux sous le talon.",
+  "say": "Il marche sur la pointe des pieds, avec un coussin moelleux sous le talon.",
+  "sources": [
+   "mu_elephant_feet"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Il mesurait douze mètres de long : trois voitures à la file.",
+  "say": "Il mesurait douze mètres de long : trois voitures à la file.",
+  "sources": [
+   "mu_trex_size"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Il mesure plus de trois mètres à l’épaule : presque trois enfants debout l’un sur l’autre.",
+  "say": "Il mesure plus de trois mètres à l’épaule : presque trois enfants debout l’un sur l’autre.",
+  "sources": [
+   "mu_elephant_size"
   ]
  },
  {
@@ -35972,10 +38738,50 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Il n’a pas d’os : son squelette est en cartilage, comme le bout de ton oreille.",
+  "say": "Il n’a pas d’os : son squelette est en cartilage, comme le bout de ton oreille.",
+  "sources": [
+   "mu_shark_body"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Il n’y a pas encore assez",
   "say": "Il n’y a pas encore assez.",
   "sources": [
    "maths_not_enough"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Il pesait aussi lourd que plusieurs éléphants.",
+  "say": "Il pesait aussi lourd que plusieurs éléphants.",
+  "sources": [
+   "mu_brachio_body"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Il peut dormir debout sans tomber.",
+  "say": "Il peut dormir debout sans tomber.",
+  "sources": [
+   "mu_horse_legs"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Il plonge à plus de cinq cents mètres de profondeur.",
+  "say": "Il plonge à plus de cinq cents mètres de profondeur.",
+  "sources": [
+   "mu_penguin_body"
   ]
  },
  {
@@ -35996,6 +38802,16 @@
   "say": "Il respire lentement. Le soir sent l'herbe et le trèfle.",
   "sources": [
    "story"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Il sortait d’un œuf, comme tous les dinosaures.",
+  "say": "Il sortait d’un œuf, comme tous les dinosaures.",
+  "sources": [
+   "mu_brachio_tail"
   ]
  },
  {
@@ -36342,6 +39158,26 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "prompt",
+  "text": "La maman pond ses œufs dans un trou, puis elle les garde.",
+  "say": "La maman pond ses œufs dans un trou, puis elle les garde.",
+  "sources": [
+   "mu_crocodile_legs"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "La maman revient pondre près de la plage où elle est née.",
+  "say": "La maman revient pondre près de la plage où elle est née.",
+  "sources": [
+   "mu_turtle_tail"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "La mer devient lisse comme un drap. Les bateaux ne se balancent plus.",
   "say": "La mer devient lisse comme un drap. Les bateaux ne se balancent plus.",
   "sources": [
@@ -36582,6 +39418,16 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "prompt",
+  "text": "La tête levée, il était haut comme une maison de quatre étages.",
+  "say": "La tête levée, il était haut comme une maison de quatre étages.",
+  "sources": [
+   "mu_brachio_size"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Laquelle est allée le plus loin ?",
   "say": "Laquelle est allée le plus loin ?",
   "sources": [
@@ -36626,6 +39472,46 @@
   "say": "Le bleu et le jaune font du vert !",
   "sources": [
    "fact_green"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Le bébé tigre reste avec sa maman pendant environ deux ans.",
+  "say": "Le bébé tigre reste avec sa maman pendant environ deux ans.",
+  "sources": [
+   "dino_tig_4"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Le chat ronronne souvent quand il se sent bien.",
+  "say": "Le chat ronronne souvent quand il se sent bien.",
+  "sources": [
+   "dino_cat_1"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Le chat saute très haut : cinq fois sa hauteur !",
+  "say": "Le chat saute très haut : cinq fois sa hauteur !",
+  "sources": [
+   "dino_cat_3"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Le chat se lave avec sa langue, qui gratte comme une petite brosse.",
+  "say": "Le chat se lave avec sa langue, qui gratte comme une petite brosse.",
+  "sources": [
+   "dino_cat_4"
   ]
  },
  {
@@ -36882,6 +39768,16 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Le chien a un super nez : il peut suivre une odeur très loin.",
+  "say": "Le chien a un super nez : il peut suivre une odeur très loin.",
+  "sources": [
+   "dino_pup_2"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Le château sans clé",
   "say": "Le château sans clé.",
   "sources": [
@@ -36916,6 +39812,16 @@
   "say": "Le cœur bat jour et nuit pour faire avancer le sang.",
   "sources": [
    "body_say_heart"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Le dessous de sa queue est unique, comme tes empreintes de doigts.",
+  "say": "Le dessous de sa queue est unique, comme tes empreintes de doigts.",
+  "sources": [
+   "mu_humpback_tail"
   ]
  },
  {
@@ -36962,10 +39868,40 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Le manchot est un oiseau qui nage très bien, mais qui ne vole pas.",
+  "say": "Le manchot est un oiseau qui nage très bien, mais qui ne vole pas.",
+  "sources": [
+   "dino_pen_1"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Le mâle chante de longues chansons sous l’eau.",
+  "say": "Le mâle chante de longues chansons sous l’eau.",
+  "sources": [
+   "mu_humpback_body"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Le nénuphar vit sur l'eau !",
   "say": "Le nénuphar vit sur l'eau !",
   "sources": [
    "fact_lily"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Le papa garde l’œuf au chaud sur ses pieds pendant deux mois.",
+  "say": "Le papa garde l’œuf au chaud sur ses pieds pendant deux mois.",
+  "sources": [
+   "mu_penguin_feet"
   ]
  },
  {
@@ -37092,6 +40028,16 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Le petit tient souvent la queue de sa maman pour ne pas se perdre.",
+  "say": "Le petit tient souvent la queue de sa maman pour ne pas se perdre.",
+  "sources": [
+   "mu_elephant_tail"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Le plus grand d’abord !",
   "say": "Le plus grand d’abord !",
   "sources": [
@@ -37132,6 +40078,26 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Le tigre adore l’eau, et il nage très bien.",
+  "say": "Le tigre adore l’eau, et il nage très bien.",
+  "sources": [
+   "dino_tig_3"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Le tigre est le plus grand félin du monde.",
+  "say": "Le tigre est le plus grand félin du monde.",
+  "sources": [
+   "dino_tig_1"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Le vent passe sur la pointe des pieds.",
   "say": "Le vent passe sur la pointe des pieds.",
   "sources": [
@@ -37146,6 +40112,16 @@
   "say": "Les Copains Boing.",
   "sources": [
    "activity_arena"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Les ailes ouvertes, il mesure plus de deux mètres de large.",
+  "say": "Les ailes ouvertes, il mesure plus de deux mètres de large.",
+  "sources": [
+   "mu_eagle_wings"
   ]
  },
  {
@@ -37212,6 +40188,26 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Les longs poils de sa queue chassent les mouches.",
+  "say": "Les longs poils de sa queue chassent les mouches.",
+  "sources": [
+   "mu_giraffe_tail"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Les manchots se serrent les uns contre les autres pour avoir chaud.",
+  "say": "Les manchots se serrent les uns contre les autres pour avoir chaud.",
+  "sources": [
+   "mu_penguin_head"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Les nuages passent, l'un après l'autre, sans se presser.",
   "say": "Les nuages passent, l'un après l'autre, sans se presser.",
   "sources": [
@@ -37226,6 +40222,16 @@
   "say": "Les nuages se serrent les uns contre les autres, et le ciel s'endort.",
   "sources": [
    "story"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Les plus grands manchots gardent leur œuf au chaud sur leurs pattes.",
+  "say": "Les plus grands manchots gardent leur œuf au chaud sur leurs pattes.",
+  "sources": [
+   "dino_pen_3"
   ]
  },
  {
@@ -37266,6 +40272,16 @@
   "say": "Là-haut, on entend le vent respirer dans son sommeil.",
   "sources": [
    "story"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "L’adulte mange surtout de l’herbe de mer et des algues.",
+  "say": "L’adulte mange surtout de l’herbe de mer et des algues.",
+  "sources": [
+   "mu_turtle_head"
   ]
  },
  {
@@ -37612,6 +40628,16 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "prompt",
+  "text": "On entend son rugissement jusqu’à huit kilomètres.",
+  "say": "On entend son rugissement jusqu’à huit kilomètres.",
+  "sources": [
+   "mu_lion_head"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "On joue, on gagne des pièces, et on revient !",
   "say": "On joue, on gagne des pièces, et on revient !",
   "sources": [
@@ -37682,6 +40708,16 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Passe par la porte…",
+  "say": "Passe par la porte…",
+  "sources": [
+   "wing_door"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Passe ton doigt sur les flammes !",
   "say": "Passe ton doigt sur les flammes !",
   "sources": [
@@ -37706,6 +40742,16 @@
   "say": "Personne ne répond, et la porte est fermée à clé.",
   "sources": [
    "story"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Personne ne sait de quelle couleur il était, ni quel bruit il faisait.",
+  "say": "Personne ne sait de quelle couleur il était, ni quel bruit il faisait.",
+  "sources": [
+   "mu_trex_body"
   ]
  },
  {
@@ -37922,6 +40968,26 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Pose ton doigt : ton dragon bat des ailes. Glisse pour tourner.",
+  "say": "Pose ton doigt : ton dragon bat des ailes. Glisse pour tourner.",
+  "sources": [
+   "wing_how"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Pour boire, elle doit écarter ses longues pattes.",
+  "say": "Pour boire, elle doit écarter ses longues pattes.",
+  "sources": [
+   "mu_giraffe_legs"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Psst ! On joue ?",
   "say": "Psst ! On joue ?",
   "sources": [
@@ -37942,10 +41008,40 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Quand il fait très froid, les manchots se serrent les uns contre les autres.",
+  "say": "Quand il fait très froid, les manchots se serrent les uns contre les autres.",
+  "sources": [
+   "dino_pen_4"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Quand il perd une dent, une autre pousse à la place.",
+  "say": "Quand il perd une dent, une autre pousse à la place.",
+  "sources": [
+   "mu_crocodile_head"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Quand le couvercle s'ouvre, elle joue trois notes, légères comme des gouttes d'eau.",
   "say": "Quand le couvercle s'ouvre, elle joue trois notes, légères comme des gouttes d'eau.",
   "sources": [
    "story"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Quand un chien remue la queue, c’est souvent qu’il est content.",
+  "say": "Quand un chien remue la queue, c’est souvent qu’il est content.",
+  "sources": [
+   "dino_pup_1"
   ]
  },
  {
@@ -38032,6 +41128,16 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Regarde : ses ailes ouvertes sont presque deux fois plus larges qu’un enfant n’est grand.",
+  "say": "Regarde : ses ailes ouvertes sont presque deux fois plus larges qu’un enfant n’est grand.",
+  "sources": [
+   "mu_eagle_size"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Regarde où tu marches !",
   "say": "Regarde où tu marches !",
   "sources": [
@@ -38082,6 +41188,46 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Sa carapace fait partie de son corps : elle ne peut pas l’enlever.",
+  "say": "Sa carapace fait partie de son corps : elle ne peut pas l’enlever.",
+  "sources": [
+   "mu_turtle_shell"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Sa langue est violette, et longue comme ton bras.",
+  "say": "Sa langue est violette, et longue comme ton bras.",
+  "sources": [
+   "mu_giraffe_head"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Sa longue queue l’aide à garder l’équilibre quand il tourne vite.",
+  "say": "Sa longue queue l’aide à garder l’équilibre quand il tourne vite.",
+  "sources": [
+   "mu_tiger_tail"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Sa lourde queue l’empêchait de basculer en avant.",
+  "say": "Sa lourde queue l’empêchait de basculer en avant.",
+  "sources": [
+   "mu_trex_tail"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Sa lumière est dorée et douce, comme une cuillerée de miel.",
   "say": "Sa lumière est dorée et douce, comme une cuillerée de miel.",
   "sources": [
@@ -38102,6 +41248,16 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Sa peau aussi est rayée, sous les poils.",
+  "say": "Sa peau aussi est rayée, sous les poils.",
+  "sources": [
+   "mu_tiger_body"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Sa petite chanson ralentit, ralentit toujours.",
   "say": "Sa petite chanson ralentit, ralentit toujours.",
   "sources": [
@@ -38112,10 +41268,40 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Sa queue bat de gauche à droite pour le faire avancer.",
+  "say": "Sa queue bat de gauche à droite pour le faire avancer.",
+  "sources": [
+   "mu_shark_tail"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Sa queue était encore plus longue que son cou.",
   "say": "Sa queue était encore plus longue que son cou.",
   "sources": [
    "dino_dip_3"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Sa tête et sa queue deviennent blanches vers l’âge de cinq ans.",
+  "say": "Sa tête et sa queue deviennent blanches vers l’âge de cinq ans.",
+  "sources": [
+   "mu_eagle_tail"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Sa tête était minuscule à côté de son corps.",
+  "say": "Sa tête était minuscule à côté de son corps.",
+  "sources": [
+   "mu_brachio_head"
   ]
  },
  {
@@ -38152,6 +41338,26 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Ses ailes ne servent pas à voler, mais à nager.",
+  "say": "Ses ailes ne servent pas à voler, mais à nager.",
+  "sources": [
+   "mu_penguin_wings"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Ses bras étaient tout petits, mais très costauds.",
+  "say": "Ses bras étaient tout petits, mais très costauds.",
+  "sources": [
+   "mu_trex_arms"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Ses cornes étaient d’abord toutes petites. Elles ont grandi avec lui !",
   "say": "Ses cornes étaient d’abord toutes petites. Elles ont grandi avec lui !",
   "sources": [
@@ -38162,10 +41368,230 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Ses dents étaient grosses comme des bananes.",
+  "say": "Ses dents étaient grosses comme des bananes.",
+  "sources": [
+   "mu_trex_head"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Ses défenses sont deux très longues dents. Elles poussent toute sa vie.",
+  "say": "Ses défenses sont deux très longues dents. Elles poussent toute sa vie.",
+  "sources": [
+   "mu_elephant_tusks"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Ses grandes oreilles lui servent d’éventail : elles le rafraîchissent.",
+  "say": "Ses grandes oreilles lui servent d’éventail : elles le rafraîchissent.",
+  "sources": [
+   "mu_elephant_ears"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Ses griffes se cachent dans ses pattes, comme celles du chat.",
+  "say": "Ses griffes se cachent dans ses pattes, comme celles du chat.",
+  "sources": [
+   "mu_lion_paws"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Ses grosses pattes sont des rames dans l’eau et des raquettes sur la neige.",
+  "say": "Ses grosses pattes sont des rames dans l’eau et des raquettes sur la neige.",
+  "sources": [
+   "mu_polar_bear_paws"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Ses moustaches l’aident à trouver son chemin dans le noir.",
+  "say": "Ses moustaches l’aident à trouver son chemin dans le noir.",
+  "sources": [
+   "dino_cat_2"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Ses nageoires le guident, comme les ailes d’un avion.",
+  "say": "Ses nageoires le guident, comme les ailes d’un avion.",
+  "sources": [
+   "mu_shark_fins"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Ses nageoires sont comme deux longues rames.",
+  "say": "Ses nageoires sont comme deux longues rames.",
+  "sources": [
+   "mu_turtle_flippers"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Ses nageoires sont les plus longues de toutes les baleines : presque cinq mètres !",
+  "say": "Ses nageoires sont les plus longues de toutes les baleines : presque cinq mètres !",
+  "sources": [
+   "mu_humpback_fins"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Ses oreilles se tournent vers les bruits qu’il entend.",
+  "say": "Ses oreilles se tournent vers les bruits qu’il entend.",
+  "sources": [
+   "mu_horse_ears"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Ses oreilles sont toutes petites : elles perdent très peu de chaleur.",
+  "say": "Ses oreilles sont toutes petites : elles perdent très peu de chaleur.",
+  "sources": [
+   "mu_polar_bear_ears"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Ses pattes avant étaient plus longues que ses pattes arrière.",
+  "say": "Ses pattes avant étaient plus longues que ses pattes arrière.",
+  "sources": [
+   "mu_brachio_legs"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Ses plis gardent l’eau et la boue. Ça le tient au frais.",
+  "say": "Ses plis gardent l’eau et la boue. Ça le tient au frais.",
+  "sources": [
+   "mu_elephant_body"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Ses sabots sont comme tes ongles : ils poussent toute sa vie.",
+  "say": "Ses sabots sont comme tes ongles : ils poussent toute sa vie.",
+  "sources": [
+   "mu_horse_hooves"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Ses yeux sont bien plus perçants que les nôtres : il voit un poisson de très haut.",
+  "say": "Ses yeux sont bien plus perçants que les nôtres : il voit un poisson de très haut.",
+  "sources": [
+   "mu_eagle_head"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Ses yeux sont sur les côtés : il voit presque tout autour de lui.",
+  "say": "Ses yeux sont sur les côtés : il voit presque tout autour de lui.",
+  "sources": [
+   "mu_horse_head"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Seul le mâle a une grande crinière. Elle devient plus foncée quand il vieillit.",
+  "say": "Seul le mâle a une grande crinière. Elle devient plus foncée quand il vieillit.",
+  "sources": [
+   "mu_lion_mane"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Son dos est couvert de plaques dures, comme une armure.",
+  "say": "Son dos est couvert de plaques dures, comme une armure.",
+  "sources": [
+   "mu_crocodile_body"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Son dos est plus haut qu’un enfant de six ans.",
+  "say": "Son dos est plus haut qu’un enfant de six ans.",
+  "sources": [
+   "mu_horse_size"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Son long cou n’a que sept os, comme le tien. Mais ils sont immenses !",
+  "say": "Son long cou n’a que sept os, comme le tien. Mais ils sont immenses !",
+  "sources": [
+   "mu_giraffe_neck"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Son épaule arrive à la hauteur d’un enfant de six ans.",
+  "say": "Son épaule arrive à la hauteur d’un enfant de six ans.",
+  "sources": [
+   "mu_lion_size"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Souffle bien fort sur les bougies !",
   "say": "Souffle bien fort sur les bougies !",
   "sources": [
    "mascot_say_party_blow"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Sous ses poils blancs, sa peau est toute noire.",
+  "say": "Sous ses poils blancs, sa peau est toute noire.",
+  "sources": [
+   "mu_polar_bear_body"
   ]
  },
  {
@@ -38236,6 +41662,16 @@
   "say": "Sur l'île chaude, un chat fait la sieste sous un palmier.",
   "sources": [
    "story"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Sur la glace, le manchot glisse sur le ventre pour aller plus vite.",
+  "say": "Sur la glace, le manchot glisse sur le ventre pour aller plus vite.",
+  "sources": [
+   "dino_pen_2"
   ]
  },
  {
@@ -38446,6 +41882,16 @@
   "say": "Ton cerveau pense, et il commande tout ton corps.",
   "sources": [
    "body_say_brain"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Touche la flamme pour allumer les feux.",
+  "say": "Touche la flamme pour allumer les feux.",
+  "sources": [
+   "wing_fire"
   ]
  },
  {
@@ -38712,6 +42158,16 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Un chiot dort beaucoup : jusqu’à dix-huit heures par jour !",
+  "say": "Un chiot dort beaucoup : jusqu’à dix-huit heures par jour !",
+  "sources": [
+   "dino_pup_4"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Un coquillage fredonne tout bas, pour lui tout seul.",
   "say": "Un coquillage fredonne tout bas, pour lui tout seul.",
   "sources": [
@@ -38732,6 +42188,16 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Un petit dragon est enfermé ! Crache du feu pour le libérer.",
+  "say": "Un petit dragon est enfermé ! Crache du feu pour le libérer.",
+  "sources": [
+   "wing_cage"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Un porcelet cherche sa maman",
   "say": "Un porcelet cherche sa maman.",
   "sources": [
@@ -38746,6 +42212,16 @@
   "say": "Un poulain cherche sa maman.",
   "sources": [
    "find_mama_named:baby_horse"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Un poulain sait se lever environ une heure après sa naissance.",
+  "say": "Un poulain sait se lever environ une heure après sa naissance.",
+  "sources": [
+   "mu_horse_body"
   ]
  },
  {
@@ -39436,6 +42912,16 @@
   "say": "« Un hibou l'a emportée dans la tour. Ou bien une souris, à la cave ? ».",
   "sources": [
    "story"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "À elle seule, sa carapace peut mesurer plus d’un mètre.",
+  "say": "À elle seule, sa carapace peut mesurer plus d’un mètre.",
+  "sources": [
+   "mu_turtle_size"
   ]
  },
  {
@@ -41418,6 +44904,16 @@
   "lang": "it",
   "voice": "soft",
   "kind": "name",
+  "text": "Cagnolino",
+  "say": "Cagnolino.",
+  "sources": [
+   "dino_pup"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
   "text": "Calciatore",
   "say": "Calciatore.",
   "sources": [
@@ -42288,7 +45784,8 @@
   "say": "Gatto.",
   "sources": [
    "animal_cat",
-   "animals:cat"
+   "animals:cat",
+   "dino_cat"
   ]
  },
  {
@@ -42670,6 +46167,16 @@
   "lang": "it",
   "voice": "soft",
   "kind": "name",
+  "text": "Il brachiosauro",
+  "say": "Il brachiosauro.",
+  "sources": [
+   "mu_brachio"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
   "text": "Il castello",
   "say": "Il castello.",
   "sources": [
@@ -42680,10 +46187,30 @@
   "lang": "it",
   "voice": "soft",
   "kind": "name",
+  "text": "Il cavallo",
+  "say": "Il cavallo.",
+  "sources": [
+   "mu_horse"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
   "text": "Il cervello",
   "say": "Il cervello.",
   "sources": [
    "body_brain"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Il coccodrillo del Nilo",
+  "say": "Il coccodrillo del Nilo.",
+  "sources": [
+   "mu_crocodile"
   ]
  },
  {
@@ -42750,6 +46277,16 @@
   "lang": "it",
   "voice": "soft",
   "kind": "name",
+  "text": "Il grande squalo bianco",
+  "say": "Il grande squalo bianco.",
+  "sources": [
+   "mu_shark"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
   "text": "Il lampadario",
   "say": "Il lampadario.",
   "sources": [
@@ -42764,6 +46301,16 @@
   "say": "Il lavandino.",
   "sources": [
    "house_w_sink"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Il leone",
+  "say": "Il leone.",
+  "sources": [
+   "mu_lion"
   ]
  },
  {
@@ -42804,6 +46351,16 @@
   "say": "Il pianoforte.",
   "sources": [
    "house_w_piano"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Il pinguino imperatore",
+  "say": "Il pinguino imperatore.",
+  "sources": [
+   "mu_penguin"
   ]
  },
  {
@@ -42864,6 +46421,16 @@
   "say": "Il tavolo.",
   "sources": [
    "house_w_table"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Il tirannosauro",
+  "say": "Il tirannosauro.",
+  "sources": [
+   "mu_trex"
   ]
  },
  {
@@ -43163,6 +46730,16 @@
   "lang": "it",
   "voice": "soft",
   "kind": "name",
+  "text": "La giraffa",
+  "say": "La giraffa.",
+  "sources": [
+   "mu_giraffe"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
   "text": "La lampada",
   "say": "La lampada.",
   "sources": [
@@ -43197,6 +46774,16 @@
   "say": "La lavatrice.",
   "sources": [
    "house_w_washer"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
+  "text": "La megattera",
+  "say": "La megattera.",
+  "sources": [
+   "mu_humpback"
   ]
  },
  {
@@ -43267,6 +46854,26 @@
   "say": "La scala grande.",
   "sources": [
    "cube_plan_steps"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
+  "text": "La tartaruga verde",
+  "say": "La tartaruga verde.",
+  "sources": [
+   "mu_turtle"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
+  "text": "La tigre",
+  "say": "La tigre.",
+  "sources": [
+   "mu_tiger"
   ]
  },
  {
@@ -43476,6 +47083,26 @@
   "lang": "it",
   "voice": "soft",
   "kind": "name",
+  "text": "L’aquila di mare testabianca",
+  "say": "L’aquila di mare testabianca.",
+  "sources": [
+   "mu_eagle"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
+  "text": "L’elefante africano",
+  "say": "L’elefante africano.",
+  "sources": [
+   "mu_elephant"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
   "text": "L’esofago",
   "say": "L’esofago.",
   "sources": [
@@ -43490,6 +47117,16 @@
   "say": "L’intestino.",
   "sources": [
    "body_intestine"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
+  "text": "L’orso polare",
+  "say": "L’orso polare.",
+  "sources": [
+   "mu_polar_bear"
   ]
  },
  {
@@ -45023,6 +48660,16 @@
   "sources": [
    "animal_tiger",
    "animals:tiger"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Tigrotto",
+  "say": "Tigrotto.",
+  "sources": [
+   "dino_tig"
   ]
  },
  {
@@ -47220,7 +50867,8 @@
   "text": "pinguino",
   "say": "pinguino.",
   "sources": [
-   "animals:penguin"
+   "animals:penguin",
+   "dino_pen"
   ]
  },
  {
@@ -47907,6 +51555,16 @@
   "lang": "it",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Accendi il grande fuoco!",
+  "say": "Accendi il grande fuoco!",
+  "sources": [
+   "wing_beacon"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Adesso hai una chiave, e degli amici per sempre.",
   "say": "Adesso hai una chiave, e degli amici per sempre.",
   "sources": [
@@ -48037,6 +51695,16 @@
   "lang": "it",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Alcuni cani aiutano i soccorritori a trovare le persone perse nella neve.",
+  "say": "Alcuni cani aiutano i soccorritori a trovare le persone perse nella neve.",
+  "sources": [
+   "dino_pup_3"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Allinea gli elefanti!",
   "say": "Allinea gli elefanti!",
   "sources": [
@@ -48131,6 +51799,16 @@
   "say": "All’inizio le sue corna erano piccolissime. Sono cresciute con lui!",
   "sources": [
    "dino_tri_4"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Anche la sua pelle è a strisce, sotto il pelo.",
+  "say": "Anche la sua pelle è a strisce, sotto il pelo.",
+  "sources": [
+   "mu_tiger_body"
   ]
  },
  {
@@ -48267,6 +51945,26 @@
   "lang": "it",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Cammina in punta di piedi, con un cuscino morbido sotto il tallone.",
+  "say": "Cammina in punta di piedi, con un cuscino morbido sotto il tallone.",
+  "sources": [
+   "mu_elephant_feet"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Camminava su due zampe, come gli uccelli, suoi cugini.",
+  "say": "Camminava su due zampe, come gli uccelli, suoi cugini.",
+  "sources": [
+   "mu_trex_legs"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Camminava su quattro zampe, come un elefante.",
   "say": "Camminava su quattro zampe, come un elefante.",
   "sources": [
@@ -48367,6 +52065,26 @@
   "lang": "it",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Con il lungo collo mangiava le foglie in cima agli alberi.",
+  "say": "Con il lungo collo mangiava le foglie in cima agli alberi.",
+  "sources": [
+   "mu_brachio_neck"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Con il naso trova le foche nascoste sotto la neve.",
+  "say": "Con il naso trova le foche nascoste sotto la neve.",
+  "sources": [
+   "mu_polar_bear_head"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Con la chiave, il gufo dondolava il suo nido!",
   "say": "Con la chiave, il gufo dondolava il suo nido!",
   "sources": [
@@ -48381,6 +52099,46 @@
   "say": "Con la chiave, il topo tagliava il formaggio!",
   "sources": [
    "story"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Con la coda scaccia le mosche.",
+  "say": "Con la coda scaccia le mosche.",
+  "sources": [
+   "mu_horse_tail"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Con la proboscide respira, annusa, afferra e aspira l’acqua.",
+  "say": "Con la proboscide respira, annusa, afferra e aspira l’acqua.",
+  "sources": [
+   "mu_elephant_trunk"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Con la testa alzata era alto come una casa di quattro piani.",
+  "say": "Con la testa alzata era alto come una casa di quattro piani.",
+  "sources": [
+   "mu_brachio_size"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Con le ali aperte è largo più di due metri.",
+  "say": "Con le ali aperte è largo più di due metri.",
+  "sources": [
+   "mu_eagle_wings"
   ]
  },
  {
@@ -48517,10 +52275,30 @@
   "lang": "it",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Costruisce un nido gigante, più largo del tuo letto.",
+  "say": "Costruisce un nido gigante, più largo del tuo letto.",
+  "sources": [
+   "mu_eagle_body"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Crea il ghiaccio!",
   "say": "Crea il ghiaccio!",
   "sources": [
    "wonder_ice"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Da adulta mangia soprattutto erba marina e alghe.",
+  "say": "Da adulta mangia soprattutto erba marina e alghe.",
+  "sources": [
+   "mu_turtle_head"
   ]
  },
  {
@@ -48541,6 +52319,16 @@
   "say": "Da grande era pesante come un elefante.",
   "sources": [
    "dino_tri_5"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Dal muso alla punta della coda può misurare tre metri.",
+  "say": "Dal muso alla punta della coda può misurare tre metri.",
+  "sources": [
+   "mu_tiger_size"
   ]
  },
  {
@@ -48711,6 +52499,16 @@
   "say": "Ehi! Cosa facciamo oggi?",
   "sources": [
    "mascot_say_hello3"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Era lungo dodici metri: tre auto in fila.",
+  "say": "Era lungo dodici metri: tre auto in fila.",
+  "sources": [
+   "mu_trex_size"
   ]
  },
  {
@@ -48897,6 +52695,46 @@
   "lang": "it",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Guarda: le sue ali aperte sono larghe quasi il doppio dell’altezza di un bambino.",
+  "say": "Guarda: le sue ali aperte sono larghe quasi il doppio dell’altezza di un bambino.",
+  "sources": [
+   "mu_eagle_size"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Ha circa trecento denti, su più file.",
+  "say": "Ha circa trecento denti, su più file.",
+  "sources": [
+   "mu_shark_head"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Ha dei cuscinetti morbidi sotto le zampe. Cammina senza fare rumore.",
+  "say": "Ha dei cuscinetti morbidi sotto le zampe. Cammina senza fare rumore.",
+  "sources": [
+   "mu_tiger_paws"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Ha gli occhi ai lati: vede quasi tutto intorno a sé.",
+  "say": "Ha gli occhi ai lati: vede quasi tutto intorno a sé.",
+  "sources": [
+   "mu_horse_head"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Hai vinto!",
   "say": "Hai vinto!",
   "sources": [
@@ -48911,6 +52749,16 @@
   "say": "Hi hi, mi fai il solletico!",
   "sources": [
    "mascot_say_touch1"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "I baffi lo aiutano a trovare la strada al buio.",
+  "say": "I baffi lo aiutano a trovare la strada al buio.",
+  "sources": [
+   "dino_cat_2"
   ]
  },
  {
@@ -48947,6 +52795,76 @@
   "lang": "it",
   "voice": "soft",
   "kind": "prompt",
+  "text": "I lunghi peli della coda scacciano le mosche.",
+  "say": "I lunghi peli della coda scacciano le mosche.",
+  "sources": [
+   "mu_giraffe_tail"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "I pinguini più grandi tengono l’uovo al caldo sulle zampe.",
+  "say": "I pinguini più grandi tengono l’uovo al caldo sulle zampe.",
+  "sources": [
+   "dino_pen_3"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "I pinguini si stringono l’uno all’altro per stare al caldo.",
+  "say": "I pinguini si stringono l’uno all’altro per stare al caldo.",
+  "sources": [
+   "mu_penguin_head"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "I suoi artigli si nascondono nelle zampe, come quelli del gatto.",
+  "say": "I suoi artigli si nascondono nelle zampe, come quelli del gatto.",
+  "sources": [
+   "mu_lion_paws"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "I suoi denti erano grandi come banane.",
+  "say": "I suoi denti erano grandi come banane.",
+  "sources": [
+   "mu_trex_head"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "I suoi occhi vedono molto meglio dei nostri: scorge un pesce dall’alto.",
+  "say": "I suoi occhi vedono molto meglio dei nostri: scorge un pesce dall’alto.",
+  "sources": [
+   "mu_eagle_head"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "I suoi zoccoli sono come le tue unghie: crescono sempre.",
+  "say": "I suoi zoccoli sono come le tue unghie: crescono sempre.",
+  "sources": [
+   "mu_horse_hooves"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Il Sole è una stella. Ci dà la sua luce e il suo calore.",
   "say": "Il Sole è una stella. Ci dà la sua luce e il suo calore.",
   "sources": [
@@ -48961,6 +52879,16 @@
   "say": "Il blu e il giallo fanno il verde!",
   "sources": [
    "fact_green"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Il cane ha un super naso: può seguire un odore molto lontano.",
+  "say": "Il cane ha un super naso: può seguire un odore molto lontano.",
+  "sources": [
+   "dino_pup_2"
   ]
  },
  {
@@ -49107,6 +53035,36 @@
   "lang": "it",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Il gatto salta molto in alto: cinque volte la sua altezza!",
+  "say": "Il gatto salta molto in alto: cinque volte la sua altezza!",
+  "sources": [
+   "dino_cat_3"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Il gatto si lava con la lingua, ruvida come una spazzolina.",
+  "say": "Il gatto si lava con la lingua, ruvida come una spazzolina.",
+  "sources": [
+   "dino_cat_4"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Il gatto spesso fa le fusa quando sta bene.",
+  "say": "Il gatto spesso fa le fusa quando sta bene.",
+  "sources": [
+   "dino_cat_1"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Il giocattolo è leggero: galleggia!",
   "say": "Il giocattolo è leggero: galleggia!",
   "sources": [
@@ -49127,10 +53085,30 @@
   "lang": "it",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Il guscio fa parte del suo corpo: non può toglierselo.",
+  "say": "Il guscio fa parte del suo corpo: non può toglierselo.",
+  "sources": [
+   "mu_turtle_shell"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Il mare diventa liscio come un lenzuolo. Le barche non si dondolano più.",
   "say": "Il mare diventa liscio come un lenzuolo. Le barche non si dondolano più.",
   "sources": [
    "story"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Il maschio canta lunghe canzoni sott’acqua.",
+  "say": "Il maschio canta lunghe canzoni sott’acqua.",
+  "sources": [
+   "mu_humpback_body"
   ]
  },
  {
@@ -49151,6 +53129,36 @@
   "say": "Il pacco oltre il mare.",
   "sources": [
    "story"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Il papà tiene l’uovo al caldo sui piedi per due mesi.",
+  "say": "Il papà tiene l’uovo al caldo sui piedi per due mesi.",
+  "sources": [
+   "mu_penguin_feet"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Il piccolo tiene spesso la coda della mamma per non perdersi.",
+  "say": "Il piccolo tiene spesso la coda della mamma per non perdersi.",
+  "sources": [
+   "mu_elephant_tail"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Il pinguino è un uccello che nuota molto bene, ma non vola.",
+  "say": "Il pinguino è un uccello che nuota molto bene, ma non vola.",
+  "sources": [
+   "dino_pen_1"
   ]
  },
  {
@@ -49427,6 +53435,36 @@
   "lang": "it",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Il suo lungo collo ha solo sette ossa, come il tuo. Ma sono enormi!",
+  "say": "Il suo lungo collo ha solo sette ossa, come il tuo. Ma sono enormi!",
+  "sources": [
+   "mu_giraffe_neck"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Il suo ruggito si sente fino a otto chilometri.",
+  "say": "Il suo ruggito si sente fino a otto chilometri.",
+  "sources": [
+   "mu_lion_head"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Il tigrotto resta con la mamma per circa due anni.",
+  "say": "Il tigrotto resta con la mamma per circa due anni.",
+  "sources": [
+   "dino_tig_4"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Il tuo cervello pensa e comanda tutto il corpo.",
   "say": "Il tuo cervello pensa e comanda tutto il corpo.",
   "sources": [
@@ -49451,6 +53489,26 @@
   "say": "Impariamo insieme. Riproviamo?",
   "sources": [
    "mascot_say_one1"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "In acqua è la coda robusta che lo spinge avanti.",
+  "say": "In acqua è la coda robusta che lo spinge avanti.",
+  "sources": [
+   "mu_crocodile_tail"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "In ogni protuberanza della testa c’è un pelo.",
+  "say": "In ogni protuberanza della testa c’è un pelo.",
+  "sources": [
+   "mu_humpback_head"
   ]
  },
  {
@@ -49617,6 +53675,26 @@
   "lang": "it",
   "voice": "soft",
   "kind": "prompt",
+  "text": "La coda batte da un lato all’altro per spingerlo avanti.",
+  "say": "La coda batte da un lato all’altro per spingerlo avanti.",
+  "sources": [
+   "mu_shark_tail"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "La coda pesante gli impediva di cadere in avanti.",
+  "say": "La coda pesante gli impediva di cadere in avanti.",
+  "sources": [
+   "mu_trex_tail"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "La luna ha srotolato una lunga scala d'argento.",
   "say": "La luna ha srotolato una lunga scala d'argento.",
   "sources": [
@@ -49657,6 +53735,36 @@
   "lang": "it",
   "voice": "soft",
   "kind": "prompt",
+  "text": "La lunga coda l’aiuta a stare in equilibrio quando gira veloce.",
+  "say": "La lunga coda l’aiuta a stare in equilibrio quando gira veloce.",
+  "sources": [
+   "mu_tiger_tail"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "La mamma depone le uova in una buca e poi le sorveglia.",
+  "say": "La mamma depone le uova in una buca e poi le sorveglia.",
+  "sources": [
+   "mu_crocodile_legs"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "La mamma torna a deporre le uova vicino alla spiaggia dove è nata.",
+  "say": "La mamma torna a deporre le uova vicino alla spiaggia dove è nata.",
+  "sources": [
+   "mu_turtle_tail"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "La mongolfiera si gonfia, tonda come un'arancia, e ti porta via.",
   "say": "La mongolfiera si gonfia, tonda come un'arancia, e ti porta via.",
   "sources": [
@@ -49681,6 +53789,16 @@
   "say": "La ninfea vive sull'acqua!",
   "sources": [
    "fact_lily"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "La parte di sotto della coda è unica, come le tue impronte digitali.",
+  "say": "La parte di sotto della coda è unica, come le tue impronte digitali.",
+  "sources": [
+   "mu_humpback_tail"
   ]
  },
  {
@@ -49847,6 +53965,16 @@
   "lang": "it",
   "voice": "soft",
   "kind": "prompt",
+  "text": "La sua lingua è viola e lunga come il tuo braccio.",
+  "say": "La sua lingua è viola e lunga come il tuo braccio.",
+  "sources": [
+   "mu_giraffe_head"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "La sua luce non abbaglia. Fa compagnia, e basta.",
   "say": "La sua luce non abbaglia. Fa compagnia, e basta.",
   "sources": [
@@ -49877,10 +54005,80 @@
   "lang": "it",
   "voice": "soft",
   "kind": "prompt",
+  "text": "La sua schiena è coperta di placche dure, come un’armatura.",
+  "say": "La sua schiena è coperta di placche dure, come un’armatura.",
+  "sources": [
+   "mu_crocodile_body"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "La sua schiena è più alta di un bambino di sei anni.",
+  "say": "La sua schiena è più alta di un bambino di sei anni.",
+  "sources": [
+   "mu_horse_size"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "La sua spalla è alta come un bambino di sei anni.",
+  "say": "La sua spalla è alta come un bambino di sei anni.",
+  "sources": [
+   "mu_lion_size"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "La sua testa era minuscola rispetto al corpo.",
+  "say": "La sua testa era minuscola rispetto al corpo.",
+  "sources": [
+   "mu_brachio_head"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "La sua testa era piccolissima per un corpo così grande.",
   "say": "La sua testa era piccolissima per un corpo così grande.",
   "sources": [
    "dino_dip_6"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "La testa e la coda diventano bianche verso i cinque anni.",
+  "say": "La testa e la coda diventano bianche verso i cinque anni.",
+  "sources": [
+   "mu_eagle_tail"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "La tigre adora l’acqua e nuota molto bene.",
+  "say": "La tigre adora l’acqua e nuota molto bene.",
+  "sources": [
+   "dino_tig_3"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "La tigre è il felino più grande del mondo.",
+  "say": "La tigre è il felino più grande del mondo.",
+  "sources": [
+   "dino_tig_1"
   ]
  },
  {
@@ -50107,6 +54305,16 @@
   "lang": "it",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Le pinne lo guidano, come le ali di un aereo.",
+  "say": "Le pinne lo guidano, come le ali di un aereo.",
+  "sources": [
+   "mu_shark_fins"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Le stelle abbassano la loro luce, una dopo l'altra.",
   "say": "Le stelle abbassano la loro luce, una dopo l'altra.",
   "sources": [
@@ -50121,6 +54329,116 @@
   "say": "Le stelle sono così vicine che si possono contare sulle dita.",
   "sources": [
    "story"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Le sue ali non servono per volare, ma per nuotare.",
+  "say": "Le sue ali non servono per volare, ma per nuotare.",
+  "sources": [
+   "mu_penguin_wings"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Le sue braccia erano piccolissime, ma molto forti.",
+  "say": "Le sue braccia erano piccolissime, ma molto forti.",
+  "sources": [
+   "mu_trex_arms"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Le sue grandi orecchie sono come ventagli: lo rinfrescano.",
+  "say": "Le sue grandi orecchie sono come ventagli: lo rinfrescano.",
+  "sources": [
+   "mu_elephant_ears"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Le sue grandi zampe sono remi in acqua e racchette sulla neve.",
+  "say": "Le sue grandi zampe sono remi in acqua e racchette sulla neve.",
+  "sources": [
+   "mu_polar_bear_paws"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Le sue orecchie si girano verso i rumori che sente.",
+  "say": "Le sue orecchie si girano verso i rumori che sente.",
+  "sources": [
+   "mu_horse_ears"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Le sue orecchie sono piccolissime: perdono pochissimo calore.",
+  "say": "Le sue orecchie sono piccolissime: perdono pochissimo calore.",
+  "sources": [
+   "mu_polar_bear_ears"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Le sue pinne sono come due lunghi remi.",
+  "say": "Le sue pinne sono come due lunghi remi.",
+  "sources": [
+   "mu_turtle_flippers"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Le sue pinne sono le più lunghe di tutte le balene: quasi cinque metri!",
+  "say": "Le sue pinne sono le più lunghe di tutte le balene: quasi cinque metri!",
+  "sources": [
+   "mu_humpback_fins"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Le sue rughe trattengono acqua e fango. Così sta al fresco.",
+  "say": "Le sue rughe trattengono acqua e fango. Così sta al fresco.",
+  "sources": [
+   "mu_elephant_body"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Le zampe davanti erano più lunghe di quelle dietro.",
+  "say": "Le zampe davanti erano più lunghe di quelle dietro.",
+  "sources": [
+   "mu_brachio_legs"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Le zanne sono due denti lunghissimi. Crescono per tutta la vita.",
+  "say": "Le zanne sono due denti lunghissimi. Crescono per tutta la vita.",
+  "sources": [
+   "mu_elephant_tusks"
   ]
  },
  {
@@ -50347,6 +54665,16 @@
   "lang": "it",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Nasceva da un uovo, come tutti i dinosauri.",
+  "say": "Nasceva da un uovo, come tutti i dinosauri.",
+  "sources": [
+   "mu_brachio_tail"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Nei polmoni, l’aria che respiri passa nel sangue.",
   "say": "Nei polmoni, l’aria che respiri passa nel sangue.",
   "sources": [
@@ -50367,10 +54695,30 @@
   "lang": "it",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Nessuna giraffa ha le stesse macchie di un’altra.",
+  "say": "Nessuna giraffa ha le stesse macchie di un’altra.",
+  "sources": [
+   "mu_giraffe_body"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Nessuno risponde, e il portone è chiuso a chiave.",
   "say": "Nessuno risponde, e il portone è chiuso a chiave.",
   "sources": [
    "story"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Nessuno sa di che colore fosse, né che verso facesse.",
+  "say": "Nessuno sa di che colore fosse, né che verso facesse.",
+  "sources": [
+   "mu_trex_body"
   ]
  },
  {
@@ -50411,6 +54759,16 @@
   "say": "Non ha ancora proprio sonno. Ha voglia di fare due passi, piano piano.",
   "sources": [
    "story"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Non ha ossa: il suo scheletro è di cartilagine, come la punta del tuo orecchio.",
+  "say": "Non ha ossa: il suo scheletro è di cartilagine, come la punta del tuo orecchio.",
+  "sources": [
+   "mu_shark_body"
   ]
  },
  {
@@ -50617,6 +54975,26 @@
   "lang": "it",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Ogni tigre ha le sue strisce. Non ce ne sono due uguali!",
+  "say": "Ogni tigre ha le sue strisce. Non ce ne sono due uguali!",
+  "sources": [
+   "dino_tig_2"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Ogni tigre ha le sue strisce. Non ce ne sono due uguali.",
+  "say": "Ogni tigre ha le sue strisce. Non ce ne sono due uguali.",
+  "sources": [
+   "mu_tiger_head"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Oh! Stavo sognando!",
   "say": "Oh! Stavo sognando!",
   "sources": [
@@ -50671,6 +55049,36 @@
   "say": "Passa il dito sulle fiamme!",
   "sources": [
    "mascot_say_party_finger"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Passa per la porta…",
+  "say": "Passa per la porta…",
+  "sources": [
+   "wing_door"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Per bere deve allargare le sue lunghe zampe.",
+  "say": "Per bere deve allargare le sue lunghe zampe.",
+  "sources": [
+   "mu_giraffe_legs"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Pesava quanto diversi elefanti.",
+  "say": "Pesava quanto diversi elefanti.",
+  "sources": [
+   "mu_brachio_body"
   ]
  },
  {
@@ -50897,6 +55305,16 @@
   "lang": "it",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Può dormire in piedi senza cadere.",
+  "say": "Può dormire in piedi senza cadere.",
+  "sources": [
+   "mu_horse_legs"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Qual è andata più lontano?",
   "say": "Qual è andata più lontano?",
   "sources": [
@@ -50927,6 +55345,16 @@
   "lang": "it",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Quando fa molto freddo, i pinguini si stringono tutti insieme.",
+  "say": "Quando fa molto freddo, i pinguini si stringono tutti insieme.",
+  "sources": [
+   "dino_pen_4"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Quando il coperchio si apre, suona tre note, leggere come gocce d'acqua.",
   "say": "Quando il coperchio si apre, suona tre note, leggere come gocce d'acqua.",
   "sources": [
@@ -50937,10 +55365,30 @@
   "lang": "it",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Quando perde un dente, ne cresce un altro al suo posto.",
+  "say": "Quando perde un dente, ne cresce un altro al suo posto.",
+  "sources": [
+   "mu_crocodile_head"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Quando sfiora una guancia, i pensieri volano via.",
   "say": "Quando sfiora una guancia, i pensieri volano via.",
   "sources": [
    "story"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Quando un cane scodinzola, spesso è contento.",
+  "say": "Quando un cane scodinzola, spesso è contento.",
+  "sources": [
+   "dino_pup_1"
   ]
  },
  {
@@ -51247,6 +55695,16 @@
   "lang": "it",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Si tuffa a più di cinquecento metri di profondità.",
+  "say": "Si tuffa a più di cinquecento metri di profondità.",
+  "sources": [
+   "mu_penguin_body"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Soffia forte sulle candeline!",
   "say": "Soffia forte sulle candeline!",
   "sources": [
@@ -51257,10 +55715,40 @@
   "lang": "it",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Solo il guscio può essere lungo più di un metro.",
+  "say": "Solo il guscio può essere lungo più di un metro.",
+  "sources": [
+   "mu_turtle_size"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Solo il maschio ha una grande criniera. Diventa più scura quando invecchia.",
+  "say": "Solo il maschio ha una grande criniera. Diventa più scura quando invecchia.",
+  "sources": [
+   "mu_lion_mane"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Sopra le nuvole, le pecore dormono.",
   "say": "Sopra le nuvole, le pecore dormono.",
   "sources": [
    "story"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Sotto il pelo bianco la sua pelle è tutta nera.",
+  "say": "Sotto il pelo bianco la sua pelle è tutta nera.",
+  "sources": [
+   "mu_polar_bear_body"
   ]
  },
  {
@@ -51391,6 +55879,16 @@
   "say": "Su, giù, su, giù! I pesci saltano insieme a te.",
   "sources": [
    "story"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Sul ghiaccio il pinguino scivola sulla pancia per andare più veloce.",
+  "say": "Sul ghiaccio il pinguino scivola sulla pancia per andare più veloce.",
+  "sources": [
+   "dino_pen_2"
   ]
  },
  {
@@ -51547,10 +56045,30 @@
   "lang": "it",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Tieni giù il dito: il tuo drago batte le ali. Scorri per girare.",
+  "say": "Tieni giù il dito: il tuo drago batte le ali. Scorri per girare.",
+  "sources": [
+   "wing_how"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Tieni premuto per svuotare la scatola",
   "say": "Tieni premuto per svuotare la scatola.",
   "sources": [
    "matter_empty_how"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Tocca la fiamma per accendere i fuochi.",
+  "say": "Tocca la fiamma per accendere i fuochi.",
+  "sources": [
+   "wing_fire"
   ]
  },
  {
@@ -51737,6 +56255,26 @@
   "lang": "it",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Un cucciolo dorme tanto: fino a diciotto ore al giorno!",
+  "say": "Un cucciolo dorme tanto: fino a diciotto ore al giorno!",
+  "sources": [
+   "dino_pup_4"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Un draghetto è intrappolato! Sputa fuoco per liberarlo.",
+  "say": "Un draghetto è intrappolato! Sputa fuoco per liberarlo.",
+  "sources": [
+   "wing_cage"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Un elefantino cerca la mamma",
   "say": "Un elefantino cerca la mamma.",
   "sources": [
@@ -51811,6 +56349,16 @@
   "say": "Un puledro cerca la mamma.",
   "sources": [
    "find_mama_named:baby_horse"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Un puledro sa alzarsi circa un’ora dopo la nascita.",
+  "say": "Un puledro sa alzarsi circa un’ora dopo la nascita.",
+  "sources": [
+   "mu_horse_body"
   ]
  },
  {
@@ -52537,6 +57085,16 @@
   "lang": "it",
   "voice": "soft",
   "kind": "prompt",
+  "text": "È alto più di tre metri alla spalla: quasi tre bambini in piedi uno sull’altro.",
+  "say": "È alto più di tre metri alla spalla: quasi tre bambini in piedi uno sull’altro.",
+  "sources": [
+   "mu_elephant_size"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "È così leggera che basta un soffio per portarla.",
   "say": "È così leggera che basta un soffio per portarla.",
   "sources": [
@@ -52557,10 +57115,90 @@
   "lang": "it",
   "voice": "soft",
   "kind": "prompt",
+  "text": "È il pinguino più grande: quasi alto come un bambino di sei anni.",
+  "say": "È il pinguino più grande: quasi alto come un bambino di sei anni.",
+  "sources": [
+   "mu_penguin_size"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "È libero! Viene con noi.",
+  "say": "È libero! Viene con noi.",
+  "sources": [
+   "wing_free"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "È lunga come tre o quattro auto in fila.",
+  "say": "È lunga come tre o quattro auto in fila.",
+  "sources": [
+   "mu_humpback_size"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "È l’animale più alto del mondo. Potrebbe guardare dalla finestra del primo piano!",
+  "say": "È l’animale più alto del mondo. Potrebbe guardare dalla finestra del primo piano!",
+  "sources": [
+   "mu_giraffe_size"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "È l’orso più grande del mondo. In piedi può arrivare a tre metri.",
+  "say": "È l’orso più grande del mondo. In piedi può arrivare a tre metri.",
+  "sources": [
+   "mu_polar_bear_size"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "È l’unico felino con un ciuffo in fondo alla coda.",
+  "say": "È l’unico felino con un ciuffo in fondo alla coda.",
+  "sources": [
+   "mu_lion_tail"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "È per qualcuno che abita dove finisce il mare. Si parte!",
   "say": "È per qualcuno che abita dove finisce il mare. Si parte!",
   "sources": [
    "story"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "È più lungo dell’auto!",
+  "say": "È più lungo dell’auto!",
+  "sources": [
+   "mu_shark_size"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "È più lungo di una piccola auto.",
+  "say": "È più lungo di una piccola auto.",
+  "sources": [
+   "mu_crocodile_size"
   ]
  },
  {
@@ -52581,6 +57219,16 @@
   "say": "È troppo.",
   "sources": [
    "maths_too_much"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "È un campione del pisolino: può dormire venti ore al giorno.",
+  "say": "È un campione del pisolino: può dormire venti ore al giorno.",
+  "sources": [
+   "mu_lion_body"
   ]
  },
  {
@@ -54181,6 +58829,16 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "name",
+  "text": "Африканский слон",
+  "say": "Африканский слон.",
+  "sources": [
+   "mu_elephant"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
   "text": "Багамские Острова",
   "say": "Багамские Острова.",
   "sources": [
@@ -54282,6 +58940,16 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "name",
+  "text": "Белоголовый орлан",
+  "say": "Белоголовый орлан.",
+  "sources": [
+   "mu_eagle"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
   "text": "Белый",
   "say": "Белый.",
   "sources": [
@@ -54337,6 +59005,16 @@
   "say": "Боливия.",
   "sources": [
    "flag:bo"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Большая белая акула",
+  "say": "Большая белая акула.",
+  "sources": [
+   "mu_shark"
   ]
  },
  {
@@ -54407,7 +59085,8 @@
   "text": "Брахиозавр",
   "say": "Брахиозавр.",
   "sources": [
-   "dinos:brachiosaurus"
+   "dinos:brachiosaurus",
+   "mu_brachio"
   ]
  },
  {
@@ -54812,6 +59491,16 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "name",
+  "text": "Горбатый кит",
+  "say": "Горбатый кит.",
+  "sources": [
+   "mu_humpback"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
   "text": "Гренада",
   "say": "Гренада.",
   "sources": [
@@ -55096,6 +59785,16 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "name",
+  "text": "Зелёная морская черепаха",
+  "say": "Зелёная морская черепаха.",
+  "sources": [
+   "mu_turtle"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
   "text": "Зелёный",
   "say": "Зелёный.",
   "sources": [
@@ -55161,6 +59860,16 @@
   "say": "Израиль.",
   "sources": [
    "flag:il"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Императорский пингвин",
+  "say": "Императорский пингвин.",
+  "sources": [
+   "mu_penguin"
   ]
  },
  {
@@ -55666,6 +60375,16 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "name",
+  "text": "Кот",
+  "say": "Кот.",
+  "sources": [
+   "dino_cat"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
   "text": "Кот-д’Ивуар",
   "say": "Кот-д’Ивуар.",
   "sources": [
@@ -55894,7 +60613,8 @@
   "say": "Лев.",
   "sources": [
    "animal_lion",
-   "animals:lion"
+   "animals:lion",
+   "mu_lion"
   ]
  },
  {
@@ -56016,7 +60736,8 @@
   "say": "Лошадь.",
   "sources": [
    "animal_horse",
-   "animals:horse"
+   "animals:horse",
+   "mu_horse"
   ]
  },
  {
@@ -56503,6 +61224,16 @@
   "say": "Никарагуа.",
   "sources": [
    "flag:ni"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Нильский крокодил",
+  "say": "Нильский крокодил.",
+  "sources": [
+   "mu_crocodile"
   ]
  },
  {
@@ -57799,7 +62530,18 @@
   "say": "Тигр.",
   "sources": [
    "animal_tiger",
-   "animals:tiger"
+   "animals:tiger",
+   "mu_tiger"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Тигрёнок",
+  "say": "Тигрёнок.",
+  "sources": [
+   "dino_tig"
   ]
  },
  {
@@ -57809,7 +62551,8 @@
   "text": "Тираннозавр",
   "say": "Тираннозавр.",
   "sources": [
-   "dinos:trex"
+   "dinos:trex",
+   "mu_trex"
   ]
  },
  {
@@ -58397,6 +63140,16 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "name",
+  "text": "Щенок",
+  "say": "Щенок.",
+  "sources": [
+   "dino_pup"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
   "text": "Эквадор",
   "say": "Эквадор.",
   "sources": [
@@ -58711,7 +63464,8 @@
   "text": "белый медведь",
   "say": "белый медведь.",
   "sources": [
-   "animals:polar_bear"
+   "animals:polar_bear",
+   "mu_polar_bear"
   ]
  },
  {
@@ -59231,7 +63985,8 @@
   "text": "жираф",
   "say": "жираф.",
   "sources": [
-   "animals:giraffe"
+   "animals:giraffe",
+   "mu_giraffe"
   ]
  },
  {
@@ -60271,7 +65026,8 @@
   "text": "пингвин",
   "say": "пингвин.",
   "sources": [
-   "animals:penguin"
+   "animals:penguin",
+   "dino_pen"
   ]
  },
  {
@@ -61158,6 +65914,16 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Большая грива есть только у самца. С возрастом она темнеет.",
+  "say": "Большая грива есть только у самца. С возрастом она темнеет.",
+  "sources": [
+   "mu_lion_mane"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Большая туча ворчит, и начинается дождь.",
   "say": "Большая туча ворчит, и начинается дождь.",
   "sources": [
@@ -61198,10 +65964,50 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "prompt",
+  "text": "В воде его толкает вперёд сильный хвост.",
+  "say": "В воде его толкает вперёд сильный хвост.",
+  "sources": [
+   "mu_crocodile_tail"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "В доме тихо. За окном ночь открывается, как книга.",
   "say": "В доме тихо. За окном ночь открывается, как книга.",
   "sources": [
    "story"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "В его складках остаются вода и грязь. Так ему не жарко.",
+  "say": "В его складках остаются вода и грязь. Так ему не жарко.",
+  "sources": [
+   "mu_elephant_body"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "В её длинной шее всего семь костей, как и в твоей. Но они огромные!",
+  "say": "В её длинной шее всего семь костей, как и в твоей. Но они огромные!",
+  "sources": [
+   "mu_giraffe_neck"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "В каждом бугорке на его голове есть волосок.",
+  "say": "В каждом бугорке на его голове есть волосок.",
+  "sources": [
+   "mu_humpback_head"
   ]
  },
  {
@@ -61402,6 +66208,16 @@
   "say": "Вечером замок зажигается, окошко за окошком.",
   "sources": [
    "story"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Взрослая черепаха ест в основном морскую траву и водоросли.",
+  "say": "Взрослая черепаха ест в основном морскую траву и водоросли.",
+  "sources": [
+   "mu_turtle_head"
   ]
  },
  {
@@ -61638,6 +66454,16 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Глаза у неё по бокам: она видит почти всё вокруг.",
+  "say": "Глаза у неё по бокам: она видит почти всё вокруг.",
+  "sources": [
+   "mu_horse_head"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Горы",
   "say": "Горы.",
   "sources": [
@@ -61708,10 +66534,60 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Двух жирафов с одинаковыми пятнами не бывает.",
+  "say": "Двух жирафов с одинаковыми пятнами не бывает.",
+  "sources": [
+   "mu_giraffe_body"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Держи палец на экране: дракон машет крыльями. Веди пальцем, чтобы повернуть.",
+  "say": "Держи палец на экране: дракон машет крыльями. Веди пальцем, чтобы повернуть.",
+  "sources": [
+   "wing_how"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Держи палец, чтобы опустошить коробку",
   "say": "Держи палец, чтобы опустошить коробку.",
   "sources": [
    "matter_empty_how"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Длинной шеей он доставал листья на самых верхушках деревьев.",
+  "say": "Длинной шеей он доставал листья на самых верхушках деревьев.",
+  "sources": [
+   "mu_brachio_neck"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Длинный хвост помогает ему держать равновесие на быстрых поворотах.",
+  "say": "Длинный хвост помогает ему держать равновесие на быстрых поворотах.",
+  "sources": [
+   "mu_tiger_tail"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Длинными волосами на хвосте она отгоняет мух.",
+  "say": "Длинными волосами на хвосте она отгоняет мух.",
+  "sources": [
+   "mu_giraffe_tail"
   ]
  },
  {
@@ -61758,6 +66634,136 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Его бивни — это два очень длинных зуба. Они растут всю жизнь.",
+  "say": "Его бивни — это два очень длинных зуба. Они растут всю жизнь.",
+  "sources": [
+   "mu_elephant_tusks"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Его большие лапы — вёсла в воде и снегоступы на снегу.",
+  "say": "Его большие лапы — вёсла в воде и снегоступы на снегу.",
+  "sources": [
+   "mu_polar_bear_paws"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Его большие уши — как веера: они его охлаждают.",
+  "say": "Его большие уши — как веера: они его охлаждают.",
+  "sources": [
+   "mu_elephant_ears"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Его голова была крошечной по сравнению с телом.",
+  "say": "Его голова была крошечной по сравнению с телом.",
+  "sources": [
+   "mu_brachio_head"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Его голова и хвост белеют примерно в пять лет.",
+  "say": "Его голова и хвост белеют примерно в пять лет.",
+  "sources": [
+   "mu_eagle_tail"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Его зубы были размером с банан.",
+  "say": "Его зубы были размером с банан.",
+  "sources": [
+   "mu_trex_head"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Его когти прячутся в лапах, как у кошки.",
+  "say": "Его когти прячутся в лапах, как у кошки.",
+  "sources": [
+   "mu_lion_paws"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Его крылья не летают, а плавают.",
+  "say": "Его крылья не летают, а плавают.",
+  "sources": [
+   "mu_penguin_wings"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Его передние лапы были крошечные, но очень сильные.",
+  "say": "Его передние лапы были крошечные, но очень сильные.",
+  "sources": [
+   "mu_trex_arms"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Его передние ноги были длиннее задних.",
+  "say": "Его передние ноги были длиннее задних.",
+  "sources": [
+   "mu_brachio_legs"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Его плечо — на высоте роста шестилетнего ребёнка.",
+  "say": "Его плечо — на высоте роста шестилетнего ребёнка.",
+  "sources": [
+   "mu_lion_size"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Его рост в плечах больше трёх метров: это почти трое детей, стоящих друг на друге.",
+  "say": "Его рост в плечах больше трёх метров: это почти трое детей, стоящих друг на друге.",
+  "sources": [
+   "mu_elephant_size"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Его рык слышно за восемь километров.",
+  "say": "Его рык слышно за восемь километров.",
+  "sources": [
+   "mu_lion_head"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Его свет золотой и мягкий, как ложка мёда.",
   "say": "Его свет золотой и мягкий, как ложка мёда.",
   "sources": [
@@ -61772,6 +66778,16 @@
   "say": "Его свет не слепит глаза. С ним просто не одиноко.",
   "sources": [
    "story"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Его спина покрыта твёрдыми пластинами, как доспехами.",
+  "say": "Его спина покрыта твёрдыми пластинами, как доспехами.",
+  "sources": [
+   "mu_crocodile_body"
   ]
  },
  {
@@ -61988,6 +67004,26 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Её копыта — как твои ногти: они растут всю жизнь.",
+  "say": "Её копыта — как твои ногти: они растут всю жизнь.",
+  "sources": [
+   "mu_horse_hooves"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Её ласты — как два длинных весла.",
+  "say": "Её ласты — как два длинных весла.",
+  "sources": [
+   "mu_turtle_flippers"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Её песенка играет всё медленнее и медленнее.",
   "say": "Её песенка играет всё медленнее и медленнее.",
   "sources": [
@@ -61998,10 +67034,80 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Её плавники самые длинные среди китов: почти пять метров!",
+  "say": "Её плавники самые длинные среди китов: почти пять метров!",
+  "sources": [
+   "mu_humpback_fins"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Её спина выше шестилетнего ребёнка.",
+  "say": "Её спина выше шестилетнего ребёнка.",
+  "sources": [
+   "mu_horse_size"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Её уши поворачиваются туда, где слышен звук.",
+  "say": "Её уши поворачиваются туда, где слышен звук.",
+  "sources": [
+   "mu_horse_ears"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Её хвост бьёт из стороны в сторону и толкает вперёд.",
+  "say": "Её хвост бьёт из стороны в сторону и толкает вперёд.",
+  "sources": [
+   "mu_shark_tail"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Её язык фиолетовый и длинный, как твоя рука.",
+  "say": "Её язык фиолетовый и длинный, как твоя рука.",
+  "sources": [
+   "mu_giraffe_head"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Желудок месит яблоко, как тесто.",
   "say": "Желудок месит яблоко, как тесто.",
   "sources": [
    "body_say_stomach"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Жеребёнок встаёт на ноги примерно через час после рождения.",
+  "say": "Жеребёнок встаёт на ноги примерно через час после рождения.",
+  "sources": [
+   "mu_horse_body"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Зажги большой огонь!",
+  "say": "Зажги большой огонь!",
+  "sources": [
+   "wing_beacon"
   ]
  },
  {
@@ -62278,10 +67384,80 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Когда очень холодно, пингвины прижимаются друг к другу.",
+  "say": "Когда очень холодно, пингвины прижимаются друг к другу.",
+  "sources": [
+   "dino_pen_4"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Когда собака виляет хвостом, она часто радуется.",
+  "say": "Когда собака виляет хвостом, она часто радуется.",
+  "sources": [
+   "dino_pup_1"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Когда у него выпадает зуб, на его месте вырастает новый.",
+  "say": "Когда у него выпадает зуб, на его месте вырастает новый.",
+  "sources": [
+   "mu_crocodile_head"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Кожа под шерстью у него тоже полосатая.",
+  "say": "Кожа под шерстью у него тоже полосатая.",
+  "sources": [
+   "mu_tiger_body"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Кольца Сатурна состоят из бесчисленных кусочков льда.",
   "say": "Кольца Сатурна состоят из бесчисленных кусочков льда.",
   "sources": [
    "space_say_saturn"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Кот прыгает очень высоко: в пять раз выше себя!",
+  "say": "Кот прыгает очень высоко: в пять раз выше себя!",
+  "sources": [
+   "dino_cat_3"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Кот умывается языком, шершавым, как маленькая щётка.",
+  "say": "Кот умывается языком, шершавым, как маленькая щётка.",
+  "sources": [
+   "dino_cat_4"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Кот часто мурлычет, когда ему хорошо.",
+  "say": "Кот часто мурлычет, когда ему хорошо.",
+  "sources": [
+   "dino_cat_1"
   ]
  },
  {
@@ -62332,6 +67508,16 @@
   "say": "Лес.",
   "sources": [
    "story"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Лети в ворота…",
+  "say": "Лети в ворота…",
+  "sources": [
+   "wing_door"
   ]
  },
  {
@@ -62502,6 +67688,36 @@
   "say": "Маленькая лампа горит. В комнате тепло, и вокруг всё спокойно.",
   "sources": [
    "story"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Маленький дракон попал в ловушку! Дохни огнём, чтобы его освободить.",
+  "say": "Маленький дракон попал в ловушку! Дохни огнём, чтобы его освободить.",
+  "sources": [
+   "wing_cage"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Мама возвращается откладывать яйца туда, где родилась сама.",
+  "say": "Мама возвращается откладывать яйца туда, где родилась сама.",
+  "sources": [
+   "mu_turtle_tail"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Мама откладывает яйца в ямку, а потом охраняет их.",
+  "say": "Мама откладывает яйца в ямку, а потом охраняет их.",
+  "sources": [
+   "mu_crocodile_legs"
   ]
  },
  {
@@ -62878,6 +68094,16 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "prompt",
+  "text": "На лапах у него мягкие подушечки. Он ходит бесшумно.",
+  "say": "На лапах у него мягкие подушечки. Он ходит бесшумно.",
+  "sources": [
+   "mu_tiger_paws"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "На низкой ветке зайчик находит одеяло, лёгкое, как облако. Он набрасывает его на плечо.",
   "say": "На низкой ветке зайчик находит одеяло, лёгкое, как облако. Он набрасывает его на плечо.",
   "sources": [
@@ -63038,6 +68264,16 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Нажми на пламя, чтобы зажечь огни.",
+  "say": "Нажми на пламя, чтобы зажечь огни.",
+  "sources": [
+   "wing_fire"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Нажми на сияющего друга!",
   "say": "Нажми на сияющего друга!",
   "sources": [
@@ -63088,10 +68324,30 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Некоторые собаки помогают спасателям искать людей в снегу.",
+  "say": "Некоторые собаки помогают спасателям искать людей в снегу.",
+  "sources": [
+   "dino_pup_3"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Нептун — самая далёкая от Солнца планета. Там дуют самые сильные ветры.",
   "say": "Нептун — самая далёкая от Солнца планета. Там дуют самые сильные ветры.",
   "sources": [
    "space_say_neptune"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Никто не знает, какого он был цвета и какие звуки издавал.",
+  "say": "Никто не знает, какого он был цвета и какие звуки издавал.",
+  "sources": [
+   "mu_trex_body"
   ]
  },
  {
@@ -63288,6 +68544,16 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Носом он находит тюленей, спрятанных под снегом.",
+  "say": "Носом он находит тюленей, спрятанных под снегом.",
+  "sources": [
+   "mu_polar_bear_head"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Ну как я выгляжу?",
   "say": "Ну как я выгляжу?",
   "sources": [
@@ -63378,6 +68644,16 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Один только её панцирь бывает длиннее метра.",
+  "say": "Один только её панцирь бывает длиннее метра.",
+  "sources": [
+   "mu_turtle_size"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Одна ступенька, две ступеньки, три: ты почти у цели.",
   "say": "Одна ступенька, две ступеньки, три: ты почти у цели.",
   "sources": [
@@ -63418,10 +68694,70 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Он был длиной двенадцать метров: три машины подряд.",
+  "say": "Он был длиной двенадцать метров: три машины подряд.",
+  "sources": [
+   "mu_trex_size"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Он весил как несколько слонов.",
+  "say": "Он весил как несколько слонов.",
+  "sources": [
+   "mu_brachio_body"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Он видит гораздо лучше нас: замечает рыбу с большой высоты.",
+  "say": "Он видит гораздо лучше нас: замечает рыбу с большой высоты.",
+  "sources": [
+   "mu_eagle_head"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Он вылуплялся из яйца, как все динозавры.",
+  "say": "Он вылуплялся из яйца, как все динозавры.",
+  "sources": [
+   "mu_brachio_tail"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Он глотал листья не жуя!",
   "say": "Он глотал листья не жуя!",
   "sources": [
    "dino_dip_2"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Он длиннее маленькой машины.",
+  "say": "Он длиннее маленькой машины.",
+  "sources": [
+   "mu_crocodile_size"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Он длиной с три-четыре машины подряд.",
+  "say": "Он длиной с три-четыре машины подряд.",
+  "sources": [
+   "mu_humpback_size"
   ]
  },
  {
@@ -63488,6 +68824,16 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Он ныряет глубже чем на пятьсот метров.",
+  "say": "Он ныряет глубже чем на пятьсот метров.",
+  "sources": [
+   "mu_penguin_body"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Он подрос!",
   "say": "Он подрос!",
   "sources": [
@@ -63498,10 +68844,70 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Он свободен! Он летит с нами.",
+  "say": "Он свободен! Он летит с нами.",
+  "sources": [
+   "wing_free"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Он строит огромное гнездо, шире твоей кровати.",
+  "say": "Он строит огромное гнездо, шире твоей кровати.",
+  "sources": [
+   "mu_eagle_body"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Он ходил на двух ногах, как птицы — его родственники.",
+  "say": "Он ходил на двух ногах, как птицы — его родственники.",
+  "sources": [
+   "mu_trex_legs"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Он ходил на четырёх ногах, как слон.",
   "say": "Он ходил на четырёх ногах, как слон.",
   "sources": [
    "dino_dip_4"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Он ходит на цыпочках, а под пяткой у него мягкая подушка.",
+  "say": "Он ходит на цыпочках, а под пяткой у него мягкая подушка.",
+  "sources": [
+   "mu_elephant_feet"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Он чемпион по сну: может спать двадцать часов в сутки.",
+  "say": "Он чемпион по сну: может спать двадцать часов в сутки.",
+  "sources": [
+   "mu_lion_body"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Она длиннее машины!",
+  "say": "Она длиннее машины!",
+  "sources": [
+   "mu_shark_size"
   ]
  },
  {
@@ -63532,6 +68938,16 @@
   "say": "Она дышит медленно. Вечер пахнет травой и яблоками.",
   "sources": [
    "story"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Она может спать стоя и не падать.",
+  "say": "Она может спать стоя и не падать.",
+  "sources": [
+   "mu_horse_legs"
   ]
  },
  {
@@ -63578,6 +68994,16 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "prompt",
+  "text": "От носа до кончика хвоста он бывает длиной три метра.",
+  "say": "От носа до кончика хвоста он бывает длиной три метра.",
+  "sources": [
+   "mu_tiger_size"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Очень далеко звенит колокольчик, а потом замолкает.",
   "say": "Очень далеко звенит колокольчик, а потом замолкает.",
   "sources": [
@@ -63608,6 +69034,46 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Панцирь — это часть её тела: снять его нельзя.",
+  "say": "Панцирь — это часть её тела: снять его нельзя.",
+  "sources": [
+   "mu_turtle_shell"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Папа два месяца греет яйцо на своих лапах.",
+  "say": "Папа два месяца греет яйцо на своих лапах.",
+  "sources": [
+   "mu_penguin_feet"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Пингвин — это птица, которая отлично плавает, но не летает.",
+  "say": "Пингвин — это птица, которая отлично плавает, но не летает.",
+  "sources": [
+   "dino_pen_1"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Пингвины тесно прижимаются друг к другу, чтобы согреться.",
+  "say": "Пингвины тесно прижимаются друг к другу, чтобы согреться.",
+  "sources": [
+   "mu_penguin_head"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Пищевод сжимается и проталкивает кусочек в желудок.",
   "say": "Пищевод сжимается и проталкивает кусочек в желудок.",
   "sources": [
@@ -63618,10 +69084,40 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Плавники направляют её, как крылья — самолёт.",
+  "say": "Плавники направляют её, как крылья — самолёт.",
+  "sources": [
+   "mu_shark_fins"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "По льду пингвин скользит на животе, чтобы двигаться быстрее.",
+  "say": "По льду пингвин скользит на животе, чтобы двигаться быстрее.",
+  "sources": [
+   "dino_pen_2"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Победа!",
   "say": "Победа!",
   "sources": [
    "arena_won"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Под белой шерстью кожа у него чёрная.",
+  "say": "Под белой шерстью кожа у него чёрная.",
+  "sources": [
+   "mu_polar_bear_body"
   ]
  },
  {
@@ -64138,6 +69634,16 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Рисунок под его хвостом неповторим, как твои отпечатки пальцев.",
+  "say": "Рисунок под его хвостом неповторим, как твои отпечатки пальцев.",
+  "sources": [
+   "mu_humpback_tail"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Ручей напевает свою песенку, всё тише и тише.",
   "say": "Ручей напевает свою песенку, всё тише и тише.",
   "sources": [
@@ -64152,6 +69658,46 @@
   "say": "С днём рождения! У меня для тебя торт!",
   "sources": [
    "mascot_say_party_day"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "С поднятой головой он был высотой с четырёхэтажный дом.",
+  "say": "С поднятой головой он был высотой с четырёхэтажный дом.",
+  "sources": [
+   "mu_brachio_size"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "С раскрытыми крыльями он шире двух метров.",
+  "say": "С раскрытыми крыльями он шире двух метров.",
+  "sources": [
+   "mu_eagle_wings"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Самец поёт под водой длинные песни.",
+  "say": "Самец поёт под водой длинные песни.",
+  "sources": [
+   "mu_humpback_body"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Самые большие пингвины греют яйцо на своих лапах.",
+  "say": "Самые большие пингвины греют яйцо на своих лапах.",
+  "sources": [
+   "dino_pen_3"
   ]
  },
  {
@@ -64378,6 +69924,16 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Слонёнок часто держится за мамин хвост, чтобы не потеряться.",
+  "say": "Слонёнок часто держится за мамин хвост, чтобы не потеряться.",
+  "sources": [
+   "mu_elephant_tail"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Смотри под ноги!",
   "say": "Смотри под ноги!",
   "sources": [
@@ -64392,6 +69948,16 @@
   "say": "Смотри! Новый костюм!",
   "sources": [
    "mascot_say_costume_new"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Смотри: размах его крыльев почти вдвое больше роста ребёнка.",
+  "say": "Смотри: размах его крыльев почти вдвое больше роста ребёнка.",
+  "sources": [
+   "mu_eagle_size"
   ]
  },
  {
@@ -64652,6 +70218,36 @@
   "say": "Теперь ёжик укутан в одеяло. Виден только кончик его носа.",
   "sources": [
    "story"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Тигр — самая большая кошка в мире.",
+  "say": "Тигр — самая большая кошка в мире.",
+  "sources": [
+   "dino_tig_1"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Тигры любят воду и отлично плавают.",
+  "say": "Тигры любят воду и отлично плавают.",
+  "sources": [
+   "dino_tig_3"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Тигрёнок живёт с мамой около двух лет.",
+  "say": "Тигрёнок живёт с мамой около двух лет.",
+  "sources": [
+   "dino_tig_4"
   ]
  },
  {
@@ -65068,10 +70664,70 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Тяжёлый хвост не давал ему упасть вперёд.",
+  "say": "Тяжёлый хвост не давал ему упасть вперёд.",
+  "sources": [
+   "mu_trex_tail"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "У диплодока была очень-очень длинная шея.",
   "say": "У диплодока была очень-очень длинная шея.",
   "sources": [
    "dino_dip_1"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "У каждого тигра свои полоски. Двух одинаковых не бывает!",
+  "say": "У каждого тигра свои полоски. Двух одинаковых не бывает!",
+  "sources": [
+   "dino_tig_2"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "У каждого тигра свои полоски. Двух одинаковых не бывает.",
+  "say": "У каждого тигра свои полоски. Двух одинаковых не бывает.",
+  "sources": [
+   "mu_tiger_head"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "У неё нет костей: её скелет из хряща, как кончик твоего уха.",
+  "say": "У неё нет костей: её скелет из хряща, как кончик твоего уха.",
+  "sources": [
+   "mu_shark_body"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "У неё около трёхсот зубов в несколько рядов.",
+  "say": "У неё около трёхсот зубов в несколько рядов.",
+  "sources": [
+   "mu_shark_head"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "У собаки супернос: она может идти по запаху очень далеко.",
+  "say": "У собаки супернос: она может идти по запаху очень далеко.",
+  "sources": [
+   "dino_pup_2"
   ]
  },
  {
@@ -65128,6 +70784,16 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Усы помогают ему находить дорогу в темноте.",
+  "say": "Усы помогают ему находить дорогу в темноте.",
+  "sources": [
+   "dino_cat_2"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Ух ты! Обожаю свой домик!",
   "say": "Ух ты! Обожаю свой домик!",
   "sources": [
@@ -65138,10 +70804,50 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Уши у него маленькие, чтобы не терять тепло.",
+  "say": "Уши у него маленькие, чтобы не терять тепло.",
+  "sources": [
+   "mu_polar_bear_ears"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Хвостом она отгоняет мух.",
+  "say": "Хвостом она отгоняет мух.",
+  "sources": [
+   "mu_horse_tail"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Хи-хи, щекотно!",
   "say": "Хи-хи, щекотно!",
   "sources": [
    "mascot_say_touch1"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Хоботом он дышит, нюхает, хватает и набирает воду.",
+  "say": "Хоботом он дышит, нюхает, хватает и набирает воду.",
+  "sources": [
+   "mu_elephant_trunk"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Чтобы попить, ей приходится широко расставить длинные ноги.",
+  "say": "Чтобы попить, ей приходится широко расставить длинные ноги.",
+  "sources": [
+   "mu_giraffe_legs"
   ]
  },
  {
@@ -65218,6 +70924,16 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Щенок много спит: до восемнадцати часов в день!",
+  "say": "Щенок много спит: до восемнадцати часов в день!",
+  "sources": [
+   "dino_pup_4"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Щёлк! Большая дверь наконец открывается.",
   "say": "Щёлк! Большая дверь наконец открывается.",
   "sources": [
@@ -65268,10 +70984,50 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Это единственная кошка с кисточкой на конце хвоста.",
+  "say": "Это единственная кошка с кисточкой на конце хвоста.",
+  "sources": [
+   "mu_lion_tail"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Это крошечная звёздочка, и ей немножко холодно.",
   "say": "Это крошечная звёздочка, и ей немножко холодно.",
   "sources": [
    "story"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Это самое высокое животное в мире. Она могла бы заглянуть в окно второго этажа!",
+  "say": "Это самое высокое животное в мире. Она могла бы заглянуть в окно второго этажа!",
+  "sources": [
+   "mu_giraffe_size"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Это самый большой медведь в мире. Стоя он бывает высотой до трёх метров.",
+  "say": "Это самый большой медведь в мире. Стоя он бывает высотой до трёх метров.",
+  "sources": [
+   "mu_polar_bear_size"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Это самый большой пингвин: почти с шестилетнего ребёнка.",
+  "say": "Это самый большой пингвин: почти с шестилетнего ребёнка.",
+  "sources": [
+   "mu_penguin_size"
   ]
  },
  {
