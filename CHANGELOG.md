@@ -1,5 +1,10 @@
 # Nouveautés — GoodBrainRot
 
+## 7.5 — 2026-12-25
+- **Nouveau jeu, « Ailes de braise » : l'enfant vole sur le dos d'un dragon.** Huit pays à traverser, d'une vallée de grands ponts à une nuit d'îles volantes, avec leurs cascades, leur volcan, leur forêt géante et leur cité sous l'orage. Un doigt posé : il bat des ailes. On glisse : il tourne. On ne peut pas perdre.
+- **On vole et on apprend :** des portes portent un nombre ou une lettre, et la bonne donne un élan. En chemin, on allume des feux, on passe dans des anneaux et on libère un petit dragon qui vient voler avec nous.
+- **Les étoiles gagnées ouvrent** quatre autres dragons et les pays suivants. Le nid du dragon apparaît sur l'île des jeux.
+
 ## 7.4 — 2026-12-24
 - **« Un dinosaure à la maison » devient « Un ami à la maison » : quatre nouveaux compagnons.** Un chiot secouriste en uniforme, un chat, un manchot et un bébé tigre rejoignent les deux dinosaures. Ils sortent d'un carton ou d'un œuf, marchent dans la pièce, jouent, mangent ce qu'ils aiment et racontent un secret sur leur vie, avec la voix de l'appli.
 
