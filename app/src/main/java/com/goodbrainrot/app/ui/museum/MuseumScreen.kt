@@ -107,10 +107,9 @@ fun MuseumScreen(onBack: () -> Unit) {
     /** La phrase au bandeau ; dites une fois chacune. */
     var fact by remember { mutableStateOf<Int?>(null) }; val told = remember { HashSet<Int>() }
     val face = if (tablet) 84.dp else if (small) 52.dp else 60.dp; val tool = if (tablet) 84.dp else if (small) 56.dp else 64.dp
-    scene.offY = if (land) 0.08f else -0.08f; scene.freeH = if (land) 0.52f else 0.60f; scene.freeW = 0.94f
     // la place prise par la plaque et par les boutons, mesurée : l'animal se cadre dans ce qui reste
     val dp = LocalDensity.current.density; var full by remember { mutableStateOf(IntSize.Zero) }; var plaque by remember { mutableStateOf(Offset(64f * dp, 90f * dp)) }; var low by remember { mutableStateOf(0f) }
-    if (full.width > 0 && low > 0f && !sizes) scene.room = Room.of(full.width.toFloat(), full.height.toFloat(), land, plaque.x, plaque.y, low, dp)
+    if (full.width > 0 && low > 0f) scene.room = Room.of(full.width.toFloat(), full.height.toFloat(), land && !sizes, plaque.x, plaque.y, low, dp)
     DarkEdges(pick.place.water && !sizes)
 
     LaunchedEffect(pick, sizes) { fact = null; idle = 0f; scene.show(pick, sizes) }
@@ -161,7 +160,7 @@ fun MuseumScreen(onBack: () -> Unit) {
         // ---- la plaque : le nom, puis ce qu'on vient d'apprendre
         val side = land && !sizes; val room = if (side) Room.plaque(full.width / dp).dp else if (tablet) 620.dp else 470.dp
         if (shown) Column(Modifier.align(if (side) Alignment.TopStart else Alignment.TopCenter).padding(start = 64.dp, end = if (land) 64.dp else 12.dp).onGloballyPositioned { val b = it.boundsInWindow(); plaque = Offset(b.left, b.bottom) }.heightIn(min = 56.dp).widthIn(max = room), verticalArrangement = Arrangement.Center, horizontalAlignment = if (side) Alignment.Start else Alignment.CenterHorizontally) {
-            val f = fact; TripName(stringResource(pick.nameRes), f?.let { stringResource(it) }, tablet, lines = if (side) 3 else 2) { idle = 0f; if (f != null) say(f, true) else Tts.speak(context.getString(pick.nameRes)) }
+            val f = fact ?: if (sizes) pick.sizeRes else null; TripName(stringResource(pick.nameRes), f?.let { stringResource(it) }, tablet, lines = if (side) 3 else 2) { idle = 0f; if (f != null) say(f, true) else Tts.speak(context.getString(pick.nameRes)) }
         }
         // ---- en bas : les pensionnaires, la voix et la taille (debout, les boutons passent au-dessus de la rangée)
         val list = rememberLazyListState(initialFirstVisibleItemIndex = (Kind.ANIMALS.indexOf(pick) - 1).coerceAtLeast(0))
