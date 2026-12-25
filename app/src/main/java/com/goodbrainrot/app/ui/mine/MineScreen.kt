@@ -1,6 +1,8 @@
 package com.goodbrainrot.app.ui.mine
 
 import androidx.activity.compose.BackHandler
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
@@ -121,8 +123,8 @@ fun MineScreen(onBack: () -> Unit, onOpenReward: (String) -> Unit) {
     DarkEdges(true)
     Box(Modifier.bleed().fillMaxSize().background(Color(0xFF0B0806))) {
         AndroidView(factory = { view }, modifier = Modifier.fillMaxSize())
-        // tant que rien n'est dessiné, le noir de la mine
-        if (!seen) Box(Modifier.fillMaxSize().background(Color(0xFF0B0806)))
+        // tant que rien n'est dessiné, la salle, floue et chaude, qui devient nette
+        val veil by animateFloatAsState(if (seen) 0f else 1f, tween(450), label = "mine"); if (veil > 0.004f) MineOpening(veil)
         if (phase == MinePhase.PLAY) Box(Modifier.fillMaxSize().pointerInput(run) {
             awaitPointerEventScope {
                 while (true) {

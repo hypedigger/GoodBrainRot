@@ -45,7 +45,7 @@ Lit lamps(vec3 p, vec3 n, vec3 g, vec3 v, float ao, float gloss, float thin) {
   }
   // le faisceau du casque : un cœur vif, un bord doux, des ombres
   { vec3 d = uHeadP.xyz - p; float l = length(d); d /= max(l, 1e-3); float c = dot(-d, uHeadD.xyz); float cone = smoothstep(uHeadD.w, uHeadD.w + 0.20, c); if (cone > 0.0 && l < uHeadP.w) {
-    vec4 s = uHSh * vec4(p + g * 0.05, 1.0); vec3 q = s.xyz / s.w * 0.5 + 0.5; float a = texture(uHShT, vec3(q.xy, q.z - 0.0012)); float f = 1.0 - l / uHeadP.w; float w = (cone * 0.62 + 0.75 * smoothstep(0.90, 0.995, c)) * f * f * 3.4 / (0.9 + 0.22 * l * l) * a;
+    vec4 s = uHSh * vec4(p + g * 0.05, 1.0); vec3 q = s.xyz / s.w * 0.5 + 0.5; float a = texture(uHShT, vec3(q.xy * uShP.z, q.z - 0.0012)); float f = 1.0 - l / uHeadP.w; float w = (cone * 0.62 + 0.75 * smoothstep(0.90, 0.995, c)) * f * f * 3.4 / (0.9 + 0.22 * l * l) * a;
     float nl = clamp((dot(n, d) + 0.10) / 1.10, 0.0, 1.0); o.dif += uHeadC * w * nl; o.spec += uHeadC * w * pow(max(dot(n, normalize(d + v)), 0.0), ex) * step(0.0, dot(g, d)) * 0.5; } }
   // un éclat (bloc qui saute, trésor) éclaire tout autour de lui
   if (uPulse.w > 0.0) { vec3 d = uPulse.xyz - p; float l2 = dot(d, d); o.dif += uPulseC * uPulse.w * clamp(dot(n, d) * inversesqrt(l2 + 1e-4) * 0.6 + 0.4, 0.0, 1.0) / (0.5 + 0.8 * l2); }
@@ -74,13 +74,13 @@ uniform mat4 uVP; uniform vec3 uVeinS; out vec3 vP; out vec3 vN; out vec3 vL; ou
 void main() {
   vec3 s = vec3(iPos.w); s.y *= 1.0 + iFx.x; s.xz *= 1.0 - iFx.x * 0.35; vec3 l = aPos * s; vec3 p = turn(iRot, l) + iPos.xyz; vec3 g = normalize(aNrm.xyz / s);
   vP = p; vG = g; vN = turn(iRot, g); vL = l + fract(iTint.rgb * vec3(37.0, 71.0, 53.0)) * 7.0; vQ = iRot; vId = floor(aMat.z * 255.0 + 0.5);
-  bool own = vId == 10.0 && iFx.z > 0.5 && iFx.z < 2.5; vec3 c = aCol.rgb * mix(vec3(1.0), own ? uVeinS : iTint.rgb, aMat.x); vC = vec4(c * c * (0.30 + 0.70 * c), aCol.a); vM = vec3(max(aNrm.w, 0.0), aMat.y, l.y);
+  float rl = ${if (see) "floor(iFx.z)" else "iFx.z"}; bool own = vId == 10.0 && rl > 0.5 && rl < 2.5; vec3 c = aCol.rgb * mix(vec3(1.0), own ? uVeinS : iTint.rgb, aMat.x); vC = vec4(c * c * (0.30 + 0.70 * c), aCol.a); vM = vec3(max(aNrm.w, 0.0), aMat.y, l.y);
   vK = vec3(floor(iFx.y) / 64.0, fract(iFx.y), iFx.z); gl_Position = ${if (see) "uVP * vec4(p, 1.0)" else "iFx.z < 0.0 ? vec4(2.0, 2.0, 2.0, 1.0) : uVP * vec4(p, 1.0)"};
 }
 """
     fun objFs(soft: Boolean, lamps: Int, see: Boolean) = HEAD + (if (soft) "#define SOFT\n" else "") + AIR + light(lamps) + TURN + """
 in vec3 vP; in vec3 vN; in vec3 vL; in vec3 vG; in vec4 vC; in vec3 vM; flat in vec4 vQ; flat in vec3 vK; flat in float vId; out vec4 o; uniform vec3 uVein; uniform vec3 uGold; uniform float uTime;
-${if (see) "uniform float uPass; uniform vec4 uHero;" else ""}
+${if (see) "uniform float uPass;" else ""}
 //                          roche dirt  bois  bois  bois  toile cuir  peau  cuivre os   crist peint lampe gemme fer
 const float LAY[15] = float[15](0.0, 1.0, 2.0, 2.0, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0, 0.0, 5.0, 5.0, 0.0, 6.0);
 const float DEN[15] = float[15](0.46, 0.42, 0.62, 0.62, 0.62, 1.70, 1.10, 1.20, 1.50, 1.00, 0.70, 1.00, 1.00, 0.70, 1.20);
@@ -88,27 +88,33 @@ const float BMP[15] = float[15](2.10, 1.50, 1.80, 1.80, 1.80, 0.90, 1.40, 0.30, 
 const float TON[15] = float[15](1.10, 1.10, 1.15, 1.15, 1.15, 0.80, 0.95, 0.35, 0.90, 0.95, 0.0, 0.40, 0.0, 0.0, 0.80);
 void main() {
 ${if (see) """
-  // ce qui se dresse entre l'œil et le mineur s'efface autour de lui
-  vec3 ax = uHero.xyz - uEye; float al = length(ax); ax /= al; vec3 e = vP - uEye; float t = dot(e, ax); float r = length(e - ax * t); float op = 1.0 - (1.0 - smoothstep(uHero.w * 0.55, uHero.w, r)) * 0.90; if (op < 0.02) discard;
+  // ce qui cache le mineur, le wagonnet ou un coffre s'efface ; l'opacité voyage avec le rôle
+  float op = fract(vK.z) / 0.99; if (op < 0.02) discard;
   if (uPass < 0.5) { o = vec4(0.0, 0.0, 0.0, mix(1.0, sharp(vP), op)); return; }""" else ""}
   int id = int(vId); vec3 g = normalize(vN); vec3 lg = normalize(vG); vec3 v = normalize(uEye - vP); vec3 n; vec3 ln; vec3 q = vL; vec3 gg = lg; float gloss = vM.x; float ao = vC.a;
   if (id == 3) { q = q.yxz; gg = gg.yxz; } else if (id == 4) { q = q.zyx; gg = gg.zyx; }
-  float role = vK.z; vec4 tx = tri(q * DEN[id], gg, LAY[id], BMP[id], ln); if (id == 3) ln = ln.yxz; else if (id == 4) ln = ln.zyx; n = turn(vQ, ln);
+  float role = ${if (see) "floor(vK.z)" else "vK.z"}; vec4 tx = tri(q * DEN[id], gg, LAY[id], BMP[id], ln); if (id == 3) ln = ln.yxz; else if (id == 4) ln = ln.zyx; n = turn(vQ, ln);
   vec3 col = vC.rgb * max(0.42, 1.0 + (tx.r - 0.5) * 2.0 * TON[id]); ao *= mix(0.55, 1.0, tx.g); vec3 glow = vec3(0.0);
   vec4 pl = plan(vP, g); ao *= 1.0 - 0.62 * smoothstep(0.0, 1.1, pl.r * 3.0 - vP.y) * (role > 2.5 ? 0.25 : 1.0); ao *= 1.0 - 0.80 * smoothstep(0.35, 1.0, pl.g);
   if (id == 0) {
     // l'arête usée prend un ton plus clair, la poussière se pose sur le dessus
     float dust = smoothstep(0.45, 0.95, g.y) * smoothstep(0.35, 0.65, tx.r); col = mix(col, col * 1.30 + 0.012, dust * 0.55);
     if (vK.x > 0.0) {
-      vec3 cn; vec4 cr = tri(vL * 0.62, lg, 8.0, 0.0, cn); float w = cr.r - vK.x * 0.52; float line = 1.0 - smoothstep(-0.015, 0.045, w); float lip = smoothstep(0.16, 0.03, w) * (1.0 - line); col *= 1.0 - 0.80 * line; col += lip * 0.035 * vK.x; ao *= 1.0 - 0.7 * line; gloss *= 1.0 - line;
-      vec3 vein = role > 1.5 ? uGold : uVein; if (role > 0.5 && role < 2.5) glow += vein * line * line * (0.06 + 0.80 * vK.x * vK.x) * (0.25 + 1.3 * tx.g) * (0.85 + 0.15 * sin(uTime * 9.0));
+      // des fentes fines, inégales, creusées : le fond d'un brun sombre, la lèvre du bas accroche la lumière
+      vec3 cn; vec4 cr = tri(vL * 0.62, lg, 8.0, 1.0, cn); float open = smoothstep(cr.g, cr.g + 0.20, vK.x * 1.22); float d = cr.r * 6.0 / mix(0.45, 0.90 + 0.55 * vK.x, open); float line = open * (1.0 - smoothstep(0.20, 1.35, d));
+      vec3 sl = turn(vQ, cn - lg) * open; n = normalize(n + sl * 1.5); float lip = smoothstep(0.02, 0.20, sl.y) * (1.0 - line) * open; vec3 deep = vC.rgb * vec3(0.185, 0.115, 0.075) + vec3(0.0030, 0.0016, 0.0008);
+      col = mix(col * (1.0 + 0.55 * lip), deep, line * 0.94); ao *= 1.0 - 0.30 * line; gloss *= 1.0 - line;
+      // le filon : un fil de lumière au fond, interrompu, jamais un trait plein
+      vec3 vein = role > 1.5 ? uGold : uVein; if (role > 0.5 && role < 2.5) { float core = open * (1.0 - smoothstep(0.10, 0.75, d)); float bits = smoothstep(0.42, 0.62, texture(uTex, vec3((vL.xy + vL.zz * 0.7) * 1.35, 0.0)).r); glow += vein * core * bits * (0.10 + 0.85 * vK.x * vK.x) * (0.90 + 0.10 * sin(uTime * 5.0 + vL.x * 4.0)); }
     }
   }
   float nv = clamp(dot(n, v), 0.0, 1.0); float thin = id == 10 || id == 13 ? 0.45 : id == 7 ? 0.20 : id == 9 ? 0.12 : 0.0; Lit li = lamps(vP, n, g, v, ao, gloss, thin); vec3 c;
   if (id == 10 || id == 13) {
     // cristal : la lumière entre, se perd dans la masse et ressort par les arêtes
     vec3 dp = vL - turn(vec4(-vQ.xyz, vQ.w), v) * 0.10; vec3 z; vec4 deep = tri(dp * 1.3, lg, 0.0, 0.0, z); float veil = smoothstep(0.42, 0.72, deep.r); float fr = pow(1.0 - nv, 2.5); vec3 rf = reflect(-v, g); float sky = smoothstep(0.1, 0.9, rf.y) * 0.5 + smoothstep(0.55, 0.95, dot(rf, normalize(vec3(0.55, 0.45, -0.5)))) * 1.5;
-    c = vC.rgb * (li.dif * 0.75 + 0.02) + vC.rgb * vM.y * (0.40 + 1.7 * veil * veil + 0.9 * fr) * 0.95 + mix(vC.rgb, vec3(1.0), 0.55) * li.spec * (id == 13 ? 0.9 : 0.75) + mix(vC.rgb, uKeyC, 0.60) * (sky * (0.10 + 0.55 * fr) + 0.10 * fr);
+    // le cœur, vu de face, est plus profond et plus saturé ; le pied se perd dans l'ombre, la pointe s'éclaire
+    float up = mix(0.50, 1.18, smoothstep(0.02, 0.75, vM.z)); vec3 body = vC.rgb * mix(vec3(1.0), vC.rgb / (max(vC.r, max(vC.g, vC.b)) + 1e-3), 0.55 * nv * nv); float in0 = mix(1.10, 0.52, nv * nv);
+    c = body * (li.dif * 0.75 + 0.02) * up + body * vM.y * (0.40 * in0 + 1.55 * veil * veil * in0 + 1.0 * fr) * 0.95 * up + mix(vC.rgb, vec3(1.0), 0.55) * li.spec * (id == 13 ? 0.9 : 0.75) + mix(vC.rgb, uKeyC, 0.60) * (sky * (0.10 + 0.55 * fr) + 0.10 * fr);
   } else if (id == 12) c = vC.rgb * (0.30 + vM.y * 1.25 * (0.30 + 0.70 * nv)) + li.dif * 0.02;
   else {
     float metal = id == 8 ? 1.0 : id == 14 ? 0.6 : 0.0; vec3 f0 = mix(vec3(0.035 + 0.12 * gloss * gloss), vC.rgb * 1.9 + 0.03, metal);

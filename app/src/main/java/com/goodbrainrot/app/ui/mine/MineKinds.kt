@@ -91,15 +91,27 @@ private fun Clay.flat(vararg p: FloatArray, cx: Float = 0f, cy: Float = 0f, cz: 
     var nx = uy * vz - uz * vy; var ny = uz * vx - ux * vz; var nz = ux * vy - uy * vx; if (nx * (a[0] - cx) + ny * (a[1] - cy) + nz * (a[2] - cz) < 0f) { nx = -nx; ny = -ny; nz = -nz }
     val i = p.map { vtx(it[0], it[1], it[2], nx, ny, nz) }; tri(i[0], i[1], i[2]); if (i.size > 3) tri(i[0], i[2], i[3])
 }
+/** Facette dont le ton et la lumière propre vont, sans marche, de ([k0], [l0]) pour [a] et [b] à ([k1], [l1]) pour [c] et [d]. */
+private fun Clay.blend(a: FloatArray, b: FloatArray, c: FloatArray, d: FloatArray, k0: Float, k1: Float, l0: Float, l1: Float) {
+    val ux = b[0] - a[0]; val uy = b[1] - a[1]; val uz = b[2] - a[2]; val vx = c[0] - a[0]; val vy = c[1] - a[1]; val vz = c[2] - a[2]
+    var nx = uy * vz - uz * vy; var ny = uz * vx - ux * vz; var nz = ux * vy - uy * vx; if (nx * a[0] + ny * a[1] + nz * a[2] < 0f) { nx = -nx; ny = -ny; nz = -nz }
+    ct(k0).lit(l0); val i = vtx(a[0], a[1], a[2], nx, ny, nz); val j = vtx(b[0], b[1], b[2], nx, ny, nz); ct(k1).lit(l1); val k = vtx(c[0], c[1], c[2], nx, ny, nz); tri(i, j, k); if (d !== c) tri(i, k, vtx(d[0], d[1], d[2], nx, ny, nz))
+}
 /** Aiguille de cristal : six pans, une pointe de travers ; la couleur est celle de l'exemplaire. */
 private fun Clay.shard(x: Float, y: Float, z: Float, rx: Float, rz: Float, h: Float, rad: Float, seed: Int, light: Float = 0.55f) = at(x, y, z, ry = seed * 47f, rx = rx, rz = rz) {
     val rn = Random(seed); val a = Array(6) { val t = it * TWO_PI / 6f + (rn.nextFloat() - 0.5f) * 0.22f; floatArrayOf(cos(t), sin(t), 0.92f + 0.16f * rn.nextFloat()) }; val tip = h * (0.70f + 0.08f * rn.nextFloat()); val ox = (rn.nextFloat() - 0.5f) * rad * 0.5f; val oz = (rn.nextFloat() - 0.5f) * rad * 0.5f
-    fun p(i: Int, k: Float, yy: Float) = a[i % 6].let { floatArrayOf(it[0] * rad * k * it[2], yy, it[1] * rad * k * it[2]) }
+    // chaque arête est rabattue : une facette étroite, plus claire, la dessine
+    fun p(i: Int, e: Float, k: Float, yy: Float): FloatArray { val s = a[i % 6]; val o = a[(i + (if (e > 0f) 1 else 5)) % 6]; val b = abs(e); val x0 = s[0] * s[2]; val z0 = s[1] * s[2]; return floatArrayOf((x0 + (o[0] * o[2] - x0) * b) * rad * k, yy, (z0 + (o[1] * o[2] - z0) * b) * rad * k) }
+    val b = 0.085f; val top = floatArrayOf(ox, h, oz)
     for (i in 0 until 6) {
         val t = 0.62f + 0.62f * rn.nextFloat()
-        ct(0.40f * t).mt(Mat.CRYSTAL, 0.75f).lit(light * 0.35f); val lo = floatArrayOf(0f, 0f); flat(p(i, 0.80f, lo[0]), p(i + 1, 0.80f, lo[1]), p(i + 1, 0.96f, tip * 0.5f), p(i, 0.96f, tip * 0.5f))
-        ct(0.72f * t).lit(light * 0.7f); flat(p(i, 0.96f, tip * 0.5f), p(i + 1, 0.96f, tip * 0.5f), p(i + 1, 0.90f, tip), p(i, 0.90f, tip))
-        ct(min(1.25f, 1.12f * t)).lit(light); flat(p(i, 0.90f, tip), p(i + 1, 0.90f, tip), floatArrayOf(ox, h, oz))
+        // de l'ombre du pied à la pointe claire, sans marche
+        val lo = 0.24f * t; val mi = 0.66f * t; val hi = min(1.05f, 0.92f * t); mt(Mat.CRYSTAL, 0.62f)
+        blend(p(i, b, 0.80f, 0f), p(i + 1, -b, 0.80f, 0f), p(i + 1, -b, 0.96f, tip * 0.5f), p(i, b, 0.96f, tip * 0.5f), lo, mi, light * 0.20f, light * 0.60f)
+        blend(p(i, b, 0.96f, tip * 0.5f), p(i + 1, -b, 0.96f, tip * 0.5f), p(i + 1, -b, 0.90f, tip), p(i, b, 0.90f, tip), mi, hi, light * 0.60f, light * 0.80f)
+        blend(p(i, b, 0.90f, tip), p(i + 1, -b, 0.90f, tip), top, top, hi * 0.92f, min(1.30f, 1.30f * t), light * 0.65f, light * 1.05f)
+        blend(p(i, -b, 0.80f, 0f), p(i, b, 0.80f, 0f), p(i, b, 0.96f, tip * 0.5f), p(i, -b, 0.96f, tip * 0.5f), 0.34f, 0.82f, light * 0.30f, light * 0.75f)
+        blend(p(i, -b, 0.96f, tip * 0.5f), p(i, b, 0.96f, tip * 0.5f), p(i, b, 0.90f, tip), p(i, -b, 0.90f, tip), 0.82f, 1.12f, light * 0.75f, light); blend(p(i, -b, 0.90f, tip), p(i, b, 0.90f, tip), top, top, 1.12f, 1.25f, light, light * 1.10f)
     }
 }
 /** Pierre précieuse taillée : table, couronne, culasse. */

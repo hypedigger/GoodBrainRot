@@ -6,6 +6,8 @@ import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
@@ -34,6 +36,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.BiasAlignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
@@ -45,7 +48,9 @@ import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -206,4 +211,11 @@ private fun Score(r: MineResult, unit: Dp) {
             QuizText(if (r.record) stringResource(R.string.ball_new_best) else stringResource(R.string.ball_best, r.best), maxSp = 19f * k, weight = FontWeight.Bold, color = if (r.record) Color(0xFFC05A00) else QuizInk)
         }
     }
+}
+
+/** Pendant que la salle se prépare : la même vue, floue et chaude ; [seen] (1 à 0) la laisse place à la vraie, nette. */
+@Composable
+internal fun MineOpening(seen: Float) = BoxWithConstraints(Modifier.fillMaxSize().graphicsLayer { alpha = seen }.background(Color(0xFF1A110A))) {
+    // (le cadrage suit celui de la caméra : la hauteur commande en paysage, la largeur debout)
+    Image(painterResource(if (maxWidth > maxHeight) R.drawable.mine_open_wide else R.drawable.mine_open_tall), null, Modifier.fillMaxSize(), alignment = BiasAlignment(-0.30f, -0.34f), contentScale = ContentScale.Crop)
 }
