@@ -26,6 +26,8 @@ internal class JumpScene(first: JumpWorld) : ToyScene {
     @Volatile var held = false
     private var shown = Float.NaN
     val heard = ConcurrentLinkedQueue<JumpEvent>()
+    /** Ce que le son suit d'une image à l'autre. */
+    val air = JumpAir()
     // ce que l'affichage lit
     @Volatile var best = 0; private set
     @Volatile var starCount = 0; private set
@@ -65,6 +67,7 @@ internal class JumpScene(first: JumpWorld) : ToyScene {
         w.step(dt, worldX)
         best = w.best; fuel = w.fuel; starCount = w.starCount; saves = w.saves          // (avant de raconter : l'écran lit ces nombres en entendant l'événement)
         while (w.events.isNotEmpty()) { val e = w.events.removeFirst(); show(e, g); heard.add(e) }
+        air.vy = w.vy; air.height = w.y / w.rules.gap; air.under = w.homeCloud.y - w.y; air.phase = w.phase
         wind += dt; cheer = max(0f, cheer - dt); oops = max(0f, oops - dt)
 
         // la caméra suit l'ascension, jamais les rebonds
