@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Premier lancement : l'âge et l'anniversaire de l'enfant (ui/SetupScreen) -->
+<resources>
+    <string name="setup_month">When is their birthday?</string>
+    <string name="setup_day">Which day?</string>
+    <string name="setup_check">Is this right?</string>
+    <string name="setup_birth">Born on %1$s</string>
+    <string name="setup_start">Let\'s go!</string>
+    <string name="setup_why">The date of birth is only used for the birthday animation. It never leaves this device.</string>
+    <plurals name="setup_years">
+        <item quantity="one">%d year old</item>
+        <item quantity="other">%d years old</item>
+    </plurals>
+</resources>

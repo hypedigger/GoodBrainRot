@@ -12,7 +12,6 @@
     <string name="age_change">Cambia l\'età o le attività nascoste</string>
     <string name="age_no_thanks">No, grazie</string>
     <string name="age_done">Fatto</string>
-    <string name="age_remove">Non indicare l\'età</string>
     <string name="age_hold_short">Tieni premuto 3 secondi</string>
     <string name="age_hold_hint">Per i genitori: tieni premuto il pulsante per 3 secondi</string>
     <string name="age_effect_unset">Tutte le attività sono visibili, con la difficoltà abituale.</string>

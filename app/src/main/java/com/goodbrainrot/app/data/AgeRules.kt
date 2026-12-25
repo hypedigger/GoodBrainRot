@@ -16,6 +16,7 @@ enum class AgeBand(val code: String) {
 
         /** Relit un code enregistré ; absent (profil d'avant) ou inconnu = [UNSET]. */
         fun of(code: String?): AgeBand = entries.firstOrNull { it.code == code } ?: UNSET
+        fun ofYears(years: Int): AgeBand = if (years <= 4) AGE_3_4 else if (years <= 6) AGE_5_6 else AGE_7_PLUS
     }
 }
 

@@ -12,7 +12,6 @@
     <string name="age_change">Изменить возраст или скрытые занятия</string>
     <string name="age_no_thanks">Нет, спасибо</string>
     <string name="age_done">Готово</string>
-    <string name="age_remove">Не указывать возраст</string>
     <string name="age_hold_short">Удерживайте 3 секунды</string>
     <string name="age_hold_hint">Для родителей: удерживайте кнопку 3 секунды</string>
     <string name="age_effect_unset">Показаны все занятия, сложность обычная.</string>
