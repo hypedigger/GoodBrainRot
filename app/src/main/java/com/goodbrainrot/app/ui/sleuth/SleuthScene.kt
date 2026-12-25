@@ -116,7 +116,7 @@ internal class SleuthScene(picture: (String) -> STex?) : ForestScene("Sleuth", p
     fun finger(x: Float, y: Float) { fx = x; fy = y; held = true; orbit.az = (x - 0.5f) * 44f; orbit.el = 13f + (y - 0.5f) * 14f }
     fun lift() { held = false }
     /** Le milieu d'une cachette ; celui du témoin. */
-    fun at(s: Spot): FloatArray = kitchen.spot(s)
+    fun at(s: Spot): FloatArray = if (ready) kitchen.spot(s) else floatArrayOf(0f, 0.4f, 0f)
     fun friend(): FloatArray = cast?.witness?.let { floatArrayOf(it.x, 0.42f, it.z) } ?: floatArrayOf(0f, 0.4f, 0f)
     private val pt = FloatArray(2); private val pu = FloatArray(2)
     /** Ce qui se trouve sous (x, y) (parts d'écran) ; null : rien qui s'ouvre. */
@@ -181,14 +181,14 @@ internal class SleuthScene(picture: (String) -> STex?) : ForestScene("Sleuth", p
         val c = cast; val tall = viewH > viewW; lit += (litTo - lit) * (1f - exp(-dt * 22f)); kitchen.light(light, camD, lit)
         // ce qui s'ouvre rebondit un peu
         for (i in open.indices) { speed[i] += ((goal[i] - open[i]) * 95f - speed[i] * 13f) * dt; open[i] = (open[i] + speed[i] * dt).coerceIn(0f, 1.12f); if (open[i] == 0f) speed[i] = 0f }
-        var ax = 0f; var ay = 1.20f; var az = -0.6f; var wide = if (tall) 3.55f else 4.4f; var high = if (tall) 3.4f else 3.1f; var follow = 4f
+        var ax = 0f; var ay = if (tall) 1.20f else 1.02f; var az = -0.6f; var wide = if (tall) 3.55f else 4.4f; var high = if (tall) 3.4f else 3.3f; var follow = 4f
         when (act) {
             Act.WAIT -> {}
             Act.INTRO -> { val u = min(1f, t / 1.6f); if (t < 4.4f) { ax = -0.35f; ay = 0.95f; az = -0.3f; wide = 3.3f - 0.4f * u; high = 2.3f - 0.3f * u }; follow = 2.2f }
             Act.SEEK -> focus?.let { val p = kitchen.spot(it); if (focusT > 0.35f) { ax = p[0] * 0.75f; ay = max(0.75f, p[1] * 0.7f + 0.35f); az = p[2] * 0.6f; wide = 2.6f; high = 1.9f } }
             Act.TALK -> who?.let { ax = it.x * 0.8f; ay = 0.75f; az = it.z * 0.6f; wide = 2.3f; high = 1.7f }
             Act.REVEAL -> { ax = 0.35f; ay = 0.80f; az = 0.2f; wide = 2.7f; high = 1.9f; follow = 3f }
-            Act.FEAST -> { if (cakeT < 1.0f) kitchen.spot(cakeAt ?: Spot.TABLE).let { p -> ax = p[0] * 0.7f; ay = 0.95f; az = -0.4f; wide = 3.2f; high = 2.4f } else { ax = 0.05f; ay = 0.95f; az = -0.2f; wide = if (tall) 3.4f else 4.0f; high = 2.4f }; follow = 3f }
+            Act.FEAST -> { if (cakeT < 1.0f) kitchen.spot(cakeAt ?: Spot.TABLE).let { p -> ax = p[0] * 0.7f; ay = 0.95f; az = -0.4f; wide = 3.2f; high = 2.4f } else { ax = 0.05f; ay = 0.95f; az = -0.2f; wide = if (tall) 3.55f else min(4.5f, 8.4f * (room[2] - room[0])); high = if (tall) 2.4f else 2.75f }; follow = 3f }
         }
         wideNow = near(wideNow, wide, dt, follow); tallNow = near(tallNow, high, dt, follow); orbit.pace = follow; orbit.aim(ax, ay, az); if (act == Act.REVEAL || act == Act.FEAST) orbit.pose(0f, 11f)
         diorama(orbit, dt, wideNow, tallNow); shadowBox(0f, 1.0f, -0.4f, 3.0f)
@@ -215,17 +215,17 @@ internal class SleuthScene(picture: (String) -> STex?) : ForestScene("Sleuth", p
                 if (said == 3 && t > 3.6f) { said = 9; litTo = 1f; snd("vv_pick2", 0.5f, 0.8f); w.startle(); s.startle(); puffs(Kitchen.TX, 0.85f, Kitchen.TZ, 8, 0.8f) }
                 if (t > 4.7f) gone = true }
             Act.TALK -> { if (who == null) { w.lookAhead(); s.lookAhead(); if (t % 4f < dt) { w.wave(); } } else for (a in listOf(w, s)) if (a === who) a.lookAt(eye[0], 0.9f, eye[2]) else a.lookAt(who!!.x, 0.7f, who!!.z) }
-            Act.REVEAL, Act.FEAST -> { for (a in listOf(w, s)) a.lookAt(bad.x, 0.8f, bad.z) }
+            Act.REVEAL, Act.FEAST -> { for (a in listOf(w, s)) { a.lookAt(bad.x, 0.8f, bad.z); if (act == Act.FEAST) a.mood = Mood.GLAD } }
             else -> {}
         }
         if (act == Act.REVEAL || act == Act.FEAST) {
-            bad.shown = true; bad.y = 0f; bad.size = 0.80f; val u = if (act == Act.FEAST) 1f else min(1f, t / 1.7f); bad.x = 2.5f - 1.88f * u; bad.z = 0.95f - (if (act == Act.FEAST) 0.55f else 0.20f) * u; bad.yaw = -70f * (1f - u * u * u)
+            bad.shown = true; bad.mood = Mood.GLAD; bad.y = 0f; bad.size = 0.80f; val u = if (act == Act.FEAST) 1f else min(1f, t / 1.7f); bad.x = 2.5f - (if (tall && act == Act.FEAST) 2.12f else 1.88f) * u; bad.z = 0.95f - (if (act == Act.FEAST) 0.55f else 0.20f) * u; bad.yaw = -70f * (1f - u * u * u)
             if (act == Act.REVEAL) { bad.lookAt(eye[0], 0.9f, eye[2]); if (said == 0) { said = 1; bad.play(Actor.Do.SNEAK, 1.7f) }; if (said == 1 && t > 1.75f) { said = 2; bad.play(Actor.Do.SHY, 60f); w.startle(); s.laugh(1.4f); snd("br_squeeze", 0.3f, 1.3f) } }
         }
-        if (act == Act.SEEK && sorry) { bad.shown = true; bad.y = 0f; bad.size = 0.80f; bad.x = 0.16f; bad.z = 0.72f; bad.yaw = 0f; if (focus == null) bad.lookAt(eye[0], 0.9f, eye[2]) else { val p = kitchen.mouth(focus!!); bad.lookAt(p[0], p[1], p[2]) } }
+        if (act == Act.SEEK && sorry) { bad.shown = true; bad.mood = Mood.GLAD; bad.y = 0f; bad.size = 0.80f; bad.x = 0.16f; bad.z = 0.72f; bad.yaw = 0f; if (focus == null) bad.lookAt(eye[0], 0.9f, eye[2]) else { val p = kitchen.mouth(focus!!); bad.lookAt(p[0], p[1], p[2]) } }
         if (act == Act.FEAST && cakeT > 1.15f) { // tout le monde autour du gâteau : les innocents aussi
-            val guests = c.suspects.filter { it !== bad && it.beast != null }.take(3); val px = floatArrayOf(-1.16f, 1.62f, 0.22f); val pz = floatArrayOf(-1.00f, 0.55f, -1.15f); s.x = 1.10f; s.z = -0.42f
-            for ((i, a) in guests.withIndex()) { a.shown = true; a.y = 0f; a.x = px[i]; a.z = pz[i]; a.size = 0.66f; a.yaw = if (a.x < Kitchen.TX) 40f else -20f }
+            val guests = c.suspects.filter { it !== bad && it.beast != null }.take(3); val px = if (tall) floatArrayOf(-1.02f, 1.22f, 0.10f) else floatArrayOf(-1.16f, 1.50f, 0.22f); val pz = floatArrayOf(-1.00f, 0.62f, -1.15f); s.x = if (tall) 0.92f else 1.10f; s.z = if (tall) -0.62f else -0.42f
+            for ((i, a) in guests.withIndex()) { a.shown = true; a.mood = Mood.GLAD; a.y = 0f; a.x = px[i]; a.z = pz[i]; a.size = 0.66f; a.yaw = if (a.x < Kitchen.TX) 40f else -20f }
             if (said == 0) { said = 1; for (a in guests + listOf(w, s, bad)) { a.stop(); a.lookAhead(); a.play(Actor.Do.CHEER, 3f + rnd.nextFloat()) }; snd("vv_applause", 0.5f, 1f); stars(Kitchen.TX, 1.2f, Kitchen.TZ, 10, 1.4f) }
             if (cakeT > 4.6f) { val all = guests + listOf(w, s, bad); val k = ((cakeT - 4.6f) / 1.9f).toInt(); if (k != said - 1) { said = k + 1; val a = all[k % all.size]; when (k % 3) { 0 -> a.laugh(1.5f); 1 -> a.hop(); else -> a.wave() } } }
             for (a in guests) { a.act(dt); cast(a, 0.42f) }
@@ -257,7 +257,7 @@ internal class SleuthScene(picture: (String) -> STex?) : ForestScene("Sleuth", p
     override fun inset() {
         val dt = (clock - lastClock).coerceIn(0f, 0.05f); lastClock = clock
         if (mode == BOOK) { val c = cast ?: return; if (paper == null) return
-            for ((i, p) in c.cards.withIndex()) { val s = slots.getOrNull(i) ?: continue; if (fold[i] > 0.985f && foldTo[i] == 1f) { shut(p, s); continue }; val grow = if (chosen == i) 1.05f + 0.02f * sin(clock * 5f) else 1f; p.x = s[0]; p.y = s[1]; p.w = s[2] * 2f * grow; p.h = s[3] * 2f * grow; p.fold = min(1f, fold[i]); p.zoom = 0.78f; p.layers = if (c.cards.size > 4) 6 else 7; p.actor.mood = if (foldTo[i] == 1f) Mood.WOW else Mood.CALM; portrait(p, dt) } }
+            for ((i, p) in c.cards.withIndex()) { val s = slots.getOrNull(i) ?: continue; if (fold[i] > 0.985f && foldTo[i] == 1f) { shut(p, s); continue }; val grow = if (chosen == i) 1.05f + 0.02f * sin(clock * 5f) else 1f; p.x = s[0]; p.y = s[1]; p.w = s[2] * 2f * grow; p.h = s[3] * 2f * grow; p.fold = min(1f, fold[i]); p.zoom = 0.80f * (if (p.actor.holds) min(1f, s[2] * viewW / (s[3] * viewH * 0.94f)) else 1f); p.aim = 0.74f; p.aside = if (p.actor.holds) 0.20f else 0f; p.layers = if (c.cards.size > 4) 6 else 7; p.actor.mood = if (foldTo[i] == 1f) Mood.WOW else Mood.CALM; portrait(p, dt) } }
         else if (lens > 0.03f) magnify(lx, ly, 0.17f * lens * (if (viewH > viewW) 0.62f else 1f), 1.9f, glass, 0f)
     }
     private fun shut(p: Portrait, s: FloatArray) { p.x = s[0]; p.y = s[1]; p.w = s[2] * 2f; p.h = s[3] * 2f; p.fold = 1f }
