@@ -763,15 +763,4 @@
     <string name="vroum_3d_night">Ночь фонариков</string>
     <string name="vroum_3d_sunset">Закатные вершины</string>
     <string name="activity_trail">Тайный след</string>
-    <string name="trail_say_pull">Колокольчик к полднику больше не звонит! Потяни за верёвку, посмотрим.</string>
-    <string name="trail_say_paper">Ой! Язычок пропал. Тут только белый листок.</string>
-    <string name="trail_say_lamp">Проведи лампой по листку.</string>
-    <string name="trail_say_door">Буква! Найди такую же на двери.</string>
-    <string name="trail_say_wool">Шерстяная ниточка! Сохрани её.</string>
-    <string name="trail_say_chest">Сундук закрыт. Найди цифры, спрятанные рядом с фигурами.</string>
-    <string name="trail_say_found">Язычок! И платочек.</string>
-    <string name="trail_say_hanky">Посмотри на букву на платочке. Чей он?</string>
-    <string name="trail_say_wrong">Посмотри хорошенько на первую букву имени.</string>
-    <string name="trail_say_why">Это чтобы не разбудить птенчика: он спал в колокольчике!</string>
-    <string name="trail_say_solved">Дело раскрыто!</string>
 </resources>

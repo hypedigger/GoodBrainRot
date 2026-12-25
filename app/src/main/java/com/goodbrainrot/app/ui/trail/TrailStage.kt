@@ -56,6 +56,8 @@ internal class Misses(private val st: TrailStage) {
 internal class TrailStage(val plan: Plan, start: Int = 0) : Filmed {
     override val shot = Shot(); @Volatile override var aspect = 1f; @Volatile var dp = 1f / 400f; @Volatile override var top = 0f; @Volatile override var bottom = 0f; override val label get() = "${plan.case} $at" + (if (next < 0 && !over) place.next()?.let { " -> ${it.x} ${it.y} ${it.x2} ${it.y2} ${it.secs}" } ?: "" else ""); var time = 0f; private set
     val tall get() = aspect < 1f
+    /** L'œil plonge : le fond du décor sort du cadre, une haie le remplace. */
+    var steep = false; private set
     /** Les suspects ont leur scène à eux : ici, leur endroit reste sous le voile jusqu'à [go]. */
     @Volatile var forest = false
     /** Combien de fois la voix a dû nommer un signe cherché : le palier suivant en dépend. */
@@ -66,7 +68,7 @@ internal class TrailStage(val plan: Plan, start: Int = 0) : Filmed {
     var place: Place = make(at); private set
     private fun make(n: Int): Place = when { n == 0 || n > lineup -> first(n > lineup); n == lineup -> LineupPlace(this); else -> (n - 1).let { i -> when (plan.puzzles[i].kind) { Kind.INK -> InkPlace(this, i); Kind.DOORS -> DoorsPlace(this, i); Kind.PADLOCK -> LockPlace(this, i); Kind.STEPS -> StepsPlace(this, i); Kind.TORN -> TornPlace(this, i); Kind.COUNT -> CountPlace(this, i); Kind.LIFT -> LiftPlace(this, i); Kind.MAP -> MapPlace(this, i); Kind.CODE -> CodePlace(this, i); Kind.HANKY -> LineupPlace(this) } } }
     /** La scène d'ouverture, ou la même en fête. */
-    private fun first(party: Boolean): Place = BellPlace(this, party)
+    private fun first(party: Boolean): Place = when (plan.case) { Case.BELL -> BellPlace(this, party); Case.SNOWMAN -> SnowmanOpening(this, party); Case.MOON -> WellOpening(this, party); Case.POSTMAN -> PostOpening(this, party); Case.SOCKS -> SocksOpening(this, party); Case.GIGGLE -> GiggleOpening(this, party); Case.FROGS -> FrogsOpening(this, party); Case.OAK -> OakOpening(this, party); Case.MUSEUM -> StatueOpening(this, party); Case.SHADOWS -> ShadowOpening(this, party) }
     /** Façonne à l'avance tout ce que l'affaire va montrer. */
     fun warm() { for (n in 0 until count) { val p = make(n); aim(p.look(tall)); shot.clear(); p.draw(shot); p.warm() }; shot.clear() }
     private var next = -1; private var veil = 1f; private var hold = 0.15f; private var begun = false
@@ -109,7 +111,7 @@ internal class TrailStage(val plan: Plan, start: Int = 0) : Filmed {
     fun unit(x: Float, y: Float, z: Float): Float { project(x, y, z); return dp * 2f * aspect * tan(shot.fov * PIF / 360f) * o[2] }
 
     private fun aim(l: Look) {
-        val s = shot; val t = tan(l.fov * PIF / 360f); val a = l.pitch * PIF / 180f; val d = max(l.halfW / (aspect * t), l.halfH / (t * (1f - top - bottom))); val lift = (top - bottom) * d * t; val sway = 0.010f * sn(time * 0.31f)
+        val s = shot; steep = l.pitch > 28f; val t = tan(l.fov * PIF / 360f); val a = l.pitch * PIF / 180f; val d = max(l.halfW / (aspect * t), l.halfH / (t * (1f - top - bottom))); val lift = (top - bottom) * d * t; val sway = 0.010f * sn(time * 0.31f)
         s.fov = l.fov; s.look[0] = l.x; s.look[1] = l.y + lift * cs(a); s.look[2] = l.z - lift * sn(a); s.eye[0] = l.x + sway * d; s.eye[1] = s.look[1] + d * sn(a); s.eye[2] = s.look[2] + d * cs(a); s.focus = d; s.free = l.free
         lens()
     }

@@ -771,15 +771,4 @@
     <string name="vroum_3d_night">Lantern Night</string>
     <string name="vroum_3d_sunset">Sunset Peaks</string>
     <string name="activity_trail">The secret trail</string>
-    <string name="trail_say_pull">The snack bell won\'t ring any more! Pull the rope and see.</string>
-    <string name="trail_say_paper">Oh! The clapper is missing. There\'s only a blank sheet of paper.</string>
-    <string name="trail_say_lamp">Move the lamp over the paper.</string>
-    <string name="trail_say_door">A letter! Find the same one on a door.</string>
-    <string name="trail_say_wool">A bit of wool! Keep it safe.</string>
-    <string name="trail_say_chest">The chest is locked. Look for the numbers hidden next to the shapes.</string>
-    <string name="trail_say_found">The clapper! And a handkerchief.</string>
-    <string name="trail_say_hanky">Look at the letter on the handkerchief. Whose is it?</string>
-    <string name="trail_say_wrong">Look closely at the first letter of the name.</string>
-    <string name="trail_say_why">It was to let the little bird sleep, right there inside the bell!</string>
-    <string name="trail_say_solved">Case solved!</string>
 </resources>

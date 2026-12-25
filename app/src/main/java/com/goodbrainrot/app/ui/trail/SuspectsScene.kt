@@ -42,15 +42,15 @@ internal val FRIENDS = listOf(Kind.TUFT to 7, Kind.FLOP to 6, Kind.CREST to 1, K
 
 /**
  * La fin de l'enquête : trois amis en rang dans la clairière, leur prénom au cou et leur écharpe ; au-dessus, le mouchoir brodé ; devant,
- * la pelote trouvée en route. L'enfant montre à qui est le mouchoir. Le coupable rougit, montre l'oisillon, et tout le monde fait la fête.
+ * la pelote trouvée en route. L'enfant montre à qui est le mouchoir. Le coupable rougit, montre ce qu'il cachait, et tout le monde fait la fête.
  */
 internal class SuspectsScene(private val st: TrailStage, pic: (String) -> STex?) : ForestScene("Trail", pic) {
     private val choice = Choice(st); private val plan = choice.plan; private val letter = plan.joker.letter
     val who = plan.suspects.map { s -> val (k, c) = FRIENDS[s.who]; Actor(Buddy(k, c, Hat.NONE, Foam.NOODLE), Dress(scarf = s.wool.rgb.toLong()), fine = 0.80f).also { it.holds = false } }
-    /** Tout est dit et fêté : la cloche attend. */
+    /** Tout est dit et fêté. */
     @Volatile var done = false; private set
     private val orbit = Orbit(); private lateinit var land: Clearing; private var far: Backdrop? = null
-    private lateinit var hanky: SMesh; private lateinit var sign: SMesh; private lateinit var line: SMesh; private lateinit var yarn: SMesh; private lateinit var stump: SMesh; private lateinit var chick: SMesh; private lateinit var badge: SMesh; private lateinit var names: List<SMesh>
+    private lateinit var hanky: SMesh; private lateinit var sign: SMesh; private lateinit var line: SMesh; private lateinit var yarn: SMesh; private lateinit var stump: SMesh; private lateinit var proof: SMesh; private lateinit var badge: SMesh; private lateinit var names: List<SMesh>
     private val taps = ConcurrentLinkedQueue<FloatArray>(); private var age = 0f; private var told = false; private val hop = FloatArray(3) { 9f }; private val push = FloatArray(3); private var pop = false; private var cheer = false
     fun tap(x: Float, y: Float) { taps.add(floatArrayOf(x, y)) }
     init { load() }
@@ -67,8 +67,7 @@ internal class SuspectsScene(private val st: TrailStage, pic: (String) -> STex?)
         yarn = take(b) { b.wild(CLOTH, 0.03f) { b.paint(floatArrayOf(1f, 1f, 1f), 0.80f); b.pebble(0f, 0f, 0f, 0.176f, 0.176f, 0.176f, 16, 24); b.paint(floatArrayOf(1f, 1f, 1f)); for (g in 0 until 7) { val tilt = g * 0.9f; val turn = g * 1.7f; for (k in -2..2) { val h = k * 0.030f; val r = kotlin.math.sqrt(0.196f * 0.196f - h * h); b.push(); b.rotate(turn * 57f, 0f, 1f, 0f); b.rotate(tilt * 57f, 1f, 0f, 0f); b.rope(FloatArray(51) { i -> val a = (i / 3) * 6.2831853f / 16f; when (i % 3) { 0 -> cos(a) * r; 1 -> h; else -> sin(a) * r } }, 0.0145f, 0.0145f, 6, 2); b.pop() } }
             b.rope(floatArrayOf(0.12f, -0.15f, 0.08f, 0.24f, -0.17f, 0.14f, 0.34f, -0.165f, 0.06f, 0.46f, -0.17f, 0.12f), 0.0145f, 0.012f, 7, 6) } }
         stump = take(b) { b.wild(5, 0.05f) { b.turned(floatArrayOf(0f, 0.05f, 0.16f, 0.30f, 0.34f), floatArrayOf(0.36f, 0.33f, 0.29f, 0.28f, 0.27f), 40, 16) { u, v -> b.paintMix(rgb(0x6B4A32), rgb(0x8A6646), 0.5f + 0.5f * sin(u * 62f + 3f * v)) } }; b.wild(WOOD, 0.10f) { b.pebble(0f, 0.335f, 0f, 0.268f, 0.018f, 0.268f, 10, 40, 5f) { dx, _, dz -> b.paintMix(rgb(0xDDBB88), rgb(0xB78A58), 0.5f + 0.5f * sin(38f * kotlin.math.sqrt(dx * dx + dz * dz))) } } }
-        chick = take(b) { b.wild(CLOTH, 0.05f) { b.pebble(0f, 0f, 0f, 0.125f, 0.118f, 0.118f, 18, 26) { _, dy, _ -> b.paintMix(rgb(0xE9B23E), rgb(0xF8E3A4), sstep(0.1f, -0.8f, dy)) }; b.paint(rgb(0xE0A636)); for (s in intArrayOf(-1, 1)) b.pebble(s * 0.115f, -0.012f, -0.01f, 0.024f, 0.058f, 0.058f, 10, 14); for (k in 0..2) b.rope(floatArrayOf((k - 1) * 0.01f, 0.105f, 0f, (k - 1) * 0.022f, 0.15f, -0.005f, (k - 1) * 0.045f, 0.17f, -0.015f), 0.007f, 0.003f, 6, 3) }
-            b.wild(SMOOTH, 0.3f) { b.paint(rgb(0xDE7F28)); b.pebble(0f, 0f, 0.128f, 0.024f, 0.017f, 0.028f, 10, 12) }; b.wild(SMOOTH, 0.85f) { b.paint(rgb(0x17110D)); for (s in intArrayOf(-1, 1)) b.pebble(s * 0.050f, 0.034f, 0.101f, 0.016f, 0.018f, 0.010f, 10, 12) } }
+        proof = take(b) { Reveals.of(b, plan.case) }
         aside.join(); hire(*who.toTypedArray())
     }
     /** Un signe d'écolier en ruban épais, aplati ; [k] : taille d'une unité du dessin ; centré sur (x, y) si [mid], sinon posé à gauche. */
@@ -110,11 +109,11 @@ internal class SuspectsScene(private val st: TrailStage, pic: (String) -> STex?)
     }
     private fun tag(i: Int, a: Actor) { val r = a.rig; val s = if (wide) 1.24f else 1.04f; val z = r.chest[2] + r.trunkR * 0.98f + 0.16f + 0.10f * push[i]; val y = max(0.24f, r.chest[1] - 0.10f); at(r.chest[0], y, z, s, a.yaw * 0.5f, -7f, 2f * sin(clock * 1.5f + i) + 5f * sin(hop[i] * 16f) * kotlin.math.exp(-hop[i] * 3f)); put(badge, m, 0f, true, false)
         Matrix.translateM(m, 0, 0f, 0f, 0.026f); val t = put(names[i], m, 0f, false, false); if (choice.glow && i == plan.culprit) { t.glow = 0.5f + 0.4f * sin(clock * 4f); t.tint[0] = 2.2f; t.tint[1] = 1.4f; t.tint[2] = 0.7f } }
-    /** Le coupable sursaute, rougit, puis l'oisillon sort de derrière lui et se pose sur sa tête ; tous sautent de joie. */
+    /** Le coupable sursaute, rougit, puis ce qu'il cachait sort de derrière lui et se pose sur sa tête ; tous sautent de joie. */
     private fun reveal(dt: Float) {
         val t = choice.won; if (t < 0f) return; val c = who[plan.culprit]
         if (t > 1.0f && !pop) { pop = true; c.play(Actor.Do.SHY, 4.2f); hearts(c.x, 1.5f, 0.3f, 4) }
-        if (t > 2.0f) { val u = ((t - 2.0f) / 0.7f).coerceIn(0f, 1f); val k = c.rig.skull; val rise = 1f - (1f - u) * (1f - u); val y = k[1] + c.rig.skullR * (-0.4f + 1.42f * rise) + 0.09f + 0.22f * sin(3.1416f * u) + (if (cheer) 0.05f * abs(sin(t * 9f)) else 0f); put(chick, at(k[0], y, k[2] - 0.10f * (1f - rise) + 0.02f, 1.05f, 14f * sin(t * 1.4f), 0f, 5f * sin(t * 4f)), 0.6f, true, false) }
+        if (t > 2.0f) { val u = ((t - 2.0f) / 0.7f).coerceIn(0f, 1f); val k = c.rig.skull; val rise = 1f - (1f - u) * (1f - u); val y = k[1] + c.rig.skullR * (-0.4f + 1.42f * rise) + 0.11f + 0.22f * sin(3.1416f * u) + (if (cheer) 0.05f * abs(sin(t * 9f)) else 0f); put(proof, at(k[0], y, k[2] - 0.10f * (1f - rise) + 0.02f, 1.25f, 14f * sin(t * 1.4f), 0f, 5f * sin(t * 4f)), 0.6f, true, false) }
         if (t > 5.6f && !cheer) { cheer = true; for (a in who) a.play(Actor.Do.CHEER, 4f); for (a in who) stars(a.x, 1.3f, 0.3f, 6, 1.1f) }
         if (cheer && rnd.nextFloat() < dt * 40f) confetti(); if (t > 9f) done = true
         c.mood = Mood.GLAD

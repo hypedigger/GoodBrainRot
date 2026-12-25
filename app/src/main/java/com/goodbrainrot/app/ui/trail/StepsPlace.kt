@@ -27,16 +27,16 @@ internal class StepsPlace(st: TrailStage, i: Int) : Mech<Puzzle.Steps>(st, i) {
         return false
     }
     override fun next(): Gesture? = if (opened) null else st.tap(x(k), 0.1f, z(k))
-    override fun step(dt: Float) { if (!set) { set = true; tx = if (st.tall) 0.2f else -4.1f; tz = if (st.tall) 2.75f else 1.6f; fx = tx; fz = tz }; for (p in 0 until n) { hit[p] += dt; bad[p] += dt }; hop += dt; after(dt, 1.6f) }
+    override fun step(dt: Float) { if (!set) { set = true; tx = if (st.tall) 0.2f else -3.7f; tz = if (st.tall) 2.75f else 1.35f; fx = tx; fz = tz }; for (p in 0 until n) { hit[p] += dt; bad[p] += dt }; hop += dt; after(dt, 1.6f) }
     override fun draw(s: Shot) {
-        st.land { x, z -> (0 until n).any { hypot(x - x(it), z - z(it)) < 0.85f } || pond && hypot(x / 1.5f, z) < 2.8f }
+        st.land { x, z -> (0 until n).any { hypot(x - x(it), z - z(it)) < 0.85f } || pond && (if (st.tall) hypot(x / 2.9f, (z + 0.1f) / 4.5f) else hypot(x / 5.8f, (z + 0.1f) / 2.7f)) < 1f }
         if (pond) { val w = st.put(Land.water, 0f, 0.03f, -0.1f, 1f, cast = 0f); if (st.tall) st.stretch(w, 2.7f, 1f, 4.2f) else st.stretch(w, 5.4f, 1f, 2.4f) }
         // les pas déjà faits laissent leur trace entre deux pierres
         for (p in 1 until k) { val ax = x(p - 1); val az = z(p - 1); val bx = x(p); val bz = z(p); val l = hypot(bx - ax, bz - az); val c = (l / 0.42f).toInt(); val yaw = kotlin.math.atan2(bx - ax, bz - az); for (q in 1 until c) { val f = q / c.toFloat(); if (f * l < 0.5f * size || (1 - f) * l < 0.5f * size) continue; val side = if (q % 2 == 0) 0.07f else -0.07f; st.put(if (pond) Gear.ring else Gear.paw, ax + (bx - ax) * f + cs(yaw) * side, 0.045f, az + (bz - az) * f - sn(yaw) * side, if (pond) 0.5f else 0.62f, yaw, tint = if (snow) 0x8FA6C8 else if (pond) 0xBFD6CF else 0x5B4430, cast = 0f) } }
         for (p in 0 until n) {
             val on = ss(0f, 0.25f, hit[p]) * (if (p < k) 1f else 0f); val lift = if (p == n - 1 && opened) TrailStage.back(ss(0.5f, 1.2f, won)) else 0f; val dip = 0.05f * TrailStage.pulse(hit[p], 0.35f) + (if (pond) 0.012f * sn(st.time * 1.6f + p) else 0f); val lit = misses.glow && p == k && !opened; val g = if (lit) beat() else 0f
-            M4.set(m, x(p), 0.05f - dip + 0.10f * lift, z(p) - 0.45f * lift, size, if (pond) p * 0.9f else 0f, 0.10f - 1.1f * lift, 0.05f * TrailStage.wobble(bad[p])); val y = when { pond -> { st.on(m, Land.pad, 0f, 0f, 0f, 1.28f); 0.10f }; snow -> { st.on(m, Gear.iced, 0f, 0f, 0f); 0.135f }; case.decor == Decor.HALL -> { st.on(m, TrailProps.plaque, 0f, 0.02f, 0f, 1.34f, 0f, -PIF / 2); 0.12f }; else -> { st.on(m, Gear.step, 0f, 0f, 0f, 1f, p * 1.3f); 0.115f } }
-            if (pond) M4.set(m, x(p), 0.05f - dip + 0.10f * lift, z(p) - 0.45f * lift, size, 0f, 0.10f - 1.1f * lift)
+            M4.set(m, x(p), (if (pond) 0.075f else 0.05f) - dip + 0.10f * lift, z(p) - 0.45f * lift, size, if (pond) p * 0.9f else 0f, (if (pond) 0f else 0.10f) - 1.1f * lift, 0.05f * TrailStage.wobble(bad[p])); val y = when { pond -> { st.on(m, Land.pad, 0f, 0f, 0f, 1.16f); 0.10f }; snow -> { st.on(m, Gear.iced, 0f, 0f, 0f); 0.135f }; case.decor == Decor.HALL -> { st.on(m, TrailProps.plaque, 0f, 0.02f, 0f, 1.34f, 0f, -PIF / 2); 0.12f }; else -> { st.on(m, Gear.step, 0f, 0f, 0f, 1f, p * 1.3f); 0.115f } }
+            if (pond) M4.set(m, x(p), 0.075f - dip + 0.10f * lift, z(p) - 0.45f * lift, size, 0f, -1.1f * lift)
             M4.mul(q, m, M4.set(tmp, 0f, y, 0.0f, 1f, 0f, -PIF / 2)); val num = "${z.order[p]}"; st.sign(q, num, 0f, 0f, 0f, if (num.length > 1) 0.46f else 0.62f, if (on > 0.5f) 0xB98232 else if (pond) 0xF5EEDC else 0x26304A, max(g, 0.7f * TrailStage.pulse(hit[p], 0.6f)))
             if (lit) s.lamp(1, x(p), 0.9f, z(p) + 0.5f, 1.4f, 3f * g, 2f * g, 0.9f * g); peep(bad[p], p, x(p) + 0.42f, 0f, z(p) - 0.35f, 1.0f, 0.30f)
         }

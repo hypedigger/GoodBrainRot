@@ -762,15 +762,4 @@
     <string name="vroum_3d_night">La noche de los faroles</string>
     <string name="vroum_3d_sunset">Los picos del atardecer</string>
     <string name="activity_trail">La pista secreta</string>
-    <string name="trail_say_pull">¡La campana de la merienda ya no suena! Tira de la cuerda, a ver.</string>
-    <string name="trail_say_paper">¡Oh! Falta el badajo. Solo hay un papel en blanco.</string>
-    <string name="trail_say_lamp">Pasa la lámpara por el papel.</string>
-    <string name="trail_say_door">¡Una letra! Busca la misma en una puerta.</string>
-    <string name="trail_say_wool">¡Un hilo de lana! Guárdalo bien.</string>
-    <string name="trail_say_chest">El cofre está cerrado. Busca los números escondidos junto a las formas.</string>
-    <string name="trail_say_found">¡El badajo! Y un pañuelo.</string>
-    <string name="trail_say_hanky">Mira la letra del pañuelo. ¿De quién es?</string>
-    <string name="trail_say_wrong">Mira bien la primera letra del nombre.</string>
-    <string name="trail_say_why">¡Era para no despertar al pajarito, que dormía dentro de la campana!</string>
-    <string name="trail_say_solved">¡Caso resuelto!</string>
 </resources>

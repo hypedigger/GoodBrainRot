@@ -51,7 +51,6 @@ internal class LockPlace(st: TrailStage, i: Int) : Mech<Puzzle.Padlock>(st, i) {
     }
     override fun draw(s: Shot) {
         st.land { x, z -> abs(x) < 1.6f && abs(z) < 1.25f || (0 until TrailMaker.SPOTS).any { val a = at(it); abs(x - a.x) < 0.62f && z > a.z - 0.55f && z < a.z + 0.75f } }
-        if (st.tall) st.put(Garden.hedge, 0f, 0f, 0f, cast = 0f)
         val sh = 0.02f * TrailStage.wobble(shake); val op = TrailStage.back(ss(0.7f, 1.7f, won)) * (if (won < 0f) 0f else 1f); st.put(TrailProps.chest, sh, 0f, 0f); st.put(TrailProps.lid, sh, TrailProps.CHEST_H, -TrailProps.CHEST_D / 2, 1f, 0f, -1.9f * op)
         // le cadenas et ses roues ; une fois ouvert, il tombe doucement
         val drop = if (won < 0f) 0f else ss(0.25f, 0.75f, won); M4.set(lk, sh * 1.6f, lockY - 0.62f * drop * drop, lockZ + 0.55f * drop, lockK, 0f, (if (st.tall) -0.60f else -0.36f) - 0.8f * drop, 0.02f * TrailStage.wobble(shake)); st.on(lk, if (n > 2) TrailProps.lock3 else TrailProps.lock2, 0f, 0f, 0.05f)

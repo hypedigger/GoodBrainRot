@@ -13,14 +13,14 @@ import kotlin.math.min
 internal class LiftPlace(st: TrailStage, i: Int) : Mech<Puzzle.Lift>(st, i) {
     private val f = z.floors; private val tall = st.tall; private val skin = when (case.decor) { Decor.WELL -> 1; Decor.STREET -> 2; else -> 0 }; private val down = skin == 1
     private val misses = Misses(st); private var goal = 0f; private var pos = 0f; private var ask = 0; private var here = 0f; private val press = FloatArray(f + 1) { 9f }; private var who = 0; private var named = false; private var wait = 0f
-    private val lx = if (tall) -0.92f else -1.95f; private val gap = Gear.gap(f, tall); private val base = if (tall) 0.62f else 0.44f
+    private val lx = if (tall) (if (f > 5) -1.24f else -0.92f) else -1.95f; private val gap = Gear.gap(f, tall); private val base = if (tall) 0.62f else 0.44f
     private fun fy(k: Float) = if (down) base + gap * (f + 1 - k) else base + gap * k
     private val cols = if (tall) (if (f > 5) 2 else 1) else (if (f > 5) 5 else 3); private val rows = (f + cols - 1) / cols
     private val kw = if (tall) (if (f > 5) 0.90f else 0f) else 1.0f; private val kh = if (tall) (if (f > 5) 0.92f else 0.93f) else 1.06f
-    private val px = if (tall) 0.98f else lx + (if (f > 5) 3.72f else 3.0f); private val py = if (tall) (if (f > 5) 2.45f else 2.36f) else 1.40f
+    private val px = if (tall) (if (f > 5) 1.10f else 0.98f) else lx + (if (f > 5) 3.72f else 3.0f); private val py = if (tall) (if (f > 5) 2.45f else 2.36f) else 1.40f
     private fun bx(k: Int): Float { val c = (k - 1) % cols; val row = (k - 1) / cols; val inRow = min(cols, f - row * cols); return px + (c - (inRow - 1) / 2f) * kw }
     private fun by(k: Int) = py + ((rows - 1) / 2f - (k - 1) / cols) * kh
-    override fun look(tall: Boolean) = if (tall) Look(0.02f, 2.55f, 0f, 5f, 1.98f, 2.85f, 34f, 2.6f) else run { val l = if (z.written) noteX - 0.55f else lx - 1.35f; val e = px + (cols - 1) / 2f * kw + 0.72f; Look((l + e) / 2, 1.68f, 0f, 5f, (e - l) / 2, 1.78f, 32f, 2.6f) }
+    override fun look(tall: Boolean) = if (tall) Look(0.02f, 2.55f, 0f, 5f, if (f > 5) 2.12f else 1.98f, 2.85f, 34f, 2.6f) else run { val l = if (z.written) noteX - 0.72f else lx - 1.35f; val e = px + (cols - 1) / 2f * kw + 0.72f; Look((l + e) / 2, 1.68f, 0f, 5f, (e - l) / 2, 1.78f, 32f, 2.6f) }
     override fun enter() { st.say(if (z.written) Line.LIFT else Line.FLOOR); wait = if (z.written) 0f else 2.4f }
     override fun repeat() { if (!z.written) wait = 2.4f }
     override fun down(x: Float, y: Float): Boolean {
@@ -33,7 +33,7 @@ internal class LiftPlace(st: TrailStage, i: Int) : Mech<Puzzle.Lift>(st, i) {
         if (ask != 0 && abs(goal - pos) < 0.01f) { val a = here; here += dt; if (a < 0.15f && here >= 0.15f) { if (ask == z.to) { win(); st.cue(Noise.BELL) } else { who++; st.cue(Noise.PEEP); misses.miss("${z.to}") } }; if (!opened && here > 2.3f) ask = 0 }
         after(dt)
     }
-    private val noteX get() = if (tall) 0.98f else lx - 1.95f; private val noteY get() = if (tall) 5.08f else 2.10f
+    private val noteX get() = if (tall) px else lx - 1.95f; private val noteY get() = if (tall) (if (f > 5) 5.28f else 5.08f) else 2.10f
     override fun draw(s: Shot) {
         st.land { x, z -> abs(x - lx) < 1.2f && abs(z) < 1f || abs(x - px) < 1.6f && z > -0.6f && z < 0.8f }
         val top = base + gap * (f + 1); st.put(Gear.shaft(skin, f, tall), lx, 0f, 0f); val cy = fy(pos)
