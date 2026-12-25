@@ -235,8 +235,9 @@ fun AppNavHost() {
             })
         }
         composable(Routes.WARNING) {
-            // l'île aux jeux en 3D se prépare en arrière-plan pendant qu'on lit : elle s'ouvre sans attente
-            androidx.compose.runtime.LaunchedEffect(Unit) { com.goodbrainrot.app.ui.mascot.MascotMeshes.prewarm(); com.goodbrainrot.app.ui.island.IslandModel.prewarm() }
+            // l'île aux jeux en 3D se prépare en arrière-plan pendant qu'on lit : elle s'ouvre sans attente ; si le film
+            // vient d'abord, elle attend qu'il soit fini (les deux à la fois prenaient trop de mémoire au premier lancement)
+            androidx.compose.runtime.LaunchedEffect(Unit) { if (!filmDue()) { com.goodbrainrot.app.ui.mascot.MascotMeshes.prewarm(); com.goodbrainrot.app.ui.island.IslandModel.prewarm() } }
             WarningScreen(onContinue = {
                 com.goodbrainrot.app.Settings.healthNoticeSeen()
                 // launchSingleTop : un double tap sur le bouton n'empile pas deux fois l'accueil
@@ -254,6 +255,8 @@ fun AppNavHost() {
             })
         }
         composable(Routes.SETUP) {
+            // le film est fini : l'île se prépare pendant que l'enfant donne son âge
+            androidx.compose.runtime.LaunchedEffect(Unit) { com.goodbrainrot.app.ui.mascot.MascotMeshes.prewarm(); com.goodbrainrot.app.ui.island.IslandModel.prewarm() }
             SetupScreen(onDone = { navController.navigate(Routes.HOME) { popUpTo(Routes.SETUP) { inclusive = true }; launchSingleTop = true } })
         }
         composable(Routes.HOME) {
