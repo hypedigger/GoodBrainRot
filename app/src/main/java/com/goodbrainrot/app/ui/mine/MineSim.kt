@@ -35,6 +35,8 @@ internal class MineSim(val plan: MinePlan, val tool: Int, seed: Int = 1) {
         /** Force, largeur du geste et rayon du mineur, outil par outil. */
         val POWER = floatArrayOf(1f, 1.45f, 1.95f, 2.6f, 3.4f); val WIDE = floatArrayOf(0.30f, 0.30f, 0.62f, 0.55f, 1f); val BODY = floatArrayOf(0.36f, 0.36f, 0.36f, 0.38f, 0.52f); val SPEED = floatArrayOf(3.3f, 3.4f, 3.5f, 3.6f, 3.9f)
         /** Longueur de l'outil devant lui : il s'arrête à cette distance du bloc qu'il attaque. */
+        /** La foreuse : son tambour, devant elle, compte aussi pour garder ses distances avec le wagonnet (avance, rayon ; rayon du wagonnet). */
+        const val DRUM = 0.95f; const val DRUM_R = 0.52f; const val HULL_R = 0.64f; const val CART_R = 0.46f; const val CART_L = 0.40f
         val FRONT = floatArrayOf(0.42f, 0.48f, 0.50f, 0.52f, 0.70f)
         /** Casses d'affilée pour passer à deux, trois, quatre et cinq fois les points. */
         val STEPS = intArrayOf(4, 9, 16, 26)
@@ -59,7 +61,7 @@ internal class MineSim(val plan: MinePlan, val tool: Int, seed: Int = 1) {
     // ---- le mineur
     var x = plan.startX; var z = plan.startZ; var yaw = Math.PI.toFloat(); var speed = 0f; var walk = 0f; var working = 0f; var workT = 0f
     var tx = x; var tz = z; var going = false; var idle = 0f
-    val body = BODY[tool]; private val front = FRONT[tool]
+    val body = BODY[tool]; private val front = FRONT[tool]; private val rig = tool == 4
     /** Le doigt montre un point du sol ; le mineur y va même une fois le doigt levé. */
     fun goTo(ax: Float, az: Float) { tx = ax; tz = az; going = true; idle = 0f }
     fun halt() { going = false }
@@ -75,7 +77,7 @@ internal class MineSim(val plan: MinePlan, val tool: Int, seed: Int = 1) {
     val room = 18 + 4 * min(tool, 3); var load = 0; private set; private var coming = 0
     var cart = plan.railLen * 0.5f; var cartV = 0f; var cartState = FOLLOW; private set; var tilt = 0f; private set; var tipT = 0f; private set
     /** Bout des rails où il va se vider : -1 ouest, 1 est. */
-    var side = 1; private set; var bump = 0f; private set; private val p4 = FloatArray(4); private val s3 = FloatArray(3)
+    var side = 1; private set; var bump = 0f; private set; private val p4 = FloatArray(4); private val p5 = FloatArray(4); private val s3 = FloatArray(3)
     val cartX: Float get() { plan.railAt(cart, p4); return p4[0] }; val cartZ: Float get() { plan.railAt(cart, p4); return p4[1] }
 
     // ---- la sortie
@@ -127,22 +129,38 @@ internal class MineSim(val plan: MinePlan, val tool: Int, seed: Int = 1) {
         }
         if (first == null) workT = max(0f, workT - dt * 3f)
         // il se tourne vers ce qu'il fait
-        val f = first; val face = if (f != null) atan2(f.x - x, f.z - z) else atan2(dx, dz); if (want > 0f) { var e = face - yaw; while (e > 3.1416f) e -= 6.2832f; while (e < -3.1416f) e += 6.2832f; yaw += e * (1f - exp(-dt * 13f)) }
+        val f = first; val face = if (f != null) atan2(f.x - x, f.z - z) else atan2(dx, dz); if (want > 0f) { var e = face - yaw; while (e > 3.1416f) e -= 6.2832f; while (e < -3.1416f) e += 6.2832f; val old = yaw; val was = if (rig) space(cart) else 0f; yaw += e * (1f - exp(-dt * (if (rig) 9f else 13f))); if (rig && cartSeen > 0f && worse(was, space(cart))) { yaw = old; if (abs(e) > 0.15f) { held += dt; if (held > 0.35f) { held = 0f; hop() } } } else held = max(0f, held - dt) }
         // droit sur un bloc, il ne glisse pas à côté
-        val k = if (f != null && fa > 0.72f) 0.30f else 1f; speed += (want * k - speed) * (1f - exp(-dt * 12f)); val ox = x; val oz = z; x += dx * speed * dt; z += dz * speed * dt
-        for (n in 0..3) solve(); val mx = x - ox; val mz = z - oz; walk += sqrt(mx * mx + mz * mz)
-        if (going && first == null && !opened && sqrt(mx * mx + mz * mz) < SPEED[tool] * dt * 0.30f) { stuck += dt; if (stuck > 0.22f) { stuck = 0f; detour = 1.4f; val s = near(x, z); if (ghost <= 0f && cartState == FOLLOW && sqrt((cartX - x) * (cartX - x) + (cartZ - z) * (cartZ - z)) < body + 1.0f && ++jam >= 2) { jam = 0; ghost = 1.6f; flee = if (cart >= s) -1 else 1 } } } else stuck = max(0f, stuck - dt * 2f)
+        val k = if (f != null && fa > 0.72f) 0.30f else 1f; speed += (want * k - speed) * (1f - exp(-dt * 12f)); val ox = x; val oz = z; val was = if (rig) space(cart) else 0f; x += dx * speed * dt; z += dz * speed * dt
+        for (n in 0..3) solve(); if (rig && cartSeen > 0f && worse(was, space(cart))) { x = ox; z = oz }; val mx = x - ox; val mz = z - oz; walk += sqrt(mx * mx + mz * mz)
+        if (going && first == null && !opened && sqrt(mx * mx + mz * mz) < SPEED[tool] * dt * 0.30f) { stuck += dt; if (stuck > 0.22f) { stuck = 0f; detour = 1.4f; val s = near(x, z); if (cartState == FOLLOW && (if (rig) !room(cart, 0.30f) else (cartX - x) * (cartX - x) + (cartZ - z) * (cartZ - z) < (body + 1.0f) * (body + 1.0f)) && ++jam >= 2) { jam = 0; hop() } } } else stuck = max(0f, stuck - dt * 2f)
     }
     private var stuck = 0f; private var detour = 0f
-    /** Le wagonnet coincé au bout de ses rails par le mineur : il file de l'autre côté sans le gêner. */
-    private var ghost = 0f; private var flee = 1; private var jam = 0
+    /** Le wagonnet coincé par le mineur : il s'efface en douceur et reparaît de l'autre côté. */
+    private var held = 0f; private var shut = 0f; private var jam = 0; private var hopT = 0f; private var moved = false
+    /** Combien on voit le wagonnet et ce qu'il porte (1 : tout à fait). */
+    var cartSeen = 1f; private set
+    private fun hop() { if (hopT <= 0f && cartState != TIPPING) { hopT = 1f; moved = false } }
+    private fun hopping(dt: Float) {
+        if (hopT <= 0f || (!moved && coming > 0)) return
+        cartV = 0f
+        if (!moved) { cartSeen = max(0f, cartSeen - dt / 0.24f); if (cartSeen > 0f) return; moved = true
+            if (cartState == LEAVE) { fun end(): Float { return if (side > 0) plan.railLen - 0.62f else 0.62f }; if (!clearAt(end(), 0f)) side = -side; cart = end() - side * 0.05f } else { cart = far(); cartState = FOLLOW } }
+        else { if (rig && !room(cart, 0f)) { if (cartState == FOLLOW) cart = far(); return }; cartSeen = min(1f, cartSeen + dt / 0.24f); if (cartSeen >= 1f) hopT = 0f }
+    }
+    private fun clearAt(a: Float, gap: Float): Boolean { if (rig) return room(a, gap); plan.railAt(a, p5); val n = body + 0.90f + gap; return (p5[0] - x) * (p5[0] - x) + (p5[1] - z) * (p5[1] - z) > n * n }
+    /** De l'autre côté du mineur, avec de la place ; à défaut, là où il y en a le plus. */
+    private fun far(): Float {
+        val lo = 1.25f; val hi = plan.railLen - 1.25f; val s = near(x, z); val k = if (cart >= s) -0.1f else 0.1f; var a = s.coerceIn(lo, hi); while (a in lo..hi) { if (clearAt(a, 0.45f)) return a; a += k }
+        var b = lo; var bd = -1f; a = lo; while (a <= hi) { plan.railAt(a, p5); val d = (p5[0] - x) * (p5[0] - x) + (p5[1] - z) * (p5[1] - z); if (d > bd) { bd = d; b = a }; a += 0.1f }; return b
+    }
     /** La case où l'on peut marcher la plus proche de ce point. */
     private fun cellNear(ax: Float, az: Float): Int { var b = 0; var bd = 1e9f; for (j in 0 until plan.h) for (i in 0 until plan.w) if (plan.inside(i, j) && plan.walkable(i, j)) { val d = (plan.x(i) - ax) * (plan.x(i) - ax) + (plan.z(j) - az) * (plan.z(j) - az); if (d < bd) { bd = d; b = j * plan.w + i } }; return b }
     private fun push(cx: Float, cz: Float, r: Float) { val dx = x - cx; val dz = z - cz; val d2 = dx * dx + dz * dz; if (d2 >= r * r) return; val d = sqrt(d2); if (d < 1e-4f) { z += r; return }; x += dx / d * (r - d); z += dz / d * (r - d) }
     fun passable(i: Int, j: Int) = plan.inside(i, j) || (opened && i == plan.exitI && j <= plan.exitJ)
     private fun solve() {
         val i0 = plan.col(x); val j0 = plan.row(z)
-        if (ghost <= 0f && (cartState != LEAVE || cartV < 1f)) { plan.railAt(cart, p4); for (s in -1..1) push(p4[0] + p4[2] * 0.38f * s, p4[1] + p4[3] * 0.38f * s, body + 0.42f) }
+        if (cartSeen > 0.5f && (cartState != LEAVE || abs(cartV) < 1f)) { plan.railAt(cart, p4); for (s in -1..1) push(p4[0] + p4[2] * 0.38f * s, p4[1] + p4[3] * 0.38f * s, body + 0.42f); if (rig) for (s in -1..1) { val fx = sin(yaw) * DRUM; val fz = cos(yaw) * DRUM; val cx = p4[0] + p4[2] * CART_L * s; val cz = p4[1] + p4[3] * CART_L * s; push(cx, cz, HULL_R + CART_R); push(cx - fx, cz - fz, DRUM_R + CART_R) } }
         for (e in 0..1) push(plan.hopX[e], plan.hopZ[e], body + 0.66f)
         for (j in j0 - 2..j0 + 2) for (i in i0 - 2..i0 + 2) { if (i !in 0 until plan.w || j !in 0 until plan.h) continue; for (b in cell[j * plan.w + i]) if (b.alive && b.level == 0) { val bx = b.x - x; val bz = b.z - z; val l = sqrt(bx * bx + bz * bz).coerceAtLeast(1e-3f); push(b.x, b.z, body + 0.60f * b.size + front * (((bx * sin(yaw) + bz * cos(yaw)) / l - 0.45f) / 0.4f).coerceIn(0f, 1f)) } }
         // les murs : la case ne se traverse pas, ses coins sont ronds
@@ -176,7 +194,7 @@ internal class MineSim(val plan: MinePlan, val tool: Int, seed: Int = 1) {
         val p = piece() ?: run { score += 5; return }; val a = rnd.nextFloat() * 6.283f; val s = v * (0.5f + 0.5f * rnd.nextFloat()); p.state = Piece.FLY; p.kind = kind; p.look = rnd.nextInt(3); p.tint = rnd.nextFloat(); p.x = ax + cos(a) * 0.25f; p.y = ay; p.z = az + sin(a) * 0.25f; p.vx = cos(a) * s; p.vz = sin(a) * s; p.vy = 2.6f + 2.2f * rnd.nextFloat(); p.size = size; p.t = 0f; p.spin = (rnd.nextFloat() - 0.5f) * 14f; p.ang = rnd.nextFloat() * 6.283f
     }
     private fun drops(dt: Float) {
-        val ready = cartState == FOLLOW
+        val ready = cartState == FOLLOW && hopT <= 0f
         for (p in pieces) when (p.state) {
             Piece.FLY, Piece.REST -> {
                 p.t += dt
@@ -199,14 +217,34 @@ internal class MineSim(val plan: MinePlan, val tool: Int, seed: Int = 1) {
     private fun near(ax: Float, az: Float): Float { var b = 0; var bd = 1e9f; for (i in 0 until plan.rail.size / 2) { val dx = plan.rail[2 * i] - ax; val dz = plan.rail[2 * i + 1] - az; val d = dx * dx + dz * dz; if (d < bd) { bd = d; b = i } }; return b * plan.railStep }
     /** Une place libre près de [s], jamais sur le mineur : du côté où le wagonnet se trouve déjà. */
     private fun away(s: Float): Float {
+        if (rig) {
+            val lo = 1.25f; val hi = plan.railLen - 1.25f; val right = cart >= s
+            for (w in 0..1) { val up = right == (w == 0); var a = s.coerceIn(lo, hi); while (a in lo..hi) { if (room(a, 0.28f)) { if (w == 0 || open(a)) return a else break }; a += if (up) 0.08f else -0.08f } }
+            return if (right) hi else lo
+        }
         plan.railAt(s, p4); val lat = sqrt((p4[0] - x) * (p4[0] - x) + (p4[1] - z) * (p4[1] - z)); val need = 1.30f + body + 0.9f * (front - 0.42f).coerceAtLeast(0f); if (lat > need) return s
         val o = sqrt(need * need - lat * lat); val lo = 1.25f; val hi = plan.railLen - 1.25f; val right = cart >= s; val a = s + (if (right) o else -o); return if (a in lo..hi) a else if (lat > PASS) s + (if (right) -o else o) else a.coerceIn(lo, hi)
     }
+    /** La foreuse tient à côté du wagonnet placé en [a], avec [gap] de marge. */
+    private fun room(a: Float, gap: Float) = space(a) >= gap
+    /** L'espace libre entre la foreuse et le wagonnet placé en [a] (négatif : ils se touchent). */
+    private fun space(a: Float): Float {
+        plan.railAt(a, p5); val fx = x + sin(yaw) * DRUM; val fz = z + cos(yaw) * DRUM; var m = 9f
+        for (s in -1..1) { val cx = p5[0] + p5[2] * CART_L * s; val cz = p5[1] + p5[3] * CART_L * s; m = min(m, min(sqrt((cx - x) * (cx - x) + (cz - z) * (cz - z)) - HULL_R, sqrt((cx - fx) * (cx - fx) + (cz - fz) * (cz - fz)) - DRUM_R) - CART_R) }
+        return m
+    }
+    /** Ce mouvement rapproche deux choses qui se touchent déjà : refusé. */
+    private fun worse(was: Float, now: Float) = now < 0f && now < was - 1e-4f
+    /** Le wagonnet peut rouler jusqu'à [a] sans rien toucher. */
+    private fun open(a: Float): Boolean { var c = cart; val k = if (a > cart) 0.12f else -0.12f; while ((a - c) * k > 0f) { if (!room(c, 0f)) return false; c += k }; return true }
+    /** La foreuse et le wagonnet se touchent-ils ? (essais) */
+    fun touching(): Boolean = rig && cartSeen > 0.05f && !room(cart, -0.04f)
     private fun haul(dt: Float) {
         bump = max(0f, bump - dt * 6f); val lo = 1.25f; val hi = plan.railLen - 1.25f
-        fun roll(to: Float, max: Float, acc: Float) { val d = to - cart; val v = (d * 3.2f).coerceIn(-max, max); cartV += (v - cartV).coerceIn(-acc * dt, acc * dt); cart = (cart + cartV * dt).coerceIn(0.45f, plan.railLen - 0.45f) }
+        fun roll(to: Float, max: Float, acc: Float) { val d = to - cart; val v = (d * 3.2f).coerceIn(-max, max); cartV += (v - cartV).coerceIn(-acc * dt, acc * dt); val old = cart; cart = (cart + cartV * dt).coerceIn(0.45f, plan.railLen - 0.45f); if (rig && worse(space(old), space(cart))) { cart = old; cartV = 0f; if (cartState != FOLLOW) { shut += dt; if (shut > 0.35f) { shut = 0f; hop() } } } }
+        if (hopT > 0f) { hopping(dt); if (moved || coming == 0) return }
         when (cartState) {
-            FOLLOW -> { ghost = max(0f, ghost - dt); roll((if (ghost > 0f) near(x, z) + flee * 2.4f else away(near(x, z))).coerceIn(lo, hi), 4.4f, 9f); if (load + coming >= room && coming == 0) { val s = near(x, z); side = if (cart >= s) 1 else -1; cartState = LEAVE; tell(MineEvent.LEAVE, side, cartX, cartZ) } }
+            FOLLOW -> { roll(away(near(x, z)).coerceIn(lo, hi), if (rig) 6.2f else 4.4f, if (rig) 16f else 9f); if (load + coming >= room && coming == 0) { val s = near(x, z); side = if (cart >= s) 1 else -1; cartState = LEAVE; tell(MineEvent.LEAVE, side, cartX, cartZ) } }
             LEAVE -> { val end = if (side > 0) plan.railLen - 0.62f else 0.62f; roll(end + side * 0.3f, 7.5f, 11f); if ((end - cart) * side <= 0.04f) { cart = end; cartV = 0f; cartState = TIPPING; tipT = 0f } }
             TIPPING -> {
                 val was = tipT; tipT += dt; tilt = if (tipT < 0.45f) smooth(tipT / 0.45f) else if (tipT < 1.15f) 1f else 1f - smooth((tipT - 1.15f) / 0.45f)

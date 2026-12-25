@@ -76,6 +76,13 @@ class MineSimTest {
             assertTrue("galerie $depth, tirage $seed : resté à $near${sim.map()}", near <= 1.7f)
         }
     }
+    /** La foreuse est large : elle et le wagonnet s'évitent. */
+    @Test fun theDiggerKeepsClearOfTheWagon() {
+        var on = 0; var all = 0
+        for (depth in 4..11) for (seed in 1..6) for (wild in 0..1) { val s2 = MineSim(plan(depth, seed), 4, seed); val rnd = Random(seed * 7); var goal = 0f; var gx = 0f; var gz = 0f
+            for (k in 0 until 6000) { goal -= dt; if (goal <= 0f) { goal = 0.8f; if (wild == 1 && rnd.nextFloat() < 0.4f) { gx = (rnd.nextFloat() - 0.5f) * 16f; gz = (rnd.nextFloat() - 0.5f) * 16f } else { val b = s2.closest(); if (b == null) { gx = s2.cartX; gz = s2.cartZ } else { val w = s2.way(s2.x, s2.z, b.spot.j * s2.plan.w + b.spot.i); if (hypot(b.x - s2.x, b.z - s2.z) < 1.9f) { gx = b.x; gz = b.z } else { gx = w.first; gz = w.second } } }; s2.goTo(gx, gz) }; s2.step(dt); s2.drain(); all++; if (s2.touching()) { on++ } } }
+        println("mineur contacts : $on sur $all"); assertTrue("trop de contacts : $on sur $all", on == 0)
+    }
     @Test fun aLongStreakIsWorthMore() {
         val sim = MineSim(plan(3, 2), 3, 1); var best = 1; play(sim) { if (it.type == MineEvent.STREAK) best = maxOf(best, it.a) }
         assertTrue("suite jamais montée", best >= 3); assertTrue(sim.score > sim.total * 10)
