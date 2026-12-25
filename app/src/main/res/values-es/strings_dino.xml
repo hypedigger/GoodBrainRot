@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="activity_dino">Un dinosaurio en casa</string>
-    <string name="dino_parent">Para el adulto: la cámara muestra la habitación detrás del dinosaurio. La imagen nunca sale de este dispositivo.</string>
+    <string name="activity_dino">Un amigo en casa</string>
+    <string name="dino_parent">Para el adulto: la cámara muestra la habitación detrás del animal. La imagen nunca sale de este dispositivo.</string>
     <string name="dino_use_camera">Usar la cámara</string>
     <string name="dino_room">Salón dibujado</string>
     <string name="dino_watch">¡Mira por dónde pisas!</string>
@@ -13,10 +13,10 @@
     <string name="dino_photo">Hacer una foto</string>
     <string name="dino_photos">Mis fotos</string>
     <string name="dino_no_photo">Tus fotos estarán aquí</string>
-    <string name="dino_new_egg">Un huevo nuevo</string>
+    <string name="dino_new_egg">Elegir otro amigo</string>
     <string name="dino_hold">Mantén pulsado para borrar</string>
     <string name="dino_find">¡Está por allí!</string>
-    <string name="dino_no_gl">Este dispositivo no puede mostrar el dinosaurio.</string>
+    <string name="dino_no_gl">Este dispositivo no puede mostrar los animales.</string>
     <string name="dino_tri">Triceratops</string>
     <string name="dino_dip">Diplodocus</string>
     <string name="dino_egg">Los bebés dinosaurio salían de un huevo, ¡como los pollitos!</string>
@@ -34,4 +34,30 @@
     <string name="dino_dip_5">De mayor era tan largo como dos autobuses.</string>
     <string name="dino_dip_6">Su cabeza era muy pequeña para un cuerpo tan grande.</string>
     <string name="dino_dip_7">Vivió hace 150 millones de años, mucho antes que el triceratops.</string>
+    <string name="dino_tap_box">Toca para poner la caja</string>
+    <string name="dino_knock_box">¡Llama a la caja!</string>
+    <string name="dino_biscuit">Dar una galleta</string>
+    <string name="dino_fish">Dar pescado</string>
+    <string name="dino_meat">Dar carne</string>
+    <string name="dino_play">Jugar</string>
+    <string name="dino_pup">Perrito</string>
+    <string name="dino_cat">Gato</string>
+    <string name="dino_pen">Pingüino</string>
+    <string name="dino_tig">Tigrecito</string>
+    <string name="dino_pup_1">Cuando un perro mueve la cola, muchas veces está contento.</string>
+    <string name="dino_pup_2">El perro tiene una supernariz: puede seguir un olor muy lejos.</string>
+    <string name="dino_pup_3">Algunos perros ayudan a encontrar a personas perdidas en la nieve.</string>
+    <string name="dino_pup_4">Un cachorro duerme mucho: ¡hasta dieciocho horas al día!</string>
+    <string name="dino_cat_1">El gato suele ronronear cuando se siente bien.</string>
+    <string name="dino_cat_2">Sus bigotes le ayudan a encontrar el camino en la oscuridad.</string>
+    <string name="dino_cat_3">El gato salta muy alto: ¡cinco veces su altura!</string>
+    <string name="dino_cat_4">El gato se lava con la lengua, que rasca como un cepillito.</string>
+    <string name="dino_pen_1">El pingüino es un ave que nada muy bien, pero no vuela.</string>
+    <string name="dino_pen_2">Sobre el hielo, el pingüino se desliza sobre la barriga para ir más rápido.</string>
+    <string name="dino_pen_3">Los pingüinos más grandes calientan su huevo sobre las patas.</string>
+    <string name="dino_pen_4">Cuando hace mucho frío, los pingüinos se juntan para darse calor.</string>
+    <string name="dino_tig_1">El tigre es el felino más grande del mundo.</string>
+    <string name="dino_tig_2">Cada tigre tiene sus propias rayas. ¡No hay dos iguales!</string>
+    <string name="dino_tig_3">Al tigre le encanta el agua y nada muy bien.</string>
+    <string name="dino_tig_4">El tigrecito se queda con su mamá unos dos años.</string>
 </resources>
