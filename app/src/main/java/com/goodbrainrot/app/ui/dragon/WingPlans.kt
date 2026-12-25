@@ -13,7 +13,7 @@ internal object WingPlans { fun of(i: Int): WingPlan = when (i) { 1 -> GiantsPla
 
 /** 1. La vallée des ponts : matin d'or, cascades, falaises claires et ponts très fins. */
 internal class BridgesPlan : WingPlan("bridges", 11, 2900f) {
-    override val post = floatArrayOf(200f, 620f, 2.9f, 0.32f)
+    override val post = floatArrayOf(200f, 620f, 2.72f, 0.22f)
     override val mood = WingMood(yaw = 0.62f, pitch = 0.42f, sunC = lin(0xFFDDA6, 3.7f), skyC = lin(0x86B4EE, 0.74f), gndC = lin(0x76804E, 0.40f), zenith = lin(0x2A78D8, 0.95f), horizon = lin(0xC2DEF2, 1.0f), glow = lin(0xFFCF86, 1.9f),
         air = floatArrayOf(0.00088f, 0.0055f, 0f, 1f), clouds = floatArrayOf(0.50f, 0.22f), sea = floatArrayOf(125f, 95f, 0.62f), expo = 0.88f, grade = floatArrayOf(1.16f, 1.16f, 0.035f, 0.03f))
     override val soil = Soil(lin(0x47682A), lin(0x87923E), lin(0x5E5A54), lin(0xB2A690), lin(0xF4F8FF), lin(0xA89A78), lin(0x2C4A26), lin(0x6A7E30), 330f, 70f, lin(0x0E3A44), lin(0x3FA79A))
