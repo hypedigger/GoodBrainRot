@@ -24,6 +24,13 @@ class WardrobeTest {
         assertEquals(CostumeRules.ALL.size, won({ 99 }, 2, 999).size)
     }
 
+    @Test fun boughtCostumesCountForTheCrownWhichCannotBeBought() {
+        val crown = CostumeRules.ALL.first { it.costume == Costume.CROWN }; val others = CostumeRules.ALL - crown
+        assertEquals(crown.need, CostumeRules.progress(crown, { 0 }, 0, 0, others.map { it.costume.name }.toSet()))
+        assertEquals(1, CostumeRules.progress(crown, { 0 }, 0, 0, setOf(Costume.COOK.name)))
+        assertEquals(0, crown.price); assertTrue(others.all { it.price in 50..500 })
+    }
+
     @Test fun theProgressNeverExceedsTheGoal() { for (r in CostumeRules.ALL) assertEquals(r.need, CostumeRules.progress(r, { 99 }, 99, 999)) }
 
     @Test fun itIsSleepyInTheEveningAndBoredWhenLeftAlone() {

@@ -128,7 +128,7 @@ fun QuizScreen(type: QuizType, onBack: () -> Unit, onOpenReward: (String) -> Uni
     val choiceCount = choicesFor(type).coerceAtMost(pool.size).coerceAtLeast(2)
     // « Maman et bébé » : uniquement les paires dont la photo du bébé est embarquée
     val mamaKeys = remember(type) { if (type == QuizType.MAMA) MamaPairs.playable(context) else emptyList() }
-    val withCry = remember(type) { if (type == QuizType.MAMA) animalsWithSound(context) else emptySet() }
+    val withCry = remember(type) { if (type == QuizType.MAMA || type == QuizType.IMG_ANIMAL || type == QuizType.IMG_MIXED) animalsWithSound(context) else emptySet() }
     val totalQuestions = Settings.quizQuestions.intValue
     val pointsCorrect = Settings.quizPointsCorrect.intValue
     val pointsWrong = Settings.quizPointsWrong.intValue
@@ -284,14 +284,14 @@ fun QuizScreen(type: QuizType, onBack: () -> Unit, onOpenReward: (String) -> Uni
         confettiTrigger++
         Haptics.success(context)
         AnimalSoundPlayer.stop(); EarInstrumentPlayer.stop(); Tts.stop()
-        // la maman retrouvée pousse son cri ; ailleurs, l'arpège des bonnes réponses
-        val mama = round.target.animal?.takeIf { it.key in withCry }
-        if (mama != null) AnimalSoundPlayer.play(context, mama, sayNameAfter = false, speakIfMissing = false)
+        // l'animal retrouvé pousse son cri s'il en a un ; ailleurs, l'arpège des bonnes réponses
+        val crier = round.target.beast?.takeIf { it.key in withCry }
+        if (crier != null) AnimalSoundPlayer.play(context, crier, sayNameAfter = false, speakIfMissing = false)
         else SoundEngine.playVictory()
         val token = sessionToken
         scope.launch {
             val start = System.currentTimeMillis()
-            delay(if (mama != null) 1100 else 550)
+            delay(if (crier != null) 1100 else 550)
             if (token != sessionToken) return@launch
             if (type == QuizType.COUNT) {
                 // « un, deux, trois » : tous ensemble, un objet après l'autre
@@ -302,6 +302,10 @@ fun QuizScreen(type: QuizType, onBack: () -> Unit, onOpenReward: (String) -> Uni
                     Tts.speak("$k")
                     awaitVoice(380, 1200)
                 }
+            } else if (round.target.isAnimal && type != QuizType.MAMA && type != QuizType.SOUND) {
+                // le nom vient d'être annoncé par la question : on ne le redit pas, on laisse l'animal finir son cri
+                var left = 1500L
+                while (left > 0 && AnimalSoundPlayer.isPlaying) { delay(40); left -= 40 }
             } else {
                 sayItem(round.target)
                 awaitVoice(300, 2600)
