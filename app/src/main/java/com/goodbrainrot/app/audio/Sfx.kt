@@ -176,7 +176,7 @@ object Sfx {
         "rl_wood_3" to R.raw.sfx_rl_wood_3, "rl_xylophone" to R.raw.sfx_rl_xylophone,
         // Boîte à matières : l'eau qui coule (la gerbe de Turbo Glisse, en boucle)
         "bt_spray" to R.raw.sfx_bt_spray,
-    )
+    ) + (if (com.goodbrainrot.app.ui.jump.JUMP_SOUNDS_NEW) com.goodbrainrot.app.ui.jump.JumpSound.KEYS else emptyMap())      // la grenouille sauteuse (en attente d'écoute)
 
     fun init(context: Context) {
         if (pool != null) return
