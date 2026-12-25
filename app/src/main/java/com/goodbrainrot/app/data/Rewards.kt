@@ -70,6 +70,11 @@ object Rewards {
     const val DINO_HATCH = 30
     const val DINO_FACT = 10
 
+    /** Le chasseur de couleurs : un objet trouvé ([new] : une couleur qui manquait à l'arc-en-ciel, ou une demande spéciale). */
+    fun hunt(new: Boolean): Int = if (new) 10 else 2
+    /** L'arc-en-ciel entier : le premier de la journée, puis les suivants. */
+    fun huntRainbow(first: Boolean): Int = if (first) 90 else 20
+
     /** Le grand lancer : [throws] lancers, et un petit plus pour avoir trouvé le plus long du premier coup. */
     fun toss(throws: Int, right: Boolean): Int = throws * 22 + (if (right) 18 else 0)
 
