@@ -90,8 +90,8 @@ val TOP_HUBS = listOf(
 fun homeHubs(age: AgeBand): List<MenuEntry> = (if (age == AgeBand.AGE_3_4) TOP_HUBS.sortedBy { it.route != Routes.HUB_LITTLE } else TOP_HUBS) +
     MenuEntry(Routes.HOUSE, "", R.string.house_open, iconRes = R.drawable.ic_house)
 
-/** Le concert reste fermé tant que ses sons n'ont pas été écoutés et validés. */
-internal const val CONCERT_OPEN = false
+/** Le concert : ouvert depuis que ses sons ont été écoutés et validés (25 décembre 2026). */
+internal const val CONCERT_OPEN = true
 /** Le perroquet farceur : ouvert depuis qu'il répète la voix de l'enfant telle quelle. */
 internal const val PARROT_OPEN = true
 

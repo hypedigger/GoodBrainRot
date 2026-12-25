@@ -5,6 +5,4 @@
     <string name="concert_play">Play on stage</string>
     <string name="concert_bravo">What a concert!</string>
     <string name="concert_other">Another song</string>
-    <string name="concert_ready">Your songs</string>
-    <string name="concert_to_learn">Learn first</string>
 </resources>

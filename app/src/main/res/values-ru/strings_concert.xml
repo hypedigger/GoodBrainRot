@@ -4,6 +4,4 @@
     <string name="concert_play">Сыграть на сцене</string>
     <string name="concert_bravo">Вот это концерт!</string>
     <string name="concert_other">Другая мелодия</string>
-    <string name="concert_ready">Твои мелодии</string>
-    <string name="concert_to_learn">Сначала выучи</string>
 </resources>

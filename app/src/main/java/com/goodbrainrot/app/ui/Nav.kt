@@ -308,7 +308,7 @@ fun AppNavHost() {
         composable(Routes.BODY) { com.goodbrainrot.app.ui.body.BodyScreen(openActivity, back) }
         composable(Routes.CONCERT) {
             com.goodbrainrot.app.ui.concert.ConcertListScreen(
-                onPlay = { i, s -> openActivity(Routes.concert(i.key, s)) }, onLearn = { i, s -> openActivity(Routes.learnLesson(i.key, s)) }, onBack = back
+                onPlay = { i, s -> openActivity(Routes.concert(i.key, s)) }, onBack = back
             )
         }
         composable(
