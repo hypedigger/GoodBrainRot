@@ -150,6 +150,7 @@ fun hubChildren(hubRoute: String): List<MenuEntry> = when (hubRoute) {
         MenuEntry(Routes.BODY, "", R.string.activity_body, iconRes = R.drawable.ic_body),
         MenuEntry(Routes.SPACE, "", R.string.activity_space, iconRes = R.drawable.ic_space),
         MenuEntry(Routes.DINO, "", R.string.activity_dino, iconRes = R.drawable.dino_home_icon),
+        MenuEntry(Routes.HUNT, "", R.string.activity_hunt, iconRes = R.drawable.ic_hunt),
         MenuEntry(Routes.ANIMAL_SOUNDS, "🐮", R.string.activity_animal_sounds, iconRes = R.drawable.ic_cow),
         MenuEntry(Routes.VEHICLES, "🚒", R.string.activity_vehicles, iconRes = R.drawable.ic_firetruck),
         MenuEntry(Routes.PARROT, "", R.string.activity_parrot, iconRes = R.drawable.ic_parrot_game),

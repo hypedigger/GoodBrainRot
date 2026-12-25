@@ -392,6 +392,8 @@ def build():
             add(lang, "soft", "prompt", s[r], source=r)
         for r in ("dino_tri", "dino_dip", "dino_pup", "dino_cat", "dino_pen", "dino_tig"):
             add(lang, "soft", "name", s[r], source=r)
+        for r in sorted(k for k in s if k.startswith(("hunt_say_", "hunt_name_"))):   # « Le chasseur de couleurs » : les demandes, les nuances
+            add(lang, "soft", "prompt" if r.startswith("hunt_say_") else "name", s[r], source=r)
         add(lang, "soft", "prompt", s["toss_which"], source="toss_which")   # « Le grand lancer » : la question de fin
         for r in sorted(k for k in s if k.startswith("body_say_")):         # « Le voyage dans le corps » : ce que fait chaque organe
             add(lang, "soft", "prompt", s[r], source=r)
