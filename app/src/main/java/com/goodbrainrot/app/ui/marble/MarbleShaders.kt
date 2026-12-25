@@ -69,24 +69,31 @@ out vec4 o;
 vec4 grain(vec2 q, float l) { float px = max(length(dFdx(q)), length(dFdy(q))) * 512.0; return texture(uTex, vec3(q, l), 2.6 * smoothstep(0.35, 2.2, px)); }
 void main() {
   vec3 n = normalize(vN); vec3 v = normalize(uEye - vP); if (dot(n, v) < 0.0 && uAlpha > 1.5) n = -n; vec3 col = lin(vC); float rough = 0.6; float metal = 0.0; float relief = 0.0; vec4 t; float dist = length(uEye - vP);
-  if (vMat == 0) { t = grain(vUv * vec2(0.17, 0.46), 0.0); col *= mix(vec3(0.70, 0.58, 0.46), vec3(1.14, 1.12, 1.07), t.r * 1.30 - 0.10); col *= 1.0 - 0.16 * t.b; rough = 0.52; relief = 0.0045; }
+  if (vMat == 0) { t = grain(vUv * vec2(0.17, 0.46), 0.0); col *= mix(vec3(0.60, 0.47, 0.35), vec3(1.12, 1.10, 1.06), t.r * 1.40 - 0.14); col *= 1.0 - 0.26 * t.b; rough = 0.52; relief = 0.0045; }
   else if (vMat == 4) { vec2 q = vUv + vec2(0.9 * sin(vUv.y * 0.43), 0.16 * sin(vUv.x * 0.37 + 0.8) + 0.10 * sin(vUv.x * 0.83)); t = grain(q * vec2(0.072, 0.21), 1.0); col *= mix(vec3(0.60, 0.48, 0.37), vec3(1.15, 1.12, 1.06), t.r * 1.35 - 0.12); col *= 1.0 - 0.18 * t.b; rough = 0.60; relief = 0.007; }
   else if (vMat == 5) { t = grain(vUv * vec2(0.075, 0.24), 2.0); col *= mix(vec3(0.42, 0.32, 0.25), vec3(1.30, 1.22, 1.12), t.r * 1.5 - 0.15); col *= 1.0 - 0.22 * t.b; rough = 0.44; relief = 0.006; }
   else if (vMat == 6) { t = texture(uTex, vec3(vP.xy * 0.11, 3.0)); col *= 0.90 + 0.20 * t.r; rough = 0.95; relief = 0.012; }
-  else if (vMat == 1) { t = grain(vUv * vec2(0.24, 0.8), 0.0); col *= 0.96 + 0.10 * (t.a - 0.5) + 0.16 * (t.r - 0.45); rough = 0.70; relief = 0.0022; }
+  else if (vMat == 1) { t = grain(vUv * vec2(0.24, 0.8), 0.0); col *= 0.95 + 0.14 * (t.a - 0.5) + 0.26 * (t.r - 0.45); rough = 0.74; relief = 0.0030;
+#ifdef BUMP
+    // la peinture s'use sur les arêtes : là où la surface tourne court, le bois revient par touches
+    float turn = length(fwidth(vN)) / max(length(fwidth(vP)), 1e-5); float wear = smoothstep(13.0, 30.0, turn) * smoothstep(0.44, 0.66, t.r * 0.55 + t.a * 0.45) * smoothstep(13.0, 5.0, dist); col = mix(col, vec3(0.46, 0.29, 0.155) * (0.75 + 0.5 * t.r), 0.62 * wear); rough = mix(rough, 0.6, wear);
+#endif
+  }
   else if (vMat == 7) { t = texture(uTex, vec3(vUv * 1.3, 3.0)); col *= 0.80 + 0.40 * t.a; rough = 0.98; relief = 0.02; }
   else { t = grain(vUv * vec2(0.22, 1.1), 0.0); metal = 1.0; rough = (vMat == 3 ? 0.30 : 0.34) + 0.25 * (t.a - 0.5); relief = 0.0010; }
 #ifdef BUMP
   { vec3 dx = dFdx(vP); vec3 dy = dFdy(vP); float hx = dFdx(t.a); float hy = dFdy(t.a); vec3 r1 = cross(dy, n); vec3 r2 = cross(n, dx); float det = dot(dx, r1); vec3 g = (r1 * hx + r2 * hy) * sign(det); n = normalize(abs(det) * n - g * relief * smoothstep(26.0, 6.0, dist)); }
 #endif
-  float ndl = dot(n, uSun); float lit = smoothstep(-0.10, 1.0, ndl) * 1.05; float ao = vA; float sh = lit > 0.0 ? shade(vP, normalize(vN)) : 0.0; vec3 sunC = SUNC * window(vP) * sh; vec3 caust = vec3(0.0);
+  float ndl = dot(n, uSun); float lit = smoothstep(-0.10, 1.0, ndl) * 1.05; float ao = vA; float sh = lit > 0.0 ? shade(vP, normalize(vN)) : 0.0; vec3 sunC = SUNC * window(vP) * sh; vec3 caust = vec3(0.0); float press = 1.0;
   for (int i = 0; i < uBalls; i++) {
     vec3 q = uBall[i].xyz - vP; float r = uBall[i].w; float d2 = dot(q, q); if (d2 > 30.0) continue; float d = sqrt(d2);
     ao *= 1.0 - 0.75 * clamp(dot(n, q) / d, 0.0, 1.0) * min(1.0, r * r / d2 * 1.15);
+    // le point de contact : presque pas de lumière sous la bille, un liseré fondu tout autour
+    float touch = exp(-max(d - r, 0.0) / (0.085 * r)); touch *= smoothstep(-0.1, 0.5, dot(n, q) / d); ao *= 1.0 - 0.72 * touch; press *= 1.0 - 0.80 * touch;
     float along = dot(q, uSun); if (along > 0.0) { vec3 off = q - uSun * along; float m = length(off) / r; float soft = 0.10 + along * 0.10; float in1 = 1.0 - smoothstep(1.0 - soft, 1.0 + soft, m); float fade = 1.0 / (1.0 + along * 0.55); sunC *= 1.0 - 0.72 * in1 * mix(0.55, 1.0, fade);
       float foc = exp(-m * m * 9.0) * 1.5 + 0.35 * smoothstep(0.75, 0.95, m) * (1.0 - smoothstep(0.95, 1.08, m)); caust += uBallC[i].rgb * foc * in1 * fade; }
   }
-  sunC += SUNC * window(vP) * sh * caust * 1.25;
+  sunC = (sunC + SUNC * window(vP) * sh * caust * 1.25) * press;
   vec3 h = normalize(uSun + v); float nh = max(dot(n, h), 0.0); float nv = max(dot(n, v), 0.02); vec3 rfl = reflect(-v, n); vec3 c;
   vec3 amb = mix(vec3(0.30, 0.22, 0.17), vec3(0.44, 0.49, 0.58), n.y * 0.5 + 0.5) + vec3(0.30, 0.31, 0.33) * max(0.0, dot(n, normalize(vec3(-0.7, 0.25, 0.65)))) + vec3(0.12) * max(0.0, n.z);
   if (metal < 0.5) {

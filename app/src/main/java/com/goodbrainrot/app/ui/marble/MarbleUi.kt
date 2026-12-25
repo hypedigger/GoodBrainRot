@@ -221,6 +221,12 @@ private fun DrawScope.glassBall(c: Offset, r: Float, a: Long, b: Long) { drawCir
 private fun RoundKey(label: String, side: Dp, onClick: () -> Unit, enabled: Boolean = true, top: Color = Color.White, low: Color = Color(0xFFF0E4CF), draw: DrawScope.() -> Unit) {
     Press(label, onClick, Modifier.size(side), enabled) { Canvas(Modifier.fillMaxSize().graphicsLayer { alpha = if (enabled) 1f else 0.42f }.shadow(if (enabled) 5.dp else 0.dp, CircleShape, clip = false).background(Brush.verticalGradient(listOf(top, low)), CircleShape)) { drawCircle(Color.White.copy(alpha = 0.85f), size.minDimension / 2f - 1.2.dp.toPx(), style = Stroke(2.4.dp.toPx())); draw() } }
 }
+/** Une petite touche de verre, comme celle du retour. Éteinte, elle n'est plus qu'une trace : on voit qu'elle ne sert à rien. */
+@Composable
+private fun GlassKey(label: String, onClick: () -> Unit, enabled: Boolean, draw: DrawScope.() -> Unit) {
+    val a by animateFloatAsState(if (enabled) 1f else 0f, label = "on")
+    Press(label, onClick, Modifier.size(52.dp), enabled) { Box(Modifier.size(40.dp).graphicsLayer { alpha = 0.30f + 0.70f * a }.menuGlass(14.dp), contentAlignment = Alignment.Center) { Canvas(Modifier.size(23.dp).graphicsLayer { alpha = 0.45f + 0.55f * a }) { draw() } } }
+}
 private inline fun DrawScope.inside(k: Float, crossinline body: DrawScope.() -> Unit) { val p = size.minDimension * (1f - k) / 2f; drawContext.transform.inset(p, p, p, p); body(); drawContext.transform.inset(-p, -p, -p, -p) }
 
 // ------------------------------------------------------------------ construire
@@ -233,13 +239,13 @@ internal fun MarblePlayLayer(hud: MarbleHud, stage: MarbleStage, open: Opened, k
         LaunchedEffect(pads) { stage.post { stage.padL = pads[0]; stage.padT = pads[1]; stage.padR = pads[2]; stage.padB = pads[3]; stage.refit() } }
         if (!hud.running) {
             PieceBox(hud, stage, parts, pics, cell, land, z, Modifier.align(if (land) Alignment.CenterEnd else Alignment.BottomCenter).padding(8.dp))
-            Row(Modifier.align(Alignment.TopEnd).padding(end = if (land) boxW + 18.dp else 10.dp, top = 8.dp), horizontalArrangement = Arrangement.spacedBy(9.dp)) {
-                RoundKey(stringResource(R.string.draw_undo), key, { onTurn(); stage.post { stage.undo(true) } }, hud.canUndo) { inside(0.52f) { turnIcon(true, QuizInk) } }
-                RoundKey(stringResource(R.string.draw_redo), key, { onTurn(); stage.post { stage.undo(false) } }, hud.canRedo) { inside(0.52f) { turnIcon(false, QuizInk) } }
+            Row(Modifier.align(Alignment.TopEnd).padding(end = if (land) boxW + 10.dp else 4.dp, top = 4.dp)) {
+                GlassKey(stringResource(R.string.draw_undo), { onTurn(); stage.post { stage.undo(true) } }, hud.canUndo) { turnIcon(true, QuizInk) }
+                GlassKey(stringResource(R.string.draw_redo), { onTurn(); stage.post { stage.undo(false) } }, hud.canRedo) { turnIcon(false, QuizInk) }
             }
             // la consigne : on la lit une fois, son bandeau la redit
-            if (z != null) { val say = stringResource(if (hud.retry) R.string.marble_retry else MODE_HELP[if (z.notes > 0) 2 else 1]); val w = maxWidth - 62.dp - key * 2 - 34.dp - (if (land) boxW + 10.dp else 0.dp)
-                Press(say, { Tts.speak(say) }, Modifier.align(Alignment.TopStart).padding(start = 62.dp, top = 8.dp).widthIn(max = 430.dp).width(w).height(key)) { Box(Modifier.fillMaxSize().quizPaper(37, 18.dp, color = CREAM, lift = 5.dp).padding(horizontal = 10.dp, vertical = 4.dp), contentAlignment = Alignment.Center) { QuizText(say, maxSp = 17f * u, minSp = 8f, maxLines = 2, modifier = Modifier.fillMaxWidth()) } } }
+            if (z != null) { val say = stringResource(if (hud.retry) R.string.marble_retry else MODE_HELP[if (z.notes > 0) 2 else 1]); val w = maxWidth - 62.dp - 52.dp * 2 - 10.dp - (if (land) boxW + 10.dp else 0.dp)
+                Press(say, { Tts.speak(say) }, Modifier.align(Alignment.TopStart).padding(start = 62.dp, top = 8.dp).widthIn(max = 430.dp).width(w).height(min(key.value, 60f).dp)) { Box(Modifier.fillMaxSize().quizPaper(37, 18.dp, color = CREAM, lift = 5.dp).padding(horizontal = 10.dp, vertical = 4.dp), contentAlignment = Alignment.Center) { QuizText(say, maxSp = 17f * u, minSp = 8f, maxLines = 2, modifier = Modifier.fillMaxWidth()) } } }
         }
         // le gros bouton : il lâche les billes, puis il arrête la course
         val go = stringResource(if (hud.running) R.string.marble_stop else R.string.marble_go); val beat = remember { mutableFloatStateOf(0f) }; LaunchedEffect(Unit) { val t0 = withFrameNanos { it }; while (true) withFrameNanos { beat.floatValue = (it - t0) / 1e9f } }
