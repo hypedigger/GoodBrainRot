@@ -77,9 +77,9 @@ internal class SuspectsScene(private val st: TrailStage, pic: (String) -> STex?)
         for (q in g.strokes) { val m = max(2, q.n / 3); val p = FloatArray(m * 3) { val j = min((it / 3) * (q.n - 1) / max(1, m - 1), q.n - 1); when (it % 3) { 0 -> x + (q.x[j] - ox) * k; 1 -> y - (q.y[j] - oy) * k; else -> 0f } }
             if (!q.dot) b.rope(p, r, r, 12, 2); for (e in intArrayOf(0, m - 1)) b.pebble(p[e * 3], p[e * 3 + 1], 0f, r, r, r, 10, 14) }
         b.pop() }
-    /** Le prénom : la première lettre bien plus grande ; tout tient dans l'étiquette. */
-    private fun name(b: MB, n: String) { val g = n.map { Glyphs.of("$it")!! }; val big = 0.0033f; val small = 0.0017f; fun k(i: Int): Float { return if (i == 0) big else small }; var w = -0.045f; for (i in g.indices) w += (g[i].right - g[i].left) * k(i) + 0.045f; val fit = min(1f, 0.70f / w); var x = -w * fit / 2
-        for (i in g.indices) { glyph(b, "${n[i]}", x, if (i == 0) 0.165f else 0.006f, k(i) * fit, (if (i == 0) 0.026f else 0.015f) * fit, false); x += ((g[i].right - g[i].left) * k(i) + 0.045f) * fit } }
+    /** Le prénom : la première lettre bien plus grande ; tout tient dans l'étiquette. Les petites lettres se glissent sous la barre d'un T. */
+    private fun name(b: MB, n: String) { val g = n.map { Glyphs.of("$it")!! }; val big = 0.0033f; val small = 0.0017f; fun k(i: Int): Float { return if (i == 0) big else small }; fun gap(i: Int): Float { return if (i == 0 && n[0] in "TFPVYГТУР" && n[1] !in "bdfhijklt") -0.045f else 0.045f }; var w = 0f; for (i in g.indices) w += (g[i].right - g[i].left) * k(i) + (if (i < g.lastIndex) gap(i) else 0f); val fit = min(1f, 0.70f / w); var x = -w * fit / 2
+        for (i in g.indices) { glyph(b, "${n[i]}", x, if (i == 0) 0.165f else 0.006f, k(i) * fit, (if (i == 0) 0.026f else 0.015f) * fit, false); x += ((g[i].right - g[i].left) * k(i) + gap(i)) * fit } }
 
     private val m = FloatArray(16); private fun at(x: Float, y: Float, z: Float, s: Float = 1f, yaw: Float = 0f, pitch: Float = 0f, roll: Float = 0f): FloatArray { Matrix.setIdentityM(m, 0); Matrix.translateM(m, 0, x, y, z); if (yaw != 0f) Matrix.rotateM(m, 0, yaw, 0f, 1f, 0f); if (pitch != 0f) Matrix.rotateM(m, 0, pitch, 1f, 0f, 0f); if (roll != 0f) Matrix.rotateM(m, 0, roll, 0f, 0f, 1f); Matrix.scaleM(m, 0, s, s, s); return m }
     private val out = FloatArray(2)
@@ -94,7 +94,7 @@ internal class SuspectsScene(private val st: TrailStage, pic: (String) -> STex?)
         beasts.clear(); light.balls.fill(0f); if (who.all { it.beast != null }) age += dt; val w = wide; val won = choice.won
         ForestLight.golden(light, camD); back[3] = 1f; light.focusNear = 0f; light.blurNear = 0f; light.focusFar = camD + 1.6f; light.blurFar = 0.14f; light.blurMax = 0.5f
         if (age > 0.8f && !told) { told = true; st.say(Line.HANKY) }
-        val hx = if (w) -1.95f else 0f; val hy = if (w) 1.92f else 2.86f; val hz = if (w) 0.05f else -0.55f; val hk = if (w) 1.10f else 1.12f; val cx = if (w) 0.75f else 0f
+        val hx = if (w) -1.95f else 0f; val hy = if (w) 1.70f else 2.86f; val hz = if (w) 0.05f else -0.55f; val hk = if (w) 0.94f else 1.12f; val cx = if (w) 0.75f else 0f
         orbit.pose(0f, 7f); orbit.aim(0f, if (w) 0.94f else 1.42f, 0f); if (age <= dt) orbit.jump(); diorama(orbit, dt, if (w) 5.9f else 3.02f, if (w) 2.35f else 3.3f); shadowBox(0f, 0.9f, 0f, 3.6f)
         while (true) { val t = taps.poll() ?: break; if (won >= 0f || age < 0.8f) continue; if (where(hx, hy - 0.5f * hk, hz, out) && abs(out[0] - t[0]) * viewW < 0.09f * viewH.coerceAtMost(viewW * 2) && abs(out[1] - t[1]) < 0.09f) { st.name(letter); continue }
             val i = under(t[0], t[1]); if (i < 0) continue; if (choice.pick(i)) { who[i].startle(); hop[i] = 0f } else { hop[i] = 0f; who[i].play(Actor.Do.NOPE, 1.7f); who[i].laugh(1.2f) } }
