@@ -9,6 +9,7 @@ import com.goodbrainrot.app.ui.forest.ForestScene
 import com.goodbrainrot.app.ui.forest.Mood
 import com.goodbrainrot.app.ui.forest.Orbit
 import com.goodbrainrot.app.ui.forest.Portrait
+import com.goodbrainrot.app.ui.forest.Rig
 import com.goodbrainrot.app.ui.forest.SMOOTH
 import com.goodbrainrot.app.ui.forest.WOOD
 import com.goodbrainrot.app.ui.forest.loupe
@@ -50,7 +51,8 @@ internal class SleuthScene(picture: (String) -> STex?) : ForestScene("Sleuth", p
     /** Une nouvelle affaire : son lieu puis ses acteurs se fabriquent en arrière-plan, les deux amis d'abord. */
     fun play(c: Case) {
         val new = Cast(c, c.suspects.map { it.actor(0.85f) }, Suspect(c.witness, Head.NONE, Neck.NONE, Hand.NONE).actor(), Suspect(c.sleeper, Head.NONE, Neck.NONE, Hand.NONE).actor())
-        for (a in new.suspects) a.extra = { r, _ -> if (mode == BOOK && a.holds && !a.busy) { r.hx = 0.28f; r.hy = 0.62f; r.hz = 0.36f; r.hout = 6f } }
+        for (a in new.suspects) a.extra = { r, _ -> if (mode == BOOK && a.holds && !a.busy) { r.hx = 0.28f; r.hy = 0.62f; r.hz = 0.36f; r.hout = 6f }; bend(a, r) }
+        for (a in listOf(new.witness, new.sleeper)) a.extra = { r, _ -> bend(a, r) }
         ask { cast = null }
         later { val b = MB(); val old = place; val oldTale = tale; val home = if (old?.site == c.affair.site) old else site(b, c.affair.site); val story = stage(b, c.affair, home); val f = synchronized(fars) { fars.getOrPut(home.painting) { Backdrop(picture, home.painting, home.horizon) } }
             if (home !== old) warm(home.all); warm(story.all)
@@ -58,6 +60,8 @@ internal class SleuthScene(picture: (String) -> STex?) : ForestScene("Sleuth", p
                 if (viewH > viewW) home.marks.friendTall.let { wx = it[0]; wz = it[1] } else home.marks.friend.let { wx = it[0]; wz = it[1] } } }
         hire(new.witness, new.sleeper, *new.suspects.toTypedArray())
     }
+    private var guests: List<Actor> = emptyList()
+    private fun bend(a: Actor, r: Rig) { if (mode == PLACE && act == Act.FEAST) { val i = guests.indexOf(a); if (i >= 0) tale?.pose(this, a, i, r, t) } }
     /** Les deux amis sont là : l'histoire peut commencer. */
     val present: Boolean get() = cast?.let { it.witness.beast != null && it.sleeper.beast != null && (tale?.crowded != true || everybody) } == true && frames > 2
     val everybody: Boolean get() = cast?.all?.all { it.beast != null } == true
@@ -145,8 +149,8 @@ internal class SleuthScene(picture: (String) -> STex?) : ForestScene("Sleuth", p
         warm(trifles.all); warm(listOf(glass, desk, tools))
 
     }
-    private fun site(b: MB, s: Site): Place = when (s) { Site.KITCHEN -> Kitchen(b); Site.MARKET -> Market(b); else -> Kitchen(b) }
-    private fun stage(b: MB, a: Affair, p: Place): Tale = when (a) { Affair.CAKE -> CakeTale(b, p); else -> CakeTale(b, p) }
+    private fun site(b: MB, s: Site): Place = when (s) { Site.KITCHEN -> Kitchen(b); Site.MARKET -> Market(b); Site.SNOW -> Snow(b); else -> Kitchen(b) }
+    private fun stage(b: MB, a: Affair, p: Place): Tale = when (a) { Affair.CAKE -> CakeTale(b, p); Affair.CARROTS -> CarrotTale(b, p); Affair.LETTER -> LetterTale(b, p); Affair.SCARF -> ScarfTale(b, p); Affair.SNOWMAN -> GreenTale(b, p); else -> CakeTale(b, p) }
     /** Le carnet, aux mesures de l'écran : couverture de cuir, tranche de feuilles, pages, et une fenêtre sombre sous chaque portrait. */
     private fun bind(hw: Float, hh: Float) {
         if (slots.isEmpty() || sheets.isEmpty() || (bound == sheets && slotted == slots.size)) return; bound = sheets; val pages = sheets; val cards = slots
@@ -235,9 +239,9 @@ internal class SleuthScene(picture: (String) -> STex?) : ForestScene("Sleuth", p
         if (act == Act.FEAST && t > 1.15f) { // tout le monde fait la fête : les innocents aussi
             val guests = c.suspects.filter { it !== bad && it.beast != null }.take(3); val at = if (tall) mk.guestsTall else mk.guests; val o = if (tall) mk.otherFeastTall else mk.otherFeast; s.x = o[0]; s.z = o[1]; val all = guests + listOf(w, s, bad)
             for ((i, a) in guests.withIndex()) { a.shown = true; a.mood = Mood.GLAD; a.y = 0f; a.x = at[i][0]; a.z = at[i][1]; a.size = 0.66f; a.yaw = if (a.x < hx) 40f else -20f }
-            if (round == 0) { round = 1; for (a in all) { a.stop(); a.lookAhead(); a.play(Actor.Do.CHEER, 3f + rnd.nextFloat()) }; snd("vv_applause", 0.5f, 1f); stars(hx, k.hero[1] + 0.54f, hz, 10, 1.4f) }
-            if (t > 4.6f) { val n = ((t - 4.6f) / 1.9f).toInt(); if (n != round - 2) { round = n + 2; val a = all[n % all.size]; when (n % 3) { 0 -> a.laugh(1.5f); 1 -> a.hop(); else -> a.wave() } } }
-            extra = guests; story.party(this, t, was, listOf(bad) + guests + listOf(w, s))
+            if (round == 0) { round = 1; for (a in all) { a.stop(); a.lookAhead(); a.play(Actor.Do.CHEER, if (story.show < 9f) story.show - 1.2f else 3f + rnd.nextFloat()) }; snd("vv_applause", 0.5f, 1f); stars(hx, k.hero[1] + 0.54f, hz, 10, 1.4f) }
+            if (t > 4.6f && t < story.show) { val n = ((t - 4.6f) / 1.9f).toInt(); if (n != round - 2) { round = n + 2; val a = all[n % all.size]; when (n % 3) { 0 -> a.laugh(1.5f); 1 -> a.hop(); else -> a.wave() } } }
+            extra = guests; val everyone = listOf(bad) + guests + listOf(w, s); this.guests = everyone; story.party(this, t, was, everyone)
             if (t < 9f && rnd.nextFloat() < dt * 9f) confetti()
         }
         for (a in extra) { a.act(dt); cast(a, 0.42f) }

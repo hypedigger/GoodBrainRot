@@ -109,8 +109,10 @@ internal class Clearing(private val b: MB) {
         lamp = m.build() }
     private val hang = listOf(floatArrayOf(-1.42f, 2.62f, -2.2f, 1f), floatArrayOf(1.62f, 2.80f, -2.6f, 1.05f), floatArrayOf(-2.45f, 2.15f, -3.9f, 0.9f), floatArrayOf(2.75f, 2.05f, -4.2f, 0.9f), floatArrayOf(-3.9f, 2.7f, -3.2f, 1f), floatArrayOf(4.1f, 2.6f, -3.0f, 1f)); private val lm = FloatArray(16)
 
-    fun draw(g: ToyScene, t: Float, dusk: Boolean, wide: Boolean) {
+    /** [snow] : la même clairière sous la neige, sans herbe ni fougère. */
+    fun draw(g: ToyScene, t: Float, dusk: Boolean, wide: Boolean, snow: Boolean = false) {
         val id = ToyScene.IDENT
+        if (snow) { for ((i, q) in trunks.withIndex()) if (i < trunks.size - 1 && (wide || i !in 2..5)) { val it = g.put(q, id, 0f, false, false); it.closed = true; it.kind = 5f; it.tint[0] = 0.80f; it.tint[1] = 0.88f; it.tint[2] = 1.0f }; g.put(ground, id, 0f, false, false).kind = 6.4f; return }
         g.put(stones, id, 0f, true, false).closed = true; g.put(bits, id, 0f, false, false).twoSided = true; g.put(bed, id, 0f, false, false).closed = true
         for ((i, q) in grass.withIndex()) { val it = g.put(q, id, 0f, false, false); it.wave[0] = 0.022f; it.wave[1] = 2.3f; it.wave[2] = t * 1.6f + i * 2f; it.wave[3] = 1f; if (dusk) { it.tint[0] = 0.62f; it.tint[1] = 0.78f; it.tint[2] = 0.95f } }
         // genre 5 : au loin, hors de portée des ombres et du contact des animaux

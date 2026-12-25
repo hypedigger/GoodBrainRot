@@ -90,7 +90,12 @@ void main() {
     vec3 n = normalize(vN); vec3 base = vCol.rgb * uTint.rgb; base *= base; float ao = vCol.a; float trans = 0.0;
     int m = int(vUV.x); float gloss = clamp(fract(vUV.x) * uMat.x, 0.0, 1.0); float sh; vec3 ob = vObj;
     if (uKind < -0.5) { m = int(-uKind - 0.5); gloss = uMat.x; ob = vWp; }      // tuyau souple : sa matière vient du genre
-    if (uKind > 5.5) {
+    if (uKind > 6.3) {
+        // la neige : des bosses douces, des creux bleus, quelques grains qui brillent
+        vec2 p = vWp.xz; vec4 a = texture(uNoise, p * 0.21); vec4 d = texture(uNoise, p * 1.3 + 0.11, 0.6); base = mix(vec3(0.62, 0.70, 0.84), vec3(0.90, 0.93, 0.97), clamp(a.r * 0.8 + d.r * 0.35, 0.0, 1.0));
+        n = bump(n, a.r * 0.10 + d.g * 0.018, 0.55 / (1.0 + 40.0 * length(fwidth(p)))); sh = mix(1.0, dapple(vWp), 0.6); if (dot(p, p) < 12.0) { sh *= shadowSoft(vSh); ao *= contact(vWp, vec3(0.0, 1.0, 0.0)); }
+        base += step(0.93, d.g * 0.6 + d.a * 0.5) * 0.25 * smoothstep(0.012, 0.004, length(fwidth(p)));
+    } else if (uKind > 5.5) {
         // le sol : terre battue au milieu, mousse et litière de feuilles autour ; vCol.r : part de terre
         vec2 p = vWp.xz; vec4 a = texture(uNoise, p * 0.155); vec4 b = texture(uNoise, p.yx * 0.52 + 0.37, 0.7); vec4 d = texture(uNoise, p * 1.7 + 0.11, 1.0);
         float e = smoothstep(0.36, 0.64, vCol.r + (a.r - 0.5) * 0.55 + (b.g - 0.5) * 0.35);
