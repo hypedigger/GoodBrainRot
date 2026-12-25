@@ -583,7 +583,7 @@ internal abstract class ToyScene(private val tag: String) : GLSurfaceView.Render
 
         /** Le tuyau des membres : 14 anneaux ouverts (les bouts se cachent dans l'épaule et la main). aPos = (t, cos, sin). */
         private fun hoseTube(): SMesh {
-            val b = MB(); val rows = 14; val seg = 14
+            val b = MB(); val rows = 26; val seg = 12
             for (i in 0..rows) for (j in 0..seg) { val a = j * 6.2831853f / seg; b.vtx(i.toFloat() / rows, cos(a), sin(a), 1f, 0f, 0f, 1f, 0f) }
             for (i in 0 until rows) for (j in 0 until seg) { val a = i * (seg + 1) + j; b.tri(a, a + 1, a + seg + 2); b.tri(a, a + seg + 2, a + seg + 1) }
             return b.build()
