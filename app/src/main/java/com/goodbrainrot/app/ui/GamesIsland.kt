@@ -807,7 +807,11 @@ private fun GamesIsland3D(onOpenActivity: (String) -> Unit, onBack: () -> Unit, 
             }
             // montgolfière : en bas au milieu (portrait), en bas à droite dans la mer libre (paysage), au-dessus de la barre de gestes
             val balloonH = (if (landscape) 80f else 92f) * px
-            val balloonX = if (landscape) w - rightI - 64f * px else w / 2f
+            // (sur l'île d'à côté, en paysage, elle passe en bas à gauche : à droite, les étiquettes descendent jusqu'en bas)
+            val farSide = here == 1 || (here < 0 && trip.goal > 0.5f)
+            val balloonX = if (!landscape) w / 2f else if (farSide) leftI + 64f * px else w - rightI - 64f * px
+            val balloonAt = remember(landscape, w) { Animatable(balloonX) }
+            LaunchedEffect(balloonAt, balloonX) { if (balloonAt.value != balloonX) balloonAt.animateTo(balloonX, tween(1100)) { sync.bX = value / w } }
             val balloonY = h - botI - (if (landscape) 10f else 12f) * px - balloonH / 2f
             val stickR = 44f * px
             val labelPadPx = (30f * pillScale + 7f * pillScale + 4f) * px
@@ -817,7 +821,7 @@ private fun GamesIsland3D(onOpenActivity: (String) -> Unit, onBack: () -> Unit, 
                 sync.landscape = landscape
                 sync.labelPad = labelPadPx / h
                 sync.reserve = reservePx / h
-                sync.bX = balloonX / w; sync.bY = balloonY / h; sync.bH = balloonH / h
+                sync.bX = balloonAt.value / w; sync.bY = balloonY / h; sync.bH = balloonH / h
                 sync.balloonOn = true
             }
 
@@ -1122,7 +1126,7 @@ private fun GamesIsland3D(onOpenActivity: (String) -> Unit, onBack: () -> Unit, 
             val balloonLabel = stringResource(R.string.island_balloon)
             Box(
                 Modifier
-                    .offset { IntOffset((balloonX - touch / 2f).roundToInt(), (balloonY - touch / 2f).roundToInt()) }
+                    .offset { IntOffset((balloonAt.value - touch / 2f).roundToInt(), (balloonY - touch / 2f).roundToInt()) }
                     .size(with(density) { touch.toDp() })
                     .semantics { contentDescription = balloonLabel }
                     .pointerInput(Unit) {
