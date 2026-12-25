@@ -302,6 +302,9 @@ fun QuizScreen(type: QuizType, onBack: () -> Unit, onOpenReward: (String) -> Uni
                     Tts.speak("$k")
                     awaitVoice(380, 1200)
                 }
+            } else if (round.target.display is QuizDisplay.ColorTile) {
+                // une couleur trouvée : le son de réussite suffit, la question vient de la nommer
+                delay(300)
             } else if (round.target.isAnimal && type != QuizType.MAMA && type != QuizType.SOUND) {
                 // le nom vient d'être annoncé par la question : on ne le redit pas, on laisse l'animal finir son cri
                 var left = 1500L
