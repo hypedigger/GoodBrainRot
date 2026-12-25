@@ -161,6 +161,9 @@ val rug = Kind("rug", farAt = 999f) {
     val ALL: List<Kind> by lazy { (Hero.ALL + listOf(candle, candleBig, star, arch, banner, case1, case2, parquet, rug, ceiling, gallery, window, ladder, pile1, pile2, chandelier, bundle, flyer, desk, globe, heap, cat) + Halls.ALL + Wilds.ALL).also { l -> l.forEachIndexed { i, k -> k.index = i } } }
     /** Tous les modèles sont calculés. */
     @Volatile var warm = false; private set
+    /** Le sorcier et la bibliothèque, où tout vol commence, sont calculés : on peut partir. */
+    val begun: Boolean get() = warm || ALL.subList(0, Hero.ALL.size + LIBRARY).all { it.near != null && it.far != null }
+    private const val LIBRARY = 22
     @Synchronized fun build() {
         if (warm) return; val next = java.util.concurrent.atomic.AtomicInteger(); val all = ALL
         val th = List(max(2, min(4, Runtime.getRuntime().availableProcessors() - 2))) { n -> Thread({ while (true) { val i = next.getAndIncrement(); if (i >= all.size) break; all[i].build() } }, "broom-props-$n").apply { priority = Thread.NORM_PRIORITY - 1; start() } }

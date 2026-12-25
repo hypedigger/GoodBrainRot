@@ -63,7 +63,7 @@ internal class BroomRenderer(ctx: Context, first: BroomFlight, private val face:
         val now = FramePacer.glTime(); val dt = if (lastNs == 0L) 0.016f else ((now - lastNs) / 1e9f).coerceIn(0.0005f, 0.07f); lastNs = now
         if (failed) { night(); return }
         try {
-            while (true) (jobs.poll() ?: break)(); if (engine.load()) { night(); return }
+            while (true) (jobs.poll() ?: break)(); if (engine.load()) { night(); return }; engine.trickle()
             val f = flight; val sample = shown && ++frame % 20 == 0; var t0 = 0L; if (sample) { GLES30.glFinish(); t0 = System.nanoTime() }
             f.hold = if (demo) f.course.path(f.x + f.speed * 0.30f + 0.3f) > f.mid + f.vy * 0.20f else hold; if (demo) f.stars = 5
             f.step(dt); stage.step(dt); if (frame % 240 == 0) f.course.forget(f.x); stars = f.stars; metres = f.x.toInt(); spell = f.spell; left = f.left; home = f.home
