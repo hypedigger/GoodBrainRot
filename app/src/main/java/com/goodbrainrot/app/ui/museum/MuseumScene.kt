@@ -180,10 +180,10 @@ internal class MuseumScene(private val ctx: Context) : GLSurfaceView.Renderer {
             if (new || abs(shape - castShape) > 0.02f) { val was = lens; castAll = all; castShape = shape; cast.clear(); for (g in guests) if (all || g === one || g.kind.people) cast += g; Lineup.set(cast, shape); for (g in cast) g.life.stand(g.x, g.z, g.turn)
                 lens = 0.24f; pan = 0f; rise = 0f; zoom = 1f; if (focus > 0f && new) { focus *= was / lens; ax = one.x; ay = one.life.height * 0.5f; az = one.z } else focus = -1f }
             val g = Lineup; val sn = sin(g.tilt); val cs = cos(g.tilt); wide *= lens; tall *= lens
-            val dist = max(g.wide * 0.52f / (wide * freeW), g.high * 0.53f / (tall * freeH)) + g.deep * cs * 0.3f; if (focus < 0f) { focus = dist; ax = 0f; ay = cs * g.high / 2f; az = -sn * g.high / 2f } else focus = chase(focus, dist, 2.2f, dt); val d = focus * zoom; far = d
+            val dist = g.far(wide * freeW, tall * freeH); if (focus < 0f) { focus = dist; ax = 0f; ay = cs * g.mid; az = -sn * g.mid } else focus = chase(focus, dist, 2.2f, dt); val d = focus * zoom; far = d
             // en gros plan, l'image se promène d'un bout à l'autre de la photo
             val seenW = d * wide * freeW; val seenH = d * tall * freeH; val roomX = max(0f, g.wide / 2f - seenW * 0.8f); val roomY = max(0f, g.high / 2f - seenH * 0.8f); panV = if (held) -n0 * d * wide * 2f / max(dt, 0.008f) else panV * exp(-3f * dt); pan = (pan + if (held) -n0 * d * wide * 2f else panV * dt).coerceIn(-roomX, roomX); rise = (rise + r0 * d * tall * 0.6f).coerceIn(-roomY, roomY)
-            val near = ease((1f - zoom) / 0.6f); val t0 = near * (1f - min(1f, (abs(pan) + abs(rise)) / (seenW + 0.01f))); val mid = g.high / 2f + rise; val soft = 1f - exp(-2.4f * dt)
+            val near = ease((1f - zoom) / 0.6f); val t0 = near * (1f - min(1f, (abs(pan) + abs(rise)) / (seenW + 0.01f))); val mid = g.mid + rise; val soft = 1f - exp(-2.4f * dt)
             ax += (mixf(pan, (one.x + pan).coerceIn(-g.wide / 2f, g.wide / 2f), t0) - ax) * soft; ay += (mixf(cs * mid, one.life.height * 0.5f, t0) - ay) * soft; az += (mixf(-sn * mid, one.z, t0) - az) * soft
             aim[0] = ax; aim[1] = ay; aim[2] = az; eye[0] = ax; eye[1] = max(ay + d * sn, 0.3f); eye[2] = az + d * cs
         } else {
