@@ -53,7 +53,7 @@ class HouseTest {
         val m = Mascot(3); val s = HouseScene(m, hues, House.readWalls(null)); m.enter(); s.shape(1.8f, 1200); var splash = 0; s.onEvent = { w, _ -> if (w == HouseScene.What.SPLASH) splash++ }
         fun wait(t: Float) = repeat((t * 60).toInt()) { _ -> s.update(1f / 60) }
         s.go(Room.POOL.ordinal); wait(8f); assertEquals(Room.POOL.ordinal, s.position); assertTrue(s.mx < HouseRooms.BASIN_L)
-        val w = s.middle(Piece.SLIDE); val r = s.middle(Piece.RING); s.touch((w[0] + r[0]) / 2f + 0.02f, r[1] + 0.06f); wait(5f); assertTrue("in the water ${s.mx}", s.mx > HouseRooms.BASIN_L && splash >= 1)
+        val w = s.middle(Piece.SLIDE); val r = s.middle(Piece.RING); val o = FloatArray(3); s.g.project(11.45f, -0.5f, 0.4f, o); s.touch(o[0], o[1]); wait(6f); assertTrue("in the water ${s.mx}", s.mx > HouseRooms.BASIN_L && splash >= 1)
         s.touch(r[0], r[1]); wait(5f); assertEquals(Piece.RING.room.x + Piece.RING.x, s.mx, 0.2f); splash = 0
         s.touch(w[0], w[1]); wait(9f); assertTrue("slid", splash >= 1); assertTrue(s.mx > HouseRooms.BASIN_L)
         s.go(Room.VERANDA.ordinal); wait(12f); assertEquals(Room.VERANDA.ordinal, s.position)
