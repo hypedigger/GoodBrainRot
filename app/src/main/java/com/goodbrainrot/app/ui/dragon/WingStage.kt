@@ -79,16 +79,16 @@ internal class WingStage {
     var thin = 0f; private set
     private fun camera(s: WingSim, d: Flight, dt: Float) {
         if (free) return
-        val tall = aspect < 1f; val p = s.plan; val slim = if (tall) sat((0.62f - aspect) / 0.16f) else 0f; val back = if (tall) mix(17.5f, 24f, slim) else 11.2f; val high = if (tall) mix(5.2f, 6.6f, slim) else 3.7f; val near = if (tall) mix(0.86f, 0.98f, slim) else 0.80f; thin = if (s.state == WingSim.State.FLY && !s.show) back - 1.5f else 0f; kick = approach(kick, if (s.boost > 0.3f) 1f else 0f, 3f, dt)
+        val tall = aspect < 1f; val p = s.plan; val slim = if (tall) sat((0.62f - aspect) / 0.16f) else 0f; val back = if (tall) mix(17.5f, 24f, slim) else 12.6f; val high = if (tall) mix(5.2f, 6.6f, slim) else 3.5f; /* couché, il y a moins de hauteur : l'œil descend avec le dragon */ val dip = if (tall) 0.78f else 0.90f; val near = if (tall) mix(0.86f, 0.98f, slim) else 0.80f; thin = if (s.state == WingSim.State.FLY && !s.show) back - 1.5f else 0f; kick = approach(kick, if (s.boost > 0.3f) 1f else 0f, 3f, dt)
         when {
             s.show -> { // le menu : la caméra se balance doucement autour du dragon, du côté où ce pays est le plus beau
                 orbit += dt; val m = p.post; val a0 = m[2] + m[3] * sin(orbit * 0.16f); val r = if (tall) 21f else 17f; val sx = sin(a0) * r; val sz = cos(a0) * r; a.set(s.x + sx, s.y + 2.9f + 1.5f * sin(orbit * 0.13f), -s.t + sz); ce.set(a); val sh = if (tall) -3.4f else -0.9f; cl.set(s.x, s.y + sh, -s.t); fov = if (tall) 62f else 50f
             }
             s.state == WingSim.State.FLY || s.state == WingSim.State.LAND -> {
                 val k = if (s.state == WingSim.State.LAND) step01(2.2f, 5.4f, s.since) else 0f; val c = s.t - back - 2.5f * kick
-                val x = mix(p.px(c), p.px(s.t), 0.5f * slim) + s.ox * near; val y = mix(p.py(c + 6f) + s.oy * 0.78f, s.y, if (s.state == WingSim.State.LAND) 1f else 0f) + high; 
+                val x = mix(p.px(c), p.px(s.t), 0.5f * slim) + s.ox * near; val y = mix(p.py(c + 6f) + s.oy * dip, s.y, if (s.state == WingSim.State.LAND) 1f else 0f) + high; 
                 val ex = mix(x, s.x + (if (tall) 5f else 13f), k); val ey = mix(y, s.perchY + (if (tall) 8.5f else 6.5f), k); val et = mix(c, s.perchT - 21f, k)
-                val lt = s.t + 26f; val lx = mix(p.px(lt) + s.ox * (near - 0.17f), s.x, k); val ly = mix(p.py(lt) + s.oy * 0.55f + (if (tall) -0.4f else 0.2f), s.y + 2.4f, k); val lz = mix(lt, s.perchT + 3f, k); val rate = if (s.state == WingSim.State.LAND) 3f else 7f
+                val lt = s.t + 26f; val lx = mix(p.px(lt) + s.ox * (near - 0.17f), s.x, k); val ly = mix(p.py(lt) + s.oy * (dip - 0.23f) + (if (tall) -0.4f else -0.7f), s.y + 2.4f, k); val lz = mix(lt, s.perchT + 3f, k); val rate = if (s.state == WingSim.State.LAND) 3f else 7f
                 if (!camSet) { ce.set(ex, ey, -et); cl.set(lx, ly, -lz); camSet = true } else { ce.x = approach(ce.x, ex, rate, dt); ce.y = approach(ce.y, ey, rate * 0.75f, dt); ce.z = -et; cl.x = approach(cl.x, lx, rate, dt); cl.y = approach(cl.y, ly, rate * 0.7f, dt); cl.z = -lz }
                 if (s.state == WingSim.State.LAND) { // le regard reste sur le dragon jusqu'à ce qu'il soit posé
                     val g = step01(0f, 1.2f, s.since) * (1f - 0.55f * k); val dz = max(4f, ce.z + s.t); val far = max(4f, ce.z - cl.z); val qx = ce.x + (s.x - ce.x) * far / dz; val qy = ce.y + (s.y + (if (tall) 2.2f else 1.6f) - ce.y) * far / dz; cl.x = mix(cl.x, qx, g); cl.y = mix(cl.y, qy, g * 0.8f) }
