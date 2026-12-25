@@ -45,7 +45,7 @@ internal fun quat(yaw: Float = 0f, rx: Float = 0f, rz: Float = 0f): FloatArray {
 // « Mine de rien » — un lieu prêt à dessiner : le sol et la masse de roche d'un seul tenant, les pierres des murs, les boiseries, les
 // lanternes et les cristaux, et le plan des ombres douces au pied des blocs. Construit hors du fil de rendu.
 // ===========================================================================
-internal class MineScene(val sim: MineSim?, val look: MineLook, val ticket: Int, val depth: Int = 0, seed: Int = 1) {
+internal class MineScene(val sim: MineSim?, val look: MineLook, @Volatile var ticket: Int, val depth: Int = 0, seed: Int = 1) {
     companion object { const val MAP = 72; private const val C = MinePlan.C; private const val CELL = 0.32f
         const val HALL_W = 9; const val HALL_H = 8
         private fun ss(a: Float, b: Float, x: Float): Float { val t = ((x - a) / (b - a)).coerceIn(0f, 1f); return t * t * (3f - 2f * t) }
@@ -77,20 +77,6 @@ internal class MineScene(val sim: MineSim?, val look: MineLook, val ticket: Int,
     private fun height(x: Float, z: Float): Float {
         val d = edge(x, z); val bump = (noise3(x * 0.55f, 0f, z * 0.55f, 3) - 0.5f) * 0.13f + (noise3(x * 1.7f, 3f, z * 1.7f, 4) - 0.5f) * 0.05f; if (d <= 0f) return bump * ss(0f, -0.4f, d - 0.4f)
         val rough = (noise3(x * 0.8f, 1f, z * 0.8f, 5) - 0.5f) * 1.5f + (noise3(x * 2.1f, 2f, z * 2.1f, 6) - 0.5f) * 0.55f; return bump + wallTop(x, z) * ss(0.12f, 1.9f, d + rough * 0.35f) * (0.92f + 0.10f * rough) + rough * 0.5f * ss(0.8f, 2.5f, d)
-    }
-
-    init {
-        val nx = (sx / CELL).toInt() + 1; val nz = (sz / CELL).toInt() + 1; val g = FloatArray(nx * nz)
-        for (j in 0 until nz) for (i in 0 until nx) g[j * nx + i] = height(x0 + i * CELL, z0 + j * CELL)
-        land = ByteBuffer.allocateDirect(nx * nz * 24).order(ByteOrder.nativeOrder()).asFloatBuffer()
-        for (j in 0 until nz) for (i in 0 until nx) { val a = g[j * nx + min(nx - 1, i + 1)] - g[j * nx + max(0, i - 1)]; val b = g[min(nz - 1, j + 1) * nx + i] - g[max(0, j - 1) * nx + i]; val ax = -a / (2f * CELL); val az = -b / (2f * CELL); val l = 1f / sqrt(ax * ax + az * az + 1f); land.put(x0 + i * CELL).put(g[j * nx + i]).put(z0 + j * CELL).put(ax * l).put(l).put(az * l) }
-        land.position(0); landCount = (nx - 1) * (nz - 1) * 6; landIx = ByteBuffer.allocateDirect(landCount * 2).order(ByteOrder.nativeOrder()).asShortBuffer()
-        for (j in 0 until nz - 1) for (i in 0 until nx - 1) { val a = j * nx + i; for (k in intArrayOf(a, a + nx, a + nx + 1, a, a + nx + 1, a + 1)) landIx.put(k.toShort()) }; landIx.position(0)
-        for (j in 0 until MAP) for (i in 0 until MAP) {
-            val x = x0 + (i + 0.5f) / MAP * span; val z = z0 + (j + 0.5f) / MAP * span; val d = edge(x, z); val o = (j * MAP + i) * 4; base[j * MAP + i] = 0.30f * ss(-0.42f, 0.10f, d); px[o + 1] = (255f * ss(0.5f, 3.6f, d)).toInt().toByte()
-            var rd = 9f; if (plan != null) { var k = 0; while (k < plan.rail.size / 2) { val dx = plan.rail[2 * k] - x; val dz = plan.rail[2 * k + 1] - z; rd = min(rd, dx * dx + dz * dz); k += 2 }; rd = sqrt(rd) }; px[o + 2] = (255f * ss(0.95f, 0.45f, rd)).toInt().toByte()
-        }
-        shadeAll(); if (plan != null) gallery(plan) else hall()
     }
 
     // ------------------------------------------------------------------ ombres au pied des blocs
@@ -167,5 +153,20 @@ internal class MineScene(val sim: MineSim?, val look: MineLook, val ticket: Int,
         for (j in -3..h + 1) for (i in -3..w + 2) { if (open(i, j)) continue; var near = 9; for (b in -3..3) for (a in -3..3) if (open(i + a, j + b)) near = min(near, max(abs(a), abs(b))); if (near > 3) continue; val x = cx(i); val z = cz(j); val front = j > h - 3; val g = wallTop(x, z)
             if (near == 1) { wallRock(x, -0.12f, z - (if (front) 0f else 0.35f), if (front) 0.8f + 0.3f * f() else 1.3f + 0.4f * f()); if (!front) { wallRock(x, 1.35f, z - 0.65f, 1.3f + 0.5f * f()); wallRock(x + 0.3f, 2.9f, z - 0.9f, 1.4f + 0.6f * f()) } } else if (f() < 0.8f) wallRock(x + (f() - 0.5f) * 0.7f, if (front) 0f else g * (0.40f + 0.45f * f()), z + (f() - 0.5f) * 0.7f, if (front) 0.9f + 0.6f * f() else 1.7f + 0.9f * f()) }
         for (k in 0 until 90) { val x = x0 + 4f + f() * (sx - 8f); val z = z0 + 5f + f() * (sz - 9f); if (edge(x, z) < 0f && edge(x, z) > -0.8f) put(if (f() < 0.6f) "pebble" else "chunk${rnd.nextInt(3)}", x, -0.01f, z, 0.07f + 0.17f * f() * f(), f() * TWO_PI, tint = shade(look.rock, 0.75f + 0.4f * f())) }
+    }
+
+    // (en dernier : tout ce qui précède doit exister)
+    init {
+        val nx = (sx / CELL).toInt() + 1; val nz = (sz / CELL).toInt() + 1; val g = FloatArray(nx * nz)
+        for (j in 0 until nz) for (i in 0 until nx) g[j * nx + i] = height(x0 + i * CELL, z0 + j * CELL)
+        land = ByteBuffer.allocateDirect(nx * nz * 24).order(ByteOrder.nativeOrder()).asFloatBuffer()
+        for (j in 0 until nz) for (i in 0 until nx) { val a = g[j * nx + min(nx - 1, i + 1)] - g[j * nx + max(0, i - 1)]; val b = g[min(nz - 1, j + 1) * nx + i] - g[max(0, j - 1) * nx + i]; val ax = -a / (2f * CELL); val az = -b / (2f * CELL); val l = 1f / sqrt(ax * ax + az * az + 1f); land.put(x0 + i * CELL).put(g[j * nx + i]).put(z0 + j * CELL).put(ax * l).put(l).put(az * l) }
+        land.position(0); landCount = (nx - 1) * (nz - 1) * 6; landIx = ByteBuffer.allocateDirect(landCount * 2).order(ByteOrder.nativeOrder()).asShortBuffer()
+        for (j in 0 until nz - 1) for (i in 0 until nx - 1) { val a = j * nx + i; for (k in intArrayOf(a, a + nx, a + nx + 1, a, a + nx + 1, a + 1)) landIx.put(k.toShort()) }; landIx.position(0)
+        for (j in 0 until MAP) for (i in 0 until MAP) {
+            val x = x0 + (i + 0.5f) / MAP * span; val z = z0 + (j + 0.5f) / MAP * span; val d = edge(x, z); val o = (j * MAP + i) * 4; base[j * MAP + i] = 0.30f * ss(-0.42f, 0.10f, d); px[o + 1] = (255f * ss(0.5f, 3.6f, d)).toInt().toByte()
+            var rd = 9f; if (plan != null) { var k = 0; while (k < plan.rail.size / 2) { val dx = plan.rail[2 * k] - x; val dz = plan.rail[2 * k + 1] - z; rd = min(rd, dx * dx + dz * dz); k += 2 }; rd = sqrt(rd) }; px[o + 2] = (255f * ss(0.95f, 0.45f, rd)).toInt().toByte()
+        }
+        shadeAll(); if (plan != null) gallery(plan) else hall()
     }
 }
