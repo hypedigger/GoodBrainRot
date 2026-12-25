@@ -186,6 +186,71 @@ class DinoTest {
         assertTrue("moved by ${t.x}, ${t.z}", abs(t.x) < 0.1f && abs(t.z) < 0.1f); assertTrue(t.trust < 0.3f)
     }
 
+    // ---------------------------------------------------------------- une tablette sans gyroscope : l'image et la pesanteur seulement
+    /** Ce que devient un point posé sur le sol : [worst] et [end], son écart à l'image en pixels (sur 160) ; [shiver], son tremblement d'une image à l'autre. */
+    private class Glue(val worst: Float, val end: Float, val shiver: Float, val tall: Float, val turned: Float)
+    /**
+     * La tablette suit [path] pendant [n] images ; [steady] : l'accéléromètre existe. Il est bruité et sent aussi les mouvements,
+     * comme un vrai. Le point est posé à la 20e image, là où le sol est vu au milieu.
+     */
+    private fun glued(n: Int, dt: Float = 1f / 30f, steady: Boolean = true, lens: Float = 1f, floor: (Float, Float) -> Float = ::rug, chest: Boolean = false, path: (Float) -> Walk): Glue {
+        val f = 125f; val p = PicturePose(160, 120, f * lens); val plumb = Plumb(); val img = FloatArray(160 * 120); val r = Random(4); val up = FloatArray(4); val m = FloatArray(9); val e = FloatArray(3)
+        var worst = 0f; var end = 0f; var shiver = 0f; var px = 0f; var pz = 0f; var tx = 0f; var tz = 0f; var lu = 0f; var lv = 0f; val m0 = FloatArray(9)
+        val fine = 8; var spent = 0L
+        for (i in 0..n) {
+            val t = i * dt; val w = path(t); shot(w, f, floor, r, img); if (chest) furnish(w, f, img); val time = 1_000_000_000L + (t * 1e9f).toLong()
+            for (q in fine - 1 downTo 0) { val s = max(0f, t - q * dt / fine); val a = path(max(0f, s - 0.02f)); val b = path(s); val c = path(s + 0.02f); val g = FloatArray(3); val k = 1f / (0.02f * 0.02f)
+                val ax = (a.x - 2 * b.x + c.x) * k; val ay = (a.y - 2 * b.y + c.y) * k + 9.81f; val az = (a.z - 2 * b.z + c.z) * k; for (j in 0..2) g[j] = b.m[j] * ax + b.m[3 + j] * ay + b.m[6 + j] * az + (r.nextFloat() - 0.5f) * 0.25f
+                plumb.feed(time - (q * dt / fine * 1e9f).toLong(), g[0], g[1], g[2]) }
+            if (steady) plumb.at(time, up) else { up[0] = 0f; up[1] = -0.77f; up[2] = -0.64f; up[3] = -1f }
+            val t0 = System.nanoTime(); p.feed(img, up, up[3], time, i > 20); if (i > 60) spent += System.nanoTime() - t0; assertTrue(p.at(time, m, e))
+            fun seen(m: FloatArray, x: Float, y: Float, z: Float, k: Float, out: FloatArray) { val a = m[0] * x + m[3] * y + m[6] * z; val b = m[1] * x + m[4] * y + m[7] * z; val c = m[2] * x + m[5] * y + m[8] * z; out[0] = k * a / c; out[1] = k * b / c }
+            if (i < 20) continue
+            if (i == 20) { val s = -w.y / w.m[5]; tx = w.x + w.m[2] * s; tz = w.z + w.m[8] * s; val q = -e[1] / m[5]; px = e[0] + m[2] * q; pz = e[2] + m[8] * q; m.copyInto(m0); continue }
+            val o = FloatArray(2); val v = FloatArray(2); seen(w.m, tx - w.x, -w.y, tz - w.z, f, o); seen(m, px - e[0], -e[1], pz - e[2], f * lens, v); val du = v[0] - o[0]; val dv = v[1] - o[1]
+            if (abs(o[0]) < 80f && abs(o[1]) < 60f) { end = sqrt(du * du + dv * dv); worst = max(worst, end); if (i > 21) shiver = max(shiver, sqrt((du - lu) * (du - lu) + (dv - lv) * (dv - lv))) }; lu = du; lv = dv
+        }
+        // de combien a-t-elle tourné à plat depuis que le point est posé
+        val a0 = kotlin.math.atan2(m0[2], m0[8]); val a1 = kotlin.math.atan2(m[2], m[8]); var d = (a1 - a0) / RAD; while (d > 180f) d -= 360f; while (d < -180f) d += 360f
+        println("no gyroscope: worst $worst px, end $end px, shiver $shiver px, turned $d deg, height ${e[1]}, trust ${p.trust}, ${spent / 1000 / max(1, n - 60)} us an image"); return Glue(worst, end, shiver, e[1], d)
+    }
+    /** Un meuble à motifs posé sur le tapis, à droite : il cache une bonne part du sol, et n'est pas plat. */
+    private fun furnish(w: Walk, f: Float, out: FloatArray) { val m = w.m
+        for (v in 0 until 120) for (u in 0 until 160) { val a = u + 0.5f - 80f; val b = v + 0.5f - 60f; val dx = m[0] * a + m[1] * b + m[2] * f; val dy = m[3] * a + m[4] * b + m[5] * f; val dz = m[6] * a + m[7] * b + m[8] * f
+            if (dz < -1f) { val s = (-0.35f - w.z) / dz; val x = w.x + dx * s; val y = w.y + dy * s; if (x > 0.3f && y > 0f && y < 0.6f) { out[v * 160 + u] = 0.8f * rug(x, y + 5f); continue } }
+            if (dx > 1f) { val s = (0.3f - w.x) / dx; val z = w.z + dz * s; val y = w.y + dy * s; if (z < -0.35f && z > -0.9f && y > 0f && y < 0.6f) { out[v * 160 + u] = 0.6f * rug(z, y + 9f); continue } }
+            if (dy < -1f) { val s = (0.6f - w.y) / dy; val x = w.x + dx * s; val z = w.z + dz * s; if (x > 0.3f && z < -0.35f && z > -0.9f) out[v * 160 + u] = 1.1f * rug(x + 3f, z) } } }
+    /** On balaie vers le meuble et l'on revient : ni l'ami ni sa taille ne bougent. */
+    @Test fun a_piece_of_furniture_does_not_push_the_friend_away() {
+        for (y in listOf(1.05f, 1.4f)) { val g = glued(300, chest = true) { t -> val u = max(0f, t - 1f); val a = 0.30f * sin(u * 2f * PI.toFloat() / 4.5f); at(0f, y, 1.3f, 1.3f * sin(a), 1.3f - 1.3f * cos(a)) }; val k = g.tall / FloorTracker.START; assertTrue("slid by ${g.worst} at $y", g.worst < 4f); assertTrue("grew by $k at $y", abs(k - 1f) < 0.06f) }
+    }
+    private fun hand(t: Float, k: Float) = k * (0.6f * sin(t * 2.3f) + 0.3f * sin(t * 5.1f + 1f) + 0.12f * sin(t * 17f))
+    /** Tenue à deux mains : elle respire et tremble un peu, l'ami ne bouge pas du tapis. */
+    @Test fun a_tablet_held_still_keeps_the_friend_in_place() { val g = glued(240) { t -> at(hand(t, 0.006f), 1.05f + hand(t + 3f, 0.004f), 1.3f, hand(t + 7f, 0.01f), hand(t + 9f, 0.01f)) }; assertTrue("slid by ${g.worst}", g.worst < 1.6f); assertTrue("shivers by ${g.shiver}", g.shiver < 0.7f) }
+    @Test fun a_tablet_on_a_stand_never_shivers() { val g = glued(150) { at(0f, 1.05f, 1.3f, 0f, 0f) }; assertTrue("slid by ${g.worst}", g.worst < 0.5f); assertTrue("shivers by ${g.shiver}", g.shiver < 0.25f) }
+    /** On balaie doucement la pièce, à gauche puis à droite, et l'on revient. */
+    @Test fun a_tablet_that_turns_slowly_finds_its_friend_again() {
+        for (dt in listOf(1f / 30f, 1f / 15f)) { val n = (9f / dt).toInt(); val g = glued(n, dt) { t -> val a = 0.5f * sin(max(0f, t - 1f) * 2f * PI.toFloat() / 8f); at(0.10f * sin(a), 1.05f + hand(t, 0.005f), 1.3f + 0.05f * a, 1.3f * sin(a), 1.3f - 1.3f * cos(a)) }; assertTrue("slid by ${g.worst}", g.worst < 6f); assertTrue(g.end < 4f) }
+    }
+    @Test fun a_tablet_turned_for_good_knows_by_how_much() { val g = glued(150) { t -> val a = 0.6f * ((t - 1f) / 3.5f).coerceIn(0f, 1f).let { it * it * (3 - 2 * it) }; at(0f, 1.05f, 1.3f, 1.3f * sin(a), 1.3f - 1.3f * cos(a)) }; assertTrue("turned by ${g.turned}", abs(abs(g.turned) - 34.4f) < 4f) }
+    /** On s'approche, on s'éloigne, et l'on tourne autour ; et si la tablette est plus basse que supposé. */
+    @Test fun a_tablet_walked_around_keeps_the_friend_on_the_rug() {
+        for (y in listOf(1.05f, 0.85f)) for (lens in listOf(1f, 1.04f)) { val g = glued(210, lens = lens) { t -> val u = (max(0f, t - 1f) / 6f).coerceIn(0f, 1f); val a = 0.9f * u * u * (3 - 2 * u); val d = 1.3f - 0.25f * sin(u * PI.toFloat()); at(d * sin(a), y + hand(t, 0.01f), d * cos(a), hand(t, 0.03f), 0f) }; assertTrue("slid by ${g.worst} at $y, lens $lens", g.worst < 12f) }
+    }
+    /** Même pas d'accéléromètre : l'inclinaison habituelle, et l'image. */
+    @Test fun a_tablet_without_any_sensor_still_shows_its_friend() { val g = glued(240, steady = false) { t -> val a = 0.25f * sin(max(0f, t - 1f)); at(hand(t, 0.006f), 1.05f, 1.3f, 1.3f * sin(a), 1.3f - 1.3f * cos(a)) }; assertTrue("slid by ${g.worst}", g.worst < 8f) }
+    /** Un sol tout uni : on ne sait plus rien, alors rien ne file. */
+    @Test fun a_tablet_over_a_plain_floor_stays_put() { val g = glued(150, floor = { _, _ -> 130f }) { t -> at(hand(t, 0.006f), 1.05f, 1.3f, 0f, 0f) }; assertTrue("turned by ${g.turned}", abs(g.turned) < 1f); assertTrue("slid by ${g.worst}", g.worst < 4f) }
+    @Test fun a_plumb_line_is_quiet_at_rest_and_quick_when_tilted() {
+        val p = Plumb(); val r = Random(3); val o = FloatArray(4);
+        fun noise() = (r.nextFloat() - 0.5f) * 0.3f
+        var t = 0L; var lo = 99f; var hi = -99f; assertTrue(!p.at(0L, o))
+        fun angle() = kotlin.math.atan2(o[2], o[1]) / RAD
+        repeat(400) { t += 10_000_000L; p.feed(t, noise(), 9.81f * cos(0.7f) + noise(), 9.81f * sin(0.7f) + noise()); p.at(t, o); if (it > 100) { lo = minOf(lo, angle()); hi = max(hi, angle()) } }
+        assertTrue("wanders by ${hi - lo}", hi - lo < 0.5f); assertTrue(o[3] > 0.7f)
+        repeat(60) { t += 10_000_000L; p.feed(t, noise(), 9.81f * cos(1.1f) + noise(), 9.81f * sin(1.1f) + noise()) }; p.at(t, o); assertTrue("late: ${angle()}", abs(angle() - 63f) < 1.5f)
+    }
+
     @Test fun facts_come_in_order_then_again() {
         val known = HashSet<String>(); val n = AgeRules.of(AgeBand.AGE_3_4).dino.facts; assertEquals("egg", DinoStory.next(Species.TRI, n, known, null, true) { 0 }.key); known += "egg"
         for (i in 1..n) { val f = DinoStory.next(Species.TRI, n, known, null, false) { 0 }; assertEquals("tri$i", f.key); known += f.key }
