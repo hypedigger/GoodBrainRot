@@ -138,4 +138,11 @@ class RewardsTest {
         assertEquals(50, Rewards.jellyCalm(1_000_000))                       // le mode calme ne s'exploite pas
         assertEquals(0, Rewards.jellyCalm(0))
     }
+
+    @Test
+    fun a_broom_flight_pays_like_a_race_and_cannot_be_farmed() {
+        assertEquals(0, Rewards.broom(10, 9, 0))                             // un faux départ
+        for (b in bands) assertTrue("$b", Rewards.broom(99_999, 999, 99) < usualRound(b))
+        assertTrue(Rewards.broom(600, 40, 3) > Rewards.broom(600, 40, 0))    // savoir répondre rapporte
+    }
 }

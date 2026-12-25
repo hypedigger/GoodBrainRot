@@ -44,7 +44,9 @@ internal object EastWorld {
         CUBES("cubes", 2.3f, 3.55f, 1.5f, 3.2f, 3.2f, 1.65f),
         /** Le nid du dragon : un rocher dans la mer, devant l'île. */
         DRAGON("dragon", 0f, 6.75f, 1.25f, 2.75f, 6.5f, 1.1f),
-        DUEL("duel", 0f, -3.85f, 0.8f, 0.95f, -3.7f, 0.5f);
+        DUEL("duel", 0f, -3.85f, 0.8f, 0.95f, -3.7f, 0.5f),
+        /** La vieille tour de travers, sur son rocher dans la mer ; le balai en fait le tour. */
+        BROOM("broom", -2.85f, 6.75f, 1.05f, 2.85f, 6.55f, 1.1f);
         val bit get() = 1 shl ordinal
     }
     fun slotOf(route: String): Slot? = Slot.entries.firstOrNull { it.route == route }
@@ -97,6 +99,7 @@ internal object EastWorld {
         var h = IslandWorld.edgeHeight(e, sandWidth(a))
         if (e < -IslandWorld.EDGE && mask and Slot.THROW.bit != 0) h += hill(x, z)
         if (mask and Slot.DRAGON.bit != 0) { val d = sqrt((x - Slot.DRAGON.x).pow(2) + (z - Slot.DRAGON.z).pow(2)); if (d < 1.6f) h = maxOf(h, 0.25f - (d / 0.95f).pow(2) * 0.27f) }
+        if (mask and Slot.BROOM.bit != 0) { val dx = x - Slot.BROOM.x; val dz = z - Slot.BROOM.z; val d2 = dx * dx + dz * dz; if (d2 < 2.4f) h = kotlin.math.max(h, 0.25f - d2 / 0.80f * 0.27f) }
         return h
     }
     /** Vrai si le point (monde) est en pleine mer près de cette île, loin du pont : le dauphin peut y sauter. */
@@ -146,6 +149,7 @@ internal class EastModel private constructor(val mask: Int) {
     lateinit var melon: IMesh; lateinit var brick: IMesh; lateinit var stick: IMesh
     lateinit var sails: IMesh; lateinit var sheep: IMesh
     lateinit var wyrm: IMesh; lateinit var wingL: IMesh; lateinit var wingR: IMesh
+    lateinit var flyer: IMesh
 
     private val kit = IslandModel(land = { x, z -> EastWorld.height(x, z, mask) })
     private val occ get() = kit.occ
@@ -173,7 +177,7 @@ internal class EastModel private constructor(val mask: Int) {
         val hm = kit.job { heights = heightTex() }
         val mv = kit.job { movers() }
         ground(g); bridge(br); middle(d); shore(d)
-        for (k in all) if (!has(k) && k != EastWorld.Slot.DRAGON) grove(d, k)
+        for (k in all) if (!has(k) && k != EastWorld.Slot.DRAGON && k != EastWorld.Slot.BROOM) grove(d, k)
         if (has(EastWorld.Slot.THROW)) snowHill(s[0])
         if (has(EastWorld.Slot.JUMP)) starTower(s[1])
         if (has(EastWorld.Slot.ARENA)) arena(s[2])
@@ -182,6 +186,7 @@ internal class EastModel private constructor(val mask: Int) {
         if (has(EastWorld.Slot.CUBES)) floating(s[5])
         if (has(EastWorld.Slot.DRAGON)) nest(s[6])
         if (has(EastWorld.Slot.DUEL)) duel(s[EastWorld.Slot.DUEL.ordinal])
+        if (has(EastWorld.Slot.BROOM)) oldTower(s[EastWorld.Slot.BROOM.ordinal])
         kit.bakeAll(listOf(g, d, br) + s)
         hm.get(); mv.get(); kit.dismiss()
         ground = g.build(); decor = d.build(); bridge = br.build()
@@ -650,8 +655,39 @@ internal class EastModel private constructor(val mask: Int) {
         }
     }
 
+    // ------------------------------------------------------------------ la vieille tour : un rocher, un mur de travers, un toit pointu qui penche
+    private fun oldTower(b: IB) {
+        val s = EastWorld.Slot.BROOM; val id = occ.newId(); b.owner = id; b.contact = false; b.push(); b.translate(s.x, 0f, s.z)
+        for (k in 0 until 8) { val a = k / 8f * TAU + 0.3f; b.hex(0x8B8791, 0.88f + 0.18f * hash01(k, 41)); b.blob(cos(a) * 0.50f, 0.08f + 0.10f * hash01(k, 42), sin(a) * 0.48f, 0.30f, 0.30f + 0.16f * hash01(k, 43), 0.28f, 50 + k, 0.16f, 9, 12) }
+        b.hex(0x74AA4E); b.mat(fuzz = 0.8f); b.blob(0f, 0.30f, 0f, 0.60f, 0.13f, 0.58f, 44, 0.06f, 8, 20); b.mat()
+        // le mur, assise par assise : chaque anneau glisse un peu, la tour penche et se redresse
+        fun ax(y: Float) = 0.09f * sin(y * 2.1f)
+        for (k in 0 until 9) { val y = 0.36f + k * 0.125f; val r = 0.33f - 0.011f * k; b.hex(if (k % 2 == 0) 0xC9BFB0 else 0xBAAFA2); b.push(); b.translate(ax(y), y, 0f); b.lathe(floatArrayOf(-0.07f, -0.055f, 0.055f, 0.07f), floatArrayOf(r - 0.02f, r, r, r - 0.02f), 22); b.pop() }
+        b.hex(0x8A5C38); b.push(); b.translate(ax(1.49f), 1.49f, 0f); b.lathe(floatArrayOf(-0.05f, 0.02f, 0.05f, 0.06f), floatArrayOf(0.24f, 0.38f, 0.38f, 0f), 22); b.hex(0xE9DDC8); b.lathe(floatArrayOf(0.05f, 0.06f, 0.30f, 0.31f), floatArrayOf(0.30f, 0.34f, 0.34f, 0f), 22); b.pop()
+        // le toit : des rangs d'ardoises de plus en plus petits, dont la pointe se courbe
+        for (k in 0 until 7) { val u = k / 7f; val r = 0.47f * (1f - u); b.hex(if (k % 2 == 0) 0x4F5C9E else 0x6A5CA2); b.push(); b.translate(ax(1.5f) + 0.20f * u * u, 1.80f + 0.125f * k, 0f); b.rotate(-26f * u, 0f, 0f, 1f); b.lathe(floatArrayOf(-0.03f, 0f, 0.15f), floatArrayOf(r * 0.94f, r, max(0.012f, r - 0.10f)), 20); b.pop() }
+        b.hex(0xF2C22E); b.push(); b.translate(ax(1.5f) + 0.25f, 2.76f, 0f); b.scale(0.13f); starShape(b, 0xF2C22E); b.pop()
+        // porte, fenêtres allumées, petite lanterne
+        b.hex(0x7A4C2C); b.push(); b.translate(0.05f, 0.50f, 0.325f); b.rbox(0.085f, 0.135f, 0.02f, 0.02f, 2); b.pop()
+        for (w in 0..2) { val y = floatArrayOf(0.95f, 1.24f, 1.68f)[w]; val x = ax(y) + floatArrayOf(-0.10f, 0.11f, 0f)[w]; val z = floatArrayOf(0.265f, 0.235f, 0.335f)[w]; b.hex(0x8A5C38); b.push(); b.translate(x, y, z); b.rbox(0.068f, 0.085f, 0.014f, 0.012f, 1); b.hex(0xFFD98A); b.paint = IslandModel.GLASS; b.translate(0f, 0f, 0.008f); b.rbox(0.048f, 0.065f, 0.014f, 0.010f, 1); b.paint = 0f; b.pop() }
+        b.pop(); occ.sphere(s.x, 0.25f, s.z, 0.55f, id, 0.6f); occ.capsule(s.x, 0.5f, s.z, s.x, 1.7f, s.z, 0.30f, id)
+    }
+
+    /** Le petit sorcier sur son balai, tourné vers +z : chapeau à lune, cape à carreaux, lanterne. */
+    private fun rider() = IB().run {
+        hex(0x8A5630); tube(0f, 0f, -0.16f, 0f, -0.01f, 0.10f, 0.014f, 0.014f, 7); tube(0f, -0.01f, 0.10f, 0f, 0.035f, 0.24f, 0.014f, 0.011f, 7); mat(fuzz = 0.6f); hex(0xE3B45C); blob(0f, 0f, -0.25f, 0.052f, 0.048f, 0.125f, 3, 0.10f, 8, 12); mat(); hex(0x8E2F3C); blob(0f, 0f, -0.155f, 0.026f, 0.026f, 0.018f, 0, 0f, 6, 9)
+        hex(0x5A463C); for (g in -1..1 step 2) { tube(g * 0.03f, 0.03f, 0.0f, g * 0.045f, -0.045f, 0.045f, 0.022f, 0.018f, 7); tube(g * 0.045f, -0.045f, 0.045f, g * 0.045f, -0.10f, -0.01f, 0.018f, 0.021f, 7) }
+        hex(0xB9A77E); blob(0f, 0.085f, 0.0f, 0.055f, 0.075f, 0.05f, 0, 0f, 8, 11); for (g in -1..1 step 2) tube(g * 0.05f, 0.11f, 0.01f, g * 0.015f, 0.02f, 0.105f, 0.018f, 0.015f, 6)
+        val patch = intArrayOf(0x3D7FB8, 0xA8438E, 0xE0A038, 0x55A06A); for (i in 0 until 4) for (j in 0 until 3) { hex(patch[(i + j * 3) % 4]); push(); translate((i - 1.5f) * 0.036f, 0.105f - 0.034f * j, -0.055f - 0.030f * j); rotate(-42f, 1f, 0f, 0f); rbox(0.0185f, 0.024f, 0.008f, 0.004f, 1); pop() }
+        hex(0xE2A67E); sphere(0f, 0.200f, 0.015f, 0.062f, 10, 14); hex(0x3A251C); blob(0f, 0.215f, -0.012f, 0.066f, 0.058f, 0.060f, 5, 0.08f, 8, 12); hex(0x1E1A22); for (g in -1..1 step 2) sphere(g * 0.024f, 0.205f, 0.072f, 0.009f, 5, 7)
+        hex(0x5F86C8); push(); translate(0f, 0.248f, 0.004f); rotate(-10f, 1f, 0f, 0f); lathe(floatArrayOf(-0.008f, 0f, 0.008f, 0.012f), floatArrayOf(0.098f, 0.106f, 0.10f, 0f), 18); hex(0xD8693A); lathe(floatArrayOf(0.008f, 0.012f, 0.026f, 0.03f), floatArrayOf(0.062f, 0.066f, 0.062f, 0f), 16); hex(0x2F3F86); lathe(floatArrayOf(0.02f, 0.07f, 0.12f), floatArrayOf(0.060f, 0.043f, 0.024f), 14); pop()
+        tube(0f, 0.36f, -0.015f, 0f, 0.42f, -0.06f, 0.026f, 0.010f, 8); hex(0xF5CC55); for (i in 0 until 9) { val a = -2.0f + i * 0.46f; val e = -2.0f + (i + 1) * 0.46f; val r0 = 0.019f * sin((i + 0.6f) / 9.6f * PI.toFloat()); val r1 = 0.019f * sin((i + 1.6f) / 10.6f * PI.toFloat()); tube(0f, 0.455f + 0.042f * sin(a), -0.075f + 0.042f * cos(a), 0f, 0.455f + 0.042f * sin(e), -0.075f + 0.042f * cos(e), max(0.004f, r0), max(0.004f, r1), 7) }
+        hex(0x4A3A30); tube(0f, 0.03f, 0.23f, 0f, -0.01f, 0.235f, 0.003f, 0.003f, 4); hex(0xFFCF6A); paint = IslandModel.GLASS; blob(0f, -0.035f, 0.235f, 0.019f, 0.026f, 0.019f, 0, 0f, 6, 9); paint = 0f; build()
+    }
+
     private fun movers() {
         dragonlet()
+        flyer = rider()
         bear = IB().run { critter(this, 0xF2705E, 0xFFE3D3, 0xF2705E, 0); build() }
         chick = IB().run { critter(this, 0xFFD34E, 0xFFF3CF, 0xFFD34E, 1); build() }
         frog = IB().run { critter(this, 0xF7F9FC, 0xDCE6F2, 0x63C653, 2); build() }
