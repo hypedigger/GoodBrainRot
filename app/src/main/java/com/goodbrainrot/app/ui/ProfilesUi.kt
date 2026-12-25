@@ -50,7 +50,7 @@ private val MissingRed = Color(0xFFB23A4A)
 
 /** Barre du profil enfant courant (avatar, prénom, niveau + barre d'XP). */
 @Composable
-fun ProfileBar(onClick: () -> Unit, modifier: Modifier = Modifier) {
+fun ProfileBar(onClick: () -> Unit, modifier: Modifier = Modifier, large: Boolean = false) {
     val v by Profiles.version
     val p = remember(v) { Profiles.current() }
     val lvl = Profiles.level(p.xp)
@@ -63,13 +63,13 @@ fun ProfileBar(onClick: () -> Unit, modifier: Modifier = Modifier) {
             .padding(horizontal = 12.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        AvatarIcon(p.avatar, size = 34.dp)
+        AvatarIcon(p.avatar, size = if (large) 48.dp else 34.dp)
         Column(modifier = Modifier.padding(start = 10.dp).weight(1f)) {
             Text(
-                p.name, fontWeight = FontWeight.Bold, color = InkColor, fontSize = 15.sp,
+                p.name, fontWeight = FontWeight.Bold, color = InkColor, fontSize = if (large) 21.sp else 15.sp,
                 maxLines = 1, overflow = TextOverflow.Ellipsis
             )
-            Text(stringResource(R.string.profile_level_short) + " $lvl", color = InkColor, fontSize = 12.sp, maxLines = 1, softWrap = false)
+            Text(stringResource(R.string.profile_level_short) + " $lvl", color = InkColor, fontSize = if (large) 16.sp else 12.sp, maxLines = 1, softWrap = false)
             LinearProgressIndicator(
                 progress = { frac.coerceIn(0f, 1f) },
                 modifier = Modifier.fillMaxWidth().padding(top = 3.dp),

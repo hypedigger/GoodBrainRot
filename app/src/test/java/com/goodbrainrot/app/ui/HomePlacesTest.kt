@@ -7,8 +7,8 @@ import org.junit.Test
 class HomePlacesTest {
     @Test
     fun everyTileHasItsPlaceAndTheScreenIsFull() {
-        for (wide in listOf(false, true)) for (rest in 1..10) {
-            val p = homePlaces(rest, wide); val name = "$rest tuiles, couché=$wide"
+        for (wide in listOf(false, true)) for (flat in listOf(false, true)) for (rest in 1..10) {
+            val p = homePlaces(rest, wide, flat); val name = "$rest tuiles, couché=$wide, bas=$flat"
             assertEquals(name, rest + 1, p.size)
             for (a in p) assertTrue(name, a.x > -1e-4f && a.y > -1e-4f && a.x + a.w < 1.0001f && a.y + a.h < 1.0001f)
             for (i in p.indices) for (j in 0 until i) {
