@@ -95,7 +95,8 @@ internal class HouseScene(val mascot: Mascot, hues: IntArray, walls: IntArray, i
     private fun far(o: FloatArray) {
         val free = (1f - top - bottom).coerceIn(0.4f, 1f); val t = max((HouseRooms.HIGH - HouseRooms.LOW) / free, (if (wide()) HouseRooms.RIGHT - HouseRooms.LEFT else NARROW) / aspect); val half = t * aspect / 2f
         val a = HouseRooms.LEFT + half; val b = HouseRooms.RIGHT - half; pan = if (a < b) pan.coerceIn(a, b) else (a + b) / 2f
-        o[0] = pan; o[1] = (HouseRooms.HIGH + HouseRooms.LOW) / 2f + (top - bottom) * 0.5f * t; o[2] = t
+        // (s'il reste de la hauteur, du ciel plutôt que de la terre)
+        o[0] = pan; o[1] = max((HouseRooms.HIGH + HouseRooms.LOW) / 2f + (top - bottom) * 0.5f * t, HouseRooms.LOW - 1.5f + t * 0.5f); o[2] = t
     }
     /** Fait glisser la vue d'ensemble de [dx] largeurs d'écran. */
     @Synchronized fun slide(dx: Float) { if (focus < 0) { pan -= dx * camT * aspect; idle = 0f } }
@@ -313,7 +314,7 @@ internal class HouseScene(val mascot: Mascot, hues: IntArray, walls: IntArray, i
         g.begin(s, ToySink.TOY); tint(dusk)
         wings.outside(s); for (k in TREES.indices step 3) { g.at(TREES[k], -0.15f, TREES[k + 1], k * 0.7f, TREES[k + 2]); g.toy(s, HouseToys.TREE, TREE_PAL) }
         for (k in 0 until BUSHES.size / 3) { g.at(BUSHES[k * 3], -0.17f, BUSHES[k * 3 + 1], k * 0.4f, BUSHES[k * 3 + 2]); g.toy(s, HouseToys.BUSH, BUSH_PALS[k % 2]) }
-        g.at(0f, 2 * STOREY - 0.02f, 0f); val far = g.coarse; g.coarse = false; g.toy(s, HouseToys.ROOF, ROOF_PAL); g.coarse = far; g.toy(s, HouseToys.TILES, ROOF_PAL); g.at(0f, 2 * STOREY + 0.78f, HD - 0.08f); g.toy(s, HouseToys.ATTIC, ROOF_PAL); for (c in intArrayOf(-1, 1)) { g.at(c * (HW + HouseToys.GAP), 2 * STOREY, 0f); g.toy(s, HouseToys.FLOOR, SIDE_PAL) }; g.at(CHIM_X, 2 * STOREY + 0.58f, 0.1f); g.toy(s, HouseToys.CHIMNEY, CHIMNEY_PAL)
+        g.at(0f, 2 * STOREY - 0.02f, 0f); val far = g.coarse; g.coarse = false; g.toy(s, HouseToys.ROOF, ROOF_PAL); g.toy(s, HouseToys.TILES, ROOF_PAL); g.at(0f, 2 * STOREY + 0.78f, HD - 0.08f); g.toy(s, HouseToys.ATTIC, ROOF_PAL); g.coarse = far; for (c in intArrayOf(-1, 1)) { g.at(c * (HW + HouseToys.GAP), 2 * STOREY, 0f); g.toy(s, HouseToys.FLOOR, SIDE_PAL) }; g.at(CHIM_X, 2 * STOREY + 0.58f, 0.1f); g.toy(s, HouseToys.CHIMNEY, CHIMNEY_PAL)
         for (row in -1..1) for (side in intArrayOf(-1, 1)) { g.at(side * (2 * HW + 0.15f), row * STOREY, 0f); g.toy(s, if (row == 0) HouseToys.ARCH else HouseToys.SIDE, SIDE_PAL) }        // (au rez-de-chaussée, on passe au garage et à la véranda)
         // chaque pièce : murs, sol, fenêtre, meubles, avec ses lampes
         for (r in Room.entries) if (seen[r.ordinal]) room(s, r, dusk)
