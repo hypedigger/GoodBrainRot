@@ -210,7 +210,7 @@ internal class SleuthScene(picture: (String) -> STex?) : ForestScene("Sleuth", p
         when (act) {
             Act.WAIT -> {}
             Act.INTRO -> { val u = min(1f, t / 1.6f); val l = s.look; if (t < s.span - 0.3f) { ax = l[0]; ay = l[1]; az = l[2]; wide = l[3] + 0.4f * (1f - u); high = l[4] + 0.3f * (1f - u) }; follow = 2.2f }
-            Act.SEEK -> focus?.let { val p = k.spot(it); if (focusT > 0.35f) { ax = p[0] * 0.75f; ay = max(0.75f, p[1] * 0.7f + 0.35f); az = p[2] * 0.6f; wide = 2.6f; high = 1.9f } }
+            Act.SEEK -> focus?.let { val p = k.spot(it); val q = k.mouth(it); if (focusT > 0.35f) { ax = p[0] * 0.75f; ay = max(if (q[2] > 0.3f && q[1] < 0.3f) 0.58f else 0.75f, min(p[1], q[1] + 0.25f) * 0.7f + 0.35f); az = p[2] * 0.6f; wide = 2.6f; high = 1.9f } }
             Act.TALK -> who?.let { ax = it.x * 0.8f; ay = 0.75f; az = it.z * 0.6f; wide = 2.3f; high = 1.7f }
             Act.REVEAL -> { ax = s.marks.joker[0] - 0.27f; ay = 0.80f; az = 0.2f; wide = 2.7f; high = 1.9f; follow = 3f }
             Act.FEAST -> { val q = from; val near = s.view(t); if (near != null) { ax = near[0]; ay = near[1]; az = near[2]; wide = near[3]; high = near[4] } else if (t < 1.0f && q != null) { ax = q[0] * 0.7f; ay = 0.95f; az = -0.4f; wide = 3.2f; high = 2.4f } else { ax = 0.05f; ay = 0.95f; az = -0.2f; wide = if (tall) 3.55f else (room[2] - room[0]).let { r -> min(4.5f, 5.9f * r / (1f - r * 0.5f)) }      // pas plus loin que les arbres du bord
