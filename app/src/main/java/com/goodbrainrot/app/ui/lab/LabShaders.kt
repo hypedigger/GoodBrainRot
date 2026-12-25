@@ -107,7 +107,7 @@ vec4 cubic(sampler2D m, vec2 u) { vec2 s = vec2(textureSize(m, 0)); vec2 p = u *
     private const val PUFF = """
 uniform sampler2D uBillow; uniform sampler2D uFlow;
 /** Les gros bourrelets : pente (xy) et hauteur (z, en dm). Ils avancent avec le courant et s'arrêtent avec lui. */
-vec3 puffs(vec2 q, vec2 g, float thick, float t) { vec2 v = (texture(uFlow, g).rg - 0.5) * 2.0; v = sign(v) * max(abs(v) - 0.01, 0.0) * 0.75; float ph = t * 0.8; float a = fract(ph), b = fract(ph + 0.5); float w = abs(2.0 * a - 1.0); vec3 p = textureLod(uBillow, (q - v * (a - 0.5)) / 2.4, 0.0).rgb, r = textureLod(uBillow, (q - v * (b - 0.5)) / 2.4, 0.0).rgb; vec3 m = mix(p, r, smoothstep(-0.35, 0.35, (2.0 * w - 1.0) * 1.35 + (r.b - p.b) * 0.8)); float k = smoothstep(0.0, 0.16, thick); return vec3((m.rg - 0.5) * 7.4 * k, (m.b - 0.30) * 0.278 * k); }
+vec3 puffs(vec2 q, vec2 g, float thick, float t) { vec3 fw = texture(uFlow, g).rgb; vec2 v = (fw.rg - 0.5) * 2.0; v = sign(v) * max(abs(v) - 0.01, 0.0) * 0.75; float ph = t * 0.8; float a = fract(ph), b = fract(ph + 0.5); float w = abs(2.0 * a - 1.0); vec3 p = textureLod(uBillow, (q - v * (a - 0.5)) / 2.4, 0.0).rgb, r = textureLod(uBillow, (q - v * (b - 0.5)) / 2.4, 0.0).rgb; vec3 m = mix(p, r, smoothstep(-0.35, 0.35, (2.0 * w - 1.0) * 1.35 + (r.b - p.b) * 0.8)); float k = smoothstep(0.0, 0.16, thick) * (1.0 - 0.45 * fw.b); return vec3((m.rg - 0.5) * 7.4 * k, (m.b - 0.30) * 0.278 * k); }
 """
     const val FOAM_VS = HEAD + CUBIC + PUFF + """
 layout(location = 0) in vec2 aG; uniform mat4 uVP; uniform vec4 uGrid; uniform vec4 uFoamK; uniform float uTime; uniform sampler2D uFoam; uniform sampler2D uBase; out vec3 vW; out vec2 vG; out float vH; out vec3 vB;
@@ -134,8 +134,8 @@ void main() {
   if (pw.z > 0.0) { vec3 t = relay(p1.xy * K, p2.xy * J, w); vec2 s = t.rg - 0.5; slo += vec3(s.x, s.y, 0.0) * pw.z; dome += t.b * pw.z; }
   float fp = length(fwidth(vW)) * 30.0; slo /= 1.0 + fp * fp; vec3 n = normalize(g - slo * 2.2); vec3 nd = normalize(g - slo * 0.95);
   // blanche ; le colorant court en rubans et en marbrures, plus larges près du cratère, et se perd dans le blanc vers les bords
-  vec2 mq = gq - v * 0.42 * (a - 0.5); vec3 m1 = texture(uBillow, mq / 1.35 + 0.3).rgb; vec3 m2 = texture(uBillow, mq / 0.62 + (m1.rg - 0.5) * 0.9).rgb; float ink = texture(uFlow, vG + (m1.rg - 0.5) * 0.55 * uGrid.zw).a; ink *= smoothstep(0.02, 0.16, ink) ; float mar = (m1.b - 0.5) * 0.42 + (m2.b - 0.5) * 0.30; float bead = (0.62 - dome) * 0.34;
-  float ri = smoothstep(0.40, 0.60, ink + mar + bead); ri *= smoothstep(0.03, 0.12, ink); float halo = smoothstep(0.10, 0.60, ink + mar * 0.5) * 0.13;
+  vec2 mq = gq - v * 0.42 * (a - 0.5); vec3 m1 = texture(uBillow, mq / 1.35 + 0.3).rgb; vec3 m2 = texture(uBillow, mq / 0.62 + (m1.rg - 0.5) * 0.9).rgb; float ink = texture(uFlow, vG + ((m1.rg - 0.5) * 0.62 + (m2.rg - 0.5) * 0.22) * uGrid.zw).a; ink *= smoothstep(0.02, 0.16, ink) ; float mar = (m1.b - 0.5) * 0.20 + (m2.b - 0.5) * 0.20; float bead = (0.62 - dome) * 0.30;
+  float ri = smoothstep(0.32, 0.64, ink + mar + bead); ri *= smoothstep(0.03, 0.12, ink); float halo = smoothstep(0.10, 0.60, ink + mar * 0.5) * 0.13;
   vec3 white = vec3(0.80, 0.86, 0.95); vec3 dye = mix(white, max(col * 1.04 - 0.012, 0.004), mix(0.90, 1.0, smoothstep(0.9, 0.3, dome))); vec3 alb = mix(mix(white, white * mix(vec3(1.0), col, 0.8), halo), dye, ri);
   float thin = 1.0 - smoothstep(0.02, 0.13, f.r); float ao = (0.74 + 0.26 * smoothstep(0.0, 0.75, dome)) * (0.62 + 0.38 * smoothstep(-0.02, 0.12, f.r)) * (0.40 + 0.60 * smoothstep(0.02, 0.60, puff)); float tight; vec4 by = near4(vW, tight);
   vec3 V = normalize(uEye - vW), L = uKey.xyz, H = normalize(L + V); float nl = dot(nd, L); float sh = shade(vW, g); vec3 key = uKeyC * pool(vW) * vec3(0.90, 1.0, 1.12); float wrap = max((nl + 0.35) / 1.35, 0.0); wrap *= wrap;
@@ -151,8 +151,8 @@ void main() {
 uniform sampler2DArray uMat; uniform vec4 uTint; uniform vec4 uGlow; centroid in vec3 vW; centroid in vec3 vN; in vec2 vU; in vec4 vC; in vec4 vM; in vec3 vO; out vec4 o;
 void main() {
   vec3 n = normalize(vN); vec3 V = normalize(uEye - vW); bool back = !gl_FrontFacing; if (dot(n, V) < 0.0) n = -n; vec3 d = texture(uMat, vec3(vU * 0.6, 6.0)).rgb; n = normalize(n + (d.x - 0.5) * 0.05); float nv = max(dot(n, V), 0.0); float edge = smoothstep(0.0, 0.22, nv);
-  float F = 0.075 + 0.75 * pow(1.0 - max(nv, 0.10), 4.0) * (0.35 + 0.65 * edge); vec3 R = reflect(-V, n); vec3 c = env(R, 0.04 + 0.25 * d.b * d.b) * F * (back ? 0.5 : 1.0); vec3 H = normalize(uKey.xyz + V); float sh = shade(vW, n); c += uKeyC * pool(vW) * sh * min(ggx(max(dot(n, H), 0.0), 0.012), 60.0) * 0.045 * (back ? 0.4 : 1.0);
-  float e = pow(1.0 - nv, 2.2); vec3 tint = uTint.rgb * vC.rgb; float a = clamp(e * 0.55 * (0.5 + 0.5 * edge) + 0.02 + 0.03 * d.b, 0.0, 0.8) * (back ? 0.6 : 1.0) * vC.a; vec3 body = tint * (sky(n) * 0.22 + uKeyC * pool(vW) * 0.030 * sh) * a + vec3(0.10, 0.125, 0.15) * e * edge * (back ? 0.25 : 0.55); vec3 q = body + c;
+  float F = 0.10 + 0.85 * pow(1.0 - max(nv, 0.10), 3.2) * (0.35 + 0.65 * edge); vec3 R = reflect(-V, n); vec3 c = env(R, 0.04 + 0.25 * d.b * d.b) * F * (back ? 0.5 : 1.0); vec3 H = normalize(uKey.xyz + V); float sh = shade(vW, n); c += uKeyC * pool(vW) * sh * min(ggx(max(dot(n, H), 0.0), 0.012), 60.0) * 0.085 * (back ? 0.4 : 1.0);
+  float e = pow(1.0 - nv, 1.8); vec3 tint = uTint.rgb * vC.rgb; float a = clamp(e * 0.55 * (0.5 + 0.5 * edge) + 0.02 + 0.03 * d.b, 0.0, 0.8) * (back ? 0.6 : 1.0) * vC.a; vec3 body = tint * (sky(n) * 0.22 + uKeyC * pool(vW) * 0.030 * sh) * a + vec3(0.13, 0.165, 0.20) * e * e * (0.4 + 0.6 * edge) * (back ? 0.3 : 1.0) + vec3(0.004, 0.005, 0.006); vec3 q = body + c;
   o = vec4(film(q) * clamp(a + F + 0.35, 0.0, 1.0), clamp(a + F * 0.6, 0.0, 1.0));
 }
 """
@@ -162,7 +162,7 @@ uniform sampler2DArray uMat; uniform sampler2D uScene; uniform vec4 uTint; unifo
 void main() {
   if (dot(uCut.xyz, vW) > uCut.w) discard; vec3 n = normalize(vN); bool cut = dot(uCut.xyz, uCut.xyz) > 0.1; vec3 V = normalize(uEye - vW); if (cut && !gl_FrontFacing) n = uCut.xyz; if (dot(n, V) < 0.0) n = -n; float nv = max(dot(n, V), 0.0); vec3 T = refract(-V, n, 1.0 / uGlow.x); float th = uTint.a * vC.a * (0.25 + 0.75 * nv); vec4 q = uVP * vec4(vW + T * th * 1.3, 1.0); vec2 u = clamp(q.xy / q.w * 0.5 + 0.5, 0.002, 0.998); vec3 b = texture(uScene, u).rgb;
   vec3 tr = pow(max(uTint.rgb, 0.001), vec3(th * 2.2)); float F = 0.03 + 0.97 * pow(1.0 - nv, 5.0); vec3 R = reflect(-V, n); float sh = shade(vW, n); vec3 H = normalize(uKey.xyz + V); vec3 c = env(R, 0.03) * F + uKeyC * pool(vW) * sh * min(ggx(max(dot(n, H), 0.0), 0.014), 50.0) * 0.045;
-  vec3 milk = uTint.rgb * (sky(n) + uKeyC * pool(vW) * (0.30 + 0.35 * max(dot(n, uKey.xyz), 0.0)) * sh); vec3 back = b * pow(tr, vec3(1.0 / 2.2)); vec3 r = mix(back, film(milk), uGlow.y); r = r * (1.0 - F * 0.8) + film(c) * (1.0 - r * 0.6); o = vec4(r, coc(vW));
+  vec3 milk = uTint.rgb * uTint.rgb * (sky(n) * 1.2 + uKeyC * pool(vW) * (0.42 + 0.40 * max(dot(n, uKey.xyz), 0.0)) * (0.35 + 0.65 * sh)) + vec3(0.004); vec3 back = b * pow(tr, vec3(1.0 / 2.2)); vec3 r = mix(back, film(milk), uGlow.y); r = r * (1.0 - F * 0.8) + film(c) * (1.0 - r * 0.6); o = vec4(r, coc(vW));
 }
 """
     // ------------------------------------------------------------------ la pièce, filmée une fois
