@@ -210,16 +210,25 @@ internal class Rig(val hs: Int) {
 
     // ---- les pans de l'écharpe : deux chaînes de points qui tombent, volent et glissent sur le poitrail
     private val sp = FloatArray(30); private val sq0 = FloatArray(30)
+    private val mLow = FloatArray(16)
+    /** Le point (monde) sorti du ventre, dans [w] ; faux s'il est déjà dehors. Sous la taille, ce sont les hanches qui portent le ventre. */
+    private fun off(n: Beast, x: Float, y: Float, z: Float): Boolean { M4.local(m2, x, y, z, v); val f = if (v[1] < n.a.waist) mLow else m2; if (f === mLow) M4.local(mLow, x, y, z, v); if (!n.drape(v, if (n.look.kind == Kind.CLOUD) 0.085f else 0.045f)) return false; M4.point(f, v[0], v[1], v[2], w); return true }
     private fun cloth(n: Beast, s: Float, dt: Float, reset: Boolean) {
-        M4.mul(m2, 0, root, mChest); val r = n.scarf; val st = min(dt, 0.033f)
+        M4.mul(m2, 0, root, mChest); M4.mul(mLow, 0, root, mHips); val r = n.scarf; val st = min(dt, 0.033f)
         for (c in 0..1) { val b = c * 15; for (i in 0..4) { val o = b + i * 3; if (i == 0 || reset) { M4.point(m2, r[o], r[o + 1], r[o + 2], v); for (q in 0..2) { sp[o + q] = v[q]; if (reset) sq0[o + q] = v[q] } } else if (dt > 0f) { val gust = (0.7f + 0.5f * sin(age * 2.1f + i * 0.9f + c)) * s
                     val a0 = -2.4f * gust * sin(age * 0.7f) ; val a1 = -7.5f * s; val a2 = 1.2f * gust * cos(age * 1.3f + i); val dp = exp(-3.2f * st); for (q in 0..2) { val p = sp[o + q]; sp[o + q] = p + (p - sq0[o + q]) * dp + (if (q == 0) a0 else if (q == 1) a1 else a2) * st * st; sq0[o + q] = p } } }
             val l = len3(r, b, b + 3) * s
             for (it in 0..5) for (i in 1..4) { val o = b + i * 3; val e = o - 3; var dx = sp[o] - sp[e]; var dy = sp[o + 1] - sp[e + 1]; var dz = sp[o + 2] - sp[e + 2]; val d = sqrt(dx * dx + dy * dy + dz * dz).coerceAtLeast(1e-5f); val k = (d - l) / d; val a1 = if (i == 1) 1f else 0.5f; dx *= k; dy *= k; dz *= k
                 sp[o] -= dx * a1; sp[o + 1] -= dy * a1; sp[o + 2] -= dz * a1; if (i > 1) { sp[e] += dx * 0.5f; sp[e + 1] += dy * 0.5f; sp[e + 2] += dz * 0.5f }
                 // le tissu se soulève, mais ne passe jamais devant le visage
-                val roof = sp[b + 1] - 0.30f * l * i; if (sp[o + 1] > roof) sp[o + 1] = roof
-                M4.local(m2, sp[o], sp[o + 1], sp[o + 2], v); if (n.push(v, 0.035f)) { M4.point(m2, v[0], v[1], v[2], w); sp[o] = w[0]; sp[o + 1] = w[1]; sp[o + 2] = w[2] } }
+                val roof = sp[b + 1] - 0.45f * l * i; if (sp[o + 1] > roof) sp[o + 1] = roof
+                if (off(n, sp[o], sp[o + 1], sp[o + 2])) for (q in 0..2) { sq0[o + q] += w[q] - sp[o + q]; sp[o + q] = w[q] }
+                // entre deux points, le tissu est droit et le ventre rond : son milieu doit rester devant aussi
+                val x = (sp[o] + sp[e]) * 0.5f; val y = (sp[o + 1] + sp[e + 1]) * 0.5f; val z = (sp[o + 2] + sp[e + 2]) * 0.5f; if (off(n, x, y, z)) { val a = if (i == 1) 2f else 1f; w[0] -= x; w[1] -= y; w[2] -= z; for (q in 0..2) { sp[o + q] += w[q] * a; sq0[o + q] += w[q] * a; if (i > 1) { sp[e + q] += w[q]; sq0[e + q] += w[q] } } } }
+            // pour finir, du nœud vers le bout : un tissu ne s'allonge pas
+            for (it in 0..2) for (i in 1..4) { val o = b + i * 3; val e = o - 3; val dx = sp[o] - sp[e]; val dy = sp[o + 1] - sp[e + 1]; val dz = sp[o + 2] - sp[e + 2]; val k = l / sqrt(dx * dx + dy * dy + dz * dz).coerceAtLeast(1e-5f)
+                if (k < 1f) { val j = k - 1f; sp[o] += dx * j; sp[o + 1] += dy * j; sp[o + 2] += dz * j; sq0[o] += dx * j; sq0[o + 1] += dy * j; sq0[o + 2] += dz * j }      // sans lui donner d'élan
+                if (off(n, sp[o], sp[o + 1], sp[o + 2])) for (q in 0..2) { sq0[o + q] += w[q] - sp[o + q]; sp[o + q] = w[q] } }
             M4.copy(m2, m); for (i in 0..3) { val o = b + i * 3; for (q in 0..2) { sh[q] = sp[o + q]; el[q] = sp[o + 3 + q] }; stretch(m, sh, el, r[b + 12] - r[b], r[b + 13] - r[b + 1], r[b + 14] - r[b + 2]); M4.copy(m, mm); M4.move(mm, -r[o], -r[o + 1], -r[o + 2]); System.arraycopy(mm, 0, bones, (Bone.SCARF + c * 4 + i) * 16, 16) } }
     }
     private fun len3(r: FloatArray, a: Int, b: Int): Float { val x = r[a] - r[b]; val y = r[a + 1] - r[b + 1]; val z = r[a + 2] - r[b + 2]; return sqrt(x * x + y * y + z * z) }
