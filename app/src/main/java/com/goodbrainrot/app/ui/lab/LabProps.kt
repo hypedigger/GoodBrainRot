@@ -49,7 +49,7 @@ internal object Props {
         paint = { x, y, z ->
             val r = hypot(x, z); val a = kotlin.math.atan2(x, z); val f = fbm(x * 2.1f, z * 2.1f + y, 4, 61); val t = (y - Cone.BOARD) / (Cone.TOP - Cone.BOARD)
             var c = blend(0x54402F, 0x9C7A58, sat(0.42f + f * 2.0f)); c = blend(c, 0x8A8275, sat(fbm(x * 4.5f + 3, z * 4.5f + y * 3, 3, 67) * 2.2f - 0.25f) * 0.55f)
-            c = blend(c, 0x57342A, ss(0.62f, 1.0f, t + f * 0.35f) * 0.85f); c = blend(c, 0xB4663A, ss(0.88f, 0.99f, t + f * 0.12f) * 0.65f); if (r < Cone.HOLE * 0.98f) c = blend(0x4A2A22, 0x2A1713, ss(Cone.TOP - 0.05f, Cone.TOP - 0.4f, y))
+            c = blend(c, 0x57342A, ss(0.62f, 1.0f, t + f * 0.35f) * 0.85f); c = blend(c, 0x94553A, ss(0.88f, 0.99f, t + f * 0.12f) * 0.6f); if (r < Cone.HOLE * 0.98f) c = blend(0x4A2A22, 0x2A1713, ss(Cone.TOP - 0.05f, Cone.TOP - 0.4f, y))
             val g = 0.5f + 0.5f * sn(a * 9f + 2.2f * fbm(a * 1.3f, r * 1.7f, 2, 11) + r * 1.1f); c = blend(c, 0x3E2A22, g * g * 0.45f * ss(0.98f, 0.7f, t)); blend(c, 0x4C5230, ss(0.17f, 0.0f, t + f * 0.45f) * 0.62f) }
         ao = { x, y, z -> val r = hypot(x, z); val a = kotlin.math.atan2(x, z); val g = 0.5f + 0.5f * sn(a * 9f + 2.2f * fbm(a * 1.3f, r * 1.7f, 2, 11) + r * 1.1f); if (r < Cone.HOLE * 0.99f) 0.25f + 0.75f * ss(Cone.TOP - 0.40f, Cone.TOP, y) else (1f - 0.26f * g * g) * (0.68f + 0.32f * ss(Cone.BOARD, Cone.BOARD + 0.28f, y)) }
         // des anneaux serrés au bord du cratère, plus lâches en bas
