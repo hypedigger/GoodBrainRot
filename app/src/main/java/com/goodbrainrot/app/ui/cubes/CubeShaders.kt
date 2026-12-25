@@ -69,17 +69,20 @@ vec4 finish(vec3 c, vec3 p) {
   return vec4(sqrt(c), 1.0 - clamp(max(far, near), 0.0, 1.0));
 }
 """
-    /** Ce qui cache le personnage devient un tamis : on ne le perd jamais de vue, et la caméra ne saute pas. */
-    private const val SIEVE = """
+    /** Ce qui cache le personnage devient transparent : on ne le perd jamais de vue, et la caméra ne saute pas. Rend l'opacité. */
+    private const val VEIL = """
 uniform vec4 uWho;
-void sieve(vec3 p) {
-  if (uWho.w <= 0.0 || p.y < uWho.y - 0.45) return;
+float veil(vec3 p) {
+  if (uWho.w <= 0.0) return 1.0;
   vec3 ax = uWho.xyz - uEye; float al = length(ax); ax /= al; vec3 e = p - uEye; float t = dot(e, ax);
-  if (t < al - 0.45) {
-    float r = length(e - ax * t); float w = uWho.w * mix(0.5, 1.0, t / al); float hide = 1.0 - smoothstep(w * 0.55, w, r);
-    vec2 g = floor(mod(gl_FragCoord.xy, 4.0)); float b = mod(g.x * 5.0 + g.y * 9.0 + mod(g.y, 2.0) * 2.0, 16.0) / 16.0; if (hide * 0.95 > b) discard;
-  }
+  float r = length(e - ax * t); float w = uWho.w * mix(0.5, 1.0, t / al);
+  return 1.0 - (1.0 - smoothstep(w * 0.55, w, r)) * smoothstep(0.40, 0.75, al - t) * smoothstep(-0.45, -0.20, p.y - uWho.y);
 }
+"""
+    /** uPass 0 : ce qui est plein, seulement ; puis ce qui est transparent, à part : 1, sa profondeur et sa netteté ; 2, sa couleur (o.a = opacité). */
+    private const val PASS = """
+  float op = veil(vP); if (uPass < 0.5) { if (op < 0.999) discard; } else if (op >= 0.999 || op < 0.01) discard;
+  if (uPass > 0.5 && uPass < 1.5) { o = vec4(0.0, 0.0, 0.0, mix(1.0, finish(vec3(0.0), vP).a, op)); return; }
 """
     private fun soft(on: Boolean) = if (on) "#define SOFT\n" else ""
 
@@ -115,14 +118,13 @@ void main() {
 }
 """
 
-    fun faceFs(soft: Boolean) = HEAD + soft(soft) + LIGHT + SIEVE + """
-in vec3 vP; in vec3 vN; in vec2 vUv; flat in ivec4 vF; flat in vec4 vT; flat in int vD; in vec4 vS; out vec4 o;
+    fun faceFs(soft: Boolean) = HEAD + soft(soft) + LIGHT + VEIL + """
+in vec3 vP; in vec3 vN; in vec2 vUv; flat in ivec4 vF; flat in vec4 vT; flat in int vD; in vec4 vS; out vec4 o; uniform float uPass;
 uniform sampler2DArray uCol; uniform sampler2DArray uBmp;
 const vec3 U[6] = vec3[6](vec3(0,0,-1), vec3(0,0,1), vec3(1,0,0), vec3(1,0,0), vec3(1,0,0), vec3(-1,0,0));
 const vec3 V[6] = vec3[6](vec3(0,1,0), vec3(0,1,0), vec3(0,0,-1), vec3(0,0,1), vec3(0,1,0), vec3(0,1,0));
 void main() {
-  sieve(vP);
-  vec2 uv = clamp(vUv, 0.002, 0.998); vec4 a = texture(uCol, vec3(uv, float(vF.x))); vec4 b = texture(uBmp, vec3(uv, float(vF.x)));
+$PASS  vec2 uv = clamp(vUv, 0.002, 0.998); vec4 a = texture(uCol, vec3(uv, float(vF.x))); vec4 b = texture(uBmp, vec3(uv, float(vF.x)));
   vec2 k = (b.rg - 0.5) * 2.0; vec3 nn = normalize(vN);
   // le sillon entre deux cubes qui se touchent, et un peu d'ombre au fond
   float g = float(vF.z) / 255.0; float dark = 1.0; float w = 0.075;
@@ -132,7 +134,7 @@ void main() {
   // de grandes nappes : la pelouse n'est jamais unie
   float m = sin(vP.x * 0.9 + sin(vP.z * 0.7) * 1.3) * sin(vP.z * 0.8 + sin(vP.x * 0.5) * 1.7); c *= 1.0 + (0.10 * m + 0.09 * (r - 0.5)) * step(0.5, float(vF.x));
   vec3 q = air(vP, nn); vec3 l = light(c, n, vP, q, a.a * dark, b.b, b.a, shade(vS), vT.a * 0.35);
-  o = finish(l, vP);
+  o = finish(l, vP); if (uPass > 1.5) o.a = op;
 }
 """
     /** L'ombre des cubes : des faces plates, un peu rentrées. */
@@ -168,12 +170,11 @@ void main() {
   vS = uSh * vec4(p + n * uBias, 1.0); gl_Position = uVP * vec4(p, 1.0);
 }
 """
-    fun objFs(soft: Boolean) = HEAD + soft(soft) + LIGHT + SIEVE + """
-in vec3 vP; in vec3 vN; in vec4 vC; in vec4 vM; in vec4 vS; out vec4 o; uniform float uNight; uniform float uFar;
+    fun objFs(soft: Boolean) = HEAD + soft(soft) + LIGHT + VEIL + """
+in vec3 vP; in vec3 vN; in vec4 vC; in vec4 vM; in vec4 vS; out vec4 o; uniform float uNight; uniform float uFar; uniform float uPass;
 void main() {
-  if (uFar < 0.5) sieve(vP);
-  vec3 n = normalize(vN); vec3 q = uFar > 0.5 ? vec3(1.0, 1.0, 0.0) : air(vP, n); q.x = mix(q.x, 1.0, 0.35);
-  o = finish(light(vC.rgb, n, vP, q, vC.a, vM.x, vM.y, uFar > 0.5 ? 1.0 : shade(vS), vM.z * mix(0.30, 1.0, uNight)), vP);
+${PASS.replace("veil(vP)", "uFar > 0.5 ? 1.0 : veil(vP)")}  vec3 n = normalize(vN); vec3 q = uFar > 0.5 ? vec3(1.0, 1.0, 0.0) : air(vP, n); q.x = mix(q.x, 1.0, 0.35);
+  o = finish(light(vC.rgb, n, vP, q, vC.a, vM.x, vM.y, uFar > 0.5 ? 1.0 : shade(vS), vM.z * mix(0.30, 1.0, uNight)), vP); if (uPass > 1.5) o.a = op;
 }
 """
     fun objShadowVs() = HEAD + """
@@ -188,10 +189,10 @@ out vec3 vP; out vec3 vN; out vec3 vD; out vec4 vS;
 void main() { vec3 p = aPos; if (aDat.x < 0.5) p.y += 0.018 * sin(uTime * 1.9 + p.x * 2.1 + p.z * 1.7) + 0.012 * sin(uTime * 2.7 - p.x * 3.1 + p.z * 2.3) - 0.03; p = shock(p); vP = p; vN = aNrm; vD = aDat; vS = uSh * vec4(p, 1.0); gl_Position = uVP * vec4(p, 1.0); }
 """
     /** [uFront] : jusqu'où l'eau a coulé (en pas) ; ce qui est plus loin n'est pas encore là. */
-    fun waterFs() = HEAD + LIGHT + SIEVE + """
+    fun waterFs() = HEAD + LIGHT + VEIL + """
 in vec3 vP; in vec3 vN; in vec3 vD; in vec4 vS; out vec4 o; uniform float uTime; uniform float uFront; uniform sampler2DArray uCol;
 void main() {
-  float here = uFront - vD.y - (vD.x > 0.5 ? 1.0 - fract(vP.y) : 0.0); if (here < 0.0) discard; sieve(vP);
+  float here = uFront - vD.y - (vD.x > 0.5 ? 1.0 - fract(vP.y) : 0.0); if (here < 0.0) discard; float op = veil(vP); if (op < 0.01) discard;
   float born = clamp(here * 0.7, 0.0, 1.0); vec3 n = normalize(vN); vec3 v = normalize(uEye - vP); float foam = 0.0; vec3 q = air(vP, vec3(0.0, 1.0, 0.0)); vec3 c = mix(vec3(0.030, 0.36, 0.70), vec3(0.10, 0.66, 0.86), 0.55);
   if (vD.x > 0.5) {
     // cascade : de longs rubans clairs qui descendent
@@ -211,7 +212,7 @@ void main() {
   float nv = clamp(dot(n, v), 0.0, 1.0); float f = 0.03 + 0.97 * pow(1.0 - nv, 5.0); float sh = shade(vS); vec3 h = normalize(uSun + v);
   c = mix(c, vec3(0.94, 0.98, 1.0), clamp(foam, 0.0, 1.0));
   vec3 l = c * (uSunC * (0.35 + 0.55 * sh) * (0.45 + 0.55 * max(dot(n, uSun), 0.0)) + uSky * 0.75 * q.y * q.x + uLampC * q.z * 0.9) + env(reflect(-v, n)) * (f * 0.85 + 0.05) * q.y + uSunC * sh * pow(max(dot(n, h), 0.0), 260.0) * 1.3;
-  float al = mix(0.74, 0.96, max(foam, f)) * born; al *= smoothstep(-15.0, -7.5, vP.y); vec4 r = finish(l, vP); o = vec4(r.rgb * al, al);
+  float al = mix(0.74, 0.96, max(foam, f)) * born; al *= smoothstep(-15.0, -7.5, vP.y) * op; vec4 r = finish(l, vP); o = vec4(r.rgb * al, al);
 }
 """
     // ------------------------------------------------------------------ repères translucides : visée, modèle à remplir, miroir

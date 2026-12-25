@@ -21,9 +21,11 @@ import kotlin.math.tan
 // Tout tourne sur le fil de rendu ; l'écran ne fait que poser le doigt et lire les nouvelles (BallSim.poll).
 // ===========================================================================
 
-/** Une ville prête à dessiner : les règles, le plan du sol en image, le relief. */
-internal class BallScene(val sim: BallSim, val show: Boolean, val ticket: Int = 0) {
-    val town = sim.town
+/** Une ville prête à dessiner : les règles et le sol. */
+internal class BallScene(val sim: BallSim, val show: Boolean, val ticket: Int = 0) : ToyGround(sim.town) { val town = sim.town }
+
+/** Le sol d'un lieu : son plan en image (distances aux bords), et le relief autour. */
+internal open class ToyGround(town: ToyPlan) {
     val span = 2f * (town.radius + 6f)
     val map: ByteBuffer
     val ground: FloatBuffer; val groundIx: ShortBuffer; val groundCount: Int
@@ -34,7 +36,7 @@ internal class BallScene(val sim: BallSim, val show: Boolean, val ticket: Int = 
         val jobs = (0 until 3).map { k -> Thread { for (j in n * k / 3 until n * (k + 1) / 3) for (i in 0 until n) {
             val x = ((i + 0.5f) / n - 0.5f) * span; val z = ((j + 0.5f) / n - 0.5f) * span; val o = (j * n + i) * 4
             fun e(d: Float) = ((d / 8f + 0.5f).coerceIn(0f, 1f) * 255f + 0.5f).toInt().toByte()
-            px[o] = e(town.road(x, z)); px[o + 1] = e(town.pave(x, z)); px[o + 2] = e(town.spot(x, z)); px[o + 3] = -1
+            px[o] = e(town.road(x, z)); px[o + 1] = e(town.pave(x, z)); px[o + 2] = e(town.spot(x, z)); px[o + 3] = e(town.soil(x, z))
         } }.apply { start() } }
         jobs.forEach { it.join() }
         map = ByteBuffer.allocateDirect(px.size).order(ByteOrder.nativeOrder()); map.put(px).position(0)
@@ -43,8 +45,8 @@ internal class BallScene(val sim: BallSim, val show: Boolean, val ticket: Int = 
         val v = FloatArray(rings.size * (seg + 1) * 6); var o = 0
         for (r in rings) for (j in 0..seg) {
             val a = j * TWO_PI / seg; val x = cos(a) * r; val z = sin(a) * r; val e = 0.7f
-            val dx = (hillHeight(town.radius, x + e, z) - hillHeight(town.radius, x - e, z)) / (2f * e); val dz = (hillHeight(town.radius, x, z + e) - hillHeight(town.radius, x, z - e)) / (2f * e); val l = 1f / sqrt(1f + dx * dx + dz * dz)
-            v[o++] = x; v[o++] = hillHeight(town.radius, x, z); v[o++] = z; v[o++] = -dx * l; v[o++] = l; v[o++] = -dz * l
+            val dx = (town.height(x + e, z) - town.height(x - e, z)) / (2f * e); val dz = (town.height(x, z + e) - town.height(x, z - e)) / (2f * e); val l = 1f / sqrt(1f + dx * dx + dz * dz)
+            v[o++] = x; v[o++] = town.height(x, z); v[o++] = z; v[o++] = -dx * l; v[o++] = l; v[o++] = -dz * l
         }
         ground = ByteBuffer.allocateDirect(v.size * 4).order(ByteOrder.nativeOrder()).asFloatBuffer(); ground.put(v).position(0)
         val ix = ShortArray((rings.size - 1) * seg * 6); o = 0

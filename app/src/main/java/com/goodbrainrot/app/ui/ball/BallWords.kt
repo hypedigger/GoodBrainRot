@@ -11,9 +11,9 @@ internal object BallWords {
     private val cache = HashMap<String, String>()
     private var lang = ""
 
-    @Synchronized fun of(context: Context, kind: Int): String {
+    @Synchronized fun of(context: Context, kind: Int, book: KindBook = BallKinds): String {
         val now = com.goodbrainrot.app.audio.Tts.currentLocale().language; if (now != lang) { lang = now; cache.clear() }
-        val w = BallKinds.ALL[kind].word
+        val w = book.ALL[kind].word
         return cache.getOrPut(w) {
             if (w.isEmpty()) return@getOrPut ""
             val key = w.drop(2)
@@ -26,8 +26,8 @@ internal object BallWords {
     }
 
     /** L'animal enregistré qui correspond, pour son cri. */
-    fun animal(kind: Int): Animal? = BallKinds.ALL[kind].word.let { w -> if (w.startsWith("a:")) Animals.ALL.firstOrNull { it.key == w.drop(2) } else null }
+    fun animal(kind: Int, book: KindBook = BallKinds): Animal? = book.ALL[kind].word.let { w -> if (w.startsWith("a:")) Animals.ALL.firstOrNull { it.key == w.drop(2) } else null }
 
     /** Le klaxon d'un véhicule (voir SoundEngine.playHorn), ou -1. */
-    fun horn(kind: Int): Int = when (BallKinds.ALL[kind].id) { "car", "bus", "truck" -> 0; "police", "ambulance", "firetruck" -> 2; "motorbike" -> 3; "tractor", "train" -> 9; "rocket" -> 8; else -> -1 }
+    fun horn(kind: Int, book: KindBook = BallKinds): Int = when (book.ALL[kind].id) { "car", "bus", "truck" -> 0; "police", "ambulance", "firetruck" -> 2; "motorbike" -> 3; "tractor", "train" -> 9; "rocket" -> 8; else -> -1 }
 }

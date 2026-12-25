@@ -8,10 +8,10 @@ package com.goodbrainrot.app.ui.ball
 // fait miniature et un halo autour des lumières. La netteté (1 - flou) voyage dans le canal alpha de l'image.
 // ===========================================================================
 internal object BallShaders {
-    private const val HEAD = "#version 300 es\nprecision highp float;\nprecision highp sampler2DShadow;\n"
+    internal const val HEAD = "#version 300 es\nprecision highp float;\nprecision highp sampler2DShadow;\n"
 
     /** Lumière commune à tous les matériaux. */
-    private const val LIGHT = """
+    internal const val LIGHT = """
 uniform vec3 uSun; uniform vec3 uSunC; uniform vec3 uSky; uniform vec3 uGnd; uniform vec3 uZen; uniform vec3 uHor;
 uniform vec3 uEye; uniform vec4 uBall; uniform vec3 uBallC; uniform vec4 uFog; uniform vec4 uFocus; uniform vec2 uLook;
 uniform sampler2DShadow uShT; uniform vec4 uShP; uniform float uSpace;
@@ -78,7 +78,7 @@ vec4 finish(vec3 c, vec3 p) {
   return vec4(sqrt(c), 1.0 - clamp(max(far, near), 0.0, 1.0));
 }
 """
-    private const val TURN = "vec3 turn(vec4 q, vec3 v) { return v + 2.0 * cross(q.xyz, cross(q.xyz, v) + q.w * v); }\n"
+    internal const val TURN = "vec3 turn(vec4 q, vec3 v) { return v + 2.0 * cross(q.xyz, cross(q.xyz, v) + q.w * v); }\n"
 
     // ------------------------------------------------------------------ objets
     private const val OBJ_IN = """

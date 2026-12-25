@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Le trou gourmand : un trou bordé de pierres, une voiture qui bascule, un arbre et une pomme (dessin original). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="96dp" android:height="96dp" android:viewportWidth="96" android:viewportHeight="96">
+    <path android:fillColor="#33203050" android:pathData="M4,69 a44,22 0 1,0 88,0 a44,22 0 1,0 -88,0z" />
+    <!-- le bord de pierre -->
+    <path android:fillColor="#A8977E" android:pathData="M4,64 a44,23 0 1,0 88,0 a44,23 0 1,0 -88,0z" />
+    <path android:fillColor="#EFE3CC" android:pathData="M4,61 a44,23 0 1,0 88,0 a44,23 0 1,0 -88,0z" />
+    <path android:strokeColor="#C4B296" android:strokeWidth="1.8" android:strokeLineCap="round" android:pathData="M5,66 L12.5,64.5 M10.5,74 L17.5,70 M21,80 L26,74.5 M34.5,83 L37,77 M50,84 L50,78 M64.5,82 L61.5,76.5 M77.5,77.5 L72,72.5 M87.5,70 L80,67 M91,58 L83.5,59 M85.5,48.5 L78.5,52 M10.5,48.5 L17.5,52 M4.5,57 L12,58.5 M21,42 L26,46.5" />
+    <!-- la terre, puis le noir -->
+    <path android:pathData="M12.5,61 a35.5,17 0 1,0 71,0 a35.5,17 0 1,0 -71,0z">
+        <aapt:attr name="android:fillColor">
+            <gradient android:startX="48" android:startY="44" android:endX="48" android:endY="78" android:type="linear">
+                <item android:offset="0" android:color="#FF6E9A48" /><item android:offset="0.10" android:color="#FF6E9A48" /><item android:offset="0.13" android:color="#FF6B4327" /><item android:offset="0.34" android:color="#FFB06A38" /><item android:offset="0.52" android:color="#FF5A2E22" /><item android:offset="0.8" android:color="#FF1A0F14" />
+            </gradient>
+        </aapt:attr>
+    </path>
+    <path android:fillColor="#140C12" android:pathData="M19,68 a29,10 0 1,0 58,0 a29,10 0 1,0 -58,0z" />
+    <!-- l'arbre penché -->
+    <path android:fillColor="#8A5A34" android:pathData="M73,47 l5,2.4 l5,-15 l-4.4,-1.6 z" />
+    <path android:fillColor="#4F9A48" android:pathData="M70.5,20.5 a12.5,12.5 0 1,0 25,0 a12.5,12.5 0 1,0 -25,0z" />
+    <path android:fillColor="#6DB65C" android:pathData="M73.5,17 a8,8 0 1,0 16,0 a8,8 0 1,0 -16,0z" />
+    <!-- la voiture qui plonge -->
+    <group android:rotation="34" android:pivotX="38" android:pivotY="40">
+        <path android:fillColor="#C93A30" android:pathData="M13,42 q0,-9 9,-9.5 l3,-9 q1.6,-4.5 6.5,-4.5 h14 q4.6,0 6.6,4.2 l4,9 q9,1 9,9.8 v3 q0,3 -3,3 h-46 q-3,0 -3,-3z" />
+        <path android:fillColor="#E85A48" android:pathData="M13,40 q1,-7.4 9,-7.5 h34 q8,0.8 9,7.5z" />
+        <path android:fillColor="#BFE3F2" android:pathData="M28,32 l2.4,-7.4 q0.9,-2.6 3.6,-2.6 h3.6 v10z M40.6,22 h4.6 q2.8,0 4,2.6 l3.4,7.4 h-12z" />
+        <path android:fillColor="#2E2A33" android:pathData="M17.5,47 a7,7 0 1,0 14,0 a7,7 0 1,0 -14,0z M46,47 a7,7 0 1,0 14,0 a7,7 0 1,0 -14,0z" />
+        <path android:fillColor="#E9E2D6" android:pathData="M21.3,47 a3.2,3.2 0 1,0 6.4,0 a3.2,3.2 0 1,0 -6.4,0z M49.8,47 a3.2,3.2 0 1,0 6.4,0 a3.2,3.2 0 1,0 -6.4,0z" />
+    </group>
+    <!-- une pomme -->
+    <path android:fillColor="#D8463C" android:pathData="M60,64 q-6,-3.4 -9,1.4 q-2.6,5.6 2,9.6 q3.4,2.6 7,0.6 q3.8,2 7,-0.8 q4.4,-4.2 1.8,-9.6 q-3,-4.6 -8.8,-1.2z" />
+    <path android:strokeColor="#6B4327" android:strokeWidth="1.8" android:strokeLineCap="round" android:pathData="M60,64.5 q0,-3 2,-5" />
+    <path android:fillColor="#73B255" android:pathData="M61,60.5 q3,-4 7,-2.4 q-2.6,4.2 -7,2.4z" />
+</vector>

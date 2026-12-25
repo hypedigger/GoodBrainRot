@@ -24,11 +24,8 @@ internal class BallMood(
     val expo: Float, val night: Float, val sparkle: Float, val hill: Int, val ball0: Int, val ball1: Int, val snow: Boolean = false
 )
 
-internal abstract class BallTown(
-    val id: String, val index: Int, val finalKind: String, val finale: BallFinale, val radius: Float, val endR: Float, val gain: Float, val mood: BallMood, stepIds: List<String>
-) {
-    /** L'échelle des tailles montrée à l'enfant : du plus petit au monument. */
-    val steps: IntArray = stepIds.map { BallKinds[it].index }.toIntArray()
+/** Le plan d'un lieu en miniature : ses rues, ses places, et ce qui y est posé (objets tirés de [book]). */
+internal abstract class ToyPlan(val radius: Float, val mood: BallMood, val seed: Int, val book: KindBook = BallKinds) {
     var startX = 0f; var startZ = 0f; var startYaw = 0f
     /** Où commence la démonstration, derrière le menu. */
     var showX = 0f; var showZ = 0f
@@ -39,6 +36,11 @@ internal abstract class BallTown(
     abstract fun pave(x: Float, z: Float): Float
     /** Endroit spécial (bac à sable, étang gelé, piste) : positif dedans. */
     abstract fun spot(x: Float, z: Float): Float
+    /** Quatrième matière, pour les jeux qui en ont une (labour, massif) : positif dedans. */
+    open fun soil(x: Float, z: Float): Float = 4f
+    open fun height(x: Float, z: Float): Float = hillHeight(radius, x, z)
+    /** Herbe et arbres du décor peuvent pousser là. */
+    open fun wild(x: Float, z: Float) = true
     abstract fun Placer.fill()
 
     fun objects(): BallObjects { val p = Placer(this); p.fill(); p.backdrop(); return p.o }
@@ -48,6 +50,13 @@ internal abstract class BallTown(
         val ux = bx - ax; val uz = bz - az; val t = (((x - ax) * ux + (z - az) * uz) / (ux * ux + uz * uz)).coerceIn(0f, 1f)
         val dx = x - ax - ux * t; val dz = z - az - uz * t; return w - sqrt(dx * dx + dz * dz)
     }
+}
+
+internal abstract class BallTown(
+    val id: String, val index: Int, val finalKind: String, val finale: BallFinale, radius: Float, val endR: Float, val gain: Float, mood: BallMood, stepIds: List<String>
+) : ToyPlan(radius, mood, 1234 + index * 77) {
+    /** L'échelle des tailles montrée à l'enfant : du plus petit au monument. */
+    val steps: IntArray = stepIds.map { BallKinds[it].index }.toIntArray()
 
     companion object {
         fun of(i: Int): BallTown { BallKinds.build(); return when (i) { 0 -> SunnyTown(); 1 -> SnowTown(); else -> FairTown() } }
@@ -56,19 +65,19 @@ internal abstract class BallTown(
 }
 
 /** Pose les objets sans qu'ils se chevauchent. */
-internal class Placer(val town: BallTown) {
+internal class Placer(val town: ToyPlan) {
     val o = BallObjects(1400)
-    private val rnd = Random(1234 + town.index * 77)
+    private val rnd = Random(town.seed)
     fun f() = rnd.nextFloat()
     private fun tint(k: BallKind) = k.tints[rnd.nextInt(k.tints.size)]
 
-    fun put(id: String, x: Float, z: Float, yaw: Float = f() * TWO_PI, s: Float = 1f, tint: Int = -1): Int { val k = BallKinds[id]; return o.add(k, x, z, yaw, s, if (tint >= 0) tint else tint(k)) }
+    fun put(id: String, x: Float, z: Float, yaw: Float = f() * TWO_PI, s: Float = 1f, tint: Int = -1): Int { val k = town.book[id]; return o.add(k, x, z, yaw, s, if (tint >= 0) tint else tint(k)) }
 
     fun free(k: BallKind, x: Float, z: Float, s: Float, gap: Float): Boolean {
         val a = max(k.hx, k.hz) * s
         for (i in 0 until o.n) {
             if (o.state[i] != BallObjects.WORLD || o.lapR[i] > 0f) continue
-            val e = BallKinds.ALL[o.kind[i]]; val b = (if (e.boxy) sqrt(e.hx * e.hx + e.hz * e.hz) * 0.88f else max(e.hx, e.hz)) * o.scale[i]; val d = (a + b) * gap
+            val e = town.book.ALL[o.kind[i]]; val b = (if (e.boxy) sqrt(e.hx * e.hx + e.hz * e.hz) * 0.88f else max(e.hx, e.hz)) * o.scale[i]; val d = (a + b) * gap
             val dx = o.x[i] - x; val dz = o.z[i] - z; if (dx * dx + dz * dz < d * d) return false
         }
         return true
@@ -76,7 +85,7 @@ internal class Placer(val town: BallTown) {
 
     /** Sème [n] objets tirés dans [ids], entre [r0] et [r1] mètres de ([cx], [cz]), plus serrés près du centre ; [ok] : endroit permis. */
     fun sow(n: Int, ids: String, cx: Float, cz: Float, r0: Float, r1: Float, gap: Float = 1.15f, s0: Float = 0.92f, s1: Float = 1.1f, ok: (Float, Float) -> Boolean = { _, _ -> true }) {
-        val list = ids.split(' ').map { BallKinds[it] }
+        val list = ids.split(' ').map { town.book[it] }
         for (i in 0 until n) {
             val k = list[i % list.size]
             for (t in 0 until 40) {
@@ -96,13 +105,12 @@ internal class Placer(val town: BallTown) {
     fun backdrop() {
         if (!town.mood.snow) for (i in 0 until 240) {
             val a = f() * TWO_PI; val d = 0.3f + 13f * f() * f(); val x = town.startX + cos(a) * d; val z = town.startZ + sin(a) * d
-            if (town.road(x, z) > 0.4f && town.pave(x, z) < -0.1f && town.spot(x, z) < -0.1f) put("grass", x, z, s = 0.8f + 0.9f * f())
+            if (town.road(x, z) > 0.4f && town.pave(x, z) < -0.1f && town.spot(x, z) < -0.1f && town.wild(x, z)) put("grass", x, z, s = 0.8f + 0.9f * f())
         }
         val tree = if (town.mood.snow) "hillfir" else "hilltree"
-        for (i in 0 until 120) { val a = f() * TWO_PI; val d = town.radius + 8f + 46f * f(); val x = cos(a) * d; val z = sin(a) * d; val k = BallKinds[tree]; val s = 1.1f + 1.1f * f(); o.add(k, x, z, f() * TWO_PI, s, tint(k), hill(x, z) - 0.3f) }
-        for (i in 0 until 13) { val a = (i + 0.6f * f()) * TWO_PI / 13; val d = 170f + 60f * f(); val k = BallKinds["cloud"]; o.add(k, cos(a) * d, sin(a) * d, -a + PI_F / 2f, 11f + 9f * f(), 0xFFFFFF, 34f + 42f * f()) }
+        for (i in 0 until 120) { val a = f() * TWO_PI; val d = town.radius + 8f + 46f * f(); val x = cos(a) * d; val z = sin(a) * d; val k = town.book[tree]; val s = 1.1f + 1.1f * f(); val yaw = f() * TWO_PI; val c = tint(k); if (town.wild(x, z)) o.add(k, x, z, yaw, s, c, town.height(x, z) - 0.3f) }
+        for (i in 0 until 13) { val a = (i + 0.6f * f()) * TWO_PI / 13; val d = 170f + 60f * f(); val k = town.book["cloud"]; o.add(k, cos(a) * d, sin(a) * d, -a + PI_F / 2f, 11f + 9f * f(), 0xFFFFFF, 34f + 42f * f()) }
     }
-    fun hill(x: Float, z: Float) = hillHeight(town.radius, x, z)
 }
 
 /** Relief : plat dans la ville, collines rondes tout autour. */
@@ -251,4 +259,4 @@ internal class FairTown : BallTown(
     }
 }
 
-private fun dir(x: Float, y: Float, z: Float): FloatArray { val l = sqrt(x * x + y * y + z * z); return floatArrayOf(x / l, y / l, z / l) }
+internal fun dir(x: Float, y: Float, z: Float): FloatArray { val l = sqrt(x * x + y * y + z * z); return floatArrayOf(x / l, y / l, z / l) }
