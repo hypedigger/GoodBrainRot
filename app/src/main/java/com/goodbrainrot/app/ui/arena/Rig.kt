@@ -129,9 +129,10 @@ internal class Rig(val hs: Int) {
         face(n)
         M4.copy(mHead, m); M4.move(m, -b.neck[0], b.mouth[0] + 0.03f - b.neck[1], -b.neck[2]); M4.rx(m, jaw[0] * 15f); bone(Bone.JAW, m, 0f, b.mouth[0] + 0.03f, 0f)
         // ---- oreilles : la pointe suit la base avec du retard
+        val back = if (armed && n.weapon.flat) 24f else 0f       // les longues se couchent derrière la grande feuille
         for (sd in intArrayOf(1, -1)) { val e = b.ears.firstOrNull(); val i = if (sd > 0) Bone.EAR else Bone.EAR + 2; if (e == null) { bone(i, mHead, b.neck[0], b.neck[1], b.neck[2]); continue }
             val l = sqrt((e.tip[1] - e.base[1]).let { it * it } + (e.tip[0] - e.base[0]).let { it * it }); val f = (l / 0.40f).coerceIn(0.25f, 1.2f); val fear = if (mood == Mood.OUCH || mood == Mood.WOW) 10f else if (mood == Mood.DIZZY || mood == Mood.SLEEP) -16f else 0f; val w0 = swing.v * 0.55f * f - fear * 0.3f; val long = ((f - 0.8f) * 3f).coerceIn(0f, 1f); val r0 = -sd * (6f * f * sin(age * 1.9f + sd) * 0.4f - fear * 0.5f + long * (if (sd == hs) 3f else 12f + 5f * sin(age * 0.8f))) + lagX.v * 320f * f
-            M4.copy(mHead, m); M4.move(m, e.base[0] * sd - b.neck[0], e.base[1] - b.neck[1], e.base[2] - b.neck[2]); M4.rx(m, -w0 - lagZ.v * 160f * f); M4.rz(m, r0); bone(i, m, e.base[0] * sd, e.base[1], e.base[2])
+            M4.copy(mHead, m); M4.move(m, e.base[0] * sd - b.neck[0], e.base[1] - b.neck[1], e.base[2] - b.neck[2]); M4.rx(m, -w0 - lagZ.v * 160f * f - back * long); M4.rz(m, r0); bone(i, m, e.base[0] * sd, e.base[1], e.base[2])
             val q = 0.5f; val ax = (e.tip[0] - e.base[0]) * q * sd; val ay = (e.tip[1] - e.base[1]) * q; val az = (e.tip[2] - e.base[2]) * q; M4.move(m, ax, ay, az); M4.rx(m, -w0 * 1.1f); M4.rz(m, r0 * 1.1f); bone(i + 1, m, e.base[0] * sd + ax, e.base[1] + ay, e.base[2] + az) }
         // ---- bras
         val l0 = len(b.shoulder, b.elbow); val l1 = len(b.elbow, b.hand); val reach = (l0 + l1) / 0.44f
