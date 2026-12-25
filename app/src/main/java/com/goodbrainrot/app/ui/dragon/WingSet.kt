@@ -52,6 +52,8 @@ internal class WingSet {
 
     private fun fp(x: Float, y: Float, z: Float, u: Float, v: Float, k: Float) { if (nFall * 6 + 6 > falls.size) falls = falls.copyOf(falls.size * 2); val o = nFall++ * 6; falls[o] = x; falls[o + 1] = y; falls[o + 2] = z; falls[o + 3] = u; falls[o + 4] = v; falls[o + 5] = k }
     /** L'eau part de (x, t), roule sur la pente et saute dans le vide ; elle s'arrête à l'eau [foot]. */
+    /** Vrai si une cascade passe à moins de [r] mètres de ce point. */
+    fun splash(x: Float, t: Float, r: Float): Boolean { var i = 0; while (i < nFall) { val a = falls[i * 6] - x; val b = -falls[i * 6 + 2] - t; if (a * a + b * b < r * r) return true; i++ }; return false }
     fun cascade(l: Land, x0: Float, t0: Float, dirX: Float, dirT: Float, width: Float, foot: Float, top: Float = 0f) {
         var x = x0; var t = t0; var y = l.at(x, t) + 0.5f + top; var vx = dirX * 5f; var vt = dirT * 5f; var vy = 0f; val pts = ArrayList<FloatArray>(); val sl = FloatArray(2); val dt = 0.05f; var len = 0f; var steps = 0; var since = 9f
         while (steps++ < 900 && y > foot + 0.1f) {

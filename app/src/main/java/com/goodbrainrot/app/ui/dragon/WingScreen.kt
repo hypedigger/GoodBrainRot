@@ -1,8 +1,12 @@
 package com.goodbrainrot.app.ui.dragon
 
 import android.content.Context
+import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import androidx.activity.compose.BackHandler
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
@@ -14,6 +18,7 @@ import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -23,7 +28,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -50,10 +58,12 @@ import com.goodbrainrot.app.ui.menuGlass
 import com.goodbrainrot.app.ui.rememberGamePause
 import com.goodbrainrot.app.ui.unbleed
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import kotlin.math.abs
 
 // ===========================================================================
@@ -125,6 +135,7 @@ fun WingScreen(onBack: () -> Unit, onOpenReward: (String) -> Unit) {
     DarkEdges(level == 3 || level == 7)
     Box(Modifier.bleed().fillMaxSize().background(Color(0xFFA9BFD6))) {
         AndroidView(factory = { view }, modifier = Modifier.fillMaxSize())
+        Cover(level, stage, renderer, failed)
         if (phase == WingPhase.PLAY) Box(Modifier.fillMaxSize().pointerInput(round) {
             awaitPointerEventScope {
                 var id = -1L; var down = 0L; var gone = 0f
@@ -147,6 +158,24 @@ fun WingScreen(onBack: () -> Unit, onOpenReward: (String) -> Unit) {
         }
         GamePauseMenu(pause, Color(0xFF1F5A6E), onRestart = { play(level) }, onQuit = { map() })
     }
+}
+
+/** La photo du pays choisi cache la scène tant que ce pays n'est pas vraiment dessiné : on ne voit jamais le précédent. */
+@Composable
+private fun Cover(level: Int, stage: WingStage, renderer: WingRenderer, failed: Boolean) {
+    val context = LocalContext.current; val conf = LocalConfiguration.current; val wide = conf.screenWidthDp > conf.screenHeightDp; val shots = remember(wide) { mutableStateMapOf<Int, ImageBitmap>() }
+    LaunchedEffect(wide) { for (i in listOf(level) + (0 until WingBook.LEVELS).filter { it != level && WingBook.open(it) }) { val b = withContext(Dispatchers.IO) { try { context.assets.open("dragon/${if (wide) "w" else "t"}$i.jpg").use { BitmapFactory.decodeStream(it, null, BitmapFactory.Options().apply { inPreferredConfig = Bitmap.Config.RGB_565 }) }?.asImageBitmap() } catch (_: Exception) { null } }; if (b != null) shots[i] = b } }
+    var on by remember { mutableIntStateOf(level) }; var under by remember { mutableIntStateOf(-1) }; val veil = remember { Animatable(1f) }
+    LaunchedEffect(level, failed) {
+        if (failed) { stage.covered = false; veil.snapTo(0f); return@LaunchedEffect }
+        if (renderer.place == level && veil.value == 0f) return@LaunchedEffect
+        if (on != level) { stage.covered = false; under = if (veil.value > 0.5f) on else -1; veil.snapTo(0f); on = level; var n = 0; while (shots[level] == null && n++ < 20) delay(16) }
+        veil.animateTo(1f, tween(190)); under = -1; withFrameNanos { }; stage.covered = true
+        while (renderer.place != level) delay(30)
+        delay(90); stage.covered = false; veil.animateTo(0f, tween(380))
+    }
+    if (under >= 0) shots[under]?.let { Image(it, null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop) }
+    if (veil.value > 0f) shots[on]?.let { Image(it, null, Modifier.fillMaxSize().graphicsLayer { alpha = veil.value }, contentScale = ContentScale.Crop) }
 }
 
 private fun ms() = FramePacer.playTime() / 1_000_000L
