@@ -29,7 +29,7 @@ Instruments, picture quizzes, mini-games and drawing, wrapped in a colorful hub 
 - 👨‍👩‍👧 **Parent corner** (behind a 3-second gate): screen-time view, per-category mastery, "classic → exotic" spaced introduction of new items.
 - ⏸️ **One pause for every game** — back never loses a game: resume, start again, quit, sound on/off; one sheet per child in two-player games.
 - 👶 **Baby mode** pins the screen so random taps can't leave the app.
-- Multiple child profiles, all local.
+- Multiple child profiles, all local. The first launch opens with a short film, then asks for the child's age and birthday; the date is only used for the birthday animation.
 - Menus and islands follow the seasons, with small celebrations that parents can switch off.
 - Made for phones and tablets, upright or lying down, with scenery that reaches the screen edges.
 
