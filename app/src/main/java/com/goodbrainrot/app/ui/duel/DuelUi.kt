@@ -93,7 +93,11 @@ internal class DuelPlan(val w: Float, val h: Float, val edge: Float, val dp: Flo
     /** Échelle : 1 pour un téléphone courant, moins pour un petit, plus pour une tablette. */
     val u = (h / dp / 457f).coerceIn(0.66f, 1.55f)
     val px = u * dp; private val side = max(12f * dp, (w - 620f * px) / 2f)
-    private val top = 30f * dp + 2f * px; private val rowH = 90f * px
+    /** Sur une tablette, la demande, les étoiles et les objets à compter remplissent mieux leur papier : 0 au téléphone, 1 sur grand écran. */
+    val big = ((u - 1.1f) / 0.35f).coerceIn(0f, 1f)
+    /** Étoile et bouton pour réécouter (unités de [px]). */
+    val star = 21f + 10f * big; val ear = 58f + 14f * big
+    private val top = 30f * dp + 2f * px; private val rowH = (90f + 14f * big) * px
     val paper = Rect(side, top, w - side - 112f * px, top + rowH)
     val zone = Rect(side, top + rowH + 14f * px, w - side, h - edge - 8f * dp)
 
@@ -111,10 +115,10 @@ internal class DuelPlan(val w: Float, val h: Float, val edge: Float, val dp: Flo
     /** Le plateau d'objets à compter prend le haut ; les nombres restent sous les doigts. */
     val tray = Rect(zone.left, zone.top, zone.right, zone.top + zone.height * 0.60f)
     fun cells(n: Int, counting: Boolean): List<Rect> = cache.getOrPut(n * 2 + if (counting) 1 else 0) { lay(n, if (counting) Rect(zone.left, tray.bottom + 10f * px, zone.right, zone.bottom) else zone, 12f * px, 176f * px) }
-    fun pieces(n: Int): List<Rect> { val m = 12f * px; return lay(n, Rect(0f, 0f, tray.width - 2 * m, tray.height - 2 * m), 5f * px, 78f * px).map { it.translate(m, m) } }
+    fun pieces(n: Int): List<Rect> { val m = 12f * px; return lay(n, Rect(0f, 0f, tray.width - 2 * m, tray.height - 2 * m), (5f + 5f * big) * px, (78f + 62f * big) * px).map { it.translate(m, m) } }
     /** Les bulles : un peu en désordre, plus petites que leur case pour pouvoir flotter. */
     fun bubbles(n: Int): List<Rect> = lay(n, zone, 6f * px, 178f * px).mapIndexed { i, r -> val s = r.width * 0.86f; val o = Offset(sin(i * 2.7f + n) * r.width * 0.05f, sin(i * 4.1f + n * 2f) * r.height * 0.05f); Rect(r.center + o - Offset(s / 2f, s / 2f), Size(s, s)) }
-    fun pip(i: Int) = Offset(paper.left + 84f * px + i * 21f * px, paper.bottom - 17f * px)
+    fun pip(i: Int) = Offset(paper.left + (ear + 26f + i * star) * px, paper.bottom - (6.5f + star / 2f) * px)
 }
 
 private fun Modifier.at(r: Rect, d: androidx.compose.ui.unit.Density): Modifier = with(d) { offset { IntOffset(r.left.roundToInt(), r.top.roundToInt()) }.size(r.width.toDp(), r.height.toDp()) }
@@ -153,7 +157,7 @@ private fun AskPaper(p: DuelPlan, s: DuelSide, modifier: Modifier, pulse: Int, o
         Box(modifier) {
             Canvas(Modifier.fillMaxSize()) { val y = size.height * 0.46f; drawPath(Path().apply { moveTo(size.width - 6f * p.px, y - 11f * p.px); quadraticTo(size.width + 6f * p.px, y - 3f * p.px, size.width + 13f * p.px, y + 3f * p.px); quadraticTo(size.width + 4f * p.px, y + 8f * p.px, size.width - 6f * p.px, y + 12f * p.px); close() }, QuizPaper) }
             Row(Modifier.fillMaxSize().quizPaper(20 + s.index, (24f * p.px).toDp(), lift = 6.dp).padding(horizontal = (12f * p.px).toDp()), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy((12f * p.px).toDp())) {
-                QuizSpeaker(max(48f, 58f * p.u).dp, pulse, onClick = onSay)
+                QuizSpeaker(max(48f, p.ear * p.u).dp, pulse, onClick = onSay)
                 Box(Modifier.weight(1f).fillMaxHeight()) { content() }
             }
         }
@@ -167,12 +171,12 @@ private fun AskText(p: DuelPlan, s: DuelSide, ask: DuelAsk) {
         Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.CenterStart) {
             val q = s.sum
             when {
-                q != null -> SumView(q, dots = s.level == DuelLevel.TINY || s.level == DuelLevel.SMALL)
+                q != null -> SumView(q, 1f + 0.55f * p.big, dots = s.level == DuelLevel.TINY || s.level == DuelLevel.SMALL)
                 // sans son, la demande se voit
                 ask.task.heard && !ask.audible && ask.item != null -> Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    QuizTileContent(ask.item, Modifier.fillMaxHeight().width(with(d) { (54f * p.px).toDp() }).clip(RoundedCornerShape(12.dp))); QuizText(ask.item.spoken, maxSp = 22f * p.u, color = Ink, modifier = Modifier.weight(1f, fill = false))
+                    QuizTileContent(ask.item, Modifier.fillMaxHeight().width(with(d) { ((54f + 8f * p.big) * p.px).toDp() }).clip(RoundedCornerShape(12.dp))); QuizText(ask.item.spoken, maxSp = (22f + 10f * p.big) * p.u, color = Ink, modifier = Modifier.weight(1f, fill = false))
                 }
-                else -> QuizText(ask.text, maxSp = (if (ask.task == DuelTask.COLOUR) 27f else 21f) * p.u, maxLines = 2, color = Ink, align = androidx.compose.ui.text.style.TextAlign.Start)
+                else -> QuizText(ask.text, maxSp = (if (ask.task == DuelTask.COLOUR) 27f + 12f * p.big else 21f + 12f * p.big) * p.u, maxLines = 2, color = Ink, align = androidx.compose.ui.text.style.TextAlign.Start)
             }
         }
         Pips(p, s)
@@ -184,20 +188,20 @@ private fun AskText(p: DuelPlan, s: DuelSide, ask: DuelAsk) {
 private fun Pips(p: DuelPlan, s: DuelSide) {
     val d = LocalDensity.current; val label = "${s.pips} / ${DuelGame.GOAL}"
     val pop = remember { Animatable(1f) }; LaunchedEffect(s.pips) { if (s.pips > 0) { pop.snapTo(1.7f); pop.animateTo(1f, spring(dampingRatio = Spring.DampingRatioMediumBouncy, stiffness = 260f)) } }
-    Canvas(Modifier.size(with(d) { (21f * p.px * DuelGame.GOAL).toDp() }, with(d) { (22f * p.px).toDp() }).semantics { contentDescription = label }) {
-        for (i in 0 until DuelGame.GOAL) { val on = i < s.pips; quizStar(Offset((10.5f + 21f * i) * p.px, size.height / 2f), 8.4f * p.px * (if (on && i == s.pips - 1) pop.value else 1f), on) }
+    Canvas(Modifier.size(with(d) { (p.star * p.px * DuelGame.GOAL).toDp() }, with(d) { ((p.star + 1f) * p.px).toDp() }).semantics { contentDescription = label }) {
+        for (i in 0 until DuelGame.GOAL) { val on = i < s.pips; quizStar(Offset((0.5f + i) * p.star * p.px, size.height / 2f), 0.4f * p.star * p.px * (if (on && i == s.pips - 1) pop.value else 1f), on) }
     }
 }
 
 /** Un calcul en grand ; pour les plus jeunes, les points à compter sous chaque nombre. */
 @Composable
-private fun SumView(q: DuelSum, dots: Boolean) {
+private fun SumView(q: DuelSum, k0: Float, dots: Boolean) {
     val label = "${q.a} ${q.op} ${q.b}"
     Row(Modifier.fillMaxSize().clearAndSetSemantics { contentDescription = label }, verticalAlignment = Alignment.CenterVertically) {
         for ((k, t) in listOf("${q.a}", "${q.op}", "${q.b}", "=", "?").withIndex()) Column(Modifier.weight(if (k % 2 == 0) 1.15f else 0.75f), horizontalAlignment = Alignment.CenterHorizontally) {
             val ink = when (k) { 0 -> SunTint; 2 -> MoonTint; else -> Ink }
-            QuizText(t, maxSp = if (dots) 27f else 32f, color = ink)
-            if (dots) Canvas(Modifier.fillMaxWidth().height(13.dp)) { if (k == 0 || k == 2) { val n = if (k == 0) q.a else q.b; val cols = min(n, 5); val g = min(size.width / 5.2f, size.height * 0.52f); for (i in 0 until n) { val row = i / 5; val inRow = if (row == 0) cols else n - 5; drawCircle(ink, g * 0.38f, Offset(size.width / 2f + ((i % 5) - (inRow - 1) / 2f) * g, g * (0.5f + row))) } } }
+            QuizText(t, maxSp = (if (dots) 27f else 32f) * k0, color = ink)
+            if (dots) Canvas(Modifier.fillMaxWidth().height((13f * k0).dp)) { if (k == 0 || k == 2) { val n = if (k == 0) q.a else q.b; val cols = min(n, 5); val g = min(size.width / 5.2f, size.height * 0.52f); for (i in 0 until n) { val row = i / 5; val inRow = if (row == 0) cols else n - 5; drawCircle(ink, g * 0.38f, Offset(size.width / 2f + ((i % 5) - (inRow - 1) / 2f) * g, g * (0.5f + row))) } } }
         }
     }
 }

@@ -271,7 +271,7 @@ internal class EastScene(override val model: EastModel, private val sync: Island
                 r.glow(EastWorld.X + x, EastWorld.bridgeY(x) + 0.46f, EastWorld.Z + EastWorld.BR_Z + g * (EastWorld.BR_HW + 0.02f), 0.28f, 0.75f * f, 0.46f * f, 0.17f * f)
             }
             if (has(Slot.JUMP)) { for (i in 1..5) r.glow(EastWorld.X + EastWorld.TW_X, GRASS + 0.1f + (EastWorld.TW_H - 0.1f) * i / 5f, EastWorld.Z + EastWorld.TW_Z, 0.62f, 0.42f * k, 0.2f * k, 0.24f * k); r.glow(EastWorld.X + EastWorld.TW_X, GRASS + EastWorld.TW_H + 0.78f, EastWorld.Z + EastWorld.TW_Z, 0.75f, 0.6f * k, 0.45f * k, 0.15f * k) }
-                    if (has(Slot.ARENA)) for (g in -1..1 step 2) r.glow(EastWorld.X + Slot.ARENA.x + g * 1.42f, GRASS + 0.98f, EastWorld.Z + Slot.ARENA.z + 0.05f, 0.42f, 0.6f * k, 0.42f * k, 0.15f * k)
+            if (has(Slot.ARENA)) for (g in -1..1 step 2) r.glow(EastWorld.X + Slot.ARENA.x + g * 1.42f, GRASS + 0.98f, EastWorld.Z + Slot.ARENA.z + 0.05f, 0.42f, 0.6f * k, 0.42f * k, 0.15f * k)
             if (has(Slot.BALL)) for (g in -1..1 step 2) r.glow(EastWorld.X + Slot.BALL.x + g * 0.95f, GRASS + 0.57f, EastWorld.Z + Slot.BALL.z + 1.02f, 0.42f, 0.7f * k, 0.48f * k, 0.2f * k)
         }
         val fl = day.flies

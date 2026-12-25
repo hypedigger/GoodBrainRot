@@ -88,7 +88,8 @@ internal class WonderScene(override val model: WonderModel, private val sync: Is
         val m = model
         r.seasoned(p, true)
         r.drawLit(p, m.ground, base, 0f, t); r.drawLit(p, m.decor, base, 1f, t); r.drawLit(p, m.link, base, 2.4f, t)
-        for (s in Slot.entries) m.still[s.ordinal]?.let { r.drawLit(p, it, spot[s.ordinal], 0.5f, t) }
+        // (la table du soleil et de la lune garde ses couleurs sous la neige)
+        for (s in Slot.entries) m.still[s.ordinal]?.let { if (s == Slot.DUEL) r.seasoned(p, false); r.drawLit(p, it, spot[s.ordinal], 0.5f, t); if (s == Slot.DUEL) r.seasoned(p, true) }
         r.seasoned(p, false)
         for (i in m.shrooms.indices) { val q = WonderWorld.SHROOMS[i]; val d = age(1 + i, now); squash(q[0], q[1], if (d < 1.4f) 0.30f * sin(d * 15f) * exp(-d * 3.6f) else 0f); r.drawLit(p, m.shrooms[i], a, 0f, t) }
         for (i in m.crystals.indices) { val q = WonderWorld.CRYSTALS[i]; val d = age(1 + m.shrooms.size + i, now); val g = if (d < 1.8f) step1(d / 0.12f) * (1f - step1((d - 0.3f) / 1.5f)) else 0f
