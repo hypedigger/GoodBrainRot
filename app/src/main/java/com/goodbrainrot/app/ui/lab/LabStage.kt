@@ -22,6 +22,8 @@ internal class Look(val x: Float, val y: Float, val z: Float, val pitch: Float, 
 /** Une expérience posée sur l'établi. Tout se passe sur le fil de l'image ; le doigt arrive en fractions d'écran. */
 internal abstract class Play(val st: LabStage) {
     abstract val lab: Lab
+    /** Pour le banc d'essai : où en est l'expérience. */
+    open fun state() = ""
     abstract fun look(tall: Boolean): Look
     abstract fun reset()
     abstract fun step(dt: Float)
