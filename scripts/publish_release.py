@@ -20,7 +20,9 @@ from publish_pc import apk, gradle
 OUT = os.path.join(ROOT, "build", "update", "release")
 OWNER = "CN=hypedigger"
 ACCOUNT = "hypedigger"
-APP_PERMISSIONS = {"android.permission.VIBRATE"}       # GoodBrainRot est hors ligne : toute autre permission bloque
+# GoodBrainRot est hors ligne : toute autre permission bloque, l'accès au réseau en premier.
+# Caméra (miroir, compagnon, couleurs) et micro (perroquet, bougies) : demandés à l'usage, rien n'est envoyé.
+APP_PERMISSIONS = {"android.permission." + p for p in ("VIBRATE", "CAMERA", "RECORD_AUDIO")}
 # anciens cris (LaSonothèque) : utilisables mais pas redistribuables. Remplacés en 6.7 ; reconnus à leur contenu (CRC).
 FORBIDDEN = {0x96D51D77: "cow", 0xAE78E9E0: "goat", 0xF98793D1: "hen", 0xBC0D52F3: "horse", 0x06CE742E: "sheep", 0xE4F608FC: "rooster"}
 NAMES = [f"{n}.{e}" for n in ("GoodBrainRot", "GoodBrainRot-Updater") for e in ("apk", "json", "segments.gz")]
