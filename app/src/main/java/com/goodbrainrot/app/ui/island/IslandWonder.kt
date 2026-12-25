@@ -130,7 +130,7 @@ internal object WonderWorld {
     val SHROOMS = arrayOf(floatArrayOf(3.5f, -0.8f, 1f), floatArrayOf(-1.5f, 3.5f, 0.85f), floatArrayOf(-3.6f, -1.6f, 0.72f))
     val CRYSTALS = arrayOf(floatArrayOf(0.05f, -5.0f, 1.15f), floatArrayOf(1.5f, 3.5f, 0.85f), floatArrayOf(3.35f, 3.35f, 0.7f))
     /** La tortue nage en rond devant la crique de droite. */
-    const val TU_X = 2.95f; const val TU_Z = 6.0f; const val TU_RX = 0.55f; const val TU_RZ = 0.36f
+    const val TU_X = 3.05f; const val TU_Z = 6.3f; const val TU_RX = 0.46f; const val TU_RZ = 0.32f
     val TAPS: Array<IslandFun.Tap> = ArrayList<IslandFun.Tap>().apply {
         fun p(x: Float, y: Float, z: Float) = floatArrayOf(X + x, y, Z + z)
         add(IslandFun.Tap(K_ORRERY, 0, p(OR_X, GRASS + 0.2f, OR_Z), p(OR_X, OR_Y + 0.4f, OR_Z), 0.85f, 2600L))
