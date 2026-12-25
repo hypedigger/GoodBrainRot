@@ -48,7 +48,7 @@ internal abstract class ToyRenderer(private val tag: String) : GLSurfaceView.Ren
     fun wantIcon(kind: Int) { if (!icons.containsKey(kind) && !iconQueue.contains(kind)) iconQueue.add(kind) }
 
     companion object {
-        const val INST = 12; const val MAXI = 1700; const val ICON = 288
+        const val INST = 12; const val MAXI = 1700; const val ICON = 288; private const val VEILS = 120
         /** Niveaux de qualité, du plus léger au plus beau : échelle, échantillons, taille des ombres. */
         private val SCALE = floatArrayOf(0.50f, 0.62f, 0.75f, 0.90f); private val MSAA = intArrayOf(0, 0, 2, 4); private val SHADOW = intArrayOf(768, 1024, 1536, 2048)
         /** Taille à l'écran à partir de laquelle on montre le modèle fin, par niveau de qualité ; en dessous de [MINI], le minuscule. */
@@ -233,12 +233,39 @@ internal abstract class ToyRenderer(private val tag: String) : GLSurfaceView.Ren
     }
 
     // ------------------------------------------------------------------ objets
-    /** [lod] : 0 de près, 1 de loin, 2 minuscule. [stuck] : collé à la boule, il reste plein même devant elle (dit au shader par l'opacité de la teinte). [more] : troisième nombre de iFx, au choix du jeu. */
-    protected fun put(kind: Int, lod: Int, x: Float, y: Float, z: Float, s: Float, q: FloatArray, tint: Int, wob: Float, flash: Float, stuck: Boolean = false, more: Float = 0f) {
+    /** [lod] : 0 de près, 1 de loin, 2 minuscule. [more] : troisième nombre de iFx (-1 : dessiné à part, voir [veil] ; ici, seule son ombre compte). */
+    protected fun put(kind: Int, lod: Int, x: Float, y: Float, z: Float, s: Float, q: FloatArray, tint: Int, wob: Float, flash: Float, more: Float = 0f) {
         if (nVis >= MAXI) return
         val o = nVis * INST; tmp[o] = x; tmp[o + 1] = y; tmp[o + 2] = z; tmp[o + 3] = s; tmp[o + 4] = q[0]; tmp[o + 5] = q[1]; tmp[o + 6] = q[2]; tmp[o + 7] = q[3]
-        tmp[o + 8] = Float.fromBits(((tint shr 16) and 255) or (tint and 0xFF00) or ((tint and 255) shl 16) or ((if (stuck) 0x20 else 0x3F) shl 24)); tmp[o + 9] = wob; tmp[o + 10] = flash; tmp[o + 11] = more
+        tmp[o + 8] = tinted(tint); tmp[o + 9] = wob; tmp[o + 10] = flash; tmp[o + 11] = more
         val b = kind * 3 + lod; slot[nVis++] = b; cnt[b]++
+    }
+    private fun tinted(c: Int) = Float.fromBits(((c shr 16) and 255) or (c and 0xFF00) or ((c and 255) shl 16) or (0x3F shl 24))
+
+    // les objets à demi transparents de l'image : exemplaire, sorte et finesse, distance, ordre
+    private val veil = FloatArray(VEILS * INST); private val veilB = IntArray(VEILS); private val veilD = FloatArray(VEILS); private val veilO = IntArray(VEILS); protected var nVeil = 0
+    /** Un objet qui cache le jeu : dessiné à la fin, transparent. [op] : son opacité ; [depth] : sa distance sur la ligne de vue. Faux s'il n'y a plus de place : il reste plein. */
+    protected fun veil(kind: Int, lod: Int, x: Float, y: Float, z: Float, s: Float, q: FloatArray, tint: Int, wob: Float, flash: Float, op: Float, depth: Float): Boolean {
+        if (nVeil >= VEILS) return false
+        val v = nVeil * INST; veil[v] = x; veil[v + 1] = y; veil[v + 2] = z; veil[v + 3] = s; for (j in 0..3) veil[v + 4 + j] = q[j]
+        veil[v + 8] = tinted(tint); veil[v + 9] = wob; veil[v + 10] = flash; veil[v + 11] = op; veilB[nVeil] = kind * 3 + lod; veilD[nVeil] = depth; nVeil++; return true
+    }
+    /** Le modèle d'une sorte, à la finesse [l]. */
+    protected open fun model(k: Int, l: Int) = (if (l == 0) near else if (l == 1) far else mini)[k]!!
+    /** Dessine les [veil] avec [p] (déjà réglé), après tout le reste : du plus loin au plus près, d'abord la profondeur (on ne voit que leur face), puis la couleur. */
+    protected fun veils(p: Prog) {
+        for (i in 0 until nVeil) { var b = i; while (b > 0 && veilD[veilO[b - 1]] < veilD[i]) { veilO[b] = veilO[b - 1]; b-- }; veilO[b] = i }
+        instBuf.position(0); instBuf.put(veil, 0, nVeil * INST).position(0); GLES30.glBindBuffer(GLES30.GL_ARRAY_BUFFER, instVbo); GLES30.glBufferData(GLES30.GL_ARRAY_BUFFER, nVeil * INST * 4, instBuf, GLES30.GL_STREAM_DRAW)
+        for (i in 0..7) GLES30.glEnableVertexAttribArray(i); GLES30.glEnable(GLES30.GL_CULL_FACE); GLES30.glBlendFunc(GLES30.GL_SRC_ALPHA, GLES30.GL_ONE_MINUS_SRC_ALPHA)
+        for (j in 0 until nVeil) {
+            val i = veilO[j]; val g = model(veilB[i] / 3, veilB[i] % 3); attribs(g, i)
+            // (la netteté se mélange en gardant la plus faible : le canal alpha ne sert pas d'opacité)
+            GLES30.glBlendEquationSeparate(GLES30.GL_FUNC_ADD, GLES30.GL_MIN); GLES30.glColorMask(false, false, false, true); p.f1("uPass", 0f); GLES30.glDrawElementsInstanced(GLES30.GL_TRIANGLES, g.count, GLES30.GL_UNSIGNED_SHORT, 0, 1)
+            GLES30.glBlendEquation(GLES30.GL_FUNC_ADD); GLES30.glColorMask(true, true, true, false); p.f1("uPass", 1f); GLES30.glDrawElementsInstanced(GLES30.GL_TRIANGLES, g.count, GLES30.GL_UNSIGNED_SHORT, 0, 1)
+        }
+        // (le rectangle de l'image finale reprend sa place : elle se dessine avec lui, sans le redemander)
+        for (i in 1..3) GLES30.glDisableVertexAttribArray(i); GLES30.glBindBuffer(GLES30.GL_ARRAY_BUFFER, quad); GLES30.glVertexAttribPointer(0, 2, GLES30.GL_FLOAT, false, 8, 0)
+        GLES30.glDisable(GLES30.GL_CULL_FACE)
     }
     protected fun seen(x: Float, y: Float, z: Float, r: Float): Boolean { for (i in 0..5) if (planes[i * 4] * x + planes[i * 4 + 1] * y + planes[i * 4 + 2] * z + planes[i * 4 + 3] < -r) return false; return true }
     /** Range les exemplaires vus par sorte d'objet, prêts à être envoyés. */
