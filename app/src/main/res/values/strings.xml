@@ -120,7 +120,7 @@
 
     <string name="hub_music">Music</string>
     <string name="hub_guess">Recognize</string>
-    <string name="hub_devine">Guess</string>
+    <string name="hub_devine">Learn</string>
     <string name="hub_listen">Discover</string>
     <string name="hub_games">Games</string>
     <string name="hub_create">Create</string>
