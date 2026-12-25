@@ -127,6 +127,7 @@ object Sfx {
         // (« clé », « clé_2 », « clé_3 »… tirées au hasard par GardenSfx) ; gz_swish, gz_tchak et gz_nuke viennent
         // d'enregistrements réels (scripts/make_garden_tool_sfx.py, voir le bloc OUTILS)
         "gz_swish" to R.raw.sfx_gz_swish, "gz_swish_2" to R.raw.sfx_gz_swish_2, "gz_swish_3" to R.raw.sfx_gz_swish_3, "gz_swish_4" to R.raw.sfx_gz_swish_4, "gz_swish_5" to R.raw.sfx_gz_swish_5,
+        "sp_liftoff" to R.raw.sfx_sp_liftoff,
         "gz_launch" to R.raw.sfx_gz_launch, "gz_launch_2" to R.raw.sfx_gz_launch_2, "gz_launch_3" to R.raw.sfx_gz_launch_3, "gz_launch_4" to R.raw.sfx_gz_launch_4,
         "gz_splat" to R.raw.sfx_gz_splat, "gz_splat_2" to R.raw.sfx_gz_splat_2, "gz_splat_3" to R.raw.sfx_gz_splat_3, "gz_splat_4" to R.raw.sfx_gz_splat_4, "gz_splat_5" to R.raw.sfx_gz_splat_5,
         "gz_bamboo" to R.raw.sfx_gz_bamboo, "gz_bamboo_2" to R.raw.sfx_gz_bamboo_2, "gz_bamboo_3" to R.raw.sfx_gz_bamboo_3, "gz_bamboo_4" to R.raw.sfx_gz_bamboo_4,
