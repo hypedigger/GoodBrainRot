@@ -2,6 +2,7 @@ package com.goodbrainrot.app.ui.body
 
 import android.opengl.GLES20
 import android.opengl.Matrix
+import com.goodbrainrot.app.audio.BODY_SOUNDS_NEW
 import com.goodbrainrot.app.ui.garden.SMesh
 import com.goodbrainrot.app.ui.toy.AnimalLook
 import com.goodbrainrot.app.ui.toy.Ears
@@ -40,6 +41,12 @@ internal class BodyScene : ToyScene("Body") {
     /** Comptes de choses qui s'entendent : battements forts, bouchées croquées, étincelles. */
     @Volatile var beats = 0; private set
     @Volatile var chews = 0; private set
+    @Volatile var lubs = 0; private set
+    @Volatile var dubs = 0; private set
+    /** Bouchées croquées depuis la pomme entière. */
+    @Volatile var mouthful = 0; private set
+    /** L'air des poumons après un toucher : il entre (> 0) ou il sort (< 0), et à quel point. */
+    @Volatile var air = 0f; private set
     @Volatile var hidden = true; private set
     /** Globules : x, y (fractions de l'écran), rayon (en largeurs), pour le doigt. Puis le sujet du lieu. */
     val marks = FloatArray(CELLS * 3); val subject = FloatArray(2)
@@ -48,7 +55,7 @@ internal class BodyScene : ToyScene("Body") {
     fun go(to: Place) = todo.add { depart(to) }
     fun hurry() = todo.add { if (going != null) quick = 2.4f }
     /** L'enfant a touché le lieu : il montre ce qu'il fait. */
-    fun act() = todo.add { if (going == null) { act = 0f; if (stop == Place.MOUTH) bite() } }
+    fun act() = todo.add { if (going == null) { act = 0f; if (stop == Place.MOUTH) bite(); if (BODY_SOUNDS_NEW && stop == Place.HEART) wake() } }
     fun poke(k: Int) = todo.add { laugh[k] = 1f }
     @Volatile var held = false
     fun drag(dx: Float, dy: Float) = todo.add { aimX = (aimX + dx * 2.4f).coerceIn(-1f, 1f); aimY = (aimY - dy * 2.4f).coerceIn(-1f, 1f) }
@@ -67,7 +74,9 @@ internal class BodyScene : ToyScene("Body") {
         if (stop == Place.MOUTH) chewed = 3
         going = to; from = s; u = 0f; quick = 1f; act = 99f; aimX = 0f; aimY = 0f
     }
-    private fun bite() { if (jawT > 0.42f) { jawT = 0f; if (chewed < 3) chewed++; chews++ } }
+    private fun bite() { if (jawT > 0.42f) { jawT = 0f; if (chewed < 3) chewed++; mouthful++; chews++ } }
+    /** Le cœur touché bat tout de suite : au repos il est immobile, passer au battement suivant ne se voit pas. */
+    private fun wake() { if (frac(beatT) > 0.58f) beatT = floor(beatT) + 1f }
 
     // ---- maillages
     private lateinit var sub: SMesh; private lateinit var screw: SMesh; private lateinit var dome: SMesh; private lateinit var apple: Array<SMesh>; private lateinit var mush: Array<SMesh>; private lateinit var brain: SMesh; private var ideas = FloatArray(0); private lateinit var up1: SMesh; private lateinit var low1: SMesh
@@ -108,9 +117,9 @@ internal class BodyScene : ToyScene("Body") {
         if (g != null) { u = min(1f, u + dt * quick / BodyTrip.seconds(from, g.s)); s = BodyTrip.ride(from, g.s, u) }
         speed += ((s - before) / max(dt, 1e-3f) - speed) * min(1f, dt * 5f)
         val excited = if (stop == Place.HEART && g == null) max(0f, 1f - act / 5f) else 0f
-        beatT += dt * (0.95f + 0.9f * excited); val bn = floor(beatT).toInt(); if (bn != beatN) { beatN = bn; beats++ }
+        val wasT = beatT; beatT += dt * (0.95f + 0.9f * excited); if (BodyTrip.struck(wasT, beatT, BodyTrip.LUB)) lubs++; if (BodyTrip.struck(wasT, beatT, BodyTrip.DUB)) dubs++; val bn = floor(beatT).toInt(); if (bn != beatN) { beatN = bn; beats++ }
         pulse = BodyTrip.beat(beatT); val deepB = if (stop == Place.LUNGS && g == null) max(0f, 1f - act / 4.5f) else 0f
-        breathT += dt * (1.25f + 0.5f * deepB); breath = (0.5f + 0.5f * sin(breathT)) * (0.65f + 0.6f * deepB)
+        breathT += dt * (1.25f + 0.5f * deepB); breath = (0.5f + 0.5f * sin(breathT)) * (0.65f + 0.6f * deepB); air = cos(breathT) * min(1f, 1.6f * deepB)
         spark += ((if (stop == Place.BRAIN && g == null && act < 3.4f) 1f else 0f) - spark) * min(1f, dt * 4f)
         churn += ((if (stop == Place.STOMACH && g == null && act < 3.5f) 1f else 0f) - churn) * min(1f, dt * 3f); mix += dt * (0.7f + 2.6f * churn)
         flow += dt * (0.9f + 3.4f * pulse)
@@ -154,7 +163,7 @@ internal class BodyScene : ToyScene("Body") {
         mouth(); food(tall); chest(); mind(); cells(tall); air()
         // le sujet du lieu, pour le cercle « touche-moi »
         when (stop) { Place.HEART -> place(BodyTrip.HEART_S, 1.35f, -3.4f, m); Place.BRAIN -> place(BodyTrip.BRAIN_S, 0f, 0f, m); Place.MOUTH -> place(s + 1.4f, 0f, 0f, m); else -> place(s + 8f, 0f, 0f, m) }; if (!project(vp, m[12], m[13], m[14], subject)) { subject[0] = 0.5f; subject[1] = 0.5f }
-        if (g != null && u >= 1f) { stop = g; going = null; act = 99f; aimX = 0f; aimY = 0f; if (g == Place.MOUTH) chewed = 0; landed++ }
+        if (g != null && u >= 1f) { stop = g; going = null; act = 99f; aimX = 0f; aimY = 0f; if (g == Place.MOUTH) { chewed = 0; mouthful = 0 }; landed++ }
     }
 
     private fun lights() {
