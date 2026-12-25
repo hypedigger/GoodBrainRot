@@ -809,6 +809,7 @@ private fun GamesIsland3D(onOpenActivity: (String) -> Unit, onBack: () -> Unit, 
             val balloonH = (if (landscape) 80f else 92f) * px
             val balloonX = if (landscape) w - rightI - 64f * px else w / 2f
             val balloonY = h - botI - (if (landscape) 10f else 12f) * px - balloonH / 2f
+            val touch = 112f * px
             val stickR = 44f * px
             val labelPadPx = (30f * pillScale + 7f * pillScale + 4f) * px
             val reservePx = if (landscape) 0f else balloonH + 18f * px
@@ -870,7 +871,9 @@ private fun GamesIsland3D(onOpenActivity: (String) -> Unit, onBack: () -> Unit, 
                             labelYs[arrow] = shore[1]; if (out) colL[nl++] = arrow else colR[nr++] = arrow
                         }
                         stackColumnInPlace(labelYs, colL, nl, order, gap, areaT + (if (trip.pos > 0.5f) (if (w / px < 720f) 76f else 98f) else 58f) * px + half, areaB - half - 4f * px)
-                        stackColumnInPlace(labelYs, colR, nr, order, gap, areaT + half + 6f * px, areaB - half - 4f * px)
+                        // (sur l'île d'à côté, une étiquette qui atteindrait la montgolfière s'arrête au-dessus de sa zone de toucher, qui la couvrirait)
+                        val clear = trip.pos > 0.5f && rightEdge + 200f * px * pillScale > balloonX - touch / 2f
+                        stackColumnInPlace(labelYs, colR, nr, order, gap, areaT + half + 6f * px, if (clear) balloonY - touch / 2f - half else areaB - half - 4f * px)
                     }
                     // étiquettes posées sur l'île : de la plus proche à la plus lointaine, chacune monte au-dessus de celles
                     // déjà placées qu'elle recouvrirait ; le soulèvement affiché suit en douceur
@@ -1119,7 +1122,6 @@ private fun GamesIsland3D(onOpenActivity: (String) -> Unit, onBack: () -> Unit, 
             }
 
             // ---- montgolfière : zone de toucher (le ballon est dessiné par la scène 3D) ----
-            val touch = 112f * px
             val balloonLabel = stringResource(R.string.island_balloon)
             Box(
                 Modifier
