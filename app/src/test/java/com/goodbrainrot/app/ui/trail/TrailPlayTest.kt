@@ -35,7 +35,7 @@ class TrailPlayTest {
         for (f in forms) for (lv in 1..2) { val st = stage(f, 3, lv, at = 3); st.run(1f); val p = st.place as LockPlace; val lock = p.lockBox(); val cards = List(TrailMaker.SPOTS) { p.card(it) }
             for (i in cards.indices) { val c = cards[i]; val w = "${f.name} palier $lv étiquette $i ${c.toList()}"; assertTrue(w, c[0] > -0.005f && c[2] < 1.005f && c[1] > f.top - 0.01f && c[3] < 1f - f.bottom + 0.02f); assertFalse("$w cadenas ${lock.toList()}", over(c, lock)); for (j in 0 until i) assertFalse("$w et $j ${cards[j].toList()}", over(c, cards[j])) }
         }
-        for (f in forms) for (lv in 1..2) { val d = stage(f, 3, lv, at = 2); d.run(0.5f); val n = if (lv == 1) 3 else 4; val step = if (n > 3) 1.34f else 1.52f; assertTrue("${f.name} portes $n", (d.tap(step, 1f, 0f).x - d.tap(0f, 1f, 0f).x) * f.wide > 60f)
+        for (f in forms) for (lv in 1..2) { val d = stage(f, 3, lv, at = 2); d.run(0.5f); val n = if (lv == 1) 3 else 4; val note = (d.place as DoorsPlace).sheet(); assertTrue("${f.name} feuille ${note.toList()}", note[0] > 0.005f && note[2] < 0.995f && note[1] > f.top && note[3] < 1f - f.bottom); val step = if (n > 3) 1.34f else 1.52f; assertTrue("${f.name} portes $n", (d.tap(step, 1f, 0f).x - d.tap(0f, 1f, 0f).x) * f.wide > 60f)
             val l = stage(f, 3, lv, at = 3); l.run(0.5f); val k = if (n > 3) 0.96f else 1.16f; assertTrue("${f.name} roues", (l.tap(TrailProps.PITCH * k, 0.8f, 0.9f).x - l.tap(0f, 0.8f, 0.9f).x) * f.wide > 56f) }
     }
     /** Sur un appareil lent, chaque objet se refaçonne en plus léger : même taille, et la recette tient encore debout. */

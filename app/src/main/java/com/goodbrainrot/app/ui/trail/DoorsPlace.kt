@@ -13,7 +13,10 @@ internal class DoorsPlace(st: TrailStage) : Place(st) {
     private val z = st.plan.puzzles.first { it is Puzzle.Doors } as Puzzle.Doors; private val n = z.signs.size; private val step = if (n > 3) 1.34f else 1.52f; private val misses = Misses(st)
     private val open = FloatArray(n); private val knock = FloatArray(n) { 9f }; private val peep = FloatArray(n) { 9f }; private var won = -1f; private val m = FloatArray(16); private val col = intArrayOf(0x4F7F86, 0xB4573C, 0x6F8A4A, 0x8A6A9A)
     private fun x(i: Int) = (i - (n - 1) / 2f) * step
-    override fun look(tall: Boolean) = Look(0f, if (tall) 2.45f else 1.60f, 0f, 8f, n * step / 2f + 0.08f, if (tall) 2.9f else 1.75f, 34f, 2.4f)
+    /** Couché, la feuille est sur un poteau à gauche de la maison : elle doit tenir dans l'image, elle aussi. */
+    override fun look(tall: Boolean) = if (tall) Look(0f, 2.45f, 0f, 8f, n * step / 2f + 0.08f, 2.9f, 34f, 2.4f) else Look(-0.66f, 1.60f, 0f, 8f, n * step / 2f + 0.90f, 1.75f, 34f, 2.4f)
+    /** Le tour de la feuille à l'écran (pour les essais). */
+    fun sheet(): FloatArray { val a = st.tap(noteX - 0.36f, noteY + 0.42f, 0.42f); val b = st.tap(noteX + 0.36f, noteY - 0.45f, 0.42f); return floatArrayOf(a.x, a.y, b.x, b.y) }
     override fun enter() { st.say(Line.DOOR) }
     override fun down(x: Float, y: Float): Boolean {
         if (st.gap(x, y, noteX, noteY, 0.45f) < 40f && !(won >= 0f)) { st.name(z.key); return false }
@@ -37,7 +40,7 @@ internal class DoorsPlace(st: TrailStage) : Place(st) {
             if (peep[i] < 2.6f && i != z.at) { val a = ss(0.35f, 0.85f, peep[i]) * ss(2.55f, 2.05f, peep[i]); val hop = 0.05f * abs(sn(peep[i] * 7f)); st.put(guest(i), cx + 0.12f, 0.30f + hop, -0.62f + 0.95f * a, 1.35f, 0.25f, 0f, 0.10f * sn(peep[i] * 5f)) }
             if (lit) s.lamp(1, cx, 1.3f, 0.9f, 1.5f, 3f * g, 2.1f * g, 0.9f * g) }
         // la feuille trouvée reste accrochée sous le toit : on peut toujours la regarder
-        M4.set(m, noteX, noteY, 0.42f, if (st.tall) 0.92f else 1.05f, 0f, -0.10f, 0.05f * sn(st.time * 1.1f)); if (!st.tall) st.put(TrailProps.post, noteX, 0f, 0.36f); st.on(m, TrailProps.note, 0f, -0.05f, 0f); st.sign(m, z.key, 0f, -0.08f, 0.02f, 0.66f, 0x4A2A18)
+        M4.set(m, noteX, noteY, 0.42f, if (st.tall) 0.92f else 1.05f, 0f, -0.10f, 0.05f * sn(st.time * 1.1f)); if (!st.tall) st.put(TrailProps.post, noteX, 0f, 0.26f); st.on(m, TrailProps.note, 0f, -0.05f, 0f); st.sign(m, z.key, 0f, -0.08f, 0.02f, 0.66f, 0x4A2A18)
         if (won >= 0.6f) { val a = ss(0.6f, 2.2f, won); val yx = x(z.at) + (0f - x(z.at)) * ss(1.2f, 2.6f, won) * 0.4f; val yz = -0.5f + 1.95f * a; val hop = 0.16f * abs(sn(PIF * 2.5f * a)) * (1f - a); st.put(TrailProps.yarn, yx, 0.24f + 0.08f * a + hop, yz, 1.1f + 0.25f * a, 0.3f, yz / 0.22f, 0f, tint = st.plan.clue.rgb); s.lamp(1, yx, 1.0f, yz + 0.8f, 2f, 1.8f * a, 1.3f * a, 0.8f * a) }
         for (i in 0 until n) if (open[i] > 0.05f) s.lamp(2, x(i), 1.0f, -0.35f, 1.3f, 2.4f * min(1f, open[i] * 2f), 1.5f * min(1f, open[i] * 2f), 0.7f * min(1f, open[i] * 2f))
         s.shAt[1] = 1f; s.lamp(0, 1.8f, 3.2f, 2.0f, 3.6f, 1.3f, 1.0f, 0.66f)
