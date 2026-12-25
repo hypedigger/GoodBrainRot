@@ -59,7 +59,9 @@ internal class Turner {
     }
 
     /** Tourne un profil (rayon, hauteur) autour d'un axe qui passe par (x, y, z). [ax] : 0 = x, 1 = y, 2 = z. Une arête vive à chaque point répété. */
-    fun lathe(x: Float, y: Float, z: Float, ax: Int, seg: Int, vararg rh: Float) {
+    fun lathe(x: Float, y: Float, z: Float, ax: Int, least: Int, vararg rh: Float) {
+        // assez de côtés pour rester rond de tout près : d'autant plus que le rayon est grand
+        var big = 0f; for (i in rh.indices step 2) big = max(big, rh[i]); val seg = max(least, if (big > 0.5f) 60 else if (big > 0.13f) 44 else if (big > 0.07f) 28 else if (big > 0.04f) 18 else 0)
         val m = rh.size / 2; var from = 0
         for (e in 1..m) if (e == m || (rh[e * 2] == rh[e * 2 - 2] && rh[e * 2 + 1] == rh[e * 2 - 1])) {
             val to = e - 1; val base = n
@@ -70,6 +72,12 @@ internal class Turner {
             for (k in 0 until to - from) for (s in 0 until seg) { val a = base + k * (seg + 1) + s; quad(a, a + 1, a + seg + 2, a + seg + 1) }
             from = e
         }
+    }
+    /** Comme [lathe], pour une pièce toute en rondeurs : une courbe passe par les points du profil. */
+    fun turned(x: Float, y: Float, z: Float, ax: Int, seg: Int, vararg rh: Float) {
+        val m = rh.size / 2; val o = FloatArray(((m - 1) * 4 + 1) * 2); var j = 0; fun at(i: Int, c: Int) = rh[i.coerceIn(0, m - 1) * 2 + c]
+        for (i in 0 until m - 1) for (q in 0 until 4) { val u = q / 4f; for (c in 0..1) { val a = at(i - 1, c); val b = at(i, c); val d = at(i + 1, c); val e = at(i + 2, c); o[j++] = max(if (c == 0) 0f else -99f, 0.5f * (2f * b + (d - a) * u + (2f * a - 5f * b + 4f * d - e) * u * u + (3f * b - a - 3f * d + e) * u * u * u)) } }
+        o[j++] = at(m - 1, 0); o[j] = at(m - 1, 1); lathe(x, y, z, ax, seg, *o)
     }
     /** Tige droite le long d'un axe, aux bouts adoucis. */
     fun rod(x: Float, y: Float, z: Float, ax: Int, r: Float, l: Float, seg: Int = 14) { val b = min(r * 0.35f, 0.03f); lathe(x, y, z, ax, seg, 0f, 0f, r - b, 0f, r, b, r, l - b, r - b, l, 0f, l) }

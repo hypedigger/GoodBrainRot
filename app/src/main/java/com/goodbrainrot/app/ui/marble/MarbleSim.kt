@@ -63,6 +63,7 @@ internal class MarbleSim(val board: Board) {
     val events = ArrayList<Event>(); var t = 0f; private set; var over = false; private set
     private val segs = ArrayList<Seg>(); private val gates = ArrayList<Gate>(); private val funnels = ArrayList<Pit>(); private val buckets = ArrayList<Pit>(); private val grid: Array<IntArray>; private val gw = board.w + 3; private val gh = board.h + 4
     private class Pipe(val piece: Int, val left: ArrayDeque<Marble>, var wait: Float); private val pipes = ArrayList<Pipe>()
+    private val onto = pieces.indices.filter { pieces[it].part.let { q -> q == Part.LOOP || q == Part.TURN || q == Part.SPIRAL } }.toIntArray()
     private val rung0 = HashMap<Long, Float>(); private var carry = 0f; private var quiet = 0f
 
     init {
@@ -132,11 +133,12 @@ internal class MarbleSim(val board: Board) {
         if (m.hop) { hopping(m); return }
         val gx = (m.x + 1f).toInt(); val gy = (m.y + 1f).toInt()
         if (gx in 0 until gw && gy in 0 until gh) for (k2 in grid[gy * gw + gx]) { val s = segs[k2]; if (m.x < s.x0 || m.x > s.x1 || m.y < s.y0 || m.y > s.y1) continue; touch(m, s, v0x, v0y, was) }
-        if (was && m.air > 0f && m.onPiece >= 0 && pieces[m.onPiece].part.rail) cling(m)
+        if (was && m.air > 0f && m.onPiece >= 0 && pieces[m.onPiece].let { it.part.rail || it.plan.guides.isNotEmpty() }) cling(m)
         for (r in rotors) if (abs(m.x - r.cx) < 1.9f && abs(m.y - r.cy) < 1.9f) paddle(m, r)
         if (m.y < BR - 0.05f) { m.y = BR; if (m.vy < 0f) m.vy = 0f }
         m.z *= 1f - 6f * DT; m.turn(0f, 0f, -m.roll / BR * DT)
         for (g in gates) if (enter(m, g)) return
+        for (i in onto) if (alight(m, i)) return
         for (f in funnels) if (m.y < f.y + BR * 0.9f && m.y > f.y - 0.5f && abs(m.x - f.x) < 1.02f && m.vy < 1f) { drop(m, f); return }
         for (b in buckets) {
             val dx = m.x - b.x; val dy = m.y - b.y
@@ -217,7 +219,14 @@ internal class MarbleSim(val board: Board) {
         if (p.part == Part.LIFT || a > 0.03f || a < -0.32f || dy < -0.22f || dy > 0.45f || v > -0.3f) return false
         m.way = 0; val k = r.n * 3 - 3; start(m, g.piece, r.length, min(-0.3f, m.vx * r.t[k] * p.m + m.vy * r.t[k + 1])); return true
     }
-    private fun start(m: Marble, piece: Int, s: Float, v: Float) { m.mode = Marble.Mode.GUIDE; m.piece = piece; m.s = s; m.sv = v; m.loose = false; m.passed = false; m.blend = 1f; m.rho = m.x; m.phi = m.y; m.spin = m.z; emit(Ev.GUIDE_IN, piece, 0, abs(v), m.x, m.y, if (pieces[piece].part == Part.TUBE) Stuff.GLASS else Stuff.WOOD, m.id); follow(m) }
+    /** Une bille qui tombe du ciel sur un virage ou un looping se pose dans la gouttière, au lieu de passer au travers. */
+    private fun alight(m: Marble, i: Int): Boolean {
+        val p = pieces[i]; val b = p.plan; if (m.x < p.x - 5f || m.x > p.x + 5f || m.y < p.y - 5f || m.y > p.y + 5f) return false; val r = b.guides[0]; var best = -1; var bd = 0.20f * 0.20f
+        for (k in 1 until r.n - 1) { val j = k * 3; if (r.up[j + 1] < 0.6f || abs(r.c[j + 2] - m.z) > 0.38f) continue; val dx = m.x - p.wx(r.c[j]); val dy = m.y - p.wy(r.c[j + 1]); val d = dx * dx + dy * dy; if (d < bd) { bd = d; best = k } }
+        if (best < 2 || best > r.n - 3) return false; val j = best * 3; val ux = r.up[j] * p.m; val uy = r.up[j + 1]; val h = (m.x - p.wx(r.c[j])) * ux + (m.y - p.wy(r.c[j + 1])) * uy; val vn = m.vx * ux + m.vy * uy; if (vn >= -0.05f || h > 0.03f) return false
+        val v = m.vx * r.t[j] * p.m + m.vy * r.t[j + 1]; if (-vn > 0.7f) emit(Ev.ROLL_HIT, i, 0, -vn, m.x, m.y, Stuff.WOOD, m.id); m.way = 0; start(m, i, best * r.step, v); if (b.ring != null && m.s > (b.ring[0] + b.ring[1]) / 2f) m.passed = true; return true
+    }
+    private fun start(m: Marble, piece: Int, s: Float, v: Float) { m.mode = Marble.Mode.GUIDE; m.piece = piece; m.s = s; m.sv = v; m.loose = false; m.passed = false; m.blend = 1f; val r = pieces[piece].plan.guides[m.way]; m.rho = m.x - pieces[piece].wx(r.at(r.c, s, 0)); m.phi = m.y - pieces[piece].wy(r.at(r.c, s, 1)); m.spin = m.z - r.at(r.c, s, 2); emit(Ev.GUIDE_IN, piece, 0, abs(v), m.x, m.y, if (pieces[piece].part == Part.TUBE) Stuff.GLASS else Stuff.WOOD, m.id); follow(m) }
     private fun guide(m: Marble) {
         val p = pieces[m.piece]; val b = p.plan; val r = b.guides[m.way]; val ring = b.ring
         if (m.loose && ring != null) { tumble(m, p, r, ring); return }
@@ -243,7 +252,7 @@ internal class MarbleSim(val board: Board) {
     /** Met la bille à sa place sur le chemin, et la fait tourner. */
     private fun follow(m: Marble, keep: Boolean = false) {
         val p = pieces[m.piece]; val r = p.plan.guides[m.way]; val ox = m.x; val oy = m.y; val oz = m.z; var x = p.wx(r.at(r.c, m.s, 0)); var y = p.wy(r.at(r.c, m.s, 1)); var z = r.at(r.c, m.s, 2)
-        if (m.blend > 0f) { val k = ez(m.blend); val gx = m.rho - p.wx(r.c[0]); val gy = m.phi - p.wy(r.c[1]); val gz = m.spin - r.c[2]; if (m.s < r.length * 0.5f && abs(gx) < 0.8f && abs(gy) < 0.8f) { y += gy * k; z += gz * k; if (p.part == Part.SPLIT) x += gx * k }; m.blend -= DT * 7f }
+        if (m.blend > 0f) { val k = ez(m.blend); if (abs(m.rho) < 0.8f && abs(m.phi) < 0.8f) { y += m.phi * k; z += m.spin * k; if (p.part == Part.SPLIT) x += m.rho * k }; m.blend -= DT * 7f }
         m.x = x; m.y = y; m.z = z; val tx = r.at(r.t, m.s, 0) * p.m; val ty = r.at(r.t, m.s, 1); val tz = r.at(r.t, m.s, 2); val ux = r.at(r.up, m.s, 0) * p.m; val uy = r.at(r.up, m.s, 1); val uz = r.at(r.up, m.s, 2)
         if (!keep) { m.vx = tx * m.sv; m.vy = ty * m.sv; m.vz = tz * m.sv }; m.nx = ux; m.ny = uy; val w = m.sv / BR * DT; m.turn((uy * tz - uz * ty) * w, (uz * tx - ux * tz) * w, (ux * ty - uy * tx) * w)
         if (ox == m.x && oy == m.y && oz == m.z) return

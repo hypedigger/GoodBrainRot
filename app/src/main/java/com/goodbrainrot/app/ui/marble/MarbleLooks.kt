@@ -11,8 +11,8 @@ import kotlin.math.min
 internal class Look(val solid: Mesh, val glass: Mesh? = null, val part: Mesh? = null)
 
 internal object Looks {
-    const val BEECH = 0xE3BF92; const val LIGHT = 0xEED2A8; const val DARK = 0x8E6240; const val BRASS = 0xD9BC88; const val STEEL = 0xC9CCD0; const val COPPER = 0xD9A286
-    const val CORAL = 0xCB553F; const val MUSTARD = 0xDDA23C; const val TEAL = 0x2F7F84; const val BLUE = 0x3F659F; const val GREEN = 0x67934F; const val PLUM = 0x8A4F78; const val CREAM = 0xEFE4CE; const val INK = 0x2D3B4B; const val ROSE = 0xDD7A8C
+    const val BEECH = 0xD6B081; const val LIGHT = 0xD8B688; const val DARK = 0x8E6240; const val BRASS = 0xD9BC88; const val STEEL = 0xC9CCD0; const val COPPER = 0xD9A286
+    const val CORAL = 0xA04A40; const val MUSTARD = 0xDDA23C; const val TEAL = 0x2F7F84; const val BLUE = 0x3F659F; const val GREEN = 0x67934F; const val PLUM = 0x8A4F78; const val CREAM = 0xEFE4CE; const val INK = 0x2D3B4B; const val ROSE = 0xDD7A8C
     val NOTE = intArrayOf(0xCB4336, 0xE27A2F, 0xEAB935, 0x74AA44, 0x2F9C90, 0x3B78C2, 0x6E57B0, 0xB44C90)
     fun paint(p: Part) = when (p) { Part.START -> CORAL; Part.RAIL -> TEAL; Part.LONG -> BLUE; Part.RAMP -> MUSTARD; Part.TURN -> CORAL; Part.JUMP -> GREEN; Part.LOOP -> CORAL; Part.SPIRAL -> TEAL; Part.TUBE -> INK; Part.FUNNEL -> PLUM; Part.SPLIT -> MUSTARD; Part.LIFT -> INK; Part.SEESAW -> GREEN; Part.MILL -> BLUE; Part.TRAMP -> CORAL; Part.PEG -> MUSTARD; Part.DOMINO -> CREAM; Part.GATE -> PLUM; Part.BELL -> INK; Part.BAR -> INK; Part.CHIMES -> INK; Part.BUCKET -> BLUE }
 
@@ -34,9 +34,9 @@ internal object Looks {
     private fun Turner.peg(x: Float, y: Float, rgb: Int, z: Float = -0.22f, r: Float = 0.085f) {
         ink(BEECH, Mat.BEECH); rod(x, y, WALL_Z, 2, r, z - WALL_Z); foot(x, y, rgb)
     }
-    private fun Turner.foot(x: Float, y: Float, rgb: Int, r: Float = 0.21f) { ink(rgb); lathe(x, y, WALL_Z, 2, 22, r, 0f, r, 0.055f, r - 0.03f, 0.085f, r - 0.03f, 0.085f, 0f, 0.085f) }
+    private fun Turner.foot(x: Float, y: Float, rgb: Int, r: Float = 0.21f) { ink(rgb); lathe(x, y, WALL_Z, 2, 22, r, 0f, r, 0.05f, r - 0.006f, 0.068f, r - 0.017f, 0.080f, r - 0.034f, 0.085f, 0f, 0.087f) }
     private fun Turner.under(r: Rail3, f: Float, rgb: Int) { val i = ((r.n - 1) * f).toInt() * 3; peg(r.p[i] - r.up[i] * 0.10f, r.p[i + 1] - r.up[i + 1] * 0.10f - 0.02f, rgb) }
-    private fun Turner.ring(x: Float, y: Float, z: Float, ax: Int, r: Float, w: Float = 0.10f, t: Float = 0.035f, m: Mat = Mat.BRASS, rgb: Int = BRASS) { ink(rgb, m); lathe(x, y, z - (if (ax == 2) w / 2 else 0f), ax, 26, r, 0f, r + t * 0.7f, 0f, r + t, 0.02f, r + t, w - 0.02f, r + t * 0.7f, w, r, w) }
+    private fun Turner.ring(x: Float, y: Float, z: Float, ax: Int, r: Float, w: Float = 0.10f, t: Float = 0.035f, m: Mat = Mat.BRASS, rgb: Int = BRASS) { ink(rgb, m); lathe(x, y, z - (if (ax == 2) w / 2 else 0f), ax, 26, r, 0f, r + t * 0.45f, 0f, r + t * 0.8f, w * 0.08f, r + t, w * 0.26f, r + t, w * 0.74f, r + t * 0.8f, w * 0.92f, r + t * 0.45f, w, r, w) }
 
     private val made = HashMap<Int, Look>()
     @Synchronized fun of(p: Part, dial: Int): Look { val b = Blueprints.of(p, dial); return made.getOrPut(p.ordinal * 400000 + b.dial) { make(p, b) } }
@@ -64,11 +64,11 @@ internal object Looks {
                 t.sweep(line!!, rail(c), step = line.n - 1, caps = 1); t.under(line, 0.75f, c); val x = MarbleSim.START_X; val y = -x * SLOPE; val h = 0.62f + 0.49f * Blueprints.COUNTS[b.dial]
                 t.peg(x, y + 0.42f, c, -0.30f); t.ring(x, y + 0.56f, 0f, 1, 0.285f, 0.14f); t.ring(x, y + h - 0.02f, 0f, 1, 0.285f, 0.08f)
                 t.ink(c); t.block(-1.72f, y + 0.12f, 0f, 0.05f, 0.24f, 0.33f, 0.03f); g.ink(0xE8F2F0); g.lathe(x, y + 0.5f, 0f, 1, 28, 0.285f, 0f, 0.285f, h - 0.48f)
-                t.ink(c); t.lathe(x, y + h + 0.05f, 0f, 1, 26, 0.33f, 0f, 0.34f, 0.03f, 0.30f, 0.08f, 0.12f, 0.12f, 0.05f, 0.16f); t.ink(BRASS, Mat.BRASS); t.lathe(x, y + h + 0.20f, 0f, 1, 16, 0.05f, 0f, 0.09f, 0.04f, 0.09f, 0.10f, 0.05f, 0.14f, 0f, 0.15f)
+                t.ink(c); t.turned(x, y + h + 0.05f, 0f, 1, 26, 0.33f, 0f, 0.34f, 0.03f, 0.30f, 0.08f, 0.12f, 0.12f, 0.05f, 0.16f); t.ink(BRASS, Mat.BRASS); t.lathe(x, y + h + 0.20f, 0f, 1, 16, 0.05f, 0f, 0.09f, 0.04f, 0.09f, 0.10f, 0.05f, 0.14f, 0f, 0.15f)
             }
             Part.TURN, Part.SPIRAL -> {
                 val r = line!!; t.sweep(r, rail(c), caps = 0); val cx = if (p == Part.TURN) 1.4f else 1.5f; val low = if (p == Part.TURN) -1.95f else -3.35f
-                t.ink(BEECH, Mat.BEECH); t.lathe(cx, low, 0f, 1, 22, 0f, 0f, 0.20f, 0f, 0.22f, 0.05f, 0.22f, 0.12f, 0.14f, 0.18f, 0.115f, 0.3f, 0.115f, 0.35f - low); t.ink(c); t.lathe(cx, 0.30f, 0f, 1, 24, 0.115f, 0f, 0.20f, 0.03f, 0.24f, 0.09f, 0.21f, 0.16f, 0.11f, 0.20f, 0.05f, 0.21f); t.ink(BRASS, Mat.BRASS); t.lathe(cx, 0.50f, 0f, 1, 16, 0.05f, 0f, 0.09f, 0.05f, 0.085f, 0.11f, 0.04f, 0.15f, 0f, 0.155f)
+                t.ink(BEECH, Mat.BEECH); t.lathe(cx, low, 0f, 1, 22, 0f, 0f, 0.20f, 0f, 0.215f, 0.018f, 0.225f, 0.05f, 0.228f, 0.085f, 0.22f, 0.12f, 0.195f, 0.145f, 0.16f, 0.17f, 0.135f, 0.20f, 0.12f, 0.24f, 0.115f, 0.30f, 0.115f, 0.35f - low); t.ink(c); t.turned(cx, 0.30f, 0f, 1, 24, 0.115f, 0f, 0.20f, 0.03f, 0.24f, 0.09f, 0.21f, 0.16f, 0.11f, 0.20f, 0.05f, 0.21f); t.ink(BRASS, Mat.BRASS); t.turned(cx, 0.50f, 0f, 1, 16, 0.05f, 0f, 0.09f, 0.05f, 0.085f, 0.11f, 0.04f, 0.15f, 0f, 0.155f)
                 // des bras tiennent le rail au poteau
                 var k = r.n / 6; while (k < r.n * 5 / 6) { val i = k * 3; t.ink(BRASS, Mat.BRASS); val y = r.p[i + 1] - 0.13f; val dx = r.p[i] - cx; val dz = r.p[i + 2]; if (kotlin.math.hypot(dx, dz) > Blueprints.TWIST * 0.9f) t.wire(0.028f, 8, cx, y - 0.10f, 0f, cx + dx * 0.5f, y - 0.07f, dz * 0.5f, cx + dx * 0.92f, y, dz * 0.92f); k += (r.n / 6.5f).toInt() }
                 t.ink(BEECH, Mat.BEECH); t.rod(cx, low + 0.08f, WALL_Z, 2, 0.075f, -WALL_Z); t.foot(cx, low + 0.08f, c); t.ink(BEECH, Mat.BEECH); t.rod(cx, 0.36f, WALL_Z, 2, 0.06f, -WALL_Z); t.foot(cx, 0.36f, c, 0.17f)
@@ -123,8 +123,8 @@ internal object Looks {
             }
             Part.PEG -> { t.ink(BEECH, Mat.BEECH); t.rod(0f, 0f, WALL_Z, 2, 0.10f, 0.1f - WALL_Z); t.foot(0f, 0f, c, 0.19f); t.ink(c); t.lathe(0f, 0f, -0.28f, 2, 26, 0.10f, 0f, 0.165f, 0.02f, 0.17f, 0.06f, 0.17f, 0.50f, 0.15f, 0.57f, 0.09f, 0.62f, 0f, 0.635f) }
             Part.BELL -> {
-                t.ink(BRASS, Mat.BRASS); val w = ArrayList<Float>(); for (i in 0..16) { val a = PIF * 0.5f * i / 16f; w += 0f; w += 0.36f + 0.30f * sn(a) * 1f; w += WALL_Z + 0.06f + (-WALL_Z - 0.06f) * (1f - cs(a)) }; for (i in 1..5) { w += 0f; w += 0.66f - 0.06f * i; w += 0.012f * i }; t.wire(0.034f, 10, *w.toFloatArray()); t.foot(0f, 0.36f, INK)
-                m.ink(0xFFFFFF, Mat.BRASS); m.lathe(0f, 0f, 0f, 1, 34, 0.075f, -0.06f, 0.12f, -0.075f, 0.17f, -0.14f, 0.185f, -0.24f, 0.21f, -0.36f, 0.265f, -0.45f, 0.28f, -0.475f, 0.265f, -0.49f, 0.235f, -0.475f, 0.18f, -0.36f, 0.15f, -0.18f, 0f, -0.12f); m.ink(BRASS, Mat.BRASS); m.lathe(0f, -0.07f, 0f, 1, 14, 0.06f, 0f, 0.05f, 0.05f, 0.02f, 0.09f, 0f, 0.095f); m.rod(0f, -0.50f, 0f, 1, 0.018f, 0.36f, 8); m.lathe(0f, -0.56f, 0f, 1, 14, 0f, 0f, 0.05f, 0.02f, 0.06f, 0.06f, 0.03f, 0.10f, 0f, 0.11f)
+                t.ink(BRASS, Mat.BRASS); val w = ArrayList<Float>(); for (i in 0..16) { val a = PIF * 0.5f * i / 16f; w += 0f; w += 0.36f + 0.30f * sn(a) * 1f; w += WALL_Z + 0.06f + (-WALL_Z - 0.06f) * (1f - cs(a)) }; for (i in 1..3) { val a = PIF * 0.5f * i / 3f; w += 0f; w += 0.66f - 0.07f * (1f - cs(a)); w += 0.07f * sn(a) }; for (i in 1..4) { w += 0f; w += 0.59f - 0.0825f * i; w += 0.07f * (1f - i / 4f) }; t.wire(0.034f, 14, *w.toFloatArray()); t.foot(0f, 0.36f, INK)
+                m.ink(0xFFFFFF, Mat.BRASS); m.turned(0f, 0f, 0f, 1, 48, 0f, -0.055f, 0.075f, -0.06f, 0.125f, -0.08f, 0.16f, -0.13f, 0.178f, -0.22f, 0.20f, -0.33f, 0.245f, -0.43f, 0.28f, -0.475f, 0.265f, -0.49f, 0.235f, -0.475f, 0.18f, -0.36f, 0.15f, -0.18f, 0f, -0.12f); m.ink(BRASS, Mat.BRASS); m.turned(0f, -0.07f, 0f, 1, 20, 0.06f, 0f, 0.055f, 0.045f, 0.03f, 0.085f, 0f, 0.095f); m.rod(0f, -0.50f, 0f, 1, 0.018f, 0.36f, 8); m.lathe(0f, -0.56f, 0f, 1, 14, 0f, 0f, 0.05f, 0.02f, 0.06f, 0.06f, 0.03f, 0.10f, 0f, 0.11f)
             }
             Part.BUCKET -> {
                 val w = Blueprints.BUCKET_W; val h = Blueprints.BUCKET_H; g.ink(0xE6F0EC); g.lathe(0f, 0f, 0f, 1, 40, w - 0.13f, -h + 0.05f, w, 0f)

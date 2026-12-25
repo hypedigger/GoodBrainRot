@@ -62,7 +62,7 @@ internal object Puzzles {
         Puzzle(0, 10, 9, "s@52,56 u! l k"),
         Puzzle(0, 8, 9, "s@20,56 d! r k"),
         Puzzle(0, 9, 9, "s@20,56 z! r k"),
-        Puzzle(0, 10, 11, "s@20,72 r t! u k"),
+        Puzzle(0, 10, 11, "s@20,76 t! r u k"),
         Puzzle(0, 9, 9, "s@20,60 r v! ~k:0,-10"),
         // --- cinq et six ans : la hauteur donne de l'élan, une chose en entraîne une autre
         Puzzle(1, 11, 9, "s@20,56 d! o k", "r"),
