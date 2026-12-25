@@ -18,6 +18,7 @@ private fun WingPlan.post(set: WingSet, ids: ArrayList<Int>, t: Float, off: Floa
 
 /** 2. La forêt géante : des troncs de cent mètres dans la brume verte, des rais de soleil, un petit dragon prisonnier des racines. */
 internal class GiantsPlan : WingPlan("giants", 23, 2800f), WingAlive {
+    override val post = floatArrayOf(610f, 1000f, -0.25f, 0.35f)
     override val mood = WingMood(yaw = 0.55f, pitch = 0.62f, sunC = lin(0xFFE9B4, 3.0f), skyC = lin(0x9CC8A8, 0.62f), gndC = lin(0x5C7038, 0.42f), zenith = lin(0x5E9C8E, 0.9f), horizon = lin(0xCFE2B8, 0.95f), glow = lin(0xFFE79A, 1.9f), air = floatArrayOf(0.0040f, 0.0075f, 0f, 1f), clouds = floatArrayOf(0.35f, 0.25f), sea = floatArrayOf(0f, 1f, 0f), expo = 1.0f, grade = floatArrayOf(1.16f, 1.12f, 0.03f, 0.02f))
     override val soil = Soil(lin(0x3E6426), lin(0x7C9438), lin(0x4E5240), lin(0x8E9474), lin(0xF4F8FF), lin(0x8E8A60), lin(0x2C5428), lin(0x86A83C), 900f, 60f, lin(0x123A34), lin(0x4E9A7C)); override val grove = Grove(70, 0.30f, 0.85f); override val water = 0f; override val drift = WingAir.POLLEN
     override fun px(t: Float) = 70f * sin(t * 0.0031f + 1.2f) + 30f * sin(t * 0.0078f); override fun py(t: Float) = 30f + 8f * sin(t * 0.0047f + 2f) + 5f * sin(t * 0.0118f); override fun half(t: Float) = 23f; override fun lift(t: Float) = 11f
@@ -45,6 +46,7 @@ internal class GiantsPlan : WingPlan("giants", 23, 2800f), WingAlive {
 
 /** 3. Les pics de glace : un canyon de neige, une montée à travers les nuages jusqu'au soleil, des murs de glace à faire fondre. */
 internal class PeaksPlan : WingPlan("peaks", 37, 2900f) {
+    override val post = floatArrayOf(1620f, 1810f, 2.75f, 0.35f)
     override val mood = WingMood(yaw = -0.70f, pitch = 0.40f, sunC = lin(0xFFE6C4, 3.5f), skyC = lin(0x88B4F0, 0.86f), gndC = lin(0xA4BCDC, 0.46f), zenith = lin(0x2C66B8, 0.9f), horizon = lin(0xC4DCF2, 1.0f), glow = lin(0xFFD6A0, 1.7f), air = floatArrayOf(0.00105f, 0.0050f, 0f, 1f), clouds = floatArrayOf(0.42f, 0.22f), sea = floatArrayOf(118f, 62f, 0.80f), expo = 0.80f, grade = floatArrayOf(1.14f, 1.14f, 0.025f, 0.045f))
     override val soil = Soil(lin(0x7A8A70), lin(0xA0A890), lin(0x4C5666), lin(0x9AA4B2), lin(0xF2F7FF), lin(0xC8D4E2), lin(0x24463C), lin(0x4A6A50), 2f, 26f, lin(0x1C4A66), lin(0x7CC4DC)); override val grove = Grove(46, 0.6f, 1.5f); override val drift = WingAir.SNOW; override val water = -1.5f
     override fun px(t: Float) = 88f * sin(t * 0.0037f) + 26f * sin(t * 0.0098f + 1f); private fun up(t: Float) = step01(1330f, 1720f, t) * (1f - step01(2010f, 2300f, t)); override fun py(t: Float) = 34f + 7f * sin(t * 0.0061f + 1f) + 176f * up(t)
@@ -67,6 +69,7 @@ internal class PeaksPlan : WingPlan("peaks", 37, 2900f) {
 
 /** 4. La montagne creuse : on entre dans la roche, entre des piliers taillés à facettes, au-dessus d'un fleuve de métal fondu. */
 internal class HallsPlan : WingPlan("halls", 41, 2700f), WingAlive {
+    override val post = floatArrayOf(430f, 800f, 3.14f, 0.28f)
     private val lvl = 60f; private val a0 = 330f; private val a1 = 960f; private val b1 = 1860f; private val c1 = 2220f
     override val mood = WingMood(yaw = 2.75f, pitch = 0.42f, sunC = lin(0xFFB47C, 2.8f), skyC = lin(0x8496D8, 0.95f), gndC = lin(0xFF9A44, 1.15f), zenith = lin(0x1E2C5E, 0.8f), horizon = lin(0xB88494, 0.95f), glow = lin(0xFFB070, 1.0f), air = floatArrayOf(0.0021f, 0.010f, 40f, 1f), clouds = floatArrayOf(0.45f, 0.25f), sea = floatArrayOf(0f, 1f, 0f), expo = 1.12f, stars = 0.35f, grade = floatArrayOf(1.12f, 1.12f, 0.05f, 0.03f))
     override val soil = Soil(lin(0x4A4A3A), lin(0x6A6046), lin(0x56505A), lin(0x9C8C88), lin(0xDCE0F0), lin(0x5A4A40), lin(0x24362C), lin(0x46543A), 330f, 60f, lin(0x40100A), lin(0xFF8A26), 0.97f); override val drift = WingAir.SPARKS; override val water = lvl - 22f
@@ -96,31 +99,32 @@ internal class HallsPlan : WingPlan("halls", 41, 2700f), WingAlive {
 
 /** 5. La cité sous l'orage : la mer noire, les éclairs ; puis le ciel s'ouvre sur une ville claire. */
 internal class StormPlan : WingPlan("storm", 53, 2900f), WingAlive {
+    override val post = floatArrayOf(2330f, 2690f, -0.3f, 0.25f)
     override val mood = WingMood(yaw = 0.48f, pitch = 0.36f, sunC = lin(0xFFE2B0, 3.6f), skyC = lin(0x8CB8EC, 0.80f), gndC = lin(0x6E8088, 0.40f), zenith = lin(0x3A78C8, 0.9f), horizon = lin(0xC8DCEA, 1.0f), glow = lin(0xFFD894, 1.9f), air = floatArrayOf(0.00085f, 0.0050f, 0f, 1f), clouds = floatArrayOf(0.50f, 0.22f), sea = floatArrayOf(130f, 90f, 0.60f), expo = 0.88f, grade = floatArrayOf(1.14f, 1.14f, 0.03f, 0.035f))
     override val soil = Soil(lin(0x4E6C34), lin(0x86924A), lin(0x55565A), lin(0xB4AEA2), lin(0xF4F8FF), lin(0x9A9078), lin(0x2C4A2C), lin(0x667C38), 420f, 70f, lin(0x0C3044), lin(0x3C98A4)); override val grove = Grove(60, 0.5f, 1.2f); override val water = 0f
     override val drift: Int get() = if (wild > 0.35f) WingAir.RAIN else 0
     private val cx = 150f; private val ct = 3010f; private val dx2 = -210f; private val dt2 = 2760f
     override fun px(t: Float) = 64f * sin(t * 0.0034f + 2f) + 24f * sin(t * 0.0083f) ; override fun py(t: Float) = 30f + 8f * sin(t * 0.0056f) + 34f * step01(2450f, 2850f, t); override fun lift(t: Float) = 11f; override fun gust(t: Float) = if (t < 1650f) 7f * noise.n(t * 0.02f, 9f) else 0f
     private fun hill(x: Float, t: Float, hx: Float, ht: Float, r: Float, h: Float): Float { val n = noise; val d = sqrt((x - hx) * (x - hx) + (t - ht) * (t - ht)) + 24f * n.fbm(x * 0.012f, t * 0.012f, 3); val u = sat(1f - d / r); val s = u * 5f; val k = s.toInt(); return h * (k + step01(0.45f, 0.95f, s - k)) / 5f + 6f * step01(0f, 0.2f, u) }
-    override fun ground(x: Float, t: Float): Float { val n = noise; val dx = x - px(t); val left = -(x + 190f + 60f * n.fbm(t * 0.006f, 2f, 3)); val c = n.ridge(x * 0.02f, t * 0.02f, 4); var y = -16f + 5f * n.fbm(x * 0.01f, t * 0.01f, 3); y = max(y, -16f + (82f + 34f * n.n(t * 0.004f, 1f)) * step01(0f, 34f, left + c * 16f) + max(0f, left) * 0.12f + step01(120f, 900f, left) * 380f * n.ridge(x * 0.0018f, t * 0.0018f, 6)); val st = n.n(x * 0.016f + 9f, t * 0.016f); y = max(y, -16f + 95f * step01(0.52f, 0.62f, st + c * 0.05f) * step01(26f, 42f, abs(dx)) * step01(520f, 260f, abs(dx)) * step01(2500f, 2200f, t)); y = max(y, -16f + hill(x, t, cx, ct, 300f, 190f)); y = max(y, -16f + hill(x, t, dx2, dt2, 190f, 120f)); return y - 40f * step01(2700f, 5000f, t) * step01(300f, 800f, abs(x)) }
+    override fun ground(x: Float, t: Float): Float { val n = noise; val dx = x - px(t); val left = -(x + 190f + 60f * n.fbm(t * 0.006f, 2f, 3)); val c = n.ridge(x * 0.02f, t * 0.02f, 4); var y = -16f + 5f * n.fbm(x * 0.01f, t * 0.01f, 3); y = max(y, -16f + (82f + 34f * n.n(t * 0.004f, 1f)) * step01(0f, 34f, left + c * 16f) + max(0f, left) * 0.12f + step01(120f, 900f, left) * 380f * n.ridge(x * 0.0018f, t * 0.0018f, 6)); val st = n.n(x * 0.016f + 9f, t * 0.016f); y = max(y, -16f + 95f * step01(0.52f, 0.64f, st + c * 0.05f).let { it * it } * step01(26f, 42f, abs(dx)) * step01(520f, 260f, abs(dx)) * step01(2500f, 2200f, t)); y = max(y, -16f + hill(x, t, cx, ct, 300f, 190f)); y = max(y, -16f + hill(x, t, dx2, dt2, 190f, 120f)); return y - 40f * step01(2700f, 5000f, t) * step01(300f, 800f, abs(x)) }
     override fun wood(x: Float, t: Float, y: Float, flat: Float) = if (y < 8f || y > 260f) 0f else step01(0.82f, 0.94f, flat) * step01(-0.05f, 0.2f, noise.fbm(x * 0.014f, t * 0.014f, 3)) * (if (t > 2400f && x > -330f) 0.35f else 0.9f); override fun leafy(x: Float, t: Float, y: Float) = 0.6f
     private val torches = ArrayList<Int>()
     override fun furnish(land: Land, set: WingSet) {
         for ((i, t) in floatArrayOf(360f, 900f, 1330f, 1960f).withIndex()) set.put(set.row(WingWorks.arch("cliff", 0xB4AA9A, Mat.ROCK), 1600f), px(t), py(t) + 5f, -t, 0.2f * (i % 3 - 1), 1.2f)
         for ((i, t) in floatArrayOf(300f, 520f, 760f, 1060f, 1260f, 1500f, 1720f, 1900f, 2200f, 2400f).withIndex()) post(set, torches, t, if (i % 2 == 0) 14f else -14f)
         val sl = FloatArray(2); val kinds = arrayOf(WingKit.house(), WingKit.tower(), WingKit.pavilion())
-        fun town(hx: Float, ht: Float, r: Float, n: Int, s0: Int) { for (i in 0 until n) { val a = i * 2.39996f; val d = r * sqrt((i + 0.5f) / n); val x = hx + cos(a) * d; val t = ht + sin(a) * d; val y = land.at(x, t); land.slope(x, t, sl); if (y < 5f || abs(sl[0]) + abs(sl[1]) > 0.50f || abs(x - px(length)) < 24f && abs(t - length) < 34f) continue; val k = chance(i, s0); set.put(set.row(kinds[if (k < 0.62f) 0 else if (k < 0.90f) 1 else 2], 2600f), x, y + (if (k > 0.62f) 1.5f else 0.8f), -t, chance(i, s0 + 1) * TAU_F, 1.0f + 0.5f * chance(i, s0 + 2)) } }
+        fun town(hx: Float, ht: Float, r: Float, n: Int, s0: Int) { for (i in 0 until n) { val a = i * 2.39996f; val d = r * sqrt((i + 0.5f) / n); val x = hx + cos(a) * d; val t = ht + sin(a) * d; val y = land.at(x, t); land.slope(x, t, sl); if (y < 5f || abs(sl[0]) + abs(sl[1]) > 0.50f || set.splash(x, t, 19f) || abs(x - px(length)) < 24f && abs(t - length) < 34f) continue; val k = chance(i, s0); set.put(set.row(kinds[if (k < 0.62f) 0 else if (k < 0.90f) 1 else 2], 2600f), x, y + (if (k > 0.62f) 1.5f else 0.8f), -t, chance(i, s0 + 1) * TAU_F, 1.0f + 0.5f * chance(i, s0 + 2)) } }
+        for (i in 0 until 5) { val t = 2820f + i * 40f; val x = set.rim(land, t, 1f, 60f); if (!x.isNaN()) set.cascade(land, x + 5f, t, -1f, 0f, 24f, 0f) }
         town(cx, ct, 285f, 330, 60); town(dx2, dt2, 180f, 130, 70)
         for ((i, q) in arrayOf(floatArrayOf(cx + 6f, ct, 1.25f), floatArrayOf(cx + 70f, ct + 58f, 0.85f), floatArrayOf(cx - 58f, ct + 74f, 0.75f), floatArrayOf(cx + 96f, ct - 64f, 0.7f), floatArrayOf(dx2, dt2, 0.85f), floatArrayOf(dx2 - 52f, dt2 + 44f, 0.6f)).withIndex()) set.put(set.row(WingWorks.keep(), 4200f), q[0], land.at(q[0], q[1]) + 3f, -q[1], i * 0.9f, q[2])
         val by = 92f; val bt = 2690f; set.put(set.row(WingKit.bridge(330f, 40f, 3.4f), 3000f), (cx + dx2) / 2f + 12f, by, -bt)
-        for (i in 0 until 5) { val t = 2820f + i * 40f; val x = set.rim(land, t, 1f, 60f); if (!x.isNaN()) set.cascade(land, x + 5f, t, -1f, 0f, 24f, 0f) }
         for (i in 0 until 16) { val t = 2180f + i * 44f; val s = if (i % 2 == 0) 1f else -1f; val x = px(t) + s * (36f + 60f * chance(i, 81)); if (land.at(x, t) < -3f) set.put(set.row(WingWorks.boat(), 1600f), x, 0.4f, -t, chance(i, 82) * TAU_F, 1.2f) }
         WingFinish.perch(set, land, length)
     }
     override fun script(c: Course, set: WingSet) { c.fires(set, torches); c.gateAt += listOf(640f, 1610f, 2300f); c.drafts += Draft(1180f, 7f, 0f, 9f); c.moments += 1660f }
     // l'orage : lumière d'ardoise, pluie, éclairs ; il se déchire vers t = 1700
     private var wild = 1f; private var next = 3f; private var bolt = 9f; private var bx = 0f; private var bt0 = 0f; private var bk = 0f; private var ready = false; private val keep = ArrayList<Pair<FloatArray, FloatArray>>(); private val dark = ArrayList<FloatArray>(); private var expo0 = 0f
-    override fun begin(s: WingSim, stage: WingStage) { if (!ready) { ready = true; expo0 = mood.expo; val m = mood; for ((a, b) in listOf(m.sunC to lin(0xA8BCD4, 0.85f), m.skyC to lin(0x6E86A0, 0.62f), m.gndC to lin(0x3A4A54, 0.40f), m.zenith to lin(0x28343F, 0.75f), m.horizon to lin(0x6C8490, 0.62f), m.glow to lin(0xA8B8C0, 0.4f), m.air to floatArrayOf(0.0022f, 0.0036f, 0f, 1f), m.clouds to floatArrayOf(0.98f, 0.30f), m.sea to floatArrayOf(96f, 110f, 0.98f))) { keep += a to a.copyOf(); dark += b } }; wild = 1f; paint(1f); next = 2.5f }
+    override fun begin(s: WingSim, stage: WingStage) { if (!ready) { ready = true; expo0 = mood.expo; val m = mood; for ((a, b) in listOf(m.sunC to lin(0xA8BCD4, 0.85f), m.skyC to lin(0x6E86A0, 0.62f), m.gndC to lin(0x3A4A54, 0.40f), m.zenith to lin(0x28343F, 0.75f), m.horizon to lin(0x6C8490, 0.62f), m.glow to lin(0xA8B8C0, 0.4f), m.air to floatArrayOf(0.0022f, 0.0036f, 0f, 1f), m.clouds to floatArrayOf(0.98f, 0.30f), m.sea to floatArrayOf(96f, 110f, 0.98f))) { keep += a to a.copyOf(); dark += b } }; wild = if (s.show) 0f else 1f; paint(wild); next = 2.5f }
     private fun paint(k: Float) { for ((i, p) in keep.withIndex()) for (j in p.first.indices) p.first[j] = mix(p.second[j], dark[i][j], k); mood.expo = mix(expo0, 1.22f, k) }
     override fun live(s: WingSim, stage: WingStage, dt: Float) {
         val w = if (s.show) 0f else 1f - step01(1640f, 2080f, s.t); if (abs(w - wild) > 0.002f) { wild = approach(wild, w, 1.4f, dt); paint(wild) }; stage.wet = wild * 0.9f; stage.near = 0.4f * (1f - wild); bolt += dt; next -= dt
@@ -131,6 +135,7 @@ internal class StormPlan : WingPlan("storm", 53, 2900f), WingAlive {
 
 /** 6. Le port du soir : mer d'or, voiliers, phare, maisons claires sur les collines. */
 internal class HarbourPlan : WingPlan("harbour", 61, 2700f), WingAlive {
+    override val post = floatArrayOf(2135f, 2560f, -0.45f, 0.35f)
     override val mood = WingMood(yaw = 0.16f, pitch = 0.115f, sunC = lin(0xFFA860, 3.3f), skyC = lin(0xA494C8, 0.66f), gndC = lin(0xA07060, 0.40f), zenith = lin(0x3E5AA0, 0.85f), horizon = lin(0xFFB684, 1.0f), glow = lin(0xFF9E50, 1.7f), air = floatArrayOf(0.00095f, 0.0060f, 0f, 1f), clouds = floatArrayOf(0.62f, 0.24f), sea = floatArrayOf(0f, 1f, 0f), expo = 0.92f, grade = floatArrayOf(1.16f, 1.12f, 0.045f, 0.035f))
     override val soil = Soil(lin(0x5C6C30), lin(0xA09444), lin(0x6A5850), lin(0xC0A488), lin(0xFFF4EC), lin(0xC8AC80), lin(0x3A5028), lin(0x8A8834), 900f, 60f, lin(0x123A50), lin(0x58A8A8)); override val grove = Grove(80, 0.45f, 1.15f); override val water = 0f
     override fun px(t: Float) = 76f * sin(t * 0.0029f + 0.6f) + 30f * sin(t * 0.0071f + 2f); override fun py(t: Float) = 27f + 8f * sin(t * 0.0052f + 1f); override fun lift(t: Float) = 11f; override fun half(t: Float) = 23f
@@ -159,8 +164,9 @@ internal class HarbourPlan : WingPlan("harbour", 61, 2700f), WingAlive {
 
 /** 7. Le grand volcan : orgues de basalte, fleuve de lave, braises ; au bout, la montagne gronde. */
 internal class FirePlan : WingPlan("fire", 71, 2800f), WingAlive {
-    override val mood = WingMood(yaw = -0.35f, pitch = 0.16f, sunC = lin(0xFF9A5A, 1.9f), skyC = lin(0x8A84C0, 0.95f), gndC = lin(0xFF6A26, 0.95f), zenith = lin(0x2A2A4C, 0.85f), horizon = lin(0x9C5A6C, 0.80f), glow = lin(0xFF8A40, 1.0f), air = floatArrayOf(0.0010f, 0.0050f, 0f, 1f), clouds = floatArrayOf(0.80f, 0.28f), sea = floatArrayOf(0f, 1f, 0f), expo = 1.04f, grade = floatArrayOf(1.12f, 1.14f, 0.045f, 0.03f))
-    override val soil = Soil(lin(0x3C3634), lin(0x544A42), lin(0x2E2A2C), lin(0x6E6058), lin(0xE8E0DC), lin(0x4A342C), lin(0x2A2A24), lin(0x3E3A2C), 1500f, 60f, lin(0x40100A), lin(0xFF7A20), 1f); override val drift = WingAir.EMBERS; override val water = 0f
+    override val post = floatArrayOf(2250f, 2470f, 3.05f, 0.28f)
+    override val mood = WingMood(yaw = -0.35f, pitch = 0.16f, sunC = lin(0xFF9A5A, 1.9f), skyC = lin(0x9A90C8, 1.35f), gndC = lin(0xFF6A26, 1.15f), zenith = lin(0x2A2A4C, 0.85f), horizon = lin(0x9C5A6C, 0.80f), glow = lin(0xFF8A40, 1.0f), air = floatArrayOf(0.0010f, 0.0050f, 0f, 1f), clouds = floatArrayOf(0.80f, 0.28f), sea = floatArrayOf(0f, 1f, 0f), expo = 1.04f, grade = floatArrayOf(1.12f, 1.14f, 0.045f, 0.03f))
+    override val soil = Soil(lin(0x4C4442), lin(0x6A5E54), lin(0x423A3C), lin(0x8A786C), lin(0xE8E0DC), lin(0x4A342C), lin(0x2A2A24), lin(0x3E3A2C), 1500f, 60f, lin(0x40100A), lin(0xFF7A20), 1f); override val drift = WingAir.EMBERS; override val water = 0f
     private val vx = 40f; private val vt = 4050f; private fun river(t: Float) = px(t) + 12f * sin(t * 0.012f)
     override fun px(t: Float) = 72f * sin(t * 0.0033f + 0.9f) + 26f * sin(t * 0.0090f); override fun py(t: Float) = 31f + 8f * sin(t * 0.0058f) + 14f * step01(2350f, 2750f, t); override fun half(t: Float) = 20f; override fun lift(t: Float) = 10f
     override fun ground(x: Float, t: Float): Float { val n = noise; val dx = x - px(t); val c = n.ridge(x * 0.017f, t * 0.017f, 4); val d = abs(dx) + 26f * n.fbm(x * 0.011f, t * 0.011f, 3); val bed = abs(x - river(t)) + 9f * n.n(x * 0.03f, t * 0.03f); val w = 38f + 24f * (0.5f + 0.5f * sin(t * 0.0052f)); var y = 3f + 3f * n.fbm(x * 0.03f, t * 0.03f, 3) - 9f * (1f - step01(13f, 26f, bed)); y += (56f + 26f * n.n(t * 0.005f, 7f)) * step01(w, w + 22f, d + c * 10f); y += step01(w + 40f, w + 480f, d) * 300f * n.ridge(x * 0.0021f, t * 0.0021f, 6)
@@ -187,6 +193,7 @@ internal class FirePlan : WingPlan("fire", 71, 2800f), WingAlive {
 
 /** 8. La nuit des îles : l'aurore, des îles qui flottent au-dessus des nuages, des lanternes, et de grandes baleines. */
 internal class IslesPlan : WingPlan("isles", 83, 2900f), WingAlive {
+    override val post = floatArrayOf(860f, 1300f, 2.6f, 0.4f)
     override val mood = WingMood(yaw = -0.50f, pitch = 0.52f, sunC = lin(0xA8C4FF, 1.35f), skyC = lin(0x5674C8, 0.62f), gndC = lin(0x4A5C98, 0.45f), zenith = lin(0x0C1638, 0.75f), horizon = lin(0x3A5A94, 0.62f), glow = lin(0x9CC0FF, 0.7f), air = floatArrayOf(0.00095f, 0.0030f, 0f, 1f), clouds = floatArrayOf(0.30f, 0.20f), sea = floatArrayOf(-62f, 78f, 0.92f), expo = 1.28f, night = 1f, aurora = 1f, stars = 1f, grade = floatArrayOf(1.14f, 1.08f, 0.01f, 0.05f))
     override val soil = Soil(lin(0x4E7040), lin(0x7C9458), lin(0x54546A), lin(0x9C98A8), lin(0xE8F0FF), lin(0x8A8A90), lin(0x2A4A3A), lin(0x5C8058), 2000f, 60f, lin(0x0E2A44), lin(0x3FA79A)); override val airy = true; override val drift = WingAir.FIREFLIES
     override fun px(t: Float) = 80f * sin(t * 0.0032f) + 34f * sin(t * 0.0076f + 1f); override fun py(t: Float) = 66f + 16f * sin(t * 0.0041f) + 9f * sin(t * 0.0103f); override fun half(t: Float) = 25f; override fun lift(t: Float) = 14f; override fun ground(x: Float, t: Float) = -420f; override fun perchY() = py(length) - 6f

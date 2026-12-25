@@ -40,11 +40,10 @@ internal class Land(val plan: WingPlan) {
     val hBuf: FloatBuffer; val farBuf: FloatBuffer
     /** Pente (x, z), creux, part de soleil. */
     val nBuf: ByteBuffer = direct(NX * NT * 4); val farN: ByteBuffer = direct(FX * FT * 4)
-    /** Les arbres, rangés par carré de 64 m ; [first] : début de chaque carré. */
+    /** Les arbres : tous les sapins, puis tous les feuillus, chaque fois rangés par carré de 64 m ; [first] : début de chaque carré, par sorte. Des carrés voisins se suivent : ils partent en un seul dessin. */
     var trees = FloatArray(0); private set
     private val halves = IntArray(TX * TT)
     /** Où commencent les arbres à feuilles du carré [id]. */
-    fun split(id: Int) = first[id] + halves[id]
     /** Les ouvrages, les cascades, les feux. */
     val set = WingSet(); val course = Course(plan, this)
     // hauteurs extrêmes par carré de 128 m, puis de plus en plus grand
@@ -66,7 +65,7 @@ internal class Land(val plan: WingPlan) {
         pyr += a; pyrW += w
         while (w > 2) { val b = FloatArray(w * n / 2); for (j in 0 until n / 2) for (i in 0 until w / 2) { var lo = 1e9f; var hi = -1e9f; for (q in 0..1) for (r in 0..1) { val o = ((j * 2 + q) * w + i * 2 + r) * 2; lo = min(lo, a[o]); hi = max(hi, a[o + 1]) }; b[(j * (w / 2) + i) * 2] = lo; b[(j * (w / 2) + i) * 2 + 1] = hi }; w /= 2; n /= 2; a = b; pyr += a; pyrW += w }
     }
-    val first = IntArray(TX * TT + 1); val tileLo = FloatArray(TX * TT); val tileHi = FloatArray(TX * TT)
+    val first = Array(2) { IntArray(TX * TT + 1) }; val tileLo = FloatArray(TX * TT); val tileHi = FloatArray(TX * TT)
 
     init {
         rows(NT) { j -> val t = T0 + j * CELL; for (i in 0 until NX) h[j * NX + i] = plan.ground(X0 + i * CELL, t) }
@@ -159,8 +158,8 @@ internal class Land(val plan: WingPlan) {
             lists[id] = r
         } }
         for ((i, e) in plan.groves().withIndex()) { val a = ((e[0] - X0) / TILE).toInt(); val b = ((e[2] - T0) / TILE).toInt(); if (a !in 0 until TX || b !in 0 until TT) continue; val id = b * TX + a; val l = lists[id]!!; val one = floatArrayOf(e[0], e[1], -e[2], e[3], chance(i, 41) * TAU_F, e[4], chance(i, 42), chance(i, 43)); if (e[4] < 0.5f) { lists[id] = one + l; halves[id]++ } else lists[id] = l + one; tileLo[id] = min(tileLo[id], e[1]); tileHi[id] = max(tileHi[id], e[1] + e[3] * 14f) }
-        var s = 0; for (i in lists.indices) { first[i] = s; s += lists[i]!!.size / TREE }; first[TX * TT] = s
-        trees = FloatArray(s * TREE); for (i in lists.indices) System.arraycopy(lists[i]!!, 0, trees, first[i] * TREE, lists[i]!!.size)
+        var s = 0; for (k in 0..1) { for (i in lists.indices) { first[k][i] = s; s += if (k == 0) halves[i] else lists[i]!!.size / TREE - halves[i] }; first[k][TX * TT] = s }
+        trees = FloatArray(s * TREE); for (i in lists.indices) { val l = lists[i]!!; val h = halves[i] * TREE; System.arraycopy(l, 0, trees, first[0][i] * TREE, h); System.arraycopy(l, h, trees, first[1][i] * TREE, l.size - h) }
     }
 }
 
@@ -215,6 +214,8 @@ internal abstract class WingPlan(val id: String, val seed: Int, val length: Floa
     open fun lift(t: Float) = 9f
     /** Rafale de côté (m/s). */
     open fun gust(t: Float) = 0f
+    /** Le menu : tronçon survolé lentement (début, fin), angle de la caméra autour du dragon (0 : derrière, pi : devant), et son balancement. */
+    open val post = floatArrayOf(200f, 640f, 2.95f, 0.30f)
     /** Dessus du perchoir. */
     open fun perchY() = py(length) - 6f
     /** Portes de lumière au lieu d'arches de pierre (rien dessous pour les porter). */
