@@ -48,7 +48,7 @@ internal class WingStage {
     @Volatile var wet = 0f; @Volatile var near = 0f
     /** Petit fondu entre deux pays. */
     private var swap = 0f; private var wasRing = 0; private var wasLight = 0
-    private fun adopt(s: WingSim) { wet = 0f; near = 0f; for (h in s.land.set.hearths) { h.lit = h.lit0; h.glow = h.lit0 }; for (q in s.targets) q.row?.size(q.at, q.full); land = s.land; sim = s; fx.clear(); air = WingAir(s, this); camSet = false; lead = 0f; palOn = 0f; val d = dragon; if (d != null) { d.land = 0f; d.shake = 0f; d.joy = 0f; d.fire = 0f }; orbit = 0f; wasRing = 0; wasLight = 0; if (ready === s) ready = null }
+    private fun adopt(s: WingSim) { wet = 0f; near = 0f; for (h in s.land.set.hearths) { h.lit = h.lit0; h.glow = h.lit0 }; for (q in s.targets) q.row?.size(q.at, q.full); land = s.land; if (!s.show) s.hands = false; sim = s; fx.clear(); air = WingAir(s, this); camSet = false; lead = 0f; palOn = 0f; val d = dragon; if (d != null) { d.land = 0f; d.shake = 0f; d.joy = 0f; d.fire = 0f }; orbit = 0f; wasRing = 0; wasLight = 0; if (ready === s) ready = null }
     var air: WingAir? = null; private set
 
     // ------------------------------------------------------------------ une image

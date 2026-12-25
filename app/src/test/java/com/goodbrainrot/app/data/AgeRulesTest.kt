@@ -126,5 +126,6 @@ class AgeRulesTest {
     fun game_defaults_by_age() {
         assertEquals(listOf(0, 0, 1), AgeBand.CHOICES.map { AgeRules.of(it).vroumDifficulty })
         assertEquals(listOf(60, 30, 30), AgeBand.CHOICES.map { AgeRules.of(it).arcadeSeconds })
+        assertEquals(listOf(0, 1, 2), AgeBand.CHOICES.map { AgeRules.of(it).broom })
     }
 }

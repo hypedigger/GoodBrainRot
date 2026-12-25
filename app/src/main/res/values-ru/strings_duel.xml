@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- « Soleil contre Lune » : le duel sur un seul écran (ui/duel) -->
+<resources>
+    <string name="activity_duel">Солнце против Луны</string>
+    <string name="place_duel">Солнце и Луна</string>
+    <string name="duel_sun">Солнце</string>
+    <string name="duel_moon">Луна</string>
+    <string name="duel_age">Сколько тебе лет?</string>
+    <string name="duel_years">лет</string>
+    <string name="duel_ready">Готов!</string>
+    <string name="duel_ages">Возраст</string>
+    <string name="duel_waves">Отправлено волн</string>
+    <string name="duel_odd">Найди лишнее!</string>
+    <string name="duel_intro">Положите телефон между собой и сядьте лицом друг к другу. Послушай и нажми на правильный ответ. Кто быстрее, тот отправит волну на другую сторону!</string>
+    <string name="duel_sun_wins">Солнце победило! Вы оба молодцы!</string>
+    <string name="duel_moon_wins">Луна победила! Вы оба молодцы!</string>
+</resources>

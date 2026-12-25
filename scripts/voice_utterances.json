@@ -5480,6 +5480,26 @@
   "lang": "en",
   "voice": "soft",
   "kind": "name",
+  "text": "The bell",
+  "say": "The bell.",
+  "sources": [
+   "marble_p_bell"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
+  "text": "The bend",
+  "say": "The bend.",
+  "sources": [
+   "marble_p_turn"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
   "text": "The big stairs",
   "say": "The big stairs.",
   "sources": [
@@ -5510,10 +5530,30 @@
   "lang": "en",
   "voice": "soft",
   "kind": "name",
+  "text": "The bucket",
+  "say": "The bucket.",
+  "sources": [
+   "marble_p_bucket"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
   "text": "The castle",
   "say": "The castle.",
   "sources": [
    "cube_plan_castle"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
+  "text": "The dominoes",
+  "say": "The dominoes.",
+  "sources": [
+   "marble_p_domino"
   ]
  },
  {
@@ -5540,10 +5580,30 @@
   "lang": "en",
   "voice": "soft",
   "kind": "name",
+  "text": "The funnel",
+  "say": "The funnel.",
+  "sources": [
+   "marble_p_funnel"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
   "text": "The giraffe",
   "say": "The giraffe.",
   "sources": [
    "mu_giraffe"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
+  "text": "The glass tube",
+  "say": "The glass tube.",
+  "sources": [
+   "marble_p_tube"
   ]
  },
  {
@@ -5610,6 +5670,26 @@
   "lang": "en",
   "voice": "soft",
   "kind": "name",
+  "text": "The jump",
+  "say": "The jump.",
+  "sources": [
+   "marble_p_jump"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
+  "text": "The lift",
+  "say": "The lift.",
+  "sources": [
+   "marble_p_lift"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
   "text": "The lion",
   "say": "The lion.",
   "sources": [
@@ -5630,10 +5710,40 @@
   "lang": "en",
   "voice": "soft",
   "kind": "name",
+  "text": "The long rail",
+  "say": "The long rail.",
+  "sources": [
+   "marble_p_long"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
+  "text": "The loop",
+  "say": "The loop.",
+  "sources": [
+   "marble_p_loop"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
   "text": "The lungs",
   "say": "The lungs.",
   "sources": [
    "body_lungs"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
+  "text": "The marble tower",
+  "say": "The marble tower.",
+  "sources": [
+   "marble_p_start"
   ]
  },
  {
@@ -5660,6 +5770,16 @@
   "lang": "en",
   "voice": "soft",
   "kind": "name",
+  "text": "The peg",
+  "say": "The peg.",
+  "sources": [
+   "marble_p_peg"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
   "text": "The polar bear",
   "say": "The polar bear.",
   "sources": [
@@ -5674,6 +5794,56 @@
   "say": "The pyramid.",
   "sources": [
    "cube_plan_pyramid"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
+  "text": "The seesaw",
+  "say": "The seesaw.",
+  "sources": [
+   "marble_p_seesaw"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
+  "text": "The sleeping marble",
+  "say": "The sleeping marble.",
+  "sources": [
+   "marble_p_gate"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
+  "text": "The slide",
+  "say": "The slide.",
+  "sources": [
+   "marble_p_ramp"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
+  "text": "The small rail",
+  "say": "The small rail.",
+  "sources": [
+   "marble_p_rail"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
+  "text": "The spiral",
+  "say": "The spiral.",
+  "sources": [
+   "marble_p_spiral"
   ]
  },
  {
@@ -5700,6 +5870,16 @@
   "lang": "en",
   "voice": "soft",
   "kind": "name",
+  "text": "The switch",
+  "say": "The switch.",
+  "sources": [
+   "marble_p_split"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
   "text": "The tiger",
   "say": "The tiger.",
   "sources": [
@@ -5720,10 +5900,50 @@
   "lang": "en",
   "voice": "soft",
   "kind": "name",
+  "text": "The trampoline",
+  "say": "The trampoline.",
+  "sources": [
+   "marble_p_tramp"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
   "text": "The wall",
   "say": "The wall.",
   "sources": [
    "cube_plan_wall"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
+  "text": "The windmill",
+  "say": "The windmill.",
+  "sources": [
+   "marble_p_mill"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
+  "text": "The xylophone bar",
+  "say": "The xylophone bar.",
+  "sources": [
+   "marble_p_bar"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
+  "text": "The xylophone stairs",
+  "say": "The xylophone stairs.",
+  "sources": [
+   "marble_p_chimes"
   ]
  },
  {
@@ -8755,6 +8975,606 @@
   "lang": "en",
   "voice": "soft",
   "kind": "prompt",
+  "text": "1 plus 2?",
+  "say": "One plus two?",
+  "sources": [
+   "broom_say_plus:1,2"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "10 minus 5?",
+  "say": "Ten minus five?",
+  "sources": [
+   "broom_say_minus:10,5"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "10 plus 4?",
+  "say": "Ten plus four?",
+  "sources": [
+   "broom_say_plus:10,4"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "10 plus 7?",
+  "say": "Ten plus seven?",
+  "sources": [
+   "broom_say_plus:10,7"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "10 plus how many makes 13?",
+  "say": "Ten plus how many makes thirteen?",
+  "sources": [
+   "broom_say_hole:10,13"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "10 plus how many makes 15?",
+  "say": "Ten plus how many makes fifteen?",
+  "sources": [
+   "broom_say_hole:10,15"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "11 minus 2?",
+  "say": "Eleven minus two?",
+  "sources": [
+   "broom_say_minus:11,2"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "12 minus 4?",
+  "say": "Twelve minus four?",
+  "sources": [
+   "broom_say_minus:12,4"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "12 minus 6?",
+  "say": "Twelve minus six?",
+  "sources": [
+   "broom_say_minus:12,6"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "12 plus 3?",
+  "say": "Twelve plus three?",
+  "sources": [
+   "broom_say_plus:12,3"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "12 plus how many makes 15?",
+  "say": "Twelve plus how many makes fifteen?",
+  "sources": [
+   "broom_say_hole:12,15"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "13 minus 3?",
+  "say": "Thirteen minus three?",
+  "sources": [
+   "broom_say_minus:13,3"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "14 minus 7?",
+  "say": "Fourteen minus seven?",
+  "sources": [
+   "broom_say_minus:14,7"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "15 minus 5?",
+  "say": "Fifteen minus five?",
+  "sources": [
+   "broom_say_minus:15,5"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "15 plus 5?",
+  "say": "Fifteen plus five?",
+  "sources": [
+   "broom_say_plus:15,5"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "15 plus how many makes 20?",
+  "say": "Fifteen plus how many makes twenty?",
+  "sources": [
+   "broom_say_hole:15,20"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "16 minus 8?",
+  "say": "Sixteen minus eight?",
+  "sources": [
+   "broom_say_minus:16,8"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "17 minus 3?",
+  "say": "Seventeen minus three?",
+  "sources": [
+   "broom_say_minus:17,3"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "18 minus 9?",
+  "say": "Eighteen minus nine?",
+  "sources": [
+   "broom_say_minus:18,9"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "2 plus 1?",
+  "say": "Two plus one?",
+  "sources": [
+   "broom_say_plus:2,1"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "2 plus 2?",
+  "say": "Two plus two?",
+  "sources": [
+   "broom_say_plus:2,2"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "20 minus 10?",
+  "say": "Twenty minus ten?",
+  "sources": [
+   "broom_say_minus:20,10"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "3 minus 1?",
+  "say": "Three minus one?",
+  "sources": [
+   "broom_say_minus:3,1"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "3 plus 1?",
+  "say": "Three plus one?",
+  "sources": [
+   "broom_say_plus:3,1"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "3 plus 2?",
+  "say": "Three plus two?",
+  "sources": [
+   "broom_say_plus:3,2"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "3 plus 3?",
+  "say": "Three plus three?",
+  "sources": [
+   "broom_say_plus:3,3"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "4 minus 1?",
+  "say": "Four minus one?",
+  "sources": [
+   "broom_say_minus:4,1"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "4 minus 2?",
+  "say": "Four minus two?",
+  "sources": [
+   "broom_say_minus:4,2"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "4 plus 1?",
+  "say": "Four plus one?",
+  "sources": [
+   "broom_say_plus:4,1"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "4 plus 2?",
+  "say": "Four plus two?",
+  "sources": [
+   "broom_say_plus:4,2"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "4 plus 3?",
+  "say": "Four plus three?",
+  "sources": [
+   "broom_say_plus:4,3"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "4 plus 4?",
+  "say": "Four plus four?",
+  "sources": [
+   "broom_say_plus:4,4"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "5 minus 1?",
+  "say": "Five minus one?",
+  "sources": [
+   "broom_say_minus:5,1"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "5 minus 2?",
+  "say": "Five minus two?",
+  "sources": [
+   "broom_say_minus:5,2"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "5 plus 1?",
+  "say": "Five plus one?",
+  "sources": [
+   "broom_say_plus:5,1"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "5 plus 2?",
+  "say": "Five plus two?",
+  "sources": [
+   "broom_say_plus:5,2"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "5 plus 3?",
+  "say": "Five plus three?",
+  "sources": [
+   "broom_say_plus:5,3"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "5 plus 5?",
+  "say": "Five plus five?",
+  "sources": [
+   "broom_say_plus:5,5"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "5 plus how many makes 7?",
+  "say": "Five plus how many makes seven?",
+  "sources": [
+   "broom_say_hole:5,7"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "5 plus how many makes 8?",
+  "say": "Five plus how many makes eight?",
+  "sources": [
+   "broom_say_hole:5,8"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "6 minus 3?",
+  "say": "Six minus three?",
+  "sources": [
+   "broom_say_minus:6,3"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "6 plus 2?",
+  "say": "Six plus two?",
+  "sources": [
+   "broom_say_plus:6,2"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "6 plus 6?",
+  "say": "Six plus six?",
+  "sources": [
+   "broom_say_plus:6,6"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "6 plus how many makes 10?",
+  "say": "Six plus how many makes ten?",
+  "sources": [
+   "broom_say_hole:6,10"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "7 minus 2?",
+  "say": "Seven minus two?",
+  "sources": [
+   "broom_say_minus:7,2"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "7 plus 3?",
+  "say": "Seven plus three?",
+  "sources": [
+   "broom_say_plus:7,3"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "7 plus 5?",
+  "say": "Seven plus five?",
+  "sources": [
+   "broom_say_plus:7,5"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "7 plus how many makes 10?",
+  "say": "Seven plus how many makes ten?",
+  "sources": [
+   "broom_say_hole:7,10"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "7 plus how many makes 14?",
+  "say": "Seven plus how many makes fourteen?",
+  "sources": [
+   "broom_say_hole:7,14"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "8 minus 4?",
+  "say": "Eight minus four?",
+  "sources": [
+   "broom_say_minus:8,4"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "8 plus 3?",
+  "say": "Eight plus three?",
+  "sources": [
+   "broom_say_plus:8,3"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "8 plus 4?",
+  "say": "Eight plus four?",
+  "sources": [
+   "broom_say_plus:8,4"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "8 plus 8?",
+  "say": "Eight plus eight?",
+  "sources": [
+   "broom_say_plus:8,8"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "8 plus how many makes 10?",
+  "say": "Eight plus how many makes ten?",
+  "sources": [
+   "broom_say_hole:8,10"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "8 plus how many makes 12?",
+  "say": "Eight plus how many makes twelve?",
+  "sources": [
+   "broom_say_hole:8,12"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "9 minus 3?",
+  "say": "Nine minus three?",
+  "sources": [
+   "broom_say_minus:9,3"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "9 plus 2?",
+  "say": "Nine plus two?",
+  "sources": [
+   "broom_say_plus:9,2"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "9 plus 5?",
+  "say": "Nine plus five?",
+  "sources": [
+   "broom_say_plus:9,5"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "9 plus 9?",
+  "say": "Nine plus nine?",
+  "sources": [
+   "broom_say_plus:9,9"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "9 plus how many makes 11?",
+  "say": "Nine plus how many makes eleven?",
+  "sources": [
+   "broom_say_hole:9,11"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "A big whale comes up to say hello.",
   "say": "A big whale comes up to say hello.",
   "sources": [
@@ -9209,6 +10029,16 @@
   "say": "Bring the eggs down to the baskets!",
   "sources": [
    "jelly_say_egg"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Bring the marble to the bucket.",
+  "say": "Bring the marble to the bucket.",
+  "sources": [
+   "marble_help_puzzle"
   ]
  },
  {
@@ -9689,6 +10519,16 @@
   "say": "Find the mommy!",
   "sources": [
    "find_mama"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Find the odd one out!",
+  "say": "Find the odd one out!",
+  "sources": [
+   "duel_odd"
   ]
  },
  {
@@ -11175,6 +12015,16 @@
   "lang": "en",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Make the notes ring, then reach the bucket.",
+  "say": "Make the notes ring, then reach the bucket.",
+  "sources": [
+   "marble_help_notes"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Make the water green!",
   "say": "Make the water green!",
   "sources": [
@@ -11419,6 +12269,16 @@
   "say": "Nobody knows what colour it was, or what sound it made.",
   "sources": [
    "mu_trex_body"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Not yet. Move a piece and try again.",
+  "say": "Not yet. Move a piece and try again.",
+  "sources": [
+   "marble_retry"
   ]
  },
  {
@@ -11845,6 +12705,16 @@
   "lang": "en",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Place the pieces on the board, then release the marbles.",
+  "say": "Place the pieces on the board, then release the marbles.",
+  "sources": [
+   "marble_help_build"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Pop the balloons!",
   "say": "Pop the balloons!",
   "sources": [
@@ -11879,6 +12749,16 @@
   "say": "Put each one in the right basket!",
   "sources": [
    "little_say_family"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Put the phone flat between you, and sit face to face. Listen, then touch the right answer. The quickest one sends a wave to the other side!",
+  "say": "Put the phone flat between you, and sit face to face. Listen, then touch the right answer. The quickest one sends a wave to the other side!",
+  "sources": [
+   "duel_intro"
   ]
  },
  {
@@ -12215,6 +13095,16 @@
   "lang": "en",
   "voice": "soft",
   "kind": "prompt",
+  "text": "The Moon wins! Well done, both of you!",
+  "say": "The Moon wins! Well done, both of you!",
+  "sources": [
+   "duel_moon_wins"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "The Parcel at the End of the Sea",
   "say": "The Parcel at the End of the Sea.",
   "sources": [
@@ -12239,6 +13129,16 @@
   "say": "The Sun is a star. It gives us light and warmth.",
   "sources": [
    "space_say_sun"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "The Sun wins! Well done, both of you!",
+  "say": "The Sun wins! Well done, both of you!",
+  "sources": [
+   "duel_sun_wins"
   ]
  },
  {
@@ -17492,6 +18392,26 @@
   "lang": "es",
   "voice": "soft",
   "kind": "name",
+  "text": "El ascensor",
+  "say": "El ascensor.",
+  "sources": [
+   "marble_p_lift"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
+  "text": "El balancín",
+  "say": "El balancín.",
+  "sources": [
+   "marble_p_seesaw"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
   "text": "El baño de espuma",
   "say": "El baño de espuma.",
   "sources": [
@@ -17582,10 +18502,60 @@
   "lang": "es",
   "voice": "soft",
   "kind": "name",
+  "text": "El cubo",
+  "say": "El cubo.",
+  "sources": [
+   "marble_p_bucket"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
+  "text": "El depósito de canicas",
+  "say": "El depósito de canicas.",
+  "sources": [
+   "marble_p_start"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
+  "text": "El desvío",
+  "say": "El desvío.",
+  "sources": [
+   "marble_p_split"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
+  "text": "El dominó",
+  "say": "El dominó.",
+  "sources": [
+   "marble_p_domino"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
   "text": "El elefante africano",
   "say": "El elefante africano.",
   "sources": [
    "mu_elephant"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
+  "text": "El embudo",
+  "say": "El embudo.",
+  "sources": [
+   "marble_p_funnel"
   ]
  },
  {
@@ -17682,6 +18652,16 @@
   "lang": "es",
   "voice": "soft",
   "kind": "name",
+  "text": "El molino",
+  "say": "El molino.",
+  "sources": [
+   "marble_p_mill"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
   "text": "El muro",
   "say": "El muro.",
   "sources": [
@@ -17722,10 +18702,50 @@
   "lang": "es",
   "voice": "soft",
   "kind": "name",
+  "text": "El raíl corto",
+  "say": "El raíl corto.",
+  "sources": [
+   "marble_p_rail"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
+  "text": "El raíl largo",
+  "say": "El raíl largo.",
+  "sources": [
+   "marble_p_long"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
   "text": "El reloj",
   "say": "El reloj.",
   "sources": [
    "house_w_clock"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
+  "text": "El rizo",
+  "say": "El rizo.",
+  "sources": [
+   "marble_p_loop"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
+  "text": "El salto",
+  "say": "El salto.",
+  "sources": [
+   "marble_p_jump"
   ]
  },
  {
@@ -17766,6 +18786,36 @@
   "say": "El tiranosaurio.",
   "sources": [
    "mu_trex"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
+  "text": "El tobogán",
+  "say": "El tobogán.",
+  "sources": [
+   "marble_p_ramp"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
+  "text": "El tope",
+  "say": "El tope.",
+  "sources": [
+   "marble_p_peg"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
+  "text": "El tubo de vidrio",
+  "say": "El tubo de vidrio.",
+  "sources": [
+   "marble_p_tube"
   ]
  },
  {
@@ -18751,6 +19801,36 @@
   "lang": "es",
   "voice": "soft",
   "kind": "name",
+  "text": "La cama elástica",
+  "say": "La cama elástica.",
+  "sources": [
+   "marble_p_tramp"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
+  "text": "La campana",
+  "say": "La campana.",
+  "sources": [
+   "marble_p_bell"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
+  "text": "La canica que espera",
+  "say": "La canica que espera.",
+  "sources": [
+   "marble_p_gate"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
   "text": "La casita",
   "say": "La casita.",
   "sources": [
@@ -18781,6 +19861,16 @@
   "lang": "es",
   "voice": "soft",
   "kind": "name",
+  "text": "La curva",
+  "say": "La curva.",
+  "sources": [
+   "marble_p_turn"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
   "text": "La escalera",
   "say": "La escalera.",
   "sources": [
@@ -18791,10 +19881,30 @@
   "lang": "es",
   "voice": "soft",
   "kind": "name",
+  "text": "La escalera del xilófono",
+  "say": "La escalera del xilófono.",
+  "sources": [
+   "marble_p_chimes"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
   "text": "La escalera grande",
   "say": "La escalera grande.",
   "sources": [
    "cube_plan_steps"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
+  "text": "La espiral",
+  "say": "La espiral.",
+  "sources": [
+   "marble_p_spiral"
   ]
  },
  {
@@ -18825,6 +19935,16 @@
   "say": "La lavadora.",
   "sources": [
    "house_w_washer"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
+  "text": "La lámina del xilófono",
+  "say": "La lámina del xilófono.",
+  "sources": [
+   "marble_p_bar"
   ]
  },
  {
@@ -23903,6 +25023,16 @@
   "lang": "es",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Coloca las piezas en el panel y suelta las canicas.",
+  "say": "Coloca las piezas en el panel y suelta las canicas.",
+  "sources": [
+   "marble_help_build"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Con la cabeza levantada era tan alto como una casa de cuatro pisos.",
   "say": "Con la cabeza levantada era tan alto como una casa de cuatro pisos.",
   "sources": [
@@ -25503,6 +26633,16 @@
   "lang": "es",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Haz sonar las notas y llega hasta el cubo.",
+  "say": "Haz sonar las notas y llega hasta el cubo.",
+  "sources": [
+   "marble_help_notes"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Huele a ropa limpia y a verano.",
   "say": "Huele a ropa limpia y a verano.",
   "sources": [
@@ -26093,6 +27233,16 @@
   "lang": "es",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Lleva la canica hasta el cubo.",
+  "say": "Lleva la canica hasta el cubo.",
+  "sources": [
+   "marble_help_puzzle"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Los Amigos Boing",
   "say": "Los Amigos Boing.",
   "sources": [
@@ -26417,6 +27567,16 @@
   "say": "Pluma.",
   "sources": [
    "story"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Poned el teléfono plano entre los dos, cara a cara. Escucha y toca la respuesta correcta. ¡El más rápido manda una ola al otro lado!",
+  "say": "Poned el teléfono plano entre los dos, cara a cara. Escucha y toca la respuesta correcta. ¡El más rápido manda una ola al otro lado!",
+  "sources": [
+   "duel_intro"
   ]
  },
  {
@@ -27017,6 +28177,16 @@
   "say": "Todavía no tiene mucho sueño. Tiene ganas de dar unos pasos, muy despacito.",
   "sources": [
    "story"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Todavía no. Mueve una pieza y prueba otra vez.",
+  "say": "Todavía no. Mueve una pieza y prueba otra vez.",
+  "sources": [
+   "marble_retry"
   ]
  },
  {
@@ -28213,6 +29383,16 @@
   "lang": "es",
   "voice": "soft",
   "kind": "prompt",
+  "text": "¡Encuentra el intruso!",
+  "say": "¡Encuentra el intruso!",
+  "sources": [
+   "duel_odd"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "¡Encuentra las parejas!",
   "say": "¡Encuentra las parejas!",
   "sources": [
@@ -28277,6 +29457,26 @@
   "say": "¡Fsss! Te ducha de la cabeza a los pies.",
   "sources": [
    "story"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "¡Gana el Sol! ¡Muy bien los dos!",
+  "say": "¡Gana el Sol! ¡Muy bien los dos!",
+  "sources": [
+   "duel_sun_wins"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "¡Gana la Luna! ¡Muy bien los dos!",
+  "say": "¡Gana la Luna! ¡Muy bien los dos!",
+  "sources": [
+   "duel_moon_wins"
   ]
  },
  {
@@ -29177,6 +30377,606 @@
   "say": "«¿La llave? Pregunta a la rana. ¡Ella lo ve todo!».",
   "sources": [
    "story"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "¿1 más 2?",
+  "say": "¿Uno más dos?",
+  "sources": [
+   "broom_say_plus:1,2"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "¿10 menos 5?",
+  "say": "¿Diez menos cinco?",
+  "sources": [
+   "broom_say_minus:10,5"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "¿10 más 4?",
+  "say": "¿Diez más cuatro?",
+  "sources": [
+   "broom_say_plus:10,4"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "¿10 más 7?",
+  "say": "¿Diez más siete?",
+  "sources": [
+   "broom_say_plus:10,7"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "¿10 más cuánto son 13?",
+  "say": "¿Diez más cuánto son trece?",
+  "sources": [
+   "broom_say_hole:10,13"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "¿10 más cuánto son 15?",
+  "say": "¿Diez más cuánto son quince?",
+  "sources": [
+   "broom_say_hole:10,15"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "¿11 menos 2?",
+  "say": "¿Once menos dos?",
+  "sources": [
+   "broom_say_minus:11,2"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "¿12 menos 4?",
+  "say": "¿Doce menos cuatro?",
+  "sources": [
+   "broom_say_minus:12,4"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "¿12 menos 6?",
+  "say": "¿Doce menos seis?",
+  "sources": [
+   "broom_say_minus:12,6"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "¿12 más 3?",
+  "say": "¿Doce más tres?",
+  "sources": [
+   "broom_say_plus:12,3"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "¿12 más cuánto son 15?",
+  "say": "¿Doce más cuánto son quince?",
+  "sources": [
+   "broom_say_hole:12,15"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "¿13 menos 3?",
+  "say": "¿Trece menos tres?",
+  "sources": [
+   "broom_say_minus:13,3"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "¿14 menos 7?",
+  "say": "¿Catorce menos siete?",
+  "sources": [
+   "broom_say_minus:14,7"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "¿15 menos 5?",
+  "say": "¿Quince menos cinco?",
+  "sources": [
+   "broom_say_minus:15,5"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "¿15 más 5?",
+  "say": "¿Quince más cinco?",
+  "sources": [
+   "broom_say_plus:15,5"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "¿15 más cuánto son 20?",
+  "say": "¿Quince más cuánto son veinte?",
+  "sources": [
+   "broom_say_hole:15,20"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "¿16 menos 8?",
+  "say": "¿Dieciséis menos ocho?",
+  "sources": [
+   "broom_say_minus:16,8"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "¿17 menos 3?",
+  "say": "¿Diecisiete menos tres?",
+  "sources": [
+   "broom_say_minus:17,3"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "¿18 menos 9?",
+  "say": "¿Dieciocho menos nueve?",
+  "sources": [
+   "broom_say_minus:18,9"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "¿2 más 1?",
+  "say": "¿Dos más uno?",
+  "sources": [
+   "broom_say_plus:2,1"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "¿2 más 2?",
+  "say": "¿Dos más dos?",
+  "sources": [
+   "broom_say_plus:2,2"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "¿20 menos 10?",
+  "say": "¿Veinte menos diez?",
+  "sources": [
+   "broom_say_minus:20,10"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "¿3 menos 1?",
+  "say": "¿Tres menos uno?",
+  "sources": [
+   "broom_say_minus:3,1"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "¿3 más 1?",
+  "say": "¿Tres más uno?",
+  "sources": [
+   "broom_say_plus:3,1"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "¿3 más 2?",
+  "say": "¿Tres más dos?",
+  "sources": [
+   "broom_say_plus:3,2"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "¿3 más 3?",
+  "say": "¿Tres más tres?",
+  "sources": [
+   "broom_say_plus:3,3"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "¿4 menos 1?",
+  "say": "¿Cuatro menos uno?",
+  "sources": [
+   "broom_say_minus:4,1"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "¿4 menos 2?",
+  "say": "¿Cuatro menos dos?",
+  "sources": [
+   "broom_say_minus:4,2"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "¿4 más 1?",
+  "say": "¿Cuatro más uno?",
+  "sources": [
+   "broom_say_plus:4,1"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "¿4 más 2?",
+  "say": "¿Cuatro más dos?",
+  "sources": [
+   "broom_say_plus:4,2"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "¿4 más 3?",
+  "say": "¿Cuatro más tres?",
+  "sources": [
+   "broom_say_plus:4,3"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "¿4 más 4?",
+  "say": "¿Cuatro más cuatro?",
+  "sources": [
+   "broom_say_plus:4,4"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "¿5 menos 1?",
+  "say": "¿Cinco menos uno?",
+  "sources": [
+   "broom_say_minus:5,1"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "¿5 menos 2?",
+  "say": "¿Cinco menos dos?",
+  "sources": [
+   "broom_say_minus:5,2"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "¿5 más 1?",
+  "say": "¿Cinco más uno?",
+  "sources": [
+   "broom_say_plus:5,1"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "¿5 más 2?",
+  "say": "¿Cinco más dos?",
+  "sources": [
+   "broom_say_plus:5,2"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "¿5 más 3?",
+  "say": "¿Cinco más tres?",
+  "sources": [
+   "broom_say_plus:5,3"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "¿5 más 5?",
+  "say": "¿Cinco más cinco?",
+  "sources": [
+   "broom_say_plus:5,5"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "¿5 más cuánto son 7?",
+  "say": "¿Cinco más cuánto son siete?",
+  "sources": [
+   "broom_say_hole:5,7"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "¿5 más cuánto son 8?",
+  "say": "¿Cinco más cuánto son ocho?",
+  "sources": [
+   "broom_say_hole:5,8"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "¿6 menos 3?",
+  "say": "¿Seis menos tres?",
+  "sources": [
+   "broom_say_minus:6,3"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "¿6 más 2?",
+  "say": "¿Seis más dos?",
+  "sources": [
+   "broom_say_plus:6,2"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "¿6 más 6?",
+  "say": "¿Seis más seis?",
+  "sources": [
+   "broom_say_plus:6,6"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "¿6 más cuánto son 10?",
+  "say": "¿Seis más cuánto son diez?",
+  "sources": [
+   "broom_say_hole:6,10"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "¿7 menos 2?",
+  "say": "¿Siete menos dos?",
+  "sources": [
+   "broom_say_minus:7,2"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "¿7 más 3?",
+  "say": "¿Siete más tres?",
+  "sources": [
+   "broom_say_plus:7,3"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "¿7 más 5?",
+  "say": "¿Siete más cinco?",
+  "sources": [
+   "broom_say_plus:7,5"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "¿7 más cuánto son 10?",
+  "say": "¿Siete más cuánto son diez?",
+  "sources": [
+   "broom_say_hole:7,10"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "¿7 más cuánto son 14?",
+  "say": "¿Siete más cuánto son catorce?",
+  "sources": [
+   "broom_say_hole:7,14"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "¿8 menos 4?",
+  "say": "¿Ocho menos cuatro?",
+  "sources": [
+   "broom_say_minus:8,4"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "¿8 más 3?",
+  "say": "¿Ocho más tres?",
+  "sources": [
+   "broom_say_plus:8,3"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "¿8 más 4?",
+  "say": "¿Ocho más cuatro?",
+  "sources": [
+   "broom_say_plus:8,4"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "¿8 más 8?",
+  "say": "¿Ocho más ocho?",
+  "sources": [
+   "broom_say_plus:8,8"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "¿8 más cuánto son 10?",
+  "say": "¿Ocho más cuánto son diez?",
+  "sources": [
+   "broom_say_hole:8,10"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "¿8 más cuánto son 12?",
+  "say": "¿Ocho más cuánto son doce?",
+  "sources": [
+   "broom_say_hole:8,12"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "¿9 menos 3?",
+  "say": "¿Nueve menos tres?",
+  "sources": [
+   "broom_say_minus:9,3"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "¿9 más 2?",
+  "say": "¿Nueve más dos?",
+  "sources": [
+   "broom_say_plus:9,2"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "¿9 más 5?",
+  "say": "¿Nueve más cinco?",
+  "sources": [
+   "broom_say_plus:9,5"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "¿9 más 9?",
+  "say": "¿Nueve más nueve?",
+  "sources": [
+   "broom_say_plus:9,9"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "¿9 más cuánto son 11?",
+  "say": "¿Nueve más cuánto son once?",
+  "sources": [
+   "broom_say_hole:9,11"
   ]
  },
  {
@@ -32903,6 +34703,16 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "name",
+  "text": "La balançoire",
+  "say": "La balançoire.",
+  "sources": [
+   "marble_p_seesaw"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
   "text": "La baleine à bosse",
   "say": "La baleine à bosse.",
   "sources": [
@@ -32913,10 +34723,30 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "name",
+  "text": "La bille qui attend",
+  "say": "La bille qui attend.",
+  "sources": [
+   "marble_p_gate"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
   "text": "La bouche",
   "say": "La bouche.",
   "sources": [
    "body_mouth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "La cloche",
+  "say": "La cloche.",
+  "sources": [
+   "marble_p_bell"
   ]
  },
  {
@@ -32957,6 +34787,16 @@
   "say": "La girafe.",
   "sources": [
    "mu_giraffe"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "La lame de xylophone",
+  "say": "La lame de xylophone.",
+  "sources": [
+   "marble_p_bar"
   ]
  },
  {
@@ -33037,6 +34877,26 @@
   "say": "La pyramide.",
   "sources": [
    "cube_plan_pyramid"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "La réserve de billes",
+  "say": "La réserve de billes.",
+  "sources": [
+   "marble_p_start"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "La spirale",
+  "say": "La spirale.",
+  "sources": [
+   "marble_p_spiral"
   ]
  },
  {
@@ -33245,6 +35105,16 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "name",
+  "text": "Le grand rail",
+  "say": "Le grand rail.",
+  "sources": [
+   "marble_p_long"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
   "text": "Le grand requin blanc",
   "say": "Le grand requin blanc.",
   "sources": [
@@ -33295,6 +35165,16 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "name",
+  "text": "Le looping",
+  "say": "Le looping.",
+  "sources": [
+   "marble_p_loop"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
   "text": "Le lustre",
   "say": "Le lustre.",
   "sources": [
@@ -33325,6 +35205,16 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "name",
+  "text": "Le moulin",
+  "say": "Le moulin.",
+  "sources": [
+   "marble_p_mill"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
   "text": "Le mur",
   "say": "Le mur.",
   "sources": [
@@ -33335,10 +35225,30 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "name",
+  "text": "Le petit rail",
+  "say": "Le petit rail.",
+  "sources": [
+   "marble_p_rail"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
   "text": "Le piano",
   "say": "Le piano.",
   "sources": [
    "house_w_piano"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Le plot",
+  "say": "Le plot.",
+  "sources": [
+   "marble_p_peg"
   ]
  },
  {
@@ -33395,6 +35305,16 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "name",
+  "text": "Le seau",
+  "say": "Le seau.",
+  "sources": [
+   "marble_p_bucket"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
   "text": "Le tambour",
   "say": "Le tambour.",
   "sources": [
@@ -33435,6 +35355,46 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "name",
+  "text": "Le toboggan",
+  "say": "Le toboggan.",
+  "sources": [
+   "marble_p_ramp"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Le trampoline",
+  "say": "Le trampoline.",
+  "sources": [
+   "marble_p_tramp"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Le tremplin",
+  "say": "Le tremplin.",
+  "sources": [
+   "marble_p_jump"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Le tube de verre",
+  "say": "Le tube de verre.",
+  "sources": [
+   "marble_p_tube"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
   "text": "Le tyrannosaure",
   "say": "Le tyrannosaure.",
   "sources": [
@@ -33455,6 +35415,16 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "name",
+  "text": "Le virage",
+  "say": "Le virage.",
+  "sources": [
+   "marble_p_turn"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
   "text": "Les cailloux",
   "say": "Les cailloux.",
   "sources": [
@@ -33469,6 +35439,16 @@
   "say": "Les couleurs.",
   "sources": [
    "matter_dye"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Les dominos",
+  "say": "Les dominos.",
+  "sources": [
+   "marble_p_domino"
   ]
  },
  {
@@ -33641,6 +35621,46 @@
   "say": "Luxembourg.",
   "sources": [
    "flag:lu"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "L’aiguillage",
+  "say": "L’aiguillage.",
+  "sources": [
+   "marble_p_split"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "L’ascenseur",
+  "say": "L’ascenseur.",
+  "sources": [
+   "marble_p_lift"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "L’entonnoir",
+  "say": "L’entonnoir.",
+  "sources": [
+   "marble_p_funnel"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "L’escalier de xylophone",
+  "say": "L’escalier de xylophone.",
+  "sources": [
+   "marble_p_chimes"
   ]
  },
  {
@@ -38211,6 +40231,606 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "prompt",
+  "text": "1 plus 2 ?",
+  "say": "Un plus deux ?",
+  "sources": [
+   "broom_say_plus:1,2"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "10 moins 5 ?",
+  "say": "Dix moins cinq ?",
+  "sources": [
+   "broom_say_minus:10,5"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "10 plus 4 ?",
+  "say": "Dix plus quatre ?",
+  "sources": [
+   "broom_say_plus:10,4"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "10 plus 7 ?",
+  "say": "Dix plus sept ?",
+  "sources": [
+   "broom_say_plus:10,7"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "10 plus combien font 13 ?",
+  "say": "Dix plus combien font treize ?",
+  "sources": [
+   "broom_say_hole:10,13"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "10 plus combien font 15 ?",
+  "say": "Dix plus combien font quinze ?",
+  "sources": [
+   "broom_say_hole:10,15"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "11 moins 2 ?",
+  "say": "Onze moins deux ?",
+  "sources": [
+   "broom_say_minus:11,2"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "12 moins 4 ?",
+  "say": "Douze moins quatre ?",
+  "sources": [
+   "broom_say_minus:12,4"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "12 moins 6 ?",
+  "say": "Douze moins six ?",
+  "sources": [
+   "broom_say_minus:12,6"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "12 plus 3 ?",
+  "say": "Douze plus trois ?",
+  "sources": [
+   "broom_say_plus:12,3"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "12 plus combien font 15 ?",
+  "say": "Douze plus combien font quinze ?",
+  "sources": [
+   "broom_say_hole:12,15"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "13 moins 3 ?",
+  "say": "Treize moins trois ?",
+  "sources": [
+   "broom_say_minus:13,3"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "14 moins 7 ?",
+  "say": "Quatorze moins sept ?",
+  "sources": [
+   "broom_say_minus:14,7"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "15 moins 5 ?",
+  "say": "Quinze moins cinq ?",
+  "sources": [
+   "broom_say_minus:15,5"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "15 plus 5 ?",
+  "say": "Quinze plus cinq ?",
+  "sources": [
+   "broom_say_plus:15,5"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "15 plus combien font 20 ?",
+  "say": "Quinze plus combien font vingt ?",
+  "sources": [
+   "broom_say_hole:15,20"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "16 moins 8 ?",
+  "say": "Seize moins huit ?",
+  "sources": [
+   "broom_say_minus:16,8"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "17 moins 3 ?",
+  "say": "Dix-sept moins trois ?",
+  "sources": [
+   "broom_say_minus:17,3"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "18 moins 9 ?",
+  "say": "Dix-huit moins neuf ?",
+  "sources": [
+   "broom_say_minus:18,9"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "2 plus 1 ?",
+  "say": "Deux plus un ?",
+  "sources": [
+   "broom_say_plus:2,1"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "2 plus 2 ?",
+  "say": "Deux plus deux ?",
+  "sources": [
+   "broom_say_plus:2,2"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "20 moins 10 ?",
+  "say": "Vingt moins dix ?",
+  "sources": [
+   "broom_say_minus:20,10"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "3 moins 1 ?",
+  "say": "Trois moins un ?",
+  "sources": [
+   "broom_say_minus:3,1"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "3 plus 1 ?",
+  "say": "Trois plus un ?",
+  "sources": [
+   "broom_say_plus:3,1"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "3 plus 2 ?",
+  "say": "Trois plus deux ?",
+  "sources": [
+   "broom_say_plus:3,2"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "3 plus 3 ?",
+  "say": "Trois plus trois ?",
+  "sources": [
+   "broom_say_plus:3,3"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "4 moins 1 ?",
+  "say": "Quatre moins un ?",
+  "sources": [
+   "broom_say_minus:4,1"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "4 moins 2 ?",
+  "say": "Quatre moins deux ?",
+  "sources": [
+   "broom_say_minus:4,2"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "4 plus 1 ?",
+  "say": "Quatre plus un ?",
+  "sources": [
+   "broom_say_plus:4,1"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "4 plus 2 ?",
+  "say": "Quatre plus deux ?",
+  "sources": [
+   "broom_say_plus:4,2"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "4 plus 3 ?",
+  "say": "Quatre plus trois ?",
+  "sources": [
+   "broom_say_plus:4,3"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "4 plus 4 ?",
+  "say": "Quatre plus quatre ?",
+  "sources": [
+   "broom_say_plus:4,4"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "5 moins 1 ?",
+  "say": "Cinq moins un ?",
+  "sources": [
+   "broom_say_minus:5,1"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "5 moins 2 ?",
+  "say": "Cinq moins deux ?",
+  "sources": [
+   "broom_say_minus:5,2"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "5 plus 1 ?",
+  "say": "Cinq plus un ?",
+  "sources": [
+   "broom_say_plus:5,1"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "5 plus 2 ?",
+  "say": "Cinq plus deux ?",
+  "sources": [
+   "broom_say_plus:5,2"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "5 plus 3 ?",
+  "say": "Cinq plus trois ?",
+  "sources": [
+   "broom_say_plus:5,3"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "5 plus 5 ?",
+  "say": "Cinq plus cinq ?",
+  "sources": [
+   "broom_say_plus:5,5"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "5 plus combien font 7 ?",
+  "say": "Cinq plus combien font sept ?",
+  "sources": [
+   "broom_say_hole:5,7"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "5 plus combien font 8 ?",
+  "say": "Cinq plus combien font huit ?",
+  "sources": [
+   "broom_say_hole:5,8"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "6 moins 3 ?",
+  "say": "Six moins trois ?",
+  "sources": [
+   "broom_say_minus:6,3"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "6 plus 2 ?",
+  "say": "Six plus deux ?",
+  "sources": [
+   "broom_say_plus:6,2"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "6 plus 6 ?",
+  "say": "Six plus six ?",
+  "sources": [
+   "broom_say_plus:6,6"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "6 plus combien font 10 ?",
+  "say": "Six plus combien font dix ?",
+  "sources": [
+   "broom_say_hole:6,10"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "7 moins 2 ?",
+  "say": "Sept moins deux ?",
+  "sources": [
+   "broom_say_minus:7,2"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "7 plus 3 ?",
+  "say": "Sept plus trois ?",
+  "sources": [
+   "broom_say_plus:7,3"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "7 plus 5 ?",
+  "say": "Sept plus cinq ?",
+  "sources": [
+   "broom_say_plus:7,5"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "7 plus combien font 10 ?",
+  "say": "Sept plus combien font dix ?",
+  "sources": [
+   "broom_say_hole:7,10"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "7 plus combien font 14 ?",
+  "say": "Sept plus combien font quatorze ?",
+  "sources": [
+   "broom_say_hole:7,14"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "8 moins 4 ?",
+  "say": "Huit moins quatre ?",
+  "sources": [
+   "broom_say_minus:8,4"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "8 plus 3 ?",
+  "say": "Huit plus trois ?",
+  "sources": [
+   "broom_say_plus:8,3"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "8 plus 4 ?",
+  "say": "Huit plus quatre ?",
+  "sources": [
+   "broom_say_plus:8,4"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "8 plus 8 ?",
+  "say": "Huit plus huit ?",
+  "sources": [
+   "broom_say_plus:8,8"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "8 plus combien font 10 ?",
+  "say": "Huit plus combien font dix ?",
+  "sources": [
+   "broom_say_hole:8,10"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "8 plus combien font 12 ?",
+  "say": "Huit plus combien font douze ?",
+  "sources": [
+   "broom_say_hole:8,12"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "9 moins 3 ?",
+  "say": "Neuf moins trois ?",
+  "sources": [
+   "broom_say_minus:9,3"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "9 plus 2 ?",
+  "say": "Neuf plus deux ?",
+  "sources": [
+   "broom_say_plus:9,2"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "9 plus 5 ?",
+  "say": "Neuf plus cinq ?",
+  "sources": [
+   "broom_say_plus:9,5"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "9 plus 9 ?",
+  "say": "Neuf plus neuf ?",
+  "sources": [
+   "broom_say_plus:9,9"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "9 plus combien font 11 ?",
+  "say": "Neuf plus combien font onze ?",
+  "sources": [
+   "broom_say_hole:9,11"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Aligne les canards !",
   "say": "Aligne les canards !",
   "sources": [
@@ -38295,6 +40915,16 @@
   "say": "Allume le grand feu !",
   "sources": [
    "wing_beacon"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Amène la bille dans le seau.",
+  "say": "Amène la bille dans le seau.",
+  "sources": [
+   "marble_help_puzzle"
   ]
  },
  {
@@ -39531,6 +42161,16 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Fais sonner les notes, puis va jusqu’au seau.",
+  "say": "Fais sonner les notes, puis va jusqu’au seau.",
+  "sources": [
+   "marble_help_notes"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Fais tomber la pluie !",
   "say": "Fais tomber la pluie !",
   "sources": [
@@ -39965,6 +42605,16 @@
   "say": "L'étoile du jardin.",
   "sources": [
    "story"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "La Lune gagne ! Bravo à vous deux !",
+  "say": "La Lune gagne ! Bravo à vous deux !",
+  "sources": [
+   "duel_moon_wins"
   ]
  },
  {
@@ -40475,6 +43125,16 @@
   "say": "Le Soleil est une étoile. Il nous donne sa lumière et sa chaleur.",
   "sources": [
    "space_say_sun"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Le Soleil gagne ! Bravo à vous deux !",
+  "say": "Le Soleil gagne ! Bravo à vous deux !",
+  "sources": [
+   "duel_sun_wins"
   ]
  },
  {
@@ -41741,6 +44401,16 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Pas encore. Change une pièce et réessaie.",
+  "say": "Pas encore. Change une pièce et réessaie.",
+  "sources": [
+   "marble_retry"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Passe par la porte…",
   "say": "Passe par la porte…",
   "sources": [
@@ -42001,10 +44671,30 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Pose des pièces sur le panneau, puis lâche les billes.",
+  "say": "Pose des pièces sur le panneau, puis lâche les billes.",
+  "sources": [
+   "marble_help_build"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Pose ton doigt : ton dragon bat des ailes. Glisse pour tourner.",
   "say": "Pose ton doigt : ton dragon bat des ailes. Glisse pour tourner.",
   "sources": [
    "wing_how"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Posez le téléphone à plat entre vous, face à face. Écoute, puis touche la bonne réponse. Le plus rapide envoie une vague chez l’autre !",
+  "say": "Posez le téléphone à plat entre vous, face à face. Écoute, puis touche la bonne réponse. Le plus rapide envoie une vague chez l’autre !",
+  "sources": [
+   "duel_intro"
   ]
  },
  {
@@ -42965,6 +45655,16 @@
   "say": "Trouve la maman !",
   "sources": [
    "find_mama"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Trouve l’intrus !",
+  "say": "Trouve l’intrus !",
+  "sources": [
+   "duel_odd"
   ]
  },
  {
@@ -47500,6 +50200,16 @@
   "lang": "it",
   "voice": "soft",
   "kind": "name",
+  "text": "Il domino",
+  "say": "Il domino.",
+  "sources": [
+   "marble_p_domino"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
   "text": "Il frigorifero",
   "say": "Il frigorifero.",
   "sources": [
@@ -47524,6 +50234,16 @@
   "say": "Il gabinetto.",
   "sources": [
    "house_w_toilet"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Il giro della morte",
+  "say": "Il giro della morte.",
+  "sources": [
+   "marble_p_loop"
   ]
  },
  {
@@ -47590,6 +50310,16 @@
   "lang": "it",
   "voice": "soft",
   "kind": "name",
+  "text": "Il mulino",
+  "say": "Il mulino.",
+  "sources": [
+   "marble_p_mill"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
   "text": "Il muro",
   "say": "Il muro.",
   "sources": [
@@ -47620,6 +50350,16 @@
   "lang": "it",
   "voice": "soft",
   "kind": "name",
+  "text": "Il piolo",
+  "say": "Il piolo.",
+  "sources": [
+   "marble_p_peg"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
   "text": "Il razzo",
   "say": "Il razzo.",
   "sources": [
@@ -47634,6 +50374,26 @@
   "say": "Il sangue.",
   "sources": [
    "body_blood"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Il secchiello",
+  "say": "Il secchiello.",
+  "sources": [
+   "marble_p_bucket"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Il serbatoio di biglie",
+  "say": "Il serbatoio di biglie.",
+  "sources": [
+   "marble_p_start"
   ]
  },
  {
@@ -47670,6 +50430,16 @@
   "lang": "it",
   "voice": "soft",
   "kind": "name",
+  "text": "Il tappeto elastico",
+  "say": "Il tappeto elastico.",
+  "sources": [
+   "marble_p_tramp"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
   "text": "Il tavolo",
   "say": "Il tavolo.",
   "sources": [
@@ -47694,6 +50464,26 @@
   "say": "Il tostapane.",
   "sources": [
    "house_w_toaster"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Il trampolino di lancio",
+  "say": "Il trampolino di lancio.",
+  "sources": [
+   "marble_p_jump"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Il tubo di vetro",
+  "say": "Il tubo di vetro.",
+  "sources": [
+   "marble_p_tube"
   ]
  },
  {
@@ -47953,10 +50743,40 @@
   "lang": "it",
   "voice": "soft",
   "kind": "name",
+  "text": "La barra dello xilofono",
+  "say": "La barra dello xilofono.",
+  "sources": [
+   "marble_p_bar"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
+  "text": "La biglia che aspetta",
+  "say": "La biglia che aspetta.",
+  "sources": [
+   "marble_p_gate"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
   "text": "La bocca",
   "say": "La bocca.",
   "sources": [
    "body_mouth"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
+  "text": "La campana",
+  "say": "La campana.",
+  "sources": [
+   "marble_p_bell"
   ]
  },
  {
@@ -47977,6 +50797,16 @@
   "say": "La cucina.",
   "sources": [
    "house_w_stove"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
+  "text": "La curva",
+  "say": "La curva.",
+  "sources": [
+   "marble_p_turn"
   ]
  },
  {
@@ -48073,6 +50903,26 @@
   "lang": "it",
   "voice": "soft",
   "kind": "name",
+  "text": "La rotaia corta",
+  "say": "La rotaia corta.",
+  "sources": [
+   "marble_p_rail"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
+  "text": "La rotaia lunga",
+  "say": "La rotaia lunga.",
+  "sources": [
+   "marble_p_long"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
   "text": "La sabbia",
   "say": "La sabbia.",
   "sources": [
@@ -48103,10 +50953,30 @@
   "lang": "it",
   "voice": "soft",
   "kind": "name",
+  "text": "La scala dello xilofono",
+  "say": "La scala dello xilofono.",
+  "sources": [
+   "marble_p_chimes"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
   "text": "La scala grande",
   "say": "La scala grande.",
   "sources": [
    "cube_plan_steps"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
+  "text": "La spirale",
+  "say": "La spirale.",
+  "sources": [
+   "marble_p_spiral"
   ]
  },
  {
@@ -48285,6 +51155,26 @@
   "lang": "it",
   "voice": "soft",
   "kind": "name",
+  "text": "Lo scambio",
+  "say": "Lo scambio.",
+  "sources": [
+   "marble_p_split"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Lo scivolo",
+  "say": "Lo scivolo.",
+  "sources": [
+   "marble_p_ramp"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
   "text": "Lo specchio",
   "say": "Lo specchio.",
   "sources": [
@@ -48336,10 +51226,30 @@
   "lang": "it",
   "voice": "soft",
   "kind": "name",
+  "text": "L’altalena",
+  "say": "L’altalena.",
+  "sources": [
+   "marble_p_seesaw"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
   "text": "L’aquila di mare testabianca",
   "say": "L’aquila di mare testabianca.",
   "sources": [
    "mu_eagle"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
+  "text": "L’ascensore",
+  "say": "L’ascensore.",
+  "sources": [
+   "marble_p_lift"
   ]
  },
  {
@@ -48360,6 +51270,16 @@
   "say": "L’esofago.",
   "sources": [
    "body_throat"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
+  "text": "L’imbuto",
+  "say": "L’imbuto.",
+  "sources": [
+   "marble_p_funnel"
   ]
  },
  {
@@ -52898,6 +55818,606 @@
   "lang": "it",
   "voice": "soft",
   "kind": "prompt",
+  "text": "1 più 2?",
+  "say": "Uno più due?",
+  "sources": [
+   "broom_say_plus:1,2"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "10 meno 5?",
+  "say": "Dieci meno cinque?",
+  "sources": [
+   "broom_say_minus:10,5"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "10 più 4?",
+  "say": "Dieci più quattro?",
+  "sources": [
+   "broom_say_plus:10,4"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "10 più 7?",
+  "say": "Dieci più sette?",
+  "sources": [
+   "broom_say_plus:10,7"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "10 più quanto fa 13?",
+  "say": "Dieci più quanto fa tredici?",
+  "sources": [
+   "broom_say_hole:10,13"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "10 più quanto fa 15?",
+  "say": "Dieci più quanto fa quindici?",
+  "sources": [
+   "broom_say_hole:10,15"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "11 meno 2?",
+  "say": "Undici meno due?",
+  "sources": [
+   "broom_say_minus:11,2"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "12 meno 4?",
+  "say": "Dodici meno quattro?",
+  "sources": [
+   "broom_say_minus:12,4"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "12 meno 6?",
+  "say": "Dodici meno sei?",
+  "sources": [
+   "broom_say_minus:12,6"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "12 più 3?",
+  "say": "Dodici più tre?",
+  "sources": [
+   "broom_say_plus:12,3"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "12 più quanto fa 15?",
+  "say": "Dodici più quanto fa quindici?",
+  "sources": [
+   "broom_say_hole:12,15"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "13 meno 3?",
+  "say": "Tredici meno tre?",
+  "sources": [
+   "broom_say_minus:13,3"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "14 meno 7?",
+  "say": "Quattordici meno sette?",
+  "sources": [
+   "broom_say_minus:14,7"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "15 meno 5?",
+  "say": "Quindici meno cinque?",
+  "sources": [
+   "broom_say_minus:15,5"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "15 più 5?",
+  "say": "Quindici più cinque?",
+  "sources": [
+   "broom_say_plus:15,5"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "15 più quanto fa 20?",
+  "say": "Quindici più quanto fa venti?",
+  "sources": [
+   "broom_say_hole:15,20"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "16 meno 8?",
+  "say": "Sedici meno otto?",
+  "sources": [
+   "broom_say_minus:16,8"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "17 meno 3?",
+  "say": "Diciassette meno tre?",
+  "sources": [
+   "broom_say_minus:17,3"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "18 meno 9?",
+  "say": "Diciotto meno nove?",
+  "sources": [
+   "broom_say_minus:18,9"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "2 più 1?",
+  "say": "Due più uno?",
+  "sources": [
+   "broom_say_plus:2,1"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "2 più 2?",
+  "say": "Due più due?",
+  "sources": [
+   "broom_say_plus:2,2"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "20 meno 10?",
+  "say": "Venti meno dieci?",
+  "sources": [
+   "broom_say_minus:20,10"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "3 meno 1?",
+  "say": "Tre meno uno?",
+  "sources": [
+   "broom_say_minus:3,1"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "3 più 1?",
+  "say": "Tre più uno?",
+  "sources": [
+   "broom_say_plus:3,1"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "3 più 2?",
+  "say": "Tre più due?",
+  "sources": [
+   "broom_say_plus:3,2"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "3 più 3?",
+  "say": "Tre più tre?",
+  "sources": [
+   "broom_say_plus:3,3"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "4 meno 1?",
+  "say": "Quattro meno uno?",
+  "sources": [
+   "broom_say_minus:4,1"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "4 meno 2?",
+  "say": "Quattro meno due?",
+  "sources": [
+   "broom_say_minus:4,2"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "4 più 1?",
+  "say": "Quattro più uno?",
+  "sources": [
+   "broom_say_plus:4,1"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "4 più 2?",
+  "say": "Quattro più due?",
+  "sources": [
+   "broom_say_plus:4,2"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "4 più 3?",
+  "say": "Quattro più tre?",
+  "sources": [
+   "broom_say_plus:4,3"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "4 più 4?",
+  "say": "Quattro più quattro?",
+  "sources": [
+   "broom_say_plus:4,4"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "5 meno 1?",
+  "say": "Cinque meno uno?",
+  "sources": [
+   "broom_say_minus:5,1"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "5 meno 2?",
+  "say": "Cinque meno due?",
+  "sources": [
+   "broom_say_minus:5,2"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "5 più 1?",
+  "say": "Cinque più uno?",
+  "sources": [
+   "broom_say_plus:5,1"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "5 più 2?",
+  "say": "Cinque più due?",
+  "sources": [
+   "broom_say_plus:5,2"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "5 più 3?",
+  "say": "Cinque più tre?",
+  "sources": [
+   "broom_say_plus:5,3"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "5 più 5?",
+  "say": "Cinque più cinque?",
+  "sources": [
+   "broom_say_plus:5,5"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "5 più quanto fa 7?",
+  "say": "Cinque più quanto fa sette?",
+  "sources": [
+   "broom_say_hole:5,7"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "5 più quanto fa 8?",
+  "say": "Cinque più quanto fa otto?",
+  "sources": [
+   "broom_say_hole:5,8"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "6 meno 3?",
+  "say": "Sei meno tre?",
+  "sources": [
+   "broom_say_minus:6,3"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "6 più 2?",
+  "say": "Sei più due?",
+  "sources": [
+   "broom_say_plus:6,2"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "6 più 6?",
+  "say": "Sei più sei?",
+  "sources": [
+   "broom_say_plus:6,6"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "6 più quanto fa 10?",
+  "say": "Sei più quanto fa dieci?",
+  "sources": [
+   "broom_say_hole:6,10"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "7 meno 2?",
+  "say": "Sette meno due?",
+  "sources": [
+   "broom_say_minus:7,2"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "7 più 3?",
+  "say": "Sette più tre?",
+  "sources": [
+   "broom_say_plus:7,3"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "7 più 5?",
+  "say": "Sette più cinque?",
+  "sources": [
+   "broom_say_plus:7,5"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "7 più quanto fa 10?",
+  "say": "Sette più quanto fa dieci?",
+  "sources": [
+   "broom_say_hole:7,10"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "7 più quanto fa 14?",
+  "say": "Sette più quanto fa quattordici?",
+  "sources": [
+   "broom_say_hole:7,14"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "8 meno 4?",
+  "say": "Otto meno quattro?",
+  "sources": [
+   "broom_say_minus:8,4"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "8 più 3?",
+  "say": "Otto più tre?",
+  "sources": [
+   "broom_say_plus:8,3"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "8 più 4?",
+  "say": "Otto più quattro?",
+  "sources": [
+   "broom_say_plus:8,4"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "8 più 8?",
+  "say": "Otto più otto?",
+  "sources": [
+   "broom_say_plus:8,8"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "8 più quanto fa 10?",
+  "say": "Otto più quanto fa dieci?",
+  "sources": [
+   "broom_say_hole:8,10"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "8 più quanto fa 12?",
+  "say": "Otto più quanto fa dodici?",
+  "sources": [
+   "broom_say_hole:8,12"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "9 meno 3?",
+  "say": "Nove meno tre?",
+  "sources": [
+   "broom_say_minus:9,3"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "9 più 2?",
+  "say": "Nove più due?",
+  "sources": [
+   "broom_say_plus:9,2"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "9 più 5?",
+  "say": "Nove più cinque?",
+  "sources": [
+   "broom_say_plus:9,5"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "9 più 9?",
+  "say": "Nove più nove?",
+  "sources": [
+   "broom_say_plus:9,9"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "9 più quanto fa 11?",
+  "say": "Nove più quanto fa undici?",
+  "sources": [
+   "broom_say_hole:9,11"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Accendi il grande fuoco!",
   "say": "Accendi il grande fuoco!",
   "sources": [
@@ -54022,6 +57542,16 @@
   "say": "Fai scoppiare i palloncini!",
   "sources": [
    "jelly_say_balloon"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Fai suonare le note, poi arriva al secchiello.",
+  "say": "Fai suonare le note, poi arriva al secchiello.",
+  "sources": [
+   "marble_help_notes"
   ]
  },
  {
@@ -56068,6 +59598,26 @@
   "lang": "it",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Mettete il telefono in piano tra voi, uno di fronte all’altro. Ascolta, poi tocca la risposta giusta. Il più veloce manda un’onda dall’altra parte!",
+  "say": "Mettete il telefono in piano tra voi, uno di fronte all’altro. Ascolta, poi tocca la risposta giusta. Il più veloce manda un’onda dall’altra parte!",
+  "sources": [
+   "duel_intro"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Metti i pezzi sul pannello, poi lancia le biglie.",
+  "say": "Metti i pezzi sul pannello, poi lancia le biglie.",
+  "sources": [
+   "marble_help_build"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Metti il cerchio su un oggetto, poi non muoverti più!",
   "say": "Metti il cerchio su un oggetto, poi non muoverti più!",
   "sources": [
@@ -56172,6 +59722,16 @@
   "say": "Nettuno è il più lontano dal Sole. Lì soffiano i venti più forti.",
   "sources": [
    "space_say_neptune"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Non ancora. Sposta un pezzo e riprova.",
+  "say": "Non ancora. Sposta un pezzo e riprova.",
+  "sources": [
+   "marble_retry"
   ]
  },
  {
@@ -56692,6 +60252,16 @@
   "say": "Più forte! Urlo dell'alfabeto.",
   "sources": [
    "arena_stronger:arena_p_letters"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Porta la biglia nel secchiello.",
+  "say": "Porta la biglia nel secchiello.",
+  "sources": [
+   "marble_help_puzzle"
   ]
  },
  {
@@ -57638,6 +61208,16 @@
   "lang": "it",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Trova l’intruso!",
+  "say": "Trova l’intruso!",
+  "sources": [
+   "duel_odd"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Trovami qualcosa di arancione!",
   "say": "Trovami qualcosa di arancione!",
   "sources": [
@@ -58102,6 +61682,26 @@
   "say": "Venere è il pianeta più caldo.",
   "sources": [
    "space_say_venus"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Vince il Sole! Bravi tutti e due!",
+  "say": "Vince il Sole! Bravi tutti e due!",
+  "sources": [
+   "duel_sun_wins"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Vince la Luna! Bravi tutti e due!",
+  "say": "Vince la Luna! Bravi tutti e due!",
+  "sources": [
+   "duel_moon_wins"
   ]
  },
  {
@@ -60482,6 +64082,16 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "name",
+  "text": "Батут",
+  "say": "Батут.",
+  "sources": [
+   "marble_p_tramp"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
   "text": "Бахрейн",
   "say": "Бахрейн.",
   "sources": [
@@ -60497,6 +64107,16 @@
   "sources": [
    "ball_w_tower",
    "cube_plan_tower"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Башня с шариками",
+  "say": "Башня с шариками.",
+  "sources": [
+   "marble_p_start"
   ]
  },
  {
@@ -60759,7 +64379,8 @@
   "text": "Ведёрко",
   "say": "Ведёрко.",
   "sources": [
-   "hole_w_bucket"
+   "hole_w_bucket",
+   "marble_p_bucket"
   ]
  },
  {
@@ -60916,6 +64537,16 @@
   "sources": [
    "animal_crow",
    "animals:crow"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Воронка",
+  "say": "Воронка.",
+  "sources": [
+   "marble_p_funnel"
   ]
  },
  {
@@ -61104,6 +64735,16 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "name",
+  "text": "Горка",
+  "say": "Горка.",
+  "sources": [
+   "marble_p_ramp"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
   "text": "Гренада",
   "say": "Гренада.",
   "sources": [
@@ -61238,6 +64879,16 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "name",
+  "text": "Длинный жёлоб",
+  "say": "Длинный жёлоб.",
+  "sources": [
+   "marble_p_long"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
   "text": "Дом",
   "say": "Дом.",
   "sources": [
@@ -61272,6 +64923,16 @@
   "say": "Доминикана.",
   "sources": [
    "flag:do"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Домино",
+  "say": "Домино.",
+  "sources": [
+   "marble_p_domino"
   ]
  },
  {
@@ -61696,6 +65357,16 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "name",
+  "text": "Качели",
+  "say": "Качели.",
+  "sources": [
+   "marble_p_seesaw"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
   "text": "Квадрат",
   "say": "Квадрат.",
   "sources": [
@@ -61879,6 +65550,16 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "name",
+  "text": "Колышек",
+  "say": "Колышек.",
+  "sources": [
+   "marble_p_peg"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
   "text": "Коморы",
   "say": "Коморы.",
   "sources": [
@@ -61944,6 +65625,16 @@
   "sources": [
    "animal_cow",
    "animals:cow"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Короткий жёлоб",
+  "say": "Короткий жёлоб.",
+  "sources": [
+   "marble_p_rail"
   ]
  },
  {
@@ -62256,6 +65947,16 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "name",
+  "text": "Лесенка ксилофона",
+  "say": "Лесенка ксилофона.",
+  "sources": [
+   "marble_p_chimes"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
   "text": "Лесоруб",
   "say": "Лесоруб.",
   "sources": [
@@ -62310,6 +66011,16 @@
   "say": "Литва.",
   "sources": [
    "flag:lt"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Лифт",
+  "say": "Лифт.",
+  "sources": [
+   "marble_p_lift"
   ]
  },
  {
@@ -62616,7 +66327,8 @@
   "text": "Мельница",
   "say": "Мельница.",
   "sources": [
-   "ball_w_windmill"
+   "ball_w_windmill",
+   "marble_p_mill"
   ]
  },
  {
@@ -62768,6 +66480,16 @@
   "say": "Мяч.",
   "sources": [
    "ball_w_ball"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Мёртвая петля",
+  "say": "Мёртвая петля.",
+  "sources": [
+   "marble_p_loop"
   ]
  },
  {
@@ -63213,6 +66935,16 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "name",
+  "text": "Пластинка ксилофона",
+  "say": "Пластинка ксилофона.",
+  "sources": [
+   "marble_p_bar"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
   "text": "Плита",
   "say": "Плита.",
   "sources": [
@@ -63247,6 +66979,16 @@
   "say": "Повар.",
   "sources": [
    "job_cook"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Поворот",
+  "say": "Поворот.",
+  "sources": [
+   "marble_p_turn"
   ]
  },
  {
@@ -64011,10 +67753,30 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "name",
+  "text": "Спираль",
+  "say": "Спираль.",
+  "sources": [
+   "marble_p_spiral"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
   "text": "Спрятанные кубики",
   "say": "Спрятанные кубики.",
   "sources": [
    "cube_plan_hidden"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Спящий шарик",
+  "say": "Спящий шарик.",
+  "sources": [
+   "marble_p_gate"
   ]
  },
  {
@@ -64045,6 +67807,16 @@
   "say": "Стекло.",
   "sources": [
    "cube_m_glass"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Стеклянная труба",
+  "say": "Стеклянная труба.",
+  "sources": [
+   "marble_p_tube"
   ]
  },
  {
@@ -64085,6 +67857,16 @@
   "say": "Стоматолог.",
   "sources": [
    "job_dentist"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Стрелка",
+  "say": "Стрелка.",
+  "sources": [
+   "marble_p_split"
   ]
  },
  {
@@ -64279,6 +68061,16 @@
   "sources": [
    "vehicle_tractor",
    "vehicles:tractor"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Трамплин",
+  "say": "Трамплин.",
+  "sources": [
+   "marble_p_jump"
   ]
  },
  {
@@ -65981,7 +69773,8 @@
   "text": "колокольчик",
   "say": "колокольчик.",
   "sources": [
-   "flowers:bellflower"
+   "flowers:bellflower",
+   "marble_p_bell"
   ]
  },
  {
@@ -67549,6 +71342,126 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "prompt",
+  "text": "10 плюс сколько будет 13?",
+  "say": "Десять плюс сколько будет тринадцать?",
+  "sources": [
+   "broom_say_hole:10,13"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "10 плюс сколько будет 15?",
+  "say": "Десять плюс сколько будет пятнадцать?",
+  "sources": [
+   "broom_say_hole:10,15"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "12 плюс сколько будет 15?",
+  "say": "Двенадцать плюс сколько будет пятнадцать?",
+  "sources": [
+   "broom_say_hole:12,15"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "15 плюс сколько будет 20?",
+  "say": "Пятнадцать плюс сколько будет двадцать?",
+  "sources": [
+   "broom_say_hole:15,20"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "5 плюс сколько будет 7?",
+  "say": "Пять плюс сколько будет семь?",
+  "sources": [
+   "broom_say_hole:5,7"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "5 плюс сколько будет 8?",
+  "say": "Пять плюс сколько будет восемь?",
+  "sources": [
+   "broom_say_hole:5,8"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "6 плюс сколько будет 10?",
+  "say": "Шесть плюс сколько будет десять?",
+  "sources": [
+   "broom_say_hole:6,10"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "7 плюс сколько будет 10?",
+  "say": "Семь плюс сколько будет десять?",
+  "sources": [
+   "broom_say_hole:7,10"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "7 плюс сколько будет 14?",
+  "say": "Семь плюс сколько будет четырнадцать?",
+  "sources": [
+   "broom_say_hole:7,14"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "8 плюс сколько будет 10?",
+  "say": "Восемь плюс сколько будет десять?",
+  "sources": [
+   "broom_say_hole:8,10"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "8 плюс сколько будет 12?",
+  "say": "Восемь плюс сколько будет двенадцать?",
+  "sources": [
+   "broom_say_hole:8,12"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "9 плюс сколько будет 11?",
+  "say": "Девять плюс сколько будет одиннадцать?",
+  "sources": [
+   "broom_say_hole:9,11"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "«Его унесла сова, в башню. Или мышка, в подвал?»",
   "say": "«Его унесла сова, в башню. Или мышка, в подвал?».",
   "sources": [
@@ -68629,6 +72542,16 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Ещё нет. Передвинь деталь и попробуй снова.",
+  "say": "Ещё нет. Передвинь деталь и попробуй снова.",
+  "sources": [
+   "marble_retry"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Ещё сильнее! Великанский животик",
   "say": "Ещё сильнее! Великанский животик.",
   "sources": [
@@ -69013,6 +72936,16 @@
   "say": "Заплати за оба сразу.",
   "sources": [
    "maths_pay_both"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Заставь ноты звучать и доберись до ведёрка.",
+  "say": "Заставь ноты звучать и доберись до ведёрка.",
+  "sources": [
+   "marble_help_notes"
   ]
  },
  {
@@ -69433,6 +73366,16 @@
   "say": "Луна летает вокруг Земли. Её освещает Солнце.",
   "sources": [
    "space_say_moon"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Луна победила! Вы оба молодцы!",
+  "say": "Луна победила! Вы оба молодцы!",
+  "sources": [
+   "duel_moon_wins"
   ]
  },
  {
@@ -70093,6 +74036,16 @@
   "say": "Нажми на сияющего друга!",
   "sources": [
    "jelly_tap_power"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Найди лишнее!",
+  "say": "Найди лишнее!",
+  "sources": [
+   "duel_odd"
   ]
  },
  {
@@ -71199,6 +75152,16 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Положите телефон между собой и сядьте лицом друг к другу. Послушай и нажми на правильный ответ. Кто быстрее, тот отправит волну на другую сторону!",
+  "say": "Положите телефон между собой и сядьте лицом друг к другу. Послушай и нажми на правильный ответ. Кто быстрее, тот отправит волну на другую сторону!",
+  "sources": [
+   "duel_intro"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Последняя страница перевёрнута. За окном сияют звёзды.",
   "say": "Последняя страница перевёрнута. За окном сияют звёзды.",
   "sources": [
@@ -71333,6 +75296,16 @@
   "say": "Преврати песок в стекло!",
   "sources": [
    "wonder_glass"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Приведи шарик в ведёрко.",
+  "say": "Приведи шарик в ведёрко.",
+  "sources": [
+   "marble_help_puzzle"
   ]
  },
  {
@@ -71569,6 +75542,16 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Расставь детали на доске и запусти шарики.",
+  "say": "Расставь детали на доске и запусти шарики.",
+  "sources": [
+   "marble_help_build"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Репетируем твой день рождения!",
   "say": "Репетируем твой день рождения!",
   "sources": [
@@ -71733,6 +75716,486 @@
   "say": "Сколько автобусов?",
   "sources": [
    "count_how_many_buses"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Сколько будет 1 плюс 2?",
+  "say": "Сколько будет один плюс два?",
+  "sources": [
+   "broom_say_plus:1,2"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Сколько будет 10 минус 5?",
+  "say": "Сколько будет десять минус пять?",
+  "sources": [
+   "broom_say_minus:10,5"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Сколько будет 10 плюс 4?",
+  "say": "Сколько будет десять плюс четыре?",
+  "sources": [
+   "broom_say_plus:10,4"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Сколько будет 10 плюс 7?",
+  "say": "Сколько будет десять плюс семь?",
+  "sources": [
+   "broom_say_plus:10,7"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Сколько будет 11 минус 2?",
+  "say": "Сколько будет одиннадцать минус два?",
+  "sources": [
+   "broom_say_minus:11,2"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Сколько будет 12 минус 4?",
+  "say": "Сколько будет двенадцать минус четыре?",
+  "sources": [
+   "broom_say_minus:12,4"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Сколько будет 12 минус 6?",
+  "say": "Сколько будет двенадцать минус шесть?",
+  "sources": [
+   "broom_say_minus:12,6"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Сколько будет 12 плюс 3?",
+  "say": "Сколько будет двенадцать плюс три?",
+  "sources": [
+   "broom_say_plus:12,3"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Сколько будет 13 минус 3?",
+  "say": "Сколько будет тринадцать минус три?",
+  "sources": [
+   "broom_say_minus:13,3"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Сколько будет 14 минус 7?",
+  "say": "Сколько будет четырнадцать минус семь?",
+  "sources": [
+   "broom_say_minus:14,7"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Сколько будет 15 минус 5?",
+  "say": "Сколько будет пятнадцать минус пять?",
+  "sources": [
+   "broom_say_minus:15,5"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Сколько будет 15 плюс 5?",
+  "say": "Сколько будет пятнадцать плюс пять?",
+  "sources": [
+   "broom_say_plus:15,5"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Сколько будет 16 минус 8?",
+  "say": "Сколько будет шестнадцать минус восемь?",
+  "sources": [
+   "broom_say_minus:16,8"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Сколько будет 17 минус 3?",
+  "say": "Сколько будет семнадцать минус три?",
+  "sources": [
+   "broom_say_minus:17,3"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Сколько будет 18 минус 9?",
+  "say": "Сколько будет восемнадцать минус девять?",
+  "sources": [
+   "broom_say_minus:18,9"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Сколько будет 2 плюс 1?",
+  "say": "Сколько будет два плюс один?",
+  "sources": [
+   "broom_say_plus:2,1"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Сколько будет 2 плюс 2?",
+  "say": "Сколько будет два плюс два?",
+  "sources": [
+   "broom_say_plus:2,2"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Сколько будет 20 минус 10?",
+  "say": "Сколько будет двадцать минус десять?",
+  "sources": [
+   "broom_say_minus:20,10"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Сколько будет 3 минус 1?",
+  "say": "Сколько будет три минус один?",
+  "sources": [
+   "broom_say_minus:3,1"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Сколько будет 3 плюс 1?",
+  "say": "Сколько будет три плюс один?",
+  "sources": [
+   "broom_say_plus:3,1"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Сколько будет 3 плюс 2?",
+  "say": "Сколько будет три плюс два?",
+  "sources": [
+   "broom_say_plus:3,2"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Сколько будет 3 плюс 3?",
+  "say": "Сколько будет три плюс три?",
+  "sources": [
+   "broom_say_plus:3,3"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Сколько будет 4 минус 1?",
+  "say": "Сколько будет четыре минус один?",
+  "sources": [
+   "broom_say_minus:4,1"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Сколько будет 4 минус 2?",
+  "say": "Сколько будет четыре минус два?",
+  "sources": [
+   "broom_say_minus:4,2"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Сколько будет 4 плюс 1?",
+  "say": "Сколько будет четыре плюс один?",
+  "sources": [
+   "broom_say_plus:4,1"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Сколько будет 4 плюс 2?",
+  "say": "Сколько будет четыре плюс два?",
+  "sources": [
+   "broom_say_plus:4,2"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Сколько будет 4 плюс 3?",
+  "say": "Сколько будет четыре плюс три?",
+  "sources": [
+   "broom_say_plus:4,3"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Сколько будет 4 плюс 4?",
+  "say": "Сколько будет четыре плюс четыре?",
+  "sources": [
+   "broom_say_plus:4,4"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Сколько будет 5 минус 1?",
+  "say": "Сколько будет пять минус один?",
+  "sources": [
+   "broom_say_minus:5,1"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Сколько будет 5 минус 2?",
+  "say": "Сколько будет пять минус два?",
+  "sources": [
+   "broom_say_minus:5,2"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Сколько будет 5 плюс 1?",
+  "say": "Сколько будет пять плюс один?",
+  "sources": [
+   "broom_say_plus:5,1"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Сколько будет 5 плюс 2?",
+  "say": "Сколько будет пять плюс два?",
+  "sources": [
+   "broom_say_plus:5,2"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Сколько будет 5 плюс 3?",
+  "say": "Сколько будет пять плюс три?",
+  "sources": [
+   "broom_say_plus:5,3"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Сколько будет 5 плюс 5?",
+  "say": "Сколько будет пять плюс пять?",
+  "sources": [
+   "broom_say_plus:5,5"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Сколько будет 6 минус 3?",
+  "say": "Сколько будет шесть минус три?",
+  "sources": [
+   "broom_say_minus:6,3"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Сколько будет 6 плюс 2?",
+  "say": "Сколько будет шесть плюс два?",
+  "sources": [
+   "broom_say_plus:6,2"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Сколько будет 6 плюс 6?",
+  "say": "Сколько будет шесть плюс шесть?",
+  "sources": [
+   "broom_say_plus:6,6"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Сколько будет 7 минус 2?",
+  "say": "Сколько будет семь минус два?",
+  "sources": [
+   "broom_say_minus:7,2"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Сколько будет 7 плюс 3?",
+  "say": "Сколько будет семь плюс три?",
+  "sources": [
+   "broom_say_plus:7,3"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Сколько будет 7 плюс 5?",
+  "say": "Сколько будет семь плюс пять?",
+  "sources": [
+   "broom_say_plus:7,5"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Сколько будет 8 минус 4?",
+  "say": "Сколько будет восемь минус четыре?",
+  "sources": [
+   "broom_say_minus:8,4"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Сколько будет 8 плюс 3?",
+  "say": "Сколько будет восемь плюс три?",
+  "sources": [
+   "broom_say_plus:8,3"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Сколько будет 8 плюс 4?",
+  "say": "Сколько будет восемь плюс четыре?",
+  "sources": [
+   "broom_say_plus:8,4"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Сколько будет 8 плюс 8?",
+  "say": "Сколько будет восемь плюс восемь?",
+  "sources": [
+   "broom_say_plus:8,8"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Сколько будет 9 минус 3?",
+  "say": "Сколько будет девять минус три?",
+  "sources": [
+   "broom_say_minus:9,3"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Сколько будет 9 плюс 2?",
+  "say": "Сколько будет девять плюс два?",
+  "sources": [
+   "broom_say_plus:9,2"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Сколько будет 9 плюс 5?",
+  "say": "Сколько будет девять плюс пять?",
+  "sources": [
+   "broom_say_plus:9,5"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Сколько будет 9 плюс 9?",
+  "say": "Сколько будет девять плюс девять?",
+  "sources": [
+   "broom_say_plus:9,9"
   ]
  },
  {
@@ -72013,6 +76476,16 @@
   "say": "Собери четырёх друзей в ряд!",
   "sources": [
    "jelly_say_power"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Солнце победило! Вы оба молодцы!",
+  "say": "Солнце победило! Вы оба молодцы!",
+  "sources": [
+   "duel_sun_wins"
   ]
  },
  {

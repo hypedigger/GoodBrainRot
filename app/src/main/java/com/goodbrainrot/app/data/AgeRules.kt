@@ -53,6 +53,13 @@ object AgeRules {
     class Cubes(val kit: Int, val plans: Int, val hint: Float)
 
     /**
+     * La machine à billes : [kit] les pièces et les défis proposés (0 les plus simples, 1, 2 tous), [easy] les pièces s'attirent
+     * de plus loin et se tournent seules, [near] le panneau vu de plus près au début d'une machine, [hint] secondes d'hésitation
+     * avant que les pièces manquantes d'un défi se montrent (0 : toujours visibles).
+     */
+    class Marbles(val kit: Int, val easy: Boolean, val near: Float, val hint: Float)
+
+    /**
      * [answers] / [flagAnswers] : réponses proposées, par niveau du profil (« jusqu'au niveau N → tant »).
      * [windows] : quiz dont le contenu démarre réduit (les autres montrent tout).
      * [hidden] : activités masquées (routes, ou [HARD_SONGS]), qu'un parent peut réafficher.
@@ -60,6 +67,7 @@ object AgeRules {
      * [jump] : Saut vers les étoiles, voir [Jump].
      * [matters] : richesse de la boîte à matières (1 : six matières douces, 2 : dix, 3 : toutes, voir ui.matter.Matter).
      * [toss] : Le grand lancer, voir [Toss].
+     * [broom] : Balai volant, 0 doux (passages larges, le balai se redresse, on n'est jamais arrêté), 1 normal, 2 corsé.
      * [stars] : part de bonnes réponses du premier coup pour deux, puis trois étoiles (voir [QuizRules.starTargets]).
      */
     class Rules(
@@ -74,9 +82,11 @@ object AgeRules {
         val dino: Dino = Dino(knocks = 3, facts = 7),
         val hunt: Hunt = Hunt(),
         val cubes: Cubes = Cubes(kit = 2, plans = 2, hint = 12f),
+        val marbles: Marbles = Marbles(kit = 2, easy = false, near = 1f, hint = 40f),
         val matters: Int = 3,
         val jump: Jump = Jump(),
-        val toss: Toss = Toss()
+        val toss: Toss = Toss(),
+        val broom: Int = 1
     )
 
     /**
@@ -138,9 +148,11 @@ object AgeRules {
             dino = Dino(knocks = 2, facts = 4),
             hunt = Hunt(colours = 6, extras = 0, hold = 0.9f),
             cubes = Cubes(kit = 0, plans = 0, hint = 0f),
+            marbles = Marbles(kit = 0, easy = true, near = 1.6f, hint = 0f),
             matters = 1,                              // sable, eau, graines, neige, cuillère : ni feu ni lave
             jump = Jump(saves = -1, goal = 20, magnet = 1f, half = 1.35f, gap = 2.0f, forks = false),
-            toss = Toss(window = 0.55f, floor = 0.6f, patient = true, period = 2.6f, metre = 5.5f, posts = 1, puffs = 2, tricks = false)
+            toss = Toss(window = 0.55f, floor = 0.6f, patient = true, period = 2.6f, metre = 5.5f, posts = 1, puffs = 2, tricks = false),
+            broom = 0
         ),
         AgeBand.AGE_5_6 to Rules(
             answers = LEGACY.answers,
@@ -151,6 +163,7 @@ object AgeRules {
             arcadeSeconds = 30,
             dino = Dino(knocks = 3, facts = 6),
             cubes = Cubes(kit = 1, plans = 1, hint = 6f),
+            marbles = Marbles(kit = 1, easy = true, near = 1.25f, hint = 20f),
             matters = 2
         ),
         AgeBand.AGE_7_PLUS to Rules(
@@ -164,7 +177,8 @@ object AgeRules {
             jelly = Jelly(kinds = 1, maxKinds = 6, goal = 1.3f, hint = 8f, luck = 0.16f),
             jump = Jump(saves = 2, magnet = 0.2f, half = 1.05f, gap = 2.4f, tricks = true, counts = listOf(1, 2, 5, 10)),
             hunt = Hunt(extras = 2),
-            toss = Toss(window = 0.20f, floor = 0.15f, period = 1.9f, puffs = 2, bars = false)
+            toss = Toss(window = 0.20f, floor = 0.15f, period = 1.9f, puffs = 2, bars = false),
+            broom = 2
         )
     )
 

@@ -72,6 +72,8 @@ object Rewards {
     const val DINO_HATCH = 30
     const val DINO_FACT = 10
 
+    /** Soleil contre Lune : un duel à deux ; la même récompense, qui que soit le plus rapide. */
+    const val DUEL = 24
     /** Le chasseur de couleurs : un objet trouvé ([new] : une couleur qui manquait à l'arc-en-ciel, ou une demande spéciale). */
     fun hunt(new: Boolean): Int = if (new) 10 else 2
     /** L'arc-en-ciel entier : le premier de la journée, puis les suivants. */
@@ -79,6 +81,9 @@ object Rewards {
 
     /** Le grand lancer : [throws] lancers, et un petit plus pour avoir trouvé le plus long du premier coup. */
     fun toss(throws: Int, right: Boolean): Int = throws * 22 + (if (right) 18 else 0)
+
+    /** Un vol en balai : [metres] parcourus, [stars] étoiles, [right] bonnes arches (autant qu'une course de Vroum, au plus). */
+    fun broom(metres: Int, stars: Int, right: Int): Int = if (metres < 30) 0 else (12 + metres / 14 + stars / 3 + right * 6).coerceAtMost(110)
 
     /** Un morceau de difficulté [level] (1 à 3) joué en entier ; [first] : l'enfant ne le savait pas encore. */
     fun song(level: Int, first: Boolean): Int = SONG[(level - 1).coerceIn(0, 2)] + (if (first) NEW_SONG else 0)
@@ -95,6 +100,7 @@ object Rewards {
      * Le mode calme paie un peu selon le score, avec un plafond : on y reste pour le plaisir.
      */
     fun cubePlan(level: Int, first: Boolean): Int = if (first) 25 + 5 * level.coerceIn(0, 2) else 8
+    fun marblePuzzle(stage: Int, first: Boolean): Int = if (first) 20 + 10 * stage.coerceIn(0, 2) else 6
     fun jellyLevel(first: Boolean, newStars: Int): Int = (if (first) 35 else 15) + 10 * newStars.coerceIn(0, 3)
     fun jellyCalm(score: Int): Int = (score / 250).coerceIn(0, 50)
 
