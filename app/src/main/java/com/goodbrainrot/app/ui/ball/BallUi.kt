@@ -164,7 +164,7 @@ internal fun TownHudLayer(hud: BallHud, steps: List<Int>, book: KindBook, icons:
             Ladder(hud, steps, icons, want, Modifier.widthIn(max = 420.dp * u).fillMaxWidth().height(43.dp * u))
             if (!land) QuestCard(hud, book, icons, want, u)
         }
-        if (land) Column(Modifier.align(Alignment.CenterStart).padding(start = 12.dp, top = 40.dp).widthIn(max = maxWidth * 0.34f), verticalArrangement = Arrangement.spacedBy(8.dp)) { QuestCard(hud, book, icons, want, u) }
+        if (land) Column(Modifier.align(Alignment.CenterStart).padding(start = 12.dp, top = 40.dp).widthIn(max = maxOf(maxWidth * 0.34f, 240.dp * u)), verticalArrangement = Arrangement.spacedBy(8.dp)) { QuestCard(hud, book, icons, want, u) }
         GrowBadge(hud, icons, want, u, Modifier.align(Alignment.TopCenter).padding(top = if (land) 52.dp else 118.dp))
         // ce qu'on a déjà collé
         val hop = remember { Animatable(1f) }; LaunchedEffect(hud.count) { if (hud.count > 0) { hop.snapTo(1.14f); hop.animateTo(1f, spring(dampingRatio = 0.5f, stiffness = 500f)) } }
