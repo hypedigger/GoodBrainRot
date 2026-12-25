@@ -52,6 +52,12 @@ Optional content scripts (PowerShell):
 - `tools/content-admin/serve.ps1` — local web admin to spot missing images/translations.
 - `scripts/smoke_test.ps1` — installs the debug APK on an emulator/device, opens every hub and every activity, and fails if anything crashed.
 
+## Download
+Get both files from the [latest release](https://github.com/hypedigger/GoodBrainRot/releases/latest) (Android 10 or newer):
+
+1. **GoodBrainRot.apk** — the app itself. It never goes online.
+2. **GoodBrainRot-Updater.apk** — optional: it installs the next versions and usually downloads only what changed.
+
 ## Updating
 The app itself never goes online. A separate 0.2 MB companion app, **GoodBrainRot Updater** (`updater/`), compares the installed app with the new version, downloads only the parts that changed (usually a few MB instead of the whole APK), rebuilds the APK, checks its hash and signature, and hands it to Android's installer. Profiles and scores are kept. It reads either the latest GitHub release or a PC address you type in.
 

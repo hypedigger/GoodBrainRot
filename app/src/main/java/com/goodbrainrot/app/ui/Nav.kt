@@ -27,6 +27,7 @@ object Routes {
     const val SPLASH = "splash"
     const val WARNING = "warning"
     const val FILM = "film"
+    const val SETUP = "setup"
     const val HOME = "home"
 
     // Hubs
@@ -169,13 +170,16 @@ private const val FADE_MS = 160
 
 /** Menus calmes : la cadence d'image y baisse vite quand on ne touche à rien (voir [FramePacer]). */
 private val CALM_ROUTES = setOf(
-    Routes.WARNING, Routes.HOME, Routes.HUB_MUSIC, Routes.HUB_GUESS, Routes.HUB_DEVINE, Routes.HUB_LISTEN, Routes.HUB_CREATE, Routes.HUB_LITTLE, Routes.HUB_LETTERS, Routes.HUB_MATHS,
+    Routes.WARNING, Routes.SETUP, Routes.HOME, Routes.HUB_MUSIC, Routes.HUB_GUESS, Routes.HUB_DEVINE, Routes.HUB_LISTEN, Routes.HUB_CREATE, Routes.HUB_LITTLE, Routes.HUB_LETTERS, Routes.HUB_MATHS,
     Routes.LEARN, Routes.LEARN_LIST, Routes.CONCERT, Routes.ANIMAL_SOUNDS, Routes.VEHICLES, Routes.TROPHIES, Routes.ALBUM, Routes.WARDROBE, Routes.PARENTS, Routes.OPTIONS,
     Routes.STORIES, Routes.BEDTIME
 )
 
-/** Après l'ouverture : le film, si on ne l'a jamais vu, sinon l'accueil. */
-private fun firstScreen(): String = if (com.goodbrainrot.app.Settings.filmDue()) Routes.FILM else Routes.HOME
+/** Le film d'ouverture : à la première ouverture, puis à chaque lancement tant qu'aucun enfant n'est enregistré. */
+private fun filmDue(): Boolean = com.goodbrainrot.app.Settings.filmDue() || com.goodbrainrot.app.data.Profiles.noChild()
+private fun firstScreen(): String = if (filmDue()) Routes.FILM else afterFilm()
+/** Après le film : l'âge et l'anniversaire de l'enfant, s'ils manquent, puis l'accueil. */
+private fun afterFilm(): String = if (com.goodbrainrot.app.data.Profiles.needsSetup()) Routes.SETUP else Routes.HOME
 
 @Composable
 fun AppNavHost() {
@@ -222,7 +226,7 @@ fun AppNavHost() {
     ) {
         composable(Routes.SPLASH) {
             // le film d'ouverture se prépare dès maintenant, pendant l'accueil et l'avis de santé
-            androidx.compose.runtime.LaunchedEffect(Unit) { if (com.goodbrainrot.app.Settings.filmDue()) com.goodbrainrot.app.ui.film.FilmScene.prewarm() }
+            androidx.compose.runtime.LaunchedEffect(Unit) { if (filmDue()) com.goodbrainrot.app.ui.film.FilmScene.prewarm() }
             SplashScreen(onDone = {
                 navController.navigate(if (com.goodbrainrot.app.Settings.healthNoticeDue()) Routes.WARNING else firstScreen()) {
                     popUpTo(Routes.SPLASH) { inclusive = true }
@@ -246,8 +250,11 @@ fun AppNavHost() {
             // la première fois, il mène à l'accueil ; revu depuis l'espace parents, il y revient
             com.goodbrainrot.app.ui.film.FilmScreen(onDone = {
                 if (navController.previousBackStackEntry != null) back()
-                else navController.navigate(Routes.HOME) { popUpTo(Routes.FILM) { inclusive = true }; launchSingleTop = true }
+                else navController.navigate(afterFilm()) { popUpTo(Routes.FILM) { inclusive = true }; launchSingleTop = true }
             })
+        }
+        composable(Routes.SETUP) {
+            SetupScreen(onDone = { navController.navigate(Routes.HOME) { popUpTo(Routes.SETUP) { inclusive = true }; launchSingleTop = true } })
         }
         composable(Routes.HOME) {
             // (déjà lancé depuis l'avertissement, sauf si l'appli rouvre directement sur l'accueil ; sans effet si c'est prêt)
