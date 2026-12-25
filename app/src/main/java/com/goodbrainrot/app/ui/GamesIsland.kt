@@ -707,7 +707,7 @@ private fun GamesIsland3D(onOpenActivity: (String) -> Unit, onBack: () -> Unit, 
     fun maskOf(k: Int): Int { var m = 0; for (i in PLACES.indices) if (shown[i] && ISLE[i] == k) m = m or (1 shl SLOTS[i]); return m }
     val wonderMask = remember(shown) { maskOf(2) }
     val eastMask = remember(shown) { maskOf(1).let { if (it != 0 && wonderMask != 0) it or com.goodbrainrot.app.ui.island.EastWorld.LINK else it } }
-    val trip = remember { IslandTrip(lastIsle(shown).toFloat()).also { sync.trip = it.pos; day.mood = (it.pos - 1f).coerceIn(0f, 1f) } }
+    val trip = remember { IslandTrip(lastIsle(shown).toFloat()).also { sync.trip = it.pos; sync.day.mood = (it.pos - 1f).coerceIn(0f, 1f) } }
     trip.east = eastMask != 0; trip.wonder = wonderMask != 0
     sync.eastMask = eastMask; sync.wonderMask = wonderMask
     val islands = eastMask or wonderMask != 0
