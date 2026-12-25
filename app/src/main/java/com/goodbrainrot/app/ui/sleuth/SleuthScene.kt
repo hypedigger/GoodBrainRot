@@ -188,7 +188,7 @@ internal class SleuthScene(picture: (String) -> STex?) : ForestScene("Sleuth", p
             Act.SEEK -> focus?.let { val p = kitchen.spot(it); if (focusT > 0.35f) { ax = p[0] * 0.75f; ay = max(0.75f, p[1] * 0.7f + 0.35f); az = p[2] * 0.6f; wide = 2.6f; high = 1.9f } }
             Act.TALK -> who?.let { ax = it.x * 0.8f; ay = 0.75f; az = it.z * 0.6f; wide = 2.3f; high = 1.7f }
             Act.REVEAL -> { ax = 0.35f; ay = 0.80f; az = 0.2f; wide = 2.7f; high = 1.9f; follow = 3f }
-            Act.FEAST -> { if (cakeT < 1.0f) kitchen.spot(cakeAt ?: Spot.TABLE).let { p -> ax = p[0] * 0.7f; ay = 0.95f; az = -0.4f; wide = 3.2f; high = 2.4f } else { ax = 0.05f; ay = 0.95f; az = -0.2f; wide = if (tall) 3.55f else min(4.5f, 8.4f * (room[2] - room[0])); high = if (tall) 2.4f else 2.75f }; follow = 3f }
+            Act.FEAST -> { if (cakeT < 1.0f) kitchen.spot(cakeAt ?: Spot.TABLE).let { p -> ax = p[0] * 0.7f; ay = 0.95f; az = -0.4f; wide = 3.2f; high = 2.4f } else { ax = 0.05f; ay = 0.95f; az = -0.2f; wide = if (tall) 3.55f else min(4.5f, 8.2f * (room[2] - room[0])); high = if (tall) 2.4f else 2.75f }; follow = 3f }
         }
         wideNow = near(wideNow, wide, dt, follow); tallNow = near(tallNow, high, dt, follow); orbit.pace = follow; orbit.aim(ax, ay, az); if (act == Act.REVEAL || act == Act.FEAST) orbit.pose(0f, 11f)
         diorama(orbit, dt, wideNow, tallNow); shadowBox(0f, 1.0f, -0.4f, 3.0f)
@@ -240,7 +240,7 @@ internal class SleuthScene(picture: (String) -> STex?) : ForestScene("Sleuth", p
         val f = focus
         if (f != null && !popped && focusT > 0.55f) { popped = true; val p = kitchen.mouth(f); if (note > 0f) { snd("vv_star", 0.5f, 1.1f); stars(p[0], p[1] + 0.2f, p[2], 5, 0.8f) } else { snd(if (joke == Joke.FROG) "br_squeeze" else "vv_jump", 0.4f, 1.3f); if (joke == Joke.FLOUR) for (i in 0..2) for (q in 0 until 8) part(PUFF, p[0], p[1], p[2] + 0.1f, rf(0.10f, 0.20f), rf(-0.5f, 0.5f), rf(0.2f, 1.1f), rf(0f, 0.6f), rf(1.6f, 2.8f), 0f, 2.4f, 0.95f, 0.92f, 0.86f).grow = 0.3f }; cast?.witness?.let { if (joke != null) it.laugh(1.2f) } }
         if (f != null && popped) { val p = kitchen.mouth(f); val u = focusT - 0.55f; val rise = 1f - exp(-u * 6f)
-            if (note > 0f) kitchen.drawNote(this, p[0], p[1] + 0.34f * rise + 0.02f * sin(clock * 2.4f), p[2] + 0.12f * rise, 14f * sin(clock * 1.3f), 58f * rise, u > 0.35f, 1.5f * min(1f, u * 5f))
+            if (note > 0f) kitchen.drawNote(this, p[0], p[1] + 0.34f * rise + 0.02f * sin(clock * 2.4f), p[2] + (if (f == Spot.POT) 0.40f else 0.12f) * rise, 14f * sin(clock * 1.3f), 58f * rise, u > 0.35f, 1.5f * min(1f, u * 5f))
             joke?.let { j -> val hop = max(0f, sin(min(u, 0.55f) / 0.55f * 3.14f)); val low = when (f) { Spot.TABLE, Spot.RUG -> 0.0f; else -> p[1] - 0.10f }; val y = low + 0.36f * hop + (if (j == Joke.SPOON) 0.24f else 0f); val z = p[2] + 0.10f * min(1f, u * 2f); val b = if (u > 0.9f && j == Joke.FROG) 0.06f * abs(sin(u * 5f)) else 0f
                 if (j != Joke.FLOUR) kitchen.drawJoke(this, j, p[0], y + b + (if (low == 0f) 0f else 0.02f), z, 12f * sin(clock * 2f) + (if (j == Joke.SNAIL) -20f else 0f), 10f * hop, 1.25f * min(1f, u * 6f)) } }
         val tremble = if (shake > 0f && act == Act.INTRO) 0.012f * sin(clock * 60f) * shake else 0f

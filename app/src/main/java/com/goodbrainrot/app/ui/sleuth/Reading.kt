@@ -88,7 +88,7 @@ private fun dress(text: String, words: Lexicon, colours: Boolean, keys: List<Str
  */
 @Composable
 internal fun ReadText(text: String, reader: Reader, colours: Boolean, maxSp: Float, modifier: Modifier = Modifier, minSp: Float = 18f, maxLines: Int = 3, keys: List<String> = emptyList(), align: TextAlign = TextAlign.Center, tappable: Boolean = true) {
-    var size by remember(text, maxSp, maxLines) { mutableFloatStateOf(maxSp) }; var fits by remember(text, maxSp, maxLines) { mutableStateOf(false) }
+    var size by remember(text, maxSp, maxLines) { mutableFloatStateOf(maxSp) }; var lines by remember(text, maxSp, maxLines) { mutableIntStateOf(maxLines) }; var fits by remember(text, maxSp, maxLines) { mutableStateOf(false) }
     val shown = remember(text) { text.replace(". ", ".\n") }; val mine = reader.line == text
     val rich = remember(text, colours, keys, mine, reader.word, reader.syllable) { dress(shown, reader.words, colours, keys, if (mine) reader.word else -1, if (mine) reader.syllable else -1, mine && reader.word < 0) }
     var layout by remember { mutableStateOf<TextLayoutResult?>(null) }; val now by rememberUpdatedState(text)
@@ -96,8 +96,14 @@ internal fun ReadText(text: String, reader: Reader, colours: Boolean, maxSp: Flo
         for ((n, b) in bits.withIndex()) { if (b.word) { val d = if (at in i..(i + b.text.length)) 0 else minOf(kotlin.math.abs(at - i), kotlin.math.abs(at - i - b.text.length)); if (d < far) { far = d; best = n } }; i += b.text.length }
         if (best >= 0) reader.word(now, best) } } else Modifier
     val fresh = remember { Any() }
-    key(fresh) { Text(rich, fontSize = size.sp, lineHeight = (size * 1.30f).sp, letterSpacing = 0.02f.sp * size, fontFamily = SchoolFont, textAlign = align, maxLines = maxLines, modifier = modifier.then(tap).alpha(if (fits) 1f else 0f),
-        onTextLayout = { l -> layout = l; val broken = (0 until l.lineCount - 1).any { val e = l.getLineEnd(it); e in 1 until text.length && text[e - 1].isLetter() && text[e].isLetter() }; if ((l.hasVisualOverflow || broken) && size > minSp) size = (size * 0.94f).coerceAtLeast(minSp) else fits = true }) }
+    key(fresh) { Text(rich, fontSize = size.sp, lineHeight = (size * 1.30f).sp, letterSpacing = 0.02f.sp * size, fontFamily = SchoolFont, textAlign = align, maxLines = lines, modifier = modifier.then(tap).alpha(if (fits) 1f else 0f),
+        onTextLayout = { l -> layout = l; val broken = (0 until l.lineCount - 1).any { val e = l.getLineEnd(it); e in 1 until text.length && text[e - 1].isLetter() && text[e].isLetter() }; 
+            // jamais un mot de moins : plus petit jusqu'à [minSp], puis une ligne de plus, puis plus petit encore
+            if (!l.hasVisualOverflow && !broken) fits = true
+            else if (size > minSp) size = (size * 0.94f).coerceAtLeast(minSp)
+            else if (!broken && lines < maxLines + 2) lines++
+            else if (size > 11f) size *= 0.94f
+            else { fits = true; android.util.Log.w("Sleuth", "cut: $text") } }) }
 }
 
 /** Le haut-parleur : lit toute la phrase. */

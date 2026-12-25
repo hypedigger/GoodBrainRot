@@ -245,18 +245,21 @@ private fun Notebook(case: Case, talk: Speech, reader: Reader, colours: Boolean,
     val view = LocalView.current; val n = case.suspects.size; val cols = if (n == 4) 2 else 3; val rows = (n + cols - 1) / cols; val slots = remember(case, wide) { arrayOfNulls<FloatArray>(n) }; val pages = remember(case, wide) { arrayOfNulls<FloatArray>(if (wide) 2 else 1) }
     fun frac(b: androidx.compose.ui.geometry.Rect) = floatArrayOf(b.left / view.width, b.top / view.height, b.right / view.width, b.bottom / view.height)
     fun send() { if (slots.all { it != null } && pages.all { it != null }) scene.lay(slots.map { it!! }, pages.map { it!! }) }
-    @Composable fun Cards(m: Modifier) = Column(m, verticalArrangement = Arrangement.spacedBy(if (low) 2.dp else 8.dp)) {
+    @Composable fun Cards(m: Modifier) = BoxWithConstraints(m) { val cell = (maxWidth - 10.dp * (cols - 1)) / cols; Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(if (low) 2.dp else 8.dp)) {
         for (y in 0 until rows) Row(Modifier.weight(1f).fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp, Alignment.CenterHorizontally)) {
             for (x in 0 until cols) { val i = y * cols + x; if (i >= n) { if (rows > 1 && n % cols != 0) Unit; continue }; val name = talk.folk(case.suspects[i].folk); val down = folded.getOrNull(i) == true
-                Column(Modifier.weight(1f, fill = false).fillMaxHeight(), horizontalAlignment = Alignment.CenterHorizontally) {
+                Column(Modifier.width(cell).fillMaxHeight(), horizontalAlignment = Alignment.CenterHorizontally) {
                     BoxWithConstraints(Modifier.weight(1f), contentAlignment = Alignment.Center) { val s = minOf(maxWidth, maxHeight * 1.12f)
                         Box(Modifier.size(s, minOf(maxHeight, s * 1.18f)).onGloballyPositioned { val b = frac(it.boundsInWindow()); slots[i] = floatArrayOf((b[0] + b[2]) / 2f, (b[1] + b[3]) / 2f, (b[2] - b[0]) / 2f, (b[3] - b[1]) / 2f); send() }.clickable(remember { TAPS }, null, role = Role.Button) { onCard(i) }.semantics { contentDescription = name }) }
-                    ReadText(name, reader, colours, if (big) 26f else if (low || small) 17f else 19f, Modifier.alpha(if (down) 0.42f else 1f).padding(top = 1.dp), 13f, 1) } } } }
-    @Composable fun Clues(m: Modifier) = Column(m, verticalArrangement = Arrangement.spacedBy(if (big) 14.dp else if (low) 5.dp else 8.dp, Alignment.CenterVertically)) {
+                    val two = cell < 92.dp      // carte étroite : l'article au-dessus du nom, sur toutes
+                    Box(Modifier.heightIn(min = if (two) 46.dp else 0.dp), contentAlignment = Alignment.TopCenter) { ReadText(name, reader, colours, if (big) 26f else if (low || small) 17f else 19f, Modifier.alpha(if (down) 0.42f else 1f).padding(top = 1.dp), if (two) 16f else 13f, if (two) 2 else 1) } } } } } }
+    val many = known >= 3 && (small || low)
+    @Composable fun Clues(m: Modifier) = Column(m, verticalArrangement = Arrangement.spacedBy(if (big) 14.dp else if (many) 3.dp else if (low) 5.dp else 8.dp, Alignment.CenterVertically)) {
+        Column(Modifier.weight(1f, fill = false), verticalArrangement = Arrangement.spacedBy(if (big) 14.dp else if (many) 3.dp else if (low) 5.dp else 8.dp)) {
         for (k in 0 until known) { val q = case.clues[k]; val t = talk.clue(case.level, q); val fresh = k == known - 1; val lit = relit == k || (help && fresh)
-            Row(Modifier.fillMaxWidth().then(if (fresh) Modifier.background(Color(0x33D9A441), RoundedCornerShape(12.dp)) else Modifier).padding(horizontal = 8.dp, vertical = if (low) 1.dp else 4.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                SayButton(if (big) 48.dp else if (low && known > 3) 34.dp else 38.dp, stringResource(R.string.sleuth_listen)) { reader.line(t) }
-                ReadText(t, reader, colours, sp, Modifier.weight(1f), if (low || small) 17f else 20f, 2, if (lit) talk.keys(q) else emptyList(), TextAlign.Start) } }
+            Row(Modifier.fillMaxWidth().then(if (fresh) Modifier.background(Color(0x33D9A441), RoundedCornerShape(12.dp)) else Modifier).padding(horizontal = 8.dp, vertical = if (low || many) 1.dp else 4.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                SayButton(if (big) 48.dp else if (many) 34.dp else 38.dp, stringResource(R.string.sleuth_listen)) { reader.line(t) }
+                ReadText(t, reader, colours, if (many) minOf(sp, 21f) else sp, Modifier.weight(1f), if (low || small) 17f else 20f, 2, if (lit) talk.keys(q) else emptyList(), TextAlign.Start) } } }
         Row(Modifier.fillMaxWidth().height(if (big) 76.dp else if (low) 54.dp else 60.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center) {
             if (relit >= 0 && onNext == null && !last) { val again = stringResource(R.string.sleuth_reread); QuizText(again, maxSp = if (big) 28f else 21f, color = Color(0xFFA2391A)) }
             if (last) { val i = case.culprit; Row(Modifier.shadow(5.dp, RoundedCornerShape(50)).background(LEAF, RoundedCornerShape(50)).border(3.dp, Color.White, RoundedCornerShape(50)).clickable(remember { TAPS }, null, role = Role.Button) { onCard(i) }.padding(horizontal = if (low || small) 16.dp else 26.dp, vertical = if (low) 6.dp else 9.dp)) { androidx.compose.material3.Text(talk.you, fontFamily = SchoolFont, fontSize = androidx.compose.ui.unit.TextUnit(if (big) 36f else if (low || small) 23f else 26f, androidx.compose.ui.unit.TextUnitType.Sp), color = Color.White, maxLines = 1, softWrap = false) } }
@@ -266,7 +269,7 @@ private fun Notebook(case: Case, talk: Speech, reader: Reader, colours: Boolean,
     if (wide) Row(Modifier.fillMaxSize().padding(start = if (low) 62.dp else 22.dp, end = if (low) 66.dp else 22.dp, top = top, bottom = 12.dp)) {
         Box(Modifier.weight(1.12f).fillMaxHeight().page(0).padding(start = 14.dp, end = 14.dp, top = if (low) 8.dp else 14.dp, bottom = if (low) 3.dp else 8.dp)) { Cards(Modifier.fillMaxSize()) }
         Box(Modifier.weight(1f).fillMaxHeight().page(1).padding(start = 18.dp, end = 12.dp, top = 6.dp, bottom = 4.dp)) { Clues(Modifier.fillMaxSize()) } }
-    else Column(Modifier.fillMaxSize().padding(start = 12.dp, end = 12.dp, top = top, bottom = 14.dp).page(0).padding(horizontal = 12.dp, vertical = 12.dp), horizontalAlignment = Alignment.CenterHorizontally) { Cards(Modifier.weight(if (rows == 1) 0.7f else 1.12f).fillMaxWidth().widthIn(max = 640.dp)); Clues(Modifier.weight(1f).fillMaxWidth().widthIn(max = 640.dp)) }
+    else Column(Modifier.fillMaxSize().padding(start = 12.dp, end = 12.dp, top = top, bottom = 14.dp).page(0).padding(horizontal = 12.dp, vertical = 12.dp), horizontalAlignment = Alignment.CenterHorizontally) { Cards(Modifier.weight(if (rows == 1) 0.7f else if (many) 0.88f else 1.12f).fillMaxWidth().widthIn(max = 640.dp)); Clues(Modifier.weight(1f).fillMaxWidth().widthIn(max = 640.dp)) }
 }
 
 /** La lettre du farceur : deux ou trois phrases, sur une feuille pliée. */
